@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 4  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 5  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -27,7 +27,17 @@ const BUILDINGS := {
 	"garage": {"name": "Laster-Garage", "pos": Vector3(16, 0, 290)},
 	"auktion": {"name": "Holz-Auktion", "pos": Vector3(-14, 0, 289)},
 	"rad": {"name": "Gluecksrad", "pos": Vector3(-9, 0, 256)},
+	"huette": {"name": "Helfer-Huette", "pos": Vector3(19, 0, 254)},
 }
+# Idle-Helfer: verdienen automatisch Geld pro Sekunde (auch offline, halb so viel)
+const HELPERS := [
+	{"name": "Holzfaeller-Lehrling", "price": 150.0, "rate": 1.0, "color": Color(0.9, 0.3, 0.3)},
+	{"name": "Fleissiger Biber", "price": 2000.0, "rate": 10.0, "color": Color(0.55, 0.35, 0.18)},
+	{"name": "Zahmer Affe", "price": 25000.0, "rate": 90.0, "color": Color(0.45, 0.28, 0.15)},
+	{"name": "Holz-Elefant", "price": 400000.0, "rate": 1000.0, "color": Color(0.6, 0.6, 0.68)},
+	{"name": "Saege-Roboter", "price": 8000000.0, "rate": 12000.0, "color": Color(0.75, 0.8, 0.9)},
+]
+const OFFLINE_MAX := 8.0 * 3600.0
 
 const KINDS := [
 	{"name": "Baum", "r": 0.35, "h": 7.0, "hp": 30.0, "wood": 1, "team": false, "leaf": Color(0.45, 0.85, 0.3)},
@@ -75,6 +85,10 @@ var unlocked_zone := 1
 var truck_level := 0
 var weapon_level := 0       # 0 nichts, 1 Schleuder, 2 Speer
 var won := false
+var helpers: Array = [0, 0, 0, 0, 0]   # Anzahl je Helfer-Art
+var helper_nodes: Array = []
+var helper_root: Node3D           # sichtbare Helfer im Camp
+var helper_shown := []
 var double_until := 0.0     # Restsekunden "doppeltes Geld"
 var stats := {}             # Name -> {holz, baeume, gepflanzt}
 # Pro Spieler
@@ -326,6 +340,17 @@ func mill_price() -> float:
 
 func money_mult() -> float:
 	return (1.5 if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0)
+
+
+func helper_price(i: int) -> float:
+	return HELPERS[i].price * pow(1.15, int(helpers[i]))
+
+
+func helper_income() -> float:
+	var r := 0.0
+	for i in HELPERS.size():
+		r += HELPERS[i].rate * int(helpers[i])
+	return r * mill_mult() * money_mult()
 
 
 func item_value(key: String) -> float:
@@ -588,6 +613,15 @@ func _build_camp() -> void:
 		var seg := _box(Vector3(0.5, 1.6, 0.1), Vector3(-sin(a) * 0.8, cos(a) * 0.8, 0), cols[i % cols.size()], wheel, false)
 		seg.rotation.z = a
 	_label("GLUECKSRAD\n[E] drehen", wp + Vector3(0, 6.2, 0), camp, 80)
+	# Helfer-Huette (Baumhaus-Stil)
+	var hp: Vector3 = BUILDINGS.huette.pos
+	_box(Vector3(5, 3, 4), hp + Vector3(0, 1.5, 1), Color(0.6, 0.42, 0.25), camp)
+	var hroof := _mesh(_cyl(0.0, 4.2, 2.2, 4), hp + Vector3(0, 4.1, 1), Color(0.3, 0.65, 0.3), camp)
+	hroof.rotation.y = PI / 4
+	_box(Vector3(1.2, 2.0, 0.1), hp + Vector3(0, 1.0, -1.05), Color(0.35, 0.22, 0.1), camp, false)
+	_label("HELFER-HUETTE\n[E] Helfer anheuern", hp + Vector3(0, 6.5, 1), camp, 80)
+	helper_root = Node3D.new()
+	camp.add_child(helper_root)
 	# Lagerfeuer mit Sitzstaemmen
 	_campfire(SPAWN + Vector3(0, -1, -6), camp)
 	_campfire(MILL_POS + Vector3(9, 0, -4), camp)
@@ -1330,6 +1364,11 @@ func _fill_overlay() -> void:
 				_lbl(overlay_body, 17).text = "Alle Laster gekauft!"
 			else:
 				_shop_row("Holzlaster", "Neue Abgabestelle in Zone %d (erst Zone %d freischlagen)" % [truck_level + 2, truck_level + 2], TRUCK_PRICE[truck_level], "truck")
+		"huette":
+			_lbl(overlay_body, 18, Color(1, 0.85, 0.3)).text = "Deine Helfer verdienen gerade %s Geld pro Sekunde (auch wenn keiner spielt, dann halb so viel)." % fmt(helper_income())
+			for i in HELPERS.size():
+				var h: Dictionary = HELPERS[i]
+				_shop_row("%s  (hast du: %d)" % [h.name, int(helpers[i])], "+%s Geld pro Sekunde" % fmt(h.rate * mill_mult()), helper_price(i), "helfer%d" % i)
 		"weg":
 			if unlocked_zone < 3:
 				_shop_row("Weg freischlagen", "Zone %d oeffnen: dickere Baeume, viel mehr Geld pro Holz" % (unlocked_zone + 1), ZONE_PRICE[unlocked_zone + 1], "zone")
@@ -1348,6 +1387,9 @@ func _process(delta: float) -> void:
 	if saw_blade:
 		saw_blade.rotate_y(delta * 12.0)
 	day_time = fmod(day_time + delta / DAY_SECONDS, 1.0)
+	if in_game:
+		money += helper_income() * delta  # Host zaehlt echt, Clients nur bis zum naechsten Abgleich
+		_animate_helpers()
 	_update_daylight()
 	_lan_tick(delta)
 	for m in monkeys:
@@ -1387,6 +1429,8 @@ func _update_hud() -> void:
 	var t := "%d / %d Holz, Wert %s\n" % [carry.get(me, 0), bag_cap(), fmt(float(carry_val.get(me, 0.0)) * mill_mult() * money_mult())]
 	t += "%s  (Schaden %s)\n" % [tool_name(), fmt(tool_dmg() * (2.0 if has_buff("power") else 1.0))]
 	t += "Zone %d von 3   |   %s" % [unlocked_zone, _clock()]
+	if helper_income() > 0.0:
+		t += "\nHelfer: +%s Geld/s" % fmt(helper_income())
 	var bonus := []
 	if is_night():
 		bonus.append("Nachtschicht +50%")
@@ -1809,7 +1853,7 @@ func kicked(msg: String) -> void:
 
 
 func _send_team(to: int, msg: String) -> void:
-	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, truck_level, won, weapon_level, double_until]
+	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, truck_level, won, weapon_level, double_until, helpers]
 	if to == 0:
 		sync_team.rpc(data, msg)
 	else:
@@ -1838,6 +1882,10 @@ func sync_team(data: Array, msg: String) -> void:
 	won = bool(data[6])
 	weapon_level = clampi(int(data[7]), 0, WEAPONS.size())
 	double_until = float(data[8])
+	if data.size() > 9 and typeof(data[9]) == TYPE_ARRAY:
+		for i in mini(HELPERS.size(), data[9].size()):
+			helpers[i] = clampi(int(data[9][i]), 0, 100000)
+	_update_helper_visuals()
 	if msg != "":
 		notify_local(msg)
 
@@ -2269,7 +2317,11 @@ func req_buy(kind: String) -> void:
 			price = WEAPONS[weapon_level].price
 			what = WEAPONS[weapon_level].name
 		_:
-			return
+			var hi := int(kind.trim_prefix("helfer")) if kind.begins_with("helfer") else -1
+			if hi < 0 or hi >= HELPERS.size():
+				return
+			price = helper_price(hi)
+			what = "einen " + HELPERS[hi].name
 	if money < price:
 		_tell(sender, "Nicht genug Geld! Ihr braucht %s." % fmt(price))
 		return
@@ -2281,6 +2333,7 @@ func req_buy(kind: String) -> void:
 		"zone": unlocked_zone += 1
 		"truck": truck_level += 1
 		"weapon": weapon_level += 1
+		_: helpers[int(kind.trim_prefix("helfer"))] += 1
 	_send_team(0, "%s hat %s gekauft!" % [who, what])
 
 
@@ -2620,7 +2673,8 @@ func save_game() -> void:
 	for peer in inv:
 		named_inv[_pname(peer)] = inv[peer]
 	var data := {"version": 2, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
-		"zone": unlocked_zone, "truck": truck_level, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv}
+		"zone": unlocked_zone, "truck": truck_level, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
+		"helpers": helpers, "time": Time.get_unix_time_from_system()}
 	var tmp := SAVE_PATH + ".tmp"  # erst Zwischendatei, dann umbenennen: Spielstand geht nie kaputt
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -2638,8 +2692,16 @@ func load_game() -> void:
 	if typeof(data) != TYPE_DICTIONARY:
 		notify_local("Spielstand war beschaedigt, starte neu.")
 		return
+	var hl = data.get("helpers", [])
 	sync_team([float(data.get("money", 0)), int(data.get("tool", 0)), int(data.get("bag", 0)), int(data.get("mill", 0)),
-		int(data.get("zone", 1)), int(data.get("truck", 0)), bool(data.get("won", false)), int(data.get("weapon", 0)), 0.0], "Spielstand geladen.")
+		int(data.get("zone", 1)), int(data.get("truck", 0)), bool(data.get("won", false)), int(data.get("weapon", 0)), 0.0,
+		hl if typeof(hl) == TYPE_ARRAY else []], "Spielstand geladen.")
+	# Offline-Verdienst: Helfer haben weitergearbeitet (halbe Rate, max. 8 Stunden)
+	var away := clampf(Time.get_unix_time_from_system() - float(data.get("time", 0.0)), 0.0, OFFLINE_MAX)
+	var earned := helper_income() * away * 0.5
+	if earned >= 1.0 and float(data.get("time", 0.0)) > 0.0:
+		money += earned
+		notify_local("Deine Helfer haben in %d Minuten %s Geld verdient!" % [int(away / 60.0), fmt(earned)])
 	if typeof(data.get("stats")) == TYPE_DICTIONARY:
 		stats = data.stats
 	if typeof(data.get("inv")) == TYPE_DICTIONARY:
@@ -2763,6 +2825,12 @@ func _selftest() -> void:
 		req_buy("tool")
 		if tool_level != 1:
 			fails.append("kaufen")
+		money = 1000
+		req_buy("helfer0")
+		var m0 := money
+		await get_tree().create_timer(1.0).timeout
+		if helpers[0] != 1 or money <= m0:
+			fails.append("helfer")
 		_give(1, "melone", 1)
 		req_item("melone", "use")
 		if not _srv_buff(1, "power") or my_inv.get("melone", 0) != 0:
@@ -2815,7 +2883,12 @@ func _shot() -> void:
 		open_overlay("inventar")
 	if "--shop" in args and in_game:
 		money = 5000
-		open_overlay("schmiede")
+		open_overlay("huette" if "--huette" in args else "schmiede")
+	if "--helfer" in args and local_player:
+		sync_team([1000.0, 0, 0, 0, 1, 0, false, 0, 0.0, [4, 3, 2, 1, 1]], "")
+		local_player.position = Vector3(10, 1, 266)
+		local_player.yaw = 0.3
+		local_player.pitch = -0.35
 	if "--monkey" in args and local_player:
 		var m: Dictionary = monkeys[0]
 		local_player.position = m.pos + Vector3(0, 0.5, 5)
@@ -2826,3 +2899,78 @@ func _shot() -> void:
 	await get_tree().create_timer(3.5).timeout
 	get_viewport().get_texture().get_image().save_png("user://shot.png")
 	get_tree().quit()
+
+
+# ---------------------------------------------------------------- Sichtbare Helfer im Camp
+
+## Bis zu 4 Figuren je Helfer-Art stehen an Holzklotzen rund um die Huette und hacken.
+func _update_helper_visuals() -> void:
+	if helper_root == null:
+		return
+	var want := []
+	for i in HELPERS.size():
+		want.append(mini(int(helpers[i]), 4))
+	if want == helper_shown:
+		return
+	helper_shown = want
+	for n in helper_root.get_children():
+		n.queue_free()
+	helper_nodes.clear()
+	for i in HELPERS.size():
+		for j in int(want[i]):
+			var spot := Vector3(6.5 + j * 2.4, 0, 250.5 + i * 2.6)  # Reihen neben der Huette, im freien Camp
+			var stump := _mesh(_cyl(0.35, 0.4, 0.5, 10), spot + Vector3(0, 0.25, -0.8), Color(0.6, 0.4, 0.2), helper_root)
+			stump.name = "stump"
+			var h := _make_helper(i)
+			h.position = spot
+			helper_root.add_child(h)
+			helper_nodes.append({"node": h, "arm": h.get_node_or_null("arm"), "t": randf() * TAU})
+
+
+func _make_helper(kind: int) -> Node3D:
+	var n := Node3D.new()
+	var c: Color = HELPERS[kind].color
+	var sc: float = [0.7, 0.6, 0.65, 1.3, 0.85][kind]
+	match kind:
+		0:  # Lehrling: Mini-Holzfaeller
+			_mesh(_cyl(0.25, 0.3, 0.6), Vector3(0, 0.45, 0), c, n)
+			_mesh(_sphere(0.3), Vector3(0, 1.0, 0), Color(0.98, 0.78, 0.62), n)
+			_mesh(_sphere(0.3, 0.5), Vector3(0, 1.15, 0), Color(1, 0.8, 0.1), n)  # Helm
+		1:  # Biber
+			_mesh(_sphere(0.4), Vector3(0, 0.45, 0), c, n)
+			_mesh(_sphere(0.28), Vector3(0, 0.95, -0.1), c, n)
+			_mesh(_cyl(0.25, 0.25, 0.08), Vector3(0, 0.2, 0.55), Color(0.3, 0.2, 0.1), n).rotation.x = PI / 2.4
+			_mesh(_cyl(0.05, 0.05, 0.12), Vector3(0, 0.85, -0.36), Color.WHITE, n)  # Zaehne
+		2:  # Affe
+			_mesh(_sphere(0.35), Vector3(0, 0.5, 0), c, n)
+			_mesh(_sphere(0.3), Vector3(0, 1.0, 0), c, n)
+			_mesh(_sphere(0.2), Vector3(0, 0.95, -0.18), Color(0.9, 0.75, 0.6), n)
+		3:  # Elefant
+			_mesh(_sphere(0.6), Vector3(0, 0.7, 0), c, n).scale = Vector3(1, 0.9, 1.2)
+			_mesh(_sphere(0.4), Vector3(0, 1.2, -0.6), c, n)
+			_mesh(_cyl(0.08, 0.14, 0.7), Vector3(0, 0.85, -1.0), c, n)  # Ruessel
+			for sd in [-1, 1]:
+				_mesh(_sphere(0.3, 0.3), Vector3(0.4 * sd, 1.3, -0.5), Color(0.75, 0.6, 0.65), n)
+		4:  # Roboter
+			_mesh(BoxMesh.new(), Vector3(0, 0.6, 0), c, n).scale = Vector3(0.7, 0.8, 0.5)
+			_mesh(BoxMesh.new(), Vector3(0, 1.2, 0), Color(0.5, 0.55, 0.65), n).scale = Vector3(0.5, 0.4, 0.4)
+			_glow(_mesh(_sphere(0.06), Vector3(0, 1.25, -0.21), Color(0.2, 1, 1), n), Color(0.2, 1, 1), 3.0)
+	for sd in [-1, 1]:  # Glupschaugen fuer alle
+		_mesh(_sphere(0.09), Vector3(0.1 * sd, [1.05, 1.0, 1.05, 1.3, 1.25][kind], [-0.27, -0.35, -0.3, -0.95, -0.21][kind]), Color.WHITE, n)
+	var arm := Node3D.new()
+	arm.name = "arm"
+	arm.position = Vector3(0.3, 0.75, 0)
+	n.add_child(arm)
+	_mesh(_cyl(0.04, 0.04, 0.6), Vector3(0, 0.0, -0.3), Color(0.55, 0.35, 0.2), arm).rotation.x = PI / 2
+	_mesh(BoxMesh.new(), Vector3(0, 0.08, -0.6), Color(0.8, 0.8, 0.85), arm).scale = Vector3(0.05, 0.18, 0.2)
+	n.scale = Vector3.ONE * sc
+	return n
+
+
+func _animate_helpers() -> void:
+	var d := get_process_delta_time()
+	for h in helper_nodes:
+		h.t += d * 7.0
+		if h.arm:
+			h.arm.rotation.x = absf(sin(h.t)) * 1.4 - 0.2
+		h.node.position.y = absf(sin(h.t * 0.5)) * 0.05
