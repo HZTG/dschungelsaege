@@ -1,7 +1,7 @@
 extends Node
 ## Startet das Spiel. Liegt ein heruntergeladenes Update bereit, wird es vorher geladen.
 
-const BUILD_VERSION := 3  # Version, die in dieser .exe steckt
+const BUILD_VERSION := 4  # Version, die in dieser .exe steckt
 
 
 func _ready() -> void:

@@ -1,5 +1,6 @@
 extends CharacterBody3D
-## Ein Holzfaeller. Jeder steuert nur seine eigene Figur und schickt Position und Hacken an die anderen.
+## Ein Holzfaeller (niedliche Chibi-Figur). Jeder steuert nur seine eigene Figur
+## und schickt Position und Hacken an die anderen.
 
 const WALK := 6.5
 const SPRINT := 10.5
@@ -17,8 +18,12 @@ var chopping := false
 var target_pos := Vector3.ZERO
 var target_yaw := 0.0
 
-var body_mesh: MeshInstance3D
+var model: Node3D            # ganze Figur (dreht sich, wird plattgedrueckt)
 var name_label: Label3D
+var arm_l: Node3D
+var arm_r: Node3D
+var leg_l: Node3D
+var leg_r: Node3D
 var tool_pivot: Node3D
 var axe: Node3D
 var saw: Node3D
@@ -26,15 +31,21 @@ var back_logs: Array = []
 var pivot: Node3D
 var spring: SpringArm3D
 var cam: Camera3D
+var view_pivot: Node3D       # Werkzeug vor der Kamera in der Ego-Ansicht
+var view_axe: Node3D
+var view_saw: Node3D
 var chop_timer := 0.0
+var shoot_timer := 0.0
 var send_timer := 0.0
 var swing := 0.0
+var walk_t := 0.0
 var squash_t := 0.0
 var skin := -1
 var first_person := false
 var lamp: OmniLight3D
 var shirt_mat: StandardMaterial3D
 var hat_mat: StandardMaterial3D
+var last_pos := Vector3.ZERO
 
 
 func is_local() -> bool:
@@ -46,6 +57,7 @@ func is_local() -> bool:
 
 func _ready() -> void:
 	target_pos = position
+	last_pos = position
 	var shape := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.4
@@ -54,65 +66,87 @@ func _ready() -> void:
 	shape.position.y = 0.9
 	add_child(shape)
 
-	body_mesh = MeshInstance3D.new()
-	var cm := CapsuleMesh.new()
-	cm.radius = 0.4
-	cm.height = 1.8
-	body_mesh.mesh = cm
-	body_mesh.position.y = 0.9
+	model = Node3D.new()
+	add_child(model)
 	shirt_mat = StandardMaterial3D.new()
 	shirt_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	shirt_mat.uv1_scale = Vector3(3, 2, 1)
 	shirt_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	body_mesh.material_override = shirt_mat
-	add_child(body_mesh)
+	var skin_c := Color(0.98, 0.78, 0.62)
+	var jeans := Color(0.18, 0.3, 0.6)
+	var boot := Color(0.3, 0.18, 0.08)
 
-	var face := MeshInstance3D.new()  # Gesicht
-	var fm := SphereMesh.new()
-	fm.radius = 0.3
-	fm.height = 0.6
-	face.mesh = fm
-	face.position = Vector3(0, 0.55, -0.12)
-	face.material_override = _mat(Color(0.95, 0.75, 0.6))
-	body_mesh.add_child(face)
-	_part(body_mesh, Vector3(0.42, 0.3, 0.12), Vector3(0, 0.38, -0.36), Color(0.45, 0.25, 0.1))  # Bart
-	for side in [-1, 1]:  # Glupschaugen
-		var eye := MeshInstance3D.new()
-		var em := SphereMesh.new()
-		em.radius = 0.11
-		em.height = 0.22
-		eye.mesh = em
-		eye.material_override = _mat(Color.WHITE)
-		eye.position = Vector3(0.11 * side, 0.65, -0.37)
-		body_mesh.add_child(eye)
-		var pupil := MeshInstance3D.new()
-		var pm2 := SphereMesh.new()
-		pm2.radius = 0.05
-		pm2.height = 0.1
-		pupil.mesh = pm2
-		pupil.material_override = _mat(Color.BLACK)
-		pupil.position = Vector3(0.11 * side - 0.02 * side, 0.63, -0.47)
-		body_mesh.add_child(pupil)
-	var hat := MeshInstance3D.new()  # Muetze
-	var hm := CylinderMesh.new()
-	hm.top_radius = 0.22
-	hm.bottom_radius = 0.42
-	hm.height = 0.3
-	hat.mesh = hm
-	hat.position.y = 0.85
+	# Beine (Pivot an der Huefte, damit sie beim Laufen schwingen)
+	leg_l = _limb(Vector3(-0.17, 0.55, 0))
+	leg_r = _limb(Vector3(0.17, 0.55, 0))
+	for leg in [leg_l, leg_r]:
+		_shape(leg, _cap(0.13, 0.55), Vector3(0, -0.24, 0), _mat(jeans))
+		_shape(leg, _box(Vector3(0.24, 0.14, 0.34)), Vector3(0, -0.5, -0.05), _mat(boot))
+
+	# Bauch/Koerper mit Karohemd
+	var torso := MeshInstance3D.new()
+	torso.mesh = _cap(0.34, 0.8)
+	torso.position.y = 0.88
+	torso.scale = Vector3(1.0, 1.0, 0.85)
+	torso.material_override = shirt_mat
+	model.add_child(torso)
+	_shape(model, _box(Vector3(0.7, 0.09, 0.6)), Vector3(0, 0.6, 0), _mat(Color(0.3, 0.2, 0.1)))  # Guertel
+	_shape(model, _box(Vector3(0.14, 0.12, 0.05)), Vector3(0, 0.6, -0.3), _mat(Color(1, 0.8, 0.2)))  # Schnalle
+	_shape(model, _box(Vector3(0.08, 0.55, 0.04)), Vector3(-0.16, 0.92, -0.29), _mat(Color(0.5, 0.3, 0.12)))  # Hosentraeger
+	_shape(model, _box(Vector3(0.08, 0.55, 0.04)), Vector3(0.16, 0.92, -0.29), _mat(Color(0.5, 0.3, 0.12)))
+
+	# Arme (Pivot an der Schulter)
+	arm_l = _limb(Vector3(-0.4, 1.12, 0))
+	arm_r = _limb(Vector3(0.4, 1.12, 0))
+	for arm in [arm_l, arm_r]:
+		var sleeve := MeshInstance3D.new()
+		sleeve.mesh = _cap(0.1, 0.5)
+		sleeve.position.y = -0.2
+		sleeve.material_override = shirt_mat
+		arm.add_child(sleeve)
+		_shape(arm, _sphere(0.11), Vector3(0, -0.45, 0), _mat(skin_c))  # Hand
+	arm_l.rotation.z = -0.15
+	arm_r.rotation.z = 0.15
+
+	# Grosser Kopf (Chibi)
+	var head := Node3D.new()
+	head.position.y = 1.5
+	model.add_child(head)
+	_shape(head, _sphere(0.36), Vector3.ZERO, _mat(skin_c))
+	_shape(head, _sphere(0.08), Vector3(0, -0.04, -0.36), _mat(Color(1, 0.6, 0.5)))  # Knubbelnase
+	for side in [-1, 1]:
+		_shape(head, _sphere(0.08), Vector3(0.36 * side, 0, 0), _mat(skin_c))  # Ohren
+		_shape(head, _sphere(0.06), Vector3(0.2 * side, -0.1, -0.3), _mat(Color(1, 0.55, 0.55)))  # rote Baeckchen
+		_shape(head, _sphere(0.12), Vector3(0.13 * side, 0.1, -0.28), _mat(Color.WHITE))  # Glupschaugen
+		_shape(head, _sphere(0.055), Vector3(0.12 * side, 0.09, -0.39), _mat(Color.BLACK))
+		_shape(head, _sphere(0.02), Vector3(0.105 * side, 0.12, -0.44), _mat(Color.WHITE))  # Glanzpunkt
+		var brow := _shape(head, _box(Vector3(0.16, 0.04, 0.04)), Vector3(0.13 * side, 0.26, -0.3), _mat(Color(0.4, 0.22, 0.08)))
+		brow.rotation.z = -0.25 * side
+	var beard := _shape(head, _sphere(0.3), Vector3(0, -0.22, -0.14), _mat(Color(0.5, 0.28, 0.1)))
+	beard.scale = Vector3(1.05, 0.75, 0.8)
+	_shape(head, _box(Vector3(0.2, 0.05, 0.05)), Vector3(0, -0.15, -0.36), _mat(Color(0.6, 0.15, 0.15)))  # Mund
+	# Bommelmuetze
 	hat_mat = StandardMaterial3D.new()
+	hat_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	var hat := MeshInstance3D.new()
+	var hm := SphereMesh.new()
+	hm.radius = 0.38
+	hm.height = 0.5
+	hm.is_hemisphere = true
+	hat.mesh = hm
+	hat.position.y = 0.1
 	hat.material_override = hat_mat
-	body_mesh.add_child(hat)
-	var pants := MeshInstance3D.new()  # Jeans
-	var pm := CylinderMesh.new()
-	pm.top_radius = 0.43
-	pm.bottom_radius = 0.42
-	pm.height = 0.85
-	pants.mesh = pm
-	pants.position.y = -0.5
-	pants.material_override = _mat(Color(0.15, 0.25, 0.5))
-	body_mesh.add_child(pants)
-	_part(body_mesh, Vector3(0.84, 0.1, 0.84), Vector3(0, -0.1, 0), Color(0.3, 0.2, 0.1))  # Guertel
+	head.add_child(hat)
+	var rim := MeshInstance3D.new()
+	var rm := CylinderMesh.new()
+	rm.top_radius = 0.39
+	rm.bottom_radius = 0.39
+	rm.height = 0.1
+	rim.mesh = rm
+	rim.position.y = 0.12
+	rim.material_override = _mat(Color(0.95, 0.95, 0.95))
+	head.add_child(rim)
+	_shape(head, _sphere(0.1), Vector3(0, 0.6, 0), _mat(Color(0.95, 0.95, 0.95)))  # Bommel
 
 	lamp = OmniLight3D.new()  # Stirnlampe fuer die Nacht
 	lamp.light_color = Color(1, 0.9, 0.7)
@@ -120,31 +154,26 @@ func _ready() -> void:
 	lamp.position = Vector3(0, 1.0, -0.6)
 	add_child(lamp)
 
-	# Werkzeug in der Hand
+	# Werkzeug in der rechten Hand
 	tool_pivot = Node3D.new()
-	tool_pivot.position = Vector3(0.5, 0.2, -0.2)
-	body_mesh.add_child(tool_pivot)
-	axe = Node3D.new()
-	tool_pivot.add_child(axe)
-	_part(axe, Vector3(0.06, 0.9, 0.06), Vector3(0, 0.35, 0), Color(0.55, 0.35, 0.2))
-	_part(axe, Vector3(0.08, 0.25, 0.35), Vector3(0, 0.7, -0.15), Color(0.7, 0.7, 0.75))
-	saw = Node3D.new()
-	tool_pivot.add_child(saw)
-	_part(saw, Vector3(0.25, 0.3, 0.45), Vector3(0, 0.1, 0), Color(1, 0.45, 0.05))
-	_part(saw, Vector3(0.05, 0.12, 0.9), Vector3(0, 0.1, -0.65), Color(0.75, 0.75, 0.8))
+	tool_pivot.position = Vector3(0, -0.45, 0)
+	tool_pivot.rotation.x = -PI / 2
+	arm_r.add_child(tool_pivot)
+	axe = _make_axe(tool_pivot)
+	saw = _make_saw(tool_pivot)
 
 	for i in 5:  # Holz auf dem Ruecken
 		var l := MeshInstance3D.new()
 		l.mesh = main.log_mesh
 		l.material_override = main.log_mat
 		l.rotation.z = PI / 2
-		l.position = Vector3(0, -0.1 + i * 0.3, 0.55)
+		l.position = Vector3(0, 0.75 + i * 0.28, 0.5)
 		l.visible = false
-		body_mesh.add_child(l)
+		model.add_child(l)
 		back_logs.append(l)
 
 	name_label = Label3D.new()
-	name_label.position.y = 2.4
+	name_label.position.y = 2.5
 	name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	name_label.font_size = 40
 	name_label.outline_size = 8
@@ -167,7 +196,31 @@ func _ready() -> void:
 		cam.far = 400.0
 		spring.add_child(cam)
 		name_label.visible = false
+		# Ego-Werkzeug: haengt an der Kamera, unten rechts im Bild
+		view_pivot = Node3D.new()
+		view_pivot.position = Vector3(0.38, -0.42, -0.65)
+		view_pivot.rotation = Vector3(0.15, 0.35, 0)
+		cam.add_child(view_pivot)
+		var hand := MeshInstance3D.new()
+		hand.mesh = _sphere(0.08)
+		hand.material_override = _mat(skin_c)
+		view_pivot.add_child(hand)
+		var sleeve := MeshInstance3D.new()
+		sleeve.mesh = _cap(0.08, 0.5)
+		sleeve.rotation.x = PI / 2
+		sleeve.position = Vector3(0.02, -0.05, 0.25)
+		sleeve.material_override = shirt_mat
+		view_pivot.add_child(sleeve)
+		var vtool := Node3D.new()
+		vtool.position = Vector3(0, 0, 0)
+		vtool.scale = Vector3.ONE * 0.6
+		view_pivot.add_child(vtool)
+		view_axe = _make_axe(vtool)
+		view_saw = _make_saw(vtool)
+		view_pivot.visible = false
 
+
+# ---------------------------------------------------------------- Bauteile
 
 func _mat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -176,14 +229,62 @@ func _mat(c: Color) -> StandardMaterial3D:
 	return m
 
 
-func _part(parent: Node3D, size: Vector3, pos: Vector3, c: Color) -> void:
-	var mi := MeshInstance3D.new()
+func _box(size: Vector3) -> BoxMesh:
 	var bm := BoxMesh.new()
 	bm.size = size
-	mi.mesh = bm
+	return bm
+
+
+func _sphere(r: float) -> SphereMesh:
+	var sm := SphereMesh.new()
+	sm.radius = r
+	sm.height = r * 2.0
+	sm.radial_segments = 16
+	sm.rings = 8
+	return sm
+
+
+func _cap(r: float, h: float) -> CapsuleMesh:
+	var cm := CapsuleMesh.new()
+	cm.radius = r
+	cm.height = h
+	cm.radial_segments = 12
+	cm.rings = 4
+	return cm
+
+
+func _shape(parent: Node3D, mesh: Mesh, pos: Vector3, m: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
 	mi.position = pos
-	mi.material_override = _mat(c)
+	mi.material_override = m
 	parent.add_child(mi)
+	return mi
+
+
+func _limb(pos: Vector3) -> Node3D:
+	var n := Node3D.new()
+	n.position = pos
+	model.add_child(n)
+	return n
+
+
+func _make_axe(parent: Node3D) -> Node3D:
+	var a := Node3D.new()
+	parent.add_child(a)
+	_shape(a, _box(Vector3(0.06, 0.9, 0.06)), Vector3(0, 0.3, 0), _mat(Color(0.55, 0.35, 0.2)))
+	_shape(a, _box(Vector3(0.07, 0.22, 0.34)), Vector3(0, 0.66, -0.14), _mat(Color(0.75, 0.76, 0.8)))
+	_shape(a, _box(Vector3(0.075, 0.24, 0.05)), Vector3(0, 0.66, -0.31), _mat(Color(0.95, 0.95, 1)))  # Schneide
+	return a
+
+
+func _make_saw(parent: Node3D) -> Node3D:
+	var s := Node3D.new()
+	parent.add_child(s)
+	_shape(s, _box(Vector3(0.25, 0.3, 0.45)), Vector3(0, 0.15, 0), _mat(Color(1, 0.45, 0.05)))
+	_shape(s, _box(Vector3(0.05, 0.12, 0.9)), Vector3(0, 0.15, -0.65), _mat(Color(0.75, 0.75, 0.8)))
+	_shape(s, _box(Vector3(0.06, 0.05, 0.25)), Vector3(0, 0.36, 0.05), _mat(Color(0.15, 0.15, 0.15)))  # Griff
+	return s
 
 
 func _apply_skin(i: int) -> void:
@@ -210,7 +311,8 @@ func toggle_view() -> void:
 	spring.spring_length = 0.0 if first_person else 5.0
 	spring.position.x = 0.0 if first_person else 0.9
 	pivot.position.y = 1.65 if first_person else 2.0
-	body_mesh.visible = not first_person
+	model.visible = not first_person
+	view_pivot.visible = first_person
 
 
 func squash() -> void:
@@ -223,16 +325,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= event.relative.x * 0.003
 		pitch = clamp(pitch - event.relative.y * 0.003, -1.3, 0.9)
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed("view"):
 		toggle_view()
-	else:
-		for i in 5:
-			if event.is_action_pressed("buy_%d" % (i + 1)):
-				main.req_buy.rpc_id(1, i + 1)
 
 
 func _physics_process(delta: float) -> void:
@@ -243,6 +341,7 @@ func _physics_process(delta: float) -> void:
 	if is_local():
 		_local_move(delta)
 		_local_chop(delta)
+		_local_shoot(delta)
 		send_timer -= delta
 		if send_timer <= 0.0:
 			send_timer = 0.05
@@ -256,24 +355,49 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_visuals(delta: float) -> void:
-	body_mesh.rotation.y = yaw
+	model.rotation.y = yaw
 	lamp.visible = main.is_night()
 	if skin < 0:
 		_apply_skin(0)
 	name_label.text = player_name
-	var has_saw: bool = main.tool_level >= 2
+	var has_saw: bool = main.tool_tier() >= 2
 	saw.visible = has_saw
 	axe.visible = not has_saw
+	# Laufanimation aus der echten Bewegung (klappt auch fuer fremde Figuren)
+	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
+	last_pos = position
+	var k := minf(1.0, delta * 12.0)
+	if moved > 0.5:
+		walk_t += delta * clampf(moved, 3.0, 11.0) * 1.6
+		var s := sin(walk_t) * clampf(moved / 7.0, 0.4, 1.0)
+		leg_l.rotation.x = s * 0.8
+		leg_r.rotation.x = -s * 0.8
+		arm_l.rotation.x = -s * 0.7
+		model.position.y = absf(sin(walk_t)) * 0.08  # huepfen
+	else:
+		leg_l.rotation.x = lerpf(leg_l.rotation.x, 0.0, k)
+		leg_r.rotation.x = lerpf(leg_r.rotation.x, 0.0, k)
+		arm_l.rotation.x = lerpf(arm_l.rotation.x, 0.0, k)
+		model.position.y = lerpf(model.position.y, 0.0, k)
 	if chopping:
 		swing += delta * (25.0 if has_saw else 12.0)
-		tool_pivot.rotation.x = (sin(swing * 2.0) * 0.08) if has_saw else (-abs(sin(swing)) * 1.6)
+		arm_r.rotation.x = (1.2 + sin(swing * 2.0) * 0.08) if has_saw else (0.4 + absf(sin(swing)) * 1.9)
 	else:
-		tool_pivot.rotation.x = lerp(tool_pivot.rotation.x, 0.0, min(1.0, delta * 10.0))
+		var rest := 0.9 if has_saw else (-sin(walk_t) * 0.5 if moved > 0.5 else 0.0)
+		arm_r.rotation.x = lerpf(arm_r.rotation.x, rest, k)
+	if view_pivot:
+		view_axe.visible = not has_saw
+		view_saw.visible = has_saw
+		if chopping:
+			view_pivot.rotation.x = 0.15 + ((sin(swing * 2.0) * 0.05) if has_saw else (-absf(sin(swing)) * 1.3))
+		else:
+			view_pivot.rotation.x = lerpf(view_pivot.rotation.x, 0.15, k)
+		view_pivot.position.y = -0.42 + (sin(walk_t * 2.0) * 0.015 if moved > 0.5 else 0.0)
 	var n: int = main.carry.get(peer_id, 0)
 	for i in back_logs.size():
 		back_logs[i].visible = i < n
 	var sy := 0.3 if squash_t > 0.0 else 1.0
-	body_mesh.scale = body_mesh.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
+	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
 
 
 func _local_move(delta: float) -> void:
@@ -282,10 +406,12 @@ func _local_move(delta: float) -> void:
 		input = Vector2.ZERO  # plattgemacht oder im Menue: nicht bewegen
 	var dir := (Basis(Vector3.UP, yaw) * Vector3(input.x, 0, input.y)).normalized()
 	var speed := SPRINT if Input.is_action_pressed("sprint") else WALK
+	if main.has_buff("speed"):
+		speed *= 1.6  # Kokosnuss
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
 	if is_on_floor():
-		if Input.is_action_just_pressed("jump") and squash_t <= 0.0:
+		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			velocity.y = JUMP
 	else:
 		velocity.y -= GRAVITY * delta
@@ -296,15 +422,19 @@ func _local_move(delta: float) -> void:
 		velocity = Vector3.ZERO
 
 
-func _local_chop(delta: float) -> void:
-	chop_timer -= delta
-	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0
+func _aim(length: float) -> Dictionary:
 	var from := cam.global_position
-	var to := from - cam.global_basis.z * (spring.spring_length + 8.0)
+	var to := from - cam.global_basis.z * (spring.spring_length + length)
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [get_rid()]
 	query.collision_mask = 1 | 2
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return get_world_3d().direct_space_state.intersect_ray(query)
+
+
+func _local_chop(delta: float) -> void:
+	chop_timer -= delta
+	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0
+	var hit := _aim(8.0)
 	main.aim_text = ""
 	if hit.is_empty() or not is_instance_valid(hit.collider):
 		return
@@ -315,18 +445,38 @@ func _local_chop(delta: float) -> void:
 		var t: Dictionary = main.trees[idx]
 		var k: Dictionary = main.KINDS[t.kind]
 		var near: bool = my_flat.distance_to(t.pos) <= k.r + REACH
-		main.aim_text = "%s  %d / %d%s%s" % [k.name, int(t.hp), int(k.hp),
+		main.aim_text = "%s  %s / %s%s%s" % [k.name, main.fmt(t.hp), main.fmt(k.hp),
 			"  (nur im Team!)" if k.team else "", "" if near else "  - naeher ran!"]
 		if t.zone > main.unlocked_zone:
 			main.aim_text = "Diese Zone ist noch gesperrt."
 		elif chopping and near and chop_timer <= 0.0:
-			chop_timer = main.TOOLS[main.tool_level].cd
+			chop_timer = main.tool_cd()
 			main.req_chop.rpc_id(1, idx)
 	elif c.has_meta("monkey_index"):
-		main.aim_text = "Affe! Draufhauen!"
+		main.aim_text = "Affe! Draufhauen!" + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
 		if chopping and chop_timer <= 0.0 and hit.position.distance_to(global_position) < 6.0:
-			chop_timer = main.TOOLS[main.tool_level].cd
-			main.req_hit_monkey.rpc_id(1, c.get_meta("monkey_index"))
+			chop_timer = main.tool_cd()
+			main.req_hit_monkey.rpc_id(1, c.get_meta("monkey_index"), -1)
+
+
+## Rechtsklick: Steinschleuder oder Speer auf Affen
+func _local_shoot(delta: float) -> void:
+	shoot_timer -= delta
+	var w: int = main.weapon_level - 1  # beste gekaufte Waffe
+	if w < 0 or shoot_timer > 0.0 or squash_t > 0.0 or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	if not Input.is_action_pressed("shoot"):
+		return
+	shoot_timer = float(main.WEAPONS[w].cd)
+	var rng: float = main.WEAPONS[w].range
+	var hit := _aim(rng)
+	var from := global_position + Vector3(0, 1.3, 0)
+	var to := cam.global_position - cam.global_basis.z * (spring.spring_length + rng)
+	if not hit.is_empty():
+		to = hit.position
+		if is_instance_valid(hit.collider) and hit.collider.has_meta("monkey_index"):
+			main.req_hit_monkey.rpc_id(1, hit.collider.get_meta("monkey_index"), w)
+	main.show_shot.rpc(from, to, w)
 
 
 @rpc("any_peer", "unreliable_ordered")
