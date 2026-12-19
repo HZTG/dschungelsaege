@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 33  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 34  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -1583,8 +1583,11 @@ func fell_special(id: int, dir: Vector3) -> void:
 		axis = Vector3.RIGHT
 	play_sfx("fall", s.pos, 6.0, 0.6)
 	_shake_near(s.pos, 1.2, 60.0)
+	var huge: bool = s.type in ["boss", "mega"]
+	if huge and local_player and local_player.global_position.distance_to(s.pos) < 60.0:
+		_slowmo_cam(2.4)
 	var tw := create_tween()
-	tw.tween_method(func(v: float): s.pivot.basis = Basis(axis, v * PI / 2.0), 0.0, 1.0, 2.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_method(func(v: float): s.pivot.basis = Basis(axis, v * PI / 2.0), 0.0, 1.0, 3.2 if huge else 2.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_EXPO if huge else Tween.TRANS_QUAD)
 	tw.tween_callback(func(): _shake_near(s.pos, 1.5, 80.0))
 	tw.tween_interval(1.0)
 	tw.tween_callback(n.queue_free)
@@ -2105,6 +2108,7 @@ func _build_camp() -> void:
 	_build_price_board(st)
 	_label("SAEGEWERK\nHolz abgeben, [E] Upgrades", o + Vector3(0, 8.6, 0), st)
 	_campfire(Vector3(9, 0, -4), st)
+	_camp_extras(st)
 	# Schmiede mit Ofen
 	st = _station("schmiede", camp)
 	_box(Vector3(6, 3.5, 5), o + Vector3(-1, 1.75, 0), Color(0.55, 0.55, 0.6), st)
@@ -3418,6 +3422,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "geheim":
 		_fill_geheim()
 		return
+	if overlay_kind == "brief":
+		_fill_brief()
+		return
 	if overlay_kind == "tagebuch":
 		var tr := _row(overlay_body)
 		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
@@ -3597,6 +3604,7 @@ func _process(delta: float) -> void:
 	_parrot_visuals(delta)
 	_fish_tick(delta)
 	_geheim_tick(delta)
+	_camp2_tick(delta)
 	_squirrels_tick(delta)
 	_erf_tick(delta)
 	if mobile:
@@ -3792,6 +3800,13 @@ func _interact_target() -> Array:
 			return ["beet", id]
 		if pt == AUSGUCK_T and pd < 3.5 and local_player.global_position.y < 3.0:
 			return ["ausguck", id]
+		if pt == GLOCKE_T and pd < 2.8:
+			return ["glocke", id]
+		if pt == BRIEF_T and pd < 2.2:
+			return ["brief", id]
+	for c in cats:
+		if is_instance_valid(c.node) and pp.distance_to(_flat(c.node.global_position)) < 2.2:
+			return ["katze", c]
 	for z in range(2, unlocked_zone + 1):
 		for sp in _truck_spots(z):
 			if pp.distance_to(_flat(sp)) < 7.0:
@@ -3838,6 +3853,12 @@ func _interact_prompt() -> String:
 			return "[E] Gemuesebeet ernten"
 		"ausguck":
 			return "[E] Auf den Ausguck klettern"
+		"glocke":
+			return "[E] Essensglocke laeuten"
+		"brief":
+			return "[E] Post lesen" + ("  (neuer Brief!)" if not letter_read else "")
+		"katze":
+			return "[E] %s streicheln" % t[1].name
 		"fritz":
 			return "[E] Fritz: Lied wuenschen" + ("   (spielt: %s)" % juke.title if juke and juke.playing else "")
 		"truhe":
@@ -3879,6 +3900,13 @@ func _interact() -> void:
 		"lichtung":
 			if not lichtung_found(t[1]):
 				req_lichtung.rpc_id(1, int(t[1]))
+		"glocke":
+			req_bell.rpc_id(1, int(t[1]))
+		"brief":
+			letter_read = true
+			open_overlay("brief")
+		"katze":
+			_pet_cat(t[1])
 		"ausguck":
 			var ap: Dictionary = pieces.get(t[1], {})
 			if not ap.is_empty():
@@ -4040,6 +4068,7 @@ func _host(load_save: bool) -> void:
 	if load_save:
 		load_game()
 	_start_game()
+	_clear_camp(false)  # Update 34: groessere Basis = gerodeter Platz rund ums Camp
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
 	upnp_status = "Router: versuche Port %d zu oeffnen..." % PORT
 	upnp_thread = Thread.new()
@@ -4901,6 +4930,7 @@ func req_buy(kind: String) -> void:
 		"basis":
 			wood_store -= int(BASE_LEVELS[base_level].wood)
 			base_level += 1
+			_clear_camp.call_deferred(true)
 		_:
 			if kind.begins_with("helfer"):
 				helpers[int(kind.trim_prefix("helfer"))] += 1
@@ -5447,7 +5477,26 @@ const PIECES := [
 	{"name": "Holz-Thron", "cost": 60, "lvl": 3, "r": 1.0, "m": "Thron", "f": "moebel"},
 	{"name": "Riesenbaum-Lager", "cost": 150, "lvl": 4, "r": 3.8, "m": "Riesenlager", "info": "Lager fuer 250 Staemme"},
 	{"name": "Taverne", "cost": 300, "lvl": 4, "r": 4.6, "m": "Taverne", "info": "+5 % Geld fuers Team"},
+	# Update 34 "Groesseres Camp" (art/camp2.py)
+	{"name": "Tor", "cost": 6, "lvl": 1, "r": 2.0, "m": "Tor", "f": "camp2", "info": "Geht von allein auf, wenn jemand kommt"},
+	{"name": "Waescheleine", "cost": 3, "lvl": 1, "r": 1.6, "m": "Leine", "f": "camp2"},
+	{"name": "Lichterkette", "cost": 4, "lvl": 1, "r": 1.6, "m": "Kette", "f": "camp2", "info": "Leuchtet nachts bunt"},
+	{"name": "Werkzeugwand", "cost": 5, "lvl": 1, "r": 1.4, "m": "Werkzeugwand", "f": "camp2"},
+	{"name": "Essensglocke", "cost": 8, "lvl": 1, "r": 1.0, "m": "Glockengestell", "f": "camp2", "info": "[E] laeuten: ruft alle ins Camp"},
+	{"name": "Briefkasten", "cost": 4, "lvl": 1, "r": 0.6, "m": "Briefkasten", "f": "camp2", "info": "[E] Post lesen"},
+	{"name": "Baumhaus-Etage", "cost": 30, "lvl": 2, "r": 2.4, "m": "Etage", "f": "camp2", "info": "Plattform mit Treppe, man kann hoch"},
+	{"name": "Zaehler-Schild", "cost": 5, "lvl": 1, "r": 1.3, "m": "Zaehler", "f": "camp2", "info": "Zeigt, was euer Team geschafft hat"},
+	{"name": "Kerbenpfosten", "cost": 2, "lvl": 1, "r": 0.5, "m": "Pfosten", "f": "camp2", "info": "Eine Kerbe pro 100 Baeume"},
+	{"name": "Katzenkorb", "cost": 6, "lvl": 1, "r": 0.8, "m": "Korb", "f": "camp2", "info": "Mit Camp-Katze. [E] streicheln"},
 ]
+const CAMP2_T := 27  # erstes Bauteil aus camp2.glb
+const TOR_T := 27
+const GLOCKE_T := 31
+const BRIEF_T := 32
+const ETAGE_T := 33
+const ZAEHLER_T := 34
+const KERBEN_T := 35
+const KORB_T := 36
 const BEET_T := 17
 const AUSGUCK_T := 18
 const BIG_RACK_T := 25
@@ -7296,7 +7345,10 @@ func _selftest() -> void:
 		_set_carry_list(1, [[1, 10.0], [1, 10.0]])
 		monkeys[0].cd = 0.0
 		monkeys[0].state = "wander"
-		me.position = monkeys[0].pos + Vector3(3, 0.5, 0)
+		var mzb := _zone_band(monkeys[0].zone)
+		var mrel: Vector3 = _flat(monkeys[0].pos) - _flat(CENTER)
+		me.position = _flat(CENTER) + mrel.normalized() * ((mzb.x + mzb.y) * 0.5) + Vector3(0, 0.5, 0)
+		monkeys[0].pos = me.position - mrel.normalized() * 3.0 - Vector3(0, 0.5, 0)
 		await get_tree().create_timer(2.5).timeout
 		if int(carry.get(1, 0)) >= 2:
 			fails.append("affe")
@@ -8128,6 +8180,37 @@ func _shot() -> void:
 				await get_tree().create_timer(0.45).timeout
 				hit_fx(hp, false, tool_dmg() * PERFECT_MULT, Color(0.5, 0.35, 0.2), 3)
 				await get_tree().create_timer(0.25).timeout
+		if a.begins_with("--camp34") and local_player:  # Update 34: neue Camp-Bauteile vor die Kamera stellen
+			stats["Test"] = {"holz": 0, "baeume": 2345, "boss": 0}
+			prog.earned = 4.8e6
+			prog.ms = 99
+			var cf4 := -get_viewport().get_camera_3d().global_basis.z
+			cf4 = Vector3(cf4.x, 0, cf4.z).normalized()
+			var rt := cf4.cross(Vector3.UP)
+			var base := _flat(local_player.global_position)
+			var yaw4 := atan2(cf4.x, cf4.z)
+			var lay := [[TOR_T, 0.0, 9.0], [TOR_T + 1, -7.0, 12.0], [TOR_T + 2, 7.0, 12.0], [ETAGE_T, -9.0, 20.0], [ZAEHLER_T, 4.0, 7.0], [KERBEN_T, -3.5, 6.0], [KORB_T, 2.0, 4.5], [GLOCKE_T, 9.0, 18.0], [BRIEF_T, -2.5, 4.0], [TOR_T + 3, 0.0, 19.0]]
+			if a == "--camp34c":
+				lay = [[ZAEHLER_T, 0.9, 5.0], [KERBEN_T, -1.6, 3.6]]
+			if a == "--camp34d":
+				lay = [[ZAEHLER_T, -3.5, 7.0], [TOR_T + 3, 0.0, 7.0], [BRIEF_T, 3.5, 7.0], [TOR_T + 1, 0, 12.0]]
+			if a == "--camp34b":
+				lay = [[ETAGE_T, 0.0, 9.0], [KORB_T, -1.8, 4.0], [ZAEHLER_T, 3.5, 6.5], [KERBEN_T, -4.0, 6.5]]
+			for old4 in pieces.keys():  # alte Test-Bauteile aus frueheren Bildern weg
+				if int(old4) >= 9000:
+					remove_piece(old4)
+			var k4 := 9000
+			for e in lay:
+				add_piece(k4, int(e[0]), base + rt * float(e[1]) + cf4 * float(e[2]), yaw4)
+				k4 += 1
+			await get_tree().create_timer(2.2).timeout
+			for c in cats:
+				c.state = "sitzen"
+				c.node.global_position = local_player.global_position + cf4 * 3.4 + rt * 1.9 - Vector3(0, local_player.global_position.y, 0)
+				c.node.rotation.y = yaw4 + 2.4
+				c.t = 99.0
+		if a == "--brief":
+			open_overlay("brief")
 		if a == "--knall" and local_player:
 			firework_fx(1, true)
 			await get_tree().create_timer(0.35).timeout
@@ -11069,6 +11152,9 @@ func _model_piece(type: int, n: Node3D, collide: bool) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = glb_mesh(file, pc.m)
 	n.add_child(mi)
+	if type >= CAMP2_T:
+		_camp2_piece(type, n, collide)
+		return
 	if collide and type != 20:  # ueber die Bruecke laeuft man drueber (Kollision unten)
 		var body := StaticBody3D.new()
 		var cs := CollisionShape3D.new()
@@ -12763,8 +12849,9 @@ var squirrel_acc := 0.0
 const SQUIRREL_MAX := 5
 
 
-func is_giant(idx: int) -> bool:
-	return t_size[idx] >= 2
+## Adrian: Zeitlupe nur bei richtig grossen Baeumen -> normale Baeume nie, nur Boss- und Mega-Baeume (fell_special)
+func is_giant(_idx: int) -> bool:
+	return false
 
 
 ## Riesen fallen langsam an (Zeitlupe) und schlagen dann umso haerter auf
@@ -12772,14 +12859,14 @@ func fall_time(idx: int) -> float:
 	return 1.7 if is_giant(idx) else 1.0
 
 
-func _slowmo_cam() -> void:
+func _slowmo_cam(hold := 1.0) -> void:
 	if local_player == null or local_player.cam == null:
 		return
 	var c: Camera3D = local_player.cam
 	var base := c.fov
 	var tw := c.create_tween()
 	tw.tween_property(c, "fov", base - 14.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
-	tw.tween_interval(1.0)
+	tw.tween_interval(hold)
 	tw.tween_property(c, "fov", base, 0.35).set_ease(Tween.EASE_IN)
 	_shake_near(local_player.global_position, 0.12, 5.0)
 
@@ -12886,6 +12973,8 @@ func _build_sfx_v33(rate: int) -> void:
 	sfx["step_holz"] = _wav(_synth_knock(rate, [140.0, 260.0], 0.12, 0.5), rate)
 	sfx["step_gras"] = _wav(_synth_step(rate, 0.11, 0.35, 0.92), rate)
 	sfx["step_erde"] = _wav(_synth_step(rate, 0.09, 0.6, 0.6), rate)
+	sfx["bell"] = _wav(_synth_bell(rate), rate)
+	sfx["schnurr"] = _wav(_synth_purr(rate), rate)
 
 
 ## Holz-Klopfen: ein paar schnell abklingende Resonanzen plus ein kurzer Anschlag
@@ -12999,3 +13088,489 @@ func _free_squirrel(sq: Dictionary) -> void:
 	if is_instance_valid(sq.node):
 		sq.node.queue_free()
 	squirrels.erase(sq)
+
+
+# ---------------------------------------------------------------- Update 34: Groesseres Camp
+
+const CLEAR_R := [0.0, 46.0, 66.0, 90.0, 118.0]  # pro Basis-Stufe: so weit wird um das Camp gerodet
+var cats: Array = []          # [{node, home, state, t, target, name}]
+var letter_read := false
+var camp2_acc := 0.0
+var counter_cache := ""
+var growth_cache := {}
+var camp_kettle_smoke: CPUParticles3D
+
+
+## Host: Baeume in der Basis verschwinden (kein Stumpf, Status 2). Nur in schon offenen Zonen.
+func _clear_camp(announce: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	var r: float = CLEAR_R[clampi(base_level - 1, 0, CLEAR_R.size() - 1)]
+	if r <= 0.0:
+		return
+	var ids := PackedInt32Array()
+	for i in t_pos.size():
+		if t_state[i] == 0 and t_zone[i] > 0 and t_zone[i] <= unlocked_zone and _dist_c(tree_pos(i)) < r:
+			ids.append(i)
+	if ids.is_empty():
+		return
+	for i in ids:
+		t_state[i] = 2
+	set_tree_states.rpc(ids, 2)
+	if announce:
+		notify.rpc("Die Basis waechst: %d Baeume rund ums Camp sind weg. Mehr Platz zum Bauen!" % ids.size())
+
+
+func _camp2_piece(type: int, n: Node3D, collide: bool) -> void:
+	var file := "res://models/camp2.glb"
+	match type:
+		TOR_T:
+			for nm in ["TorL", "TorR"]:
+				var d := MeshInstance3D.new()
+				d.mesh = glb_mesh(file, nm)
+				d.position = Vector3(-1.85 if nm == "TorL" else 1.85, 0, 0)
+				n.add_child(d)
+			n.set_meta("gate", true)
+			n.add_to_group("camp_gates")
+			_post_bodies(n, collide, [-2.0, 2.0], 3.4)
+		TOR_T + 1:
+			var w := MeshInstance3D.new()
+			w.mesh = glb_mesh(file, "Waesche")
+			n.add_child(w)
+			w.add_to_group("camp_sway")
+			_post_bodies(n, collide, [-2.2, 2.2], 2.3)
+		TOR_T + 2:
+			var b := MeshInstance3D.new()
+			b.mesh = glb_mesh(file, "Birnen")
+			n.add_child(b)
+			_post_bodies(n, collide, [-2.5, 2.5], 3.0)
+			if collide:
+				var l := OmniLight3D.new()
+				l.light_color = Color(1, 0.7, 0.6)
+				l.omni_range = 9.0
+				l.light_energy = 0.8
+				l.position = Vector3(0, 2.3, 0)
+				l.visible = is_night()
+				l.add_to_group("night_lights")
+				n.add_child(l)
+		GLOCKE_T:
+			var g := MeshInstance3D.new()
+			g.mesh = glb_mesh(file, "Glocke")
+			g.position = Vector3(0, 2.72, 0)
+			n.add_child(g)
+			n.set_meta("bell", g)
+			_post_bodies(n, collide, [-0.9, 0.9], 2.8)
+		ETAGE_T:
+			if collide:
+				var body := StaticBody3D.new()
+				for x in [-1.9, 1.9]:
+					for z in [-1.9, 1.9]:
+						_add_box_shape(body, Vector3(0.32, 3.1, 0.32), Vector3(x, 1.55, z))
+				_add_box_shape(body, Vector3(4.3, 0.3, 4.3), Vector3(0, 3.25, 0))
+				for k in 3:  # Gelaender hinten und an den Seiten
+					var hz: Vector3 = [Vector3(0, 3.9, 2.1), Vector3(2.1, 3.9, 0), Vector3(-2.1, 3.9, 0)][k]
+					_add_box_shape(body, Vector3(4.3, 1.0, 0.15) if k == 0 else Vector3(0.15, 1.0, 4.3), hz)
+				var ramp := CollisionShape3D.new()
+				var rb := BoxShape3D.new()
+				rb.size = Vector3(1.4, 0.2, 4.9)
+				ramp.shape = rb
+				ramp.position = Vector3(0, 1.5, -4.15)
+				ramp.rotation.x = 0.74
+				body.add_child(ramp)
+				body.set_meta("piece_id", -1)
+				n.add_child(body)
+		ZAEHLER_T:
+			var l := Label3D.new()
+			l.font = font_bold
+			l.font_size = 40
+			l.pixel_size = 0.008
+			l.modulate = Color(0.95, 0.9, 0.75)
+			l.outline_size = 0
+			l.position = Vector3(0, 1.85, -0.16)
+			l.rotation.y = PI
+			l.text = "..."
+			n.add_child(l)
+			n.set_meta("counter", l)
+			n.add_to_group("camp_counters")
+			_post_bodies(n, collide, [-1.2, 1.2], 2.6)
+		KERBEN_T:
+			n.set_meta("kerben", 0)
+			n.add_to_group("camp_kerben")
+			_post_bodies(n, collide, [0.0], 2.6, 0.5)
+		KORB_T:
+			if collide:
+				_spawn_cat(n)
+		_:
+			if collide:
+				var body := StaticBody3D.new()
+				var r: float = PIECES[type].r
+				_add_box_shape(body, Vector3(r * 1.5, minf(r * 1.6, 2.5), r * 0.6 if type == TOR_T + 3 else r * 1.5), Vector3(0, minf(r * 1.6, 2.5) * 0.5, 0))
+				n.add_child(body)
+
+
+func _add_box_shape(body: StaticBody3D, size: Vector3, pos: Vector3) -> void:
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	cs.position = pos
+	body.add_child(cs)
+
+
+## Nur die Pfosten sind fest: zwischen ihnen kann man durchlaufen
+func _post_bodies(n: Node3D, collide: bool, xs: Array, h: float, w := 0.35) -> void:
+	if not collide:
+		return
+	var body := StaticBody3D.new()
+	for x in xs:
+		_add_box_shape(body, Vector3(w, h, w), Vector3(x, h * 0.5, 0))
+	n.add_child(body)
+
+
+## Kaffeekanne am Lagerfeuer, Rauch aus der Schmiede, handgemalte Schilder vor den Gebaeuden
+func _camp_extras(mill: Node3D) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var k := MeshInstance3D.new()
+	k.mesh = glb_mesh("res://models/camp2.glb", "Kanne")
+	k.position = Vector3(9.9, 0, -3.3)
+	k.scale = Vector3.ONE * 1.4
+	mill.add_child(k)
+	camp_kettle_smoke = _fire_emitter(Color(1, 1, 1, 0.25), 10, 2.2, 0.16, 0.6, 12.0)
+	camp_kettle_smoke.position = Vector3(9.9, 0.95, -3.0)
+	mill.add_child(camp_kettle_smoke)
+	_camp_signs.call_deferred()
+
+
+const SIGN_TEXT := {"muehle": "Saegewerk", "schmiede": "Schmiede", "rucksack": "Rucksack-Laden", "garage": "Werkstatt",
+	"auktion": "Auktion", "rad": "Gluecksrad", "helfer": "Helfer-Huette", "erfinder": "Erfinder", "schreinerei": "Schreinerei", "teich": "Angelteich"}
+
+
+func _camp_signs() -> void:
+	for key in SIGN_TEXT:
+		var st: Node3D = station_nodes.get(key)
+		if st == null:
+			continue
+		var s := Node3D.new()
+		s.position = Vector3(-4.6, 0, -5.2)
+		s.rotation.y = 0.35
+		st.add_child(s)
+		var m := MeshInstance3D.new()
+		m.mesh = glb_mesh("res://models/camp2.glb", "Wegschild")
+		s.add_child(m)
+		var l := Label3D.new()
+		l.font = font_bold
+		l.text = SIGN_TEXT[key]
+		l.font_size = 34
+		l.pixel_size = 0.009
+		l.modulate = Color(0.32, 0.17, 0.07)  # wie mit dem Pinsel gemalt
+		l.outline_size = 0
+		l.position = Vector3(0, 1.9, -0.18)
+		l.rotation = Vector3(0, PI, randf_range(-0.05, 0.05))
+		s.add_child(l)
+		if key == "schmiede":  # Rauch aus dem Schornstein
+			var smoke := _fire_emitter(Color(0.85, 0.85, 0.85, 0.22), 14, 4.0, 0.45, 0.9, 14.0)
+			smoke.position = Vector3(-3, 6.6, -1.5)
+			st.add_child(smoke)
+
+
+func _camp2_tick(delta: float) -> void:
+	if not in_game or DisplayServer.get_name() == "headless":
+		return
+	var t := Time.get_ticks_msec() / 1000.0
+	for g in get_tree().get_nodes_in_group("camp_gates"):  # Tore gehen auf, wenn jemand davor steht
+		var open := false
+		for p in players_node.get_children():
+			if _flat(p.global_position).distance_to(_flat(g.global_position)) < 4.0:
+				open = true
+				break
+		var a: float = g.get_meta("open", 0.0)
+		a = move_toward(a, 1.45 if open else 0.0, delta * 2.5)
+		g.set_meta("open", a)
+		g.get_child(1).rotation.y = a
+		g.get_child(2).rotation.y = -a
+	for w in get_tree().get_nodes_in_group("camp_sway"):
+		w.rotation.x = sin(t * 2.1 + w.get_instance_id() % 7) * 0.12
+	for b in bell_swing.keys():
+		bell_swing[b] -= delta
+		if not is_instance_valid(b) or bell_swing[b] <= 0.0:
+			bell_swing.erase(b)
+			continue
+		b.rotation.x = sin(bell_swing[b] * 14.0) * 0.5 * bell_swing[b] / 2.5
+	_cats_tick(delta)
+	camp2_acc -= delta
+	if camp2_acc > 0.0:
+		return
+	camp2_acc = 2.0
+	_update_counters()
+	_update_growth()
+
+
+func _team_trees() -> int:
+	var n := 0
+	for k in stats:
+		n += int(stats[k].get("baeume", 0))
+	return n
+
+
+func _update_counters() -> void:
+	var trees := _team_trees()
+	var rek: Array = prog.get("rek", {}).get("combo", [0, ""])
+	var txt := "UNSER TEAM\n%s Baeume gefaellt\n%s Geld verdient\nBeste Combo: %d" % [fmt(trees), fmt(float(prog.get("earned", 0.0))), int(rek[0])]
+	if txt != counter_cache:
+		counter_cache = txt
+		for c in get_tree().get_nodes_in_group("camp_counters"):
+			c.get_meta("counter").text = txt
+	var notches := mini(trees / 100, 60)
+	for k in get_tree().get_nodes_in_group("camp_kerben"):
+		if int(k.get_meta("kerben")) != notches:
+			_carve(k, notches)
+
+
+## Kerben: Fuenfer-Buendel (4 Striche + 1 quer) rund um den Pfosten
+func _carve(post: Node3D, n: int) -> void:
+	post.set_meta("kerben", n)
+	for c in post.get_children():
+		if c.has_meta("kerbe"):
+			c.queue_free()
+	var dark := Color(0.28, 0.16, 0.07)
+	for i in n:
+		var bundle := i / 5
+		var j := i % 5
+		var ang := float(bundle % 6) * TAU / 6.0
+		var h := 0.5 + float(bundle / 6) * 0.2
+		var out := Vector3(sin(ang), 0, cos(ang))
+		var side := Vector3(cos(ang), 0, -sin(ang))
+		var m := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.025, 0.16, 0.02)
+		m.mesh = bm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = dark
+		m.material_override = mat
+		m.set_meta("kerbe", true)
+		m.position = out * 0.285 + Vector3(0, h, 0) + side * (-0.06 + 0.03 * mini(j, 3))
+		m.rotation.y = ang
+		if j == 4:
+			m.position = out * 0.29 + Vector3(0, h, 0) + side * -0.015
+			m.rotation = Vector3(0, ang, 1.1)
+			m.scale = Vector3(1, 1.25, 1)
+		post.add_child(m)
+
+
+## Gebaeude wachsen sichtbar mit: Stammstapel am Saegewerk, Saecke am Laden, Barren an der Schmiede
+func _update_growth() -> void:
+	var want := {"muehle": mini(mill_level / 3, 8), "rucksack": mini(bag_level / 3, 6), "schmiede": mini(tool_level / 3, 6)}
+	for key in want:
+		if int(growth_cache.get(key, -1)) == int(want[key]):
+			continue
+		growth_cache[key] = want[key]
+		var st: Node3D = station_nodes.get(key)
+		if st == null:
+			continue
+		var old := st.get_node_or_null("Wachstum")
+		if old:
+			old.queue_free()
+		var g := Node3D.new()
+		g.name = "Wachstum"
+		st.add_child(g)
+		for i in int(want[key]):
+			var m := MeshInstance3D.new()
+			match key:
+				"muehle":  # Stammstapel hinter dem Saegewerk, Pyramide
+					m.mesh = log_mesh
+					m.material_override = log_mat
+					var row := i / 3
+					m.rotation = Vector3(0, 0, PI / 2)
+					m.position = Vector3(-7.5 + row * 0.25, 0.26 + row * 0.45, 2.0 + (i % 3) * 0.52 + row * 0.26)
+					m.scale = Vector3(1, 1.5, 1)
+				"rucksack":
+					m.mesh = _sphere(0.45, 0.6)
+					m.material_override = _plain_mat(Color(0.6, 0.45, 0.25).darkened(0.1 * (i % 3)))
+					m.position = Vector3(-3.0 + i * 0.7, 0.35, 2.6)
+				"schmiede":
+					var bm := BoxMesh.new()
+					bm.size = Vector3(0.5, 0.18, 0.22)
+					m.mesh = bm
+					m.material_override = _plain_mat([Color(0.6, 0.6, 0.65), Color(0.85, 0.6, 0.3), Color(1, 0.8, 0.2)][mini(i / 2, 2)])
+					m.position = Vector3(1.0 + (i % 3) * 0.55, 0.85 + (i / 3) * 0.19, 2.5)
+			g.add_child(m)
+
+
+func _plain_mat(c: Color) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = c
+	return m
+
+
+# ---- Essensglocke
+
+var bell_swing := {}
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_bell(id: int) -> void:
+	if not multiplayer.is_server() or not pieces.has(id) or int(pieces[id].type) != GLOCKE_T:
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(pieces[id].get("rung", 0)) < 8000:
+		return
+	pieces[id]["rung"] = now
+	bell_fx.rpc(id, _pname(_sender()))
+
+
+@rpc("authority", "call_local", "reliable")
+func bell_fx(id: int, who: String) -> void:
+	if not pieces.has(id):
+		return
+	var n: Node3D = pieces[id].node
+	var b: Node3D = n.get_meta("bell") if n.has_meta("bell") else null
+	if b:
+		bell_swing[b] = 2.5
+	for k in 4:
+		get_tree().create_timer(k * 0.45).timeout.connect(func(): play_sfx("bell", n.global_position + Vector3(0, 2.5, 0), 4.0, 1.0 if k % 2 == 0 else 0.84))
+	notify_local("%s laeutet die Essensglocke: alle ins Camp!" % who)
+	var l := Label3D.new()
+	l.text = "DING DONG!"
+	l.font = font_bold
+	l.font_size = 90
+	l.modulate = Color(1, 0.85, 0.3)
+	l.outline_size = 14
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.position = n.global_position + Vector3(0, 5.0, 0)
+	add_child(l)
+	var tw := l.create_tween()
+	tw.tween_interval(6.0)
+	tw.tween_callback(l.queue_free)
+
+
+# ---- Briefkasten: jeden Tag ein neuer Brief (Fritz, Lumi, die Affen ...) mit euren Zahlen
+
+const LETTERS := [
+	["Fritz", "Lieber Holzfaeller,\nich habe ein neues Lied gelernt. Naja, fast. Komm vorbei und wuensch dir was!\nIhr habt schon %s Baeume gefaellt. Das hoert man bis zu meinem Ast.\nDein Fritz"],
+	["Lumi", "Hallo du!\nIch flieg jeden Tag ueber euer Camp. Es wird immer groesser!\n%s Baeume, ich hab mitgezaehlt. Hau den leuchtenden Ring, dann geht es schneller.\nLumi"],
+	["Die Affen", "AN DIE HOLZ-LEUTE.\nWIR HABEN EUCH BEOBACHTET. %s BAEUME?! RESPEKT.\nWIR KLAUEN TROTZDEM WEITER.\nGez. Bruno und die Bande"],
+	["Das Saegewerk", "Rechnung Nr. 4711\nGesaegte Baeume bisher: %s\nZu zahlen: nichts. Weitermachen.\nMit freundlichen Saegespaenen"],
+	["Paco", "SQUAAAK! Paco hier.\n%s Baeume! Paco will Kekse.\nPaco hat das Wort KEKS gelernt. KEKS. KEKS.\nPaco"],
+	["Oma Holzfaeller", "Mein lieber Schatz,\nzieh dich warm an im Dschungel. Und iss genug Melonen!\n%s Baeume sagt man mir. Ich bin so stolz.\nDeine Oma"],
+]
+
+
+func _fill_brief() -> void:
+	var day := int(Time.get_unix_time_from_system() / 86400.0)
+	var l: Array = LETTERS[day % LETTERS.size()]
+	overlay_title.text = "POST VON: " + String(l[0]).to_upper()
+	var c := _card(overlay_body)
+	var lb := _lbl(c, 21, Color(0.3, 0.18, 0.08))
+	lb.text = String(l[1]) % fmt(_team_trees())
+	lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lb.custom_minimum_size = Vector2(520, 0)
+	_lbl(overlay_body, 16, Color(0.85, 0.8, 0.65)).text = "Morgen kommt ein neuer Brief."
+
+
+# ---- Camp-Katze: schlaeft im Korb, streunt herum, laesst sich streicheln
+
+const CAT_NAMES := ["Mieze", "Kruemel", "Tiger", "Spaene", "Brummi", "Muffin"]
+
+
+func _spawn_cat(korb: Node3D) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var c := MeshInstance3D.new()
+	c.mesh = glb_mesh("res://models/camp2.glb", "Katze")
+	add_child.call_deferred(c)
+	var home := korb
+	cats.append({"node": c, "home": home, "state": "schlafen", "t": randf_range(5, 20), "target": Vector3.ZERO, "name": CAT_NAMES[cats.size() % CAT_NAMES.size()], "pet": 0.0})
+
+
+func _cats_tick(delta: float) -> void:
+	for c in cats.duplicate():
+		var n: Node3D = c.node
+		if not is_instance_valid(c.home) or not c.home.is_inside_tree():
+			if is_instance_valid(n):
+				n.queue_free()
+			cats.erase(c)
+			continue
+		if not n.is_inside_tree():
+			continue
+		var home: Vector3 = c.home.global_position
+		c.t -= delta
+		c.pet = maxf(0.0, c.pet - delta)
+		match c.state:
+			"schlafen":  # eingerollt im Korb, atmet
+				n.global_position = home + Vector3(0, 0.22, 0)
+				n.scale = Vector3(1.15, 0.62 + sin(Time.get_ticks_msec() * 0.003) * 0.03, 1.0)
+				if c.t <= 0.0 and not is_night():
+					c.state = "laufen"
+					c.target = home + Vector3(randf_range(-8, 8), 0, randf_range(-8, 8))
+					c.t = 12.0
+			"laufen":
+				n.scale = Vector3.ONE
+				var to: Vector3 = c.target - n.global_position
+				to.y = 0
+				if to.length() < 0.3 or c.t <= 0.0:
+					c.state = "sitzen" if randf() < 0.6 else "laufen"
+					c.target = (home if randf() < 0.3 else home + Vector3(randf_range(-8, 8), 0, randf_range(-8, 8)))
+					c.t = randf_range(4, 9)
+					if c.state == "laufen" and randf() < 0.35:
+						c.state = "heim"
+				else:
+					n.global_position += to.normalized() * delta * 1.6
+					n.global_position.y = absf(sin(Time.get_ticks_msec() * 0.012)) * 0.04
+					n.rotation.y = atan2(-to.x, -to.z)  # Katze schaut nach +Y in Blender = -Z in Godot
+			"heim":
+				var to2: Vector3 = home - n.global_position
+				to2.y = 0
+				if to2.length() < 0.3:
+					c.state = "schlafen"
+					c.t = randf_range(20, 50)
+				else:
+					n.global_position += to2.normalized() * delta * 1.6
+					n.rotation.y = atan2(-to2.x, -to2.z)
+			"sitzen":
+				n.scale = Vector3(1, 0.95, 1)
+				n.rotation.y += sin(Time.get_ticks_msec() * 0.001) * delta * 0.3
+				if c.t <= 0.0:
+					c.state = "laufen" if not is_night() else "heim"
+					c.t = 12.0
+		if c.pet > 0.0:
+			n.scale = n.scale * (1.0 + sin(c.pet * 20.0) * 0.03)
+
+
+func _pet_cat(c: Dictionary) -> void:
+	if not is_instance_valid(c.node):
+		return
+	c.pet = 2.0
+	if c.state == "laufen":
+		c.state = "sitzen"
+		c.t = 6.0
+	play_sfx("schnurr", c.node.global_position, 2.0, randf_range(0.9, 1.1))
+	float_text(c.node.global_position + Vector3(0, 1.0, 0), ["<3", "Schnurr...", "Miau!", "<3 <3"][randi() % 4], Color(1, 0.5, 0.65), 56)
+
+
+## Messingglocke: Grundton + unharmonische Obertoene, lang ausklingend
+func _synth_bell(rate: int) -> PackedFloat32Array:
+	var s := PackedFloat32Array()
+	s.resize(int(rate * 2.2))
+	var parts := [[523.0, 1.0, 1.6], [1046.0, 0.5, 2.2], [1307.0, 0.35, 3.0], [1650.0, 0.25, 4.0], [2600.0, 0.15, 6.0]]
+	for i in s.size():
+		var t := float(i) / rate
+		var v := 0.0
+		for p in parts:
+			v += sin(TAU * p[0] * t) * p[1] * exp(-t * p[2])
+		s[i] = v * 0.32 * minf(1.0, t * 400.0)
+	return s
+
+
+## Schnurren: tiefes Brummen, 25 mal pro Sekunde an und ab
+func _synth_purr(rate: int) -> PackedFloat32Array:
+	var s := PackedFloat32Array()
+	s.resize(int(rate * 1.6))
+	var lp := 0.0
+	for i in s.size():
+		var t := float(i) / rate
+		lp = lp * 0.93 + randf_range(-1.0, 1.0) * 0.07
+		var am := 0.5 + 0.5 * sin(TAU * 25.0 * t)
+		s[i] = (lp * 3.0 + sin(TAU * 50.0 * t) * 0.25) * am * minf(1.0, t * 6.0) * minf(1.0, (1.6 - t) * 3.0) * 0.8
+	return s
