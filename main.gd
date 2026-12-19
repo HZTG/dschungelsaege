@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 15  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 16  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -268,6 +268,8 @@ var bag_bar: ProgressBar
 var hud: Label
 var info_label: Label
 var msg_label: Label
+var toast_box: VBoxContainer
+var aim_label: Label
 var msg_panel: PanelContainer
 var shown_money := 0.0
 var win_label: Label
@@ -2623,6 +2625,26 @@ func _build_ui() -> void:
 	msg_label = _lbl(msg_panel, 20)
 	msg_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	msg_panel.visible = false
+	# v16: Meldungen als kleine Holz-Kaertchen links, Ziel-Info direkt unter dem Fadenkreuz
+	toast_box = VBoxContainer.new()
+	toast_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	toast_box.offset_left = -420
+	toast_box.offset_right = -18
+	toast_box.offset_top = -40
+	toast_box.offset_bottom = 200
+	toast_box.alignment = BoxContainer.ALIGNMENT_END
+	toast_box.add_theme_constant_override("separation", 6)
+	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.add_child(toast_box)
+	aim_label = _lbl(ui_root, 19, Color(1, 0.96, 0.85))
+	aim_label.add_theme_color_override("font_outline_color", Color(0.15, 0.08, 0.02))
+	aim_label.add_theme_constant_override("outline_size", 7)
+	aim_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	aim_label.offset_left = -360
+	aim_label.offset_right = 360
+	aim_label.offset_top = 26
+	aim_label.offset_bottom = 90
+	aim_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	prompt_label = _lbl(ui_root, 26, Color(1, 0.9, 0.4))
 	prompt_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -2921,6 +2943,42 @@ func notify_local(text: String) -> void:
 	messages.append([text, Time.get_ticks_msec()])
 	if messages.size() > 5:
 		messages.pop_front()
+	if toast_box == null:
+		return
+	var card := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.24, 0.14, 0.06, 0.92)
+	sb.border_color = Color(1, 0.78, 0.25)
+	sb.border_width_left = 6
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 7
+	sb.content_margin_bottom = 7
+	card.add_theme_stylebox_override("panel", sb)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.size_flags_horizontal = Control.SIZE_SHRINK_END
+	var l := _lbl(card, 18, Color(1, 0.95, 0.85))
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 300
+	card.set_meta("t", Time.get_ticks_msec())
+	toast_box.add_child(card)
+	while toast_box.get_child_count() > 4:
+		toast_box.get_child(0).free()
+
+
+func _toasts_tick() -> void:
+	if toast_box == null:
+		return
+	toast_box.visible = in_game
+	var now := Time.get_ticks_msec()
+	for c in toast_box.get_children():
+		var age := now - int(c.get_meta("t"))
+		if age > 6500:
+			c.queue_free()
+		elif age > 5500:
+			c.modulate.a = 1.0 - (age - 5500) / 1000.0
 
 
 func _show_menu(msg: String) -> void:
@@ -3254,15 +3312,9 @@ func _update_hud() -> void:
 		info += "   ·   %d FPS" % Engine.get_frames_per_second()
 	info_label.text = info
 	win_label.visible = won
-	var now := Time.get_ticks_msec()
-	var lines := PackedStringArray()
-	if aim_text != "" and not build_mode:
-		lines.append(aim_text)
-	for m in messages:
-		if now - int(m[1]) < 7000:
-			lines.append(m[0])
-	msg_label.text = "\n".join(lines)
-	msg_panel.visible = not lines.is_empty() and in_game
+	aim_label.text = aim_text if not build_mode else ""
+	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
+	_toasts_tick()
 	prompt_label.add_theme_font_size_override("font_size", 19 if build_mode else 26)
 	if build_mode:
 		prompt_label.text = build_hint()
@@ -7169,6 +7221,9 @@ func _shot() -> void:
 	if "--werkbank" in args and in_game:
 		sync_team([5e4, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 180, 1, [0]], "")
 		open_overlay("werkbank")
+	for ar in args:
+		if ar.begins_with("--tutstep="):
+			cfg.tut = int(ar.substr(10))
 	if "--tafel" in args and local_player:
 		sync_team([5e4, 12, 8, 6, 5, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 180, 1, [0]], "")
 		for k in 12:
@@ -7187,7 +7242,12 @@ func _shot() -> void:
 		open_overlay("muehle")
 	if local_player:
 		build_all_near(local_player.global_position)
-	await get_tree().create_timer(3.5).timeout
+	await get_tree().create_timer(2.5).timeout
+	if "--toasts" in args:
+		notify_local("Freund hat 12 Stämme verkauft: +340 Geld")
+		notify_local("Ein Affe klaut Holz am Lager!")
+		notify_local("Neues Werkzeug: Eisenaxt")
+	await get_tree().create_timer(0.15).timeout
 	get_viewport().get_texture().get_image().save_png("user://shot.png")
 	get_tree().quit()
 
@@ -8969,70 +9029,278 @@ func _workers_visual(delta: float) -> void:
 			play_sfx("chop", n.global_position + Vector3(0, 1, 0), -10.0, randf_range(0.9, 1.2))
 
 
-# ---------------------------------------------------------------- v15: Tutorial fuer neue Holzfaeller (lokal, Fortschritt in einstellungen.cfg)
+# ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
 
-## [Text, Ziel-Station oder "" , Bedingung]
+## [Text (Tasten in [ ] werden als Tastenkappe gezeigt), Ziel ("baum", Station oder ""), Bedingung]
 const TUT := [
-	["Hau einen Baum um!  Linksklick auf den Stamm.  Triffst du den leuchtenden Ring, ist es KRITISCH (x3).", "baum", "felled"],
-	["Sammel die Staemme ein: einfach drueberlaufen.  Dein Rucksack hat nur wenig Platz!", "", "carry"],
-	["Bring das Holz zum SAEGEWERK und lauf einfach hin: es wird automatisch verkauft.", "muehle", "sold"],
-	["Kauf in der SCHMIEDE ein besseres Werkzeug: [E] druecken.  Bessere Axt = mehr Schaden.", "schmiede", "tool"],
-	["Leg Staemme ins HOLZLAGER: [E].  Mit dem Holz baust du deine Basis ([B]).", "truhe", "store"],
-	["Fruechte essen mit den Tasten 1-5.  Schau jetzt ins Inventar: [Tab].", "", "inv"],
-	["Super, du bist bereit!  Ziel: der Mega-Baum in der Mitte.  Schalte Zonen frei, heuere Helfer an - und pass auf die Affen auf!", "", "wait"],
+	["Hallo, ich bin Lumi!  Komm mit, ich zeig dir den Wald.  Hau den Baum, über dem ich fliege, mit [Linksklick] um.  Der leuchtende Ring am Stamm macht dreifachen Schaden!", "baum", "felled"],
+	["Klasse!  Lauf über die Stämme, dann landen sie in deinem Rucksack.", "", "carry"],
+	["Folge meinen Lichtern zum Sägewerk.  Lauf einfach hinein, dann wird das Holz verkauft.", "muehle", "sold"],
+	["Geld!  In der Schmiede gibt es eine bessere Axt.  Geh hin und drück [E].", "schmiede", "tool"],
+	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
+	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab].", "", "inv"],
+	["Du bist bereit!  Ganz in der Mitte steht der Mega-Baum, das ist euer Ziel.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
 ]
 var tut_flags := {}
-var tut_panel: PanelContainer
-var tut_label: Label
-var tut_arrow: Node3D
+var tut_ui: Control
+var tut_text: RichTextLabel
+var tut_dots: Label
+var tut_fee: Node3D
+var tut_wings: Array = []
+var tut_crumbs: Array = []
 var tut_wait := 0.0
+var tut_shown := -1
+
+
+func _tut_build() -> void:
+	tut_ui = HBoxContainer.new()
+	tut_ui.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	tut_ui.offset_left = 18
+	tut_ui.offset_top = -280
+	tut_ui.offset_right = 660
+	tut_ui.offset_bottom = -100
+	tut_ui.add_theme_constant_override("separation", 0)
+	tut_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.add_child(tut_ui)
+	# rundes Portrait
+	var face := PanelContainer.new()
+	var fsb := StyleBoxFlat.new()
+	fsb.bg_color = Color(0.2, 0.45, 0.3)
+	fsb.border_color = Color(1, 0.85, 0.35)
+	fsb.set_border_width_all(5)
+	fsb.set_corner_radius_all(60)
+	face.add_theme_stylebox_override("panel", fsb)
+	face.custom_minimum_size = Vector2(120, 120)
+	face.size_flags_vertical = Control.SIZE_SHRINK_END
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var tr := TextureRect.new()
+	tr.texture = load("res://icons/fee.png")
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.add_child(tr)
+	tut_ui.add_child(face)
+	# Sprechblase mit Spitze zum Portrait
+	var tail := Label.new()
+	tail.text = "◀"
+	tail.add_theme_font_size_override("font_size", 34)
+	tail.add_theme_color_override("font_color", Color(1, 0.97, 0.88))
+	tail.add_theme_color_override("font_outline_color", Color(0.35, 0.2, 0.08))
+	tail.add_theme_constant_override("outline_size", 8)
+	tail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	tail.position.x = 6
+	tut_ui.add_child(tail)
+	var bub := PanelContainer.new()
+	var bsb := StyleBoxFlat.new()
+	bsb.bg_color = Color(1, 0.97, 0.88)
+	bsb.border_color = Color(0.35, 0.2, 0.08)
+	bsb.set_border_width_all(4)
+	bsb.set_corner_radius_all(18)
+	bsb.shadow_color = Color(0, 0, 0, 0.35)
+	bsb.shadow_size = 6
+	bsb.shadow_offset = Vector2(0, 4)
+	bsb.set_content_margin_all(16)
+	bub.add_theme_stylebox_override("panel", bsb)
+	bub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tut_ui.add_child(bub)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	bub.add_child(vb)
+	var head := HBoxContainer.new()
+	vb.add_child(head)
+	var nm := _lbl(head, 18, Color(0.2, 0.55, 0.25))
+	nm.text = "Lumi"
+	nm.add_theme_font_override("font", font_bold)
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tut_dots = _lbl(head, 18, Color(0.75, 0.55, 0.15))
+	tut_text = RichTextLabel.new()
+	tut_text.bbcode_enabled = true
+	tut_text.fit_content = true
+	tut_text.scroll_active = false
+	tut_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tut_text.add_theme_font_size_override("normal_font_size", 21)
+	tut_text.add_theme_font_size_override("bold_font_size", 21)
+	tut_text.add_theme_color_override("default_color", INK)
+	if font_bold:
+		tut_text.add_theme_font_override("bold_font", font_bold)
+	tut_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_child(tut_text)
+	var skip := _lbl(vb, 14, Color(0.45, 0.35, 0.25))
+	skip.text = "[F1] Tutorial überspringen"
+	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	# die Fee in der Welt
+	tut_fee = Node3D.new()
+	add_child(tut_fee)
+	tut_fee.scale = Vector3.ONE * 2.2
+	var body := MeshInstance3D.new()
+	body.mesh = glb_mesh("res://models/fee.glb", "Fee")  # art/fee.py
+	tut_fee.add_child(body)
+	tut_wings.clear()
+	for nmw in ["FeeFluegelL", "FeeFluegelR"]:
+		var w := MeshInstance3D.new()
+		w.mesh = glb_mesh("res://models/fee.glb", nmw)
+		w.position = Vector3(0, 0.26, 0.08)
+		var wm := StandardMaterial3D.new()
+		wm.albedo_color = Color(0.5, 1.0, 0.9, 0.7)
+		wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		wm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		wm.emission_enabled = true
+		wm.emission = Color(0.1, 0.35, 0.3)
+		w.material_override = wm
+		tut_fee.add_child(w)
+		tut_wings.append(w)
+	var light := OmniLight3D.new()
+	light.light_color = Color(0.85, 1.0, 0.6)
+	light.light_energy = 0.9
+	light.omni_range = 5.0
+	light.position = Vector3(0, 0.3, 0)
+	tut_fee.add_child(light)
+	var sp := CPUParticles3D.new()
+	sp.amount = 28
+	sp.lifetime = 1.3
+	sp.local_coords = false
+	var spm := SphereMesh.new()
+	spm.radius = 0.03
+	spm.height = 0.06
+	spm.radial_segments = 4
+	spm.rings = 2
+	var smat := StandardMaterial3D.new()
+	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smat.albedo_color = Color(1, 0.95, 0.55)
+	spm.material = smat
+	sp.mesh = spm
+	sp.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	sp.emission_sphere_radius = 0.15
+	sp.direction = Vector3.DOWN
+	sp.spread = 40.0
+	sp.initial_velocity_min = 0.1
+	sp.initial_velocity_max = 0.4
+	sp.gravity = Vector3(0, -0.6, 0)
+	sp.scale_amount_min = 0.5
+	sp.scale_amount_max = 1.2
+	sp.position = Vector3(0, 0.2, 0)
+	tut_fee.add_child(sp)
+	# Leuchtpunkte auf dem Boden: der Weg zum Ziel
+	var cm := _cyl(0.32, 0.32, 0.05, 8)
+	var cmat := StandardMaterial3D.new()
+	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cmat.albedo_color = Color(1, 0.95, 0.4, 0.95)
+	cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cm.material = cmat
+	tut_crumbs.clear()
+	for i in 12:
+		var c := MeshInstance3D.new()
+		c.mesh = cm
+		c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(c)
+		tut_crumbs.append(c)
+
+
+## "[E]" usw. als gelbe Tastenkappe
+func _tut_bbcode(t: String) -> String:
+	var re := RegEx.new()
+	re.compile("\\[([^\\]]+)\\]")
+	return re.sub(t, "[bgcolor=#f2b821][b] $1 [/b][/bgcolor]", true)
+
+
+func _tut_hide() -> void:
+	if tut_ui:
+		tut_ui.visible = false
+		tut_fee.visible = false
+		for c in tut_crumbs:
+			c.visible = false
+
+
+func _ground_y(p: Vector3, fallback: float) -> float:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 6, 0), p + Vector3(0, -8, 0))
+	q.collision_mask = 1
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.position.y if hit else fallback
 
 
 func _tut_tick(delta: float) -> void:
-	if not in_game or local_player == null:
-		if tut_panel:
-			tut_panel.visible = false
-		return
 	var step := int(cfg.get("tut", 0))
-	if step >= TUT.size():
-		if tut_panel:
-			tut_panel.visible = false
-			tut_arrow.visible = false
+	if not in_game or local_player == null or step >= TUT.size():
+		_tut_hide()
 		return
-	if tut_panel == null:
-		tut_panel = PanelContainer.new()
-		tut_panel.add_theme_stylebox_override("panel", ui_sb("card", Vector4(30, 30, 30, 30), Vector4(26, 22, 26, 18)))
-		tut_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-		tut_panel.offset_top = 122
-		tut_panel.offset_left = -330
-		tut_panel.offset_right = 330
-		tut_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		ui_root.add_child(tut_panel)
-		tut_label = _lbl(tut_panel, 18, INK)
-		tut_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		tut_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tut_arrow = Node3D.new()
-		add_child(tut_arrow)
-		var cone := _mesh(_cyl(0.6, 0.0, 1.2, 4), Vector3.ZERO, Color(1, 0.8, 0.15), tut_arrow)
-		var m := cone.material_override as StandardMaterial3D
-		m.no_depth_test = true
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.render_priority = 10
+	if tut_ui == null:
+		_tut_build()
 	var d: Array = TUT[step]
-	tut_panel.visible = overlay_kind == ""
-	tut_label.text = "TUTORIAL %d/%d\n%s\n[F1] ueberspringen" % [step + 1, TUT.size(), d[0]]
-	# Pfeil ueber dem Ziel
+	tut_ui.visible = overlay_kind == ""
+	tut_fee.visible = true
+	if tut_shown != step:
+		tut_shown = step
+		tut_text.text = _tut_bbcode(d[0])
+		tut_text.visible_ratio = 0.0
+		var dots := ""
+		for i in TUT.size():
+			dots += "●" if i <= step else "○"
+		tut_dots.text = dots
+		play_sfx("coin", null, -10.0, 2.2)
+	if tut_text.visible_ratio < 1.0:
+		tut_text.visible_characters = tut_text.visible_characters + maxi(1, int(delta * 45.0)) if tut_text.visible_characters >= 0 else 1
+		if tut_text.visible_characters >= tut_text.get_total_character_count():
+			tut_text.visible_ratio = 1.0
+	# Ziel suchen
 	var target := Vector3.INF
+	var hover_h := 3.0
 	if d[1] == "baum":
 		var near := _worker_find_tree(local_player.global_position)
 		if near >= 0:
-			target = tree_pos(near) + Vector3(0, tree_h(near) * 0.5 + 2.0, 0)
+			target = tree_pos(near)
+			hover_h = clampf(tree_h(near) * 0.45, 2.0, 5.0)
 	elif d[1] != "" and station_pos.has(d[1]):
-		target = station_pos[d[1]] + Vector3(0, 7.5, 0)
-	tut_arrow.visible = target != Vector3.INF
-	if tut_arrow.visible:
-		tut_arrow.global_position = target + Vector3(0, sin(Time.get_ticks_msec() * 0.006) * 0.5, 0)
-		tut_arrow.rotate_y(delta * 2.0)
+		target = station_pos[d[1]]
+		hover_h = 4.5
+	var p := local_player.global_position
+	var fwd := -local_player.global_basis.z
+	var want: Vector3
+	var t := Time.get_ticks_msec() * 0.001
+	if target == Vector3.INF:
+		want = p + fwd * 2.2 + local_player.global_basis.x * -1.0 + Vector3(0, 2.0, 0)
+	else:
+		var flat := Vector3(target.x - p.x, 0, target.z - p.z)
+		var dist := flat.length()
+		if dist > 8.0:
+			# fliegt voraus, bleibt aber immer im Bild (nie zwischen Kamera und Spieler)
+			var dir := flat.normalized()
+			var cam := get_viewport().get_camera_3d()
+			var cf := Vector3(-cam.global_basis.z.x, 0, -cam.global_basis.z.z).normalized() if cam else dir
+			var cr := Vector3(cf.z, 0, -cf.x) * -1.0
+			if dir.dot(cf) > 0.5:
+				want = p + dir * 6.0 + Vector3(0, 2.4, 0)
+			else:
+				want = p + cf * 4.5 + cr * signf(dir.dot(cr) + 0.001) * 3.0 + Vector3(0, 2.6, 0)
+		else:
+			want = target + Vector3(cos(t * 1.5) * 1.6, hover_h, sin(t * 1.5) * 1.6)
+		# Leuchtpunkte zum Ziel
+		for i in tut_crumbs.size():
+			var c: MeshInstance3D = tut_crumbs[i]
+			var k := 2.0 + i * 2.5
+			c.visible = dist > 4.0 and k < dist - 2.0
+			if c.visible:
+				var cp := p + flat.normalized() * k
+				cp.y = _ground_y(cp, p.y - 1.0) + 0.06
+				c.position = cp
+				var pulse := 0.75 + 0.35 * sin(t * 6.0 - i * 0.7)
+				c.scale = Vector3(pulse, 1, pulse)
+	if target == Vector3.INF:
+		for c in tut_crumbs:
+			c.visible = false
+	want.y += sin(t * 3.0) * 0.18
+	var old := tut_fee.global_position
+	if old.distance_to(want) > 40.0:
+		tut_fee.global_position = want
+	else:
+		tut_fee.global_position = old.lerp(want, 1.0 - exp(-3.0 * delta))
+	var look := target if target != Vector3.INF and old.distance_to(want) < 1.0 else p + Vector3(0, 1.5, 0)
+	var lf := Vector3(look.x, tut_fee.global_position.y, look.z)
+	if lf.distance_to(tut_fee.global_position) > 0.2:
+		tut_fee.look_at(lf, Vector3.UP)
+	var flap := sin(t * 28.0) * 0.6
+	tut_wings[0].rotation.y = -0.3 - flap
+	tut_wings[1].rotation.y = 0.3 + flap
 	var me := _my_id()
 	var done := false
 	match d[2]:
@@ -9050,10 +9318,8 @@ func _tut_tick(delta: float) -> void:
 			done = overlay_kind == "inventar"
 		"wait":
 			tut_wait += delta
-			done = tut_wait > 10.0
+			done = tut_wait > 12.0
 	if done:
 		cfg.tut = step + 1
 		_save_settings()
 		play_sfx("coin", null, -4.0, 1.5)
-		if step + 1 < TUT.size():
-			notify_local("Geschafft!  Naechster Schritt...")
