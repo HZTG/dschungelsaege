@@ -66,6 +66,7 @@ const BUILDINGS := {
 	"werkbank": {"name": "Werkbank", "pos": Vector3(-21, 0, 260)},
 	"portal": {"name": "Teleporter", "pos": Vector3(-5, 0, 243)},
 	"trophaeen": {"name": "Trophaeen-Regal", "pos": Vector3(24, 0, 277)},
+	"hafen": {"name": "Luftschiff-Landeplatz", "pos": Vector3(8, 0, 299)},
 }
 # Idle-Helfer: verdienen automatisch Geld pro Sekunde (auch offline, halb so viel)
 const HELPERS := [
@@ -244,6 +245,7 @@ func _ready() -> void:
 	for k in BUILDINGS:
 		station_pos[k] = BUILDINGS[k].pos
 		station_rot[k] = 0.0
+	_init_market()
 	var t0 := Time.get_ticks_msec()
 	_build_world()
 	print("Welt gebaut in ", Time.get_ticks_msec() - t0, " ms")
@@ -610,6 +612,7 @@ func _build_world() -> void:
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
+	_build_fab()
 	_build_trees()
 	_build_plants()
 	_build_monkeys()
@@ -681,6 +684,10 @@ func _blocked(p: Vector3, z: int) -> bool:
 	if d < ZR[z - 1] + 1.8 or d > ZR[z] - 1.8:
 		return true
 	if absf(p.x - HAIN_POS.x) < HAIN_HALF + 2.5 and absf(p.z - HAIN_POS.z) < HAIN_HALF + 2.5:
+		return true
+	if p.distance_to(FAB_POS) < FAB_HALF + 3.0:
+		return true
+	if absf(p.z - CENTER.z) < 2.6 and absf(p.x) < 40.0:  # Pfade vom Camp zum Hain und zur Fabrik
 		return true
 	for t in TEMPLES:
 		if p.distance_to(t) < 12.0:
@@ -1255,14 +1262,14 @@ func req_chop_special(id: int, crit: bool) -> void:
 			save_game()
 		"gold":
 			for k in 8:
-				_server_spawn_drop(_around(s.pos, s.r + 2.0), "holz", zone_value(z) * 40.0)
+				_server_spawn_drop(_around(s.pos, s.r + 2.0), "holz", zone_value(z) * 40.0, z)
 			_server_spawn_drop(_around(s.pos, s.r + 2.0), "gold", 0)
 			_send_team(0, "%s hat den GOLDBAUM gefaellt! Goldholz liegt herum!" % who)
 		"boss":
 			var bonus := zone_value(z) * 200.0 * mill_mult()
 			money += bonus
 			for k in 25:
-				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(z) * 3.0)
+				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(z) * 3.0, z)
 			for k in 3:
 				_server_spawn_drop(_around(s.pos, s.r + 2.0), BOSSES[s.boss].item, 0)
 			_send_team(0, "%s ist gefallen! Letzter Schlag: %s. Team-Bonus +%s Geld und ganz viel Holz!" % [BOSSES[s.boss].name, who, fmt(bonus)])
@@ -1716,6 +1723,7 @@ func _build_camp() -> void:
 	st.add_child(trophy_root)
 	var trl := _label("TROPHAEEN", o + Vector3(0, 4.2, 0), st, 80)
 	trl.name = "lbl"
+	_build_ship_pad(camp)
 	# Lagerfeuer mit Sitzstaemmen am Startplatz
 	_campfire(SPAWN + Vector3(0, -1, -6), camp)
 	for a in 4:
@@ -2292,6 +2300,9 @@ func _fill_overlay() -> void:
 	if overlay_kind == "einstellungen":
 		_fill_settings()
 		return
+	if overlay_kind == "fabrik":
+		_fill_fab()
+		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
 	overlay_title.text = b.name.to_upper() + "      Team-Geld: " + fmt(money)
 	match overlay_kind:
@@ -2330,6 +2341,8 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 			_btn(r, "Camp", true, func(): teleport_to(station_pos.portal + Vector3(0, 0, 3)))
 			if hain_open:
 				_btn(r, "Ewiger Hain", true, func(): teleport_to(HAIN_POS + Vector3(HAIN_HALF + 3.0, 0, 0)))
+			if fab_open:
+				_btn(r, "Fabrik", true, func(): teleport_to(FAB_POS + Vector3(-15, 0, 0)))
 			var grid := GridContainer.new()
 			grid.columns = 5
 			overlay_body.add_child(grid)
@@ -2352,6 +2365,16 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 			_shop_row("Rucksack Stufe %d" % (bag_level + 1), "Platz %d -> %d Holz" % [bag_cap(), bag_cap_at(bag_level + 1)], bag_price(), "bag")
 		"muehle":
 			_shop_row("Muehle Stufe %d" % (mill_level + 1), "Holzpreis x%.2f -> x%.2f" % [mill_mult(), pow(1.25, mill_level + 1)], mill_price(), "mill")
+			if unlocked_zone >= 2:
+				_fill_market(overlay_body)
+		"hafen":
+			if ship.is_empty():
+				_lbl(overlay_body, 17).text = "Gerade ist kein Luftschiff da. Es kommt alle 10 Minuten und kauft eine Holzart zum dreifachen Preis."
+			else:
+				_lbl(overlay_body, 18, Color(1, 0.85, 0.3)).text = "Auftrag: %d x %s (Zone %d)
+Geliefert: %d   Restzeit: %d s
+Bring Holz dieser Art einfach hierher, es wird automatisch geliefert.
+Auftrag geschafft = Extra-Bonus + goldene Frucht!" % [int(ship.want), ZONES[int(ship.zone)].wood, int(ship.zone), int(ship.got), int(ship.left)]
 		"garage":
 			if magnet_level >= 10:
 				_lbl(overlay_body, 17).text = "Holz-Magnet ist voll ausgebaut!"
@@ -2395,6 +2418,8 @@ func _process(delta: float) -> void:
 	_stream_chunks(delta)
 	_update_bodies(delta)
 	_update_pings()
+	_animate_fab(delta)
+	_animate_ship(delta)
 	if in_game and not is_night() and local_player and randf() < delta / 9.0:  # Voegel zwitschern
 		play_sfx("bird", local_player.global_position + Vector3(randf_range(-25, 25), 8, randf_range(-25, 25)), -6.0, randf_range(0.8, 1.3))
 	for m in monkeys:
@@ -2548,6 +2573,8 @@ func _interact_target() -> Array:
 			return ["tempel", i]
 	if unlocked_zone < MAX_ZONE and absf(_dist_c(pp) - ZR[unlocked_zone]) < 6.0:
 		return ["weg"]
+	if pp.distance_to(FAB_POS) < FAB_HALF + 3.0:
+		return ["fabrik"]
 	if not hain_open and absf(pp.x - HAIN_POS.x) < HAIN_HALF + 4.0 and absf(pp.z - HAIN_POS.z) < HAIN_HALF + 4.0:
 		return ["hain"]
 	return []
@@ -2576,6 +2603,10 @@ func _interact_prompt() -> String:
 			return "[E] Team-Truhe (%s Holz)" % fmt(wood_store)
 		"portal":
 			return "[E] Teleporter"
+		"fabrik":
+			return "[E] Fabrik" if fab_open else ("[E] Fabrik-Gelaende kaufen" if unlocked_zone >= FAB_ZONE else "Fabrik-Gelaende: ab Zone %d" % FAB_ZONE)
+		"hafen":
+			return "[E] Luftschiff-Auftrag" if not ship.is_empty() else "Luftschiff-Landeplatz (das Schiff kommt alle 10 Minuten)"
 		_:
 			return "[E] " + BUILDINGS[t[0]].name
 
@@ -2623,6 +2654,12 @@ func _local_auto(delta: float) -> void:
 				play_sfx("pop", null, -6.0, 1.0 + carry.get(me, 0) * 0.03)
 				break
 	sell_acc -= delta
+	if sell_acc <= 0.0 and carry.get(me, 0) > 0 and fab_open and fab_lvl[0] > 0 and _flat(pp).distance_to(FAB_POS + Vector3(-11, 0, 0)) < 5.0:
+		sell_acc = 0.8
+		req_fab_deposit.rpc_id(1)
+	if sell_acc <= 0.0 and carry.get(me, 0) > 0 and not ship.is_empty() and _flat(pp).distance_to(_flat(station_pos.hafen)) < 8.0:
+		sell_acc = 0.8
+		req_ship_deliver.rpc_id(1)
 	if sell_acc <= 0.0 and carry.get(me, 0) > 0:
 		for p in sell_points():
 			if _flat(pp).distance_to(_flat(p)) < 9.0:
@@ -2816,6 +2853,9 @@ func _on_peer_connected(id: int) -> void:
 	_send_team(id, "")
 	_send_forest(id)
 	sync_stations.rpc_id(id, _stations_data())
+	sync_fab.rpc_id(id, _fab_data())
+	sync_market.rpc_id(id, market, market_hist)
+	sync_ship.rpc_id(id, ship)
 	sync_pieces.rpc_id(id, _pieces_data())
 	var ids := PackedInt32Array()
 	var pos := PackedVector3Array()
@@ -2837,10 +2877,9 @@ func _on_peer_connected(id: int) -> void:
 func _on_peer_disconnected(id: int) -> void:
 	var p := _player(id)
 	if multiplayer.is_server() and p:
-		var n: int = carry.get(id, 0)
-		var v: float = carry_val.get(id, 0.0)
-		for i in n:  # Holz faellt auf den Boden, nichts geht verloren
-			_server_spawn_drop(p.global_position + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5)), "holz", v / n)
+		for l in carry_list.get(id, []):  # Holz faellt auf den Boden, nichts geht verloren
+			_server_spawn_drop(p.global_position + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5)), "holz", float(l[1]), int(l[0]))
+		carry_list.erase(id)
 		carry.erase(id)
 		carry_val.erase(id)
 		sync_carry.rpc(carry, carry_val)
@@ -3018,7 +3057,7 @@ func _after_fall(idx: int, dir: Vector3, chopper: int) -> void:
 	var n: int = SIZE_WOOD[t_size[idx]]
 	for i in n:
 		var f: float = (i + 1.0) / (n + 1.0)
-		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", val)
+		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", val, t_zone[idx])
 	var roll := randf()  # Fruechte aus der Krone
 	if roll < 0.015:
 		_server_spawn_drop(tp + dir * h * 0.9, "gold", 0)
@@ -3144,15 +3183,17 @@ func squash_player(peer: int) -> void:
 
 # ---------------------------------------------------------------- Holz und Gegenstaende am Boden
 
-func _server_spawn_drop(pos: Vector3, type: String, val: float) -> void:
+func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0) -> void:
 	pos.y = 0.3
 	var id := next_drop_id
 	next_drop_id += 1
 	if drops.size() >= MAX_DROPS:  # aeltestes verschwindet, damit es fluessig bleibt
 		var old: int = drops.keys().min()
 		drop_val.erase(old)
+		drop_zone.erase(old)
 		remove_drop.rpc(old)
 	drop_val[id] = val
+	drop_zone[id] = zone
 	spawn_drop.rpc(id, pos, type)
 
 
@@ -3214,12 +3255,14 @@ func req_pickup(id: int) -> void:
 		var n: int = carry.get(sender, 0)
 		if n >= bag_cap():
 			return
-		carry_val[sender] = float(carry_val.get(sender, 0.0)) + float(drop_val.get(id, 10.0))
-		set_carry.rpc(sender, n + 1, carry_val[sender])
+		var lst: Array = carry_list.get(sender, [])
+		lst.append([int(drop_zone.get(id, 0)), float(drop_val.get(id, 10.0))])
+		_set_carry_list(sender, lst)
 	else:
 		_give(sender, type, 1)
 		_tell(sender, "%s eingesammelt! [Tab] Inventar" % ITEMS[type].name)
 	drop_val.erase(id)
+	drop_zone.erase(id)
 	remove_drop.rpc(id)
 
 
@@ -3309,10 +3352,13 @@ func req_sell() -> void:
 			near = true
 	if not near:
 		return
-	var earned: float = float(carry_val.get(sender, 0.0)) * mill_mult() * money_mult()
+	var raw := 0.0
+	for l in carry_list.get(sender, []):
+		raw += float(l[1]) * market_f(int(l[0]))
+	var earned: float = raw * mill_mult() * money_mult()
 	money += earned
 	_stat(sender, "holz", n)
-	set_carry.rpc(sender, 0, 0.0)
+	_set_carry_list(sender, [])
 	if sender == 1:
 		sold_fx(earned)
 	else:
@@ -3367,11 +3413,16 @@ func req_buy(kind: String) -> void:
 				_tell(sender, "Zu wenig Holz in der Truhe! Ihr braucht %d." % BASE_LEVELS[base_level].wood)
 				return
 		_:
-			var hi := int(kind.trim_prefix("helfer")) if kind.begins_with("helfer") else -1
-			if hi < 0 or hi >= HELPERS.size():
-				return
-			price = helper_price(hi)
-			what = "einen " + HELPERS[hi].name
+			var fb := fab_buy(kind)
+			if not fb.is_empty():
+				price = fb[0]
+				what = fb[1]
+			else:
+				var hi := int(kind.trim_prefix("helfer")) if kind.begins_with("helfer") else -1
+				if hi < 0 or hi >= HELPERS.size():
+					return
+				price = helper_price(hi)
+				what = "einen " + HELPERS[hi].name
 	if money < price:
 		_tell(sender, "Nicht genug Geld! Ihr braucht %s." % fmt(price))
 		return
@@ -3387,7 +3438,11 @@ func req_buy(kind: String) -> void:
 		"basis":
 			wood_store -= int(BASE_LEVELS[base_level].wood)
 			base_level += 1
-		_: helpers[int(kind.trim_prefix("helfer"))] += 1
+		_:
+			if kind.begins_with("helfer"):
+				helpers[int(kind.trim_prefix("helfer"))] += 1
+			else:
+				fab_apply(kind)
 	_send_team(0, "%s hat %s gekauft!" % [who, what])
 	buy_fx.rpc(kind)
 	if kind == "zone":
@@ -3417,7 +3472,7 @@ func req_auction() -> void:
 		return
 	var pname: String = p.player_name
 	var val: float = float(carry_val.get(sender, 0.0)) * mill_mult()
-	set_carry.rpc(sender, 0, 0.0)
+	_set_carry_list(sender, [])
 	notify.rpc("Auktion: %s bietet %d Holz an... wer bietet mehr?" % [pname, n])
 	await get_tree().create_timer(6.0).timeout
 	if not in_game:
@@ -3568,6 +3623,9 @@ func _server_tick(delta: float) -> void:
 					_server_spawn_drop(tree_pos(i) + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), "gold" if r < 0.03 else ("melone" if r < 0.4 else "kokos"), 0)
 					break
 	_specials_tick(delta)
+	_fab_tick(delta)
+	_market_tick(delta)
+	_ship_tick(delta)
 	monkey_acc += delta
 	while monkey_acc >= 0.05:
 		monkey_acc -= 0.05
@@ -3625,10 +3683,11 @@ func _monkey_step(i: int, dt: float) -> void:
 			else:
 				m.target = _flat(v.global_position)
 				if m.pos.distance_to(m.target) < 1.6:
-					var n: int = carry[m.victim]
-					var each: float = float(carry_val.get(m.victim, 0.0)) / n
-					m.stolen = each
-					set_carry.rpc(m.victim, n - 1, float(carry_val.get(m.victim, 0.0)) - each)
+					var lst: Array = carry_list.get(m.victim, [[0, 10.0]])
+					var log: Array = lst.pop_back() if not lst.is_empty() else [0, 10.0]
+					m.stolen = float(log[1])
+					m.stolen_zone = int(log[0])
+					_set_carry_list(m.victim, lst)
 					notify.rpc("Ein Affe hat %s ein Holz geklaut! Hau oder schiess ihn!" % v.player_name)
 					m.hold = true
 					m.state = "flee"
@@ -3642,7 +3701,7 @@ func _monkey_step(i: int, dt: float) -> void:
 			if m.timer <= 0.0:
 				if m.hold:
 					m.hold = false
-					_server_spawn_drop(m.pos, "holz", m.stolen)
+					_server_spawn_drop(m.pos, "holz", m.stolen, m.get("stolen_zone", 0))
 				m.state = "wander"
 				m.cd = 8.0
 	var to: Vector3 = m.target - m.pos
@@ -3701,7 +3760,7 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 	m.hp -= 1 if weapon < 0 else int(WEAPONS[weapon].dmg)
 	if m.hold:
 		m.hold = false
-		_server_spawn_drop(m.pos + Vector3(0, 0, 1), "holz", m.stolen)
+		_server_spawn_drop(m.pos + Vector3(0, 0, 1), "holz", m.stolen, m.get("stolen_zone", 0))
 		notify.rpc("%s hat dem Affen das Holz wieder abgenommen!" % p.player_name)
 	if m.hp <= 0:
 		m.state = "ko"
@@ -3748,7 +3807,8 @@ func save_game() -> void:
 		"zone": unlocked_zone, "magnet": magnet_level, "hain": hain_open, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
 		"helpers": helpers, "time": Time.get_unix_time_from_system(), "trees": t_pos.size(),
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()),
-		"wood": wood_store, "base": base_level, "trophies": trophies, "stations": _stations_data(), "pieces": _pieces_data()}
+		"wood": wood_store, "base": base_level, "trophies": trophies, "stations": _stations_data(), "pieces": _pieces_data(),
+		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "market": market}
 	var tmp := save_path + ".tmp"  # erst Zwischendatei, dann umbenennen: Spielstand geht nie kaputt
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -3775,6 +3835,10 @@ func load_game() -> void:
 		sync_stations(data.stations)
 	if typeof(data.get("pieces")) == TYPE_ARRAY:
 		sync_pieces(data.pieces)
+	if typeof(data.get("fab_lvl")) == TYPE_ARRAY:
+		sync_fab({"open": bool(data.get("fab_open", false)), "lvl": data.fab_lvl, "helper": data.get("fab_helper", fab_helper), "power": data.get("fab_power", 0), "lager": data.get("fab_lager", 0)})
+	if typeof(data.get("market")) == TYPE_ARRAY and data.market.size() == MAX_ZONE + 1:
+		market = data.market.duplicate()
 	if int(data.get("trees", -1)) == t_pos.size() and typeof(data.get("felled")) == TYPE_STRING:
 		var felled := Marshalls.base64_to_raw(data.felled).to_int32_array()
 		for i in felled:
@@ -4212,7 +4276,7 @@ func req_store() -> void:
 	if p == null or n <= 0 or _flat(p.global_position).distance_to(_flat(station_pos.truhe)) > 9.0:
 		return
 	wood_store += n
-	set_carry.rpc(sender, 0, 0.0)
+	_set_carry_list(sender, [])
 	_send_team(0, "%s hat %d Holz in die Team-Truhe gelegt." % [p.player_name, n])
 
 
@@ -4441,6 +4505,640 @@ func teleport_to(p: Vector3) -> void:
 	chips(p + Vector3(0, 1, 0), Color(0.3, 0.9, 1), 20)
 
 
+# ---------------------------------------------------------------- Version 8: Fabrik, Holzmarkt, Export-Luftschiff
+
+const FAB_POS := Vector3(52, 0, 270)
+const FAB_HALF := 13.0
+const FAB_PRICE := 15000.0
+const FAB_ZONE := 3
+const MACHINES := [
+	{"key": "saege", "name": "Bandsaege", "desc": "1 Stamm -> 2 Bretter + Saegespaene", "rate": 1.0, "price": 4000.0},
+	{"key": "recycler", "name": "Recycler", "desc": "3 Saegespaene -> 1 Pellet (Ofen-Brennstoff)", "rate": 1.2, "price": 3000.0},
+	{"key": "ofen", "name": "Trocken-Ofen", "desc": "Brett -> Trockenbrett (x1.35 Wert). Ohne Pellets nur 25 % Tempo", "rate": 1.6, "price": 7000.0},
+	{"key": "schreiner", "name": "Schreinerei", "desc": "3 Trockenbretter -> 1 Moebelstueck (x1.8 Wert)", "rate": 0.45, "price": 15000.0},
+	{"key": "kiste", "name": "Verkaufskiste", "desc": "Verkauft fertige Ware automatisch", "rate": 2.5, "price": 2000.0},
+]
+const POWER := [
+	{"name": "Kein Strom", "mult": 1.0, "price": 0.0},
+	{"name": "Wasserrad", "mult": 1.5, "price": 25000.0},
+	{"name": "Dampfmaschine", "mult": 2.2, "price": 600000.0},
+]
+const SHIP_EVERY := 600.0
+const SHIP_STAY := 180.0
+
+var fab_open := false
+var fab_lvl := [0, 0, 0, 0, 0]       # 0 = noch nicht gebaut
+var fab_helper := [false, false, false, false, false]
+var fab_power := 0
+var fab_lager := 0
+var fab := {"in": [0, 0.0], "brett": [0, 0.0], "spaene": 0, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0]}
+var fab_acc := [0.0, 0.0, 0.0, 0.0, 0.0]
+var fab_count := {}
+var fab_rate := {}
+var fab_rate_acc := 0.0
+var fab_sync_acc := 0.0
+var fab_active := false
+var fab_view := {}                   # was die Clients sehen
+var fab_root: Node3D
+var fab_fence: Node3D
+var fab_machines := []               # Knoten je Maschine
+var fab_belts := []                  # [Startpunkt, Endpunkt, Stueck-Knoten[]]
+var fab_spin := []                   # drehende Teile
+var carry_list := {}                 # peer -> [[zone, wert], ...] (nur Host)
+var drop_zone := {}
+var market := []                     # Preisfaktor je Zone
+var market_hist := []
+var market_acc := 0.0
+var ship := {}                       # aktueller Auftrag des Luftschiffs
+var ship_acc := 120.0
+var ship_node: Node3D
+var ship_y := 60.0
+
+
+func lager_cap() -> int:
+	return int(60 * pow(2.0, fab_lager))
+
+
+func lager_price() -> float:
+	return 8000.0 * pow(3.0, fab_lager)
+
+
+func machine_price(i: int) -> float:
+	return MACHINES[i].price * pow(2.3, fab_lvl[i])
+
+
+func machine_speed(i: int) -> float:
+	if fab_lvl[i] <= 0:
+		return 0.0
+	return MACHINES[i].rate * pow(1.35, fab_lvl[i] - 1) * POWER[fab_power].mult * (1.0 + base_bonus() * 0.5)
+
+
+func fab_helper_price(i: int) -> float:
+	return MACHINES[i].price * 4.0
+
+
+func market_f(z: int) -> float:
+	return market[z] if z > 0 and z < market.size() else 1.0
+
+
+func _init_market() -> void:
+	market.clear()
+	market_hist.clear()
+	for z in MAX_ZONE + 1:
+		market.append(1.0)
+		market_hist.append([1.0])
+
+
+func _market_tick(delta: float) -> void:
+	market_acc += delta
+	if market_acc < 45.0:
+		return
+	market_acc = 0.0
+	for z in range(1, MAX_ZONE + 1):
+		var f: float = market[z] * exp(randfn(0.0, 0.13))
+		market[z] = clampf(lerpf(f, 1.0, 0.12), 0.6, 1.6)
+		market_hist[z].append(market[z])
+		if market_hist[z].size() > 16:
+			market_hist[z].pop_front()
+	sync_market.rpc(market, market_hist)
+	var best := 1
+	for z in range(1, unlocked_zone + 1):
+		if market[z] > market[best]:
+			best = z
+	if market[best] > 1.35:
+		notify.rpc("Holzmarkt: %s ist gerade heiss begehrt (x%.2f)!" % [ZONES[best].wood, market[best]])
+
+
+@rpc("authority", "call_local", "reliable")
+func sync_market(m: Array, h: Array) -> void:
+	if m.size() == MAX_ZONE + 1:
+		market = m.duplicate()
+		market_hist = h.duplicate(true)
+
+
+func _set_carry_list(peer: int, lst: Array) -> void:
+	carry_list[peer] = lst
+	var v := 0.0
+	for l in lst:
+		v += float(l[1])
+	set_carry.rpc(peer, lst.size(), v)
+
+
+# --- Fabrik bauen (Optik)
+
+func _build_fab() -> void:
+	fab_root = Node3D.new()
+	fab_root.position = FAB_POS
+	add_child(fab_root)
+	var floor := _mesh(_cyl(FAB_HALF, FAB_HALF, 0.1, 6), Vector3(0, 0.05, 0), Color(0.55, 0.55, 0.52), fab_root)
+	floor.rotation.y = PI / 6
+	fab_fence = Node3D.new()
+	fab_root.add_child(fab_fence)
+	var h := FAB_HALF + 1.0
+	for side in [[Vector3(0, 0, -h), Vector3(h * 2, 1.4, 0.4)], [Vector3(0, 0, h), Vector3(h * 2, 1.4, 0.4)], [Vector3(h, 0, 0), Vector3(0.4, 1.4, h * 2)]]:
+		_box(side[1], side[0] + Vector3(0, 0.7, 0), Color(0.45, 0.45, 0.5), fab_fence)
+	_label("FABRIK-GELAENDE\n[E] kaufen (ab Zone %d)" % FAB_ZONE, Vector3(-h - 1, 4, 0), fab_fence, 80)
+	_label("FABRIK", Vector3(0, 9, -10), fab_root, 140)
+	# Maschinen in einer Reihe, links rein, rechts raus
+	var xs := [-6.0, -6.0, 0.0, 6.0, 11.0]
+	var zs := [0.0, 7.0, 0.0, 0.0, 0.0]
+	for i in MACHINES.size():
+		var m := Node3D.new()
+		m.position = Vector3(xs[i], 0, zs[i])
+		fab_root.add_child(m)
+		fab_machines.append(m)
+	# Trichter
+	var hop := Node3D.new()
+	hop.position = Vector3(-11, 0, 0)
+	fab_root.add_child(hop)
+	_mesh(_cyl(1.6, 0.5, 1.6, 12), Vector3(0, 2.4, 0), Color(0.85, 0.65, 0.2), hop)
+	for x in [-0.8, 0.8]:
+		_box(Vector3(0.2, 1.8, 0.2), Vector3(x, 0.9, 0), Color(0.3, 0.3, 0.35), hop)
+	_label("TRICHTER\nHolz hier abwerfen", Vector3(0, 4.6, 0), hop, 64)
+	# Baender (Optik)
+	for pair in [[Vector3(-10, 0, 0), Vector3(-7.5, 0, 0)], [Vector3(-4.5, 0, 0), Vector3(-1.5, 0, 0)], [Vector3(-6, 0, 1.5), Vector3(-6, 0, 5.5)],
+			[Vector3(1.5, 0, 0), Vector3(4.5, 0, 0)], [Vector3(7.5, 0, 0), Vector3(9.8, 0, 0)], [Vector3(-4.8, 0, 6.2), Vector3(-1.0, 0, 1.4)]]:
+		var a: Vector3 = pair[0]
+		var b: Vector3 = pair[1]
+		var belt := _box(Vector3(1.0, 0.25, a.distance_to(b)), (a + b) / 2.0 + Vector3(0, 0.55, 0), Color(0.15, 0.15, 0.18), fab_root, false)
+		belt.rotation.y = atan2(b.x - a.x, b.z - a.z)
+		var items := []
+		for k in 4:
+			var it := _box(Vector3(0.5, 0.25, 0.6), Vector3.ZERO, Color(0.75, 0.52, 0.3), fab_root, false)
+			it.visible = false
+			items.append(it)
+		fab_belts.append([a + Vector3(0, 0.8, 0), b + Vector3(0, 0.8, 0), items])
+	fab_root.visible = true
+	_update_fab_visuals()
+
+
+func _machine_visual(i: int, n: Node3D) -> void:
+	for c in n.get_children():
+		c.queue_free()
+	if fab_lvl[i] <= 0:
+		_box(Vector3(3, 0.15, 3), Vector3(0, 0.1, 0), Color(0.75, 0.7, 0.4), n, false)
+		_label("BAUPLATZ\n%s" % MACHINES[i].name, Vector3(0, 2.2, 0), n, 56)
+		return
+	var lv: int = fab_lvl[i]
+	match i:
+		0:  # Bandsaege
+			_box(Vector3(3, 1.4, 2.2), Vector3(0, 0.7, 0), Color(0.85, 0.55, 0.2), n)
+			var blade := _mesh(_cyl(1.0, 1.0, 0.08, 20), Vector3(0, 1.9, 0), Color(0.85, 0.85, 0.9), n)
+			blade.rotation.x = PI / 2
+			blade.set_meta("spin", Vector3(0, 0, 14))
+		1:  # Recycler
+			_box(Vector3(2.4, 1.6, 2.4), Vector3(0, 0.8, 0), Color(0.3, 0.65, 0.35), n)
+			var drum := _mesh(_cyl(0.7, 0.7, 2.6, 14), Vector3(0, 2.0, 0), Color(0.6, 0.6, 0.65), n)
+			drum.rotation.z = PI / 2
+			drum.set_meta("spin", Vector3(5, 0, 0))
+		2:  # Ofen
+			_box(Vector3(3, 2.4, 2.6), Vector3(0, 1.2, 0), Color(0.65, 0.3, 0.22), n)
+			_glow(_mesh(_sphere(0.55), Vector3(0, 1.0, 1.25), Color(1, 0.5, 0.1), n), Color(1, 0.4, 0.05), 4.0)
+			_box(Vector3(0.7, 3, 0.7), Vector3(0.9, 3.6, -0.6), Color(0.35, 0.3, 0.3), n)
+		3:  # Schreinerei
+			_box(Vector3(3.4, 2.2, 3), Vector3(0, 1.1, 0), Color(0.75, 0.55, 0.32), n)
+			var r := _mesh(_cyl(0.0, 2.8, 1.4, 4), Vector3(0, 2.9, 0), Color(0.3, 0.55, 0.85), n)
+			r.rotation.y = PI / 4
+			_box(Vector3(0.6, 0.1, 0.6), Vector3(0, 3.9, 0), Color(0.6, 0.38, 0.2), n, false)  # Stuhl auf dem Dach
+			_box(Vector3(0.6, 0.6, 0.1), Vector3(0, 4.2, -0.25), Color(0.6, 0.38, 0.2), n, false)
+		4:  # Verkaufskiste
+			_box(Vector3(2.4, 1.6, 2.4), Vector3(0, 0.8, 0), Color(0.6, 0.42, 0.22), n)
+			_glow(_mesh(_cyl(0.5, 0.5, 0.15, 16), Vector3(0, 1.75, 0), Color(1, 0.85, 0.2), n), Color(1, 0.8, 0.1), 1.5)
+	for s in mini(lv, 5):  # Sterne zeigen die Stufe
+		_glow(_mesh(_sphere(0.14), Vector3(-0.5 + s * 0.25, 3.2 if i != 2 else 5.4, 0), Color(1, 0.85, 0.2), n), Color(1, 0.8, 0.1), 2.0)
+	if fab_helper[i]:
+		var hp := _make_helper(4 if i == 4 else i % 5)
+		hp.position = Vector3(-1.8, 0, 1.4)
+		hp.scale = Vector3(0.8, 0.8, 0.8)
+		n.add_child(hp)
+	_label(MACHINES[i].name + " St. %d" % lv, Vector3(0, 4.2 if i != 2 else 6.4, 0), n, 52)
+
+
+func _update_fab_visuals() -> void:
+	if fab_root == null:
+		return
+	if fab_open and is_instance_valid(fab_fence):
+		fab_fence.queue_free()
+		fab_fence = null
+	fab_spin.clear()
+	for i in MACHINES.size():
+		var key := "%d,%s" % [fab_lvl[i], fab_helper[i]]
+		if fab_machines[i].get_meta("key", "") != key:
+			fab_machines[i].set_meta("key", key)
+			_machine_visual(i, fab_machines[i])
+	for m in fab_machines:
+		for c in m.get_children():
+			if c.has_meta("spin"):
+				fab_spin.append(c)
+	if fab_root.has_node("power"):
+		fab_root.get_node("power").queue_free()
+	if fab_power > 0:
+		var p := Node3D.new()
+		p.name = "power"
+		p.position = Vector3(-8, 0, -8)
+		fab_root.add_child(p)
+		if fab_power == 1:
+			var wh := _mesh(_cyl(2.0, 2.0, 0.6, 16), Vector3(0, 2.2, 0), Color(0.55, 0.38, 0.2), p)
+			wh.rotation.z = PI / 2
+			wh.set_meta("spin", Vector3(2, 0, 0))
+			_mesh(_cyl(1.5, 1.5, 0.2, 20), Vector3(0, 0.1, 0), Color(0.3, 0.6, 1.0), p)
+			_label("WASSERRAD", Vector3(0, 5, 0), p, 56)
+		else:
+			_mesh(_cyl(1.2, 1.2, 3.5, 16), Vector3(0, 1.4, 0), Color(0.25, 0.25, 0.3), p).rotation.z = PI / 2
+			_box(Vector3(0.6, 3.5, 0.6), Vector3(1.2, 3.2, 0), Color(0.3, 0.25, 0.25), p)
+			var fly := _mesh(_cyl(1.0, 1.0, 0.3, 16), Vector3(-1.8, 1.4, 0), Color(0.7, 0.2, 0.2), p)
+			fly.rotation.z = PI / 2
+			fly.set_meta("spin", Vector3(6, 0, 0))
+			_label("DAMPFMASCHINE", Vector3(0, 5.5, 0), p, 56)
+		for c in p.get_children():
+			if c.has_meta("spin"):
+				fab_spin.append(c)
+
+
+func _animate_fab(delta: float) -> void:
+	if fab_root == null or not fab_open or local_player == null or local_player.global_position.distance_to(FAB_POS) > 90.0:
+		return
+	var on: bool = fab_view.get("active", false)
+	for s in fab_spin:
+		if is_instance_valid(s) and on:
+			var v: Vector3 = s.get_meta("spin")
+			s.rotate_object_local(Vector3.UP, v.length() * delta)
+	var t := Time.get_ticks_msec() / 1000.0
+	var buf: Dictionary = fab_view.get("buf", {})
+	var need := [buf.get("in", 0) > 0 and fab_lvl[0] > 0, buf.get("brett", 0) > 0 and fab_lvl[2] > 0, buf.get("spaene", 0) > 2 and fab_lvl[1] > 0,
+		buf.get("trocken", 0) > 0 and fab_lvl[3] > 0, buf.get("moebel", 0) > 0 and fab_lvl[4] > 0, buf.get("pellet", 0) > 0 and fab_lvl[2] > 0]
+	var cols := [Color(0.6, 0.38, 0.2), Color(0.85, 0.65, 0.4), Color(0.9, 0.85, 0.6), Color(0.75, 0.5, 0.25), Color(0.55, 0.3, 0.6), Color(0.4, 0.4, 0.4)]
+	for bi in fab_belts.size():
+		var b: Array = fab_belts[bi]
+		for k in b[2].size():
+			var it: Node3D = b[2][k]
+			it.visible = on and need[bi]
+			if it.visible:
+				var f := fmod(t * 0.5 + k / float(b[2].size()), 1.0)
+				it.position = b[0].lerp(b[1], f)
+				it.rotation.y = atan2(b[1].x - b[0].x, b[1].z - b[0].z)
+				if it is MeshInstance3D:
+					it.material_override = _mat(cols[bi])
+
+
+# --- Fabrik-Logik (nur Host)
+
+func _fab_tick(delta: float) -> void:
+	if not fab_open:
+		return
+	fab_active = false
+	for pl in players_node.get_children():
+		if _flat(pl.global_position).distance_to(FAB_POS) < FAB_HALF + 6.0:
+			fab_active = true
+	var cap := lager_cap()
+	for i in MACHINES.size():
+		if fab_lvl[i] <= 0 or not (fab_helper[i] or fab_active):
+			continue
+		var sp := machine_speed(i)
+		if i == 2 and fab.fuel <= 0 and fab.pellet <= 0:
+			sp *= 0.25
+		fab_acc[i] = minf(fab_acc[i] + sp * delta, 20.0)
+		while fab_acc[i] >= 1.0:
+			if not _fab_step(i, cap):
+				fab_acc[i] = 0.0
+				break
+			fab_acc[i] -= 1.0
+	fab_rate_acc += delta
+	if fab_rate_acc >= 60.0:
+		fab_rate_acc = 0.0
+		fab_rate = fab_count.duplicate()
+		fab_count.clear()
+	fab_sync_acc += delta
+	if fab_sync_acc >= 1.0:
+		fab_sync_acc = 0.0
+		sync_fab.rpc(_fab_data())
+
+
+func _running(i: int) -> bool:
+	return fab_lvl[i] > 0 and (fab_helper[i] or fab_active)
+
+
+func _move(src: Array, n: int) -> float:
+	var each: float = src[1] / maxf(src[0], 1.0)
+	src[0] -= n
+	src[1] = maxf(0.0, src[1] - each * n) if src[0] > 0 else 0.0
+	return each * n
+
+
+func _fab_step(i: int, cap: int) -> bool:
+	match i:
+		0:
+			if fab.in[0] <= 0 or fab.brett[0] + 2 > cap:
+				return false
+			var v := _move(fab.in, 1)
+			fab.brett[0] += 2
+			fab.brett[1] += v * 0.9 * 2.0
+			fab.spaene = mini(fab.spaene + 1, cap)
+			fab_count["Bretter"] = fab_count.get("Bretter", 0) + 2
+		1:
+			if fab.spaene < 3 or fab.pellet >= cap:
+				return false
+			fab.spaene -= 3
+			fab.pellet += 1
+			fab_count["Pellets"] = fab_count.get("Pellets", 0) + 1
+		2:
+			if fab.brett[0] <= 0 or fab.trocken[0] >= cap:
+				return false
+			if fab.fuel <= 0 and fab.pellet > 0:
+				fab.pellet -= 1
+				fab.fuel = 5
+			fab.fuel = maxi(0, fab.fuel - 1)
+			var v := _move(fab.brett, 1)
+			fab.trocken[0] += 1
+			fab.trocken[1] += v * 1.35
+			fab_count["Trockenbretter"] = fab_count.get("Trockenbretter", 0) + 1
+		3:
+			if fab.trocken[0] < 3 or fab.moebel[0] >= cap:
+				return false
+			var v := _move(fab.trocken, 3)
+			fab.moebel[0] += 1
+			fab.moebel[1] += v * 1.8
+			fab_count["Moebel"] = fab_count.get("Moebel", 0) + 1
+		4:
+			# Kiste verkauft das Endprodukt; fehlt eine Maschine, nimmt sie die Ware davor
+			var src: Array = fab.moebel
+			if src[0] <= 0 and (not _running(3) or fab.trocken[0] >= cap):
+				src = fab.trocken
+			if src[0] <= 0 and (not _running(2) or fab.brett[0] >= cap):
+				src = fab.brett
+			if src[0] <= 0:
+				return false
+			var earned := _move(src, 1) * mill_mult() * money_mult()
+			money += earned
+			fab_count["Geld"] = fab_count.get("Geld", 0.0) + earned
+	return true
+
+
+func _fab_data() -> Dictionary:
+	return {"open": fab_open, "lvl": fab_lvl, "helper": fab_helper, "power": fab_power, "lager": fab_lager, "active": fab_active or fab_helper.has(true),
+		"buf": {"in": fab.in[0], "brett": fab.brett[0], "spaene": fab.spaene, "pellet": fab.pellet, "trocken": fab.trocken[0], "moebel": fab.moebel[0]},
+		"rate": fab_rate, "inval": fab.in[1]}
+
+
+@rpc("authority", "call_local", "reliable")
+func sync_fab(d: Dictionary) -> void:
+	fab_view = d
+	fab_open = bool(d.get("open", false))
+	if typeof(d.get("lvl")) == TYPE_ARRAY and d.lvl.size() == MACHINES.size():
+		for i in MACHINES.size():
+			fab_lvl[i] = clampi(int(d.lvl[i]), 0, 200)
+			fab_helper[i] = bool(d.helper[i])
+	fab_power = clampi(int(d.get("power", 0)), 0, POWER.size() - 1)
+	fab_lager = clampi(int(d.get("lager", 0)), 0, 30)
+	_update_fab_visuals()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_fab_deposit() -> void:
+	if not multiplayer.is_server() or not fab_open or fab_lvl[0] <= 0:
+		return
+	var sender := _sender()
+	var p := _player(sender)
+	var lst: Array = carry_list.get(sender, [])
+	if p == null or lst.is_empty() or _flat(p.global_position).distance_to(FAB_POS + Vector3(-11, 0, 0)) > 6.0:
+		return
+	var room := lager_cap() * 2 - int(fab.in[0])
+	if room <= 0:
+		_tell(sender, "Der Trichter ist voll! Lagerhaus ausbauen oder Maschinen verbessern.")
+		return
+	var k := mini(room, lst.size())
+	for j in k:
+		var l: Array = lst.pop_back()
+		fab.in[0] += 1
+		fab.in[1] += float(l[1]) * market_f(int(l[0]))
+	_set_carry_list(sender, lst)
+	_tell(sender, "%d Holz in die Fabrik geworfen." % k)
+	sync_fab.rpc(_fab_data())
+
+
+func fab_buy(kind: String) -> Array:
+	## Preis und Text fuer req_buy
+	if kind == "fabrik":
+		return [FAB_PRICE, "das Fabrik-Gelaende"] if not fab_open and unlocked_zone >= FAB_ZONE else []
+	if not fab_open:
+		return []
+	if kind == "lager":
+		return [lager_price(), "ein groesseres Lagerhaus"]
+	if kind == "strom":
+		return [POWER[fab_power + 1].price, POWER[fab_power + 1].name] if fab_power + 1 < POWER.size() else []
+	if kind.begins_with("masch"):
+		var i := int(kind.trim_prefix("masch"))
+		if i >= 0 and i < MACHINES.size():
+			return [machine_price(i), "%s Stufe %d" % [MACHINES[i].name, fab_lvl[i] + 1]]
+	if kind.begins_with("fhelf"):
+		var i := int(kind.trim_prefix("fhelf"))
+		if i >= 0 and i < MACHINES.size() and fab_lvl[i] > 0 and not fab_helper[i]:
+			return [fab_helper_price(i), "einen Helfer fuer die " + MACHINES[i].name]
+	return []
+
+
+func fab_apply(kind: String) -> void:
+	match kind:
+		"fabrik": fab_open = true
+		"lager": fab_lager += 1
+		"strom": fab_power += 1
+		_:
+			var i := int(kind.substr(5))
+			if kind.begins_with("masch"):
+				fab_lvl[i] += 1
+			else:
+				fab_helper[i] = true
+	sync_fab.rpc(_fab_data())
+
+
+func _fill_fab() -> void:
+	overlay_title.text = "FABRIK      Geld: %s" % fmt(money)
+	if not fab_open:
+		if unlocked_zone < FAB_ZONE:
+			_lbl(overlay_body, 17).text = "Das Fabrik-Gelaende kann man ab Zone %d kaufen." % FAB_ZONE
+		else:
+			_shop_row("Fabrik-Gelaende kaufen", "Holz wird zu Brettern, Trockenbrettern und Moebeln. Viel mehr Geld pro Stamm!", FAB_PRICE, "fabrik")
+		return
+	var buf: Dictionary = fab_view.get("buf", {})
+	var info := _lbl(overlay_body, 16, Color(0.85, 0.95, 0.8))
+	info.text = "Lager: Trichter %d | Bretter %d | Spaene %d | Pellets %d | Trockenbretter %d | Moebel %d   (Platz je %d)" % [
+		buf.get("in", 0), buf.get("brett", 0), buf.get("spaene", 0), buf.get("pellet", 0), buf.get("trocken", 0), buf.get("moebel", 0), lager_cap()]
+	var rate: Dictionary = fab_view.get("rate", {})
+	var rt := "Letzte Minute: "
+	for k in rate:
+		rt += "%s %s   " % [fmt(rate[k]), k]
+	_lbl(overlay_body, 16, Color(1, 0.85, 0.3)).text = rt if not rate.is_empty() else "Statistik: kommt nach der ersten Minute."
+	if not fab_view.get("active", false):
+		_lbl(overlay_body, 15, Color(1, 0.6, 0.4)).text = "Maschinen laufen nur, wenn jemand in der Fabrik ist oder ein Helfer sie bedient."
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(760, 330)
+	overlay_body.add_child(scroll)
+	var box := VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
+	for i in MACHINES.size():
+		var r := _row(box)
+		var l := _lbl(r, 16)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if fab_lvl[i] == 0:
+			l.text = "%s (noch nicht gebaut)\n%s" % [MACHINES[i].name, MACHINES[i].desc]
+			_btn(r, "Bauen\n%s" % fmt(machine_price(i)), money >= machine_price(i), func(): req_buy.rpc_id(1, "masch%d" % i))
+		else:
+			l.text = "%s Stufe %d  (%.1f pro s)%s\n%s" % [MACHINES[i].name, fab_lvl[i], machine_speed(i), "  + Helfer" if fab_helper[i] else "", MACHINES[i].desc]
+			_btn(r, "Upgrade\n%s" % fmt(machine_price(i)), money >= machine_price(i), func(): req_buy.rpc_id(1, "masch%d" % i))
+			if not fab_helper[i]:
+				_btn(r, "Helfer\n%s" % fmt(fab_helper_price(i)), money >= fab_helper_price(i), func(): req_buy.rpc_id(1, "fhelf%d" % i))
+	var r2 := _row(box)
+	var l2 := _lbl(r2, 16)
+	l2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l2.text = "Lagerhaus Stufe %d: Platz %d -> %d" % [fab_lager + 1, lager_cap(), lager_cap() * 2]
+	_btn(r2, "Ausbauen\n%s" % fmt(lager_price()), money >= lager_price(), func(): req_buy.rpc_id(1, "lager"))
+	if fab_power + 1 < POWER.size():
+		var r3 := _row(box)
+		var l3 := _lbl(r3, 16)
+		l3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var np: Dictionary = POWER[fab_power + 1]
+		l3.text = "Strom: %s -> %s (alle Maschinen x%.1f)" % [POWER[fab_power].name, np.name, np.mult]
+		_btn(r3, "Kaufen\n%s" % fmt(np.price), money >= np.price, func(): req_buy.rpc_id(1, "strom"))
+
+
+func _fill_market(parent: Node) -> void:
+	_lbl(parent, 20, Color(1, 0.85, 0.3)).text = "Holzmarkt (Preise aendern sich jede Minute)"
+	for z in range(1, unlocked_zone + 1):
+		var r := _row(parent)
+		var l := _lbl(r, 15)
+		l.custom_minimum_size = Vector2(170, 0)
+		l.text = ZONES[z].wood
+		var chart := HBoxContainer.new()
+		chart.add_theme_constant_override("separation", 2)
+		chart.custom_minimum_size = Vector2(16 * 13, 30)
+		r.add_child(chart)
+		var hist: Array = market_hist[z] if z < market_hist.size() else [1.0]
+		for v in hist:
+			var bar := ColorRect.new()
+			bar.color = Color(0.4, 0.9, 0.4) if v >= 1.0 else Color(1, 0.5, 0.4)
+			bar.custom_minimum_size = Vector2(11, 30.0 * clampf((v - 0.5) / 1.1, 0.08, 1.0))
+			bar.size_flags_vertical = Control.SIZE_SHRINK_END
+			chart.add_child(bar)
+		var f := market_f(z)
+		var trend := "" if hist.size() < 2 else ("  steigt" if hist[-1] > hist[-2] else "  faellt")
+		var lv := _lbl(r, 16, Color(0.5, 1, 0.5) if f >= 1.0 else Color(1, 0.6, 0.5))
+		lv.text = "x%.2f%s" % [f, trend]
+
+
+# --- Export-Luftschiff
+
+func _ship_tick(delta: float) -> void:
+	if unlocked_zone < 2:
+		return
+	if ship.is_empty():
+		ship_acc -= delta
+		if ship_acc <= 0.0:
+			ship_acc = SHIP_EVERY
+			var z := randi_range(maxi(1, unlocked_zone - 2), unlocked_zone)
+			var want := 15 + 5 * players_node.get_child_count() + z * 2
+			ship = {"zone": z, "want": want, "got": 0, "bonus": 3.0, "left": SHIP_STAY, "paid": 0.0}
+			sync_ship.rpc(ship)
+			notify.rpc("Das Export-Luftschiff ist gelandet! Es kauft %d x %s zum DREIFACHEN Preis (3 Minuten)." % [want, ZONES[z].wood])
+	else:
+		ship.left -= delta
+		if ship.left <= 0.0 or ship.got >= ship.want:
+			var done: bool = ship.got >= ship.want
+			if done:
+				var jackpot: float = float(ship.paid) * 0.5 + zone_value(unlocked_zone) * 20.0
+				money += jackpot
+				notify.rpc("Auftrag erfuellt! Das Luftschiff zahlt %s Bonus." % fmt(jackpot))
+				_server_spawn_drop(station_pos.hafen + Vector3(0, 0, 4), "gold", 0)
+			else:
+				notify.rpc("Das Luftschiff fliegt weiter (%d von %d geliefert)." % [ship.got, ship.want])
+			ship = {}
+			sync_ship.rpc(ship)
+			_send_team(0, "")
+
+
+@rpc("authority", "call_local", "reliable")
+func sync_ship(d: Dictionary) -> void:
+	ship = d
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_ship_deliver() -> void:
+	if not multiplayer.is_server() or ship.is_empty():
+		return
+	var sender := _sender()
+	var p := _player(sender)
+	var lst: Array = carry_list.get(sender, [])
+	if p == null or _flat(p.global_position).distance_to(_flat(station_pos.hafen)) > 10.0:
+		return
+	var keep := []
+	var n := 0
+	var val := 0.0
+	for l in lst:
+		if int(l[0]) == int(ship.zone) and ship.got + n < ship.want:
+			n += 1
+			val += float(l[1])
+		else:
+			keep.append(l)
+	if n == 0:
+		return
+	var earned: float = val * float(ship.bonus) * mill_mult() * money_mult()
+	money += earned
+	ship.got += n
+	ship.paid += earned
+	_set_carry_list(sender, keep)
+	_stat(sender, "holz", n)
+	sync_ship.rpc(ship)
+	_send_team(0, "%s liefert %d %s ans Luftschiff: +%s" % [p.player_name, n, ZONES[ship.zone].wood, fmt(earned)])
+	if sender == 1:
+		sold_fx(earned)
+	else:
+		sold_fx.rpc_id(sender, earned)
+
+
+func _build_ship_pad(camp: Node3D) -> void:
+	var st := _station("hafen", camp)
+	_mesh(_cyl(3.2, 3.4, 0.3, 20), Vector3(0, 0.15, 0), Color(0.5, 0.5, 0.55), st)
+	_mesh(_cyl(2.6, 2.6, 0.32, 20), Vector3(0, 0.16, 0), Color(0.95, 0.85, 0.3), st)
+	for i in 4:
+		var a := TAU * i / 4.0
+		_glow(_mesh(_sphere(0.2), Vector3(cos(a) * 3.0, 0.4, sin(a) * 3.0), Color(1, 0.3, 0.3), st), Color(1, 0.2, 0.2), 2.0)
+	var l := _label("LUFTSCHIFF-LANDEPLATZ", Vector3(0, 3, 0), st, 70)
+	l.name = "lbl"
+	ship_node = Node3D.new()
+	add_child(ship_node)
+	var body := _mesh(_sphere(4.0, 0.45), Vector3(0, 3.5, 0), Color(0.95, 0.35, 0.3), ship_node)
+	body.scale = Vector3(1, 1, 2.0)
+	for s in [-1, 1]:
+		_box(Vector3(0.15, 1.6, 1.4), Vector3(s * 1.0, 3.6, -7.2), Color(1, 0.85, 0.2), ship_node, false).rotation.z = s * 0.5
+	_box(Vector3(1.8, 1.0, 3.2), Vector3(0, 1.0, 0), Color(0.55, 0.36, 0.2), ship_node, false)
+	for x in [-0.7, 0.7]:
+		_box(Vector3(0.05, 1.6, 0.05), Vector3(x, 1.9, 0), Color(0.3, 0.3, 0.3), ship_node, false)
+	var prop := _box(Vector3(0.1, 1.6, 0.25), Vector3(0, 3.6, -8.2), Color(0.3, 0.3, 0.3), ship_node, false)
+	prop.set_meta("prop", true)
+	var sl := _label("", Vector3(0, 7, 0), ship_node, 90)
+	sl.name = "lbl"
+	ship_node.position = station_pos.hafen + Vector3(0, 60, 0)
+	ship_node.visible = false
+
+
+func _animate_ship(delta: float) -> void:
+	if ship_node == null:
+		return
+	var target := 60.0 if ship.is_empty() else 4.0
+	ship_y = move_toward(ship_y, target, delta * 10.0)
+	ship_node.visible = ship_y < 59.0
+	if not ship_node.visible:
+		return
+	var t := Time.get_ticks_msec() / 1000.0
+	ship_node.position = station_pos.hafen + Vector3(0, ship_y + sin(t) * 0.3, 0)
+	ship_node.rotation.y = sin(t * 0.3) * 0.1
+	for c in ship_node.get_children():
+		if c.has_meta("prop"):
+			c.rotate_z(delta * 20.0)
+	if not ship.is_empty():
+		ship_node.get_node("lbl").text = "KAUFE %s\n%d / %d   (x3 Preis)   noch %d s" % [ZONES[int(ship.zone)].wood.to_upper(), int(ship.got), int(ship.want), int(ship.left)]
+
+
 # ---------------------------------------------------------------- Einstellungen (Esc)
 
 const SETTINGS_PATH := "user://einstellungen.cfg"
@@ -4630,8 +5328,7 @@ func _selftest() -> void:
 		if money < 6:
 			fails.append("verkaufen")
 		print("money after sell=", money)
-		carry[1] = 2
-		carry_val[1] = 20.0
+		_set_carry_list(1, [[1, 10.0], [1, 10.0]])
 		monkeys[0].cd = 0.0
 		monkeys[0].state = "wander"
 		me.position = monkeys[0].pos + Vector3(3, 0.5, 0)
@@ -4694,8 +5391,10 @@ func _selftest() -> void:
 			fails.append("gluecksrad")
 		await get_tree().create_timer(3.5).timeout
 		# Version 7: Truhe, Bauen, Werkbank, Gebaeude verschieben, Basis-Stufe
-		carry[1] = 30
-		carry_val[1] = 30.0
+		var l30 := []
+		for k in 30:
+			l30.append([2, 1.0])
+		_set_carry_list(1, l30)
 		me.position = station_pos.truhe + Vector3(0, 0.5, 3)
 		await get_tree().create_timer(0.2).timeout
 		req_store()
@@ -4725,6 +5424,43 @@ func _selftest() -> void:
 		req_move_station("rad", new_rad, PI)
 		if station_pos.rad != new_rad:
 			fails.append("verschieben:" + can_move_station("rad", new_rad))
+		# Version 8: Fabrik, Markt, Luftschiff
+		money = 1e6
+		fab_apply("fabrik")
+		for k in ["masch0", "masch4", "fhelf0", "fhelf4", "masch1", "masch2", "masch3"]:
+			req_buy(k)
+		if fab_lvl != [1, 1, 1, 1, 1] or not fab_helper[0]:
+			fails.append("fabrik-kaufen %s" % str(fab_lvl))
+		fab.in = [12, 120.0]
+		var mb := money
+		for k in 40:
+			_fab_tick(0.25)
+		if fab.in[0] >= 12 or fab_count.get("Bretter", 0) < 2 or money <= mb:
+			fails.append("fabrik-saege")
+		print("fabrik: ", fab, " geld +", money - mb, " ", fab_count)
+		me.position = FAB_POS + Vector3(-11, 0.5, 2)
+		await get_tree().create_timer(0.2).timeout
+		_set_carry_list(1, [[2, 5.0], [2, 5.0], [1, 3.0]])
+		var fin: int = fab.in[0]
+		req_fab_deposit()
+		if fab.in[0] != fin + 3 or carry.get(1, 0) != 0:
+			fails.append("trichter")
+		market_acc = 50.0
+		_market_tick(0.0)
+		if market_hist[2].size() < 2:
+			fails.append("markt")
+		ship_acc = 0.0
+		_ship_tick(0.01)
+		if ship.is_empty():
+			fails.append("schiff")
+		else:
+			me.position = station_pos.hafen + Vector3(0, 0.5, 3)
+			await get_tree().create_timer(0.2).timeout
+			_set_carry_list(1, [[int(ship.zone), 10.0], [int(ship.zone), 10.0], [9, 1.0]])
+			var sm := money
+			req_ship_deliver()
+			if int(ship.got) != 2 or money <= sm or carry.get(1, 0) != 1:
+				fails.append("schiff-liefern")
 		save_game()
 		var saved_money := money
 		money = 0
@@ -4734,6 +5470,8 @@ func _selftest() -> void:
 			fails.append("speichern")
 		if pieces.size() != 1 or station_pos.rad != Vector3(-13, 0, 251) or base_level != 2:
 			fails.append("speichern-basis")
+		if fab_lvl[0] != 1 or not fab_open:
+			fails.append("speichern-fabrik")
 		await get_tree().create_timer(25.0).timeout  # Client-Test laufen lassen
 	else:
 		await get_tree().create_timer(20.0).timeout
