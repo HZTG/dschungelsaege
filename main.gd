@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 26  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 27  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -419,6 +419,8 @@ func _setup_input() -> void:
 	_add_keys("ab_abprall", [KEY_R])
 	_add_keys("ab_sog", [KEY_F])
 	_add_keys("tagebuch", [KEY_J])
+	_add_keys("weltkarte", [KEY_M])
+	_add_keys("team", [KEY_T])
 	for i in HOTBAR.size():
 		_add_keys("item%d" % (i + 1), [KEY_1 + i])
 	for pair in [["chop", MOUSE_BUTTON_LEFT], ["shoot", MOUSE_BUTTON_RIGHT], ["ping", MOUSE_BUTTON_MIDDLE]]:
@@ -427,6 +429,7 @@ func _setup_input() -> void:
 			var mb := InputEventMouseButton.new()
 			mb.button_index = pair[1]
 			InputMap.action_add_event(pair[0], mb)
+	_add_pad_events()
 
 
 func _add_keys(action: String, keys: Array) -> void:
@@ -467,12 +470,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		pass
 	elif event.is_action_pressed("tagebuch"):
 		open_overlay("" if overlay_kind == "tagebuch" else "tagebuch")
+	elif event.is_action_pressed("weltkarte"):
+		open_overlay("" if overlay_kind == "weltkarte" else "weltkarte")
+	elif event.is_action_pressed("team"):
+		open_overlay("" if overlay_kind == "team" else "team")
 	elif event.is_action_pressed("interact"):
 		if overlay_kind != "":
 			open_overlay("")
 		else:
 			_interact()
-	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+	elif (event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE) or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START):
 		if overlay_kind != "":
 			open_overlay("")
 		elif build_mode:
@@ -2775,6 +2782,7 @@ func _build_ui() -> void:
 	gv.add_child(goal_bar)
 	goal_tip = _lbl(gv, 14, Color(0.85, 0.95, 0.8))
 	goal_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_build_compass()
 
 	crosshair = _lbl(ui_root, 30)
 	crosshair.text = "+"
@@ -3214,7 +3222,23 @@ func _fill_overlay_inner() -> void:
 		_fill_geheim()
 		return
 	if overlay_kind == "tagebuch":
-		_fill_tagebuch()
+		var tr := _row(overlay_body)
+		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
+			tb_tab = 0
+			open_overlay("tagebuch"))
+		_btn(tr, "» Erfolge «" if tb_tab == 1 else "Erfolge", true, func():
+			tb_tab = 1
+			open_overlay("tagebuch"))
+		if tb_tab == 1:
+			_fill_erfolge()
+		else:
+			_fill_tagebuch()
+		return
+	if overlay_kind == "weltkarte":
+		_fill_weltkarte()
+		return
+	if overlay_kind == "team":
+		_fill_team()
 		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
 	overlay_title.text = b.name.to_upper() + "      Team-Geld: " + fmt(money)
@@ -3376,6 +3400,9 @@ func _process(delta: float) -> void:
 	_parrot_visuals(delta)
 	_fish_tick(delta)
 	_geheim_tick(delta)
+	_erf_tick(delta)
+	if compass and in_game:
+		compass.queue_redraw()
 	_tut_tick(delta)
 	_heat_tick(delta)
 	_lan_tick(delta)
@@ -6864,7 +6891,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwaerts"], ["move_back", "Rueckwaerts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["tagebuch", "Tagebuch"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["team", "Team / Emotes"]]
 var rebinding := ""
 
 
@@ -6900,6 +6927,7 @@ func _apply_bindings() -> void:
 			continue
 		InputMap.action_erase_events(action)
 		InputMap.action_add_event(action, ev)
+	_add_pad_events()  # Controller-Knoepfe nicht durch die Tastatur-Belegung verlieren
 
 
 func _input(event: InputEvent) -> void:
@@ -7131,6 +7159,18 @@ func _selftest() -> void:
 		if prog.get("buch", []).size() != 1 or int(inv[1].get("kiste", 0)) != 0:
 			fails.append("tagebuch/kiste")
 		prog.buch = []
+		money = mk
+		req_emote(1)  # v27: Emote + Erfolge
+		if me.emote_t <= 0.0:
+			fails.append("emote")
+		erf_acc = 5.0
+		prog.erf = []
+		stats["_t"] = {"baeume": 1}
+		_erf_tick(0.0)
+		if not "baum1" in prog.get("erf", []):
+			fails.append("erfolg")
+		stats.erase("_t")
+		prog.erf = []
 		money = mk
 		unlocked_zone = GEHEIM_ZONE
 		me.position = lichtung_pos(2) + Vector3(1, 0.5, 1)  # v24: Lichtung entdecken
@@ -7467,6 +7507,22 @@ func _shot() -> void:
 				if a.begins_with("--tab="):
 					schrein_tab = int(a.split("=")[1])
 			open_overlay("schreinerei")
+	if "--weltkarte" in args and local_player:
+		sync_team([2.0e5, 20, 8, 6, 6, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
+		prog.licht = [2, 3, 5]
+		local_player.position = SPAWN + Vector3(30, 0.5, -60)
+		open_overlay("weltkarte")
+	if "--erfolge" in args and local_player:
+		prog.erf = ["baum1", "baum100", "boss1", "zone3", "mio", "buch10", "team"]
+		tb_tab = 1
+		open_overlay("tagebuch")
+	if "--emote" in args and local_player:
+		local_player.position = SPAWN + Vector3(4, 0.5, -14)
+		local_player.yaw = PI
+		local_player.pitch = -0.15
+		if local_player.has_method("toggle_view") and local_player.get("first_person"):
+			local_player.toggle_view()
+		get_tree().create_timer(1.6).timeout.connect(func(): emote_fx(1, 0))
 	if "--tagebuch" in args and local_player:
 		prog.buch = [0, 1, 2, 3, 4]
 		open_overlay("tagebuch")
@@ -8884,13 +8940,15 @@ const OVERLAY_HELP := {
 	"erfinder": "Dauerhafte Upgrades fuers ganze Team. Oben Kategorien waehlen, dann auf Kaufen.",
 	"fabrik": "Die Fabrik macht aus Holz wertvollere Sachen. Holz in den Trichter, Ware kommt hinten raus.",
 	"schreinerei": "Bau Moebel aus dem Holz im Holzlager. Verkaufen bringt mehr als rohes Holz, Auftraege von Kunden noch viel mehr.",
-	"tagebuch": "Die Seiten findest du ganz selten beim Baeumefaellen. Jede Seite: +1 % Geld fuer immer.",
+	"weltkarte": "Hier siehst du alle Zonen, das Camp, Tempel und wo deine Freunde gerade sind.",
+	"team": "Winke deinen Freunden zu oder schenke ihnen etwas aus deinem Rucksack.",
+	"tagebuch": "Legende: seltene Seiten beim Baeumefaellen, jede +1 % Geld fuer immer. Erfolge: jeder bringt einmal Geld.",
 	"geheim": "Pssst. Pflanzen in Toepfe setzen, giessen, ernten. Dann am Drehtisch selbst drehen und rauchen fuer lange Boosts.",
 	"fritz": "Wuensch dir ein Lied! Fritz spielt es fuer alle. Solange Musik laeuft: +10 % Geld fuers ganze Team.",
 	"inventar": "",
 	"einstellungen": "",
 }
-const OVERLAY_ICONS := {"tagebuch": "item_seite", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"tagebuch": "item_seite", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "st_truhe", "einstellungen": "st_werkbank", "erfinder": "st_erfinder"}
 var shot_freeze := false
 var hud_coin: TextureRect
@@ -11667,3 +11725,305 @@ func meteor_fx(pos: Vector3, dur := 2.2) -> void:
 		_shake_near(pos, 0.8, 60.0))
 	tw.tween_property(m, "emission_energy_multiplier", 0.0, 4.0)
 	tw.tween_callback(rock.queue_free)
+
+
+# ---------------------------------------------------------------- v27 Zusammen spielen
+
+const EMOTES := [["Hallo!", "wink"], ["Juhu!", "jump"], ["Haha!", "lach"], ["Hierher!", "zeig"], ["Danke!", "wink"], ["GG!", "jump"]]
+const ERFOLGE := [
+	["baum1", "Erster Baum", "Faellt euren ersten Baum."],
+	["baum100", "Hundert Staemme", "100 Baeume gefaellt."],
+	["baum1k", "Kahlschlag", "1.000 Baeume gefaellt."],
+	["baum10k", "Waldfresser", "10.000 Baeume gefaellt."],
+	["boss1", "Riesentoeter", "Einen Bossbaum gefaellt."],
+	["zone3", "Weiter rein", "Zone 3 freigeschaltet."],
+	["zone6", "Tief im Dschungel", "Zone 6 freigeschaltet."],
+	["zone10", "Wo noch keiner war", "Zone 10 freigeschaltet."],
+	["mio", "Millionaer", "1 Mio Geld verdient."],
+	["mrd", "Milliardaer", "1 Mrd Geld verdient."],
+	["blatt", "Neuanfang", "Erstes goldenes Saegeblatt (Prestige)."],
+	["buch10", "Sammler", "10 Eintraege im Sammelbuch."],
+	["licht5", "Entdecker", "5 geheime Lichtungen gefunden."],
+	["seiten", "Die ganze Legende", "Alle 12 Tagebuch-Seiten gefunden."],
+	["helfer20", "Chef vom Ganzen", "20 Helfer eingestellt."],
+	["basis3", "Baumeister", "Basis auf Stufe 3 gebracht."],
+	["team", "Zusammen stark", "Mit mindestens 2 Leuten gespielt."],
+	["kapi", "Reiter", "Das Reittier Kapi gekauft."],
+]
+var erf_acc := 0.0
+var compass: Control
+var tb_tab := 0
+
+
+## Host: alle 3 s schauen, ob ein neuer Erfolg geschafft ist. Jeder bringt einmal Geld.
+func _erf_tick(delta: float) -> void:
+	if not in_game or not multiplayer.is_server():
+		return
+	erf_acc += delta
+	if erf_acc < 3.0:
+		return
+	erf_acc = 0.0
+	var tb := 0
+	var bo := 0
+	for n in stats:
+		tb += int(stats[n].get("baeume", 0))
+		bo += int(stats[n].get("boss", 0))
+	var hs := 0
+	for h in helpers:
+		hs += int(h)
+	var earned := float(prog.get("earned", 0.0))
+	var ok := {"baum1": tb >= 1, "baum100": tb >= 100, "baum1k": tb >= 1000, "baum10k": tb >= 10000, "boss1": bo >= 1,
+		"zone3": unlocked_zone >= 3, "zone6": unlocked_zone >= 6, "zone10": unlocked_zone >= 10, "mio": earned >= 1e6, "mrd": earned >= 1e9,
+		"blatt": blades >= 1, "buch10": prog.get("book", {}).size() >= 10, "licht5": prog.get("licht", []).size() >= 5,
+		"seiten": prog.get("buch", []).size() >= TAGEBUCH.size(), "helfer20": hs >= 20, "basis3": base_level >= 3,
+		"team": players_node.get_child_count() >= 2, "kapi": kapi_lvl() >= 1}
+	var done: Array = prog.get("erf", [])
+	for e in ERFOLGE:
+		if e[0] in done or not ok.get(e[0], false):
+			continue
+		done.append(e[0])
+		prog.erf = done
+		var v := zone_value(unlocked_zone) * 150.0 * mill_mult()
+		money += v
+		_send_team(0, "ERFOLG: %s!  +%s" % [e[1], fmt(v)])
+		return  # einer nach dem anderen, sonst kommen 10 Meldungen auf einmal
+
+
+# ---- Kompass oben unter dem Ziel
+
+func _build_compass() -> void:
+	compass = Control.new()
+	compass.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	compass.offset_left = -240
+	compass.offset_right = 240
+	compass.offset_top = 116
+	compass.offset_bottom = 144
+	compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	compass.draw.connect(_draw_compass)
+	ui_root.add_child(compass)
+
+
+func _compass_x(ang: float, yaw: float, w: float) -> float:
+	var rel := wrapf(ang - yaw, -PI, PI)
+	if absf(rel) > PI * 0.5:
+		return -1.0
+	return w * 0.5 - rel / (PI * 0.5) * w * 0.5
+
+
+func _compass_text(x: float, y: float, t: String, col: Color, sz: int) -> void:
+	var tw := font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
+	compass.draw_string_outline(font_bold, Vector2(x - tw * 0.5, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 4, Color(0, 0, 0, 0.8))
+	compass.draw_string(font_bold, Vector2(x - tw * 0.5, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
+
+
+func _draw_compass() -> void:
+	if local_player == null:
+		return
+	var w := compass.size.x
+	var h := compass.size.y
+	compass.draw_rect(Rect2(0, 0, w, h), Color(0.14, 0.09, 0.05, 0.78))
+	compass.draw_rect(Rect2(0, 0, w, h), Color(0.62, 0.42, 0.22), false, 2.0)
+	var yaw: float = local_player.yaw
+	for i in 16:
+		var x := _compass_x(-i * PI / 8.0, yaw, w)
+		if x >= 0.0:
+			compass.draw_line(Vector2(x, h - 6), Vector2(x, h - 1), Color(0.8, 0.7, 0.5), 1.0)
+	for d in [["N", 0.0], ["NO", -PI / 4], ["O", -PI / 2], ["SO", -PI * 0.75], ["S", PI], ["SW", PI * 0.75], ["W", PI / 2], ["NW", PI / 4]]:
+		var x := _compass_x(d[1], yaw, w)
+		if x >= 0.0:
+			_compass_text(x, 19, d[0], Color(1, 0.86, 0.4) if d[0].length() == 1 else Color(0.8, 0.7, 0.55), 17 if d[0].length() == 1 else 13)
+	var me: Vector3 = local_player.global_position
+	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)], [mega_pos(), "Mega", Color(1, 0.4, 0.3)]]
+	for p in players_node.get_children():
+		if p != local_player:
+			marks.append([p.global_position, p.player_name, Color(0.5, 0.8, 1)])
+	for m in marks:
+		var d: Vector3 = m[0] - me
+		if Vector2(d.x, d.z).length() < 6.0:
+			continue
+		var x := _compass_x(atan2(-d.x, -d.z), yaw, w)
+		if x >= 0.0:
+			compass.draw_circle(Vector2(x, 4), 4.0, m[2])
+			_compass_text(x, h + 15, m[1], m[2], 13)
+	compass.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 5), Color.WHITE, 2.0)
+
+
+# ---- Weltkarte (Taste M)
+
+func _fill_weltkarte() -> void:
+	overlay_title.text = "WELTKARTE      Zone %d / %d frei" % [unlocked_zone, MAX_ZONE]
+	var mv := Control.new()
+	mv.custom_minimum_size = Vector2(780, 470)
+	mv.draw.connect(func(): _draw_map(mv))
+	overlay_body.add_child(mv)
+	var l := _lbl(overlay_body, 15, Color(0.85, 0.8, 0.65))
+	l.text = "Gelb = Camp   Rot = Mega-Baum   Lila = Tempel   Gruen = gefundene Lichtung   Blau = Mitspieler   Weisser Pfeil = du"
+
+
+func _draw_map(mv: Control) -> void:
+	var c := mv.size * 0.5
+	var s := (minf(mv.size.x, mv.size.y) * 0.5 - 8.0) / float(ZR[MAX_ZONE])
+	for i in range(MAX_ZONE, 0, -1):
+		var col: Color = ZONES[i].leaf.darkened(0.25)
+		if i > unlocked_zone:
+			col = col.darkened(0.7)
+		mv.draw_circle(c, float(ZR[i]) * s, col)
+		mv.draw_arc(c, float(ZR[i]) * s, 0, TAU, 96, Color(0, 0, 0, 0.35), 1.5)
+	mv.draw_circle(c, float(ZR[0]) * s, Color(0.55, 0.42, 0.25))
+	for i in range(1, MAX_ZONE + 1):
+		var y := c.y - (float(ZR[i - 1]) + float(ZR[i])) * 0.5 * s
+		var t := str(i)
+		var tw := font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		mv.draw_string(font_bold, Vector2(c.x - tw * 0.5, y + 5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.85 if i <= unlocked_zone else 0.4))
+	var to_map := func(p: Vector3) -> Vector2: return c + Vector2(p.x - CENTER.x, p.z - CENTER.z) * s
+	for t in TEMPLES:
+		var q: Vector2 = to_map.call(t)
+		mv.draw_rect(Rect2(q - Vector2(5, 5), Vector2(10, 10)), Color(0.7, 0.4, 0.95))
+	for z in range(2, MAX_ZONE + 1):
+		if lichtung_found(z):
+			mv.draw_circle(to_map.call(lichtung_pos(z)), 5.0, Color(0.5, 1, 0.4))
+	mv.draw_circle(to_map.call(CENTER), 7.0, Color(1, 0.8, 0.3))
+	mv.draw_circle(to_map.call(mega_pos()), 9.0, Color(1, 0.35, 0.25))
+	for p in players_node.get_children():
+		var q: Vector2 = to_map.call(p.global_position)
+		if p == local_player:
+			var f := Vector2(-sin(p.yaw), -cos(p.yaw))
+			var r := Vector2(f.y, -f.x)
+			mv.draw_colored_polygon(PackedVector2Array([q + f * 12, q - f * 6 + r * 7, q - f * 6 - r * 7]), Color.WHITE)
+		else:
+			mv.draw_circle(q, 6.0, Color(0.5, 0.8, 1))
+			mv.draw_string(font_bold, q + Vector2(8, 5), p.player_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.7, 0.9, 1))
+
+
+# ---- Team-Fenster (Taste T): Emotes + Geschenke
+
+func _fill_team() -> void:
+	overlay_title.text = "TEAM      Emotes und Geschenke"
+	_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Emotes  (alle sehen eine Sprechblase ueber dir)"
+	var r := _row(overlay_body)
+	for i in EMOTES.size():
+		_btn(r, EMOTES[i][0], true, func():
+			req_emote.rpc_id(1, i)
+			open_overlay(""))
+	_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Geschenke  (ein Stueck aus deinem Rucksack an einen Freund)"
+	var any := false
+	for p in players_node.get_children():
+		if p == local_player:
+			continue
+		any = true
+		var c := _card(overlay_body)
+		var row := _row(c)
+		var nl := _lbl(row, 19, Color(0.3, 0.18, 0.08))
+		nl.text = p.player_name
+		nl.custom_minimum_size.x = 150
+		var n := 0
+		var pid := int(str(p.name))
+		for k in my_inv:
+			if int(my_inv[k]) > 0 and ITEMS.has(k) and n < 5:
+				n += 1
+				var item: String = k
+				_btn(row, "%s (%d)" % [ITEMS[k].name, int(my_inv[k])], true, func(): req_gift.rpc_id(1, pid, item))
+		if n == 0:
+			_lbl(row, 16, Color(0.4, 0.3, 0.2)).text = "Du hast nichts zum Verschenken."
+	if not any:
+		_lbl(overlay_body, 16, Color(0.85, 0.8, 0.65)).text = "Noch keiner da. Lade Freunde ein: Code steht im Esc-Menue."
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_emote(i: int) -> void:
+	if not multiplayer.is_server() or i < 0 or i >= EMOTES.size():
+		return
+	emote_fx.rpc(_sender(), i)
+
+
+@rpc("authority", "call_local", "reliable")
+func emote_fx(peer: int, i: int) -> void:
+	var p := _player(peer)
+	if p == null or i < 0 or i >= EMOTES.size():
+		return
+	p.emote_t = 2.2
+	p.emote_kind = EMOTES[i][1]
+	if DisplayServer.get_name() == "headless":
+		return
+	var old := p.get_node_or_null("Emote")
+	if old:
+		old.queue_free()
+	var l := Label3D.new()
+	l.name = "Emote"
+	l.text = EMOTES[i][0]
+	l.font = font_bold
+	l.font_size = 72
+	l.outline_size = 18
+	l.modulate = Color(1, 0.92, 0.5)
+	l.outline_modulate = Color(0.25, 0.12, 0.05)
+	l.pixel_size = 0.006
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.position = Vector3(0, 2.4, 0)
+	l.scale = Vector3.ONE * 0.2
+	p.add_child(l)
+	play_sfx("pop", p.global_position, -4.0, 1.1)
+	var tw := l.create_tween()
+	tw.tween_property(l, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(2.2)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(l.queue_free)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_gift(to: int, item: String) -> void:
+	if not multiplayer.is_server() or not ITEMS.has(item):
+		return
+	var sender := _sender()
+	var have: int = inv.get(sender, {}).get(item, 0)
+	if have <= 0 or to == sender or _player(to) == null:
+		return
+	inv[sender][item] = have - 1
+	_send_inv(sender)
+	_give(to, item, 1)
+	_send_team(0, "%s schenkt %s: %s!" % [_pname(sender), _pname(to), ITEMS[item].name])
+	emote_fx.rpc(sender, 4)
+
+
+# ---- Erfolge im Tagebuch
+
+func _fill_erfolge() -> void:
+	var done: Array = prog.get("erf", [])
+	overlay_title.text = "ERFOLGE  %d / %d      Team-Geld: %s" % [done.size(), ERFOLGE.size(), fmt(money)]
+	_lbl(overlay_body, 16, Color(0.85, 0.8, 0.65)).text = "Jeder Erfolg gibt einmal einen Batzen Geld."
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	overlay_body.add_child(grid)
+	for e in ERFOLGE:
+		var got: bool = e[0] in done
+		var c := _card(grid, "card" if got else "card_off")
+		c.custom_minimum_size = Vector2(250, 0)
+		var v := VBoxContainer.new()
+		c.add_child(v)
+		_lbl(v, 18, Color(0.45, 0.25, 0.05) if got else Color(0.4, 0.35, 0.3)).text = ("✓ " if got else "") + e[1]
+		var d := _lbl(v, 14, Color(0.3, 0.2, 0.1))
+		d.text = e[2]
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+# ---- Controller (Xbox-Belegung, geht auch mit PlayStation)
+
+func _add_pad_events() -> void:
+	var buttons := {"jump": JOY_BUTTON_A, "interact": JOY_BUTTON_X, "inventory": JOY_BUTTON_Y, "view": JOY_BUTTON_RIGHT_STICK,
+		"sprint": JOY_BUTTON_LEFT_STICK, "mount": JOY_BUTTON_DPAD_DOWN, "haken": JOY_BUTTON_DPAD_UP, "weltkarte": JOY_BUTTON_DPAD_LEFT,
+		"team": JOY_BUTTON_DPAD_RIGHT, "ab_wirbel": JOY_BUTTON_LEFT_SHOULDER, "ab_abprall": JOY_BUTTON_RIGHT_SHOULDER, "ab_sog": JOY_BUTTON_B, "build": JOY_BUTTON_BACK}
+	for a in buttons:
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = buttons[a]
+		if InputMap.has_action(a) and not InputMap.action_has_event(a, ev):
+			InputMap.action_add_event(a, ev)
+	var axes := {"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0], "move_forward": [JOY_AXIS_LEFT_Y, -1.0],
+		"move_back": [JOY_AXIS_LEFT_Y, 1.0], "chop": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "shoot": [JOY_AXIS_TRIGGER_LEFT, 1.0]}
+	for a in axes:
+		var ev := InputEventJoypadMotion.new()
+		ev.axis = axes[a][0]
+		ev.axis_value = axes[a][1]
+		if InputMap.has_action(a) and not InputMap.action_has_event(a, ev):
+			InputMap.action_add_event(a, ev)

@@ -47,6 +47,8 @@ var send_timer := 0.0
 var swing := 0.0
 var walk_t := 0.0
 var squash_t := 0.0
+var emote_t := 0.0      # v27: Emote-Animation laeuft noch
+var emote_kind := ""
 var skin := -1
 var first_person := false
 var lamp: OmniLight3D
@@ -356,7 +358,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var sens: float = 0.003 * float(main.cfg.sens)
 		yaw -= event.relative.x * sens
 		pitch = clamp(pitch - event.relative.y * sens, -1.3, 0.9)
-	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and main.overlay_kind == "":
+	elif (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -440,6 +442,17 @@ func _update_visuals(delta: float) -> void:
 		leg_r.rotation.x = lerpf(leg_r.rotation.x, 0.0, k)
 		arm_l.rotation.x = lerpf(arm_l.rotation.x, 0.0, k)
 		model.position.y = lerpf(model.position.y, ride_y, k)
+	if emote_t > 0.0:
+		emote_t -= delta
+		match emote_kind:
+			"jump":
+				model.position.y = ride_y + absf(sin(emote_t * 8.0)) * 0.45
+			"lach":
+				model.position.y = ride_y + absf(sin(emote_t * 22.0)) * 0.1
+			"wink":
+				arm_l.rotation.x = 2.7 + sin(emote_t * 14.0) * 0.35
+			"zeig":
+				arm_l.rotation.x = 1.6
 	if chopping:
 		swing += delta * (25.0 if has_saw else 12.0)
 		arm_r.rotation.x = (1.2 + sin(swing * 2.0) * 0.08) if has_saw else (0.4 + absf(sin(swing)) * 1.9)
@@ -468,6 +481,11 @@ func _update_visuals(delta: float) -> void:
 
 
 func _local_move(delta: float) -> void:
+	var look := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
+	if look.length() > 0.18 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:  # Controller: rechter Stick schaut
+		var ps: float = 2.6 * float(main.cfg.sens) * delta
+		yaw -= look.x * ps
+		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if squash_t > 0.0 or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		input = Vector2.ZERO  # plattgemacht oder im Menue: nicht bewegen
