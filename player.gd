@@ -59,6 +59,15 @@ var lamp: OmniLight3D
 var crown: Node3D
 var shirt_mat: StandardMaterial3D
 var hat_mat: StandardMaterial3D
+var beard_mat: StandardMaterial3D   # v31: Bartfarbe je Look
+var beard2_mat: StandardMaterial3D
+var head: Node3D
+var idle_t := 0.0             # v31: so lange steht die Figur schon still
+var idle_kind := ""
+var idle_next := 6.0
+var air_t := 0.0
+var cheer_t := 0.0
+var pose_w := 0.0
 var last_pos := Vector3.ZERO
 var shake_amt := 0.0
 var weak: Node3D             # leuchtender Schwachpunkt am Stamm (nur lokal)
@@ -109,7 +118,11 @@ func _ready() -> void:
 	leg_r = _limb(Vector3(0.17, 0.55, 0))
 	arm_l = _limb(Vector3(-0.4, 1.12, 0))
 	arm_r = _limb(Vector3(0.4, 1.12, 0))
-	var head := _limb(Vector3(0, 1.5, 0))
+	head = _limb(Vector3(0, 1.5, 0))
+	beard_mat = StandardMaterial3D.new()
+	beard_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	beard2_mat = StandardMaterial3D.new()
+	beard2_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	var src: Node3D = (load("res://models/holzfaeller.glb") as PackedScene).instantiate()
 	for pair in [["LegL", leg_l], ["LegR", leg_r], ["ArmL", arm_l], ["ArmR", arm_r], ["Head", head], ["Torso", model]]:
 		var mi: MeshInstance3D = src.get_node(pair[0])
@@ -122,6 +135,10 @@ func _ready() -> void:
 				mi.set_surface_override_material(si, shirt_mat)
 			elif sm.resource_name == "Hat":
 				mi.set_surface_override_material(si, hat_mat)
+			elif sm.resource_name == "Beard":
+				mi.set_surface_override_material(si, beard_mat)
+			elif sm.resource_name == "BeardLight":
+				mi.set_surface_override_material(si, beard2_mat)
 			else:
 				sm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	src.free()
@@ -321,6 +338,9 @@ func _apply_skin(i: int) -> void:
 			img.set_pixel(x, y, c)
 	shirt_mat.albedo_texture = ImageTexture.create_from_image(img)
 	hat_mat.albedo_color = sk.hat
+	var bc: Color = sk.get("beard", Color(0.42, 0.18, 0.06))
+	beard_mat.albedo_color = bc
+	beard2_mat.albedo_color = bc.lightened(0.18)
 
 
 func toggle_view() -> void:
@@ -415,7 +435,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _update_visuals(delta: float) -> void:
-	model.rotation.y = yaw
+	model.rotation.y = yaw + (PI if has_meta("front") else 0.0)  # front: nur fuer Bilder, Figur schaut in die Kamera
 	lamp.visible = main.is_night()
 	if skin < 0:
 		_apply_skin(0)
@@ -478,6 +498,7 @@ func _update_visuals(delta: float) -> void:
 			view_pivot.rotation.x = lerpf(view_pivot.rotation.x, 0.15, k)
 		view_pivot.position.y = -0.42 + (sin(walk_t * 2.0) * 0.015 if moved > 0.5 else 0.0)
 		view_pivot.position.x = 0.38 + (randf_range(-0.01, 0.01) if chopping and has_saw else 0.0)  # Kettensaege vibriert
+	_idle_anim(delta, moved)
 	if riding:  # sitzen: Beine nach vorn
 		leg_l.rotation.x = -1.25
 		leg_r.rotation.x = -1.25
@@ -490,6 +511,85 @@ func _update_visuals(delta: float) -> void:
 		back_logs[i].visible = i < n
 	var sy := 0.3 if squash_t > 0.0 else 1.0
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
+
+
+## v31: Pausen-Animationen, Kopf schaut zu Mitspielern, Jubel, Landestaub
+func _idle_anim(delta: float, moved: float) -> void:
+	var k := minf(1.0, delta * 6.0)
+	var busy := moved > 0.5 or chopping or riding or gliding or emote_t > 0.0
+	if cheer_t > 0.0:
+		cheer_t -= delta
+		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
+		arm_r.rotation.x = 2.8 - sin(cheer_t * 20.0) * 0.3
+		model.position.y = (RIDE_Y if riding else 0.0) + absf(sin(cheer_t * 10.0)) * 0.3
+		return
+	if busy:
+		idle_t = 0.0
+		idle_kind = ""
+		idle_next = randf_range(5.0, 8.0)
+	else:
+		idle_t += delta
+		idle_next -= delta
+		if idle_next <= 0.0:
+			idle_next = randf_range(4.0, 7.0)
+			var pool := ["schulter", "gaehnen", "pfeifen", "strecken", "schulter"]
+			if idle_t > 18.0:
+				pool = ["sitzen"]
+			idle_kind = pool[randi() % pool.size()]
+			if idle_kind == "pfeifen" and main.has_method("float_text"):
+				main.float_text(global_position + Vector3(0.3, 2.3, 0), "♪ ♫", Color(1, 1, 0.7), 60)
+			elif idle_kind == "gaehnen":
+				main.float_text(global_position + Vector3(0.3, 2.3, 0), "*gaehn*", Color(0.9, 0.9, 1.0), 48)
+	var look := 0.0  # Kopf dreht sich zum naechsten Mitspieler
+	var best := 9.0
+	for o in get_parent().get_children():
+		if o != self and o is Node3D:
+			var d: float = o.global_position.distance_to(global_position)
+			if d < best:
+				best = d
+				var to: Vector3 = o.global_position - global_position
+				look = wrapf(atan2(-to.x, -to.z) - yaw, -PI, PI)
+	head.rotation.y = lerpf(head.rotation.y, clampf(look, -0.9, 0.9) if not busy else 0.0, k)
+	var hx := 0.0
+	pose_w = lerpf(pose_w, 1.0 if idle_kind != "" else 0.0, k)
+	var w := pose_w
+	match idle_kind:
+		"schulter":  # Axt locker auf die Schulter
+			arm_r.rotation.x = lerpf(arm_r.rotation.x, 2.6, w)
+			arm_r.rotation.z = lerpf(0.15, 0.55, w)
+		"gaehnen":
+			arm_l.rotation.x = lerpf(arm_l.rotation.x, 2.4, w)
+			hx = -0.35
+		"pfeifen":
+			hx = sin(idle_t * 6.0) * 0.08
+			model.rotation.z = sin(idle_t * 3.0) * 0.04
+		"strecken":
+			arm_l.rotation.x = lerpf(arm_l.rotation.x, 3.0, w)
+			arm_r.rotation.x = lerpf(arm_r.rotation.x, 3.0, w)
+			hx = -0.2
+		"sitzen":
+			leg_l.rotation.x = lerpf(leg_l.rotation.x, -1.5, w)
+			leg_r.rotation.x = lerpf(leg_r.rotation.x, -1.5, w)
+			model.position.y = lerpf(model.position.y, -0.5, w)
+			arm_r.rotation.x = lerpf(arm_r.rotation.x, 0.6, w)
+	if idle_kind != "schulter":
+		arm_r.rotation.z = lerpf(arm_r.rotation.z, 0.15, k)
+	if idle_kind != "pfeifen":
+		model.rotation.z = lerpf(model.rotation.z, 0.0, k)
+	head.rotation.x = lerpf(head.rotation.x, hx, k)
+	if is_local():
+		if not is_on_floor():
+			air_t += delta
+		else:
+			if air_t > 0.4:  # Landestaub
+				main.chips(global_position + Vector3(0, 0.1, 0), Color(0.62, 0.5, 0.36), 14)
+				squash_t = maxf(squash_t, 0.0)
+				model.scale = Vector3(1.25, 0.75, 1.25)
+			air_t = 0.0
+
+
+func cheer() -> void:
+	cheer_t = 1.1
 
 
 func _local_move(delta: float) -> void:

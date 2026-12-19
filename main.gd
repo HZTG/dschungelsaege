@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 31  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 32  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -185,6 +185,11 @@ const SKINS := [
 	{"name": "Gelb-Schwarz", "a": Color(1, 0.85, 0.15), "b": Color(0.1, 0.1, 0.1), "hat": Color(0.1, 0.1, 0.1)},
 	{"name": "Rosa Bonbon", "a": Color(1, 0.55, 0.75), "b": Color(0.6, 0.2, 0.4), "hat": Color(1, 1, 1)},
 	{"name": "Holzfaeller-Profi", "a": Color(0.6, 0.38, 0.15), "b": Color(0.9, 0.7, 0.25), "hat": Color(1, 0.8, 0.1)},
+	# v31: neue Looks mit eigener Bartfarbe
+	{"name": "Rotbart", "a": Color(0.15, 0.35, 0.2), "b": Color(0.05, 0.12, 0.06), "hat": Color(0.2, 0.2, 0.22), "beard": Color(0.75, 0.25, 0.08)},
+	{"name": "Waldschrat", "a": Color(0.45, 0.4, 0.35), "b": Color(0.2, 0.17, 0.14), "hat": Color(0.35, 0.25, 0.15), "beard": Color(0.78, 0.78, 0.76)},
+	{"name": "Schwarzbart", "a": Color(0.12, 0.12, 0.14), "b": Color(0.7, 0.1, 0.1), "hat": Color(0.08, 0.08, 0.08), "beard": Color(0.08, 0.06, 0.05)},
+	{"name": "Wikinger", "a": Color(0.25, 0.4, 0.75), "b": Color(0.9, 0.9, 0.95), "hat": Color(0.7, 0.55, 0.3), "beard": Color(0.95, 0.78, 0.35)},
 ]
 const CODE_CHARS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
@@ -1925,6 +1930,8 @@ func hit_fx(pos: Vector3, crit: bool, dmg: float, c: Color) -> void:
 func sold_fx(amount: float) -> void:
 	tut_flags["sold"] = true
 	play_sfx("coin", null, 2.0)
+	if local_player:
+		local_player.cheer()  # v31: Mini-Jubel
 	if local_player:
 		float_text(local_player.global_position + Vector3(0, 2.6, 0), "+" + fmt(amount), Color(1, 0.85, 0.2), 110)
 	_coins_fly(clampi(3 + int(log(maxf(amount, 1.0)) / log(10.0)), 3, 14))
@@ -8028,6 +8035,17 @@ func _shot() -> void:
 	for ar in args:  # Reel: Blickrichtung ueberschreiben
 		if ar.begins_with("--yaw=") and local_player:
 			local_player.yaw = float(ar.substr(6))
+		if ar == "--front" and local_player:
+			local_player.set_meta("front", true)
+			local_player.spring.spring_length = 3.2
+			local_player.pitch = -0.12
+		if ar.begins_with("--idle=") and local_player:  # v31
+			local_player.idle_kind = ar.substr(7)
+			local_player.idle_next = 999.0
+			local_player.idle_t = 1.0
+		if ar.begins_with("--look=") and local_player:
+			local_player._apply_skin(int(ar.substr(7)))
+			local_player.skin = int(ar.substr(7))
 		if ar.begins_with("--pitch=") and local_player:
 			local_player.pitch = float(ar.substr(8))
 		if ar.begins_with("--zeit="):
