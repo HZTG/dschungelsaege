@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 12  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 13  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -107,6 +107,7 @@ const BUILDINGS := {
 	"hafen": {"name": "Luftschiff-Landeplatz", "pos": Vector3(11, 0, 301)},
 	"altar": {"name": "Ur-Altar", "pos": Vector3(-16, 0, 247)},
 	"teich": {"name": "Angelteich", "pos": Vector3(7, 0, 247)},
+	"erfinder": {"name": "Erfinder-Werkstatt", "pos": Vector3(-27, 0, 269)},
 }
 # Idle-Helfer: verdienen automatisch Geld pro Sekunde (auch offline, halb so viel)
 const HELPERS := [
@@ -457,11 +458,11 @@ func tool_name() -> String:
 
 
 func tool_dmg() -> float:
-	return 10.0 * pow(1.32, tool_level) * (1.0 + 0.2 * tal("axt"))
+	return 10.0 * pow(1.32, tool_level) * (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.02 * int(prog.get("lvl", 0)))
 
 
 func tool_cd() -> float:
-	return TOOL_TIERS[tool_tier()].cd
+	return TOOL_TIERS[tool_tier()].cd * (1.0 - 0.025 * u("tempo"))
 
 
 func tool_price() -> float:
@@ -473,7 +474,7 @@ func bag_cap_at(lvl: int) -> int:
 
 
 func bag_cap() -> int:
-	return bag_cap_at(bag_level) + 5 * tal("rucksack")
+	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen")
 
 
 func bag_price() -> float:
@@ -481,7 +482,7 @@ func bag_price() -> float:
 
 
 func mill_mult() -> float:
-	return pow(1.25, mill_level)
+	return pow(1.25, mill_level) * (1.0 + 0.06 * u("preis"))
 
 
 func mill_price() -> float:
@@ -489,7 +490,7 @@ func mill_price() -> float:
 
 
 func money_mult() -> float:
-	return (1.5 if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0)
+	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0)
 
 
 func helper_price(i: int) -> float:
@@ -500,7 +501,7 @@ func helper_income() -> float:
 	var r := 0.0
 	for i in HELPERS.size():
 		r += HELPERS[i].rate * int(helpers[i])
-	return r * helper_mult() * money_mult() * (1.0 + 0.25 * tal("helfer"))
+	return r * helper_mult() * money_mult() * (1.0 + 0.25 * tal("helfer")) * (1.0 + 0.1 * u("fleiss"))
 
 
 func helper_mult() -> float:
@@ -508,7 +509,7 @@ func helper_mult() -> float:
 
 
 func magnet_r() -> float:
-	return 2.3 + magnet_level * 1.6
+	return 2.3 + magnet_level * 1.6 + 0.6 * u("magnetplus")
 
 
 func magnet_price() -> float:
@@ -530,6 +531,7 @@ func _mat(c: Color) -> StandardMaterial3D:
 	m.albedo_color = c
 	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON  # Comic-Look
 	m.specular_mode = BaseMaterial3D.SPECULAR_TOON
+	pixelize_mat(m, 0.5)  # Megabonk-Look: grobe Pixel-Textur auch auf allen Code-Objekten
 	return m
 
 
@@ -1957,6 +1959,18 @@ func _build_camp() -> void:
 	_build_sloth(camp)
 	_build_altar(camp)
 	_build_teich(camp)
+	var est := _station("erfinder", camp)
+	_dress(est, "Erfinder", [], "res://models/erfinder.glb")  # art/erfinder.py
+	var col := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(4.6, 3.4, 3.6)
+	cs.shape = bs
+	cs.position = Vector3(0, 1.7, 0)
+	col.add_child(cs)
+	est.add_child(col)
+	var elb := _label("ERFINDER-WERKSTATT\n[E] Upgrades", Vector3(0, 7.4, 0), est, 80)
+	elb.name = "lbl"
 	# Lagerfeuer mit Sitzstaemmen am Startplatz
 	_campfire(SPAWN + Vector3(0, -1, -6), camp)
 	for a in 4:
@@ -2517,6 +2531,20 @@ func _build_ui() -> void:
 	bag_bar.add_theme_stylebox_override("fill", fill)
 	bag_bar.add_theme_stylebox_override("background", bg)
 	bag_row.add_child(bag_bar)
+	var xp_row := HBoxContainer.new()
+	sv.add_child(xp_row)
+	xp_label = _lbl(xp_row, 17, Color(0.6, 0.95, 1.0))
+	xp_label.custom_minimum_size.x = 92
+	xp_bar = ProgressBar.new()
+	xp_bar.custom_minimum_size = Vector2(190, 14)
+	xp_bar.show_percentage = false
+	xp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var xfill := StyleBoxFlat.new()
+	xfill.bg_color = Color(0.35, 0.8, 1.0)
+	xfill.set_corner_radius_all(6)
+	xp_bar.add_theme_stylebox_override("fill", xfill)
+	xp_bar.add_theme_stylebox_override("background", bg)
+	xp_row.add_child(xp_bar)
 	hud = _lbl(sv, 17)
 
 	info_label = _lbl(ui_root, 14, Color(0.92, 0.97, 0.88))  # kleine Ecke oben rechts: Spieler + FPS
@@ -2907,6 +2935,9 @@ func _fill_overlay() -> void:
 	if overlay_kind == "teich":
 		_fill_teich()
 		return
+	if overlay_kind == "erfinder":
+		_fill_upgrades()
+		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
 	overlay_title.text = b.name.to_upper() + "      Team-Geld: " + fmt(money)
 	match overlay_kind:
@@ -3091,6 +3122,11 @@ func _update_hud() -> void:
 	money_label.text = fmt(shown_money) + " Geld"
 	bag_bar.max_value = bag_cap()
 	bag_bar.value = carry.get(me, 0)
+	if xp_bar:
+		var lv := int(prog.get("lvl", 0))
+		xp_label.text = "Level %d" % (lv + 1)
+		xp_bar.max_value = xp_need(lv)
+		xp_bar.value = float(prog.get("xp", 0.0))
 	var t := "%d / %d Holz, Wert %s\n" % [carry.get(me, 0), bag_cap(), fmt(float(carry_val.get(me, 0.0)) * mill_mult() * money_mult())]
 	t += "%s  (Schaden %s)\n" % [tool_name(), fmt(tool_dmg() * (2.0 if has_buff("power") else 1.0))]
 	t += "Zone %d/%d: %s\n%s" % [unlocked_zone, MAX_ZONE, ZONES[unlocked_zone].name, _clock()]
@@ -3719,7 +3755,7 @@ func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 	var tp := tree_pos(idx)
 	var a: Vector3 = tp + dir * (tree_r(idx) + 0.5)
 	var b: Vector3 = tp + dir * tree_h(idx)
-	var limit := tool_dmg() * 6.0
+	var limit := tool_dmg() * (6.0 + 2.0 * u("domino"))
 	var hit := []
 	var k0 := Vector2i(floori(tp.x / CHUNK), floori(tp.z / CHUNK))
 	for dx in range(-1, 2):
@@ -3768,10 +3804,16 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 	_domino(idx, dir, chopper, depth)
 	var val := tree_value(idx)
 	var n: int = SIZE_WOOD[t_size[idx]]
+	if randf() < 0.04 * u("doppelt"):
+		n += 1
 	for i in n:
 		var f: float = (i + 1.0) / (n + 1.0)
-		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", val, t_zone[idx])
-	var roll := randf()  # Fruechte aus der Krone
+		var v := val
+		if randf() < 0.01 * u("glueck"):  # Gluecks-Buendel: dieser Stamm ist 10x wert
+			v *= 10.0
+			lucky_fx.rpc(tp + dir * (h * f))
+		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", v, t_zone[idx])
+	var roll := randf() / (1.0 + 0.2 * u("goldfrucht"))  # Fruechte aus der Krone
 	if roll < 0.015:
 		_server_spawn_drop(tp + dir * h * 0.9, "gold", 0)
 	elif roll < 0.12:
@@ -4041,11 +4083,11 @@ func req_item(item: String, action: String) -> void:
 			buffs[sender] = {}
 		match item:
 			"kokos":
-				buffs[sender]["speed"] = now + 60.0
+				buffs[sender]["speed"] = now + 60.0 * (1.0 + 0.15 * u("fruchtzeit"))
 			"melone":
-				buffs[sender]["power"] = now + 60.0
+				buffs[sender]["power"] = now + 60.0 * (1.0 + 0.15 * u("fruchtzeit"))
 			"banane":
-				buffs[sender]["monkey"] = now + 90.0
+				buffs[sender]["monkey"] = now + 90.0 * (1.0 + 0.15 * u("fruchtzeit"))
 			"gold":
 				double_until = 60.0
 				_send_team(0, "%s hat eine Goldene Frucht gegessen: 60 s DOPPELTES GELD fuer alle!" % _pname(sender))
@@ -4359,6 +4401,7 @@ func _server_tick(delta: float) -> void:
 	_specials_tick(delta)
 	_event_tick(delta)
 	_parrot_tick(delta)
+	_interest_tick(delta)
 	_track_money()
 	_fab_tick(delta)
 	_market_tick(delta)
@@ -4605,7 +4648,7 @@ func load_game() -> void:
 				_set_tree_visual(i)
 	# Offline-Verdienst: Helfer haben weitergearbeitet (halbe Rate, max. 8 Stunden)
 	var away := clampf(Time.get_unix_time_from_system() - float(data.get("time", 0.0)), 0.0, OFFLINE_MAX)
-	var earned := helper_income() * away * minf(1.0, 0.5 + 0.1 * tal("offline"))
+	var earned := helper_income() * away * minf(1.0, 0.5 + 0.1 * tal("offline") + 0.05 * u("offline"))
 	if earned >= 1.0 and float(data.get("time", 0.0)) > 0.0:
 		money += earned
 		notify_local("Deine Helfer haben in %d Minuten %s Geld verdient!" % [int(away / 60.0), fmt(earned)])
@@ -5956,7 +5999,7 @@ func blades_now() -> int:
 
 
 func crit_mult() -> float:
-	return 3.0 + 0.5 * tal("krit")
+	return 3.0 + 0.5 * tal("krit") + 0.25 * u("kritkraft")
 
 
 func start_money() -> float:
@@ -6001,6 +6044,7 @@ func req_prestige() -> void:
 	money = start_money()
 	tracked_money = money
 	season_earned = 0.0
+	prog.upg = {}
 	tool_level = 0
 	bag_level = 0
 	mill_level = 0
@@ -6564,8 +6608,9 @@ func _selftest() -> void:
 		if unlocked_zone != 2 or built_zone != 2:
 			fails.append("zone")
 		_give(1, "melone", 1)
+		var mel0: int = my_inv.get("melone", 0)
 		req_item("melone", "use")
-		if not _srv_buff(1, "power") or my_inv.get("melone", 0) != 0:
+		if not _srv_buff(1, "power") or my_inv.get("melone", 0) != mel0 - 1:
 			fails.append("melone")
 		weapon_level = 1
 		monkeys[3].state = "wander"
@@ -6741,6 +6786,24 @@ func _selftest() -> void:
 		if int(carry.get(1, 0)) < 1:
 			fails.append("papagei")
 		prog.papagei = 0
+		# Version 13: Upgrades, Level, Meilensteine
+		money = 1e6
+		var d0 := tool_dmg()
+		req_upg("schaerfe")
+		if u("schaerfe") != 1 or absf(tool_dmg() - d0 * 1.08) > 0.01:
+			fails.append("upgrade")
+		req_upg("tempo")
+		if u("tempo") != 0:
+			fails.append("upgrade-sperre")
+		var lv0 := int(prog.get("lvl", 0))
+		_add_xp(xp_need(lv0) + 0.5)
+		if int(prog.lvl) != lv0 + 1:
+			fails.append("level")
+		var ms0 := int(prog.get("ms", 0))
+		_milestone_check(float(MILESTONES[ms0]))
+		if int(prog.ms) <= ms0:
+			fails.append("meilenstein")
+		prog.upg = {}
 		me.position = station_pos.teich + Vector3(0, 0.5, 6)
 		await get_tree().create_timer(0.3).timeout
 		var inv_before := 0
@@ -6855,6 +6918,20 @@ func _shot() -> void:
 		local_player.position = station_pos.hafen + Vector3(-13, 1, 1)
 		local_player.yaw = -PI / 2
 		local_player.pitch = 0.0
+	if "--erfinder" in args and local_player:
+		prog.earned = 1e9
+		prog.ms = 7
+		sync_team([2.5e5, 12, 8, 6, 3, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
+		prog.upg = {"schaerfe": 6, "tempo": 3, "kritkraft": 1, "taschen": 4, "preis": 9}
+		prog.lvl = 7
+		prog.xp = 22.0
+		prog.earned = 1e9
+		prog.ms = 7
+		local_player.position = station_pos.erfinder + Vector3(7, 0.5, 7)
+		local_player.yaw = 0.78
+		local_player.pitch = -0.1
+		if "--menu2" in args:
+			open_overlay("erfinder")
 	if "--teich" in args and local_player:
 		local_player.position = station_pos.teich + Vector3(-3, 0.5, 9)
 		local_player.yaw = -0.3
@@ -7118,6 +7195,10 @@ func prog_event(kind: String, amount: float) -> void:
 	if not multiplayer.is_server() or prog.is_empty():
 		return
 	var changed := false
+	if kind == "baeume":
+		changed = _add_xp(amount * unlocked_zone * (1.0 + 0.1 * u("xp")))
+	elif kind == "geld":
+		changed = _milestone_check(amount)
 	for q in prog.get("quests", []):
 		if q.type == kind and q.have < q.goal:
 			q.have = minf(q.goal, q.have + amount)
@@ -7161,7 +7242,7 @@ func _combo_hit(peer: int, now: int) -> float:
 			show_combo(int(c[0]))
 		else:
 			show_combo.rpc_id(peer, int(c[0]))
-	return 1.0 + minf(int(c[0]), 50) * 0.01
+	return 1.0 + minf(int(c[0]), 50 + 10 * u("combo")) * 0.01
 
 
 @rpc("authority", "unreliable")
@@ -7261,7 +7342,7 @@ func _event_tick(delta: float) -> void:
 		if event_acc <= 0.0 and players_node.get_child_count() > 0:
 			event_acc = randf_range(360.0, 600.0)
 			var k: String = EVENTS.keys()[randi() % EVENTS.size()]
-			set_event.rpc(k, float(EVENTS[k].secs))
+			set_event.rpc(k, float(EVENTS[k].secs) * (1.0 + 0.15 * u("ereignis")))
 		return
 	event_left -= delta
 	if event_left <= 0.0:
@@ -7472,7 +7553,7 @@ func papagei_price() -> float:
 
 
 func parrot_interval(lvl: int) -> float:
-	return maxf(1.5, 9.0 - lvl * 1.3)
+	return maxf(1.0, 9.0 - lvl * 1.3 - 0.3 * u("papagei"))
 
 
 ## Host: jeder Papagei holt das naechste Holz (3-25 m), wenn der Rucksack Platz hat
@@ -7694,3 +7775,226 @@ func req_fish() -> void:
 		play_fanfare.rpc()
 	else:
 		_tell(sender, "%s gefangen! +%s Geld" % [ITEMS[f].name, fmt(bonus)])
+
+
+# ---------------------------------------------------------------- Version 13: Erfinder-Werkstatt (viele Stufen-Upgrades), Holzfaeller-Level, Meilensteine
+
+const UPG_CATS := ["Werkzeug", "Sammeln", "Muehle", "Bewegung", "Boost", "Automatik", "Allgemein"]
+## key: [Kategorie, Name, Effekt pro Stufe, Icon, Max, Grundpreis, Preisfaktor, ab Zone, Voraussetzung [key, Stufe] oder []]
+const UPGRADES := {
+	"schaerfe": [0, "Scharfe Schneide", "+8 % Schaden", "tool3", 25, 80.0, 1.55, 1, []],
+	"tempo": [0, "Schneller Schwung", "2.5 % schneller hacken", "tool2", 10, 400.0, 2.2, 1, ["schaerfe", 2]],
+	"kritkraft": [0, "Wucht-Treffer", "Kritische Treffer +0.25x", "t_krit", 12, 1500.0, 2.0, 1, ["schaerfe", 4]],
+	"combo": [0, "Combo-Meister", "Combo geht 10 % hoeher", "tool5", 10, 5000.0, 2.1, 2, ["tempo", 2]],
+	"domino": [0, "Domino-Kraft", "Domino reisst dickere Baeume mit", "tool6", 8, 20000.0, 2.4, 2, ["combo", 2]],
+	"taschen": [1, "Extra-Taschen", "+2 Plaetze im Rucksack", "st_rucksack", 20, 120.0, 1.6, 1, []],
+	"doppelt": [1, "Doppel-Stamm", "+4 % Chance auf einen Extra-Stamm", "tool0", 15, 900.0, 1.9, 1, ["taschen", 2]],
+	"glueck": [1, "Gluecks-Buendel", "+1 % Chance: Stamm ist 10x wert", "t_gold", 15, 3000.0, 2.0, 1, ["doppelt", 2]],
+	"magnetplus": [1, "Super-Magnet", "+0.6 m Magnet-Reichweite", "t_magnet", 10, 2500.0, 2.0, 2, []],
+	"preis": [2, "Feiner Schliff", "+6 % Holzpreis", "st_muehle", 30, 150.0, 1.5, 1, []],
+	"nachtschicht": [2, "Nachtzuschlag", "+10 % Nacht-Bonus", "t_offline", 10, 2000.0, 1.9, 1, ["preis", 3]],
+	"zinsen": [2, "Holz-Bank", "Jede Minute 0.2 % Zinsen", "st_truhe", 10, 50000.0, 2.5, 3, ["preis", 8]],
+	"laufen": [3, "Flinke Stiefel", "+4 % Laufgeschwindigkeit", "item_stiefel", 12, 300.0, 1.9, 1, []],
+	"sprung": [3, "Sprungfedern", "+6 % Sprunghoehe", "t_zone", 8, 800.0, 2.0, 1, ["laufen", 2]],
+	"fruchtzeit": [4, "Lange Wirkung", "Fruechte wirken 15 % laenger", "st_werkbank", 10, 1200.0, 1.9, 1, []],
+	"goldfrucht": [4, "Goldene Ernte", "+20 % mehr Fruechte aus Kronen", "t_gold", 10, 8000.0, 2.0, 2, ["fruchtzeit", 2]],
+	"ereignis": [4, "Wetter-Magie", "Welt-Ereignisse dauern 15 % laenger", "st_portal", 8, 30000.0, 2.2, 2, []],
+	"fleiss": [5, "Antreiber", "+10 % Helfer-Geld", "helfer0", 25, 1000.0, 1.7, 1, []],
+	"papagei": [5, "Flinker Paco", "Papagei fliegt 0.3 s oefter", "papagei", 8, 20000.0, 2.3, 2, []],
+	"offline": [5, "Nachtwache", "+5 % Offline-Verdienst", "t_offline", 10, 10000.0, 2.0, 2, ["fleiss", 3]],
+	"xp": [6, "Lernfaehig", "+10 % Holzfaeller-XP", "st_trophaeen", 15, 600.0, 1.8, 1, []],
+	"rabatt": [6, "Feilscher", "Upgrades hier 2 % billiger", "st_auktion", 10, 5000.0, 2.3, 1, ["xp", 2]],
+}
+const MILESTONES := [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e18, 1e20]
+var upg_tab := 0
+var xp_bar: ProgressBar
+var xp_label: Label
+var interest_acc := 60.0
+
+
+func u(k: String) -> int:
+	return int(prog.get("upg", {}).get(k, 0))
+
+
+func upg_price(k: String) -> float:
+	var d: Array = UPGRADES[k]
+	return float(d[5]) * pow(float(d[6]), u(k)) * (1.0 - 0.02 * u("rabatt"))
+
+
+## "" = kaufbar (wenn Geld reicht), sonst der Grund warum gesperrt
+func upg_lock(k: String) -> String:
+	var d: Array = UPGRADES[k]
+	if u(k) >= int(d[4]):
+		return "MAX"
+	if unlocked_zone < int(d[7]):
+		return "Ab Zone %d" % int(d[7])
+	var req: Array = d[8]
+	if not req.is_empty() and u(req[0]) < int(req[1]):
+		return "Braucht %s Stufe %d" % [UPGRADES[req[0]][1], int(req[1])]
+	return ""
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_upg(k: String) -> void:
+	if not multiplayer.is_server() or not UPGRADES.has(k) or upg_lock(k) != "":
+		return
+	var price := upg_price(k)
+	if money < price:
+		_tell(_sender(), "Nicht genug Geld! Ihr braucht %s." % fmt(price))
+		return
+	money -= price
+	if not prog.has("upg"):
+		prog.upg = {}
+	prog.upg[k] = u(k) + 1
+	buy_fx.rpc("upg")
+	_send_team(0, "%s: %s Stufe %d" % [_pname(_sender()), UPGRADES[k][1], u(k)])
+
+
+func _fill_upgrades() -> void:
+	overlay_title.text = "ERFINDER-WERKSTATT      Team-Geld: " + fmt(money)
+	var tabs := _row(overlay_body)
+	for i in UPG_CATS.size():
+		var n := 0
+		var can := 0
+		for k in UPGRADES:
+			if int(UPGRADES[k][0]) == i:
+				n += u(k)
+				can += 1 if upg_lock(k) == "" and money >= upg_price(k) else 0
+		var tb := _btn(tabs, UPG_CATS[i] + ("  (%d)" % can if can > 0 else ""), true, func():
+			upg_tab = i
+			_fill_overlay())
+		tb.custom_minimum_size = Vector2(0, 40)
+		if i == upg_tab:
+			tb.modulate = Color(1.25, 1.15, 0.8)
+		else:
+			tb.modulate = Color(0.75, 0.7, 0.65)
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	overlay_body.add_child(grid)
+	for k in UPGRADES:
+		var d: Array = UPGRADES[k]
+		if int(d[0]) != upg_tab:
+			continue
+		var lock := upg_lock(k)
+		var card := PanelContainer.new()
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.22, 0.14, 0.08, 0.95) if lock == "" or lock == "MAX" else Color(0.12, 0.1, 0.09, 0.95)
+		sb.set_corner_radius_all(10)
+		sb.set_border_width_all(3)
+		sb.border_color = Color(1, 0.75, 0.25) if lock == "" and money >= upg_price(k) else (Color(0.4, 0.75, 0.35) if lock == "MAX" else Color(0.35, 0.25, 0.15))
+		sb.content_margin_left = 10
+		sb.content_margin_right = 10
+		sb.content_margin_top = 8
+		sb.content_margin_bottom = 8
+		card.add_theme_stylebox_override("panel", sb)
+		card.custom_minimum_size = Vector2(275, 0)
+		grid.add_child(card)
+		var v := VBoxContainer.new()
+		card.add_child(v)
+		var top := _row(v)
+		var ic := TextureRect.new()
+		ic.texture = icon_tex(d[3])
+		ic.custom_minimum_size = Vector2(52, 52)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		top.add_child(ic)
+		var tl := _lbl(top, 17, Color(1, 0.88, 0.5))
+		tl.text = "%s\nStufe %d / %d" % [d[1], u(k), int(d[4])]
+		var dl := _lbl(v, 14, Color(0.9, 0.85, 0.75))
+		dl.text = str(d[2]) + " pro Stufe"
+		var pips := ProgressBar.new()  # Fortschritt bis Max
+		pips.custom_minimum_size = Vector2(0, 10)
+		pips.show_percentage = false
+		pips.max_value = int(d[4])
+		pips.value = u(k)
+		var pf := StyleBoxFlat.new()
+		pf.bg_color = Color(1, 0.75, 0.25)
+		pf.set_corner_radius_all(4)
+		var pb := StyleBoxFlat.new()
+		pb.bg_color = Color(0, 0, 0, 0.45)
+		pb.set_corner_radius_all(4)
+		pips.add_theme_stylebox_override("fill", pf)
+		pips.add_theme_stylebox_override("background", pb)
+		v.add_child(pips)
+		if lock == "":
+			var b := _btn(v, "Kaufen  %s" % fmt(upg_price(k)), money >= upg_price(k), func(): req_upg.rpc_id(1, k))
+			b.custom_minimum_size = Vector2(0, 36)
+		else:
+			var ll := _lbl(v, 15, Color(0.5, 0.9, 0.4) if lock == "MAX" else Color(0.75, 0.6, 0.5))
+			ll.text = ("Gesperrt: " if lock != "MAX" else "") + lock
+			ll.custom_minimum_size = Vector2(0, 36)
+			ll.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var total := 0
+	for k in UPGRADES:
+		total += u(k)
+	_lbl(overlay_body, 14, Color(0.8, 0.85, 0.75)).text = "Upgrades gekauft: %d.  Sie gelten fuers ganze Team und starten bei einer Neuen Saison wieder bei 0." % total
+
+
+func xp_need(lv: int) -> float:
+	return 10.0 * pow(1.2, lv)
+
+
+## Host: Holzfaeller-Level (Team). Jedes Level +2 % Schaden, alle 5 Level eine goldene Frucht fuer alle.
+func _add_xp(amount: float) -> bool:
+	prog.xp = float(prog.get("xp", 0.0)) + amount
+	var lv := int(prog.get("lvl", 0))
+	var up := false
+	while float(prog.xp) >= xp_need(lv) and lv < 99:
+		prog.xp = float(prog.xp) - xp_need(lv)
+		lv += 1
+		up = true
+		var gift := zone_value(unlocked_zone) * 15.0 * (lv + 1) * mill_mult()
+		money += gift
+		var extra := ""
+		if (lv + 1) % 5 == 0:
+			for pl in players_node.get_children():
+				_give(pl.peer_id, "gold", 1)
+			extra = " + goldene Frucht fuer alle"
+		level_fx.rpc(lv + 1, "+%s Geld%s,  +2 %% Schaden fuer immer" % [fmt(gift), extra])
+	prog.lvl = lv
+	return up or Engine.get_process_frames() % 30 == 0
+
+
+## Host: Geld-Meilensteine (insgesamt verdient, bleibt ueber Saisons)
+func _milestone_check(amount: float) -> bool:
+	prog.earned = float(prog.get("earned", 0.0)) + amount
+	var i := int(prog.get("ms", 0))
+	var hit := false
+	while i < MILESTONES.size() and float(prog.earned) >= float(MILESTONES[i]):
+		var bonus: float = float(MILESTONES[i]) * 0.1
+		money += bonus
+		for pl in players_node.get_children():
+			_give(pl.peer_id, "gold" if i % 2 else "melone", 1)
+		level_fx.rpc(-1, "%s Geld verdient!  Bonus +%s" % [fmt(MILESTONES[i]), fmt(bonus)])
+		i += 1
+		hit = true
+	prog.ms = i
+	return hit
+
+
+@rpc("authority", "call_local", "reliable")
+func level_fx(lv: int, text: String) -> void:
+	show_banner("LEVEL %d!" % lv if lv > 0 else "MEILENSTEIN!", text)
+	play_fanfare()
+
+
+@rpc("authority", "call_local", "unreliable")
+func lucky_fx(pos: Vector3) -> void:
+	float_text(pos + Vector3(0, 2, 0), "GLUECKS-BUENDEL x10!", Color(1, 0.85, 0.2), 90)
+	play_sfx("crit", pos, 0.0, 1.4)
+
+
+## Host: Holz-Bank zahlt jede Minute Zinsen (gedeckelt, damit es nicht explodiert)
+func _interest_tick(delta: float) -> void:
+	if u("zinsen") <= 0:
+		return
+	interest_acc -= delta
+	if interest_acc > 0.0:
+		return
+	interest_acc = 60.0
+	var z := minf(money * 0.002 * u("zinsen"), zone_value(unlocked_zone) * 2000.0 * u("zinsen"))
+	if z > 0.0:
+		money += z
+		_send_team(0, "Holz-Bank: +%s Zinsen" % fmt(z))

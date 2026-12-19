@@ -447,11 +447,12 @@ func _local_move(delta: float) -> void:
 	var speed := SPRINT if Input.is_action_pressed("sprint") else WALK
 	if main.has_buff("speed"):
 		speed *= 1.6  # Kokosnuss
+	speed *= 1.0 + 0.04 * main.u("laufen")
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
 	if is_on_floor():
 		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			velocity.y = JUMP
+			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung"))
 	else:
 		velocity.y -= GRAVITY * delta
 	move_and_slide()
