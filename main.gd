@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 24  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 25  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -413,6 +413,9 @@ func _setup_input() -> void:
 	_add_keys("tut_skip", [KEY_F1])
 	_add_keys("mount", [KEY_H])
 	_add_keys("haken", [KEY_G])
+	_add_keys("ab_wirbel", [KEY_Q])
+	_add_keys("ab_abprall", [KEY_R])
+	_add_keys("ab_sog", [KEY_F])
 	for i in HOTBAR.size():
 		_add_keys("item%d" % (i + 1), [KEY_1 + i])
 	for pair in [["chop", MOUSE_BUTTON_LEFT], ["shoot", MOUSE_BUTTON_RIGHT], ["ping", MOUSE_BUTTON_MIDDLE]]:
@@ -456,6 +459,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		inv_tab = 4
 		open_overlay("" if overlay_kind == "inventar" else "inventar")
 	elif _hotbar_input(event):
+		pass
+	elif _ability_input(event):
 		pass
 	elif event.is_action_pressed("interact"):
 		if overlay_kind != "":
@@ -2736,6 +2741,7 @@ func _build_ui() -> void:
 	win_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	win_label.visible = false
 	_build_hotbar()
+	_build_ability_bar()
 
 	# Ziel-Anzeige oben in der Mitte: immer nur EIN naechstes Ziel
 	goal_panel = PanelContainer.new()
@@ -3270,6 +3276,7 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 					_lbl(overlay_body, 17, Color(0.8, 0.8, 0.8)).text = "%s: ab Zone %d" % [w.name, int(w.zone)]
 				elif weapon_level == i:
 					_shop_row(w.name, "Gegen Affen, Reichweite %d m, Rechtsklick." % int(w.range), w.price, "weapon")
+			_fill_abilities()
 		"rucksack":
 			_shop_row("Rucksack Stufe %d" % (bag_level + 1), "Platz %d -> %d Holz" % [bag_cap(), bag_cap_at(bag_level + 1)], bag_price(), "bag")
 		"muehle":
@@ -3317,6 +3324,8 @@ func _shop_icon(kind: String) -> String:
 	if kind == "weapon":
 		return str(WEAPONS[mini(weapon_level, WEAPONS.size() - 1)].model).to_lower()
 	if kind.begins_with("helfer"):
+		return kind
+	if kind.begins_with("ab_"):
 		return kind
 	return {"kapi": "st_kapi", "gleiter": "st_gleiter", "haken": "st_haken", "papagei": "papagei", "bag": "st_rucksack", "mill": "st_muehle", "magnet": "st_werkstatt", "zone": "tool0", "hain": "st_huette", "fabrik": "fab_m0"}.get(kind, "")
 
@@ -4067,6 +4076,11 @@ func req_chop(idx: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
+	_damage_tree(sender, idx, dmg, p.global_position)
+
+
+## Schaden an einem Baum (Host). Faellt er, kippt er weg von origin.
+func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 	t_hp[idx] = maxf(0.0, t_hp[idx] - dmg)
 	_axe_xp(1.0)
 	if t_hp[idx] > 0.0:
@@ -4074,7 +4088,7 @@ func req_chop(idx: int, crit: bool) -> void:
 		return
 	_mastery_add(t_zone[idx])
 	t_state[idx] = 1
-	var dir: Vector3 = tree_pos(idx) - _flat(p.global_position)
+	var dir: Vector3 = tree_pos(idx) - _flat(origin)
 	dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
 	_stat(sender, "baeume", 1)
 	prog_event("baeume", 1.0)
@@ -4540,6 +4554,11 @@ func req_buy(kind: String) -> void:
 				return
 			price = magnet_price()
 			what = "einen staerkeren Holz-Magnet"
+		"ab_wirbel", "ab_abprall", "ab_sog":
+			if has_gear(kind) or unlocked_zone < int(ABILITIES[kind].zone):
+				return
+			price = ability_price(kind)
+			what = "die Faehigkeit " + ABILITIES[kind].name
 		"kapi", "gleiter", "haken":
 			if not _transport_can(kind):
 				return
@@ -4592,7 +4611,7 @@ func req_buy(kind: String) -> void:
 		"papagei":
 			prog.papagei = papagei_lvl() + 1
 			sync_prog.rpc(prog)
-		"kapi", "gleiter", "haken":
+		"kapi", "gleiter", "haken", "ab_wirbel", "ab_abprall", "ab_sog":
 			prog[kind] = int(prog.get(kind, 0)) + 1
 			sync_prog.rpc(prog)
 		"hain": hain_open = true
@@ -6829,7 +6848,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwaerts"], ["move_back", "Rueckwaerts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"]]
 var rebinding := ""
 
 
@@ -7078,6 +7097,18 @@ func _selftest() -> void:
 		if kapi_lvl() != 1 or bag_cap(1) != cap0 + KAPI_BAG[1]:
 			fails.append("kapi")
 		prog.kapi = 0
+		unlocked_zone = 8  # v25: Wirbelwind faellt Baeume um dich herum
+		prog.ab_wirbel = 1
+		var wp := tree_pos(_trees_near(SPAWN + Vector3(0, 0, -60), 20.0)[0])
+		me.position = wp + Vector3(1.2, 0.5, 0)
+		await get_tree().create_timer(0.1).timeout
+		var hp0: float = t_hp[_trees_near(wp, 0.5)[0]]
+		var ti: int = _trees_near(wp, 0.5)[0]
+		req_ability("ab_wirbel")
+		if t_state[ti] == 0 and t_hp[ti] >= hp0:
+			fails.append("wirbel")
+		prog.erase("ab_wirbel")
+		unlocked_zone = GEHEIM_ZONE
 		me.position = lichtung_pos(2) + Vector3(1, 0.5, 1)  # v24: Lichtung entdecken
 		req_lichtung(2)
 		if not lichtung_found(2):
@@ -7412,6 +7443,21 @@ func _shot() -> void:
 				if a.begins_with("--tab="):
 					schrein_tab = int(a.split("=")[1])
 			open_overlay("schreinerei")
+	if "--faehig" in args and local_player:
+		sync_team([9.0e5, 40, 8, 6, 8, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
+		for k in ABILITIES:
+			prog[k] = 1
+		var fp := SPAWN + Vector3(6, 0.5, -34)
+		local_player.position = fp
+		local_player.yaw = 0.3
+		local_player.pitch = -0.3
+		ab_cd["ab_sog"] = Time.get_ticks_msec() + 23000
+		var abk := "ab_abprall" if "--abprall" in args else "ab_wirbel"
+		get_tree().create_timer(2.3 if abk == "ab_abprall" else 2.45).timeout.connect(func():
+			req_ability(abk)
+			ab_cd[abk] = Time.get_ticks_msec() + 18000)
+		if "--menu2" in args:
+			open_overlay("schmiede")
 	if "--welt" in args and local_player:
 		sync_team([9.0e4, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
 		var lp := lichtung_pos(3)
@@ -8965,6 +9011,7 @@ func _build_hotbar() -> void:
 
 
 func _update_hotbar() -> void:
+	_update_ability_bar()
 	var buff_of := {"kokos": "speed", "melone": "power", "banane": "monkey", "grillfisch": "sell"}
 	var full := {"kokos": 60.0, "melone": 60.0, "banane": 90.0, "grillfisch": 90.0}
 	for i in hotbar_slots.size():
@@ -11271,3 +11318,192 @@ func lichtung_fx(z: int) -> void:
 func _near_lichtung(p: Vector3, r: float) -> bool:
 	var z := clampi(zone_at(p), 2, MAX_ZONE)
 	return p.distance_to(lichtung_pos(z)) < r
+
+
+# ---------------------------------------------------------------- v25: Faehigkeiten (spaeter im Spiel, ab Zone 6)
+const ABILITIES := {
+	"ab_wirbel": {"name": "Wirbelwind", "zone": 6, "cd": 25.0, "key": "Q", "desc": "Alle Baeume bis 5 m um dich herum bekommen 3x Schaden"},
+	"ab_abprall": {"name": "Abprall-Axt", "zone": 7, "cd": 18.0, "key": "R", "desc": "Die Axt springt von Baum zu Baum: bis zu 6 Baeume, je 2x Schaden"},
+	"ab_sog": {"name": "Holz-Sog", "zone": 8, "cd": 40.0, "key": "F", "desc": "Saugt alles Holz und alle Sachen bis 30 m in deinen Rucksack"},
+}
+var ab_cd := {}        # lokal: Faehigkeit -> Ende der Abklingzeit (msec)
+var ab_srv_cd := {}    # Host: "peer:faehigkeit" -> Ende (msec)
+var ab_slots := {}
+
+
+func ability_price(k: String) -> float:
+	return zone_price(int(ABILITIES[k].zone)) * 2.0
+
+
+func _fill_abilities() -> void:
+	var head := _lbl(overlay_body, 20, Color(1, 0.85, 0.3))
+	head.text = "FAEHIGKEITEN (fuers ganze Team, Taste druecken zum Benutzen)"
+	for k in ABILITIES:
+		var a: Dictionary = ABILITIES[k]
+		if has_gear(k):
+			_lbl(overlay_body, 17, Color(0.7, 1, 0.7)).text = "%s: gelernt! Taste [%s]  (Abklingzeit %d s)" % [a.name, a.key, int(a.cd)]
+		elif unlocked_zone < int(a.zone):
+			_lbl(overlay_body, 17, Color(0.8, 0.8, 0.8)).text = "%s: ab Zone %d" % [a.name, int(a.zone)]
+		else:
+			_shop_row(a.name + "  [%s]" % a.key, a.desc, ability_price(k), k)
+
+
+func _ability_input(event: InputEvent) -> bool:
+	for k in ABILITIES:
+		if not event.is_action_pressed(k):
+			continue
+		if overlay_kind != "" or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+			return true
+		if not has_gear(k):
+			notify_local("%s kannst du in der Schmiede lernen (ab Zone %d)." % [ABILITIES[k].name, int(ABILITIES[k].zone)])
+			return true
+		var left := (float(ab_cd.get(k, 0)) - Time.get_ticks_msec()) / 1000.0
+		if left > 0.0:
+			notify_local("%s laedt noch %d s." % [ABILITIES[k].name, ceili(left)])
+			return true
+		ab_cd[k] = Time.get_ticks_msec() + int(float(ABILITIES[k].cd) * 1000.0)
+		req_ability.rpc_id(1, k)
+		return true
+	return false
+
+
+func _trees_near(pos: Vector3, r: float) -> Array:
+	var out := []
+	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
+	var n := ceili(r / CHUNK)
+	for dx in range(-n, n + 1):
+		for dz in range(-n, n + 1):
+			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
+				if t_state[i] != 0 or t_zone[i] > unlocked_zone or (t_zone[i] == 0 and not hain_open):
+					continue
+				if _flat(pos).distance_to(tree_pos(i)) < r + tree_r(i):
+					out.append(i)
+	return out
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_ability(k: String) -> void:
+	if not multiplayer.is_server() or not ABILITIES.has(k) or not has_gear(k):
+		return
+	var sender := _sender()
+	var p := _player(sender)
+	if p == null:
+		return
+	var key := "%d:%s" % [sender, k]
+	var now := Time.get_ticks_msec()
+	if now < int(ab_srv_cd.get(key, 0)) - 500:
+		return
+	ab_srv_cd[key] = now + int(float(ABILITIES[k].cd) * 1000.0)
+	var pp: Vector3 = p.global_position
+	var pts := PackedVector3Array()
+	var boost := (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0)
+	match k:
+		"ab_wirbel":
+			for i in _trees_near(pp, 5.0):
+				_damage_tree(sender, i, tool_dmg() * hard_mult(tree_zone(i)) * 3.0 * boost, pp)
+		"ab_abprall":
+			var near := _trees_near(pp, 14.0)
+			near.sort_custom(func(a, b): return _flat(pp).distance_to(tree_pos(a)) < _flat(pp).distance_to(tree_pos(b)))
+			for i in near.slice(0, 6):
+				pts.append(tree_pos(i) + Vector3(0, 1.2, 0))
+				_damage_tree(sender, i, tool_dmg() * hard_mult(tree_zone(i)) * 2.0 * boost, pp)
+		"ab_sog":
+			for id in drops.keys():
+				if drops.has(id) and _flat(drops[id].node.global_position).distance_to(_flat(pp)) < 30.0:
+					pts.append(drops[id].node.global_position)
+					_server_take(sender, id)
+	ability_fx.rpc(sender, k, pts)
+
+
+@rpc("authority", "call_local", "reliable")
+func ability_fx(peer: int, k: String, pts: PackedVector3Array) -> void:
+	var p := _player(peer)
+	if p == null or DisplayServer.get_name() == "headless":
+		return
+	var pp: Vector3 = p.global_position
+	match k:
+		"ab_wirbel":
+			play_sfx("crit", pp, 2.0, 0.7)
+			var ring := MeshInstance3D.new()
+			var tm := TorusMesh.new()
+			tm.inner_radius = 0.8
+			tm.outer_radius = 1.0
+			ring.mesh = tm
+			var m := StandardMaterial3D.new()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.albedo_color = Color(0.75, 0.95, 1.0, 0.8)
+			ring.material_override = m
+			ring.position = pp + Vector3(0, 1.0, 0)
+			add_child(ring)
+			var tw := create_tween().set_parallel()
+			tw.tween_property(ring, "scale", Vector3(5.5, 1.5, 5.5), 0.45).set_ease(Tween.EASE_OUT)
+			tw.tween_property(ring, "rotation:y", TAU * 2.0, 0.45)
+			tw.tween_property(m, "albedo_color:a", 0.0, 0.45)
+			tw.chain().tween_callback(ring.queue_free)
+			chips(pp + Vector3(0, 1, 0), Color(0.8, 1, 1), 24)
+			if p == local_player:
+				local_player.shake(0.3)
+		"ab_abprall":
+			var ax := MeshInstance3D.new()
+			ax.mesh = glb_mesh("res://models/werkzeug.glb", "Tool0")
+			ax.scale = Vector3.ONE * 1.6
+			ax.position = pp + Vector3(0, 1.4, 0)
+			add_child(ax)
+			var tw := create_tween()
+			for q in pts:
+				tw.tween_property(ax, "position", q, 0.16)
+				tw.parallel().tween_property(ax, "rotation:z", ax.rotation.z - TAU, 0.16)
+				tw.tween_callback(func():
+					chips(q, Color(1, 0.85, 0.4), 12)
+					play_sfx("chop", q, 2.0, 1.2))
+			tw.tween_property(ax, "position", pp + Vector3(0, 1.4, 0), 0.25)
+			tw.tween_callback(ax.queue_free)
+		"ab_sog":
+			play_sfx("coin", pp, 0.0, 0.7)
+			for q in pts:
+				chips(q, Color(0.4, 1.0, 0.7), 4)
+			float_text(pp + Vector3(0, 2.6, 0), "SOG! %d Sachen" % pts.size(), Color(0.5, 1.0, 0.8), 90)
+
+
+func _build_ability_bar() -> void:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 6)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	bar.offset_top = -86
+	bar.offset_bottom = -10
+	bar.offset_left = 215
+	bar.offset_right = 455
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.add_child(bar)
+	for k in ABILITIES:
+		var pc := PanelContainer.new()
+		pc.add_theme_stylebox_override("panel", ui_sb("hud", Vector4(24, 24, 24, 24), Vector4(8, 8, 8, 8)))
+		pc.custom_minimum_size = Vector2(72, 72)
+		pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar.add_child(pc)
+		var ic := TextureRect.new()
+		ic.texture = icon_tex(k)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pc.add_child(ic)
+		var key := _lbl(pc, 15, Color(0.6, 1.0, 1.0))
+		key.text = ABILITIES[k].key
+		key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		key.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var cd := _lbl(pc, 24)
+		cd.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		cd.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		cd.add_theme_constant_override("outline_size", 8)
+		cd.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
+		ab_slots[k] = {"panel": pc, "icon": ic, "cd": cd}
+
+
+func _update_ability_bar() -> void:
+	for k in ab_slots:
+		var sl: Dictionary = ab_slots[k]
+		sl.panel.visible = has_gear(k)
+		var left := (float(ab_cd.get(k, 0)) - Time.get_ticks_msec()) / 1000.0
+		sl.cd.text = str(ceili(left)) if left > 0.0 else ""
+		sl.icon.modulate = Color(0.35, 0.35, 0.4) if left > 0.0 else Color.WHITE
