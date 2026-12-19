@@ -199,6 +199,7 @@ func _ready() -> void:
 		cam = Camera3D.new()
 		cam.current = true
 		cam.far = 400.0
+		cam.fov = float(main.cfg.fov)
 		spring.add_child(cam)
 		name_label.visible = false
 		# Ego-Werkzeug: haengt an der Kamera, unten rechts im Bild
@@ -353,8 +354,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_local():
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= event.relative.x * 0.003
-		pitch = clamp(pitch - event.relative.y * 0.003, -1.3, 0.9)
+		var sens: float = 0.003 * float(main.cfg.sens)
+		yaw -= event.relative.x * sens
+		pitch = clamp(pitch - event.relative.y * sens, -1.3, 0.9)
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
@@ -474,7 +476,7 @@ func _aim(length: float) -> Dictionary:
 
 func _local_chop(delta: float) -> void:
 	chop_timer -= delta
-	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0
+	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode
 	var hit := _aim(8.0)
 	main.aim_text = ""
 	if hit.is_empty() or not is_instance_valid(hit.collider):
@@ -567,7 +569,7 @@ func _hide_weak() -> void:
 func _local_shoot(delta: float) -> void:
 	shoot_timer -= delta
 	var w: int = main.weapon_level - 1  # beste gekaufte Waffe
-	if w < 0 or shoot_timer > 0.0 or squash_t > 0.0 or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if w < 0 or shoot_timer > 0.0 or squash_t > 0.0 or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or main.build_mode:
 		return
 	if not Input.is_action_pressed("shoot"):
 		return

@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 6  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 7  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -11,13 +11,11 @@ const AUTOSAVE_SECONDS := 60.0
 const DAY_SECONDS := 720.0
 
 const SPAWN := Vector3(0, 1, 268)
-const MILL_POS := Vector3(0, 0, 288)
 const CENTER := Vector3(0, 0, 270)   # Mitte des Camps, die Zonen liegen als Ringe darum
 # Aussenradius der Zonen: Zone z geht von ZR[z-1] bis ZR[z]
 const ZR := [34.0, 72.0, 108.0, 144.0, 180.0, 216.0, 252.0, 288.0, 324.0, 360.0, 396.0, 432.0, 468.0, 504.0, 540.0, 576.0]
 const MAX_ZONE := 15
 const CHUNK := 40.0
-const VIS_R := 150.0        # so weit werden Baeume gezeichnet
 const BODY_R := 22.0        # so nah bekommen Baeume eine Kollision
 const MAX_DROPS := 500
 const HAIN_POS := Vector3(-52, 0, 270)   # Ewiger Hain: waechst immer wieder nach
@@ -64,6 +62,10 @@ const BUILDINGS := {
 	"auktion": {"name": "Holz-Auktion", "pos": Vector3(-14, 0, 289)},
 	"rad": {"name": "Gluecksrad", "pos": Vector3(-9, 0, 256)},
 	"huette": {"name": "Helfer-Huette", "pos": Vector3(19, 0, 254)},
+	"truhe": {"name": "Team-Truhe", "pos": Vector3(-22, 0, 279)},
+	"werkbank": {"name": "Werkbank", "pos": Vector3(-21, 0, 260)},
+	"portal": {"name": "Teleporter", "pos": Vector3(-5, 0, 243)},
+	"trophaeen": {"name": "Trophaeen-Regal", "pos": Vector3(24, 0, 277)},
 }
 # Idle-Helfer: verdienen automatisch Geld pro Sekunde (auch offline, halb so viel)
 const HELPERS := [
@@ -101,6 +103,10 @@ const SKINS := [
 const CODE_CHARS := "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 
 var Player = preload("res://player.gd")
+var vis_r := 150.0          # so weit werden Baeume gezeichnet (Einstellungen)
+var save_path := SAVE_PATH
+var plants_root: Node3D
+var was_night := false
 
 # Team (Host bestimmt)
 var money := 0.0
@@ -182,6 +188,7 @@ var menu_status: Label
 var name_edit: LineEdit
 var ip_edit: LineEdit
 var load_btn: Button
+var slot_pick: OptionButton
 var skin_pick: OptionButton
 var lan_box: VBoxContainer
 var stats_panel: Control
@@ -234,10 +241,14 @@ var join_token := 0
 func _ready() -> void:
 	print("Dschungelsaege Version ", VERSION)
 	_setup_input()
+	for k in BUILDINGS:
+		station_pos[k] = BUILDINGS[k].pos
+		station_rot[k] = 0.0
 	var t0 := Time.get_ticks_msec()
 	_build_world()
 	print("Welt gebaut in ", Time.get_ticks_msec() - t0, " ms")
 	_build_ui()
+	_load_settings()
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
@@ -291,6 +302,7 @@ func _setup_input() -> void:
 	_add_keys("copy_ip", [KEY_F2])
 	_add_keys("interact", [KEY_E])
 	_add_keys("inventory", [KEY_TAB, KEY_I])
+	_add_keys("build", [KEY_B])
 	for pair in [["chop", MOUSE_BUTTON_LEFT], ["shoot", MOUSE_BUTTON_RIGHT], ["ping", MOUSE_BUTTON_MIDDLE]]:
 		if not InputMap.has_action(pair[0]):
 			InputMap.add_action(pair[0])
@@ -312,15 +324,26 @@ func _add_keys(action: String, keys: Array) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not in_game:
 		return
-	if event.is_action_pressed("inventory"):
+	if _build_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("build"):
+		toggle_build()
+	elif event.is_action_pressed("inventory"):
 		open_overlay("" if overlay_kind == "inventar" else "inventar")
 	elif event.is_action_pressed("interact"):
 		if overlay_kind != "":
 			open_overlay("")
 		else:
 			_interact()
-	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE and overlay_kind != "":
-		open_overlay("")
+	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+		if overlay_kind != "":
+			open_overlay("")
+		elif build_mode:
+			toggle_build()
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		else:
+			open_overlay("einstellungen")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("copy_ip") and multiplayer.is_server():
 		var codes := "   ".join(host_codes())
@@ -396,7 +419,7 @@ func mill_price() -> float:
 
 
 func money_mult() -> float:
-	return (1.5 if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0)
+	return (1.5 if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus())
 
 
 func helper_price(i: int) -> float:
@@ -592,6 +615,8 @@ func _build_world() -> void:
 	_build_monkeys()
 	_make_special(0, "mega", 0, mega_pos(), MEGA_HP, MEGA_HP)
 
+	piece_root = Node3D.new()
+	add_child(piece_root)
 	players_node = Node3D.new()
 	players_node.name = "Players"
 	add_child(players_node)
@@ -907,14 +932,16 @@ func _build_chunk(key: Vector2i) -> void:
 		mms.append(mm)
 	for j in ids.size():
 		_tree_xf(ids[j], mms, j)
+	var mmis := []
 	for mm in mms:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.material_override = vc_mat
-		mmi.visibility_range_end = VIS_R
+		mmi.visibility_range_end = vis_r
 		mmi.visibility_range_end_margin = 15.0
 		add_child(mmi)
-	chunk_vis[key] = mms
+		mmis.append(mmi)
+	chunk_vis[key] = mms + [mmis]  # [trunk_mm, ball_mm, cone_mm, [Instanzen]]
 
 
 func _set_tree_visual(i: int) -> void:
@@ -951,14 +978,14 @@ func _stream_chunks(delta: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	var cp: Vector3 = cam.global_position if cam else (local_player.global_position if local_player else SPAWN)
 	var c := Vector2i(floori(cp.x / CHUNK), floori(cp.z / CHUNK))
-	var rad := int(ceil((VIS_R + 20.0) / CHUNK))
+	var rad := int(ceil((vis_r + 20.0) / CHUNK))
 	var todo := []
 	for dx in range(-rad, rad + 1):
 		for dz in range(-rad, rad + 1):
 			var k := c + Vector2i(dx, dz)
 			if chunk_trees.has(k) and not chunk_vis.has(k):
 				var d := Vector2((k.x + 0.5) * CHUNK - cp.x, (k.y + 0.5) * CHUNK - cp.z).length()
-				if d < VIS_R + CHUNK:
+				if d < vis_r + CHUNK:
 					todo.append([d, k])
 	todo.sort_custom(func(a, b): return a[0] < b[0])
 	for n in mini(todo.size(), 4):
@@ -967,7 +994,7 @@ func _stream_chunks(delta: float) -> void:
 
 func build_all_near(p: Vector3) -> void:
 	var c := Vector2i(floori(p.x / CHUNK), floori(p.z / CHUNK))
-	var rad := int(ceil((VIS_R + 20.0) / CHUNK))
+	var rad := int(ceil((vis_r + 20.0) / CHUNK))
 	for dx in range(-rad, rad + 1):
 		for dz in range(-rad, rad + 1):
 			var k := c + Vector2i(dx, dz)
@@ -1169,6 +1196,10 @@ func fell_special(id: int, dir: Vector3) -> void:
 		return
 	var s: Dictionary = specials[id]
 	specials.erase(id)
+	if s.type == "boss" and multiplayer.is_server():
+		trophies.append(s.boss)
+		_update_trophies()
+		_send_team(0, "Neue Trophaee im Camp: %s! (+5%% Geld fuer immer)" % BOSSES[s.boss].name)
 	var n: Node3D = s.node
 	for c in n.get_children():
 		if c is StaticBody3D or c is Label3D or (c is MeshInstance3D and c != s.pivot):
@@ -1392,8 +1423,9 @@ func _synth_bird(rate: int) -> PackedFloat32Array:
 
 
 func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0) -> void:
-	if not sfx.has(name):
+	if not sfx.has(name) or float(cfg.sfx) <= 0.0:
 		return
+	vol += linear_to_db(float(cfg.sfx) / 100.0)
 	var pl: Node
 	if pos == null:
 		var p2 := AudioStreamPlayer.new()
@@ -1467,7 +1499,7 @@ func float_text(pos: Vector3, text: String, c: Color, size := 64) -> void:
 
 
 func _shake_near(pos: Vector3, amount: float, radius: float) -> void:
-	if local_player and is_instance_valid(local_player) and local_player.global_position.distance_to(pos) < radius:
+	if cfg.shake and local_player and is_instance_valid(local_player) and local_player.global_position.distance_to(pos) < radius:
 		local_player.shake(amount * (1.0 - local_player.global_position.distance_to(pos) / radius))
 
 
@@ -1553,67 +1585,139 @@ func _truck(p: Vector3, parent: Node) -> void:
 		parent.add_child(l)
 
 
+## Ein Gebaeude im Camp: eigener Knoten, damit man es im Bau-Modus verschieben kann
+func _station(k: String, parent: Node3D) -> Node3D:
+	var n := Node3D.new()
+	n.name = "station_" + k
+	n.position = station_pos[k]
+	n.rotation.y = station_rot.get(k, 0.0)
+	parent.add_child(n)
+	station_nodes[k] = n
+	return n
+
+
 func _build_camp() -> void:
 	var camp := Node3D.new()
 	add_child(camp)
+	var o := Vector3.ZERO
 	# Saegemuehle
-	var mp: Vector3 = BUILDINGS.muehle.pos
-	_box(Vector3(10, 5, 6), mp + Vector3(0, 2.5, 4), Color(0.75, 0.5, 0.3), camp)
-	var roof := _mesh(_cyl(0.0, 7.5, 3.0, 4), mp + Vector3(0, 6.5, 4), Color(0.85, 0.25, 0.2), camp)
+	var st := _station("muehle", camp)
+	_box(Vector3(10, 5, 6), o + Vector3(0, 2.5, 4), Color(0.75, 0.5, 0.3), st)
+	for i in 5:  # Bretter-Muster
+		_box(Vector3(0.12, 4.6, 0.1), Vector3(-4 + i * 2, 2.5, 0.96), Color(0.55, 0.34, 0.18), st, false)
+	var roof := _mesh(_cyl(0.0, 7.5, 3.0, 4), o + Vector3(0, 6.5, 4), Color(0.85, 0.25, 0.2), st)
 	roof.rotation.y = PI / 4
-	saw_blade = _mesh(_cyl(1.6, 1.6, 0.1), mp + Vector3(0, 2.2, 0.6), Color(0.85, 0.85, 0.9), camp)
+	saw_blade = _mesh(_cyl(1.6, 1.6, 0.1), o + Vector3(0, 2.2, 0.6), Color(0.85, 0.85, 0.9), st)
 	saw_blade.rotation.x = PI / 2
-	_label("SAEGEMUEHLE\nHolz abgeben, [E] Upgrades", mp + Vector3(0, 10, 2), camp)
+	for i in 4:  # Holzstapel neben der Muehle
+		var l := MeshInstance3D.new()
+		l.mesh = log_mesh
+		l.material_override = log_mat
+		l.rotation.x = PI / 2
+		l.position = Vector3(6.2 + (i % 2) * 0.55, 0.3 + (i / 2) * 0.5, 3.5)
+		l.scale = Vector3(1, 2.2, 1)
+		st.add_child(l)
+	_label("SAEGEMUEHLE\nHolz abgeben, [E] Upgrades", o + Vector3(0, 10, 2), st)
+	_campfire(Vector3(9, 0, -4), st)
 	# Schmiede mit Ofen
-	var sp: Vector3 = BUILDINGS.schmiede.pos
-	_box(Vector3(6, 3.5, 5), sp + Vector3(-1, 1.75, 0), Color(0.55, 0.55, 0.6), camp)
-	_mesh(_cyl(0.0, 4.8, 2.0, 4), sp + Vector3(-1, 4.5, 0), Color(0.35, 0.35, 0.45), camp)
-	_box(Vector3(1, 5, 1), sp + Vector3(-3, 4, -1.5), Color(0.4, 0.3, 0.3), camp)
-	var oven := _mesh(_sphere(1.0, 0.8), sp + Vector3(2.8, 1.0, 0), Color(0.6, 0.3, 0.2), camp)
+	st = _station("schmiede", camp)
+	_box(Vector3(6, 3.5, 5), o + Vector3(-1, 1.75, 0), Color(0.55, 0.55, 0.6), st)
+	_mesh(_cyl(0.0, 4.8, 2.0, 4), o + Vector3(-1, 4.5, 0), Color(0.35, 0.35, 0.45), st)
+	_box(Vector3(1, 5, 1), o + Vector3(-3, 4, -1.5), Color(0.4, 0.3, 0.3), st)
+	var oven := _mesh(_sphere(1.0, 0.8), o + Vector3(2.8, 1.0, 0), Color(0.6, 0.3, 0.2), st)
 	oven.scale = Vector3(1.3, 1, 1.3)
-	_glow(_mesh(_sphere(0.55), sp + Vector3(2.8, 0.9, -0.75), Color(1, 0.5, 0.1), camp), Color(1, 0.4, 0.05), 4.0)
-	_box(Vector3(1.2, 0.8, 0.6), sp + Vector3(1.5, 0.4, 2.5), Color(0.25, 0.25, 0.3), camp)  # Amboss
-	_label("SCHMIEDE\n[E] Werkzeug & Waffen", sp + Vector3(0, 7, 0), camp, 80)
+	_glow(_mesh(_sphere(0.55), o + Vector3(2.8, 0.9, -0.75), Color(1, 0.5, 0.1), st), Color(1, 0.4, 0.05), 4.0)
+	_box(Vector3(1.2, 0.8, 0.6), o + Vector3(1.5, 0.4, 2.5), Color(0.25, 0.25, 0.3), st)  # Amboss
+	_label("SCHMIEDE\n[E] Werkzeug & Waffen", o + Vector3(0, 7, 0), st, 80)
 	# Rucksack-Laden (Zelt)
-	var rp: Vector3 = BUILDINGS.rucksack.pos
-	_mesh(_cyl(0.0, 4.0, 4.5, 6), rp + Vector3(0, 2.25, 0), Color(0.95, 0.75, 0.3), camp)
-	_mesh(_sphere(0.9), rp + Vector3(2.5, 0.8, -2), Color(0.5, 0.35, 0.2), camp)
-	_label("RUCKSACK-LADEN\n[E] groessere Rucksaecke", rp + Vector3(0, 6.5, 0), camp, 80)
-	# Garage
-	var gp: Vector3 = BUILDINGS.garage.pos
-	_box(Vector3(8, 4, 8), gp + Vector3(0, 2, 3), Color(0.45, 0.55, 0.7), camp)
-	_label("LASTER-GARAGE\n[E] Holzlaster kaufen", gp + Vector3(0, 7, 3), camp, 80)
+	st = _station("rucksack", camp)
+	_mesh(_cyl(0.0, 4.0, 4.5, 6), o + Vector3(0, 2.25, 0), Color(0.95, 0.75, 0.3), st)
+	_mesh(_cyl(0.0, 4.05, 1.2, 6), o + Vector3(0, 3.9, 0), Color(0.9, 0.35, 0.25), st)
+	_mesh(_sphere(0.9), o + Vector3(2.5, 0.8, -2), Color(0.5, 0.35, 0.2), st)
+	_label("RUCKSACK-LADEN\n[E] groessere Rucksaecke", o + Vector3(0, 6.5, 0), st, 80)
+	# Werkstatt (Holz-Magnet)
+	st = _station("garage", camp)
+	_box(Vector3(8, 4, 8), o + Vector3(0, 2, 3), Color(0.45, 0.55, 0.7), st)
+	_box(Vector3(5, 3, 0.1), o + Vector3(0, 1.5, -1.02), Color(0.3, 0.35, 0.45), st, false)
+	var mag := _mesh(_cyl(0.6, 0.6, 0.5, 14), o + Vector3(0, 4.8, 3), Color(0.9, 0.2, 0.2), st)
+	mag.rotation.x = PI / 2
+	_label("WERKSTATT\n[E] Holz-Magnet", o + Vector3(0, 7, 3), st, 80)
 	# Auktion
-	var ap: Vector3 = BUILDINGS.auktion.pos
-	_box(Vector3(4, 1.2, 2), ap + Vector3(0, 0.6, 0), Color(0.7, 0.45, 0.25), camp)
-	_box(Vector3(0.2, 3, 0.2), ap + Vector3(-1.8, 1.5, 0), Color(0.5, 0.3, 0.15), camp, false)
-	_box(Vector3(0.2, 3, 0.2), ap + Vector3(1.8, 1.5, 0), Color(0.5, 0.3, 0.15), camp, false)
-	_box(Vector3(4.4, 0.2, 2.4), ap + Vector3(0, 3, 0), Color(0.95, 0.3, 0.3), camp, false)
-	_label("HOLZ-AUKTION\n[E] Holz versteigern", ap + Vector3(0, 5, 0), camp, 80)
+	st = _station("auktion", camp)
+	_box(Vector3(4, 1.2, 2), o + Vector3(0, 0.6, 0), Color(0.7, 0.45, 0.25), st)
+	_box(Vector3(0.2, 3, 0.2), o + Vector3(-1.8, 1.5, 0), Color(0.5, 0.3, 0.15), st, false)
+	_box(Vector3(0.2, 3, 0.2), o + Vector3(1.8, 1.5, 0), Color(0.5, 0.3, 0.15), st, false)
+	_box(Vector3(4.4, 0.2, 2.4), o + Vector3(0, 3, 0), Color(0.95, 0.3, 0.3), st, false)
+	_label("HOLZ-AUKTION\n[E] Holz versteigern", o + Vector3(0, 5, 0), st, 80)
 	# Gluecksrad
-	var wp: Vector3 = BUILDINGS.rad.pos
-	_box(Vector3(0.4, 3.5, 0.4), wp + Vector3(0, 1.75, 0), Color(0.5, 0.3, 0.15), camp)
+	st = _station("rad", camp)
+	_box(Vector3(0.4, 3.5, 0.4), o + Vector3(0, 1.75, 0), Color(0.5, 0.3, 0.15), st)
 	wheel = Node3D.new()
-	wheel.position = wp + Vector3(0, 3.5, -0.4)
-	camp.add_child(wheel)
+	wheel.position = o + Vector3(0, 3.5, -0.4)
+	st.add_child(wheel)
 	var cols := [Color(1, 0.3, 0.3), Color(1, 0.85, 0.2), Color(0.3, 0.8, 0.4), Color(0.3, 0.6, 1), Color(0.9, 0.4, 0.9), Color(1, 0.6, 0.2)]
 	for i in 12:
 		var a := TAU * i / 12.0
 		var seg := _box(Vector3(0.5, 1.6, 0.1), Vector3(-sin(a) * 0.8, cos(a) * 0.8, 0), cols[i % cols.size()], wheel, false)
 		seg.rotation.z = a
-	_label("GLUECKSRAD\n[E] drehen", wp + Vector3(0, 6.2, 0), camp, 80)
+	_label("GLUECKSRAD\n[E] drehen", o + Vector3(0, 6.2, 0), st, 80)
 	# Helfer-Huette (Baumhaus-Stil)
-	var hp: Vector3 = BUILDINGS.huette.pos
-	_box(Vector3(5, 3, 4), hp + Vector3(0, 1.5, 1), Color(0.6, 0.42, 0.25), camp)
-	var hroof := _mesh(_cyl(0.0, 4.2, 2.2, 4), hp + Vector3(0, 4.1, 1), Color(0.3, 0.65, 0.3), camp)
+	st = _station("huette", camp)
+	_box(Vector3(5, 3, 4), o + Vector3(0, 1.5, 1), Color(0.6, 0.42, 0.25), st)
+	var hroof := _mesh(_cyl(0.0, 4.2, 2.2, 4), o + Vector3(0, 4.1, 1), Color(0.3, 0.65, 0.3), st)
 	hroof.rotation.y = PI / 4
-	_box(Vector3(1.2, 2.0, 0.1), hp + Vector3(0, 1.0, -1.05), Color(0.35, 0.22, 0.1), camp, false)
-	_label("HELFER-HUETTE\n[E] Helfer anheuern", hp + Vector3(0, 6.5, 1), camp, 80)
+	_box(Vector3(1.2, 2.0, 0.1), o + Vector3(0, 1.0, -1.05), Color(0.35, 0.22, 0.1), st, false)
+	_label("HELFER-HUETTE\n[E] Helfer anheuern", o + Vector3(0, 6.5, 1), st, 80)
 	helper_root = Node3D.new()
-	camp.add_child(helper_root)
-	# Lagerfeuer mit Sitzstaemmen
+	st.add_child(helper_root)
+	# Team-Truhe
+	st = _station("truhe", camp)
+	_box(Vector3(3.2, 1.6, 2), o + Vector3(0, 0.8, 0), Color(0.55, 0.33, 0.15), st)
+	var lid := _mesh(_cyl(1.0, 1.0, 3.2, 12), o + Vector3(0, 1.6, 0), Color(0.62, 0.38, 0.18), st)
+	lid.rotation.z = PI / 2
+	lid.scale = Vector3(1, 1, 0.5)
+	for x in [-1.3, 0.0, 1.3]:
+		_box(Vector3(0.2, 1.7, 2.06), Vector3(x, 0.85, 0), Color(1, 0.78, 0.2), st, false)
+	_glow(_mesh(_sphere(0.22), Vector3(0, 1.2, -1.05), Color(1, 0.85, 0.3), st), Color(1, 0.75, 0.2), 1.5)
+	var stack := Node3D.new()  # Holzberg waechst mit dem Vorrat
+	stack.name = "holzberg"
+	stack.position = Vector3(3.2, 0, 0)
+	st.add_child(stack)
+	var tl := _label("TEAM-TRUHE\n[E] Holz einlagern", o + Vector3(0, 4.5, 0), st, 80)
+	tl.name = "lbl"
+	# Werkbank
+	st = _station("werkbank", camp)
+	_box(Vector3(3.6, 0.25, 1.8), o + Vector3(0, 1.0, 0), Color(0.7, 0.48, 0.28), st)
+	for x in [-1.6, 1.6]:
+		for z in [-0.7, 0.7]:
+			_box(Vector3(0.22, 1.0, 0.22), Vector3(x, 0.5, z), Color(0.45, 0.3, 0.16), st, false)
+	_box(Vector3(0.9, 0.3, 0.5), Vector3(-0.8, 1.27, 0), Color(0.5, 0.5, 0.55), st, false)  # Schraubstock
+	var hammer := _box(Vector3(0.12, 0.12, 0.8), Vector3(0.7, 1.2, 0.2), Color(0.55, 0.35, 0.2), st, false)
+	hammer.rotation.y = 0.6
+	_box(Vector3(3.8, 2.2, 0.15), Vector3(0, 2.2, 0.95), Color(0.5, 0.33, 0.18), st)  # Werkzeugwand
+	var wl := _label("WERKBANK\n[E] Basteln & Basis", o + Vector3(0, 4.6, 0), st, 80)
+	wl.name = "lbl"
+	# Teleporter
+	st = _station("portal", camp)
+	for i in 10:
+		var a := TAU * i / 10.0
+		var stone := _box(Vector3(0.9, 0.9, 0.7), Vector3(cos(a) * 2.0, 2.2 + sin(a) * 2.0, 0), Color(0.55, 0.58, 0.6), st, false)
+		stone.rotation.z = a
+	var disc := _mesh(_cyl(1.6, 1.6, 0.08, 24), Vector3(0, 2.2, 0), Color(0.3, 0.9, 1.0), st)
+	disc.rotation.x = PI / 2
+	_glow(disc, Color(0.2, 0.8, 1.0), 2.5)
+	_box(Vector3(5, 0.3, 2), Vector3(0, 0.15, 0), Color(0.5, 0.52, 0.55), st)
+	_label("TELEPORTER\n[E] Reisen", o + Vector3(0, 5.6, 0), st, 80)
+	# Trophaeen-Regal
+	st = _station("trophaeen", camp)
+	_box(Vector3(6, 0.8, 2.2), Vector3(0, 0.4, 0), Color(0.45, 0.3, 0.2), st)
+	_box(Vector3(6, 0.25, 2.4), Vector3(0, 0.9, 0), Color(1, 0.8, 0.25), st, false)
+	trophy_root = Node3D.new()
+	st.add_child(trophy_root)
+	var trl := _label("TROPHAEEN", o + Vector3(0, 4.2, 0), st, 80)
+	trl.name = "lbl"
+	# Lagerfeuer mit Sitzstaemmen am Startplatz
 	_campfire(SPAWN + Vector3(0, -1, -6), camp)
-	_campfire(MILL_POS + Vector3(9, 0, -4), camp)
 	for a in 4:
 		var l := MeshInstance3D.new()
 		l.mesh = log_mesh
@@ -1622,6 +1726,8 @@ func _build_camp() -> void:
 		l.rotation = Vector3(0, a * PI / 2, PI / 2)
 		l.scale = Vector3(1.2, 1.4, 1.2)
 		camp.add_child(l)
+	_update_trophies()
+	_update_base_visuals()
 
 
 func _build_temple(i: int, p: Vector3) -> void:
@@ -1730,7 +1836,10 @@ func _scatter(mesh: Mesh, count: int, colors: Array, scale_range: Vector2, yoff:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mmi.visibility_range_end = 110.0
 		mmi.visibility_range_end_margin = 10.0
-		add_child(mmi)
+		if plants_root == null:
+			plants_root = Node3D.new()
+			add_child(plants_root)
+		plants_root.add_child(mmi)
 
 
 func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
@@ -1894,7 +2003,7 @@ func _build_ui() -> void:
 	info_label.offset_bottom = -12
 
 	var keys := _lbl(ui_root, 15, Color(0.92, 0.97, 0.88))
-	keys.text = "[Tab] Inventar   [E] Benutzen   [V] Ego-Sicht\n[Rechtsklick] Waffe   [Mausrad-Klick] Pingen"
+	keys.text = "[Tab] Inventar   [E] Benutzen   [B] Bauen   [V] Ego-Sicht\n[Rechtsklick] Waffe   [Mausrad-Klick] Pingen   [Esc] Menue"
 	keys.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	keys.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	keys.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -2009,6 +2118,13 @@ func _build_ui() -> void:
 		skin_pick.add_item("Skin: " + sk.name)
 	skin_pick.selected = Engine.get_meta("last_skin", 0)
 	box.add_child(skin_pick)
+	slot_pick = OptionButton.new()
+	for i in 3:
+		slot_pick.add_item(_slot_text(i))
+	slot_pick.selected = int(Engine.get_meta("slot", 0))
+	_pick_slot(slot_pick.selected)
+	slot_pick.item_selected.connect(_pick_slot)
+	box.add_child(slot_pick)
 	load_btn = Button.new()
 	load_btn.text = "Spielstand laden und hosten"
 	load_btn.pressed.connect(func(): _host(true))
@@ -2037,10 +2153,35 @@ func _build_ui() -> void:
 	menu_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_status.custom_minimum_size = Vector2(500, 0)
 	menu_status.text = Engine.get_meta("menu_msg", "")
-	load_btn.disabled = not FileAccess.file_exists(SAVE_PATH)
+	load_btn.disabled = not FileAccess.file_exists(save_path)
+	var set_btn := Button.new()
+	set_btn.text = "Einstellungen"
+	set_btn.pressed.connect(func(): open_overlay("einstellungen"))
+	box.add_child(set_btn)
 	if not Engine.has_meta("update_checked") and OS.get_cmdline_user_args().is_empty():
 		Engine.set_meta("update_checked", true)
 		_check_update.call_deferred()
+
+
+func _slot_path(i: int) -> String:
+	return SAVE_PATH if i == 0 else "user://spielstand%d.json" % (i + 1)
+
+
+func _slot_text(i: int) -> String:
+	var path := _slot_path(i)
+	if not FileAccess.file_exists(path):
+		return "Welt %d  (leer)" % (i + 1)
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(d) != TYPE_DICTIONARY:
+		return "Welt %d" % (i + 1)
+	return "Welt %d  (Zone %d, %s Geld)" % [i + 1, int(d.get("zone", 1)), fmt(float(d.get("money", 0)))]
+
+
+func _pick_slot(i: int) -> void:
+	save_path = _slot_path(i)
+	Engine.set_meta("slot", i)
+	if load_btn:
+		load_btn.disabled = not FileAccess.file_exists(save_path)
 
 
 func _set_game_ui(on: bool) -> void:
@@ -2071,7 +2212,11 @@ func _show_menu(msg: String) -> void:
 func open_overlay(kind: String) -> void:
 	overlay_kind = kind
 	overlay.visible = kind != ""
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if kind != "" else Input.MOUSE_MODE_CAPTURED
+	overlay.get_parent().move_to_front()
+	if kind != "" and build_mode:
+		build_mode = false
+		_set_ghost("")
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if kind != "" or not in_game else Input.MOUSE_MODE_CAPTURED
 	_fill_overlay()
 
 
@@ -2144,9 +2289,55 @@ func _fill_overlay() -> void:
 			txt += "%d. %s\n    %s Holz, %d Baeume, %d Boss-Treffer\n" % [i + 1, names[i], fmt(st.get("holz", 0)), int(st.get("baeume", 0)), int(st.get("boss", 0))]
 		_lbl(right, 16).text = txt if txt != "" else "Noch niemand."
 		return
+	if overlay_kind == "einstellungen":
+		_fill_settings()
+		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
 	overlay_title.text = b.name.to_upper() + "      Team-Geld: " + fmt(money)
 	match overlay_kind:
+		"truhe":
+			overlay_title.text = "TEAM-TRUHE      %s Holz" % fmt(wood_store)
+			var n: int = carry.get(_my_id(), 0)
+			var r := _row(overlay_body)
+			var l := _lbl(r, 17)
+			l.text = "Rucksack einlagern: %d Holz
+Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_btn(r, "Einlagern", n > 0, func(): req_store.rpc_id(1))
+			_lbl(overlay_body, 15, Color(0.8, 0.85, 0.75)).text = "1 Stamm = 1 Holz, egal aus welcher Zone. Verkaufen bringt Geld, Einlagern bringt Bau-Holz."
+		"werkbank":
+			overlay_title.text = "WERKBANK      Truhe: %s Holz   Geld: %s" % [fmt(wood_store), fmt(money)]
+			_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Basis-Stufe: %s  (+%d%% Geld, Bauplatz %d m)" % [BASE_LEVELS[base_level - 1].name, int(base_bonus() * 100.0 + 0.5), int(BASE_LEVELS[base_level - 1].radius)]
+			if base_level < BASE_LEVELS.size():
+				var nb: Dictionary = BASE_LEVELS[base_level]
+				var r := _row(overlay_body)
+				var l := _lbl(r, 17)
+				l.text = "Ausbauen zur %s
+%d Holz + %s Geld: +%d%% Geld, %d m Bauplatz, neue Bauteile" % [nb.name, nb.wood, fmt(nb.money), int(nb.bonus * 100), int(nb.radius)]
+				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				_btn(r, "Ausbauen", wood_store >= nb.wood and money >= nb.money, func(): req_buy.rpc_id(1, "basis"))
+			_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Basteln (aus Truhen-Holz)"
+			for item in CRAFTS:
+				var r := _row(overlay_body)
+				_swatch(r, ITEMS[item].color)
+				var l := _lbl(r, 17)
+				l.text = "%s: %s" % [ITEMS[item].name, ITEMS[item].use]
+				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				_btn(r, "Basteln\n%d Holz" % CRAFTS[item], wood_store >= CRAFTS[item], func(): req_craft.rpc_id(1, item))
+		"portal":
+			overlay_title.text = "TELEPORTER"
+			var r := _row(overlay_body)
+			_btn(r, "Camp", true, func(): teleport_to(station_pos.portal + Vector3(0, 0, 3)))
+			if hain_open:
+				_btn(r, "Ewiger Hain", true, func(): teleport_to(HAIN_POS + Vector3(HAIN_HALF + 3.0, 0, 0)))
+			var grid := GridContainer.new()
+			grid.columns = 5
+			overlay_body.add_child(grid)
+			for z in range(2, unlocked_zone + 1):
+				var sp: Vector3 = _truck_spots(z)[0]
+				_btn(grid, "Zone %d\n%s" % [z, ZONES[z].name], true, func(): teleport_to(sp + Vector3(4.5, 0, 0)))
+			if unlocked_zone < 2:
+				_lbl(overlay_body, 16, Color(0.8, 0.85, 0.75)).text = "Ab Zone 2 steht in jeder Zone ein Holzlaster. Von dort kannst du hin und her reisen."
 		"schmiede":
 			_shop_row("Werkzeug: " + tool_name(), "Naechste Stufe: Schaden %s -> %s" % [fmt(tool_dmg()), fmt(10.0 * pow(1.32, tool_level + 1))], tool_price(), "tool")
 			for i in WEAPONS.size():
@@ -2223,7 +2414,8 @@ func _process(delta: float) -> void:
 	_local_auto(delta)
 	_update_hud()
 	overlay_acc += delta
-	if overlay_kind != "" and overlay_acc > 0.5:
+	_build_tick()
+	if overlay_kind != "" and overlay_kind != "einstellungen" and overlay_acc > 0.5:
 		overlay_acc = 0.0
 		_fill_overlay()
 
@@ -2266,13 +2458,16 @@ func _update_hud() -> void:
 	win_label.visible = won
 	var now := Time.get_ticks_msec()
 	var lines := PackedStringArray()
-	if aim_text != "":
+	if aim_text != "" and not build_mode:
 		lines.append(aim_text)
 	for m in messages:
 		if now - int(m[1]) < 7000:
 			lines.append(m[0])
 	msg_label.text = "\n".join(lines)
-	prompt_label.text = _interact_prompt() if overlay_kind == "" else ""
+	if build_mode:
+		prompt_label.text = build_hint()
+	else:
+		prompt_label.text = _interact_prompt() if overlay_kind == "" else ""
 
 
 func _update_goal() -> void:
@@ -2329,6 +2524,10 @@ func _update_daylight() -> void:
 	for l in fire_lights:
 		if is_instance_valid(l):
 			l.light_energy = lerpf(4.0, 1.0, day) * flicker
+	if is_night() != was_night:
+		was_night = is_night()
+		for l in get_tree().get_nodes_in_group("night_lights"):
+			l.visible = was_night
 
 
 # ---------------------------------------------------------------- Interaktion (E)
@@ -2337,9 +2536,13 @@ func _interact_target() -> Array:
 	if local_player == null or not is_instance_valid(local_player):
 		return []
 	var pp := _flat(local_player.global_position)
-	for k in BUILDINGS:
-		if pp.distance_to(_flat(BUILDINGS[k].pos)) < 7.5:
+	for k in station_pos:
+		if pp.distance_to(_flat(station_pos[k])) < 7.5:
 			return [k]
+	for z in range(2, unlocked_zone + 1):
+		for sp in _truck_spots(z):
+			if pp.distance_to(_flat(sp)) < 7.0:
+				return ["portal"]
 	for i in TEMPLES.size():
 		if pp.distance_to(_flat(TEMPLES[i])) < 8.0:
 			return ["tempel", i]
@@ -2369,6 +2572,10 @@ func _interact_prompt() -> String:
 			return "[E] Weg in Zone %d freischlagen" % (unlocked_zone + 1)
 		"hain":
 			return "[E] Ewiger Hain"
+		"truhe":
+			return "[E] Team-Truhe (%s Holz)" % fmt(wood_store)
+		"portal":
+			return "[E] Teleporter"
 		_:
 			return "[E] " + BUILDINGS[t[0]].name
 
@@ -2425,7 +2632,7 @@ func _local_auto(delta: float) -> void:
 
 
 func sell_points() -> Array:
-	var pts := [MILL_POS]
+	var pts := [station_pos.muehle]
 	for z in range(2, unlocked_zone + 1):
 		pts.append_array(_truck_spots(z))
 	return pts
@@ -2608,6 +2815,8 @@ func _on_peer_connected(id: int) -> void:
 		return
 	_send_team(id, "")
 	_send_forest(id)
+	sync_stations.rpc_id(id, _stations_data())
+	sync_pieces.rpc_id(id, _pieces_data())
 	var ids := PackedInt32Array()
 	var pos := PackedVector3Array()
 	var types := PackedStringArray()
@@ -2690,7 +2899,7 @@ func kicked(msg: String) -> void:
 
 
 func _send_team(to: int, msg: String) -> void:
-	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, magnet_level, won, weapon_level, double_until, helpers, hain_open]
+	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, magnet_level, won, weapon_level, double_until, helpers, hain_open, wood_store, base_level, trophies]
 	if to == 0:
 		sync_team.rpc(data, msg)
 	else:
@@ -2724,6 +2933,13 @@ func sync_team(data: Array, msg: String) -> void:
 		hain_open = bool(data[10])
 		if hain_open and is_instance_valid(hain_fence):
 			hain_fence.queue_free()
+	if data.size() > 13:
+		wood_store = maxi(0, int(data[11]))
+		base_level = clampi(int(data[12]), 1, BASE_LEVELS.size())
+		if typeof(data[13]) == TYPE_ARRAY and data[13] != trophies:
+			trophies = data[13].duplicate()
+			_update_trophies()
+		_update_base_visuals()
 	_update_helper_visuals()
 	if msg != "":
 		notify_local(msg)
@@ -2845,7 +3061,7 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	var r := tree_r(idx)
 	var h := tree_h(idx)
 	var tp := tree_pos(idx)
-	if local_player == null or local_player.global_position.distance_to(tp) > VIS_R:
+	if local_player == null or local_player.global_position.distance_to(tp) > vis_r:
 		return
 	var cols := _tree_colors(idx)
 	var faller := Node3D.new()  # fallende Kopie, der echte Baum ist jetzt ein Stumpf
@@ -3142,6 +3358,14 @@ func req_buy(kind: String) -> void:
 				return
 			price = WEAPONS[weapon_level].price
 			what = WEAPONS[weapon_level].name
+		"basis":
+			if base_level >= BASE_LEVELS.size():
+				return
+			price = BASE_LEVELS[base_level].money
+			what = "den Basis-Ausbau zur " + BASE_LEVELS[base_level].name
+			if wood_store < int(BASE_LEVELS[base_level].wood):
+				_tell(sender, "Zu wenig Holz in der Truhe! Ihr braucht %d." % BASE_LEVELS[base_level].wood)
+				return
 		_:
 			var hi := int(kind.trim_prefix("helfer")) if kind.begins_with("helfer") else -1
 			if hi < 0 or hi >= HELPERS.size():
@@ -3160,6 +3384,9 @@ func req_buy(kind: String) -> void:
 		"magnet": magnet_level += 1
 		"hain": hain_open = true
 		"weapon": weapon_level += 1
+		"basis":
+			wood_store -= int(BASE_LEVELS[base_level].wood)
+			base_level += 1
 		_: helpers[int(kind.trim_prefix("helfer"))] += 1
 	_send_team(0, "%s hat %s gekauft!" % [who, what])
 	buy_fx.rpc(kind)
@@ -3185,7 +3412,7 @@ func req_auction() -> void:
 	var n: int = carry.get(sender, 0)
 	if p == null:
 		return
-	if n <= 0 or _flat(p.global_position).distance_to(_flat(BUILDINGS.auktion.pos)) > 9.0:
+	if n <= 0 or _flat(p.global_position).distance_to(_flat(station_pos.auktion)) > 9.0:
 		_tell(sender, "Bring erst Holz im Rucksack mit!")
 		return
 	var pname: String = p.player_name
@@ -3217,7 +3444,7 @@ func req_spin() -> void:
 	var sender := _sender()
 	var p := _player(sender)
 	var cost := spin_cost()
-	if p == null or _flat(p.global_position).distance_to(_flat(BUILDINGS.rad.pos)) > 9.0 or wheel.has_meta("spinning"):
+	if p == null or _flat(p.global_position).distance_to(_flat(station_pos.rad)) > 9.0 or wheel.has_meta("spinning"):
 		return
 	if money < cost:
 		_tell(sender, "Nicht genug Geld zum Drehen.")
@@ -3520,28 +3747,34 @@ func save_game() -> void:
 	var data := {"version": 3, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
 		"zone": unlocked_zone, "magnet": magnet_level, "hain": hain_open, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
 		"helpers": helpers, "time": Time.get_unix_time_from_system(), "trees": t_pos.size(),
-		"felled": Marshalls.raw_to_base64(felled.to_byte_array())}
-	var tmp := SAVE_PATH + ".tmp"  # erst Zwischendatei, dann umbenennen: Spielstand geht nie kaputt
+		"felled": Marshalls.raw_to_base64(felled.to_byte_array()),
+		"wood": wood_store, "base": base_level, "trophies": trophies, "stations": _stations_data(), "pieces": _pieces_data()}
+	var tmp := save_path + ".tmp"  # erst Zwischendatei, dann umbenennen: Spielstand geht nie kaputt
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		notify_local("Speichern fehlgeschlagen!")
 		return
 	f.store_string(JSON.stringify(data))
 	f.close()
-	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(SAVE_PATH))
+	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(save_path))
 
 
 func load_game() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		return
-	var data = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var data = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if typeof(data) != TYPE_DICTIONARY:
 		notify_local("Spielstand war beschaedigt, starte neu.")
 		return
 	var hl = data.get("helpers", [])
 	sync_team([float(data.get("money", 0)), int(data.get("tool", 0)), int(data.get("bag", 0)), int(data.get("mill", 0)),
 		int(data.get("zone", 1)), int(data.get("magnet", 0)), bool(data.get("won", false)), int(data.get("weapon", 0)), 0.0,
-		hl if typeof(hl) == TYPE_ARRAY else [], bool(data.get("hain", false))], "Spielstand geladen.")
+		hl if typeof(hl) == TYPE_ARRAY else [], bool(data.get("hain", false)), int(data.get("wood", 0)), int(data.get("base", 1)),
+		data.get("trophies", []) if typeof(data.get("trophies")) == TYPE_ARRAY else []], "Spielstand geladen.")
+	if typeof(data.get("stations")) == TYPE_DICTIONARY:
+		sync_stations(data.stations)
+	if typeof(data.get("pieces")) == TYPE_ARRAY:
+		sync_pieces(data.pieces)
 	if int(data.get("trees", -1)) == t_pos.size() and typeof(data.get("felled")) == TYPE_STRING:
 		var felled := Marshalls.base64_to_raw(data.felled).to_int32_array()
 		for i in felled:
@@ -3619,6 +3852,754 @@ func _check_update() -> void:
 
 # ---------------------------------------------------------------- Tests
 
+# ---------------------------------------------------------------- Team-Basis: bauen, Truhe, Werkbank, Trophaeen
+
+const PIECES := [
+	{"name": "Holzboden", "cost": 4, "lvl": 1, "r": 2.0},
+	{"name": "Holzwand", "cost": 6, "lvl": 1, "r": 2.0},
+	{"name": "Fenster-Wand", "cost": 7, "lvl": 1, "r": 2.0},
+	{"name": "Dach", "cost": 6, "lvl": 1, "r": 2.2},
+	{"name": "Zaun", "cost": 3, "lvl": 1, "r": 2.0},
+	{"name": "Bank", "cost": 4, "lvl": 1, "r": 1.2},
+	{"name": "Tisch", "cost": 5, "lvl": 1, "r": 1.0},
+	{"name": "Fackel", "cost": 5, "lvl": 1, "r": 0.4},
+	{"name": "Blumenkuebel", "cost": 3, "lvl": 1, "r": 0.6},
+	{"name": "Steinwand", "cost": 15, "lvl": 2, "r": 2.0},
+	{"name": "Wachturm", "cost": 40, "lvl": 2, "r": 2.0},
+	{"name": "Fahne", "cost": 12, "lvl": 2, "r": 0.5},
+	{"name": "Brunnen", "cost": 60, "lvl": 3, "r": 1.8},
+	{"name": "Baumhaus", "cost": 120, "lvl": 3, "r": 2.6},
+	{"name": "Gold-Statue", "cost": 250, "lvl": 3, "r": 1.0},
+]
+const BASE_LEVELS := [
+	{"name": "Huette", "radius": 30.0, "bonus": 0.0, "wood": 0, "money": 0.0},
+	{"name": "Festung", "radius": 50.0, "bonus": 0.10, "wood": 150, "money": 20000.0},
+	{"name": "Baumhaus-Stadt", "radius": 70.0, "bonus": 0.25, "wood": 600, "money": 2000000.0},
+]
+const CRAFTS := {"banane": 3, "kokos": 5, "melone": 8}
+const MAX_PIECES := 1000
+
+var station_pos := {}
+var station_rot := {}
+var station_nodes := {}
+var pieces := {}            # id -> {type, pos, rot, node}
+var next_piece := 1
+var piece_root: Node3D
+var wood_store := 0         # Holz in der Team-Truhe (1 Stamm = 1 Holz)
+var base_level := 1
+var trophies: Array = []    # Boss-Nummern der gefaellten Bossbaeume
+var trophy_root: Node3D
+var build_mode := false
+var build_sel := 0
+var build_rot := 0.0
+var build_ghost: Node3D
+var build_ghost_key := ""
+var build_pos := Vector3.ZERO
+var build_ok := false
+var moving_station := ""
+var ghost_mats := []
+
+
+func base_bonus() -> float:
+	return BASE_LEVELS[base_level - 1].bonus + trophies.size() * 0.05
+
+
+func _piece_body(n: Node3D, size: Vector3, pos: Vector3, c: Color, collide: bool) -> Node3D:
+	return _box(size, pos, c, n, collide)
+
+
+## Baut ein Bauteil aus einfachen Formen (fuer echte Teile und die Vorschau)
+func _build_piece(type: int, n: Node3D, collide: bool) -> void:
+	var wood := Color(0.72, 0.5, 0.3)
+	var dark := Color(0.5, 0.33, 0.18)
+	match type:
+		0:  # Holzboden
+			for i in 4:
+				_box(Vector3(0.98, 0.25, 4), Vector3(-1.5 + i, 0.125, 0), wood if i % 2 == 0 else wood.darkened(0.12), n, collide)
+		1:  # Holzwand aus liegenden Staemmen
+			for i in 5:
+				_box(Vector3(4, 0.58, 0.4), Vector3(0, 0.3 + i * 0.6, 0), wood.darkened(0.06 * (i % 2)), n, collide)
+			for x in [-2.0, 2.0]:
+				_box(Vector3(0.3, 3.2, 0.5), Vector3(x, 1.6, 0), dark, n, collide)
+		2:  # Fenster-Wand
+			_box(Vector3(4, 1.2, 0.4), Vector3(0, 0.6, 0), wood, n, collide)
+			_box(Vector3(4, 0.8, 0.4), Vector3(0, 2.6, 0), wood, n, collide)
+			for x in [-1.5, 1.5]:
+				_box(Vector3(1, 1.0, 0.4), Vector3(x, 1.7, 0), wood.darkened(0.08), n, collide)
+			_box(Vector3(2, 0.1, 0.1), Vector3(0, 1.7, 0), dark, n, false)
+			_box(Vector3(0.1, 1.0, 0.1), Vector3(0, 1.7, 0), dark, n, false)
+			for x in [-2.0, 2.0]:
+				_box(Vector3(0.3, 3.2, 0.5), Vector3(x, 1.6, 0), dark, n, collide)
+		3:  # Dach auf vier Pfosten
+			for x in [-1.9, 1.9]:
+				for z in [-1.9, 1.9]:
+					_box(Vector3(0.25, 3.2, 0.25), Vector3(x, 1.6, z), dark, n, collide)
+			var r := _box(Vector3(4.6, 0.2, 4.6), Vector3(0, 3.5, 0), Color(0.85, 0.3, 0.22), n, collide)
+			r.rotation.x = 0.25
+		4:  # Zaun
+			for x in [-1.9, 0.0, 1.9]:
+				_box(Vector3(0.2, 1.3, 0.2), Vector3(x, 0.65, 0), dark, n, collide)
+			for y in [0.45, 1.0]:
+				_box(Vector3(4, 0.14, 0.1), Vector3(0, y, 0), wood, n, collide)
+		5:  # Bank
+			_box(Vector3(2.2, 0.15, 0.6), Vector3(0, 0.5, 0), wood, n, collide)
+			_box(Vector3(2.2, 0.5, 0.1), Vector3(0, 0.85, 0.28), wood, n, false)
+			for x in [-0.9, 0.9]:
+				_box(Vector3(0.15, 0.5, 0.5), Vector3(x, 0.25, 0), dark, n, false)
+		6:  # Tisch
+			_box(Vector3(1.8, 0.15, 1.2), Vector3(0, 0.9, 0), wood, n, collide)
+			for x in [-0.75, 0.75]:
+				for z in [-0.45, 0.45]:
+					_box(Vector3(0.12, 0.9, 0.12), Vector3(x, 0.45, z), dark, n, false)
+			_mesh(_sphere(0.15), Vector3(0.3, 1.1, 0), Color(1, 0.88, 0.2), n)
+		7:  # Fackel
+			_box(Vector3(0.15, 1.8, 0.15), Vector3(0, 0.9, 0), dark, n, collide)
+			var f := _mesh(_cyl(0.0, 0.18, 0.45, 8), Vector3(0, 2.0, 0), Color(1, 0.55, 0.1), n)
+			_glow(f, Color(1, 0.45, 0.05), 4.0)
+			if collide:  # Licht nur beim echten Teil
+				var l := OmniLight3D.new()
+				l.light_color = Color(1, 0.65, 0.3)
+				l.omni_range = 9.0
+				l.position.y = 2.2
+				l.visible = is_night()
+				l.add_to_group("night_lights")
+				n.add_child(l)
+		8:  # Blumenkuebel
+			_mesh(_cyl(0.5, 0.38, 0.6, 12), Vector3(0, 0.3, 0), Color(0.75, 0.4, 0.25), n)
+			var fc := [Color(1, 0.3, 0.5), Color(1, 0.85, 0.2), Color(0.6, 0.4, 1), Color(1, 1, 1)]
+			for i in 5:
+				var a := TAU * i / 5.0
+				_mesh(_sphere(0.14), Vector3(cos(a) * 0.25, 0.75 + (i % 2) * 0.1, sin(a) * 0.25), fc[i % fc.size()], n)
+			_mesh(_sphere(0.3, 0.5), Vector3(0, 0.62, 0), Color(0.25, 0.6, 0.25), n)
+			if collide:
+				_box(Vector3(0.9, 0.7, 0.9), Vector3(0, 0.35, 0), Color(0, 0, 0, 0), n, true).get_child(1).visible = false
+		9:  # Steinwand
+			for row in 4:
+				for i in 4:
+					var off := 0.5 if row % 2 == 1 else 0.0
+					var x := -1.5 + i + off
+					if x > 1.9:
+						continue
+					_box(Vector3(0.95, 0.72, 0.6), Vector3(x, 0.37 + row * 0.75, 0), Color(0.58, 0.58, 0.6).darkened(0.07 * ((i + row) % 3)), n, collide)
+		10:  # Wachturm
+			for x in [-1.6, 1.6]:
+				for z in [-1.6, 1.6]:
+					_box(Vector3(0.3, 6.5, 0.3), Vector3(x, 3.25, z), dark, n, collide)
+			_box(Vector3(3.8, 0.25, 3.8), Vector3(0, 4.5, 0), wood, n, collide)
+			for s in [Vector3(0, 5.1, -1.85), Vector3(0, 5.1, 1.85)]:
+				_box(Vector3(3.8, 0.12, 0.1), s, wood, n, false)
+			for s in [Vector3(-1.85, 5.1, 0), Vector3(1.85, 5.1, 0)]:
+				_box(Vector3(0.1, 0.12, 3.8), s, wood, n, false)
+			var tr := _mesh(_cyl(0.0, 3.2, 1.8, 4), Vector3(0, 7.4, 0), Color(0.85, 0.3, 0.22), n)
+			tr.rotation.y = PI / 4
+			for i in 6:  # Leiter
+				_box(Vector3(0.8, 0.08, 0.08), Vector3(0, 0.6 + i * 0.7, 1.8), dark, n, false)
+		11:  # Fahne
+			_box(Vector3(0.12, 5, 0.12), Vector3(0, 2.5, 0), Color(0.85, 0.85, 0.9), n, collide)
+			_box(Vector3(1.6, 1.0, 0.05), Vector3(0.85, 4.3, 0), Color(0.2, 0.75, 0.3), n, false)
+			_mesh(_sphere(0.25), Vector3(0.85, 4.3, 0.04), Color(1, 0.85, 0.2), n)
+		12:  # Brunnen
+			_mesh(_cyl(1.4, 1.5, 0.9, 16), Vector3(0, 0.45, 0), Color(0.6, 0.6, 0.62), n)
+			var w := _mesh(_cyl(1.2, 1.2, 0.05, 16), Vector3(0, 0.88, 0), Color(0.3, 0.65, 1.0), n)
+			_glow(w, Color(0.2, 0.5, 1.0), 0.6)
+			for x in [-1.3, 1.3]:
+				_box(Vector3(0.2, 2.6, 0.2), Vector3(x, 1.3, 0), dark, n, false)
+			var br := _mesh(_cyl(0.0, 2.0, 1.0, 4), Vector3(0, 3.0, 0), Color(0.85, 0.3, 0.22), n)
+			br.rotation.y = PI / 4
+			if collide:
+				_box(Vector3(2.8, 0.9, 2.8), Vector3(0, 0.45, 0), Color(0, 0, 0, 0), n, true).get_child(1).visible = false
+		13:  # Baumhaus
+			var t := _mesh(_cyl(0.7, 0.9, 5.0, 12), Vector3(0, 2.5, 0), Color(0.45, 0.3, 0.17), n)
+			if collide:
+				_box(Vector3(1.4, 5, 1.4), Vector3(0, 2.5, 0), Color(0, 0, 0, 0), n, true).get_child(1).visible = false
+			_box(Vector3(5, 0.3, 5), Vector3(0, 5.0, 0), wood, n, collide)
+			_box(Vector3(3.2, 2.4, 3.2), Vector3(0, 6.35, 0), Color(0.78, 0.55, 0.32), n, collide)
+			_box(Vector3(0.9, 1.5, 0.05), Vector3(0, 5.9, 1.62), dark, n, false)
+			var hr := _mesh(_cyl(0.0, 3.0, 1.8, 4), Vector3(0, 8.4, 0), Color(0.3, 0.65, 0.3), n)
+			hr.rotation.y = PI / 4
+			for i in 7:
+				_box(Vector3(0.8, 0.08, 0.08), Vector3(0, 0.6 + i * 0.65, 2.6), dark, n, false)
+			_mesh(_sphere(2.2, 0.6), Vector3(0, 10.0, 0), Color(0.3, 0.7, 0.3), n)
+		14:  # Gold-Statue (ein Holzfaeller aus Gold)
+			_box(Vector3(1.6, 1.0, 1.6), Vector3(0, 0.5, 0), Color(0.5, 0.5, 0.55), n, collide)
+			var gold := Color(1, 0.78, 0.15)
+			var parts := [_mesh(_sphere(0.6), Vector3(0, 1.8, 0), gold, n), _mesh(_sphere(0.55), Vector3(0, 2.75, 0), gold, n),
+				_mesh(_cyl(0.3, 0.6, 0.4, 12), Vector3(0, 3.3, 0), gold, n)]
+			var axe := _box(Vector3(0.1, 1.2, 0.1), Vector3(0.7, 2.2, 0), gold, n, false)
+			axe.rotation.z = -0.5
+			parts.append(axe)
+			parts.append(_box(Vector3(0.5, 0.35, 0.08), Vector3(0.95, 2.7, 0), gold, n, false))
+			for p in parts:
+				if p is MeshInstance3D:
+					_glow(p, Color(1, 0.7, 0.1), 0.8)
+
+
+func _new_piece_node(type: int, pos: Vector3, rot: float, collide: bool) -> Node3D:
+	var n := Node3D.new()
+	n.position = Vector3(pos.x, 0, pos.z)
+	n.rotation.y = rot
+	_build_piece(type, n, collide)
+	return n
+
+
+func _tree_near(p: Vector3, r: float) -> bool:
+	var key := Vector2i(floori(p.x / CHUNK), floori(p.z / CHUNK))
+	var q := Vector2(p.x, p.z)
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			var ids: PackedInt32Array = chunk_trees.get(key + Vector2i(dx, dz), PackedInt32Array())
+			for i in ids:
+				if t_state[i] == 0 and q.distance_to(t_pos[i]) < r + tree_r(i):
+					return true
+	return false
+
+
+func can_place(type: int, p: Vector3) -> String:
+	if type < 0 or type >= PIECES.size():
+		return "?"
+	if PIECES[type].lvl > base_level:
+		return "Braucht Basis-Stufe %s" % BASE_LEVELS[PIECES[type].lvl - 1].name
+	if _dist_c(p) > BASE_LEVELS[base_level - 1].radius:
+		return "Zu weit weg vom Camp (Basis ausbauen = mehr Platz)"
+	for k in station_pos:
+		if _flat(p).distance_to(_flat(station_pos[k])) < 4.0 + PIECES[type].r:
+			return "Zu nah an einem Gebaeude"
+	if _tree_near(p, PIECES[type].r * 0.8):
+		return "Da steht ein Baum"
+	if pieces.size() >= MAX_PIECES:
+		return "Maximal %d Bauteile" % MAX_PIECES
+	return ""
+
+
+func can_move_station(k: String, p: Vector3) -> String:
+	if not station_pos.has(k):
+		return "?"
+	if _dist_c(p) > minf(BASE_LEVELS[base_level - 1].radius, ZR[0] - 5.0):
+		return "Gebaeude muessen im Camp bleiben"
+	for o in station_pos:
+		if o != k and _flat(p).distance_to(_flat(station_pos[o])) < 8.0:
+			return "Zu nah an " + BUILDINGS[o].name
+	if _tree_near(p, 4.0):
+		return "Da steht ein Baum"
+	return ""
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_place(type: int, pos: Vector3, rot: float) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	var why := can_place(type, pos)
+	if why != "":
+		_tell(sender, why)
+		return
+	var cost: int = PIECES[type].cost
+	if wood_store < cost:
+		_tell(sender, "Zu wenig Holz in der Team-Truhe! %s kostet %d Holz (ihr habt %d)." % [PIECES[type].name, cost, wood_store])
+		return
+	wood_store -= cost
+	add_piece.rpc(next_piece, type, Vector3(roundf(pos.x * 2.0) / 2.0, 0, roundf(pos.z * 2.0) / 2.0), snappedf(rot, PI / 4.0))
+	next_piece += 1
+	_send_team(0, "")
+
+
+@rpc("authority", "call_local", "reliable")
+func add_piece(id: int, type: int, pos: Vector3, rot: float) -> void:
+	if pieces.has(id) or type < 0 or type >= PIECES.size():
+		return
+	var n := _new_piece_node(type, pos, rot, true)
+	for c in n.get_children():
+		if c is StaticBody3D:
+			c.set_meta("piece_id", id)
+	piece_root.add_child(n)
+	pieces[id] = {"type": type, "pos": n.position, "rot": rot, "node": n}
+	next_piece = maxi(next_piece, id + 1)
+	if in_game and local_player and local_player.global_position.distance_to(n.position) < 40.0:
+		play_sfx("buy", n.position, -4.0, 1.4)
+		chips(n.position + Vector3(0, 1, 0), Color(0.75, 0.55, 0.3), 12)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_remove_piece(id: int) -> void:
+	if not multiplayer.is_server() or not pieces.has(id):
+		return
+	wood_store += int(PIECES[pieces[id].type].cost)  # volles Holz zurueck, Umbauen soll Spass machen
+	remove_piece.rpc(id)
+	_send_team(0, "")
+
+
+@rpc("authority", "call_local", "reliable")
+func remove_piece(id: int) -> void:
+	if not pieces.has(id):
+		return
+	var p: Dictionary = pieces[id]
+	chips(p.pos + Vector3(0, 1, 0), Color(0.75, 0.55, 0.3), 14)
+	play_sfx("pop", p.pos, 0.0, 0.7)
+	p.node.queue_free()
+	pieces.erase(id)
+
+
+@rpc("authority", "call_local", "reliable")
+func sync_pieces(data: Array) -> void:
+	for id in pieces.keys():
+		pieces[id].node.queue_free()
+	pieces.clear()
+	for d in data:
+		if typeof(d) == TYPE_ARRAY and d.size() >= 5:
+			add_piece(int(d[0]), int(d[1]), Vector3(float(d[2]), 0, float(d[3])), float(d[4]))
+
+
+func _pieces_data() -> Array:
+	var out := []
+	for id in pieces:
+		var p: Dictionary = pieces[id]
+		out.append([id, p.type, p.pos.x, p.pos.z, p.rot])
+	return out
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_move_station(k: String, pos: Vector3, rot: float) -> void:
+	if not multiplayer.is_server():
+		return
+	var why := can_move_station(k, pos)
+	if why != "":
+		_tell(_sender(), why)
+		return
+	set_station.rpc(k, Vector3(roundf(pos.x), 0, roundf(pos.z)), snappedf(rot, PI / 4.0))
+
+
+@rpc("authority", "call_local", "reliable")
+func set_station(k: String, pos: Vector3, rot: float) -> void:
+	if not station_pos.has(k):
+		return
+	station_pos[k] = pos
+	station_rot[k] = rot
+	var n: Node3D = station_nodes.get(k)
+	if n:
+		var tw := create_tween()  # kleiner Hops beim Umstellen
+		n.position = pos + Vector3(0, 2, 0)
+		n.rotation.y = rot
+		tw.tween_property(n, "position", pos, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		chips(pos + Vector3(0, 0.5, 0), Color(0.6, 0.5, 0.35), 18)
+		play_sfx("fall", pos, -10.0, 1.8)
+
+
+@rpc("authority", "call_local", "reliable")
+func sync_stations(d: Dictionary) -> void:
+	for k in d:
+		if station_pos.has(k) and typeof(d[k]) == TYPE_ARRAY and d[k].size() >= 3:
+			station_pos[k] = Vector3(float(d[k][0]), 0, float(d[k][1]))
+			station_rot[k] = float(d[k][2])
+			if station_nodes.has(k):
+				station_nodes[k].position = station_pos[k]
+				station_nodes[k].rotation.y = station_rot[k]
+
+
+func _stations_data() -> Dictionary:
+	var d := {}
+	for k in station_pos:
+		d[k] = [station_pos[k].x, station_pos[k].z, station_rot.get(k, 0.0)]
+	return d
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_store() -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	var p := _player(sender)
+	var n: int = carry.get(sender, 0)
+	if p == null or n <= 0 or _flat(p.global_position).distance_to(_flat(station_pos.truhe)) > 9.0:
+		return
+	wood_store += n
+	set_carry.rpc(sender, 0, 0.0)
+	_send_team(0, "%s hat %d Holz in die Team-Truhe gelegt." % [p.player_name, n])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_craft(item: String) -> void:
+	if not multiplayer.is_server() or not CRAFTS.has(item):
+		return
+	var sender := _sender()
+	if wood_store < CRAFTS[item]:
+		_tell(sender, "Zu wenig Holz in der Truhe.")
+		return
+	wood_store -= CRAFTS[item]
+	_give(sender, item, 1)
+	_send_team(0, "")
+
+
+func _update_trophies() -> void:
+	if trophy_root == null:
+		return
+	for c in trophy_root.get_children():
+		c.queue_free()
+	for i in mini(trophies.size(), 10):
+		var b: int = clampi(int(trophies[i]), 0, BOSSES.size() - 1)
+		var t := Node3D.new()
+		t.position = Vector3(-2.4 + (i % 5) * 1.2, 1.05, -0.45 + (i / 5) * 0.9)
+		trophy_root.add_child(t)
+		_mesh(_cyl(0.12, 0.16, 0.6, 8), Vector3(0, 0.3, 0), Color(1, 0.78, 0.2), t)
+		var crown := _mesh(_sphere(0.35), Vector3(0, 0.8, 0), Color(1, 0.8, 0.2).lerp(ZONES[mini(b * 3 + 2, MAX_ZONE)].leaf, 0.35), t)
+		_glow(crown, Color(1, 0.7, 0.1), 0.7)
+	var st: Node3D = station_nodes.get("trophaeen")
+	if st and st.has_node("lbl"):
+		st.get_node("lbl").text = "TROPHAEEN\n%d Boss-Baeume: +%d%% Geld" % [trophies.size(), trophies.size() * 5]
+
+
+func _update_base_visuals() -> void:
+	var st: Node3D = station_nodes.get("werkbank")
+	if st and st.has_node("lbl"):
+		st.get_node("lbl").text = "WERKBANK  (Basis: %s)\n[E] Basteln & Basis" % BASE_LEVELS[base_level - 1].name
+	var tr: Node3D = station_nodes.get("truhe")
+	if tr and tr.has_node("lbl"):
+		tr.get_node("lbl").text = "TEAM-TRUHE: %s Holz\n[E] Holz einlagern" % fmt(wood_store)
+	if tr and tr.has_node("holzberg"):  # Holzberg neben der Truhe
+		var hb: Node3D = tr.get_node("holzberg")
+		var want := mini(int(ceil(sqrt(float(wood_store)))), 12)
+		if hb.get_child_count() != want:
+			for c in hb.get_children():
+				c.queue_free()
+			for i in want:
+				var l := MeshInstance3D.new()
+				l.mesh = log_mesh
+				l.material_override = log_mat
+				l.rotation.x = PI / 2
+				l.position = Vector3((i % 3) * 0.52 - 0.5, 0.26 + (i / 3) * 0.46, 0)
+				l.scale = Vector3(1, 1.4, 1)
+				hb.add_child(l)
+
+
+# ---------------------------------------------------------------- Bau-Modus (lokal)
+
+func toggle_build() -> void:
+	build_mode = not build_mode
+	moving_station = ""
+	if build_mode:
+		open_overlay("")
+		notify_local("BAU-MODUS: Holz kommt aus der Team-Truhe. [B] beendet.")
+	_set_ghost("")
+
+
+func _ghost_mat(ok: bool) -> StandardMaterial3D:
+	if ghost_mats.is_empty():
+		for c in [Color(0.3, 1, 0.4, 0.45), Color(1, 0.25, 0.2, 0.45)]:
+			var m := StandardMaterial3D.new()
+			m.albedo_color = c
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.no_depth_test = false
+			ghost_mats.append(m)
+	return ghost_mats[0 if ok else 1]
+
+
+func _set_ghost(key: String) -> void:
+	if key == build_ghost_key and is_instance_valid(build_ghost):
+		return
+	if is_instance_valid(build_ghost):
+		build_ghost.queue_free()
+	build_ghost = null
+	build_ghost_key = key
+	if key == "":
+		return
+	if key.begins_with("st:"):
+		build_ghost = Node3D.new()
+		_box(Vector3(7, 0.3, 7), Vector3(0, 0.15, 0), Color.WHITE, build_ghost, false)
+		_box(Vector3(0.6, 2.5, 0.6), Vector3(0, 1.25, 0), Color.WHITE, build_ghost, false)
+		_box(Vector3(0.5, 0.5, 2.0), Vector3(0, 0.6, -2.5), Color.WHITE, build_ghost, false)  # Pfeil nach vorne
+	else:
+		build_ghost = _new_piece_node(int(key), Vector3.ZERO, 0.0, false)
+	for l in build_ghost.find_children("*", "Light3D", true, false):
+		l.queue_free()
+	add_child(build_ghost)
+
+
+func _paint_ghost(n: Node, m: Material) -> void:
+	for c in n.get_children():
+		if c is GeometryInstance3D:
+			c.material_override = m
+			c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_paint_ghost(c, m)
+
+
+func _build_tick() -> void:
+	if not build_mode or local_player == null or not is_instance_valid(local_player):
+		_set_ghost("")
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var c := get_viewport().get_visible_rect().size / 2.0
+	var o := cam.project_ray_origin(c)
+	var d := cam.project_ray_normal(c)
+	var pp := _flat(local_player.global_position)
+	var p := pp + _flat(d).normalized() * 8.0
+	if d.y < -0.05:
+		p = _flat(o + d * (-o.y / d.y))
+	if p.distance_to(pp) > 16.0:
+		p = pp + (p - pp).normalized() * 16.0
+	p = Vector3(roundf(p.x * 2.0) / 2.0, 0, roundf(p.z * 2.0) / 2.0)
+	build_pos = p
+	var why := ""
+	if moving_station != "":
+		_set_ghost("st:" + moving_station)
+		why = can_move_station(moving_station, p)
+	else:
+		var avail := _avail_pieces()
+		build_sel = clampi(build_sel, 0, avail.size() - 1)
+		_set_ghost(str(avail[build_sel]))
+		why = can_place(avail[build_sel], p)
+		if why == "" and wood_store < int(PIECES[avail[build_sel]].cost):
+			why = "Zu wenig Holz in der Truhe"
+	build_ok = why == ""
+	build_ghost.position = p
+	build_ghost.rotation.y = build_rot
+	_paint_ghost(build_ghost, _ghost_mat(build_ok))
+	aim_text = "" if build_ok else why
+
+
+func _avail_pieces() -> Array:
+	var out := []
+	for i in PIECES.size():
+		if PIECES[i].lvl <= base_level:
+			out.append(i)
+	return out
+
+
+func _build_input(event: InputEvent) -> bool:
+	if not build_mode or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return false
+	if event is InputEventMouseButton and event.pressed:
+		var avail := _avail_pieces()
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				build_sel = (build_sel + avail.size() - 1) % avail.size()
+				return true
+			MOUSE_BUTTON_WHEEL_DOWN:
+				build_sel = (build_sel + 1) % avail.size()
+				return true
+			MOUSE_BUTTON_LEFT:
+				if not build_ok:
+					play_sfx("pop", null, -4.0, 0.5)
+				elif moving_station != "":
+					req_move_station.rpc_id(1, moving_station, build_pos, build_rot)
+					moving_station = ""
+					build_rot = 0.0
+				else:
+					req_place.rpc_id(1, avail[build_sel], build_pos, build_rot)
+				return true
+			MOUSE_BUTTON_RIGHT:
+				if moving_station != "":
+					moving_station = ""
+					return true
+				var hit: Dictionary = local_player._aim(14.0)
+				if not hit.is_empty() and is_instance_valid(hit.collider) and hit.collider.has_meta("piece_id"):
+					req_remove_piece.rpc_id(1, hit.collider.get_meta("piece_id"))
+				return true
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_R:
+			build_rot = fmod(build_rot + PI / 4.0, TAU)
+			return true
+		if event.physical_keycode == KEY_G:
+			if moving_station != "":
+				moving_station = ""
+			else:
+				var best := ""
+				var bd := 7.0
+				for k in station_pos:
+					var dd := build_pos.distance_to(_flat(station_pos[k]))
+					if dd < bd:
+						bd = dd
+						best = k
+				if best == "":
+					notify_local("Zeig mit dem Bau-Cursor auf ein Gebaeude und druecke [G].")
+				else:
+					moving_station = best
+					build_rot = station_rot.get(best, 0.0)
+					notify_local("%s verschieben: Linksklick = hier abstellen, [R] drehen, Rechtsklick = abbrechen" % BUILDINGS[best].name)
+			return true
+	return false
+
+
+func build_hint() -> String:
+	if moving_station != "":
+		return "%s verschieben   [Linksklick] abstellen   [R] drehen   [Rechtsklick] abbrechen" % BUILDINGS[moving_station].name
+	var avail := _avail_pieces()
+	var t: int = avail[clampi(build_sel, 0, avail.size() - 1)]
+	return "BAUEN: < %s >  %d Holz   (Truhe: %s Holz)\n[Mausrad] wechseln  [R] drehen  [Linksklick] bauen  [Rechtsklick] abreissen  [G] Gebaeude verschieben  [B] fertig" % [PIECES[t].name, PIECES[t].cost, fmt(wood_store)]
+
+
+func teleport_to(p: Vector3) -> void:
+	if local_player == null:
+		return
+	build_all_near(p)
+	open_overlay("")
+	chips(local_player.global_position + Vector3(0, 1, 0), Color(0.3, 0.9, 1), 20)
+	local_player.global_position = p + Vector3(0, 1.2, 0)
+	local_player.velocity = Vector3.ZERO
+	play_sfx("ping", null, 0.0, 0.6)
+	chips(p + Vector3(0, 1, 0), Color(0.3, 0.9, 1), 20)
+
+
+# ---------------------------------------------------------------- Einstellungen (Esc)
+
+const SETTINGS_PATH := "user://einstellungen.cfg"
+const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
+const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
+var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0}
+
+
+func _load_settings() -> void:
+	var cf := ConfigFile.new()
+	if cf.load(SETTINGS_PATH) == OK:
+		for k in cfg:
+			var v = cf.get_value("einstellungen", k, cfg[k])
+			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
+				cfg[k] = v
+	_apply_settings()
+
+
+func _save_settings() -> void:
+	var cf := ConfigFile.new()
+	for k in cfg:
+		cf.set_value("einstellungen", k, cfg[k])
+	cf.save(SETTINGS_PATH)
+
+
+func _apply_settings() -> void:
+	var v: float = clampf(float(cfg.vol), 0.0, 100.0) / 100.0
+	AudioServer.set_bus_mute(0, v <= 0.001)
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.001)))
+	Engine.max_fps = int(cfg.fps)
+	var headless := DisplayServer.get_name() == "headless"
+	if not headless:
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if cfg.vsync else DisplayServer.VSYNC_DISABLED)
+		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if cfg.full else DisplayServer.WINDOW_MODE_WINDOWED
+		if DisplayServer.window_get_mode() != want and not (want == DisplayServer.WINDOW_MODE_WINDOWED and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED):
+			DisplayServer.window_set_mode(want)
+	vis_r = clampf(float(cfg.view), 60.0, 300.0)
+	for key in chunk_vis:
+		for mmi in chunk_vis[key][3]:
+			mmi.visibility_range_end = vis_r
+	var q: int = clampi(int(cfg.quality), 0, 3)
+	if sun:
+		sun.shadow_enabled = q > 0
+		sun.directional_shadow_max_distance = [0.0, 40.0, 70.0, 110.0][q]
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	if env_res:
+		env_res.glow_enabled = q > 0
+		env_res.ssao_enabled = q >= 3
+		env_res.sdfgi_enabled = false
+	var vp := get_viewport()
+	vp.scaling_3d_scale = 0.75 if q == 0 else 1.0
+	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+	if plants_root:
+		plants_root.visible = q > 0
+	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6)
+	if local_player and is_instance_valid(local_player) and local_player.cam:
+		local_player.cam.fov = float(cfg.fov)
+
+
+func _set_cfg(k: String, v) -> void:
+	cfg[k] = v
+	_apply_settings()
+	_save_settings()
+
+
+func _settings_slider(parent: Node, text: String, k: String, lo: float, hi: float, step: float, suffix := "") -> void:
+	var r := _row(parent)
+	var l := _lbl(r, 18)
+	l.custom_minimum_size = Vector2(250, 0)
+	l.text = text
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = step
+	s.value = float(cfg[k])
+	s.custom_minimum_size = Vector2(330, 28)
+	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.add_child(s)
+	var val := _lbl(r, 18, Color(1, 0.85, 0.3))
+	val.custom_minimum_size = Vector2(90, 0)
+	var show := func(x: float): val.text = ("%d" % int(x) if step >= 1.0 else "%.2f" % x) + suffix
+	show.call(s.value)
+	s.value_changed.connect(func(x: float):
+		show.call(x)
+		_set_cfg(k, x))
+
+
+func _settings_option(parent: Node, text: String, items: Array, current: int, cb: Callable) -> void:
+	var r := _row(parent)
+	var l := _lbl(r, 18)
+	l.custom_minimum_size = Vector2(250, 0)
+	l.text = text
+	var o := OptionButton.new()
+	for it in items:
+		o.add_item(str(it))
+	o.selected = current
+	o.custom_minimum_size = Vector2(330, 0)
+	o.item_selected.connect(cb)
+	r.add_child(o)
+
+
+func _settings_check(parent: Node, text: String, k: String) -> void:
+	var r := _row(parent)
+	var l := _lbl(r, 18)
+	l.custom_minimum_size = Vector2(250, 0)
+	l.text = text
+	var c := CheckButton.new()
+	c.button_pressed = bool(cfg[k])
+	c.toggled.connect(func(on: bool): _set_cfg(k, on))
+	r.add_child(c)
+
+
+func _fill_settings() -> void:
+	overlay_title.text = "EINSTELLUNGEN"
+	var tabs := TabContainer.new()
+	tabs.custom_minimum_size = Vector2(760, 380)
+	overlay_body.add_child(tabs)
+	var g := VBoxContainer.new()
+	g.name = "Grafik"
+	g.add_theme_constant_override("separation", 10)
+	tabs.add_child(g)
+	_settings_option(g, "Grafik-Qualitaet", QUALITY_NAMES, int(cfg.quality), func(i: int): _set_cfg("quality", i))
+	_settings_slider(g, "Sichtweite (Baeume)", "view", 60, 300, 10, " m")
+	_settings_slider(g, "Sichtfeld (FOV)", "fov", 60, 100, 1, " Grad")
+	var fps_names := []
+	for f in FPS_CHOICES:
+		fps_names.append("Unbegrenzt" if f == 0 else "%d FPS" % f)
+	_settings_option(g, "FPS-Grenze", fps_names, maxi(0, FPS_CHOICES.find(int(cfg.fps))), func(i: int): _set_cfg("fps", FPS_CHOICES[i]))
+	_settings_check(g, "VSync (kein Bildreissen)", "vsync")
+	_settings_check(g, "Vollbild", "full")
+	_lbl(g, 14, Color(0.8, 0.85, 0.75)).text = "Tipp: Ruckelt es, stell Qualitaet auf Mittel und die Sichtweite auf 100 m."
+	var a := VBoxContainer.new()
+	a.name = "Ton"
+	a.add_theme_constant_override("separation", 10)
+	tabs.add_child(a)
+	_settings_slider(a, "Gesamt-Lautstaerke", "vol", 0, 100, 1, " %")
+	_settings_slider(a, "Effekte (Hacken, Muenzen...)", "sfx", 0, 100, 1, " %")
+	var s := VBoxContainer.new()
+	s.name = "Steuerung"
+	s.add_theme_constant_override("separation", 10)
+	tabs.add_child(s)
+	_settings_slider(s, "Maus-Empfindlichkeit", "sens", 0.2, 3.0, 0.05, "x")
+	_settings_check(s, "Kamera-Wackeln", "shake")
+	_settings_slider(s, "Menue-Groesse", "hud", 0.8, 1.4, 0.05, "x")
+	_lbl(s, 15, Color(0.85, 0.9, 0.8)).text = "WASD laufen   Shift rennen   Leertaste springen   Linksklick hacken\nRechtsklick Waffe   E benutzen   Tab Inventar   B bauen   V Ego-Sicht\nMausrad-Klick pingen   F5 speichern   F2 Code kopieren   Esc Menue"
+	var r := _row(overlay_body)
+	if in_game:
+		_btn(r, "Weiterspielen", true, func(): open_overlay(""))
+		if multiplayer.is_server():
+			_btn(r, "Speichern", true, func():
+				save_game()
+				notify_local("Gespeichert!"))
+		_btn(r, "Zum Hauptmenue", true, func(): _show_menu("Zurueck im Hauptmenue."))
+	else:
+		_btn(r, "Fertig", true, func(): open_overlay(""))
+	_btn(r, "Spiel beenden", true, func(): _notification(NOTIFICATION_WM_CLOSE_REQUEST))
+
+
 func _selftest() -> void:
 	await get_tree().create_timer(2.0).timeout
 	var fails := []
@@ -3644,7 +4625,7 @@ func _selftest() -> void:
 				await get_tree().create_timer(0.3).timeout
 		if int(carry.get(1, 0)) < 1:
 			fails.append("aufheben")
-		me.position = MILL_POS + Vector3(0, 0.5, -4)
+		me.position = station_pos.muehle + Vector3(0, 0.5, -4)
 		await get_tree().create_timer(1.2).timeout
 		if money < 6:
 			fails.append("verkaufen")
@@ -3705,13 +4686,45 @@ func _selftest() -> void:
 			req_hit_monkey(3, 0)
 		if monkeys[3].state != "ko":
 			fails.append("schleuder")
-		me.position = BUILDINGS.rad.pos + Vector3(0, 0.5, 2)
+		me.position = station_pos.rad + Vector3(0, 0.5, 2)
 		await get_tree().create_timer(0.2).timeout
 		var before := money
 		req_spin()
 		if money >= before:
 			fails.append("gluecksrad")
 		await get_tree().create_timer(3.5).timeout
+		# Version 7: Truhe, Bauen, Werkbank, Gebaeude verschieben, Basis-Stufe
+		carry[1] = 30
+		carry_val[1] = 30.0
+		me.position = station_pos.truhe + Vector3(0, 0.5, 3)
+		await get_tree().create_timer(0.2).timeout
+		req_store()
+		if wood_store != 30:
+			fails.append("truhe")
+		var bp := CENTER + Vector3(-10, 0, 12)
+		req_place(1, bp, 0.0)
+		if pieces.size() != 1 or wood_store != 24:
+			fails.append("bauen:" + can_place(1, bp))
+		req_craft("banane")
+		if wood_store != 21 or int(inv.get(1, {}).get("banane", 0)) < 1:
+			fails.append("basteln")
+		req_remove_piece(pieces.keys()[0] if not pieces.is_empty() else -1)
+		if not pieces.is_empty() or wood_store != 27:
+			fails.append("abreissen")
+		req_place(10, bp, PI / 2.0)
+		req_place(13, bp + Vector3(8, 0, 0), 0.0)
+		if pieces.size() != 0:
+			fails.append("stufe-sperre")
+		wood_store = 400
+		money = 30000
+		req_buy("basis")
+		if base_level != 2:
+			fails.append("basis")
+		req_place(10, bp, PI / 2.0)
+		var new_rad := Vector3(-13, 0, 251)
+		req_move_station("rad", new_rad, PI)
+		if station_pos.rad != new_rad:
+			fails.append("verschieben:" + can_move_station("rad", new_rad))
 		save_game()
 		var saved_money := money
 		money = 0
@@ -3719,6 +4732,8 @@ func _selftest() -> void:
 		load_game()
 		if absf(money - saved_money) > 0.5 or tool_level != 1 or t_state[idx] != 1:
 			fails.append("speichern")
+		if pieces.size() != 1 or station_pos.rad != Vector3(-13, 0, 251) or base_level != 2:
+			fails.append("speichern-basis")
 		await get_tree().create_timer(25.0).timeout  # Client-Test laufen lassen
 	else:
 		await get_tree().create_timer(20.0).timeout
@@ -3729,6 +4744,8 @@ func _selftest() -> void:
 			fails.append("client-wald")
 		if unlocked_zone != 2:
 			fails.append("client-zone")
+		if pieces.size() != 1 or base_level != 2 or station_pos.rad != Vector3(-13, 0, 251):
+			fails.append("client-basis %d %d" % [pieces.size(), base_level])
 	var alive := 0
 	for st in t_state:
 		alive += 1 if st == 0 else 0
@@ -3806,7 +4823,7 @@ func _update_helper_visuals() -> void:
 	helper_nodes.clear()
 	for i in HELPERS.size():
 		for j in int(want[i]):
-			var spot := Vector3(6.5 + j * 2.4, 0, 250.5 + i * 2.6)  # Reihen neben der Huette, im freien Camp
+			var spot := Vector3(-12.5 + j * 2.4, 0, -3.5 + i * 2.6)  # Reihen neben der Huette
 			var stump := _mesh(_cyl(0.35, 0.4, 0.5, 10), spot + Vector3(0, 0.25, -0.8), Color(0.6, 0.4, 0.2), helper_root)
 			stump.name = "stump"
 			var h := _make_helper(i)
