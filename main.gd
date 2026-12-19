@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 22  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 23  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -409,6 +409,8 @@ func _setup_input() -> void:
 	_add_keys("photo", [KEY_P])
 	_add_keys("rangliste", [KEY_L])
 	_add_keys("tut_skip", [KEY_F1])
+	_add_keys("mount", [KEY_H])
+	_add_keys("haken", [KEY_G])
 	for i in HOTBAR.size():
 		_add_keys("item%d" % (i + 1), [KEY_1 + i])
 	for pair in [["chop", MOUSE_BUTTON_LEFT], ["shoot", MOUSE_BUTTON_RIGHT], ["ping", MOUSE_BUTTON_MIDDLE]]:
@@ -525,7 +527,7 @@ func bag_cap_at(lvl: int) -> int:
 
 
 func bag_cap(peer := 0) -> int:
-	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen")
+	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen") + KAPI_BAG[kapi_lvl()]
 
 
 func bag_price() -> float:
@@ -3286,6 +3288,7 @@ Auftrag geschafft = Extra-Bonus + goldene Frucht!" % [int(ship.want), ZONES[int(
 				_lbl(overlay_body, 17).text = "Papagei Paco ist voll ausgebildet!"
 			else:
 				_shop_row("Papagei Paco Stufe %d" % (papagei_lvl() + 1), "Fliegt los und holt Holz bis 25 m weit: alle %.1f s -> %.1f s" % [parrot_interval(papagei_lvl()), parrot_interval(papagei_lvl() + 1)] if papagei_lvl() > 0 else "Ein Papagei fuer jeden im Team! Holt alle %.1f s Holz bis 25 m weit" % parrot_interval(1), papagei_price(), "papagei")
+			_fill_transport()
 			_lbl(overlay_body, 15, Color(0.8, 0.85, 0.75)).text = "Holzlaster stehen in jeder freigeschalteten Zone von selbst bereit."
 		"huette":
 			_lbl(overlay_body, 18, Color(1, 0.85, 0.3)).text = "Deine Helfer verdienen gerade %s Geld pro Sekunde (offline etwa ein Drittel davon)." % fmt(helper_income())
@@ -3310,7 +3313,7 @@ func _shop_icon(kind: String) -> String:
 		return str(WEAPONS[mini(weapon_level, WEAPONS.size() - 1)].model).to_lower()
 	if kind.begins_with("helfer"):
 		return kind
-	return {"papagei": "papagei", "bag": "st_rucksack", "mill": "st_muehle", "magnet": "st_werkstatt", "zone": "tool0", "hain": "st_huette", "fabrik": "fab_m0"}.get(kind, "")
+	return {"kapi": "st_kapi", "gleiter": "st_gleiter", "haken": "st_haken", "papagei": "papagei", "bag": "st_rucksack", "mill": "st_muehle", "magnet": "st_werkstatt", "zone": "tool0", "hain": "st_huette", "fabrik": "fab_m0"}.get(kind, "")
 
 
 func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
@@ -4512,6 +4515,11 @@ func req_buy(kind: String) -> void:
 				return
 			price = magnet_price()
 			what = "einen staerkeren Holz-Magnet"
+		"kapi", "gleiter", "haken":
+			if not _transport_can(kind):
+				return
+			price = transport_price(kind)
+			what = TRANSPORT_NAME[kind]
 		"papagei":
 			if papagei_lvl() >= PARROT_MAX:
 				return
@@ -4558,6 +4566,9 @@ func req_buy(kind: String) -> void:
 		"magnet": magnet_level += 1
 		"papagei":
 			prog.papagei = papagei_lvl() + 1
+			sync_prog.rpc(prog)
+		"kapi", "gleiter", "haken":
+			prog[kind] = int(prog.get(kind, 0)) + 1
 			sync_prog.rpc(prog)
 		"hain": hain_open = true
 		"weapon":
@@ -6793,7 +6804,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwaerts"], ["move_back", "Rueckwaerts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"]]
 var rebinding := ""
 
 
@@ -7036,6 +7047,12 @@ func _selftest() -> void:
 		inv[1].erase("tabak")
 		inv[1].erase("zigarette")
 		buffs[1].erase("zig")
+		var cap0 := bag_cap(1)  # v23: Reittier kaufen gibt Satteltaschen
+		money = transport_price("kapi") + 1.0
+		req_buy("kapi")
+		if kapi_lvl() != 1 or bag_cap(1) != cap0 + KAPI_BAG[1]:
+			fails.append("kapi")
+		prog.kapi = 0
 		unlocked_zone = uz0
 		req_skip_song()
 		await get_tree().create_timer(3.5).timeout
@@ -7365,6 +7382,21 @@ func _shot() -> void:
 				if a.begins_with("--tab="):
 					schrein_tab = int(a.split("=")[1])
 			open_overlay("schreinerei")
+	if "--transport" in args and local_player:
+		sync_team([9.0e4, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
+		prog.kapi = 2
+		prog.gleiter = 1
+		prog.haken = 1
+		local_player.position = SPAWN + Vector3(3, 0.5, -14)
+		local_player.yaw = PI * 0.85
+		local_player.pitch = -0.2
+		if "--reiten" in args:
+			local_player.toggle_ride()
+		if "--gleiten" in args:
+			local_player.position = SPAWN + Vector3(3, 14, -14)
+			local_player.set_meta("shot_glide", true)
+		if "--menu2" in args:
+			open_overlay("garage")
 	if "--geheim" in args and local_player:
 		sync_team([9.0e4, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
 		var now := Time.get_unix_time_from_system()
@@ -11066,3 +11098,47 @@ func _rausch_tick(delta: float) -> void:
 		var fwd := (-cam.global_basis.z * Vector3(1, 0, 1)).normalized() * 2.5 if cam else Vector3.ZERO
 		var col := Color(0.85, 0.6, 1.0) if b == "joint" else (Color(1, 0.85, 0.45) if b == "zigarre" else Color(0.9, 0.9, 0.9))
 		float_text(local_player.global_position + Vector3(0, 2.2, 0) + fwd, lines[randi() % lines.size()], col, 72)
+
+
+# ---------------------------------------------------------------- v23: Transport (Reittier Kapi, Gleiter, Enterhaken)
+const KAPI_MAX := 3
+const KAPI_SPEED := [1.0, 1.55, 1.85, 2.2]
+const KAPI_BAG := [0, 3, 6, 10]
+const TRANSPORT_ZONE := {"kapi": 2, "gleiter": 3, "haken": 4}
+const TRANSPORT_NAME := {"kapi": "Reittier Kapi", "gleiter": "Blaetter-Gleiter", "haken": "Enterhaken"}
+
+
+func kapi_lvl() -> int:
+	return clampi(int(prog.get("kapi", 0)), 0, KAPI_MAX)
+
+
+func has_gear(k: String) -> bool:
+	return int(prog.get(k, 0)) > 0
+
+
+func transport_price(k: String) -> float:
+	if k == "kapi":
+		return zone_price(2) * 2.0 * pow(12.0, kapi_lvl())
+	return zone_price(TRANSPORT_ZONE[k]) * 1.5
+
+
+func _transport_can(k: String) -> bool:
+	if unlocked_zone < int(TRANSPORT_ZONE[k]):
+		return false
+	return kapi_lvl() < KAPI_MAX if k == "kapi" else not has_gear(k)
+
+
+func _fill_transport() -> void:
+	var desc := {
+		"kapi": "Ein Riesen-Wasserschwein fuer jeden im Team. [H] aufsteigen: %d %% schneller, Satteltaschen +%d Holz" % [int((KAPI_SPEED[mini(kapi_lvl() + 1, KAPI_MAX)] - 1.0) * 100.0), KAPI_BAG[mini(kapi_lvl() + 1, KAPI_MAX)]],
+		"gleiter": "Im Fallen [Leertaste] halten und durch die Luft segeln. Am besten vom Ausguck oder nach dem Enterhaken!",
+		"haken": "[G] Haken auf einen Baum oder Felsen werfen und dich hinziehen lassen (40 m)",
+	}
+	for k in ["kapi", "gleiter", "haken"]:
+		if unlocked_zone < int(TRANSPORT_ZONE[k]):
+			_lbl(overlay_body, 16, Color(0.8, 0.75, 0.7)).text = "%s: ab Zone %d" % [TRANSPORT_NAME[k], TRANSPORT_ZONE[k]]
+		elif _transport_can(k):
+			var nm: String = TRANSPORT_NAME[k] + (" Stufe %d" % (kapi_lvl() + 1) if k == "kapi" else "")
+			_shop_row(nm, desc[k], transport_price(k), k)
+		else:
+			_lbl(overlay_body, 16, Color(0.7, 1.0, 0.6)).text = "%s: hast du schon!  (%s)" % [TRANSPORT_NAME[k], {"kapi": "[H]", "gleiter": "Leertaste im Fallen", "haken": "[G]"}[k]]

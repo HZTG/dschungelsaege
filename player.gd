@@ -6,6 +6,11 @@ const WALK := 6.5
 const SPRINT := 10.5
 const JUMP := 5.5
 const GRAVITY := 16.0
+const RIDE_Y := 0.72         # so viel hoeher sitzt man auf Kapi
+const GLIDE_FALL := 2.2      # m/s Sinken mit Gleiter
+const GLIDE_SPEED := 14.0
+const HOOK_RANGE := 40.0
+const HOOK_SPEED := 26.0
 const REACH := 4.5
 
 var peer_id := 1
@@ -54,6 +59,14 @@ var weak: Node3D             # leuchtender Schwachpunkt am Stamm (nur lokal)
 var weak_key := ""
 var weak_pos := Vector3.ZERO
 var chop_snd := 0.0
+var riding := false          # v23: auf Kapi
+var gliding := false
+var kapi: Node3D
+var glider: Node3D
+var hook_pos := Vector3.ZERO
+var hook_t := 0.0            # > 0: Enterhaken zieht
+var hook_cd := 0.0
+var rope: MeshInstance3D
 
 
 func is_local() -> bool:
@@ -143,6 +156,7 @@ func _ready() -> void:
 		model.add_child(l)
 		back_logs.append(l)
 
+	_build_transport()
 	crown = Node3D.new()  # Krone fuer Platz 1 der Rangliste
 	crown.position.y = 2.3
 	crown.visible = false
@@ -301,7 +315,7 @@ func toggle_view() -> void:
 	first_person = not first_person
 	spring.spring_length = 0.0 if first_person else 5.0
 	spring.position.x = 0.0 if first_person else 0.9
-	pivot.position.y = 1.65 if first_person else 2.0
+	pivot.position.y = (1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0)
 	model.visible = not first_person
 	view_pivot.visible = first_person
 
@@ -348,6 +362,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed("view"):
 		toggle_view()
+	elif event.is_action_pressed("mount"):
+		toggle_ride()
+	elif event.is_action_pressed("haken") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		fire_hook()
 	elif event.is_action_pressed("ping") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		_ping()
 
@@ -364,7 +382,7 @@ func _physics_process(delta: float) -> void:
 		send_timer -= delta
 		if send_timer <= 0.0:
 			send_timer = 0.05
-			sync_state.rpc(position, yaw, chopping, player_name, skin)
+			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding))
 	else:
 		if position.distance_to(target_pos) > 15.0:
 			position = target_pos  # nach Lag nicht ewig hinterherrutschen
@@ -404,6 +422,8 @@ func _update_visuals(delta: float) -> void:
 		shown_weapon = wl
 		for i in weapons.size():
 			weapons[i].visible = i == wl
+	var ride_y := RIDE_Y if riding else 0.0
+	_transport_visuals()
 	# Laufanimation aus der echten Bewegung (klappt auch fuer fremde Figuren)
 	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
 	last_pos = position
@@ -414,12 +434,12 @@ func _update_visuals(delta: float) -> void:
 		leg_l.rotation.x = s * 0.8
 		leg_r.rotation.x = -s * 0.8
 		arm_l.rotation.x = -s * 0.7
-		model.position.y = absf(sin(walk_t)) * 0.08  # huepfen
+		model.position.y = ride_y + absf(sin(walk_t)) * (0.16 if riding else 0.08)  # huepfen (auf Kapi: galoppieren)
 	else:
 		leg_l.rotation.x = lerpf(leg_l.rotation.x, 0.0, k)
 		leg_r.rotation.x = lerpf(leg_r.rotation.x, 0.0, k)
 		arm_l.rotation.x = lerpf(arm_l.rotation.x, 0.0, k)
-		model.position.y = lerpf(model.position.y, 0.0, k)
+		model.position.y = lerpf(model.position.y, ride_y, k)
 	if chopping:
 		swing += delta * (25.0 if has_saw else 12.0)
 		arm_r.rotation.x = (1.2 + sin(swing * 2.0) * 0.08) if has_saw else (0.4 + absf(sin(swing)) * 1.9)
@@ -433,6 +453,13 @@ func _update_visuals(delta: float) -> void:
 			view_pivot.rotation.x = lerpf(view_pivot.rotation.x, 0.15, k)
 		view_pivot.position.y = -0.42 + (sin(walk_t * 2.0) * 0.015 if moved > 0.5 else 0.0)
 		view_pivot.position.x = 0.38 + (randf_range(-0.01, 0.01) if chopping and has_saw else 0.0)  # Kettensaege vibriert
+	if riding:  # sitzen: Beine nach vorn
+		leg_l.rotation.x = -1.25
+		leg_r.rotation.x = -1.25
+		kapi.position.y = model.position.y - RIDE_Y
+	if gliding:  # Arme hoch an den Gleiter
+		arm_l.rotation.x = PI
+		arm_r.rotation.x = PI
 	var n: int = main.carry.get(peer_id, 0)
 	for i in back_logs.size():
 		back_logs[i].visible = i < n
@@ -448,15 +475,33 @@ func _local_move(delta: float) -> void:
 	var speed := SPRINT if Input.is_action_pressed("sprint") else WALK
 	if main.has_buff("speed"):
 		speed *= 1.6  # Kokosnuss
+	if riding:
+		speed *= main.KAPI_SPEED[main.kapi_lvl()]
 	speed *= 1.0 + 0.04 * main.u("laufen") + 0.03 * main.ps(peer_id, "tempo")
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
-	if is_on_floor():
+	gliding = false
+	if hook_t > 0.0:  # Enterhaken zieht dich hin
+		hook_t -= delta
+		var to := hook_pos - global_position
+		velocity = to.normalized() * HOOK_SPEED
+		if to.length() < 1.6 or hook_t <= 0.0:
+			hook_t = 0.0
+			velocity = Vector3(velocity.x * 0.3, 3.0, velocity.z * 0.3)
+	elif is_on_floor():
 		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung"))
+			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * (1.25 if riding else 1.0)
 	else:
 		velocity.y -= GRAVITY * delta
+		if main.has_gear("gleiter") and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or has_meta("shot_glide")):
+			gliding = true
+			velocity.y = maxf(velocity.y, -GLIDE_FALL)
+			var fwd := Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)
+			velocity.x = velocity.x * 0.5 + fwd.x * GLIDE_SPEED * 0.5
+			velocity.z = velocity.z * 0.5 + fwd.z * GLIDE_SPEED * 0.5
+	hook_cd = maxf(0.0, hook_cd - delta)
 	move_and_slide()
+	_rope_tick()
 	pivot.rotation = Vector3(pitch, yaw, 0)
 	if position.y < -20.0:
 		position = main.SPAWN
@@ -588,11 +633,98 @@ func _local_shoot(delta: float) -> void:
 
 
 @rpc("any_peer", "unreliable_ordered")
-func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int) -> void:
+func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: int) -> void:
 	if multiplayer.get_remote_sender_id() != peer_id:
 		return  # niemand darf fremde Figuren bewegen
+	riding = fx & 1 != 0
+	gliding = fx & 2 != 0
 	target_pos = p
 	target_yaw = y
 	chopping = chop
 	player_name = pname.left(20)
 	_apply_skin(sk)
+
+
+# ---------------------------------------------------------------- v23: Reittier, Gleiter, Enterhaken
+
+func _build_transport() -> void:
+	kapi = MeshInstance3D.new()
+	kapi.mesh = main.glb_mesh("res://models/transport.glb", "Kapi")  # art/transport.py
+	kapi.visible = false
+	add_child(kapi)
+	glider = MeshInstance3D.new()
+	glider.mesh = main.glb_mesh("res://models/transport.glb", "Gleiter")
+	glider.position = Vector3(0, 2.55, 0)
+	glider.visible = false
+	model.add_child(glider)
+
+
+func _transport_visuals() -> void:
+	kapi.visible = riding
+	kapi.rotation.y = yaw
+	glider.visible = gliding
+
+
+func toggle_ride() -> void:
+	if main.kapi_lvl() <= 0:
+		main.notify_local("Noch kein Reittier. Kapi gibt es in der Werkstatt (ab Zone 2).")
+		return
+	riding = not riding
+	pivot.position.y = (1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0)
+	main.play_sfx("pop", null, -4.0, 0.6 if riding else 0.9)
+	if riding:
+		main.float_text(global_position + Vector3(0, 2.8, 0), "Hue, Kapi!", Color(1, 0.85, 0.4), 70)
+
+
+func fire_hook() -> void:
+	if not main.has_gear("haken"):
+		main.notify_local("Den Enterhaken gibt es in der Werkstatt (ab Zone 4).")
+		return
+	if hook_cd > 0.0 or hook_t > 0.0:
+		return
+	var hit := _aim(HOOK_RANGE)
+	if hit.is_empty():
+		main.notify_local("Zu weit weg fuer den Haken.")
+		return
+	riding = false
+	pivot.position.y = 1.65 if first_person else 2.0
+	hook_pos = hit.position
+	hook_t = HOOK_RANGE / HOOK_SPEED + 0.4
+	hook_cd = 1.2
+	main.play_sfx("pop", null, -2.0, 1.6)
+
+
+func _rope_tick() -> void:
+	if hook_t <= 0.0:
+		if rope:
+			rope.visible = false
+			rope.get_meta("hk").visible = false
+		return
+	if rope == null:
+		rope = MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.03
+		cm.bottom_radius = 0.03
+		cm.height = 1.0
+		cm.radial_segments = 5
+		rope.mesh = cm
+		rope.material_override = main._mat(Color(0.78, 0.66, 0.42))
+		rope.top_level = true
+		add_child(rope)
+		var hk := MeshInstance3D.new()
+		hk.mesh = main.glb_mesh("res://models/transport.glb", "Haken")
+		hk.top_level = true
+		add_child(hk)
+		rope.set_meta("hk", hk)
+	rope.visible = true
+	var a := global_position + Vector3(0, 1.3, 0)
+	var d := hook_pos - a
+	if d.length() < 0.1:
+		return
+	var dir := d.normalized()
+	var up := Vector3.UP if absf(dir.y) < 0.99 else Vector3.RIGHT
+	rope.global_transform = Transform3D(Basis.looking_at(dir, up) * Basis(Vector3.RIGHT, PI / 2), a + d * 0.5)
+	rope.scale = Vector3(1, d.length(), 1)
+	var hk: MeshInstance3D = rope.get_meta("hk")
+	hk.global_position = hook_pos
+	hk.visible = true
