@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 18  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 19  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -109,6 +109,7 @@ const BUILDINGS := {
 	"altar": {"name": "Ur-Altar", "pos": Vector3(-16, 0, 247)},
 	"teich": {"name": "Angelteich", "pos": Vector3(7, 0, 247)},
 	"erfinder": {"name": "Erfinder-Werkstatt", "pos": Vector3(-27, 0, 269)},
+	"schreinerei": {"name": "Schreinerei", "pos": Vector3(29, 0, 263)},
 }
 # Idle-Helfer: verdienen automatisch Geld pro Sekunde (auch offline, halb so viel)
 const HELPERS := [
@@ -152,6 +153,15 @@ const ITEMS := {
 	"goldfisch": {"name": "Goldfisch", "color": Color(1, 0.75, 0.15), "sell": 2500, "use": ""},
 	"stiefel": {"name": "Alter Stiefel", "color": Color(0.4, 0.26, 0.15), "sell": 1, "use": ""},
 	"grillfisch": {"name": "Grillfisch", "color": Color(0.75, 0.48, 0.22), "sell": 150, "use": "Holz bringt 30% mehr Geld (90 s)"},
+	# v19 Schreinerei: Wert = Staemme x 6 x Bonus (lohnt sich mehr als rohes Holz, am meisten ueber Auftraege)
+	"stuhl": {"name": "Stuhl", "color": Color(0.78, 0.56, 0.33), "sell": 50, "use": ""},
+	"kohle": {"name": "Holzkohle", "color": Color(0.15, 0.15, 0.15), "sell": 36, "use": ""},
+	"tisch": {"name": "Tisch", "color": Color(0.78, 0.56, 0.33), "sell": 108, "use": ""},
+	"karte": {"name": "Schatzkarte", "color": Color(0.93, 0.86, 0.68), "sell": 150, "use": "Zeigt den Weg zum naechsten Schatz"},
+	"schrank": {"name": "Schrank", "color": Color(0.6, 0.4, 0.22), "sell": 240, "use": ""},
+	"pferd": {"name": "Schaukelpferd", "color": Color(0.78, 0.56, 0.33), "sell": 357, "use": ""},
+	"boot": {"name": "Holzboot", "color": Color(0.6, 0.4, 0.22), "sell": 648, "use": ""},
+	"thron": {"name": "Holz-Thron", "color": Color(1, 0.75, 0.2), "sell": 1800, "use": ""},
 }
 const HOTBAR := ["kokos", "melone", "banane", "grillfisch", "gold"]  # Tasten 1-5: sofort essen
 const SKINS := [
@@ -2035,6 +2045,7 @@ func _build_camp() -> void:
 	_juke_setup()
 	_build_altar(camp)
 	_build_teich(camp)
+	_build_schreinerei(camp)
 	var est := _station("erfinder", camp)
 	_dress(est, "Erfinder", [], "res://models/erfinder.glb")  # art/erfinder.py
 	var col := StaticBody3D.new()
@@ -3156,6 +3167,9 @@ func _fill_overlay_inner() -> void:
 		return
 	if overlay_kind == "fritz":
 		_fill_fritz()
+		return
+	if overlay_kind == "schreinerei":
+		_fill_schreinerei()
 		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
 	overlay_title.text = b.name.to_upper() + "      Team-Geld: " + fmt(money)
@@ -4357,6 +4371,10 @@ func req_item(item: String, action: String) -> void:
 		var now := Time.get_ticks_msec() / 1000.0
 		if not buffs.has(sender):
 			buffs[sender] = {}
+		if item == "karte":
+			_use_map(sender)
+			_send_inv(sender)
+			return
 		match item:
 			"kokos":
 				buffs[sender]["speed"] = now + 60.0 * (1.0 + 0.15 * u("fruchtzeit"))
@@ -4916,8 +4934,8 @@ func load_game() -> void:
 	tracked_money = money
 	prog = _prog_default()
 	if typeof(data.get("prog")) == TYPE_DICTIONARY:
-		for k in prog:
-			if typeof(data.prog.get(k)) == typeof(prog[k]):
+		for k in data.prog:  # v19-Fix: auch Level, Upgrades, Lieblingsaxt usw. laden (vorher gingen sie verloren)
+			if not prog.has(k) or typeof(data.prog[k]) == typeof(prog[k]):
 				prog[k] = data.prog[k]
 	if typeof(data.get("stations")) == TYPE_DICTIONARY:
 		sync_stations(data.stations)
@@ -6915,6 +6933,17 @@ func _selftest() -> void:
 		req_spin()
 		if money >= before:
 			fails.append("gluecksrad")
+		wood_store = 40  # v19: Schreinerei + Auftrag
+		req_moebel("stuhl")
+		if wood_store != 34 or int(inv.get(1, {}).get("stuhl", 0)) < 1:
+			fails.append("moebel")
+		_ensure_orders()
+		prog.orders[0] = {"k": 0, "i": "stuhl", "n": 1, "got": 0, "big": false}
+		var mo := money
+		req_deliver(0)
+		if money <= mo or int(prog.get("kunden", {}).get("0", 0)) != 1 or prog.orders.size() != 4:
+			fails.append("auftrag")
+		wood_store = 0
 		req_song("Test", juke.text_notes("C4 D4 E4", 120))  # v18: Wunschlied startet sofort
 		if not juke.playing or juke.title != "Test":
 			fails.append("fritz-lied")
@@ -7209,6 +7238,22 @@ func _shot() -> void:
 		for i in t_pos.size():  # Sicht freiraeumen
 			if tree_pos(i).distance_to(mega_pos()) < 60.0:
 				t_state[i] = 2
+	if "--schrein" in args and local_player:
+		sync_team([2.5e5, 12, 8, 6, 3, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
+		prog.schrein = 3
+		prog.kunden = {"0": 4, "2": 1}
+		_ensure_orders()
+		for it in ["stuhl", "tisch", "schrank", "pferd"]:
+			_give(1, it, 2)
+		var sp: Vector3 = station_pos.schreinerei
+		local_player.position = sp + Vector3(1.5, 0.5, -10)
+		local_player.yaw = PI
+		local_player.pitch = -0.12
+		if "--menu2" in args:
+			for a in args:
+				if a.begins_with("--tab="):
+					schrein_tab = int(a.split("=")[1])
+			open_overlay("schreinerei")
 	if "--fritz" in args and local_player:
 		var ff := sloth.global_basis * Vector3(0, 0, -1)
 		local_player.position = sloth.global_position + ff * 3.6 + Vector3(0, 0.5, 0)
@@ -7517,6 +7562,7 @@ func _prog_day_check() -> void:
 	if prog.qday != today:
 		prog.qday = today
 		prog.quests = _new_quests()
+	_ensure_orders()
 	if prog.lday != today:
 		var yesterday := Time.get_date_string_from_unix_time(Time.get_unix_time_from_system() - 86400)
 		prog.streak = (int(prog.streak) + 1) if prog.lday == yesterday else 1
@@ -8508,11 +8554,12 @@ const OVERLAY_HELP := {
 	"teich": "Angeln: warte bis der Fisch beisst, dann klicken.",
 	"erfinder": "Dauerhafte Upgrades fuers ganze Team. Oben Kategorien waehlen, dann auf Kaufen.",
 	"fabrik": "Die Fabrik macht aus Holz wertvollere Sachen. Holz in den Trichter, Ware kommt hinten raus.",
+	"schreinerei": "Bau Moebel aus dem Holz im Holzlager. Verkaufen bringt mehr als rohes Holz, Auftraege von Kunden noch viel mehr.",
 	"fritz": "Wuensch dir ein Lied! Fritz spielt es fuer alle. Solange Musik laeuft: +10 % Geld fuers ganze Team.",
 	"inventar": "",
 	"einstellungen": "",
 }
-const OVERLAY_ICONS := {"fritz": "faultier", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "st_truhe", "einstellungen": "st_werkbank", "erfinder": "st_erfinder"}
 var shot_freeze := false
 var hud_coin: TextureRect
@@ -9987,3 +10034,260 @@ func play_radio(f: String, by: String) -> void:
 		notify_local("%s spielt %s im Radio. Leg die Datei in deinen Lieder-Ordner, dann hoerst du mit." % [by, f])
 	if overlay_kind == "fritz":
 		_fill_overlay()
+
+
+# ---------------------------------------------------------------- v19: Schreinerei, Auftraege, Stammkunden
+const MOEBEL := {  # Gegenstand: [Staemme aus dem Holzlager, ab Werkstatt-Stufe]
+	"stuhl": [6, 1], "kohle": [5, 1], "tisch": [12, 1], "karte": [20, 2],
+	"schrank": [25, 2], "pferd": [35, 3], "boot": [60, 4], "thron": [150, 5],
+}
+const SCHREIN_MAX := 5
+const KUNDEN := [
+	{"n": "Oma Erna", "like": ["stuhl", "tisch", "pferd"], "c": Color(0.9, 0.6, 0.7)},
+	{"n": "Kapitaen Krumm", "like": ["boot", "kohle", "karte"], "c": Color(0.3, 0.5, 0.9)},
+	{"n": "Baron von Ast", "like": ["thron", "schrank", "tisch"], "c": Color(0.8, 0.65, 0.2)},
+	{"n": "Lehrerin Lotte", "like": ["stuhl", "tisch", "karte"], "c": Color(0.5, 0.8, 0.4)},
+	{"n": "Zirkus Zappo", "like": ["pferd", "boot", "kohle"], "c": Color(0.95, 0.35, 0.25)},
+	{"n": "Schmied Bruno", "like": ["kohle", "schrank", "stuhl"], "c": Color(0.55, 0.55, 0.6)},
+]
+var schrein_tab := 0
+
+
+func _build_schreinerei(camp: Node3D) -> void:
+	var st := _station("schreinerei", camp)
+	_dress(st, "Schreinerei", [], "res://models/schreinerei.glb")  # art/schreinerei.py
+	var col := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(6.2, 3.6, 0.6)  # nur die Rueckwand: vorne kann man reinlaufen
+	cs.shape = bs
+	cs.position = Vector3(0, 1.8, 2.0)
+	col.add_child(cs)
+	st.add_child(col)
+
+
+func schrein_lvl() -> int:
+	return clampi(int(prog.get("schrein", 1)), 1, SCHREIN_MAX)
+
+
+func schrein_price() -> float:
+	return 4000.0 * pow(9.0, schrein_lvl() - 1)
+
+
+func kunde_lvl(k: int) -> int:
+	return int(sqrt(float(prog.get("kunden", {}).get(str(k), 0))))
+
+
+func order_reward(o: Dictionary) -> float:
+	var m := (3.5 if o.get("big", false) else 2.2) * (1.0 + 0.1 * kunde_lvl(int(o.k)))
+	return float(o.n) * item_value(o.i) * m
+
+
+## Host: immer 3 normale Auftraege + 1 Grossauftrag offen halten
+func _ensure_orders() -> void:
+	if not multiplayer.is_server():
+		return
+	if typeof(prog.get("orders")) != TYPE_ARRAY:
+		prog.orders = []
+	var big := false
+	for o in prog.orders:
+		big = big or o.get("big", false)
+	while prog.orders.size() < 4 or not big:
+		var o := _new_order(not big)
+		prog.orders.append(o)
+		big = big or o.big
+
+
+func _new_order(big: bool) -> Dictionary:
+	var free := []  # moeglichst verschiedene Kunden am Brett
+	for i in KUNDEN.size():
+		if not prog.get("orders", []).any(func(o): return int(o.k) == i):
+			free.append(i)
+	var k: int = free[randi() % free.size()] if not free.is_empty() else randi() % KUNDEN.size()
+	var opts := []
+	for it in KUNDEN[k].like:
+		if MOEBEL[it][1] <= schrein_lvl():
+			opts.append(it)
+	if opts.is_empty():
+		opts = ["stuhl"]
+	var it: String = opts[randi() % opts.size()]
+	var n := randi_range(1, 3) + schrein_lvl() / 2
+	if big:
+		n *= 4
+	return {"k": k, "i": it, "n": n, "got": 0, "big": big}
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_moebel(item: String) -> void:
+	if not multiplayer.is_server() or not MOEBEL.has(item):
+		return
+	var sender := _sender()
+	if MOEBEL[item][1] > schrein_lvl():
+		return
+	var cost: int = MOEBEL[item][0]
+	if wood_store < cost:
+		_tell(sender, "Zu wenig Holz im Holzlager (%d / %d). Staemme mit [E] ins Lager legen." % [wood_store, cost])
+		return
+	wood_store -= cost
+	_give(sender, item, 1)
+	_send_team(0, "")
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_deliver(oi: int) -> void:
+	if not multiplayer.is_server():
+		return
+	_ensure_orders()
+	if oi < 0 or oi >= prog.orders.size():
+		return
+	var sender := _sender()
+	var o: Dictionary = prog.orders[oi]
+	var have := int(inv.get(sender, {}).get(o.i, 0))
+	var give := mini(have, int(o.n) - int(o.got))
+	if give <= 0:
+		_tell(sender, "Du hast kein %s dabei." % ITEMS[o.i].name)
+		return
+	inv[sender][o.i] = have - give
+	_send_inv(sender)
+	o.got = int(o.got) + give
+	if int(o.got) >= int(o.n):
+		var r := order_reward(o)
+		money += r
+		var ks := str(o.k)
+		if typeof(prog.get("kunden")) != TYPE_DICTIONARY:
+			prog.kunden = {}
+		var before := kunde_lvl(int(o.k))
+		prog.kunden[ks] = int(prog.kunden.get(ks, 0)) + 1
+		var msg := "%s hat %s Auftrag erfuellt: +%s!" % [_pname(sender), KUNDEN[o.k].n, fmt(r)]
+		if kunde_lvl(int(o.k)) > before:
+			msg += "  %s ist jetzt Stammkunde Stufe %d (+10 %% Belohnung)." % [KUNDEN[o.k].n, kunde_lvl(int(o.k))]
+		prog.orders.remove_at(oi)
+		_ensure_orders()
+		_send_team(0, msg)
+		play_fanfare.rpc()
+	sync_prog.rpc(prog)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_schrein_up() -> void:
+	if not multiplayer.is_server() or schrein_lvl() >= SCHREIN_MAX:
+		return
+	var price := schrein_price()
+	if money < price:
+		_tell(_sender(), "Zu wenig Geld.")
+		return
+	money -= price
+	prog.schrein = schrein_lvl() + 1
+	_ensure_orders()
+	_send_team(0, "Schreinerei ist jetzt Stufe %d! Neue Moebel freigeschaltet." % schrein_lvl())
+	sync_prog.rpc(prog)
+
+
+## Schatzkarte: zeigt dem Spieler den naechsten vollen Tempel oder Spezialbaum
+func _use_map(peer: int) -> void:
+	var p := _player(peer)
+	if p == null:
+		return
+	var pp: Vector3 = p.global_position
+	var best := Vector3.INF
+	var what := ""
+	for i in TEMPLES.size():
+		if temple_ready[i] and pp.distance_to(TEMPLES[i]) < pp.distance_to(best):
+			best = TEMPLES[i]
+			what = "Tempel-Schatz"
+	for id in specials:
+		var sp: Vector3 = specials[id].node.global_position
+		if pp.distance_to(sp) < pp.distance_to(best):
+			best = sp
+			what = "besonderer Baum"
+	if what == "":
+		_tell(peer, "Die Karte ist leer... gerade gibt es keinen Schatz. Probier es spaeter!")
+		_give(peer, "karte", 1)
+		return
+	req_ping.rpc_id(peer, best, "SCHATZ: " + what)
+	_tell(peer, "Die Karte zeigt: %s, %d m entfernt. Folge dem gelben Punkt!" % [what, int(pp.distance_to(best))])
+
+
+func _fill_schreinerei() -> void:
+	overlay_title.text = "SCHREINEREI  Stufe %d" % schrein_lvl()
+	var top := _row(overlay_body)
+	var wl := _lbl(top, 20, Color(1, 0.85, 0.3))
+	wl.text = "Holz im Lager: %d" % wood_store
+	wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for i in 2:
+		var tb := _btn(top, ["Moebel bauen", "Auftraege"][i], true, func():
+			schrein_tab = i
+			_fill_overlay())
+		tb.theme_type_variation = "TabButton"
+		tb.toggle_mode = true
+		tb.button_pressed = schrein_tab == i
+		tb.custom_minimum_size = Vector2(190, 44)
+	if schrein_tab == 0:
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 8)
+		overlay_body.add_child(grid)
+		for it in MOEBEL:
+			var item: String = it
+			var locked: bool = MOEBEL[item][1] > schrein_lvl()
+			var c := _card(grid, "card_off" if locked else "card")
+			c.custom_minimum_size = Vector2(390, 0)
+			var r := _row(c)
+			_item_icon(r, item, 52)
+			var l := _lbl(r, 16, Color(0.3, 0.18, 0.08))
+			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			if locked:
+				l.text = "%s\nab Schreinerei Stufe %d" % [ITEMS[item].name, MOEBEL[item][1]]
+			else:
+				l.text = "%s   %d Holz\nWert %s%s" % [ITEMS[item].name, MOEBEL[item][0], fmt(item_value(item)), ("\n" + ITEMS[item].use) if ITEMS[item].use != "" else ""]
+				_btn(r, "Bauen", wood_store >= MOEBEL[item][0], func(): req_moebel.rpc_id(1, item)).custom_minimum_size = Vector2(100, 0)
+		if schrein_lvl() < SCHREIN_MAX:
+			var up := _card(overlay_body)
+			var ur := _row(up)
+			var ul := _lbl(ur, 17, Color(0.3, 0.18, 0.08))
+			ul.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ul.text = "Werkstatt ausbauen auf Stufe %d\nNeue Moebel und groessere Auftraege" % (schrein_lvl() + 1)
+			_btn(ur, "Ausbauen\n%s" % fmt(schrein_price()), money >= schrein_price(), func(): req_schrein_up.rpc_id(1))
+		var hint := _lbl(overlay_body, 15, Color(0.85, 0.85, 0.78))
+		hint.text = "Moebel landen im Rucksack. Verkaufen kannst du sie im Rucksack-Menue (Tab), mehr Geld gibt es fuer Auftraege."
+		return
+	var orders: Array = prog.get("orders", [])
+	if orders.is_empty():
+		_lbl(overlay_body, 18, Color(1, 0.9, 0.62)).text = "Gleich kommen neue Auftraege ..."
+		if multiplayer.is_server():
+			_ensure_orders()
+			sync_prog.rpc(prog)
+		return
+	for oi in orders.size():
+		var o: Dictionary = orders[oi]
+		var k: int = int(o.k)
+		var c := _card(overlay_body, "card")
+		var r := _row(c)
+		_item_icon(r, o.i, 60)
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(v)
+		var head := _lbl(v, 19, Color(0.3, 0.18, 0.08))
+		head.text = ("GROSSAUFTRAG  " if o.get("big", false) else "") + "%s  (Stammkunde Stufe %d)" % [KUNDEN[k].n, kunde_lvl(k)]
+		if font_bold:
+			head.add_theme_font_override("font", font_bold)
+		var have := int(my_inv.get(o.i, 0))
+		_lbl(v, 16, Color(0.35, 0.22, 0.1)).text = "Will: %d x %s   (geliefert %d, du hast %d)" % [int(o.n), ITEMS[o.i].name, int(o.got), have]
+		var bar := ProgressBar.new()
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 16)
+		bar.max_value = float(o.n)
+		bar.value = float(o.got)
+		v.add_child(bar)
+		_btn(r, "Liefern\n+%s" % fmt(order_reward(o)), have > 0, func(): req_deliver.rpc_id(1, oi)).custom_minimum_size = Vector2(150, 0)
+	_lbl(overlay_body, 15, Color(0.85, 0.85, 0.78)).text = "Alle koennen bei einem Auftrag mitliefern. Jeder erfuellte Auftrag macht den Kunden treuer (+10 % pro Stammkunden-Stufe)."
+
+
+func _item_icon(parent: Node, item: String, sz := 44) -> void:
+	var ic := TextureRect.new()
+	ic.texture = icon_tex("item_" + item)
+	ic.custom_minimum_size = Vector2(sz, sz)
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	parent.add_child(ic)
