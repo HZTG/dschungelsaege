@@ -61,6 +61,7 @@ var finished := false
 var quality := 0.0
 var flash := 0.0
 var bits: Array = []      # feste Zufallspositionen fuer Knospen/Kruemel
+var three_d := false      # v34: Tisch, Haende und Schale kommen als 3D-Ego-Ansicht von roll3d.gd
 
 
 func start(r: String, f: Font, sound: Callable) -> void:
@@ -78,6 +79,16 @@ func start(r: String, f: Font, sound: Callable) -> void:
 		paper_k = 1.0
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+
+
+## v34: 3D-Ego-Ansicht direkt unter diese Steuerung legen (gleiche Bildschirm-Positionen fuer Klicks)
+func add_3d(m: Node) -> void:
+	var v: SubViewportContainer = load("res://roll3d.gd").new()
+	get_parent().add_child(v)
+	get_parent().move_child(v, get_index())
+	v.setup(m, self)
+	tree_exiting.connect(v.queue_free)
+	three_d = true
 
 
 func step() -> String:
@@ -297,6 +308,9 @@ func _roll_tick() -> void:
 
 func _draw() -> void:
 	var c := _c()
+	if three_d:
+		_draw_ui(c)
+		return
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.02, 0.08, 0.86))
 	var tb := Rect2(c - Vector2(520, 300), Vector2(1040, 640))
 	for i in 16:  # Brett aus Planken
@@ -330,6 +344,21 @@ func _draw() -> void:
 		_hand(mouse, false)
 	if finished:
 		_draw_result(c)
+	if flash > 0.0:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.9, 1.0, flash * 0.35))
+
+
+func _draw_ui(c: Vector2) -> void:  # nur Texte und Anzeigen ueber der 3D-Ansicht
+	draw_rect(Rect2(Vector2(0, c.y - 300), Vector2(size.x, 190)), Color(0.05, 0.02, 0.08, 0.55))
+	_draw_header(c)
+	if step() in ["lick", "band"]:
+		_draw_needle(c + Vector2(40, 200))
+	if step() in ["grind", "tip", "wrap", "fill", "roll"]:
+		_bar(c + Vector2(-150, 255), 300.0, prog)
+	if step() == "stack":
+		_text(bowl() + Vector2(0, 140), "Tabakblaetter", 20, Color(1, 0.9, 0.7))
+	if finished:
+		_draw_result(c + Vector2(0, -40))
 	if flash > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 0.9, 1.0, flash * 0.35))
 

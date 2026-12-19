@@ -111,7 +111,7 @@ const BUILDINGS := {
 	"erfinder": {"name": "Erfinder-Werkstatt", "pos": Vector3(-27, 0, 269)},
 	"schreinerei": {"name": "Schreinerei", "pos": Vector3(29, 0, 263)},
 }
-# Idle-Helfer: verdienen automatisch Geld pro Sekunde (auch offline, halb so viel)
+# Helfer: kleiner Bonus pro Sekunde (offline nur mit Talent)
 const HELPERS := [
 	{"name": "Holzfaeller-Lehrling", "price": 150.0, "rate": 1.0, "color": Color(0.9, 0.3, 0.3)},
 	{"name": "Fleissiger Biber", "price": 2000.0, "rate": 10.0, "color": Color(0.55, 0.35, 0.18)},
@@ -123,7 +123,7 @@ const HELPERS := [
 	{"name": "Drohnen-Schwarm", "price": 60000000000.0, "rate": 30000000.0, "color": Color(0.2, 1.0, 1.0)},
 ]
 const OFFLINE_MAX := 8.0 * 3600.0
-const HELPER_NERF := 0.3  # v17 (Adrian): Helfer "wirklich zu stark" -> 30 % Verdienst, teurer pro Stueck
+const HELPER_NERF := 0.08  # v34 (Adrian): Helfer immer noch "zu doll", Idle soll nur noch ein kleiner Bonus sein
 var inv_tab := 0
 var overlay_layer: Control
 var overlay_help: Label
@@ -171,6 +171,11 @@ const ITEMS := {
 	"kiste": {"name": "Holzkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
 	"seite": {"name": "Tagebuch-Seite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
 	"goldpilz": {"name": "Goldpilz", "color": Color(1.0, 0.75, 0.15), "sell": 900, "use": "30 s DOPPELTES GELD fuers Team"},
+	# v34 Hexenkessel: Traenke halten lange, Feuerwerk ist reine Show (und manchmal ein Knaller in der Hand)
+	"trank_kraft": {"name": "Kraft-Trank", "color": Color(0.95, 0.15, 0.12), "sell": 260, "use": "Doppelt so stark hacken (8 min)"},
+	"trank_flink": {"name": "Flink-Trank", "color": Color(0.2, 0.85, 1.0), "sell": 220, "use": "Schneller laufen (8 min)"},
+	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 420, "use": "Holz bringt 30% mehr Geld (10 min)"},
+	"feuerwerk": {"name": "Riesen-Rakete", "color": Color(0.9, 0.15, 0.12), "sell": 150, "use": "Riesiges Feuerwerk fuer alle! (selten knallt es in der Hand)"},
 }
 const HOTBAR := ["kokos", "melone", "banane", "grillfisch", "gold"]  # Tasten 1-5: sofort essen
 const SKINS := [
@@ -3344,7 +3349,7 @@ Auftrag geschafft = Extra-Bonus + goldene Frucht!" % [int(ship.want), ZONES[int(
 			_fill_transport()
 			_lbl(overlay_body, 15, Color(0.8, 0.85, 0.75)).text = "Holzlaster stehen in jeder freigeschalteten Zone von selbst bereit."
 		"huette":
-			_lbl(overlay_body, 18, Color(1, 0.85, 0.3)).text = "Deine Helfer verdienen gerade %s Geld pro Sekunde (offline etwa ein Drittel davon)." % fmt(helper_income())
+			_lbl(overlay_body, 18, Color(1, 0.85, 0.3)).text = "Deine Helfer verdienen gerade %s Geld pro Sekunde (offline nur mit dem Talent Nachtschicht)." % fmt(helper_income())
 			for i in HELPERS.size():
 				var h: Dictionary = HELPERS[i]
 				_shop_row("%s  (hast du: %d)" % [h.name, int(helpers[i])], "+%s Geld pro Sekunde" % fmt(h.rate * helper_mult()), helper_price(i), "helfer%d" % i)
@@ -4534,6 +4539,12 @@ func req_item(item: String, action: String) -> void:
 			"zigarette", "joint", "zigarre":
 				buffs[sender][RAUCH[item].buff] = now + float(RAUCH[item].dur)
 				smoke_fx.rpc(sender, item)
+			"trank_kraft", "trank_flink", "trank_glueck":
+				var bb: String = MIX[item].buff
+				buffs[sender][bb] = maxf(float(buffs[sender].get(bb, 0.0)), now + float(MIX[item].dur))
+				potion_fx.rpc(sender, item)
+			"feuerwerk":
+				firework_fx.rpc(sender, randf() < 0.03)
 			"gold":
 				double_until = 60.0
 				_send_team(0, "%s hat eine Goldene Frucht gegessen: 60 s DOPPELTES GELD fuer alle!" % _pname(sender))
@@ -5117,7 +5128,7 @@ func load_game() -> void:
 				_set_tree_visual(i)
 	# Offline-Verdienst: Helfer haben weitergearbeitet (halbe Rate, max. 8 Stunden)
 	var away := clampf(Time.get_unix_time_from_system() - float(data.get("time", 0.0)), 0.0, OFFLINE_MAX)
-	var earned := helper_income() * away * minf(1.0, 0.3 + 0.1 * tal("offline") + 0.05 * u("offline"))
+	var earned := helper_income() * away * minf(1.0, 0.1 * tal("offline") + 0.05 * u("offline"))  # v34: ohne Talent kein Offline-Verdienst
 	if earned >= 1.0 and float(data.get("time", 0.0)) > 0.0:
 		money += earned
 		notify_local("Deine Helfer haben in %d Minuten %s Geld verdient!" % [int(away / 60.0), fmt(earned)])
@@ -7649,6 +7660,9 @@ func _shot() -> void:
 				local_player.pitch = -0.35
 			if a.begins_with("--tab="):
 				geheim_tab = int(a.split("=")[1])
+				for it in ["melone", "kokos", "pilz", "kohle", "grillfisch"]:
+					_give(1, it, 3)
+				_give(1, "trank_kraft", 1)
 				open_overlay("geheim")
 			if a.begins_with("--dreh="):
 				open_overlay("geheim")
@@ -7841,6 +7855,15 @@ func _shot() -> void:
 	if local_player:
 		build_all_near(local_player.global_position)
 	await get_tree().create_timer(2.5).timeout
+	for a in args:
+		if a.begins_with("--feuer=") and local_player:  # v34: Rakete zuenden, Bild T Sekunden danach
+			local_player.pitch = 0.35
+			var fwt := float(a.split("=")[1])
+			_firework_launch(local_player.global_position - local_player.global_basis.z * 70.0)
+			await get_tree().create_timer(maxf(0.0, fwt - 0.2)).timeout
+		if a == "--knall" and local_player:
+			firework_fx(1, true)
+			await get_tree().create_timer(0.35).timeout
 	if "--toasts" in args:
 		notify_local("Freund hat 12 Stämme verkauft: +340 Geld")
 		notify_local("Ein Affe klaut Holz am Lager!")
@@ -11101,6 +11124,7 @@ func _geheim_roll(recipe: String) -> void:
 	roll_ui = load("res://roll.gd").new()
 	ui_root.add_child(roll_ui)
 	roll_ui.start(recipe, font_bold, func(n): play_sfx(n, null, -6.0, randf_range(0.9, 1.2)))
+	roll_ui.add_3d(self)  # v34: Ego-Ansicht mit echten Haenden
 	roll_ui.done.connect(func(r, q):
 		req_roll.rpc_id(1, r, q)
 		_close_roll())
@@ -11120,8 +11144,8 @@ func _fill_geheim() -> void:
 	var wl := _lbl(top, 19, Color(0.85, 0.65, 1.0))
 	wl.text = "Dabei: %d Tabak, %d Gras" % [int(my_inv.get("tabak", 0)), int(my_inv.get("gras", 0))]
 	wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for i in 2:
-		var tb := _btn(top, ["Pflanzen", "Drehtisch"][i], true, func():
+	for i in 3:
+		var tb := _btn(top, ["Pflanzen", "Drehtisch", "Hexenkessel"][i], true, func():
 			geheim_tab = i
 			_fill_overlay())
 		tb.theme_type_variation = "TabButton"
@@ -11130,8 +11154,10 @@ func _fill_geheim() -> void:
 		tb.custom_minimum_size = Vector2(170, 44)
 	if geheim_tab == 0:
 		_fill_pots()
-	else:
+	elif geheim_tab == 1:
 		_fill_drehtisch()
+	else:
+		_fill_kessel()
 
 
 func _fill_pots() -> void:
@@ -11212,6 +11238,216 @@ func _fill_drehtisch() -> void:
 			req_item.rpc_id(1, item, "use")
 			open_overlay("")).custom_minimum_size = Vector2(110, 0)
 	_lbl(overlay_body, 15, Color(0.85, 0.85, 0.78)).text = "Gut gedreht = mehr Stueck: 2 Sterne +1, 3 Sterne +2. Rauchen geht auch im Rucksack (Tab)."
+
+
+# ---------------------------------------------------------------- v34 Hexenkessel: Traenke mit langer Wirkung + Riesen-Rakete
+
+const MIX := {
+	"trank_kraft": {"need": {"melone": 2, "gras": 1}, "buff": "power", "dur": 480.0},
+	"trank_flink": {"need": {"kokos": 2, "tabak": 1}, "buff": "speed", "dur": 480.0},
+	"trank_glueck": {"need": {"grillfisch": 1, "pilz": 2}, "buff": "sell", "dur": 600.0},
+	"feuerwerk": {"need": {"kohle": 2, "tabak": 1}},
+}
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_mix(item: String) -> void:
+	if not multiplayer.is_server() or not MIX.has(item):
+		return
+	var sender := _sender()
+	var need: Dictionary = MIX[item].need
+	for k in need:
+		if int(inv.get(sender, {}).get(k, 0)) < int(need[k]):
+			return
+	for k in need:
+		inv[sender][k] = int(inv[sender][k]) - int(need[k])
+	_give(sender, item, 1)
+	_tell(sender, "Blubb blubb... %s fertig!" % ITEMS[item].name)
+
+
+func _fill_kessel() -> void:
+	for it in MIX:
+		var item: String = it
+		var need: Dictionary = MIX[item].need
+		var can := true
+		var parts := []
+		for k in need:
+			can = can and int(my_inv.get(k, 0)) >= int(need[k])
+			parts.append("%d %s" % [int(need[k]), ITEMS[k].name])
+		var c := _card(overlay_body, "card" if can else "card_off")
+		var r := _row(c)
+		_item_icon(r, item, 60)
+		var l := _lbl(r, 16, Color(0.3, 0.18, 0.08))
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 380
+		l.text = "%s   (braucht %s)\n%s" % [ITEMS[item].name, ", ".join(parts), ITEMS[item].use]
+		_btn(r, "Mischen", can, func():
+			req_mix.rpc_id(1, item)
+			play_sfx("pluck", null, -4.0, 0.5)).custom_minimum_size = Vector2(110, 0)
+		var have := int(my_inv.get(item, 0))
+		_btn(r, ("Zuenden" if item == "feuerwerk" else "Trinken") + "\n(%d da)" % have, have > 0, func():
+			req_item.rpc_id(1, item, "use")
+			open_overlay("")).custom_minimum_size = Vector2(110, 0)
+	_lbl(overlay_body, 15, Color(0.85, 0.85, 0.78)).text = "Traenke wirken viel laenger als Obst. Raketen am besten draussen zuenden, nachts sieht es am besten aus."
+
+
+@rpc("authority", "call_local", "reliable")
+func potion_fx(peer: int, item: String) -> void:
+	var p := _player(peer)
+	if p == null:
+		return
+	play_sfx("pluck", p.global_position, 0.0, 0.6)
+	play_sfx("buy", p.global_position, -4.0, 1.3)
+	chips(p.global_position + Vector3(0, 1.6, 0), ITEMS[item].color, 24)
+	float_text(p.global_position + Vector3(0, 2.6, 0), "*gluck gluck*", ITEMS[item].color, 56)
+
+
+## Riesen-Rakete: steigt mit Funkenschweif auf und zerplatzt in drei Stufen. Selten (3 %) knallt sie schon in der Hand.
+@rpc("authority", "call_local", "reliable")
+func firework_fx(peer: int, dud: bool) -> void:
+	var p := _player(peer)
+	if p == null:
+		return
+	var start: Vector3 = p.global_position + Vector3(0, 1.2, 0)
+	if dud:
+		_firework_dud(p, start)
+		return
+	_firework_launch(start)
+
+
+func _firework_launch(start: Vector3) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var rk := MeshInstance3D.new()
+	rk.mesh = glb_mesh("res://models/feuerwerk.glb", "Rakete")
+	rk.scale = Vector3.ONE * 0.9
+	add_child(rk)
+	rk.global_position = start
+	var tail := _spark_emitter(Color(1, 0.75, 0.3), 80, 0.7, 0.25)
+	tail.local_coords = false
+	tail.gravity = Vector3(0, -4, 0)
+	tail.direction = Vector3(0, -1, 0)
+	tail.spread = 25.0
+	rk.add_child(tail)
+	tail.emitting = true
+	play_sfx("alarm", start, -6.0, 2.2)
+	var top := start + Vector3(randf_range(-6, 6), 42.0, randf_range(-6, 6))
+	var tw := create_tween()
+	tw.tween_property(rk, "global_position", top, 2.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(func():
+		tail.emitting = false
+		rk.visible = false
+		_firework_burst(top, 1.0, 0))
+	tw.tween_interval(3.0)
+	tw.tween_callback(rk.queue_free)
+
+
+const FW_COLORS := [Color(1, 0.25, 0.3), Color(0.3, 0.9, 1.0), Color(1, 0.85, 0.2), Color(0.7, 0.35, 1.0), Color(0.35, 1.0, 0.45), Color(1, 0.5, 0.9)]
+
+
+func _spark_emitter(c: Color, amount: int, life: float, sz: float) -> CPUParticles3D:
+	var e := CPUParticles3D.new()
+	e.amount = amount
+	e.lifetime = life
+	var sm := SphereMesh.new()
+	sm.radius = sz
+	sm.height = sz * 2.0
+	sm.radial_segments = 6
+	sm.rings = 3
+	e.mesh = sm
+	var m := StandardMaterial3D.new()  # leuchtet ueber die Glow-Schwelle -> echtes Funkeln
+	m.albedo_color = c
+	m.emission_enabled = true
+	m.emission = c
+	m.emission_energy_multiplier = 5.0
+	e.material_override = m
+	e.scale_amount_curve = Curve.new()
+	e.scale_amount_curve.add_point(Vector2(0, 1))
+	e.scale_amount_curve.add_point(Vector2(1, 0))
+	return e
+
+
+## Eine Explosionsstufe; Stufe 0 und 1 werfen weitere kleinere Kugeln, die nachknallen.
+func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
+	var c: Color = FW_COLORS[randi() % FW_COLORS.size()]
+	var e := _spark_emitter(c, int(320 * size), 2.6 * size, 0.75 * size)
+	e.one_shot = true
+	e.explosiveness = 1.0
+	e.direction = Vector3.UP
+	e.spread = 180.0
+	e.initial_velocity_min = 30.0 * size
+	e.initial_velocity_max = 38.0 * size
+	e.damping_min = 9.0
+	e.damping_max = 12.0
+	e.gravity = Vector3(0, -3.5, 0)
+	add_child(e)
+	e.global_position = pos
+	e.emitting = true
+	get_tree().create_timer(e.lifetime + 0.5).timeout.connect(e.queue_free)
+	var ring := _spark_emitter(c.lightened(0.6), int(140 * size), 1.6 * size, 0.55 * size)  # weisser Glitzerring
+	ring.one_shot = true
+	ring.explosiveness = 1.0
+	ring.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
+	ring.emission_ring_axis = Vector3(randf_range(-0.4, 0.4), 1, randf_range(-0.4, 0.4)).normalized()
+	ring.emission_ring_radius = 0.5
+	ring.emission_ring_height = 0.1
+	ring.emission_ring_inner_radius = 0.4
+	ring.direction = Vector3.UP
+	ring.spread = 180.0
+	ring.initial_velocity_min = 44.0 * size
+	ring.initial_velocity_max = 46.0 * size
+	ring.damping_min = 18.0
+	ring.damping_max = 20.0
+	ring.gravity = Vector3(0, -2, 0)
+	add_child(ring)
+	ring.global_position = pos
+	ring.emitting = true
+	get_tree().create_timer(ring.lifetime + 0.5).timeout.connect(ring.queue_free)
+	var li := OmniLight3D.new()
+	li.light_color = c
+	li.light_energy = 12.0 * size
+	li.omni_range = 90.0 * size
+	add_child(li)
+	li.global_position = pos
+	var tw := create_tween()
+	tw.tween_property(li, "light_energy", 0.0, 1.2)
+	tw.tween_callback(li.queue_free)
+	play_sfx("fall", pos, 8.0 * size, 0.35 + 0.15 * stage)
+	play_sfx("crit", pos, 4.0, 0.5)
+	if stage == 0:
+		event_flash = maxf(event_flash, 0.35)
+		_shake_near(pos, 0.25, 120.0)
+	if stage < 2:
+		for i in (6 if stage == 0 else 3):
+			var to := pos + Vector3(randf_range(-1, 1), randf_range(-0.3, 1), randf_range(-1, 1)).normalized() * (18.0 * size)
+			get_tree().create_timer(0.9 + randf() * 0.7 + 0.3 * stage).timeout.connect(func(): _firework_burst(to, size * 0.55, stage + 1))
+	else:  # Knister-Knister zum Schluss
+		for i in 3:
+			get_tree().create_timer(0.3 + i * 0.15).timeout.connect(func(): play_sfx("pop", pos, -2.0, randf_range(1.5, 2.5)))
+
+
+func _firework_dud(p: Node3D, pos: Vector3) -> void:
+	if p == local_player:
+		p.velocity += -p.global_basis.z * -9.0 + Vector3(0, 7, 0)
+		p.shake(0.9)
+		notify_local("*KAWUMM*  ...  *hust hust*  Die Rakete ist in der Hand explodiert!")
+	if DisplayServer.get_name() == "headless":
+		return
+	_firework_burst(pos + Vector3(0, 0.6, 0), 0.45, 2)
+	chips(pos, Color(0.1, 0.1, 0.1), 40)
+	float_text(pos + Vector3(0, 2.2, 0), "*hust*", Color(0.6, 0.6, 0.6), 80)
+	var soot := StandardMaterial3D.new()  # kurz rußgeschwaerzt
+	soot.albedo_color = Color(0.12, 0.11, 0.1)
+	soot.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if p.get("model") is Node3D:
+		var meshes: Array = p.model.find_children("*", "MeshInstance3D", true, false)
+		for mi in meshes:
+			(mi as MeshInstance3D).material_overlay = soot
+		get_tree().create_timer(6.0).timeout.connect(func():
+			for mi in meshes:
+				if is_instance_valid(mi):
+					(mi as MeshInstance3D).material_overlay = null)
 
 
 # ---------------------------------------------------------------- Rauchen: Glimmstengel, Qualm, Bildschirm
