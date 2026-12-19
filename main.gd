@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 29  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 30  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -272,7 +272,26 @@ var item_mats := {}
 var players_node: Node3D
 var sun: DirectionalLight3D
 var env_res: Environment
-var sky_res: ProceduralSkyMaterial
+var fire_flames: Array = []
+var sawdust_pile: MeshInstance3D
+var foot_pool: Array = []  # v30 Fussspuren (Decals, reihum wiederverwendet)
+var foot_i := 0
+var foot_last := {}
+var sky_res: SkyProxy  # v30: eigener Himmels-Shader, Felder wie beim alten ProceduralSkyMaterial
+
+
+## Leitet sky_res.<feld> = wert an die Shader-Parameter weiter, damit der Tag/Nacht-Code gleich bleiben kann.
+class SkyProxy:
+	var mat: ShaderMaterial
+	var vals := {}
+
+	func _set(prop: StringName, value: Variant) -> bool:
+		vals[prop] = value
+		mat.set_shader_parameter(prop, value)
+		return true
+
+	func _get(prop: StringName) -> Variant:
+		return vals.get(prop)
 var day_time := 0.3
 
 # UI
@@ -696,8 +715,12 @@ func _build_world() -> void:
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	var sky := Sky.new()
-	sky_res = ProceduralSkyMaterial.new()
-	sky.sky_material = sky_res
+	sky_res = SkyProxy.new()
+	sky_res.mat = ShaderMaterial.new()
+	sky_res.mat.shader = load("res://shaders/himmel.gdshader")
+	sky.sky_material = sky_res.mat
+	sky.radiance_size = Sky.RADIANCE_SIZE_64
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	var stars := Image.create(1024, 512, false, Image.FORMAT_RGBA8)
 	stars.fill(Color(1, 1, 1, 0))
 	var srng := RandomNumberGenerator.new()
@@ -726,6 +749,15 @@ func _build_world() -> void:
 	e.fog_density = 0.0042
 	e.fog_sky_affect = 0.25
 	e.fog_aerial_perspective = 0.35
+	e.volumetric_fog_density = 0.0022  # v30: Sonnenstrahlen durch die Baeume (nur Mittel/Hoch)
+	e.volumetric_fog_albedo = Color(0.95, 0.92, 0.85)
+	e.volumetric_fog_anisotropy = 0.7
+	e.volumetric_fog_length = 90.0
+	e.volumetric_fog_sky_affect = 0.0
+	e.volumetric_fog_ambient_inject = 0.0
+	e.ssao_radius = 1.6
+	e.ssao_intensity = 1.6
+	e.ssao_light_affect = 0.15
 	e.adjustment_enabled = true
 	e.adjustment_contrast = 1.12
 	e.adjustment_saturation = 1.18  # kraeftige, suesse Farben
@@ -769,6 +801,7 @@ func _build_world() -> void:
 	add_child(fireflies)
 
 	sun = DirectionalLight3D.new()
+	sun.light_volumetric_fog_energy = 3.0
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 55.0
 	add_child(sun)
@@ -1465,6 +1498,16 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		beam.position.y = 130.0
 		n.add_child(beam)
+	if type == "gold" and DisplayServer.get_name() != "headless":  # v30: Goldbaum funkelt
+		var sp := _spark_emitter(Color(1, 0.85, 0.35), 40, 2.2, 0.12)
+		sp.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		sp.emission_sphere_radius = r * 3.0
+		sp.position.y = h * 0.8
+		sp.gravity = Vector3(0, 0.6, 0)
+		sp.initial_velocity_max = 0.4
+		sp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		sp.emitting = true
+		n.add_child(sp)
 	specials[id] = {"type": type, "boss": boss, "pos": pos, "max": mx, "hp": hp, "node": n, "pivot": pivot,
 		"face": face, "label": lbl, "name": name, "last": 0, "zone": zone_at(pos), "r": r, "h": h, "color": bark}
 	_special_label(id)
@@ -1997,6 +2040,8 @@ func _build_camp() -> void:
 	water_wheel.mesh = glb_mesh("res://models/saegewerk.glb", "Wasserrad")
 	water_wheel.position = glb_pos("res://models/saegewerk.glb", "Wasserrad")
 	st.add_child(water_wheel)
+	sawdust_pile = _mesh(_cyl(0.0, 1.5, 0.9, 7), o + Vector3(1.6, 0.45, -2.2), Color(0.93, 0.8, 0.55), st)  # v30 Saegemehl-Berg waechst mit
+	sawdust_pile.scale = Vector3.ONE * 0.6
 	_build_price_board(st)
 	_label("SAEGEWERK\nHolz abgeben, [E] Upgrades", o + Vector3(0, 8.6, 0), st)
 	_campfire(Vector3(9, 0, -4), st)
@@ -2230,12 +2275,89 @@ func _campfire(pos: Vector3, parent: Node) -> void:
 	flame.material_override = fm
 	flame.position.y = 0.8
 	f.add_child(flame)
+	flame.scale = Vector3(0.8, 0.7, 0.8)
+	fire_flames.append(flame)
+	if DisplayServer.get_name() != "headless":  # v30: echte Flammen, Funken und Rauch
+		f.add_child(_fire_emitter(Color(1, 0.55, 0.1), 28, 0.75, 0.28, 2.6, 25.0))
+		f.add_child(_fire_emitter(Color(1, 0.85, 0.3), 14, 1.6, 0.05, 4.5, 35.0))
+		var smoke := _fire_emitter(Color(0.78, 0.76, 0.74), 8, 3.0, 0.4, 1.2, 12.0)
+		smoke.position.y = 1.6
+		var sm: StandardMaterial3D = smoke.material_override
+		sm.emission_enabled = false
+		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sm.albedo_color.a = 0.22
+		smoke.scale_amount_curve.set_point_value(0, 0.5)
+		smoke.scale_amount_curve.set_point_value(1, 1.6)
+		f.add_child(smoke)
 	var light := OmniLight3D.new()
 	light.light_color = Color(1, 0.6, 0.25)
 	light.omni_range = 16.0
 	light.position.y = 1.8
 	f.add_child(light)
 	fire_lights.append(light)
+
+
+func _foot_tex() -> ImageTexture:
+	var img := Image.create(32, 64, false, Image.FORMAT_RGBA8)
+	for y in 64:
+		for x in 32:
+			var heel := Vector2((x - 16) / 11.0, (y - 50) / 11.0).length() < 1.0
+			var sole := Vector2((x - 16) / 13.0, (y - 22) / 19.0).length() < 1.0
+			var a := 0.0
+			if heel or sole:
+				a = 0.85 if (y / 4) % 2 == 0 else 0.6  # Profil-Rillen
+			img.set_pixel(x, y, Color(0.18, 0.11, 0.06, a))
+	return ImageTexture.create_from_image(img)
+
+
+func _footprints_tick() -> void:
+	if DisplayServer.get_name() == "headless" or not in_game or local_player == null:
+		return
+	if foot_pool.is_empty():
+		var tex := _foot_tex()
+		for i in 48:
+			var d := Decal.new()
+			d.texture_albedo = tex
+			d.size = Vector3(0.32, 0.6, 0.6)
+			d.visible = false
+			d.cull_mask = 1
+			add_child(d)
+			foot_pool.append(d)
+	for p in players_node.get_children():
+		if not (p is CharacterBody3D) or not p.is_on_floor() or p.global_position.distance_to(local_player.global_position) > 60.0:
+			continue
+		var id: int = p.get_instance_id()
+		var last: Vector3 = foot_last.get(id, p.global_position)
+		if last.distance_to(p.global_position) < 1.3:
+			foot_last[id] = last
+			continue
+		foot_last[id] = p.global_position
+		var dir: Vector3 = (p.global_position - last).normalized()
+		var side := Vector3(-dir.z, 0, dir.x) * (0.17 if foot_i % 2 == 0 else -0.17)
+		var d: Decal = foot_pool[foot_i % foot_pool.size()]
+		foot_i += 1
+		d.visible = true
+		d.global_position = p.global_position + side + Vector3(0, 0.05, 0)
+		d.rotation = Vector3(0, atan2(dir.x, dir.z), 0)
+		d.modulate = Color(1, 1, 1, 0.7)
+		var tw := d.create_tween()
+		tw.tween_interval(6.0)
+		tw.tween_property(d, "modulate:a", 0.0, 8.0)
+
+
+func _fire_emitter(c: Color, amount: int, life: float, sz: float, up: float, spread: float) -> CPUParticles3D:
+	var e := _spark_emitter(c, amount, life, sz)
+	e.position.y = 0.45
+	e.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	e.emission_sphere_radius = 0.35
+	e.direction = Vector3.UP
+	e.spread = spread
+	e.gravity = Vector3(0, up, 0)
+	e.initial_velocity_min = 0.3
+	e.initial_velocity_max = 1.2
+	e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	e.emitting = true
+	return e
 
 
 ## Bueschel, Farne, Blumen, Pilze und Steine (alles MultiMesh, in Bloecken)
@@ -3424,6 +3546,7 @@ func _process(delta: float) -> void:
 	_lan_tick(delta)
 	_stream_chunks(delta)
 	_update_bodies(delta)
+	_footprints_tick()
 	_update_pings()
 	_animate_menu(delta)
 	_animate_sloth(delta)
@@ -3578,6 +3701,9 @@ func _update_daylight() -> void:
 	for l in fire_lights:
 		if is_instance_valid(l):
 			l.light_energy = lerpf(4.0, 1.0, day) * flicker
+	for fl in fire_flames:
+		if is_instance_valid(fl):
+			fl.scale = Vector3(0.8, 0.7 * flicker * flicker, 0.8)
 	if is_night() != was_night:
 		was_night = is_night()
 		for l in get_tree().get_nodes_in_group("night_lights"):
@@ -6792,7 +6918,8 @@ func _apply_settings() -> void:
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
 		env_res.glow_enabled = q > 0
-		env_res.ssao_enabled = q >= 3
+		env_res.ssao_enabled = q >= 2
+		env_res.volumetric_fog_enabled = q >= 2 and not mobile
 		env_res.sdfgi_enabled = false
 	var vp := get_viewport()
 	var ps := _pixel_size()
@@ -7852,6 +7979,10 @@ func _shot() -> void:
 	for ar in args:  # Reel: Blickrichtung ueberschreiben
 		if ar.begins_with("--yaw=") and local_player:
 			local_player.yaw = float(ar.substr(6))
+		if ar.begins_with("--pitch=") and local_player:
+			local_player.pitch = float(ar.substr(8))
+		if ar.begins_with("--zeit="):
+			day_time = float(ar.substr(7))
 	if local_player:
 		build_all_near(local_player.global_position)
 	await get_tree().create_timer(2.5).timeout
@@ -9797,6 +9928,8 @@ func saw_fx(n: int) -> void:
 	if st == null or local_player == null or local_player.global_position.distance_to(st.global_position) > 60.0:
 		return
 	saw_busy = 1.2 + n * 0.45
+	if sawdust_pile:
+		sawdust_pile.scale = Vector3.ONE * minf(2.4, sawdust_pile.scale.x + 0.015 * n)
 	var plank := BoxMesh.new()
 	plank.size = Vector3(1.3, 0.1, 0.45)
 	var plank_mat := _mat(Color(0.88, 0.68, 0.42))
