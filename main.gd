@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 30  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 31  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -879,7 +879,7 @@ func zone_value(z: int) -> float:
 
 
 func zone_price(z: int) -> float:
-	return 1500.0 * pow(6.0, z - 2) * pow(0.9, tal("zone"))
+	return 3000.0 * pow(6.5, z - 2) * pow(0.9, tal("zone"))  # v29: neue Zonen dauern deutlich laenger
 
 
 func zone_hp(z: int) -> float:
@@ -1927,6 +1927,52 @@ func sold_fx(amount: float) -> void:
 	play_sfx("coin", null, 2.0)
 	if local_player:
 		float_text(local_player.global_position + Vector3(0, 2.6, 0), "+" + fmt(amount), Color(1, 0.85, 0.2), 110)
+	_coins_fly(clampi(3 + int(log(maxf(amount, 1.0)) / log(10.0)), 3, 14))
+
+
+const COIN_SCALE := [1.0, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888, 2.0]  # Dur-Tonleiter fuer die Muenzen
+
+
+## v29: Muenzen fliegen vom Spieler ins Geldfeld, jede klingt einen Ton hoeher; das Geldfeld hopst.
+func _coins_fly(n: int) -> void:
+	if DisplayServer.get_name() == "headless" or hud_coin == null or local_player == null or not is_instance_valid(hud_coin):
+		return
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	var from := cam.unproject_position(local_player.global_position + Vector3(0, 1.8, 0)) / get_window().content_scale_factor
+	var to := hud_coin.global_position + hud_coin.size * 0.5
+	for i in n:
+		var c := TextureRect.new()
+		c.texture = hud_coin.texture
+		c.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		c.size = Vector2(30, 30)
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.position = from + Vector2(randf_range(-40, 40), randf_range(-30, 30)) - c.size * 0.5
+		ui_root.add_child(c)
+		var mid := c.position.lerp(to, 0.4) + Vector2(randf_range(-120, 120), randf_range(-160, -40))
+		var tw := c.create_tween()
+		tw.tween_interval(i * 0.06)
+		tw.tween_method(func(t: float): c.position = _bezier(from - c.size * 0.5, mid, to - c.size * 0.5, t), 0.0, 1.0, 0.55).set_ease(Tween.EASE_IN)
+		var k: int = i
+		tw.tween_callback(func():
+			play_sfx("coin", null, -6.0, COIN_SCALE[k % COIN_SCALE.size()] * 0.9)
+			_hud_punch()
+			c.queue_free())
+
+
+func _bezier(a: Vector2, b: Vector2, c: Vector2, t: float) -> Vector2:
+	return a.lerp(b, t).lerp(b.lerp(c, t), t)
+
+
+func _hud_punch() -> void:
+	if money_label == null:
+		return
+	money_label.pivot_offset = money_label.size * 0.5
+	hud_coin.pivot_offset = hud_coin.size * 0.5
+	for n: Control in [money_label, hud_coin]:
+		n.scale = Vector2(1.18, 1.18)
+		n.create_tween().tween_property(n, "scale", Vector2.ONE, 0.18)
 
 
 # ---------------------------------------------------------------- Pingen (Mausrad-Klick)
@@ -4829,6 +4875,9 @@ func req_buy(kind: String) -> void:
 @rpc("authority", "call_local", "reliable")
 func buy_fx(kind: String) -> void:
 	play_sfx("buy", null, 0.0, 1.0)
+	if local_player:  # v29: Konfetti bei jedem Kauf
+		confetti_at(local_player.global_position + Vector3(0, 2.2, 0))
+	_hud_punch()
 	if local_player and kind == "zone":
 		float_text(local_player.global_position + Vector3(0, 3, 0), "ZONE %d OFFEN!" % unlocked_zone, Color(0.5, 1, 0.5), 120)
 
@@ -4852,7 +4901,7 @@ func req_auction() -> void:
 	await get_tree().create_timer(6.0).timeout
 	if not in_game:
 		return
-	var mults := [0.3, 0.6, 0.9, 1.2, 1.5, 2.0, 3.0, 5.0]
+	var mults := [0.2, 0.5, 0.8, 1.0, 1.3, 1.7, 2.5, 4.0]  # v29: im Schnitt nur noch knapp ueber Saegewerk
 	var weights := [10, 15, 20, 20, 15, 10, 7, 3]
 	var r := randi() % 100
 	var mult := 1.0
@@ -4890,19 +4939,19 @@ func req_spin() -> void:
 	wheel.remove_meta("spinning")
 	var r := randf()
 	var msg := ""
-	if r < 0.35:
+	if r < 0.5:  # v29: im Schnitt verliert man jetzt (vorher +55 % pro Dreh = unendlich Geld)
 		msg = "Niete! Das Rad hat %s gefressen." % fmt(cost)
-	elif r < 0.6:
+	elif r < 0.7:
 		money += cost * 2.0
 		msg = "Doppelt! +%s" % fmt(cost * 2.0)
-	elif r < 0.75:
+	elif r < 0.78:
 		money += cost * 3.0
 		msg = "Dreifach! +%s" % fmt(cost * 3.0)
-	elif r < 0.87:
+	elif r < 0.9:
 		_give(sender, "kokos", 2)
 		_give(sender, "melone", 2)
 		msg = "Fruchtkorb: 2 Kokosnuesse und 2 Melonen!"
-	elif r < 0.97:
+	elif r < 0.99:
 		_give(sender, "gold", 1)
 		msg = "Eine Goldene Frucht!"
 	else:
@@ -7994,6 +8043,10 @@ func _shot() -> void:
 			var cf := -get_viewport().get_camera_3d().global_basis.z
 			_firework_launch(local_player.global_position + Vector3(cf.x, 0, cf.z).normalized().rotated(Vector3.UP, 0.3) * (float(fwp[1]) if fwp.size() > 1 else 120.0))
 			await get_tree().create_timer(maxf(0.0, fwt - 0.2)).timeout
+		if a == "--muenzen" and local_player:  # v29
+			sold_fx(48250.0)
+			buy_fx("x")
+			await get_tree().create_timer(0.45).timeout
 		if a == "--knall" and local_player:
 			firework_fx(1, true)
 			await get_tree().create_timer(0.35).timeout
@@ -8187,7 +8240,7 @@ func _new_quests() -> Array:
 			goal = 1.0
 		goal = ceilf(goal)
 		out.append({"type": k, "goal": goal, "have": 0.0, "claimed": false,
-			"reward": zone_value(unlocked_zone) * 45.0 * mill_mult()})
+			"reward": zone_value(unlocked_zone) * 20.0 * mill_mult()})
 	return out
 
 
@@ -8711,7 +8764,7 @@ func _parrot_visuals(delta: float) -> void:
 
 # ---------------------------------------------------------------- Version 12: Angelteich
 
-const FISH_TABLE := [["stiefel", 0.15, 0.0], ["fisch", 0.6, 3.0], ["kugelfisch", 0.2, 10.0], ["goldfisch", 0.05, 40.0]]  # Art, Chance, Geld x Zonenwert
+const FISH_TABLE := [["stiefel", 0.15, 0.0], ["fisch", 0.6, 1.0], ["kugelfisch", 0.2, 3.0], ["goldfisch", 0.05, 12.0]]  # v29: Angeln war besser als Holzhacken  # Art, Chance, Geld x Zonenwert
 var fish_state := ""   # "", "wait", "bite"
 var fish_t := 0.0
 var fish_msg := ""
@@ -9084,7 +9137,7 @@ func _add_xp(amount: float) -> bool:
 		prog.xp = float(prog.xp) - xp_need(lv)
 		lv += 1
 		up = true
-		var gift := zone_value(unlocked_zone) * 15.0 * (lv + 1) * mill_mult()
+		var gift := zone_value(unlocked_zone) * 5.0 * (lv + 1) * mill_mult()  # v29: vorher 15
 		money += gift
 		var extra := ""
 		if (lv + 1) % 5 == 0:
@@ -9102,7 +9155,7 @@ func _milestone_check(amount: float) -> bool:
 	var i := int(prog.get("ms", 0))
 	var hit := false
 	while i < MILESTONES.size() and float(prog.earned) >= float(MILESTONES[i]):
-		var bonus: float = float(MILESTONES[i]) * 0.1
+		var bonus: float = float(MILESTONES[i]) * 0.05  # v29: vorher 10 %
 		money += bonus
 		for pl in players_node.get_children():
 			_give(pl.peer_id, "gold" if i % 2 else "melone", 1)
@@ -12228,7 +12281,7 @@ func _erf_tick(delta: float) -> void:
 			continue
 		done.append(e[0])
 		prog.erf = done
-		var v := zone_value(unlocked_zone) * 150.0 * mill_mult()
+		var v := zone_value(unlocked_zone) * 40.0 * mill_mult()  # v29: vorher 150, zu viel am Anfang
 		money += v
 		_send_team(0, "ERFOLG: %s!  +%s" % [e[1], fmt(v)])
 		return  # einer nach dem anderen, sonst kommen 10 Meldungen auf einmal
