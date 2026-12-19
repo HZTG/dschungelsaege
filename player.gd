@@ -518,8 +518,8 @@ func _local_chop(delta: float) -> void:
 		chop_timer = main.tool_cd()
 		if main.saw_hot_hit():
 			return
-		var crit: bool = hit.position.distance_to(weak_pos) < (0.45 if key.begins_with("t") else 0.8)
-		var dmg: float = main.tool_dmg() * (1.0 + 0.05 * main.ps(peer_id, "kraft")) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (3.0 if crit else 1.0)
+		var crit: bool = hit.position.distance_to(weak_pos) < (0.45 if key.begins_with("t") else 0.8) * (2.2 if main.has_buff("joint") else 1.0)
+		var dmg: float = main.tool_dmg() * (1.0 + 0.05 * main.ps(peer_id, "kraft")) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (3.0 if crit else 1.0)
 		main.hit_fx(hit.position, crit, dmg, info.color)
 		if key.begins_with("t"):
 			main.req_chop.rpc_id(1, int(key.substr(1)), crit)

@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 21  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 22  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -162,6 +162,11 @@ const ITEMS := {
 	"pferd": {"name": "Schaukelpferd", "color": Color(0.78, 0.56, 0.33), "sell": 357, "use": ""},
 	"boot": {"name": "Holzboot", "color": Color(0.6, 0.4, 0.22), "sell": 648, "use": ""},
 	"thron": {"name": "Holz-Thron", "color": Color(1, 0.75, 0.2), "sell": 1800, "use": ""},
+	"tabak": {"name": "Tabakblaetter", "color": Color(0.62, 0.42, 0.18), "sell": 40, "use": ""},
+	"gras": {"name": "Gras-Knospen", "color": Color(0.45, 0.7, 0.3), "sell": 120, "use": ""},
+	"zigarette": {"name": "Zigarette", "color": Color(0.97, 0.96, 0.92), "sell": 90, "use": "+30 % Hack-Schaden (5 min)"},
+	"joint": {"name": "Joint", "color": Color(0.9, 0.85, 0.7), "sell": 350, "use": "Riesige Schwachstellen + Fressflash (6 min)"},
+	"zigarre": {"name": "Zigarre", "color": Color(0.42, 0.26, 0.13), "sell": 300, "use": "Holz verkaufen +50 % (7 min)"},
 }
 const HOTBAR := ["kokos", "melone", "banane", "grillfisch", "gold"]  # Tasten 1-5: sofort essen
 const SKINS := [
@@ -856,6 +861,8 @@ func _blocked(p: Vector3, z: int) -> bool:
 		return true
 	if absf(p.x - HAIN_POS.x) < HAIN_HALF + 2.5 and absf(p.z - HAIN_POS.z) < HAIN_HALF + 2.5:
 		return true
+	if p.distance_to(GEHEIM_POS) < 11.0:  # v22: Lichtung fuer die geheime Huette
+		return true
 	if p.distance_to(FAB_POS) < FAB_HALF + 3.0:
 		return true
 	if absf(p.z - CENTER.z) < 2.6 and absf(p.x) < 40.0:  # Pfade vom Camp zum Hain und zur Fabrik
@@ -1515,7 +1522,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
+	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "boss":
 		_stat(sender, "boss", 1)
@@ -2059,6 +2066,7 @@ func _build_camp() -> void:
 	_build_altar(camp)
 	_build_teich(camp)
 	_build_schreinerei(camp)
+	_build_geheim()
 	var est := _station("erfinder", camp)
 	_dress(est, "Erfinder", [], "res://models/erfinder.glb")  # art/erfinder.py
 	var col := StaticBody3D.new()
@@ -2231,7 +2239,7 @@ func _scatter(mesh: Mesh, count: int, colors: Array, scale_range: Vector2, yoff:
 		var r: float = sqrt(rng.randf_range(ZR[0] * ZR[0], ZR[MAX_ZONE] * ZR[MAX_ZONE])) - 2.0
 		var pos := CENTER + Vector3(cos(a) * r, 0, sin(a) * r)
 		var sc := rng.randf_range(scale_range.x, scale_range.y)
-		if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0):
+		if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5:
 			continue
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.7, 1.3), sc))
 		var c: Color = colors[rng.randi() % colors.size()]
@@ -3184,6 +3192,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "schreinerei":
 		_fill_schreinerei()
 		return
+	if overlay_kind == "geheim":
+		_fill_geheim()
+		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
 	overlay_title.text = b.name.to_upper() + "      Team-Geld: " + fmt(money)
 	match overlay_kind:
@@ -3339,6 +3350,7 @@ func _process(delta: float) -> void:
 	_update_daylight()
 	_parrot_visuals(delta)
 	_fish_tick(delta)
+	_geheim_tick(delta)
 	_tut_tick(delta)
 	_heat_tick(delta)
 	_lan_tick(delta)
@@ -3407,7 +3419,7 @@ func _update_hud() -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss"}.get(b, b))
 	if not bonus.is_empty():
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
@@ -3537,6 +3549,8 @@ func _interact_target() -> Array:
 		return ["fabrik"]
 	if not hain_open and absf(pp.x - HAIN_POS.x) < HAIN_HALF + 4.0 and absf(pp.z - HAIN_POS.z) < HAIN_HALF + 4.0:
 		return ["hain"]
+	if pp.distance_to(_flat(GEHEIM_POS)) < 6.5:
+		return ["geheim"]
 	return []
 
 
@@ -3573,6 +3587,8 @@ func _interact_prompt() -> String:
 			return "[E] Teleporter"
 		"fabrik":
 			return "[E] Fabrik" if fab_open else ("[E] Fabrik-Gelaende kaufen" if unlocked_zone >= FAB_ZONE else "Fabrik-Gelaende: ab Zone %d" % FAB_ZONE)
+		"geheim":
+			return "[E] Geheime Huette: Pflanzen und Drehtisch"
 		"hafen":
 			return "[E] Luftschiff-Auftrag" if not ship.is_empty() else "Luftschiff-Landeplatz (das Schiff kommt alle 10 Minuten)"
 		_:
@@ -4034,7 +4050,7 @@ func req_chop(idx: int, crit: bool) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
+	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
 	t_hp[idx] = maxf(0.0, t_hp[idx] - dmg)
 	_axe_xp(1.0)
 	if t_hp[idx] > 0.0:
@@ -4409,15 +4425,19 @@ func req_item(item: String, action: String) -> void:
 			_use_map(sender)
 			_send_inv(sender)
 			return
+		var fz := (1.0 + 0.15 * u("fruchtzeit")) * (2.0 if _srv_buff(sender, "joint") else 1.0)  # v22 Fressflash
 		match item:
 			"kokos":
-				buffs[sender]["speed"] = now + 60.0 * (1.0 + 0.15 * u("fruchtzeit"))
+				buffs[sender]["speed"] = now + 60.0 * fz
 			"melone":
-				buffs[sender]["power"] = now + 60.0 * (1.0 + 0.15 * u("fruchtzeit"))
+				buffs[sender]["power"] = now + 60.0 * fz
 			"banane":
-				buffs[sender]["monkey"] = now + 90.0 * (1.0 + 0.15 * u("fruchtzeit"))
+				buffs[sender]["monkey"] = now + 90.0 * fz
 			"grillfisch":
-				buffs[sender]["sell"] = now + 90.0 * (1.0 + 0.15 * u("fruchtzeit"))
+				buffs[sender]["sell"] = now + 90.0 * fz
+			"zigarette", "joint", "zigarre":
+				buffs[sender][RAUCH[item].buff] = now + float(RAUCH[item].dur)
+				smoke_fx.rpc(sender, item)
 			"gold":
 				double_until = 60.0
 				_send_team(0, "%s hat eine Goldene Frucht gegessen: 60 s DOPPELTES GELD fuer alle!" % _pname(sender))
@@ -4445,7 +4465,7 @@ func req_sell() -> void:
 	var raw := 0.0
 	for l in carry_list.get(sender, []):
 		raw += float(l[1]) * market_f(int(l[0]))
-	var earned: float = raw * mill_mult() * money_mult() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler"))
+	var earned: float = raw * mill_mult() * money_mult() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler"))
 	money += earned
 	_record("verkauf", earned, sender)
 	for l in carry_list.get(sender, []):  # Marktsaettigung wie im Plort-Markt: viel von einer Sorte drueckt den Preis
@@ -7005,6 +7025,18 @@ func _selftest() -> void:
 		req_song("Test", juke.text_notes("C4 D4 E4", 120))  # v18: Wunschlied startet sofort
 		if not juke.playing or juke.title != "Test":
 			fails.append("fritz-lied")
+		var uz0 := unlocked_zone  # v22: geheime Huette: ernten, drehen, rauchen
+		unlocked_zone = GEHEIM_ZONE
+		prog.pots = [{"s": "tabak", "t": Time.get_unix_time_from_system() - 9999.0, "w": false}, {"s": "", "t": 0.0, "w": false}]
+		req_pot(0, "harvest", "")
+		req_roll("zigarette", 0.95)
+		req_item("zigarette", "use")
+		if int(inv[1].get("tabak", 0)) != 2 or int(inv[1].get("zigarette", 0)) != 2 or not _srv_buff(1, "zig") or pots()[0].s != "":
+			fails.append("geheim")
+		inv[1].erase("tabak")
+		inv[1].erase("zigarette")
+		buffs[1].erase("zig")
+		unlocked_zone = uz0
 		req_skip_song()
 		await get_tree().create_timer(3.5).timeout
 		# Version 7: Truhe, Bauen, Werkbank, Gebaeude verschieben, Basis-Stufe
@@ -7333,6 +7365,38 @@ func _shot() -> void:
 				if a.begins_with("--tab="):
 					schrein_tab = int(a.split("=")[1])
 			open_overlay("schreinerei")
+	if "--geheim" in args and local_player:
+		sync_team([9.0e4, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
+		var now := Time.get_unix_time_from_system()
+		prog.pots = [{"s": "tabak", "t": now - 999.0, "w": false}, {"s": "gras", "t": now - 999.0, "w": true}, {"s": "tabak", "t": now - 100.0, "w": false},
+			{"s": "gras", "t": now - 60.0, "w": true}, {"s": "", "t": 0.0, "w": false}]
+		_geheim_visual()
+		for it in ["tabak", "gras", "zigarette", "joint"]:
+			_give(1, it, 4)
+		var gb := Basis(Vector3.UP, GEHEIM_ROT)
+		local_player.position = GEHEIM_POS + gb * Vector3(-3.0, 0.5, -7.5)
+		var to_hut := GEHEIM_POS - local_player.position
+		local_player.yaw = atan2(-to_hut.x, -to_hut.z) + 0.25
+		local_player.pitch = 0.05
+		for a in args:
+			if a == "--innen":
+				local_player.position = GEHEIM_POS + gb * Vector3(0.4, 0.5, -1.3)
+				local_player.yaw = GEHEIM_ROT + PI
+				local_player.pitch = -0.35
+			if a.begins_with("--tab="):
+				geheim_tab = int(a.split("=")[1])
+				open_overlay("geheim")
+			if a.begins_with("--dreh="):
+				open_overlay("geheim")
+				_geheim_roll(a.split("=")[1])
+				for a2 in args:
+					if a2.begins_with("--drehsi="):
+						var parts: PackedStringArray = a2.split("=")[1].split(",")
+						roll_ui.jump(int(parts[0]), float(parts[1]) if parts.size() > 1 else 0.0)
+			if a.begins_with("--rauch="):
+				var b: String = a.split("=")[1]
+				my_buffs[RAUCH[b].buff] = Time.get_ticks_msec() + 200000
+				smoke_fx(1, b)
 	if "--fritz" in args and local_player:
 		var ff := sloth.global_basis * Vector3(0, 0, -1)
 		local_player.position = sloth.global_position + ff * 3.6 + Vector3(0, 0.5, 0)
@@ -7647,6 +7711,7 @@ func confetti_at(pos: Vector3) -> void:
 @rpc("authority", "call_local", "reliable")
 func sync_prog(d: Dictionary) -> void:
 	prog = d
+	_geheim_visual()
 	if overlay_kind == "inventar":
 		open_overlay("inventar")
 
@@ -8652,11 +8717,12 @@ const OVERLAY_HELP := {
 	"erfinder": "Dauerhafte Upgrades fuers ganze Team. Oben Kategorien waehlen, dann auf Kaufen.",
 	"fabrik": "Die Fabrik macht aus Holz wertvollere Sachen. Holz in den Trichter, Ware kommt hinten raus.",
 	"schreinerei": "Bau Moebel aus dem Holz im Holzlager. Verkaufen bringt mehr als rohes Holz, Auftraege von Kunden noch viel mehr.",
+	"geheim": "Pssst. Pflanzen in Toepfe setzen, giessen, ernten. Dann am Drehtisch selbst drehen und rauchen fuer lange Boosts.",
 	"fritz": "Wuensch dir ein Lied! Fritz spielt es fuer alle. Solange Musik laeuft: +10 % Geld fuers ganze Team.",
 	"inventar": "",
 	"einstellungen": "",
 }
-const OVERLAY_ICONS := {"fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "st_truhe", "einstellungen": "st_werkbank", "erfinder": "st_erfinder"}
 var shot_freeze := false
 var hud_coin: TextureRect
@@ -10530,3 +10596,473 @@ func _build_bar_tick() -> void:
 			il.text = PIECES[t].info
 			il.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			il.add_theme_constant_override("outline_size", 0)
+
+
+# ---------------------------------------------------------------- v22: Die geheime Huette
+# Versteckt im Teak-Tal (Zone 4). Tabak + Gras unter lila Lampen anbauen, am Drehtisch selbst drehen (roll.gd),
+# rauchen gibt lange Boosts und lustige Bildschirm-Effekte (shaders/rausch.gdshader).
+const GEHEIM_POS := Vector3(-97, 0, 351)
+const GEHEIM_ROT := -0.876  # Tuer zeigt Richtung Camp
+const GEHEIM_ZONE := 4
+const POT_MAX := 6
+const POT_SPOTS := [Vector3(-1.4, 1.01, 1.25), Vector3(0.4, 1.01, 1.25), Vector3(2.2, 1.01, 1.25), Vector3(-1.4, 1.01, 1.95), Vector3(0.4, 1.01, 1.95), Vector3(2.2, 1.01, 1.95)]
+const PLANT := {"tabak": {"name": "Tabak", "grow": 240.0, "yield": 3, "seed": 0.35}, "gras": {"name": "Gras", "grow": 420.0, "yield": 2, "seed": 0.5}}
+const RAUCH := {
+	"zigarette": {"buff": "zig", "dur": 300.0, "need": {"tabak": 1}},
+	"joint": {"buff": "joint", "dur": 360.0, "need": {"gras": 1, "tabak": 1}},
+	"zigarre": {"buff": "zigarre", "dur": 420.0, "need": {"tabak": 3}},
+}
+const RAUCH_SPRUECHE := {
+	"zig": ["*hust*", "*pfff*", "Cool bleiben.", "Noch ein Baum. Dann Pause."],
+	"joint": ["hihi", "hehe...", "Krass... Baeume haben ja auch Gefuehle", "Was wenn die Affen uns beobachten?", "FRESSFLASH! Essen wirkt doppelt so lange", "hahaha", "Die Saege... singt?", "Ich bin ein Baum.", "Alles ist so... lila"],
+	"zigarre": ["*paff*", "Sehr wohl.", "Geld riecht nicht.", "Ein Holzbaron gönnt sich.", "Ha. Ha. Ha."],
+}
+var geheim_tab := 0
+var geheim_root: Node3D
+var pot_meshes: Array = []   # [Topf, Pflanze] je Platz
+var geheim_acc := 0.0
+var roll_ui: Control
+var rausch_rect: ColorRect
+var rausch_said := 0.0
+
+
+func pots() -> Array:
+	var p = prog.get("pots")
+	return p if typeof(p) == TYPE_ARRAY else [{"s": "", "t": 0.0, "w": false}, {"s": "", "t": 0.0, "w": false}]
+
+
+func pot_price() -> float:
+	return item_value("joint") * 3.0 * pow(2.5, pots().size() - 2)
+
+
+func seed_price(k: String) -> float:
+	return item_value(k) * PLANT[k].yield * PLANT[k].seed
+
+
+func pot_prog(p: Dictionary) -> float:
+	if p.get("s", "") == "":
+		return 0.0
+	var grow: float = PLANT[p.s].grow * (0.6 if p.get("w", false) else 1.0)
+	return clampf((Time.get_unix_time_from_system() - float(p.t)) / grow, 0.0, 1.0)
+
+
+func _build_geheim() -> void:
+	geheim_root = Node3D.new()
+	geheim_root.position = GEHEIM_POS
+	geheim_root.rotation.y = GEHEIM_ROT
+	add_child(geheim_root)
+	var f := "res://models/geheim.glb"  # art/geheim.py
+	var hut := MeshInstance3D.new()
+	hut.mesh = glb_mesh(f, "Huette")
+	geheim_root.add_child(hut)
+	var body := StaticBody3D.new()
+	geheim_root.add_child(body)
+	for b in [[Vector3(7.2, 3.2, 0.3), Vector3(0, 1.6, 2.65)], [Vector3(0.3, 3.2, 5.6), Vector3(-3.5, 1.6, 0)], [Vector3(0.3, 3.2, 5.6), Vector3(3.5, 1.6, 0)],
+			[Vector3(1.1, 3.2, 0.3), Vector3(-2.95, 1.6, -2.65)], [Vector3(4.5, 3.2, 0.3), Vector3(1.25, 1.6, -2.65)], [Vector3(5.6, 1.0, 1.4), Vector3(0.4, 0.5, 1.6)]]:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = b[0]
+		cs.shape = bs
+		cs.position = b[1]
+		body.add_child(cs)
+	for i in POT_MAX:
+		var pot := MeshInstance3D.new()
+		pot.mesh = glb_mesh(f, "Topf")
+		pot.position = POT_SPOTS[i]
+		pot.scale = Vector3.ONE * 0.55
+		geheim_root.add_child(pot)
+		var pl := MeshInstance3D.new()
+		pl.scale = Vector3.ONE * 0.6 / 0.55
+		pot.add_child(pl)
+		pot_meshes.append([pot, pl])
+	var lamp := OmniLight3D.new()  # lila Pflanzenlicht
+	lamp.light_color = Color(0.8, 0.35, 1.0)
+	lamp.light_energy = 2.2
+	lamp.omni_range = 5.5
+	lamp.position = Vector3(0.4, 1.75, 1.2)
+	geheim_root.add_child(lamp)
+	var glow := OmniLight3D.new()  # Schein aus den Ritzen, nachts von weitem zu sehen
+	glow.light_color = Color(0.75, 0.3, 1.0)
+	glow.light_energy = 1.4
+	glow.omni_range = 7.0
+	glow.position = Vector3(1.6, 1.9, -3.4)
+	geheim_root.add_child(glow)
+	var lbl := _label("???\n[E]", Vector3(-1.7, 3.9, -2.8), geheim_root, 64)
+	lbl.modulate = Color(0.9, 0.6, 1.0)
+	lbl.visibility_range_end = 16.0
+	_geheim_visual()
+
+
+func _geheim_visual() -> void:
+	if pot_meshes.is_empty():
+		return
+	var ps := pots()
+	for i in POT_MAX:
+		var pot: MeshInstance3D = pot_meshes[i][0]
+		var pl: MeshInstance3D = pot_meshes[i][1]
+		pot.visible = i < ps.size()
+		if not pot.visible or ps[i].get("s", "") == "":
+			pl.mesh = null
+			continue
+		var k := pot_prog(ps[i])
+		var stage := 1 if k < 0.4 else (2 if k < 1.0 else 3)
+		pl.mesh = glb_mesh("res://models/geheim.glb", ("Tabak%d" if ps[i].s == "tabak" else "Gras%d") % stage)
+
+
+func _geheim_tick(delta: float) -> void:
+	geheim_acc += delta
+	if geheim_acc > 2.0:
+		geheim_acc = 0.0
+		_geheim_visual()
+		if overlay_kind == "geheim" and geheim_tab == 0 and roll_ui == null and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			_fill_overlay()  # Countdown weiterzaehlen (nicht mitten im Klick)
+		if in_game and multiplayer.is_server() and unlocked_zone >= GEHEIM_ZONE and not prog.get("geheim_hint", false):
+			prog.geheim_hint = true
+			_geheim_hint()
+			sync_prog.rpc(prog)
+	_rausch_tick(delta)
+
+
+## Host: Psst-Hinweis, sobald Zone 4 offen ist
+func _geheim_hint() -> void:
+	_send_team(0, "Psst... im Teak-Tal steht eine verdaechtige Huette mit lila Licht. Niemand weiss, was da drin waechst.")
+	req_ping.rpc(GEHEIM_POS + Vector3(0, 4, 0), "???")
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_pot(i: int, action: String, what: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	if unlocked_zone < GEHEIM_ZONE:
+		return
+	var ps := pots()
+	if action == "buy":
+		if ps.size() >= POT_MAX or money < pot_price():
+			return
+		money -= pot_price()
+		ps.append({"s": "", "t": 0.0, "w": false})
+		prog.pots = ps
+		_send_team(0, "%s hat einen neuen Topf in die geheime Huette gestellt (%d / %d)." % [_pname(sender), ps.size(), POT_MAX])
+		sync_prog.rpc(prog)
+		return
+	if i < 0 or i >= ps.size():
+		return
+	var p: Dictionary = ps[i]
+	match action:
+		"plant":
+			if p.s != "" or not PLANT.has(what):
+				return
+			if money < seed_price(what):
+				_tell(sender, "Zu wenig Geld fuer Samen.")
+				return
+			money -= seed_price(what)
+			ps[i] = {"s": what, "t": Time.get_unix_time_from_system(), "w": false}
+		"water":
+			if p.s == "" or p.w or pot_prog(p) >= 1.0:
+				return
+			p.w = true
+		"harvest":
+			if p.s == "" or pot_prog(p) < 1.0:
+				return
+			var n: int = PLANT[p.s].yield
+			_give(sender, p.s, n)
+			_tell(sender, "Ernte: %d x %s. Ab an den Drehtisch!" % [n, ITEMS[p.s].name])
+			ps[i] = {"s": "", "t": 0.0, "w": false}
+	prog.pots = ps
+	sync_prog.rpc(prog)
+
+
+## Host: fertig gedrehte Ware. Qualitaet aus dem Minispiel gibt Extra-Stueck (wie die Sterne im Spiel).
+@rpc("any_peer", "call_local", "reliable")
+func req_roll(recipe: String, q: float) -> void:
+	if not multiplayer.is_server() or not RAUCH.has(recipe):
+		return
+	var sender := _sender()
+	var need: Dictionary = RAUCH[recipe].need
+	for k in need:
+		if int(inv.get(sender, {}).get(k, 0)) < int(need[k]):
+			_tell(sender, "Dir fehlen Zutaten.")
+			return
+	for k in need:
+		inv[sender][k] = int(inv[sender][k]) - int(need[k])
+	var stars := 1 + int(q >= 0.7) + int(q >= 0.88)
+	_give(sender, recipe, stars)
+	_tell(sender, "%d x %s gedreht!" % [stars, ITEMS[recipe].name])
+
+
+func _geheim_roll(recipe: String) -> void:
+	if roll_ui:
+		return
+	roll_ui = load("res://roll.gd").new()
+	ui_root.add_child(roll_ui)
+	roll_ui.start(recipe, font_bold, func(n): play_sfx(n, null, -6.0, randf_range(0.9, 1.2)))
+	roll_ui.done.connect(func(r, q):
+		req_roll.rpc_id(1, r, q)
+		_close_roll())
+	roll_ui.cancelled.connect(_close_roll)
+
+
+func _close_roll() -> void:
+	if roll_ui:
+		roll_ui.queue_free()
+		roll_ui = null
+	_fill_overlay()
+
+
+func _fill_geheim() -> void:
+	overlay_title.text = "GEHEIME HUETTE      Team-Geld: " + fmt(money)
+	var top := _row(overlay_body)
+	var wl := _lbl(top, 19, Color(0.85, 0.65, 1.0))
+	wl.text = "Dabei: %d Tabak, %d Gras" % [int(my_inv.get("tabak", 0)), int(my_inv.get("gras", 0))]
+	wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for i in 2:
+		var tb := _btn(top, ["Pflanzen", "Drehtisch"][i], true, func():
+			geheim_tab = i
+			_fill_overlay())
+		tb.theme_type_variation = "TabButton"
+		tb.toggle_mode = true
+		tb.button_pressed = geheim_tab == i
+		tb.custom_minimum_size = Vector2(170, 44)
+	if geheim_tab == 0:
+		_fill_pots()
+	else:
+		_fill_drehtisch()
+
+
+func _fill_pots() -> void:
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	overlay_body.add_child(grid)
+	var ps := pots()
+	for i in ps.size():
+		var pi: int = i
+		var p: Dictionary = ps[i]
+		var c := _card(grid, "card")
+		c.custom_minimum_size = Vector2(262, 0)
+		var v := VBoxContainer.new()
+		c.add_child(v)
+		var r := _row(v)
+		var ic := TextureRect.new()
+		ic.texture = icon_tex("item_%spflanze" % p.s if p.s != "" else "st_geheim")
+		ic.custom_minimum_size = Vector2(54, 54)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.modulate = Color.WHITE if p.s != "" else Color(1, 1, 1, 0.4)
+		r.add_child(ic)
+		var l := _lbl(r, 16, Color(0.3, 0.18, 0.08))
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if p.s == "":
+			l.text = "Topf %d\nleer" % (i + 1)
+			for k in PLANT:
+				var kk: String = k
+				_btn(v, "%s pflanzen  %s" % [PLANT[k].name, fmt(seed_price(k))], money >= seed_price(k), func(): req_pot.rpc_id(1, pi, "plant", kk))
+			continue
+		var k := pot_prog(p)
+		var left := int(ceil((1.0 - k) * PLANT[p.s].grow * (0.6 if p.w else 1.0)))
+		l.text = "%s\n%s" % [PLANT[p.s].name, "ERNTEREIF!" if k >= 1.0 else "noch %d:%02d%s" % [left / 60, left % 60, "  (gegossen)" if p.w else ""]]
+		var bar := ProgressBar.new()
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 14)
+		bar.max_value = 1.0
+		bar.value = k
+		v.add_child(bar)
+		if k >= 1.0:
+			_btn(v, "Ernten (%d x)" % PLANT[p.s].yield, true, func(): req_pot.rpc_id(1, pi, "harvest", ""))
+		else:
+			_btn(v, "Giessen (40 % schneller)" if not p.w else "Waechst unter Lila-Licht...", not p.w, func(): req_pot.rpc_id(1, pi, "water", ""))
+	if ps.size() < POT_MAX:
+		var up := _card(overlay_body)
+		var ur := _row(up)
+		var ul := _lbl(ur, 17, Color(0.3, 0.18, 0.08))
+		ul.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ul.text = "Noch ein Topf unter die Lampen (%d / %d)" % [ps.size(), POT_MAX]
+		_btn(ur, "Kaufen\n%s" % fmt(pot_price()), money >= pot_price(), func(): req_pot.rpc_id(1, -1, "buy", ""))
+	_lbl(overlay_body, 15, Color(0.85, 0.85, 0.78)).text = "Pflanzen wachsen auch, wenn keiner da ist. Ernte landet im Rucksack, dann am Drehtisch selbst drehen."
+
+
+func _fill_drehtisch() -> void:
+	var info := {
+		"zigarette": ["1 Tabak", "+30 % Hack-Schaden fuer 5 Minuten"],
+		"joint": ["1 Gras + 1 Tabak", "Schwachstellen riesig (viel mehr KRITISCH), Fressflash: Essen wirkt doppelt. 6 Minuten"],
+		"zigarre": ["3 Tabak", "Holz verkaufen bringt +50 % fuer 7 Minuten. Sehr vornehm."],
+	}
+	for it in RAUCH:
+		var item: String = it
+		var can := true
+		for k in RAUCH[item].need:
+			can = can and int(my_inv.get(k, 0)) >= int(RAUCH[item].need[k])
+		var c := _card(overlay_body, "card" if can else "card_off")
+		var r := _row(c)
+		_item_icon(r, item, 60)
+		var l := _lbl(r, 16, Color(0.3, 0.18, 0.08))
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 380
+		l.text = "%s   (braucht %s)\n%s" % [ITEMS[item].name, info[item][0], info[item][1]]
+		_btn(r, "Drehen", can, func(): _geheim_roll(item)).custom_minimum_size = Vector2(110, 0)
+		var have := int(my_inv.get(item, 0))
+		_btn(r, "Rauchen\n(%d da)" % have, have > 0, func():
+			req_item.rpc_id(1, item, "use")
+			open_overlay("")).custom_minimum_size = Vector2(110, 0)
+	_lbl(overlay_body, 15, Color(0.85, 0.85, 0.78)).text = "Gut gedreht = mehr Stueck: 2 Sterne +1, 3 Sterne +2. Rauchen geht auch im Rucksack (Tab)."
+
+
+# ---------------------------------------------------------------- Rauchen: Glimmstengel, Qualm, Bildschirm
+
+@rpc("authority", "call_local", "reliable")
+func smoke_fx(peer: int, item: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var p := _player(peer)
+	if p == null:
+		return
+	var ego: bool = p.first_person and p.view_pivot != null
+	var prop := Node3D.new()
+	if ego:
+		p.view_pivot.add_child(prop)
+		prop.position = Vector3(-0.05, 0.06, -0.12)
+		prop.scale = Vector3.ONE * 0.6
+	else:
+		p.model.add_child(prop)
+		prop.position = Vector3(0.08, 1.66, -0.3)
+	var len: float = {"zigarette": 0.16, "joint": 0.2, "zigarre": 0.24}[item]
+	var thick: float = {"zigarette": 0.014, "joint": 0.02, "zigarre": 0.03}[item]
+	var body := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = thick * (1.4 if item == "joint" else 1.0)
+	cm.bottom_radius = thick
+	cm.height = len
+	cm.radial_segments = 8
+	body.mesh = cm
+	body.material_override = _mat(Color(0.97, 0.96, 0.92) if item != "zigarre" else Color(0.42, 0.26, 0.13))
+	body.rotation.x = PI / 2
+	body.position.z = -len * 0.5
+	prop.add_child(body)
+	var tipm := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = thick * 1.3
+	sm.height = thick * 2.6
+	tipm.mesh = sm
+	var em := StandardMaterial3D.new()
+	em.albedo_color = Color(1, 0.4, 0.1)
+	em.emission_enabled = true
+	em.emission = Color(1, 0.35, 0.05)
+	em.emission_energy_multiplier = 3.0
+	tipm.material_override = em
+	tipm.position.z = -len
+	prop.add_child(tipm)
+	if item == "zigarette":  # Filter
+		var fm := MeshInstance3D.new()
+		var fc := CylinderMesh.new()
+		fc.top_radius = thick * 1.02
+		fc.bottom_radius = thick * 1.02
+		fc.height = len * 0.3
+		fm.mesh = fc
+		fm.material_override = _mat(Color(0.95, 0.62, 0.28))
+		fm.rotation.x = PI / 2
+		fm.position.z = -len * 0.15
+		prop.add_child(fm)
+	var smoke := CPUParticles3D.new()
+	smoke.amount = 26 if item != "zigarre" else 40
+	smoke.lifetime = 2.6
+	smoke.local_coords = false
+	smoke.direction = Vector3.UP
+	smoke.spread = 25.0
+	smoke.gravity = Vector3(0.15, 0.5, 0)
+	smoke.initial_velocity_min = 0.05
+	smoke.initial_velocity_max = 0.25
+	smoke.scale_amount_min = 0.6
+	smoke.scale_amount_max = 1.2
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0.2))
+	curve.add_point(Vector2(1, 1.0))
+	smoke.scale_amount_curve = curve
+	var grad := Gradient.new()
+	var base := Color(0.85, 0.75, 1.0) if item == "joint" else Color(0.85, 0.85, 0.85)
+	grad.set_color(0, Color(base, 0.55))
+	grad.set_color(1, Color(base, 0.0))
+	smoke.color_ramp = grad
+	var q := QuadMesh.new()
+	q.size = Vector2(0.18, 0.18)
+	var qm := StandardMaterial3D.new()
+	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	qm.vertex_color_use_as_albedo = true
+	qm.albedo_texture = _puff_tex()
+	q.material = qm
+	smoke.mesh = q
+	smoke.position.z = -len
+	prop.add_child(smoke)
+	play_sfx("pop", p.global_position, -8.0, 0.6)
+	var tw := create_tween()
+	for k in 5:  # alle paar Sekunden ein dicker Zug: Glut leuchtet auf
+		tw.tween_interval(3.2)
+		tw.tween_property(em, "emission_energy_multiplier", 9.0, 0.25)
+		tw.tween_property(em, "emission_energy_multiplier", 3.0, 0.6)
+	tw.tween_interval(1.0)
+	tw.tween_callback(func():
+		smoke.emitting = false
+		body.visible = false
+		tipm.visible = false)
+	tw.tween_interval(3.0)
+	tw.tween_callback(prop.queue_free)
+
+
+var _puff_cache: Texture2D
+func _puff_tex() -> Texture2D:
+	if _puff_cache == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		var gt := GradientTexture2D.new()
+		gt.gradient = g
+		gt.fill = GradientTexture2D.FILL_RADIAL
+		gt.fill_from = Vector2(0.5, 0.5)
+		gt.fill_to = Vector2(1.0, 0.5)
+		gt.width = 32
+		gt.height = 32
+		_puff_cache = gt
+	return _puff_cache
+
+
+## Lokal: Bildschirm-Effekte und Sprueche, solange ein Rauch-Boost laeuft
+func _rausch_tick(delta: float) -> void:
+	var lv := {}
+	for b in ["zig", "joint", "zigarre"]:
+		var left := (float(my_buffs.get(b, 0)) - Time.get_ticks_msec()) / 1000.0
+		var full: float = {"zig": 300.0, "joint": 360.0, "zigarre": 420.0}[b]
+		lv[b] = clampf(minf(left / 8.0, (full - left) / 3.0), 0.0, 1.0) if left > 0.0 else 0.0  # sanft rein und raus
+	var any: bool = lv.zig + lv.joint + lv.zigarre > 0.0
+	if not any:
+		if rausch_rect:
+			rausch_rect.visible = false
+		return
+	if rausch_rect == null:
+		rausch_rect = ColorRect.new()
+		rausch_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		rausch_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://shaders/rausch.gdshader")
+		rausch_rect.material = sm
+		ui_root.add_child(rausch_rect)
+		ui_root.move_child(rausch_rect, 0)  # unter der ganzen UI, ueber der 3D-Welt
+	rausch_rect.visible = in_game
+	var m: ShaderMaterial = rausch_rect.material
+	m.set_shader_parameter("wobble", lv.joint)
+	m.set_shader_parameter("hue", lv.joint)
+	m.set_shader_parameter("sepia", lv.zigarre)
+	m.set_shader_parameter("monocle", lv.zigarre)
+	m.set_shader_parameter("haze", lv.zig)
+	rausch_said -= delta
+	if rausch_said <= 0.0 and local_player and is_instance_valid(local_player):
+		rausch_said = randf_range(7.0, 13.0)
+		var b: String = "joint" if lv.joint > 0.0 else ("zigarre" if lv.zigarre > 0.0 else "zig")
+		var lines: Array = RAUCH_SPRUECHE[b]
+		var cam := get_viewport().get_camera_3d()
+		var fwd := (-cam.global_basis.z * Vector3(1, 0, 1)).normalized() * 2.5 if cam else Vector3.ZERO
+		var col := Color(0.85, 0.6, 1.0) if b == "joint" else (Color(1, 0.85, 0.45) if b == "zigarre" else Color(0.9, 0.9, 0.9))
+		float_text(local_player.global_position + Vector3(0, 2.2, 0) + fwd, lines[randi() % lines.size()], col, 72)
