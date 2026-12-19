@@ -47,6 +47,10 @@ var send_timer := 0.0
 var swing := 0.0
 var walk_t := 0.0
 var squash_t := 0.0
+const MOB_PITCH := -1.1   # Handy: Kamera schraeg von oben
+const MOB_DIST := 11.0
+const MOB_REACH := 2.6
+var mob := false
 var emote_t := 0.0      # v27: Emote-Animation laeuft noch
 var emote_kind := ""
 var skin := -1
@@ -210,6 +214,12 @@ func _ready() -> void:
 		cam.far = 400.0
 		cam.fov = float(main.cfg.fov)
 		spring.add_child(cam)
+		mob = main.mobile
+		if mob:
+			spring.position.x = 0.0
+			spring.spring_length = MOB_DIST
+			spring.collision_mask = 0  # Baeume sollen die Kamera von oben nicht wegdruecken
+			cam.fov = 50.0
 		name_label.visible = false
 		# Ego-Werkzeug: haengt an der Kamera, unten rechts im Bild
 		view_pivot = Node3D.new()
@@ -314,6 +324,8 @@ func _apply_skin(i: int) -> void:
 
 
 func toggle_view() -> void:
+	if mob:
+		return
 	first_person = not first_person
 	spring.spring_length = 0.0 if first_person else 5.0
 	spring.position.x = 0.0 if first_person else 0.9
@@ -358,7 +370,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var sens: float = 0.003 * float(main.cfg.sens)
 		yaw -= event.relative.x * sens
 		pitch = clamp(pitch - event.relative.y * sens, -1.3, 0.9)
-	elif (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and main.overlay_kind == "":
+	elif not mob and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -366,9 +378,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_view()
 	elif event.is_action_pressed("mount"):
 		toggle_ride()
-	elif event.is_action_pressed("haken") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event.is_action_pressed("haken") and _playing():
 		fire_hook()
-	elif event.is_action_pressed("ping") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event.is_action_pressed("ping") and _playing():
 		_ping()
 
 
@@ -482,14 +494,22 @@ func _update_visuals(delta: float) -> void:
 
 func _local_move(delta: float) -> void:
 	var look := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-	if look.length() > 0.18 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:  # Controller: rechter Stick schaut
+	if look.length() > 0.18 and not mob and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:  # Controller: rechter Stick schaut
 		var ps: float = 2.6 * float(main.cfg.sens) * delta
 		yaw -= look.x * ps
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if squash_t > 0.0 or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if mob and main.joy_vec.length() > 0.12:
+		input = main.joy_vec
+	if squash_t > 0.0 or not _playing():
 		input = Vector2.ZERO  # plattgemacht oder im Menue: nicht bewegen
-	var dir := (Basis(Vector3.UP, yaw) * Vector3(input.x, 0, input.y)).normalized()
+	var dir := (Basis(Vector3.UP, 0.0 if mob else yaw) * Vector3(input.x, 0, input.y))
+	if mob:
+		dir = dir.limit_length(1.0)  # Joystick: halb gedrueckt = langsamer laufen
+		if dir.length() > 0.1:
+			yaw = lerp_angle(yaw, atan2(-dir.x, -dir.z), minf(1.0, delta * 12.0))
+	else:
+		dir = dir.normalized()
 	var speed := SPRINT if Input.is_action_pressed("sprint") else WALK
 	if main.has_buff("speed"):
 		speed *= 1.6  # Kokosnuss
@@ -507,11 +527,11 @@ func _local_move(delta: float) -> void:
 			hook_t = 0.0
 			velocity = Vector3(velocity.x * 0.3, 3.0, velocity.z * 0.3)
 	elif is_on_floor():
-		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and _playing():
 			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * (1.25 if riding else 1.0)
 	else:
 		velocity.y -= GRAVITY * delta
-		if main.has_gear("gleiter") and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or has_meta("shot_glide")):
+		if main.has_gear("gleiter") and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and _playing()) or has_meta("shot_glide")):
 			gliding = true
 			velocity.y = maxf(velocity.y, -GLIDE_FALL)
 			var fwd := Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)
@@ -520,15 +540,22 @@ func _local_move(delta: float) -> void:
 	hook_cd = maxf(0.0, hook_cd - delta)
 	move_and_slide()
 	_rope_tick()
-	pivot.rotation = Vector3(pitch, yaw, 0)
+	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 	if position.y < -20.0:
 		position = main.SPAWN
 		velocity = Vector3.ZERO
 
 
+func _playing() -> bool:
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or (mob and main.overlay_kind == "" and not main.build_mode)
+
+
 func _aim(length: float) -> Dictionary:
 	var from := cam.global_position
 	var to := from - cam.global_basis.z * (spring.spring_length + length)
+	if mob:  # Handy: Strahl aus der Brust nach vorne statt aus der Kamera
+		from = global_position + Vector3(0, 1.0, 0)
+		to = from + Basis(Vector3.UP, yaw) * Vector3(0, 0, -minf(length, MOB_REACH))
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [get_rid()]
 	query.collision_mask = 1 | 2
@@ -539,6 +566,9 @@ func _local_chop(delta: float) -> void:
 	chop_timer -= delta
 	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode
 	var hit := _aim(8.0)
+	if mob:  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
+		var c0: Object = hit.get("collider")
+		chopping = _playing() and squash_t <= 0.0 and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index"))
 	main.aim_text = ""
 	if hit.is_empty() or not is_instance_valid(hit.collider):
 		_hide_weak()
@@ -634,7 +664,7 @@ func _hide_weak() -> void:
 func _local_shoot(delta: float) -> void:
 	shoot_timer -= delta
 	var w: int = main.weapon_level - 1  # beste gekaufte Waffe
-	if w < 0 or shoot_timer > 0.0 or squash_t > 0.0 or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or main.build_mode:
+	if w < 0 or shoot_timer > 0.0 or squash_t > 0.0 or not _playing() or main.build_mode:
 		return
 	if not Input.is_action_pressed("shoot"):
 		return

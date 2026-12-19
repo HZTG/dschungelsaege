@@ -8,6 +8,7 @@ uniform sampler2D t_schuppe : source_color, filter_nearest_mipmap, repeat_enable
 uniform sampler2D t_knorrig : source_color, filter_nearest_mipmap, repeat_enable;
 uniform sampler2D t_kristall : source_color, filter_nearest_mipmap, repeat_enable;
 uniform float scale = 0.5;
+uniform bool mob_fade = false; // Handy: Baeume nah an der Kamera ausblenden, damit man die Figur sieht
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -32,6 +33,9 @@ vec3 tri(sampler2D t, vec3 p, vec3 n) {
 }
 
 void fragment() {
+	if (mob_fade && clamp((length(VERTEX) - 6.0) / 5.0, 0.0, 1.0) < hash(floor(FRAGCOORD.xy))) {
+		discard;
+	}
 	vec3 p = wpos * scale;
 	int kind = int(round(cust.r * 8.0));
 	float ang = atan(lpos.z, lpos.x);           // -PI..PI um den Stamm

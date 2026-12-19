@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 27  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 28  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -342,6 +342,7 @@ var join_token := 0
 
 func _ready() -> void:
 	print("Dschungelsaege Version ", VERSION)
+	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
 	_setup_input()
 	for k in BUILDINGS:
 		station_pos[k] = BUILDINGS[k].pos
@@ -1040,8 +1041,14 @@ func _build_trees() -> void:
 	bark_mat = _mat(Color(0.55, 0.36, 0.22))
 	vc_mat = _tree_mat("res://textures/rinde.png", 0.5)  # art/texturen.py
 	leaf_mat = _tree_mat("res://textures/laub.png", 0.35)
+	if mobile:  # Handy von oben: Kronen/Staemme direkt vor der Kamera durchsichtig
+		for m in [vc_mat, leaf_mat]:
+			m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+			m.distance_fade_min_distance = 6.0
+			m.distance_fade_max_distance = 11.0
 	bark_shader = ShaderMaterial.new()  # v21: Rinde je Holzart, Jahresringe, Kerben (shaders/rinde.gdshader)
 	bark_shader.shader = load("res://shaders/rinde.gdshader")
+	bark_shader.set_shader_parameter("mob_fade", mobile)
 	for k in [["t_furche", "rinde"], ["t_schuppe", "rinde_gold"], ["t_knorrig", "rinde_boss"], ["t_kristall", "kristall"]]:
 		bark_shader.set_shader_parameter(k[0], load("res://textures/%s.png" % k[1]))
 	var rng := RandomNumberGenerator.new()
@@ -2787,6 +2794,8 @@ func _build_ui() -> void:
 	crosshair = _lbl(ui_root, 30)
 	crosshair.text = "+"
 	crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	if mobile:
+		_build_mobile_ui.call_deferred()
 
 	# Fenster fuer Inventar und Gebaeude
 	overlay_layer = Control.new()  # v17: eigene Ebene mit Abdunklung, damit das HUD dahinter nicht ablenkt
@@ -3122,7 +3131,7 @@ func open_overlay(kind: String) -> void:
 	if kind != "" and build_mode:
 		build_mode = false
 		_set_ghost("")
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if kind != "" or not in_game else Input.MOUSE_MODE_CAPTURED
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if kind != "" or not in_game or mobile else Input.MOUSE_MODE_CAPTURED
 	_fill_overlay()
 
 
@@ -3401,6 +3410,8 @@ func _process(delta: float) -> void:
 	_fish_tick(delta)
 	_geheim_tick(delta)
 	_erf_tick(delta)
+	if mobile:
+		_mob_tick()
 	if compass and in_game:
 		compass.queue_redraw()
 	_tut_tick(delta)
@@ -3481,7 +3492,7 @@ func _update_hud() -> void:
 		info += "   ·   %d FPS" % Engine.get_frames_per_second()
 	info_label.text = info
 	win_label.visible = won
-	aim_label.text = aim_text if not build_mode else ""
+	aim_label.text = (aim_text.replace("[E]", "[Benutzen]") if mobile else aim_text) if not build_mode else ""
 	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
 	_toasts_tick()
 	prompt_label.add_theme_font_size_override("font_size", 19 if build_mode else 26)
@@ -5131,6 +5142,8 @@ func _restore_inv(peer: int, pname: String) -> void:
 # ---------------------------------------------------------------- Auto-Update
 
 func _check_update() -> void:
+	if mobile:
+		return  # Handy-APK hat eigene Texturen, das PC-Update passt nicht
 	var http := HTTPRequest.new()
 	add_child(http)
 	http.timeout = 8.0
@@ -6931,6 +6944,9 @@ func _apply_bindings() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if mobile and _mob_input(event):
+		get_viewport().set_input_as_handled()
+		return
 	if rebinding == "":
 		return
 	var code := ""
@@ -7516,6 +7532,20 @@ func _shot() -> void:
 		prog.erf = ["baum1", "baum100", "boss1", "zone3", "mio", "buch10", "team"]
 		tb_tab = 1
 		open_overlay("tagebuch")
+	if "--mobchop" in args and local_player:
+		var tp0 := SPAWN + Vector3(0, 0, -45)
+		var near := _trees_near(tp0, 12.0)
+		if near.size() > 0:
+			var tp: Vector3 = tree_pos(near[0])
+			local_player.position = Vector3(tp.x, 0.6, tp.z) + Vector3(0, 0, 1.0 + tree_r(near[0]))
+			local_player.yaw = 0.0
+	if "--joy" in args and mobile:
+		joy_idx = 99
+		joy_center = Vector2(190, 530)
+		_joy_move(Vector2(250, 490))
+	if "--team" in args and local_player:
+		my_inv = {"kokos": 3, "melone": 1, "joint": 2, "goldpilz": 1}
+		open_overlay("team")
 	if "--emote" in args and local_player:
 		local_player.position = SPAWN + Vector3(4, 0.5, -14)
 		local_player.yaw = PI
@@ -9085,6 +9115,15 @@ func _build_hotbar() -> void:
 		pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pc.tooltip_text = ITEMS[HOTBAR[i]].name
 		bar.add_child(pc)
+		if mobile:  # Handy: Feld antippen = essen
+			pc.mouse_filter = Control.MOUSE_FILTER_STOP
+			var act := "item%d" % (i + 1)
+			pc.gui_input.connect(func(e: InputEvent):
+				if e is InputEventMouseButton and e.pressed:
+					var a := InputEventAction.new()
+					a.action = act
+					a.pressed = true
+					_hotbar_input(a))
 		var ic := TextureRect.new()
 		ic.texture = icon_tex("item_" + HOTBAR[i])
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -11453,7 +11492,7 @@ func _ability_input(event: InputEvent) -> bool:
 	for k in ABILITIES:
 		if not event.is_action_pressed(k):
 			continue
-		if overlay_kind != "" or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		if overlay_kind != "" or (Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not mobile):
 			return true
 		if not has_gear(k):
 			notify_local("%s kannst du in der Schmiede lernen (ab Zone %d)." % [ABILITIES[k].name, int(ABILITIES[k].zone)])
@@ -12027,3 +12066,144 @@ func _add_pad_events() -> void:
 		ev.axis_value = axes[a][1]
 		if InputMap.has_action(a) and not InputMap.action_has_event(a, ev):
 			InputMap.action_add_event(a, ev)
+
+
+# ---------------------------------------------------------------- Handy-Version: Joystick + grosse Knoepfe
+
+var mobile := false
+var joy_vec := Vector2.ZERO
+var joy_idx := -1            # welcher Finger den Joystick haelt (-1 = keiner)
+var joy_center := Vector2.ZERO
+var joy_pos := Vector2.ZERO
+var mob_ui: Control
+var mob_ride_btn: Button
+const JOY_R := 90.0
+
+
+func _build_mobile_ui() -> void:
+	crosshair.visible = false
+	toast_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)  # rechts sind die Knoepfe
+	toast_box.offset_left = 18
+	toast_box.offset_right = 420
+	toast_box.offset_top = 285
+	toast_box.offset_bottom = 400
+	toast_box.alignment = BoxContainer.ALIGNMENT_BEGIN
+	if compass:
+		compass.visible = false
+	mob_ui = Control.new()
+	mob_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mob_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mob_ui.draw.connect(_draw_joy)
+	ui_root.add_child(mob_ui)
+	ui_root.move_child(mob_ui, overlay_layer.get_index())  # Fenster liegen ueber den Knoepfen
+	var col := VBoxContainer.new()
+	col.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	col.offset_left = -190
+	col.offset_top = -470
+	col.offset_right = -24
+	col.offset_bottom = -110
+	col.add_theme_constant_override("separation", 12)
+	col.alignment = BoxContainer.ALIGNMENT_END
+	mob_ui.add_child(col)
+	mob_ride_btn = _mob_btn(col, "Reiten", func():
+		if local_player:
+			local_player.toggle_ride())
+	_mob_btn(col, "Tasche", func(): open_overlay("" if overlay_kind == "inventar" else "inventar"))
+	_mob_btn(col, "Karte", func(): open_overlay("" if overlay_kind == "weltkarte" else "weltkarte"))
+	_mob_btn(col, "Benutzen", func():
+		if overlay_kind != "":
+			open_overlay("")
+		else:
+			_interact())
+	var jump := _mob_btn(col, "Springen", Callable())
+	jump.button_down.connect(func(): Input.action_press("jump"))
+	jump.button_up.connect(func(): Input.action_release("jump"))
+	var menu := Button.new()
+	menu.text = "Menue"
+	menu.custom_minimum_size = Vector2(120, 64)
+	menu.add_theme_font_size_override("font_size", 24)
+	menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	menu.offset_left = -150
+	menu.offset_top = 46
+	menu.offset_right = -24
+	menu.offset_bottom = 110
+	menu.pressed.connect(func(): open_overlay("" if overlay_kind == "einstellungen" else "einstellungen"))
+	mob_ui.add_child(menu)
+
+
+func _mob_btn(parent: Control, text: String, cb: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(166, 66)
+	b.add_theme_font_size_override("font_size", 26)
+	b.focus_mode = Control.FOCUS_NONE
+	if cb.is_valid():
+		b.pressed.connect(cb)
+	parent.add_child(b)
+	return b
+
+
+## Linke Bildschirmhaelfte: wo der Daumen hinkommt, entsteht der Joystick.
+func _mob_input(e: InputEvent) -> bool:
+	if not in_game:
+		return false
+	var real_touch := OS.has_feature("mobile")
+	var idx := -1
+	var pos := Vector2.ZERO
+	var pressed := false
+	if e is InputEventScreenTouch:
+		idx = e.index
+		pos = e.position
+		pressed = e.pressed
+	elif e is InputEventScreenDrag:
+		if e.index == joy_idx:
+			_joy_move(e.position)
+			return true
+		return false
+	elif not real_touch and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		idx = 0
+		pos = e.position
+		pressed = e.pressed
+	elif not real_touch and e is InputEventMouseMotion and joy_idx == 0:
+		_joy_move(e.position)
+		return true
+	else:
+		return false
+	if not pressed and idx == joy_idx:
+		joy_idx = -1
+		joy_vec = Vector2.ZERO
+		mob_ui.queue_redraw()
+		return true
+	var vp := get_viewport().get_visible_rect().size
+	if pressed and joy_idx < 0 and overlay_kind == "" and pos.x < vp.x * 0.33 and pos.y > vp.y * 0.3:
+		joy_idx = idx
+		joy_center = pos
+		_joy_move(pos)
+		return true
+	return false
+
+
+func _joy_move(p: Vector2) -> void:
+	var d := (p - joy_center).limit_length(JOY_R)
+	joy_pos = joy_center + d
+	joy_vec = d / JOY_R
+	mob_ui.queue_redraw()
+
+
+func _draw_joy() -> void:
+	if overlay_kind != "":
+		return
+	var vp := mob_ui.size
+	var c := joy_center if joy_idx >= 0 else Vector2(190, vp.y - 190)
+	var k := joy_pos if joy_idx >= 0 else c
+	mob_ui.draw_circle(c, JOY_R + 14, Color(0.1, 0.07, 0.03, 0.45))
+	mob_ui.draw_arc(c, JOY_R + 14, 0, TAU, 48, Color(0.75, 0.55, 0.3, 0.8), 4.0)
+	mob_ui.draw_circle(k, 44, Color(1, 0.82, 0.35, 0.85))
+	mob_ui.draw_arc(k, 44, 0, TAU, 32, Color(0.35, 0.22, 0.08), 3.0)
+
+
+func _mob_tick() -> void:
+	if mob_ride_btn:
+		mob_ride_btn.visible = has_gear("kapi")
+	if mob_ui:
+		mob_ui.visible = in_game
