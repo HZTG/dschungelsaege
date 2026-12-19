@@ -114,6 +114,9 @@ const HELPERS := [
 	{"name": "Zahmer Affe", "price": 25000.0, "rate": 90.0, "color": Color(0.45, 0.28, 0.15)},
 	{"name": "Holz-Elefant", "price": 400000.0, "rate": 1000.0, "color": Color(0.6, 0.6, 0.68)},
 	{"name": "Saege-Roboter", "price": 8000000.0, "rate": 12000.0, "color": Color(0.75, 0.8, 0.9)},
+	{"name": "Specht-Trupp", "price": 150000000.0, "rate": 150000.0, "color": Color(0.85, 0.15, 0.12)},
+	{"name": "Holz-Golem", "price": 3000000000.0, "rate": 2000000.0, "color": Color(0.45, 0.3, 0.18)},
+	{"name": "Drohnen-Schwarm", "price": 60000000000.0, "rate": 30000000.0, "color": Color(0.2, 1.0, 1.0)},
 ]
 const OFFLINE_MAX := 8.0 * 3600.0
 
@@ -167,7 +170,7 @@ var magnet_level := 0
 var hain_open := false
 var weapon_level := 0       # 0 nichts, 1 Schleuder, 2 Speer
 var won := false
-var helpers: Array = [0, 0, 0, 0, 0]   # Anzahl je Helfer-Art
+var helpers: Array = [0, 0, 0, 0, 0, 0, 0, 0]   # Anzahl je Helfer-Art
 var helper_nodes: Array = []
 var helper_root: Node3D           # sichtbare Helfer im Camp
 var helper_shown := []
@@ -904,6 +907,7 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 		for c in root.get_children():
 			if c is MeshInstance3D:
 				d[String(c.name)] = c.mesh
+				d[String(c.name) + "@pos"] = c.position
 				for si in c.mesh.get_surface_count():
 					var sm := c.mesh.surface_get_material(si) as StandardMaterial3D
 					if sm and sm.resource_name != "White":
@@ -1753,10 +1757,10 @@ func _station(k: String, parent: Node3D) -> Node3D:
 
 
 ## Ersetzt die Platzhalter-Kloetze einer Station durch das Blender-Modell (Kollision bleibt)
-func _dress(st: Node3D, model: String, keep: Array = []) -> void:
+func _dress(st: Node3D, model: String, keep: Array = [], file := "res://models/camp.glb") -> void:
 	_hide_meshes(st, keep)
 	var mi := MeshInstance3D.new()
-	mi.mesh = glb_mesh("res://models/camp.glb", model)  # art/camp.py
+	mi.mesh = glb_mesh(file, model)  # art/camp.py, art/fabrik.py
 	st.add_child(mi)
 
 
@@ -2112,10 +2116,6 @@ func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInsta
 func _build_monkeys() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 99
-	var fur := _mat(Color(0.55, 0.33, 0.15))
-	var face := _mat(Color(0.98, 0.8, 0.6))
-	var white := _mat(Color.WHITE)
-	var black := _mat(Color.BLACK)
 	var shape := SphereShape3D.new()
 	shape.radius = 0.7
 	var zones := []
@@ -2130,16 +2130,9 @@ func _build_monkeys() -> void:
 		body.position = pos
 		var vis := Node3D.new()  # wird beim Huepfen bewegt
 		body.add_child(vis)
-		_part(vis, _sphere(0.42, 1.1), fur, Vector3(0, 0.55, 0))
-		_part(vis, _sphere(0.3, 1.1), face, Vector3(0, 0.5, -0.18))
-		_part(vis, _sphere(0.38), fur, Vector3(0, 1.2, 0))
-		_part(vis, _sphere(0.25, 0.8), face, Vector3(0, 1.1, -0.28))
-		for side in [-1, 1]:
-			_part(vis, _sphere(0.15, 0.6), face, Vector3(0.38 * side, 1.25, 0)).rotation.z = PI / 2
-			_part(vis, _sphere(0.13), white, Vector3(0.13 * side, 1.32, -0.3))
-			_part(vis, _sphere(0.06), black, Vector3(0.13 * side + 0.02, 1.3, -0.42))
-			_part(vis, _cyl(0.07, 0.08, 0.6, 8), fur, Vector3(0.42 * side, 0.6, -0.05)).rotation.z = 0.5 * side
-		_part(vis, _cyl(0.04, 0.07, 1.0, 8), fur, Vector3(0, 0.75, 0.55)).rotation.x = -0.9
+		var mm := MeshInstance3D.new()
+		mm.mesh = glb_mesh("res://models/helfer.glb", "DiebAffe")  # Banditen-Affe aus Blender
+		vis.add_child(mm)
 		var held := _part(vis, log_mesh, log_mat, Vector3(0, 1.75, 0))
 		held.rotation.z = PI / 2
 		held.visible = false
@@ -2429,20 +2422,13 @@ func _build_ui() -> void:
 	bag_row.add_child(bag_bar)
 	hud = _lbl(sv, 17)
 
-	info_label = _lbl(ui_root, 15, Color(0.92, 0.97, 0.88))
-	info_label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	info_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	info_label.offset_left = 16
-	info_label.offset_bottom = -12
-
-	var keys := _lbl(ui_root, 15, Color(0.92, 0.97, 0.88))
-	keys.text = "[Tab] Inventar   [E] Benutzen   [B] Bauen   [V] Ego-Sicht\n[Rechtsklick] Waffe   [Mausrad-Klick] Pingen   [Esc] Menue"
-	keys.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	keys.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	keys.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	keys.offset_right = -16
-	keys.offset_bottom = -12
-	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	info_label = _lbl(ui_root, 14, Color(0.92, 0.97, 0.88))  # kleine Ecke oben rechts: Spieler + FPS
+	info_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	info_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	info_label.offset_right = -16
+	info_label.offset_top = 12
+	info_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	info_label.modulate.a = 0.8
 
 	msg_panel = PanelContainer.new()
 	msg_panel.add_theme_stylebox_override("panel", _panel_style(0.55))
@@ -2521,9 +2507,9 @@ func _build_ui() -> void:
 	_lbl(ov, 14, Color(0.8, 0.85, 0.75)).text = "[Esc] oder [E] schliessen"
 	overlay.visible = false
 
-	for c in [stats_panel, info_label, keys, crosshair, prompt_label, goal_panel]:
+	for c in [stats_panel, info_label, crosshair, prompt_label, goal_panel]:
 		c.visible = false
-	stats_panel.set_meta("game_ui", [stats_panel, info_label, keys, crosshair, prompt_label, goal_panel])
+	stats_panel.set_meta("game_ui", [stats_panel, info_label, crosshair, prompt_label, goal_panel])
 
 	# Hauptmenue: links das Menue, rechts winkt deine Figur vor dem Camp
 	var menu_bg := Control.new()
@@ -2770,6 +2756,7 @@ func _fill_overlay() -> void:
 		return
 	if overlay_kind == "inventar":
 		overlay_title.text = "INVENTAR & RANGLISTE"
+		_invite_row(overlay_body)
 		var cols := _row(overlay_body)
 		var left := VBoxContainer.new()
 		left.custom_minimum_size = Vector2(450, 0)
@@ -2987,11 +2974,9 @@ func _update_hud() -> void:
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
 	_update_goal()
-	var info := "Spieler online: %d   |   FPS: %d" % [players_node.get_child_count(), Engine.get_frames_per_second()]
-	if multiplayer.is_server():
-		info += "\nBEITRITTS-CODE  %s   (F2 kopiert, F5 speichert)" % "   ".join(host_codes())
-		if upnp_status != "" and not upnp_status.begins_with("Internet-IP"):
-			info += "\n" + upnp_status
+	var info := "%d Spieler" % players_node.get_child_count()
+	if cfg.show_fps:
+		info += "   ·   %d FPS" % Engine.get_frames_per_second()
 	info_label.text = info
 	win_label.visible = won
 	var now := Time.get_ticks_msec()
@@ -3327,6 +3312,8 @@ func _upnp_done(msg: String, u: UPNP) -> void:
 		upnp_thread = null
 	upnp_status = msg
 	upnp_obj = u
+	if in_game:
+		notify_local(msg)
 
 
 func _join() -> void:
@@ -5201,8 +5188,7 @@ func _build_fab() -> void:
 		_box(Vector3(0.4, 0.5, 12.5), Vector3(x, 7.0, 2.5), Color(0.75, 0.3, 0.2), fab_root, false)
 	for z in [-3.5, 8.5]:
 		_box(Vector3(24.5, 0.5, 0.4), Vector3(0.5, 7.0, z), Color(0.75, 0.3, 0.2), fab_root, false)
-	for x in range(-12, 13, 3):  # gelbe Sicherheits-Linien
-		_box(Vector3(1.4, 0.13, 0.25), Vector3(x + 0.5, 0.07, -3.6), Color(0.95, 0.8, 0.15), fab_root, false)
+	_dress(fab_root, "Halle", [], "res://models/fabrik.glb")
 	fab_fence = Node3D.new()
 	fab_root.add_child(fab_fence)
 	var h := FAB_HALF + 1.0
@@ -5225,6 +5211,7 @@ func _build_fab() -> void:
 	_mesh(_cyl(1.6, 0.5, 1.6, 12), Vector3(0, 2.4, 0), Color(0.85, 0.65, 0.2), hop)
 	for x in [-0.8, 0.8]:
 		_box(Vector3(0.2, 1.8, 0.2), Vector3(x, 0.9, 0), Color(0.3, 0.3, 0.35), hop)
+	_dress(hop, "Trichter", [], "res://models/fabrik.glb")
 	_label("TRICHTER\nHolz hier abwerfen", Vector3(0, 4.6, 0), hop, 64)
 	# Baender (Optik)
 	for pair in [[Vector3(-10, 0, 0), Vector3(-7.5, 0, 0)], [Vector3(-4.5, 0, 0), Vector3(-1.5, 0, 0)], [Vector3(-6, 0, 1.5), Vector3(-6, 0, 5.5)],
@@ -5257,28 +5244,35 @@ func _machine_visual(i: int, n: Node3D) -> void:
 			var blade := _mesh(_cyl(1.0, 1.0, 0.08, 20), Vector3(0, 1.9, 0), Color(0.85, 0.85, 0.9), n)
 			blade.rotation.x = PI / 2
 			blade.set_meta("spin", Vector3(0, 0, 14))
+			_dress(n, "M0", [blade], "res://models/fabrik.glb")
 		1:  # Recycler
 			_box(Vector3(2.4, 1.6, 2.4), Vector3(0, 0.8, 0), Color(0.3, 0.65, 0.35), n)
 			var drum := _mesh(_cyl(0.7, 0.7, 2.6, 14), Vector3(0, 2.0, 0), Color(0.6, 0.6, 0.65), n)
 			drum.rotation.z = PI / 2
 			drum.set_meta("spin", Vector3(5, 0, 0))
+			_dress(n, "M1", [drum], "res://models/fabrik.glb")
 		2:  # Ofen
 			_box(Vector3(3, 2.4, 2.6), Vector3(0, 1.2, 0), Color(0.65, 0.3, 0.22), n)
-			_glow(_mesh(_sphere(0.55), Vector3(0, 1.0, 1.25), Color(1, 0.5, 0.1), n), Color(1, 0.4, 0.05), 4.0)
+			var fire := _mesh(_sphere(0.55), Vector3(0, 1.0, 1.25), Color(1, 0.5, 0.1), n)
+			_glow(fire, Color(1, 0.4, 0.05), 4.0)
 			_box(Vector3(0.7, 3, 0.7), Vector3(0.9, 3.6, -0.6), Color(0.35, 0.3, 0.3), n)
+			_dress(n, "M2", [fire], "res://models/fabrik.glb")
 		3:  # Schreinerei
 			_box(Vector3(3.4, 2.2, 3), Vector3(0, 1.1, 0), Color(0.75, 0.55, 0.32), n)
 			var r := _mesh(_cyl(0.0, 2.8, 1.4, 4), Vector3(0, 2.9, 0), Color(0.3, 0.55, 0.85), n)
 			r.rotation.y = PI / 4
 			_box(Vector3(0.6, 0.1, 0.6), Vector3(0, 3.9, 0), Color(0.6, 0.38, 0.2), n, false)  # Stuhl auf dem Dach
 			_box(Vector3(0.6, 0.6, 0.1), Vector3(0, 4.2, -0.25), Color(0.6, 0.38, 0.2), n, false)
+			_dress(n, "M3", [], "res://models/fabrik.glb")
 		4:  # Verkaufskiste
 			_box(Vector3(2.4, 1.6, 2.4), Vector3(0, 0.8, 0), Color(0.6, 0.42, 0.22), n)
-			_glow(_mesh(_cyl(0.5, 0.5, 0.15, 16), Vector3(0, 1.75, 0), Color(1, 0.85, 0.2), n), Color(1, 0.8, 0.1), 1.5)
+			var coin := _mesh(_cyl(0.5, 0.5, 0.15, 16), Vector3(0, 1.75, 0), Color(1, 0.85, 0.2), n)
+			_glow(coin, Color(1, 0.8, 0.1), 1.5)
+			_dress(n, "M4", [coin], "res://models/fabrik.glb")
 	for s in mini(lv, 5):  # Sterne zeigen die Stufe
 		_glow(_mesh(_sphere(0.14), Vector3(-0.5 + s * 0.25, 3.2 if i != 2 else 5.4, 0), Color(1, 0.85, 0.2), n), Color(1, 0.8, 0.1), 2.0)
 	if fab_helper[i]:
-		var hp := _make_helper(4 if i == 4 else i % 5)
+		var hp := _make_helper([0, 1, 4, 2, 6][i])
 		hp.position = Vector3(-1.8, 0, 1.4)
 		hp.scale = Vector3(0.8, 0.8, 0.8)
 		n.add_child(hp)
@@ -5804,7 +5798,7 @@ func req_prestige() -> void:
 	won = false
 	double_until = 0.0
 	hain_open = false
-	helpers = [0, 0, 0, 0, 0]
+	helpers = [0, 0, 0, 0, 0, 0, 0, 0]
 	fab_lvl = [0, 0, 0, 0, 0]
 	fab_helper = [false, false, false, false, false]
 	fab_power = 0
@@ -5905,7 +5899,7 @@ func _fill_altar() -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "pixel": 0}
+var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "pixel": 0, "show_fps": true, "keys": {}}
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
 var pixel_rect: ColorRect
@@ -5920,6 +5914,7 @@ func _load_settings() -> void:
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
 				cfg[k] = v
 	_apply_settings()
+	_apply_bindings()
 
 
 func _save_settings() -> void:
@@ -6055,6 +6050,84 @@ func _settings_check(parent: Node, text: String, k: String) -> void:
 	r.add_child(c)
 
 
+## "Freunde einladen" mit Beitritts-Code (statt dauernd unten links im Bild)
+func _invite_row(parent: Node) -> void:
+	if not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()):
+		return
+	var r := _row(parent)
+	var l := _lbl(r, 18, Color(1, 0.85, 0.3))
+	l.text = "Freunde einladen:  %s" % "   ".join(host_codes())
+	_btn(r, "Code kopieren", true, func():
+		var hc := host_codes()
+		if not hc.is_empty():
+			DisplayServer.clipboard_set(hc[0].get_slice(": ", 1))
+			notify_local("Code kopiert: " + hc[0].get_slice(": ", 1)))
+	if upnp_status != "":
+		_lbl(parent, 13, Color(0.8, 0.85, 0.75)).text = upnp_status
+
+
+const BIND_NAMES := [["move_forward", "Vorwaerts"], ["move_back", "Rueckwaerts"], ["move_left", "Links"], ["move_right", "Rechts"],
+	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
+	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
+	["save", "Speichern"], ["copy_ip", "Code kopieren"]]
+var rebinding := ""
+
+
+func _event_name(ev: InputEvent) -> String:
+	if ev is InputEventKey:
+		return OS.get_keycode_string(ev.physical_keycode)
+	if ev is InputEventMouseButton:
+		return {MOUSE_BUTTON_LEFT: "Linksklick", MOUSE_BUTTON_RIGHT: "Rechtsklick", MOUSE_BUTTON_MIDDLE: "Mausrad-Klick"}.get(ev.button_index, "Maus %d" % ev.button_index)
+	return "?"
+
+
+func _bind_text(action: String) -> String:
+	var names := []
+	for ev in InputMap.action_get_events(action):
+		names.append(_event_name(ev))
+	return " / ".join(names) if not names.is_empty() else "-"
+
+
+## Gespeicherte Tastenbelegung anwenden ("k:<code>" Taste, "m:<knopf>" Maus)
+func _apply_bindings() -> void:
+	for action in cfg.keys:
+		if not InputMap.has_action(action):
+			continue
+		var code := str(cfg.keys[action])
+		var ev: InputEvent
+		if code.begins_with("k:"):
+			ev = InputEventKey.new()
+			ev.physical_keycode = int(code.substr(2))
+		elif code.begins_with("m:"):
+			ev = InputEventMouseButton.new()
+			ev.button_index = int(code.substr(2))
+		else:
+			continue
+		InputMap.action_erase_events(action)
+		InputMap.action_add_event(action, ev)
+
+
+func _input(event: InputEvent) -> void:
+	if rebinding == "":
+		return
+	var code := ""
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode != KEY_ESCAPE:
+			code = "k:%d" % event.physical_keycode
+	elif event is InputEventMouseButton and event.pressed and event.button_index <= MOUSE_BUTTON_MIDDLE:
+		code = "m:%d" % event.button_index
+	else:
+		return
+	get_viewport().set_input_as_handled()
+	var action := rebinding
+	rebinding = ""
+	if code != "":
+		cfg.keys[action] = code
+		_apply_bindings()
+		_save_settings()
+	open_overlay("einstellungen")
+
+
 func _fill_settings() -> void:
 	overlay_title.text = "EINSTELLUNGEN"
 	var tabs := TabContainer.new()
@@ -6088,7 +6161,26 @@ func _fill_settings() -> void:
 	_settings_slider(s, "Maus-Empfindlichkeit", "sens", 0.2, 3.0, 0.05, "x")
 	_settings_check(s, "Kamera-Wackeln", "shake")
 	_settings_slider(s, "Menue-Groesse", "hud", 0.8, 1.4, 0.05, "x")
-	_lbl(s, 15, Color(0.85, 0.9, 0.8)).text = "WASD laufen   Shift rennen   Leertaste springen   Linksklick hacken\nRechtsklick Waffe   E benutzen   Tab Inventar   B bauen   V Ego-Sicht\nMausrad-Klick pingen   F5 speichern   F2 Code kopieren   Esc Menue"
+	_settings_check(s, "FPS oben rechts anzeigen", "show_fps")
+	var kt := ScrollContainer.new()
+	kt.name = "Tasten"
+	tabs.add_child(kt)
+	var kg := GridContainer.new()
+	kg.columns = 2
+	kg.add_theme_constant_override("h_separation", 24)
+	kg.add_theme_constant_override("v_separation", 6)
+	kt.add_child(kg)
+	for pair in BIND_NAMES:
+		var l := _lbl(kg, 17)
+		l.text = pair[1]
+		l.custom_minimum_size = Vector2(220, 0)
+		var act: String = pair[0]
+		var b := _btn(kg, "Taste druecken..." if rebinding == act else _bind_text(act), true, func():
+			rebinding = act
+			open_overlay("einstellungen"))
+		b.custom_minimum_size = Vector2(300, 0)
+	_lbl(kg, 13, Color(0.8, 0.85, 0.75)).text = "Klick auf eine Taste, dann neue Taste druecken (Esc = abbrechen)."
+	_invite_row(overlay_body)
 	var r := _row(overlay_body)
 	if in_game:
 		_btn(r, "Weiterspielen", true, func(): open_overlay(""))
@@ -6326,9 +6418,9 @@ func _shot() -> void:
 		money = 5000
 		open_overlay("huette" if "--huette" in args else "schmiede")
 	if "--helfer" in args and local_player:
-		sync_team([1000.0, 0, 0, 0, 1, 0, false, 0, 0.0, [4, 3, 2, 1, 1]], "")
-		local_player.position = Vector3(10, 1, 266)
-		local_player.yaw = 0.3
+		sync_team([1000.0, 25, 0, 0, 1, 0, false, 4, 0.0, [4, 3, 2, 1, 1, 2, 1, 2]], "")
+		local_player.position = Vector3(6, 1, 268)
+		local_player.yaw = 0.9
 		local_player.pitch = -0.35
 	if "--monkey" in args and local_player:
 		var m: Dictionary = monkeys[0]
@@ -6430,7 +6522,7 @@ func _update_helper_visuals() -> void:
 	helper_nodes.clear()
 	for i in HELPERS.size():
 		for j in int(want[i]):
-			var spot := Vector3(-12.5 + j * 2.4, 0, -3.5 + i * 2.6)  # Reihen neben der Huette
+			var spot := Vector3(-12.5 - (i / 4) * 10.5 + j * 2.4, 0, -3.5 + (i % 4) * 2.6)  # Reihen neben der Huette
 			var stump := _mesh(_cyl(0.35, 0.4, 0.5, 10), spot + Vector3(0, 0.25, -0.8), Color(0.6, 0.4, 0.2), helper_root)
 			stump.name = "stump"
 			var h := _make_helper(i)
@@ -6441,41 +6533,14 @@ func _update_helper_visuals() -> void:
 
 func _make_helper(kind: int) -> Node3D:
 	var n := Node3D.new()
-	var c: Color = HELPERS[kind].color
-	var sc: float = [0.7, 0.6, 0.65, 1.3, 0.85][kind]
-	match kind:
-		0:  # Lehrling: Mini-Holzfaeller
-			_mesh(_cyl(0.25, 0.3, 0.6), Vector3(0, 0.45, 0), c, n)
-			_mesh(_sphere(0.3), Vector3(0, 1.0, 0), Color(0.98, 0.78, 0.62), n)
-			_mesh(_sphere(0.3, 0.5), Vector3(0, 1.15, 0), Color(1, 0.8, 0.1), n)  # Helm
-		1:  # Biber
-			_mesh(_sphere(0.4), Vector3(0, 0.45, 0), c, n)
-			_mesh(_sphere(0.28), Vector3(0, 0.95, -0.1), c, n)
-			_mesh(_cyl(0.25, 0.25, 0.08), Vector3(0, 0.2, 0.55), Color(0.3, 0.2, 0.1), n).rotation.x = PI / 2.4
-			_mesh(_cyl(0.05, 0.05, 0.12), Vector3(0, 0.85, -0.36), Color.WHITE, n)  # Zaehne
-		2:  # Affe
-			_mesh(_sphere(0.35), Vector3(0, 0.5, 0), c, n)
-			_mesh(_sphere(0.3), Vector3(0, 1.0, 0), c, n)
-			_mesh(_sphere(0.2), Vector3(0, 0.95, -0.18), Color(0.9, 0.75, 0.6), n)
-		3:  # Elefant
-			_mesh(_sphere(0.6), Vector3(0, 0.7, 0), c, n).scale = Vector3(1, 0.9, 1.2)
-			_mesh(_sphere(0.4), Vector3(0, 1.2, -0.6), c, n)
-			_mesh(_cyl(0.08, 0.14, 0.7), Vector3(0, 0.85, -1.0), c, n)  # Ruessel
-			for sd in [-1, 1]:
-				_mesh(_sphere(0.3, 0.3), Vector3(0.4 * sd, 1.3, -0.5), Color(0.75, 0.6, 0.65), n)
-		4:  # Roboter
-			_mesh(BoxMesh.new(), Vector3(0, 0.6, 0), c, n).scale = Vector3(0.7, 0.8, 0.5)
-			_mesh(BoxMesh.new(), Vector3(0, 1.2, 0), Color(0.5, 0.55, 0.65), n).scale = Vector3(0.5, 0.4, 0.4)
-			_glow(_mesh(_sphere(0.06), Vector3(0, 1.25, -0.21), Color(0.2, 1, 1), n), Color(0.2, 1, 1), 3.0)
-	for sd in [-1, 1]:  # Glupschaugen fuer alle
-		_mesh(_sphere(0.09), Vector3(0.1 * sd, [1.05, 1.0, 1.05, 1.3, 1.25][kind], [-0.27, -0.35, -0.3, -0.95, -0.21][kind]), Color.WHITE, n)
-	var arm := Node3D.new()
+	var body := MeshInstance3D.new()
+	body.mesh = glb_mesh("res://models/helfer.glb", "Helfer%d" % kind)  # art/helfer.py
+	n.add_child(body)
+	var arm := MeshInstance3D.new()
 	arm.name = "arm"
-	arm.position = Vector3(0.3, 0.75, 0)
+	arm.mesh = glb_mesh("res://models/helfer.glb", "Arm%d" % kind)
+	arm.position = _glb_cache["res://models/helfer.glb"]["Arm%d@pos" % kind]
 	n.add_child(arm)
-	_mesh(_cyl(0.04, 0.04, 0.6), Vector3(0, 0.0, -0.3), Color(0.55, 0.35, 0.2), arm).rotation.x = PI / 2
-	_mesh(BoxMesh.new(), Vector3(0, 0.08, -0.6), Color(0.8, 0.8, 0.85), arm).scale = Vector3(0.05, 0.18, 0.2)
-	n.scale = Vector3.ONE * sc
 	return n
 
 
