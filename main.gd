@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 19  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 20  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -3408,6 +3408,7 @@ func _update_hud() -> void:
 	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
 	_toasts_tick()
 	prompt_label.add_theme_font_size_override("font_size", 19 if build_mode else 26)
+	_build_bar_tick()
 	if build_mode:
 		prompt_label.text = build_hint()
 	else:
@@ -3502,8 +3503,14 @@ func _interact_target() -> Array:
 		if pp.distance_to(_flat(station_pos[k])) < 7.5:
 			return [k]
 	for id in pieces:
-		if int(pieces[id].type) == RACK_T and pp.distance_to(_flat(pieces[id].pos)) < 4.5:
+		var pt := int(pieces[id].type)
+		var pd := pp.distance_to(_flat(pieces[id].pos))
+		if (pt == RACK_T and pd < 4.5) or (pt == BIG_RACK_T and pd < 6.5):
 			return ["truhe"]
+		if pt == BEET_T and pd < 3.2:
+			return ["beet", id]
+		if pt == AUSGUCK_T and pd < 3.5 and local_player.global_position.y < 3.0:
+			return ["ausguck", id]
 	for z in range(2, unlocked_zone + 1):
 		for sp in _truck_spots(z):
 			if pp.distance_to(_flat(sp)) < 7.0:
@@ -3541,6 +3548,10 @@ func _interact_prompt() -> String:
 			return "[E] Weg in Zone %d freischlagen" % (unlocked_zone + 1)
 		"hain":
 			return "[E] Ewiger Hain"
+		"beet":
+			return "[E] Gemuesebeet ernten"
+		"ausguck":
+			return "[E] Auf den Ausguck klettern"
 		"fritz":
 			return "[E] Fritz: Lied wuenschen" + ("   (spielt: %s)" % juke.title if juke and juke.playing else "")
 		"truhe":
@@ -3573,6 +3584,15 @@ func _interact() -> void:
 		"rad":
 			if unlocked_zone >= 2:
 				req_spin.rpc_id(1)
+		"beet":
+			req_harvest.rpc_id(1, int(t[1]))
+		"ausguck":
+			var ap: Dictionary = pieces.get(t[1], {})
+			if not ap.is_empty():
+				local_player.global_position = Vector3(ap.pos.x, 8.4, ap.pos.z)
+				local_player.velocity = Vector3.ZERO
+				play_sfx("pop", null, -4.0, 0.7)
+				notify_local("Was fuer eine Aussicht! Runter: einfach runterspringen.")
 		"truhe":  # wie in The Forest: Staemme direkt reinlegen, kein Menue
 			if carry.get(_my_id(), 0) > 0:
 				req_store.rpc_id(1)
@@ -5041,14 +5061,35 @@ const PIECES := [
 	{"name": "Baumhaus", "cost": 120, "lvl": 3, "r": 2.6},
 	{"name": "Gold-Statue", "cost": 250, "lvl": 3, "r": 1.0},
 	{"name": "Holzlager", "cost": 8, "lvl": 1, "r": 2.0},
+	# v20: Blender-Modelle (art/basis.py, art/schreinerei.py)
+	{"name": "Laterne", "cost": 4, "lvl": 1, "r": 0.5, "m": "Laterne"},
+	{"name": "Gemuesebeet", "cost": 12, "lvl": 1, "r": 1.6, "m": "Beet", "info": "[E] ernten: alle 4 Minuten Obst"},
+	{"name": "Ausguck", "cost": 50, "lvl": 2, "r": 2.0, "m": "Ausguck", "info": "[E] hochklettern"},
+	{"name": "Aquarium", "cost": 30, "lvl": 2, "r": 1.3, "m": "Aquarium"},
+	{"name": "Bruecke", "cost": 15, "lvl": 2, "r": 3.0, "m": "Bruecke"},
+	{"name": "Stuhl", "cost": 3, "lvl": 1, "r": 0.6, "m": "Stuhl", "f": "moebel"},
+	{"name": "Schrank", "cost": 6, "lvl": 1, "r": 0.8, "m": "Schrank", "f": "moebel"},
+	{"name": "Schaukelpferd", "cost": 8, "lvl": 2, "r": 0.9, "m": "Pferd", "f": "moebel"},
+	{"name": "Holz-Thron", "cost": 60, "lvl": 3, "r": 1.0, "m": "Thron", "f": "moebel"},
+	{"name": "Riesenbaum-Lager", "cost": 150, "lvl": 4, "r": 3.8, "m": "Riesenlager", "info": "Lager fuer 250 Staemme"},
+	{"name": "Taverne", "cost": 300, "lvl": 4, "r": 4.6, "m": "Taverne", "info": "+5 % Geld fuers Team"},
 ]
+const BEET_T := 17
+const AUSGUCK_T := 18
+const BIG_RACK_T := 25
+const BIG_RACK_CAP := 250
+const TAVERNE_T := 26
+const BEET_TIME := 240.0
+var beet_t := {}  # Host: Bauteil-ID -> Zeit der letzten Ernte
 const RACK_T := 15        # Bauteil-Index des Holzlagers
 const RACK_CAP := 30      # Staemme pro gebautem Holzlager
 const MAIN_RACK_CAP := 40 # das Holzlager im Lager
 const BASE_LEVELS := [
-	{"name": "Huette", "radius": 30.0, "bonus": 0.0, "wood": 0, "money": 0.0},
-	{"name": "Festung", "radius": 50.0, "bonus": 0.10, "wood": 150, "money": 20000.0},
-	{"name": "Baumhaus-Stadt", "radius": 70.0, "bonus": 0.25, "wood": 600, "money": 2000000.0},
+	{"name": "Huette", "radius": 40.0, "bonus": 0.0, "wood": 0, "money": 0.0},
+	{"name": "Festung", "radius": 60.0, "bonus": 0.10, "wood": 150, "money": 20000.0},
+	{"name": "Baumhaus-Stadt", "radius": 85.0, "bonus": 0.25, "wood": 600, "money": 2000000.0},
+	{"name": "Dschungel-Dorf", "radius": 115.0, "bonus": 0.40, "wood": 2000, "money": 2.0e8},
+	{"name": "Holzfaeller-Metropole", "radius": 150.0, "bonus": 0.60, "wood": 6000, "money": 2.0e10},
 ]
 const CRAFTS := {"banane": 3, "kokos": 5, "melone": 8}
 const MAX_PIECES := 1000
@@ -5075,7 +5116,7 @@ var ghost_mats := []
 
 
 func base_bonus() -> float:
-	return BASE_LEVELS[base_level - 1].bonus + trophies.size() * 0.05
+	return BASE_LEVELS[base_level - 1].bonus + trophies.size() * 0.05 + (0.05 if _has_piece(TAVERNE_T) else 0.0)
 
 
 func _piece_body(n: Node3D, size: Vector3, pos: Vector3, c: Color, collide: bool) -> Node3D:
@@ -5088,6 +5129,9 @@ func _build_piece(type: int, n: Node3D, collide: bool) -> void:
 	var dark := Color(0.5, 0.33, 0.18)
 	if type == RACK_T:
 		_make_rack(n, collide)
+		return
+	if PIECES[type].has("m"):
+		_model_piece(type, n, collide)
 		return
 	match type:
 		0:  # Holzboden
@@ -5251,7 +5295,7 @@ func can_place(type: int, p: Vector3) -> String:
 func can_move_station(k: String, p: Vector3) -> String:
 	if not station_pos.has(k):
 		return "?"
-	if _dist_c(p) > minf(BASE_LEVELS[base_level - 1].radius, ZR[0] - 5.0):
+	if _dist_c(p) > BASE_LEVELS[base_level - 1].radius:
 		return "Gebaeude muessen im Camp bleiben"
 	for o in station_pos:
 		if o != k and _flat(p).distance_to(_flat(station_pos[o])) < 8.0:
@@ -5595,7 +5639,7 @@ func build_hint() -> String:
 		return "%s verschieben   [Linksklick] abstellen   [R] drehen   [Rechtsklick] abbrechen" % BUILDINGS[moving_station].name
 	var avail := _avail_pieces()
 	var t: int = avail[clampi(build_sel, 0, avail.size() - 1)]
-	return "BAUEN:  < %s >   %d Holz   (Truhe: %s Holz)\n[Mausrad] wechseln   [R] drehen   [Linksklick] bauen\n[Rechtsklick] abreissen   [G] Gebaeude verschieben   [B] fertig" % [PIECES[t].name, PIECES[t].cost, fmt(wood_store)]
+	return "BAUEN  ·  Holz im Lager: %s\n[Mausrad] Teil waehlen   [R] drehen   [Linksklick] bauen   [Rechtsklick] abreissen   [G] Gebaeude verschieben   [B] fertig" % fmt(wood_store) if t >= 0 else ""
 
 
 func teleport_to(p: Vector3) -> void:
@@ -7296,6 +7340,24 @@ func _shot() -> void:
 		local_player.position = tp + Vector3(0, 1, 13)
 		local_player.yaw = 0.0
 		local_player.pitch = -0.25
+	if "--basis20" in args and local_player:  # v20: neue Bauteile auf einer Lichtung
+		var c := CENTER + Vector3(0, 0, -50)
+		for i in t_pos.size():
+			if Vector2(t_pos[i].x, t_pos[i].y).distance_to(Vector2(c.x, c.z)) < 24.0 and t_state[i] == 0:
+				t_state[i] = 2
+				_set_tree_visual(i)
+		sync_team([5e6, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 840, 5, [0, 1]], "")
+		var lay := [[26, -9, 2, 0.4], [25, 9, 0, -0.5], [18, 0, -7, 0.0], [19, -3, 7, 0.0], [17, 4, 8, 0.3], [16, -6, 9, 0.0], [16, 7, 4, 0.0],
+			[21, 1, 9, 0.2], [22, -1, 4, 0.0], [23, 3, 4, 0.8], [24, 0, 2, PI], [20, -12, 10, 0.4]]
+		for k in lay.size():
+			add_piece(k + 1, lay[k][0], c + Vector3(lay[k][1], 0, lay[k][2]), lay[k][3])
+		local_player.position = c + Vector3(1, 1, 14)
+		local_player.yaw = 0.1
+		local_player.pitch = -0.12
+		if "--build" in args:
+			build_mode = true
+			build_sel = 17
+		day_time = 0.62 if not "--night" in args else 0.95
 	if "--base" in args and local_player:  # gebaute Team-Basis auf einer Lichtung
 		var c := CENTER + Vector3(0, 0, -46)
 		for i in t_pos.size():
@@ -9220,6 +9282,8 @@ func wood_cap() -> int:
 	for id in pieces:
 		if int(pieces[id].type) == RACK_T:
 			n += 1
+		elif int(pieces[id].type) == BIG_RACK_T:
+			n += BIG_RACK_CAP / RACK_CAP
 	return MAIN_RACK_CAP + RACK_CAP * n
 
 
@@ -9227,7 +9291,7 @@ func _near_rack(p: Vector3, d: float) -> bool:
 	if _flat(p).distance_to(_flat(station_pos.truhe)) < d:
 		return true
 	for id in pieces:
-		if int(pieces[id].type) == RACK_T and _flat(p).distance_to(_flat(pieces[id].pos)) < d * 0.6:
+		if int(pieces[id].type) in [RACK_T, BIG_RACK_T] and _flat(p).distance_to(_flat(pieces[id].pos)) < d * (1.2 if int(pieces[id].type) == BIG_RACK_T else 0.6):
 			return true
 	return false
 
@@ -9465,7 +9529,7 @@ func sync_workers(ps: PackedVector3Array, ys: PackedFloat32Array, st: PackedByte
 			lg.position = Vector3(0, 1.55, 0.1)
 			n.add_child(lg)
 			var lb := Label3D.new()
-			lb.text = HELPERS[ks[i]].name
+			lb.text = "%s\n%s" % [helfer_name(i * 5 + ks[i]), HELPERS[ks[i]].name]  # v20: jeder Helfer hat einen Namen
 			lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			lb.font_size = 30
 			lb.outline_size = 8
@@ -10291,3 +10355,143 @@ func _item_icon(parent: Node, item: String, sz := 44) -> void:
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	parent.add_child(ic)
+
+
+# ---------------------------------------------------------------- v20: Lager & Basis
+const HELFER_NAMEN := ["Gustav", "Hilde", "Knut", "Frieda", "Bodo", "Lotte", "Ede", "Wilma", "Horst", "Trudi", "Kalle", "Rosi"]
+
+
+func _model_piece(type: int, n: Node3D, collide: bool) -> void:
+	var pc: Dictionary = PIECES[type]
+	var file := "res://models/%s.glb" % pc.get("f", "basis")
+	var mi := MeshInstance3D.new()
+	mi.mesh = glb_mesh(file, pc.m)
+	n.add_child(mi)
+	if collide and type != 20:  # ueber die Bruecke laeuft man drueber (Kollision unten)
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var r: float = pc.r
+		if type == AUSGUCK_T:  # Turm: Plattform oben zum Stehen + Beine unten
+			var plat := BoxShape3D.new()
+			plat.size = Vector3(3.4, 0.3, 3.4)
+			cs.shape = plat
+			cs.position = Vector3(0, 8.0, 0)
+			var legs := CollisionShape3D.new()
+			var lb := BoxShape3D.new()
+			lb.size = Vector3(2.8, 7.6, 2.8)
+			legs.shape = lb
+			legs.position = Vector3(0, 3.8, 0)
+			body.add_child(legs)
+		else:
+			var bs := BoxShape3D.new()
+			bs.size = Vector3(r * 1.5, minf(r * 1.6, 5.0), r * 1.5)
+			cs.shape = bs
+			cs.position = Vector3(0, bs.size.y * 0.5, 0)
+		body.add_child(cs)
+		n.add_child(body)
+	elif collide:
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(6.0, 0.5, 2.0)
+		cs.shape = bs
+		cs.position = Vector3(0, 0.6, 0)
+		body.add_child(cs)
+		n.add_child(body)
+	if type == 16 and collide:  # Laterne leuchtet nachts
+		var l := OmniLight3D.new()
+		l.light_color = Color(1, 0.75, 0.4)
+		l.omni_range = 11.0
+		l.position = Vector3(0, 1.85, -0.55)
+		l.visible = is_night()
+		l.add_to_group("night_lights")
+		n.add_child(l)
+
+
+func _has_piece(t: int) -> bool:
+	for id in pieces:
+		if int(pieces[id].type) == t:
+			return true
+	return false
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_harvest(id: int) -> void:
+	if not multiplayer.is_server() or not pieces.has(id) or int(pieces[id].type) != BEET_T:
+		return
+	var sender := _sender()
+	var now := Time.get_unix_time_from_system()
+	var last: float = float(beet_t.get(id, 0.0))
+	if now - last < BEET_TIME:
+		_tell(sender, "Noch nicht reif. Noch %d Sekunden." % int(BEET_TIME - (now - last)))
+		return
+	beet_t[id] = now
+	var fruit: String = ["kokos", "melone", "banane", "melone", "kokos"][randi() % 5]
+	var n := 1 + randi() % 2
+	_give(sender, fruit, n)
+	_tell(sender, "Geerntet: %d x %s!" % [n, ITEMS[fruit].name])
+
+
+func helfer_name(k: int) -> String:
+	return HELFER_NAMEN[k % HELFER_NAMEN.size()]
+
+
+## v20: Bau-Leiste unten (statt nur Text): zeigt die Bauteile um die Auswahl herum
+var build_bar: HBoxContainer
+var build_bar_key := ""
+
+
+func _build_bar_tick() -> void:
+	if build_bar == null:
+		build_bar = HBoxContainer.new()
+		build_bar.add_theme_constant_override("separation", 6)
+		build_bar.alignment = BoxContainer.ALIGNMENT_CENTER
+		build_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		build_bar.offset_top = -260
+		build_bar.offset_bottom = -110
+		build_bar.offset_left = -560
+		build_bar.offset_right = 560
+		build_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_root.add_child(build_bar)
+	var show := build_mode and moving_station == "" and overlay_kind == ""
+	build_bar.visible = show
+	if not show:
+		return
+	var avail := _avail_pieces()
+	var key := "%d/%d/%d" % [build_sel, avail.size(), wood_store]
+	if key == build_bar_key:
+		return
+	build_bar_key = key
+	for c in build_bar.get_children():
+		c.queue_free()
+	for off in range(-3, 4):
+		var idx := build_sel + off
+		if idx < 0 or idx >= avail.size():
+			continue
+		var t: int = avail[idx]
+		var c := _card(build_bar, "card" if wood_store >= int(PIECES[t].cost) else "card_off")
+		c.custom_minimum_size = Vector2(150 if off == 0 else 120, 0)
+		c.size_flags_vertical = Control.SIZE_SHRINK_END
+		c.modulate = Color.WHITE if off == 0 else Color(1, 1, 1, 0.75)
+		var v := VBoxContainer.new()
+		v.alignment = BoxContainer.ALIGNMENT_CENTER
+		c.add_child(v)
+		var ic := icon_tex("pc_" + str(PIECES[t].get("m", "")).to_lower()) if PIECES[t].has("m") and PIECES[t].get("f", "") == "" else null
+		if PIECES[t].get("f", "") == "moebel":
+			ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
+		if ic:
+			var tr := TextureRect.new()
+			tr.texture = ic
+			tr.custom_minimum_size = Vector2(44, 44)
+			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			v.add_child(tr)
+		var l := _lbl(v, 17 if off == 0 else 14, Color(0.3, 0.18, 0.08))
+		l.text = "%s\n%d Holz" % [PIECES[t].name, int(PIECES[t].cost)]
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.add_theme_constant_override("outline_size", 0)
+		if off == 0 and PIECES[t].has("info"):
+			var il := _lbl(v, 13, Color(0.45, 0.25, 0.1))
+			il.text = PIECES[t].info
+			il.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			il.add_theme_constant_override("outline_size", 0)
