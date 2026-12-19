@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 20  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 21  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -1010,6 +1010,10 @@ func _build_trees() -> void:
 	bark_mat = _mat(Color(0.55, 0.36, 0.22))
 	vc_mat = _tree_mat("res://textures/rinde.png", 0.5)  # art/texturen.py
 	leaf_mat = _tree_mat("res://textures/laub.png", 0.35)
+	bark_shader = ShaderMaterial.new()  # v21: Rinde je Holzart, Jahresringe, Kerben (shaders/rinde.gdshader)
+	bark_shader.shader = load("res://shaders/rinde.gdshader")
+	for k in [["t_furche", "rinde"], ["t_schuppe", "rinde_gold"], ["t_knorrig", "rinde_boss"], ["t_kristall", "kristall"]]:
+		bark_shader.set_shader_parameter(k[0], load("res://textures/%s.png" % k[1]))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7777
 	var gaps := FastNoiseLite.new()
@@ -1122,6 +1126,11 @@ func _tree_colors(i: int) -> Array:
 
 
 ## Setzt die drei Teile (Stamm, Kugel-Krone, Kegel-Krone) eines Baums im MultiMesh
+## v21: Rindenart je Zone (0 Furchen, 1 Bambus, 2 Schuppen, 3 Flecken, 4 knorrig, 5 Kristall, 6 Birke, 7 Glut)
+const BARK_KIND := [0, 1, 2, 3, 0, 3, 0, 4, 2, 3, 2, 7, 5, 6, 2, 4]
+var bark_shader: ShaderMaterial
+
+
 func _tree_xf(i: int, mms: Array, j: int) -> void:
 	var r := tree_r(i)
 	var h := tree_h(i)
@@ -1150,6 +1159,9 @@ func _tree_xf(i: int, mms: Array, j: int) -> void:
 		xt = Transform3D(rot.scaled(Vector3(r, sh, r)), p + Vector3(0, sh / 2.0, 0))
 	mms[0].set_instance_transform(j, xt)
 	mms[0].set_instance_color(j, cols[0])
+	var z := maxi(t_zone[i], 0)
+	var dmg := 0.0 if t_state[i] != 0 else clampf(1.0 - t_hp[i] / maxf(1.0, tree_max_hp(i)), 0.0, 1.0)
+	mms[0].set_instance_custom_data(j, Color(BARK_KIND[z] / 8.0, 1.0 if t_state[i] == 1 else 0.0, dmg, 1.0 if z in [5, 7, 9] else 0.0))
 	mms[1].set_instance_transform(j, xb)
 	mms[1].set_instance_color(j, cols[1])
 	mms[2].set_instance_transform(j, xc)
@@ -1163,6 +1175,7 @@ func _build_chunk(key: Vector2i) -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
+		mm.use_custom_data = m == trunk_mesh
 		mm.mesh = m
 		mm.instance_count = ids.size()
 		mms.append(mm)
@@ -1172,7 +1185,7 @@ func _build_chunk(key: Vector2i) -> void:
 	for mm in mms:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = vc_mat if mm == mms[0] else leaf_mat
+		mmi.material_override = bark_shader if mm == mms[0] else leaf_mat
 		mmi.visibility_range_end = vis_r
 		mmi.visibility_range_end_margin = 15.0
 		add_child(mmi)
@@ -4126,6 +4139,7 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 func set_tree_hp(idx: int, hp: float) -> void:
 	if idx >= 0 and idx < t_pos.size():
 		t_hp[idx] = hp
+		_set_tree_visual(idx)  # v21: Kerbe waechst
 		wobble_tree(idx)
 
 
@@ -7246,6 +7260,27 @@ func _shot() -> void:
 		shot_freeze = true
 		local_player.position = SPAWN + Vector3(0.5, -0.5, -7.5)
 		local_player.pitch = -0.05
+	for ar in args:  # v21: --rinde=Z  Nahaufnahme Rinde, Kerbe und Stumpf in Zone Z
+		if ar.begins_with("--rinde=") and local_player:
+			var rz := int(ar.substr(8))
+			sync_team([0.0, 0, 0, 0, rz, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+			var target := _polar(rz, -PI / 2, 0.55)
+			var best := -1
+			for i in t_pos.size():
+				if t_zone[i] == rz and t_size[i] == 2 and (best < 0 or Vector2(target.x, target.z).distance_to(t_pos[i]) < Vector2(target.x, target.z).distance_to(t_pos[best])):
+					best = i
+			var tp := tree_pos(best)
+			var cnt := 0
+			for i in chunk_trees.get(_chunk_of(best), PackedInt32Array()):
+				if i != best and tree_pos(i).distance_to(tp) < 7.0 and cnt < 3:
+					t_state[i] = 1 if cnt == 0 else 2
+					_set_tree_visual(i)
+					cnt += 1
+			t_hp[best] = tree_max_hp(best) * 0.35
+			_set_tree_visual(best)
+			local_player.position = tp + Vector3(1.0, 1, 2.6 + tree_r(best))
+			local_player.yaw = 0.25
+			local_player.pitch = -0.2
 	if "--forest" in args and local_player:  # mitten im Wald von Zone 1
 		local_player.position = CENTER + Vector3(0, 1, -50)
 		local_player.yaw = 0.4
