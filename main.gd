@@ -7407,6 +7407,20 @@ func _selftest() -> void:
 func _shot() -> void:
 	var args := OS.get_cmdline_user_args()
 	await get_tree().create_timer(0.5).timeout
+	if "--nohud" in args:  # Kinder ausblenden: spaeter erzeugte Effekte (Rausch) bleiben sichtbar
+		for c in ui_root.get_children():
+			if c is CanvasItem:
+				c.visible = false
+		ui_root.child_entered_tree.connect(func(c: Node):
+			if c is CanvasItem and c != rausch_rect:
+				c.visible = false)
+	for a in args:
+		if a.begins_with("--reel=") and local_player:
+			local_player.set_meta("reel", true)  # Video: Figur darf ohne Maus laufen und hacken
+	if "--autochop" in args and local_player:
+		local_player.set_meta("autochop", true)
+	if "--run" in args:
+		Input.action_press("move_forward")
 	if "--back" in args and local_player:
 		local_player.yaw = PI
 	if "--night" in args:
@@ -7539,6 +7553,13 @@ func _shot() -> void:
 			var tp: Vector3 = tree_pos(near[0])
 			local_player.position = Vector3(tp.x, 0.6, tp.z) + Vector3(0, 0, 1.0 + tree_r(near[0]))
 			local_player.yaw = 0.0
+	if "--stark" in args:  # Reel: starke Axt, damit Baeume schnell fallen
+		sync_team([9.0e4, 4, 8, 6, 1, 3, false, 2, 0.0, [0, 0, 0, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
+	for ar in args:  # Reel: Kamera weiter weg, ohne Kollision
+		if ar.begins_with("--reelcam=") and local_player and local_player.spring:
+			local_player.spring.spring_length = float(ar.substr(10))
+			local_player.spring.collision_mask = 0
+			local_player.pitch = -0.25
 	if "--joy" in args and mobile:
 		joy_idx = 99
 		joy_center = Vector2(190, 530)
@@ -7562,7 +7583,12 @@ func _shot() -> void:
 		local_player.yaw = 0.0
 		local_player.pitch = 0.62
 		set_event("meteor", 60.0)
-		get_tree().create_timer(0.3).timeout.connect(func(): meteor_fx(SPAWN + Vector3(-40, 0, -70), 40.0))
+		var reel := local_player.has_meta("reel")
+		if reel:  # Video: seitlich stehen, Einschlag im Bild, Fall startet erst wenn die Aufnahme laeuft
+			local_player.position = SPAWN + Vector3(-12, 0.5, -30)
+			local_player.yaw = 0.95
+			local_player.pitch = 0.3
+		get_tree().create_timer(3.2 if reel else 0.3).timeout.connect(func(): meteor_fx(SPAWN + Vector3(-40, 0, -70), 2.5 if reel else 40.0))
 	if "--faehig" in args and local_player:
 		sync_team([9.0e5, 40, 8, 6, 8, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
 		for k in ABILITIES:
@@ -7809,6 +7835,9 @@ func _shot() -> void:
 			market_acc = 50.0
 			_market_tick(0.0)
 		open_overlay("muehle")
+	for ar in args:  # Reel: Blickrichtung ueberschreiben
+		if ar.begins_with("--yaw=") and local_player:
+			local_player.yaw = float(ar.substr(6))
 	if local_player:
 		build_all_near(local_player.global_position)
 	await get_tree().create_timer(2.5).timeout
@@ -7817,6 +7846,11 @@ func _shot() -> void:
 		notify_local("Ein Affe klaut Holz am Lager!")
 		notify_local("Neues Werkzeug: Eisenaxt")
 	await get_tree().create_timer(0.15).timeout
+	for a in args:
+		if a.begins_with("--reel="):  # Video-Aufnahme (Godot --write-movie): laenger laufen, kein Bild speichern
+			await get_tree().create_timer(float(a.split("=")[1])).timeout
+			get_tree().quit()
+			return
 	get_viewport().get_texture().get_image().save_png("user://shot.png")
 	get_tree().quit()
 

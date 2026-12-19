@@ -547,7 +547,7 @@ func _local_move(delta: float) -> void:
 
 
 func _playing() -> bool:
-	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or (mob and main.overlay_kind == "" and not main.build_mode)
+	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or has_meta("reel") or (mob and main.overlay_kind == "" and not main.build_mode)
 
 
 func _aim(length: float) -> Dictionary:
@@ -566,7 +566,7 @@ func _local_chop(delta: float) -> void:
 	chop_timer -= delta
 	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode
 	var hit := _aim(8.0)
-	if mob:  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
+	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
 		var c0: Object = hit.get("collider")
 		chopping = _playing() and squash_t <= 0.0 and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index"))
 	main.aim_text = ""
