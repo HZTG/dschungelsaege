@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 5  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 6  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -12,19 +12,55 @@ const DAY_SECONDS := 720.0
 
 const SPAWN := Vector3(0, 1, 268)
 const MILL_POS := Vector3(0, 0, 288)
-const TRUCK_POS := [Vector3(12, 0, 178), Vector3(12, 0, 88)]
-const ZONE_R := [300.0, 190.0, 100.0]  # Aussenradius von Zone 1, 2, 3
-const MEGA_R := 14.0
+const CENTER := Vector3(0, 0, 270)   # Mitte des Camps, die Zonen liegen als Ringe darum
+# Aussenradius der Zonen: Zone z geht von ZR[z-1] bis ZR[z]
+const ZR := [34.0, 72.0, 108.0, 144.0, 180.0, 216.0, 252.0, 288.0, 324.0, 360.0, 396.0, 432.0, 468.0, 504.0, 540.0, 576.0]
+const MAX_ZONE := 15
 const CHUNK := 40.0
-const MAX_DROPS := 400
-const TEMPLES := [Vector3(-170, 0, 190), Vector3(150, 0, -40), Vector3(-120, 0, -100), Vector3(55, 0, -50)]
+const VIS_R := 150.0        # so weit werden Baeume gezeichnet
+const BODY_R := 22.0        # so nah bekommen Baeume eine Kollision
+const MAX_DROPS := 500
+const HAIN_POS := Vector3(-52, 0, 270)   # Ewiger Hain: waechst immer wieder nach
+const HAIN_HALF := 13.0
+const HAIN_PRICE := 25000.0
+const SIZE_R := [0.75, 1.0, 1.4]     # klein, mittel, dick
+const SIZE_HP := [0.6, 1.0, 2.2]
+const SIZE_WOOD := [1, 2, 3]
+# Zonen: Gebiet, Holzart, Rinde, Blaetter, Kronenform
+const ZONES := [
+	{},
+	{"name": "Bambus-Lichtung", "wood": "Bambus", "bark": Color(0.62, 0.8, 0.32), "leaf": Color(0.45, 0.85, 0.3), "crown": "tuft"},
+	{"name": "Kiefernhain", "wood": "Kiefer", "bark": Color(0.5, 0.33, 0.2), "leaf": Color(0.18, 0.52, 0.3), "crown": "cone"},
+	{"name": "Gummiwald", "wood": "Gummibaum", "bark": Color(0.58, 0.52, 0.44), "leaf": Color(0.3, 0.72, 0.25), "crown": "ball"},
+	{"name": "Teak-Tal", "wood": "Teak", "bark": Color(0.62, 0.42, 0.22), "leaf": Color(0.45, 0.72, 0.2), "crown": "ball"},
+	{"name": "Nebelwald", "wood": "Nebelholz", "bark": Color(0.5, 0.5, 0.56), "leaf": Color(0.45, 0.68, 0.62), "crown": "ball"},
+	{"name": "Mahagoni-Schlucht", "wood": "Mahagoni", "bark": Color(0.58, 0.22, 0.15), "leaf": Color(0.28, 0.62, 0.2), "crown": "flat"},
+	{"name": "Mangrovensumpf", "wood": "Mangrove", "bark": Color(0.38, 0.32, 0.2), "leaf": Color(0.25, 0.52, 0.28), "crown": "flat"},
+	{"name": "Ebenholz-Hoehen", "wood": "Ebenholz", "bark": Color(0.16, 0.13, 0.13), "leaf": Color(0.2, 0.48, 0.28), "crown": "cone"},
+	{"name": "Wasserfall-Klippen", "wood": "Regenholz", "bark": Color(0.36, 0.42, 0.48), "leaf": Color(0.2, 0.62, 0.56), "crown": "ball"},
+	{"name": "Eisenholz-Wald", "wood": "Eisenholz", "bark": Color(0.46, 0.46, 0.5), "leaf": Color(0.35, 0.52, 0.36), "crown": "cone"},
+	{"name": "Vulkanhang", "wood": "Glutholz", "bark": Color(0.26, 0.12, 0.1), "leaf": Color(0.98, 0.45, 0.15), "crown": "ball"},
+	{"name": "Kristallgrotte", "wood": "Kristallholz", "bark": Color(0.5, 0.72, 0.92), "leaf": Color(0.55, 0.88, 1.0), "crown": "cone"},
+	{"name": "Wolkenwald", "wood": "Wolkenholz", "bark": Color(0.88, 0.88, 0.93), "leaf": Color(0.97, 0.97, 1.0), "crown": "ball"},
+	{"name": "Goldener Hain", "wood": "Goldholz", "bark": Color(0.82, 0.62, 0.2), "leaf": Color(1.0, 0.82, 0.25), "crown": "flat"},
+	{"name": "Uralt-Grenze", "wood": "Uraltholz", "bark": Color(0.42, 0.26, 0.42), "leaf": Color(0.62, 0.36, 0.88), "crown": "ball"},
+]
+# Bossbaeume: kein Kampf, nur riesig viel Leben. Heilen sich, wenn keiner haut.
+const BOSSES := [
+	{"name": "Opa Eiche", "bark": Color(0.45, 0.3, 0.18), "leaf": Color(0.3, 0.6, 0.22), "item": "melone"},
+	{"name": "Bananen-Riese", "bark": Color(0.6, 0.48, 0.25), "leaf": Color(0.85, 0.88, 0.25), "item": "banane"},
+	{"name": "Kokos-Kanone", "bark": Color(0.55, 0.4, 0.25), "leaf": Color(0.35, 0.75, 0.3), "item": "kokos"},
+	{"name": "Kristall-Koloss", "bark": Color(0.45, 0.65, 0.95), "leaf": Color(0.6, 0.9, 1.0), "item": "juwel"},
+	{"name": "Goldener Ur-Baum", "bark": Color(0.85, 0.65, 0.2), "leaf": Color(1.0, 0.85, 0.3), "item": "gold"},
+]
+const TEMPLES := [Vector3(55, 0, 205), Vector3(-150, 0, 120), Vector3(190, 0, 420), Vector3(-200, 0, 560), Vector3(400, 0, 400)]
 
 # Gebaeude im Camp
 const BUILDINGS := {
 	"schmiede": {"name": "Schmiede", "pos": Vector3(-15, 0, 270)},
 	"rucksack": {"name": "Rucksack-Laden", "pos": Vector3(15, 0, 270)},
 	"muehle": {"name": "Saegemuehle", "pos": Vector3(0, 0, 288)},
-	"garage": {"name": "Laster-Garage", "pos": Vector3(16, 0, 290)},
+	"garage": {"name": "Werkstatt", "pos": Vector3(16, 0, 290)},
 	"auktion": {"name": "Holz-Auktion", "pos": Vector3(-14, 0, 289)},
 	"rad": {"name": "Gluecksrad", "pos": Vector3(-9, 0, 256)},
 	"huette": {"name": "Helfer-Huette", "pos": Vector3(19, 0, 254)},
@@ -39,16 +75,6 @@ const HELPERS := [
 ]
 const OFFLINE_MAX := 8.0 * 3600.0
 
-const KINDS := [
-	{"name": "Baum", "r": 0.35, "h": 7.0, "hp": 30.0, "wood": 1, "team": false, "leaf": Color(0.45, 0.85, 0.3)},
-	{"name": "Dicker Baum", "r": 0.6, "h": 11.0, "hp": 140.0, "wood": 2, "team": false, "leaf": Color(0.3, 0.75, 0.35)},
-	{"name": "Urwaldbaum", "r": 1.0, "h": 16.0, "hp": 900.0, "wood": 4, "team": false, "leaf": Color(0.2, 0.62, 0.32)},
-	{"name": "Riesenbaum", "r": 2.0, "h": 24.0, "hp": 6000.0, "wood": 8, "team": true, "leaf": Color(0.15, 0.55, 0.4)},
-	{"name": "MEGA-BAUM", "r": 5.0, "h": 55.0, "hp": 400000.0, "wood": 0, "team": true, "leaf": Color(0.65, 0.35, 0.95)},
-]
-const ZONE_LOG_VALUE := [0, 10, 60, 400]   # Wert eines Holzstamms je Zone
-const ZONE_PRICE := [0, 0, 1500, 60000]
-const TRUCK_PRICE := [5000, 150000]
 const TOOL_TIERS := [
 	{"name": "Holzaxt", "cd": 0.45}, {"name": "Stahlaxt", "cd": 0.38}, {"name": "Kettensaege", "cd": 0.16},
 	{"name": "Turbo-Saege", "cd": 0.13}, {"name": "Laser-Saege", "cd": 0.11}, {"name": "Quanten-Saege", "cd": 0.09},
@@ -82,7 +108,8 @@ var tool_level := 0
 var bag_level := 0
 var mill_level := 0
 var unlocked_zone := 1
-var truck_level := 0
+var magnet_level := 0
+var hain_open := false
 var weapon_level := 0       # 0 nichts, 1 Schleuder, 2 Speer
 var won := false
 var helpers: Array = [0, 0, 0, 0, 0]   # Anzahl je Helfer-Art
@@ -90,7 +117,7 @@ var helper_nodes: Array = []
 var helper_root: Node3D           # sichtbare Helfer im Camp
 var helper_shown := []
 var double_until := 0.0     # Restsekunden "doppeltes Geld"
-var stats := {}             # Name -> {holz, baeume, gepflanzt}
+var stats := {}             # Name -> {holz, baeume, boss}
 # Pro Spieler
 var carry := {}             # peer -> Anzahl Staemme
 var carry_val := {}         # peer -> Wert im Rucksack
@@ -100,17 +127,41 @@ var buffs := {}             # peer -> {art: Endzeit in s} (nur Host)
 var my_buffs := {}          # art -> Endzeit (lokal, msec)
 
 # Welt
-var trees: Array = []
-var tree_mms := {}
-var leaf_mats: Array = []
+# Baeume als kompakte Listen (zehntausende): Index = Baum
+var t_pos := PackedVector2Array()
+var t_zone := PackedByteArray()      # 0 = Ewiger Hain
+var t_size := PackedByteArray()
+var t_rot := PackedFloat32Array()
+var t_hp := PackedFloat32Array()
+var t_state := PackedByteArray()     # 0 steht, 1 Stumpf, 2 weg (Platz fuer Bossbaum)
+var t_slot := PackedInt32Array()     # Platz im MultiMesh seines Blocks
+var chunk_trees := {}                # Vector2i -> PackedInt32Array
+var chunk_vis := {}                  # Vector2i -> [trunk_mm, ball_mm, cone_mm]
+var tree_bodies := {}                # Index -> StaticBody3D (nur in Spielernaehe)
+var body_acc := 0.0
+var chunk_acc := 0.0
 var bark_mat: StandardMaterial3D
+var vc_mat: StandardMaterial3D
+var trunk_mesh: CylinderMesh
+var ball_mesh: SphereMesh
+var cone_mesh: CylinderMesh
+var tree_shapes := {}                # "r,h" -> CylinderShape3D
+var specials := {}                   # id -> Gold-, Boss- oder Mega-Baum
+var next_special := 1
+var gold_acc := 60.0
+var boss_acc := 240.0
+var heal_acc := 0.0
+var pings: Array = []
+var sfx := {}
 var drops := {}             # id -> {node, type}
 var drop_val := {}          # id -> Wert (nur Host)
 var monkeys: Array = []
 var temple_ready: Array = []
 var temple_chests: Array = []
-var wall_nodes := {2: [], 3: []}
-var truck_nodes: Array = []
+var wall_holder: Node3D
+var truck_holder: Node3D
+var hain_fence: Node3D
+var built_zone := -1
 var fire_lights: Array = []
 var saw_blade: Node3D
 var wheel: Node3D
@@ -141,6 +192,10 @@ var info_label: Label
 var msg_label: Label
 var win_label: Label
 var crosshair: Label
+var goal_panel: PanelContainer
+var goal_label: Label
+var goal_bar: ProgressBar
+var goal_tip: Label
 var prompt_label: Label
 var overlay: PanelContainer
 var overlay_title: Label
@@ -179,7 +234,9 @@ var join_token := 0
 func _ready() -> void:
 	print("Dschungelsaege Version ", VERSION)
 	_setup_input()
+	var t0 := Time.get_ticks_msec()
 	_build_world()
+	print("Welt gebaut in ", Time.get_ticks_msec() - t0, " ms")
 	_build_ui()
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
@@ -234,7 +291,7 @@ func _setup_input() -> void:
 	_add_keys("copy_ip", [KEY_F2])
 	_add_keys("interact", [KEY_E])
 	_add_keys("inventory", [KEY_TAB, KEY_I])
-	for pair in [["chop", MOUSE_BUTTON_LEFT], ["shoot", MOUSE_BUTTON_RIGHT]]:
+	for pair in [["chop", MOUSE_BUTTON_LEFT], ["shoot", MOUSE_BUTTON_RIGHT], ["ping", MOUSE_BUTTON_MIDDLE]]:
 		if not InputMap.has_action(pair[0]):
 			InputMap.add_action(pair[0])
 			var mb := InputEventMouseButton.new()
@@ -350,11 +407,23 @@ func helper_income() -> float:
 	var r := 0.0
 	for i in HELPERS.size():
 		r += HELPERS[i].rate * int(helpers[i])
-	return r * mill_mult() * money_mult()
+	return r * helper_mult() * money_mult()
+
+
+func helper_mult() -> float:
+	return mill_mult() * zone_value(unlocked_zone) / 6.0
+
+
+func magnet_r() -> float:
+	return 2.3 + magnet_level * 1.6
+
+
+func magnet_price() -> float:
+	return 250.0 * pow(2.6, magnet_level)
 
 
 func item_value(key: String) -> float:
-	return ITEMS[key].sell * pow(4.0, unlocked_zone - 1) * mill_mult()
+	return ITEMS[key].sell * zone_value(unlocked_zone) / 6.0 * mill_mult()
 
 
 func is_night() -> bool:
@@ -464,7 +533,7 @@ func _build_world() -> void:
 	e.glow_enabled = true
 	e.glow_intensity = 0.5
 	e.fog_enabled = true
-	e.fog_density = 0.007
+	e.fog_density = 0.009
 	e.adjustment_enabled = true
 	e.adjustment_saturation = 1.25  # kraeftige, suesse Farben
 	env.environment = e
@@ -476,16 +545,17 @@ func _build_world() -> void:
 	sun.directional_shadow_max_distance = 55.0
 	add_child(sun)
 
+	var size: float = ZR[MAX_ZONE] * 2.0 + 80.0
 	var ground := StaticBody3D.new()
-	ground.position.y = -1
+	ground.position = CENTER + Vector3(0, -1, 0)
 	var gcs := CollisionShape3D.new()
 	var gbs := BoxShape3D.new()
-	gbs.size = Vector3(640, 2, 640)
+	gbs.size = Vector3(size, 2, size)
 	gcs.shape = gbs
 	ground.add_child(gcs)
 	var gmi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(640, 640)
+	pm.size = Vector2(size, size)
 	gmi.mesh = pm
 	gmi.position.y = 1
 	var gmat := StandardMaterial3D.new()
@@ -502,48 +572,967 @@ func _build_world() -> void:
 	grad.add_point(0.55, Color(0.32, 0.6, 0.2))
 	ntex.color_ramp = grad
 	gmat.albedo_texture = ntex
-	gmat.uv1_scale = Vector3(40, 40, 1)
+	gmat.uv1_scale = Vector3(size / 16.0, size / 16.0, 1)
 	gmat.roughness = 1.0
 	gmat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	gmi.material_override = gmat
 	ground.add_child(gmi)
 	add_child(ground)
-	var road := MeshInstance3D.new()  # Erdweg vom Camp zur Mitte
-	var rm := PlaneMesh.new()
-	rm.size = Vector2(7, ZONE_R[0])
-	road.mesh = rm
-	road.position = Vector3(0, 0.02, ZONE_R[0] / 2.0)
-	road.material_override = _mat(Color(0.62, 0.45, 0.28))
-	add_child(road)
 
-	_build_ring(ZONE_R[0] + 1.0, Color(0.1, 0.35, 0.12), self)
-	for z in [2, 3]:
-		var holder := Node3D.new()
-		add_child(holder)
-		wall_nodes[z].append(holder)
-		_build_ring(ZONE_R[z - 1], Color(0.2, 0.5, 0.15) if z == 2 else Color(0.35, 0.25, 0.5), holder)
-		_label("ZONE %d GESPERRT\n[E] Weg freischlagen" % z, Vector3(0, 7, ZONE_R[z - 1] + 1.5), holder, 110)
-
+	_build_sfx()
+	var outer := Node3D.new()
+	add_child(outer)
+	_build_wall(ZR[MAX_ZONE] + 1.0, Color(0.1, 0.35, 0.12), outer)
 	_build_camp()
-	for i in TRUCK_POS.size():
-		var t := Node3D.new()
-		add_child(t)
-		var p: Vector3 = TRUCK_POS[i]
-		_truck(p, t)
-		_label("HOLZLASTER\nHolz hier abgeben", p + Vector3(0, 6, 0), t, 80)
-		_campfire(p + Vector3(-7, 0, 0), t)
-		truck_nodes.append(t)
-		_set_truck_visible(i, false)
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
-
+	_build_hain()
 	_build_trees()
 	_build_plants()
 	_build_monkeys()
+	_make_special(0, "mega", 0, mega_pos(), MEGA_HP, MEGA_HP)
 
 	players_node = Node3D.new()
 	players_node.name = "Players"
 	add_child(players_node)
+	_rebuild_zone_stuff(1)
+
+
+# ---------------------------------------------------------------- Zonen
+
+const MEGA_HP := 3.0e11
+
+
+func mega_pos() -> Vector3:
+	return CENTER + Vector3(0, 0, -(ZR[MAX_ZONE - 1] + ZR[MAX_ZONE]) / 2.0)
+
+
+func _dist_c(p: Vector3) -> float:
+	return Vector2(p.x - CENTER.x, p.z - CENTER.z).length()
+
+
+func zone_at(p: Vector3) -> int:
+	var d := _dist_c(p)
+	for z in range(1, MAX_ZONE + 1):
+		if d < ZR[z]:
+			return z
+	return MAX_ZONE
+
+
+func zone_value(z: int) -> float:
+	return 6.0 * pow(3.5, maxi(z, 1) - 1)
+
+
+func zone_price(z: int) -> float:
+	return 800.0 * pow(7.0, z - 2)
+
+
+func zone_hp(z: int) -> float:
+	return 30.0 * pow(3.0, maxi(z, 1) - 1)
+
+
+func _zone_band(z: int) -> Vector2:
+	return Vector2(ZR[z - 1] + 3.0, ZR[z] - 3.0)
+
+
+func _polar(z: int, a: float, f: float) -> Vector3:
+	var r: float = lerpf(ZR[z - 1], ZR[z], f)
+	return CENTER + Vector3(cos(a) * r, 0, sin(a) * r)
+
+
+func _truck_spots(z: int) -> Array:
+	var pts := []
+	for k in 4:
+		pts.append(_polar(z, z * 0.37 + k * PI / 2.0, 0.3))
+	return pts
+
+
+func in_hain(p: Vector3) -> bool:
+	return absf(p.x - HAIN_POS.x) < HAIN_HALF and absf(p.z - HAIN_POS.z) < HAIN_HALF
+
+
+func _blocked(p: Vector3, z: int) -> bool:
+	var d := _dist_c(p)
+	if d < ZR[z - 1] + 1.8 or d > ZR[z] - 1.8:
+		return true
+	if absf(p.x - HAIN_POS.x) < HAIN_HALF + 2.5 and absf(p.z - HAIN_POS.z) < HAIN_HALF + 2.5:
+		return true
+	for t in TEMPLES:
+		if p.distance_to(t) < 12.0:
+			return true
+	if z >= 2:
+		for tp in _truck_spots(z):
+			if p.distance_to(tp) < 9.0:
+				return true
+	if z == MAX_ZONE and p.distance_to(mega_pos()) < 17.0:
+		return true
+	return false
+
+
+## Mauer am Rand der freien Zonen und Laster in jeder freien Zone
+func _rebuild_zone_stuff(uz: int) -> void:
+	if uz == built_zone:
+		return
+	built_zone = uz
+	if wall_holder:
+		wall_holder.queue_free()
+	if truck_holder:
+		truck_holder.queue_free()
+	wall_holder = Node3D.new()
+	add_child(wall_holder)
+	if uz < MAX_ZONE:
+		_build_wall(ZR[uz], Color(0.2, 0.5, 0.15).lerp(ZONES[uz + 1].leaf, 0.4), wall_holder)
+		for k in 8:
+			var a := k * TAU / 8.0 + 0.2
+			var r: float = ZR[uz] - 1.6
+			_label("ZONE %d: %s\nGESPERRT   [E] Weg freischlagen" % [uz + 1, ZONES[uz + 1].name.to_upper()],
+				CENTER + Vector3(cos(a) * r, 7, sin(a) * r), wall_holder, 90)
+	truck_holder = Node3D.new()
+	add_child(truck_holder)
+	for z in range(2, uz + 1):
+		for p in _truck_spots(z):
+			_truck(p, truck_holder)
+			_label("HOLZLASTER\nHolz hier abgeben", p + Vector3(0, 6, 0), truck_holder, 70)
+
+
+func _build_wall(r: float, color: Color, parent: Node) -> void:
+	var n := int(TAU * r / 6.0)
+	var seg := TAU * r / n + 0.5
+	var bm := BoxMesh.new()
+	bm.size = Vector3(seg, 7, 1.6)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = bm
+	mm.instance_count = n
+	var body := StaticBody3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = bm.size
+	for i in n:
+		var a := TAU * i / n
+		var xf := Transform3D(Basis(Vector3.UP, -(a + PI / 2)), CENTER + Vector3(cos(a) * r, 3.5, sin(a) * r))
+		mm.set_instance_transform(i, xf)
+		var cs := CollisionShape3D.new()
+		cs.shape = shape
+		cs.transform = xf
+		body.add_child(cs)
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = _mat(color)
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mmi)
+	parent.add_child(body)
+
+
+func _build_hain() -> void:
+	hain_fence = Node3D.new()
+	add_child(hain_fence)
+	var h := HAIN_HALF + 1.0
+	for side in [[Vector3(0, 0, -h), Vector3(h * 2, 1.4, 0.4)], [Vector3(0, 0, h), Vector3(h * 2, 1.4, 0.4)],
+			[Vector3(-h, 0, 0), Vector3(0.4, 1.4, h * 2)], [Vector3(h, 0, 0), Vector3(0.4, 1.4, h * 2)]]:
+		_box(side[1], HAIN_POS + side[0] + Vector3(0, 0.7, 0), Color(0.55, 0.35, 0.2), hain_fence)
+	_label("EWIGER HAIN\nwaechst immer wieder nach   [E]", HAIN_POS + Vector3(h + 1, 4, 0), hain_fence, 80)
+
+
+# ---------------------------------------------------------------- Wald (zehntausende Baeume, in Bloecken)
+
+func _build_trees() -> void:
+	trunk_mesh = _cyl(0.78, 1.0, 1.0, 7)
+	trunk_mesh.rings = 1
+	ball_mesh = SphereMesh.new()
+	ball_mesh.radius = 1.0
+	ball_mesh.height = 2.0
+	ball_mesh.radial_segments = 9
+	ball_mesh.rings = 5
+	cone_mesh = _cyl(0.0, 1.0, 1.0, 8)
+	cone_mesh.rings = 1
+	bark_mat = _mat(Color(0.55, 0.36, 0.22))
+	vc_mat = StandardMaterial3D.new()
+	vc_mat.vertex_color_use_as_albedo = true
+	vc_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	vc_mat.specular_mode = BaseMaterial3D.SPECULAR_TOON
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7777
+	var gaps := FastNoiseLite.new()
+	gaps.seed = 4
+	gaps.frequency = 0.035
+	for z in range(1, MAX_ZONE + 1):
+		var r_big := _base_r(z) * SIZE_R[2]
+		var g := maxf(2.3, r_big * 2.0 + 1.2)  # Abstand: richtig dicht
+		var jit := maxf(0.0, (g - r_big * 2.0 - 0.5) * 0.5)
+		var rr: float = ZR[z - 1] + g * 0.5
+		while rr < ZR[z]:
+			var n := int(TAU * rr / g)
+			var a0 := rng.randf() * TAU
+			for k in n:
+				var a := a0 + TAU * k / n
+				var p := CENTER + Vector3(cos(a) * rr, 0, sin(a) * rr)
+				p += Vector3(rng.randf_range(-jit, jit), 0, rng.randf_range(-jit, jit))
+				var roll := rng.randf()
+				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _blocked(p, z):
+					continue
+				var s := 0 if roll < 0.58 else (1 if roll < 0.88 else 2)
+				_add_tree(p, z, s, rng.randf() * TAU)
+			rr += g
+	var hp := HAIN_POS - Vector3(HAIN_HALF - 1.5, 0, HAIN_HALF - 1.5)
+	var x := 0.0
+	while x <= (HAIN_HALF - 1.5) * 2.0:
+		var zz := 0.0
+		while zz <= (HAIN_HALF - 1.5) * 2.0:
+			_add_tree(hp + Vector3(x + rng.randf_range(-0.4, 0.4), 0, zz + rng.randf_range(-0.4, 0.4)), 0, rng.randi() % 2, rng.randf() * TAU)
+			zz += 2.6
+		x += 2.6
+	print("Baeume: ", t_pos.size())
+
+
+func _add_tree(p: Vector3, z: int, s: int, rot: float) -> void:
+	var i := t_pos.size()
+	t_pos.append(Vector2(p.x, p.z))
+	t_zone.append(z)
+	t_size.append(s)
+	t_rot.append(rot)
+	t_state.append(0)
+	var key := Vector2i(floori(p.x / CHUNK), floori(p.z / CHUNK))
+	if not chunk_trees.has(key):
+		chunk_trees[key] = PackedInt32Array()
+	t_slot.append(chunk_trees[key].size())
+	chunk_trees[key].append(i)
+	t_hp.append(tree_max_hp(i))
+
+
+func _base_r(z: int) -> float:
+	return 0.34 + 0.055 * maxi(z, 1)
+
+
+func tree_r(i: int) -> float:
+	return _base_r(t_zone[i]) * SIZE_R[t_size[i]]
+
+
+func tree_h(i: int) -> float:
+	var z := maxi(t_zone[i], 1)
+	var h := (6.5 + 0.9 * z) * (0.8 + 0.25 * t_size[i])
+	return h * (1.35 if z == 1 or t_zone[i] == 0 else 1.0)  # Bambus ist lang und duenn
+
+
+func tree_zone(i: int) -> int:
+	return unlocked_zone if t_zone[i] == 0 else t_zone[i]
+
+
+func tree_max_hp(i: int) -> float:
+	return zone_hp(tree_zone(i)) * SIZE_HP[t_size[i]]
+
+
+func tree_value(i: int) -> float:
+	return zone_value(tree_zone(i)) * (0.6 if t_zone[i] == 0 else 1.0)
+
+
+func tree_pos(i: int) -> Vector3:
+	return Vector3(t_pos[i].x, 0, t_pos[i].y)
+
+
+func tree_name(i: int) -> String:
+	if t_zone[i] == 0:
+		return "Hain-Bambus"
+	return ("Junger " if t_size[i] == 0 else ("Dicker " if t_size[i] == 2 else "")) + ZONES[t_zone[i]].wood
+
+
+## Fuer den Spieler: was steht da vor mir?
+func tree_info(i: int) -> Dictionary:
+	if i < 0 or i >= t_pos.size():
+		return {}
+	var locked := t_zone[i] > unlocked_zone or (t_zone[i] == 0 and not hain_open)
+	return {"name": tree_name(i), "pos": tree_pos(i), "r": tree_r(i), "h": tree_h(i), "hp": t_hp[i],
+		"max": tree_max_hp(i), "alive": t_state[i] == 0, "locked": locked,
+		"msg": ("Erst den Ewigen Hain freischalten." if t_zone[i] == 0 else "Diese Zone ist noch gesperrt.") if locked else "",
+		"color": ZONES[maxi(t_zone[i], 1)].bark}
+
+
+func _chunk_of(i: int) -> Vector2i:
+	return Vector2i(floori(t_pos[i].x / CHUNK), floori(t_pos[i].y / CHUNK))
+
+
+func _tree_colors(i: int) -> Array:
+	var zd: Dictionary = ZONES[maxi(t_zone[i], 1)]
+	var hsh := float((i * 7919) % 1000) / 1000.0
+	var leaf: Color = Color(1.0, 0.82, 0.3) if t_zone[i] == 0 else zd.leaf
+	leaf = leaf.lightened(hsh * 0.16).darkened((1.0 - hsh) * 0.12)
+	leaf.h = fmod(leaf.h + (hsh - 0.5) * 0.06 + 1.0, 1.0)
+	var bark: Color = zd.bark.darkened(hsh * 0.2)
+	return [bark, leaf]
+
+
+## Setzt die drei Teile (Stamm, Kugel-Krone, Kegel-Krone) eines Baums im MultiMesh
+func _tree_xf(i: int, mms: Array, j: int) -> void:
+	var r := tree_r(i)
+	var h := tree_h(i)
+	var p := tree_pos(i)
+	var rot := Basis(Vector3.UP, t_rot[i])
+	var zero := Transform3D(Basis().scaled(Vector3.ONE * 0.001), p)
+	var cols := _tree_colors(i)
+	var shape: String = ZONES[maxi(t_zone[i], 1)].crown
+	var xt := zero
+	var xb := zero
+	var xc := zero
+	if t_state[i] == 0:
+		xt = Transform3D(rot.scaled(Vector3(r, h, r)), p + Vector3(0, h / 2.0, 0))
+		var cr := r * 3.2 + 1.2
+		match shape:
+			"tuft":
+				xb = Transform3D(rot.scaled(Vector3(cr * 0.55, cr * 0.75, cr * 0.55)), p + Vector3(0, h, 0))
+			"flat":
+				xb = Transform3D(rot.scaled(Vector3(cr * 1.3, cr * 0.45, cr * 1.3)), p + Vector3(0, h, 0))
+			"cone":
+				xc = Transform3D(rot.scaled(Vector3(cr * 0.85, h * 0.75, cr * 0.85)), p + Vector3(0, h * 0.72, 0))
+			_:
+				xb = Transform3D(rot.scaled(Vector3(cr, cr * 0.85, cr)), p + Vector3(0, h, 0))
+	elif t_state[i] == 1:
+		var sh := minf(0.9, h * 0.12)
+		xt = Transform3D(rot.scaled(Vector3(r, sh, r)), p + Vector3(0, sh / 2.0, 0))
+	mms[0].set_instance_transform(j, xt)
+	mms[0].set_instance_color(j, cols[0])
+	mms[1].set_instance_transform(j, xb)
+	mms[1].set_instance_color(j, cols[1])
+	mms[2].set_instance_transform(j, xc)
+	mms[2].set_instance_color(j, cols[1])
+
+
+func _build_chunk(key: Vector2i) -> void:
+	var ids: PackedInt32Array = chunk_trees[key]
+	var mms := []
+	for m in [trunk_mesh, ball_mesh, cone_mesh]:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = m
+		mm.instance_count = ids.size()
+		mms.append(mm)
+	for j in ids.size():
+		_tree_xf(ids[j], mms, j)
+	for mm in mms:
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = vc_mat
+		mmi.visibility_range_end = VIS_R
+		mmi.visibility_range_end_margin = 15.0
+		add_child(mmi)
+	chunk_vis[key] = mms
+
+
+func _set_tree_visual(i: int) -> void:
+	var key := _chunk_of(i)
+	if chunk_vis.has(key):
+		_tree_xf(i, chunk_vis[key], t_slot[i])
+
+
+## Baum wackelt kurz, wenn man draufhaut
+func wobble_tree(i: int) -> void:
+	var key := _chunk_of(i)
+	if not chunk_vis.has(key) or t_state[i] != 0:
+		return
+	var mms: Array = chunk_vis[key]
+	var j := t_slot[i]
+	var base := [mms[0].get_instance_transform(j), mms[1].get_instance_transform(j), mms[2].get_instance_transform(j)]
+	var p := tree_pos(i)
+	var tw := create_tween()
+	tw.tween_method(func(v: float):
+		if t_state[i] != 0:
+			return
+		var b := Basis(Vector3(1, 0, 0.3).normalized(), sin(v * PI * 3.0) * 0.05 * (1.0 - v))
+		for k in 3:
+			var x: Transform3D = base[k]
+			mms[k].set_instance_transform(j, Transform3D(b * x.basis, p + b * (x.origin - p))), 0.0, 1.0, 0.35)
+
+
+## Baut die Bloecke in Sichtweite nach und nach (damit der Start schnell geht)
+func _stream_chunks(delta: float) -> void:
+	chunk_acc -= delta
+	if chunk_acc > 0.0:
+		return
+	chunk_acc = 0.15
+	var cam := get_viewport().get_camera_3d()
+	var cp: Vector3 = cam.global_position if cam else (local_player.global_position if local_player else SPAWN)
+	var c := Vector2i(floori(cp.x / CHUNK), floori(cp.z / CHUNK))
+	var rad := int(ceil((VIS_R + 20.0) / CHUNK))
+	var todo := []
+	for dx in range(-rad, rad + 1):
+		for dz in range(-rad, rad + 1):
+			var k := c + Vector2i(dx, dz)
+			if chunk_trees.has(k) and not chunk_vis.has(k):
+				var d := Vector2((k.x + 0.5) * CHUNK - cp.x, (k.y + 0.5) * CHUNK - cp.z).length()
+				if d < VIS_R + CHUNK:
+					todo.append([d, k])
+	todo.sort_custom(func(a, b): return a[0] < b[0])
+	for n in mini(todo.size(), 4):
+		_build_chunk(todo[n][1])
+
+
+func build_all_near(p: Vector3) -> void:
+	var c := Vector2i(floori(p.x / CHUNK), floori(p.z / CHUNK))
+	var rad := int(ceil((VIS_R + 20.0) / CHUNK))
+	for dx in range(-rad, rad + 1):
+		for dz in range(-rad, rad + 1):
+			var k := c + Vector2i(dx, dz)
+			if chunk_trees.has(k) and not chunk_vis.has(k):
+				_build_chunk(k)
+
+
+## Nur Baeume in der Naehe des eigenen Spielers bekommen eine Kollision
+func _update_bodies(delta: float) -> void:
+	body_acc -= delta
+	if body_acc > 0.0 or local_player == null or not is_instance_valid(local_player):
+		return
+	body_acc = 0.2
+	var pp := local_player.global_position
+	var p2 := Vector2(pp.x, pp.z)
+	var c := Vector2i(floori(pp.x / CHUNK), floori(pp.z / CHUNK))
+	var want := {}
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
+				if t_state[i] == 0 and t_pos[i].distance_to(p2) < BODY_R:
+					want[i] = true
+	for i in tree_bodies.keys():
+		if not want.has(i):
+			tree_bodies[i].queue_free()
+			tree_bodies.erase(i)
+	for i in want:
+		if not tree_bodies.has(i):
+			tree_bodies[i] = _tree_body(i)
+
+
+func _tree_body(i: int) -> StaticBody3D:
+	var r := tree_r(i)
+	var h := tree_h(i)
+	var key := "%.2f,%.1f" % [r, h]
+	if not tree_shapes.has(key):
+		var sh := CylinderShape3D.new()
+		sh.radius = r
+		sh.height = h
+		tree_shapes[key] = sh
+	var body := StaticBody3D.new()
+	body.position = tree_pos(i)
+	body.set_meta("tree_index", i)
+	var cs := CollisionShape3D.new()
+	cs.shape = tree_shapes[key]
+	cs.position.y = h / 2.0
+	body.add_child(cs)
+	add_child(body)
+	return body
+
+
+func _remove_body(i: int) -> void:
+	if tree_bodies.has(i):
+		tree_bodies[i].queue_free()
+		tree_bodies.erase(i)
+
+
+# ---------------------------------------------------------------- Gold-, Boss- und Mega-Baum
+
+func _special_size(type: String) -> Vector2:
+	match type:
+		"gold":
+			return Vector2(1.0, 13.0)
+		"boss":
+			return Vector2(3.2, 22.0)
+	return Vector2(5.0, 55.0)
+
+
+func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp: float) -> void:
+	var sz := _special_size(type)
+	var r := sz.x
+	var h := sz.y
+	var bark := Color(0.5, 0.3, 0.5)
+	var leaf := Color(0.65, 0.35, 0.95)
+	var name := "MEGA-BAUM"
+	if type == "gold":
+		bark = Color(0.95, 0.72, 0.2)
+		leaf = Color(1.0, 0.85, 0.3)
+		name = "GOLDBAUM"
+	elif type == "boss":
+		bark = BOSSES[boss].bark
+		leaf = BOSSES[boss].leaf
+		name = BOSSES[boss].name.to_upper()
+	var n := Node3D.new()
+	n.position = pos
+	add_child(n)
+	var face_dir := Vector3(CENTER.x, 0, CENTER.z)
+	if face_dir.distance_to(pos) > 1.0:
+		n.look_at(face_dir, Vector3.UP)  # Gesicht schaut Richtung Camp
+	var pivot := Node3D.new()
+	n.add_child(pivot)
+	var trunk := _mesh(_cyl(r * 0.8, r, h, 14), Vector3(0, h / 2.0, 0), bark, pivot)
+	var crown := _mesh(_sphere(r * 3.0 + 2.5, 0.75), Vector3(0, h, 0), leaf, pivot)
+	for k in 3:
+		var a := k * TAU / 3.0
+		_mesh(_sphere(r * 1.8 + 1.5, 0.8), Vector3(cos(a) * (r * 2.2 + 1.5), h * 0.88, sin(a) * (r * 2.2 + 1.5)), leaf.darkened(0.1), pivot)
+	if type == "gold":
+		_glow(trunk, Color(1, 0.7, 0.1), 0.9)
+		_glow(crown, Color(1, 0.8, 0.2), 0.7)
+	elif type == "mega":
+		_glow(crown, Color(0.6, 0.25, 1.0), 0.7)
+	elif boss == 3:
+		_glow(crown, Color(0.4, 0.8, 1.0), 0.8)
+	var face := Node3D.new()
+	face.position = Vector3(0, minf(h * 0.4, 9.0), -r * 0.92)
+	pivot.add_child(face)
+	if type != "gold":
+		for sd in [-1, 1]:
+			_mesh(_sphere(r * 0.3), Vector3(r * 0.32 * sd, 0, 0), Color.WHITE, face)
+			_mesh(_sphere(r * 0.14), Vector3(r * 0.32 * sd, -r * 0.03, -r * 0.24), Color.BLACK, face)
+			var brow := _mesh(BoxMesh.new(), Vector3(r * 0.32 * sd, r * 0.36, -r * 0.1), bark.darkened(0.5), face)
+			brow.scale = Vector3(r * 0.4, r * 0.08, r * 0.08)
+			brow.rotation.z = 0.3 * sd
+		var mouth := _mesh(_sphere(r * 0.22, 0.5), Vector3(0, -r * 0.45, -r * 0.05), Color(0.35, 0.1, 0.08), face)
+		mouth.scale = Vector3(1.4, 0.6, 1)
+		mouth.name = "mouth"
+	var body := StaticBody3D.new()
+	body.set_meta("special_id", id)
+	var cs := CollisionShape3D.new()
+	var sh := CylinderShape3D.new()
+	sh.radius = r
+	sh.height = h
+	cs.shape = sh
+	cs.position.y = h / 2.0
+	body.add_child(cs)
+	n.add_child(body)
+	var lbl := Label3D.new()
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.no_depth_test = true
+	lbl.font_size = 64 if type == "gold" else 96
+	lbl.outline_size = 14
+	lbl.modulate = Color(1, 0.9, 0.3) if type != "boss" else Color(1, 0.55, 0.4)
+	lbl.position = Vector3(0, h + r * 3.0 + 6.0, 0)
+	lbl.visibility_range_end = 140.0
+	n.add_child(lbl)
+	if type != "mega":  # Lichtstrahl, damit man ihn von weitem findet
+		var beam := MeshInstance3D.new()
+		beam.mesh = _cyl(1.4, 1.4, 260.0, 10)
+		var bm := StandardMaterial3D.new()
+		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		bm.albedo_color = Color(1, 0.85, 0.3, 0.35) if type == "gold" else Color(1, 0.4, 0.3, 0.35)
+		beam.material_override = bm
+		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		beam.position.y = 130.0
+		n.add_child(beam)
+	specials[id] = {"type": type, "boss": boss, "pos": pos, "max": mx, "hp": hp, "node": n, "pivot": pivot,
+		"face": face, "label": lbl, "name": name, "last": 0, "zone": zone_at(pos), "r": r, "h": h, "color": bark}
+	_special_label(id)
+
+
+func _special_label(id: int) -> void:
+	var s: Dictionary = specials[id]
+	var f: float = clampf(s.hp / s.max, 0.0, 1.0)
+	var bars := int(round(f * 20.0))
+	s.label.text = "%s\n[%s%s]  %s" % [s.name, "|".repeat(bars), ".".repeat(20 - bars), fmt(s.hp)]
+
+
+func special_info(id: int) -> Dictionary:
+	if not specials.has(id):
+		return {}
+	var s: Dictionary = specials[id]
+	var locked: bool = s.type == "mega" and unlocked_zone < MAX_ZONE
+	return {"name": s.name, "pos": s.pos, "r": s.r, "h": s.h, "hp": s.hp, "max": s.max, "alive": s.hp > 0.0,
+		"locked": locked, "msg": "Erst bis Zone 15 vorkaempfen!" if locked else "", "color": s.color}
+
+
+@rpc("authority", "call_local", "reliable")
+func spawn_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp: float) -> void:
+	if specials.has(id):
+		specials[id].hp = hp
+		_special_label(id)
+		return
+	_make_special(id, type, boss, pos, mx, hp)
+	play_sfx("alarm")
+
+
+@rpc("authority", "call_local", "reliable")
+func set_special_hp(id: int, hp: float) -> void:
+	if not specials.has(id):
+		return
+	var s: Dictionary = specials[id]
+	var hit: bool = hp < s.hp
+	s.hp = hp
+	_special_label(id)
+	if hit and is_instance_valid(s.face):  # Aua-Gesicht
+		var tw := create_tween()
+		tw.tween_property(s.face, "scale", Vector3(1.25, 0.7, 1), 0.06)
+		tw.tween_property(s.face, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_ELASTIC)
+		var tw2 := create_tween()
+		var b: Basis = s.pivot.basis
+		tw2.tween_property(s.pivot, "rotation:z", 0.02, 0.05)
+		tw2.tween_property(s.pivot, "rotation:z", 0.0, 0.2)
+
+
+@rpc("authority", "call_local", "reliable")
+func fell_special(id: int, dir: Vector3) -> void:
+	if not specials.has(id):
+		return
+	var s: Dictionary = specials[id]
+	specials.erase(id)
+	var n: Node3D = s.node
+	for c in n.get_children():
+		if c is StaticBody3D or c is Label3D or (c is MeshInstance3D and c != s.pivot):
+			c.queue_free()
+	var local_dir: Vector3 = n.global_basis.inverse() * dir
+	var axis := Vector3.UP.cross(local_dir).normalized()
+	if axis.length() < 0.5:
+		axis = Vector3.RIGHT
+	play_sfx("fall", s.pos, 6.0, 0.6)
+	_shake_near(s.pos, 1.2, 60.0)
+	var tw := create_tween()
+	tw.tween_method(func(v: float): s.pivot.basis = Basis(axis, v * PI / 2.0), 0.0, 1.0, 2.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_callback(func(): _shake_near(s.pos, 1.5, 80.0))
+	tw.tween_interval(1.0)
+	tw.tween_callback(n.queue_free)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_chop_special(id: int, crit: bool) -> void:
+	if not multiplayer.is_server() or not specials.has(id):
+		return
+	var s: Dictionary = specials[id]
+	var sender := _sender()
+	var p := _player(sender)
+	if p == null or s.hp <= 0.0 or (s.type == "mega" and unlocked_zone < MAX_ZONE):
+		return
+	if _flat(p.global_position).distance_to(_flat(s.pos)) > s.r + 5.0:
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
+		return
+	last_hit[sender] = now
+	s.last = now
+	var dmg := tool_dmg() * (2.0 if _srv_buff(sender, "power") else 1.0) * (3.0 if crit else 1.0)
+	s.hp = maxf(0.0, s.hp - dmg)
+	if s.type == "boss":
+		_stat(sender, "boss", 1)
+		if randf() < 0.04 and BOSSES[s.boss].item in ["banane", "kokos"]:
+			_server_spawn_drop(_around(s.pos, s.r + 2.0), BOSSES[s.boss].item, 0)
+	if s.hp > 0.0:
+		set_special_hp.rpc(id, s.hp)
+		return
+	var dir: Vector3 = _flat(s.pos) - _flat(p.global_position)
+	dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
+	var z: int = maxi(s.zone, 1)
+	var who: String = p.player_name
+	fell_special.rpc(id, dir)
+	match s.type:
+		"mega":
+			money += 5000000.0 * zone_value(MAX_ZONE)
+			won = true
+			_send_team(0, "GEWONNEN! %s hat den MEGA-BAUM zu Fall gebracht!" % who)
+			save_game()
+		"gold":
+			for k in 8:
+				_server_spawn_drop(_around(s.pos, s.r + 2.0), "holz", zone_value(z) * 40.0)
+			_server_spawn_drop(_around(s.pos, s.r + 2.0), "gold", 0)
+			_send_team(0, "%s hat den GOLDBAUM gefaellt! Goldholz liegt herum!" % who)
+		"boss":
+			var bonus := zone_value(z) * 200.0 * mill_mult()
+			money += bonus
+			for k in 25:
+				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(z) * 3.0)
+			for k in 3:
+				_server_spawn_drop(_around(s.pos, s.r + 2.0), BOSSES[s.boss].item, 0)
+			_send_team(0, "%s ist gefallen! Letzter Schlag: %s. Team-Bonus +%s Geld und ganz viel Holz!" % [BOSSES[s.boss].name, who, fmt(bonus)])
+
+
+func _around(p: Vector3, r: float) -> Vector3:
+	var a := randf() * TAU
+	var d := r + randf() * 4.0
+	return p + Vector3(cos(a) * d, 0, sin(a) * d)
+
+
+## Host: Gold- und Bossbaeume erscheinen, Bosse heilen sich, wenn keiner haut
+func _specials_tick(delta: float) -> void:
+	gold_acc -= delta
+	boss_acc -= delta
+	heal_acc -= delta
+	var golds := 0
+	var bosses := 0
+	for s in specials.values():
+		golds += 1 if s.type == "gold" else 0
+		bosses += 1 if s.type == "boss" else 0
+	if gold_acc <= 0.0:
+		gold_acc = randf_range(150.0, 260.0)
+		if golds < 2:
+			_spawn_random_special("gold")
+	if boss_acc <= 0.0:
+		boss_acc = randf_range(900.0, 1200.0)
+		if bosses < 1:
+			_spawn_random_special("boss")
+	if heal_acc <= 0.0:
+		heal_acc = 1.0
+		var now := Time.get_ticks_msec()
+		for id in specials:
+			var s: Dictionary = specials[id]
+			if s.hp > 0.0 and s.hp < s.max and now - int(s.last) > 30000:
+				s.hp = minf(s.max, s.hp + s.max * 0.02)
+				set_special_hp.rpc(id, s.hp)
+
+
+func _spawn_random_special(type: String, near := Vector3.INF) -> int:
+	var z := randi_range(maxi(1, unlocked_zone - 2), unlocked_zone)
+	var pos := _polar(z, randf() * TAU, randf_range(0.25, 0.75))
+	if near != Vector3.INF:
+		pos = near
+		z = zone_at(pos)
+	var r := _special_size(type).x
+	var boss := 0
+	if type == "boss":
+		var roll := randf()
+		boss = 4 if roll < 0.08 else (3 if is_night() and roll < 0.45 else randi() % 3)
+	var n := players_node.get_child_count()
+	var mx := zone_hp(z) * SIZE_HP[2] * (5.0 if type == "gold" else 150.0) * (1.0 + (0.5 if type == "boss" else 0.3) * (n - 1))
+	var cleared := PackedInt32Array()  # Baeume am Platz verschwinden
+	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
+				if t_pos[i].distance_to(Vector2(pos.x, pos.z)) < r + tree_r(i) + (7.0 if type == "boss" else 3.0):
+					cleared.append(i)
+	set_tree_states.rpc(cleared, 2)
+	var id := next_special
+	next_special += 1
+	spawn_special.rpc(id, type, boss, pos, mx, mx)
+	if type == "gold":
+		notify.rpc("Ein GOLDBAUM ist in Zone %d erschienen! Folgt dem goldenen Lichtstrahl!" % z)
+	else:
+		notify.rpc("BOSS-ALARM! %s ist in Zone %d erwacht! Alle hin, sonst heilt er sich!" % [BOSSES[boss].name, z])
+	return id
+
+
+# ---------------------------------------------------------------- Sound (selbst erzeugt, keine Dateien)
+
+func _build_sfx() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var rate := 22050
+	sfx["chop"] = _wav(_synth_hit(rate, 180.0, 0.14, 0.0), rate)
+	sfx["crit"] = _wav(_synth_hit(rate, 230.0, 0.35, 1.0), rate)
+	sfx["fall"] = _wav(_synth_fall(rate), rate)
+	sfx["coin"] = _wav(_synth_tones(rate, [1320.0, 1760.0], 0.09, 0.25), rate)
+	sfx["buy"] = _wav(_synth_tones(rate, [660.0, 880.0, 1100.0, 1320.0], 0.07, 0.2), rate)
+	sfx["pop"] = _wav(_synth_tones(rate, [700.0, 1000.0], 0.03, 0.05), rate)
+	sfx["ping"] = _wav(_synth_tones(rate, [988.0, 1480.0], 0.08, 0.25), rate)
+	sfx["alarm"] = _wav(_synth_alarm(rate), rate)
+	sfx["bird"] = _wav(_synth_bird(rate), rate)
+
+
+func _wav(s: PackedFloat32Array, rate: int) -> AudioStreamWAV:
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = rate
+	var b := PackedByteArray()
+	b.resize(s.size() * 2)
+	for i in s.size():
+		b.encode_s16(i * 2, int(clampf(s[i], -1.0, 1.0) * 30000.0))
+	w.data = b
+	return w
+
+
+func _synth_hit(rate: int, f: float, len: float, ding: float) -> PackedFloat32Array:
+	var s := PackedFloat32Array()
+	s.resize(int(rate * len))
+	for i in s.size():
+		var t := float(i) / rate
+		var v := randf_range(-1.0, 1.0) * exp(-t * 45.0) * 0.55 + sin(TAU * f * t) * exp(-t * 22.0) * 0.75
+		v += ding * sin(TAU * 1250.0 * t) * exp(-t * 9.0) * 0.35
+		s[i] = v
+	return s
+
+
+func _synth_fall(rate: int) -> PackedFloat32Array:
+	var s := PackedFloat32Array()
+	s.resize(int(rate * 1.3))
+	for i in s.size():
+		var t := float(i) / rate
+		var v := randf_range(-1.0, 1.0) * exp(-t * 12.0) * 0.5 * (0.6 + 0.4 * sin(t * 90.0))  # Knacken
+		if t > 0.95:
+			var u := t - 0.95
+			v += sin(TAU * 55.0 * u) * exp(-u * 7.0) * 0.9 + randf_range(-1.0, 1.0) * exp(-u * 18.0) * 0.4  # Rumms
+		s[i] = v
+	return s
+
+
+func _synth_tones(rate: int, freqs: Array, step: float, tail: float) -> PackedFloat32Array:
+	var s := PackedFloat32Array()
+	var total := step * freqs.size() + tail
+	s.resize(int(rate * total))
+	for i in s.size():
+		var t := float(i) / rate
+		var k := mini(int(t / step), freqs.size() - 1)
+		var u := t - k * step
+		s[i] = sin(TAU * freqs[k] * t) * exp(-u * 10.0) * 0.45
+	return s
+
+
+func _synth_alarm(rate: int) -> PackedFloat32Array:
+	var s := PackedFloat32Array()
+	s.resize(int(rate * 1.4))
+	for i in s.size():
+		var t := float(i) / rate
+		var f := 440.0 if int(t / 0.35) % 2 == 0 else 587.0
+		var v := sin(TAU * f * t) + 0.4 * sin(TAU * f * 2.0 * t) + 0.2 * sin(TAU * f * 3.0 * t)
+		s[i] = v * 0.3 * minf(1.0, (1.4 - t) * 4.0)
+	return s
+
+
+func _synth_bird(rate: int) -> PackedFloat32Array:
+	var s := PackedFloat32Array()
+	s.resize(int(rate * 0.45))
+	var ph := 0.0
+	for i in s.size():
+		var t := float(i) / rate
+		var f := 2800.0 + 900.0 * sin(t * 60.0) + 400.0 * sin(t * 7.0)
+		ph += TAU * f / rate
+		var env := sin(clampf(fmod(t, 0.15) / 0.15, 0.0, 1.0) * PI)
+		s[i] = sin(ph) * env * 0.18
+	return s
+
+
+func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0) -> void:
+	if not sfx.has(name):
+		return
+	var pl: Node
+	if pos == null:
+		var p2 := AudioStreamPlayer.new()
+		p2.stream = sfx[name]
+		p2.volume_db = vol - 4.0
+		p2.pitch_scale = pitch * randf_range(0.94, 1.06)
+		pl = p2
+		add_child(p2)
+		p2.play()
+		p2.finished.connect(p2.queue_free)
+	else:
+		var p3 := AudioStreamPlayer3D.new()
+		p3.stream = sfx[name]
+		p3.volume_db = vol
+		p3.unit_size = 10.0
+		p3.max_distance = 120.0
+		p3.pitch_scale = pitch * randf_range(0.94, 1.06)
+		add_child(p3)
+		p3.global_position = pos
+		p3.play()
+		p3.finished.connect(p3.queue_free)
+
+
+# ---------------------------------------------------------------- Effekte
+
+## Holzsplitter fliegen
+func chips(pos: Vector3, c: Color, amount := 10) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var p := CPUParticles3D.new()
+	p.one_shot = true
+	p.amount = amount
+	p.lifetime = 0.7
+	p.explosiveness = 0.95
+	var m := BoxMesh.new()
+	m.size = Vector3(0.12, 0.06, 0.18)
+	p.mesh = m
+	var mat := _mat(c.lightened(0.15))
+	p.material_override = mat
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 70.0
+	p.initial_velocity_min = 3.0
+	p.initial_velocity_max = 6.0
+	p.gravity = Vector3(0, -14, 0)
+	p.angular_velocity_min = -400.0
+	p.angular_velocity_max = 400.0
+	add_child(p)
+	p.global_position = pos
+	p.emitting = true
+	get_tree().create_timer(1.2).timeout.connect(p.queue_free)
+
+
+## Zahl fliegt hoch und verblasst
+func float_text(pos: Vector3, text: String, c: Color, size := 64) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var l := Label3D.new()
+	l.text = text
+	l.modulate = c
+	l.font_size = size
+	l.outline_size = 12
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	add_child(l)
+	l.global_position = pos
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(l, "global_position", pos + Vector3(randf_range(-0.4, 0.4), 1.6, 0), 0.9).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.3)
+	tw.chain().tween_callback(l.queue_free)
+
+
+func _shake_near(pos: Vector3, amount: float, radius: float) -> void:
+	if local_player and is_instance_valid(local_player) and local_player.global_position.distance_to(pos) < radius:
+		local_player.shake(amount * (1.0 - local_player.global_position.distance_to(pos) / radius))
+
+
+## Lokale Rueckmeldung beim Hacken (sofort, ohne auf den Host zu warten)
+func hit_fx(pos: Vector3, crit: bool, dmg: float, c: Color) -> void:
+	chips(pos, c, 16 if crit else 9)
+	play_sfx("crit" if crit else "chop", pos, 2.0 if crit else 0.0)
+	if crit:
+		float_text(pos + Vector3(0, 0.4, 0), "KRITISCH! " + fmt(dmg), Color(1, 0.85, 0.1), 80)
+		if local_player:
+			local_player.shake(0.25)
+	else:
+		float_text(pos + Vector3(0, 0.3, 0), fmt(dmg), Color(1, 1, 1), 54)
+
+
+@rpc("authority", "call_local", "reliable")
+func sold_fx(amount: float) -> void:
+	play_sfx("coin", null, 2.0)
+	if local_player:
+		float_text(local_player.global_position + Vector3(0, 2.6, 0), "+" + fmt(amount), Color(1, 0.85, 0.2), 110)
+
+
+# ---------------------------------------------------------------- Pingen (Mausrad-Klick)
+
+@rpc("any_peer", "call_local", "unreliable")
+func req_ping(pos: Vector3, text: String) -> void:
+	var who := _pname(_sender())
+	var l := Label3D.new()
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.no_depth_test = true
+	l.fixed_size = true
+	l.pixel_size = 0.003
+	l.font_size = 40
+	l.outline_size = 10
+	l.modulate = Color(1, 0.9, 0.2)
+	add_child(l)
+	l.global_position = pos + Vector3(0, 2.0, 0)
+	var dot := MeshInstance3D.new()
+	dot.mesh = _sphere(0.35)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1, 0.85, 0.1)
+	m.no_depth_test = true
+	dot.material_override = m
+	l.add_child(dot)
+	dot.position.y = -0.8
+	pings.append({"node": l, "text": text.left(30), "who": who, "until": Time.get_ticks_msec() + 10000})
+	if pings.size() > 12:
+		pings.pop_front().node.queue_free()
+	play_sfx("ping")
+
+
+func _update_pings() -> void:
+	var now := Time.get_ticks_msec()
+	var cam := get_viewport().get_camera_3d()
+	for p in pings.duplicate():
+		if now > int(p.until) or not is_instance_valid(p.node):
+			if is_instance_valid(p.node):
+				p.node.queue_free()
+			pings.erase(p)
+			continue
+		var d := 0.0
+		if cam:
+			d = cam.global_position.distance_to(p.node.global_position)
+		p.node.text = "%s\n%s  (%d m)" % [p.text, p.who, int(d)]
 
 
 func _truck(p: Vector3, parent: Node) -> void:
@@ -650,30 +1639,6 @@ func _build_temple(i: int, p: Vector3) -> void:
 	_label("TEMPEL\n[E] Schatz", p + Vector3(0, 8.5, 0), t, 70)
 
 
-func _build_ring(r: float, color: Color, parent: Node) -> void:
-	var n := int(TAU * r / 8.0)
-	var seg := TAU * r / n + 0.6
-	var bm := BoxMesh.new()
-	bm.size = Vector3(seg, 7, 2)
-	var mat := _mat(color)
-	var shape := BoxShape3D.new()
-	shape.size = bm.size
-	for i in n:
-		var a := TAU * i / n
-		var body := StaticBody3D.new()
-		body.position = Vector3(cos(a) * r, 3.5, sin(a) * r)
-		body.rotation.y = -(a + PI / 2)
-		var cs := CollisionShape3D.new()
-		cs.shape = shape
-		body.add_child(cs)
-		var mi := MeshInstance3D.new()
-		mi.mesh = bm
-		mi.material_override = mat
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		body.add_child(mi)
-		parent.add_child(body)
-
-
 func _campfire(pos: Vector3, parent: Node) -> void:
 	var f := Node3D.new()
 	f.position = pos
@@ -703,189 +1668,6 @@ func _campfire(pos: Vector3, parent: Node) -> void:
 	fire_lights.append(light)
 
 
-func _zone_of_radius(r: float) -> int:
-	if r > ZONE_R[1]:
-		return 1
-	if r > ZONE_R[2]:
-		return 2
-	return 3
-
-
-func _zone_bounds(z: int) -> Vector2:
-	if z == 1:
-		return Vector2(ZONE_R[1] + 3, ZONE_R[0] - 3)
-	if z == 2:
-		return Vector2(ZONE_R[2] + 3, ZONE_R[1] - 3)
-	return Vector2(MEGA_R + 8, ZONE_R[2] - 3)
-
-
-func _blocked(pos: Vector3) -> bool:
-	if absf(pos.x) < 5.0 and pos.z > 0.0:  # Weg freihalten
-		return true
-	if absf(pos.x) < 24.0 and pos.z > 248.0:  # Camp
-		return true
-	for p in TRUCK_POS + TEMPLES:
-		if pos.distance_to(Vector3(p.x, 0, p.z)) < 13.0:
-			return true
-	for z in [1, 2]:  # nicht direkt an den Waenden
-		if absf(pos.length() - ZONE_R[z]) < 3.0:
-			return true
-	return false
-
-
-## Baeume: tausende als MultiMesh in 40-m-Bloecken (schnell zu zeichnen), Kollision je Baum.
-func _build_trees() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 777
-	bark_mat = _mat(Color(0.55, 0.36, 0.22))
-	var vc := StandardMaterial3D.new()
-	vc.vertex_color_use_as_albedo = true
-	vc.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	vc.specular_mode = BaseMaterial3D.SPECULAR_TOON
-	var parts := []  # je Art: [Stamm, Krone, Kollisionsform]
-	for k in KINDS:
-		var trunk := _cyl(k.r * 0.75, k.r, k.h, 8)
-		trunk.rings = 1
-		var crown := SphereMesh.new()
-		crown.radial_segments = 10
-		crown.rings = 5
-		crown.radius = k.r * 4.0 + 1.4
-		crown.height = crown.radius * 1.6
-		var shape := CylinderShape3D.new()
-		shape.radius = k.r
-		shape.height = k.h
-		parts.append([trunk, crown, shape])
-		leaf_mats.append(_mat(k.leaf))
-
-	var spots := {}
-	var data: Dictionary = {}  # MultiMesh-Schluessel -> [Transforms, Farben]
-	var counts := {1: 5200, 2: 3800, 3: 1700}
-	var dens := {1: 3.2, 2: 3.4, 3: 3.8}
-	for z in [1, 2, 3]:
-		var b := _zone_bounds(z)
-		var placed := 0
-		var tries := 0
-		while placed < counts[z] and tries < 250000:
-			tries += 1
-			var a := rng.randf() * TAU
-			var r := sqrt(rng.randf_range(b.x * b.x, b.y * b.y))
-			var pos := Vector3(cos(a) * r, 0, sin(a) * r)
-			if _blocked(pos) or _too_close(pos, spots, dens[z]):
-				continue
-			var roll := rng.randf()
-			var kind := 0
-			if z == 1:
-				kind = 0 if roll < 0.85 else 1
-			elif z == 2:
-				kind = 1 if roll < 0.55 else (2 if roll < 0.9 else 3)
-			else:
-				kind = 2 if roll < 0.55 else 3
-			var cell := Vector2i(floori(pos.x / 5.0), floori(pos.z / 5.0))
-			if not spots.has(cell):
-				spots[cell] = []
-			spots[cell].append(pos)
-			_add_tree(pos, kind, z, parts[kind], rng, data)
-			placed += 1
-	_add_mega(parts[4])
-	for key in data:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		var kind := int(key.get_slice("|", 1))
-		var part: String = key.get_slice("|", 2)
-		mm.mesh = parts[kind][0] if part == "t" else parts[kind][1]
-		mm.instance_count = data[key][0].size()
-		for i in mm.instance_count:
-			mm.set_instance_transform(i, data[key][0][i])
-			mm.set_instance_color(i, data[key][1][i])
-		tree_mms[key] = mm
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.material_override = vc
-		mmi.visibility_range_end = 170.0
-		mmi.visibility_range_end_margin = 15.0
-		if part == "c2":
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mmi)
-
-
-func _too_close(pos: Vector3, spots: Dictionary, min_d: float) -> bool:
-	var c := Vector2i(floori(pos.x / 5.0), floori(pos.z / 5.0))
-	for dx in [-1, 0, 1]:
-		for dz in [-1, 0, 1]:
-			for s in spots.get(c + Vector2i(dx, dz), []):
-				if pos.distance_to(s) < min_d:
-					return true
-	return false
-
-
-func _add_tree(pos: Vector3, kind: int, zone: int, p: Array, rng: RandomNumberGenerator, data: Dictionary) -> void:
-	var k: Dictionary = KINDS[kind]
-	var body := StaticBody3D.new()
-	body.position = pos
-	body.set_meta("tree_index", trees.size())
-	var cs := CollisionShape3D.new()
-	cs.shape = p[2]
-	cs.position.y = k.h / 2.0
-	body.add_child(cs)
-	add_child(body)
-	var s := rng.randf_range(0.85, 1.15)
-	var rot := Basis(Vector3.UP, rng.randf() * TAU)
-	var leaf: Color = k.leaf.lightened(rng.randf() * 0.15).darkened(rng.randf() * 0.15)
-	leaf.h = fmod(leaf.h + rng.randf_range(-0.04, 0.04) + 1.0, 1.0)
-	var bark := Color(0.55, 0.36, 0.22).darkened(rng.randf() * 0.2)
-	var xt := Transform3D(rot.scaled(Vector3(1, s, 1)), pos + Vector3(0, k.h * s / 2.0, 0))
-	var xc := Transform3D(rot.scaled(Vector3.ONE * s * rng.randf_range(0.85, 1.15)), pos + Vector3(0, k.h * s, 0))
-	var xc2 := Transform3D(rot.scaled(Vector3.ONE * s * 0.6), pos + rot * Vector3(k.r * 2.5 + 0.8, k.h * s * 0.8, 0))
-	var chunk := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
-	var slots := []
-	for item in [["t", xt, bark], ["c", xc, leaf], ["c2", xc2, leaf.darkened(0.1)]]:
-		var key := "%d,%d|%d|%s" % [chunk.x, chunk.y, kind, item[0]]
-		if not data.has(key):
-			data[key] = [[], []]
-		slots.append([key, data[key][0].size()])
-		data[key][0].append(item[1])
-		data[key][1].append(item[2])
-	trees.append({"body": body, "shape": cs, "kind": kind, "zone": zone, "pos": pos, "hp": k.hp, "alive": true,
-		"hitters": {}, "slots": slots, "xf": [xt, xc, xc2], "leaf": leaf, "planted": false})
-
-
-func _add_mega(p: Array) -> void:
-	var k: Dictionary = KINDS[4]
-	var root := StaticBody3D.new()
-	root.set_meta("tree_index", trees.size())
-	var cs := CollisionShape3D.new()
-	cs.shape = p[2]
-	cs.position.y = k.h / 2.0
-	root.add_child(cs)
-	_mesh(p[0], Vector3(0, k.h / 2.0, 0), Color(0.5, 0.3, 0.5), root)
-	_glow(_mesh(_sphere(26.0, 0.6), Vector3(0, k.h, 0), k.leaf, root), Color(0.6, 0.25, 1.0), 0.7)
-	add_child(root)
-	trees.append({"body": root, "shape": cs, "kind": 4, "zone": 3, "pos": Vector3.ZERO, "hp": k.hp, "alive": true,
-		"hitters": {}, "root": root, "planted": false, "leaf": k.leaf})
-
-
-## Baum-Darstellung: 0 = steht, 1 = Stumpf, 2 = Setzling
-func _show_tree(idx: int, state: int) -> void:
-	var t: Dictionary = trees[idx]
-	if t.has("root"):
-		t.root.visible = state == 0
-		return
-	var k: Dictionary = KINDS[t.kind]
-	for i in 3:
-		var mm: MultiMesh = tree_mms[t.slots[i][0]]
-		var xf: Transform3D = t.xf[i]
-		var out := Transform3D(Basis().scaled(Vector3.ONE * 0.001), t.pos)
-		if state == 0:
-			out = xf
-		elif i == 0:  # Stumpf bleibt stehen
-			var sy: float = minf(0.9, k.h * 0.1) / k.h
-			out = Transform3D(xf.basis.orthonormalized().scaled(Vector3(1, sy, 1)), t.pos + Vector3(0, k.h * sy / 2.0, 0))
-		elif i == 1 and state == 2:  # kleiner Setzling
-			out = Transform3D(Basis().scaled(Vector3.ONE * 0.18), t.pos + Vector3(0, 1.0, 0))
-		mm.set_instance_transform(t.slots[i][1], out)
-
-
 ## Bueschel, Farne, Blumen, Pilze und Steine (alles MultiMesh, in Bloecken)
 func _build_plants() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -909,24 +1691,22 @@ func _build_plants() -> void:
 	rock.height = 1.0
 	rock.radial_segments = 6
 	rock.rings = 3
-	_scatter(bush, 9000, [Color(0.2, 0.55, 0.2), Color(0.3, 0.65, 0.25)], Vector2(0.6, 1.6), 0.25, rng)
-	_scatter(fern, 12000, [Color(0.3, 0.7, 0.2), Color(0.45, 0.8, 0.25)], Vector2(0.6, 1.4), 0.3, rng)
-	_scatter(flower, 6000, [Color(1, 0.4, 0.6), Color(1, 0.9, 0.3), Color(0.7, 0.5, 1), Color(1, 1, 1)], Vector2(0.8, 1.4), 0.3, rng)
-	_scatter(mush, 1500, [Color(0.95, 0.2, 0.2), Color(0.9, 0.6, 0.3)], Vector2(0.7, 1.5), 0.3, rng)
-	_scatter(rock, 1200, [Color(0.6, 0.6, 0.62), Color(0.5, 0.5, 0.48)], Vector2(0.5, 2.0), 0.1, rng)
+	_scatter(bush, 26000, [Color(0.2, 0.55, 0.2), Color(0.3, 0.65, 0.25)], Vector2(0.6, 1.6), 0.25, rng)
+	_scatter(fern, 34000, [Color(0.3, 0.7, 0.2), Color(0.45, 0.8, 0.25)], Vector2(0.6, 1.4), 0.3, rng)
+	_scatter(flower, 14000, [Color(1, 0.4, 0.6), Color(1, 0.9, 0.3), Color(0.7, 0.5, 1), Color(1, 1, 1)], Vector2(0.8, 1.4), 0.3, rng)
+	_scatter(mush, 4000, [Color(0.95, 0.2, 0.2), Color(0.9, 0.6, 0.3)], Vector2(0.7, 1.5), 0.3, rng)
+	_scatter(rock, 3000, [Color(0.6, 0.6, 0.62), Color(0.5, 0.5, 0.48)], Vector2(0.5, 2.0), 0.1, rng)
 
 
 func _scatter(mesh: Mesh, count: int, colors: Array, scale_range: Vector2, yoff: float, rng: RandomNumberGenerator) -> void:
 	var per := {}
 	for i in count:
 		var a := rng.randf() * TAU
-		var r := sqrt(rng.randf()) * (ZONE_R[0] - 2.0)
-		var pos := Vector3(cos(a) * r, 0, sin(a) * r)
+		var r: float = sqrt(rng.randf_range(ZR[0] * ZR[0], ZR[MAX_ZONE] * ZR[MAX_ZONE])) - 2.0
+		var pos := CENTER + Vector3(cos(a) * r, 0, sin(a) * r)
 		var sc := rng.randf_range(scale_range.x, scale_range.y)
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.7, 1.3), sc))
 		var c: Color = colors[rng.randi() % colors.size()]
-		if absf(pos.x) < 4.0 and pos.z > 0.0:
-			continue  # nicht auf dem Weg
 		var chunk := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
 		if not per.has(chunk):
 			per[chunk] = [[], []]
@@ -971,11 +1751,11 @@ func _build_monkeys() -> void:
 	var black := _mat(Color.BLACK)
 	var shape := SphereShape3D.new()
 	shape.radius = 0.7
-	for z in [1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3]:
-		var b := _zone_bounds(z)
-		var a := rng.randf() * TAU
-		var r := rng.randf_range(b.x, b.y)
-		var pos := Vector3(cos(a) * r, 0, sin(a) * r)
+	var zones := []
+	for z in range(1, MAX_ZONE + 1):
+		zones.append_array([z, z, z])
+	for z in zones:
+		var pos := _polar(z, rng.randf() * TAU, rng.randf_range(0.1, 0.9))
 		var body := StaticBody3D.new()
 		body.collision_layer = 2  # Spieler laufen durch, Klicks und Schuesse treffen
 		body.collision_mask = 0
@@ -1012,14 +1792,6 @@ func _build_monkeys() -> void:
 		monkeys.append({"node": body, "vis": vis, "held": held, "stars": stars, "pos": pos, "target": pos,
 			"state": "wander", "timer": 0.0, "hold": false, "zone": z, "cd": 5.0, "victim": 0,
 			"flee_from": Vector3.ZERO, "hp": 3, "hop": rng.randf() * TAU, "stolen": 10.0})
-
-
-func _set_truck_visible(i: int, on: bool) -> void:
-	var t: Node3D = truck_nodes[i]
-	t.visible = on
-	for c in t.get_children():
-		if c is StaticBody3D:
-			c.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 
 # ---------------------------------------------------------------- UI
@@ -1122,12 +1894,13 @@ func _build_ui() -> void:
 	info_label.offset_bottom = -12
 
 	var keys := _lbl(ui_root, 15, Color(0.92, 0.97, 0.88))
-	keys.text = "[Tab] Inventar   [E] Benutzen   [Rechtsklick] Waffe   [V] Ego-Sicht"
+	keys.text = "[Tab] Inventar   [E] Benutzen   [V] Ego-Sicht\n[Rechtsklick] Waffe   [Mausrad-Klick] Pingen"
 	keys.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	keys.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	keys.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	keys.offset_right = -16
 	keys.offset_bottom = -12
+	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
 	msg_label = _lbl(ui_root, 22)
 	msg_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -1152,6 +1925,33 @@ func _build_ui() -> void:
 	win_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	win_label.visible = false
 
+	# Ziel-Anzeige oben in der Mitte: immer nur EIN naechstes Ziel
+	goal_panel = PanelContainer.new()
+	goal_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	goal_panel.offset_top = 12
+	goal_panel.offset_left = -260
+	goal_panel.offset_right = 260
+	goal_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.add_child(goal_panel)
+	var gv := VBoxContainer.new()
+	goal_panel.add_child(gv)
+	goal_label = _lbl(gv, 18, Color(1, 0.88, 0.4))
+	goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	goal_bar = ProgressBar.new()
+	goal_bar.custom_minimum_size = Vector2(480, 16)
+	goal_bar.show_percentage = false
+	var gfill := StyleBoxFlat.new()
+	gfill.bg_color = Color(0.45, 0.85, 0.3)
+	gfill.set_corner_radius_all(8)
+	var gbg := StyleBoxFlat.new()
+	gbg.bg_color = Color(0, 0, 0, 0.5)
+	gbg.set_corner_radius_all(8)
+	goal_bar.add_theme_stylebox_override("fill", gfill)
+	goal_bar.add_theme_stylebox_override("background", gbg)
+	gv.add_child(goal_bar)
+	goal_tip = _lbl(gv, 14, Color(0.85, 0.95, 0.8))
+	goal_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
 	crosshair = _lbl(ui_root, 30)
 	crosshair.text = "+"
 	crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -1174,9 +1974,9 @@ func _build_ui() -> void:
 	_lbl(ov, 14, Color(0.8, 0.85, 0.75)).text = "[Esc] oder [E] schliessen"
 	overlay.visible = false
 
-	for c in [stats_panel, info_label, keys, crosshair, prompt_label]:
+	for c in [stats_panel, info_label, keys, crosshair, prompt_label, goal_panel]:
 		c.visible = false
-	stats_panel.set_meta("game_ui", [stats_panel, info_label, keys, crosshair, prompt_label])
+	stats_panel.set_meta("game_ui", [stats_panel, info_label, keys, crosshair, prompt_label, goal_panel])
 
 	# Hauptmenue
 	var menu_bg := ColorRect.new()
@@ -1341,7 +2141,7 @@ func _fill_overlay() -> void:
 		var txt := ""
 		for i in mini(names.size(), 8):
 			var st: Dictionary = stats[names[i]]
-			txt += "%d. %s\n    %s Holz, %d Baeume, %d gepflanzt\n" % [i + 1, names[i], fmt(st.get("holz", 0)), int(st.get("baeume", 0)), int(st.get("gepflanzt", 0))]
+			txt += "%d. %s\n    %s Holz, %d Baeume, %d Boss-Treffer\n" % [i + 1, names[i], fmt(st.get("holz", 0)), int(st.get("baeume", 0)), int(st.get("boss", 0))]
 		_lbl(right, 16).text = txt if txt != "" else "Noch niemand."
 		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
@@ -1353,6 +2153,8 @@ func _fill_overlay() -> void:
 				var w: Dictionary = WEAPONS[i]
 				if weapon_level > i:
 					_lbl(overlay_body, 17, Color(0.7, 1, 0.7)).text = "%s: gekauft (Rechtsklick auf Affen)" % w.name
+				elif weapon_level == i and unlocked_zone < 2:
+					_lbl(overlay_body, 17, Color(0.8, 0.8, 0.8)).text = "%s: ab Zone 2" % w.name
 				elif weapon_level == i:
 					_shop_row(w.name, "Gegen Affen, Reichweite %d m, Rechtsklick." % int(w.range), w.price, "weapon")
 		"rucksack":
@@ -1360,18 +2162,25 @@ func _fill_overlay() -> void:
 		"muehle":
 			_shop_row("Muehle Stufe %d" % (mill_level + 1), "Holzpreis x%.2f -> x%.2f" % [mill_mult(), pow(1.25, mill_level + 1)], mill_price(), "mill")
 		"garage":
-			if truck_level >= TRUCK_PRICE.size():
-				_lbl(overlay_body, 17).text = "Alle Laster gekauft!"
+			if magnet_level >= 10:
+				_lbl(overlay_body, 17).text = "Holz-Magnet ist voll ausgebaut!"
 			else:
-				_shop_row("Holzlaster", "Neue Abgabestelle in Zone %d (erst Zone %d freischlagen)" % [truck_level + 2, truck_level + 2], TRUCK_PRICE[truck_level], "truck")
+				_shop_row("Holz-Magnet Stufe %d" % (magnet_level + 1), "Holz fliegt zu dir: Reichweite %d m -> %d m" % [int(magnet_r()), int(magnet_r() + 1.6)], magnet_price(), "magnet")
+			_lbl(overlay_body, 15, Color(0.8, 0.85, 0.75)).text = "Holzlaster stehen in jeder freigeschalteten Zone von selbst bereit."
 		"huette":
 			_lbl(overlay_body, 18, Color(1, 0.85, 0.3)).text = "Deine Helfer verdienen gerade %s Geld pro Sekunde (auch wenn keiner spielt, dann halb so viel)." % fmt(helper_income())
 			for i in HELPERS.size():
 				var h: Dictionary = HELPERS[i]
-				_shop_row("%s  (hast du: %d)" % [h.name, int(helpers[i])], "+%s Geld pro Sekunde" % fmt(h.rate * mill_mult()), helper_price(i), "helfer%d" % i)
+				_shop_row("%s  (hast du: %d)" % [h.name, int(helpers[i])], "+%s Geld pro Sekunde" % fmt(h.rate * helper_mult()), helper_price(i), "helfer%d" % i)
 		"weg":
+			if unlocked_zone < MAX_ZONE:
+				var nz := unlocked_zone + 1
+				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s, %s Geld pro Stamm (jetzt %s). Dickere Baeume!" % [ZONES[nz].wood, fmt(zone_value(nz)), fmt(zone_value(unlocked_zone))], zone_price(nz), "zone")
+		"hain":
 			if unlocked_zone < 3:
-				_shop_row("Weg freischlagen", "Zone %d oeffnen: dickere Baeume, viel mehr Geld pro Holz" % (unlocked_zone + 1), ZONE_PRICE[unlocked_zone + 1], "zone")
+				_lbl(overlay_body, 17).text = "Den Ewigen Hain kann man ab Zone 3 freischalten."
+			else:
+				_shop_row("Ewigen Hain freischalten", "Bambus, der nach 40 Sekunden nachwaechst. Holz ist 60%% so viel wert wie in deiner besten Zone.", HAIN_PRICE, "hain")
 
 
 func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
@@ -1392,6 +2201,11 @@ func _process(delta: float) -> void:
 		_animate_helpers()
 	_update_daylight()
 	_lan_tick(delta)
+	_stream_chunks(delta)
+	_update_bodies(delta)
+	_update_pings()
+	if in_game and not is_night() and local_player and randf() < delta / 9.0:  # Voegel zwitschern
+		play_sfx("bird", local_player.global_position + Vector3(randf_range(-25, 25), 8, randf_range(-25, 25)), -6.0, randf_range(0.8, 1.3))
 	for m in monkeys:
 		if m.state != "ko":
 			m.hop += delta * (14.0 if m.state != "wander" else 7.0)
@@ -1428,7 +2242,7 @@ func _update_hud() -> void:
 	bag_bar.value = carry.get(me, 0)
 	var t := "%d / %d Holz, Wert %s\n" % [carry.get(me, 0), bag_cap(), fmt(float(carry_val.get(me, 0.0)) * mill_mult() * money_mult())]
 	t += "%s  (Schaden %s)\n" % [tool_name(), fmt(tool_dmg() * (2.0 if has_buff("power") else 1.0))]
-	t += "Zone %d von 3   |   %s" % [unlocked_zone, _clock()]
+	t += "Zone %d/%d: %s\n%s" % [unlocked_zone, MAX_ZONE, ZONES[unlocked_zone].name, _clock()]
 	if helper_income() > 0.0:
 		t += "\nHelfer: +%s Geld/s" % fmt(helper_income())
 	var bonus := []
@@ -1442,6 +2256,7 @@ func _update_hud() -> void:
 	if not bonus.is_empty():
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
+	_update_goal()
 	var info := "Spieler online: %d   |   FPS: %d" % [players_node.get_child_count(), Engine.get_frames_per_second()]
 	if multiplayer.is_server():
 		info += "\nBEITRITTS-CODE  %s   (F2 kopiert, F5 speichert)" % "   ".join(host_codes())
@@ -1458,6 +2273,35 @@ func _update_hud() -> void:
 			lines.append(m[0])
 	msg_label.text = "\n".join(lines)
 	prompt_label.text = _interact_prompt() if overlay_kind == "" else ""
+
+
+func _update_goal() -> void:
+	if unlocked_zone < MAX_ZONE:
+		var nz := unlocked_zone + 1
+		var price := zone_price(nz)
+		goal_label.text = "ZIEL: Zone %d freischlagen (%s)   %s / %s" % [nz, ZONES[nz].name, fmt(money), fmt(price)]
+		goal_bar.value = clampf(money / price, 0.0, 1.0) * 100.0
+	else:
+		var m: Dictionary = specials.get(0, {})
+		goal_label.text = "ZIEL: Den MEGA-BAUM faellen!"
+		goal_bar.value = (1.0 - m.hp / m.max) * 100.0 if not m.is_empty() else 100.0
+	var tip := ""
+	var hsum := 0
+	for h in helpers:
+		hsum += int(h)
+	if carry.get(_my_id(), 0) >= bag_cap():
+		tip = "Rucksack voll! Bring das Holz zur Saegemuehle oder zu einem Laster."
+	elif money >= tool_price() and tool_level < 3:
+		tip = "Tipp: In der Schmiede gibt's ein besseres Werkzeug!"
+	elif hsum == 0 and money >= helper_price(0):
+		tip = "Tipp: Kauf in der Helfer-Huette deinen ersten Helfer!"
+	elif money >= bag_price() and bag_level < 2:
+		tip = "Tipp: Groesserer Rucksack im Rucksack-Laden!"
+	elif unlocked_zone < MAX_ZONE and money >= zone_price(unlocked_zone + 1):
+		tip = "Genug Geld! Geh zur Mauer und schlag den Weg frei ([E])."
+	else:
+		tip = "Tipp: Auf den leuchtenden Punkt am Stamm hauen = KRITISCH x3!"
+	goal_tip.text = tip
 
 
 func _clock() -> String:
@@ -1499,21 +2343,10 @@ func _interact_target() -> Array:
 	for i in TEMPLES.size():
 		if pp.distance_to(_flat(TEMPLES[i])) < 8.0:
 			return ["tempel", i]
-	for z in [2, 3]:
-		if unlocked_zone == z - 1 and absf(pp.length() - ZONE_R[z - 1]) < 6.0:
-			return ["weg"]
-	var best := -1  # Baumstumpf zum Aufforsten
-	var best_d := 3.5
-	for i in trees.size():
-		var t: Dictionary = trees[i]
-		if t.alive or t.planted or t.kind == 4 or absf(t.pos.x - pp.x) > 8.0 or absf(t.pos.z - pp.z) > 8.0:
-			continue
-		var d: float = pp.distance_to(t.pos) - KINDS[t.kind].r
-		if d < best_d:
-			best = i
-			best_d = d
-	if best >= 0:
-		return ["stumpf", best]
+	if unlocked_zone < MAX_ZONE and absf(_dist_c(pp) - ZR[unlocked_zone]) < 6.0:
+		return ["weg"]
+	if not hain_open and absf(pp.x - HAIN_POS.x) < HAIN_HALF + 4.0 and absf(pp.z - HAIN_POS.z) < HAIN_HALF + 4.0:
+		return ["hain"]
 	return []
 
 
@@ -1524,14 +2357,18 @@ func _interact_prompt() -> String:
 	match t[0]:
 		"tempel":
 			return "[E] Tempel-Schatz oeffnen" if temple_ready[t[1]] else "Tempel ist leer. Kommt spaeter wieder."
-		"stumpf":
-			return "[E] Setzling pflanzen (Aufforsten-Bonus)"
 		"auktion":
+			if unlocked_zone < 2:
+				return "Holz-Auktion: ab Zone 2"
 			return "[E] Rucksack-Holz versteigern (Gluecksache: x0.3 bis x5)"
 		"rad":
+			if unlocked_zone < 2:
+				return "Gluecksrad: ab Zone 2"
 			return "[E] Gluecksrad drehen (kostet %s)" % fmt(spin_cost())
 		"weg":
-			return "[E] Weg freischlagen"
+			return "[E] Weg in Zone %d freischlagen" % (unlocked_zone + 1)
+		"hain":
+			return "[E] Ewiger Hain"
 		_:
 			return "[E] " + BUILDINGS[t[0]].name
 
@@ -1543,12 +2380,12 @@ func _interact() -> void:
 	match t[0]:
 		"tempel":
 			req_temple.rpc_id(1, t[1])
-		"stumpf":
-			req_plant.rpc_id(1, t[1])
 		"auktion":
-			req_auction.rpc_id(1)
+			if unlocked_zone >= 2:
+				req_auction.rpc_id(1)
 		"rad":
-			req_spin.rpc_id(1)
+			if unlocked_zone >= 2:
+				req_spin.rpc_id(1)
 		_:
 			open_overlay(t[0])
 
@@ -1567,11 +2404,16 @@ func _local_auto(delta: float) -> void:
 	if pickup_acc <= 0.0:
 		for id in drops:
 			var d: Dictionary = drops[id]
-			if d.node.global_position.distance_to(pp) < 2.3:
+			var dd: float = d.node.global_position.distance_to(pp)
+			if dd < magnet_r():
 				if d.type == "holz" and carry.get(me, 0) >= bag_cap():
 					continue
-				pickup_acc = 0.1
+				if dd > 2.0:  # Magnet: Holz fliegt erst zu dir
+					d.node.global_position = d.node.global_position.lerp(pp + Vector3(0, 0.8, 0), 0.35)
+					continue
+				pickup_acc = 0.05
 				req_pickup.rpc_id(1, id)
+				play_sfx("pop", null, -6.0, 1.0 + carry.get(me, 0) * 0.03)
 				break
 	sell_acc -= delta
 	if sell_acc <= 0.0 and carry.get(me, 0) > 0:
@@ -1584,8 +2426,8 @@ func _local_auto(delta: float) -> void:
 
 func sell_points() -> Array:
 	var pts := [MILL_POS]
-	for i in truck_level:
-		pts.append(TRUCK_POS[i])
+	for z in range(2, unlocked_zone + 1):
+		pts.append_array(_truck_spots(z))
 	return pts
 
 
@@ -1677,7 +2519,7 @@ func _lan_tick(delta: float) -> void:
 
 func _host(load_save: bool) -> void:
 	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_server(PORT, 8)
+	var err := peer.create_server(PORT, 24)
 	if err != OK:
 		menu_status.text = "Konnte nicht hosten (laeuft das Spiel schon? Port %d belegt?)" % PORT
 		return
@@ -1765,12 +2607,7 @@ func _on_peer_connected(id: int) -> void:
 	if not multiplayer.is_server():
 		return
 	_send_team(id, "")
-	var alive := PackedByteArray()
-	var hp := PackedFloat32Array()
-	for t in trees:
-		alive.append((1 if t.alive else 0) + (2 if t.planted else 0))
-		hp.append(t.hp)
-	sync_trees.rpc_id(id, alive, hp)
+	_send_forest(id)
 	var ids := PackedInt32Array()
 	var pos := PackedVector3Array()
 	var types := PackedStringArray()
@@ -1853,7 +2690,7 @@ func kicked(msg: String) -> void:
 
 
 func _send_team(to: int, msg: String) -> void:
-	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, truck_level, won, weapon_level, double_until, helpers]
+	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, magnet_level, won, weapon_level, double_until, helpers, hain_open]
 	if to == 0:
 		sync_team.rpc(data, msg)
 	else:
@@ -1868,23 +2705,25 @@ func sync_team(data: Array, msg: String) -> void:
 	tool_level = clampi(int(data[1]), 0, 300)
 	bag_level = clampi(int(data[2]), 0, 300)
 	mill_level = clampi(int(data[3]), 0, 300)
-	var zone: int = clampi(int(data[4]), 1, 3)
-	for z in [2, 3]:
-		if zone >= z:
-			for n in wall_nodes[z]:
-				if is_instance_valid(n):
-					n.queue_free()
-			wall_nodes[z].clear()
+	var zone: int = clampi(int(data[4]), 1, MAX_ZONE)
+	var zone_changed := zone != built_zone
 	unlocked_zone = zone
-	truck_level = clampi(int(data[5]), 0, TRUCK_PRICE.size())
-	for i in truck_nodes.size():
-		_set_truck_visible(i, i < truck_level)
+	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
+		for i in t_pos.size():
+			if t_zone[i] == 0 and t_state[i] == 0:
+				t_hp[i] = tree_max_hp(i)
+	_rebuild_zone_stuff(zone)
+	magnet_level = clampi(int(data[5]), 0, 10)
 	won = bool(data[6])
 	weapon_level = clampi(int(data[7]), 0, WEAPONS.size())
 	double_until = float(data[8])
 	if data.size() > 9 and typeof(data[9]) == TYPE_ARRAY:
 		for i in mini(HELPERS.size(), data[9].size()):
 			helpers[i] = clampi(int(data[9][i]), 0, 100000)
+	if data.size() > 10:
+		hain_open = bool(data[10])
+		if hain_open and is_instance_valid(hain_fence):
+			hain_fence.queue_free()
 	_update_helper_visuals()
 	if msg != "":
 		notify_local(msg)
@@ -1908,195 +2747,176 @@ func sync_stats(s: Dictionary) -> void:
 func _stat(id: int, key: String, add: float) -> void:
 	var n := _pname(id)
 	if not stats.has(n):
-		stats[n] = {"holz": 0, "baeume": 0, "gepflanzt": 0}
+		stats[n] = {"holz": 0, "baeume": 0, "boss": 0}
 	stats[n][key] = stats[n].get(key, 0) + add
 
 
 # ---------------------------------------------------------------- Baeume
 
 @rpc("any_peer", "call_local", "reliable")
-func req_chop(idx: int) -> void:
-	if not multiplayer.is_server() or idx < 0 or idx >= trees.size():
+func req_chop(idx: int, crit: bool) -> void:
+	if not multiplayer.is_server() or idx < 0 or idx >= t_pos.size():
 		return
 	var sender := _sender()
-	var t: Dictionary = trees[idx]
-	var k: Dictionary = KINDS[t.kind]
 	var p := _player(sender)
-	if p == null or not t.alive or t.zone > unlocked_zone:
+	if p == null or t_state[idx] != 0:
 		return
-	if _flat(p.global_position).distance_to(t.pos) > k.r + 4.5:
+	if t_zone[idx] > unlocked_zone or (t_zone[idx] == 0 and not hain_open):
+		return
+	if _flat(p.global_position).distance_to(tree_pos(idx)) > tree_r(idx) + 4.5:
 		return
 	var now := Time.get_ticks_msec()
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	if k.team:
-		t.hitters[sender] = now
-		var n := 0
-		for h in t.hitters.values():
-			if now - int(h) < 1500:
-				n += 1
-		if n < 2:
-			if now - int(last_warn.get(sender, 0)) > 2500:
-				last_warn[sender] = now
-				notify.rpc_id(sender, "%s ist zu dick! Hackt mindestens zu zweit gleichzeitig." % k.name) if sender != 1 else notify_local("%s ist zu dick! Hackt mindestens zu zweit gleichzeitig." % k.name)
-			return
-	var dmg := tool_dmg() * (2.0 if _srv_buff(sender, "power") else 1.0)
-	t.hp = maxf(0.0, t.hp - dmg)
-	if t.hp > 0.0:
-		set_tree_hp.rpc(idx, t.hp)
+	var dmg := tool_dmg() * (2.0 if _srv_buff(sender, "power") else 1.0) * (3.0 if crit else 1.0)
+	t_hp[idx] = maxf(0.0, t_hp[idx] - dmg)
+	if t_hp[idx] > 0.0:
+		set_tree_hp.rpc(idx, t_hp[idx])
 		return
-	t.alive = false
-	var dir: Vector3 = t.pos - _flat(p.global_position)
+	t_state[idx] = 1
+	var dir: Vector3 = tree_pos(idx) - _flat(p.global_position)
 	dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
 	_stat(sender, "baeume", 1)
 	fell_tree.rpc(idx, dir)
-	_after_fall(idx, dir, p.player_name, sender)
+	_after_fall(idx, dir, sender)
 
 
-func _after_fall(idx: int, dir: Vector3, who: String, chopper: int) -> void:
+func _after_fall(idx: int, dir: Vector3, chopper: int) -> void:
 	await get_tree().create_timer(1.0).timeout
 	if not in_game:
 		return
-	var t: Dictionary = trees[idx]
-	var k: Dictionary = KINDS[t.kind]
-	var a: Vector3 = t.pos + dir * (k.r + 1.0)
-	var b: Vector3 = t.pos + dir * k.h
+	var r := tree_r(idx)
+	var h := tree_h(idx)
+	var tp := tree_pos(idx)
+	var a: Vector3 = tp + dir * (r + 1.0)
+	var b: Vector3 = tp + dir * h
 	for pl in players_node.get_children():
 		var pp := _flat(pl.global_position)
-		if pl.peer_id == chopper or pp.distance_to(t.pos) < k.r + 5.0:
+		if pl.peer_id == chopper or pp.distance_to(tp) < r + 5.0:
 			continue
-		if pp.distance_to(Geometry3D.get_closest_point_to_segment(pp, a, b)) < k.r + 1.3:
+		if pp.distance_to(Geometry3D.get_closest_point_to_segment(pp, a, b)) < r + 1.3:
 			squash_player.rpc(pl.peer_id)
 			notify.rpc("%s wurde vom Baum plattgemacht!" % pl.player_name)
-	if t.kind == 4:
-		money += 5000000.0
-		won = true
-		_send_team(0, "GEWONNEN! %s hat den Mega-Baum zu Fall gebracht! +5 Mio Geld" % who)
-		save_game()
-		return
-	var val: float = ZONE_LOG_VALUE[t.zone] * (1.0 + t.kind * 0.5)
-	for i in k.wood:
-		var f: float = (i + 1.0) / (k.wood + 1.0)
-		_server_spawn_drop(t.pos + dir * (k.h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", val)
+	var val := tree_value(idx)
+	var n: int = SIZE_WOOD[t_size[idx]]
+	for i in n:
+		var f: float = (i + 1.0) / (n + 1.0)
+		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", val)
 	var roll := randf()  # Fruechte aus der Krone
-	if roll < 0.02 + 0.01 * t.zone:
-		_server_spawn_drop(t.pos + dir * k.h * 0.9, "gold", 0)
+	if roll < 0.015:
+		_server_spawn_drop(tp + dir * h * 0.9, "gold", 0)
+	elif roll < 0.12:
+		_server_spawn_drop(tp + dir * h * 0.9, "kokos", 0)
 	elif roll < 0.2:
-		_server_spawn_drop(t.pos + dir * k.h * 0.9, "kokos", 0)
-	elif roll < 0.35:
-		_server_spawn_drop(t.pos + dir * k.h * 0.9, "melone", 0)
-	_regrow_later(idx, 180.0)
-
-
-func _regrow_later(idx: int, secs: float) -> void:
-	var t: Dictionary = trees[idx]
-	var token := randi()
-	t["grow_token"] = token
-	await get_tree().create_timer(secs).timeout
-	if in_game and not t.alive and t.get("grow_token", 0) == token:
-		t.alive = true
-		t.planted = false
-		t.hp = KINDS[t.kind].hp
-		regrow.rpc(idx)
-
-
-@rpc("any_peer", "call_local", "reliable")
-func req_plant(idx: int) -> void:
-	if not multiplayer.is_server() or idx < 0 or idx >= trees.size():
-		return
-	var sender := _sender()
-	var t: Dictionary = trees[idx]
-	var p := _player(sender)
-	if p == null or t.alive or t.planted or t.kind == 4 or _flat(p.global_position).distance_to(t.pos) > KINDS[t.kind].r + 5.0:
-		return
-	t.planted = true
-	var bonus: float = ZONE_LOG_VALUE[t.zone] * KINDS[t.kind].wood * mill_mult()
-	money += bonus
-	_stat(sender, "gepflanzt", 1)
-	plant_tree.rpc(idx)
-	_send_team(0, "%s hat einen Baum gepflanzt: +%s Geld" % [p.player_name, fmt(bonus)])
-	_regrow_later(idx, 40.0)
-
-
-@rpc("authority", "call_local", "reliable")
-func plant_tree(idx: int) -> void:
-	trees[idx].planted = true
-	_show_tree(idx, 2)
+		_server_spawn_drop(tp + dir * h * 0.9, "melone", 0)
+	if t_zone[idx] == 0:  # nur der Ewige Hain waechst nach
+		await get_tree().create_timer(40.0).timeout
+		if in_game and t_state[idx] == 1:
+			t_state[idx] = 0
+			t_hp[idx] = tree_max_hp(idx)
+			regrow.rpc(idx)
 
 
 @rpc("authority", "call_local", "reliable")
 func set_tree_hp(idx: int, hp: float) -> void:
-	if idx >= 0 and idx < trees.size():
-		trees[idx].hp = hp
+	if idx >= 0 and idx < t_pos.size():
+		t_hp[idx] = hp
+		wobble_tree(idx)
+
+
+@rpc("authority", "call_local", "reliable")
+func set_tree_states(ids: PackedInt32Array, st: int) -> void:
+	for i in ids:
+		if i >= 0 and i < t_pos.size():
+			t_state[i] = st
+			_set_tree_visual(i)
+			_remove_body(i)
 
 
 @rpc("authority", "call_local", "reliable")
 func fell_tree(idx: int, dir: Vector3) -> void:
-	if idx < 0 or idx >= trees.size():
+	if idx < 0 or idx >= t_pos.size():
 		return
-	var t: Dictionary = trees[idx]
-	t.alive = false
-	t.hp = 0.0
-	t.shape.set_deferred("disabled", true)
-	var k: Dictionary = KINDS[t.kind]
-	var faller: Node3D
-	if t.has("root"):
-		faller = t.root
-	else:  # fallende Kopie, der echte Baum wird zum Stumpf
-		_show_tree(idx, 1)
-		faller = Node3D.new()
-		faller.position = t.pos
-		add_child(faller)
-		var tr := MeshInstance3D.new()
-		tr.mesh = _cyl(k.r * 0.75, k.r, k.h, 8)
-		tr.material_override = bark_mat
-		tr.position.y = k.h / 2.0
-		faller.add_child(tr)
-		var cr := MeshInstance3D.new()
-		cr.mesh = _sphere(k.r * 4.0 + 1.4, 0.8)
-		cr.material_override = _mat(t.leaf)
-		cr.position.y = k.h
-		faller.add_child(cr)
+	t_state[idx] = 1
+	t_hp[idx] = 0.0
+	_remove_body(idx)
+	_set_tree_visual(idx)
+	var r := tree_r(idx)
+	var h := tree_h(idx)
+	var tp := tree_pos(idx)
+	if local_player == null or local_player.global_position.distance_to(tp) > VIS_R:
+		return
+	var cols := _tree_colors(idx)
+	var faller := Node3D.new()  # fallende Kopie, der echte Baum ist jetzt ein Stumpf
+	faller.position = tp
+	add_child(faller)
+	var tr := MeshInstance3D.new()
+	tr.mesh = trunk_mesh
+	tr.material_override = _mat(cols[0])
+	tr.scale = Vector3(r, h, r)
+	tr.position.y = h / 2.0
+	faller.add_child(tr)
+	var cr := MeshInstance3D.new()
+	cr.mesh = ball_mesh
+	cr.material_override = _mat(cols[1])
+	var c := r * 3.2 + 1.2
+	cr.scale = Vector3(c, c * 0.8, c)
+	cr.position.y = h
+	faller.add_child(cr)
 	var axis := Vector3.UP.cross(dir).normalized()
 	if axis.length() < 0.5:
 		axis = Vector3.RIGHT
+	play_sfx("fall", tp, 0.0, 1.3 - 0.1 * t_size[idx])
 	var tw := create_tween()
 	tw.tween_method(func(v: float): faller.basis = Basis(axis, v * PI / 2.0), 0.0, 1.0, 1.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	tw.tween_interval(0.4)
-	if t.has("root"):
-		tw.tween_callback(func(): faller.visible = false)
-	else:
-		tw.tween_callback(faller.queue_free)
+	tw.tween_callback(func():
+		_shake_near(tp + dir * h * 0.6, 0.35 + 0.15 * t_size[idx], 25.0)
+		chips(tp + dir * h * 0.6, cols[1], 14))
+	tw.tween_interval(0.35)
+	tw.tween_callback(faller.queue_free)
 
 
 @rpc("authority", "call_local", "reliable")
 func regrow(idx: int) -> void:
-	if idx < 0 or idx >= trees.size():
+	if idx < 0 or idx >= t_pos.size():
 		return
-	var t: Dictionary = trees[idx]
-	t.alive = true
-	t.planted = false
-	t.hp = KINDS[t.kind].hp
-	if t.has("root"):
-		t.root.basis = Basis.IDENTITY
-	_show_tree(idx, 0)
-	t.shape.set_deferred("disabled", false)
+	t_state[idx] = 0
+	t_hp[idx] = tree_max_hp(idx)
+	_set_tree_visual(idx)
 
 
+## Fuer Neue: welche Baeume schon weg oder angehauen sind
 @rpc("authority", "call_local", "reliable")
-func sync_trees(alive: PackedByteArray, hp: PackedFloat32Array) -> void:
-	for i in mini(trees.size(), mini(alive.size(), hp.size())):
-		var t: Dictionary = trees[i]
-		t.hp = hp[i]
-		var was: bool = t.alive
-		t.alive = (alive[i] & 1) == 1
-		t.planted = (alive[i] & 2) == 2
-		if not t.alive:
-			_show_tree(i, 2 if t.planted else 1)
-		elif not was:
-			_show_tree(i, 0)
-		t.shape.set_deferred("disabled", not t.alive)
+func sync_forest(ids: PackedInt32Array, st: PackedByteArray, dids: PackedInt32Array, dhp: PackedFloat32Array) -> void:
+	for k in mini(ids.size(), st.size()):
+		var i := ids[k]
+		if i >= 0 and i < t_pos.size():
+			t_state[i] = st[k]
+			t_hp[i] = 0.0
+			_set_tree_visual(i)
+			_remove_body(i)
+	for k in mini(dids.size(), dhp.size()):
+		if dids[k] >= 0 and dids[k] < t_pos.size():
+			t_hp[dids[k]] = dhp[k]
+
+
+func _send_forest(to: int) -> void:
+	var ids := PackedInt32Array()
+	var st := PackedByteArray()
+	var dids := PackedInt32Array()
+	var dhp := PackedFloat32Array()
+	for i in t_pos.size():
+		if t_state[i] != 0:
+			ids.append(i)
+			st.append(t_state[i])
+		elif t_hp[i] < tree_max_hp(i) - 0.01:
+			dids.append(i)
+			dhp.append(t_hp[i])
+	sync_forest.rpc_id(to, ids, st, dids, dhp)
+	for id in specials:
+		var s: Dictionary = specials[id]
+		spawn_special.rpc_id(to, id, s.type, s.boss, s.pos, s.max, s.hp)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -2171,7 +2991,7 @@ func req_pickup(id: int) -> void:
 		return
 	var sender := _sender()
 	var p := _player(sender)
-	if p == null or drops[id].node.global_position.distance_to(p.global_position) > 4.5:
+	if p == null or _flat(drops[id].node.global_position).distance_to(_flat(p.global_position)) > magnet_r() + 4.0:
 		return
 	var type: String = drops[id].type
 	if type == "holz":
@@ -2277,6 +3097,10 @@ func req_sell() -> void:
 	money += earned
 	_stat(sender, "holz", n)
 	set_carry.rpc(sender, 0, 0.0)
+	if sender == 1:
+		sold_fx(earned)
+	else:
+		sold_fx.rpc_id(sender, earned)
 	_send_team(0, "%s hat %d Holz verkauft: +%s Geld" % [p.player_name, n, fmt(earned)])
 
 
@@ -2299,20 +3123,22 @@ func req_buy(kind: String) -> void:
 			price = mill_price()
 			what = "eine schnellere Muehle"
 		"zone":
-			if unlocked_zone >= 3:
+			if unlocked_zone >= MAX_ZONE:
 				return
-			price = ZONE_PRICE[unlocked_zone + 1]
-			what = "den Weg in Zone %d" % (unlocked_zone + 1)
-		"truck":
-			if truck_level >= TRUCK_PRICE.size():
+			price = zone_price(unlocked_zone + 1)
+			what = "den Weg in Zone %d (%s)" % [unlocked_zone + 1, ZONES[unlocked_zone + 1].name]
+		"magnet":
+			if magnet_level >= 10:
 				return
-			if unlocked_zone < truck_level + 2:
-				_tell(sender, "Erst Zone %d freischlagen, dann kann der Laster dorthin." % (truck_level + 2))
+			price = magnet_price()
+			what = "einen staerkeren Holz-Magnet"
+		"hain":
+			if hain_open or unlocked_zone < 3:
 				return
-			price = TRUCK_PRICE[truck_level]
-			what = "einen Holzlaster"
+			price = HAIN_PRICE
+			what = "den Ewigen Hain"
 		"weapon":
-			if weapon_level >= WEAPONS.size():
+			if weapon_level >= WEAPONS.size() or unlocked_zone < 2:
 				return
 			price = WEAPONS[weapon_level].price
 			what = WEAPONS[weapon_level].name
@@ -2331,10 +3157,23 @@ func req_buy(kind: String) -> void:
 		"bag": bag_level += 1
 		"mill": mill_level += 1
 		"zone": unlocked_zone += 1
-		"truck": truck_level += 1
+		"magnet": magnet_level += 1
+		"hain": hain_open = true
 		"weapon": weapon_level += 1
 		_: helpers[int(kind.trim_prefix("helfer"))] += 1
 	_send_team(0, "%s hat %s gekauft!" % [who, what])
+	buy_fx.rpc(kind)
+	if kind == "zone":
+		var tips := {2: "Neu: Holz-Auktion, Gluecksrad und Waffen gegen Affen!", 3: "Neu: Der Ewige Hain kann freigeschaltet werden!"}
+		if tips.has(unlocked_zone):
+			notify.rpc(tips[unlocked_zone])
+
+
+@rpc("authority", "call_local", "reliable")
+func buy_fx(kind: String) -> void:
+	play_sfx("buy", null, 0.0, 1.0)
+	if local_player and kind == "zone":
+		float_text(local_player.global_position + Vector3(0, 3, 0), "ZONE %d OFFEN!" % unlocked_zone, Color(0.5, 1, 0.5), 120)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -2429,7 +3268,7 @@ func req_temple(i: int) -> void:
 	var p := _player(sender)
 	if p == null or not temple_ready[i] or _flat(p.global_position).distance_to(_flat(TEMPLES[i])) > 10.0:
 		return
-	var zone := _zone_of_radius(_flat(TEMPLES[i]).length())
+	var zone := zone_at(TEMPLES[i])
 	if zone > unlocked_zone:
 		_tell(sender, "Dieser Tempel liegt in einer gesperrten Zone.")
 		return
@@ -2444,7 +3283,7 @@ func req_temple(i: int) -> void:
 		_give(sender, "gold", 1)
 		msg = "eine Goldene Frucht"
 	else:
-		var g := 300.0 * pow(8.0, zone) * mill_mult()
+		var g := zone_value(zone) * 80.0 * mill_mult()
 		money += g
 		msg = "%s Gold-Muenzen" % fmt(g)
 	_send_team(0, "%s hat im Tempel %s gefunden!" % [p.player_name, msg])
@@ -2495,10 +3334,13 @@ func _server_tick(delta: float) -> void:
 			if d.type != "holz":
 				fruits += 1
 		if fruits < 80:
-			var t: Dictionary = trees[randi() % trees.size()]
-			if t.alive and t.zone <= unlocked_zone and t.kind != 4:
-				var r := randf()
-				_server_spawn_drop(t.pos + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), "gold" if r < 0.03 else ("melone" if r < 0.4 else "kokos"), 0)
+			for tries in 10:
+				var i := randi() % t_pos.size()
+				if t_state[i] == 0 and t_zone[i] >= 1 and t_zone[i] <= unlocked_zone:
+					var r := randf()
+					_server_spawn_drop(tree_pos(i) + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), "gold" if r < 0.03 else ("melone" if r < 0.4 else "kokos"), 0)
+					break
+	_specials_tick(delta)
 	monkey_acc += delta
 	while monkey_acc >= 0.05:
 		monkey_acc -= 0.05
@@ -2531,10 +3373,8 @@ func _monkey_step(i: int, dt: float) -> void:
 			return
 		"wander":
 			if m.timer <= 0.0 or m.pos.distance_to(m.target) < 1.0:
-				var b := _zone_bounds(m.zone)
 				var a := randf() * TAU
-				var r := randf_range(b.x, b.y)
-				m.target = Vector3(cos(a) * r, 0, sin(a) * r)
+				m.target = m.pos + Vector3(cos(a), 0, sin(a)) * randf_range(6.0, 20.0)
 				m.timer = randf_range(4.0, 10.0)
 			if m.cd <= 0.0 and not m.hold:
 				var best := 0
@@ -2543,7 +3383,7 @@ func _monkey_step(i: int, dt: float) -> void:
 					if int(carry.get(pl.peer_id, 0)) <= 0 or _srv_buff(pl.peer_id, "monkey"):
 						continue
 					var d: float = _flat(pl.global_position).distance_to(m.pos)
-					if d < best_d and _zone_of_radius(_flat(pl.global_position).length()) == m.zone:
+					if d < best_d and zone_at(pl.global_position) == m.zone:
 						best = pl.peer_id
 						best_d = d
 				if best != 0:
@@ -2581,10 +3421,11 @@ func _monkey_step(i: int, dt: float) -> void:
 	var to: Vector3 = m.target - m.pos
 	if to.length() > 0.05:
 		m.pos += to.normalized() * minf(speed * dt, to.length())
-	var bb := _zone_bounds(m.zone)
-	var rr: float = m.pos.length()
+	var bb := _zone_band(m.zone)
+	var rel: Vector3 = m.pos - CENTER
+	var rr: float = rel.length()
 	if rr > 0.01:
-		m.pos = m.pos / rr * clampf(rr, bb.x, bb.y)
+		m.pos = CENTER + rel / rr * clampf(rr, bb.x, bb.y)
 	m.node.position = m.pos
 	m.held.visible = m.hold
 	if to.length() > 0.1:
@@ -2672,9 +3513,14 @@ func save_game() -> void:
 	var named_inv: Dictionary = Engine.get_meta("saved_inv", {}).duplicate()
 	for peer in inv:
 		named_inv[_pname(peer)] = inv[peer]
-	var data := {"version": 2, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
-		"zone": unlocked_zone, "truck": truck_level, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
-		"helpers": helpers, "time": Time.get_unix_time_from_system()}
+	var felled := PackedInt32Array()  # gefaellte Baeume bleiben weg (ausser im Hain)
+	for i in t_pos.size():
+		if t_state[i] == 1 and t_zone[i] != 0:
+			felled.append(i)
+	var data := {"version": 3, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
+		"zone": unlocked_zone, "magnet": magnet_level, "hain": hain_open, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
+		"helpers": helpers, "time": Time.get_unix_time_from_system(), "trees": t_pos.size(),
+		"felled": Marshalls.raw_to_base64(felled.to_byte_array())}
 	var tmp := SAVE_PATH + ".tmp"  # erst Zwischendatei, dann umbenennen: Spielstand geht nie kaputt
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -2694,8 +3540,15 @@ func load_game() -> void:
 		return
 	var hl = data.get("helpers", [])
 	sync_team([float(data.get("money", 0)), int(data.get("tool", 0)), int(data.get("bag", 0)), int(data.get("mill", 0)),
-		int(data.get("zone", 1)), int(data.get("truck", 0)), bool(data.get("won", false)), int(data.get("weapon", 0)), 0.0,
-		hl if typeof(hl) == TYPE_ARRAY else []], "Spielstand geladen.")
+		int(data.get("zone", 1)), int(data.get("magnet", 0)), bool(data.get("won", false)), int(data.get("weapon", 0)), 0.0,
+		hl if typeof(hl) == TYPE_ARRAY else [], bool(data.get("hain", false))], "Spielstand geladen.")
+	if int(data.get("trees", -1)) == t_pos.size() and typeof(data.get("felled")) == TYPE_STRING:
+		var felled := Marshalls.base64_to_raw(data.felled).to_int32_array()
+		for i in felled:
+			if i >= 0 and i < t_pos.size():
+				t_state[i] = 1
+				t_hp[i] = 0.0
+				_set_tree_visual(i)
 	# Offline-Verdienst: Helfer haben weitergearbeitet (halbe Rate, max. 8 Stunden)
 	var away := clampf(Time.get_unix_time_from_system() - float(data.get("time", 0.0)), 0.0, OFFLINE_MAX)
 	var earned := helper_income() * away * 0.5
@@ -2773,16 +3626,16 @@ func _selftest() -> void:
 		money = 0
 		var me := _player(1)
 		var idx := -1
-		for i in trees.size():
-			if trees[i].kind == 0 and trees[i].pos.distance_to(_flat(SPAWN)) < 120:
+		for i in t_pos.size():
+			if t_zone[i] == 1 and t_size[i] == 0 and tree_pos(i).distance_to(_flat(SPAWN)) < 80:
 				idx = i
 				break
-		me.position = trees[idx].pos + Vector3(1.5, 0.5, 0)
+		me.position = tree_pos(idx) + Vector3(tree_r(idx) + 1.0, 0.5, 0)
 		await get_tree().create_timer(0.3).timeout
 		for n in 10:
-			req_chop(idx)
+			req_chop(idx, n == 0)
 			await get_tree().create_timer(0.5).timeout
-		if trees[idx].alive:
+		if t_state[idx] == 0:
 			fails.append("faellen")
 		await get_tree().create_timer(1.5).timeout
 		for id in drops.keys():
@@ -2791,13 +3644,9 @@ func _selftest() -> void:
 				await get_tree().create_timer(0.3).timeout
 		if int(carry.get(1, 0)) < 1:
 			fails.append("aufheben")
-		me.position = trees[idx].pos + Vector3(1.0, 0.5, 0)
-		req_plant(idx)
-		if not trees[idx].planted:
-			fails.append("pflanzen")
 		me.position = MILL_POS + Vector3(0, 0.5, -4)
 		await get_tree().create_timer(1.2).timeout
-		if money < 10:
+		if money < 6:
 			fails.append("verkaufen")
 		print("money after sell=", money)
 		carry[1] = 2
@@ -2808,19 +3657,27 @@ func _selftest() -> void:
 		await get_tree().create_timer(2.5).timeout
 		if int(carry.get(1, 0)) >= 2:
 			fails.append("affe")
-		var g := -1
-		for i in trees.size():
-			if trees[i].kind == 3:
-				g = i
-				break
-		unlocked_zone = 3
-		me.position = trees[g].pos + _flat(trees[g].pos).normalized() * 3.5 + Vector3(0, 0.5, 0)
+		# Bossbaum: spawnen, hauen, heilen
+		var bid := _spawn_random_special("boss", SPAWN + Vector3(0, -1, -40))
+		await get_tree().create_timer(0.3).timeout
+		me.position = specials[bid].pos + Vector3(specials[bid].r + 1.0, 0.5, 0)
 		await get_tree().create_timer(0.3).timeout
 		last_hit[1] = 0
-		req_chop(g)
-		if trees[g].hp != KINDS[3].hp:
-			fails.append("riesenbaum")
-		unlocked_zone = 1
+		req_chop_special(bid, true)
+		var hp_after: float = specials[bid].hp
+		if hp_after >= specials[bid].max:
+			fails.append("boss")
+		specials[bid].last = Time.get_ticks_msec() - 40000
+		heal_acc = 0.0
+		_specials_tick(0.01)
+		if specials[bid].hp <= hp_after:
+			fails.append("boss-heilen")
+		specials[bid].hp = 1.0
+		last_hit[1] = 0
+		req_chop_special(bid, false)
+		await get_tree().create_timer(0.5).timeout
+		if specials.has(bid):
+			fails.append("boss-faellen")
 		money = 1000
 		req_buy("tool")
 		if tool_level != 1:
@@ -2831,6 +3688,10 @@ func _selftest() -> void:
 		await get_tree().create_timer(1.0).timeout
 		if helpers[0] != 1 or money <= m0:
 			fails.append("helfer")
+		money = 900
+		req_buy("zone")
+		if unlocked_zone != 2 or built_zone != 2:
+			fails.append("zone")
 		_give(1, "melone", 1)
 		req_item("melone", "use")
 		if not _srv_buff(1, "power") or my_inv.get("melone", 0) != 0:
@@ -2854,17 +3715,25 @@ func _selftest() -> void:
 		save_game()
 		var saved_money := money
 		money = 0
+		t_state[idx] = 0
 		load_game()
-		if absf(money - saved_money) > 0.5 or tool_level != 1:
+		if absf(money - saved_money) > 0.5 or tool_level != 1 or t_state[idx] != 1:
 			fails.append("speichern")
 		await get_tree().create_timer(25.0).timeout  # Client-Test laufen lassen
 	else:
 		await get_tree().create_timer(20.0).timeout
+		var gone := 0
+		for st in t_state:
+			gone += 1 if st != 0 else 0
+		if gone < 1:
+			fails.append("client-wald")
+		if unlocked_zone != 2:
+			fails.append("client-zone")
 	var alive := 0
-	for t in trees:
-		alive += 1 if t.alive else 0
-	print("SELFTEST %s %s id=%d players=%d money=%s tool=%d trees=%d alive=%d drops=%d" % ["OK" if fails.is_empty() else "FAIL", str(fails),
-		multiplayer.get_unique_id() if multiplayer.multiplayer_peer else 0, players_node.get_child_count(), fmt(money), tool_level, trees.size(), alive, drops.size()])
+	for st in t_state:
+		alive += 1 if st == 0 else 0
+	print("SELFTEST %s %s id=%d players=%d money=%s tool=%d trees=%d alive=%d drops=%d specials=%d" % ["OK" if fails.is_empty() else "FAIL", str(fails),
+		multiplayer.get_unique_id() if multiplayer.multiplayer_peer else 0, players_node.get_child_count(), fmt(money), tool_level, t_pos.size(), alive, drops.size(), specials.size()])
 	get_tree().quit()
 
 
@@ -2879,7 +3748,7 @@ func _shot() -> void:
 		local_player.toggle_view()
 	if "--inv" in args and in_game:
 		my_inv = {"kokos": 3, "melone": 1, "gold": 1, "juwel": 2}
-		stats = {"Adrian": {"holz": 1234, "baeume": 56, "gepflanzt": 7}, "Freund": {"holz": 800, "baeume": 30, "gepflanzt": 2}}
+		stats = {"Adrian": {"holz": 1234, "baeume": 56, "boss": 70}, "Freund": {"holz": 800, "baeume": 30, "boss": 20}}
 		open_overlay("inventar")
 	if "--shop" in args and in_game:
 		money = 5000
@@ -2896,6 +3765,25 @@ func _shot() -> void:
 		for i in 3:
 			monkeys[i].pos = m.pos + Vector3(i * 1.6 - 1.6, 0, 0)
 			monkeys[i].target = monkeys[i].pos
+	if "--forest" in args and local_player:  # mitten im Wald von Zone 1
+		local_player.position = CENTER + Vector3(0, 1, -50)
+		local_player.yaw = 0.4
+	if "--zone" in args and local_player:  # tiefer Wald (Zone 8)
+		sync_team([0.0, 0, 0, 0, 8, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+		local_player.position = _polar(8, -PI / 2, 0.05) + Vector3(0, 1, 0)
+		local_player.yaw = 0.0
+	if "--boss" in args and local_player:
+		var bp := CENTER + Vector3(0, 0, -55)
+		var id := _spawn_random_special("boss", bp)
+		specials[id].hp = specials[id].max * 0.6
+		_special_label(id)
+		var gid := _spawn_random_special("gold", CENTER + Vector3(14, 0, -47))
+		local_player.position = bp + Vector3(0, 1, 9)
+		local_player.yaw = 0.0
+		local_player.pitch = 0.35
+		req_ping(bp + Vector3(0, 6, 0), "BOSS!")
+	if local_player:
+		build_all_near(local_player.global_position)
 	await get_tree().create_timer(3.5).timeout
 	get_viewport().get_texture().get_image().save_png("user://shot.png")
 	get_tree().quit()

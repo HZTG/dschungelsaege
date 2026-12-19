@@ -46,6 +46,11 @@ var lamp: OmniLight3D
 var shirt_mat: StandardMaterial3D
 var hat_mat: StandardMaterial3D
 var last_pos := Vector3.ZERO
+var shake_amt := 0.0
+var weak: Node3D             # leuchtender Schwachpunkt am Stamm (nur lokal)
+var weak_key := ""
+var weak_pos := Vector3.ZERO
+var chop_snd := 0.0
 
 
 func is_local() -> bool:
@@ -319,6 +324,31 @@ func squash() -> void:
 	squash_t = 2.5
 
 
+func shake(amount: float) -> void:
+	shake_amt = maxf(shake_amt, amount)
+
+
+## Mausrad-Klick: markiert, wo man hinzielt, fuer alle
+func _ping() -> void:
+	var from := cam.global_position
+	var q := PhysicsRayQueryParameters3D.create(from, from - cam.global_basis.z * 400.0)
+	q.exclude = [get_rid()]
+	q.collision_mask = 1 | 2
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty():
+		return
+	var text := "Hier!"
+	var c: Object = hit.collider
+	if is_instance_valid(c):
+		if c.has_meta("special_id"):
+			text = main.special_info(c.get_meta("special_id")).get("name", "Hier!")
+		elif c.has_meta("tree_index"):
+			text = main.tree_info(c.get_meta("tree_index")).get("name", "Baum")
+		elif c.has_meta("monkey_index"):
+			text = "Affe!"
+	main.req_ping.rpc(hit.position, text)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_local():
 		return
@@ -331,6 +361,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed("view"):
 		toggle_view()
+	elif event.is_action_pressed("ping") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		_ping()
 
 
 func _physics_process(delta: float) -> void:
@@ -352,6 +384,15 @@ func _physics_process(delta: float) -> void:
 		position = position.lerp(target_pos, min(1.0, delta * 12.0))
 		yaw = lerp_angle(yaw, target_yaw, min(1.0, delta * 12.0))
 	_update_visuals(delta)
+	if cam:
+		shake_amt = maxf(0.0, shake_amt - delta * 2.5)
+		cam.h_offset = randf_range(-1.0, 1.0) * shake_amt * 0.3
+		cam.v_offset = randf_range(-1.0, 1.0) * shake_amt * 0.3
+	elif chopping:  # Hackgeraeusch der anderen
+		chop_snd -= delta
+		if chop_snd <= 0.0:
+			chop_snd = 0.45
+			main.play_sfx("chop", global_position + Vector3(0, 1, 0), -4.0)
 
 
 func _update_visuals(delta: float) -> void:
@@ -437,26 +478,89 @@ func _local_chop(delta: float) -> void:
 	var hit := _aim(8.0)
 	main.aim_text = ""
 	if hit.is_empty() or not is_instance_valid(hit.collider):
+		_hide_weak()
 		return
 	var c: Object = hit.collider
 	var my_flat := Vector3(global_position.x, 0, global_position.z)
+	var info := {}
+	var key := ""
 	if c.has_meta("tree_index"):
-		var idx: int = c.get_meta("tree_index")
-		var t: Dictionary = main.trees[idx]
-		var k: Dictionary = main.KINDS[t.kind]
-		var near: bool = my_flat.distance_to(t.pos) <= k.r + REACH
-		main.aim_text = "%s  %s / %s%s%s" % [k.name, main.fmt(t.hp), main.fmt(k.hp),
-			"  (nur im Team!)" if k.team else "", "" if near else "  - naeher ran!"]
-		if t.zone > main.unlocked_zone:
-			main.aim_text = "Diese Zone ist noch gesperrt."
-		elif chopping and near and chop_timer <= 0.0:
-			chop_timer = main.tool_cd()
-			main.req_chop.rpc_id(1, idx)
+		key = "t%d" % c.get_meta("tree_index")
+		info = main.tree_info(c.get_meta("tree_index"))
+	elif c.has_meta("special_id"):
+		key = "s%d" % c.get_meta("special_id")
+		info = main.special_info(c.get_meta("special_id"))
 	elif c.has_meta("monkey_index"):
+		_hide_weak()
 		main.aim_text = "Affe! Draufhauen!" + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
 		if chopping and chop_timer <= 0.0 and hit.position.distance_to(global_position) < 6.0:
 			chop_timer = main.tool_cd()
 			main.req_hit_monkey.rpc_id(1, c.get_meta("monkey_index"), -1)
+		return
+	if info.is_empty() or not info.alive:
+		_hide_weak()
+		return
+	var near: bool = my_flat.distance_to(Vector3(info.pos.x, 0, info.pos.z)) <= info.r + REACH
+	main.aim_text = "%s  %s / %s%s" % [info.name, main.fmt(info.hp), main.fmt(info.max), "" if near else "  - naeher ran!"]
+	if info.locked:
+		main.aim_text = info.msg
+		_hide_weak()
+		return
+	if not near:
+		_hide_weak()
+		return
+	if key != weak_key:
+		weak_key = key
+		_place_weak(info)
+	if chopping and chop_timer <= 0.0:
+		chop_timer = main.tool_cd()
+		var crit: bool = hit.position.distance_to(weak_pos) < (0.45 if key.begins_with("t") else 0.8)
+		var dmg: float = main.tool_dmg() * (2.0 if main.has_buff("power") else 1.0) * (3.0 if crit else 1.0)
+		main.hit_fx(hit.position, crit, dmg, info.color)
+		if key.begins_with("t"):
+			main.req_chop.rpc_id(1, int(key.substr(1)), crit)
+		else:
+			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
+		_place_weak(info)
+
+
+func _place_weak(info: Dictionary) -> void:
+	if weak == null:
+		weak = Node3D.new()
+		main.add_child(weak)
+		var ring := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.1
+		tm.outer_radius = 0.2
+		ring.mesh = tm
+		ring.rotation.x = PI / 2
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(0.3, 0.95, 1.0)
+		ring.material_override = m
+		weak.add_child(ring)
+		var dot := MeshInstance3D.new()
+		dot.mesh = SphereMesh.new()
+		dot.scale = Vector3.ONE * 0.12
+		dot.material_override = m
+		weak.add_child(dot)
+	var center: Vector3 = info.pos
+	var out := global_position - center
+	out.y = 0
+	out = out.normalized() if out.length() > 0.01 else Vector3.BACK
+	out = out.rotated(Vector3.UP, randf_range(-0.6, 0.6))
+	var big: bool = info.r > 2.0
+	weak_pos = center + out * (info.r * 0.95 + 0.06) + Vector3(0, randf_range(0.8, 2.4 if big else minf(1.9, info.h * 0.5)), 0)
+	weak.global_position = weak_pos
+	weak.look_at(weak_pos + out, Vector3.UP)
+	weak.scale = Vector3.ONE * (2.0 if big else 1.0)
+	weak.visible = true
+
+
+func _hide_weak() -> void:
+	weak_key = ""
+	if weak:
+		weak.visible = false
 
 
 ## Rechtsklick: Steinschleuder oder Speer auf Affen
