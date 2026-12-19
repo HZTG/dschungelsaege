@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 14  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 15  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -11,6 +11,7 @@ const AUTOSAVE_SECONDS := 60.0
 const DAY_SECONDS := 720.0
 
 const SPAWN := Vector3(0, 1, 268)
+const FIRE_POS := SPAWN + Vector3(0, -1, -6)  # Lagerfeuer im Lager (Fisch grillen)
 const CENTER := Vector3(0, 0, 270)   # Mitte des Camps, die Zonen liegen als Ringe darum
 # Aussenradius der Zonen: Zone z geht von ZR[z-1] bis ZR[z]
 const ZR := [34.0, 72.0, 108.0, 144.0, 180.0, 216.0, 252.0, 288.0, 324.0, 360.0, 396.0, 432.0, 468.0, 504.0, 540.0, 576.0]
@@ -100,7 +101,7 @@ const BUILDINGS := {
 	"auktion": {"name": "Holz-Auktion", "pos": Vector3(-14, 0, 289)},
 	"rad": {"name": "Gluecksrad", "pos": Vector3(-9, 0, 256)},
 	"huette": {"name": "Helfer-Huette", "pos": Vector3(19, 0, 254)},
-	"truhe": {"name": "Team-Truhe", "pos": Vector3(-22, 0, 279)},
+	"truhe": {"name": "Holzlager", "pos": Vector3(-22, 0, 279)},
 	"werkbank": {"name": "Werkbank", "pos": Vector3(-21, 0, 260)},
 	"portal": {"name": "Teleporter", "pos": Vector3(-5, 0, 243)},
 	"trophaeen": {"name": "Trophaeen-Regal", "pos": Vector3(24, 0, 277)},
@@ -121,6 +122,7 @@ const HELPERS := [
 	{"name": "Drohnen-Schwarm", "price": 60000000000.0, "rate": 30000000.0, "color": Color(0.2, 1.0, 1.0)},
 ]
 const OFFLINE_MAX := 8.0 * 3600.0
+var inv_tab := 0
 
 const TOOL_TIERS := [
 	{"name": "Holzaxt", "cd": 0.45}, {"name": "Stahlaxt", "cd": 0.38}, {"name": "Kettensaege", "cd": 0.16},
@@ -146,7 +148,9 @@ const ITEMS := {
 	"kugelfisch": {"name": "Kugelfisch", "color": Color(0.95, 0.7, 0.25), "sell": 400, "use": ""},
 	"goldfisch": {"name": "Goldfisch", "color": Color(1, 0.75, 0.15), "sell": 2500, "use": ""},
 	"stiefel": {"name": "Alter Stiefel", "color": Color(0.4, 0.26, 0.15), "sell": 1, "use": ""},
+	"grillfisch": {"name": "Grillfisch", "color": Color(0.75, 0.48, 0.22), "sell": 150, "use": "Holz bringt 30% mehr Geld (90 s)"},
 }
+const HOTBAR := ["kokos", "melone", "banane", "grillfisch", "gold"]  # Tasten 1-5: sofort essen
 const SKINS := [
 	{"name": "Rotes Karohemd", "a": Color(0.85, 0.15, 0.15), "b": Color(0.2, 0.05, 0.05), "hat": Color(0.25, 0.25, 0.3)},
 	{"name": "Blaues Karohemd", "a": Color(0.2, 0.4, 0.85), "b": Color(0.05, 0.05, 0.2), "hat": Color(0.9, 0.2, 0.15)},
@@ -206,6 +210,7 @@ var body_acc := 0.0
 var chunk_acc := 0.0
 var bark_mat: StandardMaterial3D
 var vc_mat: StandardMaterial3D
+var leaf_mat: StandardMaterial3D
 var trunk_mesh: Mesh
 var ball_mesh: Mesh
 var cone_mesh: Mesh
@@ -230,6 +235,8 @@ var hain_fence: Node3D
 var built_zone := -1
 var fire_lights: Array = []
 var saw_blade: Node3D
+var water_wheel: Node3D
+var saw_busy := 0.0
 var wheel: Node3D
 var log_mesh: CylinderMesh
 var log_mat: StandardMaterial3D
@@ -337,13 +344,17 @@ func _ready() -> void:
 			ip_edit.text = arg.trim_prefix("--join=")
 			_join()
 		elif arg == "--selftest":
+			cfg.tut = 99
 			_selftest.call_deferred()
 		elif arg == "--lanlist":
 			get_tree().create_timer(4.0).timeout.connect(func():
 				print("LANLIST ", lan_games.size(), " ", lan_games.keys())
 				get_tree().quit())
 		elif arg == "--shot":
+			if not "--tut" in args:
+				cfg.tut = 99  # Screenshots ohne Tutorial-Kasten (nicht gespeichert)
 			_shot.call_deferred()
+
 
 
 func _notification(what: int) -> void:
@@ -376,6 +387,10 @@ func _setup_input() -> void:
 	_add_keys("inventory", [KEY_TAB, KEY_I])
 	_add_keys("build", [KEY_B])
 	_add_keys("photo", [KEY_P])
+	_add_keys("rangliste", [KEY_L])
+	_add_keys("tut_skip", [KEY_F1])
+	for i in HOTBAR.size():
+		_add_keys("item%d" % (i + 1), [KEY_1 + i])
 	for pair in [["chop", MOUSE_BUTTON_LEFT], ["shoot", MOUSE_BUTTON_RIGHT], ["ping", MOUSE_BUTTON_MIDDLE]]:
 		if not InputMap.has_action(pair[0]):
 			InputMap.add_action(pair[0])
@@ -404,8 +419,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_build()
 	elif event.is_action_pressed("photo"):
 		take_photo()
+	elif fish_state != "" and event.is_action_pressed("chop"):
+		fish_pull()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("inventory"):
 		open_overlay("" if overlay_kind == "inventar" else "inventar")
+	elif event.is_action_pressed("tut_skip") and int(cfg.tut) < TUT.size():
+		cfg.tut = TUT.size()
+		_save_settings()
+		notify_local("Tutorial uebersprungen.")
+	elif event.is_action_pressed("rangliste"):
+		inv_tab = 3
+		open_overlay("" if overlay_kind == "inventar" else "inventar")
+	elif _hotbar_input(event):
+		pass
 	elif event.is_action_pressed("interact"):
 		if overlay_kind != "":
 			open_overlay("")
@@ -776,7 +803,16 @@ func zone_price(z: int) -> float:
 
 
 func zone_hp(z: int) -> float:
-	return 30.0 * pow(3.0, maxi(z, 1) - 1)
+	return 90.0 * pow(3.0, maxi(z, 1) - 1)  # v15: dreimal zaeher, kein One-Hit am Anfang
+
+
+## Hartholz: ab Zone 3 braucht man eine bestimmte Werkzeug-Klasse, sonst nur 20 % Schaden
+func zone_req_tier(z: int) -> int:
+	return clampi((maxi(z, 1) - 1) * 2 / 3, 0, TOOL_TIERS.size() - 1)
+
+
+func hard_mult(z: int) -> float:
+	return 1.0 if tool_tier() >= zone_req_tier(z) else 0.2
 
 
 func _zone_band(z: int) -> Vector2:
@@ -938,16 +974,27 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 	return _glb_cache[path][node_name]
 
 
+## Baum-Material: Pixel-Textur (Welt-Triplanar) x Vertex-Schattierung x Instanz-/Zonenfarbe
+func _tree_mat(tex: String, scale: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.vertex_color_use_as_albedo = true
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP  # Schattenseite nicht pechschwarz
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	m.albedo_texture = load(tex)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * scale
+	return m
+
+
 func _build_trees() -> void:
 	trunk_mesh = glb_mesh("res://models/baeume.glb", "Trunk")  # Blender: art/baeume.py
 	ball_mesh = glb_mesh("res://models/baeume.glb", "Ball")
 	cone_mesh = glb_mesh("res://models/baeume.glb", "Cone")
 	bark_mat = _mat(Color(0.55, 0.36, 0.22))
-	vc_mat = StandardMaterial3D.new()
-	vc_mat.vertex_color_use_as_albedo = true
-	vc_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	vc_mat.specular_mode = BaseMaterial3D.SPECULAR_TOON
-	pixelize_mat(vc_mat, 0.25, true)
+	vc_mat = _tree_mat("res://textures/rinde.png", 0.5)  # art/texturen.py
+	leaf_mat = _tree_mat("res://textures/laub.png", 0.35)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7777
 	var gaps := FastNoiseLite.new()
@@ -1041,6 +1088,7 @@ func tree_info(i: int) -> Dictionary:
 	return {"name": tree_name(i), "pos": tree_pos(i), "r": tree_r(i), "h": tree_h(i), "hp": t_hp[i],
 		"max": tree_max_hp(i), "alive": t_state[i] == 0, "locked": locked,
 		"msg": ("Erst den Ewigen Hain freischalten." if t_zone[i] == 0 else "Diese Zone ist noch gesperrt.") if locked else "",
+		"hard": "" if hard_mult(tree_zone(i)) >= 1.0 else "Hartholz! Du brauchst mindestens: " + TOOL_TIERS[zone_req_tier(tree_zone(i))].name,
 		"color": ZONES[maxi(t_zone[i], 1)].bark}
 
 
@@ -1109,7 +1157,7 @@ func _build_chunk(key: Vector2i) -> void:
 	for mm in mms:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = vc_mat
+		mmi.material_override = vc_mat if mm == mms[0] else leaf_mat
 		mmi.visibility_range_end = vis_r
 		mmi.visibility_range_end_margin = 15.0
 		add_child(mmi)
@@ -1735,6 +1783,7 @@ func hit_fx(pos: Vector3, crit: bool, dmg: float, c: Color) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func sold_fx(amount: float) -> void:
+	tut_flags["sold"] = true
 	play_sfx("coin", null, 2.0)
 	if local_player:
 		float_text(local_player.global_position + Vector3(0, 2.6, 0), "+" + fmt(amount), Color(1, 0.85, 0.2), 110)
@@ -1842,18 +1891,17 @@ func _build_camp() -> void:
 		_box(Vector3(0.12, 4.6, 0.1), Vector3(-4 + i * 2, 2.5, 0.96), Color(0.55, 0.34, 0.18), st, false)
 	var roof := _mesh(_cyl(0.0, 7.5, 3.0, 4), o + Vector3(0, 6.5, 4), Color(0.85, 0.25, 0.2), st)
 	roof.rotation.y = PI / 4
-	saw_blade = _mesh(_cyl(1.6, 1.6, 0.1), o + Vector3(0, 2.2, 0.6), Color(0.85, 0.85, 0.9), st)
-	saw_blade.rotation.x = PI / 2
-	for i in 4:  # Holzstapel neben der Muehle
-		var l := MeshInstance3D.new()
-		l.mesh = log_mesh
-		l.material_override = log_mat
-		l.rotation.x = PI / 2
-		l.position = Vector3(6.2 + (i % 2) * 0.55, 0.3 + (i / 2) * 0.5, 3.5)
-		l.scale = Vector3(1, 2.2, 1)
-		st.add_child(l)
-	_dress(st, "Muehle", [saw_blade])
-	_label("SAEGEMUEHLE\nHolz abgeben, [E] Upgrades", o + Vector3(0, 10, 2), st)
+	_dress(st, "Saegewerk", [], "res://models/saegewerk.glb")  # art/saegewerk.py
+	saw_blade = MeshInstance3D.new()
+	saw_blade.mesh = glb_mesh("res://models/saegewerk.glb", "Saegeblatt")
+	saw_blade.position = glb_pos("res://models/saegewerk.glb", "Saegeblatt")
+	st.add_child(saw_blade)
+	water_wheel = MeshInstance3D.new()
+	water_wheel.mesh = glb_mesh("res://models/saegewerk.glb", "Wasserrad")
+	water_wheel.position = glb_pos("res://models/saegewerk.glb", "Wasserrad")
+	st.add_child(water_wheel)
+	_build_price_board(st)
+	_label("SAEGEWERK\nHolz abgeben, [E] Upgrades", o + Vector3(0, 8.6, 0), st)
 	_campfire(Vector3(9, 0, -4), st)
 	# Schmiede mit Ofen
 	st = _station("schmiede", camp)
@@ -1913,23 +1961,9 @@ func _build_camp() -> void:
 	_label("HELFER-HUETTE\n[E] Helfer anheuern", o + Vector3(0, 6.5, 1), st, 80)
 	helper_root = Node3D.new()
 	st.add_child(helper_root)
-	# Team-Truhe
+	# Holzlager (frueher Team-Truhe; der Schluessel "truhe" bleibt fuer alte Spielstaende)
 	st = _station("truhe", camp)
-	_box(Vector3(3.2, 1.6, 2), o + Vector3(0, 0.8, 0), Color(0.55, 0.33, 0.15), st)
-	var lid := _mesh(_cyl(1.0, 1.0, 3.2, 12), o + Vector3(0, 1.6, 0), Color(0.62, 0.38, 0.18), st)
-	lid.rotation.z = PI / 2
-	lid.scale = Vector3(1, 1, 0.5)
-	for x in [-1.3, 0.0, 1.3]:
-		_box(Vector3(0.2, 1.7, 2.06), Vector3(x, 0.85, 0), Color(1, 0.78, 0.2), st, false)
-	var lock := _mesh(_sphere(0.22), Vector3(0, 1.2, -1.05), Color(1, 0.85, 0.3), st)
-	_glow(lock, Color(1, 0.75, 0.2), 1.5)
-	_dress(st, "Truhe", [lock])
-	var stack := Node3D.new()  # Holzberg waechst mit dem Vorrat
-	stack.name = "holzberg"
-	stack.position = Vector3(3.2, 0, 0)
-	st.add_child(stack)
-	var tl := _label("TEAM-TRUHE\n[E] Holz einlagern", o + Vector3(0, 4.5, 0), st, 80)
-	tl.name = "lbl"
+	_make_rack(st, true)
 	# Werkbank
 	st = _station("werkbank", camp)
 	_box(Vector3(3.6, 0.25, 1.8), o + Vector3(0, 1.0, 0), Color(0.7, 0.48, 0.28), st)
@@ -1981,7 +2015,7 @@ func _build_camp() -> void:
 	var elb := _label("ERFINDER-WERKSTATT\n[E] Upgrades", Vector3(0, 7.4, 0), est, 80)
 	elb.name = "lbl"
 	# Lagerfeuer mit Sitzstaemmen am Startplatz
-	_campfire(SPAWN + Vector3(0, -1, -6), camp)
+	_campfire(FIRE_POS, camp)
 	for a in 4:
 		var l := MeshInstance3D.new()
 		l.mesh = log_mesh
@@ -2002,7 +2036,7 @@ func _build_sloth(parent: Node3D) -> void:
 	parent.add_child(sloth)
 	var fz := Node3D.new()  # art/faultier.py, sitzend
 	fz.name = "Fz"
-	fz.scale = Vector3.ONE * 1.35
+	fz.scale = Vector3.ONE * 1.2
 	sloth.add_child(fz)
 	for pn in ["FritzKoerper", "FritzKopf", "FritzArm"]:
 		var mm := MeshInstance3D.new()
@@ -2010,7 +2044,7 @@ func _build_sloth(parent: Node3D) -> void:
 		mm.position = glb_pos("res://models/faultier.glb", pn)
 		mm.name = {"FritzKoerper": "body", "FritzKopf": "head", "FritzArm": "arm"}[pn]
 		fz.add_child(mm)
-	_label("Faultier Fritz", Vector3(0, 2.3, 0), sloth, 48)
+	_label("Faultier Fritz", Vector3(0, 2.7, 0), sloth, 32)
 
 
 func _animate_sloth(delta: float) -> void:
@@ -2605,6 +2639,7 @@ func _build_ui() -> void:
 	win_label.offset_right = 480
 	win_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	win_label.visible = false
+	_build_hotbar()
 
 	# Ziel-Anzeige oben in der Mitte: immer nur EIN naechstes Ziel
 	goal_panel = PanelContainer.new()
@@ -2750,14 +2785,15 @@ func _build_ui() -> void:
 	box.add_child(who)
 	name_edit = LineEdit.new()
 	name_edit.placeholder_text = "Dein Name"
-	name_edit.text = Engine.get_meta("last_name", "Holzfaeller%d" % (randi() % 100))
+	var saved_name: String = cfg.get("name", "")  # Name bleibt ueber Neustarts erhalten (einstellungen.cfg)
+	name_edit.text = Engine.get_meta("last_name", saved_name if saved_name != "" else "Holzfaeller%d" % (randi() % 100))
 	name_edit.max_length = 20
 	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	who.add_child(name_edit)
 	skin_pick = OptionButton.new()
 	for sk in SKINS:
 		skin_pick.add_item(sk.name)
-	skin_pick.selected = Engine.get_meta("last_skin", 0)
+	skin_pick.selected = Engine.get_meta("last_skin", int(cfg.get("skin", 0)))
 	skin_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	who.add_child(skin_pick)
 	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "SELBST HOSTEN (DEIN PC IST DER SERVER)"
@@ -2841,9 +2877,13 @@ func _build_ui() -> void:
 	load_btn.disabled = not FileAccess.file_exists(save_path)
 	_build_menu_scene()
 	skin_pick.item_selected.connect(func(i: int):
+		cfg.skin = i
+		_save_settings()
 		if is_instance_valid(menu_dummy):
 			menu_dummy._apply_skin(i))
 	name_edit.text_changed.connect(func(t: String):
+		cfg.name = t.strip_edges()
+		_save_settings()
 		if is_instance_valid(menu_dummy):
 			menu_dummy.player_name = t)
 	if not Engine.has_meta("update_checked") and OS.get_cmdline_user_args().is_empty():
@@ -2975,40 +3015,7 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "":
 		return
 	if overlay_kind == "inventar":
-		overlay_title.text = "INVENTAR & RANGLISTE"
-		_invite_row(overlay_body)
-		var cols := _row(overlay_body)
-		var left := VBoxContainer.new()
-		left.custom_minimum_size = Vector2(450, 0)
-		cols.add_child(left)
-		_lbl(left, 20, Color(1, 0.85, 0.3)).text = "Deine Sachen"
-		var any := false
-		for key in ITEMS:
-			var n: int = my_inv.get(key, 0)
-			if n <= 0:
-				continue
-			any = true
-			var r := _row(left)
-			_swatch(r, ITEMS[key].color)
-			var l := _lbl(r, 16)
-			l.text = "%s  x%d\n%s" % [ITEMS[key].name, n, ITEMS[key].use if ITEMS[key].use != "" else "Wertvoll zum Verkaufen"]
-			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			if ITEMS[key].use != "":
-				_btn(r, "Benutzen", true, func(): req_item.rpc_id(1, key, "use")).custom_minimum_size.x = 100
-			_btn(r, "Verkaufen\n%s" % fmt(item_value(key)), true, func(): req_item.rpc_id(1, key, "sell")).custom_minimum_size.x = 100
-		if not any:
-			_lbl(left, 16, Color(0.8, 0.85, 0.75)).text = "Noch leer. Fruechte liegen am Boden, fallen\naus Baumkronen, Affen und Tempeln."
-		var right := VBoxContainer.new()
-		cols.add_child(right)
-		_lbl(right, 20, Color(1, 0.85, 0.3)).text = "Rangliste (Holz verkauft)"
-		var names := stats.keys()
-		names.sort_custom(func(a, b): return stats[a].get("holz", 0) > stats[b].get("holz", 0))
-		var txt := ""
-		for i in mini(names.size(), 8):
-			var st: Dictionary = stats[names[i]]
-			txt += "%d. %s\n    %s Holz, %d Baeume, %d Boss-Treffer\n" % [i + 1, names[i], fmt(st.get("holz", 0)), int(st.get("baeume", 0)), int(st.get("boss", 0))]
-		_lbl(right, 16).text = txt if txt != "" else "Noch niemand."
-		_fill_prog(overlay_body)
+		_fill_inventar()
 		return
 	if overlay_kind == "einstellungen":
 		_fill_settings()
@@ -3154,15 +3161,23 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 
 
 func _process(delta: float) -> void:
+	price_acc += delta
+	if price_acc > 1.0:
+		price_acc = 0.0
+		_update_price_board()
 	if saw_blade:
-		saw_blade.rotate_y(delta * 12.0)
+		saw_blade.rotate_z(-delta * (30.0 if saw_busy > 0.0 else 9.0))
+		saw_busy = maxf(0.0, saw_busy - delta)
+	if water_wheel:
+		water_wheel.rotate_x(-delta * 1.2)
 	day_time = fmod(day_time + delta / DAY_SECONDS, 1.0)
 	if in_game:
 		money += helper_income() * delta  # Host zaehlt echt, Clients nur bis zum naechsten Abgleich
-		_animate_helpers()
+		_workers_visual(get_process_delta_time())
 	_update_daylight()
 	_parrot_visuals(delta)
 	_fish_tick(delta)
+	_tut_tick(delta)
 	_lan_tick(delta)
 	_stream_chunks(delta)
 	_update_bodies(delta)
@@ -3199,6 +3214,7 @@ func _my_id() -> int:
 
 func _update_hud() -> void:
 	var me := _my_id()
+	_update_hotbar()
 	shown_money = lerpf(shown_money, money, minf(1.0, get_process_delta_time() * 9.0))  # Zaehler rollt hoch
 	if absf(shown_money - money) < 0.5 or absf(shown_money - money) > absf(money) * 3.0 + 1e6:
 		shown_money = money
@@ -3228,7 +3244,7 @@ func _update_hud() -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus"}.get(b, b))
 	if not bonus.is_empty():
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
@@ -3283,7 +3299,7 @@ func _update_goal() -> void:
 	elif unlocked_zone >= FAB_ZONE and not fab_open and money >= FAB_PRICE:
 		tip = "Tipp: Kauf das Fabrik-Gelaende! Der Weg nach Osten fuehrt hin."
 	elif wood_store == 0 and pieces.is_empty() and unlocked_zone >= 2:
-		tip = "Tipp: Leg Holz in die Team-Truhe und bau mit [B] eure Basis!"
+		tip = "Tipp: Leg Holz in die Holzlager und bau mit [B] eure Basis!"
 	elif unlocked_zone >= PRESTIGE_ZONE and blades_now() >= 3:
 		tip = "Tipp: Am Ur-Altar gibt's %d goldene Saegeblaetter fuer eine neue Saison." % blades_now()
 	else:
@@ -3339,6 +3355,9 @@ func _interact_target() -> Array:
 	for k in station_pos:
 		if pp.distance_to(_flat(station_pos[k])) < 7.5:
 			return [k]
+	for id in pieces:
+		if int(pieces[id].type) == RACK_T and pp.distance_to(_flat(pieces[id].pos)) < 4.5:
+			return ["truhe"]
 	for z in range(2, unlocked_zone + 1):
 		for sp in _truck_spots(z):
 			if pp.distance_to(_flat(sp)) < 7.0:
@@ -3360,6 +3379,8 @@ func _interact_prompt() -> String:
 	if t.is_empty():
 		return ""
 	match t[0]:
+		"teich":
+			return {"": "[E] Angel auswerfen", "cast": "...", "wait": "Warte auf das rote !   (zu frueh ziehen = weg)", "bite": "JETZT KLICKEN!"}.get(fish_state, "")
 		"tempel":
 			return "[E] Tempel-Schatz oeffnen" if temple_ready[t[1]] else "Tempel ist leer. Kommt spaeter wieder."
 		"auktion":
@@ -3375,7 +3396,7 @@ func _interact_prompt() -> String:
 		"hain":
 			return "[E] Ewiger Hain"
 		"truhe":
-			return "[E] Team-Truhe (%s Holz)" % fmt(wood_store)
+			return "[E] Staemme einlagern   (Holzlager %d / %d)" % [wood_store, wood_cap()]
 		"portal":
 			return "[E] Teleporter"
 		"fabrik":
@@ -3391,6 +3412,11 @@ func _interact() -> void:
 	if t.is_empty():
 		return
 	match t[0]:
+		"teich":
+			if fish_state == "":
+				fish_start()
+			else:
+				fish_pull()
 		"tempel":
 			req_temple.rpc_id(1, t[1])
 		"auktion":
@@ -3399,6 +3425,12 @@ func _interact() -> void:
 		"rad":
 			if unlocked_zone >= 2:
 				req_spin.rpc_id(1)
+		"truhe":  # wie in The Forest: Staemme direkt reinlegen, kein Menue
+			if carry.get(_my_id(), 0) > 0:
+				req_store.rpc_id(1)
+				play_sfx("chop", null, -6.0, 0.8)
+			else:
+				notify_local("Holzlager: %d / %d Staemme. Hack Baeume und leg die Staemme mit [E] hier rein." % [wood_store, wood_cap()])
 		_:
 			open_overlay(t[0])
 
@@ -3821,7 +3853,7 @@ func req_chop(idx: int, crit: bool) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg := tool_dmg() * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
+	var dmg := tool_dmg() * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
 	t_hp[idx] = maxf(0.0, t_hp[idx] - dmg)
 	if t_hp[idx] > 0.0:
 		set_tree_hp.rpc(idx, t_hp[idx])
@@ -3941,6 +3973,8 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	t_hp[idx] = 0.0
 	_remove_body(idx)
 	_set_tree_visual(idx)
+	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
+		tut_flags["felled"] = true
 	var r := tree_r(idx)
 	var h := tree_h(idx)
 	var tp := tree_pos(idx)
@@ -3952,13 +3986,15 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	add_child(faller)
 	var tr := MeshInstance3D.new()
 	tr.mesh = trunk_mesh
-	tr.material_override = _mat(cols[0])
+	tr.material_override = vc_mat.duplicate()
+	tr.material_override.albedo_color = cols[0]
 	tr.scale = Vector3(r, h, r)
 	tr.position.y = h / 2.0
 	faller.add_child(tr)
 	var cr := MeshInstance3D.new()
 	cr.mesh = ball_mesh
-	cr.material_override = _mat(cols[1])
+	cr.material_override = leaf_mat.duplicate()
+	cr.material_override.albedo_color = cols[1]
 	var c := r * 3.2 + 1.2
 	cr.scale = Vector3(c, c * 0.8, c)
 	cr.position.y = h
@@ -4161,6 +4197,15 @@ func req_item(item: String, action: String) -> void:
 		return
 	if action == "use" and ITEMS[item].use == "":
 		return
+	if action == "cook":  # Fisch am Lagerfeuer grillen
+		var p := _player(sender)
+		if item != "fisch" or p == null or p.global_position.distance_to(FIRE_POS) > 8.0:
+			return
+		inv[sender][item] = have - 1
+		inv[sender]["grillfisch"] = int(inv[sender].get("grillfisch", 0)) + 1
+		_tell(sender, "Lecker! Grillfisch fertig. Essen mit Taste 4.")
+		_send_inv(sender)
+		return
 	inv[sender][item] = have - 1
 	if action == "sell":
 		var v := item_value(item)
@@ -4177,6 +4222,8 @@ func req_item(item: String, action: String) -> void:
 				buffs[sender]["power"] = now + 60.0 * (1.0 + 0.15 * u("fruchtzeit"))
 			"banane":
 				buffs[sender]["monkey"] = now + 90.0 * (1.0 + 0.15 * u("fruchtzeit"))
+			"grillfisch":
+				buffs[sender]["sell"] = now + 90.0 * (1.0 + 0.15 * u("fruchtzeit"))
 			"gold":
 				double_until = 60.0
 				_send_team(0, "%s hat eine Goldene Frucht gegessen: 60 s DOPPELTES GELD fuer alle!" % _pname(sender))
@@ -4204,8 +4251,13 @@ func req_sell() -> void:
 	var raw := 0.0
 	for l in carry_list.get(sender, []):
 		raw += float(l[1]) * market_f(int(l[0]))
-	var earned: float = raw * mill_mult() * money_mult()
+	var earned: float = raw * mill_mult() * money_mult() * (1.3 if _srv_buff(sender, "sell") else 1.0)
 	money += earned
+	for l in carry_list.get(sender, []):  # Marktsaettigung wie im Plort-Markt: viel von einer Sorte drueckt den Preis
+		var zz := int(l[0])
+		if zz > 0 and zz < market.size():
+			market[zz] = maxf(0.6, market[zz] - 0.006)
+	sync_market.rpc(market, market_hist)
 	_stat(sender, "holz", n)
 	prog_event("holz", float(n))
 	_set_carry_list(sender, [])
@@ -4214,6 +4266,7 @@ func req_sell() -> void:
 	else:
 		sold_fx.rpc_id(sender, earned)
 	_send_team(0, "%s hat %d Holz verkauft: +%s Geld" % [p.player_name, n, fmt(earned)])
+	saw_fx.rpc(mini(n, 8))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -4494,6 +4547,7 @@ func _server_tick(delta: float) -> void:
 	_track_money()
 	_fab_tick(delta)
 	_market_tick(delta)
+	_workers_tick(delta)
 	_ship_tick(delta)
 	monkey_acc += delta
 	while monkey_acc >= 0.05:
@@ -4825,7 +4879,11 @@ const PIECES := [
 	{"name": "Brunnen", "cost": 60, "lvl": 3, "r": 1.8},
 	{"name": "Baumhaus", "cost": 120, "lvl": 3, "r": 2.6},
 	{"name": "Gold-Statue", "cost": 250, "lvl": 3, "r": 1.0},
+	{"name": "Holzlager", "cost": 8, "lvl": 1, "r": 2.0},
 ]
+const RACK_T := 15        # Bauteil-Index des Holzlagers
+const RACK_CAP := 30      # Staemme pro gebautem Holzlager
+const MAIN_RACK_CAP := 40 # das Holzlager im Lager
 const BASE_LEVELS := [
 	{"name": "Huette", "radius": 30.0, "bonus": 0.0, "wood": 0, "money": 0.0},
 	{"name": "Festung", "radius": 50.0, "bonus": 0.10, "wood": 150, "money": 20000.0},
@@ -4840,7 +4898,7 @@ var station_nodes := {}
 var pieces := {}            # id -> {type, pos, rot, node}
 var next_piece := 1
 var piece_root: Node3D
-var wood_store := 0         # Holz in der Team-Truhe (1 Stamm = 1 Holz)
+var wood_store := 0         # Holz in der Holzlager (1 Stamm = 1 Holz)
 var base_level := 1
 var trophies: Array = []    # Boss-Nummern der gefaellten Bossbaeume
 var trophy_root: Node3D
@@ -4867,6 +4925,9 @@ func _piece_body(n: Node3D, size: Vector3, pos: Vector3, c: Color, collide: bool
 func _build_piece(type: int, n: Node3D, collide: bool) -> void:
 	var wood := Color(0.72, 0.5, 0.3)
 	var dark := Color(0.5, 0.33, 0.18)
+	if type == RACK_T:
+		_make_rack(n, collide)
+		return
 	match type:
 		0:  # Holzboden
 			for i in 4:
@@ -5050,7 +5111,7 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 		return
 	var cost: int = PIECES[type].cost
 	if wood_store < cost:
-		_tell(sender, "Zu wenig Holz in der Team-Truhe! %s kostet %d Holz (ihr habt %d)." % [PIECES[type].name, cost, wood_store])
+		_tell(sender, "Zu wenig Holz in der Holzlager! %s kostet %d Holz (ihr habt %d)." % [PIECES[type].name, cost, wood_store])
 		return
 	wood_store -= cost
 	add_piece.rpc(next_piece, type, Vector3(roundf(pos.x * 2.0) / 2.0, 0, roundf(pos.z * 2.0) / 2.0), snappedf(rot, PI / 4.0))
@@ -5069,6 +5130,8 @@ func add_piece(id: int, type: int, pos: Vector3, rot: float) -> void:
 	piece_root.add_child(n)
 	pieces[id] = {"type": type, "pos": n.position, "rot": rot, "node": n}
 	next_piece = maxi(next_piece, id + 1)
+	if type == RACK_T:
+		_fill_racks.call_deferred()
 	if in_game and local_player and local_player.global_position.distance_to(n.position) < 40.0:
 		play_sfx("buy", n.position, -4.0, 1.4)
 		chips(n.position + Vector3(0, 1, 0), Color(0.75, 0.55, 0.3), 12)
@@ -5092,6 +5155,7 @@ func remove_piece(id: int) -> void:
 	play_sfx("pop", p.pos, 0.0, 0.7)
 	p.node.queue_free()
 	pieces.erase(id)
+	_fill_racks.call_deferred()
 
 
 @rpc("authority", "call_local", "reliable")
@@ -5164,11 +5228,16 @@ func req_store() -> void:
 	var sender := _sender()
 	var p := _player(sender)
 	var n: int = carry.get(sender, 0)
-	if p == null or n <= 0 or _flat(p.global_position).distance_to(_flat(station_pos.truhe)) > 9.0:
+	if p == null or n <= 0 or not _near_rack(p.global_position, 9.0):
 		return
-	wood_store += n
-	_set_carry_list(sender, [])
-	_send_team(0, "%s hat %d Holz in die Team-Truhe gelegt." % [p.player_name, n])
+	var put := mini(n, wood_cap() - wood_store)
+	if put <= 0:
+		_tell(sender, "Alle Holzlager sind voll (%d / %d). Bau mit [B] ein neues Holzlager!" % [wood_store, wood_cap()])
+		return
+	wood_store += put
+	var lst: Array = carry_list.get(sender, []).duplicate()
+	_set_carry_list(sender, lst.slice(put))
+	_send_team(0, "%s hat %d Holz ins Holzlager gelegt (%d / %d)." % [p.player_name, put, wood_store, wood_cap()])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -5206,23 +5275,7 @@ func _update_base_visuals() -> void:
 	var st: Node3D = station_nodes.get("werkbank")
 	if st and st.has_node("lbl"):
 		st.get_node("lbl").text = "WERKBANK  (Basis: %s)\n[E] Basteln & Basis" % BASE_LEVELS[base_level - 1].name
-	var tr: Node3D = station_nodes.get("truhe")
-	if tr and tr.has_node("lbl"):
-		tr.get_node("lbl").text = "TEAM-TRUHE: %s Holz\n[E] Holz einlagern" % fmt(wood_store)
-	if tr and tr.has_node("holzberg"):  # Holzberg neben der Truhe
-		var hb: Node3D = tr.get_node("holzberg")
-		var want := mini(int(ceil(sqrt(float(wood_store)))), 12)
-		if hb.get_child_count() != want:
-			for c in hb.get_children():
-				c.queue_free()
-			for i in want:
-				var l := MeshInstance3D.new()
-				l.mesh = log_mesh
-				l.material_override = log_mat
-				l.rotation.x = PI / 2
-				l.position = Vector3((i % 3) * 0.52 - 0.5, 0.26 + (i / 3) * 0.46, 0)
-				l.scale = Vector3(1, 1.4, 1)
-				hb.add_child(l)
+	_fill_racks()
 
 
 # ---------------------------------------------------------------- Bau-Modus (lokal)
@@ -5232,7 +5285,7 @@ func toggle_build() -> void:
 	moving_station = ""
 	if build_mode:
 		open_overlay("")
-		notify_local("BAU-MODUS: Holz kommt aus der Team-Truhe. [B] beendet.")
+		notify_local("BAU-MODUS: Holz kommt aus der Holzlager. [B] beendet.")
 	_set_ghost("")
 
 
@@ -6331,7 +6384,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "pixel": 0, "show_fps": true, "keys": {}}
+var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0}
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
 var pixel_rect: ColorRect
@@ -6936,8 +6989,11 @@ func _shot() -> void:
 	if "--fp" in args and local_player:
 		local_player.toggle_view()
 	if "--inv" in args and in_game:
-		my_inv = {"kokos": 3, "melone": 1, "gold": 1, "juwel": 2}
-		stats = {"Adrian": {"holz": 1234, "baeume": 56, "boss": 70}, "Freund": {"holz": 800, "baeume": 30, "boss": 20}}
+		my_inv = {"kokos": 3, "melone": 1, "gold": 1, "juwel": 2, "fisch": 2, "banane": 4, "grillfisch": 1}
+		stats = {"Adrian": {"holz": 1234, "baeume": 56, "boss": 70}, "Freund": {"holz": 800, "baeume": 30, "boss": 20}, "Lena": {"holz": 420, "baeume": 15, "boss": 2}, "Tom": {"holz": 90, "baeume": 4, "boss": 0}}
+		for ar in args:
+			if ar.begins_with("--invtab="):
+				inv_tab = int(ar.substr(9))
 		open_overlay("inventar")
 	if "--shop" in args and in_game:
 		money = 5000
@@ -6965,9 +7021,14 @@ func _shot() -> void:
 	if "--forest" in args and local_player:  # mitten im Wald von Zone 1
 		local_player.position = CENTER + Vector3(0, 1, -50)
 		local_player.yaw = 0.4
-	if "--zone" in args and local_player:  # tiefer Wald (Zone 8)
-		sync_team([0.0, 0, 0, 0, 8, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
-		local_player.position = _polar(8, -PI / 2, 0.05) + Vector3(0, 1, 0)
+	var zarg := 8
+	for ar in args:
+		if ar.begins_with("--zone="):
+			zarg = int(ar.substr(7))
+	if ("--zone" in args or zarg != 8) and local_player:  # tiefer Wald (Zone 8 oder --zone=N)
+		sync_team([0.0, 0, 0, 0, zarg, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+		local_player.position = _polar(zarg, -PI / 2, 0.0) + Vector3(0, 1, 6)
+		local_player.pitch = 0.12
 		local_player.yaw = 0.0
 	if "--boss" in args and local_player:
 		var bp := CENTER + Vector3(0, 0, -55)
@@ -6979,6 +7040,40 @@ func _shot() -> void:
 		local_player.yaw = 0.0
 		local_player.pitch = 0.35
 		req_ping(bp + Vector3(0, 6, 0), "BOSS!")
+	if "--fritz" in args and local_player:
+		var ff := sloth.global_basis * Vector3(0, 0, -1)
+		local_player.position = sloth.global_position + ff * 3.6 + Vector3(0, 0.5, 0)
+		local_player.yaw = atan2(ff.x, ff.z)
+		local_player.pitch = -0.28
+	if "--saege" in args and local_player:
+		var mp: Vector3 = station_pos.muehle
+		local_player.position = mp + Vector3(1.5, 1, -8)
+		local_player.yaw = PI + 0.2
+		local_player.pitch = -0.12
+		get_tree().create_timer(1.6).timeout.connect(func(): saw_fx(6))
+	if "--trupp" in args and local_player:  # Helfer im Wald
+		sync_team([1000.0, 25, 0, 0, 2, 0, false, 4, 0.0, [4, 3, 2, 1, 0, 0, 0, 0]], "")
+		for i in 150:
+			_workers_tick(0.1)
+		var w: Dictionary = workers[0]
+		for ww in workers:
+			if int(ww.state) == 2:
+				w = ww
+		for i in 30:
+			_workers_visual(0.5)
+		var away: Vector3 = (CENTER - _flat(w.pos)).normalized()
+		local_player.position = w.pos + away * 5.0 + Vector3(0, 1, 0)
+		local_player.yaw = atan2(away.x, away.z)
+		local_player.pitch = -0.15
+	if "--lager" in args and local_player:  # Holzlager: Hauptlager + zwei gebaute
+		var tp: Vector3 = station_pos.truhe
+		add_piece(901, RACK_T, tp + Vector3(5, 0, 4), 0.3)
+		add_piece(902, RACK_T, tp + Vector3(-5, 0, 4), -0.3)
+		wood_store = 62
+		_fill_racks()
+		local_player.position = tp + Vector3(0, 1, 13)
+		local_player.yaw = 0.0
+		local_player.pitch = -0.25
 	if "--base" in args and local_player:  # gebaute Team-Basis auf einer Lichtung
 		var c := CENTER + Vector3(0, 0, -46)
 		for i in t_pos.size():
@@ -7036,10 +7131,9 @@ func _shot() -> void:
 		local_player.yaw = -0.3
 		local_player.pitch = -0.25
 		if "--menu2" in args:
-			open_overlay("teich")
+			fish_start()
 			fish_state = "bite"
 			fish_t = 99.0
-			_fill_overlay()
 	if "--papagei" in args and local_player:
 		prog.papagei = 3
 		local_player.position = SPAWN + Vector3(0, 0.5, -20)
@@ -7075,6 +7169,16 @@ func _shot() -> void:
 	if "--werkbank" in args and in_game:
 		sync_team([5e4, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 180, 1, [0]], "")
 		open_overlay("werkbank")
+	if "--tafel" in args and local_player:
+		sync_team([5e4, 12, 8, 6, 5, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 180, 1, [0]], "")
+		for k in 12:
+			market_acc = 50.0
+			_market_tick(0.0)
+		_update_price_board()
+		var tz: Vector3 = price_title.global_transform.basis.z
+		local_player.position = price_title.global_position + tz * 6.0 + Vector3(0, -3.6, 0)
+		local_player.yaw = atan2(tz.x, tz.z)
+		local_player.pitch = 0.12
 	if "--markt" in args and in_game:
 		sync_team([5e4, 12, 8, 6, 5, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 180, 1, [0]], "")
 		for k in 12:
@@ -7092,26 +7196,7 @@ func _shot() -> void:
 
 ## Bis zu 4 Figuren je Helfer-Art stehen an Holzklotzen rund um die Huette und hacken.
 func _update_helper_visuals() -> void:
-	if helper_root == null:
-		return
-	var want := []
-	for i in HELPERS.size():
-		want.append(mini(int(helpers[i]), 4))
-	if want == helper_shown:
-		return
-	helper_shown = want
-	for n in helper_root.get_children():
-		n.queue_free()
-	helper_nodes.clear()
-	for i in HELPERS.size():
-		for j in int(want[i]):
-			var spot := Vector3(-12.5 - (i / 4) * 10.5 + j * 2.4, 0, -3.5 + (i % 4) * 2.6)  # Reihen neben der Huette
-			var stump := _mesh(_cyl(0.35, 0.4, 0.5, 10), spot + Vector3(0, 0.25, -0.8), Color(0.6, 0.4, 0.2), helper_root)
-			stump.name = "stump"
-			var h := _make_helper(i)
-			h.position = spot
-			helper_root.add_child(h)
-			helper_nodes.append({"node": h, "arm": h.get_node_or_null("arm"), "t": randf() * TAU})
+	pass  # v15: Helfer arbeiten jetzt draussen im Wald (siehe Holzfaeller-Trupp unten)
 
 
 func _make_helper(kind: int) -> Node3D:
@@ -7366,7 +7451,14 @@ func _combo_tick(delta: float) -> void:
 
 
 ## Inventar-Teil: Tagesaufgaben + Sammelbuch
-func _fill_prog(parent: Node) -> void:
+func _fill_prog(parent: Node, part := "") -> void:
+	if part != "buch":
+		_fill_quests(parent)
+	if part != "aufgaben":
+		_fill_book(parent)
+
+
+func _fill_quests(parent: Node) -> void:
 	_lbl(parent, 20, Color(1, 0.85, 0.3)).text = "Tagesaufgaben   (Serie: %d Tage)" % int(prog.get("streak", 0))
 	var qs: Array = prog.get("quests", [])
 	for i in qs.size():
@@ -7388,6 +7480,9 @@ func _fill_prog(parent: Node) -> void:
 			var idx := i
 			var b := _btn(r, "Abholen %s" % fmt(float(q.reward)), q.have >= q.goal, func(): req_claim_quest.rpc_id(1, idx))
 			b.theme_type_variation = "SmallButton"
+
+
+func _fill_book(parent: Node) -> void:
 	var entries := book_entries()
 	_lbl(parent, 20, Color(1, 0.85, 0.3)).text = "Sammelbuch  %d / %d   (+%d%% Geld fuer immer)" % [prog.get("book", {}).size(), entries.size(), prog.get("book", {}).size() * 2]
 	var grid := GridContainer.new()
@@ -7709,7 +7804,7 @@ func _parrot_visuals(delta: float) -> void:
 		if not parrots.has(peer):
 			var n := Node3D.new()
 			add_child(n)
-			n.scale = Vector3.ONE * 1.6
+			n.scale = Vector3.ONE * 1.05
 			var body := MeshInstance3D.new()
 			body.mesh = glb_mesh("res://models/papagei.glb", "Papagei")  # art/papagei.py
 			n.add_child(body)
@@ -7733,7 +7828,7 @@ func _parrot_visuals(delta: float) -> void:
 		var pa: Dictionary = parrots[peer]
 		var n: Node3D = pa.node
 		var yaw: float = pl.yaw
-		var shoulder: Vector3 = pl.global_position + Vector3(0, 1.55, 0) + Vector3(cos(yaw), 0, -sin(yaw)) * 0.5
+		var shoulder: Vector3 = pl.global_position + Vector3(0, 1.42, 0) + Vector3(cos(yaw), 0, -sin(yaw)) * 0.32 + Vector3(sin(yaw), 0, cos(yaw)) * 0.06
 		var target := shoulder
 		var flying := false
 		if pa.fly_to != Vector3.INF:
@@ -7748,11 +7843,15 @@ func _parrot_visuals(delta: float) -> void:
 		var k := clampf(delta * (9.0 if flying else 20.0), 0.0, 1.0)
 		var prev := n.global_position
 		n.global_position = n.global_position.lerp(target, k)
+		if not flying and n.global_position.distance_to(shoulder) < 1.5:
+			n.global_position = shoulder  # sitzt fest auf der Schulter, kein Hinterherschweben beim Rennen/Springen
+		# in der Ego-Sicht den eigenen Papagei nur beim Fliegen zeigen (sonst klebt er im Bild)
+		n.visible = flying or not (pl == local_player and pl.first_person)
 		var mv := n.global_position - prev
 		if flying and Vector2(mv.x, mv.z).length() > 0.01:
 			n.rotation.y = atan2(-mv.x, -mv.z)
 		elif not flying:
-			n.rotation.y = lerp_angle(n.rotation.y, yaw, k)
+			n.rotation.y = yaw
 		var flap := sin(Time.get_ticks_msec() * (0.045 if flying else 0.004)) * (1.1 if flying else 0.12)
 		pa.wl.rotation.y = 0.0
 		pa.wl.rotation.z = -flap
@@ -7782,7 +7881,7 @@ var fish_last := {}    # Host: peer -> ms
 func _build_teich(camp: Node3D) -> void:
 	var st := _station("teich", camp)
 	_dress(st, "Teich", [], "res://models/teich.glb")  # art/teich.py
-	var l := _label("ANGELTEICH\n[E] Angeln", Vector3(0, 3.2, 0), st, 80)
+	var l := _label("ANGELTEICH\n[E] Angel auswerfen", Vector3(0, 3.2, 0), st, 80)
 	l.name = "lbl"
 
 
@@ -7818,23 +7917,129 @@ func _fill_teich() -> void:
 	b.add_theme_constant_override("icon_max_width", 48)
 
 
+## v15: Angeln direkt in der Welt - Rute in der Hand, Pose auf dem Wasser, bei "!" klicken
+var fish_rod: Node3D
+var fish_line: MeshInstance3D
+var fish_bob: MeshInstance3D
+var fish_spot := Vector3.ZERO
+var fish_mark: Label3D
+
+
+func fish_start() -> void:
+	if local_player == null or fish_state != "":
+		return
+	var tp: Vector3 = station_pos.teich
+	fish_spot = tp + Vector3(randf_range(-2.2, 2.2), 0.14, randf_range(-2.5, 0.8))
+	if fish_rod == null:
+		fish_rod = Node3D.new()
+		add_child(fish_rod)
+		var pole := _mesh(_cyl(0.025, 0.05, 2.4, 6), Vector3(0, 1.2, 0), Color(0.35, 0.22, 0.1), fish_rod)
+		pole.name = "pole"
+		_mesh(_cyl(0.09, 0.09, 0.08, 10), Vector3(0.06, 0.35, 0), Color(0.6, 0.6, 0.65), fish_rod).rotation.z = PI / 2
+		fish_line = MeshInstance3D.new()
+		var lm := BoxMesh.new()
+		lm.size = Vector3(0.015, 0.015, 1.0)
+		fish_line.mesh = lm
+		fish_line.material_override = _mat(Color(0.95, 0.95, 0.9))
+		add_child(fish_line)
+		fish_bob = _mesh(_sphere(0.13), Vector3.ZERO, Color(0.95, 0.2, 0.15), self)
+		_mesh(_sphere(0.09), Vector3(0, 0.1, 0), Color.WHITE, fish_bob)
+		fish_mark = Label3D.new()
+		fish_mark.text = "!"
+		fish_mark.font = font_bold
+		fish_mark.font_size = 160
+		fish_mark.outline_size = 24
+		fish_mark.modulate = Color(1, 0.3, 0.2)
+		fish_mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		fish_mark.no_depth_test = true
+		add_child(fish_mark)
+	fish_rod.visible = true
+	fish_line.visible = true
+	fish_bob.visible = true
+	fish_mark.visible = false
+	fish_state = "cast"
+	fish_t = 0.6
+	play_sfx("pop", fish_spot, -4.0, 0.6)
+	fish_msg = ""
+
+
+func fish_stop(msg: String) -> void:
+	fish_state = ""
+	if fish_rod:
+		fish_rod.visible = false
+		fish_line.visible = false
+		fish_bob.visible = false
+		fish_mark.visible = false
+	if msg != "":
+		notify_local(msg)
+
+
+## Linksklick oder [E] waehrend des Angelns
+func fish_pull() -> void:
+	match fish_state:
+		"cast", "wait":
+			fish_stop("Zu frueh gezogen! Der Fisch ist weg. Warte auf das rote !")
+		"bite":
+			req_fish.rpc_id(1)
+			chips(fish_bob.global_position, Color(0.6, 0.85, 1.0), 18)
+			play_sfx("pop", fish_bob.global_position, 0.0, 1.4)
+			_fish_jump(fish_bob.global_position)
+			fish_stop("")
+
+
+func _fish_jump(from: Vector3) -> void:
+	var f := _mesh(_sphere(0.22, 0.6), from, Color(0.95, 0.7, 0.25), self)
+	var to := local_player.global_position + Vector3(0, 1.3, 0)
+	var tw := f.create_tween()
+	tw.tween_method(func(v: float):
+		f.global_position = from.lerp(to, v) + Vector3(0, sin(v * PI) * 3.0, 0)
+		f.rotation.z = v * TAU * 2.0, 0.0, 1.0, 0.7)
+	tw.tween_callback(f.queue_free)
+
+
 func _fish_tick(delta: float) -> void:
-	if fish_state == "":
+	if fish_state == "" or local_player == null:
 		return
-	if overlay_kind != "teich":
-		fish_state = ""
+	if local_player.global_position.distance_to(fish_spot) > 12.0:
+		fish_stop("Angel eingeholt.")
 		return
+	# Rute rechts vor dem Spieler, Schnur von der Spitze zur Pose
+	var yaw: float = local_player.yaw
+	var right := Vector3(cos(yaw), 0, -sin(yaw))
+	var fwd := Vector3(-sin(yaw), 0, -cos(yaw))
+	fish_rod.global_position = local_player.global_position + right * 0.45 + fwd * 0.3 + Vector3(0, 0.9, 0)
+	fish_rod.rotation = Vector3(-0.9, yaw, 0)
+	var tip: Vector3 = fish_rod.to_global(Vector3(0, 2.4, 0))
+	var t := Time.get_ticks_msec() / 1000.0
+	var bob := fish_spot + Vector3(0, sin(t * 2.0) * 0.03, 0)
 	fish_t -= delta
-	if fish_t > 0.0:
-		return
-	if fish_state == "wait":
-		fish_state = "bite"
-		fish_t = 0.9  # so lange hat man Zeit zum Ziehen
-		play_sfx("alarm", null, -4.0, 1.6)
-	else:
-		fish_state = ""
-		fish_msg = "Zu langsam! Er hat den Koeder geklaut."
-	_fill_overlay()
+	match fish_state:
+		"cast":  # Pose fliegt im Bogen ins Wasser
+			var k := 1.0 - clampf(fish_t / 0.6, 0.0, 1.0)
+			bob = tip.lerp(fish_spot, k) + Vector3(0, sin(k * PI) * 1.5, 0)
+			if fish_t <= 0.0:
+				chips(fish_spot, Color(0.6, 0.85, 1.0), 6)
+				fish_state = "wait"
+				fish_t = randf_range(2.5, 7.0)
+		"wait":
+			if fish_t <= 0.0:
+				fish_state = "bite"
+				fish_t = 0.9 + 0.1 * u("angel") if UPGRADES.has("angel") else 0.9
+				play_sfx("alarm", fish_spot, -2.0, 1.6)
+				chips(fish_spot, Color(0.6, 0.85, 1.0), 10)
+		"bite":  # Pose wird unter Wasser gezogen
+			bob = fish_spot + Vector3(0, -0.12 + sin(t * 30.0) * 0.06, 0)
+			if fish_t <= 0.0:
+				fish_stop("Zu langsam! Er hat den Koeder geklaut.")
+				return
+	fish_bob.global_position = bob
+	fish_mark.visible = fish_state == "bite"
+	fish_mark.global_position = local_player.global_position + Vector3(0, 3.0, 0)
+	var mid := (tip + bob) / 2.0
+	fish_line.global_position = mid
+	if tip.distance_to(bob) > 0.05:
+		fish_line.look_at(bob, Vector3.UP if absf((bob - tip).normalized().y) < 0.99 else Vector3.RIGHT)
+	fish_line.scale = Vector3(1, 1, tip.distance_to(bob))
 
 
 func fish_roll(night: bool) -> String:
@@ -8207,3 +8412,648 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 		pa.AffeArmR.rotation = Vector3(sw * 1.1, 0, 0.15)
 	pa.AffeSchwanz.rotation.y = sin(t * 0.7) * 0.6
 	pa.AffeKopf.rotation = Vector3(sin(t * 2.0) * 0.06, sin(t * 0.37) * 0.35, 0)
+
+
+# ---------------------------------------------------------------- v15: Schnellleiste (Tasten 1-5 essen statt Menue)
+
+var hotbar_slots := []   # [{panel, icon, count, timer, key}]
+
+
+func _build_hotbar() -> void:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 6)
+	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	bar.offset_top = -86
+	bar.offset_bottom = -10
+	bar.offset_left = -200
+	bar.offset_right = 200
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.add_child(bar)
+	hotbar_slots.clear()
+	for i in HOTBAR.size():
+		var pc := PanelContainer.new()
+		pc.add_theme_stylebox_override("panel", ui_sb("hud", Vector4(24, 24, 24, 24), Vector4(8, 8, 8, 8)))
+		pc.custom_minimum_size = Vector2(72, 72)
+		pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pc.tooltip_text = ITEMS[HOTBAR[i]].name
+		bar.add_child(pc)
+		var ic := TextureRect.new()
+		ic.texture = icon_tex("item_" + HOTBAR[i])
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pc.add_child(ic)
+		var timer := ProgressBar.new()  # Buff-Restzeit als Balken unten
+		timer.show_percentage = false
+		timer.max_value = 1.0
+		timer.custom_minimum_size = Vector2(0, 8)
+		timer.size_flags_vertical = Control.SIZE_SHRINK_END
+		timer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_bar_fill(timer, "fill_green")
+		pc.add_child(timer)
+		var key := _lbl(pc, 15, Color(1, 0.9, 0.5))
+		key.text = str(i + 1)
+		key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		key.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		var cnt := _lbl(pc, 18)
+		cnt.size_flags_horizontal = Control.SIZE_SHRINK_END
+		cnt.size_flags_vertical = Control.SIZE_SHRINK_END
+		cnt.add_theme_constant_override("outline_size", 6)
+		cnt.add_theme_color_override("font_outline_color", Color(0.15, 0.08, 0.03))
+		hotbar_slots.append({"panel": pc, "icon": ic, "count": cnt, "timer": timer})
+
+
+func _update_hotbar() -> void:
+	var buff_of := {"kokos": "speed", "melone": "power", "banane": "monkey", "grillfisch": "sell"}
+	var full := {"kokos": 60.0, "melone": 60.0, "banane": 90.0, "grillfisch": 90.0}
+	for i in hotbar_slots.size():
+		var it: String = HOTBAR[i]
+		var sl: Dictionary = hotbar_slots[i]
+		var n: int = my_inv.get(it, 0)
+		sl.count.text = "x%d" % n if n > 0 else ""
+		sl.icon.modulate = Color.WHITE if n > 0 else Color(0.35, 0.35, 0.35, 0.7)
+		var left := 0.0
+		if buff_of.has(it):
+			left = maxf(0.0, (float(my_buffs.get(buff_of[it], 0)) - Time.get_ticks_msec()) / 1000.0) / (full[it] * (1.0 + 0.15 * u("fruchtzeit")))
+		elif it == "gold":
+			left = double_until / 60.0
+		sl.timer.value = clampf(left, 0.0, 1.0)
+		sl.timer.visible = left > 0.0
+
+
+func _hotbar_input(event: InputEvent) -> bool:
+	for i in HOTBAR.size():
+		if event.is_action_pressed("item%d" % (i + 1)):
+			var it: String = HOTBAR[i]
+			if int(my_inv.get(it, 0)) <= 0:
+				notify_local("Keine %s dabei." % ITEMS[it].name)
+				return true
+			req_item.rpc_id(1, it, "use")
+			play_sfx("pop", null, -2.0, 0.7)
+			if local_player:
+				float_text(local_player.global_position + Vector3(0, 2.4, 0), "Mampf! " + ITEMS[it].name, ITEMS[it].color)
+			var pc: Control = hotbar_slots[i].panel
+			pc.pivot_offset = pc.size / 2.0
+			var tw := pc.create_tween()
+			tw.tween_property(pc, "scale", Vector2(1.25, 1.25), 0.07)
+			tw.tween_property(pc, "scale", Vector2.ONE, 0.15)
+			return true
+	return false
+
+
+# ---------------------------------------------------------------- v15: Inventar mit Reitern (Rucksack / Aufgaben / Sammelbuch / Rangliste)
+
+const INV_TABS := ["Rucksack", "Aufgaben", "Sammelbuch", "Rangliste"]
+
+
+func _fill_inventar() -> void:
+	overlay_title.text = INV_TABS[inv_tab].to_upper()
+	var tabs := _row(overlay_body)
+	for i in INV_TABS.size():
+		var tb := _btn(tabs, INV_TABS[i], true, func():
+			inv_tab = i
+			_fill_overlay())
+		tb.custom_minimum_size = Vector2(150, 46)
+		tb.theme_type_variation = "TabButton"
+		if i == inv_tab:
+			tb.add_theme_stylebox_override("normal", ui_sb("tab_on", Vector4(18, 9, 18, 15), Vector4(18, 6, 18, 14)))
+	match inv_tab:
+		0:
+			_fill_rucksack()
+		1:
+			_fill_prog(overlay_body, "aufgaben")
+		2:
+			_fill_prog(overlay_body, "buch")
+		3:
+			_fill_rangliste()
+	_lbl(overlay_body, 14, Color(0.85, 0.8, 0.65)).text = "[Tab] Inventar   [L] Rangliste   [1-5] Essen"
+
+
+func _fill_rucksack() -> void:
+	var me := _my_id()
+	var head := _card(overlay_body)
+	var hr := _row(head)
+	var bi := TextureRect.new()
+	bi.texture = load("res://ui/bag.png")
+	bi.custom_minimum_size = Vector2(40, 40)
+	bi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bi.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hr.add_child(bi)
+	_lbl(hr, 18, INK).text = "Holz im Rucksack: %d / %d   (Wert jetzt: %s)" % [carry.get(me, 0), bag_cap(), fmt(float(carry_val.get(me, 0.0)) * mill_mult() * money_mult())]
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	overlay_body.add_child(grid)
+	var any := false
+	var near_fire := local_player != null and local_player.global_position.distance_to(FIRE_POS) < 8.0
+	for key in ITEMS:
+		var n: int = my_inv.get(key, 0)
+		if n <= 0:
+			continue
+		any = true
+		var card := _card(grid)
+		card.custom_minimum_size = Vector2(270, 0)
+		var v := VBoxContainer.new()
+		card.add_child(v)
+		var top := _row(v)
+		var ic := TextureRect.new()
+		ic.texture = icon_tex("item_" + key)
+		ic.custom_minimum_size = Vector2(56, 56)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		top.add_child(ic)
+		var tl := _lbl(top, 18, INK)
+		tl.text = "%s  x%d" % [ITEMS[key].name, n]
+		var hk := HOTBAR.find(key)
+		var d := _lbl(v, 14, INK)
+		d.text = (ITEMS[key].use + ("   [Taste %d]" % (hk + 1) if hk >= 0 else "")) if ITEMS[key].use != "" else ("Am Lagerfeuer grillen -> Grillfisch" if key == "fisch" else "Wertvoll zum Verkaufen")
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.custom_minimum_size = Vector2(240, 0)
+		var br := _row(v)
+		if ITEMS[key].use != "":
+			_btn(br, "Essen", true, func(): req_item.rpc_id(1, key, "use")).theme_type_variation = "SmallButton"
+		if key == "fisch":
+			var gb := _btn(br, "Grillen" if near_fire else "Grillen (am Feuer)", near_fire, func(): req_item.rpc_id(1, key, "cook"))
+			gb.theme_type_variation = "SmallButton"
+		_btn(br, "Verkaufen %s" % fmt(item_value(key)), true, func(): req_item.rpc_id(1, key, "sell")).theme_type_variation = "SmallButton"
+	if not any:
+		_lbl(overlay_body, 16, Color(0.9, 0.85, 0.7)).text = "Noch leer. Fruechte fallen aus Baumkronen, Affen und Tempeln. Fische gibt es am Angelteich."
+
+
+func _fill_rangliste() -> void:
+	var names := stats.keys()
+	names.sort_custom(func(a, b): return stats[a].get("holz", 0) > stats[b].get("holz", 0))
+	if names.is_empty():
+		_lbl(overlay_body, 16).text = "Noch niemand. Verkauft Holz an der Saegemuehle!"
+	var medal := [Color(1, 0.8, 0.2), Color(0.8, 0.82, 0.88), Color(0.8, 0.5, 0.25)]
+	for i in mini(names.size(), 10):
+		var st: Dictionary = stats[names[i]]
+		var card := _card(overlay_body, "card" if i < 3 else "card_off")
+		card.custom_minimum_size = Vector2(620, 0)
+		var r := _row(card)
+		var pl := _lbl(r, 30, medal[i] if i < 3 else INK)
+		pl.text = "#%d" % (i + 1)
+		pl.custom_minimum_size = Vector2(70, 0)
+		pl.add_theme_constant_override("outline_size", 8 if i < 3 else 0)
+		pl.add_theme_color_override("font_outline_color", Color(0.3, 0.18, 0.08))
+		var nl := _lbl(r, 22, INK)
+		nl.text = names[i] + ("  (du)" if names[i] == my_name else "")
+		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_lbl(r, 16, INK).text = "%s Holz\n%d Baeume   %d Boss-Treffer" % [fmt(st.get("holz", 0)), int(st.get("baeume", 0)), int(st.get("boss", 0))]
+
+
+# ---------------------------------------------------------------- v15: Holzpreis-Tafel an der Saegemuehle (wie der Plort-Markt)
+
+var price_rows := []     # [{log, name, price, trend}]
+var price_title: Label3D
+var price_acc := 0.0
+
+
+func _build_price_board(st: Node3D) -> void:
+	var bd := Node3D.new()
+	bd.position = Vector3(-10.0, 0, -1.5)
+	bd.rotation.y = -0.35  # Schrift schaut zum Lager (-Z)
+	st.add_child(bd)
+	var wood := Color(0.4, 0.25, 0.13)
+	for x in [-3.5, 3.5]:
+		_box(Vector3(0.35, 5.6, 0.35), Vector3(x, 2.8, 0), wood, bd)
+	_box(Vector3(7.2, 4.3, 0.18), Vector3(0, 3.25, 0), Color(0.16, 0.12, 0.09), bd, false)   # Tafel
+	_box(Vector3(7.5, 0.3, 0.3), Vector3(0, 5.5, 0), wood, bd, false)
+	_box(Vector3(7.5, 0.3, 0.3), Vector3(0, 1.05, 0), wood, bd, false)
+	_box(Vector3(7.5, 0.12, 0.45), Vector3(0, 5.72, 0), Color(0.85, 0.25, 0.2), bd, false)  # Daechlein
+	price_title = Label3D.new()
+	price_title.font = font_bold
+	price_title.font_size = 64
+	price_title.pixel_size = 0.008
+	price_title.outline_size = 12
+	price_title.modulate = Color(1, 0.82, 0.3)
+	price_title.text = "HOLZPREISE"
+	price_title.position = Vector3(0, 4.95, -0.12)
+	price_title.rotation.y = PI
+	bd.add_child(price_title)
+	price_rows.clear()
+	for i in 8:
+		var y := 4.45 - i * 0.44
+		var lg := MeshInstance3D.new()
+		lg.mesh = log_mesh
+		lg.rotation.z = PI / 2
+		lg.scale = Vector3(0.55, 0.5, 0.55)
+		lg.position = Vector3(3.05, y, -0.2)
+		bd.add_child(lg)
+		var row := {"log": lg}
+		for f in [["name", 2.65, HORIZONTAL_ALIGNMENT_LEFT], ["price", -1.5, HORIZONTAL_ALIGNMENT_RIGHT], ["trend", -3.2, HORIZONTAL_ALIGNMENT_RIGHT]]:
+			var l := Label3D.new()
+			l.font = font_bold
+			l.font_size = 40
+			l.pixel_size = 0.009
+			l.outline_size = 8
+			l.horizontal_alignment = f[2]
+			l.position = Vector3(f[1], y, -0.12)
+			l.rotation.y = PI
+			bd.add_child(l)
+			row[f[0]] = l
+		price_rows.append(row)
+	_update_price_board()
+
+
+func _update_price_board() -> void:
+	if price_rows.is_empty():
+		return
+	var z0 := maxi(1, unlocked_zone - 7)
+	for i in price_rows.size():
+		var row: Dictionary = price_rows[i]
+		var z := z0 + i
+		var show := z <= unlocked_zone
+		for k in row:
+			row[k].visible = show
+		if not show:
+			continue
+		if int(row.log.get_meta("z", -1)) != z:
+			row.log.set_meta("z", z)
+			row.log.material_override = _mat(ZONES[z].bark)
+		var per := zone_value(z) * market_f(z) * mill_mult() * money_mult()
+		row.name.text = ZONES[z].wood
+		row.price.text = fmt(per)
+		var h: Array = market_hist[z] if z < market_hist.size() else [1.0]
+		var prev: float = float(h[h.size() - 2]) if h.size() >= 2 else 1.0
+		var ch := (market_f(z) / maxf(prev, 0.01) - 1.0) * 100.0
+		row.trend.text = ("+%d%%" % roundi(ch)) if ch >= 0.5 else (("%d%%" % roundi(ch)) if ch <= -0.5 else "=")
+		row.trend.modulate = Color(0.45, 1, 0.4) if ch >= 0.5 else (Color(1, 0.4, 0.35) if ch <= -0.5 else Color(0.85, 0.85, 0.8))
+		row.price.modulate = Color(1, 0.95, 0.75) if market_f(z) < 1.3 else Color(1, 0.75, 0.25)
+
+
+# ---------------------------------------------------------------- v15: Holzlager wie in The Forest (bau- und verschiebbar)
+
+func wood_cap() -> int:
+	var n := 0
+	for id in pieces:
+		if int(pieces[id].type) == RACK_T:
+			n += 1
+	return MAIN_RACK_CAP + RACK_CAP * n
+
+
+func _near_rack(p: Vector3, d: float) -> bool:
+	if _flat(p).distance_to(_flat(station_pos.truhe)) < d:
+		return true
+	for id in pieces:
+		if int(pieces[id].type) == RACK_T and _flat(p).distance_to(_flat(pieces[id].pos)) < d * 0.6:
+			return true
+	return false
+
+
+func _make_rack(n: Node3D, collide: bool) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = glb_mesh("res://models/holzlager.glb", "Holzlager")  # art/holzlager.py
+	n.add_child(mi)
+	if collide:
+		var sb := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var bx := BoxShape3D.new()
+		bx.size = Vector3(3.8, 2.2, 2.1)
+		cs.shape = bx
+		cs.position.y = 1.1
+		sb.add_child(cs)
+		n.add_child(sb)
+	var logs := Node3D.new()
+	logs.name = "rack_logs"
+	n.add_child(logs)
+	var lb := Label3D.new()
+	lb.name = "rack_lbl"
+	lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lb.font = font_bold
+	lb.font_size = 44
+	lb.outline_size = 10
+	lb.position = Vector3(0, 3.3, 0)
+	n.add_child(lb)
+
+
+## Staemme sichtbar in die Lager stapeln (Hauptlager zuerst, dann die gebauten)
+func _fill_racks() -> void:
+	var racks := []
+	var tr: Node3D = station_nodes.get("truhe")
+	if tr:
+		racks.append([tr, MAIN_RACK_CAP])
+	for id in pieces:
+		if int(pieces[id].type) == RACK_T and is_instance_valid(pieces[id].get("node")):
+			racks.append([pieces[id].node, RACK_CAP])
+	var left := wood_store
+	for r in racks:
+		var node: Node3D = r[0]
+		var cap: int = r[1]
+		var have := mini(left, cap)
+		left -= have
+		var lb := node.get_node_or_null("rack_lbl") as Label3D
+		if lb:
+			lb.text = "HOLZLAGER  %d / %d" % [have, cap]
+			lb.modulate = Color(1, 0.55, 0.4) if have >= cap else Color(1, 0.92, 0.7)
+		var lg := node.get_node_or_null("rack_logs") as Node3D
+		if lg == null:
+			continue
+		var want := int(ceil(25.0 * have / float(cap)))  # max. 25 sichtbare Staemme (5 Lagen)
+		if lg.get_child_count() == want:
+			continue
+		for c in lg.get_children():
+			c.queue_free()
+		for i in want:
+			var layer := i / 5
+			var k := i % 5
+			var l := MeshInstance3D.new()
+			l.mesh = log_mesh
+			l.material_override = log_mat
+			l.rotation.z = PI / 2
+			l.rotation.x = randf_range(-0.03, 0.03)
+			l.scale = Vector3(1, 2.0, 1)
+			l.position = Vector3(randf_range(-0.08, 0.08), 0.55 + layer * 0.36, -0.72 + k * 0.36 + (0.18 if layer % 2 else 0.0))
+			lg.add_child(l)
+
+
+# ---------------------------------------------------------------- v15: Saegewerk-Animation beim Verkaufen
+
+## Alle: Staemme rollen ueber das Band durch die Kreissaege und kommen als Bretter raus
+@rpc("authority", "call_local", "reliable")
+func saw_fx(n: int) -> void:
+	var st: Node3D = station_nodes.get("muehle")
+	if st == null or local_player == null or local_player.global_position.distance_to(st.global_position) > 60.0:
+		return
+	saw_busy = 1.2 + n * 0.45
+	var plank := BoxMesh.new()
+	plank.size = Vector3(1.3, 0.1, 0.45)
+	var plank_mat := _mat(Color(0.88, 0.68, 0.42))
+	for i in n:
+		var l := MeshInstance3D.new()
+		l.mesh = log_mesh
+		l.material_override = log_mat
+		l.rotation = Vector3(0, 0, PI / 2)
+		l.scale = Vector3(1, 0.8, 1)
+		st.add_child(l)
+		l.position = Vector3(-6.0, 1.42, -0.6)
+		var tw := l.create_tween()
+		tw.tween_interval(i * 0.45)
+		tw.tween_property(l, "position:x", -0.5, 0.9)
+		tw.tween_callback(func():
+			play_sfx("chop", st.to_global(Vector3(0, 1.5, -0.6)), -4.0, 1.6)
+			chips(st.to_global(Vector3(0, 1.4, -0.6)), Color(0.95, 0.8, 0.55), 10)
+			l.mesh = plank
+			l.rotation = Vector3.ZERO
+			l.scale = Vector3.ONE
+			l.material_override = plank_mat)
+		tw.tween_property(l, "position:x", 5.6, 1.0)
+		tw.tween_property(l, "position:y", 0.9, 0.2)
+		tw.tween_callback(l.queue_free)
+
+
+# ---------------------------------------------------------------- v15: Holzfaeller-Trupp - Helfer faellen echte Baeume und tragen das Holz
+
+const WORKER_MAX := 8
+const WORKER_SPEED := 4.5
+const WORKER_CHOP := 6.0      # Sekunden pro Baum
+const WORKER_REGROW := 240.0  # Helfer pflanzen nach: der Baum waechst nach 4 Minuten nach
+var workers := []             # Host: [{kind, pos, yaw, state, tree, t, sector}]
+var worker_vis := []          # Alle: [{node, arm, log, pos, yaw, state, kind, t}]
+var worker_sync_acc := 0.0
+
+
+func _worker_kinds() -> Array:
+	var kinds := []
+	for i in range(HELPERS.size() - 1, -1, -1):  # die besten Helfer zuerst
+		for j in mini(int(helpers[i]), WORKER_MAX - kinds.size()):
+			kinds.append(i)
+	return kinds
+
+
+## Naechster lebender Baum aus den offenen Zonen in der Naehe eines Punkts
+func _worker_find_tree(near: Vector3) -> int:
+	var c := Vector2i(floori(near.x / CHUNK), floori(near.z / CHUNK))
+	var best := -1
+	var bd := 1e9
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
+				if t_state[i] != 0 or t_zone[i] < 1 or t_zone[i] > unlocked_zone:
+					continue
+				var d := Vector2(t_pos[i].x - near.x, t_pos[i].y - near.z).length()
+				if d < bd:
+					bd = d
+					best = i
+	return best
+
+
+## Host: einfache Zustandsmaschine pro Helfer, Ergebnis geht per RPC an alle
+func _workers_tick(delta: float) -> void:
+	if not multiplayer.is_server() or not in_game:
+		return
+	var kinds := _worker_kinds()
+	while workers.size() > kinds.size():
+		workers.pop_back()
+	var mill: Vector3 = _flat(station_pos.muehle) + Vector3(0, 0, -2.5)
+	for k in kinds.size():
+		if k >= workers.size():
+			workers.append({"kind": kinds[k], "pos": mill + Vector3(randf_range(-3, 3), 0, randf_range(-3, 0)), "yaw": 0.0, "state": 0, "tree": -1, "t": 0.0, "sector": k * TAU / WORKER_MAX + 0.4})
+		var w: Dictionary = workers[k]
+		w.kind = kinds[k]
+		match int(w.state):
+			0:  # Baum suchen
+				var a: float = w.sector + randf_range(-0.25, 0.25)
+				var ring := lerpf(ZR[0] + 4.0, ZR[mini(unlocked_zone, 2)] - 4.0, randf() * 0.4)
+				w.tree = _worker_find_tree(CENTER + Vector3(cos(a) * ring, 0, sin(a) * ring))
+				w.state = 1 if w.tree >= 0 else 0
+			1:  # hinlaufen
+				if t_state[w.tree] != 0:
+					w.state = 0
+					continue
+				var goal: Vector3 = tree_pos(w.tree) + (_flat(w.pos) - tree_pos(w.tree)).normalized() * (tree_r(w.tree) + 0.9)
+				if _worker_walk(w, goal, delta):
+					w.state = 2
+					w.t = 0.0
+			2:  # hacken
+				var tp := tree_pos(w.tree)
+				w.yaw = atan2(-(tp.x - w.pos.x), -(tp.z - w.pos.z))
+				if t_state[w.tree] != 0:
+					w.state = 0
+					continue
+				w.t += delta
+				if w.t >= WORKER_CHOP:
+					var idx: int = w.tree
+					var dir: Vector3 = (tp - _flat(w.pos)).normalized()
+					t_state[idx] = 1
+					fell_tree.rpc(idx, dir)
+					_worker_regrow(idx)
+					w.state = 3
+			3:  # Stamm zum Saegewerk tragen
+				if _worker_walk(w, mill + Vector3(randf_range(-2, 2), 0, 0), delta):
+					w.state = 0
+	worker_sync_acc -= delta
+	if worker_sync_acc <= 0.0:
+		worker_sync_acc = 0.15
+		var ps := PackedVector3Array()
+		var ys := PackedFloat32Array()
+		var st := PackedByteArray()
+		var ks := PackedByteArray()
+		for w in workers:
+			ps.append(w.pos)
+			ys.append(w.yaw)
+			st.append(int(w.state))
+			ks.append(int(w.kind))
+		sync_workers.rpc(ps, ys, st, ks)
+
+
+func _worker_walk(w: Dictionary, goal: Vector3, delta: float) -> bool:
+	var to: Vector3 = _flat(goal) - _flat(w.pos)
+	if to.length() < 0.4:
+		return true
+	w.yaw = atan2(-to.x, -to.z)
+	w.pos = _flat(w.pos) + to.normalized() * minf(to.length(), WORKER_SPEED * delta)
+	return false
+
+
+func _worker_regrow(idx: int) -> void:
+	await get_tree().create_timer(WORKER_REGROW).timeout
+	if in_game and t_state[idx] == 1:
+		t_state[idx] = 0
+		t_hp[idx] = tree_max_hp(idx)
+		regrow.rpc(idx)
+
+
+@rpc("authority", "call_local", "unreliable")
+func sync_workers(ps: PackedVector3Array, ys: PackedFloat32Array, st: PackedByteArray, ks: PackedByteArray) -> void:
+	while worker_vis.size() > ps.size():
+		var v: Dictionary = worker_vis.pop_back()
+		v.node.queue_free()
+	for i in ps.size():
+		if i >= worker_vis.size() or int(worker_vis[i].kind) != ks[i]:
+			if i < worker_vis.size():
+				worker_vis[i].node.queue_free()
+			var n := _make_helper(ks[i])
+			add_child(n)
+			n.global_position = ps[i]
+			var lg := MeshInstance3D.new()
+			lg.mesh = log_mesh
+			lg.material_override = log_mat
+			lg.rotation = Vector3(0, 0, PI / 2)
+			lg.scale = Vector3(0.9, 0.8, 0.9)
+			lg.position = Vector3(0, 1.55, 0.1)
+			n.add_child(lg)
+			var lb := Label3D.new()
+			lb.text = HELPERS[ks[i]].name
+			lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			lb.font_size = 30
+			lb.outline_size = 8
+			lb.position = Vector3(0, 2.4, 0)
+			lb.visibility_range_end = 30.0
+			n.add_child(lb)
+			var v := {"node": n, "arm": n.get_node_or_null("arm"), "log": lg, "pos": ps[i], "yaw": ys[i], "state": st[i], "kind": ks[i], "t": randf() * TAU}
+			if i < worker_vis.size():
+				worker_vis[i] = v
+			else:
+				worker_vis.append(v)
+		worker_vis[i].pos = ps[i]
+		worker_vis[i].yaw = ys[i]
+		worker_vis[i].state = st[i]
+
+
+func _workers_visual(delta: float) -> void:
+	for v in worker_vis:
+		var n: Node3D = v.node
+		var k := clampf(delta * 8.0, 0.0, 1.0)
+		n.global_position = n.global_position.lerp(v.pos, k)
+		n.rotation.y = lerp_angle(n.rotation.y, v.yaw, k)
+		v.t += delta * (9.0 if int(v.state) == 2 else 7.0)
+		var walking: bool = int(v.state) == 1 or int(v.state) == 3
+		n.position.y = absf(sin(v.t)) * (0.12 if walking else 0.03)
+		if v.arm:
+			v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) == 2 else (-1.2 if int(v.state) == 3 else sin(v.t) * 0.4)
+		v.log.visible = int(v.state) == 3
+		if int(v.state) == 2 and fmod(v.t, PI) < delta * 9.0 and local_player and local_player.global_position.distance_to(n.global_position) < 25.0:
+			play_sfx("chop", n.global_position + Vector3(0, 1, 0), -10.0, randf_range(0.9, 1.2))
+
+
+# ---------------------------------------------------------------- v15: Tutorial fuer neue Holzfaeller (lokal, Fortschritt in einstellungen.cfg)
+
+## [Text, Ziel-Station oder "" , Bedingung]
+const TUT := [
+	["Hau einen Baum um!  Linksklick auf den Stamm.  Triffst du den leuchtenden Ring, ist es KRITISCH (x3).", "baum", "felled"],
+	["Sammel die Staemme ein: einfach drueberlaufen.  Dein Rucksack hat nur wenig Platz!", "", "carry"],
+	["Bring das Holz zum SAEGEWERK und lauf einfach hin: es wird automatisch verkauft.", "muehle", "sold"],
+	["Kauf in der SCHMIEDE ein besseres Werkzeug: [E] druecken.  Bessere Axt = mehr Schaden.", "schmiede", "tool"],
+	["Leg Staemme ins HOLZLAGER: [E].  Mit dem Holz baust du deine Basis ([B]).", "truhe", "store"],
+	["Fruechte essen mit den Tasten 1-5.  Schau jetzt ins Inventar: [Tab].", "", "inv"],
+	["Super, du bist bereit!  Ziel: der Mega-Baum in der Mitte.  Schalte Zonen frei, heuere Helfer an - und pass auf die Affen auf!", "", "wait"],
+]
+var tut_flags := {}
+var tut_panel: PanelContainer
+var tut_label: Label
+var tut_arrow: Node3D
+var tut_wait := 0.0
+
+
+func _tut_tick(delta: float) -> void:
+	if not in_game or local_player == null:
+		if tut_panel:
+			tut_panel.visible = false
+		return
+	var step := int(cfg.get("tut", 0))
+	if step >= TUT.size():
+		if tut_panel:
+			tut_panel.visible = false
+			tut_arrow.visible = false
+		return
+	if tut_panel == null:
+		tut_panel = PanelContainer.new()
+		tut_panel.add_theme_stylebox_override("panel", ui_sb("card", Vector4(30, 30, 30, 30), Vector4(26, 22, 26, 18)))
+		tut_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		tut_panel.offset_top = 122
+		tut_panel.offset_left = -330
+		tut_panel.offset_right = 330
+		tut_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ui_root.add_child(tut_panel)
+		tut_label = _lbl(tut_panel, 18, INK)
+		tut_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tut_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tut_arrow = Node3D.new()
+		add_child(tut_arrow)
+		var cone := _mesh(_cyl(0.6, 0.0, 1.2, 4), Vector3.ZERO, Color(1, 0.8, 0.15), tut_arrow)
+		var m := cone.material_override as StandardMaterial3D
+		m.no_depth_test = true
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.render_priority = 10
+	var d: Array = TUT[step]
+	tut_panel.visible = overlay_kind == ""
+	tut_label.text = "TUTORIAL %d/%d\n%s\n[F1] ueberspringen" % [step + 1, TUT.size(), d[0]]
+	# Pfeil ueber dem Ziel
+	var target := Vector3.INF
+	if d[1] == "baum":
+		var near := _worker_find_tree(local_player.global_position)
+		if near >= 0:
+			target = tree_pos(near) + Vector3(0, tree_h(near) * 0.5 + 2.0, 0)
+	elif d[1] != "" and station_pos.has(d[1]):
+		target = station_pos[d[1]] + Vector3(0, 7.5, 0)
+	tut_arrow.visible = target != Vector3.INF
+	if tut_arrow.visible:
+		tut_arrow.global_position = target + Vector3(0, sin(Time.get_ticks_msec() * 0.006) * 0.5, 0)
+		tut_arrow.rotate_y(delta * 2.0)
+	var me := _my_id()
+	var done := false
+	match d[2]:
+		"felled":
+			done = tut_flags.get("felled", false)
+		"carry":
+			done = int(carry.get(me, 0)) > 0 or tut_flags.get("sold", false)
+		"sold":
+			done = tut_flags.get("sold", false)
+		"tool":
+			done = tool_level >= 1
+		"store":
+			done = wood_store > 0
+		"inv":
+			done = overlay_kind == "inventar"
+		"wait":
+			tut_wait += delta
+			done = tut_wait > 10.0
+	if done:
+		cfg.tut = step + 1
+		_save_settings()
+		play_sfx("coin", null, -4.0, 1.5)
+		if step + 1 < TUT.size():
+			notify_local("Geschafft!  Naechster Schritt...")

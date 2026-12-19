@@ -64,6 +64,7 @@ def join(objs, name, origin=(0,0,0)):
     if len(objs) > 1: bpy.ops.object.join()
     o = bpy.context.active_object
     o.name = name; o.data.name = name
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)  # Godot liest nur das Mesh (glb_mesh)
     bpy.context.scene.cursor.location = origin
     bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
     for p in o.data.polygons: p.use_smooth = False

@@ -501,6 +501,8 @@ func _local_chop(delta: float) -> void:
 		return
 	var near: bool = my_flat.distance_to(Vector3(info.pos.x, 0, info.pos.z)) <= info.r + REACH
 	main.aim_text = "%s  %s / %s%s" % [info.name, main.fmt(info.hp), main.fmt(info.max), "" if near else "  - naeher ran!"]
+	if info.get("hard", "") != "":
+		main.aim_text += "\n" + info.hard
 	if info.locked:
 		main.aim_text = info.msg
 		_hide_weak()
@@ -514,7 +516,7 @@ func _local_chop(delta: float) -> void:
 	if chopping and chop_timer <= 0.0:
 		chop_timer = main.tool_cd()
 		var crit: bool = hit.position.distance_to(weak_pos) < (0.45 if key.begins_with("t") else 0.8)
-		var dmg: float = main.tool_dmg() * (2.0 if main.has_buff("power") else 1.0) * (3.0 if crit else 1.0)
+		var dmg: float = main.tool_dmg() * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (2.0 if main.has_buff("power") else 1.0) * (3.0 if crit else 1.0)
 		main.hit_fx(hit.position, crit, dmg, info.color)
 		if key.begins_with("t"):
 			main.req_chop.rpc_id(1, int(key.substr(1)), crit)
