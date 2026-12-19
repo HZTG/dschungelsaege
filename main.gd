@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 25  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 26  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -168,6 +168,8 @@ const ITEMS := {
 	"joint": {"name": "Joint", "color": Color(0.9, 0.85, 0.7), "sell": 350, "use": "Riesige Schwachstellen + Fressflash (6 min)"},
 	"zigarre": {"name": "Zigarre", "color": Color(0.42, 0.26, 0.13), "sell": 300, "use": "Holz verkaufen +50 % (7 min)"},
 	"pilz": {"name": "Dschungel-Pilz", "color": Color(0.85, 0.15, 0.12), "sell": 25, "use": "+1 Stamm pro gefaelltem Baum (2 min)"},
+	"kiste": {"name": "Holzkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
+	"seite": {"name": "Tagebuch-Seite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
 	"goldpilz": {"name": "Goldpilz", "color": Color(1.0, 0.75, 0.15), "sell": 900, "use": "30 s DOPPELTES GELD fuers Team"},
 }
 const HOTBAR := ["kokos", "melone", "banane", "grillfisch", "gold"]  # Tasten 1-5: sofort essen
@@ -416,6 +418,7 @@ func _setup_input() -> void:
 	_add_keys("ab_wirbel", [KEY_Q])
 	_add_keys("ab_abprall", [KEY_R])
 	_add_keys("ab_sog", [KEY_F])
+	_add_keys("tagebuch", [KEY_J])
 	for i in HOTBAR.size():
 		_add_keys("item%d" % (i + 1), [KEY_1 + i])
 	for pair in [["chop", MOUSE_BUTTON_LEFT], ["shoot", MOUSE_BUTTON_RIGHT], ["ping", MOUSE_BUTTON_MIDDLE]]:
@@ -462,6 +465,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		pass
 	elif _ability_input(event):
 		pass
+	elif event.is_action_pressed("tagebuch"):
+		open_overlay("" if overlay_kind == "tagebuch" else "tagebuch")
 	elif event.is_action_pressed("interact"):
 		if overlay_kind != "":
 			open_overlay("")
@@ -550,7 +555,7 @@ func mill_price() -> float:
 
 
 func money_mult() -> float:
-	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.0 + 0.03 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size())  # v24 Lichtungen, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
+	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.0 + 0.03 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size())  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
 
 
 func helper_price(i: int) -> float:
@@ -3208,6 +3213,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "geheim":
 		_fill_geheim()
 		return
+	if overlay_kind == "tagebuch":
+		_fill_tagebuch()
+		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
 	overlay_title.text = b.name.to_upper() + "      Team-Geld: " + fmt(money)
 	match overlay_kind:
@@ -4169,6 +4177,10 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 			lucky_fx.rpc(tp + dir * (h * f))
 		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", v, t_zone[idx])
 	var roll := randf() / (1.0 + 0.2 * u("goldfrucht"))  # Fruechte aus der Krone
+	if t_zone[idx] > 0 and randf() < 0.004 and prog.get("buch", []).size() < TAGEBUCH.size():  # v26: Tagebuch-Seite
+		_server_spawn_drop(tp + dir * h * 0.6, "seite", 0)
+	elif t_zone[idx] > 0 and randf() < 0.012:  # v26: Holzkiste im Baum
+		_server_spawn_drop(tp + dir * h * 0.5, "kiste", 0)
 	if roll < 0.015:
 		_server_spawn_drop(tp + dir * h * 0.9, "gold", 0)
 	elif roll < 0.12:
@@ -4385,6 +4397,8 @@ func _server_take(sender: int, id: int) -> void:
 		var lst: Array = carry_list.get(sender, [])
 		lst.append([int(drop_zone.get(id, 0)), float(drop_val.get(id, 10.0))])
 		_set_carry_list(sender, lst)
+	elif type == "seite":
+		_found_page(sender)
 	else:
 		_give(sender, type, 1)
 		_tell(sender, "%s eingesammelt! [Tab] Inventar" % ITEMS[type].name)
@@ -4474,6 +4488,8 @@ func req_item(item: String, action: String) -> void:
 				buffs[sender]["sell"] = now + 90.0 * fz
 			"pilz":
 				buffs[sender]["pilz"] = now + 120.0 * fz
+			"kiste":
+				_open_kiste(sender)
 			"goldpilz":
 				double_until = 30.0
 				_send_team(0, "%s hat einen Goldpilz gegessen: 30 s DOPPELTES GELD fuer alle!" % _pname(sender))
@@ -6848,7 +6864,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwaerts"], ["move_back", "Rueckwaerts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["tagebuch", "Tagebuch"]]
 var rebinding := ""
 
 
@@ -7108,6 +7124,14 @@ func _selftest() -> void:
 		if t_state[ti] == 0 and t_hp[ti] >= hp0:
 			fails.append("wirbel")
 		prog.erase("ab_wirbel")
+		_found_page(1)  # v26: Tagebuch + Holzkiste
+		_give(1, "kiste", 1)
+		var mk := money
+		req_item("kiste", "use")
+		if prog.get("buch", []).size() != 1 or int(inv[1].get("kiste", 0)) != 0:
+			fails.append("tagebuch/kiste")
+		prog.buch = []
+		money = mk
 		unlocked_zone = GEHEIM_ZONE
 		me.position = lichtung_pos(2) + Vector3(1, 0.5, 1)  # v24: Lichtung entdecken
 		req_lichtung(2)
@@ -7443,6 +7467,16 @@ func _shot() -> void:
 				if a.begins_with("--tab="):
 					schrein_tab = int(a.split("=")[1])
 			open_overlay("schreinerei")
+	if "--tagebuch" in args and local_player:
+		prog.buch = [0, 1, 2, 3, 4]
+		open_overlay("tagebuch")
+	if "--meteor" in args and local_player:
+		sync_team([2.0e4, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
+		local_player.position = SPAWN + Vector3(0, 0.5, -20)
+		local_player.yaw = 0.0
+		local_player.pitch = 0.62
+		set_event("meteor", 60.0)
+		get_tree().create_timer(0.3).timeout.connect(func(): meteor_fx(SPAWN + Vector3(-40, 0, -70), 40.0))
 	if "--faehig" in args and local_player:
 		sync_team([9.0e5, 40, 8, 6, 8, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
 		for k in ABILITIES:
@@ -8032,6 +8066,7 @@ const EVENTS := {
 	"rausch": {"name": "HOLZRAUSCH", "text": "60 Sekunden lang ist alles Holz DOPPELT so viel wert!", "secs": 60.0},
 	"goldregen": {"name": "GOLDREGEN", "text": "Goldene Blaetter fallen vom Himmel. Sammelt das Goldholz ein!", "secs": 45.0},
 	"gewitter": {"name": "GEWITTER", "text": "Blitze faellen Baeume! Steht nicht drunter... oder doch, fuer Domino!", "secs": 70.0},
+	"meteor": {"name": "METEORIT", "text": "Ein Stern ist im Wald eingeschlagen! Folgt dem Punkt: dort waechst ein Goldbaum.", "secs": 60.0},
 	"regen": {"name": "DSCHUNGELREGEN", "text": "Ueberall spriessen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.", "secs": 90.0},
 }
 var world_event := ""
@@ -8063,6 +8098,12 @@ func _event_tick(delta: float) -> void:
 		return
 	var pl: Node3D = pls[randi() % pls.size()]
 	match world_event:
+		"meteor":
+			event_fx_acc = 999.0  # nur ein Einschlag pro Ereignis
+			var mz := clampi(zone_at(pl.global_position), 1, unlocked_zone)
+			var mp := _polar(mz, randf() * TAU, randf_range(0.3, 0.7))
+			meteor_fx.rpc(mp, 2.2)
+			_spawn_random_special("gold", mp)
 		"regen":
 			event_fx_acc = 2.0
 			var ppos := _flat(pl.global_position) + Vector3(randf_range(-14, 14), 0, randf_range(-14, 14))
@@ -8096,6 +8137,7 @@ func _event_tick(delta: float) -> void:
 func set_event(k: String, secs: float) -> void:
 	world_event = k
 	event_left = secs
+	event_fx_acc = 0.0
 	if k == "":
 		notify_local("Das Ereignis ist vorbei.")
 		return
@@ -8842,12 +8884,13 @@ const OVERLAY_HELP := {
 	"erfinder": "Dauerhafte Upgrades fuers ganze Team. Oben Kategorien waehlen, dann auf Kaufen.",
 	"fabrik": "Die Fabrik macht aus Holz wertvollere Sachen. Holz in den Trichter, Ware kommt hinten raus.",
 	"schreinerei": "Bau Moebel aus dem Holz im Holzlager. Verkaufen bringt mehr als rohes Holz, Auftraege von Kunden noch viel mehr.",
+	"tagebuch": "Die Seiten findest du ganz selten beim Baeumefaellen. Jede Seite: +1 % Geld fuer immer.",
 	"geheim": "Pssst. Pflanzen in Toepfe setzen, giessen, ernten. Dann am Drehtisch selbst drehen und rauchen fuer lange Boosts.",
 	"fritz": "Wuensch dir ein Lied! Fritz spielt es fuer alle. Solange Musik laeuft: +10 % Geld fuers ganze Team.",
 	"inventar": "",
 	"einstellungen": "",
 }
-const OVERLAY_ICONS := {"geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"tagebuch": "item_seite", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "st_truhe", "einstellungen": "st_werkbank", "erfinder": "st_erfinder"}
 var shot_freeze := false
 var hud_coin: TextureRect
@@ -11507,3 +11550,120 @@ func _update_ability_bar() -> void:
 		var left := (float(ab_cd.get(k, 0)) - Time.get_ticks_msec()) / 1000.0
 		sl.cd.text = str(ceili(left)) if left > 0.0 else ""
 		sl.icon.modulate = Color(0.35, 0.35, 0.4) if left > 0.0 else Color.WHITE
+
+
+# ---------------------------------------------------------------- v26: Story & Ereignisse (Tagebuch, Holzkisten, Meteorit)
+const TAGEBUCH := [
+	"Tag 1. Ich bin Bartholomaeus. Mein Bart ist laenger als mein Arm. Heute habe ich im Dschungel einen Baum gesehen, der bis in die Wolken waechst. Den will ich faellen.",
+	"Tag 9. Der Riesenbaum ist weit weg. Dazwischen: Bambus, Kiefern und Affen. Die Affen klauen mein Holz. Ich habe ihnen Bananen gegeben. Sie klauen trotzdem.",
+	"Tag 23. Ich habe ein Faultier getroffen. Es heisst Fritz und spielt Musik. Er sagt, der Riesenbaum war einmal ein ganz normaler Samen. Ein sehr ehrgeiziger Samen.",
+	"Tag 40. Meine Axt war stumpf. Ich habe sie an einem Stein geschliffen. Der Stein war ein Tempel. Die Leute im Tempel waren nicht begeistert.",
+	"Tag 58. Die Baeume hier haben Rinde wie Schuppen. Und sie sind zaeh. Ich glaube, sie halten mich fuer einen Witz.",
+	"Tag 77. Nach dem Regen wachsen Pilze. Einer war aus Gold. Ich habe ihn gegessen. Danach habe ich drei Tage lang Geld gezaehlt, das ich gar nicht hatte.",
+	"Tag 95. In einer Lichtung steht ein Steinkreis. Die Steine summen. Wer dort steht, wird ein bisschen reicher. Ich habe dort geschlafen. Hat nicht geholfen.",
+	"Tag 120. Ich habe ein Wasserschwein gezaehmt. Es heisst Kapi. Es ist schneller als ich und kluger. Es ist jetzt der Chef.",
+	"Tag 150. Am Vulkanhang glueht das Holz. Ich habe mir den Bart angesengt. Kapi hat gelacht. Wasserschweine koennen lachen. Wusste ich auch nicht.",
+	"Tag 199. Die Kristallbaeume klingen wie Glocken, wenn man sie haut. Ich habe ein Lied gespielt. Fritz war eifersuechtig.",
+	"Tag 250. Ich sehe den Riesenbaum jetzt jeden Tag. Er sieht mich auch. Ich schwoere, er hat mir zugezwinkert.",
+	"Letzte Seite. Ich bin alt. Mein Bart ist laenger als der Weg hierher. Den Riesenbaum schaffe ich nicht allein. Wenn du das liest: Hol deine Freunde. Faellt ihn zusammen. Und gebt Kapi eine Banane von mir.",
+]
+
+
+func _found_page(sender: int) -> void:
+	var b: Array = prog.get("buch", [])
+	if b.size() >= TAGEBUCH.size():
+		return
+	b.append(b.size())
+	prog.buch = b
+	sync_prog.rpc(prog)
+	_send_team(0, "%s hat eine Tagebuch-Seite gefunden! (%d / %d)  [J] lesen. +1 %% Geld fuer immer." % [_pname(sender), b.size(), TAGEBUCH.size()])
+	page_fx.rpc(b.size())
+
+
+@rpc("authority", "call_local", "reliable")
+func page_fx(n: int) -> void:
+	show_banner("TAGEBUCH-SEITE %d" % n, "Druecke [J] zum Lesen" if n < TAGEBUCH.size() else "Alle Seiten! Die Legende ist komplett.")
+	play_fanfare()
+
+
+func _fill_tagebuch() -> void:
+	var b: Array = prog.get("buch", [])
+	overlay_title.text = "TAGEBUCH  %d / %d      Team-Geld: %s" % [b.size(), TAGEBUCH.size(), fmt(money)]
+	var intro := _lbl(overlay_body, 18, Color(1, 0.9, 0.62))
+	intro.text = "Die Legende vom Ur-Holzfaeller Bartholomaeus"
+	for i in TAGEBUCH.size():
+		var c := _card(overlay_body, "card" if i < b.size() else "card_off")
+		var l := _lbl(c, 17, Color(0.3, 0.18, 0.08))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = 760
+		l.text = TAGEBUCH[i] if i < b.size() else "Seite %d: ???   (noch nicht gefunden)" % (i + 1)
+
+
+## Host: Holzkiste aufmachen. Kleine Ueberraschung, manchmal eine grosse.
+func _open_kiste(sender: int) -> void:
+	var r := randf()
+	var msg := ""
+	if r < 0.45:
+		var v := zone_value(unlocked_zone) * 80.0 * mill_mult()
+		money += v
+		msg = "%s Geld" % fmt(v)
+	elif r < 0.75:
+		for f in ["kokos", "melone", "banane"]:
+			_give(sender, f, 1)
+		msg = "einen Obstkorb"
+	elif r < 0.9:
+		_give(sender, "pilz", 3)
+		msg = "3 Dschungel-Pilze"
+	elif r < 0.97:
+		_give(sender, "goldpilz", 1)
+		msg = "einen GOLDPILZ"
+	else:
+		_give(sender, "juwel", 1)
+		msg = "ein TEMPEL-JUWEL!"
+	_send_team(0, "%s macht eine Holzkiste auf: %s!" % [_pname(sender), msg])
+
+
+@rpc("authority", "call_local", "reliable")
+func meteor_fx(pos: Vector3, dur := 2.2) -> void:
+	req_ping(pos + Vector3(0, 6, 0), "METEORIT!")
+	if DisplayServer.get_name() == "headless":
+		return
+	var rock := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 3.0
+	sm.height = 6.0
+	rock.mesh = sm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(1, 0.55, 0.2)
+	m.emission_enabled = true
+	m.emission = Color(1, 0.35, 0.05)
+	m.emission_energy_multiplier = 1.3
+	rock.material_override = m
+	rock.position = pos + Vector3(40, 70, -30)
+	add_child(rock)
+	var tail := CPUParticles3D.new()
+	tail.amount = 60
+	tail.lifetime = 0.8
+	tail.local_coords = false
+	var tm := SphereMesh.new()
+	tm.radius = 1.6
+	tm.height = 3.2
+	tail.mesh = tm
+	tail.material_override = m
+	tail.gravity = Vector3.ZERO
+	tail.spread = 20.0
+	tail.initial_velocity_min = 1.0
+	tail.initial_velocity_max = 3.0
+	tail.scale_amount_curve = Curve.new()
+	tail.scale_amount_curve.add_point(Vector2(0, 1))
+	tail.scale_amount_curve.add_point(Vector2(1, 0))
+	rock.add_child(tail)
+	var tw := create_tween()
+	tw.tween_property(rock, "position", pos + Vector3(0, 1, 0), dur).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		event_flash = 1.0
+		play_sfx("fall", pos, 6.0, 0.4)
+		chips(pos + Vector3(0, 1, 0), Color(1, 0.6, 0.2), 40)
+		_shake_near(pos, 0.8, 60.0))
+	tw.tween_property(m, "emission_energy_multiplier", 0.0, 4.0)
+	tw.tween_callback(rock.queue_free)

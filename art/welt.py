@@ -47,3 +47,14 @@ for o, n, cam in ((pz, "item_pilz", (1.0, -1.2, 0.8)), (gp, "item_goldpilz", (1.
     o.hide_render = False
     render_icon(os.path.join(I, n + ".png"), [o], 128, cam_dir=cam)
     o.hide_render = True
+
+# ---------------------------------------------------------------- v26: Icons Holzkiste + Tagebuch-Seite (nur PNG)
+CW = mat("ChestWood", (0.55, 0.34, 0.17)); BAND = mat("ChestBand", (1.0, 0.78, 0.25), 0.9, 0.3); PARCH = mat("Parch", (0.93, 0.85, 0.65)); INK = mat("Ink", (0.25, 0.15, 0.08))
+kiste = join([box((0.9, 0.6, 0.5), (0, 0, 0.25), CW, 0.04), box((0.92, 0.62, 0.22), (0, 0, 0.6), CW, 0.08),
+              box((0.94, 0.08, 0.84), (0, 0, 0.42), BAND), box((0.12, 0.66, 0.12), (0, 0, 0.5), BAND), box((0.14, 0.05, 0.16), (0, -0.33, 0.45), BAND)], "Kiste")
+seite = join([box((0.7, 0.9, 0.02), (0, 0, 0.0), PARCH, 0.0, rot=(0.0, 0.0, 0.08)), cyl(0.07, 0.72, (0, 0.45, 0.06), PARCH, 8, rot=(0, math.pi / 2, 0.08)),
+              cyl(0.07, 0.72, (0, -0.45, 0.06), PARCH, 8, rot=(0, math.pi / 2, 0.08))] +
+             [box((0.5 - (i % 3) * 0.1, 0.03, 0.01), (-0.02, 0.28 - i * 0.12, 0.015), INK, rot=(0, 0, 0.08)) for i in range(6)], "Seite")
+for o, n, cam in ((kiste, "item_kiste", (1.0, -1.3, 0.9)), (seite, "item_seite", (0.3, -0.5, 1.2))):
+    render_icon(os.path.join(I, n + ".png"), [o], 128, cam_dir=cam)
+    o.hide_render = True
