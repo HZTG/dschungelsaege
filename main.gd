@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 13  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 14  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -273,6 +273,10 @@ var goal_tip: Label
 var prompt_label: Label
 var overlay: PanelContainer
 var overlay_title: Label
+var overlay_icon: TextureRect
+var overlay_scroll: ScrollContainer
+var overlay_money: HBoxContainer
+var overlay_money_lbl: Label
 var overlay_body: VBoxContainer
 var overlay_kind := ""
 var overlay_acc := 0.0
@@ -910,6 +914,11 @@ func pixelize_mat(m: BaseMaterial3D, scale: float, world := false) -> void:
 
 
 ## Holt ein einzelnes Mesh (nach Objektname) aus einer Blender-GLB-Datei
+func glb_pos(path: String, node_name: String) -> Vector3:
+	glb_mesh(path, node_name)
+	return _glb_cache[path].get(node_name + "@pos", Vector3.ZERO)
+
+
 func glb_mesh(path: String, node_name: String) -> Mesh:
 	if not _glb_cache.has(path):
 		var root: Node = (load(path) as PackedScene).instantiate()
@@ -1991,27 +2000,16 @@ func _build_sloth(parent: Node3D) -> void:
 	sloth.position = SPAWN + Vector3(3.4, -1, -8.2)
 	sloth.rotation.y = -2.4
 	parent.add_child(sloth)
-	var fur := Color(0.55, 0.42, 0.3)
-	_mesh(_sphere(0.6, 1.1), Vector3(0, 0.6, 0), fur, sloth)
-	var head := Node3D.new()
-	head.name = "head"
-	head.position = Vector3(0, 1.45, 0)
-	sloth.add_child(head)
-	_mesh(_sphere(0.42), Vector3.ZERO, fur, head)
-	_mesh(_sphere(0.33, 0.8), Vector3(0, -0.02, -0.18), Color(0.88, 0.78, 0.62), head)
-	for x in [-0.14, 0.14]:
-		_mesh(_sphere(0.1), Vector3(x, 0.06, -0.38), Color(0.3, 0.2, 0.12), head)  # Augenflecken
-		_mesh(_sphere(0.07), Vector3(x, 0.07, -0.44), Color.WHITE, head)
-		_mesh(_sphere(0.035), Vector3(x, 0.07, -0.5), Color(0.05, 0.05, 0.05), head)
-	_mesh(_sphere(0.05), Vector3(0, -0.06, -0.47), Color(0.15, 0.1, 0.08), head)
-	var guitar := Node3D.new()
-	guitar.position = Vector3(0, 0.6, -0.55)
-	guitar.rotation.z = 0.7
-	sloth.add_child(guitar)
-	_mesh(_sphere(0.32, 0.5), Vector3.ZERO, Color(0.85, 0.45, 0.15), guitar).rotation.x = PI / 2
-	_box(Vector3(0.1, 0.9, 0.06), Vector3(0, 0.6, 0), Color(0.4, 0.25, 0.1), guitar, false)
-	var arm := _box(Vector3(0.16, 0.5, 0.16), Vector3(0.25, 0.75, -0.45), fur, sloth, false)
-	arm.name = "arm"
+	var fz := Node3D.new()  # art/faultier.py, sitzend
+	fz.name = "Fz"
+	fz.scale = Vector3.ONE * 1.35
+	sloth.add_child(fz)
+	for pn in ["FritzKoerper", "FritzKopf", "FritzArm"]:
+		var mm := MeshInstance3D.new()
+		mm.mesh = glb_mesh("res://models/faultier.glb", pn)
+		mm.position = glb_pos("res://models/faultier.glb", pn)
+		mm.name = {"FritzKoerper": "body", "FritzKopf": "head", "FritzArm": "arm"}[pn]
+		fz.add_child(mm)
 	_label("Faultier Fritz", Vector3(0, 2.3, 0), sloth, 48)
 
 
@@ -2019,8 +2017,8 @@ func _animate_sloth(delta: float) -> void:
 	if sloth == null:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
-	sloth.get_node("head").rotation.z = sin(t * 1.6) * 0.18
-	sloth.get_node("arm").rotation.x = sin(t * 9.0) * 0.4
+	sloth.get_node("Fz/head").rotation.z = sin(t * 1.6) * 0.18
+	sloth.get_node("Fz/arm").rotation.x = sin(t * 9.0) * 0.25
 	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 16.0:
 		pluck_acc -= delta
 		if pluck_acc <= 0.0:
@@ -2197,10 +2195,14 @@ func _build_monkeys() -> void:
 		body.position = pos
 		var vis := Node3D.new()  # wird beim Huepfen bewegt
 		body.add_child(vis)
-		var mm := MeshInstance3D.new()
-		mm.mesh = glb_mesh("res://models/helfer.glb", "DiebAffe")  # Banditen-Affe aus Blender
-		vis.add_child(mm)
-		var held := _part(vis, log_mesh, log_mat, Vector3(0, 1.75, 0))
+		var parts := {}
+		for pn in ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"]:  # art/affe.py
+			var mm := MeshInstance3D.new()
+			mm.mesh = glb_mesh("res://models/affe.glb", pn)
+			mm.position = glb_pos("res://models/affe.glb", pn)
+			vis.add_child(mm)
+			parts[pn] = mm
+		var held := _part(vis, log_mesh, log_mat, Vector3(0, 2.05, 0))
 		held.rotation.z = PI / 2
 		held.visible = false
 		var stars := Label3D.new()
@@ -2218,7 +2220,7 @@ func _build_monkeys() -> void:
 		add_child(body)
 		monkeys.append({"node": body, "vis": vis, "held": held, "stars": stars, "pos": pos, "target": pos,
 			"state": "wander", "timer": 0.0, "hold": false, "zone": z, "cd": 5.0, "victim": 0,
-			"flee_from": Vector3.ZERO, "hp": 3, "hop": rng.randf() * TAU, "stolen": 10.0})
+			"flee_from": Vector3.ZERO, "hp": 3, "hop": rng.randf() * TAU, "stolen": 10.0, "parts": parts})
 
 
 # ---------------------------------------------------------------- UI
@@ -2420,6 +2422,7 @@ func _make_theme() -> Theme:
 	th.set_stylebox("panel", "TooltipPanel", tip)
 	th.set_color("font_outline_color", "Label", Color(0.04, 0.09, 0.04))
 	th.set_constant("outline_size", "Label", 6)
+	_ui_kit_theme(th)
 	return th
 
 
@@ -2493,31 +2496,34 @@ func _build_ui() -> void:
 	ui_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.theme = _make_theme()
+	ui_root.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # Pixel-Art-UI bleibt knackig
 	layer.add_child(ui_root)
 
 	stats_panel = PanelContainer.new()
 	stats_panel.position = Vector2(14, 14)
 	stats_panel.custom_minimum_size = Vector2(320, 0)
+	stats_panel.add_theme_stylebox_override("panel", ui_sb("hud", Vector4(24, 24, 24, 24), Vector4(20, 14, 20, 16)))
 	ui_root.add_child(stats_panel)
 	var sv := VBoxContainer.new()
 	stats_panel.add_child(sv)
 	var mrow := HBoxContainer.new()
 	mrow.add_theme_constant_override("separation", 10)
 	sv.add_child(mrow)
-	var coin := Panel.new()
-	var cs := StyleBoxFlat.new()
-	cs.bg_color = Color(1, 0.78, 0.15)
-	cs.set_corner_radius_all(16)
-	cs.border_color = Color(0.75, 0.45, 0.05)
-	cs.set_border_width_all(4)
-	coin.add_theme_stylebox_override("panel", cs)
-	coin.custom_minimum_size = Vector2(32, 32)
+	var coin := TextureRect.new()
+	coin.texture = load("res://ui/coin.png")
+	coin.custom_minimum_size = Vector2(42, 42)
+	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mrow.add_child(coin)
+	hud_coin = coin
 	money_label = _lbl(mrow, 36, Color(1, 0.85, 0.3))
 	var bag_row := HBoxContainer.new()
 	sv.add_child(bag_row)
-	_lbl(bag_row).text = "Rucksack "
+	var bag_ic := TextureRect.new()
+	bag_ic.texture = load("res://ui/bag.png")
+	bag_ic.custom_minimum_size = Vector2(36, 36)
+	bag_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bag_row.add_child(bag_ic)
 	bag_bar = ProgressBar.new()
 	bag_bar.custom_minimum_size = Vector2(190, 22)
 	bag_bar.show_percentage = false
@@ -2528,13 +2534,22 @@ func _build_ui() -> void:
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color(0, 0, 0, 0.5)
 	bg.set_corner_radius_all(8)
-	bag_bar.add_theme_stylebox_override("fill", fill)
-	bag_bar.add_theme_stylebox_override("background", bg)
+	_bar_fill(bag_bar, "fill_wood")
+	bag_bar.custom_minimum_size = Vector2(230, 30)
 	bag_row.add_child(bag_bar)
 	var xp_row := HBoxContainer.new()
 	sv.add_child(xp_row)
-	xp_label = _lbl(xp_row, 17, Color(0.6, 0.95, 1.0))
-	xp_label.custom_minimum_size.x = 92
+	var shield := TextureRect.new()
+	shield.texture = load("res://ui/shield.png")
+	shield.custom_minimum_size = Vector2(36, 40)
+	shield.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	xp_row.add_child(shield)
+	xp_label = _lbl(shield, 16, Color.WHITE)
+	xp_label.add_theme_font_override("font", font_bold)
+	xp_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	xp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	xp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	xp_label.offset_bottom = -6
 	xp_bar = ProgressBar.new()
 	xp_bar.custom_minimum_size = Vector2(190, 14)
 	xp_bar.show_percentage = false
@@ -2542,8 +2557,8 @@ func _build_ui() -> void:
 	var xfill := StyleBoxFlat.new()
 	xfill.bg_color = Color(0.35, 0.8, 1.0)
 	xfill.set_corner_radius_all(6)
-	xp_bar.add_theme_stylebox_override("fill", xfill)
-	xp_bar.add_theme_stylebox_override("background", bg)
+	_bar_fill(xp_bar, "fill_blue")
+	xp_bar.custom_minimum_size = Vector2(230, 26)
 	xp_row.add_child(xp_bar)
 	hud = _lbl(sv, 17)
 
@@ -2598,6 +2613,7 @@ func _build_ui() -> void:
 	goal_panel.offset_left = -260
 	goal_panel.offset_right = 260
 	goal_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	goal_panel.add_theme_stylebox_override("panel", ui_sb("hud", Vector4(24, 24, 24, 24), Vector4(20, 12, 20, 14)))
 	ui_root.add_child(goal_panel)
 	var gv := VBoxContainer.new()
 	goal_panel.add_child(gv)
@@ -2612,8 +2628,8 @@ func _build_ui() -> void:
 	var gbg := StyleBoxFlat.new()
 	gbg.bg_color = Color(0, 0, 0, 0.5)
 	gbg.set_corner_radius_all(8)
-	goal_bar.add_theme_stylebox_override("fill", gfill)
-	goal_bar.add_theme_stylebox_override("background", gbg)
+	_bar_fill(goal_bar, "fill_green")
+	goal_bar.custom_minimum_size = Vector2(480, 26)
 	gv.add_child(goal_bar)
 	goal_tip = _lbl(gv, 14, Color(0.85, 0.95, 0.8))
 	goal_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -2633,10 +2649,51 @@ func _build_ui() -> void:
 	var ov := VBoxContainer.new()
 	ov.add_theme_constant_override("separation", 8)
 	overlay.add_child(ov)
-	overlay_title = _lbl(ov, 30, Color(1, 0.85, 0.3))
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 12)
+	ov.add_child(head)
+	overlay_icon = TextureRect.new()
+	overlay_icon.custom_minimum_size = Vector2(72, 72)
+	overlay_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	overlay_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	head.add_child(overlay_icon)
+	var ban := PanelContainer.new()
+	ban.add_theme_stylebox_override("panel", ui_sb("banner", Vector4(36, 6, 36, 12), Vector4(44, 4, 44, 14)))
+	ban.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(ban)
+	overlay_title = _lbl(ban, 28, Color(1, 0.95, 0.85))
+	overlay_title.add_theme_font_override("font", font_bold)
+	overlay_title.add_theme_color_override("font_outline_color", Color(0.3, 0.05, 0.02))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(sp)
+	overlay_money = HBoxContainer.new()
+	overlay_money.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	head.add_child(overlay_money)
+	var mc := TextureRect.new()
+	mc.texture = load("res://ui/coin.png")
+	mc.custom_minimum_size = Vector2(36, 36)
+	mc.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	overlay_money.add_child(mc)
+	overlay_money_lbl = _lbl(overlay_money, 24, Color(1, 0.85, 0.3))
+	overlay_money_lbl.add_theme_font_override("font", font_bold)
+	var xb := TextureButton.new()
+	xb.texture_normal = load("res://ui/close.png")
+	xb.ignore_texture_size = true
+	xb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	xb.custom_minimum_size = Vector2(42, 42)
+	xb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	xb.pressed.connect(func(): open_overlay(""))
+	xb.mouse_entered.connect(func(): xb.modulate = Color(1.3, 1.2, 1.2))
+	xb.mouse_exited.connect(func(): xb.modulate = Color.WHITE)
+	head.add_child(xb)
+	overlay_scroll = ScrollContainer.new()  # lange Fenster (Inventar) scrollen statt aus dem Bild zu ragen
+	overlay_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ov.add_child(overlay_scroll)
 	overlay_body = VBoxContainer.new()
 	overlay_body.add_theme_constant_override("separation", 8)
-	ov.add_child(overlay_body)
+	overlay_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	overlay_scroll.add_child(overlay_body)
 	_lbl(ov, 14, Color(0.8, 0.85, 0.75)).text = "[Esc] oder [E] schliessen"
 	overlay.visible = false
 
@@ -2841,8 +2898,19 @@ func _show_menu(msg: String) -> void:
 
 ## Inventar- oder Gebaeudefenster oeffnen ("" schliesst)
 func open_overlay(kind: String) -> void:
+	var was := overlay_kind
 	overlay_kind = kind
 	overlay.visible = kind != ""
+	if kind != "" and was == "":  # Fenster schwingt wie ein Schild herein
+		play_sfx("pop", null, -6.0, 0.8)
+		overlay.pivot_offset = Vector2(overlay.size.x * 0.5, 0)
+		overlay.scale = Vector2(0.9, 0.9)
+		overlay.rotation = -0.06
+		overlay.modulate.a = 0.0
+		var tw := create_tween().set_parallel()
+		tw.tween_property(overlay, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(overlay, "rotation", 0.0, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(overlay, "modulate:a", 1.0, 0.15)
 	overlay.get_parent().move_to_front()
 	if kind != "" and build_mode:
 		build_mode = false
@@ -2883,6 +2951,25 @@ func _swatch(parent: Node, c: Color) -> void:
 
 
 func _fill_overlay() -> void:
+	_fill_overlay_inner()
+	if overlay_kind == "":
+		return
+	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
+	overlay_title.text = parts[0].strip_edges()
+	overlay_money.visible = overlay_kind not in ["einstellungen", "inventar"]
+	overlay_money_lbl.text = fmt(money)
+	var ic: String = OVERLAY_ICONS.get(overlay_kind, "st_" + overlay_kind)
+	overlay_icon.texture = icon_tex(ic)
+	overlay_icon.visible = overlay_icon.texture != null
+	_fit_overlay.call_deferred()
+
+
+func _fit_overlay() -> void:
+	var ms := overlay_body.get_combined_minimum_size()
+	overlay_scroll.custom_minimum_size = Vector2(ms.x + 12.0, minf(ms.y, get_viewport().get_visible_rect().size.y - 240.0))
+
+
+func _fill_overlay_inner() -> void:
 	for c in overlay_body.get_children():
 		c.queue_free()
 	if overlay_kind == "":
@@ -3047,7 +3134,8 @@ func _shop_icon(kind: String) -> String:
 
 
 func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
-	var r := _row(overlay_body)
+	var card := _card(overlay_body, "card" if money >= price else "card_off")
+	var r := _row(card)
 	var tex := icon_tex(_shop_icon(kind))
 	if tex:
 		var tr := TextureRect.new()
@@ -3056,11 +3144,13 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		r.add_child(tr)
-	var l := _lbl(r, 17)
+	var l := _lbl(r, 17, INK)
 	l.text = "%s\n%s" % [what, desc]
+	l.add_theme_constant_override("outline_size", 0)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.custom_minimum_size = Vector2(500, 0)
-	_btn(r, "Kaufen\n%s" % fmt(price), money >= price, func(): req_buy.rpc_id(1, kind))
+	l.custom_minimum_size = Vector2(480, 0)
+	var b := _btn(r, "Kaufen\n%s" % fmt(price), money >= price, func(): req_buy.rpc_id(1, kind))
+	b.custom_minimum_size = Vector2(170, 0)
 
 
 func _process(delta: float) -> void:
@@ -3085,14 +3175,7 @@ func _process(delta: float) -> void:
 	if in_game and not is_night() and local_player and randf() < delta / 9.0:  # Voegel zwitschern
 		play_sfx("bird", local_player.global_position + Vector3(randf_range(-25, 25), 8, randf_range(-25, 25)), -6.0, randf_range(0.8, 1.3))
 	for m in monkeys:
-		if m.state != "ko":
-			m.hop += delta * (14.0 if m.state != "wander" else 7.0)
-			m.vis.position.y = absf(sin(m.hop)) * 0.25
-			m.vis.rotation.z = 0.0
-		else:
-			m.vis.position.y = 0.0
-			m.vis.rotation.z = PI / 2
-		m.stars.visible = m.state == "ko"
+		_animate_monkey(m, delta)
 	var mp := multiplayer.multiplayer_peer
 	if not in_game or mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
@@ -3119,12 +3202,18 @@ func _update_hud() -> void:
 	shown_money = lerpf(shown_money, money, minf(1.0, get_process_delta_time() * 9.0))  # Zaehler rollt hoch
 	if absf(shown_money - money) < 0.5 or absf(shown_money - money) > absf(money) * 3.0 + 1e6:
 		shown_money = money
-	money_label.text = fmt(shown_money) + " Geld"
+	money_label.text = fmt(shown_money)
+	if hud_coin and money > hud_money_shown * 1.002 + 1.0:  # Muenze huepft bei Einnahmen
+		hud_coin.pivot_offset = hud_coin.size * 0.5
+		var tw := hud_coin.create_tween()
+		tw.tween_property(hud_coin, "scale", Vector2(1.35, 1.35), 0.08)
+		tw.tween_property(hud_coin, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK)
+	hud_money_shown = money
 	bag_bar.max_value = bag_cap()
 	bag_bar.value = carry.get(me, 0)
 	if xp_bar:
 		var lv := int(prog.get("lvl", 0))
-		xp_label.text = "Level %d" % (lv + 1)
+		xp_label.text = str(lv + 1)
 		xp_bar.max_value = xp_need(lv)
 		xp_bar.value = float(prog.get("xp", 0.0))
 	var t := "%d / %d Holz, Wert %s\n" % [carry.get(me, 0), bag_cap(), fmt(float(carry_val.get(me, 0.0)) * mill_mult() * money_mult())]
@@ -4425,6 +4514,8 @@ func _server_tick(delta: float) -> void:
 
 
 func _monkey_step(i: int, dt: float) -> void:
+	if shot_freeze and i < 3:  # Screenshot: Affen bleiben stehen, animieren aber weiter
+		return
 	var m: Dictionary = monkeys[i]
 	m.cd = maxf(0.0, m.cd - dt)
 	m.timer -= dt
@@ -6861,8 +6952,16 @@ func _shot() -> void:
 		local_player.position = m.pos + Vector3(0, 0.5, 5)
 		local_player.yaw = 0.0
 		for i in 3:
-			monkeys[i].pos = m.pos + Vector3(i * 1.6 - 1.6, 0, 0)
+			monkeys[i].pos = SPAWN + Vector3(i * 1.7 - 1.7, -1, -12)
 			monkeys[i].target = monkeys[i].pos
+		monkeys[1].hold = true
+		monkeys[2].state = "flee"
+		for i in 3:
+			monkeys[i].node.position = monkeys[i].pos
+			monkeys[i].node.rotation.y = 0.0 if i != 2 else PI * 0.5
+		shot_freeze = true
+		local_player.position = SPAWN + Vector3(0.5, -0.5, -7.5)
+		local_player.pitch = -0.05
 	if "--forest" in args and local_player:  # mitten im Wald von Zone 1
 		local_player.position = CENTER + Vector3(0, 1, -50)
 		local_player.yaw = 0.4
@@ -7863,11 +7962,10 @@ func _fill_upgrades() -> void:
 		var tb := _btn(tabs, UPG_CATS[i] + ("  (%d)" % can if can > 0 else ""), true, func():
 			upg_tab = i
 			_fill_overlay())
-		tb.custom_minimum_size = Vector2(0, 40)
+		tb.custom_minimum_size = Vector2(0, 46)
+		tb.theme_type_variation = "TabButton"
 		if i == upg_tab:
-			tb.modulate = Color(1.25, 1.15, 0.8)
-		else:
-			tb.modulate = Color(0.75, 0.7, 0.65)
+			tb.add_theme_stylebox_override("normal", ui_sb("tab_on", Vector4(18, 9, 18, 15), Vector4(18, 6, 18, 14)))
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", 10)
@@ -7878,19 +7976,12 @@ func _fill_upgrades() -> void:
 		if int(d[0]) != upg_tab:
 			continue
 		var lock := upg_lock(k)
-		var card := PanelContainer.new()
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.22, 0.14, 0.08, 0.95) if lock == "" or lock == "MAX" else Color(0.12, 0.1, 0.09, 0.95)
-		sb.set_corner_radius_all(10)
-		sb.set_border_width_all(3)
-		sb.border_color = Color(1, 0.75, 0.25) if lock == "" and money >= upg_price(k) else (Color(0.4, 0.75, 0.35) if lock == "MAX" else Color(0.35, 0.25, 0.15))
-		sb.content_margin_left = 10
-		sb.content_margin_right = 10
-		sb.content_margin_top = 8
-		sb.content_margin_bottom = 8
-		card.add_theme_stylebox_override("panel", sb)
-		card.custom_minimum_size = Vector2(275, 0)
-		grid.add_child(card)
+		var card := _card(grid, "card_max" if lock == "MAX" else ("card" if lock == "" else "card_off"))
+		card.custom_minimum_size = Vector2(290, 0)
+		if lock == "" and money >= upg_price(k):  # kaufbare Karten glimmen golden
+			var tw := card.create_tween().set_loops()
+			tw.tween_property(card, "self_modulate", Color(1.12, 1.08, 0.9), 0.7)
+			tw.tween_property(card, "self_modulate", Color.WHITE, 0.7)
 		var v := VBoxContainer.new()
 		card.add_child(v)
 		var top := _row(v)
@@ -7900,9 +7991,12 @@ func _fill_upgrades() -> void:
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		top.add_child(ic)
-		var tl := _lbl(top, 17, Color(1, 0.88, 0.5))
+		var tl := _lbl(top, 17, INK)
+		tl.add_theme_font_override("font", font_bold)
+		tl.add_theme_constant_override("outline_size", 0)
 		tl.text = "%s\nStufe %d / %d" % [d[1], u(k), int(d[4])]
-		var dl := _lbl(v, 14, Color(0.9, 0.85, 0.75))
+		var dl := _lbl(v, 14, INK.lightened(0.15))
+		dl.add_theme_constant_override("outline_size", 0)
 		dl.text = str(d[2]) + " pro Stufe"
 		var pips := ProgressBar.new()  # Fortschritt bis Max
 		pips.custom_minimum_size = Vector2(0, 10)
@@ -7922,7 +8016,7 @@ func _fill_upgrades() -> void:
 			var b := _btn(v, "Kaufen  %s" % fmt(upg_price(k)), money >= upg_price(k), func(): req_upg.rpc_id(1, k))
 			b.custom_minimum_size = Vector2(0, 36)
 		else:
-			var ll := _lbl(v, 15, Color(0.5, 0.9, 0.4) if lock == "MAX" else Color(0.75, 0.6, 0.5))
+			var ll := _lbl(v, 15, Color(0.2, 0.45, 0.1) if lock == "MAX" else Color(0.95, 0.85, 0.7))
 			ll.text = ("Gesperrt: " if lock != "MAX" else "") + lock
 			ll.custom_minimum_size = Vector2(0, 36)
 			ll.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -7998,3 +8092,118 @@ func _interest_tick(delta: float) -> void:
 	if z > 0.0:
 		money += z
 		_send_team(0, "Holz-Bank: +%s Zinsen" % fmt(z))
+
+
+# ---------------------------------------------------------------- Version 14: Pixel-Art-UI-Set (art/ui.py -> res://ui/)
+
+const INK := Color(0.28, 0.16, 0.06)   # dunkle Tinte auf Pergament
+const OVERLAY_ICONS := {"garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "st_truhe", "einstellungen": "st_werkbank", "erfinder": "st_erfinder"}
+var shot_freeze := false
+var hud_coin: TextureRect
+var hud_money_shown := 0.0
+
+
+## 9-Slice aus der UI-Grafik: margin = Rand der Textur (px), content = Innenabstand (links, oben, rechts, unten)
+func ui_sb(name: String, margin: Vector4, content: Vector4) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load("res://ui/%s.png" % name)
+	sb.texture_margin_left = margin.x
+	sb.texture_margin_top = margin.y
+	sb.texture_margin_right = margin.z
+	sb.texture_margin_bottom = margin.w
+	sb.content_margin_left = content.x
+	sb.content_margin_top = content.y
+	sb.content_margin_right = content.z
+	sb.content_margin_bottom = content.w
+	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	return sb
+
+
+func _ui_kit_theme(th: Theme) -> void:
+	th.set_stylebox("panel", "PanelContainer", ui_sb("panel", Vector4(48, 48, 48, 48), Vector4(40, 34, 40, 34)))
+	var bm := Vector4(18, 9, 18, 15)
+	var bc := Vector4(22, 8, 22, 16)
+	th.set_stylebox("normal", "Button", ui_sb("btn", bm, bc))
+	th.set_stylebox("hover", "Button", ui_sb("btn_hover", bm, bc))
+	th.set_stylebox("pressed", "Button", ui_sb("btn_press", bm, Vector4(22, 12, 22, 12)))
+	th.set_stylebox("disabled", "Button", ui_sb("btn_off", bm, bc))
+	th.set_color("font_disabled_color", "Button", Color(0.82, 0.8, 0.76))
+	th.set_type_variation("TabButton", "Button")
+	th.set_stylebox("normal", "TabButton", ui_sb("tab", Vector4(18, 9, 18, 15), Vector4(18, 6, 18, 14)))
+	th.set_stylebox("hover", "TabButton", ui_sb("tab_on", Vector4(18, 9, 18, 15), Vector4(18, 6, 18, 14)))
+	th.set_stylebox("pressed", "TabButton", ui_sb("tab_on", Vector4(18, 9, 18, 15), Vector4(18, 6, 18, 14)))
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		th.set_color(c, "TabButton", Color(1, 0.93, 0.8))
+	th.set_stylebox("background", "ProgressBar", ui_sb("bar", Vector4(12, 12, 12, 12), Vector4(6, 6, 6, 6)))
+	var fill := ui_sb("fill_gold", Vector4(6, 6, 6, 6), Vector4(0, 0, 0, 0))
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		fill.set_expand_margin(side, -6.0)
+	th.set_stylebox("fill", "ProgressBar", fill)
+	th.set_stylebox("panel", "TooltipPanel", ui_sb("hud", Vector4(24, 24, 24, 24), Vector4(16, 12, 16, 12)))
+	th.set_stylebox("tab_selected", "TabContainer", ui_sb("tab_on", Vector4(18, 9, 18, 15), Vector4(18, 6, 18, 14)))
+	th.set_stylebox("tab_unselected", "TabContainer", ui_sb("tab", Vector4(18, 9, 18, 15), Vector4(18, 6, 18, 14)))
+	th.set_stylebox("tab_hovered", "TabContainer", ui_sb("tab_on", Vector4(18, 9, 18, 15), Vector4(18, 6, 18, 14)))
+	th.set_stylebox("panel", "TabContainer", ui_sb("hud", Vector4(24, 24, 24, 24), Vector4(22, 18, 22, 18)))
+	th.set_color("font_unselected_color", "TabContainer", Color(1, 0.9, 0.75))
+	th.set_stylebox("normal", "GhostButton", ui_sb("btn_off", Vector4(18, 9, 18, 15), Vector4(22, 8, 22, 16)))
+	th.set_stylebox("hover", "GhostButton", ui_sb("btn", Vector4(18, 9, 18, 15), Vector4(22, 8, 22, 16)))
+	th.set_stylebox("pressed", "GhostButton", ui_sb("btn_press", Vector4(18, 9, 18, 15), Vector4(22, 12, 22, 12)))
+	th.set_color("font_hover_color", "GhostButton", Color(0.22, 0.1, 0.0))
+
+
+## Pergament-Karte (mit Nagel oben); kippt beim Drueberfahren leicht wie ein angepinnter Zettel
+func _card(parent: Node, style := "card") -> PanelContainer:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", ui_sb(style, Vector4(30, 30, 30, 30), Vector4(18, 18, 18, 12)))
+	card.mouse_filter = Control.MOUSE_FILTER_PASS
+	parent.add_child(card)
+	card.mouse_entered.connect(func():
+		card.pivot_offset = Vector2(card.size.x * 0.5, 0)
+		var tw := card.create_tween().set_parallel()
+		tw.tween_property(card, "rotation", 0.012, 0.15)
+		tw.tween_property(card, "scale", Vector2(1.015, 1.015), 0.15))
+	card.mouse_exited.connect(func():
+		var tw := card.create_tween().set_parallel()
+		tw.tween_property(card, "rotation", 0.0, 0.2)
+		tw.tween_property(card, "scale", Vector2.ONE, 0.2))
+	return card
+
+
+func _bar_fill(bar: ProgressBar, name: String) -> void:
+	var f := ui_sb(name, Vector4(6, 6, 6, 6), Vector4(0, 0, 0, 0))
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		f.set_expand_margin(side, -6.0)  # Fuellung sitzt im Holzrahmen
+	bar.add_theme_stylebox_override("fill", f)
+
+
+## Banditen-Affe: Lauf-Zyklus (Arme/Beine gegengleich), Schwanz wedelt, Holz ueber dem Kopf, K.O. mit Sternen
+func _animate_monkey(m: Dictionary, delta: float) -> void:
+	var pa: Dictionary = m.parts
+	var vis: Node3D = m.vis
+	m.stars.visible = m.state == "ko"
+	if m.state == "ko":
+		vis.position.y = 0.15
+		vis.rotation.z = lerpf(vis.rotation.z, PI / 2, minf(1.0, delta * 8.0))
+		pa.AffeArmL.rotation = Vector3(0, 0, -1.2)
+		pa.AffeArmR.rotation = Vector3(0, 0, 1.2)
+		pa.AffeKopf.rotation.y = sin(Time.get_ticks_msec() * 0.006) * 0.5  # benommen
+		return
+	var fast: bool = m.state != "wander"
+	m.hop += delta * (13.0 if fast else 7.0)
+	var t: float = m.hop
+	var sw := sin(t) * (0.9 if fast else 0.55)
+	vis.rotation.z = lerpf(vis.rotation.z, 0.0, minf(1.0, delta * 8.0))
+	vis.position.y = absf(sin(t)) * (0.18 if fast else 0.08)
+	vis.rotation.x = -0.25 if fast else 0.0  # beim Rennen nach vorne gebeugt
+	pa.AffeBeinL.rotation.x = sw
+	pa.AffeBeinR.rotation.x = -sw
+	if m.hold:  # Beute mit beiden Armen ueber dem Kopf
+		pa.AffeArmL.rotation = Vector3(-2.9, 0, -0.25)
+		pa.AffeArmR.rotation = Vector3(-2.9, 0, 0.25)
+	else:
+		pa.AffeArmL.rotation = Vector3(-sw * 1.1, 0, -0.15)
+		pa.AffeArmR.rotation = Vector3(sw * 1.1, 0, 0.15)
+	pa.AffeSchwanz.rotation.y = sin(t * 0.7) * 0.6
+	pa.AffeKopf.rotation = Vector3(sin(t * 2.0) * 0.06, sin(t * 0.37) * 0.35, 0)
