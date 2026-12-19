@@ -39,14 +39,16 @@ float noise(vec2 p) {
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
 void fragment() {
 	float n = noise(wp * 0.04) * 0.55 + noise(wp * 0.17) * 0.3 + noise(wp * 0.8) * 0.15;
+	n = floor(n * 4.0 + hash(floor(wp * 2.0)) * 0.6) / 4.0;  // Pixelart: harte Farbstufen + Krisseln
 	vec3 col = mix(grass_a, grass_b, n);
 	float d = length(wp - camp);
-	float dirt = smoothstep(camp_r, camp_r - 6.0, d) * (0.55 + 0.45 * noise(wp * 0.25));
+	float dirt = smoothstep(camp_r, camp_r - 6.0, d) * (0.25 + 0.75 * noise(wp * 0.22));
 	float path = smoothstep(2.8, 1.4, abs(wp.y - camp.y) + noise(wp * 0.6) * 0.8) * step(abs(wp.x - camp.x), 66.0);
 	float fa = smoothstep(16.0, 12.0, length(wp - fab));
 	float ha = smoothstep(15.0, 11.0, max(abs(wp.x - hain.x), abs(wp.y - hain.y))) * 0.35;
 	dirt = clamp(max(max(dirt, path * 0.9), max(fa * 0.85, ha)), 0.0, 1.0);
-	col = mix(col, mix(dirt_a, dirt_b, noise(wp * 0.45)), dirt);
+	dirt = step(0.45 + (hash(floor(wp * 3.0) + 3.1) - 0.5) * 0.18, dirt);  // harte, leicht gepixelte Kante
+	col = mix(col, mix(dirt_a, dirt_b, floor(noise(wp * 0.45) * 3.0 + hash(floor(wp * 2.0) + 7.7) * 0.5) / 3.0), dirt);
 	ALBEDO = col;
 	ROUGHNESS = 1.0;
 }
@@ -186,9 +188,9 @@ var body_acc := 0.0
 var chunk_acc := 0.0
 var bark_mat: StandardMaterial3D
 var vc_mat: StandardMaterial3D
-var trunk_mesh: CylinderMesh
-var ball_mesh: SphereMesh
-var cone_mesh: CylinderMesh
+var trunk_mesh: Mesh
+var ball_mesh: Mesh
+var cone_mesh: Mesh
 var tree_shapes := {}                # "r,h" -> CylinderShape3D
 var specials := {}                   # id -> Gold-, Boss- oder Mega-Baum
 var next_special := 1
@@ -630,6 +632,7 @@ func _build_world() -> void:
 	env.environment = e
 	env_res = e
 	add_child(env)
+	_setup_pixel_look()
 
 	fireflies = CPUParticles3D.new()  # Gluehwuermchen in der Nacht
 	fireflies.amount = 70
@@ -858,16 +861,26 @@ func _build_hain() -> void:
 
 # ---------------------------------------------------------------- Wald (zehntausende Baeume, in Bloecken)
 
+var _glb_cache := {}
+
+
+## Holt ein einzelnes Mesh (nach Objektname) aus einer Blender-GLB-Datei
+func glb_mesh(path: String, node_name: String) -> Mesh:
+	if not _glb_cache.has(path):
+		var root: Node = (load(path) as PackedScene).instantiate()
+		var d := {}
+		for c in root.get_children():
+			if c is MeshInstance3D:
+				d[String(c.name)] = c.mesh
+		root.free()
+		_glb_cache[path] = d
+	return _glb_cache[path][node_name]
+
+
 func _build_trees() -> void:
-	trunk_mesh = _cyl(0.78, 1.0, 1.0, 7)
-	trunk_mesh.rings = 1
-	ball_mesh = SphereMesh.new()
-	ball_mesh.radius = 1.0
-	ball_mesh.height = 2.0
-	ball_mesh.radial_segments = 9
-	ball_mesh.rings = 5
-	cone_mesh = _cyl(0.0, 1.0, 1.0, 8)
-	cone_mesh.rings = 1
+	trunk_mesh = glb_mesh("res://models/baeume.glb", "Trunk")  # Blender: art/baeume.py
+	ball_mesh = glb_mesh("res://models/baeume.glb", "Ball")
+	cone_mesh = glb_mesh("res://models/baeume.glb", "Cone")
 	bark_mat = _mat(Color(0.55, 0.36, 0.22))
 	vc_mat = StandardMaterial3D.new()
 	vc_mat.vertex_color_use_as_albedo = true
@@ -5813,7 +5826,11 @@ func _fill_altar() -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0}
+var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "pixel": 2}
+const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
+const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
+var pixel_rect: ColorRect
+var outline_mi: MeshInstance3D
 
 
 func _load_settings() -> void:
@@ -5858,14 +5875,52 @@ func _apply_settings() -> void:
 		env_res.ssao_enabled = q >= 3
 		env_res.sdfgi_enabled = false
 	var vp := get_viewport()
-	vp.scaling_3d_scale = 0.75 if q == 0 else 1.0
-	vp.msaa_3d = Viewport.MSAA_4X if q == 3 else Viewport.MSAA_DISABLED
-	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 2 else Viewport.SCREEN_SPACE_AA_DISABLED
+	var ps := _pixel_size()
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_scale = (1.0 / ps) if ps > 1 else (0.75 if q == 0 else 1.0)
+	vp.msaa_3d = Viewport.MSAA_4X if q == 3 and ps == 1 else Viewport.MSAA_DISABLED
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 2 and ps == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+	if pixel_rect:
+		pixel_rect.visible = ps > 1
+		(pixel_rect.material as ShaderMaterial).set_shader_parameter("pixel_size", float(ps))
+	if outline_mi:
+		outline_mi.visible = q > 0
 	if plants_root:
 		plants_root.visible = q > 0
 	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6)
 	if local_player and is_instance_valid(local_player) and local_player.cam:
 		local_player.cam.fov = float(cfg.fov)
+
+
+func _setup_pixel_look() -> void:
+	outline_mi = MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1, 1)
+	outline_mi.mesh = qm
+	outline_mi.custom_aabb = AABB(Vector3(-1e5, -1e5, -1e5), Vector3(2e5, 2e5, 2e5))
+	outline_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var om := ShaderMaterial.new()
+	om.shader = load("res://shaders/outline.gdshader")
+	outline_mi.material_override = om
+	add_child(outline_mi)
+	var layer := CanvasLayer.new()
+	layer.layer = 0  # ueber der 3D-Welt, unter dem HUD (Ebene 1)
+	add_child(layer)
+	pixel_rect = ColorRect.new()
+	pixel_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pixel_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pm := ShaderMaterial.new()
+	pm.shader = load("res://shaders/pixel.gdshader")
+	pixel_rect.material = pm
+	layer.add_child(pixel_rect)
+
+
+## Pixelgroesse aus Fensterhoehe; 3D wird gleich in der kleinen Aufloesung gerendert (schnell + scharf)
+func _pixel_size() -> int:
+	var rows: int = PIXEL_ROWS[clampi(int(cfg.pixel), 0, 3)]
+	if rows == 0:
+		return 1
+	return maxi(1, roundi(get_viewport().get_visible_rect().size.y / rows))
 
 
 func _set_cfg(k: String, v) -> void:
@@ -5931,6 +5986,7 @@ func _fill_settings() -> void:
 	g.add_theme_constant_override("separation", 10)
 	tabs.add_child(g)
 	_settings_option(g, "Grafik-Qualitaet", QUALITY_NAMES, int(cfg.quality), func(i: int): _set_cfg("quality", i))
+	_settings_option(g, "Pixel-Look", PIXEL_NAMES, int(cfg.pixel), func(i: int): _set_cfg("pixel", i))
 	_settings_slider(g, "Sichtweite (Baeume)", "view", 60, 300, 10, " m")
 	_settings_slider(g, "Sichtfeld (FOV)", "fov", 60, 100, 1, " Grad")
 	var fps_names := []

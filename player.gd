@@ -76,83 +76,36 @@ func _ready() -> void:
 	add_child(model)
 	shirt_mat = StandardMaterial3D.new()
 	shirt_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	shirt_mat.uv1_scale = Vector3(3, 2, 1)
+	shirt_mat.uv1_scale = Vector3(3, 3, 3)
+	shirt_mat.uv1_triplanar = true
 	shirt_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	var skin_c := Color(0.98, 0.78, 0.62)
-	var jeans := Color(0.18, 0.3, 0.6)
-	var boot := Color(0.3, 0.18, 0.08)
 
-	# Beine (Pivot an der Huefte, damit sie beim Laufen schwingen)
-	leg_l = _limb(Vector3(-0.17, 0.55, 0))
-	leg_r = _limb(Vector3(0.17, 0.55, 0))
-	for leg in [leg_l, leg_r]:
-		_shape(leg, _cap(0.13, 0.55), Vector3(0, -0.24, 0), _mat(jeans))
-		_shape(leg, _box(Vector3(0.24, 0.14, 0.34)), Vector3(0, -0.5, -0.05), _mat(boot))
-
-	# Bauch/Koerper mit Karohemd
-	var torso := MeshInstance3D.new()
-	torso.mesh = _cap(0.34, 0.8)
-	torso.position.y = 0.88
-	torso.scale = Vector3(1.0, 1.0, 0.85)
-	torso.material_override = shirt_mat
-	model.add_child(torso)
-	_shape(model, _box(Vector3(0.7, 0.09, 0.6)), Vector3(0, 0.6, 0), _mat(Color(0.3, 0.2, 0.1)))  # Guertel
-	_shape(model, _box(Vector3(0.14, 0.12, 0.05)), Vector3(0, 0.6, -0.3), _mat(Color(1, 0.8, 0.2)))  # Schnalle
-	_shape(model, _box(Vector3(0.08, 0.55, 0.04)), Vector3(-0.16, 0.92, -0.29), _mat(Color(0.5, 0.3, 0.12)))  # Hosentraeger
-	_shape(model, _box(Vector3(0.08, 0.55, 0.04)), Vector3(0.16, 0.92, -0.29), _mat(Color(0.5, 0.3, 0.12)))
-
-	# Arme (Pivot an der Schulter)
-	arm_l = _limb(Vector3(-0.4, 1.12, 0))
-	arm_r = _limb(Vector3(0.4, 1.12, 0))
-	for arm in [arm_l, arm_r]:
-		var sleeve := MeshInstance3D.new()
-		sleeve.mesh = _cap(0.1, 0.5)
-		sleeve.position.y = -0.2
-		sleeve.material_override = shirt_mat
-		arm.add_child(sleeve)
-		_shape(arm, _sphere(0.11), Vector3(0, -0.45, 0), _mat(skin_c))  # Hand
-	arm_l.rotation.z = -0.15
-	arm_r.rotation.z = 0.15
-
-	# Grosser Kopf (Chibi)
-	var head := Node3D.new()
-	head.position.y = 1.5
-	model.add_child(head)
-	_shape(head, _sphere(0.36), Vector3.ZERO, _mat(skin_c))
-	_shape(head, _sphere(0.08), Vector3(0, -0.04, -0.36), _mat(Color(1, 0.6, 0.5)))  # Knubbelnase
-	for side in [-1, 1]:
-		_shape(head, _sphere(0.08), Vector3(0.36 * side, 0, 0), _mat(skin_c))  # Ohren
-		_shape(head, _sphere(0.06), Vector3(0.2 * side, -0.1, -0.3), _mat(Color(1, 0.55, 0.55)))  # rote Baeckchen
-		_shape(head, _sphere(0.12), Vector3(0.13 * side, 0.1, -0.28), _mat(Color.WHITE))  # Glupschaugen
-		_shape(head, _sphere(0.055), Vector3(0.12 * side, 0.09, -0.39), _mat(Color.BLACK))
-		_shape(head, _sphere(0.02), Vector3(0.105 * side, 0.12, -0.44), _mat(Color.WHITE))  # Glanzpunkt
-		var brow := _shape(head, _box(Vector3(0.16, 0.04, 0.04)), Vector3(0.13 * side, 0.26, -0.3), _mat(Color(0.4, 0.22, 0.08)))
-		brow.rotation.z = -0.25 * side
-	var beard := _shape(head, _sphere(0.3), Vector3(0, -0.22, -0.14), _mat(Color(0.5, 0.28, 0.1)))
-	beard.scale = Vector3(1.05, 0.75, 0.8)
-	_shape(head, _box(Vector3(0.2, 0.05, 0.05)), Vector3(0, -0.15, -0.36), _mat(Color(0.6, 0.15, 0.15)))  # Mund
-	# Bommelmuetze
+	# Blender-Modell (art/holzfaeller.py): jedes Teil hat seinen Ursprung am Gelenk
 	hat_mat = StandardMaterial3D.new()
 	hat_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	var hat := MeshInstance3D.new()
-	var hm := SphereMesh.new()
-	hm.radius = 0.38
-	hm.height = 0.5
-	hm.is_hemisphere = true
-	hat.mesh = hm
-	hat.position.y = 0.1
-	hat.material_override = hat_mat
-	head.add_child(hat)
-	var rim := MeshInstance3D.new()
-	var rm := CylinderMesh.new()
-	rm.top_radius = 0.39
-	rm.bottom_radius = 0.39
-	rm.height = 0.1
-	rim.mesh = rm
-	rim.position.y = 0.12
-	rim.material_override = _mat(Color(0.95, 0.95, 0.95))
-	head.add_child(rim)
-	_shape(head, _sphere(0.1), Vector3(0, 0.6, 0), _mat(Color(0.95, 0.95, 0.95)))  # Bommel
+	leg_l = _limb(Vector3(-0.17, 0.55, 0))
+	leg_r = _limb(Vector3(0.17, 0.55, 0))
+	arm_l = _limb(Vector3(-0.4, 1.12, 0))
+	arm_r = _limb(Vector3(0.4, 1.12, 0))
+	var head := _limb(Vector3(0, 1.5, 0))
+	var src: Node3D = (load("res://models/holzfaeller.glb") as PackedScene).instantiate()
+	for pair in [["LegL", leg_l], ["LegR", leg_r], ["ArmL", arm_l], ["ArmR", arm_r], ["Head", head], ["Torso", model]]:
+		var mi: MeshInstance3D = src.get_node(pair[0])
+		src.remove_child(mi)
+		pair[1].add_child(mi)
+		mi.transform = Transform3D.IDENTITY
+		for si in mi.mesh.get_surface_count():
+			var sm := mi.mesh.surface_get_material(si) as StandardMaterial3D
+			if sm.resource_name == "Shirt":
+				mi.set_surface_override_material(si, shirt_mat)
+			elif sm.resource_name == "Hat":
+				mi.set_surface_override_material(si, hat_mat)
+			else:
+				sm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	src.free()
+	arm_l.rotation.z = -0.15
+	arm_r.rotation.z = 0.15
 
 	lamp = OmniLight3D.new()  # Stirnlampe fuer die Nacht
 	lamp.light_color = Color(1, 0.85, 0.6)
@@ -180,7 +133,7 @@ func _ready() -> void:
 		back_logs.append(l)
 
 	crown = Node3D.new()  # Krone fuer Platz 1 der Rangliste
-	crown.position.y = 2.15
+	crown.position.y = 2.3
 	crown.visible = false
 	add_child(crown)
 	var gold := StandardMaterial3D.new()
@@ -207,7 +160,7 @@ func _ready() -> void:
 		spike.position = Vector3(cos(TAU * i / 5.0) * 0.2, 0.15, sin(TAU * i / 5.0) * 0.2)
 		crown.add_child(spike)
 	name_label = Label3D.new()
-	name_label.position.y = 2.5
+	name_label.position.y = 2.65
 	name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	name_label.font_size = 40
 	name_label.outline_size = 8
