@@ -20,6 +20,8 @@ const SONGS := [
 
 var main: Node
 var cache := {}            # MIDI-Note -> AudioStreamWAV
+var tune := {}             # MIDI-Note -> pitch_scale (Karplus-Strong trifft nur ganze Samples, das wird hier korrigiert)
+var auto := false          # v33: Fritz klimpert von selbst (kein Wunsch, kein Geld-Bonus)
 var voices: Array = []
 var voice_i := 0
 var notes := PackedInt32Array()  # [note, start_ms, dur_ms] * n
@@ -33,7 +35,7 @@ signal song_finished
 func setup(m: Node, at: Node3D) -> void:
 	main = m
 	DirAccess.make_dir_recursive_absolute(DIR)
-	for i in 8:
+	for i in 16:
 		var p := AudioStreamPlayer3D.new()
 		p.unit_size = 18.0
 		p.max_distance = 160.0
@@ -48,6 +50,7 @@ func _note_stream(n: int) -> AudioStreamWAV:
 	# Karplus-Strong: Rauschen in einer Verzoegerungsleitung, gefiltert = gezupfte Saite
 	var f := 440.0 * pow(2.0, (n - 69) / 12.0)
 	var period := maxi(2, int(RATE / f))
+	tune[n] = f / (RATE / (period + 0.5))  # der Mittelwert-Filter verzoegert um ein halbes Sample
 	var buf := PackedFloat32Array()
 	buf.resize(period)
 	for i in period:
@@ -74,19 +77,139 @@ func _note_stream(n: int) -> AudioStreamWAV:
 func _pluck(n: int) -> void:
 	if voices.is_empty() or float(main.cfg.sfx) <= 0.0:
 		return
+	var soft := n >= ACC
+	n = clampi(n - ACC if soft else n, 36, 88)
 	var p: AudioStreamPlayer3D = voices[voice_i]
 	voice_i = (voice_i + 1) % voices.size()
-	p.stream = _note_stream(clampi(n, 36, 88))
-	p.volume_db = -3.0 + linear_to_db(float(main.cfg.sfx) / 100.0)
+	p.stream = _note_stream(n)
+	p.pitch_scale = tune[n]
+	p.volume_db = (-12.0 if soft else -3.0) + linear_to_db(float(main.cfg.sfx) / 100.0)
 	p.play()
 
 
-func play(t: String, data: PackedInt32Array) -> void:
+func play(t: String, data: PackedInt32Array, is_auto := false) -> void:
 	title = t
-	notes = data
+	notes = harmonize(data)
 	idx = 0
 	start_ms = Time.get_ticks_msec() + 300
 	playing = notes.size() >= 3
+	auto = is_auto and playing
+
+
+# ---------------------------------------------------------------- v33: Begleitung mit echten Akkorden
+
+const ACC := 128  # Begleit-Noten werden mit +128 markiert und leiser gespielt
+const MAJOR := [0, 2, 4, 5, 7, 9, 11]
+## Stufen der Dur-Tonleiter, die Fritz als Akkord greift: I, ii, iii, IV, V, vi
+const DEGREES := [[0, 4, 7], [2, 5, 9], [4, 7, 11], [5, 9, 0], [7, 11, 2], [9, 0, 4]]
+
+
+## Einstimmige Melodie -> Melodie + Gitarren-Akkorde. Tonart und Akkord pro Takt werden aus den Melodie-Toenen
+## bestimmt, also nur Toene, die zur Melodie passen. Mehrstimmige Lieder (eigene MIDIs) bleiben wie sie sind.
+static func harmonize(data: PackedInt32Array) -> PackedInt32Array:
+	var n := data.size() / 3
+	if n < 4 or not _mono(data):
+		return data
+	var key := _key_of(data)
+	var bar := _bar_ms(data)
+	var out := PackedInt32Array(data)
+	var end: int = data[(n - 1) * 3 + 1] + data[(n - 1) * 3 + 2]
+	var t := 0
+	var prev := -1
+	var home := 0  # Grundakkord: der Akkord, dessen Grundton der Schlusston ist (Moll-Lieder enden auf vi)
+	for d in DEGREES.size():
+		if (data[(n - 1) * 3] - key) % 12 == DEGREES[d][0] and d in [0, 5, 1]:
+			home = d
+	while t < end:
+		var w := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+		for i in n:
+			var s: int = data[i * 3 + 1]
+			var e: int = s + data[i * 3 + 2]
+			var ov := mini(e, t + bar) - maxi(s, t)
+			if ov > 0:
+				w[(data[i * 3] - key) % 12] += ov * (1.6 if s >= t and s < t + bar / 4 else 1.0)  # Taktanfang zaehlt mehr
+		var best := 0
+		var best_sc := -1.0
+		for d in DEGREES.size():
+			var sc := 0.0
+			for pc in DEGREES[d]:
+				sc += w[pc]
+			sc += (0.15 * bar if d in [0, 3, 4] else 0.0) + (0.1 * bar if d == prev else 0.0)  # Hauptakkorde bevorzugt, ruhig wechseln
+			if t == 0 or t + bar >= end:
+				sc += 0.5 * bar if d == home else 0.0  # Anfang und Schluss auf dem Grundakkord
+			if sc > best_sc:
+				best_sc = sc
+				best = d
+		prev = best
+		_strum(out, key, DEGREES[best], t, bar)
+		t += bar
+	var arr := []
+	for i in out.size() / 3:
+		arr.append([out[i * 3], out[i * 3 + 1], out[i * 3 + 2]])
+	arr.sort_custom(func(a, c): return a[1] < c[1])
+	var res := PackedInt32Array()
+	for a in arr.slice(0, MAX_NOTES * 2):
+		res.append_array(a)
+	return res
+
+
+## Bass auf 1, Akkord-Anschlag (von unten nach oben, wie mit dem Daumen) auf 1 und in der Mitte des Takts
+static func _strum(out: PackedInt32Array, key: int, chord: Array, t: int, bar: int) -> void:
+	var root: int = 48 + (key + chord[0]) % 12  # C3..B3
+	out.append_array([ACC + root - 12 if root >= 52 else ACC + root, t, bar / 2])
+	for half in 2:
+		var t0 := t + half * bar / 2
+		var k := 0
+		for pc in chord:
+			var nn: int = 55 + ((key + pc - 55) % 12 + 12) % 12  # Akkordtoene in G3..F#4
+			out.append_array([ACC + nn, t0 + 18 * k + 6, bar / 2])
+			k += 1
+
+
+static func _mono(data: PackedInt32Array) -> bool:
+	var over := 0
+	for i in range(1, data.size() / 3):
+		if data[i * 3 + 1] < data[(i - 1) * 3 + 1] + data[(i - 1) * 3 + 2] - 40:
+			over += 1
+	return over * 10 < data.size() / 3
+
+
+## Dur-Tonart mit den meisten passenden Melodie-Toenen (Moll-Lieder landen auf ihrer Paralleltonart, das passt)
+static func _key_of(data: PackedInt32Array) -> int:
+	var best := 0
+	var best_sc := -1.0
+	for k in 12:
+		var sc := 0.0
+		for i in data.size() / 3:
+			if (data[i * 3] - k + 120) % 12 in MAJOR:
+				sc += data[i * 3 + 2]
+		sc += 0.001 * (12 - k)
+		var last: int = data[data.size() - 3]
+		if (last - k + 120) % 12 in [0, 9]:
+			sc *= 1.01  # Schlusston = Grundton (Dur) oder Moll-Grundton
+		if sc > best_sc:
+			best_sc = sc
+			best = k
+	return best
+
+
+## Taktlaenge: 4 typische Notenabstaende, auf 1,2 bis 3 Sekunden begrenzt
+static func _bar_ms(data: PackedInt32Array) -> int:
+	var gaps := []
+	for i in range(1, data.size() / 3):
+		var g: int = data[i * 3 + 1] - data[(i - 1) * 3 + 1]
+		if g > 60:
+			gaps.append(g)
+	if gaps.is_empty():
+		return 2000
+	gaps.sort()
+	var beat: int = gaps[gaps.size() / 2]
+	var bar := beat * 4
+	while bar < 1200:
+		bar *= 2
+	while bar > 3000:
+		bar /= 2
+	return bar
 
 
 func stop() -> void:
@@ -104,6 +227,10 @@ func _process(_delta: float) -> void:
 		idx += 1
 	if idx * 3 + 2 >= notes.size() and now > _length() + 1200:
 		playing = false
+		if auto:
+			auto = false  # Fritz' eigenes Geklimper: kein Wunsch zu Ende
+			title = ""
+			return
 		song_finished.emit()
 
 

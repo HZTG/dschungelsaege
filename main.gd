@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 32  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 33  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -175,6 +175,7 @@ const ITEMS := {
 	"trank_kraft": {"name": "Kraft-Trank", "color": Color(0.95, 0.15, 0.12), "sell": 260, "use": "Doppelt so stark hacken (8 min)"},
 	"trank_flink": {"name": "Flink-Trank", "color": Color(0.2, 0.85, 1.0), "sell": 220, "use": "Schneller laufen (8 min)"},
 	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 420, "use": "Holz bringt 30% mehr Geld (10 min)"},
+	"harz": {"name": "Baumharz", "color": Color(0.85, 0.45, 0.06), "sell": 45, "use": ""},  # v33: tropft beim Hacken manchmal raus
 	"feuerwerk": {"name": "Riesen-Rakete", "color": Color(0.9, 0.15, 0.12), "sell": 150, "use": "Riesiges Feuerwerk fuer alle! (selten knallt es in der Hand)"},
 }
 const HOTBAR := ["kokos", "melone", "banane", "grillfisch", "gold"]  # Tasten 1-5: sofort essen
@@ -592,7 +593,7 @@ func mill_price() -> float:
 
 
 func money_mult() -> float:
-	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.0 + 0.03 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size())  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
+	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.0 + 0.03 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing and not juke.auto else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size())  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
 
 
 func helper_price(i: int) -> float:
@@ -1753,6 +1754,7 @@ func _build_sfx() -> void:
 		var tick := 1.0 if fmod(t, 0.045) < 0.004 else 0.25  # ruckelndes Knarzen
 		cr[i] = saw * tick * minf(1.0, t * 8.0) * exp(-t * 2.2) * 0.45
 	sfx["creak"] = _wav(cr, rate)
+	_build_sfx_v33(rate)
 	var pl := PackedFloat32Array()  # Gitarren-Zupfer fuer das Faultier
 	pl.resize(int(rate * 0.9))
 	for i in pl.size():
@@ -1915,9 +1917,14 @@ func _shake_near(pos: Vector3, amount: float, radius: float) -> void:
 
 
 ## Lokale Rueckmeldung beim Hacken (sofort, ohne auf den Host zu warten)
-func hit_fx(pos: Vector3, crit: bool, dmg: float, c: Color) -> void:
+func hit_fx(pos: Vector3, crit: bool, dmg: float, c: Color, perfect_n := 0) -> void:
 	chips(pos, c, 16 if crit else 9)
-	play_sfx("crit" if crit else "chop", pos, 2.0 if crit else 0.0)
+	play_sfx("crit" if crit else "chop", pos, 2.0 if crit else 0.0, randf_range(0.92, 1.08))
+	if randf() < 0.3:
+		_resin_drip(pos)
+	if perfect_n > 0:  # v33: perfekter Schlag im Takt, die Toene steigen mit der Serie
+		play_sfx("perfekt", pos, -2.0, COIN_SCALE[(perfect_n - 1) % COIN_SCALE.size()])
+		float_text(pos + Vector3(0, 0.9, 0), "PERFEKT!" if perfect_n < 2 else "PERFEKT x%d!" % perfect_n, Color(0.45, 1, 0.45), 66 + mini(perfect_n, 8) * 4)
 	if crit:
 		float_text(pos + Vector3(0, 0.4, 0), "KRITISCH! " + fmt(dmg), Color(1, 0.85, 0.1), 80)
 		if local_player:
@@ -2256,12 +2263,13 @@ func _animate_sloth(delta: float) -> void:
 		sloth.get_node("Fz/arm").rotation.x = sin(t * 14.0) * 0.35
 		sloth.get_node("Fz/head").rotation.z = sin(t * 4.0) * 0.25  # wippt im Takt
 		return
-	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 16.0:
+	# v33: statt zufaelliger Toene spielt Fritz von sich aus ganze Lieder mit echten Akkorden
+	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 30.0:
 		pluck_acc -= delta
 		if pluck_acc <= 0.0:
-			pluck_acc = [0.35, 0.35, 0.7][randi() % 3]
-			var scale := [1.0, 1.122, 1.26, 1.498, 1.682, 2.0]  # Pentatonik
-			play_sfx("pluck", sloth.global_position + Vector3(0, 1, 0), -8.0, scale[randi() % scale.size()])
+			pluck_acc = 6.0  # kurze Pause zwischen zwei Liedern
+			var sd: Dictionary = juke.SONGS[randi() % juke.SONGS.size()]
+			juke.play(sd.t, juke.text_notes(sd.n, sd.bpm), true)
 
 
 ## Foto-Modus: [P] versteckt alles und speichert ein Bild
@@ -3589,6 +3597,7 @@ func _process(delta: float) -> void:
 	_parrot_visuals(delta)
 	_fish_tick(delta)
 	_geheim_tick(delta)
+	_squirrels_tick(delta)
 	_erf_tick(delta)
 	if mobile:
 		_mob_tick()
@@ -4289,8 +4298,12 @@ func _stat(id: int, key: String, add: float) -> void:
 
 # ---------------------------------------------------------------- Baeume
 
+const PERFECT_MULT := 1.5   # v33: Schlag genau im Takt
+const HARZ_CHANCE := 0.04
+
+
 @rpc("any_peer", "call_local", "reliable")
-func req_chop(idx: int, crit: bool) -> void:
+func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	if not multiplayer.is_server() or idx < 0 or idx >= t_pos.size():
 		return
 	var sender := _sender()
@@ -4305,8 +4318,11 @@ func req_chop(idx: int, crit: bool) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
+	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
 	_damage_tree(sender, idx, dmg, p.global_position)
+	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
+		var out := (_flat(p.global_position) - tree_pos(idx)).normalized()
+		_server_spawn_drop(tree_pos(idx) + out * (tree_r(idx) + 0.7), "harz", 0)
 
 
 ## Schaden an einem Baum (Host). Faellt er, kippt er weg von origin.
@@ -4359,15 +4375,13 @@ func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 			var n := int(domino_count.get(chopper, 0))
 			domino_count.erase(chopper)
 			_record("domino", float(n + 1), chopper)
-			if n > 0:
-				var bonus := zone_value(unlocked_zone) * 5.0 * n * n * mill_mult()  # quadratisch: lange Ketten lohnen sich
-				money += bonus
-				_send_team(0, "DOMINO x%d!  %s hat %d Baeume auf einmal umgehauen: +%s Bonus!" % [n + 1, _pname(chopper), n + 1, fmt(bonus)])
+			if n > 0:  # v33: kein Geld-Bonus mehr, nur das Holz der umgerissenen Baeume
+				_send_team(0, "DOMINO x%d!  %s hat %d Baeume auf einmal umgehauen!" % [n + 1, _pname(chopper), n + 1])
 				play_fanfare.rpc()
 
 
 func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
-	await get_tree().create_timer(1.0).timeout
+	await get_tree().create_timer(fall_time(idx)).timeout
 	if not in_game:
 		return
 	var r := tree_r(idx)
@@ -4420,6 +4434,13 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 @rpc("authority", "call_local", "reliable")
 func set_tree_hp(idx: int, hp: float) -> void:
 	if idx >= 0 and idx < t_pos.size():
+		var mx := tree_max_hp(idx)
+		var old := t_hp[idx]
+		if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 40.0:
+			if old >= mx - 0.01 and t_size[idx] >= 1 and t_zone[idx] > 0 and randf() < 0.45:
+				_birds_fly(idx)  # v33: erster Schlag schreckt die Voegel aus der Krone
+			if old > mx * 0.3 and hp <= mx * 0.3 and hp > 0.0:
+				play_sfx("creak", tree_pos(idx) + Vector3(0, tree_h(idx) * 0.5, 0), -9.0, randf_range(1.1, 1.4))  # gleich ist er fällig
 		t_hp[idx] = hp
 		_set_tree_visual(idx)  # v21: Kerbe waechst
 		wobble_tree(idx)
@@ -4475,8 +4496,11 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	if axis.length() < 0.5:
 		axis = Vector3.RIGHT
 	play_sfx("fall", tp, 0.0, 1.3 - 0.1 * t_size[idx])
+	var giant := is_giant(idx)
+	if giant and local_player.global_position.distance_to(tp) < 35.0:
+		_slowmo_cam()
 	var tw := create_tween()
-	tw.tween_method(func(v: float): faller.basis = Basis(axis, v * PI / 2.0), 0.0, 1.0, 1.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tw.tween_method(func(v: float): faller.basis = Basis(axis, v * PI / 2.0), 0.0, 1.0, fall_time(idx)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_EXPO if giant else Tween.TRANS_QUAD)
 	tw.tween_callback(func():
 		_shake_near(tp + dir * h * 0.6, 0.35 + 0.15 * t_size[idx], 25.0)
 		chips(tp + dir * h * 0.6, cols[1], 14))
@@ -4572,6 +4596,16 @@ func spawn_drop(id: int, pos: Vector3, type: String) -> void:
 	mi.position = pos
 	add_child(mi)
 	drops[id] = {"node": mi, "type": type}
+	if type == "holz" and not drops_quiet and DisplayServer.get_name() != "headless":  # v33: Stamm plumpst hin und klappert
+		var land := pos
+		mi.position = pos + Vector3(0, 1.4, 0)
+		var tw := mi.create_tween()
+		tw.tween_interval(randf_range(0.0, 0.35))
+		tw.tween_property(mi, "position", land, 0.28).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tw.tween_callback(func(): _clack(land))
+		tw.tween_property(mi, "position", land + Vector3(0, 0.25, 0), 0.1).set_ease(Tween.EASE_OUT)
+		tw.tween_property(mi, "position", land, 0.1).set_ease(Tween.EASE_IN)
+		tw.tween_callback(func(): _clack(land, 0.6))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -4583,8 +4617,10 @@ func remove_drop(id: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func sync_drops(ids: PackedInt32Array, pos: PackedVector3Array, types: PackedStringArray) -> void:
+	drops_quiet = true
 	for i in mini(ids.size(), mini(pos.size(), types.size())):
 		spawn_drop(ids[i], pos[i], types[i])
+	drops_quiet = false
 
 
 @rpc("authority", "call_local", "reliable")
@@ -7241,7 +7277,7 @@ func _selftest() -> void:
 		me.position = tree_pos(idx) + Vector3(tree_r(idx) + 1.0, 0.5, 0)
 		await get_tree().create_timer(0.3).timeout
 		for n in 10:
-			req_chop(idx, n == 0)
+			req_chop(idx, n == 0, n == 1)
 			await get_tree().create_timer(0.5).timeout
 		if t_state[idx] == 0:
 			fails.append("faellen")
@@ -7504,7 +7540,7 @@ func _selftest() -> void:
 		combo.erase(1)
 		var c1 := _combo_hit(1, t0)
 		var c2 := _combo_hit(1, t0 + 500)
-		if absf(c1 - 1.01) > 0.001 or absf(c2 - 1.02) > 0.001 or absf(_combo_hit(1, t0 + 9000) - 1.01) > 0.001:
+		if absf(c1 - 1.005) > 0.001 or absf(c2 - 1.01) > 0.001 or absf(_combo_hit(1, t0 + 9000) - 1.005) > 0.001:
 			fails.append("combo")
 		# Version 11: Welt-Ereignis + Domino
 		var m_ev := money_mult()
@@ -8050,6 +8086,8 @@ func _shot() -> void:
 			local_player.pitch = float(ar.substr(8))
 		if ar.begins_with("--zeit="):
 			day_time = float(ar.substr(7))
+		if ar.begins_with("--carry=") and local_player:  # v33: Staemme auf Schulter/Ruecken zeigen
+			carry[local_player.peer_id] = int(ar.substr(8))
 	if local_player:
 		build_all_near(local_player.global_position)
 	await get_tree().create_timer(2.5).timeout
@@ -8065,6 +8103,31 @@ func _shot() -> void:
 			sold_fx(48250.0)
 			buy_fx("x")
 			await get_tree().create_timer(0.45).timeout
+		if a == "--v33" and local_player:  # v33: Baum vor der Kamera anhauen: Voegel, Eichhoernchen, Harz, PERFEKT
+			var cam3 := get_viewport().get_camera_3d()
+			var cf3 := -cam3.global_basis.z
+			cf3 = Vector3(cf3.x, 0, cf3.z).normalized()
+			var best := -1
+			for i in t_pos.size():
+				if t_state[i] == 0 and t_zone[i] == 1 and t_size[i] == 2 and tree_pos(i).distance_to(_flat(local_player.global_position)) > 45.0 and tree_pos(i).distance_to(_flat(local_player.global_position)) < 90.0:
+					best = i
+					break
+			if best >= 0:
+				var tp := tree_pos(best)
+				local_player.position = tp + cf3 * -(tree_r(best) + 7.0) + Vector3(0, 0.5, 0)
+				local_player.yaw = atan2(-cf3.x, -cf3.z) + 0.38
+				local_player.pitch = 0.25
+				build_all_near(tp)
+				await get_tree().create_timer(0.8).timeout
+				var side := (_flat(local_player.global_position) - tp).normalized()
+				_spawn_squirrel_at(best, side.rotated(Vector3.UP, 0.5))
+				_birds_fly(best)
+				var hp := tp + side * tree_r(best) * 1.02 + Vector3(0, 1.6, 0)
+				for k in 3:
+					_resin_drip(hp + Vector3(0, -0.3 * k, 0.1 * k))
+				await get_tree().create_timer(0.45).timeout
+				hit_fx(hp, false, tool_dmg() * PERFECT_MULT, Color(0.5, 0.35, 0.2), 3)
+				await get_tree().create_timer(0.25).timeout
 		if a == "--knall" and local_player:
 			firework_fx(1, true)
 			await get_tree().create_timer(0.35).timeout
@@ -8308,6 +8371,9 @@ func req_claim_quest(i: int) -> void:
 
 
 ## Combo: wer schnell hintereinander trifft, haut staerker (bis +50 %)
+const COMBO_STEP := 0.005
+
+
 func _combo_hit(peer: int, now: int) -> float:
 	var c: Array = combo.get(peer, [0, 0])
 	c[0] = (int(c[0]) + 1) if now - int(c[1]) < 2500 else 1
@@ -8319,7 +8385,7 @@ func _combo_hit(peer: int, now: int) -> float:
 			show_combo(int(c[0]))
 		else:
 			show_combo.rpc_id(peer, int(c[0]))
-	return 1.0 + minf(int(c[0]), 50 + 10 * u("combo")) * 0.01
+	return 1.0 + minf(int(c[0]), 50 + 10 * u("combo")) * COMBO_STEP  # v33: halb so stark, max +25 %
 
 
 @rpc("authority", "unreliable")
@@ -8327,7 +8393,7 @@ func show_combo(n: int) -> void:
 	my_combo = n
 	my_combo_t = 2.5
 	if combo_label:
-		combo_label.text = "COMBO x%d\n+%d%% Schaden" % [n, mini(n, 50)]
+		combo_label.text = "COMBO x%d\n+%d%% Schaden" % [n, int(minf(n, 50 + 10 * u("combo")) * COMBO_STEP * 100.0)]
 		combo_label.visible = true
 		combo_label.pivot_offset = combo_label.size / 2.0
 		combo_label.scale = Vector2.ONE * 1.35
@@ -9000,7 +9066,7 @@ const UPGRADES := {
 	"schaerfe": [0, "Scharfe Schneide", "+8 % Schaden", "tool3", 25, 80.0, 1.55, 1, []],
 	"tempo": [0, "Schneller Schwung", "2.5 % schneller hacken", "tool2", 10, 400.0, 2.2, 1, ["schaerfe", 2]],
 	"kritkraft": [0, "Wucht-Treffer", "Kritische Treffer +0.25x", "t_krit", 12, 1500.0, 2.0, 1, ["schaerfe", 4]],
-	"combo": [0, "Combo-Meister", "Combo geht 10 % hoeher", "tool5", 10, 5000.0, 2.1, 2, ["tempo", 2]],
+	"combo": [0, "Combo-Meister", "Combo geht 5 % hoeher", "tool5", 10, 5000.0, 2.1, 2, ["tempo", 2]],
 	"domino": [0, "Domino-Kraft", "Domino reisst dickere Baeume mit", "tool6", 8, 20000.0, 2.4, 2, ["combo", 2]],
 	"taschen": [1, "Extra-Taschen", "+2 Plaetze im Rucksack", "st_rucksack", 20, 120.0, 1.6, 1, []],
 	"doppelt": [1, "Doppel-Stamm", "+4 % Chance auf einen Extra-Stamm", "tool0", 15, 900.0, 1.9, 1, ["taschen", 2]],
@@ -10541,7 +10607,7 @@ func req_song(t: String, data: PackedInt32Array) -> void:
 		_tell(_sender(), "Fritz' Wunschliste ist voll. Warte kurz.")
 		return
 	song_queue.append({"t": t, "n": data, "by": by})
-	if not juke.playing:
+	if not juke.playing or juke.auto:
 		_start_next_song()
 	else:
 		_tell(_sender(), "Gewuenscht! Platz %d in der Warteschlange." % song_queue.size())
@@ -10609,7 +10675,9 @@ func _fill_fritz() -> void:
 	var nr := _row(now)
 	var nl := _lbl(nr, 19, Color(0.3, 0.18, 0.08))
 	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if juke.playing:
+	if juke.playing and juke.auto:
+		nl.text = "Fritz spielt fuer sich:  %s\nWuensch dir unten ein Lied, dann gibt es +10 %% Geld!" % juke.title
+	elif juke.playing:
 		nl.text = "Jetzt laeuft:  %s\nWunsch von %s  ·  %d Sekunden" % [juke.title, song_by, juke.length_s()]
 		_btn(nr, "Ueberspringen", true, func(): req_skip_song.rpc_id(1))
 	else:
@@ -12684,3 +12752,250 @@ func _mob_tick() -> void:
 		mob_ride_btn.visible = has_gear("kapi")
 	if mob_ui:
 		mob_ui.visible = in_game
+
+
+# ---------------------------------------------------------------- v33 Faellen mit Gefuehl
+
+var drops_quiet := false     # beim Nachladen fuer Neue kein Geklapper
+var clack_budget := 0.0
+var squirrels: Array = []    # [{node, tree, state, t, y}]
+var squirrel_acc := 0.0
+const SQUIRREL_MAX := 5
+
+
+func is_giant(idx: int) -> bool:
+	return t_size[idx] >= 2
+
+
+## Riesen fallen langsam an (Zeitlupe) und schlagen dann umso haerter auf
+func fall_time(idx: int) -> float:
+	return 1.7 if is_giant(idx) else 1.0
+
+
+func _slowmo_cam() -> void:
+	if local_player == null or local_player.cam == null:
+		return
+	var c: Camera3D = local_player.cam
+	var base := c.fov
+	var tw := c.create_tween()
+	tw.tween_property(c, "fov", base - 14.0, 0.5).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+	tw.tween_interval(1.0)
+	tw.tween_property(c, "fov", base, 0.35).set_ease(Tween.EASE_IN)
+	_shake_near(local_player.global_position, 0.12, 5.0)
+
+
+## Ein Harztropfen quillt aus der Kerbe und laeuft langsam den Stamm runter
+func _resin_drip(pos: Vector3) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var d := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.05
+	sm.height = 0.13
+	sm.radial_segments = 6
+	sm.rings = 3
+	d.mesh = sm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.85, 0.45, 0.06)
+	m.emission_enabled = true
+	m.emission = Color(0.5, 0.22, 0.02)
+	m.roughness = 0.15
+	m.metallic_specular = 0.9
+	d.material_override = m
+	d.position = pos
+	d.scale = Vector3.ONE * 0.2
+	add_child(d)
+	var tw := d.create_tween()
+	tw.tween_property(d, "scale", Vector3.ONE, 0.4)
+	tw.tween_property(d, "position", Vector3(pos.x, maxf(0.05, pos.y - randf_range(0.5, 1.2)), pos.z), 2.6).set_ease(Tween.EASE_IN)
+	tw.tween_property(d, "scale", Vector3(1.2, 0.4, 1.2), 0.3)
+	tw.tween_interval(1.5)
+	tw.tween_property(d, "scale", Vector3.ZERO, 0.5)
+	tw.tween_callback(d.queue_free)
+
+
+func axe_stuck_fx(pos: Vector3) -> void:
+	play_sfx("crit", pos, -2.0, 0.55)
+	float_text(pos + Vector3(0, 0.6, 0), "Steckt fest!", Color(1, 0.55, 0.3), 60)
+	if local_player:
+		local_player.shake(0.12)
+
+
+func _bird_meshes() -> Array:
+	return [glb_mesh("res://models/fuehlen.glb", "Vogel"), glb_mesh("res://models/fuehlen.glb", "Fluegel")]
+
+
+## 2-4 Voegel flattern aus der Krone davon
+func _birds_fly(idx: int) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var ms := _bird_meshes()
+	var top := tree_pos(idx) + Vector3(0, tree_h(idx) + 0.5, 0)
+	play_sfx("bird", top, -2.0, randf_range(0.9, 1.2))
+	for k in randi_range(2, 4):
+		var b := Node3D.new()
+		b.position = top + Vector3(randf_range(-1.5, 1.5), randf_range(-0.5, 0.5), randf_range(-1.5, 1.5))
+		var body := MeshInstance3D.new()
+		body.mesh = ms[0]
+		b.add_child(body)
+		var wl := MeshInstance3D.new()
+		wl.mesh = ms[1]
+		b.add_child(wl)
+		var wr := MeshInstance3D.new()
+		wr.mesh = ms[1]
+		wr.scale.x = -1.0
+		b.add_child(wr)
+		b.scale = Vector3.ONE * 1.6
+		add_child(b)
+		var dir := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized()
+		b.look_at(b.position + dir, Vector3.UP)
+		var from := b.position
+		var to := from + dir * randf_range(30.0, 45.0) + Vector3(0, randf_range(10.0, 18.0), 0)
+		var ph := randf() * TAU
+		var tw := b.create_tween()
+		tw.tween_method(func(t: float):
+			b.position = from.lerp(to, t) + Vector3(0, sin(t * 9.0) * 0.6, 0)
+			var f := sin(t * 70.0 + ph) * 0.9
+			wl.rotation.z = f
+			wr.rotation.z = -f, 0.0, 1.0, randf_range(3.0, 4.0))
+		tw.tween_callback(b.queue_free)
+
+
+## Holz klappert beim Aufschlagen (begrenzt, damit 10 Staemme nicht zu laut werden)
+func _clack(pos: Vector3, vol := 1.0) -> void:
+	if clack_budget > 6.0 or local_player == null or local_player.global_position.distance_to(pos) > 30.0:
+		return
+	clack_budget += 1.0
+	play_sfx("klack", pos, linear_to_db(vol) - 3.0, randf_range(0.85, 1.2))
+
+
+## Schritte klingen je nach Boden: Gras, Erde (Camp und Weg) oder Holz (auf Bauteilen)
+func footstep(pos: Vector3, speed: float) -> void:
+	var kind := "gras"
+	var f := _flat(pos)
+	if pos.y > 0.25:
+		kind = "holz"
+	elif f.distance_to(_flat(CENTER)) < ZR[0] - 3.0 or (absf(f.z - CENTER.z) < 2.8 and absf(f.x - CENTER.x) < 66.0):
+		kind = "erde"
+	play_sfx("step_" + kind, null, -16.0 + minf(speed, 10.0) * 0.4, randf_range(0.85, 1.15))
+
+
+func _build_sfx_v33(rate: int) -> void:
+	sfx["klack"] = _wav(_synth_knock(rate, [520.0, 780.0, 1150.0], 0.22, 0.25), rate)
+	sfx["perfekt"] = _wav(_synth_tones(rate, [1046.0, 1568.0], 0.05, 0.25), rate)
+	sfx["step_holz"] = _wav(_synth_knock(rate, [140.0, 260.0], 0.12, 0.5), rate)
+	sfx["step_gras"] = _wav(_synth_step(rate, 0.11, 0.35, 0.92), rate)
+	sfx["step_erde"] = _wav(_synth_step(rate, 0.09, 0.6, 0.6), rate)
+
+
+## Holz-Klopfen: ein paar schnell abklingende Resonanzen plus ein kurzer Anschlag
+func _synth_knock(rate: int, freqs: Array, len: float, noise: float) -> PackedFloat32Array:
+	var s := PackedFloat32Array()
+	s.resize(int(rate * len))
+	for i in s.size():
+		var t := float(i) / rate
+		var v := randf_range(-1.0, 1.0) * exp(-t * 90.0) * noise
+		for k in freqs.size():
+			v += sin(TAU * freqs[k] * t) * exp(-t * (28.0 + 14.0 * k)) * (0.5 / (k + 1))
+		s[i] = v * 0.8
+	return s
+
+
+## Schritt: gefiltertes Rauschen (Gras weich, Erde knirschig)
+func _synth_step(rate: int, len: float, crunch: float, smooth: float) -> PackedFloat32Array:
+	var s := PackedFloat32Array()
+	s.resize(int(rate * len))
+	var lp := 0.0
+	for i in s.size():
+		var t := float(i) / rate
+		var n := randf_range(-1.0, 1.0)
+		if randf() < 0.02 * crunch:
+			n *= 4.0  # Kruemel
+		lp = lp * smooth + n * (1.0 - smooth)
+		s[i] = lp * minf(1.0, t * 300.0) * exp(-t * 30.0) * 1.6
+	return s
+
+
+# ---- Eichhoernchen: sitzen am Stamm, klettern hoch, fluechten vor dir und vor fallenden Baeumen
+
+func _squirrels_tick(delta: float) -> void:
+	clack_budget = maxf(0.0, clack_budget - delta * 12.0)
+	if not in_game or local_player == null or DisplayServer.get_name() == "headless":
+		return
+	squirrel_acc -= delta
+	if squirrel_acc <= 0.0 and squirrels.size() < SQUIRREL_MAX:
+		squirrel_acc = 1.5
+		_spawn_squirrel()
+	var me := local_player.global_position
+	for sq in squirrels.duplicate():
+		var n: Node3D = sq.node
+		var i: int = sq.tree
+		var tp := tree_pos(i)
+		var r := tree_r(i)
+		sq.t += delta
+		if n.global_position.distance_to(me) > 60.0:
+			_free_squirrel(sq)
+			continue
+		if t_state[i] != 0 and sq.state != "weg":  # Baum faellt: runterspringen und abhauen
+			sq.state = "weg"
+			sq.dir = (_flat(n.global_position) - tp).normalized().rotated(Vector3.UP, randf_range(-0.8, 0.8))
+			sq.y = n.position.y
+			float_text(n.global_position + Vector3(0, 0.8, 0), "!", Color(1, 0.9, 0.3), 50)
+		match sq.state:
+			"sitzen":
+				n.rotation = Vector3(0, sq.yaw + sin(sq.t * 1.3) * 0.5, 0)  # schaut sich um
+				n.position.y = 0.0 + absf(sin(sq.t * 7.0)) * 0.02 * float(int(sq.t * 0.5) % 3 == 0)
+				if _flat(me).distance_to(tp) < r + 5.0 or sq.t > sq.wait:
+					sq.state = "klettern"
+					sq.t = 0.0
+					sq.fast = _flat(me).distance_to(tp) < r + 5.0
+					if sq.fast:
+						play_sfx("bird", n.global_position, -10.0, 1.9)  # empoertes Keckern
+			"klettern":  # am Stamm hoch, Bauch zum Baum, Kopf nach oben
+				var sp := 4.0 if sq.fast else 1.6
+				n.position.y += delta * sp
+				n.rotation = Vector3(0, sq.yaw + PI, 0)
+				var out: Vector3 = sq.out
+				n.position.x = tp.x + out.x * (r + 0.12)
+				n.position.z = tp.z + out.z * (r + 0.12)
+				if n.position.y > tree_h(i) - 0.5:
+					_free_squirrel(sq)  # verschwindet in der Krone
+			"weg":
+				sq.y = maxf(0.0, sq.y - delta * 9.0)
+				n.position += sq.dir * delta * 7.0
+				n.position.y = sq.y + absf(sin(sq.t * 18.0)) * 0.15
+				n.rotation = Vector3(-0.9, atan2(-sq.dir.x, -sq.dir.z), 0)
+				if sq.t > 3.0:
+					_free_squirrel(sq)
+
+
+func _spawn_squirrel() -> void:
+	var me := _flat(local_player.global_position)
+	var k0 := Vector2i(floori(me.x / CHUNK), floori(me.z / CHUNK))
+	for attempt in 6:
+		var key := k0 + Vector2i(randi_range(-2, 2), randi_range(-2, 2))
+		var ids: PackedInt32Array = chunk_trees.get(key, PackedInt32Array())
+		if ids.is_empty():
+			continue
+		var i := ids[randi() % ids.size()]
+		var d := tree_pos(i).distance_to(me)
+		if t_state[i] != 0 or t_zone[i] == 0 or d < 12.0 or d > 40.0:
+			continue
+		_spawn_squirrel_at(i, Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized())
+		return
+
+
+func _spawn_squirrel_at(i: int, out: Vector3) -> void:
+	var n := MeshInstance3D.new()
+	n.mesh = glb_mesh("res://models/fuehlen.glb", "Eichhoernchen")
+	n.scale = Vector3.ONE * 1.5
+	add_child(n)
+	n.position = tree_pos(i) + out * (tree_r(i) + 0.35)
+	var yaw := atan2(out.x, out.z) + PI  # schaut vom Stamm weg (Modell schaut nach -Z)
+	squirrels.append({"node": n, "tree": i, "state": "sitzen", "t": 0.0, "wait": randf_range(4.0, 14.0), "yaw": yaw, "out": out, "fast": false, "y": 0.0, "dir": Vector3.ZERO})
+
+
+func _free_squirrel(sq: Dictionary) -> void:
+	if is_instance_valid(sq.node):
+		sq.node.queue_free()
+	squirrels.erase(sq)

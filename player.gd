@@ -42,6 +42,10 @@ var cam: Camera3D
 var view_pivot: Node3D       # Werkzeug vor der Kamera in der Ego-Ansicht
 var view_tools: Array = []
 var chop_timer := 0.0
+var ready_at := 0           # v33: wann die Axt wieder bereit war (Takt fuer den perfekten Schlag)
+var perfect_n := 0          # v33: perfekte Schlaege in Folge
+var stuck := false          # v33: Axt steckt im Stamm, Klick reisst sie raus
+var step_s := 0.0           # v33: Vorzeichen der Laufwelle, Wechsel = Schritt
 var shoot_timer := 0.0
 var send_timer := 0.0
 var swing := 0.0
@@ -174,7 +178,11 @@ func _ready() -> void:
 		l.mesh = main.log_mesh
 		l.material_override = main.log_mat
 		l.rotation.z = PI / 2
-		l.position = Vector3(0, 0.75 + i * 0.28, 0.5)
+		l.position = Vector3(0, 0.75 + (i - 1) * 0.28, 0.5)
+		if i == 0:  # v33: der erste Stamm liegt auf der rechten Schulter
+			l.rotation = Vector3(PI / 2 - 0.35, 0, 0)
+			l.position = Vector3(0.3, 1.5, 0.12)
+			l.scale = Vector3(0.85, 1.0, 0.85)
 		l.visible = false
 		model.add_child(l)
 		back_logs.append(l)
@@ -469,6 +477,9 @@ func _update_visuals(delta: float) -> void:
 		leg_r.rotation.x = -s * 0.8
 		arm_l.rotation.x = -s * 0.7
 		model.position.y = ride_y + absf(sin(walk_t)) * (0.16 if riding else 0.08)  # huepfen (auf Kapi: galoppieren)
+		if is_local() and not riding and not gliding and is_on_floor() and signf(sin(walk_t)) != step_s:
+			step_s = signf(sin(walk_t))
+			main.footstep(global_position, moved)
 	else:
 		leg_l.rotation.x = lerpf(leg_l.rotation.x, 0.0, k)
 		leg_r.rotation.x = lerpf(leg_r.rotation.x, 0.0, k)
@@ -485,11 +496,16 @@ func _update_visuals(delta: float) -> void:
 				arm_l.rotation.x = 2.7 + sin(emote_t * 14.0) * 0.35
 			"zeig":
 				arm_l.rotation.x = 1.6
-	if chopping:
+	var carrying: bool = int(main.carry.get(peer_id, 0)) > 0
+	if stuck:
+		arm_r.rotation.x = 1.25 + sin(Time.get_ticks_msec() * 0.04) * 0.04  # zerrt an der Axt
+	elif chopping:
 		swing += delta * (25.0 if has_saw else 12.0)
 		arm_r.rotation.x = (1.2 + sin(swing * 2.0) * 0.08) if has_saw else (0.4 + absf(sin(swing)) * 1.9)
 	else:
 		var rest := 0.9 if has_saw else (-sin(walk_t) * 0.5 if moved > 0.5 else 0.0)
+		if carrying and not has_saw:
+			rest = 2.75  # v33: haelt den Stamm auf der Schulter fest
 		arm_r.rotation.x = lerpf(arm_r.rotation.x, rest, k)
 	if view_pivot:
 		if chopping:
@@ -662,10 +678,25 @@ func _aim(length: float) -> Dictionary:
 	return get_world_3d().direct_space_state.intersect_ray(query)
 
 
+func _saw() -> bool:
+	var tier: int = main.tool_tier()
+	return tier >= 2 and not main.TOOL_TIERS[tier].get("blade", false)
+
+
+const PERFECT_MS := 170      # so lange nach "Axt bereit" zaehlt ein Klick als perfekt
+const STUCK_CHANCE := 0.035
+
+
 func _local_chop(delta: float) -> void:
+	var was := chop_timer
 	chop_timer -= delta
+	if was > 0.0 and chop_timer <= 0.0:
+		ready_at = Time.get_ticks_msec()
 	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode
+	var clicked := Input.is_action_just_pressed("chop") and chopping
 	var hit := _aim(8.0)
+	if stuck and (hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("tree_index")):
+		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
 		var c0: Object = hit.get("collider")
 		chopping = _playing() and squash_t <= 0.0 and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index"))
@@ -707,15 +738,33 @@ func _local_chop(delta: float) -> void:
 	if key != weak_key:
 		weak_key = key
 		_place_weak(info)
+	if stuck:  # v33: Axt steckt fest, nur ein frischer Klick reisst sie raus (zaehlt als kritischer Treffer)
+		chopping = false
+		main.aim_text = "Die Axt steckt fest!  Klick, um sie rauszureissen"
+		if not clicked:
+			return
+		stuck = false
+		chop_timer = main.tool_cd()
+		var d2: float = main.tool_dmg() * 3.0
+		main.hit_fx(hit.position, true, d2, info.color)
+		main.float_text(hit.position + Vector3(0, 0.9, 0), "*RATSCH!*", Color(1, 0.6, 0.2), 70)
+		main.req_chop.rpc_id(1, int(key.substr(1)), true, false)
+		return
 	if chopping and chop_timer <= 0.0:
 		chop_timer = main.tool_cd()
 		if main.saw_hot_hit():
 			return
 		var crit: bool = hit.position.distance_to(weak_pos) < (0.45 if key.begins_with("t") else 0.8) * (2.2 if main.has_buff("joint") else 1.0)
-		var dmg: float = main.tool_dmg() * (1.0 + 0.05 * main.ps(peer_id, "kraft")) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (3.0 if crit else 1.0)
-		main.hit_fx(hit.position, crit, dmg, info.color)
+		# v33: Klick genau im Takt (kurz nachdem die Axt wieder bereit ist) = perfekter Schlag
+		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and key.begins_with("t")
+		perfect_n = perfect_n + 1 if perfect else 0
+		var dmg: float = main.tool_dmg() * (1.0 + 0.05 * main.ps(peer_id, "kraft")) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (3.0 if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
+		main.hit_fx(hit.position, crit, dmg, info.color, perfect_n if perfect else 0)
+		if key.begins_with("t") and not crit and not perfect and not mob and not _saw() and info.r >= 0.9 and randf() < STUCK_CHANCE:
+			stuck = true
+			main.axe_stuck_fx(hit.position)
 		if key.begins_with("t"):
-			main.req_chop.rpc_id(1, int(key.substr(1)), crit)
+			main.req_chop.rpc_id(1, int(key.substr(1)), crit, perfect)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
 		_place_weak(info)
