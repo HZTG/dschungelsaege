@@ -67,6 +67,7 @@ const BUILDINGS := {
 	"portal": {"name": "Teleporter", "pos": Vector3(-5, 0, 243)},
 	"trophaeen": {"name": "Trophaeen-Regal", "pos": Vector3(24, 0, 277)},
 	"hafen": {"name": "Luftschiff-Landeplatz", "pos": Vector3(8, 0, 299)},
+	"altar": {"name": "Ur-Altar", "pos": Vector3(-16, 0, 247)},
 }
 # Idle-Helfer: verdienen automatisch Geld pro Sekunde (auch offline, halb so viel)
 const HELPERS := [
@@ -389,7 +390,7 @@ func tool_name() -> String:
 
 
 func tool_dmg() -> float:
-	return 10.0 * pow(1.32, tool_level)
+	return 10.0 * pow(1.32, tool_level) * (1.0 + 0.2 * tal("axt"))
 
 
 func tool_cd() -> float:
@@ -405,7 +406,7 @@ func bag_cap_at(lvl: int) -> int:
 
 
 func bag_cap() -> int:
-	return bag_cap_at(bag_level)
+	return bag_cap_at(bag_level) + 5 * tal("rucksack")
 
 
 func bag_price() -> float:
@@ -421,7 +422,7 @@ func mill_price() -> float:
 
 
 func money_mult() -> float:
-	return (1.5 if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus())
+	return (1.5 if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades)
 
 
 func helper_price(i: int) -> float:
@@ -432,7 +433,7 @@ func helper_income() -> float:
 	var r := 0.0
 	for i in HELPERS.size():
 		r += HELPERS[i].rate * int(helpers[i])
-	return r * helper_mult() * money_mult()
+	return r * helper_mult() * money_mult() * (1.0 + 0.25 * tal("helfer"))
 
 
 func helper_mult() -> float:
@@ -652,7 +653,7 @@ func zone_value(z: int) -> float:
 
 
 func zone_price(z: int) -> float:
-	return 800.0 * pow(7.0, z - 2)
+	return 800.0 * pow(7.0, z - 2) * pow(0.9, tal("zone"))
 
 
 func zone_hp(z: int) -> float:
@@ -1240,7 +1241,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg := tool_dmg() * (2.0 if _srv_buff(sender, "power") else 1.0) * (3.0 if crit else 1.0)
+	var dmg := tool_dmg() * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0)
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "boss":
 		_stat(sender, "boss", 1)
@@ -1283,7 +1284,7 @@ func _around(p: Vector3, r: float) -> Vector3:
 
 ## Host: Gold- und Bossbaeume erscheinen, Bosse heilen sich, wenn keiner haut
 func _specials_tick(delta: float) -> void:
-	gold_acc -= delta
+	gold_acc -= delta * (1.0 + 0.3 * tal("gold"))
 	boss_acc -= delta
 	heal_acc -= delta
 	var golds := 0
@@ -1724,6 +1725,7 @@ func _build_camp() -> void:
 	var trl := _label("TROPHAEEN", o + Vector3(0, 4.2, 0), st, 80)
 	trl.name = "lbl"
 	_build_ship_pad(camp)
+	_build_altar(camp)
 	# Lagerfeuer mit Sitzstaemmen am Startplatz
 	_campfire(SPAWN + Vector3(0, -1, -6), camp)
 	for a in 4:
@@ -2302,6 +2304,9 @@ func _fill_overlay() -> void:
 		return
 	if overlay_kind == "fabrik":
 		_fill_fab()
+		return
+	if overlay_kind == "altar":
+		_fill_altar()
 		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
 	overlay_title.text = b.name.to_upper() + "      Team-Geld: " + fmt(money)
@@ -2938,7 +2943,7 @@ func kicked(msg: String) -> void:
 
 
 func _send_team(to: int, msg: String) -> void:
-	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, magnet_level, won, weapon_level, double_until, helpers, hain_open, wood_store, base_level, trophies]
+	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, magnet_level, won, weapon_level, double_until, helpers, hain_open, wood_store, base_level, trophies, blades, talents, season, season_earned]
 	if to == 0:
 		sync_team.rpc(data, msg)
 	else:
@@ -2972,6 +2977,8 @@ func sync_team(data: Array, msg: String) -> void:
 		hain_open = bool(data[10])
 		if hain_open and is_instance_valid(hain_fence):
 			hain_fence.queue_free()
+		elif not hain_open and not is_instance_valid(hain_fence):
+			_build_hain()
 	if data.size() > 13:
 		wood_store = maxi(0, int(data[11]))
 		base_level = clampi(int(data[12]), 1, BASE_LEVELS.size())
@@ -2979,6 +2986,15 @@ func sync_team(data: Array, msg: String) -> void:
 			trophies = data[13].duplicate()
 			_update_trophies()
 		_update_base_visuals()
+	if data.size() > 17:
+		blades = maxi(0, int(data[14]))
+		if typeof(data[15]) == TYPE_DICTIONARY:
+			talents = {}
+			for k in data[15]:
+				if TALENTS.has(k):
+					talents[k] = clampi(int(data[15][k]), 0, int(TALENTS[k].max))
+		season = maxi(1, int(data[16]))
+		season_earned = float(data[17])
 	_update_helper_visuals()
 	if msg != "":
 		notify_local(msg)
@@ -3024,7 +3040,7 @@ func req_chop(idx: int, crit: bool) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg := tool_dmg() * (2.0 if _srv_buff(sender, "power") else 1.0) * (3.0 if crit else 1.0)
+	var dmg := tool_dmg() * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0)
 	t_hp[idx] = maxf(0.0, t_hp[idx] - dmg)
 	if t_hp[idx] > 0.0:
 		set_tree_hp.rpc(idx, t_hp[idx])
@@ -3623,6 +3639,7 @@ func _server_tick(delta: float) -> void:
 					_server_spawn_drop(tree_pos(i) + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), "gold" if r < 0.03 else ("melone" if r < 0.4 else "kokos"), 0)
 					break
 	_specials_tick(delta)
+	_track_money()
 	_fab_tick(delta)
 	_market_tick(delta)
 	_ship_tick(delta)
@@ -3806,9 +3823,10 @@ func save_game() -> void:
 	var data := {"version": 3, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
 		"zone": unlocked_zone, "magnet": magnet_level, "hain": hain_open, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
 		"helpers": helpers, "time": Time.get_unix_time_from_system(), "trees": t_pos.size(),
-		"felled": Marshalls.raw_to_base64(felled.to_byte_array()),
+		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "stations": _stations_data(), "pieces": _pieces_data(),
-		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "market": market}
+		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "market": market,
+		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned}
 	var tmp := save_path + ".tmp"  # erst Zwischendatei, dann umbenennen: Spielstand geht nie kaputt
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
@@ -3830,7 +3848,9 @@ func load_game() -> void:
 	sync_team([float(data.get("money", 0)), int(data.get("tool", 0)), int(data.get("bag", 0)), int(data.get("mill", 0)),
 		int(data.get("zone", 1)), int(data.get("magnet", 0)), bool(data.get("won", false)), int(data.get("weapon", 0)), 0.0,
 		hl if typeof(hl) == TYPE_ARRAY else [], bool(data.get("hain", false)), int(data.get("wood", 0)), int(data.get("base", 1)),
-		data.get("trophies", []) if typeof(data.get("trophies")) == TYPE_ARRAY else []], "Spielstand geladen.")
+		data.get("trophies", []) if typeof(data.get("trophies")) == TYPE_ARRAY else [], int(data.get("blades", 0)),
+		data.get("talents", {}) if typeof(data.get("talents")) == TYPE_DICTIONARY else {}, int(data.get("season", 1)), float(data.get("season_earned", 0.0))], "Spielstand geladen.")
+	tracked_money = money
 	if typeof(data.get("stations")) == TYPE_DICTIONARY:
 		sync_stations(data.stations)
 	if typeof(data.get("pieces")) == TYPE_ARRAY:
@@ -3848,7 +3868,7 @@ func load_game() -> void:
 				_set_tree_visual(i)
 	# Offline-Verdienst: Helfer haben weitergearbeitet (halbe Rate, max. 8 Stunden)
 	var away := clampf(Time.get_unix_time_from_system() - float(data.get("time", 0.0)), 0.0, OFFLINE_MAX)
-	var earned := helper_income() * away * 0.5
+	var earned := helper_income() * away * minf(1.0, 0.5 + 0.1 * tal("offline"))
 	if earned >= 1.0 and float(data.get("time", 0.0)) > 0.0:
 		money += earned
 		notify_local("Deine Helfer haben in %d Minuten %s Geld verdient!" % [int(away / 60.0), fmt(earned)])
@@ -5139,6 +5159,196 @@ func _animate_ship(delta: float) -> void:
 		ship_node.get_node("lbl").text = "KAUFE %s\n%d / %d   (x3 Preis)   noch %d s" % [ZONES[int(ship.zone)].wood.to_upper(), int(ship.got), int(ship.want), int(ship.left)]
 
 
+# ---------------------------------------------------------------- Version 9: Prestige (Neue Saison) + Talentbaum
+
+const PRESTIGE_ZONE := 5
+const TALENTS := {
+	"axt": {"name": "Scharfe Klinge", "desc": "+20 % Schaden", "max": 20},
+	"helfer": {"name": "Fleissige Helfer", "desc": "+25 % Helfer-Geld", "max": 20},
+	"start": {"name": "Startkapital", "desc": "Mehr Startgeld in jeder Saison", "max": 10},
+	"rucksack": {"name": "Riesen-Rucksack", "desc": "+5 Plaetze im Rucksack", "max": 10},
+	"krit": {"name": "Adlerauge", "desc": "Kritische Treffer +0.5x staerker", "max": 6},
+	"gold": {"name": "Goldglueck", "desc": "Goldbaeume kommen 30 % oefter", "max": 8},
+	"magnet": {"name": "Start-Magnet", "desc": "Holz-Magnet startet eine Stufe hoeher", "max": 5},
+	"zone": {"name": "Wegkenner", "desc": "Zonen-Wege 10 % billiger", "max": 5},
+	"offline": {"name": "Nachtschicht", "desc": "+10 % Offline-Verdienst (bis 100 %)", "max": 5},
+}
+
+var blades := 0              # goldene Saegeblaetter (jedes +10 % Geld fuer immer)
+var talents := {}            # Talent -> Stufe
+var season := 1
+var season_earned := 0.0
+var tracked_money := 0.0
+var prestige_confirm := 0
+
+
+func tal(k: String) -> int:
+	return int(talents.get(k, 0))
+
+
+func talent_cost(k: String) -> int:
+	return tal(k) + 1
+
+
+func talent_points() -> int:
+	var spent := 0
+	for k in talents:
+		for l in int(talents[k]):
+			spent += l + 1
+	return blades - spent
+
+
+func blades_now() -> int:
+	return int(floor(sqrt(season_earned / 50000.0))) + (25 if won else 0)
+
+
+func crit_mult() -> float:
+	return 3.0 + 0.5 * tal("krit")
+
+
+func start_money() -> float:
+	return 0.0 if tal("start") == 0 else 500.0 * pow(5.0, tal("start") - 1)
+
+
+func _track_money() -> void:
+	if money > tracked_money:
+		season_earned += money - tracked_money
+	tracked_money = money
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_talent(k: String) -> void:
+	if not multiplayer.is_server() or not TALENTS.has(k):
+		return
+	if tal(k) >= int(TALENTS[k].max) or talent_points() < talent_cost(k):
+		_tell(_sender(), "Nicht genug goldene Saegeblaetter.")
+		return
+	talents[k] = tal(k) + 1
+	_send_team(0, "%s gelernt: %s Stufe %d" % [_pname(_sender()), TALENTS[k].name, tal(k)])
+	buy_fx.rpc("talent")
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_prestige() -> void:
+	if not multiplayer.is_server():
+		return
+	if unlocked_zone < PRESTIGE_ZONE and not won:
+		_tell(_sender(), "Neue Saison erst ab Zone %d." % PRESTIGE_ZONE)
+		return
+	var got := blades_now()
+	if got <= 0:
+		return
+	blades += got
+	season += 1
+	# Basis, Truhe, Trophaeen, Fabrik-Gelaende und Talente bleiben. Alles andere startet neu.
+	money = start_money()
+	tracked_money = money
+	season_earned = 0.0
+	tool_level = 0
+	bag_level = 0
+	mill_level = 0
+	unlocked_zone = 1
+	magnet_level = mini(tal("magnet"), 10)
+	weapon_level = 0
+	won = false
+	double_until = 0.0
+	hain_open = false
+	helpers = [0, 0, 0, 0, 0]
+	fab_lvl = [0, 0, 0, 0, 0]
+	fab_helper = [false, false, false, false, false]
+	fab_power = 0
+	fab_lager = 0
+	fab = {"in": [0, 0.0], "brett": [0, 0.0], "spaene": 0, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0]}
+	for id in drops.keys():
+		remove_drop.rpc(id)
+	drop_val.clear()
+	drop_zone.clear()
+	for peer in carry_list.keys():
+		_set_carry_list(peer, [])
+	ship = {}
+	sync_ship.rpc(ship)
+	new_season.rpc(season)
+	for id in specials.keys():
+		if id != 0:
+			remove_special.rpc(id)
+	if specials.has(0):
+		set_special_hp.rpc(0, MEGA_HP)
+	sync_fab.rpc(_fab_data())
+	_send_team(0, "NEUE SAISON %d! Das Team hat %d goldene Saegeblaetter bekommen (jetzt %d = +%d %% Geld)." % [season, got, blades, blades * 10])
+	save_game()
+
+
+@rpc("authority", "call_local", "reliable")
+func new_season(s: int) -> void:
+	season = s
+	for i in t_pos.size():
+		if t_state[i] != 0 or t_hp[i] < tree_max_hp(i):
+			t_state[i] = 0
+			t_hp[i] = tree_max_hp(i)
+			_set_tree_visual(i)
+	if local_player:
+		local_player.global_position = SPAWN + Vector3(randf_range(-3, 3), 0, 0)
+		float_text(local_player.global_position + Vector3(0, 3, 0), "SAISON %d" % s, Color(1, 0.85, 0.2), 140)
+		chips(local_player.global_position + Vector3(0, 2, 0), Color(1, 0.8, 0.2), 40)
+	play_sfx("buy", null, 4.0, 0.7)
+
+
+@rpc("authority", "call_local", "reliable")
+func remove_special(id: int) -> void:
+	if specials.has(id):
+		specials[id].node.queue_free()
+		specials.erase(id)
+
+
+func _build_altar(camp: Node3D) -> void:
+	var st := _station("altar", camp)
+	for s in 3:
+		var w := 4.0 - s * 1.0
+		_box(Vector3(w, 0.5, w), Vector3(0, 0.25 + s * 0.5, 0), Color(0.6, 0.58, 0.5).darkened(s * 0.08), st)
+	var blade := _mesh(_cyl(1.1, 1.1, 0.12, 24), Vector3(0, 3.2, 0), Color(1, 0.8, 0.2), st)
+	blade.rotation.x = PI / 2
+	blade.name = "blade"
+	_glow(blade, Color(1, 0.7, 0.1), 2.0)
+	for i in 8:
+		var a := TAU * i / 8.0
+		var tooth := _mesh(_cyl(0.0, 0.25, 0.4, 3), Vector3(cos(a) * 1.25, sin(a) * 1.25, 0), Color(1, 0.85, 0.3), blade)
+		tooth.rotation.z = a - PI / 2
+	var l := _label("UR-ALTAR\n[E] Neue Saison & Talente", Vector3(0, 5.6, 0), st, 80)
+	l.name = "lbl"
+
+
+func _fill_altar() -> void:
+	overlay_title.text = "UR-ALTAR      Saison %d" % season
+	_lbl(overlay_body, 19, Color(1, 0.85, 0.3)).text = "Goldene Saegeblaetter: %d  (+%d %% Geld fuer immer)   Talentpunkte frei: %d" % [blades, blades * 10, talent_points()]
+	var r := _row(overlay_body)
+	var l := _lbl(r, 16)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var can := (unlocked_zone >= PRESTIGE_ZONE or won) and blades_now() > 0
+	l.text = "Neue Saison starten: +%d Saegeblaetter\nGeld, Werkzeuge, Zonen, Helfer und Maschinen starten neu. Basis, Truhe, Trophaeen und Talente bleiben.%s" % [
+		blades_now(), "" if can else "\n(Ab Zone %d moeglich. Je mehr Geld ihr diese Saison verdient, desto mehr Blaetter.)" % PRESTIGE_ZONE]
+	var b := _btn(r, "Wirklich?\nNochmal klicken" if prestige_confirm > Time.get_ticks_msec() else "Neue Saison", can, func():
+		if prestige_confirm > Time.get_ticks_msec():
+			prestige_confirm = 0
+			req_prestige.rpc_id(1)
+			open_overlay("")
+		else:
+			prestige_confirm = Time.get_ticks_msec() + 4000
+			_fill_overlay())
+	b.custom_minimum_size.x = 160
+	_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Talentbaum"
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	overlay_body.add_child(grid)
+	for k in TALENTS:
+		var t: Dictionary = TALENTS[k]
+		var maxed := tal(k) >= int(t.max)
+		var tb := _btn(grid, "%s  %d/%d\n%s\n%s" % [t.name, tal(k), t.max, t.desc, "MAX" if maxed else "Kosten: %d" % talent_cost(k)],
+			not maxed and talent_points() >= talent_cost(k), func(): req_talent.rpc_id(1, k))
+		tb.custom_minimum_size = Vector2(248, 82)
+
+
 # ---------------------------------------------------------------- Einstellungen (Esc)
 
 const SETTINGS_PATH := "user://einstellungen.cfg"
@@ -5420,7 +5630,7 @@ func _selftest() -> void:
 		if base_level != 2:
 			fails.append("basis")
 		req_place(10, bp, PI / 2.0)
-		var new_rad := Vector3(-13, 0, 251)
+		var new_rad := Vector3(-2, 0, 252)
 		req_move_station("rad", new_rad, PI)
 		if station_pos.rad != new_rad:
 			fails.append("verschieben:" + can_move_station("rad", new_rad))
@@ -5468,11 +5678,24 @@ func _selftest() -> void:
 		load_game()
 		if absf(money - saved_money) > 0.5 or tool_level != 1 or t_state[idx] != 1:
 			fails.append("speichern")
-		if pieces.size() != 1 or station_pos.rad != Vector3(-13, 0, 251) or base_level != 2:
+		if pieces.size() != 1 or station_pos.rad != Vector3(-2, 0, 252) or base_level != 2:
 			fails.append("speichern-basis")
 		if fab_lvl[0] != 1 or not fab_open:
 			fails.append("speichern-fabrik")
 		await get_tree().create_timer(25.0).timeout  # Client-Test laufen lassen
+		# Version 9: Prestige
+		var wood_before := wood_store
+		season_earned = 5e6
+		unlocked_zone = 5
+		req_prestige()
+		var standing := 0
+		for st in t_state:
+			standing += 1 if st == 0 else 0
+		if blades != 10 or unlocked_zone != 1 or tool_level != 0 or pieces.size() != 1 or wood_store != wood_before or standing != t_pos.size() or fab_lvl[0] != 0:
+			fails.append("prestige b=%d z=%d" % [blades, unlocked_zone])
+		req_talent("axt")
+		if tal("axt") != 1 or talent_points() != 9 or absf(tool_dmg() - 12.0) > 0.01:
+			fails.append("talent")
 	else:
 		await get_tree().create_timer(20.0).timeout
 		var gone := 0
@@ -5482,7 +5705,7 @@ func _selftest() -> void:
 			fails.append("client-wald")
 		if unlocked_zone != 2:
 			fails.append("client-zone")
-		if pieces.size() != 1 or base_level != 2 or station_pos.rad != Vector3(-13, 0, 251):
+		if pieces.size() != 1 or base_level != 2 or station_pos.rad != Vector3(-2, 0, 252):
 			fails.append("client-basis %d %d" % [pieces.size(), base_level])
 	var alive := 0
 	for st in t_state:
