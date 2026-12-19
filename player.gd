@@ -447,7 +447,7 @@ func _local_move(delta: float) -> void:
 	var speed := SPRINT if Input.is_action_pressed("sprint") else WALK
 	if main.has_buff("speed"):
 		speed *= 1.6  # Kokosnuss
-	speed *= 1.0 + 0.04 * main.u("laufen")
+	speed *= 1.0 + 0.04 * main.u("laufen") + 0.03 * main.ps(peer_id, "tempo")
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
 	if is_on_floor():
@@ -516,7 +516,7 @@ func _local_chop(delta: float) -> void:
 	if chopping and chop_timer <= 0.0:
 		chop_timer = main.tool_cd()
 		var crit: bool = hit.position.distance_to(weak_pos) < (0.45 if key.begins_with("t") else 0.8)
-		var dmg: float = main.tool_dmg() * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (2.0 if main.has_buff("power") else 1.0) * (3.0 if crit else 1.0)
+		var dmg: float = main.tool_dmg() * (1.0 + 0.05 * main.ps(peer_id, "kraft")) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (2.0 if main.has_buff("power") else 1.0) * (3.0 if crit else 1.0)
 		main.hit_fx(hit.position, crit, dmg, info.color)
 		if key.begins_with("t"):
 			main.req_chop.rpc_id(1, int(key.substr(1)), crit)

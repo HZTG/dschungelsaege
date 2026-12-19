@@ -431,7 +431,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_save_settings()
 		notify_local("Tutorial uebersprungen.")
 	elif event.is_action_pressed("rangliste"):
-		inv_tab = 3
+		inv_tab = 4
 		open_overlay("" if overlay_kind == "inventar" else "inventar")
 	elif _hotbar_input(event):
 		pass
@@ -499,19 +499,19 @@ func tool_cd() -> float:
 
 
 func tool_price() -> float:
-	return 40.0 * pow(1.58, tool_level)
+	return 90.0 * pow(1.5, tool_level)  # v17: Start langsamer, spaeter guenstiger
 
 
 func bag_cap_at(lvl: int) -> int:
 	return 3 + lvl * 2 + int(pow(1.18, lvl))
 
 
-func bag_cap() -> int:
-	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen")
+func bag_cap(peer := 0) -> int:
+	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen")
 
 
 func bag_price() -> float:
-	return 30.0 * pow(1.52, bag_level)
+	return 70.0 * pow(1.45, bag_level)
 
 
 func mill_mult() -> float:
@@ -519,11 +519,11 @@ func mill_mult() -> float:
 
 
 func mill_price() -> float:
-	return 60.0 * pow(1.62, mill_level)
+	return 140.0 * pow(1.52, mill_level)
 
 
 func money_mult() -> float:
-	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0)
+	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.0 + 0.03 * int(prog.get("lvl", 0)))  # v17: wird mit dem Level immer schneller
 
 
 func helper_price(i: int) -> float:
@@ -801,11 +801,11 @@ func zone_value(z: int) -> float:
 
 
 func zone_price(z: int) -> float:
-	return 800.0 * pow(7.0, z - 2) * pow(0.9, tal("zone"))
+	return 1500.0 * pow(6.0, z - 2) * pow(0.9, tal("zone"))
 
 
 func zone_hp(z: int) -> float:
-	return 90.0 * pow(3.0, maxi(z, 1) - 1)  # v15: dreimal zaeher, kein One-Hit am Anfang
+	return 120.0 if z <= 1 else 90.0 * pow(3.0, z - 1)  # v15 dreimal zaeher, v17 Zone 1 noch etwas zaeher
 
 
 ## Hartholz: ab Zone 3 braucht man eine bestimmte Werkzeug-Klasse, sonst nur 20 % Schaden
@@ -1472,7 +1472,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg := tool_dmg() * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
+	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "boss":
 		_stat(sender, "boss", 1)
@@ -3905,7 +3905,7 @@ func req_chop(idx: int, crit: bool) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg := tool_dmg() * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
+	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
 	t_hp[idx] = maxf(0.0, t_hp[idx] - dmg)
 	if t_hp[idx] > 0.0:
 		set_tree_hp.rpc(idx, t_hp[idx])
@@ -3978,6 +3978,8 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 	var val := tree_value(idx)
 	var n: int = SIZE_WOOD[t_size[idx]]
 	if randf() < 0.04 * u("doppelt"):
+		n += 1
+	if randf() < 0.03 * ps(chopper, "glueck"):
 		n += 1
 	for i in n:
 		var f: float = (i + 1.0) / (n + 1.0)
@@ -4189,7 +4191,7 @@ func _server_take(sender: int, id: int) -> void:
 	var type: String = drops[id].type
 	if type == "holz":
 		var n: int = carry.get(sender, 0)
-		if n >= bag_cap():
+		if n >= bag_cap(sender):
 			return
 		var lst: Array = carry_list.get(sender, [])
 		lst.append([int(drop_zone.get(id, 0)), float(drop_val.get(id, 10.0))])
@@ -4303,7 +4305,7 @@ func req_sell() -> void:
 	var raw := 0.0
 	for l in carry_list.get(sender, []):
 		raw += float(l[1]) * market_f(int(l[0]))
-	var earned: float = raw * mill_mult() * money_mult() * (1.3 if _srv_buff(sender, "sell") else 1.0)
+	var earned: float = raw * mill_mult() * money_mult() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler"))
 	money += earned
 	for l in carry_list.get(sender, []):  # Marktsaettigung wie im Plort-Markt: viel von einer Sorte drueckt den Preis
 		var zz := int(l[0])
@@ -7397,7 +7399,7 @@ func _prog_day_check() -> void:
 		prog.streak = (int(prog.streak) + 1) if prog.lday == yesterday else 1
 		prog.lday = today
 		var day := (int(prog.streak) - 1) % 7 + 1
-		var gift := zone_value(unlocked_zone) * 30.0 * day * mill_mult()
+		var gift := zone_value(unlocked_zone) * 8.0 * day * mill_mult()
 		money += gift
 		var item: String = STREAK_GIFTS[day]
 		for peer in _all_peers():
@@ -7426,7 +7428,7 @@ func _new_quests() -> Array:
 			goal = 1.0
 		goal = ceilf(goal)
 		out.append({"type": k, "goal": goal, "have": 0.0, "claimed": false,
-			"reward": zone_value(unlocked_zone) * 150.0 * mill_mult()})
+			"reward": zone_value(unlocked_zone) * 45.0 * mill_mult()})
 	return out
 
 
@@ -7820,7 +7822,7 @@ func _parrot_tick(delta: float) -> void:
 	parrot_acc = parrot_interval(papagei_lvl())
 	for pl in players_node.get_children():
 		var peer: int = pl.peer_id
-		if int(carry.get(peer, 0)) >= bag_cap():
+		if int(carry.get(peer, 0)) >= bag_cap(peer):
 			continue
 		var best := -1
 		var bd := 25.0
@@ -8311,7 +8313,7 @@ func _add_xp(amount: float) -> bool:
 			for pl in players_node.get_children():
 				_give(pl.peer_id, "gold", 1)
 			extra = " + goldene Frucht fuer alle"
-		level_fx.rpc(lv + 1, "+%s Geld%s,  +2 %% Schaden fuer immer" % [fmt(gift), extra])
+		level_fx.rpc(lv + 1, "+%s Geld%s,  +2 %% Schaden,  +1 Werte-Punkt für jeden ([Tab] > Werte)" % [fmt(gift), extra])
 	prog.lvl = lv
 	return up or Engine.get_process_frames() % 30 == 0
 
@@ -8564,7 +8566,7 @@ func _hotbar_input(event: InputEvent) -> bool:
 
 # ---------------------------------------------------------------- v15: Inventar mit Reitern (Rucksack / Aufgaben / Sammelbuch / Rangliste)
 
-const INV_TABS := ["Rucksack", "Aufgaben", "Sammelbuch", "Rangliste"]
+const INV_TABS := ["Rucksack", "Werte", "Aufgaben", "Sammelbuch", "Rangliste"]
 
 
 func _fill_inventar() -> void:
@@ -8582,10 +8584,12 @@ func _fill_inventar() -> void:
 		0:
 			_fill_rucksack()
 		1:
-			_fill_prog(overlay_body, "aufgaben")
+			_fill_werte()
 		2:
-			_fill_prog(overlay_body, "buch")
+			_fill_prog(overlay_body, "aufgaben")
 		3:
+			_fill_prog(overlay_body, "buch")
+		4:
 			_fill_rangliste()
 	_lbl(overlay_body, 14, Color(0.85, 0.8, 0.65)).text = "[Tab] Inventar   [L] Rangliste   [1-5] Essen"
 
@@ -8662,6 +8666,81 @@ func _fill_rangliste() -> void:
 		nl.text = names[i] + ("  (du)" if names[i] == my_name else "")
 		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_lbl(r, 16, INK).text = "%s Holz\n%d Baeume   %d Boss-Treffer" % [fmt(st.get("holz", 0)), int(st.get("baeume", 0)), int(st.get("boss", 0))]
+
+
+# ---------------------------------------------------------------- v17: eigene Werte (jeder levelt seinen eigenen Weg)
+
+## [Schluessel, Name, Wirkung pro Punkt, Maximum]
+const PSTATS := [
+	["kraft", "Kraft", "+5 % Schaden", 30],
+	["tragen", "Tragen", "+1 Platz im Rucksack", 30],
+	["tempo", "Tempo", "+3 % schneller laufen", 20],
+	["haendler", "Händler", "+3 % Geld beim Verkaufen", 30],
+	["glueck", "Glück", "+3 % Chance auf einen Extra-Stamm", 20],
+]
+
+
+## Punkte eines Spielers (nach Name gespeichert, bleiben auch nach dem Prestige)
+func ps(peer: int, k: String) -> int:
+	return int(prog.get("pst", {}).get(_pname(peer), {}).get(k, 0))
+
+
+func pstat_free(peer: int) -> int:
+	var used := 0
+	for v in prog.get("pst", {}).get(_pname(peer), {}).values():
+		used += int(v)
+	return int(prog.get("lvl", 0)) + 1 - used  # 1 Punkt zum Start + 1 pro Team-Level
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_stat(k: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	var def: Array = []
+	for d in PSTATS:
+		if d[0] == k:
+			def = d
+	if def.is_empty() or pstat_free(sender) <= 0 or ps(sender, k) >= int(def[3]):
+		return
+	var all: Dictionary = prog.get("pst", {})
+	var mine: Dictionary = all.get(_pname(sender), {})
+	mine[k] = int(mine.get(k, 0)) + 1
+	all[_pname(sender)] = mine
+	prog.pst = all
+	sync_prog.rpc(prog)
+
+
+func _fill_werte() -> void:
+	var me := _my_id()
+	var free := pstat_free(me)
+	var head := _card(overlay_body, "card" if free > 0 else "card_off")
+	head.custom_minimum_size = Vector2(620, 0)
+	var hl := _lbl(head, 20, INK)
+	hl.text = ("Du hast %d freie Punkte!  Jedes Team-Level gibt 1 Punkt." % free) if free > 0 else "Keine freien Punkte.  Das nächste Team-Level gibt dir einen neuen."
+	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	for d in PSTATS:
+		var k: String = d[0]
+		var lv := ps(me, k)
+		var card := _card(overlay_body, "card_max" if lv >= int(d[3]) else "card")
+		card.custom_minimum_size = Vector2(620, 0)
+		var r := _row(card)
+		var nl := _lbl(r, 22, INK)
+		nl.text = d[1]
+		nl.custom_minimum_size = Vector2(130, 0)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(info)
+		_lbl(info, 15, INK).text = "%s   (jetzt: Stufe %d / %d)" % [d[2], lv, int(d[3])]
+		var bar := ProgressBar.new()
+		bar.max_value = float(d[3])
+		bar.value = float(lv)
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 16)
+		_bar_fill(bar, "fill_green")
+		info.add_child(bar)
+		var b := _btn(r, "+1", free > 0 and lv < int(d[3]), func(): req_stat.rpc_id(1, k))
+		b.custom_minimum_size = Vector2(70, 46)
 
 
 # ---------------------------------------------------------------- v15: Holzpreis-Tafel an der Saegemuehle (wie der Plort-Markt)

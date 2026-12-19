@@ -1,0 +1,331 @@
+extends Node
+## v17: Fritz' Jukebox. Spielt Melodien als gezupfte Gitarre (Karplus-Strong, im Spiel erzeugt).
+## Lieder: eingebaute (gemeinfreie) Melodien als Text, eigene MIDI-Dateien in user://lieder/,
+## und eine Online-Bibliothek (lieder/index.json im GitHub-Repo), die mit 1 Klick geladen wird.
+
+const LIB_URL := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/lieder/"
+const DIR := "user://lieder/"
+const MAX_NOTES := 2500
+const RATE := 22050
+
+## Text-Format: "NoteOktave-Dauer", Dauer in Schlaegen (Viertel), R = Pause. Ohne Dauer = 1 Schlag.
+const SONGS := [
+	{"t": "Alle meine Entchen", "bpm": 150, "n": "C4 D4 E4 F4 G4-2 G4-2 A4 A4 A4 A4 G4-4 A4 A4 A4 A4 G4-4 F4 F4 F4 F4 E4-2 E4-2 D4 D4 D4 D4 C4-4"},
+	{"t": "Bruder Jakob", "bpm": 130, "n": "C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4-2 E4 F4 G4-2 G4-0.5 A4-0.5 G4-0.5 F4-0.5 E4 C4 G4-0.5 A4-0.5 G4-0.5 F4-0.5 E4 C4 C4 G3 C4-2 C4 G3 C4-2"},
+	{"t": "Ode an die Freude", "bpm": 140, "n": "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4-1.5 D4-0.5 D4-2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4-1.5 C4-0.5 C4-2 D4 D4 E4 C4 D4 E4-0.5 F4-0.5 E4 C4 D4 E4-0.5 F4-0.5 E4 D4 C4 D4 G3-2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4-1.5 C4-0.5 C4-2"},
+	{"t": "When the Saints", "bpm": 170, "n": "R C4 E4 F4 G4-4 R C4 E4 F4 G4-4 R C4 E4 F4 G4-2 E4-2 C4-2 E4-2 D4-4 R E4 D4 C4-3 C4 E4-2 G4-2 G4 F4-3 R E4 F4 G4-2 E4-2 C4-2 D4-2 C4-4"},
+	{"t": "Drunken Sailor", "bpm": 150, "n": "A4-0.5 A4-0.5 A4-0.5 A4-0.5 A4-0.5 D4-0.5 F4-0.5 A4-0.5 G4-0.5 G4-0.5 G4-0.5 G4-0.5 G4-0.5 C4-0.5 E4-0.5 G4-0.5 A4-0.5 A4-0.5 A4-0.5 A4-0.5 A4-0.5 B4-0.5 C5-0.5 D5-0.5 C5-0.5 A4-0.5 G4-0.5 E4-0.5 D4-2 A4 A4 A4-0.5 A4-0.5 D4-0.5 F4-0.5 A4 G4 G4 G4-0.5 G4-0.5 C4-0.5 E4-0.5 G4 A4 A4 A4-0.5 A4-0.5 B4-0.5 C5-0.5 D5 C5-0.5 A4-0.5 G4-0.5 E4-0.5 D4-2"},
+	{"t": "Dschungel-Blues (Fritz)", "bpm": 110, "n": "A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 G4 A4-2 G4-0.5 E4-0.5 D4 C4-0.5 A3-1.5 R A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 G4 C5-1.5 A4-0.5 G4 E4 D4-0.5 C4-0.5 A3-2 E4-0.5 G4-0.5 A4 A4-0.5 G4-0.5 E4 D4-0.5 C4-0.5 D4 E4-2 A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 D4-0.5 C4-0.5 A3-3"},
+]
+
+var main: Node
+var cache := {}            # MIDI-Note -> AudioStreamWAV
+var voices: Array = []
+var voice_i := 0
+var notes := PackedInt32Array()  # [note, start_ms, dur_ms] * n
+var idx := 0
+var start_ms := 0
+var title := ""
+var playing := false
+signal song_finished
+
+
+func setup(m: Node, at: Node3D) -> void:
+	main = m
+	DirAccess.make_dir_recursive_absolute(DIR)
+	for i in 8:
+		var p := AudioStreamPlayer3D.new()
+		p.unit_size = 18.0
+		p.max_distance = 160.0
+		p.position = Vector3(0, 1.2, 0)
+		at.add_child(p)
+		voices.append(p)
+
+
+func _note_stream(n: int) -> AudioStreamWAV:
+	if cache.has(n):
+		return cache[n]
+	# Karplus-Strong: Rauschen in einer Verzoegerungsleitung, gefiltert = gezupfte Saite
+	var f := 440.0 * pow(2.0, (n - 69) / 12.0)
+	var period := maxi(2, int(RATE / f))
+	var buf := PackedFloat32Array()
+	buf.resize(period)
+	for i in period:
+		buf[i] = randf_range(-1.0, 1.0)
+	var len := int(RATE * 1.4)
+	var b := PackedByteArray()
+	b.resize(len * 2)
+	var damp := 0.996 - clampf((n - 60) * 0.0004, 0.0, 0.004)
+	for i in len:
+		var j := i % period
+		var nxt := (j + 1) % period
+		var v := buf[j]
+		buf[j] = (v + buf[nxt]) * 0.5 * damp
+		var fade := 1.0 if i < len - 2000 else float(len - i) / 2000.0
+		b.encode_s16(i * 2, int(clampf(v * 0.55 * fade, -1.0, 1.0) * 30000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = RATE
+	w.data = b
+	cache[n] = w
+	return w
+
+
+func _pluck(n: int) -> void:
+	if voices.is_empty() or float(main.cfg.sfx) <= 0.0:
+		return
+	var p: AudioStreamPlayer3D = voices[voice_i]
+	voice_i = (voice_i + 1) % voices.size()
+	p.stream = _note_stream(clampi(n, 36, 88))
+	p.volume_db = -3.0 + linear_to_db(float(main.cfg.sfx) / 100.0)
+	p.play()
+
+
+func play(t: String, data: PackedInt32Array) -> void:
+	title = t
+	notes = data
+	idx = 0
+	start_ms = Time.get_ticks_msec() + 300
+	playing = notes.size() >= 3
+
+
+func stop() -> void:
+	playing = false
+	title = ""
+
+
+func _process(_delta: float) -> void:
+	if not playing:
+		return
+	var now := Time.get_ticks_msec() - start_ms
+	while idx * 3 + 2 < notes.size() and notes[idx * 3 + 1] <= now:
+		if now - notes[idx * 3 + 1] < 250:  # verpasste Noten (Ruckler) nicht alle auf einmal spielen
+			_pluck(notes[idx * 3])
+		idx += 1
+	if idx * 3 + 2 >= notes.size() and now > _length() + 1200:
+		playing = false
+		song_finished.emit()
+
+
+func _length() -> int:
+	if notes.size() < 3:
+		return 0
+	return notes[notes.size() - 2] + notes[notes.size() - 1]
+
+
+func length_s() -> int:
+	return _length() / 1000
+
+
+# ---------------------------------------------------------------- Lieder einlesen
+
+static func text_notes(txt: String, bpm: float) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var beat := 60000.0 / bpm
+	var t := 0.0
+	var names := {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+	for tok in txt.split(" ", false):
+		var parts := tok.split("-")
+		var dur := float(parts[1]) if parts.size() > 1 else 1.0
+		var nm := parts[0]
+		if nm != "R" and names.has(nm[0]):
+			var semi: int = names[nm[0]]
+			var rest := nm.substr(1)
+			if rest.begins_with("#"):
+				semi += 1
+				rest = rest.substr(1)
+			elif rest.begins_with("b"):
+				semi -= 1
+				rest = rest.substr(1)
+			out.append_array([12 * (int(rest) + 1) + semi, int(t), int(dur * beat * 0.9)])
+		t += dur * beat
+	return out
+
+
+static func _vlq(b: PackedByteArray, pos: Array) -> int:
+	var v := 0
+	while pos[0] < b.size():
+		var c := b[pos[0]]
+		pos[0] += 1
+		v = (v << 7) | (c & 0x7f)
+		if c & 0x80 == 0:
+			break
+	return v
+
+
+static func _be(b: PackedByteArray, at: int, n: int) -> int:
+	var v := 0
+	for i in n:
+		v = (v << 8) | b[at + i]
+	return v
+
+
+## Standard-MIDI-Datei (Format 0/1) -> Noten. Schlagzeug (Kanal 10) wird weggelassen.
+static func parse_midi(b: PackedByteArray) -> PackedInt32Array:
+	if b.size() < 14 or b.slice(0, 4).get_string_from_ascii() != "MThd":
+		return PackedInt32Array()
+	var ntrk := _be(b, 10, 2)
+	var div := _be(b, 12, 2)
+	if div & 0x8000:
+		return PackedInt32Array()  # SMPTE-Zeit: selten, nicht unterstuetzt
+	var tempos := [[0, 500000]]  # [tick, Mikrosekunden pro Viertel]
+	var evs := []  # [tick, note, on]
+	var pos := 14
+	for tr in ntrk:
+		if pos + 8 > b.size() or b.slice(pos, pos + 4).get_string_from_ascii() != "MTrk":
+			break
+		var tl := _be(b, pos + 4, 4)
+		var p := [pos + 8]
+		var end := mini(pos + 8 + tl, b.size())
+		var tick := 0
+		var status := 0
+		while p[0] < end:
+			tick += _vlq(b, p)
+			if p[0] >= end:
+				break
+			var c := b[p[0]]
+			if c & 0x80:
+				status = c
+				p[0] += 1
+			if status == 0xFF:
+				var typ := b[p[0]]
+				p[0] += 1
+				var ln := _vlq(b, p)
+				if typ == 0x51 and ln == 3:
+					tempos.append([tick, _be(b, p[0], 3)])
+				p[0] += ln
+				status = 0
+			elif status == 0xF0 or status == 0xF7:
+				p[0] += _vlq(b, p)
+				status = 0
+			else:
+				var hi := status & 0xF0
+				var ch := status & 0x0F
+				if hi == 0x80 or hi == 0x90:
+					var note := b[p[0]]
+					var vel := b[p[0] + 1]
+					p[0] += 2
+					if ch != 9:
+						evs.append([tick, note, hi == 0x90 and vel > 0])
+				elif hi == 0xC0 or hi == 0xD0:
+					p[0] += 1
+				else:
+					p[0] += 2
+		pos = end
+	tempos.sort_custom(func(a, c): return a[0] < c[0])
+	evs.sort_custom(func(a, c): return a[0] < c[0])
+	var to_ms := func(tick: int) -> int:
+		var ms := 0.0
+		var last_t := 0
+		var us := 500000
+		for tp in tempos:
+			if tp[0] > tick:
+				break
+			ms += (tp[0] - last_t) * us / 1000.0 / div
+			last_t = tp[0]
+			us = tp[1]
+		ms += (tick - last_t) * us / 1000.0 / div
+		return int(ms)
+	var open := {}
+	var out := PackedInt32Array()
+	for e in evs:
+		if e[2]:
+			open[e[1]] = e[0]
+		elif open.has(e[1]):
+			var s: int = to_ms.call(open[e[1]])
+			out.append_array([e[1], s, maxi(60, to_ms.call(e[0]) - s)])
+			open.erase(e[1])
+	# nach Startzeit sortieren und begrenzen
+	var arr := []
+	for i in out.size() / 3:
+		arr.append([out[i * 3], out[i * 3 + 1], out[i * 3 + 2]])
+	arr.sort_custom(func(a, c): return a[1] < c[1])
+	var res := PackedInt32Array()
+	var first: int = arr[0][1] if not arr.is_empty() else 0
+	for i in mini(arr.size(), MAX_NOTES):
+		res.append_array([arr[i][0], arr[i][1] - first, arr[i][2]])
+	return res
+
+
+## Alle eigenen/geladenen MIDI-Dateien: [[Titel, Pfad], ...]
+func own_songs() -> Array:
+	var out := []
+	var d := DirAccess.open(DIR)
+	if d == null:
+		return out
+	for f in d.get_files():
+		var lf := f.to_lower()
+		if lf.ends_with(".mid") or lf.ends_with(".midi"):
+			out.append([f.get_basename().replace("_", " "), DIR + f])
+	out.sort_custom(func(a, c): return a[0] < c[0])
+	return out
+
+
+func load_file(path: String) -> PackedInt32Array:
+	var b := FileAccess.get_file_as_bytes(path)
+	return parse_midi(b)
+
+
+## Datei ins Spielfenster gezogen: MIDI in den Lieder-Ordner kopieren
+func import_files(files: PackedStringArray) -> Array:
+	var added := []
+	for f in files:
+		var lf := f.to_lower()
+		if not (lf.ends_with(".mid") or lf.ends_with(".midi")):
+			continue
+		var b := FileAccess.get_file_as_bytes(f)
+		if parse_midi(b).size() < 3:
+			continue
+		var fa := FileAccess.open(DIR + f.get_file(), FileAccess.WRITE)
+		if fa:
+			fa.store_buffer(b)
+			fa.close()
+			added.append(f.get_file().get_basename())
+	return added
+
+
+# ---------------------------------------------------------------- Online-Bibliothek
+
+var lib: Array = []        # [{"t": Titel, "f": Datei}]
+var lib_state := ""        # "", "laedt", "ok", "fehler"
+signal lib_changed
+
+
+func fetch_library() -> void:
+	if lib_state == "laedt":
+		return
+	lib_state = "laedt"
+	var h := HTTPRequest.new()
+	add_child(h)
+	h.request_completed.connect(func(res, code, _hd, body):
+		h.queue_free()
+		if res == HTTPRequest.RESULT_SUCCESS and code == 200:
+			var j = JSON.parse_string(body.get_string_from_utf8())
+			if j is Array:
+				lib = j
+				lib_state = "ok"
+				lib_changed.emit()
+				return
+		lib_state = "fehler"
+		lib_changed.emit())
+	if h.request(LIB_URL + "index.json") != OK:
+		lib_state = "fehler"
+
+
+func has_file(f: String) -> bool:
+	return FileAccess.file_exists(DIR + f)
+
+
+func download(entry: Dictionary) -> void:
+	var f: String = str(entry.get("f", "")).get_file()
+	if f == "" or not (f.ends_with(".mid")):
+		return
+	var h := HTTPRequest.new()
+	add_child(h)
+	h.download_file = DIR + f
+	h.request_completed.connect(func(res, code, _hd, _body):
+		h.queue_free()
+		if res != HTTPRequest.RESULT_SUCCESS or code != 200:
+			DirAccess.remove_absolute(DIR + f)
+		lib_changed.emit())
+	h.request(LIB_URL + f)
