@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 7  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 9  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -143,6 +143,8 @@ var save_path := SAVE_PATH
 var plants_root: Node3D
 var was_night := false
 var fireflies: CPUParticles3D
+var sloth: Node3D
+var pluck_acc := 0.0
 
 # Team (Host bestimmt)
 var money := 0.0
@@ -346,6 +348,7 @@ func _setup_input() -> void:
 	_add_keys("interact", [KEY_E])
 	_add_keys("inventory", [KEY_TAB, KEY_I])
 	_add_keys("build", [KEY_B])
+	_add_keys("photo", [KEY_P])
 	for pair in [["chop", MOUSE_BUTTON_LEFT], ["shoot", MOUSE_BUTTON_RIGHT], ["ping", MOUSE_BUTTON_MIDDLE]]:
 		if not InputMap.has_action(pair[0]):
 			InputMap.add_action(pair[0])
@@ -372,6 +375,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("build"):
 		toggle_build()
+	elif event.is_action_pressed("photo"):
+		take_photo()
 	elif event.is_action_pressed("inventory"):
 		open_overlay("" if overlay_kind == "inventar" else "inventar")
 	elif event.is_action_pressed("interact"):
@@ -1441,6 +1446,12 @@ func _build_sfx() -> void:
 	sfx["ping"] = _wav(_synth_tones(rate, [988.0, 1480.0], 0.08, 0.25), rate)
 	sfx["alarm"] = _wav(_synth_alarm(rate), rate)
 	sfx["bird"] = _wav(_synth_bird(rate), rate)
+	var pl := PackedFloat32Array()  # Gitarren-Zupfer fuer das Faultier
+	pl.resize(int(rate * 0.9))
+	for i in pl.size():
+		var t := float(i) / rate
+		pl[i] = (sin(TAU * 220.0 * t) + 0.5 * sin(TAU * 440.0 * t) + 0.25 * sin(TAU * 660.0 * t)) * exp(-t * 5.0) * 0.3
+	sfx["pluck"] = _wav(pl, rate)
 
 
 func _wav(s: PackedFloat32Array, rate: int) -> AudioStreamWAV:
@@ -1810,6 +1821,7 @@ func _build_camp() -> void:
 	var trl := _label("TROPHAEEN", o + Vector3(0, 4.2, 0), st, 80)
 	trl.name = "lbl"
 	_build_ship_pad(camp)
+	_build_sloth(camp)
 	_build_altar(camp)
 	# Lagerfeuer mit Sitzstaemmen am Startplatz
 	_campfire(SPAWN + Vector3(0, -1, -6), camp)
@@ -1823,6 +1835,73 @@ func _build_camp() -> void:
 		camp.add_child(l)
 	_update_trophies()
 	_update_base_visuals()
+
+
+## Faultier spielt Gitarre am Lagerfeuer
+func _build_sloth(parent: Node3D) -> void:
+	sloth = Node3D.new()
+	sloth.position = SPAWN + Vector3(3.4, -1, -8.2)
+	sloth.rotation.y = -2.4
+	parent.add_child(sloth)
+	var fur := Color(0.55, 0.42, 0.3)
+	_mesh(_sphere(0.6, 1.1), Vector3(0, 0.6, 0), fur, sloth)
+	var head := Node3D.new()
+	head.name = "head"
+	head.position = Vector3(0, 1.45, 0)
+	sloth.add_child(head)
+	_mesh(_sphere(0.42), Vector3.ZERO, fur, head)
+	_mesh(_sphere(0.33, 0.8), Vector3(0, -0.02, -0.18), Color(0.88, 0.78, 0.62), head)
+	for x in [-0.14, 0.14]:
+		_mesh(_sphere(0.1), Vector3(x, 0.06, -0.38), Color(0.3, 0.2, 0.12), head)  # Augenflecken
+		_mesh(_sphere(0.07), Vector3(x, 0.07, -0.44), Color.WHITE, head)
+		_mesh(_sphere(0.035), Vector3(x, 0.07, -0.5), Color(0.05, 0.05, 0.05), head)
+	_mesh(_sphere(0.05), Vector3(0, -0.06, -0.47), Color(0.15, 0.1, 0.08), head)
+	var guitar := Node3D.new()
+	guitar.position = Vector3(0, 0.6, -0.55)
+	guitar.rotation.z = 0.7
+	sloth.add_child(guitar)
+	_mesh(_sphere(0.32, 0.5), Vector3.ZERO, Color(0.85, 0.45, 0.15), guitar).rotation.x = PI / 2
+	_box(Vector3(0.1, 0.9, 0.06), Vector3(0, 0.6, 0), Color(0.4, 0.25, 0.1), guitar, false)
+	var arm := _box(Vector3(0.16, 0.5, 0.16), Vector3(0.25, 0.75, -0.45), fur, sloth, false)
+	arm.name = "arm"
+	_label("Faultier Fritz", Vector3(0, 2.3, 0), sloth, 48)
+
+
+func _animate_sloth(delta: float) -> void:
+	if sloth == null:
+		return
+	var t := Time.get_ticks_msec() / 1000.0
+	sloth.get_node("head").rotation.z = sin(t * 1.6) * 0.18
+	sloth.get_node("arm").rotation.x = sin(t * 9.0) * 0.4
+	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 16.0:
+		pluck_acc -= delta
+		if pluck_acc <= 0.0:
+			pluck_acc = [0.35, 0.35, 0.7][randi() % 3]
+			var scale := [1.0, 1.122, 1.26, 1.498, 1.682, 2.0]  # Pentatonik
+			play_sfx("pluck", sloth.global_position + Vector3(0, 1, 0), -8.0, scale[randi() % scale.size()])
+
+
+## Foto-Modus: [P] versteckt alles und speichert ein Bild
+func take_photo() -> void:
+	ui_root.visible = false
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://fotos"))
+	var path := "user://fotos/foto_%s.png" % Time.get_datetime_string_from_system().replace(":", "-")
+	get_viewport().get_texture().get_image().save_png(path)
+	ui_root.visible = true
+	play_sfx("ping", null, 0.0, 1.6)
+	notify_local("Foto gespeichert: " + ProjectSettings.globalize_path(path))
+
+
+func top_name() -> String:
+	var best := ""
+	var bv := 0.0
+	for n in stats:
+		if float(stats[n].get("holz", 0)) > bv:
+			bv = float(stats[n].get("holz", 0))
+			best = n
+	return best
 
 
 func _build_temple(i: int, p: Vector3) -> void:
@@ -2485,7 +2564,7 @@ func _build_ui() -> void:
 	help.name = "  Steuerung  "
 	tabs.add_child(help)
 	var ht := _lbl(help, 17)
-	ht.text = "WASD  laufen\nShift  rennen\nLeertaste  springen\nLinksklick  hacken (auf den leuchtenden Ring = kritisch!)\nRechtsklick  Waffe gegen Affen\nE  Gebäude benutzen, Upgrades kaufen\nTab  Inventar und Rangliste\nB  Bau-Modus (Mausrad, R drehen, G Gebäude verschieben)\nV  Ego-Sicht\nMausrad-Klick  Pingen\nF5  speichern     F2  Beitritts-Code kopieren\nEsc  Menü und Einstellungen"
+	ht.text = "WASD  laufen\nShift  rennen\nLeertaste  springen\nLinksklick  hacken (auf den leuchtenden Ring = kritisch!)\nRechtsklick  Waffe gegen Affen\nE  Gebäude benutzen, Upgrades kaufen\nTab  Inventar und Rangliste\nB  Bau-Modus (Mausrad, R drehen, G Gebäude verschieben)\nV  Ego-Sicht\nP  Foto-Modus\nMausrad-Klick  Pingen\nF5  speichern     F2  Beitritts-Code kopieren\nEsc  Menü und Einstellungen"
 	var brow := HBoxContainer.new()
 	brow.add_theme_constant_override("separation", 8)
 	outer.add_child(brow)
@@ -2766,6 +2845,7 @@ func _process(delta: float) -> void:
 	_update_bodies(delta)
 	_update_pings()
 	_animate_menu(delta)
+	_animate_sloth(delta)
 	_animate_fab(delta)
 	_animate_ship(delta)
 	if in_game and not is_night() and local_player and randf() < delta / 9.0:  # Voegel zwitschern
@@ -3924,6 +4004,10 @@ func req_spin() -> void:
 func spin_wheel() -> void:
 	var tw := create_tween()
 	tw.tween_property(wheel, "rotation:z", wheel.rotation.z + TAU * 6.0 + randf() * TAU, 3.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	tw.tween_callback(func():  # Konfetti!
+		for c in [Color(1, 0.3, 0.3), Color(1, 0.85, 0.2), Color(0.3, 0.8, 0.4), Color(0.3, 0.6, 1), Color(0.9, 0.4, 0.9)]:
+			chips(wheel.global_position, c, 8)
+		play_sfx("coin", wheel.global_position, 2.0, 1.0))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -5767,7 +5851,7 @@ func _apply_settings() -> void:
 	var q: int = clampi(int(cfg.quality), 0, 3)
 	if sun:
 		sun.shadow_enabled = q > 0
-		sun.directional_shadow_max_distance = [0.0, 40.0, 70.0, 110.0][q]
+		sun.directional_shadow_max_distance = [0.0, 40.0, 60.0, 110.0][q]
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
 		env_res.glow_enabled = q > 0
@@ -5775,8 +5859,8 @@ func _apply_settings() -> void:
 		env_res.sdfgi_enabled = false
 	var vp := get_viewport()
 	vp.scaling_3d_scale = 0.75 if q == 0 else 1.0
-	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
-	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+	vp.msaa_3d = Viewport.MSAA_4X if q == 3 else Viewport.MSAA_DISABLED
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 2 else Viewport.SCREEN_SPACE_AA_DISABLED
 	if plants_root:
 		plants_root.visible = q > 0
 	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6)

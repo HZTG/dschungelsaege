@@ -43,6 +43,7 @@ var squash_t := 0.0
 var skin := -1
 var first_person := false
 var lamp: OmniLight3D
+var crown: Node3D
 var shirt_mat: StandardMaterial3D
 var hat_mat: StandardMaterial3D
 var last_pos := Vector3.ZERO
@@ -178,6 +179,33 @@ func _ready() -> void:
 		model.add_child(l)
 		back_logs.append(l)
 
+	crown = Node3D.new()  # Krone fuer Platz 1 der Rangliste
+	crown.position.y = 2.15
+	crown.visible = false
+	add_child(crown)
+	var gold := StandardMaterial3D.new()
+	gold.albedo_color = Color(1, 0.8, 0.15)
+	gold.emission_enabled = true
+	gold.emission = Color(1, 0.7, 0.1)
+	gold.emission_energy_multiplier = 0.6
+	var ring := MeshInstance3D.new()
+	var rc := CylinderMesh.new()
+	rc.top_radius = 0.24
+	rc.bottom_radius = 0.24
+	rc.height = 0.14
+	ring.mesh = rc
+	ring.material_override = gold
+	crown.add_child(ring)
+	for i in 5:
+		var spike := MeshInstance3D.new()
+		var sc := CylinderMesh.new()
+		sc.top_radius = 0.0
+		sc.bottom_radius = 0.07
+		sc.height = 0.2
+		spike.mesh = sc
+		spike.material_override = gold
+		spike.position = Vector3(cos(TAU * i / 5.0) * 0.2, 0.15, sin(TAU * i / 5.0) * 0.2)
+		crown.add_child(spike)
 	name_label = Label3D.new()
 	name_label.position.y = 2.5
 	name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -404,6 +432,8 @@ func _update_visuals(delta: float) -> void:
 	if skin < 0:
 		_apply_skin(0)
 	name_label.text = player_name
+	crown.visible = main.stats.size() > 1 and main.top_name() == player_name
+	crown.rotation.y += delta
 	var has_saw: bool = main.tool_tier() >= 2
 	saw.visible = has_saw
 	axe.visible = not has_saw
@@ -437,6 +467,7 @@ func _update_visuals(delta: float) -> void:
 		else:
 			view_pivot.rotation.x = lerpf(view_pivot.rotation.x, 0.15, k)
 		view_pivot.position.y = -0.42 + (sin(walk_t * 2.0) * 0.015 if moved > 0.5 else 0.0)
+		view_pivot.position.x = 0.38 + (randf_range(-0.01, 0.01) if chopping and has_saw else 0.0)  # Kettensaege vibriert
 	var n: int = main.carry.get(peer_id, 0)
 	for i in back_logs.size():
 		back_logs[i].visible = i < n
