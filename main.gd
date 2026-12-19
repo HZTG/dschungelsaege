@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 11  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 12  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -106,6 +106,7 @@ const BUILDINGS := {
 	"trophaeen": {"name": "Trophaeen-Regal", "pos": Vector3(24, 0, 277)},
 	"hafen": {"name": "Luftschiff-Landeplatz", "pos": Vector3(11, 0, 301)},
 	"altar": {"name": "Ur-Altar", "pos": Vector3(-16, 0, 247)},
+	"teich": {"name": "Angelteich", "pos": Vector3(7, 0, 247)},
 }
 # Idle-Helfer: verdienen automatisch Geld pro Sekunde (auch offline, halb so viel)
 const HELPERS := [
@@ -140,6 +141,10 @@ const ITEMS := {
 	"banane": {"name": "Banane", "color": Color(1, 0.88, 0.2), "sell": 20, "use": "Affen lassen dich in Ruhe (90 s)"},
 	"gold": {"name": "Goldene Frucht", "color": Color(1, 0.75, 0.05), "sell": 1500, "use": "Doppeltes Geld fuers Team (60 s)"},
 	"juwel": {"name": "Tempel-Juwel", "color": Color(0.3, 0.9, 1.0), "sell": 6000, "use": ""},
+	"fisch": {"name": "Dschungel-Barsch", "color": Color(0.35, 0.6, 0.4), "sell": 60, "use": ""},
+	"kugelfisch": {"name": "Kugelfisch", "color": Color(0.95, 0.7, 0.25), "sell": 400, "use": ""},
+	"goldfisch": {"name": "Goldfisch", "color": Color(1, 0.75, 0.15), "sell": 2500, "use": ""},
+	"stiefel": {"name": "Alter Stiefel", "color": Color(0.4, 0.26, 0.15), "sell": 1, "use": ""},
 }
 const SKINS := [
 	{"name": "Rotes Karohemd", "a": Color(0.85, 0.15, 0.15), "b": Color(0.2, 0.05, 0.05), "hat": Color(0.25, 0.25, 0.3)},
@@ -1951,6 +1956,7 @@ func _build_camp() -> void:
 	_build_ship_pad(camp)
 	_build_sloth(camp)
 	_build_altar(camp)
+	_build_teich(camp)
 	# Lagerfeuer mit Sitzstaemmen am Startplatz
 	_campfire(SPAWN + Vector3(0, -1, -6), camp)
 	for a in 4:
@@ -2898,6 +2904,9 @@ func _fill_overlay() -> void:
 	if overlay_kind == "altar":
 		_fill_altar()
 		return
+	if overlay_kind == "teich":
+		_fill_teich()
+		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
 	overlay_title.text = b.name.to_upper() + "      Team-Geld: " + fmt(money)
 	match overlay_kind:
@@ -3032,6 +3041,7 @@ func _process(delta: float) -> void:
 		_animate_helpers()
 	_update_daylight()
 	_parrot_visuals(delta)
+	_fish_tick(delta)
 	_lan_tick(delta)
 	_stream_chunks(delta)
 	_update_bodies(delta)
@@ -6731,6 +6741,18 @@ func _selftest() -> void:
 		if int(carry.get(1, 0)) < 1:
 			fails.append("papagei")
 		prog.papagei = 0
+		me.position = station_pos.teich + Vector3(0, 0.5, 6)
+		await get_tree().create_timer(0.3).timeout
+		var inv_before := 0
+		for f in FISH_TABLE:
+			inv_before += int(inv.get(1, {}).get(f[0], 0))
+		fish_last.erase(1)
+		req_fish()
+		var inv_after := 0
+		for f in FISH_TABLE:
+			inv_after += int(inv.get(1, {}).get(f[0], 0))
+		if inv_after != inv_before + 1:
+			fails.append("angeln")
 	else:
 		await get_tree().create_timer(20.0).timeout
 		var gone := 0
@@ -6833,6 +6855,15 @@ func _shot() -> void:
 		local_player.position = station_pos.hafen + Vector3(-13, 1, 1)
 		local_player.yaw = -PI / 2
 		local_player.pitch = 0.0
+	if "--teich" in args and local_player:
+		local_player.position = station_pos.teich + Vector3(-3, 0.5, 9)
+		local_player.yaw = -0.3
+		local_player.pitch = -0.25
+		if "--menu2" in args:
+			open_overlay("teich")
+			fish_state = "bite"
+			fish_t = 99.0
+			_fill_overlay()
 	if "--papagei" in args and local_player:
 		prog.papagei = 3
 		local_player.position = SPAWN + Vector3(0, 0.5, -20)
@@ -6966,7 +6997,7 @@ func book_entries() -> Array:
 	out.append(["juwelbaum", "Juwelenbaum", "x_tempel"])
 	out.append(["affe", "Banditen-Affe K.O.", "affe"])
 	for k in ITEMS:
-		out.append(["item_" + k, ITEMS[k].name, ""])
+		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists("res://icons/item_%s.png" % k) else ""])
 	for i in WEAPONS.size():
 		out.append(["waffe_%d" % i, WEAPONS[i].name, str(WEAPONS[i].model).to_lower()])
 	for i in HELPERS.size():
@@ -7557,3 +7588,109 @@ func _parrot_visuals(delta: float) -> void:
 		if _player(peer) == null:
 			parrots[peer].node.queue_free()
 			parrots.erase(peer)
+
+
+# ---------------------------------------------------------------- Version 12: Angelteich
+
+const FISH_TABLE := [["stiefel", 0.15, 0.0], ["fisch", 0.6, 3.0], ["kugelfisch", 0.2, 10.0], ["goldfisch", 0.05, 40.0]]  # Art, Chance, Geld x Zonenwert
+var fish_state := ""   # "", "wait", "bite"
+var fish_t := 0.0
+var fish_msg := ""
+var fish_last := {}    # Host: peer -> ms
+
+
+func _build_teich(camp: Node3D) -> void:
+	var st := _station("teich", camp)
+	_dress(st, "Teich", [], "res://models/teich.glb")  # art/teich.py
+	var l := _label("ANGELTEICH\n[E] Angeln", Vector3(0, 3.2, 0), st, 80)
+	l.name = "lbl"
+
+
+func _fill_teich() -> void:
+	overlay_title.text = "ANGELTEICH"
+	_lbl(overlay_body, 17).text = "Wirf die Angel aus und warte. Wenn es beisst: SCHNELL ziehen!\nBarsch, Kugelfisch, ganz selten ein Goldfisch... oder ein alter Stiefel. Nachts beissen Goldfische doppelt so oft."
+	if fish_msg != "":
+		_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = fish_msg
+	var b: Button
+	match fish_state:
+		"":
+			b = _btn(overlay_body, "Angel auswerfen", true, func():
+				fish_state = "wait"
+				fish_t = randf_range(1.5, 4.5)
+				fish_msg = ""
+				_fill_overlay())
+		"wait":
+			_lbl(overlay_body, 22, Color(0.7, 0.85, 1.0)).text = "~ ~ ~  Warte auf einen Biss...  ~ ~ ~"
+			b = _btn(overlay_body, "Ziehen", true, func():
+				fish_state = ""
+				fish_msg = "Zu frueh gezogen! Der Fisch ist weg."
+				_fill_overlay())
+		"bite":
+			_lbl(overlay_body, 30, Color(1, 0.4, 0.3)).text = "!!! ES BEISST !!!"
+			b = _btn(overlay_body, "JETZT ZIEHEN!", true, func():
+				fish_state = ""
+				fish_msg = ""
+				req_fish.rpc_id(1)
+				_fill_overlay())
+	b.custom_minimum_size = Vector2(320, 70)
+	b.icon = icon_tex("item_fisch")
+	b.expand_icon = true
+	b.add_theme_constant_override("icon_max_width", 48)
+
+
+func _fish_tick(delta: float) -> void:
+	if fish_state == "":
+		return
+	if overlay_kind != "teich":
+		fish_state = ""
+		return
+	fish_t -= delta
+	if fish_t > 0.0:
+		return
+	if fish_state == "wait":
+		fish_state = "bite"
+		fish_t = 0.9  # so lange hat man Zeit zum Ziehen
+		play_sfx("alarm", null, -4.0, 1.6)
+	else:
+		fish_state = ""
+		fish_msg = "Zu langsam! Er hat den Koeder geklaut."
+	_fill_overlay()
+
+
+func fish_roll(night: bool) -> String:
+	var r := randf()
+	if night and r < 0.05:  # nachts doppelt so viele Goldfische
+		return "goldfisch"
+	for f in FISH_TABLE:
+		r -= f[1]
+		if r < 0.0:
+			return f[0]
+	return "fisch"
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_fish() -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	var p := _player(sender)
+	var now := Time.get_ticks_msec()
+	if p == null or _flat(p.global_position).distance_to(_flat(station_pos.teich)) > 9.0 or now - int(fish_last.get(sender, 0)) < 1500:
+		return
+	fish_last[sender] = now
+	var f := fish_roll(is_night())
+	var mult := 0.0
+	for e in FISH_TABLE:
+		if e[0] == f:
+			mult = e[2]
+	var bonus := zone_value(unlocked_zone) * mult * mill_mult()
+	money += bonus
+	_give(sender, f, 1)
+	book_add("item_" + f)
+	if f == "stiefel":
+		_tell(sender, "Ein alter Stiefel... naja. Immerhin fuers Sammelbuch!")
+	elif f == "goldfisch":
+		_send_team(0, "%s hat einen GOLDFISCH geangelt! +%s Geld!" % [_pname(sender), fmt(bonus)])
+		play_fanfare.rpc()
+	else:
+		_tell(sender, "%s gefangen! +%s Geld" % [ITEMS[f].name, fmt(bonus)])
