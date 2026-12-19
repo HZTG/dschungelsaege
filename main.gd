@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 23  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 24  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -167,6 +167,8 @@ const ITEMS := {
 	"zigarette": {"name": "Zigarette", "color": Color(0.97, 0.96, 0.92), "sell": 90, "use": "+30 % Hack-Schaden (5 min)"},
 	"joint": {"name": "Joint", "color": Color(0.9, 0.85, 0.7), "sell": 350, "use": "Riesige Schwachstellen + Fressflash (6 min)"},
 	"zigarre": {"name": "Zigarre", "color": Color(0.42, 0.26, 0.13), "sell": 300, "use": "Holz verkaufen +50 % (7 min)"},
+	"pilz": {"name": "Dschungel-Pilz", "color": Color(0.85, 0.15, 0.12), "sell": 25, "use": "+1 Stamm pro gefaelltem Baum (2 min)"},
+	"goldpilz": {"name": "Goldpilz", "color": Color(1.0, 0.75, 0.15), "sell": 900, "use": "30 s DOPPELTES GELD fuers Team"},
 }
 const HOTBAR := ["kokos", "melone", "banane", "grillfisch", "gold"]  # Tasten 1-5: sofort essen
 const SKINS := [
@@ -543,7 +545,7 @@ func mill_price() -> float:
 
 
 func money_mult() -> float:
-	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.0 + 0.03 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing else 1.0)  # v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
+	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.0 + 0.03 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size())  # v24 Lichtungen, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
 
 
 func helper_price(i: int) -> float:
@@ -864,6 +866,8 @@ func _blocked(p: Vector3, z: int) -> bool:
 	if absf(p.x - HAIN_POS.x) < HAIN_HALF + 2.5 and absf(p.z - HAIN_POS.z) < HAIN_HALF + 2.5:
 		return true
 	if p.distance_to(GEHEIM_POS) < 11.0:  # v22: Lichtung fuer die geheime Huette
+		return true
+	if z >= 2 and p.distance_to(lichtung_pos(z)) < 9.0:  # v24: geheime Lichtung
 		return true
 	if p.distance_to(FAB_POS) < FAB_HALF + 3.0:
 		return true
@@ -2069,6 +2073,7 @@ func _build_camp() -> void:
 	_build_teich(camp)
 	_build_schreinerei(camp)
 	_build_geheim()
+	_build_lichtungen()
 	var est := _station("erfinder", camp)
 	_dress(est, "Erfinder", [], "res://models/erfinder.glb")  # art/erfinder.py
 	var col := StaticBody3D.new()
@@ -2241,7 +2246,7 @@ func _scatter(mesh: Mesh, count: int, colors: Array, scale_range: Vector2, yoff:
 		var r: float = sqrt(rng.randf_range(ZR[0] * ZR[0], ZR[MAX_ZONE] * ZR[MAX_ZONE])) - 2.0
 		var pos := CENTER + Vector3(cos(a) * r, 0, sin(a) * r)
 		var sc := rng.randf_range(scale_range.x, scale_range.y)
-		if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5:
+		if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0):
 			continue
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.7, 1.3), sc))
 		var c: Color = colors[rng.randi() % colors.size()]
@@ -3422,7 +3427,7 @@ func _update_hud() -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss"}.get(b, b))
 	if not bonus.is_empty():
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
@@ -3554,6 +3559,9 @@ func _interact_target() -> Array:
 		return ["hain"]
 	if pp.distance_to(_flat(GEHEIM_POS)) < 6.5:
 		return ["geheim"]
+	for z in range(2, unlocked_zone + 1):
+		if pp.distance_to(_flat(lichtung_pos(z))) < 5.5:
+			return ["lichtung", z]
 	return []
 
 
@@ -3592,6 +3600,8 @@ func _interact_prompt() -> String:
 			return "[E] Fabrik" if fab_open else ("[E] Fabrik-Gelaende kaufen" if unlocked_zone >= FAB_ZONE else "Fabrik-Gelaende: ab Zone %d" % FAB_ZONE)
 		"geheim":
 			return "[E] Geheime Huette: Pflanzen und Drehtisch"
+		"lichtung":
+			return "Geheime Lichtung (schon entdeckt: +2 %% Geld)" if lichtung_found(t[1]) else "[E] Geheime Lichtung entdecken!"
 		"hafen":
 			return "[E] Luftschiff-Auftrag" if not ship.is_empty() else "Luftschiff-Landeplatz (das Schiff kommt alle 10 Minuten)"
 		_:
@@ -3618,6 +3628,9 @@ func _interact() -> void:
 				req_spin.rpc_id(1)
 		"beet":
 			req_harvest.rpc_id(1, int(t[1]))
+		"lichtung":
+			if not lichtung_found(t[1]):
+				req_lichtung.rpc_id(1, int(t[1]))
 		"ausguck":
 			var ap: Dictionary = pieces.get(t[1], {})
 			if not ap.is_empty():
@@ -4132,6 +4145,8 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 		n += 1
 	if randf() < 0.03 * ps(chopper, "glueck"):
 		n += 1
+	if _srv_buff(chopper, "pilz"):  # v24 Pilz-Kraft
+		n += 1
 	for i in n:
 		var f: float = (i + 1.0) / (n + 1.0)
 		var v := val
@@ -4299,6 +4314,11 @@ func spawn_drop(id: int, pos: Vector3, type: String) -> void:
 		mi.mesh = item_mesh
 		mi.material_override = item_mats[type]
 		pos.y = 0.4
+		if type in ["pilz", "goldpilz"]:  # v24: echte Pilze (art/welt.py)
+			mi.mesh = glb_mesh("res://models/welt.glb", "Pilz" if type == "pilz" else "Goldpilz")
+			mi.material_override = null
+			mi.scale = Vector3.ONE * 1.6
+			pos.y = 0.0
 		if type == "melone":
 			mi.scale = Vector3(1.4, 1.1, 1.1)
 	mi.position = pos
@@ -4438,6 +4458,11 @@ func req_item(item: String, action: String) -> void:
 				buffs[sender]["monkey"] = now + 90.0 * fz
 			"grillfisch":
 				buffs[sender]["sell"] = now + 90.0 * fz
+			"pilz":
+				buffs[sender]["pilz"] = now + 120.0 * fz
+			"goldpilz":
+				double_until = 30.0
+				_send_team(0, "%s hat einen Goldpilz gegessen: 30 s DOPPELTES GELD fuer alle!" % _pname(sender))
 			"zigarette", "joint", "zigarre":
 				buffs[sender][RAUCH[item].buff] = now + float(RAUCH[item].dur)
 				smoke_fx.rpc(sender, item)
@@ -7053,6 +7078,11 @@ func _selftest() -> void:
 		if kapi_lvl() != 1 or bag_cap(1) != cap0 + KAPI_BAG[1]:
 			fails.append("kapi")
 		prog.kapi = 0
+		me.position = lichtung_pos(2) + Vector3(1, 0.5, 1)  # v24: Lichtung entdecken
+		req_lichtung(2)
+		if not lichtung_found(2):
+			fails.append("lichtung")
+		prog.licht = []
 		unlocked_zone = uz0
 		req_skip_song()
 		await get_tree().create_timer(3.5).timeout
@@ -7382,6 +7412,16 @@ func _shot() -> void:
 				if a.begins_with("--tab="):
 					schrein_tab = int(a.split("=")[1])
 			open_overlay("schreinerei")
+	if "--welt" in args and local_player:
+		sync_team([9.0e4, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
+		var lp := lichtung_pos(3)
+		local_player.position = lp + Vector3(0, 0.5, 6.0)
+		local_player.yaw = 0.0
+		local_player.pitch = -0.45
+		if "--regen" in args:
+			set_event("regen", 90.0)
+			for i in 14:
+				_server_spawn_drop(local_player.position + Vector3(randf_range(-6, 6), 0, randf_range(-12, -2)), "goldpilz" if i == 3 else "pilz", 0)
 	if "--transport" in args and local_player:
 		sync_team([9.0e4, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
 		prog.kapi = 2
@@ -7946,6 +7986,7 @@ const EVENTS := {
 	"rausch": {"name": "HOLZRAUSCH", "text": "60 Sekunden lang ist alles Holz DOPPELT so viel wert!", "secs": 60.0},
 	"goldregen": {"name": "GOLDREGEN", "text": "Goldene Blaetter fallen vom Himmel. Sammelt das Goldholz ein!", "secs": 45.0},
 	"gewitter": {"name": "GEWITTER", "text": "Blitze faellen Baeume! Steht nicht drunter... oder doch, fuer Domino!", "secs": 70.0},
+	"regen": {"name": "DSCHUNGELREGEN", "text": "Ueberall spriessen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.", "secs": 90.0},
 }
 var world_event := ""
 var event_left := 0.0
@@ -7976,6 +8017,10 @@ func _event_tick(delta: float) -> void:
 		return
 	var pl: Node3D = pls[randi() % pls.size()]
 	match world_event:
+		"regen":
+			event_fx_acc = 2.0
+			var ppos := _flat(pl.global_position) + Vector3(randf_range(-14, 14), 0, randf_range(-14, 14))
+			_server_spawn_drop(ppos, "goldpilz" if randf() < 0.04 else "pilz", 0)
 		"goldregen":
 			event_fx_acc = 1.2
 			var pos := _flat(pl.global_position) + Vector3(randf_range(-9, 9), 0, randf_range(-9, 9))
@@ -8055,7 +8100,7 @@ func _event_visuals() -> void:
 		rain.material_override = rm
 		rain.emitting = false
 		add_child(rain)
-	var on := in_game and world_event in ["gewitter", "goldregen"]
+	var on := in_game and world_event in ["gewitter", "goldregen", "regen"]
 	rain.emitting = on
 	if on and local_player and is_instance_valid(local_player):
 		rain.global_position = local_player.global_position + Vector3(0, 9 if world_event == "goldregen" else 16, 0)
@@ -8072,6 +8117,8 @@ func _event_visuals() -> void:
 		rain.lifetime = 5.0 if gold else 1.2
 		rain.amount = 350 if gold else 500
 		rain.emission_box_extents = Vector3(12, 1, 12) if gold else Vector3(18, 1, 18)
+	if world_event == "regen":
+		sun.light_energy *= 0.6
 	if world_event == "gewitter":
 		sun.light_energy *= 0.3
 		env_res.ambient_light_energy *= 0.55
@@ -10397,6 +10444,10 @@ func _use_map(peer: int) -> void:
 		if pp.distance_to(sp) < pp.distance_to(best):
 			best = sp
 			what = "besonderer Baum"
+	for z in range(2, unlocked_zone + 1):  # v24: noch nicht entdeckte Lichtungen
+		if not lichtung_found(z) and pp.distance_to(lichtung_pos(z)) < pp.distance_to(best):
+			best = lichtung_pos(z)
+			what = "geheime Lichtung"
 	if what == "":
 		_tell(peer, "Die Karte ist leer... gerade gibt es keinen Schatz. Probier es spaeter!")
 		_give(peer, "karte", 1)
@@ -11142,3 +11193,81 @@ func _fill_transport() -> void:
 			_shop_row(nm, desc[k], transport_price(k), k)
 		else:
 			_lbl(overlay_body, 16, Color(0.7, 1.0, 0.6)).text = "%s: hast du schon!  (%s)" % [TRANSPORT_NAME[k], {"kapi": "[H]", "gleiter": "Leertaste im Fallen", "haken": "[G]"}[k]]
+
+
+# ---------------------------------------------------------------- v24: Welt (geheime Lichtungen, Regen, Pilze)
+var _licht_cache := {}
+var licht_nodes := {}
+
+
+## Eine versteckte Lichtung pro Zone (ab Zone 2), weit weg von Tempeln, Huette, Fabrik und Laster
+func lichtung_pos(z: int) -> Vector3:
+	if _licht_cache.has(z):
+		return _licht_cache[z]
+	var a := z * 0.37 + PI / 4.0
+	var p := _polar(z, a, 0.62)
+	for tries in 24:
+		var ok := p.distance_to(GEHEIM_POS) > 25.0 and p.distance_to(FAB_POS) > FAB_HALF + 20.0 and p.distance_to(HAIN_POS) > 30.0
+		for t in TEMPLES:
+			ok = ok and p.distance_to(t) > 25.0
+		if ok:
+			break
+		a += 0.3
+		p = _polar(z, a, 0.62)
+	_licht_cache[z] = p
+	return p
+
+
+func lichtung_found(z: int) -> bool:
+	return int(z) in prog.get("licht", [])
+
+
+func _build_lichtungen() -> void:
+	for z in range(2, MAX_ZONE + 1):
+		var n := Node3D.new()
+		n.position = lichtung_pos(z)
+		n.rotation.y = z * 1.3
+		add_child(n)
+		var mi := MeshInstance3D.new()
+		mi.mesh = glb_mesh("res://models/welt.glb", "Steinkreis")  # art/welt.py
+		mi.visibility_range_end = 90.0
+		n.add_child(mi)
+		var l := OmniLight3D.new()
+		l.light_color = Color(0.4, 1.0, 0.85)
+		l.light_energy = 1.5
+		l.omni_range = 6.0
+		l.position.y = 1.6
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 50.0
+		l.distance_fade_length = 10.0
+		n.add_child(l)
+		licht_nodes[z] = l
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_lichtung(z: int) -> void:
+	if not multiplayer.is_server() or z < 2 or z > unlocked_zone or lichtung_found(z):
+		return
+	var p := _player(_sender())
+	if p == null or _flat(p.global_position).distance_to(_flat(lichtung_pos(z))) > 8.0:
+		return
+	var l: Array = prog.get("licht", [])
+	l.append(z)
+	prog.licht = l
+	sync_prog.rpc(prog)
+	lichtung_fx.rpc(z)
+	_send_team(0, "%s hat eine geheime Lichtung entdeckt! (%d / %d)  Fuers Team: +2 %% Geld fuer immer." % [_pname(_sender()), l.size(), MAX_ZONE - 1])
+
+
+@rpc("authority", "call_local", "reliable")
+func lichtung_fx(z: int) -> void:
+	var pos := lichtung_pos(z) + Vector3(0, 1.4, 0)
+	show_banner("GEHEIME LICHTUNG", "%d von %d gefunden. +2 %% Geld fuer immer!" % [prog.get("licht", []).size(), MAX_ZONE - 1])
+	play_fanfare()
+	float_text(pos + Vector3(0, 1.5, 0), "+2 % Geld", Color(0.5, 1.0, 0.85), 110)
+	chips(pos, Color(0.4, 1.0, 0.85), 30)
+
+
+func _near_lichtung(p: Vector3, r: float) -> bool:
+	var z := clampi(zone_at(p), 2, MAX_ZONE)
+	return p.distance_to(lichtung_pos(z)) < r
