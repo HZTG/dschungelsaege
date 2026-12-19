@@ -18,6 +18,39 @@ const MAX_ZONE := 15
 const CHUNK := 40.0
 const BODY_R := 22.0        # so nah bekommen Baeume eine Kollision
 const MAX_DROPS := 500
+const GROUND_SHADER := """
+shader_type spatial;
+render_mode diffuse_toon, specular_disabled;
+uniform vec2 camp;
+uniform vec2 fab;
+uniform vec2 hain;
+uniform float camp_r = 31.0;
+uniform vec3 grass_a : source_color = vec3(0.24, 0.52, 0.17);
+uniform vec3 grass_b : source_color = vec3(0.42, 0.68, 0.24);
+uniform vec3 dirt_a : source_color = vec3(0.4, 0.29, 0.17);
+uniform vec3 dirt_b : source_color = vec3(0.52, 0.4, 0.25);
+varying vec2 wp;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p);
+	vec2 u = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
+}
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
+void fragment() {
+	float n = noise(wp * 0.04) * 0.55 + noise(wp * 0.17) * 0.3 + noise(wp * 0.8) * 0.15;
+	vec3 col = mix(grass_a, grass_b, n);
+	float d = length(wp - camp);
+	float dirt = smoothstep(camp_r, camp_r - 6.0, d) * (0.55 + 0.45 * noise(wp * 0.25));
+	float path = smoothstep(2.8, 1.4, abs(wp.y - camp.y) + noise(wp * 0.6) * 0.8) * step(abs(wp.x - camp.x), 66.0);
+	float fa = smoothstep(16.0, 12.0, length(wp - fab));
+	float ha = smoothstep(15.0, 11.0, max(abs(wp.x - hain.x), abs(wp.y - hain.y))) * 0.35;
+	dirt = clamp(max(max(dirt, path * 0.9), max(fa * 0.85, ha)), 0.0, 1.0);
+	col = mix(col, mix(dirt_a, dirt_b, noise(wp * 0.45)), dirt);
+	ALBEDO = col;
+	ROUGHNESS = 1.0;
+}
+"""
 const HAIN_POS := Vector3(-52, 0, 270)   # Ewiger Hain: waechst immer wieder nach
 const HAIN_HALF := 13.0
 const HAIN_PRICE := 25000.0
@@ -66,7 +99,7 @@ const BUILDINGS := {
 	"werkbank": {"name": "Werkbank", "pos": Vector3(-21, 0, 260)},
 	"portal": {"name": "Teleporter", "pos": Vector3(-5, 0, 243)},
 	"trophaeen": {"name": "Trophaeen-Regal", "pos": Vector3(24, 0, 277)},
-	"hafen": {"name": "Luftschiff-Landeplatz", "pos": Vector3(8, 0, 299)},
+	"hafen": {"name": "Luftschiff-Landeplatz", "pos": Vector3(11, 0, 301)},
 	"altar": {"name": "Ur-Altar", "pos": Vector3(-16, 0, 247)},
 }
 # Idle-Helfer: verdienen automatisch Geld pro Sekunde (auch offline, halb so viel)
@@ -109,6 +142,7 @@ var vis_r := 150.0          # so weit werden Baeume gezeichnet (Einstellungen)
 var save_path := SAVE_PATH
 var plants_root: Node3D
 var was_night := false
+var fireflies: CPUParticles3D
 
 # Team (Host bestimmt)
 var money := 0.0
@@ -191,6 +225,10 @@ var name_edit: LineEdit
 var ip_edit: LineEdit
 var load_btn: Button
 var slot_pick: OptionButton
+var font_med: Font
+var font_bold: Font
+var menu_cam: Camera3D
+var menu_dummy: Node3D
 var skin_pick: OptionButton
 var lan_box: VBoxContainer
 var stats_panel: Control
@@ -199,6 +237,8 @@ var bag_bar: ProgressBar
 var hud: Label
 var info_label: Label
 var msg_label: Label
+var msg_panel: PanelContainer
+var shown_money := 0.0
 var win_label: Label
 var crosshair: Label
 var goal_panel: PanelContainer
@@ -551,20 +591,74 @@ func _build_world() -> void:
 	var sky := Sky.new()
 	sky_res = ProceduralSkyMaterial.new()
 	sky.sky_material = sky_res
+	var stars := Image.create(1024, 512, false, Image.FORMAT_RGBA8)
+	stars.fill(Color(1, 1, 1, 0))
+	var srng := RandomNumberGenerator.new()
+	srng.seed = 7
+	for i in 1400:  # Sternenhimmel (nur nachts sichtbar)
+		var sx := srng.randi() % 1024
+		var sy := srng.randi() % 230
+		var b := srng.randf_range(0.35, 1.0)
+		stars.set_pixel(sx, sy, Color(1, 1, 0.95, b))
+		if b > 0.9 and sx < 1023:
+			stars.set_pixel(sx + 1, sy, Color(1, 1, 0.95, b * 0.5))
+	sky_res.sky_cover = ImageTexture.create_from_image(stars)
+	sky_res.sky_cover_modulate = Color(1, 1, 1, 0)
 	e.background_mode = Environment.BG_SKY
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	e.ambient_light_energy = 0.6
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_exposure = 0.95
+	e.tonemap_white = 6.0
 	e.glow_enabled = true
-	e.glow_intensity = 0.5
+	e.glow_intensity = 0.35
+	e.glow_bloom = 0.04
+	e.glow_hdr_threshold = 1.2
 	e.fog_enabled = true
-	e.fog_density = 0.009
+	e.fog_density = 0.0042
+	e.fog_sky_affect = 0.25
+	e.fog_aerial_perspective = 0.35
 	e.adjustment_enabled = true
-	e.adjustment_saturation = 1.25  # kraeftige, suesse Farben
+	e.adjustment_contrast = 1.12
+	e.adjustment_saturation = 1.18  # kraeftige, suesse Farben
 	env.environment = e
 	env_res = e
 	add_child(env)
+
+	fireflies = CPUParticles3D.new()  # Gluehwuermchen in der Nacht
+	fireflies.amount = 70
+	fireflies.lifetime = 7.0
+	fireflies.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	fireflies.emission_box_extents = Vector3(22, 2.5, 22)
+	fireflies.gravity = Vector3.ZERO
+	fireflies.direction = Vector3(0, 1, 0)
+	fireflies.spread = 180.0
+	fireflies.initial_velocity_min = 0.1
+	fireflies.initial_velocity_max = 0.5
+	fireflies.local_coords = false
+	var fm := SphereMesh.new()
+	fm.radius = 0.05
+	fm.height = 0.1
+	fm.radial_segments = 6
+	fm.rings = 3
+	var fmat := StandardMaterial3D.new()
+	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	fmat.albedo_color = Color(0.8, 1, 0.35)
+	fmat.emission_enabled = true
+	fmat.emission = Color(0.7, 1, 0.3)
+	fmat.emission_energy_multiplier = 4.0
+	fm.material = fmat
+	fireflies.mesh = fm
+	var fc := Curve.new()
+	fc.add_point(Vector2(0, 0))
+	fc.add_point(Vector2(0.2, 1))
+	fc.add_point(Vector2(0.8, 1))
+	fc.add_point(Vector2(1, 0))
+	fireflies.scale_amount_curve = fc
+	fireflies.position = SPAWN + Vector3(0, 1.5, 0)
+	fireflies.emitting = false
+	add_child(fireflies)
 
 	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
@@ -584,23 +678,14 @@ func _build_world() -> void:
 	pm.size = Vector2(size, size)
 	gmi.mesh = pm
 	gmi.position.y = 1
-	var gmat := StandardMaterial3D.new()
-	var noise := FastNoiseLite.new()
-	noise.frequency = 0.02
-	var ntex := NoiseTexture2D.new()
-	ntex.noise = noise
-	ntex.seamless = true
-	ntex.width = 512
-	ntex.height = 512
-	var grad := Gradient.new()
-	grad.set_color(0, Color(0.25, 0.55, 0.18))
-	grad.set_color(1, Color(0.5, 0.62, 0.25))
-	grad.add_point(0.55, Color(0.32, 0.6, 0.2))
-	ntex.color_ramp = grad
-	gmat.albedo_texture = ntex
-	gmat.uv1_scale = Vector3(size / 16.0, size / 16.0, 1)
-	gmat.roughness = 1.0
-	gmat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	var gsh := Shader.new()
+	gsh.code = GROUND_SHADER
+	var gmat := ShaderMaterial.new()
+	gmat.shader = gsh
+	gmat.set_shader_parameter("camp", Vector2(CENTER.x, CENTER.z))
+	gmat.set_shader_parameter("fab", Vector2(FAB_POS.x, FAB_POS.z))
+	gmat.set_shader_parameter("hain", Vector2(HAIN_POS.x, HAIN_POS.z))
+	gmat.set_shader_parameter("camp_r", ZR[0] - 3.0)
 	gmi.material_override = gmat
 	ground.add_child(gmi)
 	add_child(ground)
@@ -1811,7 +1896,7 @@ func _build_plants() -> void:
 	_scatter(fern, 34000, [Color(0.3, 0.7, 0.2), Color(0.45, 0.8, 0.25)], Vector2(0.6, 1.4), 0.3, rng)
 	_scatter(flower, 14000, [Color(1, 0.4, 0.6), Color(1, 0.9, 0.3), Color(0.7, 0.5, 1), Color(1, 1, 1)], Vector2(0.8, 1.4), 0.3, rng)
 	_scatter(mush, 4000, [Color(0.95, 0.2, 0.2), Color(0.9, 0.6, 0.3)], Vector2(0.7, 1.5), 0.3, rng)
-	_scatter(rock, 3000, [Color(0.6, 0.6, 0.62), Color(0.5, 0.5, 0.48)], Vector2(0.5, 2.0), 0.1, rng)
+	_scatter(rock, 3000, [Color(0.42, 0.42, 0.44), Color(0.36, 0.35, 0.33)], Vector2(0.5, 2.0), 0.1, rng)
 
 
 func _scatter(mesh: Mesh, count: int, colors: Array, scale_range: Vector2, yoff: float, rng: RandomNumberGenerator) -> void:
@@ -1821,6 +1906,8 @@ func _scatter(mesh: Mesh, count: int, colors: Array, scale_range: Vector2, yoff:
 		var r: float = sqrt(rng.randf_range(ZR[0] * ZR[0], ZR[MAX_ZONE] * ZR[MAX_ZONE])) - 2.0
 		var pos := CENTER + Vector3(cos(a) * r, 0, sin(a) * r)
 		var sc := rng.randf_range(scale_range.x, scale_range.y)
+		if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0):
+			continue
 		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.7, 1.3), sc))
 		var c: Color = colors[rng.randi() % colors.size()]
 		var chunk := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
@@ -1929,45 +2016,207 @@ func _panel_style(alpha := 0.85) -> StyleBoxFlat:
 
 func _make_theme() -> Theme:
 	var th := Theme.new()
+	font_med = load("res://fonts/Fredoka-Medium.ttf")
+	font_bold = load("res://fonts/Fredoka-Bold.ttf")
+	th.default_font = font_med
 	th.default_font_size = 19
 	th.set_stylebox("panel", "PanelContainer", _panel_style())
 	var btn := StyleBoxFlat.new()
 	btn.bg_color = Color(1, 0.72, 0.2)
-	btn.set_corner_radius_all(12)
-	btn.set_content_margin_all(8)
-	btn.border_color = Color(0.6, 0.35, 0.05)
-	btn.border_width_bottom = 4
+	btn.set_corner_radius_all(14)
+	btn.set_content_margin_all(9)
+	btn.content_margin_left = 14
+	btn.content_margin_right = 14
+	btn.border_color = Color(0.62, 0.34, 0.04)
+	btn.border_width_bottom = 5
+	btn.shadow_color = Color(0, 0, 0, 0.25)
+	btn.shadow_size = 3
+	btn.shadow_offset = Vector2(0, 2)
 	var btn_h: StyleBoxFlat = btn.duplicate()
-	btn_h.bg_color = Color(1, 0.85, 0.4)
+	btn_h.bg_color = Color(1, 0.84, 0.38)
+	btn_h.border_color = Color(0.72, 0.42, 0.08)
+	var btn_p: StyleBoxFlat = btn.duplicate()
+	btn_p.bg_color = Color(0.95, 0.62, 0.15)
+	btn_p.border_width_bottom = 1
+	btn_p.border_width_top = 4
+	btn_p.border_color = Color(0.55, 0.3, 0.03)
 	var btn_d: StyleBoxFlat = btn.duplicate()
-	btn_d.bg_color = Color(0.45, 0.45, 0.4)
-	btn_d.border_color = Color(0.3, 0.3, 0.28)
+	btn_d.bg_color = Color(0.36, 0.38, 0.34)
+	btn_d.border_color = Color(0.22, 0.24, 0.2)
+	btn_d.shadow_size = 0
 	th.set_stylebox("normal", "Button", btn)
 	th.set_stylebox("hover", "Button", btn_h)
-	th.set_stylebox("pressed", "Button", btn_h)
-	th.set_stylebox("focus", "Button", btn_h)
+	th.set_stylebox("pressed", "Button", btn_p)
+	th.set_stylebox("focus", "Button", StyleBoxEmpty.new())
 	th.set_stylebox("disabled", "Button", btn_d)
-	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_disabled_color"]:
-		th.set_color(c, "Button", Color(0.2, 0.1, 0.0))
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		th.set_color(c, "Button", Color(0.22, 0.1, 0.0))
+	th.set_color("font_disabled_color", "Button", Color(0.7, 0.72, 0.68))
+	th.set_font("font", "Button", font_bold)
 	th.set_font_size("font_size", "Button", 19)
+	# Zweitrangige Knoepfe: dunkel mit Rand
+	th.set_type_variation("GhostButton", "Button")
+	var gb := StyleBoxFlat.new()
+	gb.bg_color = Color(0, 0, 0, 0.35)
+	gb.set_corner_radius_all(14)
+	gb.set_content_margin_all(9)
+	gb.border_color = Color(1, 0.8, 0.3, 0.7)
+	gb.set_border_width_all(2)
+	var gbh: StyleBoxFlat = gb.duplicate()
+	gbh.bg_color = Color(1, 0.8, 0.3, 0.2)
+	th.set_stylebox("normal", "GhostButton", gb)
+	th.set_stylebox("hover", "GhostButton", gbh)
+	th.set_stylebox("pressed", "GhostButton", gbh)
+	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		th.set_color(c, "GhostButton", Color(1, 0.9, 0.6))
+	th.set_type_variation("SmallButton", "Button")
+	th.set_font_size("font_size", "SmallButton", 14)
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		th.set_color(c, "OptionButton", Color(0.95, 0.95, 0.9))
 	var le := StyleBoxFlat.new()
-	le.bg_color = Color(0, 0, 0, 0.4)
-	le.set_corner_radius_all(10)
-	le.set_content_margin_all(8)
+	le.bg_color = Color(0, 0, 0, 0.42)
+	le.set_corner_radius_all(12)
+	le.set_content_margin_all(9)
+	le.border_color = Color(1, 1, 1, 0.08)
+	le.set_border_width_all(1)
+	var le_f: StyleBoxFlat = le.duplicate()
+	le_f.border_color = Color(1, 0.8, 0.3, 0.8)
+	le_f.set_border_width_all(2)
 	th.set_stylebox("normal", "LineEdit", le)
-	for st in ["normal", "hover", "pressed", "focus"]:
-		th.set_stylebox(st, "OptionButton", le)
-	th.set_color("font_outline_color", "Label", Color(0.05, 0.1, 0.05))
+	th.set_stylebox("focus", "LineEdit", le_f)
+	var le_h: StyleBoxFlat = le.duplicate()
+	le_h.bg_color = Color(0.1, 0.1, 0.05, 0.55)
+	th.set_stylebox("normal", "OptionButton", le)
+	th.set_stylebox("hover", "OptionButton", le_h)
+	th.set_stylebox("pressed", "OptionButton", le_h)
+	th.set_stylebox("focus", "OptionButton", StyleBoxEmpty.new())
+	th.set_font("font", "OptionButton", font_med)
+	# Reiter
+	var tab_sel := StyleBoxFlat.new()
+	tab_sel.bg_color = Color(0.1, 0.25, 0.12, 0.95)
+	tab_sel.corner_radius_top_left = 12
+	tab_sel.corner_radius_top_right = 12
+	tab_sel.set_content_margin_all(8)
+	tab_sel.border_color = Color(1, 0.75, 0.25)
+	tab_sel.border_width_top = 3
+	var tab_un: StyleBoxFlat = tab_sel.duplicate()
+	tab_un.bg_color = Color(0, 0, 0, 0.3)
+	tab_un.border_width_top = 0
+	var tab_panel := StyleBoxFlat.new()
+	tab_panel.bg_color = Color(0.1, 0.25, 0.12, 0.95)
+	tab_panel.set_corner_radius_all(12)
+	tab_panel.corner_radius_top_left = 0
+	tab_panel.set_content_margin_all(14)
+	th.set_stylebox("tab_selected", "TabContainer", tab_sel)
+	th.set_stylebox("tab_unselected", "TabContainer", tab_un)
+	th.set_stylebox("tab_hovered", "TabContainer", tab_un)
+	th.set_stylebox("panel", "TabContainer", tab_panel)
+	th.set_font("font", "TabContainer", font_bold)
+	th.set_color("font_selected_color", "TabContainer", Color(1, 0.85, 0.35))
+	th.set_color("font_unselected_color", "TabContainer", Color(0.8, 0.85, 0.75))
+	th.set_color("font_hovered_color", "TabContainer", Color(1, 1, 0.9))
+	# Schieberegler
+	var sl := StyleBoxFlat.new()
+	sl.bg_color = Color(0, 0, 0, 0.45)
+	sl.set_corner_radius_all(6)
+	sl.content_margin_top = 4
+	sl.content_margin_bottom = 4
+	var slf: StyleBoxFlat = sl.duplicate()
+	slf.bg_color = Color(1, 0.72, 0.2)
+	th.set_stylebox("slider", "HSlider", sl)
+	th.set_stylebox("grabber_area", "HSlider", slf)
+	th.set_stylebox("grabber_area_highlight", "HSlider", slf)
+	var knob := GradientTexture2D.new()
+	var kg := Gradient.new()
+	kg.set_color(0, Color(1, 0.95, 0.8))
+	kg.set_color(1, Color(1, 0.95, 0.8, 0))
+	kg.add_point(0.7, Color(1, 0.9, 0.6))
+	knob.gradient = kg
+	knob.fill = GradientTexture2D.FILL_RADIAL
+	knob.fill_from = Vector2(0.5, 0.5)
+	knob.fill_to = Vector2(1.0, 0.5)
+	knob.width = 26
+	knob.height = 26
+	th.set_icon("grabber", "HSlider", knob)
+	th.set_icon("grabber_highlight", "HSlider", knob)
+	# Rollbalken
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.75, 0.25, 0.7)
+	sb.set_corner_radius_all(6)
+	var sbg := StyleBoxFlat.new()
+	sbg.bg_color = Color(0, 0, 0, 0.25)
+	sbg.set_corner_radius_all(6)
+	th.set_stylebox("grabber", "VScrollBar", sb)
+	th.set_stylebox("grabber_highlight", "VScrollBar", sb)
+	th.set_stylebox("grabber_pressed", "VScrollBar", sb)
+	th.set_stylebox("scroll", "VScrollBar", sbg)
+	var tip := _panel_style(0.95)
+	tip.set_content_margin_all(8)
+	th.set_stylebox("panel", "TooltipPanel", tip)
+	th.set_color("font_outline_color", "Label", Color(0.04, 0.09, 0.04))
 	th.set_constant("outline_size", "Label", 6)
 	return th
+
+
+## Menue: Kamera vor dem Lagerfeuer, deine Figur winkt
+func _build_menu_scene() -> void:
+	var d := Vector3(SPAWN.x + 2.0, 0, SPAWN.z - 1.0)
+	menu_cam = Camera3D.new()
+	add_child(menu_cam)
+	menu_cam.position = d + Vector3(-2.4, 1.55, 4.4)
+	menu_cam.look_at(d + Vector3(-1.5, 1.05, 0), Vector3.UP)
+	menu_cam.fov = 55.0
+	menu_cam.current = true
+	menu_dummy = Player.new()
+	menu_dummy.main = self
+	menu_dummy.peer_id = -7
+	menu_dummy.position = d
+	add_child(menu_dummy)
+	menu_dummy._apply_skin(skin_pick.selected)
+	menu_dummy.player_name = name_edit.text
+	menu_dummy.model.rotation.y = atan2(-(menu_cam.position.x - d.x), -(menu_cam.position.z - d.z))
+	day_time = 0.68  # warmes Abendlicht im Menue
+
+
+func _animate_menu(delta: float) -> void:
+	if in_game or not is_instance_valid(menu_dummy):
+		return
+	var t := Time.get_ticks_msec() / 1000.0
+	menu_dummy.name_label.text = menu_dummy.player_name
+	var v: Vector3 = menu_cam.global_position - menu_dummy.global_position
+	menu_dummy.model.rotation.y = atan2(-v.x, -v.z)
+	menu_dummy.arm_r.rotation = Vector3(0, 0, 2.5 + sin(t * 7.0) * 0.45)
+	menu_dummy.model.position.y = absf(sin(t * 2.0)) * 0.05
+	menu_cam.h_offset = sin(t * 0.25) * 0.15
+	menu_cam.v_offset = sin(t * 0.33) * 0.06
+
+
+func _recent_hosts() -> Array:
+	var cf := ConfigFile.new()
+	if not FileAccess.file_exists("user://zuletzt.cfg") or cf.load("user://zuletzt.cfg") != OK:
+		return []
+	var a = cf.get_value("join", "codes", [])
+	return a.slice(0, 3) if typeof(a) == TYPE_ARRAY else []
+
+
+func _remember_host(code: String) -> void:
+	code = code.strip_edges().to_upper()
+	if code == "" or code == "127.0.0.1":
+		return
+	var a := _recent_hosts()
+	a.erase(code)
+	a.push_front(code)
+	var cf := ConfigFile.new()
+	cf.set_value("join", "codes", a.slice(0, 3))
+	cf.save("user://zuletzt.cfg")
 
 
 func _lbl(parent: Node, size := 19, color := Color.WHITE) -> Label:
 	var l := Label.new()
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
+	if size >= 22 and font_bold:
+		l.add_theme_font_override("font", font_bold)
 	parent.add_child(l)
 	return l
 
@@ -1987,7 +2236,20 @@ func _build_ui() -> void:
 	ui_root.add_child(stats_panel)
 	var sv := VBoxContainer.new()
 	stats_panel.add_child(sv)
-	money_label = _lbl(sv, 36, Color(1, 0.85, 0.3))
+	var mrow := HBoxContainer.new()
+	mrow.add_theme_constant_override("separation", 10)
+	sv.add_child(mrow)
+	var coin := Panel.new()
+	var cs := StyleBoxFlat.new()
+	cs.bg_color = Color(1, 0.78, 0.15)
+	cs.set_corner_radius_all(16)
+	cs.border_color = Color(0.75, 0.45, 0.05)
+	cs.set_border_width_all(4)
+	coin.add_theme_stylebox_override("panel", cs)
+	coin.custom_minimum_size = Vector2(32, 32)
+	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mrow.add_child(coin)
+	money_label = _lbl(mrow, 36, Color(1, 0.85, 0.3))
 	var bag_row := HBoxContainer.new()
 	sv.add_child(bag_row)
 	_lbl(bag_row).text = "Rucksack "
@@ -2021,12 +2283,17 @@ func _build_ui() -> void:
 	keys.offset_bottom = -12
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 
-	msg_label = _lbl(ui_root, 22)
-	msg_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	msg_label.offset_top = -210
-	msg_label.offset_left = -480
-	msg_label.offset_right = 480
+	msg_panel = PanelContainer.new()
+	msg_panel.add_theme_stylebox_override("panel", _panel_style(0.55))
+	msg_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	msg_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	msg_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	msg_panel.offset_bottom = -110
+	msg_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui_root.add_child(msg_panel)
+	msg_label = _lbl(msg_panel, 20)
 	msg_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	msg_panel.visible = false
 
 	prompt_label = _lbl(ui_root, 26, Color(1, 0.9, 0.4))
 	prompt_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -2097,37 +2364,66 @@ func _build_ui() -> void:
 		c.visible = false
 	stats_panel.set_meta("game_ui", [stats_panel, info_label, keys, crosshair, prompt_label, goal_panel])
 
-	# Hauptmenue
-	var menu_bg := ColorRect.new()
-	menu_bg.color = Color(0.08, 0.2, 0.1, 0.7)
+	# Hauptmenue: links das Menue, rechts winkt deine Figur vor dem Camp
+	var menu_bg := Control.new()
 	menu_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui_root.add_child(menu_bg)
 	menu = menu_bg
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	menu_bg.add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(540, 0)
-	center.add_child(panel)
+	var shade := TextureRect.new()
+	var gt := GradientTexture2D.new()
+	var gg := Gradient.new()
+	gg.set_color(0, Color(0.03, 0.1, 0.05, 0.92))
+	gg.set_color(1, Color(0.03, 0.1, 0.05, 0.0))
+	gg.add_point(0.45, Color(0.03, 0.1, 0.05, 0.75))
+	gt.gradient = gg
+	gt.fill_to = Vector2(1, 0)
+	shade.texture = gt
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_bg.add_child(shade)
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
+	margin.offset_right = 560
+	for side in ["margin_left", "margin_top", "margin_bottom"]:
+		margin.add_theme_constant_override(side, 36)
+	menu_bg.add_child(margin)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 10)
+	margin.add_child(outer)
+	var title := _lbl(outer, 64, Color(1, 0.8, 0.22))
+	title.text = "DSCHUNGELSÄGE"
+	title.add_theme_font_override("font", font_bold)
+	title.add_theme_constant_override("outline_size", 14)
+	title.add_theme_color_override("font_outline_color", Color(0.25, 0.12, 0.02))
+	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
+	title.add_theme_constant_override("shadow_offset_y", 5)
+	var sub := _lbl(outer, 18, Color(0.85, 1, 0.8))
+	sub.text = "Fällt den ganzen Dschungel. Bis zum Mega-Baum.      Version %d" % VERSION
+	var tabs := TabContainer.new()
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(tabs)
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 7)
-	panel.add_child(box)
-	var title := _lbl(box, 48, Color(1, 0.82, 0.25))
-	title.text = "DSCHUNGELSAEGE"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var sub := _lbl(box, 16, Color(0.85, 1, 0.8))
-	sub.text = "Faellt den ganzen Dschungel. Bis zum Mega-Baum.   Version %d" % VERSION
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.name = "  Spielen  "
+	box.add_theme_constant_override("separation", 8)
+	tabs.add_child(box)
+	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "DEIN HOLZFÄLLER"
+	var who := HBoxContainer.new()
+	who.add_theme_constant_override("separation", 8)
+	box.add_child(who)
 	name_edit = LineEdit.new()
 	name_edit.placeholder_text = "Dein Name"
 	name_edit.text = Engine.get_meta("last_name", "Holzfaeller%d" % (randi() % 100))
 	name_edit.max_length = 20
-	box.add_child(name_edit)
+	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who.add_child(name_edit)
 	skin_pick = OptionButton.new()
 	for sk in SKINS:
-		skin_pick.add_item("Skin: " + sk.name)
+		skin_pick.add_item(sk.name)
 	skin_pick.selected = Engine.get_meta("last_skin", 0)
-	box.add_child(skin_pick)
+	skin_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	who.add_child(skin_pick)
+	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "SELBST HOSTEN (DEIN PC IST DER SERVER)"
 	slot_pick = OptionButton.new()
 	for i in 3:
 		slot_pick.add_item(_slot_text(i))
@@ -2135,39 +2431,84 @@ func _build_ui() -> void:
 	_pick_slot(slot_pick.selected)
 	slot_pick.item_selected.connect(_pick_slot)
 	box.add_child(slot_pick)
+	var hrow := HBoxContainer.new()
+	hrow.add_theme_constant_override("separation", 8)
+	box.add_child(hrow)
 	load_btn = Button.new()
-	load_btn.text = "Spielstand laden und hosten"
+	load_btn.text = "Weiterspielen"
 	load_btn.pressed.connect(func(): _host(true))
-	box.add_child(load_btn)
+	load_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hrow.add_child(load_btn)
 	var host_btn := Button.new()
-	host_btn.text = "Neues Spiel hosten"
+	host_btn.text = "Neue Welt"
 	host_btn.pressed.connect(func(): _host(false))
-	box.add_child(host_btn)
+	host_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hrow.add_child(host_btn)
+	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "BEI FREUNDEN MITSPIELEN"
+	var jrow := HBoxContainer.new()
+	jrow.add_theme_constant_override("separation", 8)
+	box.add_child(jrow)
 	ip_edit = LineEdit.new()
 	ip_edit.placeholder_text = "Code vom Host (z. B. KQ3-7XBA) oder IP"
-	box.add_child(ip_edit)
+	ip_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ip_edit.text_submitted.connect(func(_t): _join())
+	jrow.add_child(ip_edit)
 	var join_btn := Button.new()
 	join_btn.text = "Beitreten"
 	join_btn.pressed.connect(_join)
-	box.add_child(join_btn)
-	_lbl(box, 19, Color(1, 0.85, 0.3)).text = "Spiele in deinem Netzwerk:"
+	jrow.add_child(join_btn)
+	var recent: Array = _recent_hosts()
+	if not recent.is_empty():
+		var rrow := HBoxContainer.new()
+		box.add_child(rrow)
+		_lbl(rrow, 14, Color(0.8, 0.85, 0.75)).text = "Zuletzt: "
+		for code in recent:
+			var rb := Button.new()
+			rb.text = code
+			rb.theme_type_variation = "SmallButton"
+			rb.pressed.connect(func():
+				ip_edit.text = code
+				_join())
+			rrow.add_child(rb)
+	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "SPIELE IN DEINEM WLAN"
 	lan_box = VBoxContainer.new()
 	box.add_child(lan_box)
 	_lbl(lan_box, 15, Color(0.8, 0.85, 0.75)).text = "Suche..."
 	lan_in = PacketPeerUDP.new()
 	if lan_in.bind(LAN_PORT, "0.0.0.0") != OK:
 		lan_in = null  # Port belegt (z. B. zweites Spiel auf demselben PC): dann ohne Liste
-	var help := _lbl(box, 13, Color(0.85, 0.9, 0.8))
-	help.text = "WASD laufen, Shift rennen, Leertaste springen, Linksklick hacken, Rechtsklick Waffe,\nE an Gebaeuden Upgrades kaufen, Tab Inventar, V Ego-Sicht, F5 speichern, F2 Code kopieren."
 	menu_status = _lbl(box, 16, Color(1, 0.6, 0.4))
 	menu_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	menu_status.custom_minimum_size = Vector2(500, 0)
+	menu_status.custom_minimum_size = Vector2(460, 0)
 	menu_status.text = Engine.get_meta("menu_msg", "")
-	load_btn.disabled = not FileAccess.file_exists(save_path)
+	var help := VBoxContainer.new()
+	help.name = "  Steuerung  "
+	tabs.add_child(help)
+	var ht := _lbl(help, 17)
+	ht.text = "WASD  laufen\nShift  rennen\nLeertaste  springen\nLinksklick  hacken (auf den leuchtenden Ring = kritisch!)\nRechtsklick  Waffe gegen Affen\nE  Gebäude benutzen, Upgrades kaufen\nTab  Inventar und Rangliste\nB  Bau-Modus (Mausrad, R drehen, G Gebäude verschieben)\nV  Ego-Sicht\nMausrad-Klick  Pingen\nF5  speichern     F2  Beitritts-Code kopieren\nEsc  Menü und Einstellungen"
+	var brow := HBoxContainer.new()
+	brow.add_theme_constant_override("separation", 8)
+	outer.add_child(brow)
 	var set_btn := Button.new()
 	set_btn.text = "Einstellungen"
+	set_btn.theme_type_variation = "GhostButton"
+	set_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	set_btn.pressed.connect(func(): open_overlay("einstellungen"))
-	box.add_child(set_btn)
+	brow.add_child(set_btn)
+	var quit_btn := Button.new()
+	quit_btn.text = "Beenden"
+	quit_btn.theme_type_variation = "GhostButton"
+	quit_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	quit_btn.pressed.connect(func(): get_tree().quit())
+	brow.add_child(quit_btn)
+	load_btn.disabled = not FileAccess.file_exists(save_path)
+	_build_menu_scene()
+	skin_pick.item_selected.connect(func(i: int):
+		if is_instance_valid(menu_dummy):
+			menu_dummy._apply_skin(i))
+	name_edit.text_changed.connect(func(t: String):
+		if is_instance_valid(menu_dummy):
+			menu_dummy.player_name = t)
 	if not Engine.has_meta("update_checked") and OS.get_cmdline_user_args().is_empty():
 		Engine.set_meta("update_checked", true)
 		_check_update.call_deferred()
@@ -2243,6 +2584,7 @@ func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:
 	b.disabled = not enabled
 	b.custom_minimum_size = Vector2(130, 0)
 	b.pressed.connect(cb)
+	b.pressed.connect(func(): play_sfx("pop", null, -8.0, 1.3))
 	parent.add_child(b)
 	return b
 
@@ -2423,6 +2765,7 @@ func _process(delta: float) -> void:
 	_stream_chunks(delta)
 	_update_bodies(delta)
 	_update_pings()
+	_animate_menu(delta)
 	_animate_fab(delta)
 	_animate_ship(delta)
 	if in_game and not is_night() and local_player and randf() < delta / 9.0:  # Voegel zwitschern
@@ -2459,7 +2802,10 @@ func _my_id() -> int:
 
 func _update_hud() -> void:
 	var me := _my_id()
-	money_label.text = fmt(money) + " Geld"
+	shown_money = lerpf(shown_money, money, minf(1.0, get_process_delta_time() * 9.0))  # Zaehler rollt hoch
+	if absf(shown_money - money) < 0.5 or absf(shown_money - money) > absf(money) * 3.0 + 1e6:
+		shown_money = money
+	money_label.text = fmt(shown_money) + " Geld"
 	bag_bar.max_value = bag_cap()
 	bag_bar.value = carry.get(me, 0)
 	var t := "%d / %d Holz, Wert %s\n" % [carry.get(me, 0), bag_cap(), fmt(float(carry_val.get(me, 0.0)) * mill_mult() * money_mult())]
@@ -2494,6 +2840,8 @@ func _update_hud() -> void:
 		if now - int(m[1]) < 7000:
 			lines.append(m[0])
 	msg_label.text = "\n".join(lines)
+	msg_panel.visible = not lines.is_empty() and in_game
+	prompt_label.add_theme_font_size_override("font_size", 19 if build_mode else 26)
 	if build_mode:
 		prompt_label.text = build_hint()
 	else:
@@ -2522,8 +2870,16 @@ func _update_goal() -> void:
 		tip = "Tipp: Kauf in der Helfer-Huette deinen ersten Helfer!"
 	elif money >= bag_price() and bag_level < 2:
 		tip = "Tipp: Groesserer Rucksack im Rucksack-Laden!"
+	elif not ship.is_empty():
+		tip = "Das Luftschiff kauft %s zum dreifachen Preis! Bring es zum Landeplatz." % ZONES[int(ship.zone)].wood
 	elif unlocked_zone < MAX_ZONE and money >= zone_price(unlocked_zone + 1):
 		tip = "Genug Geld! Geh zur Mauer und schlag den Weg frei ([E])."
+	elif unlocked_zone >= FAB_ZONE and not fab_open and money >= FAB_PRICE:
+		tip = "Tipp: Kauf das Fabrik-Gelaende! Der Weg nach Osten fuehrt hin."
+	elif wood_store == 0 and pieces.is_empty() and unlocked_zone >= 2:
+		tip = "Tipp: Leg Holz in die Team-Truhe und bau mit [B] eure Basis!"
+	elif unlocked_zone >= PRESTIGE_ZONE and blades_now() >= 3:
+		tip = "Tipp: Am Ur-Altar gibt's %d goldene Saegeblaetter fuer eine neue Saison." % blades_now()
 	else:
 		tip = "Tipp: Auf den leuchtenden Punkt am Stamm hauen = KRITISCH x3!"
 	goal_tip.text = tip
@@ -2544,12 +2900,19 @@ func _update_daylight() -> void:
 	sun.rotation = Vector3(-lerpf(0.25, 1.2, maxf(sun_h, 0.0)), 0.6 + day_time * TAU, 0)
 	sun.light_energy = lerpf(0.15, 1.1, day)
 	sun.light_color = Color(0.6, 0.7, 1.0).lerp(Color(1, 0.96, 0.88), day)
-	sky_res.sky_top_color = Color(0.05, 0.05, 0.18).lerp(Color(0.35, 0.65, 1.0), day)
-	sky_res.sky_horizon_color = Color(0.15, 0.12, 0.3).lerp(Color(0.8, 0.92, 1.0), day)
+	var dusk := clampf(1.0 - absf(sun_h) * 4.0, 0.0, 1.0)  # Sonnenauf- und -untergang
+	sky_res.sky_top_color = Color(0.03, 0.04, 0.14).lerp(Color(0.22, 0.5, 0.95), day)
+	sky_res.sky_horizon_color = Color(0.12, 0.1, 0.28).lerp(Color(0.72, 0.86, 1.0), day).lerp(Color(1.0, 0.55, 0.3), dusk * 0.8)
+	sun.light_color = sun.light_color.lerp(Color(1, 0.6, 0.35), dusk * 0.7)
 	sky_res.ground_horizon_color = sky_res.sky_horizon_color
 	sky_res.ground_bottom_color = Color(0.2, 0.4, 0.2)
-	env_res.ambient_light_energy = lerpf(0.2, 0.6, day)
-	env_res.fog_light_color = Color(0.08, 0.08, 0.18).lerp(Color(0.7, 0.85, 0.75), day)
+	env_res.ambient_light_energy = lerpf(0.25, 0.6, day)
+	sky_res.sky_cover_modulate = Color(1, 1, 1, clampf(1.0 - day * 1.6, 0.0, 1.0))
+	if fireflies:
+		fireflies.emitting = day < 0.35 and in_game
+		if local_player and is_instance_valid(local_player):
+			fireflies.global_position = local_player.global_position
+	env_res.fog_light_color = Color(0.06, 0.07, 0.16).lerp(Color(0.62, 0.78, 0.82), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)
 	var flicker := 1.0 + sin(Time.get_ticks_msec() * 0.013) * 0.08 + sin(Time.get_ticks_msec() * 0.031) * 0.05
 	for l in fire_lights:
 		if is_instance_valid(l):
@@ -2830,6 +3193,7 @@ func _join_timeout(token: int) -> void:
 
 func _on_connected() -> void:
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
+	_remember_host(ip_edit.text)
 	_start_game()
 	_spawn_player(1)
 
@@ -2844,6 +3208,10 @@ func _start_game() -> void:
 		lan_in.close()
 		lan_in = null
 	menu.visible = false
+	if is_instance_valid(menu_dummy):
+		menu_dummy.queue_free()
+	if is_instance_valid(menu_cam):
+		menu_cam.queue_free()
 	_set_game_ui(true)
 	local_player = _spawn_player(multiplayer.get_unique_id())
 	if multiplayer.is_server():
@@ -3462,7 +3830,7 @@ func req_buy(kind: String) -> void:
 	_send_team(0, "%s hat %s gekauft!" % [who, what])
 	buy_fx.rpc(kind)
 	if kind == "zone":
-		var tips := {2: "Neu: Holz-Auktion, Gluecksrad und Waffen gegen Affen!", 3: "Neu: Der Ewige Hain kann freigeschaltet werden!"}
+		var tips := {2: "NEU: Holz-Auktion, Gluecksrad, Waffen, Holzmarkt und das Export-Luftschiff!", 3: "NEU: Ewiger Hain und die FABRIK (Weg nach Osten)!", 5: "NEU: Am Ur-Altar koennt ihr eine neue Saison starten (Prestige)!"}
 		if tips.has(unlocked_zone):
 			notify.rpc(tips[unlocked_zone])
 
@@ -4510,7 +4878,7 @@ func build_hint() -> String:
 		return "%s verschieben   [Linksklick] abstellen   [R] drehen   [Rechtsklick] abbrechen" % BUILDINGS[moving_station].name
 	var avail := _avail_pieces()
 	var t: int = avail[clampi(build_sel, 0, avail.size() - 1)]
-	return "BAUEN: < %s >  %d Holz   (Truhe: %s Holz)\n[Mausrad] wechseln  [R] drehen  [Linksklick] bauen  [Rechtsklick] abreissen  [G] Gebaeude verschieben  [B] fertig" % [PIECES[t].name, PIECES[t].cost, fmt(wood_store)]
+	return "BAUEN:  < %s >   %d Holz   (Truhe: %s Holz)\n[Mausrad] wechseln   [R] drehen   [Linksklick] bauen\n[Rechtsklick] abreissen   [G] Gebaeude verschieben   [B] fertig" % [PIECES[t].name, PIECES[t].cost, fmt(wood_store)]
 
 
 func teleport_to(p: Vector3) -> void:
@@ -4650,15 +5018,22 @@ func _build_fab() -> void:
 	fab_root = Node3D.new()
 	fab_root.position = FAB_POS
 	add_child(fab_root)
-	var floor := _mesh(_cyl(FAB_HALF, FAB_HALF, 0.1, 6), Vector3(0, 0.05, 0), Color(0.55, 0.55, 0.52), fab_root)
-	floor.rotation.y = PI / 6
+	_box(Vector3(25, 0.12, 13), Vector3(0.5, 0.06, 2.5), Color(0.36, 0.32, 0.28), fab_root, false)
+	for x in [-11.5, -3.5, 4.5, 12.5]:  # Stahl-Halle (offen, damit man alles sieht)
+		for z in [-3.5, 8.5]:
+			_box(Vector3(0.5, 7, 0.5), Vector3(x, 3.5, z), Color(0.75, 0.3, 0.2), fab_root)
+		_box(Vector3(0.4, 0.5, 12.5), Vector3(x, 7.0, 2.5), Color(0.75, 0.3, 0.2), fab_root, false)
+	for z in [-3.5, 8.5]:
+		_box(Vector3(24.5, 0.5, 0.4), Vector3(0.5, 7.0, z), Color(0.75, 0.3, 0.2), fab_root, false)
+	for x in range(-12, 13, 3):  # gelbe Sicherheits-Linien
+		_box(Vector3(1.4, 0.13, 0.25), Vector3(x + 0.5, 0.07, -3.6), Color(0.95, 0.8, 0.15), fab_root, false)
 	fab_fence = Node3D.new()
 	fab_root.add_child(fab_fence)
 	var h := FAB_HALF + 1.0
 	for side in [[Vector3(0, 0, -h), Vector3(h * 2, 1.4, 0.4)], [Vector3(0, 0, h), Vector3(h * 2, 1.4, 0.4)], [Vector3(h, 0, 0), Vector3(0.4, 1.4, h * 2)]]:
 		_box(side[1], side[0] + Vector3(0, 0.7, 0), Color(0.45, 0.45, 0.5), fab_fence)
 	_label("FABRIK-GELAENDE\n[E] kaufen (ab Zone %d)" % FAB_ZONE, Vector3(-h - 1, 4, 0), fab_fence, 80)
-	_label("FABRIK", Vector3(0, 9, -10), fab_root, 140)
+	_label("FABRIK", Vector3(0.5, 8.6, -3.5), fab_root, 140)
 	# Maschinen in einer Reihe, links rein, rechts raus
 	var xs := [-6.0, -6.0, 0.0, 6.0, 11.0]
 	var zs := [0.0, 7.0, 0.0, 0.0, 0.0]
@@ -5144,7 +5519,7 @@ func _build_ship_pad(camp: Node3D) -> void:
 func _animate_ship(delta: float) -> void:
 	if ship_node == null:
 		return
-	var target := 60.0 if ship.is_empty() else 4.0
+	var target := 60.0 if ship.is_empty() else 7.0
 	ship_y = move_toward(ship_y, target, delta * 10.0)
 	ship_node.visible = ship_y < 59.0
 	if not ship_node.visible:
@@ -5760,6 +6135,58 @@ func _shot() -> void:
 		local_player.yaw = 0.0
 		local_player.pitch = 0.35
 		req_ping(bp + Vector3(0, 6, 0), "BOSS!")
+	if "--base" in args and local_player:  # gebaute Team-Basis auf einer Lichtung
+		var c := CENTER + Vector3(0, 0, -46)
+		for i in t_pos.size():
+			if Vector2(t_pos[i].x, t_pos[i].y).distance_to(Vector2(c.x, c.z)) < 17.0 and t_state[i] == 0:
+				t_state[i] = 1
+				_set_tree_visual(i)
+		sync_team([5e6, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 840, 3, [0, 1, 2, 3]], "")
+		var lay := [[0, -4, 0, 0.0], [0, 0, 0, 0.0], [0, -4, 4, 0.0], [0, 0, 4, 0.0], [1, -2, -2, 0.0], [2, 2, 2, PI / 2], [1, -6, 2, PI / 2],
+			[3, -2, 2, 0.0], [10, 8, -2, 0.0], [7, 4, -4, 0.0], [7, -7, -3, 0.0], [11, 6, 5, 0.0], [12, 10, 6, 0.0], [13, -11, 8, 0.0],
+			[14, 0, 9, 0.0], [5, 3, 8, 0.0], [6, 5, 10, 0.3], [8, -3, 10, 0.0], [8, 3, 12, 0.0], [4, -8, 12, 0.0], [4, -4, 13, 0.0], [9, 12, 0, PI / 2]]
+		for k in lay.size():
+			add_piece(k + 1, lay[k][0], c + Vector3(lay[k][1], 0, lay[k][2]), lay[k][3])
+		local_player.position = c + Vector3(3, 1, 17)
+		local_player.yaw = 0.15
+		local_player.pitch = -0.3
+		if "--build" in args:
+			build_mode = true
+			build_sel = 10
+		day_time = 0.62 if not "--night" in args else 0.95
+	if "--fab" in args and local_player:
+		sync_team([5e6, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 120, 2, [0]], "")
+		sync_fab({"open": true, "lvl": [3, 2, 2, 2, 3], "helper": [true, false, true, false, true], "power": 1, "lager": 1})
+		fab_view = _fab_data()
+		fab_view.active = true
+		fab_view.buf = {"in": 9, "brett": 12, "spaene": 6, "pellet": 4, "trocken": 8, "moebel": 3}
+		fab_view.rate = {"Bretter": 120, "Trockenbretter": 70, "Moebel": 22, "Geld": 48000.0}
+		local_player.position = FAB_POS + Vector3(-1, 1, 11)
+		local_player.yaw = 0.0
+		local_player.pitch = -0.38
+		if "--menu2" in args:
+			open_overlay("fabrik")
+	if "--ship" in args and local_player:
+		sync_team([5e6, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 120, 2, [0]], "")
+		ship = {"zone": 3, "want": 30, "got": 12, "bonus": 3.0, "left": 140.0, "paid": 0.0}
+		ship_y = 4.0
+		local_player.position = station_pos.hafen + Vector3(-13, 1, 1)
+		local_player.yaw = -PI / 2
+		local_player.pitch = 0.0
+	if "--settings" in args and in_game:
+		open_overlay("einstellungen")
+	if "--altar" in args and in_game:
+		sync_team([5e6, 12, 8, 6, 5, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 120, 2, [0], 14, {"axt": 2, "helfer": 1}, 2, 8e6], "")
+		open_overlay("altar")
+	if "--werkbank" in args and in_game:
+		sync_team([5e4, 12, 8, 6, 4, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 180, 1, [0]], "")
+		open_overlay("werkbank")
+	if "--markt" in args and in_game:
+		sync_team([5e4, 12, 8, 6, 5, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 180, 1, [0]], "")
+		for k in 12:
+			market_acc = 50.0
+			_market_tick(0.0)
+		open_overlay("muehle")
 	if local_player:
 		build_all_near(local_player.global_position)
 	await get_tree().create_timer(3.5).timeout

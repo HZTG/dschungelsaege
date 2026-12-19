@@ -154,8 +154,9 @@ func _ready() -> void:
 	_shape(head, _sphere(0.1), Vector3(0, 0.6, 0), _mat(Color(0.95, 0.95, 0.95)))  # Bommel
 
 	lamp = OmniLight3D.new()  # Stirnlampe fuer die Nacht
-	lamp.light_color = Color(1, 0.9, 0.7)
-	lamp.omni_range = 11.0
+	lamp.light_color = Color(1, 0.85, 0.6)
+	lamp.light_energy = 0.7
+	lamp.omni_range = 9.0
 	lamp.position = Vector3(0, 1.0, -0.6)
 	add_child(lamp)
 
