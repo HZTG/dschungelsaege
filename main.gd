@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 28  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 29  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -7857,9 +7857,11 @@ func _shot() -> void:
 	await get_tree().create_timer(2.5).timeout
 	for a in args:
 		if a.begins_with("--feuer=") and local_player:  # v34: Rakete zuenden, Bild T Sekunden danach
-			local_player.pitch = 0.35
-			var fwt := float(a.split("=")[1])
-			_firework_launch(local_player.global_position - local_player.global_basis.z * 70.0)
+			local_player.pitch = 0.3
+			var fwp: PackedStringArray = a.split("=")[1].split(",")
+			var fwt := float(fwp[0])
+			var cf := -get_viewport().get_camera_3d().global_basis.z
+			_firework_launch(local_player.global_position + Vector3(cf.x, 0, cf.z).normalized().rotated(Vector3.UP, 0.3) * (float(fwp[1]) if fwp.size() > 1 else 120.0))
 			await get_tree().create_timer(maxf(0.0, fwt - 0.2)).timeout
 		if a == "--knall" and local_player:
 			firework_fx(1, true)
@@ -11321,10 +11323,10 @@ func _firework_launch(start: Vector3) -> void:
 		return
 	var rk := MeshInstance3D.new()
 	rk.mesh = glb_mesh("res://models/feuerwerk.glb", "Rakete")
-	rk.scale = Vector3.ONE * 0.9
+	rk.scale = Vector3.ONE * 2.5
 	add_child(rk)
 	rk.global_position = start
-	var tail := _spark_emitter(Color(1, 0.75, 0.3), 80, 0.7, 0.25)
+	var tail := _spark_emitter(Color(1, 0.75, 0.3), 90, 0.8, 0.7)
 	tail.local_coords = false
 	tail.gravity = Vector3(0, -4, 0)
 	tail.direction = Vector3(0, -1, 0)
@@ -11332,7 +11334,7 @@ func _firework_launch(start: Vector3) -> void:
 	rk.add_child(tail)
 	tail.emitting = true
 	play_sfx("alarm", start, -6.0, 2.2)
-	var top := start + Vector3(randf_range(-6, 6), 42.0, randf_range(-6, 6))
+	var top := start + Vector3(randf_range(-6, 6), 34.0, randf_range(-6, 6))
 	var tw := create_tween()
 	tw.tween_property(rk, "global_position", top, 2.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(func():
@@ -11361,6 +11363,7 @@ func _spark_emitter(c: Color, amount: int, life: float, sz: float) -> CPUParticl
 	m.emission_enabled = true
 	m.emission = c
 	m.emission_energy_multiplier = 5.0
+	m.set("disable_fog", true)
 	e.material_override = m
 	e.scale_amount_curve = Curve.new()
 	e.scale_amount_curve.add_point(Vector2(0, 1))
@@ -11371,9 +11374,9 @@ func _spark_emitter(c: Color, amount: int, life: float, sz: float) -> CPUParticl
 ## Eine Explosionsstufe; Stufe 0 und 1 werfen weitere kleinere Kugeln, die nachknallen.
 func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 	var c: Color = FW_COLORS[randi() % FW_COLORS.size()]
-	var e := _spark_emitter(c, int(320 * size), 2.6 * size, 0.75 * size)
+	var e := _spark_emitter(c, int(320 * size), 2.6 * size, 1.7 * size)
 	e.one_shot = true
-	e.explosiveness = 1.0
+	e.explosiveness = 0.92
 	e.direction = Vector3.UP
 	e.spread = 180.0
 	e.initial_velocity_min = 30.0 * size
@@ -11385,9 +11388,9 @@ func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 	e.global_position = pos
 	e.emitting = true
 	get_tree().create_timer(e.lifetime + 0.5).timeout.connect(e.queue_free)
-	var ring := _spark_emitter(c.lightened(0.6), int(140 * size), 1.6 * size, 0.55 * size)  # weisser Glitzerring
+	var ring := _spark_emitter(c.lightened(0.6), int(140 * size), 1.6 * size, 1.2 * size)  # weisser Glitzerring
 	ring.one_shot = true
-	ring.explosiveness = 1.0
+	ring.explosiveness = 0.92
 	ring.emission_shape = CPUParticles3D.EMISSION_SHAPE_RING
 	ring.emission_ring_axis = Vector3(randf_range(-0.4, 0.4), 1, randf_range(-0.4, 0.4)).normalized()
 	ring.emission_ring_radius = 0.5
@@ -11434,7 +11437,7 @@ func _firework_dud(p: Node3D, pos: Vector3) -> void:
 		notify_local("*KAWUMM*  ...  *hust hust*  Die Rakete ist in der Hand explodiert!")
 	if DisplayServer.get_name() == "headless":
 		return
-	_firework_burst(pos + Vector3(0, 0.6, 0), 0.45, 2)
+	_firework_burst(pos + Vector3(0, 0.6, 0), 0.28, 2)
 	chips(pos, Color(0.1, 0.1, 0.1), 40)
 	float_text(pos + Vector3(0, 2.2, 0), "*hust*", Color(0.6, 0.6, 0.6), 80)
 	var soot := StandardMaterial3D.new()  # kurz rußgeschwaerzt
