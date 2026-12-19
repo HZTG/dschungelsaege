@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 34  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 35  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -604,7 +604,7 @@ func helper_income() -> float:
 	var r := 0.0
 	for i in HELPERS.size():
 		r += HELPERS[i].rate * int(helpers[i])
-	return HELPER_NERF * r * helper_mult() * money_mult() * (1.0 + 0.25 * tal("helfer")) * (1.0 + 0.1 * u("fleiss"))
+	return HELPER_NERF * r * helper_mult() * money_mult() * (1.0 + 0.25 * tal("helfer")) * (1.0 + 0.1 * u("fleiss")) * hw_factor()
 
 
 func helper_mult() -> float:
@@ -885,7 +885,7 @@ func zone_value(z: int) -> float:
 
 
 func zone_price(z: int) -> float:
-	return 3000.0 * pow(6.5, z - 2) * pow(0.9, tal("zone"))  # v29: neue Zonen dauern deutlich laenger
+	return 6000.0 * pow(9.0, z - 2) * pow(0.9, tal("zone"))  # v29 + Update 35 (Adrian: "zu leicht in neue Zonen"): jede Zone ~2,5x mehr Staemme als die davor
 
 
 func zone_hp(z: int) -> float:
@@ -1609,7 +1609,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
+	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "boss":
 		_stat(sender, "boss", 1)
@@ -3540,6 +3540,7 @@ Auftrag geschafft = Extra-Bonus + goldene Frucht!" % [int(ship.want), ZONES[int(
 			_lbl(overlay_body, 15, Color(0.8, 0.85, 0.75)).text = "Holzlaster stehen in jeder freigeschalteten Zone von selbst bereit."
 		"huette":
 			_lbl(overlay_body, 18, Color(1, 0.85, 0.3)).text = "Deine Helfer verdienen gerade %s Geld pro Sekunde (offline nur mit dem Talent Nachtschicht)." % fmt(helper_income())
+			_fill_helfer_team()
 			for i in HELPERS.size():
 				var h: Dictionary = HELPERS[i]
 				_shop_row("%s  (hast du: %d)" % [h.name, int(helpers[i])], "+%s Geld pro Sekunde" % fmt(h.rate * helper_mult()), helper_price(i), "helfer%d" % i)
@@ -3605,6 +3606,7 @@ func _process(delta: float) -> void:
 	_fish_tick(delta)
 	_geheim_tick(delta)
 	_camp2_tick(delta)
+	_rollen_tick(delta)
 	_squirrels_tick(delta)
 	_erf_tick(delta)
 	if mobile:
@@ -4347,7 +4349,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
+	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
 	_damage_tree(sender, idx, dmg, p.global_position)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
 		var out := (_flat(p.global_position) - tree_pos(idx)).normalized()
@@ -4367,6 +4369,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 	dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
 	_stat(sender, "baeume", 1)
 	prog_event("baeume", 1.0)
+	_role_xp(sender, "faeller", 1.0)
 	if t_zone[idx] > 0:
 		book_add("holz_%d" % t_zone[idx])
 	fell_tree.rpc(idx, dir)
@@ -4826,6 +4829,7 @@ func req_sell() -> void:
 	sync_market.rpc(market, market_hist)
 	_stat(sender, "holz", n)
 	prog_event("holz", float(n))
+	_role_xp(sender, "traeger", float(n))
 	_set_carry_list(sender, [])
 	if sender == 1:
 		sold_fx(earned)
@@ -4888,6 +4892,11 @@ func req_buy(kind: String) -> void:
 				return
 			price = WEAPONS[weapon_level].price
 			what = WEAPONS[weapon_level].name
+		"dorf":
+			if dorf_lvl() >= DORF.size():
+				return
+			price = dorf_price()
+			what = "%s fuer die Helfer" % DORF[dorf_lvl()].name
 		"basis":
 			if base_level >= BASE_LEVELS.size():
 				return
@@ -4927,6 +4936,9 @@ func req_buy(kind: String) -> void:
 		"weapon":
 			weapon_level += 1
 			book_add("waffe_%d" % (weapon_level - 1))
+		"dorf":
+			prog.dorf = dorf_lvl() + 1
+			sync_prog.rpc(prog)
 		"basis":
 			wood_store -= int(BASE_LEVELS[base_level].wood)
 			base_level += 1
@@ -8209,6 +8221,51 @@ func _shot() -> void:
 				c.node.global_position = local_player.global_position + cf4 * 3.4 + rt * 1.9 - Vector3(0, local_player.global_position.y, 0)
 				c.node.rotation.y = yaw4 + 2.4
 				c.t = 99.0
+		if a.begins_with("--u35") and local_player:  # Update 35: Helfer-Trupp, Dorf, Rollen
+			sync_team([1000.0, 25, 0, 0, 3, 0, false, 4, 0.0, [3, 2, 1, 1, 0, 0, 0, 0]], "")
+			prog.dorf = 3 if a != "--u35zelt" else 1
+			prog.earned = 4.8e6
+			prog.ms = 99
+			_hw_ensure(_worker_kinds().size())
+			var moods := [95.0, 70.0, 35.0, 12.0, 88.0, 60.0, 100.0]
+			for k in prog.hw.size():
+				prog.hw[k].xp = 3.0 * (k + 2) * (k + 2)
+				prog.hw[k].mood = moods[k % moods.size()]
+			prog.hw[1].task = "sammeln"
+			prog.rol = {my_name: {"faeller": 420.0, "traeger": 1300.0, "angler": 75.0}}
+			if a == "--u35feuer":
+				day_time = 0.83
+			for i in 400:
+				_workers_tick(0.1)
+			_workers_tick(0.1)
+			var wp := PackedVector3Array()
+			for w in workers:
+				wp.append(w.pos)
+			await get_tree().create_timer(0.6).timeout
+			hw_label_acc = 0.0
+			dorf_key = ""
+			if a == "--u35feuer":
+				local_player.position = _flat(FIRE_POS) + Vector3(1.0, 0.5, 6.0)
+				local_player.yaw = 0.15
+				local_player.pitch = -0.08
+			elif a == "--u35dorf" or a == "--u35zelt":
+				_dorf_visual()
+				var hp: Vector3 = _flat(station_pos.huette)
+				var cen := Vector3.ZERO
+				for d in dorf_nodes:
+					cen += d.global_position / dorf_nodes.size()
+				var look := (_flat(cen) - hp).normalized()
+				var side := look.cross(Vector3.UP)
+				local_player.position = _flat(cen) + side * 15.0 + look * 3.0 + Vector3(0, 0.5, 0)
+				local_player.yaw = atan2(side.x, side.z)
+				local_player.pitch = -0.18
+			elif a == "--u35menu":
+				open_overlay("huette")
+			elif a == "--u35rollen":
+				inv_tab = 1
+				open_overlay("inventar")
+			build_all_near(local_player.global_position)
+			await get_tree().create_timer(1.8).timeout
 		if a == "--brief":
 			open_overlay("brief")
 		if a == "--knall" and local_player:
@@ -9128,10 +9185,11 @@ func req_fish() -> void:
 	for e in FISH_TABLE:
 		if e[0] == f:
 			mult = e[2]
-	var bonus := zone_value(unlocked_zone) * mult * mill_mult()
+	var bonus := zone_value(unlocked_zone) * mult * mill_mult() * (1.0 + 0.03 * role_lvl(sender, "angler"))
 	money += bonus
 	_give(sender, f, 1)
 	book_add("item_" + f)
+	_role_xp(sender, "angler", 3.0)
 	if f == "stiefel":
 		_tell(sender, "Ein alter Stiefel... naja. Immerhin fuers Sammelbuch!")
 	elif f == "goldfisch":
@@ -9758,6 +9816,7 @@ func req_stat(k: String) -> void:
 
 
 func _fill_werte() -> void:
+	_fill_rollen()  # Update 35
 	var me := _my_id()
 	var free := pstat_free(me)
 	var head := _card(overlay_body, "card" if free > 0 else "card_off")
@@ -10213,20 +10272,35 @@ func _worker_find_tree(near: Vector3) -> int:
 
 
 ## Host: einfache Zustandsmaschine pro Helfer, Ergebnis geht per RPC an alle
+## Zustaende: 0 suchen, 1 zum Baum, 2 hacken, 3 zum Saegewerk tragen, 4 sitzt am Feuer, 5 zum Feuer, 6 zu einem Stamm am Boden
 func _workers_tick(delta: float) -> void:
 	if not multiplayer.is_server() or not in_game:
 		return
 	var kinds := _worker_kinds()
 	while workers.size() > kinds.size():
 		workers.pop_back()
+	_hw_ensure(kinds.size())
 	var mill: Vector3 = _flat(station_pos.muehle) + Vector3(0, 0, -2.5)
 	for k in kinds.size():
 		if k >= workers.size():
-			workers.append({"kind": kinds[k], "pos": mill + Vector3(randf_range(-3, 3), 0, randf_range(-3, 0)), "yaw": 0.0, "state": 0, "tree": -1, "t": 0.0, "sector": k * TAU / WORKER_MAX + 0.4})
+			workers.append({"kind": kinds[k], "pos": mill + Vector3(randf_range(-3, 3), 0, randf_range(-3, 0)), "yaw": 0.0, "state": 0, "tree": -1, "t": 0.0, "sector": k * TAU / WORKER_MAX + 0.4, "drop": -1})
 		var w: Dictionary = workers[k]
+		var hw: Dictionary = prog.hw[k]
 		w.kind = kinds[k]
+		var rest := _hw_wants_rest(hw)
+		if rest and int(w.state) < 4 and int(w.state) != 3:
+			w.state = 5
 		match int(w.state):
-			0:  # Baum suchen
+			0:  # Arbeit suchen
+				if str(hw.task) == "sammeln":
+					w.drop = _worker_find_drop(w.pos)
+					w.state = 6 if w.drop >= 0 else 0
+					if w.drop < 0:
+						w.t += delta
+						if w.t > 3.0:  # nichts zum Sammeln da: kurz am Feuer warten
+							w.t = 0.0
+							w.state = 5
+					continue
 				var a: float = w.sector + randf_range(-0.25, 0.25)
 				var ring := lerpf(ZR[0] + 4.0, ZR[mini(unlocked_zone, 2)] - 4.0, randf() * 0.4)
 				w.tree = _worker_find_tree(CENTER + Vector3(cos(a) * ring, 0, sin(a) * ring))
@@ -10239,23 +10313,45 @@ func _workers_tick(delta: float) -> void:
 				if _worker_walk(w, goal, delta):
 					w.state = 2
 					w.t = 0.0
-			2:  # hacken
+			2:  # hacken (Level und Laune machen schneller)
 				var tp := tree_pos(w.tree)
 				w.yaw = atan2(-(tp.x - w.pos.x), -(tp.z - w.pos.z))
 				if t_state[w.tree] != 0:
 					w.state = 0
 					continue
-				w.t += delta
+				w.t += delta * hw_speed(hw)
 				if w.t >= WORKER_CHOP:
 					var idx: int = w.tree
 					var dir: Vector3 = (tp - _flat(w.pos)).normalized()
 					t_state[idx] = 1
 					fell_tree.rpc(idx, dir)
 					_worker_regrow(idx)
+					_hw_work(k, hw)
 					w.state = 3
 			3:  # Stamm zum Saegewerk tragen
 				if _worker_walk(w, mill + Vector3(randf_range(-2, 2), 0, 0), delta):
 					w.state = 0
+			4:  # Feierabend am Feuer: Laune tankt auf
+				hw.mood = minf(100.0, float(hw.mood) + delta * (0.35 + 0.35 * dorf_lvl()))
+				var seat := _hw_seat(k)
+				w.pos = seat
+				w.yaw = atan2(-(FIRE_POS.x - seat.x), -(FIRE_POS.z - seat.z))
+				if not rest:
+					w.state = 0
+			5:  # zum Feuer gehen
+				if _worker_walk(w, _hw_seat(k), delta):
+					w.state = 4
+			6:  # Stamm vom Boden aufsammeln
+				if not drops.has(int(w.drop)):
+					w.state = 0
+					continue
+				if _worker_walk(w, drops[int(w.drop)].node.position, delta):
+					money += float(drop_val.get(int(w.drop), 10.0)) * mill_mult() * money_mult() * HW_COLLECT
+					drop_val.erase(int(w.drop))
+					drop_zone.erase(int(w.drop))
+					remove_drop.rpc(int(w.drop))
+					_hw_work(k, hw)
+					w.state = 3
 	worker_sync_acc -= delta
 	if worker_sync_acc <= 0.0:
 		worker_sync_acc = 0.15
@@ -10308,14 +10404,14 @@ func sync_workers(ps: PackedVector3Array, ys: PackedFloat32Array, st: PackedByte
 			lg.position = Vector3(0, 1.55, 0.1)
 			n.add_child(lg)
 			var lb := Label3D.new()
-			lb.text = "%s\n%s" % [helfer_name(i * 5 + ks[i]), HELPERS[ks[i]].name]  # v20: jeder Helfer hat einen Namen
+			lb.text = _hw_label(i, ks[i])  # v20: jeder Helfer hat einen Namen, Update 35: Level + Laune
 			lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			lb.font_size = 30
 			lb.outline_size = 8
 			lb.position = Vector3(0, 2.4, 0)
 			lb.visibility_range_end = 30.0
 			n.add_child(lb)
-			var v := {"node": n, "arm": n.get_node_or_null("arm"), "log": lg, "pos": ps[i], "yaw": ys[i], "state": st[i], "kind": ks[i], "t": randf() * TAU}
+			var v := {"node": n, "arm": n.get_node_or_null("arm"), "log": lg, "pos": ps[i], "yaw": ys[i], "state": st[i], "kind": ks[i], "t": randf() * TAU, "lb": lb}
 			if i < worker_vis.size():
 				worker_vis[i] = v
 			else:
@@ -10332,10 +10428,13 @@ func _workers_visual(delta: float) -> void:
 		n.global_position = n.global_position.lerp(v.pos, k)
 		n.rotation.y = lerp_angle(n.rotation.y, v.yaw, k)
 		v.t += delta * (9.0 if int(v.state) == 2 else 7.0)
-		var walking: bool = int(v.state) == 1 or int(v.state) == 3
-		n.position.y = absf(sin(v.t)) * (0.12 if walking else 0.03)
+		var walking: bool = int(v.state) in [1, 3, 5, 6]
+		n.position.y = absf(sin(v.t)) * (0.12 if walking else 0.03) - (0.32 if int(v.state) == 4 else 0.0)
 		if v.arm:
-			v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) == 2 else (-1.2 if int(v.state) == 3 else sin(v.t) * 0.4)
+			if int(v.state) == 4:  # Feierabend: Becher heben, Arm wippt gemuetlich
+				v.arm.rotation.x = -0.9 + sin(v.t * 0.25) * 0.25
+			else:
+				v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) == 2 else (-1.2 if int(v.state) == 3 else sin(v.t) * 0.4)
 		v.log.visible = int(v.state) == 3
 		if int(v.state) == 2 and fmod(v.t, PI) < delta * 9.0 and local_player and local_player.global_position.distance_to(n.global_position) < 25.0:
 			play_sfx("chop", n.global_position + Vector3(0, 1, 0), -10.0, randf_range(0.9, 1.2))
@@ -13574,3 +13673,352 @@ func _synth_purr(rate: int) -> PackedFloat32Array:
 		var am := 0.5 + 0.5 * sin(TAU * 25.0 * t)
 		s[i] = (lp * 3.0 + sin(TAU * 50.0 * t) * 0.25) * am * minf(1.0, t * 6.0) * minf(1.0, (1.6 - t) * 3.0) * 0.8
 	return s
+
+
+# ---------------------------------------------------------------- Update 35: Rollen & Helfer
+# Rollen leveln von selbst durchs Tun (jeder seinen Weg). Helfer haben Namen, Level, Laune und Aufgaben,
+# wohnen im Helfer-Dorf und machen nachts Feierabend am Feuer. Helfer bleiben ein kleiner Nebenbonus.
+
+## [Schluessel, Name, wofuer es XP gibt, Bonus pro Stufe, Icon]
+const ROLES := [
+	["faeller", "Fäller", "für jeden gefällten Baum", "+1 % Schaden", "tool2"],
+	["traeger", "Träger", "für jeden verkauften Stamm", "+1 % schneller laufen", "st_rucksack"],
+	["angler", "Angler", "für jeden Fang", "+3 % Geld beim Angeln", "item_fisch"],
+]
+const ROLE_MAX := 25
+const HW_LVL_MAX := 20
+const HW_COLLECT := 0.5        # Helfer bringen liegengebliebene Staemme fuer halben Preis weg
+const HW_TASKS := {"faellen": "Fällen", "sammeln": "Sammeln", "pause": "Pause"}
+const DORF := [
+	{"name": "Zelte", "model": "Zelt", "price": 2500.0, "desc": "Laune kommt am Feuer doppelt so schnell zurück"},
+	{"name": "Holzhütten", "model": "Huette", "price": 60000.0, "desc": "Laune kommt dreimal so schnell zurück"},
+	{"name": "Häuschen", "model": "Haeuschen", "price": 900000.0, "desc": "Laune kommt viermal so schnell zurück"},
+]
+var role_sync_acc := 0.0
+var dorf_key := ""
+var dorf_nodes: Array = []
+var hw_label_acc := 0.0
+var feierabend_said := false
+
+
+func role_lvl(peer: int, k: String) -> int:
+	return mini(ROLE_MAX, int(sqrt(_role_xp_of(peer, k) / 4.0)))
+
+
+func _role_xp_of(peer: int, k: String) -> float:
+	return float(prog.get("rol", {}).get(_pname(peer), {}).get(k, 0.0))
+
+
+## XP, die zur naechsten Stufe noch fehlt
+func role_next(peer: int, k: String) -> Array:
+	var l := role_lvl(peer, k)
+	var lo := 4.0 * l * l
+	var hi := 4.0 * (l + 1) * (l + 1)
+	return [_role_xp_of(peer, k) - lo, hi - lo]
+
+
+## Host: Rolle sammelt XP. Bei neuer Stufe gibt es eine Meldung fuer den Spieler.
+func _role_xp(peer: int, k: String, amount: float) -> void:
+	if not multiplayer.is_server() or peer <= 0 or prog.is_empty() or _player(peer) == null:
+		return
+	var before := role_lvl(peer, k)
+	var all: Dictionary = prog.get("rol", {})
+	var mine: Dictionary = all.get(_pname(peer), {})
+	mine[k] = float(mine.get(k, 0.0)) + amount
+	all[_pname(peer)] = mine
+	prog.rol = all
+	var after := role_lvl(peer, k)
+	if after > before:
+		for d in ROLES:
+			if d[0] == k:
+				_tell(peer, "ROLLE %s: Stufe %d!  %s" % [str(d[1]).to_upper(), after, d[3]])
+		sync_prog.rpc(prog)
+	else:
+		role_sync_acc = maxf(role_sync_acc, 0.01)  # spaeter gesammelt abgleichen
+
+
+## Hauptrolle = hoechste Stufe, wird als Titel gezeigt
+func main_role(peer: int) -> String:
+	var best := ""
+	var bl := 0
+	for d in ROLES:
+		var l := role_lvl(peer, d[0])
+		if l > bl:
+			bl = l
+			best = "%s %d" % [d[1], l]
+	return best
+
+
+func dorf_lvl() -> int:
+	return int(prog.get("dorf", 0))
+
+
+func dorf_price() -> float:
+	return DORF[mini(dorf_lvl(), DORF.size() - 1)].price
+
+
+## Host: Helfer-Daten (Name, XP, Laune, Aufgabe) pro sichtbarem Helfer
+func _hw_ensure(n: int) -> void:
+	if not prog.has("hw"):
+		prog.hw = []
+	var hw: Array = prog.hw
+	while hw.size() < n:
+		hw.append({"n": HELFER_NAMEN[(hw.size() * 5 + randi() % 5) % HELFER_NAMEN.size()], "xp": 0.0, "mood": 100.0, "task": "faellen"})
+		role_sync_acc = 0.01
+
+
+func hw_lvl(hw: Dictionary) -> int:
+	return mini(HW_LVL_MAX, int(sqrt(float(hw.get("xp", 0.0)) / 3.0)))
+
+
+func hw_speed(hw: Dictionary) -> float:
+	return (1.0 + 0.04 * hw_lvl(hw)) * (0.5 + 0.5 * float(hw.get("mood", 100.0)) / 100.0)
+
+
+func _hw_wants_rest(hw: Dictionary) -> bool:
+	if str(hw.task) == "pause" or is_night():
+		return true
+	var m := float(hw.mood)
+	if m < 15.0:
+		hw.tired = true
+	elif m >= 80.0:
+		hw.erase("tired")
+	return hw.get("tired", false)
+
+
+func _hw_work(k: int, hw: Dictionary) -> void:
+	var before := hw_lvl(hw)
+	hw.xp = float(hw.xp) + 1.0
+	hw.mood = maxf(0.0, float(hw.mood) - 3.0)
+	if hw_lvl(hw) > before:
+		notify.rpc("Helfer %s ist jetzt Level %d und arbeitet schneller!" % [hw.n, hw_lvl(hw)])
+	role_sync_acc = maxf(role_sync_acc, 0.01)
+
+
+## Platz am Lagerfeuer (Kreis um das Feuer)
+func _hw_seat(k: int) -> Vector3:
+	var a := 0.6 + k * TAU / WORKER_MAX
+	return _flat(FIRE_POS) + Vector3(cos(a), 0, sin(a)) * 3.3
+
+
+## Naechster Holz-Stamm am Boden in Lager-Naehe
+func _worker_find_drop(near: Vector3) -> int:
+	var best := -1
+	var bd := 45.0
+	var taken := {}
+	for w in workers:
+		taken[int(w.get("drop", -1))] = true
+	for id in drops.keys():
+		if drops[id].type != "holz" or taken.has(int(id)):
+			continue
+		var d: float = _flat(drops[id].node.position).distance_to(_flat(near))
+		if d < bd and _flat(drops[id].node.position).distance_to(_flat(SPAWN)) < 70.0:
+			bd = d
+			best = int(id)
+	return best
+
+
+## Helfer-Geld haengt etwas von Laune und Level ab (nur ein kleiner Bonus)
+func hw_factor() -> float:
+	var hw: Array = prog.get("hw", [])
+	var n := mini(hw.size(), _worker_kinds().size())
+	if n == 0:
+		return 1.0
+	var f := 0.0
+	for i in n:
+		if str(hw[i].task) != "pause":
+			f += (0.6 + 0.4 * float(hw[i].mood) / 100.0) * (1.0 + 0.03 * hw_lvl(hw[i]))
+	return f / n
+
+
+func _hw_mood_word(m: float) -> String:
+	if m >= 75.0:
+		return "fröhlich"
+	if m >= 40.0:
+		return "zufrieden"
+	if m >= 15.0:
+		return "müde"
+	return "grummelig"
+
+
+func _hw_label(i: int, kind: int) -> String:
+	var hw: Array = prog.get("hw", [])
+	if i >= hw.size():
+		return "%s\n%s" % [helfer_name(i * 5 + kind), HELPERS[kind].name]
+	return "%s  Lv %d\n%s · %s" % [hw[i].n, hw_lvl(hw[i]), HELPERS[kind].name, _hw_mood_word(float(hw[i].mood))]
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_hw_task(k: int, task: String) -> void:
+	if not multiplayer.is_server() or not HW_TASKS.has(task):
+		return
+	var hw: Array = prog.get("hw", [])
+	if k < 0 or k >= hw.size():
+		return
+	hw[k].task = task
+	sync_prog.rpc(prog)
+	_send_team(0, "%s macht jetzt: %s" % [hw[k].n, HW_TASKS[task]])
+
+
+func _rollen_tick(delta: float) -> void:
+	if not in_game:
+		return
+	if multiplayer.is_server():
+		if role_sync_acc > 0.0:
+			role_sync_acc += delta
+			if role_sync_acc > 6.0:
+				role_sync_acc = 0.0
+				sync_prog.rpc(prog)
+		if is_night() and not workers.is_empty():
+			if not feierabend_said:
+				feierabend_said = true
+				notify.rpc("Feierabend! Die Helfer sitzen jetzt am Lagerfeuer.")
+		else:
+			feierabend_said = false
+	hw_label_acc -= delta
+	if hw_label_acc > 0.0:
+		return
+	hw_label_acc = 1.0
+	for i in worker_vis.size():
+		if worker_vis[i].has("lb"):
+			worker_vis[i].lb.text = _hw_label(i, int(worker_vis[i].kind))
+	_dorf_visual()
+
+
+## Helfer-Dorf: hinter der Helfer-Huette eine Unterkunft pro Helfer (Zelt -> Huette -> Haeuschen)
+func _dorf_visual() -> void:
+	var n := mini(prog.get("hw", []).size(), WORKER_MAX)
+	var lvl := dorf_lvl()
+	var key := "%d_%d" % [n, lvl]
+	if key == dorf_key:
+		return
+	dorf_key = key
+	for d in dorf_nodes:
+		d.queue_free()
+	dorf_nodes.clear()
+	if lvl <= 0 or n <= 0:
+		return
+	var hp: Vector3 = _flat(station_pos.get("huette", Vector3(19, 0, 254)))
+	var away := (hp - _flat(SPAWN)).normalized()
+	var mesh := glb_mesh("res://models/helferdorf.glb", DORF[mini(lvl, DORF.size()) - 1].model)
+	var spots := _dorf_spots(hp, away, n + 1)
+	var bank_at: Vector3 = spots.pop_back() if spots.size() > n else hp + away * 6.5
+	for sp in spots:
+		var dir: Vector3 = (sp - hp).normalized()
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		add_child(mi)
+		mi.global_position = sp
+		mi.rotation.y = atan2(-dir.x, -dir.z)  # Tuer schaut zur Huette
+		dorf_nodes.append(mi)
+	var bank := MeshInstance3D.new()
+	bank.mesh = glb_mesh("res://models/helferdorf.glb", "Bank")
+	add_child(bank)
+	bank.global_position = bank_at
+	bank.rotation.y = atan2(away.x, away.z) + PI / 2
+	dorf_nodes.append(bank)
+
+
+## Freie Plaetze rund um die Huette: kein Baum, keine Station, nicht mitten im Lager
+func _dorf_spots(hp: Vector3, away: Vector3, n: int) -> Array:
+	var out := []
+	for r in [9.0, 12.5, 16.0, 19.5]:
+		for j in 32:
+			var a := (j / 2) * 0.2 * (1 if j % 2 == 0 else -1)
+			var sp: Vector3 = hp + away.rotated(Vector3.UP, a) * float(r)
+			if out.size() >= n:
+				return out
+			if _dorf_free(sp, out):
+				out.append(sp)
+	return out
+
+
+func _dorf_free(sp: Vector3, taken: Array) -> bool:
+	if sp.distance_to(_flat(SPAWN)) < 10.0:
+		return false
+	for o in taken:
+		if sp.distance_to(o) < 4.2:
+			return false
+	for k in station_pos:
+		if sp.distance_to(_flat(station_pos[k])) < 6.0:
+			return false
+	var c := Vector2i(floori(sp.x / CHUNK), floori(sp.z / CHUNK))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
+				if t_state[i] == 0 and Vector2(t_pos[i].x - sp.x, t_pos[i].y - sp.z).length() < tree_r(i) + 2.6:
+					return false
+	return true
+
+
+## Overlay Helfer-Huette: Dorf ausbauen + jedem Helfer eine Aufgabe geben
+func _fill_helfer_team() -> void:
+	if dorf_lvl() < DORF.size():
+		var d: Dictionary = DORF[dorf_lvl()]
+		_shop_row("Helfer-Dorf: %s" % d.name, "%s. Bessere Laune = schnellere Helfer." % d.desc, dorf_price(), "dorf")
+	else:
+		_lbl(overlay_body, 17).text = "Das Helfer-Dorf ist voll ausgebaut. Alle wohnen in Häuschen!"
+	var hw: Array = prog.get("hw", [])
+	var kinds := _worker_kinds()
+	if kinds.is_empty():
+		_lbl(overlay_body, 17).text = "Noch keine Helfer. Stell unten einen ein!"
+		return
+	_lbl(overlay_body, 19, Color(1, 0.85, 0.3)).text = "Dein Helfer-Trupp  (nachts ist Feierabend am Feuer)"
+	for k in mini(kinds.size(), hw.size()):
+		var h: Dictionary = hw[k]
+		var card := _card(overlay_body)
+		card.custom_minimum_size = Vector2(620, 0)
+		var r := _row(card)
+		var ic := TextureRect.new()
+		ic.texture = icon_tex("helfer%d" % kinds[k])
+		ic.custom_minimum_size = Vector2(52, 52)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.add_child(ic)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(info)
+		_lbl(info, 19, INK).text = "%s  ·  Level %d  ·  %s" % [h.n, hw_lvl(h), _hw_mood_word(float(h.mood))]
+		var bar := ProgressBar.new()
+		bar.max_value = 100.0
+		bar.value = float(h.mood)
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 14)
+		_bar_fill(bar, "fill_green" if float(h.mood) >= 40.0 else "fill_gold")
+		info.add_child(bar)
+		for t in HW_TASKS.keys():
+			var kk := k
+			var tt: String = t
+			var b := _btn(r, HW_TASKS[t], str(h.task) != t, func(): req_hw_task.rpc_id(1, kk, tt))
+			b.custom_minimum_size = Vector2(92, 44)
+
+
+## Werte-Tab: Rollen-Karten (leveln von selbst)
+func _fill_rollen() -> void:
+	var me := _my_id()
+	var head := _lbl(overlay_body, 19, Color(1, 0.85, 0.3))
+	head.text = "Deine Rollen leveln von selbst, wenn du das tust:" + ("   Titel: %s" % main_role(me) if main_role(me) != "" else "")
+	for d in ROLES:
+		var lv := role_lvl(me, d[0])
+		var nx := role_next(me, d[0])
+		var card := _card(overlay_body, "card_max" if lv >= ROLE_MAX else "card")
+		card.custom_minimum_size = Vector2(620, 0)
+		var r := _row(card)
+		var ic := TextureRect.new()
+		ic.texture = icon_tex(d[4])
+		ic.custom_minimum_size = Vector2(52, 52)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.add_child(ic)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(info)
+		_lbl(info, 20, INK).text = "%s  Stufe %d / %d" % [d[1], lv, ROLE_MAX]
+		_lbl(info, 15, INK).text = "XP %s.  Jetzt: %s" % [d[2], str(d[3]).replace("+1 %", "+%d %%" % lv).replace("+3 %", "+%d %%" % (3 * lv))]
+		var bar := ProgressBar.new()
+		bar.max_value = maxf(1.0, float(nx[1]))
+		bar.value = float(nx[0]) if lv < ROLE_MAX else bar.max_value
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(0, 14)
+		_bar_fill(bar, "fill_green")
+		info.add_child(bar)

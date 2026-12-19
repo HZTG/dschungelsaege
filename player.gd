@@ -631,7 +631,7 @@ func _local_move(delta: float) -> void:
 		speed *= 1.6  # Kokosnuss
 	if riding:
 		speed *= main.KAPI_SPEED[main.kapi_lvl()]
-	speed *= 1.0 + 0.04 * main.u("laufen") + 0.03 * main.ps(peer_id, "tempo")
+	speed *= 1.0 + 0.04 * main.u("laufen") + 0.03 * main.ps(peer_id, "tempo") + 0.01 * main.role_lvl(peer_id, "traeger")
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
 	gliding = false
@@ -758,7 +758,7 @@ func _local_chop(delta: float) -> void:
 		# v33: Klick genau im Takt (kurz nachdem die Axt wieder bereit ist) = perfekter Schlag
 		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and key.begins_with("t")
 		perfect_n = perfect_n + 1 if perfect else 0
-		var dmg: float = main.tool_dmg() * (1.0 + 0.05 * main.ps(peer_id, "kraft")) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (3.0 if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
+		var dmg: float = main.tool_dmg() * (1.0 + 0.05 * main.ps(peer_id, "kraft") + 0.01 * main.role_lvl(peer_id, "faeller")) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (3.0 if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
 		main.hit_fx(hit.position, crit, dmg, info.color, perfect_n if perfect else 0)
 		if key.begins_with("t") and not crit and not perfect and not mob and not _saw() and info.r >= 0.9 and randf() < STUCK_CHANCE:
 			stuck = true
