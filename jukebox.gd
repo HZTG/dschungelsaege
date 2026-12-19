@@ -266,15 +266,16 @@ func load_file(path: String) -> PackedInt32Array:
 	return parse_midi(b)
 
 
-## Datei ins Spielfenster gezogen: MIDI in den Lieder-Ordner kopieren
+## Datei ins Spielfenster gezogen: MIDI (Fritz spielt) oder MP3/OGG (Radio) in den Lieder-Ordner kopieren
 func import_files(files: PackedStringArray) -> Array:
 	var added := []
 	for f in files:
 		var lf := f.to_lower()
-		if not (lf.ends_with(".mid") or lf.ends_with(".midi")):
+		var audio := lf.ends_with(".mp3") or lf.ends_with(".ogg")
+		if not (audio or lf.ends_with(".mid") or lf.ends_with(".midi")):
 			continue
 		var b := FileAccess.get_file_as_bytes(f)
-		if parse_midi(b).size() < 3:
+		if not audio and parse_midi(b).size() < 3:
 			continue
 		var fa := FileAccess.open(DIR + f.get_file(), FileAccess.WRITE)
 		if fa:
@@ -329,3 +330,48 @@ func download(entry: Dictionary) -> void:
 			DirAccess.remove_absolute(DIR + f)
 		lib_changed.emit())
 	h.request(LIB_URL + f)
+
+
+# ---------------------------------------------------------------- Radio (eigene MP3/OGG)
+## Spielt eigene Musikdateien ab. Fuer alle: der Host sagt den Dateinamen an, jeder, der die
+## gleiche Datei im Lieder-Ordner hat, hoert mit (Musik wird nicht uebers Netz geschickt).
+var radio: AudioStreamPlayer
+var radio_file := ""
+
+
+func radio_files() -> Array:
+	var out := []
+	var d := DirAccess.open(DIR)
+	if d == null:
+		return out
+	for f in d.get_files():
+		var lf := f.to_lower()
+		if lf.ends_with(".mp3") or lf.ends_with(".ogg"):
+			out.append(f)
+	out.sort()
+	return out
+
+
+func radio_play(f: String) -> bool:
+	if radio == null:
+		radio = AudioStreamPlayer.new()
+		add_child(radio)
+		radio.finished.connect(func(): radio_file = "")
+	radio_stop()
+	var path := DIR + f.get_file()
+	if not FileAccess.file_exists(path):
+		return false
+	var st: AudioStream = AudioStreamMP3.load_from_file(path) if f.to_lower().ends_with(".mp3") else AudioStreamOggVorbis.load_from_file(path)
+	if st == null:
+		return false
+	radio.stream = st
+	radio.volume_db = -6.0 + linear_to_db(maxf(0.01, float(main.cfg.vol) / 100.0))
+	radio.play()
+	radio_file = f.get_file()
+	return true
+
+
+func radio_stop() -> void:
+	if radio:
+		radio.stop()
+	radio_file = ""

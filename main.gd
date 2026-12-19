@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 17  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 18  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -526,7 +526,7 @@ func mill_price() -> float:
 
 
 func money_mult() -> float:
-	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.0 + 0.03 * int(prog.get("lvl", 0)))  # v17: wird mit dem Level immer schneller
+	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.0 + 0.03 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing else 1.0)  # v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
 
 
 func helper_price(i: int) -> float:
@@ -1630,6 +1630,16 @@ func _build_sfx() -> void:
 	sfx["ping"] = _wav(_synth_tones(rate, [988.0, 1480.0], 0.08, 0.25), rate)
 	sfx["alarm"] = _wav(_synth_alarm(rate), rate)
 	sfx["bird"] = _wav(_synth_bird(rate), rate)
+	var cr := PackedFloat32Array()  # v18: Holz knarzt, bevor der Baum faellt
+	cr.resize(int(rate * 0.7))
+	var ph := 0.0
+	for i in cr.size():
+		var t := float(i) / rate
+		ph += TAU * (70.0 + 50.0 * sin(t * 9.0)) / rate
+		var saw := fmod(ph, TAU) / TAU * 2.0 - 1.0
+		var tick := 1.0 if fmod(t, 0.045) < 0.004 else 0.25  # ruckelndes Knarzen
+		cr[i] = saw * tick * minf(1.0, t * 8.0) * exp(-t * 2.2) * 0.45
+	sfx["creak"] = _wav(cr, rate)
 	var pl := PackedFloat32Array()  # Gitarren-Zupfer fuer das Faultier
 	pl.resize(int(rate * 0.9))
 	for i in pl.size():
@@ -2022,6 +2032,7 @@ func _build_camp() -> void:
 	trl.name = "lbl"
 	_build_ship_pad(camp)
 	_build_sloth(camp)
+	_juke_setup()
 	_build_altar(camp)
 	_build_teich(camp)
 	var est := _station("erfinder", camp)
@@ -2075,6 +2086,10 @@ func _animate_sloth(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	sloth.get_node("Fz/head").rotation.z = sin(t * 1.6) * 0.18
 	sloth.get_node("Fz/arm").rotation.x = sin(t * 9.0) * 0.25
+	if juke and juke.playing:
+		sloth.get_node("Fz/arm").rotation.x = sin(t * 14.0) * 0.35
+		sloth.get_node("Fz/head").rotation.z = sin(t * 4.0) * 0.25  # wippt im Takt
+		return
 	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 16.0:
 		pluck_acc -= delta
 		if pluck_acc <= 0.0:
@@ -3139,6 +3154,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "erfinder":
 		_fill_upgrades()
 		return
+	if overlay_kind == "fritz":
+		_fill_fritz()
+		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
 	overlay_title.text = b.name.to_upper() + "      Team-Geld: " + fmt(money)
 	match overlay_kind:
@@ -3464,6 +3482,8 @@ func _interact_target() -> Array:
 	if local_player == null or not is_instance_valid(local_player):
 		return []
 	var pp := _flat(local_player.global_position)
+	if sloth and pp.distance_to(_flat(sloth.global_position)) < 4.5:
+		return ["fritz"]
 	for k in station_pos:
 		if pp.distance_to(_flat(station_pos[k])) < 7.5:
 			return [k]
@@ -3507,6 +3527,8 @@ func _interact_prompt() -> String:
 			return "[E] Weg in Zone %d freischlagen" % (unlocked_zone + 1)
 		"hain":
 			return "[E] Ewiger Hain"
+		"fritz":
+			return "[E] Fritz: Lied wuenschen" + ("   (spielt: %s)" % juke.title if juke and juke.playing else "")
 		"truhe":
 			return "[E] Staemme einlagern   (Holzlager %d / %d)" % [wood_store, wood_cap()]
 		"portal":
@@ -4097,6 +4119,9 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	var tp := tree_pos(idx)
 	if local_player == null or local_player.global_position.distance_to(tp) > vis_r:
 		return
+	if local_player.global_position.distance_to(tp) < 30.0:  # v18: TIMBER!-Ruf + Knarzen
+		float_text(tp + Vector3(0, h * 0.7, 0), ["TIMBER!", "BAUM FAELLT!", "ACHTUNG!", "TIMBEEER!"][randi() % 4], Color(1, 0.75, 0.25), 72)
+		play_sfx("creak", tp + Vector3(0, h * 0.5, 0), -4.0, randf_range(0.85, 1.15))
 	var cols := _tree_colors(idx)
 	var faller := Node3D.new()  # fallende Kopie, der echte Baum ist jetzt ein Stumpf
 	faller.position = tp
@@ -6890,6 +6915,10 @@ func _selftest() -> void:
 		req_spin()
 		if money >= before:
 			fails.append("gluecksrad")
+		req_song("Test", juke.text_notes("C4 D4 E4", 120))  # v18: Wunschlied startet sofort
+		if not juke.playing or juke.title != "Test":
+			fails.append("fritz-lied")
+		req_skip_song()
 		await get_tree().create_timer(3.5).timeout
 		# Version 7: Truhe, Bauen, Werkbank, Gebaeude verschieben, Basis-Stufe
 		var l30 := []
@@ -7185,6 +7214,14 @@ func _shot() -> void:
 		local_player.position = sloth.global_position + ff * 3.6 + Vector3(0, 0.5, 0)
 		local_player.yaw = atan2(ff.x, ff.z)
 		local_player.pitch = -0.28
+		var sd: Dictionary = juke.SONGS[3]
+		req_song("Ode an die Freude", juke.text_notes(juke.SONGS[2].n, 140))
+		req_song(sd.t, juke.text_notes(sd.n, sd.bpm))
+		if "--menu2" in args:
+			for a in args:
+				if a.begins_with("--fritztab="):
+					fritz_tab = int(a.split("=")[1])
+			open_overlay("fritz")
 	if "--saege" in args and local_player:
 		var mp: Vector3 = station_pos.muehle
 		local_player.position = mp + Vector3(1.5, 1, -8)
@@ -8471,10 +8508,11 @@ const OVERLAY_HELP := {
 	"teich": "Angeln: warte bis der Fisch beisst, dann klicken.",
 	"erfinder": "Dauerhafte Upgrades fuers ganze Team. Oben Kategorien waehlen, dann auf Kaufen.",
 	"fabrik": "Die Fabrik macht aus Holz wertvollere Sachen. Holz in den Trichter, Ware kommt hinten raus.",
+	"fritz": "Wuensch dir ein Lied! Fritz spielt es fuer alle. Solange Musik laeuft: +10 % Geld fuers ganze Team.",
 	"inventar": "",
 	"einstellungen": "",
 }
-const OVERLAY_ICONS := {"garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fritz": "faultier", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "st_truhe", "einstellungen": "st_werkbank", "erfinder": "st_erfinder"}
 var shot_freeze := false
 var hud_coin: TextureRect
@@ -9707,3 +9745,245 @@ func _tut_tick(delta: float) -> void:
 		cfg.tut = step + 1
 		_save_settings()
 		play_sfx("coin", null, -4.0, 1.5)
+
+
+# ---------------------------------------------------------------- v18: Fritz & Musik
+## Fritz spielt Wunschlieder fuer alle. Host fuehrt die Warteschlange; die Noten reisen mit,
+## damit auch eigene MIDI-Dateien bei allen Mitspielern gleich klingen.
+const SONG_QUEUE_MAX := 10
+var juke: Node
+var song_queue: Array = []      # Host: [{t, n, by}]
+var queue_view: Array = []      # alle: [[Titel, Wer], ...]
+var song_by := ""
+var fritz_tab := 0               # 0 Fritz' Lieder, 1 Deine Lieder, 2 Bibliothek
+
+
+func _juke_setup() -> void:
+	juke = preload("res://jukebox.gd").new()
+	add_child(juke)
+	juke.setup(self, sloth)
+	juke.song_finished.connect(_song_done)
+	juke.lib_changed.connect(func():
+		if overlay_kind == "fritz":
+			_fill_overlay())
+	get_window().files_dropped.connect(_on_files_dropped)
+
+
+func _on_files_dropped(files: PackedStringArray) -> void:
+	var added: Array = juke.import_files(files)
+	if added.is_empty():
+		notify_local("Nur Musik-Dateien gehen: .mid (Fritz spielt) oder .mp3/.ogg (Radio).")
+		return
+	notify_local("Neue Lieder fuer Fritz: " + ", ".join(added))
+	fritz_tab = 1
+	if overlay_kind == "fritz":
+		_fill_overlay()
+
+
+func wish_song(t: String, data: PackedInt32Array) -> void:
+	if data.size() < 3:
+		notify_local("Das Lied konnte Fritz nicht lesen.")
+		return
+	req_song.rpc_id(1, t, data)
+	play_sfx("pop", null, -6.0, 1.2)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_song(t: String, data: PackedInt32Array) -> void:
+	if not multiplayer.is_server():
+		return
+	if data.size() % 3 != 0 or data.size() > juke.MAX_NOTES * 3 or t.length() > 60:
+		return
+	var p := _player(_sender())
+	var by: String = p.player_name if p else "?"
+	if song_queue.size() >= SONG_QUEUE_MAX:
+		_tell(_sender(), "Fritz' Wunschliste ist voll. Warte kurz.")
+		return
+	song_queue.append({"t": t, "n": data, "by": by})
+	if not juke.playing:
+		_start_next_song()
+	else:
+		_tell(_sender(), "Gewuenscht! Platz %d in der Warteschlange." % song_queue.size())
+	_sync_song_queue()
+
+
+func _start_next_song() -> void:
+	if song_queue.is_empty():
+		return
+	var s: Dictionary = song_queue.pop_front()
+	play_song.rpc(s.t, s.n, s.by)
+	_sync_song_queue()
+
+
+func _sync_song_queue() -> void:
+	var v := []
+	for s in song_queue:
+		v.append([s.t, s.by])
+	sync_song_queue.rpc(v)
+
+
+@rpc("authority", "call_local", "reliable")
+func sync_song_queue(v: Array) -> void:
+	queue_view = v
+	if overlay_kind == "fritz":
+		_fill_overlay()
+
+
+@rpc("authority", "call_local", "reliable")
+func play_song(t: String, data: PackedInt32Array, by: String) -> void:
+	juke.play(t, data)
+	song_by = by
+	notify_local("Fritz spielt: %s  (Wunsch von %s)   +10 %% Geld solange Musik laeuft" % [t, by])
+	if overlay_kind == "fritz":
+		_fill_overlay()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_skip_song() -> void:
+	if not multiplayer.is_server():
+		return
+	stop_song.rpc()
+	_start_next_song()
+
+
+@rpc("authority", "call_local", "reliable")
+func stop_song() -> void:
+	juke.stop()
+	song_by = ""
+	if overlay_kind == "fritz":
+		_fill_overlay()
+
+
+func _song_done() -> void:
+	song_by = ""
+	if multiplayer.is_server():
+		_start_next_song()
+	if overlay_kind == "fritz":
+		_fill_overlay()
+
+
+func _fill_fritz() -> void:
+	overlay_title.text = "FAULTIER FRITZ"
+	var now := _card(overlay_body)
+	var nr := _row(now)
+	var nl := _lbl(nr, 19, Color(0.3, 0.18, 0.08))
+	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if juke.playing:
+		nl.text = "Jetzt laeuft:  %s\nWunsch von %s  ·  %d Sekunden" % [juke.title, song_by, juke.length_s()]
+		_btn(nr, "Ueberspringen", true, func(): req_skip_song.rpc_id(1))
+	else:
+		nl.text = "Fritz zupft gerade nur vor sich hin.\nWuensch dir unten ein Lied!"
+	if not queue_view.is_empty():
+		var q := _lbl(overlay_body, 17, Color(1, 0.9, 0.62))
+		var parts := []
+		for i in queue_view.size():
+			parts.append("%d. %s (%s)" % [i + 1, queue_view[i][0], queue_view[i][1]])
+		q.text = "Als Naechstes:  " + "   ".join(parts)
+		q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		q.custom_minimum_size = Vector2(700, 0)
+	var tabs := _row(overlay_body)
+	for i in 3:
+		var tb := _btn(tabs, ["Fritz' Lieder", "Deine Lieder", "Bibliothek"][i], true, func():
+			fritz_tab = i
+			if i == 2 and juke.lib_state in ["", "fehler"]:
+				juke.fetch_library()
+			_fill_overlay())
+		tb.theme_type_variation = "TabButton"
+		tb.toggle_mode = true
+		tb.button_pressed = fritz_tab == i
+		tb.custom_minimum_size = Vector2(200, 44)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 8)
+	match fritz_tab:
+		0:
+			overlay_body.add_child(grid)
+			for sd in juke.SONGS:
+				var d: Dictionary = sd
+				_song_card(grid, d.t, "Fritz kann es auswendig", "Wuenschen", func(): wish_song(d.t, juke.text_notes(d.n, d.bpm)))
+		1:
+			var own: Array = juke.own_songs()
+			var hint := _card(overlay_body)
+			var hr := _row(hint)
+			var hl := _lbl(hr, 17, Color(0.3, 0.18, 0.08))
+			hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hl.text = "Zieh Musik einfach ins Spielfenster:\n.mid = Fritz spielt es   ·   .mp3/.ogg = Radio"
+			_btn(hr, "Ordner oeffnen", true, func(): OS.shell_open(ProjectSettings.globalize_path(juke.DIR)))
+			if own.is_empty():
+				_lbl(overlay_body, 17, Color(0.85, 0.85, 0.78)).text = "Noch keine eigenen Lieder. Tipp: In der Bibliothek gibt es welche mit 1 Klick."
+			overlay_body.add_child(grid)
+			for o in own:
+				var path: String = o[1]
+				var t: String = o[0]
+				_song_card(grid, t, "Deine Datei", "Wuenschen", func(): wish_song(t, juke.load_file(path)))
+			var radio: Array = juke.radio_files()
+			if not radio.is_empty():
+				var rh := _row(overlay_body)
+				var rl := _lbl(rh, 20, Color(1, 0.85, 0.3))
+				rl.text = "Radio  (%s)" % ("laeuft: " + juke.radio_file if juke.radio_file != "" else "aus")
+				rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				if juke.radio_file != "":
+					_btn(rh, "Radio aus", true, func(): req_radio.rpc_id(1, ""))
+				var rg := GridContainer.new()
+				rg.columns = 2
+				rg.add_theme_constant_override("h_separation", 10)
+				rg.add_theme_constant_override("v_separation", 8)
+				overlay_body.add_child(rg)
+				for f in radio:
+					var fn: String = f
+					_song_card(rg, fn.get_basename().replace("_", " "), "Radio fuer alle, die die Datei auch haben", "Abspielen", func(): req_radio.rpc_id(1, fn))
+		2:
+			if juke.lib_state == "laedt" or juke.lib_state == "":
+				_lbl(overlay_body, 18, Color(1, 0.9, 0.62)).text = "Bibliothek wird geladen ..."
+				if juke.lib_state == "":
+					juke.fetch_library()
+			elif juke.lib_state == "fehler":
+				var er := _row(overlay_body)
+				_lbl(er, 18, Color(1, 0.6, 0.5)).text = "Bibliothek nicht erreichbar (kein Internet?)."
+				_btn(er, "Nochmal", true, func(): juke.fetch_library())
+			else:
+				_lbl(overlay_body, 16, Color(0.85, 0.85, 0.78)).text = "Alles frei verwendbare Lieder (gemeinfrei). Einmal laden, dann fuer immer in \"Deine Lieder\"."
+				overlay_body.add_child(grid)
+				for e in juke.lib:
+					var ent: Dictionary = e
+					var have: bool = juke.has_file(str(ent.get("f", "")))
+					var sub: String = str(ent.get("k", ""))
+					if have:
+						var fp: String = juke.DIR + str(ent.f).get_file()
+						_song_card(grid, str(ent.t), sub, "Wuenschen", func(): wish_song(str(ent.t), juke.load_file(fp)))
+					else:
+						_song_card(grid, str(ent.t), sub, "Laden", func():
+							juke.download(ent)
+							notify_local("Lade: " + str(ent.t)))
+
+
+func _song_card(parent: Node, title: String, sub: String, btn: String, cb: Callable) -> void:
+	var c := _card(parent)
+	c.custom_minimum_size = Vector2(380, 0)
+	var r := _row(c)
+	var l := _lbl(r, 17, Color(0.3, 0.18, 0.08))
+	l.text = "♪ %s\n%s" % [title, sub]
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_btn(r, btn, true, cb).custom_minimum_size = Vector2(120, 0)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_radio(f: String) -> void:
+	if not multiplayer.is_server() or f.length() > 120:
+		return
+	var p := _player(_sender())
+	play_radio.rpc(f.get_file(), p.player_name if p else "?")
+
+
+@rpc("authority", "call_local", "reliable")
+func play_radio(f: String, by: String) -> void:
+	if f == "":
+		juke.radio_stop()
+		notify_local("Radio aus (%s)" % by)
+	elif juke.radio_play(f):
+		notify_local("Radio: %s  (von %s)" % [f.get_basename().replace("_", " "), by])
+	else:
+		notify_local("%s spielt %s im Radio. Leg die Datei in deinen Lieder-Ordner, dann hoerst du mit." % [by, f])
+	if overlay_kind == "fritz":
+		_fill_overlay()
