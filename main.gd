@@ -38,17 +38,20 @@ float noise(vec2 p) {
 }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
 void fragment() {
-	float n = noise(wp * 0.04) * 0.55 + noise(wp * 0.17) * 0.3 + noise(wp * 0.8) * 0.15;
-	n = floor(n * 4.0 + hash(floor(wp * 2.0)) * 0.6) / 4.0;  // Pixelart: harte Farbstufen + Krisseln
+	vec2 wq = wp;
+	vec2 pp = (floor(wp * 6.0) + 0.5) / 6.0;  // Pixel-Textur: 6 Texel pro Meter, scharf
+	float n = noise(pp * 0.04) * 0.55 + noise(pp * 0.17) * 0.3 + noise(pp * 0.8) * 0.15;
+	n = floor(n * 4.0 + hash(floor(pp * 2.0)) * 0.6) / 4.0;  // Pixelart: harte Farbstufen + Krisseln
 	vec3 col = mix(grass_a, grass_b, n);
-	float d = length(wp - camp);
-	float dirt = smoothstep(camp_r, camp_r - 6.0, d) * (0.25 + 0.75 * noise(wp * 0.22));
-	float path = smoothstep(2.8, 1.4, abs(wp.y - camp.y) + noise(wp * 0.6) * 0.8) * step(abs(wp.x - camp.x), 66.0);
-	float fa = smoothstep(16.0, 12.0, length(wp - fab));
-	float ha = smoothstep(15.0, 11.0, max(abs(wp.x - hain.x), abs(wp.y - hain.y))) * 0.35;
+	float d = length(pp - camp);
+	float dirt = smoothstep(camp_r, camp_r - 6.0, d) * (0.25 + 0.75 * noise(pp * 0.22));
+	float path = smoothstep(2.8, 1.4, abs(pp.y - camp.y) + noise(pp * 0.6) * 0.8) * step(abs(pp.x - camp.x), 66.0);
+	float fa = smoothstep(16.0, 12.0, length(pp - fab));
+	float ha = smoothstep(15.0, 11.0, max(abs(pp.x - hain.x), abs(pp.y - hain.y))) * 0.35;
 	dirt = clamp(max(max(dirt, path * 0.9), max(fa * 0.85, ha)), 0.0, 1.0);
-	dirt = step(0.45 + (hash(floor(wp * 3.0) + 3.1) - 0.5) * 0.18, dirt);  // harte, leicht gepixelte Kante
-	col = mix(col, mix(dirt_a, dirt_b, floor(noise(wp * 0.45) * 3.0 + hash(floor(wp * 2.0) + 7.7) * 0.5) / 3.0), dirt);
+	dirt = step(0.45 + (hash(floor(pp * 3.0) + 3.1) - 0.5) * 0.18, dirt);  // harte, leicht gepixelte Kante
+	col = mix(col, mix(dirt_a, dirt_b, floor(noise(pp * 0.45) * 3.0 + hash(floor(pp * 2.0) + 7.7) * 0.5) / 3.0), dirt);
+	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
 	ALBEDO = col;
 	ROUGHNESS = 1.0;
 }
@@ -117,10 +120,16 @@ const OFFLINE_MAX := 8.0 * 3600.0
 const TOOL_TIERS := [
 	{"name": "Holzaxt", "cd": 0.45}, {"name": "Stahlaxt", "cd": 0.38}, {"name": "Kettensaege", "cd": 0.16},
 	{"name": "Turbo-Saege", "cd": 0.13}, {"name": "Laser-Saege", "cd": 0.11}, {"name": "Quanten-Saege", "cd": 0.09},
+	{"name": "Plasma-Saege", "cd": 0.08}, {"name": "Donner-Saege", "cd": 0.07}, {"name": "Sternen-Saege", "cd": 0.06},
+	{"name": "Ur-Klinge", "cd": 0.05, "blade": true},
 ]
 const WEAPONS := [
-	{"name": "Steinschleuder", "price": 400, "range": 32.0, "dmg": 1, "cd": 0.6},
-	{"name": "Speer", "price": 6000, "range": 22.0, "dmg": 3, "cd": 1.0},
+	{"name": "Steinschleuder", "price": 400, "range": 32.0, "dmg": 1, "cd": 0.6, "zone": 2, "model": "Schleuder", "proj": "ProjStein"},
+	{"name": "Bumerang", "price": 2500, "range": 26.0, "dmg": 2, "cd": 0.8, "zone": 2, "model": "Bumerang", "proj": "Bumerang"},
+	{"name": "Speer", "price": 6000, "range": 22.0, "dmg": 3, "cd": 1.0, "zone": 3, "model": "Speer", "proj": "Speer"},
+	{"name": "Blasrohr", "price": 30000, "range": 40.0, "dmg": 3, "cd": 0.35, "zone": 4, "model": "Blasrohr", "proj": "ProjPfeil"},
+	{"name": "Kokos-Kanone", "price": 250000, "range": 45.0, "dmg": 7, "cd": 1.3, "zone": 6, "model": "KokosKanone", "proj": "ProjKokos"},
+	{"name": "Bananen-Blaster", "price": 2000000, "range": 50.0, "dmg": 12, "cd": 0.45, "zone": 8, "model": "BananenBlaster", "proj": "ProjBanane"},
 ]
 const ITEMS := {
 	"kokos": {"name": "Kokosnuss", "color": Color(0.55, 0.36, 0.2), "sell": 30, "use": "Schneller laufen (60 s)"},
@@ -862,6 +871,29 @@ func _build_hain() -> void:
 # ---------------------------------------------------------------- Wald (zehntausende Baeume, in Bloecken)
 
 var _glb_cache := {}
+var _pix_tex: ImageTexture
+
+
+## Kleine Krissel-Textur (16x16, ohne Glaetten) fuer den Indie-Pixel-Look auf allen Modellen
+func pixel_tex() -> ImageTexture:
+	if _pix_tex == null:
+		var img := Image.create(16, 16, false, Image.FORMAT_RGB8)
+		var r := RandomNumberGenerator.new()
+		r.seed = 99
+		for x in 16:
+			for y in 16:
+				var v := r.randf_range(0.84, 1.0)
+				img.set_pixel(x, y, Color(v, v, v))
+		_pix_tex = ImageTexture.create_from_image(img)
+	return _pix_tex
+
+
+func pixelize_mat(m: BaseMaterial3D, scale: float, world := false) -> void:
+	m.albedo_texture = pixel_tex()
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = world
+	m.uv1_scale = Vector3.ONE * scale
 
 
 ## Holt ein einzelnes Mesh (nach Objektname) aus einer Blender-GLB-Datei
@@ -872,6 +904,12 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 		for c in root.get_children():
 			if c is MeshInstance3D:
 				d[String(c.name)] = c.mesh
+				for si in c.mesh.get_surface_count():
+					var sm := c.mesh.surface_get_material(si) as StandardMaterial3D
+					if sm and sm.resource_name != "White":
+						sm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+						if not sm.emission_enabled:
+							pixelize_mat(sm, 0.6)
 		root.free()
 		_glb_cache[path] = d
 	return _glb_cache[path][node_name]
@@ -886,6 +924,7 @@ func _build_trees() -> void:
 	vc_mat.vertex_color_use_as_albedo = true
 	vc_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	vc_mat.specular_mode = BaseMaterial3D.SPECULAR_TOON
+	pixelize_mat(vc_mat, 0.25, true)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7777
 	var gaps := FastNoiseLite.new()
@@ -1713,6 +1752,23 @@ func _station(k: String, parent: Node3D) -> Node3D:
 	return n
 
 
+## Ersetzt die Platzhalter-Kloetze einer Station durch das Blender-Modell (Kollision bleibt)
+func _dress(st: Node3D, model: String, keep: Array = []) -> void:
+	_hide_meshes(st, keep)
+	var mi := MeshInstance3D.new()
+	mi.mesh = glb_mesh("res://models/camp.glb", model)  # art/camp.py
+	st.add_child(mi)
+
+
+func _hide_meshes(n: Node, keep: Array) -> void:
+	for c in n.get_children():
+		if c in keep:
+			continue
+		if c is MeshInstance3D:
+			c.visible = false
+		_hide_meshes(c, keep)
+
+
 func _build_camp() -> void:
 	var camp := Node3D.new()
 	add_child(camp)
@@ -1734,6 +1790,7 @@ func _build_camp() -> void:
 		l.position = Vector3(6.2 + (i % 2) * 0.55, 0.3 + (i / 2) * 0.5, 3.5)
 		l.scale = Vector3(1, 2.2, 1)
 		st.add_child(l)
+	_dress(st, "Muehle", [saw_blade])
 	_label("SAEGEMUEHLE\nHolz abgeben, [E] Upgrades", o + Vector3(0, 10, 2), st)
 	_campfire(Vector3(9, 0, -4), st)
 	# Schmiede mit Ofen
@@ -1743,14 +1800,17 @@ func _build_camp() -> void:
 	_box(Vector3(1, 5, 1), o + Vector3(-3, 4, -1.5), Color(0.4, 0.3, 0.3), st)
 	var oven := _mesh(_sphere(1.0, 0.8), o + Vector3(2.8, 1.0, 0), Color(0.6, 0.3, 0.2), st)
 	oven.scale = Vector3(1.3, 1, 1.3)
-	_glow(_mesh(_sphere(0.55), o + Vector3(2.8, 0.9, -0.75), Color(1, 0.5, 0.1), st), Color(1, 0.4, 0.05), 4.0)
+	var ember := _mesh(_sphere(0.55), o + Vector3(2.8, 0.9, -0.75), Color(1, 0.5, 0.1), st)
+	_glow(ember, Color(1, 0.4, 0.05), 4.0)
 	_box(Vector3(1.2, 0.8, 0.6), o + Vector3(1.5, 0.4, 2.5), Color(0.25, 0.25, 0.3), st)  # Amboss
+	_dress(st, "Schmiede", [ember])
 	_label("SCHMIEDE\n[E] Werkzeug & Waffen", o + Vector3(0, 7, 0), st, 80)
 	# Rucksack-Laden (Zelt)
 	st = _station("rucksack", camp)
 	_mesh(_cyl(0.0, 4.0, 4.5, 6), o + Vector3(0, 2.25, 0), Color(0.95, 0.75, 0.3), st)
 	_mesh(_cyl(0.0, 4.05, 1.2, 6), o + Vector3(0, 3.9, 0), Color(0.9, 0.35, 0.25), st)
 	_mesh(_sphere(0.9), o + Vector3(2.5, 0.8, -2), Color(0.5, 0.35, 0.2), st)
+	_dress(st, "Rucksack")
 	_label("RUCKSACK-LADEN\n[E] groessere Rucksaecke", o + Vector3(0, 6.5, 0), st, 80)
 	# Werkstatt (Holz-Magnet)
 	st = _station("garage", camp)
@@ -1758,6 +1818,7 @@ func _build_camp() -> void:
 	_box(Vector3(5, 3, 0.1), o + Vector3(0, 1.5, -1.02), Color(0.3, 0.35, 0.45), st, false)
 	var mag := _mesh(_cyl(0.6, 0.6, 0.5, 14), o + Vector3(0, 4.8, 3), Color(0.9, 0.2, 0.2), st)
 	mag.rotation.x = PI / 2
+	_dress(st, "Werkstatt", [mag])
 	_label("WERKSTATT\n[E] Holz-Magnet", o + Vector3(0, 7, 3), st, 80)
 	# Auktion
 	st = _station("auktion", camp)
@@ -1765,10 +1826,12 @@ func _build_camp() -> void:
 	_box(Vector3(0.2, 3, 0.2), o + Vector3(-1.8, 1.5, 0), Color(0.5, 0.3, 0.15), st, false)
 	_box(Vector3(0.2, 3, 0.2), o + Vector3(1.8, 1.5, 0), Color(0.5, 0.3, 0.15), st, false)
 	_box(Vector3(4.4, 0.2, 2.4), o + Vector3(0, 3, 0), Color(0.95, 0.3, 0.3), st, false)
+	_dress(st, "Auktion")
 	_label("HOLZ-AUKTION\n[E] Holz versteigern", o + Vector3(0, 5, 0), st, 80)
 	# Gluecksrad
 	st = _station("rad", camp)
 	_box(Vector3(0.4, 3.5, 0.4), o + Vector3(0, 1.75, 0), Color(0.5, 0.3, 0.15), st)
+	_dress(st, "Rad")
 	wheel = Node3D.new()
 	wheel.position = o + Vector3(0, 3.5, -0.4)
 	st.add_child(wheel)
@@ -1784,6 +1847,7 @@ func _build_camp() -> void:
 	var hroof := _mesh(_cyl(0.0, 4.2, 2.2, 4), o + Vector3(0, 4.1, 1), Color(0.3, 0.65, 0.3), st)
 	hroof.rotation.y = PI / 4
 	_box(Vector3(1.2, 2.0, 0.1), o + Vector3(0, 1.0, -1.05), Color(0.35, 0.22, 0.1), st, false)
+	_dress(st, "Huette")
 	_label("HELFER-HUETTE\n[E] Helfer anheuern", o + Vector3(0, 6.5, 1), st, 80)
 	helper_root = Node3D.new()
 	st.add_child(helper_root)
@@ -1795,7 +1859,9 @@ func _build_camp() -> void:
 	lid.scale = Vector3(1, 1, 0.5)
 	for x in [-1.3, 0.0, 1.3]:
 		_box(Vector3(0.2, 1.7, 2.06), Vector3(x, 0.85, 0), Color(1, 0.78, 0.2), st, false)
-	_glow(_mesh(_sphere(0.22), Vector3(0, 1.2, -1.05), Color(1, 0.85, 0.3), st), Color(1, 0.75, 0.2), 1.5)
+	var lock := _mesh(_sphere(0.22), Vector3(0, 1.2, -1.05), Color(1, 0.85, 0.3), st)
+	_glow(lock, Color(1, 0.75, 0.2), 1.5)
+	_dress(st, "Truhe", [lock])
 	var stack := Node3D.new()  # Holzberg waechst mit dem Vorrat
 	stack.name = "holzberg"
 	stack.position = Vector3(3.2, 0, 0)
@@ -1812,6 +1878,7 @@ func _build_camp() -> void:
 	var hammer := _box(Vector3(0.12, 0.12, 0.8), Vector3(0.7, 1.2, 0.2), Color(0.55, 0.35, 0.2), st, false)
 	hammer.rotation.y = 0.6
 	_box(Vector3(3.8, 2.2, 0.15), Vector3(0, 2.2, 0.95), Color(0.5, 0.33, 0.18), st)  # Werkzeugwand
+	_dress(st, "Werkbank")
 	var wl := _label("WERKBANK\n[E] Basteln & Basis", o + Vector3(0, 4.6, 0), st, 80)
 	wl.name = "lbl"
 	# Teleporter
@@ -1824,11 +1891,13 @@ func _build_camp() -> void:
 	disc.rotation.x = PI / 2
 	_glow(disc, Color(0.2, 0.8, 1.0), 2.5)
 	_box(Vector3(5, 0.3, 2), Vector3(0, 0.15, 0), Color(0.5, 0.52, 0.55), st)
+	_dress(st, "Portal", [disc])
 	_label("TELEPORTER\n[E] Reisen", o + Vector3(0, 5.6, 0), st, 80)
 	# Trophaeen-Regal
 	st = _station("trophaeen", camp)
 	_box(Vector3(6, 0.8, 2.2), Vector3(0, 0.4, 0), Color(0.45, 0.3, 0.2), st)
 	_box(Vector3(6, 0.25, 2.4), Vector3(0, 0.9, 0), Color(1, 0.8, 0.25), st, false)
+	_dress(st, "Trophaeen")
 	trophy_root = Node3D.new()
 	st.add_child(trophy_root)
 	var trl := _label("TROPHAEEN", o + Vector3(0, 4.2, 0), st, 80)
@@ -2796,8 +2865,8 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 				var w: Dictionary = WEAPONS[i]
 				if weapon_level > i:
 					_lbl(overlay_body, 17, Color(0.7, 1, 0.7)).text = "%s: gekauft (Rechtsklick auf Affen)" % w.name
-				elif weapon_level == i and unlocked_zone < 2:
-					_lbl(overlay_body, 17, Color(0.8, 0.8, 0.8)).text = "%s: ab Zone 2" % w.name
+				elif weapon_level == i and unlocked_zone < int(w.zone):
+					_lbl(overlay_body, 17, Color(0.8, 0.8, 0.8)).text = "%s: ab Zone %d" % [w.name, int(w.zone)]
 				elif weapon_level == i:
 					_shop_row(w.name, "Gegen Affen, Reichweite %d m, Rechtsklick." % int(w.range), w.price, "weapon")
 		"rucksack":
@@ -3877,7 +3946,7 @@ func req_buy(kind: String) -> void:
 			price = HAIN_PRICE
 			what = "den Ewigen Hain"
 		"weapon":
-			if weapon_level >= WEAPONS.size() or unlocked_zone < 2:
+			if weapon_level >= WEAPONS.size() or unlocked_zone < int(WEAPONS[weapon_level].zone):
 				return
 			price = WEAPONS[weapon_level].price
 			what = WEAPONS[weapon_level].name
@@ -4258,22 +4327,32 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 
 @rpc("any_peer", "call_local", "unreliable")
 func show_shot(from: Vector3, to: Vector3, weapon: int) -> void:
-	if from.distance_to(to) > 60.0:
+	if from.distance_to(to) > 60.0 or weapon < 0 or weapon >= WEAPONS.size():
 		return
 	var mi := MeshInstance3D.new()
-	mi.mesh = _sphere(0.12) if weapon == 0 else _cyl(0.04, 0.04, 1.6, 6)
-	mi.material_override = _mat(Color(0.5, 0.5, 0.5) if weapon == 0 else Color(0.6, 0.4, 0.2))
+	mi.mesh = glb_mesh("res://models/werkzeug.glb", WEAPONS[weapon].proj)
 	add_child(mi)
 	mi.position = from
-	if weapon == 1 and from.distance_to(to) > 0.1 and absf((to - from).normalized().y) < 0.99:
+	if from.distance_to(to) > 0.1 and absf((to - from).normalized().y) < 0.99:
 		mi.look_at_from_position(from, to, Vector3.UP)
-		mi.rotate_object_local(Vector3.RIGHT, PI / 2)
+		if WEAPONS[weapon].proj == "Speer":
+			mi.rotate_object_local(Vector3.RIGHT, -PI / 2)  # Speer-Spitze zeigt nach vorne
+	var t := clampf(from.distance_to(to) / 40.0, 0.05, 0.6)
 	var tw := create_tween()
-	tw.tween_property(mi, "position", to, clampf(from.distance_to(to) / 40.0, 0.05, 0.6))
+	tw.tween_property(mi, "position", to, t)
+	if WEAPONS[weapon].proj == "Bumerang":  # dreht sich und fliegt zurueck
+		create_tween().tween_property(mi, "rotation:y", mi.rotation.y + TAU * 4.0, t * 2.0)
+		tw.tween_property(mi, "position", from, t)
 	tw.tween_callback(mi.queue_free)
 
 
 # ---------------------------------------------------------------- Speichern
+
+## Ab Spielstand-Version 4 gibt es mehr Waffen: alter Speer (2) ist jetzt Index 3
+func _old_weapon(data: Dictionary) -> int:
+	var w := int(data.get("weapon", 0))
+	return 3 if int(data.get("version", 0)) < 4 and w >= 2 else w
+
 
 func save_game() -> void:
 	if multiplayer.multiplayer_peer == null or not multiplayer.is_server():
@@ -4285,7 +4364,7 @@ func save_game() -> void:
 	for i in t_pos.size():
 		if t_state[i] == 1 and t_zone[i] != 0:
 			felled.append(i)
-	var data := {"version": 3, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
+	var data := {"version": 4, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
 		"zone": unlocked_zone, "magnet": magnet_level, "hain": hain_open, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
 		"helpers": helpers, "time": Time.get_unix_time_from_system(), "trees": t_pos.size(),
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
@@ -4311,7 +4390,7 @@ func load_game() -> void:
 		return
 	var hl = data.get("helpers", [])
 	sync_team([float(data.get("money", 0)), int(data.get("tool", 0)), int(data.get("bag", 0)), int(data.get("mill", 0)),
-		int(data.get("zone", 1)), int(data.get("magnet", 0)), bool(data.get("won", false)), int(data.get("weapon", 0)), 0.0,
+		int(data.get("zone", 1)), int(data.get("magnet", 0)), bool(data.get("won", false)), _old_weapon(data), 0.0,
 		hl if typeof(hl) == TYPE_ARRAY else [], bool(data.get("hain", false)), int(data.get("wood", 0)), int(data.get("base", 1)),
 		data.get("trophies", []) if typeof(data.get("trophies")) == TYPE_ARRAY else [], int(data.get("blades", 0)),
 		data.get("talents", {}) if typeof(data.get("talents")) == TYPE_DICTIONARY else {}, int(data.get("season", 1)), float(data.get("season_earned", 0.0))], "Spielstand geladen.")
@@ -5826,7 +5905,7 @@ func _fill_altar() -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "pixel": 2}
+var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "pixel": 0}
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
 var pixel_rect: ColorRect
@@ -5884,7 +5963,7 @@ func _apply_settings() -> void:
 		pixel_rect.visible = ps > 1
 		(pixel_rect.material as ShaderMaterial).set_shader_parameter("pixel_size", float(ps))
 	if outline_mi:
-		outline_mi.visible = q > 0
+		outline_mi.visible = ps > 1
 	if plants_root:
 		plants_root.visible = q > 0
 	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6)

@@ -25,15 +25,17 @@ var arm_r: Node3D
 var leg_l: Node3D
 var leg_r: Node3D
 var tool_pivot: Node3D
-var axe: Node3D
-var saw: Node3D
+var tools: Array = []       # ein Modell pro Werkzeug-Stufe (art/werkzeuge.py)
+var weapon_pivot: Node3D
+var weapons: Array = []
+var shown_tier := -1
+var shown_weapon := -2
 var back_logs: Array = []
 var pivot: Node3D
 var spring: SpringArm3D
 var cam: Camera3D
 var view_pivot: Node3D       # Werkzeug vor der Kamera in der Ego-Ansicht
-var view_axe: Node3D
-var view_saw: Node3D
+var view_tools: Array = []
 var chop_timer := 0.0
 var shoot_timer := 0.0
 var send_timer := 0.0
@@ -119,8 +121,17 @@ func _ready() -> void:
 	tool_pivot.position = Vector3(0, -0.45, 0)
 	tool_pivot.rotation.x = -PI / 2
 	arm_r.add_child(tool_pivot)
-	axe = _make_axe(tool_pivot)
-	saw = _make_saw(tool_pivot)
+	tools = _make_tools(tool_pivot)
+	weapon_pivot = Node3D.new()  # beste Waffe in der linken Hand
+	weapon_pivot.position = Vector3(0, -0.45, 0)
+	weapon_pivot.rotation.x = -PI / 2
+	arm_l.add_child(weapon_pivot)
+	for w in main.WEAPONS:
+		var wm := MeshInstance3D.new()
+		wm.mesh = main.glb_mesh("res://models/werkzeug.glb", w.model)
+		wm.visible = false
+		weapon_pivot.add_child(wm)
+		weapons.append(wm)
 
 	for i in 5:  # Holz auf dem Ruecken
 		var l := MeshInstance3D.new()
@@ -203,8 +214,7 @@ func _ready() -> void:
 		vtool.position = Vector3(0, 0, 0)
 		vtool.scale = Vector3.ONE * 0.6
 		view_pivot.add_child(vtool)
-		view_axe = _make_axe(vtool)
-		view_saw = _make_saw(vtool)
+		view_tools = _make_tools(vtool)
 		view_pivot.visible = false
 
 
@@ -257,22 +267,15 @@ func _limb(pos: Vector3) -> Node3D:
 	return n
 
 
-func _make_axe(parent: Node3D) -> Node3D:
-	var a := Node3D.new()
-	parent.add_child(a)
-	_shape(a, _box(Vector3(0.06, 0.9, 0.06)), Vector3(0, 0.3, 0), _mat(Color(0.55, 0.35, 0.2)))
-	_shape(a, _box(Vector3(0.07, 0.22, 0.34)), Vector3(0, 0.66, -0.14), _mat(Color(0.75, 0.76, 0.8)))
-	_shape(a, _box(Vector3(0.075, 0.24, 0.05)), Vector3(0, 0.66, -0.31), _mat(Color(0.95, 0.95, 1)))  # Schneide
-	return a
-
-
-func _make_saw(parent: Node3D) -> Node3D:
-	var s := Node3D.new()
-	parent.add_child(s)
-	_shape(s, _box(Vector3(0.25, 0.3, 0.45)), Vector3(0, 0.15, 0), _mat(Color(1, 0.45, 0.05)))
-	_shape(s, _box(Vector3(0.05, 0.12, 0.9)), Vector3(0, 0.15, -0.65), _mat(Color(0.75, 0.75, 0.8)))
-	_shape(s, _box(Vector3(0.06, 0.05, 0.25)), Vector3(0, 0.36, 0.05), _mat(Color(0.15, 0.15, 0.15)))  # Griff
-	return s
+func _make_tools(parent: Node3D) -> Array:
+	var arr := []
+	for i in main.TOOL_TIERS.size():
+		var mi := MeshInstance3D.new()
+		mi.mesh = main.glb_mesh("res://models/werkzeug.glb", "Tool%d" % i)
+		mi.visible = false
+		parent.add_child(mi)
+		arr.append(mi)
+	return arr
 
 
 func _apply_skin(i: int) -> void:
@@ -387,9 +390,19 @@ func _update_visuals(delta: float) -> void:
 	name_label.text = player_name
 	crown.visible = main.stats.size() > 1 and main.top_name() == player_name
 	crown.rotation.y += delta
-	var has_saw: bool = main.tool_tier() >= 2
-	saw.visible = has_saw
-	axe.visible = not has_saw
+	var tier: int = main.tool_tier()
+	var has_saw: bool = tier >= 2 and not main.TOOL_TIERS[tier].get("blade", false)
+	if tier != shown_tier:
+		shown_tier = tier
+		for i in tools.size():
+			tools[i].visible = i == tier
+			if view_tools.size() > i:
+				view_tools[i].visible = i == tier
+	var wl: int = main.weapon_level - 1
+	if wl != shown_weapon:
+		shown_weapon = wl
+		for i in weapons.size():
+			weapons[i].visible = i == wl
 	# Laufanimation aus der echten Bewegung (klappt auch fuer fremde Figuren)
 	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
 	last_pos = position
@@ -413,8 +426,6 @@ func _update_visuals(delta: float) -> void:
 		var rest := 0.9 if has_saw else (-sin(walk_t) * 0.5 if moved > 0.5 else 0.0)
 		arm_r.rotation.x = lerpf(arm_r.rotation.x, rest, k)
 	if view_pivot:
-		view_axe.visible = not has_saw
-		view_saw.visible = has_saw
 		if chopping:
 			view_pivot.rotation.x = 0.15 + ((sin(swing * 2.0) * 0.05) if has_saw else (-absf(sin(swing)) * 1.3))
 		else:

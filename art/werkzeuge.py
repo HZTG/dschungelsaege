@@ -91,6 +91,40 @@ for k in range(3):
     s.append(f)
 objs["Speer"] = join(s, "Speer")
 
+# Weitere Saegen-Stufen
+EL = mat("ElectricBlue", (0.3, 0.6, 1.0), emit=(0.3, 0.6, 1.0)); GREEN = mat("PlasmaGreen", (0.4, 1.0, 0.3), emit=(0.4, 1.0, 0.3))
+STAR = mat("StarWhite", (1.0, 0.95, 0.7), emit=(1.0, 0.9, 0.5)); NIGHT = mat("NightBlue", (0.1, 0.12, 0.3), 0.4, 0.4)
+UR = mat("UrViolet", (0.6, 0.2, 1.0), emit=(0.6, 0.2, 1.0)); BONE = mat("Bone", (0.92, 0.88, 0.78))
+objs["Tool6"] = join(chainsaw(mat("DarkGreen", (0.15, 0.3, 0.15)), GREEN, BLACK, GREEN, 1.05, [
+    cyl(0.07, 0.3, (0, -0.1, 0.5), GREEN, 8), cyl(0.1, 0.05, (0, -0.1, 0.66), STEEL, 8)]), "Tool6")       # Plasma-Saege
+objs["Tool7"] = join(chainsaw(mat("Storm", (0.25, 0.27, 0.35)), YEL, STEEL, EL, 1.1, [
+    prism([(-0.05, 0.45), (0.06, 0.45), (-0.02, 0.6), (0.08, 0.6), (-0.06, 0.85), (0.0, 0.66), (-0.08, 0.66)], 0.05, (0, -0.05, 0), YEL, plane='XZ')]), "Tool7")  # Donner-Saege
+st = chainsaw(NIGHT, STAR, NIGHT, STAR, 1.15, [])
+for k in range(5):
+    st.append(ico(0.045, (0.13 if k % 2 else -0.13, -0.15 + k * 0.08, 0.12 + (k % 3) * 0.06), STAR, 0))
+objs["Tool8"] = join(st, "Tool8")                                                                       # Sternen-Saege
+ur = [box((0.07, 0.07, 0.5), (0, 0, 0.1), BONE, 0.015), box((0.3, 0.12, 0.08), (0, 0, 0.38), GOLD, 0.02),
+      prism([(-0.09, 0.42), (0.09, 0.42), (0.11, 1.0), (0.0, 1.45), (-0.11, 1.0)], 0.06, m=UR, sharp={3}, plane='YZ'),
+      ico(0.06, (0, 0, -0.18), UR, 1)]
+objs["Tool9"] = join(ur, "Tool9")                                                                       # Ur-Klinge
+
+# Weitere Waffen
+objs["Bumerang"] = join([prism([(-0.02, 0.0), (0.06, 0.0), (0.42, 0.28), (0.36, 0.34), (0.02, 0.1), (-0.32, 0.36), (-0.4, 0.3)], 0.05, m=WOOD, plane='YZ'),
+                         box((0.06, 0.08, 0.06), (0, 0.02, 0.04), RED)], "Bumerang")
+objs["Blasrohr"] = join([cyl(0.035, 1.1, (0, 0, 0.35), mat("Bamboo", (0.62, 0.78, 0.35)), 8),
+                         cyl(0.045, 0.04, (0, 0, 0.1), WOOD2, 8), cyl(0.045, 0.04, (0, 0, 0.6), WOOD2, 8), cyl(0.045, 0.04, (0, 0, 0.88), WOOD2, 8)], "Blasrohr")
+objs["KokosKanone"] = join([cyl(0.13, 0.7, (0, 0, 0.35), mat("Bronze", (0.75, 0.5, 0.25), 0.8, 0.35), 10),
+                            cyl(0.16, 0.08, (0, 0, 0.7), GOLD, 10), box((0.08, 0.2, 0.25), (0, -0.12, 0.05), WOOD2, 0.02),
+                            ico(0.11, (0, 0, 0.74), mat("Coconut", (0.45, 0.3, 0.18)), 1)], "KokosKanone")
+objs["BananenBlaster"] = join([box((0.14, 0.18, 0.5), (0, 0, 0.3), YEL, 0.04), cyl(0.07, 0.3, (0, 0, 0.65), STEEL, 8),
+                               box((0.08, 0.16, 0.2), (0, -0.12, 0.0), BLACK, 0.02), ico(0.06, (0, 0.1, 0.45), mat("GreenGlow", (0.5, 1, 0.3), emit=(0.5, 1, 0.3)), 0)], "BananenBlaster")
+# Geschosse (fliegen im Spiel nach vorne = +Y)
+objs["ProjStein"] = join([ico(0.12, (0, 0, 0), STONE, 0)], "ProjStein")
+objs["ProjPfeil"] = join([cyl(0.015, 0.4, (0, 0, 0), WOOD, 4, rot=(math.pi / 2, 0, 0)), cyl(0.03, 0.08, (0, 0.22, 0), STEEL, 4, r2=0.0, rot=(-math.pi / 2, 0, 0)),
+                          box((0.06, 0.08, 0.01), (0, -0.18, 0), FEATHER)], "ProjPfeil")
+objs["ProjKokos"] = join([ico(0.22, (0, 0, 0), mat("Coconut", (0.45, 0.3, 0.18)), 1)], "ProjKokos")
+objs["ProjBanane"] = join([box((0.08, 0.3, 0.08), (0, 0, 0), YEL, 0.02, rot=(0, 0, 0)), box((0.05, 0.06, 0.05), (0, 0.17, 0.03), WOOD2)], "ProjBanane")
+
 export(os.path.join(D, "..", "models", "werkzeug.glb"))
 os.makedirs(os.path.join(D, "..", "icons"), exist_ok=True)
 for k, o in objs.items():
