@@ -16,8 +16,11 @@ const GOLD_XP := 27.0  # Level 3
 
 var nodes: Array = []
 var bew_key := ""
-var figs: Array = []   # [Node3D, Label3D, pos]
+var figs: Array = []   # [Node3D, Label3D, yaw, Wurzel, Start (lokal), Weg 0..1]
 var glocke := Vector3.INF
+var glocke_lb: Label3D
+var alt_bew: Array = []  # Update 106: wer neu ist, kommt ins Camp gelaufen
+var gebaut := false
 var t := 0.0
 var acc := 0.0
 
@@ -43,9 +46,23 @@ func _process(delta: float) -> void:
 	for i in figs.size():
 		var f: Node3D = figs[i][0]
 		var nah: bool = ziel.size() > 2 and int(ziel[2]) == i  # Update 85: der angeschaute Bewerber winkt
+		var weg: float = figs[i][5]
+		if weg < 1.0:  # Update 106: neuer Bewerber läuft ins Camp zu seinem Podest
+			weg = minf(1.0, weg + delta / 6.0)
+			figs[i][5] = weg
+			var von: Vector3 = figs[i][4]
+			var fh: Node3D = f.get_parent()
+			fh.position = von.lerp(Vector3(0, 0.22, 0), weg)
+			f.position.y = absf(sin(t * 9.0 + i)) * 0.15
+			f.rotation.y = atan2(von.x, von.z)  # Blick in Laufrichtung
+			(figs[i][1] as Label3D).visible = false
+			continue
+		(figs[i][1] as Label3D).visible = nah or main.helfer2.zeig(f.global_position + Vector3(0, 2.0, 0))  # Update 106: Schild nur beim Hinschauen
 		# Update 84: wer vor einem Bewerber steht, sieht ihn winken und huepfen, dann weiss man, wen [E] einstellt
 		f.position.y = absf(sin(t * (6.0 if nah else 2.2) + i)) * (0.25 if nah else 0.08)
 		f.rotation.y = (sin(t * 5.0) * 0.4 if nah else sin(t * 0.7 + i * 2.0) * 0.25) + float(figs[i][2])
+	if glocke_lb:
+		glocke_lb.visible = main.helfer2.zeig(glocke + Vector3(0, 2.0, 0))
 
 
 ## Host: alte Spielstaende (Helfer-Stufen) werden zur Crew. Mehr als 8 gibt es nicht, der Rest wird erstattet.
@@ -113,6 +130,10 @@ func preis(c: Dictionary) -> float:
 	return main.HELPERS[k].price * pow(1.22, int(main.helpers[k])) * (1.6 if bool(c.get("gold", false)) else 1.0)
 
 
+func gratis() -> bool:
+	return str(main.prog.get("bew_gratis", "")) != main._today()
+
+
 func wuerfel_preis() -> float:
 	return maxf(30.0, main.zone_value(main.unlocked_zone) * 12.0)
 
@@ -156,11 +177,12 @@ func req_hire(i: int) -> void:
 func req_wuerfeln() -> void:
 	if not multiplayer.is_server():
 		return
-	var p := wuerfel_preis()
+	var p := 0.0 if gratis() else wuerfel_preis()
 	if main.money < p:
 		main._tell(main._sender(), "Neu würfeln kostet %s." % main.fmt(p))
 		return
 	main.money -= p
+	main.prog.bew_gratis = main._today()  # Update 106: einmal am Tag gratis
 	roll()
 	main._send_team(0, "")
 	glocke_fx.rpc()
@@ -231,7 +253,11 @@ func _bauen() -> void:
 		var lb: Label3D = main._label("%s%s\n%s" % ["★ " if gold else "", c.n, main.fmt(preis(c))], Vector3(0, 2.4, 0), root, 44)
 		lb.modulate = Color(1, 0.85, 0.3) if gold else Color(1, 1, 1)
 		lb.visibility_range_end = 16.0
-		figs.append([f, lb, yaw])
+		var neu: bool = gebaut and (i >= alt_bew.size() or str(alt_bew[i]) != str(c))
+		var von: Vector3 = seite * (14.0 if i >= 1 else -14.0) + vor * 3.0
+		if neu:
+			fh.position = von
+		figs.append([f, lb, yaw, root, von, 0.0 if neu else 1.0])
 		if gold:
 			var l := OmniLight3D.new()
 			l.light_color = Color(1, 0.8, 0.3)
@@ -247,12 +273,18 @@ func _bauen() -> void:
 	nodes.append(g)
 	main._mesh(main._cyl(0.05, 0.05, 1.6, 6), Vector3(0, 0.8, 0), Color(0.4, 0.26, 0.14), g)
 	main._mesh(main._cyl(0.12, 0.28, 0.32, 10), Vector3(0, 1.7, 0), Color(1.0, 0.78, 0.25), g)
-	main._label("Glocke\nneue Bewerber", Vector3(0, 2.4, 0), g, 26).visibility_range_end = 18.0
+	glocke_lb = main._label("Glocke\nneue Bewerber", Vector3(0, 2.4, 0), g, 26)
+	glocke_lb.visibility_range_end = 18.0
 	glocke = gp
+	alt_bew = bew.duplicate(true)
+	gebaut = true
 
 
 ## Update 85: der Bewerber, den man ANSCHAUT, zaehlt (bis 4.5 m), nicht nur wer am naechsten steht
 func target(pos: Vector3) -> Array:
+	var zt: Array = main.helfer2.zettel_target() if main.helfer2 else []  # Update 106: Morgenpost an der Tafel
+	if not zt.is_empty():
+		return zt
 	var best := []
 	var bs := INF
 	var lp = main.local_player
@@ -261,7 +293,7 @@ func target(pos: Vector3) -> Array:
 		var fp: Vector3 = figs[i][0].global_position
 		var dv := Vector2(fp.x - pos.x, fp.z - pos.z)
 		var d := dv.length()
-		if d > 4.5:
+		if d > 4.5 or float(figs[i][5]) < 1.0:
 			continue
 		var w := absf(fw.angle_to(dv)) if d > 1.2 and fw != Vector2.ZERO else 0.0
 		if w > 0.6:
@@ -276,8 +308,10 @@ func target(pos: Vector3) -> Array:
 
 
 func prompt(tg: Array) -> String:
+	if tg[1] == "zettel":
+		return "[E] Morgenpost abnehmen"
 	if tg[1] == "glocke":
-		return "[E] Glocke läuten: neue Bewerber (%s)" % main.fmt(wuerfel_preis())
+		return "[E] Glocke läuten: neue Bewerber (%s)" % ("heute gratis" if gratis() else main.fmt(wuerfel_preis()))
 	var bew: Array = main.prog.get("bew", [])
 	var i := int(tg[2])
 	if i >= bew.size():
@@ -290,6 +324,9 @@ func prompt(tg: Array) -> String:
 
 
 func use(tg: Array) -> void:
+	if tg[1] == "zettel":
+		main.helfer2.req_zettel.rpc_id(1)
+		return
 	if tg[1] == "glocke":
 		req_wuerfeln.rpc_id(1)
 	else:
@@ -360,7 +397,7 @@ func trage_prompt(tg: Array) -> String:
 			var why: String = main.hschule.lock(hw[i])
 			if why != "":
 				return why
-			return "[E] %s absetzen: Training zu %s (%s, %d s)" % [name, main.hschule.RANG_NAME[main.hschule.rang(hw[i]) + 1], main.fmt(main.hschule.preis(hw[i])), main.hschule.RANG_ZEIT[main.hschule.rang(hw[i]) + 1]]
+			return "[E] %s absetzen: Rang-Prüfung zum %s (%s, %d s)" % [name, main.hschule.RANG_NAME[main.hschule.rang(hw[i]) + 1], main.fmt(main.hschule.preis(hw[i])), main.hschule.RANG_ZEIT[main.hschule.rang(hw[i]) + 1]]
 		if main.zone_at(p) < 1 or main._dist_c(p) < main.ZR[0]:
 			return "[E] %s absetzen: arbeitet im Camp" % name
 		return "[E] %s hier absetzen: Arbeitsposten in Zone %d" % [name, main.zone_at(p)]

@@ -614,7 +614,7 @@ func download(entry: Dictionary) -> void:
 # ---------------------------------------------------------------- Radio (eigene MP3/OGG)
 ## Spielt eigene Musikdateien ab. Fuer alle: der Host sagt den Dateinamen an, jeder, der die
 ## gleiche Datei im Lieder-Ordner hat, hoert mit (Musik wird nicht uebers Netz geschickt).
-var radio: AudioStreamPlayer
+var radio: AudioStreamPlayer3D  # Update 106: Ton kommt aus dem Radio auf dem Baumstumpf im Camp
 var radio_file := ""
 
 
@@ -633,8 +633,12 @@ func radio_files() -> Array:
 
 func radio_play(f: String, offset := 0.0) -> bool:
 	if radio == null:
-		radio = AudioStreamPlayer.new()
+		radio = AudioStreamPlayer3D.new()
+		radio.unit_size = 14.0  # das ganze Camp hört mit, im Wald wird es leiser
+		radio.max_distance = 160.0
+		radio.max_db = 0.0
 		add_child(radio)
+		radio.global_position = main.RADIO_POS + Vector3(0, 1.3, 0)
 		radio.finished.connect(func(): radio_file = "")
 		radio.bus = _radio_bus()
 	radio_stop()
@@ -645,7 +649,7 @@ func radio_play(f: String, offset := 0.0) -> bool:
 	if st == null:
 		return false
 	radio.stream = st
-	radio.volume_db = -6.0 + linear_to_db(maxf(0.01, float(main.cfg.vol) / 100.0))
+	radio.volume_db = -2.0 + linear_to_db(maxf(0.01, float(main.cfg.vol) / 100.0))
 	radio.play(offset if offset > 0.0 and offset < st.get_length() - 1.0 else 0.0)  # Update 41: spaet dazugekommen = mitten im Lied
 	radio_file = f.get_file()
 	return true

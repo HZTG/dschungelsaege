@@ -23,6 +23,7 @@ var nodes: Array = []
 var key := ""
 var lichter: Array = []
 var gluehen: Array = []
+var strecken: Array = []  # Update 107: [von, bis] je Weg-Stück, für die Minikarte
 var acc := 0.0
 
 
@@ -62,6 +63,7 @@ func _bauen() -> void:
 		n.queue_free()
 	nodes.clear()
 	lichter.clear()
+	strecken.clear()
 	gluehen.clear()
 	var mitte: Vector3 = main._flat(main.FIRE_POS)
 	var root := Node3D.new()
@@ -148,6 +150,7 @@ func _weg(root: Node3D, von: Vector3, bis: Vector3, m: Material) -> void:
 	var len := von.distance_to(bis)
 	if len < 0.5:
 		return
+	strecken.append([von, bis])
 	var dir := (bis - von) / len
 	var weg := MeshInstance3D.new()
 	var bm := BoxMesh.new()

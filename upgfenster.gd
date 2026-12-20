@@ -519,6 +519,8 @@ func _werkzeug() -> Dictionary:
 		main.fmt(main.tool_dmg()), main.fmt(main.tool_dmg() * 1.24), main.tool_price())
 	if main.tool_level + 1 >= main.sbau.STUFE and not main.sbau.fertig():
 		e.lock = "Die Kettensäge kauft man nicht: bau sie an der Säge-Werkbank in der Handwerker-Gasse!"
+	if main.schmiede2:  # Update 106: an der Schmiede schmiedet man selbst (Esse, Amboss, Wasser, Schleifstein)
+		e.kaufen = func(): main.schmiede2.starten("tool")
 	return e
 
 
