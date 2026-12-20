@@ -9,7 +9,7 @@ var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/talentbaum.glb"
 const PLAETZE := 4
-const PLATZ := AABB(Vector3(-2.6, 0.1, -2.9), Vector3(5.2, 6.6, 5.4))  # voller Baum + Schild
+const PLATZ := AABB(Vector3(-3.4, 0.1, -3.0), Vector3(6.8, 9.6, 6.2))  # Update 105: großer Baum + Schild
 const FARBE := [Color(0.95, 0.35, 0.25), Color(0.35, 0.85, 0.4), Color(1.0, 0.75, 0.2), Color(0.35, 0.7, 1.0),
 	Color(0.85, 0.45, 1.0), Color(1.0, 0.55, 0.8), Color(0.95, 0.95, 0.85)]  # je main.UPG_CATS
 const MAX_KRIST := 7
@@ -117,7 +117,7 @@ func bauen() -> void:
 		l.modulate = Color(0.25, 0.14, 0.05)
 		l.outline_size = 0
 		n.add_child(l)
-		baeume.append({"node": n, "baum": b, "schild": l, "aeste": aeste, "name": ""})
+		baeume.append({"node": n, "baum": b, "schild": l, "aeste": aeste, "name": "", "juwelen": {}, "stufen": {}, "wer": ""})
 
 
 func _namen() -> Array:
@@ -149,34 +149,62 @@ func auffrischen() -> void:
 		t.name = name
 		var je := summe(name)
 		var ges := _gesamt(name) if name != "" else 0
-		(t.baum as Node3D).scale = Vector3.ONE * (0.6 + 0.45 * minf(1.0, float(ges) / 80.0))
+		(t.baum as Node3D).scale = Vector3.ONE * (1.05 + 0.45 * minf(1.0, float(ges) / 80.0))  # Update 105: deutlich größer
 		var mein: bool = main.local_player != null and name == str(main.local_player.player_name)
 		t.schild.text = ("%s\n%d Upgrades" % [name, ges]) if name != "" else "Freier Platz\nfür einen Freund"
 		t.schild.modulate = Color(0.45, 0.22, 0.02) if mein else Color(0.25, 0.14, 0.05)
+		var alt: Dictionary = t.get("stufen", {})
+		var neu: Dictionary = von(name) if name != "" else {}
+		t.juwelen = {}
 		for g in t.aeste.size():
-			_ast_fuellen(t.aeste[g], g, int(je[g]) if name != "" else 0)
+			_ast_fuellen(t, t.aeste[g], g, int(je[g]) if name != "" else 0, neu, alt if t.get("wer", "") == name else neu)
+		t.stufen = neu.duplicate()
+		t.wer = name
 
 
-func _ast_fuellen(a: Node3D, g: int, n: int) -> void:
+## Update 105: jedes Upgrade des Astes ist ein geschliffener Juwel in goldener Fassung (leer = noch nicht gekauft),
+## je mehr Stufen, desto größer. Neu gekaufte Juwelen ploppen auf.
+func _ast_fuellen(t: Dictionary, a: Node3D, g: int, n: int, stufen: Dictionary, alt: Dictionary) -> void:
 	for c in a.get_children():
 		c.queue_free()
 	if headless:
 		return
 	var von_p: Vector3 = a.get_meta("von")
 	var bis := a.position
-	var zahl := mini(n, MAX_KRIST)
-	var gross := 1.9 + 1.2 * minf(1.0, float(n) / 25.0)  # mehr Stufen = dickere Kristalle
+	var keys := []
+	for k in main.UPGRADES:
+		if int(main.UPGRADES[k][0]) == g:
+			keys.append(k)
 	var quer := (bis - von_p).cross(Vector3.UP).normalized()
-	for j in zahl:
-		var f := 0.3 + 0.7 * float(j + 1) / float(MAX_KRIST)
-		var k := MeshInstance3D.new()
-		k.mesh = main.glb_mesh(GLB, "TalentKristall")
-		k.material_override = mats[g]
+	for j in keys.size():
+		var k: String = keys[j]
+		var lv := int(stufen.get(k, 0))
+		var f := 0.35 + 0.6 * float(j + 1) / float(keys.size() + 1)
 		var seite := 1.0 if j % 2 == 0 else -1.0
-		k.position = (von_p.lerp(bis, f) - bis) + Vector3(0, 0.1, 0) + quer * 0.14 * seite
-		k.rotation = Vector3(0.35 * seite, j * 1.7, 0.3 * seite)
-		k.scale = Vector3.ONE * gross * (0.8 + 0.4 * f)
-		a.add_child(k)
+		var sitz := Node3D.new()
+		sitz.position = (von_p.lerp(bis, f) - bis) + Vector3(0, 0.16, 0) + quer * 0.1 * seite
+		sitz.rotation = Vector3(0.25 * seite, j * 1.1, 0.2 * seite)
+		a.add_child(sitz)
+		var fa := MeshInstance3D.new()
+		fa.mesh = main.glb_mesh(GLB, "UpgFassung")
+		fa.scale = Vector3.ONE * 0.9
+		sitz.add_child(fa)
+		if lv <= 0:
+			continue
+		var ju := MeshInstance3D.new()
+		ju.mesh = main.glb_mesh(GLB, "UpgJuwel")
+		ju.material_override = mats[g]
+		var gr := 0.75 + 0.9 * minf(1.0, float(lv) / float(maxi(1, int(main.UPGRADES[k][4]))))
+		ju.scale = Vector3.ONE * gr
+		ju.set_meta("s", gr)
+		sitz.add_child(ju)
+		t.juwelen[k] = ju
+		if lv > int(alt.get(k, 0)):  # gerade gekauft: Juwel ploppt auf und funkelt
+			ju.scale = Vector3.ONE * gr * 0.2
+			var tw := ju.create_tween()
+			tw.tween_property(ju, "scale", Vector3.ONE * gr * 1.35, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_property(ju, "scale", Vector3.ONE * gr, 0.35)
+			main.chips(a.global_transform * sitz.position, FARBE[g], 12)
 	var end := MeshInstance3D.new()
 	if n > 0:
 		end.mesh = main.glb_mesh(GLB, "TalentKrone")
@@ -195,14 +223,14 @@ func _platz() -> void:
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	for t in baeume:
 		(t.node as Node3D).visible = false
-	var belegt: Array = [main.tbaum.node.global_transform * main.tbaum.PLATZ]  # Plätze, in die nichts hinein darf
+	var belegt: Array = []  # Plätze, in die nichts hinein darf (Update 105: der Talent-Baum ist weg, seine Mitte ist frei)
 	for t in baeume:
 		var n: Node3D = t.node
 		n.visible = true
 		var best := 1e9
 		var wahl := c
 		var dreh := 0.0
-		for abst in [7.0, 9.0, 11.0, 13.5, 16.0]:
+		for abst in [0.0, 7.5, 9.5, 12.0, 14.5, 17.0]:
 			for w in 16:
 				var ang := w * TAU / 16.0
 				var p: Vector3 = c + Vector3(cos(ang), 0, sin(ang)) * float(abst)
@@ -250,7 +278,20 @@ func _process(delta: float) -> void:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
 	for i in mats.size():
-		mats[i].emission_energy_multiplier = 0.35 + 0.25 * (0.5 + 0.5 * sin(t * 1.8 + i))
+		mats[i].emission_energy_multiplier = 0.45 + 0.35 * (0.5 + 0.5 * sin(t * 1.8 + i))
+	var h: String = main.upgf.hover if main.upgf and main.upgf.art == "upgbaum" else ""
+	for b in baeume:  # Maus auf einer Kachel im Fenster: der passende Juwel an deinem Baum pulsiert
+		if b.get("juwelen") == null or main.local_player == null or b.name != str(main.local_player.player_name):
+			continue
+		for k in b.juwelen:
+			var ju: Node3D = b.juwelen[k]
+			if not is_instance_valid(ju):
+				continue
+			var s0: float = ju.get_meta("s", 1.0)
+			if k == h:
+				ju.scale = Vector3.ONE * s0 * (1.25 + 0.2 * sin(t * 8.0))
+			elif ju.scale.x > s0 * 1.01 and ju.scale.x < s0 * 1.7:
+				ju.scale = ju.scale.lerp(Vector3.ONE * s0, minf(1.0, delta * 8.0))
 	_karte()
 
 
@@ -276,8 +317,8 @@ func _karte() -> void:
 	var best := 0.95
 	for i in baeume.size():
 		var n: Node3D = baeume[i].node
-		var p := n.global_position + Vector3(0, 2.2, 0)
-		if co.distance_to(p) > 14.0:
+		var p := n.global_position + Vector3(0, 3.0, 0)
+		if co.distance_to(p) > 16.0:
 			continue
 		var d := fw.dot((p - co).normalized())
 		if d > best:
@@ -290,12 +331,33 @@ func _karte() -> void:
 	if t.name == "":
 		s = "[b]Freier Platz[/b]\nKommt ein Freund dazu, wächst hier sein eigener Baum."
 	else:
-		s = "[b]Baum von %s[/b]\nJedes Upgrade, das %s in der Baumeister-Hütte kauft, lässt hier Kristalle wachsen." % [t.name, t.name]
+		var mein: bool = t.name == str(lp.player_name)
+		s = "[b]Baum von %s[/b]\n%s" % [t.name, "[color=#2f7a1f][b][E] Upgrade-Fenster öffnen[/b][/color]: hier kaufst du die Upgrades, jeder Kauf lässt einen Juwel wachsen." if mein else "Jedes Upgrade, das %s kauft, lässt hier einen Juwel wachsen." % t.name]
 		var je := summe(t.name)
 		for g in je.size():
 			if je[g] > 0:
 				s += "\n[color=#%s]◆[/color] %s: [b]%d[/b]" % [(FARBE[g] as Color).darkened(0.3).to_html(false), main.UPG_CATS[g], je[g]]
-	st.fremd = [(t.node as Node3D).global_position + Vector3(0, 2.4, 0), main.icon_tex("st_erfinder"), s]
+	st.fremd = [(t.node as Node3D).global_position + Vector3(0, 3.4, 0), main.icon_tex("st_erfinder"), s]
+
+
+## Update 105: [E] auf den eigenen Baum öffnet das Upgrade-Fenster
+func target(_pos: Vector3) -> Array:
+	if ziel < 0 or main.local_player == null or main.overlay_kind != "":
+		return []
+	var t: Dictionary = baeume[ziel]
+	if t.name != str(main.local_player.player_name):
+		return []
+	if main._flat(main.local_player.global_position).distance_to(main._flat((t.node as Node3D).global_position)) > 9.0:
+		return []
+	return ["meinbaum"]
+
+
+func prompt(_t: Array) -> String:
+	return "[E] Upgrade-Fenster"
+
+
+func use(_t: Array) -> void:
+	main.open_overlay("upgbaum")
 
 
 ## Mein Baum für den Kompass
@@ -313,5 +375,8 @@ func pruef() -> Array:
 	var out := []
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	for t in baeume:
-		out.append_array(main.stationen._treffer(t.node, alle, PLATZ))
+		for z in main.stationen._treffer(t.node, alle, PLATZ):
+			out.append(z)
+			var m: MeshInstance3D = z as MeshInstance3D
+			print("U102CHECK  in ", t.node.name, " <- ", z.get_parent().get_parent().name, " mesh=", m.mesh.resource_name if m and m.mesh else "?", " platz_t=", platz_t)
 	return out

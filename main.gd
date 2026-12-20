@@ -4,7 +4,8 @@ extends Node3D
 
 const VERSION := 104  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
-const PORT := 7777
+const PORT_STD := 7777
+var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
 const SAVE_PATH := "user://spielstand.json"
 const AUTOSAVE_SECONDS := 30.0  # Update 70: hoechstens 30 s Fortschritt verlieren
@@ -296,6 +297,8 @@ var hschule: Node  # Update 97: helferschule.gd (Übungsplatz, Helfer-Ränge)
 var tbaum: Node  # Update 100: talentbaum.gd (echter Talent-Baum neben dem Ur-Altar)
 var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack, Sachen am Gürtel)
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
+var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
+var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -531,6 +534,9 @@ func _ready() -> void:
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
 	Engine.set_meta("args_done", true)  # nach Rueckkehr ins Menue nicht nochmal automatisch beitreten
+	for arg in args:
+		if arg.begins_with("--port="):
+			PORT = int(arg.trim_prefix("--port="))
 	for arg in args:
 		if arg == "--host":
 			_host(false)
@@ -1125,6 +1131,14 @@ func _build_world() -> void:
 	regal.name = "Regal"
 	regal.main = self
 	add_child(regal)
+	upgf = preload("res://upgfenster.gd").new()
+	upgf.name = "UpgFenster"
+	upgf.main = self
+	add_child(upgf)
+	holzhof = preload("res://holzhof.gd").new()
+	holzhof.name = "HolzhofLogik"
+	holzhof.main = self
+	add_child(holzhof)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1231,6 +1245,7 @@ func _build_world() -> void:
 	tbaum.bauen()
 	meinbaum.bauen()
 	regal.bauen()
+	holzhof.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -2637,6 +2652,8 @@ func hit_fx(pos: Vector3, crit: bool, dmg: float, c: Color, perfect_n := 0) -> v
 @rpc("authority", "call_local", "reliable")
 func sold_fx(amount: float) -> void:
 	tut_flags["sold"] = true
+	if amount < 0.5:  # Update 105: alles eingelagert, nichts verdient
+		return
 	play_sfx("coin", null, 2.0)
 	if local_player:
 		local_player.cheer()  # v31: Mini-Jubel
@@ -4112,7 +4129,14 @@ func open_overlay(kind: String) -> void:
 	if kind == "juwel" or kind == "rucksack3d":  # Update 101/104: nur die Axt / der Rucksack vor den Augen, kein Blatt
 		overlay.visible = false
 		overlay_layer.visible = false
-	if kind != "" and was == "" and kind != "juwel" and kind != "rucksack3d":  # Fenster schwingt wie ein Schild herein
+	if upgf:  # Update 105: Upgrade-Orte bekommen das Fenster neben dem Ding statt des Blatts
+		if kind == "":
+			upgf.mehr = false
+		if upgf.hat(kind):
+			overlay.visible = false
+			overlay_layer.visible = false
+			upgf.oeffnen(kind, upgf.anker_fuer(kind))
+	if kind != "" and was == "" and kind != "juwel" and kind != "rucksack3d" and not (upgf and upgf.hat(kind)):  # Fenster schwingt wie ein Schild herein
 		play_sfx("pop", null, -6.0, 0.8)
 		overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)  # Update 86: schiebt sich von rechts herein
 		overlay.scale = Vector2.ONE * 0.94 * menu_s()
@@ -4190,7 +4214,8 @@ func _overlay_ruhig() -> bool:
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or jetzt - last_click_ms < 700 or jetzt - maus_ms < 450:
 		return false
 	var h := get_viewport().gui_get_hovered_control()
-	return not (h and overlay.is_ancestor_of(h) and (h is BaseButton or h is Range or h is LineEdit))
+	var im_fenster: bool = h != null and (overlay.is_ancestor_of(h) or (upgf != null and upgf.panel != null and upgf.panel.is_ancestor_of(h)))  # Update 105
+	return not (im_fenster and (h is BaseButton or h is Range or h is LineEdit))
 
 
 func _fill_overlay() -> void:
@@ -4198,7 +4223,7 @@ func _fill_overlay() -> void:
 	_fill_overlay_inner()
 	if overlay_scroll and scroll_y > 0:
 		(func(): overlay_scroll.scroll_vertical = scroll_y).call_deferred()  # beim Auffrischen nicht nach oben springen
-	if overlay_kind == "" or overlay_kind == "juwel" or overlay_kind == "rucksack3d":
+	if overlay_kind == "" or overlay_kind == "juwel" or overlay_kind == "rucksack3d" or (upgf and upgf.hat(overlay_kind)):
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
 	overlay_title.text = parts[0].strip_edges()
@@ -4273,6 +4298,9 @@ func _fill_overlay_inner() -> void:
 		overlay_body.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
 		c.queue_free()
 	if overlay_kind == "" or overlay_kind == "juwel" or overlay_kind == "rucksack3d":
+		return
+	if upgf and upgf.hat(overlay_kind):  # Update 105
+		upgf.fuellen()
 		return
 	if overlay_kind == "inventar":
 		_fill_inventar()
@@ -4758,6 +4786,8 @@ func _update_goal() -> void:
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
+			"Tipp: Im Holzhof neben der Sägemühle kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm ...), gibt es bis +30 % Vielfalt-Bonus.",
+			"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
 			"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
 			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
 			"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
@@ -4891,6 +4921,12 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = regal.target(local_player.global_position) if regal else []  # Update 104: Rohstoff-Regal
+	if not h2.is_empty():
+		return h2
+	h2 = holzhof.target(local_player.global_position) if holzhof else []  # Update 105: Hebel im Holzhof
+	if not h2.is_empty():
+		return h2
+	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
 	if not h2.is_empty():
 		return h2
 	h2 = werkbank2.target(local_player.global_position) if werkbank2 else []  # Update 103: Werkbank
@@ -5117,6 +5153,10 @@ func _interact_prompt() -> String:
 			return werkbank2.prompt(t)
 		"regal":
 			return regal.prompt(t)
+		"hof_hebel":
+			return holzhof.prompt(t)
+		"meinbaum":
+			return meinbaum.prompt(t)
 		"hwt":
 			return hmarkt.trage_prompt(t)
 		"wz2":
@@ -5232,6 +5272,10 @@ func _interact() -> void:
 			werkbank2.use(t)
 		"regal":
 			regal.use(t)
+		"hof_hebel":
+			holzhof.use(t)
+		"meinbaum":
+			meinbaum.use(t)
 		"hwt":
 			hmarkt.trage_use(t)
 		"wz2":
@@ -5296,6 +5340,8 @@ func _local_auto(delta: float) -> void:
 
 func sell_points() -> Array:
 	var pts := [station_pos.muehle]
+	if holzhof and holzhof.node:  # Update 105: in den Holzhof laufen = verkaufen
+		pts.append(holzhof.node.global_position)
 	for z in range(2, unlocked_zone + 1):
 		pts.append_array(_truck_spots(z))
 	return pts
@@ -6237,15 +6283,19 @@ func req_sell() -> void:
 	if p == null or n <= 0:
 		return
 	var near := false
-	for pt in sell_points():
-		if _flat(p.global_position).distance_to(_flat(pt)) < 11.0:
+	var quelle := "laster"
+	var pts := sell_points()
+	for i in pts.size():
+		if _flat(p.global_position).distance_to(_flat(pts[i])) < 11.0:
 			near = true
+			if i == 0 or (holzhof.node and pts[i] == holzhof.node.global_position):
+				quelle = "rucksack"
 	if not near:
 		return
 	var raw := 0.0
 	for l in carry_list.get(sender, []):
 		raw += float(l[1]) * market_f(int(l[0]))
-	var earned: float = raw * sell_mult(sender)
+	var earned: float = holzhof.ankunft(sender, n, raw * sell_mult(sender), quelle, p.global_position)  # Update 105
 	_stat(sender, "geld", earned)  # Update 63: Statistik
 	money += earned
 	_record("verkauf", earned, sender)
@@ -9552,6 +9602,29 @@ func _selftest() -> void:
 			fails.append("regal %d %d %d" % [h104, int(inv[1].get("harz", 0)), regal.menge("harz")])
 		prog.erase("regal")
 		inv[1]["harz"] = harz_alt
+		# Update 105: Holzhof: Verkaufen, Vielfalt-Bonus, Einlagern bis das Holzlager voll ist
+		prog.erase("hof")
+		var ws105 := wood_store
+		var g1: float = holzhof.ankunft(1, 4, 100.0, "rucksack", CENTER)
+		var g2: float = holzhof.ankunft(1, 2, 100.0, "karre", CENTER)
+		holzhof.hof().lager = true
+		wood_store = wood_cap() - 1
+		var g3: float = holzhof.ankunft(1, 3, 90.0, "band", CENTER)
+		if absf(g1 - 100.0) > 0.01 or absf(g2 - 105.0) > 0.01 or absf(g3 - 66.0) > 0.01 or wood_store != wood_cap() or int(prog.hof.wege.rucksack[0]) != 4:
+			fails.append("holzhof %.1f %.1f %.1f %d" % [g1, g2, g3, wood_store])
+		prog.erase("hof")
+		wood_store = ws105
+		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
+			for ort in upgf.ORTE:
+				open_overlay(ort)
+				if upgf.art != ort or upgf.inhalt == null or upgf.inhalt.get_child_count() < 3:
+					fails.append("upgf " + ort)
+				open_overlay("")
+			for g in UPG_CATS.size():
+				upgf.tab = g
+				upgf.art = "upgbaum"
+				upgf.fuellen()
+			upgf.schliessen()
 		money = 30000
 		req_buy("basis")
 		if base_level != 2:
@@ -10399,6 +10472,55 @@ func _shot() -> void:
 			local_player.spring.spring_length = 2.2
 			local_player.yaw += PI * 0.75
 			local_player.pitch = -0.35])
+	if "--u105" in args and local_player and holzhof and holzhof.node:  # Update 105: Kontrollbilder Holzhof
+		var hn: Node3D = holzhof.node
+		shot_posen.append(["hof", func():
+			holzhof.stapel = 8
+			prog.hof = {"tag": Time.get_date_string_from_system(), "wege": {"rucksack": [40, 5200.0], "band": [120, 14000.0], "karre": [24, 3100.0]}, "zuletzt": {}, "lager": false}
+			holzhof.zeiger_ziel = 0.7
+			_pose(hn.global_transform * Vector3(1.0, 0.5, -6.0), hn.global_transform * Vector3(0, 1.2, 1.0), -0.2)])
+		shot_posen.append(["hof_innen", func(): _pose(hn.global_transform * Vector3(-0.5, 0.5, -1.0), hn.global_transform * Vector3(-2.7, 1.6, -1.3) + Vector3(0, 0, 0), 0.0)])
+		shot_posen.append(["hof_hinten", func(): _pose(hn.global_transform * Vector3(0.5, 0.5, -0.5), hn.global_transform * Vector3(0, 1.0, 2.5), -0.1)])
+	if "--u105" in args and local_player and meinbaum and upgf:  # Update 105: Upgrade-Fenster + großer Baum
+		var vor := func(sp: Vector3) -> Vector3:
+			var zu: Vector3 = _flat(CENTER - sp).normalized()
+			return sp + zu * 6.0 + Vector3(0, 0.5, 0)
+		shot_posen.append(["baum", func():
+			money = 5.0e6
+			prog.upg = {"schaerfe": 6, "tempo": 2, "kritkraft": 1, "taschen": 4, "preis": 7, "laufen": 3}
+			prog.upg_von = {str(local_player.player_name): prog.upg.duplicate()}
+			await get_tree().create_timer(1.2).timeout
+			var mp = meinbaum.mein_pos()
+			var mn: Node3D = meinbaum.baeume[0].node
+			for b in meinbaum.baeume:
+				if b.name == str(local_player.player_name):
+					mn = b.node
+			var ziel_p: Vector3 = mn.global_position + Vector3(0, 3.0, 0)
+			var zu105: Vector3 = _flat(CENTER - mn.global_position).normalized()
+			var bester: Vector3 = mn.global_position + zu105 * 9.0 + Vector3(0, 0.5, 0)
+			print("U105POSE baum ", mn.global_position, " cam ", bester)
+			_pose(bester, ziel_p, 0.12)])
+		shot_posen.append(["fenster_baum", func():
+			open_overlay("upgbaum")
+			await get_tree().create_timer(0.8).timeout])
+		shot_posen.append(["fenster_schmiede", func():
+			open_overlay("")
+			_pose(vor.call(station_pos.schmiede), station_pos.schmiede + Vector3(0, 1.5, 0), -0.05)
+			await get_tree().create_timer(0.4).timeout
+			open_overlay("schmiede")
+			await get_tree().create_timer(0.8).timeout])
+		shot_posen.append(["fenster_altar", func():
+			open_overlay("")
+			blades = 20
+			_pose(vor.call(station_pos.altar), station_pos.altar + Vector3(0, 1.5, 0), -0.05)
+			await get_tree().create_timer(0.4).timeout
+			open_overlay("altar")
+			await get_tree().create_timer(0.8).timeout])
+	if "--u105check" in args and holzhof:
+		await get_tree().create_timer(10.0).timeout
+		for z in holzhof.pruef():
+			print("U105CHECK ", z.get_path(), " ", z.global_position)
+		print("U105CHECK platz ", holzhof.node.global_position, " muehle ", station_pos.muehle)
 	if "--u104check" in args and regal:
 		await get_tree().create_timer(8.0).timeout
 		for z in regal.pruef():
@@ -10445,7 +10567,7 @@ func _shot() -> void:
 		shot_posen.append(["tausch", func():
 			juwelen.tauschen(0, 2)
 			juwelen._bauen_neu()])
-	if "--u100check" in args and tbaum:
+	if "--u100check" in args and tbaum and tbaum.node and tbaum.node.visible:
 		await get_tree().create_timer(3.8).timeout
 		for z in tbaum.pruef():
 			print("U100CHECK ", z.get_path(), " ", z.global_position)
@@ -14077,7 +14199,7 @@ func _workers_tick(delta: float) -> void:
 					continue
 				w.erase("tz")
 				if _worker_walk(w, w.goal, delta, POST_SPEED):
-					var got: float = float(w.val) * mill_mult() * money_mult()
+					var got: float = holzhof.ankunft(1, 1, float(w.val) * mill_mult() * money_mult(), "helfer", w.goal)  # Update 105
 					money += got
 					prog["post_earned"] = float(prog.get("post_earned", 0.0)) + got
 					post_fx.rpc(w.goal, got)
@@ -14206,7 +14328,7 @@ func _workers_visual(delta: float) -> void:
 const TUT := [
 	["Hallo, ich bin Lumi!  Komm mit, ich zeig dir den Wald.  Hau den Baum, über dem ich fliege, mit [Linksklick] um.  Der leuchtende Ring am Stamm macht dreifachen Schaden!", "baum", "felled"],
 	["Klasse!  Lauf über die Stämme, dann landen sie in deinem Rucksack.", "", "carry"],
-	["Folge meinen Lichtern zum Sägewerk.  Lauf einfach hinein, dann wird das Holz verkauft.", "muehle", "sold"],
+	["Folge meinen Lichtern zum Sägewerk.  Lauf hinein oder in den Holzhof daneben, dann wird das Holz verkauft.", "muehle", "sold"],
 	["Geld!  In der Schmiede gibt es eine bessere Axt.  Geh hin und drück [E].", "schmiede", "tool"],
 	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
 	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab]: alles steckt in Fächern, Maus drüber zeigt, was es ist.", "", "inv"],
@@ -16628,13 +16750,13 @@ func _draw_compass() -> void:
 	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)], [mega_pos(), "Mega", Color(1, 0.4, 0.3)], [VULKAN_POS, "Vulkan", Color(1, 0.55, 0.2)]]
 	if me.x > CAVE_X - 200.0:  # Update 44: unter Tage zeigt der Kompass nur die Freunde
 		marks.clear()
-	if me.x < CAVE_X - 200.0 and _flat(me).distance_to(_flat(station_pos.erfinder)) < 140.0:
-		marks.append([station_pos.erfinder, "Baumeister", Color(0.95, 0.8, 0.5)])  # Update 99: Upgrades gibt es in der Baumeister-Hütte
 	var mb = meinbaum.mein_pos() if meinbaum else null
 	if me.x < CAVE_X - 200.0 and mb != null and _flat(me).distance_to(_flat(mb)) < 140.0:
 		marks.append([mb, "Mein Baum", Color(0.6, 0.95, 1.0)])  # Update 102
-	if me.x < CAVE_X - 200.0 and tbaum and tbaum.node and _flat(me).distance_to(_flat(tbaum.node.global_position)) < 140.0:
+	if me.x < CAVE_X - 200.0 and tbaum and tbaum.node and tbaum.node.visible and _flat(me).distance_to(_flat(tbaum.node.global_position)) < 140.0:
 		marks.append([tbaum.node.global_position, "Talent-Baum", Color(1.0, 0.75, 0.2)])  # Update 101 (Adrian: "wo ist der baum")
+	if me.x < CAVE_X - 200.0 and holzhof and holzhof.node and _flat(me).distance_to(_flat(holzhof.node.global_position)) < 140.0:
+		marks.append([holzhof.node.global_position, "Holzhof", Color(0.95, 0.7, 0.4)])  # Update 105
 	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < CAVE_X - 200.0:
 		marks.append([mine_door(), "Mine", Color(0.85, 0.7, 0.5)])
 	if inseln_open() and me.x < CAVE_X - 200.0:

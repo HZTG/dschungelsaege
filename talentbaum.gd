@@ -41,6 +41,7 @@ func punkte_gesamt() -> int:
 func bauen() -> void:
 	node = Node3D.new()
 	node.name = "TalentBaum"
+	node.visible = false  # Update 105 (Adrian: "kann wieder in den Ur Altar"): Talente im Altar-Fenster, der Platz bleibt Mitte des Baum-Hains
 	main.add_child(node)
 	baum = Node3D.new()
 	node.add_child(baum)
@@ -197,7 +198,7 @@ func _process(delta: float) -> void:
 
 func target(pos: Vector3) -> Array:
 	var lp = main.local_player
-	if node == null or lp == null or lp.cam == null or main.overlay_kind != "" or main.build_mode:
+	if node == null or not node.visible or lp == null or lp.cam == null or main.overlay_kind != "" or main.build_mode:
 		ziel = []
 		return []
 	if main._flat(pos).distance_to(main._flat(node.global_position)) > REICH + 2.0:

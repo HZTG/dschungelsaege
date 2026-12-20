@@ -293,6 +293,9 @@ func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 			out.append(mi)
 	if hut and n != hut and hut.is_inside_tree() and (hut.global_transform * HUT_PLATZ).intersects(welt):
 		out.append(hut)  # Vorplatz der Baumeister-Hütte bleibt frei
+	var hh = main.holzhof.node if main.holzhof else null
+	if hh and n != hh and hh.is_inside_tree() and (hh.global_transform * main.holzhof.PLATZ).intersects(welt):
+		out.append(hh)  # Update 105: der ganze Holzhof (auch die freie Mitte) ist belegt
 	for st in tische:  # Plätze der Ausbau-Teile sind reserviert, auch wenn dort noch nichts steht
 		var d: Node3D = tische[st].deko
 		if d != n and d.is_inside_tree() and (d.global_transform * DEKO_PLATZ).intersects(welt):
@@ -465,7 +468,11 @@ func _cam() -> Camera3D:
 	return lp.cam if lp and is_instance_valid(lp) and lp.cam else null
 
 
+var hut_fremd: Array = []  # Update 105: Karte am Modelltisch (gesetzt im Blick-Test, gezeigt in _karte_zeigen)
+
+
 func target(pos: Vector3) -> Array:
+	hut_fremd = []
 	var cam := _cam()
 	if cam == null or main.overlay_kind != "" or main.build_mode:
 		ziel = []
@@ -488,8 +495,12 @@ func target(pos: Vector3) -> Array:
 			if d > best:
 				best = d
 				t = pk[1]
-	ziel = t
-	return t
+	ziel = []
+	if not t.is_empty():  # Update 105 (Adrian: "anstatt in der bauhütte ... direkt am Baum"): hier wird nichts mehr gekauft
+		var st2: String = main.stationen.station_von(t[2]) if str(t[1]) == "upg" else str(t[2])
+		hut_fremd = [(tische[st2].node as Node3D).global_transform * Vector3(0.9, 1.2, 0), main.icon_tex("st_" + st2),
+			"[b]%s[/b]  %s\nDas ist das Modell der Station. Upgrades kaufst du jetzt an [b]deinem eigenen Baum[/b] (Kompass: Mein Baum), ausbauen kannst du direkt an der Station oder am Baum." % [main.BUILDINGS[st2].name, "★".repeat(stufe(st2))]]
+	return []
 
 
 func prompt(t: Array) -> String:
@@ -575,6 +586,8 @@ func _karte_zeigen() -> void:
 			return
 	var cam := _cam()
 	var t: Array = ziel if main.overlay_kind == "" else []
+	if t.is_empty() and fremd.is_empty() and not hut_fremd.is_empty() and main.overlay_kind == "":
+		fremd = hut_fremd
 	if cam == null or (t.is_empty() and fremd.is_empty()) or main.local_player == null:
 		karte.visible = false
 		return

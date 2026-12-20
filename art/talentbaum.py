@@ -79,5 +79,18 @@ c = [cyl(0.09, 0.3, (0, 0, 0.15), KR, 6, r2=0.0), cyl(0.09, 0.08, (0, 0, -0.04),
      cyl(0.05, 0.18, (0.08, 0.02, 0.07), KR, 6, r2=0.0, rot=(0, 0.5, 0)), cyl(0.045, 0.15, (-0.06, -0.05, 0.06), KR, 6, r2=0.0, rot=(0.4, -0.45, 0))]
 out.append(join(c, "TalentKristall"))
 
+# ---- Update 105: geschliffener Upgrade-Juwel (Farbe setzt das Spiel) + goldene Fassung mit Krallen, Spitze +Z
+J = [cyl(0.16, 0.16, (0, 0, 0.18), KR, 8),                      # Gürtel
+     cyl(0.16, 0.16, (0, 0, 0.34), KR, 8, r2=0.07),              # Krone (Tafel oben)
+     cyl(0.16, 0.2, (0, 0, 0.0), KR, 8, r2=0.0, rot=(math.pi, 0, 0))]  # Spitze unten
+out.append(join(J, "UpgJuwel"))
+GO = mat("GoldFassung", (0.95, 0.7, 0.2), 0.9, 0.3)
+F = [cyl(0.19, 0.06, (0, 0, -0.02), GO, 12, r2=0.15)]
+for i in range(4):
+    a_ = i * math.pi / 2 + math.pi / 4
+    F.append(box((0.04, 0.04, 0.22), (math.cos(a_) * 0.17, math.sin(a_) * 0.17, 0.1), GO, rot=(-math.sin(a_) * 0.35, math.cos(a_) * 0.35, 0)))
+F.append(cyl(0.05, 0.2, (0, 0, -0.14), GO, 8))
+out.append(join(F, "UpgFassung"))
+
 export(os.path.join(M, "talentbaum.glb"), out)
 print("OK talentbaum", [o.name for o in out])
