@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 93  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 94  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -441,7 +441,8 @@ var msg_panel: PanelContainer
 var shown_money := 0.0
 var win_label: Label
 var last_click_ms := 0
-var maus_ms := 0  # letzte Mausbewegung (Fenster nicht umbauen, während man zielt)
+var maus_ms := 0
+var overlay_jetzt := false  # nach einem Kauf sofort neu füllen (neuer Preis), nicht erst wenn die Maus weg ist  # letzte Mausbewegung (Fenster nicht umbauen, während man zielt)
 var ende_who := ""
 var combo_label: Label
 var crosshair: Label
@@ -4565,7 +4566,11 @@ func _process(delta: float) -> void:
 	_build_tick()
 	# Update 39 (Adrian: Klicks kamen nicht oder zu spaet an): nicht mitten im Klick neu bauen und seltener
 	# Adrian 18:15 (wieder): Klicks gingen verloren. Jetzt wird nie umgebaut, solange die Maus auf einem Knopf ist oder sich gerade bewegt
-	if overlay_kind != "" and overlay_kind != "einstellungen" and overlay_acc > 1.0 and _overlay_ruhig():
+	if overlay_jetzt and overlay_kind != "" and overlay_kind != "einstellungen" and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Time.get_ticks_msec() - last_click_ms > 120:
+		overlay_jetzt = false
+		overlay_acc = 0.0
+		_fill_overlay()
+	elif overlay_kind != "" and overlay_kind != "einstellungen" and overlay_acc > 1.0 and _overlay_ruhig():
 		overlay_acc = 0.0
 		_fill_overlay()
 
@@ -5496,6 +5501,8 @@ func _send_team(to: int, msg: String) -> void:
 func sync_team(data: Array, msg: String) -> void:
 	if data.size() < 9:
 		return
+	if msg != "":
+		overlay_jetzt = true  # etwas wurde gekauft oder ist passiert: Fenster gleich zeigen, auch wenn die Maus auf dem Knopf liegt
 	money = float(data[0])
 	tool_level = clampi(int(data[1]), 0, 300)
 	bag_level = clampi(int(data[2]), 0, 300)
@@ -6274,6 +6281,7 @@ func req_buy(kind: String) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func buy_fx(kind: String) -> void:
+	overlay_jetzt = true
 	play_sfx("buy", null, 0.0, 1.0)
 	if schau:
 		schau.kauf(kind)  # Update 82
@@ -11400,6 +11408,8 @@ func confetti_at(pos: Vector3) -> void:
 @rpc("authority", "call_local", "reliable")
 func sync_prog(d: Dictionary) -> void:
 	prog = d
+	if Time.get_ticks_msec() - last_click_ms < 2500:
+		overlay_jetzt = true  # Antwort auf meinen Klick (z. B. Upgrade gekauft): neuen Preis gleich zeigen
 	if werkstatt:
 		werkstatt.zelt_visuals()
 		werkstatt._puz_visual()
