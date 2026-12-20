@@ -352,7 +352,7 @@ func _make_tools(parent: Node3D) -> Array:
 	var arr := []
 	for i in main.TOOL_TIERS.size():
 		var mi := MeshInstance3D.new()
-		mi.mesh = main.glb_mesh("res://models/werkzeug.glb", "Tool%d" % i)
+		mi.mesh = main.glb_mesh("res://models/werkzeug.glb", "Tool%d" % main.tool_m(i))
 		mi.visible = false
 		parent.add_child(mi)
 		arr.append(mi)
@@ -817,6 +817,7 @@ func _local_chop(delta: float) -> void:
 		var c0: Object = hit.get("collider")
 		chopping = _playing() and squash_t <= 0.0 and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index"))
 	main.aim_text = ""
+	main.aim_info = {}
 	if hit.is_empty() or not is_instance_valid(hit.collider):
 		_hide_weak()
 		return
@@ -852,6 +853,8 @@ func _local_chop(delta: float) -> void:
 		_hide_weak()
 		return
 	var near: bool = my_flat.distance_to(Vector3(info.pos.x, 0, info.pos.z)) <= info.r + REACH
+	if not info.locked:
+		main.aim_info = {"hp": info.hp, "max": info.max, "key": key, "near": near}  # Update 84: Lebensring ums Fadenkreuz
 	main.aim_text = "%s  %s / %s%s" % [info.name, main.fmt(info.hp), main.fmt(info.max), "" if near else "  - naeher ran!"]
 	if info.get("hard", "") != "":
 		main.aim_text += "\n" + info.hard

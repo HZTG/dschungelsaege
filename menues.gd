@@ -194,13 +194,13 @@ func schmiede_vorschau() -> void:
 	var g := "res://models/werkzeug.glb"
 	var v1 := VBoxContainer.new()
 	r.add_child(v1)
-	preview(v1, mesh_root(main.glb_mesh(g, "Tool%d" % now), 2.2), Vector2(170, 150), 4.2, 0.3, 0.0)
+	preview(v1, mesh_root(main.glb_mesh(g, "Tool%d" % main.tool_m(now)), 2.2), Vector2(170, 150), 4.2, 0.3, 0.0)
 	main._lbl(v1, 15, Color(0.3, 0.18, 0.08)).text = "Jetzt: %s" % main.TOOL_TIERS[now].name
 	var ar: Label = main._lbl(r, 34, Color(0.18, 0.48, 0.12))
 	ar.text = "  ->  "
 	var v2 := VBoxContainer.new()
 	r.add_child(v2)
-	preview(v2, mesh_root(main.glb_mesh(g, "Tool%d" % nxt), 2.2), Vector2(170, 150), 4.2, 0.3, 0.0)
+	preview(v2, mesh_root(main.glb_mesh(g, "Tool%d" % main.tool_m(nxt)), 2.2), Vector2(170, 150), 4.2, 0.3, 0.0)
 	main._lbl(v2, 15, Color(0.18, 0.48, 0.12)).text = ("Neu: %s!" % main.TOOL_TIERS[nxt].name) if nxt != now else "Gleiche Axt, schaerfer"
 
 

@@ -1,0 +1,443 @@
+extends Node
+## Update 84 "Neue Anzeige" (Adrian: "das GUI ist Müll, überhaupt nicht übersichtlich ... viel zu langweilig ... denk tiefer"):
+## Aufgaben rechts (max. 3, mit Bild, Balken und Kompass-Ziel), Rucksack als Holzstaemme, Geld pro Minute,
+## Lebensring ums Fadenkreuz mit wechselndem Werkzeug-Symbol, [E] als Taste neben dem Fadenkreuz,
+## Boni als runde Symbole mit ablaufendem Ring, Sonne-Mond-Uhr oben rechts.
+
+var main: Node
+var gebaut := false
+var root: Control
+var rate_lbl: Label
+var logs: Control
+var buffs: Control
+var quests: VBoxContainer
+var q_key := ""
+var ring: Control
+var pill: HBoxContainer
+var pill_lbl: Label
+var uhr: Control
+var acc := 0.0
+var t0 := 0.0
+var last_money := -1.0
+var einnahmen: Array = []   # [sek, betrag]
+var buff_total := {}        # buff -> ms Gesamtdauer (beim ersten Sehen gemerkt)
+var buff_neu := {}          # buff -> ms bis wann der Name daneben steht
+var ziel := Vector3.INF     # Kompass-Ziel der obersten Aufgabe
+var ziel_name := ""
+
+const BUFF_ICON := {"speed": "item_kokos", "power": "item_melone", "monkey": "item_banane", "sell": "item_grillfisch", "pilz": "item_pilz",
+	"gold": "item_gold", "torte": "torte", "brot": "brot", "geschichte": "opa", "karte": "item_juwel", "pfau": "tier_pfau", "duett": "faultier"}
+const BUFF_NAME := {"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft",
+	"zig": "Zigaretten-Kraft", "joint": "Joint-Glück", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen",
+	"pfau": "Pfauen-Glück", "geschichte": "Opas Geschichte", "pilzring": "Feenkraft", "torte": "Geburtstagstorte", "brot": "Bertas Brot",
+	"tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung", "gold": "Doppeltes Geld"}
+const GRUEN := Color(0.62, 0.95, 0.45)
+const GOLD := Color(1, 0.84, 0.35)
+
+
+func _process(delta: float) -> void:
+	if main == null or main.ui_root == null or main.money_label == null:
+		return
+	if root:
+		root.visible = main.in_game and main.stats_panel.visible
+	if not main.in_game:
+		return
+	if not gebaut:
+		_bau()
+	t0 += delta
+	_geld_tick()
+	acc += delta
+	if acc > 0.4:
+		acc = 0.0
+		_quests()
+	if logs:
+		logs.queue_redraw()
+	if buffs:
+		buffs.queue_redraw()
+	if uhr:
+		uhr.queue_redraw()
+	if ring:
+		_ring_tick()
+	if pill:
+		_pill_tick()
+
+
+# ---------------------------------------------------------------- Aufbau
+
+func _bau() -> void:
+	gebaut = true
+	var m = main
+	root = Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	m.ui_root.add_child(root)
+	if m.overlay_layer:
+		m.ui_root.move_child(root, m.overlay_layer.get_index())  # Fenster liegen darueber
+	# Geld pro Minute neben dem Geld
+	rate_lbl = m._lbl(m.money_label.get_parent(), 15, GRUEN)
+	rate_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# Rucksack als Staemme
+	var bag_row: Control = m.bag_bar.get_parent()
+	logs = Control.new()
+	logs.custom_minimum_size = Vector2(150, 18)
+	logs.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	logs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	logs.draw.connect(_logs_draw)
+	bag_row.add_child(logs)
+	bag_row.move_child(logs, m.bag_bar.get_index())
+	# Boni als Symbole
+	var sv: Control = m.hud.get_parent()
+	buffs = Control.new()
+	buffs.custom_minimum_size = Vector2(0, 0)
+	buffs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	buffs.draw.connect(_buffs_draw)
+	sv.add_child(buffs)
+	sv.move_child(buffs, m.hud.get_index())
+	# Aufgaben rechts
+	quests = VBoxContainer.new()
+	quests.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	quests.offset_left = -300
+	quests.offset_right = -14
+	quests.offset_top = 66
+	quests.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	quests.add_theme_constant_override("separation", 6)
+	quests.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(quests)
+	# Uhr oben rechts
+	uhr = Control.new()
+	uhr.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	uhr.offset_left = -58
+	uhr.offset_right = -14
+	uhr.offset_top = 12
+	uhr.offset_bottom = 56
+	uhr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	uhr.draw.connect(_uhr_draw)
+	root.add_child(uhr)
+	m.info_label.offset_right = -66
+	m.info_label.offset_top = 22
+	m.info_label.add_theme_font_size_override("font_size", 15)
+	if m.mobile:
+		return
+	# Lebensring ums Fadenkreuz
+	ring = Control.new()
+	ring.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	ring.offset_left = -34
+	ring.offset_right = 34
+	ring.offset_top = -34
+	ring.offset_bottom = 34
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ring.draw.connect(_ring_draw)
+	root.add_child(ring)
+	m.aim_label.offset_top = 40
+	m.aim_label.add_theme_font_size_override("font_size", 17)
+	# [E] als Taste neben dem Fadenkreuz
+	pill = HBoxContainer.new()
+	pill.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	pill.offset_left = 44
+	pill.offset_top = -18
+	pill.offset_right = 520
+	pill.offset_bottom = 18
+	pill.add_theme_constant_override("separation", 8)
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(pill)
+	var kp := PanelContainer.new()
+	var ks := StyleBoxFlat.new()
+	ks.bg_color = Color(0.96, 0.93, 0.86)
+	ks.set_corner_radius_all(6)
+	ks.border_width_bottom = 4
+	ks.border_color = Color(0.55, 0.42, 0.24)
+	ks.content_margin_left = 9
+	ks.content_margin_right = 9
+	ks.content_margin_top = 0
+	ks.content_margin_bottom = 0
+	kp.add_theme_stylebox_override("panel", ks)
+	kp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pill.add_child(kp)
+	var kl: Label = m._lbl(kp, 20, Color(0.18, 0.11, 0.05))
+	kl.text = "E"
+	kl.add_theme_font_override("font", m.font_bold)
+	kl.add_theme_constant_override("outline_size", 0)
+	pill_lbl = m._lbl(pill, 19, Color(1, 0.96, 0.85))
+	pill_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	pill_lbl.add_theme_constant_override("outline_size", 7)
+	pill_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	pill_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pill_lbl.custom_minimum_size.x = 330
+	pill.visible = false
+
+
+# ---------------------------------------------------------------- Geld pro Minute
+
+func _geld_tick() -> void:
+	var m = main
+	if last_money < 0.0:
+		last_money = m.money
+	if m.money > last_money:
+		einnahmen.append([t0, m.money - last_money])
+	last_money = m.money
+	while not einnahmen.is_empty() and t0 - float(einnahmen[0][0]) > 60.0:
+		einnahmen.pop_front()
+	var sum := 0.0
+	for e in einnahmen:
+		sum += float(e[1])
+	var pro_min := sum * 60.0 / clampf(t0, 10.0, 60.0)
+	rate_lbl.text = "+%s / Min" % m.fmt(pro_min) if pro_min >= 1.0 else ""
+
+
+# ---------------------------------------------------------------- Rucksack
+
+func _logs_draw() -> void:
+	var m = main
+	var cap: int = m.bag_cap()
+	var n: int = int(m.carry.get(m._my_id(), 0))
+	m.bag_bar.visible = cap > 14
+	if cap > 14:
+		logs.custom_minimum_size.x = 0
+		return
+	var w := 15.0
+	var gap := 3.0
+	logs.custom_minimum_size.x = cap * (w + gap)
+	var voll := n >= cap
+	var puls := 0.5 + 0.5 * sin(t0 * 8.0) if voll else 0.0
+	for i in cap:
+		var r := Rect2(i * (w + gap), 4.0 - (3.0 * puls if voll else 0.0), w, 10)
+		if i < n:
+			var c := Color(0.78, 0.52, 0.27).lerp(Color(1, 0.4, 0.25), puls * 0.6)
+			logs.draw_rect(r, c)
+			logs.draw_rect(Rect2(r.position + Vector2(0, 6), Vector2(w, 4)), c.darkened(0.25))
+			logs.draw_circle(r.position + Vector2(w - 3, 5), 3.2, Color(0.95, 0.8, 0.55))
+			logs.draw_circle(r.position + Vector2(w - 3, 5), 1.2, Color(0.6, 0.38, 0.18))
+		else:
+			logs.draw_rect(r, Color(0, 0, 0, 0.45))
+			logs.draw_rect(r, Color(0.6, 0.45, 0.3, 0.5), false, 1.0)
+
+
+# ---------------------------------------------------------------- Boni
+
+func _aktive_buffs() -> Array:
+	var m = main
+	var now := Time.get_ticks_msec()
+	var a := []
+	for b in m.my_buffs:
+		var end := int(m.my_buffs[b])
+		if end > now:
+			if not buff_total.has(b) or end - now > int(buff_total[b]):
+				buff_total[b] = end - now
+				buff_neu[b] = now + 4000
+			a.append([b, float(end - now) / maxf(1.0, float(buff_total[b]))])
+		else:
+			buff_total.erase(b)
+	if m.double_until > 0.0:
+		a.append(["gold", clampf(m.double_until / 30.0, 0.0, 1.0)])
+	return a
+
+
+func _buffs_draw() -> void:
+	var m = main
+	var a := _aktive_buffs()
+	var extra := []
+	if m.is_night():
+		extra.append("Nachtschicht +50 %")
+	buffs.custom_minimum_size.y = (38.0 if not a.is_empty() else 0.0) + (18.0 if not extra.is_empty() else 0.0)
+	var x := 17.0
+	var now := Time.get_ticks_msec()
+	var neu := ""
+	for e in a:
+		var c := Vector2(x, 18)
+		buffs.draw_circle(c, 16.0, Color(0, 0, 0, 0.55))
+		buffs.draw_arc(c, 15.0, -PI / 2, -PI / 2 + TAU * float(e[1]), 32, GOLD, 3.0, true)
+		var tex: Texture2D = m.icon_tex(str(BUFF_ICON.get(e[0], "")))
+		if tex:
+			buffs.draw_texture_rect(tex, Rect2(c - Vector2(11, 11), Vector2(22, 22)), false)
+		else:
+			var nm: String = str(BUFF_NAME.get(e[0], e[0]))
+			buffs.draw_string(m.font_bold, c + Vector2(-6, 6), nm.left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+		if int(buff_neu.get(e[0], 0)) > now:
+			neu = str(BUFF_NAME.get(e[0], e[0]))
+		x += 38.0
+	if neu != "":
+		buffs.draw_string(m.font_bold, Vector2(x, 24), neu + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+	if not extra.is_empty():
+		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 14), ", ".join(extra), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.75, 0.85, 1.0))
+
+
+# ---------------------------------------------------------------- Aufgaben
+
+func _quests() -> void:
+	var m = main
+	var me: int = m._my_id()
+	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
+	var liste := []  # [icon, titel, unter, wert 0..1 oder -1, ziel, zielname, wichtig]
+	if int(m.carry.get(me, 0)) >= m.bag_cap():
+		var abg := _abgabe(pp)
+		liste.append(["st_muehle", "Rucksack voll!", "Bring das Holz zur Mühle oder zu einem Laster", -1.0, abg, "Abgabe", true])
+	if m.unlocked_zone < m.MAX_ZONE:
+		var nz: int = m.unlocked_zone + 1
+		var price: float = m.zone_price(nz)
+		if m.money >= price:
+			liste.append(["t_zone", "Zone %d freischlagen!" % nz, "Genug Geld! Geh zur Mauer und drück [E]", 1.0, _mauer(pp), "Mauer", true])
+		else:
+			liste.append(["t_zone", "Zone %d: %s" % [nz, m.ZONES[nz].name], "%s von %s Geld" % [m.fmt(m.money), m.fmt(price)], clampf(m.money / price, 0.0, 1.0), Vector3.INF, "", false])
+	else:
+		liste.append(["t_zone", "Den Mega-Baum fällen", "Ganz im Norden (Kompass: Mega)", -1.0, m.mega_pos(), "Mega", true])
+	if m.geschichten and m.unlocked_zone >= 2:
+		var q: Dictionary = m.geschichten.quest()
+		var need: int = m.geschichten.quest_need(int(q.z))
+		liste.append(["opa", "Opas Auftrag", "%d Bäume in Zone %d fällen" % [need, int(q.z)], clampf(float(q.n) / need, 0.0, 1.0), Vector3.INF, "", false])
+	if m.dorf and m.dorf.brief_da():
+		liste.append(["st_post", "Post ist da!", "Im Briefkasten im Camp liegt ein Brief", -1.0, m.dorf.POST_POS, "Brief", false])
+	elif m.hmarkt and (m.prog.get("hw", []) as Array).is_empty() and m.unlocked_zone >= 2:
+		liste.append(["st_huette", "Stell einen Helfer ein", "Am Helfer-Markt warten Bewerber", -1.0, m.station_pos.get("huette", Vector3.INF), "Helfer", false])
+	liste = liste.slice(0, 3)
+	ziel = Vector3.INF
+	ziel_name = ""
+	for e in liste:
+		if e[4] != Vector3.INF:
+			ziel = e[4]
+			ziel_name = e[5]
+			break
+	var key := str(liste)
+	if key == q_key:
+		return
+	q_key = key
+	for c in quests.get_children():
+		c.queue_free()
+	for e in liste:
+		quests.add_child(_karte(e))
+
+
+func _karte(e: Array) -> Control:
+	var m = main
+	var pc := PanelContainer.new()
+	var sb: StyleBoxFlat = m.hud_sb(8)
+	if e[6]:
+		sb.border_width_left = 4
+		sb.border_color = GOLD
+	pc.add_theme_stylebox_override("panel", sb)
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	pc.add_child(h)
+	var tex: Texture2D = m.icon_tex(str(e[0]))
+	if tex:
+		var ic := TextureRect.new()
+		ic.texture = tex
+		ic.custom_minimum_size = Vector2(40, 40)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(ic)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 1)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(v)
+	var t: Label = m._lbl(v, 16, GOLD if e[6] else Color(1, 0.95, 0.85))
+	t.text = e[1]
+	t.add_theme_font_override("font", m.font_bold)
+	var u: Label = m._lbl(v, 13, Color(0.85, 0.9, 0.8))
+	u.text = e[2]
+	u.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	u.custom_minimum_size.x = 200
+	if float(e[3]) >= 0.0:
+		var pb := ProgressBar.new()
+		pb.show_percentage = false
+		pb.max_value = 1.0
+		pb.value = float(e[3])
+		pb.custom_minimum_size = Vector2(200, 6)
+		var f := StyleBoxFlat.new()
+		f.bg_color = Color(0.48, 0.84, 0.35)
+		f.set_corner_radius_all(3)
+		var b := StyleBoxFlat.new()
+		b.bg_color = Color(0, 0, 0, 0.5)
+		b.set_corner_radius_all(3)
+		pb.add_theme_stylebox_override("fill", f)
+		pb.add_theme_stylebox_override("background", b)
+		v.add_child(pb)
+	if e[6]:  # neue wichtige Aufgabe hopst kurz rein
+		pc.modulate.a = 0.0
+		var tw := pc.create_tween()
+		tw.tween_property(pc, "modulate:a", 1.0, 0.25)
+	return pc
+
+
+func _abgabe(pp: Vector3) -> Vector3:
+	var m = main
+	var best: Vector3 = m.station_pos.get("muehle", m.SPAWN)
+	var bd: float = m._flat(pp).distance_to(m._flat(best))
+	for z in range(2, m.unlocked_zone + 1):
+		for p in m._truck_spots(z):
+			var d: float = m._flat(pp).distance_to(m._flat(p))
+			if d < bd:
+				bd = d
+				best = p
+	return best
+
+
+func _mauer(pp: Vector3) -> Vector3:
+	var m = main
+	var d: Vector3 = pp - m.CENTER
+	return m._at_q(atan2(d.z, d.x), m.ZR[m.unlocked_zone])
+
+
+# ---------------------------------------------------------------- Fadenkreuz
+
+func _ring_tick() -> void:
+	var inf: Dictionary = main.aim_info
+	var an: bool = not inf.is_empty() and main.overlay_kind == "" and not main.build_mode
+	ring.visible = an
+	main.crosshair.visible = not an
+	ring.queue_redraw()
+
+
+func _ring_draw() -> void:
+	var m = main
+	var inf: Dictionary = m.aim_info
+	if inf.is_empty():
+		return
+	var c := ring.size * 0.5
+	var frac := clampf(float(inf.hp) / maxf(1.0, float(inf.max)), 0.0, 1.0)
+	var col := Color(0.45, 0.95, 0.4).lerp(Color(1, 0.35, 0.25), 1.0 - frac)
+	ring.draw_arc(c, 26.0, 0, TAU, 48, Color(0, 0, 0, 0.45), 7.0, true)
+	ring.draw_arc(c, 26.0, -PI / 2, -PI / 2 + TAU * frac, 48, col, 5.0, true)
+	var k: String = str(inf.get("key", "t"))
+	var icon := "tool%d" % m.tool_m(m.tool_tier())
+	if (k.begins_with("o") or k.begins_with("z")) and m.wz2 and m.wz2.hat("spitz"):
+		icon = "wz_spitzhacke"
+	var tex: Texture2D = m.icon_tex(icon)
+	if tex:
+		ring.draw_texture_rect(tex, Rect2(c - Vector2(14, 14), Vector2(28, 28)), false, Color(1, 1, 1, 0.9))
+	if not bool(inf.get("near", true)):
+		ring.draw_arc(c, 32.0, 0, TAU, 48, Color(1, 1, 1, 0.25 + 0.2 * sin(t0 * 6.0)), 2.0, true)
+
+
+func _pill_tick() -> void:
+	var m = main
+	var p: String = m.prompt_label.text
+	if m.build_mode or not p.begins_with("[E]"):
+		pill.visible = false
+		m.prompt_label.visible = true
+		return
+	pill.visible = true
+	m.prompt_label.visible = false
+	pill_lbl.text = p.substr(3).strip_edges()
+
+
+# ---------------------------------------------------------------- Uhr
+
+func _uhr_draw() -> void:
+	var m = main
+	var c := uhr.size * 0.5
+	var r := 20.0
+	uhr.draw_circle(c, r + 2, Color(0, 0, 0, 0.5))
+	# obere Haelfte Himmel: Sonne laeuft am Tag ueber den Bogen, nachts der Mond
+	var a := PI + TAU * fmod(m.day_time + 0.75, 1.0)
+	var tag: bool = not m.is_night()
+	uhr.draw_circle(c, r, Color(0.45, 0.72, 0.95) if tag else Color(0.1, 0.14, 0.32))
+	uhr.draw_rect(Rect2(c.x - r, c.y + 2, r * 2, r - 2), Color(0.3, 0.55, 0.22) if tag else Color(0.08, 0.18, 0.1))
+	var sp := c + Vector2(cos(a), sin(a)) * (r - 7)
+	if tag:
+		uhr.draw_circle(sp, 6.0, Color(1, 0.86, 0.3))
+	else:
+		uhr.draw_circle(sp, 5.5, Color(0.95, 0.95, 0.85))
+		uhr.draw_circle(sp + Vector2(2.5, -1.5), 4.5, Color(0.1, 0.14, 0.32))
+	uhr.draw_arc(c, r + 1, 0, TAU, 40, Color(1, 0.9, 0.6, 0.6), 2.0, true)

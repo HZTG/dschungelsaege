@@ -850,7 +850,8 @@ func _buehne_tick() -> void:
 		if n == null:
 			return  # Band noch nicht gebaut
 		if not b_off.has(k):
-			b_off[k] = wrapf(n.rotation.y - _gesicht(n), -PI, PI)
+			# Fritz sass frueher mit dem Ruecken zum Feuer (Blick zum Camp); sein Modell schaut nach -Z, also direkt zum Feuer drehen
+			b_off[k] = 0.0 if k == "fritz" else wrapf(n.rotation.y - _gesicht(n), -PI, PI)
 	b_key = key
 	if podeste.is_empty():
 		for i in REIHE.size():

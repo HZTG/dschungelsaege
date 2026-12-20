@@ -249,7 +249,7 @@ func fill_werte() -> void:
 	var alv := int(main.prog.get("axe_lvl", 0))
 	main._lbl(av, 19, main.INK).text = "Lieblingsaxt \"%s\"" % str(main.prog.get("axe_name", "Berta"))
 	var ar: HBoxContainer = main._row(av)
-	_icon(ar, "tool%d" % main.tool_tier(), 56)
+	_icon(ar, "tool%d" % main.tool_m(main.tool_tier()), 56)
 	var aiv := _vbox(ar, 2)
 	main._lbl(aiv, 26, Color(0.55, 0.3, 0.08)).text = "Level %d" % (alv + 1)
 	main._lbl(aiv, 14, main.INK).text = "+%d %% Schaden. Lernt mit jedem Treffer." % (alv * 3)

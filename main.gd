@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 83  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 84  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -184,12 +184,13 @@ var inv_tab := 0
 var overlay_layer: Control
 var overlay_help: Label
 
-const TOOL_TIERS := [  # Update 39: 15 Stufen, eine pro Zone, mit 5 neuen Aexten (art/werkzeuge.py Tool0..Tool14)
-	{"name": "Holzaxt", "cd": 0.45}, {"name": "Stahlaxt", "cd": 0.4}, {"name": "Bartaxt", "cd": 0.36},
-	{"name": "Kettensaege", "cd": 0.16, "saw": true}, {"name": "Turbo-Saege", "cd": 0.14, "saw": true}, {"name": "Kristallaxt", "cd": 0.13},
-	{"name": "Laser-Saege", "cd": 0.12, "saw": true}, {"name": "Lava-Axt", "cd": 0.11}, {"name": "Quanten-Saege", "cd": 0.1, "saw": true},
-	{"name": "Wikinger-Donneraxt", "cd": 0.09}, {"name": "Plasma-Saege", "cd": 0.085, "saw": true}, {"name": "Donner-Saege", "cd": 0.075, "saw": true},
-	{"name": "Mond-Sichelaxt", "cd": 0.07}, {"name": "Sternen-Saege", "cd": 0.06, "saw": true}, {"name": "Ur-Klinge", "cd": 0.05, "blade": true},
+const TOOL_TIERS := [  # Update 84 (Adrian: "warum hab ich schon wieder so schnell ne Kettensaege ... das ist ein Holzfaeller-Spiel"):
+	# erst sieben Aexte, die erste Kettensaege kommt um Zone 12 als grosser Moment. "m" = Modell Tool<m> in art/werkzeuge.py
+	{"name": "Holzaxt", "cd": 0.45, "m": 0}, {"name": "Stahlaxt", "cd": 0.4, "m": 1}, {"name": "Bartaxt", "cd": 0.36, "m": 2},
+	{"name": "Kristallaxt", "cd": 0.3, "m": 5}, {"name": "Lava-Axt", "cd": 0.25, "m": 7}, {"name": "Wikinger-Donneraxt", "cd": 0.21, "m": 9},
+	{"name": "Mond-Sichelaxt", "cd": 0.18, "m": 12}, {"name": "Kettensaege", "cd": 0.14, "saw": true, "m": 3}, {"name": "Turbo-Saege", "cd": 0.12, "saw": true, "m": 4},
+	{"name": "Laser-Saege", "cd": 0.1, "saw": true, "m": 6}, {"name": "Quanten-Saege", "cd": 0.09, "saw": true, "m": 8}, {"name": "Plasma-Saege", "cd": 0.08, "saw": true, "m": 10},
+	{"name": "Donner-Saege", "cd": 0.07, "saw": true, "m": 11}, {"name": "Sternen-Saege", "cd": 0.06, "saw": true, "m": 13}, {"name": "Ur-Klinge", "cd": 0.05, "blade": true, "m": 14},
 ]
 const WEAPONS := [
 	{"name": "Steinschleuder", "price": 25000, "range": 32.0, "dmg": 1, "cd": 0.6, "zone": 4, "model": "Schleuder", "proj": "ProjStein"},
@@ -421,6 +422,7 @@ var skin_pick: OptionButton
 var lan_box: VBoxContainer
 var stats_panel: Control
 var money_label: Label
+var bag_lbl: Label
 var bag_bar: ProgressBar
 var hud: Label
 var info_label: Label
@@ -449,6 +451,9 @@ var overlay_body: VBoxContainer
 var overlay_kind := ""
 var overlay_acc := 0.0
 var aim_text := ""
+var aim_info := {}  # Update 84: Ziel unterm Fadenkreuz fuer den Lebensring (hud2.gd)
+var hud2: Node
+var wz2: Node
 var messages: Array = []
 
 # Netzwerk & Sonstiges
@@ -666,6 +671,11 @@ func fmt(n: float) -> String:
 	return ("-" if n < 0 else "") + s
 
 
+## Update 84: Modell-Nummer einer Werkzeug-Stufe (Reihenfolge der Stufen != Reihenfolge der Modelle)
+func tool_m(t: int) -> int:
+	return int(TOOL_TIERS[clampi(t, 0, TOOL_TIERS.size() - 1)].get("m", t))
+
+
 func tool_tier() -> int:
 	return mini(tool_level / 5, TOOL_TIERS.size() - 1)
 
@@ -814,17 +824,30 @@ func _sphere(r: float, squash := 1.0) -> SphereMesh:
 
 func _label(text: String, pos: Vector3, parent: Node, size := 96) -> Label3D:
 	var l := Label3D.new()
-	l.text = text
-	l.font_size = size
-	l.outline_size = 16
+	# Update 84 (Adrian: "schwebende Symbole scheiße"): Aktionen stehen nur unten am Bildschirm, wenn man davor steht
+	l.text = "\n".join(Array(text.split("\n")).filter(func(x): return not "[E]" in x))
+	l.font_size = mini(size, 60)  # Update 84: keine riesigen Schilder mehr
+	l.outline_size = 12
 	l.position = pos
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.modulate = Color(1, 0.95, 0.75)
-	l.visibility_range_end = 75.0  # Feinschliff 79: Schilder blenden in der Ferne sanft aus statt ueberall zu stehen
-	l.visibility_range_end_margin = 15.0
+	l.visibility_range_end = 32.0 if size > 40 else 13.0  # Update 84: Schilder nur in der Naehe, kleine Namen erst ganz nah
+	l.visibility_range_end_margin = 8.0
 	l.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	parent.add_child(l)
 	return l
+
+
+## Update 84: schlichter dunkler HUD-Hintergrund statt Holzrahmen
+func hud_sb(pad := 10) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.06, 0.05, 0.5)
+	sb.set_corner_radius_all(8)
+	sb.content_margin_left = pad + 2
+	sb.content_margin_right = pad + 2
+	sb.content_margin_top = pad
+	sb.content_margin_bottom = pad
+	return sb
 
 
 func _glow(mi: MeshInstance3D, c: Color, e: float) -> void:
@@ -1007,14 +1030,14 @@ func _build_world() -> void:
 	campwege.name = "CampWege"
 	campwege.main = self
 	add_child(campwege)
-	schau = preload("res://schaufenster.gd").new()
-	schau.name = "Schaufenster"
-	schau.main = self
-	add_child(schau)
 	gh = preload("res://gaensehaut.gd").new()
 	gh.name = "Gaensehaut"
 	gh.main = self
 	add_child(gh)
+	hud2 = preload("res://hud2.gd").new()  # Update 84: neue Anzeige
+	hud2.name = "Hud2"
+	hud2.main = self
+	add_child(hud2)
 	hmarkt = preload("res://helfermarkt.gd").new()
 	hmarkt.name = "HelferMarkt"
 	hmarkt.main = self
@@ -2657,8 +2680,8 @@ func _build_camp() -> void:
 	st = _station("huette", camp)  # Update 77: die Huette ist jetzt der Helfer-Markt (Stand + Bewerber, hmarkt)
 	_box(Vector3(1.8, 1.0, 1.0), o + Vector3(0, 0.5, 0), Color(0.5, 0.33, 0.18), st)
 	_dress(st, "Marktstand", [], "res://models/dorf.glb")
-	st.get_child(st.get_child_count() - 1).scale = Vector3(1.4, 1.4, 1.4)
-	_label("HELFER-MARKT\n[E] Deine Crew", o + Vector3(0, 3.9, 0), st, 64)
+	st.get_child(st.get_child_count() - 1).scale = Vector3(1.8, 1.8, 1.8)  # Update 84: groesser, man soll ihn finden
+	_label("HELFER-MARKT", o + Vector3(0, 4.6, 0), st, 60)
 	helper_root = Node3D.new()
 	st.add_child(helper_root)
 	# Holzlager (frueher Team-Truhe; der Schluessel "truhe" bleibt fuer alte Spielstaende)
@@ -3346,8 +3369,8 @@ func _build_ui() -> void:
 
 	stats_panel = PanelContainer.new()
 	stats_panel.position = Vector2(14, 14)
-	stats_panel.custom_minimum_size = Vector2(320, 0)
-	stats_panel.add_theme_stylebox_override("panel", ui_sb("hud", Vector4(24, 24, 24, 24), Vector4(20, 14, 20, 16)))
+	stats_panel.custom_minimum_size = Vector2(0, 0)
+	stats_panel.add_theme_stylebox_override("panel", hud_sb())  # Update 84 (Adrian: "GUI überhaupt nicht übersichtlich"): schlicht statt Holzrahmen
 	ui_root.add_child(stats_panel)
 	var sv := VBoxContainer.new()
 	stats_panel.add_child(sv)
@@ -3356,17 +3379,18 @@ func _build_ui() -> void:
 	sv.add_child(mrow)
 	var coin := TextureRect.new()
 	coin.texture = load("res://ui/coin.png")
-	coin.custom_minimum_size = Vector2(42, 42)
+	coin.custom_minimum_size = Vector2(30, 30)
 	coin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	mrow.add_child(coin)
 	hud_coin = coin
-	money_label = _lbl(mrow, 36, Color(1, 0.85, 0.3))
+	money_label = _lbl(mrow, 28, Color(1, 0.85, 0.3))
 	var bag_row := HBoxContainer.new()
 	sv.add_child(bag_row)
 	var bag_ic := TextureRect.new()
 	bag_ic.texture = load("res://ui/bag.png")
-	bag_ic.custom_minimum_size = Vector2(36, 36)
+	bag_ic.custom_minimum_size = Vector2(24, 24)
+	bag_ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	bag_ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bag_row.add_child(bag_ic)
 	bag_bar = ProgressBar.new()
@@ -3379,22 +3403,27 @@ func _build_ui() -> void:
 	var bg := StyleBoxFlat.new()
 	bg.bg_color = Color(0, 0, 0, 0.5)
 	bg.set_corner_radius_all(8)
-	_bar_fill(bag_bar, "fill_wood")
-	bag_bar.custom_minimum_size = Vector2(230, 30)
+	fill.set_corner_radius_all(4)
+	bg.set_corner_radius_all(4)
+	bag_bar.add_theme_stylebox_override("fill", fill)
+	bag_bar.add_theme_stylebox_override("background", bg)
+	bag_bar.custom_minimum_size = Vector2(150, 10)
+	bag_row.add_theme_constant_override("separation", 8)
 	bag_row.add_child(bag_bar)
+	bag_lbl = _lbl(bag_row, 15, Color(0.95, 0.85, 0.7))
 	var xp_row := HBoxContainer.new()
 	sv.add_child(xp_row)
 	var shield := TextureRect.new()
 	shield.texture = load("res://ui/shield.png")
-	shield.custom_minimum_size = Vector2(36, 40)
+	shield.custom_minimum_size = Vector2(24, 27)
 	shield.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	xp_row.add_child(shield)
-	xp_label = _lbl(shield, 16, Color.WHITE)
+	xp_label = _lbl(shield, 12, Color.WHITE)
 	xp_label.add_theme_font_override("font", font_bold)
 	xp_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	xp_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	xp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	xp_label.offset_bottom = -6
+	xp_label.offset_bottom = -4
 	xp_bar = ProgressBar.new()
 	xp_bar.custom_minimum_size = Vector2(190, 14)
 	xp_bar.show_percentage = false
@@ -3402,10 +3431,18 @@ func _build_ui() -> void:
 	var xfill := StyleBoxFlat.new()
 	xfill.bg_color = Color(0.35, 0.8, 1.0)
 	xfill.set_corner_radius_all(6)
-	_bar_fill(xp_bar, "fill_blue")
-	xp_bar.custom_minimum_size = Vector2(230, 26)
+	xfill.set_corner_radius_all(4)
+	var xbg := StyleBoxFlat.new()
+	xbg.bg_color = Color(0, 0, 0, 0.5)
+	xbg.set_corner_radius_all(4)
+	xp_bar.add_theme_stylebox_override("fill", xfill)
+	xp_bar.add_theme_stylebox_override("background", xbg)
+	xp_bar.custom_minimum_size = Vector2(150, 8)
+	xp_row.add_theme_constant_override("separation", 8)
 	xp_row.add_child(xp_bar)
-	hud = _lbl(sv, 17)
+	hud = _lbl(sv, 14, Color(0.85, 0.95, 0.8))
+	hud.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hud.custom_minimum_size.x = 210
 
 	info_label = _lbl(ui_root, 14, Color(0.92, 0.97, 0.88))  # kleine Ecke oben rechts: Spieler + FPS
 	info_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -3476,30 +3513,38 @@ func _build_ui() -> void:
 	# Ziel-Anzeige oben in der Mitte: immer nur EIN naechstes Ziel
 	goal_panel = PanelContainer.new()
 	goal_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	goal_panel.offset_top = 12
-	goal_panel.offset_left = -260
-	goal_panel.offset_right = 260
+	goal_panel.offset_top = 40
+	goal_panel.offset_left = -220
+	goal_panel.offset_right = 220
 	goal_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	goal_panel.add_theme_stylebox_override("panel", ui_sb("hud", Vector4(24, 24, 24, 24), Vector4(20, 12, 20, 14)))
+	goal_panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())  # Update 84: kein Kasten, nur Text + duenner Balken
 	ui_root.add_child(goal_panel)
+	goal_panel.visible = false  # Update 84: das Ziel steht jetzt rechts bei den Aufgaben (hud2.gd)
 	var gv := VBoxContainer.new()
 	goal_panel.add_child(gv)
-	goal_label = _lbl(gv, 18, Color(1, 0.88, 0.4))
+	goal_label = _lbl(gv, 16, Color(1, 0.9, 0.55))
 	goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	goal_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	goal_label.add_theme_constant_override("outline_size", 6)
 	goal_bar = ProgressBar.new()
 	goal_bar.custom_minimum_size = Vector2(480, 16)
 	goal_bar.show_percentage = false
 	var gfill := StyleBoxFlat.new()
 	gfill.bg_color = Color(0.45, 0.85, 0.3)
-	gfill.set_corner_radius_all(8)
+	gfill.set_corner_radius_all(3)
 	var gbg := StyleBoxFlat.new()
-	gbg.bg_color = Color(0, 0, 0, 0.5)
-	gbg.set_corner_radius_all(8)
-	_bar_fill(goal_bar, "fill_green")
-	goal_bar.custom_minimum_size = Vector2(480, 26)
+	gbg.bg_color = Color(0, 0, 0, 0.45)
+	gbg.set_corner_radius_all(3)
+	goal_bar.add_theme_stylebox_override("fill", gfill)
+	goal_bar.add_theme_stylebox_override("background", gbg)
+	goal_bar.custom_minimum_size = Vector2(360, 6)
+	goal_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	gv.add_child(goal_bar)
-	goal_tip = _lbl(gv, 14, Color(0.85, 0.95, 0.8))
+	goal_tip = _lbl(gv, 14, Color(0.9, 0.97, 0.85))
 	goal_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	goal_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	goal_tip.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	goal_tip.add_theme_constant_override("outline_size", 5)
 	_build_compass()
 
 	crosshair = _lbl(ui_root, 30)
@@ -3584,7 +3629,7 @@ func _build_ui() -> void:
 
 	for c in [stats_panel, info_label, crosshair, prompt_label, goal_panel]:
 		c.visible = false
-	stats_panel.set_meta("game_ui", [stats_panel, info_label, crosshair, prompt_label, goal_panel])
+	stats_panel.set_meta("game_ui", [stats_panel, info_label, crosshair, prompt_label])
 
 	# Hauptmenue: links das Menue, rechts winkt deine Figur vor dem Camp
 	var menu_bg := Control.new()
@@ -4197,7 +4242,7 @@ Auftrag geschafft = Extra-Bonus + goldene Frucht!" % [int(ship.want), ZONES[int(
 
 func _shop_icon(kind: String) -> String:
 	if kind == "tool":
-		return "tool%d" % mini(tool_tier() + (1 if (tool_level + 1) % 5 == 0 else 0), TOOL_TIERS.size() - 1)
+		return "tool%d" % tool_m(tool_tier() + (1 if (tool_level + 1) % 5 == 0 else 0))
 	if kind == "weapon":
 		return str(WEAPONS[mini(weapon_level, WEAPONS.size() - 1)].model).to_lower()
 	if kind.begins_with("helfer"):
@@ -4342,11 +4387,9 @@ func _update_hud() -> void:
 		xp_label.text = str(lv + 1)
 		xp_bar.max_value = xp_need(lv)
 		xp_bar.value = float(prog.get("xp", 0.0))
-	var t := "%d / %d Holz, Wert %s\n" % [carry.get(me, 0), bag_cap(), fmt(float(carry_val.get(me, 0.0)) * mill_mult() * money_mult())]
-	t += "%s  (Schaden %s)\n" % [tool_name(), fmt(tool_dmg() * (2.0 if has_buff("power") else 1.0))]
-	t += "Zone %d/%d: %s\n%s" % [unlocked_zone, MAX_ZONE, ZONES[unlocked_zone].name, _clock()]
-	if helper_income() > 0.0:
-		t += "\nHelfer: +%s Geld/s" % fmt(helper_income())
+	# Update 84: links oben nur noch Geld, Rucksack, Level und aktive Boni. Zone + Uhr stehen klein oben rechts.
+	bag_lbl.text = "%d/%d" % [carry.get(me, 0), bag_cap()] + ("  ·  %s" % fmt(float(carry_val.get(me, 0.0)) * mill_mult() * money_mult()) if int(carry.get(me, 0)) > 0 else "")
+	var t := ""
 	var bonus := []
 	if is_night():
 		bonus.append("Nachtschicht +50%")
@@ -4356,10 +4399,13 @@ func _update_hud() -> void:
 		if has_buff(b):
 			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte", "brot": "Berthas Brot", "tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung"}.get(b, b))
 	if not bonus.is_empty():
-		t += "\n" + ", ".join(bonus)
+		t = ", ".join(bonus)
 	hud.text = t
+	hud.visible = false  # Update 84: Boni zeigt hud2.gd als Symbole
 	_update_goal()
-	var info := "%d Spieler" % players_node.get_child_count()
+	var info := "Zone %d · %s · %s" % [unlocked_zone, ZONES[unlocked_zone].name, _clock()]
+	if players_node.get_child_count() > 1:
+		info += "   ·   %d Spieler" % players_node.get_child_count()
 	if cfg.show_fps:
 		info += "   ·   %d FPS" % Engine.get_frames_per_second()
 	info_label.text = info
@@ -4417,7 +4463,6 @@ func _update_goal() -> void:
 			"Tipp: Die Crew ist voll? An der Tafel vom Helfer-Markt kannst du entlassen oder einen Platz dazukaufen.",
 			"Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Was wäre in den anderen gewesen?",
 			"Tipp: Nach einer neuen Axt-Stufe zeigt der erste Schlag, wie viel stärker du geworden bist (Probeschlag).",
-			"Tipp: Über jedem Laden schwebt das nächste Angebot. Leuchtet es golden, kannst du es dir leisten!",
 			"Tipp: Suedlich vom Camp steht die Gluecks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Huetchen, Hoch oder Tief.",
 			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
@@ -4463,8 +4508,10 @@ func _update_goal() -> void:
 				"Tipp: Einfach zum Baum laufen, das Hacken geht von allein. Mit [Benutzen] redest du mit Leuten und öffnest Sachen.",
 				"Tipp: Am Handy arbeiten deine Helfer auch weiter, wenn das Spiel zu ist (halbe Rate).",
 				"Tipp: 5 Runden in Folge geschafft? Dann gibt es ein Juwel obendrauf!"] + tips.filter(func(x): return not ("[" in x or "F1" in x or "Maus" in x or "Esc" in x))
-		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
+		# Update 84 (Adrian: unuebersichtlich): wechselnde Tipps nur kurz einmal pro Minute statt dauernd
+		tip = tips[int(Time.get_ticks_msec() / 60000) % tips.size()] if int(Time.get_ticks_msec() / 1000) % 60 < 8 else ""
 	goal_tip.text = tip
+	goal_tip.visible = tip != ""
 
 
 func _clock() -> String:
@@ -5897,7 +5944,7 @@ func req_buy(kind: String) -> void:
 		gh.zone_moment.rpc(unlocked_zone)
 		gh.karten_start()
 	if kind == "tool":  # Update 39: Hand-Animation am Amboss fuer den Kaeufer
-		craft_anim.rpc_id(sender, "Tool%d" % tool_tier(), "%s Stufe %d" % [TOOL_TIERS[tool_tier()].name, tool_level + 1], "schmieden")
+		craft_anim.rpc_id(sender, "Tool%d" % tool_m(tool_tier()), "%s Stufe %d" % [TOOL_TIERS[tool_tier()].name, tool_level + 1], "schmieden")
 	elif kind == "weapon":
 		craft_anim.rpc_id(sender, str(WEAPONS[weapon_level - 1].model), "NEU: " + str(WEAPONS[weapon_level - 1].name), "schmieden")
 	if kind == "zone":
@@ -11975,18 +12022,18 @@ func _build_hotbar() -> void:
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 6)
 	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	bar.offset_top = -86
+	bar.offset_top = -70
 	bar.offset_bottom = -10
-	bar.offset_left = -200
-	bar.offset_right = 200
+	bar.offset_left = -170
+	bar.offset_right = 170
 	bar.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(bar)
 	hotbar_slots.clear()
 	for i in HOTBAR.size():
 		var pc := PanelContainer.new()
-		pc.add_theme_stylebox_override("panel", ui_sb("hud", Vector4(24, 24, 24, 24), Vector4(8, 8, 8, 8)))
-		pc.custom_minimum_size = Vector2(72, 72)
+		pc.add_theme_stylebox_override("panel", hud_sb(6))
+		pc.custom_minimum_size = Vector2(56, 56)
 		pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pc.tooltip_text = ITEMS[HOTBAR[i]].name
 		bar.add_child(pc)
@@ -12034,7 +12081,8 @@ func _update_hotbar() -> void:
 		var sl: Dictionary = hotbar_slots[i]
 		var n: int = my_inv.get(it, 0)
 		sl.count.text = "x%d" % n if n > 0 else ""
-		sl.icon.modulate = Color.WHITE if n > 0 else Color(0.35, 0.35, 0.35, 0.7)
+		sl.icon.modulate = Color.WHITE
+		sl.panel.visible = n > 0 or sl.timer.visible  # Update 84: leere Felder verschwinden
 		var left := 0.0
 		if buff_of.has(it):
 			left = maxf(0.0, (float(my_buffs.get(buff_of[it], 0)) - Time.get_ticks_msec()) / 1000.0) / (full[it] * (1.0 + 0.15 * u("fruchtzeit")))
@@ -12042,6 +12090,7 @@ func _update_hotbar() -> void:
 			left = double_until / 60.0
 		sl.timer.value = clampf(left, 0.0, 1.0)
 		sl.timer.visible = left > 0.0
+		sl.panel.visible = n > 0 or left > 0.0
 
 
 func _hotbar_input(event: InputEvent) -> bool:
@@ -12260,7 +12309,7 @@ func _fill_werte() -> void:
 	ac.custom_minimum_size = Vector2(620, 0)
 	var ar := _row(ac)
 	var ai := TextureRect.new()
-	ai.texture = icon_tex("tool%d" % tool_tier())
+	ai.texture = icon_tex("tool%d" % tool_m(tool_tier()))
 	ai.custom_minimum_size = Vector2(56, 56)
 	ai.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	ai.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -12339,7 +12388,7 @@ func req_sharpen() -> void:
 		buffs[sender] = {}
 	buffs[sender]["scharf"] = Time.get_ticks_msec() / 1000.0 + 300.0
 	_send_inv(sender)
-	craft_anim.rpc_id(sender, "Tool%d" % tool_tier(), "Frisch geschärft!", "schleifen")
+	craft_anim.rpc_id(sender, "Tool%d" % tool_m(tool_tier()), "Frisch geschärft!", "schleifen")
 	_send_team(0, "%s hat die Axt geschärft: +25 %% Schaden für 5 Minuten!" % _pname(sender))
 
 
@@ -12895,7 +12944,7 @@ const TUT := [
 	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
 	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab].", "", "inv"],
 	["Am Helfer-Markt warten drei Bewerber auf Arbeit.  Jeder hat eine Eigenschaft: flink, stark, fleißig oder Träumer.  Geh zu einem hin und stell ihn mit [E] ein.  Die Glocke holt neue Bewerber, ein goldener startet schon mit Level 3!", "huette", "wait"],
-	["Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
+	["Rechts oben stehen immer deine nächsten Aufgaben, der grüne Pfeil im Kompass zeigt dir den Weg.  Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
 	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
 	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und südlich vom Camp wartet die Glücks-Halle mit Automaten!", "", "wait"],
 	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Wenn die Band spielt, leuchtet vorne an der Bühne ein Platz: draufstellen, [E] und mit [Linksklick] mitspielen!", "", "wait"],
@@ -15040,16 +15089,16 @@ func _build_ability_bar() -> void:
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 6)
 	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	bar.offset_top = -86
+	bar.offset_top = -70
 	bar.offset_bottom = -10
-	bar.offset_left = 215
-	bar.offset_right = 455
+	bar.offset_left = 180
+	bar.offset_right = 420
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(bar)
 	for k in ABILITIES:
 		var pc := PanelContainer.new()
-		pc.add_theme_stylebox_override("panel", ui_sb("hud", Vector4(24, 24, 24, 24), Vector4(8, 8, 8, 8)))
-		pc.custom_minimum_size = Vector2(72, 72)
+		pc.add_theme_stylebox_override("panel", hud_sb(6))
+		pc.custom_minimum_size = Vector2(56, 56)
 		pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		bar.add_child(pc)
 		var ic := TextureRect.new()
@@ -15265,10 +15314,10 @@ func _erf_tick(delta: float) -> void:
 func _build_compass() -> void:
 	compass = Control.new()
 	compass.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	compass.offset_left = -240
-	compass.offset_right = 240
-	compass.offset_top = 116
-	compass.offset_bottom = 144
+	compass.offset_left = -220
+	compass.offset_right = 220
+	compass.offset_top = 10
+	compass.offset_bottom = 34
 	compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	compass.draw.connect(_draw_compass)
 	ui_root.add_child(compass)
@@ -15292,8 +15341,7 @@ func _draw_compass() -> void:
 		return
 	var w := compass.size.x
 	var h := compass.size.y
-	compass.draw_rect(Rect2(0, 0, w, h), Color(0.14, 0.09, 0.05, 0.78))
-	compass.draw_rect(Rect2(0, 0, w, h), Color(0.62, 0.42, 0.22), false, 2.0)
+	compass.draw_style_box(hud_sb(), Rect2(0, 0, w, h))  # Update 84: schlicht
 	var yaw: float = local_player.yaw
 	for i in 16:
 		var x := _compass_x(-i * PI / 8.0, yaw, w)
@@ -15320,6 +15368,8 @@ func _draw_compass() -> void:
 	for p in players_node.get_children():
 		if p != local_player:
 			marks.append([p.global_position, p.player_name, Color(0.5, 0.8, 1)])
+	if hud2 and hud2.ziel != Vector3.INF:  # Update 84: Ziel der obersten Aufgabe, immer mit Namen
+		marks.append([hud2.ziel, "▼ " + hud2.ziel_name, Color(0.5, 1.0, 0.4), true])
 	for m in marks:
 		var d: Vector3 = m[0] - me
 		if Vector2(d.x, d.z).length() < 6.0:
@@ -15328,7 +15378,10 @@ func _draw_compass() -> void:
 		if x >= 0.0:
 			var mc: Color = m[2]
 			compass.draw_circle(Vector2(x, 4), 3.0, Color(mc, 0.75))  # Update 73: dezenter, Name nur wenn man fast hinschaut
-			if absf(x - w * 0.5) < w * 0.18:
+			if m.size() > 3:
+				compass.draw_circle(Vector2(x, h * 0.5), 6.0, Color(mc, 0.9))
+				_compass_text(x, h + 15, m[1], mc, 14)
+			elif absf(x - w * 0.5) < w * 0.18:
 				_compass_text(x, h + 15, m[1], Color(mc, 0.85), 12)
 	compass.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 5), Color.WHITE, 2.0)
 
@@ -16893,7 +16946,7 @@ func req_rune(k: String) -> void:
 	_send_team(0, "%s hat die %s auf Stufe %d geschmiedet! %s" % [_pname(sender), RUNES[k].name, l + 1, rune_text(k, l + 1)])
 	buy_fx.rpc("rune")
 	rune_fx.rpc(k)
-	craft_anim.rpc_id(sender, "Tool%d" % tool_tier(), "%s Stufe %d" % [RUNES[k].name, l + 1], "schmieden")
+	craft_anim.rpc_id(sender, "Tool%d" % tool_m(tool_tier()), "%s Stufe %d" % [RUNES[k].name, l + 1], "schmieden")
 
 
 @rpc("authority", "call_local", "reliable")
@@ -17064,7 +17117,7 @@ func throw_fx(peer: int, target: Vector3, out: Vector3) -> void:
 	if p == null or DisplayServer.get_name() == "headless":
 		return
 	var axe := MeshInstance3D.new()
-	axe.mesh = glb_mesh("res://models/werkzeug.glb", "Tool%d" % tool_tier())
+	axe.mesh = glb_mesh("res://models/werkzeug.glb", "Tool%d" % tool_m(tool_tier()))
 	axe.material_overlay = rune_overlay(rune_glow())
 	axe.scale = Vector3.ONE * 1.6
 	add_child(axe)

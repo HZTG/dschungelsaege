@@ -34,14 +34,17 @@ func _process(delta: float) -> void:
 			if Time.get_unix_time_from_system() - float(main.prog.get("bew_t", 0.0)) > NEU_ALLE:
 				roll()
 				main.sync_prog.rpc(main.prog)
-	var key := str(main.prog.get("bew", [])) + str(main.station_nodes.has("huette"))
+	var stn = main.station_nodes.get("huette")
+	var key := str(main.prog.get("bew", [])) + (str(stn.global_position.round()) if stn else "-")  # Update 84: auch neu aufstellen, wenn der Stand verschoben wurde
 	if key != bew_key:
 		bew_key = key
 		_bauen()
 	for i in figs.size():
 		var f: Node3D = figs[i][0]
-		f.position.y = absf(sin(t * 2.2 + i)) * 0.08
-		f.rotation.y = sin(t * 0.7 + i * 2.0) * 0.25 + float(figs[i][2])
+		var nah: bool = main.local_player != null and main._flat(main.local_player.global_position).distance_to(main._flat(f.global_position)) < 1.9
+		# Update 84: wer vor einem Bewerber steht, sieht ihn winken und huepfen, dann weiss man, wen [E] einstellt
+		f.position.y = absf(sin(t * (6.0 if nah else 2.2) + i)) * (0.25 if nah else 0.08)
+		f.rotation.y = (sin(t * 5.0) * 0.4 if nah else sin(t * 0.7 + i * 2.0) * 0.25) + float(figs[i][2])
 
 
 ## Host: alte Spielstaende (Helfer-Stufen) werden zur Crew. Mehr als 8 gibt es nicht, der Rest wird erstattet.
@@ -208,7 +211,8 @@ func _bauen() -> void:
 	var bew: Array = main.prog.get("bew", [])
 	for i in bew.size():
 		var c: Dictionary = bew[i]
-		var p: Vector3 = o + vor * 4.2 + seite * (float(i) - 1.0) * 2.3
+		# Update 84 (Adrian: "steht nicht ordentlich"): Bewerber in einer Reihe NEBEN dem Stand statt davor
+		var p: Vector3 = o + vor * (3.4 - absf(float(i) - 1.0) * 0.5) + seite * (float(i) - 1.0) * 2.2
 		var root := Node3D.new()
 		main.add_child(root)
 		root.global_position = p
@@ -222,9 +226,9 @@ func _bauen() -> void:
 		fh.add_child(f)
 		var yaw := atan2(-vor.x, -vor.z)
 		var tr: Dictionary = main.HW_TRAITS.get(str(c.tr), {"name": "?", "desc": ""})
-		var lb: Label3D = main._label("%s%s\n%s\n%s\n%s" % ["★ " if gold else "", c.n, main.HELPERS[int(c.k)].name, tr.name, main.fmt(preis(c))], Vector3(0, 2.9, 0), root, 40)
+		var lb: Label3D = main._label("%s%s\n%s" % ["★ " if gold else "", c.n, main.fmt(preis(c))], Vector3(0, 2.4, 0), root, 44)
 		lb.modulate = Color(1, 0.85, 0.3) if gold else Color(1, 1, 1)
-		lb.visibility_range_end = 22.0
+		lb.visibility_range_end = 16.0
 		figs.append([f, lb, yaw])
 		if gold:
 			var l := OmniLight3D.new()
@@ -234,7 +238,7 @@ func _bauen() -> void:
 			l.position = Vector3(0, 1.5, 0)
 			root.add_child(l)
 	# Glocke: neue Bewerber
-	var gp: Vector3 = o + vor * 2.6 + seite * 3.6
+	var gp: Vector3 = o + vor * 1.2 + seite * 2.6
 	var g := Node3D.new()
 	main.add_child(g)
 	g.global_position = gp
