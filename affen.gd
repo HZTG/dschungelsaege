@@ -107,11 +107,16 @@ func req_einsatz(tool: String, ziel: Vector3, affe: int) -> void:
 			for i in main.monkeys.size():
 				if main._flat(main.monkeys[i].pos).distance_to(main._flat(von)) < TOPF_R and verscheuchen(i, von, "ohren"):
 					n += 1
+			var n2: int = main.stoerer.einsatz("topf", von, ziel) if main.stoerer else 0  # C7: Ferkel, Tukane, Bande
 			if n > 0:
 				main._tell(s, "KLONG! %d %s hält sich die Ohren zu." % [n, "Affe" if n == 1 else "Affen"])
+			elif n2 > 0:
+				main._tell(s, "KLONG! %d Störenfried%s verscheucht." % [n2, "" if n2 == 1 else "e"])
 		"spritze":
 			if affe >= 0 and affe < main.monkeys.size() and main._flat(main.monkeys[affe].pos).distance_to(main._flat(von)) < SPRITZE_R + 3.0:
 				verscheuchen(affe, von, "nass")
+			elif main.stoerer:
+				main.stoerer.einsatz("spritze", von, ziel)  # C7: Ferkel, Tukane, Bande
 		"koeder":
 			if main._flat(ziel).distance_to(main._flat(von)) > 8.0:
 				ziel = von

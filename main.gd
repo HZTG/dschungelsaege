@@ -301,6 +301,9 @@ var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyr
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
 var kurs: Node  # Update 110: kurs.gd (Holz-Kurs-Tafel, Tagesangebot, Ausrufer)
 var affen: Node  # Update 110: affen.gd (Affen-Stand: Lärm-Topf, Spritze, Köder; witzige Treffer)
+var stoerer: Node  # C7: stoerer.gd (Ferkel, Tukane, Affen-Bande)
+var totems: Node  # C7: totems.gd (Totem-Plätze mit Wirkung im Umkreis)
+var spiel: Node  # C7: spiel.gd (Glücksrad, Auktion mit Tieren, Holzfäller-Würfel)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -1149,6 +1152,12 @@ func _build_world() -> void:
 	affen.name = "AffenLogik"
 	affen.main = self
 	add_child(affen)
+	for c7 in [["stoerer", "res://stoerer.gd"], ["totems", "res://totems.gd"], ["spiel", "res://spiel.gd"]]:  # C7
+		var c7n: Node = load(c7[1]).new()
+		c7n.name = c7[0].capitalize() + "Logik"
+		c7n.main = self
+		set(c7[0], c7n)
+		add_child(c7n)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1258,6 +1267,9 @@ func _build_world() -> void:
 	holzhof.bauen()
 	kurs.bauen()  # Update 110
 	affen.bauen()
+	stoerer.bauen()  # C7
+	totems.bauen()
+	spiel.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -4802,6 +4814,12 @@ func _update_goal() -> void:
 			"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
 			"Tipp: Am Affen-Stand neben der Schmiede gibt es Lärm-Topf, Bambus-Spritze und Bananen-Köder. Taste N nimmt sie in die Hand, Rechtsklick benutzt sie.",
 			"Tipp: Ein Bananen-Köder lockt die Affen weg vom Holz. Wer gerade Holz geklaut hat, lässt es für die Bananen fallen!",
+			"Tipp: Rollt ein Ferkel deinen Stamm davon oder pickt ein Tukan Späne vom Rucksack? Lärm-Topf, Spritze oder Bananen-Köder vom Affen-Stand helfen!",
+			"Tipp: Ist der Affen-König beleidigt, schickt er seine Bande. Sie tanzt um dich herum und jongliert dein Holz. Tribut bringen oder mit dem Lärm-Topf verscheuchen!",
+			"Tipp: Im Wald stehen Totem-Plätze. Schau den Stamm an und schnitz mit [E] ein Totem: Wachstum, Glück oder Affen-Abwehr wirkt im leuchtenden Ring.",
+			"Tipp: Totems brauchen Opfergaben! Schau die Schale an und leg mit [E] Bananen, Kokos, Melonen oder Goldfrüchte hinein.",
+			"Tipp: Das Glücksrad dreht jeder Spieler einmal am Tag gratis. Und in der Glücks-Halle würfelt Willi mit dir, die erste Runde am Tag kostet nichts!",
+			"Tipp: Bei der Holz-Auktion bieten Affe, Papagei, Faultier und Tukan. Je mehr Schilder hochgehen, desto mehr Geld!",
 			"Tipp: Die Holz-Kurs-Tafel vor dem Holzhof zeigt, welche Holzsorte gerade viel bringt. Das Tagesangebot gibt jeden Morgen +25 % auf eine Sorte.",
 			"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
 			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
@@ -4942,6 +4960,12 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = affen.target(local_player.global_position) if affen else []  # Update 110: Affen-Stand
+	if not h2.is_empty():
+		return h2
+	h2 = totems.target(local_player.global_position) if totems else []  # C7: Totem schnitzen / opfern
+	if not h2.is_empty():
+		return h2
+	h2 = spiel.target(local_player.global_position) if spiel else []  # C7: Holzfäller-Würfel
 	if not h2.is_empty():
 		return h2
 	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
@@ -5085,7 +5109,7 @@ func _interact_prompt() -> String:
 		"rad":
 			if unlocked_zone < 2:
 				return "Glücksrad: ab Zone 2"
-			return "[E] Glücksrad drehen (kostet %s)" % fmt(spin_cost())
+			return spiel.rad_prompt() if spiel else "[E] Glücksrad drehen (kostet %s)" % fmt(spin_cost())  # C7: Gratis-Dreh
 		"weg":
 			var wz := unlocked_zone + 1
 			if waechter.blockiert(wz):
@@ -5175,6 +5199,10 @@ func _interact_prompt() -> String:
 			return holzhof.prompt(t)
 		"affen":
 			return affen.prompt(t)
+		"totem":
+			return totems.prompt(t)
+		"spiel":
+			return spiel.prompt(t)
 		"meinbaum":
 			return meinbaum.prompt(t)
 		"hwt":
@@ -5296,6 +5324,10 @@ func _interact() -> void:
 			holzhof.use(t)
 		"affen":
 			affen.use(t)
+		"totem":
+			totems.use(t)
+		"spiel":
+			spiel.use(t)
 		"meinbaum":
 			meinbaum.use(t)
 		"hwt":
@@ -5877,7 +5909,7 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 	for i in n:
 		var f: float = (i + 1.0) / (n + 1.0)
 		var v := val
-		if randf() < 0.01 * u("glueck"):  # Gluecks-Buendel: dieser Stamm ist 10x wert
+		if randf() < 0.01 * u("glueck") + (totems.glueck(tp) if totems else 0.0):  # Gluecks-Buendel: dieser Stamm ist 10x wert (C7: + Glücks-Totem)
 			v *= 10.0
 			lucky_fx.rpc(tp + dir * (h * f))
 		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", v, tree_zone(idx) if t_zone[idx] > MAX_ZONE else t_zone[idx])
@@ -5898,6 +5930,8 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 		_server_spawn_drop(tp + dir * h * 0.9, "kokos", 0)
 	elif roll < 0.2:
 		_server_spawn_drop(tp + dir * h * 0.9, "melone", 0)
+	if totems and t_zone[idx] > 0 and t_zone[idx] <= MAX_ZONE:
+		totems.baum_gefaellt(idx, tp)  # C7: im Umkreis eines Wachstums-Totems wächst der Baum nach
 	if t_zone[idx] == 0 or t_zone[idx] > MAX_ZONE:  # nur der Ewige Hain und die Inseln wachsen nach
 		await get_tree().create_timer(40.0 if t_zone[idx] == 0 else INSEL_REGROW).timeout
 		if in_game and t_state[idx] == 1:
@@ -6523,9 +6557,6 @@ func req_auction() -> void:
 	var val: float = float(carry_val.get(sender, 0.0)) * mill_mult()
 	_set_carry_list(sender, [])
 	notify.rpc("Auktion: %s bietet %d Holz an... wer bietet mehr?" % [pname, n])
-	await get_tree().create_timer(6.0).timeout
-	if not in_game:
-		return
 	var mults := [0.2, 0.5, 0.8, 1.0, 1.3, 1.7, 2.5, 4.0]  # v29: im Schnitt nur noch knapp ueber Saegewerk
 	var weights := [10, 15, 20, 20, 15, 10, 7, 3]
 	var r := randi() % 100
@@ -6535,6 +6566,11 @@ func req_auction() -> void:
 		if r < 0:
 			mult = mults[i]
 			break
+	if spiel:
+		spiel.auktion_start(n, val, mult)  # C7: Tiere bieten, Tafel zählt hoch, Hammer
+	await get_tree().create_timer(6.0).timeout
+	if not in_game:
+		return
 	money += val * mult
 	if stats.has(pname):
 		stats[pname]["holz"] = stats[pname].get("holz", 0) + n
@@ -6550,22 +6586,29 @@ func req_spin() -> void:
 	var cost := spin_cost()
 	if p == null or _flat(p.global_position).distance_to(_flat(station_pos.rad)) > 9.0 or wheel.has_meta("spinning"):
 		return
-	if money < cost:
+	var gratis: bool = spiel != null and spiel.gratis(sender, "rad")  # C7: einmal am Tag gratis
+	if money < cost and not gratis:
 		_tell(sender, "Nicht genug Geld zum Drehen.")
 		return
 	var pname: String = p.player_name
-	money -= cost
+	if gratis:
+		spiel.gratis_weg(sender, "rad")
+	else:
+		money -= cost
 	_send_team(0, "")
 	wheel.set_meta("spinning", true)
 	var r := randf()  # Update 89: Ergebnis vorher auslosen, damit Klang und Konfetti dazu passen
-	spin_wheel.rpc(r >= 0.5)
+	if spiel:
+		spiel.rad_dreh.rpc(spiel.rad_feld(r))  # C7: echtes Rad bleibt auf dem Gewinn-Feld stehen
+	else:
+		spin_wheel.rpc(r >= 0.5)
 	await get_tree().create_timer(3.2).timeout
 	if not in_game:
 		return
 	wheel.remove_meta("spinning")
 	var msg := ""
 	if r < 0.5:  # v29: im Schnitt verliert man jetzt (vorher +55 % pro Dreh = unendlich Geld)
-		msg = "Niete! Das Rad hat %s gefressen." % fmt(cost)
+		msg = "Niete! Das Rad hat %s gefressen." % fmt(cost) if not gratis else "Niete beim Gratis-Dreh. Morgen gibt es den nächsten!"
 	elif r < 0.7:
 		money += cost * 2.0
 		msg = "Doppelt! +%s" % fmt(cost * 2.0)
@@ -6737,7 +6780,7 @@ func _monkey_step(i: int, dt: float) -> void:
 				var best := 0
 				var best_d := 16.0
 				for pl in players_node.get_children():
-					if int(carry.get(pl.peer_id, 0)) <= 0 or _srv_buff(pl.peer_id, "monkey"):
+					if int(carry.get(pl.peer_id, 0)) <= 0 or _srv_buff(pl.peer_id, "monkey") or (totems and totems.abwehr(pl.global_position)):  # C7: Abwehr-Totem
 						continue
 					var d: float = _flat(pl.global_position).distance_to(m.pos)
 					if d < best_d and zone_at(pl.global_position) == m.zone:
@@ -9508,6 +9551,8 @@ func _selftest() -> void:
 		me.position = station_pos.rad + Vector3(0, 0.5, 2)
 		await get_tree().create_timer(0.2).timeout
 		money = maxf(money, spin_cost() * 3.0)
+		if spiel:
+			spiel.gratis_weg(1, "rad")  # C7: der Gratis-Dreh des Tages ist schon weg
 		var before := money
 		req_spin()
 		if money >= before:
@@ -9643,6 +9688,10 @@ func _selftest() -> void:
 		if affen and kurs:  # Update 110: Affen-Sachen (Kauf, Topf, Spritze, Köder, Treffer) und Holz-Kurs (Tagesangebot, ruhige Preise)
 			fails.append_array(affen.selbsttest())
 			fails.append_array(kurs.selbsttest())
+		if stoerer and totems and spiel:  # C7: Störenfriede, Totems, Glücksrad/Würfel/Auktion
+			fails.append_array(stoerer.selbsttest())
+			fails.append_array(totems.selbsttest())
+			fails.append_array(spiel.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -10553,6 +10602,17 @@ func _shot() -> void:
 		affen.posen()
 	if "--u110check" in args and affen:
 		await affen.check()
+	if "--u126" in args and local_player and stoerer:  # C7: Kontrollbilder Störenfriede, Totems, Glücksrad, Auktion, Würfeltisch
+		stoerer.posen()
+		totems.posen()
+		spiel.posen()
+	if "--u126check" in args and totems:
+		await get_tree().create_timer(11.0).timeout
+		for z in totems.pruef() + spiel.pruef():
+			print("U126CHECK ", z[0], " ", z[1].get_path(), " ", z[1].global_position)
+		for i in totems.pos.size():
+			print("U126CHECK totem ", i, " ", totems.pos[i], " zone ", zone_at(totems.pos[i]), " pfad ", _on_trail(totems.pos[i], 3.0))
+		print("U126CHECK fertig")
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():
@@ -18974,6 +19034,8 @@ func _clear_koenig() -> void:
 	ids.append_array(_clear_ids(halle.POS, 13.0))  # Update 55: Platz fuer die Gluecks-Halle
 	for z in werkstatt.PUZ_ZONES:  # Update 59: Puzzle-Truhen frei halten
 		ids.append_array(_clear_ids(werkstatt.puz_pos(z), 2.5))
+	for sp in totems.clear_spots():  # C7: Totem-Plätze
+		ids.append_array(_clear_ids(sp[0], sp[1]))
 	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots() + geschichten.clear_spots() + minen2.clear_spots() + feste.clear_spots() + waechter.clear_spots() + wz2.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
 		ids.append_array(_clear_ids(sp[0], sp[1]))
 	for i in ids:
