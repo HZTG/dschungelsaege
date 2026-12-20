@@ -322,6 +322,9 @@ var stoerer: Node  # C7: stoerer.gd (Ferkel, Tukane, Affen-Bande)
 var totems: Node  # C7: totems.gd (Totem-Plätze mit Wirkung im Umkreis)
 var spiel: Node  # C7: spiel.gd (Glücksrad, Auktion mit Tieren, Holzfäller-Würfel)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
+var guete: Node  # Update 121: guete.gd (Holz-Qualität rissig/normal/schön/prächtig)
+var haus: Node  # Update 121: haus.gd (eigenes Holzfäller-Haus pro Spieler am Camp-Rand)
+var forst: Node  # Update 121: forst.gd (eigener Forst neben dem Haus: pflanzen, gießen, fällen)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
 var stationen: Node  # Update 95: stationen.gd (Stationen einzeln ausbauen, Upgrade-Bretter mit Plaketten)
@@ -1222,6 +1225,12 @@ func _build_world() -> void:
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
 	add_child(werkbank2)
+	for nm in ["guete", "haus", "forst"]:  # Update 121
+		var mo: Node = load("res://%s.gd" % nm).new()
+		mo.name = nm.capitalize() + "Logik"
+		mo.main = self
+		add_child(mo)
+		set(nm, mo)
 	meinbaum = preload("res://meinbaum.gd").new()
 	meinbaum.name = "MeinBaum"
 	meinbaum.main = self
@@ -1329,6 +1338,7 @@ func _build_world() -> void:
 	meinbaum.bauen()
 	regal.bauen()
 	holzhof.bauen()
+	haus.bauen()  # Update 121 (Forst baut sich ins Grundstück mit)
 	kurs.bauen()  # Update 110
 	affen.bauen()
 	koehlerei.bauen()  # Update 113
@@ -4887,6 +4897,11 @@ func _update_goal() -> void:
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
+			"Tipp: Am Camp-Rand hat jeder sein eigenes Grundstück. Lade Stämme am Holzstapel ab und bau am Schild dein Haus aus: Zelt, Hütte, Blockhaus.",
+			"Tipp: Möbel im eigenen Haus (Bett, Ofen, Axt-Wand, Trophäen) baust du aus deinem Holz. Jeder Komfort-Punkt gibt +1 % Geld beim Verkaufen.",
+			"Tipp: Holz hat Güte: rissig, normal, schön, prächtig. Scharfe Axt, Schläge im Takt und alte Bäume geben schöneres Holz, das mehr bringt.",
+			"Tipp: In deinem Forst neben dem Haus pflanzt du Setzlinge. Sie wachsen nur, wenn die Erde nass ist: Kanne am Wasserfass füllen und gießen!",
+			"Tipp: Ein Prachtbaum aus dem eigenen Forst gibt das beste Holz. Ein Zaun lässt die Bäume 50 % schneller wachsen.",
 			"Tipp: Im Holzhof neben der Sägemühle kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm ...), gibt es bis +30 % Vielfalt-Bonus.",
 			"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
 			"Tipp: Am Affen-Stand neben der Schmiede gibt es Lärm-Topf, Bambus-Spritze und Bananen-Köder. Taste N nimmt sie in die Hand, Rechtsklick benutzt sie.",
@@ -5092,6 +5107,11 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = spiel.target(local_player.global_position) if spiel else []  # C7: Holzfäller-Würfel
+	if not h2.is_empty():
+		return h2
+	h2 = haus.target(local_player.global_position) if haus else []  # Update 121: eigenes Haus (Stapel, Bauschild, Möbel)
+	if h2.is_empty() and forst:
+		h2 = forst.target(local_player.global_position)  # Update 121: eigener Forst (pflanzen, gießen, Zaun)
 	if not h2.is_empty():
 		return h2
 	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
@@ -5346,6 +5366,10 @@ func _interact_prompt() -> String:
 			return totems.prompt(t)
 		"spiel":
 			return spiel.prompt(t)
+		"haus":
+			return haus.prompt(t)
+		"forst":
+			return forst.prompt(t)
 		"meinbaum":
 			return meinbaum.prompt(t)
 		"hwt":
@@ -5487,6 +5511,10 @@ func _interact() -> void:
 			totems.use(t)
 		"spiel":
 			spiel.use(t)
+		"haus":
+			haus.use(t)
+		"forst":
+			forst.use(t)
 		"meinbaum":
 			meinbaum.use(t)
 		"hwt":
@@ -5780,13 +5808,17 @@ func _on_peer_connected(id: int) -> void:
 	var pos := PackedVector3Array()
 	var types := PackedStringArray()
 	var zs := PackedByteArray()
+	var qs := PackedByteArray()
 	for did in drops:
 		ids.append(did)
 		pos.append(drops[did].node.position)
 		types.append(drops[did].type)
 		zs.append(clampi(int(drop_zone.get(did, 0)), 0, 255))
-	sync_drops.rpc_id(id, ids, pos, types, zs)
+		qs.append(int(guete.drop_q.get(did, 1)))
+	sync_drops.rpc_id(id, ids, pos, types, zs, qs)
 	sync_carry.rpc_id(id, carry, carry_val)
+	for pr in guete.carry_q:  # Update 121: Güte der Stämme auf dem Rücken
+		guete.set_carry_q.rpc_id(id, pr, guete.carry_q[pr])
 	if foerder:
 		foerder.sync_neu(id)
 	if holz2:
@@ -5806,7 +5838,7 @@ func _on_peer_disconnected(id: int) -> void:
 	var p := _player(id)
 	if multiplayer.is_server() and p:
 		for l in carry_list.get(id, []):  # Holz faellt auf den Boden, nichts geht verloren
-			_server_spawn_drop(p.global_position + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5)), "holz", float(l[1]), int(l[0]))
+			_server_spawn_drop(p.global_position + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5)), "holz", float(l[1]), int(l[0]), int(l[2]) if l.size() > 2 else 1)
 		carry_list.erase(id)
 		carry.erase(id)
 		carry_val.erase(id)
@@ -5971,6 +6003,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
+	guete.schlag("t%d" % idx, perfect)  # Update 121: Takt zählt für die Holz-Güte
 	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * feste.dmg_mult(sender) * dorf.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
 	if handwerk:
 		dmg *= handwerk.saege_mult(sender)  # Update 113: stumpfe Kette, kein Öl, kein Sprit = langsamer
@@ -6077,13 +6110,14 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 		n += 1
 	if t_zone[idx] > 0 and randf() < 0.012 * rune_lvl("schatz"):
 		_server_spawn_drop(tp + dir * 1.5 + Vector3(0, 0, 0.8), "juwel" if randf() < 0.35 else "harz", 0)
+	var gq: Array = guete.wuerfe(chopper, "t%d" % idx, float(t_size[idx]) * 0.25, n, tp + dir * h * 0.5)  # Update 121
 	for i in n:
 		var f: float = (i + 1.0) / (n + 1.0)
 		var v := val
 		if randf() < 0.01 * u("glueck") + (totems.glueck(tp) if totems else 0.0):  # Gluecks-Buendel: dieser Stamm ist 10x wert (C7: + Glücks-Totem)
 			v *= 10.0
 			lucky_fx.rpc(tp + dir * (h * f))
-		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", v, tree_zone(idx) if t_zone[idx] > MAX_ZONE else t_zone[idx])
+		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", v * guete.MULT[gq[i]], tree_zone(idx) if t_zone[idx] > MAX_ZONE else t_zone[idx], gq[i])
 	if t_zone[idx] > 0 and randf() < 0.005 * u("goldnase"):  # Update 51: Muenzregen
 		var gn := val * 20.0
 		money += gn
@@ -6248,7 +6282,7 @@ func squash_player(peer: int) -> void:
 
 # ---------------------------------------------------------------- Holz und Gegenstaende am Boden
 
-func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0) -> void:
+func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0, q := 1) -> void:
 	pos.y = 0.3
 	var id := next_drop_id
 	next_drop_id += 1
@@ -6256,20 +6290,23 @@ func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0) -> vo
 		var old: int = drops.keys().min()
 		drop_val.erase(old)
 		drop_zone.erase(old)
+		guete.drop_q.erase(old)
 		remove_drop.rpc(old)
 	drop_val[id] = val
 	drop_zone[id] = zone
-	spawn_drop.rpc(id, pos, type, zone)
+	if q != 1:
+		guete.drop_q[id] = q  # Update 121
+	spawn_drop.rpc(id, pos, type, zone, q)
 
 
 @rpc("authority", "call_local", "reliable")
-func spawn_drop(id: int, pos: Vector3, type: String, z := 0) -> void:
+func spawn_drop(id: int, pos: Vector3, type: String, z := 0, q := 1) -> void:
 	if drops.has(id) or not (type == "holz" or ITEMS.has(type)):
 		return
 	var mi := MeshInstance3D.new()
 	if type == "holz":
 		mi.mesh = log_mesh
-		mi.material_override = log_mat_z(z if z > 0 else unlocked_zone)
+		mi.material_override = guete.mat(z if z > 0 else unlocked_zone, q)  # Update 121: Güte sieht man am Stamm
 		mi.rotation = Vector3(PI / 2, randf() * TAU, 0)
 		if world_event == "goldregen":  # Update 51: Goldregen-Staemme glaenzen golden
 			mi.material_override = _goldlog_mat()
@@ -6324,10 +6361,10 @@ func remove_drop(id: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func sync_drops(ids: PackedInt32Array, pos: PackedVector3Array, types: PackedStringArray, zs := PackedByteArray()) -> void:
+func sync_drops(ids: PackedInt32Array, pos: PackedVector3Array, types: PackedStringArray, zs := PackedByteArray(), qs := PackedByteArray()) -> void:
 	drops_quiet = true
 	for i in mini(ids.size(), mini(pos.size(), types.size())):
-		spawn_drop(ids[i], pos[i], types[i], zs[i] if i < zs.size() else 0)
+		spawn_drop(ids[i], pos[i], types[i], zs[i] if i < zs.size() else 0, qs[i] if i < qs.size() else 1)
 	drops_quiet = false
 
 
@@ -6362,7 +6399,7 @@ func _server_take(sender: int, id: int) -> void:
 		if n >= bag_cap(sender):
 			return
 		var lst: Array = carry_list.get(sender, [])
-		lst.append([int(drop_zone.get(id, 0)), float(drop_val.get(id, 10.0))])
+		lst.append([int(drop_zone.get(id, 0)), float(drop_val.get(id, 10.0)), int(guete.drop_q.get(id, 1))])  # Update 121: Güte
 		_set_carry_list(sender, lst)
 	elif type == "seite":
 		_found_page(sender)
@@ -6372,6 +6409,7 @@ func _server_take(sender: int, id: int) -> void:
 		book_add("item_" + type)
 	drop_val.erase(id)
 	drop_zone.erase(id)
+	guete.drop_q.erase(id)
 	remove_drop.rpc(id)
 
 
@@ -6542,6 +6580,7 @@ func req_sell() -> void:
 	_stat(sender, "holz", n)
 	prog_event("holz", float(n))
 	_role_xp(sender, "traeger", float(n))
+	guete.verkauft(sender, carry_list.get(sender, []))  # Update 121
 	_set_carry_list(sender, [])
 	if sender == 1:
 		sold_fx(earned)
@@ -6553,7 +6592,7 @@ func req_sell() -> void:
 
 ## Alle Verkaufs-Boni eines Spielers (Muehle, Talente, Buffs, Axt, Begleiter). Auch fuer Schubkarre/Turm/Riesenstamm (Update 92).
 func sell_mult(sender: int) -> float:
-	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult()
+	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() * (haus.komfort_mult(sender) if haus else 1.0)  # Update 121: Komfort
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -8183,6 +8222,7 @@ func _set_carry_list(peer: int, lst: Array) -> void:
 	for l in lst.slice(0, 5):
 		zs.append(clampi(int(l[0]), 0, 255))
 	set_carry.rpc(peer, lst.size(), v, zs)
+	guete.carry_neu(peer, lst)  # Update 121
 
 
 # --- Fabrik bauen (Optik)
@@ -9873,6 +9913,10 @@ func _selftest() -> void:
 			fails.append_array(stoerer.selbsttest())
 			fails.append_array(totems.selbsttest())
 			fails.append_array(spiel.selbsttest())
+		if guete and haus and forst:  # Update 121: Holz-Güte, eigenes Haus, eigener Forst
+			fails.append_array(guete.selbsttest())
+			fails.append_array(haus.selbsttest())
+			fails.append_array(forst.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -10938,6 +10982,11 @@ func _shot() -> void:
 			await get_tree().create_timer(0.8).timeout])
 	if "--u110" in args and local_player and affen and kurs:  # Update 110: Kontrollbilder Affen-Stand, Lärm-Topf, Spritze, Köder, Treffer, Kurs-Tafel
 		affen.posen()
+	if "--u121" in args and local_player and haus and forst:  # Update 121: Kontrollbilder Haus, Möbel, Forst, Holz-Güte
+		haus.posen()
+		forst.posen()
+	if "--u121check" in args and haus:
+		await haus.check()
 	if "--u110check" in args and affen:
 		await affen.check()
 	if "--u114" in args and local_player and campleben:  # Update 114: Kontrollbilder Camp-Leben
@@ -17519,6 +17568,9 @@ func _draw_compass() -> void:
 	var mb = meinbaum.mein_pos() if meinbaum else null
 	if me.x < CAVE_X - 200.0 and mb != null and _flat(me).distance_to(_flat(mb)) < 140.0:
 		marks.append([mb, "Mein Baum", Color(0.6, 0.95, 1.0)])  # Update 102
+	var mh = haus.mein_pos() if haus else null
+	if me.x < CAVE_X - 200.0 and mh != null and _flat(me).distance_to(_flat(mh)) < 140.0:
+		marks.append([mh, "Mein Haus", Color(0.95, 0.8, 0.55)])  # Update 121
 	if me.x < CAVE_X - 200.0 and tbaum and tbaum.node and tbaum.node.visible and _flat(me).distance_to(_flat(tbaum.node.global_position)) < 140.0:
 		marks.append([tbaum.node.global_position, "Talent-Baum", Color(1.0, 0.75, 0.2)])  # Update 101 (Adrian: "wo ist der baum")
 	if me.x < CAVE_X - 200.0 and holzhof and holzhof.node and _flat(me).distance_to(_flat(holzhof.node.global_position)) < 140.0:

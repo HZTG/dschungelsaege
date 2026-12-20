@@ -86,7 +86,8 @@ func _fuellen() -> void:
 		return
 	var alle := _sachen()
 	seite = clampi(seite, 0, maxi(0, (alle.size() - 1) / FAECHER))
-	sig = str(main.my_inv)
+	sig = _sig()
+	_staemme()
 	for i in FAECHER:
 		var idx := seite * FAECHER + i
 		if idx >= alle.size():
@@ -125,6 +126,37 @@ func _fuellen() -> void:
 	if hinweis:
 		var seiten := maxi(1, (alle.size() + FAECHER - 1) / FAECHER)
 		hinweis.text = ("Linksklick: benutzen   ·   Rechtsklick: 1 verkaufen   ·   [Tab] zu" + ("   ·   Mausrad: Seite %d/%d" % [seite + 1, seiten] if seiten > 1 else "")) if not alle.is_empty() else "Dein Rucksack ist leer.   [Tab] zu"
+
+
+## Update 121: Stämme auf dem Rücken liegen quer über dem Rucksack, jeder in seiner Güte (Maserung, Farbe, Glanz)
+const STAMM_MAX := 8
+
+
+func _sig() -> String:
+	var lp = main.local_player
+	return str(main.my_inv) + (str(main.guete.carry_q.get(lp.peer_id, [])) + str(main.carry.get(lp.peer_id, 0)) if lp and main.guete else "")
+
+
+func _staemme() -> void:
+	var lp = main.local_player
+	if lp == null or main.guete == null:
+		return
+	var n: int = mini(int(main.carry.get(lp.peer_id, 0)), STAMM_MAX)
+	var zs: PackedByteArray = main.carry_z.get(lp.peer_id, PackedByteArray())
+	var order := range(n)
+	order.sort_custom(func(a, b): return main.guete.q_von(lp.peer_id, a) > main.guete.q_von(lp.peer_id, b))  # die besten vorn
+	for j in n:
+		var i: int = order[j]
+		var nd := Node3D.new()
+		nd.position = Vector3(-0.35 + (j % 4) * 0.233, 0.3 + (j / 4) * 0.07, 0.42 - (j / 4) * 0.05)
+		sack.add_child(nd)
+		var mi := MeshInstance3D.new()
+		mi.mesh = main.log_mesh
+		mi.material_override = main.guete.mat(zs[i] if i < zs.size() and zs[i] > 0 else main.unlocked_zone, main.guete.q_von(lp.peer_id, i))
+		mi.rotation = Vector3(0, 0.15 * (j % 2), PI / 2)
+		mi.scale = Vector3.ONE * 0.12
+		nd.add_child(mi)
+		plaetze.append({"key": "#stamm", "q": main.guete.q_von(lp.peer_id, i), "node": nd})
 
 
 func _ui_bauen() -> void:
@@ -184,7 +216,7 @@ func _process(delta: float) -> void:
 	if main.overlay_kind != "rucksack3d":
 		zu()
 		return
-	if str(main.my_inv) != sig:
+	if _sig() != sig:
 		_fuellen()
 	var cam: Camera3D = main.local_player.cam
 	var mp := main.get_viewport().get_mouse_position()
@@ -210,6 +242,13 @@ func _karte() -> void:
 	if st == null or hover < 0:
 		return
 	var k: String = plaetze[hover].key
+	if k == "#stamm":
+		var q: int = plaetze[hover].q
+		var je: Array = main.guete.zaehlen(main.local_player.peer_id)
+		var g: Color = main.guete.FARBE[q]
+		st.fremd = [(plaetze[hover].node as Node3D).global_position + main.local_player.cam.global_transform.basis.x * 0.12, main.icon_tex("st_truhe"),
+			"[b]Stamm: [color=#%s]%s[/color][/b]  Preis x%.1f\n%s\nAuf dem Rücken: %d prächtig, %d schön, %d normal, %d rissig\n[color=#6b4a1e]Besser: scharfe Axt, im Takt hauen, alte Bäume.[/color]" % [g.darkened(0.35).to_html(false), main.guete.TITEL[q], main.guete.MULT[q], main.guete.TEXT[q], je[3], je[2], je[1], je[0]]]
+		return
 	var d: Dictionary = main.ITEMS[k]
 	var s := "[b]%s[/b]  x%d" % [d.name, int(main.my_inv.get(k, 0))]
 	if str(d.use) != "":
@@ -231,6 +270,10 @@ func _input(event: InputEvent) -> void:
 			return
 		var k: String = plaetze[hover].key
 		var n: Node3D = plaetze[hover].node
+		if k == "#stamm":  # Update 121: Stämme verkauft man im Holzhof
+			main.notify_local("Stämme verkaufst du im Holzhof oder am Laster.")
+			get_viewport().set_input_as_handled()
+			return
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if str(main.ITEMS[k].use) == "":
 				main.play_sfx("klack", null, -10.0, 0.7)
