@@ -692,11 +692,11 @@ func req_party() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func party(secs: float, who: String) -> void:
+func party(secs: float, who: String, txt := "") -> void:
 	party_left = secs
 	if headless:
 		return
-	main.notify_local("%s hat den geheimen Code eingegeben: PARTY-MODUS!" % who)
+	main.notify_local(txt if txt != "" else "%s hat den geheimen Code eingegeben: PARTY-MODUS!" % who)
 	main.play_fanfare()
 	main.play_sfx("zisch", null, 0.0, 1.0)
 	if not party_lights.is_empty():

@@ -283,6 +283,7 @@ var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
+var feste: Node  # Update 68: feste.gd (Haendler, Feiertage, Axtwerfen, Schnitzen, Boerse)
 var minen2: Node  # Update 67: minen2.gd (Lore, Bruni, Fiete, Grotte, Felsspalten, Bambus)
 var welt2: Node  # Update 66: welt2.gd (Schoenere Welt)
 var menues: Node  # Update 65: menues.gd (Menues mit Gefuehl)
@@ -709,7 +710,7 @@ func mill_price() -> float:
 
 
 func money_mult() -> float:
-	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.3 if world_event == "nebel" else 1.0) * welt2.vollmond_mult() * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing and not juke.auto else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size())  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
+	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.3 if world_event == "nebel" else 1.0) * welt2.vollmond_mult() * feste.money_mult() * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing and not juke.auto else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size())  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
 
 
 func helper_price(i: int) -> float:
@@ -957,6 +958,10 @@ func _build_world() -> void:
 	geschichten.name = "Geschichten"
 	geschichten.main = self
 	add_child(geschichten)
+	feste = preload("res://feste.gd").new()
+	feste.name = "Feste"
+	feste.main = self
+	add_child(feste)
 	minen2 = preload("res://minen2.gd").new()
 	minen2.name = "Minen2"
 	minen2.main = self
@@ -1957,7 +1962,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * feste.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "mega":
 		finale.on_mega_hit(sender)  # Update 61
@@ -2894,7 +2899,7 @@ func _plant_chunk(key: Vector2i) -> void:
 			# Wiese: mehr Blumen und Gras (Faktor d[6]), im Wald normal viele
 			if keep * float(d[6]) > (float(d[6]) if _meadow(pos) else 1.0):
 				continue
-			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6) or (halle and pos.distance_to(halle.POS) < 11.5):
+			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6) or (halle and pos.distance_to(halle.POS) < 11.5) or pos.distance_to(Vector3(40, 0, 310)) < 15.0:
 				continue
 			xs.append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3(sc, sc * hy, sc)), pos + Vector3(0, float(d[4]) * sc, 0)))
 			cs.append(c)
@@ -3954,6 +3959,12 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "sterne":
 		geschichten.fill_sterne()
 		return
+	if overlay_kind == "haendler":
+		feste.fill_haendler()
+		return
+	if overlay_kind == "schnitzen":
+		feste.fill_schnitzen()
+		return
 	if overlay_kind in ["bruni", "fiete"]:
 		minen2.fill(overlay_kind)
 		return
@@ -4265,7 +4276,7 @@ func _update_hud() -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte"}.get(b, b))
 	if not bonus.is_empty():
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
@@ -4351,7 +4362,10 @@ func _update_goal() -> void:
 			"Tipp: Bei einer Sonnenfinsternis wird es kurz Nacht, und der Nachtschicht-Bonus gilt für alle!",
 			"Tipp: In jeder Mine-Etage fährt eine Lore-Achterbahn. Sammel alle 8 leuchtenden Steine für einen Bonus!",
 			"Tipp: Zwerg Bruni (Etage 2) tauscht Erz teurer ein, Fischer Fiete im Insel-Dorf zahlt doppelt für Fische.",
-			"Psst... hinter den Wasserfällen in der Mine liegt eine Grotte mit Schatztruhe. Und auf manchen Lichtungen gibt es enge Felsspalten..."]
+			"Psst... hinter den Wasserfällen in der Mine liegt eine Grotte mit Schatztruhe. Und auf manchen Lichtungen gibt es enge Felsspalten...",
+			"Tipp: Auf dem Festplatz (südöstlich vom Camp) gibt es Axtwerfen, eine Schnitzbank und die Holz-Börse.",
+			"Tipp: Manchmal kommt Händler Mo vorbei (lila im Kompass). Er hat seltene Sachen, aber nur 4 Minuten!",
+			"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld."]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -4411,6 +4425,9 @@ func _interact_target() -> Array:
 	if sloth and pp.distance_to(_flat(sloth.global_position)) < 4.5:
 		return ["fritz"]
 	var it := _insel_target(pp)  # Update 43
+	if not it.is_empty():
+		return it
+	it = feste.target(local_player.global_position)  # Update 68
 	if not it.is_empty():
 		return it
 	it = minen2.target(local_player.global_position)  # Update 67
@@ -4558,6 +4575,8 @@ func _interact_prompt() -> String:
 			return geschichten.prompt(t)
 		"minen2":
 			return minen2.prompt(t)
+		"fest":
+			return feste.prompt(t)
 		"freund":
 			return freunde.prompt(t)
 		"begegnung":
@@ -4633,6 +4652,8 @@ func _interact() -> void:
 			geschichten.use(t)
 		"minen2":
 			minen2.use(t)
+		"fest":
+			feste.use(t)
 		"freund":
 			freunde.use(t)
 		"begegnung":
@@ -5087,7 +5108,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * feste.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
@@ -9066,6 +9087,23 @@ func _selftest() -> void:
 		minen2.req_spalt(0)
 		if unlocked_zone >= 3 and prog.get("spalten", []).size() != sp67 + 1 and not 0 in prog.get("spalten", []):
 			w6f.append("spalt")
+		# Update 68: Axtwurf-Belohnung, Figur, Haendler-Kauf
+		var m68 := money
+		feste.req_wurf(100)
+		if money <= m68 or int(prog.get("axtwurf", {}).get(_pname(1), 0)) < 100:
+			w6f.append("axtwurf")
+		money = maxf(money, feste.sch_preis() * 2.0 + feste.preis(0) * 2.0)
+		var f68: int = prog.get("figuren", []).size()
+		feste.req_figur(1, 3)
+		if prog.get("figuren", []).size() != mini(f68 + 1, feste.FIG_MAX):
+			w6f.append("figur")
+		feste._haendler_kommt()
+		var hi: int = int(prog.haendler.o[0])
+		var hm := money
+		feste.req_kauf(hi)
+		if money >= hm:
+			w6f.append("haendler")
+		prog["haendler"] = {}
 		if not w6f.is_empty():
 			fails.append("welt2 %s" % str(w6f))
 	else:
@@ -9269,6 +9307,16 @@ func _shot() -> void:
 			local_player.yaw = 0.0
 			local_player.pitch = -0.1
 			build_all_near(local_player.position)
+		if a2.begins_with("--fest="):  # Update 68: Feiertag erzwingen
+			set_meta("fest_test", a2.substr(7))
+		if a2 == "--u68haendler":
+			feste._haendler_kommt()
+			prog.haendler.p = [feste.FEST.x - 4.0, feste.FEST.z + 6.0]
+		if a2 == "--u68wurf" and local_player:
+			feste.gebaut or feste._bau()
+			local_player.position = feste.wurf_pos() + Vector3(0, 1, 0)
+			local_player.yaw = 0.0
+			feste._wurf_start()
 		if a2 == "--u67lore" and local_player:  # Update 67: mitten in der Lore-Fahrt
 			minen2.gebaut or minen2._bau()
 			minen2.lore_start(0)
@@ -10512,6 +10560,7 @@ const EVENTS := {
 	"ausbruch": {"name": "VULKANAUSBRUCH", "text": "Der Vulkan spuckt glühende Steine! Sie kühlen zu wertvollem Obsidian ab. Lauft hin und sammelt!", "secs": 75.0},
 	"nebel": {"name": "NEBELTAG", "text": "Dichter Nebel! Der Haendler zahlt 30 % mehr fuer alles Holz. Bleibt zusammen.", "secs": 120.0},
 	"finsternis": {"name": "SONNENFINSTERNIS", "text": "Der Mond schiebt sich vor die Sonne! Kurz ist Nacht: Nachtschicht-Bonus fuer alle.", "secs": 70.0},
+	"affenparty": {"name": "AFFEN-PARTY", "text": "Die Affen feiern auf dem Festplatz! Alle verdienen 20 % mehr.", "secs": 60.0},
 	"regen": {"name": "DSCHUNGELREGEN", "text": "Ueberall spriessen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.", "secs": 90.0},
 }
 var world_event := ""
@@ -14850,6 +14899,8 @@ func _draw_compass() -> void:
 		marks.append([mine_door(), "Mine", Color(0.85, 0.7, 0.5)])
 	if inseln_open() and me.x < CAVE_X - 200.0:
 		marks.append([FLOSS_POS if me.z > -330.0 + INSEL_DZ else INSELN[0].pos, "Inseln", Color(0.4, 0.85, 1.0)])
+	if feste and feste.haendler_pos() != Vector3.INF and me.x < CAVE_X - 200.0:
+		marks.append([feste.haendler_pos(), "Mo", Color(0.75, 0.4, 1.0)])  # Update 68
 	for p in players_node.get_children():
 		if p != local_player:
 			marks.append([p.global_position, p.player_name, Color(0.5, 0.8, 1)])
@@ -14917,7 +14968,7 @@ func _draw_map(mv: Control) -> void:
 			line.append(c + Vector2(cos(a), sin(a)) * r * s)
 			r += 25.0
 		mv.draw_polyline(line, Color(0.75, 0.6, 0.38, 0.8), 2.0)
-	for lm in [[VULKAN_POS, Color(1, 0.45, 0.15), VULKAN_ZONE], [KOENIG_POS, Color(1, 0.85, 0.2), 1], [MINE_POS, Color(0.6, 0.6, 0.65), ETAGEN[0].zone], [halle.POS, Color(1, 0.4, 0.9), 1]]:
+	for lm in [[VULKAN_POS, Color(1, 0.45, 0.15), VULKAN_ZONE], [KOENIG_POS, Color(1, 0.85, 0.2), 1], [MINE_POS, Color(0.6, 0.6, 0.65), ETAGEN[0].zone], [halle.POS, Color(1, 0.4, 0.9), 1], [feste.FEST, Color(0.95, 0.85, 0.3), 1]]:
 		if unlocked_zone >= int(lm[2]) - 1:
 			mv.draw_rect(Rect2(to_map.call(lm[0]) - Vector2(5, 5), Vector2(10, 10)), lm[1])
 	for t in TEMPLES:
@@ -16868,7 +16919,7 @@ func _clear_koenig() -> void:
 	ids.append_array(_clear_ids(halle.POS, 13.0))  # Update 55: Platz fuer die Gluecks-Halle
 	for z in werkstatt.PUZ_ZONES:  # Update 59: Puzzle-Truhen frei halten
 		ids.append_array(_clear_ids(werkstatt.puz_pos(z), 2.5))
-	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots() + geschichten.clear_spots() + minen2.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
+	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots() + geschichten.clear_spots() + minen2.clear_spots() + feste.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
 		ids.append_array(_clear_ids(sp[0], sp[1]))
 	for i in ids:
 		t_state[i] = 2
