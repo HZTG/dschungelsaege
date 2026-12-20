@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 100  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 101  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -291,6 +291,7 @@ var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zer
 var foerder: Node  # Update 93: foerder.gd (Fließbänder, Einwurf-Trichter, Lagerhalle, Helfer-Schubkarren)
 var hschule: Node  # Update 97: helferschule.gd (Übungsplatz, Helfer-Ränge)
 var tbaum: Node  # Update 100: talentbaum.gd (echter Talent-Baum neben dem Ur-Altar)
+var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
 var stationen: Node  # Update 95: stationen.gd (Stationen einzeln ausbauen, Upgrade-Bretter mit Plaketten)
 var holz2: Node  # Update 92: holz2.gd (Staemme kicken, Wackel-Turm, Riesenstaemme, Namen ritzen, Schubkarre)
 var welt3: Node  # Update 91: welt3.gd (Wetterfahne, Boeen, Laub, Schlamm, Baumkisten, Wurzelstoecke)
@@ -585,6 +586,7 @@ func _setup_input() -> void:
 	_add_keys("weltkarte", [KEY_M])
 	_add_keys("lupe", [KEY_C])  # Update 88: Zoom halten
 	_add_keys("team", [KEY_T])
+	_add_keys("juwelen", [KEY_K])  # Update 101
 	for i in HOTBAR.size():
 		_add_keys("item%d" % (i + 1), [KEY_1 + i])
 	for pair in [["chop", MOUSE_BUTTON_LEFT], ["shoot", MOUSE_BUTTON_RIGHT], ["ping", MOUSE_BUTTON_MIDDLE]]:
@@ -638,6 +640,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		open_overlay("" if overlay_kind == "weltkarte" else "weltkarte")
 	elif event.is_action_pressed("team"):
 		open_overlay("" if overlay_kind == "team" else "team")
+	elif event.is_action_pressed("juwelen") and juwelen:
+		juwelen.umschalten()
 	elif event.is_action_pressed("interact"):
 		if overlay_kind != "":
 			open_overlay("")
@@ -1103,6 +1107,10 @@ func _build_world() -> void:
 	tbaum.name = "TalentBaum"
 	tbaum.main = self
 	add_child(tbaum)
+	juwelen = preload("res://juwelen.gd").new()
+	juwelen.name = "Juwelen"
+	juwelen.main = self
+	add_child(juwelen)
 	holz2 = preload("res://holz2.gd").new()
 	holz2.name = "Holz2"
 	holz2.main = self
@@ -4072,7 +4080,10 @@ func open_overlay(kind: String) -> void:
 		if gross:
 			overlay.visible = false
 			overlay_layer.visible = false
-	if kind != "" and was == "":  # Fenster schwingt wie ein Schild herein
+	if kind == "juwel":  # Update 101: nur die Axt vor den Augen, kein Blatt
+		overlay.visible = false
+		overlay_layer.visible = false
+	if kind != "" and was == "" and kind != "juwel":  # Fenster schwingt wie ein Schild herein
 		play_sfx("pop", null, -6.0, 0.8)
 		overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)  # Update 86: schiebt sich von rechts herein
 		overlay.scale = Vector2.ONE * 0.94 * menu_s()
@@ -4158,7 +4169,7 @@ func _fill_overlay() -> void:
 	_fill_overlay_inner()
 	if overlay_scroll and scroll_y > 0:
 		(func(): overlay_scroll.scroll_vertical = scroll_y).call_deferred()  # beim Auffrischen nicht nach oben springen
-	if overlay_kind == "":
+	if overlay_kind == "" or overlay_kind == "juwel":
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
 	overlay_title.text = parts[0].strip_edges()
@@ -4232,7 +4243,7 @@ func _fill_overlay_inner() -> void:
 	for c in overlay_body.get_children():
 		overlay_body.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
 		c.queue_free()
-	if overlay_kind == "":
+	if overlay_kind == "" or overlay_kind == "juwel":
 		return
 	if overlay_kind == "inventar":
 		_fill_inventar()
@@ -4717,6 +4728,8 @@ func _update_goal() -> void:
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
+			"Tipp: Drück [K]: du hebst die Axt vor die Augen und kannst die Runen-Steine in andere Fassungen ziehen.",
+			"Tipp: Ein Upgrade hängt erst, wenn seine Station genug Sterne hat. Sterne gibt es am Namensschild in der Baumeister-Hütte.",
 			"Tipp: Helfer mit Erfahrung kannst du in die Helfer-Schule tragen. Im Seil-Ring absetzen: Training zum nächsten Rang!",
 			"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!",
 			"Tipp: Mit [B] bauen: zeig auf eine Plattform oder Wand, dann baust du oben drauf weiter. Treppen und Leitern führen hoch.",
@@ -8802,7 +8815,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0}
+var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0, "rune_ord": []}
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
 var pixel_rect: ColorRect
@@ -8980,7 +8993,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwaerts"], ["move_back", "Rueckwaerts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["juwelen", "Juwelen umstecken"]]
 var rebinding := ""
 
 
@@ -9523,6 +9536,33 @@ func _selftest() -> void:
 		tbaum.auffrischen()
 		if tbaum.knoten.size() != 9 or str(tbaum.knoten.axt.frucht.get_meta("art", "")) != "frucht" or str(tbaum.knoten.krit.frucht.get_meta("art", "")) != "knospe":
 			fails.append("talent-baum")
+		# Update 101: Juwelen umstecken + Upgrade-Kette (Zone -> Station-Stern -> Upgrade)
+		var ord_alt = cfg.rune_ord
+		cfg.rune_ord = []
+		var r0 := rune_reihe()
+		juwelen.tauschen(0, 3)
+		var r1 := rune_reihe()
+		cfg.rune_ord = ["blitz", "blitz", "wind", "gier"]
+		if r0 != RUNES.keys() or r1[0] != r0[3] or r1[3] != r0[0] or rune_reihe() != RUNES.keys():
+			fails.append("juwelen %s" % str(r1))
+		cfg.rune_ord = ord_alt
+		_save_settings()
+		if stationen:
+			var k101 := ""
+			for k in UPGRADES:
+				if int(UPGRADES[k][7]) >= 3 and stationen.station_von(k) != "":
+					k101 = k
+					break
+			if k101 == "":
+				k101 = "goldnase"
+			var st101: String = stationen.station_von(k101)
+			var lv_alt: int = stationen.stufe(st101)
+			prog.st_lvl[st101] = 1
+			var gesperrt: bool = stationen.cap(k101) == 0 and upg_lock(k101).begins_with("Ab ")
+			prog.st_lvl[st101] = stationen.noetig(k101)
+			if k101 == "" or not gesperrt or stationen.cap(k101) <= 0 or stationen.noetig(k101) < 2:
+				fails.append("kette %s" % k101)
+			prog.st_lvl[st101] = lv_alt
 		# Version 10: Sammelbuch, Tagesaufgaben, Combo
 		var bsize: int = prog.book.size()
 		book_add("affe")
@@ -10235,6 +10275,16 @@ func _shot() -> void:
 			tbaum.auffrischen()
 			_pose(tb.global_transform * Vector3(1.2, 0.5, -9.0), tb.global_transform * Vector3(0, 3.0, 0), 0.12)])
 		shot_posen.append(["nah", func(): _pose(tb.global_transform * Vector3(-0.8, 0.5, -3.4), tb.global_transform * tbaum.KNOTEN.axt, 0.25)])
+	if "--u101" in args and local_player and juwelen:  # Update 101: Kontrollbilder Juwelen umstecken
+		shot_posen.append(["juwel", func():
+			prog.rune = {"blitz": 2, "gier": 1, "wind": 3, "schatz": 1}
+			local_player.shown_rune = "-"
+			await get_tree().create_timer(0.3).timeout
+			juwelen.umschalten()
+			await get_tree().create_timer(0.6).timeout])
+		shot_posen.append(["tausch", func():
+			juwelen.tauschen(0, 2)
+			juwelen._bauen_neu()])
 	if "--u100check" in args and tbaum:
 		await get_tree().create_timer(3.8).timeout
 		for z in tbaum.pruef():
@@ -12636,10 +12686,13 @@ func upg_lock(k: String) -> String:
 	var d: Array = UPGRADES[k]
 	if u(k) >= int(d[4]):
 		return "MAX"
-	if unlocked_zone < int(d[7]):
+	if stationen and u(k) >= stationen.cap(k):  # Update 95/101: nur die Station-Stufe begrenzt (sie selbst hängt an der Zone)
+		var st: String = stationen.station_von(k)
+		if stationen.stufe(st) < stationen.noetig(k):
+			return "Ab %s %s" % [BUILDINGS[st].name, "★".repeat(stationen.noetig(k))]
+		return "%s ausbauen" % BUILDINGS[st].name
+	if not stationen and unlocked_zone < int(d[7]):
 		return "Ab Zone %d" % int(d[7])
-	if stationen and u(k) >= stationen.cap(k):  # Update 95: die Station-Stufe begrenzt die Upgrades
-		return "%s ausbauen" % BUILDINGS[stationen.station_von(k)].name
 	var req: Array = d[8]
 	if not req.is_empty() and u(req[0]) < int(req[1]):
 		return "Braucht %s Stufe %d" % [UPGRADES[req[0]][1], int(req[1])]
@@ -16414,6 +16467,8 @@ func _draw_compass() -> void:
 		marks.clear()
 	if me.x < CAVE_X - 200.0 and _flat(me).distance_to(_flat(station_pos.erfinder)) < 140.0:
 		marks.append([station_pos.erfinder, "Baumeister", Color(0.95, 0.8, 0.5)])  # Update 99: Upgrades gibt es in der Baumeister-Hütte
+	if me.x < CAVE_X - 200.0 and tbaum and tbaum.node and _flat(me).distance_to(_flat(tbaum.node.global_position)) < 140.0:
+		marks.append([tbaum.node.global_position, "Talent-Baum", Color(1.0, 0.75, 0.2)])  # Update 101 (Adrian: "wo ist der baum")
 	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < CAVE_X - 200.0:
 		marks.append([mine_door(), "Mine", Color(0.85, 0.7, 0.5)])
 	if inseln_open() and me.x < CAVE_X - 200.0:
@@ -18002,6 +18057,18 @@ func rune_spots(m: Mesh) -> Array:
 	return out
 
 
+## Update 101: Reihenfolge der Steine, selbst umgesteckt (cfg "rune_ord"), sonst RUNES-Reihenfolge
+func rune_reihe() -> Array:
+	var r: Array = cfg.get("rune_ord", [])
+	var keys := RUNES.keys()
+	if r.size() != keys.size():
+		return keys
+	for k in keys:
+		if not r.has(k):
+			return keys
+	return r.duplicate()
+
+
 ## Steine an ein Werkzeug setzen. mats: Material-Ablage des Besitzers (damit seine Steine beim Hacken allein aufleuchten).
 func rune_sockel(t: MeshInstance3D, ks: String, mats: Dictionary) -> void:
 	var alt := t.get_node_or_null("Runen")
@@ -18014,7 +18081,7 @@ func rune_sockel(t: MeshInstance3D, ks: String, mats: Dictionary) -> void:
 	g.name = "Runen"
 	t.add_child(g)
 	var spots := rune_spots(t.mesh)
-	var keys := RUNES.keys()
+	var keys := rune_reihe()
 	for i in mini(keys.size(), spots.size()):
 		for seite in [1.0, -1.0]:
 			var n := Node3D.new()
@@ -18119,6 +18186,7 @@ func rune_fx(k: String) -> void:
 	chips(p, RUNES[k].color, 30)
 	float_text(p + Vector3(0, 0.8, 0), RUNES[k].name.to_upper() + "!", RUNES[k].color, 80)
 	play_sfx("crit", p, 0.0, 0.6)
+	notify_local("Neuer Stein in deiner Axt! Mit [K] kannst du die Steine umstecken.")  # Update 101
 
 
 ## Host: Blitz springt vom getroffenen Baum auf den naechsten

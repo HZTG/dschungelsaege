@@ -40,10 +40,24 @@ func station_von(k: String) -> String:
 	return KAT_ST[int(main.UPGRADES[k][0])] if main.UPGRADES.has(k) else ""
 
 
-## Höchste Upgrade-Stufe, die die Station gerade erlaubt
+## Update 101 (Frage 7: "eine Kette"): Zone -> Station-Stufe -> Upgrade. Die alte Zonen-Sperre der Upgrades
+## steckt jetzt in der Station-Stufe: ab welchem Stern ein Upgrade überhaupt hängt.
+func noetig(k: String) -> int:
+	var z: int = int(main.UPGRADES[k][7])
+	var r := 1
+	for l in range(1, MAX_STUFE + 1):
+		if ST_ZONE[l] <= z:
+			r = l
+	return r
+
+
+## Höchste Upgrade-Stufe, die die Station gerade erlaubt (die eine Zahl, die man sieht)
 func cap(k: String) -> int:
+	var lv := stufe(station_von(k))
+	if lv < noetig(k):
+		return 0
 	var mx: int = int(main.UPGRADES[k][4])
-	return mini(mx, ceili(float(mx) * float(stufe(station_von(k))) / float(MAX_STUFE)))
+	return mini(mx, ceili(float(mx) * float(lv) / float(MAX_STUFE)))
 
 
 func upgs(st: String) -> Array:
@@ -73,6 +87,7 @@ func ausbau_lock(st: String) -> String:
 ## Alte Spielstände: Stationen starten so hoch, dass gekaufte Upgrades nicht über der Grenze liegen
 func migrieren() -> void:
 	if main.prog.has("st_lvl"):
+		_nachziehen()
 		return
 	var d := {}
 	for st in KAT_ST:
@@ -83,6 +98,15 @@ func migrieren() -> void:
 				lv += 1
 		d[st] = lv
 	main.prog["st_lvl"] = d
+	_nachziehen()
+
+
+## Update 101: wer ein Upgrade schon hat, behält die Station-Stufe, an der es hängt
+func _nachziehen() -> void:
+	for k in main.UPGRADES:
+		var st := station_von(k)
+		if st != "" and main.u(k) > 0 and stufe(st) < noetig(k):
+			main.prog.st_lvl[st] = noetig(k)
 
 
 # ================================================================ Welt
@@ -369,7 +393,7 @@ func auffrischen() -> void:
 				lbl.modulate = Color(0.6, 1, 0.5)
 			else:
 				lbl.modulate = Color(0.9, 0.9, 0.85)
-			(b.plak[k].mi as MeshInstance3D).transparency = 0.45 if lock.begins_with("Ab Zone") else 0.0
+			(b.plak[k].mi as MeshInstance3D).transparency = 0.45 if lock.begins_with("Ab ") else 0.0
 		_deko(st, lv)
 
 
@@ -566,9 +590,9 @@ func _karte_zeigen() -> void:
 		var d: Array = main.UPGRADES[k]
 		var lock: String = main.upg_lock(k)
 		karte_icon.texture = main.icon_tex(d[3])
-		var s := "[b]%s[/b]\n%s\nStufe [b]%d[/b] von %d" % [d[1], d[2], main.u(k), int(d[4])]
+		var s := "[b]%s[/b]\n%s\nStufe [b]%d[/b] von %d" % [d[1], d[2], main.u(k), cap(k)]  # Update 101: nur eine Zahl
 		if cap(k) < int(d[4]):
-			s += "\n[color=#6b4a1e]Diese Station erlaubt bis %d. Bau sie aus für mehr.[/color]" % cap(k)
+			s += "\n[color=#6b4a1e]Mehr Sterne an der Station: mehr Stufen.[/color]"
 		if lock == "MAX":
 			s += "\n[color=#2f7a1f][b]Fertig![/b][/color]"
 		elif lock != "":
