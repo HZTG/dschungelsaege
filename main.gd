@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 95  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 96  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -4719,6 +4719,7 @@ func _update_goal() -> void:
 			"Tipp: Dicke Bäume lassen manchmal einen Riesenstamm fallen. Allein schleppst du ihn langsam, zu zweit geht es schnell und gibt 25 % mehr.",
 			"Tipp: Schau einen Baum an und drück [E]: du ritzt deinen Namen in die Rinde. Wer den Baum fällt, kriegt doppeltes Holzgeld.",
 			"Tipp: Rucksack voll? Lauf gegen Stämme am Boden und kick sie weg!",
+			"Tipp: Nimm einen Helfer mit [E] auf die Schulter und trag ihn in den Wald. Wo du ihn absetzt, ist sein Arbeitsposten. Im Camp abgesetzt arbeitet er wieder im Camp.",
 			"Tipp: Schau oben auf das Schild am Upgrade-Brett: mit Holz aus dem Lager und Geld baust du die Station aus. Jeder Stern erlaubt höhere Upgrades.",
 			"Tipp: Jede Station wächst mit ihren Sternen: Laterne, Wimpel, ein Holzschuppen und am Ende ein goldenes Schild.",
 			"Tipp: Im Bau-Modus [B] gibt es Fließbänder: Klick für Klick ziehst du ein Band vom Waldweg bis zur Mühle. Die Stämme fahren von selbst hin.",
@@ -4817,6 +4818,9 @@ func _interact_target() -> Array:
 	var ts := int(cfg.get("tut", 0))
 	if lumi_near() and ts < TUT.size() and TUT[ts][2] == "wait":  # Update 75: Lumi wartet auf [E]
 		return ["lumi"]
+	var ht: Array = hmarkt.trage_target(local_player.global_position) if hmarkt else []  # Update 96: Helfer tragen
+	if not ht.is_empty():
+		return ht
 	var h2: Array = holz2.target(local_player.global_position) if holz2 else []  # Update 92: Schubkarre, Turm, Riesenstamm
 	if not h2.is_empty():
 		return h2
@@ -5035,6 +5039,8 @@ func _interact_prompt() -> String:
 			return holz2.prompt(t)
 		"st":
 			return stationen.prompt(t)
+		"hwt":
+			return hmarkt.trage_prompt(t)
 		"wz2":
 			return wz2.prompt(t)
 		"lumi":
@@ -5142,6 +5148,8 @@ func _interact() -> void:
 			holz2.use(t)
 		"st":
 			stationen.use(t)
+		"hwt":
+			hmarkt.trage_use(t)
 		"wz2":
 			wz2.use(t)
 		"lumi":
@@ -5434,6 +5442,7 @@ func _on_peer_connected(id: int) -> void:
 		foerder.sync_neu(id)
 	if holz2:
 		holz2.sync_neu(id)
+		hmarkt.sync_traeger(id)
 	sync_time.rpc_id(id, day_time)
 	sync_stats.rpc_id(id, stats)
 	var tr := PackedByteArray()
@@ -9652,6 +9661,22 @@ func _selftest() -> void:
 		if float(prog.get("post_earned", 0.0)) <= 0.0:
 			fails.append("posten-geld %s %s" % [str(workers[0].get("state")) if workers.size() > 0 else "-", prog.hw[0]])
 		req_hw_post(0, Vector3.INF)
+		# Update 96: Helfer auf die Schulter nehmen und im Wald absetzen = Posten
+		if workers.size() > 0:
+			var sp96: Vector3 = _player(1).position
+			_player(1).position = workers[0].pos + Vector3(0.8, 0.5, 0)
+			hmarkt.req_heben(0)
+			if not hmarkt.traeger.has(0) or int(workers[0].state) != 8:
+				fails.append("helfer-heben")
+			_player(1).position = ppos + Vector3(0, 0.5, 0)
+			hmarkt.trage_tick()
+			hmarkt.req_absetzen()
+			if hmarkt.traeger.has(0) or _hw_post(prog.hw[0]) == Vector3.INF or zone_at(_hw_post(prog.hw[0])) < 1:
+				fails.append("helfer-absetzen %s" % str(prog.hw[0].get("post")))
+			req_hw_post(0, Vector3.INF)
+			_player(1).position = sp96
+		else:
+			fails.append("helfer-keiner")
 		# Update 55: Gluecks-Halle (Platz frei, Gewinne, Hoch oder Tief, Automat) und Begegnungen
 		var hf := []
 		if not _clear_ids(halle.POS, 9.0).is_empty() or zone_at(halle.POS) != 1:
@@ -10099,6 +10124,20 @@ func _shot() -> void:
 			local_player.yaw = v[2]
 			local_player.pitch = v[3]
 			build_all_near(local_player.position)
+	if "--u96" in args and local_player and hmarkt:  # Update 96: Kontrollbild Helfer auf der Schulter
+		await get_tree().create_timer(1.0).timeout
+		for _i in 20:
+			_hw_ensure(1)
+			await get_tree().create_timer(0.3).timeout
+			if workers.size() > 0:
+				break
+		if workers.size() > 0:
+			local_player.position = workers[0].pos + Vector3(0.8, 0.5, 0)
+			hmarkt.req_heben(0)
+			local_player.yaw = 2.4
+			local_player.pitch = -0.45
+			if not local_player.first_person:
+				local_player.toggle_view()
 	for ar in args:  # Update 95: Kontrollbild Upgrade-Brett: --u95=station,stufe
 		if ar.begins_with("--u95=") and local_player and stationen:
 			var v95 := ar.substr(6).split(",")
@@ -13612,12 +13651,17 @@ func _workers_tick(delta: float) -> void:
 		workers.pop_back()
 	_hw_ensure(kinds.size())
 	var mill: Vector3 = _flat(station_pos.muehle) + Vector3(0, 0, -2.5)
+	hmarkt.trage_tick()  # Update 96: getragene Helfer gehen mit ihrem Träger
 	for k in kinds.size():
 		if k >= workers.size():
 			workers.append({"kind": kinds[k], "pos": mill + Vector3(randf_range(-3, 3), 0, randf_range(-3, 0)), "yaw": 0.0, "state": 0, "tree": -1, "t": 0.0, "sector": k * TAU / WORKER_MAX + 0.4, "drop": -1})
 		var w: Dictionary = workers[k]
 		var hw: Dictionary = prog.hw[k]
 		w.kind = kinds[k]
+		if int(w.state) == 8:  # wird getragen
+			if not hmarkt.traeger.has(k):
+				w.state = 0
+			continue
 		var rest := _hw_wants_rest(hw) or (_hw_post(hw) != Vector3.INF and bool(prog.get("streik", false)))
 		if rest and int(w.state) < 4 and int(w.state) != 3:
 			w.state = 5
@@ -13802,8 +13846,17 @@ func sync_workers(ps: PackedVector3Array, ys: PackedFloat32Array, st: PackedByte
 
 
 func _workers_visual(delta: float) -> void:
-	for v in worker_vis:
+	for vi in worker_vis.size():
+		var v: Dictionary = worker_vis[vi]
 		var n: Node3D = v.node
+		if hmarkt and hmarkt.trage_visual(vi, n):  # Update 96: liegt auf der Schulter
+			v.log.visible = false
+			v.karre.visible = false
+			v.lb.visible = false
+			continue
+		v.lb.visible = true
+		if n.rotation.x != 0.0:
+			n.rotation.x = 0.0
 		var k := clampf(delta * 8.0, 0.0, 1.0)
 		n.global_position = n.global_position.lerp(v.pos, k)
 		n.rotation.y = lerp_angle(n.rotation.y, v.yaw, k)
@@ -13831,7 +13884,7 @@ const TUT := [
 	["Geld!  In der Schmiede gibt es eine bessere Axt.  Geh hin und drück [E].", "schmiede", "tool"],
 	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
 	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab].", "", "inv"],
-	["Am Helfer-Markt warten drei Bewerber auf Arbeit.  Jeder hat eine Eigenschaft: flink, stark, fleißig oder Träumer.  Geh zu einem hin und stell ihn mit [E] ein.  Die Glocke holt neue Bewerber, ein goldener startet schon mit Level 3!", "huette", "wait"],
+	["Am Helfer-Markt warten drei Bewerber auf Arbeit.  Jeder hat eine Eigenschaft: flink, stark, fleißig oder Träumer.  Geh zu einem hin und stell ihn mit [E] ein.  Die Glocke holt neue Bewerber, ein goldener startet schon mit Level 3!  Deine Helfer kannst du mit [E] auf die Schulter nehmen und in den Wald tragen: dort, wo du sie absetzt, arbeiten sie.", "huette", "wait"],
 	["Rechts oben stehen immer deine nächsten Aufgaben, der grüne Pfeil im Kompass zeigt dir den Weg.  Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
 	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
 	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und südlich vom Camp wartet die Glücks-Halle mit Automaten!", "", "wait"],
@@ -17714,11 +17767,7 @@ func _fill_helfer_team() -> void:
 			var b := _btn(r, HW_TASKS[t], str(h.task) != t, func(): req_hw_task.rpc_id(1, kk, tt))
 			b.custom_minimum_size = Vector2(92, 44)
 		var k2 := k
-		var pb := _btn(r, "Posten hier", true, func(): req_hw_post.rpc_id(1, k2, local_player.global_position if local_player else Vector3.INF))
-		pb.custom_minimum_size = Vector2(120, 44)
-		if hp != Vector3.INF:
-			var xb := _btn(r, "Posten weg", true, func(): req_hw_post.rpc_id(1, k2, Vector3.INF))
-			xb.custom_minimum_size = Vector2(110, 44)
+		_lbl(info, 14, Color(0.45, 0.3, 0.15)).text = "Posten ändern: geh zu %s, [E] auf die Schulter, hintragen, [E] absetzen." % h.n  # Update 96
 		var eb := _btn(r, "Entlassen", true, func(): hmarkt.req_entlassen.rpc_id(1, k2))
 		eb.custom_minimum_size = Vector2(110, 44)
 

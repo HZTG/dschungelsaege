@@ -159,6 +159,8 @@ func _process(delta: float) -> void:
 
 
 func speed_mult() -> float:
+	if main.hmarkt and main.hmarkt.trage_ich():  # Update 96: mit einem Helfer auf der Schulter
+		return 0.8
 	var me: int = main._my_id()
 	var k: Dictionary = karren.get(me, {})
 	if not k.is_empty() and k.push:

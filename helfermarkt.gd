@@ -308,3 +308,158 @@ func fill_kopf(body: Control) -> void:
 	k.text = "Crew %d / %d  ·  %s Geld pro Sekunde" % [crew().size(), plaetze(), main.fmt(main.helper_income())]
 	if plaetze() < main.WORKER_MAX:
 		main._shop_row("Platz Nr. %d in der Crew" % (plaetze() + 1), "Ein Helfer mehr kann mitarbeiten", platz_preis(), "crew_platz")
+
+
+# ================================================================ Update 96: Helfer tragen (Adrian: "man soll die helfer tragen können")
+## [E] beim Helfer: auf die Schulter nehmen. Hintragen, [E]: absetzen. Im Wald wird das sein Arbeitsposten,
+## im Camp arbeitet er wieder im Camp. Kein Menü, kein Inventar.
+var traeger := {}  # Helfer-Index -> Peer, der ihn trägt (alle kennen das)
+
+
+func trage_ich() -> bool:
+	return traeger.values().has(main._my_id())
+
+
+func _mein_helfer() -> int:
+	for i in traeger:
+		if int(traeger[i]) == main._my_id():
+			return int(i)
+	return -1
+
+
+func trage_target(pos: Vector3) -> Array:
+	var mi := _mein_helfer()
+	if mi >= 0:
+		return ["hwt", "ab", mi]
+	var lp = main.local_player
+	if lp == null:
+		return []
+	var fw := Vector3(-sin(lp.yaw), 0, -cos(lp.yaw))
+	var best := []
+	var bd := 2.3
+	for i in main.worker_vis.size():
+		if traeger.has(i):
+			continue
+		var wp: Vector3 = main.worker_vis[i].node.global_position
+		var zu: Vector3 = main._flat(wp) - main._flat(pos)
+		var d := zu.length()
+		if d < bd and (d < 0.8 or fw.dot(zu.normalized()) > 0.75):
+			bd = d
+			best = ["hwt", "heben", i]
+	return best
+
+
+func trage_prompt(tg: Array) -> String:
+	var i := int(tg[2])
+	var hw: Array = main.prog.get("hw", [])
+	var name: String = str(hw[i].n) if i < hw.size() else "Helfer"
+	if tg[1] == "ab":
+		var p: Vector3 = main.local_player.global_position
+		if main.zone_at(p) < 1 or main._dist_c(p) < main.ZR[0]:
+			return "[E] %s absetzen: arbeitet im Camp" % name
+		return "[E] %s hier absetzen: Arbeitsposten in Zone %d" % [name, main.zone_at(p)]
+	return "[E] %s auf die Schulter nehmen" % name
+
+
+func trage_use(tg: Array) -> void:
+	if tg[1] == "ab":
+		req_absetzen.rpc_id(1)
+	else:
+		req_heben.rpc_id(1, int(tg[2]))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_heben(i: int) -> void:
+	if not multiplayer.is_server() or i < 0 or i >= main.workers.size() or traeger.has(i):
+		return
+	var s: int = main._sender()
+	var p = main._player(s)
+	if p == null or traeger.values().has(s) or main._flat(p.global_position).distance_to(main._flat(main.workers[i].pos)) > 3.5:
+		return
+	var w: Dictionary = main.workers[i]
+	if int(w.state) == 3 or int(w.state) == 7:  # trägt gerade Holz: das fällt runter, nichts geht verloren
+		main._server_spawn_drop(w.pos + Vector3(0, 0.5, 0), "holz", float(w.get("val", 10.0)), int(w.get("lz", 1)))
+	w.state = 8
+	traeger_sync.rpc(i, s)
+	main._send_team(0, "")
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_absetzen() -> void:
+	if not multiplayer.is_server():
+		return
+	var s: int = main._sender()
+	for i in traeger.keys():
+		if int(traeger[i]) == s:
+			_absetzen(int(i), s)
+			return
+
+
+func _absetzen(i: int, s: int) -> void:
+	var p = main._player(s)
+	var pos: Vector3 = main._flat(p.global_position) + Vector3(-sin(p.yaw), 0, -cos(p.yaw)) * 1.2 if p else main.workers[i].pos
+	traeger_sync.rpc(i, 0)
+	if i >= main.workers.size():
+		return
+	main.workers[i].pos = pos
+	main.workers[i].state = 0
+	main.workers[i].t = 0.0
+	var hw: Array = main.prog.get("hw", [])
+	if i >= hw.size():
+		return
+	if main.zone_at(pos) < 1 or main._dist_c(pos) < main.ZR[0] or main.cave_of(pos) >= 0 or main.zone_at(pos) > main.unlocked_zone:
+		if hw[i].has("post"):
+			hw[i].erase("post")
+		main._send_team(0, "%s arbeitet wieder im Camp." % hw[i].n)
+		return
+	hw[i].post = [snappedf(pos.x, 0.1), snappedf(pos.z, 0.1)]
+	if str(hw[i].task) == "pause":
+		hw[i].task = "faellen"
+	main._send_team(0, "%s hat jetzt einen Arbeitsposten in Zone %d. Lohn: %s pro Minute." % [hw[i].n, main.zone_at(pos), main.fmt(main.hw_wage(hw[i]))])
+
+
+@rpc("authority", "call_local", "reliable")
+func traeger_sync(i: int, peer: int) -> void:
+	if peer == 0:
+		traeger.erase(i)
+		if main.local_player:
+			main.play_sfx("pop", main.local_player.global_position, -6.0, 0.8)
+		return
+	traeger[i] = peer
+	var p = main._player(peer)
+	if p:
+		main.play_sfx("pop", p.global_position, -4.0, 1.3)
+
+
+## Host: Träger weg (Verbindung getrennt)? Dann steht der Helfer da, wo er war
+func trage_tick() -> void:
+	if not multiplayer.is_server():
+		return
+	for i in traeger.keys():
+		var p = main._player(int(traeger[i]))
+		if p == null or i >= main.workers.size():
+			traeger_sync.rpc(int(i), 0)
+			if i < main.workers.size():
+				main.workers[i].state = 0
+			continue
+		main.workers[i].pos = main._flat(p.global_position)
+		main.workers[i].yaw = p.yaw
+
+
+## Alle: getragener Helfer liegt wie ein Sack auf der linken Schulter, Kopf nach vorn
+func trage_visual(i: int, n: Node3D) -> bool:
+	if not traeger.has(i):
+		return false
+	var p = main._player(int(traeger[i]))
+	if p == null:
+		return false
+	var b := Basis(Vector3.UP, p.yaw)
+	var ego: bool = p == main.local_player and p.first_person  # in der Ich-Sicht weiter weg vom Auge, sonst sieht man nur noch Helfer
+	n.global_position = p.global_position + b * (Vector3(-0.8, 0.95, 0.6) if ego else Vector3(-0.55, 1.25, 0.1))
+	n.rotation = Vector3(-PI / 2, p.yaw, 0)  # liegt nach vorn gekippt
+	return true
+
+
+func sync_traeger(id: int) -> void:
+	for i in traeger:
+		traeger_sync.rpc_id(id, int(i), int(traeger[i]))
