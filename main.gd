@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 37  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 38  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -575,7 +575,7 @@ func tool_price() -> float:
 
 
 func bag_cap_at(lvl: int) -> int:
-	return 3 + lvl * 2 + int(pow(1.18, lvl))
+	return 3 + lvl * 2  # Update 38: feste Schritte statt exponentiell
 
 
 func bag_cap(peer := 0) -> int:
@@ -587,7 +587,20 @@ func bag_price() -> float:
 
 
 func mill_mult() -> float:
-	return pow(1.25, mill_level) * (1.0 + 0.06 * u("preis"))
+	return mill_mult_at(mill_level)
+
+
+## Update 38 (Adrian: endloses Hochstufen ist Quatsch): kleine feste Schritte, +20 % pro Stufe
+func mill_mult_at(lvl: int) -> float:
+	return (1.0 + 0.2 * lvl) * (1.0 + 0.06 * u("preis"))
+
+
+## Update 38: 5 Stufen pro Zone fuer Werkzeug, Rucksack, Muehle und Magnet
+const UP_PER_ZONE := 5
+
+
+func up_cap() -> int:
+	return UP_PER_ZONE * unlocked_zone
 
 
 func mill_price() -> float:
@@ -3501,7 +3514,8 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 			if unlocked_zone < 2:
 				_lbl(overlay_body, 16, Color(0.8, 0.85, 0.75)).text = "Ab Zone 2 steht in jeder Zone ein Holzlaster. Von dort kannst du hin und her reisen."
 		"schmiede":
-			_shop_row("Werkzeug: " + tool_name(), "Naechste Stufe: Schaden %s -> %s" % [fmt(tool_dmg()), fmt(10.0 * pow(1.32, tool_level + 1))], tool_price(), "tool")
+			if not _cap_note("Werkzeug: " + tool_name(), tool_level):
+				_shop_row("Werkzeug: " + tool_name() + "  (Stufe %d / %d)" % [tool_level + 1, up_cap() + 1], "Naechste Stufe: Schaden %s -> %s" % [fmt(tool_dmg()), fmt(10.0 * pow(1.32, tool_level + 1))], tool_price(), "tool")
 			var sr := _row(_card(overlay_body))
 			var sl := _lbl(sr, 17, Color(0.3, 0.18, 0.08))
 			sl.text = "Schleifstein\n+25 %% Schaden für 5 Minuten%s" % ("  (noch scharf!)" if has_buff("scharf") else "")
@@ -3518,9 +3532,11 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 					_shop_row(w.name, "Gegen Affen, Reichweite %d m, Rechtsklick." % int(w.range), w.price, "weapon")
 			_fill_abilities()
 		"rucksack":
-			_shop_row("Rucksack Stufe %d" % (bag_level + 1), "Platz %d -> %d Holz" % [bag_cap(), bag_cap_at(bag_level + 1)], bag_price(), "bag")
+			if not _cap_note("Rucksack", bag_level):
+				_shop_row("Rucksack Stufe %d / %d" % [bag_level + 1, up_cap()], "Platz %d -> %d Holz" % [bag_cap(), bag_cap() + 2], bag_price(), "bag")
 		"muehle":
-			_shop_row("Muehle Stufe %d" % (mill_level + 1), "Holzpreis x%.2f -> x%.2f" % [mill_mult(), pow(1.25, mill_level + 1)], mill_price(), "mill")
+			if not _cap_note("Muehle", mill_level):
+				_shop_row("Muehle Stufe %d / %d" % [mill_level + 1, up_cap()], "Holzpreis x%.2f -> x%.2f" % [mill_mult(), mill_mult_at(mill_level + 1)], mill_price(), "mill")
 			if unlocked_zone >= 2:
 				_fill_market(overlay_body)
 		"hafen":
@@ -3532,7 +3548,9 @@ Geliefert: %d   Restzeit: %d s
 Bring Holz dieser Art einfach hierher, es wird automatisch geliefert.
 Auftrag geschafft = Extra-Bonus + goldene Frucht!" % [int(ship.want), ZONES[int(ship.zone)].wood, int(ship.zone), int(ship.got), int(ship.left)]
 		"garage":
-			if magnet_level >= 10:
+			if magnet_level < 10 and magnet_level >= up_cap():
+				_cap_note("Holz-Magnet", magnet_level)
+			elif magnet_level >= 10:
 				_lbl(overlay_body, 17).text = "Holz-Magnet ist voll ausgebaut!"
 			else:
 				_shop_row("Holz-Magnet Stufe %d" % (magnet_level + 1), "Holz fliegt zu dir: Reichweite %d m -> %d m" % [int(magnet_r()), int(magnet_r() + 1.6)], magnet_price(), "magnet")
@@ -4075,6 +4093,7 @@ func _host(load_save: bool) -> void:
 		load_game()
 	_start_game()
 	_clear_camp(false)  # Update 34: groessere Basis = gerodeter Platz rund ums Camp
+	_cap_levels.call_deferred()
 	_clear_vulkan()
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
 	upnp_status = "Router: versuche Port %d zu oeffnen..." % PORT
@@ -4864,12 +4883,21 @@ func req_buy(kind: String) -> void:
 	var what := ""
 	match kind:
 		"tool":
+			if tool_level >= up_cap():
+				_tell(sender, "Das Werkzeug ist fuer diese Zone voll. Die naechste Zone gibt 5 neue Stufen!")
+				return
 			price = tool_price()
 			what = "Werkzeug Stufe %d" % (tool_level + 2)
 		"bag":
+			if bag_level >= up_cap():
+				_tell(sender, "Der Rucksack ist fuer diese Zone voll. Die naechste Zone gibt 5 neue Stufen!")
+				return
 			price = bag_price()
 			what = "einen groesseren Rucksack"
 		"mill":
+			if mill_level >= up_cap():
+				_tell(sender, "Die Muehle ist fuer diese Zone voll. Die naechste Zone gibt 5 neue Stufen!")
+				return
 			price = mill_price()
 			what = "eine schnellere Muehle"
 		"zone":
@@ -4878,7 +4906,7 @@ func req_buy(kind: String) -> void:
 			price = zone_price(unlocked_zone + 1)
 			what = "den Weg in Zone %d (%s)" % [unlocked_zone + 1, ZONES[unlocked_zone + 1].name]
 		"magnet":
-			if magnet_level >= 10:
+			if magnet_level >= mini(10, up_cap()):
 				return
 			price = magnet_price()
 			what = "einen staerkeren Holz-Magnet"
@@ -8362,6 +8390,18 @@ func _shot() -> void:
 					lava_bomb(VULKAN_POS - lk.rotated(Vector3.UP, ang2) * randf_range(VULKAN_R + 5.0, VULKAN_R + 25.0))
 					await get_tree().create_timer(0.2).timeout
 				await get_tree().create_timer(0.3).timeout
+		if a.begins_with("--u38") and local_player:  # Update 38: Upgrades mit Deckel
+			unlocked_zone = 2
+			mill_level = 120
+			tool_level = 7
+			bag_level = 4
+			prog.earned = 4.8e6
+			prog.ms = 99
+			_cap_levels()
+			await get_tree().create_timer(0.4).timeout
+			money = 5.0e4
+			open_overlay("muehle" if a == "--u38" else "rucksack")
+			await get_tree().create_timer(0.8).timeout
 		if a == "--brief":
 			open_overlay("brief")
 		if a == "--knall" and local_player:
@@ -14531,3 +14571,49 @@ func lava_bomb(target: Vector3) -> void:
 		play_sfx("fall", target, 2.0, 0.6)
 		_shake_near(target, 0.6, 40.0)
 		b.queue_free())
+
+
+# ---------------------------------------------------------------- Update 38: Upgrades mit Deckel
+## Karte "voll fuer diese Zone". Gibt true zurueck, wenn die Stufe am Deckel ist.
+func _cap_note(what: String, lvl: int) -> bool:
+	if lvl < up_cap():
+		return false
+	var card := _card(overlay_body, "card_max")
+	card.custom_minimum_size = Vector2(620, 0)
+	var l := _lbl(card, 18, INK)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.text = "%s: alle %d Stufen dieser Zone geschafft!\nIn der nächsten Zone gibt es 5 neue Stufen." % [what, up_cap()] if unlocked_zone < MAX_ZONE else "%s ist voll ausgebaut!" % what
+	return true
+
+
+## Host: alte Spielstaende mit zu hohen Stufen kuerzen. Teilweise Erstattung, aber nie mehr als die halbe naechste Zone.
+func _cap_levels() -> void:
+	if not multiplayer.is_server():
+		return
+	var cap := up_cap()
+	var refund := 0.0
+	var cut := []
+	if tool_level > cap:
+		for l in range(cap, tool_level):
+			refund += 90.0 * pow(1.5, l)
+		cut.append("Werkzeug %d -> %d" % [tool_level + 1, cap + 1])
+		tool_level = cap
+	if bag_level > cap:
+		for l in range(cap, bag_level):
+			refund += 70.0 * pow(1.45, l)
+		cut.append("Rucksack %d -> %d" % [bag_level, cap])
+		bag_level = cap
+	if mill_level > cap:
+		for l in range(cap, mill_level):
+			refund += 140.0 * pow(1.52, l)
+		cut.append("Muehle %d -> %d" % [mill_level, cap])
+		mill_level = cap
+	if magnet_level > mini(10, cap):
+		cut.append("Magnet %d -> %d" % [magnet_level, mini(10, cap)])
+		magnet_level = mini(10, cap)
+	if cut.is_empty():
+		return
+	refund = minf(refund * 0.25, zone_price(mini(unlocked_zone + 1, MAX_ZONE)) * 0.5)
+	money += refund
+	_send_team(0, "")
+	notify.rpc("NEU: Upgrades haben jetzt 5 Stufen pro Zone. Gekürzt: %s. Dafür gibt es %s Geld zurück." % [", ".join(cut), fmt(refund)])
