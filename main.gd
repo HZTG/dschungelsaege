@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 43  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 44  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -176,6 +176,13 @@ const ITEMS := {
 	"sporen": {"name": "Leuchtsporen", "color": Color(0.6, 0.35, 0.8), "sell": 1200, "use": "+1 Stamm pro gefaelltem Baum (4 min)"},
 	"fossil": {"name": "Ammonit-Fossil", "color": Color(0.75, 0.62, 0.45), "sell": 5000, "use": ""},
 	"eiskristall": {"name": "Eiskristall", "color": Color(0.65, 0.88, 1.0), "sell": 1800, "use": "Doppelt so stark hacken (3 min)"},
+	# Update 44 Minen: Erze fuer die Zwergen-Schmiede
+	"kupfer": {"name": "Kupfererz", "color": Color(0.9, 0.5, 0.25), "sell": 150, "use": ""},
+	"eisen": {"name": "Eisenerz", "color": Color(0.62, 0.4, 0.32), "sell": 300, "use": ""},
+	"gluterz": {"name": "Gluterz", "color": Color(1.0, 0.45, 0.1), "sell": 600, "use": ""},
+	"kristall": {"name": "Höhlen-Kristall", "color": Color(0.45, 0.9, 1.0), "sell": 1500, "use": ""},
+	"bernstein": {"name": "Bernstein", "color": Color(1.0, 0.65, 0.15), "sell": 1200, "use": ""},
+	"relikt": {"name": "Zwergen-Relikt", "color": Color(1.0, 0.78, 0.25), "sell": 4000, "use": ""},
 	"pilz": {"name": "Dschungel-Pilz", "color": Color(0.85, 0.15, 0.12), "sell": 25, "use": "+1 Stamm pro gefaelltem Baum (2 min)"},
 	"kiste": {"name": "Holzkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
 	"seite": {"name": "Tagebuch-Seite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
@@ -577,7 +584,7 @@ func tool_name() -> String:
 
 
 func tool_dmg() -> float:
-	return 10.0 * pow(1.24, tool_level) * (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0)))
+	return 10.0 * pow(1.24, tool_level) * (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0))) * (1.0 + 0.08 * zw_lvl("wetz"))
 
 
 func tool_cd() -> float:
@@ -2342,6 +2349,7 @@ func _build_camp() -> void:
 	_build_vulkan()
 	_build_koenig()
 	_build_inseln()
+	_build_minen()
 	_build_lichtungen()
 	var est := _station("erfinder", camp)
 	_dress(est, "Erfinder", [], "res://models/erfinder.glb")  # art/erfinder.py
@@ -3601,6 +3609,12 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "auftraege":
 		_fill_auftraege()
 		return
+	if overlay_kind == "mine":
+		_fill_mine()
+		return
+	if overlay_kind == "zwerge":
+		_fill_zwerge()
+		return
 	if overlay_kind == "tagebuch":
 		var tr := _row(overlay_body)
 		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
@@ -3667,6 +3681,8 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 				_btn(r, "Fabrik", true, func(): teleport_to(FAB_POS + Vector3(-15, 0, 0)))
 			if inseln_open():
 				_btn(r, "Inseln", true, func(): teleport_to(DOCK_END + Vector3(0, 0, -2)))
+			if unlocked_zone >= int(ETAGEN[0].zone):
+				_btn(r, "Mine", true, func(): teleport_to(mine_door() + mine_dir() * 2.0))
 			var grid := GridContainer.new()
 			grid.columns = 5
 			overlay_body.add_child(grid)
@@ -3841,6 +3857,7 @@ func _process(delta: float) -> void:
 	_radio_out_tick()
 	_jz_tick(delta)
 	_insel_tick(delta)
+	_mine_tick(delta)
 	var mp := multiplayer.multiplayer_peer
 	if not in_game or mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
@@ -4007,6 +4024,9 @@ func _interact_target() -> Array:
 	var it := _insel_target(pp)  # Update 43
 	if not it.is_empty():
 		return it
+	it = _mine_target(pp)  # Update 44
+	if not it.is_empty():
+		return it
 	for k in station_pos:
 		if pp.distance_to(_flat(station_pos[k])) < 7.5:
 			return [k]
@@ -4104,6 +4124,10 @@ func _interact_prompt() -> String:
 			return "[E] Mit dem Floss zu den Inseln" if inseln_open() else "Floss zu den Inseln: erst den Mega-Baum faellen"
 		"turm":
 			return "[E] Auf den Aussichtsturm klettern"
+		"mine":
+			return "[E] Förderkorb: Etage wählen" if unlocked_zone >= int(ETAGEN[0].zone) else "Mine: ab Zone %d" % int(ETAGEN[0].zone)
+		"zwerge":
+			return "[E] Zwergen-Schmiede: Erze verarbeiten"
 		"seilbahn":
 			return "[E] Seilbahn runter ins Dschungel-Dorf"
 		"radio":
@@ -4322,6 +4346,7 @@ func _host(load_save: bool) -> void:
 	_clear_vulkan()
 	_clear_koenig()
 	_clear_floss()
+	_clear_mine()
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
 	upnp_status = "Router: versuche Port %d zu oeffnen..." % PORT
 	upnp_thread = Thread.new()
@@ -4413,6 +4438,11 @@ func _on_peer_connected(id: int) -> void:
 		get_tree().create_timer(5.0).timeout.connect(func(): _radio_start("rt.ogg", "Host"))
 	_send_team(id, "")
 	_send_forest(id)
+	var broken := PackedInt32Array()
+	for oi in ore_state.size():
+		if ore_state[oi] != 0:
+			broken.append(oi)
+	sync_ores.rpc_id(id, broken)
 	sync_stations.rpc_id(id, _stations_data())
 	sync_fab.rpc_id(id, _fab_data())
 	sync_market.rpc_id(id, market, market_hist)
@@ -4885,6 +4915,11 @@ func spawn_drop(id: int, pos: Vector3, type: String) -> void:
 			pos.y = 0.0
 		if type == "melone":
 			mi.scale = Vector3(1.4, 1.1, 1.1)
+		if type in MINE_ITEM_MESH:  # Update 44
+			mi.mesh = glb_mesh("res://models/minen.glb", MINE_ITEM_MESH[type])
+			mi.material_override = null
+			mi.scale = Vector3.ONE * 2.0
+			pos.y = 0.05
 		if type in INSEL_ITEM_MESH:  # Update 43
 			mi.mesh = glb_mesh("res://models/inseln.glb", INSEL_ITEM_MESH[type])
 			mi.material_override = null
@@ -5242,7 +5277,9 @@ func req_buy(kind: String) -> void:
 	elif kind == "weapon":
 		craft_anim.rpc_id(sender, str(WEAPONS[weapon_level - 1].model), "NEU: " + str(WEAPONS[weapon_level - 1].name), "schmieden")
 	if kind == "zone":
-		var tips := {2: "NEU: Holz-Auktion, Gluecksrad, Holzmarkt und das Export-Luftschiff!", 3: "NEU: Ewiger Hain, die FABRIK (Weg nach Osten) und die erste Waffe in der Schmiede!", 5: "NEU: Am Ur-Altar koennt ihr eine neue Saison starten (Prestige)!"}
+		var tips := {2: "NEU: Holz-Auktion, Gluecksrad, Holzmarkt und das Export-Luftschiff!", 3: "NEU: Ewiger Hain, die FABRIK (Weg nach Osten) und die erste Waffe in der Schmiede!", 5: "NEU: Am Ur-Altar koennt ihr eine neue Saison starten (Prestige)!",
+			4: "NEU: Die MINE nördlich vom Camp ist offen (Kompass: Mine)! Erze abbauen und in der Zwergen-Schmiede verarbeiten.",
+			7: "NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
 		if tips.has(unlocked_zone):
 			notify.rpc(tips[unlocked_zone])
 
@@ -5594,7 +5631,7 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 	if _flat(p.global_position).distance_to(m.pos) > reach or now - int(last_shot.get(sender, 0)) < cd * 1000.0:
 		return
 	last_shot[sender] = now
-	m.hp -= 1 if weapon < 0 else int(WEAPONS[weapon].dmg)
+	m.hp -= 1 if weapon < 0 else int(WEAPONS[weapon].dmg) + zw_lvl("klinge")
 	if m.hold:
 		m.hold = false
 		_server_spawn_drop(m.pos + Vector3(0, 0, 1), "holz", m.stolen, m.get("stolen_zone", 0))
@@ -8028,6 +8065,23 @@ func _selftest() -> void:
 			req_chop(ix43, false)
 			if t_hp[ix43] >= ihp0 or tree_value(ix43) <= 0.0 or _tz_locked(ix43):
 				fails.append("inselhacken %s %s" % [fmt(ihp0), fmt(t_hp[ix43])])
+		unlocked_zone = maxi(unlocked_zone, 4)  # Update 44: Erzader abbauen gibt Erz
+		var drops_before := drops.size()
+		me.position = ore_pos[0] + Vector3(2.0, 0.5, 0)
+		ore_hp[0] = 1.0
+		await get_tree().create_timer(1.2).timeout
+		req_mine(0, false)
+		await get_tree().create_timer(0.3).timeout
+		if ore_state[0] != 1 or drops.size() < drops_before + 2:
+			fails.append("mine %d %d %d" % [ore_state[0], drops_before, drops.size()])
+		prog.zw = {}
+		inv[1]["kupfer"] = 8
+		me.position = amboss_pos() + Vector3(0, 0.5, 2.0)
+		await get_tree().create_timer(0.3).timeout
+		req_zwerge("wetz")
+		if zw_lvl("wetz") != 1 or int(inv[1].get("kupfer", 0)) != 0:
+			fails.append("zwerge %d" % zw_lvl("wetz"))
+		prog.zw = {}
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -8768,6 +8822,41 @@ func _shot() -> void:
 			monkeys[7].state = "wander"
 			local_player.pitch = -0.12
 			await get_tree().create_timer(1.0).timeout
+		if a.begins_with("--u44") and local_player:  # Update 44: Minen & Zwergen-Hoehlen
+			prog.earned = 4.8e6
+			prog.ms = 99
+			unlocked_zone = maxi(unlocked_zone, 10)
+			inv[1] = {"kupfer": 14, "eisen": 9, "gluterz": 3, "bernstein": 1}
+			_send_inv(1)
+			var mv := {"--u44eingang": [mine_door() + mine_dir() * 12.0 + mine_dir().cross(Vector3.UP) * 5.0, MINE_POS, 0.12],
+				"--u44e1": [korb_pos(0) + Vector3(2, 0.5, -3), cave_center(0) + Vector3(-12, 3, 0), 0.05],
+				"--u44e2": [amboss_pos() + Vector3(3, 0.5, 9), amboss_pos(), 0.1],
+				"--u44e3": [cave_center(2) + Vector3(4, 0.5, 8), cave_center(2) + Vector3(-2, 1, -CAVE_R), 0.12],
+				"--u44fall": [cave_center(0) + Vector3(-12, 0.5, 4), cave_center(0) + Vector3(-CAVE_R, 4, 0), 0.15]}
+			if mv.has(a):
+				var v: Array = mv[a]
+				build_all_near(v[0])
+				local_player.position = v[0]
+				var lk := (_flat(v[1]) - _flat(v[0])).normalized()
+				local_player.yaw = atan2(-lk.x, -lk.z)
+				local_player.pitch = v[2]
+				if not local_player.first_person:
+					local_player.toggle_view()
+				if a == "--u44e3":
+					gruft_t = 0.0
+					await get_tree().create_timer(4.0).timeout
+				if a == "--u44e1":
+					await get_tree().create_timer(0.5).timeout
+					_bat_swarm()
+					await get_tree().create_timer(0.75).timeout
+			elif a == "--u44menu":
+				local_player.position = korb_pos(1) + Vector3(0, 0.5, -2)
+				open_overlay("mine")
+			elif a == "--u44zwerge":
+				prog.zw = {"wetz": 1}
+				local_player.position = amboss_pos() + Vector3(0, 0.5, 2.5)
+				open_overlay("zwerge")
+			await get_tree().create_timer(1.5).timeout
 		if a.begins_with("--u43") and local_player:  # Update 43: Neue Inseln
 			prog.earned = 4.8e6
 			prog.ms = 99
@@ -9006,6 +9095,10 @@ func book_entries() -> Array:
 	out.append(["inseln", "Mit dem Floss zu den Inseln", "floss"])
 	out.append(["aussicht", "Aussichtsturm im Dschungel-Dorf", "insel"])
 	out.append(["seilbahn", "Seilbahn vom Schnee-Berg", "insel"])
+	for k in ETAGEN.size():
+		out.append(["etage_%d" % (k + 1), "Mine Etage %d: %s" % [k + 1, ETAGEN[k].name], "mine"])
+	out.append(["zwerge", "In der Zwergen-Schmiede geschmiedet", "zwerge"])
+	out.append(["skelett", "Untoten Zwerg zerbröselt", "skelettzwerg"])
 	for i in BOSSES.size():
 		out.append(["boss_%d" % i, BOSSES[i].name, "st_trophaeen"])
 	out.append(["goldbaum", "Goldbaum", "st_truhe"])
@@ -13425,7 +13518,11 @@ func _draw_compass() -> void:
 			_compass_text(x, 19, d[0], Color(1, 0.86, 0.4) if d[0].length() == 1 else Color(0.8, 0.7, 0.55), 17 if d[0].length() == 1 else 13)
 	var me: Vector3 = local_player.global_position
 	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)], [mega_pos(), "Mega", Color(1, 0.4, 0.3)], [VULKAN_POS, "Vulkan", Color(1, 0.55, 0.2)]]
-	if inseln_open():
+	if me.x > 1800.0:  # Update 44: unter Tage zeigt der Kompass nur die Freunde
+		marks.clear()
+	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < 1800.0:
+		marks.append([mine_door(), "Mine", Color(0.85, 0.7, 0.5)])
+	if inseln_open() and me.x < 1800.0:
 		marks.append([FLOSS_POS if me.z > -330.0 else INSELN[0].pos, "Inseln", Color(0.4, 0.85, 1.0)])
 	for p in players_node.get_children():
 		if p != local_player:
@@ -16705,3 +16802,713 @@ func _clear_ids(pos: Vector3, r: float) -> PackedInt32Array:
 				if t_state[i] == 0 and _flat(pos).distance_to(tree_pos(i)) < r + tree_r(i):
 					ids.append(i)
 	return ids
+
+
+# ---------------------------------------------------------------- Update 44: Minen & Zwergen-Hoehlen
+# Mineneingang in Zone 4 (Foerderkorb). Drei Etagen tief unten (weit weg auf der Karte, unter einer Felskuppel):
+# 1 Kupfer-Stollen (Zone 4), 2 Zwergen-Hallen mit alter Zwergen-Schmiede (Zone 7), 3 Lava- und Kristallhoehle (Zone 10).
+# Erzadern mit der Axt abbauen (wachsen nach). Erze -> Zwergen-Schmiede: Wetzstein (+Axt-Schaden), Erz-Klinge
+# (+Waffen-Schaden), Zwergen-Ruestung (Baeume quetschen kaum), Grubenhelm (Licht + mehr Erz). Fledermaeuse sind nur Deko
+# und erschrecken einen. Ab und zu oeffnet sich in Etage 3 die Gruft: untote Zwerge schubsen (tun nicht weh).
+
+const MINE_POS := Vector3(-20, 0, 400)
+const CAVE_R := 26.0
+const ETAGEN := [
+	{"name": "Kupfer-Stollen", "zone": 4, "ores": ["kupfer", 12], "ores2": ["kupfer", 0], "rare": "bernstein", "light": Color(1.0, 0.72, 0.42)},
+	{"name": "Zwergen-Hallen", "zone": 7, "ores": ["eisen", 9], "ores2": ["kupfer", 4], "rare": "bernstein", "light": Color(0.75, 0.85, 1.0)},
+	{"name": "Lava- und Kristallhoehle", "zone": 10, "ores": ["gluterz", 8], "ores2": ["kristall", 5], "rare": "relikt", "light": Color(1.0, 0.5, 0.25)},
+]
+const ORE_MESH := {"kupfer": "ErzKupfer", "eisen": "ErzEisen", "gluterz": "ErzGlut", "kristall": "Kristallader"}
+const MINE_ITEM_MESH := {"kupfer": "ItemKupfer", "eisen": "ItemEisen", "gluterz": "ItemGlut", "kristall": "ItemKristall", "bernstein": "ItemBernstein", "relikt": "ItemRelikt"}
+const ORE_RESPAWN := 150.0
+const ORE_RARE := 0.12
+const ZW := {  # Zwergen-Schmiede: Kosten je Stufe
+	"wetz": {"name": "Wetzstein der Zwerge", "txt": "+8 %% Axt-Schaden je Stufe", "icon": "zwerge", "cost": [{"kupfer": 8}, {"kupfer": 10, "eisen": 8}, {"eisen": 12, "gluterz": 8}]},
+	"klinge": {"name": "Erz-Klinge", "txt": "+1 Schaden für alle Waffen je Stufe", "icon": "item_eisen", "cost": [{"eisen": 8}, {"eisen": 10, "gluterz": 6}, {"gluterz": 10, "kristall": 3}]},
+	"ruestung": {"name": "Zwergen-Rüstung", "txt": "Fallende Bäume quetschen dich kaum noch", "icon": "item_relikt", "cost": [{"eisen": 15, "relikt": 1}]},
+	"helm": {"name": "Grubenhelm", "txt": "Licht in der Mine und +1 Erz pro Ader", "icon": "helm", "cost": [{"kupfer": 6, "bernstein": 1}]},
+}
+const GRUFT_EVERY := 600.0
+const SKEL_LIFE := 180.0
+var ore_pos := PackedVector3Array()
+var ore_kind := PackedStringArray()
+var ore_cave := PackedInt32Array()
+var ore_hp := PackedFloat32Array()
+var ore_state := PackedInt32Array()
+var ore_nodes: Array = []
+var bats: Array = []
+var lava_pools: Array = []  # [Mitte, Radius]
+var skels: Array = []        # Host: {pos, hp, t, boo}; Client: Knoten in skel_nodes
+var skel_nodes: Array = []
+var gruft_t := 300.0
+var skel_sync_t := 0.0
+var cave_was := -1
+
+
+func cave_center(k: int) -> Vector3:
+	return Vector3(2000.0 + 300.0 * k, 0, 0)
+
+
+func cave_of(p: Vector3) -> int:
+	if p.x < 1800.0:
+		return -1
+	return clampi(int(roundf((p.x - 2000.0) / 300.0)), 0, ETAGEN.size() - 1)
+
+
+func korb_pos(k: int) -> Vector3:
+	return cave_center(k) + Vector3(0, 0, CAVE_R - 5.0)
+
+
+func mine_dir() -> Vector3:
+	return (_flat(CENTER) - _flat(MINE_POS)).normalized()
+
+
+func mine_door() -> Vector3:
+	return MINE_POS + mine_dir() * 12.0
+
+
+func amboss_pos() -> Vector3:
+	return cave_center(1) + Vector3(0, 0, -4)
+
+
+func zw_lvl(k: String) -> int:
+	return int(prog.get("zw", {}).get(k, 0))
+
+
+func _mine_part(mesh_name: String, pos: Vector3, rot := 0.0, sc := 1.0, solid := false) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = glb_mesh("res://models/minen.glb", mesh_name)  # art/minen.py
+	mi.transform = Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * sc), pos)
+	add_child(mi)
+	if solid and mi.mesh:
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		cs.shape = mi.mesh.create_trimesh_shape()
+		body.add_child(cs)
+		mi.add_child(body)
+	return mi
+
+
+func _yaw_to(from: Vector3, to: Vector3) -> float:
+	var d := _flat(to) - _flat(from)
+	return atan2(-d.x, -d.z)
+
+
+func _build_minen() -> void:
+	# Eingang oben im Wald
+	var d := mine_dir()
+	var yaw := atan2(-d.x, -d.z)
+	_mine_part("Mineneingang", MINE_POS, yaw, 1.0, true)
+	var right := d.cross(Vector3.UP)
+	_mine_part("Foerderturm", MINE_POS + right * 9.0 + d * 5.0, yaw, 1.0)
+	_solid_box(Vector3(3.6, 9, 2.4), Transform3D(Basis(Vector3.UP, yaw), MINE_POS + right * 9.0 + d * 5.0 + Vector3(0, 4.5, 0)))
+	_mine_part("Lore", MINE_POS + d * 14.0 + right * 0.0, yaw + 0.1, 1.0)
+	for k in 3:
+		_mine_part("Schiene", MINE_POS + d * (17.0 + k * 2.0), yaw)
+	_label("MINE", MINE_POS + d * 10.4 + Vector3(0, 5.6, 0), self, 110)
+	# Etagen
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4444
+	for k in ETAGEN.size():
+		_build_cave(k, rng)
+
+
+func _build_cave(k: int, rng: RandomNumberGenerator) -> void:
+	var c := cave_center(k)
+	var e: Dictionary = ETAGEN[k]
+	_mine_part("Hoehle", c, 0.0, 1.0, true)
+	_mine_part("Hoehlenboden", c, 0.0)
+	var cfloor := StaticBody3D.new()
+	var fcs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = CAVE_R + 1.0
+	cyl.height = 2.0
+	fcs.shape = cyl
+	cfloor.position = c + Vector3(0, -1.0, 0)
+	cfloor.add_child(fcs)
+	add_child(cfloor)
+	# Foerderkorb unten
+	var kp := korb_pos(k)
+	_mine_part("Stuetze", kp + Vector3(0, 0, 1.5), 0.0)
+	_mine_part("Lore", kp + Vector3(3.0, 0, 0.5), 0.3)
+	for j in 3:
+		_mine_part("Schiene", kp + Vector3(3.0, 0, 2.5 - j * 2.0), 0.0)
+	_label("FÖRDERKORB  [E]", kp + Vector3(0, 5.6, 1.5), self, 70)
+	_label("ETAGE %d: %s" % [k + 1, str(e.name).to_upper()], c + Vector3(0, 9.5, CAVE_R - 9.0), self, 90)
+	# Licht
+	for j in 5:
+		var a := TAU * j / 5.0 + 0.3
+		var lp := c + Vector3(cos(a), 0, sin(a)) * (CAVE_R - 6.0)
+		_mine_part("Stuetze", lp, -a + PI / 2)
+		var l := OmniLight3D.new()
+		l.light_color = e.light
+		l.light_energy = 3.2
+		l.omni_range = 18.0
+		l.position = lp + Vector3(0, 4.0, 0)
+		add_child(l)
+	var mid := OmniLight3D.new()
+	mid.light_color = e.light
+	mid.light_energy = 1.2
+	mid.omni_range = 26.0
+	mid.position = c + Vector3(0, 9.0, 0)
+	add_child(mid)
+	# Tropfsteine und Stalagmiten
+	for j in 18:
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(6.0, CAVE_R - 4.0)
+		var pp := c + Vector3(cos(a) * r, 0, sin(a) * r)
+		var top := 14.5 - 9.5 * pow(r / 27.0, 2.0)
+		_mine_part("Tropfstein", pp + Vector3(0, top, 0), a, rng.randf_range(0.7, 1.4))
+	for j in 10:
+		var a := rng.randf() * TAU
+		var pp := c + Vector3(cos(a), 0, sin(a)) * rng.randf_range(CAVE_R - 4.0, CAVE_R - 1.5)
+		_mine_part("Stalagmit", pp, a, rng.randf_range(0.8, 1.6), true)
+	# Erzadern
+	var list := []
+	for j in int(e.ores[1]):
+		list.append(e.ores[0])
+	for j in int(e.ores2[1]):
+		list.append(e.ores2[0])
+	for kind in list:
+		var pp := Vector3.INF
+		for tries in 30:
+			var a := rng.randf() * TAU
+			var q := c + Vector3(cos(a), 0, sin(a)) * rng.randf_range(7.0, CAVE_R - 5.0)
+			var ok := q.distance_to(kp) > 7.0 and (k != 1 or q.distance_to(amboss_pos()) > 8.0)
+			for o in ore_pos:
+				if o.distance_to(q) < 4.0:
+					ok = false
+			if ok:
+				pp = q
+				break
+		if pp == Vector3.INF:
+			continue
+		_add_ore(pp, kind, k, rng.randf() * TAU)
+	# Besonderes je Etage
+	if k < 2:
+		_build_wasserfall(c + Vector3(-CAVE_R + 2.2, 0, 0))
+	if k == 1:  # alte Zwergen-Schmiede
+		var ap := amboss_pos()
+		_mine_part("Zwergenamboss", ap, 0.0, 1.0, true)
+		_mine_part("Esse", ap + Vector3(-4.5, 0, -2.0), 0.4, 1.0, true)
+		_mine_part("Zwergenstatue", ap + Vector3(4.5, 0, -2.5), -0.4, 1.6, true)
+		for j in 4:
+			var a := PI + TAU * j / 4.0 + 0.4
+			_mine_part("Saeule", ap + Vector3(cos(a), 0, sin(a)) * 8.0, a, 1.0, true)
+		_label("ZWERGEN-SCHMIEDE  [E]", ap + Vector3(0, 3.4, 0), self, 64)
+	if k == 2:  # Lava (nur gluehender Fels, harmlos) + Gruft
+		for lp in [[Vector3(-8, 0, -6), 3.2], [Vector3(9, 0, -10), 2.4], [Vector3(-4, 0, 9), 2.0]]:
+			_build_lava(c + lp[0], lp[1])
+		_mine_part("Gruft", c + Vector3(0, 0, -CAVE_R + 2.6), 0.0, 1.2, true)
+		_label("GRUFT DER ZWERGE", c + Vector3(0, 7.4, -CAVE_R + 3.4), self, 64)
+	if DisplayServer.get_name() == "headless":
+		return
+	for j in 7:
+		bats.append(_make_bat(c + Vector3(0, 9.0, 0), rng.randf() * TAU, rng.randf_range(6.0, 16.0), rng.randf_range(0.5, 1.1)))
+
+
+func _add_ore(p: Vector3, kind: String, cave: int, rot: float) -> void:
+	var id := ore_pos.size()
+	ore_pos.append(p)
+	ore_kind.append(kind)
+	ore_cave.append(cave)
+	ore_hp.append(ore_max(id))
+	ore_state.append(0)
+	var mi := _mine_part(ORE_MESH[kind], p, rot, 1.25)
+	var body := StaticBody3D.new()
+	body.collision_layer = 1
+	body.set_meta("ore_id", id)
+	var cs := CollisionShape3D.new()
+	var sh := CylinderShape3D.new()
+	sh.radius = 1.2
+	sh.height = 2.2
+	cs.shape = sh
+	cs.position = Vector3(0, 1.1, 0)
+	body.add_child(cs)
+	body.position = p
+	add_child(body)
+	ore_nodes.append([mi, body])
+
+
+func ore_max(id: int) -> float:
+	return zone_hp(int(ETAGEN[ore_cave[id]].zone)) * (4.0 if ore_kind[id] == "kristall" else 2.5)
+
+
+func ore_info(id: int) -> Dictionary:
+	if id < 0 or id >= ore_pos.size():
+		return {}
+	var e: Dictionary = ETAGEN[ore_cave[id]]
+	var locked := unlocked_zone < int(e.zone)
+	return {"name": ITEMS[ore_kind[id]].name + "-Ader", "pos": ore_pos[id], "r": 1.25, "h": 2.0, "hp": ore_hp[id], "max": ore_max(id),
+		"alive": ore_state[id] == 0, "locked": locked, "msg": "Diese Etage braucht Zone %d." % int(e.zone) if locked else "", "hard": "",
+		"color": ITEMS[ore_kind[id]].color}
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_mine(id: int, crit: bool) -> void:
+	if not multiplayer.is_server() or id < 0 or id >= ore_pos.size() or ore_state[id] != 0:
+		return
+	var sender := _sender()
+	var p := _player(sender)
+	if p == null or unlocked_zone < int(ETAGEN[ore_cave[id]].zone) or _flat(p.global_position).distance_to(_flat(ore_pos[id])) > 6.0:
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
+		return
+	last_hit[sender] = now
+	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0)
+	ore_hp[id] = maxf(0.0, ore_hp[id] - dmg)
+	if ore_hp[id] > 0.0:
+		ore_fx.rpc(id, ore_hp[id], false)
+		return
+	ore_state[id] = 1
+	ore_fx.rpc(id, 0.0, true)
+	var n := 2 + (1 if zw_lvl("helm") > 0 else 0) + (1 if _srv_buff(sender, "pilz") else 0)
+	for i in n:
+		_server_spawn_drop(_around(ore_pos[id], 1.0), ore_kind[id], 0)
+	if randf() < ORE_RARE:
+		_server_spawn_drop(_around(ore_pos[id], 1.0), str(ETAGEN[ore_cave[id]].rare), 0)
+	prog_event("erz", 1.0)
+	await get_tree().create_timer(ORE_RESPAWN).timeout
+	if in_game and id < ore_state.size():
+		ore_state[id] = 0
+		ore_hp[id] = ore_max(id)
+		ore_fx.rpc(id, ore_hp[id], false)
+
+
+@rpc("authority", "call_local", "reliable")
+func ore_fx(id: int, hp: float, broke: bool) -> void:
+	if id < 0 or id >= ore_pos.size():
+		return
+	var was := ore_hp[id]
+	ore_hp[id] = hp
+	if broke:
+		ore_state[id] = 1
+	elif hp >= ore_max(id) - 0.01:
+		ore_state[id] = 0
+	var mi: MeshInstance3D = ore_nodes[id][0]
+	var body: StaticBody3D = ore_nodes[id][1]
+	mi.visible = ore_state[id] == 0
+	body.collision_layer = 1 if ore_state[id] == 0 else 0
+	if local_player and local_player.global_position.distance_to(ore_pos[id]) < 30.0 and (hp < was or broke):
+		chips(ore_pos[id] + Vector3(0, 1.0, 0), ITEMS[ore_kind[id]].color, 30 if broke else 8)
+		play_sfx("klack", ore_pos[id], -2.0 if broke else -8.0, randf_range(1.3, 1.7) if not broke else 0.7)
+		if broke:
+			_shake_near(ore_pos[id], 0.25, 8.0)
+
+
+@rpc("authority", "call_local", "reliable")
+func sync_ores(broken: PackedInt32Array) -> void:
+	for id in broken:
+		ore_fx(id, 0.0, true)
+
+
+func _build_wasserfall(p: Vector3) -> void:
+	var c := _flat(p)
+	var face := (_flat(cave_center(cave_of(p))) - c).normalized()
+	var mi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(3.4, 11.0)
+	pm.orientation = PlaneMesh.FACE_Z
+	mi.mesh = pm
+	mi.transform = Transform3D(Basis.looking_at(-face, Vector3.UP), p + Vector3(0, 5.5, 0) + face * 0.4)
+	var sh := Shader.new()
+	sh.code = FALL_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	mi.material_override = m
+	add_child(mi)
+	var pool := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 3.2
+	cm.bottom_radius = 3.2
+	cm.height = 0.1
+	pool.mesh = cm
+	var ws := Shader.new()
+	ws.code = WATER_SHADER
+	var wm := ShaderMaterial.new()
+	wm.shader = ws
+	pool.material_override = wm
+	pool.position = p + face * 2.4 + Vector3(0, 0.05, 0)
+	add_child(pool)
+	if DisplayServer.get_name() == "headless":
+		return
+	var mist := CPUParticles3D.new()
+	mist.amount = 40
+	mist.lifetime = 1.6
+	mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	mist.emission_box_extents = Vector3(1.6, 0.2, 1.0)
+	mist.direction = Vector3.UP
+	mist.spread = 50.0
+	mist.initial_velocity_min = 0.8
+	mist.initial_velocity_max = 1.8
+	mist.gravity = Vector3(0, -0.6, 0)
+	var bm := BoxMesh.new()
+	bm.size = Vector3.ONE * 0.15
+	mist.mesh = bm
+	mist.material_override = _mat(Color(0.85, 0.95, 1.0))
+	mist.position = p + face * 1.4 + Vector3(0, 0.3, 0)
+	add_child(mist)
+
+
+func _build_lava(p: Vector3, r: float) -> void:
+	lava_pools.append([p, r])
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = 0.12
+	cm.radial_segments = 10
+	mi.mesh = cm
+	var sh := Shader.new()
+	sh.code = LAVA_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	mi.material_override = m
+	mi.position = p + Vector3(0, 0.04, 0)
+	add_child(mi)
+	for j in 8:
+		var a := TAU * j / 8.0
+		_mine_part("Stalagmit", p + Vector3(cos(a), 0, sin(a)) * (r + 0.5), a, 0.35)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.45, 0.15)
+	l.light_energy = 3.0
+	l.omni_range = r * 4.0
+	l.position = p + Vector3(0, 1.5, 0)
+	add_child(l)
+
+
+func _make_bat(c: Vector3, a: float, r: float, sp: float) -> Dictionary:
+	var n := Node3D.new()
+	add_child(n)
+	var body := MeshInstance3D.new()
+	body.mesh = glb_mesh("res://models/minen.glb", "Fledermaus")
+	n.add_child(body)
+	var wl := MeshInstance3D.new()
+	wl.mesh = glb_mesh("res://models/minen.glb", "FlugL")
+	n.add_child(wl)
+	var wr := MeshInstance3D.new()
+	wr.mesh = glb_mesh("res://models/minen.glb", "FlugR")
+	n.add_child(wr)
+	n.scale = Vector3.ONE * 1.6
+	return {"node": n, "wl": wl, "wr": wr, "c": c, "a": a, "r": r, "sp": sp, "y": randf_range(-2.0, 2.0), "swarm": 0.0}
+
+
+## Fledermaeuse fliegen dir einmal kreischend um die Ohren (nur Schreck, sonst nichts)
+func _bat_swarm() -> void:
+	if local_player == null:
+		return
+	var fwd: Vector3 = -local_player.cam.global_basis.z if local_player.cam else Vector3.FORWARD
+	fwd = Vector3(fwd.x, 0, fwd.z).normalized()
+	var start: Vector3 = local_player.global_position + fwd * 14.0 + Vector3(0, 3.0, 0)
+	var end: Vector3 = local_player.global_position - fwd * 10.0 + Vector3(0, 2.2, 0)
+	play_sfx("kicher", null, -2.0, 2.6)
+	for j in 12:
+		var b := _make_bat(Vector3.ZERO, 0.0, 0.0, 0.0)
+		b.swarm = 1.0
+		var off := Vector3(randf_range(-2.5, 2.5), randf_range(-1.0, 1.5), randf_range(-2.5, 2.5))
+		b.node.position = start + off
+		bats.append(b)
+		var tw := create_tween()
+		tw.tween_interval(randf_range(0.0, 0.4))
+		tw.tween_property(b.node, "position", end + off * 1.5, 1.3).set_trans(Tween.TRANS_SINE)
+		tw.tween_callback(func():
+			bats.erase(b)
+			b.node.queue_free())
+	notify_local("Iiieeek!  Nur Fledermäuse...")
+
+
+func _mine_target(pp: Vector3) -> Array:
+	if pp.distance_to(_flat(mine_door())) < 4.0:
+		return ["mine"]
+	var k := cave_of(local_player.global_position)
+	if k < 0:
+		return []
+	if pp.distance_to(_flat(korb_pos(k))) < 3.5:
+		return ["mine"]
+	if k == 1 and pp.distance_to(_flat(amboss_pos())) < 3.2:
+		return ["zwerge"]
+	return []
+
+
+func mine_go(k: int) -> void:
+	if k < 0:
+		_fade(func(): teleport_to(mine_door() + mine_dir() * 2.0))
+		return
+	if unlocked_zone < int(ETAGEN[k].zone):
+		notify_local("Etage %d gibt es ab Zone %d." % [k + 1, int(ETAGEN[k].zone)])
+		return
+	open_overlay("")
+	_fade(func():
+		teleport_to(korb_pos(k) + Vector3(0, 0, -2.5))
+		local_player.yaw = 0.0
+		req_mine_book.rpc_id(1, k)
+		get_tree().create_timer(1.4).timeout.connect(_bat_swarm))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_mine_book(k: int) -> void:
+	if multiplayer.is_server() and k >= 0 and k < ETAGEN.size() and unlocked_zone >= int(ETAGEN[k].zone):
+		book_add("etage_%d" % (k + 1))
+
+
+func _fill_mine() -> void:
+	overlay_title.text = "MINE"
+	var here := cave_of(local_player.global_position) if local_player else -1
+	_lbl(overlay_body, 16, Color(0.9, 0.85, 0.7)).text = "Mit dem Förderkorb nach unten. Erzadern mit der Axt abbauen, die Erze bringst du zur Zwergen-Schmiede (Etage 2)."
+	for k in ETAGEN.size():
+		var e: Dictionary = ETAGEN[k]
+		var open := unlocked_zone >= int(e.zone)
+		var card := _card(overlay_body, "card" if open else "card_off")
+		var row := _row(card)
+		for it in [e.ores[0], e.ores2[0] if int(e.ores2[1]) > 0 else e.rare]:
+			var ti := TextureRect.new()
+			ti.texture = icon_tex("item_" + str(it))
+			ti.custom_minimum_size = Vector2(52, 52)
+			ti.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ti.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			row.add_child(ti)
+		var l := _lbl(row, 17, INK)
+		l.text = "Etage %d: %s\n%s" % [k + 1, e.name, ("Erze: %s, selten %s" % [ITEMS[e.ores[0]].name, ITEMS[e.rare].name]) if open else "ab Zone %d" % int(e.zone)]
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.custom_minimum_size = Vector2(380, 0)
+		var b := _btn(row, "Hier bist du" if here == k else "Runterfahren", open and here != k, func(): mine_go(k))
+		b.custom_minimum_size = Vector2(170, 56)
+	if here >= 0:
+		_btn(_row(overlay_body), "Nach oben zum Wald", true, func(): mine_go(-1)).custom_minimum_size = Vector2(260, 56)
+
+
+func _fill_zwerge() -> void:
+	overlay_title.text = "ZWERGEN-SCHMIEDE"
+	_lbl(overlay_body, 16, Color(0.9, 0.85, 0.7)).text = "Die Esse ist kalt, aber der alte Amboss tut noch. Erze aus der Mine machen dich dauerhaft stärker."
+	for key in ZW:
+		var z: Dictionary = ZW[key]
+		var lvl := zw_lvl(key)
+		var mx: int = z.cost.size()
+		var done := lvl >= mx
+		var cost: Dictionary = {} if done else z.cost[lvl]
+		var can := not done
+		for it in cost:
+			if int(my_inv.get(it, 0)) < int(cost[it]):
+				can = false
+		var card := _card(overlay_body, "card" if can or done else "card_off")
+		var row := _row(card)
+		var ic := TextureRect.new()
+		ic.texture = icon_tex(z.icon)
+		ic.custom_minimum_size = Vector2(60, 60)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(ic)
+		var l := _lbl(row, 17, INK)
+		var ct := ""
+		for it in cost:
+			ct += "%s%d %s (hast %d)" % ["" if ct == "" else ",  ", int(cost[it]), ITEMS[it].name, int(my_inv.get(it, 0))]
+		l.text = "%s  %s\n%s\n%s" % [z.name, ("Stufe %d / %d" % [lvl, mx]) if mx > 1 else ("fertig" if done else ""), str(z.txt).replace("%%", "%"), "Alles geschmiedet!" if done else "Kostet: " + ct]
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.custom_minimum_size = Vector2(420, 0)
+		var b := _btn(row, "Fertig" if done else "Schmieden", can, func(): req_zwerge.rpc_id(1, key))
+		b.custom_minimum_size = Vector2(150, 56)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_zwerge(key: String) -> void:
+	if not multiplayer.is_server() or not ZW.has(key):
+		return
+	var sender := _sender()
+	var p := _player(sender)
+	if p == null or p.global_position.distance_to(amboss_pos()) > 6.0:
+		return
+	var lvl := zw_lvl(key)
+	if lvl >= ZW[key].cost.size():
+		return
+	var cost: Dictionary = ZW[key].cost[lvl]
+	var mine_inv: Dictionary = inv.get(sender, {})
+	for it in cost:
+		if int(mine_inv.get(it, 0)) < int(cost[it]):
+			_tell(sender, "Dir fehlen noch Erze.")
+			return
+	for it in cost:
+		mine_inv[it] = int(mine_inv[it]) - int(cost[it])
+	var zw: Dictionary = prog.get("zw", {})
+	zw[key] = lvl + 1
+	prog.zw = zw
+	sync_prog.rpc(prog)
+	_send_inv(sender)
+	book_add("zwerge")
+	buy_fx.rpc("talent")
+	_send_team(0, "%s hat geschmiedet: %s Stufe %d!" % [_pname(sender), ZW[key].name, lvl + 1])
+
+
+# ---- untote Zwerge aus der Gruft (Etage 3): schubsen nur, tun nicht weh
+
+func _gruft_tick(delta: float) -> void:
+	if not multiplayer.is_server() or not in_game:
+		return
+	var in3 := []
+	for pl in players_node.get_children():
+		if cave_of(pl.global_position) == 2:
+			in3.append(pl)
+	if skels.is_empty():
+		if in3.is_empty():
+			return
+		gruft_t -= delta
+		if gruft_t <= 0.0:
+			gruft_t = GRUFT_EVERY
+			var g := cave_center(2) + Vector3(0, 0, -CAVE_R + 6.0)
+			for j in 3:
+				skels.append({"pos": g + Vector3(-2.5 + j * 2.5, 0, 0), "hp": 3, "t": SKEL_LIFE, "boo": 0.0})
+			notify.rpc("Die GRUFT DER ZWERGE geht auf!  Untote Zwerge kommen raus. Haut sie um, sie lassen Relikte fallen!")
+		return
+	for s in skels:
+		s.t -= delta
+		s.boo = maxf(0.0, s.boo - delta)
+		var best = null
+		var bd := 1e9
+		for pl in in3:
+			var dd: float = _flat(pl.global_position).distance_to(_flat(s.pos))
+			if dd < bd:
+				bd = dd
+				best = pl
+		if best:
+			var to: Vector3 = _flat(best.global_position) - _flat(s.pos)
+			if bd > 1.3:
+				s.pos += to.normalized() * minf(bd - 1.2, 1.7 * delta)
+			elif s.boo <= 0.0:
+				s.boo = 3.0
+				skel_boo.rpc_id(best.peer_id, to.normalized())
+	skels = skels.filter(func(s): return s.t > 0.0 and int(s.hp) > 0)
+	skel_sync_t -= delta
+	if skel_sync_t <= 0.0:
+		skel_sync_t = 0.25
+		var sk_ps := PackedVector3Array()
+		for s in skels:
+			sk_ps.append(s.pos)
+		skel_sync.rpc(sk_ps)
+
+
+@rpc("authority", "call_local", "unreliable_ordered")
+func skel_sync(sk_ps: PackedVector3Array) -> void:
+	while skel_nodes.size() > sk_ps.size():
+		var n: Node3D = skel_nodes.pop_back()
+		if is_instance_valid(n):
+			chips(n.global_position + Vector3(0, 0.8, 0), Color(0.9, 0.86, 0.72), 18)
+			n.queue_free()
+	while skel_nodes.size() < sk_ps.size():
+		var body := StaticBody3D.new()
+		body.collision_layer = 2
+		body.collision_mask = 0
+		body.set_meta("skel_id", skel_nodes.size())
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = Vector3(0.9, 1.8, 0.9)
+		cs.shape = bs
+		cs.position = Vector3(0, 0.9, 0)
+		body.add_child(cs)
+		var mi := MeshInstance3D.new()
+		mi.mesh = glb_mesh("res://models/minen.glb", "Skelettzwerg")
+		mi.scale = Vector3.ONE * 1.3
+		body.add_child(mi)
+		add_child(body)
+		body.position = sk_ps[skel_nodes.size()] if sk_ps.size() > skel_nodes.size() else Vector3.ZERO
+		skel_nodes.append(body)
+	var t := Time.get_ticks_msec() * 0.001
+	for i in sk_ps.size():
+		var n: Node3D = skel_nodes[i]
+		var old := n.position
+		n.position = sk_ps[i]
+		if (sk_ps[i] - old).length() > 0.01:
+			n.rotation.y = atan2(-(sk_ps[i] - old).x, -(sk_ps[i] - old).z) + PI
+		n.get_child(1).rotation.z = sin(t * 9.0 + i) * 0.12
+
+
+@rpc("authority", "call_local", "reliable")
+func skel_boo(dir: Vector3) -> void:
+	if local_player == null:
+		return
+	local_player.velocity = dir * 7.0 + Vector3(0, 4.0, 0)
+	local_player.shake(0.5)
+	play_sfx("kicher", null, 0.0, 0.55)
+	notify_local("BUUUH!  Der untote Zwerg hat dich geschubst.")
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_hit_skel(i: int) -> void:
+	if not multiplayer.is_server() or i < 0 or i >= skels.size():
+		return
+	var sender := _sender()
+	var p := _player(sender)
+	var now := Time.get_ticks_msec()
+	if p == null or _flat(p.global_position).distance_to(_flat(skels[i].pos)) > 6.0 or now - int(last_shot.get(sender, 0)) < 300:
+		return
+	last_shot[sender] = now
+	skels[i].hp = int(skels[i].hp) - 1 - zw_lvl("klinge")
+	skels[i].pos += (_flat(skels[i].pos) - _flat(p.global_position)).normalized() * 1.2
+	if int(skels[i].hp) <= 0:
+		_server_spawn_drop(skels[i].pos, "relikt" if randf() < 0.5 else "eisen", 0)
+		notify.rpc("%s hat einen untoten Zwerg zerbröselt!" % p.player_name)
+		book_add("skelett")
+
+
+func _mine_tick(delta: float) -> void:
+	_gruft_tick(delta)
+	if not in_game or local_player == null or not is_instance_valid(local_player):
+		return
+	var k := cave_of(local_player.global_position)
+	if k >= 0:  # unter Tage: kein Himmelslicht
+		sun.light_energy = 0.0
+		env_res.ambient_light_energy = 0.22 + (0.15 if zw_lvl("helm") > 0 else 0.0)
+		env_res.fog_light_color = Color(0.04, 0.035, 0.03)
+		for lp in lava_pools:  # gluehender Fels: zu heiss zum Draufstellen, schiebt dich sanft raus
+			var d: Vector3 = _flat(local_player.global_position) - _flat(lp[0])
+			if d.length() < float(lp[1]):
+				local_player.global_position = lp[0] + d.normalized() * (float(lp[1]) + 0.3) + Vector3(0, local_player.global_position.y, 0)
+				if Engine.get_process_frames() % 40 == 0:
+					notify_local("Autsch, heiß!  Da lieber nicht drauf.")
+	if k != cave_was:
+		cave_was = k
+	var t := Time.get_ticks_msec() * 0.001
+	for b in bats:
+		if not is_instance_valid(b.node):
+			continue
+		var flap := sin(t * 22.0 + b.a * 3.0) * 0.9
+		b.wl.rotation.z = flap
+		b.wr.rotation.z = -flap
+		if b.swarm > 0.0:
+			continue
+		b.a += b.sp * delta
+		var p: Vector3 = b.c + Vector3(cos(b.a) * b.r, b.y + sin(t * 1.3 + b.r) * 0.8, sin(b.a) * b.r)
+		b.node.look_at_from_position(p, p + Vector3(-sin(b.a), 0, cos(b.a)), Vector3.UP)
+
+
+const FALL_SHADER := """
+shader_type spatial;
+render_mode cull_disabled;
+void fragment() {
+	vec2 q = floor(vec2(UV.x * 10.0, UV.y * 30.0 - TIME * 14.0));
+	float n = fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453);
+	ALBEDO = mix(vec3(0.35, 0.65, 0.85), vec3(0.9, 0.97, 1.0), step(0.7, n));
+	ALPHA = 0.85;
+	EMISSION = ALBEDO * 0.25;
+}
+"""
+const LAVA_SHADER := """
+shader_type spatial;
+render_mode unshaded;
+void fragment() {
+	vec2 q = floor(UV * 18.0);
+	float n = sin(q.x * 0.9 + TIME * 1.3) * sin(q.y * 0.8 - TIME * 0.9);
+	ALBEDO = mix(vec3(0.9, 0.25, 0.03), vec3(1.0, 0.8, 0.2), 0.5 + 0.5 * n);
+}
+"""
+
+
+## Host: Platz um den Mineneingang
+func _clear_mine() -> void:
+	if not multiplayer.is_server():
+		return
+	var ids := _clear_ids(MINE_POS, 20.0)
+	ids.append_array(_clear_ids(MINE_POS + mine_dir() * 22.0, 8.0))
+	for i in ids:
+		t_state[i] = 2
+	if not ids.is_empty():
+		set_tree_states.rpc(ids, 2)

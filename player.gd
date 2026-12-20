@@ -371,7 +371,7 @@ func toggle_view() -> void:
 
 
 func squash() -> void:
-	squash_t = 2.5
+	squash_t = 0.6 if main.zw_lvl("ruestung") > 0 else 2.5  # Update 44: Zwergen-Ruestung
 
 
 func shake(amount: float) -> void:
@@ -452,7 +452,7 @@ func _physics_process(delta: float) -> void:
 
 func _update_visuals(delta: float) -> void:
 	model.rotation.y = yaw + (PI if has_meta("front") else 0.0)  # front: nur fuer Bilder, Figur schaut in die Kamera
-	lamp.visible = main.is_night()
+	lamp.visible = main.is_night() or (main.cave_of(global_position) >= 0 and main.zw_lvl("helm") > 0)
 	if skin < 0:
 		_apply_skin(0)
 	var ttl: String = main.title_of(player_name)
@@ -762,6 +762,17 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("special_id"):
 		key = "s%d" % c.get_meta("special_id")
 		info = main.special_info(c.get_meta("special_id"))
+	elif c.has_meta("ore_id"):  # Update 44: Erzader
+		key = "o%d" % c.get_meta("ore_id")
+		info = main.ore_info(c.get_meta("ore_id"))
+	elif c.has_meta("skel_id"):
+		_hide_weak()
+		main.aim_text = "Untoter Zwerg! Draufhauen!"
+		if chopping and chop_timer <= 0.0 and hit.position.distance_to(global_position) < 6.0:
+			chop_timer = main.tool_cd()
+			main.hit_fx(hit.position, false, 1.0, Color(0.9, 0.86, 0.72))
+			main.req_hit_skel.rpc_id(1, c.get_meta("skel_id"))
+		return
 	elif c.has_meta("monkey_index"):
 		_hide_weak()
 		main.aim_text = "Affe! Draufhauen!" + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
@@ -813,6 +824,8 @@ func _local_chop(delta: float) -> void:
 			main.axe_stuck_fx(hit.position)
 		if key.begins_with("t"):
 			main.req_chop.rpc_id(1, int(key.substr(1)), crit, perfect)
+		elif key.begins_with("o"):
+			main.req_mine.rpc_id(1, int(key.substr(1)), crit)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
 		_place_weak(info)
