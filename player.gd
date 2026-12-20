@@ -1059,6 +1059,8 @@ func _hide_weak() -> void:
 ## Rechtsklick: Holzfaeller-Waffe (Wurfbeil, Floesserhaken ...) auf Affen
 func _local_shoot(delta: float) -> void:
 	shoot_timer -= delta
+	if main.affen and main.affen.hand != "":
+		return  # Update 110: Affen-Sache in der Hand, Rechtsklick macht affen.gd
 	var w: int = main.weapon_level - 1  # beste gekaufte Waffe
 	if w < 0 or shoot_timer > 0.0 or squash_t > 0.0 or not _playing() or main.build_mode:
 		return
