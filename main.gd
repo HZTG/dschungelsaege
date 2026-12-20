@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 96  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 97  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -289,6 +289,7 @@ var campwege: Node  # Update 83: campwege.gd (Pflaster-Platz, Wege zu allen Stat
 var schau: Node  # Update 82: schaufenster.gd (naechstes Angebot schwebt ueber jedem Laden)
 var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zeremonie, Glueckskarten)
 var foerder: Node  # Update 93: foerder.gd (Fließbänder, Einwurf-Trichter, Lagerhalle, Helfer-Schubkarren)
+var hschule: Node  # Update 97: helferschule.gd (Übungsplatz, Helfer-Ränge)
 var stationen: Node  # Update 95: stationen.gd (Stationen einzeln ausbauen, Upgrade-Bretter mit Plaketten)
 var holz2: Node  # Update 92: holz2.gd (Staemme kicken, Wackel-Turm, Riesenstaemme, Namen ritzen, Schubkarre)
 var welt3: Node  # Update 91: welt3.gd (Wetterfahne, Boeen, Laub, Schlamm, Baumkisten, Wurzelstoecke)
@@ -1093,6 +1094,10 @@ func _build_world() -> void:
 	stationen.name = "Stationen"
 	stationen.main = self
 	add_child(stationen)
+	hschule = preload("res://helferschule.gd").new()
+	hschule.name = "HelferSchule"
+	hschule.main = self
+	add_child(hschule)
 	holz2 = preload("res://holz2.gd").new()
 	holz2.name = "Holz2"
 	holz2.main = self
@@ -1182,6 +1187,7 @@ func _build_world() -> void:
 	welt3.bauen()
 	holz2.bauen()
 	stationen.bauen()
+	hschule.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -4703,6 +4709,7 @@ func _update_goal() -> void:
 			"Tipp: Steinbäume im Versteinerten Wald knackst du nur mit der Spitzhacke. Sie geben Erz und manchmal ein Juwel.",
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
+			"Tipp: Helfer mit Erfahrung kannst du in die Helfer-Schule tragen. Im Seil-Ring absetzen: Training zum nächsten Rang!",
 			"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!",
 			"Tipp: Mit [B] bauen: zeig auf eine Plattform oder Wand, dann baust du oben drauf weiter. Treppen und Leitern führen hoch.",
 			"Tipp: Bau dir ein Zelt und drück [E]: dann ist es DEIN Zelt. Hängematte und Nickerchen geben mehr Schaden.",
@@ -9674,6 +9681,23 @@ func _selftest() -> void:
 			if hmarkt.traeger.has(0) or _hw_post(prog.hw[0]) == Vector3.INF or zone_at(_hw_post(prog.hw[0])) < 1:
 				fails.append("helfer-absetzen %s" % str(prog.hw[0].get("post")))
 			req_hw_post(0, Vector3.INF)
+			# Update 97: Helfer-Schule: in den Übungsring tragen, Training, Rang 1
+			prog.hw[0].xp = 30.0
+			prog.hw[0].erase("rang")
+			money += hschule.preis(prog.hw[0]) + 10.0
+			_player(1).position = workers[0].pos + Vector3(0.8, 0.5, 0)
+			hmarkt.req_heben(0)
+			_player(1).position = hschule.mitte() + Vector3(0, 0.5, 0)
+			_player(1).yaw = 0.0
+			hmarkt.trage_tick()
+			hmarkt.req_absetzen()
+			if not hschule.trainiert(prog.hw[0]):
+				fails.append("schule-start %s" % str(prog.hw[0]))
+			else:
+				prog.hw[0].tr_end = 0.0
+				hschule.tick(0, workers[0], prog.hw[0])
+				if hschule.rang(prog.hw[0]) != 1 or hschule.trainiert(prog.hw[0]) or hschule.tempo(prog.hw[0]) <= 1.0:
+					fails.append("schule-rang %s" % str(prog.hw[0]))
 			_player(1).position = sp96
 		else:
 			fails.append("helfer-keiner")
@@ -10138,6 +10162,29 @@ func _shot() -> void:
 			local_player.pitch = -0.45
 			if not local_player.first_person:
 				local_player.toggle_view()
+	if "--u97" in args and local_player and hschule:  # Update 97: Kontrollbild Helfer-Schule mit trainierenden Helfern
+		await get_tree().create_timer(3.6).timeout
+		for _i in 20:
+			_hw_ensure(3)
+			await get_tree().create_timer(0.3).timeout
+			if workers.size() >= 3:
+				break
+		for k in mini(3, prog.hw.size()):
+			prog.hw[k].rang = [1, 3, 5][k]
+			prog.hw[k].tr_slot = k
+			prog.hw[k].tr_end = Time.get_unix_time_from_system() + 99.0
+		local_player.position = hschule.node.global_transform * Vector3(1.0, 1.0, -4.6)
+		var zu97: Vector3 = hschule.mitte() + Vector3(0, 0.5, 0) - local_player.position
+		local_player.yaw = atan2(-zu97.x, -zu97.z)
+		local_player.pitch = -0.35
+		if not local_player.first_person:
+			local_player.toggle_view()
+	if "--u97check" in args and hschule:
+		await get_tree().create_timer(4.0).timeout
+		for z in hschule.pruef():
+			print("U97CHECK ", z.get_path(), " ", z.global_position)
+		print("U97 platz ", hschule.node.global_position, " markt ", station_nodes.huette.global_position)
+		print("U97CHECK done")
 	for ar in args:  # Update 95: Kontrollbild Upgrade-Brett: --u95=station,stufe
 		if ar.begins_with("--u95=") and local_player and stationen:
 			var v95 := ar.substr(6).split(",")
@@ -13662,6 +13709,8 @@ func _workers_tick(delta: float) -> void:
 			if not hmarkt.traeger.has(k):
 				w.state = 0
 			continue
+		if hschule.tick(k, w, hw):  # Update 97: trainiert am Übungsklotz
+			continue
 		var rest := _hw_wants_rest(hw) or (_hw_post(hw) != Vector3.INF and bool(prog.get("streik", false)))
 		if rest and int(w.state) < 4 and int(w.state) != 3:
 			w.state = 5
@@ -13855,22 +13904,24 @@ func _workers_visual(delta: float) -> void:
 			v.lb.visible = false
 			continue
 		v.lb.visible = true
+		if hschule and vi < prog.get("hw", []).size():
+			hschule.ausruesten(v, hschule.rang(prog.hw[vi]))  # Update 97: Halstuch, Gurt, Gold-Axt je Rang
 		if n.rotation.x != 0.0:
 			n.rotation.x = 0.0
 		var k := clampf(delta * 8.0, 0.0, 1.0)
 		n.global_position = n.global_position.lerp(v.pos, k)
 		n.rotation.y = lerp_angle(n.rotation.y, v.yaw, k)
-		v.t += delta * (9.0 if int(v.state) == 2 else 7.0)
+		v.t += delta * (9.0 if int(v.state) in [2, 9] else 7.0)
 		var walking: bool = int(v.state) in [1, 3, 5, 6, 7]
 		n.position.y = absf(sin(v.t)) * (0.12 if walking else 0.03) - (0.32 if int(v.state) == 4 else 0.0)
 		if v.arm:
 			if int(v.state) == 4:  # Feierabend: Becher heben, Arm wippt gemuetlich
 				v.arm.rotation.x = -0.9 + sin(v.t * 0.25) * 0.25
 			else:
-				v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) == 2 else (-1.2 if int(v.state) == 3 else sin(v.t) * 0.4)
+				v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) in [2, 9] else (-1.2 if int(v.state) == 3 else sin(v.t) * 0.4)
 		v.log.visible = false
 		v.karre.visible = int(v.state) == 3 or int(v.state) == 7
-		if int(v.state) == 2 and fmod(v.t, PI) < delta * 9.0 and local_player and local_player.global_position.distance_to(n.global_position) < 25.0:
+		if int(v.state) in [2, 9] and fmod(v.t, PI) < delta * 9.0 and local_player and local_player.global_position.distance_to(n.global_position) < 25.0:
 			play_sfx("chop", n.global_position + Vector3(0, 1, 0), -10.0, randf_range(0.9, 1.2))
 
 
@@ -13884,7 +13935,7 @@ const TUT := [
 	["Geld!  In der Schmiede gibt es eine bessere Axt.  Geh hin und drück [E].", "schmiede", "tool"],
 	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
 	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab].", "", "inv"],
-	["Am Helfer-Markt warten drei Bewerber auf Arbeit.  Jeder hat eine Eigenschaft: flink, stark, fleißig oder Träumer.  Geh zu einem hin und stell ihn mit [E] ein.  Die Glocke holt neue Bewerber, ein goldener startet schon mit Level 3!  Deine Helfer kannst du mit [E] auf die Schulter nehmen und in den Wald tragen: dort, wo du sie absetzt, arbeiten sie.", "huette", "wait"],
+	["Am Helfer-Markt warten drei Bewerber auf Arbeit.  Jeder hat eine Eigenschaft: flink, stark, fleißig oder Träumer.  Geh zu einem hin und stell ihn mit [E] ein.  Die Glocke holt neue Bewerber, ein goldener startet schon mit Level 3!  Deine Helfer kannst du mit [E] auf die Schulter nehmen und in den Wald tragen: dort, wo du sie absetzt, arbeiten sie.  Trag sie in den Seil-Ring der Helfer-Schule neben dem Markt: dort trainieren sie für einen höheren Rang.", "huette", "wait"],
 	["Rechts oben stehen immer deine nächsten Aufgaben, der grüne Pfeil im Kompass zeigt dir den Weg.  Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
 	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
 	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und südlich vom Camp wartet die Glücks-Halle mit Automaten!", "", "wait"],
@@ -17536,7 +17587,7 @@ func hw_lvl(hw: Dictionary) -> int:
 
 func hw_speed(hw: Dictionary) -> float:
 	var tr := {"flink": 1.3, "traeumer": 0.85}
-	return (1.0 + 0.04 * hw_lvl(hw)) * (0.5 + 0.5 * float(hw.get("mood", 100.0)) / 100.0) * float(tr.get(str(hw.get("tr", "")), 1.0))
+	return (1.0 + 0.04 * hw_lvl(hw)) * (0.5 + 0.5 * float(hw.get("mood", 100.0)) / 100.0) * float(tr.get(str(hw.get("tr", "")), 1.0)) * hschule.tempo(hw)
 
 
 func _hw_wants_rest(hw: Dictionary) -> bool:
@@ -17553,7 +17604,7 @@ func _hw_wants_rest(hw: Dictionary) -> bool:
 func _hw_work(k: int, hw: Dictionary) -> void:
 	var before := hw_lvl(hw)
 	hw.xp = float(hw.xp) + 1.0
-	hw.mood = maxf(0.0, float(hw.mood) - (1.5 if str(hw.get("tr", "")) == "fleissig" else 3.0))
+	hw.mood = maxf(0.0, float(hw.mood) - (1.5 if str(hw.get("tr", "")) == "fleissig" else 3.0) * hschule.muede(hw))
 	if hw_lvl(hw) > before:
 		notify.rpc("Helfer %s ist jetzt Level %d und arbeitet schneller!" % [hw.n, hw_lvl(hw)])
 	role_sync_acc = maxf(role_sync_acc, 0.01)
@@ -17610,9 +17661,11 @@ func _hw_label(i: int, kind: int) -> String:
 	if i >= hw.size():
 		return "%s\n%s" % [helfer_name(i * 5 + kind), HELPERS[kind].name]
 	var extra := ""
-	if _hw_post(hw[i]) != Vector3.INF:
+	if hschule.trainiert(hw[i]):
+		extra = "\nTraining: noch %d s" % hschule.rest_s(hw[i])
+	elif _hw_post(hw[i]) != Vector3.INF:
 		extra = "\nSTREIK! Kein Lohn" if bool(prog.get("streik", false)) else "\nam Posten"
-	return "%s  Lv %d  (%s)\n%s · %s%s" % [hw[i].n, hw_lvl(hw[i]), HW_TRAITS.get(str(hw[i].get("tr", "")), {"name": "?"}).name, HELPERS[kind].name, _hw_mood_word(float(hw[i].mood)), extra]
+	return "%s%s  Lv %d  (%s)\n%s · %s%s" % [hw[i].n, "  " + "★".repeat(hschule.rang(hw[i])) if hschule.rang(hw[i]) > 0 else "", hw_lvl(hw[i]), HW_TRAITS.get(str(hw[i].get("tr", "")), {"name": "?"}).name, HELPERS[kind].name, _hw_mood_word(float(hw[i].mood)), extra]
 
 
 @rpc("any_peer", "call_local", "reliable")

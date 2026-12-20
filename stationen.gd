@@ -186,9 +186,9 @@ func neu_platzieren() -> void:
 
 ## Was steckt im Platz des Bretts? Feste Körper (Häuser, Hecken, Podeste) genau über die Physik,
 ## kleine Deko ohne Kollision über ihre Box.
-func _treffer(n: Node3D, alle: Array) -> Array:
+func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 	var out := []
-	var welt: AABB = n.global_transform * PLATZ
+	var welt: AABB = n.global_transform * platz
 	for mi in alle:
 		if not is_instance_valid(mi) or not mi.is_visible_in_tree() or mi.mesh == null or n.is_ancestor_of(mi):
 			continue
@@ -204,9 +204,9 @@ func _treffer(n: Node3D, alle: Array) -> Array:
 		return out
 	var q := PhysicsShapeQueryParameters3D.new()
 	var bs := BoxShape3D.new()
-	bs.size = Vector3(PLATZ.size.x, PLATZ.size.y - 0.3, PLATZ.size.z)
+	bs.size = Vector3(platz.size.x, platz.size.y - 0.3, platz.size.z)
 	q.shape = bs
-	q.transform = n.global_transform * Transform3D(Basis(), PLATZ.get_center() + Vector3(0, 0.15, 0))
+	q.transform = n.global_transform * Transform3D(Basis(), platz.get_center() + Vector3(0, 0.15, 0))
 	var eigen := []
 	for c in n.find_children("*", "CollisionObject3D", true, false):
 		eigen.append(c.get_rid())

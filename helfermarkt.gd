@@ -337,8 +337,9 @@ func trage_target(pos: Vector3) -> Array:
 	var fw := Vector3(-sin(lp.yaw), 0, -cos(lp.yaw))
 	var best := []
 	var bd := 2.3
+	var hw: Array = main.prog.get("hw", [])
 	for i in main.worker_vis.size():
-		if traeger.has(i):
+		if traeger.has(i) or (i < hw.size() and main.hschule.trainiert(hw[i])):  # Update 97: beim Training nicht stören
 			continue
 		var wp: Vector3 = main.worker_vis[i].node.global_position
 		var zu: Vector3 = main._flat(wp) - main._flat(pos)
@@ -355,6 +356,11 @@ func trage_prompt(tg: Array) -> String:
 	var name: String = str(hw[i].n) if i < hw.size() else "Helfer"
 	if tg[1] == "ab":
 		var p: Vector3 = main.local_player.global_position
+		if main.hschule.im_platz(p) and i < hw.size():  # Update 97: Übungsplatz
+			var why: String = main.hschule.lock(hw[i])
+			if why != "":
+				return why
+			return "[E] %s absetzen: Training zu %s (%s, %d s)" % [name, main.hschule.RANG_NAME[main.hschule.rang(hw[i]) + 1], main.fmt(main.hschule.preis(hw[i])), main.hschule.RANG_ZEIT[main.hschule.rang(hw[i]) + 1]]
 		if main.zone_at(p) < 1 or main._dist_c(p) < main.ZR[0]:
 			return "[E] %s absetzen: arbeitet im Camp" % name
 		return "[E] %s hier absetzen: Arbeitsposten in Zone %d" % [name, main.zone_at(p)]
@@ -374,6 +380,8 @@ func req_heben(i: int) -> void:
 		return
 	var s: int = main._sender()
 	var p = main._player(s)
+	if i < main.prog.get("hw", []).size() and main.hschule.trainiert(main.prog.hw[i]):
+		return
 	if p == null or traeger.values().has(s) or main._flat(p.global_position).distance_to(main._flat(main.workers[i].pos)) > 3.5:
 		return
 	var w: Dictionary = main.workers[i]
@@ -406,6 +414,8 @@ func _absetzen(i: int, s: int) -> void:
 	main.workers[i].t = 0.0
 	var hw: Array = main.prog.get("hw", [])
 	if i >= hw.size():
+		return
+	if main.hschule.im_platz(pos) and main.hschule.start(i, s):  # Update 97: im Übungsring = Training
 		return
 	if main.zone_at(pos) < 1 or main._dist_c(pos) < main.ZR[0] or main.cave_of(pos) >= 0 or main.zone_at(pos) > main.unlocked_zone:
 		if hw[i].has("post"):
