@@ -53,10 +53,20 @@ float zone_q(vec2 rel) {
 }
 void fragment() {
 	vec2 wq = wp;
-	vec2 pp = (floor(wp * 6.0) + 0.5) / 6.0;  // Pixel-Textur: 6 Texel pro Meter, scharf
-	float n = noise(pp * 0.04) * 0.55 + noise(pp * 0.17) * 0.3 + noise(pp * 0.8) * 0.15;
-	n = floor(n * 4.0 + hash(floor(pp * 2.0)) * 0.6) / 4.0;  // Pixelart: harte Farbstufen + Krisseln
+	vec2 pp = (floor(wp * 8.0) + 0.5) / 8.0;  // Update 51: 8 Texel pro Meter (vorher 6), scharf
+	// Halme "fliessen" im Wind: Rauschen in eine Richtung gestreckt
+	vec2 fl = vec2(pp.x * 0.8 + pp.y * 0.6, (pp.y * 0.8 - pp.x * 0.6) * 3.5);
+	float n = noise(pp * 0.04) * 0.45 + noise(pp * 0.17) * 0.25 + noise(fl * 0.5) * 0.2 + noise(pp * 0.8) * 0.1;
+	n = floor(n * 5.0 + hash(floor(pp * 3.0)) * 0.55) / 5.0;  // Pixelart: harte Farbstufen + Krisseln
 	vec3 col = mix(grass_a, grass_b, n);
+	// verschiedene Farbtoene: trockene, gelbliche Flecken und satte, blaeuliche Senken
+	float hue = noise(pp * 0.025 + 13.7);
+	col = mix(col, col * vec3(1.18, 1.08, 0.72), smoothstep(0.62, 0.8, hue) * 0.7);
+	col = mix(col, col * vec3(0.82, 0.98, 1.12), smoothstep(0.38, 0.2, hue) * 0.6);
+	// einzelne helle Halmspitzen und kleine Bluetenpunkte
+	float sp = hash(floor(pp * 8.0) + 1.3);
+	col *= 1.0 + step(0.93, sp) * 0.16 - step(sp, 0.05) * 0.12;
+	col = mix(col, vec3(1.0, 0.92, 0.5), step(0.9965, hash(floor(pp * 8.0) + 5.1)) * 0.8);
 	float d = length(pp - camp);
 	float dirt = smoothstep(camp_r, camp_r - 6.0, d) * (0.25 + 0.75 * noise(pp * 0.22));
 	float path = smoothstep(2.8, 1.4, abs(pp.y - camp.y) + noise(pp * 0.6) * 0.8) * step(abs(pp.x - camp.x), 66.0);
@@ -1185,13 +1195,14 @@ var _pix_tex: ImageTexture
 ## Kleine Krissel-Textur (16x16, ohne Glaetten) fuer den Indie-Pixel-Look auf allen Modellen
 func pixel_tex() -> ImageTexture:
 	if _pix_tex == null:
-		var img := Image.create(16, 16, false, Image.FORMAT_RGB8)
+		var img := Image.create(32, 32, false, Image.FORMAT_RGB8)  # Update 51: feinere Pixel, leichte Farbtoene
 		var r := RandomNumberGenerator.new()
 		r.seed = 99
-		for x in 16:
-			for y in 16:
-				var v := r.randf_range(0.84, 1.0)
-				img.set_pixel(x, y, Color(v, v, v))
+		for x in 32:
+			for y in 32:
+				var v := floorf(r.randf_range(0.84, 1.0) * 8.0) / 8.0 + 0.04
+				var h := r.randf_range(-0.03, 0.03)
+				img.set_pixel(x, y, Color(v * (1.0 + h), v, v * (1.0 - h)))
 		_pix_tex = ImageTexture.create_from_image(img)
 	return _pix_tex
 
@@ -5102,6 +5113,8 @@ func spawn_drop(id: int, pos: Vector3, type: String) -> void:
 		mi.mesh = log_mesh
 		mi.material_override = log_mat
 		mi.rotation = Vector3(PI / 2, randf() * TAU, 0)
+		if world_event == "goldregen":  # Update 51: Goldregen-Staemme glaenzen golden
+			mi.material_override = _goldlog_mat()
 	else:
 		mi.mesh = item_mesh
 		mi.material_override = item_mats[type]
@@ -5141,6 +5154,8 @@ func spawn_drop(id: int, pos: Vector3, type: String) -> void:
 		tw.tween_property(mi, "position", land + Vector3(0, 0.25, 0), 0.1).set_ease(Tween.EASE_OUT)
 		tw.tween_property(mi, "position", land, 0.1).set_ease(Tween.EASE_IN)
 		tw.tween_callback(func(): _clack(land, 0.6))
+		if world_event == "goldregen":
+			tw.tween_callback(func(): play_sfx("coin", land, -8.0, randf_range(1.2, 1.6)))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -9784,23 +9799,14 @@ func _event_visuals() -> void:
 		rain.material_override = rm
 		rain.emitting = false
 		add_child(rain)
-	var on := in_game and world_event in ["gewitter", "goldregen", "regen"]
+	var on := in_game and world_event in ["gewitter", "regen"]
 	rain.emitting = on
 	if on and local_player and is_instance_valid(local_player):
-		rain.global_position = local_player.global_position + Vector3(0, 9 if world_event == "goldregen" else 16, 0)
+		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
 	if on and rain_mode != world_event:
 		rain_mode = world_event  # nur beim Wechsel umstellen: amount/lifetime setzen startet die Partikel neu
-		var gold := world_event == "goldregen"
-		(rain.material_override as StandardMaterial3D).albedo_color = Color(1, 0.8, 0.2, 1.0) if gold else Color(0.75, 0.82, 1.0, 0.7)
-		(rain.mesh as BoxMesh).size = Vector3(0.4, 0.06, 0.3) if gold else Vector3(0.05, 0.8, 0.05)
-		rain.gravity = Vector3(0, -1.2, 0) if gold else Vector3(0, -10, 0)
-		rain.angular_velocity_min = -200.0 if gold else 0.0
-		rain.angular_velocity_max = 200.0 if gold else 0.0
-		rain.initial_velocity_min = 2.0 if gold else 18.0
-		rain.initial_velocity_max = 4.0 if gold else 22.0
-		rain.lifetime = 5.0 if gold else 1.2
-		rain.amount = 350 if gold else 500
-		rain.emission_box_extents = Vector3(12, 1, 12) if gold else Vector3(18, 1, 18)
+		(rain.material_override as StandardMaterial3D).albedo_color = Color(0.75, 0.82, 1.0, 0.7)
+	_goldregen_visuals(in_game and world_event == "goldregen")
 	if world_event == "regen":
 		sun.light_energy *= 0.6
 	if world_event == "gewitter":
@@ -9813,6 +9819,139 @@ func _event_visuals() -> void:
 	if event_flash > 0.0:
 		event_flash = maxf(0.0, event_flash - get_process_delta_time() * 4.0)
 		env_res.ambient_light_energy += event_flash * 3.0
+
+
+var _glm: StandardMaterial3D
+
+
+func _goldlog_mat() -> StandardMaterial3D:
+	if _glm == null:
+		_glm = StandardMaterial3D.new()
+		_glm.albedo_color = Color(1.0, 0.78, 0.25)
+		_glm.metallic = 0.85
+		_glm.roughness = 0.3
+		_glm.emission_enabled = true
+		_glm.emission = Color(1.0, 0.65, 0.1)
+		_glm.emission_energy_multiplier = 0.35
+		pixelize_mat(_glm, 0.8)
+	return _glm
+
+
+## Update 51 (Adrian: "goldregen schoener"): goldene Blaetter, die sich drehend herabsegeln, Glitzer-Funken,
+## warmes goldenes Licht und Staemme, die golden glaenzen und beim Landen klimpern.
+var gold_fx: Node3D
+var gold_light := 0.0
+
+
+func _gold_leaf_tex() -> ImageTexture:
+	var img := Image.create(16, 16, false, Image.FORMAT_RGBA8)
+	for y in 16:
+		for x in 16:
+			var u := (x - 7.5) / 7.5
+			var v := (y - 7.5) / 7.5
+			var inside := u * u + pow(v * 1.6, 2.0) * (1.0 + 0.3 * u) < 1.0
+			if not inside:
+				img.set_pixel(x, y, Color(0, 0, 0, 0))
+				continue
+			var l := 0.85 + 0.15 * (1.0 - (u + v) * 0.5)
+			if absf(v) < 0.08:
+				l *= 0.8  # Mittelrippe
+			img.set_pixel(x, y, Color(1.0 * l, 0.82 * l, 0.3 * l, 1.0))
+	return ImageTexture.create_from_image(img)
+
+
+func _goldregen_visuals(on: bool) -> void:
+	if gold_fx == null:
+		if not on:
+			return
+		gold_fx = Node3D.new()
+		add_child(gold_fx)
+		var leaves := CPUParticles3D.new()
+		leaves.name = "Blaetter"
+		var qm := QuadMesh.new()
+		qm.size = Vector2(0.42, 0.42)
+		leaves.mesh = qm
+		var lm := StandardMaterial3D.new()
+		lm.albedo_texture = _gold_leaf_tex()
+		lm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		lm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		lm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		lm.vertex_color_use_as_albedo = true
+		lm.emission_enabled = true
+		lm.emission = Color(1.0, 0.7, 0.15)
+		lm.emission_energy_multiplier = 0.55
+		lm.metallic = 0.6
+		lm.roughness = 0.25
+		leaves.material_override = lm
+		leaves.amount = 320
+		leaves.lifetime = 7.0
+		leaves.preprocess = 3.0
+		leaves.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		leaves.emission_box_extents = Vector3(18, 2, 18)
+		leaves.direction = Vector3(0.3, -1, 0.1)
+		leaves.spread = 35.0
+		leaves.gravity = Vector3(0.25, -0.9, 0.0)
+		leaves.initial_velocity_min = 0.4
+		leaves.initial_velocity_max = 1.4
+		leaves.tangential_accel_min = -0.6
+		leaves.tangential_accel_max = 0.6
+		leaves.particle_flag_rotate_y = true
+		leaves.angular_velocity_min = -160.0
+		leaves.angular_velocity_max = 160.0
+		leaves.angle_max = 360.0
+		leaves.scale_amount_min = 0.6
+		leaves.scale_amount_max = 1.5
+		leaves.hue_variation_min = -0.04
+		leaves.hue_variation_max = 0.04
+		var lg := Gradient.new()
+		lg.set_color(0, Color(1.0, 0.95, 0.6, 1.0))
+		lg.set_color(1, Color(1.0, 0.62, 0.12, 1.0))
+		leaves.color_ramp = lg
+		gold_fx.add_child(leaves)
+		var spark := CPUParticles3D.new()
+		spark.name = "Funken"
+		var sq := QuadMesh.new()
+		sq.size = Vector2(0.09, 0.09)
+		spark.mesh = sq
+		var sm := StandardMaterial3D.new()
+		sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		sm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		sm.vertex_color_use_as_albedo = true
+		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		spark.material_override = sm
+		spark.amount = 160
+		spark.lifetime = 1.6
+		spark.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		spark.emission_box_extents = Vector3(14, 6, 14)
+		spark.gravity = Vector3(0, -0.4, 0)
+		spark.initial_velocity_max = 0.3
+		var sc := Curve.new()  # Funkeln: an, aus
+		sc.add_point(Vector2(0, 0))
+		sc.add_point(Vector2(0.3, 1))
+		sc.add_point(Vector2(0.6, 0.2))
+		sc.add_point(Vector2(0.8, 1))
+		sc.add_point(Vector2(1, 0))
+		spark.scale_amount_curve = sc
+		spark.scale_amount_min = 0.6
+		spark.scale_amount_max = 1.8
+		var sg := Gradient.new()
+		sg.set_color(0, Color(1, 1, 0.85, 1))
+		sg.set_color(1, Color(1, 0.75, 0.2, 0))
+		spark.color_ramp = sg
+		gold_fx.add_child(spark)
+	for c in gold_fx.get_children():
+		(c as CPUParticles3D).emitting = on
+	if on and local_player and is_instance_valid(local_player):
+		gold_fx.global_position = local_player.global_position + Vector3(0, 10, 0)
+		gold_fx.get_node("Funken").position = Vector3(0, -7, 0)
+	gold_light = move_toward(gold_light, 1.0 if on else 0.0, get_process_delta_time() * 0.5)
+	if gold_light > 0.0:  # warmes goldenes Licht, langsam ein- und ausgeblendet
+		sun.light_color = sun.light_color.lerp(Color(1.0, 0.8, 0.45), 0.6 * gold_light)
+		env_res.ambient_light_color = env_res.ambient_light_color.lerp(Color(1.0, 0.85, 0.5), 0.35 * gold_light)
+		sky_res.sky_horizon_color = sky_res.sky_horizon_color.lerp(Color(1.0, 0.78, 0.4), 0.5 * gold_light)
+		sky_res.ground_horizon_color = sky_res.sky_horizon_color
+		env_res.fog_light_color = env_res.fog_light_color.lerp(Color(1.0, 0.82, 0.5), 0.45 * gold_light)
 
 
 ## Grosses Banner oben in der Mitte (Ereignisse)
