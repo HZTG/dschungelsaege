@@ -288,6 +288,11 @@ func _quests() -> void:
 		liste.append(["st_post", "Post ist da!", "Im Briefkasten im Camp liegt ein Brief", -1.0, m.dorf.POST_POS, "Brief", false])
 	elif m.hmarkt and (m.prog.get("hw", []) as Array).is_empty() and m.unlocked_zone >= 2:
 		liste.append(["st_huette", "Stell einen Helfer ein", "Am Helfer-Markt warten Bewerber", -1.0, m.station_pos.get("huette", Vector3.INF), "Helfer", false])
+	if m.wz2:  # Update 86: neues Werkzeug an der Werkzeug-Wand bei der Schmiede
+		for k in ["spitz", "zms"]:
+			if not m.wz2.hat(k) and m.unlocked_zone >= m.wz2.ab_zone(k) and m.money >= m.wz2.preis(k) * 0.6:
+				liste.append(["wz_spitzhacke" if k == "spitz" else "wz_zms", "Neues Werkzeug: %s" % ("Spitzhacke" if k == "spitz" else "Zwei-Mann-Säge"), "An der Werkzeug-Wand bei der Schmiede", clampf(m.money / m.wz2.preis(k), 0.0, 1.0), m.wz2.wand_pos(), "Werkzeug", false])
+				break
 	liste = liste.slice(0, 3)
 	ziel = Vector3.INF
 	ziel_name = ""

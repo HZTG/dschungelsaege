@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 85  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 86  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -288,6 +288,7 @@ var uiw: Node  # Update 75: ui_werte.gd (Rucksack mit Mengen-Verkauf, neues Wert
 var campwege: Node  # Update 83: campwege.gd (Pflaster-Platz, Wege zu allen Stationen, Laternen)
 var schau: Node  # Update 82: schaufenster.gd (naechstes Angebot schwebt ueber jedem Laden)
 var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zeremonie, Glueckskarten)
+var schrank: Node  # Update 86: kleiderschrank.gd (Look im Camp statt Knopf in den Einstellungen)
 var hmarkt: Node  # Update 77: helfermarkt.gd (Bewerber, Crew-Plaetze, Shabti-Prinzip)
 var dorf: Node  # Update 73: dorf.gd (Waschbaer-Bass, Baeckerin, Post, Laternen-Opa, Mitspielen (78), Buehne, Nachtmarkt)
 var waechter: Node  # Update 72: waechter.gd (Waechter-Baeume, Expedition ins Nebeltal)
@@ -1067,6 +1068,14 @@ func _build_world() -> void:
 	hud2.name = "Hud2"
 	hud2.main = self
 	add_child(hud2)
+	wz2 = preload("res://werkzeuge2.gd").new()  # Update 86: Werkzeuge 2 (Spitzhacke, Steinbaeume, Zwei-Mann-Saege)
+	wz2.name = "Wz2"
+	wz2.main = self
+	add_child(wz2)
+	schrank = preload("res://kleiderschrank.gd").new()
+	schrank.name = "Schrank"
+	schrank.main = self
+	add_child(schrank)
 	hmarkt = preload("res://helfermarkt.gd").new()
 	hmarkt.name = "HelferMarkt"
 	hmarkt.main = self
@@ -1127,6 +1136,7 @@ func _build_world() -> void:
 	add_child(outer)
 	_build_wall(ZR[MAX_ZONE] + 1.0, Color(0.1, 0.35, 0.12), outer)
 	_build_camp()
+	schrank.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -3590,17 +3600,37 @@ func _build_ui() -> void:
 	overlay_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_layer.visible = false
 	ui_root.add_child(overlay_layer)
-	var dim := ColorRect.new()
-	dim.color = Color(0.02, 0.04, 0.02, 0.72)
+	# Update 86 (Adrian: alle Fenster neu): das Fenster ist ein Blatt am rechten Rand im Stil der neuen Anzeige.
+	# Links bleibt die Welt sichtbar (die Station, an der man steht), nur nach rechts hin abgedunkelt.
+	var dim := TextureRect.new()
+	var dg := GradientTexture2D.new()
+	var dgr := Gradient.new()
+	dgr.set_color(0, Color(0.02, 0.04, 0.02, 0.15))
+	dgr.set_color(1, Color(0.02, 0.04, 0.02, 0.8))
+	dgr.add_point(0.45, Color(0.02, 0.04, 0.02, 0.3))
+	dg.gradient = dgr
+	dg.fill_to = Vector2(1, 0)
+	dim.texture = dg
+	dim.stretch_mode = TextureRect.STRETCH_SCALE
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	overlay_layer.add_child(dim)
+	var orow := HBoxContainer.new()
+	orow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	orow.offset_right = -18
+	orow.offset_top = 14
+	orow.offset_bottom = -14
+	orow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay_layer.add_child(orow)
+	var osp := Control.new()
+	osp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	osp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	orow.add_child(osp)
 	var oc := CenterContainer.new()
-	oc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	oc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay_layer.add_child(oc)
+	orow.add_child(oc)
 	overlay = PanelContainer.new()
-	overlay.custom_minimum_size = Vector2(780, 0)
+	overlay.custom_minimum_size = Vector2(640, 0)
 	oc.add_child(overlay)
 	var ov := VBoxContainer.new()
 	ov.add_theme_constant_override("separation", 8)
@@ -3617,7 +3647,7 @@ func _build_ui() -> void:
 	ban.add_theme_stylebox_override("panel", ui_sb("banner", Vector4(36, 6, 36, 12), Vector4(44, 4, 44, 14)))
 	ban.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(ban)
-	overlay_title = _lbl(ban, 28, Color(1, 0.95, 0.85))
+	overlay_title = _lbl(ban, 30, Color(1, 0.97, 0.9))
 	overlay_title.add_theme_font_override("font", font_bold)
 	overlay_title.add_theme_color_override("font_outline_color", Color(0.3, 0.05, 0.02))
 	var sp := Control.new()
@@ -3633,11 +3663,10 @@ func _build_ui() -> void:
 	overlay_money.add_child(mc)
 	overlay_money_lbl = _lbl(overlay_money, 24, Color(1, 0.85, 0.3))
 	overlay_money_lbl.add_theme_font_override("font", font_bold)
-	var xb := TextureButton.new()
-	xb.texture_normal = load("res://ui/close.png")
-	xb.ignore_texture_size = true
-	xb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-	xb.custom_minimum_size = Vector2(42, 42)
+	var xb := Button.new()  # Update 86: schlichtes X passend zum Fenster-Blatt
+	xb.text = "✕"
+	xb.theme_type_variation = "GhostButton"
+	xb.custom_minimum_size = Vector2(46, 46)
 	xb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	xb.pressed.connect(func(): open_overlay(""))
 	xb.mouse_entered.connect(func(): xb.modulate = Color(1.3, 1.2, 1.2))
@@ -3645,7 +3674,7 @@ func _build_ui() -> void:
 	head.add_child(xb)
 	overlay_help = _lbl(ov, 18, Color(1, 0.9, 0.62))  # v17: ein Satz "Was mache ich hier?"
 	overlay_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	overlay_help.custom_minimum_size = Vector2(700, 0)
+	overlay_help.custom_minimum_size = Vector2(580, 0)
 	overlay_scroll = ScrollContainer.new()  # lange Fenster (Inventar) scrollen statt aus dem Bild zu ragen
 	overlay_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	ov.add_child(overlay_scroll)
@@ -3910,13 +3939,12 @@ func open_overlay(kind: String) -> void:
 	overlay_layer.visible = kind != ""
 	if kind != "" and was == "":  # Fenster schwingt wie ein Schild herein
 		play_sfx("pop", null, -6.0, 0.8)
-		overlay.pivot_offset = Vector2(overlay.size.x * 0.5, 0)
-		overlay.scale = Vector2(0.9, 0.9)
-		overlay.rotation = -0.06
+		overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)  # Update 86: schiebt sich von rechts herein
+		overlay.scale = Vector2(0.94, 0.94)
+		overlay.rotation = 0.0
 		overlay.modulate.a = 0.0
 		var tw := create_tween().set_parallel()
-		tw.tween_property(overlay, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		tw.tween_property(overlay, "rotation", 0.0, 0.6).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(overlay, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(overlay, "modulate:a", 1.0, 0.15)
 	overlay_layer.move_to_front()
 	if kind != "" and build_mode:
@@ -4302,7 +4330,7 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 	tx.scroll_active = false
 	tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tx.custom_minimum_size = Vector2(480, 0)
+	tx.custom_minimum_size = Vector2(330, 0)
 	tx.add_theme_color_override("default_color", INK)
 	tx.add_theme_font_size_override("normal_font_size", 15)
 	tx.add_theme_font_size_override("bold_font_size", 20)
@@ -4321,7 +4349,7 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 	var b := _btn(r, ("Halten\n%s" if teuer else "Kaufen\n%s") % fmt(price), can, (func(): pass) if teuer else func(): req_buy.rpc_id(1, kind))
 	if teuer and menues:
 		menues.hold(b, func(): req_buy.rpc_id(1, kind))
-	b.custom_minimum_size = Vector2(170, 64)
+	b.custom_minimum_size = Vector2(150, 58)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
@@ -4497,6 +4525,9 @@ func _update_goal() -> void:
 			"Tipp: Suedlich vom Camp steht die Gluecks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Huetchen, Hoch oder Tief.",
 			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
+			"Tipp: Neben dem Rucksack-Laden steht ein Kleiderschrank. Dort änderst du Hut, Handschuhe, Tattoo, Gangart und Bart und siehst dich dabei von vorn.",
+			"Tipp: An der Werkzeug-Wand bei der Schmiede gibt es ab Zone 3 die Spitzhacke (Steinbäume, Erz +50 %) und ab Zone 5 die Zwei-Mann-Säge für dicke Bäume.",
+			"Tipp: Steinbäume im Versteinerten Wald knackst du nur mit der Spitzhacke. Sie geben Erz und manchmal ein Juwel.",
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!",
@@ -4605,6 +4636,12 @@ func _interact_target() -> Array:
 	if not dt.is_empty():
 		return dt
 	var mt: Array = hmarkt.target(local_player.global_position) if hmarkt else []  # Update 77
+	if not mt.is_empty():
+		return mt
+	mt = schrank.target(local_player.global_position) if schrank else []
+	if not mt.is_empty():
+		return mt
+	mt = wz2.target(local_player.global_position) if wz2 else []
 	if not mt.is_empty():
 		return mt
 	var bt: Array = begegnung.target(local_player.global_position) if begegnung else []
@@ -4777,6 +4814,10 @@ func _interact_prompt() -> String:
 			return dorf.prompt(t)
 		"hmarkt":
 			return hmarkt.prompt(t)
+		"schrank":
+			return schrank.prompt(t)
+		"wz2":
+			return wz2.prompt(t)
 		"lumi":
 			return "[E] Weiter" if int(cfg.get("tut", 0)) < TUT.size() and TUT[int(cfg.get("tut", 0))][2] == "wait" else "[E] Mit Lumi reden"
 		"freund":
@@ -4862,6 +4903,10 @@ func _interact() -> void:
 			dorf.use(t)
 		"hmarkt":
 			hmarkt.use(t)
+		"schrank":
+			schrank.use(t)
+		"wz2":
+			wz2.use(t)
 		"lumi":
 			lumi_talk()
 		"freund":
@@ -8625,7 +8670,7 @@ func _fill_settings() -> void:
 	overlay_title.text = "EINSTELLUNGEN"
 	if in_game and menues:
 		menues.figur(overlay_body)  # Update 65: deine Figur im Pausenmenue
-		_btn(overlay_body, "Mein Look: Huete, Handschuhe, Tattoos, Gangart, Bart", true, func(): open_overlay("look"))  # Update 69
+		_lbl(overlay_body, 17, Color(1, 0.85, 0.4)).text = "Dein Look (Hüte, Handschuhe, Tattoos, Gangart, Bart): am Kleiderschrank im Camp, neben dem Rucksack-Laden."  # Update 86
 	var tabs := TabContainer.new()
 	tabs.custom_minimum_size = Vector2(760, 380)
 	overlay_body.add_child(tabs)
@@ -8779,6 +8824,13 @@ func _selftest() -> void:
 		if prog.hw.size() != crew0:
 			fails.append("entlassen")
 		hmarkt.req_hire(0)
+		if wz2 and unlocked_zone < 3:  # Update 86: Spitzhacke gibt es erst ab Zone 3
+			money = 1e12
+			wz2.req_kauf("spitz")
+			if wz2.hat("spitz"):
+				fails.append("wz2-zone")
+		if schwert_mesh().get_surface_count() != 5:
+			fails.append("schwert-mesh")
 		money = 1000
 		money = zone_price(unlocked_zone + 1) + 10.0
 		req_buy("zone")
@@ -9603,6 +9655,11 @@ func _shot() -> void:
 		add_piece(600, PIECES.size() - 1, wc, 0.0)
 		aexte.refresh_walls()
 	for ar in args:  # Update 56: Kontrollbild beliebiges Fenster (--open=name)
+		if ar == "--u86schrank" and local_player:  # Kontrollbild: Kleiderschrank offen, Spiegel-Kamera
+			var zs: Vector3 = _flat(SPAWN - schrank.POS).normalized()
+			local_player.position = schrank.POS + zs * 1.8 + Vector3(0, 1, 0)
+			await get_tree().create_timer(0.5).timeout
+			schrank.use(["schrank"])
 		if ar.begins_with("--open=") and local_player:
 			money = maxf(money, 25000.0)
 			if "--tab2" in args:
@@ -11838,7 +11895,7 @@ func _fill_upgrades() -> void:
 			var b := _btn(v, "Kaufen  %s" % fmt(upg_price(k)), money >= upg_price(k), func(): req_upg.rpc_id(1, k))
 			b.custom_minimum_size = Vector2(0, 36)
 		else:
-			var ll := _lbl(v, 15, Color(0.2, 0.45, 0.1) if lock == "MAX" else Color(0.95, 0.85, 0.7))
+			var ll := _lbl(v, 15, Color(0.2, 0.45, 0.1) if lock == "MAX" else Color(0.6, 0.22, 0.1))
 			ll.text = ("Gesperrt: " if lock != "MAX" else "") + lock
 			ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			ll.custom_minimum_size = Vector2(260, 36)
@@ -11954,7 +12011,9 @@ var hud_money_shown := 0.0
 
 
 ## 9-Slice aus der UI-Grafik: margin = Rand der Textur (px), content = Innenabstand (links, oben, rechts, unten)
-func ui_sb(name: String, margin: Vector4, content: Vector4) -> StyleBoxTexture:
+func ui_sb(name: String, margin: Vector4, content: Vector4) -> StyleBox:
+	if UI_FLAT.has(name):  # Update 86: Fenster im Stil der neuen Anzeige (flach, dunkel, helle Karten)
+		return _ui_flat(name, content)
 	var sb := StyleBoxTexture.new()
 	sb.texture = load("res://ui/%s.png" % name)
 	sb.texture_margin_left = margin.x
@@ -11967,6 +12026,47 @@ func ui_sb(name: String, margin: Vector4, content: Vector4) -> StyleBoxTexture:
 	sb.content_margin_bottom = content.w
 	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+	return sb
+
+
+## Update 86: [Hintergrund, Rand unten, Rundung, Innenabstand-Faktor]
+const UI_FLAT := {
+	"panel": [Color(0.06, 0.08, 0.06, 0.95), Color(1, 1, 1, 0.07), 18, 0.55],
+	"hud": [Color(0.05, 0.07, 0.05, 0.88), Color(1, 1, 1, 0.06), 12, 1.0],
+	"card": [Color(0.96, 0.93, 0.85), Color(0.8, 0.73, 0.6), 12, 1.0],
+	"card_off": [Color(0.8, 0.78, 0.74), Color(0.64, 0.61, 0.56), 12, 1.0],
+	"card_max": [Color(1.0, 0.9, 0.58), Color(0.85, 0.62, 0.15), 12, 1.0],
+	"btn": [Color(1, 0.72, 0.2), Color(0.62, 0.34, 0.04), 12, 1.0],
+	"btn_hover": [Color(1, 0.84, 0.38), Color(0.72, 0.42, 0.08), 12, 1.0],
+	"btn_press": [Color(0.95, 0.62, 0.15), Color(0.55, 0.3, 0.03), 12, 1.0],
+	"btn_off": [Color(0.36, 0.38, 0.34), Color(0.22, 0.24, 0.2), 12, 1.0],
+	"btn_green": [Color(0.5, 0.82, 0.32), Color(0.25, 0.5, 0.12), 12, 1.0],
+	"tab": [Color(1, 1, 1, 0.07), Color(1, 1, 1, 0.0), 10, 1.0],
+	"tab_on": [Color(0.2, 0.27, 0.15), Color(1, 0.75, 0.25), 10, 1.0],
+	"banner": [Color(0, 0, 0, 0), Color(0.95, 0.35, 0.25), 0, 0.3],
+	"banner_gold": [Color(0, 0, 0, 0), Color(1, 0.78, 0.25), 0, 0.3],
+	"banner_green": [Color(0, 0, 0, 0), Color(0.5, 0.85, 0.35), 0, 0.3],
+	"bar": [Color(0, 0, 0, 0.45), Color(0, 0, 0, 0), 6, 1.0],
+}
+
+
+func _ui_flat(name: String, content: Vector4) -> StyleBoxFlat:
+	var d: Array = UI_FLAT[name]
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = d[0]
+	sb.border_color = d[1]
+	sb.border_width_bottom = 4 if name.begins_with("btn") or name.begins_with("tab_on") or name.begins_with("banner") else (3 if name.begins_with("card") else 0)
+	if name == "panel" or name == "hud":
+		sb.set_border_width_all(1)
+	sb.set_corner_radius_all(int(d[2]))
+	var f: float = d[3]
+	sb.content_margin_left = content.x * f
+	sb.content_margin_top = content.y * f
+	sb.content_margin_right = content.z * f
+	sb.content_margin_bottom = content.w * f
+	if name == "panel":
+		sb.shadow_color = Color(0, 0, 0, 0.35)
+		sb.shadow_size = 12
 	return sb
 
 
@@ -11986,7 +12086,7 @@ func _ui_kit_theme(th: Theme) -> void:
 	for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
 		th.set_color(c, "TabButton", Color(1, 0.93, 0.8))
 	th.set_stylebox("background", "ProgressBar", ui_sb("bar", Vector4(12, 12, 12, 12), Vector4(6, 6, 6, 6)))
-	var fill := ui_sb("fill_gold", Vector4(6, 6, 6, 6), Vector4(0, 0, 0, 0))
+	var fill: StyleBoxTexture = ui_sb("fill_gold", Vector4(6, 6, 6, 6), Vector4(0, 0, 0, 0))
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		fill.set_expand_margin(side, -6.0)
 	th.set_stylebox("fill", "ProgressBar", fill)
@@ -12016,7 +12116,7 @@ func _card(parent: Node, style := "card") -> PanelContainer:
 
 
 func _bar_fill(bar: ProgressBar, name: String) -> void:
-	var f := ui_sb(name, Vector4(6, 6, 6, 6), Vector4(0, 0, 0, 0))
+	var f: StyleBoxTexture = ui_sb(name, Vector4(6, 6, 6, 6), Vector4(0, 0, 0, 0))
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		f.set_expand_margin(side, -6.0)  # Fuellung sitzt im Holzrahmen
 	bar.add_theme_stylebox_override("fill", f)
@@ -13010,6 +13110,7 @@ const TUT := [
 	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
 	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und südlich vom Camp wartet die Glücks-Halle mit Automaten!", "", "wait"],
 	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Wenn die Band spielt, leuchtet vorne an der Bühne ein Platz: draufstellen, [E] und mit [Linksklick] mitspielen!", "", "wait"],
+	["Neben dem Rucksack-Laden steht dein Kleiderschrank.  Drück dort [E]: Hut, Handschuhe, Tattoo, Gangart und Bart, du siehst dich dabei von vorn.  Später hängen an der Werkzeug-Wand bei der Schmiede die Spitzhacke und die Zwei-Mann-Säge.", "", "wait"],
 	["Bauen mit [B]: Du hast den Hammer in der Hand.  Zeig auf eine Plattform oder Wand, dann baust du oben weiter.  Bau dir ein eigenes Zelt und drück dort [E]!", "", "wait"],
 	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
 ]
@@ -17465,7 +17566,7 @@ func _clear_koenig() -> void:
 	ids.append_array(_clear_ids(halle.POS, 13.0))  # Update 55: Platz fuer die Gluecks-Halle
 	for z in werkstatt.PUZ_ZONES:  # Update 59: Puzzle-Truhen frei halten
 		ids.append_array(_clear_ids(werkstatt.puz_pos(z), 2.5))
-	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots() + geschichten.clear_spots() + minen2.clear_spots() + feste.clear_spots() + waechter.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
+	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots() + geschichten.clear_spots() + minen2.clear_spots() + feste.clear_spots() + waechter.clear_spots() + wz2.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
 		ids.append_array(_clear_ids(sp[0], sp[1]))
 	for i in ids:
 		t_state[i] = 2
@@ -19290,7 +19391,7 @@ func req_mine(id: int, crit: bool) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * (1.5 if wz2 and wz2.hat("spitz") else 1.0)  # Update 86: Spitzhacke
 	ore_hp[id] = maxf(0.0, ore_hp[id] - dmg)
 	if ore_hp[id] > 0.0:
 		ore_fx.rpc(id, ore_hp[id], false)

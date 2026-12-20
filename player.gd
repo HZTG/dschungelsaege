@@ -57,6 +57,7 @@ var vsammel: MeshInstance3D
 var shown_sammel := -2
 var schwert_t := 0.0  # Update 85: solange > 0 haelt man das Schwert aus dem Stein (Affe im Visier)
 const SCHWERT_ID := 9999
+const SPITZ_ID := 9998
 var walk_t := 0.0
 var squash_t := 0.0
 var push := Vector3.ZERO  # Update 61: Wurzelwelle vom Mega-Baum schubst weg
@@ -498,10 +499,12 @@ func _update_visuals(delta: float) -> void:
 	schwert_t = maxf(0.0, schwert_t - delta)
 	if schwert_t > 0.0:
 		sid = SCHWERT_ID
+	elif main.wz2 and main.wz2.modus(self) == "spitz":  # Update 86: Spitzhacke am Steinbaum / an der Erzader
+		sid = SPITZ_ID
 	if sid != shown_sammel or (sid >= 0 and sammel.visible == bm):
 		shown_sammel = sid
 		if sid >= 0:
-			sammel.mesh = main.schwert_mesh() if sid == SCHWERT_ID else main.aexte.mesh(sid)
+			sammel.mesh = main.schwert_mesh() if sid == SCHWERT_ID else (main.wz2.hand_mesh("spitz") if sid == SPITZ_ID else main.aexte.mesh(sid))
 			if vsammel:
 				vsammel.mesh = sammel.mesh
 		sammel.visible = sid >= 0 and not bm
@@ -819,6 +822,8 @@ func _local_chop(delta: float) -> void:
 	if was > 0.0 and chop_timer <= 0.0:
 		ready_at = Time.get_ticks_msec()
 	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode and not (main.dorf and main.dorf.modus != "")  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
+	if main.wz2 and main.wz2.saegt >= 0:  # Update 86: beim Zwei-Mann-Saegen zaehlt Linksklick fuer den Takt
+		chopping = false
 	var clicked := Input.is_action_just_pressed("chop") and chopping
 	var hit := _aim(8.0)
 	if stuck and (hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("tree_index")):
@@ -844,6 +849,9 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("ore_id"):  # Update 44: Erzader
 		key = "o%d" % c.get_meta("ore_id")
 		info = main.ore_info(c.get_meta("ore_id"))
+	elif c.has_meta("stein_id") and main.wz2:  # Update 86: Steinbaum (nur mit Spitzhacke)
+		key = "z%d" % c.get_meta("stein_id")
+		info = main.wz2.info(c.get_meta("stein_id"))
 	elif c.has_meta("skel_id"):
 		_hide_weak()
 		main.aim_text = "Untoter Zwerg! Draufhauen!"
@@ -899,6 +907,9 @@ func _local_chop(delta: float) -> void:
 		chop_timer = main.tool_cd()
 		if main.saw_hot_hit():
 			return
+		if key.begins_with("z") and not main.wz2.hat("spitz"):  # Update 86: die Axt prallt am Steinbaum ab
+			main.wz2.klonk(hit.position)
+			return
 		var crit: bool = hit.position.distance_to(weak_pos) < (0.45 if key.begins_with("t") else 0.8) * (2.2 if main.has_buff("joint") else 1.0)
 		# v33: Klick genau im Takt (kurz nachdem die Axt wieder bereit ist) = perfekter Schlag
 		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and key.begins_with("t")
@@ -912,6 +923,8 @@ func _local_chop(delta: float) -> void:
 			main.req_chop.rpc_id(1, int(key.substr(1)), crit, perfect)
 		elif key.begins_with("o"):
 			main.req_mine.rpc_id(1, int(key.substr(1)), crit)
+		elif key.begins_with("z"):
+			main.wz2.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
 		_place_weak(info)

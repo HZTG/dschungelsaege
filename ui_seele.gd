@@ -32,6 +32,7 @@ func setup() -> void:
 	for side in 2:
 		var v := TextureRect.new()
 		v.texture = load("res://ui/ranke.png")
+		v.visible = false  # Update 86: das neue Fenster-Blatt ist schlicht, keine Ranken mehr
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.flip_h = side == 1
 		v.scale = Vector2.ONE * VINE_SCALE
@@ -83,7 +84,7 @@ func _process(delta: float) -> void:
 	vines[1].rotation = sin(t * 1.1 + 1.3) * 0.035
 	if banner:
 		banner.pivot_offset = banner.size * 0.5
-		banner.rotation = sin(t * 1.4) * 0.014
+		banner.rotation = 0.0
 	var ic: Control = main.overlay_icon
 	ic.pivot_offset = ic.size * 0.5
 	ic.scale = Vector2.ONE * (1.0 + sin(t * 2.2) * 0.04)

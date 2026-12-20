@@ -312,7 +312,7 @@ func fill() -> void:
 	main.overlay_title.text = "MEIN LOOK"
 	var me: String = main._pname(multiplayer.get_unique_id())
 	var d := data(me)
-	if main.menues:
+	if main.menues and not (main.schrank and main.schrank.aktiv):  # am Kleiderschrank sieht man die echte Figur
 		main.menues.figur(main.overlay_body)
 	var tabs: HBoxContainer = main._row(main.overlay_body)
 	for i in 5:
