@@ -14,7 +14,8 @@ const MODELLE := {"kokos": ["res://models/fruechte.glb", "Kokos", 0.7], "melone"
 	"banane": ["res://models/fruechte.glb", "Banane", 0.7], "gold": ["res://models/fruechte.glb", "GoldFrucht", 0.7],
 	"juwel": ["res://models/fruechte.glb", "Juwel", 0.7], "grillfisch": ["res://models/fruechte.glb", "Grillfisch", 0.5],
 	"keil": ["res://models/werkbank2.glb", "WbKeil", 0.55], "sandale": ["res://models/werkbank2.glb", "WbSandale", 0.55],
-	"scheuche": ["res://models/werkbank2.glb", "WbScheuche", 0.4]}
+	"scheuche": ["res://models/werkbank2.glb", "WbScheuche", 0.4], "messer": ["res://models/werkbank2.glb", "WbMesser", 0.6],
+	"klompen": ["res://models/werkbank2.glb", "WbKlompen", 0.55], "kiepe": ["res://models/werkbank2.glb", "WbKiepe", 0.45], "hocker": ["res://models/werkbank2.glb", "WbHocker", 0.4]}  # C-Liste Handwerk 2
 const KNOEPFE := [["Werte", 1], ["Aufgaben", 2], ["Sammelbuch", 3], ["Rangliste", 4], ["Liste & Verkauf", 0]]
 
 var aktiv := false

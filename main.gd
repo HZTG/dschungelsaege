@@ -246,6 +246,10 @@ const ITEMS := {
 	"keil": {"name": "Spaltkeil", "color": Color(0.74, 0.52, 0.31), "sell": 6, "use": "Doppelt so stark hacken (90 s)"},  # Update 103: Werkbank
 	"sandale": {"name": "Rinden-Sandalen", "color": Color(0.6, 0.4, 0.23), "sell": 6, "use": "Schneller laufen (90 s)"},
 	"scheuche": {"name": "Affen-Scheuche", "color": Color(0.85, 0.3, 0.25), "sell": 9, "use": "Affen lassen dich in Ruhe (150 s)"},
+	"messer": {"name": "Schnitzmesser", "color": Color(0.7, 0.72, 0.76), "sell": 8, "use": "+25 % Hack-Schaden, scharf (4 min)"},  # C-Liste Handwerk 2
+	"klompen": {"name": "Holzschuhe", "color": Color(0.74, 0.52, 0.31), "sell": 10, "use": "Schneller laufen (4 min)"},
+	"kiepe": {"name": "Kiepe", "color": Color(0.86, 0.7, 0.36), "sell": 14, "use": "+1 Stamm pro gefälltem Baum (3 min)"},
+	"hocker": {"name": "Hocker", "color": Color(0.6, 0.4, 0.23), "sell": 12, "use": "Hinsetzen, ausgeruht: +15 % Hack-Schaden (6 min)"},
 	"kiste": {"name": "Holzkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
 	"seite": {"name": "Tagebuch-Seite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
 	"goldpilz": {"name": "Goldpilz", "color": Color(1.0, 0.75, 0.15), "sell": 900, "use": "30 s DOPPELTES GELD fürs Team"},
@@ -313,6 +317,7 @@ var laster: Node  # Update 106: laster.gd (Holzlaster zum Selberfahren)
 var rangtafel: Node  # Update 106: rangtafel.gd (Ranglisten-Tafel + Pokal-Regal im Camp)
 var haende: Node  # Update 106: haende.gd (Ego-Hände: Essen, Kaufen, Bauen, Tragen)
 var schmiede2: Node  # Update 106: amboss.gd (Schmieden mit den Händen: Esse, Amboss im Takt, Wasser, Schleifstein)
+var industrie: Node  # C-Liste: industrie.gd (Fabrik-Kette und Sägemühle sichtbar in der Welt)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -1200,6 +1205,10 @@ func _build_world() -> void:
 	schmiede2.name = "Schmiede2"
 	schmiede2.main = self
 	add_child(schmiede2)
+	industrie = preload("res://industrie.gd").new()
+	industrie.name = "IndustrieLogik"
+	industrie.main = self
+	add_child(industrie)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1326,6 +1335,7 @@ func _build_world() -> void:
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
 	_build_fab()
+	industrie.bauen()
 	_build_trees()
 	_build_plants()
 	_build_monkeys()
@@ -4869,6 +4879,10 @@ func _update_goal() -> void:
 			"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
 			"Tipp: Am Affen-Stand neben der Schmiede gibt es Lärm-Topf, Bambus-Spritze und Bananen-Köder. Taste N nimmt sie in die Hand, Rechtsklick benutzt sie.",
 			"Tipp: Ein Bananen-Köder lockt die Affen weg vom Holz. Wer gerade Holz geklaut hat, lässt es für die Bananen fallen!",
+			"Tipp: In der Fabrik zeigt jede Maschine eine Ampel: grün läuft, gelb wartet, rot = Stau. Schau die Maschine an und bau sie mit [E] direkt dort aus.",
+			"Tipp: Staut sich Ware auf einem Fabrik-Band, ist das Lager dahinter voll. Bau die nächste Maschine aus, dann läuft es wieder.",
+			"Tipp: Die Sägemühle wächst mit ihrer Stufe: größeres Sägeblatt, große Schutzhaube und ein zweites Wasserrad.",
+			"Tipp: An der Werkbank gibt es jetzt Schnitzmesser, Holzschuhe, Kiepe und Hocker. Hinschauen, [E], und du bastelst selbst.",
 			"Tipp: Die Holz-Kurs-Tafel vor dem Holzhof zeigt, welche Holzsorte gerade viel bringt. Das Tagesangebot gibt jeden Morgen +25 % auf eine Sorte.",
 			"Tipp: Auf dem Köhlerplatz bei der Schmiede: Holz im Meiler aufschichten, mit Erde abdecken, warten. Bläulicher Rauch heißt: Holzkohle fertig!",
 			"Tipp: Der Lehmofen brennt Kohle schneller. Lehm stechen gibt Ziegel, und Ziegel bauen den Ofen aus.",
@@ -5051,6 +5065,9 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = welt6.target(local_player.global_position) if welt6 else []  # Update 115: Kisten, Erz-Bank, Baustellen, Pult/Karte/Brett
+	if not h2.is_empty():
+		return h2
+	h2 = industrie.target(local_player.global_position) if industrie else []  # C-Liste: Fabrik-Maschinen ausbauen
 	if not h2.is_empty():
 		return h2
 	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
@@ -5299,6 +5316,8 @@ func _interact_prompt() -> String:
 			return laster.prompt(t)
 		"amboss":
 			return schmiede2.prompt(t)
+		"ind":
+			return industrie.prompt(t)
 		"meinbaum":
 			return meinbaum.prompt(t)
 		"hwt":
@@ -5434,6 +5453,8 @@ func _interact() -> void:
 			laster.use(t)
 		"amboss":
 			schmiede2.use(t)
+		"ind":
+			industrie.use(t)
 		"meinbaum":
 			meinbaum.use(t)
 		"hwt":
@@ -6421,6 +6442,9 @@ func req_item(item: String, action: String) -> void:
 				buffs[sender]["speed"] = maxf(float(buffs[sender].get("speed", 0.0)), now + 90.0 * fz * werkbank2.dauer_mult())
 			"scheuche":
 				buffs[sender]["monkey"] = maxf(float(buffs[sender].get("monkey", 0.0)), now + 150.0 * fz * werkbank2.dauer_mult())
+			"messer", "klompen", "kiepe", "hocker":  # C-Liste Handwerk 2: [Buff, Sekunden]
+				var wb: Array = werkbank2.WIRKUNG[item]
+				buffs[sender][wb[0]] = maxf(float(buffs[sender].get(wb[0], 0.0)), now + float(wb[1]) * fz * werkbank2.dauer_mult())
 			"pilz":
 				buffs[sender]["pilz"] = now + 120.0 * fz
 			"sporen":  # Update 43
@@ -7379,7 +7403,7 @@ const BASE_LEVELS := [
 	{"name": "Dschungel-Dorf", "radius": 115.0, "bonus": 0.40, "wood": 2000, "money": 2.0e8},
 	{"name": "Holzfaeller-Metropole", "radius": 150.0, "bonus": 0.60, "wood": 6000, "money": 2.0e10},
 ]
-const CRAFTS := {"keil": 4, "sandale": 4, "scheuche": 6}  # Update 103: Holzsachen statt Obst (werkbank2.gd)
+const CRAFTS := {"keil": 4, "sandale": 4, "scheuche": 6, "messer": 5, "klompen": 8, "kiepe": 12, "hocker": 10}  # Update 103 + C-Liste Handwerk 2 (werkbank2.gd)
 const MAX_PIECES := 1000
 
 var station_pos := {}
@@ -8271,6 +8295,9 @@ func _animate_fab(delta: float) -> void:
 		if is_instance_valid(s) and on:
 			var v: Vector3 = s.get_meta("spin")
 			s.rotate_object_local(Vector3.UP, v.length() * delta)
+	if industrie and industrie.fab:
+		industrie.fab_anim(delta)  # C-Liste: echte Ware, Stau, Gestelle, Möbel
+		return
 	var t := Time.get_ticks_msec() / 1000.0
 	var buf: Dictionary = fab_view.get("buf", {})
 	var need := [buf.get("in", 0) > 0 and fab_lvl[0] > 0, buf.get("brett", 0) > 0 and fab_lvl[2] > 0, buf.get("spaene", 0) > 2 and fab_lvl[1] > 0,
@@ -9794,6 +9821,9 @@ func _selftest() -> void:
 		carry[1] = c111
 		if welt6:  # Update 115: Kisten, Ritzen, Wind/Waschen, Spitzhacke, Baustellen
 			welt6.selbsttest(fails)
+		if industrie:  # C-Liste: Fabrik-Zustände, Band-Stau, Gestelle, Mühle; Werkbank-Rezepte
+			fails.append_array(industrie.selbsttest())
+			fails.append_array(werkbank2.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -11124,6 +11154,10 @@ func _shot() -> void:
 			if n:
 				print("U115CHECK platz ", n.name, " ", n.global_position)
 		print("U115CHECK fertig")
+	if "--u124" in args and local_player and industrie:  # C-Liste: Kontrollbilder Fabrik-Kette, Mühle, Werkbank
+		industrie.posen()
+	if "--u124check" in args and industrie:
+		await industrie.check()
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():
@@ -14660,6 +14694,8 @@ func saw_fx(n: int) -> void:
 	saw_busy = 1.2 + n * 0.45
 	if sawdust_pile:
 		sawdust_pile.scale = Vector3.ONE * minf(2.4, sawdust_pile.scale.x + 0.015 * n)
+	if industrie and industrie.muehle_fx(n):
+		return  # C-Liste: Einzug-Kette, Schnitt, Bretterstapel
 	var plank := BoxMesh.new()
 	plank.size = Vector3(1.3, 0.1, 0.45)
 	var plank_mat := _mat(Color(0.88, 0.68, 0.42))
