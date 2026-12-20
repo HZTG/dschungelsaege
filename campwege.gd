@@ -8,7 +8,7 @@ var main: Node
 var headless := false
 const PLATZ_R := 9.5
 const ZIELE := ["schmiede", "rucksack", "muehle", "garage", "auktion", "rad", "huette", "truhe", "werkbank", "portal",
-	"trophaeen", "hafen", "altar", "teich", "erfinder", "schreinerei"]
+	"trophaeen", "hafen", "altar", "teich", "schreinerei"]
 const EXTRA := {"Denkmal": Vector3(15, 0, 246), "Tierhaus": Vector3(28, 0, 250), "Geschenke-Baum": Vector3(-31, 0, 252), "Sternwarte": Vector3(-30, 0, 288), "Kleiderschrank": Vector3(28, 0, 264), "Bertas Brot": Vector3(-7, 0, 281), "Säge-Werkbank": Vector3(-28, 0, 262)}
 ## Update 87 (Adrian: "das alles bischen mehr eingeteilt ist im camp in zonen"): vier Viertel um den Platz,
 ## jedes mit einem Holztor. Jede Station gehoert zu dem Viertel, in dessen Richtung sie steht; ihr Weg beginnt am Tor.

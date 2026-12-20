@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 94  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 95  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -289,6 +289,7 @@ var campwege: Node  # Update 83: campwege.gd (Pflaster-Platz, Wege zu allen Stat
 var schau: Node  # Update 82: schaufenster.gd (naechstes Angebot schwebt ueber jedem Laden)
 var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zeremonie, Glueckskarten)
 var foerder: Node  # Update 93: foerder.gd (Fließbänder, Einwurf-Trichter, Lagerhalle, Helfer-Schubkarren)
+var stationen: Node  # Update 95: stationen.gd (Stationen einzeln ausbauen, Upgrade-Bretter mit Plaketten)
 var holz2: Node  # Update 92: holz2.gd (Staemme kicken, Wackel-Turm, Riesenstaemme, Namen ritzen, Schubkarre)
 var welt3: Node  # Update 91: welt3.gd (Wetterfahne, Boeen, Laub, Schlamm, Baumkisten, Wurzelstoecke)
 var kunden: Node  # Update 90: kunden.gd (Stammkunden laufen als Figuren ins Camp)
@@ -1088,6 +1089,10 @@ func _build_world() -> void:
 	foerder.name = "Foerder"
 	foerder.main = self
 	add_child(foerder)
+	stationen = preload("res://stationen.gd").new()
+	stationen.name = "Stationen"
+	stationen.main = self
+	add_child(stationen)
 	holz2 = preload("res://holz2.gd").new()
 	holz2.name = "Holz2"
 	holz2.main = self
@@ -1176,6 +1181,7 @@ func _build_world() -> void:
 	sbau.bauen()
 	welt3.bauen()
 	holz2.bauen()
+	stationen.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -2872,6 +2878,8 @@ func _build_camp() -> void:
 	est.add_child(col)
 	var elb := _label("ERFINDER-WERKSTATT\n[E] Upgrades", Vector3(0, 7.4, 0), est, 80)
 	elb.name = "lbl"
+	est.visible = false  # Update 95 (Adrian: Erfinder-Werkstatt gefiel ihm nicht): Upgrades hängen jetzt an den Stationen
+	col.queue_free()
 	# Lagerfeuer mit Sitzstaemmen am Startplatz
 	_campfire(FIRE_POS, camp)
 	for a in 4:
@@ -4672,7 +4680,7 @@ func _update_goal() -> void:
 	else:  # Update 51: wechselnde Tipps, auch zu den neuen Sachen
 		var tips := ["Tipp: Auf den leuchtenden Punkt am Stamm hauen = KRITISCH x3!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
 			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hör aufs Quaken!" % (leben.enten_found().size() if leben else 0),
-			"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Erfinder-Werkstatt gibt es Doppelsprung, Goldnase und mehr.",
+			"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: Neben jeder Station hängt ein Upgrade-Brett. Schau eine Plakette an und drück [E].",
 			"Tipp: Helfer-Markt > Crew: \"Posten hier\" schickt einen Helfer in den Wald. Er fällt dort und bringt echtes Geld (kostet Lohn).",
 			"Tipp: Am Helfer-Markt läutet die Glocke neue Bewerber herbei. Ein goldener Bewerber startet schon mit Level 3!",
 			"Tipp: Die Crew ist voll? An der Tafel vom Helfer-Markt kannst du entlassen oder einen Platz dazukaufen.",
@@ -4711,6 +4719,8 @@ func _update_goal() -> void:
 			"Tipp: Dicke Bäume lassen manchmal einen Riesenstamm fallen. Allein schleppst du ihn langsam, zu zweit geht es schnell und gibt 25 % mehr.",
 			"Tipp: Schau einen Baum an und drück [E]: du ritzt deinen Namen in die Rinde. Wer den Baum fällt, kriegt doppeltes Holzgeld.",
 			"Tipp: Rucksack voll? Lauf gegen Stämme am Boden und kick sie weg!",
+			"Tipp: Schau oben auf das Schild am Upgrade-Brett: mit Holz aus dem Lager und Geld baust du die Station aus. Jeder Stern erlaubt höhere Upgrades.",
+			"Tipp: Jede Station wächst mit ihren Sternen: Laterne, Wimpel, ein Holzschuppen und am Ende ein goldenes Schild.",
 			"Tipp: Im Bau-Modus [B] gibt es Fließbänder: Klick für Klick ziehst du ein Band vom Waldweg bis zur Mühle. Die Stämme fahren von selbst hin.",
 			"Tipp: Stell einen Einwurf-Trichter an den Anfang eines Bandes. Rucksack oder Schubkarre reinkippen und das Band erledigt den Rest.",
 			"Tipp: Helfer schieben ihr Holz mit grünen Schubkarren zum nächsten Trichter, wenn der näher ist als die Mühle.",
@@ -4810,6 +4820,9 @@ func _interact_target() -> Array:
 	var h2: Array = holz2.target(local_player.global_position) if holz2 else []  # Update 92: Schubkarre, Turm, Riesenstamm
 	if not h2.is_empty():
 		return h2
+	h2 = stationen.target(local_player.global_position) if stationen else []  # Update 95: Upgrade-Bretter (nur wenn man hinschaut)
+	if not h2.is_empty():
+		return h2
 	var dt: Array = dorf.target(local_player.global_position) if dorf else []  # Update 73
 	if not dt.is_empty():
 		return dt
@@ -4852,7 +4865,7 @@ func _interact_target() -> Array:
 	if not it.is_empty():
 		return it
 	for k in station_pos:
-		if pp.distance_to(_flat(station_pos[k])) < 7.5:
+		if k != "erfinder" and pp.distance_to(_flat(station_pos[k])) < 7.5:  # Update 95: Erfinder-Werkstatt ist weg, Upgrades hängen an den Stationen
 			return [k]
 	for id in pieces:
 		var pt := int(pieces[id].type)
@@ -5020,6 +5033,8 @@ func _interact_prompt() -> String:
 			return welt3.prompt(t)
 		"h2":
 			return holz2.prompt(t)
+		"st":
+			return stationen.prompt(t)
 		"wz2":
 			return wz2.prompt(t)
 		"lumi":
@@ -5125,6 +5140,8 @@ func _interact() -> void:
 			welt3.use(t)
 		"h2":
 			holz2.use(t)
+		"st":
+			stationen.use(t)
 		"wz2":
 			wz2.use(t)
 		"lumi":
@@ -5297,6 +5314,7 @@ func _host(load_save: bool) -> void:
 	_clear_floss()
 	_clear_mine()
 	holz2.start_host.call_deferred()
+	stationen.migrieren.call_deferred()
 	foerder.start_host.call_deferred()
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
 	upnp_status = "Router: versuche Port %d zu öffnen..." % PORT
@@ -7344,6 +7362,8 @@ func sync_stations(d: Dictionary) -> void:
 			if station_nodes.has(k):
 				station_nodes[k].position = station_pos[k]
 				station_nodes[k].rotation.y = station_rot[k]
+	if stationen:
+		stationen.neu_platzieren.call_deferred()  # Update 95: Brett sucht nach dem Umstellen wieder eine freie Seite
 
 
 func _stations_data() -> Dictionary:
@@ -9274,6 +9294,18 @@ func _selftest() -> void:
 		req_buy("zone")
 		if unlocked_zone != 2 or built_zone != 2:
 			fails.append("zone")
+		# Update 95: Station ausbauen + Upgrade-Grenze
+		stationen.migrieren()
+		var lv95: int = stationen.stufe("schmiede")
+		var cap95: int = stationen.cap("schaerfe")
+		wood_store = maxi(wood_store, 100)
+		money = 1e9
+		var w95 := wood_store
+		stationen.req_ausbau("schmiede")
+		if lv95 == 1 and (stationen.stufe("schmiede") != 2 or wood_store != w95 - stationen.ST_HOLZ[2] or stationen.cap("schaerfe") <= cap95):
+			fails.append("station-ausbau %d" % stationen.stufe("schmiede"))
+		if stationen.bretter.size() < 5:
+			fails.append("upg-bretter %d" % stationen.bretter.size())
 		_give(1, "melone", 1)
 		var mel0: int = my_inv.get("melone", 0)
 		req_item("melone", "use")
@@ -10067,6 +10099,25 @@ func _shot() -> void:
 			local_player.yaw = v[2]
 			local_player.pitch = v[3]
 			build_all_near(local_player.position)
+	for ar in args:  # Update 95: Kontrollbild Upgrade-Brett: --u95=station,stufe
+		if ar.begins_with("--u95=") and local_player and stationen:
+			var v95 := ar.substr(6).split(",")
+			await get_tree().create_timer(3.5).timeout
+			stationen.migrieren()
+			prog.st_lvl[v95[0]] = int(v95[1]) if v95.size() > 1 else 1
+			stationen.sig = ""
+			var bn: Node3D = stationen.bretter[v95[0]].node
+			local_player.position = bn.global_transform * Vector3(0.5, 1.0, -3.4)
+			var zu95: Vector3 = bn.global_transform * Vector3(0, 1.5, 0) - local_player.position
+			local_player.yaw = atan2(-zu95.x, -zu95.z)
+			local_player.pitch = -0.08
+			if not local_player.first_person:
+				local_player.toggle_view()
+	if "--u95check" in args and stationen:
+		await get_tree().create_timer(4.0).timeout
+		for z in stationen.pruef():
+			print("U95CHECK ", z)
+		print("U95CHECK ende")
 	for ar in args:  # Update 93: Kontrollbild Fließband: --u93=band|lager
 		if ar.begins_with("--u93=") and local_player and foerder:
 			var was93 := ar.substr(6)
@@ -12442,6 +12493,8 @@ func upg_lock(k: String) -> String:
 		return "MAX"
 	if unlocked_zone < int(d[7]):
 		return "Ab Zone %d" % int(d[7])
+	if stationen and u(k) >= stationen.cap(k):  # Update 95: die Station-Stufe begrenzt die Upgrades
+		return "%s ausbauen" % BUILDINGS[stationen.station_von(k)].name
 	var req: Array = d[8]
 	if not req.is_empty() and u(req[0]) < int(req[1]):
 		return "Braucht %s Stufe %d" % [UPGRADES[req[0]][1], int(req[1])]
@@ -13785,6 +13838,7 @@ const TUT := [
 	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Wenn die Band spielt, leuchtet vorne an der Bühne ein Platz: draufstellen, [E] und mit [Linksklick] mitspielen!", "", "wait"],
 	["Das Camp hat vier Viertel mit Holztoren: Wohnviertel, Handelsplatz, Handwerker-Gasse und Spielwiese.  Im Wohnviertel steht dein Kleiderschrank.  Drück dort [E]: Hut, Handschuhe, Tattoo, Gangart und Bart, du siehst dich dabei von vorn.  Später hängen an der Werkzeug-Wand bei der Schmiede die Spitzhacke und die Zwei-Mann-Säge.", "", "wait"],
 	["Beim Holzlager steht am Karren-Stand deine Schubkarre: [E] und schieben, Stämme hüpfen von selbst rein, an der Mühle auskippen.  Neben der Mühle wackelt der Turm: jeder Stamm drauf gibt mehr Geld, aber er kann umkippen!  Und mit [E] an einem Baum ritzt du deinen Namen in die Rinde.", "", "wait"],
+	["Neben jeder Station steht ein Upgrade-Brett.  Schau eine Plakette an: daneben erscheint, was sie kann und was sie kostet.  [E] kauft.  Oben auf dem Schild baust du die Station aus: mehr Sterne, höhere Upgrades.", "", "wait"],
 	["Später baust du mit [B] Fließbänder: vom Waldweg zur Mühle oder zur Lagerhalle.  Vorne kommt ein Einwurf-Trichter dran.  Rucksack oder Schubkarre reinkippen, dann fahren die Stämme von allein.  Deine Helfer nutzen die Trichter auch!", "", "wait"],
 	["Bauen mit [B]: Du hast den Hammer in der Hand.  Zeig auf eine Plattform oder Wand, dann baust du oben weiter.  Bau dir ein eigenes Zelt und drück dort [E]!", "", "wait"],
 	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
@@ -13838,7 +13892,7 @@ func lumi_talk() -> void:
 	var lines := [goal_label.text.replace("ZIEL: ", "Dein Ziel: ") if goal_label else "", finale.progress_text(),
 		"Tipp: Bäckerin Berta und Mitspielen mit der Band geben dir mehr Schaden. Alles stapelt sich!",
 		"Tipp: Im Rucksack [Tab] kannst du Wertsachen jetzt in Mengen verkaufen.",
-		"Tipp: Domino-Kraft gibt es jetzt in der Erfinder-Werkstatt. Jede Stufe reißt mehr Bäume mit.",
+		"Tipp: Domino-Kraft hängt am Upgrade-Brett der Schmiede. Jede Stufe reißt mehr Bäume mit.",
 		"Du machst das super! Ich fliege hier am Lagerfeuer rum, wenn du mich brauchst."]
 	lumi_say(str(lines[randi() % lines.size()]))
 
