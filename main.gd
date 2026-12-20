@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 41  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 42  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -178,6 +178,7 @@ const ITEMS := {
 	"trank_flink": {"name": "Flink-Trank", "color": Color(0.2, 0.85, 1.0), "sell": 220, "use": "Schneller laufen (8 min)"},
 	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 420, "use": "Holz bringt 30% mehr Geld (10 min)"},
 	"obsidian": {"name": "Obsidian", "color": Color(0.25, 0.15, 0.35), "sell": 900, "use": ""},  # Update 37: vom Vulkan
+	"ente": {"name": "Gummi-Ente", "color": Color(1, 0.85, 0.15), "sell": 250, "use": ""},  # Update 42: Quietsch! (beim Angeln)
 	"harz": {"name": "Baumharz", "color": Color(0.85, 0.45, 0.06), "sell": 45, "use": ""},  # v33: tropft beim Hacken manchmal raus
 	"feuerwerk": {"name": "Riesen-Rakete", "color": Color(0.9, 0.15, 0.12), "sell": 150, "use": "Riesiges Feuerwerk fuer alle! (selten knallt es in der Hand)"},
 }
@@ -2309,6 +2310,7 @@ func _build_camp() -> void:
 	_build_sloth(camp)
 	_juke_setup()
 	_build_band()
+	_build_auftraege()
 	_build_altar(camp)
 	_build_teich(camp)
 	_build_schreinerei(camp)
@@ -3571,6 +3573,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "wappen":
 		_fill_wappen()
 		return
+	if overlay_kind == "auftraege":
+		_fill_auftraege()
+		return
 	if overlay_kind == "tagebuch":
 		var tr := _row(overlay_body)
 		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
@@ -3807,6 +3812,7 @@ func _process(delta: float) -> void:
 	_koenig_anim(delta)
 	_band_anim(delta)
 	_radio_out_tick()
+	_jz_tick(delta)
 	var mp := multiplayer.multiplayer_peer
 	if not in_game or mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
@@ -3997,6 +4003,8 @@ func _interact_target() -> Array:
 		return ["koenig"]
 	if pp.distance_to(_flat(RADIO_POS)) < 2.6:
 		return ["radio"]
+	if pp.distance_to(_flat(AUF_POS)) < 3.0:
+		return ["auftraege"]
 	if pp.distance_to(_flat(FLAG_POS)) < 2.6:
 		return ["wappen"]
 	for i in TEMPLES.size():
@@ -4063,6 +4071,8 @@ func _interact_prompt() -> String:
 			return "[E] Radio: eigene Musik fuer alle" + ("   (laeuft: %s)" % juke.radio_file.get_basename() if juke and juke.radio_file != "" else "")
 		"wappen":
 			return "[E] Team-Wappen und Fahne aendern"
+		"auftraege":
+			return "[E] Auftragsbrett: Lieferungen, Stempel, Jahreszeiten-Pfad"
 		"lichtung":
 			return "Geheime Lichtung (schon entdeckt: +2 %% Geld)" if lichtung_found(t[1]) else "[E] Geheime Lichtung entdecken!"
 		"hafen":
@@ -4267,6 +4277,7 @@ func _host(load_save: bool) -> void:
 	_start_game()
 	_clear_camp(false)  # Update 34: groessere Basis = gerodeter Platz rund ums Camp
 	_cap_levels.call_deferred()
+	_ensure_auftraege.call_deferred()
 	_clear_vulkan()
 	_clear_koenig()
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
@@ -5029,7 +5040,7 @@ func req_sell() -> void:
 	var raw := 0.0
 	for l in carry_list.get(sender, []):
 		raw += float(l[1]) * market_f(int(l[0]))
-	var earned: float = raw * mill_mult() * money_mult() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler"))
+	var earned: float = raw * mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler"))
 	money += earned
 	_record("verkauf", earned, sender)
 	for l in carry_list.get(sender, []):  # Marktsaettigung wie im Plort-Markt: viel von einer Sorte drueckt den Preis
@@ -7942,6 +7953,15 @@ func _selftest() -> void:
 			inv_after += int(inv.get(1, {}).get(f[0], 0))
 		if inv_after != inv_before + 1:
 			fails.append("angeln")
+		_ensure_auftraege()  # Update 42: Lieferung abgeben gibt Stempel und verbraucht die Sachen
+		prog.auf[0] = {"k": "item", "i": "harz", "n": 2, "have": 0}
+		prog.stempel = 0
+		inv[1]["harz"] = 2
+		me.position = AUF_POS + Vector3(0, 0.5, 2.0)
+		await get_tree().create_timer(0.3).timeout
+		req_auftrag(0)
+		if int(prog.stempel) != 1 or int(inv[1].get("harz", 0)) != 0 or prog.auf.size() != 3:
+			fails.append("auftrag %d %d" % [int(prog.stempel), int(inv[1].get("harz", 0))])
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -8682,6 +8702,37 @@ func _shot() -> void:
 			monkeys[7].state = "wander"
 			local_player.pitch = -0.12
 			await get_tree().create_timer(1.0).timeout
+		if a.begins_with("--u42") and local_player:  # Update 42: Auftraege, Jahreszeiten & Tiere
+			prog.earned = 4.8e6
+			prog.ms = 99
+			unlocked_zone = maxi(unlocked_zone, 3)
+			if a == "--u42brett" or a == "--u42tukan":
+				local_player.position = AUF_POS + Vector3(2.2, 0.5, -5.5)
+				var lb := (_flat(AUF_POS) - _flat(local_player.position)).normalized()
+				local_player.yaw = atan2(-lb.x, -lb.z) - 0.3
+				local_player.pitch = 0.05
+				if a == "--u42tukan":
+					local_player.yaw += 0.3
+					await get_tree().create_timer(0.3).timeout
+					tukan_fx(1, "Auftrag erledigt!")
+					await get_tree().create_timer(2.6).timeout
+			elif a == "--u42menu":
+				_ensure_auftraege()
+				prog.stempel = 7
+				prog.pfad.p = 95.0
+				prog.pfad.got = 4
+				prog.gross.have = 37
+				inv[1] = {"fisch": 2, "harz": 4, "kokos": 3}
+				_send_inv(1)
+				open_overlay("auftraege")
+			elif a.begins_with("--u42jz="):
+				jz_force = int(a.split("=")[1])
+				local_player.pitch = 0.12
+			elif a == "--u42regen":
+				local_player.pitch = 0.2
+				_spawn_rainbow()
+				rainbow_t = 45.0
+			await get_tree().create_timer(1.2).timeout
 		if a.begins_with("--u41") and local_player:  # Update 41: Musik & Freunde
 			prog.earned = 4.8e6
 			prog.ms = 99
@@ -8854,6 +8905,7 @@ func book_entries() -> Array:
 	out.append(["goldaffe", "Goldaffe erwischt", "affe"])
 	out.append(["koenig", "Tribut beim Affen-Koenig", "affenkoenig"])
 	out.append(["ent", "Wald-Ent gefaellt", "ent"])
+	out.append(["gross", "Grossauftrag geschafft", "auftrag"])
 	for k in ITEMS:
 		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists("res://icons/item_%s.png" % k) else ""])
 	for i in WEAPONS.size():
@@ -8979,6 +9031,7 @@ func prog_event(kind: String, amount: float) -> void:
 	if not multiplayer.is_server() or prog.is_empty():
 		return
 	var changed := false
+	_auf_event(kind, amount)  # Update 42: Grossauftrag und Jahreszeiten-Pfad
 	if kind == "baeume":
 		changed = _add_xp(amount * unlocked_zone * (1.0 + 0.1 * u("xp")))
 	elif kind == "geld":
@@ -9699,6 +9752,8 @@ func req_fish() -> void:
 		return
 	fish_last[sender] = now
 	var f := fish_roll(is_night())
+	if randf() < (0.09 if jahreszeit() == 1 else 0.03):  # Update 42: Gummi-Ente, im Sommer oefter
+		f = "ente"
 	var mult := 0.0
 	for e in FISH_TABLE:
 		if e[0] == f:
@@ -9708,8 +9763,11 @@ func req_fish() -> void:
 	_give(sender, f, 1)
 	book_add("item_" + f)
 	_role_xp(sender, "angler", 3.0)
+	_pfad_add(2.0)
 	if f == "stiefel":
 		_tell(sender, "Ein alter Stiefel... naja. Immerhin fuers Sammelbuch!")
+	elif f == "ente":
+		_send_team(0, "QUIETSCH! %s hat eine Gummi-Ente geangelt!" % _pname(sender))
 	elif f == "goldfisch":
 		_send_team(0, "%s hat einen GOLDFISCH geangelt! +%s Geld!" % [_pname(sender), fmt(bonus)])
 		play_fanfare.rpc()
@@ -15713,3 +15771,374 @@ func req_wappen(c: int, z: int) -> void:
 func wappen_refresh() -> void:
 	if overlay_kind == "wappen":
 		_fill_overlay.call_deferred()
+
+
+# ---------------------------------------------------------------- Update 42: Auftraege, Jahreszeiten & Tiere
+# Auftragsbrett: 3 Lieferungen (Staemme einer Zone oder Sachen), jede gibt einen Stempel (10 = volle Karte).
+# Grossauftrag fuers ganze Team (Staemme verkaufen). Jahreszeit wechselt alle 6 Stunden (Laub faerbt sich),
+# jede hat einen eigenen Pfad mit 10 Belohnungen. Tukan bringt die Post, Sternschnuppen, Regenbogen.
+
+const AUF_POS := Vector3(-5.5, 0, 276.0)
+const AUF_ITEMS := ["fisch", "harz", "kokos", "banane", "melone"]
+const STEMPEL_MAX := 10
+const JZ_SECS := 6 * 3600
+const JZ_NAMES := ["Frühling", "Sommer", "Herbst", "Winter"]
+const JZ_BONUS := ["Pfad-Punkte x1,5", "Gummi-Enten beim Angeln dreimal so oft", "Holz bringt 10 % mehr Geld", "Mehr Sternschnuppen am Himmel"]
+const JZ_TINT := [Color(0.95, 1.15, 0.8), Color(1, 1, 1), Color(2.2, 0.85, 0.3), Color(2.0, 1.55, 2.3)]
+const PFAD_STEP := 20.0
+const PFAD := [["kokos", 2], ["harz", 3], ["geld", 20], ["melone", 2], ["kiste", 1], ["juwel", 1], ["geld", 60], ["obsidian", 1], ["gold", 1], ["kiste", 3]]
+var jz_shown := -1
+var star_acc := 20.0
+var rainbow: Node3D
+var rainbow_t := 0.0
+var last_event_seen := ""
+var auf_board: Node3D
+
+
+var jz_force := -1  # nur Screenshots
+
+
+func jahreszeit() -> int:
+	return jz_force if jz_force >= 0 else int(Time.get_unix_time_from_system() / JZ_SECS) % 4
+
+
+func jz_sell() -> float:
+	return 1.1 if jahreszeit() == 2 else 1.0
+
+
+func _build_auftraege() -> void:
+	auf_board = Node3D.new()
+	auf_board.position = AUF_POS
+	auf_board.basis = Basis.looking_at(Vector3(SPAWN.x, 0, SPAWN.z) - AUF_POS, Vector3.UP)
+	add_child(auf_board)
+	var mi := MeshInstance3D.new()
+	mi.mesh = glb_mesh("res://models/auftraege.glb", "Brett")  # art/auftraege.py
+	auf_board.add_child(mi)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(2.6, 3.0, 0.4)
+	cs.shape = sh
+	cs.position.y = 1.5
+	body.add_child(cs)
+	auf_board.add_child(body)
+	_label("AUFTRAGSBRETT", Vector3(0, 3.6, 0), auf_board, 40).visibility_range_end = 40.0
+
+
+## Host: immer 3 offene Auftraege, Grossauftrag pro Tag, Pfad pro Jahreszeit
+func _ensure_auftraege() -> void:
+	if not multiplayer.is_server() or prog.is_empty():
+		return
+	var auf: Array = prog.get("auf", [])
+	while auf.size() < 3:
+		auf.append(_new_auftrag())
+	prog.auf = auf
+	var today := _today()
+	if str(prog.get("gross", {}).get("day", "")) != today:
+		prog.gross = {"day": today, "n": 40 + 10 * mini(unlocked_zone, 8), "have": 0, "done": false}
+	var jid := int(Time.get_unix_time_from_system() / JZ_SECS)
+	if int(prog.get("pfad", {}).get("jid", -1)) != jid:
+		prog.pfad = {"jid": jid, "p": 0.0, "got": 0}
+	sync_prog.rpc(prog)
+
+
+func _new_auftrag() -> Dictionary:
+	if randf() < 0.6:
+		var z := randi_range(maxi(1, unlocked_zone - 2), unlocked_zone)
+		return {"k": "holz", "z": z, "n": randi_range(4, 9), "have": 0}
+	return {"k": "item", "i": AUF_ITEMS[randi() % AUF_ITEMS.size()], "n": randi_range(2, 5), "have": 0}
+
+
+func auftrag_text(a: Dictionary) -> String:
+	if a.k == "holz":
+		return "%d Staemme aus Zone %d (%s)" % [a.n, a.z, ZONES[int(a.z)].wood]
+	return "%d x %s" % [a.n, ITEMS[a.i].name]
+
+
+func auftrag_lohn(a: Dictionary) -> float:
+	if a.k == "holz":
+		return zone_value(int(a.z)) * int(a.n) * 3.0 * mill_mult()
+	return zone_value(unlocked_zone) * int(a.n) * 6.0 * mill_mult()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_auftrag(i: int) -> void:
+	if not multiplayer.is_server() or i < 0 or i >= prog.get("auf", []).size():
+		return
+	var sender := _sender()
+	var p := _player(sender)
+	if p == null or _flat(p.global_position).distance_to(_flat(AUF_POS)) > 5.0:
+		return
+	var a: Dictionary = prog.auf[i]
+	var need: int = int(a.n) - int(a.have)
+	var gave := 0
+	if a.k == "holz":
+		var keep := []
+		for l in carry_list.get(sender, []):
+			if gave < need and int(l[0]) == int(a.z):
+				gave += 1
+			else:
+				keep.append(l)
+		if gave > 0:
+			_set_carry_list(sender, keep)
+	else:
+		gave = mini(need, int(inv.get(sender, {}).get(a.i, 0)))
+		if gave > 0:
+			_give(sender, a.i, -gave)
+	if gave == 0:
+		_tell(sender, "Dafuer hast du nichts dabei: %s" % auftrag_text(a))
+		return
+	a.have = int(a.have) + gave
+	if int(a.have) < int(a.n):
+		_tell(sender, "Abgegeben: %d. Noch %d fuer diesen Auftrag." % [gave, int(a.n) - int(a.have)])
+		sync_prog.rpc(prog)
+		return
+	var lohn := auftrag_lohn(a)
+	money += lohn
+	prog.auf[i] = _new_auftrag()
+	prog.stempel = int(prog.get("stempel", 0)) + 1
+	var msg := "Auftrag erledigt: %s! +%s Geld und ein Stempel (%d/%d)." % [auftrag_text(a), fmt(lohn), int(prog.stempel), STEMPEL_MAX]
+	if int(prog.stempel) >= STEMPEL_MAX:
+		prog.stempel = 0
+		var karte := zone_value(unlocked_zone) * 120.0 * mill_mult()
+		money += karte
+		_give(sender, "kiste", 1)
+		_give(sender, "juwel", 1)
+		msg = "STEMPELKARTE VOLL! +%s Geld, eine Holzkiste und ein Juwel!" % fmt(karte)
+		play_fanfare.rpc()
+	_pfad_add(10.0)
+	_send_team(0, "")
+	sync_prog.rpc(prog)
+	tukan_fx.rpc(sender, msg)
+
+
+## Host: Grossauftrag zaehlt verkaufte Staemme, der Pfad sammelt Punkte aus allem
+func _auf_event(kind: String, amount: float) -> void:
+	if kind == "holz" and prog.has("gross") and not bool(prog.gross.done):
+		prog.gross.have = int(prog.gross.have) + int(amount)
+		if int(prog.gross.have) >= int(prog.gross.n):
+			prog.gross.done = true
+			var b := zone_value(unlocked_zone) * 250.0 * mill_mult()
+			money += b
+			for pl in players_node.get_children():
+				_give(pl.peer_id, "kiste", 1)
+			_send_team(0, "GROSSAUFTRAG GESCHAFFT! %d Staemme verkauft. +%s Geld und eine Holzkiste fuer jeden!" % [int(prog.gross.n), fmt(b)])
+			book_add("gross")
+			play_fanfare.rpc()
+		sync_prog.rpc(prog)
+	match kind:
+		"baeume":
+			_pfad_add(amount)
+		"special":
+			_pfad_add(15.0 * amount)
+		"affen":
+			_pfad_add(3.0 * amount)
+
+
+func _pfad_add(pts: float) -> void:
+	if not multiplayer.is_server() or not prog.has("pfad"):
+		return
+	var pf: Dictionary = prog.pfad
+	pf.p = float(pf.p) + pts * (1.5 if jahreszeit() == 0 else 1.0)
+	var changed := false
+	while int(pf.got) < PFAD.size() and float(pf.p) >= PFAD_STEP * (int(pf.got) + 1):
+		var r: Array = PFAD[int(pf.got)]
+		pf.got = int(pf.got) + 1
+		changed = true
+		var what := ""
+		if r[0] == "geld":
+			var g := zone_value(unlocked_zone) * float(r[1]) * mill_mult()
+			money += g
+			what = "%s Geld" % fmt(g)
+		else:
+			for pl in players_node.get_children():
+				_give(pl.peer_id, r[0], int(r[1]))
+			what = "%d x %s fuer jeden" % [int(r[1]), ITEMS[r[0]].name]
+		_send_team(0, "%s-PFAD Stufe %d/%d: %s!" % [JZ_NAMES[jahreszeit()].to_upper(), int(pf.got), PFAD.size(), what])
+	if changed:
+		sync_prog.rpc(prog)
+
+
+func _fill_auftraege() -> void:
+	var jz := jahreszeit()
+	overlay_title.text = "AUFTRAGSBRETT"
+	var head := _card(overlay_body)
+	var hl := _lbl(head, 17, INK)
+	var left := JZ_SECS - int(Time.get_unix_time_from_system()) % JZ_SECS
+	hl.text = "Jetzt ist %s  (noch %d h %02d min)\nBonus: %s" % [JZ_NAMES[jz], left / 3600, (left % 3600) / 60, JZ_BONUS[jz]]
+	# Jahreszeiten-Pfad
+	var pf: Dictionary = prog.get("pfad", {"p": 0.0, "got": 0})
+	_lbl(overlay_body, 20, Color(1, 0.85, 0.4)).text = "%s-PFAD  (%d Punkte)" % [JZ_NAMES[jz].to_upper(), int(pf.p)]
+	var pr := _row(overlay_body)
+	for k in PFAD.size():
+		var c := _card(pr, "card" if k < int(pf.got) else "card_off")
+		var tr := TextureRect.new()
+		tr.texture = icon_tex("item_" + PFAD[k][0]) if PFAD[k][0] != "geld" else icon_tex("st_truhe")
+		tr.custom_minimum_size = Vector2(40, 40)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.modulate = Color.WHITE if k < int(pf.got) else Color(0.6, 0.6, 0.6, 0.8)
+		c.add_child(tr)
+	_lbl(overlay_body, 14, Color(0.85, 0.82, 0.7)).text = "Punkte: Baum 1, Auftrag 10, Fisch 2, Affe 3, Spezialbaum 15. Alle %d Punkte eine Belohnung." % int(PFAD_STEP)
+	# Stempelkarte + Grossauftrag
+	var sr := _row(overlay_body)
+	var sc := _card(sr)
+	var st := int(prog.get("stempel", 0))
+	_lbl(sc, 17, INK).text = "Stempelkarte  " + "●".repeat(st) + "○".repeat(STEMPEL_MAX - st) + "\nVoll = Geld, Kiste und Juwel"
+	var gc := _card(sr)
+	var g: Dictionary = prog.get("gross", {"n": 1, "have": 0, "done": false})
+	_lbl(gc, 17, INK).text = ("Grossauftrag: geschafft! Morgen kommt ein neuer." if bool(g.done) else "Grossauftrag (ganzes Team): %d / %d Staemme verkaufen" % [mini(int(g.have), int(g.n)), int(g.n)])
+	# Auftraege
+	_lbl(overlay_body, 20, Color(1, 0.85, 0.4)).text = "LIEFERUNGEN"
+	var auf: Array = prog.get("auf", [])
+	for i in auf.size():
+		var a: Dictionary = auf[i]
+		var card := _card(overlay_body)
+		var r := _row(card)
+		var ic := TextureRect.new()
+		ic.texture = icon_tex("tool0" if a.k == "holz" else "item_" + str(a.i))
+		ic.custom_minimum_size = Vector2(56, 56)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.add_child(ic)
+		var l := _lbl(r, 17, INK)
+		l.custom_minimum_size = Vector2(420, 0)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var has_txt := ("im Rucksack: %d Staemme (Zone pruefen)" % int(carry.get(_my_id(), 0))) if a.k == "holz" else ("du hast %d" % int(my_inv.get(a.i, 0)))
+		l.text = "%s\nSchon da: %d / %d   ·   Lohn: %s + 1 Stempel\n%s" % [auftrag_text(a), int(a.have), int(a.n), fmt(auftrag_lohn(a)), has_txt]
+		var b := _btn(r, "Abgeben", true, func(): req_auftrag.rpc_id(1, i))
+		b.custom_minimum_size = Vector2(150, 56)
+
+
+# ---- Tukan-Bote: fliegt mit dem Brief zum Spieler
+
+@rpc("authority", "call_local", "reliable")
+func tukan_fx(peer: int, msg: String) -> void:
+	if peer == _my_id():
+		notify_local(msg)
+	var p := _player(peer)
+	if p == null or DisplayServer.get_name() == "headless" or local_player == null or p.global_position.distance_to(local_player.global_position) > 80.0:
+		return
+	var t := Node3D.new()
+	add_child(t)
+	var parts := {}
+	for pn in ["TukanKoerper", "TukanFluegelL", "TukanFluegelR"]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = glb_mesh("res://models/auftraege.glb", pn)
+		mi.position = glb_pos("res://models/auftraege.glb", pn)
+		t.add_child(mi)
+		parts[pn] = mi
+	t.scale = Vector3.ONE * 1.3
+	var start: Vector3 = p.global_position + Vector3(-18, 16, -10)
+	t.global_position = start
+	var tw := t.create_tween()
+	tw.tween_method(func(v: float):
+		var target: Vector3 = p.global_position + Vector3(0.8, 2.6, 0) if is_instance_valid(p) else start
+		var pos := start.lerp(target, v) + Vector3(0, sin(v * PI) * 3.0, 0)
+		var dir := target - start
+		t.global_position = pos
+		t.rotation.y = atan2(-dir.x, -dir.z)
+		var flap := sin(Time.get_ticks_msec() * 0.03) * 0.9
+		parts.TukanFluegelL.rotation.z = flap
+		parts.TukanFluegelR.rotation.z = -flap, 0.0, 1.0, 2.0)
+	tw.tween_callback(func(): play_sfx("bird", t.global_position, 0.0, 0.7))
+	tw.tween_method(func(v: float):  # flattert ueber dem Kopf
+		if is_instance_valid(p):
+			t.global_position = p.global_position + Vector3(0.8, 2.6 + sin(v * 12.0) * 0.15, 0)
+		var flap := sin(Time.get_ticks_msec() * 0.04) * 0.9
+		parts.TukanFluegelL.rotation.z = flap
+		parts.TukanFluegelR.rotation.z = -flap, 0.0, 1.0, 2.5)
+	tw.tween_method(func(v: float):
+		t.global_position += Vector3(0.15, 0.12, -0.1) * v * 2.0
+		var flap := sin(Time.get_ticks_msec() * 0.03) * 0.9
+		parts.TukanFluegelL.rotation.z = flap
+		parts.TukanFluegelR.rotation.z = -flap, 0.0, 1.0, 2.0)
+	tw.tween_callback(t.queue_free)
+
+
+# ---- Jahreszeiten-Optik, Sternschnuppen, Regenbogen (nur Bild, jeder fuer sich)
+
+func _jz_tick(delta: float) -> void:
+	var jz := jahreszeit()
+	if jz != jz_shown and leaf_mat:
+		if jz_shown >= 0 and in_game:
+			notify_local("Die Jahreszeit wechselt: jetzt ist %s! Bonus: %s" % [JZ_NAMES[jz], JZ_BONUS[jz]])
+			if multiplayer.multiplayer_peer and multiplayer.is_server():
+				_ensure_auftraege()
+		jz_shown = jz
+		leaf_mat.albedo_color = JZ_TINT[jz]
+	if not in_game or local_player == null or DisplayServer.get_name() == "headless":
+		return
+	if world_event != last_event_seen:  # nach dem Gewitter kommt der Regenbogen
+		if last_event_seen == "gewitter":
+			_spawn_rainbow()
+		last_event_seen = world_event
+	if rainbow:
+		rainbow_t -= delta
+		var a := clampf(minf(rainbow_t / 8.0, (90.0 - rainbow_t) / 6.0), 0.0, 1.0)
+		for c in rainbow.get_children():
+			c.material_override.albedo_color.a = 0.32 * a
+		if rainbow_t <= 0.0:
+			rainbow.queue_free()
+			rainbow = null
+	if is_night():
+		star_acc -= delta * (2.5 if jz == 3 else 1.0)
+		if star_acc <= 0.0:
+			star_acc = randf_range(25.0, 50.0)
+			_shooting_star()
+
+
+func _shooting_star() -> void:
+	var me := local_player.global_position
+	var a := randf() * TAU
+	var start := me + Vector3(cos(a) * 120.0, 110.0 + randf() * 30.0, sin(a) * 120.0)
+	var dir := Vector3(-cos(a), -0.25, -sin(a)).rotated(Vector3.UP, randf_range(-0.6, 0.6)).normalized()
+	var s := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.6, 0.6, 9.0)
+	s.mesh = bm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1, 0.95, 0.75)
+	s.material_override = m
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(s)
+	s.global_position = start
+	s.look_at(start + dir, Vector3.UP)
+	var tw := s.create_tween()
+	tw.tween_property(s, "global_position", start + dir * 160.0, 1.4)
+	tw.parallel().tween_property(s, "scale", Vector3(0.2, 0.2, 0.4), 1.4)
+	tw.tween_callback(s.queue_free)
+	if local_player.pitch > 0.15:
+		notify_local("Eine Sternschnuppe! Wuensch dir was...")
+
+
+func _spawn_rainbow() -> void:
+	if rainbow:
+		rainbow.queue_free()
+	rainbow = Node3D.new()
+	add_child(rainbow)
+	var me := local_player.global_position
+	var fw := Vector3(0, 0, -1).rotated(Vector3.UP, local_player.yaw)
+	rainbow.global_position = Vector3(me.x, 0, me.z) + fw * 170.0
+	rainbow.basis = Basis.looking_at(-fw, Vector3.UP)
+	var cols := [Color(0.9, 0.2, 0.2), Color(1, 0.55, 0.15), Color(1, 0.9, 0.25), Color(0.3, 0.85, 0.3), Color(0.3, 0.6, 1.0), Color(0.45, 0.3, 0.9), Color(0.7, 0.35, 0.85)]
+	for k in cols.size():
+		var tm := TorusMesh.new()
+		tm.inner_radius = 92.0 - k * 3.0
+		tm.outer_radius = 95.0 - k * 3.0
+		tm.rings = 96
+		tm.ring_segments = 6
+		var mi := MeshInstance3D.new()
+		mi.mesh = tm
+		mi.rotation.x = PI / 2  # Ring steht aufrecht, die untere Haelfte steckt im Boden
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = Color(cols[k].r, cols[k].g, cols[k].b, 0.0)
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		rainbow.add_child(mi)
+	rainbow_t = 90.0
+	notify_local("Ein Regenbogen nach dem Gewitter!")
