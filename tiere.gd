@@ -25,6 +25,8 @@ const STUFE_F := [0, 3, 8, 15, 25]   # Futter-Zahl fuer Stufe 1..5
 const TIERFREUND := {"katze": "Camp-Katze streicheln", "pfau": "Pfau Rad schlagen lassen", "frosch": "Frosch kitzeln",
 	"eule": "Eule grüssen", "ameisen": "Ameisen-Strasse anschauen", "begleiter": "Eigenen Begleiter streicheln"}
 const PET_CD := 30000
+const LAUNE_GUT := 60.0     # Update 114: ab hier gute Laune (+2 % Geld), unter 25 trottet er traurig hinterher
+const LAUNE_BONUS := 0.02
 
 var comps := {}       # Spielername -> {art, node, light, t}
 var pfau: Node3D
@@ -126,7 +128,19 @@ func geld_mult(peer: int) -> float:
 	var m := 1.0 + 0.02 * _power(n, "katze") + (0.03 if _is_tierfreund(n) else 0.0)
 	if main.is_night():
 		m += 0.01 * int(main.prog.get("glaeser", 0))  # Gluehwuermchen-Glaeser leuchten nachts fuers Geschaeft
-	return m
+	if laune(n) >= LAUNE_GUT:  # Update 114: gut gelaunter Begleiter
+		m += LAUNE_BONUS
+	return m * (main.campleben.geld_mult(peer) if main.campleben else 1.0)  # Update 114: Stammkunden, Feierabend, Nachtleben
+
+
+## Update 114: Laune 0..100 (= Glück), -1 ohne Begleiter
+func laune(name: String) -> float:
+	var e := entry(name)
+	return -1.0 if e.is_empty() else float(e.get("g", 0.0))
+
+
+func laune_wort(g: float) -> String:
+	return "froh" if g >= LAUNE_GUT else ("zufrieden" if g >= 25.0 else "traurig")
 
 
 func speed_mult(name: String) -> float:
@@ -493,19 +507,37 @@ func _comp_tick(delta: float) -> void:
 			c.node.global_position = p.global_position
 			comps[nm] = c
 		var yaw: float = p.yaw if "yaw" in p else 0.0
-		var side := Basis(Vector3.UP, yaw) * Vector3(-1.5, 0, 0.2)  # links neben dir: nicht zwischen Kamera (rechts hinten) und dir
+		var g := float(e.get("g", 0.0))
+		var froh: bool = g >= LAUNE_GUT
+		var traurig: bool = g < 25.0
+		var side := Basis(Vector3.UP, yaw) * (Vector3(-1.4, 0, 1.8) if traurig else Vector3(-1.5, 0, 0.2))  # links neben dir; traurig trottet hinterher
 		var goal: Vector3 = p.global_position + side
 		var n: Node3D = c.node
 		var art: String = c.art
 		var flat_d: float = main._flat(goal).distance_to(main._flat(n.global_position))
-		var np := n.global_position.lerp(goal, minf(1.0, delta * (3.0 if flat_d < 12.0 else 20.0)))
+		var np := n.global_position.lerp(goal, minf(1.0, delta * ((1.4 if traurig else 3.0) if flat_d < 12.0 else 20.0)))
 		var moved: float = main._flat(np).distance_to(main._flat(n.global_position))
 		var gy: float = p.global_position.y
 		c.t = maxf(0.0, float(c.t) - delta)
+		if froh and float(c.t) <= 0.0 and moved < 0.01 and fmod(tsec + float(nm.length()), 7.0) < delta:
+			c.t = 0.35  # Update 114: gute Laune: ab und zu ein kleiner Freudenhüpfer (lautlos)
 		var hop: float = absf(sin(float(c.t) * 9.0)) * 0.35
+		# Update 114: Laune sichtbar an der Haltung: froh = aufrecht, wedelt; traurig = Kopf hängt, geduckt, langsam
+		var mx := 0.0
+		var my := 0.0
+		var sy := 1.0
+		if froh:
+			my = sin(tsec * (9.0 if art == "katze" else 5.0)) * 0.14
+		elif traurig:
+			mx = 0.22 if art != "eule" else 0.15
+			sy = 0.88
+		c.mesh.rotation.x = lerpf(c.mesh.rotation.x, mx, minf(1.0, delta * 3.0))
+		c.mesh.rotation.y = lerpf(c.mesh.rotation.y, my, minf(1.0, delta * 6.0))
+		var basis_s: float = 0.45 if art == "kapi" else 1.0
+		c.mesh.scale = c.mesh.scale.lerp(Vector3(basis_s, basis_s * sy, basis_s), minf(1.0, delta * 3.0))
 		if art == "eule":
-			np.y = gy + 2.0 + sin(tsec * 2.0) * 0.12
-			c.mesh.rotation.z = sin(tsec * 14.0) * 0.08 if moved > 0.01 else 0.0
+			np.y = gy + (1.4 if traurig else 2.0) + sin(tsec * (1.0 if traurig else 2.0)) * 0.12
+			c.mesh.rotation.z = sin(tsec * (6.0 if traurig else 14.0)) * 0.08 if moved > 0.01 or froh else 0.0
 		else:
 			np.y = gy + hop + (absf(sin(tsec * 12.0)) * 0.05 if moved > 0.01 else 0.0)
 		if moved > 0.005:
@@ -514,8 +546,7 @@ func _comp_tick(delta: float) -> void:
 		n.global_position = np
 		c.light.visible = night
 		c.glow.visible = night
-		var happy: bool = float(e.get("g", 0.0)) >= 25.0
-		c.lbl.text = "%s%s" % [str(e.get("n", "")), "" if happy else "  (hungrig)"]
+		c.lbl.text = "%s  (%s)" % [str(e.get("n", "")), laune_wort(g)]
 	for nm in comps.keys():
 		if not seen.has(nm):
 			comps[nm].node.queue_free()
@@ -690,7 +721,7 @@ func fill() -> void:
 		main._lbl(v, 17).text = "%s  ->  jetzt %s" % [ARTEN[art].info, _effect_text(art, me)]
 		var g := float(e.get("g", 0.0))
 		var gl: Label = main._lbl(v, 16, Color(1, 0.6, 0.7) if g < 25.0 else Color(0.8, 1, 0.7))
-		gl.text = "Glück: %d / 100%s" % [int(g), "   (hungrig: Fähigkeit nur halb so stark!)" if g < 25.0 else ""]
+		gl.text = "Laune: %s (%d / 100)%s" % [laune_wort(g), int(g), "   traurig: Fähigkeit nur halb so stark!" if g < 25.0 else ("   froh: +2 %% Geld!" if g >= LAUNE_GUT else "   ab 60: froh = +2 %% Geld")]
 		var pb := ProgressBar.new()
 		pb.max_value = 100.0
 		pb.value = g
