@@ -57,6 +57,7 @@ var vsammel: MeshInstance3D
 var shown_sammel := -2
 var walk_t := 0.0
 var squash_t := 0.0
+var push := Vector3.ZERO  # Update 61: Wurzelwelle vom Mega-Baum schubst weg
 const MOB_PITCH := -1.1   # Handy: Kamera schraeg von oben
 const MOB_DIST := 11.0
 const MOB_REACH := 2.6
@@ -729,8 +730,9 @@ func _local_move(delta: float) -> void:
 	if riding:
 		speed *= main.KAPI_SPEED[main.kapi_lvl()]
 	speed *= 1.0 + 0.04 * main.u("laufen") + 0.03 * main.ps(peer_id, "tempo") + 0.01 * main.role_lvl(peer_id, "traeger")
-	velocity.x = dir.x * speed
-	velocity.z = dir.z * speed
+	velocity.x = dir.x * speed + push.x
+	velocity.z = dir.z * speed + push.z
+	push = push.move_toward(Vector3.ZERO, delta * 22.0)
 	gliding = false
 	if hook_t > 0.0:  # Enterhaken zieht dich hin
 		hook_t -= delta

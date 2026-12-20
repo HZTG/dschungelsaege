@@ -280,6 +280,7 @@ var fireflies: CPUParticles3D
 var leben: Node3D  # Update 51: leben.gd (Schmetterlinge, Sprungpilze, Easter Eggs)
 var halle: Node3D  # Update 55: halle.gd (Gluecks-Halle)
 var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
+var finale: Node3D  # Update 61: finale.gd (Mega-Baum wehrt sich, Endflug, Denkmal, Laternen)
 var aexte: Node  # Update 60: aexte.gd (Axt-Sammlung, Schmieden im Takt, Axt-Wand)
 var werkstatt: Node3D  # Update 59: werkstatt.gd (freies Bauen, Haengematte, Zelt, Puzzle-Truhen)
 var seele: Node  # Update 56: ui_seele.gd (Ranken, Gluehwuermchen, wackelnde Knoepfe)
@@ -934,6 +935,10 @@ func _build_world() -> void:
 	begegnung.name = "Begegnung"
 	begegnung.main = self
 	add_child(begegnung)
+	finale = preload("res://finale.gd").new()
+	finale.name = "Finale"
+	finale.main = self
+	add_child(finale)
 
 	sun = DirectionalLight3D.new()
 	sun.light_volumetric_fog_energy = 3.0
@@ -1863,6 +1868,8 @@ func set_special_hp(id: int, hp: float) -> void:
 	var hit: bool = hp < s.hp
 	s.hp = hp
 	_special_label(id)
+	if id == 0 and hit:
+		finale.on_mega_hp(hp)  # Update 61: Leiste nur wenn man dran ist
 	if hit and is_instance_valid(s.face):  # Aua-Gesicht
 		var tw := create_tween()
 		tw.tween_property(s.face, "scale", Vector3(1.25, 0.7, 1), 0.06)
@@ -1921,6 +1928,8 @@ func req_chop_special(id: int, crit: bool) -> void:
 	s.last = now
 	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
+	if s.type == "mega":
+		finale.on_mega_hit(sender)  # Update 61
 	if s.type == "mega" and s.hp > 0.0 and _mega_phase(s.hp) > _mega_phase(s.hp + dmg):  # Update 43: Mega-Baum in Phasen
 		var mph := _mega_phase(s.hp)
 		money += MEGA_PHASE_BONUS * zone_value(MAX_ZONE) * mill_mult()
@@ -1955,6 +1964,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 				prog.inseln = true
 				sync_prog.rpc(prog)
 				notify.rpc("NEU: Das Floss hinter dem Mega-Baum bringt euch zu den INSELN!  (Kompass: Inseln)")
+			finale.on_win(who)  # Update 61: Denkmal + Sterne
 			save_game()
 			show_ende.rpc(who)
 		"gold":
@@ -3798,7 +3808,7 @@ func _fit_overlay() -> void:
 func show_ende(who: String) -> void:
 	ende_who = who
 	play_fanfare()
-	open_overlay.call_deferred("ende")
+	finale.start_flight()  # Update 61: Endflug mit Abspann, danach die Ende-Seite
 
 
 func _fill_ende() -> void:
@@ -3812,6 +3822,14 @@ func _fill_ende() -> void:
 	var c := _lbl(overlay_body, 17, Color(0.8, 0.95, 0.7))
 	c.text = "Jetzt beginnt eine neue Runde: Am Ur-Altar startet ihr neu\nund bekommt %d Ur-Klingen (+10 %% Geld je Klinge, fuer immer)." % blades_now()
 	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var fe: Dictionary = finale.last_entry()  # Update 61: Sterne dieser Saison
+	if not fe.is_empty():
+		var sl := _lbl(overlay_body, 34, Color(1, 0.85, 0.3))
+		sl.text = finale.star_text(int(fe.get("st", 1)))
+		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var sk := _lbl(overlay_body, 15, Color(0.85, 0.85, 0.85))
+		sk.text = "Sterne: gefaellt · alle haben mitgehauen · unter 5 Stunden.  Euer Name steht jetzt auf dem Denkmal im Camp."
+		sk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var r := _row(overlay_body)
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	_btn(r, "Neue Runde starten", true, func():
@@ -3882,6 +3900,9 @@ func _fill_overlay_inner() -> void:
 		return
 	if overlay_kind == "aexte":
 		aexte.fill()
+		return
+	if overlay_kind == "denkmal":
+		finale.fill()
 		return
 	if overlay_kind == "tagebuch":
 		var tr := _row(overlay_body)
@@ -4254,7 +4275,10 @@ func _update_goal() -> void:
 			"Tipp: Bau dir ein Zelt und drück [E]: dann ist es DEIN Zelt. Hängematte und Nickerchen geben mehr Schaden.",
 			"Psst... an jeder geheimen Lichtung steht eine Puzzle-Truhe mit Runen-Rädern. Drin: Geld, ein Juwel und Harz!",
 			"Tipp: In der Schmiede gibt es die Axt-Sammlung: 20 Äxte zum Schmieden und Finden. Jede Axt an der Wand gibt dem Team +1 % Schaden!",
-			"Tipp: Schmieden im Takt: Triff das grüne Feld genau, dann wird die Axt Meisterhaft. Boss-Bäume lassen manchmal seltene Äxte fallen."]
+			"Tipp: Schmieden im Takt: Triff das grüne Feld genau, dann wird die Axt Meisterhaft. Boss-Bäume lassen manchmal seltene Äxte fallen.",
+			"Tipp: Die Laternen am Weg nach Norden zeigen, wie weit ihr seid. Jede freie Zone zündet eine an. Am Ende wartet der Mega-Baum.",
+			"Tipp: Der Mega-Baum wehrt sich! Über die lila Wurzelwelle springen und aus den Nuss-Schatten laufen.",
+			"Tipp: Wer den Mega-Baum fällt, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden."]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -4337,6 +4361,9 @@ func _interact_target() -> Array:
 	var wt: Array = werkstatt.target(local_player.global_position) if werkstatt else []
 	if not wt.is_empty():
 		return wt
+	var ft: Array = finale.target(local_player.global_position) if finale else []
+	if not ft.is_empty():
+		return ft
 	for c in cats:
 		if is_instance_valid(c.node) and pp.distance_to(_flat(c.node.global_position)) < 2.2:
 			return ["katze", c]
@@ -4437,6 +4464,8 @@ func _interact_prompt() -> String:
 			return halle.prompt(t)
 		"werk":
 			return werkstatt.prompt(t)
+		"denkmal":
+			return "[E] Denkmal der Mega-Baum-Faeller"
 		"begegnung":
 			return begegnung.prompt(t)
 		"bandpause":
@@ -4501,6 +4530,8 @@ func _interact() -> void:
 			halle.use(t)
 		"werk":
 			werkstatt.use(t)
+		"denkmal":
+			open_overlay("denkmal")
 		"begegnung":
 			begegnung.use(t)
 		"floss", "turm", "seilbahn":
@@ -7626,6 +7657,7 @@ func req_prestige() -> void:
 	_clear_floss()
 	_clear_mine()
 	aexte.on_season()  # Update 60: legendaere Ur-Axt
+	finale.on_season()  # Update 61: Sterne-Zaehler neu
 	for id in specials.keys():
 		if id != 0:
 			remove_special.rpc(id)
@@ -8799,6 +8831,24 @@ func _selftest() -> void:
 			af.append("ohne-material")
 		if not af.is_empty():
 			fails.append("aexte %s" % str(af))
+		# Update 61: Grosses Finale
+		var ff := []
+		if finale.stars_for(["a", "b"], ["a"], 100.0) != 2 or finale.stars_for(["a"], ["a"], 10.0) != 3 or finale.stars_for(["a"], ["a"], 1.0e9) != 2:
+			ff.append("sterne")
+		var nd: int = prog.get("denkmal", []).size()
+		finale.on_win("Testi")
+		if prog.get("denkmal", []).size() != mini(nd + 1, 20) or finale.last_entry().get("w", "") != "Testi":
+			ff.append("denkmal")
+		if finale.target(finale.DENKMAL_POS + Vector3(2, 0, 0)).is_empty():
+			ff.append("target")
+		for fid in _clear_ids(finale.lantern_pos(4), 1.6):
+			if t_state[fid] != 2:
+				ff.append("laterne-baum")
+				break
+		if finale.progress_text() == "":
+			ff.append("text")
+		if not ff.is_empty():
+			fails.append("finale %s" % str(ff))
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -9802,6 +9852,26 @@ func _shot() -> void:
 			await get_tree().create_timer(0.8).timeout
 		if a == "--brief":
 			open_overlay("brief")
+		if a.begins_with("--u61") and local_player and specials.has(0):  # Update 61: Kontrollbilder Finale
+			var s0: Dictionary = specials[0]
+			local_player.global_position = _flat(s0.pos) + Vector3(0, 1, s0.r + 9.0)
+			local_player.pitch = 0.1
+			await get_tree().create_timer(0.6).timeout
+			match a:
+				"--u61nuss":
+					var lp0: Vector3 = local_player.global_position
+					finale.mega_attack("nuss", [lp0 + Vector3(2.5, 0, -3), lp0 + Vector3(-3, 0, -5), lp0 + Vector3(0.5, 0, -8), lp0 + Vector3(5, 0, -6)])
+					await get_tree().create_timer(1.5).timeout
+				"--u61welle":
+					finale.mega_attack("welle", [])
+					await get_tree().create_timer(0.5).timeout
+				"--u61bar":
+					finale.on_mega_hp(MEGA_HP * 0.43)
+				"--u61flug":
+					ende_who = local_player.player_name
+					finale.on_win(ende_who)
+					finale.start_flight()
+					await get_tree().create_timer(9.0).timeout
 		if a == "--knall" and local_player:
 			firework_fx(1, true)
 			await get_tree().create_timer(0.35).timeout
@@ -9964,6 +10034,8 @@ func sync_prog(d: Dictionary) -> void:
 		werkstatt._puz_visual()
 	if aexte:
 		aexte.refresh_walls()
+	if finale:
+		finale.refresh()
 	if overlay_kind == "aexte" and aexte.forge_id < 0:
 		_fill_overlay()
 	_geheim_visual()
@@ -14537,6 +14609,9 @@ func _fill_weltkarte() -> void:
 	mv.custom_minimum_size = Vector2(780, 470)
 	mv.draw.connect(func(): _draw_map(mv))
 	overlay_body.add_child(mv)
+	var fz := _lbl(overlay_body, 20, Color(1, 0.85, 0.4))  # Update 61: wie weit bis zum Ende
+	fz.text = finale.progress_text()
+	fz.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var l := _lbl(overlay_body, 15, Color(0.85, 0.8, 0.65))
 	l.text = "Gelb = Camp   Rot = Mega-Baum   Lila = Tempel   Orange = Vulkan   Gold = Affen-Koenig   Grau = Mine   Braun = Pfade   Gruen = Lichtung   Blau = Mitspieler   Pfeil = du"
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -16528,6 +16603,8 @@ func _clear_koenig() -> void:
 	ids.append_array(_clear_ids(halle.POS, 13.0))  # Update 55: Platz fuer die Gluecks-Halle
 	for z in werkstatt.PUZ_ZONES:  # Update 59: Puzzle-Truhen frei halten
 		ids.append_array(_clear_ids(werkstatt.puz_pos(z), 2.5))
+	for sp in finale.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
+		ids.append_array(_clear_ids(sp[0], sp[1]))
 	for i in ids:
 		t_state[i] = 2
 	if not ids.is_empty():
