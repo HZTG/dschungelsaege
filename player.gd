@@ -814,6 +814,8 @@ func _local_move(delta: float) -> void:
 	speed *= 1.0 + 0.04 * main.u("laufen") + 0.03 * main.ps(peer_id, "tempo") + 0.01 * main.role_lvl(peer_id, "traeger")
 	if main.tiere:
 		speed *= main.tiere.speed_mult(player_name)  # Update 62: Kapi-Begleiter
+	if main.funktionen and is_local():
+		speed *= main.funktionen.speed_mult(riding)  # Update 125: Bananen-Limo, Wirts-Spezial, satter Kapi
 	if main.welt3 and is_local():
 		speed *= main.welt3.speed_mult()  # Update 91: Schlamm bremst
 	if main.holz2 and is_local():
@@ -1134,7 +1136,7 @@ func _transport_visuals() -> void:
 
 func toggle_ride() -> void:
 	if main.kapi_lvl() <= 0:
-		main.notify_local("Noch kein Reittier. Kapi gibt es in der Werkstatt (ab Zone 2).")
+		main.notify_local("Noch kein Reittier. Kapi gibt es im Kapi-Stall im Camp (ab Zone 2).")
 		return
 	riding = not riding
 	pivot.position.y = (1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0)

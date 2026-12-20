@@ -442,7 +442,7 @@ func dmg_mult(peer: int) -> float:
 	for b in BUFF:
 		if main._srv_buff(peer, b):
 			m *= float(BUFF[b])
-	return m
+	return m * (main.funktionen.dmg_mult(peer) if main.funktionen else 1.0)  # Update 125: Taverne, Baumhaus
 
 
 @rpc("any_peer", "call_local", "reliable")
