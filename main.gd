@@ -4040,6 +4040,7 @@ func _process(delta: float) -> void:
 	_geheim_tick(delta)
 	_camp2_tick(delta)
 	_rollen_tick(delta)
+	_posten_tick(delta)
 	_squirrels_tick(delta)
 	_erf_tick(delta)
 	if mobile:
@@ -4180,7 +4181,8 @@ func _update_goal() -> void:
 	else:  # Update 51: wechselnde Tipps, auch zu den neuen Sachen
 		var tips := ["Tipp: Auf den leuchtenden Punkt am Stamm hauen = KRITISCH x3!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
 			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hoer aufs Quaken!" % (leben.enten_found().size() if leben else 0),
-			"Tipp: Kichert es im Gebuesch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Erfinder-Werkstatt gibt es Doppelsprung, Goldnase und mehr."]
+			"Tipp: Kichert es im Gebuesch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Erfinder-Werkstatt gibt es Doppelsprung, Goldnase und mehr.",
+			"Tipp: Helfer-Huette > Team: \"Posten hier\" schickt einen Helfer in den Wald. Er faellt dort und bringt echtes Geld (kostet Lohn)."]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -8372,6 +8374,22 @@ func _selftest() -> void:
 			fails.append("bandpause %s %s %d" % [paused_ok, band_pause(), song_queue.size()])
 		stop_song()
 		song_queue.clear()
+		# Update 54: Arbeitsposten setzen, Lohn > 0, Abgabepunkt gefunden, Baum am Posten
+		_hw_ensure(1)
+		var ppos := _polar(1, 1.0, 0.6)
+		req_hw_post(0, ppos)
+		if _hw_post(prog.hw[0]) == Vector3.INF or hw_wage(prog.hw[0]) <= 0.0 or _hw_delivery(ppos) == Vector3.INF or _worker_find_tree_r(ppos, POST_R) < 0 or HW_TRAITS.get(str(prog.hw[0].get("tr", "")), {}).is_empty():
+			fails.append("posten %s %s" % [prog.hw[0].get("post"), prog.hw[0].get("tr")])
+		var old_h: int = int(helpers[0])
+		helpers[0] = maxi(1, old_h)
+		prog.hw[0].task = "faellen"
+		prog.hw[0].mood = 100.0
+		prog.erase("streik")
+		await get_tree().create_timer(40.0).timeout
+		if float(prog.get("post_earned", 0.0)) <= 0.0:
+			fails.append("posten-geld %s %s" % [str(workers[0].get("state")) if workers.size() > 0 else "-", prog.hw[0]])
+		helpers[0] = old_h
+		req_hw_post(0, Vector3.INF)
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -11535,11 +11553,21 @@ func _workers_tick(delta: float) -> void:
 		var w: Dictionary = workers[k]
 		var hw: Dictionary = prog.hw[k]
 		w.kind = kinds[k]
-		var rest := _hw_wants_rest(hw)
+		var rest := _hw_wants_rest(hw) or (_hw_post(hw) != Vector3.INF and bool(prog.get("streik", false)))
 		if rest and int(w.state) < 4 and int(w.state) != 3:
 			w.state = 5
 		match int(w.state):
 			0:  # Arbeit suchen
+				var post := _hw_post(hw)
+				if post != Vector3.INF and str(hw.task) == "faellen":  # Update 54: am eigenen Arbeitsposten faellen
+					w.tree = _worker_find_tree_r(post, POST_R)
+					w.state = 1 if w.tree >= 0 else 0
+					if w.tree < 0:
+						w.t += delta
+						if w.t > 3.0:
+							w.t = 0.0
+							w.state = 5
+					continue
 				if str(hw.task) == "sammeln":
 					w.drop = _worker_find_drop(w.pos)
 					w.state = 6 if w.drop >= 0 else 0
@@ -11558,7 +11586,7 @@ func _workers_tick(delta: float) -> void:
 					w.state = 0
 					continue
 				var goal: Vector3 = tree_pos(w.tree) + (_flat(w.pos) - tree_pos(w.tree)).normalized() * (tree_r(w.tree) + 0.9)
-				if _worker_walk(w, goal, delta):
+				if _worker_walk(w, goal, delta, POST_SPEED if _hw_post(hw) != Vector3.INF else WORKER_SPEED):
 					w.state = 2
 					w.t = 0.0
 			2:  # hacken (Level und Laune machen schneller)
@@ -11573,14 +11601,20 @@ func _workers_tick(delta: float) -> void:
 					var dir: Vector3 = (tp - _flat(w.pos)).normalized()
 					t_state[idx] = 1
 					fell_tree.rpc(idx, dir)
-					_worker_regrow(idx)
 					_hw_work(k, hw)
-					w.state = 3
+					if _hw_post(hw) != Vector3.INF:  # Update 54: echter Stamm, wird zum naechsten Laster/Saegewerk getragen
+						w.val = tree_value(idx) * SIZE_WOOD[t_size[idx]] * POST_EFF * (2.0 if str(hw.get("tr", "")) == "stark" else 1.0)
+						w.goal = _hw_delivery(w.pos)
+						_stat(1, "baeume", 1)
+						w.state = 7
+					else:
+						_worker_regrow(idx)
+						w.state = 3
 			3:  # Stamm zum Saegewerk tragen
 				if _worker_walk(w, mill + Vector3(randf_range(-2, 2), 0, 0), delta):
 					w.state = 0
 			4:  # Feierabend am Feuer: Laune tankt auf
-				hw.mood = minf(100.0, float(hw.mood) + delta * (0.35 + 0.35 * dorf_lvl()))
+				hw.mood = minf(100.0, float(hw.mood) + delta * (0.35 + 0.35 * dorf_lvl()) * (2.0 if str(hw.get("tr", "")) == "traeumer" else 1.0))
 				var seat := _hw_seat(k)
 				w.pos = seat
 				w.yaw = atan2(-(FIRE_POS.x - seat.x), -(FIRE_POS.z - seat.z))
@@ -11589,6 +11623,13 @@ func _workers_tick(delta: float) -> void:
 			5:  # zum Feuer gehen
 				if _worker_walk(w, _hw_seat(k), delta):
 					w.state = 4
+			7:  # Update 54: Stamm vom Posten abliefern
+				if _worker_walk(w, w.goal, delta, POST_SPEED):
+					var got: float = float(w.val) * mill_mult() * money_mult()
+					money += got
+					prog["post_earned"] = float(prog.get("post_earned", 0.0)) + got
+					post_fx.rpc(w.goal, got)
+					w.state = 0
 			6:  # Stamm vom Boden aufsammeln
 				if not drops.has(int(w.drop)):
 					w.state = 0
@@ -11615,12 +11656,12 @@ func _workers_tick(delta: float) -> void:
 		sync_workers.rpc(ps, ys, st, ks)
 
 
-func _worker_walk(w: Dictionary, goal: Vector3, delta: float) -> bool:
+func _worker_walk(w: Dictionary, goal: Vector3, delta: float, speed := WORKER_SPEED) -> bool:
 	var to: Vector3 = _flat(goal) - _flat(w.pos)
 	if to.length() < 0.4:
 		return true
 	w.yaw = atan2(-to.x, -to.z)
-	w.pos = _flat(w.pos) + to.normalized() * minf(to.length(), WORKER_SPEED * delta)
+	w.pos = _flat(w.pos) + to.normalized() * minf(to.length(), speed * delta)
 	return false
 
 
@@ -11676,14 +11717,14 @@ func _workers_visual(delta: float) -> void:
 		n.global_position = n.global_position.lerp(v.pos, k)
 		n.rotation.y = lerp_angle(n.rotation.y, v.yaw, k)
 		v.t += delta * (9.0 if int(v.state) == 2 else 7.0)
-		var walking: bool = int(v.state) in [1, 3, 5, 6]
+		var walking: bool = int(v.state) in [1, 3, 5, 6, 7]
 		n.position.y = absf(sin(v.t)) * (0.12 if walking else 0.03) - (0.32 if int(v.state) == 4 else 0.0)
 		if v.arm:
 			if int(v.state) == 4:  # Feierabend: Becher heben, Arm wippt gemuetlich
 				v.arm.rotation.x = -0.9 + sin(v.t * 0.25) * 0.25
 			else:
 				v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) == 2 else (-1.2 if int(v.state) == 3 else sin(v.t) * 0.4)
-		v.log.visible = int(v.state) == 3
+		v.log.visible = int(v.state) == 3 or int(v.state) == 7
 		if int(v.state) == 2 and fmod(v.t, PI) < delta * 9.0 and local_player and local_player.global_position.distance_to(n.global_position) < 25.0:
 			play_sfx("chop", n.global_position + Vector3(0, 1, 0), -10.0, randf_range(0.9, 1.2))
 
@@ -15197,6 +15238,9 @@ func _hw_ensure(n: int) -> void:
 	while hw.size() < n:
 		hw.append({"n": HELFER_NAMEN[(hw.size() * 5 + randi() % 5) % HELFER_NAMEN.size()], "xp": 0.0, "mood": 100.0, "task": "faellen"})
 		role_sync_acc = 0.01
+	for h in hw:  # Update 54: jeder Helfer hat eine Eigenschaft (alte Spielstaende bekommen eine)
+		if not h.has("tr"):
+			h.tr = HW_TRAITS.keys()[randi() % HW_TRAITS.size()]
 
 
 func hw_lvl(hw: Dictionary) -> int:
@@ -15204,7 +15248,8 @@ func hw_lvl(hw: Dictionary) -> int:
 
 
 func hw_speed(hw: Dictionary) -> float:
-	return (1.0 + 0.04 * hw_lvl(hw)) * (0.5 + 0.5 * float(hw.get("mood", 100.0)) / 100.0)
+	var tr := {"flink": 1.3, "traeumer": 0.85}
+	return (1.0 + 0.04 * hw_lvl(hw)) * (0.5 + 0.5 * float(hw.get("mood", 100.0)) / 100.0) * float(tr.get(str(hw.get("tr", "")), 1.0))
 
 
 func _hw_wants_rest(hw: Dictionary) -> bool:
@@ -15221,7 +15266,7 @@ func _hw_wants_rest(hw: Dictionary) -> bool:
 func _hw_work(k: int, hw: Dictionary) -> void:
 	var before := hw_lvl(hw)
 	hw.xp = float(hw.xp) + 1.0
-	hw.mood = maxf(0.0, float(hw.mood) - 3.0)
+	hw.mood = maxf(0.0, float(hw.mood) - (1.5 if str(hw.get("tr", "")) == "fleissig" else 3.0))
 	if hw_lvl(hw) > before:
 		notify.rpc("Helfer %s ist jetzt Level %d und arbeitet schneller!" % [hw.n, hw_lvl(hw)])
 	role_sync_acc = maxf(role_sync_acc, 0.01)
@@ -15277,7 +15322,10 @@ func _hw_label(i: int, kind: int) -> String:
 	var hw: Array = prog.get("hw", [])
 	if i >= hw.size():
 		return "%s\n%s" % [helfer_name(i * 5 + kind), HELPERS[kind].name]
-	return "%s  Lv %d\n%s · %s" % [hw[i].n, hw_lvl(hw[i]), HELPERS[kind].name, _hw_mood_word(float(hw[i].mood))]
+	var extra := ""
+	if _hw_post(hw[i]) != Vector3.INF:
+		extra = "\nSTREIK! Kein Lohn" if bool(prog.get("streik", false)) else "\nam Posten"
+	return "%s  Lv %d  (%s)\n%s · %s%s" % [hw[i].n, hw_lvl(hw[i]), HW_TRAITS.get(str(hw[i].get("tr", "")), {"name": "?"}).name, HELPERS[kind].name, _hw_mood_word(float(hw[i].mood)), extra]
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -15411,6 +15459,14 @@ func _fill_helfer_team() -> void:
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(info)
 		_lbl(info, 19, INK).text = "%s  ·  Level %d  ·  %s" % [h.n, hw_lvl(h), _hw_mood_word(float(h.mood))]
+		var trd: Dictionary = HW_TRAITS.get(str(h.get("tr", "")), {"name": "?", "desc": ""})
+		_lbl(info, 15, INK).text = "%s: %s" % [trd.name, trd.desc]
+		var hp := _hw_post(h)
+		var pl := _lbl(info, 15, Color(0.55, 0.3, 0.1) if hp != Vector3.INF else INK)
+		if hp != Vector3.INF:
+			pl.text = "Posten in Zone %d, %d m vom Camp.  Lohn %s pro Minute%s" % [zone_at(hp), int(_eucl_c(hp)), fmt(hw_wage(h)), "  -  STREIK, Kasse leer!" if bool(prog.get("streik", false)) else ""]
+		else:
+			pl.text = "Kein Posten: arbeitet im Camp (ohne Lohn, kleiner Bonus)."
 		var bar := ProgressBar.new()
 		bar.max_value = 100.0
 		bar.value = float(h.mood)
@@ -15423,6 +15479,12 @@ func _fill_helfer_team() -> void:
 			var tt: String = t
 			var b := _btn(r, HW_TASKS[t], str(h.task) != t, func(): req_hw_task.rpc_id(1, kk, tt))
 			b.custom_minimum_size = Vector2(92, 44)
+		var k2 := k
+		var pb := _btn(r, "Posten hier", true, func(): req_hw_post.rpc_id(1, k2, local_player.global_position if local_player else Vector3.INF))
+		pb.custom_minimum_size = Vector2(120, 44)
+		if hp != Vector3.INF:
+			var xb := _btn(r, "Posten weg", true, func(): req_hw_post.rpc_id(1, k2, Vector3.INF))
+			xb.custom_minimum_size = Vector2(110, 44)
 
 
 ## Werte-Tab: Rollen-Karten (leveln von selbst)
@@ -18549,3 +18611,169 @@ func _bongo_step(step: int) -> void:
 			_bongo_tone(1, 12, -9.0)
 		7:
 			_bongo_tone(1, [7, 10, 12, 5][bar % 4], -12.0)
+
+
+# ---------------------------------------------------------------- Update 54: Arbeitsposten (Adrian: Helfer wie die Shabtis in "How They Built the Pyramids")
+# Jeder Helfer kann einen Arbeitsposten bekommen ("Posten hier" im Helfer-Menue setzt ihn dahin, wo du stehst).
+# Faellen am Posten: echte Baeume im Umkreis, der Stamm wird zum naechsten Laster oder Saegewerk getragen = echtes Geld.
+# Dafuer kostet jeder Helfer mit Posten Lohn pro Minute aus der Team-Kasse. Ist die Kasse leer: Streik am Feuer.
+# Jeder Helfer hat eine Eigenschaft (flink, stark, fleissig, Traeumer).
+
+const POST_R := 16.0        # so weit um den Posten suchen sie Baeume
+const POST_EFF := 0.6       # Helfer holen weniger aus einem Baum raus als ein Spieler
+const POST_SPEED := 6.0     # am Posten laufen sie zuegiger
+const POST_WAGE := 0.8      # Lohn pro Minute = so viele Stamm-Werte der Posten-Zone
+const HW_TRAITS := {
+	"flink": {"name": "Flink", "desc": "läuft und hackt 30 % schneller"},
+	"stark": {"name": "Stark", "desc": "trägt 2 Stämme auf einmal (doppeltes Geld pro Weg)"},
+	"fleissig": {"name": "Fleißig", "desc": "wird nur halb so schnell müde"},
+	"traeumer": {"name": "Träumer", "desc": "etwas langsamer, erholt sich aber doppelt so schnell am Feuer"},
+}
+var post_nodes := {}
+var post_acc := 0.0
+var wage_acc := 0.0
+
+
+func _hw_post(hw: Dictionary) -> Vector3:
+	var p = hw.get("post")
+	if typeof(p) == TYPE_ARRAY and p.size() == 2:
+		return Vector3(float(p[0]), 0.0, float(p[1]))
+	return Vector3.INF
+
+
+func hw_wage(hw: Dictionary) -> float:
+	var p := _hw_post(hw)
+	if p == Vector3.INF or str(hw.task) == "pause":
+		return 0.0
+	return zone_value(clampi(zone_at(p), 1, MAX_ZONE)) * POST_WAGE
+
+
+## Naechster stehender Baum in offenen Zonen im Umkreis r
+func _worker_find_tree_r(near: Vector3, r: float) -> int:
+	var best := -1
+	var bd := r
+	var taken := {}
+	for w in workers:
+		taken[int(w.get("tree", -1))] = true
+	for i in _trees_near(near, r):
+		if t_state[i] != 0 or t_zone[i] < 1 or _tz_locked(i) or taken.has(i):
+			continue
+		var d := tree_pos(i).distance_to(_flat(near))
+		if d < bd:
+			bd = d
+			best = i
+	return best
+
+
+## Naechster Abgabe-Punkt: Saegewerk oder ein Laster in einer offenen Zone
+func _hw_delivery(from: Vector3) -> Vector3:
+	var best: Vector3 = _flat(station_pos.muehle)
+	var bd := _flat(from).distance_to(best)
+	for z in range(2, mini(unlocked_zone, MAX_ZONE) + 1):
+		for sp in _truck_spots(z):
+			var d := _flat(from).distance_to(_flat(sp))
+			if d < bd:
+				bd = d
+				best = _flat(sp)
+	return best
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_hw_post(k: int, pos: Vector3) -> void:
+	if not multiplayer.is_server():
+		return
+	var hw: Array = prog.get("hw", [])
+	if k < 0 or k >= hw.size():
+		return
+	var s := _sender()
+	if pos == Vector3.INF:
+		hw[k].erase("post")
+		_send_team(0, "%s hat keinen Posten mehr und arbeitet wieder im Camp." % hw[k].n)
+		return
+	if cave_of(pos) >= 0 or zone_at(pos) > unlocked_zone or zone_at(pos) < 1:
+		_tell(s, "Hier geht kein Posten hin. Stell dich in eine offene Zone in den Wald.")
+		return
+	hw[k].post = [snappedf(pos.x, 0.1), snappedf(pos.z, 0.1)]
+	if str(hw[k].task) == "pause":
+		hw[k].task = "faellen"
+	_send_team(0, "%s hat einen Arbeitsposten in Zone %d. Lohn: %s pro Minute." % [hw[k].n, zone_at(pos), fmt(hw_wage(hw[k]))])
+
+
+@rpc("authority", "call_local", "unreliable")
+func post_fx(pos: Vector3, amount: float) -> void:
+	if DisplayServer.get_name() == "headless" or local_player == null or local_player.global_position.distance_to(pos) > 60.0:
+		return
+	play_sfx("coin", pos + Vector3(0, 1, 0), -8.0, 1.3)
+	float_text(pos + Vector3(0, 2.5, 0), "+" + fmt(amount), Color(1, 0.85, 0.3), 48)
+
+
+## Host: Lohn jede Minute, Streik wenn die Kasse nicht reicht. Alle: Posten-Fahnen zeigen.
+func _posten_tick(delta: float) -> void:
+	if not in_game:
+		return
+	if multiplayer.is_server():
+		wage_acc += delta
+		if wage_acc >= 60.0:
+			wage_acc = 0.0
+			var total := 0.0
+			for h in prog.get("hw", []):
+				total += hw_wage(h)
+			var was := bool(prog.get("streik", false))
+			if total > 0.0 and money >= total:
+				money -= total
+				prog["streik"] = false
+				if was:
+					_send_team(0, "Lohn bezahlt (%s). Die Helfer arbeiten wieder!" % fmt(total))
+			elif total > 0.0:
+				prog["streik"] = true
+				if not was:
+					_send_team(0, "STREIK! Die Kasse reicht nicht für den Helfer-Lohn (%s pro Minute). Die Helfer mit Posten sitzen am Feuer." % fmt(total))
+			else:
+				prog["streik"] = false
+	post_acc -= delta
+	if post_acc > 0.0 or DisplayServer.get_name() == "headless":
+		return
+	post_acc = 0.5
+	var want := {}
+	var hw: Array = prog.get("hw", [])
+	for k in hw.size():
+		var p := _hw_post(hw[k])
+		if p != Vector3.INF:
+			want[k] = p
+	for k in post_nodes.keys():
+		if not want.has(k) or post_nodes[k].position.distance_to(want[k]) > 0.05:
+			post_nodes[k].queue_free()
+			post_nodes.erase(k)
+	for k in want:
+		if post_nodes.has(k):
+			post_nodes[k].get_node("L").text = "Posten: %s%s" % [hw[k].n, "\nSTREIK" if bool(prog.get("streik", false)) else ""]
+			continue
+		var n := Node3D.new()
+		n.position = want[k]
+		var pole := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.05
+		cm.bottom_radius = 0.07
+		cm.height = 2.6
+		pole.mesh = cm
+		pole.position.y = 1.3
+		pole.material_override = _mat(Color(0.45, 0.3, 0.16))
+		n.add_child(pole)
+		var flag := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.9, 0.55, 0.03)
+		flag.mesh = bm
+		flag.position = Vector3(0.47, 2.25, 0)
+		flag.material_override = _mat(HELPERS[clampi(_worker_kinds()[k] if k < _worker_kinds().size() else 0, 0, HELPERS.size() - 1)].color)
+		n.add_child(flag)
+		var lb := Label3D.new()
+		lb.name = "L"
+		lb.text = "Posten: %s" % hw[k].n
+		lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		lb.font_size = 34
+		lb.outline_size = 8
+		lb.position.y = 3.1
+		lb.visibility_range_end = 45.0
+		n.add_child(lb)
+		add_child(n)
+		post_nodes[k] = n
