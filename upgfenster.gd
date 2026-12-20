@@ -8,7 +8,7 @@ extends Node
 ## Alles andere einer Station (Schleifstein, Runen, Waffen, Markt ...) bleibt im alten Blatt hinter "Mehr".
 
 var main: Node
-const ORTE := ["upgbaum", "altar", "schmiede", "rucksack", "muehle", "garage", "weg", "hain", "hacke"]  # Update 115: Erz-Bank (Spitzhacke)
+const ORTE := ["upgbaum", "altar", "schmiede", "rucksack", "muehle", "garage", "weg", "hain", "hacke", "posten"]  # Update 115: Erz-Bank (Spitzhacke)
 const INK := Color(0.24, 0.14, 0.06)
 const GRUEN := Color(0.18, 0.48, 0.12)
 const ROT := Color(0.6, 0.22, 0.1)
@@ -60,6 +60,8 @@ func anker_fuer(kind: String) -> Vector3:
 			w += Vector3(0, 3.4, 0)
 	elif kind == "hacke" and main.welt6:
 		w = main.welt6.hacke.bank_pos() + Vector3(0, 2.0, 0)
+	elif kind == "posten" and main.draussen:  # Update 122
+		w = main.draussen.posten.anker()
 	elif main.station_pos.has(kind):
 		w = main.station_pos[kind] + Vector3(0, 2.4, 0)
 	frei = w == null or main._flat(w).distance_to(main._flat(p)) > REICH - 1.0
@@ -208,6 +210,8 @@ func fuellen() -> void:
 		"hacke":
 			if main.welt6:
 				eintraege = main.welt6.hacke.eintraege()
+		"posten":
+			eintraege.append(main.draussen.posten.eintrag())
 	var grid := GridContainer.new()
 	grid.columns = 2 if eintraege.size() > 1 else 1
 	grid.add_theme_constant_override("h_separation", 10)
@@ -270,6 +274,11 @@ func _kopf() -> HBoxContainer:
 			titel = "Erz-Bank  ·  Spitzhacke"
 			unter = ("Hacken-Stufe %d  ·  %d / %d Erfahrung" % [hk.stufe(), int(hk.xp()), int(hk.xp_fuer(hk.stufe() + 1))]) if hk else ""
 			icon = "wz_spitzhacke"
+		"posten":
+			var pz: int = main.draussen.posten.aktiv_z
+			titel = "Außenposten"
+			unter = "Zone %d: %s" % [pz, main.ZONES[pz].name]
+			icon = "st_truhe"
 		_:
 			titel = main.BUILDINGS[art].name if main.BUILDINGS.has(art) else art.capitalize()
 			if main.stationen.KAT_ST.has(art):
