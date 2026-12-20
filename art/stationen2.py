@@ -135,6 +135,95 @@ s += [box((0.1, 1.2, 0.1), (-4.2, 3.2, 3.3), WD), box((0.9, 0.08, 0.7), (-4.2, 3
       box((0.22, 0.05, 0.16), (-4.02, 3.76, 3.05), METAL), box((0.2, 0.05, 0.12), (-4.4, 3.76, 3.05), IRON)]
 out["Schmiede"] = join(s, "Schmiede")
 
+# ================================================================ Rucksack-Laden (Ausruester-Zelt)
+# Zelt x -3..3, y -2.5..2.5, offene Front (+Y) mit gestreiftem Vordach; Rucksaecke von klein bis riesig auf Regalen
+CANVAS = mat("Canvas", (0.93, 0.86, 0.68)); CANVAS2 = mat("CanvasRed", (0.78, 0.26, 0.18))
+GREEN = mat("PackGreen", (0.33, 0.5, 0.25)); BLUE = mat("PackBlue", (0.25, 0.4, 0.62)); ORANGE = mat("PackOrange", (0.9, 0.5, 0.15))
+ROPE = mat("Rope", (0.78, 0.66, 0.45))
+s = [box((6.6, 5.6, 0.25), (0, 0, 0.12), WM, 0.03)]  # Holzboden
+for i in range(6):  # Dielen-Fugen
+    s.append(box((0.04, 5.6, 0.02), (-2.75 + i * 1.1, 0, 0.26), WD))
+s += dach(-3.1, 3.1, -2.7, 2.6, 2.2, 4.3, CANVAS, CANVAS2, 0.12, 6)  # Zeltdach, rot-weiss gestreift
+s += [giebel(-3.1, 3.1, -2.7, 2.2, 4.3, CANVAS), box((6.0, 0.1, 2.0), (0, -2.65, 1.2), CANVAS)]  # Rueckwand
+for x in (-3.0, 3.0):
+    s.append(box((0.1, 5.2, 2.0), (x, -0.1, 1.2), CANVAS))
+    for y in (-2.5, 2.5):
+        s.append(cyl(0.12, 2.2, (x, y, 1.2), WD, 8))
+# Vordach-Wimpel vorne
+for i in range(9):
+    s.append(prism([(0, 0), (0.6, 0), (0.3, -0.45)], 0.04, (-2.7 + i * 0.6, 2.68, 2.25), CANVAS2 if i % 2 else CANVAS, plane='XZ'))
+# Regal hinten mit Rucksaecken in drei Groessen
+s += [box((5.0, 0.6, 0.08), (0, -2.2, 1.0), WL), box((5.0, 0.6, 0.08), (0, -2.2, 1.9), WL)]
+for x in (-2.45, 2.45):
+    s.append(box((0.1, 0.6, 2.0), (x, -2.2, 1.0), WD))
+def pack(x, y, z, k, m):
+    r = [box((0.5 * k, 0.32 * k, 0.62 * k), (x, y, z + 0.31 * k), m, 0.08 * k),
+         box((0.44 * k, 0.12 * k, 0.3 * k), (x, y + 0.2 * k, z + 0.22 * k), m, 0.05 * k),
+         box((0.5 * k, 0.34 * k, 0.12 * k), (x, y, z + 0.66 * k), WD, 0.03 * k),
+         cyl(0.09 * k, 0.5 * k, (x, y - 0.02 * k, z + 0.78 * k), CANVAS2, 8, rot=(0, math.pi / 2, 0))]
+    for sx in (-0.15, 0.15):
+        r.append(box((0.05 * k, 0.04 * k, 0.5 * k), (x + sx * k, y - 0.17 * k, z + 0.35 * k), LEDER))
+    return r
+for i, (m, k) in enumerate([(GREEN, 0.7), (BLUE, 0.75), (ORANGE, 0.7), (GREEN, 0.8)]):
+    s += pack(-1.8 + i * 1.2, -2.15, 1.05, k, m)
+for i, (m, k) in enumerate([(BLUE, 0.9), (ORANGE, 0.95), (GREEN, 0.9)]):
+    s += pack(-1.5 + i * 1.5, -2.15, 1.95, k, m)
+# Riesen-Rucksack als Blickfang vorne links, Schaufensterpuppe-Staender rechts
+s += pack(-2.0, 1.4, 0.25, 2.1, ORANGE)
+s += [cyl(0.08, 1.5, (2.0, 1.2, 1.0), WD, 6), box((0.7, 0.12, 0.08), (2.0, 1.2, 1.7), WD)]
+s += pack(2.0, 1.05, 0.95, 1.0, GREEN)
+# Ladentheke mit Waage und Seilrollen
+s += [box((2.2, 0.8, 0.95), (0.3, 0.6, 0.72), WM, 0.03), box((2.4, 0.95, 0.08), (0.3, 0.6, 1.22), WL, 0.02)]
+for i in range(3):
+    s.append(cyl(0.18, 0.14, (-0.4 + i * 0.4, 0.6, 1.33), ROPE, 10))
+s += [box((0.3, 0.3, 0.08), (0.9, 0.55, 1.3), METAL), cyl(0.03, 0.4, (0.9, 0.55, 1.5), METAL, 6), box((0.6, 0.05, 0.03), (0.9, 0.55, 1.7), METAL)]
+# Holzschild ueber dem Eingang mit Rucksack-Symbol
+s += [box((1.8, 0.1, 0.7), (0, 2.75, 3.0), WM, 0.03), box((0.4, 0.06, 0.5), (0, 2.82, 3.0), ORANGE, 0.05),
+      box((0.3, 0.06, 0.1), (0, 2.82, 3.2), WD)]
+# Kisten und Seil draussen
+s += [box((0.8, 0.8, 0.7), (3.7, 1.6, 0.35), WL, 0.03), box((0.6, 0.6, 0.55), (3.6, 1.5, 0.98), WM, 0.03),
+      cyl(0.35, 0.18, (3.8, 0.4, 0.09), ROPE, 12), cyl(0.25, 0.14, (3.8, 0.4, 0.25), ROPE, 12)]
+out["Rucksack"] = join(s, "Rucksack")
+
+# ================================================================ Werkstatt (Holz-Magnet)
+# Halle x -4..4, y -7..1 (im Spiel z -1..7), grosses Rolltor vorne (+Y = y 1), Magnet-Kran oben (bleibt im Spiel extra)
+CORR = mat("Wellblech", (0.55, 0.32, 0.25)); CORR2 = mat("WellblechDark", (0.45, 0.25, 0.2))
+PAINT = mat("Paint", (0.35, 0.5, 0.65)); YEL = mat("Yellow", (0.95, 0.75, 0.15)); RUB = mat("Rubber", (0.12, 0.12, 0.13))
+s = [box((8.4, 8.4, 0.3), (0, -3, 0.15), STONED, 0.03)]
+for x0, x1 in ((-4.0, -2.5), (2.5, 4.0)):  # Holzwaende links/rechts vom Tor
+    s.append(box((x1 - x0, 0.2, 3.6), ((x0 + x1) / 2, 0.95, 2.1), WM))
+for x in (-4.0, 4.0):
+    s.append(box((0.2, 8.0, 3.6), (x, -3, 2.1), WM))
+    for i in range(6):
+        s.append(box((0.24, 0.08, 3.6), (x, 0.4 - i * 1.35, 2.1), WD))
+s.append(box((8.0, 0.2, 3.6), (0, -6.95, 2.1), WM))
+s += dach(-4.4, 4.4, -7.3, 1.4, 3.9, 5.4, CORR, CORR2, 0.12, 5)
+s += [giebel(-4.0, 4.0, 0.95, 3.9, 5.3, WM), giebel(-4.0, 4.0, -6.95, 3.9, 5.3, WM)]
+# Rolltor mit Lamellen, halb offen; Warnstreifen
+s.append(box((5.0, 0.12, 0.2), (0, 1.05, 3.8), WD))
+for i in range(6):
+    s.append(box((4.9, 0.1, 0.28), (0, 1.02, 3.6 - i * 0.3), PAINT if i % 2 else METAL, 0.01))
+for i in range(5):
+    s.append(box((0.5, 0.06, 0.18), (-2.2 + i * 1.1, 1.08, 1.8), YEL if i % 2 == 0 else SOOT, rot=(0, 0.5, 0)))
+s += [box((0.25, 0.25, 3.8), (-2.5, 1.0, 1.9), WD), box((0.25, 0.25, 3.8), (2.5, 1.0, 1.9), WD)]
+# Rundes Fenster im Giebel
+s += [cyl(0.5, 0.1, (0, 1.06, 4.5), WD, 12, rot=(math.pi / 2, 0, 0)), cyl(0.4, 0.12, (0, 1.07, 4.5), WIN, 12, rot=(math.pi / 2, 0, 0))]
+# drinnen sichtbar: Werkbank, Zahnraeder, Reifen-Stapel, Werkzeugkiste
+s += [box((2.4, 0.9, 0.12), (-2.4, -1.2, 1.0), WL), box((2.4, 0.9, 0.9), (-2.4, -1.2, 0.5), WD)]
+for i in range(3):
+    s.append(cyl(0.38, 0.22, (2.9, -0.3, 0.45 + i * 0.24), RUB, 14))
+s.append(cyl(0.2, 0.24, (2.9, -0.3, 1.2), METAL, 10))
+s += [cyl(0.5, 0.12, (-3.85, -2.5, 2.6), METAL, 12, rot=(0, math.pi / 2, 0)), cyl(0.3, 0.13, (-3.85, -3.5, 2.2), IRON, 10, rot=(0, math.pi / 2, 0))]
+s += [box((0.7, 0.4, 0.45), (1.2, 0.0, 0.53), CANVAS2, 0.04), box((0.72, 0.42, 0.06), (1.2, 0.0, 0.78), METAL)]
+# Kran-Ausleger auf dem Dach (der rote Magnet haengt im Spiel darunter)
+s += [box((0.25, 0.25, 1.6), (0, -3, 6.0), YEL), box((0.25, 4.0, 0.25), (0, -1.2, 6.7), YEL), cyl(0.03, 0.9, (0, 0.6, 6.25), IRON, 6)]
+# Schild "WERKSTATT" mit Hufeisen-Magnet
+s += [box((2.6, 0.12, 0.7), (0, 1.15, 4.0 - 0.1), WM, 0.03), box((0.5, 0.08, 0.45), (-0.9, 1.22, 3.9), CANVAS2, 0.08)]
+# Oelfaesser neben dem Tor
+for i, x in enumerate((3.4, 4.0)):
+    s += [cyl(0.32, 0.9, (x + 0.3, 1.7 + i * 0.3, 0.45), PAINT if i else CANVAS2, 12), cyl(0.33, 0.05, (x + 0.3, 1.7 + i * 0.3, 0.6), METAL, 12)]
+out["Werkstatt"] = join(s, "Werkstatt")
+
 export(os.path.join(M, "stationen2.glb"), list(out.values()))
 for k, o in out.items():
     render_icon(os.path.join(D, "..", "icons", "st2_" + k.lower() + ".png"), [o], 256, cam_dir=(1.0, 1.6, 0.9), lens=50)

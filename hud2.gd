@@ -293,6 +293,10 @@ func _quests() -> void:
 	if int(m.carry.get(me, 0)) >= m.bag_cap():
 		var abg := _abgabe(pp)
 		liste.append(["st_muehle", "Rucksack voll!", "Bring das Holz zur Mühle oder zu einem Laster", -1.0, abg, "Abgabe", true])
+	if m.kunden:  # Update 90: ein Kunde wartet auf etwas, das ich dabei habe
+		var kf: Dictionary = m.kunden.wartet_auf_mich()
+		if not kf.is_empty():
+			liste.append(["st_schreinerei", "%s wartet!" % m.KUNDEN[kf.k].n, "Gib das Möbel an der Schreinerei ab", -1.0, kf.n.global_position, m.KUNDEN[kf.k].n, true])
 	if m.unlocked_zone < m.MAX_ZONE:
 		var nz: int = m.unlocked_zone + 1
 		var price: float = m.zone_price(nz)

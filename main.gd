@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 89  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 90  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -288,6 +288,7 @@ var uiw: Node  # Update 75: ui_werte.gd (Rucksack mit Mengen-Verkauf, neues Wert
 var campwege: Node  # Update 83: campwege.gd (Pflaster-Platz, Wege zu allen Stationen, Laternen)
 var schau: Node  # Update 82: schaufenster.gd (naechstes Angebot schwebt ueber jedem Laden)
 var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zeremonie, Glueckskarten)
+var kunden: Node  # Update 90: kunden.gd (Stammkunden laufen als Figuren ins Camp)
 var sbau: Node  # Update 88: saegebau.gd (Kettensaege selbst zusammenbauen und anwerfen)
 var karte: Node  # Update 88: karte.gd (grosse Weltkarte mit Zoom)
 var schrank: Node  # Update 86: kleiderschrank.gd (Look im Camp statt Knopf in den Einstellungen)
@@ -1078,6 +1079,10 @@ func _build_world() -> void:
 	wz2.name = "Wz2"
 	wz2.main = self
 	add_child(wz2)
+	kunden = preload("res://kunden.gd").new()
+	kunden.name = "Kunden"
+	kunden.main = self
+	add_child(kunden)
 	sbau = preload("res://saegebau.gd").new()
 	sbau.name = "SaegeBau"
 	sbau.main = self
@@ -2742,15 +2747,15 @@ func _build_camp() -> void:
 	_mesh(_cyl(0.0, 4.0, 4.5, 6), o + Vector3(0, 2.25, 0), Color(0.95, 0.75, 0.3), st)
 	_mesh(_cyl(0.0, 4.05, 1.2, 6), o + Vector3(0, 3.9, 0), Color(0.9, 0.35, 0.25), st)
 	_mesh(_sphere(0.9), o + Vector3(2.5, 0.8, -2), Color(0.5, 0.35, 0.2), st)
-	_dress(st, "Rucksack")
+	_dress(st, "Rucksack", [], "res://models/stationen2.glb")  # Update 90: Ausrüster-Zelt (art/stationen2.py)
 	_label("RUCKSACK-LADEN\n[E] größere Rucksäcke", o + Vector3(0, 6.5, 0), st, 80)
 	# Werkstatt (Holz-Magnet)
 	st = _station("garage", camp)
 	_box(Vector3(8, 4, 8), o + Vector3(0, 2, 3), Color(0.45, 0.55, 0.7), st)
 	_box(Vector3(5, 3, 0.1), o + Vector3(0, 1.5, -1.02), Color(0.3, 0.35, 0.45), st, false)
-	var mag := _mesh(_cyl(0.6, 0.6, 0.5, 14), o + Vector3(0, 4.8, 3), Color(0.9, 0.2, 0.2), st)
+	var mag := _mesh(_cyl(0.45, 0.45, 0.4, 14), o + Vector3(0, 5.6, -0.6), Color(0.9, 0.2, 0.2), st)  # haengt am Kran
 	mag.rotation.x = PI / 2
-	_dress(st, "Werkstatt", [mag])
+	_dress(st, "Werkstatt", [mag], "res://models/stationen2.glb")  # Update 90: Halle mit Rolltor
 	_label("WERKSTATT\n[E] Holz-Magnet", o + Vector3(0, 7, 3), st, 80)
 	# Auktion
 	st = _station("auktion", camp)
@@ -4629,6 +4634,7 @@ func _update_goal() -> void:
 			"Tipp: Halte [C] zum Ranzoomen. Mausrad dabei zoomt stärker oder schwächer.",
 			"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt, ganz nah siehst du jeden Baum und alle Stationen.",
 			"Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Säge-Werkbank in der Handwerker-Gasse und wirfst sie selbst an!",
+			"Tipp: Die Stammkunden warten vor der Schreinerei. Bau ihr Möbel und gib es ihnen mit [E]. Treue Kunden zahlen mehr!",
 			"Tipp: Kommt ein Update, musst du das Spiel nicht schließen. Esc drücken und \"Jetzt updaten\" wählen!",
 			"Tipp: Mit [C] gedrückt halten zoomst du wie mit einem Fernglas. Mausrad ändert die Stärke.",
 			"Tipp: Im Wohnviertel östlich vom Lagerfeuer steht ein Kleiderschrank. Dort änderst du Hut, Handschuhe, Tattoo, Gangart und Bart und siehst dich dabei von vorn.",
@@ -4748,6 +4754,9 @@ func _interact_target() -> Array:
 	if not mt.is_empty():
 		return mt
 	mt = sbau.target(local_player.global_position) if sbau else []
+	if not mt.is_empty():
+		return mt
+	mt = kunden.target(local_player.global_position) if kunden else []
 	if not mt.is_empty():
 		return mt
 	mt = wz2.target(local_player.global_position) if wz2 else []
@@ -4932,6 +4941,8 @@ func _interact_prompt() -> String:
 			return schrank.prompt(t)
 		"sbau":
 			return sbau.prompt(t)
+		"kunde":
+			return kunden.prompt(t)
 		"wz2":
 			return wz2.prompt(t)
 		"lumi":
@@ -5031,6 +5042,8 @@ func _interact() -> void:
 			schrank.use(t)
 		"sbau":
 			sbau.use(t)
+		"kunde":
+			kunden.use(t)
 		"wz2":
 			wz2.use(t)
 		"lumi":
@@ -10907,6 +10920,9 @@ func _shot() -> void:
 			return
 	while "--u87sweep" in args and not sweep_fertig:
 		await get_tree().create_timer(0.5).timeout
+	for a in args:
+		if a.begins_with("--wait="):  # Update 90: Kontrollbild erst nach S Sekunden
+			await get_tree().create_timer(float(a.split("=")[1])).timeout
 	var img := get_viewport().get_texture().get_image()
 	if img:  # ohne Bildschirm (Pruef-Durchlauf headless) gibt es kein Bild
 		img.save_png("user://shot.png")
