@@ -5807,15 +5807,34 @@ func _check_update() -> void:
 		menu_status.text = "Update konnte nicht geladen werden. Du spielst Version %d." % VERSION
 		return
 	var dir := ProjectSettings.globalize_path("user://")
-	DirAccess.rename_absolute(dir + "update.tmp", dir + "update.pck")
-	var f := FileAccess.open("user://update_version.txt", FileAccess.WRITE)
-	if f:
-		f.store_string(str(latest))
-		f.close()
+	DirAccess.remove_absolute(dir + "update.pck")
+	if DirAccess.rename_absolute(dir + "update.tmp", dir + "update.pck") == OK:
+		_store_text("user://update_version.txt", str(latest))
+		menu_status.text = "Update auf Version %d geladen! Spiel startet neu..." % latest
+		await get_tree().create_timer(1.5).timeout
+		OS.create_process(OS.get_executable_path(), [])
+		get_tree().quit()
+		return
+	# Windows sperrt die gerade geladene update.pck: erst nach dem Beenden ersetzen.
+	# Neue .exe (boot.gd) macht das beim Start, alte .exe bekommt dafuer ein kleines cmd-Skript.
+	_store_text("user://update_pending.txt", str(latest))
+	if OS.get_name() != "Windows":
+		menu_status.text = "Update auf Version %d geladen. Bitte das Spiel neu starten." % latest
+		return
+	var w := dir.replace("/", "\\")
+	var cmd := 'ping -n 3 127.0.0.1 >nul & move /y "%supdate.tmp" "%supdate.pck" >nul && (echo %d)>"%supdate_version.txt" & del "%supdate_pending.txt" & start "" "%s"' % [
+		w, w, latest, w, w, OS.get_executable_path().replace("/", "\\")]
 	menu_status.text = "Update auf Version %d geladen! Spiel startet neu..." % latest
 	await get_tree().create_timer(1.5).timeout
-	OS.create_process(OS.get_executable_path(), [])
+	OS.create_process("cmd.exe", ["/c", cmd])
 	get_tree().quit()
+
+
+func _store_text(path: String, text: String) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f:
+		f.store_string(text)
+		f.close()
 
 
 # ---------------------------------------------------------------- Tests
