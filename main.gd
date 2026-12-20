@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 47  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 48  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -2408,7 +2408,7 @@ func _animate_sloth(delta: float) -> void:
 		sloth.get_node("Fz/head").rotation.z = sin(t * 4.0) * 0.25  # wippt im Takt
 		return
 	# v33: statt zufaelliger Toene spielt Fritz von sich aus ganze Lieder mit echten Akkorden
-	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 30.0 and juke.radio_file == "":  # Update 41: nicht gegen das Radio anspielen
+	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 30.0 and juke.radio_file == "" and not band_pause():  # Update 41: nicht gegen das Radio anspielen
 		pluck_acc -= delta
 		if pluck_acc <= 0.0:
 			pluck_acc = 6.0  # kurze Pause zwischen zwei Liedern
@@ -4055,6 +4055,8 @@ func _interact_target() -> Array:
 		return ["koenig"]
 	if pp.distance_to(_flat(RADIO_POS)) < 2.6:
 		return ["radio"]
+	if pp.distance_to(_flat(DRUM_POS)) < 2.6:
+		return ["bandpause"]
 	if pp.distance_to(_flat(AUF_POS)) < 3.0:
 		return ["auftraege"]
 	if pp.distance_to(_flat(FLAG_POS)) < 2.6:
@@ -4133,6 +4135,8 @@ func _interact_prompt() -> String:
 			return "[E] Seilbahn runter ins Dschungel-Dorf"
 		"radio":
 			return "[E] Radio: eigene Musik fuer alle" + ("   (laeuft: %s)" % juke.radio_file.get_basename() if juke and juke.radio_file != "" else "")
+		"bandpause":
+			return "[E] Band spielen lassen" if band_pause() else "[E] Band stoppen (Ruhe bitte!)"
 		"wappen":
 			return "[E] Team-Wappen und Fahne aendern"
 		"auftraege":
@@ -4185,6 +4189,8 @@ func _interact() -> void:
 		"radio":
 			fritz_tab = 1
 			open_overlay("fritz")
+		"bandpause":
+			req_band_pause.rpc_id(1)
 		"floss", "turm", "seilbahn":
 			_insel_use(t)
 		"truhe":  # wie in The Forest: Staemme direkt reinlegen, kein Menue
@@ -8102,6 +8108,15 @@ func _selftest() -> void:
 		if zw_lvl("wetz") != 1 or int(inv[1].get("kupfer", 0)) != 0:
 			fails.append("zwerge %d" % zw_lvl("wetz"))
 		prog.zw = {}
+		# Update 48: Band stoppen haelt Wunschlieder an, Weiterspielen startet sie
+		req_band_pause()
+		req_song("T", juke.text_notes(juke.SONGS[0].n, juke.SONGS[0].bpm))
+		var paused_ok: bool = band_pause() and not (juke.playing and not juke.auto) and song_queue.size() == 1
+		req_band_pause()
+		if not paused_ok or band_pause() or not juke.playing:
+			fails.append("bandpause %s %s %d" % [paused_ok, band_pause(), song_queue.size()])
+		stop_song()
+		song_queue.clear()
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -9206,6 +9221,8 @@ func sync_prog(d: Dictionary) -> void:
 	_wappen_visual()
 	if overlay_kind == "inventar":
 		open_overlay("inventar")
+	elif overlay_kind == "fritz":
+		_fill_overlay()
 
 
 ## Host: einmal pro Kalendertag neue Aufgaben + Login-Bonus mit Serie
@@ -11615,7 +11632,9 @@ func req_song(t: String, data: PackedInt32Array) -> void:
 		_tell(_sender(), "Fritz' Wunschliste ist voll. Warte kurz.")
 		return
 	song_queue.append({"t": t, "n": data, "by": by})
-	if not juke.playing or juke.auto:
+	if band_pause():
+		_tell(_sender(), "Die Band macht Pause. Dein Wunsch kommt dran, wenn sie wieder spielt.")
+	elif not juke.playing or juke.auto:
 		_start_next_song()
 	else:
 		_tell(_sender(), "Gewuenscht! Platz %d in der Warteschlange." % song_queue.size())
@@ -11623,7 +11642,7 @@ func req_song(t: String, data: PackedInt32Array) -> void:
 
 
 func _start_next_song() -> void:
-	if song_queue.is_empty():
+	if song_queue.is_empty() or band_pause():
 		return
 	var s: Dictionary = song_queue.pop_front()
 	play_song.rpc(s.t, s.n, s.by)
@@ -11669,6 +11688,27 @@ func stop_song() -> void:
 		_fill_overlay()
 
 
+## Update 48: die Band (Fritz, Bongo, Tiki, Quaki, Rosi) kann fuer alle gestoppt werden
+func band_pause() -> bool:
+	return bool(prog.get("bandpause", false))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_band_pause() -> void:
+	if not multiplayer.is_server():
+		return
+	var p := _player(_sender())
+	var by: String = p.player_name if p else "?"
+	prog["bandpause"] = not band_pause()
+	sync_prog.rpc(prog)
+	if band_pause():
+		stop_song.rpc()
+		notify.rpc("%s hat die Band gestoppt. Wieder anmachen: bei Fritz oder an Bongos Trommel [E]." % by)
+	else:
+		notify.rpc("%s laesst die Band wieder spielen!" % by)
+		_start_next_song()
+
+
 func _song_done() -> void:
 	song_by = ""
 	if multiplayer.is_server():
@@ -11683,13 +11723,16 @@ func _fill_fritz() -> void:
 	var nr := _row(now)
 	var nl := _lbl(nr, 19, Color(0.3, 0.18, 0.08))
 	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if juke.playing and juke.auto:
+	if band_pause():
+		nl.text = "Die Band macht Pause. Ruhe im Camp.\nWuensche bleiben in der Liste, bis sie wieder spielt."
+	elif juke.playing and juke.auto:
 		nl.text = "Fritz spielt fuer sich:  %s\nWuensch dir unten ein Lied, dann gibt es +10 %% Geld!" % juke.title
 	elif juke.playing:
 		nl.text = "Jetzt laeuft:  %s\nWunsch von %s  ·  %d Sekunden" % [juke.title, song_by, juke.length_s()]
 		_btn(nr, "Ueberspringen", true, func(): req_skip_song.rpc_id(1))
 	else:
 		nl.text = "Fritz zupft gerade nur vor sich hin.\nWuensch dir unten ein Lied!"
+	_btn(nr, "Band spielen lassen" if band_pause() else "Band stoppen", true, func(): req_band_pause.rpc_id(1))
 	if not queue_view.is_empty():
 		var q := _lbl(overlay_body, 17, Color(1, 0.9, 0.62))
 		var parts := []
@@ -15932,7 +15975,7 @@ func _wappen_visual() -> void:
 
 ## Update 45: Bongo spielt jetzt im Takt (_band_groove), hier spielen Floete und Gesang die Melodie mit
 func _on_juke_note(n: int) -> void:
-	if n >= juke.ACC or not _band_near():
+	if n >= juke.ACC or not _band_near() or band_pause():
 		return
 	var now := Time.get_ticks_msec()
 	if now - int(band_t.mel) < 90:
@@ -16103,7 +16146,7 @@ func _band_play(k: String, snd: String, pitch: float, vol: float) -> void:
 
 ## Schlagzeug im Takt: bei Fritz' Liedern aus der Schlaglaenge, beim Radio aus den Bass-Schlaegen
 func _band_groove() -> void:
-	if juke == null or not _band_near():
+	if juke == null or not _band_near() or band_pause():
 		band_t.step = -1
 		return
 	if juke.playing:
