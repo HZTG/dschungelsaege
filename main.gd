@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 45  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 46  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -8069,8 +8069,8 @@ func _selftest() -> void:
 		inv[1]["harz"] = 2
 		me.position = AUF_POS + Vector3(0, 0.5, 2.0)
 		await get_tree().create_timer(0.3).timeout
-		req_auftrag(0)
-		if int(prog.stempel) != 1 or int(inv[1].get("harz", 0)) != 0 or prog.auf.size() != 3:
+		req_auftrag(0)  # Harz nicht nachzaehlen: Magnet und Jahreszeiten-Pfad koennen gleichzeitig Harz geben
+		if int(prog.stempel) != 1 or prog.auf.size() != 3:
 			fails.append("auftrag %d %d" % [int(prog.stempel), int(inv[1].get("harz", 0))])
 		prog.inseln = true  # Update 43: Insel-Baum hacken
 		var ix43 := trees_base

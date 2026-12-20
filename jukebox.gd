@@ -6,7 +6,7 @@ extends Node
 const LIB_URL := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/lieder/"
 const DIR := "user://lieder/"
 const MAX_NOTES := 2500
-const RATE := 22050
+const RATE := 32000
 
 ## Text-Format: "NoteOktave-Dauer", Dauer in Schlaegen (Viertel), R = Pause. Ohne Dauer = 1 Schlag.
 const SONGS := [
@@ -35,7 +35,7 @@ signal song_finished
 func setup(m: Node, at: Node3D) -> void:
 	main = m
 	DirAccess.make_dir_recursive_absolute(DIR)
-	for i in 16:
+	for i in 24:
 		var p := AudioStreamPlayer3D.new()
 		p.unit_size = 18.0
 		p.max_distance = 160.0
@@ -44,34 +44,101 @@ func setup(m: Node, at: Node3D) -> void:
 		voices.append(p)
 
 
+## Update 46: schoenere Gitarre. Karplus-Strong mit weichem Anschlag (Anschlagstelle wie ein Plektrum),
+## genauer Stimmung (Allpass statt pitch_scale), Holzkoerper-Resonanz und waermerem Ton.
+## n >= SOFT_KEY: dunklere, weichere Variante fuer die Begleit-Akkorde.
+const SOFT_KEY := 1000
+
+
 func _note_stream(n: int) -> AudioStreamWAV:
-	if cache.has(n):
-		return cache[n]
-	# Karplus-Strong: Rauschen in einer Verzoegerungsleitung, gefiltert = gezupfte Saite
-	var f := 440.0 * pow(2.0, (n - 69) / 12.0)
-	var period := maxi(2, int(RATE / f))
-	tune[n] = f / (RATE / (period + 0.5))  # der Mittelwert-Filter verzoegert um ein halbes Sample
+	if not cache.has(n):
+		cache[n] = _make(n)
+		tune[n] = 1.0
+	return cache[n]
+
+
+## Erzeugt einen Ton (ohne die Caches anzufassen, darf darum auch im Hintergrund-Thread laufen)
+func _make(n: int) -> AudioStreamWAV:
+	var soft := n >= SOFT_KEY
+	var m := n - SOFT_KEY if soft else n
+	var f := 440.0 * pow(2.0, (m - 69) / 12.0)
+	var hi := clampf((m - 50) / 34.0, 0.0, 1.0)
+	var sw := lerpf(0.5, 0.12, hi)  # Saiten-Filter: hohe Toene heller, damit sie laenger klingen
+	var pf := RATE / f + sw  # Leitung + Allpass - Filterverzoegerung = genau eine Schwingung
+	var per := maxi(2, int(floor(pf - 0.1)))
+	var frac := pf - per
+	var c := (1.0 - frac) / (1.0 + frac)  # Allpass fuer den Rest-Bruchteil = saubere Stimmung
+	var exc := PackedFloat32Array()
+	exc.resize(per)
+	var lp := 0.0
+	var a := 0.45 if soft else 0.7  # weicher Anschlag = weniger Hoehen im Rauschen
+	for i in per:
+		lp += a * (randf_range(-1.0, 1.0) - lp)
+		exc[i] = lp
+	var pick := maxi(1, int(per * 0.18))  # Anschlag nah am Steg
 	var buf := PackedFloat32Array()
-	buf.resize(period)
-	for i in period:
-		buf[i] = randf_range(-1.0, 1.0)
-	var len := int(RATE * 1.4)
+	buf.resize(per)
+	for i in per:
+		buf[i] = exc[i] - 0.8 * exc[(i - pick + per) % per]
+	var len := int(RATE * (2.0 if m < 55 else 1.5))
+	var damp := pow(0.001, 1.0 / (f * lerpf(4.0, 3.2, hi) * (0.75 if soft else 1.0)))  # Nachklang (T60) je Tonhoehe
+	var out := PackedFloat32Array()
+	out.resize(len)
+	var x1 := 0.0
+	var y1 := 0.0
+	var j := 0
+	for i in len:
+		var v := buf[j]
+		var lv := ((1.0 - sw) * v + sw * buf[(j + 1) % per]) * damp
+		var ap := c * lv + x1 - c * y1
+		x1 = lv
+		y1 = ap
+		buf[j] = ap
+		out[i] = v
+		j = (j + 1) % per
+	# Holzkoerper: zwei Resonanzen (Luft ~105 Hz, Decke ~210 Hz), dazu ein sanfter Tiefpass
+	var r1 := _bp(105.0, 2.0)
+	var r2 := _bp(210.0, 3.0)
+	var s1 := [0.0, 0.0, 0.0, 0.0]
+	var s2 := [0.0, 0.0, 0.0, 0.0]
+	var cut := exp(-TAU * (2600.0 if soft else 5200.0) / RATE)
+	var tl := 0.0
+	var peak := 0.001
+	for i in len:
+		var x := out[i]
+		var y := x + 0.35 * _bq(r1, s1, x) + 0.25 * _bq(r2, s2, x)
+		tl = (1.0 - cut) * y + cut * tl
+		out[i] = tl
+		if i < RATE / 10:
+			peak = maxf(peak, absf(tl))
+	var gain := 0.55 / peak
 	var b := PackedByteArray()
 	b.resize(len * 2)
-	var damp := 0.996 - clampf((n - 60) * 0.0004, 0.0, 0.004)
 	for i in len:
-		var j := i % period
-		var nxt := (j + 1) % period
-		var v := buf[j]
-		buf[j] = (v + buf[nxt]) * 0.5 * damp
-		var fade := 1.0 if i < len - 2000 else float(len - i) / 2000.0
-		b.encode_s16(i * 2, int(clampf(v * 0.55 * fade, -1.0, 1.0) * 30000.0))
+		var env := minf(1.0, i / (RATE * 0.002)) * (1.0 if i < len - 3000 else float(len - i) / 3000.0)
+		b.encode_s16(i * 2, int(clampf(out[i] * gain * env, -1.0, 1.0) * 30000.0))
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS
 	w.mix_rate = RATE
 	w.data = b
-	cache[n] = w
 	return w
+
+
+## Bandpass (RBJ, Spitze 0 dB): [b0, b2, a1, a2]
+static func _bp(freq: float, q: float) -> Array:
+	var w0 := TAU * freq / RATE
+	var al := sin(w0) / (2.0 * q)
+	var a0 := 1.0 + al
+	return [al / a0, -al / a0, -2.0 * cos(w0) / a0, (1.0 - al) / a0]
+
+
+static func _bq(k: Array, st: Array, x: float) -> float:
+	var y: float = k[0] * x + k[1] * st[1] - k[2] * st[2] - k[3] * st[3]
+	st[1] = st[0]
+	st[0] = x
+	st[3] = st[2]
+	st[2] = y
+	return y
 
 
 signal note_on(n: int)  # Update 41: der Affen-Trommler spielt mit
@@ -81,14 +148,47 @@ func _pluck(n: int) -> void:
 	note_on.emit(n)
 	if voices.is_empty() or float(main.cfg.sfx) <= 0.0:
 		return
+	var up := n >= ACC2  # Aufschlag: nur die hohen Saiten, leiser
 	var soft := n >= ACC
-	n = clampi(n - ACC if soft else n, 36, 88)
+	n = clampi(n % ACC, 36, 88)
 	var p: AudioStreamPlayer3D = voices[voice_i]
 	voice_i = (voice_i + 1) % voices.size()
-	p.stream = _note_stream(n)
-	p.pitch_scale = tune[n]
-	p.volume_db = (-12.0 if soft else -3.0) + linear_to_db(float(main.cfg.sfx) / 100.0)
+	var key := n + SOFT_KEY if soft else n
+	p.stream = _note_stream(key)
+	p.pitch_scale = tune[key]
+	p.volume_db = (-17.0 if up else (-13.0 if soft else -3.0)) + linear_to_db(float(main.cfg.sfx) / 100.0)
 	p.play()
+
+
+## Alle Gitarrentoene vorab im Hintergrund erzeugen (ein Ton dauert ~40 ms), damit beim Spielen nichts ruckelt
+const WARM_LIST := [[40, 71, SOFT_KEY], [48, 88, 0]]  # Akkorde (weich), Melodie
+var _warm := 0
+var _warm_task := -1
+var _warm_key := 0
+var _warm_out: AudioStreamWAV
+
+
+func _warm_tick() -> void:
+	if _warm_task >= 0:
+		if not WorkerThreadPool.is_task_completed(_warm_task):
+			return
+		WorkerThreadPool.wait_for_task_completion(_warm_task)
+		_warm_task = -1
+		if not cache.has(_warm_key) and _warm_out:
+			cache[_warm_key] = _warm_out
+			tune[_warm_key] = 1.0
+		_warm += 1
+	var i := _warm
+	for r in WARM_LIST:
+		var cnt: int = r[1] - r[0] + 1
+		if i < cnt:
+			_warm_key = r[0] + i + r[2]
+			if cache.has(_warm_key):
+				_warm += 1
+				return
+			_warm_task = WorkerThreadPool.add_task(func(): _warm_out = _make(_warm_key))
+			return
+		i -= cnt
 
 
 var beat_ms := 500  # Update 45: Schlaglaenge fuer die Band (Bongo, Rasseln)
@@ -107,6 +207,7 @@ func play(t: String, data: PackedInt32Array, is_auto := false) -> void:
 # ---------------------------------------------------------------- v33: Begleitung mit echten Akkorden
 
 const ACC := 128  # Begleit-Noten werden mit +128 markiert und leiser gespielt
+const ACC2 := 256  # Update 46: Aufschlag beim Akkord (nur hohe Saiten, noch leiser)
 const MAJOR := [0, 2, 4, 5, 7, 9, 11]
 ## Stufen der Dur-Tonleiter, die Fritz als Akkord greift: I, ii, iii, IV, V, vi
 const DEGREES := [[0, 4, 7], [2, 5, 9], [4, 7, 11], [5, 9, 0], [7, 11, 2], [9, 0, 4]]
@@ -161,17 +262,25 @@ static func harmonize(data: PackedInt32Array) -> PackedInt32Array:
 	return res
 
 
-## Bass auf 1, Akkord-Anschlag (von unten nach oben, wie mit dem Daumen) auf 1 und in der Mitte des Takts
+## Update 46: Akkorde wie auf einer echten Gitarre: Griff mit 5 Saiten (Grundton E2..D#3, Quinte, Oktave, Terz,
+## Quinte) und Schlagmuster pro Takt "Ab - Ab Auf - Auf Ab Auf". Abschlag von tief nach hoch ueber alle Saiten,
+## Aufschlag von hoch nach tief nur ueber die drei hohen Saiten.
+const STRUM := [1, 0, 1, 2, 0, 2, 1, 2]  # Achtel: 0 Pause, 1 Abschlag, 2 Aufschlag
+
+
 static func _strum(out: PackedInt32Array, key: int, chord: Array, t: int, bar: int) -> void:
-	var root: int = 48 + (key + chord[0]) % 12  # C3..B3
-	out.append_array([ACC + root - 12 if root >= 52 else ACC + root, t, bar / 2])
-	for half in 2:
-		var t0 := t + half * bar / 2
-		var k := 0
-		for pc in chord:
-			var nn: int = 55 + ((key + pc - 55) % 12 + 12) % 12  # Akkordtoene in G3..F#4
-			out.append_array([ACC + nn, t0 + 18 * k + 6, bar / 2])
-			k += 1
+	var r: int = 40 + ((key + chord[0] - 40) % 12 + 12) % 12
+	var third: int = (int(chord[1]) - int(chord[0]) + 12) % 12
+	var shape := [r, r + 7, r + 12, r + 12 + third, r + 19]
+	var e8 := bar / 8
+	for k in 8:
+		var t0 := t + k * e8
+		if STRUM[k] == 1:
+			for i in shape.size():
+				out.append_array([ACC + shape[i], t0 + 12 * i, e8 * 2])
+		elif STRUM[k] == 2:
+			for i in 3:
+				out.append_array([ACC2 + shape[4 - i], t0 + 10 * i, e8])
 
 
 static func _mono(data: PackedInt32Array) -> bool:
@@ -226,6 +335,7 @@ func stop() -> void:
 
 
 func _process(_delta: float) -> void:
+	_warm_tick()
 	if not playing:
 		return
 	var now := Time.get_ticks_msec() - start_ms
@@ -531,3 +641,9 @@ func radio_stop() -> void:
 	if radio:
 		radio.stop()
 	radio_file = ""
+
+
+func _exit_tree() -> void:
+	if _warm_task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_warm_task)
+		_warm_task = -1
