@@ -5082,11 +5082,10 @@ func _interact_target() -> Array:
 	var ht: Array = laster.target(local_player.global_position) if laster else []  # Update 106: Holzlaster fahren
 	if not ht.is_empty():
 		return ht
-	ht = hmarkt.trage_target(local_player.global_position) if hmarkt else []  # Update 96: Helfer tragen
 	var bf120: Array = berufe.target(local_player.global_position) if berufe else []  # Update 120: Berufs-Tafel, Expeditions-Tor, Logbuch
 	if not bf120.is_empty():
 		return bf120
-	var ht: Array = hmarkt.trage_target(local_player.global_position) if hmarkt else []  # Update 96: Helfer tragen
+	ht = hmarkt.trage_target(local_player.global_position) if hmarkt else []  # Update 96: Helfer tragen
 	if not ht.is_empty():
 		return ht
 	var h2: Array = holz2.target(local_player.global_position) if holz2 else []  # Update 92: Schubkarre, Turm, Riesenstamm
