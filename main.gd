@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 91  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 92  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -288,6 +288,7 @@ var uiw: Node  # Update 75: ui_werte.gd (Rucksack mit Mengen-Verkauf, neues Wert
 var campwege: Node  # Update 83: campwege.gd (Pflaster-Platz, Wege zu allen Stationen, Laternen)
 var schau: Node  # Update 82: schaufenster.gd (naechstes Angebot schwebt ueber jedem Laden)
 var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zeremonie, Glueckskarten)
+var holz2: Node  # Update 92: holz2.gd (Staemme kicken, Wackel-Turm, Riesenstaemme, Namen ritzen, Schubkarre)
 var welt3: Node  # Update 91: welt3.gd (Wetterfahne, Boeen, Laub, Schlamm, Baumkisten, Wurzelstoecke)
 var kunden: Node  # Update 90: kunden.gd (Stammkunden laufen als Figuren ins Camp)
 var sbau: Node  # Update 88: saegebau.gd (Kettensaege selbst zusammenbauen und anwerfen)
@@ -1080,6 +1081,10 @@ func _build_world() -> void:
 	wz2.name = "Wz2"
 	wz2.main = self
 	add_child(wz2)
+	holz2 = preload("res://holz2.gd").new()
+	holz2.name = "Holz2"
+	holz2.main = self
+	add_child(holz2)
 	welt3 = preload("res://welt3.gd").new()
 	welt3.name = "Welt3"
 	welt3.main = self
@@ -1163,6 +1168,7 @@ func _build_world() -> void:
 	schrank.bauen()
 	sbau.bauen()
 	welt3.bauen()
+	holz2.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -2363,6 +2369,8 @@ func _build_sfx() -> void:
 		sbau.klaenge(rate)
 	if welt3:
 		welt3.klaenge(rate)
+	if holz2:
+		holz2.klaenge(rate)
 	var ki := PackedFloat32Array()  # Update 40: Affen-Kichern "hihihi"
 	ki.resize(int(rate * 0.75))
 	for i in ki.size():
@@ -4664,6 +4672,11 @@ func _update_goal() -> void:
 			"Tipp: Wer den Mega-Baum fällt, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden.",
 			"Tipp: Am Tierhaus im Camp suchst du dir einen Begleiter aus: Katze (mehr Geld), Kapi (schneller) oder Eule (nachts stärker).",
 			"Tipp: Dein Begleiter läuft links neben dir. Zum Streicheln schau zu ihm runter und drück [E].",
+			"Tipp: Am Karren-Stand beim Holzlager steht deine Schubkarre. Schieb sie durch den Wald, Stämme hüpfen von selbst rein. Aber nicht zu schnell um die Kurven!",
+			"Tipp: Der Wackel-Turm neben der Mühle: jeder Stamm drauf gibt +5 % beim Verkauf. Ab 10 Stämmen kann er umkippen. Wie hoch traust du dich?",
+			"Tipp: Dicke Bäume lassen manchmal einen Riesenstamm fallen. Allein schleppst du ihn langsam, zu zweit geht es schnell und gibt 25 % mehr.",
+			"Tipp: Schau einen Baum an und drück [E]: du ritzt deinen Namen in die Rinde. Wer den Baum fällt, kriegt doppeltes Holzgeld.",
+			"Tipp: Rucksack voll? Lauf gegen Stämme am Boden und kick sie weg!",
 			"Tipp: Füttere und streichle deinen Begleiter, sonst wird er hungrig. Lieblingsessen zählt doppelt für die Freundschaft!",
 			"Psst... nachts leuchten Glühwürmchen-Schwärme ums Camp. Fang sie ins Glas: jedes Glas am Lagerfeuer gibt nachts +1 % Geld.",
 			"Tipp: Begrüß alle Tiere im Camp (Katze, Pfau, Frosch, Eule, Ameisen, deinen Begleiter) und werde Tierfreund: +3 % Geld für immer.",
@@ -4756,6 +4769,9 @@ func _interact_target() -> Array:
 	var ts := int(cfg.get("tut", 0))
 	if lumi_near() and ts < TUT.size() and TUT[ts][2] == "wait":  # Update 75: Lumi wartet auf [E]
 		return ["lumi"]
+	var h2: Array = holz2.target(local_player.global_position) if holz2 else []  # Update 92: Schubkarre, Turm, Riesenstamm
+	if not h2.is_empty():
+		return h2
 	var dt: Array = dorf.target(local_player.global_position) if dorf else []  # Update 73
 	if not dt.is_empty():
 		return dt
@@ -4863,6 +4879,9 @@ func _interact_target() -> Array:
 	it = leben.target(pp) if leben else []
 	if not it.is_empty():
 		return it
+	it = holz2.ritz_target(local_player.global_position) if holz2 else []  # Update 92: Namen ritzen (ganz zuletzt)
+	if not it.is_empty():
+		return it
 	it = freunde.target(pp) if freunde else []  # Update 63: Geschenke-Baum, Freunde rausziehen/schubsen
 	if it.is_empty() and lumi_near():  # Update 75: sonst ist nichts da -> mit Lumi reden
 		return ["lumi"]
@@ -4961,6 +4980,8 @@ func _interact_prompt() -> String:
 			return kunden.prompt(t)
 		"stumpf":
 			return welt3.prompt(t)
+		"h2":
+			return holz2.prompt(t)
 		"wz2":
 			return wz2.prompt(t)
 		"lumi":
@@ -5064,6 +5085,8 @@ func _interact() -> void:
 			kunden.use(t)
 		"stumpf":
 			welt3.use(t)
+		"h2":
+			holz2.use(t)
 		"wz2":
 			wz2.use(t)
 		"lumi":
@@ -5100,7 +5123,7 @@ func _local_auto(delta: float) -> void:
 			var d: Dictionary = drops[id]
 			var dd: float = d.node.global_position.distance_to(pp)
 			if dd < magnet_r():
-				if d.type == "holz" and carry.get(me, 0) >= bag_cap():
+				if d.type == "holz" and (carry.get(me, 0) >= bag_cap() or (holz2 and holz2.schiebe_ich())):  # Update 92: Holz kommt in die Schubkarre
 					continue
 				if dd > 2.0:  # Magnet: Holz fliegt erst zu dir
 					d.node.global_position = d.node.global_position.lerp(pp + Vector3(0, 0.8, 0), 0.35)
@@ -5235,6 +5258,7 @@ func _host(load_save: bool) -> void:
 	_clear_koenig()
 	_clear_floss()
 	_clear_mine()
+	holz2.start_host.call_deferred()
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
 	upnp_status = "Router: versuche Port %d zu öffnen..." % PORT
 	upnp_thread = Thread.new()
@@ -5349,6 +5373,8 @@ func _on_peer_connected(id: int) -> void:
 		zs.append(clampi(int(drop_zone.get(did, 0)), 0, 255))
 	sync_drops.rpc_id(id, ids, pos, types, zs)
 	sync_carry.rpc_id(id, carry, carry_val)
+	if holz2:
+		holz2.sync_neu(id)
 	sync_time.rpc_id(id, day_time)
 	sync_stats.rpc_id(id, stats)
 	var tr := PackedByteArray()
@@ -5611,7 +5637,10 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 			squash_player.rpc(pl.peer_id)
 			notify.rpc("%s wurde vom Baum plattgemacht!" % pl.player_name)
 	_domino(idx, dir, chopper, depth)
-	var val := tree_value(idx)
+	var val: float = tree_value(idx) * (holz2.ritz_mult(idx) if holz2 else 1.0)  # Update 92: Namensbaum = doppelt
+	if holz2:
+		holz2.ritz_gefaellt(idx, chopper)
+		holz2.nach_fall(idx, dir, tree_value(idx))
 	var n: int = SIZE_WOOD[t_size[idx]]
 	if randf() < 0.04 * u("doppelt"):
 		n += 1
@@ -5688,6 +5717,8 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	_remove_body(idx)
 	if welt3:
 		welt3.baum_faellt(idx)
+	if holz2:
+		holz2.baum_faellt(idx)
 	_set_tree_visual(idx)
 	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
 		tut_flags["felled"] = true
@@ -6039,7 +6070,7 @@ func req_sell() -> void:
 	var raw := 0.0
 	for l in carry_list.get(sender, []):
 		raw += float(l[1]) * market_f(int(l[0]))
-	var earned: float = raw * mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender)
+	var earned: float = raw * sell_mult(sender)
 	_stat(sender, "geld", earned)  # Update 63: Statistik
 	money += earned
 	_record("verkauf", earned, sender)
@@ -6058,6 +6089,11 @@ func req_sell() -> void:
 		sold_fx.rpc_id(sender, earned)
 	_send_team(0, "%s hat %d Holz verkauft: +%s Geld" % [p.player_name, n, fmt(earned)])
 	saw_fx.rpc(mini(n, 8))
+
+
+## Alle Verkaufs-Boni eines Spielers (Muehle, Talente, Buffs, Axt, Begleiter). Auch fuer Schubkarre/Turm/Riesenstamm (Update 92).
+func sell_mult(sender: int) -> float:
+	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -9090,6 +9126,49 @@ func _selftest() -> void:
 		tool_level = tl88
 		prog.erase("saege")
 		_player(1).position = sp88
+		# Update 92: Wackel-Turm, Schubkarre, Riesenstamm, Namen ritzen (Host-Logik)
+		var m92 := money
+		_player(1).position = holz2.turm_pos() + Vector3(1.5, 0.5, 0)
+		_set_carry_list(1, [[1, 10.0], [1, 10.0], [1, 10.0]])
+		holz2.req_turm_auf()
+		holz2.req_turm_auf()
+		if prog.get("turm", []).size() != 2 or carry_list.get(1, []).size() != 1:
+			fails.append("turm-auf %d" % prog.get("turm", []).size())
+		holz2.req_turm_verkauf()
+		if not prog.get("turm", [0]).is_empty() or money <= m92:
+			fails.append("turm-verkauf")
+		_set_carry_list(1, [])
+		holz2._host_karren()
+		if not holz2.karren.has(1):
+			fails.append("karre-da")
+		else:
+			_player(1).position = holz2.karren[1].pos + Vector3(0, 0.5, 1.0)
+			holz2.req_karre(true)
+			_server_spawn_drop(_player(1).position + holz2._fwd(_player(1)) * 1.45, "holz", 10.0, 1)
+			var did: int = next_drop_id - 1
+			holz2.req_karre_lade(did)
+			if holz2.karre_liste.get(1, []).size() != 1 or drops.has(did):
+				fails.append("karre-lade")
+			holz2.riese_neu(777, _player(1).position + holz2._fwd(_player(1)) * 2.5, 0.0, 1, 50.0)
+			holz2.req_karre_riese(777)
+			if int(holz2.karren[1].riese) != 777:
+				fails.append("karre-riese")
+			_player(1).position = station_pos.muehle + Vector3(3, 0.5, -6)
+			var m92b := money
+			holz2.req_karre_verkauf()
+			if money <= m92b or not holz2.karre_liste.get(1, [1]).is_empty() or holz2.riesen.has(777):
+				fails.append("karre-verkauf")
+			holz2.req_karre(false)
+		var ri := -1
+		for k in t_pos.size():
+			if t_zone[k] == 1 and t_state[k] == 0:
+				ri = k
+				break
+		_player(1).position = tree_pos(ri) + Vector3(tree_r(ri) + 1.0, 0.5, 0)
+		holz2.req_ritzen(ri, 0.0)
+		if not prog.get("ritz", {}).has(str(ri)) or holz2.ritz_mult(ri) != 2.0:
+			fails.append("ritzen")
+		_player(1).position = sp88
 		money = 1000
 		money = zone_price(unlocked_zone + 1) + 10.0
 		req_buy("zone")
@@ -9887,6 +9966,69 @@ func _shot() -> void:
 			local_player.yaw = v[2]
 			local_player.pitch = v[3]
 			build_all_near(local_player.position)
+	for ar in args:  # Update 92: Kontrollbild Holz-Kleinkram: --u92=turm|karre|riese|ritz
+		if ar.begins_with("--u92=") and local_player and holz2:
+			var was := ar.substr(6)
+			await get_tree().create_timer(0.6).timeout
+			var tp: Vector3 = holz2.turm_pos()
+			if was == "turm":
+				var t := []
+				for i in 15:
+					t.append([1 + i % 4, 10.0])
+				prog.turm = t
+				prog.turm_rek = 23
+				prog.turm_rek_von = "Adrian"
+				holz2._turm_senden()
+				local_player.position = tp + Vector3(-2.0, 1.0, -8.0)
+				local_player.yaw = atan2(2.0, 8.0) + PI
+				local_player.pitch = 0.15
+				if not local_player.first_person:
+					local_player.toggle_view()
+			elif was == "karre":
+				local_player.position = holz2.stand_pos() + Vector3(0, 1.0, 3.0)
+				local_player.yaw = 0.0
+				await get_tree().create_timer(0.5).timeout
+				holz2.karre_liste[1] = [[1, 10.0], [2, 10.0], [3, 10.0], [1, 10.0], [4, 10.0], [2, 10.0]]
+				holz2.karren[1].push = true
+				holz2._karre_senden(1)
+				local_player.yaw = PI * 0.75
+				local_player.pitch = -0.35
+			elif was == "karre2":
+				local_player.position = holz2.stand_pos() + Vector3(-3.5, 1.0, 3.5)
+				await get_tree().create_timer(0.5).timeout
+				holz2.karre_liste[1] = [[1, 10.0], [2, 10.0], [3, 10.0], [1, 10.0], [4, 10.0], [2, 10.0]]
+				holz2._karre_senden(1)
+				var kp: Vector3 = holz2.karren[1].pos
+				var zu: Vector3 = kp - _flat(local_player.position)
+				local_player.yaw = atan2(-zu.x, -zu.z)
+				local_player.pitch = -0.3
+				if not local_player.first_person:
+					local_player.toggle_view()
+			elif was == "riese" or was == "zwei":
+				var rp: Vector3 = local_player.global_position + Vector3(0, 0, -4)
+				holz2.riese_neu.rpc(1, rp, PI * 0.5, 3, 500.0)
+				if was == "riese":
+					holz2.req_anpacken(1)
+				local_player.yaw = 0.5
+				local_player.pitch = -0.3
+			elif was == "ritz":
+				var ids: Array = []
+				for k in t_pos.size():
+					if t_zone[k] == 1 and t_state[k] == 0 and tree_pos(k).distance_to(_flat(FIRE_POS)) > 45.0:
+						ids.append(k)
+						break
+				if not ids.is_empty():
+					var i: int = ids[0]
+					var d: Vector3 = (Vector3(0, 0, 1)).normalized()
+					local_player.position = tree_pos(i) + d * (tree_r(i) + 1.6) + Vector3(0.5, 1.0, 0)
+					holz2.req_ritzen(i, 0.0)
+					local_player.yaw = 0.25
+					local_player.pitch = -0.1
+					if not local_player.first_person:
+						local_player.toggle_view()
+					holz2._messer_fx(i, 0.0)
+					get_tree().create_timer(1.5).timeout.connect(func(): print("U92 ritz lbl=", holz2.ritz_lbl.size(), " tree=", tree_pos(i), " r=", tree_r(i), " pl=", local_player.global_position, " lbl=", holz2.ritz_lbl[i].global_position if holz2.ritz_lbl.has(i) else Vector3.ZERO))
+			print("U92 ", was)
 	for ar in args:  # Update 91: Kontrollbild Runen-Axt: --u91rune=werkzeugmodell,ladung
 		if ar.begins_with("--u91rune=") and local_player:
 			var v := ar.substr(10).split_floats(",")
@@ -13499,6 +13641,7 @@ const TUT := [
 	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und südlich vom Camp wartet die Glücks-Halle mit Automaten!", "", "wait"],
 	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Wenn die Band spielt, leuchtet vorne an der Bühne ein Platz: draufstellen, [E] und mit [Linksklick] mitspielen!", "", "wait"],
 	["Das Camp hat vier Viertel mit Holztoren: Wohnviertel, Handelsplatz, Handwerker-Gasse und Spielwiese.  Im Wohnviertel steht dein Kleiderschrank.  Drück dort [E]: Hut, Handschuhe, Tattoo, Gangart und Bart, du siehst dich dabei von vorn.  Später hängen an der Werkzeug-Wand bei der Schmiede die Spitzhacke und die Zwei-Mann-Säge.", "", "wait"],
+	["Beim Holzlager steht am Karren-Stand deine Schubkarre: [E] und schieben, Stämme hüpfen von selbst rein, an der Mühle auskippen.  Neben der Mühle wackelt der Turm: jeder Stamm drauf gibt mehr Geld, aber er kann umkippen!  Und mit [E] an einem Baum ritzt du deinen Namen in die Rinde.", "", "wait"],
 	["Bauen mit [B]: Du hast den Hammer in der Hand.  Zeig auf eine Plattform oder Wand, dann baust du oben weiter.  Bau dir ein eigenes Zelt und drück dort [E]!", "", "wait"],
 	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
 ]

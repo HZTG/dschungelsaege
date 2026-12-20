@@ -817,6 +817,8 @@ func _local_move(delta: float) -> void:
 		speed *= main.tiere.speed_mult(player_name)  # Update 62: Kapi-Begleiter
 	if main.welt3 and is_local():
 		speed *= main.welt3.speed_mult()  # Update 91: Schlamm bremst
+	if main.holz2 and is_local():
+		speed *= main.holz2.speed_mult()  # Update 92: Schubkarre / Riesenstamm
 	velocity.x = dir.x * speed + push.x
 	velocity.z = dir.z * speed + push.z
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
