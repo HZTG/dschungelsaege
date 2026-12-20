@@ -2081,6 +2081,7 @@ func _build_sfx() -> void:
 		bph += TAU * (150.0 + 120.0 * exp(-t * 30.0)) / rate
 		bg[i] = (sin(bph) + randf_range(-0.15, 0.15) * exp(-t * 60.0)) * exp(-t * 16.0) * 0.6
 	sfx["bongo"] = _wav(bg, rate)
+	_build_sfx_percussion(rate)
 	_build_sfx_band(rate)
 	var pl := PackedFloat32Array()  # Gitarren-Zupfer fuer das Faultier
 	pl.resize(int(rate * 0.9))
@@ -16408,6 +16409,11 @@ func _wappen_visual() -> void:
 
 ## Update 45: Bongo spielt jetzt im Takt (_band_groove), hier spielen Floete und Gesang die Melodie mit
 func _on_juke_note(n: int) -> void:
+	if n >= juke.ACC and n < juke.ACC2:  # Update 53: Grundton des Akkords merken (erster = tiefster Ton des Anschlags)
+		var nm := Time.get_ticks_msec()
+		if nm - int(band_t.chord_ms) > 60:
+			band_t.root = (n % juke.ACC) % 12
+		band_t.chord_ms = nm
 	if n >= juke.ACC or not _band_near() or band_pause():
 		return
 	var now := Time.get_ticks_msec()
@@ -16459,7 +16465,7 @@ func _band_anim(delta: float) -> void:
 
 const BAND2 := {"tukan": Vector3(5.6, 0, 2.4), "frosch": Vector3(7.6, 0, 0.9), "rosi": Vector3(4.2, 0, 4.4)}  # zum Lagerfeuer
 const BAND_HEAR := 60.0
-var band_t := {"step": -1, "mel": 0, "flute": 0.0, "sing": 0.0, "shake": 0.0, "beat_last": 0, "avg": 0.0, "hand": 0, "heard": 0.0, "tip": false}
+var band_t := {"step": -1, "mel": 0, "flute": 0.0, "sing": 0.0, "shake": 0.0, "beat_last": 0, "avg": 0.0, "hand": 0, "heard": 0.0, "tip": false, "root": 0, "chord_ms": 0}
 var band_pl := {}  # Mitglied -> [AudioStreamPlayer3D, ...]
 
 
@@ -16590,11 +16596,8 @@ func _band_groove() -> void:
 		if step == int(band_t.step):
 			return
 		band_t.step = step
+		_bongo_step(step)
 		var s := step % 8
-		if s == 0 or s == 4:
-			_bongo(0, -7.0)  # tief auf 1 und 3
-		elif s == 3 or s == 6 or s == 7:
-			_bongo(1, -11.0 if s == 7 else -8.5)  # hoch dazwischen
 		_band_play("frosch", "rassel", 1.0 if s % 2 == 0 else 1.2, -17.0 if s % 2 == 0 else -13.0)
 		band_t.shake = 0.12
 		_band_listen()
@@ -16605,7 +16608,10 @@ func _band_groove() -> void:
 		if e > float(band_t.avg) * 1.35 and e > 0.001 and nowm - int(band_t.beat_last) > 230:
 			band_t.beat_last = nowm
 			band_t.hand = 1 - int(band_t.hand)
-			_bongo(int(band_t.hand), -8.0)
+			var pent := [0, 3, 5, 7, 10, 12]
+			_bongo_tone(int(band_t.hand), pent[randi() % pent.size()], -8.0)
+			if randf() < 0.25:
+				_perc("holzblock", pent[randi() % pent.size()] + 12, -15.0)
 			_band_play("frosch", "rassel", 1.1, -14.0)
 			band_t.shake = 0.12
 		_band_listen()
@@ -18455,3 +18461,91 @@ func _geheim_deko_tick() -> void:
 	for k in bu.size():
 		bu[k].emission_energy_multiplier = 1.0 + 1.5 * (0.5 + 0.5 * sin(t * 3.0 + k * 0.9))
 	geheim_deko.neon.modulate.a = 0.75 + 0.25 * (1.0 if fmod(t, 7.0) > 0.25 else 0.2)
+
+
+# ---------------------------------------------------------------- Update 53 (Adrian: "der affe soll vieleicht auch mehr toene spielen")
+# Bongo hat jetzt ein ganzes Set: tiefe Conga, zwei Bongos, Slap, Holzblock und Becken. Die Trommeln sind auf den
+# Grundton des Akkords gestimmt, den Fritz gerade spielt (Quinte, Oktave), und alle 4 Takte gibt es ein Fill.
+
+func _build_sfx_percussion(rate: int) -> void:
+	var cg := PackedFloat32Array()  # tiefe Conga
+	cg.resize(int(rate * 0.4))
+	var ph := 0.0
+	for i in cg.size():
+		var t := float(i) / rate
+		ph += TAU * (96.0 + 70.0 * exp(-t * 25.0)) / rate
+		cg[i] = (sin(ph) + 0.3 * sin(ph * 2.02) * exp(-t * 20.0) + randf_range(-0.2, 0.2) * exp(-t * 70.0)) * exp(-t * 8.0) * 0.6
+	sfx["conga"] = _wav(cg, rate)
+	var sl := PackedFloat32Array()  # Slap: knallig, viel Rauschen
+	sl.resize(int(rate * 0.12))
+	var last := 0.0
+	for i in sl.size():
+		var t := float(i) / rate
+		var nz := randf_range(-1.0, 1.0)
+		var hp := nz - last
+		last = nz
+		sl[i] = (hp * 0.5 * exp(-t * 55.0) + sin(TAU * 420.0 * t) * exp(-t * 40.0) * 0.6) * 0.7
+	sfx["slap"] = _wav(sl, rate)
+	sfx["holzblock"] = _wav(_synth_knock(rate, [880.0, 2310.0], 0.15, 0.15), rate)
+	var bk := PackedFloat32Array()  # Becken: helles Rauschen, langes Ausklingen
+	bk.resize(int(rate * 1.8))
+	last = 0.0
+	for i in bk.size():
+		var t := float(i) / rate
+		var nz := randf_range(-1.0, 1.0)
+		var hp := nz - last
+		last = nz
+		bk[i] = (hp * 0.6 + sin(TAU * 3150.0 * t) * 0.08 + sin(TAU * 4720.0 * t) * 0.05) * exp(-t * 2.6) * (1.0 - exp(-t * 400.0)) * 0.35
+	sfx["becken"] = _wav(bk, rate)
+
+
+## Ton relativ zum Akkord-Grundton -> pitch_scale fuer ein Sample mit Grundfrequenz base
+func _drum_pitch(semi: int, base: float) -> float:
+	var f := 130.81 * pow(2.0, (int(band_t.root) + semi) / 12.0)  # Grundton in der Oktave ab C3
+	return clampf(f / base, 0.5, 3.2)
+
+
+func _bongo_tone(hand: int, semi: int, vol: float) -> void:
+	drum_hand = hand
+	drum_hit[hand] = 0.14
+	play_sfx("bongo", DRUM_POS + Vector3(0, 0.8, 0), vol, _drum_pitch(semi, 150.0) / randf_range(0.97, 1.03))
+
+
+func _perc(k: String, semi: int, vol: float) -> void:
+	var base := {"conga": 96.0, "holzblock": 880.0 / 4.0}
+	play_sfx(k, DRUM_POS + Vector3(0, 0.8, 0), vol, _drum_pitch(semi, base[k]) if base.has(k) else randf_range(0.95, 1.05))
+
+
+func _bongo_step(step: int) -> void:
+	var s := step % 8
+	var bar := step / 8
+	if bar % 4 == 3 and s >= 4:  # Fill: Oktave, Quinte, Terz, Grundton
+		_bongo_tone(s % 2, [12, 7, 4, 0][s - 4], -8.0 + (s - 4) * 0.5)
+		if s == 7:
+			_perc("slap", 0, -11.0)
+		return
+	match s:
+		0:
+			_perc("conga", -12, -6.0)
+			drum_hit[0] = 0.14
+			if bar % 4 == 0:
+				_perc("becken", 0, -16.0)
+		1:
+			if randf() < 0.3:
+				_bongo_tone(1, 12, -15.0)
+		2:
+			_perc("holzblock", 12 if bar % 2 == 0 else 19, -15.0)
+		3:
+			_bongo_tone(1, 7, -9.0)
+		4:
+			_bongo_tone(0, 0, -7.5)
+		5:
+			if bar % 2 == 1:
+				_perc("slap", 0, -12.0)
+				drum_hit[1] = 0.14
+			elif randf() < 0.4:
+				_bongo_tone(1, 7, -14.0)
+		6:
+			_bongo_tone(1, 12, -9.0)
+		7:
+			_bongo_tone(1, [7, 10, 12, 5][bar % 4], -12.0)
