@@ -283,6 +283,7 @@ var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
+var look: Node  # Update 69: look.gd (Huete, Handschuhe, Tattoos, Gangarten, Bart, Essen)
 var feste: Node  # Update 68: feste.gd (Haendler, Feiertage, Axtwerfen, Schnitzen, Boerse)
 var minen2: Node  # Update 67: minen2.gd (Lore, Bruni, Fiete, Grotte, Felsspalten, Bambus)
 var welt2: Node  # Update 66: welt2.gd (Schoenere Welt)
@@ -958,6 +959,10 @@ func _build_world() -> void:
 	geschichten.name = "Geschichten"
 	geschichten.main = self
 	add_child(geschichten)
+	look = preload("res://look.gd").new()
+	look.name = "Look"
+	look.main = self
+	add_child(look)
 	feste = preload("res://feste.gd").new()
 	feste.name = "Feste"
 	feste.main = self
@@ -3959,6 +3964,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "sterne":
 		geschichten.fill_sterne()
 		return
+	if overlay_kind == "look":
+		look.fill()
+		return
 	if overlay_kind == "haendler":
 		feste.fill_haendler()
 		return
@@ -4365,7 +4373,9 @@ func _update_goal() -> void:
 			"Psst... hinter den Wasserfällen in der Mine liegt eine Grotte mit Schatztruhe. Und auf manchen Lichtungen gibt es enge Felsspalten...",
 			"Tipp: Auf dem Festplatz (südöstlich vom Camp) gibt es Axtwerfen, eine Schnitzbank und die Holz-Börse.",
 			"Tipp: Manchmal kommt Händler Mo vorbei (lila im Kompass). Er hat seltene Sachen, aber nur 4 Minuten!",
-			"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld."]
+			"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld.",
+			"Tipp: Im Pausenmenü (Esc) unter \"Mein Look\" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.",
+			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!"]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -8390,6 +8400,7 @@ func _fill_settings() -> void:
 	overlay_title.text = "EINSTELLUNGEN"
 	if in_game and menues:
 		menues.figur(overlay_body)  # Update 65: deine Figur im Pausenmenue
+		_btn(overlay_body, "Mein Look: Huete, Handschuhe, Tattoos, Gangart, Bart", true, func(): open_overlay("look"))  # Update 69
 	var tabs := TabContainer.new()
 	tabs.custom_minimum_size = Vector2(760, 380)
 	overlay_body.add_child(tabs)
@@ -9087,6 +9098,11 @@ func _selftest() -> void:
 		minen2.req_spalt(0)
 		if unlocked_zone >= 3 and prog.get("spalten", []).size() != sp67 + 1 and not 0 in prog.get("spalten", []):
 			w6f.append("spalt")
+		# Update 69: Look setzen, ungueltigen Hut ablehnen
+		look.req_look("gang", 2)
+		look.req_look("hut", 999)
+		if int(look.data(_pname(1)).get("gang", 0)) != 2 or look.data(_pname(1)).has("hut"):
+			w6f.append("look")
 		# Update 68: Axtwurf-Belohnung, Figur, Haendler-Kauf
 		var m68 := money
 		feste.req_wurf(100)
@@ -9307,6 +9323,9 @@ func _shot() -> void:
 			local_player.yaw = 0.0
 			local_player.pitch = -0.1
 			build_all_near(local_player.position)
+		if a2 == "--u69look":
+			prog["look"] = {_pname(1): {"hut": 1, "hand": 0, "tat": "Anker", "gurt": 2, "gang": 0}}
+			prog["bart"] = {_pname(1): 400}
 		if a2.begins_with("--fest="):  # Update 68: Feiertag erzwingen
 			set_meta("fest_test", a2.substr(7))
 		if a2 == "--u68haendler":
@@ -11754,6 +11773,8 @@ func _hotbar_input(event: InputEvent) -> bool:
 				return true
 			req_item.rpc_id(1, it, "use")
 			play_sfx("pop", null, -2.0, 0.7)
+			if look and it != "gold":
+				look.essen(it)  # Update 69: mit den Haenden essen
 			if local_player:
 				float_text(local_player.global_position + Vector3(0, 2.4, 0), "Mampf! " + ITEMS[it].name, ITEMS[it].color)
 			var pc: Control = hotbar_slots[i].panel
@@ -14787,7 +14808,7 @@ func meteor_fx(pos: Vector3, dur := 2.2) -> void:
 # ---------------------------------------------------------------- v27 Zusammen spielen
 
 const EMOTES := [["Hallo!", "wink"], ["Juhu!", "jump"], ["Haha!", "lach"], ["Hierher!", "zeig"], ["Danke!", "wink"], ["GG!", "jump"],
-	["Tanzen!", "tanz"], ["Luftgitarre!", "gitarre"], ["Polka!", "polka"]]  # Update 41: Tanz-Emotes
+	["Tanzen!", "tanz"], ["Luftgitarre!", "gitarre"], ["Polka!", "polka"], ["Jubel-Pose!", "jubel"]]  # Update 69  # Update 41: Tanz-Emotes
 const DANCES := ["tanz", "gitarre", "polka"]
 const ERFOLGE := [
 	["baum1", "Erster Baum", "Faellt euren ersten Baum."],
@@ -14938,10 +14959,21 @@ func _draw_map(mv: Control) -> void:
 	for k in 96:
 		ext = maxf(ext, _eucl_c(_at_q(TAU * k / 96.0, ZR[MAX_ZONE])))
 	var s := (minf(mv.size.x, mv.size.y) * 0.5 - 8.0) / ext
+	var paper := PackedVector2Array()  # Update 69: Karte als altes Papier mit Knicken und Kaffeeflecken
+	for k in 48:
+		var a := TAU * k / 48.0
+		var rr := Vector2(cos(a), sin(a))
+		var q := Vector2(signf(rr.x) * minf(1.0, absf(rr.x) * 1.6), signf(rr.y) * minf(1.0, absf(rr.y) * 1.6))
+		paper.append(c + q * (mv.size * 0.5 - Vector2(2, 2)) * (0.985 + 0.015 * sin(k * 7.3)))
+	mv.draw_colored_polygon(paper, Color(0.88, 0.8, 0.62))
+	mv.draw_line(Vector2(c.x, 4), Vector2(c.x, mv.size.y - 4), Color(0.7, 0.6, 0.42, 0.5), 2.0)
+	mv.draw_line(Vector2(4, c.y), Vector2(mv.size.x - 4, c.y), Color(0.7, 0.6, 0.42, 0.5), 2.0)
+	mv.draw_arc(Vector2(mv.size.x * 0.85, mv.size.y * 0.2), 34.0, 0.0, TAU, 32, Color(0.55, 0.38, 0.2, 0.25), 5.0)
+	mv.draw_circle(Vector2(mv.size.x * 0.12, mv.size.y * 0.8), 20.0, Color(0.55, 0.38, 0.2, 0.12))
 	for i in range(MAX_ZONE, 0, -1):  # Update 50: krumme Zonen als Flaechen
-		var col: Color = ZONES[i].leaf.darkened(0.25)
+		var col: Color = ZONES[i].leaf.darkened(0.25).lerp(Color(0.78, 0.68, 0.48), 0.3)
 		if i > unlocked_zone:
-			col = col.darkened(0.7)
+			col = ZONES[i].leaf.lerp(Color(0.62, 0.53, 0.38), 0.8).darkened(0.05 * (i % 2))
 		var poly := PackedVector2Array()
 		for k in 128:
 			var wp := _at_q(TAU * k / 128.0, float(ZR[i]))

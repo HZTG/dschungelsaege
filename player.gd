@@ -573,6 +573,8 @@ func _update_visuals(delta: float) -> void:
 				leg_r.rotation.x = maxf(0.0, -q) * 1.2
 				arm_l.rotation.x = 0.8 + q * 0.5
 	var carrying: bool = int(main.carry.get(peer_id, 0)) > 0
+	if main.look:
+		main.look.gang(self, moved, delta)  # Update 69: Gangart, Jubel-Pose, Essen, Karte
 	if stuck:
 		arm_r.rotation.x = 1.25 + sin(Time.get_ticks_msec() * 0.04) * 0.04  # zerrt an der Axt
 	elif chopping:

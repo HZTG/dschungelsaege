@@ -1,0 +1,401 @@
+extends Node
+## Update 69: Haende & Look. Huete-Sammlung, Handschuhe, Tattoos, Guertel-Farbe, Gangarten, Jubel-Pose,
+## Bart waechst mit der Spielzeit, Essen mit den Haenden, Karte als Papier in der Hand, Muenzen zaehlen.
+
+var main: Node
+var headless := false
+
+const GLB := "res://models/look.glb"  # art/look.py
+const HUETE := ["Zylinder", "Cowboyhut", "Piratenhut", "Kochmuetze", "Bananenhut", "Pilzhut", "Wikingerhelm", "Strohhut", "Propellermuetze", "Partyhut", "Blumenkranz"]
+const HAND := [["Lederhandschuhe", Color(0.55, 0.35, 0.18), 1], ["Arbeitshandschuhe", Color(0.95, 0.8, 0.2), 5], ["Faeustlinge", Color(0.85, 0.2, 0.2), 9], ["Goldhandschuhe", Color(1.0, 0.78, 0.25), 18]]
+const GURT := [["Braun", Color(0.38, 0.2, 0.08)], ["Rot", Color(0.75, 0.15, 0.12)], ["Blau", Color(0.2, 0.35, 0.75)], ["Gruen", Color(0.2, 0.55, 0.25)], ["Schwarz", Color(0.08, 0.08, 0.1)]]
+const GANG := ["Normal", "Stolz", "Huepfend", "Schleichend", "Watschelnd"]
+const BART_MIN := [60, 180, 360]  # Minuten Spielzeit bis Bartstufe 1/2/3
+const TATTOOS := {
+	"Herz": ["..........", ".XX...XX..", "XXXX.XXXX.", "XXXXXXXXX.", "XXXXXXXXX.", ".XXXXXXX..", "..XXXXX...", "...XXX....", "....X.....", ".........."],
+	"Anker": ["....X.....", "...X.X....", "....X.....", "..XXXXX...", "....X.....", "....X.....", "X...X...X.", "XX..X..XX.", ".XXXXXXX..", "...XXX...."],
+	"Stern": ["....X.....", "....X.....", "...XXX....", "XXXXXXXXX.", ".XXXXXXX..", "..XXXXX...", "..XX.XX...", ".XX...XX..", ".X.....X..", ".........."],
+	"Axt": ["..XXX.....", ".XXXXX....", "XXXXXXX...", ".XXXXXX...", "..XXXX....", "....XX....", ".....XX...", "......XX..", ".......XX.", "........X."],
+	"Blatt": [".....XX...", "...XXXX...", "..XXXXXX..", ".XXX.XXX..", ".XX.XXXX..", ".X.XXXXX..", "..XXXXX...", ".XXXXX....", "X.........", ".........."],
+}
+const TAT_FARBE := {"Herz": Color(0.8, 0.15, 0.2), "Anker": Color(0.15, 0.25, 0.55), "Stern": Color(0.2, 0.2, 0.45), "Axt": Color(0.15, 0.15, 0.2), "Blatt": Color(0.15, 0.45, 0.2)}
+
+var tat_tex := {}
+var acc := 0.0
+var srv_acc := 0.0
+var tab := 0
+var tick_t := 0.0
+var last_shown := 0.0
+var bite: MeshInstance3D  # Essen vor der Kamera (Ego-Ansicht)
+var karte: MeshInstance3D
+
+
+func _ready() -> void:
+	headless = DisplayServer.get_name() == "headless"
+
+
+func data(who: String) -> Dictionary:
+	return main.prog.get("look", {}).get(who, {})
+
+
+func bart_stufe(who: String) -> int:
+	var m := int(main.prog.get("bart", {}).get(who, 0))
+	var s := 0
+	for b in BART_MIN:
+		if m >= b:
+			s += 1
+	return s
+
+
+func hut_frei(i: int) -> bool:
+	return main.unlocked_zone >= 1 + 2 * i or main.season >= 2
+
+
+func hand_frei(i: int) -> bool:
+	return main.unlocked_zone >= int(HAND[i][2]) or main.season >= 2
+
+
+# ---------------------------------------------------------------- Anwenden auf alle Figuren
+
+func _process(delta: float) -> void:
+	if main == null or not main.in_game:
+		return
+	if multiplayer.is_server():
+		srv_acc += delta
+		if srv_acc >= 60.0:  # Bart waechst mit jeder Minute Spielzeit
+			srv_acc = 0.0
+			var b: Dictionary = main.prog.get("bart", {})
+			var grew := false
+			for p in main.players_node.get_children():
+				var who: String = p.player_name
+				var before := bart_stufe(who)
+				b[who] = int(b.get(who, 0)) + 1
+				main.prog["bart"] = b
+				if bart_stufe(who) > before:
+					grew = true
+					main._send_team(0, "%s hat jetzt einen laengeren Bart! (Stufe %d)" % [who, bart_stufe(who)])
+			if grew:
+				main.sync_prog.rpc(main.prog)
+	if headless:
+		return
+	acc -= delta
+	if acc <= 0.0:
+		acc = 0.5
+		for p in main.players_node.get_children():
+			_apply(p)
+	_ego(delta)
+	_muenzen(delta)
+
+
+func _apply(p: Node) -> void:
+	if p.model == null or p.head == null:
+		return
+	var who: String = p.player_name
+	var d := data(who)
+	var key := str(d) + str(bart_stufe(who))
+	if p.has_meta("look_key") and str(p.get_meta("look_key")) == key:
+		return
+	p.set_meta("look_key", key)
+	for n in p.get_meta("look_nodes", []):
+		if is_instance_valid(n):
+			n.queue_free()
+	var nodes: Array = []
+	var hut := int(d.get("hut", -1))
+	_beanie(p, hut < 0)
+	if hut >= 0 and hut < HUETE.size():
+		var h := MeshInstance3D.new()
+		h.mesh = main.glb_mesh(GLB, "Hut%d" % hut)
+		h.position = Vector3(0, 0.2, 0)
+		p.head.add_child(h)
+		nodes.append(h)
+	var bs := bart_stufe(who)
+	if bs > 0:
+		var bm := MeshInstance3D.new()
+		bm.mesh = main.glb_mesh(GLB, "Bart%d" % bs)
+		for si in bm.mesh.get_surface_count():
+			if (bm.mesh.surface_get_material(si) as Material).resource_name == "Beard":
+				bm.set_surface_override_material(si, p.beard_mat)
+		p.head.add_child(bm)
+		nodes.append(bm)
+	var hd := int(d.get("hand", -1))
+	if hd >= 0 and hd < HAND.size():
+		var gm := StandardMaterial3D.new()
+		gm.albedo_color = HAND[hd][1]
+		gm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+		if hd == 3:
+			gm.metallic = 0.7
+			gm.roughness = 0.35
+		for arm in [p.arm_l, p.arm_r]:
+			var g := MeshInstance3D.new()
+			g.mesh = main.glb_mesh(GLB, "Handschuh")
+			g.material_override = gm
+			g.position = Vector3(0, -0.52, -0.01)
+			arm.add_child(g)
+			nodes.append(g)
+	var tat := str(d.get("tat", ""))
+	if TATTOOS.has(tat):
+		for side in [-1, 1]:
+			var arm: Node3D = p.arm_l if side < 0 else p.arm_r
+			var q := MeshInstance3D.new()
+			var qm := QuadMesh.new()
+			qm.size = Vector2(0.13, 0.13)
+			q.mesh = qm
+			var m := StandardMaterial3D.new()
+			m.albedo_texture = _tat_tex(tat)
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+			q.material_override = m
+			q.position = Vector3(side * 0.0835, -0.4, 0)
+			q.rotation.y = side * PI / 2
+			arm.add_child(q)
+			nodes.append(q)
+	var gu := int(d.get("gurt", 0))
+	_gurt(p, GURT[clampi(gu, 0, GURT.size() - 1)][1])
+	p.set_meta("look_nodes", nodes)
+
+
+## Die Wollmuetze (Material Hat + Wool) verschwindet unter einem Hut
+func _beanie(p: Node, zeigen: bool) -> void:
+	var mi: MeshInstance3D = p.head.get_child(0) if p.head.get_child_count() > 0 else null
+	if mi == null or not mi.mesh:
+		return
+	if not p.has_meta("leer_mat"):
+		var lm := StandardMaterial3D.new()
+		lm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		lm.albedo_color = Color(1, 1, 1, 0)
+		p.set_meta("leer_mat", lm)
+	for si in mi.mesh.get_surface_count():
+		var sm := mi.mesh.surface_get_material(si)
+		if sm == null:
+			continue
+		if sm.resource_name == "Hat":
+			mi.set_surface_override_material(si, p.hat_mat if zeigen else p.get_meta("leer_mat"))
+		elif sm.resource_name == "Wool":
+			mi.set_surface_override_material(si, null if zeigen else p.get_meta("leer_mat"))
+
+
+func _gurt(p: Node, c: Color) -> void:
+	for mi in p.model.get_children():
+		if not mi is MeshInstance3D or (mi as MeshInstance3D).mesh == null or mi.name != "Torso":
+			continue
+		for si in mi.mesh.get_surface_count():
+			var sm: Material = mi.mesh.surface_get_material(si)
+			if sm and sm.resource_name == "Leather":
+				var m := StandardMaterial3D.new()
+				m.albedo_color = c
+				m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+				mi.set_surface_override_material(si, m)
+
+
+func _tat_tex(k: String) -> ImageTexture:
+	if tat_tex.has(k):
+		return tat_tex[k]
+	var rows: Array = TATTOOS[k]
+	var img := Image.create(10, 10, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in 10:
+		for x in 10:
+			if str(rows[y])[x] == "X":
+				img.set_pixel(x, y, TAT_FARBE[k])
+	tat_tex[k] = ImageTexture.create_from_image(img)
+	return tat_tex[k]
+
+
+# ---------------------------------------------------------------- Gangarten, Jubel, Essen, Karte (player.gd ruft das nach der Laufanimation)
+
+func gang(p: Node, moved: float, delta: float) -> void:
+	var d := data(p.player_name)
+	var g := int(d.get("gang", 0))
+	var ry: float = p.RIDE_Y if p.riding else 0.0
+	var wt: float = p.walk_t
+	var lauf: bool = moved > 0.5 and not p.riding
+	match g if lauf else 0:
+		1:  # stolz: Brust raus, Arm schwingt weit
+			p.model.rotation.x = -0.1
+			p.arm_l.rotation.x *= 1.5
+		2:  # huepfend
+			p.model.position.y = ry + absf(sin(wt)) * 0.3
+		3:  # schleichend
+			p.model.rotation.x = 0.22
+			p.model.position.y = ry - 0.1
+			p.leg_l.rotation.x *= 0.6
+			p.leg_r.rotation.x *= 0.6
+		4:  # watschelnd
+			p.model.rotation.z = sin(wt) * 0.16
+		_:
+			p.model.rotation.x = lerpf(p.model.rotation.x, 0.0, minf(1.0, delta * 10.0))
+			p.model.rotation.z = lerpf(p.model.rotation.z, 0.0, minf(1.0, delta * 10.0))
+	if p.emote_t > 0.0 and p.emote_kind == "jubel":  # Jubel-Pose: Arme zum V, Sprung mit halber Drehung
+		var t: float = p.emote_t
+		p.arm_l.rotation = Vector3(PI, 0, -0.5)
+		p.arm_r.rotation = Vector3(PI, 0, 0.5)
+		p.model.position.y = ry + maxf(0.0, sin(t * 5.0)) * 0.5
+		p.model.rotation.y = p.yaw + sin(t * 3.0) * 0.6
+	else:
+		p.arm_l.rotation.z = -0.15
+		p.arm_r.rotation.z = 0.15
+	var eat: float = p.get_meta("eat_t", 0.0)
+	if eat > 0.0:
+		p.set_meta("eat_t", eat - delta)
+		p.arm_r.rotation.x = 2.4 + sin(eat * 25.0) * 0.12  # Hand zum Mund, mampf
+		p.head.rotation.x = sin(eat * 25.0) * 0.06
+	if p.has_meta("karte"):  # Papier-Karte mit beiden Haenden vor der Brust
+		p.arm_l.rotation.x = 1.2
+		p.arm_r.rotation.x = 1.2
+		p.head.rotation.x = 0.35
+
+
+## main._hotbar_input: lokaler Spieler isst
+func essen(item: String) -> void:
+	var p: Node = main.local_player
+	if p == null or headless:
+		return
+	p.set_meta("eat_t", 0.9)
+	main.play_sfx("biss", null, -8.0, 1.3)
+	get_tree().create_timer(0.35).timeout.connect(func(): main.play_sfx("biss", null, -10.0, 1.5))
+	if p.cam == null:
+		return
+	if bite == null:
+		bite = MeshInstance3D.new()
+		bite.mesh = main._sphere(0.07)
+		p.cam.add_child(bite)
+	bite.material_override = main._mat(main.ITEMS[item].color)
+	bite.visible = true
+	bite.position = Vector3(0.25, -0.35, -0.5)
+	bite.scale = Vector3.ONE
+	var tw := bite.create_tween()
+	tw.tween_property(bite, "position", Vector3(0.02, -0.12, -0.32), 0.3)
+	tw.tween_property(bite, "scale", Vector3.ONE * 0.6, 0.15)
+	tw.tween_property(bite, "scale", Vector3.ONE * 0.3, 0.15)
+	tw.tween_callback(func(): bite.visible = false)
+
+
+func _ego(delta: float) -> void:
+	var p: Node = main.local_player
+	if p == null or not is_instance_valid(p):
+		return
+	var on: bool = main.overlay_kind == "weltkarte"
+	if on != p.has_meta("karte"):
+		if on:
+			p.set_meta("karte", true)
+			if karte == null:
+				karte = MeshInstance3D.new()
+				karte.mesh = main.glb_mesh(GLB, "Karte")
+				karte.position = Vector3(0, 1.15, -0.42)
+				karte.rotation.x = -0.9
+			if karte.get_parent() == null:
+				p.model.add_child(karte)
+			karte.visible = true
+			main.play_sfx("klack", null, -14.0, 1.8)  # Papier raschelt
+		else:
+			p.remove_meta("karte")
+			if karte:
+				karte.visible = false
+
+
+# ---------------------------------------------------------------- Muenzen zaehlen: feines Klimpern, solange der Zaehler hochrollt
+
+func _muenzen(delta: float) -> void:
+	var sm: float = main.shown_money
+	tick_t -= delta
+	if sm > last_shown + maxf(1.0, absf(main.money) * 0.002) and tick_t <= 0.0 and main.money - sm > 1.0:
+		tick_t = 0.07
+		var f := clampf((sm - last_shown) / maxf(1.0, main.money), 0.0, 1.0)
+		main.play_sfx("coin", null, -22.0, 1.4 + f)
+	last_shown = sm
+
+
+# ---------------------------------------------------------------- Fenster "Mein Look"
+
+func fill() -> void:
+	main.overlay_title.text = "MEIN LOOK"
+	var me: String = main._pname(multiplayer.get_unique_id())
+	var d := data(me)
+	if main.menues:
+		main.menues.figur(main.overlay_body)
+	var tabs: HBoxContainer = main._row(main.overlay_body)
+	for i in 5:
+		var nm: String = ["Huete", "Handschuhe", "Tattoos & Guertel", "Gangart", "Bart"][i]
+		main._btn(tabs, ("» %s «" % nm) if tab == i else nm, true, func():
+			tab = i
+			main.open_overlay("look"))
+	match tab:
+		0:
+			var n := 0
+			for i in HUETE.size():
+				n += 1 if hut_frei(i) else 0
+			main._lbl(main.overlay_body, 17, Color(1, 0.85, 0.4)).text = "Hut-Sammlung: %d / %d  (alle 2 Zonen ein neuer, nach der ersten Saison alle)" % [n, HUETE.size()]
+			var r: HBoxContainer = main._row(main.overlay_body)
+			main._btn(r, "Wollmuetze", int(d.get("hut", -1)) != -1, func(): req_look.rpc_id(1, "hut", -1))
+			for i in HUETE.size():
+				if i % 6 == 5:
+					r = main._row(main.overlay_body)
+				var b: Button = main._btn(r, HUETE[i] if hut_frei(i) else "? (Zone %d)" % (1 + 2 * i), hut_frei(i) and int(d.get("hut", -1)) != i, func(): req_look.rpc_id(1, "hut", i))
+				if hut_frei(i):
+					b.icon = load("res://icons/hut_%d.png" % i)
+					b.expand_icon = false
+		1:
+			var r: HBoxContainer = main._row(main.overlay_body)
+			main._btn(r, "Keine", int(d.get("hand", -1)) != -1, func(): req_look.rpc_id(1, "hand", -1))
+			for i in HAND.size():
+				main._btn(r, HAND[i][0] if hand_frei(i) else "? (Zone %d)" % int(HAND[i][2]), hand_frei(i) and int(d.get("hand", -1)) != i, func(): req_look.rpc_id(1, "hand", i))
+		2:
+			var r: HBoxContainer = main._row(main.overlay_body)
+			main._btn(r, "Kein Tattoo", str(d.get("tat", "")) != "", func(): req_look.rpc_id(1, "tat", ""))
+			for k in TATTOOS:
+				main._btn(r, k, str(d.get("tat", "")) != k, func(): req_look.rpc_id(1, "tat", k))
+			main._lbl(main.overlay_body, 17, Color(1, 0.85, 0.4)).text = "Guertel und Hosentraeger"
+			var r2: HBoxContainer = main._row(main.overlay_body)
+			for i in GURT.size():
+				main._btn(r2, GURT[i][0], int(d.get("gurt", 0)) != i, func(): req_look.rpc_id(1, "gurt", i))
+		3:
+			var r: HBoxContainer = main._row(main.overlay_body)
+			for i in GANG.size():
+				main._btn(r, GANG[i], int(d.get("gang", 0)) != i, func(): req_look.rpc_id(1, "gang", i))
+			main._lbl(main.overlay_body, 16).text = "Tipp: Die Jubel-Pose findest du bei den Emotes."
+		4:
+			var m := int(main.prog.get("bart", {}).get(me, 0))
+			var s := bart_stufe(me)
+			var nxt := "Bart voll ausgewachsen!" if s >= BART_MIN.size() else "naechste Stufe in %d Min Spielzeit" % (BART_MIN[s] - m)
+			main._lbl(main.overlay_body, 18).text = "Dein Bart waechst, waehrend du spielst. Stufe %d von 3, %s." % [s, nxt]
+			main._btn(main.overlay_body, "Rasieren (Bart wieder kurz)", m > 0, func(): req_look.rpc_id(1, "rasur", 0))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_look(k: String, v: Variant) -> void:
+	if not multiplayer.is_server():
+		return
+	var s: int = main._sender()
+	var who: String = main._pname(s)
+	var all: Dictionary = main.prog.get("look", {})
+	var d: Dictionary = all.get(who, {})
+	match k:
+		"hut":
+			if typeof(v) != TYPE_INT or v < -1 or v >= HUETE.size() or (v >= 0 and not hut_frei(v)):
+				return
+		"hand":
+			if typeof(v) != TYPE_INT or v < -1 or v >= HAND.size() or (v >= 0 and not hand_frei(v)):
+				return
+		"tat":
+			if typeof(v) != TYPE_STRING or (v != "" and not TATTOOS.has(v)):
+				return
+		"gurt":
+			if typeof(v) != TYPE_INT or v < 0 or v >= GURT.size():
+				return
+		"gang":
+			if typeof(v) != TYPE_INT or v < 0 or v >= GANG.size():
+				return
+		"rasur":
+			var b: Dictionary = main.prog.get("bart", {})
+			b[who] = 0
+			main.prog["bart"] = b
+			main._tell(s, "Frisch rasiert! Der Bart waechst wieder nach.")
+			main.sync_prog.rpc(main.prog)
+			return
+		_:
+			return
+	d[k] = v
+	all[who] = d
+	main.prog["look"] = all
+	main.sync_prog.rpc(main.prog)
