@@ -233,6 +233,8 @@ func _modi() -> void:
 				if not s_tot[i] and pp.distance_to(stein_pos(i)) < 3.6:
 					m = "spitz"
 					break
+			if m == "" and main.welt6 and main.welt6.hacke.nah(pp):  # Update 115: Erzfelsen im Wald
+				m = "spitz"
 			if m == "":
 				for op in main.ore_pos:
 					if pp.distance_to(main._flat(op)) < 4.2:
@@ -335,6 +337,8 @@ func req_hack(i: int, crit: bool) -> void:
 	last_hit[s] = now
 	var dmg: float = main.tool_dmg() * (1.0 + 0.05 * main.ps(s, "kraft")) * (2.0 if main._srv_buff(s, "power") else 1.0) * (main.crit_mult() if crit else 1.0)
 	s_hp[i] = maxf(0.0, s_hp[i] - dmg)
+	if main.welt6:
+		main.welt6.hacke.xp_dazu(s, 1.0)  # Update 115: Steinbäume zählen für die Hacken-Stufe
 	if s_hp[i] > 0.0:
 		stein_fx.rpc(i, s_hp[i], false)
 		return

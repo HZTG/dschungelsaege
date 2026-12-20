@@ -155,11 +155,8 @@ func _wind(delta: float) -> void:
 	boe_next -= delta
 	if boe_next <= 0.0 and boe <= 0.0:
 		boe_next = randf_range(60.0, 140.0)
-		boe = 1.0
-		boe_dir = Vector3(cos(wind_dir), 0, sin(wind_dir))
-		var lp = main.local_player
-		if lp and is_instance_valid(lp) and main.zone_at(lp.global_position) > 0:
-			main.play_sfx("wusch", null, -6.0, randf_range(0.85, 1.1))
+		if multiplayer.is_server():  # Update 115: der Host macht die Böe für alle (sie hat jetzt Folgen)
+			boe_start.rpc(wind_dir)
 	if boe > 0.0:
 		boe = maxf(0.0, boe - delta / 4.5)
 		var lp2 = main.local_player
@@ -177,6 +174,21 @@ func _wind(delta: float) -> void:
 		var ziel := -wind_dir + (sin(t0 * 7.0) * 0.6 * boe)
 		pfeil.rotation.y = lerp_angle(pfeil.rotation.y, ziel, minf(1.0, delta * (2.0 + 6.0 * boe)))
 		pfeil.rotation.z = sin(t0 * 3.0) * 0.03 * (1.0 + boe * 3.0)
+
+
+@rpc("authority", "call_local", "reliable")
+func boe_start(dir: float) -> void:
+	wind_dir = dir
+	boe = 1.0
+	boe_next = randf_range(60.0, 140.0)
+	boe_dir = Vector3(cos(wind_dir), 0, sin(wind_dir))
+	if headless:
+		return
+	var lp = main.local_player
+	if lp and is_instance_valid(lp) and main.zone_at(lp.global_position) > 0:
+		main.play_sfx("wusch", null, -6.0, randf_range(0.85, 1.1))
+	if main.welt6:
+		main.welt6.spiel.boe_los()
 
 
 ## Zusatz-Wind fuer die Kronen (main liest das)
@@ -280,13 +292,21 @@ func _kisten_stream(pp: Vector3) -> void:
 			continue
 		var n := MeshInstance3D.new()
 		n.mesh = main.glb_mesh(GLB, "Baumkiste")
-		var r: float = main.tree_r(i)
 		var a := float(i % 360) * 0.0174
-		n.position = main.tree_pos(i) + Vector3(cos(a) * (r + 0.35), main.tree_h(i) * 0.62, sin(a) * (r + 0.35))
+		n.position = kiste_pos(i)
 		n.rotation.y = -a
 		n.scale = Vector3.ONE * 1.8
+		if main.welt6:  # Update 115: Seltenheit (Farbe) und Schloss sieht man schon in der Krone
+			main.welt6.kisten.schmuecken(n, i)
 		main.add_child(n)
 		kisten[i] = n
+
+
+## Wo die Kiste in der Krone hängt (Update 115: auch der Landeplatz am Boden)
+func kiste_pos(i: int) -> Vector3:
+	var r: float = main.tree_r(i)
+	var a := float(i % 360) * 0.0174
+	return main.tree_pos(i) + Vector3(cos(a) * (r + 0.35), main.tree_h(i) * 0.62, sin(a) * (r + 0.35))
 
 
 ## Wird bei jedem Client aufgerufen, wenn ein Baum faellt (main.fell_fx-Pfad): Kiste faellt runter
@@ -296,12 +316,13 @@ func baum_faellt(i: int) -> void:
 	var n: Node3D = kisten[i]
 	kisten.erase(i)
 	var tw := n.create_tween()
-	tw.tween_property(n, "position:y", 0.9, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(n, "position:y", 0.0 if main.welt6 else 0.9, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func():
 		main.chips(n.global_position, Color(0.76, 0.54, 0.32), 16)
 		main.play_sfx("pop", n.global_position, 0.0, 0.7))
-	tw.tween_property(n, "scale", Vector3(1.3, 0.2, 1.3), 0.12)
-	tw.tween_callback(n.queue_free)
+	if not main.welt6:
+		tw.tween_property(n, "scale", Vector3(1.3, 0.2, 1.3), 0.12)
+	tw.tween_callback(n.queue_free)  # Update 115: welt6.kisten legt die echte Kiste an dieselbe Stelle
 
 
 # ---------------------------------------------------------------- Laub und Schlamm beim Spieler
@@ -316,11 +337,15 @@ func _laub_tick(pp: Vector3, delta: float) -> void:
 			mi.scale = Vector3(1.0, s, 1.0)
 			continue
 		if main._flat(pp).distance_to(main._flat(l.p)) < l.r:
+			if main.welt6 and not main.local_player.is_on_floor():
+				continue  # Update 115: im Sprung erst bei der Landung (dann fliegen die Blätter richtig)
 			l.t = 20.0
 			mi.scale = Vector3(1.0, 0.25, 1.0)
 			for c in [Color(0.9, 0.5, 0.15), Color(0.8, 0.3, 0.12), Color(0.95, 0.75, 0.2)]:
 				main.chips(l.p + Vector3(0, 0.5, 0), c, 10)
 			main.play_sfx("raschel", l.p, -2.0, randf_range(0.9, 1.2))
+			if main.welt6:
+				main.welt6.spiel.laub_rein(l.p)
 			req_laub.rpc_id(1, k)
 
 
@@ -339,6 +364,9 @@ func req_laub(k: Vector2i) -> void:
 	if abs(hash(k + Vector2i(int(laub_cd[k]) / 300, 0))) % 4 != 0:  # jeder vierte Haufen hat was drin
 		return
 	var r := randf()
+	if main.welt6 and randf() < 0.12:  # Update 115: Schlüssel für verschlossene Baumkisten
+		main.welt6.kisten.schluessel_geben(s, 1, p)
+		return
 	if r < 0.45:
 		var geld: float = main.zone_value(main.zone_at(p)) * 4.0
 		main.money += geld
@@ -363,7 +391,11 @@ func _matsch_tick(pp: Vector3, delta: float) -> void:
 			break
 	if drin and not im_matsch:
 		main.play_sfx("platsch", pp, -2.0, randf_range(0.9, 1.1))
+		if main.welt6:
+			main.welt6.spiel.matsch_rein(pp)  # Update 115: mit Anlauf: Schlammrutschen
 	im_matsch = drin
+	if drin and main.welt6:
+		main.welt6.spiel.matsch_drin(delta)
 	if drin:
 		platsch_acc += delta
 		if platsch_acc > 0.35 and main.local_player.velocity.length() > 1.0:
@@ -374,6 +406,8 @@ func _matsch_tick(pp: Vector3, delta: float) -> void:
 
 ## Schlamm bremst (player.gd fragt das ab)
 func speed_mult() -> float:
+	if main.welt6:
+		return main.welt6.spiel.matsch_mult(im_matsch)  # Update 115: Rutschen ist schnell
 	return 0.65 if im_matsch else 1.0
 
 
