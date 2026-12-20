@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 102  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 103  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -242,6 +242,9 @@ const ITEMS := {
 	"bernstein": {"name": "Bernstein", "color": Color(1.0, 0.65, 0.15), "sell": 1200, "use": ""},
 	"relikt": {"name": "Zwergen-Relikt", "color": Color(1.0, 0.78, 0.25), "sell": 4000, "use": ""},
 	"pilz": {"name": "Dschungel-Pilz", "color": Color(0.85, 0.15, 0.12), "sell": 25, "use": "+1 Stamm pro gefälltem Baum (2 min)"},
+	"keil": {"name": "Spaltkeil", "color": Color(0.74, 0.52, 0.31), "sell": 6, "use": "Doppelt so stark hacken (90 s)"},  # Update 103: Werkbank
+	"sandale": {"name": "Rinden-Sandalen", "color": Color(0.6, 0.4, 0.23), "sell": 6, "use": "Schneller laufen (90 s)"},
+	"scheuche": {"name": "Affen-Scheuche", "color": Color(0.85, 0.3, 0.25), "sell": 9, "use": "Affen lassen dich in Ruhe (150 s)"},
 	"kiste": {"name": "Holzkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
 	"seite": {"name": "Tagebuch-Seite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
 	"goldpilz": {"name": "Goldpilz", "color": Color(1.0, 0.75, 0.15), "sell": 900, "use": "30 s DOPPELTES GELD fürs Team"},
@@ -291,6 +294,7 @@ var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zer
 var foerder: Node  # Update 93: foerder.gd (Fließbänder, Einwurf-Trichter, Lagerhalle, Helfer-Schubkarren)
 var hschule: Node  # Update 97: helferschule.gd (Übungsplatz, Helfer-Ränge)
 var tbaum: Node  # Update 100: talentbaum.gd (echter Talent-Baum neben dem Ur-Altar)
+var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
 var stationen: Node  # Update 95: stationen.gd (Stationen einzeln ausbauen, Upgrade-Bretter mit Plaketten)
@@ -732,7 +736,7 @@ func tool_name() -> String:
 
 
 func tool_dmg() -> float:
-	return 10.0 * pow(1.24, tool_level) * (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0))) * (1.0 + 0.08 * zw_lvl("wetz")) * (1.15 if prog.get("excal", false) else 1.0)
+	return 10.0 * pow(1.24, tool_level) * (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0))) * (1.0 + 0.08 * zw_lvl("wetz")) * (1.15 if prog.get("excal", false) else 1.0) * (werkbank2.dmg_mult() if werkbank2 else 1.0)
 
 
 func tool_cd() -> float:
@@ -1108,6 +1112,10 @@ func _build_world() -> void:
 	tbaum.name = "TalentBaum"
 	tbaum.main = self
 	add_child(tbaum)
+	werkbank2 = preload("res://werkbank2.gd").new()
+	werkbank2.name = "Werkbank2"
+	werkbank2.main = self
+	add_child(werkbank2)
 	meinbaum = preload("res://meinbaum.gd").new()
 	meinbaum.name = "MeinBaum"
 	meinbaum.main = self
@@ -1204,6 +1212,7 @@ func _build_world() -> void:
 	sbau.bauen()
 	welt3.bauen()
 	holz2.bauen()
+	werkbank2.bauen()
 	stationen.bauen()
 	hschule.bauen()
 	tbaum.bauen()
@@ -2855,7 +2864,7 @@ func _build_camp() -> void:
 	hammer.rotation.y = 0.6
 	_box(Vector3(3.8, 2.2, 0.15), Vector3(0, 2.2, 0.95), Color(0.5, 0.33, 0.18), st)  # Werkzeugwand
 	_dress(st, "Werkbank")
-	var wl := _label("WERKBANK\n[E] Basteln & Basis", o + Vector3(0, 4.6, 0), st, 80)
+	var wl := _label("WERKBANK\nSchau auf die Bank", o + Vector3(0, 4.6, 0), st, 80)
 	wl.name = "lbl"
 	# Teleporter
 	st = _station("portal", camp)
@@ -4734,6 +4743,8 @@ func _update_goal() -> void:
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
+			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
+			"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
 			"Tipp: Neben dem Talent-Baum hat jeder Spieler seinen eigenen Baum. Jedes Upgrade, das du kaufst, lässt dort einen Kristall wachsen (Kompass: Mein Baum).",
 			"Tipp: Eine neue Saison mit goldenen Sägeblättern gibt es erst, wenn ihr den Mega-Baum gefällt habt.",
 			"Tipp: Drück [K]: du hebst die Axt vor die Augen und kannst die Runen-Steine in andere Fassungen ziehen.",
@@ -4861,6 +4872,9 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = stationen.target(local_player.global_position) if stationen else []  # Update 95: Upgrade-Bretter (nur wenn man hinschaut)
+	if not h2.is_empty():
+		return h2
+	h2 = werkbank2.target(local_player.global_position) if werkbank2 else []  # Update 103: Werkbank
 	if not h2.is_empty():
 		return h2
 	h2 = tbaum.target(local_player.global_position) if tbaum else []  # Update 100: Talent-Baum
@@ -5080,6 +5094,8 @@ func _interact_prompt() -> String:
 			return stationen.prompt(t)
 		"tb":
 			return tbaum.prompt(t)
+		"wb":
+			return werkbank2.prompt(t)
 		"hwt":
 			return hmarkt.trage_prompt(t)
 		"wz2":
@@ -5191,6 +5207,8 @@ func _interact() -> void:
 			stationen.use(t)
 		"tb":
 			tbaum.use(t)
+		"wb":
+			werkbank2.use(t)
 		"hwt":
 			hmarkt.trage_use(t)
 		"wz2":
@@ -6136,6 +6154,12 @@ func req_item(item: String, action: String) -> void:
 				buffs[sender]["monkey"] = now + 90.0 * fz
 			"grillfisch":
 				buffs[sender]["sell"] = now + 90.0 * fz
+			"keil":  # Update 103: Werkbank-Sachen (Schnitzbank-Projekt: doppelt so lange)
+				buffs[sender]["power"] = maxf(float(buffs[sender].get("power", 0.0)), now + 90.0 * fz * werkbank2.dauer_mult())
+			"sandale":
+				buffs[sender]["speed"] = maxf(float(buffs[sender].get("speed", 0.0)), now + 90.0 * fz * werkbank2.dauer_mult())
+			"scheuche":
+				buffs[sender]["monkey"] = maxf(float(buffs[sender].get("monkey", 0.0)), now + 150.0 * fz * werkbank2.dauer_mult())
 			"pilz":
 				buffs[sender]["pilz"] = now + 120.0 * fz
 			"sporen":  # Update 43
@@ -6206,7 +6230,7 @@ func req_sell() -> void:
 
 ## Alle Verkaufs-Boni eines Spielers (Muehle, Talente, Buffs, Axt, Begleiter). Auch fuer Schubkarre/Turm/Riesenstamm (Update 92).
 func sell_mult(sender: int) -> float:
-	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender)
+	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult()
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -7080,7 +7104,7 @@ const BASE_LEVELS := [
 	{"name": "Dschungel-Dorf", "radius": 115.0, "bonus": 0.40, "wood": 2000, "money": 2.0e8},
 	{"name": "Holzfaeller-Metropole", "radius": 150.0, "bonus": 0.60, "wood": 6000, "money": 2.0e10},
 ]
-const CRAFTS := {"banane": 3, "kokos": 5, "melone": 8}
+const CRAFTS := {"keil": 4, "sandale": 4, "scheuche": 6}  # Update 103: Holzsachen statt Obst (werkbank2.gd)
 const MAX_PIECES := 1000
 
 var station_pos := {}
@@ -7500,7 +7524,7 @@ func _update_trophies() -> void:
 func _update_base_visuals() -> void:
 	var st: Node3D = station_nodes.get("werkbank")
 	if st and st.has_node("lbl"):
-		st.get_node("lbl").text = "WERKBANK  (Basis: %s)\n[E] Basteln & Basis" % BASE_LEVELS[base_level - 1].name
+		st.get_node("lbl").text = "WERKBANK  (Basis: %s)\nSchau auf die Bank" % BASE_LEVELS[base_level - 1].name
 	_fill_racks()
 
 
@@ -9460,16 +9484,24 @@ func _selftest() -> void:
 		req_place(1, bp, 0.0)
 		if pieces.size() != 1 or wood_store != 24:
 			fails.append("bauen:" + can_place(1, bp))
-		req_craft("banane")
-		if wood_store != 21 or int(inv.get(1, {}).get("banane", 0)) < 1:
+		req_craft("keil")  # Update 103: Werkbank baut Holzsachen
+		if wood_store != 20 or int(inv.get(1, {}).get("keil", 0)) < 1:
 			fails.append("basteln")
 		req_remove_piece(pieces.keys()[0] if not pieces.is_empty() else -1)
-		if not pieces.is_empty() or wood_store != 27:
+		if not pieces.is_empty() or wood_store != 26:
 			fails.append("abreissen")
 		req_place(10, bp, PI / 2.0)
 		req_place(13, bp + Vector3(8, 0, 0), 0.0)
 		if pieces.size() != 0:
 			fails.append("stufe-sperre")
+		wood_store = 400
+		werkbank2.req_schritt()  # Update 103: Werkbank-Projekt, ein Bauschritt
+		if werkbank2.schritte(0) != 1 or wood_store != 375 or werkbank2.aktuell() != 0:
+			fails.append("werkbank-projekt %d %d" % [werkbank2.schritte(0), wood_store])
+		prog.wb_proj = [4, 0, 0]
+		if absf(werkbank2.dmg_mult() - 1.05) > 0.001 or werkbank2.aktuell() != 1:
+			fails.append("werkbank-bonus")
+		prog.erase("wb_proj")
 		wood_store = 400
 		money = 30000
 		req_buy("basis")
@@ -10296,6 +10328,18 @@ func _shot() -> void:
 			tbaum.auffrischen()
 			_pose(tb.global_transform * Vector3(1.2, 0.5, -9.0), tb.global_transform * Vector3(0, 3.0, 0), 0.12)])
 		shot_posen.append(["nah", func(): _pose(tb.global_transform * Vector3(-0.8, 0.5, -3.4), tb.global_transform * tbaum.KNOTEN.axt, 0.25)])
+	if "--u103" in args and local_player and werkbank2 and werkbank2.st:  # Update 103: Kontrollbilder Werkbank
+		var wb: Node3D = werkbank2.st
+		shot_posen.append(["wb_vorne", func(): _pose(wb.global_transform * Vector3(0.8, 0.5, -4.2), wb.global_transform * Vector3(0, 1.4, 0), -0.15)])
+		shot_posen.append(["wb_fertig", func():
+			prog.wb_proj = [4, 4, 4]
+			await get_tree().create_timer(0.7).timeout
+			_pose(wb.global_transform * Vector3(-0.5, 0.5, -5.5), wb.global_transform * Vector3(0, 1.8, 0), -0.05)])
+	if "--u103check" in args and werkbank2:
+		await get_tree().create_timer(5.0).timeout
+		for z in werkbank2.pruef():
+			print("U103CHECK ", z.get_path(), " ", z.global_position)
+		print("U103CHECK ende")
 	if "--u102" in args and local_player and meinbaum:  # Update 102: Kontrollbild eigene Upgrade-Bäume
 		shot_posen.append(["hain", func():
 			var nm: String = str(local_player.player_name)
@@ -12922,7 +12966,7 @@ const OVERLAY_HELP := {
 	"rad": "Dreh das Rad für einen zufälligen Preis. Kostet etwas Geld.",
 	"huette": "Deine Crew: Plätze kaufen und das Helfer-Dorf ausbauen. Bewerber stellst du draußen am Stand ein.",
 	"truhe": "Lege Holz ab, damit du weiter hacken kannst. Du kannst es später verkaufen.",
-	"werkbank": "Baue Teile für deine Basis aus Holz.",
+	"werkbank": "Tipp: Schau einfach auf die Sachen an der Werkbank, dann kannst du sie mit [E] bauen.",
 	"portal": "Spring zu einer Zone, die ihr schon freigeschaltet habt.",
 	"trophaeen": "Deine Trophäen von besonderen Bäumen.",
 	"hafen": "Das Luftschiff kauft Holz aus allen Zonen zu besonderen Preisen.",
