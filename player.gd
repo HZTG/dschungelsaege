@@ -919,6 +919,9 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("stein_id") and main.wz2:  # Update 86: Steinbaum (nur mit Spitzhacke)
 		key = "z%d" % c.get_meta("stein_id")
 		info = main.wz2.info(c.get_meta("stein_id"))
+	elif c.has_meta("erz6_id") and main.welt6:  # Update 115: Erzfels im Wald (Spitzhacke)
+		key = "e%d" % c.get_meta("erz6_id")
+		info = main.welt6.hacke.info(c.get_meta("erz6_id"))
 	elif c.has_meta("skel_id"):
 		_hide_weak()
 		main.aim_text = "Untoter Zwerg! Draufhauen!"
@@ -974,6 +977,9 @@ func _local_chop(delta: float) -> void:
 		chop_timer = main.tool_cd()
 		if main.saw_hot_hit():
 			return
+		if key.begins_with("e") and (not main.wz2.hat("spitz") or info.get("hard", "") != ""):  # Update 115: Erzfels
+			main.wz2.klonk(hit.position)
+			return
 		if key.begins_with("z") and not main.wz2.hat("spitz"):  # Update 86: die Axt prallt am Steinbaum ab
 			main.wz2.klonk(hit.position)
 			return
@@ -992,6 +998,8 @@ func _local_chop(delta: float) -> void:
 			main.req_mine.rpc_id(1, int(key.substr(1)), crit)
 		elif key.begins_with("z"):
 			main.wz2.req_hack.rpc_id(1, int(key.substr(1)), crit)
+		elif key.begins_with("e"):
+			main.welt6.hacke.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
 		_place_weak(info)

@@ -1010,6 +1010,8 @@ func _an_verkauf(pos: Vector3) -> bool:
 # ================================================================ Namen ritzen
 
 func ritz_mult(idx: int) -> float:
+	if main.welt6:  # Update 115: Freunde ritzen dazu = mehr
+		return main.welt6.ritz.mult(idx)
 	return 2.0 if main.prog.get("ritz", {}).has(str(idx)) else 1.0
 
 
@@ -1027,22 +1029,29 @@ func req_ritzen(idx: int, yaw: float) -> void:
 		return
 	var rz: Dictionary = main.prog.get("ritz", {})
 	if rz.has(str(idx)):
+		var e: Array = main.welt6.ritz.dazu(s, idx) if main.welt6 else []  # Update 115: Name dazuritzen (Herz)
+		if not e.is_empty():
+			ritz_cd[s] = now + RITZ_CD
+			ritz_neu.rpc(idx, e)
 		return
 	ritz_cd[s] = now + RITZ_CD
 	if rz.size() >= RITZ_MAX:
 		rz.erase(rz.keys()[0])
 	rz[str(idx)] = [main._pname(s), yaw]
 	main.prog["ritz"] = rz
-	ritz_neu.rpc(idx, main._pname(s), yaw)
+	ritz_neu.rpc(idx, [main._pname(s), yaw])
 
 
 @rpc("authority", "call_local", "reliable")
-func ritz_neu(idx: int, wer: String, yaw: float) -> void:
-	ritz[idx] = [wer, yaw]
+func ritz_neu(idx: int, e: Array) -> void:
+	ritz[idx] = e
 	if headless:
 		return
+	if ritz_lbl.has(idx):  # Update 115: neuer Name dazu -> neu ritzen
+		ritz_lbl[idx].queue_free()
+		ritz_lbl.erase(idx)
 	_ritz_label(idx)
-	var lbl: Label3D = ritz_lbl.get(idx)
+	var lbl: Node3D = ritz_lbl.get(idx)
 	if lbl:
 		main.chips(lbl.global_position, Color(0.75, 0.55, 0.3), 12)
 		main.play_sfx("ritsch", lbl.global_position, -2.0, randf_range(0.9, 1.1))
@@ -1061,14 +1070,19 @@ func _ritz_label(idx: int) -> void:
 	var e: Array = ritz[idx]
 	var yaw := float(e[1])
 	var d := Vector3(sin(yaw), 0, cos(yaw))
-	var l := Label3D.new()
-	l.text = "%s\nwar hier" % str(e[0])
-	l.font_size = 34
-	l.pixel_size = 0.0022
-	l.modulate = Color(0.22, 0.12, 0.05)
-	l.outline_modulate = Color(0.8, 0.6, 0.38)
-	l.outline_size = 5
-	l.double_sided = false
+	var l: Node3D
+	if main.welt6:  # Update 115: mehrere Namen im Herz
+		l = main.welt6.ritz.ritzung(e)
+	else:
+		var l3 := Label3D.new()
+		l3.text = "%s\nwar hier" % str(e[0])
+		l3.font_size = 34
+		l3.pixel_size = 0.0022
+		l3.modulate = Color(0.22, 0.12, 0.05)
+		l3.outline_modulate = Color(0.8, 0.6, 0.38)
+		l3.outline_size = 5
+		l3.double_sided = false
+		l = l3
 	main.add_child(l)
 	l.global_position = main.tree_pos(idx) + d * (main.tree_r(idx) * 1.08 + 0.04) + Vector3(0, 1.45, 0)
 	l.rotation.y = yaw
@@ -1103,6 +1117,8 @@ func ritz_gefaellt(idx: int, chopper: int) -> void:
 	if not rz.has(str(idx)):
 		return
 	var wer := str(rz[str(idx)][0])
+	if main.welt6:  # Update 115: Erinnerung, Sammlung, Herz-Kraft
+		main.welt6.ritz.gefaellt(idx, chopper, rz[str(idx)])
 	rz.erase(str(idx))
 	if wer == main._pname(chopper):
 		main._tell(chopper, "Du hast deinen eigenen Namensbaum gefällt. Doppeltes Holzgeld!")
@@ -1184,7 +1200,7 @@ func ritz_target(pos: Vector3) -> Array:
 	var pp: Vector3 = main._flat(pos)
 	var fw := _fwd(lp)
 	for i in main._trees_near(pos, 1.6):
-		if ritz.has(i) or main.t_zone[i] > main.MAX_ZONE:
+		if (ritz.has(i) and not (main.welt6 and main.welt6.ritz.darf_dazu(i))) or main.t_zone[i] > main.MAX_ZONE:
 			continue
 		var zu: Vector3 = main.tree_pos(i) - pp
 		if zu.length() < main.tree_r(i) + 1.4 and fw.dot(zu.normalized()) > 0.8:
@@ -1219,7 +1235,7 @@ func prompt(t: Array) -> String:
 		"holen":
 			return "[E] Deine Schubkarre zurückholen"
 		"ritzen":
-			return "[E] Deinen Namen in die Rinde ritzen"
+			return main.welt6.ritz.prompt_text(int(t[2])) if main.welt6 else "[E] Deinen Namen in die Rinde ritzen"
 	return ""
 
 

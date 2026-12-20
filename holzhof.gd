@@ -79,6 +79,8 @@ func ankunft(s: int, n: int, geld: float, quelle: String, von: Vector3) -> float
 			if quelle != "band" and quelle != "helfer":
 				main._tell(s, "Holzhof: %d Stämme eingelagert (Holzlager %d / %d). Der Hebel am Tor steht auf EINLAGERN." % [rein, main.wood_store, main.wood_cap()])
 	var bezahlt: float = geld * float(n - rein) / float(n) * vielfalt_mult()
+	if main.welt6 and n > rein:
+		bezahlt *= main.welt6.spiel.windrad_mult()  # Update 115: Windrad an der Mühle bei Böen
 	var w: Array = h.wege.get(quelle, [0, 0.0])
 	h.wege[quelle] = [int(w[0]) + n, float(w[1]) + bezahlt]
 	dirty = true

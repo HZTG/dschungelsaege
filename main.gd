@@ -305,6 +305,7 @@ var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umst
 var stationen: Node  # Update 95: stationen.gd (Stationen einzeln ausbauen, Upgrade-Bretter mit Plaketten)
 var holz2: Node  # Update 92: holz2.gd (Staemme kicken, Wackel-Turm, Riesenstaemme, Namen ritzen, Schubkarre)
 var welt3: Node  # Update 91: welt3.gd (Wetterfahne, Boeen, Laub, Schlamm, Baumkisten, Wurzelstoecke)
+var welt6: Node  # Update 115: welt6.gd (Kisten, Ritzen, Wind/Laub/Schlamm, Spitzhacke, Baustellen, Orte für alte Fenster)
 var kunden: Node  # Update 90: kunden.gd (Stammkunden laufen als Figuren ins Camp)
 var sbau: Node  # Update 88: saegebau.gd (Kettensaege selbst zusammenbauen und anwerfen)
 var karte: Node  # Update 88: karte.gd (grosse Weltkarte mit Zoom)
@@ -1159,6 +1160,10 @@ func _build_world() -> void:
 	welt3.name = "Welt3"
 	welt3.main = self
 	add_child(welt3)
+	welt6 = preload("res://welt6.gd").new()  # Update 115
+	welt6.name = "Welt6"
+	welt6.main = self
+	add_child(welt6)
 	kunden = preload("res://kunden.gd").new()
 	kunden.name = "Kunden"
 	kunden.main = self
@@ -1246,6 +1251,7 @@ func _build_world() -> void:
 	meinbaum.bauen()
 	regal.bauen()
 	holzhof.bauen()
+	welt6.bauen()  # Update 115
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -2446,6 +2452,8 @@ func _build_sfx() -> void:
 		sbau.klaenge(rate)
 	if welt3:
 		welt3.klaenge(rate)
+	if welt6:
+		welt6.klaenge(rate)
 	if holz2:
 		holz2.klaenge(rate)
 	var ki := PackedFloat32Array()  # Update 40: Affen-Kichern "hihihi"
@@ -4788,6 +4796,13 @@ func _update_goal() -> void:
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
 			"Tipp: Im Holzhof neben der Sägemühle kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm ...), gibt es bis +30 % Vielfalt-Bonus.",
 			"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
+			"Tipp: Baumkisten fallen mit dem Baum und bleiben liegen. Die Farbe am Beschlag zeigt, wie selten sie ist. Verschlossene brauchen einen Schlüssel aus Laub, Erz oder Holzkisten.",
+			"Tipp: Ritz deinen Namen zu dem eines Freundes dazu: Herz-Ritzung, bis x3,5 Holzgeld und Herz-Kraft beim Fällen. Die Ritz-Tafel am Feuer sammelt alle Erinnerungsbäume.",
+			"Tipp: Bei einer Böe fallen Bäume 30 % schneller und das Windrad an der Sägemühle gibt +25 % beim Verkaufen. Die Wetterfahne zeigt es an.",
+			"Tipp: Spring von oben in einen Laubhaufen! Mit Anlauf in ein Schlammloch: Schlammrutschen. Den Matsch wäschst du am Waschbach ab, frisch gewaschen läufst du schneller.",
+			"Tipp: Mit der Spitzhacke Erzfelsen im Wald knacken: das gibt Hacken-Stufen und Erz. An der Erz-Bank neben der Schmiede wird die Spitzhacke besser.",
+			"Tipp: Bank, Zaun, Ausguck, Brücke, Treppe ([B]) werden zuerst eine Baustelle. Bring Stämme im Rucksack hin und bau sie mit [E] ein.",
+			"Tipp: Am Feuer stehen Lesepult (Tagebuch), Kartentisch (wo ist wer) und Team-Brett. Einfach hinschauen.",
 			"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
 			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
 			"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
@@ -4924,6 +4939,9 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = holzhof.target(local_player.global_position) if holzhof else []  # Update 105: Hebel im Holzhof
+	if not h2.is_empty():
+		return h2
+	h2 = welt6.target(local_player.global_position) if welt6 else []  # Update 115: Kisten, Erz-Bank, Baustellen, Pult/Karte/Brett
 	if not h2.is_empty():
 		return h2
 	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
@@ -5145,6 +5163,8 @@ func _interact_prompt() -> String:
 			return welt3.prompt(t)
 		"h2":
 			return holz2.prompt(t)
+		"w6":
+			return welt6.prompt(t)
 		"st":
 			return stationen.prompt(t)
 		"tb":
@@ -5264,6 +5284,8 @@ func _interact() -> void:
 			welt3.use(t)
 		"h2":
 			holz2.use(t)
+		"w6":
+			welt6.use(t)
 		"st":
 			stationen.use(t)
 		"tb":
@@ -5573,6 +5595,8 @@ func _on_peer_connected(id: int) -> void:
 	if holz2:
 		holz2.sync_neu(id)
 		hmarkt.sync_traeger(id)
+	if welt6:
+		welt6.sync_neu(id)
 	sync_time.rpc_id(id, day_time)
 	sync_stats.rpc_id(id, stats)
 	var tr := PackedByteArray()
@@ -5751,6 +5775,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 		return
 	last_hit[sender] = now
 	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * feste.dmg_mult(sender) * dorf.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
+	dmg *= welt6.wind_dmg() if welt6 else 1.0  # Update 115: Böen lassen Bäume schneller fallen
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
@@ -5869,7 +5894,10 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 	if t_zone[idx] > 0 and randf() < 0.004 and prog.get("buch", []).size() < TAGEBUCH.size():  # v26: Tagebuch-Seite
 		_server_spawn_drop(tp + dir * h * 0.6, "seite", 0)
 	elif welt3 and welt3.kiste_baum(idx):  # v26 Holzkiste im Baum; Update 91: man sieht sie vorher in der Krone haengen
-		_server_spawn_drop(tp + dir * h * 0.5, "kiste", 0)
+		if welt6:
+			welt6.kisten.landet(idx)  # Update 115: Kiste bleibt liegen, Seltenheit, Schloss, aufhebeln
+		else:
+			_server_spawn_drop(tp + dir * h * 0.5, "kiste", 0)
 	if roll < 0.015:
 		_server_spawn_drop(tp + dir * h * 0.9, "gold", 0)
 	elif roll < 0.12:
@@ -5895,6 +5923,8 @@ func set_tree_hp(idx: int, hp: float) -> void:
 			if old > mx * 0.3 and hp <= mx * 0.3 and hp > 0.0:
 				play_sfx("creak", tree_pos(idx) + Vector3(0, tree_h(idx) * 0.5, 0), -9.0, randf_range(1.1, 1.4))  # gleich ist er fällig
 		t_hp[idx] = hp
+		if welt6:
+			welt6.spiel.treffer(idx)  # Update 115: bei Böen fliegen die Späne mit dem Wind
 		_set_tree_visual(idx)  # v21: Kerbe waechst
 		wobble_tree(idx)
 
@@ -7418,6 +7448,8 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 	if why != "":
 		_tell(sender, why)
 		return
+	if welt6 and welt6.bau.baustelle(sender, type, pos, rot):  # Update 115: Holzbau wird erst eine Baustelle
+		return
 	var cost: int = PIECES[type].cost
 	if wood_store < cost:
 		_tell(sender, "Zu wenig Holz in der Holzlager! %s kostet %d Holz (ihr habt %d)." % [PIECES[type].name, cost, wood_store])
@@ -7759,6 +7791,8 @@ func _build_input(event: InputEvent) -> bool:
 					req_remove_piece.rpc_id(1, hit.collider.get_meta("piece_id"))
 				elif not hit.is_empty() and is_instance_valid(hit.collider) and hit.collider.has_meta("band_id"):
 					foerder.req_band_weg.rpc_id(1, hit.collider.get_meta("band_id"))
+				elif not hit.is_empty() and welt6:
+					welt6.bau.abbauen_bei(hit.position)  # Update 115: Baustelle abbauen
 				return true
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_R:
@@ -9268,6 +9302,8 @@ func _fill_settings() -> void:
 func _selftest() -> void:
 	await get_tree().create_timer(2.0).timeout
 	var fails := []
+	if welt6:
+		welt6.bau.sofort = true  # Update 115: die alten Tests bauen sofort (Baustellen testet welt6 selbst)
 	if multiplayer.is_server():
 		money = 0
 		var me := _player(1)
@@ -9614,6 +9650,8 @@ func _selftest() -> void:
 			fails.append("holzhof %.1f %.1f %.1f %d" % [g1, g2, g3, wood_store])
 		prog.erase("hof")
 		wood_store = ws105
+		if welt6:  # Update 115: Kisten, Ritzen, Wind/Waschen, Spitzhacke, Baustellen
+			welt6.selbsttest(fails)
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -10516,6 +10554,99 @@ func _shot() -> void:
 			await get_tree().create_timer(0.4).timeout
 			open_overlay("altar")
 			await get_tree().create_timer(0.8).timeout])
+	if "--u115" in args and local_player and welt6 and welt6.spiel.windrad:  # Update 115: Kontrollbilder Welt-Sachen groß
+		var w6 = welt6
+		var vor6 := func(n: Node3D, ab: float, h: float) -> Vector3:
+			return n.global_transform * Vector3(0.6, 0.5, -ab) + Vector3(0, h, 0)
+		shot_posen.append(["kisten", func():
+			var p0: Vector3 = _flat(SPAWN) + Vector3(-60, 0, -95)
+			for r in 4:
+				w6.kisten.kiste_neu(900 + r, p0 + Vector3(r * 1.6 - 2.4, 0, 0), r, r >= 2, 0.0, 0.0)
+			_pose(p0 + Vector3(0, 0.5, -4.5), p0 + Vector3(0, 0.3, 0), -0.25)])
+		shot_posen.append(["kiste_auf", func():
+			w6.kisten.hebel_fx(903, 1)
+			await get_tree().create_timer(1.3).timeout
+			w6.kisten.auf_fx(903, 1, w6.kisten.beute_fuer(3))
+			await get_tree().create_timer(0.55).timeout])
+		shot_posen.append(["ritz_baum", func():
+			var tp: Vector3 = _flat(SPAWN) + Vector3(-60, 0, -95)
+			var ids := _trees_near(tp, 30.0)
+			if not ids.is_empty():
+				var i: int = ids[0]
+				var zu: Vector3 = _flat(SPAWN) - tree_pos(i)
+				var yaw := atan2(zu.x, zu.z)
+				holz2.ritz_neu(i, [str(local_player.player_name), yaw, "Lena"])
+				var d := Vector3(sin(yaw), 0, cos(yaw))
+				_pose(tree_pos(i) + d * (tree_r(i) + 2.2) + Vector3(0, 0.5, 0), tree_pos(i) + Vector3(0, 1.4, 0), 0.0)])
+		shot_posen.append(["ritz_tafel", func():
+			w6.d()["sammlung"] = [[["Adrian"], 2, "2026-12-01"], [["Adrian", "Lena"], 3, "2026-12-03"], [["Max", "Tom", "Lena"], 4, "2026-12-05"], [["Tom"], 1, "2026-12-07"], [["Lena", "Max"], 5, "2026-12-09"]]
+			w6.d()["ritz_n"] = 5
+			var tf: Node3D = w6.ritz.tafel
+			await get_tree().create_timer(0.9).timeout
+			_pose(vor6.call(tf, 5.5, 0.0), tf.global_position + Vector3(0, 1.8, 0), 0.0)])
+		shot_posen.append(["windrad", func():
+			welt3.boe_start(welt3.wind_dir)
+			var wr: Node3D = w6.spiel.windrad
+			_pose(wr.global_position + Vector3(9, 0.5, 9), wr.global_position + Vector3(0, 4.5, 0), 0.25)
+			await get_tree().create_timer(0.8).timeout])
+		shot_posen.append(["waschbach", func():
+			w6.spiel.set_dreck(local_player.peer_id, 1.0)
+			var bh: Node3D = w6.spiel.bach
+			if local_player.first_person:
+				local_player.toggle_view()
+			_pose(bh.global_transform * Vector3(0.0, 0.5, -1.0), bh.global_position + Vector3(0, 0.2, 2.0), -0.2)])
+		shot_posen.append(["laub_matsch", func():
+			var lpp: Vector3 = _flat(SPAWN) + Vector3(-60, 0, -95)
+			w6.spiel.dreck = 1.0
+			w6.spiel.spur_rest = 26
+			w6.spiel.blaetter(lpp + Vector3(0, 0.3, -3), Vector3(0, 7.5, 0), 60, 2.6)
+			_pose(lpp + Vector3(0, 0.5, 2.0), lpp + Vector3(0, 0.5, -3), -0.1)
+			await get_tree().create_timer(0.3).timeout])
+		shot_posen.append(["erzfels", func():
+			var fp := Vector3.INF
+			for x in range(-20, 20):
+				for z in range(-20, 20):
+					var q: Vector3 = w6.hacke.fels_pos(Vector2i(x, z))
+					if q != Vector3.INF and (fp == Vector3.INF or _flat(q).distance_to(CENTER) < _flat(fp).distance_to(CENTER)):
+						fp = q
+			if fp != Vector3.INF:
+				_pose(fp + Vector3(3.5, 0.5, 3.5), fp + Vector3(0, 0.6, 0), -0.2)
+				await get_tree().create_timer(1.8).timeout])
+		shot_posen.append(["erzbank", func():
+			var bk: Node3D = w6.hacke.bank
+			if not local_player.first_person:
+				local_player.toggle_view()
+			_pose(vor6.call(bk, 4.5, 0.0), bk.global_position + Vector3(0, 1.0, 0), -0.15)
+			await get_tree().create_timer(0.4).timeout
+			open_overlay("hacke")
+			await get_tree().create_timer(0.8).timeout])
+		shot_posen.append(["baustelle", func():
+			open_overlay("")
+			var typ := -1
+			for i in PIECES.size():
+				if PIECES[i].name == "Ausguck":
+					typ = i
+			var bp: Vector3 = CENTER + Vector3(-12, 0, -22)
+			w6.d()["bau"] = {"99": [typ, bp.x, 0.0, bp.z, 0.0, 22]}
+			await get_tree().create_timer(0.6).timeout
+			_pose(bp + Vector3(6, 0.5, 6), bp + Vector3(0, 1.8, 0), 0.0)])
+		shot_posen.append(["feuer_orte", func():
+			var kt: Node3D = w6.orte.dinge.karte
+			_pose(kt.global_position + (kt.global_position - FIRE_POS).normalized() * 5.0 + Vector3(0, 0.5, 0), kt.global_position + Vector3(0, 1.0, 0), -0.3)])
+		shot_posen.append(["pult", func():
+			var pu: Node3D = w6.orte.dinge.pult
+			_pose(vor6.call(pu, 3.0, 0.0), pu.global_position + Vector3(0, 1.2, 0), -0.2)])
+		shot_posen.append(["brett", func():
+			var br: Node3D = w6.orte.dinge.brett
+			_pose(vor6.call(br, 4.5, 0.0), br.global_position + Vector3(0, 1.6, 0), 0.0)])
+	if "--u115check" in args and welt6:
+		await get_tree().create_timer(14.0).timeout
+		for z in welt6.pruef():
+			print("U115CHECK ", z[0], " steckt in ", z[1].get_path(), " ", z[1].global_position)
+		for n in [welt6.spiel.windrad, welt6.spiel.bach, welt6.ritz.tafel, welt6.hacke.bank] + welt6.orte.dinge.values():
+			if n:
+				print("U115CHECK platz ", n.name, " ", n.global_position)
+		print("U115CHECK fertig")
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():
