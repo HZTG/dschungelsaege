@@ -705,7 +705,7 @@ func _local_move(delta: float) -> void:
 	if ride_t >= 0.0:  # Update 43: Floss / Seilbahn faehrt dich
 		ride_t = minf(1.0, ride_t + delta / ride_dur)
 		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
-		global_position = ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)
+		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
 		velocity = Vector3.ZERO
 		pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 		if ride_t >= 1.0:

@@ -283,6 +283,7 @@ var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
+var minen2: Node  # Update 67: minen2.gd (Lore, Bruni, Fiete, Grotte, Felsspalten, Bambus)
 var welt2: Node  # Update 66: welt2.gd (Schoenere Welt)
 var menues: Node  # Update 65: menues.gd (Menues mit Gefuehl)
 var finale: Node3D  # Update 61: finale.gd (Mega-Baum wehrt sich, Endflug, Denkmal, Laternen)
@@ -956,6 +957,10 @@ func _build_world() -> void:
 	geschichten.name = "Geschichten"
 	geschichten.main = self
 	add_child(geschichten)
+	minen2 = preload("res://minen2.gd").new()
+	minen2.name = "Minen2"
+	minen2.main = self
+	add_child(minen2)
 	welt2 = preload("res://welt2.gd").new()
 	welt2.name = "Welt2"
 	welt2.main = self
@@ -3949,6 +3954,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "sterne":
 		geschichten.fill_sterne()
 		return
+	if overlay_kind in ["bruni", "fiete"]:
+		minen2.fill(overlay_kind)
+		return
 	if overlay_kind == "tagebuch":
 		var tr := _row(overlay_body)
 		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
@@ -4340,7 +4348,10 @@ func _update_goal() -> void:
 			"Tipp: Nachts in der Sternwarte Sternbilder nachzeichnen. Bei Opa siehst du alle deine Abzeichen.",
 			"Psst... auf den Wiesen wachsen Pilzringe. Stell dich in die Mitte: Feenkraft, +5 % Schaden für 3 Minuten!",
 			"Tipp: Jede dritte Nacht ist Vollmond: +10 % Geld bis zum Morgen. Bei Nebel zahlt der Händler sogar 30 % mehr.",
-			"Tipp: Bei einer Sonnenfinsternis wird es kurz Nacht, und der Nachtschicht-Bonus gilt für alle!"]
+			"Tipp: Bei einer Sonnenfinsternis wird es kurz Nacht, und der Nachtschicht-Bonus gilt für alle!",
+			"Tipp: In jeder Mine-Etage fährt eine Lore-Achterbahn. Sammel alle 8 leuchtenden Steine für einen Bonus!",
+			"Tipp: Zwerg Bruni (Etage 2) tauscht Erz teurer ein, Fischer Fiete im Insel-Dorf zahlt doppelt für Fische.",
+			"Psst... hinter den Wasserfällen in der Mine liegt eine Grotte mit Schatztruhe. Und auf manchen Lichtungen gibt es enge Felsspalten..."]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -4400,6 +4411,9 @@ func _interact_target() -> Array:
 	if sloth and pp.distance_to(_flat(sloth.global_position)) < 4.5:
 		return ["fritz"]
 	var it := _insel_target(pp)  # Update 43
+	if not it.is_empty():
+		return it
+	it = minen2.target(local_player.global_position)  # Update 67
 	if not it.is_empty():
 		return it
 	it = _mine_target(pp)  # Update 44
@@ -4542,6 +4556,8 @@ func _interact_prompt() -> String:
 			return tiere.prompt(t)
 		"gesch":
 			return geschichten.prompt(t)
+		"minen2":
+			return minen2.prompt(t)
 		"freund":
 			return freunde.prompt(t)
 		"begegnung":
@@ -4615,6 +4631,8 @@ func _interact() -> void:
 			tiere.use(t)
 		"gesch":
 			geschichten.use(t)
+		"minen2":
+			minen2.use(t)
 		"freund":
 			freunde.use(t)
 		"begegnung":
@@ -9032,6 +9050,22 @@ func _selftest() -> void:
 			w6f.append("reset")
 		if welt2.ring_at(Vector2i(0, 0)) != Vector3.INF and not _meadow(welt2.ring_at(Vector2i(0, 0))):
 			w6f.append("wiese")
+		# Update 67: Lore-Runde geschlossen, Lore-Belohnung, Tausch, Felsspalte
+		if minen2.lore_pos(0.0, 0).distance_to(minen2.lore_pos(1.0, 0)) > 0.01:
+			w6f.append("lore-rund")
+		var ku67 := int(inv.get(1, {}).get("kupfer", 0))
+		minen2.srv_cd.erase(1)
+		minen2.req_lore(0, 8)
+		if int(inv.get(1, {}).get("kupfer", 0)) != ku67 + 8:
+			w6f.append("lore")
+		var m67 := money
+		minen2.req_tausch("bruni", "kupfer", false)
+		if int(inv.get(1, {}).get("kupfer", 0)) != ku67 + 7 or money <= m67:
+			w6f.append("tausch")
+		var sp67: int = prog.get("spalten", []).size()
+		minen2.req_spalt(0)
+		if unlocked_zone >= 3 and prog.get("spalten", []).size() != sp67 + 1 and not 0 in prog.get("spalten", []):
+			w6f.append("spalt")
 		if not w6f.is_empty():
 			fails.append("welt2 %s" % str(w6f))
 	else:
@@ -9221,6 +9255,24 @@ func _shot() -> void:
 			var ek: String = a2.substr(5)
 			set_event(ek, float(EVENTS[ek].secs))
 			event_left = float(EVENTS[ek].secs) * 0.5
+		if a2 in ["--u67spalt", "--u67bambus"] and local_player:
+			sync_team([0.0, 0, 0, 0, 10, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+			var sp: Vector3 = minen2.spalt_pos(0)
+			if a2 == "--u67bambus":
+				for k in 4000:
+					var q := _polar(3 + k % 4, k * 0.37, 0.5)
+					var bq: Vector3 = minen2.bambus_at(Vector2i(floori(q.x / minen2.BAMBUS_CELL), floori(q.z / minen2.BAMBUS_CELL)))
+					if bq != Vector3.INF:
+						sp = bq
+						break
+			local_player.position = sp + Vector3(0, 1, 6)
+			local_player.yaw = 0.0
+			local_player.pitch = -0.1
+			build_all_near(local_player.position)
+		if a2 == "--u67lore" and local_player:  # Update 67: mitten in der Lore-Fahrt
+			minen2.gebaut or minen2._bau()
+			minen2.lore_start(0)
+			local_player.ride_t = 0.3
 		if a2.begins_with("--mond="):
 			prog["naechte"] = int(a2.substr(7))
 	if "--boss" in args and local_player:
@@ -10154,6 +10206,7 @@ func book_entries() -> Array:
 	out.append(["seilbahn", "Seilbahn vom Schnee-Berg", "insel"])
 	for k in ETAGEN.size():
 		out.append(["etage_%d" % (k + 1), "Mine Etage %d: %s" % [k + 1, ETAGEN[k].name], "mine"])
+	out.append(["grotte", "Geheime Grotte hinter dem Wasserfall", "mine"])
 	out.append(["zwerge", "In der Zwergen-Schmiede geschmiedet", "zwerge"])
 	out.append(["band", "Fritz' Band zugehört", "band"])
 	out.append(["skelett", "Untoten Zwerg zerbröselt", "skelettzwerg"])
@@ -16815,7 +16868,7 @@ func _clear_koenig() -> void:
 	ids.append_array(_clear_ids(halle.POS, 13.0))  # Update 55: Platz fuer die Gluecks-Halle
 	for z in werkstatt.PUZ_ZONES:  # Update 59: Puzzle-Truhen frei halten
 		ids.append_array(_clear_ids(werkstatt.puz_pos(z), 2.5))
-	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots() + geschichten.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
+	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots() + geschichten.clear_spots() + minen2.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
 		ids.append_array(_clear_ids(sp[0], sp[1]))
 	for i in ids:
 		t_state[i] = 2
@@ -18265,6 +18318,8 @@ func ride_done() -> void:
 			ride_vis.visible = false
 		notify_local("Willkommen im Dschungel-Dorf!  Haengebruecken fuehren zu den drei Wald-Inseln.")
 		req_insel.rpc_id(1, "inseln")
+	elif ride_kind == "lore":
+		minen2.lore_done()  # Update 67
 	elif ride_kind == "seil":
 		play_sfx("pop", null, -4.0, 0.9)
 		if is_instance_valid(rolle):
