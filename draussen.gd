@@ -1,0 +1,171 @@
+extends Node
+## Update 122 (C-Liste) "Draußen im Wald": verbindet vier Teile, damit main.gd nur einen Haken braucht.
+## - posten.gd     Außenposten in den Zonen (Bauplatz -> Lager -> Holzstapel mit Packesel -> großes Lager)
+## - wegweiser.gd  Holz-Wegweiser an Camp-Ausgängen und Außenposten, Seilbahn zwischen besuchten, ausgetretene Wege
+## - klima.gd      Regenzeit / Trockenzeit (je 2 Spieltage)
+## - karawane.gd   Händler-Karawane mit Eseln und Lamas am Camp-Rand
+## [E]-Ziele aller Teile heißen ["c3", teil, ...]: main ruft target/prompt/use hier auf.
+
+var main: Node
+var posten: Node
+var ww: Node
+var klima: Node
+var karawane: Node
+const GLB := "res://models/draussen.glb"
+const TIPPS := [
+	"Tipp: In späteren Zonen stehen Bauplätze für Außenposten neben den Trampelpfaden. Ausgebaut kannst du dort verkaufen und Holz abladen.",
+	"Tipp: Ab Stufe 2 trägt ein Packesel das abgeladene Holz vom Außenposten zum Holzhof. Dort trocknet es, nasses Holz verliert dann nichts.",
+	"Tipp: Holz-Wegweiser an den Camp-Ausgängen und Außenposten merken sich, wo ihr wart. Schau auf einen Arm und drück [E]: die Seilbahn bringt dich hin.",
+	"Tipp: Wo ihr oft lauft, tritt sich ein Weg in den Boden. So findet ihr eure Lieblingswege wieder.",
+	"Tipp: Regenzeit: Bäume wachsen schneller nach, aber Holz wird nass und bringt unterwegs 15 % weniger. Im Holzhof trocknet es.",
+	"Tipp: Trockenzeit: Holz ist leicht (2 Stämme mehr in den Rucksack) und bringt 10 % mehr Geld.",
+	"Tipp: Alle drei Tage kommt eine Händler-Karawane mit Eseln und Lamas an den Camp-Rand. Sie hat seltene Waren und kauft eine Holzsorte doppelt so teuer.",
+]
+
+
+func _ready() -> void:
+	posten = _teil("res://posten.gd", "Posten")
+	ww = _teil("res://wegweiser.gd", "Wegweiser")
+	klima = _teil("res://klima.gd", "Klima")
+	karawane = _teil("res://karawane.gd", "Karawane")
+
+
+func _teil(pfad: String, n: String) -> Node:
+	var t: Node = load(pfad).new()
+	t.name = n
+	t.set("main", main)
+	t.set("d", self)
+	add_child(t)
+	return t
+
+
+func bauen() -> void:
+	posten.bauen()
+	ww.bauen()
+	klima.bauen()
+	karawane.bauen()
+
+
+## Bäume und Gras wachsen nicht auf Außenposten, Wegweisern und dem Karawanen-Platz
+func frei_halten(p: Vector3) -> bool:
+	return posten.frei_halten(p) or ww.frei_halten(p) or karawane.frei_halten(p)
+
+
+func target(pos: Vector3) -> Array:
+	for t in [karawane, posten, ww]:
+		var r: Array = t.target(pos)
+		if not r.is_empty():
+			return r
+	return []
+
+
+func prompt(t: Array) -> String:
+	return t[1].prompt(t)
+
+
+func use(t: Array) -> void:
+	t[1].use(t)
+
+
+## Verkaufs-Preis je Weg: nasses Holz (Regenzeit, nicht im Holzhof) und großes Lager am Außenposten
+func preis_mult(quelle: String, pos: Vector3) -> float:
+	return klima.nass_mult(quelle) * posten.bonus_mult(quelle, pos)
+
+
+func headless() -> bool:
+	return DisplayServer.get_name() == "headless"
+
+
+## gemeinsame Hilfe: schaut die Kamera des lokalen Spielers auf den Weltpunkt?
+func schaut(ziel: Vector3, reich: float, genau := 0.82) -> bool:
+	var lp = main.local_player
+	if lp == null or lp.cam == null or main.overlay_kind != "" or main.build_mode:
+		return false
+	if main._flat(lp.global_position).distance_to(main._flat(ziel)) > reich:
+		return false
+	var co: Vector3 = lp.cam.global_position
+	return (-lp.cam.global_transform.basis.z).dot((ziel - co).normalized()) > genau
+
+
+func teil(mesh: String, parent: Node3D, pos := Vector3.ZERO, ry := 0.0) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = main.glb_mesh(GLB, mesh)
+	mi.position = pos
+	mi.rotation.y = ry
+	mi.visibility_range_end = 260.0
+	parent.add_child(mi)
+	return mi
+
+
+func schild(text: String, parent: Node3D, pos: Vector3, size: int, col: Color, ry := 0.0) -> Label3D:
+	var l := Label3D.new()
+	l.font = main.font_bold
+	l.text = text
+	l.font_size = size
+	l.pixel_size = 0.0045
+	l.modulate = col
+	l.outline_size = 0
+	l.position = pos
+	l.rotation.y = ry
+	l.visibility_range_end = 120.0
+	parent.add_child(l)
+	return l
+
+
+func selbsttest() -> Array:
+	var f := []
+	var sicher: Dictionary = main.prog.duplicate(true)  # Tests zählen Holz/XP: danach alles wie vorher
+	f.append_array(klima.selbsttest())
+	f.append_array(posten.selbsttest())
+	f.append_array(ww.selbsttest())
+	f.append_array(karawane.selbsttest())
+	main.prog = sicher
+	return f
+
+
+func posen() -> void:
+	posten.posen()
+	ww.posen()
+	klima.posen()
+	karawane.posen()
+
+
+## --u122check: nichts darf ineinander stecken
+func check() -> void:
+	await get_tree().create_timer(12.0).timeout
+	main.unlocked_zone = main.MAX_ZONE
+	posten.zonen_bauen()
+	ww.zeigen()
+	await get_tree().create_timer(1.0).timeout
+	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	var n := 0
+	for k in posten.knoten:
+		var nd: Node3D = posten.knoten[k].node
+		main.build_all_near(nd.global_position)
+		await get_tree().process_frame
+		for z in main.stationen._treffer(nd, main.find_children("*", "MeshInstance3D", true, false), posten.PLATZ):
+			if str(z.get_path()).contains("Wegweiser_p%d/" % k):  # der eigene Wegweiser gehört zum Posten
+				continue
+			print("U122CHECK posten ", k, " ", z.get_path(), " ", z.global_position)
+			n += 1
+		for t in main.t_pos.size():
+			if main.t_state[t] == 0 and main.t_pos[t].distance_to(Vector2(nd.global_position.x, nd.global_position.z)) - main.tree_r(t) < 5.3:
+				print("U122CHECK posten ", k, " baum ", main.t_pos[t])
+				n += 1
+	for w in ww.posts:
+		for t in main.t_pos.size():
+			if main.t_state[t] == 0 and main.t_pos[t].distance_to(Vector2(w.pos.x, w.pos.z)) - main.tree_r(t) < 1.6:
+				print("U122CHECK wegweiser ", w.id, " baum ", main.t_pos[t])
+				n += 1
+	var kn: Node3D = karawane.node
+	karawane.zeit_force = 0.5
+	await get_tree().create_timer(0.5).timeout
+	for z in main.stationen._treffer(kn, alle, karawane.PLATZ):
+		print("U122CHECK karawane ", z.get_path(), " ", z.global_position)
+		n += 1
+	for t in main.t_pos.size():
+		if main.t_state[t] == 0 and main.t_pos[t].distance_to(Vector2(kn.global_position.x, kn.global_position.z)) - main.tree_r(t) < 8.5:
+			print("U122CHECK karawane baum ", main.t_pos[t])
+			n += 1
+	print("U122CHECK karawane ", kn.global_position, " posten ", posten.knoten.size(), " wegweiser ", ww.posts.size())
+	print("U122CHECK fertig treffer=", n)

@@ -298,6 +298,7 @@ var tbaum: Node  # Update 100: talentbaum.gd (echter Talent-Baum neben dem Ur-Al
 var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack, Sachen am Gürtel)
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
+var draussen: Node  # Update 122: draussen.gd (Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
 var kurs: Node  # Update 110: kurs.gd (Holz-Kurs-Tafel, Tagesangebot, Ausrufer)
 var affen: Node  # Update 110: affen.gd (Affen-Stand: Lärm-Topf, Spritze, Köder; witzige Treffer)
@@ -765,7 +766,7 @@ func bag_cap_at(lvl: int) -> int:
 
 
 func bag_cap(peer := 0) -> int:
-	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen") + KAPI_BAG[kapi_lvl()]
+	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen") + KAPI_BAG[kapi_lvl()] + (draussen.klima.extra_platz() if draussen else 0)
 
 
 func bag_price() -> float:
@@ -1137,6 +1138,10 @@ func _build_world() -> void:
 	upgf.name = "UpgFenster"
 	upgf.main = self
 	add_child(upgf)
+	draussen = preload("res://draussen.gd").new()  # Update 122
+	draussen.name = "Draussen"
+	draussen.main = self
+	add_child(draussen)
 	holzhof = preload("res://holzhof.gd").new()
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
@@ -1258,6 +1263,7 @@ func _build_world() -> void:
 	holzhof.bauen()
 	kurs.bauen()  # Update 110
 	affen.bauen()
+	draussen.bauen()  # Update 122
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -1681,7 +1687,10 @@ func _build_trees() -> void:
 				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _meadow(p) or _on_trail(p, 2.4) or _blocked(p, z):
 					continue
 				var s := 0 if roll < 0.58 else (1 if roll < 0.88 else 2)
-				_add_tree(p, z, s, rng.randf() * TAU)
+				var rot := rng.randf() * TAU
+				if draussen and draussen.frei_halten(p):  # Update 122: Außenposten, Wegweiser, Karawanen-Platz (nach dem Zufall: übrige Bäume bleiben gleich)
+					continue
+				_add_tree(p, z, s, rot)
 			rr += g
 	var hp := HAIN_POS - Vector3(HAIN_HALF - 1.5, 0, HAIN_HALF - 1.5)
 	var x := 0.0
@@ -3209,7 +3218,7 @@ func _plant_chunk(key: Vector2i) -> void:
 			# Wiese: mehr Blumen und Gras (Faktor d[6]), im Wald normal viele
 			if keep * float(d[6]) > (float(d[6]) if _meadow(pos) else 1.0):
 				continue
-			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6) or (halle and pos.distance_to(halle.POS) < 11.5) or pos.distance_to(Vector3(40, 0, 310)) < 15.0:
+			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6) or (halle and pos.distance_to(halle.POS) < 11.5) or pos.distance_to(Vector3(40, 0, 310)) < 15.0 or (draussen and draussen.frei_halten(pos)):
 				continue
 			xs.append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3(sc, sc * hy, sc)), pos + Vector3(0, float(d[4]) * sc, 0)))
 			cs.append(c)
@@ -4861,6 +4870,8 @@ func _update_goal() -> void:
 			"Tipp: Der gelbe Briefkasten im Camp hat jeden Tag einen Brief für dich. Manchmal ist ein Juwel drin!",
 			"Tipp: Spielt die Band, leuchtet vorne an der Bühne ein Platz. Stell dich drauf, [E] und spiel mit [Linksklick] mit!",
 			"Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunder-Kisten."]
+		if draussen:
+			tips.append_array(draussen.TIPPS)  # Update 122
 		if mobile:  # Update 71: Handy-Tipps
 			tips = ["Tipp: Oben läuft deine Runde: Schaffst du das Baum-Ziel in 5 Minuten, gibt es Geld. Jede Runde in Folge gibt mehr!",
 				"Tipp: Einfach zum Baum laufen, das Hacken geht von allein. Mit [Benutzen] redest du mit Leuten und öffnest Sachen.",
@@ -4874,7 +4885,7 @@ func _update_goal() -> void:
 
 func _clock() -> String:
 	var mins := int(day_time * 24.0 * 60.0)
-	return "%02d:%02d Uhr" % [mins / 60, mins % 60]
+	return "%02d:%02d Uhr" % [mins / 60, mins % 60] + (draussen.klima.uhr_text() if draussen else "")  # Update 122
 
 
 func has_buff(b: String) -> bool:
@@ -4942,6 +4953,9 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = affen.target(local_player.global_position) if affen else []  # Update 110: Affen-Stand
+	if not h2.is_empty():
+		return h2
+	h2 = draussen.target(local_player.global_position) if draussen else []  # Update 122
 	if not h2.is_empty():
 		return h2
 	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
@@ -5175,6 +5189,8 @@ func _interact_prompt() -> String:
 			return holzhof.prompt(t)
 		"affen":
 			return affen.prompt(t)
+		"c3":
+			return draussen.prompt(t)
 		"meinbaum":
 			return meinbaum.prompt(t)
 		"hwt":
@@ -5296,6 +5312,8 @@ func _interact() -> void:
 			holzhof.use(t)
 		"affen":
 			affen.use(t)
+		"c3":
+			draussen.use(t)
 		"meinbaum":
 			meinbaum.use(t)
 		"hwt":
@@ -5899,7 +5917,7 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 	elif roll < 0.2:
 		_server_spawn_drop(tp + dir * h * 0.9, "melone", 0)
 	if t_zone[idx] == 0 or t_zone[idx] > MAX_ZONE:  # nur der Ewige Hain und die Inseln wachsen nach
-		await get_tree().create_timer(40.0 if t_zone[idx] == 0 else INSEL_REGROW).timeout
+		await get_tree().create_timer((40.0 if t_zone[idx] == 0 else INSEL_REGROW) * (draussen.klima.wachs_mult() if draussen else 1.0)).timeout  # Update 122: Regenzeit
 		if in_game and t_state[idx] == 1:
 			t_state[idx] = 0
 			t_hp[idx] = tree_max_hp(idx)
@@ -6312,12 +6330,15 @@ func req_sell() -> void:
 			near = true
 			if i == 0 or (holzhof.node and pts[i] == holzhof.node.global_position):
 				quelle = "rucksack"
+	if draussen and draussen.posten.an_kiste(p.global_position):  # Update 122: Verkaufskiste am Außenposten
+		near = true
+		quelle = "posten"
 	if not near:
 		return
 	var raw := 0.0
 	for l in carry_list.get(sender, []):
 		raw += float(l[1]) * market_f(int(l[0]))
-	var earned: float = holzhof.ankunft(sender, n, raw * sell_mult(sender), quelle, p.global_position)  # Update 105
+	var earned: float = holzhof.ankunft(sender, n, raw * sell_mult(sender) * (draussen.preis_mult(quelle, p.global_position) if draussen else 1.0), quelle, p.global_position)  # Update 105, 122: nasses Holz
 	_stat(sender, "geld", earned)  # Update 63: Statistik
 	money += earned
 	_record("verkauf", earned, sender)
@@ -6340,7 +6361,7 @@ func req_sell() -> void:
 
 ## Alle Verkaufs-Boni eines Spielers (Muehle, Talente, Buffs, Axt, Begleiter). Auch fuer Schubkarre/Turm/Riesenstamm (Update 92).
 func sell_mult(sender: int) -> float:
-	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult()
+	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() * (draussen.klima.trocken_mult() if draussen else 1.0)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -9640,6 +9661,8 @@ func _selftest() -> void:
 			fails.append("holzhof %.1f %.1f %.1f %d" % [g1, g2, g3, wood_store])
 		prog.erase("hof")
 		wood_store = ws105
+		if draussen:  # Update 122: Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane
+			fails.append_array(draussen.selbsttest())
 		if affen and kurs:  # Update 110: Affen-Sachen (Kauf, Topf, Spritze, Köder, Treffer) und Holz-Kurs (Tagesangebot, ruhige Preise)
 			fails.append_array(affen.selbsttest())
 			fails.append_array(kurs.selbsttest())
@@ -10551,6 +10574,10 @@ func _shot() -> void:
 			await get_tree().create_timer(0.8).timeout])
 	if "--u110" in args and local_player and affen and kurs:  # Update 110: Kontrollbilder Affen-Stand, Lärm-Topf, Spritze, Köder, Treffer, Kurs-Tafel
 		affen.posen()
+	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
+		draussen.posen()
+	if "--u122check" in args and draussen:
+		await draussen.check()
 	if "--u110check" in args and affen:
 		await affen.check()
 	if "--u105check" in args and holzhof:
@@ -12325,7 +12352,7 @@ func _event_visuals() -> void:
 		rain.material_override = rm
 		rain.emitting = false
 		add_child(rain)
-	var on := in_game and world_event in ["gewitter", "regen"]
+	var on: bool = in_game and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet()))  # Update 122: Regenzeit
 	rain.emitting = on
 	if on and local_player and is_instance_valid(local_player):
 		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
@@ -12338,7 +12365,7 @@ func _event_visuals() -> void:
 		wind_now = move_toward(wind_now, wt, get_process_delta_time() * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
 		leaf_cone.set_shader_parameter("wind", wind_now)
-	if world_event == "regen":
+	if world_event == "regen" or (world_event == "" and draussen and draussen.klima.regnet()):
 		sun.light_energy *= 0.6
 	if world_event == "gewitter":
 		sun.light_energy *= 0.3
@@ -14280,7 +14307,7 @@ func _worker_walk(w: Dictionary, goal: Vector3, delta: float, speed := WORKER_SP
 
 
 func _worker_regrow(idx: int) -> void:
-	await get_tree().create_timer(WORKER_REGROW).timeout
+	await get_tree().create_timer(WORKER_REGROW * (draussen.klima.wachs_mult() if draussen else 1.0)).timeout  # Update 122
 	if in_game and t_state[idx] == 1:
 		t_state[idx] = 0
 		t_hp[idx] = tree_max_hp(idx)
@@ -19976,9 +20003,10 @@ func _jz_tick(delta: float) -> void:
 			if multiplayer.multiplayer_peer and multiplayer.is_server():
 				_ensure_auftraege()
 		jz_shown = jz
-		leaf_mat.albedo_color = JZ_TINT[jz]
-		leaf_shader.set_shader_parameter("tint", JZ_TINT[jz])
-		leaf_cone.set_shader_parameter("tint", JZ_TINT[jz])
+		var tint: Color = JZ_TINT[jz] * (draussen.klima.blatt() if draussen else Color.WHITE)  # Update 122: Trockenzeit gelber
+		leaf_mat.albedo_color = tint
+		leaf_shader.set_shader_parameter("tint", tint)
+		leaf_cone.set_shader_parameter("tint", tint)
 	if not in_game or local_player == null or DisplayServer.get_name() == "headless":
 		return
 	if world_event != last_event_seen:  # nach dem Gewitter kommt der Regenbogen
@@ -20486,11 +20514,12 @@ uniform vec3 shallow = vec3(0.12, 0.45, 0.52);
 uniform vec3 sky = vec3(0.55, 0.78, 0.92);
 uniform float amp = 0.12;
 uniform float alpha = 0.9;
+uniform float pegel = 0.0;
 varying vec3 wp;
 float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	VERTEX.y += (sin(wp.x * 0.15 + TIME * 1.2) * 0.12 + cos(wp.z * 0.11 + TIME * 0.9) * 0.1) * amp / 0.12;
+	VERTEX.y += (sin(wp.x * 0.15 + TIME * 1.2) * 0.12 + cos(wp.z * 0.11 + TIME * 0.9) * 0.1) * amp / 0.12 + pegel;
 }
 void fragment() {
 	vec2 cell = floor(wp.xz * 8.0);

@@ -11,7 +11,7 @@ var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/holzhof.glb"
 const PLATZ := AABB(Vector3(-4.4, 0.1, -3.6), Vector3(8.8, 3.6, 7.0))
-const WEGE := {"rucksack": "Rucksack", "laster": "Laster", "karre": "Schubkarre", "band": "Fließband", "turm": "Wackel-Turm", "riese": "Riesenstamm", "helfer": "Helfer"}
+const WEGE := {"rucksack": "Rucksack", "laster": "Laster", "karre": "Schubkarre", "band": "Fließband", "turm": "Wackel-Turm", "riese": "Riesenstamm", "helfer": "Helfer", "posten": "Außenposten"}
 const VIELFALT_ZEIT := 300.0
 const VIELFALT_PRO := 0.05
 const STAPEL_MAX := 10
