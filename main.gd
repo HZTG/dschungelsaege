@@ -172,8 +172,8 @@ const HELPERS := [
 	{"name": "Holzfaeller-Lehrling", "price": 150.0, "rate": 1.0, "color": Color(0.9, 0.3, 0.3)},
 	{"name": "Fleissiger Biber", "price": 2000.0, "rate": 10.0, "color": Color(0.55, 0.35, 0.18)},
 	{"name": "Zahmer Affe", "price": 25000.0, "rate": 90.0, "color": Color(0.45, 0.28, 0.15)},
-	{"name": "Holz-Elefant", "price": 400000.0, "rate": 1000.0, "color": Color(0.6, 0.6, 0.68)},
-	{"name": "Saege-Roboter", "price": 8000000.0, "rate": 12000.0, "color": Color(0.75, 0.8, 0.9)},
+	{"name": "Zug-Ochse", "price": 400000.0, "rate": 1000.0, "color": Color(0.55, 0.34, 0.18)},
+	{"name": "Waschbär-Bande", "price": 8000000.0, "rate": 12000.0, "color": Color(0.52, 0.52, 0.55)},
 	{"name": "Specht-Trupp", "price": 150000000.0, "rate": 150000.0, "color": Color(0.85, 0.15, 0.12)},
 	{"name": "Holz-Golem", "price": 3000000000.0, "rate": 2000000.0, "color": Color(0.45, 0.3, 0.18)},
 	{"name": "Drohnen-Schwarm", "price": 60000000000.0, "rate": 30000000.0, "color": Color(0.2, 1.0, 1.0)},
@@ -299,6 +299,7 @@ var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
+var helfer2: Node  # Update 106: helfer2.gd (Helfer aufräumen: Nachtschicht, Morgenpost, Werkplatz, Gesichter)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -600,6 +601,7 @@ func _setup_input() -> void:
 	_add_keys("lupe", [KEY_C])  # Update 88: Zoom halten
 	_add_keys("team", [KEY_T])
 	_add_keys("juwelen", [KEY_K])  # Update 101
+	_add_keys("namen", [KEY_N])  # Update 106: Namen der Helfer zeigen (halten)
 	for i in HOTBAR.size():
 		_add_keys("item%d" % (i + 1), [KEY_1 + i])
 	for pair in [["chop", MOUSE_BUTTON_LEFT], ["shoot", MOUSE_BUTTON_RIGHT], ["ping", MOUSE_BUTTON_MIDDLE]]:
@@ -799,11 +801,11 @@ func helper_price(i: int) -> float:
 	return HELPERS[i].price * pow(1.22, int(helpers[i]))  # v17: Helfer waren zu stark
 
 
-func helper_income() -> float:
+func helper_income(nur_nacht := false) -> float:
 	var r := 0.0
 	for i in HELPERS.size():
 		r += HELPERS[i].rate * int(helpers[i])
-	return HELPER_NERF * r * helper_mult() * money_mult() * (1.0 + 0.25 * tal("helfer")) * (1.0 + 0.1 * u("fleiss")) * hw_factor()
+	return HELPER_NERF * r * helper_mult() * money_mult() * (1.0 + 0.25 * tal("helfer")) * hw_factor(nur_nacht)  # Update 106: "Antreiber" ist raus
 
 
 func helper_mult() -> float:
@@ -1139,6 +1141,10 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
+	helfer2 = preload("res://helfer2.gd").new()
+	helfer2.name = "Helfer2"
+	helfer2.main = self
+	add_child(helfer2)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1246,6 +1252,7 @@ func _build_world() -> void:
 	meinbaum.bauen()
 	regal.bauen()
 	holzhof.bauen()
+	helfer2.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -4762,7 +4769,10 @@ func _update_goal() -> void:
 			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hör aufs Quaken!" % (leben.enten_found().size() if leben else 0),
 			"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Baumeister-Hütte steht für jede Station ein Modelltisch. Schau eine Plakette an und drück [E].",
 			"Tipp: Helfer-Markt > Crew: \"Posten hier\" schickt einen Helfer in den Wald. Er fällt dort und bringt echtes Geld (kostet Lohn).",
-			"Tipp: Am Helfer-Markt läutet die Glocke neue Bewerber herbei. Ein goldener Bewerber startet schon mit Level 3!",
+			"Tipp: Am Helfer-Markt läutet die Glocke neue Bewerber herbei. Einmal am Tag ist das gratis!",
+			"Tipp: Halte [N], dann siehst du die Namen aller Helfer. Wie es ihnen geht, siehst du an ihrem Gesicht.",
+			"Tipp: Bis zu 2 Helfer können Nachtschicht machen (Helfer-Markt > Crew). Morgens hängt ihr Zettel an der Tafel der Helfer-Schule.",
+			"Tipp: Am Werkplatz neben dem Helfer-Markt sägen deine Helfer Bretter und stapeln sie. Gute Laune macht sie schneller!",
 			"Tipp: Die Crew ist voll? An der Tafel vom Helfer-Markt kannst du entlassen oder einen Platz dazukaufen.",
 			"Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Was wäre in den anderen gewesen?",
 			"Tipp: Nach einer neuen Axt-Stufe zeigt der erste Schlag, wie viel stärker du geworden bist (Probeschlag).",
@@ -4795,7 +4805,7 @@ func _update_goal() -> void:
 			"Tipp: Eine neue Saison mit goldenen Sägeblättern gibt es erst, wenn ihr den Mega-Baum gefällt habt.",
 			"Tipp: Drück [K]: du hebst die Axt vor die Augen und kannst die Runen-Steine in andere Fassungen ziehen.",
 			"Tipp: Ein Upgrade hängt erst, wenn seine Station genug Sterne hat. Sterne gibt es am Namensschild in der Baumeister-Hütte.",
-			"Tipp: Helfer mit Erfahrung kannst du in die Helfer-Schule tragen. Im Seil-Ring absetzen: Training zum nächsten Rang!",
+			"Tipp: Helfer steigen durch Arbeit im Level. Ab Level 2, 5, 8, 12 und 16 können sie in der Helfer-Schule die Rang-Prüfung machen.",
 			"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!",
 			"Tipp: Mit [B] bauen: zeig auf eine Plattform oder Wand, dann baust du oben drauf weiter. Treppen und Leitern führen hoch.",
 			"Tipp: Bau dir ein Zelt und drück [E]: dann ist es DEIN Zelt. Hängematte und Nickerchen geben mehr Schaden.",
@@ -6948,10 +6958,12 @@ func load_game() -> void:
 				_set_tree_visual(i)
 	# Offline-Verdienst: Helfer haben weitergearbeitet (halbe Rate, max. 8 Stunden)
 	var away := clampf(Time.get_unix_time_from_system() - float(data.get("time", 0.0)), 0.0, OFFLINE_MAX)
-	var earned := helper_income() * away * minf(1.0, 0.1 * tal("offline") + 0.05 * u("offline") + (0.5 if mobile else 0.0))  # v34: ohne Talent kein Offline-Verdienst
+	var earned := helper_income(true) * away * minf(1.0, 0.5 + 0.1 * tal("offline"))  # Update 106: nur die Nachtschicht (max 2 Helfer) arbeitet offline
 	if earned >= 1.0 and float(data.get("time", 0.0)) > 0.0:
 		money += earned
-		notify_local("Deine Helfer haben in %d Minuten %s Geld verdient!" % [int(away / 60.0), fmt(earned)])
+		notify_local("Deine Nachtschicht hat in %d Minuten %s Geld verdient!" % [int(away / 60.0), fmt(earned)])
+		if helfer2:
+			helfer2.offline(away, earned)
 	if typeof(data.get("stats")) == TYPE_DICTIONARY:
 		stats = data.stats
 	if typeof(data.get("inv")) == TYPE_DICTIONARY:
@@ -8470,7 +8482,7 @@ const TALENTS := {
 	"gold": {"name": "Goldglueck", "desc": "Goldbäume kommen 30 % öfter", "max": 8},
 	"magnet": {"name": "Start-Magnet", "desc": "Holz-Magnet startet eine Stufe höher", "max": 5},
 	"zone": {"name": "Wegkenner", "desc": "Zonen-Wege 10 % billiger", "max": 5},
-	"offline": {"name": "Nachtschicht", "desc": "+10 % Offline-Verdienst (bis 100 %)", "max": 5},
+	"offline": {"name": "Nachtschicht", "desc": "+10 % Verdienst der Nachtschicht, während ihr weg seid", "max": 5},
 }
 
 var blades := 0              # goldene Saegeblaetter (jedes +10 % Geld fuer immer)
@@ -9928,6 +9940,86 @@ func _selftest() -> void:
 			_player(1).position = sp96
 		else:
 			fails.append("helfer-keiner")
+		# Update 106: Helfer aufräumen: Migration, Gute Laune, Nachtschicht max 2, Morgenpost, Gratis-Glocke, Werkplatz, Gesichter
+		var h6 := []
+		if UPGRADES.has("fleiss") or UPGRADES.has("offline") or not UPGRADES.has("laune") or HELPERS[3].name != "Zug-Ochse" or HELPERS[4].name != "Waschbär-Bande":
+			h6.append("daten")
+		var m106 := money
+		prog.h2_v = 0
+		prog.upg["fleiss"] = 2
+		prog.upg["offline"] = 1
+		helfer2.migrieren()
+		if prog.upg.has("fleiss") or prog.upg.has("offline") or absf(money - m106 - (1000.0 + 1700.0 + 10000.0)) > 0.01 or int(prog.h2_v) != 1:
+			h6.append("migration %s" % fmt(money - m106))
+		helfer2.migrieren()
+		if absf(money - m106 - 12700.0) > 0.01:
+			h6.append("migration-doppelt")
+		money = m106
+		var hw106: Array = prog.hw.duplicate(true)
+		_hw_ensure(3)
+		for h in prog.hw:
+			h.erase("nacht")
+		helfer2.req_nacht(0)
+		helfer2.req_nacht(1)
+		helfer2.req_nacht(2)  # dritter darf nicht
+		if helfer2.nacht_n() != 2 or prog.hw[2].has("nacht"):
+			h6.append("nacht %d" % helfer2.nacht_n())
+		for j in 3:
+			prog.hw[j].task = "faellen"
+			prog.hw[j].mood = 100.0
+			prog.hw[j].erase("tired")
+		var dt106 := day_time
+		day_time = 0.9
+		if _hw_wants_rest(prog.hw[0]) or not _hw_wants_rest(prog.hw[2]):
+			h6.append("nacht-ruhe")
+		day_time = dt106
+		if helper_income(true) <= 0.0 and helper_income() > 0.0:
+			h6.append("nacht-geld")
+		prog.erase("mpost")
+		helfer2.offline(3600.0, 500.0)
+		if not helfer2.post_neu() or not str(prog.mpost.text).contains("Bretter"):
+			h6.append("morgenpost")
+		helfer2.req_zettel()
+		if helfer2.post_neu():
+			h6.append("zettel")
+		prog.nacht_log = {"bretter": 3, "geld": 50.0}
+		helfer2._morgen()
+		if not helfer2.post_neu() or prog.has("nacht_log"):
+			h6.append("morgen")
+		prog.erase("mpost")
+		prog.erase("bew_gratis")
+		money = 0.0
+		var bew106 := str(prog.bew)
+		hmarkt.req_wuerfeln()
+		var bew106b := str(prog.bew)
+		hmarkt.req_wuerfeln()  # zweites Mal am Tag kostet: geht mit 0 Geld nicht
+		if bew106 == bew106b or str(prog.bew) != bew106b or hmarkt.gratis():
+			h6.append("gratis-glocke")
+		money = m106
+		if helfer2.titel({"n": "T", "xp": 75.0, "rang": 1}) != "Lv 5 Geselle" or not helfer2.titel({"n": "T", "xp": 75.0, "rang": 1}, true).contains("Prüfung") or helfer2.laune({"mood": 10.0}) != "grummel" or helfer2.laune({"mood": 90.0}) != "froh":
+			h6.append("titel %s" % helfer2.titel({"n": "T", "xp": 75.0, "rang": 1}, true))
+		for k in 7:
+			for l in helfer2.LAUNEN:
+				if not _glb_cache["res://models/helfer.glb"].has("Gesicht%d_%s" % [k, l]):
+					h6.append("gesicht%d_%s" % [k, l])
+		if helfer2.node == null:
+			h6.append("werkplatz")
+		else:  # ein Helfer sägt, trägt und stapelt einmal
+			var w6 := {"pos": helfer2._wp(Vector3(0.25, 0, 3.0)), "yaw": 0.0, "state": 0, "t": 0.0, "zyk": helfer2.JEDE_N - 1}
+			var hh6 := {"n": "Werk", "xp": 0.0, "mood": 100.0, "task": "faellen", "tr": "flink", "k": 0, "nacht": true}
+			var war := []
+			for _i in 400:
+				helfer2.tick(0, w6, hh6, 0.1)
+				if war.is_empty() or war[-1] != int(w6.state):
+					war.append(int(w6.state))
+				if int(w6.state) == 0 and war.size() > 1:
+					break
+			if war != [10, 11, 12, 13, 0] or float(hh6.xp) != 1.0:
+				h6.append("werk %s" % str(war))
+		prog.hw = hw106
+		prog.erase("nacht_log")
+		if not h6.is_empty():
+			fails.append("helfer106 %s" % str(h6))
 		# Update 55: Gluecks-Halle (Platz frei, Gewinne, Hoch oder Tief, Automat) und Begegnungen
 		var hf := []
 		if not _clear_ids(halle.POS, 9.0).is_empty() or zone_at(halle.POS) != 1:
@@ -10516,6 +10608,83 @@ func _shot() -> void:
 			await get_tree().create_timer(0.4).timeout
 			open_overlay("altar")
 			await get_tree().create_timer(0.8).timeout])
+	if "--u106" in args and local_player and helfer2 and helfer2.node:  # Update 106: Kontrollbilder Helfer aufräumen
+		var wn: Node3D = helfer2.node
+		shot_posen.append(["werkplatz", func():
+			day_time = 0.5
+			_hw_ensure(4)
+			await get_tree().create_timer(1.0).timeout
+			for k in mini(2, workers.size()):  # zwei Helfer sägen
+				workers[k].slot = k
+				workers[k].state = 11
+				workers[k].pos = helfer2._wp(helfer2.SAEGE_SLOT[k])
+				workers[k].t = -999.0
+			helfer2.stapel = 9
+			helfer2._stapel_zeigen()
+			await get_tree().create_timer(0.6).timeout
+			_pose(wn.global_transform * Vector3(1.2, 0.5, 5.5), wn.global_transform * Vector3(1.0, 0.8, 0), -0.12)])
+		shot_posen.append(["tragen", func():
+			if workers.size() > 2:
+				workers[2].slot = 0
+				workers[2].state = 12
+				workers[2].pos = helfer2._wp(Vector3(1.4, 0, 1.6))
+			await get_tree().create_timer(0.4).timeout
+			_pose(wn.global_transform * Vector3(4.5, 0.5, 3.5), wn.global_transform * Vector3(1.5, 0.8, 0.5), -0.1)])
+		shot_posen.append(["gesichter", func():  # alle Helfer-Arten mit den vier Launen (froh, ok, müde, grummelig)
+			var zu106: Vector3 = wn.global_transform.basis * Vector3(0, 0, 1)
+			for k in 7:
+				var f106 := _make_helper(k)
+				add_child(f106)
+				f106.global_position = wn.global_transform * Vector3(-2.5 + k * 1.3, 0, 4.0)
+				f106.rotation.y = atan2(zu106.x, zu106.z)
+				helfer2.gesicht(f106, k, helfer2.LAUNEN[k % 4])
+			_pose(wn.global_transform * Vector3(1.4, 0.6, 8.5), wn.global_transform * Vector3(1.4, 1.0, 4.0), -0.05)])
+		shot_posen.append(["ochse_waschbaer", func():
+			prog.bew = [{"k": 3, "n": "Ole", "tr": "stark", "gold": false}, {"k": 4, "n": "Ronja", "tr": "flink", "gold": false}, {"k": 2, "n": "Kiki", "tr": "fleissig", "gold": true}]
+			await get_tree().create_timer(8.0).timeout  # neue Bewerber laufen erst ins Camp
+			var hp: Vector3 = station_nodes.huette.global_position
+			var vor106: Vector3 = _flat(SPAWN - hp).normalized()
+			_pose(hp + vor106 * 11.0 + Vector3(0, 0.5, 0), hp + vor106 * 5.0 + Vector3(0, 1.2, 0), -0.05)])
+		shot_posen.append(["bewerber_laufen", func():
+			prog.bew = [{"k": 1, "n": "Neu1", "tr": "stark", "gold": false}, {"k": 3, "n": "Neu2", "tr": "flink", "gold": false}, {"k": 4, "n": "Neu3", "tr": "fleissig", "gold": false}]
+			await get_tree().create_timer(2.5).timeout
+			var hp: Vector3 = station_nodes.huette.global_position
+			var vor106: Vector3 = _flat(SPAWN - hp).normalized()
+			_pose(hp + vor106 * 16.0 + Vector3(0, 0.5, 0), hp + vor106 * 5.0 + Vector3(0, 1.0, 0), -0.1)])
+		shot_posen.append(["morgenpost", func():
+			prog.mpost = {"text": "[b]Morgenpost der Nachtschicht[/b]\nBodo und Hilde haben heute Nacht [b]14 Bretter[/b] gesägt.\nVerdient: [b]3.2K Geld[/b].", "neu": true}
+			await get_tree().create_timer(1.0).timeout
+			var tn: Node3D = hschule.node
+			_pose(tn.global_transform * Vector3(0.6, 0.5, 1.6), tn.global_transform * helfer2.ZETTEL_LOKAL, -0.1)
+			await get_tree().create_timer(0.6).timeout])
+		shot_posen.append(["nacht", func():
+			day_time = 0.92
+			prog.mpost = {}
+			for k in mini(2, prog.hw.size()):
+				prog.hw[k].nacht = true
+			await get_tree().create_timer(1.0).timeout
+			_pose(wn.global_transform * Vector3(1.2, 0.5, 6.0), wn.global_transform * Vector3(1.5, 0.8, 0), -0.1)])
+	if "--u106check" in args and helfer2:
+		await get_tree().create_timer(10.0).timeout
+		for z in helfer2.pruef():
+			print("U106CHECK ", z.get_path(), " ", z.global_position)
+		var tn106: Node3D = hschule.node
+		var zw: Vector3 = tn106.global_transform * helfer2.ZETTEL_LOKAL
+		for z in find_children("*", "MeshInstance3D", true, false):  # Zettel darf nur vor der Tafel hängen, nicht in etwas stecken
+			var mi: MeshInstance3D = z
+			if mi.mesh and mi != helfer2.zettel and not mi.get_parent() == tn106 and (mi.global_transform * mi.get_aabb()).grow(-0.01).has_point(zw):
+				print("U106CHECK zettel in ", mi.get_path())
+		for i in helfer2.SAEGE_SLOT.size() + helfer2.STAPEL_SLOT.size():
+			var sp: Vector3 = helfer2._wp((helfer2.SAEGE_SLOT + helfer2.STAPEL_SLOT)[i]) + Vector3(0, 0.9, 0)
+			for z in find_children("*", "MeshInstance3D", true, false):
+				var mi: MeshInstance3D = z
+				var drin := false
+				for v in worker_vis:
+					drin = drin or v.node.is_ancestor_of(mi)
+				if mi.mesh and not drin and not helfer2.node.is_ancestor_of(mi) and (mi.global_transform * mi.get_aabb()).has_point(sp) and mi.get_aabb().size.length() < 60.0:
+					print("U106CHECK slot %d in %s" % [i, mi.get_path()])
+		print("U106CHECK platz ", helfer2.node.global_position, " markt ", station_nodes.huette.global_position, " schule ", tn106.global_position)
+		print("U106CHECK done")
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():
@@ -11810,6 +11979,8 @@ func _make_helper(kind: int) -> Node3D:
 	arm.mesh = glb_mesh("res://models/helfer.glb", "Arm%d" % kind)
 	arm.position = _glb_cache["res://models/helfer.glb"]["Arm%d@pos" % kind]
 	n.add_child(arm)
+	if helfer2:
+		helfer2.gesicht_dran(n, kind)  # Update 106: Laune im Gesicht
 	return n
 
 
@@ -12941,9 +13112,8 @@ const UPGRADES := {
 	"goldfrucht": [4, "Goldene Ernte", "+20 % mehr Früchte aus Kronen", "t_gold", 10, 8000.0, 2.0, 2, ["fruchtzeit", 2]],
 	"ereignis": [4, "Wetter-Magie", "Welt-Ereignisse dauern 15 % länger", "st_portal", 8, 30000.0, 2.2, 2, []],
 	"affenfreund": [5, "Affenfreund", "Affen klauen 6 % seltener", "affe", 10, 4000.0, 2.0, 2, []],
-	"fleiss": [5, "Antreiber", "+10 % Helfer-Geld", "helfer0", 25, 1000.0, 1.7, 1, []],
+	"laune": [5, "Gute Laune", "Helfer werden 4 % langsamer müde", "helfer0", 5, 2000.0, 2.0, 1, []],  # Update 106: statt "Antreiber"
 	"papagei": [5, "Flinker Paco", "Papagei fliegt 0.3 s öfter", "papagei", 8, 20000.0, 2.3, 2, []],
-	"offline": [5, "Nachtwache", "+5 % Offline-Verdienst", "t_offline", 10, 10000.0, 2.0, 2, ["fleiss", 3]],
 	"xp": [6, "Lernfaehig", "+10 % Holzfäller-XP", "st_trophaeen", 15, 600.0, 1.8, 1, []],
 	"rabatt": [6, "Feilscher", "Upgrades hier 2 % billiger", "st_auktion", 10, 5000.0, 2.3, 1, ["xp", 2]],
 }
@@ -14108,6 +14278,8 @@ func _workers_tick(delta: float) -> void:
 			continue
 		if hschule.tick(k, w, hw):  # Update 97: trainiert am Übungsklotz
 			continue
+		if helfer2.tick(k, w, hw, delta):  # Update 106: Werkplatz im Camp (sägen, tragen, stapeln)
+			continue
 		var rest := _hw_wants_rest(hw) or (_hw_post(hw) != Vector3.INF and bool(prog.get("streik", false)))
 		if rest and int(w.state) < 4 and int(w.state) != 3:
 			w.state = 5
@@ -14300,7 +14472,6 @@ func _workers_visual(delta: float) -> void:
 			v.karre.visible = false
 			v.lb.visible = false
 			continue
-		v.lb.visible = true
 		if hschule and vi < prog.get("hw", []).size():
 			hschule.ausruesten(v, hschule.rang(prog.hw[vi]))  # Update 97: Halstuch, Gurt, Gold-Axt je Rang
 		if n.rotation.x != 0.0:
@@ -14320,6 +14491,8 @@ func _workers_visual(delta: float) -> void:
 		v.karre.visible = int(v.state) == 3 or int(v.state) == 7
 		if int(v.state) in [2, 9] and fmod(v.t, PI) < delta * 9.0 and local_player and local_player.global_position.distance_to(n.global_position) < 25.0:
 			play_sfx("chop", n.global_position + Vector3(0, 1, 0), -10.0, randf_range(0.9, 1.2))
+		if helfer2:
+			helfer2.visual(vi, v, n, delta)  # Update 106: Name nur beim Hinschauen, Gesicht, Werkplatz
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
@@ -14332,7 +14505,7 @@ const TUT := [
 	["Geld!  In der Schmiede gibt es eine bessere Axt.  Geh hin und drück [E].", "schmiede", "tool"],
 	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
 	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab]: alles steckt in Fächern, Maus drüber zeigt, was es ist.", "", "inv"],
-	["Am Helfer-Markt warten drei Bewerber auf Arbeit.  Jeder hat eine Eigenschaft: flink, stark, fleißig oder Träumer.  Geh zu einem hin und stell ihn mit [E] ein.  Die Glocke holt neue Bewerber, ein goldener startet schon mit Level 3!  Deine Helfer kannst du mit [E] auf die Schulter nehmen und in den Wald tragen: dort, wo du sie absetzt, arbeiten sie.  Trag sie in den Seil-Ring der Helfer-Schule neben dem Markt: dort trainieren sie für einen höheren Rang.", "huette", "wait"],
+	["Am Helfer-Markt warten drei Bewerber auf Arbeit.  Jeder hat eine Eigenschaft: flink, stark, fleißig oder Träumer.  Geh zu einem hin und stell ihn mit [E] ein.  Die Glocke holt neue Bewerber (einmal am Tag gratis), ein goldener startet schon mit Level 3!  Wie es einem Helfer geht, siehst du an seinem Gesicht, [N] zeigt alle Namen.  Deine Helfer kannst du mit [E] auf die Schulter nehmen und in den Wald tragen: dort, wo du sie absetzt, arbeiten sie.  Trag sie in den Seil-Ring der Helfer-Schule neben dem Markt: mit genug Level machen sie dort die Rang-Prüfung.", "huette", "wait"],
 	["Rechts oben stehen immer deine nächsten Aufgaben, der grüne Pfeil im Kompass zeigt dir den Weg.  Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
 	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
 	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und südlich vom Camp wartet die Glücks-Halle mit Automaten!", "", "wait"],
@@ -17995,7 +18168,7 @@ func hw_speed(hw: Dictionary) -> float:
 
 
 func _hw_wants_rest(hw: Dictionary) -> bool:
-	if str(hw.task) == "pause" or is_night():
+	if str(hw.task) == "pause" or (is_night() and not bool(hw.get("nacht", false))):  # Update 106: Nachtschicht arbeitet weiter
 		return true
 	var m := float(hw.mood)
 	if m < 15.0:
@@ -18008,9 +18181,9 @@ func _hw_wants_rest(hw: Dictionary) -> bool:
 func _hw_work(k: int, hw: Dictionary) -> void:
 	var before := hw_lvl(hw)
 	hw.xp = float(hw.xp) + 1.0
-	hw.mood = maxf(0.0, float(hw.mood) - (1.5 if str(hw.get("tr", "")) == "fleissig" else 3.0) * hschule.muede(hw))
+	hw.mood = maxf(0.0, float(hw.mood) - (1.5 if str(hw.get("tr", "")) == "fleissig" else 3.0) * hschule.muede(hw) * (1.0 - 0.04 * u("laune")))
 	if hw_lvl(hw) > before:
-		notify.rpc("Helfer %s ist jetzt Level %d und arbeitet schneller!" % [hw.n, hw_lvl(hw)])
+		notify.rpc("Helfer %s ist jetzt Level %d und arbeitet schneller!%s" % [hw.n, hw_lvl(hw), "  Bereit für die Rang-Prüfung in der Helfer-Schule!" if hschule.rang(hw) < hschule.MAX_RANG and hw_lvl(hw) == hschule.RANG_LVL[hschule.rang(hw) + 1] else ""])
 	role_sync_acc = maxf(role_sync_acc, 0.01)
 
 
@@ -18037,15 +18210,15 @@ func _worker_find_drop(near: Vector3) -> int:
 	return best
 
 
-## Helfer-Geld haengt etwas von Laune und Level ab (nur ein kleiner Bonus)
-func hw_factor() -> float:
+## Helfer-Geld haengt etwas von Laune und Level ab (nur ein kleiner Bonus). nur_nacht: nur die Nachtschicht (offline, Update 106).
+func hw_factor(nur_nacht := false) -> float:
 	var hw: Array = prog.get("hw", [])
 	var n := mini(hw.size(), _worker_kinds().size())
 	if n == 0:
 		return 1.0
 	var f := 0.0
 	for i in n:
-		if str(hw[i].task) != "pause":
+		if str(hw[i].task) != "pause" and (not nur_nacht or bool(hw[i].get("nacht", false))):
 			f += (0.6 + 0.4 * float(hw[i].mood) / 100.0) * (1.0 + 0.03 * hw_lvl(hw[i]))
 	return f / n
 
@@ -18069,7 +18242,7 @@ func _hw_label(i: int, kind: int) -> String:
 		extra = "\nTraining: noch %d s" % hschule.rest_s(hw[i])
 	elif _hw_post(hw[i]) != Vector3.INF:
 		extra = "\nSTREIK! Kein Lohn" if bool(prog.get("streik", false)) else "\nam Posten"
-	return "%s%s  Lv %d  (%s)\n%s · %s%s" % [hw[i].n, "  " + "★".repeat(hschule.rang(hw[i])) if hschule.rang(hw[i]) > 0 else "", hw_lvl(hw[i]), HW_TRAITS.get(str(hw[i].get("tr", "")), {"name": "?"}).name, HELPERS[kind].name, _hw_mood_word(float(hw[i].mood)), extra]
+	return "%s\n%s · %s%s" % [hw[i].n, helfer2.titel(hw[i]), HW_TRAITS.get(str(hw[i].get("tr", "")), {"name": "?"}).name, extra]  # Update 106: Laune steht im Gesicht
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -18096,7 +18269,7 @@ func _rollen_tick(delta: float) -> void:
 		if is_night() and not workers.is_empty():
 			if not feierabend_said:
 				feierabend_said = true
-				notify.rpc("Feierabend! Die Helfer sitzen jetzt am Lagerfeuer.")
+				notify.rpc("Feierabend! Die Helfer sitzen jetzt am Lagerfeuer.%s" % ("  Die Nachtschicht sägt im Camp weiter." if helfer2.nacht_n() > 0 else ""))
 		else:
 			feierabend_said = false
 	hw_label_acc -= delta
@@ -18160,6 +18333,8 @@ func _dorf_spots(hp: Vector3, away: Vector3, n: int) -> Array:
 func _dorf_free(sp: Vector3, taken: Array) -> bool:
 	if sp.distance_to(_flat(SPAWN)) < 10.0:
 		return false
+	if helfer2 and helfer2.node and sp.distance_to(_flat(helfer2.node.global_transform * Vector3(1.2, 0, 0))) < 5.5:  # Update 106: Werkplatz
+		return false
 	for o in taken:
 		if sp.distance_to(o) < 4.2:
 			return false
@@ -18187,7 +18362,7 @@ func _fill_helfer_team() -> void:
 	if kinds.is_empty():
 		_lbl(overlay_body, 17).text = "Noch keine Helfer. Vor dem Stand warten Bewerber: hingehen und [E] drücken!"
 		return
-	_lbl(overlay_body, 19, Color(1, 0.85, 0.3)).text = "Dein Helfer-Trupp  (nachts ist Feierabend am Feuer)"
+	_lbl(overlay_body, 19, Color(1, 0.85, 0.3)).text = "Dein Helfer-Trupp  (nachts Feuer, Nachtschicht: %d / %d)" % [helfer2.nacht_n(), helfer2.NACHT_MAX]
 	for k in mini(kinds.size(), hw.size()):
 		var h: Dictionary = hw[k]
 		var card := _card(overlay_body)
@@ -18202,7 +18377,7 @@ func _fill_helfer_team() -> void:
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(info)
-		_lbl(info, 19, INK).text = "%s  ·  Level %d  ·  %s" % [h.n, hw_lvl(h), _hw_mood_word(float(h.mood))]
+		_lbl(info, 19, INK).text = "%s  ·  %s" % [h.n, helfer2.titel(h, true)]  # Update 106: ein Level-System
 		var trd: Dictionary = HW_TRAITS.get(str(h.get("tr", "")), {"name": "?", "desc": ""})
 		_lbl(info, 15, INK).text = "%s: %s" % [trd.name, trd.desc]
 		var hp := _hw_post(h)
@@ -18225,6 +18400,8 @@ func _fill_helfer_team() -> void:
 			b.custom_minimum_size = Vector2(92, 44)
 		var k2 := k
 		_lbl(info, 14, Color(0.45, 0.3, 0.15)).text = "Posten ändern: geh zu %s, [E] auf die Schulter, hintragen, [E] absetzen." % h.n  # Update 96
+		var nb := _btn(r, "Nachtschicht" if not bool(h.get("nacht", false)) else "Nachts frei", bool(h.get("nacht", false)) or helfer2.nacht_n() < helfer2.NACHT_MAX, func(): helfer2.req_nacht.rpc_id(1, k2))  # Update 106
+		nb.custom_minimum_size = Vector2(120, 44)
 		var eb := _btn(r, "Entlassen", true, func(): hmarkt.req_entlassen.rpc_id(1, k2))
 		eb.custom_minimum_size = Vector2(110, 44)
 
