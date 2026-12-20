@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 79  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 80  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -11634,6 +11634,7 @@ func _fill_upgrades() -> void:
 		var lock := upg_lock(k)
 		var card := _card(grid, "card_max" if lock == "MAX" else ("card" if lock == "" else "card_off"))
 		card.custom_minimum_size = Vector2(290, 0)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if lock == "" and money >= upg_price(k):  # kaufbare Karten glimmen golden
 			var tw := card.create_tween().set_loops()
 			tw.tween_property(card, "self_modulate", Color(1.12, 1.08, 0.9), 0.7)
@@ -11654,6 +11655,8 @@ func _fill_upgrades() -> void:
 		var dl := _lbl(v, 14, INK.lightened(0.15))
 		dl.add_theme_constant_override("outline_size", 0)
 		dl.text = str(d[2]) + " pro Stufe"
+		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Feinschliff: lange Texte machen die Karte nicht breiter als den Bildschirm
+		dl.custom_minimum_size.x = 260
 		var pips := ProgressBar.new()  # Fortschritt bis Max
 		pips.custom_minimum_size = Vector2(0, 10)
 		pips.show_percentage = false
@@ -11674,7 +11677,8 @@ func _fill_upgrades() -> void:
 		else:
 			var ll := _lbl(v, 15, Color(0.2, 0.45, 0.1) if lock == "MAX" else Color(0.95, 0.85, 0.7))
 			ll.text = ("Gesperrt: " if lock != "MAX" else "") + lock
-			ll.custom_minimum_size = Vector2(0, 36)
+			ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ll.custom_minimum_size = Vector2(260, 36)
 			ll.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	var total := 0
 	for k in UPGRADES:
@@ -11760,7 +11764,7 @@ const OVERLAY_HELP := {
 	"garage": "Werkzeuge fuers Sammeln: Magnet zieht Holz zu dir, Fahrzeuge bringen dich schneller herum.",
 	"auktion": "Biete Holz an. Wer am meisten bietet, kauft es. Manchmal gibt es viel mehr Geld als normal.",
 	"rad": "Dreh das Rad fuer einen zufaelligen Preis. Kostet etwas Geld.",
-	"huette": "Deine Crew verdient ein bisschen Geld nebenbei, ein kleiner Bonus, kein Ersatz fuers Hacken. Neue Helfer stellst du vor dem Stand ein: jeder Bewerber hat eine eigene Eigenschaft.",
+	"huette": "Deine Crew verdient ein bisschen Geld nebenbei, ein kleiner Bonus, kein Ersatz fürs Hacken.",
 	"truhe": "Lege Holz ab, damit du weiter hacken kannst. Du kannst es spaeter verkaufen.",
 	"werkbank": "Baue Teile fuer deine Basis aus Holz.",
 	"portal": "Spring zu einer Zone, die ihr schon freigeschaltet habt.",

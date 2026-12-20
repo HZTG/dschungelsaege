@@ -424,9 +424,13 @@ func use(t: Array) -> void:
 func fill_tabs() -> bool:
 	var r: HBoxContainer = main._row(main.overlay_body)
 	for i in TABS.size():
-		var b: Button = main._btn(r, TABS[i] + (" (%d)" % offers.size() if i == 1 and not offers.is_empty() else ""), i != tab, func():
+		var b: Button = main._btn(r, TABS[i] + (" (%d)" % offers.size() if i == 1 and not offers.is_empty() else ""), true, func():
 			tab = i
 			main._fill_overlay())
+		b.theme_type_variation = "TabButton"  # Feinschliff: aktiver Reiter leuchtet statt grau zu wirken
+		b.toggle_mode = true
+		b.button_pressed = i == tab
+		b.custom_minimum_size.y = 44
 	match tab:
 		1:
 			_fill_handel()

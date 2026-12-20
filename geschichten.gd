@@ -446,9 +446,13 @@ func fill_opa() -> void:
 	var tabs := ["Kapitel", "Auftrag", "Abzeichen", "Lagerfeuer"]
 	var r: HBoxContainer = main._row(body)
 	for i in tabs.size():
-		main._btn(r, tabs[i], i != opa_tab, func():
+		var tb: Button = main._btn(r, tabs[i], true, func():
 			opa_tab = i
 			main._fill_overlay())
+		tb.theme_type_variation = "TabButton"
+		tb.toggle_mode = true
+		tb.button_pressed = i == opa_tab
+		tb.custom_minimum_size.y = 44
 	match opa_tab:
 		0:
 			var read: Array = _list("kapitel", me)

@@ -287,7 +287,13 @@ func use(tg: Array) -> void:
 
 ## Overlay an der Tafel: Plaetze und Crew
 func fill_kopf(body: Control) -> void:
-	main._lbl(body, 18, Color(1, 0.85, 0.3)).text = "Deine Crew verdient gerade %s Geld pro Sekunde (offline nur mit dem Talent Nachtschicht)." % main.fmt(main.helper_income())
-	main._lbl(body, 17, main.INK).text = "Crew: %d von %d Plaetzen. Neue Helfer stellst du direkt vor dem Stand ein: geh zu einem Bewerber und druecke [E]. Die Glocke holt neue Bewerber, alle 5 Minuten kommen von selbst welche." % [crew().size(), plaetze()]
+	var k: Label = main._lbl(body, 18, Color(1, 0.85, 0.3))
+	k.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	k.custom_minimum_size.x = 640
+	k.text = "Deine Crew verdient gerade %s Geld pro Sekunde (offline nur mit dem Talent Nachtschicht)." % main.fmt(main.helper_income())
+	var l: Label = main._lbl(body, 18, Color(0.85, 0.95, 0.7))
+	l.text = "Crew: %d von %d Plätzen.  Bewerber warten vor dem Stand ([E]), die Glocke holt neue." % [crew().size(), plaetze()]
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 640
 	if plaetze() < main.WORKER_MAX:
 		main._shop_row("Platz Nr. %d in der Crew" % (plaetze() + 1), "Ein Helfer mehr kann mitarbeiten", platz_preis(), "crew_platz")
