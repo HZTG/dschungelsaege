@@ -398,6 +398,8 @@ func squash() -> void:
 
 func shake(amount: float) -> void:
 	shake_amt = maxf(shake_amt, amount)
+	if is_local() and main.komfort:
+		main.komfort.rumble(amount)  # Update 70: Controller vibriert
 
 
 ## Mausrad-Klick: markiert, wo man hinzielt, fuer alle

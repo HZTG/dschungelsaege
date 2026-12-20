@@ -7,7 +7,7 @@ const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/
 const PORT := 7777
 const LAN_PORT := 7778
 const SAVE_PATH := "user://spielstand.json"
-const AUTOSAVE_SECONDS := 60.0
+const AUTOSAVE_SECONDS := 30.0  # Update 70: hoechstens 30 s Fortschritt verlieren
 const DAY_SECONDS := 720.0
 
 const SPAWN := Vector3(0, 1, 268)
@@ -283,6 +283,7 @@ var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
+var komfort: Node  # Update 70: komfort.gd (Farbfilter, Vorlesen, Zoom, Tastenhilfe, Controller)
 var look: Node  # Update 69: look.gd (Huete, Handschuhe, Tattoos, Gangarten, Bart, Essen)
 var feste: Node  # Update 68: feste.gd (Haendler, Feiertage, Axtwerfen, Schnitzen, Boerse)
 var minen2: Node  # Update 67: minen2.gd (Lore, Bruni, Fiete, Grotte, Felsspalten, Bambus)
@@ -959,6 +960,10 @@ func _build_world() -> void:
 	geschichten.name = "Geschichten"
 	geschichten.main = self
 	add_child(geschichten)
+	komfort = preload("res://komfort.gd").new()
+	komfort.name = "Komfort"
+	komfort.main = self
+	add_child(komfort)
 	look = preload("res://look.gd").new()
 	look.name = "Look"
 	look.main = self
@@ -3699,6 +3704,8 @@ func _set_game_ui(on: bool) -> void:
 func notify_local(text: String) -> void:
 	if not messages.is_empty() and messages.back()[0] == text and Time.get_ticks_msec() - int(messages.back()[1]) < 4000:
 		return  # Update 65: ruhigere Anzeige, gleiche Meldung nicht doppelt
+	if komfort:
+		komfort.vorlesen(text)  # Update 70
 	messages.append([text, Time.get_ticks_msec()])
 	if messages.size() > 5:
 		messages.pop_front()
@@ -4375,7 +4382,8 @@ func _update_goal() -> void:
 			"Tipp: Manchmal kommt Händler Mo vorbei (lila im Kompass). Er hat seltene Sachen, aber nur 4 Minuten!",
 			"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld.",
 			"Tipp: Im Pausenmenü (Esc) unter \"Mein Look\" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.",
-			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!"]
+			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
+			"Tipp: F1 zeigt alle Tasten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort."]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -6210,6 +6218,8 @@ func save_game() -> void:
 	f.store_string(JSON.stringify(data))
 	f.close()
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(save_path))
+	if komfort and in_game:
+		komfort.gespeichert.rpc()  # Update 70: kleine Speicher-Anzeige
 
 
 func load_game() -> void:
@@ -8160,7 +8170,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0}
+var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0}
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
 var pixel_rect: ColorRect
@@ -8431,8 +8441,10 @@ func _fill_settings() -> void:
 	tabs.add_child(s)
 	_settings_slider(s, "Maus-Empfindlichkeit", "sens", 0.2, 3.0, 0.05, "x")
 	_settings_check(s, "Kamera-Wackeln", "shake")
-	_settings_slider(s, "Menue-Groesse", "hud", 0.8, 1.4, 0.05, "x")
+	_settings_slider(s, "Menue- und Schriftgroesse", "hud", 0.7, 1.6, 0.05, "x")
 	_settings_check(s, "FPS oben rechts anzeigen", "show_fps")
+	if komfort:
+		komfort.settings_tab(tabs)  # Update 70
 	var kt := ScrollContainer.new()
 	kt.name = "Tasten"
 	tabs.add_child(kt)
@@ -9323,6 +9335,10 @@ func _shot() -> void:
 			local_player.yaw = 0.0
 			local_player.pitch = -0.1
 			build_all_near(local_player.position)
+		if a2.begins_with("--farb="):  # Update 70
+			cfg["farb"] = int(a2.substr(7))
+		if a2 == "--hilfe":
+			cfg["hilfe"] = true
 		if a2 == "--u69look":
 			prog["look"] = {_pname(1): {"hut": 1, "hand": 0, "tat": "Anker", "gurt": 2, "gang": 0}}
 			prog["bart"] = {_pname(1): 400}
