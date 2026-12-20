@@ -14,12 +14,17 @@ varying vec3 wpos;
 varying vec3 wnrm;
 varying vec3 lpos;
 varying vec4 cust;
+varying float tseed; // Update 57: jeder Stamm leicht anders getoent
+varying float gh;    // Update 57: Hoehe ueber dem Stammfuss (dunkler am Boden)
 varying float rad; // Update 51: Stammradius in Metern, damit Muster auf dicken Staemmen nicht riesig werden
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	lpos = VERTEX;
+	vec3 o = MODEL_MATRIX[3].xyz;
+	tseed = fract(sin(dot(floor(o.xz * 1.7), vec2(127.1, 311.7))) * 43758.5453);
+	gh = (VERTEX.y + 0.5) * length(MODEL_MATRIX[1].xyz);
 	cust = INSTANCE_CUSTOM;
 	rad = length((MODEL_MATRIX * vec4(VERTEX.x, 0.0, VERTEX.z, 0.0)).xyz) / max(length(VERTEX.xz), 0.001);
 }
@@ -90,6 +95,10 @@ void fragment() {
 		float around = step(abs(ang), cust.b * 3.1416 + 0.3);
 		float k = band * around;
 		col = mix(col, vec3(0.92, 0.76, 0.52) * (0.85 + 0.15 * step(0.5, fract(px(lpos.y * 40.0)))), k);
+	}
+	if (cust.g < 0.5) {
+		col *= vec3(0.9 + 0.2 * tseed, 0.92 + 0.14 * fract(tseed * 5.7), 0.9 + 0.16 * fract(tseed * 9.1));
+		col *= mix(0.62, 1.0, clamp(gh / 1.6, 0.0, 1.0));  // Bodenschatten am Stammfuss
 	}
 	ALBEDO = col;
 	EMISSION = emit;

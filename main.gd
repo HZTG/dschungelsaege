@@ -319,6 +319,8 @@ var chunk_acc := 0.0
 var bark_mat: StandardMaterial3D
 var vc_mat: StandardMaterial3D
 var leaf_mat: StandardMaterial3D
+var wind_now := 1.0
+var leaf_shader: ShaderMaterial  # Update 57: Kronen im Wind (shaders/laub.gdshader); leaf_mat bleibt fuer fallende Kronen
 var trunk_mesh: Mesh
 var ball_mesh: Mesh
 var cone_mesh: Mesh
@@ -1312,6 +1314,11 @@ func _build_trees() -> void:
 			m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
 			m.distance_fade_min_distance = 6.0
 			m.distance_fade_max_distance = 11.0
+	leaf_shader = ShaderMaterial.new()
+	leaf_shader.shader = load("res://shaders/laub.gdshader")
+	leaf_shader.set_shader_parameter("tex", load("res://textures/laub.png"))
+	leaf_shader.set_shader_parameter("scale", 0.35)
+	leaf_shader.set_shader_parameter("mob_fade", mobile)
 	bark_shader = ShaderMaterial.new()  # v21: Rinde je Holzart, Jahresringe, Kerben (shaders/rinde.gdshader)
 	bark_shader.shader = load("res://shaders/rinde.gdshader")
 	bark_shader.set_shader_parameter("mob_fade", mobile)
@@ -1497,7 +1504,7 @@ func _build_chunk(key: Vector2i) -> void:
 	for mm in mms:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = bark_shader if mm == mms[0] else leaf_mat
+		mmi.material_override = bark_shader if mm == mms[0] else leaf_shader
 		mmi.visibility_range_end = vis_r
 		mmi.visibility_range_end_margin = 15.0
 		add_child(mmi)
@@ -4209,7 +4216,8 @@ func _update_goal() -> void:
 			"Tipp: Helfer-Huette > Team: \"Posten hier\" schickt einen Helfer in den Wald. Er faellt dort und bringt echtes Geld (kostet Lohn).",
 			"Tipp: Suedlich vom Camp steht die Gluecks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Huetchen, Hoch oder Tief.",
 			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
-			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar."]
+			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
+			"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!"]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -10146,6 +10154,10 @@ func _event_visuals() -> void:
 		rain_mode = world_event  # nur beim Wechsel umstellen: amount/lifetime setzen startet die Partikel neu
 		(rain.material_override as StandardMaterial3D).albedo_color = Color(0.75, 0.82, 1.0, 0.7)
 	_goldregen_visuals(in_game and world_event == "goldregen")
+	if leaf_shader:  # Update 57: Sturm schuettelt die Kronen, langsam ueberblenden
+		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0)
+		wind_now = move_toward(wind_now, wt, get_process_delta_time() * 0.6)
+		leaf_shader.set_shader_parameter("wind", wind_now)
 	if world_event == "regen":
 		sun.light_energy *= 0.6
 	if world_event == "gewitter":
@@ -17343,6 +17355,7 @@ func _jz_tick(delta: float) -> void:
 				_ensure_auftraege()
 		jz_shown = jz
 		leaf_mat.albedo_color = JZ_TINT[jz]
+		leaf_shader.set_shader_parameter("tint", JZ_TINT[jz])
 	if not in_game or local_player == null or DisplayServer.get_name() == "headless":
 		return
 	if world_event != last_event_seen:  # nach dem Gewitter kommt der Regenbogen
