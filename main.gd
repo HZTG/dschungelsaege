@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 87  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 88  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -288,6 +288,8 @@ var uiw: Node  # Update 75: ui_werte.gd (Rucksack mit Mengen-Verkauf, neues Wert
 var campwege: Node  # Update 83: campwege.gd (Pflaster-Platz, Wege zu allen Stationen, Laternen)
 var schau: Node  # Update 82: schaufenster.gd (naechstes Angebot schwebt ueber jedem Laden)
 var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zeremonie, Glueckskarten)
+var sbau: Node  # Update 88: saegebau.gd (Kettensaege selbst zusammenbauen und anwerfen)
+var karte: Node  # Update 88: karte.gd (grosse Weltkarte mit Zoom)
 var schrank: Node  # Update 86: kleiderschrank.gd (Look im Camp statt Knopf in den Einstellungen)
 var hmarkt: Node  # Update 77: helfermarkt.gd (Bewerber, Crew-Plaetze, Shabti-Prinzip)
 var dorf: Node  # Update 73: dorf.gd (Waschbaer-Bass, Baeckerin, Post, Laternen-Opa, Mitspielen (78), Buehne, Nachtmarkt)
@@ -572,6 +574,7 @@ func _setup_input() -> void:
 	_add_keys("werfen", [KEY_X])
 	_add_keys("tagebuch", [KEY_J])
 	_add_keys("weltkarte", [KEY_M])
+	_add_keys("lupe", [KEY_C])  # Update 88: Zoom halten
 	_add_keys("team", [KEY_T])
 	for i in HOTBAR.size():
 		_add_keys("item%d" % (i + 1), [KEY_1 + i])
@@ -1075,6 +1078,14 @@ func _build_world() -> void:
 	wz2.name = "Wz2"
 	wz2.main = self
 	add_child(wz2)
+	sbau = preload("res://saegebau.gd").new()
+	sbau.name = "SaegeBau"
+	sbau.main = self
+	add_child(sbau)
+	karte = preload("res://karte.gd").new()
+	karte.name = "Karte"
+	karte.main = self
+	add_child(karte)
 	schrank = preload("res://kleiderschrank.gd").new()
 	schrank.name = "Schrank"
 	schrank.main = self
@@ -1140,6 +1151,7 @@ func _build_world() -> void:
 	_build_wall(ZR[MAX_ZONE] + 1.0, Color(0.1, 0.35, 0.12), outer)
 	_build_camp()
 	schrank.bauen()
+	sbau.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -1367,12 +1379,50 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		cs.shape = shape
 		cs.transform = xf
 		body.add_child(cs)
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.material_override = _mat(color)
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(mmi)
 	parent.add_child(body)
+	# Update 88 (Adrian: "Die Hecke muss schöner sein"): sichtbar ist eine echte Dschungel-Hecke (art/hecke.py),
+	# drei Varianten, Laub in der Farbe der naechsten Zone. Die Kollision bleibt die 7 m hohe Box.
+	var vars: Array = []
+	for v in 3:
+		var hm: Mesh = glb_mesh("res://models/hecke.glb", "Hecke%d" % v)
+		if hm == null:
+			break
+		hm = hm.duplicate()
+		for si in hm.get_surface_count():
+			var sm = hm.surface_get_material(si)
+			if sm is StandardMaterial3D and str(sm.resource_name).begins_with("Hecke"):
+				sm = sm.duplicate()
+				var o: Color = sm.albedo_color
+				sm.albedo_color = o.lerp(Color(color.r, color.g, color.b) * (o.v / maxf(color.v, 0.05)), 0.55)
+				hm.surface_set_material(si, sm)
+		var vm := MultiMesh.new()
+		vm.transform_format = MultiMesh.TRANSFORM_3D
+		vm.mesh = hm
+		vars.append(vm)
+	if vars.is_empty():
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = _mat(color)
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(mmi)
+		return
+	var lists := [[], [], []]
+	for i in n:
+		var p0: Vector3 = pts[i]
+		var p1: Vector3 = pts[i + 1]
+		var dir := (p1 - p0).normalized()
+		var seg := p0.distance_to(p1) + 0.6
+		var mid := (p0 + p1) * 0.5
+		mid.y = -0.25
+		lists[i % vars.size()].append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
+	for v in vars.size():
+		vars[v].instance_count = lists[v].size()
+		for k in lists[v].size():
+			vars[v].set_instance_transform(k, lists[v][k])
+		var vi := MultiMeshInstance3D.new()
+		vi.multimesh = vars[v]
+		vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(vi)
 
 
 func _build_hain() -> void:
@@ -2298,6 +2348,8 @@ func _build_sfx() -> void:
 		cr[i] = saw * tick * minf(1.0, t * 8.0) * exp(-t * 2.2) * 0.45
 	sfx["creak"] = _wav(cr, rate)
 	_build_sfx_v33(rate)
+	if sbau:
+		sbau.klaenge(rate)
 	var ki := PackedFloat32Array()  # Update 40: Affen-Kichern "hihihi"
 	ki.resize(int(rate * 0.75))
 	for i in ki.size():
@@ -3958,6 +4010,12 @@ func open_overlay(kind: String) -> void:
 	overlay_kind = kind
 	overlay.visible = kind != ""
 	overlay_layer.visible = kind != ""
+	if karte:  # Update 88: grosse Weltkarte statt Seitenblatt
+		var gross: bool = kind == "weltkarte" and not mobile
+		karte.zeigen(gross)
+		if gross:
+			overlay.visible = false
+			overlay_layer.visible = false
 	if kind != "" and was == "":  # Fenster schwingt wie ein Schild herein
 		play_sfx("pop", null, -6.0, 0.8)
 		overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)  # Update 86: schiebt sich von rechts herein
@@ -4262,7 +4320,13 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 			if unlocked_zone < 2:
 				_lbl(overlay_body, 16, Color(0.8, 0.85, 0.75)).text = "Ab Zone 2 steht in jeder Zone ein Holzlaster. Von dort kannst du hin und her reisen."
 		"schmiede":
-			if not _cap_note("Werkzeug: " + tool_name(), tool_level):
+			if tool_level + 1 >= sbau.STUFE and not sbau.fertig():  # Update 88
+				var kc := _card(overlay_body, "card_max")
+				kc.custom_minimum_size = Vector2(560, 0)
+				var kl := _lbl(kc, 18, INK)
+				kl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				kl.text = "Die nächste Stufe ist die KETTENSÄGE.\nDie kauft man nicht: Bau sie an der Säge-Werkbank in der Handwerker-Gasse aus Motor, Schwert, Kette und Harz-Sprit zusammen und wirf sie an!"
+			elif not _cap_note("Werkzeug: " + tool_name(), tool_level):
 				_shop_row("Werkzeug: " + tool_name() + "  (Stufe %d / %d)" % [tool_level + 1, up_cap() + 1], "Nächste Stufe: Schaden %s -> %s" % [fmt(tool_dmg()), fmt(tool_dmg() * 1.24)], tool_price(), "tool")
 				menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
 			var sr := _row(_card(overlay_body))
@@ -4554,6 +4618,9 @@ func _update_goal() -> void:
 			"Tipp: Südlich vom Camp steht die Glücks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Hütchen, Hoch oder Tief.",
 			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
+			"Tipp: Halte [C] zum Ranzoomen. Mausrad dabei zoomt stärker oder schwächer.",
+			"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt, ganz nah siehst du jeden Baum und alle Stationen.",
+			"Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Säge-Werkbank in der Handwerker-Gasse und wirfst sie selbst an!",
 			"Tipp: Im Wohnviertel östlich vom Lagerfeuer steht ein Kleiderschrank. Dort änderst du Hut, Handschuhe, Tattoo, Gangart und Bart und siehst dich dabei von vorn.",
 			"Tipp: An der Werkzeug-Wand bei der Schmiede gibt es ab Zone 3 die Spitzhacke (Steinbäume, Erz +50 %) und ab Zone 5 die Zwei-Mann-Säge für dicke Bäume.",
 			"Tipp: Steinbäume im Versteinerten Wald knackst du nur mit der Spitzhacke. Sie geben Erz und manchmal ein Juwel.",
@@ -4668,6 +4735,9 @@ func _interact_target() -> Array:
 	if not mt.is_empty():
 		return mt
 	mt = schrank.target(local_player.global_position) if schrank else []
+	if not mt.is_empty():
+		return mt
+	mt = sbau.target(local_player.global_position) if sbau else []
 	if not mt.is_empty():
 		return mt
 	mt = wz2.target(local_player.global_position) if wz2 else []
@@ -4845,6 +4915,8 @@ func _interact_prompt() -> String:
 			return hmarkt.prompt(t)
 		"schrank":
 			return schrank.prompt(t)
+		"sbau":
+			return sbau.prompt(t)
 		"wz2":
 			return wz2.prompt(t)
 		"lumi":
@@ -4934,6 +5006,8 @@ func _interact() -> void:
 			hmarkt.use(t)
 		"schrank":
 			schrank.use(t)
+		"sbau":
+			sbau.use(t)
 		"wz2":
 			wz2.use(t)
 		"lumi":
@@ -5943,6 +6017,9 @@ func req_buy(kind: String) -> void:
 		"tool":
 			if tool_level >= up_cap():
 				_tell(sender, "Das Werkzeug ist für diese Zone voll. Die nächste Zone gibt 5 neue Stufen!")
+				return
+			if tool_level + 1 >= sbau.STUFE and not sbau.fertig():  # Update 88: die erste Kettensaege baut man selbst
+				_tell(sender, "Die Kettensäge kauft man nicht: bau sie an der Säge-Werkbank in der Handwerker-Gasse zusammen!")
 				return
 			price = tool_price()
 			what = "Werkzeug Stufe %d" % (tool_level + 2)
@@ -8630,7 +8707,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwaerts"], ["move_back", "Rueckwaerts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["team", "Team / Emotes"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"]]
 var rebinding := ""
 
 
@@ -8864,6 +8941,27 @@ func _selftest() -> void:
 				fails.append("wz2-zone")
 		if schwert_mesh().get_surface_count() != 5:
 			fails.append("schwert-mesh")
+		var tl88 := tool_level  # Update 88: die Kettensaege kann man nicht kaufen, nur bauen
+		var sp88: Vector3 = _player(1).position
+		tool_level = sbau.STUFE - 1
+		money = 1e15
+		req_buy("tool")
+		if tool_level != sbau.STUFE - 1:
+			fails.append("saege-kauf")
+		inv[1] = {"eisen": 30, "kupfer": 30, "bernstein": 3, "harz": 40}
+		_player(1).position = sbau.POS + Vector3(1.5, 0.5, 0)
+		for k in 4:
+			sbau.req_teil()
+		if not sbau.naechstes().is_empty() or int(inv[1].get("eisen", 0)) != 12:
+			fails.append("saege-teile %s" % str(prog.get("saege")))
+		if up_cap() > sbau.STUFE - 1:
+			for k in 3:
+				sbau.req_zug()
+			if tool_level != sbau.STUFE:
+				fails.append("saege-an")
+		tool_level = tl88
+		prog.erase("saege")
+		_player(1).position = sp88
 		money = 1000
 		money = zone_price(unlocked_zone + 1) + 10.0
 		req_buy("zone")
@@ -9697,6 +9795,24 @@ func _shot() -> void:
 			local_player.position = schrank.POS + zs * 1.8 + Vector3(0, 1, 0)
 			await get_tree().create_timer(0.5).timeout
 			schrank.use(["schrank"])
+		if ar.begins_with("--u88bank=") and local_player:  # Kontrollbild: Saege-Werkbank mit n eingebauten Teilen
+			var nb := int(ar.split("=")[1])
+			tool_level = 34
+			prog["saege"] = {"teile": ["motor", "schwert", "kette", "sprit"].slice(0, nb), "zug": 0}
+			sbau.zeigen()
+			var zb: Vector3 = _flat(SPAWN - sbau.POS).normalized()
+			local_player.position = sbau.POS + zb * 3.2 + Vector3(0, 1, 0)
+			local_player.yaw = atan2(zb.x, zb.z)
+			local_player.pitch = -0.25
+			if nb >= 4 and "--an" in args:
+				await get_tree().create_timer(0.5).timeout
+				sbau.zug_fx(3, true)
+				await get_tree().create_timer(0.6).timeout
+		if ar.begins_with("--u88karte=") and local_player:
+			open_overlay("weltkarte")
+			await get_tree().create_timer(0.3).timeout
+			karte.zoom = float(ar.split("=")[1])
+			karte.blatt.queue_redraw()
 		if ar.begins_with("--open=") and local_player:
 			money = maxf(money, 25000.0)
 			if "--tab2" in args:
@@ -17429,6 +17545,7 @@ func _vulkan_event_step(pls: Array) -> void:
 			for i in near.slice(0, 3):
 				t_hp[i] = maxf(1.0, t_hp[i] * 0.5)
 				set_tree_hp.rpc(i, t_hp[i])
+				locker_fx.rpc(tree_pos(i))
 				if randf() < 0.35:
 					_server_spawn_drop(tree_pos(i) + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), ["kokos", "banane", "melone"][randi() % 3], 0)
 		return
@@ -17450,10 +17567,21 @@ func _vulkan_event_step(pls: Array) -> void:
 func quake_fx(amount: float) -> void:
 	if local_player == null or DisplayServer.get_name() == "headless":
 		return
+	if amount < 0.5 and _flat(local_player.global_position).distance_to(_flat(VULKAN_POS)) > 160.0:
+		return  # Update 88: das Grummeln vor dem Ausbruch spuert man nur am Vulkan
 	if cfg.shake:
 		local_player.shake(amount)
 	play_sfx("fall", local_player.global_position + Vector3(randf_range(-8, 8), 0, randf_range(-8, 8)), -6.0, 0.35)
-	chips(local_player.global_position + Vector3(randf_range(-3, 3), 0.1, randf_range(-3, 3)), Color(0.55, 0.45, 0.35), 12)
+	# Update 88 (Adrian: "warum explodiert geröll einfach in der nähe"): kein Steinchen-Platzen mehr neben dir,
+	# der Staub steigt dort auf, wo das Beben wirklich Bäume lockert (locker_fx)
+
+
+@rpc("authority", "call_local", "unreliable")
+func locker_fx(pos: Vector3) -> void:
+	if local_player == null or DisplayServer.get_name() == "headless" or local_player.global_position.distance_to(pos) > 60.0:
+		return
+	chips(pos + Vector3(0, 0.15, 0), Color(0.5, 0.42, 0.32), 6)
+	play_sfx("creak", pos + Vector3(0, 3, 0), -8.0, 0.8)
 
 
 @rpc("authority", "call_local", "reliable")

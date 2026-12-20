@@ -62,6 +62,31 @@ func _process(delta: float) -> void:
 	var p: Node = main.local_player
 	if p and is_instance_valid(p) and p.spring and not p.mob and not p.first_person:
 		p.spring.spring_length = lerpf(p.spring.spring_length, float(cfg("zoom", 5.0)), minf(1.0, delta * 10.0))
+	_lupe(p, delta)
+
+
+# ---------------------------------------------------------------- Update 88: Zoom mit [C] (wie OptiFine)
+## Adrian: "zoom einbauen wie in minecraft optifine mit c". C halten = ranzoomen, Mausrad dabei = staerker/schwaecher.
+var lupe := 0.0
+var lupe_f := 4.0
+
+
+func lupe_an() -> bool:
+	var fo := get_viewport().gui_get_focus_owner()
+	return Input.is_action_pressed("lupe") and main.overlay_kind == "" and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not (fo is LineEdit or fo is TextEdit)
+
+
+func _lupe(p: Node, delta: float) -> void:
+	if p == null or not is_instance_valid(p) or p.cam == null or p.mob:
+		return
+	var alt := lupe
+	lupe = move_toward(lupe, 1.0 if lupe_an() else 0.0, delta * 7.0)
+	if lupe <= 0.0 and alt <= 0.0:
+		return
+	var basis := float(main.cfg.fov)
+	p.cam.fov = lerpf(basis, basis / lupe_f, ease(lupe, -2.0))
+	if p.view_pivot:
+		p.view_pivot.visible = p.first_person and lupe < 0.5
 
 
 # ---------------------------------------------------------------- Farbfilter
@@ -114,7 +139,7 @@ func _hilfe() -> void:
 	if Engine.get_process_frames() % 30 != 0:
 		return
 	var acts := [["move_forward", "Laufen"], ["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["interact", "Benutzen"], ["inventory", "Rucksack"],
-		["weltkarte", "Karte"], ["team", "Team"], ["build", "Bauen"], ["view", "Ansicht"]]
+		["weltkarte", "Karte"], ["lupe", "Zoom"], ["team", "Team"], ["build", "Bauen"], ["view", "Ansicht"]]
 	if main.build_mode:
 		acts = [["chop", "Bauteil setzen"], ["build", "Bauen beenden"], ["interact", "Benutzen"]]
 	var t := "TASTEN  (F1 aus)\n"
@@ -131,6 +156,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		main._set_cfg("hilfe", not bool(cfg("hilfe", false)))
 		get_viewport().set_input_as_handled()
 	if event is InputEventMouseButton and event.pressed and not main.build_mode and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN) and lupe_an():
+			lupe_f = clampf(lupe_f * (1.2 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.83), 2.0, 12.0)
+			get_viewport().set_input_as_handled()
+			return
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 			var z: float = float(cfg("zoom", 5.0)) + (-0.5 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.5)
 			main.cfg["zoom"] = clampf(z, ZOOM_MIN, ZOOM_MAX)

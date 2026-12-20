@@ -430,7 +430,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_local():
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		var sens: float = 0.003 * float(main.cfg.sens)
+		var sens: float = 0.003 * float(main.cfg.sens) * (cam.fov / maxf(1.0, float(main.cfg.fov)) if cam else 1.0)  # Update 88: beim Zoomen ruhiger
 		yaw -= event.relative.x * sens
 		pitch = clamp(pitch - event.relative.y * sens, -1.3, 0.9)
 	elif not mob and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and main.overlay_kind == "":

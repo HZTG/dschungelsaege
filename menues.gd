@@ -38,15 +38,24 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- Mauszeiger
 
+## Update 88 (Adrian: "cursor als axt ist doof ... wie in minecraft dungeons nur duenner"):
+## knackiger Pixel-Pfeil, cremefarben mit 1 px dunklem Rand und weichem Schatten
+const ZEIGER := [Vector2(0, 0), Vector2(0, 17), Vector2(4.2, 13.2), Vector2(7, 19.5), Vector2(9.6, 18.4), Vector2(6.8, 12.2), Vector2(12.4, 12.2)]
+
+
 func _axt_cursor() -> void:
-	var t: Texture2D = main.icon_tex("tool0")
-	if t == null:
-		return
-	var img: Image = t.get_image()
-	img.decompress()
-	img.resize(36, 36, Image.INTERPOLATE_BILINEAR)
-	img.flip_x()  # Schneide zeigt nach links oben, wo der Klick sitzt
-	Input.set_custom_mouse_cursor(ImageTexture.create_from_image(img), Input.CURSOR_ARROW, Vector2(4, 4))
+	var n := 26
+	var drin := func(x: int, y: int) -> bool:
+		return x >= 0 and y >= 0 and x < n and y < n and Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y + 0.5) - Vector2(1, 1), ZEIGER)
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	for y in n:
+		for x in n:
+			if drin.call(x, y):
+				var rand: bool = not (drin.call(x - 1, y) and drin.call(x + 1, y) and drin.call(x, y - 1) and drin.call(x, y + 1))
+				img.set_pixel(x, y, Color(0.16, 0.09, 0.05) if rand else Color(1.0, 0.96, 0.86).lerp(Color(0.98, 0.8, 0.45), float(y) / n))
+			elif drin.call(x - 1, y - 1) or drin.call(x - 2, y - 2):
+				img.set_pixel(x, y, Color(0, 0, 0, 0.3))
+	Input.set_custom_mouse_cursor(ImageTexture.create_from_image(img), Input.CURSOR_ARROW, Vector2(1, 1))
 
 
 # ---------------------------------------------------------------- Fenster
