@@ -188,7 +188,7 @@ func _host_tick(delta: float) -> void:
 	if not hd.is_empty() and now > float(hd.get("t", 0.0)):
 		main.prog["haendler"] = {}
 		main.sync_prog.rpc(main.prog)
-		main._send_team(0, "Haendler Mo zieht weiter. Bis zum naechsten Mal!")
+		main._send_team(0, "Händler Mo zieht weiter. Bis zum nächsten Mal!")
 	elif hd.is_empty():
 		h_acc -= delta
 		if h_acc <= 0.0 and main.players_node.get_child_count() > 0:
@@ -217,7 +217,7 @@ func _haendler_kommt() -> void:
 	pool.shuffle()
 	main.prog["haendler"] = {"p": [p.x, p.z], "o": pool.slice(0, 3), "t": Time.get_unix_time_from_system() + H_DAUER, "k": {}}
 	main.sync_prog.rpc(main.prog)
-	main._send_team(0, "Der wandernde Haendler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!")
+	main._send_team(0, "Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!")
 
 
 func haendler_pos() -> Vector3:
@@ -337,7 +337,7 @@ func show(n: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func boersen_glocke(wood: String, f: float) -> void:
-	main.notify_local("BOERSEN-GLOCKE!  %s ist ploetzlich x%.2f wert. Schnell verkaufen!" % [wood, f])
+	main.notify_local("BOERSEN-GLOCKE!  %s ist plötzlich x%.2f wert. Schnell verkaufen!" % [wood, f])
 	main.play_sfx("klingel", tafel_pos() if gebaut else null, 2.0, 0.8)
 
 
@@ -424,14 +424,14 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[1]):
 		"haendler":
-			return "[E] Haendler Mo: Was hast du heute?"
+			return "[E] Händler Mo: Was hast du heute?"
 		"wurf":
-			return "[E] Axtwerfen! (5 Wuerfe, [E] zum Werfen)" if not wurf_aktiv else "[E] WERFEN!"
+			return "[E] Axtwerfen! (5 Würfe, [E] zum Werfen)" if not wurf_aktiv else "[E] WERFEN!"
 		"bank":
 			return "[E] Holzfigur schnitzen"
 		"feier":
-			return {"advent": "[E] Adventskalender: heutiges Tuerchen", "weihnachten": "[E] Geschenk unterm Baum", "halloween": "[E] Suesses oder Saures!",
-				"geburtstag": "[E] Ein Stueck Geburtstagstorte", "silvester": "[E] Rakete fuer alle zuenden"}.get(feiertag(), "")
+			return {"advent": "[E] Adventskalender: heutiges Türchen", "weihnachten": "[E] Geschenk unterm Baum", "halloween": "[E] Süsses oder Saures!",
+				"geburtstag": "[E] Ein Stück Geburtstagstorte", "silvester": "[E] Rakete für alle zünden"}.get(feiertag(), "")
 	return ""
 
 
@@ -467,7 +467,7 @@ func req_feier(k: String) -> void:
 			var it: String = ["kokos", "banane", "melone", "harz", "feuerwerk", "juwel"][randi() % 6]
 			main._give(s, it, 2 if it != "juwel" else 1)
 			main.money += 30.0 * g
-			main._tell(s, "Hinter dem Tuerchen: %s und %s Geld!" % [main.ITEMS[it].name, main.fmt(30.0 * g)])
+			main._tell(s, "Hinter dem Türchen: %s und %s Geld!" % [main.ITEMS[it].name, main.fmt(30.0 * g)])
 		"weihnachten":
 			main._give(s, "juwel", 2)
 			main._give(s, "gold", 1)
@@ -479,12 +479,12 @@ func req_feier(k: String) -> void:
 				main._give(s, "banane", 5)
 				main._tell(s, "SUESSES! 5 Bananen.")
 			else:
-				main._tell(s, "SAURES! Buh! Ein Geist klaut dir... nichts. Glueck gehabt!")
+				main._tell(s, "SAURES! Buh! Ein Geist klaut dir... nichts. Glück gehabt!")
 		"geburtstag":
 			main.buffs[s] = main.buffs.get(s, {})
 			main.buffs[s]["torte"] = Time.get_ticks_msec() / 1000.0 + 600.0
 			main._send_inv(s)
-			main._tell(s, "Happy Birthday, Dschungelsaege! Torte: +10 % Schaden fuer 10 Minuten.")
+			main._tell(s, "Happy Birthday, Dschungelsäge! Torte: +10 % Schaden für 10 Minuten.")
 			show.rpc(8)
 		"silvester":
 			show.rpc(12)
@@ -510,12 +510,12 @@ func fill_haendler() -> void:
 	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	top.add_child(ic)
 	var left := int(float(hd.t) - Time.get_unix_time_from_system())
-	main._lbl(top, 18, Color(0.95, 0.9, 0.75)).text = "\"Nur heute, nur hier, nur fuer dich, mein Freund!\"\nIch ziehe in %d:%02d weiter." % [maxi(0, left) / 60, maxi(0, left) % 60]
+	main._lbl(top, 18, Color(0.95, 0.9, 0.75)).text = "\"Nur heute, nur hier, nur für dich, mein Freund!\"\nIch ziehe in %d:%02d weiter." % [maxi(0, left) / 60, maxi(0, left) % 60]
 	var me: String = main._pname(multiplayer.get_unique_id())
 	for i in hd.o:
 		var o: Array = ANGEBOTE[int(i)]
 		var r: HBoxContainer = main._row(main.overlay_body)
-		var nm: String = "Riesen-Feuerwerk fuer alle" if o[0] == "show" else "%d x %s" % [int(o[1]), main.ITEMS[o[0]].name]
+		var nm: String = "Riesen-Feuerwerk für alle" if o[0] == "show" else "%d x %s" % [int(o[1]), main.ITEMS[o[0]].name]
 		main._lbl(r, 18).text = nm
 		var bought: bool = me in hd.get("k", {}).get(str(i), [])
 		main._btn(r, "Gekauft" if bought else "Kaufen (%s)" % main.fmt(preis(int(i))), not bought and main.money >= preis(int(i)), func(): req_kauf.rpc_id(1, int(i)))
@@ -560,7 +560,7 @@ func _wurf_start() -> void:
 	wurf_score = 0
 	wurf_t = randf() * 10.0
 	marker.visible = true
-	main.notify_local("Axtwerfen! Druecke [E], wenn der rote Punkt in der Mitte ist.")
+	main.notify_local("Axtwerfen! Drücke [E], wenn der rote Punkt in der Mitte ist.")
 
 
 func _mark_off() -> Vector2:
@@ -660,7 +660,7 @@ func sch_preis() -> float:
 func fill_schnitzen() -> void:
 	main.overlay_title.text = "SCHNITZBANK"
 	var l: Array = main.prog.get("figuren", [])
-	main._lbl(main.overlay_body, 17, Color(0.9, 0.85, 0.7)).text = "Schnitz eine Figur fuers Regal. Jeder Stern gibt dem ganzen Team +0,4 %% Geld (max. %d Figuren, alte machen Platz)." % FIG_MAX
+	main._lbl(main.overlay_body, 17, Color(0.9, 0.85, 0.7)).text = "Schnitz eine Figur fürs Regal. Jeder Stern gibt dem ganzen Team +0,4 %% Geld (max. %d Figuren, alte machen Platz)." % FIG_MAX
 	if sch_fig < 0:
 		var r: HBoxContainer = main._row(main.overlay_body)
 		for i in FIGUREN.size():

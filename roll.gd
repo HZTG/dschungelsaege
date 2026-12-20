@@ -12,16 +12,16 @@ const STEPS := {
 }
 const TITLE := {"zigarette": "ZIGARETTE DREHEN", "joint": "JOINT BAUEN", "zigarre": "ZIGARRE ROLLEN"}
 const HELP := {
-	"grind": ["Zerbroeseln", "Maus gedrueckt halten und in der Drehschale im Kreis drehen."],
+	"grind": ["Zerbroeseln", "Maus gedrückt halten und in der Drehschale im Kreis drehen."],
 	"paper": ["Papes nehmen", "Klick auf das Papes-Heftchen."],
 	"filter": ["Filter einlegen", "Den Filter mit der Maus ans linke Ende vom Paper ziehen."],
-	"tip": ["Filter drehen", "Maus gedrueckt halten und um die Pappe kreisen, bis sie aufgerollt ist."],
-	"fill": ["Fuellen", "Maus gedrueckt halten und gleichmaessig ueber das Paper streichen."],
-	"roll": ["Drehen", "Maus gedrueckt halten und im Takt hoch und runter wackeln."],
-	"lick": ["Anlecken", "Klick, wenn der Zeiger im gruenen Bereich ist."],
-	"stack": ["Blaetter stapeln", "Klick 3x auf den Blaetterstapel links."],
-	"wrap": ["Deckblatt wickeln", "Maus gedrueckt halten und um die Zigarre kreisen."],
-	"band": ["Bauchbinde", "Klick, wenn der Zeiger im gruenen Bereich ist."],
+	"tip": ["Filter drehen", "Maus gedrückt halten und um die Pappe kreisen, bis sie aufgerollt ist."],
+	"fill": ["Fuellen", "Maus gedrückt halten und gleichmässig über das Paper streichen."],
+	"roll": ["Drehen", "Maus gedrückt halten und im Takt hoch und runter wackeln."],
+	"lick": ["Anlecken", "Klick, wenn der Zeiger im grünen Bereich ist."],
+	"stack": ["Blätter stapeln", "Klick 3x auf den Blätterstapel links."],
+	"wrap": ["Deckblatt wickeln", "Maus gedrückt halten und um die Zigarre kreisen."],
+	"band": ["Bauchbinde", "Klick, wenn der Zeiger im grünen Bereich ist."],
 }
 const BINS := 12
 const WOOD := [Color(0.36, 0.23, 0.13), Color(0.42, 0.27, 0.15), Color(0.33, 0.21, 0.12)]
@@ -449,7 +449,7 @@ func _draw_pack() -> void:
 	draw_rect(r, Color(0.85, 0.2, 0.25) if recipe == "zigarette" else Color(0.95, 0.6, 0.15))
 	draw_rect(r.grow(-6), Color(0.98, 0.95, 0.85), false, 2)
 	_text(r.get_center() + Vector2(0, -2), "PAPES", 26, Color(1, 1, 1))
-	_text(r.get_center() + Vector2(0, 26), "extra duenn", 14, Color(1, 0.95, 0.8))
+	_text(r.get_center() + Vector2(0, 26), "extra dünn", 14, Color(1, 0.95, 0.8))
 	if step() == "paper":
 		draw_rect(r.grow(10 + sin(t * 6) * 3), Color(1, 0.9, 0.3), false, 3)
 	if paper_k > 0.0 and paper_k < 1.0:  # Paper fliegt raus
@@ -605,7 +605,7 @@ func _draw_result(c: Vector2) -> void:
 	var nm: String = {"zigarette": "Zigarette", "joint": "Joint", "zigarre": "Zigarre"}[recipe]
 	var word: String = ["Krumm, aber rauchbar", "Sauber gedreht!", "MEISTERWERK!"][stars - 1]
 	_text(c + Vector2(0, -100), "%s fertig: %s" % [nm, word], 32, Color(1, 0.92, 0.6))
-	_text(c + Vector2(0, -64), "Qualitaet %d %%" % int(quality * 100.0), 24, Color(0.9, 0.8, 1.0))
+	_text(c + Vector2(0, -64), "Qualität %d %%" % int(quality * 100.0), 24, Color(0.9, 0.8, 1.0))
 	if stars >= 2:
 		_text(c + Vector2(0, -30), "Bonus: +%d extra!" % (stars - 1), 24, Color(0.6, 1.0, 0.5))
 	_text(c + Vector2(0, 200), "Klick oder E = einpacken", 22, Color(1, 1, 1))

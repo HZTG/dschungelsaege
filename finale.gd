@@ -146,7 +146,7 @@ func refresh() -> void:
 	if denk_lbl == null:
 		return
 	var d: Array = main.prog.get("denkmal", [])
-	denk_lbl.text = "DENKMAL\n%s" % ("Noch kein Mega-Baum gefaellt" if d.is_empty() else "%d x Mega-Baum gefaellt" % d.size())
+	denk_lbl.text = "DENKMAL\n%s" % ("Noch kein Mega-Baum gefällt" if d.is_empty() else "%d x Mega-Baum gefällt" % d.size())
 
 
 # ---------------------------------------------------------------- Ablauf
@@ -208,7 +208,7 @@ func mega_attack(kind: String, spots: Array) -> void:
 	if s.is_empty():
 		return
 	if kind == "welle":
-		main.notify_local("Der MEGA-BAUM wehrt sich: WURZELWELLE! Spring drueber!")
+		main.notify_local("Der MEGA-BAUM wehrt sich: WURZELWELLE! Spring drüber!")
 		main.play_sfx("creak", s.pos + Vector3(0, 4, 0), 4.0, 0.4)
 		main._shake_near(s.pos, 0.6, 60.0)
 		_start_welle(s)

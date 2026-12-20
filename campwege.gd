@@ -9,7 +9,16 @@ var headless := false
 const PLATZ_R := 9.5
 const ZIELE := ["schmiede", "rucksack", "muehle", "garage", "auktion", "rad", "huette", "truhe", "werkbank", "portal",
 	"trophaeen", "hafen", "altar", "teich", "erfinder", "schreinerei"]
-const EXTRA := {"Denkmal": Vector3(15, 0, 246), "Tierhaus": Vector3(28, 0, 250), "Geschenke-Baum": Vector3(-31, 0, 252), "Sternwarte": Vector3(-30, 0, 288)}
+const EXTRA := {"Denkmal": Vector3(15, 0, 246), "Tierhaus": Vector3(28, 0, 250), "Geschenke-Baum": Vector3(-31, 0, 252), "Sternwarte": Vector3(-30, 0, 288), "Kleiderschrank": Vector3(28, 0, 264), "Bertas Brot": Vector3(-7, 0, 281)}
+## Update 87 (Adrian: "das alles bischen mehr eingeteilt ist im camp in zonen"): vier Viertel um den Platz,
+## jedes mit einem Holztor. Jede Station gehoert zu dem Viertel, in dessen Richtung sie steht; ihr Weg beginnt am Tor.
+const VIERTEL := [
+	["Wohnviertel", 0.0, Color(0.35, 0.55, 0.85)],          # Osten: Rucksack, Kleiderschrank, Trophaeen, Helfer-Markt, Tierhaus
+	["Handelsplatz", PI / 2, Color(0.9, 0.7, 0.25)],        # Sueden: Muehle, Auktion, Werkstatt, Luftschiff, Bertas Brot
+	["Handwerker-Gasse", PI, Color(0.85, 0.35, 0.2)],       # Westen: Schmiede, Werkbank, Erfinder, Schreinerei, Holzlager
+	["Spielwiese", -PI / 2, Color(0.4, 0.75, 0.35)],        # Norden: Gluecksrad, Teich, Teleporter, Altar, Denkmal
+]
+const TOR_R := 2.2  # Abstand des Tors vom Platzrand
 var nodes: Array = []
 var key := ""
 var lichter: Array = []
@@ -82,6 +91,8 @@ func _bauen() -> void:
 	glas.emission = Color(1, 0.7, 0.3)
 	gluehen.append(glas)
 	var lmesh: Mesh = main.glb_mesh("res://models/werkstatt.glb", "GLaterne")
+	for v in VIERTEL:
+		_tor(root, mitte, v)
 	for n in ziele:
 		var z: Vector3 = ziele[n]
 		var d := z - mitte
@@ -89,19 +100,17 @@ func _bauen() -> void:
 		if dist < PLATZ_R + 5.0:
 			continue
 		var dir := d / dist
-		var von := mitte + dir * (PLATZ_R + 0.3)
+		var tor := _tor_dir(atan2(d.z, d.x))
+		var tp: Vector3 = mitte + tor * (PLATZ_R + TOR_R)
+		# erst vom Platz gerade durchs Tor, dann zur Station
+		_weg(root, mitte + tor * (PLATZ_R + 0.3), tp, weg_mat)
+		dir = (z - tp).normalized()
+		var von := tp
 		var bis := z - dir * 3.0
 		var len := von.distance_to(bis)
 		if len < 1.0:
 			continue
-		var weg := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(1.6, 0.04, len)
-		weg.mesh = bm
-		weg.material_override = weg_mat
-		root.add_child(weg)
-		weg.global_position = (von + bis) * 0.5 + Vector3(0, 0.03, 0)
-		weg.rotation.y = atan2(dir.x, dir.z)
+		_weg(root, von, bis, weg_mat)
 		# kleines Schild am Weg-Anfang, nur aus der Naehe lesbar
 		var sch: Label3D = main._label(n, Vector3.ZERO, root, 26)
 		sch.global_position = von + dir * 0.8 + Vector3(0, 0.9, 0)
@@ -132,3 +141,72 @@ func _bauen() -> void:
 		l.global_position = mitte + Vector3(cos(a), 0, sin(a)) * (PLATZ_R - 1.0) + Vector3(0, 2.5, 0)
 		l.visible = false
 		lichter.append(l)
+
+
+
+func _weg(root: Node3D, von: Vector3, bis: Vector3, m: Material) -> void:
+	var len := von.distance_to(bis)
+	if len < 0.5:
+		return
+	var dir := (bis - von) / len
+	var weg := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(1.6, 0.04, len + 1.0)
+	weg.mesh = bm
+	weg.material_override = m
+	root.add_child(weg)
+	weg.global_position = (von + bis) * 0.5 + Vector3(0, 0.03, 0)
+	weg.rotation.y = atan2(dir.x, dir.z)
+
+
+func _tor_dir(a: float) -> Vector3:
+	var best: float = VIERTEL[0][1]
+	for v in VIERTEL:
+		if absf(wrapf(a - float(v[1]), -PI, PI)) < absf(wrapf(a - best, -PI, PI)):
+			best = v[1]
+	return Vector3(cos(best), 0, sin(best))
+
+
+## Holztor: zwei Pfosten, Querbalken, ein Schild mit gemaltem Namen und ein Wimpel in der Farbe des Viertels
+func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
+	var a: float = v[1]
+	var dir := Vector3(cos(a), 0, sin(a))
+	var t := Node3D.new()
+	root.add_child(t)
+	t.global_position = mitte + dir * (PLATZ_R + TOR_R)
+	t.rotation.y = atan2(dir.x, dir.z)  # lokales +Z zeigt nach aussen
+	t.scale = Vector3.ONE * 1.35
+	var holz := _mat(Color(0.45, 0.28, 0.14))
+	var hell := _mat(Color(0.72, 0.52, 0.3))
+	for sx in [-2.0, 2.0]:
+		_teil(t, Vector3(0.28, 3.6, 0.28), Vector3(sx, 1.8, 0), holz)
+		_teil(t, Vector3(0.42, 0.2, 0.42), Vector3(sx, 0.1, 0), holz)
+	_teil(t, Vector3(4.8, 0.3, 0.34), Vector3(0, 3.55, 0), holz)
+	_teil(t, Vector3(3.8, 0.75, 0.12), Vector3(0, 3.0, 0), hell)
+	var farbe := _mat(v[2])
+	for sx in [-2.0, 2.0]:
+		var w := _teil(t, Vector3(0.05, 0.6, 0.4), Vector3(sx, 3.3, 0.0), farbe)
+		w.position.z = 0.0
+		w.rotation.x = 0.15
+	for seite in [1.0, -1.0]:  # gemalter Name auf beiden Seiten des Schilds
+		var l := Label3D.new()
+		l.text = str(v[0])
+		l.font = main.font_bold
+		l.font_size = 72
+		l.pixel_size = 0.005
+		l.outline_size = 0
+		l.modulate = Color(0.28, 0.15, 0.06)
+		l.position = Vector3(0, 3.0, 0.07 * seite)
+		l.rotation.y = 0.0 if seite > 0 else PI
+		t.add_child(l)
+
+
+func _teil(p: Node3D, size: Vector3, pos: Vector3, m: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = m
+	mi.position = pos
+	p.add_child(mi)
+	return mi

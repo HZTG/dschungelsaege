@@ -378,7 +378,7 @@ func req_ring() -> void:
 		main.buffs[s] = {}
 	main.buffs[s]["pilzring"] = Time.get_ticks_msec() / 1000.0 + 180.0
 	main._send_inv(s)
-	main._tell(s, "Ein Pilzring! Feenkraft: +5 % Schaden fuer 3 Minuten.")
+	main._tell(s, "Ein Pilzring! Feenkraft: +5 % Schaden für 3 Minuten.")
 
 
 func dmg_mult(peer: int) -> float:

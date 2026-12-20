@@ -11,35 +11,35 @@ const WARTE_POS := Vector3(-30, 0, 288)
 const BILD_ZONES := [2, 3, 4, 5, 6, 7, 8, 9]
 const BILD_ICON := ["tool0", "affe", "affenkoenig", "ent", "fee", "item_kokos", "x_altar", "st_kapi"]
 const BILD_TEXT := [
-	"Ein Mensch mit Axt vor riesigen Baeumen. Daneben Striche: viele, viele Baeume.",
-	"Affen, die Holz klauen. Einer traegt eine Banane wie eine Krone.",
+	"Ein Mensch mit Axt vor riesigen Bäumen. Daneben Striche: viele, viele Bäume.",
+	"Affen, die Holz klauen. Einer trägt eine Banane wie eine Krone.",
 	"Ein Affe mit echter Krone auf einem Berg aus Bananen. Alle verbeugen sich.",
-	"Ein Baum mit Gesicht, der laeuft! Die Menschen rennen weg und lachen.",
-	"Ein kleines Licht mit Fluegeln zeigt den Weg durch den dunklen Wald.",
-	"Kokosnuesse fallen von oben. Ein Mensch liegt platt, die anderen helfen ihm hoch.",
-	"Ein Steinkreis. In der Mitte schwebt ein goldenes Blatt ueber allem.",
-	"Ein dickes, gemuetliches Tier traegt die Menschen nach Hause. Alle schlafen.",
+	"Ein Baum mit Gesicht, der läuft! Die Menschen rennen weg und lachen.",
+	"Ein kleines Licht mit Flügeln zeigt den Weg durch den dunklen Wald.",
+	"Kokosnüsse fallen von oben. Ein Mensch liegt platt, die anderen helfen ihm hoch.",
+	"Ein Steinkreis. In der Mitte schwebt ein goldenes Blatt über allem.",
+	"Ein dickes, gemütliches Tier trägt die Menschen nach Hause. Alle schlafen.",
 ]
 const DIRS := [[Vector3(0, 0, -1), "Norden"], [Vector3(1, 0, 0), "Osten"], [Vector3(0, 0, 1), "Sueden"], [Vector3(-1, 0, 0), "Westen"]]
 const SCHATZ_M := 18.0
 const KAPITEL := [
-	[1, "Kapitel 1: Die erste Axt", "Vor langer Zeit kam ein Holzfaeller in den Dschungel. Er hatte nur eine stumpfe Axt und einen riesigen Bart. Die Affen lachten ihn aus. Aber er faellte Baum um Baum, baute ein Feuer und dann ein Lager. So fing alles an: genau hier, wo wir jetzt sitzen."],
-	[5, "Kapitel 2: Der Affen-Koenig", "Je tiefer er kam, desto frecher wurden die Affen. Sie hatten einen Koenig, der auf einem Berg aus Bananen sass. Der Holzfaeller brachte ihm Geschenke, und der Koenig lachte so laut, dass Kokosnuesse von den Palmen fielen. Seitdem sind sie Freunde. Meistens."],
-	[10, "Kapitel 3: Der wandernde Baum", "Eines Nachts hoerte er Schritte. Ein Baum lief durch den Wald! Der alte Ent bewacht die Mitte des Dschungels. Er ist nicht boese, nur sehr, sehr muede. Wer ihn faellt, bekommt seinen Segen, sagt man."],
-	[15, "Kapitel 4: Das goldene Blatt", "Hinter dem Vulkan fand er Ruinen und einen Altar aus Stein. Darueber schwebte ein goldenes Blatt. Wer den Dschungel einmal ganz faellt, darf es beruehren, und alles faengt von vorne an. Nur staerker. Das nennen wir eine neue Saison."],
-	[20, "Kapitel 5: Der Mega-Baum", "Ganz im Norden steht der Mega-Baum. Seine Krone kratzt am Himmel. Er wehrt sich mit Wurzeln und Nuessen, aber er ist nicht gemein: Er will nur sehen, ob ihr zusammenhaltet. Ich hab ihn nie geschafft. Vielleicht schafft ihr es. Dann steht euer Name auf dem Denkmal."],
+	[1, "Kapitel 1: Die erste Axt", "Vor langer Zeit kam ein Holzfäller in den Dschungel. Er hatte nur eine stumpfe Axt und einen riesigen Bart. Die Affen lachten ihn aus. Aber er fällte Baum um Baum, baute ein Feuer und dann ein Lager. So fing alles an: genau hier, wo wir jetzt sitzen."],
+	[5, "Kapitel 2: Der Affen-König", "Je tiefer er kam, desto frecher wurden die Affen. Sie hatten einen König, der auf einem Berg aus Bananen sass. Der Holzfäller brachte ihm Geschenke, und der König lachte so laut, dass Kokosnüsse von den Palmen fielen. Seitdem sind sie Freunde. Meistens."],
+	[10, "Kapitel 3: Der wandernde Baum", "Eines Nachts hörte er Schritte. Ein Baum lief durch den Wald! Der alte Ent bewacht die Mitte des Dschungels. Er ist nicht böse, nur sehr, sehr müde. Wer ihn fällt, bekommt seinen Segen, sagt man."],
+	[15, "Kapitel 4: Das goldene Blatt", "Hinter dem Vulkan fand er Ruinen und einen Altar aus Stein. Darüber schwebte ein goldenes Blatt. Wer den Dschungel einmal ganz fällt, darf es berühren, und alles fängt von vorne an. Nur stärker. Das nennen wir eine neue Saison."],
+	[20, "Kapitel 5: Der Mega-Baum", "Ganz im Norden steht der Mega-Baum. Seine Krone kratzt am Himmel. Er wehrt sich mit Wurzeln und Nüssen, aber er ist nicht gemein: Er will nur sehen, ob ihr zusammenhaltet. Ich hab ihn nie geschafft. Vielleicht schafft ihr es. Dann steht euer Name auf dem Denkmal."],
 ]
 const TALES := [
-	"Einmal hat Bongo so laut getrommelt, dass alle Kokosnuesse im Camp gleichzeitig runterfielen. Fritz hat drei Tage lang nur Kokos gegessen.",
+	"Einmal hat Bongo so laut getrommelt, dass alle Kokosnüsse im Camp gleichzeitig runterfielen. Fritz hat drei Tage lang nur Kokos gegessen.",
 	"Weisst du, warum Gnom Gustav kichert? Er hat mal einem Affen die Banane geklaut. Seitdem jagen sie sich. Seit 40 Jahren.",
-	"Die Gummi-Enten sind nicht von hier. Die kamen mit einem Sturm. Wer alle findet, hoert sie nachts singen. Behauptet Fritz.",
-	"Mein erster Baum hat drei Tage gebraucht. Mit einer Loeffel-Axt! Heute macht ihr das mit einem Schlag. Pah.",
-	"Die Gluehwuermchen erzaehlen sich Geschichten durch Blinken. Wenn du lange genug hinschaust, verstehst du eine.",
+	"Die Gummi-Enten sind nicht von hier. Die kamen mit einem Sturm. Wer alle findet, hört sie nachts singen. Behauptet Fritz.",
+	"Mein erster Baum hat drei Tage gebraucht. Mit einer Löffel-Axt! Heute macht ihr das mit einem Schlag. Pah.",
+	"Die Glühwürmchen erzählen sich Geschichten durch Blinken. Wenn du lange genug hinschaust, verstehst du eine.",
 	"Im Vulkan wohnen keine Drachen. Glaub ich. Aber warum ist der Stein dann immer so warm?",
-	"Der Pfau war frueher grau. Dann hat er einmal ganz lange in den Sonnenuntergang geschaut.",
-	"Wenn ein Baum faellt und keiner zuschaut, macht er trotzdem Holz. Das ist das Geheimnis vom Saegewerk.",
+	"Der Pfau war früher grau. Dann hat er einmal ganz lange in den Sonnenuntergang geschaut.",
+	"Wenn ein Baum fällt und keiner zuschaut, macht er trotzdem Holz. Das ist das Geheimnis vom Sägewerk.",
 	"Ich hatte auch mal eine Katze. Sie hat jeden Abend eine Maus gebracht. Und einmal einen Goldbarren. Keine Ahnung, woher.",
-	"Die Sterne da oben sind Funken von Lagerfeuern, die vor langer Zeit gebrannt haben. Jeder Holzfaeller bekommt einen.",
+	"Die Sterne da oben sind Funken von Lagerfeuern, die vor langer Zeit gebrannt haben. Jeder Holzfäller bekommt einen.",
 ]
 ## Sternbilder: Punkte in 0..1 und Linien in Klick-Reihenfolge
 const STERNBILDER := [
@@ -51,11 +51,11 @@ const STERNBILDER := [
 	{"name": "Der Mega-Baum", "p": [[0.5, 0.9], [0.5, 0.6], [0.3, 0.45], [0.5, 0.15], [0.7, 0.45], [0.5, 0.6]]},
 ]
 const QUEST_BASE := 20
-const BADGES := [["anfang", "Erste Schritte", "Zone 2 erreicht"], ["kapitel", "Geschichten-Hoerer", "Alle 5 Kapitel gehoert"],
-	["bilder", "Hoehlenforscher", "Alle 8 Hoehlenmalereien gefunden"], ["schatz", "Schatzjaeger", "Alle 8 Schaetze ausgegraben"],
-	["sterne", "Sternkundler", "Alle 6 Sternbilder nachgezeichnet"], ["quest", "Auftrags-Held", "10 Auftraege von Opa geschafft"],
-	["puzzle", "Raetsel-Meister", "Alle 8 Puzzle-Truhen geoeffnet"], ["aexte", "Axt-Sammler", "10 Sammler-Aexte"],
-	["tier", "Tierfreund", "Alle Tiere begruesst"], ["mega", "Mega-Faeller", "Den Mega-Baum gefaellt"]]
+const BADGES := [["anfang", "Erste Schritte", "Zone 2 erreicht"], ["kapitel", "Geschichten-Hoerer", "Alle 5 Kapitel gehört"],
+	["bilder", "Hoehlenforscher", "Alle 8 Höhlenmalereien gefunden"], ["schatz", "Schatzjaeger", "Alle 8 Schätze ausgegraben"],
+	["sterne", "Sternkundler", "Alle 6 Sternbilder nachgezeichnet"], ["quest", "Auftrags-Held", "10 Aufträge von Opa geschafft"],
+	["puzzle", "Raetsel-Meister", "Alle 8 Puzzle-Truhen geöffnet"], ["aexte", "Axt-Sammler", "10 Sammler-Äxte"],
+	["tier", "Tierfreund", "Alle Tiere begrüsst"], ["mega", "Mega-Faeller", "Den Mega-Baum gefällt"]]
 
 var opa: Node3D
 var opa_lbl: Label3D
@@ -265,7 +265,7 @@ func on_fell(zone: int) -> void:
 		main.money += m
 		main.prog["quests_done"] = int(main.prog.get("quests_done", 0)) + 1
 		main.prog["quest"] = {"z": mini(z + 1, main.unlocked_zone), "n": 0}
-		main._send_team(0, "Opas Auftrag geschafft: %d Baeume in Zone %d! +%s Geld. Opa hat einen neuen Auftrag." % [quest_need(z), z, main.fmt(m)])
+		main._send_team(0, "Opas Auftrag geschafft: %d Bäume in Zone %d! +%s Geld. Opa hat einen neuen Auftrag." % [quest_need(z), z, main.fmt(m)])
 		main.sync_prog.rpc(main.prog)
 	elif int(q.n) % 5 == 0:
 		main.sync_prog.rpc(main.prog)
@@ -299,7 +299,7 @@ func req_tale() -> void:
 		main.buffs[s] = {}
 	main.buffs[s]["geschichte"] = Time.get_ticks_msec() / 1000.0 + 300.0
 	main._send_inv(s)
-	main._tell(s, "Die Geschichte macht Mut: +5 % Schaden fuer 5 Minuten.")
+	main._tell(s, "Die Geschichte macht Mut: +5 % Schaden für 5 Minuten.")
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -315,7 +315,7 @@ func req_bild(k: int) -> void:
 	var m: float = main.zone_value(maxi(BILD_ZONES[k], main.unlocked_zone)) * 20.0 * main.mill_mult()
 	main.money += m
 	main.sync_prog.rpc(main.prog)
-	main._send_team(0, "%s hat eine Hoehlenmalerei entdeckt (%d/%d)! +%s Geld. Sie verraet ein Schatz-Versteck..." % [main._pname(s), l.size(), BILD_ZONES.size(), main.fmt(m)])
+	main._send_team(0, "%s hat eine Höhlenmalerei entdeckt (%d/%d)! +%s Geld. Sie verrät ein Schatz-Versteck..." % [main._pname(s), l.size(), BILD_ZONES.size(), main.fmt(m)])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -324,7 +324,7 @@ func req_schatz(k: int) -> void:
 		return
 	var s: int = main._sender()
 	if not k in main.prog.get("bilder", []):
-		main._tell(s, "Hier ist ein X im Boden... aber wo genau graben? Such zuerst die Hoehlenmalerei in der Naehe.")
+		main._tell(s, "Hier ist ein X im Boden... aber wo genau graben? Such zuerst die Höhlenmalerei in der Nähe.")
 		return
 	var l: Array = main.prog.get("schaetze", [])
 	if k in l:
@@ -405,13 +405,13 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[1]):
 		"opa":
-			return "[E] Opa Ewald zuhoeren" + ("  (Lagerfeuer-Geschichte!)" if main.is_night() else "")
+			return "[E] Opa Ewald zuhören" + ("  (Lagerfeuer-Geschichte!)" if main.is_night() else "")
 		"warte":
 			return "[E] Durchs Fernrohr schauen" if main.is_night() else "Sternwarte: nachts kommen die Sterne raus"
 		"bild":
-			return "[E] Hoehlenmalerei anschauen"
+			return "[E] Höhlenmalerei anschauen"
 		"schatz":
-			return "[E] Hier graben!" if int(t[2]) in main.prog.get("bilder", []) else "Ein X im Boden... (Hoehlenmalerei in der Naehe zuerst finden)"
+			return "[E] Hier graben!" if int(t[2]) in main.prog.get("bilder", []) else "Ein X im Boden... (Höhlenmalerei in der Nähe zuerst finden)"
 	return ""
 
 
@@ -463,7 +463,7 @@ func fill_opa() -> void:
 				var open: bool = main.unlocked_zone >= int(KAPITEL[i][0])
 				main._lbl(v, 20, Color(0.35, 0.2, 0.08) if open else Color(0.5, 0.45, 0.4)).text = KAPITEL[i][1] + ("  ✓" if i in read else "")
 				var tl: Label = main._lbl(v, 16, Color(0.25, 0.15, 0.08))
-				tl.text = KAPITEL[i][2] if open else "Opa: \"Das erzaehl ich dir, wenn ihr Zone %d erreicht habt.\"" % int(KAPITEL[i][0])
+				tl.text = KAPITEL[i][2] if open else "Opa: \"Das erzähl ich dir, wenn ihr Zone %d erreicht habt.\"" % int(KAPITEL[i][0])
 				tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				tl.custom_minimum_size = Vector2(760, 0)
 				if open and not i in read:
@@ -471,14 +471,14 @@ func fill_opa() -> void:
 		1:
 			var q := quest()
 			var z := int(q.z)
-			main._lbl(body, 20, Color(1, 0.85, 0.4)).text = "Opas Auftrag: Faellt %d Baeume in Zone %d (%s)" % [quest_need(z), z, main.ZONES[z].name if z < main.ZONES.size() else ""]
+			main._lbl(body, 20, Color(1, 0.85, 0.4)).text = "Opas Auftrag: Fällt %d Bäume in Zone %d (%s)" % [quest_need(z), z, main.ZONES[z].name if z < main.ZONES.size() else ""]
 			var pb := ProgressBar.new()
 			pb.max_value = quest_need(z)
 			pb.value = int(q.n)
 			pb.custom_minimum_size = Vector2(600, 22)
 			body.add_child(pb)
-			main._lbl(body, 17).text = "%d / %d gefaellt. Belohnung: %s Geld.  Geschafft bisher: %d Auftraege." % [int(q.n), quest_need(z), main.fmt(main.zone_value(z) * 60.0 * main.mill_mult()), int(main.prog.get("quests_done", 0))]
-			main._lbl(body, 15, Color(0.85, 0.85, 0.85)).text = "Alle Baeume vom ganzen Team zaehlen. Danach gibt Opa einen Auftrag fuer die naechste Zone."
+			main._lbl(body, 17).text = "%d / %d gefällt. Belohnung: %s Geld.  Geschafft bisher: %d Aufträge." % [int(q.n), quest_need(z), main.fmt(main.zone_value(z) * 60.0 * main.mill_mult()), int(main.prog.get("quests_done", 0))]
+			main._lbl(body, 15, Color(0.85, 0.85, 0.85)).text = "Alle Bäume vom ganzen Team zählen. Danach gibt Opa einen Auftrag für die nächste Zone."
 		2:
 			var g := GridContainer.new()
 			g.columns = 2
@@ -491,7 +491,7 @@ func fill_opa() -> void:
 				var l: Label = main._lbl(g, 17, Color(1, 0.85, 0.3) if has else Color(0.6, 0.55, 0.5))
 				l.text = ("★ " if has else "☆ ") + "%s  -  %s" % [b[1], b[2]]
 			main._lbl(body, 17, Color(0.8, 1, 0.7)).text = "%d von %d Abzeichen" % [n, BADGES.size()]
-			main._lbl(body, 15, Color(0.85, 0.85, 0.85)).text = "Hoehlenmalereien %d/8  ·  Schaetze %d/8  ·  Sternbilder %d/6" % [main.prog.get("bilder", []).size(), main.prog.get("schaetze", []).size(), main.prog.get("sternbilder", []).size()]
+			main._lbl(body, 15, Color(0.85, 0.85, 0.85)).text = "Höhlenmalereien %d/8  ·  Schätze %d/8  ·  Sternbilder %d/6" % [main.prog.get("bilder", []).size(), main.prog.get("schaetze", []).size(), main.prog.get("sternbilder", []).size()]
 		3:
 			if not main.is_night():
 				main._lbl(body, 18).text = "Opa: \"Geschichten gibt's erst, wenn es dunkel ist und das Feuer knistert.\""

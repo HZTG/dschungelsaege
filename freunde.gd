@@ -114,7 +114,7 @@ func req_open() -> void:
 	var day := int(Time.get_unix_time_from_system() / 86400.0)
 	var tage: Dictionary = main.prog.get("gbaum_tag", {})
 	if int(tage.get(who, -1)) == day:
-		main._tell(s, "Dein Tages-Geschenk hast du heute schon. Morgen haengt ein neues am Baum!")
+		main._tell(s, "Dein Tages-Geschenk hast du heute schon. Morgen hängt ein neues am Baum!")
 		return
 	tage[who] = day
 	main.prog["gbaum_tag"] = tage
@@ -354,7 +354,7 @@ func start_spec(pid: int) -> void:
 		add_child(spec_cam)
 	spec_cam.make_current()
 	main.open_overlay("")
-	main.notify_local("Du schaust %s zu.  [Leertaste] oder [Esc] = zurueck" % main._pname(pid))
+	main.notify_local("Du schaust %s zu.  [Leertaste] oder [Esc] = zurück" % main._pname(pid))
 
 
 func stop_spec() -> void:
@@ -459,7 +459,7 @@ func _fill_handel() -> void:
 		var c: PanelContainer = main._card(body)
 		var v := VBoxContainer.new()
 		c.add_child(v)
-		main._lbl(v, 18, Color(0.3, 0.18, 0.08)).text = "%s bietet %d %s  -  will dafuer %d %s" % [o.from, o.gn, main.ITEMS[o.gi].name, o.wn, main.ITEMS[o.wi].name]
+		main._lbl(v, 18, Color(0.3, 0.18, 0.08)).text = "%s bietet %d %s  -  will dafür %d %s" % [o.from, o.gn, main.ITEMS[o.gi].name, o.wn, main.ITEMS[o.wi].name]
 		var r: HBoxContainer = main._row(v)
 		var oid: int = id
 		main._btn(r, "Annehmen", int(main.my_inv.get(o.wi, 0)) >= int(o.wn), func():
@@ -552,7 +552,7 @@ func _fill_statistik() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var st: Dictionary = main.stats
 	if st.is_empty():
-		main._lbl(body, 17, Color(0.85, 0.8, 0.65)).text = "Noch keine Zahlen. Faellt ein paar Baeume!"
+		main._lbl(body, 17, Color(0.85, 0.8, 0.65)).text = "Noch keine Zahlen. Fällt ein paar Bäume!"
 		return
 	var names: Array = st.keys()
 	var grid := GridContainer.new()
@@ -572,4 +572,4 @@ func _fill_statistik() -> void:
 			var v := float(st[n].get(k, 0))
 			var l: Label = main._lbl(grid, 16, Color(1, 0.9, 0.4) if v > 0.0 and v >= best and names.size() > 1 else Color(0.95, 0.95, 0.9))
 			l.text = (main.fmt(v) if k == "geld" else str(int(v))) + (" ★" if v > 0.0 and v >= best and names.size() > 1 else "")
-	main._lbl(body, 14, Color(0.8, 0.8, 0.8)).text = "★ = Bester im Team. Zahlen zaehlen ueber alle Saisons."
+	main._lbl(body, 14, Color(0.8, 0.8, 0.8)).text = "★ = Bester im Team. Zahlen zählen über alle Saisons."

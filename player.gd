@@ -878,7 +878,7 @@ func _local_chop(delta: float) -> void:
 	var near: bool = my_flat.distance_to(Vector3(info.pos.x, 0, info.pos.z)) <= info.r + REACH
 	if not info.locked:
 		main.aim_info = {"hp": info.hp, "max": info.max, "key": key, "near": near}  # Update 84: Lebensring ums Fadenkreuz
-	main.aim_text = "%s  %s / %s%s" % [info.name, main.fmt(info.hp), main.fmt(info.max), "" if near else "  - naeher ran!"]
+	main.aim_text = "%s  %s / %s%s" % [info.name, main.fmt(info.hp), main.fmt(info.max), "" if near else "  - näher ran!"]
 	if info.get("hard", "") != "":
 		main.aim_text += "\n" + info.hard
 	if info.locked:
@@ -1059,7 +1059,7 @@ func fire_hook() -> void:
 		return
 	var hit := _aim(HOOK_RANGE)
 	if hit.is_empty():
-		main.notify_local("Zu weit weg fuer den Haken.")
+		main.notify_local("Zu weit weg für den Haken.")
 		return
 	riding = false
 	pivot.position.y = 1.65 if first_person else 2.0

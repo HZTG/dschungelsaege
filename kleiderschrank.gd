@@ -7,7 +7,7 @@ extends Node
 var main: Node
 
 const GLB := "res://models/kleiderschrank.glb"  # art/kleiderschrank.py
-const POS := Vector3(10.5, 0, 276.5)
+const POS := Vector3(28, 0, 264)  # Update 87: im Wohnviertel (Osten)
 const REICH := 2.6
 
 var root: Node3D

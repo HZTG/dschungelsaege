@@ -12,11 +12,11 @@ const GLB := "res://models/dorf.glb"  # art/dorf.py
 const RONNY := Vector3(9.0, 0, 266.4)
 const FINE := Vector3(9.8, 0, 259.4)
 const FINE_ZONE := 4
-const BROT_POS := Vector3(-9.5, 0, 266.5)
+const BROT_POS := Vector3(-7, 0, 281)  # Update 87: Berta steht am Handelsplatz
 const POST_POS := Vector3(-6.5, 0, 272.0)
 const LAMPEN := [Vector3(-8, 0, 258), Vector3(-9, 0, 263), Vector3(-5, 0, 270), Vector3(4, 0, 271), Vector3(11, 0, 268)]
 const MARKT := [Vector3(-11, 0, 6), Vector3(11, 0, 6), Vector3(0, 0, -13)]  # relativ zum Festplatz
-const WAREN := [["tee", "WareTee", "Nachtmarkt-Tee: +8 % Schaden, 5 Min", 3.0], ["staub", "WareStaub", "Sternstaub: 1 Tempel-Juwel", 40.0], ["kiste", "WareKiste", "Wunder-Kiste: Ueberraschung!", 10.0]]
+const WAREN := [["tee", "WareTee", "Nachtmarkt-Tee: +8 % Schaden, 5 Min", 3.0], ["staub", "WareStaub", "Sternstaub: 1 Tempel-Juwel", 40.0], ["kiste", "WareKiste", "Wunder-Kiste: Überraschung!", 10.0]]
 const BUFF := {"brot": 1.06, "tee": 1.08, "laune": 1.08, "duett": 1.1, "karte": 1.15}  # karte: Glueckskarte (gaensehaut.gd)
 const FENSTER := 150
 const BRIEFE := ["Liebe Grüße von Oma Faultier! Iss genug Bananen.", "Händler Mo schreibt: \"Ich komme bald wieder, mein Freund!\"",
@@ -456,7 +456,7 @@ func req_brot() -> void:
 		return
 	main.money -= p
 	_buff(s, "brot", 360.0)
-	main._tell(s, "Berta: \"Frisch aus dem Ofen!\"  +6 % Schaden fuer 6 Minuten.")
+	main._tell(s, "Berta: \"Frisch aus dem Ofen!\"  +6 % Schaden für 6 Minuten.")
 	brot_fx.rpc()
 
 
@@ -506,7 +506,7 @@ func req_markt(k: int) -> void:
 	match k:
 		0:
 			_buff(s, "tee", 300.0)
-			main._tell(s, "Warmer Nachtmarkt-Tee: +8 % Schaden fuer 5 Minuten.")
+			main._tell(s, "Warmer Nachtmarkt-Tee: +8 % Schaden für 5 Minuten.")
 		1:
 			main._give(s, "juwel", 1)
 			main._tell(s, "Sternstaub funkelt... und wird zu einem Tempel-Juwel!")
@@ -528,7 +528,7 @@ func req_lohn(hits: int, n: int, kombo: int) -> void:
 		return
 	var s: int = main._sender()
 	_buff(s, "duett", 240.0)
-	var txt := "%s spielt mit der Band! (%d/%d Noten, beste Kombo %d)  +10 %% Schaden fuer 4 Minuten." % [main._pname(s), hits, n, kombo]
+	var txt := "%s spielt mit der Band! (%d/%d Noten, beste Kombo %d)  +10 %% Schaden für 4 Minuten." % [main._pname(s), hits, n, kombo]
 	if hits * 100 >= n * 85:
 		_buff(s, "laune", 300.0)
 		txt += "  Fast fehlerfrei: dazu Lagerfeuer-Laune +8 %!"
@@ -631,7 +631,7 @@ func _spot_tick(delta: float) -> void:
 
 func starte(_art := "") -> void:
 	if main.juke == null or not main.juke.playing:
-		main.notify_local("Fritz spielt gerade nicht. Wuensch dir ein Lied!")
+		main.notify_local("Fritz spielt gerade nicht. Wünsch dir ein Lied!")
 		return
 	m_noten.clear()
 	var now: int = Time.get_ticks_msec() - main.juke.start_ms
@@ -646,7 +646,7 @@ func starte(_art := "") -> void:
 			last = st
 		i += 1
 	if m_noten.size() < 8:
-		main.notify_local("Das Lied ist fast vorbei. Versuch es beim naechsten Lied!")
+		main.notify_local("Das Lied ist fast vorbei. Versuch es beim nächsten Lied!")
 		m_noten.clear()
 		return
 	modus = "spielen"

@@ -14,11 +14,11 @@ const LORE_CD := 60.0
 const GROTTE_Z := 600.0
 const SPALT_ZONES := [3, 5, 7, 11, 13, 17]
 const BAMBUS_CELL := 44.0
-const BRUNI_LINES := ["Erz ist wie Bart: je laenger man wartet, desto schoener.", "Du willst tauschen? Ich zahl fair. Fast.",
-	"Mein Ur-Ur-Opa hat diese Mine gegraben. Mit einem Loeffel.", "Pass auf die Fledermaeuse auf. Die klauen Muenzen.",
-	"Hast du die Lore probiert? Ich hab sie gebaut. Bremsen sind ueberbewertet."]
+const BRUNI_LINES := ["Erz ist wie Bart: je länger man wartet, desto schöner.", "Du willst tauschen? Ich zahl fair. Fast.",
+	"Mein Ur-Ur-Opa hat diese Mine gegraben. Mit einem Löffel.", "Pass auf die Fledermäuse auf. Die klauen Münzen.",
+	"Hast du die Lore probiert? Ich hab sie gebaut. Bremsen sind überbewertet."]
 const FIETE_LINES := ["Moin! Das Meer gibt, das Meer nimmt. Meistens gibt es.", "Fisch vom Teich? Gib her, ich zahl doppelt!",
-	"Ich hab mal einen Goldfisch so gross wie ein Floss gefangen. Ehrlich.", "Hinter dem Wasserfall in der Mine glitzert was. Hab ich gehoert."]
+	"Ich hab mal einen Goldfisch so gross wie ein Floss gefangen. Ehrlich.", "Hinter dem Wasserfall in der Mine glitzert was. Hab ich gehört."]
 const BRUNI_WANT := ["kupfer", "eisen", "gluterz", "kristall"]
 const FIETE_WANT := ["fisch", "kugelfisch", "fisch", "goldfisch"]
 
@@ -262,7 +262,7 @@ func _lore_tick(pp: Vector3) -> void:
 
 func lore_start(k: int) -> void:
 	if lore_cd > 0.0:
-		main.notify_local("Die Lore muss erst zurueckrollen... (%d s)" % ceili(lore_cd))
+		main.notify_local("Die Lore muss erst zurückrollen... (%d s)" % ceili(lore_cd))
 		return
 	lore_k = k
 	lore_got = 0
@@ -401,7 +401,7 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[1]):
 		"lore":
-			return "[E] Lore-Fahrt!" if lore_cd <= 0.0 else "Lore rollt zurueck... %d s" % ceili(lore_cd)
+			return "[E] Lore-Fahrt!" if lore_cd <= 0.0 else "Lore rollt zurück... %d s" % ceili(lore_cd)
 		"bruni":
 			return "[E] Mit Zwerg Bruni reden"
 		"fiete":
@@ -409,9 +409,9 @@ func prompt(t: Array) -> String:
 		"fall":
 			return "[E] Hinter den Wasserfall schauen"
 		"truhe":
-			return "[E] Schatztruhe oeffnen"
+			return "[E] Schatztruhe öffnen"
 		"raus":
-			return "[E] Zurueck durch den Wasserfall"
+			return "[E] Zurück durch den Wasserfall"
 		"spalt":
 			return "[E] Durch die Felsspalte quetschen"
 	return ""

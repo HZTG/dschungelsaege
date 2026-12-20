@@ -73,7 +73,7 @@ func _process(delta: float) -> void:
 				main.prog["bart"] = b
 				if bart_stufe(who) > before:
 					grew = true
-					main._send_team(0, "%s hat jetzt einen laengeren Bart! (Stufe %d)" % [who, bart_stufe(who)])
+					main._send_team(0, "%s hat jetzt einen längeren Bart! (Stufe %d)" % [who, bart_stufe(who)])
 			if grew:
 				main.sync_prog.rpc(main.prog)
 	if headless:
@@ -316,7 +316,7 @@ func fill() -> void:
 		main.menues.figur(main.overlay_body)
 	var tabs: HBoxContainer = main._row(main.overlay_body)
 	for i in 5:
-		var nm: String = ["Huete", "Handschuhe", "Tattoos & Guertel", "Gangart", "Bart"][i]
+		var nm: String = ["Huete", "Handschuhe", "Tattoos & Gürtel", "Gangart", "Bart"][i]
 		main._btn(tabs, ("» %s «" % nm) if tab == i else nm, true, func():
 			tab = i
 			main.open_overlay("look"))
@@ -345,7 +345,7 @@ func fill() -> void:
 			main._btn(r, "Kein Tattoo", str(d.get("tat", "")) != "", func(): req_look.rpc_id(1, "tat", ""))
 			for k in TATTOOS:
 				main._btn(r, k, str(d.get("tat", "")) != k, func(): req_look.rpc_id(1, "tat", k))
-			main._lbl(main.overlay_body, 17, Color(1, 0.85, 0.4)).text = "Guertel und Hosentraeger"
+			main._lbl(main.overlay_body, 17, Color(1, 0.85, 0.4)).text = "Gürtel und Hosenträger"
 			var r2: HBoxContainer = main._row(main.overlay_body)
 			for i in GURT.size():
 				main._btn(r2, GURT[i][0], int(d.get("gurt", 0)) != i, func(): req_look.rpc_id(1, "gurt", i))
@@ -357,8 +357,8 @@ func fill() -> void:
 		4:
 			var m := int(main.prog.get("bart", {}).get(me, 0))
 			var s := bart_stufe(me)
-			var nxt := "Bart voll ausgewachsen!" if s >= BART_MIN.size() else "naechste Stufe in %d Min Spielzeit" % (BART_MIN[s] - m)
-			main._lbl(main.overlay_body, 18).text = "Dein Bart waechst, waehrend du spielst. Stufe %d von 3, %s." % [s, nxt]
+			var nxt := "Bart voll ausgewachsen!" if s >= BART_MIN.size() else "nächste Stufe in %d Min Spielzeit" % (BART_MIN[s] - m)
+			main._lbl(main.overlay_body, 18).text = "Dein Bart wächst, während du spielst. Stufe %d von 3, %s." % [s, nxt]
 			main._btn(main.overlay_body, "Rasieren (Bart wieder kurz)", m > 0, func(): req_look.rpc_id(1, "rasur", 0))
 
 
@@ -390,7 +390,7 @@ func req_look(k: String, v: Variant) -> void:
 			var b: Dictionary = main.prog.get("bart", {})
 			b[who] = 0
 			main.prog["bart"] = b
-			main._tell(s, "Frisch rasiert! Der Bart waechst wieder nach.")
+			main._tell(s, "Frisch rasiert! Der Bart wächst wieder nach.")
 			main.sync_prog.rpc(main.prog)
 			return
 		_:

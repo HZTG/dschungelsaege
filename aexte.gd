@@ -29,8 +29,8 @@ const SAMMEL := [
 	{"n": "Ur-Axt", "src": "saison", "p": {"dmg": 0.2, "krit": 0.5}},
 	{"n": "Weltenbaum-Axt", "src": "mega", "p": {"dmg": 0.3, "geld": 0.2}},
 ]
-const SRC_TEXT := {"drop": "Faellt manchmal aus Boss-Baeumen", "puzzle": "In den Puzzle-Truhen (4 Truhen knacken)", "ent": "Legendaer: vom Wald-Ent",
-	"saison": "Legendaer: beim Start einer neuen Saison am Ur-Altar", "mega": "Legendaer: wer den Mega-Baum faellt"}
+const SRC_TEXT := {"drop": "Fällt manchmal aus Boss-Bäumen", "puzzle": "In den Puzzle-Truhen (4 Truhen knacken)", "ent": "Legendär: vom Wald-Ent",
+	"saison": "Legendär: beim Start einer neuen Saison am Ur-Altar", "mega": "Legendär: wer den Mega-Baum fällt"}
 const FORGE_HITS := 5
 
 var tab := 0
@@ -111,7 +111,7 @@ func grant(id: int, q: float, who: String) -> void:
 		return
 	o[str(id)] = q
 	main.prog["aexte"] = o
-	main._send_team(0, ("%s hat eine neue Axt fuer die Axt-Wand: %s (%s)!  Jetzt %d von %d." if neu else "%s hat %s noch besser geschmiedet: %s!  (%d/%d)") % [who, SAMMEL[id].n, Q_NAME.get(q, "Normal"), o.size(), SAMMEL.size()])
+	main._send_team(0, ("%s hat eine neue Axt für die Axt-Wand: %s (%s)!  Jetzt %d von %d." if neu else "%s hat %s noch besser geschmiedet: %s!  (%d/%d)") % [who, SAMMEL[id].n, Q_NAME.get(q, "Normal"), o.size(), SAMMEL.size()])
 	axe_fx.rpc(id, neu)
 
 
@@ -253,7 +253,7 @@ func fill() -> void:
 			tab = i
 			forge_id = -1
 			main._fill_overlay())
-	main._lbl(body, 17, Color(1, 0.9, 0.6)).text = "%d von %d Aexten an der Wand: +%d %% Schaden fuers ganze Team." % [owned().size(), SAMMEL.size(), owned().size()]
+	main._lbl(body, 17, Color(1, 0.9, 0.6)).text = "%d von %d Äxten an der Wand: +%d %% Schaden fürs ganze Team." % [owned().size(), SAMMEL.size(), owned().size()]
 	if tab == 0:
 		_fill_sammlung(body)
 	else:
@@ -306,7 +306,7 @@ func _fill_schmieden(body: VBoxContainer) -> void:
 	if forge_id >= 0:
 		_fill_forge(body)
 		return
-	main._lbl(body, 17).text = "Waehle eine Axt. Dann schlaegst du %d mal im Takt auf den Amboss: je genauer, desto besser wird sie (bis Meisterhaft)." % FORGE_HITS
+	main._lbl(body, 17).text = "Wähle eine Axt. Dann schlägst du %d mal im Takt auf den Amboss: je genauer, desto besser wird sie (bis Meisterhaft)." % FORGE_HITS
 	var my_inv: Dictionary = main.my_inv
 	for id in SAMMEL.size():
 		if SAMMEL[id].src != "schmied":
@@ -335,7 +335,7 @@ func _fill_schmieden(body: VBoxContainer) -> void:
 
 func _fill_forge(body: VBoxContainer) -> void:
 	main._lbl(body, 20, Color(1, 0.85, 0.5)).text = "%s schmieden: Schlag %d von %d" % [SAMMEL[forge_id].n, forge_hits.size() + 1, FORGE_HITS]
-	main._lbl(body, 16).text = "Klick auf SCHLAG (oder Leertaste), wenn der Hammer im gruenen Feld ist!"
+	main._lbl(body, 16).text = "Klick auf SCHLAG (oder Leertaste), wenn der Hammer im grünen Feld ist!"
 	forge_bar = Control.new()
 	forge_bar.custom_minimum_size = Vector2(620, 46)
 	var bg := ColorRect.new()

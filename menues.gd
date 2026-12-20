@@ -15,12 +15,12 @@ const STIL := {
 	"denkmal": Color(1.0, 0.95, 0.8), "einstellungen": Color(0.92, 0.95, 1.0),
 }
 const LADE_TIPPS := [
-	"Ein Baum faellt in die Richtung, in die du schaust. Pass auf deine Freunde auf!",
-	"Triff den Kritisch-Ring am Stamm fuer doppelten Schaden.",
+	"Ein Baum fällt in die Richtung, in die du schaust. Pass auf deine Freunde auf!",
+	"Triff den Kritisch-Ring am Stamm für doppelten Schaden.",
 	"Opa Ewald am Lagerfeuer kennt die ganze Dschungel-Sage.",
 	"Dein Begleiter leuchtet nachts wie eine kleine Laterne.",
 	"Unterm Geschenke-Baum liegt jeden Tag ein Tages-Geschenk.",
-	"Bananen schuetzen vor Affen. Melonen machen stark.",
+	"Bananen schützen vor Affen. Melonen machen stark.",
 	"Jede Axt an der Axt-Wand gibt dem Team +1 % Schaden.",
 	"Ganz im Norden wartet der Mega-Baum. Die Laternen zeigen den Weg.",
 ]
@@ -81,7 +81,7 @@ func hold(b: Button, cb: Callable) -> void:
 	b.button_up.connect(func():
 		if state.tw and state.tw.is_valid() and state.tw.is_running():
 			state.tw.kill()
-			main.notify_local("Gedrueckt halten zum Kaufen (teuer!)")
+			main.notify_local("Gedrückt halten zum Kaufen (teuer!)")
 		bar.size.x = 0.0)
 
 
@@ -201,7 +201,7 @@ func schmiede_vorschau() -> void:
 	var v2 := VBoxContainer.new()
 	r.add_child(v2)
 	preview(v2, mesh_root(main.glb_mesh(g, "Tool%d" % main.tool_m(nxt)), 2.2), Vector2(170, 150), 4.2, 0.3, 0.0)
-	main._lbl(v2, 15, Color(0.18, 0.48, 0.12)).text = ("Neu: %s!" % main.TOOL_TIERS[nxt].name) if nxt != now else "Gleiche Axt, schaerfer"
+	main._lbl(v2, 15, Color(0.18, 0.48, 0.12)).text = ("Neu: %s!" % main.TOOL_TIERS[nxt].name) if nxt != now else "Gleiche Axt, schärfer"
 
 
 ## Pausenmenue: deine Figur dreht sich

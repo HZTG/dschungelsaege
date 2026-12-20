@@ -498,7 +498,7 @@ func _gnom_tick(delta: float, pl: Node3D) -> void:
 		gnom_left = 30.0
 		gnom_flee = false
 		main.play_sfx("kicher", gnom.position, 0.0, 1.5)
-		main.notify_local("Was war das? Ein kleiner Gnom kichert im Gebuesch... Fang ihn!")
+		main.notify_local("Was war das? Ein kleiner Gnom kichert im Gebüsch... Fang ihn!")
 		return
 	gnom_left -= delta
 	var to := Vector3(gnom.position.x - pp.x, 0, gnom.position.z - pp.z)
@@ -543,7 +543,7 @@ func req_gnom(pos: Vector3) -> void:
 	main._server_spawn_drop(Vector3(pos.x, 0, pos.z), "juwel", 0)
 	var bonus: float = main.zone_value(main.unlocked_zone) * 60.0
 	main.money += bonus
-	main._send_team(0, "%s hat Gnom Gustav gefangen! Er rueckt einen Juwel und %s raus. (schon %dx gefangen)" % [main._pname(s), main.fmt(bonus), int(main.prog.gnom)])
+	main._send_team(0, "%s hat Gnom Gustav gefangen! Er rückt einen Juwel und %s raus. (schon %dx gefangen)" % [main._pname(s), main.fmt(bonus), int(main.prog.gnom)])
 
 
 # ---------------------------------------------------------------- Schwert im Stein (auf dem Aschefeld am Vulkan)
@@ -621,13 +621,13 @@ func req_schwert() -> void:
 	var n := int(main.prog.get("schwert_n", 0)) + 1
 	main.prog["schwert_n"] = n
 	if n < SCHWERT_TRIES:
-		var lines := ["Es bewegt sich keinen Millimeter.", "Hat es da gerade gewackelt?", "Knirsch! Ein kleines Stueck!", "Fast! Noch einmal mit Gefuehl!"]
+		var lines := ["Es bewegt sich keinen Millimeter.", "Hat es da gerade gewackelt?", "Knirsch! Ein kleines Stück!", "Fast! Noch einmal mit Gefühl!"]
 		main._tell(s, lines[mini(n - 1, lines.size() - 1)])
 		return
 	main.prog["excal"] = true
 	main.play_fanfare.rpc()
 	coin_rain.rpc(schwert_pos() + Vector3(0, 2, 0), 0.0)
-	main._send_team(0, "%s hat EXCALIBUR aus dem Stein gezogen! Das ganze Team haut ab jetzt 15 %% staerker zu." % main._pname(s))
+	main._send_team(0, "%s hat EXCALIBUR aus dem Stein gezogen! Das ganze Team haut ab jetzt 15 %% stärker zu." % main._pname(s))
 
 
 # ---------------------------------------------------------------- Muenzregen (Skill Goldnase) und Konami-Party

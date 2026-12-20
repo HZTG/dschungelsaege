@@ -232,7 +232,7 @@ func prompt(t: Array) -> String:
 		AXTWAND:
 			return "[E] Axt-Sammlung (%d/%d)" % [main.aexte.owned().size(), main.aexte.SAMMEL.size()]
 		MATTE:
-			return "[E] In die Haengematte legen (+10 % Schaden, 3 min)"
+			return "[E] In die Hängematte legen (+10 % Schaden, 3 min)"
 		ZELT:
 			var who: String = main.prog.get("zelte", {}).get(str(t[2]), "")
 			if who == "":
@@ -241,7 +241,7 @@ func prompt(t: Array) -> String:
 				return "[E] Nickerchen im eigenen Zelt (+15 % Schaden, 6 min)"
 			return "Zelt von %s" % who
 		-1:
-			return "Puzzle-Truhe (schon geoeffnet)" if int(t[2]) in main.prog.get("puzzle", []) else "[E] Puzzle-Truhe: Runen-Raetsel loesen"
+			return "Puzzle-Truhe (schon geöffnet)" if int(t[2]) in main.prog.get("puzzle", []) else "[E] Puzzle-Truhe: Runen-Rätsel lösen"
 	return ""
 
 
@@ -302,7 +302,7 @@ func rest_fx(peer: int, kind: String) -> void:
 	main.chips(p.global_position + Vector3(0, 1.6, 0), Color(0.8, 0.9, 1.0), 10)
 	if peer == multiplayer.get_unique_id():
 		main.play_sfx("schnurr", null, -8.0, 1.3)
-		main.notify_local("Zzz... ausgeruht! +%d %% Schaden fuer %d Minuten." % [int(round((REST[kind][1] - 1.0) * 100.0)), int(REST[kind][0] / 60.0)])
+		main.notify_local("Zzz... ausgeruht! +%d %% Schaden für %d Minuten." % [int(round((REST[kind][1] - 1.0) * 100.0)), int(REST[kind][0] / 60.0)])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -362,7 +362,7 @@ func fill() -> void:
 	var st: Array = puz_state.get(z, [0, 0, 0])
 	main.overlay_title.text = "PUZZLE-TRUHE"
 	var body: VBoxContainer = main.overlay_body
-	main._lbl(body, 18).text = "Bring alle drei Runen-Raeder auf dasselbe Zeichen.\nAchtung: Jedes Rad dreht seinen rechten Nachbarn mit (das letzte dreht das erste)."
+	main._lbl(body, 18).text = "Bring alle drei Runen-Räder auf dasselbe Zeichen.\nAchtung: Jedes Rad dreht seinen rechten Nachbarn mit (das letzte dreht das erste)."
 	var row: HBoxContainer = main._row(body)
 	for k in 3:
 		var c: PanelContainer = main._card(row)

@@ -101,5 +101,6 @@ void fragment() {
 		col *= mix(0.62, 1.0, clamp(gh / 1.6, 0.0, 1.0));  // Bodenschatten am Stammfuss
 	}
 	ALBEDO = col;
-	EMISSION = emit;
+	// Update 87 (Testlauf: Staemme im dichten Wald fast schwarz): etwas Eigenlicht, Rinde bleibt im Schatten lesbar
+	EMISSION = emit + col * 0.24;
 }

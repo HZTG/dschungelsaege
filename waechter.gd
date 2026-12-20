@@ -137,7 +137,7 @@ func angriff(id: int, kind: String, spots: Array) -> void:
 	main.play_sfx("creak", s.pos + Vector3(0, 4, 0), 3.0, 0.5)
 	if kind == "welle":
 		if main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(s.pos)) < 40.0:
-			main.notify_local("Der Waechter wehrt sich: WURZELWELLE! Spring drueber!")
+			main.notify_local("Der Wächter wehrt sich: WURZELWELLE! Spring drüber!")
 		main.finale._start_welle(s)
 	else:
 		for p in spots:
@@ -170,7 +170,7 @@ func on_nebel(s: Dictionary, who: String) -> void:
 		main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "holz", main.zone_value(z) * 12.0, z)
 	main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "harz", 0)
 	var rest := _nebel_rest()
-	main._send_team(0, "%s faellt ein NEBELHOLZ! Noch %d. %s" % [who, rest, "Die Truhe in der Mitte ist offen!" if rest == 0 else ""])
+	main._send_team(0, "%s fällt ein NEBELHOLZ! Noch %d. %s" % [who, rest, "Die Truhe in der Mitte ist offen!" if rest == 0 else ""])
 	if rest == 0:
 		exp_stand.rpc(exp_ende, true)
 
@@ -192,12 +192,12 @@ func prompt(t: Array) -> String:
 	match str(t[1]):
 		"tor":
 			if anzahl() < EXP_NOETIG:
-				return "Expeditions-Tor: noch zu. Faellt %d Waechter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
+				return "Expeditions-Tor: noch zu. Fällt %d Wächter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
 			return "[E] Expedition ins Nebeltal starten (alle kommen mit)" if exp_ende <= 0.0 else "[E] Ins Nebeltal springen"
 		"truhe":
-			return "[E] Nebel-Truhe oeffnen" if truhe_auf else "Nebel-Truhe: erst alle Nebelholz-Baeume faellen"
+			return "[E] Nebel-Truhe öffnen" if truhe_auf else "Nebel-Truhe: erst alle Nebelholz-Bäume fällen"
 		"heim":
-			return "[E] Zurueck ins Camp"
+			return "[E] Zurück ins Camp"
 	return ""
 
 
@@ -240,7 +240,7 @@ func req_start() -> void:
 		main.spawn_special.rpc(id, "nebel", 0, p, mx, mx)
 	main.sync_prog.rpc(main.prog)
 	exp_stand.rpc(exp_ende, false)
-	main._send_team(0, "%s startet eine EXPEDITION ins Nebeltal! 8 Minuten: faellt alle 6 Nebelholz-Baeume und oeffnet die Truhe!" % main._pname(s))
+	main._send_team(0, "%s startet eine EXPEDITION ins Nebeltal! 8 Minuten: fällt alle 6 Nebelholz-Bäume und öffnet die Truhe!" % main._pname(s))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -278,9 +278,9 @@ func _exp_schluss(geschafft: bool) -> void:
 			main._give(pid, "juwel", 2)
 			main._give(pid, "gold", 1)
 		main.book_add("expedition")
-		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen und eine Goldene Frucht fuer jeden!" % main.fmt(g))
+		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen und eine Goldene Frucht für jeden!" % main.fmt(g))
 	else:
-		main._send_team(0, "Der Nebel wird zu dicht... zurueck ins Camp. Naechstes Mal schneller!")
+		main._send_team(0, "Der Nebel wird zu dicht... zurück ins Camp. Nächstes Mal schneller!")
 	exp_stand.rpc(0.0, false)
 
 

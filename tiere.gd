@@ -17,13 +17,13 @@ const GLAS_MAX := 12
 const GLAS_R := 8.6           # Glaeser im Kreis ums Lagerfeuer
 const SCHWARM := [Vector3(-34, 0, 292), Vector3(36, 0, 296), Vector3(-8, 0, 228)]
 const ARTEN := {
-	"katze": {"name": "Katze", "info": "Spuernase: +2 % Geld beim Verkaufen je Stufe", "futter": "melone"},
-	"kapi": {"name": "Kapi", "info": "Gemuetlich: +2 % schneller laufen je Stufe", "futter": "banane"},
+	"katze": {"name": "Katze", "info": "Spürnase: +2 % Geld beim Verkaufen je Stufe", "futter": "melone"},
+	"kapi": {"name": "Kapi", "info": "Gemütlich: +2 % schneller laufen je Stufe", "futter": "banane"},
 	"eule": {"name": "Eule", "info": "Nachtauge: nachts +3 % Schaden je Stufe", "futter": "kokos"},
 }
 const STUFE_F := [0, 3, 8, 15, 25]   # Futter-Zahl fuer Stufe 1..5
 const TIERFREUND := {"katze": "Camp-Katze streicheln", "pfau": "Pfau Rad schlagen lassen", "frosch": "Frosch kitzeln",
-	"eule": "Eule gruessen", "ameisen": "Ameisen-Strasse anschauen", "begleiter": "Eigenen Begleiter streicheln"}
+	"eule": "Eule grüssen", "ameisen": "Ameisen-Strasse anschauen", "begleiter": "Eigenen Begleiter streicheln"}
 const PET_CD := 30000
 
 var comps := {}       # Spielername -> {art, node, light, t}
@@ -225,10 +225,10 @@ func _tier(s: int, id: String) -> void:
 	main.prog["tierf"] = tf
 	main.sync_prog.rpc(main.prog)
 	if l.size() >= TIERFREUND.size():
-		main._send_team(0, "%s ist jetzt TIERFREUND! Alle Tiere kennen dich (+3 %% Geld fuer immer)." % who)
+		main._send_team(0, "%s ist jetzt TIERFREUND! Alle Tiere kennen dich (+3 %% Geld für immer)." % who)
 		main.notify.rpc_id(s, "TIERFREUND! +3 % Geld")
 	else:
-		main._tell(s, "Tierfreund: %d von %d Tieren begruesst." % [l.size(), TIERFREUND.size()])
+		main._tell(s, "Tierfreund: %d von %d Tieren begrüsst." % [l.size(), TIERFREUND.size()])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -238,10 +238,10 @@ func req_glas(k: int) -> void:
 	var s: int = main._sender()
 	var n := int(main.prog.get("glaeser", 0))
 	if not main.is_night():
-		main._tell(s, "Gluehwuermchen kommen erst nachts raus.")
+		main._tell(s, "Glühwürmchen kommen erst nachts raus.")
 		return
 	if n >= GLAS_MAX:
-		main._tell(s, "Alle %d Glaeser am Lagerfeuer leuchten schon!" % GLAS_MAX)
+		main._tell(s, "Alle %d Gläser am Lagerfeuer leuchten schon!" % GLAS_MAX)
 		return
 	var now := Time.get_ticks_msec()
 	if now - int(swarm_used.get(k, -600000)) < 300000:
@@ -250,7 +250,7 @@ func req_glas(k: int) -> void:
 	swarm_used[k] = now
 	main.prog["glaeser"] = n + 1
 	main.sync_prog.rpc(main.prog)
-	main._send_team(0, "%s hat Gluehwuermchen gefangen! Glas %d von %d leuchtet am Lagerfeuer (nachts +1 %% Geld je Glas)." % [main._pname(s), n + 1, GLAS_MAX])
+	main._send_team(0, "%s hat Glühwürmchen gefangen! Glas %d von %d leuchtet am Lagerfeuer (nachts +1 %% Geld je Glas)." % [main._pname(s), n + 1, GLAS_MAX])
 
 
 func _host_tick(delta: float) -> void:
@@ -293,7 +293,7 @@ func pfau_fx() -> void:
 	main.play_sfx("funkeln", pfau.global_position, -4.0, 0.9)
 	main.chips(pfau.global_position + Vector3(0, 1.5, 0), Color(0.3, 0.7, 1.0), 16)
 	if main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(pfau.global_position)) < 4.0:
-		main.notify_local("Der Pfau schlaegt ein Rad! Pfauen-Glueck: +5 % Schaden fuer 2 Minuten.")
+		main.notify_local("Der Pfau schlägt ein Rad! Pfauen-Glück: +5 % Schaden für 2 Minuten.")
 
 
 # ---------------------------------------------------------------- Welt-Tiere bauen
@@ -467,6 +467,8 @@ func _comp_node(art: String) -> Dictionary:
 	lbl.outline_size = 6
 	lbl.position = Vector3(0, 1.1 if art == "eule" else 0.9, 0)
 	lbl.modulate = Color(1, 0.9, 0.7)
+	lbl.modulate.a = 0.0
+	lbl.add_to_group("wname")  # Update 87: Tiernamen nur beim Hinschauen
 	root.add_child(lbl)
 	add_child(root)
 	return {"art": art, "node": root, "mesh": mi, "glow": glow, "light": l, "lbl": lbl, "t": 0.0, "vel": Vector3.ZERO}
@@ -627,13 +629,13 @@ func prompt(t: Array) -> String:
 		"pfau":
 			return "[E] Dem Pfau ein Kompliment machen"
 		"eule":
-			return "[E] Eule gruessen"
+			return "[E] Eule grüssen"
 		"frosch":
 			return "[E] Frosch kitzeln"
 		"ameisen":
 			return "[E] Ameisen-Strasse anschauen"
 		"glas":
-			return "[E] Gluehwuermchen ins Glas locken (%d/%d)" % [int(main.prog.get("glaeser", 0)), GLAS_MAX]
+			return "[E] Glühwürmchen ins Glas locken (%d/%d)" % [int(main.prog.get("glaeser", 0)), GLAS_MAX]
 	return ""
 
 
@@ -655,7 +657,7 @@ func use(t: Array) -> void:
 			main.float_text(f.node.global_position + Vector3(0, 1.0, 0), "Quak!", Color(0.5, 1, 0.4), 52)
 			req_tier.rpc_id(1, "frosch")
 		"ameisen":
-			main.float_text((ANT_A + ANT_B) * 0.5 + Vector3(0, 1.0, 0), "Die Ameisen winken mit ihren Blaettern!", Color(0.7, 1, 0.5), 40)
+			main.float_text((ANT_A + ANT_B) * 0.5 + Vector3(0, 1.0, 0), "Die Ameisen winken mit ihren Blättern!", Color(0.7, 1, 0.5), 40)
 			req_tier.rpc_id(1, "ameisen")
 		"glas":
 			req_glas.rpc_id(1, int(t[2]))
@@ -683,7 +685,7 @@ func fill() -> void:
 		main._lbl(v, 17).text = "%s  ->  jetzt %s" % [ARTEN[art].info, _effect_text(art, me)]
 		var g := float(e.get("g", 0.0))
 		var gl: Label = main._lbl(v, 16, Color(1, 0.6, 0.7) if g < 25.0 else Color(0.8, 1, 0.7))
-		gl.text = "Glueck: %d / 100%s" % [int(g), "   (hungrig: Faehigkeit nur halb so stark!)" if g < 25.0 else ""]
+		gl.text = "Glück: %d / 100%s" % [int(g), "   (hungrig: Fähigkeit nur halb so stark!)" if g < 25.0 else ""]
 		var pb := ProgressBar.new()
 		pb.max_value = 100.0
 		pb.value = g
@@ -691,16 +693,16 @@ func fill() -> void:
 		pb.custom_minimum_size = Vector2(420, 14)
 		v.add_child(pb)
 		if st < 5:
-			main._lbl(v, 15, Color(0.85, 0.85, 0.85)).text = "Naechste Stufe nach %d mal Fuettern (Lieblingsessen zaehlt doppelt: %s)." % [STUFE_F[st] - int(e.get("f", 0)), ARTEN[art].futter.capitalize()]
+			main._lbl(v, 15, Color(0.85, 0.85, 0.85)).text = "Nächste Stufe nach %d mal Füttern (Lieblingsessen zählt doppelt: %s)." % [STUFE_F[st] - int(e.get("f", 0)), ARTEN[art].futter.capitalize()]
 		var r: HBoxContainer = main._row(v)
 		for it in ["banane", "kokos", "melone"]:
 			var have := int(main.my_inv.get(it, 0))
-			main._btn(r, "Fuettern: %s (%d)%s" % [it.capitalize(), have, " <3" if ARTEN[art].futter == it else ""], have > 0, func():
+			main._btn(r, "Füttern: %s (%d)%s" % [it.capitalize(), have, " <3" if ARTEN[art].futter == it else ""], have > 0, func():
 				req_futter.rpc_id(1, it))
-		main._lbl(v, 14, Color(0.8, 0.8, 0.8)).text = "Tipp: Streicheln ([E] beim Begleiter) macht auch gluecklich. Nachts leuchtet dein Begleiter wie eine kleine Laterne."
-	main._lbl(body, 19, Color(1, 0.9, 0.6)).text = "Begleiter aussuchen" if e.is_empty() else "Anderen Begleiter nehmen (Freundschaft faengt neu an)"
+		main._lbl(v, 14, Color(0.8, 0.8, 0.8)).text = "Tipp: Streicheln ([E] beim Begleiter) macht auch glücklich. Nachts leuchtet dein Begleiter wie eine kleine Laterne."
+	main._lbl(body, 19, Color(1, 0.9, 0.6)).text = "Begleiter aussuchen" if e.is_empty() else "Anderen Begleiter nehmen (Freundschaft fängt neu an)"
 	var nm_edit := LineEdit.new()
-	nm_edit.placeholder_text = "Name fuer deinen Begleiter"
+	nm_edit.placeholder_text = "Name für deinen Begleiter"
 	nm_edit.max_length = 14
 	nm_edit.text = str(e.get("n", ""))
 	nm_edit.custom_minimum_size = Vector2(300, 0)
@@ -723,10 +725,10 @@ func fill() -> void:
 	var parts := []
 	for k in TIERFREUND:
 		parts.append(("✓ " if k in tf else "○ ") + TIERFREUND[k])
-	tl.text = "TIERFREUND (%d/%d, belohnt mit +3 %% Geld fuer immer):\n%s" % [tf.size(), TIERFREUND.size(), "   ".join(parts)]
+	tl.text = "TIERFREUND (%d/%d, belohnt mit +3 %% Geld für immer):\n%s" % [tf.size(), TIERFREUND.size(), "   ".join(parts)]
 	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tl.custom_minimum_size = Vector2(760, 0)
-	main._lbl(body, 16, Color(0.85, 1, 0.5)).text = "Gluehwuermchen im Glas: %d / %d am Lagerfeuer. Nachts in den leuchtenden Schwaermen um das Camp fangen (nachts +1 %% Geld je Glas)." % [int(main.prog.get("glaeser", 0)), GLAS_MAX]
+	main._lbl(body, 16, Color(0.85, 1, 0.5)).text = "Glühwürmchen im Glas: %d / %d am Lagerfeuer. Nachts in den leuchtenden Schwärmen um das Camp fangen (nachts +1 %% Geld je Glas)." % [int(main.prog.get("glaeser", 0)), GLAS_MAX]
 
 
 func _effect_text(art: String, name: String) -> String:

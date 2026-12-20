@@ -154,7 +154,10 @@ func _bau() -> void:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.visible = false
 	bar.draw.connect(_bar_draw)
-	main.ui_root.add_child(bar) if main.get("ui_root") else main.add_child(bar)
+	if main.get("ui_root"):
+		main.ui_root.add_child(bar)
+	else:
+		main.add_child(bar)
 
 
 func wand_pos() -> Vector3:
@@ -204,7 +207,9 @@ func _labels() -> void:
 		else:
 			t = "%s\n[E] %s" % [nm, main.fmt(preis(k))]
 		(wand_lbl[j] as Label3D).text = t
-		(wand_lbl[j] as Label3D).modulate = Color(0.6, 1, 0.6) if hat(k) else (Color(1, 0.85, 0.3) if main.money >= preis(k) else Color(1, 1, 1))
+		var c: Color = Color(0.6, 1, 0.6) if hat(k) else (Color(1, 0.85, 0.3) if main.money >= preis(k) else Color(1, 1, 1))
+		c.a = (wand_lbl[j] as Label3D).modulate.a  # Alpha gehoert hud2._blick_namen
+		(wand_lbl[j] as Label3D).modulate = c
 
 
 ## Wer gerade was in der Hand hat: Spitzhacke nahe Steinbaum oder Erzader, nichts beim Saegen (die Saege haengt am Baum)

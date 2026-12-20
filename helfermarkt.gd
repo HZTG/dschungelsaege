@@ -69,7 +69,7 @@ func fix() -> void:
 	main.prog.crew_v = 1
 	if refund > 0.0:
 		main.money += refund
-		main.notify.rpc("Die Helfer-Huette ist jetzt der Helfer-Markt! Zu viele Helfer: %s Geld zurueck." % main.fmt(refund))
+		main.notify.rpc("Die Helfer-Hütte ist jetzt der Helfer-Markt! Zu viele Helfer: %s Geld zurück." % main.fmt(refund))
 	sync_helpers()
 	if main.prog.get("bew", []).is_empty():
 		roll()
@@ -131,7 +131,7 @@ func req_hire(i: int) -> void:
 	if i < 0 or i >= bew.size():
 		return
 	if crew().size() >= plaetze():
-		main._tell(s, "Die Crew ist voll (%d Plaetze). Entlass jemanden oder kauf einen Platz an der Tafel." % plaetze())
+		main._tell(s, "Die Crew ist voll (%d Plätze). Entlass jemanden oder kauf einen Platz an der Tafel." % plaetze())
 		return
 	var c: Dictionary = bew[i]
 	var p := preis(c)
@@ -148,7 +148,7 @@ func req_hire(i: int) -> void:
 	var top := top_kind()
 	bew[i] = {"k": randi_range(maxi(0, top - 2), top), "n": main.HELFER_NAMEN[randi() % main.HELFER_NAMEN.size()],
 		"tr": main.HW_TRAITS.keys()[randi() % main.HW_TRAITS.size()], "gold": randf() < GOLD_CHANCE}
-	main._send_team(0, "%s gehoert jetzt zur Crew!%s" % [c.n, " Ein Gold-Bewerber, schon Level 3!" if bool(c.get("gold", false)) else ""])
+	main._send_team(0, "%s gehört jetzt zur Crew!%s" % [c.n, " Ein Gold-Bewerber, schon Level 3!" if bool(c.get("gold", false)) else ""])
 	main.buy_fx.rpc("helfer%d" % int(c.k))
 
 
@@ -158,7 +158,7 @@ func req_wuerfeln() -> void:
 		return
 	var p := wuerfel_preis()
 	if main.money < p:
-		main._tell(main._sender(), "Neu wuerfeln kostet %s." % main.fmt(p))
+		main._tell(main._sender(), "Neu würfeln kostet %s." % main.fmt(p))
 		return
 	main.money -= p
 	roll()
@@ -176,7 +176,7 @@ func req_platz() -> void:
 		return
 	main.money -= p
 	main.prog.crew_n = plaetze() + 1
-	main._send_team(0, "Die Crew hat jetzt %d Plaetze!" % plaetze())
+	main._send_team(0, "Die Crew hat jetzt %d Plätze!" % plaetze())
 	main.buy_fx.rpc("dorf")
 
 
@@ -187,7 +187,7 @@ func req_entlassen(k: int) -> void:
 	var n: String = str(crew()[k].n)
 	crew().remove_at(k)
 	sync_helpers()
-	main._send_team(0, "%s verabschiedet sich und winkt. Tschuess!" % n)
+	main._send_team(0, "%s verabschiedet sich und winkt. Tschüss!" % n)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -277,14 +277,14 @@ func target(pos: Vector3) -> Array:
 
 func prompt(tg: Array) -> String:
 	if tg[1] == "glocke":
-		return "[E] Glocke laeuten: neue Bewerber (%s)" % main.fmt(wuerfel_preis())
+		return "[E] Glocke läuten: neue Bewerber (%s)" % main.fmt(wuerfel_preis())
 	var bew: Array = main.prog.get("bew", [])
 	var i := int(tg[2])
 	if i >= bew.size():
 		return ""
 	var c: Dictionary = bew[i]
 	if crew().size() >= plaetze():
-		return "%s moechte mitmachen, aber die Crew ist voll (%d/%d)" % [c.n, crew().size(), plaetze()]
+		return "%s möchte mitmachen, aber die Crew ist voll (%d/%d)" % [c.n, crew().size(), plaetze()]
 	var tr: Dictionary = main.HW_TRAITS.get(str(c.tr), {"name": "?", "desc": ""})
 	return "[E] %s einstellen (%s): %s, %s" % [c.n, main.fmt(preis(c)), tr.name, tr.desc]
 
@@ -303,13 +303,8 @@ func use(tg: Array) -> void:
 
 ## Overlay an der Tafel: Plaetze und Crew
 func fill_kopf(body: Control) -> void:
+	# Update 87 (Testlauf: zu viel Text): eine Zeile statt drei
 	var k: Label = main._lbl(body, 18, Color(1, 0.85, 0.3))
-	k.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	k.custom_minimum_size.x = 640
-	k.text = "Deine Crew verdient gerade %s Geld pro Sekunde (offline nur mit dem Talent Nachtschicht)." % main.fmt(main.helper_income())
-	var l: Label = main._lbl(body, 18, Color(0.85, 0.95, 0.7))
-	l.text = "Crew: %d von %d Plätzen.  Bewerber warten vor dem Stand ([E]), die Glocke holt neue." % [crew().size(), plaetze()]
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size.x = 640
+	k.text = "Crew %d / %d  ·  %s Geld pro Sekunde" % [crew().size(), plaetze(), main.fmt(main.helper_income())]
 	if plaetze() < main.WORKER_MAX:
 		main._shop_row("Platz Nr. %d in der Crew" % (plaetze() + 1), "Ein Helfer mehr kann mitarbeiten", platz_preis(), "crew_platz")

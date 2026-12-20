@@ -35,6 +35,10 @@ const GRUEN := Color(0.62, 0.95, 0.45)
 const GOLD := Color(1, 0.84, 0.35)
 
 
+func _enter_tree() -> void:
+	process_priority = 100  # nach allen anderen, damit _blick_namen das letzte Wort hat
+
+
 func _process(delta: float) -> void:
 	if main == null or main.ui_root == null or main.money_label == null:
 		return
@@ -45,6 +49,7 @@ func _process(delta: float) -> void:
 	if not gebaut:
 		_bau()
 	t0 += delta
+	_blick_namen(delta)
 	_geld_tick()
 	acc += delta
 	if acc > 0.4:
@@ -268,6 +273,14 @@ func _quests() -> void:
 	var me: int = m._my_id()
 	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
 	var liste := []  # [icon, titel, unter, wert 0..1 oder -1, ziel, zielname, wichtig]
+	# Update 87 (Testlauf: Tutorial geht unter): Lumis aktueller Schritt steht ganz oben, der Kompass zeigt auf Lumi
+	var ts := int(m.cfg.get("tut", 0))
+	if ts < m.TUT.size():
+		var txt: String = str(m.TUT[ts][0]).split(".  ")[0].split("!  ")[0]
+		if txt.length() > 70:
+			txt = txt.substr(0, 67) + "..."
+		var lp: Vector3 = m.tut_fee.global_position if m.tut_fee and m.tut_fee.visible else Vector3.INF
+		liste.append(["fee", "Lumi: Schritt %d von %d" % [ts + 1, m.TUT.size()], txt, float(ts) / m.TUT.size(), lp, "Lumi", true])
 	if int(m.carry.get(me, 0)) >= m.bag_cap():
 		var abg := _abgabe(pp)
 		liste.append(["st_muehle", "Rucksack voll!", "Bring das Holz zur Mühle oder zu einem Laster", -1.0, abg, "Abgabe", true])
@@ -446,3 +459,47 @@ func _uhr_draw() -> void:
 		uhr.draw_circle(sp, 5.5, Color(0.95, 0.95, 0.85))
 		uhr.draw_circle(sp + Vector2(2.5, -1.5), 4.5, Color(0.1, 0.14, 0.32))
 	uhr.draw_arc(c, r + 1, 0, TAU, 40, Color(1, 0.9, 0.6, 0.6), 2.0, true)
+
+
+## Update 87 (Testlauf: ueberall schwebende Namen): Namen und Schilder in der Welt erscheinen nur,
+## wenn man in ihre Richtung schaut und nah genug ist, hoechstens 3 auf einmal. Alles andere blendet weg.
+var namen_acc := 0.0
+var namen_an := {}
+
+
+func _blick_namen(delta: float) -> void:
+	var cam := main.get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	namen_acc += delta
+	if namen_acc >= 0.12:
+		namen_acc = 0.0
+		var cp: Vector3 = cam.global_position
+		var fw: Vector3 = -cam.global_basis.z
+		var kand := []
+		for l in get_tree().get_nodes_in_group("wname"):
+			var lb := l as Label3D
+			if lb == null or not lb.is_visible_in_tree():
+				continue
+			var v: Vector3 = lb.global_position - cp
+			var d := v.length()
+			var gross: bool = lb.font_size >= 44
+			if d > (24.0 if gross else 10.0):
+				continue
+			var dot := fw.dot(v / maxf(d, 0.01))
+			if (d > 2.5 or dot < 0.2) and dot < (0.93 if gross else 0.965):
+				continue
+			kand.append([(1.0 - dot) * 40.0 + d * 0.15, lb])
+		kand.sort_custom(func(a, b): return a[0] < b[0])
+		namen_an.clear()
+		for i in mini(3, kand.size()):
+			namen_an[kand[i][1]] = true
+	var k := clampf(delta * 8.0, 0.0, 1.0)
+	for l in get_tree().get_nodes_in_group("wname"):
+		var lb := l as Label3D
+		if lb:
+			# eigener Alpha-Wert, weil andere Skripte die Farbe (samt Alpha) neu setzen; hud2 laeuft zuletzt
+			var a := lerpf(float(lb.get_meta("na", 0.0)), 1.0 if namen_an.has(lb) else 0.0, k)
+			lb.set_meta("na", a)
+			lb.modulate.a = a
+			lb.outline_modulate.a = a

@@ -5,7 +5,7 @@ extends Node
 var main: Node
 var headless := false
 
-const FARB := ["Aus", "Rot-Gruen (Deuteranopie)", "Rot-Gruen (Protanopie)", "Blau-Gelb (Tritanopie)", "Hoher Kontrast"]
+const FARB := ["Aus", "Rot-Grün (Deuteranopie)", "Rot-Grün (Protanopie)", "Blau-Gelb (Tritanopie)", "Hoher Kontrast"]
 const ZOOM_MIN := 2.5
 const ZOOM_MAX := 9.0
 const FILTER_SHADER := """
@@ -120,7 +120,7 @@ func _hilfe() -> void:
 	var t := "TASTEN  (F1 aus)\n"
 	for a in acts:
 		t += "%s: %s\n" % [str(main._bind_text(a[0])).split(" / ")[0], a[1]]
-	t += "Mausrad: Kamera-Zoom" if not main.build_mode else "Mausrad: Bauteil waehlen"
+	t += "Mausrad: Kamera-Zoom" if not main.build_mode else "Mausrad: Bauteil wählen"
 	hilfe_lbl.text = t
 
 
@@ -214,4 +214,4 @@ func settings_tab(tabs: TabContainer) -> void:
 	main._settings_check(k, "Meldungen vorlesen", "tts")
 	main._settings_check(k, "Tastenhilfe (F1)", "hilfe")
 	main._settings_slider(k, "Kamera-Abstand (Mausrad)", "zoom", ZOOM_MIN, ZOOM_MAX, 0.5, " m")
-	main._lbl(k, 14, Color(0.8, 0.85, 0.75)).text = "Schrift zu klein? Unter Steuerung \"Menue-Groesse\" hochstellen. Das Spiel speichert alle 30 Sekunden."
+	main._lbl(k, 14, Color(0.8, 0.85, 0.75)).text = "Schrift zu klein? Unter Steuerung \"Menü-Grösse\" hochstellen. Das Spiel speichert alle 30 Sekunden."
