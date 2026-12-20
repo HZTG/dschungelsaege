@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 40  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 41  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -1851,6 +1851,14 @@ func _build_sfx() -> void:
 		var f := 1500.0 - t * 700.0 + sin(t * 70.0) * 60.0
 		ki[i] = sin(TAU * f * t) * sin(syl * PI) * (1.0 - t / 0.75) * 0.35
 	sfx["kicher"] = _wav(ki, rate)
+	var bg := PackedFloat32Array()  # Update 41: Bongo-Trommel
+	bg.resize(int(rate * 0.22))
+	var bph := 0.0
+	for i in bg.size():
+		var t := float(i) / rate
+		bph += TAU * (150.0 + 120.0 * exp(-t * 30.0)) / rate
+		bg[i] = (sin(bph) + randf_range(-0.15, 0.15) * exp(-t * 60.0)) * exp(-t * 16.0) * 0.6
+	sfx["bongo"] = _wav(bg, rate)
 	var pl := PackedFloat32Array()  # Gitarren-Zupfer fuer das Faultier
 	pl.resize(int(rate * 0.9))
 	for i in pl.size():
@@ -2300,6 +2308,7 @@ func _build_camp() -> void:
 	_build_ship_pad(camp)
 	_build_sloth(camp)
 	_juke_setup()
+	_build_band()
 	_build_altar(camp)
 	_build_teich(camp)
 	_build_schreinerei(camp)
@@ -2363,7 +2372,7 @@ func _animate_sloth(delta: float) -> void:
 		sloth.get_node("Fz/head").rotation.z = sin(t * 4.0) * 0.25  # wippt im Takt
 		return
 	# v33: statt zufaelliger Toene spielt Fritz von sich aus ganze Lieder mit echten Akkorden
-	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 30.0:
+	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 30.0 and juke.radio_file == "":  # Update 41: nicht gegen das Radio anspielen
 		pluck_acc -= delta
 		if pluck_acc <= 0.0:
 			pluck_acc = 6.0  # kurze Pause zwischen zwei Liedern
@@ -3559,6 +3568,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "koenig":
 		_fill_koenig()
 		return
+	if overlay_kind == "wappen":
+		_fill_wappen()
+		return
 	if overlay_kind == "tagebuch":
 		var tr := _row(overlay_body)
 		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
@@ -3793,6 +3805,8 @@ func _process(delta: float) -> void:
 		_animate_monkey(m, delta)
 	_ents_anim(delta)
 	_koenig_anim(delta)
+	_band_anim(delta)
+	_radio_out_tick()
 	var mp := multiplayer.multiplayer_peer
 	if not in_game or mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
@@ -3981,6 +3995,10 @@ func _interact_target() -> Array:
 				return ["portal"]
 	if pp.distance_to(_flat(KOENIG_POS)) < 8.0:
 		return ["koenig"]
+	if pp.distance_to(_flat(RADIO_POS)) < 2.6:
+		return ["radio"]
+	if pp.distance_to(_flat(FLAG_POS)) < 2.6:
+		return ["wappen"]
 	for i in TEMPLES.size():
 		if pp.distance_to(_flat(TEMPLES[i])) < 8.0:
 			return ["tempel", i]
@@ -4041,6 +4059,10 @@ func _interact_prompt() -> String:
 			return "[E] Geheime Huette: Pflanzen und Drehtisch"
 		"koenig":
 			return "[E] Affen-König: Tribut und Handel"
+		"radio":
+			return "[E] Radio: eigene Musik fuer alle" + ("   (laeuft: %s)" % juke.radio_file.get_basename() if juke and juke.radio_file != "" else "")
+		"wappen":
+			return "[E] Team-Wappen und Fahne aendern"
 		"lichtung":
 			return "Geheime Lichtung (schon entdeckt: +2 %% Geld)" if lichtung_found(t[1]) else "[E] Geheime Lichtung entdecken!"
 		"hafen":
@@ -4086,6 +4108,9 @@ func _interact() -> void:
 				local_player.velocity = Vector3.ZERO
 				play_sfx("pop", null, -4.0, 0.7)
 				notify_local("Was fuer eine Aussicht! Runter: einfach runterspringen.")
+		"radio":
+			fritz_tab = 1
+			open_overlay("fritz")
 		"truhe":  # wie in The Forest: Staemme direkt reinlegen, kein Menue
 			if carry.get(_my_id(), 0) > 0:
 				req_store.rpc_id(1)
@@ -4331,6 +4356,8 @@ func _on_peer_connected(id: int) -> void:
 	_spawn_player(id)
 	if not multiplayer.is_server():
 		return
+	if "--radiotest" in OS.get_cmdline_user_args():  # Selbsttest Update 41: Lied geht an den Freund, der es nicht hat
+		get_tree().create_timer(5.0).timeout.connect(func(): _radio_start("rt.ogg", "Host"))
 	_send_team(id, "")
 	_send_forest(id)
 	sync_stations.rpc_id(id, _stations_data())
@@ -7917,6 +7944,13 @@ func _selftest() -> void:
 			fails.append("angeln")
 	else:
 		await get_tree().create_timer(20.0).timeout
+		if "--radiotest" in OS.get_cmdline_user_args():
+			for k in 20:
+				if juke.radio_file == "rt.ogg":
+					break
+				await get_tree().create_timer(0.5).timeout
+			if juke.radio_file != "rt.ogg" or not juke.has_file("rt.ogg"):
+				fails.append("radio %s %s" % [juke.radio_file, juke.has_file("rt.ogg")])
 		var gone := 0
 		for st in t_state:
 			gone += 1 if st != 0 else 0
@@ -8648,6 +8682,37 @@ func _shot() -> void:
 			monkeys[7].state = "wander"
 			local_player.pitch = -0.12
 			await get_tree().create_timer(1.0).timeout
+		if a.begins_with("--u41") and local_player:  # Update 41: Musik & Freunde
+			prog.earned = 4.8e6
+			prog.ms = 99
+			if a == "--u41radio":
+				var mid := (RADIO_POS + DRUM_POS) * 0.5
+				local_player.position = mid + Vector3(3.6, 0.5, -0.6)
+				var lk := (_flat(mid) - _flat(local_player.position)).normalized()
+				local_player.yaw = atan2(-lk.x, -lk.z)
+				local_player.pitch = -0.1
+				if not local_player.first_person:
+					local_player.toggle_view()
+				juke.radio_file = "Holzfaeller-Hits.mp3"
+				drum_hit[0] = 99.0
+			elif a == "--u41fahne":
+				prog.wappen = [1, 2]
+				_wappen_visual()
+				local_player.position = FLAG_POS + Vector3(-3.0, 0.5, 5.0)
+				var lf := (_flat(FLAG_POS + Vector3(1.3, 0, 0)) - _flat(local_player.position)).normalized()
+				local_player.yaw = atan2(-lf.x, -lf.z)
+				local_player.pitch = 0.45
+				if not local_player.first_person:
+					local_player.toggle_view()
+			elif a == "--u41wappen":
+				prog.wappen = [1, 2]
+				_wappen_visual()
+				open_overlay("wappen")
+			elif a == "--u41team":
+				open_overlay("team")
+			elif a.begins_with("--u41tanz"):
+				emote_fx(local_player.peer_id, 8 if a == "--u41tanzpolka" else (7 if a == "--u41tanzgitarre" else 6))
+			await get_tree().create_timer(1.2).timeout
 		if a.begins_with("--u39hand") and local_player:  # Update 39: Hand-Animation, --u39hand=T[,schleifen]
 			prog.earned = 4.8e6
 			prog.ms = 99
@@ -8853,6 +8918,7 @@ func confetti_at(pos: Vector3) -> void:
 func sync_prog(d: Dictionary) -> void:
 	prog = d
 	_geheim_visual()
+	_wappen_visual()
 	if overlay_kind == "inventar":
 		open_overlay("inventar")
 
@@ -11392,7 +11458,7 @@ func _fill_fritz() -> void:
 				overlay_body.add_child(rg)
 				for f in radio:
 					var fn: String = f
-					_song_card(rg, fn.get_basename().replace("_", " "), "Radio fuer alle, die die Datei auch haben", "Abspielen", func(): req_radio.rpc_id(1, fn))
+					_song_card(rg, fn.get_basename().replace("_", " "), "Radio fuer alle (wird an Freunde geschickt)", "Abspielen", func(): radio_send(fn))
 		2:
 			if juke.lib_state == "laedt" or juke.lib_state == "":
 				_lbl(overlay_body, 18, Color(1, 0.9, 0.62)).text = "Bibliothek wird geladen ..."
@@ -11428,23 +11494,137 @@ func _song_card(parent: Node, title: String, sub: String, btn: String, cb: Calla
 	_btn(r, btn, true, cb).custom_minimum_size = Vector2(120, 0)
 
 
+## Update 41: Radio fuer alle. Wer ein Lied startet, schickt die Datei an den Host, der Host an alle,
+## die sie noch nicht haben. Dann spielen alle ab derselben Stelle (spaet Dazugekommene mittendrin).
+const RADIO_CHUNK := 32000
+const RADIO_MAX_BYTES := 20000000
+var radio_out: Array = []        # [peer, datei, teil, teile, bytes] wartet aufs Senden (ein paar pro Frame)
+var radio_in := {}               # datei -> {"parts": {}, "total": n}
+var radio_pending := {}          # auf Datei warten: {"f", "start", "by"}
+
+
+func _radio_ok_name(f: String) -> bool:
+	var lf := f.to_lower()
+	return f == f.get_file() and f.length() <= 120 and (lf.ends_with(".mp3") or lf.ends_with(".ogg"))
+
+
+func radio_send(f: String) -> void:
+	if multiplayer.is_server():
+		req_radio(f)
+	else:
+		req_radio.rpc_id(1, f)
+
+
 @rpc("any_peer", "call_local", "reliable")
 func req_radio(f: String) -> void:
-	if not multiplayer.is_server() or f.length() > 120:
+	if not multiplayer.is_server():
 		return
-	var p := _player(_sender())
-	play_radio.rpc(f.get_file(), p.player_name if p else "?")
+	var sender := _sender()
+	var p := _player(sender)
+	f = f.get_file()
+	if f == "":
+		play_radio.rpc("", p.player_name if p else "?", 0.0, 0)
+		return
+	if not _radio_ok_name(f):
+		return
+	if not juke.has_file(f):
+		if sender != 1:
+			radio_upload.rpc_id(sender, f)  # Host hat das Lied nicht: erst hochladen
+		return
+	_radio_start(f, p.player_name if p else "?")
+
+
+func _radio_start(f: String, by: String) -> void:
+	var size := FileAccess.get_file_as_bytes(juke.DIR + f).size()
+	play_radio.rpc(f, by, Time.get_unix_time_from_system(), size)
+
+
+## Host bittet einen Spieler, sein Lied hochzuladen
+@rpc("authority", "call_remote", "reliable")
+func radio_upload(f: String) -> void:
+	if _radio_ok_name(f) and juke.has_file(f):
+		notify_local("Schicke \"%s\" an die anderen ..." % f.get_basename())
+		_radio_queue(1, f)
+
+
+func _radio_queue(peer: int, f: String) -> void:
+	var b := FileAccess.get_file_as_bytes(juke.DIR + f)
+	if b.is_empty() or b.size() > RADIO_MAX_BYTES:
+		notify_local("Das Lied ist zu gross (hoechstens 20 MB).")
+		return
+	var total := ceili(float(b.size()) / RADIO_CHUNK)
+	for i in total:
+		radio_out.append([peer, f, i, total, b.slice(i * RADIO_CHUNK, mini(b.size(), (i + 1) * RADIO_CHUNK))])
+
+
+func _radio_out_tick() -> void:
+	for k in 3:
+		if radio_out.is_empty():
+			return
+		var c: Array = radio_out.pop_front()
+		if c[0] == 1 and multiplayer.is_server():
+			continue
+		radio_chunk.rpc_id(c[0], c[1], c[2], c[3], c[4])
+
+
+## Teil einer Musikdatei (Kanal 3, damit das Spiel nicht ruckelt)
+@rpc("any_peer", "call_remote", "reliable", 3)
+func radio_chunk(f: String, i: int, total: int, data: PackedByteArray) -> void:
+	var sender := _sender()
+	if not _radio_ok_name(f) or total <= 0 or total > RADIO_MAX_BYTES / RADIO_CHUNK + 1 or i < 0 or i >= total:
+		return
+	if not multiplayer.is_server() and sender != 1:
+		return
+	var e: Dictionary = radio_in.get(f, {"parts": {}, "total": total})
+	e.parts[i] = data
+	radio_in[f] = e
+	if e.parts.size() < total:
+		return
+	radio_in.erase(f)
+	var all := PackedByteArray()
+	for k in total:
+		all.append_array(e.parts[k])
+	var fa := FileAccess.open(juke.DIR + f, FileAccess.WRITE)
+	if fa == null:
+		return
+	fa.store_buffer(all)
+	fa.close()
+	if multiplayer.is_server():  # Upload fertig: jetzt fuer alle starten
+		var p := _player(sender)
+		_radio_start(f, p.player_name if p else "?")
+	elif radio_pending.get("f", "") == f:
+		_radio_begin(f, float(radio_pending.start), str(radio_pending.by))
+		radio_pending = {}
+
+
+## Host schickt einem Spieler ein Lied, das er noch nicht hat
+@rpc("any_peer", "call_remote", "reliable")
+func req_radio_file(f: String) -> void:
+	if multiplayer.is_server() and _radio_ok_name(f) and juke.has_file(f):
+		_radio_queue(_sender(), f)
 
 
 @rpc("authority", "call_local", "reliable")
-func play_radio(f: String, by: String) -> void:
+func play_radio(f: String, by: String, start: float, size: int) -> void:
+	radio_pending = {}
 	if f == "":
 		juke.radio_stop()
 		notify_local("Radio aus (%s)" % by)
-	elif juke.radio_play(f):
+	elif juke.has_file(f) and FileAccess.get_file_as_bytes(juke.DIR + f).size() == size:
+		_radio_begin(f, start, by)
+	elif not multiplayer.is_server():
+		radio_pending = {"f": f, "start": start, "by": by}
+		req_radio_file.rpc_id(1, f)
+		notify_local("%s startet das Radio. Lied wird geladen ..." % by)
+	if overlay_kind == "fritz":
+		_fill_overlay()
+
+
+func _radio_begin(f: String, start: float, by: String) -> void:
+	if juke.playing and juke.auto:
+		juke.stop()
+	if juke.radio_play(f, Time.get_unix_time_from_system() - start):
 		notify_local("Radio: %s  (von %s)" % [f.get_basename().replace("_", " "), by])
-	else:
-		notify_local("%s spielt %s im Radio. Leg die Datei in deinen Lieder-Ordner, dann hoerst du mit." % [by, f])
 	if overlay_kind == "fritz":
 		_fill_overlay()
 
@@ -12971,7 +13151,9 @@ func meteor_fx(pos: Vector3, dur := 2.2) -> void:
 
 # ---------------------------------------------------------------- v27 Zusammen spielen
 
-const EMOTES := [["Hallo!", "wink"], ["Juhu!", "jump"], ["Haha!", "lach"], ["Hierher!", "zeig"], ["Danke!", "wink"], ["GG!", "jump"]]
+const EMOTES := [["Hallo!", "wink"], ["Juhu!", "jump"], ["Haha!", "lach"], ["Hierher!", "zeig"], ["Danke!", "wink"], ["GG!", "jump"],
+	["Tanzen!", "tanz"], ["Luftgitarre!", "gitarre"], ["Polka!", "polka"]]  # Update 41: Tanz-Emotes
+const DANCES := ["tanz", "gitarre", "polka"]
 const ERFOLGE := [
 	["baum1", "Erster Baum", "Faellt euren ersten Baum."],
 	["baum100", "Hundert Staemme", "100 Baeume gefaellt."],
@@ -13144,6 +13326,8 @@ func _fill_team() -> void:
 	_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Emotes  (alle sehen eine Sprechblase ueber dir)"
 	var r := _row(overlay_body)
 	for i in EMOTES.size():
+		if i == 6:
+			r = _row(overlay_body)  # zweite Reihe: Tanzen
 		_btn(r, EMOTES[i][0], true, func():
 			req_emote.rpc_id(1, i)
 			open_overlay(""))
@@ -13183,8 +13367,8 @@ func emote_fx(peer: int, i: int) -> void:
 	var p := _player(peer)
 	if p == null or i < 0 or i >= EMOTES.size():
 		return
-	p.emote_t = 2.2
 	p.emote_kind = EMOTES[i][1]
+	p.emote_t = 6.0 if p.emote_kind in DANCES else 2.2
 	if DisplayServer.get_name() == "headless":
 		return
 	var old := p.get_node_or_null("Emote")
@@ -15000,9 +15184,8 @@ func kg_gunst() -> int:
 func _build_koenig() -> void:
 	koenig = Node3D.new()
 	koenig.position = KOENIG_POS
-	koenig.scale = Vector3.ONE * KOENIG_S
+	koenig.basis = Basis.looking_at(Vector3(CENTER.x, 0, CENTER.z) - KOENIG_POS, Vector3.UP).scaled(Vector3.ONE * KOENIG_S)  # schaut Richtung Camp
 	add_child(koenig)
-	koenig.look_at(Vector3(CENTER.x, 0, CENTER.z), Vector3.UP)  # schaut Richtung Camp
 	for pn in ["Thron", "Koenig", "Krone", "Bananenberg"]:  # art/ent.py
 		var mi := MeshInstance3D.new()
 		mi.mesh = glb_mesh("res://models/koenig.glb", pn)
@@ -15340,3 +15523,193 @@ func _monkey_hat(head: Node3D) -> Node3D:
 	_mesh(_sphere(0.1), Vector3(0, 0.3, 0), Color(0.95, 0.93, 0.88), hat)
 	hat.visible = false
 	return hat
+
+
+# ---------------------------------------------------------------- Update 41: Musik & Freunde
+# Radio auf dem Baumstumpf (Musik geht an alle), Affe "Bongo" trommelt zu Fritz' Liedern,
+# Tanz-Emotes (Taste T), Team-Wappen auf einer wehenden Fahne.
+
+const RADIO_POS := Vector3(5.2, 0, 256.6)
+const DRUM_POS := Vector3(5.9, 0, 261.2)
+const FLAG_POS := Vector3(6.0, 0, 279.0)
+const WAPPEN_FARBEN := [Color(0.75, 0.15, 0.12), Color(0.15, 0.4, 0.75), Color(0.2, 0.55, 0.2), Color(0.85, 0.65, 0.1),
+	Color(0.45, 0.2, 0.6), Color(0.1, 0.1, 0.12), Color(0.95, 0.5, 0.15), Color(0.9, 0.88, 0.8)]
+const WAPPEN_ZEICHEN := ["tool0", "tool3", "ent", "affenkoenig", "affe", "faultier", "papagei", "fee"]
+const FLAG_SHADER := """
+shader_type spatial;
+render_mode cull_disabled;
+uniform vec4 farbe : source_color = vec4(0.75, 0.15, 0.12, 1.0);
+uniform sampler2D zeichen : source_color, filter_nearest;
+void vertex() {
+	float w = UV.x;
+	VERTEX.z += sin(TIME * 3.0 - UV.x * 6.0) * 0.2 * w;
+	VERTEX.y += sin(TIME * 2.0 - UV.x * 4.0) * 0.05 * w;
+}
+void fragment() {
+	vec2 c = (UV - vec2(0.5)) * vec2(1.6, 1.08) + vec2(0.5);
+	float inside = step(0.0, c.x) * step(c.x, 1.0) * step(0.0, c.y) * step(c.y, 1.0);
+	vec4 s = texture(zeichen, clamp(c, 0.0, 1.0));
+	float rand = step(0.07, UV.y) * step(UV.y, 0.93) * step(0.04, UV.x) * step(UV.x, 0.96);
+	vec3 col = mix(farbe.rgb * 0.5, farbe.rgb, rand);
+	col = mix(col, s.rgb, s.a * inside);
+	ALBEDO = col;
+	ROUGHNESS = 0.9;
+}
+"""
+var band := {}           # Teile von Radio, Trommler und Fahne
+var drum_last := 0
+var drum_hand := 0
+var drum_hit := [0.0, 0.0]
+
+
+func _build_band() -> void:
+	var r := Node3D.new()
+	r.position = RADIO_POS
+	r.basis = Basis.looking_at(FIRE_POS - RADIO_POS, Vector3.UP)
+	add_child(r)
+	for pn in ["Stumpf", "Radio", "RadioBoxL", "RadioBoxR"]:  # art/band.py
+		var mi := MeshInstance3D.new()
+		mi.mesh = glb_mesh("res://models/band.glb", pn)
+		mi.position = glb_pos("res://models/band.glb", pn)
+		r.add_child(mi)
+		band[pn] = mi
+	var note := _label("♪", Vector3(0, 2.0, 0), r, 64)
+	note.modulate = Color(1, 0.85, 0.35)
+	note.visible = false
+	band.note = note
+	_label("Radio", Vector3(0, 2.6, 0), r, 30).visibility_range_end = 25.0
+	# Affe Bongo am Trommel-Hocker, schaut zum Feuer
+	var d := Node3D.new()
+	d.position = DRUM_POS
+	d.basis = Basis.looking_at(FIRE_POS - DRUM_POS, Vector3.UP)
+	add_child(d)
+	var bo := MeshInstance3D.new()
+	bo.mesh = glb_mesh("res://models/band.glb", "Bongos")
+	bo.position = Vector3(0, 0, -0.55)
+	d.add_child(bo)
+	var ape := Node3D.new()
+	ape.position = Vector3(0, 0.42, 0.2)  # sitzt auf dem Hocker
+	d.add_child(ape)
+	for pn in ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"]:
+		var mm := MeshInstance3D.new()
+		mm.mesh = glb_mesh("res://models/affe.glb", pn)
+		mm.position = glb_pos("res://models/affe.glb", pn)
+		ape.add_child(mm)
+		band[pn] = mm
+	band.AffeBeinL.rotation.x = -1.3
+	band.AffeBeinR.rotation.x = -1.3
+	_label("Bongo", Vector3(0, 2.2, 0), d, 30).visibility_range_end = 25.0
+	if juke:
+		juke.note_on.connect(_on_juke_note)
+	# Fahnenmast mit Team-Wappen
+	var f := Node3D.new()
+	f.position = FLAG_POS
+	add_child(f)
+	var mast := MeshInstance3D.new()
+	mast.mesh = glb_mesh("res://models/band.glb", "Mast")
+	f.add_child(mast)
+	var q := QuadMesh.new()
+	q.size = Vector2(2.4, 1.6)
+	q.subdivide_width = 14
+	q.subdivide_depth = 6
+	var flag := MeshInstance3D.new()
+	flag.mesh = q
+	var sm := ShaderMaterial.new()
+	var sh := Shader.new()
+	sh.code = FLAG_SHADER
+	sm.shader = sh
+	flag.material_override = sm
+	flag.position = Vector3(1.32, 5.3, 0)
+	f.add_child(flag)
+	band.flag = flag
+	_label("Team-Wappen", Vector3(0, 7.0, 0), f, 30).visibility_range_end = 30.0
+	_wappen_visual()
+
+
+func _wappen_visual() -> void:
+	if not band.has("flag"):
+		return
+	var w: Array = prog.get("wappen", [0, 0])
+	var sm: ShaderMaterial = band.flag.material_override
+	sm.set_shader_parameter("farbe", WAPPEN_FARBEN[clampi(int(w[0]), 0, WAPPEN_FARBEN.size() - 1)])
+	sm.set_shader_parameter("zeichen", icon_tex(WAPPEN_ZEICHEN[clampi(int(w[1]), 0, WAPPEN_ZEICHEN.size() - 1)]))
+
+
+func _on_juke_note(n: int) -> void:
+	var now := Time.get_ticks_msec()
+	if now - drum_last < 160 or local_player == null or local_player.global_position.distance_to(DRUM_POS) > 35.0:
+		return
+	drum_last = now
+	drum_hand = 1 - drum_hand
+	drum_hit[drum_hand] = 0.14
+	play_sfx("bongo", DRUM_POS + Vector3(0, 0.8, 0), -9.0, 1.0 if drum_hand == 0 else 1.4)
+
+
+func _band_anim(delta: float) -> void:
+	if band.is_empty():
+		return
+	var t := Time.get_ticks_msec() * 0.001
+	var on: bool = juke != null and juke.radio_file != ""
+	var pump := 1.0 + (absf(sin(t * PI * 2.0)) * 0.18 if on else 0.0)
+	band.RadioBoxL.scale = Vector3(pump, pump, 1.0)
+	band.RadioBoxR.scale = Vector3(pump, pump, 1.0)
+	band.Radio.rotation.z = sin(t * TAU) * 0.03 if on else 0.0
+	band.note.visible = on
+	if on:
+		band.note.position.y = 1.9 + fmod(t * 0.6, 1.0)
+		band.note.modulate.a = 1.0 - fmod(t * 0.6, 1.0)
+	for k in 2:
+		drum_hit[k] = maxf(0.0, drum_hit[k] - delta)
+	var playing: bool = juke != null and juke.playing
+	band.AffeArmL.rotation = Vector3(-1.0 - (0.0 if drum_hit[0] > 0.0 else 0.5), 0, -0.2)  # Hand hoch, dann auf das Fell
+	band.AffeArmR.rotation = Vector3(-1.0 - (0.0 if drum_hit[1] > 0.0 else 0.5), 0, 0.2)
+	band.AffeKopf.rotation = Vector3(sin(t * 6.0) * 0.12 if playing else 0.0, sin(t * 0.5) * 0.3, 0)
+	band.AffeSchwanz.rotation.y = sin(t * 3.0) * 0.5
+
+
+func _fill_wappen() -> void:
+	overlay_title.text = "TEAM-WAPPEN"
+	var w: Array = prog.get("wappen", [0, 0])
+	_lbl(overlay_body, 18).text = "Sucht euch Farbe und Zeichen aus. Die Fahne im Camp zeigt es allen."
+	_lbl(overlay_body, 20, Color(1, 0.85, 0.4)).text = "FARBE"
+	var cr := _row(overlay_body)
+	for i in WAPPEN_FARBEN.size():
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(64, 64)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = WAPPEN_FARBEN[i]
+		sb.set_corner_radius_all(8)
+		sb.set_border_width_all(5 if int(w[0]) == i else 2)
+		sb.border_color = Color(1, 0.9, 0.4) if int(w[0]) == i else Color(0.2, 0.12, 0.05)
+		for st in ["normal", "hover", "pressed", "focus"]:
+			b.add_theme_stylebox_override(st, sb)
+		b.pressed.connect(func(): req_wappen.rpc_id(1, i, int(w[1])))
+		cr.add_child(b)
+	_lbl(overlay_body, 20, Color(1, 0.85, 0.4)).text = "ZEICHEN"
+	var zr := _row(overlay_body)
+	for i in WAPPEN_ZEICHEN.size():
+		var c := _card(zr, "card" if int(w[1]) == i else "card_off")
+		var tb := TextureButton.new()
+		tb.texture_normal = icon_tex(WAPPEN_ZEICHEN[i])
+		tb.ignore_texture_size = true
+		tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+		tb.custom_minimum_size = Vector2(64, 64)
+		tb.pressed.connect(func(): req_wappen.rpc_id(1, int(w[0]), i))
+		c.add_child(tb)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_wappen(c: int, z: int) -> void:
+	if not multiplayer.is_server() or c < 0 or c >= WAPPEN_FARBEN.size() or z < 0 or z >= WAPPEN_ZEICHEN.size():
+		return
+	prog.wappen = [c, z]
+	sync_prog.rpc(prog)
+	if overlay_kind == "wappen":
+		_fill_overlay()
+	wappen_refresh.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func wappen_refresh() -> void:
+	if overlay_kind == "wappen":
+		_fill_overlay.call_deferred()

@@ -74,7 +74,11 @@ func _note_stream(n: int) -> AudioStreamWAV:
 	return w
 
 
+signal note_on(n: int)  # Update 41: der Affen-Trommler spielt mit
+
+
 func _pluck(n: int) -> void:
+	note_on.emit(n)
 	if voices.is_empty() or float(main.cfg.sfx) <= 0.0:
 		return
 	var soft := n >= ACC
@@ -479,7 +483,7 @@ func radio_files() -> Array:
 	return out
 
 
-func radio_play(f: String) -> bool:
+func radio_play(f: String, offset := 0.0) -> bool:
 	if radio == null:
 		radio = AudioStreamPlayer.new()
 		add_child(radio)
@@ -493,7 +497,7 @@ func radio_play(f: String) -> bool:
 		return false
 	radio.stream = st
 	radio.volume_db = -6.0 + linear_to_db(maxf(0.01, float(main.cfg.vol) / 100.0))
-	radio.play()
+	radio.play(offset if offset > 0.0 and offset < st.get_length() - 1.0 else 0.0)  # Update 41: spaet dazugekommen = mitten im Lied
 	radio_file = f.get_file()
 	return true
 

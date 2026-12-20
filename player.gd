@@ -504,6 +504,23 @@ func _update_visuals(delta: float) -> void:
 				arm_l.rotation.x = 2.7 + sin(emote_t * 14.0) * 0.35
 			"zeig":
 				arm_l.rotation.x = 1.6
+			"tanz":  # Update 41: Disco-Huefte, Arme abwechselnd hoch
+				var b := sin(emote_t * 9.0)
+				model.position.y = ride_y + absf(b) * 0.18
+				arm_l.rotation.x = 2.6 if b > 0.0 else 0.4
+				leg_l.rotation.x = maxf(0.0, b) * 0.6
+				leg_r.rotation.x = maxf(0.0, -b) * 0.6
+			"gitarre":
+				model.position.y = ride_y + absf(sin(emote_t * 12.0)) * 0.08
+				arm_l.rotation.x = 1.3 + sin(emote_t * 3.0) * 0.15
+				leg_l.rotation.x = 0.35
+				leg_r.rotation.x = -0.35
+			"polka":  # Holzfaeller-Polka: huepfen, Knie hoch
+				var q := sin(emote_t * 7.0)
+				model.position.y = ride_y + absf(q) * 0.3
+				leg_l.rotation.x = maxf(0.0, q) * 1.2
+				leg_r.rotation.x = maxf(0.0, -q) * 1.2
+				arm_l.rotation.x = 0.8 + q * 0.5
 	var carrying: bool = int(main.carry.get(peer_id, 0)) > 0
 	if stuck:
 		arm_r.rotation.x = 1.25 + sin(Time.get_ticks_msec() * 0.04) * 0.04  # zerrt an der Axt
@@ -515,6 +532,14 @@ func _update_visuals(delta: float) -> void:
 		if carrying and not has_saw:
 			rest = 2.75  # v33: haelt den Stamm auf der Schulter fest
 		arm_r.rotation.x = lerpf(arm_r.rotation.x, rest, k)
+	if emote_t > 0.0 and not chopping:  # Update 41: rechte Hand beim Tanzen
+		match emote_kind:
+			"tanz":
+				arm_r.rotation.x = 0.4 if sin(emote_t * 9.0) > 0.0 else 2.6
+			"gitarre":
+				arm_r.rotation.x = 0.9 + sin(emote_t * 26.0) * 0.35  # schrammeln
+			"polka":
+				arm_r.rotation.x = 0.8 - sin(emote_t * 7.0) * 0.5
 	if view_pivot:
 		if chopping:
 			view_pivot.rotation.x = 0.15 + ((sin(swing * 2.0) * 0.05) if has_saw else (-absf(sin(swing)) * 1.3))
