@@ -283,6 +283,7 @@ var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
+var handy: Node  # Update 71: handy.gd (kurze Runden am Handy)
 var komfort: Node  # Update 70: komfort.gd (Farbfilter, Vorlesen, Zoom, Tastenhilfe, Controller)
 var look: Node  # Update 69: look.gd (Huete, Handschuhe, Tattoos, Gangarten, Bart, Essen)
 var feste: Node  # Update 68: feste.gd (Haendler, Feiertage, Axtwerfen, Schnitzen, Boerse)
@@ -980,6 +981,10 @@ func _build_world() -> void:
 	welt2.name = "Welt2"
 	welt2.main = self
 	add_child(welt2)
+	handy = preload("res://handy.gd").new()
+	handy.name = "Handy"
+	handy.main = self
+	add_child(handy)
 	menues = preload("res://menues.gd").new()
 	menues.name = "Menues"
 	menues.main = self
@@ -4384,6 +4389,11 @@ func _update_goal() -> void:
 			"Tipp: Im Pausenmenü (Esc) unter \"Mein Look\" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.",
 			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
 			"Tipp: F1 zeigt alle Tasten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort."]
+		if mobile:  # Update 71: Handy-Tipps
+			tips = ["Tipp: Oben läuft deine Runde: Schaffst du das Baum-Ziel in 5 Minuten, gibt es Geld. Jede Runde in Folge gibt mehr!",
+				"Tipp: Einfach zum Baum laufen, das Hacken geht von allein. Mit [Benutzen] redest du mit Leuten und öffnest Sachen.",
+				"Tipp: Am Handy arbeiten deine Helfer auch weiter, wenn das Spiel zu ist (halbe Rate).",
+				"Tipp: 5 Runden in Folge geschafft? Dann gibt es ein Juwel obendrauf!"] + tips.filter(func(x): return not ("[" in x or "F1" in x or "Maus" in x or "Esc" in x))
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -5147,6 +5157,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 	dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
 	_stat(sender, "baeume", 1)
 	geschichten.on_fell(t_zone[idx])  # Update 64: Opas Auftrag
+	handy.on_fell(sender)  # Update 71
 	prog_event("baeume", 1.0)
 	_role_xp(sender, "faeller", 1.0)
 	if t_zone[idx] > 0:
@@ -6264,7 +6275,7 @@ func load_game() -> void:
 				_set_tree_visual(i)
 	# Offline-Verdienst: Helfer haben weitergearbeitet (halbe Rate, max. 8 Stunden)
 	var away := clampf(Time.get_unix_time_from_system() - float(data.get("time", 0.0)), 0.0, OFFLINE_MAX)
-	var earned := helper_income() * away * minf(1.0, 0.1 * tal("offline") + 0.05 * u("offline"))  # v34: ohne Talent kein Offline-Verdienst
+	var earned := helper_income() * away * minf(1.0, 0.1 * tal("offline") + 0.05 * u("offline") + (0.5 if mobile else 0.0))  # v34: ohne Talent kein Offline-Verdienst
 	if earned >= 1.0 and float(data.get("time", 0.0)) > 0.0:
 		money += earned
 		notify_local("Deine Helfer haben in %d Minuten %s Geld verdient!" % [int(away / 60.0), fmt(earned)])
@@ -9132,6 +9143,18 @@ func _selftest() -> void:
 		if money >= hm:
 			w6f.append("haendler")
 		prog["haendler"] = {}
+		handy.runden.erase(1)  # Update 71: Handy-Runde
+		handy.req_start()
+		var hr: Dictionary = handy.runden.get(1, {})
+		if hr.is_empty():
+			w6f.append("runde")
+		else:
+			hr.n = int(hr.z) - 1
+			var hm71 := money
+			handy.on_fell(1)
+			if money <= hm71 or int(hr.s) != 1 or float(hr.p) <= 0.0:
+				w6f.append("runde-ende")
+			handy.runden.erase(1)
 		if not w6f.is_empty():
 			fails.append("welt2 %s" % str(w6f))
 	else:
