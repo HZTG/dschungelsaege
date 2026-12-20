@@ -176,10 +176,10 @@ func bass_step(step: int) -> void:
 			if randf() < 0.4:
 				ton = r + 12
 				vol = -15.0
-	if ton >= 0:
+	if ton >= 0 and spielt("ronny"):
 		_spiel(pl_bass, "kontrabass", pow(2.0, (ton - 33) / 12.0), vol)
 		arm_hit = 0.16
-	if fine and fine.visible and s in [0, 2, 3, 5, 6]:
+	if fine and fine.visible and spielt("fine") and s in [0, 2, 3, 5, 6]:
 		var iv: int = {0: 0, 2: 7, 3: 12, 5: 7, 6: 14}[s]
 		if bar % 4 == 3:
 			iv += 5 if s >= 5 else 0
@@ -330,7 +330,8 @@ func _process(delta: float) -> void:
 	ronny_arm.rotation.x = -0.9 if arm_hit > 0.08 else (-0.2 if arm_hit > 0.0 else -0.5)
 	ronny.get_child(0).position.y = absf(sin(t * PI * 1000.0 / maxf(150.0, main.juke.beat_ms))) * 0.05 if spielt else 0.0
 	bass_n.rotation.z = -0.18 + (sin(t * 3.0) * 0.04 if spielt else 0.0)
-	fine.visible = main.unlocked_zone >= FINE_ZONE
+	fine.visible = main.unlocked_zone >= FINE_ZONE and spielt("fine")
+	_buehne_tick()
 	if fine.visible:
 		for k in 2:
 			mal_hit[k] = maxf(0.0, mal_hit[k] - delta)
@@ -678,3 +679,145 @@ func _ende() -> void:
 		req_lohn.rpc_id(1, art, hits)
 	else:
 		main.notify_local("%d von %d getroffen. Fast! Probier es nochmal." % [hits, n])
+
+
+# ---------------------------------------------------------------- Update 75: Buehne (Adrian: "Band besser sortiert, einstellen wer spielt und wo")
+# Alle Musiker stehen im Halbkreis oestlich vom Lagerfeuer auf Holz-Podesten und schauen zum Feuer.
+# prog.band_reihe = Reihenfolge der Plaetze, prog.band_aus = wer Pause macht (Fritz spielt immer).
+
+const REIHE := ["fine", "bongo", "fritz", "ronny", "tiki", "quaki", "rosi"]
+const NAMEN := {"fine": "Cousine Fine (Marimba)", "bongo": "Affe Bongo (Trommeln)", "fritz": "Faultier Fritz (Gitarre)", "ronny": "Waschbär Ronny (Kontrabass)",
+	"tiki": "Tukan Tiki (Flöte)", "quaki": "Frosch Quaki (Rasseln)", "rosi": "Papagei Rosi (Gesang)"}
+const B_R := 6.6
+const B_WINKEL := 0.38  # Abstand der Plaetze im Halbkreis (rad)
+var podeste: Array = []
+var b_key := ""
+var b_off := {}  # Mitglied -> Drehung relativ zu "schaut zum Feuer" (Modelle schauen verschieden)
+
+
+func reihe() -> Array:
+	var r: Array = main.prog.get("band_reihe", [])
+	if r.size() != REIHE.size():
+		return REIHE.duplicate()
+	for k in REIHE:
+		if not k in r:
+			return REIHE.duplicate()
+	return r
+
+
+func spielt(k: String) -> bool:
+	return k == "fritz" or not k in main.prog.get("band_aus", [])
+
+
+func platz(i: int) -> Vector3:
+	var a := (i - (REIHE.size() - 1) * 0.5) * B_WINKEL
+	return main.FIRE_POS + Vector3(cos(a), 0, sin(a)) * B_R
+
+
+func _knoten(k: String) -> Node3D:
+	match k:
+		"fine":
+			return fine
+		"ronny":
+			return ronny
+		"fritz":
+			return main.sloth
+		"bongo":
+			return main.band.get("drum")
+		"tiki":
+			return main.band.get("tukan")
+		"quaki":
+			return main.band.get("frosch")
+		"rosi":
+			return main.band.get("rosi")
+	return null
+
+
+func _gesicht(n: Node3D) -> float:
+	var d: Vector3 = main.FIRE_POS - n.position
+	return atan2(-d.x, -d.z)
+
+
+func _buehne_tick() -> void:
+	var r := reihe()
+	var key := str(r) + str(main.prog.get("band_aus", [])) + str(main.unlocked_zone >= FINE_ZONE)
+	if key == b_key:
+		return
+	for k in REIHE:
+		var n := _knoten(k)
+		if n == null:
+			return  # Band noch nicht gebaut
+		if not b_off.has(k):
+			b_off[k] = wrapf(n.rotation.y - _gesicht(n), -PI, PI)
+	b_key = key
+	if podeste.is_empty():
+		for i in REIHE.size():
+			var pd := MeshInstance3D.new()
+			pd.mesh = main._cyl(0.95, 1.0, 0.16, 10)
+			pd.material_override = _holz()
+			main.add_child(pd)
+			podeste.append(pd)
+		var schild: Label3D = main._label("Fritz' Dschungel-Band", platz(3) + Vector3(2.2, 3.4, 0), main, 40)
+		schild.modulate = Color(1, 0.85, 0.4)
+		schild.visibility_range_end = 35.0
+	for i in r.size():
+		var k: String = r[i]
+		var n := _knoten(k)
+		var p := platz(i)
+		var y := n.position.y
+		n.position = Vector3(p.x, y, p.z)
+		n.rotation.y = _gesicht(n) + float(b_off[k])
+		var an: bool = spielt(k) and (k != "fine" or main.unlocked_zone >= FINE_ZONE)
+		n.visible = an
+		(podeste[i] as MeshInstance3D).position = Vector3(p.x, 0.05, p.z)
+	main.drum_p = _knoten("bongo").position
+
+
+func _holz() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.55, 0.36, 0.2)
+	m.roughness = 0.9
+	return m
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_band(k: String, was: String) -> void:
+	if not multiplayer.is_server() or not k in REIHE:
+		return
+	var r := reihe()
+	var aus: Array = main.prog.get("band_aus", [])
+	match was:
+		"an_aus":
+			if k == "fritz":
+				return
+			if k in aus:
+				aus.erase(k)
+			else:
+				aus.append(k)
+			main.prog["band_aus"] = aus
+		"links", "rechts":
+			var i := r.find(k)
+			var j := i + (-1 if was == "links" else 1)
+			if j < 0 or j >= r.size():
+				return
+			r[i] = r[j]
+			r[j] = k
+			main.prog["band_reihe"] = r
+	main.sync_prog.rpc(main.prog)
+
+
+## Buehnen-Plan im Fritz-Fenster: wer spielt, wer wo steht
+func fill_buehne(parent: Node) -> void:
+	var r := reihe()
+	main._lbl(parent, 17, Color(1, 0.9, 0.62)).text = "Bühne: von links nach rechts (vom Feuer aus gesehen). Pause = Musiker setzt aus."
+	for i in r.size():
+		var k: String = r[i]
+		var c: PanelContainer = main._card(parent, "card" if spielt(k) else "card_off")
+		var row: HBoxContainer = main._row(c)
+		var l: Label = main._lbl(row, 18, main.INK)
+		l.text = "%d.  %s" % [i + 1, NAMEN[k]] + ("   (ab Zone 4)" if k == "fine" and main.unlocked_zone < FINE_ZONE else "")
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		main._btn(row, "◀", i > 0, func(): req_band.rpc_id(1, k, "links")).custom_minimum_size = Vector2(50, 44)
+		main._btn(row, "▶", i < r.size() - 1, func(): req_band.rpc_id(1, k, "rechts")).custom_minimum_size = Vector2(50, 44)
+		var b: Button = main._btn(row, "Spielt" if spielt(k) else "Pause", k != "fritz", func(): req_band.rpc_id(1, k, "an_aus"))
+		b.custom_minimum_size = Vector2(110, 44)

@@ -4491,6 +4491,11 @@ func _interact_target() -> Array:
 	if local_player == null or not is_instance_valid(local_player):
 		return []
 	var pp := _flat(local_player.global_position)
+	if dorf and dorf.modus != "":
+		return ["dorf", "takt"]
+	var ts := int(cfg.get("tut", 0))
+	if lumi_near() and ts < TUT.size() and TUT[ts][2] == "wait":  # Update 75: Lumi wartet auf [E]
+		return ["lumi"]
 	var dt: Array = dorf.target(local_player.global_position) if dorf else []  # Update 73
 	if not dt.is_empty():
 		return dt
@@ -4553,7 +4558,7 @@ func _interact_target() -> Array:
 		return ["koenig"]
 	if pp.distance_to(_flat(RADIO_POS)) < 2.6:
 		return ["radio"]
-	if pp.distance_to(_flat(DRUM_POS)) < 2.6:
+	if pp.distance_to(_flat(drum_p)) < 2.6:
 		return ["bandpause"]
 	if pp.distance_to(_flat(AUF_POS)) < 3.0:
 		return ["auftraege"]
@@ -4579,7 +4584,10 @@ func _interact_target() -> Array:
 	it = leben.target(pp) if leben else []
 	if not it.is_empty():
 		return it
-	return freunde.target(pp) if freunde else []  # Update 63: Geschenke-Baum, Freunde rausziehen/schubsen
+	it = freunde.target(pp) if freunde else []  # Update 63: Geschenke-Baum, Freunde rausziehen/schubsen
+	if it.is_empty() and lumi_near():  # Update 75: sonst ist nichts da -> mit Lumi reden
+		return ["lumi"]
+	return it
 
 
 func _interact_prompt() -> String:
@@ -4659,6 +4667,8 @@ func _interact_prompt() -> String:
 			return waechter.prompt(t)
 		"dorf":
 			return dorf.prompt(t)
+		"lumi":
+			return "[E] Weiter" if int(cfg.get("tut", 0)) < TUT.size() and TUT[int(cfg.get("tut", 0))][2] == "wait" else "[E] Mit Lumi reden"
 		"freund":
 			return freunde.prompt(t)
 		"begegnung":
@@ -4740,6 +4750,8 @@ func _interact() -> void:
 			waechter.use(t)
 		"dorf":
 			dorf.use(t)
+		"lumi":
+			lumi_talk()
 		"freund":
 			freunde.use(t)
 		"begegnung":
@@ -8458,6 +8470,10 @@ func _apply_bindings() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		last_click_ms = Time.get_ticks_msec()
+		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and _lumi_im_blick():  # Update 75: auf Lumi klicken
+			lumi_talk()
+			get_viewport().set_input_as_handled()
+			return
 	if mobile and _mob_input(event):
 		get_viewport().set_input_as_handled()
 		return
@@ -10250,7 +10266,7 @@ func _shot() -> void:
 			prog.earned = 4.8e6
 			prog.ms = 99
 			if a == "--u41radio":
-				var mid := (RADIO_POS + DRUM_POS) * 0.5
+				var mid := (RADIO_POS + drum_p) * 0.5
 				local_player.position = mid + Vector3(3.6, 0.5, -0.6)
 				var lk := (_flat(mid) - _flat(local_player.position)).normalized()
 				local_player.yaw = atan2(-lk.x, -lk.z)
@@ -12788,15 +12804,65 @@ var tut_wings: Array = []
 var tut_crumbs: Array = []
 var tut_wait := 0.0
 var tut_shown := -1
+var tut_next: Label
+var lumi_talk_t := 0.0  # nach dem Tutorial: so lange zeigt Lumi ihre Sprechblase
+
+
+## Update 75: Lumi in der Welt ansprechen ([E] in ihrer Naehe)
+func lumi_near() -> bool:
+	return tut_fee != null and tut_fee.visible and local_player != null and _flat(tut_fee.global_position).distance_to(_flat(local_player.global_position)) < 4.5
+
+
+func _lumi_im_blick() -> bool:
+	if tut_fee == null or not tut_fee.visible or local_player == null:
+		return false
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return false
+	var to := tut_fee.global_position + Vector3(0, 0.4, 0) - cam.global_position
+	return to.length() < 14.0 and (-cam.global_basis.z).dot(to.normalized()) > 0.985
+
+
+func _tut_pop() -> void:
+	tut_ui.scale = Vector2(0.85, 0.85)
+	tut_ui.modulate = Color(1.4, 1.4, 1.2)
+	var tw := tut_ui.create_tween().set_parallel(true)
+	tw.tween_property(tut_ui, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(tut_ui, "modulate", Color.WHITE, 0.4)
+
+
+func lumi_talk() -> void:
+	var step := int(cfg.get("tut", 0))
+	if step < TUT.size():
+		if TUT[step][2] == "wait" and tut_text.visible_ratio >= 1.0:
+			tut_flags["weiter"] = true
+		else:
+			tut_text.visible_ratio = 1.0
+			_tut_pop()
+		return
+	var lines := [goal_label.text.replace("ZIEL: ", "Dein Ziel: ") if goal_label else "", finale.progress_text(),
+		"Tipp: Bäckerin Berta, Lagerfeuer-Singen und ein Duett mit Fritz geben dir mehr Schaden. Alles stapelt sich!",
+		"Tipp: Im Rucksack [Tab] kannst du Wertsachen jetzt in Mengen verkaufen.",
+		"Tipp: Domino-Kraft gibt es jetzt in der Erfinder-Werkstatt. Jede Stufe reißt mehr Bäume mit.",
+		"Du machst das super! Ich fliege hier am Lagerfeuer rum, wenn du mich brauchst."]
+	tut_text.text = _tut_bbcode(str(lines[randi() % lines.size()]))
+	tut_text.visible_characters = 0
+	tut_dots.text = ""
+	tut_next.text = ""
+	lumi_talk_t = 10.0
+	tut_ui.visible = true
+	_tut_pop()
+	play_sfx("coin", null, -10.0, 2.2)
 
 
 func _tut_build() -> void:
-	tut_ui = HBoxContainer.new()
-	tut_ui.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	tut_ui.offset_left = 18
-	tut_ui.offset_top = -280
-	tut_ui.offset_right = 660
-	tut_ui.offset_bottom = -100
+	tut_ui = HBoxContainer.new()  # Update 75 (Adrian: "Tutorial bekommt man kaum mit"): gross, unten mittig, springt auf
+	tut_ui.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	tut_ui.offset_left = -520
+	tut_ui.offset_top = -340
+	tut_ui.offset_right = 520
+	tut_ui.offset_bottom = -120
+	tut_ui.pivot_offset = Vector2(520, 220)
 	tut_ui.add_theme_constant_override("separation", 0)
 	tut_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(tut_ui)
@@ -12808,7 +12874,7 @@ func _tut_build() -> void:
 	fsb.set_border_width_all(5)
 	fsb.set_corner_radius_all(60)
 	face.add_theme_stylebox_override("panel", fsb)
-	face.custom_minimum_size = Vector2(120, 120)
+	face.custom_minimum_size = Vector2(150, 150)
 	face.size_flags_vertical = Control.SIZE_SHRINK_END
 	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var tr := TextureRect.new()
@@ -12857,14 +12923,19 @@ func _tut_build() -> void:
 	tut_text.fit_content = true
 	tut_text.scroll_active = false
 	tut_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tut_text.add_theme_font_size_override("normal_font_size", 21)
-	tut_text.add_theme_font_size_override("bold_font_size", 21)
+	tut_text.add_theme_font_size_override("normal_font_size", 24)
+	tut_text.add_theme_font_size_override("bold_font_size", 24)
 	tut_text.add_theme_color_override("default_color", INK)
 	if font_bold:
 		tut_text.add_theme_font_override("bold_font", font_bold)
 	tut_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	vb.add_child(tut_text)
-	var skip := _lbl(vb, 14, Color(0.45, 0.35, 0.25))
+	var foot := HBoxContainer.new()
+	vb.add_child(foot)
+	tut_next = _lbl(foot, 18, Color(0.2, 0.5, 0.2))
+	tut_next.add_theme_font_override("font", font_bold)
+	tut_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var skip := _lbl(foot, 14, Color(0.45, 0.35, 0.25))
 	skip.text = "[F1] Tutorial überspringen"
 	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	# die Fee in der Welt
@@ -12959,11 +13030,14 @@ func _ground_y(p: Vector3, fallback: float) -> float:
 
 func _tut_tick(delta: float) -> void:
 	var step := int(cfg.get("tut", 0))
-	if not in_game or local_player == null or step >= TUT.size():
+	if not in_game or local_player == null:
 		_tut_hide()
 		return
 	if tut_ui == null:
 		_tut_build()
+	if step >= TUT.size():
+		_lumi_idle(delta)
+		return
 	var d: Array = TUT[step]
 	tut_ui.visible = overlay_kind == ""
 	tut_fee.visible = true
@@ -12975,6 +13049,9 @@ func _tut_tick(delta: float) -> void:
 		for i in TUT.size():
 			dots += "●" if i <= step else "○"
 		tut_dots.text = dots
+		tut_next.text = "[E] bei Lumi: Weiter" if d[2] == "wait" else "Lumi zeigt dir den Weg"
+		tut_flags.erase("weiter")
+		_tut_pop()
 		play_sfx("coin", null, -10.0, 2.2)
 	if tut_text.visible_ratio < 1.0:
 		tut_text.visible_characters = tut_text.visible_characters + maxi(1, int(delta * 45.0)) if tut_text.visible_characters >= 0 else 1
@@ -13054,13 +13131,35 @@ func _tut_tick(delta: float) -> void:
 			done = wood_store > 0
 		"inv":
 			done = overlay_kind == "inventar"
-		"wait":
+		"wait":  # Update 75: wartet auf [E] bei Lumi (nach 60 s geht es von allein weiter)
 			tut_wait += delta
-			done = tut_wait > 12.0
+			done = tut_flags.get("weiter", false) or tut_wait > 60.0
 	if done:
 		cfg.tut = step + 1
 		_save_settings()
 		play_sfx("coin", null, -4.0, 1.5)
+
+
+## Nach dem Tutorial schwebt Lumi am Lagerfeuer. [E] bei ihr: Ziel oder Tipp.
+func _lumi_idle(delta: float) -> void:
+	for c in tut_crumbs:
+		c.visible = false
+	tut_fee.visible = true
+	var t := Time.get_ticks_msec() * 0.001
+	var want := FIRE_POS + Vector3(-3.5 + cos(t * 0.6) * 1.0, 2.6 + sin(t * 2.5) * 0.2, 8.0 + sin(t * 0.6) * 1.0)
+	tut_fee.global_position = tut_fee.global_position.lerp(want, 1.0 - exp(-2.0 * delta)) if tut_fee.global_position.distance_to(want) < 40.0 else want
+	var lf := Vector3(local_player.global_position.x, tut_fee.global_position.y, local_player.global_position.z)
+	if lf.distance_to(tut_fee.global_position) > 0.2:
+		tut_fee.look_at(lf, Vector3.UP)
+	var flap := sin(t * 28.0) * 0.6
+	tut_wings[0].rotation.y = -0.3 - flap
+	tut_wings[1].rotation.y = 0.3 + flap
+	lumi_talk_t -= delta
+	tut_ui.visible = lumi_talk_t > 0.0 and overlay_kind == ""
+	if tut_text.visible_ratio < 1.0 and tut_ui.visible:
+		tut_text.visible_characters += maxi(1, int(delta * 45.0))
+		if tut_text.visible_characters >= tut_text.get_total_character_count():
+			tut_text.visible_ratio = 1.0
 
 
 # ---------------------------------------------------------------- v18: Fritz & Musik
@@ -13229,8 +13328,8 @@ func _fill_fritz() -> void:
 		q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		q.custom_minimum_size = Vector2(700, 0)
 	var tabs := _row(overlay_body)
-	for i in 3:
-		var tb := _btn(tabs, ["Fritz' Lieder", "Deine Lieder", "Bibliothek"][i], true, func():
+	for i in 4:
+		var tb := _btn(tabs, ["Fritz' Lieder", "Deine Lieder", "Bibliothek", "Bühne"][i], true, func():
 			fritz_tab = i
 			if i == 2 and juke.lib_state in ["", "fehler"]:
 				juke.fetch_library()
@@ -13238,12 +13337,14 @@ func _fill_fritz() -> void:
 		tb.theme_type_variation = "TabButton"
 		tb.toggle_mode = true
 		tb.button_pressed = fritz_tab == i
-		tb.custom_minimum_size = Vector2(200, 44)
+		tb.custom_minimum_size = Vector2(170, 44)
 	var grid := GridContainer.new()
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 8)
 	match fritz_tab:
+		3:
+			dorf.fill_buehne(overlay_body)  # Update 75: wer spielt, wer wo steht
 		0:
 			overlay_body.add_child(grid)
 			for sd in juke.SONGS:
@@ -17438,6 +17539,7 @@ func _monkey_hat(head: Node3D) -> Node3D:
 
 const RADIO_POS := Vector3(5.2, 0, 256.6)
 const DRUM_POS := Vector3(5.9, 0, 261.2)
+var drum_p := DRUM_POS  # Update 75: Bongo kann auf der Buehne den Platz wechseln (dorf.gd)
 const FLAG_POS := Vector3(6.0, 0, 279.0)
 const WAPPEN_FARBEN := [Color(0.75, 0.15, 0.12), Color(0.15, 0.4, 0.75), Color(0.2, 0.55, 0.2), Color(0.85, 0.65, 0.1),
 	Color(0.45, 0.2, 0.6), Color(0.1, 0.1, 0.12), Color(0.95, 0.5, 0.15), Color(0.9, 0.88, 0.8)]
@@ -17487,9 +17589,10 @@ func _build_band() -> void:
 	_label("Radio", Vector3(0, 2.6, 0), r, 30).visibility_range_end = 25.0
 	# Affe Bongo am Trommel-Hocker, schaut zum Feuer
 	var d := Node3D.new()
-	d.position = DRUM_POS
-	d.basis = Basis.looking_at(FIRE_POS - DRUM_POS, Vector3.UP)
+	d.position = drum_p
+	d.basis = Basis.looking_at(FIRE_POS - drum_p, Vector3.UP)
 	add_child(d)
+	band.drum = d
 	var bo := MeshInstance3D.new()
 	bo.mesh = glb_mesh("res://models/band.glb", "Bongos")
 	bo.position = Vector3(0, 0, -0.55)
@@ -17566,9 +17669,11 @@ func _on_juke_note(n: int) -> void:
 
 
 func _bongo(hand: int, vol: float) -> void:
+	if dorf and not dorf.spielt("bongo"):
+		return
 	drum_hand = hand
 	drum_hit[hand] = 0.14
-	play_sfx("bongo", DRUM_POS + Vector3(0, 0.8, 0), vol, 1.0 if hand == 0 else 1.4)
+	play_sfx("bongo", drum_p + Vector3(0, 0.8, 0), vol, 1.0 if hand == 0 else 1.4)
 
 
 func _band_anim(delta: float) -> void:
@@ -17646,7 +17751,7 @@ func _build_band2() -> void:
 	for k in BAND2:
 		var n := Node3D.new()
 		n.position = FIRE_POS + BAND2[k]
-		n.position.y = DRUM_POS.y
+		n.position.y = drum_p.y
 		n.basis = Basis.looking_at(FIRE_POS - n.position, Vector3.UP)
 		add_child(n)
 		band[k] = n
@@ -17701,10 +17806,12 @@ func _band_part(parent: Node3D, g: String, pn: String, pos: Vector3) -> MeshInst
 
 
 func _band_near() -> bool:
-	return local_player != null and is_instance_valid(local_player) and local_player.global_position.distance_to(DRUM_POS) < BAND_HEAR
+	return local_player != null and is_instance_valid(local_player) and local_player.global_position.distance_to(drum_p) < BAND_HEAR
 
 
 func _band_play(k: String, snd: String, pitch: float, vol: float) -> void:
+	if dorf and not dorf.spielt({"tukan": "tiki", "frosch": "quaki"}.get(k, k)):
+		return
 	if not band_pl.has(k) or not sfx.has(snd) or float(cfg.sfx) <= 0.0:
 		return
 	var pls: Array = band_pl[k]
@@ -19646,14 +19753,18 @@ func _drum_pitch(semi: int, base: float) -> float:
 
 
 func _bongo_tone(hand: int, semi: int, vol: float) -> void:
+	if dorf and not dorf.spielt("bongo"):
+		return
 	drum_hand = hand
 	drum_hit[hand] = 0.14
-	play_sfx("bongo", DRUM_POS + Vector3(0, 0.8, 0), vol, _drum_pitch(semi, 150.0) / randf_range(0.97, 1.03))
+	play_sfx("bongo", drum_p + Vector3(0, 0.8, 0), vol, _drum_pitch(semi, 150.0) / randf_range(0.97, 1.03))
 
 
 func _perc(k: String, semi: int, vol: float) -> void:
+	if dorf and not dorf.spielt("bongo"):
+		return
 	var base := {"conga": 96.0, "holzblock": 880.0 / 4.0}
-	play_sfx(k, DRUM_POS + Vector3(0, 0.8, 0), vol, _drum_pitch(semi, base[k]) if base.has(k) else randf_range(0.95, 1.05))
+	play_sfx(k, drum_p + Vector3(0, 0.8, 0), vol, _drum_pitch(semi, base[k]) if base.has(k) else randf_range(0.95, 1.05))
 
 
 func _bongo_step(step: int) -> void:
