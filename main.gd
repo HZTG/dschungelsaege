@@ -200,10 +200,10 @@ const WEAPONS := [
 	{"name": "Bananen-Blaster", "price": 120000000000, "range": 50.0, "dmg": 12, "cd": 0.45, "zone": 15, "model": "BananenBlaster", "proj": "ProjBanane"},
 ]
 const ITEMS := {
-	"kokos": {"name": "Kokosnuss", "color": Color(0.55, 0.36, 0.2), "sell": 30, "use": "Schneller laufen (60 s)"},
-	"melone": {"name": "Melone", "color": Color(0.35, 0.8, 0.3), "sell": 50, "use": "Doppelt so stark hacken (60 s)"},
-	"banane": {"name": "Banane", "color": Color(1, 0.88, 0.2), "sell": 20, "use": "Affen lassen dich in Ruhe (90 s)"},
-	"gold": {"name": "Goldene Frucht", "color": Color(1, 0.75, 0.05), "sell": 1500, "use": "Doppeltes Geld fuers Team (60 s)"},
+	"kokos": {"name": "Kokosnuss", "color": Color(0.55, 0.36, 0.2), "sell": 12, "use": "Schneller laufen (60 s)"},
+	"melone": {"name": "Melone", "color": Color(0.35, 0.8, 0.3), "sell": 20, "use": "Doppelt so stark hacken (60 s)"},
+	"banane": {"name": "Banane", "color": Color(1, 0.88, 0.2), "sell": 8, "use": "Affen lassen dich in Ruhe (90 s)"},
+	"gold": {"name": "Goldene Frucht", "color": Color(1, 0.75, 0.05), "sell": 600, "use": "Doppeltes Geld fuers Team (30 s)"},
 	"juwel": {"name": "Tempel-Juwel", "color": Color(0.3, 0.9, 1.0), "sell": 6000, "use": ""},
 	"fisch": {"name": "Dschungel-Barsch", "color": Color(0.35, 0.6, 0.4), "sell": 60, "use": ""},
 	"kugelfisch": {"name": "Kugelfisch", "color": Color(0.95, 0.7, 0.25), "sell": 400, "use": ""},
@@ -5221,12 +5221,15 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 
 ## Domino: der fallende Baum reisst schwaechere Baeume auf seiner Fall-Linie mit um
 func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
-	if depth >= 6 or not in_game:
+	# Update 74 (Adrian: "Domino zu stark"): Domino ist jetzt eine Faehigkeit zum Aufleveln.
+	# Ohne Upgrade keine Kette; jede Stufe reisst dickere Baeume und eine Stufe laengere Kette mit.
+	var dl := u("domino")
+	if dl <= 0 or depth >= mini(dl, 6) or not in_game:
 		return
 	var tp := tree_pos(idx)
 	var a: Vector3 = tp + dir * (tree_r(idx) + 0.5)
 	var b: Vector3 = tp + dir * tree_h(idx)
-	var limit := tool_dmg() * (6.0 + 2.0 * u("domino"))
+	var limit := tool_dmg() * (1.5 + 0.75 * dl)
 	var hit := []
 	var k0 := Vector2i(floori(tp.x / CHUNK), floori(tp.z / CHUNK))
 	for dx in range(-1, 2):
@@ -5672,8 +5675,8 @@ func req_item(item: String, action: String) -> void:
 			"feuerwerk":
 				firework_fx.rpc(sender, randf() < 0.03)
 			"gold":
-				double_until = 60.0
-				_send_team(0, "%s hat eine Goldene Frucht gegessen: 60 s DOPPELTES GELD fuer alle!" % _pname(sender))
+				double_until = maxf(double_until, 30.0)  # Update 74: Fruechte brachten zu viel Geld (60 s -> 30 s)
+				_send_team(0, "%s hat eine Goldene Frucht gegessen: 30 s DOPPELTES GELD fuer alle!" % _pname(sender))
 		_tell(sender, "%s: %s" % [ITEMS[item].name, ITEMS[item].use])
 	_send_inv(sender)
 
@@ -8834,7 +8837,10 @@ func _selftest() -> void:
 		set_event("", 0.0)
 		var di := -1
 		var dj := -1
-		var lim := tool_dmg() * 6.0
+		var dom_alt := u("domino")
+		prog["upg"] = prog.get("upg", {})
+		prog.upg["domino"] = 8
+		var lim := tool_dmg() * (1.5 + 0.75 * 8)
 		for j in range(1, t_pos.size()):
 			if t_state[j] == 0 and t_zone[j] == 1 and t_hp[j] <= lim:
 				var tp := tree_pos(j)
@@ -8856,6 +8862,7 @@ func _selftest() -> void:
 			await get_tree().create_timer(2.5).timeout
 			if t_state[dj] == 0:
 				fails.append("domino")
+		prog.upg["domino"] = dom_alt
 		var jid := _spawn_random_special("juwel", me.global_position + Vector3(6, -0.5, 0))
 		var jp0: Vector3 = specials[jid].pos
 		await get_tree().create_timer(1.5).timeout
@@ -11455,7 +11462,7 @@ const UPGRADES := {
 	"tempo": [0, "Schneller Schwung", "2.5 % schneller hacken", "tool2", 10, 400.0, 2.2, 1, ["schaerfe", 2]],
 	"kritkraft": [0, "Wucht-Treffer", "Kritische Treffer +0.25x", "t_krit", 12, 1500.0, 2.0, 1, ["schaerfe", 4]],
 	"combo": [0, "Combo-Meister", "Combo geht 5 % hoeher", "tool5", 10, 5000.0, 2.1, 2, ["tempo", 2]],
-	"domino": [0, "Domino-Kraft", "Domino reisst dickere Baeume mit", "tool6", 8, 20000.0, 2.4, 2, ["combo", 2]],
+	"domino": [0, "Domino-Kraft", "Fallende Baeume reissen andere mit: jede Stufe dickere Baeume und ein Glied mehr", "tool6", 8, 2500.0, 2.6, 1, ["schaerfe", 3]],
 	"taschen": [1, "Extra-Taschen", "+2 Plaetze im Rucksack", "st_rucksack", 20, 120.0, 1.6, 1, []],
 	"doppelt": [1, "Doppel-Stamm", "+4 % Chance auf einen Extra-Stamm", "tool0", 15, 900.0, 1.9, 1, ["taschen", 2]],
 	"glueck": [1, "Gluecks-Buendel", "+1 % Chance: Stamm ist 10x wert", "t_gold", 15, 3000.0, 2.0, 1, ["doppelt", 2]],
