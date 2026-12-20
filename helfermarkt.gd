@@ -39,9 +39,10 @@ func _process(delta: float) -> void:
 	if key != bew_key:
 		bew_key = key
 		_bauen()
+	var ziel: Array = target(main.local_player.global_position) if main.local_player else []
 	for i in figs.size():
 		var f: Node3D = figs[i][0]
-		var nah: bool = main.local_player != null and main._flat(main.local_player.global_position).distance_to(main._flat(f.global_position)) < 1.9
+		var nah: bool = ziel.size() > 2 and int(ziel[2]) == i  # Update 85: der angeschaute Bewerber winkt
 		# Update 84: wer vor einem Bewerber steht, sieht ihn winken und huepfen, dann weiss man, wen [E] einstellt
 		f.position.y = absf(sin(t * (6.0 if nah else 2.2) + i)) * (0.25 if nah else 0.08)
 		f.rotation.y = (sin(t * 5.0) * 0.4 if nah else sin(t * 0.7 + i * 2.0) * 0.25) + float(figs[i][2])
@@ -212,7 +213,8 @@ func _bauen() -> void:
 	for i in bew.size():
 		var c: Dictionary = bew[i]
 		# Update 84 (Adrian: "steht nicht ordentlich"): Bewerber in einer Reihe NEBEN dem Stand statt davor
-		var p: Vector3 = o + vor * (3.4 - absf(float(i) - 1.0) * 0.5) + seite * (float(i) - 1.0) * 2.2
+		# Update 85 (Adrian: "der helfermarkt steht im weg"): weiter weg vom Stand und mehr Abstand untereinander
+		var p: Vector3 = o + vor * (5.2 - absf(float(i) - 1.0) * 0.7) + seite * (float(i) - 1.0) * 3.0
 		var root := Node3D.new()
 		main.add_child(root)
 		root.global_position = p
@@ -238,7 +240,7 @@ func _bauen() -> void:
 			l.position = Vector3(0, 1.5, 0)
 			root.add_child(l)
 	# Glocke: neue Bewerber
-	var gp: Vector3 = o + vor * 1.2 + seite * 2.6
+	var gp: Vector3 = o + vor * 0.6 + seite * 3.4
 	var g := Node3D.new()
 	main.add_child(g)
 	g.global_position = gp
@@ -249,16 +251,26 @@ func _bauen() -> void:
 	glocke = gp
 
 
+## Update 85: der Bewerber, den man ANSCHAUT, zaehlt (bis 4.5 m), nicht nur wer am naechsten steht
 func target(pos: Vector3) -> Array:
 	var best := []
-	var bd := 1.9
+	var bs := INF
+	var lp = main.local_player
+	var fw := Vector2(-sin(lp.yaw), -cos(lp.yaw)) if lp else Vector2.ZERO
 	for i in figs.size():
 		var fp: Vector3 = figs[i][0].global_position
-		var d := Vector2(fp.x - pos.x, fp.z - pos.z).length()
-		if d < bd:
-			bd = d
+		var dv := Vector2(fp.x - pos.x, fp.z - pos.z)
+		var d := dv.length()
+		if d > 4.5:
+			continue
+		var w := absf(fw.angle_to(dv)) if d > 1.2 and fw != Vector2.ZERO else 0.0
+		if w > 0.6:
+			continue
+		var sc := w * 3.0 + d
+		if sc < bs:
+			bs = sc
 			best = ["hmarkt", "bew", i]
-	if glocke != Vector3.INF and Vector2(glocke.x - pos.x, glocke.z - pos.z).length() < minf(bd, 1.8):
+	if glocke != Vector3.INF and Vector2(glocke.x - pos.x, glocke.z - pos.z).length() < 1.8 and best.is_empty():
 		best = ["hmarkt", "glocke"]
 	return best
 

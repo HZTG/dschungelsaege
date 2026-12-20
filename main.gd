@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 84  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 85  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -192,13 +192,13 @@ const TOOL_TIERS := [  # Update 84 (Adrian: "warum hab ich schon wieder so schne
 	{"name": "Laser-Saege", "cd": 0.1, "saw": true, "m": 6}, {"name": "Quanten-Saege", "cd": 0.09, "saw": true, "m": 8}, {"name": "Plasma-Saege", "cd": 0.08, "saw": true, "m": 10},
 	{"name": "Donner-Saege", "cd": 0.07, "saw": true, "m": 11}, {"name": "Sternen-Saege", "cd": 0.06, "saw": true, "m": 13}, {"name": "Ur-Klinge", "cd": 0.05, "blade": true, "m": 14},
 ]
-const WEAPONS := [
-	{"name": "Steinschleuder", "price": 25000, "range": 32.0, "dmg": 1, "cd": 0.6, "zone": 4, "model": "Schleuder", "proj": "ProjStein"},
-	{"name": "Bumerang", "price": 250000, "range": 26.0, "dmg": 2, "cd": 0.8, "zone": 6, "model": "Bumerang", "proj": "Bumerang"},
-	{"name": "Speer", "price": 2000000, "range": 22.0, "dmg": 3, "cd": 1.0, "zone": 7, "model": "Speer", "proj": "Speer"},
-	{"name": "Blasrohr", "price": 20000000, "range": 40.0, "dmg": 3, "cd": 0.35, "zone": 9, "model": "Blasrohr", "proj": "ProjPfeil"},
-	{"name": "Kokos-Kanone", "price": 1500000000, "range": 45.0, "dmg": 7, "cd": 1.3, "zone": 12, "model": "KokosKanone", "proj": "ProjKokos"},
-	{"name": "Bananen-Blaster", "price": 120000000000, "range": 50.0, "dmg": 12, "cd": 0.45, "zone": 15, "model": "BananenBlaster", "proj": "ProjBanane"},
+const WEAPONS := [  # Update 85 (Adrian: "die Waffen sind kacke ... das ist ein Holzfaeller-Spiel"): alles Holzfaeller-Werkzeug, Modelle in art/waffen2.py
+	{"name": "Wurfbeil", "price": 25000, "range": 30.0, "dmg": 1, "cd": 0.6, "zone": 4, "model": "Wurfbeil", "proj": "ProjBeil", "dreh": true},
+	{"name": "Flößerhaken", "price": 250000, "range": 26.0, "dmg": 2, "cd": 0.8, "zone": 6, "model": "Floesserhaken", "proj": "ProjHaken"},
+	{"name": "Keil-Armbrust", "price": 2000000, "range": 34.0, "dmg": 3, "cd": 0.9, "zone": 7, "model": "KeilArmbrust", "proj": "ProjKeil"},
+	{"name": "Harz-Spritze", "price": 20000000, "range": 28.0, "dmg": 3, "cd": 0.35, "zone": 9, "model": "HarzSpritze", "proj": "ProjHarz", "kleb": true},
+	{"name": "Stamm-Kanone", "price": 1500000000, "range": 45.0, "dmg": 7, "cd": 1.3, "zone": 12, "model": "StammKanone", "proj": "ProjStamm", "dreh": true},
+	{"name": "Sägen-Werfer", "price": 120000000000, "range": 50.0, "dmg": 12, "cd": 0.45, "zone": 15, "model": "SaegenWerfer", "proj": "ProjSaege", "zurueck": true},
 ]
 const ITEMS := {
 	"kokos": {"name": "Kokosnuss", "color": Color(0.55, 0.36, 0.2), "sell": 12, "use": "Schneller laufen (60 s)"},
@@ -323,6 +323,7 @@ var double_until := 0.0     # Restsekunden "doppeltes Geld"
 var stats := {}             # Name -> {holz, baeume, boss}
 # Pro Spieler
 var carry := {}             # peer -> Anzahl Staemme
+var carry_z := {}           # peer -> PackedByteArray Zonen der ersten 5 Staemme (Update 85)
 var carry_val := {}         # peer -> Wert im Rucksack
 var inv := {}               # peer -> {item: Anzahl} (nur Host)
 var my_inv := {}
@@ -672,6 +673,34 @@ func fmt(n: float) -> String:
 
 
 ## Update 84: Modell-Nummer einer Werkzeug-Stufe (Reihenfolge der Stufen != Reihenfolge der Modelle)
+var _schwert_mesh: ArrayMesh
+## Update 85: das Schwert aus dem Stein in der Hand (gegen Affen), gleiche Haltung wie die Sammler-Aexte
+func schwert_mesh() -> ArrayMesh:
+	if _schwert_mesh:
+		return _schwert_mesh
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.85, 0.9, 1.0)
+	steel.metallic = 1.0
+	steel.roughness = 0.2
+	steel.emission_enabled = true
+	steel.emission = Color(0.25, 0.35, 0.6)
+	var gold := _mat(Color(1, 0.8, 0.25))
+	var leder := _mat(Color(0.35, 0.2, 0.1))
+	_schwert_mesh = ArrayMesh.new()
+	for d in [[Vector3(0, 0.64, 0), Vector3(0.03, 0.84, 0.11), Vector3.ZERO, steel],
+			[Vector3(0, 1.06, 0), Vector3(0.03, 0.08, 0.08), Vector3(PI / 4, 0, 0), steel],
+			[Vector3(0, 0.2, 0), Vector3(0.07, 0.05, 0.36), Vector3.ZERO, gold],
+			[Vector3(0, 0.03, 0), Vector3(0.05, 0.3, 0.05), Vector3.ZERO, leder],
+			[Vector3(0, -0.14, 0), Vector3(0.08, 0.08, 0.08), Vector3(0, PI / 4, 0), gold]]:
+		var bm := BoxMesh.new()
+		bm.size = d[1]
+		var st := SurfaceTool.new()
+		st.append_from(bm, 0, Transform3D(Basis.from_euler(d[2]), d[0]))
+		st.commit(_schwert_mesh)
+		_schwert_mesh.surface_set_material(_schwert_mesh.get_surface_count() - 1, d[3])
+	return _schwert_mesh
+
+
 func tool_m(t: int) -> int:
 	return int(TOOL_TIERS[clampi(t, 0, TOOL_TIERS.size() - 1)].get("m", t))
 
@@ -1418,6 +1447,8 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 							_detail_tex(sm)
 		root.free()
 		_glb_cache[path] = d
+	if path == "res://models/werkzeug.glb" and not _glb_cache[path].has(node_name):
+		return glb_mesh("res://models/waffen2.glb", node_name)  # Update 85: Holzfaeller-Waffen liegen in art/waffen2.py
 	return _glb_cache[path][node_name]
 
 
@@ -4466,6 +4497,8 @@ func _update_goal() -> void:
 			"Tipp: Suedlich vom Camp steht die Gluecks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Huetchen, Hoch oder Tief.",
 			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
+			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
+			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!",
 			"Tipp: Mit [B] bauen: zeig auf eine Plattform oder Wand, dann baust du oben drauf weiter. Treppen und Leitern führen hoch.",
 			"Tipp: Bau dir ein Zelt und drück [E]: dann ist es DEIN Zelt. Hängematte und Nickerchen geben mehr Schaden.",
@@ -5104,11 +5137,13 @@ func _on_peer_connected(id: int) -> void:
 	var ids := PackedInt32Array()
 	var pos := PackedVector3Array()
 	var types := PackedStringArray()
+	var zs := PackedByteArray()
 	for did in drops:
 		ids.append(did)
 		pos.append(drops[did].node.position)
 		types.append(drops[did].type)
-	sync_drops.rpc_id(id, ids, pos, types)
+		zs.append(clampi(int(drop_zone.get(did, 0)), 0, 255))
+	sync_drops.rpc_id(id, ids, pos, types, zs)
 	sync_carry.rpc_id(id, carry, carry_val)
 	sync_time.rpc_id(id, day_time)
 	sync_stats.rpc_id(id, stats)
@@ -5555,17 +5590,17 @@ func _server_spawn_drop(pos: Vector3, type: String, val: float, zone := 0) -> vo
 		remove_drop.rpc(old)
 	drop_val[id] = val
 	drop_zone[id] = zone
-	spawn_drop.rpc(id, pos, type)
+	spawn_drop.rpc(id, pos, type, zone)
 
 
 @rpc("authority", "call_local", "reliable")
-func spawn_drop(id: int, pos: Vector3, type: String) -> void:
+func spawn_drop(id: int, pos: Vector3, type: String, z := 0) -> void:
 	if drops.has(id) or not (type == "holz" or ITEMS.has(type)):
 		return
 	var mi := MeshInstance3D.new()
 	if type == "holz":
 		mi.mesh = log_mesh
-		mi.material_override = log_mat
+		mi.material_override = log_mat_z(z if z > 0 else unlocked_zone)
 		mi.rotation = Vector3(PI / 2, randf() * TAU, 0)
 		if world_event == "goldregen":  # Update 51: Goldregen-Staemme glaenzen golden
 			mi.material_override = _goldlog_mat()
@@ -5620,10 +5655,10 @@ func remove_drop(id: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func sync_drops(ids: PackedInt32Array, pos: PackedVector3Array, types: PackedStringArray) -> void:
+func sync_drops(ids: PackedInt32Array, pos: PackedVector3Array, types: PackedStringArray, zs := PackedByteArray()) -> void:
 	drops_quiet = true
 	for i in mini(ids.size(), mini(pos.size(), types.size())):
-		spawn_drop(ids[i], pos[i], types[i])
+		spawn_drop(ids[i], pos[i], types[i], zs[i] if i < zs.size() else 0)
 	drops_quiet = false
 
 
@@ -5634,9 +5669,10 @@ func sync_carry(c: Dictionary, v: Dictionary) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func set_carry(peer: int, n: int, v: float) -> void:
+func set_carry(peer: int, n: int, v: float, zs := PackedByteArray()) -> void:
 	carry[peer] = n
 	carry_val[peer] = v
+	carry_z[peer] = zs  # Update 85: Zone jedes Stamms auf dem Ruecken (Farbe)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -6292,6 +6328,8 @@ func _physics_process(delta: float) -> void:
 func req_hit_monkey(i: int, weapon: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= monkeys.size() or weapon >= weapon_level:
 		return
+	if weapon == -2 and not prog.get("excal", false):  # Update 85: Schwert nur, wenn es aus dem Stein gezogen ist
+		weapon = -1
 	var sender := _sender()
 	var p := _player(sender)
 	var m: Dictionary = monkeys[i]
@@ -6303,7 +6341,7 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 	if _flat(p.global_position).distance_to(m.pos) > reach or now - int(last_shot.get(sender, 0)) < cd * 1000.0:
 		return
 	last_shot[sender] = now
-	m.hp -= 1 if weapon < 0 else int(WEAPONS[weapon].dmg) + zw_lvl("klinge")
+	m.hp -= (3 if weapon == -2 else 1) if weapon < 0 else int(WEAPONS[weapon].dmg) + zw_lvl("klinge")
 	if m.hold:
 		m.hold = false
 		_server_spawn_drop(m.pos + Vector3(0, 0, 1), "holz", m.stolen, m.get("stolen_zone", 0))
@@ -6340,14 +6378,16 @@ func show_shot(from: Vector3, to: Vector3, weapon: int) -> void:
 	mi.position = from
 	if from.distance_to(to) > 0.1 and absf((to - from).normalized().y) < 0.99:
 		mi.look_at_from_position(from, to, Vector3.UP)
-		if WEAPONS[weapon].proj == "Speer":
-			mi.rotate_object_local(Vector3.RIGHT, -PI / 2)  # Speer-Spitze zeigt nach vorne
+		if WEAPONS[weapon].proj == "ProjHaken":
+			mi.rotate_object_local(Vector3.RIGHT, -PI / 2)  # Haken-Spitze zeigt nach vorne
 	var t := clampf(from.distance_to(to) / 40.0, 0.05, 0.6)
 	var tw := create_tween()
 	tw.tween_property(mi, "position", to, t)
-	if WEAPONS[weapon].proj == "Bumerang":  # dreht sich und fliegt zurueck
+	if WEAPONS[weapon].get("zurueck", false):  # Saegeblatt dreht sich und fliegt zurueck
 		create_tween().tween_property(mi, "rotation:y", mi.rotation.y + TAU * 4.0, t * 2.0)
 		tw.tween_property(mi, "position", from, t)
+	elif WEAPONS[weapon].get("dreh", false):  # Beil und Stamm ueberschlagen sich im Flug
+		create_tween().tween_property(mi, "rotation:x", mi.rotation.x - TAU * 3.0, t)
 	tw.tween_callback(mi.queue_free)
 
 
@@ -7321,7 +7361,10 @@ func _set_carry_list(peer: int, lst: Array) -> void:
 	var v := 0.0
 	for l in lst:
 		v += float(l[1])
-	set_carry.rpc(peer, lst.size(), v)
+	var zs := PackedByteArray()
+	for l in lst.slice(0, 5):
+		zs.append(clampi(int(l[0]), 0, 255))
+	set_carry.rpc(peer, lst.size(), v, zs)
 
 
 # --- Fabrik bauen (Optik)
@@ -10495,6 +10538,11 @@ func _shot() -> void:
 		notify_local("Freund hat 12 Stämme verkauft: +340 Geld")
 		notify_local("Ein Affe klaut Holz am Lager!")
 		notify_local("Neues Werkzeug: Eisenaxt")
+	if "--u85logs" in args and local_player:  # Update 85: Staemme in Zonenfarben
+		var zl := [1, 3, 5, 7, 12, 18, 24]
+		for k in zl.size():
+			spawn_drop(900000 + k, local_player.global_position + Vector3(-3.0 + k, 0.3, -3.0), "holz", zl[k])
+		set_carry(local_player.peer_id, 5, 100.0, PackedByteArray([3, 7, 12, 18, 24]))
 	if "--u81" in args:  # Update 81: Upgrade-Banner + Glueckskarten
 		gh.upg_moment("schaerfe", 5)
 		if "--u81karten" in args:
@@ -11055,6 +11103,20 @@ func _event_visuals() -> void:
 
 
 var _glm: StandardMaterial3D
+
+
+## Update 85: Stamm-Material in der Rindenfarbe seiner Zone (Schnittflaechen mit Jahresringen)
+var _log_mats := {}
+func log_mat_z(z: int) -> Material:
+	z = clampi(z, 0, ZONES.size() - 1)
+	if not _log_mats.has(z):
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/stamm.gdshader")
+		var b: Color = ZONES[maxi(z, 1)].bark
+		m.set_shader_parameter("bark", b)
+		m.set_shader_parameter("holz", Color(0.88, 0.7, 0.46).lerp(b.lightened(0.45), 0.2))
+		_log_mats[z] = m
+	return _log_mats[z]
 
 
 func _goldlog_mat() -> StandardMaterial3D:

@@ -55,6 +55,8 @@ var hammer_t := 0.0           # > 0: Hammerschlag laeuft
 var sammel: MeshInstance3D    # Update 60: Sammler-Axt in der Hand (Axt-Sammlung)
 var vsammel: MeshInstance3D
 var shown_sammel := -2
+var schwert_t := 0.0  # Update 85: solange > 0 haelt man das Schwert aus dem Stein (Affe im Visier)
+const SCHWERT_ID := 9999
 var walk_t := 0.0
 var squash_t := 0.0
 var push := Vector3.ZERO  # Update 61: Wurzelwelle vom Mega-Baum schubst weg
@@ -493,10 +495,13 @@ func _update_visuals(delta: float) -> void:
 				view_tools[i].visible = tools[i].visible
 	var bm: bool = is_local() and main.build_mode
 	var sid: int = main.aexte.eq_of(player_name) if main.aexte else -1
+	schwert_t = maxf(0.0, schwert_t - delta)
+	if schwert_t > 0.0:
+		sid = SCHWERT_ID
 	if sid != shown_sammel or (sid >= 0 and sammel.visible == bm):
 		shown_sammel = sid
 		if sid >= 0:
-			sammel.mesh = main.aexte.mesh(sid)
+			sammel.mesh = main.schwert_mesh() if sid == SCHWERT_ID else main.aexte.mesh(sid)
 			if vsammel:
 				vsammel.mesh = sammel.mesh
 		sammel.visible = sid >= 0 and not bm
@@ -615,8 +620,13 @@ func _update_visuals(delta: float) -> void:
 		arm_l.rotation.x = PI
 		arm_r.rotation.x = PI
 	var n: int = main.carry.get(peer_id, 0)
+	var zs: PackedByteArray = main.carry_z.get(peer_id, PackedByteArray())
 	for i in back_logs.size():
 		back_logs[i].visible = i < n
+		if i < n:  # Update 85: jeder Stamm in der Farbe seines Baums
+			var mat: Material = main.log_mat_z(zs[i] if i < zs.size() and zs[i] > 0 else main.unlocked_zone)
+			if back_logs[i].material_override != mat:
+				back_logs[i].material_override = mat
 	var sy := 0.3 if squash_t > 0.0 else 1.0
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
 
@@ -844,10 +854,15 @@ func _local_chop(delta: float) -> void:
 		return
 	elif c.has_meta("monkey_index"):
 		_hide_weak()
-		main.aim_text = "Affe! Draufhauen!" + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
+		main.aim_text = ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
 		if chopping and chop_timer <= 0.0 and hit.position.distance_to(global_position) < 6.0:
 			chop_timer = main.tool_cd()
-			main.req_hit_monkey.rpc_id(1, c.get_meta("monkey_index"), -1)
+			var excal: bool = main.prog.get("excal", false)
+			main.req_hit_monkey.rpc_id(1, c.get_meta("monkey_index"), -2 if excal else -1)
+			if excal:  # Update 85: das Schwert aus dem Stein haut Affen dreifach
+				main.hit_fx(hit.position, true, 1.2, Color(1, 0.85, 0.35))
+		if main.prog.get("excal", false):
+			schwert_t = 1.5
 		return
 	if info.is_empty() or not info.alive:
 		_hide_weak()
@@ -959,7 +974,7 @@ func _hide_weak() -> void:
 		weak.visible = false
 
 
-## Rechtsklick: Steinschleuder oder Speer auf Affen
+## Rechtsklick: Holzfaeller-Waffe (Wurfbeil, Floesserhaken ...) auf Affen
 func _local_shoot(delta: float) -> void:
 	shoot_timer -= delta
 	var w: int = main.weapon_level - 1  # beste gekaufte Waffe
