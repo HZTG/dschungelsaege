@@ -629,7 +629,7 @@ func _update_visuals(delta: float) -> void:
 	for i in back_logs.size():
 		back_logs[i].visible = i < n
 		if i < n:  # Update 85: jeder Stamm in der Farbe seines Baums
-			var mat: Material = main.log_mat_z(zs[i] if i < zs.size() and zs[i] > 0 else main.unlocked_zone)
+			var mat: Material = main.guete.mat(zs[i] if i < zs.size() and zs[i] > 0 else main.unlocked_zone, main.guete.q_von(peer_id, i))  # Update 121: Güte
 			if back_logs[i].material_override != mat:
 				back_logs[i].material_override = mat
 	var sy := 0.3 if squash_t > 0.0 else 1.0
@@ -897,7 +897,7 @@ func _local_chop(delta: float) -> void:
 		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
 		var c0: Object = hit.get("collider")
-		chopping = _playing() and squash_t <= 0.0 and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index"))
+		chopping = _playing() and squash_t <= 0.0 and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id"))
 	main.aim_text = ""
 	main.aim_info = {}
 	if hit.is_empty() or not is_instance_valid(hit.collider):
@@ -919,6 +919,9 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("stein_id") and main.wz2:  # Update 86: Steinbaum (nur mit Spitzhacke)
 		key = "z%d" % c.get_meta("stein_id")
 		info = main.wz2.info(c.get_meta("stein_id"))
+	elif c.has_meta("forst_id") and main.forst:  # Update 121: Baum im eigenen Forst
+		key = "f%d" % c.get_meta("forst_id")
+		info = main.forst.info(c.get_meta("forst_id"))
 	elif c.has_meta("skel_id"):
 		_hide_weak()
 		main.aim_text = "Untoter Zwerg! Draufhauen!"
@@ -979,7 +982,7 @@ func _local_chop(delta: float) -> void:
 			return
 		var crit: bool = hit.position.distance_to(weak_pos) < (0.45 if key.begins_with("t") else 0.8) * (2.2 if main.has_buff("joint") else 1.0)
 		# v33: Klick genau im Takt (kurz nachdem die Axt wieder bereit ist) = perfekter Schlag
-		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and key.begins_with("t")
+		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and (key.begins_with("t") or key.begins_with("f"))
 		perfect_n = perfect_n + 1 if perfect else 0
 		var dmg: float = main.tool_dmg() * (1.0 + 0.05 * main.ps(peer_id, "kraft") + 0.01 * main.role_lvl(peer_id, "faeller")) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (3.0 if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
 		main.hit_fx(hit.position, crit, dmg, info.color, perfect_n if perfect else 0)
@@ -992,6 +995,8 @@ func _local_chop(delta: float) -> void:
 			main.req_mine.rpc_id(1, int(key.substr(1)), crit)
 		elif key.begins_with("z"):
 			main.wz2.req_hack.rpc_id(1, int(key.substr(1)), crit)
+		elif key.begins_with("f"):  # Update 121
+			main.forst.req_hack.rpc_id(1, int(key.substr(1)), crit, perfect)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
 		_place_weak(info)
