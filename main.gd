@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 101  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 102  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -291,6 +291,7 @@ var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zer
 var foerder: Node  # Update 93: foerder.gd (Fließbänder, Einwurf-Trichter, Lagerhalle, Helfer-Schubkarren)
 var hschule: Node  # Update 97: helferschule.gd (Übungsplatz, Helfer-Ränge)
 var tbaum: Node  # Update 100: talentbaum.gd (echter Talent-Baum neben dem Ur-Altar)
+var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
 var stationen: Node  # Update 95: stationen.gd (Stationen einzeln ausbauen, Upgrade-Bretter mit Plaketten)
 var holz2: Node  # Update 92: holz2.gd (Staemme kicken, Wackel-Turm, Riesenstaemme, Namen ritzen, Schubkarre)
@@ -1107,6 +1108,10 @@ func _build_world() -> void:
 	tbaum.name = "TalentBaum"
 	tbaum.main = self
 	add_child(tbaum)
+	meinbaum = preload("res://meinbaum.gd").new()
+	meinbaum.name = "MeinBaum"
+	meinbaum.main = self
+	add_child(meinbaum)
 	juwelen = preload("res://juwelen.gd").new()
 	juwelen.name = "Juwelen"
 	juwelen.main = self
@@ -1202,6 +1207,7 @@ func _build_world() -> void:
 	stationen.bauen()
 	hschule.bauen()
 	tbaum.bauen()
+	meinbaum.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -4698,7 +4704,7 @@ func _update_goal() -> void:
 		tip = "Tipp: Kauf das Fabrik-Gelände! Der Weg nach Osten führt hin."
 	elif wood_store == 0 and pieces.is_empty() and unlocked_zone >= 2:
 		tip = "Tipp: Leg Holz in die Holzlager und bau mit [B] eure Basis!"
-	elif unlocked_zone >= PRESTIGE_ZONE and blades_now() >= 3:
+	elif won and blades_now() >= 3:
 		tip = "Tipp: Am Ur-Altar gibt's %d goldene Sägeblätter für eine neue Saison." % blades_now()
 	else:  # Update 51: wechselnde Tipps, auch zu den neuen Sachen
 		var tips := ["Tipp: Auf den leuchtenden Punkt am Stamm hauen = KRITISCH x3!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
@@ -4728,6 +4734,8 @@ func _update_goal() -> void:
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
+			"Tipp: Neben dem Talent-Baum hat jeder Spieler seinen eigenen Baum. Jedes Upgrade, das du kaufst, lässt dort einen Kristall wachsen (Kompass: Mein Baum).",
+			"Tipp: Eine neue Saison mit goldenen Sägeblättern gibt es erst, wenn ihr den Mega-Baum gefällt habt.",
 			"Tipp: Drück [K]: du hebst die Axt vor die Augen und kannst die Runen-Steine in andere Fassungen ziehen.",
 			"Tipp: Ein Upgrade hängt erst, wenn seine Station genug Sterne hat. Sterne gibt es am Namensschild in der Baumeister-Hütte.",
 			"Tipp: Helfer mit Erfahrung kannst du in die Helfer-Schule tragen. Im Seil-Ring absetzen: Training zum nächsten Rang!",
@@ -8417,8 +8425,8 @@ func req_talent(k: String) -> void:
 func req_prestige() -> void:
 	if not multiplayer.is_server():
 		return
-	if unlocked_zone < PRESTIGE_ZONE and not won:
-		_tell(_sender(), "Neue Saison erst ab Zone %d." % PRESTIGE_ZONE)
+	if not won:  # Update 102 (Adrian: "prestige erst wenn man das ende erreicht"): erst nach dem Mega-Baum
+		_tell(_sender(), "Neue Saison gibt es erst, wenn ihr den Mega-Baum gefällt habt.")
 		return
 	var got := blades_now()
 	if got <= 0:
@@ -8430,6 +8438,7 @@ func req_prestige() -> void:
 	tracked_money = money
 	season_earned = 0.0
 	prog.upg = {}
+	prog.upg_von = {}  # Update 102: die Kristalle wachsen in der neuen Saison neu
 	tool_level = 0
 	bag_level = 0
 	mill_level = 0
@@ -8604,7 +8613,7 @@ func _altar_tick(delta: float) -> void:
 	if not is_instance_valid(st) or local_player.global_position.distance_to(st.global_position) > 60.0:
 		return
 	var t := Time.get_ticks_msec() * 0.001
-	var ready := blades_now() > 0 and (unlocked_zone >= PRESTIGE_ZONE or won)
+	var ready := blades_now() > 0 and won
 	var blade: Node3D = altar_fx.blade
 	blade.rotate_z(-delta * (2.4 if ready else 0.6))
 	blade.position.y = 3.7 + sin(t * 1.3) * 0.15
@@ -8685,7 +8694,7 @@ func _fill_altar() -> void:
 		c.add_child(v)
 		_lbl(v, 20, Color(0.15, 0.45, 0.15) if side == 0 else Color(0.6, 0.15, 0.1)).text = "Bleibt für immer" if side == 0 else "Fängt neu an"
 		_lbl(v, 16, Color(0.3, 0.2, 0.1)).text = "Basis, Truhe, Trophäen,\nTalente und alle Sägeblätter" if side == 0 else "Geld, Werkzeuge, Zonen,\nHelfer und Maschinen"
-	var can := (unlocked_zone >= PRESTIGE_ZONE or won) and now > 0
+	var can := won and now > 0
 	var r := _row(overlay_body)
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	var confirm := prestige_confirm > Time.get_ticks_msec()
@@ -8704,7 +8713,7 @@ func _fill_altar() -> void:
 		tw.tween_property(b, "scale", Vector2(1.04, 1.04), 0.5).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(b, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_SINE)
 	else:
-		_lbl(overlay_body, 16, Color(1, 0.85, 0.6)).text = "Neue Saison ab Zone %d möglich (oder nach dem Mega-Baum)." % PRESTIGE_ZONE if not (unlocked_zone >= PRESTIGE_ZONE or won) else "Verdien erst etwas Geld in dieser Saison."
+		_lbl(overlay_body, 16, Color(1, 0.85, 0.6)).text = "Neue Saison gibt es erst, wenn ihr den Mega-Baum gefällt habt." if not won else "Verdien erst etwas Geld in dieser Saison."
 
 
 ## Talentbaum als echter Baum: Stamm unten, drei Aeste, runde Knoten mit Icons und Fortschrittsring
@@ -9524,14 +9533,26 @@ func _selftest() -> void:
 		var wood_before := wood_store
 		season_earned = 5e6
 		unlocked_zone = PRESTIGE_ZONE
+		won = false  # Update 102: ohne Mega-Baum keine neue Saison
+		var saison_vor := season
+		req_prestige()
+		if season != saison_vor:
+			fails.append("prestige-ohne-megabaum")
+		meinbaum.gekauft("Testbaum", "schaerfe")
+		meinbaum.gekauft("Testbaum", "schaerfe")
+		meinbaum.gekauft("Testbaum", "taschen")
+		var sm: Array = meinbaum.summe("Testbaum")
+		if sm[0] != 2 or sm[1] != 1:
+			fails.append("meinbaum %s" % str(sm))
+		won = true
 		req_prestige()
 		var standing := 0
 		for st in t_state:
 			standing += 1 if st != 1 else 0  # 2 = Lichtung (Vulkan, Koenig, Halle...) zaehlt als nicht gefaellt
-		if blades != 10 or unlocked_zone != 1 or tool_level != 0 or pieces.size() != 1 or wood_store != wood_before or standing != t_pos.size() or fab_lvl[0] != 0:
+		if blades != 35 or unlocked_zone != 1 or tool_level != 0 or pieces.size() != 1 or wood_store != wood_before or standing != t_pos.size() or fab_lvl[0] != 0:
 			fails.append("prestige b=%d z=%d" % [blades, unlocked_zone])
 		req_talent("axt")
-		if tal("axt") != 1 or talent_points() != 9 or absf(tool_dmg() - 12.0) > 0.01:
+		if tal("axt") != 1 or talent_points() != 34 or absf(tool_dmg() - 12.0) > 0.01:
 			fails.append("talent")
 		tbaum.auffrischen()
 		if tbaum.knoten.size() != 9 or str(tbaum.knoten.axt.frucht.get_meta("art", "")) != "frucht" or str(tbaum.knoten.krit.frucht.get_meta("art", "")) != "knospe":
@@ -10275,6 +10296,25 @@ func _shot() -> void:
 			tbaum.auffrischen()
 			_pose(tb.global_transform * Vector3(1.2, 0.5, -9.0), tb.global_transform * Vector3(0, 3.0, 0), 0.12)])
 		shot_posen.append(["nah", func(): _pose(tb.global_transform * Vector3(-0.8, 0.5, -3.4), tb.global_transform * tbaum.KNOTEN.axt, 0.25)])
+	if "--u102" in args and local_player and meinbaum:  # Update 102: Kontrollbild eigene Upgrade-Bäume
+		shot_posen.append(["hain", func():
+			var nm: String = str(local_player.player_name)
+			prog.upg_von = {nm: {"schaerfe": 12, "tempo": 4, "taschen": 9, "preis": 20, "magnetplus": 3}, "Freund": {"schaerfe": 3, "preis": 2}}
+			await get_tree().create_timer(0.8).timeout
+			var b0: Node3D = meinbaum.baeume[0].node
+			_pose(b0.global_transform * Vector3(1.5, 0.5, -6.0), b0.global_transform * Vector3(0, 2.5, 0), 0.12)])
+		shot_posen.append(["ast", func():
+			var a0: Node3D = meinbaum.baeume[0].aeste[2]
+			_pose(a0.global_position + (a0.global_position - meinbaum.baeume[0].node.global_position).normalized() * 2.0 - Vector3(0, 1.6, 0), a0.global_position, -0.1)])
+		shot_posen.append(["hain2", func():
+			var b0: Node3D = meinbaum.baeume[0].node
+			_pose(b0.global_transform * Vector3(0.5, 0.5, -4.2), b0.global_transform * Vector3(0, 2.6, 0), 0.3)])
+	if "--u102check" in args and meinbaum:
+		await get_tree().create_timer(7.8).timeout
+		for z in meinbaum.pruef():
+			print("U102CHECK ", z.get_path(), " ", z.global_position)
+		for t in meinbaum.baeume:
+			print("U102CHECK platz ", t.node.global_position, " ", t.name, " | ", t.schild.text.replace("\n", " "), " sig=", meinbaum.sig.length())
 	if "--u101" in args and local_player and juwelen:  # Update 101: Kontrollbilder Juwelen umstecken
 		shot_posen.append(["juwel", func():
 			prog.rune = {"blitz": 2, "gier": 1, "wind": 3, "schatz": 1}
@@ -12711,6 +12751,9 @@ func req_upg(k: String) -> void:
 	if not prog.has("upg"):
 		prog.upg = {}
 	prog.upg[k] = u(k) + 1
+	if meinbaum:
+		meinbaum.gekauft(_pname(_sender()), k)  # Update 102: dein Baum bekommt einen Kristall
+		sync_prog.rpc(prog)
 	buy_fx.rpc("upg")
 	_send_team(0, "%s: %s Stufe %d" % [_pname(_sender()), UPGRADES[k][1], u(k)])
 	gh.upg_moment.rpc(k, u(k))  # Update 81: grosser Moment mit Vorher -> Nachher
@@ -14054,7 +14097,7 @@ const TUT := [
 	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Wenn die Band spielt, leuchtet vorne an der Bühne ein Platz: draufstellen, [E] und mit [Linksklick] mitspielen!", "", "wait"],
 	["Das Camp hat vier Viertel mit Holztoren: Wohnviertel, Handelsplatz, Handwerker-Gasse und Spielwiese.  Im Wohnviertel steht dein Kleiderschrank.  Drück dort [E]: Hut, Handschuhe, Tattoo, Gangart und Bart, du siehst dich dabei von vorn.  Später hängen an der Werkzeug-Wand bei der Schmiede die Spitzhacke und die Zwei-Mann-Säge.", "", "wait"],
 	["Beim Holzlager steht am Karren-Stand deine Schubkarre: [E] und schieben, Stämme hüpfen von selbst rein, an der Mühle auskippen.  Neben der Mühle wackelt der Turm: jeder Stamm drauf gibt mehr Geld, aber er kann umkippen!  Und mit [E] an einem Baum ritzt du deinen Namen in die Rinde.", "", "wait"],
-	["Alle Upgrades gibt es in der Baumeister-Hütte (Kompass: Baumeister).  Für jede Station steht dort ein Modelltisch mit einer kleinen Nachbildung.  Schau eine Plakette vorne am Tisch an: daneben erscheint, was sie kann und was sie kostet.  [E] kauft.  Am Namensschild baust du die Station aus: mehr Sterne, höhere Upgrades, und draußen wächst die echte Station mit.", "", "wait"],
+	["Alle Upgrades gibt es in der Baumeister-Hütte (Kompass: Baumeister).  Für jede Station steht dort ein Modelltisch mit einer kleinen Nachbildung.  Schau eine Plakette vorne am Tisch an: daneben erscheint, was sie kann und was sie kostet.  [E] kauft.  Am Namensschild baust du die Station aus: mehr Sterne, höhere Upgrades, und draußen wächst die echte Station mit.  Jedes Upgrade lässt an deinem eigenen Baum (Kompass: Mein Baum) einen Kristall wachsen.", "", "wait"],
 	["Später baust du mit [B] Fließbänder: vom Waldweg zur Mühle oder zur Lagerhalle.  Vorne kommt ein Einwurf-Trichter dran.  Rucksack oder Schubkarre reinkippen, dann fahren die Stämme von allein.  Deine Helfer nutzen die Trichter auch!", "", "wait"],
 	["Bauen mit [B]: Du hast den Hammer in der Hand.  Zeig auf eine Plattform oder Wand, dann baust du oben weiter.  Bau dir ein eigenes Zelt und drück dort [E]!", "", "wait"],
 	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
@@ -16467,6 +16510,9 @@ func _draw_compass() -> void:
 		marks.clear()
 	if me.x < CAVE_X - 200.0 and _flat(me).distance_to(_flat(station_pos.erfinder)) < 140.0:
 		marks.append([station_pos.erfinder, "Baumeister", Color(0.95, 0.8, 0.5)])  # Update 99: Upgrades gibt es in der Baumeister-Hütte
+	var mb = meinbaum.mein_pos() if meinbaum else null
+	if me.x < CAVE_X - 200.0 and mb != null and _flat(me).distance_to(_flat(mb)) < 140.0:
+		marks.append([mb, "Mein Baum", Color(0.6, 0.95, 1.0)])  # Update 102
 	if me.x < CAVE_X - 200.0 and tbaum and tbaum.node and _flat(me).distance_to(_flat(tbaum.node.global_position)) < 140.0:
 		marks.append([tbaum.node.global_position, "Talent-Baum", Color(1.0, 0.75, 0.2)])  # Update 101 (Adrian: "wo ist der baum")
 	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < CAVE_X - 200.0:

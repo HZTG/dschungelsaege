@@ -73,5 +73,11 @@ t = [box((0.14, 0.14, 1.2), (-0.7, 0, 0.6), WD, 0.01), box((0.14, 0.14, 1.2), (0
      box((1.8, 0.1, 0.5), (0, 0.04, 1.05), BARK2, 0.02), box((1.6, 0.04, 0.38), (0, 0.1, 1.05), PAPER, 0.01)]
 out.append(join(t, "TalentSchild"))
 
+# ---- Update 102: Kristall-Büschel für die eigenen Upgrade-Bäume (Farbe setzt das Spiel), Spitze zeigt +Z (Godot +Y)
+KR = mat("Kristall", (0.9, 0.95, 1.0), 0.1, 0.15)
+c = [cyl(0.09, 0.3, (0, 0, 0.15), KR, 6, r2=0.0), cyl(0.09, 0.08, (0, 0, -0.04), KR, 6, r2=0.0, rot=(math.pi, 0, 0)),
+     cyl(0.05, 0.18, (0.08, 0.02, 0.07), KR, 6, r2=0.0, rot=(0, 0.5, 0)), cyl(0.045, 0.15, (-0.06, -0.05, 0.06), KR, 6, r2=0.0, rot=(0.4, -0.45, 0))]
+out.append(join(c, "TalentKristall"))
+
 export(os.path.join(M, "talentbaum.glb"), out)
 print("OK talentbaum", [o.name for o in out])
