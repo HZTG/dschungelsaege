@@ -64,9 +64,9 @@ void fragment() {
 		pat = tri(t_kristall, p, wnrm);
 		emit = COLOR.rgb * 0.15;
 	} else if (kind == 6) {   // Birke (Wolkenholz): weiss mit schwarzen Strichen
-		vec2 c = floor(vec2(arc * 3.0, wpos.y * 2.5));
-		float dash = step(0.8, hash(c));
-		pat = vec3(1.0 - dash * 0.75);
+		vec2 c = floor(vec2(arc * 5.0, wpos.y * 6.0));
+		float dash = step(0.84, hash(c)) * step(0.3, hash(vec2(c.x, floor(wpos.y * 1.5))));
+		pat = vec3(1.0 - dash * 0.6 - 0.06 * step(0.5, hash(c + 7.0)));
 	} else {                  // Furchen (Standard)
 		pat = tri(t_furche, p, wnrm);
 	}

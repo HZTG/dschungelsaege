@@ -1257,7 +1257,9 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 				d[String(c.name) + "@pos"] = c.position
 				for si in c.mesh.get_surface_count():
 					var sm := c.mesh.surface_get_material(si) as StandardMaterial3D
-					if sm and sm.resource_name != "White":
+					if sm and sm.resource_name.begins_with("Water"):  # Update 52: echtes Wasser statt Farbe
+						c.mesh.surface_set_material(si, water_mat(0.0, sm.resource_name == "WaterDeep"))
+					elif sm and sm.resource_name != "White":
 						sm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 						if not sm.emission_enabled:
 							pixelize_mat(sm, 0.6)
@@ -17185,11 +17187,7 @@ func _build_inseln() -> void:
 	pm.subdivide_depth = 42
 	insel_water.mesh = pm
 	insel_water.position = Vector3(0, -0.45, -470 + INSEL_DZ)
-	var sh := Shader.new()
-	sh.code = WATER_SHADER
-	var wm := ShaderMaterial.new()
-	wm.shader = sh
-	insel_water.material_override = wm
+	insel_water.material_override = water_mat(0.12)
 	insel_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(insel_water)
 	_solid_box(Vector3(560, 2, 340), Transform3D(Basis(), Vector3(0, -9, -470 + INSEL_DZ)))
@@ -17485,23 +17483,57 @@ func _insel_tick(delta: float) -> void:
 
 const WATER_SHADER := """
 shader_type spatial;
-render_mode specular_schlick_ggx;
-uniform vec3 deep = vec3(0.08, 0.33, 0.45);
-uniform vec3 shallow = vec3(0.22, 0.58, 0.6);
+render_mode specular_schlick_ggx, cull_disabled;
+// Update 52 (Adrian: "wasser besser"): Pixel-Wellen in 5 Stufen, Himmel spiegelt am Rand, Glitzern, leicht durchsichtig
+uniform vec3 deep = vec3(0.04, 0.2, 0.34);
+uniform vec3 shallow = vec3(0.12, 0.45, 0.52);
+uniform vec3 sky = vec3(0.55, 0.78, 0.92);
+uniform float amp = 0.12;
+uniform float alpha = 0.9;
 varying vec3 wp;
+float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	VERTEX.y += sin(wp.x * 0.15 + TIME * 1.2) * 0.12 + cos(wp.z * 0.11 + TIME * 0.9) * 0.1;
+	VERTEX.y += (sin(wp.x * 0.15 + TIME * 1.2) * 0.12 + cos(wp.z * 0.11 + TIME * 0.9) * 0.1) * amp / 0.12;
 }
 void fragment() {
-	vec2 q = floor(wp.xz * 1.5) / 1.5;
-	float n = sin(q.x * 0.7 + TIME * 1.5) * sin(q.y * 0.6 - TIME * 1.1);
-	ALBEDO = mix(deep, shallow, 0.5 + 0.5 * n);
-	if (n > 0.92) { ALBEDO = vec3(0.85, 0.95, 1.0); }
-	ROUGHNESS = 0.2;
-	SPECULAR = 0.6;
+	vec2 cell = floor(wp.xz * 8.0);
+	vec2 q = cell / 8.0;
+	float n1 = sin(q.x * 0.9 + q.y * 0.4 + TIME * 1.3) * sin(q.y * 0.8 - q.x * 0.3 - TIME * 1.0);
+	float n2 = sin(q.x * 2.3 - TIME * 2.1 + sin(q.y * 1.7)) * 0.5;
+	float n = n1 * 0.7 + n2 * 0.3;
+	float st = floor((0.5 + 0.5 * n) * 5.0) / 4.0;
+	vec3 col = mix(deep, shallow, st);
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	col = mix(col, sky, fres * 0.35);
+	if (n > 0.72 && h21(cell + floor(TIME * 2.5)) > 0.8) {
+		col = vec3(0.92, 0.98, 1.0);
+	}
+	ALBEDO = col;
+	ROUGHNESS = 0.22;
+	SPECULAR = 0.45;
+	ALPHA = mix(alpha, 1.0, fres);
 }
 """
+var _water_mats := {}
+
+
+## Update 52: gemeinsames Wasser-Material (Teiche aus den Modellen klein gewellt, Meer gross)
+func water_mat(amp: float, dark := false) -> ShaderMaterial:
+	var k := "%.2f%s" % [amp, dark]
+	if not _water_mats.has(k):
+		var sh := Shader.new()
+		sh.code = WATER_SHADER
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		m.set_shader_parameter("amp", amp)
+		if amp < 0.05:  # Teiche: nicht durchsichtig, sonst scheint der helle Boden durch
+			m.set_shader_parameter("alpha", 1.0)
+		if dark:
+			m.set_shader_parameter("deep", Vector3(0.02, 0.13, 0.24))
+			m.set_shader_parameter("shallow", Vector3(0.07, 0.32, 0.4))
+		_water_mats[k] = m
+	return _water_mats[k]
 
 
 ## Alle stehenden Baeume im Umkreis, auch in noch gesperrten Zonen (zum Roden von Plaetzen)
@@ -17839,11 +17871,7 @@ func _build_wasserfall(p: Vector3) -> void:
 	cm.bottom_radius = 3.2
 	cm.height = 0.1
 	pool.mesh = cm
-	var ws := Shader.new()
-	ws.code = WATER_SHADER
-	var wm := ShaderMaterial.new()
-	wm.shader = ws
-	pool.material_override = wm
+	pool.material_override = water_mat(0.02)
 	pool.position = p + face * 2.4 + Vector3(0, 0.05, 0)
 	add_child(pool)
 	if DisplayServer.get_name() == "headless":

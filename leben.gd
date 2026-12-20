@@ -565,7 +565,7 @@ func _make_schwert() -> void:
 	sm.rings = 3
 	stone.mesh = sm
 	stone.position.y = 0.45
-	stone.material_override = main._mat(Color(0.5, 0.5, 0.55))
+	stone.material_override = main._mat(Color(0.4, 0.41, 0.43))
 	schwert.add_child(stone)
 	var blade := Node3D.new()
 	blade.position.y = 1.0
@@ -592,6 +592,7 @@ func _make_schwert() -> void:
 	l.omni_range = 7.0
 	l.position.y = 2.5
 	schwert.add_child(l)
+	schwert.scale = Vector3.ONE * 1.3
 	add_child(schwert)
 
 

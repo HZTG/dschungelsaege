@@ -865,10 +865,28 @@ func _place_weak(info: Dictionary) -> void:
 	out = out.rotated(Vector3.UP, randf_range(-0.6, 0.6))
 	var big: bool = info.r > 2.0
 	weak_pos = center + out * (info.r * 0.95 + 0.06) + Vector3(0, randf_range(0.8, 2.4 if big else minf(1.9, info.h * 0.5)), 0)
+	var nrm := out
+	if key_is_tree(weak_key):  # Update 52 (Adrian: Ring verschwindet in den Wurzeln grosser Baeume): in die Luecke zwischen zwei Wurzeln
+		var rot: float = main.t_rot[int(weak_key.substr(1))]
+		var best := out
+		var bd := -2.0
+		for k in 5:  # Wurzeln sitzen in art/baeume.py bei k*TAU/5+0.3, Luecken genau dazwischen
+			var a := k * TAU / 5.0 + 0.3 + TAU / 10.0
+			var d := Vector3(cos(a), 0, -sin(a)).rotated(Vector3.UP, rot)
+			if d.dot(out) > bd:
+				bd = d.dot(out)
+				best = d
+		nrm = best.rotated(Vector3.UP, randf_range(-0.2, 0.2))
+		var y := weak_pos.y - center.y
+		weak_pos = center + nrm * (info.r * (1.0 - 0.22 * clampf(y / maxf(info.h, 1.0), 0.0, 1.0)) + 0.08) + Vector3(0, y, 0)
 	weak.global_position = weak_pos
-	weak.look_at(weak_pos + out, Vector3.UP)
+	weak.look_at(weak_pos + nrm, Vector3.UP)
 	weak.scale = Vector3.ONE * (2.0 if big else 1.0)
 	weak.visible = true
+
+
+func key_is_tree(k: String) -> bool:
+	return k.begins_with("t")
 
 
 func _hide_weak() -> void:
