@@ -274,6 +274,7 @@ var fireflies: CPUParticles3D
 var leben: Node3D  # Update 51: leben.gd (Schmetterlinge, Sprungpilze, Easter Eggs)
 var halle: Node3D  # Update 55: halle.gd (Gluecks-Halle)
 var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
+var seele: Node  # Update 56: ui_seele.gd (Ranken, Gluehwuermchen, wackelnde Knoepfe)
 var sloth: Node3D
 var pluck_acc := 0.0
 
@@ -460,6 +461,11 @@ func _ready() -> void:
 	_build_world()
 	print("Welt gebaut in ", Time.get_ticks_msec() - t0, " ms")
 	_build_ui()
+	seele = preload("res://ui_seele.gd").new()  # Update 56: Fenster mit Seele
+	seele.name = "UiSeele"
+	seele.main = self
+	add_child(seele)
+	seele.setup()
 	_load_settings()
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
@@ -3685,6 +3691,8 @@ func open_overlay(kind: String) -> void:
 		_set_ghost("")
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if kind != "" or not in_game or mobile else Input.MOUSE_MODE_CAPTURED
 	_fill_overlay()
+	if seele and kind != "" and kind != was:
+		seele.appear(kind)
 
 
 func _row(parent: Node) -> HBoxContainer:
@@ -3698,6 +3706,8 @@ func _row(parent: Node) -> HBoxContainer:
 func _on_node_added(n: Node) -> void:
 	if n is Button and not (n is CheckBox or n is CheckButton or n is OptionButton or n is MenuButton or n is ColorPickerButton):
 		n.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
+		if seele:
+			seele.juice(n)
 
 
 func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:
@@ -3752,7 +3762,7 @@ func _parch_text(n: Node, on_card: bool) -> void:
 
 func _fit_overlay() -> void:
 	var ms := overlay_body.get_combined_minimum_size()
-	overlay_scroll.custom_minimum_size = Vector2(ms.x + 12.0, minf(ms.y, get_viewport().get_visible_rect().size.y - 240.0))
+	overlay_scroll.custom_minimum_size = Vector2(ms.x + 12.0, minf(ms.y, get_viewport().get_visible_rect().size.y - 200.0))
 
 
 ## Update 39: das Ende. Nach dem Mega-Baum gibt es eine richtige Abschluss-Seite und dann die neue Runde.
@@ -4038,6 +4048,7 @@ func _process(delta: float) -> void:
 	if price_acc > 1.0:
 		price_acc = 0.0
 		_update_price_board()
+	_altar_tick(delta)
 	if saw_blade:
 		saw_blade.rotate_z(-delta * (30.0 if saw_busy > 0.0 else 9.0))
 		saw_busy = maxf(0.0, saw_busy - delta)
@@ -4197,7 +4208,8 @@ func _update_goal() -> void:
 			"Tipp: Kichert es im Gebuesch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Erfinder-Werkstatt gibt es Doppelsprung, Goldnase und mehr.",
 			"Tipp: Helfer-Huette > Team: \"Posten hier\" schickt einen Helfer in den Wald. Er faellt dort und bringt echtes Geld (kostet Lohn).",
 			"Tipp: Suedlich vom Camp steht die Gluecks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Huetchen, Hoch oder Tief.",
-			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch."]
+			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
+			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar."]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -7563,34 +7575,210 @@ func remove_special(id: int) -> void:
 		specials.erase(id)
 
 
+## Update 56: Ur-Altar neu (art/altar.py): Ruinen-Kreis, schwebendes Goldblatt, Runensteine, je Saegeblatt ein Mini-Blatt im Orbit
+var altar_fx := {}
+
+
 func _build_altar(camp: Node3D) -> void:
 	var st := _station("altar", camp)
-	for s in 3:
-		var w := 4.0 - s * 1.0
-		_box(Vector3(w, 0.5, w), Vector3(0, 0.25 + s * 0.5, 0), Color(0.6, 0.58, 0.5).darkened(s * 0.08), st)
-	var blade := _mesh(_cyl(1.1, 1.1, 0.12, 24), Vector3(0, 3.2, 0), Color(1, 0.8, 0.2), st)
-	blade.rotation.x = PI / 2
-	blade.name = "blade"
-	_glow(blade, Color(1, 0.7, 0.1), 2.0)
-	for i in 8:
-		var a := TAU * i / 8.0
-		var tooth := _mesh(_cyl(0.0, 0.25, 0.4, 3), Vector3(cos(a) * 1.25, sin(a) * 1.25, 0), Color(1, 0.85, 0.3), blade)
-		tooth.rotation.z = a - PI / 2
-	_dress(st, "Altar", [blade], "res://models/extra.glb")
-	var l := _label("UR-ALTAR\n[E] Neue Saison & Talente", Vector3(0, 5.6, 0), st, 80)
+	_box(Vector3(2.2, 2.6, 2.2), Vector3(0, 1.3, 0), Color(0.6, 0.58, 0.5), st)
+	for k in 6:
+		var an := k * TAU / 6.0 + TAU / 12.0 - PI / 2.0
+		_box(Vector3(0.6, 2.0, 0.6), Vector3(cos(an) * 3.0, 1.0, -sin(an) * 3.0), Color(0.6, 0.58, 0.5), st)
+	_hide_meshes(st, [])
+	var piv := Node3D.new()  # Treppe und Feuerschalen zeigen zum Camp
+	piv.rotation.y = PI
+	st.add_child(piv)
+	var am := MeshInstance3D.new()
+	am.mesh = glb_mesh("res://models/altar.glb", "UrAltar")
+	piv.add_child(am)
+	var glb := "res://models/altar.glb"
+	var blade := MeshInstance3D.new()
+	blade.mesh = glb_mesh(glb, "UrBlatt")
+	blade.position = Vector3(0, 3.7, 0)
+	piv.add_child(blade)
+	var light := OmniLight3D.new()
+	light.light_color = Color(1, 0.75, 0.35)
+	light.light_energy = 1.4
+	light.omni_range = 9.0
+	light.position = Vector3(0, 3.2, 0)
+	piv.add_child(light)
+	var runes := []
+	for k in 5:
+		var r := MeshInstance3D.new()
+		r.mesh = glb_mesh(glb, "UrRune")
+		piv.add_child(r)
+		runes.append(r)
+	var minis := []
+	for k in 12:
+		var m := MeshInstance3D.new()
+		m.mesh = blade.mesh
+		m.scale = Vector3.ONE * 0.16
+		m.visible = false
+		piv.add_child(m)
+		minis.append(m)
+	var sparks := CPUParticles3D.new()  # goldene Funken steigen vom Sockel auf
+	sparks.amount = 24
+	sparks.lifetime = 2.6
+	sparks.position = Vector3(0, 2.6, 0)
+	sparks.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	sparks.emission_sphere_radius = 0.8
+	sparks.direction = Vector3.UP
+	sparks.spread = 20.0
+	sparks.gravity = Vector3(0, 0.6, 0)
+	sparks.initial_velocity_min = 0.2
+	sparks.initial_velocity_max = 0.6
+	var sm := SphereMesh.new()
+	sm.radius = 0.035
+	sm.height = 0.07
+	sm.radial_segments = 4
+	sm.rings = 2
+	var smat := StandardMaterial3D.new()
+	smat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	smat.albedo_color = Color(1, 0.8, 0.3)
+	sm.material = smat
+	sparks.mesh = sm
+	piv.add_child(sparks)
+	var fires := []
+	for sx in [-1.0, 1.0]:  # Feuerschalen (Blender y 2.6 = Godot z -2.6)
+		var f := CPUParticles3D.new()
+		f.amount = 14
+		f.lifetime = 0.7
+		f.position = Vector3(sx * 2.0, 1.65, -2.6)
+		f.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		f.emission_sphere_radius = 0.22
+		f.direction = Vector3.UP
+		f.spread = 12.0
+		f.gravity = Vector3(0, 2.5, 0)
+		f.initial_velocity_min = 0.3
+		f.initial_velocity_max = 0.8
+		var fm := BoxMesh.new()
+		fm.size = Vector3.ONE * 0.12
+		var fmat := StandardMaterial3D.new()
+		fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		fmat.vertex_color_use_as_albedo = true
+		fm.material = fmat
+		f.mesh = fm
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 0.85, 0.3))
+		g.set_color(1, Color(0.9, 0.2, 0.05))
+		f.color_ramp = g
+		f.scale_amount_min = 0.6
+		f.scale_amount_max = 1.2
+		piv.add_child(f)
+		var fl := OmniLight3D.new()
+		fl.light_color = Color(1, 0.55, 0.2)
+		fl.light_energy = 0.8
+		fl.omni_range = 4.0
+		fl.position = f.position + Vector3(0, 0.4, 0)
+		piv.add_child(fl)
+		fires.append(fl)
+	var l := _label("UR-ALTAR\n[E] Neue Saison & Talente", Vector3(0, 6.2, 0), st, 80)
 	l.name = "lbl"
+	altar_fx = {"st": piv, "blade": blade, "light": light, "runes": runes, "minis": minis, "fires": fires, "lbl": l}
 
 
+func _altar_tick(delta: float) -> void:
+	if altar_fx.is_empty() or local_player == null or not is_instance_valid(local_player):
+		return
+	var st: Node3D = altar_fx.st
+	if not is_instance_valid(st) or local_player.global_position.distance_to(st.global_position) > 60.0:
+		return
+	var t := Time.get_ticks_msec() * 0.001
+	var ready := blades_now() > 0 and (unlocked_zone >= PRESTIGE_ZONE or won)
+	var blade: Node3D = altar_fx.blade
+	blade.rotate_z(-delta * (2.4 if ready else 0.6))
+	blade.position.y = 3.7 + sin(t * 1.3) * 0.15
+	blade.rotation.y = sin(t * 0.4) * 0.5
+	altar_fx.light.light_energy = (2.6 if ready else 1.2) + sin(t * (6.0 if ready else 2.0)) * 0.3
+	for k in altar_fx.runes.size():
+		var r: Node3D = altar_fx.runes[k]
+		var an: float = t * 0.35 + k * TAU / altar_fx.runes.size()
+		r.position = Vector3(cos(an) * 2.2, 2.3 + sin(t * 1.1 + k) * 0.35, sin(an) * 2.2)
+		r.rotation.y = -an + PI / 2.0
+	var n := mini(blades, altar_fx.minis.size())
+	for k in altar_fx.minis.size():
+		var m: Node3D = altar_fx.minis[k]
+		m.visible = k < n
+		if k < n:
+			var an: float = -t * 0.6 + k * TAU / maxf(1.0, float(n))
+			m.position = Vector3(cos(an) * 1.5, 3.7 + sin(t * 2.0 + k) * 0.1, sin(an) * 1.5)
+			m.rotation = Vector3(0, -an, t * 3.0)
+	for fl in altar_fx.fires:
+		fl.light_energy = 0.7 + randf() * 0.25
+	altar_fx.lbl.text = "UR-ALTAR\n%s" % ("[E] Neue Saison bereit! +%d Blätter" % blades_now() if ready else "[E] Neue Saison & Talente")
+	altar_fx.lbl.modulate = Color(1, 0.85, 0.3) if ready and int(t * 2.0) % 2 == 0 else Color.WHITE
+
+
+var altar_tab := 0
+
+
+## Update 56: Altar-Fenster mit zwei Reitern (vorher alles auf einer Seite, der Baum war abgeschnitten)
 func _fill_altar() -> void:
-	overlay_title.text = "UR-ALTAR      Saison %d" % season
-	_lbl(overlay_body, 19, Color(1, 0.85, 0.3)).text = "Goldene Saegeblaetter: %d  (+%d %% Geld fuer immer)   Talentpunkte frei: %d" % [blades, blades * 10, talent_points()]
+	overlay_title.text = "UR-ALTAR  ·  Saison %d" % season
+	var tr := _row(overlay_body)
+	for i in 2:
+		var n: String = ["Neue Saison", "Talentbaum (%d Punkte frei)" % talent_points()][i]
+		_btn(tr, "» %s «" % n if altar_tab == i else n, true, func():
+			altar_tab = i
+			_fill_overlay())
+	if altar_tab == 1:
+		_talent_tree(overlay_body)
+		return
+	var hero := _card(overlay_body, "card_max")
+	var hr := HBoxContainer.new()
+	hr.add_theme_constant_override("separation", 22)
+	hero.add_child(hr)
+	var spin := TextureRect.new()  # das goldene Blatt dreht sich im Fenster
+	spin.texture = icon_tex("ur_blatt")
+	spin.custom_minimum_size = Vector2(110, 110)
+	spin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	spin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	spin.pivot_offset = Vector2(55, 55)
+	hr.add_child(spin)
+	spin.create_tween().set_loops().tween_property(spin, "rotation", TAU, 6.0).from(0.0)
+	var hv := VBoxContainer.new()
+	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	hr.add_child(hv)
+	_lbl(hv, 32, Color(0.45, 0.28, 0.05)).text = "%d goldene Sägeblätter" % blades
+	_lbl(hv, 19, Color(0.3, 0.2, 0.1)).text = "+%d %% Geld für immer   ·   %d Talentpunkte frei" % [blades * 10, talent_points()]
+	var now := blades_now()
+	var base := int(floor(sqrt(season_earned / 50000.0)))
+	var next_at := pow(float(base + 1), 2.0) * 50000.0
+	var prev_at := pow(float(base), 2.0) * 50000.0
+	var pc := _card(overlay_body)
+	var pv := VBoxContainer.new()
+	pc.add_child(pv)
+	_lbl(pv, 20, Color(0.3, 0.2, 0.1)).text = "Diese Saison verdient: %s   →   jetzt %d neue Blätter" % [fmt(season_earned), now]
+	var bar := ProgressBar.new()
+	bar.min_value = prev_at
+	bar.max_value = next_at
+	bar.value = season_earned
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 22)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(1, 0.75, 0.2)
+	fill.set_corner_radius_all(8)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.25, 0.15, 0.05, 0.5)
+	bg.set_corner_radius_all(8)
+	bar.add_theme_stylebox_override("fill", fill)
+	bar.add_theme_stylebox_override("background", bg)
+	pv.add_child(bar)
+	_lbl(pv, 16, Color(0.4, 0.3, 0.2)).text = "Nächstes Blatt bei %s verdient. Mega-Baum gefällt = +25 Blätter." % fmt(next_at)
+	var two := _row(overlay_body)
+	for side in 2:
+		var c := _card(two, "card" if side == 0 else "card_off")
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var v := VBoxContainer.new()
+		c.add_child(v)
+		_lbl(v, 20, Color(0.15, 0.45, 0.15) if side == 0 else Color(0.6, 0.15, 0.1)).text = "Bleibt für immer" if side == 0 else "Fängt neu an"
+		_lbl(v, 16, Color(0.3, 0.2, 0.1)).text = "Basis, Truhe, Trophäen,\nTalente und alle Sägeblätter" if side == 0 else "Geld, Werkzeuge, Zonen,\nHelfer und Maschinen"
+	var can := (unlocked_zone >= PRESTIGE_ZONE or won) and now > 0
 	var r := _row(overlay_body)
-	var l := _lbl(r, 16)
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var can := (unlocked_zone >= PRESTIGE_ZONE or won) and blades_now() > 0
-	l.text = "Neue Saison starten: +%d Saegeblaetter\nGeld, Werkzeuge, Zonen, Helfer und Maschinen starten neu. Basis, Truhe, Trophaeen und Talente bleiben.%s" % [
-		blades_now(), "" if can else "\n(Ab Zone %d moeglich. Je mehr Geld ihr diese Saison verdient, desto mehr Blaetter.)" % PRESTIGE_ZONE]
-	var b := _btn(r, "Wirklich?\nNochmal klicken" if prestige_confirm > Time.get_ticks_msec() else "Neue Saison", can, func():
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	var confirm := prestige_confirm > Time.get_ticks_msec()
+	var b := _btn(r, "Wirklich? Nochmal klicken!" if confirm else "NEUE SAISON STARTEN  (+%d Blätter)" % now, can, func():
 		if prestige_confirm > Time.get_ticks_msec():
 			prestige_confirm = 0
 			req_prestige.rpc_id(1)
@@ -7598,9 +7786,14 @@ func _fill_altar() -> void:
 		else:
 			prestige_confirm = Time.get_ticks_msec() + 4000
 			_fill_overlay())
-	b.custom_minimum_size.x = 160
-	_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Talentbaum   (aeussere Aeste brauchen zuerst den inneren)"
-	_talent_tree(overlay_body)
+	b.custom_minimum_size = Vector2(380, 54)
+	if can:
+		b.pivot_offset = Vector2(190, 27)
+		var tw := b.create_tween().set_loops()
+		tw.tween_property(b, "scale", Vector2(1.04, 1.04), 0.5).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(b, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_SINE)
+	else:
+		_lbl(overlay_body, 16, Color(1, 0.85, 0.6)).text = "Neue Saison ab Zone %d möglich (oder nach dem Mega-Baum)." % PRESTIGE_ZONE if not (unlocked_zone >= PRESTIGE_ZONE or won) else "Verdien erst etwas Geld in dieser Saison."
 
 
 ## Talentbaum als echter Baum: Stamm unten, drei Aeste, runde Knoten mit Icons und Fortschrittsring
@@ -7625,7 +7818,7 @@ func _talent_tree(parent: Node) -> void:
 	parent.add_child(tree)
 	tree.draw.connect(_draw_talent_tree.bind(tree))
 	var info := _lbl(tree, 16, Color(1, 0.9, 0.6))
-	info.text = "Maus auf einen Knoten: zeigt, was das Talent macht"
+	info.text = "Maus auf einen Knoten zeigt, was das Talent macht. Äußere Äste brauchen zuerst den inneren."
 	info.position = Vector2(0, 0)
 	info.size = Vector2(860, 24)
 	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -7674,6 +7867,15 @@ func _talent_tree(parent: Node) -> void:
 
 func _draw_talent_tree(c: Control) -> void:
 	var bark := Color(0.3, 0.19, 0.1)
+	for k in TALENT_POS:  # Update 56: Blaetterkrone hinter den Knoten, Wiese unten
+		var p: Vector2 = TALENT_POS[k]
+		c.draw_circle(p + Vector2(-20, 10), 66.0, Color(0.2, 0.42, 0.16, 0.3))
+		c.draw_circle(p + Vector2(22, -8), 56.0, Color(0.3, 0.55, 0.2, 0.25))
+		if tal(k) > 0:
+			c.draw_circle(p, 58.0, Color(1, 0.8, 0.3, 0.12))
+	c.draw_rect(Rect2(TREE_ROOT.x - 420, TREE_ROOT.y + 52, 840, 8), Color(0.28, 0.48, 0.18, 0.8))
+	for gx in range(-410, 420, 14):
+		c.draw_line(Vector2(TREE_ROOT.x + gx, TREE_ROOT.y + 53), Vector2(TREE_ROOT.x + gx + 4, TREE_ROOT.y + 44 + (gx * 7) % 5), Color(0.35, 0.6, 0.22), 2.0)
 	c.draw_colored_polygon(PackedVector2Array([TREE_ROOT + Vector2(-40, 55), TREE_ROOT + Vector2(40, 55), TREE_ROOT + Vector2(16, -10), TREE_ROOT + Vector2(-16, -10)]), bark)
 	for x in [-60, -30, 30, 60]:  # Wurzeln
 		c.draw_line(TREE_ROOT + Vector2(x * 0.4, 45), TREE_ROOT + Vector2(x, 55), bark, 8)
@@ -8607,6 +8809,12 @@ func _shot() -> void:
 			halle.slot_msg = "3x Melone! x12  +3.000"
 			halle.slot_res = [2, 2, 2]
 			open_overlay("halle")
+	for ar in args:  # Update 56: Kontrollbild beliebiges Fenster (--open=name)
+		if ar.begins_with("--open=") and local_player:
+			money = maxf(money, 25000.0)
+			if "--tab2" in args:
+				altar_tab = 1
+			open_overlay(ar.substr(7))
 	if "--u55npc" in args and begegnung:
 		begegnung.next_t = 0.1
 	if "--goldregen" in args and local_player:
@@ -10762,7 +10970,7 @@ const OVERLAY_HELP := {
 	"portal": "Spring zu einer Zone, die ihr schon freigeschaltet habt.",
 	"trophaeen": "Deine Trophaeen von besonderen Baeumen.",
 	"hafen": "Das Luftschiff kauft Holz aus allen Zonen zu besonderen Preisen.",
-	"altar": "Neue Saison: alles faengt neu an, aber du bekommst Klingen. Jede Klinge macht dich dauerhaft staerker.",
+	"altar": "Neue Saison = Neustart mit goldenen Sägeblättern. Jedes Blatt: +10 % Geld und 1 Talentpunkt.",
 	"teich": "Angeln: warte bis der Fisch beisst, dann klicken.",
 	"erfinder": "Dauerhafte Upgrades fuers ganze Team. Oben Kategorien waehlen, dann auf Kaufen.",
 	"fabrik": "Die Fabrik macht aus Holz wertvollere Sachen. Holz in den Trichter, Ware kommt hinten raus.",
