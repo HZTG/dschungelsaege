@@ -327,6 +327,7 @@ var totems: Node  # C7: totems.gd (Totem-Plätze mit Wirkung im Umkreis)
 var spiel: Node  # C7: spiel.gd (Glücksrad, Auktion mit Tieren, Holzfäller-Würfel)
 var berufe: Node  # Update 120: berufe.gd + erkundung.gd (Helfer-Berufe, Expeditions-Tor)
 var funktionen: Node  # Update 125: funktionen.gd (Museum, Taverne & Dorf, Gärtnerei & Baumhaus, Kapi-Stall, Foto-Kamera)
+var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewerb.gd) und .park (skulpturen.gd)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var guete: Node  # Update 121: guete.gd (Holz-Qualität rissig/normal/schön/prächtig)
 var haus: Node  # Update 121: haus.gd (eigenes Holzfäller-Haus pro Spieler am Camp-Rand)
@@ -1180,6 +1181,10 @@ func _build_world() -> void:
 	kurs.name = "KursLogik"
 	kurs.main = self
 	add_child(kurs)
+	bauwerk = preload("res://bauwerk.gd").new()  # C-Liste: Aussichtsturm, Wochen-Wettbewerb, Skulpturen-Park
+	bauwerk.name = "BauwerkLogik"
+	bauwerk.main = self
+	add_child(bauwerk)
 	affen = preload("res://affen.gd").new()
 	affen.name = "AffenLogik"
 	affen.main = self
@@ -1377,6 +1382,7 @@ func _build_world() -> void:
 	berufe.bauen()
 	funktionen.bauen()  # Update 125
 	draussen.bauen()  # Update 122
+	bauwerk.bauen()  # C-Liste
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -4950,6 +4956,10 @@ func _update_goal() -> void:
 			"Tipp: Im Baumhaus neben der Gärtnerei gibt es ein Fernrohr und eine Hängematte: ausruhen gibt +10 % Schaden für 12 Minuten.",
 			"Tipp: Im Kapi-Stall kaufst du dein Reittier Kapi. Mit einer Banane am Trog wird es satt und läuft schneller. Den Stall kann man 4 Stufen ausbauen.",
 			"Tipp: [P] nimmt die Foto-Kamera hoch, nochmal [P] macht das Foto. Es hängt dann an der Foto-Wand neben der Taverne.",
+			"Tipp: Am Camp-Rand baut das ganze Team den Aussichtsturm. [E] an der Bautafel liefert Stämme und Holzkohle. Jeder fertige Abschnitt gibt für immer +1 % Holzwert.",
+			"Tipp: Ist die Plattform des Aussichtsturms fertig, kletterst du mit [E] hoch. Oben steht ein Fernrohr mit weitem Ausblick.",
+			"Tipp: Am Wettbewerbs-Brett steht die Aufgabe der Woche. Montags ist Siegerehrung am Podest, Pokale kommen ins Regal. Allein spielst du gegen deine Bestmarke.",
+			"Tipp: Im Skulpturen-Park schnitzt du aus Stämmen Figuren. Linksklick Kettensäge geht schnell, Rechtsklick Messer macht die Figur schöner.",
 			"Tipp: Die Holz-Kurs-Tafel vor dem Holzhof zeigt, welche Holzsorte gerade viel bringt. Das Tagesangebot gibt jeden Morgen +25 % auf eine Sorte.",
 			"Tipp: Auf dem Köhlerplatz bei der Schmiede: Holz im Meiler aufschichten, mit Erde abdecken, warten. Bläulicher Rauch heißt: Holzkohle fertig!",
 			"Tipp: Der Lehmofen brennt Kohle schneller. Lehm stechen gibt Ziegel, und Ziegel bauen den Ofen aus.",
@@ -5160,6 +5170,9 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = draussen.target(local_player.global_position) if draussen else []  # Update 122
+	if not h2.is_empty():
+		return h2
+	h2 = bauwerk.target(local_player.global_position) if bauwerk else []  # C-Liste: Turm, Wettbewerb, Skulpturen-Park
 	if not h2.is_empty():
 		return h2
 	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
@@ -5422,6 +5435,8 @@ func _interact_prompt() -> String:
 			return funktionen.prompt(t)
 		"c3":
 			return draussen.prompt(t)
+		"bw":
+			return bauwerk.prompt(t)
 		"meinbaum":
 			return meinbaum.prompt(t)
 		"hwt":
@@ -5573,6 +5588,8 @@ func _interact() -> void:
 			funktionen.use(t)
 		"c3":
 			draussen.use(t)
+		"bw":
+			bauwerk.use(t)
 		"meinbaum":
 			meinbaum.use(t)
 		"hwt":
@@ -6039,6 +6056,8 @@ func _stat(id: int, key: String, add: float) -> void:
 	if not stats.has(n):
 		stats[n] = {"holz": 0, "baeume": 0, "boss": 0}
 	stats[n][key] = stats[n].get(key, 0) + add
+	if bauwerk:
+		bauwerk.wett.stat(id, key, add)  # C-Liste: Wochen-Wettbewerb zählt mit
 
 
 # ---------------------------------------------------------------- Baeume
@@ -6088,6 +6107,8 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 	dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
 	_stat(sender, "baeume", 1)
 	rangtafel.baum(sender, tree_h(idx))  # Update 106: größter Baum auf der Ranglisten-Tafel
+	if bauwerk:
+		bauwerk.wett.baum(sender, idx)  # C-Liste: dickster / höchster Baum der Woche
 	geschichten.on_fell(t_zone[idx])  # Update 64: Opas Auftrag
 	handy.on_fell(sender)  # Update 71
 	prog_event("baeume", 1.0)
@@ -6657,6 +6678,7 @@ func req_sell() -> void:
 func sell_mult(sender: int) -> float:
 	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() * (haus.komfort_mult(sender) if haus else 1.0)  # Update 121: Komfort
 	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() * (draussen.klima.trocken_mult() if draussen else 1.0)
+	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() * (bauwerk.geld_mult() if bauwerk else 1.0)  # C-Liste: Turm + Skulpturen
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -9985,6 +10007,8 @@ func _selftest() -> void:
 			fails.append_array(forst.selbsttest())
 		if funktionen:  # Update 125: Museum, Taverne & Dorf-Aufträge, Gärtnerei, Kapi-Stall, Foto-Wand
 			fails.append_array(funktionen.selbsttest())
+		if bauwerk:  # C-Liste: Turm (liefern, Säge, Abschnitte, Bonus), Wochen-Wettbewerb (Siegerehrung, solo), Skulpturen (schnitzen, ersetzen)
+			fails.append_array(bauwerk.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -11350,6 +11374,10 @@ func _shot() -> void:
 		for i in totems.pos.size():
 			print("U126CHECK totem ", i, " ", totems.pos[i], " zone ", zone_at(totems.pos[i]), " pfad ", _on_trail(totems.pos[i], 3.0))
 		print("U126CHECK fertig")
+	if "--u123" in args and local_player and bauwerk:  # C-Liste: Kontrollbilder Turm, Wettbewerb, Skulpturen-Park
+		bauwerk.posen()
+	if "--u123check" in args and bauwerk:
+		await bauwerk.check()
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():

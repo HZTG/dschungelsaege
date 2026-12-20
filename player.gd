@@ -901,6 +901,8 @@ func _local_chop(delta: float) -> void:
 		chopping = false
 	if main.schmiede2 and main.schmiede2.aktiv():  # Update 106: Linksklick ist der Hammer
 		chopping = false
+	if main.bauwerk and main.bauwerk.park.schnitzt:  # C-Liste: beim Schnitzen ist Linksklick die Kettensäge
+		chopping = false
 	var clicked := Input.is_action_just_pressed("chop") and chopping
 	var hit := _aim(8.0)
 	if stuck and (hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("tree_index")):
@@ -1084,6 +1086,8 @@ func _local_shoot(delta: float) -> void:
 	shoot_timer -= delta
 	if main.affen and main.affen.hand != "":
 		return  # Update 110: Affen-Sache in der Hand, Rechtsklick macht affen.gd
+	if main.bauwerk and main.bauwerk.park.schnitzt:
+		return  # C-Liste: beim Schnitzen ist Rechtsklick das Messer
 	var w: int = main.weapon_level - 1  # beste gekaufte Waffe
 	if w < 0 or shoot_timer > 0.0 or squash_t > 0.0 or not _playing() or main.build_mode:
 		return
