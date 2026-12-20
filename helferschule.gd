@@ -49,10 +49,8 @@ func lock(hw: Dictionary) -> String:
 	var n := rang(hw) + 1
 	if n > MAX_RANG:
 		return "%s ist schon Meister" % hw.n
-	if n > max_rang():
-		return "Rang %d braucht Helfer-Markt Stufe %d" % [n, n]
-	if main.hw_lvl(hw) < RANG_LVL[n]:
-		return "%s braucht Level %d (hat %d): erst noch arbeiten" % [hw.n, RANG_LVL[n], main.hw_lvl(hw)]
+	if main.hw_lvl(hw) < RANG_LVL[n]:  # Update 106: nur noch das Level zählt (kein extra Markt-Stern)
+		return "%s braucht Level %d für die Prüfung zum %s (hat %d): erst noch arbeiten" % [hw.n, RANG_LVL[n], RANG_NAME[n], main.hw_lvl(hw)]
 	return ""
 
 
@@ -86,7 +84,7 @@ func bauen() -> void:
 	_kiste(Vector3(0, 1.2, 3.3), Vector3(2.3, 2.4, 0.3))     # Tafel
 	tafel = Label3D.new()
 	tafel.font = main.font_bold
-	tafel.font_size = 34
+	tafel.font_size = 28
 	tafel.pixel_size = 0.004
 	tafel.modulate = Color(0.25, 0.13, 0.05)
 	tafel.outline_size = 0
@@ -182,7 +180,7 @@ func _process(delta: float) -> void:
 
 func auffrischen() -> void:
 	if tafel:
-		tafel.text = "Hier absetzen = Training\nRänge bis %s" % "★".repeat(max_rang())
+		tafel.text = "Hier absetzen = Rang-Prüfung\nab Level 2 · 5 · 8 · 12 · 16"  # Update 106: Rang hängt nur am Level
 
 
 # ================================================================ Training (Host)
