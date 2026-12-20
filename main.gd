@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 98  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 99  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -163,7 +163,7 @@ const BUILDINGS := {
 	"hafen": {"name": "Luftschiff-Landeplatz", "pos": Vector3(11, 0, 301)},
 	"altar": {"name": "Ur-Altar", "pos": Vector3(-16, 0, 247)},
 	"teich": {"name": "Angelteich", "pos": Vector3(7, 0, 247)},
-	"erfinder": {"name": "Erfinder-Werkstatt", "pos": Vector3(-27, 0, 269)},
+	"erfinder": {"name": "Baumeister-Hütte", "pos": Vector3(-27, 0, 269)},
 	"schreinerei": {"name": "Schreinerei", "pos": Vector3(-31, 0, 277)},  # Update 87: in die Handwerker-Gasse (vorher 29, 263)
 }
 # Helfer: kleiner Bonus pro Sekunde (offline nur mit Talent)
@@ -2884,7 +2884,7 @@ func _build_camp() -> void:
 	est.add_child(col)
 	var elb := _label("ERFINDER-WERKSTATT\n[E] Upgrades", Vector3(0, 7.4, 0), est, 80)
 	elb.name = "lbl"
-	est.visible = false  # Update 95 (Adrian: Erfinder-Werkstatt gefiel ihm nicht): Upgrades hängen jetzt an den Stationen
+	est.visible = false  # Update 95 (Adrian: Erfinder-Werkstatt gefiel ihm nicht); Update 99: stationen.gd baut hier die Baumeister-Hütte
 	col.queue_free()
 	# Lagerfeuer mit Sitzstaemmen am Startplatz
 	_campfire(FIRE_POS, camp)
@@ -4686,7 +4686,7 @@ func _update_goal() -> void:
 	else:  # Update 51: wechselnde Tipps, auch zu den neuen Sachen
 		var tips := ["Tipp: Auf den leuchtenden Punkt am Stamm hauen = KRITISCH x3!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
 			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hör aufs Quaken!" % (leben.enten_found().size() if leben else 0),
-			"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: Neben jeder Station hängt ein Upgrade-Brett. Schau eine Plakette an und drück [E].",
+			"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Baumeister-Hütte steht für jede Station ein Modelltisch. Schau eine Plakette an und drück [E].",
 			"Tipp: Helfer-Markt > Crew: \"Posten hier\" schickt einen Helfer in den Wald. Er fällt dort und bringt echtes Geld (kostet Lohn).",
 			"Tipp: Am Helfer-Markt läutet die Glocke neue Bewerber herbei. Ein goldener Bewerber startet schon mit Level 3!",
 			"Tipp: Die Crew ist voll? An der Tafel vom Helfer-Markt kannst du entlassen oder einen Platz dazukaufen.",
@@ -4728,8 +4728,8 @@ func _update_goal() -> void:
 			"Tipp: Schau einen Baum an und drück [E]: du ritzt deinen Namen in die Rinde. Wer den Baum fällt, kriegt doppeltes Holzgeld.",
 			"Tipp: Rucksack voll? Lauf gegen Stämme am Boden und kick sie weg!",
 			"Tipp: Nimm einen Helfer mit [E] auf die Schulter und trag ihn in den Wald. Wo du ihn absetzt, ist sein Arbeitsposten. Im Camp abgesetzt arbeitet er wieder im Camp.",
-			"Tipp: Schau oben auf das Schild am Upgrade-Brett: mit Holz aus dem Lager und Geld baust du die Station aus. Jeder Stern erlaubt höhere Upgrades.",
-			"Tipp: Jede Station wächst mit ihren Sternen: Laterne, Wimpel, ein Holzschuppen und am Ende ein goldenes Schild.",
+			"Tipp: Schau in der Baumeister-Hütte aufs Namensschild am Modelltisch: mit Holz aus dem Lager und Geld baust du die Station aus. Jeder Stern erlaubt höhere Upgrades.",
+			"Tipp: Jede Station wächst mit ihren Sternen: Laterne, Wimpel, ein Holzschuppen und am Ende ein Pfosten mit goldenem Schild. Das Modell auf dem Tisch in der Baumeister-Hütte wächst mit.",
 			"Tipp: Im Bau-Modus [B] gibt es Fließbänder: Klick für Klick ziehst du ein Band vom Waldweg bis zur Mühle. Die Stämme fahren von selbst hin.",
 			"Tipp: Stell einen Einwurf-Trichter an den Anfang eines Bandes. Rucksack oder Schubkarre reinkippen und das Band erledigt den Rest.",
 			"Tipp: Helfer schieben ihr Holz mit grünen Schubkarren zum nächsten Trichter, wenn der näher ist als die Mühle.",
@@ -9321,8 +9321,8 @@ func _selftest() -> void:
 		stationen.req_ausbau("schmiede")
 		if lv95 == 1 and (stationen.stufe("schmiede") != 2 or wood_store != w95 - stationen.ST_HOLZ[2] or stationen.cap("schaerfe") <= cap95):
 			fails.append("station-ausbau %d" % stationen.stufe("schmiede"))
-		if stationen.bretter.size() < 5:
-			fails.append("upg-bretter %d" % stationen.bretter.size())
+		if stationen.tische.size() < 7 or stationen.hut == null:
+			fails.append("modelltische %d" % stationen.tische.size())
 		_give(1, "melone", 1)
 		var mel0: int = my_inv.get("melone", 0)
 		req_item("melone", "use")
@@ -10193,11 +10193,31 @@ func _shot() -> void:
 			stationen.migrieren()
 			prog.st_lvl[v95[0]] = int(v95[1]) if v95.size() > 1 else 1
 			stationen.sig = ""
-			var bn: Node3D = stationen.bretter[v95[0]].node
-			local_player.position = bn.global_transform * Vector3(0.5, 1.0, -3.4)
-			var zu95: Vector3 = bn.global_transform * Vector3(0, 1.5, 0) - local_player.position
+			var bn: Node3D = stationen.tische[v95[0]].node
+			local_player.position = bn.global_transform * Vector3(0.3, 0.5, -1.6)
+			var zu95: Vector3 = bn.global_transform * Vector3(0, 0.95, 0) - local_player.position
 			local_player.yaw = atan2(-zu95.x, -zu95.z)
-			local_player.pitch = -0.08
+			local_player.pitch = -0.3
+			if not local_player.first_person:
+				local_player.toggle_view()
+	for ar in args:  # Update 99: Kontrollbild Baumeister-Hütte: --u99=innen|aussen|deko,station
+		if ar.begins_with("--u99=") and local_player and stationen and stationen.hut:
+			var v99 := ar.substr(6).split(",")
+			await get_tree().create_timer(3.5).timeout
+			var h99: Node3D = stationen.hut
+			var ziel99: Vector3 = h99.global_transform * Vector3(0, 1.0, 1.5)
+			local_player.position = h99.global_transform * (Vector3(0, 0.5, -2.2) if v99[0] == "innen" else Vector3(2.5, 0.5, -11.0))
+			if v99[0] == "deko" and v99.size() > 1:
+				stationen.migrieren()
+				prog.st_lvl[v99[1]] = 5
+				stationen.sig = ""
+				await get_tree().create_timer(0.6).timeout
+				var d99: Node3D = stationen.tische[v99[1]].deko
+				ziel99 = d99.global_transform * Vector3(-0.5, 1.5, 0)
+				local_player.position = d99.global_transform * Vector3(-0.5, 0.5, -7.5)
+			var zu99: Vector3 = ziel99 - local_player.position
+			local_player.yaw = atan2(-zu99.x, -zu99.z)
+			local_player.pitch = -0.25 if v99[0] == "innen" else -0.05
 			if not local_player.first_person:
 				local_player.toggle_view()
 	if "--u95check" in args and stationen:
@@ -13943,7 +13963,7 @@ const TUT := [
 	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Wenn die Band spielt, leuchtet vorne an der Bühne ein Platz: draufstellen, [E] und mit [Linksklick] mitspielen!", "", "wait"],
 	["Das Camp hat vier Viertel mit Holztoren: Wohnviertel, Handelsplatz, Handwerker-Gasse und Spielwiese.  Im Wohnviertel steht dein Kleiderschrank.  Drück dort [E]: Hut, Handschuhe, Tattoo, Gangart und Bart, du siehst dich dabei von vorn.  Später hängen an der Werkzeug-Wand bei der Schmiede die Spitzhacke und die Zwei-Mann-Säge.", "", "wait"],
 	["Beim Holzlager steht am Karren-Stand deine Schubkarre: [E] und schieben, Stämme hüpfen von selbst rein, an der Mühle auskippen.  Neben der Mühle wackelt der Turm: jeder Stamm drauf gibt mehr Geld, aber er kann umkippen!  Und mit [E] an einem Baum ritzt du deinen Namen in die Rinde.", "", "wait"],
-	["Neben jeder Station steht ein Upgrade-Brett.  Schau eine Plakette an: daneben erscheint, was sie kann und was sie kostet.  [E] kauft.  Oben auf dem Schild baust du die Station aus: mehr Sterne, höhere Upgrades.", "", "wait"],
+	["Alle Upgrades gibt es in der Baumeister-Hütte (Kompass: Baumeister).  Für jede Station steht dort ein Modelltisch mit einer kleinen Nachbildung.  Schau eine Plakette vorne am Tisch an: daneben erscheint, was sie kann und was sie kostet.  [E] kauft.  Am Namensschild baust du die Station aus: mehr Sterne, höhere Upgrades, und draußen wächst die echte Station mit.", "", "wait"],
 	["Später baust du mit [B] Fließbänder: vom Waldweg zur Mühle oder zur Lagerhalle.  Vorne kommt ein Einwurf-Trichter dran.  Rucksack oder Schubkarre reinkippen, dann fahren die Stämme von allein.  Deine Helfer nutzen die Trichter auch!", "", "wait"],
 	["Bauen mit [B]: Du hast den Hammer in der Hand.  Zeig auf eine Plattform oder Wand, dann baust du oben weiter.  Bau dir ein eigenes Zelt und drück dort [E]!", "", "wait"],
 	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
@@ -13997,7 +14017,7 @@ func lumi_talk() -> void:
 	var lines := [goal_label.text.replace("ZIEL: ", "Dein Ziel: ") if goal_label else "", finale.progress_text(),
 		"Tipp: Bäckerin Berta und Mitspielen mit der Band geben dir mehr Schaden. Alles stapelt sich!",
 		"Tipp: Im Rucksack [Tab] kannst du Wertsachen jetzt in Mengen verkaufen.",
-		"Tipp: Domino-Kraft hängt am Upgrade-Brett der Schmiede. Jede Stufe reißt mehr Bäume mit.",
+		"Tipp: Domino-Kraft hängt in der Baumeister-Hütte am Tisch der Schmiede. Jede Stufe reißt mehr Bäume mit.",
 		"Du machst das super! Ich fliege hier am Lagerfeuer rum, wenn du mich brauchst."]
 	lumi_say(str(lines[randi() % lines.size()]))
 
@@ -16354,6 +16374,8 @@ func _draw_compass() -> void:
 	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)], [mega_pos(), "Mega", Color(1, 0.4, 0.3)], [VULKAN_POS, "Vulkan", Color(1, 0.55, 0.2)]]
 	if me.x > CAVE_X - 200.0:  # Update 44: unter Tage zeigt der Kompass nur die Freunde
 		marks.clear()
+	if me.x < CAVE_X - 200.0 and _flat(me).distance_to(_flat(station_pos.erfinder)) < 140.0:
+		marks.append([station_pos.erfinder, "Baumeister", Color(0.95, 0.8, 0.5)])  # Update 99: Upgrades gibt es in der Baumeister-Hütte
 	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < CAVE_X - 200.0:
 		marks.append([mine_door(), "Mine", Color(0.85, 0.7, 0.5)])
 	if inseln_open() and me.x < CAVE_X - 200.0:
@@ -17154,7 +17176,7 @@ func _camp_extras(mill: Node3D) -> void:
 
 
 const SIGN_TEXT := {"muehle": "Saegewerk", "schmiede": "Schmiede", "rucksack": "Rucksack-Laden", "garage": "Werkstatt",
-	"auktion": "Auktion", "rad": "Gluecksrad", "helfer": "Helfer-Markt", "erfinder": "Erfinder", "schreinerei": "Schreinerei", "teich": "Angelteich"}
+	"auktion": "Auktion", "rad": "Gluecksrad", "helfer": "Helfer-Markt", "erfinder": "Baumeister", "schreinerei": "Schreinerei", "teich": "Angelteich"}
 
 
 func _camp_signs() -> void:
