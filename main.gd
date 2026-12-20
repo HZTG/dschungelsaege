@@ -283,6 +283,7 @@ var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
+var menues: Node  # Update 65: menues.gd (Menues mit Gefuehl)
 var finale: Node3D  # Update 61: finale.gd (Mega-Baum wehrt sich, Endflug, Denkmal, Laternen)
 var aexte: Node  # Update 60: aexte.gd (Axt-Sammlung, Schmieden im Takt, Axt-Wand)
 var werkstatt: Node3D  # Update 59: werkstatt.gd (freies Bauen, Haengematte, Zelt, Puzzle-Truhen)
@@ -954,6 +955,10 @@ func _build_world() -> void:
 	geschichten.name = "Geschichten"
 	geschichten.main = self
 	add_child(geschichten)
+	menues = preload("res://menues.gd").new()
+	menues.name = "Menues"
+	menues.main = self
+	add_child(menues)
 
 	sun = DirectionalLight3D.new()
 	sun.light_volumetric_fog_energy = 3.0
@@ -2234,6 +2239,8 @@ func _synth_bird(rate: int) -> PackedFloat32Array:
 
 
 func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0) -> void:
+	if name == "buy" and menues:
+		menues.konfetti()  # Update 65
 	if not sfx.has(name) or float(cfg.sfx) <= 0.0:
 		return
 	vol += linear_to_db(float(cfg.sfx) / 100.0)
@@ -3669,6 +3676,8 @@ func _set_game_ui(on: bool) -> void:
 
 
 func notify_local(text: String) -> void:
+	if not messages.is_empty() and messages.back()[0] == text and Time.get_ticks_msec() - int(messages.back()[1]) < 4000:
+		return  # Update 65: ruhigere Anzeige, gleiche Meldung nicht doppelt
 	messages.append([text, Time.get_ticks_msec()])
 	if messages.size() > 5:
 		messages.pop_front()
@@ -3693,7 +3702,7 @@ func notify_local(text: String) -> void:
 	l.custom_minimum_size.x = 300
 	card.set_meta("t", Time.get_ticks_msec())
 	toast_box.add_child(card)
-	while toast_box.get_child_count() > 4:
+	while toast_box.get_child_count() > 3:
 		toast_box.get_child(0).free()
 
 
@@ -3747,6 +3756,8 @@ func open_overlay(kind: String) -> void:
 	_fill_overlay()
 	if seele and kind != "" and kind != was:
 		seele.appear(kind)
+		if menues:
+			menues.stil(kind)  # Update 65: jede Station ihr Ton
 
 
 func _row(parent: Node) -> HBoxContainer:
@@ -4011,6 +4022,7 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 		"schmiede":
 			if not _cap_note("Werkzeug: " + tool_name(), tool_level):
 				_shop_row("Werkzeug: " + tool_name() + "  (Stufe %d / %d)" % [tool_level + 1, up_cap() + 1], "Naechste Stufe: Schaden %s -> %s" % [fmt(tool_dmg()), fmt(tool_dmg() * 1.24)], tool_price(), "tool")
+				menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
 			var sr := _row(_card(overlay_body))
 			var sl := _lbl(sr, 17, Color(0.3, 0.18, 0.08))
 			sl.text = "Schleifstein\n+25 %% Schaden für 5 Minuten%s" % ("  (noch scharf!)" if has_buff("scharf") else "")
@@ -4126,7 +4138,10 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 	if not can:
 		tx.text += "\n[color=#9a3b1e]Es fehlen noch %s[/color]" % fmt(price - money)
 	r.add_child(tx)
-	var b := _btn(r, "Kaufen\n%s" % fmt(price), can, func(): req_buy.rpc_id(1, kind))
+	var teuer := can and price >= money * 0.5 and price > 1000.0  # Update 65: Teures gedrueckt halten
+	var b := _btn(r, ("Halten\n%s" if teuer else "Kaufen\n%s") % fmt(price), can, (func(): pass) if teuer else func(): req_buy.rpc_id(1, kind))
+	if teuer and menues:
+		menues.hold(b, func(): req_buy.rpc_id(1, kind))
 	b.custom_minimum_size = Vector2(170, 64)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -4834,6 +4849,8 @@ func _start_game() -> void:
 	if is_instance_valid(menu_cam):
 		menu_cam.queue_free()
 	_set_game_ui(true)
+	if menues:
+		menues.ladebild()  # Update 65: Ladebild mit Tipp
 	local_player = _spawn_player(multiplayer.get_unique_id())
 	if multiplayer.is_server():
 		_restore_inv(1, my_name)
@@ -5450,6 +5467,8 @@ func _send_inv(peer: int) -> void:
 
 @rpc("authority", "reliable")
 func set_inv(items: Dictionary, buff_left: Dictionary) -> void:
+	if menues:
+		menues.inv_changed(items)  # Update 65: Neues huepft
 	my_inv = items.duplicate()
 	for b in buff_left:
 		my_buffs[b] = Time.get_ticks_msec() + int(float(buff_left[b]) * 1000.0)
@@ -8320,6 +8339,8 @@ func _input(event: InputEvent) -> void:
 
 func _fill_settings() -> void:
 	overlay_title.text = "EINSTELLUNGEN"
+	if in_game and menues:
+		menues.figur(overlay_body)  # Update 65: deine Figur im Pausenmenue
 	var tabs := TabContainer.new()
 	tabs.custom_minimum_size = Vector2(760, 380)
 	overlay_body.add_child(tabs)

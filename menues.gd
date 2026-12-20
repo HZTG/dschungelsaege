@@ -1,0 +1,249 @@
+extends Node
+## Update 65 Menues mit Gefuehl: jede Station eigener Fenster-Ton, drehende 3D-Vorschau (Schmiede, Figur im Pausenmenue),
+## Teures gedrueckt halten, Knoepfe klacken, Konfetti beim Kaufen, neue Sachen huepfen in der Leiste, Axt als Mauszeiger,
+## Ladebild mit Tipp beim Start. main.gd legt den Knoten als "Menues" an und ruft die Haken auf.
+
+var main: Node
+var headless := false
+
+const HOLD_S := 0.6
+## Fenster-Ton je Station (leichte Einfaerbung des Holzrahmens)
+const STIL := {
+	"schmiede": Color(1.0, 0.86, 0.78), "teich": Color(0.82, 0.93, 1.0), "halle": Color(1.0, 0.85, 1.0), "altar": Color(0.9, 0.92, 0.95),
+	"tierhaus": Color(1.0, 0.95, 0.82), "sterne": Color(0.78, 0.82, 1.0), "opa": Color(1.0, 0.9, 0.78), "geheim": Color(0.88, 1.0, 0.86),
+	"erfinder": Color(0.86, 0.95, 1.0), "fabrik": Color(0.92, 0.92, 0.92), "aexte": Color(1.0, 0.88, 0.8), "rucksack": Color(0.95, 1.0, 0.88),
+	"denkmal": Color(1.0, 0.95, 0.8), "einstellungen": Color(0.92, 0.95, 1.0),
+}
+const LADE_TIPPS := [
+	"Ein Baum faellt in die Richtung, in die du schaust. Pass auf deine Freunde auf!",
+	"Triff den Kritisch-Ring am Stamm fuer doppelten Schaden.",
+	"Opa Ewald am Lagerfeuer kennt die ganze Dschungel-Sage.",
+	"Dein Begleiter leuchtet nachts wie eine kleine Laterne.",
+	"Unterm Geschenke-Baum liegt jeden Tag ein Tages-Geschenk.",
+	"Bananen schuetzen vor Affen. Melonen machen stark.",
+	"Jede Axt an der Axt-Wand gibt dem Team +1 % Schaden.",
+	"Ganz im Norden wartet der Mega-Baum. Die Laternen zeigen den Weg.",
+]
+const LADE_BILD := ["st_muehle", "st_gbaum", "st_tierhaus", "opa", "st_denkmal", "st_halle", "affenkoenig", "st_schmiede"]
+
+var last_inv := {}
+
+
+func _ready() -> void:
+	headless = DisplayServer.get_name() == "headless"
+	if headless:
+		return
+	_axt_cursor()
+
+
+# ---------------------------------------------------------------- Mauszeiger
+
+func _axt_cursor() -> void:
+	var t: Texture2D = main.icon_tex("tool0")
+	if t == null:
+		return
+	var img: Image = t.get_image()
+	img.decompress()
+	img.resize(36, 36, Image.INTERPOLATE_BILINEAR)
+	img.flip_x()  # Schneide zeigt nach links oben, wo der Klick sitzt
+	Input.set_custom_mouse_cursor(ImageTexture.create_from_image(img), Input.CURSOR_ARROW, Vector2(4, 4))
+
+
+# ---------------------------------------------------------------- Fenster
+
+## ui_seele.appear ruft das bei jedem neuen Fenster auf
+func stil(kind: String) -> void:
+	if main.overlay:
+		main.overlay.self_modulate = STIL.get(kind, Color.WHITE)
+
+
+## Klack beim Druecken (leise, damit es nicht nervt)
+func klack() -> void:
+	main.play_sfx("klack", null, -16.0, randf_range(1.25, 1.4))
+
+
+## Teurer Kauf: Knopf muss kurz gedrueckt gehalten werden (fuellt sich), damit man nicht aus Versehen alles ausgibt
+func hold(b: Button, cb: Callable) -> void:
+	var bar := ColorRect.new()
+	bar.color = Color(1, 0.85, 0.3, 0.45)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.size = Vector2(0, 0)
+	b.add_child(bar)
+	var state := {"tw": null}
+	b.button_down.connect(func():
+		bar.size = Vector2(0, b.size.y)
+		var tw := b.create_tween()
+		state.tw = tw
+		tw.tween_property(bar, "size:x", b.size.x, HOLD_S)
+		tw.tween_callback(func():
+			bar.size.x = 0.0
+			cb.call()))
+	b.button_up.connect(func():
+		if state.tw and state.tw.is_valid() and state.tw.is_running():
+			state.tw.kill()
+			main.notify_local("Gedrueckt halten zum Kaufen (teuer!)")
+		bar.size.x = 0.0)
+
+
+## Kauf geklappt: Konfetti aus der Maus
+func konfetti() -> void:
+	if headless or main.overlay_layer == null or not main.overlay_layer.visible:
+		return
+	var p := CPUParticles2D.new()
+	p.one_shot = true
+	p.amount = 40
+	p.lifetime = 1.2
+	p.explosiveness = 0.95
+	p.direction = Vector2(0, -1)
+	p.spread = 70.0
+	p.initial_velocity_min = 220.0
+	p.initial_velocity_max = 420.0
+	p.gravity = Vector2(0, 700)
+	p.angular_velocity_min = -300.0
+	p.angular_velocity_max = 300.0
+	p.scale_amount_min = 4.0
+	p.scale_amount_max = 7.0
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 0.85, 0.3))
+	g.set_color(1, Color(1, 0.4, 0.6))
+	g.add_point(0.5, Color(0.4, 0.8, 1.0))
+	p.color_initial_ramp = g
+	p.position = main.get_viewport().get_mouse_position()
+	main.overlay_layer.add_child(p)
+	p.emitting = true
+	get_tree().create_timer(1.6).timeout.connect(p.queue_free)
+
+
+## main.set_inv: was mehr geworden ist, huepft in der Leiste
+func inv_changed(items: Dictionary) -> void:
+	if headless:
+		last_inv = items.duplicate()
+		return
+	for i in main.hotbar_slots.size():
+		var it: String = main.HOTBAR[i]
+		if int(items.get(it, 0)) > int(last_inv.get(it, 0)) and not last_inv.is_empty():
+			var pc: Control = main.hotbar_slots[i].panel
+			pc.pivot_offset = pc.size / 2.0
+			var tw := pc.create_tween()
+			tw.tween_property(pc, "position:y", pc.position.y - 14.0, 0.12).set_ease(Tween.EASE_OUT)
+			tw.tween_property(pc, "position:y", pc.position.y, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	last_inv = items.duplicate()
+
+
+# ---------------------------------------------------------------- 3D-Vorschau
+
+## Kleines Fenster mit eigener Welt, in dem ein Modell sich langsam dreht
+func preview(parent: Node, root: Node3D, px: Vector2, cam_dist: float, cam_h: float, look_h: float) -> SubViewportContainer:
+	var svc := SubViewportContainer.new()
+	svc.custom_minimum_size = px
+	svc.stretch = true
+	svc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(svc)
+	var sv := SubViewport.new()
+	sv.own_world_3d = true
+	sv.transparent_bg = true
+	sv.msaa_3d = Viewport.MSAA_2X
+	svc.add_child(sv)
+	var spin := Node3D.new()
+	sv.add_child(spin)
+	spin.add_child(root)
+	var cam := Camera3D.new()
+	cam.position = Vector3(0, cam_h, cam_dist)
+	cam.fov = 40.0
+	sv.add_child(cam)
+	cam.look_at_from_position(cam.position, Vector3(0, look_h, 0))
+	var sun := DirectionalLight3D.new()
+	sun.rotation = Vector3(-0.8, 0.6, 0)
+	sun.light_energy = 1.2
+	sv.add_child(sun)
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_CLEAR_COLOR
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(0.75, 0.72, 0.65)
+	e.ambient_light_energy = 0.8
+	env.environment = e
+	sv.add_child(env)
+	var tw := spin.create_tween().set_loops()
+	tw.tween_property(spin, "rotation:y", TAU, 6.0).from(0.0)
+	return svc
+
+
+func mesh_root(mesh: Mesh, scale := 1.0) -> Node3D:
+	var n := Node3D.new()
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.scale = Vector3.ONE * scale
+	n.add_child(mi)
+	return n
+
+
+## Schmiede: Axt jetzt und nach dem Upgrade nebeneinander, beide drehen sich
+func schmiede_vorschau() -> void:
+	if headless:
+		return
+	var card: PanelContainer = main._card(main.overlay_body)
+	var r: HBoxContainer = main._row(card)
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	var now: int = main.tool_tier()
+	var nxt: int = mini((main.tool_level + 1) / 5, main.TOOL_TIERS.size() - 1)
+	var g := "res://models/werkzeug.glb"
+	var v1 := VBoxContainer.new()
+	r.add_child(v1)
+	preview(v1, mesh_root(main.glb_mesh(g, "Tool%d" % now), 2.6), Vector2(170, 150), 3.4, 1.6, 1.3)
+	main._lbl(v1, 15, Color(0.3, 0.18, 0.08)).text = "Jetzt: %s" % main.TOOL_TIERS[now].name
+	var ar: Label = main._lbl(r, 34, Color(0.18, 0.48, 0.12))
+	ar.text = "  ->  "
+	var v2 := VBoxContainer.new()
+	r.add_child(v2)
+	preview(v2, mesh_root(main.glb_mesh(g, "Tool%d" % nxt), 2.6), Vector2(170, 150), 3.4, 1.6, 1.3)
+	main._lbl(v2, 15, Color(0.18, 0.48, 0.12)).text = ("Neu: %s!" % main.TOOL_TIERS[nxt].name) if nxt != now else "Gleiche Axt, schaerfer"
+
+
+## Pausenmenue: deine Figur dreht sich
+func figur(parent: Node) -> void:
+	if headless or main.local_player == null or main.local_player.model == null:
+		return
+	var copy: Node3D = main.local_player.model.duplicate()
+	copy.transform = Transform3D.IDENTITY
+	var root := Node3D.new()
+	root.add_child(copy)
+	var c := preview(parent, root, Vector2(180, 180), 4.0, 1.5, 1.0)
+	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+
+
+# ---------------------------------------------------------------- Ladebild
+
+func ladebild() -> void:
+	if headless:
+		return
+	var cl := CanvasLayer.new()
+	cl.layer = 90
+	add_child(cl)
+	var bg := ColorRect.new()
+	bg.color = Color(0.1, 0.07, 0.04)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(bg)
+	var v := VBoxContainer.new()
+	v.set_anchors_preset(Control.PRESET_CENTER)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	v.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	v.grow_vertical = Control.GROW_DIRECTION_BOTH
+	bg.add_child(v)
+	var k := randi() % LADE_TIPPS.size()
+	var tr := TextureRect.new()
+	tr.texture = main.icon_tex(LADE_BILD[k % LADE_BILD.size()])
+	tr.custom_minimum_size = Vector2(220, 220)
+	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	v.add_child(tr)
+	var t: Label = main._lbl(v, 34, Color(1, 0.85, 0.3))
+	t.text = "DSCHUNGELSÄGE"
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var l: Label = main._lbl(v, 20, Color(1, 0.95, 0.85))
+	l.text = "Tipp: " + LADE_TIPPS[k]
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var tw := bg.create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_property(bg, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(cl.queue_free)

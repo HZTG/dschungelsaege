@@ -125,6 +125,8 @@ func juice(b: Button) -> void:
 		tw.tween_property(b, "rotation", 0.0, 0.15))
 	b.button_down.connect(func():
 		b.pivot_offset = b.size * 0.5
-		b.scale = Vector2.ONE * 0.93)
+		b.scale = Vector2.ONE * 0.93
+		if main.menues and not b.disabled:
+			main.menues.klack())  # Update 65: Knoepfe klacken
 	b.button_up.connect(func():
 		b.create_tween().tween_property(b, "scale", Vector2.ONE * 1.05, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT))
