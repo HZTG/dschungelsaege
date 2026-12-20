@@ -859,6 +859,8 @@ func _local_move(delta: float) -> void:
 func _playing() -> bool:
 	if main.freunde and main.freunde.spec_pid != 0:
 		return false  # Update 63: schaut gerade einem Freund zu
+	if main.schmiede2 and main.schmiede2.aktiv():
+		return false  # Update 106: steht am Amboss
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or has_meta("reel") or (mob and main.overlay_kind == "" and not main.build_mode)
 
 
@@ -890,6 +892,8 @@ func _local_chop(delta: float) -> void:
 		ready_at = Time.get_ticks_msec()
 	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode and not (main.dorf and main.dorf.modus != "")  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
 	if main.wz2 and main.wz2.saegt >= 0:  # Update 86: beim Zwei-Mann-Saegen zaehlt Linksklick fuer den Takt
+		chopping = false
+	if main.schmiede2 and main.schmiede2.aktiv():  # Update 106: Linksklick ist der Hammer
 		chopping = false
 	var clicked := Input.is_action_just_pressed("chop") and chopping
 	var hit := _aim(8.0)
