@@ -40,6 +40,10 @@ var pivot: Node3D
 var spring: SpringArm3D
 var cam: Camera3D
 var view_pivot: Node3D       # Werkzeug vor der Kamera in der Ego-Ansicht
+var _vm_yaw := 0.0           # Update 89: letzte Blickrichtung fuer das Nachschwingen der Hand
+var _vm_pitch := 0.0
+var _vm_sway := Vector2.ZERO
+var _vm_t := 0.0
 var view_tools: Array = []
 var chop_timer := 0.0
 var ready_at := 0           # v33: wann die Axt wieder bereit war (Takt fuer den perfekten Schlag)
@@ -606,14 +610,7 @@ func _update_visuals(delta: float) -> void:
 			"polka":
 				arm_r.rotation.x = 0.8 - sin(emote_t * 7.0) * 0.5
 	if view_pivot:
-		if chopping:
-			view_pivot.rotation.x = 0.15 + ((sin(swing * 2.0) * 0.05) if has_saw else (-absf(sin(swing)) * 1.3))
-		elif hammer_t > 0.0:
-			view_pivot.rotation.x = 0.15 - sin(hammer_t / 0.35 * PI) * 1.1
-		else:
-			view_pivot.rotation.x = lerpf(view_pivot.rotation.x, 0.15, k)
-		view_pivot.position.y = -0.42 + (sin(walk_t * 2.0) * 0.015 if moved > 0.5 else 0.0)
-		view_pivot.position.x = 0.38 + (randf_range(-0.01, 0.01) if chopping and has_saw else 0.0)  # Kettensaege vibriert
+		_viewmodel(delta, moved, chopping, has_saw)
 	_idle_anim(delta, moved)
 	if riding:  # sitzen: Beine nach vorn
 		leg_l.rotation.x = -1.25
@@ -635,9 +632,58 @@ func _update_visuals(delta: float) -> void:
 
 
 ## v31: Pausen-Animationen, Kopf schaut zu Mitspielern, Jubel, Landestaub
+# Update 89: Ego-Hand weich animieren (Ausholen, Schlag, Zurueckfedern, Nachschwingen beim Umschauen)
+func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> void:
+	_vm_t += delta
+	var yaw: float = cam.global_rotation.y
+	var pitch: float = cam.global_rotation.x
+	var d := Vector2(wrapf(yaw - _vm_yaw, -PI, PI), pitch - _vm_pitch)
+	_vm_yaw = yaw
+	_vm_pitch = pitch
+	_vm_sway = _vm_sway.lerp((d * 2.5).limit_length(0.12), minf(1.0, delta * 8.0))
+	var f: float = minf(1.0, delta * 9.0)
+	var rx: float = 0.15 + sin(_vm_t * 1.6) * 0.012  # ruhiges Atmen
+	if chopping and not has_saw:
+		var ph: float = fposmod(swing, PI) / PI  # ein Schlag pro Halbwelle wie beim Koerper-Arm
+		var rz := 0.0
+		if ph < 0.4:  # ausholen
+			var a: float = smoothstep(0.0, 0.4, ph)
+			rx += a * 0.45
+			rz = a * 0.15
+		elif ph < 0.6:  # schneller Schlag nach unten links
+			var b: float = smoothstep(0.4, 0.6, ph)
+			rx += lerpf(0.45, -0.9, b)
+			rz = lerpf(0.15, -0.2, b)
+		else:  # weich zurueck
+			var c: float = smoothstep(0.6, 1.0, ph)
+			rx += lerpf(-0.9, 0.0, c)
+			rz = lerpf(-0.2, 0.0, c)
+		view_pivot.rotation.x = rx
+		view_pivot.rotation.z = rz
+	elif chopping:
+		view_pivot.rotation.x = lerpf(view_pivot.rotation.x, rx + sin(swing * 2.0) * 0.04, minf(1.0, delta * 14.0))
+		view_pivot.rotation.z = lerpf(view_pivot.rotation.z, 0.0, f)
+	elif hammer_t > 0.0:
+		var h: float = sin(hammer_t / 0.35 * PI)
+		view_pivot.rotation.x = rx - h * h * 0.8
+		view_pivot.rotation.z = lerpf(view_pivot.rotation.z, 0.0, f)
+	else:
+		view_pivot.rotation.x = lerpf(view_pivot.rotation.x, rx, f)
+		view_pivot.rotation.z = lerpf(view_pivot.rotation.z, 0.0, f)
+	view_pivot.rotation.y = 0.35 - _vm_sway.x * 0.5
+	var bob := 0.0
+	var side := 0.0
+	if moved > 0.5:  # weiche Acht beim Gehen statt Zittern
+		bob = -absf(sin(walk_t)) * 0.022
+		side = sin(walk_t) * 0.012
+	var jit: float = randf_range(-0.006, 0.006) if chopping and has_saw else 0.0  # Kettensaege vibriert
+	var g: float = minf(1.0, delta * 12.0)
+	view_pivot.position.x = lerpf(view_pivot.position.x, 0.38 + side - _vm_sway.x * 0.15 + jit, g)
+	view_pivot.position.y = lerpf(view_pivot.position.y, -0.42 + bob + _vm_sway.y * 0.12, g)
+
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
-	var busy := moved > 0.5 or chopping or riding or gliding or emote_t > 0.0
+	var busy: bool = moved > 0.5 or chopping or riding or gliding or emote_t > 0.0 or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
 	if cheer_t > 0.0:
 		cheer_t -= delta
 		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
@@ -688,12 +734,24 @@ func _idle_anim(delta: float, moved: float) -> void:
 			arm_l.rotation.x = lerpf(arm_l.rotation.x, 3.0, w)
 			arm_r.rotation.x = lerpf(arm_r.rotation.x, 3.0, w)
 			hx = -0.2
-		"sitzen":
-			leg_l.rotation.x = lerpf(leg_l.rotation.x, -1.5, w)
-			leg_r.rotation.x = lerpf(leg_r.rotation.x, -1.5, w)
-			model.position.y = lerpf(model.position.y, -0.5, w)
-			arm_r.rotation.x = lerpf(arm_r.rotation.x, 0.6, w)
-	if idle_kind != "schulter":
+		"sitzen":  # Update 88 (Adrian: "Hinsetzen schöner"): locker auf den Boden, Beine leicht auseinander, auf die Hände gestuetzt
+			leg_l.rotation.x = lerpf(leg_l.rotation.x, -1.45, w)
+			leg_r.rotation.x = lerpf(leg_r.rotation.x, -1.35, w)
+			leg_l.rotation.z = lerpf(leg_l.rotation.z, -0.22, w)
+			leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.22, w)
+			model.position.y = lerpf(model.position.y, -0.46, w)
+			arm_l.rotation.x = lerpf(arm_l.rotation.x, -0.55, w)
+			arm_r.rotation.x = lerpf(arm_r.rotation.x, -0.55, w)
+			arm_l.rotation.z = lerpf(arm_l.rotation.z, -0.4, w)
+			arm_r.rotation.z = lerpf(arm_r.rotation.z, 0.4, w)
+			hx = -0.18 + sin(idle_t * 0.7) * 0.06  # schaut entspannt nach oben, atmet
+			model.scale.y = lerpf(model.scale.y, 1.0 + sin(idle_t * 1.8) * 0.012, w)
+	if idle_kind != "sitzen":
+		leg_l.rotation.z = lerpf(leg_l.rotation.z, 0.0, k)
+		leg_r.rotation.z = lerpf(leg_r.rotation.z, 0.0, k)
+		if idle_kind != "schulter":
+			arm_l.rotation.z = lerpf(arm_l.rotation.z, -0.15, k)
+	if idle_kind != "schulter" and idle_kind != "sitzen":
 		arm_r.rotation.z = lerpf(arm_r.rotation.z, 0.15, k)
 	if idle_kind != "pfeifen":
 		model.rotation.z = lerpf(model.rotation.z, 0.0, k)
@@ -943,6 +1001,8 @@ func _place_weak(info: Dictionary) -> void:
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.albedo_color = Color(0.3, 0.95, 1.0)
+		m.no_depth_test = true  # Update 88 (Adrian: Kombo-Punkt hinter grossen Wurzeln): immer sichtbar, er sitzt ja auf deiner Seite
+		m.render_priority = 10
 		ring.material_override = m
 		weak.add_child(ring)
 		var dot := MeshInstance3D.new()
@@ -956,7 +1016,7 @@ func _place_weak(info: Dictionary) -> void:
 	out = out.normalized() if out.length() > 0.01 else Vector3.BACK
 	out = out.rotated(Vector3.UP, randf_range(-0.6, 0.6))
 	var big: bool = info.r > 2.0
-	weak_pos = center + out * (info.r * 0.95 + 0.06) + Vector3(0, randf_range(0.8, 2.4 if big else minf(1.9, info.h * 0.5)), 0)
+	weak_pos = center + out * (info.r * 0.95 + 0.06) + Vector3(0, (randf_range(2.6, 3.8) if big and not key_is_tree(weak_key) else randf_range(0.8, 2.4 if big else minf(1.9, info.h * 0.5))), 0)
 	var nrm := out
 	if key_is_tree(weak_key):  # Update 52 (Adrian: Ring verschwindet in den Wurzeln grosser Baeume): in die Luecke zwischen zwei Wurzeln
 		var rot: float = main.t_rot[int(weak_key.substr(1))]

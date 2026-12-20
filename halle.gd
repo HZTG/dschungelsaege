@@ -294,9 +294,11 @@ func _spin_tick(k: int, delta: float) -> void:
 		if mine:
 			slot_res = s.res
 			slot_msg = s.msg
-			if float(s.win) > 0.0:
+			if s.get("gut", true):  # Update 89: nur bei echtem Plus klingelt es
 				main.play_sfx("klingel", null, -2.0, 1.0)
 				main.play_sfx("coin", null, -4.0, 1.2)
+			else:
+				main.play_sfx("pop", null, -2.0, 0.6)
 			if main.overlay_kind == "halle":
 				main._fill_overlay()
 
@@ -502,7 +504,7 @@ func req_slot(k: int, lvl: int) -> void:
 	main.prog["jackpot"] = jackpot() + b * JACKPOT_CUT
 	var res := [_roll(), _roll(), _roll()]
 	var ev := slot_eval(res, b)
-	slot_spin.rpc(k, res, s, float(ev[0]), String(ev[1]))
+	slot_spin.rpc(k, res, s, float(ev[0]), String(ev[1]), float(ev[0]) > b)
 	await get_tree().create_timer(SPIN_SECS).timeout
 	busy[k] = false
 	if not main.in_game:
@@ -517,11 +519,11 @@ func req_slot(k: int, lvl: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func slot_spin(k: int, res: Array, peer: int, win: float, msg: String) -> void:
+func slot_spin(k: int, res: Array, peer: int, win: float, msg: String, gut: bool = true) -> void:
 	if headless:
 		return
 	var txt := msg if win <= 0.0 else "%s  +%s" % [msg, main.fmt(win)]
-	spins[k] = {"t": 0.0, "res": res, "peer": peer, "win": win, "msg": txt}
+	spins[k] = {"t": 0.0, "res": res, "peer": peer, "win": win, "msg": txt, "gut": gut}
 	main.play_sfx("ratter", wpos(Vector3(SLOT_X[k], 1.5, SLOT_Z)), 0.0, 0.6)
 
 

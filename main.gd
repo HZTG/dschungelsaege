@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 88  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 89  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -2731,10 +2731,11 @@ func _build_camp() -> void:
 	_box(Vector3(1, 5, 1), o + Vector3(-3, 4, -1.5), Color(0.4, 0.3, 0.3), st)
 	var oven := _mesh(_sphere(1.0, 0.8), o + Vector3(2.8, 1.0, 0), Color(0.6, 0.3, 0.2), st)
 	oven.scale = Vector3(1.3, 1, 1.3)
-	var ember := _mesh(_sphere(0.55), o + Vector3(2.8, 0.9, -0.75), Color(1, 0.5, 0.1), st)
+	var ember := _mesh(_sphere(0.3), o + Vector3(2.8, 1.3, -0.3), Color(1, 0.5, 0.1), st)  # Update 89: Glut in der neuen Esse
+	ember.scale = Vector3(1.4, 0.5, 1.0)
 	_glow(ember, Color(1, 0.4, 0.05), 4.0)
 	_box(Vector3(1.2, 0.8, 0.6), o + Vector3(1.5, 0.4, 2.5), Color(0.25, 0.25, 0.3), st)  # Amboss
-	_dress(st, "Schmiede", [ember])
+	_dress(st, "Schmiede", [ember], "res://models/stationen2.glb")  # Update 89: art/stationen2.py
 	_label("SCHMIEDE\n[E] Werkzeug & Waffen", o + Vector3(0, 7, 0), st, 80)
 	# Rucksack-Laden (Zelt)
 	st = _station("rucksack", camp)
@@ -3900,6 +3901,13 @@ func _build_ui() -> void:
 	if not Engine.has_meta("update_checked") and OS.get_cmdline_user_args().is_empty():
 		Engine.set_meta("update_checked", true)
 		_check_update.call_deferred()
+		var ut := Timer.new()  # Update 88: im Spiel alle 5 Minuten nach neuen Versionen schauen
+		ut.wait_time = 300.0
+		ut.autostart = true
+		ut.timeout.connect(func():
+			if in_game and not update_laeuft:
+				_check_update(false))
+		add_child(ut)
 
 
 func _slot_path(i: int) -> String:
@@ -4621,6 +4629,8 @@ func _update_goal() -> void:
 			"Tipp: Halte [C] zum Ranzoomen. Mausrad dabei zoomt stärker oder schwächer.",
 			"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt, ganz nah siehst du jeden Baum und alle Stationen.",
 			"Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Säge-Werkbank in der Handwerker-Gasse und wirfst sie selbst an!",
+			"Tipp: Kommt ein Update, musst du das Spiel nicht schließen. Esc drücken und \"Jetzt updaten\" wählen!",
+			"Tipp: Mit [C] gedrückt halten zoomst du wie mit einem Fernglas. Mausrad ändert die Stärke.",
 			"Tipp: Im Wohnviertel östlich vom Lagerfeuer steht ein Kleiderschrank. Dort änderst du Hut, Handschuhe, Tattoo, Gangart und Bart und siehst dich dabei von vorn.",
 			"Tipp: An der Werkzeug-Wand bei der Schmiede gibt es ab Zone 3 die Spitzhacke (Steinbäume, Erz +50 %) und ab Zone 5 die Zwei-Mann-Säge für dicke Bäume.",
 			"Tipp: Steinbäume im Versteinerten Wald knackst du nur mit der Spitzhacke. Sie geben Erz und manchmal ein Juwel.",
@@ -4852,7 +4862,12 @@ func _interact_prompt() -> String:
 				return "Glücksrad: ab Zone 2"
 			return "[E] Glücksrad drehen (kostet %s)" % fmt(spin_cost())
 		"weg":
-			return "[E] Weg in Zone %d freischlagen" % (unlocked_zone + 1)
+			var wz := unlocked_zone + 1
+			if waechter.blockiert(wz):
+				return "Erst den WÄCHTER-BAUM fällen (Kompass: Wächter), dann geht die Hecke auf"
+			if money < zone_price(wz):
+				return "Hecke zu Zone %d: es fehlen noch %s   [E] Infos" % [wz, fmt(zone_price(wz) - money)]
+			return "[E] Hecke aufschlagen: Zone %d für %s" % [wz, fmt(zone_price(wz))]
 		"hain":
 			return "[E] Ewiger Hain"
 		"beet":
@@ -4957,6 +4972,14 @@ func _interact() -> void:
 		"rad":
 			if unlocked_zone >= 2:
 				req_spin.rpc_id(1)
+		"weg":  # Update 89 (Adrian: Knopf an der Hecke geht nicht): direkt an der Hecke freischlagen, kein Fenster
+			if unlocked_zone < MAX_ZONE and not waechter.blockiert(unlocked_zone + 1) and money >= zone_price(unlocked_zone + 1):
+				req_buy.rpc_id(1, "zone")
+				for i in 4:
+					chips(local_player.global_position + Vector3(0, 1.5, 0), ZONES[unlocked_zone + 1].leaf, 10)
+				play_sfx("chop", null, 0.0, 0.8)
+			else:
+				open_overlay("weg")
 		"beet":
 			req_harvest.rpc_id(1, int(t[1]))
 		"lichtung":
@@ -6215,12 +6238,12 @@ func req_spin() -> void:
 	money -= cost
 	_send_team(0, "")
 	wheel.set_meta("spinning", true)
-	spin_wheel.rpc()
+	var r := randf()  # Update 89: Ergebnis vorher auslosen, damit Klang und Konfetti dazu passen
+	spin_wheel.rpc(r >= 0.5)
 	await get_tree().create_timer(3.2).timeout
 	if not in_game:
 		return
 	wheel.remove_meta("spinning")
-	var r := randf()
 	var msg := ""
 	if r < 0.5:  # v29: im Schnitt verliert man jetzt (vorher +55 % pro Dreh = unendlich Geld)
 		msg = "Niete! Das Rad hat %s gefressen." % fmt(cost)
@@ -6244,10 +6267,13 @@ func req_spin() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func spin_wheel() -> void:
+func spin_wheel(gut: bool = true) -> void:
 	var tw := create_tween()
 	tw.tween_property(wheel, "rotation:z", wheel.rotation.z + TAU * 6.0 + randf() * TAU, 3.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
-	tw.tween_callback(func():  # Konfetti!
+	tw.tween_callback(func():
+		if not gut:  # Niete: kein Glücksklang, nur ein trauriges Plopp
+			play_sfx("pop", wheel.global_position, -2.0, 0.6)
+			return
 		for c in [Color(1, 0.3, 0.3), Color(1, 0.85, 0.2), Color(0.3, 0.8, 0.4), Color(0.3, 0.6, 1), Color(0.9, 0.4, 0.9)]:
 			chips(wheel.global_position, c, 8)
 		play_sfx("coin", wheel.global_position, 2.0, 1.0))
@@ -6674,7 +6700,15 @@ func _restore_inv(peer: int, pname: String) -> void:
 
 # ---------------------------------------------------------------- Auto-Update
 
-func _check_update() -> void:
+var update_neu := 0      # Update 88: bekannte neueste Version (0 = keine bekannt)
+var update_url := ""
+var update_laeuft := false
+
+
+## Update 88 (Adrian: "nen Update knopf im Spiel das ich das Spiel nicht immer erst schließen muss"):
+## im Menue wird wie bisher sofort geladen; im Spiel wird alle 5 Minuten nachgeschaut und im Esc-Menue
+## steht dann "Jetzt updaten". Der Knopf speichert, laedt und startet das Spiel neu.
+func _check_update(sofort := true) -> void:
 	if mobile:
 		return  # Handy-APK hat eigene Texturen, das PC-Update passt nicht
 	var http := HTTPRequest.new()
@@ -6682,6 +6716,7 @@ func _check_update() -> void:
 	http.timeout = 8.0
 	var api := OS.get_environment("DS_UPDATE_API") if OS.has_environment("DS_UPDATE_API") else UPDATE_API  # nur zum Testen
 	if http.request(api + "?t=%d" % Time.get_unix_time_from_system()) != OK:
+		http.queue_free()
 		return
 	var res: Array = await http.request_completed
 	http.queue_free()
@@ -6694,23 +6729,52 @@ func _check_update() -> void:
 	var url := str(data.get("pck", ""))
 	if latest <= VERSION or not (url.begins_with("https://raw.githubusercontent.com/") or OS.has_environment("DS_UPDATE_API")):
 		return
-	menu_status.text = "Neue Version %d gefunden, lade Update..." % latest
+	var neu := latest > update_neu
+	update_neu = latest
+	update_url = url
+	if sofort:
+		_do_update()
+	elif neu and in_game:
+		notify_local("Update %d ist da!  Esc drücken: \"Jetzt updaten\" speichert und startet neu." % latest)
+		if overlay_kind == "einstellungen":
+			_fill_overlay()
+
+
+func _upd_status(t: String) -> void:
+	if is_instance_valid(menu_status) and menu_status.is_visible_in_tree():
+		menu_status.text = t
+	else:
+		notify_local(t)
+
+
+func _do_update() -> void:
+	if update_laeuft or update_neu <= VERSION or update_url == "":
+		return
+	update_laeuft = true
+	var latest := update_neu
+	if in_game and multiplayer.is_server():
+		save_game()
+	_upd_status("Lade Update %d..." % latest)
 	var dl := HTTPRequest.new()
 	add_child(dl)
 	dl.download_file = "user://update.tmp"
 	dl.timeout = 120.0
-	if dl.request(url) != OK:
+	if dl.request(update_url) != OK:
+		dl.queue_free()
+		update_laeuft = false
 		return
-	res = await dl.request_completed
+	var res: Array = await dl.request_completed
 	dl.queue_free()
 	if res[0] != HTTPRequest.RESULT_SUCCESS or res[1] != 200:
-		menu_status.text = "Update konnte nicht geladen werden. Du spielst Version %d." % VERSION
+		_upd_status("Update konnte nicht geladen werden. Du spielst Version %d." % VERSION)
+		update_laeuft = false
 		return
+	Engine.set_meta("menu_msg", "Update %d ist drin!" % latest)
 	var dir := ProjectSettings.globalize_path("user://")
 	DirAccess.remove_absolute(dir + "update.pck")
 	if DirAccess.rename_absolute(dir + "update.tmp", dir + "update.pck") == OK:
 		_store_text("user://update_version.txt", str(latest))
-		menu_status.text = "Update auf Version %d geladen! Spiel startet neu..." % latest
+		_upd_status("Update auf Version %d geladen! Spiel startet neu..." % latest)
 		await get_tree().create_timer(1.5).timeout
 		OS.create_process(OS.get_executable_path(), [])
 		get_tree().quit()
@@ -6719,12 +6783,12 @@ func _check_update() -> void:
 	# Neue .exe (boot.gd) macht das beim Start, alte .exe bekommt dafuer ein kleines cmd-Skript.
 	_store_text("user://update_pending.txt", str(latest))
 	if OS.get_name() != "Windows":
-		menu_status.text = "Update auf Version %d geladen. Bitte das Spiel neu starten." % latest
+		_upd_status("Update auf Version %d geladen. Bitte das Spiel neu starten." % latest)
 		return
 	var w := dir.replace("/", "\\")
 	var cmd := 'ping -n 3 127.0.0.1 >nul & move /y "%supdate.tmp" "%supdate.pck" >nul && (echo %d)>"%supdate_version.txt" & del "%supdate_pending.txt" & start "" "%s"' % [
 		w, w, latest, w, w, OS.get_executable_path().replace("/", "\\")]
-	menu_status.text = "Update auf Version %d geladen! Spiel startet neu..." % latest
+	_upd_status("Update auf Version %d geladen! Spiel startet neu..." % latest)
 	await get_tree().create_timer(1.5).timeout
 	OS.create_process("cmd.exe", ["/c", cmd])
 	get_tree().quit()
@@ -7209,12 +7273,34 @@ func _update_trophies() -> void:
 		var t := Node3D.new()
 		t.position = Vector3(-2.4 + (i % 5) * 1.2, 1.05, -0.45 + (i / 5) * 0.9)
 		trophy_root.add_child(t)
-		_mesh(_cyl(0.12, 0.16, 0.6, 8), Vector3(0, 0.3, 0), Color(1, 0.78, 0.2), t)
-		var crown := _mesh(_sphere(0.35), Vector3(0, 0.8, 0), Color(1, 0.8, 0.2).lerp(ZONES[mini(b * 3 + 2, MAX_ZONE)].leaf, 0.35), t)
-		_glow(crown, Color(1, 0.7, 0.1), 0.7)
+		# Update 88 (Adrian: "trophäen von den bössen schöner ... ne kleine Version von den bäumen, sind grade nur bälle"):
+		# Mini-Bossbaum in seinen echten Farben, mit Gesicht, auf einem Holzsockel mit Goldrand
+		_box(Vector3(0.62, 0.16, 0.62), Vector3(0, 0.08, 0), Color(0.42, 0.26, 0.13), t, false)
+		_box(Vector3(0.66, 0.04, 0.66), Vector3(0, 0.17, 0), Color(1, 0.78, 0.2), t, false)
+		var mini_b := Node3D.new()
+		mini_b.position = Vector3(0, 0.19, 0)
+		t.add_child(mini_b)
+		var bm := _tree_mat("res://textures/rinde_boss.png", 0.45)
+		bm.albedo_color = BOSSES[b].bark
+		var lm := _tree_mat("res://textures/laub.png", 0.3)
+		lm.albedo_color = BOSSES[b].leaf
+		var hoch := 1.0
+		for part in [["BossStamm", bm], ["BossKrone", lm]]:
+			var mi := MeshInstance3D.new()
+			mi.mesh = glb_mesh("res://models/spezial.glb", part[0])
+			mi.material_override = part[1]
+			mini_b.add_child(mi)
+			hoch = maxf(hoch, mi.mesh.get_aabb().end.y)
+		mini_b.scale = Vector3.ONE * (0.95 / hoch)
+		for sd in [-1.0, 1.0]:  # Kulleraugen wie beim grossen Boss
+			_mesh(_sphere(0.055), Vector3(0.06 * sd, 0.5, -0.13), Color.WHITE, t)
+			_mesh(_sphere(0.028), Vector3(0.06 * sd, 0.49, -0.175), Color.BLACK, t)
+		if b >= 3:  # Kristall und Gold leuchten
+			lm.emission_enabled = true
+			lm.emission = BOSSES[b].leaf * 0.3
 	var st: Node3D = station_nodes.get("trophaeen")
 	if st and st.has_node("lbl"):
-		st.get_node("lbl").text = "TROPHAEEN\n%d Boss-Bäume: +%d%% Geld" % [trophies.size(), trophies.size() * 5]
+		st.get_node("lbl").text = "TROPHÄEN\n%d Boss-Bäume: +%d%% Geld" % [trophies.size(), trophies.size() * 5]
 
 
 func _update_base_visuals() -> void:
@@ -8842,6 +8928,13 @@ func _fill_settings() -> void:
 				save_game()
 				notify_local("Gespeichert!"))
 		_btn(r, "Zum Hauptmenü", true, func(): _show_menu("Zurück im Hauptmenü."))
+		if not mobile:  # Update 88: Update-Knopf im Spiel
+			if update_neu > VERSION:
+				_btn(r, "Jetzt updaten (Version %d)" % update_neu, not update_laeuft, func(): _do_update())
+			else:
+				_btn(r, "Nach Update suchen", true, func():
+					notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
+					_check_update(false))
 	else:
 		_btn(r, "Fertig", true, func(): open_overlay(""))
 	_btn(r, "Spiel beenden", true, func(): _notification(NOTIFICATION_WM_CLOSE_REQUEST))
@@ -9808,6 +9901,38 @@ func _shot() -> void:
 				await get_tree().create_timer(0.5).timeout
 				sbau.zug_fx(3, true)
 				await get_tree().create_timer(0.6).timeout
+		if ar == "--u89weg" and local_player:  # Test: an der Hecke stehen, [E], Weg kaufen
+			money = zone_price(unlocked_zone + 1) * 2.0
+			var wp: Vector3 = _at_q(1.0, ZR[unlocked_zone] - 1.6)
+			local_player.position = wp + Vector3(0, 1, 0)
+			await get_tree().create_timer(1.0).timeout
+			print("U89WEG pos ", local_player.global_position, " dist ", _dist_c(_flat(local_player.global_position)), " ZR ", ZR[unlocked_zone], " target ", _interact_target(), " prompt ", prompt_label.text)
+			_interact()
+			await get_tree().create_timer(0.5).timeout
+			print("U89WEG overlay ", overlay_kind, " waechter ", waechter.blockiert(unlocked_zone + 1))
+			await get_tree().create_timer(1.0).timeout
+			print("U89WEG zone ", unlocked_zone, " built ", built_zone)
+			for uz in [1, 3, 6, 9, 12]:
+				unlocked_zone = uz
+				_rebuild_zone_stuff(uz)
+				var bad := 0
+				for ai in 72:
+					var qp: Vector3 = _at_q(ai * TAU / 72.0, ZR[uz] - 1.6)
+					local_player.global_position = qp + Vector3(0, 1, 0)
+					var it: Array = _interact_target()
+					if it.is_empty() or it[0] != "weg":
+						bad += 1
+						if bad < 4:
+							print("U89WEG  ", uz, " a=", ai, " ", it)
+				print("U89WEG uz ", uz, " bad ", bad)
+		if ar == "--u88troph" and local_player:
+			trophies = [0, 1, 2, 3, 4, 0, 2]
+			_update_trophies()
+			var tp: Vector3 = station_pos.trophaeen
+			var zt: Vector3 = _flat(SPAWN - tp).normalized()
+			local_player.position = tp + zt * 3.0 + Vector3(0, 1, 0)
+			local_player.yaw = atan2(zt.x, zt.z)
+			local_player.pitch = -0.2
 		if ar.begins_with("--u88karte=") and local_player:
 			open_overlay("weltkarte")
 			await get_tree().create_timer(0.3).timeout

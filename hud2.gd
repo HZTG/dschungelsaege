@@ -13,6 +13,8 @@ var buffs: Control
 var quests: VBoxContainer
 var q_key := ""
 var ring: Control
+var kreuz: Control
+var fake_aim: bool = "--u89aim" in OS.get_cmdline_user_args()
 var pill: HBoxContainer
 var pill_lbl: Label
 var uhr: Control
@@ -123,17 +125,24 @@ func _bau() -> void:
 	m.info_label.add_theme_font_size_override("font_size", 15)
 	if m.mobile:
 		return
-	# Lebensring ums Fadenkreuz
+	# Update 89 (Adrian: Leiste nicht am Fadenkreuz): Baum-Leiste oben unter dem Kompass
 	ring = Control.new()
-	ring.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	ring.offset_left = -34
-	ring.offset_right = 34
-	ring.offset_top = -34
-	ring.offset_bottom = 34
+	ring.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	ring.offset_left = -130
+	ring.offset_right = 130
+	ring.offset_top = 58
+	ring.offset_bottom = 90
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.draw.connect(_ring_draw)
 	root.add_child(ring)
-	m.aim_label.offset_top = 40
+	# kleines gezeichnetes Fadenkreuz statt "+" (haengt am alten Label, damit Ein-/Ausblenden gleich bleibt)
+	m.crosshair.text = ""
+	kreuz = Control.new()
+	kreuz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	kreuz.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	kreuz.draw.connect(_kreuz_draw)
+	m.crosshair.add_child(kreuz)
+	m.aim_label.offset_top = 26
 	m.aim_label.add_theme_font_size_override("font_size", 17)
 	# [E] als Taste neben dem Fadenkreuz
 	pill = HBoxContainer.new()
@@ -288,7 +297,7 @@ func _quests() -> void:
 		var nz: int = m.unlocked_zone + 1
 		var price: float = m.zone_price(nz)
 		if m.money >= price:
-			liste.append(["t_zone", "Zone %d freischlagen!" % nz, "Genug Geld! Geh zur Mauer und drück [E]", 1.0, _mauer(pp), "Mauer", true])
+			liste.append(["t_zone", "Zone %d freischlagen!" % nz, "Genug Geld! Geh zur Hecke und drück [E]", 1.0, _mauer(pp), "Hecke", true])
 		else:
 			liste.append(["t_zone", "Zone %d: %s" % [nz, m.ZONES[nz].name], "%s von %s Geld" % [m.fmt(m.money), m.fmt(price)], clampf(m.money / price, 0.0, 1.0), Vector3.INF, "", false])
 	else:
@@ -404,11 +413,30 @@ func _mauer(pp: Vector3) -> Vector3:
 # ---------------------------------------------------------------- Fadenkreuz
 
 func _ring_tick() -> void:
+	if fake_aim:  # nur fuer Testbilder (--u89aim)
+		main.aim_info = {"hp": 6, "max": 10, "key": "t", "near": true}
 	var inf: Dictionary = main.aim_info
 	var an: bool = not inf.is_empty() and main.overlay_kind == "" and not main.build_mode
 	ring.visible = an
-	main.crosshair.visible = not an
 	ring.queue_redraw()
+	if kreuz:
+		kreuz.queue_redraw()
+
+
+## Fadenkreuz: vier kurze Striche mit Luecke und Punkt, dunkel umrandet. Zielt man auf etwas, wird es golden und enger.
+func _kreuz_draw() -> void:
+	var ziel: bool = not main.aim_info.is_empty()
+	var gap := 3.0 if ziel else 4.5
+	var ln := 5.0
+	var col := Color(1.0, 0.85, 0.4) if ziel else Color(1, 1, 1, 0.92)
+	var dunkel := Color(0.08, 0.05, 0.02, 0.75)
+	for d in [Vector2.RIGHT, Vector2.LEFT, Vector2.UP, Vector2.DOWN]:
+		var a: Vector2 = d * gap
+		var b: Vector2 = d * (gap + ln)
+		kreuz.draw_line(a - d * 1.0, b + d * 1.0, dunkel, 4.0)
+		kreuz.draw_line(a, b, col, 2.0)
+	kreuz.draw_rect(Rect2(-1.5, -1.5, 3, 3), dunkel)
+	kreuz.draw_rect(Rect2(-0.75, -0.75, 1.5, 1.5), col)
 
 
 func _ring_draw() -> void:
@@ -416,20 +444,28 @@ func _ring_draw() -> void:
 	var inf: Dictionary = m.aim_info
 	if inf.is_empty():
 		return
-	var c := ring.size * 0.5
+	var w := ring.size.x
+	var h := ring.size.y
 	var frac := clampf(float(inf.hp) / maxf(1.0, float(inf.max)), 0.0, 1.0)
 	var col := Color(0.45, 0.95, 0.4).lerp(Color(1, 0.35, 0.25), 1.0 - frac)
-	ring.draw_arc(c, 26.0, 0, TAU, 48, Color(0, 0, 0, 0.45), 7.0, true)
-	ring.draw_arc(c, 26.0, -PI / 2, -PI / 2 + TAU * frac, 48, col, 5.0, true)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.05, 0.04, 0.6)
+	sb.set_corner_radius_all(8)
+	ring.draw_style_box(sb, Rect2(Vector2.ZERO, Vector2(w, h)))
 	var k: String = str(inf.get("key", "t"))
 	var icon := "tool%d" % m.tool_m(m.tool_tier())
 	if (k.begins_with("o") or k.begins_with("z")) and m.wz2 and m.wz2.hat("spitz"):
 		icon = "wz_spitzhacke"
 	var tex: Texture2D = m.icon_tex(icon)
 	if tex:
-		ring.draw_texture_rect(tex, Rect2(c - Vector2(14, 14), Vector2(28, 28)), false, Color(1, 1, 1, 0.9))
+		ring.draw_texture_rect(tex, Rect2(Vector2(6, 4), Vector2(24, 24)), false)
+	var bar := Rect2(36, 11, w - 84, 10)
+	ring.draw_rect(bar.grow(2), Color(0, 0, 0, 0.55))
+	ring.draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), col)
+	ring.draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, 3)), Color(1, 1, 1, 0.25))
+	ring.draw_string(m.font_bold, Vector2(w - 44, 21), "%d%%" % int(round(frac * 100.0)), HORIZONTAL_ALIGNMENT_LEFT, 40, 14, Color.WHITE)
 	if not bool(inf.get("near", true)):
-		ring.draw_arc(c, 32.0, 0, TAU, 48, Color(1, 1, 1, 0.25 + 0.2 * sin(t0 * 6.0)), 2.0, true)
+		ring.draw_rect(Rect2(bar.position - Vector2(2, 2), bar.size + Vector2(4, 4)), Color(1, 1, 1, 0.25 + 0.2 * sin(t0 * 6.0)), false, 2.0)
 
 
 func _pill_tick() -> void:
