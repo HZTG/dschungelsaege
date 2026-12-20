@@ -1833,7 +1833,7 @@ func spawn_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		_special_label(id)
 		return
 	_make_special(id, type, boss, pos, mx, hp)
-	play_sfx("alarm")
+	play_sfx("funkeln", null, -6.0)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -2106,6 +2106,7 @@ func _build_sfx() -> void:
 	sfx["bongo"] = _wav(bg, rate)
 	_build_sfx_percussion(rate)
 	_build_sfx_band(rate)
+	preload("res://klang.gd").build(self, rate)  # Update 58: warme Gluecks-Klaenge
 	var pl := PackedFloat32Array()  # Gitarren-Zupfer fuer das Faultier
 	pl.resize(int(rate * 0.9))
 	for i in pl.size():
@@ -10101,7 +10102,7 @@ func set_event(k: String, secs: float) -> void:
 		return
 	notify_local("%s!  %s" % [EVENTS[k].name, EVENTS[k].text])
 	show_banner(EVENTS[k].name, EVENTS[k].text)
-	play_sfx("alarm", null, -6.0, 1.3)
+	play_sfx("fanfare", null, -4.0)
 
 
 @rpc("authority", "call_local", "unreliable")
@@ -10682,7 +10683,7 @@ func _fish_tick(delta: float) -> void:
 			if fish_t <= 0.0:
 				fish_state = "bite"
 				fish_t = 0.9 + 0.1 * u("angel") if UPGRADES.has("angel") else 0.9
-				play_sfx("alarm", fish_spot, -2.0, 1.6)
+				play_sfx("biss", fish_spot, 0.0)
 				chips(fish_spot, Color(0.6, 0.85, 1.0), 10)
 		"bite":  # Pose wird unter Wasser gezogen
 			bob = fish_spot + Vector3(0, -0.12 + sin(t * 30.0) * 0.06, 0)
@@ -11593,7 +11594,7 @@ func saw_hot_hit() -> bool:
 	if saw_heat >= 100.0:
 		saw_over = 3.0
 		notify_local("Die Säge ist überhitzt!  3 Sekunden abkühlen lassen...")
-		play_sfx("alarm", null, -10.0, 1.4)
+		play_sfx("warnung", null, -4.0)
 	return false
 
 
@@ -13524,7 +13525,7 @@ func _firework_launch(start: Vector3) -> void:
 	tail.spread = 25.0
 	rk.add_child(tail)
 	tail.emitting = true
-	play_sfx("alarm", start, -6.0, 2.2)
+	play_sfx("zisch", start, -6.0, 0.8)
 	var top := start + Vector3(randf_range(-6, 6), 34.0, randf_range(-6, 6))
 	var tw := create_tween()
 	tw.tween_property(rk, "global_position", top, 2.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
