@@ -49,6 +49,9 @@ var step_s := 0.0           # v33: Vorzeichen der Laufwelle, Wechsel = Schritt
 var shoot_timer := 0.0
 var send_timer := 0.0
 var swing := 0.0
+var hammer: MeshInstance3D    # Update 59: Bau-Hammer in der Hand, solange gebaut wird
+var vhammer: MeshInstance3D
+var hammer_t := 0.0           # > 0: Hammerschlag laeuft
 var walk_t := 0.0
 var squash_t := 0.0
 const MOB_PITCH := -1.1   # Handy: Kamera schraeg von oben
@@ -168,6 +171,10 @@ func _ready() -> void:
 	tool_pivot.rotation.x = -PI / 2
 	arm_r.add_child(tool_pivot)
 	tools = _make_tools(tool_pivot)
+	hammer = MeshInstance3D.new()
+	hammer.mesh = main.glb_mesh("res://models/werkstatt.glb", "Hammer")
+	hammer.visible = false
+	tool_pivot.add_child(hammer)
 	weapon_pivot = Node3D.new()  # beste Waffe in der linken Hand
 	weapon_pivot.position = Vector3(0, -0.45, 0)
 	weapon_pivot.rotation.x = -PI / 2
@@ -272,6 +279,10 @@ func _ready() -> void:
 		vtool.scale = Vector3.ONE * 0.6
 		view_pivot.add_child(vtool)
 		view_tools = _make_tools(vtool)
+		vhammer = MeshInstance3D.new()
+		vhammer.mesh = main.glb_mesh("res://models/werkstatt.glb", "Hammer")
+		vhammer.visible = false
+		vtool.add_child(vhammer)
 		view_pivot.visible = false
 
 
@@ -465,9 +476,19 @@ func _update_visuals(delta: float) -> void:
 	if tier != shown_tier:
 		shown_tier = tier
 		for i in tools.size():
-			tools[i].visible = i == tier
+			tools[i].visible = i == tier and not hammer.visible
 			if view_tools.size() > i:
-				view_tools[i].visible = i == tier
+				view_tools[i].visible = i == tier and not hammer.visible
+	var bm: bool = is_local() and main.build_mode
+	if hammer.visible != bm:
+		hammer.visible = bm
+		if vhammer:
+			vhammer.visible = bm
+		for i in tools.size():
+			tools[i].visible = not bm and i == tier
+			if view_tools.size() > i:
+				view_tools[i].visible = not bm and i == tier
+	hammer_t = maxf(0.0, hammer_t - delta)
 	var rk: String = main.rune_glow()  # Update 36: verzaubertes Werkzeug leuchtet
 	if rk != shown_rune:
 		shown_rune = rk
@@ -538,6 +559,8 @@ func _update_visuals(delta: float) -> void:
 		if carrying and not has_saw:
 			rest = 2.75  # v33: haelt den Stamm auf der Schulter fest
 		arm_r.rotation.x = lerpf(arm_r.rotation.x, rest, k)
+	if hammer_t > 0.0:  # Update 59: Hammerschlag beim Bauen
+		arm_r.rotation.x = 0.4 + sin(hammer_t / 0.35 * PI) * 1.9
 	if emote_t > 0.0 and not chopping:  # Update 41: rechte Hand beim Tanzen
 		match emote_kind:
 			"tanz":
@@ -549,6 +572,8 @@ func _update_visuals(delta: float) -> void:
 	if view_pivot:
 		if chopping:
 			view_pivot.rotation.x = 0.15 + ((sin(swing * 2.0) * 0.05) if has_saw else (-absf(sin(swing)) * 1.3))
+		elif hammer_t > 0.0:
+			view_pivot.rotation.x = 0.15 - sin(hammer_t / 0.35 * PI) * 1.1
 		else:
 			view_pivot.rotation.x = lerpf(view_pivot.rotation.x, 0.15, k)
 		view_pivot.position.y = -0.42 + (sin(walk_t * 2.0) * 0.015 if moved > 0.5 else 0.0)
@@ -708,6 +733,9 @@ func _local_move(delta: float) -> void:
 			var fwd := Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)
 			velocity.x = velocity.x * 0.5 + fwd.x * GLIDE_SPEED * 0.5
 			velocity.z = velocity.z * 0.5 + fwd.z * GLIDE_SPEED * 0.5
+	if is_local() and Input.is_action_pressed("jump") and _playing() and main.werkstatt and main.werkstatt.at_ladder(global_position):
+		velocity.y = 3.2  # Update 59: Leiter hochklettern
+		air_jump = false
 	hook_cd = maxf(0.0, hook_cd - delta)
 	move_and_slide()
 	_rope_tick()

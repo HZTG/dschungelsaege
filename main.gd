@@ -219,6 +219,12 @@ const ITEMS := {
 	"pferd": {"name": "Schaukelpferd", "color": Color(0.78, 0.56, 0.33), "sell": 357, "use": ""},
 	"boot": {"name": "Holzboot", "color": Color(0.6, 0.4, 0.22), "sell": 648, "use": ""},
 	"thron": {"name": "Holz-Thron", "color": Color(1, 0.75, 0.2), "sell": 1800, "use": ""},
+	# Update 59: neue Schreinerei-Rezepte
+	"holzkiste": {"name": "Holzkiste", "color": Color(0.76, 0.54, 0.32), "sell": 64, "use": ""},
+	"leiter": {"name": "Leiter", "color": Color(0.6, 0.4, 0.22), "sell": 72, "use": ""},
+	"fass": {"name": "Fass", "color": Color(0.6, 0.4, 0.22), "sell": 80, "use": ""},
+	"glaterne": {"name": "Gluehwuermchen-Laterne", "color": Color(0.8, 1.0, 0.4), "sell": 140, "use": ""},
+	"haengematte": {"name": "Haengematte", "color": Color(0.85, 0.2, 0.2), "sell": 290, "use": ""},
 	"tabak": {"name": "Tabakblaetter", "color": Color(0.62, 0.42, 0.18), "sell": 40, "use": ""},
 	"gras": {"name": "Gras-Knospen", "color": Color(0.45, 0.7, 0.3), "sell": 120, "use": ""},
 	"zigarette": {"name": "Zigarette", "color": Color(0.97, 0.96, 0.92), "sell": 90, "use": "+30 % Hack-Schaden (5 min)"},
@@ -274,6 +280,7 @@ var fireflies: CPUParticles3D
 var leben: Node3D  # Update 51: leben.gd (Schmetterlinge, Sprungpilze, Easter Eggs)
 var halle: Node3D  # Update 55: halle.gd (Gluecks-Halle)
 var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
+var werkstatt: Node3D  # Update 59: werkstatt.gd (freies Bauen, Haengematte, Zelt, Puzzle-Truhen)
 var seele: Node  # Update 56: ui_seele.gd (Ranken, Gluehwuermchen, wackelnde Knoepfe)
 var sloth: Node3D
 var pluck_acc := 0.0
@@ -913,6 +920,10 @@ func _build_world() -> void:
 	halle.name = "Halle"
 	halle.main = self
 	add_child(halle)
+	werkstatt = preload("res://werkstatt.gd").new()
+	werkstatt.name = "Werkstatt"
+	werkstatt.main = self
+	add_child(werkstatt)
 	begegnung = preload("res://begegnung.gd").new()
 	begegnung.name = "Begegnung"
 	begegnung.main = self
@@ -1900,7 +1911,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "mega" and s.hp > 0.0 and _mega_phase(s.hp) > _mega_phase(s.hp + dmg):  # Update 43: Mega-Baum in Phasen
 		var mph := _mega_phase(s.hp)
@@ -3857,6 +3868,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "halle":
 		halle.fill()
 		return
+	if overlay_kind == "puzzle":
+		werkstatt.fill()
+		return
 	if overlay_kind == "tagebuch":
 		var tr := _row(overlay_body)
 		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
@@ -4156,7 +4170,7 @@ func _update_hud() -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen"}.get(b, b))
 	if not bonus.is_empty():
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
@@ -4218,7 +4232,10 @@ func _update_goal() -> void:
 			"Tipp: Suedlich vom Camp steht die Gluecks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Huetchen, Hoch oder Tief.",
 			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
-			"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!"]
+			"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!",
+			"Tipp: Mit [B] bauen: zeig auf eine Plattform oder Wand, dann baust du oben drauf weiter. Treppen und Leitern führen hoch.",
+			"Tipp: Bau dir ein Zelt und drück [E]: dann ist es DEIN Zelt. Hängematte und Nickerchen geben mehr Schaden.",
+			"Psst... an jeder geheimen Lichtung steht eine Puzzle-Truhe mit Runen-Rädern. Drin: Geld, ein Juwel und Harz!"]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -4298,6 +4315,9 @@ func _interact_target() -> Array:
 			return ["glocke", id]
 		if pt == BRIEF_T and pd < 2.2:
 			return ["brief", id]
+	var wt: Array = werkstatt.target(local_player.global_position) if werkstatt else []
+	if not wt.is_empty():
+		return wt
 	for c in cats:
 		if is_instance_valid(c.node) and pp.distance_to(_flat(c.node.global_position)) < 2.2:
 			return ["katze", c]
@@ -4396,6 +4416,8 @@ func _interact_prompt() -> String:
 			return leben.prompt(t)
 		"halle":
 			return halle.prompt(t)
+		"werk":
+			return werkstatt.prompt(t)
 		"begegnung":
 			return begegnung.prompt(t)
 		"bandpause":
@@ -4458,6 +4480,8 @@ func _interact() -> void:
 			leben.use(t)
 		"halle":
 			halle.use(t)
+		"werk":
+			werkstatt.use(t)
 		"begegnung":
 			begegnung.use(t)
 		"floss", "turm", "seilbahn":
@@ -4908,7 +4932,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
@@ -5355,7 +5379,7 @@ func req_item(item: String, action: String) -> void:
 			_use_map(sender)
 			_send_inv(sender)
 			return
-		var fz := (1.0 + 0.15 * u("fruchtzeit")) * (2.0 if _srv_buff(sender, "joint") else 1.0)  # v22 Fressflash
+		var fz := (1.0 + 0.15 * u("fruchtzeit")) * (2.0 if _srv_buff(sender, "joint") else 1.0) * (1.5 if _has_piece(WERK_T + 6) else 1.0)  # v22 Fressflash, Update 59 Vorratskeller
 		match item:
 			"kokos":
 				buffs[sender]["speed"] = now + 60.0 * fz
@@ -6195,7 +6219,26 @@ const PIECES := [
 	{"name": "Zaehler-Schild", "cost": 5, "lvl": 1, "r": 1.3, "m": "Zaehler", "f": "camp2", "info": "Zeigt, was euer Team geschafft hat"},
 	{"name": "Kerbenpfosten", "cost": 2, "lvl": 1, "r": 0.5, "m": "Pfosten", "f": "camp2", "info": "Eine Kerbe pro 100 Baeume"},
 	{"name": "Katzenkorb", "cost": 6, "lvl": 1, "r": 0.8, "m": "Korb", "f": "camp2", "info": "Mit Camp-Katze. [E] streicheln"},
+	# Update 59 "Werkstatt & freies Bauen" (art/werkstatt.py, Logik in werkstatt.gd). "geld" = Deko-Shop, kostet Geld statt Holz
+	{"name": "Treppe", "cost": 10, "lvl": 1, "r": 2.0, "m": "Treppe", "f": "werkstatt", "info": "Hoch auf Waende und Plattformen"},
+	{"name": "Steg", "cost": 8, "lvl": 1, "r": 2.0, "m": "Steg", "f": "werkstatt", "info": "Holzsteg auf Pfaehlen, auch uebers Wasser"},
+	{"name": "Plattform", "cost": 20, "lvl": 1, "r": 2.0, "m": "Plattform", "f": "werkstatt", "info": "Zweiter Stock! Leiter vorne, oben weiterbauen"},
+	{"name": "Gluehwuermchen-Laterne", "cost": 6, "lvl": 1, "r": 0.6, "m": "GLaterne", "f": "werkstatt", "info": "Nachts schwirren Gluehwuermchen drum herum"},
+	{"name": "Haengematte", "cost": 12, "lvl": 1, "r": 1.8, "m": "Haengematte", "f": "werkstatt", "info": "[E] ausruhen: +10 % Schaden (3 min)"},
+	{"name": "Zelt", "cost": 15, "lvl": 1, "r": 1.6, "m": "Zelt", "f": "werkstatt", "info": "[E] wird DEIN Zelt. Nickerchen: +15 % Schaden (6 min)"},
+	{"name": "Vorratskeller", "cost": 40, "lvl": 2, "r": 1.6, "m": "Keller", "f": "werkstatt", "info": "Obst-Boni halten 50 % laenger"},
+	{"name": "Fass", "cost": 4, "lvl": 1, "r": 0.5, "m": "Fass", "f": "werkstatt"},
+	{"name": "Kiste", "cost": 3, "lvl": 1, "r": 0.5, "m": "Kiste", "f": "werkstatt"},
+	{"name": "Leiter", "cost": 3, "lvl": 1, "r": 0.4, "m": "Leiter", "f": "werkstatt", "info": "[Leertaste] an der Leiter: hochklettern"},
+	{"name": "Gartenzwerg", "cost": 0, "geld": 4000.0, "lvl": 1, "r": 0.4, "m": "Gartenzwerg", "f": "werkstatt", "info": "Deko-Shop"},
+	{"name": "Flamingo", "cost": 0, "geld": 6000.0, "lvl": 1, "r": 0.5, "m": "Flamingo", "f": "werkstatt", "info": "Deko-Shop"},
+	{"name": "Teppich", "cost": 0, "geld": 5000.0, "lvl": 1, "r": 1.2, "m": "Teppich", "f": "werkstatt", "info": "Deko-Shop"},
+	{"name": "Blumenampel", "cost": 0, "geld": 3000.0, "lvl": 1, "r": 0.6, "m": "Blumenampel", "f": "werkstatt", "info": "Deko-Shop"},
+	{"name": "Windspiel", "cost": 0, "geld": 7000.0, "lvl": 1, "r": 0.6, "m": "Windspiel", "f": "werkstatt", "info": "Deko-Shop: klingt im Wind"},
+	{"name": "Staffelei", "cost": 0, "geld": 15000.0, "lvl": 2, "r": 0.8, "m": "Staffelei", "f": "werkstatt", "info": "Deko-Shop"},
+	{"name": "Totem", "cost": 0, "geld": 40000.0, "lvl": 2, "r": 0.6, "m": "Totem", "f": "werkstatt", "info": "Deko-Shop"},
 ]
+const WERK_T := 37  # erstes Bauteil aus werkstatt.glb
 const CAMP2_T := 27  # erstes Bauteil aus camp2.glb
 const TOR_T := 27
 const GLOCKE_T := 31
@@ -6387,7 +6430,7 @@ func _build_piece(type: int, n: Node3D, collide: bool) -> void:
 
 func _new_piece_node(type: int, pos: Vector3, rot: float, collide: bool) -> Node3D:
 	var n := Node3D.new()
-	n.position = Vector3(pos.x, 0, pos.z)
+	n.position = Vector3(pos.x, maxf(pos.y, 0.0), pos.z)  # Update 59: Bauteile koennen auf anderen stehen
 	n.rotation.y = rot
 	_build_piece(type, n, collide)
 	return n
@@ -6413,9 +6456,9 @@ func can_place(type: int, p: Vector3) -> String:
 	if _dist_c(p) > BASE_LEVELS[base_level - 1].radius:
 		return "Zu weit weg vom Camp (Basis ausbauen = mehr Platz)"
 	for k in station_pos:
-		if _flat(p).distance_to(_flat(station_pos[k])) < 4.0 + PIECES[type].r:
+		if p.y < 2.5 and _flat(p).distance_to(_flat(station_pos[k])) < 4.0 + PIECES[type].r:
 			return "Zu nah an einem Gebaeude"
-	if _tree_near(p, PIECES[type].r * 0.8):
+	if p.y < 6.0 and _tree_near(p, PIECES[type].r * 0.8):
 		return "Da steht ein Baum"
 	if pieces.size() >= MAX_PIECES:
 		return "Maximal %d Bauteile" % MAX_PIECES
@@ -6448,8 +6491,13 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 	if wood_store < cost:
 		_tell(sender, "Zu wenig Holz in der Holzlager! %s kostet %d Holz (ihr habt %d)." % [PIECES[type].name, cost, wood_store])
 		return
+	var geld: float = PIECES[type].get("geld", 0.0)  # Update 59: Deko-Shop
+	if money < geld:
+		_tell(sender, "%s kostet %s Geld." % [PIECES[type].name, fmt(geld)])
+		return
+	money -= geld
 	wood_store -= cost
-	add_piece.rpc(next_piece, type, Vector3(roundf(pos.x * 2.0) / 2.0, 0, roundf(pos.z * 2.0) / 2.0), snappedf(rot, PI / 4.0))
+	add_piece.rpc(next_piece, type, Vector3(roundf(pos.x * 2.0) / 2.0, clampf(snappedf(pos.y, 0.05), 0.0, 40.0), roundf(pos.z * 2.0) / 2.0), snappedf(rot, PI / 4.0))
 	next_piece += 1
 	_send_team(0, "")
 
@@ -6500,14 +6548,14 @@ func sync_pieces(data: Array) -> void:
 	pieces.clear()
 	for d in data:
 		if typeof(d) == TYPE_ARRAY and d.size() >= 5:
-			add_piece(int(d[0]), int(d[1]), Vector3(float(d[2]), 0, float(d[3])), float(d[4]))
+			add_piece(int(d[0]), int(d[1]), Vector3(float(d[2]), float(d[5]) if d.size() > 5 else 0.0, float(d[3])), float(d[4]))
 
 
 func _pieces_data() -> Array:
 	var out := []
 	for id in pieces:
 		var p: Dictionary = pieces[id]
-		out.append([id, p.type, p.pos.x, p.pos.z, p.rot])
+		out.append([id, p.type, p.pos.x, p.pos.z, p.rot, snappedf(p.pos.y, 0.01)])
 	return out
 
 
@@ -6682,6 +6730,7 @@ func _build_tick() -> void:
 	if p.distance_to(pp) > 16.0:
 		p = pp + (p - pp).normalized() * 16.0
 	p = Vector3(roundf(p.x * 2.0) / 2.0, 0, roundf(p.z * 2.0) / 2.0)
+	p = werkstatt.stack(o, d, p) if werkstatt else p  # Update 59: auf Boeden, Waenden, Plattformen weiterbauen
 	build_pos = p
 	var why := ""
 	if moving_station != "":
@@ -6694,6 +6743,8 @@ func _build_tick() -> void:
 		why = can_place(avail[build_sel], p)
 		if why == "" and wood_store < int(PIECES[avail[build_sel]].cost):
 			why = "Zu wenig Holz in der Truhe"
+		if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)):
+			why = "Zu wenig Geld (Deko-Shop)"
 	build_ok = why == ""
 	build_ghost.position = p
 	build_ghost.rotation.y = build_rot
@@ -6730,6 +6781,8 @@ func _build_input(event: InputEvent) -> bool:
 					build_rot = 0.0
 				else:
 					req_place.rpc_id(1, avail[build_sel], build_pos, build_rot)
+					local_player.hammer_t = 0.35  # Update 59: Hammerschlag
+					play_sfx("klack", build_pos, -2.0, randf_range(0.9, 1.1))
 				return true
 			MOUSE_BUTTON_RIGHT:
 				if moving_station != "":
@@ -8670,6 +8723,43 @@ func _selftest() -> void:
 			hf.append("highfive")
 		if not hf.is_empty():
 			fails.append("halle %s" % str(hf))
+		# Update 59: Werkstatt (stapeln, Deko-Shop, Haengematte, Zelt, Puzzle-Truhe)
+		var wf := []
+		var wkp := CENTER + Vector3(14, 0, 18)
+		wood_store = 500
+		money = 1e6
+		for tr2 in 40:
+			if can_place(WERK_T + 2, wkp) == "":
+				break
+			wkp = CENTER + Vector3(randf_range(-35, 35), 0, randf_range(-35, 35))
+		var np0 := pieces.size()
+		req_place(WERK_T + 2, wkp, 0.0)  # Plattform
+		req_place(WERK_T + 5, wkp + Vector3(0, 3.0, 0), 0.0)  # Zelt oben auf der Plattform
+		var zid := -1
+		for id in pieces:
+			if int(pieces[id].type) == WERK_T + 5:
+				zid = id
+		if pieces.size() != np0 + 2 or zid < 0 or absf(float(pieces[zid].pos.y) - 3.0) > 0.01:
+			wf.append("stapeln %s %s" % [can_place(WERK_T + 5, wkp), str(_pieces_data().back())])
+		var mb3 := money
+		req_place(WERK_T + 10, wkp + Vector3(0, 3.0, 1.5), 0.0)  # Gartenzwerg aus dem Deko-Shop, auch oben
+		if money != mb3 - 4000.0:
+			wf.append("deko %s" % fmt(money))
+		werkstatt.req_rest("ausgeruht")
+		if werkstatt.rest_mult(1) != 1.10:
+			wf.append("haengematte")
+		if zid >= 0:
+			werkstatt.req_zelt(zid)
+			if prog.get("zelte", {}).get(str(zid), "") != _pname(1):
+				wf.append("zelt %s" % str(prog.get("zelte")))
+		if werkstatt._solved(werkstatt._puz_start(3)):
+			wf.append("puzzle-start")
+		var mb4 := money
+		werkstatt.req_puzzle(3, [2, 2, 2])
+		if not 3 in prog.get("puzzle", []) or money <= mb4:
+			wf.append("puzzle")
+		if not wf.is_empty():
+			fails.append("werkstatt %s" % str(wf))
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -8824,6 +8914,20 @@ func _shot() -> void:
 			if "--tab2" in args:
 				altar_tab = 1
 			open_overlay(ar.substr(7))
+	if "--u59bau" in args and local_player:  # Update 59: Kontrollbild Werkstatt-Bauteile
+		var bc := lichtung_pos(2)
+		var lay := [[2, 0, 0, 0.0], [5, 0, 0, 0.0, 3.0], [0, 0, 4, 0.0], [3, 4.5, 0, 0.0], [4, -4, 3, 0.0], [6, -6, 0, PI / 2.0], [9, 3.5, 4, 0.0],
+			[10, 2, 5, 0.0], [11, 1, 6, 0.0], [12, -2, 6, 0.0], [13, 6, 3, 0.0], [14, 6, -3, 0.0], [15, -3, -4, 0.0], [16, 0, -5, 0.0], [1, 4, -4, 0.0], [7, -5, -3, 0.0], [8, -6, -1.5, 0.0]]
+		for k in lay.size():
+			var e: Array = lay[k]
+			add_piece(500 + k, WERK_T + int(e[0]), bc + Vector3(e[1], e[4] if e.size() > 4 else 0.0, e[2]), e[3])
+		prog["zelte"] = {str(501): "Adrian"}
+		werkstatt.zelt_visuals()
+		if not str(args).contains("--u49at"):
+			local_player.position = bc + Vector3(1, 1, 7.5)
+			local_player.yaw = 0.0
+			local_player.pitch = -0.4
+		build_mode = "--hammer" in args
 	if "--u55npc" in args and begegnung:
 		begegnung.next_t = 0.1
 	if "--goldregen" in args and local_player:
@@ -9809,6 +9913,9 @@ func confetti_at(pos: Vector3) -> void:
 @rpc("authority", "call_local", "reliable")
 func sync_prog(d: Dictionary) -> void:
 	prog = d
+	if werkstatt:
+		werkstatt.zelt_visuals()
+		werkstatt._puz_visual()
 	_geheim_visual()
 	_wappen_visual()
 	if overlay_kind == "inventar":
@@ -12043,6 +12150,7 @@ const TUT := [
 	["Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
 	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
 	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und südlich vom Camp wartet die Glücks-Halle mit Automaten!", "", "wait"],
+	["Bauen mit [B]: Du hast den Hammer in der Hand.  Zeig auf eine Plattform oder Wand, dann baust du oben weiter.  Bau dir ein eigenes Zelt und drück dort [E]!", "", "wait"],
 	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
 ]
 var tut_flags := {}
@@ -12717,15 +12825,16 @@ func _radio_begin(f: String, start: float, by: String) -> void:
 const MOEBEL := {  # Gegenstand: [Staemme aus dem Holzlager, ab Werkstatt-Stufe]
 	"stuhl": [6, 1], "kohle": [5, 1], "tisch": [12, 1], "karte": [20, 2],
 	"schrank": [25, 2], "pferd": [35, 3], "boot": [60, 4], "thron": [150, 5],
+	"holzkiste": [8, 1], "leiter": [9, 1], "fass": [10, 1], "glaterne": [16, 2], "haengematte": [30, 3],
 }
 const SCHREIN_MAX := 5
 const KUNDEN := [
-	{"n": "Oma Erna", "like": ["stuhl", "tisch", "pferd"], "c": Color(0.9, 0.6, 0.7)},
-	{"n": "Kapitaen Krumm", "like": ["boot", "kohle", "karte"], "c": Color(0.3, 0.5, 0.9)},
+	{"n": "Oma Erna", "like": ["stuhl", "tisch", "pferd", "haengematte"], "c": Color(0.9, 0.6, 0.7)},
+	{"n": "Kapitaen Krumm", "like": ["boot", "kohle", "karte", "fass"], "c": Color(0.3, 0.5, 0.9)},
 	{"n": "Baron von Ast", "like": ["thron", "schrank", "tisch"], "c": Color(0.8, 0.65, 0.2)},
 	{"n": "Lehrerin Lotte", "like": ["stuhl", "tisch", "karte"], "c": Color(0.5, 0.8, 0.4)},
-	{"n": "Zirkus Zappo", "like": ["pferd", "boot", "kohle"], "c": Color(0.95, 0.35, 0.25)},
-	{"n": "Schmied Bruno", "like": ["kohle", "schrank", "stuhl"], "c": Color(0.55, 0.55, 0.6)},
+	{"n": "Zirkus Zappo", "like": ["pferd", "boot", "kohle", "glaterne", "leiter"], "c": Color(0.95, 0.35, 0.25)},
+	{"n": "Schmied Bruno", "like": ["kohle", "schrank", "stuhl", "holzkiste"], "c": Color(0.55, 0.55, 0.6)},
 ]
 var schrein_tab := 0
 
@@ -12984,6 +13093,9 @@ func _model_piece(type: int, n: Node3D, collide: bool) -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = glb_mesh(file, pc.m)
 	n.add_child(mi)
+	if type >= WERK_T:
+		werkstatt.piece(type, n, mi, collide)
+		return
 	if type >= CAMP2_T:
 		_camp2_piece(type, n, collide)
 		return
@@ -13089,7 +13201,7 @@ func _build_bar_tick() -> void:
 		if idx < 0 or idx >= avail.size():
 			continue
 		var t: int = avail[idx]
-		var c := _card(build_bar, "card" if wood_store >= int(PIECES[t].cost) else "card_off")
+		var c := _card(build_bar, "card" if wood_store >= int(PIECES[t].cost) and money >= float(PIECES[t].get("geld", 0.0)) else "card_off")
 		c.custom_minimum_size = Vector2(150 if off == 0 else 120, 0)
 		c.size_flags_vertical = Control.SIZE_SHRINK_END
 		c.modulate = Color.WHITE if off == 0 else Color(1, 1, 1, 0.75)
@@ -13099,6 +13211,8 @@ func _build_bar_tick() -> void:
 		var ic := icon_tex("pc_" + str(PIECES[t].get("m", "")).to_lower()) if PIECES[t].has("m") and PIECES[t].get("f", "") == "" else null
 		if PIECES[t].get("f", "") == "moebel":
 			ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
+		if PIECES[t].get("f", "") == "werkstatt":
+			ic = icon_tex("wk_" + str(PIECES[t].m).to_lower())
 		if ic:
 			var tr := TextureRect.new()
 			tr.texture = ic
@@ -13107,7 +13221,7 @@ func _build_bar_tick() -> void:
 			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			v.add_child(tr)
 		var l := _lbl(v, 17 if off == 0 else 14, Color(0.3, 0.18, 0.08))
-		l.text = "%s\n%d Holz" % [PIECES[t].name, int(PIECES[t].cost)]
+		l.text = ("%s\n%s Geld" % [PIECES[t].name, fmt(PIECES[t].geld)]) if PIECES[t].has("geld") else ("%s\n%d Holz" % [PIECES[t].name, int(PIECES[t].cost)])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_constant_override("outline_size", 0)
 		if off == 0 and PIECES[t].has("info"):
@@ -16062,7 +16176,7 @@ func req_throw(idx: int) -> void:
 	if now < int(throw_srv.get(sender, 0)) - 400:
 		return
 	throw_srv[sender] = now + int(THROW_CD * 1000.0)
-	var dmg := tool_dmg() * THROW_MULT * hard_mult(tree_zone(idx)) * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (2.0 if _srv_buff(sender, "power") else 1.0)
+	var dmg: float = tool_dmg() * THROW_MULT * hard_mult(tree_zone(idx)) * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (2.0 if _srv_buff(sender, "power") else 1.0)
 	var tp := tree_pos(idx) + Vector3(0, 1.4, 0)
 	throw_fx.rpc(sender, tp, (_flat(p.global_position) - tree_pos(idx)).normalized() * tree_r(idx))
 	await get_tree().create_timer(0.35).timeout
@@ -16361,6 +16475,8 @@ func _clear_koenig() -> void:
 		return
 	var ids := _clear_ids(KOENIG_POS, 12.0)  # Update 43: auch gesperrte Zonen (vorher blieben die Baeume stehen)
 	ids.append_array(_clear_ids(halle.POS, 13.0))  # Update 55: Platz fuer die Gluecks-Halle
+	for z in werkstatt.PUZ_ZONES:  # Update 59: Puzzle-Truhen frei halten
+		ids.append_array(_clear_ids(werkstatt.puz_pos(z), 2.5))
 	for i in ids:
 		t_state[i] = 2
 	if not ids.is_empty():
@@ -18175,7 +18291,7 @@ func req_mine(id: int, crit: bool) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0)
 	ore_hp[id] = maxf(0.0, ore_hp[id] - dmg)
 	if ore_hp[id] > 0.0:
 		ore_fx.rpc(id, ore_hp[id], false)
