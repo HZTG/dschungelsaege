@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 36  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 37  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -175,6 +175,7 @@ const ITEMS := {
 	"trank_kraft": {"name": "Kraft-Trank", "color": Color(0.95, 0.15, 0.12), "sell": 260, "use": "Doppelt so stark hacken (8 min)"},
 	"trank_flink": {"name": "Flink-Trank", "color": Color(0.2, 0.85, 1.0), "sell": 220, "use": "Schneller laufen (8 min)"},
 	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 420, "use": "Holz bringt 30% mehr Geld (10 min)"},
+	"obsidian": {"name": "Obsidian", "color": Color(0.25, 0.15, 0.35), "sell": 900, "use": ""},  # Update 37: vom Vulkan
 	"harz": {"name": "Baumharz", "color": Color(0.85, 0.45, 0.06), "sell": 45, "use": ""},  # v33: tropft beim Hacken manchmal raus
 	"feuerwerk": {"name": "Riesen-Rakete", "color": Color(0.9, 0.15, 0.12), "sell": 150, "use": "Riesiges Feuerwerk fuer alle! (selten knallt es in der Hand)"},
 }
@@ -2212,6 +2213,7 @@ func _build_camp() -> void:
 	_build_teich(camp)
 	_build_schreinerei(camp)
 	_build_geheim()
+	_build_vulkan()
 	_build_lichtungen()
 	var est := _station("erfinder", camp)
 	_dress(est, "Erfinder", [], "res://models/erfinder.glb")  # art/erfinder.py
@@ -4073,6 +4075,7 @@ func _host(load_save: bool) -> void:
 		load_game()
 	_start_game()
 	_clear_camp(false)  # Update 34: groessere Basis = gerodeter Platz rund ums Camp
+	_clear_vulkan()
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
 	upnp_status = "Router: versuche Port %d zu oeffnen..." % PORT
 	upnp_thread = Thread.new()
@@ -4632,6 +4635,11 @@ func spawn_drop(id: int, pos: Vector3, type: String) -> void:
 			pos.y = 0.0
 		if type == "melone":
 			mi.scale = Vector3(1.4, 1.1, 1.1)
+		if type == "obsidian":  # Update 37
+			mi.mesh = glb_mesh("res://models/vulkan.glb", "Obsidian")
+			mi.material_override = null
+			mi.scale = Vector3.ONE * 1.8
+			pos.y = 0.05
 	mi.position = pos
 	add_child(mi)
 	drops[id] = {"node": mi, "type": type}
@@ -8323,6 +8331,37 @@ func _shot() -> void:
 						Engine.time_scale = 0.08
 						throw_fx(local_player.peer_id, tp6 + Vector3(0, 1.4, 0), (_flat(local_player.global_position) - tp6).normalized() * tree_r(best6))
 						await get_tree().create_timer(0.016).timeout
+		if a.begins_with("--u37") and local_player:  # Update 37: Vulkan
+			unlocked_zone = maxi(unlocked_zone, 6)
+			prog.earned = 4.8e6
+			prog.ms = 99
+			var vd := (_flat(VULKAN_POS) - _flat(CENTER)).normalized()
+			if a == "--u37fern":
+				local_player.position = _flat(CENTER) + vd * 20.0 + Vector3(0, 0.5, 0)
+				local_player.yaw = atan2(-vd.x, -vd.z) + 0.15
+				local_player.pitch = 0.12
+			else:
+				var side := vd.cross(Vector3.UP)
+				var pp7 := VULKAN_POS + vd.rotated(Vector3.UP, 0.8) * (VULKAN_R + 24.0)
+				local_player.position = pp7 + Vector3(0, 0.5, 0)
+				var lk := (_flat(VULKAN_POS) - pp7).normalized()
+				local_player.yaw = atan2(-lk.x, -lk.z) + 0.12
+				local_player.pitch = 0.3
+				prog.earned = 4.8e6
+				prog.ms = 99
+				_clear_vulkan()
+				build_all_near(pp7)
+				await get_tree().create_timer(1.0).timeout
+				for k in 6:
+					var ang := randf() * TAU
+					_server_spawn_drop(pp7 + lk * (6.0 + k * 2.5) + Vector3(cos(ang), 0, sin(ang)) * 3.0, "obsidian", 0)
+				set_event("ausbruch", 75.0)
+				await get_tree().create_timer(4.5).timeout
+				for k in 7:
+					var ang2 := -1.2 + k * 0.4
+					lava_bomb(VULKAN_POS - lk.rotated(Vector3.UP, ang2) * randf_range(VULKAN_R + 5.0, VULKAN_R + 25.0))
+					await get_tree().create_timer(0.2).timeout
+				await get_tree().create_timer(0.3).timeout
 		if a == "--brief":
 			open_overlay("brief")
 		if a == "--knall" and local_player:
@@ -8677,6 +8716,8 @@ const EVENTS := {
 	"goldregen": {"name": "GOLDREGEN", "text": "Goldene Blaetter fallen vom Himmel. Sammelt das Goldholz ein!", "secs": 45.0},
 	"gewitter": {"name": "GEWITTER", "text": "Blitze faellen Baeume! Steht nicht drunter... oder doch, fuer Domino!", "secs": 70.0},
 	"meteor": {"name": "METEORIT", "text": "Ein Stern ist im Wald eingeschlagen! Folgt dem Punkt: dort waechst ein Goldbaum.", "secs": 60.0},
+	"erdbeben": {"name": "ERDBEBEN", "text": "Die Erde bebt! Bäume rund um euch werden locker und brauchen nur noch halb so viele Schläge.", "secs": 40.0},
+	"ausbruch": {"name": "VULKANAUSBRUCH", "text": "Der Vulkan spuckt glühende Steine! Sie kühlen zu wertvollem Obsidian ab. Lauft hin und sammelt!", "secs": 75.0},
 	"regen": {"name": "DSCHUNGELREGEN", "text": "Ueberall spriessen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.", "secs": 90.0},
 }
 var world_event := ""
@@ -8694,6 +8735,8 @@ func _event_tick(delta: float) -> void:
 		if event_acc <= 0.0 and players_node.get_child_count() > 0:
 			event_acc = randf_range(360.0, 600.0)
 			var k: String = EVENTS.keys()[randi() % EVENTS.size()]
+			if k == "ausbruch" and unlocked_zone < VULKAN_ZONE:  # Update 37: Vulkan erst ab seiner Zone
+				k = "erdbeben"
 			set_event.rpc(k, float(EVENTS[k].secs) * (1.0 + 0.15 * u("ereignis")))
 		return
 	event_left -= delta
@@ -8708,6 +8751,8 @@ func _event_tick(delta: float) -> void:
 		return
 	var pl: Node3D = pls[randi() % pls.size()]
 	match world_event:
+		"erdbeben", "ausbruch":
+			_vulkan_event_step(pls)
 		"meteor":
 			event_fx_acc = 999.0  # nur ein Einschlag pro Ereignis
 			var mz := clampi(zone_at(pl.global_position), 1, unlocked_zone)
@@ -12663,7 +12708,7 @@ func _draw_compass() -> void:
 		if x >= 0.0:
 			_compass_text(x, 19, d[0], Color(1, 0.86, 0.4) if d[0].length() == 1 else Color(0.8, 0.7, 0.55), 17 if d[0].length() == 1 else 13)
 	var me: Vector3 = local_player.global_position
-	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)], [mega_pos(), "Mega", Color(1, 0.4, 0.3)]]
+	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)], [mega_pos(), "Mega", Color(1, 0.4, 0.3)], [VULKAN_POS, "Vulkan", Color(1, 0.55, 0.2)]]
 	for p in players_node.get_children():
 		if p != local_player:
 			marks.append([p.global_position, p.player_name, Color(0.5, 0.8, 1)])
@@ -14364,3 +14409,125 @@ func throw_fx(peer: int, target: Vector3, out: Vector3) -> void:
 		axe.global_position = hit.lerp(back, v) + Vector3(0, sin(v * PI) * 1.5, 0)
 		axe.rotation.x = -v * TAU * 3.0, 0.0, 1.0, 0.4)
 	tw.tween_callback(axe.queue_free)
+
+
+# ---------------------------------------------------------------- Update 37: Vulkan-Gebiet (ohne Feuer)
+# Riesiger Vulkan in Zone 6 als Landmarke (von ueberall zu sehen, Rauchfahne). Ausbruch = gluehende Steine,
+# die zu Obsidian abkuehlen (nichts brennt, niemand wird verletzt). Erdbeben: Baeume in der Naehe werden locker.
+
+const VULKAN_POS := Vector3(-139, 0, 79)
+const VULKAN_ZONE := 6
+const VULKAN_SCALE := 1.6
+const VULKAN_R := 31.0 * VULKAN_SCALE
+const VULKAN_TOP := 41.0 * VULKAN_SCALE
+const BOMB_FLIGHT := 2.4
+var vulkan: Node3D
+var vulkan_smoke: CPUParticles3D
+
+
+func _build_vulkan() -> void:
+	vulkan = Node3D.new()
+	vulkan.position = VULKAN_POS
+	vulkan.scale = Vector3.ONE * VULKAN_SCALE
+	add_child(vulkan)
+	var mi := MeshInstance3D.new()
+	mi.mesh = glb_mesh("res://models/vulkan.glb", "Vulkan")  # art/vulkan.py
+	vulkan.add_child(mi)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	cs.shape = mi.mesh.create_trimesh_shape() if mi.mesh else null
+	body.add_child(cs)
+	vulkan.add_child(body)
+	if DisplayServer.get_name() == "headless":
+		return
+	vulkan_smoke = _fire_emitter(Color(0.35, 0.33, 0.32, 0.5), 40, 9.0, 4.5, 3.5, 16.0)
+	vulkan_smoke.position = Vector3(0, 39.0, 0)
+	vulkan_smoke.emission_sphere_radius = 4.0
+	vulkan.add_child(vulkan_smoke)
+	var glow := OmniLight3D.new()
+	glow.light_color = Color(1.0, 0.5, 0.2)
+	glow.light_energy = 3.0
+	glow.omni_range = 26.0
+	glow.position = Vector3(0, 44.0, 0)
+	vulkan.add_child(glow)
+
+
+## Host: Baeume unter dem Berg verschwinden (wie beim Camp-Roden)
+func _clear_vulkan() -> void:
+	if not multiplayer.is_server():
+		return
+	var ids := PackedInt32Array()
+	var c := Vector2i(floori(VULKAN_POS.x / CHUNK), floori(VULKAN_POS.z / CHUNK))
+	var n := ceili((VULKAN_R + 30.0) / CHUNK) + 1
+	for dx in range(-n, n + 1):
+		for dz in range(-n, n + 1):
+			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
+				if t_state[i] == 0 and tree_pos(i).distance_to(VULKAN_POS) < VULKAN_R + 28.0 + tree_r(i):  # Aschefeld rund um den Fuss
+					ids.append(i)
+	for i in ids:
+		t_state[i] = 2
+	if not ids.is_empty():
+		set_tree_states.rpc(ids, 2)
+
+
+## Host: ein Schritt von Erdbeben oder Ausbruch
+func _vulkan_event_step(pls: Array) -> void:
+	if world_event == "erdbeben":
+		event_fx_acc = 4.0
+		quake_fx.rpc(0.7)
+		for pl in pls:
+			var near := _trees_near(pl.global_position, 20.0)
+			near.shuffle()
+			for i in near.slice(0, 3):
+				t_hp[i] = maxf(1.0, t_hp[i] * 0.5)
+				set_tree_hp.rpc(i, t_hp[i])
+				if randf() < 0.35:
+					_server_spawn_drop(tree_pos(i) + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), ["kokos", "banane", "melone"][randi() % 3], 0)
+		return
+	var secs: float = float(EVENTS.ausbruch.secs) * (1.0 + 0.15 * u("ereignis"))
+	if event_left > secs - 12.0:  # erst grummelt es nur
+		event_fx_acc = 3.0
+		quake_fx.rpc(0.35)
+		return
+	event_fx_acc = randf_range(0.5, 1.1)
+	var a := randf() * TAU
+	var target := VULKAN_POS + Vector3(cos(a), 0, sin(a)) * randf_range(VULKAN_R + 3.0, VULKAN_R + 45.0)
+	lava_bomb.rpc(target)
+	get_tree().create_timer(BOMB_FLIGHT).timeout.connect(func():
+		if in_game:
+			_server_spawn_drop(target, "obsidian", 0))
+
+
+@rpc("authority", "call_local", "unreliable")
+func quake_fx(amount: float) -> void:
+	if local_player == null or DisplayServer.get_name() == "headless":
+		return
+	if cfg.shake:
+		local_player.shake(amount)
+	play_sfx("fall", local_player.global_position + Vector3(randf_range(-8, 8), 0, randf_range(-8, 8)), -6.0, 0.35)
+	chips(local_player.global_position + Vector3(randf_range(-3, 3), 0.1, randf_range(-3, 3)), Color(0.55, 0.45, 0.35), 12)
+
+
+@rpc("authority", "call_local", "reliable")
+func lava_bomb(target: Vector3) -> void:
+	if DisplayServer.get_name() == "headless" or local_player == null or local_player.global_position.distance_to(target) > 260.0:
+		return
+	var b := MeshInstance3D.new()
+	b.mesh = glb_mesh("res://models/vulkan.glb", "Bombe")
+	b.scale = Vector3.ONE * 2.2
+	add_child(b)
+	var start := VULKAN_POS + Vector3(0, VULKAN_TOP + 1.0, 0)
+	b.global_position = start
+	var trail := _fire_emitter(Color(0.3, 0.28, 0.27, 0.6), 24, 1.6, 0.9, 0.4, 10.0)
+	b.add_child(trail)
+	var peak := 25.0 + randf() * 20.0
+	var tw := b.create_tween()
+	tw.tween_method(func(v: float):
+		b.global_position = start.lerp(target, v) + Vector3(0, sin(v * PI) * peak - v * 0.0, 0)
+		b.rotation = Vector3(v * 9.0, v * 5.0, 0), 0.0, 1.0, BOMB_FLIGHT)
+	tw.tween_callback(func():
+		chips(target + Vector3(0, 0.4, 0), Color(1.0, 0.5, 0.15), 26)
+		chips(target + Vector3(0, 0.4, 0), Color(0.3, 0.28, 0.28), 18)
+		play_sfx("fall", target, 2.0, 0.6)
+		_shake_near(target, 0.6, 40.0)
+		b.queue_free())
