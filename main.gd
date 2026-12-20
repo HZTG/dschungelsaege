@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 82  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 83  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -284,6 +284,7 @@ var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, G
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
 var uiw: Node  # Update 75: ui_werte.gd (Rucksack mit Mengen-Verkauf, neues Werte-Fenster)
+var campwege: Node  # Update 83: campwege.gd (Pflaster-Platz, Wege zu allen Stationen, Laternen)
 var schau: Node  # Update 82: schaufenster.gd (naechstes Angebot schwebt ueber jedem Laden)
 var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zeremonie, Glueckskarten)
 var hmarkt: Node  # Update 77: helfermarkt.gd (Bewerber, Crew-Plaetze, Shabti-Prinzip)
@@ -1002,6 +1003,10 @@ func _build_world() -> void:
 	dorf.name = "Dorf"
 	dorf.main = self
 	add_child(dorf)
+	campwege = preload("res://campwege.gd").new()
+	campwege.name = "CampWege"
+	campwege.main = self
+	add_child(campwege)
 	schau = preload("res://schaufenster.gd").new()
 	schau.name = "Schaufenster"
 	schau.main = self
