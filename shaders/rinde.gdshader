@@ -14,12 +14,14 @@ varying vec3 wpos;
 varying vec3 wnrm;
 varying vec3 lpos;
 varying vec4 cust;
+varying float rad; // Update 51: Stammradius in Metern, damit Muster auf dicken Staemmen nicht riesig werden
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	lpos = VERTEX;
 	cust = INSTANCE_CUSTOM;
+	rad = length((MODEL_MATRIX * vec4(VERTEX.x, 0.0, VERTEX.z, 0.0)).xyz) / max(length(VERTEX.xz), 0.001);
 }
 
 float px(float v) { return floor(v * 16.0) / 16.0; } // Pixel-Raster fuer prozedurale Muster
@@ -39,16 +41,17 @@ void fragment() {
 	vec3 p = wpos * scale;
 	int kind = int(round(cust.r * 8.0));
 	float ang = atan(lpos.z, lpos.x);           // -PI..PI um den Stamm
+	float arc = ang * rad * length(lpos.xz);    // Bogenlaenge in Metern
 	vec3 pat;
 	vec3 emit = vec3(0.0);
 	if (kind == 1) {          // Bambus: Knoten-Ringe + feine Laengsstreifen
 		float ring = step(fract(px(wpos.y * 0.55)), 0.07);
-		float stripe = 0.9 + 0.1 * step(0.5, fract(px(ang * 2.5)));
+		float stripe = 0.9 + 0.1 * step(0.5, fract(px(arc * 1.6)));
 		pat = vec3(stripe * (1.0 - ring * 0.45) + ring * 0.15);
 	} else if (kind == 2) {   // Schuppen (Kiefer, Eisenholz, Gold)
 		pat = tri(t_schuppe, p * 1.3, wnrm);
 	} else if (kind == 3) {   // glatt mit hellen Flecken (Gummibaum, Nebelholz)
-		vec2 c = floor(vec2(ang * 3.0, wpos.y * 1.2));
+		vec2 c = floor(vec2(arc * 2.2, wpos.y * 1.6));
 		float f = hash(c);
 		pat = vec3(0.82 + 0.18 * step(0.55, f) - 0.12 * step(f, 0.12));
 	} else if (kind == 4 || kind == 7) {  // knorrig (Mangrove, Uraltholz) / Glutholz mit leuchtenden Rissen
@@ -61,7 +64,7 @@ void fragment() {
 		pat = tri(t_kristall, p, wnrm);
 		emit = COLOR.rgb * 0.15;
 	} else if (kind == 6) {   // Birke (Wolkenholz): weiss mit schwarzen Strichen
-		vec2 c = floor(vec2(ang * 4.0, wpos.y * 2.5));
+		vec2 c = floor(vec2(arc * 3.0, wpos.y * 2.5));
 		float dash = step(0.8, hash(c));
 		pat = vec3(1.0 - dash * 0.75);
 	} else {                  // Furchen (Standard)
@@ -71,7 +74,7 @@ void fragment() {
 	// Moos unten am Stamm (feuchte Zonen)
 	if (cust.a > 0.0) {
 		float h = clamp((-0.15 - lpos.y) * 3.0, 0.0, 1.0);  // nur unten am Stamm
-		float m = step(0.5, hash(floor(vec2(ang * 5.0, wpos.y * 3.0))) * h * 1.3) * cust.a;
+		float m = step(0.5, hash(floor(vec2(arc * 9.0, wpos.y * 9.0))) * h * 1.3) * cust.a;
 		col = mix(col, vec3(0.28, 0.55, 0.18) * (0.8 + 0.2 * pat.r), m);
 	}
 	// Jahresringe auf der Schnittflaeche (Stumpf, Deckel zeigt nach oben)

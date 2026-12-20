@@ -271,6 +271,7 @@ var plant_defs := []                 # Update 49: [Mesh, Dichte, Farben, Groesse
 var plant_vis := {}                  # Vector2i -> [MultiMeshInstance3D]
 var was_night := false
 var fireflies: CPUParticles3D
+var leben: Node3D  # Update 51: leben.gd (Schmetterlinge, Sprungpilze, Easter Eggs)
 var sloth: Node3D
 var pluck_acc := 0.0
 
@@ -637,7 +638,7 @@ func tool_name() -> String:
 
 
 func tool_dmg() -> float:
-	return 10.0 * pow(1.24, tool_level) * (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0))) * (1.0 + 0.08 * zw_lvl("wetz"))
+	return 10.0 * pow(1.24, tool_level) * (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0))) * (1.0 + 0.08 * zw_lvl("wetz")) * (1.15 if prog.get("excal", false) else 1.0)
 
 
 func tool_cd() -> float:
@@ -894,6 +895,10 @@ func _build_world() -> void:
 	fireflies.position = SPAWN + Vector3(0, 1.5, 0)
 	fireflies.emitting = false
 	add_child(fireflies)
+	leben = preload("res://leben.gd").new()
+	leben.name = "Leben"
+	leben.main = self
+	add_child(leben)
 
 	sun = DirectionalLight3D.new()
 	sun.light_volumetric_fog_energy = 3.0
@@ -4169,8 +4174,11 @@ func _update_goal() -> void:
 		tip = "Tipp: Leg Holz in die Holzlager und bau mit [B] eure Basis!"
 	elif unlocked_zone >= PRESTIGE_ZONE and blades_now() >= 3:
 		tip = "Tipp: Am Ur-Altar gibt's %d goldene Saegeblaetter fuer eine neue Saison." % blades_now()
-	else:
-		tip = "Tipp: Auf den leuchtenden Punkt am Stamm hauen = KRITISCH x3!"
+	else:  # Update 51: wechselnde Tipps, auch zu den neuen Sachen
+		var tips := ["Tipp: Auf den leuchtenden Punkt am Stamm hauen = KRITISCH x3!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
+			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hoer aufs Quaken!" % (leben.enten_found().size() if leben else 0),
+			"Tipp: Kichert es im Gebuesch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Erfinder-Werkstatt gibt es Doppelsprung, Goldnase und mehr."]
+		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
 
@@ -4277,7 +4285,7 @@ func _interact_target() -> Array:
 	for z in range(2, unlocked_zone + 1):
 		if pp.distance_to(_flat(lichtung_pos(z))) < 5.5:
 			return ["lichtung", z]
-	return []
+	return leben.target(pp) if leben else []
 
 
 func _interact_prompt() -> String:
@@ -4337,6 +4345,8 @@ func _interact_prompt() -> String:
 			return "[E] Seilbahn runter ins Dschungel-Dorf"
 		"radio":
 			return "[E] Radio: eigene Musik fuer alle" + ("   (laeuft: %s)" % juke.radio_file.get_basename() if juke and juke.radio_file != "" else "")
+		"schwert":
+			return leben.prompt(t)
 		"bandpause":
 			return "[E] Band spielen lassen" if band_pause() else "[E] Band stoppen (Ruhe bitte!)"
 		"wappen":
@@ -4393,6 +4403,8 @@ func _interact() -> void:
 			open_overlay("fritz")
 		"bandpause":
 			req_band_pause.rpc_id(1)
+		"schwert":
+			leben.use(t)
 		"floss", "turm", "seilbahn":
 			_insel_use(t)
 		"truhe":  # wie in The Forest: Staemme direkt reinlegen, kein Menue
@@ -4941,6 +4953,10 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 			v *= 10.0
 			lucky_fx.rpc(tp + dir * (h * f))
 		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", v, tree_zone(idx) if t_zone[idx] > MAX_ZONE else t_zone[idx])
+	if t_zone[idx] > 0 and randf() < 0.005 * u("goldnase"):  # Update 51: Muenzregen
+		var gn := val * 20.0
+		money += gn
+		leben.coin_rain.rpc(tp + dir * h * 0.5 + Vector3(0, 1, 0), gn)
 	if t_zone[idx] > MAX_ZONE and randf() < INSEL_ITEM_CHANCE:  # Update 43: Insel-Fund
 		_server_spawn_drop(tp + dir * 1.8, INSELN[t_zone[idx] - MAX_ZONE].item, 0)
 	var roll := randf() / (1.0 + 0.2 * u("goldfrucht"))  # Fruechte aus der Krone
@@ -5751,7 +5767,7 @@ func _monkey_step(i: int, dt: float) -> void:
 					if d < best_d and zone_at(pl.global_position) == m.zone:
 						best = pl.peer_id
 						best_d = d
-				if best != 0 and randf() < 0.15 * kg_gunst():  # Update 40: der Affen-Koenig ist euch wohlgesonnen
+				if best != 0 and randf() < 0.15 * kg_gunst() + 0.06 * u("affenfreund"):  # Update 40: der Affen-Koenig ist euch wohlgesonnen
 					m.cd = 6.0
 				elif best != 0:
 					m.state = "chase"
@@ -8480,6 +8496,20 @@ func _shot() -> void:
 			local_player.yaw = v[2]
 			local_player.pitch = v[3]
 			build_all_near(local_player.position)
+	if "--u51wiese" in args and local_player:  # Kontrollbild: Wiese mit Sprungpilz, Schmetterlingen
+		for k in 4000:
+			var q := _polar(4 + k % 6, k * 0.37, 0.5)
+			var pk := Vector2i(floori(q.x / 34.0), floori(q.z / 34.0))
+			var pz: Vector3 = leben._pilz_at(pk)
+			if pz != Vector3.INF:
+				sync_team([0.0, 0, 0, 0, 10, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+				local_player.position = pz + Vector3(0, 1, 7)
+				local_player.yaw = 0.0
+				local_player.pitch = 0.15
+				build_all_near(local_player.position)
+				break
+	if "--goldregen" in args and local_player:
+		_shot_goldregen()
 	if "--boss" in args and local_player:
 		var bp := CENTER + Vector3(0, 0, -55)
 		var id := _spawn_random_special("boss", bp)
@@ -10406,15 +10436,19 @@ const UPGRADES := {
 	"taschen": [1, "Extra-Taschen", "+2 Plaetze im Rucksack", "st_rucksack", 20, 120.0, 1.6, 1, []],
 	"doppelt": [1, "Doppel-Stamm", "+4 % Chance auf einen Extra-Stamm", "tool0", 15, 900.0, 1.9, 1, ["taschen", 2]],
 	"glueck": [1, "Gluecks-Buendel", "+1 % Chance: Stamm ist 10x wert", "t_gold", 15, 3000.0, 2.0, 1, ["doppelt", 2]],
+	"goldnase": [1, "Goldnase", "+0.5 % Chance: Baum spuckt Muenzregen (20x Holzwert)", "t_gold", 10, 15000.0, 2.1, 3, ["glueck", 2]],
 	"magnetplus": [1, "Super-Magnet", "+0.6 m Magnet-Reichweite", "t_magnet", 10, 2500.0, 2.0, 2, []],
 	"preis": [2, "Feiner Schliff", "+6 % Holzpreis", "st_muehle", 30, 150.0, 1.5, 1, []],
 	"nachtschicht": [2, "Nachtzuschlag", "+10 % Nacht-Bonus", "t_offline", 10, 2000.0, 1.9, 1, ["preis", 3]],
 	"zinsen": [2, "Holz-Bank", "Jede Minute 0.2 % Zinsen", "st_truhe", 10, 50000.0, 2.5, 3, ["preis", 8]],
 	"laufen": [3, "Flinke Stiefel", "+4 % Laufgeschwindigkeit", "item_stiefel", 12, 300.0, 1.9, 1, []],
 	"sprung": [3, "Sprungfedern", "+6 % Sprunghoehe", "t_zone", 8, 800.0, 2.0, 1, ["laufen", 2]],
+	"doppelsprung": [3, "Doppelsprung", "In der Luft nochmal springen", "t_zone", 1, 6000.0, 1.0, 2, ["sprung", 3]],
+	"pilzflug": [3, "Pilz-Trampolin", "Sprungpilze schleudern 15 % hoeher", "t_zone", 5, 2500.0, 2.0, 2, []],
 	"fruchtzeit": [4, "Lange Wirkung", "Fruechte wirken 15 % laenger", "st_werkbank", 10, 1200.0, 1.9, 1, []],
 	"goldfrucht": [4, "Goldene Ernte", "+20 % mehr Fruechte aus Kronen", "t_gold", 10, 8000.0, 2.0, 2, ["fruchtzeit", 2]],
 	"ereignis": [4, "Wetter-Magie", "Welt-Ereignisse dauern 15 % laenger", "st_portal", 8, 30000.0, 2.2, 2, []],
+	"affenfreund": [5, "Affenfreund", "Affen klauen 6 % seltener", "affe", 10, 4000.0, 2.0, 2, []],
 	"fleiss": [5, "Antreiber", "+10 % Helfer-Geld", "helfer0", 25, 1000.0, 1.7, 1, []],
 	"papagei": [5, "Flinker Paco", "Papagei fliegt 0.3 s oefter", "papagei", 8, 20000.0, 2.3, 2, []],
 	"offline": [5, "Nachtwache", "+5 % Offline-Verdienst", "t_offline", 10, 10000.0, 2.0, 2, ["fleiss", 3]],
@@ -11662,6 +11696,7 @@ const TUT := [
 	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
 	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab].", "", "inv"],
 	["Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
+	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
 	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
 ]
 var tut_flags := {}
@@ -12828,6 +12863,7 @@ func _build_geheim() -> void:
 	var lbl := _label("???\n[E]", Vector3(-1.7, 3.9, -2.8), geheim_root, 64)
 	lbl.modulate = Color(0.9, 0.6, 1.0)
 	lbl.visibility_range_end = 16.0
+	_geheim_deko()
 	_geheim_visual()
 
 
@@ -12858,6 +12894,7 @@ func _geheim_tick(delta: float) -> void:
 			prog.geheim_hint = true
 			_geheim_hint()
 			sync_prog.rpc(prog)
+	_geheim_deko_tick()
 	_rausch_tick(delta)
 
 
@@ -18190,3 +18227,203 @@ func _clear_mine() -> void:
 		t_state[i] = 2
 	if not ids.is_empty():
 		set_tree_states.rpc(ids, 2)
+
+
+func _shot_goldregen() -> void:  # Kontrollbild: Goldregen auf der Lichtung vor dem Camp
+	local_player.position = SPAWN + Vector3(-4, 0.5, -16)
+	local_player.yaw = 0.2
+	local_player.pitch = 0.1
+	set_event("goldregen", 45.0)
+	for i in 6:
+		_server_spawn_drop(SPAWN + Vector3(randf_range(-6, 4), 0, randf_range(-24, -18)), "holz", 50.0, 1)
+
+
+## Update 51 (Adrian: "die secret huette vieleicht bischen pimpen"): Sofa, Lavalampe, Discokugel, Lichterkette, Poster, Teppich, Neon-Schild
+var geheim_deko := {}
+
+
+func _geheim_deko() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var r := geheim_root
+	var velvet := _mat(Color(0.45, 0.16, 0.55))
+	var velvet2 := _mat(Color(0.36, 0.12, 0.45))
+	for b in [[Vector3(0.75, 0.42, 2.3), Vector3(2.95, 0.21, -1.1), velvet], [Vector3(0.25, 0.75, 2.3), Vector3(3.25, 0.6, -1.1), velvet2],
+			[Vector3(0.75, 0.6, 0.22), Vector3(2.95, 0.3, -2.3), velvet2], [Vector3(0.75, 0.6, 0.22), Vector3(2.95, 0.3, 0.1), velvet2]]:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = b[0]
+		mi.mesh = bm
+		mi.position = b[1]
+		mi.material_override = b[2]
+		r.add_child(mi)
+	for k in 2:  # Kissen
+		var c := MeshInstance3D.new()
+		var cb := BoxMesh.new()
+		cb.size = Vector3(0.18, 0.42, 0.5)
+		c.mesh = cb
+		c.position = Vector3(3.05, 0.66, -1.75 + k * 1.3)
+		c.rotation.z = 0.25
+		c.material_override = _mat([Color(1.0, 0.75, 0.2), Color(0.3, 0.85, 0.75)][k])
+		r.add_child(c)
+	var rug := MeshInstance3D.new()  # runder Teppich
+	var rm := CylinderMesh.new()
+	rm.top_radius = 1.4
+	rm.bottom_radius = 1.4
+	rm.height = 0.03
+	rm.radial_segments = 16
+	rug.mesh = rm
+	rug.position = Vector3(0.6, 0.02, -1.0)
+	rug.material_override = _mat(Color(0.9, 0.45, 0.2))
+	r.add_child(rug)
+	var rug2 := MeshInstance3D.new()
+	var rm2 := CylinderMesh.new()
+	rm2.top_radius = 0.85
+	rm2.bottom_radius = 0.85
+	rm2.height = 0.04
+	rm2.radial_segments = 16
+	rug2.mesh = rm2
+	rug2.position = Vector3(0.6, 0.03, -1.0)
+	rug2.material_override = _mat(Color(0.25, 0.65, 0.6))
+	r.add_child(rug2)
+	# Lavalampe auf einem Hocker
+	var stool := MeshInstance3D.new()
+	var sm := CylinderMesh.new()
+	sm.top_radius = 0.22
+	sm.bottom_radius = 0.22
+	sm.height = 0.55
+	stool.mesh = sm
+	stool.position = Vector3(3.0, 0.27, 0.6)
+	stool.material_override = _mat(Color(0.4, 0.26, 0.15))
+	r.add_child(stool)
+	var glass := MeshInstance3D.new()
+	var gm := CylinderMesh.new()
+	gm.top_radius = 0.07
+	gm.bottom_radius = 0.13
+	gm.height = 0.55
+	glass.mesh = gm
+	glass.position = Vector3(3.0, 0.83, 0.6)
+	var gmat := StandardMaterial3D.new()
+	gmat.albedo_color = Color(1.0, 0.35, 0.6, 0.45)
+	gmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gmat.emission_enabled = true
+	gmat.emission = Color(0.6, 0.1, 0.35)
+	glass.material_override = gmat
+	r.add_child(glass)
+	var blobs := []
+	for k in 3:
+		var bl := MeshInstance3D.new()
+		var bsm := SphereMesh.new()
+		bsm.radius = 0.05 + 0.015 * k
+		bsm.height = bsm.radius * 2.4
+		bl.mesh = bsm
+		var bmat := StandardMaterial3D.new()
+		bmat.albedo_color = Color(1.0, 0.75, 0.2)
+		bmat.emission_enabled = true
+		bmat.emission = Color(1.0, 0.55, 0.1)
+		bmat.emission_energy_multiplier = 1.6
+		bl.material_override = bmat
+		r.add_child(bl)
+		blobs.append(bl)
+	var ll := OmniLight3D.new()
+	ll.light_color = Color(1.0, 0.45, 0.4)
+	ll.light_energy = 1.2
+	ll.omni_range = 3.0
+	ll.position = Vector3(2.9, 1.1, 0.4)
+	r.add_child(ll)
+	# Discokugel unter der Decke
+	var ball := MeshInstance3D.new()
+	var bsph := SphereMesh.new()
+	bsph.radius = 0.24
+	bsph.height = 0.48
+	bsph.radial_segments = 10
+	bsph.rings = 6
+	ball.mesh = bsph
+	var dmat := StandardMaterial3D.new()
+	dmat.albedo_color = Color(0.85, 0.88, 0.95)
+	dmat.metallic = 1.0
+	dmat.roughness = 0.08
+	dmat.emission_enabled = true
+	dmat.emission = Color(0.3, 0.3, 0.4)
+	ball.material_override = dmat
+	ball.position = Vector3(0.6, 2.55, -1.0)
+	r.add_child(ball)
+	var dl := OmniLight3D.new()
+	dl.light_energy = 1.6
+	dl.omni_range = 4.5
+	dl.position = Vector3(0.6, 2.2, -1.0)
+	r.add_child(dl)
+	# Lichterkette rund unter der Decke
+	var bulbs := []
+	var path := [Vector3(-3.3, 2.85, -2.45), Vector3(3.3, 2.85, -2.45), Vector3(3.3, 2.85, 2.45), Vector3(-3.3, 2.85, 2.45), Vector3(-3.3, 2.85, -2.45)]
+	for seg in 4:
+		var a: Vector3 = path[seg]
+		var b: Vector3 = path[seg + 1]
+		var n := int(a.distance_to(b) / 0.55)
+		for k in n:
+			var bulb := MeshInstance3D.new()
+			var bm2 := SphereMesh.new()
+			bm2.radius = 0.05
+			bm2.height = 0.1
+			bm2.radial_segments = 6
+			bm2.rings = 3
+			bulb.mesh = bm2
+			var f := (k + 0.5) / n
+			bulb.position = a.lerp(b, f) - Vector3(0, absf(sin(f * PI * 3.0)) * 0.12, 0)
+			var bmt := StandardMaterial3D.new()
+			bmt.albedo_color = Color.from_hsv(fmod(bulbs.size() * 0.17, 1.0), 0.7, 1.0)
+			bmt.emission_enabled = true
+			bmt.emission = bmt.albedo_color
+			bmt.emission_energy_multiplier = 2.0
+			bulb.material_override = bmt
+			r.add_child(bulb)
+			bulbs.append(bmt)
+	# Poster an der linken Wand
+	for k in 2:
+		var po := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(0.9, 1.1)
+		po.mesh = q
+		po.position = Vector3(-3.32, 1.7, -1.2 + k * 1.5)
+		po.rotation.y = PI / 2
+		var pm := StandardMaterial3D.new()
+		pm.albedo_texture = icon_tex(["faultier", "affe"][k])
+		pm.albedo_color = [Color(0.85, 1.0, 0.85), Color(1.0, 0.85, 1.0)][k]
+		pm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		po.material_override = pm
+		r.add_child(po)
+		var fr := MeshInstance3D.new()
+		var fq := BoxMesh.new()
+		fq.size = Vector3(0.03, 1.22, 1.02)
+		fr.mesh = fq
+		fr.position = po.position + Vector3(-0.02, 0, 0)
+		fr.material_override = _mat(Color(0.15, 0.1, 0.12))
+		r.add_child(fr)
+	var neon := Label3D.new()  # Neon-Schild innen an der Rueckwand
+	neon.text = "CHILL"
+	neon.font_size = 90
+	neon.outline_size = 18
+	neon.modulate = Color(1.0, 0.4, 0.9)
+	neon.outline_modulate = Color(0.5, 0.0, 0.5)
+	neon.position = Vector3(1.6, 2.2, -2.45)
+	neon.rotation.y = PI
+	neon.pixel_size = 0.005
+	neon.shaded = false
+	r.add_child(neon)
+	geheim_deko = {"blobs": blobs, "ball": ball, "disco": dl, "bulbs": bulbs, "neon": neon}
+
+
+func _geheim_deko_tick() -> void:
+	if geheim_deko.is_empty() or local_player == null or not is_instance_valid(local_player) or local_player.global_position.distance_to(GEHEIM_POS) > 35.0:
+		return
+	var t := Time.get_ticks_msec() * 0.001
+	var bl: Array = geheim_deko.blobs
+	for k in bl.size():
+		bl[k].position = Vector3(3.0 + sin(t * 0.7 + k) * 0.03, 0.68 + 0.3 * (0.5 + 0.5 * sin(t * (0.35 + 0.13 * k) + k * 2.0)), 0.6)
+	geheim_deko.ball.rotation.y = t * 0.8
+	geheim_deko.disco.light_color = Color.from_hsv(fmod(t * 0.15, 1.0), 0.8, 1.0)
+	geheim_deko.disco.position = Vector3(0.6 + cos(t * 1.7) * 0.6, 2.2, -1.0 + sin(t * 1.7) * 0.6)
+	var bu: Array = geheim_deko.bulbs
+	for k in bu.size():
+		bu[k].emission_energy_multiplier = 1.0 + 1.5 * (0.5 + 0.5 * sin(t * 3.0 + k * 0.9))
+	geheim_deko.neon.modulate.a = 0.75 + 0.25 * (1.0 if fmod(t, 7.0) > 0.25 else 0.2)

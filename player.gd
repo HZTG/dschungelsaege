@@ -70,6 +70,7 @@ var idle_t := 0.0             # v31: so lange steht die Figur schon still
 var idle_kind := ""
 var idle_next := 6.0
 var air_t := 0.0
+var air_jump := true          # Update 51: Doppelsprung
 var cheer_t := 0.0
 var pose_w := 0.0
 var last_pos := Vector3.ZERO
@@ -691,10 +692,16 @@ func _local_move(delta: float) -> void:
 			hook_t = 0.0
 			velocity = Vector3(velocity.x * 0.3, 3.0, velocity.z * 0.3)
 	elif is_on_floor():
+		air_jump = true
 		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and _playing():
 			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * (1.25 if riding else 1.0)
 	else:
 		velocity.y -= GRAVITY * delta
+		if air_jump and not riding and main.u("doppelsprung") > 0 and Input.is_action_just_pressed("jump") and _playing():  # Update 51
+			air_jump = false
+			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung"))
+			main.play_sfx("pop", null, -6.0, 1.4)
+			main.chips(global_position, Color(0.95, 0.95, 0.9), 8)
 		if main.has_gear("gleiter") and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and _playing()) or has_meta("shot_glide")):
 			gliding = true
 			velocity.y = maxf(velocity.y, -GLIDE_FALL)
