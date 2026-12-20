@@ -241,7 +241,7 @@ func fill_werte() -> void:
 		var r: HBoxContainer = main._row(rv)
 		_icon(r, d[4], 34)
 		var iv := _vbox(r, 0)
-		main._lbl(iv, 15, main.INK).text = "%s  %d/%d   %s" % [d[1], lv, main.ROLE_MAX, str(d[3]).replace("+1 %", "+%d %%" % lv).replace("+3 %", "+%d %%" % (3 * lv))]
+		main._lbl(iv, 15, main.INK).text = "%s  %d/%d   %s" % [d[1], lv, main.ROLE_MAX, str(d[3]).replace("+1 %", "+%d %%" % lv).replace("+3 %", "+%d %%" % (3 * lv))] + ("   · %s" % main.zunft.stufe_name(lv) if main.zunft and lv > 0 else "")  # Update 113
 		_bar(iv, float(nx[0]) if lv < main.ROLE_MAX else 1.0, float(nx[1]) if lv < main.ROLE_MAX else 1.0, "fill_green", 10)
 	var ac: PanelContainer = main._card(two)
 	ac.custom_minimum_size = Vector2(300, 0)
