@@ -109,11 +109,12 @@ s += [box((1.8, 1.6, 0.85), (2.8, 0.2, 0.75), BRICK, 0.03), box((1.9, 1.7, 0.1),
 s += [prism([(0, 0), (1.1, 0.12), (1.1, -0.12)], 0.7, (1.55, -0.7, 1.05), LEDER, plane='XZ'),
       box((1.15, 0.72, 0.05), (2.0, -0.7, 1.2), WM, rot=(0, -0.11, 0)), box((1.15, 0.72, 0.05), (2.0, -0.7, 0.9), WM, rot=(0, 0.11, 0)),
       box((0.5, 0.1, 0.1), (1.35, -0.7, 1.05), WD)]
-# Amboss auf Baumstumpf mit Hammer
-s += [cyl(0.42, 0.7, (1.5, -2.5, 0.65), WM, 10), cyl(0.36, 0.71, (1.5, -2.5, 0.65), LOGEND, 10),
-      box((0.55, 0.35, 0.25), (1.5, -2.5, 1.12), IRON, 0.02), box((0.95, 0.42, 0.22), (1.5, -2.5, 1.35), IRON, 0.03),
-      prism([(0, 0), (0.45, 0.08), (0, 0.18)], 0.3, (1.97, -2.5, 1.3), IRON, plane='XZ'),
-      box((0.06, 0.06, 0.5), (1.3, -2.5, 1.66), WD, rot=(0, 0.5, 0)), box((0.25, 0.14, 0.12), (1.2, -2.5, 1.88), IRON)]
+# Amboss auf Baumstumpf (Update 106: raus aus dem Steinsockel, frei hinter der Esse; Hammer ist ein eigenes Teil)
+AX, AY = 2.45, -2.85
+s += [cyl(0.42, 0.7, (AX, AY, 0.65), WM, 10), cyl(0.36, 0.71, (AX, AY, 0.65), LOGEND, 10),
+      box((0.55, 0.35, 0.25), (AX, AY, 1.12), IRON, 0.02), box((0.95, 0.42, 0.22), (AX, AY, 1.35), IRON, 0.03),
+      prism([(0, 0), (0.45, 0.08), (0, 0.18)], 0.3, (AX + 0.47, AY, 1.3), IRON, plane='XZ')]
+hammer = [box((0.06, 0.06, 0.5), (AX - 0.2, AY, 1.66), WD, rot=(0, 0.5, 0)), box((0.25, 0.14, 0.12), (AX - 0.3, AY, 1.88), IRON)]
 # Loeschfass mit Wasser
 s += [cyl(0.42, 0.9, (3.9, -2.4, 0.75), WM, 10), cyl(0.44, 0.08, (3.9, -2.4, 0.55), IRON, 10), cyl(0.44, 0.08, (3.9, -2.4, 1.0), IRON, 10),
       cyl(0.36, 0.04, (3.9, -2.4, 1.18), WATER, 10)]
@@ -126,14 +127,16 @@ for i in range(4):
 for i in range(4):
     s.append(box((1.4, 0.08, 0.08), (3.6, 2.4 - i * 0.12, 0.38 + (i % 2) * 0.08), METAL))
 s += [box((0.5, 0.4, 0.6), (-4.4, 1.9, 0.6), LEDER, 0.1), box((0.4, 0.3, 0.1), (-4.4, 1.9, 0.95), SOOT)]
-# Schleifstein
-s += [cyl(0.4, 0.14, (-4.55, -1.0, 1.0), STONE, 12, rot=(0, math.pi / 2, 0)), box((0.6, 0.12, 0.9), (-4.55, -1.32, 0.55), WD),
-      box((0.6, 0.12, 0.9), (-4.55, -0.68, 0.55), WD)]
+# Schleifstein (Update 106: die Scheibe ist ein eigenes Teil und dreht sich beim Schleifen)
+stein = [cyl(0.4, 0.14, (-4.55, -1.0, 1.0), STONE, 12, rot=(0, math.pi / 2, 0))]
+s += [box((0.6, 0.12, 0.9), (-4.55, -1.32, 0.55), WD), box((0.6, 0.12, 0.9), (-4.55, -0.68, 0.55), WD)]
 # Zunftschild am Arm: gekreuzte Axt und Hammer
 s += [box((0.1, 1.2, 0.1), (-4.2, 3.2, 3.3), WD), box((0.9, 0.08, 0.7), (-4.2, 3.7, 2.85), WM, 0.02),
       box((0.06, 0.04, 0.6), (-4.2, 3.75, 2.85), WD, rot=(0, 0.7, 0)), box((0.06, 0.04, 0.6), (-4.2, 3.75, 2.85), WD, rot=(0, -0.7, 0)),
       box((0.22, 0.05, 0.16), (-4.02, 3.76, 3.05), METAL), box((0.2, 0.05, 0.12), (-4.4, 3.76, 3.05), IRON)]
 out["Schmiede"] = join(s, "Schmiede")
+out["SchmiedeHammer"] = join(hammer, "SchmiedeHammer")
+out["SchmiedeStein"] = join(stein, "SchmiedeStein", origin=(-4.55, -1.0, 1.0))
 
 # ================================================================ Rucksack-Laden (Ausruester-Zelt)
 # Zelt x -3..3, y -2.5..2.5, offene Front (+Y) mit gestreiftem Vordach; Rucksaecke von klein bis riesig auf Regalen
@@ -225,6 +228,9 @@ for i, x in enumerate((3.4, 4.0)):
 out["Werkstatt"] = join(s, "Werkstatt")
 
 export(os.path.join(M, "stationen2.glb"), list(out.values()))
+TEILE = ("SchmiedeHammer", "SchmiedeStein")  # Update 106: Teile der Schmiede, kein eigenes Symbol
 for k, o in out.items():
-    render_icon(os.path.join(D, "..", "icons", "st2_" + k.lower() + ".png"), [o], 256, cam_dir=(1.0, 1.6, 0.9), lens=50)
+    if k in TEILE:
+        continue
+    render_icon(os.path.join(D, "..", "icons", "st2_" + k.lower() + ".png"), [o] + ([out[t] for t in TEILE] if k == "Schmiede" else []), 256, cam_dir=(1.0, 1.6, 0.9), lens=50)
 print("ok")

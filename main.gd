@@ -311,6 +311,8 @@ var guistil: Node  # Update 107: guistil.gd (Holz-Stil für die alten Fenster, F
 var minikarte: Node  # Update 107: minikarte.gd (kleine Karte unten rechts)
 var laster: Node  # Update 106: laster.gd (Holzlaster zum Selberfahren)
 var rangtafel: Node  # Update 106: rangtafel.gd (Ranglisten-Tafel + Pokal-Regal im Camp)
+var haende: Node  # Update 106: haende.gd (Ego-Hände: Essen, Kaufen, Bauen, Tragen)
+var schmiede2: Node  # Update 106: amboss.gd (Schmieden mit den Händen: Esse, Amboss im Takt, Wasser, Schleifstein)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -1189,6 +1191,14 @@ func _build_world() -> void:
 		n106.main = self
 		add_child(n106)
 		set(k, n106)
+	haende = preload("res://haende.gd").new()  # Update 106
+	haende.name = "Haende"
+	haende.main = self
+	add_child(haende)
+	schmiede2 = preload("res://amboss.gd").new()
+	schmiede2.name = "Schmiede2"
+	schmiede2.main = self
+	add_child(schmiede2)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1305,6 +1315,7 @@ func _build_world() -> void:
 	tutor.bauen()
 	rangtafel.bauen()  # Update 106
 	laster.bauen()
+	schmiede2.bauen()  # Update 106
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -2895,7 +2906,7 @@ func _build_camp() -> void:
 	var ember := _mesh(_sphere(0.3), o + Vector3(2.8, 1.3, -0.3), Color(1, 0.5, 0.1), st)  # Update 89: Glut in der neuen Esse
 	ember.scale = Vector3(1.4, 0.5, 1.0)
 	_glow(ember, Color(1, 0.4, 0.05), 4.0)
-	_box(Vector3(1.2, 0.8, 0.6), o + Vector3(1.5, 0.4, 2.5), Color(0.25, 0.25, 0.3), st)  # Amboss
+	_box(Vector3(1.0, 1.0, 0.8), o + Vector3(2.45, 0.5, 2.85), Color(0.25, 0.25, 0.3), st)  # Amboss (Update 106: frei hinter der Esse)
 	_dress(st, "Schmiede", [ember], "res://models/stationen2.glb")  # Update 89: art/stationen2.py
 	_label("SCHMIEDE\n[E] Werkzeug & Waffen", o + Vector3(0, 7, 0), st, 80)
 	# Rucksack-Laden (Zelt)
@@ -4863,6 +4874,8 @@ func _update_goal() -> void:
 			"Tipp: Am Holzhof parkt ein Holzlaster. Hinten Holz aufladen, vorne einsteigen und mit WASD fahren. Im Holzhof anhalten, dann lädt er ab.",
 			"Tipp: Im Camp hängt die Ranglisten-Tafel. Daneben im Pokal-Regal steht für jeden Erfolg ein Pokal.",
 			"Tipp: Eigene MP3s ins Spielfenster ziehen und am Radio abspielen: alle Freunde hören mit.",
+			"Tipp: Schau in der Schmiede auf den Amboss und drück [E]: Axt in die Glut, im Takt hämmern, im Wasser abschrecken, schleifen. Gut im Takt gibt Geld zurück!",
+			"Tipp: Schau in der Schmiede auf die Esse: dort schmiedest du die nächste Waffe gegen Affen selbst.",
 			"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
 			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
 			"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
@@ -5017,6 +5030,9 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = campleben.target(local_player.global_position) if campleben else []  # Update 114: Stammkunden, Lagerfeuer, Nacht
+	if not h2.is_empty():
+		return h2
+	h2 = schmiede2.target(local_player.global_position) if schmiede2 else []  # Update 106: Amboss / Esse
 	if not h2.is_empty():
 		return h2
 	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
@@ -5261,6 +5277,8 @@ func _interact_prompt() -> String:
 			return campleben.prompt(t)
 		"laster":
 			return laster.prompt(t)
+		"amboss":
+			return schmiede2.prompt(t)
 		"meinbaum":
 			return meinbaum.prompt(t)
 		"hwt":
@@ -5392,6 +5410,8 @@ func _interact() -> void:
 			campleben.use(t)
 		"laster":
 			laster.use(t)
+		"amboss":
+			schmiede2.use(t)
 		"meinbaum":
 			meinbaum.use(t)
 		"hwt":
@@ -6571,12 +6591,16 @@ func req_buy(kind: String) -> void:
 			fab_apply(kind)
 	_send_team(0, "%s hat %s gekauft!" % [who, what])
 	buy_fx.rpc(kind)
+	if not schmiede2.still:
+		haende.kauf.rpc_id(sender, kind)  # Update 106: Münzen aus der Hand geben, Ware nehmen
 	if kind == "tool":  # Update 81: Probeschlag mit alt gegen neu
 		gh.probe.rpc_id(sender, alt_dmg, str(TOOL_TIERS[tool_tier()].name), tool_level + 1)
 	elif kind == "zone":
 		gh.zone_moment.rpc(unlocked_zone)
 		gh.karten_start()
-	if kind == "tool":  # Update 39: Hand-Animation am Amboss fuer den Kaeufer
+	if schmiede2.still:
+		pass  # Update 106: am Amboss mit den Händen geschmiedet, keine zweite Szene
+	elif kind == "tool":  # Update 39: Hand-Animation am Amboss fuer den Kaeufer
 		craft_anim.rpc_id(sender, "Tool%d" % tool_m(tool_tier()), "%s Stufe %d" % [TOOL_TIERS[tool_tier()].name, tool_level + 1], "schmieden")
 	elif kind == "weapon":
 		craft_anim.rpc_id(sender, str(WEAPONS[weapon_level - 1].model), "NEU: " + str(WEAPONS[weapon_level - 1].name), "schmieden")
@@ -9712,6 +9736,26 @@ func _selftest() -> void:
 			for f108 in tutor.selbsttest():
 				fails.append("tutorial " + str(f108))
 		_selftest112(fails)  # Update 106: Laster, Ranglisten-Tafel, Pokal-Regal, Radio
+		# Update 106: Schmiede mit den Händen (Esse, Amboss im Takt, Wasser, Schleifstein), Takt gibt 10 % zurück; Ego-Hände tragen
+		var tl111 := tool_level
+		var m111 := money
+		tool_level = 0
+		money = 1.0e9
+		var p111 := tool_price()
+		var mp111: Vector3 = me.position
+		me.position = station_pos.schmiede + Vector3(4, 0.5, 4)
+		var f111: String = schmiede2.selbsttest()
+		print("SCHMIEDE2 selbsttest [", f111, "] stufe ", tool_level, " geld ", money - 1.0e9, " preis ", p111)
+		if f111 != "" or tool_level != 1 or absf(money - (1.0e9 - p111 * 0.9)) > 1.0:
+			fails.append("schmiede2 %s %d %.0f" % [f111, tool_level, money - 1.0e9])
+		tool_level = tl111
+		money = m111
+		me.position = mp111
+		var c111: int = carry.get(1, 0)
+		carry[1] = 3
+		if haende._trage_zustand() != "rucksack":
+			fails.append("haende tragen")
+		carry[1] = c111
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -10950,6 +10994,40 @@ func _shot() -> void:
 		for z in holzhof.pruef():
 			print("U105CHECK ", z.get_path(), " ", z.global_position)
 		print("U105CHECK platz ", holzhof.node.global_position, " muehle ", station_pos.muehle)
+	if "--u111" in args and local_player and schmiede2 and schmiede2.st:  # Update 106: Kontrollbilder Schmiede mit den Händen + Ego-Hände
+		var s106: Node3D = schmiede2.st
+		shot_posen.append(["schmiede_karte", func():
+			money = 5.0e6
+			_pose(s106.global_transform * Vector3(2.5, 0.5, 4.9), s106.global_transform * schmiede2.P_AMBOSS, -0.5)])
+		shot_posen.append(["schmiede_esse_karte", func(): _pose(s106.global_transform * Vector3(5.2, 0.5, -0.3), s106.global_transform * schmiede2.P_GLUT, -0.3)])
+		shot_posen.append(["amboss_esse", func():
+			local_player.position = s106.global_transform * Vector3(3.5, 0.5, 4.0)
+			schmiede2.pose("esse", 0.3)])
+		shot_posen.append(["amboss_schlag", func(): schmiede2.pose("amboss", schmiede2.ERSTER + schmiede2.TAKT + 0.03)])
+		shot_posen.append(["amboss_ausholen", func(): schmiede2.pose("amboss", schmiede2.ERSTER + schmiede2.TAKT * 1.75)])
+		shot_posen.append(["amboss_abschrecken", func(): schmiede2.pose("eimer", 0.9)])
+		shot_posen.append(["amboss_schleifen", func(): schmiede2.pose("stein", 0.7)])
+		shot_posen.append(["amboss_zeigen", func(): schmiede2.pose("zeigen", 1.2)])
+		shot_posen.append(["essen", func():
+			schmiede2.frei = false
+			schmiede2._ende()
+			_pose(CENTER + Vector3(6, 0.5, 6), CENTER + Vector3(0, 1.0, 0), 0.0)
+			await get_tree().create_timer(0.3).timeout
+			haende.essen("melone")
+			haende.frei_t = 0.5])
+		shot_posen.append(["kaufen", func():
+			haende.kauf("tool")
+			haende.frei_t = 0.55])
+		shot_posen.append(["kaufen_ware", func(): haende.frei_t = 1.1])
+		shot_posen.append(["tragen", func():
+			haende.frei_t = -1.0
+			haende.anim = ""
+			carry[_my_id()] = 6])
+	if "--u111check" in args and schmiede2:
+		await get_tree().create_timer(10.0).timeout
+		for z in schmiede2.pruef():
+			print("U111CHECK ", z)
+		print("U111CHECK fertig schmiede ", station_pos.schmiede)
 	if "--u104check" in args and regal:
 		await get_tree().create_timer(8.0).timeout
 		for z in regal.pruef():
@@ -13429,6 +13507,7 @@ func req_upg(k: String) -> void:
 		meinbaum.gekauft(_pname(_sender()), k)  # Update 102: dein Baum bekommt einen Kristall
 		sync_prog.rpc(prog)
 	buy_fx.rpc("upg")
+	haende.kauf.rpc_id(_sender(), "upg")  # Update 106
 	_send_team(0, "%s: %s Stufe %d" % [_pname(_sender()), UPGRADES[k][1], u(k)])
 	gh.upg_moment.rpc(k, u(k))  # Update 81: grosser Moment mit Vorher -> Nachher
 	if u(k) % 5 == 0:

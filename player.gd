@@ -861,6 +861,8 @@ func _local_move(delta: float) -> void:
 func _playing() -> bool:
 	if main.freunde and main.freunde.spec_pid != 0:
 		return false  # Update 63: schaut gerade einem Freund zu
+	if main.schmiede2 and main.schmiede2.aktiv():
+		return false  # Update 106: steht am Amboss
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or has_meta("reel") or (mob and main.overlay_kind == "" and not main.build_mode)
 
 
@@ -894,6 +896,8 @@ func _local_chop(delta: float) -> void:
 	if main.wz2 and main.wz2.saegt >= 0:  # Update 86: beim Zwei-Mann-Saegen zaehlt Linksklick fuer den Takt
 		chopping = false
 	if main.handwerk and main.handwerk.axt_weg(peer_id):  # Update 113: Axt steckt im Baum oder fliegt
+		chopping = false
+	if main.schmiede2 and main.schmiede2.aktiv():  # Update 106: Linksklick ist der Hammer
 		chopping = false
 	var clicked := Input.is_action_just_pressed("chop") and chopping
 	var hit := _aim(8.0)

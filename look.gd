@@ -252,6 +252,9 @@ func essen(item: String) -> void:
 	if p == null or headless:
 		return
 	p.set_meta("eat_t", 0.9)
+	if main.haende and p.first_person:  # Update 106: in Ich-Sicht führt die Hand die Frucht zum Mund (haende.gd)
+		main.haende.essen(item)
+		return
 	main.play_sfx("biss", null, -8.0, 1.3)
 	get_tree().create_timer(0.35).timeout.connect(func(): main.play_sfx("biss", null, -10.0, 1.5))
 	if p.cam == null:

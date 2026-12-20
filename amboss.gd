@@ -1,0 +1,891 @@
+extends Node
+## Update 106 "Amboss mit den Händen" (Adrian: "Waffen upgraden mit den Händen", "Waffen-Upgrades sollen sich
+## besonderer anfühlen"). Kein Fenster: an der Schmiede in Ich-Sicht den ganzen Schmiede-Weg selbst machen:
+##   1 Esse: Werkzeug in die Glut, mit dem Hand-Blasebalg anfachen (Klick), bis es glüht
+##   2 Amboss: Axt auf den Amboss legen, mit dem Hammer im Takt schlagen (Klick, wenn der Glut-Ring klein ist)
+##   3 Wassereimer: abschrecken, Dampf zischt
+##   4 Schleifstein: Schneide schärfen, Funken
+##   5 Hochhalten: neue Stufe sichtbar (Messing-Ringe am Stiel, eine pro Stufe in dieser Werkzeug-Art)
+## Bezahlt wird erst beim Abschrecken (Esc vorher = abbrechen, nichts weg). Gut im Takt = Geld zurück (5 / 10 %).
+## Hinschauen auf Amboss (Axt) oder Esse (neue Waffe) zeigt eine kleine Karte mit Kosten (stationen.fremd).
+## Modell: art/stationen2.py (Amboss frei hinter der Esse, Schmiede-Hammer und Schleifstein-Scheibe als eigene Teile).
+
+var main: Node
+var headless := DisplayServer.get_name() == "headless"
+const GLB := "res://models/stationen2.glb"
+const SCHLAEGE := 6
+const TAKT := 0.62
+const ERSTER := 0.9           # erster Schlag nach Beginn der Amboss-Phase
+const FENSTER := 0.3          # so weit daneben zählt ein Klick noch zum Schlag
+const PERFEKT := 0.07
+const GUT := 0.16
+const REICH := 3.6
+const BLICK := 0.9
+# Station-lokale Punkte (Godot), passend zu art/stationen2.py (Blender (x, y, z) = Godot (x, z, -y))
+const P_GLUT := Vector3(2.85, 1.33, -0.3)
+const P_AMBOSS := Vector3(2.45, 1.49, 2.85)   # Oberseite Amboss
+const P_WASSER := Vector3(3.9, 1.18, 2.4)
+const P_STEIN := Vector3(-4.55, 1.0, 1.0)
+const STEIN_R := 0.4
+const KAM := {
+	"esse": [Vector3(4.2, 2.0, -0.35), Vector3(2.95, 1.3, -0.3)],
+	"amboss": [Vector3(2.6, 2.2, 3.8), Vector3(2.45, 1.4, 2.75)],
+	"eimer": [Vector3(4.55, 2.15, 3.2), Vector3(3.85, 1.25, 2.35)],
+	"stein": [Vector3(-5.85, 1.9, 1.2), Vector3(-4.6, 1.25, 1.0)],
+	"zeigen": [Vector3(-5.85, 1.9, 1.2), Vector3(-4.6, 1.6, 1.0)],
+}
+const DAUER := {"eimer": 2.0, "stein": 2.2, "zeigen": 2.6}
+const Q_TEXT := ["", "Gut geschmiedet!", "Meisterhaft!"]
+const R_REL := Basis(Vector3(0, -1, 0), Vector3(1, 0, 0), Vector3(0, 0, 1))   # rechte Faust um einen Stiel (+Y), Daumen zum Kopf
+const L_REL := Basis(Vector3(0, 1, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1))   # linke Faust (gespiegelt)
+
+var st: Node3D                # Station "schmiede"
+var szene: Node3D             # nur für den eigenen Ablauf sichtbar
+var cam: Camera3D
+var item: Node3D
+var item_mi: MeshInstance3D
+var glow: StandardMaterial3D
+var hammer: Node3D
+var h_r: MeshInstance3D
+var h_l: MeshInstance3D
+var balg: Node3D              # Hand-Blasebalg
+var balg_deckel: Node3D
+var ring: MeshInstance3D      # Glut-Ring zeigt den Takt
+var ring_mat: StandardMaterial3D
+var licht: OmniLight3D
+var tipp: Label
+var welt_hammer: MeshInstance3D
+var stein_mi: MeshInstance3D
+var funken: CPUParticles3D
+var glut_funken: CPUParticles3D
+var dampf: CPUParticles3D
+var stufen: Node3D            # Messing-Ringe am Stiel (eigene Sicht)
+
+var phase := ""
+var pt := 0.0
+var art := ""                 # "tool" / "weapon"
+var hitze := 0.0
+var pump_t := 9.0
+var schlag_t := 9.0           # seit dem letzten Hammerschlag
+var treffer: Array = []       # je Schlag 0 / 0.2 / 0.6 / 1.0
+var beat := 0                 # nächster Schlag
+var gesendet := false
+var ergebnis := {}            # vom Host: {ok, text}
+var frei := false             # Kontrollbilder: Zeit steht
+var stein_dreh := 0.0         # Schleifstein dreht (auch bei anderen)
+var karte_acc := 0.0
+var ringe_sig := ""
+var ziel := ""                # angeschaut: "tool" / "weapon" / ""
+var still := false            # Host: Kauf kommt vom Amboss, keine alte Ego-Szene
+var alt_pos := Vector3.ZERO
+var voll := 0.0               # so lange glüht es schon ganz
+
+
+func aktiv() -> bool:
+	return phase != ""
+
+
+# ================================================================ Aufbau
+
+func bauen() -> void:
+	st = main.station_nodes.get("schmiede")
+	if st == null:
+		return
+	welt_hammer = MeshInstance3D.new()
+	welt_hammer.mesh = main.glb_mesh(GLB, "SchmiedeHammer")
+	st.add_child(welt_hammer)
+	stein_mi = MeshInstance3D.new()
+	stein_mi.mesh = main.glb_mesh(GLB, "SchmiedeStein")
+	stein_mi.position = main.glb_pos(GLB, "SchmiedeStein")
+	st.add_child(stein_mi)
+	funken = _partikel(Color(1.0, 0.75, 0.3), 0.018, 40, 0.55, Vector3(0, -9, 0), 2.0, 4.5)
+	glut_funken = _partikel(Color(1.0, 0.5, 0.15), 0.025, 24, 1.1, Vector3(0, 1.5, 0), 0.6, 1.6)
+	dampf = _partikel(Color(0.92, 0.94, 0.96, 0.6), 0.09, 50, 1.6, Vector3(0, 1.2, 0), 0.6, 1.8)
+	dampf.explosiveness = 0.3
+	dampf.scale_amount_min = 1.0
+	dampf.scale_amount_max = 2.4
+	if headless:
+		return
+	szene = Node3D.new()
+	szene.name = "AmbossSzene"
+	szene.visible = false
+	st.add_child(szene)
+	cam = Camera3D.new()
+	cam.fov = 62.0
+	cam.near = 0.03
+	szene.add_child(cam)
+	item = Node3D.new()
+	szene.add_child(item)
+	item_mi = MeshInstance3D.new()
+	item.add_child(item_mi)
+	glow = StandardMaterial3D.new()
+	glow.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = Color.BLACK
+	item_mi.material_overlay = glow
+	stufen = Node3D.new()
+	item.add_child(stufen)
+	hammer = Node3D.new()
+	szene.add_child(hammer)
+	var hm := MeshInstance3D.new()
+	hm.mesh = main.glb_mesh("res://models/werkzeug.glb", "Hammer")
+	hammer.add_child(hm)
+	h_r = main.haende.neue_hand(true, szene)
+	h_l = main.haende.neue_hand(true, szene)
+	_balg_bauen()
+	ring = MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.9
+	tm.outer_radius = 1.0
+	tm.rings = 24
+	tm.ring_segments = 4
+	ring.mesh = tm
+	ring_mat = StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ring_mat.albedo_color = Color(1.0, 0.6, 0.15, 0.8)
+	ring_mat.no_depth_test = true
+	ring.material_override = ring_mat
+	szene.add_child(ring)
+	licht = OmniLight3D.new()
+	licht.light_color = Color(1.0, 0.5, 0.18)
+	licht.omni_range = 2.2
+	licht.light_energy = 0.0
+	szene.add_child(licht)
+	if not main.sfx.has("amboss"):
+		main.sfx["amboss"] = main._wav(_klang_amboss(22050), 22050)
+		main.sfx["dampf"] = main._wav(_klang_rauschen(22050, 1.5, 2.2, 0.85), 22050)
+		main.sfx["balg"] = main._wav(_klang_rauschen(22050, 0.45, 7.0, 0.2), 22050)
+
+
+func _partikel(c: Color, r: float, n: int, life: float, grav: Vector3, v0: float, v1: float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.emitting = false
+	p.one_shot = true
+	p.explosiveness = 0.9  # 1.0 zeigt in Godot 4.4 gar nichts
+	p.amount = n
+	p.lifetime = life
+	p.direction = Vector3(0, 1, 0)
+	p.spread = 60.0
+	p.initial_velocity_min = v0
+	p.initial_velocity_max = v1
+	p.gravity = grav
+	var pm := SphereMesh.new()
+	pm.radius = r
+	pm.height = r * 2.0
+	pm.radial_segments = 4
+	pm.rings = 2
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = c
+	if c.a < 1.0:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pm.material = m
+	p.mesh = pm
+	st.add_child(p)
+	return p
+
+
+func _balg_bauen() -> void:
+	balg = Node3D.new()
+	szene.add_child(balg)
+	var holz: StandardMaterial3D = main._mat(Color(0.55, 0.36, 0.2))
+	main.pixelize_mat(holz, 0.6)
+	var leder: StandardMaterial3D = main._mat(Color(0.42, 0.24, 0.12))
+	var eisen: StandardMaterial3D = main._mat(Color(0.3, 0.3, 0.33))
+	_teil(balg, Vector3(0.16, 0.02, 0.26), Vector3(0, -0.035, -0.13), holz)     # Unterbrett, Düse zeigt nach -Z
+	_teil(balg, Vector3(0.14, 0.05, 0.2), Vector3(0, 0.0, -0.12), leder)        # Leder dazwischen
+	_teil(balg, Vector3(0.03, 0.03, 0.12), Vector3(0, -0.01, -0.31), eisen)     # Düse
+	balg_deckel = Node3D.new()                                                  # Oberbrett klappt an der Düse
+	balg_deckel.position = Vector3(0, 0.0, -0.24)
+	balg.add_child(balg_deckel)
+	_teil(balg_deckel, Vector3(0.16, 0.02, 0.26), Vector3(0, 0.035, 0.11), holz)
+	_teil(balg_deckel, Vector3(0.05, 0.05, 0.08), Vector3(0, 0.055, 0.25), holz)  # Griff
+
+
+func _teil(p: Node3D, size: Vector3, pos: Vector3, m: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = m
+	mi.position = pos
+	p.add_child(mi)
+
+
+func _klang_amboss(rate: int) -> PackedFloat32Array:
+	var s := PackedFloat32Array()
+	s.resize(int(rate * 0.9))
+	var fr := [620.0, 1480.0, 2310.0, 3520.0]
+	for i in s.size():
+		var t := float(i) / rate
+		var v := randf_range(-1.0, 1.0) * exp(-t * 120.0) * 0.6
+		for k in fr.size():
+			v += sin(TAU * fr[k] * t) * exp(-t * (5.0 + 3.0 * k)) * (0.42 / (k + 1))
+		s[i] = v * 0.8
+	return s
+
+
+func _klang_rauschen(rate: int, len: float, abkling: float, anlauf: float) -> PackedFloat32Array:
+	var s := PackedFloat32Array()
+	s.resize(int(rate * len))
+	var alt := 0.0
+	for i in s.size():
+		var t := float(i) / rate
+		var n := randf_range(-1.0, 1.0)
+		var hp := n - alt  # hell zischen
+		alt = n
+		s[i] = hp * 0.35 * minf(1.0, t / maxf(0.01, anlauf * 0.1)) * exp(-t * abkling / len)
+	return s
+
+
+# ================================================================ Preise, Sperren, Hinschauen
+
+func preis(k: String) -> float:
+	if k == "weapon":
+		return float(main.WEAPONS[mini(main.weapon_level, main.WEAPONS.size() - 1)].price)
+	return main.tool_price()
+
+
+func sperre(k: String) -> String:
+	if k == "weapon":
+		if main.weapon_level >= main.WEAPONS.size():
+			return "Alle Waffen sind geschmiedet."
+		if main.unlocked_zone < int(main.WEAPONS[main.weapon_level].zone):
+			return "%s ab Zone %d." % [main.WEAPONS[main.weapon_level].name, int(main.WEAPONS[main.weapon_level].zone)]
+		return ""
+	if main.tool_level >= main.up_cap():
+		return "Für diese Zone fertig. Die nächste Zone bringt 5 neue Stufen."
+	if main.tool_level + 1 >= main.sbau.STUFE and not main.sbau.fertig():
+		return "Die Kettensäge baust du an der Säge-Werkbank in der Handwerker-Gasse."
+	return ""
+
+
+func name_von(k: String) -> String:
+	if k == "weapon":
+		return str(main.WEAPONS[mini(main.weapon_level, main.WEAPONS.size() - 1)].name)
+	return "%s Stufe %d" % [main.TOOL_TIERS[main.tool_tier()].name, main.tool_level + 2]
+
+
+func _schaut(wo: Vector3) -> bool:
+	var lp = main.local_player
+	if st == null or lp == null or lp.cam == null or main.overlay_kind != "" or main.build_mode:
+		return false
+	var z: Vector3 = st.global_transform * wo
+	if main._flat(lp.global_position).distance_to(main._flat(z)) > REICH:
+		return false
+	var co: Vector3 = lp.cam.global_position
+	return (-lp.cam.global_transform.basis.z).dot((z - co).normalized()) > BLICK
+
+
+func target(_pos: Vector3) -> Array:
+	return ["amboss", ziel] if ziel != "" and phase == "" else []
+
+
+func prompt(t: Array) -> String:
+	if sperre(t[1]) != "":
+		return ""
+	return "[E] Axt schmieden" if t[1] == "tool" else "[E] %s schmieden" % name_von("weapon")
+
+
+func use(t: Array) -> void:
+	starten(t[1])
+
+
+func _karte() -> void:
+	var s = main.stationen
+	if s == null:
+		return
+	var k := ziel
+	var p := preis(k)
+	var lock := sperre(k)
+	var txt := ""
+	if k == "tool":
+		txt = "[b]Amboss[/b]  ·  Axt schmieden\n%s  ->  [b]Stufe %d[/b]\nSchaden %s -> %s" % [main.tool_name().get_slice("\"", 0).strip_edges(), main.tool_level + 2, main.fmt(main.tool_dmg()), main.fmt(main.tool_dmg() * 1.24)]
+	else:
+		var w: Dictionary = main.WEAPONS[mini(main.weapon_level, main.WEAPONS.size() - 1)]
+		txt = "[b]Esse[/b]  ·  neue Waffe schmieden\n[b]%s[/b]: gegen Affen, %d m, Rechtsklick" % [w.name, int(w.range)]
+	if lock != "":
+		txt += "\n[color=#9a3b1e]%s[/color]" % lock
+	else:
+		txt += "\n[b][color=%s]%s Geld[/color][/b]" % ["#2f7a1f" if main.money >= p else "#9a3b1e", main.fmt(p)]
+		txt += "\n[color=#6b4a1e]Glut -> Amboss im Takt -> Wasser -> Schleifstein[/color]"
+	var wo := P_AMBOSS + Vector3(-0.9, 0.6, 0) if k == "tool" else P_GLUT + Vector3(0, 0.8, 0.9)
+	s.fremd = [st.global_transform * wo, main.icon_tex(main._shop_icon(k)), txt]
+
+
+# ================================================================ Start / Ende (lokal)
+
+func starten(k: String) -> void:
+	if st == null or main.local_player == null:
+		return
+	var lock := sperre(k)
+	if lock != "":
+		main.notify_local(lock)
+		main.play_sfx("klack", null, -10.0, 0.7)
+		return
+	if main.money < preis(k):
+		main.notify_local("Nicht genug Geld! Du brauchst %s." % main.fmt(preis(k)))
+		main.play_sfx("klack", null, -10.0, 0.7)
+		return
+	if main.upgf:
+		main.upgf.schliessen()
+	if main.overlay_kind != "":
+		main.open_overlay("")
+	var nah: bool = main._flat(main.local_player.global_position).distance_to(main._flat(st.global_position)) < 14.0
+	if headless or main.mobile or not nah or not main.cfg.get("hand_anim", true):
+		main.req_buy.rpc_id(1, k)  # ohne Szene (Handy, Fenster von weit weg, Hand-Animation aus)
+		return
+	art = k
+	treffer = []
+	beat = 0
+	hitze = 0.15
+	voll = 0.0
+	pump_t = 9.0
+	schlag_t = 9.0
+	gesendet = false
+	ergebnis = {}
+	frei = false
+	alt_pos = main.local_player.global_position
+	item_mi.mesh = main.glb_mesh("res://models/werkzeug.glb", "Tool%d" % main.tool_m(main.tool_tier()) if k == "tool" else str(main.WEAPONS[main.weapon_level].model))
+	_ringe(stufen, _ring_zahl() if k == "tool" else 0)
+	szene.visible = true
+	welt_hammer.visible = false
+	cam.current = true
+	main.local_player.model.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if tipp == null:
+		tipp = Label.new()
+		tipp.add_theme_font_size_override("font_size", 22)
+		tipp.add_theme_constant_override("outline_size", 10)
+		tipp.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0.03))
+		tipp.add_theme_color_override("font_color", Color(1.0, 0.88, 0.6))
+		tipp.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tipp.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		tipp.offset_left = -400
+		tipp.offset_right = 400
+		tipp.offset_top = -110
+		tipp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		main.ui_root.add_child(tipp)
+	tipp.visible = true
+	_phase("esse")
+
+
+func _phase(p: String) -> void:
+	phase = p
+	pt = 0.0
+	if p == "" or headless:
+		return
+	var kp: Array = KAM[p]
+	cam.position = kp[0]
+	cam.look_at(st.global_transform * kp[1], Vector3.UP)
+	var lp = main.local_player
+	if lp:  # die Figur steht für die anderen sichtbar an der Stelle
+		var fuss: Vector3 = st.global_transform * Vector3(kp[0].x, 0.0, kp[0].z)
+		lp.global_position = Vector3(fuss.x, lp.global_position.y, fuss.z)
+		lp.velocity = Vector3.ZERO
+		var d: Vector3 = st.global_transform * kp[1] - fuss
+		lp.yaw = atan2(-d.x, -d.z)
+	if tipp == null:
+		return
+	tipp.text = {"esse": "Klick: Blasebalg drücken, bis es glüht", "amboss": "Klick, wenn der Glut-Ring ganz klein ist!", "eimer": "Abschrecken ...",
+		"stein": "Schleifen ...", "zeigen": ""}.get(p, "")
+	balg.visible = p == "esse"
+	ring.visible = p == "amboss"
+	hammer.visible = p == "amboss"
+	h_l.visible = p in ["esse", "amboss"]
+
+
+func _ende() -> void:
+	phase = ""
+	if headless:
+		return
+	szene.visible = false
+	welt_hammer.visible = true
+	licht.light_energy = 0.0
+	if tipp:
+		tipp.visible = false
+	var lp = main.local_player
+	if lp and is_instance_valid(lp):
+		lp.cam.current = true
+		lp.model.visible = not lp.first_person
+	ringe_sig = ""
+
+
+func abbrechen() -> void:
+	if gesendet:
+		return  # schon bezahlt: fertig machen
+	_ende()
+	main.notify_local("Schmieden abgebrochen, nichts bezahlt.")
+
+
+# ================================================================ Eingabe
+
+func _input(event: InputEvent) -> void:
+	if phase == "" or frei:
+		return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		klick()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_ESCAPE:
+			abbrechen()
+		elif event.physical_keycode == KEY_SPACE or event.is_action("interact"):
+			klick()  # Taste geht auch
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed:
+		get_viewport().set_input_as_handled()
+
+
+func klick() -> void:
+	match phase:
+		"esse":
+			if pump_t < 0.18:
+				return
+			pump_t = 0.0
+			hitze = minf(1.0, hitze + 0.22)
+			_fx_lokal("balg")
+			req_fx.rpc_id(1, "balg")
+		"amboss":
+			if schlag_t < 0.12:
+				return
+			schlag_t = 0.0
+			var dt := pt - (ERSTER + beat * TAKT)
+			var q := 0.0
+			if beat < SCHLAEGE and absf(dt) <= FENSTER:
+				q = 1.0 if absf(dt) <= PERFEKT else (0.6 if absf(dt) <= GUT else 0.2)
+				treffer.append(q)
+				beat += 1
+				hitze = maxf(0.25, hitze - 0.11)
+			_schlag(q)
+
+
+func _schlag(q: float) -> void:
+	_fx_lokal("schlag", q)
+	req_fx.rpc_id(1, "schlag")
+	if q > 0.0 and not headless:
+		var w: Vector3 = st.global_transform * (P_AMBOSS + Vector3(0, 0.35, 0))
+		var t: String = "PERFEKT!" if q >= 1.0 else ("GUT" if q >= 0.6 else "knapp")
+		main.float_text(w, t, Color(1, 0.85, 0.3) if q >= 1.0 else Color(1, 0.95, 0.8), 34 if q >= 1.0 else 26)
+
+
+func wertung() -> float:
+	var s := 0.0
+	for q in treffer:
+		s += float(q)
+	return s / SCHLAEGE
+
+
+static func guete(w: float) -> int:
+	return 2 if w >= 0.85 else (1 if w >= 0.6 else 0)
+
+
+# ================================================================ Ablauf (lokal)
+
+func _process(delta: float) -> void:
+	if main == null or not main.in_game or st == null:
+		return
+	if stein_dreh > 0.0:
+		stein_dreh -= delta
+		stein_mi.rotation.x -= delta * 14.0
+	if phase != "":
+		if not frei:
+			_tick(delta)
+		if not headless and phase != "":
+			_zeichnen()
+		return
+	_ringe_pruefen(delta)
+	ziel = ""
+	if headless or main.local_player == null:
+		return
+	if _schaut(P_AMBOSS):
+		ziel = "tool"
+	elif _schaut(P_GLUT):
+		ziel = "weapon"
+	if ziel != "":
+		_karte()
+
+
+## Logik ohne Bild (läuft auch im Selbsttest)
+func _tick(delta: float) -> void:
+	pt += delta
+	pump_t += delta
+	schlag_t += delta
+	match phase:
+		"esse":
+			hitze = maxf(0.15, hitze - delta * 0.05) if hitze < 1.0 else 1.0
+			voll = voll + delta if hitze >= 1.0 else 0.0
+			if voll > 0.5:
+				_phase("amboss")
+		"amboss":
+			while beat < SCHLAEGE and pt > ERSTER + beat * TAKT + FENSTER:
+				treffer.append(0.0)  # verpasst
+				beat += 1
+			if beat >= SCHLAEGE and schlag_t > 0.35 and pt > ERSTER + (SCHLAEGE - 1) * TAKT + 0.3:
+				_phase("eimer")
+		"eimer":
+			if gesendet and pt > 0.45:
+				hitze = maxf(0.0, hitze - delta * 2.0)  # im Wasser kühlt die Klinge schnell ab
+			if not gesendet and pt > 0.45:
+				gesendet = true
+				req_fertig.rpc_id(1, art, wertung())
+				_fx_lokal("zisch")
+				req_fx.rpc_id(1, "zisch")
+			if pt >= DAUER.eimer:
+				_phase("stein")
+		"stein":
+			if pt >= DAUER.stein:
+				_phase("zeigen")
+		"zeigen":
+			if pt >= DAUER.zeigen:
+				_ende()
+
+
+## Klicks im Selbsttest: genau im Takt (gibt die Zeit bis zum nächsten Schlag)
+func bis_schlag() -> float:
+	return ERSTER + beat * TAKT - pt
+
+
+# ================================================================ Bild (lokal)
+
+func _basis_aus(y: Vector3, arm: Vector3) -> Basis:
+	y = y.normalized()
+	var z := (arm - y * arm.dot(y)).normalized()
+	return Basis(y.cross(z), y, z)
+
+
+func _halte(hand: MeshInstance3D, links: bool, xf: Transform3D) -> void:
+	hand.visible = true
+	var rel := Transform3D(L_REL if links else R_REL, Vector3(-0.034 if links else 0.034, 0.03, 0.068))
+	var t := xf * rel
+	hand.transform = Transform3D(main.haende.hand_basis(t.basis.orthonormalized(), links), t.origin)
+
+
+func _zeichnen() -> void:
+	var cb := cam.transform.basis
+	var r := cb.x
+	var u := Vector3.UP
+	var f := -cb.z
+	var gk := clampf(hitze, 0.0, 1.0)
+	var gl := gk * 0.85
+	glow.albedo_color = Color(1.0 * gl, 0.42 * gl, 0.08 * gl)  # ADD-Modus: Helligkeit statt Alpha
+	match phase:
+		"esse":
+			var h := P_GLUT + Vector3(0, 0.03, 0)
+			var y := (f * 0.75 - r * 0.45 - u * 0.4).normalized()
+			var b := _basis_aus(y, r * 0.7 - u * 0.5 - f * 0.6).rotated(y, sin(pt * 1.7) * 0.35)  # in der Glut drehen
+			item.transform = Transform3D(b, h - y * 0.62)
+			_halte(h_r, false, item.transform)
+			var drueck := sin(clampf(pump_t / 0.4, 0.0, 1.0) * PI)
+			var bp := P_GLUT + r * -0.42 + u * 0.22 + f * -0.38
+			balg.transform = Transform3D(Basis.looking_at((P_GLUT + u * 0.05 - bp).normalized(), u), bp)
+			balg_deckel.rotation.x = 0.32 - drueck * 0.3
+			var gp: Vector3 = balg.transform * (balg_deckel.position + Basis(Vector3.RIGHT, balg_deckel.rotation.x) * Vector3(0, 0.08, 0.25))
+			h_l.visible = true
+			h_l.transform = Transform3D(main.haende.hand_basis(balg.transform.basis * Basis.from_euler(Vector3(0.2 - drueck * 0.3, 0, 0)), true), gp + u * 0.02)
+			licht.position = P_GLUT + u * 0.3
+			licht.light_energy = 0.6 + gk * 1.6 + drueck * 0.8
+		"amboss":
+			var s := P_AMBOSS + u * 0.015
+			# Axt liegt flach: Kopf auf dem Amboss, Stiel nach links, Schneide nach vorn; links hält den Griff
+			var yl := (r * 0.95 + f * 0.15).normalized()
+			var bl := Basis(-u, yl, (-u).cross(yl))
+			item.transform = Transform3D(bl, s - yl * 0.6)
+			_halte(h_l, true, item.transform)
+			# Hammer: Griff oben-hinten-rechts, im Takt ausholen, bei Klick runter
+			var d := (u * 0.62 - f * 0.55 + r * 0.32).normalized()
+			var w := s + u * 0.06 + d * 0.44
+			var yh := (s + u * 0.06 - w).normalized()
+			var b0 := _basis_aus(yh, u)
+			var bis := bis_schlag()
+			var auf := 0.5
+			if beat < SCHLAEGE and bis > 0.0 and bis < TAKT:  # holt im Takt aus
+				auf = 0.4 + 0.6 * (1.0 - bis / TAKT)
+			if schlag_t < 0.07:  # Schlag runter
+				auf = lerpf(1.0, 0.0, schlag_t / 0.07)
+			elif schlag_t < 0.3:  # zurückfedern
+				auf *= smoothstep(0.07, 0.3, schlag_t)
+			hammer.transform = Transform3D(Basis(b0.x, auf * 1.1) * b0, w + u * auf * 0.05)
+			_halte(h_r, false, hammer.transform)
+			# Glut-Ring: schrumpft bis zum Schlag
+			var rr := 0.06 + clampf(bis / TAKT, 0.0, 1.0) * 0.3
+			ring.visible = beat < SCHLAEGE
+			ring.transform = Transform3D(Basis.from_scale(Vector3(rr, rr * 0.5, rr)), s + u * 0.03)
+			ring_mat.albedo_color = Color(1.0, 0.85, 0.3, 0.95) if absf(bis) < PERFEKT else Color(1.0, 0.5, 0.15, 0.7)
+			licht.position = s + u * 0.25
+			licht.light_energy = 0.4 + gk * 1.2 + (2.0 if schlag_t < 0.08 else 0.0)
+		"eimer":
+			var tauch := smoothstep(0.0, 0.45, pt) - smoothstep(1.35, 1.9, pt)
+			var head := P_WASSER + u * (0.55 - tauch * 0.75)
+			var yv := (-u + f * 0.12).normalized()
+			item.transform = Transform3D(_basis_aus(yv, r * 0.7 - f * 0.6), head - yv * 0.62)
+			_halte(h_r, false, item.transform)
+			licht.position = P_WASSER + u * 0.3
+			licht.light_energy = gk
+		"stein":
+			stein_dreh = 0.3
+			var k := P_STEIN + Vector3(0, STEIN_R + 0.02, 0)
+			var ys := (f * 0.35 - r * 0.9).normalized()
+			var bs := _basis_aus(ys, u)  # Schneide (-Z) nach unten auf den Stein
+			var sl := sin(pt * 5.0) * 0.12
+			item.transform = Transform3D(bs, k - ys * (0.6 + sl) + u * 0.25)
+			_halte(h_r, false, item.transform)
+			if fposmod(pt, 0.18) < get_process_delta_time():
+				_fx_lokal("schleif")
+			licht.light_energy = 0.0
+		"zeigen":
+			var hoch := smoothstep(0.0, 0.6, pt)
+			var p := cam.position + f * 0.7 + u * (-0.45 + hoch * 0.35) + r * 0.08
+			var bz := Basis(u, pt * 1.3) * _basis_aus(u, r - f)
+			item.transform = Transform3D(bz, p - u * 0.25)
+			_halte(h_r, false, item.transform)
+			if pt - get_process_delta_time() <= 0.6 and pt > 0.6:
+				_fertig_text()
+
+
+func _fertig_text() -> void:
+	var w: Vector3 = st.global_transform * (item.position + Vector3(0, 0.75, 0))
+	if ergebnis.is_empty() or bool(ergebnis.ok):
+		var g := guete(wertung())
+		var neu: String = "%s Stufe %d" % [main.TOOL_TIERS[main.tool_tier()].name, main.tool_level + 1] if art == "tool" else str(main.WEAPONS[maxi(0, main.weapon_level - 1)].name)
+		main.float_text(w, neu + (("\n" + Q_TEXT[g]) if g > 0 else ""), Color(1, 0.85, 0.3), 56)
+		main.play_sfx("perfekt", null, -2.0, 1.0)
+		main.confetti_at(w)
+		_ringe(stufen, _ring_zahl() if art == "tool" else 0)
+	else:
+		main.float_text(w, str(ergebnis.get("text", "Hat nicht geklappt")), Color(1, 0.6, 0.5), 40)
+
+
+func _fx_lokal(was: String, q := 1.0) -> void:
+	if headless or st == null:
+		return
+	var gt := st.global_transform
+	match was:
+		"balg":
+			glut_funken.position = P_GLUT
+			glut_funken.restart()
+			main.play_sfx("balg", gt * P_GLUT, -4.0, randf_range(0.85, 1.05))
+		"schlag":
+			funken.position = P_AMBOSS + Vector3(0, 0.05, 0)
+			funken.amount = 40 if q >= 1.0 else (24 if q > 0.0 else 10)
+			funken.restart()
+			main.play_sfx("amboss", gt * P_AMBOSS, 0.0 if q > 0.0 else -8.0, 1.0 + q * 0.12 + randf_range(-0.03, 0.03))
+			if q >= 1.0:
+				main.play_sfx("crit", gt * P_AMBOSS, -8.0, 1.5)
+		"zisch":
+			dampf.position = P_WASSER + Vector3(0, 0.05, 0)
+			dampf.restart()
+			main.play_sfx("dampf", gt * P_WASSER, 0.0, 1.0)
+		"schleif":
+			funken.position = P_STEIN + Vector3(0, STEIN_R, 0)
+			funken.amount = 12
+			funken.restart()
+			main.play_sfx("klack", gt * P_STEIN, -12.0, randf_range(1.9, 2.3))
+			stein_dreh = 0.4
+
+
+# ================================================================ Netzwerk
+
+@rpc("any_peer", "call_local", "unreliable")
+func req_fx(was: String) -> void:
+	if multiplayer.is_server():
+		fx.rpc(main._sender(), was)
+
+
+@rpc("authority", "call_local", "unreliable")
+func fx(von: int, was: String) -> void:
+	if von == main._my_id():
+		return  # der Schmied hat es schon selbst gesehen
+	_fx_lokal(was)
+	if was == "schleif":
+		stein_dreh = 1.8
+
+
+## Host: bezahlen und eine Stufe höher (über main.req_buy, damit alle Regeln gleich bleiben), Takt gibt Geld zurück
+@rpc("any_peer", "call_local", "reliable")
+func req_fertig(k: String, w: float) -> void:
+	if not multiplayer.is_server() or (k != "tool" and k != "weapon"):
+		return
+	var sender: int = main._sender()
+	var p = main._player(sender)
+	if p == null or st == null or main._flat(p.global_position).distance_to(main._flat(st.global_position)) > 16.0:
+		return
+	w = clampf(w, 0.0, 1.0)
+	var vorher: int = main.tool_level if k == "tool" else main.weapon_level
+	var pr := preis(k)
+	still = true
+	main.req_buy(k)
+	still = false
+	var nachher: int = main.tool_level if k == "tool" else main.weapon_level
+	if nachher <= vorher:
+		ergebnis_an.rpc_id(sender, false, "Nicht geklappt: zu wenig Geld?")
+		return
+	var g := guete(w)
+	if g > 0:
+		var zurueck := pr * (0.1 if g == 2 else 0.05)
+		main.money += zurueck
+		main._send_team(0, "%s hat im Takt geschmiedet: %s  (+%s zurück)" % [main._pname(sender), Q_TEXT[g], main.fmt(zurueck)])
+	ergebnis_an.rpc_id(sender, true, "")
+
+
+@rpc("authority", "call_local", "reliable")
+func ergebnis_an(ok: bool, text: String) -> void:
+	ergebnis = {"ok": ok, "text": text}
+
+
+# ================================================================ Stufen-Ringe am Stiel (alle Figuren)
+
+## Messing-Ringe am Axt-Stiel: einer pro Stufe in dieser Werkzeug-Art (1-5). Sägen und Waffen haben keine.
+func _ringe(n: Node3D, zahl: int) -> void:
+	for c in n.get_children():
+		c.queue_free()
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.95, 0.72, 0.25)
+	m.metallic = 0.8
+	m.roughness = 0.35
+	for i in zahl:
+		var mi := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.042
+		cm.bottom_radius = 0.042
+		cm.height = 0.022
+		cm.radial_segments = 6
+		mi.mesh = cm
+		mi.material_override = m
+		mi.position = Vector3(0, 0.16 + i * 0.045, 0)
+		n.add_child(mi)
+
+
+func _ring_zahl() -> int:
+	var td: Dictionary = main.TOOL_TIERS[main.tool_tier()]
+	return 0 if td.get("saw", false) or td.get("blade", false) else main.tool_level % 5 + 1
+
+
+func _ringe_pruefen(delta: float) -> void:
+	karte_acc -= delta
+	if karte_acc > 0.0 or headless:
+		return
+	karte_acc = 1.0
+	var tier: int = main.tool_tier()
+	var sig := "%d/%d/%d" % [main.tool_level, main.players_node.get_child_count() if main.players_node else 0, int(main.local_player.first_person) if main.local_player else 0]
+	if sig == ringe_sig:
+		return
+	ringe_sig = sig
+	var zahl := _ring_zahl()
+	for p in main.players_node.get_children():
+		var ziele: Array = []
+		if p.get("tools") and tier < p.tools.size():
+			ziele.append(p.tools[tier])
+		if p.get("view_tools") and tier < p.view_tools.size():
+			ziele.append(p.view_tools[tier])
+		for t in ziele:
+			var mk := "stufen_" + str(ziele.find(t))
+			if p.has_meta(mk) and is_instance_valid(p.get_meta(mk)):
+				(p.get_meta(mk) as Node).queue_free()
+			var n := Node3D.new()
+			(t as Node3D).add_child(n)
+			p.set_meta("stufen_" + str(ziele.find(t)), n)
+			_ringe(n, zahl)
+
+
+# ================================================================ Kontrollbilder / Prüfen
+
+## Selbsttest (Host, headless): ganzer Ablauf mit Klicks genau im Takt, bezahlt beim Abschrecken. "" = ok
+func selbsttest() -> String:
+	if st == null:
+		return "keine Schmiede"
+	if sperre("tool") != "":
+		return "gesperrt"
+	art = "tool"
+	treffer = []
+	beat = 0
+	hitze = 0.15
+	voll = 0.0
+	gesendet = false
+	ergebnis = {}
+	frei = false
+	_phase("esse")
+	var dt := 1.0 / 60.0
+	var n := 0
+	var gesehen := {}
+	while phase != "" and n < 4000:
+		n += 1
+		gesehen[phase] = true
+		if phase == "esse" and pump_t >= 0.2:
+			klick()
+		elif phase == "amboss" and beat < SCHLAEGE and bis_schlag() <= 0.0:
+			klick()
+		_tick(dt)
+	if phase != "":
+		_ende()
+		return "haengt in " + phase
+	if gesehen.size() != 5:
+		return "phasen " + str(gesehen.keys())
+	if wertung() < 0.99:
+		return "takt %.2f" % wertung()
+	if ergebnis.is_empty() or not bool(ergebnis.ok):
+		return "kein kauf " + str(ergebnis)
+	treffer = [1.0, 0.6, 0.2, 0.0, 1.0, 1.0]
+	if guete(wertung()) != 1 or guete(0.3) != 0 or guete(0.9) != 2:
+		return "guete"
+	return ""
+
+
+## --u111: Szene in einer Phase anhalten (ohne Kauf)
+func pose(p: String, t: float, k := "tool") -> void:
+	if headless:
+		return  # ohne Bild gäbe es nur den Kauf ohne Szene
+	if phase == "":
+		var m: float = main.money
+		main.money = maxf(main.money, preis(k) + 1.0)
+		starten(k)
+		main.money = m
+	if phase == "":
+		return
+	gesendet = true  # Kontrollbild: nichts kaufen
+	frei = true
+	if p == "amboss":
+		treffer = [1.0, 0.6]
+		beat = 2
+		hitze = 0.8
+	elif p == "esse":
+		hitze = 0.7
+	else:
+		hitze = 0.9 if p == "eimer" else 0.0
+	_phase(p)
+	pt = t
+	if p == "amboss":
+		schlag_t = t - (ERSTER + TAKT)  # gerade getroffen, wenn t knapp nach dem Schlag liegt
+	pump_t = 0.15
+	if p == "eimer" and t > 0.45:
+		_fx_lokal("zisch")
+	if p == "amboss" and schlag_t < 0.1:
+		_fx_lokal("schlag", 1.0)
+	_zeichnen()
+
+
+## --u111check: steckt der Amboss (neuer Platz) oder eine Kamera in fremden Modellen?
+func pruef() -> Array:
+	var out := []
+	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	var boxen := {"amboss": [Vector3(2.5, 0.75, 2.85), Vector3(0.85, 1.4, 0.8)]}
+	for k in KAM:
+		boxen["kam_" + k] = [KAM[k][0], Vector3(0.4, 0.4, 0.4)]
+		boxen["fuss_" + k] = [Vector3(KAM[k][0].x, 0.9, KAM[k][0].z), Vector3(0.6, 1.6, 0.6)]
+	var eigen: Vector3 = st.global_transform * Vector3(2.45, 0.5, 2.85)  # Kollision des Ambosses selbst
+	for k in boxen:
+		var n := Node3D.new()
+		st.add_child(n)
+		n.position = boxen[k][0]
+		var gr: Vector3 = boxen[k][1]
+		for mi in main.stationen._treffer(n, alle, AABB(-gr * 0.5, gr)):
+			if mi == welt_hammer or mi == stein_mi or (szene and szene.is_ancestor_of(mi)):
+				continue
+			if mi is Node3D and (mi as Node3D).global_position.distance_to(eigen) < 0.05:
+				continue
+			out.append("%s <- %s %s" % [k, str(mi.get_path()).right(70), str((mi as Node3D).global_position) if mi is Node3D else ""])
+		n.queue_free()
+	var d: Node3D = st.get_node_or_null("StDeko")
+	if d:
+		out.append("info deko lokal %s dreh %.2f" % [d.position, d.rotation.y])
+	return out
