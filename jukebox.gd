@@ -37,8 +37,10 @@ func setup(m: Node, at: Node3D) -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	for i in 24:
 		var p := AudioStreamPlayer3D.new()
-		p.unit_size = 18.0
+		p.unit_size = 12.0
+		p.max_db = 0.0  # nah dran nicht lauter als 0 dB (vorher bis +3 dB = Uebersteuern)
 		p.max_distance = 160.0
+		p.bus = _guitar_bus()
 		p.position = Vector3(0, 1.2, 0)
 		at.add_child(p)
 		voices.append(p)
@@ -151,13 +153,44 @@ func _pluck(n: int) -> void:
 	var up := n >= ACC2  # Aufschlag: nur die hohen Saiten, leiser
 	var soft := n >= ACC
 	n = clampi(n % ACC, 36, 88)
-	var p: AudioStreamPlayer3D = voices[voice_i]
-	voice_i = (voice_i + 1) % voices.size()
+	var p: AudioStreamPlayer3D
+	if soft:
+		# Update 47: jede Saite hat eine eigene Stimme. Neuer Anschlag stoppt den alten Ton auf derselben Saite,
+		# so stapeln sich die Akkorde nicht zu Matsch.
+		var now := Time.get_ticks_msec()
+		_str_i = 0 if now - _str_last > 40 else _str_i + 1
+		_str_last = now
+		p = voices[clampi(4 - _str_i if up else _str_i, 0, 4)]
+	elif harmonized:
+		_mel_i = 1 - _mel_i  # einstimmige Melodie: hoechstens zwei Toene klingen gleichzeitig
+		p = voices[5 + _mel_i]
+	else:
+		p = voices[7 + voice_i % (voices.size() - 7)]  # eigene mehrstimmige Lieder
+		voice_i += 1
 	var key := n + SOFT_KEY if soft else n
 	p.stream = _note_stream(key)
 	p.pitch_scale = tune[key]
-	p.volume_db = (-17.0 if up else (-13.0 if soft else -3.0)) + linear_to_db(float(main.cfg.sfx) / 100.0)
+	p.volume_db = (-19.0 if up else (-15.0 if soft else -5.0)) + linear_to_db(float(main.cfg.sfx) / 100.0)
 	p.play()
+
+
+var _str_i := 0
+var _str_last := 0
+var _mel_i := 0
+var harmonized := false
+
+
+## Eigener Bus mit Begrenzer: auch viele Toene zusammen verzerren nicht
+func _guitar_bus() -> String:
+	if AudioServer.get_bus_index("Gitarre") < 0:
+		AudioServer.add_bus()
+		var i := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, "Gitarre")
+		AudioServer.set_bus_send(i, "Master")
+		var lim := AudioEffectHardLimiter.new()
+		lim.ceiling_db = -1.5
+		AudioServer.add_bus_effect(i, lim)
+	return "Gitarre"
 
 
 ## Alle Gitarrentoene vorab im Hintergrund erzeugen (ein Ton dauert ~40 ms), damit beim Spielen nichts ruckelt
@@ -197,6 +230,7 @@ var beat_ms := 500  # Update 45: Schlaglaenge fuer die Band (Bongo, Rasseln)
 func play(t: String, data: PackedInt32Array, is_auto := false) -> void:
 	title = t
 	beat_ms = maxi(150, _bar_ms(data) / 4)
+	harmonized = data.size() >= 12 and _mono(data)
 	notes = harmonize(data)
 	idx = 0
 	start_ms = Time.get_ticks_msec() + 300
@@ -263,9 +297,9 @@ static func harmonize(data: PackedInt32Array) -> PackedInt32Array:
 
 
 ## Update 46: Akkorde wie auf einer echten Gitarre: Griff mit 5 Saiten (Grundton E2..D#3, Quinte, Oktave, Terz,
-## Quinte) und Schlagmuster pro Takt "Ab - Ab Auf - Auf Ab Auf". Abschlag von tief nach hoch ueber alle Saiten,
+## Quinte) und ruhigem Schlagmuster: Abschlag auf 1 und 3, leiser Aufschlag am Taktende. Abschlag von tief nach hoch ueber alle Saiten,
 ## Aufschlag von hoch nach tief nur ueber die drei hohen Saiten.
-const STRUM := [1, 0, 1, 2, 0, 2, 1, 2]  # Achtel: 0 Pause, 1 Abschlag, 2 Aufschlag
+const STRUM := [1, 0, 0, 0, 1, 0, 0, 2]  # Achtel: 0 Pause, 1 Abschlag, 2 Aufschlag (Update 47: ruhiger)
 
 
 static func _strum(out: PackedInt32Array, key: int, chord: Array, t: int, bar: int) -> void:
