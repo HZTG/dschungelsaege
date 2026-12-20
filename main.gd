@@ -272,6 +272,8 @@ var plant_vis := {}                  # Vector2i -> [MultiMeshInstance3D]
 var was_night := false
 var fireflies: CPUParticles3D
 var leben: Node3D  # Update 51: leben.gd (Schmetterlinge, Sprungpilze, Easter Eggs)
+var halle: Node3D  # Update 55: halle.gd (Gluecks-Halle)
+var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var sloth: Node3D
 var pluck_acc := 0.0
 
@@ -899,6 +901,14 @@ func _build_world() -> void:
 	leben.name = "Leben"
 	leben.main = self
 	add_child(leben)
+	halle = preload("res://halle.gd").new()
+	halle.name = "Halle"
+	halle.main = self
+	add_child(halle)
+	begegnung = preload("res://begegnung.gd").new()
+	begegnung.name = "Begegnung"
+	begegnung.main = self
+	add_child(begegnung)
 
 	sun = DirectionalLight3D.new()
 	sun.light_volumetric_fog_energy = 3.0
@@ -2806,7 +2816,7 @@ func _plant_chunk(key: Vector2i) -> void:
 			# Wiese: mehr Blumen und Gras (Faktor d[6]), im Wald normal viele
 			if keep * float(d[6]) > (float(d[6]) if _meadow(pos) else 1.0):
 				continue
-			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6):
+			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6) or (halle and pos.distance_to(halle.POS) < 11.5):
 				continue
 			xs.append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3(sc, sc * hy, sc)), pos + Vector3(0, float(d[4]) * sc, 0)))
 			cs.append(c)
@@ -3826,6 +3836,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "zwerge":
 		_fill_zwerge()
 		return
+	if overlay_kind == "halle":
+		halle.fill()
+		return
 	if overlay_kind == "tagebuch":
 		var tr := _row(overlay_body)
 		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
@@ -4182,7 +4195,9 @@ func _update_goal() -> void:
 		var tips := ["Tipp: Auf den leuchtenden Punkt am Stamm hauen = KRITISCH x3!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
 			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hoer aufs Quaken!" % (leben.enten_found().size() if leben else 0),
 			"Tipp: Kichert es im Gebuesch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Erfinder-Werkstatt gibt es Doppelsprung, Goldnase und mehr.",
-			"Tipp: Helfer-Huette > Team: \"Posten hier\" schickt einen Helfer in den Wald. Er faellt dort und bringt echtes Geld (kostet Lohn)."]
+			"Tipp: Helfer-Huette > Team: \"Posten hier\" schickt einen Helfer in den Wald. Er faellt dort und bringt echtes Geld (kostet Lohn).",
+			"Tipp: Suedlich vom Camp steht die Gluecks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Huetchen, Hoch oder Tief.",
+			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch."]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -4235,6 +4250,9 @@ func _interact_target() -> Array:
 	if local_player == null or not is_instance_valid(local_player):
 		return []
 	var pp := _flat(local_player.global_position)
+	var bt: Array = begegnung.target(local_player.global_position) if begegnung else []
+	if not bt.is_empty():
+		return bt
 	if sloth and pp.distance_to(_flat(sloth.global_position)) < 4.5:
 		return ["fritz"]
 	var it := _insel_target(pp)  # Update 43
@@ -4290,6 +4308,9 @@ func _interact_target() -> Array:
 	for z in range(2, unlocked_zone + 1):
 		if pp.distance_to(_flat(lichtung_pos(z))) < 5.5:
 			return ["lichtung", z]
+	it = halle.target(pp) if halle else []
+	if not it.is_empty():
+		return it
 	return leben.target(pp) if leben else []
 
 
@@ -4352,6 +4373,10 @@ func _interact_prompt() -> String:
 			return "[E] Radio: eigene Musik fuer alle" + ("   (laeuft: %s)" % juke.radio_file.get_basename() if juke and juke.radio_file != "" else "")
 		"schwert":
 			return leben.prompt(t)
+		"halle":
+			return halle.prompt(t)
+		"begegnung":
+			return begegnung.prompt(t)
 		"bandpause":
 			return "[E] Band spielen lassen" if band_pause() else "[E] Band stoppen (Ruhe bitte!)"
 		"wappen":
@@ -4410,6 +4435,10 @@ func _interact() -> void:
 			req_band_pause.rpc_id(1)
 		"schwert":
 			leben.use(t)
+		"halle":
+			halle.use(t)
+		"begegnung":
+			begegnung.use(t)
 		"floss", "turm", "seilbahn":
 			_insel_use(t)
 		"truhe":  # wie in The Forest: Staemme direkt reinlegen, kein Menue
@@ -7498,6 +7527,10 @@ func req_prestige() -> void:
 	ship = {}
 	sync_ship.rpc(ship)
 	new_season.rpc(season)
+	_clear_vulkan()  # Update 55: Lichtungen bleiben auch nach der neuen Saison frei
+	_clear_koenig()
+	_clear_floss()
+	_clear_mine()
 	for id in specials.keys():
 		if id != 0:
 			remove_special.rpc(id)
@@ -8228,7 +8261,7 @@ func _selftest() -> void:
 		req_prestige()
 		var standing := 0
 		for st in t_state:
-			standing += 1 if st == 0 else 0
+			standing += 1 if st != 1 else 0  # 2 = Lichtung (Vulkan, Koenig, Halle...) zaehlt als nicht gefaellt
 		if blades != 10 or unlocked_zone != 1 or tool_level != 0 or pieces.size() != 1 or wood_store != wood_before or standing != t_pos.size() or fab_lvl[0] != 0:
 			fails.append("prestige b=%d z=%d" % [blades, unlocked_zone])
 		req_talent("axt")
@@ -8390,6 +8423,42 @@ func _selftest() -> void:
 			fails.append("posten-geld %s %s" % [str(workers[0].get("state")) if workers.size() > 0 else "-", prog.hw[0]])
 		helpers[0] = old_h
 		req_hw_post(0, Vector3.INF)
+		# Update 55: Gluecks-Halle (Platz frei, Gewinne, Hoch oder Tief, Automat) und Begegnungen
+		var hf := []
+		if not _clear_ids(halle.POS, 9.0).is_empty() or zone_at(halle.POS) != 1:
+			hf.append("platz %d z%d" % [_clear_ids(halle.POS, 9.0).size(), zone_at(halle.POS)])
+		if halle.slot_eval([1, 1, 1], 100.0)[0] != 800.0 or not halle.slot_eval([5, 5, 5], 100.0)[2] or halle.slot_eval([0, 2, 0], 100.0)[0] != 60.0 or halle.slot_eval([0, 1, 2], 100.0)[0] != 0.0:
+			hf.append("eval")
+		var ht: Array = halle.target(halle.wpos(Vector3(halle.SLOT_X[1], 0, halle.SLOT_Z - 1.1)))
+		if ht != ["halle", 0, 1]:
+			hf.append("target %s" % str(ht))
+		money = 100000.0
+		me.position = halle.wpos(halle.HL_POS - Vector3(0, 0, 1.2)) + Vector3(0, 0.5, 0)
+		await get_tree().create_timer(0.3).timeout
+		halle.req_hl_start(0)
+		if not halle.hl.has(1) or money != 99000.0:
+			hf.append("hl-start %s" % fmt(money))
+		else:
+			halle.req_hl_guess(int(halle.hl[1].card) <= 8)
+			halle.hl_cash_for(1)
+			if halle.hl.has(1):
+				hf.append("hl-ende")
+		var mb2 := money
+		me.position = halle.wpos(Vector3(halle.SLOT_X[0], 0, halle.SLOT_Z - 1.1)) + Vector3(0, 0.5, 0)
+		await get_tree().create_timer(0.3).timeout
+		var jb: float = halle.jackpot()
+		halle.req_slot(0, 0)
+		if money >= mb2 or halle.jackpot() <= jb or not halle.busy.get(0, false):
+			hf.append("slot %s %s" % [fmt(money), fmt(halle.jackpot())])
+		await get_tree().create_timer(2.0).timeout
+		if halle.busy.get(0, false):
+			hf.append("slot-busy")
+		mb2 = money
+		begegnung.req_begegnung("highfive", "Test")
+		if money <= mb2:
+			hf.append("highfive")
+		if not hf.is_empty():
+			fails.append("halle %s" % str(hf))
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -8529,6 +8598,17 @@ func _shot() -> void:
 				local_player.pitch = 0.15
 				build_all_near(local_player.position)
 				break
+	for ar in args:  # Update 55: Kontrollbild Gluecks-Halle-Fenster (--u55halle=Reiter)
+		if ar.begins_with("--u55halle=") and local_player:
+			money = 25000.0
+			halle.tab = int(ar.substr(11))
+			halle.hl_local = {"active": true, "card": 12, "bet": 250.0, "mult": 2.6, "streak": 2}
+			halle.hl_msg = "D! Richtig, 2 in Folge."
+			halle.slot_msg = "3x Melone! x12  +3.000"
+			halle.slot_res = [2, 2, 2]
+			open_overlay("halle")
+	if "--u55npc" in args and begegnung:
+		begegnung.next_t = 0.1
 	if "--goldregen" in args and local_player:
 		_shot_goldregen()
 	if "--boss" in args and local_player:
@@ -11741,6 +11821,7 @@ const TUT := [
 	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab].", "", "inv"],
 	["Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
 	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
+	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und südlich vom Camp wartet die Glücks-Halle mit Automaten!", "", "wait"],
 	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
 ]
 var tut_flags := {}
@@ -14112,7 +14193,7 @@ func _draw_map(mv: Control) -> void:
 			line.append(c + Vector2(cos(a), sin(a)) * r * s)
 			r += 25.0
 		mv.draw_polyline(line, Color(0.75, 0.6, 0.38, 0.8), 2.0)
-	for lm in [[VULKAN_POS, Color(1, 0.45, 0.15), VULKAN_ZONE], [KOENIG_POS, Color(1, 0.85, 0.2), 1], [MINE_POS, Color(0.6, 0.6, 0.65), ETAGEN[0].zone]]:
+	for lm in [[VULKAN_POS, Color(1, 0.45, 0.15), VULKAN_ZONE], [KOENIG_POS, Color(1, 0.85, 0.2), 1], [MINE_POS, Color(0.6, 0.6, 0.65), ETAGEN[0].zone], [halle.POS, Color(1, 0.4, 0.9), 1]]:
 		if unlocked_zone >= int(lm[2]) - 1:
 			mv.draw_rect(Rect2(to_map.call(lm[0]) - Vector2(5, 5), Vector2(10, 10)), lm[1])
 	for t in TEMPLES:
@@ -16058,6 +16139,7 @@ func _clear_koenig() -> void:
 	if not multiplayer.is_server():
 		return
 	var ids := _clear_ids(KOENIG_POS, 12.0)  # Update 43: auch gesperrte Zonen (vorher blieben die Baeume stehen)
+	ids.append_array(_clear_ids(halle.POS, 13.0))  # Update 55: Platz fuer die Gluecks-Halle
 	for i in ids:
 		t_state[i] = 2
 	if not ids.is_empty():
