@@ -91,8 +91,12 @@ func _pluck(n: int) -> void:
 	p.play()
 
 
+var beat_ms := 500  # Update 45: Schlaglaenge fuer die Band (Bongo, Rasseln)
+
+
 func play(t: String, data: PackedInt32Array, is_auto := false) -> void:
 	title = t
+	beat_ms = maxi(150, _bar_ms(data) / 4)
 	notes = harmonize(data)
 	idx = 0
 	start_ms = Time.get_ticks_msec() + 300
@@ -488,6 +492,7 @@ func radio_play(f: String, offset := 0.0) -> bool:
 		radio = AudioStreamPlayer.new()
 		add_child(radio)
 		radio.finished.connect(func(): radio_file = "")
+		radio.bus = _radio_bus()
 	radio_stop()
 	var path := DIR + f.get_file()
 	if not FileAccess.file_exists(path):
@@ -500,6 +505,26 @@ func radio_play(f: String, offset := 0.0) -> bool:
 	radio.play(offset if offset > 0.0 and offset < st.get_length() - 1.0 else 0.0)  # Update 41: spaet dazugekommen = mitten im Lied
 	radio_file = f.get_file()
 	return true
+
+
+## Update 45: eigener Bus mit Spektrum-Analyse, damit die Band die Schlaege im Radio hoert
+func _radio_bus() -> String:
+	if AudioServer.get_bus_index("Radio") < 0:
+		AudioServer.add_bus()
+		var i := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, "Radio")
+		AudioServer.set_bus_send(i, "Master")
+		AudioServer.add_bus_effect(i, AudioEffectSpectrumAnalyzer.new())
+	return "Radio"
+
+
+## Lautstaerke der tiefen Toene (Bass-Drum) im Radio gerade jetzt, 0 wenn nichts laeuft
+func radio_bass() -> float:
+	var i := AudioServer.get_bus_index("Radio")
+	if i < 0 or radio == null or not radio.playing:
+		return 0.0
+	var fx := AudioServer.get_bus_effect_instance(i, 0) as AudioEffectSpectrumAnalyzerInstance
+	return fx.get_magnitude_for_frequency_range(40.0, 160.0).length() if fx else 0.0
 
 
 func radio_stop() -> void:

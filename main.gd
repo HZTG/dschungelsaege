@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 44  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 45  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -1891,6 +1891,7 @@ func _build_sfx() -> void:
 		bph += TAU * (150.0 + 120.0 * exp(-t * 30.0)) / rate
 		bg[i] = (sin(bph) + randf_range(-0.15, 0.15) * exp(-t * 60.0)) * exp(-t * 16.0) * 0.6
 	sfx["bongo"] = _wav(bg, rate)
+	_build_sfx_band(rate)
 	var pl := PackedFloat32Array()  # Gitarren-Zupfer fuer das Faultier
 	pl.resize(int(rate * 0.9))
 	for i in pl.size():
@@ -8090,9 +8091,9 @@ func _selftest() -> void:
 		ore_hp[0] = 1.0
 		await get_tree().create_timer(1.2).timeout
 		req_mine(0, false)
-		await get_tree().create_timer(0.3).timeout
-		if ore_state[0] != 1 or drops.size() < drops_before + 2:
-			fails.append("mine %d %d %d" % [ore_state[0], drops_before, drops.size()])
+		var drops_after := drops.size()  # sofort zaehlen: der Magnet sammelt die Erze sonst schon ein
+		if ore_state[0] != 1 or drops_after < drops_before + 2:
+			fails.append("mine %d %d %d" % [ore_state[0], drops_before, drops_after])
 		prog.zw = {}
 		inv[1]["kupfer"] = 8
 		me.position = amboss_pos() + Vector3(0, 0.5, 2.0)
@@ -8947,6 +8948,16 @@ func _shot() -> void:
 				_spawn_rainbow()
 				rainbow_t = 45.0
 			await get_tree().create_timer(1.2).timeout
+		if a == "--u45band" and local_player:  # Update 45: Fritz' Band von vorne
+			local_player.position = FIRE_POS + Vector3(1.6, 0.5, 0.8)
+			var lk5 := (_flat(FIRE_POS + Vector3(5, 0, 0.5)) - _flat(local_player.position)).normalized()
+			local_player.yaw = atan2(-lk5.x, -lk5.z)
+			local_player.pitch = -0.05
+			if not local_player.first_person:
+				local_player.toggle_view()
+			band_t.sing = 9.0
+			band_t.flute = 9.0
+			band_t.shake = 9.0
 		if a.begins_with("--u41") and local_player:  # Update 41: Musik & Freunde
 			prog.earned = 4.8e6
 			prog.ms = 99
@@ -9117,6 +9128,7 @@ func book_entries() -> Array:
 	for k in ETAGEN.size():
 		out.append(["etage_%d" % (k + 1), "Mine Etage %d: %s" % [k + 1, ETAGEN[k].name], "mine"])
 	out.append(["zwerge", "In der Zwergen-Schmiede geschmiedet", "zwerge"])
+	out.append(["band", "Fritz' Band zugehört", "band"])
 	out.append(["skelett", "Untoten Zwerg zerbröselt", "skelettzwerg"])
 	for i in BOSSES.size():
 		out.append(["boss_%d" % i, BOSSES[i].name, "st_trophaeen"])
@@ -15906,6 +15918,7 @@ func _build_band() -> void:
 	band.flag = flag
 	_label("Team-Wappen", Vector3(0, 7.0, 0), f, 30).visibility_range_end = 30.0
 	_wappen_visual()
+	_build_band2()
 
 
 func _wappen_visual() -> void:
@@ -15917,14 +15930,27 @@ func _wappen_visual() -> void:
 	sm.set_shader_parameter("zeichen", icon_tex(WAPPEN_ZEICHEN[clampi(int(w[1]), 0, WAPPEN_ZEICHEN.size() - 1)]))
 
 
+## Update 45: Bongo spielt jetzt im Takt (_band_groove), hier spielen Floete und Gesang die Melodie mit
 func _on_juke_note(n: int) -> void:
-	var now := Time.get_ticks_msec()
-	if now - drum_last < 160 or local_player == null or local_player.global_position.distance_to(DRUM_POS) > 35.0:
+	if n >= juke.ACC or not _band_near():
 		return
-	drum_last = now
-	drum_hand = 1 - drum_hand
-	drum_hit[drum_hand] = 0.14
-	play_sfx("bongo", DRUM_POS + Vector3(0, 0.8, 0), -9.0, 1.0 if drum_hand == 0 else 1.4)
+	var now := Time.get_ticks_msec()
+	if now - int(band_t.mel) < 90:
+		return  # mehrstimmige Lieder: nur eine Stimme mitspielen
+	band_t.mel = now
+	var phrase: int = int((now - juke.start_ms) / maxi(1, juke.beat_ms * 8)) % 3  # abwechselnd Floete, Gesang, beide
+	if phrase != 1:
+		_band_play("tukan", "floete", pow(2.0, (n - 60) / 12.0), -14.0)
+		band_t.flute = 0.3
+	if phrase != 0:
+		_band_play("rosi", "gesang", pow(2.0, (n - 67) / 12.0), -13.0)
+		band_t.sing = 0.3
+
+
+func _bongo(hand: int, vol: float) -> void:
+	drum_hand = hand
+	drum_hit[hand] = 0.14
+	play_sfx("bongo", DRUM_POS + Vector3(0, 0.8, 0), vol, 1.0 if hand == 0 else 1.4)
 
 
 func _band_anim(delta: float) -> void:
@@ -15947,6 +15973,198 @@ func _band_anim(delta: float) -> void:
 	band.AffeArmR.rotation = Vector3(-1.0 - (0.0 if drum_hit[1] > 0.0 else 0.5), 0, 0.2)
 	band.AffeKopf.rotation = Vector3(sin(t * 6.0) * 0.12 if playing else 0.0, sin(t * 0.5) * 0.3, 0)
 	band.AffeSchwanz.rotation.y = sin(t * 3.0) * 0.5
+	_band_groove()
+	_band2_anim(delta, t, playing or on)
+
+
+# ---------------------------------------------------------------- Update 45: Fritz' Band
+# Bongo trommelt im Takt zu jedem Lied (Fritz, Wunschlieder, Radio), dazu Tukan Tiki (Floete),
+# Frosch Quaki (Rasseln) und Papageien-Dame Rosi (Gesang mit Kokos-Mikro). Alles nur lokal, kein Netz.
+
+const BAND2 := {"tukan": Vector3(5.6, 0, 2.4), "frosch": Vector3(7.6, 0, 0.9), "rosi": Vector3(4.2, 0, 4.4)}  # zum Lagerfeuer
+const BAND_HEAR := 60.0
+var band_t := {"step": -1, "mel": 0, "flute": 0.0, "sing": 0.0, "shake": 0.0, "beat_last": 0, "avg": 0.0, "hand": 0, "heard": 0.0, "tip": false}
+var band_pl := {}  # Mitglied -> [AudioStreamPlayer3D, ...]
+
+
+func _build_sfx_band(rate: int) -> void:
+	var fl := PackedFloat32Array()  # Bambusfloete, C5, mit Hauch und Vibrato
+	fl.resize(int(rate * 0.5))
+	var ph := 0.0
+	for i in fl.size():
+		var t := float(i) / rate
+		var env := minf(1.0, t / 0.04) * (1.0 if t < 0.32 else maxf(0.0, 1.0 - (t - 0.32) / 0.18))
+		ph += TAU * 523.25 * (1.0 + sin(TAU * 5.5 * t) * 0.006 * minf(1.0, t / 0.2)) / rate
+		fl[i] = (sin(ph) + 0.25 * sin(2.0 * ph) + 0.08 * sin(3.0 * ph) + randf_range(-0.08, 0.08)) * env * 0.32
+	sfx["floete"] = _wav(fl, rate)
+	var ge := PackedFloat32Array()  # Gesang "la", G4: Obertoene um die Formanten von "a"
+	ge.resize(int(rate * 0.42))
+	ph = 0.0
+	for i in ge.size():
+		var t := float(i) / rate
+		var env := (0.35 + 0.65 * minf(1.0, t / 0.06)) * minf(1.0, t / 0.01) * (1.0 if t < 0.3 else maxf(0.0, 1.0 - (t - 0.3) / 0.12))
+		var f0 := 392.0 * (1.0 + sin(TAU * 6.0 * t) * 0.012 * minf(1.0, t / 0.15))
+		ph += TAU * f0 / rate
+		var s := 0.0
+		for k in range(1, 11):
+			var fk := 392.0 * k
+			s += (exp(-pow((fk - 800.0) / 300.0, 2.0)) + 0.6 * exp(-pow((fk - 1150.0) / 350.0, 2.0)) + 0.3 / k) * sin(ph * k)
+		ge[i] = s * env * 0.22
+	sfx["gesang"] = _wav(ge, rate)
+	var ra := PackedFloat32Array()  # Rassel: zwei kurze, helle Rausch-Koerner
+	ra.resize(int(rate * 0.12))
+	var prev := 0.0
+	for i in ra.size():
+		var t := float(i) / rate
+		var nz := randf_range(-1.0, 1.0)
+		var hp := nz - prev
+		prev = nz
+		ra[i] = hp * (exp(-t * 45.0) + 0.5 * exp(-maxf(0.0, t - 0.035) * 60.0) * (1.0 if t > 0.035 else 0.0)) * 0.3
+	sfx["rassel"] = _wav(ra, rate)
+
+
+func _build_band2() -> void:
+	var g := "res://models/band2.glb"
+	for k in BAND2:
+		var n := Node3D.new()
+		n.position = FIRE_POS + BAND2[k]
+		n.position.y = DRUM_POS.y
+		n.basis = Basis.looking_at(FIRE_POS - n.position, Vector3.UP)
+		add_child(n)
+		band[k] = n
+		var pls := []
+		for i in 3:
+			var p := AudioStreamPlayer3D.new()
+			p.unit_size = 10.0
+			p.max_distance = 120.0
+			p.position = Vector3(0, 1.5, 0)
+			n.add_child(p)
+			pls.append(p)
+		band_pl[k] = pls
+	# Tukan Tiki auf einer Kiste, Floete quer vor dem Schnabel
+	_band_part(band.tukan, g, "Kiste", Vector3.ZERO)
+	var tk := Node3D.new()
+	tk.position = Vector3(0, 0.5, 0)
+	band.tukan.add_child(tk)
+	band.tk = tk
+	for pn in ["BTukan", "BTukanFluegelL", "BTukanFluegelR"]:
+		band[pn] = _band_part(tk, g, pn, glb_pos(g, pn))
+	band.Floete = _band_part(tk, g, "Floete", Vector3(0.18, 0.74, -0.32))
+	_label("Tiki", Vector3(0, 2.1, 0), band.tukan, 30).visibility_range_end = 25.0
+	# Frosch Quaki auf dem Pilz, Rasseln in beiden Haenden
+	_band_part(band.frosch, g, "Pilzhocker", Vector3.ZERO)
+	var fr := Node3D.new()
+	fr.position = Vector3(0, 0.56, 0)
+	band.frosch.add_child(fr)
+	band.fr = fr
+	for pn in ["Frosch", "FroschArmL", "FroschArmR"]:
+		band[pn] = _band_part(fr, g, pn, glb_pos(g, pn))
+	_label("Quaki", Vector3(0, 2.1, 0), band.frosch, 30).visibility_range_end = 25.0
+	# Papageien-Dame Rosi auf der Stange, Kokos-Mikro davor
+	_band_part(band.rosi, g, "Stange", Vector3.ZERO)
+	_band_part(band.rosi, g, "Mikro", Vector3(0, 0.45, -0.5))
+	var ro := Node3D.new()
+	ro.position = Vector3(0.12, 1.44, 0)
+	ro.scale = Vector3.ONE * 1.6
+	band.rosi.add_child(ro)
+	band.ro = ro
+	var pg := "res://models/papagei.glb"
+	for pn in ["Papagei", "PWingL", "PWingR"]:
+		band["R" + pn] = _band_part(ro, pg, pn, glb_pos(pg, pn))
+	_label("Rosi", Vector3(0, 2.7, 0), band.rosi, 30).visibility_range_end = 25.0
+
+
+func _band_part(parent: Node3D, g: String, pn: String, pos: Vector3) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = glb_mesh(g, pn)
+	mi.position = pos
+	parent.add_child(mi)
+	return mi
+
+
+func _band_near() -> bool:
+	return local_player != null and is_instance_valid(local_player) and local_player.global_position.distance_to(DRUM_POS) < BAND_HEAR
+
+
+func _band_play(k: String, snd: String, pitch: float, vol: float) -> void:
+	if not band_pl.has(k) or not sfx.has(snd) or float(cfg.sfx) <= 0.0:
+		return
+	var pls: Array = band_pl[k]
+	var p: AudioStreamPlayer3D = pls[0]
+	for q in pls:
+		if not q.playing:
+			p = q
+			break
+	p.stream = sfx[snd]
+	p.pitch_scale = clampf(pitch, 0.25, 4.0)
+	p.volume_db = vol + linear_to_db(float(cfg.sfx) / 100.0)
+	p.play()
+
+
+## Schlagzeug im Takt: bei Fritz' Liedern aus der Schlaglaenge, beim Radio aus den Bass-Schlaegen
+func _band_groove() -> void:
+	if juke == null or not _band_near():
+		band_t.step = -1
+		return
+	if juke.playing:
+		var now: int = Time.get_ticks_msec() - juke.start_ms
+		if now < 0:
+			return
+		var step: int = now * 2 / int(juke.beat_ms)  # Achtel
+		if step == int(band_t.step):
+			return
+		band_t.step = step
+		var s := step % 8
+		if s == 0 or s == 4:
+			_bongo(0, -7.0)  # tief auf 1 und 3
+		elif s == 3 or s == 6 or s == 7:
+			_bongo(1, -11.0 if s == 7 else -8.5)  # hoch dazwischen
+		_band_play("frosch", "rassel", 1.0 if s % 2 == 0 else 1.2, -17.0 if s % 2 == 0 else -13.0)
+		band_t.shake = 0.12
+		_band_listen()
+	elif juke.radio_file != "":
+		var e: float = juke.radio_bass()
+		band_t.avg = lerpf(float(band_t.avg), e, 0.05)
+		var nowm := Time.get_ticks_msec()
+		if e > float(band_t.avg) * 1.35 and e > 0.001 and nowm - int(band_t.beat_last) > 230:
+			band_t.beat_last = nowm
+			band_t.hand = 1 - int(band_t.hand)
+			_bongo(int(band_t.hand), -8.0)
+			_band_play("frosch", "rassel", 1.1, -14.0)
+			band_t.shake = 0.12
+		_band_listen()
+
+
+## Erstes Mal bei der Band: kurzer Hinweis, nach 20 s Zuhoeren ein Sammelbuch-Eintrag (der Host traegt ein)
+func _band_listen() -> void:
+	if not bool(band_t.tip):
+		band_t.tip = true
+		notify_local("Fritz' Band spielt!  Bongo trommelt, Tiki flötet, Quaki rasselt und Rosi singt.  Auch zum Radio.")
+	band_t.heard = float(band_t.heard) + get_process_delta_time()
+	if float(band_t.heard) > 20.0 and multiplayer.is_server():
+		book_add("band")
+
+
+func _band2_anim(delta: float, t: float, music: bool) -> void:
+	if not band.has("tk"):
+		return
+	for k in ["flute", "sing", "shake"]:
+		band_t[k] = maxf(0.0, float(band_t[k]) - delta)
+	var sway := sin(t * TAU * 1000.0 / float(juke.beat_ms if juke and juke.playing else 520) * 0.5) if music else 0.0
+	band.tk.rotation.z = sway * 0.08
+	band.tk.position.y = 0.5 + (0.03 if float(band_t.flute) > 0.0 else 0.0)
+	band.BTukanFluegelL.rotation.x = -0.9 + (0.1 if float(band_t.flute) > 0.0 else 0.0)
+	band.BTukanFluegelR.rotation.x = -0.9 - (0.1 if float(band_t.flute) > 0.0 else 0.0)
+	band.Floete.visible = true
+	band.fr.rotation.y = sway * 0.12
+	var sh := 0.35 if float(band_t.shake) > 0.06 else 0.0
+	band.FroschArmL.rotation.x = -0.2 - sh
+	band.FroschArmR.rotation.x = -0.2 - (0.35 - sh if music else 0.0)
+	band.ro.rotation.z = sway * 0.1
+	var sing := float(band_t.sing) > 0.0
+	band.RPWingL.rotation.z = (0.5 + sin(t * 18.0) * 0.2) if sing else 0.0
+	band.RPWingR.rotation.z = -((0.5 + sin(t * 18.0) * 0.2) if sing else 0.0)
+	band.RPapagei.rotation.x = -0.15 if sing else 0.0
 
 
 func _fill_wappen() -> void:
