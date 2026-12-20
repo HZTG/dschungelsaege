@@ -307,6 +307,8 @@ var handwerk: Node  # Update 113: handwerk.gd (Axt zurückrufen, Riesenbäume, K
 var campleben: Node  # Update 114: campleben.gd (Stammkunden, Feierabend am Feuer, Nachtleben, Abschied beim Neustart)
 var helfer2: Node  # Update 106: helfer2.gd (Helfer aufräumen: Nachtschicht, Morgenpost, Werkplatz, Gesichter)
 var tutor: Node  # Update 108: tutorial.gd (Lumi-Tutorial ohne Textwand, Lehrling, Tipps-Buch)
+var guistil: Node  # Update 107: guistil.gd (Holz-Stil für die alten Fenster, Fabrik-Fenster)
+var minikarte: Node  # Update 107: minikarte.gd (kleine Karte unten rechts)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -1172,6 +1174,14 @@ func _build_world() -> void:
 	tutor.name = "Tutorial"
 	tutor.main = self
 	add_child(tutor)
+	guistil = preload("res://guistil.gd").new()
+	guistil.name = "GuiStil"
+	guistil.main = self
+	add_child(guistil)
+	minikarte = preload("res://minikarte.gd").new()
+	minikarte.name = "Minikarte"
+	minikarte.main = self
+	add_child(minikarte)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -4162,6 +4172,8 @@ func open_overlay(kind: String) -> void:
 	overlay_kind = kind
 	overlay.visible = kind != ""
 	overlay_layer.visible = kind != ""
+	if guistil:  # Update 107: Holz-Stil fürs alte Fenster-Blatt
+		guistil.fenster(kind)
 	if karte:  # Update 88: grosse Weltkarte statt Seitenblatt
 		var gross: bool = kind == "weltkarte" and not mobile
 		karte.zeigen(gross)
@@ -4596,14 +4608,8 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 	var can := money >= price
 	var card := _card(overlay_body, "card" if can else "card_off")
 	var r := _row(card)
-	var tex := icon_tex(_shop_icon(kind))
-	if tex:
-		var tr := TextureRect.new()
-		tr.texture = tex
-		tr.custom_minimum_size = Vector2(72, 72)
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		r.add_child(tr)
+	if icon_tex(_shop_icon(kind)):
+		r.add_child(guistil.medaillon(_shop_icon(kind), Color(1.0, 0.8, 0.35), 78))  # Update 107: Achteck-Medaillon
 	# Update 39 (Adrian: Menues ueberarbeiten): Name gross, Wirkung klein, neuer Wert gruen (Vorher -> Nachher)
 	var tx := RichTextLabel.new()
 	tx.bbcode_enabled = true
@@ -4844,6 +4850,7 @@ func _update_goal() -> void:
 			"Tipp: Die Zwei-Mann-Säge zieht man abwechselnd: einer zieht, dann der andere. Zu zweit viel schneller als allein.",
 			"Tipp: Die Kettensäge wird stumpf und durstig. Wenn sie langsamer wird: [E] Kette schärfen, Öl rein, Sprit aus Harz oder Holzkohle.",
 			"Tipp: Rollen sind eine Karriere: Lehrling, Geselle, Meister, Altmeister, Legende. An der Zunft-Tafel stehen deine Tagesaufgaben.",
+			"Tipp: Die kleine Karte unten rechts zeigt Wege, Stationen und deine Freunde. [M] macht sie groß, in den Einstellungen kannst du sie abschalten.",
 			"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
 			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
 			"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
@@ -8371,54 +8378,7 @@ func fab_apply(kind: String) -> void:
 
 
 func _fill_fab() -> void:
-	overlay_title.text = "FABRIK      Geld: %s" % fmt(money)
-	if not fab_open:
-		if unlocked_zone < FAB_ZONE:
-			_lbl(overlay_body, 17).text = "Das Fabrik-Gelände kann man ab Zone %d kaufen." % FAB_ZONE
-		else:
-			_shop_row("Fabrik-Gelände kaufen", "Holz wird zu Brettern, Trockenbrettern und Möbeln. Viel mehr Geld pro Stamm!", FAB_PRICE, "fabrik")
-		return
-	var buf: Dictionary = fab_view.get("buf", {})
-	var info := _lbl(overlay_body, 16, Color(0.85, 0.95, 0.8))
-	info.text = "Lager: Trichter %d | Bretter %d | Späne %d | Pellets %d | Trockenbretter %d | Möbel %d   (Platz je %d)" % [
-		buf.get("in", 0), buf.get("brett", 0), buf.get("spaene", 0), buf.get("pellet", 0), buf.get("trocken", 0), buf.get("moebel", 0), lager_cap()]
-	var rate: Dictionary = fab_view.get("rate", {})
-	var rt := "Letzte Minute: "
-	for k in rate:
-		rt += "%s %s   " % [fmt(rate[k]), k]
-	_lbl(overlay_body, 16, Color(1, 0.85, 0.3)).text = rt if not rate.is_empty() else "Statistik: kommt nach der ersten Minute."
-	if not fab_view.get("active", false):
-		_lbl(overlay_body, 15, Color(1, 0.6, 0.4)).text = "Maschinen laufen nur, wenn jemand in der Fabrik ist oder ein Helfer sie bedient."
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(760, 330)
-	overlay_body.add_child(scroll)
-	var box := VBoxContainer.new()
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(box)
-	for i in MACHINES.size():
-		var r := _row(box)
-		var l := _lbl(r, 16)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if fab_lvl[i] == 0:
-			l.text = "%s (noch nicht gebaut)\n%s" % [MACHINES[i].name, MACHINES[i].desc]
-			_btn(r, "Bauen\n%s" % fmt(machine_price(i)), money >= machine_price(i), func(): req_buy.rpc_id(1, "masch%d" % i))
-		else:
-			l.text = "%s Stufe %d  (%.1f pro s)%s\n%s" % [MACHINES[i].name, fab_lvl[i], machine_speed(i), "  + Helfer" if fab_helper[i] else "", MACHINES[i].desc]
-			_btn(r, "Upgrade\n%s" % fmt(machine_price(i)), money >= machine_price(i), func(): req_buy.rpc_id(1, "masch%d" % i))
-			if not fab_helper[i]:
-				_btn(r, "Helfer\n%s" % fmt(fab_helper_price(i)), money >= fab_helper_price(i), func(): req_buy.rpc_id(1, "fhelf%d" % i))
-	var r2 := _row(box)
-	var l2 := _lbl(r2, 16)
-	l2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l2.text = "Lagerhaus Stufe %d: Platz %d -> %d" % [fab_lager + 1, lager_cap(), lager_cap() * 2]
-	_btn(r2, "Ausbauen\n%s" % fmt(lager_price()), money >= lager_price(), func(): req_buy.rpc_id(1, "lager"))
-	if fab_power + 1 < POWER.size():
-		var r3 := _row(box)
-		var l3 := _lbl(r3, 16)
-		l3.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var np: Dictionary = POWER[fab_power + 1]
-		l3.text = "Strom: %s -> %s (alle Maschinen x%.1f)" % [POWER[fab_power].name, np.name, np.mult]
-		_btn(r3, "Kaufen\n%s" % fmt(np.price), money >= np.price, func(): req_buy.rpc_id(1, "strom"))
+	guistil.fabrik()  # Update 107: neues Fabrik-Fenster (Kette + Maschinen-Kacheln)
 
 
 func _fill_market(parent: Node) -> void:
@@ -9325,6 +9285,8 @@ func _fill_settings() -> void:
 	_settings_slider(s, "Alles (HUD + Schrift)", "hud", 0.7, 1.6, 0.05, "x")
 	_settings_slider(s, "Fenster-Größe (Menüs)", "menu", 0.7, 1.5, 0.05, "x")
 	_settings_slider(s, "Kompass-Größe", "kompass", 0.8, 2.0, 0.05, "x")
+	if minikarte:
+		minikarte.einstellungen(s)  # Update 107
 	_settings_check(s, "FPS oben rechts anzeigen", "show_fps")
 	if komfort:
 		komfort.settings_tab(tabs)  # Update 70
@@ -9736,6 +9698,33 @@ func _selftest() -> void:
 				upgf.art = "upgbaum"
 				upgf.fuellen()
 			upgf.schliessen()
+		if ui_root and local_player and guistil and minikarte:  # Update 107: alte Fenster im Holz-Stil, Fabrik-Fenster, Minikarte
+			for k107 in ["truhe", "portal", "huette", "schreinerei", "tagebuch", "team", "einstellungen", "inventar", "hafen"]:
+				open_overlay(k107)
+				if not overlay.has_meta("guistil") or overlay_body.get_child_count() == 0 or guistil.kopf_med == null:
+					fails.append("guistil " + k107)
+				open_overlay("")
+			var fo107 := fab_open
+			fab_open = true
+			fab_view = _fab_data()
+			open_overlay("fabrik")
+			var kacheln107 := overlay_body.find_children("*", "PanelContainer", true, false).size()
+			if kacheln107 < 8:
+				fails.append("guistil fabrik %d" % kacheln107)
+			open_overlay("")
+			fab_open = fo107
+			fab_view = _fab_data()
+			var gm107: int = minikarte.gemalt
+			for f107 in 20:
+				await get_tree().process_frame
+			if minikarte.karte == null or not minikarte.karte.visible or minikarte.gemalt <= gm107:
+				fails.append("minikarte %s %d" % [str(minikarte.an()), minikarte.gemalt])
+			open_overlay("schreinerei")
+			await get_tree().process_frame
+			if minikarte.karte.visible:
+				fails.append("minikarte im fenster")
+			open_overlay("")
+			print("U107 fenster+fabrik+minikarte geprueft, gemalt=%d" % minikarte.gemalt)
 		money = 30000
 		req_buy("basis")
 		if base_level != 2:
@@ -10803,6 +10792,49 @@ func _shot() -> void:
 		for z in tutor.pruef():
 			print("U108CHECK ", z.get_path(), " ", z.global_position)
 		print("U108CHECK platz ", tutor.pult.global_position, " feuer ", FIRE_POS)
+	if "--u107gui" in args and local_player and guistil and minikarte:  # Update 107: Kontrollbilder Holz-Stil-Fenster + Minikarte
+		var vor107 := func(sp: Vector3) -> Vector3:
+			return sp + _flat(CENTER - sp).normalized() * 6.0 + Vector3(0, 0.5, 0)
+		var fenster107 := func(k: String) -> void:
+			open_overlay("")
+			if station_pos.has(k):
+				_pose(vor107.call(station_pos[k]), station_pos[k] + Vector3(0, 1.5, 0), -0.05)
+			await get_tree().create_timer(0.4).timeout
+			open_overlay(k)
+			await get_tree().create_timer(0.8).timeout
+		shot_posen.append(["gui_fabrik", func():
+			money = 5.0e5
+			fab_open = true
+			fab_lvl = [4, 2, 1, 0, 1]
+			fab_helper = [true, false, false, false, false]
+			fab_power = 1
+			fab.in[0] = 14
+			fab.brett[0] = 9
+			fab.trocken[0] = 3
+			fab_view = _fab_data()
+			fab_view.rate = {"Geld": 1840.0, "Bretter": 22.0}
+			open_overlay("")
+			_pose(FAB_POS + Vector3(-18, 1.5, 4), FAB_POS + Vector3(0, 2, 0), -0.05)
+			await get_tree().create_timer(0.4).timeout
+			open_overlay("fabrik")
+			await get_tree().create_timer(0.8).timeout])
+		for k107 in ["truhe", "portal", "huette", "schreinerei", "hafen", "tagebuch", "einstellungen"]:
+			shot_posen.append(["gui_" + k107, func(): await fenster107.call(k107)])
+		shot_posen.append(["gui_minikarte", func():
+			open_overlay("")
+			cfg.minikarte = true
+			cfg.minikarte_gr = 1.0
+			_pose(_flat(FIRE_POS) + Vector3(6, 1.5, 10), _flat(FIRE_POS) + Vector3(0, 1, -10), -0.1)
+			await get_tree().create_timer(0.6).timeout])
+		shot_posen.append(["gui_minikarte_gross", func():
+			cfg.minikarte_gr = 1.5
+			var wald: Vector3 = _at_q(0.6, (ZR[1] + ZR[2]) * 0.5)
+			_pose(wald + Vector3(0, 1.5, 0), wald + Vector3(10, 1, 0), -0.1)
+			await get_tree().create_timer(0.8).timeout])
+		shot_posen.append(["gui_weltkarte", func():
+			cfg.minikarte_gr = 1.0
+			open_overlay("weltkarte")
+			await get_tree().create_timer(0.6).timeout])
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():
@@ -13573,7 +13605,7 @@ func _ui_kit_theme(th: Theme) -> void:
 ## Pergament-Karte (mit Nagel oben); kippt beim Drueberfahren leicht wie ein angepinnter Zettel
 func _card(parent: Node, style := "card") -> PanelContainer:
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", ui_sb(style, Vector4(30, 30, 30, 30), Vector4(18, 18, 18, 12)))
+	card.add_theme_stylebox_override("panel", guistil.kachel_sb(style) if guistil else ui_sb(style, Vector4(30, 30, 30, 30), Vector4(18, 18, 18, 12)))  # Update 107
 	card.mouse_filter = Control.MOUSE_FILTER_PASS
 	card.set_meta("parch", true)
 	parent.add_child(card)
