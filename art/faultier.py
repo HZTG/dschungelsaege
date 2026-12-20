@@ -45,19 +45,30 @@ g = [box((0.46, 0.12, 0.4), (0.12, 0.4, 0.78), GUIT, 0.1), box((0.36, 0.12, 0.32
      box((0.5, 0.02, 0.44), (0.0, 0.335, 0.8), GUITD, 0.08),
      cyl(0.085, 0.02, (0.0, 0.47, 0.8), HOLE, 12, rot=(math.pi / 2, 0, 0)), cyl(0.1, 0.012, (0.0, 0.468, 0.8), GUITD, 12, rot=(math.pi / 2, 0, 0)),
      box((0.04, 0.03, 0.16), (0.2, 0.47, 0.77), GUITD)]
-ang = -0.32
-for i in range(6):  # Saiten
-    g.append(box((1.15, 0.008, 0.008), (-0.38, 0.475, 0.77 + i * 0.018 - 0.045 + 0.0), STR, rot=(0, ang, 0)))
-g += [box((0.78, 0.07, 0.09), (-0.68, 0.42, 0.97), GUITD, 0.01, rot=(0, ang, 0)),
-      box((0.2, 0.08, 0.14), (-1.13, 0.42, 1.12), GUITD, 0.02, rot=(0, ang, 0))]
-for i in range(3):
-    for s in (-1, 1):
-        g.append(box((0.03, 0.03, 0.06), (-1.08 - i * 0.05, 0.42 + s * 0.06, 1.08 + i * 0.03), CLAW, rot=(math.pi / 2, 0, 0)))
+# Update 39 (Adrian: Gitarre buggt): Hals, Saiten und Kopf liegen jetzt auf einer Linie (vorher Kopf abgerissen, Saiten quer)
+ang = 0.32
+C = (0.05, 0.4, 0.8)
+dv = (-math.cos(ang), 0.0, math.sin(ang))
+def along(t, dy=0.0):
+    return (C[0] + dv[0] * t, C[1] + dy, C[2] + dv[2] * t)
+g += [box((0.75, 0.07, 0.08), along(0.68, 0.02), GUITD, 0.01, rot=(0, ang, 0)),          # Hals
+      box((0.22, 0.08, 0.13), along(1.15, 0.02), GUITD, 0.02, rot=(0, ang, 0)),          # Kopf
+      box((0.02, 0.075, 0.09), along(1.04, 0.025), CLAW, rot=(0, ang, 0))]                 # Sattel
+for i in range(4):  # Buende
+    g.append(box((0.012, 0.075, 0.085), along(0.45 + i * 0.13, 0.025), STR, rot=(0, ang, 0)))
+for i in range(6):  # Saiten vom Steg bis zum Sattel
+    off = (i - 2.5) * 0.012
+    c = along(0.43, 0.065)
+    g.append(box((1.24, 0.006, 0.006), (c[0] + dv[2] * off, c[1], c[2] - dv[0] * off), STR, rot=(0, ang, 0)))
+for i in range(3):  # Stimmwirbel
+    for sd in (-1, 1):
+        c = along(1.09 + i * 0.05, 0.02)
+        g.append(box((0.03, 0.03, 0.06), (c[0] + dv[2] * sd * 0.08, c[1], c[2] - dv[0] * sd * 0.08), CLAW, rot=(0, ang, 0)))
 # linker Arm greift den Hals (lange Krallen)
-g += [box((0.15, 0.15, 0.48), (-0.48, 0.18, 1.05), FUR, 0.05, rot=(0.3, 0, -1.05)), box((0.14, 0.14, 0.36), (-0.74, 0.33, 0.98), FUR, 0.05, rot=(1.2, 0, -0.3)),
-      box((0.15, 0.13, 0.14), (-0.8, 0.44, 0.95), FURL, 0.05)]
+g += [box((0.15, 0.15, 0.48), (-0.48, 0.18, 1.05), FUR, 0.05, rot=(0.3, 0, -1.05)), box((0.14, 0.14, 0.36), (-0.72, 0.33, 1.04), FUR, 0.05, rot=(1.2, 0, -0.3)),
+      box((0.15, 0.13, 0.14), (-0.76, 0.45, 1.05), FURL, 0.05)]
 for c in (-1, 0, 1):
-    g.append(box((0.03, 0.03, 0.2), (-0.78 + c * 0.04, 0.48, 0.88), CLAW, rot=(0.5, 0, 0), taper=(0.4, 0.4)))
+    g.append(box((0.03, 0.03, 0.14), (-0.74 + c * 0.04, 0.5, 1.12), CLAW, rot=(-0.4, 0, 0), taper=(0.4, 0.4)))
 parts["FritzKoerper"] = join(k + g, "FritzKoerper", origin=(0, 0, 0))
 # Kopf: Fellkranz, helle Gesichtsmaske, schraege dunkle Augenstreifen, muede Lider, breites Grinsen, Strohhut
 h = [box((0.56, 0.48, 0.46), (0, 0, 1.43), FUR, 0.14), box((0.46, 0.1, 0.36), (0, 0.21, 1.41), FACE, 0.1),

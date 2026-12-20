@@ -455,7 +455,7 @@ func _update_visuals(delta: float) -> void:
 	crown.visible = main.stats.size() > 1 and main.top_name() == player_name
 	crown.rotation.y += delta
 	var tier: int = main.tool_tier()
-	var has_saw: bool = tier >= 2 and not main.TOOL_TIERS[tier].get("blade", false)
+	var has_saw: bool = main.TOOL_TIERS[tier].get("saw", false)
 	if tier != shown_tier:
 		shown_tier = tier
 		for i in tools.size():
@@ -688,7 +688,7 @@ func _aim(length: float) -> Dictionary:
 
 func _saw() -> bool:
 	var tier: int = main.tool_tier()
-	return tier >= 2 and not main.TOOL_TIERS[tier].get("blade", false)
+	return main.TOOL_TIERS[tier].get("saw", false)
 
 
 const PERFECT_MS := 170      # so lange nach "Axt bereit" zaehlt ein Klick als perfekt
