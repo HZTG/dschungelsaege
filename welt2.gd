@@ -7,7 +7,7 @@ var headless := false
 
 const RING_CELL := 60.0
 const RING_R := 2.2
-const BEAMS := 9
+const BEAMS := 3  # Adrian: "zu viele, zu doll"
 
 var deep := 0.0  # 0..1 wie tief im alten Wald man steht (weich ueberblendet)
 var beams: Array = []
@@ -141,9 +141,9 @@ func _strahlen(pp: Vector3, draussen: bool, delta: float) -> void:
 	var sun_h: float = -cos(main.day_time * TAU)
 	var want: float = 0.0
 	if draussen and sun_h > 0.15 and not main.world_event in ["regen", "gewitter", "finsternis"]:
-		want = clampf((sun_h - 0.15) * 3.0, 0.0, 1.0) * (0.11 + 0.05 * deep)
+		want = clampf((sun_h - 0.15) * 3.0, 0.0, 1.0) * (0.05 + 0.025 * deep)
 	if main.world_event == "nebel":
-		want *= 1.8
+		want *= 1.3
 	beam_a = move_toward(beam_a, want, delta * 0.05)
 	beam_mat.set_shader_parameter("a", beam_a)
 	var on := beam_a > 0.003
@@ -156,7 +156,7 @@ func _strahlen(pp: Vector3, draussen: bool, delta: float) -> void:
 			continue
 		if not b.has_meta("ok") or _flat(b.global_position).distance_to(_flat(pp)) > 34.0:
 			var a := randf() * TAU
-			var r := randf_range(6.0, 30.0)
+			var r := randf_range(12.0, 32.0)
 			b.global_position = Vector3(pp.x + cos(a) * r, 0.0, pp.z + sin(a) * r)
 			b.set_meta("ok", true)
 		var up := to_sun if to_sun.y > 0.2 else Vector3.UP

@@ -283,6 +283,7 @@ var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
+var waechter: Node  # Update 72: waechter.gd (Waechter-Baeume, Expedition ins Nebeltal)
 var handy: Node  # Update 71: handy.gd (kurze Runden am Handy)
 var komfort: Node  # Update 70: komfort.gd (Farbfilter, Vorlesen, Zoom, Tastenhilfe, Controller)
 var look: Node  # Update 69: look.gd (Huete, Handschuhe, Tattoos, Gangarten, Bart, Essen)
@@ -981,6 +982,10 @@ func _build_world() -> void:
 	welt2.name = "Welt2"
 	welt2.main = self
 	add_child(welt2)
+	waechter = preload("res://waechter.gd").new()
+	waechter.name = "Waechter"
+	waechter.main = self
+	add_child(waechter)
 	handy = preload("res://handy.gd").new()
 	handy.name = "Handy"
 	handy.main = self
@@ -1746,6 +1751,10 @@ func _special_size(type: String) -> Vector2:
 			return Vector2(1.1, 11.0)
 		"ent":
 			return Vector2(2.4, 17.0)
+		"waechter":
+			return Vector2(3.6, 26.0)
+		"nebel":
+			return Vector2(1.4, 14.0)
 	return Vector2(5.0, 55.0)
 
 
@@ -1772,6 +1781,14 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		bark = Color(0.4, 0.28, 0.17)
 		leaf = Color(0.35, 0.6, 0.22)
 		name = "WALD-ENT  (stampft!)"
+	elif type == "waechter":  # Update 72
+		bark = Color(0.42, 0.45, 0.5)
+		leaf = Color(0.3, 0.55, 0.45)
+		name = "WAECHTER DER ZONE %d  (wehrt sich!)" % (zone_at(pos) + 1)
+	elif type == "nebel":
+		bark = Color(0.55, 0.6, 0.95)
+		leaf = Color(0.5, 0.8, 1.0)
+		name = "NEBELHOLZ"
 	var n := Node3D.new()
 	n.position = pos
 	add_child(n)
@@ -1785,8 +1802,8 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		ent_parts = _ent_parts(pivot)
 	else:
 		# v17: echte Modelle aus art/spezial.py mit eigener Rinden-Textur je Art
-		var key: String = {"gold": "Gold", "boss": "Boss", "juwel": "Juwel"}.get(type, "Mega")
-		var tex: String = {"gold": "res://textures/rinde_gold.png", "juwel": "res://textures/kristall.png"}.get(type, "res://textures/rinde_boss.png")
+		var key: String = {"gold": "Gold", "boss": "Boss", "juwel": "Juwel", "waechter": "Boss", "nebel": "Juwel"}.get(type, "Mega")
+		var tex: String = {"gold": "res://textures/rinde_gold.png", "juwel": "res://textures/kristall.png", "nebel": "res://textures/kristall.png"}.get(type, "res://textures/rinde_boss.png")
 		var tm := _tree_mat(tex, 0.45)
 		tm.albedo_color = bark
 		if type == "gold" or type == "juwel":
@@ -1818,7 +1835,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		pivot.add_child(glanz)
 		if type != "boss":
 			var gl := OmniLight3D.new()
-			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0)}.get(type, Color(0.7, 0.4, 1.0))
+			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0), "nebel": Color(0.5, 0.7, 1.0), "waechter": Color(0.4, 1.0, 0.8)}.get(type, Color(0.7, 0.4, 1.0))
 			gl.light_energy = 2.0
 			gl.omni_range = h * 0.6
 			gl.position = Vector3(0, h * 0.9, 0)
@@ -1951,7 +1968,7 @@ func fell_special(id: int, dir: Vector3) -> void:
 		axis = Vector3.RIGHT
 	play_sfx("fall", s.pos, 6.0, 0.6)
 	_shake_near(s.pos, 1.2, 60.0)
-	var huge: bool = s.type in ["boss", "mega", "ent"]
+	var huge: bool = s.type in ["boss", "mega", "ent", "waechter"]
 	if huge and local_player and local_player.global_position.distance_to(s.pos) < 60.0:
 		_slowmo_cam(2.4)
 	var tw := create_tween()
@@ -2047,6 +2064,10 @@ func req_chop_special(id: int, crit: bool) -> void:
 			_send_team(0, "Der WALD-ENT ist umgefallen! Letzter Schlag: %s. Team-Bonus +%s Geld, Holz und Harz!" % [who, fmt(eb)])
 			book_add("ent")
 			prog_event("special", 1.0)
+		"waechter":
+			waechter.on_fell(s, who)  # Update 72
+		"nebel":
+			waechter.on_nebel(s, who)
 		"juwel":
 			for k in 10:
 				_server_spawn_drop(_around(s.pos, s.r + 2.0), "holz", zone_value(z) * 10.0, z)
@@ -2137,6 +2158,8 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 		notify.rpc("Ein GOLDBAUM ist in Zone %d erschienen! Folgt dem goldenen Lichtstrahl!" % z)
 	elif type == "ent":
 		notify.rpc("Ein WALD-ENT stapft durch Zone %d! Er stampft, wenn man ihn haut, aber tut keinem weh (gruener Lichtstrahl)." % z)
+	elif type == "waechter":
+		notify.rpc("Ein uralter WAECHTER-BAUM bewacht den Weg in Zone %d! Erst wenn er faellt, geht es weiter (Kompass: Waechter)." % (z + 1))
 	elif type == "juwel":
 		notify.rpc("Ein JUWELENBAUM ist in Zone %d aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!" % z)
 	else:
@@ -4388,7 +4411,9 @@ func _update_goal() -> void:
 			"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld.",
 			"Tipp: Im Pausenmenü (Esc) unter \"Mein Look\" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.",
 			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
-			"Tipp: F1 zeigt alle Tasten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort."]
+			"Tipp: F1 zeigt alle Tasten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
+			"Tipp: Ab Zone 3 bewacht ein WAECHTER-BAUM den Weg in die naechste Zone. Er wehrt sich mit Wurzelwellen: drueberspringen!",
+			"Tipp: Nach 5 Waechtern leuchtet das Expeditions-Tor im Camp. Im Nebeltal warten 6 Nebelholz-Baeume und eine Schatztruhe."]
 		if mobile:  # Update 71: Handy-Tipps
 			tips = ["Tipp: Oben läuft deine Runde: Schaffst du das Baum-Ziel in 5 Minuten, gibt es Geld. Jede Runde in Folge gibt mehr!",
 				"Tipp: Einfach zum Baum laufen, das Hacken geht von allein. Mit [Benutzen] redest du mit Leuten und öffnest Sachen.",
@@ -4453,6 +4478,9 @@ func _interact_target() -> Array:
 	if sloth and pp.distance_to(_flat(sloth.global_position)) < 4.5:
 		return ["fritz"]
 	var it := _insel_target(pp)  # Update 43
+	if not it.is_empty():
+		return it
+	it = waechter.target(local_player.global_position)  # Update 72
 	if not it.is_empty():
 		return it
 	it = feste.target(local_player.global_position)  # Update 68
@@ -4605,6 +4633,8 @@ func _interact_prompt() -> String:
 			return minen2.prompt(t)
 		"fest":
 			return feste.prompt(t)
+		"waechter":
+			return waechter.prompt(t)
 		"freund":
 			return freunde.prompt(t)
 		"begegnung":
@@ -4682,6 +4712,8 @@ func _interact() -> void:
 			minen2.use(t)
 		"fest":
 			feste.use(t)
+		"waechter":
+			waechter.use(t)
 		"freund":
 			freunde.use(t)
 		"begegnung":
@@ -5695,6 +5727,9 @@ func req_buy(kind: String) -> void:
 			what = "eine schnellere Muehle"
 		"zone":
 			if unlocked_zone >= MAX_ZONE:
+				return
+			if waechter.blockiert(unlocked_zone + 1):  # Update 72
+				_tell(sender, "Erst den WAECHTER-BAUM am Weg nach Norden faellen! (Kompass: Waechter)")
 				return
 			price = zone_price(unlocked_zone + 1)
 			what = "den Weg in Zone %d (%s)" % [unlocked_zone + 1, ZONES[unlocked_zone + 1].name]
@@ -9155,6 +9190,28 @@ func _selftest() -> void:
 			if money <= hm71 or int(hr.s) != 1 or float(hr.p) <= 0.0:
 				w6f.append("runde-ende")
 			handy.runden.erase(1)
+		var wz72: int = unlocked_zone  # Update 72: Waechter + Expedition
+		prog.erase("waechter")
+		waechter.spawn_acc = 0.0
+		await get_tree().create_timer(0.5).timeout
+		var wid72: int = waechter._waechter_id()
+		if wid72 < 0 or not waechter.blockiert(wz72 + 1):
+			w6f.append("waechter-da")
+		else:
+			waechter.on_fell(specials[wid72], "Test")
+			fell_special.rpc(wid72, Vector3.FORWARD)
+			if waechter.blockiert(wz72 + 1):
+				w6f.append("waechter-weg")
+		prog["waechter"] = 7
+		prog.erase("exp_tag")
+		waechter.req_start()
+		if waechter._nebel_rest() != waechter.EXP_N or waechter.exp_ende <= 0.0:
+			w6f.append("expedition")
+		var em72 := money
+		waechter._exp_schluss(true)
+		if money <= em72 or waechter._nebel_rest() != 0:
+			w6f.append("exp-truhe")
+		prog["waechter"] = wz72
 		if not w6f.is_empty():
 			fails.append("welt2 %s" % str(w6f))
 	else:
@@ -10324,6 +10381,8 @@ func book_entries() -> Array:
 	out.append(["goldaffe", "Goldaffe erwischt", "affe"])
 	out.append(["koenig", "Tribut beim Affen-Koenig", "affenkoenig"])
 	out.append(["ent", "Wald-Ent gefaellt", "ent"])
+	out.append(["waechter", "Waechter-Baum gefaellt", "x_waechter"])  # Update 72
+	out.append(["expedition", "Expedition ins Nebeltal geschafft", "x_waechter"])
 	out.append(["gross", "Grossauftrag geschafft", "auftrag"])
 	for k in ITEMS:
 		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists("res://icons/item_%s.png" % k) else ""])
@@ -14961,6 +15020,10 @@ func _draw_compass() -> void:
 		marks.append([FLOSS_POS if me.z > -330.0 + INSEL_DZ else INSELN[0].pos, "Inseln", Color(0.4, 0.85, 1.0)])
 	if feste and feste.haendler_pos() != Vector3.INF and me.x < CAVE_X - 200.0:
 		marks.append([feste.haendler_pos(), "Mo", Color(0.75, 0.4, 1.0)])  # Update 68
+	if waechter and me.x < CAVE_X - 200.0 and me.x > waechter.EXP_POS.x + 500.0:
+		var wid: int = waechter._waechter_id()
+		if wid >= 0:
+			marks.append([specials[wid].pos, "Waechter", Color(0.4, 1.0, 0.8)])  # Update 72
 	for p in players_node.get_children():
 		if p != local_player:
 			marks.append([p.global_position, p.player_name, Color(0.5, 0.8, 1)])
@@ -16990,7 +17053,7 @@ func _clear_koenig() -> void:
 	ids.append_array(_clear_ids(halle.POS, 13.0))  # Update 55: Platz fuer die Gluecks-Halle
 	for z in werkstatt.PUZ_ZONES:  # Update 59: Puzzle-Truhen frei halten
 		ids.append_array(_clear_ids(werkstatt.puz_pos(z), 2.5))
-	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots() + geschichten.clear_spots() + minen2.clear_spots() + feste.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
+	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots() + geschichten.clear_spots() + minen2.clear_spots() + feste.clear_spots() + waechter.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
 		ids.append_array(_clear_ids(sp[0], sp[1]))
 	for i in ids:
 		t_state[i] = 2
