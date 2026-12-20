@@ -195,7 +195,7 @@ func _bau_grotte(k: int) -> void:
 	main.add_child(fl)
 	_part("Truhe2", c + Vector3(0, 0, -6.5), 0.0, 1.3, true)
 	main._label("GEHEIME GROTTE", c + Vector3(0, 4.5, -6.5), main, 70)
-	main._label("ZURUECK  [E]", c + Vector3(0, 2.6, 7.0), main, 56)
+	main._label("ZURÜCK  [E]", c + Vector3(0, 2.6, 7.0), main, 56)
 	if headless:
 		return
 	for j in 7:

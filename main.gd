@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 78  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 79  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -151,15 +151,15 @@ const TEMPLES := [Vector3(55, 0, 205), Vector3(-221, 0, 49), Vector3(316, 0, 519
 const BUILDINGS := {
 	"schmiede": {"name": "Schmiede", "pos": Vector3(-15, 0, 270)},
 	"rucksack": {"name": "Rucksack-Laden", "pos": Vector3(15, 0, 270)},
-	"muehle": {"name": "Saegemuehle", "pos": Vector3(0, 0, 288)},
+	"muehle": {"name": "Sägemühle", "pos": Vector3(0, 0, 288)},
 	"garage": {"name": "Werkstatt", "pos": Vector3(16, 0, 290)},
 	"auktion": {"name": "Holz-Auktion", "pos": Vector3(-14, 0, 289)},
-	"rad": {"name": "Gluecksrad", "pos": Vector3(-9, 0, 256)},
+	"rad": {"name": "Glücksrad", "pos": Vector3(-9, 0, 256)},
 	"huette": {"name": "Helfer-Markt", "pos": Vector3(19, 0, 254)},
 	"truhe": {"name": "Holzlager", "pos": Vector3(-22, 0, 279)},
 	"werkbank": {"name": "Werkbank", "pos": Vector3(-21, 0, 260)},
 	"portal": {"name": "Teleporter", "pos": Vector3(-5, 0, 243)},
-	"trophaeen": {"name": "Trophaeen-Regal", "pos": Vector3(24, 0, 277)},
+	"trophaeen": {"name": "Trophäen-Regal", "pos": Vector3(24, 0, 277)},
 	"hafen": {"name": "Luftschiff-Landeplatz", "pos": Vector3(11, 0, 301)},
 	"altar": {"name": "Ur-Altar", "pos": Vector3(-16, 0, 247)},
 	"teich": {"name": "Angelteich", "pos": Vector3(7, 0, 247)},
@@ -817,6 +817,9 @@ func _label(text: String, pos: Vector3, parent: Node, size := 96) -> Label3D:
 	l.position = pos
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.modulate = Color(1, 0.95, 0.75)
+	l.visibility_range_end = 75.0  # Feinschliff 79: Schilder blenden in der Ferne sanft aus statt ueberall zu stehen
+	l.visibility_range_end_margin = 15.0
+	l.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	parent.add_child(l)
 	return l
 
@@ -1299,7 +1302,7 @@ func _build_hain() -> void:
 	for side in [[Vector3(0, 0, -h), Vector3(h * 2, 1.4, 0.4)], [Vector3(0, 0, h), Vector3(h * 2, 1.4, 0.4)],
 			[Vector3(-h, 0, 0), Vector3(0.4, 1.4, h * 2)], [Vector3(h, 0, 0), Vector3(0.4, 1.4, h * 2)]]:
 		_box(side[1], HAIN_POS + side[0] + Vector3(0, 0.7, 0), Color(0.55, 0.35, 0.2), hain_fence)
-	_label("EWIGER HAIN\nwaechst immer wieder nach   [E]", HAIN_POS + Vector3(h + 1, 4, 0), hain_fence, 80)
+	_label("EWIGER HAIN\nwächst immer wieder nach   [E]", HAIN_POS + Vector3(h + 1, 4, 0), hain_fence, 80)
 
 
 # ---------------------------------------------------------------- Wald (zehntausende Baeume, in Bloecken)
@@ -2582,7 +2585,7 @@ func _build_camp() -> void:
 	sawdust_pile = _mesh(_cyl(0.0, 1.5, 0.9, 7), o + Vector3(1.6, 0.45, -2.2), Color(0.93, 0.8, 0.55), st)  # v30 Saegemehl-Berg waechst mit
 	sawdust_pile.scale = Vector3.ONE * 0.6
 	_build_price_board(st)
-	_label("SAEGEWERK\nHolz abgeben, [E] Upgrades", o + Vector3(0, 8.6, 0), st)
+	_label("SÄGEWERK\nHolz abgeben, [E] Upgrades", o + Vector3(0, 8.6, 0), st)
 	_campfire(Vector3(9, 0, -4), st)
 	_camp_extras(st)
 	# Schmiede mit Ofen
@@ -2603,7 +2606,7 @@ func _build_camp() -> void:
 	_mesh(_cyl(0.0, 4.05, 1.2, 6), o + Vector3(0, 3.9, 0), Color(0.9, 0.35, 0.25), st)
 	_mesh(_sphere(0.9), o + Vector3(2.5, 0.8, -2), Color(0.5, 0.35, 0.2), st)
 	_dress(st, "Rucksack")
-	_label("RUCKSACK-LADEN\n[E] groessere Rucksaecke", o + Vector3(0, 6.5, 0), st, 80)
+	_label("RUCKSACK-LADEN\n[E] größere Rucksäcke", o + Vector3(0, 6.5, 0), st, 80)
 	# Werkstatt (Holz-Magnet)
 	st = _station("garage", camp)
 	_box(Vector3(8, 4, 8), o + Vector3(0, 2, 3), Color(0.45, 0.55, 0.7), st)
@@ -2632,7 +2635,7 @@ func _build_camp() -> void:
 		var a := TAU * i / 12.0
 		var seg := _box(Vector3(0.5, 1.6, 0.1), Vector3(-sin(a) * 0.8, cos(a) * 0.8, 0), cols[i % cols.size()], wheel, false)
 		seg.rotation.z = a
-	_label("GLUECKSRAD\n[E] drehen", o + Vector3(0, 6.2, 0), st, 80)
+	_label("GLÜCKSRAD\n[E] drehen", o + Vector3(0, 6.2, 0), st, 80)
 	# Helfer-Markt (frueher Helfer-Huette)
 	st = _station("huette", camp)  # Update 77: die Huette ist jetzt der Helfer-Markt (Stand + Bewerber, hmarkt)
 	_box(Vector3(1.8, 1.0, 1.0), o + Vector3(0, 0.5, 0), Color(0.5, 0.33, 0.18), st)
@@ -2676,7 +2679,7 @@ func _build_camp() -> void:
 	_dress(st, "Trophaeen")
 	trophy_root = Node3D.new()
 	st.add_child(trophy_root)
-	var trl := _label("TROPHAEEN", o + Vector3(0, 4.2, 0), st, 80)
+	var trl := _label("TROPHÄEN", o + Vector3(0, 4.2, 0), st, 80)
 	trl.name = "lbl"
 	_build_ship_pad(camp)
 	_build_sloth(camp)
@@ -3419,8 +3422,8 @@ func _build_ui() -> void:
 	toast_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	toast_box.offset_left = -420
 	toast_box.offset_right = -18
-	toast_box.offset_top = -40
-	toast_box.offset_bottom = 200
+	toast_box.offset_top = -200  # Feinschliff 79: Meldungen enden ueber Lumis Dialog, nicht dahinter
+	toast_box.offset_bottom = 40
 	toast_box.alignment = BoxContainer.ALIGNMENT_END
 	toast_box.add_theme_constant_override("separation", 6)
 	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -3437,7 +3440,7 @@ func _build_ui() -> void:
 
 	prompt_label = _lbl(ui_root, 26, Color(1, 0.9, 0.4))
 	prompt_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	prompt_label.offset_top = 40
+	prompt_label.offset_top = 12  # Feinschliff 79: nicht hinter Lumis Dialog
 	prompt_label.offset_left = -400
 	prompt_label.offset_right = 400
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -4598,47 +4601,47 @@ func _interact_prompt() -> String:
 		return ""
 	match t[0]:
 		"teich":
-			return {"": "[E] Angel auswerfen", "cast": "...", "wait": "Warte auf das rote !   (zu frueh ziehen = weg)", "bite": "JETZT KLICKEN!"}.get(fish_state, "")
+			return {"": "[E] Angel auswerfen", "cast": "...", "wait": "Warte auf das rote !   (zu früh ziehen = weg)", "bite": "JETZT KLICKEN!"}.get(fish_state, "")
 		"tempel":
-			return "[E] Tempel-Schatz oeffnen" if temple_ready[t[1]] else "Tempel ist leer. Kommt spaeter wieder."
+			return "[E] Tempel-Schatz öffnen" if temple_ready[t[1]] else "Tempel ist leer. Kommt später wieder."
 		"auktion":
 			if unlocked_zone < 2:
 				return "Holz-Auktion: ab Zone 2"
-			return "[E] Rucksack-Holz versteigern (Gluecksache: x0.3 bis x5)"
+			return "[E] Rucksack-Holz versteigern (Glückssache: x0.3 bis x5)"
 		"rad":
 			if unlocked_zone < 2:
-				return "Gluecksrad: ab Zone 2"
-			return "[E] Gluecksrad drehen (kostet %s)" % fmt(spin_cost())
+				return "Glücksrad: ab Zone 2"
+			return "[E] Glücksrad drehen (kostet %s)" % fmt(spin_cost())
 		"weg":
 			return "[E] Weg in Zone %d freischlagen" % (unlocked_zone + 1)
 		"hain":
 			return "[E] Ewiger Hain"
 		"beet":
-			return "[E] Gemuesebeet ernten"
+			return "[E] Gemüsebeet ernten"
 		"ausguck":
 			return "[E] Auf den Ausguck klettern"
 		"glocke":
-			return "[E] Essensglocke laeuten"
+			return "[E] Essensglocke läuten"
 		"brief":
 			return "[E] Post lesen" + ("  (neuer Brief!)" if not letter_read else "")
 		"katze":
 			return "[E] %s streicheln" % t[1].name
 		"fritz":
-			return "[E] Fritz: Lied wuenschen" + ("   (spielt: %s)" % juke.title if juke and juke.playing else "")
+			return "[E] Fritz: Lied wünschen" + ("   (spielt: %s)" % juke.title if juke and juke.playing else "")
 		"truhe":
-			return "[E] Staemme einlagern   (Holzlager %d / %d)" % [wood_store, wood_cap()]
+			return "[E] Stämme einlagern   (Holzlager %d / %d)" % [wood_store, wood_cap()]
 		"portal":
 			return "[E] Teleporter"
 		"fabrik":
-			return "[E] Fabrik" if fab_open else ("[E] Fabrik-Gelaende kaufen" if unlocked_zone >= FAB_ZONE else "Fabrik-Gelaende: ab Zone %d" % FAB_ZONE)
+			return "[E] Fabrik" if fab_open else ("[E] Fabrik-Gelände kaufen" if unlocked_zone >= FAB_ZONE else "Fabrik-Gelände: ab Zone %d" % FAB_ZONE)
 		"geheim":
-			return "[E] Geheime Huette: Pflanzen und Drehtisch"
+			return "[E] Geheime Hütte: Pflanzen und Drehtisch"
 		"koenig":
 			return "[E] Affen-König: Tribut und Handel"
 		"floss":
 			if t[1] == 1:
-				return "[E] Mit dem Floss zurueck zum Mega-Baum"
-			return "[E] Mit dem Floss zu den Inseln" if inseln_open() else "Floss zu den Inseln: erst den Mega-Baum faellen"
+				return "[E] Mit dem Floß zurück zum Mega-Baum"
+			return "[E] Mit dem Floss zu den Inseln" if inseln_open() else "Floß zu den Inseln: erst den Mega-Baum fällen"
 		"turm":
 			return "[E] Auf den Aussichtsturm klettern"
 		"mine":
@@ -4648,7 +4651,7 @@ func _interact_prompt() -> String:
 		"seilbahn":
 			return "[E] Seilbahn runter ins Dschungel-Dorf"
 		"radio":
-			return "[E] Radio: eigene Musik fuer alle" + ("   (laeuft: %s)" % juke.radio_file.get_basename() if juke and juke.radio_file != "" else "")
+			return "[E] Radio: eigene Musik für alle" + ("   (läuft: %s)" % juke.radio_file.get_basename() if juke and juke.radio_file != "" else "")
 		"schwert":
 			return leben.prompt(t)
 		"halle":
@@ -4656,7 +4659,7 @@ func _interact_prompt() -> String:
 		"werk":
 			return werkstatt.prompt(t)
 		"denkmal":
-			return "[E] Denkmal der Mega-Baum-Faeller"
+			return "[E] Denkmal der Mega-Baum-Fäller"
 		"tier":
 			return tiere.prompt(t)
 		"gesch":
@@ -4680,7 +4683,7 @@ func _interact_prompt() -> String:
 		"bandpause":
 			return "[E] Band spielen lassen" if band_pause() else "[E] Band stoppen (Ruhe bitte!)"
 		"wappen":
-			return "[E] Team-Wappen und Fahne aendern"
+			return "[E] Team-Wappen und Fahne ändern"
 		"auftraege":
 			return "[E] Auftragsbrett: Lieferungen, Stempel, Jahreszeiten-Pfad"
 		"lichtung":
@@ -7262,7 +7265,7 @@ func _build_fab() -> void:
 	var h := FAB_HALF + 1.0
 	for side in [[Vector3(0, 0, -h), Vector3(h * 2, 1.4, 0.4)], [Vector3(0, 0, h), Vector3(h * 2, 1.4, 0.4)], [Vector3(h, 0, 0), Vector3(0.4, 1.4, h * 2)]]:
 		_box(side[1], side[0] + Vector3(0, 0.7, 0), Color(0.45, 0.45, 0.5), fab_fence)
-	_label("FABRIK-GELAENDE\n[E] kaufen (ab Zone %d)" % FAB_ZONE, Vector3(-h - 1, 4, 0), fab_fence, 80)
+	_label("FABRIK-GELÄNDE\n[E] kaufen (ab Zone %d)" % FAB_ZONE, Vector3(-h - 1, 4, 0), fab_fence, 80)
 	_label("FABRIK", Vector3(0.5, 8.6, -3.5), fab_root, 140)
 	# Maschinen in einer Reihe, links rein, rechts raus
 	var xs := [-6.0, -6.0, 0.0, 6.0, 11.0]
@@ -8470,7 +8473,7 @@ func _apply_bindings() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
 		last_click_ms = Time.get_ticks_msec()
-		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and _lumi_im_blick():  # Update 75: auf Lumi klicken
+		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and (dorf == null or dorf.modus == "") and _lumi_im_blick():  # Update 75: auf Lumi klicken
 			lumi_talk()
 			get_viewport().set_input_as_handled()
 			return

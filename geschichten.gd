@@ -82,7 +82,7 @@ func _ready() -> void:
 	var om := MeshInstance3D.new()
 	om.mesh = main.glb_mesh(GLB, "Opa")
 	opa.add_child(om)
-	opa_lbl = main._label("OPA EWALD\n[E] Geschichten", Vector3(0, 2.5, 0), opa, 64)
+	opa_lbl = main._label("Opa Ewald\n[E] Geschichten", Vector3(0, 2.5, 0), opa, 38)
 	opa_lbl.modulate = Color(1, 0.9, 0.6)
 	var w := MeshInstance3D.new()
 	w.mesh = main.glb_mesh(GLB, "Sternwarte")

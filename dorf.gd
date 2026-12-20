@@ -555,8 +555,9 @@ var m_perf := 0
 var m_fb := ""
 var m_fb_t := 0.0
 var m_flash := 0.0
-var war_an := false
+var war_an := false  # Lumi hat in diesem Spiel schon auf den Platz gezeigt
 var shot_now := -1  # nur fuer Bilder
+var spielzeit := 0.0
 
 
 func spot_pos() -> Vector3:
@@ -613,12 +614,15 @@ func _spot_tick(delta: float) -> void:
 		var t := Time.get_ticks_msec() * 0.001
 		var sc := 1.0 + sin(t * TAU * 1000.0 / maxf(150.0, main.juke.beat_ms)) * 0.08
 		spot_disc.scale = Vector3(sc, 1, sc)
-	if an and not war_an and main.local_player and main.local_player.global_position.distance_to(main.FIRE_POS) < 40.0:
+	# die ersten Male zeigt Lumi den Platz, wenn man in die Naehe der Buehne kommt (einmal pro Spielstart)
+	spielzeit += delta
+	if an and spot.visible and not war_an and spielzeit > 40.0 and int(main.cfg.get("tut", 0)) >= main.TUT.size() and main.local_player and main.local_player.global_position.distance_to(spot_pos()) < 14.0:
 		var n := int(main.cfg.get("mitspiel_hinweis", 0))
-		if n < 3 and main.has_method("lumi_say"):  # die ersten Male zeigt Lumi den Platz
+		if n < 3:
+			war_an = true
 			main.cfg["mitspiel_hinweis"] = n + 1
+			main._save_settings()
 			main.lumi_say("Die Band spielt!  Siehst du den leuchtenden Platz vorne an der Bühne?  Stell dich drauf, drück [E] und spiel mit [Linksklick] mit!")
-	war_an = an
 	if modus != "":
 		m_fb_t = maxf(0.0, m_fb_t - delta) if shot_now < 0 else 0.5
 		m_flash = maxf(0.0, m_flash - delta * 4.0)

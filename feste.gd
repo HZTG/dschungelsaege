@@ -255,7 +255,7 @@ func _haendler_vis(t: float) -> void:
 	ka.position = Vector3(2.2, 0, -0.5)
 	ka.rotation.y = 0.4
 	haendler_n.add_child(ka)
-	main._label("HAENDLER MO  [E]", hp + Vector3(0, 2.8, 0), haendler_n, 60).global_position = hp + Vector3(0, 2.8, 0)
+	main._label("HÄNDLER MO  [E]", hp + Vector3(0, 2.8, 0), haendler_n, 60).global_position = hp + Vector3(0, 2.8, 0)
 	main.play_sfx("klingel", hp, -2.0)
 
 
