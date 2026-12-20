@@ -282,6 +282,7 @@ var halle: Node3D  # Update 55: halle.gd (Gluecks-Halle)
 var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
+var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
 var finale: Node3D  # Update 61: finale.gd (Mega-Baum wehrt sich, Endflug, Denkmal, Laternen)
 var aexte: Node  # Update 60: aexte.gd (Axt-Sammlung, Schmieden im Takt, Axt-Wand)
 var werkstatt: Node3D  # Update 59: werkstatt.gd (freies Bauen, Haengematte, Zelt, Puzzle-Truhen)
@@ -949,6 +950,10 @@ func _build_world() -> void:
 	freunde.name = "Freunde"
 	freunde.main = self
 	add_child(freunde)
+	geschichten = preload("res://geschichten.gd").new()
+	geschichten.name = "Geschichten"
+	geschichten.main = self
+	add_child(geschichten)
 
 	sun = DirectionalLight3D.new()
 	sun.light_volumetric_fog_energy = 3.0
@@ -1936,7 +1941,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "mega":
 		finale.on_mega_hit(sender)  # Update 61
@@ -3918,6 +3923,15 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "tierhaus":
 		tiere.fill()
 		return
+	if overlay_kind == "opa":
+		geschichten.fill_opa()
+		return
+	if overlay_kind == "bild":
+		geschichten.fill_bild()
+		return
+	if overlay_kind == "sterne":
+		geschichten.fill_sterne()
+		return
 	if overlay_kind == "tagebuch":
 		var tr := _row(overlay_body)
 		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
@@ -4222,7 +4236,7 @@ func _update_hud() -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte"}.get(b, b))
 	if not bonus.is_empty():
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
@@ -4299,7 +4313,10 @@ func _update_goal() -> void:
 			"Tipp: Begrüß alle Tiere im Camp (Katze, Pfau, Frosch, Eule, Ameisen, deinen Begleiter) und werde Tierfreund: +3 % Geld für immer.",
 			"Tipp: Geschenke ([T] Team) landen verpackt unterm Geschenke-Baum. Dort gibt es auch jeden Tag ein Tages-Geschenk für dich!",
 			"Tipp: Freund platt oder festgesteckt? Stell dich hin und drück [E]: rausziehen! Sonst kannst du ihn sanft schubsen.",
-			"Tipp: Im Team-Fenster [T] kannst du handeln, Freunden zuschauen und die Statistik vergleichen."]
+			"Tipp: Im Team-Fenster [T] kannst du handeln, Freunden zuschauen und die Statistik vergleichen.",
+			"Tipp: Opa Ewald sitzt am Lagerfeuer. Er erzählt die Dschungel-Sage, gibt Aufträge und nachts Lagerfeuer-Geschichten.",
+			"Psst... auf jeder geheimen Lichtung ist eine Höhlenmalerei. Sie verrät, wo ein Schatz vergraben ist (X im Boden)!",
+			"Tipp: Nachts in der Sternwarte Sternbilder nachzeichnen. Bei Opa siehst du alle deine Abzeichen."]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -4382,6 +4399,9 @@ func _interact_target() -> Array:
 	var wt: Array = werkstatt.target(local_player.global_position) if werkstatt else []
 	if not wt.is_empty():
 		return wt
+	var gt: Array = geschichten.target(local_player.global_position) if geschichten else []
+	if not gt.is_empty():
+		return gt
 	var tt: Array = tiere.target(local_player.global_position) if tiere else []
 	if not tt.is_empty():
 		return tt
@@ -4495,6 +4515,8 @@ func _interact_prompt() -> String:
 			return "[E] Denkmal der Mega-Baum-Faeller"
 		"tier":
 			return tiere.prompt(t)
+		"gesch":
+			return geschichten.prompt(t)
 		"freund":
 			return freunde.prompt(t)
 		"begegnung":
@@ -4566,6 +4588,8 @@ func _interact() -> void:
 			open_overlay("denkmal")
 		"tier":
 			tiere.use(t)
+		"gesch":
+			geschichten.use(t)
 		"freund":
 			freunde.use(t)
 		"begegnung":
@@ -5018,7 +5042,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
@@ -5038,6 +5062,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 	var dir: Vector3 = tree_pos(idx) - _flat(origin)
 	dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
 	_stat(sender, "baeume", 1)
+	geschichten.on_fell(t_zone[idx])  # Update 64: Opas Auftrag
 	prog_event("baeume", 1.0)
 	_role_xp(sender, "faeller", 1.0)
 	if t_zone[idx] > 0:
@@ -5067,6 +5092,7 @@ func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 	for j in hit:
 		t_state[j] = 1
 		_stat(chopper, "baeume", 1)
+		geschichten.on_fell(t_zone[j])
 		prog_event("baeume", 1.0)
 		fell_tree.rpc(j, dir)
 		_after_fall(j, dir, chopper, depth + 1)
@@ -8924,6 +8950,31 @@ func _selftest() -> void:
 			fr2.append("baum-target")
 		if not fr2.is_empty():
 			fails.append("freunde %s" % str(fr2))
+		# Update 64: Geschichten & Geheimnisse
+		var gf := []
+		prog["quest"] = {"z": 1, "n": geschichten.quest_need(1) - 1}
+		var qd0 := int(prog.get("quests_done", 0))
+		geschichten.on_fell(1)
+		if int(prog.get("quests_done", 0)) != qd0 + 1:
+			gf.append("auftrag")
+		geschichten.req_schatz(0)  # ohne Bild: darf nicht gehen
+		if 0 in prog.get("schaetze", []):
+			gf.append("schatz-ohne-bild")
+		geschichten.req_bild(0)
+		geschichten.req_schatz(0)
+		if not 0 in prog.get("schaetze", []) or not geschichten.badge_has("anfang", _pname(1)) == (unlocked_zone >= 2):
+			gf.append("schatz")
+		var dt1 := day_time
+		day_time = 0.95
+		geschichten.req_stern(2)
+		day_time = dt1
+		if not 2 in prog.get("sternbilder", []):
+			gf.append("stern")
+		geschichten.req_kapitel(0)
+		if not 0 in prog.get("kapitel", {}).get(_pname(1), []):
+			gf.append("kapitel")
+		if not gf.is_empty():
+			fails.append("geschichten %s" % str(gf))
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -10119,6 +10170,10 @@ func sync_prog(d: Dictionary) -> void:
 		aexte.refresh_walls()
 	if finale:
 		finale.refresh()
+	if geschichten:
+		geschichten.refresh()
+	if overlay_kind == "opa":
+		_fill_overlay()
 	if overlay_kind == "tierhaus":
 		_fill_overlay()
 	if overlay_kind == "aexte" and aexte.forge_id < 0:
@@ -16690,7 +16745,7 @@ func _clear_koenig() -> void:
 	ids.append_array(_clear_ids(halle.POS, 13.0))  # Update 55: Platz fuer die Gluecks-Halle
 	for z in werkstatt.PUZ_ZONES:  # Update 59: Puzzle-Truhen frei halten
 		ids.append_array(_clear_ids(werkstatt.puz_pos(z), 2.5))
-	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
+	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots() + geschichten.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
 		ids.append_array(_clear_ids(sp[0], sp[1]))
 	for i in ids:
 		t_state[i] = 2
