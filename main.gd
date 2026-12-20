@@ -283,6 +283,7 @@ var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
+var uiw: Node  # Update 75: ui_werte.gd (Rucksack mit Mengen-Verkauf, neues Werte-Fenster)
 var dorf: Node  # Update 73: dorf.gd (Waschbaer-Bass, Baeckerin, Post, Laternen-Opa, Mitsingen, Duett, Nachtmarkt)
 var waechter: Node  # Update 72: waechter.gd (Waechter-Baeume, Expedition ins Nebeltal)
 var handy: Node  # Update 71: handy.gd (kurze Runden am Handy)
@@ -987,6 +988,10 @@ func _build_world() -> void:
 	waechter.name = "Waechter"
 	waechter.main = self
 	add_child(waechter)
+	uiw = preload("res://ui_werte.gd").new()
+	uiw.name = "UiWerte"
+	uiw.main = self
+	add_child(uiw)
 	dorf = preload("res://dorf.gd").new()
 	dorf.name = "Dorf"
 	dorf.main = self
@@ -9258,6 +9263,16 @@ func _selftest() -> void:
 		dorf.req_brief()
 		if money != pm73:
 			w6f.append("brief2")
+		# Update 75: Mengen-Verkauf
+		_give(1, "kohle", 12)
+		var vk75 := money
+		var kn75 := int(inv[1].get("kohle", 0))
+		uiw.req_verkauf("kohle", 10)
+		if int(inv[1].get("kohle", 0)) != kn75 - 10 or money <= vk75:
+			w6f.append("mengen-verkauf")
+		uiw.req_alles()
+		if int(inv[1].get("kohle", 0)) != 0:
+			w6f.append("alles-verkauf")
 		dorf.req_lohn("laune", dorf.SING_OK)
 		if not _srv_buff(1, "laune"):
 			w6f.append("laune")
@@ -9423,9 +9438,16 @@ func _shot() -> void:
 			money = maxf(money, 25000.0)
 			if "--tab2" in args:
 				altar_tab = 1
+				inv_tab = 1
 			if "--tab3" in args:
 				freunde.tab = 3
 				stats = {local_player.player_name: {"baeume": 412, "holz": 3800, "geld": 2.4e6, "boss": 77, "spezial": 9, "laufen": 15400, "geschenke": 4, "rettungen": 2, "schubser": 11}, "Lena": {"baeume": 380, "holz": 4100, "geld": 1.9e6, "boss": 40, "spezial": 12, "laufen": 17900, "geschenke": 7, "rettungen": 5, "schubser": 3}}
+			if "--u75" in args:  # Update 75: Kontrollbild Rucksack/Werte mit Inhalt
+				for it in [["juwel", 3], ["fisch", 14], ["melone", 4], ["goldfisch", 1], ["kohle", 25]]:
+					_give(1, it[0], it[1])
+				prog["lvl"] = 6
+				prog["pst"] = {local_player.player_name: {"kraft": 3, "tempo": 2}}
+				await get_tree().create_timer(0.5).timeout
 			open_overlay(ar.substr(7))
 	if "--u59bau" in args and local_player:  # Update 59: Kontrollbild Werkstatt-Bauteile
 		var bc := lichtung_pos(2)
@@ -11951,9 +11973,9 @@ func _fill_inventar() -> void:
 			tb.add_theme_stylebox_override("normal", ui_sb("tab_on", Vector4(18, 9, 18, 15), Vector4(18, 6, 18, 14)))
 	match inv_tab:
 		0:
-			_fill_rucksack()
+			uiw.fill_rucksack()
 		1:
-			_fill_werte()
+			uiw.fill_werte()
 		2:
 			_fill_prog(overlay_body, "aufgaben")
 		3:
