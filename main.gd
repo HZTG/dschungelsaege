@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 99  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 100  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -290,6 +290,7 @@ var schau: Node  # Update 82: schaufenster.gd (naechstes Angebot schwebt ueber j
 var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zeremonie, Glueckskarten)
 var foerder: Node  # Update 93: foerder.gd (Fließbänder, Einwurf-Trichter, Lagerhalle, Helfer-Schubkarren)
 var hschule: Node  # Update 97: helferschule.gd (Übungsplatz, Helfer-Ränge)
+var tbaum: Node  # Update 100: talentbaum.gd (echter Talent-Baum neben dem Ur-Altar)
 var stationen: Node  # Update 95: stationen.gd (Stationen einzeln ausbauen, Upgrade-Bretter mit Plaketten)
 var holz2: Node  # Update 92: holz2.gd (Staemme kicken, Wackel-Turm, Riesenstaemme, Namen ritzen, Schubkarre)
 var welt3: Node  # Update 91: welt3.gd (Wetterfahne, Boeen, Laub, Schlamm, Baumkisten, Wurzelstoecke)
@@ -1098,6 +1099,10 @@ func _build_world() -> void:
 	hschule.name = "HelferSchule"
 	hschule.main = self
 	add_child(hschule)
+	tbaum = preload("res://talentbaum.gd").new()
+	tbaum.name = "TalentBaum"
+	tbaum.main = self
+	add_child(tbaum)
 	holz2 = preload("res://holz2.gd").new()
 	holz2.name = "Holz2"
 	holz2.main = self
@@ -1188,6 +1193,7 @@ func _build_world() -> void:
 	holz2.bauen()
 	stationen.bauen()
 	hschule.bauen()
+	tbaum.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -4695,6 +4701,7 @@ func _update_goal() -> void:
 			"Tipp: Südlich vom Camp steht die Glücks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Hütchen, Hoch oder Tief.",
 			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
+			"Tipp: Neben dem Ur-Altar steht der Talent-Baum. Jedes goldene Sägeblatt ist ein Punkt: schau eine Knospe an und lern mit [E]. Gelernte Talente werden goldene Früchte, und der Baum wächst mit.",
 			"Tipp: Halte [C] zum Ranzoomen. Mausrad dabei zoomt stärker oder schwächer.",
 			"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt, ganz nah siehst du jeden Baum und alle Stationen.",
 			"Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Säge-Werkbank in der Handwerker-Gasse und wirfst sie selbst an!",
@@ -4833,6 +4840,9 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = stationen.target(local_player.global_position) if stationen else []  # Update 95: Upgrade-Bretter (nur wenn man hinschaut)
+	if not h2.is_empty():
+		return h2
+	h2 = tbaum.target(local_player.global_position) if tbaum else []  # Update 100: Talent-Baum
 	if not h2.is_empty():
 		return h2
 	var dt: Array = dorf.target(local_player.global_position) if dorf else []  # Update 73
@@ -5047,6 +5057,8 @@ func _interact_prompt() -> String:
 			return holz2.prompt(t)
 		"st":
 			return stationen.prompt(t)
+		"tb":
+			return tbaum.prompt(t)
 		"hwt":
 			return hmarkt.trage_prompt(t)
 		"wz2":
@@ -5156,6 +5168,8 @@ func _interact() -> void:
 			holz2.use(t)
 		"st":
 			stationen.use(t)
+		"tb":
+			tbaum.use(t)
 		"hwt":
 			hmarkt.trage_use(t)
 		"wz2":
@@ -8381,6 +8395,8 @@ func req_talent(k: String) -> void:
 		return
 	talents[k] = tal(k) + 1
 	_send_team(0, "%s gelernt: %s Stufe %d" % [_pname(_sender()), TALENTS[k].name, tal(k)])
+	if tbaum:
+		tbaum.gelernt_fx.rpc(k, tal(k))  # Update 100: am Baum platzt die Frucht auf
 	buy_fx.rpc("talent")
 
 
@@ -8606,15 +8622,7 @@ var altar_tab := 0
 ## Update 56: Altar-Fenster mit zwei Reitern (vorher alles auf einer Seite, der Baum war abgeschnitten)
 func _fill_altar() -> void:
 	overlay_title.text = "UR-ALTAR  ·  Saison %d" % season
-	var tr := _row(overlay_body)
-	for i in 2:
-		var n: String = ["Neue Saison", "Talentbaum (%d Punkte frei)" % talent_points()][i]
-		_btn(tr, "» %s «" % n if altar_tab == i else n, true, func():
-			altar_tab = i
-			_fill_overlay())
-	if altar_tab == 1:
-		_talent_tree(overlay_body)
-		return
+	_lbl(overlay_body, 18, Color(0.35, 0.22, 0.08)).text = "Talente lernst du jetzt draußen am Talent-Baum neben dem Altar (%d Punkte frei)." % talent_points()  # Update 100
 	var hero := _card(overlay_body, "card_max")
 	var hr := HBoxContainer.new()
 	hr.add_theme_constant_override("separation", 22)
@@ -9512,6 +9520,9 @@ func _selftest() -> void:
 		req_talent("axt")
 		if tal("axt") != 1 or talent_points() != 9 or absf(tool_dmg() - 12.0) > 0.01:
 			fails.append("talent")
+		tbaum.auffrischen()
+		if tbaum.knoten.size() != 9 or str(tbaum.knoten.axt.frucht.get_meta("art", "")) != "frucht" or str(tbaum.knoten.krit.frucht.get_meta("art", "")) != "knospe":
+			fails.append("talent-baum")
 		# Version 10: Sammelbuch, Tagesaufgaben, Combo
 		var bsize: int = prog.book.size()
 		book_add("affe")
@@ -10048,9 +10059,24 @@ func _selftest() -> void:
 	get_tree().quit()
 
 
+var shot_posen: Array = []  # [name, Callable]: --snap-Posen, werden nach --wait der Reihe nach fotografiert
+
+
+## Kontrollbild-Pose: Spieler in Ego-Sicht an p, Blick auf z
+func _pose(p: Vector3, z: Vector3, pitch: float) -> void:
+	local_player.position = p
+	var d := z - p
+	local_player.yaw = atan2(-d.x, -d.z)
+	local_player.pitch = pitch
+	if not local_player.first_person:
+		local_player.toggle_view()
+
+
 func _shot() -> void:
 	var args := OS.get_cmdline_user_args()
 	await get_tree().create_timer(0.5).timeout
+	if "--lowq" in args and sun:  # Prüfbilder: ohne Schatten geht das Rendern viel schneller
+		sun.shadow_enabled = false
 	if "--nohud" in args:  # Kinder ausblenden: spaeter erzeugte Effekte (Rausch) bleiben sichtbar
 		for c in ui_root.get_children():
 			if c is CanvasItem:
@@ -10200,26 +10226,31 @@ func _shot() -> void:
 			local_player.pitch = -0.3
 			if not local_player.first_person:
 				local_player.toggle_view()
-	for ar in args:  # Update 99: Kontrollbild Baumeister-Hütte: --u99=innen|aussen|deko,station
-		if ar.begins_with("--u99=") and local_player and stationen and stationen.hut:
-			var v99 := ar.substr(6).split(",")
-			await get_tree().create_timer(3.5).timeout
-			var h99: Node3D = stationen.hut
-			var ziel99: Vector3 = h99.global_transform * Vector3(0, 1.0, 1.5)
-			local_player.position = h99.global_transform * (Vector3(0, 0.5, -2.2) if v99[0] == "innen" else Vector3(2.5, 0.5, -11.0))
-			if v99[0] == "deko" and v99.size() > 1:
-				stationen.migrieren()
-				prog.st_lvl[v99[1]] = 5
-				stationen.sig = ""
-				await get_tree().create_timer(0.6).timeout
-				var d99: Node3D = stationen.tische[v99[1]].deko
-				ziel99 = d99.global_transform * Vector3(-0.5, 1.5, 0)
-				local_player.position = d99.global_transform * Vector3(-0.5, 0.5, -7.5)
-			var zu99: Vector3 = ziel99 - local_player.position
-			local_player.yaw = atan2(-zu99.x, -zu99.z)
-			local_player.pitch = -0.25 if v99[0] == "innen" else -0.05
-			if not local_player.first_person:
-				local_player.toggle_view()
+	if "--u100" in args and local_player and tbaum and tbaum.node:  # Update 100: Kontrollbilder Talent-Baum (leer, dann gewachsen)
+		var tb: Node3D = tbaum.node
+		shot_posen.append(["baum0", func(): _pose(tb.global_transform * Vector3(1.2, 0.5, -9.0), tb.global_transform * Vector3(0, 3.0, 0), 0.12)])
+		shot_posen.append(["baum1", func():
+			blades = 60
+			talents = {"axt": 8, "krit": 3, "gold": 1, "start": 4, "helfer": 2, "rucksack": 5, "magnet": 2}
+			tbaum.auffrischen()
+			_pose(tb.global_transform * Vector3(1.2, 0.5, -9.0), tb.global_transform * Vector3(0, 3.0, 0), 0.12)])
+		shot_posen.append(["nah", func(): _pose(tb.global_transform * Vector3(-0.8, 0.5, -3.4), tb.global_transform * tbaum.KNOTEN.axt, 0.25)])
+	if "--u100check" in args and tbaum:
+		await get_tree().create_timer(3.8).timeout
+		for z in tbaum.pruef():
+			print("U100CHECK ", z.get_path(), " ", z.global_position)
+		print("U100CHECK platz ", tbaum.node.global_position, " altar ", station_pos.altar)
+	if "--u99" in args and local_player and stationen and stationen.hut:  # Update 99: Kontrollbilder Baumeister-Hütte (mit --snap-Lauf)
+		var h99: Node3D = stationen.hut
+		shot_posen.append(["innen", func(): _pose(h99.global_transform * Vector3(0, 0.5, -2.2), h99.global_transform * Vector3(0, 1.0, 1.5), -0.25)])
+		shot_posen.append(["aussen", func(): _pose(h99.global_transform * Vector3(2.5, 0.5, -11.0), h99.global_transform * Vector3(0, 1.0, 1.5), -0.05)])
+		shot_posen.append(["deko", func():
+			stationen.migrieren()
+			prog.st_lvl["schmiede"] = 5
+			stationen.sig = ""
+			await get_tree().create_timer(0.6).timeout
+			var d99: Node3D = stationen.tische["schmiede"].deko
+			_pose(d99.global_transform * Vector3(-0.5, 0.5, -7.5), d99.global_transform * Vector3(-0.5, 1.5, 0), -0.05)])
 	if "--u95check" in args and stationen:
 		await get_tree().create_timer(4.0).timeout
 		for z in stationen.pruef():
@@ -11417,6 +11448,13 @@ func _shot() -> void:
 	for a in args:
 		if a.begins_with("--wait="):  # Update 90: Kontrollbild erst nach S Sekunden
 			await get_tree().create_timer(float(a.split("=")[1])).timeout
+	for po in shot_posen:  # Update 99b: mehrere Kontrollbilder in einem Lauf (die Welt lädt nur einmal)
+		await (po[1] as Callable).call()
+		await get_tree().create_timer(1.2).timeout
+		var im := get_viewport().get_texture().get_image()
+		if im:
+			im.save_png("user://snap_%s.png" % po[0])
+			print("SNAP ", po[0])
 	var img := get_viewport().get_texture().get_image()
 	if img:  # ohne Bildschirm (Pruef-Durchlauf headless) gibt es kein Bild
 		img.save_png("user://shot.png")
@@ -12792,7 +12830,7 @@ const OVERLAY_HELP := {
 	"portal": "Spring zu einer Zone, die ihr schon freigeschaltet habt.",
 	"trophaeen": "Deine Trophäen von besonderen Bäumen.",
 	"hafen": "Das Luftschiff kauft Holz aus allen Zonen zu besonderen Preisen.",
-	"altar": "Neue Saison = Neustart mit goldenen Sägeblättern. Jedes Blatt: +10 % Geld und 1 Talentpunkt.",
+	"altar": "Neue Saison = Neustart mit goldenen Sägeblättern. Jedes Blatt: +10 % Geld und 1 Punkt für den Talent-Baum neben dem Altar.",
 	"teich": "Angeln: warte bis der Fisch beisst, dann klicken.",
 	"erfinder": "Dauerhafte Upgrades fürs ganze Team. Oben Kategorien wählen, dann auf Kaufen.",
 	"fabrik": "Die Fabrik macht aus Holz wertvollere Sachen. Holz in den Trichter, Ware kommt hinten raus.",

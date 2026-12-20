@@ -24,6 +24,7 @@ var ziel: Array = []   # aktuell angeschaut: ["st", "upg", key] / ["st", "ausbau
 var karte: PanelContainer
 var karte_txt: RichTextLabel
 var karte_icon: TextureRect
+var fremd: Array = []  # [Weltpunkt, Icon, Text]: Karte für andere Dinge (Talent-Baum), wenn hier nichts angeschaut wird
 var scharf_k := ""     # teurer Kauf: zweites [E] innerhalb kurzer Zeit
 var scharf_t := 0.0
 var bau_t := {}        # station -> Geruest-Restzeit
@@ -550,11 +551,15 @@ func _karte_zeigen() -> void:
 			return
 	var cam := _cam()
 	var t: Array = ziel if main.overlay_kind == "" else []
-	if cam == null or t.is_empty() or main.local_player == null:
+	if cam == null or (t.is_empty() and fremd.is_empty()) or main.local_player == null:
 		karte.visible = false
 		return
 	var wp: Vector3
-	if str(t[1]) == "upg":
+	if t.is_empty():
+		wp = fremd[0]
+		karte_icon.texture = fremd[1]
+		karte_txt.text = fremd[2]
+	elif str(t[1]) == "upg":
 		var k: String = t[2]
 		var st := station_von(k)
 		wp = (tische[st].node as Node3D).global_transform * Vector3(0.9, 0.9, 0)  # neben den Tisch, deckt keine Plakette zu
