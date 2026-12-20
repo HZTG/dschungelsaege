@@ -283,6 +283,7 @@ var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
+var welt2: Node  # Update 66: welt2.gd (Schoenere Welt)
 var menues: Node  # Update 65: menues.gd (Menues mit Gefuehl)
 var finale: Node3D  # Update 61: finale.gd (Mega-Baum wehrt sich, Endflug, Denkmal, Laternen)
 var aexte: Node  # Update 60: aexte.gd (Axt-Sammlung, Schmieden im Takt, Axt-Wand)
@@ -707,7 +708,7 @@ func mill_price() -> float:
 
 
 func money_mult() -> float:
-	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing and not juke.auto else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size())  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
+	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.3 if world_event == "nebel" else 1.0) * welt2.vollmond_mult() * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing and not juke.auto else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size())  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
 
 
 func helper_price(i: int) -> float:
@@ -738,7 +739,7 @@ func item_value(key: String) -> float:
 
 
 func is_night() -> bool:
-	return day_time < 0.25 or day_time > 0.8
+	return day_time < 0.25 or day_time > 0.8 or (world_event == "finsternis" and welt2.finster_k() > 0.5)  # Update 66
 
 
 # ---------------------------------------------------------------- Welt-Bausteine
@@ -955,6 +956,10 @@ func _build_world() -> void:
 	geschichten.name = "Geschichten"
 	geschichten.main = self
 	add_child(geschichten)
+	welt2 = preload("res://welt2.gd").new()
+	welt2.name = "Welt2"
+	welt2.main = self
+	add_child(welt2)
 	menues = preload("res://menues.gd").new()
 	menues.name = "Menues"
 	menues.main = self
@@ -964,6 +969,7 @@ func _build_world() -> void:
 	sun.light_volumetric_fog_energy = 3.0
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 55.0
+	sun.shadow_blur = 1.6  # Update 66: weiche Schatten
 	add_child(sun)
 
 	var ext := 0.0  # Update 50: krummer Rand, Boden muss bis zur weitesten Beule reichen
@@ -1946,7 +1952,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "mega":
 		finale.on_mega_hit(sender)  # Update 61
@@ -4251,7 +4257,7 @@ func _update_hud() -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft"}.get(b, b))
 	if not bonus.is_empty():
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
@@ -4331,7 +4337,10 @@ func _update_goal() -> void:
 			"Tipp: Im Team-Fenster [T] kannst du handeln, Freunden zuschauen und die Statistik vergleichen.",
 			"Tipp: Opa Ewald sitzt am Lagerfeuer. Er erzählt die Dschungel-Sage, gibt Aufträge und nachts Lagerfeuer-Geschichten.",
 			"Psst... auf jeder geheimen Lichtung ist eine Höhlenmalerei. Sie verrät, wo ein Schatz vergraben ist (X im Boden)!",
-			"Tipp: Nachts in der Sternwarte Sternbilder nachzeichnen. Bei Opa siehst du alle deine Abzeichen."]
+			"Tipp: Nachts in der Sternwarte Sternbilder nachzeichnen. Bei Opa siehst du alle deine Abzeichen.",
+			"Psst... auf den Wiesen wachsen Pilzringe. Stell dich in die Mitte: Feenkraft, +5 % Schaden für 3 Minuten!",
+			"Tipp: Jede dritte Nacht ist Vollmond: +10 % Geld bis zum Morgen. Bei Nebel zahlt der Händler sogar 30 % mehr.",
+			"Tipp: Bei einer Sonnenfinsternis wird es kurz Nacht, und der Nachtschicht-Bonus gilt für alle!"]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -4364,6 +4373,7 @@ func _update_daylight() -> void:
 		if local_player and is_instance_valid(local_player):
 			fireflies.global_position = local_player.global_position
 	env_res.fog_light_color = Color(0.06, 0.07, 0.16).lerp(Color(0.62, 0.78, 0.82), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)
+	welt2.licht(day)  # Update 66: tiefe Zonen heller, Nebel, Finsternis, Vollmond
 	_event_visuals()
 	var flicker := 1.0 + sin(Time.get_ticks_msec() * 0.013) * 0.08 + sin(Time.get_ticks_msec() * 0.031) * 0.05
 	for l in fire_lights:
@@ -5059,7 +5069,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
@@ -8996,6 +9006,34 @@ func _selftest() -> void:
 			gf.append("kapitel")
 		if not gf.is_empty():
 			fails.append("geschichten %s" % str(gf))
+		# Update 66: Pilzring-Buff, Nebel-Bonus, Finsternis = Nacht
+		var w6f: Array = []
+		welt2.req_ring()
+		if welt2.dmg_mult(1) < 1.04:
+			w6f.append("ring")
+		var mm0 := money_mult()
+		var we0 := world_event
+		var el0 := event_left
+		var dt0w := day_time
+		day_time = 0.5
+		world_event = ""
+		var mm1 := money_mult()
+		world_event = "nebel"
+		if money_mult() < mm1 * 1.29:
+			w6f.append("nebel")
+		world_event = "finsternis"
+		event_left = float(EVENTS.finsternis.secs) * 0.5
+		if not is_night():
+			w6f.append("finsternis")
+		world_event = we0
+		event_left = el0
+		day_time = dt0w
+		if absf(money_mult() - mm0) > 0.001:
+			w6f.append("reset")
+		if welt2.ring_at(Vector2i(0, 0)) != Vector3.INF and not _meadow(welt2.ring_at(Vector2i(0, 0))):
+			w6f.append("wiese")
+		if not w6f.is_empty():
+			fails.append("welt2 %s" % str(w6f))
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -9178,6 +9216,13 @@ func _shot() -> void:
 		begegnung.next_t = 0.1
 	if "--goldregen" in args and local_player:
 		_shot_goldregen()
+	for a2 in args:  # Update 66: --ev=nebel|finsternis (Ereignis erzwingen), --mond=N (Naechte)
+		if a2.begins_with("--ev="):
+			var ek: String = a2.substr(5)
+			set_event(ek, float(EVENTS[ek].secs))
+			event_left = float(EVENTS[ek].secs) * 0.5
+		if a2.begins_with("--mond="):
+			prog["naechte"] = int(a2.substr(7))
 	if "--boss" in args and local_player:
 		var bp := CENTER + Vector3(0, 0, -55)
 		var id := _spawn_random_special("boss", bp)
@@ -10412,6 +10457,8 @@ const EVENTS := {
 	"meteor": {"name": "METEORIT", "text": "Ein Stern ist im Wald eingeschlagen! Folgt dem Punkt: dort waechst ein Goldbaum.", "secs": 60.0},
 	"erdbeben": {"name": "ERDBEBEN", "text": "Die Erde bebt! Bäume rund um euch werden locker und brauchen nur noch halb so viele Schläge.", "secs": 40.0},
 	"ausbruch": {"name": "VULKANAUSBRUCH", "text": "Der Vulkan spuckt glühende Steine! Sie kühlen zu wertvollem Obsidian ab. Lauft hin und sammelt!", "secs": 75.0},
+	"nebel": {"name": "NEBELTAG", "text": "Dichter Nebel! Der Haendler zahlt 30 % mehr fuer alles Holz. Bleibt zusammen.", "secs": 120.0},
+	"finsternis": {"name": "SONNENFINSTERNIS", "text": "Der Mond schiebt sich vor die Sonne! Kurz ist Nacht: Nachtschicht-Bonus fuer alle.", "secs": 70.0},
 	"regen": {"name": "DSCHUNGELREGEN", "text": "Ueberall spriessen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.", "secs": 90.0},
 }
 var world_event := ""
@@ -10431,6 +10478,8 @@ func _event_tick(delta: float) -> void:
 			var k: String = EVENTS.keys()[randi() % EVENTS.size()]
 			if k == "ausbruch" and unlocked_zone < VULKAN_ZONE:  # Update 37: Vulkan erst ab seiner Zone
 				k = "erdbeben"
+			if k == "finsternis" and is_night():  # Update 66: nur am Tag
+				k = "nebel"
 			set_event.rpc(k, float(EVENTS[k].secs) * (1.0 + 0.15 * u("ereignis")))
 		return
 	event_left -= delta
