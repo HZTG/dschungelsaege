@@ -299,6 +299,7 @@ var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
+var campleben: Node  # Update 114: campleben.gd (Stammkunden, Feierabend am Feuer, Nachtleben, Abschied beim Neustart)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -1139,6 +1140,10 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
+	campleben = preload("res://campleben.gd").new()
+	campleben.name = "CampLeben"
+	campleben.main = self
+	add_child(campleben)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1246,6 +1251,7 @@ func _build_world() -> void:
 	meinbaum.bauen()
 	regal.bauen()
 	holzhof.bauen()
+	campleben.bauen()  # Update 114
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -2984,9 +2990,9 @@ func _animate_sloth(delta: float) -> void:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
 	sloth.get_node("Fz/head").rotation.z = sin(t * 1.6) * 0.18
-	sloth.get_node("Fz/arm").rotation.x = sin(t * 9.0) * 0.25
+	sloth.get_node("Fz/arm").rotation.x = 0.1 + sin(t * 9.0) * 0.1  # Update 114: nur nach vorn schwingen, sonst steckten die Krallen in der Gitarre
 	if juke and juke.playing:
-		sloth.get_node("Fz/arm").rotation.x = sin(t * 14.0) * 0.35
+		sloth.get_node("Fz/arm").rotation.x = 0.14 + sin(t * 14.0) * 0.14
 		sloth.get_node("Fz/head").rotation.z = sin(t * 4.0) * 0.25  # wippt im Takt
 		return
 	# v33: statt zufaelliger Toene spielt Fritz von sich aus ganze Lieder mit echten Akkorden
@@ -4828,6 +4834,10 @@ func _update_goal() -> void:
 			"Tipp: Opa Ewald sitzt am Lagerfeuer. Er erzählt die Dschungel-Sage, gibt Aufträge und nachts Lagerfeuer-Geschichten.",
 			"Psst... auf jeder geheimen Lichtung ist eine Höhlenmalerei. Sie verrät, wo ein Schatz vergraben ist (X im Boden)!",
 			"Tipp: Nachts in der Sternwarte Sternbilder nachzeichnen. Bei Opa siehst du alle deine Abzeichen.",
+			"Tipp: Stammkunden wie Mara, Bruno und Lotte warten am Holzhof-Tor auf eine bestimmte Holzsorte. Bring sie hin und drück [E]: doppelter Preis und ein neues Kapitel ihrer Geschichte.",
+			"Tipp: Abends am Lagerfeuer hinsetzen ([E] zwischen den Sitzstämmen). Stockbrot rösten, Feierabend machen: am nächsten Tag gibt es mehr Geld fürs Team.",
+			"Psst... nachts flattern Nachtfalter um die Lichter und im Wald wachsen Leuchtpilze. Alles kommt in den Schaukasten am Camp.",
+			"Tipp: Dein Begleiter zeigt seine Laune: froh wedelt er und hüpft (+2 % Geld), traurig trottet er mit hängendem Kopf hinterher. Streicheln und Füttern hilft.",
 			"Psst... auf den Wiesen wachsen Pilzringe. Stell dich in die Mitte: Feenkraft, +5 % Schaden für 3 Minuten!",
 			"Tipp: Jede dritte Nacht ist Vollmond: +10 % Geld bis zum Morgen. Bei Nebel zahlt der Händler sogar 30 % mehr.",
 			"Tipp: Bei einer Sonnenfinsternis wird es kurz Nacht, und der Nachtschicht-Bonus gilt für alle!",
@@ -4924,6 +4934,9 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = holzhof.target(local_player.global_position) if holzhof else []  # Update 105: Hebel im Holzhof
+	if not h2.is_empty():
+		return h2
+	h2 = campleben.target(local_player.global_position) if campleben else []  # Update 114: Stammkunden, Lagerfeuer, Nacht
 	if not h2.is_empty():
 		return h2
 	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
@@ -5155,6 +5168,8 @@ func _interact_prompt() -> String:
 			return regal.prompt(t)
 		"hof_hebel":
 			return holzhof.prompt(t)
+		"cl":
+			return campleben.prompt(t)
 		"meinbaum":
 			return meinbaum.prompt(t)
 		"hwt":
@@ -5274,6 +5289,8 @@ func _interact() -> void:
 			regal.use(t)
 		"hof_hebel":
 			holzhof.use(t)
+		"cl":
+			campleben.use(t)
 		"meinbaum":
 			meinbaum.use(t)
 		"hwt":
@@ -9614,6 +9631,7 @@ func _selftest() -> void:
 			fails.append("holzhof %.1f %.1f %.1f %d" % [g1, g2, g3, wood_store])
 		prog.erase("hof")
 		wood_store = ws105
+		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -10516,6 +10534,13 @@ func _shot() -> void:
 			await get_tree().create_timer(0.4).timeout
 			open_overlay("altar")
 			await get_tree().create_timer(0.8).timeout])
+	if "--u114" in args and local_player and campleben:  # Update 114: Kontrollbilder Camp-Leben
+		campleben.posen(shot_posen)
+	if "--u114check" in args and campleben:
+		await get_tree().create_timer(12.0).timeout
+		for z in campleben.pruef():
+			print("U114CHECK ", z[0], " ", z[1], " steckt in ", z[2].get_path(), " ", z[2].global_position)
+		print("U114CHECK fertig")
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():
