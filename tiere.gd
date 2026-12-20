@@ -493,7 +493,7 @@ func _comp_tick(delta: float) -> void:
 			c.node.global_position = p.global_position
 			comps[nm] = c
 		var yaw: float = p.yaw if "yaw" in p else 0.0
-		var side := Basis(Vector3.UP, yaw) * Vector3(0.9, 0, 1.3)
+		var side := Basis(Vector3.UP, yaw) * Vector3(-1.5, 0, 0.2)  # links neben dir: nicht zwischen Kamera (rechts hinten) und dir
 		var goal: Vector3 = p.global_position + side
 		var n: Node3D = c.node
 		var art: String = c.art
@@ -598,8 +598,13 @@ func target(pos: Vector3) -> Array:
 	var pp := Vector2(pos.x, pos.z)
 	var me: String = main.local_player.player_name if main.local_player else ""
 	var c: Dictionary = comps.get(me, {})
-	if not c.is_empty() and pp.distance_to(Vector2(c.node.global_position.x, c.node.global_position.z)) < 2.0:
-		return ["tier", "streicheln"]
+	if not c.is_empty() and pp.distance_to(Vector2(c.node.global_position.x, c.node.global_position.z)) < 2.2:
+		# nur wenn du das Tier ansiehst, sonst klaut es dauernd die [E]-Taste
+		var lp = main.local_player
+		var fw := Vector2(-sin(lp.yaw), -cos(lp.yaw))
+		var zu := (Vector2(c.node.global_position.x, c.node.global_position.z) - pp).normalized()
+		if fw.dot(zu) > 0.8 and lp.pitch < -0.45:
+			return ["tier", "streicheln"]
 	if pp.distance_to(Vector2(HAUS_POS.x, HAUS_POS.z)) < 3.2:
 		return ["tier", "haus"]
 	if pfau and pp.distance_to(Vector2(pfau.position.x, pfau.position.z)) < 2.3:

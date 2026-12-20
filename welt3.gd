@@ -57,10 +57,12 @@ func bauen() -> void:
 	var mast := MeshInstance3D.new()
 	mast.mesh = main.glb_mesh(GLB, "FahneMast")
 	mast.position.y = 4.55
+	mast.scale = Vector3.ONE * 1.6
 	fahne.add_child(mast)
 	pfeil = MeshInstance3D.new()
 	pfeil.mesh = main.glb_mesh(GLB, "FahnePfeil")
-	pfeil.position.y = 4.55 + 1.5
+	pfeil.position.y = 4.55 + 1.5 * 1.6
+	pfeil.scale = Vector3.ONE * 1.6
 	fahne.add_child(pfeil)
 	boe_fx = CPUParticles3D.new()
 	boe_fx.emitting = false
@@ -167,7 +169,7 @@ func _wind(delta: float) -> void:
 				boe_fx.direction = boe_dir
 				boe_fx.spread = 12.0
 				boe_fx.emitting = boe > 0.2
-			if boe > 0.3 and not lp2.is_on_floor() == false:
+			if boe > 0.3 and lp2.is_on_floor():
 				lp2.push += boe_dir * delta * 6.0 * boe  # sanftes Schieben, nie gefaehrlich
 	elif boe_fx:
 		boe_fx.emitting = false
@@ -225,7 +227,7 @@ func _stream(pp: Vector3) -> void:
 		var v: int = abs(hash(k)) % 3
 		var mi := MeshInstance3D.new()
 		mi.mesh = main.glb_mesh(GLB, "Laub%d" % v)
-		mi.position = p + Vector3(0, main.ground_y(p) if main.has_method("ground_y") else 0.0, 0)
+		mi.position = p
 		mi.rotation.y = float(abs(hash(k)) % 628) / 100.0
 		main.add_child(mi)
 		laub[k] = {"n": mi, "p": p, "t": 0.0, "v": v, "r": 0.7 + 0.3 * v}
@@ -248,6 +250,7 @@ func _stream(pp: Vector3) -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = main.glb_mesh(GLB, "Schlamm")
 		mi.position = p + Vector3(0, 0.02, 0)
+		mi.scale = Vector3(1.4, 1, 1.4)
 		mi.rotation.y = float(abs(hash(k)) % 628) / 100.0
 		main.add_child(mi)
 		matsch[k] = mi
@@ -281,6 +284,7 @@ func _kisten_stream(pp: Vector3) -> void:
 		var a := float(i % 360) * 0.0174
 		n.position = main.tree_pos(i) + Vector3(cos(a) * (r + 0.35), main.tree_h(i) * 0.62, sin(a) * (r + 0.35))
 		n.rotation.y = -a
+		n.scale = Vector3.ONE * 1.8
 		main.add_child(n)
 		kisten[i] = n
 
@@ -354,7 +358,7 @@ func req_laub(k: Vector2i) -> void:
 func _matsch_tick(pp: Vector3, delta: float) -> void:
 	var drin := false
 	for k in matsch:
-		if main._flat(pp).distance_to(main._flat(matsch[k].position)) < 1.5:
+		if main._flat(pp).distance_to(main._flat(matsch[k].position)) < 2.1:
 			drin = true
 			break
 	if drin and not im_matsch:
@@ -415,7 +419,7 @@ func req_spreng(i: int) -> void:
 		return
 	main.t_state[i] = 2
 	weg_fx.rpc(i)
-	var geld: float = main.tree_value(i) * 1.5 if main.has_method("tree_value") else main.zone_value(int(main.t_zone[i])) * 3.0
+	var geld: float = main.tree_value(i) * 1.5
 	main.money += geld
 	if randf() < 0.12:
 		main._give(s, "bernstein", 1)
@@ -439,6 +443,7 @@ func spreng_fx(i: int) -> void:
 	var fass := MeshInstance3D.new()
 	fass.mesh = main.glb_mesh(GLB, "Pulverfass")
 	fass.position = p + Vector3(main.tree_r(i) * 0.4, 0, main.tree_r(i) * 0.4)
+	fass.scale = Vector3.ONE * 1.5
 	main.add_child(fass)
 	var funke := CPUParticles3D.new()
 	funke.amount = 24
@@ -460,7 +465,7 @@ func spreng_fx(i: int) -> void:
 	funke.mesh = sm
 	funke.position = Vector3(0.05, 0.62, 0)
 	fass.add_child(funke)
-	main.play_sfx("zisch" if main.sfx.has("zisch") else "ratter", fass.position, -6.0, 1.4)
+	main.play_sfx("ratter", fass.position, -6.0, 1.4)
 	var tw := fass.create_tween()
 	tw.tween_property(funke, "position:y", 0.38, SPRENG_SEK)
 	tw.tween_callback(fass.queue_free)

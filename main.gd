@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 90  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 91  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -288,6 +288,7 @@ var uiw: Node  # Update 75: ui_werte.gd (Rucksack mit Mengen-Verkauf, neues Wert
 var campwege: Node  # Update 83: campwege.gd (Pflaster-Platz, Wege zu allen Stationen, Laternen)
 var schau: Node  # Update 82: schaufenster.gd (naechstes Angebot schwebt ueber jedem Laden)
 var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zeremonie, Glueckskarten)
+var welt3: Node  # Update 91: welt3.gd (Wetterfahne, Boeen, Laub, Schlamm, Baumkisten, Wurzelstoecke)
 var kunden: Node  # Update 90: kunden.gd (Stammkunden laufen als Figuren ins Camp)
 var sbau: Node  # Update 88: saegebau.gd (Kettensaege selbst zusammenbauen und anwerfen)
 var karte: Node  # Update 88: karte.gd (grosse Weltkarte mit Zoom)
@@ -1079,6 +1080,10 @@ func _build_world() -> void:
 	wz2.name = "Wz2"
 	wz2.main = self
 	add_child(wz2)
+	welt3 = preload("res://welt3.gd").new()
+	welt3.name = "Welt3"
+	welt3.main = self
+	add_child(welt3)
 	kunden = preload("res://kunden.gd").new()
 	kunden.name = "Kunden"
 	kunden.main = self
@@ -1157,6 +1162,7 @@ func _build_world() -> void:
 	_build_camp()
 	schrank.bauen()
 	sbau.bauen()
+	welt3.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -2355,6 +2361,8 @@ func _build_sfx() -> void:
 	_build_sfx_v33(rate)
 	if sbau:
 		sbau.klaenge(rate)
+	if welt3:
+		welt3.klaenge(rate)
 	var ki := PackedFloat32Array()  # Update 40: Affen-Kichern "hihihi"
 	ki.resize(int(rate * 0.75))
 	for i in ki.size():
@@ -4634,6 +4642,9 @@ func _update_goal() -> void:
 			"Tipp: Halte [C] zum Ranzoomen. Mausrad dabei zoomt stärker oder schwächer.",
 			"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt, ganz nah siehst du jeden Baum und alle Stationen.",
 			"Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Säge-Werkbank in der Handwerker-Gasse und wirfst sie selbst an!",
+			"Tipp: Alte Baumstümpfe kannst du mit [E] sprengen. Das gibt Wurzelholz, und ein neuer Baum wächst nach!",
+			"Tipp: Hängt eine Kiste in einer Baumkrone? Fäll den Baum, dann fällt sie runter!",
+			"Tipp: In Laubhaufen liegt manchmal etwas. Einfach durchlaufen!",
 			"Tipp: Die Stammkunden warten vor der Schreinerei. Bau ihr Möbel und gib es ihnen mit [E]. Treue Kunden zahlen mehr!",
 			"Tipp: Kommt ein Update, musst du das Spiel nicht schließen. Esc drücken und \"Jetzt updaten\" wählen!",
 			"Tipp: Mit [C] gedrückt halten zoomst du wie mit einem Fernglas. Mausrad ändert die Stärke.",
@@ -4652,6 +4663,7 @@ func _update_goal() -> void:
 			"Tipp: Der Mega-Baum wehrt sich! Über die lila Wurzelwelle springen und aus den Nuss-Schatten laufen.",
 			"Tipp: Wer den Mega-Baum fällt, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden.",
 			"Tipp: Am Tierhaus im Camp suchst du dir einen Begleiter aus: Katze (mehr Geld), Kapi (schneller) oder Eule (nachts stärker).",
+			"Tipp: Dein Begleiter läuft links neben dir. Zum Streicheln schau zu ihm runter und drück [E].",
 			"Tipp: Füttere und streichle deinen Begleiter, sonst wird er hungrig. Lieblingsessen zählt doppelt für die Freundschaft!",
 			"Psst... nachts leuchten Glühwürmchen-Schwärme ums Camp. Fang sie ins Glas: jedes Glas am Lagerfeuer gibt nachts +1 % Geld.",
 			"Tipp: Begrüß alle Tiere im Camp (Katze, Pfau, Frosch, Eule, Ameisen, deinen Begleiter) und werde Tierfreund: +3 % Geld für immer.",
@@ -4759,6 +4771,9 @@ func _interact_target() -> Array:
 	mt = kunden.target(local_player.global_position) if kunden else []
 	if not mt.is_empty():
 		return mt
+	mt = welt3.target(local_player.global_position) if welt3 else []
+	if not mt.is_empty():
+		return mt
 	mt = wz2.target(local_player.global_position) if wz2 else []
 	if not mt.is_empty():
 		return mt
@@ -4811,8 +4826,9 @@ func _interact_target() -> Array:
 	if not ft.is_empty():
 		return ft
 	for c in cats:
-		if is_instance_valid(c.node) and pp.distance_to(_flat(c.node.global_position)) < 2.2:
-			return ["katze", c]
+		if is_instance_valid(c.node) and pp.distance_to(_flat(c.node.global_position)) < 2.2 and local_player.pitch < -0.45 \
+				and Vector2(-sin(local_player.yaw), -cos(local_player.yaw)).dot(Vector2(c.node.global_position.x - pp.x, c.node.global_position.z - pp.z).normalized()) > 0.8:
+			return ["katze", c]  # nur wenn du runter zur Katze schaust, sonst blockiert sie [E]
 	for z in range(2, unlocked_zone + 1):
 		for sp in _truck_spots(z):
 			if pp.distance_to(_flat(sp)) < 7.0:
@@ -4943,6 +4959,8 @@ func _interact_prompt() -> String:
 			return sbau.prompt(t)
 		"kunde":
 			return kunden.prompt(t)
+		"stumpf":
+			return welt3.prompt(t)
 		"wz2":
 			return wz2.prompt(t)
 		"lumi":
@@ -5044,6 +5062,8 @@ func _interact() -> void:
 			sbau.use(t)
 		"kunde":
 			kunden.use(t)
+		"stumpf":
+			welt3.use(t)
 		"wz2":
 			wz2.use(t)
 		"lumi":
@@ -5619,7 +5639,7 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 	var roll := randf() / (1.0 + 0.2 * u("goldfrucht"))  # Fruechte aus der Krone
 	if t_zone[idx] > 0 and randf() < 0.004 and prog.get("buch", []).size() < TAGEBUCH.size():  # v26: Tagebuch-Seite
 		_server_spawn_drop(tp + dir * h * 0.6, "seite", 0)
-	elif t_zone[idx] > 0 and randf() < 0.012:  # v26: Holzkiste im Baum
+	elif welt3 and welt3.kiste_baum(idx):  # v26 Holzkiste im Baum; Update 91: man sieht sie vorher in der Krone haengen
 		_server_spawn_drop(tp + dir * h * 0.5, "kiste", 0)
 	if roll < 0.015:
 		_server_spawn_drop(tp + dir * h * 0.9, "gold", 0)
@@ -5666,6 +5686,8 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	t_state[idx] = 1
 	t_hp[idx] = 0.0
 	_remove_body(idx)
+	if welt3:
+		welt3.baum_faellt(idx)
 	_set_tree_visual(idx)
 	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
 		tut_flags["felled"] = true
@@ -9865,6 +9887,60 @@ func _shot() -> void:
 			local_player.yaw = v[2]
 			local_player.pitch = v[3]
 			build_all_near(local_player.position)
+	for ar in args:  # Update 91: Kontrollbild Runen-Axt: --u91rune=werkzeugmodell,ladung
+		if ar.begins_with("--u91rune=") and local_player:
+			var v := ar.substr(10).split_floats(",")
+			prog.rune = {"blitz": 2, "wind": 1, "gier": 3}
+			if not local_player.first_person:
+				local_player.toggle_view()
+			local_player.pitch = 0.0
+			await get_tree().create_timer(0.5).timeout
+			var cam := get_viewport().get_camera_3d()
+			var ax := MeshInstance3D.new()
+			ax.mesh = glb_mesh("res://models/werkzeug.glb", "Tool%d" % int(v[0]))
+			var om: ShaderMaterial = rune_overlay(rune_glow()).duplicate()
+			om.set_shader_parameter("ladung", v[1])
+			ax.material_overlay = om
+			add_child(ax)
+			ax.global_transform = cam.global_transform * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.05, -0.45, -0.75))
+	for ar in args:  # Update 91: Kontrollbild Welt-Kleinkram: --u91=kiste|stumpf|laub|schlamm
+		if ar.begins_with("--u91=") and local_player and welt3:
+			var was := ar.substr(6)
+			sync_team([0.0, 0, 0, 0, 6, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+			var ziel := Vector3.INF
+			var ab := 7.0
+			if was == "fahne":
+				ziel = welt3.fahne.global_position + Vector3(0, 4.0, 0)
+				ab = 10.0
+			elif was == "kiste" or was == "stumpf":
+				for i in t_pos.size():
+					if t_zone[i] == 1 and t_state[i] == 0 and (welt3.kiste_baum(i) if was == "kiste" else i % 97 == 5):
+						ziel = tree_pos(i)
+						if was == "stumpf":
+							set_tree_states(PackedInt32Array([i]), 1)
+							get_tree().create_timer(1.0).timeout.connect(func(): welt3.spreng_fx(i))
+						else:
+							ziel.y = tree_h(i) * 0.62
+							ab = 9.0
+						break
+			else:
+				for k in 40000:
+					var key := Vector2i(k % 200 - 100, k / 200 - 100)
+					var q: Vector3 = welt3._laub_at(key) if was == "laub" else welt3._matsch_at(key)
+					if q != Vector3.INF and zone_at(q) <= 3:
+						ziel = q
+						ab = 4.0 if was == "laub" else 7.0
+						break
+			if ziel != Vector3.INF:
+				var von := Vector3(ziel.x, 0, ziel.z + ab)
+				local_player.position = von + Vector3(0, 1.0, 0)
+				local_player.yaw = 0.0
+				local_player.pitch = atan2(ziel.y - 1.65, ab)
+				if not local_player.first_person:
+					local_player.toggle_view()
+				build_all_near(local_player.position)
+				print("U91 ", was, " bei ", ziel)
+				get_tree().create_timer(1.8).timeout.connect(func(): print("U91 stream laub=", welt3.laub.size(), " matsch=", welt3.matsch.size(), " kisten=", welt3.kisten.size(), " in_game=", in_game, " pp=", local_player.global_position))
 	if "--u51wiese" in args and local_player:  # Kontrollbild: Wiese mit Sprungpilz, Schmetterlingen
 		for k in 4000:
 			var q := _polar(4 + k % 6, k * 0.37, 0.5)
@@ -11439,7 +11515,7 @@ func _event_visuals() -> void:
 		(rain.material_override as StandardMaterial3D).albedo_color = Color(0.75, 0.82, 1.0, 0.7)
 	_goldregen_visuals(in_game and world_event == "goldregen")
 	if leaf_shader:  # Update 57: Sturm schuettelt die Kronen, langsam ueberblenden
-		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0)
+		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0)  # Update 91: Boeen
 		wind_now = move_toward(wind_now, wt, get_process_delta_time() * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
 		leaf_cone.set_shader_parameter("wind", wind_now)
@@ -17374,24 +17450,30 @@ func rune_text(k: String, lvl: int) -> String:
 
 ## Hoechste Rune bestimmt die Leuchtfarbe des Werkzeugs
 func rune_glow() -> String:
-	var best := ""
-	var bl := 0
+	var ks := []
 	for k in RUNES:
-		if rune_lvl(k) > bl:
-			bl = rune_lvl(k)
-			best = k
-	return best
+		if rune_lvl(k) > 0:
+			ks.append(k)
+	return ",".join(ks)
 
 
+## Update 91: eingravierte Runen-Zeichen wie bei der God-of-War-Axt (shaders/runen.gdshader), je Rune ihre Farbe.
+## Jeder Spieler bekommt eine eigene Kopie, damit seine Runen beim Hacken allein aufleuchten.
 func rune_overlay(k: String) -> Material:
 	if k == "":
 		return null
 	if not rune_mats.has(k):
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		m.albedo_color = Color(RUNES[k].color, 0.45)
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/runen.gdshader")
+		var cols: Array[Vector4] = []
+		for r in k.split(","):
+			var c: Color = RUNES[r].color
+			cols.append(Vector4(c.r, c.g, c.b, 1.0))
+		var n := cols.size()
+		while cols.size() < 4:
+			cols.append(cols[0])
+		m.set_shader_parameter("farben", cols)
+		m.set_shader_parameter("anzahl", n)
 		rune_mats[k] = m
 	return rune_mats[k]
 
@@ -17593,7 +17675,11 @@ func throw_fx(peer: int, target: Vector3, out: Vector3) -> void:
 		return
 	var axe := MeshInstance3D.new()
 	axe.mesh = glb_mesh("res://models/werkzeug.glb", "Tool%d" % tool_m(tool_tier()))
-	axe.material_overlay = rune_overlay(rune_glow())
+	var am := rune_overlay(rune_glow())
+	if am:
+		am = am.duplicate()
+		am.set_shader_parameter("ladung", 1.0)  # geworfene Axt: Runen voll aufgeladen
+	axe.material_overlay = am
 	axe.scale = Vector3.ONE * 1.6
 	add_child(axe)
 	var hit := target + out

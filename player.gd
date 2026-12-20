@@ -353,6 +353,8 @@ func _limb(pos: Vector3) -> Node3D:
 
 
 var shown_rune := ""
+var rune_mat: ShaderMaterial
+var rune_lad := 0.0
 
 
 func _make_tools(parent: Node3D) -> Array:
@@ -530,8 +532,14 @@ func _update_visuals(delta: float) -> void:
 	var rk: String = main.rune_glow()  # Update 36: verzaubertes Werkzeug leuchtet
 	if rk != shown_rune:
 		shown_rune = rk
+		rune_mat = main.rune_overlay(rk)
+		if rune_mat:
+			rune_mat = rune_mat.duplicate()
 		for t in tools + view_tools:
-			t.material_overlay = main.rune_overlay(rk)
+			t.material_overlay = rune_mat
+	if rune_mat:  # Update 91: Runen laden sich beim Hacken auf und klingen langsam ab
+		rune_lad = move_toward(rune_lad, 1.0 if chopping else 0.0, delta * (2.5 if chopping else 0.6))
+		rune_mat.set_shader_parameter("ladung", rune_lad)
 	var wl: int = main.weapon_level - 1
 	if wl != shown_weapon:
 		shown_weapon = wl
@@ -807,6 +815,8 @@ func _local_move(delta: float) -> void:
 	speed *= 1.0 + 0.04 * main.u("laufen") + 0.03 * main.ps(peer_id, "tempo") + 0.01 * main.role_lvl(peer_id, "traeger")
 	if main.tiere:
 		speed *= main.tiere.speed_mult(player_name)  # Update 62: Kapi-Begleiter
+	if main.welt3 and is_local():
+		speed *= main.welt3.speed_mult()  # Update 91: Schlamm bremst
 	velocity.x = dir.x * speed + push.x
 	velocity.z = dir.z * speed + push.z
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
