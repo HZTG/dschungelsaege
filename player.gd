@@ -891,6 +891,8 @@ func _local_chop(delta: float) -> void:
 	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode and not (main.dorf and main.dorf.modus != "")  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
 	if main.wz2 and main.wz2.saegt >= 0:  # Update 86: beim Zwei-Mann-Saegen zaehlt Linksklick fuer den Takt
 		chopping = false
+	if main.handwerk and main.handwerk.axt_weg(peer_id):  # Update 113: Axt steckt im Baum oder fliegt
+		chopping = false
 	var clicked := Input.is_action_just_pressed("chop") and chopping
 	var hit := _aim(8.0)
 	if stuck and (hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("tree_index")):

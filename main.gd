@@ -301,6 +301,9 @@ var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyr
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
 var kurs: Node  # Update 110: kurs.gd (Holz-Kurs-Tafel, Tagesangebot, Ausrufer)
 var affen: Node  # Update 110: affen.gd (Affen-Stand: Lärm-Topf, Spritze, Köder; witzige Treffer)
+var koehlerei: Node  # Update 113: koehlerei.gd (Meiler, Lehmofen, Glut-Esse)
+var zunft: Node  # Update 113: zunft.gd (Rollen-Karriere, Abzeichen, Zunft-Tafel)
+var handwerk: Node  # Update 113: handwerk.gd (Axt zurückrufen, Riesenbäume, Kettensägen-Pflege, Handgriffe)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -749,7 +752,7 @@ func tool_name() -> String:
 
 
 func tool_dmg() -> float:
-	return 10.0 * pow(1.24, tool_level) * (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0))) * (1.0 + 0.08 * zw_lvl("wetz")) * (1.15 if prog.get("excal", false) else 1.0) * (werkbank2.dmg_mult() if werkbank2 else 1.0)
+	return 10.0 * pow(1.24, tool_level) * (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0))) * (1.0 + 0.08 * zw_lvl("wetz")) * (1.15 if prog.get("excal", false) else 1.0) * (werkbank2.dmg_mult() if werkbank2 else 1.0) * (koehlerei.dmg_mult() if koehlerei else 1.0)
 
 
 func tool_cd() -> float:
@@ -1149,6 +1152,12 @@ func _build_world() -> void:
 	affen.name = "AffenLogik"
 	affen.main = self
 	add_child(affen)
+	for d113 in [["koehlerei", "res://koehlerei.gd"], ["zunft", "res://zunft.gd"], ["handwerk", "res://handwerk.gd"]]:  # Update 113
+		var n113: Node = load(d113[1]).new()
+		n113.name = str(d113[0]).capitalize()
+		n113.main = self
+		add_child(n113)
+		set(d113[0], n113)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1258,6 +1267,8 @@ func _build_world() -> void:
 	holzhof.bauen()
 	kurs.bauen()  # Update 110
 	affen.bauen()
+	koehlerei.bauen()  # Update 113
+	zunft.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -2256,6 +2267,8 @@ func req_chop_special(id: int, crit: bool) -> void:
 	last_hit[sender] = now
 	s.last = now
 	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * feste.dmg_mult(sender) * dorf.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
+	if handwerk:
+		dmg *= handwerk.riese_mult(id, str(s.type), sender, now)  # Update 113: Riesenbäume allein langsam, zu zweit 3x
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "mega":
 		finale.on_mega_hit(sender)  # Update 61
@@ -4803,6 +4816,14 @@ func _update_goal() -> void:
 			"Tipp: Am Affen-Stand neben der Schmiede gibt es Lärm-Topf, Bambus-Spritze und Bananen-Köder. Taste N nimmt sie in die Hand, Rechtsklick benutzt sie.",
 			"Tipp: Ein Bananen-Köder lockt die Affen weg vom Holz. Wer gerade Holz geklaut hat, lässt es für die Bananen fallen!",
 			"Tipp: Die Holz-Kurs-Tafel vor dem Holzhof zeigt, welche Holzsorte gerade viel bringt. Das Tagesangebot gibt jeden Morgen +25 % auf eine Sorte.",
+			"Tipp: Auf dem Köhlerplatz bei der Schmiede: Holz im Meiler aufschichten, mit Erde abdecken, warten. Bläulicher Rauch heißt: Holzkohle fertig!",
+			"Tipp: Der Lehmofen brennt Kohle schneller. Lehm stechen gibt Ziegel, und Ziegel bauen den Ofen aus.",
+			"Tipp: 3 Holzkohle in die Glut-Esse: 10 Minuten gehärtete Klingen, +15 % Schaden fürs ganze Team.",
+			"Tipp: Riesenbäume (Boss, Mega-Baum) fällt man nicht allein. Zu zweit hackt ihr dreimal so schnell!",
+			"Tipp: [X] wirft die Axt, sie bleibt im Stamm stecken. Nochmal [X]: sie fliegt zurück und trifft unterwegs noch mehr Bäume!",
+			"Tipp: Die Zwei-Mann-Säge zieht man abwechselnd: einer zieht, dann der andere. Zu zweit viel schneller als allein.",
+			"Tipp: Die Kettensäge wird stumpf und durstig. Wenn sie langsamer wird: [E] Kette schärfen, Öl rein, Sprit aus Harz oder Holzkohle.",
+			"Tipp: Rollen sind eine Karriere: Lehrling, Geselle, Meister, Altmeister, Legende. An der Zunft-Tafel stehen deine Tagesaufgaben.",
 			"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
 			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
 			"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
@@ -4944,6 +4965,9 @@ func _interact_target() -> Array:
 	h2 = affen.target(local_player.global_position) if affen else []  # Update 110: Affen-Stand
 	if not h2.is_empty():
 		return h2
+	h2 = koehlerei.target(local_player.global_position) if koehlerei else []  # Update 113: Köhlerei
+	if not h2.is_empty():
+		return h2
 	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
 	if not h2.is_empty():
 		return h2
@@ -5058,6 +5082,9 @@ func _interact_target() -> Array:
 	if not it.is_empty():
 		return it
 	it = leben.target(pp) if leben else []
+	if not it.is_empty():
+		return it
+	it = handwerk.target(pp) if handwerk else []  # Update 113: Kettensäge pflegen (nur wenn nötig)
 	if not it.is_empty():
 		return it
 	it = holz2.ritz_target(local_player.global_position) if holz2 else []  # Update 92: Namen ritzen (ganz zuletzt)
@@ -5175,6 +5202,10 @@ func _interact_prompt() -> String:
 			return holzhof.prompt(t)
 		"affen":
 			return affen.prompt(t)
+		"koehl":
+			return koehlerei.prompt(t)
+		"hw4":
+			return handwerk.prompt(t)
 		"meinbaum":
 			return meinbaum.prompt(t)
 		"hwt":
@@ -5296,6 +5327,10 @@ func _interact() -> void:
 			holzhof.use(t)
 		"affen":
 			affen.use(t)
+		"koehl":
+			koehlerei.use(t)
+		"hw4":
+			handwerk.use(t)
 		"meinbaum":
 			meinbaum.use(t)
 		"hwt":
@@ -5773,6 +5808,8 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 		return
 	last_hit[sender] = now
 	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * feste.dmg_mult(sender) * dorf.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
+	if handwerk:
+		dmg *= handwerk.saege_mult(sender)  # Update 113: stumpfe Kette, kein Öl, kein Sprit = langsamer
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
@@ -9643,6 +9680,8 @@ func _selftest() -> void:
 		if affen and kurs:  # Update 110: Affen-Sachen (Kauf, Topf, Spritze, Köder, Treffer) und Holz-Kurs (Tagesangebot, ruhige Preise)
 			fails.append_array(affen.selbsttest())
 			fails.append_array(kurs.selbsttest())
+		if handwerk:  # Update 113: Köhlerei, Riesenbäume, Kettensäge, Axt zurückrufen, Zunft, Zwei-Mann-Säge
+			await handwerk.selftest(fails)
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -11813,6 +11852,8 @@ func _shot() -> void:
 	for a in args:
 		if a.begins_with("--wait="):  # Update 90: Kontrollbild erst nach S Sekunden
 			await get_tree().create_timer(float(a.split("=")[1])).timeout
+	if handwerk:
+		await handwerk.shot(args)  # Update 113: --u113 Kontrollbilder, --u113check
 	for po in shot_posen:  # Update 99b: mehrere Kontrollbilder in einem Lauf (die Welt lädt nur einmal)
 		await (po[1] as Callable).call()
 		await get_tree().create_timer(1.2).timeout
@@ -17934,6 +17975,7 @@ const ROLES := [
 	["faeller", "Fäller", "für jeden gefällten Baum", "+1 % Schaden", "tool2"],
 	["traeger", "Träger", "für jeden verkauften Stamm", "+1 % schneller laufen", "st_rucksack"],
 	["angler", "Angler", "für jeden Fang", "+3 % Geld beim Angeln", "item_fisch"],
+	["koehler", "Köhler", "für jede Holzkohle", "+1 Kohle je 5 Stufen", "item_kohle"],  # Update 113
 ]
 const ROLE_MAX := 25
 const HW_LVL_MAX := 20
@@ -17985,6 +18027,8 @@ func _role_xp(peer: int, k: String, amount: float) -> void:
 		sync_prog.rpc(prog)
 	else:
 		role_sync_acc = maxf(role_sync_acc, 0.01)  # spaeter gesammelt abgleichen
+	if zunft:
+		zunft.rolle_tat(peer, k, amount)  # Update 113: Karriere-Stufen und Tagesaufgaben
 
 
 ## Hauptrolle = hoechste Stufe, wird als Titel gezeigt
@@ -18284,7 +18328,7 @@ func _fill_rollen() -> void:
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		r.add_child(info)
-		_lbl(info, 20, INK).text = "%s  Stufe %d / %d" % [d[1], lv, ROLE_MAX]
+		_lbl(info, 20, INK).text = "%s  Stufe %d / %d" % [d[1], lv, ROLE_MAX] + ("   %s" % zunft.stufe_name(lv) if zunft and lv > 0 else "")  # Update 113
 		_lbl(info, 15, INK).text = "XP %s.  Jetzt: %s" % [d[2], str(d[3]).replace("+1 %", "+%d %%" % lv).replace("+3 %", "+%d %%" % (3 * lv))]
 		var bar := ProgressBar.new()
 		bar.max_value = maxf(1.0, float(nx[1]))
@@ -18626,6 +18670,9 @@ func _build_amboss() -> void:
 
 # --- Axt werfen [X]: Werkzeug fliegt drehend zum Baum und kommt zurueck
 func _throw_input() -> void:
+	if handwerk:  # Update 113: Axt bleibt stecken, nochmal [X] ruft sie zurück
+		handwerk.wurf_taste()
+		return
 	if unlocked_zone < THROW_ZONE:
 		notify_local("Axt werfen geht ab Zone %d." % THROW_ZONE)
 		return
