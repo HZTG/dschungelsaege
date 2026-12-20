@@ -301,6 +301,7 @@ var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyr
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
 var kurs: Node  # Update 110: kurs.gd (Holz-Kurs-Tafel, Tagesangebot, Ausrufer)
 var affen: Node  # Update 110: affen.gd (Affen-Stand: Lärm-Topf, Spritze, Köder; witzige Treffer)
+var funktionen: Node  # Update 125: funktionen.gd (Museum, Taverne & Dorf, Gärtnerei & Baumhaus, Kapi-Stall, Foto-Kamera)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -632,7 +633,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("build"):
 		toggle_build()
 	elif event.is_action_pressed("photo"):
-		take_photo()
+		if funktionen:  # Update 125: Foto-Kamera ([P] hoch, [P] auslösen)
+			funktionen.fotos.taste()
+		else:
+			take_photo()
 	elif fish_state != "" and event.is_action_pressed("chop"):
 		fish_pull()
 		get_viewport().set_input_as_handled()
@@ -1149,6 +1153,10 @@ func _build_world() -> void:
 	affen.name = "AffenLogik"
 	affen.main = self
 	add_child(affen)
+	funktionen = preload("res://funktionen.gd").new()  # Update 125
+	funktionen.name = "FunktionenLogik"
+	funktionen.main = self
+	add_child(funktionen)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1258,6 +1266,7 @@ func _build_world() -> void:
 	holzhof.bauen()
 	kurs.bauen()  # Update 110
 	affen.bauen()
+	funktionen.bauen()  # Update 125
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -4802,6 +4811,13 @@ func _update_goal() -> void:
 			"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
 			"Tipp: Am Affen-Stand neben der Schmiede gibt es Lärm-Topf, Bambus-Spritze und Bananen-Köder. Taste N nimmt sie in die Hand, Rechtsklick benutzt sie.",
 			"Tipp: Ein Bananen-Köder lockt die Affen weg vom Holz. Wer gerade Holz geklaut hat, lässt es für die Bananen fallen!",
+			"Tipp: Im Museum stellt der Kurator eure Fundstücke aus (Fossilien, Bernstein, Gummi-Ente ...). Jede volle Sammlung gibt +5 % Geld fürs Team.",
+			"Tipp: In der Taverne gibt es Getränke, die lange halten: Kokos-Punsch (Schaden), Bananen-Limo (Tempo). Abends ist es voll und es gibt das Wirts-Spezial.",
+			"Tipp: Die Gäste in der Taverne haben kleine Dorf-Aufträge. Erledigt gibt es Geld und Ruf, und mit Ruf halten die Getränke länger.",
+			"Tipp: In der Gärtnerei [E] pflanzen, gießen und ernten. Gegossen wächst es schneller und gibt eine Frucht mehr.",
+			"Tipp: Im Baumhaus neben der Gärtnerei gibt es ein Fernrohr und eine Hängematte: ausruhen gibt +10 % Schaden für 12 Minuten.",
+			"Tipp: Im Kapi-Stall kaufst du dein Reittier Kapi. Mit einer Banane am Trog wird es satt und läuft schneller. Den Stall kann man 4 Stufen ausbauen.",
+			"Tipp: [P] nimmt die Foto-Kamera hoch, nochmal [P] macht das Foto. Es hängt dann an der Foto-Wand neben der Taverne.",
 			"Tipp: Die Holz-Kurs-Tafel vor dem Holzhof zeigt, welche Holzsorte gerade viel bringt. Das Tagesangebot gibt jeden Morgen +25 % auf eine Sorte.",
 			"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
 			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
@@ -4942,6 +4958,9 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = affen.target(local_player.global_position) if affen else []  # Update 110: Affen-Stand
+	if not h2.is_empty():
+		return h2
+	h2 = funktionen.target(local_player.global_position) if funktionen else []  # Update 125: Museum, Taverne, Garten, Kapi-Stall, Foto-Wand
 	if not h2.is_empty():
 		return h2
 	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
@@ -5175,6 +5194,8 @@ func _interact_prompt() -> String:
 			return holzhof.prompt(t)
 		"affen":
 			return affen.prompt(t)
+		"fk":
+			return funktionen.prompt(t)
 		"meinbaum":
 			return meinbaum.prompt(t)
 		"hwt":
@@ -5296,6 +5317,8 @@ func _interact() -> void:
 			holzhof.use(t)
 		"affen":
 			affen.use(t)
+		"fk":
+			funktionen.use(t)
 		"meinbaum":
 			meinbaum.use(t)
 		"hwt":
@@ -7243,7 +7266,7 @@ var ghost_mats := []
 
 
 func base_bonus() -> float:
-	return BASE_LEVELS[base_level - 1].bonus + trophies.size() * 0.05 + (0.05 if _has_piece(TAVERNE_T) else 0.0)
+	return BASE_LEVELS[base_level - 1].bonus + trophies.size() * 0.05 + (0.05 if _has_piece(TAVERNE_T) else 0.0) + (funktionen.bonus() if funktionen else 0.0)  # Update 125: Museum
 
 
 func _piece_body(n: Node3D, size: Vector3, pos: Vector3, c: Color, collide: bool) -> Node3D:
@@ -9643,6 +9666,8 @@ func _selftest() -> void:
 		if affen and kurs:  # Update 110: Affen-Sachen (Kauf, Topf, Spritze, Köder, Treffer) und Holz-Kurs (Tagesangebot, ruhige Preise)
 			fails.append_array(affen.selbsttest())
 			fails.append_array(kurs.selbsttest())
+		if funktionen:  # Update 125: Museum, Taverne & Dorf-Aufträge, Gärtnerei, Kapi-Stall, Foto-Wand
+			fails.append_array(funktionen.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -10551,6 +10576,10 @@ func _shot() -> void:
 			await get_tree().create_timer(0.8).timeout])
 	if "--u110" in args and local_player and affen and kurs:  # Update 110: Kontrollbilder Affen-Stand, Lärm-Topf, Spritze, Köder, Treffer, Kurs-Tafel
 		affen.posen()
+	if "--u125" in args and local_player and funktionen:  # Update 125: Kontrollbilder Museum, Taverne, Garten, Baumhaus, Kapi-Stall, Fotos
+		funktionen.posen()
+	if "--u125check" in args and funktionen:
+		await funktionen.check()
 	if "--u110check" in args and affen:
 		await affen.check()
 	if "--u105check" in args and holzhof:

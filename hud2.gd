@@ -260,14 +260,14 @@ func _buffs_draw() -> void:
 		var c := Vector2(x, 18)
 		buffs.draw_circle(c, 16.0, Color(0, 0, 0, 0.55))
 		buffs.draw_arc(c, 15.0, -PI / 2, -PI / 2 + TAU * float(e[1]), 32, GOLD, 3.0, true)
-		var tex: Texture2D = m.icon_tex(str(BUFF_ICON.get(e[0], "")))
+		var tex: Texture2D = m.icon_tex(str(BUFF_ICON.get(e[0], m.funktionen.buff_icon(e[0]) if m.funktionen else "")))
 		if tex:
 			buffs.draw_texture_rect(tex, Rect2(c - Vector2(11, 11), Vector2(22, 22)), false)
 		else:
-			var nm: String = str(BUFF_NAME.get(e[0], e[0]))
+			var nm: String = str(BUFF_NAME.get(e[0], m.funktionen.buff_name(e[0]) if m.funktionen else e[0]))
 			buffs.draw_string(m.font_bold, c + Vector2(-6, 6), nm.left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 		if int(buff_neu.get(e[0], 0)) > now:
-			neu = str(BUFF_NAME.get(e[0], e[0]))
+			neu = str(BUFF_NAME.get(e[0], m.funktionen.buff_name(e[0]) if m.funktionen else e[0]))
 		x += 38.0
 	if neu != "":
 		buffs.draw_string(m.font_bold, Vector2(x, 24), neu + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
