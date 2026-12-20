@@ -4,7 +4,7 @@ extends Node
 ## - "Antreiber" und "Nachtwache" sind raus (alte Spielstände: Geld zurück, migrieren()), dafür das kleine Upgrade "Gute Laune".
 ## - Nachtschicht: höchstens 2 Helfer arbeiten nachts (und offline) am Werkplatz weiter, morgens hängt ein Zettel
 ##   ("Morgenpost") an der Tafel der Helfer-Schule mit dem, was nachts geschafft wurde.
-## - Namen über Helfern, Bewerbern und Glocke nur beim Hinschauen oder mit [N]; die Laune steht im Gesicht (art/helfer.py).
+## - Namen über Helfern, Bewerbern und Glocke nur beim Hinschauen oder mit [Alt]; die Laune steht im Gesicht (art/helfer.py).
 ## - Helfer-Werkplatz im Camp: Sägebock, Bogensäge, Bretter-Stapel. Camp-Helfer sägen dort, tragen Bretter und stapeln sie.
 ## Daten: prog.hw[i].nacht (bool), prog.nacht_log {bretter, geld}, prog.mpost {text, neu}, prog.h2_v (Migration).
 ## Zustände der Helfer (workers[k].state): 10 zum Sägebock, 11 sägen, 12 Brett tragen, 13 Brett stapeln.
@@ -182,7 +182,7 @@ func _schaut(pos: Vector3, reich: float, dot := 0.96) -> bool:
 	return (-lp.cam.global_transform.basis.z).dot((pos - co).normalized()) > dot
 
 
-## Schild zeigen? Hinschauen (bis 10 m) oder [N] halten (bis 35 m)
+## Schild zeigen? Hinschauen (bis 10 m) oder [Alt] halten (bis 35 m)
 func zeig(pos: Vector3) -> bool:
 	if namen_taste and main.local_player and main.local_player.global_position.distance_to(pos) < 35.0:
 		return true
