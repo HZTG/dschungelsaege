@@ -9,6 +9,7 @@ uniform float scale = 0.35;
 uniform vec4 tint : source_color = vec4(1.0);
 uniform float wind = 1.0;       // 0 = windstill, >1 = Sturm
 uniform bool mob_fade = false;
+uniform bool bluete = true;   // Nadelbaeume (Kegel-Kronen) bluehen nicht
 
 varying vec3 wpos;
 varying vec3 wnrm;
@@ -53,7 +54,7 @@ void fragment() {
 	// Bluetenbaeume (pink/weiss) und Fruchtbaeume (orange), nur ein Teil der Kronen
 	vec3 cell = floor(wpos * 5.0);
 	float h = hash(cell.xz + cell.y * 17.0);
-	if (seed > 0.9 && h > 0.9 && wnrm.y > -0.2) {
+	if (bluete && seed > 0.9 && h > 0.9 && wnrm.y > -0.2) {
 		col = mix(vec3(1.0, 0.62, 0.78), vec3(1.0, 0.95, 0.95), step(0.96, h));
 	} else if (seed < 0.06 && h > 0.95 && wnrm.y > -0.4) {
 		col = vec3(1.0, 0.55, 0.15);

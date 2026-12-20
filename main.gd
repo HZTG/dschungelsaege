@@ -280,6 +280,7 @@ var fireflies: CPUParticles3D
 var leben: Node3D  # Update 51: leben.gd (Schmetterlinge, Sprungpilze, Easter Eggs)
 var halle: Node3D  # Update 55: halle.gd (Gluecks-Halle)
 var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
+var aexte: Node  # Update 60: aexte.gd (Axt-Sammlung, Schmieden im Takt, Axt-Wand)
 var werkstatt: Node3D  # Update 59: werkstatt.gd (freies Bauen, Haengematte, Zelt, Puzzle-Truhen)
 var seele: Node  # Update 56: ui_seele.gd (Ranken, Gluehwuermchen, wackelnde Knoepfe)
 var sloth: Node3D
@@ -327,6 +328,7 @@ var bark_mat: StandardMaterial3D
 var vc_mat: StandardMaterial3D
 var leaf_mat: StandardMaterial3D
 var wind_now := 1.0
+var leaf_cone: ShaderMaterial  # wie leaf_shader, ohne Blueten (Nadelbaeume)
 var leaf_shader: ShaderMaterial  # Update 57: Kronen im Wind (shaders/laub.gdshader); leaf_mat bleibt fuer fallende Kronen
 var trunk_mesh: Mesh
 var ball_mesh: Mesh
@@ -920,6 +922,10 @@ func _build_world() -> void:
 	halle.name = "Halle"
 	halle.main = self
 	add_child(halle)
+	aexte = preload("res://aexte.gd").new()
+	aexte.name = "Aexte"
+	aexte.main = self
+	add_child(aexte)
 	werkstatt = preload("res://werkstatt.gd").new()
 	werkstatt.name = "Werkstatt"
 	werkstatt.main = self
@@ -1330,6 +1336,8 @@ func _build_trees() -> void:
 	leaf_shader.set_shader_parameter("tex", load("res://textures/laub.png"))
 	leaf_shader.set_shader_parameter("scale", 0.35)
 	leaf_shader.set_shader_parameter("mob_fade", mobile)
+	leaf_cone = leaf_shader.duplicate()
+	leaf_cone.set_shader_parameter("bluete", false)
 	bark_shader = ShaderMaterial.new()  # v21: Rinde je Holzart, Jahresringe, Kerben (shaders/rinde.gdshader)
 	bark_shader.shader = load("res://shaders/rinde.gdshader")
 	bark_shader.set_shader_parameter("mob_fade", mobile)
@@ -1515,7 +1523,7 @@ func _build_chunk(key: Vector2i) -> void:
 	for mm in mms:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = bark_shader if mm == mms[0] else leaf_shader
+		mmi.material_override = bark_shader if mm == mms[0] else (leaf_cone if mm == mms[2] else leaf_shader)
 		mmi.visibility_range_end = vis_r
 		mmi.visibility_range_end_margin = 15.0
 		add_child(mmi)
@@ -1911,7 +1919,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "mega" and s.hp > 0.0 and _mega_phase(s.hp) > _mega_phase(s.hp + dmg):  # Update 43: Mega-Baum in Phasen
 		var mph := _mega_phase(s.hp)
@@ -1937,6 +1945,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 	var z: int = maxi(s.zone, 1)
 	var who: String = p.player_name
 	fell_special.rpc(id, dir)
+	aexte.on_special(s.type, sender)  # Update 60: Sammler-Aexte
 	match s.type:
 		"mega":
 			money += 5000000.0 * zone_value(MAX_ZONE)
@@ -3871,6 +3880,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "puzzle":
 		werkstatt.fill()
 		return
+	if overlay_kind == "aexte":
+		aexte.fill()
+		return
 	if overlay_kind == "tagebuch":
 		var tr := _row(overlay_body)
 		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
@@ -3955,6 +3967,11 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 			sl.text = "Schleifstein\n+25 %% Schaden für 5 Minuten%s" % ("  (noch scharf!)" if has_buff("scharf") else "")
 			sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_btn(sr, "Schärfen\n%s" % fmt(sharpen_cost()), money >= sharpen_cost(), func(): req_sharpen.rpc_id(1))
+			var ar := _row(_card(overlay_body))  # Update 60
+			var al := _lbl(ar, 17, Color(0.3, 0.18, 0.08))
+			al.text = "Axt-Sammlung: %d von %d Aexten\nSelbst schmieden im Takt, in die Hand nehmen, gravieren" % [aexte.owned().size(), aexte.SAMMEL.size()]
+			al.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			_btn(ar, "Öffnen", true, func(): open_overlay("aexte"))
 			_fill_runen()
 			for i in WEAPONS.size():
 				var w: Dictionary = WEAPONS[i]
@@ -4235,7 +4252,9 @@ func _update_goal() -> void:
 			"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!",
 			"Tipp: Mit [B] bauen: zeig auf eine Plattform oder Wand, dann baust du oben drauf weiter. Treppen und Leitern führen hoch.",
 			"Tipp: Bau dir ein Zelt und drück [E]: dann ist es DEIN Zelt. Hängematte und Nickerchen geben mehr Schaden.",
-			"Psst... an jeder geheimen Lichtung steht eine Puzzle-Truhe mit Runen-Rädern. Drin: Geld, ein Juwel und Harz!"]
+			"Psst... an jeder geheimen Lichtung steht eine Puzzle-Truhe mit Runen-Rädern. Drin: Geld, ein Juwel und Harz!",
+			"Tipp: In der Schmiede gibt es die Axt-Sammlung: 20 Äxte zum Schmieden und Finden. Jede Axt an der Wand gibt dem Team +1 % Schaden!",
+			"Tipp: Schmieden im Takt: Triff das grüne Feld genau, dann wird die Axt Meisterhaft. Boss-Bäume lassen manchmal seltene Äxte fallen."]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -4932,7 +4951,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
@@ -5436,7 +5455,7 @@ func req_sell() -> void:
 	var raw := 0.0
 	for l in carry_list.get(sender, []):
 		raw += float(l[1]) * market_f(int(l[0]))
-	var earned: float = raw * mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler"))
+	var earned: float = raw * mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender)
 	money += earned
 	_record("verkauf", earned, sender)
 	for l in carry_list.get(sender, []):  # Marktsaettigung wie im Plort-Markt: viel von einer Sorte drueckt den Preis
@@ -6237,6 +6256,7 @@ const PIECES := [
 	{"name": "Windspiel", "cost": 0, "geld": 7000.0, "lvl": 1, "r": 0.6, "m": "Windspiel", "f": "werkstatt", "info": "Deko-Shop: klingt im Wind"},
 	{"name": "Staffelei", "cost": 0, "geld": 15000.0, "lvl": 2, "r": 0.8, "m": "Staffelei", "f": "werkstatt", "info": "Deko-Shop"},
 	{"name": "Totem", "cost": 0, "geld": 40000.0, "lvl": 2, "r": 0.6, "m": "Totem", "f": "werkstatt", "info": "Deko-Shop"},
+	{"name": "Axt-Wand", "cost": 12, "lvl": 1, "r": 2.4, "m": "AxtWand", "f": "aexte", "info": "Zeigt eure Axt-Sammlung. [E] oeffnen"},
 ]
 const WERK_T := 37  # erstes Bauteil aus werkstatt.glb
 const CAMP2_T := 27  # erstes Bauteil aus camp2.glb
@@ -7605,6 +7625,7 @@ func req_prestige() -> void:
 	_clear_koenig()
 	_clear_floss()
 	_clear_mine()
+	aexte.on_season()  # Update 60: legendaere Ur-Axt
 	for id in specials.keys():
 		if id != 0:
 			remove_special.rpc(id)
@@ -8760,6 +8781,24 @@ func _selftest() -> void:
 			wf.append("puzzle")
 		if not wf.is_empty():
 			fails.append("werkstatt %s" % str(wf))
+		# Update 60: Axt-Sammlung
+		var af := []
+		_give(1, "harz", 6)
+		var na: int = aexte.owned().size()
+		aexte.req_schmied(0, 0.9)
+		if aexte.quality(0) != 1.4 or aexte.owned().size() < na:
+			af.append("schmied %s" % str(aexte.owned()))
+		aexte.req_equip(0)
+		if aexte.eq_of(_pname(1)) != 0 or aexte.dmg_mult(1) < 1.07:
+			af.append("equip %.3f" % aexte.dmg_mult(1))
+		aexte.on_special("ent", 1)
+		if not aexte.has(aexte._find("ent")):
+			af.append("ent")
+		aexte.req_schmied(4, 1.0)  # ohne Obsidian: darf nicht klappen
+		if aexte.has(4):
+			af.append("ohne-material")
+		if not af.is_empty():
+			fails.append("aexte %s" % str(af))
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -8908,6 +8947,13 @@ func _shot() -> void:
 			halle.slot_msg = "3x Melone! x12  +3.000"
 			halle.slot_res = [2, 2, 2]
 			open_overlay("halle")
+	if "--u60" in args and local_player:  # Update 60: Kontrollbild Axt-Sammlung
+		prog["aexte"] = {"0": 1.4, "2": 1.2, "3": 1.0, "4": 1.0, "7": 1.2, "9": 1.0, "12": 1.0, "17": 1.0, "19": 1.0}
+		prog["axt_eq"] = {local_player.player_name: 19}
+		prog["axt_grav"] = {"19": "Fuer Oma"}
+		var wc := lichtung_pos(2)
+		add_piece(600, PIECES.size() - 1, wc, 0.0)
+		aexte.refresh_walls()
 	for ar in args:  # Update 56: Kontrollbild beliebiges Fenster (--open=name)
 		if ar.begins_with("--open=") and local_player:
 			money = maxf(money, 25000.0)
@@ -9916,6 +9962,10 @@ func sync_prog(d: Dictionary) -> void:
 	if werkstatt:
 		werkstatt.zelt_visuals()
 		werkstatt._puz_visual()
+	if aexte:
+		aexte.refresh_walls()
+	if overlay_kind == "aexte" and aexte.forge_id < 0:
+		_fill_overlay()
 	_geheim_visual()
 	_wappen_visual()
 	if overlay_kind == "inventar":
@@ -10266,6 +10316,7 @@ func _event_visuals() -> void:
 		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0)
 		wind_now = move_toward(wind_now, wt, get_process_delta_time() * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
+		leaf_cone.set_shader_parameter("wind", wind_now)
 	if world_event == "regen":
 		sun.light_energy *= 0.6
 	if world_event == "gewitter":
@@ -13211,7 +13262,7 @@ func _build_bar_tick() -> void:
 		var ic := icon_tex("pc_" + str(PIECES[t].get("m", "")).to_lower()) if PIECES[t].has("m") and PIECES[t].get("f", "") == "" else null
 		if PIECES[t].get("f", "") == "moebel":
 			ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
-		if PIECES[t].get("f", "") == "werkstatt":
+		if PIECES[t].get("f", "") in ["werkstatt", "aexte"]:
 			ic = icon_tex("wk_" + str(PIECES[t].m).to_lower())
 		if ic:
 			var tr := TextureRect.new()
@@ -17473,6 +17524,7 @@ func _jz_tick(delta: float) -> void:
 		jz_shown = jz
 		leaf_mat.albedo_color = JZ_TINT[jz]
 		leaf_shader.set_shader_parameter("tint", JZ_TINT[jz])
+		leaf_cone.set_shader_parameter("tint", JZ_TINT[jz])
 	if not in_game or local_player == null or DisplayServer.get_name() == "headless":
 		return
 	if world_event != last_event_seen:  # nach dem Gewitter kommt der Regenbogen

@@ -52,6 +52,9 @@ var swing := 0.0
 var hammer: MeshInstance3D    # Update 59: Bau-Hammer in der Hand, solange gebaut wird
 var vhammer: MeshInstance3D
 var hammer_t := 0.0           # > 0: Hammerschlag laeuft
+var sammel: MeshInstance3D    # Update 60: Sammler-Axt in der Hand (Axt-Sammlung)
+var vsammel: MeshInstance3D
+var shown_sammel := -2
 var walk_t := 0.0
 var squash_t := 0.0
 const MOB_PITCH := -1.1   # Handy: Kamera schraeg von oben
@@ -175,6 +178,9 @@ func _ready() -> void:
 	hammer.mesh = main.glb_mesh("res://models/werkstatt.glb", "Hammer")
 	hammer.visible = false
 	tool_pivot.add_child(hammer)
+	sammel = MeshInstance3D.new()
+	sammel.visible = false
+	tool_pivot.add_child(sammel)
 	weapon_pivot = Node3D.new()  # beste Waffe in der linken Hand
 	weapon_pivot.position = Vector3(0, -0.45, 0)
 	weapon_pivot.rotation.x = -PI / 2
@@ -283,6 +289,9 @@ func _ready() -> void:
 		vhammer.mesh = main.glb_mesh("res://models/werkstatt.glb", "Hammer")
 		vhammer.visible = false
 		vtool.add_child(vhammer)
+		vsammel = MeshInstance3D.new()
+		vsammel.visible = false
+		vtool.add_child(vsammel)
 		view_pivot.visible = false
 
 
@@ -476,18 +485,32 @@ func _update_visuals(delta: float) -> void:
 	if tier != shown_tier:
 		shown_tier = tier
 		for i in tools.size():
-			tools[i].visible = i == tier and not hammer.visible
+			tools[i].visible = i == tier and not hammer.visible and shown_sammel < 0
 			if view_tools.size() > i:
-				view_tools[i].visible = i == tier and not hammer.visible
+				view_tools[i].visible = tools[i].visible
 	var bm: bool = is_local() and main.build_mode
+	var sid: int = main.aexte.eq_of(player_name) if main.aexte else -1
+	if sid != shown_sammel or (sid >= 0 and sammel.visible == bm):
+		shown_sammel = sid
+		if sid >= 0:
+			sammel.mesh = main.aexte.mesh(sid)
+			if vsammel:
+				vsammel.mesh = sammel.mesh
+		sammel.visible = sid >= 0 and not bm
+		if vsammel:
+			vsammel.visible = sammel.visible
+		for i in tools.size():
+			tools[i].visible = i == tier and not bm and sid < 0
+			if view_tools.size() > i:
+				view_tools[i].visible = tools[i].visible
 	if hammer.visible != bm:
 		hammer.visible = bm
 		if vhammer:
 			vhammer.visible = bm
 		for i in tools.size():
-			tools[i].visible = not bm and i == tier
+			tools[i].visible = not bm and i == tier and shown_sammel < 0
 			if view_tools.size() > i:
-				view_tools[i].visible = not bm and i == tier
+				view_tools[i].visible = tools[i].visible
 	hammer_t = maxf(0.0, hammer_t - delta)
 	var rk: String = main.rune_glow()  # Update 36: verzaubertes Werkzeug leuchtet
 	if rk != shown_rune:

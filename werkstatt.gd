@@ -7,7 +7,7 @@ extends Node3D
 var main: Node
 var headless := false
 const GLB := "res://models/werkstatt.glb"
-enum { TREPPE, STEG, PLATTFORM, LATERNE, MATTE, ZELT, KELLER, FASS, KISTE, LEITER, ZWERG, FLAMINGO, TEPPICH, AMPEL, WINDSPIEL, STAFFELEI, TOTEM }
+enum { TREPPE, STEG, PLATTFORM, LATERNE, MATTE, ZELT, KELLER, FASS, KISTE, LEITER, ZWERG, FLAMINGO, TEPPICH, AMPEL, WINDSPIEL, STAFFELEI, TOTEM, AXTWAND }
 const REST := {"ausgeruht": [180.0, 1.10], "nickerchen": [360.0, 1.15]}  # Buff: [Sekunden, Schaden]
 const PUZ_ZONES := [2, 3, 4, 5, 6, 7, 8, 9]  # eine Puzzle-Truhe an jeder geheimen Lichtung
 const SYMBOLE := ["Sonne", "Mond", "Stern", "Blatt"]
@@ -50,6 +50,9 @@ func _ready() -> void:
 func piece(type: int, n: Node3D, mi: MeshInstance3D, collide: bool) -> void:
 	var k: int = type - main.WERK_T
 	var pc: Dictionary = main.PIECES[type]
+	if k == AXTWAND:
+		main.aexte.wall_piece(n, collide)
+		return
 	if k == ZELT:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = Color(0.85, 0.85, 0.85)
@@ -213,6 +216,8 @@ func target(pos: Vector3) -> Array:
 	for id in main.pieces:
 		var pc: Dictionary = main.pieces[id]
 		var k: int = int(pc.type) - main.WERK_T
+		if k == AXTWAND and pp.distance_to(Vector2(pc.pos.x, pc.pos.z)) < 3.2:
+			return ["werk", k, id]
 		if (k == MATTE or k == ZELT) and pp.distance_to(Vector2(pc.pos.x, pc.pos.z)) < 2.4 and absf(pos.y - pc.pos.y) < 2.5:
 			return ["werk", k, id]
 	for z in PUZ_ZONES:
@@ -224,6 +229,8 @@ func target(pos: Vector3) -> Array:
 
 func prompt(t: Array) -> String:
 	match int(t[1]):
+		AXTWAND:
+			return "[E] Axt-Sammlung (%d/%d)" % [main.aexte.owned().size(), main.aexte.SAMMEL.size()]
 		MATTE:
 			return "[E] In die Haengematte legen (+10 % Schaden, 3 min)"
 		ZELT:
@@ -240,6 +247,8 @@ func prompt(t: Array) -> String:
 
 func use(t: Array) -> void:
 	match int(t[1]):
+		AXTWAND:
+			main.open_overlay("aexte")
 		MATTE:
 			req_rest.rpc_id(1, "ausgeruht")
 		ZELT:
@@ -399,6 +408,7 @@ func req_puzzle(z: int, st: Array) -> void:
 	main._give(s, "juwel", 1)
 	main._give(s, "harz", 3)
 	puzzle_fx.rpc(z)
+	main.aexte.on_puzzle(done.size(), s)
 	main._send_team(0, "%s hat eine Puzzle-Truhe geknackt: +%s, 1 Juwel, 3 Harz! (%d/%d Truhen)" % [main._pname(s), main.fmt(geld), done.size(), PUZ_ZONES.size()])
 
 
