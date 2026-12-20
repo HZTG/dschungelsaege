@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 39  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 40  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -256,6 +256,7 @@ var next_special := 1
 var gold_acc := 60.0
 var boss_acc := 240.0
 var juwel_acc := 300.0
+var ent_acc := 600.0
 var flee_acc := 0.0
 var heal_acc := 0.0
 var pings: Array = []
@@ -1434,6 +1435,8 @@ func _special_size(type: String) -> Vector2:
 			return Vector2(3.2, 22.0)
 		"juwel":
 			return Vector2(1.1, 11.0)
+		"ent":
+			return Vector2(2.4, 17.0)
 	return Vector2(5.0, 55.0)
 
 
@@ -1456,6 +1459,10 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		bark = Color(0.25, 0.7, 0.95)
 		leaf = Color(0.6, 0.95, 1.0)
 		name = "JUWELENBAUM  (rennt weg!)"
+	elif type == "ent":
+		bark = Color(0.4, 0.28, 0.17)
+		leaf = Color(0.35, 0.6, 0.22)
+		name = "WALD-ENT  (stampft!)"
 	var n := Node3D.new()
 	n.position = pos
 	add_child(n)
@@ -1464,49 +1471,53 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		n.look_at(face_dir, Vector3.UP)  # Gesicht schaut Richtung Camp
 	var pivot := Node3D.new()
 	n.add_child(pivot)
-	# v17: echte Modelle aus art/spezial.py mit eigener Rinden-Textur je Art
-	var key: String = {"gold": "Gold", "boss": "Boss", "juwel": "Juwel"}.get(type, "Mega")
-	var tex: String = {"gold": "res://textures/rinde_gold.png", "juwel": "res://textures/kristall.png"}.get(type, "res://textures/rinde_boss.png")
-	var tm := _tree_mat(tex, 0.45)
-	tm.albedo_color = bark
-	if type == "gold" or type == "juwel":
-		tm.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
-		tm.metallic = 0.55 if type == "gold" else 0.2
-		tm.roughness = 0.35 if type == "gold" else 0.15
-		tm.emission_enabled = true
-		tm.emission = bark * 0.25
-	var trunk := MeshInstance3D.new()
-	trunk.mesh = glb_mesh("res://models/spezial.glb", key + "Stamm")
-	trunk.material_override = tm
-	pivot.add_child(trunk)
-	var lm := _tree_mat("res://textures/laub.png", 0.3)
-	lm.albedo_color = leaf
-	if type != "boss":
-		lm.emission_enabled = true
-		lm.emission = leaf * 0.18
-	var crown := MeshInstance3D.new()
-	crown.mesh = glb_mesh("res://models/spezial.glb", key + "Krone")
-	crown.material_override = lm
-	pivot.add_child(crown)
-	var gm := StandardMaterial3D.new()  # Glanz-Teile leuchten in ihrer eigenen Farbe
-	gm.vertex_color_use_as_albedo = true
-	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var glanz := MeshInstance3D.new()
-	glanz.mesh = glb_mesh("res://models/spezial.glb", key + "Glanz")
-	glanz.material_override = gm
-	glanz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	pivot.add_child(glanz)
-	if type != "boss":
-		var gl := OmniLight3D.new()
-		gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0)}.get(type, Color(0.7, 0.4, 1.0))
-		gl.light_energy = 2.0
-		gl.omni_range = h * 0.6
-		gl.position = Vector3(0, h * 0.9, 0)
-		pivot.add_child(gl)
+	var ent_parts := {}
+	if type == "ent":  # Update 40: Wald-Ent aus art/ent.py, Teile mit Gelenk zum Laufen
+		ent_parts = _ent_parts(pivot)
+	else:
+		# v17: echte Modelle aus art/spezial.py mit eigener Rinden-Textur je Art
+		var key: String = {"gold": "Gold", "boss": "Boss", "juwel": "Juwel"}.get(type, "Mega")
+		var tex: String = {"gold": "res://textures/rinde_gold.png", "juwel": "res://textures/kristall.png"}.get(type, "res://textures/rinde_boss.png")
+		var tm := _tree_mat(tex, 0.45)
+		tm.albedo_color = bark
+		if type == "gold" or type == "juwel":
+			tm.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
+			tm.metallic = 0.55 if type == "gold" else 0.2
+			tm.roughness = 0.35 if type == "gold" else 0.15
+			tm.emission_enabled = true
+			tm.emission = bark * 0.25
+		var trunk := MeshInstance3D.new()
+		trunk.mesh = glb_mesh("res://models/spezial.glb", key + "Stamm")
+		trunk.material_override = tm
+		pivot.add_child(trunk)
+		var lm := _tree_mat("res://textures/laub.png", 0.3)
+		lm.albedo_color = leaf
+		if type != "boss":
+			lm.emission_enabled = true
+			lm.emission = leaf * 0.18
+		var crown := MeshInstance3D.new()
+		crown.mesh = glb_mesh("res://models/spezial.glb", key + "Krone")
+		crown.material_override = lm
+		pivot.add_child(crown)
+		var gm := StandardMaterial3D.new()  # Glanz-Teile leuchten in ihrer eigenen Farbe
+		gm.vertex_color_use_as_albedo = true
+		gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var glanz := MeshInstance3D.new()
+		glanz.mesh = glb_mesh("res://models/spezial.glb", key + "Glanz")
+		glanz.material_override = gm
+		glanz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pivot.add_child(glanz)
+		if type != "boss":
+			var gl := OmniLight3D.new()
+			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0)}.get(type, Color(0.7, 0.4, 1.0))
+			gl.light_energy = 2.0
+			gl.omni_range = h * 0.6
+			gl.position = Vector3(0, h * 0.9, 0)
+			pivot.add_child(gl)
 	var face := Node3D.new()
 	face.position = Vector3(0, minf(h * 0.4, 9.0), -r * 0.92)
 	pivot.add_child(face)
-	if type != "gold":
+	if type != "gold" and type != "ent":
 		for sd in [-1, 1]:
 			_mesh(_sphere(r * 0.3), Vector3(r * 0.32 * sd, 0, 0), Color.WHITE, face)
 			_mesh(_sphere(r * 0.14), Vector3(r * 0.32 * sd, -r * 0.03, -r * 0.24), Color.BLACK, face)
@@ -1541,13 +1552,13 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		var bm := StandardMaterial3D.new()
 		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		bm.albedo_color = Color(1, 0.85, 0.3, 0.35) if type == "gold" else (Color(0.3, 0.85, 1.0, 0.35) if type == "juwel" else (Color(0.75, 0.4, 1.0, 0.4) if type == "mega" else Color(1, 0.4, 0.3, 0.35)))
+		bm.albedo_color = Color(1, 0.85, 0.3, 0.35) if type == "gold" else (Color(0.3, 0.85, 1.0, 0.35) if type == "juwel" else (Color(0.75, 0.4, 1.0, 0.4) if type == "mega" else (Color(0.45, 1.0, 0.4, 0.35) if type == "ent" else Color(1, 0.4, 0.3, 0.35))))
 		if type == "mega":
 			beam.scale = Vector3(4, 2, 4)
 			beam.position.y = 260.0
 		beam.material_override = bm
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		beam.position.y = 130.0
+		beam.position.y = 130.0 + (h + 2.0 if type == "ent" else 0.0)  # Update 40: nicht mitten durch den Ent
 		n.add_child(beam)
 	if type == "gold" and DisplayServer.get_name() != "headless":  # v30: Goldbaum funkelt
 		var sp := _spark_emitter(Color(1, 0.85, 0.35), 40, 2.2, 0.12)
@@ -1560,7 +1571,8 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		sp.emitting = true
 		n.add_child(sp)
 	specials[id] = {"type": type, "boss": boss, "pos": pos, "max": mx, "hp": hp, "node": n, "pivot": pivot,
-		"face": face, "label": lbl, "name": name, "last": 0, "zone": zone_at(pos), "r": r, "h": h, "color": bark}
+		"face": face, "label": lbl, "name": name, "last": 0, "zone": zone_at(pos), "r": r, "h": h, "color": bark,
+		"parts": ent_parts, "walk": 0.0, "stomp_t": 0.0, "home": pos}
 	_special_label(id)
 
 
@@ -1628,7 +1640,7 @@ func fell_special(id: int, dir: Vector3) -> void:
 		axis = Vector3.RIGHT
 	play_sfx("fall", s.pos, 6.0, 0.6)
 	_shake_near(s.pos, 1.2, 60.0)
-	var huge: bool = s.type in ["boss", "mega"]
+	var huge: bool = s.type in ["boss", "mega", "ent"]
 	if huge and local_player and local_player.global_position.distance_to(s.pos) < 60.0:
 		_slowmo_cam(2.4)
 	var tw := create_tween()
@@ -1656,6 +1668,11 @@ func req_chop_special(id: int, crit: bool) -> void:
 	s.last = now
 	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
+	if s.type == "ent" and s.hp > 0.0 and now - int(s.get("stomp", 0)) > ENT_STOMP_MS:  # Update 40: Ent stampft (tut nicht weh)
+		s.stomp = now
+		ent_stomp.rpc(id)
+		for k in 2:
+			_server_spawn_drop(_around(s.pos, s.r + 3.0), ["kokos", "banane", "melone"][randi() % 3], 0)
 	if s.type == "boss":
 		_stat(sender, "boss", 1)
 		if randf() < 0.04 and BOSSES[s.boss].item in ["banane", "kokos"]:
@@ -1691,6 +1708,17 @@ func req_chop_special(id: int, crit: bool) -> void:
 				_server_spawn_drop(_around(s.pos, s.r + 2.0), BOSSES[s.boss].item, 0)
 			_send_team(0, "%s ist gefallen! Letzter Schlag: %s. Team-Bonus +%s Geld und ganz viel Holz!" % [BOSSES[s.boss].name, who, fmt(bonus)])
 			book_add("boss_%d" % s.boss)
+			prog_event("special", 1.0)
+		"ent":
+			var eb := zone_value(z) * 50.0 * mill_mult()
+			money += eb
+			for k in 18:
+				_server_spawn_drop(_around(s.pos, s.r + 3.0), "holz", zone_value(z) * 3.0, z)
+			for k in 3:
+				_server_spawn_drop(_around(s.pos, s.r + 2.0), "harz", 0)
+			_server_spawn_drop(_around(s.pos, s.r + 2.0), "juwel", 0)
+			_send_team(0, "Der WALD-ENT ist umgefallen! Letzter Schlag: %s. Team-Bonus +%s Geld, Holz und Harz!" % [who, fmt(eb)])
+			book_add("ent")
 			prog_event("special", 1.0)
 		"juwel":
 			for k in 10:
@@ -1735,6 +1763,15 @@ func _specials_tick(delta: float) -> void:
 		if not has_juwel:
 			_spawn_random_special("juwel")
 	_juwel_flee(delta)
+	ent_acc -= delta
+	if ent_acc <= 0.0:
+		ent_acc = randf_range(900.0, 1300.0)
+		var has_ent := false
+		for s in specials.values():
+			has_ent = has_ent or s.type == "ent"
+		if not has_ent and unlocked_zone >= ENT_ZONE:
+			_spawn_random_special("ent")
+	_ent_walk(delta)
 	if heal_acc <= 0.0:
 		heal_acc = 1.0
 		var now := Time.get_ticks_msec()
@@ -1746,7 +1783,7 @@ func _specials_tick(delta: float) -> void:
 
 
 func _spawn_random_special(type: String, near := Vector3.INF) -> int:
-	var z := randi_range(maxi(1, unlocked_zone - 2), unlocked_zone)
+	var z := randi_range(maxi(ENT_ZONE if type == "ent" else 1, unlocked_zone - 2), unlocked_zone)
 	var pos := _polar(z, randf() * TAU, randf_range(0.25, 0.75))
 	if near != Vector3.INF:
 		pos = near
@@ -1757,7 +1794,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 		var roll := randf()
 		boss = 4 if roll < 0.08 else (3 if is_night() and roll < 0.45 else randi() % 3)
 	var n := players_node.get_child_count()
-	var mx := zone_hp(z) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else 150.0)) * (1.0 + (0.5 if type == "boss" else 0.3) * (n - 1))
+	var mx := zone_hp(z) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0))) * (1.0 + (0.5 if type == "boss" else 0.3) * (n - 1))
 	var cleared := PackedInt32Array()  # Baeume am Platz verschwinden
 	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
 	for dx in [-1, 0, 1]:
@@ -1771,6 +1808,8 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	spawn_special.rpc(id, type, boss, pos, mx, mx)
 	if type == "gold":
 		notify.rpc("Ein GOLDBAUM ist in Zone %d erschienen! Folgt dem goldenen Lichtstrahl!" % z)
+	elif type == "ent":
+		notify.rpc("Ein WALD-ENT stapft durch Zone %d! Er stampft, wenn man ihn haut, aber tut keinem weh (gruener Lichtstrahl)." % z)
 	elif type == "juwel":
 		notify.rpc("Ein JUWELENBAUM ist in Zone %d aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!" % z)
 	else:
@@ -1804,6 +1843,14 @@ func _build_sfx() -> void:
 		cr[i] = saw * tick * minf(1.0, t * 8.0) * exp(-t * 2.2) * 0.45
 	sfx["creak"] = _wav(cr, rate)
 	_build_sfx_v33(rate)
+	var ki := PackedFloat32Array()  # Update 40: Affen-Kichern "hihihi"
+	ki.resize(int(rate * 0.75))
+	for i in ki.size():
+		var t := float(i) / rate
+		var syl := fmod(t, 0.125) / 0.125
+		var f := 1500.0 - t * 700.0 + sin(t * 70.0) * 60.0
+		ki[i] = sin(TAU * f * t) * sin(syl * PI) * (1.0 - t / 0.75) * 0.35
+	sfx["kicher"] = _wav(ki, rate)
 	var pl := PackedFloat32Array()  # Gitarren-Zupfer fuer das Faultier
 	pl.resize(int(rate * 0.9))
 	for i in pl.size():
@@ -2258,6 +2305,7 @@ func _build_camp() -> void:
 	_build_schreinerei(camp)
 	_build_geheim()
 	_build_vulkan()
+	_build_koenig()
 	_build_lichtungen()
 	var est := _station("erfinder", camp)
 	_dress(est, "Erfinder", [], "res://models/erfinder.glb")  # art/erfinder.py
@@ -2576,9 +2624,24 @@ func _build_monkeys() -> void:
 		cs.position.y = 0.8
 		body.add_child(cs)
 		add_child(body)
+		var gold := monkeys.size() % 10 == 7  # Update 40: seltener Goldaffe
+		if gold:
+			for pn in parts:
+				parts[pn].material_overlay = _goldaffe_mat()
+		var hat := _monkey_hat(parts.AffeKopf)
+		var zzz := Label3D.new()
+		zzz.text = "z Z z"
+		zzz.font_size = 52
+		zzz.outline_size = 10
+		zzz.modulate = Color(0.75, 0.85, 1.0)
+		zzz.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		zzz.position = Vector3(0.4, 1.3, 0)
+		zzz.visible = false
+		body.add_child(zzz)
 		monkeys.append({"node": body, "vis": vis, "held": held, "stars": stars, "pos": pos, "target": pos,
 			"state": "wander", "timer": 0.0, "hold": false, "zone": z, "cd": 5.0, "victim": 0,
-			"flee_from": Vector3.ZERO, "hp": 3, "hop": rng.randf() * TAU, "stolen": 10.0, "parts": parts})
+			"flee_from": Vector3.ZERO, "hp": 3, "hop": rng.randf() * TAU, "stolen": 10.0, "parts": parts,
+			"gold": gold, "hat": false, "hat_node": hat, "zzz": zzz, "giggle": rng.randf_range(4.0, 12.0)})
 
 
 # ---------------------------------------------------------------- UI
@@ -3493,6 +3556,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "ende":
 		_fill_ende()
 		return
+	if overlay_kind == "koenig":
+		_fill_koenig()
+		return
 	if overlay_kind == "tagebuch":
 		var tr := _row(overlay_body)
 		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
@@ -3725,6 +3791,8 @@ func _process(delta: float) -> void:
 		play_sfx("bird", local_player.global_position + Vector3(randf_range(-25, 25), 8, randf_range(-25, 25)), -6.0, randf_range(0.8, 1.3))
 	for m in monkeys:
 		_animate_monkey(m, delta)
+	_ents_anim(delta)
+	_koenig_anim(delta)
 	var mp := multiplayer.multiplayer_peer
 	if not in_game or mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
@@ -3911,6 +3979,8 @@ func _interact_target() -> Array:
 		for sp in _truck_spots(z):
 			if pp.distance_to(_flat(sp)) < 7.0:
 				return ["portal"]
+	if pp.distance_to(_flat(KOENIG_POS)) < 8.0:
+		return ["koenig"]
 	for i in TEMPLES.size():
 		if pp.distance_to(_flat(TEMPLES[i])) < 8.0:
 			return ["tempel", i]
@@ -3969,6 +4039,8 @@ func _interact_prompt() -> String:
 			return "[E] Fabrik" if fab_open else ("[E] Fabrik-Gelaende kaufen" if unlocked_zone >= FAB_ZONE else "Fabrik-Gelaende: ab Zone %d" % FAB_ZONE)
 		"geheim":
 			return "[E] Geheime Huette: Pflanzen und Drehtisch"
+		"koenig":
+			return "[E] Affen-König: Tribut und Handel"
 		"lichtung":
 			return "Geheime Lichtung (schon entdeckt: +2 %% Geld)" if lichtung_found(t[1]) else "[E] Geheime Lichtung entdecken!"
 		"hafen":
@@ -4171,6 +4243,7 @@ func _host(load_save: bool) -> void:
 	_clear_camp(false)  # Update 34: groessere Basis = gerodeter Platz rund ums Camp
 	_cap_levels.call_deferred()
 	_clear_vulkan()
+	_clear_koenig()
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
 	upnp_status = "Router: versuche Port %d zu oeffnen..." % PORT
 	upnp_thread = Thread.new()
@@ -5273,6 +5346,7 @@ func _server_tick(delta: float) -> void:
 					_server_spawn_drop(tree_pos(i) + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), "gold" if r < 0.03 else ("melone" if r < 0.4 else "kokos"), 0)
 					break
 	_specials_tick(delta)
+	_koenig_tick(delta)
 	_event_tick(delta)
 	_parrot_tick(delta)
 	_interest_tick(delta)
@@ -5293,14 +5367,14 @@ func _server_tick(delta: float) -> void:
 		var st := PackedByteArray()
 		for m in monkeys:
 			pos.append(m.pos)
-			st.append((1 if m.hold else 0) + (2 if m.state == "ko" else 0))
+			st.append((1 if m.hold else 0) + (2 if m.state == "ko" else 0) + (4 if m.state == "sleep" else 0) + (8 if m.hat else 0))
 		sync_monkeys.rpc(pos, st)
 		if Engine.get_process_frames() % 30 == 0:
 			sync_time.rpc(day_time)
 
 
 func _monkey_step(i: int, dt: float) -> void:
-	if shot_freeze and i < 3:  # Screenshot: Affen bleiben stehen, animieren aber weiter
+	if shot_freeze and (i < 3 or i == 7):  # Screenshot: Affen bleiben stehen, animieren aber weiter
 		return
 	var m: Dictionary = monkeys[i]
 	m.cd = maxf(0.0, m.cd - dt)
@@ -5313,7 +5387,15 @@ func _monkey_step(i: int, dt: float) -> void:
 				m.hp = 3
 				m.cd = 6.0
 			return
+		"sleep":  # Update 40: nachts schlafen die Affen
+			if not is_night():
+				m.state = "wander"
+				m.cd = 3.0
+			return
 		"wander":
+			if is_night() and not m.hold:
+				m.state = "sleep"
+				return
 			if m.timer <= 0.0 or m.pos.distance_to(m.target) < 1.0:
 				var a := randf() * TAU
 				m.target = m.pos + Vector3(cos(a), 0, sin(a)) * randf_range(6.0, 20.0)
@@ -5328,7 +5410,9 @@ func _monkey_step(i: int, dt: float) -> void:
 					if d < best_d and zone_at(pl.global_position) == m.zone:
 						best = pl.peer_id
 						best_d = d
-				if best != 0:
+				if best != 0 and randf() < 0.15 * kg_gunst():  # Update 40: der Affen-Koenig ist euch wohlgesonnen
+					m.cd = 6.0
+				elif best != 0:
 					m.state = "chase"
 					m.victim = best
 		"chase":
@@ -5345,7 +5429,9 @@ func _monkey_step(i: int, dt: float) -> void:
 					m.stolen = float(log[1])
 					m.stolen_zone = int(log[0])
 					_set_carry_list(m.victim, lst)
-					notify.rpc("Ein Affe hat %s ein Holz geklaut! Hau oder schiess ihn!" % v.player_name)
+					m.hat = m.hat or randf() < 0.4  # Update 40: ...und setzt sich manchmal deine Muetze auf
+					notify.rpc(("Ein Affe hat %s ein Holz UND die Muetze geklaut! Hau oder schiess ihn!" if m.hat else "Ein Affe hat %s ein Holz geklaut! Hau oder schiess ihn!") % v.player_name)
+					monkey_fx.rpc(i, "kicher")
 					m.hold = true
 					m.state = "flee"
 					m.timer = 8.0
@@ -5360,7 +5446,7 @@ func _monkey_step(i: int, dt: float) -> void:
 					m.hold = false
 					_server_spawn_drop(m.pos, "holz", m.stolen, m.get("stolen_zone", 0))
 				m.state = "wander"
-				m.cd = 8.0
+				m.cd = 8.0 if kg_gunst() > 0 else 5.0  # ohne Tribut klauen sie oefter
 	var to: Vector3 = m.target - m.pos
 	if to.length() > 0.05:
 		m.pos += to.normalized() * minf(speed * dt, to.length())
@@ -5384,9 +5470,12 @@ func sync_monkeys(pos: PackedVector3Array, st: PackedByteArray) -> void:
 			m.node.rotation.y = atan2(-to.x, -to.z)
 		m.pos = pos[i]
 		m.hold = (st[i] & 1) == 1
+		m.hat = (st[i] & 8) == 8
 		if (st[i] & 2) == 2:
 			m.state = "ko"
-		elif m.state == "ko":
+		elif (st[i] & 4) == 4:
+			m.state = "sleep"
+		elif m.state == "ko" or m.state == "sleep":
 			m.state = "wander"
 		m.held.visible = m.hold
 
@@ -5422,8 +5511,16 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 	if m.hp <= 0:
 		m.state = "ko"
 		m.timer = 25.0
-		_server_spawn_drop(m.pos + Vector3(1, 0, 0), "gold" if randf() < 0.05 else "banane", 0)
-		notify.rpc("%s hat einen Affen K.O. gehauen! Er hat etwas fallen lassen." % p.player_name)
+		m.hat = false
+		_server_spawn_drop(m.pos + Vector3(1, 0, 0), "gold" if randf() < (0.1 if kg_gunst() >= 3 else 0.05) else "banane", 0)
+		if m.gold:  # Update 40: Goldaffe laesst Muenzen regnen
+			var gb := zone_value(m.zone) * 8.0 * mill_mult()
+			money += gb
+			_server_spawn_drop(m.pos + Vector3(-1, 0, 0), "gold", 0)
+			notify.rpc("%s hat den GOLDAFFEN erwischt! +%s Geld!" % [p.player_name, fmt(gb)])
+			book_add("goldaffe")
+		else:
+			notify.rpc("%s hat einen Affen K.O. gehauen! Er hat etwas fallen lassen." % p.player_name)
 		prog_event("affen", 1.0)
 		book_add("affe")
 	else:
@@ -8498,6 +8595,59 @@ func _shot() -> void:
 			money = 5.0e4
 			open_overlay("muehle" if a == "--u38" else "rucksack")
 			await get_tree().create_timer(0.8).timeout
+		if a.begins_with("--u40koenig") and local_player:  # Update 40: Affen-Koenig, --u40koenigmenu = Tribut-Fenster
+			prog.earned = 4.8e6
+			prog.ms = 99
+			unlocked_zone = maxi(unlocked_zone, 3)
+			prog.kg = 3
+			prog.kg_t = Time.get_unix_time_from_system()
+			inv[1] = {"banane": 7, "kokos": 5, "harz": 2, "fisch": 1}
+			_send_inv(1)
+			_clear_koenig()
+			var kd := (_flat(CENTER) - _flat(KOENIG_POS)).normalized()
+			local_player.position = KOENIG_POS + kd.rotated(Vector3.UP, 0.35) * 9.5 + Vector3(0, 0.5, 0)
+			var lk := (_flat(KOENIG_POS) - _flat(local_player.position)).normalized()
+			local_player.yaw = atan2(-lk.x, -lk.z) + 0.25
+			local_player.pitch = 0.18
+			build_all_near(KOENIG_POS)
+			await get_tree().create_timer(1.0).timeout
+			if a == "--u40koenigmenu":
+				open_overlay("koenig")
+			else:
+				koenig_fx("lach")
+			await get_tree().create_timer(0.8).timeout
+		if a.begins_with("--u40ent") and local_player:  # Update 40: Wald-Ent, --u40entstampf = mitten im Stampfen
+			prog.earned = 4.8e6
+			prog.ms = 99
+			unlocked_zone = maxi(unlocked_zone, 5)
+			var fw := Vector3(0, 0, -1).rotated(Vector3.UP, local_player.yaw)
+			var ep := _flat(local_player.global_position) + fw * 15.0 + fw.cross(Vector3.UP) * 5.5
+			var eid := _spawn_random_special("ent", ep)
+			ent_pose = 0.5 if a == "--u40entstampf" else -2.0
+			specials[eid].last = Time.get_ticks_msec() + 600000  # bleibt fuers Bild stehen
+			local_player.pitch = 0.32
+			specials[eid].node.look_at(_flat(local_player.global_position) + Vector3(0, specials[eid].node.position.y, 0), Vector3.UP)
+			await get_tree().create_timer(1.5).timeout
+		if a == "--u40affen" and local_player:  # schlafender Affe, Affe mit Muetze, Goldaffe
+			prog.earned = 4.8e6
+			prog.ms = 99
+			shot_freeze = true
+			var fw2 := Vector3(0, 0, -1).rotated(Vector3.UP, local_player.yaw)
+			var sd2 := fw2.cross(Vector3.UP)
+			var base2 := local_player.global_position + fw2 * 3.5 + sd2 * 2.6 - Vector3(0, 0.5, 0)
+			var ids2 := [0, 1, 7]
+			for k in 3:
+				var mk: Dictionary = monkeys[ids2[k]]
+				mk.pos = base2 + sd2 * (k - 1) * 1.5
+				mk.target = mk.pos
+				mk.node.position = mk.pos
+				mk.node.rotation.y = local_player.yaw + PI + (0.5 if k == 0 else -0.25)
+			monkeys[0].state = "sleep"
+			monkeys[1].hat = true
+			monkeys[1].hold = true
+			monkeys[7].state = "wander"
+			local_player.pitch = -0.12
+			await get_tree().create_timer(1.0).timeout
 		if a.begins_with("--u39hand") and local_player:  # Update 39: Hand-Animation, --u39hand=T[,schleifen]
 			prog.earned = 4.8e6
 			prog.ms = 99
@@ -8636,6 +8786,9 @@ func book_entries() -> Array:
 	out.append(["goldbaum", "Goldbaum", "st_truhe"])
 	out.append(["juwelbaum", "Juwelenbaum", "x_tempel"])
 	out.append(["affe", "Banditen-Affe K.O.", "affe"])
+	out.append(["goldaffe", "Goldaffe erwischt", "affe"])
+	out.append(["koenig", "Tribut beim Affen-Koenig", "affenkoenig"])
+	out.append(["ent", "Wald-Ent gefaellt", "ent"])
 	for k in ITEMS:
 		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists("res://icons/item_%s.png" % k) else ""])
 	for i in WEAPONS.size():
@@ -9130,6 +9283,13 @@ func move_special(id: int, pos: Vector3) -> void:
 	s.pos = pos
 	var n: Node3D = s.node
 	if not is_instance_valid(n):
+		return
+	if s.type == "ent":  # Update 40: Ent stapft, huepft nicht
+		var dir: Vector3 = _flat(pos) - _flat(n.position)
+		if dir.length() > 0.05:
+			n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z), 0.5)
+		s.walk = 0.7
+		create_tween().tween_property(n, "position", pos, ENT_STEP_T)
 		return
 	var tw := create_tween()
 	tw.tween_property(n, "position", pos, 0.25)
@@ -9819,6 +9979,22 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 	var pa: Dictionary = m.parts
 	var vis: Node3D = m.vis
 	m.stars.visible = m.state == "ko"
+	if m.has("hat_node"):
+		m.hat_node.visible = m.hat
+		m.zzz.visible = m.state == "sleep"
+	if m.state == "sleep":  # Update 40: zusammengerollt schlafen, Zzz steigt auf
+		vis.position.y = 0.2
+		vis.rotation.z = lerpf(vis.rotation.z, PI / 2, minf(1.0, delta * 3.0))
+		pa.AffeArmL.rotation = Vector3(-1.4, 0, -0.3)
+		pa.AffeArmR.rotation = Vector3(-1.4, 0, 0.3)
+		pa.AffeBeinL.rotation.x = -0.9
+		pa.AffeBeinR.rotation.x = -0.9
+		var tt := Time.get_ticks_msec() * 0.001 + float(m.hop)
+		pa.AffeKoerper.scale = Vector3.ONE * (1.0 + sin(tt * 1.8) * 0.03)  # atmen
+		m.zzz.position.y = 1.2 + fmod(tt * 0.4, 0.8)
+		m.zzz.modulate.a = 1.0 - fmod(tt * 0.4, 0.8) / 0.8
+		return
+	pa.AffeKoerper.scale = Vector3.ONE
 	if m.state == "ko":
 		vis.position.y = 0.15
 		vis.rotation.z = lerpf(vis.rotation.z, PI / 2, minf(1.0, delta * 8.0))
@@ -9843,6 +10019,12 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 		pa.AffeArmR.rotation = Vector3(sw * 1.1, 0, 0.15)
 	pa.AffeSchwanz.rotation.y = sin(t * 0.7) * 0.6
 	pa.AffeKopf.rotation = Vector3(sin(t * 2.0) * 0.06, sin(t * 0.37) * 0.35, 0)
+	if m.has("giggle") and local_player and m.node.global_position.distance_to(local_player.global_position) < 18.0:
+		m.giggle -= delta  # Update 40: Affen kichern in der Naehe
+		if m.giggle <= 0.0:
+			m.giggle = randf_range(7.0, 16.0)
+			play_sfx("kicher", m.node.global_position + Vector3(0, 1, 0), -8.0, randf_range(0.9, 1.25))
+			pa.AffeKopf.rotation.x = 0.3
 
 
 # ---------------------------------------------------------------- v15: Schnellleiste (Tasten 1-5 essen statt Menue)
@@ -14777,3 +14959,384 @@ func _cap_levels() -> void:
 	money += refund
 	_send_team(0, "")
 	notify.rpc("NEU: Das Spiel geht jetzt langsamer voran. Gekürzt: %s. Dafür gibt es %s Geld zurück." % [", ".join(cut), fmt(refund)])
+
+
+# ---------------------------------------------------------------- Update 40: Affen-Koenig & Wald-Ent
+# Affen-Koenig auf seinem Thron in Zone 3: Tribut macht ihn gnaedig (Affen klauen weniger, Geschenke),
+# ohne Tribut klauen sie oefter. Dazu Tauschhandel. Wald-Ent: wandernder Riesenbaum-Boss, stampft, tut nie weh.
+
+const KOENIG_POS := Vector3(110, 0, 330)
+const KOENIG_S := 2.0
+const KG_MAX := 5
+const KG_DECAY := 1800.0          # alle 30 Minuten ohne Tribut wird er eine Stufe muerrischer
+const KG_GIFT := 240.0            # bei voller Gunst bringen Affen alle 4 Minuten ein Geschenk
+const KG_BANANEN := 5
+const KG_TRADES := [
+	{"give": "banane", "n": 6, "get": "kokos", "m": 3, "gunst": 0},
+	{"give": "banane", "n": 4, "get": "harz", "m": 1, "gunst": 1},
+	{"give": "harz", "n": 3, "get": "obsidian", "m": 1, "gunst": 2},
+	{"give": "kokos", "n": 5, "get": "juwel", "m": 1, "gunst": 3},
+	{"give": "fisch", "n": 3, "get": "gold", "m": 1, "gunst": 4},
+]
+const ENT_ZONE := 4
+const ENT_S := 1.7
+const ENT_STOMP_MS := 8000
+const ENT_STEP_T := 0.5
+var koenig: Node3D
+var koenig_parts := {}
+var koenig_berg: Node3D
+var koenig_lbl: Label3D
+var kg_acc := 10.0
+var kg_gift_acc := KG_GIFT
+var kg_laugh := 0.0
+var ent_walk_acc := 0.0
+var ent_pose := -1.0   # nur Screenshots: >= 0 haelt die Stampf-Pose, -2 = Dauerlaufen
+
+
+func kg_gunst() -> int:
+	return clampi(int(prog.get("kg", 0)), 0, KG_MAX)
+
+
+func _build_koenig() -> void:
+	koenig = Node3D.new()
+	koenig.position = KOENIG_POS
+	koenig.scale = Vector3.ONE * KOENIG_S
+	add_child(koenig)
+	koenig.look_at(Vector3(CENTER.x, 0, CENTER.z), Vector3.UP)  # schaut Richtung Camp
+	for pn in ["Thron", "Koenig", "Krone", "Bananenberg"]:  # art/ent.py
+		var mi := MeshInstance3D.new()
+		mi.mesh = glb_mesh("res://models/koenig.glb", pn)
+		mi.position = glb_pos("res://models/koenig.glb", pn)
+		koenig.add_child(mi)
+		koenig_parts[pn] = mi
+	koenig_parts.Koenig.position += Vector3(0, 1.2, 0)  # sitzt auf dem Thron
+	koenig_parts.Krone.position = Vector3(0, 2.94, -0.02)
+	koenig_berg = koenig_parts.Bananenberg
+	koenig_berg.position = Vector3(1.9, 0, -0.6)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(3.2, 4.0, 2.6)
+	cs.shape = sh
+	cs.position.y = 2.0
+	body.add_child(cs)
+	koenig.add_child(body)
+	koenig_lbl = _label("AFFEN-KÖNIG", Vector3(0, 5.2, 0), koenig, 56)
+	koenig_lbl.modulate = Color(1, 0.85, 0.35)
+	koenig_lbl.visibility_range_end = 60.0
+	if DisplayServer.get_name() == "headless":
+		return
+	var torch := OmniLight3D.new()  # warmes Licht, damit man den Thron nachts findet
+	torch.light_color = Color(1, 0.75, 0.4)
+	torch.light_energy = 1.6
+	torch.omni_range = 9.0
+	torch.position = Vector3(0, 4.0, 1.5)
+	koenig.add_child(torch)
+
+
+## Host: Baeume rund um den Thron verschwinden (Lichtung)
+func _clear_koenig() -> void:
+	if not multiplayer.is_server():
+		return
+	var ids := PackedInt32Array()
+	for i in _trees_near(KOENIG_POS, 12.0):
+		if t_state[i] == 0:
+			ids.append(i)
+	for i in ids:
+		t_state[i] = 2
+	if not ids.is_empty():
+		set_tree_states.rpc(ids, 2)
+
+
+func _koenig_anim(delta: float) -> void:
+	if koenig == null or koenig_parts.is_empty():
+		return
+	var t := Time.get_ticks_msec() * 0.001
+	kg_laugh = maxf(0.0, kg_laugh - delta)
+	var g := kg_gunst()
+	var kp: MeshInstance3D = koenig_parts.Koenig
+	var lach := sin(t * 22.0) * 0.06 * minf(1.0, kg_laugh)
+	kp.rotation = Vector3(lach - (0.08 if g == 0 else 0.0), sin(t * 0.4) * 0.15, 0)  # muerrisch = vorgebeugt
+	koenig_parts.Krone.position.y = 2.94 + absf(lach) * 2.0
+	koenig_parts.Krone.rotation.z = sin(t * 0.7) * 0.05 + lach
+	koenig_berg.scale = Vector3.ONE * (0.5 + 0.25 * g)
+	koenig_lbl.text = "AFFEN-KÖNIG\n%s" % ("★".repeat(g) + "☆".repeat(KG_MAX - g))
+
+
+## Host: Gunst sinkt langsam, bei voller Gunst bringen Affen Geschenke
+func _koenig_tick(delta: float) -> void:
+	if prog.is_empty():
+		return
+	kg_acc -= delta
+	if kg_acc <= 0.0:
+		kg_acc = 30.0
+		var now := Time.get_unix_time_from_system()
+		if kg_gunst() > 0 and now - float(prog.get("kg_t", now)) > KG_DECAY:
+			prog.kg = kg_gunst() - 1
+			prog.kg_t = now
+			sync_prog.rpc(prog)
+			notify.rpc("Der Affen-König ist ein bisschen beleidigt (Gunst %d/%d). Bringt ihm Tribut!" % [kg_gunst(), KG_MAX])
+	if kg_gunst() < KG_MAX:
+		kg_gift_acc = KG_GIFT
+		return
+	kg_gift_acc -= delta
+	if kg_gift_acc > 0.0:
+		return
+	kg_gift_acc = KG_GIFT
+	for pl in players_node.get_children():
+		var it: String = ["banane", "kokos", "melone", "harz"][randi() % 4]
+		_server_spawn_drop(pl.global_position + Vector3(randf_range(-2, 2), 0, randf_range(-2, 2)), it, 0)
+	notify.rpc("Ein Affe bringt euch ein Geschenk vom König!")
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_tribut(kind: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender := _sender()
+	var p := _player(sender)
+	if p == null or _flat(p.global_position).distance_to(_flat(KOENIG_POS)) > 12.0:
+		return
+	if kg_gunst() >= KG_MAX:
+		_tell(sender, "Der König ist schon rundum zufrieden.")
+		return
+	if kind == "banane":
+		if int(inv.get(sender, {}).get("banane", 0)) < KG_BANANEN:
+			_tell(sender, "Du brauchst %d Bananen." % KG_BANANEN)
+			return
+		_give(sender, "banane", -KG_BANANEN)
+	else:
+		var price := kg_gold_price()
+		if money < price:
+			return
+		money -= price
+	prog.kg = kg_gunst() + 1
+	prog.kg_t = Time.get_unix_time_from_system()
+	sync_prog.rpc(prog)
+	_send_team(0, "%s hat dem Affen-König Tribut gebracht! Gunst %d/%d." % [p.player_name, kg_gunst(), KG_MAX])
+	koenig_fx.rpc("lach")
+	book_add("koenig")
+
+
+func kg_gold_price() -> float:
+	return zone_value(maxi(unlocked_zone, 3)) * 60.0 * (1.0 + kg_gunst())
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_trade(i: int) -> void:
+	if not multiplayer.is_server() or i < 0 or i >= KG_TRADES.size():
+		return
+	var sender := _sender()
+	var p := _player(sender)
+	var tr: Dictionary = KG_TRADES[i]
+	if p == null or _flat(p.global_position).distance_to(_flat(KOENIG_POS)) > 12.0 or kg_gunst() < int(tr.gunst):
+		return
+	if int(inv.get(sender, {}).get(tr.give, 0)) < int(tr.n):
+		_tell(sender, "Dafür brauchst du %d x %s." % [tr.n, ITEMS[tr.give].name])
+		return
+	_give(sender, tr.give, -int(tr.n))
+	_give(sender, tr.get, int(tr.m))
+	_tell(sender, "Getauscht! +%d %s" % [tr.m, ITEMS[tr.get].name])
+	koenig_fx.rpc("lach")
+
+
+@rpc("authority", "call_local", "reliable")
+func koenig_fx(kind: String) -> void:
+	if kind == "lach":
+		kg_laugh = 1.6
+		if DisplayServer.get_name() != "headless":
+			play_sfx("kicher", KOENIG_POS + Vector3(0, 3, 0), 2.0, 0.6)
+			confetti_at(KOENIG_POS + Vector3(0, 6, 0))
+	if overlay_kind == "koenig":
+		_fill_overlay.call_deferred()
+
+
+@rpc("authority", "call_local", "unreliable")
+func monkey_fx(i: int, kind: String) -> void:
+	if i < 0 or i >= monkeys.size() or DisplayServer.get_name() == "headless":
+		return
+	if kind == "kicher":
+		play_sfx("kicher", monkeys[i].node.global_position + Vector3(0, 1, 0), 0.0, randf_range(1.0, 1.3))
+
+
+func _fill_koenig() -> void:
+	overlay_title.text = "AFFEN-KÖNIG"
+	var g := kg_gunst()
+	var top := _card(overlay_body)
+	var tr := _row(top)
+	var ic := TextureRect.new()
+	ic.texture = icon_tex("affenkoenig")
+	ic.custom_minimum_size = Vector2(96, 96)
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tr.add_child(ic)
+	var tx := RichTextLabel.new()
+	tx.bbcode_enabled = true
+	tx.fit_content = true
+	tx.scroll_active = false
+	tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tx.custom_minimum_size = Vector2(560, 0)
+	tx.add_theme_color_override("default_color", INK)
+	tx.add_theme_font_size_override("normal_font_size", 16)
+	tx.add_theme_font_size_override("bold_font_size", 24)
+	var mood: String = ["Er ist beleidigt. Seine Affen klauen öfter!", "Er brummt.", "Er nickt.", "Er lächelt.", "Er lacht laut.", "Er liebt euch! Affen bringen Geschenke."][g]
+	tx.text = "[b]Gunst  [color=#c98a00]%s[/color][color=#9a8a70]%s[/color][/b]\n%s\nAffen lassen euch zu %d %% in Ruhe.%s" % ["★".repeat(g), "☆".repeat(KG_MAX - g), mood, g * 15, "\nOhne Tribut sinkt die Gunst alle 30 Minuten um 1." if g > 0 else ""]
+	tr.add_child(tx)
+	_lbl(overlay_body, 20, Color(1, 0.85, 0.4)).text = "TRIBUT  (Gunst +1)"
+	var tb := _card(overlay_body, "card" if g < KG_MAX else "card_off")
+	var r := _row(tb)
+	var nb := int(my_inv.get("banane", 0))
+	_btn(r, "%d Bananen geben\n(du hast %d)" % [KG_BANANEN, nb], g < KG_MAX and nb >= KG_BANANEN, func(): req_tribut.rpc_id(1, "banane")).custom_minimum_size = Vector2(250, 64)
+	_btn(r, "Gold-Tribut\n%s" % fmt(kg_gold_price()), g < KG_MAX and money >= kg_gold_price(), func(): req_tribut.rpc_id(1, "geld")).custom_minimum_size = Vector2(250, 64)
+	_lbl(overlay_body, 20, Color(1, 0.85, 0.4)).text = "HANDEL"
+	for i in KG_TRADES.size():
+		var t: Dictionary = KG_TRADES[i]
+		var have := int(my_inv.get(t.give, 0))
+		var open := g >= int(t.gunst)
+		var card := _card(overlay_body, "card" if open and have >= int(t.n) else "card_off")
+		var row := _row(card)
+		for k in [t.give, t.get]:
+			var ti := TextureRect.new()
+			ti.texture = icon_tex("item_" + k)
+			ti.custom_minimum_size = Vector2(56, 56)
+			ti.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ti.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			row.add_child(ti)
+			if k == t.give:
+				_lbl(row, 26, INK).text = "→"
+		var l := _lbl(row, 17, INK)
+		l.text = "%d %s  gegen  %d %s\n%s" % [t.n, ITEMS[t.give].name, t.m, ITEMS[t.get].name, ("du hast %d" % have) if open else ("ab Gunst %d" % int(t.gunst))]
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.custom_minimum_size = Vector2(330, 0)
+		var b := _btn(row, "Tauschen", open and have >= int(t.n), func(): req_trade.rpc_id(1, i))
+		b.custom_minimum_size = Vector2(150, 56)
+
+
+# ---- Wald-Ent
+
+func _ent_parts(pivot: Node3D) -> Dictionary:
+	var parts := {}
+	var holder := Node3D.new()
+	holder.scale = Vector3.ONE * ENT_S
+	pivot.add_child(holder)
+	for pn in ["EntKoerper", "EntArmL", "EntArmR", "EntBeinL", "EntBeinR"]:  # art/ent.py
+		var mi := MeshInstance3D.new()
+		mi.mesh = glb_mesh("res://models/ent.glb", pn)
+		mi.position = glb_pos("res://models/ent.glb", pn)
+		holder.add_child(mi)
+		parts[pn] = mi
+	parts["_holder"] = holder
+	if DisplayServer.get_name() != "headless":
+		var glow := OmniLight3D.new()  # Augen glimmen
+		glow.light_color = Color(1.0, 0.85, 0.4)
+		glow.light_energy = 1.2
+		glow.omni_range = 5.0
+		glow.position = Vector3(0, 6.2, -1.6)
+		holder.add_child(glow)
+	return parts
+
+
+## Host: der Ent stapft langsam umher; wer ihn haut, haelt ihn auf
+func _ent_walk(delta: float) -> void:
+	ent_walk_acc -= delta
+	if ent_walk_acc > 0.0:
+		return
+	ent_walk_acc = ENT_STEP_T
+	var now := Time.get_ticks_msec()
+	for id in specials:
+		var s: Dictionary = specials[id]
+		if s.type != "ent" or s.hp <= 0.0 or now - int(s.last) < 2500:
+			continue
+		if not s.has("goal") or _flat(s.pos).distance_to(_flat(s.goal)) < 1.5:
+			var a := randf() * TAU
+			s.goal = s.home + Vector3(cos(a), 0, sin(a)) * randf_range(6.0, 28.0)
+			if zone_at(s.goal) < 1 or zone_at(s.goal) > unlocked_zone:
+				s.goal = s.home
+		var dir: Vector3 = _flat(s.goal) - _flat(s.pos)
+		s.pos = s.pos + dir.normalized() * minf(0.6, dir.length())
+		move_special.rpc(id, s.pos)
+
+
+@rpc("authority", "call_local", "reliable")
+func ent_stomp(id: int) -> void:
+	if not specials.has(id):
+		return
+	var s: Dictionary = specials[id]
+	s.stomp_t = 1.0
+	if DisplayServer.get_name() == "headless":
+		return
+	get_tree().create_timer(0.55).timeout.connect(func():
+		if not specials.has(id):
+			return
+		play_sfx("fall", s.pos, 4.0, 0.5)
+		_shake_near(s.pos, 1.0, 35.0)
+		chips(s.pos + Vector3(0, 0.3, 0), Color(0.45, 0.32, 0.2), 30)
+		chips(s.pos + Vector3(0, 0.3, 0), Color(0.4, 0.65, 0.25), 20)
+		if local_player and is_instance_valid(local_player):  # lustiger Schubser, kein Schaden
+			var away: Vector3 = _flat(local_player.global_position) - _flat(s.pos)
+			if away.length() < s.r + 7.0:
+				local_player.velocity += away.normalized() * 9.0 + Vector3(0, 6.0, 0)
+				notify_local("BUMM! Der Ent hat gestampft. Weiterhauen!"))
+
+
+## Alle: Lauf-, Leerlauf- und Stampf-Animation des Ents
+func _ents_anim(delta: float) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	for id in specials:
+		var s: Dictionary = specials[id]
+		if s.type != "ent" or s.parts.is_empty() or s.hp <= 0.0:
+			continue
+		var pa: Dictionary = s.parts
+		s.walk = maxf(0.0, float(s.walk) - delta)
+		s.stomp_t = maxf(0.0, float(s.stomp_t) - delta)
+		if ent_pose >= 0.0:
+			s.stomp_t = ent_pose
+		elif ent_pose < -1.5:
+			s.walk = 1.0
+		var w := minf(1.0, float(s.walk) * 2.0)
+		var ph := t * 3.2
+		var sw := sin(ph) * 0.38 * w
+		pa.EntBeinL.rotation.x = sw
+		pa.EntBeinR.rotation.x = -sw
+		pa.EntArmL.rotation = Vector3(-sw * 0.8, 0, -0.08 + sin(t * 0.9) * 0.05)
+		pa.EntArmR.rotation = Vector3(sw * 0.8, 0, 0.08 - sin(t * 0.9 + 1.0) * 0.05)
+		pa.EntKoerper.rotation = Vector3(0, sin(ph * 0.5) * 0.06 * w, sin(t * 0.6) * 0.03)
+		pa._holder.position.y = absf(sin(ph)) * 0.12 * w
+		if s.stomp_t > 0.0:  # Bein hoch, dann BUMM
+			var k: float = 1.0 - s.stomp_t
+			var lift := sin(minf(k / 0.55, 1.0) * PI * 0.5) if k < 0.55 else maxf(0.0, 1.0 - (k - 0.55) / 0.1)
+			pa.EntBeinR.rotation.x = 1.0 * lift  # Fuss nach vorne hoch
+			pa.EntArmL.rotation = Vector3(2.4 * lift, 0, -0.3 * lift)  # Arme ueber den Kopf
+			pa.EntArmR.rotation = Vector3(2.4 * lift, 0, 0.3 * lift)
+			pa.EntKoerper.rotation.x = -0.12 * lift
+
+
+# ---- Affen-Extras: Goldaffe und geklaute Muetze
+
+var _gold_overlay: StandardMaterial3D
+
+
+func _goldaffe_mat() -> StandardMaterial3D:
+	if _gold_overlay == null:
+		_gold_overlay = StandardMaterial3D.new()
+		_gold_overlay.albedo_color = Color(1.0, 0.78, 0.2, 0.6)
+		_gold_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_gold_overlay.metallic = 0.9
+		_gold_overlay.roughness = 0.25
+		_gold_overlay.emission_enabled = true
+		_gold_overlay.emission = Color(0.5, 0.35, 0.05)
+	return _gold_overlay
+
+
+## Rote Holzfaeller-Muetze mit Bommel, sitzt auf dem Affenkopf (unsichtbar, bis er eine klaut)
+func _monkey_hat(head: Node3D) -> Node3D:
+	var hat := Node3D.new()
+	hat.position = Vector3(0, 0.44, 0.02)
+	hat.rotation.z = 0.2
+	head.add_child(hat)
+	var red := Color(0.78, 0.12, 0.1)
+	_mesh(_cyl(0.2, 0.3, 0.3, 8), Vector3(0, 0.1, 0), red, hat)
+	_mesh(_cyl(0.31, 0.31, 0.1, 8), Vector3(0, -0.04, 0), red.darkened(0.3), hat)
+	_mesh(_sphere(0.1), Vector3(0, 0.3, 0), Color(0.95, 0.93, 0.88), hat)
+	hat.visible = false
+	return hat
