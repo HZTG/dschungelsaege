@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 77  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 78  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -285,7 +285,7 @@ var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehe
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
 var uiw: Node  # Update 75: ui_werte.gd (Rucksack mit Mengen-Verkauf, neues Werte-Fenster)
 var hmarkt: Node  # Update 77: helfermarkt.gd (Bewerber, Crew-Plaetze, Shabti-Prinzip)
-var dorf: Node  # Update 73: dorf.gd (Waschbaer-Bass, Baeckerin, Post, Laternen-Opa, Mitsingen, Duett, Nachtmarkt)
+var dorf: Node  # Update 73: dorf.gd (Waschbaer-Bass, Baeckerin, Post, Laternen-Opa, Mitspielen (78), Buehne, Nachtmarkt)
 var waechter: Node  # Update 72: waechter.gd (Waechter-Baeume, Expedition ins Nebeltal)
 var handy: Node  # Update 71: handy.gd (kurze Runden am Handy)
 var komfort: Node  # Update 70: komfort.gd (Farbfilter, Vorlesen, Zoom, Tastenhilfe, Controller)
@@ -4331,7 +4331,7 @@ func _update_hud() -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte", "brot": "Berthas Brot", "tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Duett mit Fritz"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte", "brot": "Berthas Brot", "tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt"}.get(b, b))
 	if not bonus.is_empty():
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
@@ -4430,7 +4430,7 @@ func _update_goal() -> void:
 			"Tipp: Nach 5 Waechtern leuchtet das Expeditions-Tor im Camp. Im Nebeltal warten 6 Nebelholz-Baeume und eine Schatztruhe.",
 			"Tipp: Baeckerin Berta im Camp verkauft frisches Brot: +6 % Schaden. Einfach zum Stand gehen und [E] druecken.",
 			"Tipp: Der gelbe Briefkasten im Camp hat jeden Tag einen Brief fuer dich. Manchmal ist ein Juwel drin!",
-			"Tipp: Abends am Lagerfeuer mitsingen: [E] im Takt, wenn der Ring klein ist. Bei Fritz kannst du sogar ein Duett spielen!",
+			"Tipp: Spielt die Band, leuchtet vorne an der Bühne ein Platz. Stell dich drauf, [E] und spiel mit [Linksklick] mit!",
 			"Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunder-Kisten."]
 		if mobile:  # Update 71: Handy-Tipps
 			tips = ["Tipp: Oben läuft deine Runde: Schaffst du das Baum-Ziel in 5 Minuten, gibt es Geld. Jede Runde in Folge gibt mehr!",
@@ -9303,9 +9303,13 @@ func _selftest() -> void:
 		uiw.req_alles()
 		if int(inv[1].get("kohle", 0)) != 0:
 			w6f.append("alles-verkauf")
-		dorf.req_lohn("laune", dorf.SING_OK)
-		if not _srv_buff(1, "laune"):
-			w6f.append("laune")
+		dorf.req_lohn(30, 32, 20)  # Update 78: Mitspielen fast fehlerfrei gibt Duett + Laune, zu wenig gar nichts
+		if not _srv_buff(1, "laune") or not _srv_buff(1, "duett"):
+			w6f.append("mitspielen")
+		buffs[1].erase("laune")
+		dorf.req_lohn(3, 32, 3)
+		if _srv_buff(1, "laune"):
+			w6f.append("mitspielen-betrug")
 		if not w6f.is_empty():
 			fails.append("welt2 %s" % str(w6f))
 	else:
@@ -9714,6 +9718,10 @@ func _shot() -> void:
 		var sd: Dictionary = juke.SONGS[3]
 		req_song("Ode an die Freude", juke.text_notes(juke.SONGS[2].n, 140))
 		req_song(sd.t, juke.text_notes(sd.n, sd.bpm))
+		if "--u78" in args:  # Update 78: auf dem Mitspiel-Platz, Notenbahn laeuft
+			local_player.position = dorf.spot_pos() + Vector3(-3.0, 0.5, 0)
+			local_player.yaw = -PI / 2
+			local_player.pitch = -0.15
 		if "--menu2" in args:
 			for a in args:
 				if a.begins_with("--fritztab="):
@@ -10395,6 +10403,18 @@ func _shot() -> void:
 		notify_local("Freund hat 12 Stämme verkauft: +340 Geld")
 		notify_local("Ein Affe klaut Holz am Lager!")
 		notify_local("Neues Werkzeug: Eisenaxt")
+	if "--u78lane" in args:  # Update 78: Notenbahn kurz vor dem Bild starten
+		play_song("Ode an die Freude", juke.text_notes(juke.SONGS[2].n, 140), "Test")
+		dorf.starte()
+		dorf.shot_now = int(dorf.m_noten[3][0]) - 600  # Bild-Rechner ist langsam: Zeit fuer die Bahn einfrieren
+		dorf.m_noten[0][2] = 1
+		dorf.m_noten[1][2] = 1
+		dorf.m_noten[2][2] = 2
+		dorf.m_combo = 2
+		dorf._fb("PERFEKT!")
+		lumi_talk_t = 0.0
+		await get_tree().process_frame
+		await get_tree().process_frame
 	await get_tree().create_timer(0.15).timeout
 	for a in args:
 		if a.begins_with("--reel="):  # Video-Aufnahme (Godot --write-movie): laenger laufen, kein Bild speichern
@@ -12817,7 +12837,7 @@ const TUT := [
 	["Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
 	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
 	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und südlich vom Camp wartet die Glücks-Halle mit Automaten!", "", "wait"],
-	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Abends am Lagerfeuer kannst du mitsingen!", "", "wait"],
+	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Wenn die Band spielt, leuchtet vorne an der Bühne ein Platz: draufstellen, [E] und mit [Linksklick] mitspielen!", "", "wait"],
 	["Bauen mit [B]: Du hast den Hammer in der Hand.  Zeig auf eine Plattform oder Wand, dann baust du oben weiter.  Bau dir ein eigenes Zelt und drück dort [E]!", "", "wait"],
 	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
 ]
@@ -12831,6 +12851,7 @@ var tut_crumbs: Array = []
 var tut_wait := 0.0
 var tut_shown := -1
 var tut_next: Label
+var tut_skip_lbl: Label
 var lumi_talk_t := 0.0  # nach dem Tutorial: so lange zeigt Lumi ihre Sprechblase
 
 
@@ -12867,11 +12888,19 @@ func lumi_talk() -> void:
 			_tut_pop()
 		return
 	var lines := [goal_label.text.replace("ZIEL: ", "Dein Ziel: ") if goal_label else "", finale.progress_text(),
-		"Tipp: Bäckerin Berta, Lagerfeuer-Singen und ein Duett mit Fritz geben dir mehr Schaden. Alles stapelt sich!",
+		"Tipp: Bäckerin Berta und Mitspielen mit der Band geben dir mehr Schaden. Alles stapelt sich!",
 		"Tipp: Im Rucksack [Tab] kannst du Wertsachen jetzt in Mengen verkaufen.",
 		"Tipp: Domino-Kraft gibt es jetzt in der Erfinder-Werkstatt. Jede Stufe reißt mehr Bäume mit.",
 		"Du machst das super! Ich fliege hier am Lagerfeuer rum, wenn du mich brauchst."]
-	tut_text.text = _tut_bbcode(str(lines[randi() % lines.size()]))
+	lumi_say(str(lines[randi() % lines.size()]))
+
+
+## Update 78: Lumi sagt etwas (nur nach dem Tutorial, sonst laeuft das Tutorial weiter)
+func lumi_say(txt: String) -> void:
+	if tut_text == null or int(cfg.get("tut", 0)) < TUT.size():
+		return
+	tut_text.text = _tut_bbcode(txt)
+	tut_skip_lbl.visible = false  # nach dem Tutorial gibt es nichts zu ueberspringen
 	tut_text.visible_characters = 0
 	tut_dots.text = ""
 	tut_next.text = ""
@@ -12962,6 +12991,7 @@ func _tut_build() -> void:
 	tut_next.add_theme_font_override("font", font_bold)
 	tut_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var skip := _lbl(foot, 14, Color(0.45, 0.35, 0.25))
+	tut_skip_lbl = skip
 	skip.text = "[F1] Tutorial überspringen"
 	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	# die Fee in der Welt
@@ -13342,9 +13372,9 @@ func _fill_fritz() -> void:
 	else:
 		nl.text = "Fritz zupft gerade nur vor sich hin.\nWuensch dir unten ein Lied!"
 	_btn(nr, "Band spielen lassen" if band_pause() else "Band stoppen", true, func(): req_band_pause.rpc_id(1))
-	_btn(nr, "Duett spielen!", juke.playing and not band_pause(), func():  # Update 73: Noten fliegen von Fritz zu dir, [E] im Takt
+	_btn(nr, "Mitspielen!", juke.playing and not band_pause(), func():  # Update 78: Notenbahn, Linksklick im Takt
 		open_overlay("")
-		dorf.starte("duett"))
+		dorf.starte())
 	if not queue_view.is_empty():
 		var q := _lbl(overlay_body, 17, Color(1, 0.9, 0.62))
 		var parts := []

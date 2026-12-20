@@ -18,10 +18,6 @@ const LAMPEN := [Vector3(-8, 0, 258), Vector3(-9, 0, 263), Vector3(-5, 0, 270), 
 const MARKT := [Vector3(-11, 0, 6), Vector3(11, 0, 6), Vector3(0, 0, -13)]  # relativ zum Festplatz
 const WAREN := [["tee", "WareTee", "Nachtmarkt-Tee: +8 % Schaden, 5 Min", 3.0], ["staub", "WareStaub", "Sternstaub: 1 Tempel-Juwel", 40.0], ["kiste", "WareKiste", "Wunder-Kiste: Ueberraschung!", 10.0]]
 const BUFF := {"brot": 1.06, "tee": 1.08, "laune": 1.08, "duett": 1.1}
-const SING_N := 16
-const SING_OK := 10
-const DUETT_N := 24
-const LEAD := 1300.0
 const FENSTER := 150
 const BRIEFE := ["Liebe Grüße von Oma Faultier! Iss genug Bananen.", "Händler Mo schreibt: \"Ich komme bald wieder, mein Freund!\"",
 	"Gnom Gustav: \"Fang mich doch!\" (Er hat Geld in den Umschlag gelegt.)", "Brief vom Mega-Baum: \"...\" (Er ist nicht sehr gesprächig.)",
@@ -49,11 +45,8 @@ var mal_h := 0
 
 # Mitsingen / Duett (nur lokal, am Ende ein Lohn vom Host)
 var modus := ""
-var m_start := 0
 var m_hits := 0
-var m_noten: Array = []   # [zeit_ms (juke-Zeit), note, getroffen, Label3D]
-var m_idx := 0
-var ring: MeshInstance3D
+var m_noten: Array = []   # [zeit_ms (juke-Zeit), note, 0 offen / 1 getroffen / 2 verpasst]
 var hud: Label
 
 
@@ -65,6 +58,7 @@ func _ready() -> void:
 	_band()
 	_dorf()
 	_markt()
+	_spot_bauen()
 	hud = Label.new()
 	hud.add_theme_font_size_override("font_size", 26)
 	hud.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0.03))
@@ -345,6 +339,7 @@ func _process(delta: float) -> void:
 	var offen := markt_offen()
 	for n in markt:
 		n.visible = offen
+	_spot_tick(delta)
 	_modus_tick()
 
 
@@ -378,7 +373,7 @@ func _opa_tick(t: float) -> void:
 
 func target(pos: Vector3) -> Array:
 	if modus != "":
-		return ["dorf", "takt"]
+		return ["dorf", "takt"]  # waehrend des Spiels macht [E] nichts anderes
 	var pp := Vector2(pos.x, pos.z)
 	if pp.distance_to(Vector2(BROT_POS.x, BROT_POS.z)) < 3.2:
 		return ["dorf", "brot"]
@@ -389,8 +384,9 @@ func target(pos: Vector3) -> Array:
 			var mp: Vector3 = main.feste.FEST + MARKT[k]
 			if pp.distance_to(Vector2(mp.x, mp.z)) < 2.8:
 				return ["dorf", "markt", k]
-	if _feuer_abend() and pp.distance_to(Vector2(main.FIRE_POS.x, main.FIRE_POS.z)) < 6.5:
-		return ["dorf", "singen"]
+	var sp := spot_pos()
+	if spot and spot.visible and pp.distance_to(Vector2(sp.x, sp.z)) < 1.8:
+		return ["dorf", "spielen"]
 	return []
 
 
@@ -413,15 +409,15 @@ func prompt(t: Array) -> String:
 		"markt":
 			var w: Array = WAREN[int(t[2])]
 			return "[E] %s (%s)" % [w[2], main.fmt(preis(float(w[3])))]
-		"singen":
-			return "[E] Am Lagerfeuer mitsingen! Drück [E] im Takt, wenn der Ring klein ist."
+		"spielen":
+			return "[E] Mit der Band mitspielen! Noten fallen, [Linksklick] im Takt"
 	return ""
 
 
 func use(t: Array) -> void:
 	match str(t[1]):
 		"takt":
-			_treffer()
+			pass
 		"brot":
 			req_brot.rpc_id(1)
 		"post":
@@ -429,8 +425,8 @@ func use(t: Array) -> void:
 				req_brief.rpc_id(1)
 		"markt":
 			req_markt.rpc_id(1, int(t[2]))
-		"singen":
-			starte("sing")
+		"spielen":
+			starte()
 
 
 # ---------------------------------------------------------------- Host
@@ -527,110 +523,179 @@ func req_markt(k: int) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func req_lohn(art: String, hits: int) -> void:
-	if not multiplayer.is_server():
+func req_lohn(hits: int, n: int, kombo: int) -> void:
+	if not multiplayer.is_server() or n < 8 or n > SPIEL_N or hits > n or hits * 10 < n * 6:
 		return
 	var s: int = main._sender()
-	if art == "laune" and hits >= SING_OK:
+	_buff(s, "duett", 240.0)
+	var txt := "%s spielt mit der Band! (%d/%d Noten, beste Kombo %d)  +10 %% Schaden fuer 4 Minuten." % [main._pname(s), hits, n, kombo]
+	if hits * 100 >= n * 85:
 		_buff(s, "laune", 300.0)
-		main._send_team(0, "%s singt mit der Band am Lagerfeuer! Gute Laune: +8 %% Schaden fuer 5 Minuten." % main._pname(s))
-	elif art == "duett" and hits >= DUETT_N * 6 / 10:
-		_buff(s, "duett", 240.0)
-		main._send_team(0, "%s spielt ein Duett mit Fritz! (%d/%d Noten)  +10 %% Schaden fuer 4 Minuten." % [main._pname(s), hits, DUETT_N])
+		txt += "  Fast fehlerfrei: dazu Lagerfeuer-Laune +8 %!"
+	main._send_team(0, txt)
 
 
-# ---------------------------------------------------------------- Mitsingen & Duett (lokal)
+# ---------------------------------------------------------------- Update 78: Mitspielen (Adrian: "wie man da mitmacht gefaellt mir nicht", "soll nichts untergehen")
+# Vorne an der Buehne leuchtet ein Platz, sobald die Band spielt. [E] dort: du bekommst ein Instrument in die Hand,
+# unten faellt eine Notenbahn (wie Guitar Hero) und du spielst die Melodie mit Linksklick. Lumi weist darauf hin.
 
-func starte(art: String) -> void:
+const SPIEL_N := 32
+const LANE_LEAD := 1900.0  # so lange faellt eine Note durch die Bahn (ms)
+const PERFEKT := 70
+const LANE_W := 300.0
+const LANE_H := 430.0
+const FARBEN := [Color(1.0, 0.45, 0.35), Color(1.0, 0.82, 0.3), Color(0.45, 0.85, 0.5), Color(0.45, 0.7, 1.0)]
+var spot: Node3D
+var spot_disc: MeshInstance3D
+var lane: Control
+var instr: MeshInstance3D
+var m_combo := 0
+var m_best := 0
+var m_perf := 0
+var m_fb := ""
+var m_fb_t := 0.0
+var m_flash := 0.0
+var war_an := false
+var shot_now := -1  # nur fuer Bilder
+
+
+func spot_pos() -> Vector3:
+	return main.FIRE_POS + Vector3(B_R - 2.4, 0, 0)  # vorne mittig vor der Buehne
+
+
+func _spot_bauen() -> void:
+	spot = Node3D.new()
+	main.add_child(spot)
+	spot.global_position = spot_pos() + Vector3(0, 0.04, 0)
+	spot_disc = MeshInstance3D.new()
+	spot_disc.mesh = main._cyl(0.9, 0.9, 0.06, 24)
+	var mt := StandardMaterial3D.new()
+	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mt.albedo_color = Color(1, 0.8, 0.3, 0.75)
+	spot_disc.material_override = mt
+	spot.add_child(spot_disc)
+	var strahl := MeshInstance3D.new()
+	strahl.mesh = main._cyl(0.75, 0.9, 3.2, 16)
+	var ms := StandardMaterial3D.new()
+	ms.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ms.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ms.cull_mode = BaseMaterial3D.CULL_DISABLED
+	ms.albedo_color = Color(1, 0.85, 0.4, 0.12)
+	strahl.material_override = ms
+	strahl.position.y = 1.6
+	spot.add_child(strahl)
+	var lb: Label3D = main._label("♪ MITSPIELEN ♪\n[E]", Vector3(0, 3.0, 0), spot, 44)
+	lb.modulate = Color(1, 0.85, 0.35)
+	lb.visibility_range_end = 40.0
+	var l := OmniLight3D.new()
+	l.light_color = Color(1, 0.8, 0.4)
+	l.omni_range = 4.0
+	l.light_energy = 1.5
+	l.position.y = 1.0
+	spot.add_child(l)
+	spot.visible = false
+	lane = Control.new()
+	lane.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	lane.offset_left = -LANE_W * 0.5
+	lane.offset_right = LANE_W * 0.5
+	lane.offset_top = -LANE_H - 110.0
+	lane.offset_bottom = -110.0
+	lane.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lane.draw.connect(_lane_draw)
+	lane.visible = false
+
+
+func _spot_tick(delta: float) -> void:
+	var an: bool = main.juke != null and main.juke.playing and not main.band_pause()
+	spot.visible = an and modus == ""
+	if spot.visible:
+		var t := Time.get_ticks_msec() * 0.001
+		var sc := 1.0 + sin(t * TAU * 1000.0 / maxf(150.0, main.juke.beat_ms)) * 0.08
+		spot_disc.scale = Vector3(sc, 1, sc)
+	if an and not war_an and main.local_player and main.local_player.global_position.distance_to(main.FIRE_POS) < 40.0:
+		var n := int(main.cfg.get("mitspiel_hinweis", 0))
+		if n < 3 and main.has_method("lumi_say"):  # die ersten Male zeigt Lumi den Platz
+			main.cfg["mitspiel_hinweis"] = n + 1
+			main.lumi_say("Die Band spielt!  Siehst du den leuchtenden Platz vorne an der Bühne?  Stell dich drauf, drück [E] und spiel mit [Linksklick] mit!")
+	war_an = an
+	if modus != "":
+		m_fb_t = maxf(0.0, m_fb_t - delta) if shot_now < 0 else 0.5
+		m_flash = maxf(0.0, m_flash - delta * 4.0)
+		lane.queue_redraw()
+
+
+func starte(_art := "") -> void:
 	if main.juke == null or not main.juke.playing:
 		main.notify_local("Fritz spielt gerade nicht. Wuensch dir ein Lied!")
 		return
-	modus = art
-	m_hits = 0
-	m_idx = 0
 	m_noten.clear()
 	var now: int = Time.get_ticks_msec() - main.juke.start_ms
-	if art == "sing":
-		var bm: int = maxi(150, main.juke.beat_ms)
-		var b0: int = (now / bm + 2) * bm
-		for i in SING_N:
-			m_noten.append([b0 + i * bm, 0, false, null])
-		if ring == null:
-			ring = MeshInstance3D.new()
-			var tm := TorusMesh.new()
-			tm.inner_radius = 0.9
-			tm.outer_radius = 1.05
-			ring.mesh = tm
-			var mt := StandardMaterial3D.new()
-			mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			mt.albedo_color = Color(1, 0.8, 0.3)
-			mt.emission_enabled = true
-			mt.emission = Color(1, 0.6, 0.2)
-			ring.mesh.surface_set_material(0, mt)
-			main.add_child(ring)
-		ring.visible = true
-	else:
-		var nt: PackedInt32Array = main.juke.notes
-		var last := -9999
-		var i := 0
-		while i * 3 + 2 < nt.size() and m_noten.size() < DUETT_N:
-			var n := nt[i * 3]
-			var st := nt[i * 3 + 1]
-			if n < main.juke.ACC and st > now + int(LEAD) and st - last >= 300:
-				m_noten.append([st, n, false, null])
-				last = st
-			i += 1
-		if m_noten.size() < 6:
-			modus = ""
-			main.notify_local("Das Lied ist fast vorbei. Versuch es beim naechsten Lied!")
-			return
+	var nt: PackedInt32Array = main.juke.notes
+	var last := -9999
+	var i := 0
+	while i * 3 + 2 < nt.size() and m_noten.size() < SPIEL_N:
+		var n := nt[i * 3]
+		var st := nt[i * 3 + 1]
+		if n < main.juke.ACC and st > now + int(LANE_LEAD) and st - last >= 280:
+			m_noten.append([st, n, 0])  # 0 offen, 1 getroffen, 2 verpasst
+			last = st
+		i += 1
+	if m_noten.size() < 8:
+		main.notify_local("Das Lied ist fast vorbei. Versuch es beim naechsten Lied!")
+		m_noten.clear()
+		return
+	modus = "spielen"
+	m_hits = 0
+	m_combo = 0
+	m_best = 0
+	m_perf = 0
+	m_fb = ""
+	if lane.get_parent() == null:
+		main.ui_root.add_child(lane)
+	lane.visible = true
 	if hud.get_parent() == null:
 		main.ui_root.add_child(hud)
 	hud.visible = true
+	if main.local_player and instr == null:  # Instrument in die Hand
+		instr = MeshInstance3D.new()
+		instr.mesh = main.glb_mesh(GLB, "Kontrabass")
+		instr.scale = Vector3.ONE * 0.42
+		instr.position = Vector3(0.1, 0.55, -0.32)
+		instr.rotation = Vector3(0.2, 0, -0.9)
+		main.local_player.add_child(instr)
+	main.play_sfx("ping")
 
 
 func _modus_tick() -> void:
-	if modus == "":
+	if modus == "" or shot_now >= 0:
 		return
 	var juke = main.juke
-	if not juke.playing or main.local_player == null:
+	if not juke.playing or main.local_player == null or main.local_player.global_position.distance_to(spot_pos()) > 16.0:
 		_ende()
 		return
 	var now: int = Time.get_ticks_msec() - juke.start_ms
-	var pp: Vector3 = main.local_player.global_position
-	if modus == "sing":
-		var bm: int = maxi(150, juke.beat_ms)
-		var ph := float(posmod(now, bm)) / bm
-		ring.position = main.FIRE_POS + Vector3(0, 0.4, 0)
-		var sc := lerpf(2.6, 1.0, ph)
-		ring.scale = Vector3(sc, 1, sc)
-		if pp.distance_to(main.FIRE_POS) > 12.0:
-			_ende()
-			return
-	else:
-		var von: Vector3 = main.sloth.global_position + Vector3(0, 2.0, 0)
-		for e in m_noten:
-			var dt := float(int(e[0]) - now)
-			if dt > LEAD or e[2]:
-				continue
-			if e[3] == null and dt > -FENSTER:
-				var lb: Label3D = main._label("♪", von, main, 90)
-				lb.modulate = Color(1, 0.85, 0.3)
-				e[3] = lb
-			if e[3] != null:
-				var lb2: Label3D = e[3]
-				lb2.global_position = von.lerp(pp + Vector3(0, 1.6, 0), clampf(1.0 - dt / LEAD, 0.0, 1.2))
-				if dt < -FENSTER:
-					lb2.queue_free()
-					e[3] = null
-					e[2] = true  # verpasst
-		if pp.distance_to(main.sloth.global_position) > 14.0:
-			_ende()
-			return
-	var letzt: int = int(m_noten[m_noten.size() - 1][0])
-	hud.text = ("Mitsingen: %d / %d im Takt" if modus == "sing" else "Duett mit Fritz: %d / %d Noten") % [m_hits, m_noten.size()]
-	if now > letzt + FENSTER + 200:
+	for e in m_noten:
+		if int(e[2]) == 0 and now - int(e[0]) > FENSTER:
+			e[2] = 2
+			m_combo = 0
+			_fb("Daneben")
+	hud.text = "Mitspielen mit der Band:  %d / %d   Kombo x%d" % [m_hits, m_noten.size(), m_combo]
+	if now > int(m_noten[m_noten.size() - 1][0]) + FENSTER + 400:
 		_ende()
+
+
+func _fb(t: String) -> void:
+	m_fb = t
+	m_fb_t = 0.6
+
+
+func _input(ev: InputEvent) -> void:
+	if modus == "" or headless:
+		return
+	if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+		_treffer()
+		get_viewport().set_input_as_handled()
 
 
 func _treffer() -> void:
@@ -639,46 +704,79 @@ func _treffer() -> void:
 	var bd := FENSTER + 1
 	for i in m_noten.size():
 		var e: Array = m_noten[i]
-		if e[2] and modus == "duett":
+		if int(e[2]) != 0:
 			continue
 		var d := absi(int(e[0]) - now)
-		if d < bd and not (modus == "sing" and e[2]):
+		if d < bd:
 			bd = d
 			best = i
 	if best < 0:
 		main.play_sfx("klack", null, -10.0, 0.8)
+		m_combo = 0
+		_fb("Zu früh!")
 		return
 	var e: Array = m_noten[best]
-	e[2] = true
+	e[2] = 1
 	m_hits += 1
-	if modus == "sing":
-		main.play_sfx("gesang", main.FIRE_POS, -8.0, pow(2.0, (int(main.band_t.root) + [0, 4, 7, 12][m_hits % 4] - 7) / 12.0))
-		ring.scale *= 1.25
+	m_combo += 1
+	m_best = maxi(m_best, m_combo)
+	m_flash = 1.0
+	if bd <= PERFEKT:
+		m_perf += 1
+		_fb("PERFEKT!" if m_combo < 10 else "PERFEKT!  x%d" % m_combo)
 	else:
-		main.juke._pluck(clampi(int(e[1]) + 12, 36, 88))
-		if e[3] != null:
-			(e[3] as Label3D).queue_free()
-			e[3] = null
+		_fb("Gut!")
+	main.juke._pluck(clampi(int(e[1]) + 12, 36, 88))
+	arm_hit = 0.12
+
+
+func _lane_draw() -> void:
+	if modus == "":
+		return
+	var w := LANE_W
+	var h := LANE_H
+	var hit_y := h - 56.0
+	lane.draw_rect(Rect2(0, 0, w, h), Color(0.16, 0.09, 0.04, 0.6))
+	for k in 4:
+		var x := 30.0 + k * (w - 60.0) / 3.0
+		lane.draw_line(Vector2(x, 0), Vector2(x, h), Color(1, 0.85, 0.5, 0.12), 2.0)
+	lane.draw_line(Vector2(8, hit_y), Vector2(w - 8, hit_y), Color(1, 0.85, 0.35, 0.6 + 0.4 * m_flash), 4.0 + 6.0 * m_flash)
+	var now: int = Time.get_ticks_msec() - main.juke.start_ms if shot_now < 0 else shot_now
+	for e in m_noten:
+		var dt := float(int(e[0]) - now)
+		if dt > LANE_LEAD or int(e[2]) == 1 or dt < -400.0:
+			continue
+		var col := posmod(int(e[1]), 4)
+		var x := 30.0 + col * (w - 60.0) / 3.0
+		var y := hit_y - dt / LANE_LEAD * hit_y
+		var c: Color = FARBEN[col] if int(e[2]) == 0 else Color(0.5, 0.45, 0.4, 0.5)
+		lane.draw_circle(Vector2(x, y), 17.0, Color(0, 0, 0, 0.35))
+		lane.draw_circle(Vector2(x, y), 15.0, c)
+		lane.draw_circle(Vector2(x - 4, y - 5), 4.0, Color(1, 1, 1, 0.5))
+	var f := lane.get_theme_default_font()
+	lane.draw_string(f, Vector2(0, h - 14.0), "Linksklick, wenn die Note die Linie trifft", HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color(1, 0.92, 0.75))
+	if m_fb_t > 0.0:
+		var fc := Color(1, 0.85, 0.3) if m_fb.begins_with("PERFEKT") else (Color(0.6, 1, 0.6) if m_fb == "Gut!" else Color(1, 0.5, 0.4))
+		fc.a = minf(1.0, m_fb_t * 3.0)
+		lane.draw_string(f, Vector2(0, hit_y - 40.0 - (0.6 - m_fb_t) * 40.0), m_fb, HORIZONTAL_ALIGNMENT_CENTER, w, 34, fc)
 
 
 func _ende() -> void:
 	if modus == "":
 		return
-	var art := "laune" if modus == "sing" else "duett"
 	var hits := m_hits
 	var n := m_noten.size()
 	modus = ""
 	hud.visible = false
-	if ring:
-		ring.visible = false
-	for e in m_noten:
-		if e[3] != null:
-			(e[3] as Label3D).queue_free()
+	lane.visible = false
+	if instr:
+		instr.queue_free()
+		instr = null
 	m_noten.clear()
-	if (art == "laune" and hits >= SING_OK) or (art == "duett" and hits >= DUETT_N * 6 / 10):
-		req_lohn.rpc_id(1, art, hits)
+	if hits * 10 >= n * 6:
+		req_lohn.rpc_id(1, hits, n, m_best)
 	else:
-		main.notify_local("%d von %d getroffen. Fast! Probier es nochmal." % [hits, n])
+		main.notify_local("%d von %d Noten getroffen. Fast! Stell dich nochmal auf den Platz." % [hits, n])
 
 
 # ---------------------------------------------------------------- Update 75: Buehne (Adrian: "Band besser sortiert, einstellen wer spielt und wo")

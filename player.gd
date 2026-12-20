@@ -808,7 +808,7 @@ func _local_chop(delta: float) -> void:
 	chop_timer -= delta
 	if was > 0.0 and chop_timer <= 0.0:
 		ready_at = Time.get_ticks_msec()
-	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode
+	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode and not (main.dorf and main.dorf.modus != "")  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
 	var clicked := Input.is_action_just_pressed("chop") and chopping
 	var hit := _aim(8.0)
 	if stuck and (hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("tree_index")):
