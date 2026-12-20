@@ -247,6 +247,9 @@ const ITEMS := {
 	"sandale": {"name": "Rinden-Sandalen", "color": Color(0.6, 0.4, 0.23), "sell": 6, "use": "Schneller laufen (90 s)"},
 	"scheuche": {"name": "Affen-Scheuche", "color": Color(0.85, 0.3, 0.25), "sell": 9, "use": "Affen lassen dich in Ruhe (150 s)"},
 	"kiste": {"name": "Holzkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
+	"samen": {"name": "Dschungel-Samen", "color": Color(0.55, 0.62, 0.25), "sell": 30, "use": ""},  # Update 120: Erkundung
+	"edelholz": {"name": "Edelholz", "color": Color(0.62, 0.2, 0.14), "sell": 250, "use": ""},
+	"schnipsel": {"name": "Karten-Schnipsel", "color": Color(0.93, 0.86, 0.68), "sell": 20, "use": ""},
 	"seite": {"name": "Tagebuch-Seite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
 	"goldpilz": {"name": "Goldpilz", "color": Color(1.0, 0.75, 0.15), "sell": 900, "use": "30 s DOPPELTES GELD fürs Team"},
 	# v34 Hexenkessel: Traenke halten lange, Feuerwerk ist reine Show (und manchmal ein Knaller in der Hand)
@@ -300,6 +303,7 @@ var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Tea
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
 var helfer2: Node  # Update 106: helfer2.gd (Helfer aufräumen: Nachtschicht, Morgenpost, Werkplatz, Gesichter)
+var berufe: Node  # Update 120: berufe.gd + erkundung.gd (Helfer-Berufe, Expeditions-Tor)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -1145,6 +1149,10 @@ func _build_world() -> void:
 	helfer2.name = "Helfer2"
 	helfer2.main = self
 	add_child(helfer2)
+	berufe = preload("res://berufe.gd").new()
+	berufe.name = "Berufe"
+	berufe.main = self
+	add_child(berufe)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1253,6 +1261,7 @@ func _build_world() -> void:
 	regal.bauen()
 	holzhof.bauen()
 	helfer2.bauen()
+	berufe.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -4805,6 +4814,9 @@ func _update_goal() -> void:
 			"Tipp: Eine neue Saison mit goldenen Sägeblättern gibt es erst, wenn ihr den Mega-Baum gefällt habt.",
 			"Tipp: Drück [K]: du hebst die Axt vor die Augen und kannst die Runen-Steine in andere Fassungen ziehen.",
 			"Tipp: Ein Upgrade hängt erst, wenn seine Station genug Sterne hat. Sterne gibt es am Namensschild in der Baumeister-Hütte.",
+			"Tipp: Trag einen Helfer zur Berufs-Tafel beim Helfer-Markt und schau eine Plakette an: mit [E] lernt er Fäller, Träger, Säger, Pflanzer, Köhler-Gehilfe oder Späher.",
+			"Tipp: Am Expeditions-Tor am Camp-Rand schickst du einen getragenen Helfer mit [E] in den Dschungel. Er kommt mit Samen, Edelholz und Karten-Schnipseln zurück.",
+			"Tipp: Pflanzer machen aus Samen Edel-Setzlinge, Träger bringen das Edelholz zum Holzhof. 4 Karten-Schnipsel ergeben am Logbuch eine Schatzkarte.",
 			"Tipp: Helfer steigen durch Arbeit im Level. Ab Level 2, 5, 8, 12 und 16 können sie in der Helfer-Schule die Rang-Prüfung machen.",
 			"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!",
 			"Tipp: Mit [B] bauen: zeig auf eine Plattform oder Wand, dann baust du oben drauf weiter. Treppen und Leitern führen hoch.",
@@ -4921,6 +4933,9 @@ func _interact_target() -> Array:
 	var ts := int(cfg.get("tut", 0))
 	if lumi_near() and ts < TUT.size() and TUT[ts][2] == "wait":  # Update 75: Lumi wartet auf [E]
 		return ["lumi"]
+	var bf120: Array = berufe.target(local_player.global_position) if berufe else []  # Update 120: Berufs-Tafel, Expeditions-Tor, Logbuch
+	if not bf120.is_empty():
+		return bf120
 	var ht: Array = hmarkt.trage_target(local_player.global_position) if hmarkt else []  # Update 96: Helfer tragen
 	if not ht.is_empty():
 		return ht
@@ -5169,6 +5184,8 @@ func _interact_prompt() -> String:
 			return meinbaum.prompt(t)
 		"hwt":
 			return hmarkt.trage_prompt(t)
+		"beruf":
+			return berufe.prompt(t)
 		"wz2":
 			return wz2.prompt(t)
 		"lumi":
@@ -5288,6 +5305,8 @@ func _interact() -> void:
 			meinbaum.use(t)
 		"hwt":
 			hmarkt.trage_use(t)
+		"beruf":
+			berufe.use(t)
 		"wz2":
 			wz2.use(t)
 		"lumi":
@@ -10020,6 +10039,9 @@ func _selftest() -> void:
 		prog.erase("nacht_log")
 		if not h6.is_empty():
 			fails.append("helfer106 %s" % str(h6))
+		var h120: Array = berufe.selbsttest()  # Update 120: Berufe, Baumschule, Meiler, Träger, Späher, Erkundung, Logbuch
+		if not h120.is_empty():
+			fails.append("berufe120 %s" % str(h120))
 		# Update 55: Gluecks-Halle (Platz frei, Gewinne, Hoch oder Tief, Automat) und Begegnungen
 		var hf := []
 		if not _clear_ids(halle.POS, 9.0).is_empty() or zone_at(halle.POS) != 1:
@@ -10664,6 +10686,10 @@ func _shot() -> void:
 				prog.hw[k].nacht = true
 			await get_tree().create_timer(1.0).timeout
 			_pose(wn.global_transform * Vector3(1.2, 0.5, 6.0), wn.global_transform * Vector3(1.5, 0.8, 0), -0.1)])
+	if "--u120" in args and local_player and berufe and berufe.tafel:  # Update 120: Kontrollbilder Berufe + Erkundung
+		berufe.posen(shot_posen)
+	if "--u120check" in args and berufe:
+		await berufe.check()
 	if "--u106check" in args and helfer2:
 		await get_tree().create_timer(10.0).timeout
 		for z in helfer2.pruef():
@@ -14278,6 +14304,8 @@ func _workers_tick(delta: float) -> void:
 			continue
 		if hschule.tick(k, w, hw):  # Update 97: trainiert am Übungsklotz
 			continue
+		if berufe.tick(k, w, hw, delta):  # Update 120: Beruf-Arbeitsort oder Erkundung
+			continue
 		if helfer2.tick(k, w, hw, delta):  # Update 106: Werkplatz im Camp (sägen, tragen, stapeln)
 			continue
 		var rest := _hw_wants_rest(hw) or (_hw_post(hw) != Vector3.INF and bool(prog.get("streik", false)))
@@ -14493,6 +14521,8 @@ func _workers_visual(delta: float) -> void:
 			play_sfx("chop", n.global_position + Vector3(0, 1, 0), -10.0, randf_range(0.9, 1.2))
 		if helfer2:
 			helfer2.visual(vi, v, n, delta)  # Update 106: Name nur beim Hinschauen, Gesicht, Werkplatz
+		if berufe:
+			berufe.visual(vi, v, n, delta)  # Update 120: Hut + Werkzeug, Arbeitsorte, Erkundung
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
@@ -18218,7 +18248,7 @@ func hw_factor(nur_nacht := false) -> float:
 		return 1.0
 	var f := 0.0
 	for i in n:
-		if str(hw[i].task) != "pause" and (not nur_nacht or bool(hw[i].get("nacht", false))):
+		if str(hw[i].task) != "pause" and not hw[i].has("exp") and (not nur_nacht or bool(hw[i].get("nacht", false))):  # Update 120: auf Erkundung = weg
 			f += (0.6 + 0.4 * float(hw[i].mood) / 100.0) * (1.0 + 0.03 * hw_lvl(hw[i]))
 	return f / n
 
@@ -18242,6 +18272,8 @@ func _hw_label(i: int, kind: int) -> String:
 		extra = "\nTraining: noch %d s" % hschule.rest_s(hw[i])
 	elif _hw_post(hw[i]) != Vector3.INF:
 		extra = "\nSTREIK! Kein Lohn" if bool(prog.get("streik", false)) else "\nam Posten"
+	if berufe and berufe.beruf(hw[i]) != "":  # Update 120
+		extra += "\n" + berufe.name_von(berufe.beruf(hw[i]))
 	return "%s\n%s · %s%s" % [hw[i].n, helfer2.titel(hw[i]), HW_TRAITS.get(str(hw[i].get("tr", "")), {"name": "?"}).name, extra]  # Update 106: Laune steht im Gesicht
 
 

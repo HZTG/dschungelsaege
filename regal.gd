@@ -9,7 +9,9 @@ var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/regal.glb"
 const SORTEN := ["harz", "juwel", "kupfer", "eisen", "gluterz", "kristall", "bernstein", "fossil", "relikt", "tabak", "gras", "eiskristall"]
-const PLATZ := AABB(Vector3(-1.8, 0.1, -0.75), Vector3(3.6, 2.8, 1.5))
+const FUND := ["samen", "edelholz", "schnipsel", "kohle"]  # Update 120: Fund-Ecke (Erkundung, Baumschule, Kohlenmeiler), nicht zum Einräumen
+const FUND_X := 2.3
+const PLATZ := AABB(Vector3(-1.8, 0.1, -0.75), Vector3(4.65, 2.8, 1.5))
 const REICH := 4.5
 
 var node: Node3D
@@ -63,7 +65,38 @@ func bauen() -> void:
 		l.rotation.y = PI
 		a.add_child(l)
 		faecher[k] = {"anker": a, "lbl": l}
+	_fund_ecke()
 	_platz()
+
+
+## Update 120: schmales Seitenregal rechts, je Fach eine Sorte von oben nach unten
+func _fund_ecke() -> void:
+	var m := MeshInstance3D.new()
+	m.mesh = main.glb_mesh("res://models/berufe.glb", "FundEcke")
+	m.position = Vector3(FUND_X, 0, 0)
+	node.add_child(m)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(0.95, 2.5, 0.8)
+	cs.shape = bx
+	cs.position = Vector3(FUND_X, 1.25, 0)
+	body.add_child(cs)
+	node.add_child(body)
+	for i in FUND.size():
+		var a := Node3D.new()
+		a.position = Vector3(FUND_X, 1.89 - i * 0.57, -0.05)
+		node.add_child(a)
+		var l := Label3D.new()
+		l.font = main.font_bold
+		l.font_size = 20
+		l.pixel_size = 0.004
+		l.outline_size = 6
+		l.modulate = Color(1, 0.95, 0.85)
+		l.position = Vector3(0, 0.05, -0.36)
+		l.rotation.y = PI
+		a.add_child(l)
+		faecher[FUND[i]] = {"anker": a, "lbl": l}
 
 
 ## Freier Platz neben dem Holzlager (nichts darf ineinander stecken)
@@ -220,7 +253,7 @@ func _karte() -> void:
 		return
 	var s := "[b]Rohstoff-Regal[/b] (gehört dem ganzen Team)\nAmboss, Zwergen-Schmiede, Roll-Tisch und Kessel nehmen von hier, was dir fehlt."
 	var any := false
-	for k in SORTEN:
+	for k in SORTEN + FUND:
 		if menge(k) > 0 and main.ITEMS.has(k):
 			any = true
 			s += "\n%s: [b]%d[/b]" % [main.ITEMS[k].name, menge(k)]
