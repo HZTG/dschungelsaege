@@ -299,6 +299,8 @@ var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
+var kurs: Node  # Update 110: kurs.gd (Holz-Kurs-Tafel, Tagesangebot, Ausrufer)
+var affen: Node  # Update 110: affen.gd (Affen-Stand: Lärm-Topf, Spritze, Köder; witzige Treffer)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -1139,6 +1141,14 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
+	kurs = preload("res://kurs.gd").new()  # Update 110
+	kurs.name = "KursLogik"
+	kurs.main = self
+	add_child(kurs)
+	affen = preload("res://affen.gd").new()
+	affen.name = "AffenLogik"
+	affen.main = self
+	add_child(affen)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1246,6 +1256,8 @@ func _build_world() -> void:
 	meinbaum.bauen()
 	regal.bauen()
 	holzhof.bauen()
+	kurs.bauen()  # Update 110
+	affen.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -3972,7 +3984,7 @@ func _build_ui() -> void:
 	help.name = "  Steuerung  "
 	tabs.add_child(help)
 	var ht := _lbl(help, 17)
-	ht.text = "WASD  laufen\nShift  rennen\nLeertaste  springen\nLinksklick  hacken (auf den leuchtenden Ring = kritisch!)\nRechtsklick  Waffe gegen Affen\nE  Gebäude benutzen, Upgrades kaufen\nTab  Inventar und Rangliste\nB  Bau-Modus (Mausrad, R drehen, G Gebäude verschieben)\nV  Ego-Sicht\nP  Foto-Modus\nMausrad-Klick  Pingen\nF5  speichern     F2  Beitritts-Code kopieren\nEsc  Menü und Einstellungen"
+	ht.text = "WASD  laufen\nShift  rennen\nLeertaste  springen\nLinksklick  hacken (auf den leuchtenden Ring = kritisch!)\nRechtsklick  Waffe gegen Affen\nN  Affen-Sachen wechseln (Topf, Spritze, Köder)\nE  Gebäude benutzen, Upgrades kaufen\nTab  Inventar und Rangliste\nB  Bau-Modus (Mausrad, R drehen, G Gebäude verschieben)\nV  Ego-Sicht\nP  Foto-Modus\nMausrad-Klick  Pingen\nF5  speichern     F2  Beitritts-Code kopieren\nEsc  Menü und Einstellungen"
 	var brow := HBoxContainer.new()
 	brow.add_theme_constant_override("separation", 8)
 	outer.add_child(brow)
@@ -4788,6 +4800,9 @@ func _update_goal() -> void:
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
 			"Tipp: Im Holzhof neben der Sägemühle kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm ...), gibt es bis +30 % Vielfalt-Bonus.",
 			"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
+			"Tipp: Am Affen-Stand neben der Schmiede gibt es Lärm-Topf, Bambus-Spritze und Bananen-Köder. Taste N nimmt sie in die Hand, Rechtsklick benutzt sie.",
+			"Tipp: Ein Bananen-Köder lockt die Affen weg vom Holz. Wer gerade Holz geklaut hat, lässt es für die Bananen fallen!",
+			"Tipp: Die Holz-Kurs-Tafel vor dem Holzhof zeigt, welche Holzsorte gerade viel bringt. Das Tagesangebot gibt jeden Morgen +25 % auf eine Sorte.",
 			"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
 			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
 			"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
@@ -4924,6 +4939,9 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = holzhof.target(local_player.global_position) if holzhof else []  # Update 105: Hebel im Holzhof
+	if not h2.is_empty():
+		return h2
+	h2 = affen.target(local_player.global_position) if affen else []  # Update 110: Affen-Stand
 	if not h2.is_empty():
 		return h2
 	h2 = meinbaum.target(local_player.global_position) if meinbaum else []  # Update 105: Upgrade-Fenster am eigenen Baum
@@ -5155,6 +5173,8 @@ func _interact_prompt() -> String:
 			return regal.prompt(t)
 		"hof_hebel":
 			return holzhof.prompt(t)
+		"affen":
+			return affen.prompt(t)
 		"meinbaum":
 			return meinbaum.prompt(t)
 		"hwt":
@@ -5274,6 +5294,8 @@ func _interact() -> void:
 			regal.use(t)
 		"hof_hebel":
 			holzhof.use(t)
+		"affen":
+			affen.use(t)
 		"meinbaum":
 			meinbaum.use(t)
 		"hwt":
@@ -6816,6 +6838,8 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 		return
 	last_shot[sender] = now
 	m.hp -= (3 if weapon == -2 else 1) if weapon < 0 else int(WEAPONS[weapon].dmg) + zw_lvl("klinge")
+	if affen:
+		affen.treffer(i, weapon)  # Update 110: witzige Reaktion je Waffe
 	if m.hold:
 		m.hold = false
 		_server_spawn_drop(m.pos + Vector3(0, 0, 1), "holz", m.stolen, m.get("stolen_zone", 0))
@@ -6846,6 +6870,8 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 func show_shot(from: Vector3, to: Vector3, weapon: int) -> void:
 	if from.distance_to(to) > 60.0 or weapon < 0 or weapon >= WEAPONS.size():
 		return
+	if affen:
+		affen.wurf_fx(weapon)  # Update 110: Wurf mit Schwung (Arm, Ego-Sicht)
 	var mi := MeshInstance3D.new()
 	mi.mesh = glb_mesh("res://models/werkzeug.glb", WEAPONS[weapon].proj)
 	add_child(mi)
@@ -7878,7 +7904,7 @@ func fab_helper_price(i: int) -> float:
 
 
 func market_f(z: int) -> float:
-	return market[z] if z > 0 and z < market.size() else 1.0
+	return (market[z] if z > 0 and z < market.size() else 1.0) * (kurs.tages_f(z) if kurs else 1.0)  # Update 110: Tagesangebot
 
 
 func _init_market() -> void:
@@ -7895,8 +7921,8 @@ func _market_tick(delta: float) -> void:
 		return
 	market_acc = 0.0
 	for z in range(1, MAX_ZONE + 1):
-		var f: float = market[z] * exp(randfn(0.0, 0.13))
-		market[z] = clampf(lerpf(f, 1.0, 0.12), 0.6, 1.6)
+		var f: float = market[z] * exp(randfn(0.0, 0.05))  # Update 110: ruhige Grundpreise, sanftes Steigen/Fallen
+		market[z] = clampf(lerpf(f, 1.0, 0.15), 0.75, 1.35)
 		market_hist[z].append(market[z])
 		if market_hist[z].size() > 16:
 			market_hist[z].pop_front()
@@ -7905,7 +7931,7 @@ func _market_tick(delta: float) -> void:
 	for z in range(1, unlocked_zone + 1):
 		if market[z] > market[best]:
 			best = z
-	if market[best] > 1.35:
+	if market[best] > 1.25:
 		notify.rpc("Holzmarkt: %s ist gerade heiss begehrt (x%.2f)!" % [ZONES[best].wood, market[best]])
 
 
@@ -9614,6 +9640,9 @@ func _selftest() -> void:
 			fails.append("holzhof %.1f %.1f %.1f %d" % [g1, g2, g3, wood_store])
 		prog.erase("hof")
 		wood_store = ws105
+		if affen and kurs:  # Update 110: Affen-Sachen (Kauf, Topf, Spritze, Köder, Treffer) und Holz-Kurs (Tagesangebot, ruhige Preise)
+			fails.append_array(affen.selbsttest())
+			fails.append_array(kurs.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -10520,6 +10549,10 @@ func _shot() -> void:
 			await get_tree().create_timer(0.4).timeout
 			open_overlay("altar")
 			await get_tree().create_timer(0.8).timeout])
+	if "--u110" in args and local_player and affen and kurs:  # Update 110: Kontrollbilder Affen-Stand, Lärm-Topf, Spritze, Köder, Treffer, Kurs-Tafel
+		affen.posen()
+	if "--u110check" in args and affen:
+		await affen.check()
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():
@@ -13312,6 +13345,8 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 	if m.has("hat_node"):
 		m.hat_node.visible = m.hat
 		m.zzz.visible = m.state == "sleep"
+	if affen and affen.anim(m, delta):  # Update 110: Ohren zu, nass schütteln, Bananen mampfen, Treffer-Reaktionen
+		return
 	if m.state == "sleep":  # Update 40: zusammengerollt schlafen, Zzz steigt auf
 		vis.position.y = 0.2
 		vis.rotation.z = lerpf(vis.rotation.z, PI / 2, minf(1.0, delta * 3.0))
