@@ -977,6 +977,27 @@ func req_karre_verkauf() -> void:
 	main._send_team(0, "%s hat die Schubkarre ausgekippt: +%s" % [main._pname(s), main.fmt(earned)])
 
 
+## Schubkarre in einen Einwurf-Trichter kippen: die Stämme laufen dann übers Fließband
+@rpc("any_peer", "call_local", "reliable")
+func req_karre_trichter(pid: int) -> void:
+	if not multiplayer.is_server() or not main.pieces.has(pid):
+		return
+	var s: int = main._sender()
+	var p = main._player(s)
+	if p == null or not karren.has(s) or main._flat(p.global_position).distance_to(main._flat(main.pieces[pid].pos)) > 5.0:
+		return
+	var lst: Array = karre_liste.get(s, [])
+	if lst.is_empty():
+		return
+	var n: int = main.foerder.einfuellen(pid, lst)
+	karre_liste[s] = lst.slice(n)
+	main._stat(s, "holz", n)
+	main._role_xp(s, "traeger", float(n))
+	_karre_senden(s)
+	if n < lst.size():
+		main._tell(s, "Der Trichter ist voll. Warte, bis das Band ihn leert.")
+
+
 func _an_verkauf(pos: Vector3) -> bool:
 	for sp in main.sell_points():
 		if main._flat(pos).distance_to(main._flat(sp)) < 11.0:
@@ -1117,6 +1138,8 @@ func target(pos: Vector3) -> Array:
 	if not k.is_empty() and k.push:
 		if _an_verkauf(pos) and (not k.zs.is_empty() or int(k.riese) >= 0):
 			return ["h2", "auskippen"]
+		if not k.zs.is_empty() and main.foerder.trichter_bei(pos, 4.0) >= 0:
+			return ["h2", "trichter", main.foerder.trichter_bei(pos, 4.0)]
 		if int(k.riese) < 0:
 			var kp: Vector3 = pp + _fwd(main.local_player) * 1.45
 			for id in riesen:
@@ -1175,6 +1198,8 @@ func prompt(t: Array) -> String:
 			return "[E] Schubkarre auskippen: %d Stämme%s" % [k.zs.size(), " + Riesenstamm" if int(k.riese) >= 0 else ""]
 		"riese_laden":
 			return "[E] Riesenstamm auf die Schubkarre laden"
+		"trichter":
+			return "[E] Schubkarre in den Trichter kippen  (%d Stämme aufs Fließband)" % karren.get(me, {}).get("zs", []).size()
 		"abstellen":
 			return "[E] Schubkarre abstellen  (%d/%d Stämme, langsam um die Kurven!)" % [karren.get(me, {}).get("zs", []).size(), KARRE_CAP]
 		"loslassen":
@@ -1202,6 +1227,8 @@ func use(t: Array) -> void:
 			req_karre_verkauf.rpc_id(1)
 		"riese_laden":
 			req_karre_riese.rpc_id(1, int(t[2]))
+		"trichter":
+			req_karre_trichter.rpc_id(1, int(t[2]))
 		"abstellen":
 			req_karre.rpc_id(1, false)
 		"loslassen", "anpacken":

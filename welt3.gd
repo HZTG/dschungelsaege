@@ -13,7 +13,7 @@ var headless := false
 const GLB := "res://models/welt3.glb"  # art/welt3.py
 const LAUB_CELL := 22.0
 const MATSCH_CELL := 46.0
-const KISTE_MOD := 67
+const KISTE_MOD := 211  # Adrian 18:18: Truhen im Baum seltener (war 67)
 const SPRENG_SEK := 2.6
 const NACHWUCHS := 45.0
 

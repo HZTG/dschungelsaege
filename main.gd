@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 92  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 93  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -288,6 +288,7 @@ var uiw: Node  # Update 75: ui_werte.gd (Rucksack mit Mengen-Verkauf, neues Wert
 var campwege: Node  # Update 83: campwege.gd (Pflaster-Platz, Wege zu allen Stationen, Laternen)
 var schau: Node  # Update 82: schaufenster.gd (naechstes Angebot schwebt ueber jedem Laden)
 var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zeremonie, Glueckskarten)
+var foerder: Node  # Update 93: foerder.gd (Fließbänder, Einwurf-Trichter, Lagerhalle, Helfer-Schubkarren)
 var holz2: Node  # Update 92: holz2.gd (Staemme kicken, Wackel-Turm, Riesenstaemme, Namen ritzen, Schubkarre)
 var welt3: Node  # Update 91: welt3.gd (Wetterfahne, Boeen, Laub, Schlamm, Baumkisten, Wurzelstoecke)
 var kunden: Node  # Update 90: kunden.gd (Stammkunden laufen als Figuren ins Camp)
@@ -440,6 +441,7 @@ var msg_panel: PanelContainer
 var shown_money := 0.0
 var win_label: Label
 var last_click_ms := 0
+var maus_ms := 0  # letzte Mausbewegung (Fenster nicht umbauen, während man zielt)
 var ende_who := ""
 var combo_label: Label
 var crosshair: Label
@@ -1081,6 +1083,10 @@ func _build_world() -> void:
 	wz2.name = "Wz2"
 	wz2.main = self
 	add_child(wz2)
+	foerder = preload("res://foerder.gd").new()
+	foerder.name = "Foerder"
+	foerder.main = self
+	add_child(foerder)
 	holz2 = preload("res://holz2.gd").new()
 	holz2.name = "Holz2"
 	holz2.main = self
@@ -4048,11 +4054,11 @@ func open_overlay(kind: String) -> void:
 	if kind != "" and was == "":  # Fenster schwingt wie ein Schild herein
 		play_sfx("pop", null, -6.0, 0.8)
 		overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)  # Update 86: schiebt sich von rechts herein
-		overlay.scale = Vector2(0.94, 0.94)
+		overlay.scale = Vector2.ONE * 0.94 * menu_s()
 		overlay.rotation = 0.0
 		overlay.modulate.a = 0.0
 		var tw := create_tween().set_parallel()
-		tw.tween_property(overlay, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(overlay, "scale", Vector2.ONE * menu_s(), 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(overlay, "modulate:a", 1.0, 0.15)
 	overlay_layer.move_to_front()
 	if kind != "" and was == "" and station_pos.has(kind) and local_player and not (schrank and schrank.aktiv):
@@ -4113,8 +4119,24 @@ func _swatch(parent: Node, c: Color) -> void:
 	parent.add_child(p)
 
 
+## Fenster bei der nächsten ruhigen Gelegenheit neu füllen (nicht mitten im Zielen auf einen Knopf)
+func overlay_auffrischen() -> void:
+	overlay_acc = 99.0
+
+
+func _overlay_ruhig() -> bool:
+	var jetzt := Time.get_ticks_msec()
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or jetzt - last_click_ms < 700 or jetzt - maus_ms < 450:
+		return false
+	var h := get_viewport().gui_get_hovered_control()
+	return not (h and overlay.is_ancestor_of(h) and (h is BaseButton or h is Range or h is LineEdit))
+
+
 func _fill_overlay() -> void:
+	var scroll_y := overlay_scroll.scroll_vertical if overlay_scroll else 0
 	_fill_overlay_inner()
+	if overlay_scroll and scroll_y > 0:
+		(func(): overlay_scroll.scroll_vertical = scroll_y).call_deferred()  # beim Auffrischen nicht nach oben springen
 	if overlay_kind == "":
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
@@ -4141,7 +4163,13 @@ func _parch_text(n: Node, on_card: bool) -> void:
 
 func _fit_overlay() -> void:
 	var ms := overlay_body.get_combined_minimum_size()
-	overlay_scroll.custom_minimum_size = Vector2(ms.x + 12.0, minf(ms.y, get_viewport().get_visible_rect().size.y - 200.0))
+	overlay_scroll.custom_minimum_size = Vector2(ms.x + 12.0, minf(ms.y, get_viewport().get_visible_rect().size.y / menu_s() - 200.0))
+	overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)
+
+
+## Einstellung "Fenster-Größe": nur die Menü-Fenster, unabhängig von der Schrift im HUD
+func menu_s() -> float:
+	return clampf(float(cfg.get("menu", 1.0)), 0.7, 1.5)
 
 
 ## Update 39: das Ende. Nach dem Mega-Baum gibt es eine richtige Abschluss-Seite und dann die neue Runde.
@@ -4536,7 +4564,8 @@ func _process(delta: float) -> void:
 	overlay_acc += delta
 	_build_tick()
 	# Update 39 (Adrian: Klicks kamen nicht oder zu spaet an): nicht mitten im Klick neu bauen und seltener
-	if overlay_kind != "" and overlay_kind != "einstellungen" and overlay_acc > 1.0 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) and Time.get_ticks_msec() - last_click_ms > 700:
+	# Adrian 18:15 (wieder): Klicks gingen verloren. Jetzt wird nie umgebaut, solange die Maus auf einem Knopf ist oder sich gerade bewegt
+	if overlay_kind != "" and overlay_kind != "einstellungen" and overlay_acc > 1.0 and _overlay_ruhig():
 		overlay_acc = 0.0
 		_fill_overlay()
 
@@ -4677,6 +4706,10 @@ func _update_goal() -> void:
 			"Tipp: Dicke Bäume lassen manchmal einen Riesenstamm fallen. Allein schleppst du ihn langsam, zu zweit geht es schnell und gibt 25 % mehr.",
 			"Tipp: Schau einen Baum an und drück [E]: du ritzt deinen Namen in die Rinde. Wer den Baum fällt, kriegt doppeltes Holzgeld.",
 			"Tipp: Rucksack voll? Lauf gegen Stämme am Boden und kick sie weg!",
+			"Tipp: Im Bau-Modus [B] gibt es Fließbänder: Klick für Klick ziehst du ein Band vom Waldweg bis zur Mühle. Die Stämme fahren von selbst hin.",
+			"Tipp: Stell einen Einwurf-Trichter an den Anfang eines Bandes. Rucksack oder Schubkarre reinkippen und das Band erledigt den Rest.",
+			"Tipp: Helfer schieben ihr Holz mit grünen Schubkarren zum nächsten Trichter, wenn der näher ist als die Mühle.",
+			"Tipp: Endet ein Band an der Lagerhalle oder einem Regal, landen die Stämme im Holzlager. Eine Lagerhalle fasst 120 Stämme mehr.",
 			"Tipp: Füttere und streichle deinen Begleiter, sonst wird er hungrig. Lieblingsessen zählt doppelt für die Freundschaft!",
 			"Psst... nachts leuchten Glühwürmchen-Schwärme ums Camp. Fang sie ins Glas: jedes Glas am Lagerfeuer gibt nachts +1 % Geld.",
 			"Tipp: Begrüß alle Tiere im Camp (Katze, Pfau, Frosch, Eule, Ameisen, deinen Begleiter) und werde Tierfreund: +3 % Geld für immer.",
@@ -5259,6 +5292,7 @@ func _host(load_save: bool) -> void:
 	_clear_floss()
 	_clear_mine()
 	holz2.start_host.call_deferred()
+	foerder.start_host.call_deferred()
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
 	upnp_status = "Router: versuche Port %d zu öffnen..." % PORT
 	upnp_thread = Thread.new()
@@ -5373,6 +5407,8 @@ func _on_peer_connected(id: int) -> void:
 		zs.append(clampi(int(drop_zone.get(did, 0)), 0, 255))
 	sync_drops.rpc_id(id, ids, pos, types, zs)
 	sync_carry.rpc_id(id, carry, carry_val)
+	if foerder:
+		foerder.sync_neu(id)
 	if holz2:
 		holz2.sync_neu(id)
 	sync_time.rpc_id(id, day_time)
@@ -6935,6 +6971,10 @@ const PIECES := [
 	{"name": "Staffelei", "cost": 0, "geld": 15000.0, "lvl": 2, "r": 0.8, "m": "Staffelei", "f": "werkstatt", "info": "Deko-Shop"},
 	{"name": "Totem", "cost": 0, "geld": 40000.0, "lvl": 2, "r": 0.6, "m": "Totem", "f": "werkstatt", "info": "Deko-Shop"},
 	{"name": "Axt-Wand", "cost": 12, "lvl": 1, "r": 2.4, "m": "AxtWand", "f": "aexte", "info": "Zeigt eure Axt-Sammlung. [E] öffnen"},
+	# Update 93 "Fließbänder & Lager" (art/foerder.py, Logik in foerder.gd). Fließband: Anfang + Ende klicken, 1 Holz je 2 m
+	{"name": "Fließband", "cost": 1, "lvl": 1, "r": 0.6, "m": "BandStueck", "f": "foerder", "info": "Anfang klicken, Ende klicken. Geht auch an den Waldwegen"},
+	{"name": "Einwurf-Trichter", "cost": 6, "lvl": 1, "r": 1.2, "m": "Trichter", "f": "foerder", "info": "An einen Bandanfang stellen. Rucksack und Schubkarren hier leeren"},
+	{"name": "Lagerhalle", "cost": 40, "lvl": 1, "r": 3.6, "m": "Lagerhalle", "f": "foerder", "info": "+120 Platz im Holzlager. Bänder können hier enden"},
 ]
 const WERK_T := 37  # erstes Bauteil aus werkstatt.glb
 const CAMP2_T := 27  # erstes Bauteil aus camp2.glb
@@ -7000,6 +7040,9 @@ func _build_piece(type: int, n: Node3D, collide: bool) -> void:
 	var dark := Color(0.5, 0.33, 0.18)
 	if type == RACK_T:
 		_make_rack(n, collide)
+		return
+	if PIECES[type].get("f", "") == "foerder":  # Update 93
+		foerder.piece(type, n, collide)
 		return
 	if PIECES[type].has("m"):
 		_model_piece(type, n, collide)
@@ -7151,7 +7194,7 @@ func can_place(type: int, p: Vector3) -> String:
 		return "?"
 	if PIECES[type].lvl > base_level:
 		return "Braucht Basis-Stufe %s" % BASE_LEVELS[PIECES[type].lvl - 1].name
-	if _dist_c(p) > BASE_LEVELS[base_level - 1].radius:
+	if _dist_c(p) > BASE_LEVELS[base_level - 1].radius and not (foerder and foerder.draussen_ok(type, p)):  # Update 93: Trichter an Waldwegen
 		return "Zu weit weg vom Camp (Basis ausbauen = mehr Platz)"
 	for k in station_pos:
 		if p.y < 2.5 and _flat(p).distance_to(_flat(station_pos[k])) < 4.0 + PIECES[type].r:
@@ -7211,7 +7254,7 @@ func add_piece(id: int, type: int, pos: Vector3, rot: float) -> void:
 	piece_root.add_child(n)
 	pieces[id] = {"type": type, "pos": n.position, "rot": rot, "node": n}
 	next_piece = maxi(next_piece, id + 1)
-	if type == RACK_T:
+	if type == RACK_T or (foerder and type == foerder.lager_t()):
 		_fill_racks.call_deferred()
 	if in_game and local_player and local_player.global_position.distance_to(n.position) < 40.0:
 		play_sfx("buy", n.position, -4.0, 1.4)
@@ -7386,6 +7429,8 @@ func _update_base_visuals() -> void:
 func toggle_build() -> void:
 	build_mode = not build_mode
 	moving_station = ""
+	if foerder and not build_mode:
+		foerder.bau_ende()
 	if build_mode:
 		open_overlay("")
 		notify_local("BAU-MODUS: Holz kommt aus der Holzlager. [B] beendet.")
@@ -7460,7 +7505,12 @@ func _build_tick() -> void:
 		var avail := _avail_pieces()
 		build_sel = clampi(build_sel, 0, avail.size() - 1)
 		_set_ghost(str(avail[build_sel]))
-		why = can_place(avail[build_sel], p)
+		if foerder and foerder.ist_band(avail[build_sel]):  # Update 93: Fließband ziehen
+			why = foerder.bau_tick(p)
+		else:
+			if foerder:
+				foerder.bau_ende()
+			why = can_place(avail[build_sel], p)
 		if why == "" and wood_store < int(PIECES[avail[build_sel]].cost):
 			why = "Zu wenig Holz in der Truhe"
 		if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)):
@@ -7499,6 +7549,8 @@ func _build_input(event: InputEvent) -> bool:
 					req_move_station.rpc_id(1, moving_station, build_pos, build_rot)
 					moving_station = ""
 					build_rot = 0.0
+				elif foerder and foerder.ist_band(avail[build_sel]):
+					foerder.bau_klick(build_pos)
 				else:
 					req_place.rpc_id(1, avail[build_sel], build_pos, build_rot)
 					local_player.hammer_t = 0.35  # Update 59: Hammerschlag
@@ -7508,9 +7560,13 @@ func _build_input(event: InputEvent) -> bool:
 				if moving_station != "":
 					moving_station = ""
 					return true
+				if foerder and foerder.bau_abbruch():
+					return true
 				var hit: Dictionary = local_player._aim(14.0)
 				if not hit.is_empty() and is_instance_valid(hit.collider) and hit.collider.has_meta("piece_id"):
 					req_remove_piece.rpc_id(1, hit.collider.get_meta("piece_id"))
+				elif not hit.is_empty() and is_instance_valid(hit.collider) and hit.collider.has_meta("band_id"):
+					foerder.req_band_weg.rpc_id(1, hit.collider.get_meta("band_id"))
 				return true
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_R:
@@ -8693,7 +8749,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0}
+var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0}
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
 var pixel_rect: ColorRect
@@ -8757,6 +8813,13 @@ func _apply_settings() -> void:
 	if plants_root:
 		plants_root.visible = q > 0
 	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6)
+	if overlay:
+		overlay.scale = Vector2.ONE * menu_s()
+	if compass:  # Adrian 18:21: Kompass-Leiste größer und einstellbar
+		var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
+		compass.offset_left = -310.0 * ks
+		compass.offset_right = 310.0 * ks
+		compass.offset_bottom = 10.0 + 30.0 * ks
 	if local_player and is_instance_valid(local_player) and local_player.cam:
 		local_player.cam.fov = float(cfg.fov)
 
@@ -8904,6 +8967,8 @@ func _apply_bindings() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		maus_ms = Time.get_ticks_msec()
 	if event is InputEventMouseButton and event.pressed:
 		last_click_ms = Time.get_ticks_msec()
 		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and (dorf == null or dorf.modus == "") and _lumi_im_blick():  # Update 75: auf Lumi klicken
@@ -8968,7 +9033,9 @@ func _fill_settings() -> void:
 	tabs.add_child(s)
 	_settings_slider(s, "Maus-Empfindlichkeit", "sens", 0.2, 3.0, 0.05, "x")
 	_settings_check(s, "Kamera-Wackeln", "shake")
-	_settings_slider(s, "Menü- und Schriftgrösse", "hud", 0.7, 1.6, 0.05, "x")
+	_settings_slider(s, "Alles (HUD + Schrift)", "hud", 0.7, 1.6, 0.05, "x")
+	_settings_slider(s, "Fenster-Größe (Menüs)", "menu", 0.7, 1.5, 0.05, "x")
+	_settings_slider(s, "Kompass-Größe", "kompass", 0.8, 2.0, 0.05, "x")
 	_settings_check(s, "FPS oben rechts anzeigen", "show_fps")
 	if komfort:
 		komfort.settings_tab(tabs)  # Update 70
@@ -9168,6 +9235,31 @@ func _selftest() -> void:
 		holz2.req_ritzen(ri, 0.0)
 		if not prog.get("ritz", {}).has(str(ri)) or holz2.ritz_mult(ri) != 2.0:
 			fails.append("ritzen")
+		# Update 93: Fließband vom Trichter zur Mühle (Host-Logik)
+		var fa: Vector3 = _flat(station_pos.muehle) + Vector3(-13, 0, -4)
+		var fb: Vector3 = _flat(station_pos.muehle) + Vector3(-5, 0, -4)
+		wood_store = maxi(wood_store, 50)
+		var why93: String = foerder.band_pruefen(fa, fb)
+		var nb0: int = foerder.baender.size()
+		foerder.req_band(fa, fb)
+		if foerder.baender.size() != nb0 + 1:
+			fails.append("band-bauen: " + why93)
+		else:
+			var bid93: int = foerder.baender.keys().back()
+			var tid93 := next_piece
+			add_piece(tid93, foerder.trichter_t(), fa, 0.0)
+			if foerder.einfuellen(tid93, [[1, 10.0], [1, 10.0], [2, 10.0]]) != 3:
+				fails.append("trichter-einfuellen")
+			var m93 := money
+			for k93 in 120:
+				foerder._host_tick(0.1)
+			if money <= m93 or not foerder.baender[bid93].items.is_empty() or not foerder.trichter_q.get(tid93, [1]).is_empty():
+				fails.append("band-muehle %.0f %d" % [money - m93, foerder.baender[bid93].items.size()])
+			var w93 := wood_store
+			foerder.req_band_weg(bid93)
+			if foerder.baender.has(bid93) or wood_store <= w93:
+				fails.append("band-weg")
+			remove_piece(tid93)
 		_player(1).position = sp88
 		money = 1000
 		money = zone_price(unlocked_zone + 1) + 10.0
@@ -9237,12 +9329,13 @@ func _selftest() -> void:
 		if t_state[ti] == 0 and t_hp[ti] >= hp0:
 			fails.append("wirbel")
 		prog.erase("ab_wirbel")
+		prog.buch = []  # frueher im Test gefundene Seiten (Laub, Kisten) zaehlen nicht mit
 		_found_page(1)  # v26: Tagebuch + Holzkiste
 		_give(1, "kiste", 1)
 		var mk := money
 		req_item("kiste", "use")
 		if prog.get("buch", []).size() != 1 or int(inv[1].get("kiste", 0)) != 0:
-			fails.append("tagebuch/kiste")
+			fails.append("tagebuch/kiste %d %d" % [prog.get("buch", []).size(), int(inv[1].get("kiste", 0))])
 		prog.buch = []
 		money = mk
 		req_emote(1)  # v27: Emote + Erfolge
@@ -9966,6 +10059,23 @@ func _shot() -> void:
 			local_player.yaw = v[2]
 			local_player.pitch = v[3]
 			build_all_near(local_player.position)
+	for ar in args:  # Update 93: Kontrollbild Fließband: --u93=band|lager
+		if ar.begins_with("--u93=") and local_player and foerder:
+			var was93 := ar.substr(6)
+			await get_tree().create_timer(0.6).timeout
+			var m93: Vector3 = _flat(station_pos.muehle)
+			var t93: Vector3 = m93 + Vector3(-20, 0, -6)
+			var tid93 := next_piece
+			add_piece(tid93, foerder.trichter_t(), t93, PI * 0.5)
+			foerder.band_neu(900, t93 + Vector3(-0.0, 0, 0), m93 + Vector3(-6, 0, -6))
+			var l93: Vector3 = m93 + Vector3(-20, 0, 10)
+			add_piece(next_piece, foerder.lager_t(), l93, 0.0)
+			if was93 == "lager":
+				foerder.band_neu(901, t93 + Vector3(0, 0, 2.0), l93 + Vector3(0, 0, -3.5))
+			var lst93 := []
+			for i in 30:
+				lst93.append([1 + i % 4, 10.0])
+			foerder.einfuellen(tid93, lst93)
 	for ar in args:  # Update 92: Kontrollbild Holz-Kleinkram: --u92=turm|karre|riese|ritz
 		if ar.begins_with("--u92=") and local_player and holz2:
 			var was := ar.substr(6)
@@ -11299,18 +11409,10 @@ func sync_prog(d: Dictionary) -> void:
 		finale.refresh()
 	if geschichten:
 		geschichten.refresh()
-	if overlay_kind == "opa":
-		_fill_overlay()
-	if overlay_kind == "tierhaus":
-		_fill_overlay()
-	if overlay_kind == "aexte" and aexte.forge_id < 0:
-		_fill_overlay()
+	if overlay_kind in ["opa", "tierhaus", "inventar", "fritz"] or (overlay_kind == "aexte" and aexte.forge_id < 0):
+		overlay_auffrischen()  # Sync kommt oft: nicht sofort unter der Maus umbauen
 	_geheim_visual()
 	_wappen_visual()
-	if overlay_kind == "inventar":
-		open_overlay("inventar")
-	elif overlay_kind == "fritz":
-		_fill_overlay()
 
 
 ## Host: einmal pro Kalendertag neue Aufgaben + Login-Bonus mit Serie
@@ -13271,6 +13373,8 @@ func wood_cap() -> int:
 			n += 1
 		elif int(pieces[id].type) == BIG_RACK_T:
 			n += BIG_RACK_CAP / RACK_CAP
+		elif foerder and int(pieces[id].type) == foerder.lager_t():
+			n += foerder.LAGER_PLUS
 	return MAIN_RACK_CAP + RACK_CAP * n
 
 
@@ -13318,6 +13422,8 @@ func _fill_racks() -> void:
 	for id in pieces:
 		if int(pieces[id].type) == RACK_T and is_instance_valid(pieces[id].get("node")):
 			racks.append([pieces[id].node, RACK_CAP])
+		elif foerder and int(pieces[id].type) == foerder.lager_t() and is_instance_valid(pieces[id].get("node")):
+			racks.append([pieces[id].node, RACK_CAP * foerder.LAGER_PLUS])
 	var left := wood_store
 	for r in racks:
 		var node: Node3D = r[0]
@@ -13495,6 +13601,7 @@ func _workers_tick(delta: float) -> void:
 				if w.t >= WORKER_CHOP:
 					var idx: int = w.tree
 					var dir: Vector3 = (tp - _flat(w.pos)).normalized()
+					w.lz = clampi(int(t_zone[idx]), 1, MAX_ZONE)
 					t_state[idx] = 1
 					fell_tree.rpc(idx, dir)
 					_hw_work(k, hw)
@@ -13506,8 +13613,16 @@ func _workers_tick(delta: float) -> void:
 					else:
 						_worker_regrow(idx)
 						w.state = 3
-			3:  # Stamm zum Saegewerk tragen
-				if _worker_walk(w, mill + Vector3(randf_range(-2, 2), 0, 0), delta):
+			3:  # Stamm zum Saegewerk tragen (Update 93: mit Schubkarre, in den naechsten Einwurf-Trichter, wenn einer naeher ist)
+				if not w.has("tz"):
+					w.tz = foerder.helfer_ziel(w.pos, mill) if foerder else -1
+				var tz := int(w.tz)
+				if tz >= 0 and not pieces.has(tz):
+					tz = -1
+				if _worker_walk(w, foerder.trichter_pos(tz) if tz >= 0 else mill + Vector3(randf_range(-2, 2), 0, 0), delta):
+					if tz >= 0:
+						foerder.einfuellen(tz, [[int(w.get("lz", 1)), 0.0]])
+					w.erase("tz")
 					w.state = 0
 			4:  # Feierabend am Feuer: Laune tankt auf
 				hw.mood = minf(100.0, float(hw.mood) + delta * (0.35 + 0.35 * dorf_lvl()) * (2.0 if str(hw.get("tr", "")) == "traeumer" else 1.0))
@@ -13520,6 +13635,16 @@ func _workers_tick(delta: float) -> void:
 				if _worker_walk(w, _hw_seat(k), delta):
 					w.state = 4
 			7:  # Update 54: Stamm vom Posten abliefern
+				if not w.has("tz"):
+					w.tz = foerder.helfer_ziel(w.pos, w.goal) if foerder else -1
+				var tz7 := int(w.tz)
+				if tz7 >= 0 and pieces.has(tz7):  # Update 93: aufs Band statt selbst verkaufen
+					if _worker_walk(w, foerder.trichter_pos(tz7), delta, POST_SPEED):
+						foerder.einfuellen(tz7, [[int(w.get("lz", 1)), float(w.val)]])
+						w.erase("tz")
+						w.state = 0
+					continue
+				w.erase("tz")
 				if _worker_walk(w, w.goal, delta, POST_SPEED):
 					var got: float = float(w.val) * mill_mult() * money_mult()
 					money += got
@@ -13531,6 +13656,7 @@ func _workers_tick(delta: float) -> void:
 					w.state = 0
 					continue
 				if _worker_walk(w, drops[int(w.drop)].node.position, delta):
+					w.lz = clampi(int(drop_zone.get(int(w.drop), 1)), 1, MAX_ZONE)
 					money += float(drop_val.get(int(w.drop), 10.0)) * mill_mult() * money_mult() * HW_COLLECT
 					drop_val.erase(int(w.drop))
 					drop_zone.erase(int(w.drop))
@@ -13588,6 +13714,12 @@ func sync_workers(ps: PackedVector3Array, ys: PackedFloat32Array, st: PackedByte
 			lg.scale = Vector3(0.9, 0.8, 0.9)
 			lg.position = Vector3(0, 1.55, 0.1)
 			n.add_child(lg)
+			var hk := MeshInstance3D.new()  # Update 93: Helfer schieben ihr Holz in einer gruenen Schubkarre
+			hk.mesh = glb_mesh("res://models/foerder.glb", "HelferKarre")
+			hk.name = "karre"
+			hk.position = Vector3(0, 0, -1.15)
+			hk.visible = false
+			n.add_child(hk)
 			var lb := Label3D.new()
 			lb.text = _hw_label(i, ks[i])  # v20: jeder Helfer hat einen Namen, Update 35: Level + Laune
 			lb.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -13596,7 +13728,7 @@ func sync_workers(ps: PackedVector3Array, ys: PackedFloat32Array, st: PackedByte
 			lb.position = Vector3(0, 2.4, 0)
 			lb.visibility_range_end = 30.0
 			n.add_child(lb)
-			var v := {"node": n, "arm": n.get_node_or_null("arm"), "log": lg, "pos": ps[i], "yaw": ys[i], "state": st[i], "kind": ks[i], "t": randf() * TAU, "lb": lb}
+			var v := {"node": n, "arm": n.get_node_or_null("arm"), "log": lg, "karre": hk, "pos": ps[i], "yaw": ys[i], "state": st[i], "kind": ks[i], "t": randf() * TAU, "lb": lb}
 			if i < worker_vis.size():
 				worker_vis[i] = v
 			else:
@@ -13620,7 +13752,8 @@ func _workers_visual(delta: float) -> void:
 				v.arm.rotation.x = -0.9 + sin(v.t * 0.25) * 0.25
 			else:
 				v.arm.rotation.x = (absf(sin(v.t)) * 1.5 - 0.2) if int(v.state) == 2 else (-1.2 if int(v.state) == 3 else sin(v.t) * 0.4)
-		v.log.visible = int(v.state) == 3 or int(v.state) == 7
+		v.log.visible = false
+		v.karre.visible = int(v.state) == 3 or int(v.state) == 7
 		if int(v.state) == 2 and fmod(v.t, PI) < delta * 9.0 and local_player and local_player.global_position.distance_to(n.global_position) < 25.0:
 			play_sfx("chop", n.global_position + Vector3(0, 1, 0), -10.0, randf_range(0.9, 1.2))
 
@@ -13642,6 +13775,7 @@ const TUT := [
 	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Wenn die Band spielt, leuchtet vorne an der Bühne ein Platz: draufstellen, [E] und mit [Linksklick] mitspielen!", "", "wait"],
 	["Das Camp hat vier Viertel mit Holztoren: Wohnviertel, Handelsplatz, Handwerker-Gasse und Spielwiese.  Im Wohnviertel steht dein Kleiderschrank.  Drück dort [E]: Hut, Handschuhe, Tattoo, Gangart und Bart, du siehst dich dabei von vorn.  Später hängen an der Werkzeug-Wand bei der Schmiede die Spitzhacke und die Zwei-Mann-Säge.", "", "wait"],
 	["Beim Holzlager steht am Karren-Stand deine Schubkarre: [E] und schieben, Stämme hüpfen von selbst rein, an der Mühle auskippen.  Neben der Mühle wackelt der Turm: jeder Stamm drauf gibt mehr Geld, aber er kann umkippen!  Und mit [E] an einem Baum ritzt du deinen Namen in die Rinde.", "", "wait"],
+	["Später baust du mit [B] Fließbänder: vom Waldweg zur Mühle oder zur Lagerhalle.  Vorne kommt ein Einwurf-Trichter dran.  Rucksack oder Schubkarre reinkippen, dann fahren die Stämme von allein.  Deine Helfer nutzen die Trichter auch!", "", "wait"],
 	["Bauen mit [B]: Du hast den Hammer in der Hand.  Zeig auf eine Plattform oder Wand, dann baust du oben weiter.  Bau dir ein eigenes Zelt und drück dort [E]!", "", "wait"],
 	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
 ]
@@ -16008,10 +16142,11 @@ func _erf_tick(delta: float) -> void:
 func _build_compass() -> void:
 	compass = Control.new()
 	compass.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	compass.offset_left = -220
-	compass.offset_right = 220
+	var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
+	compass.offset_left = -310.0 * ks
+	compass.offset_right = 310.0 * ks
 	compass.offset_top = 10
-	compass.offset_bottom = 34
+	compass.offset_bottom = 10.0 + 30.0 * ks
 	compass.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	compass.draw.connect(_draw_compass)
 	ui_root.add_child(compass)
@@ -16035,16 +16170,17 @@ func _draw_compass() -> void:
 		return
 	var w := compass.size.x
 	var h := compass.size.y
+	var k := h / 24.0  # alles wächst mit der Leiste
 	compass.draw_style_box(hud_sb(), Rect2(0, 0, w, h))  # Update 84: schlicht
 	var yaw: float = local_player.yaw
 	for i in 16:
 		var x := _compass_x(-i * PI / 8.0, yaw, w)
 		if x >= 0.0:
-			compass.draw_line(Vector2(x, h - 6), Vector2(x, h - 1), Color(0.8, 0.7, 0.5), 1.0)
+			compass.draw_line(Vector2(x, h - 6 * k), Vector2(x, h - 1), Color(0.8, 0.7, 0.5), maxf(1.0, k))
 	for d in [["N", 0.0], ["NO", -PI / 4], ["O", -PI / 2], ["SO", -PI * 0.75], ["S", PI], ["SW", PI * 0.75], ["W", PI / 2], ["NW", PI / 4]]:
 		var x := _compass_x(d[1], yaw, w)
 		if x >= 0.0:
-			_compass_text(x, 19, d[0], Color(1, 0.86, 0.4) if d[0].length() == 1 else Color(0.8, 0.7, 0.55), 17 if d[0].length() == 1 else 13)
+			_compass_text(x, 19.0 * k, d[0], Color(1, 0.86, 0.4) if d[0].length() == 1 else Color(0.8, 0.7, 0.55), int((17 if d[0].length() == 1 else 13) * k))
 	var me: Vector3 = local_player.global_position
 	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)], [mega_pos(), "Mega", Color(1, 0.4, 0.3)], [VULKAN_POS, "Vulkan", Color(1, 0.55, 0.2)]]
 	if me.x > CAVE_X - 200.0:  # Update 44: unter Tage zeigt der Kompass nur die Freunde
@@ -16071,13 +16207,13 @@ func _draw_compass() -> void:
 		var x := _compass_x(atan2(-d.x, -d.z), yaw, w)
 		if x >= 0.0:
 			var mc: Color = m[2]
-			compass.draw_circle(Vector2(x, 4), 3.0, Color(mc, 0.75))  # Update 73: dezenter, Name nur wenn man fast hinschaut
+			compass.draw_circle(Vector2(x, 4 * k), 3.0 * k, Color(mc, 0.75))  # Update 73: dezenter, Name nur wenn man fast hinschaut
 			if m.size() > 3:
-				compass.draw_circle(Vector2(x, h * 0.5), 6.0, Color(mc, 0.9))
-				_compass_text(x, h + 15, m[1], mc, 14)
+				compass.draw_circle(Vector2(x, h * 0.5), 6.0 * k, Color(mc, 0.9))
+				_compass_text(x, h + 15.0 * k, m[1], mc, int(14 * k))
 			elif absf(x - w * 0.5) < w * 0.18:
-				_compass_text(x, h + 15, m[1], Color(mc, 0.85), 12)
-	compass.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 5), Color.WHITE, 2.0)
+				_compass_text(x, h + 15.0 * k, m[1], Color(mc, 0.85), int(12 * k))
+	compass.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 5 * k), Color.WHITE, 2.0 * k)
 
 
 # ---- Weltkarte (Taste M)
