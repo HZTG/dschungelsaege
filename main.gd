@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 81  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 82  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -284,6 +284,7 @@ var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, G
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
 var uiw: Node  # Update 75: ui_werte.gd (Rucksack mit Mengen-Verkauf, neues Werte-Fenster)
+var schau: Node  # Update 82: schaufenster.gd (naechstes Angebot schwebt ueber jedem Laden)
 var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zeremonie, Glueckskarten)
 var hmarkt: Node  # Update 77: helfermarkt.gd (Bewerber, Crew-Plaetze, Shabti-Prinzip)
 var dorf: Node  # Update 73: dorf.gd (Waschbaer-Bass, Baeckerin, Post, Laternen-Opa, Mitspielen (78), Buehne, Nachtmarkt)
@@ -1001,6 +1002,10 @@ func _build_world() -> void:
 	dorf.name = "Dorf"
 	dorf.main = self
 	add_child(dorf)
+	schau = preload("res://schaufenster.gd").new()
+	schau.name = "Schaufenster"
+	schau.main = self
+	add_child(schau)
 	gh = preload("res://gaensehaut.gd").new()
 	gh.name = "Gaensehaut"
 	gh.main = self
@@ -4407,6 +4412,7 @@ func _update_goal() -> void:
 			"Tipp: Die Crew ist voll? An der Tafel vom Helfer-Markt kannst du entlassen oder einen Platz dazukaufen.",
 			"Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Was wäre in den anderen gewesen?",
 			"Tipp: Nach einer neuen Axt-Stufe zeigt der erste Schlag, wie viel stärker du geworden bist (Probeschlag).",
+			"Tipp: Über jedem Laden schwebt das nächste Angebot. Leuchtet es golden, kannst du es dir leisten!",
 			"Tipp: Suedlich vom Camp steht die Gluecks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Huetchen, Hoch oder Tief.",
 			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
@@ -5900,6 +5906,8 @@ func req_buy(kind: String) -> void:
 @rpc("authority", "call_local", "reliable")
 func buy_fx(kind: String) -> void:
 	play_sfx("buy", null, 0.0, 1.0)
+	if schau:
+		schau.kauf(kind)  # Update 82
 	if local_player:  # v29: Konfetti bei jedem Kauf
 		confetti_at(local_player.global_position + Vector3(0, 2.2, 0))
 	_hud_punch()
