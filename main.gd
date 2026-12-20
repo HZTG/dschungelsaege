@@ -283,6 +283,7 @@ var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
+var dorf: Node  # Update 73: dorf.gd (Waschbaer-Bass, Baeckerin, Post, Laternen-Opa, Mitsingen, Duett, Nachtmarkt)
 var waechter: Node  # Update 72: waechter.gd (Waechter-Baeume, Expedition ins Nebeltal)
 var handy: Node  # Update 71: handy.gd (kurze Runden am Handy)
 var komfort: Node  # Update 70: komfort.gd (Farbfilter, Vorlesen, Zoom, Tastenhilfe, Controller)
@@ -986,6 +987,10 @@ func _build_world() -> void:
 	waechter.name = "Waechter"
 	waechter.main = self
 	add_child(waechter)
+	dorf = preload("res://dorf.gd").new()
+	dorf.name = "Dorf"
+	dorf.main = self
+	add_child(dorf)
 	handy = preload("res://handy.gd").new()
 	handy.name = "Handy"
 	handy.main = self
@@ -1865,20 +1870,25 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	n.add_child(body)
 	var lbl := Label3D.new()
 	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	lbl.no_depth_test = true
-	lbl.font_size = 64 if type == "gold" else 96
+	lbl.no_depth_test = false  # Update 73: Markierungen dezenter (Adrian: "weniger penetrant")
+	lbl.font_size = 48 if type == "gold" else 64
 	lbl.outline_size = 14
 	lbl.modulate = Color(1, 0.9, 0.3) if type != "boss" else Color(1, 0.55, 0.4)
 	lbl.position = Vector3(0, h + r * 3.0 + 6.0, 0)
-	lbl.visibility_range_end = 140.0
+	lbl.visibility_range_end = 80.0
+	lbl.modulate.a = 0.85
 	n.add_child(lbl)
 	if true:  # Lichtstrahl, damit man ihn von weitem findet (Update 39: auch der Mega-Baum)
 		var beam := MeshInstance3D.new()
-		beam.mesh = _cyl(1.4, 1.4, 260.0, 10)
+		beam.mesh = _cyl(0.6, 0.6, 260.0, 10)
 		var bm := StandardMaterial3D.new()
 		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		bm.albedo_color = Color(1, 0.85, 0.3, 0.35) if type == "gold" else (Color(0.3, 0.85, 1.0, 0.35) if type == "juwel" else (Color(0.75, 0.4, 1.0, 0.4) if type == "mega" else (Color(0.45, 1.0, 0.4, 0.35) if type == "ent" else Color(1, 0.4, 0.3, 0.35))))
+		bm.albedo_color.a *= 0.4  # Update 73: nur ein feiner Strahl, nah am Baum unsichtbar
+		bm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+		bm.distance_fade_min_distance = 25.0
+		bm.distance_fade_max_distance = 90.0
 		if type == "mega":
 			beam.scale = Vector3(4, 2, 4)
 			beam.position.y = 260.0
@@ -1994,7 +2004,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * feste.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * feste.dmg_mult(sender) * dorf.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "mega":
 		finale.on_mega_hit(sender)  # Update 61
@@ -4319,7 +4329,7 @@ func _update_hud() -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte", "brot": "Berthas Brot", "tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Duett mit Fritz"}.get(b, b))
 	if not bonus.is_empty():
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
@@ -4413,7 +4423,11 @@ func _update_goal() -> void:
 			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
 			"Tipp: F1 zeigt alle Tasten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
 			"Tipp: Ab Zone 3 bewacht ein WAECHTER-BAUM den Weg in die naechste Zone. Er wehrt sich mit Wurzelwellen: drueberspringen!",
-			"Tipp: Nach 5 Waechtern leuchtet das Expeditions-Tor im Camp. Im Nebeltal warten 6 Nebelholz-Baeume und eine Schatztruhe."]
+			"Tipp: Nach 5 Waechtern leuchtet das Expeditions-Tor im Camp. Im Nebeltal warten 6 Nebelholz-Baeume und eine Schatztruhe.",
+			"Tipp: Baeckerin Berta im Camp verkauft frisches Brot: +6 % Schaden. Einfach zum Stand gehen und [E] druecken.",
+			"Tipp: Der gelbe Briefkasten im Camp hat jeden Tag einen Brief fuer dich. Manchmal ist ein Juwel drin!",
+			"Tipp: Abends am Lagerfeuer mitsingen: [E] im Takt, wenn der Ring klein ist. Bei Fritz kannst du sogar ein Duett spielen!",
+			"Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunder-Kisten."]
 		if mobile:  # Update 71: Handy-Tipps
 			tips = ["Tipp: Oben läuft deine Runde: Schaffst du das Baum-Ziel in 5 Minuten, gibt es Geld. Jede Runde in Folge gibt mehr!",
 				"Tipp: Einfach zum Baum laufen, das Hacken geht von allein. Mit [Benutzen] redest du mit Leuten und öffnest Sachen.",
@@ -4472,6 +4486,9 @@ func _interact_target() -> Array:
 	if local_player == null or not is_instance_valid(local_player):
 		return []
 	var pp := _flat(local_player.global_position)
+	var dt: Array = dorf.target(local_player.global_position) if dorf else []  # Update 73
+	if not dt.is_empty():
+		return dt
 	var bt: Array = begegnung.target(local_player.global_position) if begegnung else []
 	if not bt.is_empty():
 		return bt
@@ -4635,6 +4652,8 @@ func _interact_prompt() -> String:
 			return feste.prompt(t)
 		"waechter":
 			return waechter.prompt(t)
+		"dorf":
+			return dorf.prompt(t)
 		"freund":
 			return freunde.prompt(t)
 		"begegnung":
@@ -4714,6 +4733,8 @@ func _interact() -> void:
 			feste.use(t)
 		"waechter":
 			waechter.use(t)
+		"dorf":
+			dorf.use(t)
 		"freund":
 			freunde.use(t)
 		"begegnung":
@@ -5168,7 +5189,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * feste.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * feste.dmg_mult(sender) * dorf.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
@@ -9212,6 +9233,27 @@ func _selftest() -> void:
 		if money <= em72 or waechter._nebel_rest() != 0:
 			w6f.append("exp-truhe")
 		prog["waechter"] = wz72
+		# Update 73: Dorf (Bass-Ton, Brot, Brief, Nachtmarkt, Lohn)
+		if dorf.bass_note(4) != 28 or dorf.bass_note(3) != 39:
+			w6f.append("bass")
+		money = maxf(money, dorf.preis(60.0))
+		var bm73 := money
+		dorf.req_brot()
+		if money >= bm73 or not _srv_buff(1, "brot") or dorf.dmg_mult(1) < 1.05:
+			w6f.append("brot")
+		prog.erase("brief")
+		var pm73 := money
+		var jw73 := int(inv.get(1, {}).get("juwel", 0))
+		dorf.req_brief()
+		if money <= pm73 and int(inv.get(1, {}).get("juwel", 0)) <= jw73:
+			w6f.append("brief")
+		pm73 = money
+		dorf.req_brief()
+		if money != pm73:
+			w6f.append("brief2")
+		dorf.req_lohn("laune", dorf.SING_OK)
+		if not _srv_buff(1, "laune"):
+			w6f.append("laune")
 		if not w6f.is_empty():
 			fails.append("welt2 %s" % str(w6f))
 	else:
@@ -12704,6 +12746,7 @@ const TUT := [
 	["Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
 	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
 	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und südlich vom Camp wartet die Glücks-Halle mit Automaten!", "", "wait"],
+	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Abends am Lagerfeuer kannst du mitsingen!", "", "wait"],
 	["Bauen mit [B]: Du hast den Hammer in der Hand.  Zeig auf eine Plattform oder Wand, dann baust du oben weiter.  Bau dir ein eigenes Zelt und drück dort [E]!", "", "wait"],
 	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
 ]
@@ -13145,6 +13188,9 @@ func _fill_fritz() -> void:
 	else:
 		nl.text = "Fritz zupft gerade nur vor sich hin.\nWuensch dir unten ein Lied!"
 	_btn(nr, "Band spielen lassen" if band_pause() else "Band stoppen", true, func(): req_band_pause.rpc_id(1))
+	_btn(nr, "Duett spielen!", juke.playing and not band_pause(), func():  # Update 73: Noten fliegen von Fritz zu dir, [E] im Takt
+		open_overlay("")
+		dorf.starte("duett"))
 	if not queue_view.is_empty():
 		var q := _lbl(overlay_body, 17, Color(1, 0.9, 0.62))
 		var parts := []
@@ -15033,8 +15079,10 @@ func _draw_compass() -> void:
 			continue
 		var x := _compass_x(atan2(-d.x, -d.z), yaw, w)
 		if x >= 0.0:
-			compass.draw_circle(Vector2(x, 4), 4.0, m[2])
-			_compass_text(x, h + 15, m[1], m[2], 13)
+			var mc: Color = m[2]
+			compass.draw_circle(Vector2(x, 4), 3.0, Color(mc, 0.75))  # Update 73: dezenter, Name nur wenn man fast hinschaut
+			if absf(x - w * 0.5) < w * 0.18:
+				_compass_text(x, h + 15, m[1], Color(mc, 0.85), 12)
 	compass.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 5), Color.WHITE, 2.0)
 
 
@@ -19580,6 +19628,8 @@ func _perc(k: String, semi: int, vol: float) -> void:
 
 
 func _bongo_step(step: int) -> void:
+	if dorf:
+		dorf.bass_step(step)  # Update 73: Waschbaer Ronny (Kontrabass) + Cousine Fine (Marimba)
 	var s := step % 8
 	var bar := step / 8
 	if bar % 4 == 3 and s >= 4:  # Fill: Oktave, Quinte, Terz, Grundton
