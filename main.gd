@@ -120,18 +120,18 @@ const ZONES := [
 	{"name": "Mangrovensumpf", "wood": "Mangrove", "bark": Color(0.38, 0.32, 0.2), "leaf": Color(0.25, 0.52, 0.28), "crown": "flat"},
 	{"name": "Lianen-Dickicht", "wood": "Lianenholz", "bark": Color(0.35, 0.4, 0.22), "leaf": Color(0.18, 0.6, 0.22), "crown": "flat"},
 	{"name": "Ebenholz-Hoehen", "wood": "Ebenholz", "bark": Color(0.16, 0.13, 0.13), "leaf": Color(0.2, 0.48, 0.28), "crown": "cone"},
-	{"name": "Wasserfall-Klippen", "wood": "Regenholz", "bark": Color(0.36, 0.42, 0.48), "leaf": Color(0.2, 0.62, 0.56), "crown": "ball"},
+	{"name": "Bambus-Schlucht", "wood": "Schluchtbambus", "bark": Color(0.55, 0.68, 0.3), "leaf": Color(0.4, 0.75, 0.3), "crown": "tuft"},  # Update 127 (war Wasserfall-Klippen)
 	{"name": "Herbst-Ahornwald", "wood": "Ahorn", "bark": Color(0.5, 0.38, 0.28), "leaf": Color(0.95, 0.42, 0.12), "crown": "ball"},
-	{"name": "Eisenholz-Wald", "wood": "Eisenholz", "bark": Color(0.46, 0.46, 0.5), "leaf": Color(0.35, 0.52, 0.36), "crown": "cone"},
+	{"name": "Mangroven-Ufer", "wood": "Ufermangrove", "bark": Color(0.42, 0.36, 0.24), "leaf": Color(0.22, 0.5, 0.3), "crown": "flat"},  # Update 127 (war Eisenholz-Wald)
 	{"name": "Vulkanhang", "wood": "Glutholz", "bark": Color(0.26, 0.12, 0.1), "leaf": Color(0.98, 0.45, 0.15), "crown": "ball"},
 	{"name": "Aschewald", "wood": "Aschholz", "bark": Color(0.3, 0.28, 0.28), "leaf": Color(0.55, 0.55, 0.5), "crown": "cone"},
 	{"name": "Kristallgrotte", "wood": "Kristallholz", "bark": Color(0.5, 0.72, 0.92), "leaf": Color(0.55, 0.88, 1.0), "crown": "cone"},
-	{"name": "Mondhain", "wood": "Mondholz", "bark": Color(0.35, 0.38, 0.6), "leaf": Color(0.45, 0.55, 0.95), "crown": "ball"},
-	{"name": "Wolkenwald", "wood": "Wolkenholz", "bark": Color(0.88, 0.88, 0.93), "leaf": Color(0.97, 0.97, 1.0), "crown": "ball"},
+	{"name": "Leuchtpilz-Wald", "wood": "Mondholz", "bark": Color(0.35, 0.38, 0.6), "leaf": Color(0.45, 0.55, 0.95), "crown": "ball"},
+	{"name": "Wolkenwald", "wood": "Wolkenholz", "bark": Color(0.5, 0.55, 0.46), "leaf": Color(0.78, 0.88, 0.82), "crown": "ball"},  # Update 127: moosiger Nebelwald
 	{"name": "Kirschbluetengarten", "wood": "Kirschholz", "bark": Color(0.45, 0.25, 0.22), "leaf": Color(1.0, 0.7, 0.82), "crown": "flat"},
 	{"name": "Goldener Hain", "wood": "Goldholz", "bark": Color(0.82, 0.62, 0.2), "leaf": Color(1.0, 0.82, 0.25), "crown": "flat"},
 	{"name": "Sternenwald", "wood": "Sternholz", "bark": Color(0.18, 0.2, 0.32), "leaf": Color(0.3, 0.35, 0.85), "crown": "cone"},
-	{"name": "Regenbogen-Wald", "wood": "Regenbogenholz", "bark": Color(0.7, 0.55, 0.6), "leaf": Color(0.6, 0.95, 0.7), "crown": "ball"},
+	{"name": "Kristall-Hain", "wood": "Prismenholz", "bark": Color(0.72, 0.8, 0.95), "leaf": Color(0.6, 0.95, 0.7), "crown": "cone"},  # Update 127 (war Regenbogen-Wald)
 	{"name": "Uralt-Grenze", "wood": "Uraltholz", "bark": Color(0.42, 0.26, 0.42), "leaf": Color(0.62, 0.36, 0.88), "crown": "ball"},
 	# Update 43: Insel-Baeume hinter dem Mega-Baum (t_zone MAX_ZONE+1..+3, Wert waechst mit eurer besten Zone mit)
 	{"name": "Riesenpilz-Wald", "wood": "Riesenpilz", "bark": Color(0.95, 0.8, 0.6), "leaf": Color(0.85, 0.2, 0.16), "crown": "flat"},
@@ -299,6 +299,7 @@ var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
+var zonen: Node  # Update 127: zonen.gd (spaete Zonen mit eigenem Gesicht: Landschaften, Stimmung, Tore)
 var kurs: Node  # Update 110: kurs.gd (Holz-Kurs-Tafel, Tagesangebot, Ausrufer)
 var affen: Node  # Update 110: affen.gd (Affen-Stand: Lärm-Topf, Spritze, Köder; witzige Treffer)
 var koehlerei: Node  # Update 113: koehlerei.gd (Meiler, Lehmofen, Glut-Esse)
@@ -1151,6 +1152,10 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
+	zonen = preload("res://zonen.gd").new()  # Update 127
+	zonen.name = "ZonenLogik"
+	zonen.main = self
+	add_child(zonen)
 	kurs = preload("res://kurs.gd").new()  # Update 110
 	kurs.name = "KursLogik"
 	kurs.main = self
@@ -1306,6 +1311,7 @@ func _build_world() -> void:
 	meinbaum.bauen()
 	regal.bauen()
 	holzhof.bauen()
+	zonen.bauen()  # Update 127
 	kurs.bauen()  # Update 110
 	affen.bauen()
 	koehlerei.bauen()  # Update 113
@@ -1831,7 +1837,7 @@ func _tree_colors(i: int) -> Array:
 	var leaf: Color = Color(1.0, 0.82, 0.3) if t_zone[i] == 0 else zd.leaf
 	leaf = leaf.lightened(hsh * 0.16).darkened((1.0 - hsh) * 0.12)
 	leaf.h = fmod(leaf.h + (hsh - 0.5) * 0.06 + 1.0, 1.0)
-	if t_zone[i] == 24:  # Regenbogen-Wald: jede Krone eine andere Farbe
+	if t_zone[i] == 24:  # Kristall-Hain (Update 127, war Regenbogen-Wald): jede Krone eine andere Farbe
 		leaf = Color.from_hsv(hsh, 0.55, 0.95)
 	var bark: Color = zd.bark.darkened(hsh * 0.2)
 	return [bark, leaf]
@@ -1839,8 +1845,8 @@ func _tree_colors(i: int) -> Array:
 
 ## Setzt die drei Teile (Stamm, Kugel-Krone, Kegel-Krone) eines Baums im MultiMesh
 ## v21: Rindenart je Zone (0 Furchen, 1 Bambus, 2 Schuppen, 3 Flecken, 4 knorrig, 5 Kristall, 6 Birke, 7 Glut)
-const BARK_KIND := [0, 1, 2, 3, 3, 3, 0, 3, 0, 0, 4, 4, 2, 3, 0, 2, 7, 4, 5, 6, 6, 6, 2, 5, 3, 4, 3, 4, 2]
-const WET_ZONES := [3, 7, 10, 11, 13]  # Moos und Naesse auf der Rinde
+const BARK_KIND := [0, 1, 2, 3, 3, 3, 0, 3, 0, 0, 4, 4, 2, 1, 0, 4, 7, 4, 5, 6, 6, 6, 2, 5, 5, 4, 3, 4, 2]  # Update 127: 13 Bambus, 15 knorrig, 24 Kristall
+const WET_ZONES := [3, 7, 10, 11, 13, 15, 20]  # Moos und Naesse auf der Rinde
 var bark_shader: ShaderMaterial
 
 
@@ -2458,6 +2464,8 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 		pos = near
 		z = zone_at(pos)
 	var r := _special_size(type).x
+	if zonen:
+		pos = zonen.weg_vom_ort(pos, r + (7.0 if type == "boss" else 3.0))  # Update 127: nicht in Schlucht, Tümpel, Pilze ...
 	var boss := 0
 	if type == "boss":
 		var roll := randf()
@@ -2706,6 +2714,8 @@ func _shake_near(pos: Vector3, amount: float, radius: float) -> void:
 func hit_fx(pos: Vector3, crit: bool, dmg: float, c: Color, perfect_n := 0) -> void:
 	chips(pos, c, 16 if crit else 9)
 	play_sfx("crit" if crit else "chop", pos, 2.0 if crit else 0.0, randf_range(0.92, 1.08))
+	if zonen:
+		zonen.hieb(pos)  # Update 127: Kristall-Hain klingt
 	if randf() < 0.3:
 		_resin_drip(pos)
 	if perfect_n > 0:  # v33: perfekter Schlag im Takt, die Toene steigen mit der Serie
@@ -4858,6 +4868,8 @@ func _update_goal() -> void:
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
 			"Tipp: Im Holzhof neben der Sägemühle kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm ...), gibt es bis +30 % Vielfalt-Bonus.",
+			"Tipp: Ab Zone 13 hat jede Zone ihr eigenes Gesicht: Bambus-Schlucht mit Hängebrücken, Mangroven-Ufer, Leuchtpilz-Wald, Wolkenwald und Kristall-Hain.",
+			"Psst... im Leuchtpilz-Wald federn die blauen Sprungpilze dich hoch, bis auf die Riesenpilze. Im Wolkenwald zeigen Glühwürmchen den Weg.",
 			"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
 			"Tipp: Am Affen-Stand neben der Schmiede gibt es Lärm-Topf, Bambus-Spritze und Bananen-Köder. Taste N nimmt sie in die Hand, Rechtsklick benutzt sie.",
 			"Tipp: Ein Bananen-Köder lockt die Affen weg vom Holz. Wer gerade Holz geklaut hat, lässt es für die Bananen fallen!",
@@ -4978,6 +4990,7 @@ func _update_daylight() -> void:
 			fireflies.global_position = local_player.global_position
 	env_res.fog_light_color = Color(0.06, 0.07, 0.16).lerp(Color(0.62, 0.78, 0.82), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)
 	welt2.licht(day)  # Update 66: tiefe Zonen heller, Nebel, Finsternis, Vollmond
+	zonen.licht(day)  # Update 127: Stimmung der spaeten Zonen
 	_event_visuals()
 	var flicker := 1.0 + sin(Time.get_ticks_msec() * 0.013) * 0.08 + sin(Time.get_ticks_msec() * 0.031) * 0.05
 	for l in fire_lights:
@@ -9726,6 +9739,8 @@ func _selftest() -> void:
 			fails.append("holzhof %.1f %.1f %.1f %d" % [g1, g2, g3, wood_store])
 		prog.erase("hof")
 		wood_store = ws105
+		if zonen:  # Update 127: spaete Zonen (Orte frei, Stimmung, Tore)
+			fails.append_array(zonen.selbsttest())
 		if affen and kurs:  # Update 110: Affen-Sachen (Kauf, Topf, Spritze, Köder, Treffer) und Holz-Kurs (Tagesangebot, ruhige Preise)
 			fails.append_array(affen.selbsttest())
 			fails.append_array(kurs.selbsttest())
@@ -10993,6 +11008,32 @@ func _shot() -> void:
 		for z in laster.pruef():
 			print("U112CHECK laster ", z.get_path(), " ", z.global_position)
 		print("U112CHECK platz tafel ", rangtafel.node.global_position, " laster ", laster.node.global_position, " hof ", holzhof.node.global_position)
+	if "--u127" in args and local_player and zonen:  # Update 127: Kontrollbilder spaete Zonen
+		var blick127 := {"schlucht": [Vector3(-8, 4.6, 0), Vector3(8, 3, 0)], "mangrove": [Vector3(0, 0.6, 9.5), Vector3(0, 0.5, 0)],
+			"pilze": [Vector3(-1.5, 0.6, -2.5), Vector3(7, 3, 3)], "nebel": [Vector3(0, 0.6, 3.5), Vector3(0, 2.5, 8)], "kristall": [Vector3(0, 0.6, 5.5), Vector3(0, 1.5, 0)]}
+		for art in blick127:
+			var s127: Array = zonen.ort_von(art)
+			if s127.is_empty():
+				print("U127 kein Ort fuer ", art)
+				continue
+			var b127 := Basis(Vector3.UP, float(s127[2]))
+			var von: Vector3 = s127[0] + b127 * blick127[art][0]
+			var nach: Vector3 = s127[0] + b127 * blick127[art][1]
+			shot_posen.append(["zone_" + art, func():
+				_pose(von, nach, -0.1)
+				await get_tree().create_timer(2.5).timeout])
+		shot_posen.append(["zone_tor", func():
+			unlocked_zone = maxi(unlocked_zone, 20)
+			var t127: Array = zonen.tor_ort(20, 0)
+			if not t127.is_empty():
+				var bt := Basis(Vector3.UP, float(t127[1]))
+				_pose(t127[0] + bt * Vector3(0, 0.5, -9.0), t127[0] + Vector3(0, 3.2, 0), 0.1)
+			await get_tree().create_timer(2.5).timeout])
+	if "--u127check" in args and zonen:
+		await get_tree().create_timer(10.0).timeout
+		var n127: Dictionary = zonen.zaehl_orte(true)
+		var t127: Array = zonen.pruef_tore(true)
+		print("U127CHECK orte ", n127, " tore gut/schlecht ", t127)
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():
