@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 104  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 105  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -10502,7 +10502,11 @@ func _shot() -> void:
 			_pose(bester, ziel_p, 0.12)])
 		shot_posen.append(["fenster_baum", func():
 			open_overlay("upgbaum")
-			await get_tree().create_timer(0.8).timeout])
+			upgf.panel.visible = true  # --nohud versteckt neu erzeugte Fenster
+			upgf.linie.visible = true
+			upgf.panel.reset_size()
+			await get_tree().create_timer(0.8).timeout
+			print("U105POSE fenster ", upgf.art, " vis=", upgf.panel.visible if upgf.panel else null, " pos=", upgf.panel.position if upgf.panel else null, " size=", upgf.panel.size if upgf.panel else null, " sk=", upgf.panel.scale if upgf.panel else null, " frei=", upgf.frei)])
 		shot_posen.append(["fenster_schmiede", func():
 			open_overlay("")
 			_pose(vor.call(station_pos.schmiede), station_pos.schmiede + Vector3(0, 1.5, 0), -0.05)

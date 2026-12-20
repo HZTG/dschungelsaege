@@ -145,7 +145,7 @@ func _folgen(delta: float) -> void:
 	if cam == null:
 		return
 	var platz: Vector2 = main.ui_root.size - Vector2(40, 190)  # passt immer auf den Schirm (kleine Fenster, viele Kacheln)
-	var sk: float = minf(main.menu_s(), minf(platz.x / maxf(panel.size.x, 1.0), platz.y / maxf(panel.size.y, 1.0)))
+	var sk: float = clampf(minf(main.menu_s(), minf(platz.x / maxf(panel.size.x, 1.0), platz.y / maxf(panel.size.y, 1.0))), 0.35, 3.0)
 	panel.scale = Vector2.ONE * sk * pop
 	var groesse: Vector2 = panel.size * sk
 	var ziel := Vector2(main.ui_root.size.x - groesse.x - 40.0, (main.ui_root.size.y - groesse.y) * 0.5)
