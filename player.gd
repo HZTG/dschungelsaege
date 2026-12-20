@@ -353,7 +353,7 @@ func _limb(pos: Vector3) -> Node3D:
 
 
 var shown_rune := ""
-var rune_mat: ShaderMaterial
+var rune_mats := {}  # Update 98: Runen-Steine dieses Spielers (Material je Rune)
 var rune_lad := 0.0
 
 
@@ -532,14 +532,11 @@ func _update_visuals(delta: float) -> void:
 	var rk: String = main.rune_glow()  # Update 36: verzaubertes Werkzeug leuchtet
 	if rk != shown_rune:
 		shown_rune = rk
-		rune_mat = main.rune_overlay(rk)
-		if rune_mat:
-			rune_mat = rune_mat.duplicate()
 		for t in tools + view_tools:
-			t.material_overlay = rune_mat
-	if rune_mat:  # Update 91: Runen laden sich beim Hacken auf und klingen langsam ab
+			main.rune_sockel(t, rk, rune_mats)  # Update 98: Runen als Steine in Fassungen am Axtkopf
+	if not rune_mats.is_empty():  # Update 91: Runen laden sich beim Hacken auf und klingen langsam ab
 		rune_lad = move_toward(rune_lad, 1.0 if chopping else 0.0, delta * (2.5 if chopping else 0.6))
-		rune_mat.set_shader_parameter("ladung", rune_lad)
+		main.rune_leuchten(rune_mats, rune_lad)
 	var wl: int = main.weapon_level - 1
 	if wl != shown_weapon:
 		shown_weapon = wl

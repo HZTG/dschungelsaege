@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 97  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 98  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -4709,6 +4709,7 @@ func _update_goal() -> void:
 			"Tipp: Steinbäume im Versteinerten Wald knackst du nur mit der Spitzhacke. Sie geben Erz und manchmal ein Juwel.",
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
+			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
 			"Tipp: Helfer mit Erfahrung kannst du in die Helfer-Schule tragen. Im Seil-Ring absetzen: Training zum nächsten Rang!",
 			"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!",
 			"Tipp: Mit [B] bauen: zeig auf eine Plattform oder Wand, dann baust du oben drauf weiter. Treppen und Leitern führen hoch.",
@@ -10295,10 +10296,10 @@ func _shot() -> void:
 			var cam := get_viewport().get_camera_3d()
 			var ax := MeshInstance3D.new()
 			ax.mesh = glb_mesh("res://models/werkzeug.glb", "Tool%d" % int(v[0]))
-			var om: ShaderMaterial = rune_overlay(rune_glow()).duplicate()
-			om.set_shader_parameter("ladung", v[1])
-			ax.material_overlay = om
 			add_child(ax)
+			var rm := {}
+			rune_sockel(ax, rune_glow(), rm)
+			rune_leuchten(rm, v[1])
 			ax.global_transform = cam.global_transform * Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(0.05, -0.45, -0.75))
 	for ar in args:  # Update 91: Kontrollbild Welt-Kleinkram: --u91=kiste|stumpf|laub|schlamm
 		if ar.begins_with("--u91=") and local_player and welt3:
@@ -17902,6 +17903,105 @@ func rune_glow() -> String:
 	return ",".join(ks)
 
 
+## Update 98 (Adrian: "die runen so wie juwelen auf der waffe, die zeichen zeigen und leuchten"):
+## Runen sitzen als Steine in Messing-Fassungen auf beiden Seiten des Axtkopfs. Pro Rune ein Platz (Reihenfolge RUNES),
+## fehlende Runen = leere Fassung. Das Zeichen auf dem Stein leuchtet in der Farbe der Rune. Modelle: art/runenjuwel.py.
+var _rune_spot_cache := {}
+
+
+## Plätze am Kopf eines Werkzeugs: [Punkt auf der flachen Seite (+X), Stein-Radius]. Klinge zeigt nach -Z.
+func rune_spots(m: Mesh) -> Array:
+	if m == null:
+		return []
+	if _rune_spot_cache.has(m):
+		return _rune_spot_cache[m]
+	var pts := PackedVector3Array()
+	for si in m.get_surface_count():
+		for p in m.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]:
+			if p.z < -0.07:
+				pts.append(p)
+	var out := []
+	if not pts.is_empty():
+		var ymin := INF
+		var ymax := -INF
+		var zmin := INF
+		for p in pts:
+			ymin = minf(ymin, p.y)
+			ymax = maxf(ymax, p.y)
+			zmin = minf(zmin, p.z)
+		var zc := -0.07 - minf(0.09, (-0.07 - zmin) * 0.3)
+		var sp := clampf((ymax - ymin) / 5.5, 0.05, 0.08)
+		for i in RUNES.size():
+			var y := (ymin + ymax) * 0.5 + (1.5 - i) * sp
+			var sx := 0.0
+			for p in pts:
+				if absf(p.y - y) < sp * 0.6 and absf(p.z - zc) < 0.05:
+					sx = maxf(sx, absf(p.x))
+			out.append([Vector3(sx if sx > 0.0 else 0.03, y, zc), sp * 0.36])
+	_rune_spot_cache[m] = out
+	return out
+
+
+## Steine an ein Werkzeug setzen. mats: Material-Ablage des Besitzers (damit seine Steine beim Hacken allein aufleuchten).
+func rune_sockel(t: MeshInstance3D, ks: String, mats: Dictionary) -> void:
+	var alt := t.get_node_or_null("Runen")
+	if alt:
+		alt.free()
+	if ks == "" or DisplayServer.get_name() == "headless":
+		return
+	var hat := ks.split(",")
+	var g := Node3D.new()
+	g.name = "Runen"
+	t.add_child(g)
+	var spots := rune_spots(t.mesh)
+	var keys := RUNES.keys()
+	for i in mini(keys.size(), spots.size()):
+		for seite in [1.0, -1.0]:
+			var n := Node3D.new()
+			n.position = Vector3(spots[i][0].x * seite, spots[i][0].y, spots[i][0].z)
+			n.scale = Vector3.ONE * float(spots[i][1])
+			if seite < 0.0:
+				n.rotation.y = PI
+			g.add_child(n)
+			var f := MeshInstance3D.new()
+			f.mesh = glb_mesh("res://models/runenjuwel.glb", "Fassung")
+			n.add_child(f)
+			var k: String = keys[i]
+			if not hat.has(k):
+				continue
+			if not mats.has(k):
+				var c: Color = RUNES[k].color
+				var gm := StandardMaterial3D.new()
+				gm.albedo_color = c.darkened(0.5)
+				gm.metallic = 0.2
+				gm.roughness = 0.15
+				gm.emission_enabled = true
+				gm.emission = c
+				gm.emission_energy_multiplier = 0.5
+				var zm := StandardMaterial3D.new()
+				zm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				zm.albedo_color = c.lerp(Color.WHITE, 0.55)
+				mats[k] = [gm, zm]
+			var j := MeshInstance3D.new()
+			j.mesh = glb_mesh("res://models/runenjuwel.glb", "Juwel")
+			j.material_override = mats[k][0]
+			n.add_child(j)
+			var z := MeshInstance3D.new()
+			z.mesh = glb_mesh("res://models/runenjuwel.glb", "Glyph_" + k)
+			z.material_override = mats[k][1]
+			n.add_child(z)
+
+
+## Leuchten: ruhig atmen, beim Hacken (ladung 1) hell. Höhere Runen-Stufe = heller.
+func rune_leuchten(mats: Dictionary, ladung: float) -> void:
+	var t := Time.get_ticks_msec() * 0.001
+	for k in mats:
+		var i := RUNES.keys().find(k)
+		var atem := 0.5 + 0.5 * sin(t * 2.2 + i * 1.3)
+		mats[k][0].emission_energy_multiplier = 0.25 + 0.15 * rune_lvl(k) + atem * 0.25 + ladung * 1.8
+		mats[k][1].albedo_color = (RUNES[k].color as Color).lerp(Color.WHITE, 0.15 + 0.25 * atem + 0.45 * ladung) * (1.4 + 0.6 * ladung)
+
+
 ## Update 91: eingravierte Runen-Zeichen wie bei der God-of-War-Axt (shaders/runen.gdshader), je Rune ihre Farbe.
 ## Jeder Spieler bekommt eine eigene Kopie, damit seine Runen beim Hacken allein aufleuchten.
 func rune_overlay(k: String) -> Material:
@@ -18120,11 +18220,9 @@ func throw_fx(peer: int, target: Vector3, out: Vector3) -> void:
 		return
 	var axe := MeshInstance3D.new()
 	axe.mesh = glb_mesh("res://models/werkzeug.glb", "Tool%d" % tool_m(tool_tier()))
-	var am := rune_overlay(rune_glow())
-	if am:
-		am = am.duplicate()
-		am.set_shader_parameter("ladung", 1.0)  # geworfene Axt: Runen voll aufgeladen
-	axe.material_overlay = am
+	var wm := {}
+	rune_sockel(axe, rune_glow(), wm)  # Update 98: Runen-Steine fliegen mit
+	rune_leuchten(wm, 1.0)  # geworfene Axt: Runen voll aufgeladen
 	axe.scale = Vector3.ONE * 1.6
 	add_child(axe)
 	var hit := target + out
