@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 80  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 81  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -284,6 +284,7 @@ var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, G
 var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var geschichten: Node3D  # Update 64: geschichten.gd (Opa Ewald, Hoehlenmalereien, Schaetze, Sternwarte, Abzeichen)
 var uiw: Node  # Update 75: ui_werte.gd (Rucksack mit Mengen-Verkauf, neues Werte-Fenster)
+var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zeremonie, Glueckskarten)
 var hmarkt: Node  # Update 77: helfermarkt.gd (Bewerber, Crew-Plaetze, Shabti-Prinzip)
 var dorf: Node  # Update 73: dorf.gd (Waschbaer-Bass, Baeckerin, Post, Laternen-Opa, Mitspielen (78), Buehne, Nachtmarkt)
 var waechter: Node  # Update 72: waechter.gd (Waechter-Baeume, Expedition ins Nebeltal)
@@ -1000,6 +1001,10 @@ func _build_world() -> void:
 	dorf.name = "Dorf"
 	dorf.main = self
 	add_child(dorf)
+	gh = preload("res://gaensehaut.gd").new()
+	gh.name = "Gaensehaut"
+	gh.main = self
+	add_child(gh)
 	hmarkt = preload("res://helfermarkt.gd").new()
 	hmarkt.name = "HelferMarkt"
 	hmarkt.main = self
@@ -2411,6 +2416,8 @@ func hit_fx(pos: Vector3, crit: bool, dmg: float, c: Color, perfect_n := 0) -> v
 		float_text(pos + Vector3(0, 0.4, 0), "KRITISCH! " + fmt(dmg), Color(1, 0.85, 0.1), 80)
 		if local_player:
 			local_player.shake(0.25)
+	elif gh and gh.probeschlag(pos, dmg):  # Update 81
+		pass
 	else:
 		float_text(pos + Vector3(0, 0.3, 0), fmt(dmg), Color(1, 1, 1), 54)
 
@@ -3999,6 +4006,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "halle":
 		halle.fill()
 		return
+	if overlay_kind == "karten":
+		gh.fill()
+		return
 	if overlay_kind == "puzzle":
 		werkstatt.fill()
 		return
@@ -4334,7 +4344,7 @@ func _update_hud() -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte", "brot": "Berthas Brot", "tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte", "brot": "Berthas Brot", "tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung"}.get(b, b))
 	if not bonus.is_empty():
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
@@ -4395,6 +4405,8 @@ func _update_goal() -> void:
 			"Tipp: Helfer-Markt > Crew: \"Posten hier\" schickt einen Helfer in den Wald. Er faellt dort und bringt echtes Geld (kostet Lohn).",
 			"Tipp: Am Helfer-Markt laeutet die Glocke neue Bewerber herbei. Ein goldener Bewerber startet schon mit Level 3!",
 			"Tipp: Die Crew ist voll? An der Tafel vom Helfer-Markt kannst du entlassen oder einen Platz dazukaufen.",
+			"Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Was wäre in den anderen gewesen?",
+			"Tipp: Nach einer neuen Axt-Stufe zeigt der erste Schlag, wie viel stärker du geworden bist (Probeschlag).",
 			"Tipp: Suedlich vom Camp steht die Gluecks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Huetchen, Hoch oder Tief.",
 			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
@@ -5840,6 +5852,7 @@ func req_buy(kind: String) -> void:
 		_tell(sender, "Nicht genug Geld! Ihr braucht %s." % fmt(price))
 		return
 	money -= price
+	var alt_dmg := tool_dmg()
 	match kind:
 		"tool": tool_level += 1
 		"bag": bag_level += 1
@@ -5867,6 +5880,11 @@ func req_buy(kind: String) -> void:
 			fab_apply(kind)
 	_send_team(0, "%s hat %s gekauft!" % [who, what])
 	buy_fx.rpc(kind)
+	if kind == "tool":  # Update 81: Probeschlag mit alt gegen neu
+		gh.probe.rpc_id(sender, alt_dmg, str(TOOL_TIERS[tool_tier()].name), tool_level + 1)
+	elif kind == "zone":
+		gh.zone_moment.rpc(unlocked_zone)
+		gh.karten_start()
 	if kind == "tool":  # Update 39: Hand-Animation am Amboss fuer den Kaeufer
 		craft_anim.rpc_id(sender, "Tool%d" % tool_tier(), "%s Stufe %d" % [TOOL_TIERS[tool_tier()].name, tool_level + 1], "schmieden")
 	elif kind == "weapon":
@@ -9313,6 +9331,17 @@ func _selftest() -> void:
 		dorf.req_lohn(3, 32, 3)
 		if _srv_buff(1, "laune"):
 			w6f.append("mitspielen-betrug")
+		# Update 81: Upgrade-Zahlen, Glueckskarten
+		if gh.zahl("+8 % Schaden") != [8.0, "%"] or gh.gesamt([8.0, "%"], 3) != "+24 %" or gh.gesamt([0.25, "x"], 2) != "+0.5x":
+			w6f.append("gh-zahl %s %s" % [gh.zahl("+8 % Schaden"), gh.gesamt([0.25, "x"], 2)])
+		gh.karten_start()
+		var kopts: Array = gh.pending.get(1, [])
+		gh.req_karte(1)
+		if kopts.size() != 3 or gh.pending.has(1) or gh.gezogen != 1:
+			w6f.append("karten %s" % [kopts])
+		gh.karten = []
+		if overlay_kind == "karten":
+			open_overlay("")
 		if not w6f.is_empty():
 			fails.append("welt2 %s" % str(w6f))
 	else:
@@ -10406,6 +10435,15 @@ func _shot() -> void:
 		notify_local("Freund hat 12 Stämme verkauft: +340 Geld")
 		notify_local("Ein Affe klaut Holz am Lager!")
 		notify_local("Neues Werkzeug: Eisenaxt")
+	if "--u81" in args:  # Update 81: Upgrade-Banner + Glueckskarten
+		gh.upg_moment("schaerfe", 5)
+		if "--u81karten" in args:
+			gh.karten = ["?", "?", "?"]
+			gh.gezogen = -1
+			open_overlay("karten")
+			if "--u81auf" in args:
+				gh.karte_auf(1, ["juwel", "schwung", "melonen"])
+		await get_tree().create_timer(1.2).timeout
 	if "--u78lane" in args:  # Update 78: Notenbahn kurz vor dem Bild starten
 		play_song("Ode an die Freude", juke.text_notes(juke.SONGS[2].n, 140), "Test")
 		dorf.starte()
@@ -11603,6 +11641,9 @@ func req_upg(k: String) -> void:
 	prog.upg[k] = u(k) + 1
 	buy_fx.rpc("upg")
 	_send_team(0, "%s: %s Stufe %d" % [_pname(_sender()), UPGRADES[k][1], u(k)])
+	gh.upg_moment.rpc(k, u(k))  # Update 81: grosser Moment mit Vorher -> Nachher
+	if u(k) % 5 == 0:
+		gh.karten_start()
 
 
 func _fill_upgrades() -> void:
