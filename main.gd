@@ -299,6 +299,8 @@ var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
+var laster: Node  # Update 106: laster.gd (Holzlaster zum Selberfahren)
+var rangtafel: Node  # Update 106: rangtafel.gd (Ranglisten-Tafel + Pokal-Regal im Camp)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -643,9 +645,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		cfg.tut = TUT.size()
 		_save_settings()
 		notify_local("Tutorial übersprungen.")
-	elif event.is_action_pressed("rangliste"):
-		inv_tab = 4
-		open_overlay("" if overlay_kind == "inventar" else "inventar")
+	elif event.is_action_pressed("rangliste"):  # Update 106: die Rangliste hängt jetzt als Holztafel im Camp
+		notify_local("Die Rangliste hängt als Holztafel im Camp, daneben das Pokal-Regal (Kompass: Rangliste).")
 	elif _hotbar_input(event):
 		pass
 	elif _ability_input(event):
@@ -1139,6 +1140,12 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
+	for k in ["laster", "rangtafel"]:  # Update 106
+		var n106: Node = load("res://%s.gd" % k).new()
+		n106.name = k.capitalize() + "Logik"
+		n106.main = self
+		add_child(n106)
+		set(k, n106)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1246,6 +1253,8 @@ func _build_world() -> void:
 	meinbaum.bauen()
 	regal.bauen()
 	holzhof.bauen()
+	rangtafel.bauen()  # Update 106
+	laster.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -4788,6 +4797,9 @@ func _update_goal() -> void:
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
 			"Tipp: Im Holzhof neben der Sägemühle kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm ...), gibt es bis +30 % Vielfalt-Bonus.",
 			"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
+			"Tipp: Am Holzhof parkt ein Holzlaster. Hinten Holz aufladen, vorne einsteigen und mit WASD fahren. Im Holzhof anhalten, dann lädt er ab.",
+			"Tipp: Im Camp hängt die Ranglisten-Tafel. Daneben im Pokal-Regal steht für jeden Erfolg ein Pokal.",
+			"Tipp: Eigene MP3s ins Spielfenster ziehen und am Radio abspielen: alle Freunde hören mit.",
 			"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
 			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
 			"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
@@ -4911,7 +4923,10 @@ func _interact_target() -> Array:
 	var ts := int(cfg.get("tut", 0))
 	if lumi_near() and ts < TUT.size() and TUT[ts][2] == "wait":  # Update 75: Lumi wartet auf [E]
 		return ["lumi"]
-	var ht: Array = hmarkt.trage_target(local_player.global_position) if hmarkt else []  # Update 96: Helfer tragen
+	var ht: Array = laster.target(local_player.global_position) if laster else []  # Update 106: Holzlaster fahren
+	if not ht.is_empty():
+		return ht
+	ht = hmarkt.trage_target(local_player.global_position) if hmarkt else []  # Update 96: Helfer tragen
 	if not ht.is_empty():
 		return ht
 	var h2: Array = holz2.target(local_player.global_position) if holz2 else []  # Update 92: Schubkarre, Turm, Riesenstamm
@@ -5155,6 +5170,8 @@ func _interact_prompt() -> String:
 			return regal.prompt(t)
 		"hof_hebel":
 			return holzhof.prompt(t)
+		"laster":
+			return laster.prompt(t)
 		"meinbaum":
 			return meinbaum.prompt(t)
 		"hwt":
@@ -5274,6 +5291,8 @@ func _interact() -> void:
 			regal.use(t)
 		"hof_hebel":
 			holzhof.use(t)
+		"laster":
+			laster.use(t)
 		"meinbaum":
 			meinbaum.use(t)
 		"hwt":
@@ -5545,6 +5564,10 @@ func _on_peer_connected(id: int) -> void:
 		return
 	if "--radiotest" in OS.get_cmdline_user_args():  # Selbsttest Update 41: Lied geht an den Freund, der es nicht hat
 		get_tree().create_timer(5.0).timeout.connect(func(): _radio_start("rt.ogg", "Host"))
+	if juke and juke.radio_file != "":  # Update 106: Neuer hört das laufende Radio-Lied mit
+		_radio_start(juke.radio_file, radio_by, id)
+	if laster:
+		laster.an_neuen(id)  # Update 106
 	_send_team(id, "")
 	_send_forest(id)
 	var broken := PackedInt32Array()
@@ -5770,6 +5793,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 	var dir: Vector3 = tree_pos(idx) - _flat(origin)
 	dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
 	_stat(sender, "baeume", 1)
+	rangtafel.baum(sender, tree_h(idx))  # Update 106: größter Baum auf der Ranglisten-Tafel
 	geschichten.on_fell(t_zone[idx])  # Update 64: Opas Auftrag
 	handy.on_fell(sender)  # Update 71
 	prog_event("baeume", 1.0)
@@ -9614,6 +9638,7 @@ func _selftest() -> void:
 			fails.append("holzhof %.1f %.1f %.1f %d" % [g1, g2, g3, wood_store])
 		prog.erase("hof")
 		wood_store = ws105
+		_selftest106(fails)  # Update 106: Laster, Ranglisten-Tafel, Pokal-Regal, Radio
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -10278,6 +10303,56 @@ var shot_posen: Array = []  # [name, Callable]: --snap-Posen, werden nach --wait
 
 
 ## Kontrollbild-Pose: Spieler in Ego-Sicht an p, Blick auf z
+## Update 106: Selbsttest Holzlaster (aufladen, einsteigen, abladen im Holzhof), Ranglisten-Tafel, Pokal-Regal, Radio
+func _selftest106(fails: Array) -> void:
+	var f := []
+	var lp: Node3D = _player(1)
+	var alt_pos: Vector3 = laster.node.position
+	var alt_ry: float = laster.node.rotation.y
+	var m0 := money
+	prog.erase("laster")
+	prog.erase("hof")
+	laster.menge = 0
+	_set_carry_list(1, [[1, 10.0], [1, 10.0], [2, 20.0]])
+	lp.global_position = laster.node.global_transform * laster.HINTEN
+	laster.req_aufladen()
+	if laster.ladung().size() != 3 or int(carry.get(1, 0)) != 0 or laster.menge != 3:
+		f.append("laden %d %d %d" % [laster.ladung().size(), int(carry.get(1, 0)), laster.menge])
+	laster.req_einsteigen()
+	if laster.fahrer != 1 or laster.target(lp.global_position) != ["laster", "aus"]:
+		f.append("einsteigen %d" % laster.fahrer)
+	laster.node.global_position = holzhof.node.global_position - laster.node.global_basis * laster.HINTEN
+	laster.req_abladen()
+	if not laster.ladung().is_empty() or money <= m0 or int(prog.get("hof", {}).get("wege", {}).get("laster", [0])[0]) != 3 or laster.menge != 0:
+		f.append("abladen %d %s" % [laster.ladung().size(), str(prog.get("hof", {}))])
+	laster.req_aussteigen()
+	if laster.fahrer != 0:
+		f.append("aussteigen")
+	laster.node.position = alt_pos
+	laster.node.rotation.y = alt_ry
+	laster.ziel_pos = alt_pos
+	laster.ziel_ry = alt_ry
+	laster.bewegt = false
+	money = m0
+	prog.erase("hof")
+	var st_alt: Dictionary = stats.duplicate(true)
+	var erf_alt: Array = prog.get("erf", []).duplicate()
+	rangtafel.baum(1, 31.4)
+	prog.erf = ["baum1", "zone3"]
+	rangtafel.auffrischen()
+	if float(stats.get(_pname(1), {}).get("gross", 0.0)) < 31.0 or str(rangtafel.zeilen[0][0].text).find(_pname(1)) < 0 or rangtafel.pokale.size() != ERFOLGE.size():
+		f.append("tafel %s" % str(stats.get(_pname(1), {})))
+	if not rangtafel.pokale.baum1.visible or not rangtafel.pokale.zone3.visible or rangtafel.pokale.mrd.visible:
+		f.append("pokale")
+	stats = st_alt
+	prog.erf = erf_alt
+	rangtafel.auffrischen()
+	if juke and juke.radio_file == "" and radio_pos() != 0.0:
+		f.append("radio_pos")
+	if not f.is_empty():
+		fails.append("u106 %s" % str(f))
+
+
 func _pose(p: Vector3, z: Vector3, pitch: float) -> void:
 	local_player.position = p
 	var d := z - p
@@ -10324,7 +10399,7 @@ func _shot() -> void:
 		unlocked_zone = 3
 		for ar in args:
 			if ar.begins_with("--invtab="):
-				inv_tab = int(ar.substr(9))
+				inv_tab = mini(int(ar.substr(9)), INV_TABS.size() - 1)
 		open_overlay("inventar")
 	if "--shop" in args and in_game:
 		money = 5000
@@ -10516,6 +10591,41 @@ func _shot() -> void:
 			await get_tree().create_timer(0.4).timeout
 			open_overlay("altar")
 			await get_tree().create_timer(0.8).timeout])
+	if "--u106" in args and local_player and laster and rangtafel and rangtafel.node:  # Update 106: Kontrollbilder
+		var rt: Node3D = rangtafel.node
+		var ln: Node3D = laster.node
+		shot_posen.append(["radio", func():
+			juke.radio_file = "Holzfaeller-Hits.mp3"
+			var lk: Vector3 = _flat(RADIO_POS - CENTER).normalized()
+			_pose(RADIO_POS + lk * 4.5 + Vector3(0, 0.5, 0), RADIO_POS + Vector3(0, 1.0, 0), -0.15)])
+		shot_posen.append(["rangliste", func():
+			juke.radio_file = ""
+			stats = {str(local_player.player_name): {"holz": 3800, "geld": 2.4e6, "baeume": 412, "gross": 38.0}, "Lena": {"holz": 4100, "geld": 1.9e6, "baeume": 380, "gross": 52.5},
+				"Tom": {"holz": 900, "geld": 2.1e5, "baeume": 90, "gross": 14.0}, "Freund": {"holz": 120, "geld": 9800.0, "baeume": 12, "gross": 7.0}}
+			prog.rek = {"combo": [37, "Lena"], "domino": [5, "Tom"], "verkauf": [12800.0, "Lena"]}
+			prog.erf = ["baum1", "baum100", "baum1k", "boss1", "zone3", "zone6", "mio", "blatt", "buch10", "team", "kapi", "basis3"]
+			rangtafel.auffrischen()
+			_pose(rt.global_transform * (rangtafel.TAFEL + Vector3(0, 0.5, -6.5)), rt.global_transform * (rangtafel.TAFEL + Vector3(0, 2.0, 0)), 0.0)])
+		shot_posen.append(["pokale", func(): _pose(rt.global_transform * (rangtafel.REGAL + Vector3(0, 0.6, -2.6)), rt.global_transform * (rangtafel.REGAL + Vector3(0, 1.1, 0)), -0.1)])
+		shot_posen.append(["tafel_regal", func(): _pose(rt.global_transform * Vector3(-0.5, 0.5, -11.0), rt.global_transform * Vector3(-0.5, 1.8, 0), 0.0)])
+		shot_posen.append(["laster", func():
+			laster.ladung_fx(30, 0)
+			_pose(ln.global_transform * Vector3(-6.5, 0.5, -6.5), ln.global_transform * Vector3(0, 1.5, 0), -0.1)])
+		shot_posen.append(["laster_hinten", func(): _pose(ln.global_transform * Vector3(2.5, 1.5, 9.0), ln.global_transform * Vector3(0, 1.8, 1.5), -0.2)])
+		shot_posen.append(["laster_fahren", func():
+			if local_player.first_person:
+				local_player.toggle_view()
+			laster.ladung_fx(40, 0)
+			laster.besetzt(multiplayer.get_unique_id(), 0)
+			local_player.yaw = ln.rotation.y
+			await get_tree().create_timer(0.6).timeout])
+	if "--u106check" in args and laster and rangtafel:
+		await get_tree().create_timer(12.0).timeout
+		for z in rangtafel.pruef():
+			print("U106CHECK tafel ", z.get_path(), " ", z.global_position)
+		for z in laster.pruef():
+			print("U106CHECK laster ", z.get_path(), " ", z.global_position)
+		print("U106CHECK platz tafel ", rangtafel.node.global_position, " laster ", laster.node.global_position, " hof ", holzhof.node.global_position)
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():
@@ -13457,7 +13567,7 @@ func _hotbar_input(event: InputEvent) -> bool:
 
 # ---------------------------------------------------------------- v15: Inventar mit Reitern (Rucksack / Aufgaben / Sammelbuch / Rangliste)
 
-const INV_TABS := ["Rucksack", "Werte", "Aufgaben", "Sammelbuch", "Rangliste"]
+const INV_TABS := ["Rucksack", "Werte", "Aufgaben", "Sammelbuch"]  # Update 106: Rangliste ist jetzt die Tafel im Camp
 
 
 func _fill_inventar() -> void:
@@ -13482,7 +13592,7 @@ func _fill_inventar() -> void:
 			_fill_prog(overlay_body, "buch")
 		4:
 			_fill_rangliste()
-	_lbl(overlay_body, 14, Color(0.85, 0.8, 0.65)).text = "[Tab] Inventar   [L] Rangliste   [1-5] Essen"
+	_lbl(overlay_body, 14, Color(0.85, 0.8, 0.65)).text = "[Tab] Inventar   [1-5] Essen"
 
 
 func _fill_rucksack() -> void:
@@ -14982,6 +15092,7 @@ const RADIO_MAX_BYTES := 20000000
 var radio_out: Array = []        # [peer, datei, teil, teile, bytes] wartet aufs Senden (ein paar pro Frame)
 var radio_in := {}               # datei -> {"parts": {}, "total": n}
 var radio_pending := {}          # auf Datei warten: {"f", "start", "by"}
+var radio_by := ""               # Update 106: wer das laufende Lied gestartet hat
 
 
 func _radio_ok_name(f: String) -> bool:
@@ -15015,9 +15126,18 @@ func req_radio(f: String) -> void:
 	_radio_start(f, p.player_name if p else "?")
 
 
-func _radio_start(f: String, by: String) -> void:
+func _radio_start(f: String, by: String, peer := 0) -> void:
 	var size := FileAccess.get_file_as_bytes(juke.DIR + f).size()
-	play_radio.rpc(f, by, Time.get_unix_time_from_system(), size)
+	var pos := radio_pos()
+	if peer > 0:  # Update 106: spät Dazugekommener steigt an der laufenden Stelle ein
+		play_radio.rpc_id(peer, f, by, pos, size)
+	else:
+		play_radio.rpc(f, by, 0.0, size)
+
+
+## Update 106: Stelle im laufenden Lied in Sekunden (statt Uhrzeit: die Uhren der PCs gehen verschieden)
+func radio_pos() -> float:
+	return juke.radio.get_playback_position() + AudioServer.get_time_since_last_mix() if juke and juke.radio and juke.radio.playing else 0.0
 
 
 ## Host bittet einen Spieler, sein Lied hochzuladen
@@ -15086,8 +15206,9 @@ func req_radio_file(f: String) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func play_radio(f: String, by: String, start: float, size: int) -> void:
+func play_radio(f: String, by: String, pos: float, size: int) -> void:
 	radio_pending = {}
+	var start := Time.get_unix_time_from_system() - pos  # lokale Uhr: Lied-Anfang
 	if f == "":
 		juke.radio_stop()
 		notify_local("Radio aus (%s)" % by)
@@ -15102,6 +15223,7 @@ func play_radio(f: String, by: String, start: float, size: int) -> void:
 
 
 func _radio_begin(f: String, start: float, by: String) -> void:
+	radio_by = by
 	if juke.playing and juke.auto:
 		juke.stop()
 	if juke.radio_play(f, Time.get_unix_time_from_system() - start):
@@ -16757,6 +16879,10 @@ func _draw_compass() -> void:
 		marks.append([tbaum.node.global_position, "Talent-Baum", Color(1.0, 0.75, 0.2)])  # Update 101 (Adrian: "wo ist der baum")
 	if me.x < CAVE_X - 200.0 and holzhof and holzhof.node and _flat(me).distance_to(_flat(holzhof.node.global_position)) < 140.0:
 		marks.append([holzhof.node.global_position, "Holzhof", Color(0.95, 0.7, 0.4)])  # Update 105
+	if me.x < CAVE_X - 200.0 and rangtafel and rangtafel.node and _flat(me).distance_to(_flat(rangtafel.node.global_position)) < 140.0:
+		marks.append([rangtafel.node.global_position, "Rangliste", Color(1.0, 0.85, 0.4)])  # Update 106
+	if me.x < CAVE_X - 200.0 and laster and laster.node and laster.fahrer != multiplayer.get_unique_id() and _flat(me).distance_to(_flat(laster.node.global_position)) > 12.0:
+		marks.append([laster.node.global_position, "Laster", Color(0.95, 0.55, 0.2)])  # Update 106: wo steht der Laster?
 	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < CAVE_X - 200.0:
 		marks.append([mine_door(), "Mine", Color(0.85, 0.7, 0.5)])
 	if inseln_open() and me.x < CAVE_X - 200.0:

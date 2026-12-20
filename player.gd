@@ -782,6 +782,8 @@ func _local_move(delta: float) -> void:
 		var ps: float = 2.6 * float(main.cfg.sens) * delta
 		yaw -= look.x * ps
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
+	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
+		return
 	if ride_t >= 0.0:  # Update 43: Floss / Seilbahn faehrt dich
 		ride_t = minf(1.0, ride_t + delta / ride_dur)
 		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
