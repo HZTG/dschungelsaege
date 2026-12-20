@@ -79,6 +79,11 @@ var weak_key := ""
 var weak_pos := Vector3.ZERO
 var chop_snd := 0.0
 var riding := false          # v23: auf Kapi
+var ride_t := -1.0            # Update 43: >= 0 = Floss/Seilbahn faehrt
+var ride_a := Vector3.ZERO
+var ride_b := Vector3.ZERO
+var ride_dur := 1.0
+var ride_sag := 0.0
 var gliding := false
 var kapi: Node3D
 var glider: Node3D
@@ -647,6 +652,16 @@ func _local_move(delta: float) -> void:
 		var ps: float = 2.6 * float(main.cfg.sens) * delta
 		yaw -= look.x * ps
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
+	if ride_t >= 0.0:  # Update 43: Floss / Seilbahn faehrt dich
+		ride_t = minf(1.0, ride_t + delta / ride_dur)
+		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
+		global_position = ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)
+		velocity = Vector3.ZERO
+		pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
+		if ride_t >= 1.0:
+			ride_t = -1.0
+			main.ride_done()
+		return
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	if mob and main.joy_vec.length() > 0.12:
 		input = main.joy_vec

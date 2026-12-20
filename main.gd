@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 42  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 43  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -81,6 +81,10 @@ const ZONES := [
 	{"name": "Wolkenwald", "wood": "Wolkenholz", "bark": Color(0.88, 0.88, 0.93), "leaf": Color(0.97, 0.97, 1.0), "crown": "ball"},
 	{"name": "Goldener Hain", "wood": "Goldholz", "bark": Color(0.82, 0.62, 0.2), "leaf": Color(1.0, 0.82, 0.25), "crown": "flat"},
 	{"name": "Uralt-Grenze", "wood": "Uraltholz", "bark": Color(0.42, 0.26, 0.42), "leaf": Color(0.62, 0.36, 0.88), "crown": "ball"},
+	# Update 43: Insel-Baeume hinter dem Mega-Baum (t_zone 16..18, Wert waechst mit eurer besten Zone mit)
+	{"name": "Riesenpilz-Wald", "wood": "Riesenpilz", "bark": Color(0.95, 0.8, 0.6), "leaf": Color(0.85, 0.2, 0.16), "crown": "flat"},
+	{"name": "Versteinerter Wald", "wood": "Steinholz", "bark": Color(0.7, 0.62, 0.5), "leaf": Color(0.72, 0.68, 0.58), "crown": "ball"},
+	{"name": "Schnee-Berg", "wood": "Schneetanne", "bark": Color(0.32, 0.22, 0.16), "leaf": Color(0.86, 0.93, 0.96), "crown": "cone"},
 ]
 # Bossbaeume: kein Kampf, nur riesig viel Leben. Heilen sich, wenn keiner haut.
 const BOSSES := [
@@ -169,6 +173,9 @@ const ITEMS := {
 	"zigarette": {"name": "Zigarette", "color": Color(0.97, 0.96, 0.92), "sell": 90, "use": "+30 % Hack-Schaden (5 min)"},
 	"joint": {"name": "Joint", "color": Color(0.9, 0.85, 0.7), "sell": 350, "use": "Riesige Schwachstellen + Fressflash (6 min)"},
 	"zigarre": {"name": "Zigarre", "color": Color(0.42, 0.26, 0.13), "sell": 300, "use": "Holz verkaufen +50 % (7 min)"},
+	"sporen": {"name": "Leuchtsporen", "color": Color(0.6, 0.35, 0.8), "sell": 1200, "use": "+1 Stamm pro gefaelltem Baum (4 min)"},
+	"fossil": {"name": "Ammonit-Fossil", "color": Color(0.75, 0.62, 0.45), "sell": 5000, "use": ""},
+	"eiskristall": {"name": "Eiskristall", "color": Color(0.65, 0.88, 1.0), "sell": 1800, "use": "Doppelt so stark hacken (3 min)"},
 	"pilz": {"name": "Dschungel-Pilz", "color": Color(0.85, 0.15, 0.12), "sell": 25, "use": "+1 Stamm pro gefaelltem Baum (2 min)"},
 	"kiste": {"name": "Holzkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
 	"seite": {"name": "Tagebuch-Seite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
@@ -1170,6 +1177,8 @@ func _build_trees() -> void:
 			_add_tree(hp + Vector3(x + rng.randf_range(-0.4, 0.4), 0, zz + rng.randf_range(-0.4, 0.4)), 0, rng.randi() % 2, rng.randf() * TAU)
 			zz += 2.6
 		x += 2.6
+	trees_base = t_pos.size()
+	_insel_trees(rng)
 	print("Baeume: ", t_pos.size())
 
 
@@ -1193,17 +1202,21 @@ func _base_r(z: int) -> float:
 
 
 func tree_r(i: int) -> float:
-	return _base_r(t_zone[i]) * SIZE_R[t_size[i]]
+	return _base_r(_vis_z(i)) * SIZE_R[t_size[i]]
+
+
+func _vis_z(i: int) -> int:  # Update 43: Insel-Baeume: Pilze klein, Steinholz mittel, Tannen unter dem Berggipfel
+	return [5, 8, 6][t_zone[i] - MAX_ZONE - 1] if t_zone[i] > MAX_ZONE else t_zone[i]
 
 
 func tree_h(i: int) -> float:
-	var z := maxi(t_zone[i], 1)
+	var z := maxi(_vis_z(i), 1)
 	var h := (6.5 + 0.9 * z) * (0.8 + 0.25 * t_size[i])
 	return h * (1.35 if z == 1 or t_zone[i] == 0 else 1.0)  # Bambus ist lang und duenn
 
 
 func tree_zone(i: int) -> int:
-	return unlocked_zone if t_zone[i] == 0 else t_zone[i]
+	return unlocked_zone if t_zone[i] == 0 or t_zone[i] > MAX_ZONE else t_zone[i]
 
 
 func tree_max_hp(i: int) -> float:
@@ -1211,7 +1224,7 @@ func tree_max_hp(i: int) -> float:
 
 
 func tree_value(i: int) -> float:
-	return zone_value(tree_zone(i)) * (0.6 if t_zone[i] == 0 else 1.0) * mastery_mult(t_zone[i])
+	return zone_value(tree_zone(i)) * (0.6 if t_zone[i] == 0 else (INSEL_MULT if t_zone[i] > MAX_ZONE else 1.0)) * mastery_mult(t_zone[i])
 
 
 func tree_pos(i: int) -> Vector3:
@@ -1228,10 +1241,10 @@ func tree_name(i: int) -> String:
 func tree_info(i: int) -> Dictionary:
 	if i < 0 or i >= t_pos.size():
 		return {}
-	var locked := t_zone[i] > unlocked_zone or (t_zone[i] == 0 and not hain_open)
+	var locked := _tz_locked(i)
 	return {"name": tree_name(i), "pos": tree_pos(i), "r": tree_r(i), "h": tree_h(i), "hp": t_hp[i],
 		"max": tree_max_hp(i), "alive": t_state[i] == 0, "locked": locked,
-		"msg": ("Erst den Ewigen Hain freischalten." if t_zone[i] == 0 else "Diese Zone ist noch gesperrt.") if locked else "",
+		"msg": ("Erst den Ewigen Hain freischalten." if t_zone[i] == 0 else ("Erst den Mega-Baum faellen." if t_zone[i] > MAX_ZONE else "Diese Zone ist noch gesperrt.")) if locked else "",
 		"hard": "" if hard_mult(tree_zone(i)) >= 1.0 else "Hartholz! Du brauchst mindestens: " + TOOL_TIERS[zone_req_tier(tree_zone(i))].name,
 		"color": ZONES[maxi(t_zone[i], 1)].bark}
 
@@ -1252,7 +1265,7 @@ func _tree_colors(i: int) -> Array:
 
 ## Setzt die drei Teile (Stamm, Kugel-Krone, Kegel-Krone) eines Baums im MultiMesh
 ## v21: Rindenart je Zone (0 Furchen, 1 Bambus, 2 Schuppen, 3 Flecken, 4 knorrig, 5 Kristall, 6 Birke, 7 Glut)
-const BARK_KIND := [0, 1, 2, 3, 0, 3, 0, 4, 2, 3, 2, 7, 5, 6, 2, 4]
+const BARK_KIND := [0, 1, 2, 3, 0, 3, 0, 4, 2, 3, 2, 7, 5, 6, 2, 4, 3, 4, 2]
 var bark_shader: ShaderMaterial
 
 
@@ -1669,6 +1682,13 @@ func req_chop_special(id: int, crit: bool) -> void:
 	s.last = now
 	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
+	if s.type == "mega" and s.hp > 0.0 and _mega_phase(s.hp) > _mega_phase(s.hp + dmg):  # Update 43: Mega-Baum in Phasen
+		var mph := _mega_phase(s.hp)
+		money += MEGA_PHASE_BONUS * zone_value(MAX_ZONE) * mill_mult()
+		for k in 3:
+			_server_spawn_drop(_around(s.pos, s.r + 3.0), "juwel", 0)
+		_server_spawn_drop(_around(s.pos, s.r + 3.0), "gold", 0)
+		mega_phase.rpc(mph)
 	if s.type == "ent" and s.hp > 0.0 and now - int(s.get("stomp", 0)) > ENT_STOMP_MS:  # Update 40: Ent stampft (tut nicht weh)
 		s.stomp = now
 		ent_stomp.rpc(id)
@@ -1691,6 +1711,10 @@ func req_chop_special(id: int, crit: bool) -> void:
 			money += 5000000.0 * zone_value(MAX_ZONE)
 			won = true
 			_send_team(0, "GEWONNEN! %s hat den MEGA-BAUM zu Fall gebracht!" % who)
+			if not prog.get("inseln", false):  # Update 43: hinter dem Mega-Baum geht es weiter
+				prog.inseln = true
+				sync_prog.rpc(prog)
+				notify.rpc("NEU: Das Floss hinter dem Mega-Baum bringt euch zu den INSELN!  (Kompass: Inseln)")
 			save_game()
 			show_ende.rpc(who)
 		"gold":
@@ -2317,6 +2341,7 @@ func _build_camp() -> void:
 	_build_geheim()
 	_build_vulkan()
 	_build_koenig()
+	_build_inseln()
 	_build_lichtungen()
 	var est := _station("erfinder", camp)
 	_dress(est, "Erfinder", [], "res://models/erfinder.glb")  # art/erfinder.py
@@ -3640,6 +3665,8 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 				_btn(r, "Ewiger Hain", true, func(): teleport_to(HAIN_POS + Vector3(HAIN_HALF + 3.0, 0, 0)))
 			if fab_open:
 				_btn(r, "Fabrik", true, func(): teleport_to(FAB_POS + Vector3(-15, 0, 0)))
+			if inseln_open():
+				_btn(r, "Inseln", true, func(): teleport_to(DOCK_END + Vector3(0, 0, -2)))
 			var grid := GridContainer.new()
 			grid.columns = 5
 			overlay_body.add_child(grid)
@@ -3813,6 +3840,7 @@ func _process(delta: float) -> void:
 	_band_anim(delta)
 	_radio_out_tick()
 	_jz_tick(delta)
+	_insel_tick(delta)
 	var mp := multiplayer.multiplayer_peer
 	if not in_game or mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
 		return
@@ -3976,6 +4004,9 @@ func _interact_target() -> Array:
 	var pp := _flat(local_player.global_position)
 	if sloth and pp.distance_to(_flat(sloth.global_position)) < 4.5:
 		return ["fritz"]
+	var it := _insel_target(pp)  # Update 43
+	if not it.is_empty():
+		return it
 	for k in station_pos:
 		if pp.distance_to(_flat(station_pos[k])) < 7.5:
 			return [k]
@@ -4067,6 +4098,14 @@ func _interact_prompt() -> String:
 			return "[E] Geheime Huette: Pflanzen und Drehtisch"
 		"koenig":
 			return "[E] Affen-König: Tribut und Handel"
+		"floss":
+			if t[1] == 1:
+				return "[E] Mit dem Floss zurueck zum Mega-Baum"
+			return "[E] Mit dem Floss zu den Inseln" if inseln_open() else "Floss zu den Inseln: erst den Mega-Baum faellen"
+		"turm":
+			return "[E] Auf den Aussichtsturm klettern"
+		"seilbahn":
+			return "[E] Seilbahn runter ins Dschungel-Dorf"
 		"radio":
 			return "[E] Radio: eigene Musik fuer alle" + ("   (laeuft: %s)" % juke.radio_file.get_basename() if juke and juke.radio_file != "" else "")
 		"wappen":
@@ -4121,6 +4160,8 @@ func _interact() -> void:
 		"radio":
 			fritz_tab = 1
 			open_overlay("fritz")
+		"floss", "turm", "seilbahn":
+			_insel_use(t)
 		"truhe":  # wie in The Forest: Staemme direkt reinlegen, kein Menue
 			if carry.get(_my_id(), 0) > 0:
 				req_store.rpc_id(1)
@@ -4280,6 +4321,7 @@ func _host(load_save: bool) -> void:
 	_ensure_auftraege.call_deferred()
 	_clear_vulkan()
 	_clear_koenig()
+	_clear_floss()
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
 	upnp_status = "Router: versuche Port %d zu oeffnen..." % PORT
 	upnp_thread = Thread.new()
@@ -4479,7 +4521,7 @@ func sync_team(data: Array, msg: String) -> void:
 	unlocked_zone = zone
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
 		for i in t_pos.size():
-			if t_zone[i] == 0 and t_state[i] == 0:
+			if (t_zone[i] == 0 or t_zone[i] > MAX_ZONE) and t_state[i] == 0:
 				t_hp[i] = tree_max_hp(i)
 	_rebuild_zone_stuff(zone)
 	magnet_level = clampi(int(data[5]), 0, 10)
@@ -4552,7 +4594,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	var p := _player(sender)
 	if p == null or t_state[idx] != 0:
 		return
-	if t_zone[idx] > unlocked_zone or (t_zone[idx] == 0 and not hain_open):
+	if _tz_locked(idx):
 		return
 	if _flat(p.global_position).distance_to(tree_pos(idx)) > tree_r(idx) + 4.5:
 		return
@@ -4659,7 +4701,9 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 		if randf() < 0.01 * u("glueck"):  # Gluecks-Buendel: dieser Stamm ist 10x wert
 			v *= 10.0
 			lucky_fx.rpc(tp + dir * (h * f))
-		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", v, t_zone[idx])
+		_server_spawn_drop(tp + dir * (h * f) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "holz", v, tree_zone(idx) if t_zone[idx] > MAX_ZONE else t_zone[idx])
+	if t_zone[idx] > MAX_ZONE and randf() < INSEL_ITEM_CHANCE:  # Update 43: Insel-Fund
+		_server_spawn_drop(tp + dir * 1.8, INSELN[t_zone[idx] - MAX_ZONE].item, 0)
 	var roll := randf() / (1.0 + 0.2 * u("goldfrucht"))  # Fruechte aus der Krone
 	if t_zone[idx] > 0 and randf() < 0.004 and prog.get("buch", []).size() < TAGEBUCH.size():  # v26: Tagebuch-Seite
 		_server_spawn_drop(tp + dir * h * 0.6, "seite", 0)
@@ -4671,8 +4715,8 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 		_server_spawn_drop(tp + dir * h * 0.9, "kokos", 0)
 	elif roll < 0.2:
 		_server_spawn_drop(tp + dir * h * 0.9, "melone", 0)
-	if t_zone[idx] == 0:  # nur der Ewige Hain waechst nach
-		await get_tree().create_timer(40.0).timeout
+	if t_zone[idx] == 0 or t_zone[idx] > MAX_ZONE:  # nur der Ewige Hain und die Inseln wachsen nach
+		await get_tree().create_timer(40.0 if t_zone[idx] == 0 else INSEL_REGROW).timeout
 		if in_game and t_state[idx] == 1:
 			t_state[idx] = 0
 			t_hp[idx] = tree_max_hp(idx)
@@ -4841,6 +4885,11 @@ func spawn_drop(id: int, pos: Vector3, type: String) -> void:
 			pos.y = 0.0
 		if type == "melone":
 			mi.scale = Vector3(1.4, 1.1, 1.1)
+		if type in INSEL_ITEM_MESH:  # Update 43
+			mi.mesh = glb_mesh("res://models/inseln.glb", INSEL_ITEM_MESH[type])
+			mi.material_override = null
+			mi.scale = Vector3.ONE * 2.0
+			pos.y = 0.05
 		if type == "obsidian":  # Update 37
 			mi.mesh = glb_mesh("res://models/vulkan.glb", "Obsidian")
 			mi.material_override = null
@@ -4999,6 +5048,10 @@ func req_item(item: String, action: String) -> void:
 				buffs[sender]["sell"] = now + 90.0 * fz
 			"pilz":
 				buffs[sender]["pilz"] = now + 120.0 * fz
+			"sporen":  # Update 43
+				buffs[sender]["pilz"] = maxf(float(buffs[sender].get("pilz", 0.0)), now + 240.0 * fz)
+			"eiskristall":
+				buffs[sender]["power"] = maxf(float(buffs[sender].get("power", 0.0)), now + 180.0 * fz)
 			"kiste":
 				_open_kiste(sender)
 			"goldpilz":
@@ -5605,7 +5658,7 @@ func save_game() -> void:
 		named_inv[_pname(peer)] = inv[peer]
 	var felled := PackedInt32Array()  # gefaellte Baeume bleiben weg (ausser im Hain)
 	for i in t_pos.size():
-		if t_state[i] == 1 and t_zone[i] != 0:
+		if t_state[i] == 1 and t_zone[i] != 0 and t_zone[i] <= MAX_ZONE:
 			felled.append(i)
 	var data := {"version": 4, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
 		"zone": unlocked_zone, "magnet": magnet_level, "hain": hain_open, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
@@ -5651,7 +5704,7 @@ func load_game() -> void:
 		sync_fab({"open": bool(data.get("fab_open", false)), "lvl": data.fab_lvl, "helper": data.get("fab_helper", fab_helper), "power": data.get("fab_power", 0), "lager": data.get("fab_lager", 0)})
 	if typeof(data.get("market")) == TYPE_ARRAY and data.market.size() == MAX_ZONE + 1:
 		market = data.market.duplicate()
-	if int(data.get("trees", -1)) == t_pos.size() and typeof(data.get("felled")) == TYPE_STRING:
+	if int(data.get("trees", -1)) in [t_pos.size(), trees_base] and typeof(data.get("felled")) == TYPE_STRING:  # Update 43: Insel-Baeume haengen hinten dran
 		var felled := Marshalls.base64_to_raw(data.felled).to_int32_array()
 		for i in felled:
 			if i >= 0 and i < t_pos.size():
@@ -7962,6 +8015,19 @@ func _selftest() -> void:
 		req_auftrag(0)
 		if int(prog.stempel) != 1 or int(inv[1].get("harz", 0)) != 0 or prog.auf.size() != 3:
 			fails.append("auftrag %d %d" % [int(prog.stempel), int(inv[1].get("harz", 0))])
+		prog.inseln = true  # Update 43: Insel-Baum hacken
+		var ix43 := trees_base
+		if ix43 >= t_pos.size() or t_zone[ix43] <= MAX_ZONE:
+			fails.append("inselbaeume %d %d" % [trees_base, t_pos.size()])
+		else:
+			t_state[ix43] = 0
+			t_hp[ix43] = tree_max_hp(ix43)
+			var ihp0 := t_hp[ix43]
+			me.position = tree_pos(ix43) + Vector3(tree_r(ix43) + 1.0, 0.5, 0)
+			await get_tree().create_timer(1.2).timeout
+			req_chop(ix43, false)
+			if t_hp[ix43] >= ihp0 or tree_value(ix43) <= 0.0 or _tz_locked(ix43):
+				fails.append("inselhacken %s %s" % [fmt(ihp0), fmt(t_hp[ix43])])
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -8702,6 +8768,46 @@ func _shot() -> void:
 			monkeys[7].state = "wander"
 			local_player.pitch = -0.12
 			await get_tree().create_timer(1.0).timeout
+		if a.begins_with("--u43") and local_player:  # Update 43: Neue Inseln
+			prog.earned = 4.8e6
+			prog.ms = 99
+			prog.inseln = true
+			var views := {"--u43dorf": [INSELN[0].pos + Vector3(14, 0.5, 14), INSELN[0].pos + Vector3(-6, 3, -6), 0.1],
+				"--u43pilz": [INSELN[1].pos + Vector3(16, 0.5, 10), INSELN[1].pos + Vector3(0, 6, 0), 0.25],
+				"--u43stein": [INSELN[2].pos + Vector3(-12, 0.5, 13), INSELN[2].pos, -0.05],
+				"--u43schnee": [INSELN[0].pos + Vector3(22, 0.5, 2), INSELN[3].pos + Vector3(0, 8, 0), 0.15],
+				"--u43turm": [TURM_POS + Vector3(0.8, 10.4, -0.8), INSELN[2].pos, -0.12],
+				"--u43floss": [SEA_A, DOCK_END, 0.0],
+				"--u43rampe": [FLOSS_POS + Vector3(5, 0.5, 7), FLOSS_POS, -0.1],
+				"--u43berg": [INSELN[3].pos + Vector3(-25, 0.5, 36), INSELN[3].pos + Vector3(0, 10, 0), 0.2]}
+			if views.has(a):
+				var v: Array = views[a]
+				build_all_near(v[0])
+				local_player.position = v[0]
+				var lk := (_flat(v[1]) - _flat(v[0])).normalized()
+				local_player.yaw = atan2(-lk.x, -lk.z)
+				local_player.pitch = v[2]
+				if not local_player.first_person:
+					local_player.toggle_view()
+				if a == "--u43floss":
+					local_player.toggle_view()
+					_ride_start("floss", SEA_A, DOCK_END + Vector3(0, -0.05, 3.5), 5.0, 0.0)
+					local_player.pitch = -0.25
+					await get_tree().create_timer(2.6).timeout
+					local_player.yaw = atan2(-lk.x, -lk.z) + 0.5
+			elif a == "--u43seil":
+				local_player.toggle_view()
+				_ride_start("seil", seil_top() + Vector3(0, 1.3, 0), SEIL_TAL + Vector3(0, 1.3, 0), 8.0, 2.2)
+				await get_tree().create_timer(3.0).timeout
+				local_player.yaw = PI * 0.6
+				local_player.pitch = -0.2
+			elif a == "--u43mega":
+				local_player.position = mega_pos() + Vector3(10, 0.5, 18)
+				build_all_near(local_player.position)
+				local_player.yaw = atan2(-(-10.0), -(-18.0)) * 1.0
+				local_player.pitch = 0.4
+				mega_phase(3)
+			await get_tree().create_timer(2.0).timeout
 		if a.begins_with("--u42") and local_player:  # Update 42: Auftraege, Jahreszeiten & Tiere
 			prog.earned = 4.8e6
 			prog.ms = 99
@@ -8895,8 +9001,11 @@ func _today() -> String:
 ## Alle Eintraege des Sammelbuchs: [Schluessel, Name, Icon]
 func book_entries() -> Array:
 	var out := []
-	for z in range(1, MAX_ZONE + 1):
-		out.append(["holz_%d" % z, ZONES[z].wood, "tool0"])
+	for z in range(1, ZONES.size()):
+		out.append(["holz_%d" % z, ZONES[z].wood, "riesenpilz" if z > MAX_ZONE else "tool0"])
+	out.append(["inseln", "Mit dem Floss zu den Inseln", "floss"])
+	out.append(["aussicht", "Aussichtsturm im Dschungel-Dorf", "insel"])
+	out.append(["seilbahn", "Seilbahn vom Schnee-Berg", "insel"])
 	for i in BOSSES.size():
 		out.append(["boss_%d" % i, BOSSES[i].name, "st_trophaeen"])
 	out.append(["goldbaum", "Goldbaum", "st_truhe"])
@@ -11043,7 +11152,7 @@ const TUT := [
 	["Geld!  In der Schmiede gibt es eine bessere Axt.  Geh hin und drück [E].", "schmiede", "tool"],
 	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
 	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab].", "", "inv"],
-	["Du bist bereit!  Ganz im Norden, hinter Zone 15, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
+	["Du bist bereit!  Ganz im Norden, hinter Zone 15, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
 ]
 var tut_flags := {}
 var tut_ui: Control
@@ -12955,7 +13064,7 @@ func _trees_near(pos: Vector3, r: float) -> Array:
 	for dx in range(-n, n + 1):
 		for dz in range(-n, n + 1):
 			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
-				if t_state[i] != 0 or t_zone[i] > unlocked_zone or (t_zone[i] == 0 and not hain_open):
+				if t_state[i] != 0 or _tz_locked(i):
 					continue
 				if _flat(pos).distance_to(tree_pos(i)) < r + tree_r(i):
 					out.append(i)
@@ -13316,6 +13425,8 @@ func _draw_compass() -> void:
 			_compass_text(x, 19, d[0], Color(1, 0.86, 0.4) if d[0].length() == 1 else Color(0.8, 0.7, 0.55), 17 if d[0].length() == 1 else 13)
 	var me: Vector3 = local_player.global_position
 	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)], [mega_pos(), "Mega", Color(1, 0.4, 0.3)], [VULKAN_POS, "Vulkan", Color(1, 0.55, 0.2)]]
+	if inseln_open():
+		marks.append([FLOSS_POS if me.z > -330.0 else INSELN[0].pos, "Inseln", Color(0.4, 0.85, 1.0)])
 	for p in players_node.get_children():
 		if p != local_player:
 			marks.append([p.global_position, p.player_name, Color(0.5, 0.8, 1)])
@@ -14974,7 +15085,7 @@ func req_throw(idx: int) -> void:
 		return
 	var sender := _sender()
 	var p := _player(sender)
-	if p == null or t_state[idx] != 0 or t_zone[idx] > unlocked_zone or (t_zone[idx] == 0 and not hain_open):
+	if p == null or t_state[idx] != 0 or _tz_locked(idx):
 		return
 	if _flat(p.global_position).distance_to(tree_pos(idx)) > THROW_RANGE + tree_r(idx) + 4.0:
 		return
@@ -15279,10 +15390,7 @@ func _build_koenig() -> void:
 func _clear_koenig() -> void:
 	if not multiplayer.is_server():
 		return
-	var ids := PackedInt32Array()
-	for i in _trees_near(KOENIG_POS, 12.0):
-		if t_state[i] == 0:
-			ids.append(i)
+	var ids := _clear_ids(KOENIG_POS, 12.0)  # Update 43: auch gesperrte Zonen (vorher blieben die Baeume stehen)
 	for i in ids:
 		t_state[i] = 2
 	if not ids.is_empty():
@@ -16142,3 +16250,458 @@ func _spawn_rainbow() -> void:
 		rainbow.add_child(mi)
 	rainbow_t = 90.0
 	notify_local("Ein Regenbogen nach dem Gewitter!")
+
+
+# ---------------------------------------------------------------- Update 43: Neue Inseln hinter dem Mega-Baum
+# Nach dem ersten Sieg (oder ab Saison 2) bringt ein Floss das Team zu vier Inseln im Meer nordlich der Mauer:
+# Dschungel-Dorf (Hafen, Pfahlhaeuser, Aussichtsturm) und per Haengebruecke Riesenpilz-Wald, Versteinerter Wald
+# und Schnee-Berg (Seilbahn vom Gipfel zurueck ins Dorf). Insel-Baeume wachsen nach und sind doppelt so viel wert
+# wie eure beste Zone. Der Mega-Baum faellt jetzt in vier Phasen.
+
+const INSEL_MULT := 2.0
+const INSEL_REGROW := 90.0
+const INSEL_ITEM_CHANCE := 0.08
+const INSELN := [  # Index 0 = Dorf; Index k = t_zone MAX_ZONE + k
+	{"name": "Dschungel-Dorf", "pos": Vector3(0, 0, -410), "r": 26.0, "item": "", "col": Color(0.42, 0.66, 0.28), "tex": "halme"},
+	{"name": "Riesenpilz-Wald", "pos": Vector3(-84, 0, -456), "r": 32.0, "item": "sporen", "col": Color(0.45, 0.6, 0.34), "tex": "halme"},
+	{"name": "Versteinerter Wald", "pos": Vector3(0, 0, -500), "r": 32.0, "item": "fossil", "col": Color(0.6, 0.6, 0.5), "tex": "halme"},
+	{"name": "Schnee-Berg", "pos": Vector3(98, 0, -466), "r": 46.0, "item": "eiskristall", "col": Color(0.93, 0.96, 1.0), "tex": ""},
+]
+const INSEL_ITEM_MESH := {"sporen": "Sporen", "fossil": "FossilItem", "eiskristall": "Eiskristall"}
+const FLOSS_POS := Vector3(16, 0, -296)        # Floss-Rampe im Camp-Gebiet, gleich beim Mega-Baum
+const SEA_A := Vector3(10, -0.05, -350)        # hier legt das Floss hinter der Mauer ab
+const DOCK_END := Vector3(10, 0, -375)         # Ende vom Steg am Dorf
+const TURM_POS := Vector3(-12, 0, -398)
+const BERG_SCALE := 1.6
+const BERG_TOP := 13.4 * BERG_SCALE
+const SEIL_TAL := Vector3(10, 0, -402)         # Seilbahn-Station im Dorf
+const MEGA_PHASE_BONUS := 300000.0
+var trees_base := 0
+var insel_water: MeshInstance3D
+var fade_rect: ColorRect
+var ride_vis: Node3D
+var ride_off := Vector3.ZERO
+var ride_kind := ""
+var rolle: Node3D
+
+
+func inseln_open() -> bool:
+	return bool(prog.get("inseln", false)) or season >= 2
+
+
+func seil_top() -> Vector3:
+	return INSELN[3].pos + Vector3(0, BERG_TOP, 0)
+
+
+func _tz_locked(i: int) -> bool:
+	var z: int = t_zone[i]
+	if z == 0:
+		return not hain_open
+	if z > MAX_ZONE:
+		return not inseln_open()
+	return z > unlocked_zone
+
+
+func _mega_phase(hp: float) -> int:
+	return clampi(4 - int(hp / MEGA_HP * 4.0), 1, 4)
+
+
+## Baeume auf den drei Wald-Inseln (deterministisch, haengen hinter allen alten Baeumen)
+func _insel_trees(rng: RandomNumberGenerator) -> void:
+	var g := 7.5  # luftig, damit Sonne auf den Boden kommt
+	for k in range(1, INSELN.size()):
+		var isl: Dictionary = INSELN[k]
+		var c: Vector3 = isl.pos
+		var to_dorf: Vector3 = (_flat(INSELN[0].pos) - _flat(c)).normalized()
+		var rr: float = 39.5 if k == 3 else 9.0
+		while rr < isl.r - 2.5:
+			var n := int(TAU * rr / g)
+			var a0 := rng.randf() * TAU
+			for j in n:
+				var a := a0 + TAU * j / n
+				var p := c + Vector3(cos(a) * rr, 0, sin(a) * rr) + Vector3(rng.randf_range(-0.8, 0.8), 0, rng.randf_range(-0.8, 0.8))
+				var roll := rng.randf()
+				var along := (p - c).dot(to_dorf)
+				var side := ((p - c) - to_dorf * along).length()
+				if roll < 0.08 or (along > 0.0 and side < 3.8):  # Weg von der Bruecke frei
+					continue
+				_add_tree(p, MAX_ZONE + k, 0 if roll < 0.5 else (1 if roll < 0.85 else 2), rng.randf() * TAU)
+			rr += g
+
+
+func _insel_mat(isl: Dictionary) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = isl.col
+	if isl.tex != "":
+		m.albedo_texture = load("res://textures/%s.png" % isl.tex)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * 0.25
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	return m
+
+
+func _insel_part(mesh_name: String, pos: Vector3, rot := 0.0, sc := 1.0, solid := false) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = glb_mesh("res://models/inseln.glb", mesh_name)  # art/inseln.py
+	mi.transform = Transform3D(Basis(Vector3.UP, rot).scaled(Vector3.ONE * sc), pos)
+	add_child(mi)
+	if solid and mi.mesh:
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		cs.shape = mi.mesh.create_trimesh_shape()
+		body.add_child(cs)
+		mi.add_child(body)
+	return mi
+
+
+func _solid_box(size: Vector3, xf: Transform3D) -> void:
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = size
+	cs.shape = bs
+	body.transform = xf
+	body.add_child(cs)
+	add_child(body)
+
+
+func _build_inseln() -> void:
+	# Meer mit Wellen + Meeresboden (wer reinfaellt, wird rausgefischt)
+	insel_water = MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(560, 340)
+	pm.subdivide_width = 70
+	pm.subdivide_depth = 42
+	insel_water.mesh = pm
+	insel_water.position = Vector3(0, -0.45, -470)
+	var sh := Shader.new()
+	sh.code = WATER_SHADER
+	var wm := ShaderMaterial.new()
+	wm.shader = sh
+	insel_water.material_override = wm
+	insel_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(insel_water)
+	_solid_box(Vector3(560, 2, 340), Transform3D(Basis(), Vector3(0, -9, -470)))
+	# Floss-Rampe am Mega-Baum
+	var fr := _insel_part("Floss", FLOSS_POS + Vector3(0, 0.25, 0), 0.0)
+	for k in 3:
+		var roll := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.16
+		cm.bottom_radius = 0.16
+		cm.height = 3.2
+		roll.mesh = cm
+		roll.material_override = _mat(Color(0.45, 0.3, 0.17))
+		roll.transform = Transform3D(Basis(Vector3.FORWARD, PI / 2), Vector3(0, -0.12, -1.3 + k * 1.3))
+		fr.add_child(roll)
+	_label("ZU DEN INSELN", FLOSS_POS + Vector3(0, 3.6, 2.4), self, 70)
+	# Inseln
+	for k in INSELN.size():
+		var isl: Dictionary = INSELN[k]
+		var mi := _insel_part("Insel", isl.pos, 0.0)
+		mi.scale = Vector3(isl.r, 1.0, isl.r)
+		if mi.mesh:
+			for si in mi.mesh.get_surface_count():
+				var smat := mi.mesh.surface_get_material(si)
+				if smat and smat.resource_name == "InselTop":
+					mi.set_surface_override_material(si, _insel_mat(isl))
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		var cyl := CylinderShape3D.new()
+		cyl.radius = isl.r
+		cyl.height = 4.0
+		cs.shape = cyl
+		body.position = isl.pos + Vector3(0, -2.0, 0)
+		body.add_child(cs)
+		add_child(body)
+		_label(str(isl.name).to_upper(), isl.pos + (_flat(INSELN[0].pos) - _flat(isl.pos)).normalized() * (isl.r - 3.0) + Vector3(0, 4.2, 0) if k > 0 else DOCK_END + Vector3(0, 3.4, -1.0), self, 80)
+		if k > 0:
+			_build_bruecke(k)
+	# Dorf: Steg, Floss, Pfahlhaeuser, Aussichtsturm, Seilbahn-Station
+	var dorf: Vector3 = INSELN[0].pos
+	_insel_part("Steg", DOCK_END + Vector3(0, 0.12, 1.0), 0.0)
+	_solid_box(Vector3(2.6, 0.3, 12.0), Transform3D(Basis(), DOCK_END + Vector3(0, -0.05, -5.0)))
+	_insel_part("Floss", DOCK_END + Vector3(2.6, -0.25, 0.5), 0.15)
+	for h in [[Vector3(-15, 0, -2), 0.6], [Vector3(8, 0, -12), -2.4], [Vector3(-6, 0, -15), 2.8], [Vector3(16, 0, -2), -1.0]]:
+		var hp: Vector3 = dorf + h[0]
+		_insel_part("Pfahlhaus", hp, h[1])
+		_solid_box(Vector3(4.4, 6.0, 4.4), Transform3D(Basis(Vector3.UP, h[1]), hp + Vector3(0, 3.0, 0)))
+	_insel_part("Turm", TURM_POS, 0.0)
+	_solid_box(Vector3(4.6, 0.3, 4.6), Transform3D(Basis(), TURM_POS + Vector3(0, 10.0, 0)))
+	for c in [Vector3(1.6, 6, 1.6), Vector3(-1.6, 6, 1.6), Vector3(1.6, 6, -1.6), Vector3(-1.6, 6, -1.6)]:
+		_solid_box(Vector3(0.3, 12, 0.3), Transform3D(Basis(), TURM_POS + c))
+	# Riesenpilz-Wald: riesige Deko-Pilze in der Mitte (leuchten nachts)
+	var pz: Vector3 = INSELN[1].pos
+	for d in [[Vector3(0, 0, 0), 1.6, 0], [Vector3(4.5, 0, 2.5), 1.0, 1], [Vector3(-3.5, 0, 3.5), 0.8, 0], [Vector3(-2.5, 0, -4.5), 1.2, 1], [Vector3(3.0, 0, -3.5), 0.6, 0]]:
+		var pm2 := _insel_part("Riesenpilz" if d[2] == 0 else "Riesenpilz2", pz + d[0], randf() * TAU, d[1])
+		_solid_box(Vector3(1.6, 8.0, 1.6) * d[1], Transform3D(Basis(), pz + d[0] + Vector3(0, 4.0 * d[1], 0)))
+	# Versteinerter Wald: Fossil in der Mitte, Steinstuempfe drumherum
+	var sz: Vector3 = INSELN[2].pos
+	_insel_part("Fossil", sz + Vector3(0, -0.3, 0), 0.7, 1.0, true)
+	for k in 6:
+		var a := TAU * k / 6.0 + 0.3
+		_insel_part("Steinstumpf" if k % 2 else "Steinstumpf2", sz + Vector3(cos(a), 0, sin(a)) * 6.6, a, 0.9, true)
+	# Schnee-Berg mit Seilbahn
+	var bz: Vector3 = INSELN[3].pos
+	_insel_part("Berg", bz, 0.4, BERG_SCALE, true)
+	var top := seil_top()
+	var tal := SEIL_TAL
+	var dirv := _flat(tal) - _flat(top)
+	var yaw := atan2(dirv.x, dirv.z)
+	_insel_part("Seilstation", top, yaw)
+	_insel_part("Seilstation", tal, yaw)
+	var a3 := top + Vector3(0, 4.3, 0)
+	var b3 := tal + Vector3(0, 4.3, 0)
+	var segs := 24
+	for k in segs:
+		var p0: Vector3 = _seil_at(a3, b3, float(k) / segs)
+		var p1: Vector3 = _seil_at(a3, b3, float(k + 1) / segs)
+		var rope := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.07, 0.07, p0.distance_to(p1) + 0.05)
+		rope.mesh = bm
+		rope.material_override = _mat(Color(0.25, 0.22, 0.2))
+		rope.transform = Transform3D(Basis.looking_at(p1 - p0, Vector3.UP), (p0 + p1) * 0.5)
+		add_child(rope)
+	rolle = _insel_part("Rolle", a3, yaw)
+	if DisplayServer.get_name() == "headless":
+		return
+	var snow := CPUParticles3D.new()  # leiser Schneefall ueber dem Berg
+	snow.amount = 220
+	snow.lifetime = 7.0
+	snow.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	snow.emission_box_extents = Vector3(INSELN[3].r, 1, INSELN[3].r)
+	snow.direction = Vector3.DOWN
+	snow.gravity = Vector3(0, -1.2, 0)
+	snow.initial_velocity_min = 0.5
+	snow.initial_velocity_max = 1.2
+	var sm := BoxMesh.new()
+	sm.size = Vector3.ONE * 0.12
+	snow.mesh = sm
+	snow.material_override = _mat(Color(1, 1, 1))
+	snow.position = bz + Vector3(0, 22, 0)
+	add_child(snow)
+
+
+func _seil_at(a: Vector3, b: Vector3, t: float) -> Vector3:
+	return a.lerp(b, t) - Vector3(0, 2.2 * sin(PI * t), 0)
+
+
+## Haengebruecke vom Dorf zur Insel k: Bretter im flachen Bogen, Pfosten, Seil-Gelaender, unsichtbare Seitenwaende
+func _build_bruecke(k: int) -> void:
+	var a: Vector3 = INSELN[0].pos
+	var b: Vector3 = INSELN[k].pos
+	var dir := (_flat(b) - _flat(a)).normalized()
+	var p0: Vector3 = a + dir * (float(INSELN[0].r) - 2.0)
+	var p1: Vector3 = b - dir * (float(INSELN[k].r) - 2.0)
+	var blen := p0.distance_to(p1)
+	var n := int(blen / 0.42)
+	var bas := Basis.looking_at(dir, Vector3.UP)
+	var deck := func(t: float) -> Vector3: return p0.lerp(p1, t) + Vector3(0, 0.12 + 1.1 * sin(PI * t), 0)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = glb_mesh("res://models/inseln.glb", "Planke")
+	mm.instance_count = n
+	for i in n:
+		var t := (i + 0.5) / n
+		var tilt := atan(1.1 * PI / blen * cos(PI * t))
+		mm.set_instance_transform(i, Transform3D(bas * Basis(Vector3.RIGHT, tilt) * Basis(Vector3.UP, randf_range(-0.04, 0.04)), deck.call(t)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	add_child(mmi)
+	var steps := int(blen / 1.5)
+	for i in steps:
+		var ta := float(i) / steps
+		var tb := float(i + 1) / steps
+		var da: Vector3 = deck.call(ta)
+		var db: Vector3 = deck.call(tb)
+		var seg := Basis.looking_at(db - da, Vector3.UP)
+		var mid := (da + db) * 0.5
+		_solid_box(Vector3(1.8, 0.3, da.distance_to(db) + 0.15), Transform3D(seg, mid - seg.y * 0.12))
+		for sgn in [-1.0, 1.0]:
+			_solid_box(Vector3(0.2, 2.0, da.distance_to(db) + 0.1), Transform3D(seg, mid + seg.x * sgn * 0.95 + Vector3(0, 1.0, 0)))
+			var rope := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.06, 0.06, da.distance_to(db) + 0.04)
+			rope.mesh = bm
+			rope.material_override = _mat(Color(0.78, 0.66, 0.42))
+			rope.transform = Transform3D(seg, mid + seg.x * sgn * 0.88 + Vector3(0, 1.05 - 0.25 * sin(PI * fmod(ta * 4.0, 1.0)), 0))
+			add_child(rope)
+		if i % 4 == 0 or i == steps - 1:
+			for sgn in [-1.0, 1.0]:
+				_insel_part("Pfosten", (da if i % 4 == 0 else db) + bas.x * sgn * 0.95 - Vector3(0, 0.2, 0), 0.0)
+
+
+## Host: Platz fuer die Floss-Rampe
+func _clear_floss() -> void:
+	if not multiplayer.is_server():
+		return
+	var ids := _clear_ids(FLOSS_POS, 7.0)
+	for i in ids:
+		t_state[i] = 2
+	if not ids.is_empty():
+		set_tree_states.rpc(ids, 2)
+
+
+func _insel_target(pp: Vector3) -> Array:
+	if pp.distance_to(_flat(FLOSS_POS)) < 4.5:
+		return ["floss", 0]
+	if pp.z > -340.0:
+		return []
+	if pp.distance_to(_flat(DOCK_END)) < 3.5:
+		return ["floss", 1]
+	var y := local_player.global_position.y
+	if pp.distance_to(_flat(TURM_POS)) < 3.8 and y < 4.0:
+		return ["turm"]
+	if pp.distance_to(_flat(seil_top())) < 4.5 and y > BERG_TOP - 3.0:
+		return ["seilbahn"]
+	return []
+
+
+func _insel_use(t: Array) -> void:
+	match t[0]:
+		"floss":
+			if t[1] == 1:
+				_fade(func(): teleport_to(FLOSS_POS + Vector3(0, 0, 4.0)))
+			elif not inseln_open():
+				notify_local("Das Floss legt erst ab, wenn ihr den Mega-Baum gefaellt habt.")
+			else:
+				_fade(func(): _ride_start("floss", SEA_A, DOCK_END + Vector3(0, -0.05, 3.5), 5.0, 0.0))
+		"turm":
+			local_player.global_position = TURM_POS + Vector3(0.8, 10.4, 0.8)
+			local_player.velocity = Vector3.ZERO
+			play_sfx("pop", null, -4.0, 0.7)
+			notify_local("Was fuer eine Aussicht!  Links Riesenpilze, geradeaus Steinwald, rechts der Schnee-Berg.")
+			req_insel.rpc_id(1, "aussicht")
+		"seilbahn":
+			var a3 := seil_top() + Vector3(0, 4.3, 0)
+			var b3 := SEIL_TAL + Vector3(0, 4.3, 0)
+			_ride_start("seil", a3 - Vector3(0, 3.0, 0), b3 - Vector3(0, 3.0, 0), 8.0, 2.2)
+			req_insel.rpc_id(1, "seilbahn")
+
+
+## Schwarzblende, in der Mitte passiert der Ortswechsel
+func _fade(mid: Callable) -> void:
+	if fade_rect == null:
+		fade_rect = ColorRect.new()
+		fade_rect.color = Color(0, 0, 0, 0)
+		fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		ui_root.add_child(fade_rect)
+	var tw := create_tween()
+	tw.tween_property(fade_rect, "color:a", 1.0, 0.35)
+	tw.tween_callback(mid)
+	tw.tween_interval(0.25)
+	tw.tween_property(fade_rect, "color:a", 0.0, 0.5)
+
+
+func _ride_start(kind: String, a: Vector3, b: Vector3, dur: float, sag: float) -> void:
+	if local_player == null:
+		return
+	open_overlay("")
+	build_all_near(b)
+	ride_kind = kind
+	local_player.ride_a = a
+	local_player.ride_b = b
+	local_player.ride_dur = dur
+	local_player.ride_sag = sag
+	local_player.ride_t = 0.0
+	local_player.global_position = a
+	if kind == "floss":
+		if ride_vis == null:
+			ride_vis = _insel_part("Floss", a, 0.0)
+		ride_off = Vector3(0.3, -0.22, 0.4)
+		ride_vis.visible = true
+		play_sfx("klack", a, -2.0, 0.5)
+		notify_local("Ihr paddelt los...")
+	else:
+		ride_vis = null
+		play_sfx("pop", null, -4.0, 0.6)
+
+
+## player.gd meldet: Fahrt zu Ende
+func ride_done() -> void:
+	if ride_kind == "floss":
+		local_player.global_position = DOCK_END + Vector3(0, 0.6, 0.5)
+		if is_instance_valid(ride_vis):
+			ride_vis.visible = false
+		notify_local("Willkommen im Dschungel-Dorf!  Haengebruecken fuehren zu den drei Wald-Inseln.")
+		req_insel.rpc_id(1, "inseln")
+	elif ride_kind == "seil":
+		play_sfx("pop", null, -4.0, 0.9)
+		if is_instance_valid(rolle):
+			rolle.global_position = seil_top() + Vector3(0, 4.3, 0)
+	ride_kind = ""
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_insel(what: String) -> void:
+	if not multiplayer.is_server() or not inseln_open() or not what in ["inseln", "aussicht", "seilbahn"]:
+		return
+	if not prog.get("book", {}).has(what):
+		book_add(what)
+		if what == "aussicht":
+			money += 40.0 * zone_value(unlocked_zone) * mill_mult()
+			_tell(_sender(), "Aussicht entdeckt: +%s Geld" % fmt(40.0 * zone_value(unlocked_zone) * mill_mult()))
+
+
+@rpc("authority", "call_local", "reliable")
+func mega_phase(ph: int) -> void:
+	var txt: String = ["", "", "Phase 2: Die Rinde platzt ab!", "Phase 3: Der Mega-Baum wankt!", "LETZTE PHASE: Gleich faellt er!"][clampi(ph, 0, 4)]
+	notify_local("MEGA-BAUM %s  Juwelen und Gold fallen runter!" % txt)
+	var mp := mega_pos()
+	play_sfx("creak", mp + Vector3(0, 20, 0), 4.0, 0.5)
+	_shake_near(mp, 0.8 + 0.3 * ph, 90.0)
+	for k in 4:
+		chips(mp + Vector3(randf_range(-5, 5), randf_range(6, 30), randf_range(-5, 5)), Color(0.45, 0.28, 0.4), 40)
+
+
+func _insel_tick(delta: float) -> void:
+	if not in_game or local_player == null or not is_instance_valid(local_player):
+		return
+	if ride_kind == "floss" and is_instance_valid(ride_vis):
+		ride_vis.global_position = local_player.global_position + ride_off
+		ride_vis.rotation.z = sin(Time.get_ticks_msec() * 0.003) * 0.04
+	elif ride_kind == "seil" and is_instance_valid(rolle):
+		rolle.global_position = local_player.global_position + Vector3(0, 3.0, 0)
+	var gp := local_player.global_position
+	if gp.z < -330.0 and gp.y < -1.2 and ride_kind == "":  # ins Meer gefallen: ein Fischer zieht dich raus
+		teleport_to(DOCK_END + Vector3(0, 0, -2))
+		notify_local("Platsch!  Ein netter Fischer hat dich rausgezogen.")
+	if insel_water and Engine.get_process_frames() % 30 == 0:
+		insel_water.visible = gp.z < -150.0
+
+
+const WATER_SHADER := """
+shader_type spatial;
+render_mode specular_schlick_ggx;
+uniform vec3 deep = vec3(0.08, 0.33, 0.45);
+uniform vec3 shallow = vec3(0.22, 0.58, 0.6);
+varying vec3 wp;
+void vertex() {
+	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	VERTEX.y += sin(wp.x * 0.15 + TIME * 1.2) * 0.12 + cos(wp.z * 0.11 + TIME * 0.9) * 0.1;
+}
+void fragment() {
+	vec2 q = floor(wp.xz * 1.5) / 1.5;
+	float n = sin(q.x * 0.7 + TIME * 1.5) * sin(q.y * 0.6 - TIME * 1.1);
+	ALBEDO = mix(deep, shallow, 0.5 + 0.5 * n);
+	if (n > 0.92) { ALBEDO = vec3(0.85, 0.95, 1.0); }
+	ROUGHNESS = 0.2;
+	SPECULAR = 0.6;
+}
+"""
+
+
+## Alle stehenden Baeume im Umkreis, auch in noch gesperrten Zonen (zum Roden von Plaetzen)
+func _clear_ids(pos: Vector3, r: float) -> PackedInt32Array:
+	var ids := PackedInt32Array()
+	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for i in chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
+				if t_state[i] == 0 and _flat(pos).distance_to(tree_pos(i)) < r + tree_r(i):
+					ids.append(i)
+	return ids
