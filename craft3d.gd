@@ -2,6 +2,8 @@
 # Kurze Ego-Szene ueber dem Bild: zwei Haende am Amboss. Schmieden = Hammer schlaegt dreimal mit Funken auf das
 # gluehende Werkzeug, dann hebt die linke Hand es hoch. Schleifen = Klinge wird ueber den Schleifstein gezogen.
 # Klick oder Taste ueberspringt. Nutzt models/drehtisch.glb (Haende), runen.glb (Amboss), werkzeug.glb (Teile).
+# C-Liste Handwerk 2: Stil "schnitzen" (werkbank2.gd): Werkbank statt Amboss, das Stueck (datei) steht aufrecht und
+# waechst mit jedem Hammerschlag, Holzspaene statt Funken.
 extends SubViewportContainer
 
 const DUR := 3.4
@@ -20,6 +22,10 @@ var t := 0.0
 var hit_done := 0
 var spark_acc := 0.0
 var freeze := -1.0  # nur fuer Bildschirmfotos: Zeit anhalten
+var datei := "res://models/werkzeug.glb"  # woher das Stueck kommt (Werkbank: werkbank2.glb)
+var strike := Vector3(0.05, 1.42, -0.12)
+var stueck_mi: MeshInstance3D
+var stueck_s := 1.0
 
 
 func setup(m: Node, model: String, text: String, st: String) -> void:
@@ -62,6 +68,13 @@ func setup(m: Node, model: String, text: String, st: String) -> void:
 	var amb := _mi("res://models/runen.glb", "Amboss")
 	amb.rotation.y = 0.0
 	amb.position = Vector3(0, 0, -0.1)
+	if style == "schnitzen":
+		amb.visible = false
+		var bank := MeshInstance3D.new()
+		bank.mesh = main.glb_mesh("res://models/werkbank2.glb", "WbTisch")
+		bank.position = Vector3(0.2, 0.22, -0.05)
+		bank.rotation.y = PI
+		vp.add_child(bank)
 	if style == "schleifen":
 		amb.visible = false
 		var stone := MeshInstance3D.new()
@@ -81,14 +94,19 @@ func setup(m: Node, model: String, text: String, st: String) -> void:
 	item = Node3D.new()
 	vp.add_child(item)
 	var im := MeshInstance3D.new()
-	im.mesh = main.glb_mesh("res://models/werkzeug.glb", model)
+	im.mesh = main.glb_mesh(datei, model)
 	item.add_child(im)
+	stueck_mi = im
+	if style == "schnitzen":  # Stueck steht auf der Bank, etwa 0.4 hoch
+		var ab: AABB = im.mesh.get_aabb()
+		stueck_s = clampf(0.4 / maxf(ab.size.y, 0.05), 0.8, 2.6)
+		strike = Vector3(0.05, 1.3 + ab.end.y * stueck_s, -0.12)
 	glow_mat = StandardMaterial3D.new()
 	glow_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	glow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	glow_mat.albedo_color = Color(1.0, 0.45, 0.1, 0.55)
 	im.material_overlay = glow_mat
-	_mi("res://models/werkzeug.glb", "Hammer").visible = style == "schmieden"
+	_mi("res://models/werkzeug.glb", "Hammer").visible = style != "schleifen"
 	n.HandGriff = _mi("res://models/drehtisch.glb", "HandGriff")
 	n.HandGriffL = _mi("res://models/drehtisch.glb", "HandGriff")
 	n.HandOffen = _mi("res://models/drehtisch.glb", "HandOffen")
@@ -108,7 +126,7 @@ func setup(m: Node, model: String, text: String, st: String) -> void:
 	pm.height = 0.04
 	var spm := StandardMaterial3D.new()
 	spm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	spm.albedo_color = Color(1.0, 0.75, 0.3)
+	spm.albedo_color = Color(1.0, 0.75, 0.3) if style != "schnitzen" else Color(0.88, 0.68, 0.42)
 	pm.material = spm
 	sparks.mesh = pm
 	vp.add_child(sparks)
@@ -179,6 +197,9 @@ const WRIST := Vector3(0.33, 1.5, 0.22)     # rechte Hand haelt den Hammer hier
 
 
 func _pose(tt: float) -> void:
+	if style == "schnitzen":
+		_pose_schnitzen(tt)
+		return
 	var lift := smoothstep(2.0, 2.7, tt)
 	var rest := Vector3(-0.05, 1.37, 0.55) if style == "schmieden" else Vector3(-0.05, 1.36, 0.6)
 	var shown := Vector3(0.05, 0.92, 0.45)
@@ -202,13 +223,18 @@ func _pose(tt: float) -> void:
 			main.play_sfx("klack", null, -4.0, 1.8)
 		return
 	# rechte Hand mit Hammer: Hammer dreht im Handgelenk, holt aus und schlaegt dreimal auf den Kopf
+	_hammer(tt, lift)
+
+
+## Hammer in der rechten Hand: holt aus und schlaegt dreimal auf strike
+func _hammer(tt: float, lift: float) -> void:
 	var h := 0.0
 	for ht in HITS:
 		var d: float = tt - (ht - 0.35)
 		if d >= 0.0 and d < 0.5:
 			h = sin(clampf(d / 0.35, 0.0, 1.0) * PI * 0.5) if d < 0.35 else 1.0 - (d - 0.35) / 0.15
 	var up := 1.0 - h  # 1 = ausgeholt, 0 = Schlag
-	var dy := (STRIKE - WRIST).normalized()
+	var dy := (strike - WRIST).normalized()
 	var dz := (Vector3.UP - dy * Vector3.UP.dot(dy)).normalized()
 	var b0 := Basis(dy.cross(dz), dy, dz)
 	var hammer: MeshInstance3D = n.Hammer
@@ -220,9 +246,23 @@ func _pose(tt: float) -> void:
 	n.HandOffen.visible = false
 	while hit_done < HITS.size() and tt >= HITS[hit_done]:
 		hit_done += 1
-		_spark(STRIKE)
+		_spark(strike)
 		main.play_sfx("klack", null, 2.0, 0.55 + hit_done * 0.08)
-		main.play_sfx("crit", null, -6.0, 1.6)
+		if style != "schnitzen":
+			main.play_sfx("crit", null, -6.0, 1.6)
+
+
+## Werkbank: das Stueck steht aufrecht und waechst mit jedem Schlag, am Ende hebt die linke Hand es hoch und dreht es
+func _pose_schnitzen(tt: float) -> void:
+	var lift := smoothstep(2.0, 2.7, tt)
+	item.position = Vector3(0.05, 1.3, -0.12).lerp(Vector3(0.05, 1.05, 0.45), lift)
+	item.basis = Basis(Vector3.UP, 0.5 + maxf(tt - 2.2, 0.0) * 1.6)
+	stueck_mi.scale = Vector3.ONE * stueck_s * (0.35 + 0.65 * minf(float(hit_done) / HITS.size() + lift, 1.0))
+	glow_mat.albedo_color = Color(0, 0, 0)
+	n.forge.light_energy = 0.6 + (0.8 if _since_hit(tt) < 0.1 else 0.0)
+	title.modulate.a = smoothstep(2.3, 2.6, tt)
+	_hand("HandGriffL", item.position + Vector3(-0.28, 0.05, 0.08) * (1.0 - lift) + Vector3(-0.02, -0.02, 0.06) * lift, Vector3(0.45, -0.7, 0.0), true)
+	_hammer(tt, lift)
 
 
 func _since_hit(tt: float) -> float:

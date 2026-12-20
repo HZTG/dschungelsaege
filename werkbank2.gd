@@ -6,12 +6,19 @@ extends Node
 ## - Große Werkbank-Projekte: Werkzeugwand -> Schnitzbank -> Holz-Kran. Jedes hat 4 Bauschritte, das nächste Teil steht
 ##   halb durchsichtig da. Fertig = dauerhafter Team-Bonus. Daten: main.prog.wb_proj [Schritte je Projekt].
 ## - Das Schild an der Rückwand baut die Basis aus (früher nur im Fenster).
+## C-Liste Handwerk 2: hintere Reihe der Bank mit Schnitzmesser, Holzschuhen, Kiepe und Hocker (Wirkung: WIRKUNG).
+## Basteln in Ich-Sicht: [E] am Stück öffnet die Hand-Szene (craft3d.gd, Stil "schnitzen"): das Stück steht auf der
+## Bank und wächst mit jedem Hammerschlag, Späne fliegen, dann hebst du es hoch. Ohne Hand-Szene (Handy, aus) wie früher.
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/werkbank2.glb"
-const STUECKE := {"keil": ["WbKeil", Vector3(-0.35, 1.08, -0.15)], "sandale": ["WbSandale", Vector3(0.0, 1.08, -0.2)],
-	"scheuche": ["WbScheuche", Vector3(0.35, 1.08, -0.1)]}
+const STUECKE := {"keil": ["WbKeil", Vector3(-0.47, 1.08, -0.15)], "sandale": ["WbSandale", Vector3(-0.08, 1.08, -0.2)],
+	"scheuche": ["WbScheuche", Vector3(0.5, 1.08, -0.1)],
+	"messer": ["WbMesser", Vector3(-1.3, 1.08, 0.25)], "klompen": ["WbKlompen", Vector3(-0.75, 1.08, 0.25)],
+	"kiepe": ["WbKiepe", Vector3(0.55, 1.08, 0.22)], "hocker": ["WbHocker", Vector3(1.3, 1.08, 0.2)]}
+const WIRKUNG := {"messer": ["scharf", 240.0], "klompen": ["speed", 240.0], "kiepe": ["pilz", 180.0], "hocker": ["nickerchen", 360.0]}  # Buff, Sekunden (main.req_item)
+const EGO_T := 3.0     # so lange dauert die Hand-Szene, dann ist das Stück fertig
 const PROJ := [
 	{"name": "Werkzeugwand", "holz": 25, "bonus": "+5 % Hack-Schaden für alle", "zone": 1},
 	{"name": "Schnitzbank", "holz": 60, "bonus": "Werkbank-Sachen wirken doppelt so lange", "zone": 2},
@@ -207,6 +214,20 @@ func use(t: Array) -> void:
 		return
 	werk_was = t.duplicate()
 	werk_t = 1.1  # erst werkeln, dann ist es fertig
+	if k.begins_with("stueck:") and _ego(k.substr(7)):
+		werk_t = EGO_T
+
+
+## Ich-Sicht-Basteln: Hände an der Bank, das Stück entsteht unter dem Hammer (craft3d.gd, Stil "schnitzen")
+func _ego(it: String) -> bool:
+	if headless or main.mobile or not main.cfg.get("hand_anim", true) or not STUECKE.has(it):
+		return false
+	var c = load("res://craft3d.gd").new()
+	c.datei = GLB
+	c.setup(main, STUECKE[it][0], "%s fertig!" % main.ITEMS[it].name, "schnitzen")
+	main.ui_root.add_child(c)
+	c.move_to_front()
+	return true
 
 
 func _werk_fertig() -> void:
@@ -283,6 +304,31 @@ func _karte() -> void:
 	s.fremd = [a[k], icon, txt]
 
 
+## Selbsttest (Host): jedes Rezept baut sein Stück aus Lager-Holz, und die neuen Stücke wirken
+func selbsttest() -> Array:
+	var f := []
+	var ws: int = main.wood_store
+	var inv_alt: Dictionary = main.inv.get(1, {}).duplicate()
+	var buff_alt: Dictionary = main.buffs.get(1, {}).duplicate()
+	for it in WIRKUNG:
+		if not main.CRAFTS.has(it) or not main.ITEMS.has(it) or not STUECKE.has(it):
+			f.append("werkbank rezept %s fehlt" % it)
+			continue
+		main.wood_store = int(main.CRAFTS[it])
+		main.req_craft(it)
+		if main.wood_store != 0 or int(main.inv.get(1, {}).get(it, 0)) < 1:
+			f.append("werkbank bauen %s" % it)
+		main.req_item(it, "use")
+		if not main._srv_buff(1, WIRKUNG[it][0]):
+			f.append("werkbank wirkung %s" % it)
+	main.wood_store = ws
+	main.inv[1] = inv_alt
+	main.buffs[1] = buff_alt
+	main._send_inv(1)
+	print("WERKBANK2 selbsttest ", "ok" if f.is_empty() else str(f))
+	return f
+
+
 ## Prüf-Hilfe (--u103check): stecken die Werkbank-Teile in etwas?
 func pruef() -> Array:
 	if st == null:
@@ -291,5 +337,14 @@ func pruef() -> Array:
 		for m in p:
 			m.visible = true
 	var out: Array = main.stationen._treffer(st, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(-2.75, 0.1, -1.0), Vector3(5.6, 3.9, 2.25)))
+	var andere: Array = stuecke.values()  # C-Liste: Stücke auf der Bank untereinander und gegen die Projekt-Teile
+	for p in teile:
+		andere.append_array(p)
+	for k in stuecke:
+		var m: MeshInstance3D = stuecke[k]
+		var bx: AABB = (m.global_transform * m.get_aabb()).grow(-0.01)
+		for o in andere:
+			if o != m and bx.intersects((o as MeshInstance3D).global_transform * (o as MeshInstance3D).get_aabb()):
+				out.append(m)
 	auffrischen()
 	return out

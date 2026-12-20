@@ -1,6 +1,7 @@
 # Update 103 "Werkbank neu" (Adrian 19:53: "die werkbank bischen anders gefällt mir noch nicht ... darf schon gui haben
 # aber so die richtung"). Ursprung = Stationspunkt, Vorderseite = Blender +Y (Godot -Z). Godot (x,y,z) = Blender (x,-z,y).
-# Teile: WbTisch (Bank), WbWand (Rückwand mit Werkzeug + Vordach), Bastel-Stücke auf der Bank (WbKeil, WbSandale, WbScheuche),
+# Teile: WbTisch (Bank), WbWand (Rückwand mit Werkzeug + Vordach), Bastel-Stücke auf der Bank (WbKeil, WbSandale, WbScheuche,
+# WbMesser, WbKlompen, WbKiepe, WbHocker),
 # Projekt-Teile WbP<n>_<i> die nacheinander erscheinen (Werkzeugwand, Schnitzbank, Holz-Kran).
 import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
@@ -112,6 +113,30 @@ P = [
 ]
 for i, p in enumerate(P):
     out.append(join(p, "WbP2_%d" % i))
+
+# ---- C-Liste Handwerk 2: weitere Bastel-Stücke (hintere Reihe der Bank). Ursprung Mitte unten.
+m = [box((0.22, 0.16, 0.12), (0, 0, 0.06), WM, 0.02), box((0.04, 0.03, 0.2), (0.02, 0, 0.2), METAL, rot=(0, 0.35, 0), taper=(0.2, 1)),
+     box((0.05, 0.05, 0.16), (0.07, 0, 0.36), WD, 0.01, rot=(0, 0.35, 0)), box((0.06, 0.06, 0.02), (0.05, 0, 0.29), METAL, rot=(0, 0.35, 0))]
+for i in range(3):
+    m.append(cyl(0.035, 0.02, (-0.06 + i * 0.05, 0.1, 0.01), LOG, 6, rot=(math.pi / 2, 0, i)))
+out.append(join(m, "WbMesser"))
+s2 = []
+for x in (-0.08, 0.08):
+    s2 += [box((0.13, 0.3, 0.1), (x, -0.02, 0.05), WL, 0.02), box((0.12, 0.12, 0.08), (x, 0.12, 0.06), WL, 0.02, taper=(0.6, 0.6)),
+           box((0.09, 0.14, 0.03), (x, -0.06, 0.1), WD)]
+out.append(join(s2, "WbKlompen"))
+kp = [box((0.26, 0.2, 0.36), (0, 0, 0.18), STRAW, 0.01, taper=(1.25, 1.3))]
+for i in range(4):
+    kp.append(box((0.33, 0.27, 0.025), (0, 0, 0.05 + i * 0.09), WD))
+kp += [box((0.03, 0.03, 0.32), (-0.08, -0.12, 0.2), ROPE), box((0.03, 0.03, 0.32), (0.08, -0.12, 0.2), ROPE),
+       box((0.28, 0.2, 0.02), (0, 0, 0.36), WD)]
+out.append(join(kp, "WbKiepe"))
+hk = [cyl(0.15, 0.05, (0, 0, 0.3), WL, 8)]
+for i in range(3):
+    an = i * math.tau / 3 + 0.4
+    hk.append(box((0.045, 0.045, 0.3), (math.cos(an) * 0.09, math.sin(an) * 0.09, 0.14), WD, rot=(-math.sin(an) * 0.22, math.cos(an) * 0.22, 0)))
+hk.append(box((0.2, 0.03, 0.03), (0, 0, 0.12), WM))
+out.append(join(hk, "WbHocker"))
 
 export(os.path.join(M, "werkbank2.glb"), out)
 print("OK werkbank2", [o.name for o in out])
