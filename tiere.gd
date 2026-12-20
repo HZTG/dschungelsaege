@@ -1,0 +1,739 @@
+extends Node3D
+## Update 62 Begleiter & Tiere: jeder sucht sich am Tierhaus einen Begleiter aus (Katze, Kapi, Eule) mit eigener Faehigkeit,
+## Pflege (Glueck, Fuettern, Streicheln) und Freundschafts-Stufe; nachts leuchten Begleiter wie kleine Laternen.
+## Dazu Tiere im Camp: Pfau schlaegt Rad, Froesche am Teich, Eule auf dem Pfahl, Ameisen-Strasse, Gluehwuermchen im Glas,
+## und wer alle Tiere begruesst, wird Tierfreund. main.gd legt den Knoten als "Tiere" auf jedem Rechner an.
+
+var main: Node
+var headless := false
+
+const GLB := "res://models/tiere.glb"  # art/tiere.py
+const HAUS_POS := Vector3(28, 0, 250)
+const EULE_POS := Vector3(26.2, 0, 252.4)   # Pfahl neben dem Tierhaus
+const ANT_A := Vector3(29.2, 0, 252.2)
+const ANT_B := Vector3(33.5, 0, 255.5)
+const FROG_N := 5
+const GLAS_MAX := 12
+const GLAS_R := 8.6           # Glaeser im Kreis ums Lagerfeuer
+const SCHWARM := [Vector3(-34, 0, 292), Vector3(36, 0, 296), Vector3(-8, 0, 228)]
+const ARTEN := {
+	"katze": {"name": "Katze", "info": "Spuernase: +2 % Geld beim Verkaufen je Stufe", "futter": "melone"},
+	"kapi": {"name": "Kapi", "info": "Gemuetlich: +2 % schneller laufen je Stufe", "futter": "banane"},
+	"eule": {"name": "Eule", "info": "Nachtauge: nachts +3 % Schaden je Stufe", "futter": "kokos"},
+}
+const STUFE_F := [0, 3, 8, 15, 25]   # Futter-Zahl fuer Stufe 1..5
+const TIERFREUND := {"katze": "Camp-Katze streicheln", "pfau": "Pfau Rad schlagen lassen", "frosch": "Frosch kitzeln",
+	"eule": "Eule gruessen", "ameisen": "Ameisen-Strasse anschauen", "begleiter": "Eigenen Begleiter streicheln"}
+const PET_CD := 30000
+
+var comps := {}       # Spielername -> {art, node, light, t}
+var pfau: Node3D
+var pfau_rad: MeshInstance3D
+var pfau_t := 0.0     # > 0: Rad offen
+var pfau_goal := Vector3.ZERO
+var pfau_wait := 0.0
+var frogs: Array = [] # {node, home, hop}
+var eule_cam: MeshInstance3D
+var ants: MultiMeshInstance3D
+var jars: Array = []
+var jar_lights: Array = []
+var swarms: Array = []
+var shown_glas := -1
+var decay_acc := 0.0
+var pet_last := {}    # Host: peer -> ms
+var swarm_used := {}  # Host: Schwarm -> ms
+
+
+func _ready() -> void:
+	headless = DisplayServer.get_name() == "headless"
+	_collision()
+	if headless:
+		return
+	var haus := MeshInstance3D.new()
+	haus.mesh = main.glb_mesh(GLB, "Tierhaus")
+	haus.position = HAUS_POS
+	haus.rotation.y = _face_camp(HAUS_POS)
+	add_child(haus)
+	var lbl: Label3D = main._label("TIERHAUS\n[E] Begleiter", Vector3(0, 3.1, 0), haus, 70)
+	lbl.modulate = Color(1, 0.9, 0.6)
+	_build_eule()
+	_build_pfau()
+	_build_frogs()
+	_build_ants()
+	_build_swarms()
+
+
+func _face_camp(p: Vector3) -> float:
+	var d: Vector3 = (main.CENTER - p).normalized()
+	return atan2(-d.x, -d.z)
+
+
+func _collision() -> void:
+	var sb := StaticBody3D.new()
+	sb.position = HAUS_POS
+	sb.rotation.y = 0.0
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(2.2, 2.2, 2.2)
+	cs.shape = bs
+	cs.position.y = 1.1
+	sb.add_child(cs)
+	add_child(sb)
+
+
+func clear_spots() -> Array:
+	var a := [[HAUS_POS, 6.0], [ANT_B, 2.0]]
+	for p in SCHWARM:
+		a.append([p, 3.0])
+	return a
+
+
+# ---------------------------------------------------------------- Werte (Host und alle)
+
+func entry(name: String) -> Dictionary:
+	return main.prog.get("begl", {}).get(name, {})
+
+
+func stufe(e: Dictionary) -> int:
+	var f := int(e.get("f", 0))
+	var s := 0
+	for k in STUFE_F.size():
+		if f >= STUFE_F[k]:
+			s = k + 1
+	return s
+
+
+## Staerke der Faehigkeit: Stufe, halbiert wenn der Begleiter traurig ist
+func _power(name: String, art: String) -> float:
+	var e := entry(name)
+	if e.is_empty() or str(e.get("a", "")) != art:
+		return 0.0
+	return stufe(e) * (1.0 if float(e.get("g", 0.0)) >= 25.0 else 0.5)
+
+
+func _is_tierfreund(name: String) -> bool:
+	return main.prog.get("tierf", {}).get(name, []).size() >= TIERFREUND.size()
+
+
+func dmg_mult(peer: int) -> float:
+	var n: String = main._pname(peer)
+	var m := 1.0 + (0.03 * _power(n, "eule") if main.is_night() else 0.0)
+	return m * (1.05 if main._srv_buff(peer, "pfau") else 1.0)
+
+
+func geld_mult(peer: int) -> float:
+	var n: String = main._pname(peer)
+	var m := 1.0 + 0.02 * _power(n, "katze") + (0.03 if _is_tierfreund(n) else 0.0)
+	if main.is_night():
+		m += 0.01 * int(main.prog.get("glaeser", 0))  # Gluehwuermchen-Glaeser leuchten nachts fuers Geschaeft
+	return m
+
+
+func speed_mult(name: String) -> float:
+	return 1.0 + 0.02 * _power(name, "kapi")
+
+
+# ---------------------------------------------------------------- Host
+
+@rpc("any_peer", "call_local", "reliable")
+func req_begl(art: String, nm: String) -> void:
+	if not multiplayer.is_server() or not ARTEN.has(art):
+		return
+	var s: int = main._sender()
+	var who: String = main._pname(s)
+	var b: Dictionary = main.prog.get("begl", {})
+	var old: Dictionary = b.get(who, {})
+	nm = nm.strip_edges().left(14)
+	if nm == "":
+		nm = ARTEN[art].name
+	var same: bool = str(old.get("a", "")) == art
+	b[who] = {"a": art, "g": float(old.get("g", 80.0)) if same else 80.0, "f": int(old.get("f", 0)) if same else 0, "n": nm}
+	main.prog["begl"] = b
+	main.sync_prog.rpc(main.prog)
+	if not same:
+		main._send_team(0, "%s hat jetzt einen Begleiter: %s die %s!" % [who, nm, ARTEN[art].name] if art != "kapi" else "%s hat jetzt einen Begleiter: %s das Kapi!" % [who, nm])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_futter(item: String) -> void:
+	if not multiplayer.is_server() or not item in ["banane", "kokos", "melone"]:
+		return
+	var s: int = main._sender()
+	var who: String = main._pname(s)
+	var b: Dictionary = main.prog.get("begl", {})
+	if not b.has(who):
+		return
+	var inv: Dictionary = main.inv.get(s, {})
+	if int(inv.get(item, 0)) <= 0:
+		main._tell(s, "Du hast keine %s dabei." % item.capitalize())
+		return
+	inv[item] = int(inv[item]) - 1
+	main._send_inv(s)
+	var e: Dictionary = b[who]
+	var lieb: bool = ARTEN[str(e.a)].futter == item
+	var st0 := stufe(e)
+	e["g"] = minf(100.0, float(e.get("g", 0.0)) + (40.0 if lieb else 25.0))
+	e["f"] = int(e.get("f", 0)) + (2 if lieb else 1)
+	main.sync_prog.rpc(main.prog)
+	happy_fx.rpc(s, "Lieblingsessen!" if lieb else "Mampf!")
+	if stufe(e) > st0:
+		main._send_team(0, "%s und %s sind jetzt Freunde Stufe %d!" % [who, str(e.n), stufe(e)])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_pet() -> void:
+	if not multiplayer.is_server():
+		return
+	var s: int = main._sender()
+	var who: String = main._pname(s)
+	var b: Dictionary = main.prog.get("begl", {})
+	if not b.has(who):
+		return
+	_tier(s, "begleiter")
+	var now := Time.get_ticks_msec()
+	if now - int(pet_last.get(s, -PET_CD)) < PET_CD:
+		happy_fx.rpc(s, "")
+		return
+	pet_last[s] = now
+	b[who]["g"] = minf(100.0, float(b[who].get("g", 0.0)) + 6.0)
+	main.sync_prog.rpc(main.prog)
+	happy_fx.rpc(s, "+Glueck")
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_tier(id: String) -> void:
+	if not multiplayer.is_server() or not TIERFREUND.has(id):
+		return
+	var s: int = main._sender()
+	if id == "pfau":
+		if not main.buffs.has(s):
+			main.buffs[s] = {}
+		main.buffs[s]["pfau"] = Time.get_ticks_msec() / 1000.0 + 120.0
+		main._send_inv(s)
+		pfau_fx.rpc()
+	_tier(s, id)
+
+
+func _tier(s: int, id: String) -> void:
+	var who: String = main._pname(s)
+	var tf: Dictionary = main.prog.get("tierf", {})
+	var l: Array = tf.get(who, [])
+	if id in l:
+		return
+	l.append(id)
+	tf[who] = l
+	main.prog["tierf"] = tf
+	main.sync_prog.rpc(main.prog)
+	if l.size() >= TIERFREUND.size():
+		main._send_team(0, "%s ist jetzt TIERFREUND! Alle Tiere kennen dich (+3 %% Geld fuer immer)." % who)
+		main.notify.rpc_id(s, "TIERFREUND! +3 % Geld")
+	else:
+		main._tell(s, "Tierfreund: %d von %d Tieren begruesst." % [l.size(), TIERFREUND.size()])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_glas(k: int) -> void:
+	if not multiplayer.is_server() or k < 0 or k >= SCHWARM.size():
+		return
+	var s: int = main._sender()
+	var n := int(main.prog.get("glaeser", 0))
+	if not main.is_night():
+		main._tell(s, "Gluehwuermchen kommen erst nachts raus.")
+		return
+	if n >= GLAS_MAX:
+		main._tell(s, "Alle %d Glaeser am Lagerfeuer leuchten schon!" % GLAS_MAX)
+		return
+	var now := Time.get_ticks_msec()
+	if now - int(swarm_used.get(k, -600000)) < 300000:
+		main._tell(s, "Dieser Schwarm ist noch scheu. Probier einen anderen!")
+		return
+	swarm_used[k] = now
+	main.prog["glaeser"] = n + 1
+	main.sync_prog.rpc(main.prog)
+	main._send_team(0, "%s hat Gluehwuermchen gefangen! Glas %d von %d leuchtet am Lagerfeuer (nachts +1 %% Geld je Glas)." % [main._pname(s), n + 1, GLAS_MAX])
+
+
+func _host_tick(delta: float) -> void:
+	decay_acc += delta
+	if decay_acc < 60.0:
+		return
+	decay_acc = 0.0
+	var b: Dictionary = main.prog.get("begl", {})
+	if b.is_empty():
+		return
+	for k in b:
+		b[k]["g"] = maxf(0.0, float(b[k].get("g", 0.0)) - 1.0)  # ~100 min von voll bis traurig
+	main.sync_prog.rpc(main.prog)
+
+
+# ---------------------------------------------------------------- Effekte
+
+@rpc("authority", "call_local", "reliable")
+func happy_fx(peer: int, txt: String) -> void:
+	if headless:
+		return
+	var p: Node3D = main._player(peer)
+	if p == null:
+		return
+	var c: Dictionary = comps.get(p.player_name, {})
+	var at: Vector3 = c.node.global_position if not c.is_empty() and is_instance_valid(c.node) else p.global_position
+	main.chips(at + Vector3(0, 0.8, 0), Color(1, 0.45, 0.6), 12)
+	main.float_text(at + Vector3(0, 1.3, 0), "<3 " + txt if txt != "" else "<3", Color(1, 0.5, 0.65), 52)
+	main.play_sfx("herz", at, -4.0)
+	if not c.is_empty():
+		c.t = 1.2  # huepft
+
+
+@rpc("authority", "call_local", "reliable")
+func pfau_fx() -> void:
+	if headless or pfau == null:
+		return
+	pfau_t = 6.0
+	pfau_wait = 6.5
+	main.play_sfx("funkeln", pfau.global_position, -4.0, 0.9)
+	main.chips(pfau.global_position + Vector3(0, 1.5, 0), Color(0.3, 0.7, 1.0), 16)
+	if main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(pfau.global_position)) < 4.0:
+		main.notify_local("Der Pfau schlaegt ein Rad! Pfauen-Glueck: +5 % Schaden fuer 2 Minuten.")
+
+
+# ---------------------------------------------------------------- Welt-Tiere bauen
+
+func _build_eule() -> void:
+	var post := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.09
+	cm.bottom_radius = 0.12
+	cm.height = 2.0
+	post.mesh = cm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.45, 0.3, 0.17)
+	post.material_override = m
+	post.position = EULE_POS + Vector3(0, 1.0, 0)
+	add_child(post)
+	eule_cam = MeshInstance3D.new()
+	eule_cam.mesh = main.glb_mesh(GLB, "Eule")
+	eule_cam.position = EULE_POS + Vector3(0, 2.0, 0)
+	eule_cam.rotation.y = _face_camp(EULE_POS)
+	add_child(eule_cam)
+
+
+func _build_pfau() -> void:
+	pfau = Node3D.new()
+	pfau.position = HAUS_POS + Vector3(-3, 0, 3)
+	add_child(pfau)
+	var b := MeshInstance3D.new()
+	b.mesh = main.glb_mesh(GLB, "Pfau")
+	pfau.add_child(b)
+	pfau_rad = MeshInstance3D.new()
+	pfau_rad.mesh = main.glb_mesh(GLB, "PfauRad")
+	pfau_rad.position = Vector3(0, 0.6, 0.3)
+	pfau_rad.scale = Vector3.ONE * 0.05
+	pfau.add_child(pfau_rad)
+	pfau_goal = pfau.position
+
+
+func _build_frogs() -> void:
+	var tp: Vector3 = main.station_pos.teich
+	for k in FROG_N:
+		var a := k * TAU / FROG_N + 0.4
+		var n := MeshInstance3D.new()
+		n.mesh = main.glb_mesh(GLB, "Frosch")
+		n.scale = Vector3.ONE * 1.6
+		var home: Vector3 = tp + Vector3(cos(a) * 4.6, 0.05, sin(a) * 3.6)
+		n.position = home
+		n.rotation.y = atan2(cos(a), sin(a))  # schaut zum Wasser
+		add_child(n)
+		frogs.append({"node": n, "home": home, "hop": randf() * 3.0, "a": a})
+
+
+func _build_ants() -> void:
+	ants = MultiMeshInstance3D.new()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = main.glb_mesh(GLB, "Ameise")
+	mm.instance_count = 36
+	ants.multimesh = mm
+	add_child(ants)
+	# Blatt-Haufen am Ende der Strasse
+	var pile := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.5
+	sm.height = 0.5
+	sm.radial_segments = 8
+	sm.rings = 3
+	pile.mesh = sm
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.35, 0.6, 0.2)
+	pile.material_override = m
+	pile.position = ANT_B + Vector3(0, 0.05, 0)
+	pile.scale = Vector3(1.4, 0.6, 1.2)
+	add_child(pile)
+
+
+func _build_swarms() -> void:
+	for p in SCHWARM:
+		var s := CPUParticles3D.new()
+		s.amount = 24
+		s.lifetime = 3.0
+		s.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+		s.emission_sphere_radius = 2.2
+		s.gravity = Vector3.ZERO
+		s.initial_velocity_min = 0.1
+		s.initial_velocity_max = 0.4
+		s.direction = Vector3(0, 1, 0)
+		s.spread = 180.0
+		var qm := QuadMesh.new()
+		qm.size = Vector2(0.09, 0.09)
+		var mt := StandardMaterial3D.new()
+		mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mt.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		mt.albedo_color = Color(0.85, 1.0, 0.4)
+		mt.emission_enabled = true
+		mt.emission = Color(0.8, 1.0, 0.3)
+		mt.emission_energy_multiplier = 4.0
+		qm.material = mt
+		s.mesh = qm
+		s.position = p + Vector3(0, 1.4, 0)
+		s.emitting = false
+		add_child(s)
+		swarms.append(s)
+
+
+func _refresh_jars() -> void:
+	var n := clampi(int(main.prog.get("glaeser", 0)), 0, GLAS_MAX)
+	if n == shown_glas:
+		return
+	shown_glas = n
+	while jars.size() < n:
+		var k := jars.size()
+		var a := k * TAU / GLAS_MAX + 0.13
+		var j := MeshInstance3D.new()
+		j.mesh = main.glb_mesh(GLB, "GlasPfahl")
+		j.position = main.CENTER + Vector3(cos(a) * GLAS_R, 0, sin(a) * GLAS_R)
+		j.rotation.y = -a  # Glas haengt nach aussen
+		j.scale = Vector3.ONE * 1.5
+		add_child(j)
+		var l := OmniLight3D.new()
+		l.position = Vector3(0.38, 1.2, 0)
+		l.light_color = Color(0.8, 1.0, 0.4)
+		l.omni_range = 5.5
+		l.light_energy = 1.8
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 40.0
+		j.add_child(l)
+		jars.append(j)
+		jar_lights.append(l)
+
+
+# ---------------------------------------------------------------- Begleiter folgen
+
+func _comp_node(art: String) -> Dictionary:
+	var root := Node3D.new()
+	var mi := MeshInstance3D.new()
+	match art:
+		"katze":
+			mi.mesh = main.glb_mesh("res://models/camp2.glb", "Katze")
+		"kapi":
+			mi.mesh = main.glb_mesh("res://models/transport.glb", "Kapi")
+			mi.scale = Vector3.ONE * 0.45
+		_:
+			mi.mesh = main.glb_mesh(GLB, "Eule")
+	root.add_child(mi)
+	var glow := MeshInstance3D.new()  # kleines Leucht-Halsband / Laternchen
+	var sm := SphereMesh.new()
+	sm.radius = 0.06
+	sm.height = 0.12
+	glow.mesh = sm
+	var gm := StandardMaterial3D.new()
+	gm.albedo_color = Color(1.0, 0.85, 0.45)
+	gm.emission_enabled = true
+	gm.emission = Color(1.0, 0.75, 0.3)
+	gm.emission_energy_multiplier = 3.0
+	glow.material_override = gm
+	glow.position = Vector3(0, 0.75 if art == "eule" else (0.45 if art == "kapi" else 0.35), -0.15)
+	root.add_child(glow)
+	var l := OmniLight3D.new()
+	l.position = Vector3(0, 0.9, 0)
+	l.light_color = Color(1.0, 0.8, 0.45)
+	l.omni_range = 7.0 if art == "eule" else 5.5
+	l.light_energy = 1.3
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 45.0
+	root.add_child(l)
+	var lbl := Label3D.new()
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.font_size = 40
+	lbl.pixel_size = 0.005
+	lbl.outline_size = 6
+	lbl.position = Vector3(0, 1.1 if art == "eule" else 0.9, 0)
+	lbl.modulate = Color(1, 0.9, 0.7)
+	root.add_child(lbl)
+	add_child(root)
+	return {"art": art, "node": root, "mesh": mi, "glow": glow, "light": l, "lbl": lbl, "t": 0.0, "vel": Vector3.ZERO}
+
+
+func _comp_tick(delta: float) -> void:
+	var b: Dictionary = main.prog.get("begl", {})
+	var seen := {}
+	var night: bool = main.is_night()
+	var tsec := Time.get_ticks_msec() * 0.001
+	for p in main.players_node.get_children():
+		var nm: String = p.player_name
+		var e: Dictionary = b.get(nm, {})
+		if e.is_empty():
+			continue
+		seen[nm] = true
+		var c: Dictionary = comps.get(nm, {})
+		if c.is_empty() or c.art != str(e.a):
+			if not c.is_empty():
+				c.node.queue_free()
+			c = _comp_node(str(e.a))
+			c.node.global_position = p.global_position
+			comps[nm] = c
+		var yaw: float = p.yaw if "yaw" in p else 0.0
+		var side := Basis(Vector3.UP, yaw) * Vector3(0.9, 0, 1.3)
+		var goal: Vector3 = p.global_position + side
+		var n: Node3D = c.node
+		var art: String = c.art
+		var flat_d: float = main._flat(goal).distance_to(main._flat(n.global_position))
+		var np := n.global_position.lerp(goal, minf(1.0, delta * (3.0 if flat_d < 12.0 else 20.0)))
+		var moved: float = main._flat(np).distance_to(main._flat(n.global_position))
+		var gy: float = p.global_position.y
+		c.t = maxf(0.0, float(c.t) - delta)
+		var hop: float = absf(sin(float(c.t) * 9.0)) * 0.35
+		if art == "eule":
+			np.y = gy + 2.0 + sin(tsec * 2.0) * 0.12
+			c.mesh.rotation.z = sin(tsec * 14.0) * 0.08 if moved > 0.01 else 0.0
+		else:
+			np.y = gy + hop + (absf(sin(tsec * 12.0)) * 0.05 if moved > 0.01 else 0.0)
+		if moved > 0.005:
+			var dir: Vector3 = np - n.global_position
+			n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z), minf(1.0, delta * 8.0))
+		n.global_position = np
+		c.light.visible = night
+		c.glow.visible = night
+		var happy: bool = float(e.get("g", 0.0)) >= 25.0
+		c.lbl.text = "%s%s" % [str(e.get("n", "")), "" if happy else "  (hungrig)"]
+	for nm in comps.keys():
+		if not seen.has(nm):
+			comps[nm].node.queue_free()
+			comps.erase(nm)
+
+
+# ---------------------------------------------------------------- Ablauf
+
+func _process(delta: float) -> void:
+	if multiplayer.has_multiplayer_peer() and multiplayer.is_server() and not main.prog.is_empty():
+		_host_tick(delta)
+	if headless or not main.in_game:
+		return
+	var tsec := Time.get_ticks_msec() * 0.001
+	_comp_tick(delta)
+	_refresh_jars()
+	var night: bool = main.is_night()
+	for l in jar_lights:
+		l.visible = night
+	for s in swarms:
+		s.emitting = night
+	_pfau_tick(delta)
+	for f in frogs:
+		f.hop -= delta
+		if f.hop < 0.0:
+			f.hop = randf_range(2.5, 7.0)
+			_frog_hop(f, false)
+	# Ameisen laufen hin (mit Blatt) und zurueck
+	var mm: MultiMesh = ants.multimesh
+	var ab: Vector3 = ANT_B - ANT_A
+	var yaw := atan2(-ab.x, -ab.z)
+	for i in mm.instance_count:
+		var u := fmod(tsec * 0.06 + float(i) / mm.instance_count, 1.0)
+		var back := i % 2 == 1
+		var pos: Vector3 = ANT_A.lerp(ANT_B, 1.0 - u if back else u)
+		var perp := Vector3(-ab.z, 0, ab.x).normalized() * (0.12 if back else -0.12) * (1.0 + 0.3 * sin(i * 1.7 + tsec))
+		var t := Transform3D(Basis(Vector3.UP, yaw + (PI if back else 0.0)).scaled(Vector3.ONE * 3.0), pos + perp + Vector3(0, 0.02, 0))
+		mm.set_instance_transform(i, t)
+	if eule_cam:
+		eule_cam.rotation.y = _face_camp(EULE_POS) + sin(tsec * 0.5) * 0.6  # dreht den Kopf
+
+
+func _pfau_tick(delta: float) -> void:
+	if pfau == null:
+		return
+	pfau_t = maxf(0.0, pfau_t - delta)
+	var open := pfau_t > 0.0
+	pfau_rad.scale = pfau_rad.scale.lerp(Vector3.ONE * (1.0 if open else 0.05), minf(1.0, delta * 6.0))
+	pfau_rad.rotation.x = lerpf(pfau_rad.rotation.x, 0.25 if open else 1.2, minf(1.0, delta * 6.0))
+	pfau_wait -= delta
+	if pfau_wait > 0.0:
+		return
+	var d: Vector3 = pfau_goal - pfau.position
+	d.y = 0.0
+	if d.length() < 0.3:
+		pfau_wait = randf_range(2.0, 6.0)
+		var a := randf() * TAU
+		pfau_goal = HAUS_POS + Vector3(cos(a), 0, sin(a)) * randf_range(3.5, 7.5)
+		return
+	pfau.position += d.normalized() * delta * 0.9
+	pfau.rotation.y = lerp_angle(pfau.rotation.y, atan2(-d.x, -d.z), minf(1.0, delta * 5.0))
+	pfau.position.y = absf(sin(Time.get_ticks_msec() * 0.008)) * 0.04
+
+
+func _frog_hop(f: Dictionary, big: bool) -> void:
+	var n: Node3D = f.node
+	var tw := n.create_tween()
+	var h := 1.0 if big else 0.35
+	tw.tween_property(n, "position:y", f.home.y + h, 0.18).set_ease(Tween.EASE_OUT)
+	tw.tween_property(n, "position:y", f.home.y, 0.22).set_ease(Tween.EASE_IN)
+	if big:
+		main.play_sfx("quak", n.global_position, 0.0, randf_range(0.9, 1.15))
+	elif randf() < 0.3:
+		main.play_sfx("quak", n.global_position, -10.0, randf_range(0.95, 1.2))
+
+
+# ---------------------------------------------------------------- [E]
+
+func target(pos: Vector3) -> Array:
+	var pp := Vector2(pos.x, pos.z)
+	var me: String = main.local_player.player_name if main.local_player else ""
+	var c: Dictionary = comps.get(me, {})
+	if not c.is_empty() and pp.distance_to(Vector2(c.node.global_position.x, c.node.global_position.z)) < 2.0:
+		return ["tier", "streicheln"]
+	if pp.distance_to(Vector2(HAUS_POS.x, HAUS_POS.z)) < 3.2:
+		return ["tier", "haus"]
+	if pfau and pp.distance_to(Vector2(pfau.position.x, pfau.position.z)) < 2.3:
+		return ["tier", "pfau"]
+	if pp.distance_to(Vector2(EULE_POS.x, EULE_POS.z)) < 1.8:
+		return ["tier", "eule"]
+	for i in frogs.size():
+		var fp: Vector3 = frogs[i].home
+		if pp.distance_to(Vector2(fp.x, fp.z)) < 1.4:
+			return ["tier", "frosch", i]
+	var mid := (ANT_A + ANT_B) * 0.5
+	if pp.distance_to(Vector2(mid.x, mid.z)) < 2.0:
+		return ["tier", "ameisen"]
+	if main.is_night():
+		for k in SCHWARM.size():
+			if pp.distance_to(Vector2(SCHWARM[k].x, SCHWARM[k].z)) < 3.0:
+				return ["tier", "glas", k]
+	return []
+
+
+func prompt(t: Array) -> String:
+	match str(t[1]):
+		"streicheln":
+			return "[E] %s streicheln" % str(entry(main.local_player.player_name).get("n", "Begleiter"))
+		"haus":
+			return "[E] Tierhaus: Begleiter aussuchen und pflegen"
+		"pfau":
+			return "[E] Dem Pfau ein Kompliment machen"
+		"eule":
+			return "[E] Eule gruessen"
+		"frosch":
+			return "[E] Frosch kitzeln"
+		"ameisen":
+			return "[E] Ameisen-Strasse anschauen"
+		"glas":
+			return "[E] Gluehwuermchen ins Glas locken (%d/%d)" % [int(main.prog.get("glaeser", 0)), GLAS_MAX]
+	return ""
+
+
+func use(t: Array) -> void:
+	match str(t[1]):
+		"streicheln":
+			req_pet.rpc_id(1)
+		"haus":
+			main.open_overlay("tierhaus")
+		"pfau":
+			req_tier.rpc_id(1, "pfau")
+		"eule":
+			main.play_sfx("huhu", EULE_POS + Vector3(0, 2, 0), 0.0)
+			main.float_text(EULE_POS + Vector3(0, 3, 0), "Huhuu!", Color(0.9, 0.8, 0.6), 56)
+			req_tier.rpc_id(1, "eule")
+		"frosch":
+			var f: Dictionary = frogs[int(t[2])]
+			_frog_hop(f, true)
+			main.float_text(f.node.global_position + Vector3(0, 1.0, 0), "Quak!", Color(0.5, 1, 0.4), 52)
+			req_tier.rpc_id(1, "frosch")
+		"ameisen":
+			main.float_text((ANT_A + ANT_B) * 0.5 + Vector3(0, 1.0, 0), "Die Ameisen winken mit ihren Blaettern!", Color(0.7, 1, 0.5), 40)
+			req_tier.rpc_id(1, "ameisen")
+		"glas":
+			req_glas.rpc_id(1, int(t[2]))
+
+
+## Camp-Katzen werden schon in main gestreichelt, das zaehlt fuer den Tierfreund
+func on_cat_pet() -> void:
+	req_tier.rpc_id(1, "katze")
+
+
+# ---------------------------------------------------------------- Fenster
+
+func fill() -> void:
+	main.overlay_title.text = "TIERHAUS"
+	var body: VBoxContainer = main.overlay_body
+	var me: String = main.local_player.player_name if main.local_player else ""
+	var e := entry(me)
+	if not e.is_empty():
+		var c: PanelContainer = main._card(body)
+		var v := VBoxContainer.new()
+		c.add_child(v)
+		var art: String = str(e.a)
+		var st := stufe(e)
+		main._lbl(v, 24, Color(1, 0.85, 0.4)).text = "%s  (%s)   Freundschaft Stufe %d/5" % [str(e.n), ARTEN[art].name, st]
+		main._lbl(v, 17).text = "%s  ->  jetzt %s" % [ARTEN[art].info, _effect_text(art, me)]
+		var g := float(e.get("g", 0.0))
+		var gl: Label = main._lbl(v, 16, Color(1, 0.6, 0.7) if g < 25.0 else Color(0.8, 1, 0.7))
+		gl.text = "Glueck: %d / 100%s" % [int(g), "   (hungrig: Faehigkeit nur halb so stark!)" if g < 25.0 else ""]
+		var pb := ProgressBar.new()
+		pb.max_value = 100.0
+		pb.value = g
+		pb.show_percentage = false
+		pb.custom_minimum_size = Vector2(420, 14)
+		v.add_child(pb)
+		if st < 5:
+			main._lbl(v, 15, Color(0.85, 0.85, 0.85)).text = "Naechste Stufe nach %d mal Fuettern (Lieblingsessen zaehlt doppelt: %s)." % [STUFE_F[st] - int(e.get("f", 0)), ARTEN[art].futter.capitalize()]
+		var r: HBoxContainer = main._row(v)
+		for it in ["banane", "kokos", "melone"]:
+			var have := int(main.my_inv.get(it, 0))
+			main._btn(r, "Fuettern: %s (%d)%s" % [it.capitalize(), have, " <3" if ARTEN[art].futter == it else ""], have > 0, func():
+				req_futter.rpc_id(1, it))
+		main._lbl(v, 14, Color(0.8, 0.8, 0.8)).text = "Tipp: Streicheln ([E] beim Begleiter) macht auch gluecklich. Nachts leuchtet dein Begleiter wie eine kleine Laterne."
+	main._lbl(body, 19, Color(1, 0.9, 0.6)).text = "Begleiter aussuchen" if e.is_empty() else "Anderen Begleiter nehmen (Freundschaft faengt neu an)"
+	var nm_edit := LineEdit.new()
+	nm_edit.placeholder_text = "Name fuer deinen Begleiter"
+	nm_edit.max_length = 14
+	nm_edit.text = str(e.get("n", ""))
+	nm_edit.custom_minimum_size = Vector2(300, 0)
+	body.add_child(nm_edit)
+	var row: HBoxContainer = main._row(body)
+	for art in ARTEN:
+		var c2: PanelContainer = main._card(row)
+		var v2 := VBoxContainer.new()
+		c2.add_child(v2)
+		main._lbl(v2, 21, Color(1, 0.85, 0.4)).text = ARTEN[art].name
+		var il: Label = main._lbl(v2, 15)
+		il.text = "%s\nLieblingsessen: %s" % [ARTEN[art].info, ARTEN[art].futter.capitalize()]
+		il.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		il.custom_minimum_size = Vector2(210, 0)
+		var mine: bool = str(e.get("a", "")) == art
+		main._btn(v2, "Umbenennen" if mine else "Nehmen", true, func():
+			req_begl.rpc_id(1, art, nm_edit.text))
+	var tf: Array = main.prog.get("tierf", {}).get(me, [])
+	var tl: Label = main._lbl(body, 17, Color(0.8, 1, 0.7))
+	var parts := []
+	for k in TIERFREUND:
+		parts.append(("✓ " if k in tf else "○ ") + TIERFREUND[k])
+	tl.text = "TIERFREUND (%d/%d, belohnt mit +3 %% Geld fuer immer):\n%s" % [tf.size(), TIERFREUND.size(), "   ".join(parts)]
+	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tl.custom_minimum_size = Vector2(760, 0)
+	main._lbl(body, 16, Color(0.85, 1, 0.5)).text = "Gluehwuermchen im Glas: %d / %d am Lagerfeuer. Nachts in den leuchtenden Schwaermen um das Camp fangen (nachts +1 %% Geld je Glas)." % [int(main.prog.get("glaeser", 0)), GLAS_MAX]
+
+
+func _effect_text(art: String, name: String) -> String:
+	var p := _power(name, art)
+	match art:
+		"katze":
+			return "+%d %% Geld" % int(round(2.0 * p))
+		"kapi":
+			return "+%d %% Tempo" % int(round(2.0 * p))
+	return "+%d %% Schaden nachts" % int(round(3.0 * p))

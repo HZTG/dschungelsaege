@@ -280,6 +280,7 @@ var fireflies: CPUParticles3D
 var leben: Node3D  # Update 51: leben.gd (Schmetterlinge, Sprungpilze, Easter Eggs)
 var halle: Node3D  # Update 55: halle.gd (Gluecks-Halle)
 var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
+var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
 var finale: Node3D  # Update 61: finale.gd (Mega-Baum wehrt sich, Endflug, Denkmal, Laternen)
 var aexte: Node  # Update 60: aexte.gd (Axt-Sammlung, Schmieden im Takt, Axt-Wand)
 var werkstatt: Node3D  # Update 59: werkstatt.gd (freies Bauen, Haengematte, Zelt, Puzzle-Truhen)
@@ -939,6 +940,10 @@ func _build_world() -> void:
 	finale.name = "Finale"
 	finale.main = self
 	add_child(finale)
+	tiere = preload("res://tiere.gd").new()
+	tiere.name = "Tiere"
+	tiere.main = self
+	add_child(tiere)
 
 	sun = DirectionalLight3D.new()
 	sun.light_volumetric_fog_energy = 3.0
@@ -1926,7 +1931,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "mega":
 		finale.on_mega_hit(sender)  # Update 61
@@ -3904,6 +3909,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "denkmal":
 		finale.fill()
 		return
+	if overlay_kind == "tierhaus":
+		tiere.fill()
+		return
 	if overlay_kind == "tagebuch":
 		var tr := _row(overlay_body)
 		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
@@ -4208,7 +4216,7 @@ func _update_hud() -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck"}.get(b, b))
 	if not bonus.is_empty():
 		t += "\n" + ", ".join(bonus)
 	hud.text = t
@@ -4278,7 +4286,11 @@ func _update_goal() -> void:
 			"Tipp: Schmieden im Takt: Triff das grüne Feld genau, dann wird die Axt Meisterhaft. Boss-Bäume lassen manchmal seltene Äxte fallen.",
 			"Tipp: Die Laternen am Weg nach Norden zeigen, wie weit ihr seid. Jede freie Zone zündet eine an. Am Ende wartet der Mega-Baum.",
 			"Tipp: Der Mega-Baum wehrt sich! Über die lila Wurzelwelle springen und aus den Nuss-Schatten laufen.",
-			"Tipp: Wer den Mega-Baum fällt, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden."]
+			"Tipp: Wer den Mega-Baum fällt, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden.",
+			"Tipp: Am Tierhaus im Camp suchst du dir einen Begleiter aus: Katze (mehr Geld), Kapi (schneller) oder Eule (nachts stärker).",
+			"Tipp: Füttere und streichle deinen Begleiter, sonst wird er hungrig. Lieblingsessen zählt doppelt für die Freundschaft!",
+			"Psst... nachts leuchten Glühwürmchen-Schwärme ums Camp. Fang sie ins Glas: jedes Glas am Lagerfeuer gibt nachts +1 % Geld.",
+			"Tipp: Begrüß alle Tiere im Camp (Katze, Pfau, Frosch, Eule, Ameisen, deinen Begleiter) und werde Tierfreund: +3 % Geld für immer."]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -4361,6 +4373,9 @@ func _interact_target() -> Array:
 	var wt: Array = werkstatt.target(local_player.global_position) if werkstatt else []
 	if not wt.is_empty():
 		return wt
+	var tt: Array = tiere.target(local_player.global_position) if tiere else []
+	if not tt.is_empty():
+		return tt
 	var ft: Array = finale.target(local_player.global_position) if finale else []
 	if not ft.is_empty():
 		return ft
@@ -4466,6 +4481,8 @@ func _interact_prompt() -> String:
 			return werkstatt.prompt(t)
 		"denkmal":
 			return "[E] Denkmal der Mega-Baum-Faeller"
+		"tier":
+			return tiere.prompt(t)
 		"begegnung":
 			return begegnung.prompt(t)
 		"bandpause":
@@ -4512,6 +4529,7 @@ func _interact() -> void:
 			open_overlay("brief")
 		"katze":
 			_pet_cat(t[1])
+			tiere.on_cat_pet()  # Update 62: Tierfreund
 		"ausguck":
 			var ap: Dictionary = pieces.get(t[1], {})
 			if not ap.is_empty():
@@ -4532,6 +4550,8 @@ func _interact() -> void:
 			werkstatt.use(t)
 		"denkmal":
 			open_overlay("denkmal")
+		"tier":
+			tiere.use(t)
 		"begegnung":
 			begegnung.use(t)
 		"floss", "turm", "seilbahn":
@@ -4982,7 +5002,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
+	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
@@ -5486,7 +5506,7 @@ func req_sell() -> void:
 	var raw := 0.0
 	for l in carry_list.get(sender, []):
 		raw += float(l[1]) * market_f(int(l[0]))
-	var earned: float = raw * mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender)
+	var earned: float = raw * mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender)
 	money += earned
 	_record("verkauf", earned, sender)
 	for l in carry_list.get(sender, []):  # Marktsaettigung wie im Plort-Markt: viel von einer Sorte drueckt den Preis
@@ -8849,6 +8869,28 @@ func _selftest() -> void:
 			ff.append("text")
 		if not ff.is_empty():
 			fails.append("finale %s" % str(ff))
+		# Update 62: Begleiter & Tiere
+		var tf2 := []
+		tiere.req_begl("katze", "Mimi")
+		if str(tiere.entry(_pname(1)).get("a", "")) != "katze":
+			tf2.append("waehlen")
+		_give(1, "melone", 2)
+		tiere.req_futter("melone")
+		if int(tiere.entry(_pname(1)).get("f", 0)) != 2 or tiere.geld_mult(1) < 1.019:
+			tf2.append("futter %s" % str(tiere.entry(_pname(1))))
+		for tk in tiere.TIERFREUND:
+			tiere.req_tier(tk)
+		if not tiere._is_tierfreund(_pname(1)) or tiere.dmg_mult(1) < 1.04:
+			tf2.append("tierfreund")
+		var dt0 := day_time
+		var gl0 := int(prog.get("glaeser", 0))
+		day_time = 0.95
+		tiere.req_glas(0)
+		day_time = dt0
+		if int(prog.get("glaeser", 0)) != mini(gl0 + 1, tiere.GLAS_MAX):
+			tf2.append("glas")
+		if not tf2.is_empty():
+			fails.append("tiere %s" % str(tf2))
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -9852,6 +9894,11 @@ func _shot() -> void:
 			await get_tree().create_timer(0.8).timeout
 		if a == "--brief":
 			open_overlay("brief")
+		if a.begins_with("--u62") and local_player:  # Update 62: Kontrollbilder Tiere
+			prog["begl"] = {local_player.player_name: {"a": a.trim_prefix("--u62="), "g": 90.0, "f": 9, "n": "Mimi"}}
+			prog["glaeser"] = 9
+			tiere.pfau_fx()
+			await get_tree().create_timer(1.5).timeout
 		if a.begins_with("--u61") and local_player and specials.has(0):  # Update 61: Kontrollbilder Finale
 			var s0: Dictionary = specials[0]
 			local_player.global_position = _flat(s0.pos) + Vector3(0, 1, s0.r + 9.0)
@@ -10036,6 +10083,8 @@ func sync_prog(d: Dictionary) -> void:
 		aexte.refresh_walls()
 	if finale:
 		finale.refresh()
+	if overlay_kind == "tierhaus":
+		_fill_overlay()
 	if overlay_kind == "aexte" and aexte.forge_id < 0:
 		_fill_overlay()
 	_geheim_visual()
@@ -16603,7 +16652,7 @@ func _clear_koenig() -> void:
 	ids.append_array(_clear_ids(halle.POS, 13.0))  # Update 55: Platz fuer die Gluecks-Halle
 	for z in werkstatt.PUZ_ZONES:  # Update 59: Puzzle-Truhen frei halten
 		ids.append_array(_clear_ids(werkstatt.puz_pos(z), 2.5))
-	for sp in finale.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
+	for sp in finale.clear_spots() + tiere.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
 		ids.append_array(_clear_ids(sp[0], sp[1]))
 	for i in ids:
 		t_state[i] = 2

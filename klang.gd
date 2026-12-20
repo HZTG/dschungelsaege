@@ -23,6 +23,10 @@ static func build(main: Node, rate: int) -> void:
 	main.sfx["biss"] = main._wav(plopp(rate), rate)
 	# Warnung (Saege heiss): zwei tiefe Holztoene statt Sirene
 	main.sfx["warnung"] = main._wav(chime(rate, [392.0, 311.1], 0.14, 0.35, 0.3), rate)
+	# Update 62 Tiere: Frosch-Quak, Eulen-Huhu, Herzchen beim Streicheln
+	main.sfx["quak"] = main._wav(quak(rate), rate)
+	main.sfx["huhu"] = main._wav(huhu(rate), rate)
+	main.sfx["herz"] = main._wav(chime(rate, [659.3, 784.0, 1318.5], 0.06, 0.5, 0.3), rate)
 
 
 ## Ein Ton: Grundton + leise Oktave darunter (Waerme) + Obertoene, die schneller verklingen (wie Holz/Metall-Stab).
@@ -74,6 +78,39 @@ static func plopp(rate: int) -> PackedFloat32Array:
 		if t > 0.06:
 			s[i] += _note(t - 0.06, 1568.0) * 0.4
 	return _finish(s, rate, 0.4)
+
+
+## Zwei kurze, knarzige Quaks (Grundton springt hoch, Rechteck-artig weich)
+static func quak(rate: int) -> PackedFloat32Array:
+	var n := int(rate * 0.5)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	var ph := 0.0
+	for i in n:
+		var t := float(i) / rate
+		var k := 0.0 if t < 0.22 else 0.24
+		var tt := t - k
+		if tt > 0.16:
+			continue
+		ph += TAU * (180.0 + 260.0 * tt / 0.16) / rate
+		var env := minf(1.0, tt * 200.0) * (1.0 - tt / 0.16)
+		s[i] = (tanh(4.0 * sin(ph)) * 0.6 + 0.4 * sin(ph * 3.0)) * env
+	return _finish(s, rate, 0.32)
+
+
+## Eule: zwei weiche, hohle Huu-Toene
+static func huhu(rate: int) -> PackedFloat32Array:
+	var n := int(rate * 1.3)
+	var s := PackedFloat32Array()
+	s.resize(n)
+	for i in n:
+		var t := float(i) / rate
+		for st in [[0.0, 0.32, 392.0], [0.45, 0.6, 370.0]]:
+			var tt: float = t - st[0]
+			if tt >= 0.0 and tt < st[1]:
+				var env: float = sin(PI * tt / st[1])
+				s[i] += (sin(TAU * st[2] * tt) + 0.15 * sin(TAU * st[2] * 2.0 * tt)) * env * env
+	return _finish(s, rate, 0.3)
 
 
 ## Kleiner Hall, dann auf feste Spitze bringen: alle neuen Klaenge gleich laut, nie uebersteuert.

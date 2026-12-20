@@ -730,6 +730,8 @@ func _local_move(delta: float) -> void:
 	if riding:
 		speed *= main.KAPI_SPEED[main.kapi_lvl()]
 	speed *= 1.0 + 0.04 * main.u("laufen") + 0.03 * main.ps(peer_id, "tempo") + 0.01 * main.role_lvl(peer_id, "traeger")
+	if main.tiere:
+		speed *= main.tiere.speed_mult(player_name)  # Update 62: Kapi-Begleiter
 	velocity.x = dir.x * speed + push.x
 	velocity.z = dir.z * speed + push.z
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
