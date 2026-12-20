@@ -43,6 +43,14 @@ float noise(vec2 p) {
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
 }
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz; }
+// Update 50: gleiche Formel wie _warp/_dist_c in main.gd (krumme Zonenraender)
+float zone_q(vec2 rel) {
+	float d = length(rel);
+	float a = atan(rel.y, rel.x);
+	float nd = abs(mod(a + 1.5707963 + 3.14159265, 6.2831853) - 3.14159265);
+	float amp = smoothstep(zr[0] + 10.0, zr[3], d) * smoothstep(0.1, 0.45, nd);
+	return d * (1.0 + amp * (0.14 * sin(3.0 * a + 1.3) + 0.09 * sin(5.0 * a + 0.7 + d / 600.0) + 0.06 * sin(9.0 * a + 2.1 - d / 450.0)));
+}
 void fragment() {
 	vec2 wq = wp;
 	vec2 pp = (floor(wp * 6.0) + 0.5) / 6.0;  // Pixel-Textur: 6 Texel pro Meter, scharf
@@ -58,17 +66,18 @@ void fragment() {
 	float r = d;
 	float ang = atan(pp.y - camp.y, pp.x - camp.x);
 	float trail = 0.0;
-	if (r > camp_r + 2.0 && r < zr[25]) {
+	if (r > camp_r + 2.0 && zone_q(pp - camp) < zr[25]) {
 		for (int k = 0; k < 7; k++) {
 			float ta = float(k) * 6.2831853 / 7.0 + 0.3 + 0.22 * sin(r / 150.0 + float(k) * 1.7) * min(1.0, r / 250.0);
 			float da = abs(mod(ang - ta + 3.14159265, 6.2831853) - 3.14159265) * r;
 			trail = max(trail, smoothstep(2.3, 1.1, da + noise(pp * 0.6) * 0.7));
 		}
 	}
+	float q = zone_q(pp - camp);
 	int zi = 25;
-	for (int i = 1; i < 26; i++) { if (r < zr[i]) { zi = i; break; } }
-	if (r > zr[0]) {
-		vec3 tint = mix(ztint[zi], ztint[zi + 1], smoothstep(zr[zi] - 8.0, zr[zi], r));
+	for (int i = 1; i < 26; i++) { if (q < zr[i]) { zi = i; break; } }
+	if (q > zr[0]) {
+		vec3 tint = mix(ztint[zi], ztint[zi + 1], smoothstep(zr[zi] - 8.0, zr[zi], q));
 		col = mix(col, col * tint, 0.45);
 	}
 	dirt = clamp(max(max(dirt, max(path, trail) * 0.9), max(fa * 0.85, ha)), 0.0, 1.0);
@@ -882,7 +891,10 @@ func _build_world() -> void:
 	sun.directional_shadow_max_distance = 55.0
 	add_child(sun)
 
-	var size: float = ZR[MAX_ZONE] * 2.0 + 80.0
+	var ext := 0.0  # Update 50: krummer Rand, Boden muss bis zur weitesten Beule reichen
+	for i in 360:
+		ext = maxf(ext, _eucl_c(_at_q(TAU * i / 360.0, ZR[MAX_ZONE])))
+	var size: float = ext * 2.0 + 80.0
 	var ground := StaticBody3D.new()
 	ground.position = CENTER + Vector3(0, -1, 0)
 	var gcs := CollisionShape3D.new()
@@ -942,11 +954,31 @@ const MEGA_HP := 2.0e12  # Update 39: richtiges Finale
 
 
 func mega_pos() -> Vector3:
-	return CENTER + Vector3(0, 0, -(ZR[MAX_ZONE - 1] + ZR[MAX_ZONE]) / 2.0)
+	return _at_q(-PI / 2.0, (ZR[MAX_ZONE - 1] + ZR[MAX_ZONE]) / 2.0)
+
+
+## Update 50 (Adrian: "nicht nur wie nen Kreis"): Zonen-Raender sind krumm. _dist_c ist der "Zonen-Abstand":
+## echter Abstand x Beule je Richtung. Gleiche Formel im GROUND_SHADER (zone_q). Im Camp und im Norden (Mega-Baum, Inseln) rund.
+func _warp(a: float, d: float) -> float:
+	var amp := smoothstep(ZR[0] + 10.0, ZR[3], d) * smoothstep(0.1, 0.45, absf(wrapf(a + PI / 2.0, -PI, PI)))
+	return 1.0 + amp * (0.14 * sin(3.0 * a + 1.3) + 0.09 * sin(5.0 * a + 0.7 + d / 600.0) + 0.06 * sin(9.0 * a + 2.1 - d / 450.0))
+
+
+## Weltpunkt in Richtung a mit Zonen-Abstand q
+func _at_q(a: float, q: float) -> Vector3:
+	var d := q
+	for k in 3:
+		d = q / _warp(a, d)
+	return CENTER + Vector3(cos(a) * d, 0, sin(a) * d)
+
+
+func _eucl_c(p: Vector3) -> float:
+	return Vector2(p.x - CENTER.x, p.z - CENTER.z).length()
 
 
 func _dist_c(p: Vector3) -> float:
-	return Vector2(p.x - CENTER.x, p.z - CENTER.z).length()
+	var d := Vector2(p.x - CENTER.x, p.z - CENTER.z).length()
+	return d * _warp(atan2(p.z - CENTER.z, p.x - CENTER.x), d)
 
 
 func zone_at(p: Vector3) -> int:
@@ -988,8 +1020,7 @@ func _zone_band(z: int) -> Vector2:
 
 
 func _polar(z: int, a: float, f: float) -> Vector3:
-	var r: float = lerpf(ZR[z - 1], ZR[z], f)
-	return CENTER + Vector3(cos(a) * r, 0, sin(a) * r)
+	return _at_q(a, lerpf(ZR[z - 1], ZR[z], f))
 
 
 var _truck_cache := {}
@@ -1003,9 +1034,9 @@ func _truck_spots(z: int) -> Array:
 	for k in n:
 		var p := _polar(z, z * 0.37 + k * TAU / n, 0.3)
 		for t in TRAILS:  # nicht mitten auf einen Pfad
-			var ta := trail_angle(t, _dist_c(p))
-			if absf(wrapf(z * 0.37 + k * TAU / n - ta, -PI, PI)) * _dist_c(p) < 12.0:
-				p = _polar(z, z * 0.37 + k * TAU / n + 18.0 / _dist_c(p), 0.3)
+			var ta := trail_angle(t, _eucl_c(p))
+			if absf(wrapf(z * 0.37 + k * TAU / n - ta, -PI, PI)) * _eucl_c(p) < 12.0:
+				p = _polar(z, z * 0.37 + k * TAU / n + 18.0 / _eucl_c(p), 0.3)
 		pts.append(p)
 	_truck_cache[z] = pts
 	return pts
@@ -1033,7 +1064,7 @@ func trail_angle(k: int, r: float) -> float:
 
 
 func _on_trail(p: Vector3, w: float) -> bool:
-	var r := _dist_c(p)
+	var r := _eucl_c(p)
 	if r < ZR[0]:
 		return false
 	var a := atan2(p.z - CENTER.z, p.x - CENTER.x)
@@ -1090,8 +1121,9 @@ func _rebuild_zone_stuff(uz: int) -> void:
 		for k in nl:
 			var a := k * TAU / nl + 0.2
 			var r: float = ZR[uz] - 1.6
+			var lp := _at_q(a, r)
 			_label("ZONE %d: %s\nGESPERRT   [E] Weg freischlagen" % [uz + 1, ZONES[uz + 1].name.to_upper()],
-				CENTER + Vector3(cos(a) * r, 7, sin(a) * r), wall_holder, 90)
+				lp + Vector3(0, 7, 0), wall_holder, 90)
 	truck_holder = Node3D.new()
 	add_child(truck_holder)
 	for z in range(2, uz + 1):
@@ -1101,22 +1133,28 @@ func _rebuild_zone_stuff(uz: int) -> void:
 
 
 func _build_wall(r: float, color: Color, parent: Node) -> void:
+	# Update 50: die Mauer folgt dem krummen Zonenrand (r = Zonen-Abstand)
 	var n := int(TAU * r / 6.0)
-	var seg := TAU * r / n + 0.5
+	var pts := []
+	for i in n + 1:
+		pts.append(_at_q(TAU * i / n, r))
 	var bm := BoxMesh.new()
-	bm.size = Vector3(seg, 7, 1.6)
+	bm.size = Vector3(1, 7, 1.6)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = bm
 	mm.instance_count = n
 	var body := StaticBody3D.new()
-	var shape := BoxShape3D.new()
-	shape.size = bm.size
 	for i in n:
-		var a := TAU * i / n
-		var xf := Transform3D(Basis(Vector3.UP, -(a + PI / 2)), CENTER + Vector3(cos(a) * r, 3.5, sin(a) * r))
-		mm.set_instance_transform(i, xf)
+		var p0: Vector3 = pts[i]
+		var p1: Vector3 = pts[i + 1]
+		var seg := p0.distance_to(p1) + 0.5
+		var dir := (p1 - p0).normalized()
+		var xf := Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)), (p0 + p1) * 0.5 + Vector3(0, 3.5, 0))
+		mm.set_instance_transform(i, Transform3D(xf.basis * Basis.from_scale(Vector3(seg, 1, 1)), xf.origin))
 		var cs := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(seg, 7, 1.6)
 		cs.shape = shape
 		cs.transform = xf
 		body.add_child(cs)
@@ -1260,7 +1298,7 @@ func _build_trees() -> void:
 			var a0 := rng.randf() * TAU
 			for k in n:
 				var a := a0 + TAU * k / n
-				var p := CENTER + Vector3(cos(a) * rr, 0, sin(a) * rr)
+				var p := _at_q(a, rr)  # Update 50: krumme Zonen
 				p += Vector3(rng.randf_range(-jit, jit), 0, rng.randf_range(-jit, jit))
 				var roll := rng.randf()
 				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _meadow(p) or _on_trail(p, 2.4) or _blocked(p, z):
@@ -5739,10 +5777,9 @@ func _monkey_step(i: int, dt: float) -> void:
 	if to.length() > 0.05:
 		m.pos += to.normalized() * minf(speed * dt, to.length())
 	var bb := _zone_band(m.zone)
-	var rel: Vector3 = m.pos - CENTER
-	var rr: float = rel.length()
-	if rr > 0.01:
-		m.pos = CENTER + rel / rr * clampf(rr, bb.x, bb.y)
+	var mq := _dist_c(m.pos)
+	if mq < bb.x or mq > bb.y:
+		m.pos = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x, bb.y)) + Vector3(0, m.pos.y, 0)
 	m.node.position = m.pos
 	m.held.visible = m.hold
 	if to.length() > 0.1:
@@ -7933,7 +7970,7 @@ func _selftest() -> void:
 		monkeys[0].state = "wander"
 		var mzb := _zone_band(monkeys[0].zone)
 		var mrel: Vector3 = _flat(monkeys[0].pos) - _flat(CENTER)
-		me.position = _flat(CENTER) + mrel.normalized() * ((mzb.x + mzb.y) * 0.5) + Vector3(0, 0.5, 0)
+		me.position = _at_q(atan2(mrel.z, mrel.x), (mzb.x + mzb.y) * 0.5) + Vector3(0, 0.5, 0)
 		monkeys[0].pos = me.position - mrel.normalized() * 3.0 - Vector3(0, 0.5, 0)
 		await get_tree().create_timer(2.5).timeout
 		if int(carry.get(1, 0)) >= 2:
@@ -8423,7 +8460,7 @@ func _shot() -> void:
 	for ar in args:  # Update 49: Kontrollbild an beliebiger Stelle: --u49at=x,z,yaw,pitch,hoehe
 		if ar.begins_with("--u49at=") and local_player:
 			var v := ar.substr(8).split_floats(",")
-			sync_team([0.0, 0, 0, 0, MAX_ZONE, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+			sync_team([0.0, 0, 0, 0, int(v[5]) if v.size() > 5 else MAX_ZONE, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
 			local_player.position = Vector3(v[0], v[4], v[1])
 			local_player.yaw = v[2]
 			local_player.pitch = v[3]
@@ -11338,7 +11375,7 @@ func _workers_tick(delta: float) -> void:
 					continue
 				var a: float = w.sector + randf_range(-0.25, 0.25)
 				var ring := lerpf(ZR[0] + 4.0, ZR[mini(unlocked_zone, 2)] - 4.0, randf() * 0.4)
-				w.tree = _worker_find_tree(CENTER + Vector3(cos(a) * ring, 0, sin(a) * ring))
+				w.tree = _worker_find_tree(_at_q(a, ring))
 				w.state = 1 if w.tree >= 0 else 0
 			1:  # hinlaufen
 				if t_state[w.tree] != 0:
@@ -13785,11 +13822,11 @@ func _draw_compass() -> void:
 			_compass_text(x, 19, d[0], Color(1, 0.86, 0.4) if d[0].length() == 1 else Color(0.8, 0.7, 0.55), 17 if d[0].length() == 1 else 13)
 	var me: Vector3 = local_player.global_position
 	var marks := [[CENTER, "Camp", Color(1, 0.75, 0.3)], [mega_pos(), "Mega", Color(1, 0.4, 0.3)], [VULKAN_POS, "Vulkan", Color(1, 0.55, 0.2)]]
-	if me.x > 1800.0:  # Update 44: unter Tage zeigt der Kompass nur die Freunde
+	if me.x > CAVE_X - 200.0:  # Update 44: unter Tage zeigt der Kompass nur die Freunde
 		marks.clear()
-	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < 1800.0:
+	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < CAVE_X - 200.0:
 		marks.append([mine_door(), "Mine", Color(0.85, 0.7, 0.5)])
-	if inseln_open() and me.x < 1800.0:
+	if inseln_open() and me.x < CAVE_X - 200.0:
 		marks.append([FLOSS_POS if me.z > -330.0 + INSEL_DZ else INSELN[0].pos, "Inseln", Color(0.4, 0.85, 1.0)])
 	for p in players_node.get_children():
 		if p != local_player:
@@ -13821,18 +13858,26 @@ func _fill_weltkarte() -> void:
 
 func _draw_map(mv: Control) -> void:
 	var c := mv.size * 0.5
-	var s := (minf(mv.size.x, mv.size.y) * 0.5 - 8.0) / float(ZR[MAX_ZONE])
-	for i in range(MAX_ZONE, 0, -1):
+	var ext := 0.0
+	for k in 96:
+		ext = maxf(ext, _eucl_c(_at_q(TAU * k / 96.0, ZR[MAX_ZONE])))
+	var s := (minf(mv.size.x, mv.size.y) * 0.5 - 8.0) / ext
+	for i in range(MAX_ZONE, 0, -1):  # Update 50: krumme Zonen als Flaechen
 		var col: Color = ZONES[i].leaf.darkened(0.25)
 		if i > unlocked_zone:
 			col = col.darkened(0.7)
-		mv.draw_circle(c, float(ZR[i]) * s, col)
-		mv.draw_arc(c, float(ZR[i]) * s, 0, TAU, 96, Color(0, 0, 0, 0.35), 1.5)
+		var poly := PackedVector2Array()
+		for k in 128:
+			var wp := _at_q(TAU * k / 128.0, float(ZR[i]))
+			poly.append(c + Vector2(wp.x - CENTER.x, wp.z - CENTER.z) * s)
+		mv.draw_colored_polygon(poly, col)
+		poly.append(poly[0])
+		mv.draw_polyline(poly, Color(0, 0, 0, 0.35), 1.5)
 	mv.draw_circle(c, float(ZR[0]) * s, Color(0.55, 0.42, 0.25))
 	for i in range(1, MAX_ZONE + 1):
 		if (float(ZR[i]) - float(ZR[i - 1])) * s < 9.0 and i % 2 == 0 and i != unlocked_zone:
 			continue  # Update 49: innen sind die Ringe schmal, nicht jede Zahl passt hin
-		var y := c.y - (float(ZR[i - 1]) + float(ZR[i])) * 0.5 * s
+		var y := c.y - (CENTER.z - _at_q(-PI / 2.0, (float(ZR[i - 1]) + float(ZR[i])) * 0.5).z) * s
 		var t := str(i)
 		var tw := font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		mv.draw_string(font_bold, Vector2(c.x - tw * 0.5, y + 5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.85 if i <= unlocked_zone else 0.4))
@@ -13840,8 +13885,10 @@ func _draw_map(mv: Control) -> void:
 	for k in TRAILS:  # Update 49: Trampelpfade
 		var line := PackedVector2Array()
 		var r := float(ZR[0])
-		while r <= float(ZR[MAX_ZONE]):
+		while r <= ext:
 			var a := trail_angle(k, r)
+			if _dist_c(CENTER + Vector3(cos(a) * r, 0, sin(a) * r)) > float(ZR[MAX_ZONE]):
+				break
 			line.append(c + Vector2(cos(a), sin(a)) * r * s)
 			r += 25.0
 		mv.draw_polyline(line, Color(0.75, 0.6, 0.38, 0.8), 2.0)
@@ -17334,14 +17381,17 @@ var skel_sync_t := 0.0
 var cave_was := -1
 
 
+const CAVE_X := 4000.0  # Update 50: Hoehlen weit hinter dem (jetzt krummen) Kartenrand
+
+
 func cave_center(k: int) -> Vector3:
-	return Vector3(2000.0 + 300.0 * k, 0, 0)
+	return Vector3(CAVE_X + 300.0 * k, 0, 0)
 
 
 func cave_of(p: Vector3) -> int:
-	if p.x < 1800.0:
+	if p.x < CAVE_X - 200.0:
 		return -1
-	return clampi(int(roundf((p.x - 2000.0) / 300.0)), 0, ETAGEN.size() - 1)
+	return clampi(int(roundf((p.x - CAVE_X) / 300.0)), 0, ETAGEN.size() - 1)
 
 
 func korb_pos(k: int) -> Vector3:
