@@ -14,8 +14,11 @@ const SPAWN := Vector3(0, 1, 268)
 const FIRE_POS := SPAWN + Vector3(0, -1, -6)  # Lagerfeuer im Lager (Fisch grillen)
 const CENTER := Vector3(0, 0, 270)   # Mitte des Camps, die Zonen liegen als Ringe darum
 # Aussenradius der Zonen: Zone z geht von ZR[z-1] bis ZR[z]
-const ZR := [34.0, 72.0, 108.0, 144.0, 180.0, 216.0, 252.0, 288.0, 324.0, 360.0, 396.0, 432.0, 468.0, 504.0, 540.0, 576.0]
-const MAX_ZONE := 15
+# Update 49: riesige Karte mit 25 Zonen, nach aussen werden die Zonen breiter
+const ZR := [34.0, 72.0, 108.0, 146.0, 186.0, 228.0, 272.0, 318.0, 366.0, 416.0, 468.0, 522.0, 578.0, 636.0, 696.0, 758.0, 822.0, 888.0, 956.0, 1026.0, 1098.0, 1172.0, 1248.0, 1326.0, 1406.0, 1488.0]
+const MAX_ZONE := 25
+## Update 49: alte Zone (1..15, Spielstaende bis Update 48) -> neue Zone
+const OLD_ZONE := [0, 1, 2, 4, 6, 7, 9, 10, 12, 13, 15, 16, 18, 20, 22, 25]
 const CHUNK := 40.0
 const BODY_R := 22.0        # so nah bekommen Baeume eine Kollision
 const MAX_DROPS := 500
@@ -26,6 +29,8 @@ uniform vec2 camp;
 uniform vec2 fab;
 uniform vec2 hain;
 uniform float camp_r = 31.0;
+uniform float zr[26];
+uniform vec3 ztint[27];
 uniform vec3 grass_a : source_color = vec3(0.24, 0.52, 0.17);
 uniform vec3 grass_b : source_color = vec3(0.42, 0.68, 0.24);
 uniform vec3 dirt_a : source_color = vec3(0.4, 0.29, 0.17);
@@ -49,7 +54,24 @@ void fragment() {
 	float path = smoothstep(2.8, 1.4, abs(pp.y - camp.y) + noise(pp * 0.6) * 0.8) * step(abs(pp.x - camp.x), 66.0);
 	float fa = smoothstep(16.0, 12.0, length(pp - fab));
 	float ha = smoothstep(15.0, 11.0, max(abs(pp.x - hain.x), abs(pp.y - hain.y))) * 0.35;
-	dirt = clamp(max(max(dirt, path * 0.9), max(fa * 0.85, ha)), 0.0, 1.0);
+	// Update 49: Trampelpfade bis zum Rand (gleiche Formel wie trail_angle in main.gd) und Farbe je Zone
+	float r = d;
+	float ang = atan(pp.y - camp.y, pp.x - camp.x);
+	float trail = 0.0;
+	if (r > camp_r + 2.0 && r < zr[25]) {
+		for (int k = 0; k < 7; k++) {
+			float ta = float(k) * 6.2831853 / 7.0 + 0.3 + 0.22 * sin(r / 150.0 + float(k) * 1.7) * min(1.0, r / 250.0);
+			float da = abs(mod(ang - ta + 3.14159265, 6.2831853) - 3.14159265) * r;
+			trail = max(trail, smoothstep(2.3, 1.1, da + noise(pp * 0.6) * 0.7));
+		}
+	}
+	int zi = 25;
+	for (int i = 1; i < 26; i++) { if (r < zr[i]) { zi = i; break; } }
+	if (r > zr[0]) {
+		vec3 tint = mix(ztint[zi], ztint[zi + 1], smoothstep(zr[zi] - 8.0, zr[zi], r));
+		col = mix(col, col * tint, 0.45);
+	}
+	dirt = clamp(max(max(dirt, max(path, trail) * 0.9), max(fa * 0.85, ha)), 0.0, 1.0);
 	dirt = step(0.45 + (hash(floor(pp * 3.0) + 3.1) - 0.5) * 0.18, dirt);  // harte, leicht gepixelte Kante
 	col = mix(col, mix(dirt_a, dirt_b, floor(noise(pp * 0.45) * 3.0 + hash(floor(pp * 2.0) + 7.7) * 0.5) / 3.0), dirt);
 	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
@@ -68,20 +90,30 @@ const ZONES := [
 	{},
 	{"name": "Bambus-Lichtung", "wood": "Bambus", "bark": Color(0.62, 0.8, 0.32), "leaf": Color(0.45, 0.85, 0.3), "crown": "tuft"},
 	{"name": "Kiefernhain", "wood": "Kiefer", "bark": Color(0.5, 0.33, 0.2), "leaf": Color(0.18, 0.52, 0.3), "crown": "cone"},
+	{"name": "Farn-Senke", "wood": "Baumfarn", "bark": Color(0.42, 0.36, 0.22), "leaf": Color(0.3, 0.7, 0.25), "crown": "tuft"},
 	{"name": "Gummiwald", "wood": "Gummibaum", "bark": Color(0.58, 0.52, 0.44), "leaf": Color(0.3, 0.72, 0.25), "crown": "ball"},
+	{"name": "Bananen-Hain", "wood": "Bananenholz", "bark": Color(0.55, 0.5, 0.3), "leaf": Color(0.55, 0.85, 0.2), "crown": "tuft"},
 	{"name": "Teak-Tal", "wood": "Teak", "bark": Color(0.62, 0.42, 0.22), "leaf": Color(0.45, 0.72, 0.2), "crown": "ball"},
 	{"name": "Nebelwald", "wood": "Nebelholz", "bark": Color(0.5, 0.5, 0.56), "leaf": Color(0.45, 0.68, 0.62), "crown": "ball"},
+	{"name": "Orchideen-Hang", "wood": "Orchideenholz", "bark": Color(0.45, 0.35, 0.3), "leaf": Color(0.9, 0.45, 0.75), "crown": "ball"},
 	{"name": "Mahagoni-Schlucht", "wood": "Mahagoni", "bark": Color(0.58, 0.22, 0.15), "leaf": Color(0.28, 0.62, 0.2), "crown": "flat"},
 	{"name": "Mangrovensumpf", "wood": "Mangrove", "bark": Color(0.38, 0.32, 0.2), "leaf": Color(0.25, 0.52, 0.28), "crown": "flat"},
+	{"name": "Lianen-Dickicht", "wood": "Lianenholz", "bark": Color(0.35, 0.4, 0.22), "leaf": Color(0.18, 0.6, 0.22), "crown": "flat"},
 	{"name": "Ebenholz-Hoehen", "wood": "Ebenholz", "bark": Color(0.16, 0.13, 0.13), "leaf": Color(0.2, 0.48, 0.28), "crown": "cone"},
 	{"name": "Wasserfall-Klippen", "wood": "Regenholz", "bark": Color(0.36, 0.42, 0.48), "leaf": Color(0.2, 0.62, 0.56), "crown": "ball"},
+	{"name": "Herbst-Ahornwald", "wood": "Ahorn", "bark": Color(0.5, 0.38, 0.28), "leaf": Color(0.95, 0.42, 0.12), "crown": "ball"},
 	{"name": "Eisenholz-Wald", "wood": "Eisenholz", "bark": Color(0.46, 0.46, 0.5), "leaf": Color(0.35, 0.52, 0.36), "crown": "cone"},
 	{"name": "Vulkanhang", "wood": "Glutholz", "bark": Color(0.26, 0.12, 0.1), "leaf": Color(0.98, 0.45, 0.15), "crown": "ball"},
+	{"name": "Aschewald", "wood": "Aschholz", "bark": Color(0.3, 0.28, 0.28), "leaf": Color(0.55, 0.55, 0.5), "crown": "cone"},
 	{"name": "Kristallgrotte", "wood": "Kristallholz", "bark": Color(0.5, 0.72, 0.92), "leaf": Color(0.55, 0.88, 1.0), "crown": "cone"},
+	{"name": "Mondhain", "wood": "Mondholz", "bark": Color(0.35, 0.38, 0.6), "leaf": Color(0.45, 0.55, 0.95), "crown": "ball"},
 	{"name": "Wolkenwald", "wood": "Wolkenholz", "bark": Color(0.88, 0.88, 0.93), "leaf": Color(0.97, 0.97, 1.0), "crown": "ball"},
+	{"name": "Kirschbluetengarten", "wood": "Kirschholz", "bark": Color(0.45, 0.25, 0.22), "leaf": Color(1.0, 0.7, 0.82), "crown": "flat"},
 	{"name": "Goldener Hain", "wood": "Goldholz", "bark": Color(0.82, 0.62, 0.2), "leaf": Color(1.0, 0.82, 0.25), "crown": "flat"},
+	{"name": "Sternenwald", "wood": "Sternholz", "bark": Color(0.18, 0.2, 0.32), "leaf": Color(0.3, 0.35, 0.85), "crown": "cone"},
+	{"name": "Regenbogen-Wald", "wood": "Regenbogenholz", "bark": Color(0.7, 0.55, 0.6), "leaf": Color(0.6, 0.95, 0.7), "crown": "ball"},
 	{"name": "Uralt-Grenze", "wood": "Uraltholz", "bark": Color(0.42, 0.26, 0.42), "leaf": Color(0.62, 0.36, 0.88), "crown": "ball"},
-	# Update 43: Insel-Baeume hinter dem Mega-Baum (t_zone 16..18, Wert waechst mit eurer besten Zone mit)
+	# Update 43: Insel-Baeume hinter dem Mega-Baum (t_zone MAX_ZONE+1..+3, Wert waechst mit eurer besten Zone mit)
 	{"name": "Riesenpilz-Wald", "wood": "Riesenpilz", "bark": Color(0.95, 0.8, 0.6), "leaf": Color(0.85, 0.2, 0.16), "crown": "flat"},
 	{"name": "Versteinerter Wald", "wood": "Steinholz", "bark": Color(0.7, 0.62, 0.5), "leaf": Color(0.72, 0.68, 0.58), "crown": "ball"},
 	{"name": "Schnee-Berg", "wood": "Schneetanne", "bark": Color(0.32, 0.22, 0.16), "leaf": Color(0.86, 0.93, 0.96), "crown": "cone"},
@@ -94,7 +126,7 @@ const BOSSES := [
 	{"name": "Kristall-Koloss", "bark": Color(0.45, 0.65, 0.95), "leaf": Color(0.6, 0.9, 1.0), "item": "juwel"},
 	{"name": "Goldener Ur-Baum", "bark": Color(0.85, 0.65, 0.2), "leaf": Color(1.0, 0.85, 0.3), "item": "gold"},
 ]
-const TEMPLES := [Vector3(55, 0, 205), Vector3(-150, 0, 120), Vector3(190, 0, 420), Vector3(-200, 0, 560), Vector3(400, 0, 400)]
+const TEMPLES := [Vector3(55, 0, 205), Vector3(-221, 0, 49), Vector3(316, 0, 519), Vector3(-354, 0, 783), Vector3(762, 0, 518)]  # Update 49: mit der Karte nach aussen gewandert
 
 # Gebaeude im Camp
 const BUILDINGS := {
@@ -141,12 +173,12 @@ const TOOL_TIERS := [  # Update 39: 15 Stufen, eine pro Zone, mit 5 neuen Aexten
 	{"name": "Mond-Sichelaxt", "cd": 0.07}, {"name": "Sternen-Saege", "cd": 0.06, "saw": true}, {"name": "Ur-Klinge", "cd": 0.05, "blade": true},
 ]
 const WEAPONS := [
-	{"name": "Steinschleuder", "price": 25000, "range": 32.0, "dmg": 1, "cd": 0.6, "zone": 3, "model": "Schleuder", "proj": "ProjStein"},
-	{"name": "Bumerang", "price": 250000, "range": 26.0, "dmg": 2, "cd": 0.8, "zone": 4, "model": "Bumerang", "proj": "Bumerang"},
-	{"name": "Speer", "price": 2000000, "range": 22.0, "dmg": 3, "cd": 1.0, "zone": 5, "model": "Speer", "proj": "Speer"},
-	{"name": "Blasrohr", "price": 20000000, "range": 40.0, "dmg": 3, "cd": 0.35, "zone": 6, "model": "Blasrohr", "proj": "ProjPfeil"},
-	{"name": "Kokos-Kanone", "price": 1500000000, "range": 45.0, "dmg": 7, "cd": 1.3, "zone": 8, "model": "KokosKanone", "proj": "ProjKokos"},
-	{"name": "Bananen-Blaster", "price": 120000000000, "range": 50.0, "dmg": 12, "cd": 0.45, "zone": 10, "model": "BananenBlaster", "proj": "ProjBanane"},
+	{"name": "Steinschleuder", "price": 25000, "range": 32.0, "dmg": 1, "cd": 0.6, "zone": 4, "model": "Schleuder", "proj": "ProjStein"},
+	{"name": "Bumerang", "price": 250000, "range": 26.0, "dmg": 2, "cd": 0.8, "zone": 6, "model": "Bumerang", "proj": "Bumerang"},
+	{"name": "Speer", "price": 2000000, "range": 22.0, "dmg": 3, "cd": 1.0, "zone": 7, "model": "Speer", "proj": "Speer"},
+	{"name": "Blasrohr", "price": 20000000, "range": 40.0, "dmg": 3, "cd": 0.35, "zone": 9, "model": "Blasrohr", "proj": "ProjPfeil"},
+	{"name": "Kokos-Kanone", "price": 1500000000, "range": 45.0, "dmg": 7, "cd": 1.3, "zone": 12, "model": "KokosKanone", "proj": "ProjKokos"},
+	{"name": "Bananen-Blaster", "price": 120000000000, "range": 50.0, "dmg": 12, "cd": 0.45, "zone": 15, "model": "BananenBlaster", "proj": "ProjBanane"},
 ]
 const ITEMS := {
 	"kokos": {"name": "Kokosnuss", "color": Color(0.55, 0.36, 0.2), "sell": 30, "use": "Schneller laufen (60 s)"},
@@ -216,6 +248,8 @@ var Player = preload("res://player.gd")
 var vis_r := 150.0          # so weit werden Baeume gezeichnet (Einstellungen)
 var save_path := SAVE_PATH
 var plants_root: Node3D
+var plant_defs := []                 # Update 49: [Mesh, Dichte, Farben, Groesse, Hoehe, Sichtweite, Wiesen-Faktor]
+var plant_vis := {}                  # Vector2i -> [MultiMeshInstance3D]
 var was_night := false
 var fireflies: CPUParticles3D
 var sloth: Node3D
@@ -617,7 +651,7 @@ func mill_mult_at(lvl: int) -> float:
 
 
 ## Update 38: 5 Stufen pro Zone fuer Werkzeug, Rucksack, Muehle und Magnet
-const UP_PER_ZONE := 5
+const UP_PER_ZONE := 3  # Update 49: 25 Zonen x 3 = gleich viele Stufen wie frueher 15 x 5
 
 
 func up_cap() -> int:
@@ -869,6 +903,13 @@ func _build_world() -> void:
 	gmat.set_shader_parameter("fab", Vector2(FAB_POS.x, FAB_POS.z))
 	gmat.set_shader_parameter("hain", Vector2(HAIN_POS.x, HAIN_POS.z))
 	gmat.set_shader_parameter("camp_r", ZR[0] - 3.0)
+	gmat.set_shader_parameter("zr", PackedFloat32Array(ZR))
+	var tints := PackedVector3Array()
+	for z in MAX_ZONE + 2:
+		var lc: Color = ZONES[clampi(z, 1, MAX_ZONE)].leaf
+		lc = Color(0.4, 0.7, 0.3).lerp(lc, 0.5)
+		tints.append(Vector3(lc.r / 0.4, lc.g / 0.7, lc.b / 0.3))  # 1 = normales Gras
+	gmat.set_shader_parameter("ztint", tints)
 	gmi.material_override = gmat
 	ground.add_child(gmi)
 	add_child(ground)
@@ -916,21 +957,26 @@ func zone_at(p: Vector3) -> int:
 	return MAX_ZONE
 
 
+## Update 49: 25 statt 15 Zonen, gleicher Weg bis zum Ende: Zone 25 ist so viel wert wie frueher Zone 15
+func zq(z: int) -> float:
+	return 1.0 + (maxi(z, 1) - 1) * 14.0 / 24.0
+
+
 func zone_value(z: int) -> float:
-	return 6.0 * pow(3.5, maxi(z, 1) - 1)
+	return 6.0 * pow(3.5, zq(z) - 1.0)
 
 
 func zone_price(z: int) -> float:
-	return 8000.0 * pow(10.0, z - 2) * pow(0.9, tal("zone"))  # v29 + Update 35 (Adrian: "zu leicht in neue Zonen"): jede Zone ~2,5x mehr Staemme als die davor
+	return 8000.0 * pow(10.0, zq(z) - 2.0) * pow(0.9, tal("zone"))  # v29 + Update 35 (Adrian: "zu leicht in neue Zonen"): jede Zone ~2,5x mehr Staemme als die davor
 
 
 func zone_hp(z: int) -> float:
-	return 120.0 if z <= 1 else 90.0 * pow(3.0, z - 1)  # v15 dreimal zaeher, v17 Zone 1 noch etwas zaeher
+	return 120.0 if z <= 1 else 90.0 * pow(3.0, zq(z) - 1.0)  # v15 dreimal zaeher, v17 Zone 1 noch etwas zaeher
 
 
 ## Hartholz: ab Zone 3 braucht man eine bestimmte Werkzeug-Klasse, sonst nur 20 % Schaden
 func zone_req_tier(z: int) -> int:
-	return clampi(maxi(z, 1) - 2, 0, TOOL_TIERS.size() - 1)  # Update 39: 15 Stufen
+	return clampi(roundi(zq(z)) - 2, 0, TOOL_TIERS.size() - 1)  # Update 39: 15 Stufen
 
 
 func hard_mult(z: int) -> float:
@@ -946,11 +992,55 @@ func _polar(z: int, a: float, f: float) -> Vector3:
 	return CENTER + Vector3(cos(a) * r, 0, sin(a) * r)
 
 
+var _truck_cache := {}
+
+
 func _truck_spots(z: int) -> Array:
+	if _truck_cache.has(z):
+		return _truck_cache[z]
 	var pts := []
-	for k in 4:
-		pts.append(_polar(z, z * 0.37 + k * PI / 2.0, 0.3))
+	var n := maxi(4, int(TAU * float(ZR[z - 1]) / 420.0))  # Update 49: grosse Ringe bekommen mehr Laster
+	for k in n:
+		var p := _polar(z, z * 0.37 + k * TAU / n, 0.3)
+		for t in TRAILS:  # nicht mitten auf einen Pfad
+			var ta := trail_angle(t, _dist_c(p))
+			if absf(wrapf(z * 0.37 + k * TAU / n - ta, -PI, PI)) * _dist_c(p) < 12.0:
+				p = _polar(z, z * 0.37 + k * TAU / n + 18.0 / _dist_c(p), 0.3)
+		pts.append(p)
+	_truck_cache[z] = pts
 	return pts
+
+
+## Update 49: Open-World-Gefuehl: grosse Wiesen ohne Baeume (nach aussen mehr) und Trampelpfade vom Camp bis zum Rand
+const TRAILS := 7
+var meadow_noise: FastNoiseLite
+
+
+func _meadow(p: Vector3) -> bool:
+	if meadow_noise == null:
+		meadow_noise = FastNoiseLite.new()
+		meadow_noise.seed = 49
+		meadow_noise.frequency = 0.0065
+	var d := _dist_c(p)
+	if d < ZR[2]:
+		return false
+	var thr := 0.42 - 0.16 * clampf((d - ZR[2]) / (ZR[MAX_ZONE] - ZR[2]), 0.0, 1.0)
+	return meadow_noise.get_noise_2d(p.x, p.z) > thr
+
+
+func trail_angle(k: int, r: float) -> float:
+	return k * TAU / TRAILS + 0.3 + 0.22 * sin(r / 150.0 + k * 1.7) * minf(1.0, r / 250.0)
+
+
+func _on_trail(p: Vector3, w: float) -> bool:
+	var r := _dist_c(p)
+	if r < ZR[0]:
+		return false
+	var a := atan2(p.z - CENTER.z, p.x - CENTER.x)
+	for k in TRAILS:
+		if absf(wrapf(a - trail_angle(k, r), -PI, PI)) * r < w:
+			return true
+	return false
 
 
 func in_hain(p: Vector3) -> bool:
@@ -996,8 +1086,9 @@ func _rebuild_zone_stuff(uz: int) -> void:
 	add_child(wall_holder)
 	if uz < MAX_ZONE:
 		_build_wall(ZR[uz], Color(0.2, 0.5, 0.15).lerp(ZONES[uz + 1].leaf, 0.4), wall_holder)
-		for k in 8:
-			var a := k * TAU / 8.0 + 0.2
+		var nl := maxi(8, int(TAU * float(ZR[uz]) / 140.0))  # Update 49: grosse Ringe brauchen mehr Schilder
+		for k in nl:
+			var a := k * TAU / nl + 0.2
 			var r: float = ZR[uz] - 1.6
 			_label("ZONE %d: %s\nGESPERRT   [E] Weg freischlagen" % [uz + 1, ZONES[uz + 1].name.to_upper()],
 				CENTER + Vector3(cos(a) * r, 7, sin(a) * r), wall_holder, 90)
@@ -1137,6 +1228,7 @@ func _tree_mat(tex: String, scale: float) -> StandardMaterial3D:
 
 
 func _build_trees() -> void:
+	var t_start := Time.get_ticks_msec()
 	trunk_mesh = glb_mesh("res://models/baeume.glb", "Trunk")  # Blender: art/baeume.py
 	ball_mesh = glb_mesh("res://models/baeume.glb", "Ball")
 	cone_mesh = glb_mesh("res://models/baeume.glb", "Cone")
@@ -1171,7 +1263,7 @@ func _build_trees() -> void:
 				var p := CENTER + Vector3(cos(a) * rr, 0, sin(a) * rr)
 				p += Vector3(rng.randf_range(-jit, jit), 0, rng.randf_range(-jit, jit))
 				var roll := rng.randf()
-				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _blocked(p, z):
+				if roll < 0.06 or gaps.get_noise_2d(p.x, p.z) > 0.5 or _meadow(p) or _on_trail(p, 2.4) or _blocked(p, z):
 					continue
 				var s := 0 if roll < 0.58 else (1 if roll < 0.88 else 2)
 				_add_tree(p, z, s, rng.randf() * TAU)
@@ -1186,7 +1278,7 @@ func _build_trees() -> void:
 		x += 2.6
 	trees_base = t_pos.size()
 	_insel_trees(rng)
-	print("Baeume: ", t_pos.size())
+	print("Baeume: ", t_pos.size(), "  ms: ", Time.get_ticks_msec() - t_start)
 
 
 func _add_tree(p: Vector3, z: int, s: int, rot: float) -> void:
@@ -1213,7 +1305,7 @@ func tree_r(i: int) -> float:
 
 
 func _vis_z(i: int) -> int:  # Update 43: Insel-Baeume: Pilze klein, Steinholz mittel, Tannen unter dem Berggipfel
-	return [5, 8, 6][t_zone[i] - MAX_ZONE - 1] if t_zone[i] > MAX_ZONE else t_zone[i]
+	return [7, 12, 9][t_zone[i] - MAX_ZONE - 1] if t_zone[i] > MAX_ZONE else t_zone[i]
 
 
 func tree_h(i: int) -> float:
@@ -1266,13 +1358,16 @@ func _tree_colors(i: int) -> Array:
 	var leaf: Color = Color(1.0, 0.82, 0.3) if t_zone[i] == 0 else zd.leaf
 	leaf = leaf.lightened(hsh * 0.16).darkened((1.0 - hsh) * 0.12)
 	leaf.h = fmod(leaf.h + (hsh - 0.5) * 0.06 + 1.0, 1.0)
+	if t_zone[i] == 24:  # Regenbogen-Wald: jede Krone eine andere Farbe
+		leaf = Color.from_hsv(hsh, 0.55, 0.95)
 	var bark: Color = zd.bark.darkened(hsh * 0.2)
 	return [bark, leaf]
 
 
 ## Setzt die drei Teile (Stamm, Kugel-Krone, Kegel-Krone) eines Baums im MultiMesh
 ## v21: Rindenart je Zone (0 Furchen, 1 Bambus, 2 Schuppen, 3 Flecken, 4 knorrig, 5 Kristall, 6 Birke, 7 Glut)
-const BARK_KIND := [0, 1, 2, 3, 0, 3, 0, 4, 2, 3, 2, 7, 5, 6, 2, 4, 3, 4, 2]
+const BARK_KIND := [0, 1, 2, 3, 3, 3, 0, 3, 0, 0, 4, 4, 2, 3, 0, 2, 7, 4, 5, 6, 6, 6, 2, 5, 3, 4, 3, 4, 2]
+const WET_ZONES := [3, 7, 10, 11, 13]  # Moos und Naesse auf der Rinde
 var bark_shader: ShaderMaterial
 
 
@@ -1306,7 +1401,7 @@ func _tree_xf(i: int, mms: Array, j: int) -> void:
 	mms[0].set_instance_color(j, cols[0])
 	var z := maxi(t_zone[i], 0)
 	var dmg := 0.0 if t_state[i] != 0 else clampf(1.0 - t_hp[i] / maxf(1.0, tree_max_hp(i)), 0.0, 1.0)
-	mms[0].set_instance_custom_data(j, Color(BARK_KIND[z] / 8.0, 1.0 if t_state[i] == 1 else 0.0, dmg, 1.0 if z in [5, 7, 9] else 0.0))
+	mms[0].set_instance_custom_data(j, Color(BARK_KIND[z] / 8.0, 1.0 if t_state[i] == 1 else 0.0, dmg, 1.0 if z in WET_ZONES else 0.0))
 	mms[1].set_instance_transform(j, xb)
 	mms[1].set_instance_color(j, cols[1])
 	mms[2].set_instance_transform(j, xc)
@@ -1384,6 +1479,45 @@ func _stream_chunks(delta: float) -> void:
 	todo.sort_custom(func(a, b): return a[0] < b[0])
 	for n in mini(todo.size(), 4):
 		_build_chunk(todo[n][1])
+	# Update 49: Pflanzen in der Naehe bauen, weit entfernte Bloecke wieder wegwerfen (riesige Karte)
+	if plant_defs.is_empty():
+		return
+	var prad := int(ceil(PLANT_R / CHUNK))
+	var ptodo := []
+	for dx in range(-prad, prad + 1):
+		for dz in range(-prad, prad + 1):
+			var k := c + Vector2i(dx, dz)
+			if plant_vis.has(k):
+				continue
+			var d := Vector2((k.x + 0.5) * CHUNK - cp.x, (k.y + 0.5) * CHUNK - cp.z).length()
+			if d < PLANT_R and _dist_c(Vector3((k.x + 0.5) * CHUNK, 0, (k.y + 0.5) * CHUNK)) < ZR[MAX_ZONE] + CHUNK:
+				ptodo.append([d, k])
+	ptodo.sort_custom(func(a, b): return a[0] < b[0])
+	for n in mini(ptodo.size(), 3):
+		_plant_chunk(ptodo[n][1])
+	_drop_far_chunks(cp)
+
+
+const PLANT_R := 130.0
+
+
+func _drop_far_chunks(cp: Vector3) -> void:
+	var far := []
+	for k in chunk_vis:
+		if Vector2((k.x + 0.5) * CHUNK - cp.x, (k.y + 0.5) * CHUNK - cp.z).length() > vis_r + CHUNK * 3.0:
+			far.append(k)
+	for k in far:
+		for mmi in chunk_vis[k][3]:
+			mmi.queue_free()
+		chunk_vis.erase(k)
+	far.clear()
+	for k in plant_vis:
+		if Vector2((k.x + 0.5) * CHUNK - cp.x, (k.y + 0.5) * CHUNK - cp.z).length() > PLANT_R + CHUNK * 2.0:
+			far.append(k)
+	for k in far:
+		for mmi in plant_vis[k]:
+			mmi.queue_free()
+		plant_vis.erase(k)
 
 
 func build_all_near(p: Vector3) -> void:
@@ -1610,7 +1744,7 @@ func special_info(id: int) -> Dictionary:
 	var s: Dictionary = specials[id]
 	var locked: bool = s.type == "mega" and unlocked_zone < MAX_ZONE
 	return {"name": s.name, "pos": s.pos, "r": s.r, "h": s.h, "hp": s.hp, "max": s.max, "alive": s.hp > 0.0,
-		"locked": locked, "msg": "Erst bis Zone 15 vorkaempfen!" if locked else "", "color": s.color}
+		"locked": locked, "msg": "Erst bis Zone %d vorkaempfen!" % MAX_ZONE if locked else "", "color": s.color}
 
 
 @rpc("authority", "call_local", "reliable")
@@ -2571,53 +2705,72 @@ func _build_plants() -> void:
 	rng.seed = 555
 	# Update 39: echte Modelle aus art/pflanzen.py; "Tint"-Teile werden pro Exemplar eingefaerbt
 	var pf := "res://models/pflanzen.glb"
-	_scatter(glb_mesh(pf, "Busch"), 22000, [Color(0.3, 0.62, 0.25), Color(0.4, 0.7, 0.28), Color(0.25, 0.5, 0.22)], Vector2(0.8, 1.7), 0.0, rng)
-	_scatter(glb_mesh(pf, "Farn"), 22000, [Color(0.4, 0.75, 0.25), Color(0.55, 0.82, 0.3)], Vector2(0.9, 1.6), 0.0, rng)
-	_scatter(glb_mesh(pf, "Blume"), 14000, [Color(1, 0.45, 0.65), Color(1, 0.9, 0.35), Color(0.72, 0.55, 1), Color(1, 1, 1), Color(1, 0.55, 0.3)], Vector2(0.9, 1.5), 0.0, rng)
-	_scatter(glb_mesh(pf, "Pilz"), 5000, [Color(0.95, 0.22, 0.2), Color(0.92, 0.6, 0.3), Color(0.75, 0.45, 0.85)], Vector2(0.8, 1.8), 0.0, rng)
-	_scatter(glb_mesh(pf, "Stein"), 3000, [Color.WHITE], Vector2(0.6, 2.0), -0.1, rng)
-	_scatter(glb_mesh(pf, "Gras"), 70000, [Color(0.45, 0.75, 0.3), Color(0.55, 0.82, 0.32), Color(0.38, 0.66, 0.26)], Vector2(0.8, 1.6), 0.0, rng, 55.0)
+	# Update 49: Pflanzen werden pro Block erst gebaut, wenn man in die Naehe kommt (riesige Karte)
+	# Dichte = so viele pro Quadratmeter wie frueher auf der kleinen Karte
+	plant_defs = [
+		[glb_mesh(pf, "Busch"), 0.0212, [Color(0.3, 0.62, 0.25), Color(0.4, 0.7, 0.28), Color(0.25, 0.5, 0.22)], Vector2(0.8, 1.7), 0.0, 85.0, 1.0],
+		[glb_mesh(pf, "Farn"), 0.0212, [Color(0.4, 0.75, 0.25), Color(0.55, 0.82, 0.3)], Vector2(0.9, 1.6), 0.0, 85.0, 1.0],
+		[glb_mesh(pf, "Blume"), 0.0135, [Color(1, 0.45, 0.65), Color(1, 0.9, 0.35), Color(0.72, 0.55, 1), Color(1, 1, 1), Color(1, 0.55, 0.3)], Vector2(0.9, 1.5), 0.0, 85.0, 4.0],
+		[glb_mesh(pf, "Pilz"), 0.0048, [Color(0.95, 0.22, 0.2), Color(0.92, 0.6, 0.3), Color(0.75, 0.45, 0.85)], Vector2(0.8, 1.8), 0.0, 85.0, 1.0],
+		[glb_mesh(pf, "Stein"), 0.0029, [Color.WHITE], Vector2(0.6, 2.0), -0.1, 85.0, 1.0],
+		[glb_mesh(pf, "Gras"), 0.0674, [Color(0.45, 0.75, 0.3), Color(0.55, 0.82, 0.32), Color(0.38, 0.66, 0.26)], Vector2(0.8, 1.6), 0.0, 55.0, 2.0],
+	]
 	for m in [glb_mesh(pf, "Busch"), glb_mesh(pf, "Farn"), glb_mesh(pf, "Blume"), glb_mesh(pf, "Pilz"), glb_mesh(pf, "Gras")]:
 		for si in m.get_surface_count():
 			var sm := m.surface_get_material(si) as StandardMaterial3D
 			if sm and sm.resource_name.begins_with("Tint"):
 				sm.vertex_color_use_as_albedo = true
+	plants_root = Node3D.new()
+	add_child(plants_root)
 
 
-func _scatter(mesh: Mesh, count: int, colors: Array, scale_range: Vector2, yoff: float, rng: RandomNumberGenerator, vis := 85.0) -> void:
-	var per := {}
-	for i in count:
-		var a := rng.randf() * TAU
-		var r: float = sqrt(rng.randf_range(ZR[0] * ZR[0], ZR[MAX_ZONE] * ZR[MAX_ZONE])) - 2.0
-		var pos := CENTER + Vector3(cos(a) * r, 0, sin(a) * r)
-		var sc := rng.randf_range(scale_range.x, scale_range.y)
-		if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0):
+## Update 49: Pflanzen eines Blocks (immer gleich, weil der Zufall vom Block abhaengt). Auf Wiesen mehr Blumen und Gras.
+func _plant_chunk(key: Vector2i) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key) + 555
+	var mmis := []
+	var r_in: float = ZR[0] + 1.0
+	var r_out: float = ZR[MAX_ZONE] - 2.0
+	for d in plant_defs:
+		var want: float = CHUNK * CHUNK * float(d[1])
+		var xs := []
+		var cs := []
+		var tries := int(want * float(d[6])) + 1
+		for k in tries:
+			var pos := Vector3((key.x + rng.randf()) * CHUNK, 0, (key.y + rng.randf()) * CHUNK)
+			var sc := rng.randf_range(d[3].x, d[3].y)
+			var rot := rng.randf() * TAU
+			var hy := rng.randf_range(0.8, 1.2)
+			var c: Color = d[2][rng.randi() % d[2].size()].darkened(rng.randf() * 0.15)
+			var keep := rng.randf()
+			var dc := _dist_c(pos)
+			if dc < r_in or dc > r_out:
+				continue
+			# Wiese: mehr Blumen und Gras (Faktor d[6]), im Wald normal viele
+			if keep * float(d[6]) > (float(d[6]) if _meadow(pos) else 1.0):
+				continue
+			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6):
+				continue
+			xs.append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3(sc, sc * hy, sc)), pos + Vector3(0, float(d[4]) * sc, 0)))
+			cs.append(c)
+		if xs.is_empty():
 			continue
-		var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.8, 1.2), sc))
-		var c: Color = colors[rng.randi() % colors.size()]
-		var chunk := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
-		if not per.has(chunk):
-			per[chunk] = [[], []]
-		per[chunk][0].append(Transform3D(b, pos + Vector3(0, yoff * sc, 0)))
-		per[chunk][1].append(c.darkened(rng.randf() * 0.15))
-	for chunk in per:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = mesh
-		mm.instance_count = per[chunk][0].size()
-		for i in mm.instance_count:
-			mm.set_instance_transform(i, per[chunk][0][i])
-			mm.set_instance_color(i, per[chunk][1][i])
+		mm.mesh = d[0]
+		mm.instance_count = xs.size()
+		for i in xs.size():
+			mm.set_instance_transform(i, xs[i])
+			mm.set_instance_color(i, cs[i])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.visibility_range_end = vis
+		mmi.visibility_range_end = d[5]
 		mmi.visibility_range_end_margin = 10.0
-		if plants_root == null:
-			plants_root = Node3D.new()
-			add_child(plants_root)
 		plants_root.add_child(mmi)
+		mmis.append(mmi)
+	plant_vis[key] = mmis
 
 
 func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
@@ -3753,8 +3906,8 @@ Auftrag geschafft = Extra-Bonus + goldene Frucht!" % [int(ship.want), ZONES[int(
 				var nz := unlocked_zone + 1
 				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s, %s Geld pro Stamm (jetzt %s). Dickere Baeume!" % [ZONES[nz].wood, fmt(zone_value(nz)), fmt(zone_value(unlocked_zone))], zone_price(nz), "zone")
 		"hain":
-			if unlocked_zone < 3:
-				_lbl(overlay_body, 17).text = "Den Ewigen Hain kann man ab Zone 3 freischalten."
+			if unlocked_zone < 4:
+				_lbl(overlay_body, 17).text = "Den Ewigen Hain kann man ab Zone 4 freischalten."
 			else:
 				_shop_row("Ewigen Hain freischalten", "Bambus, der nach 40 Sekunden nachwaechst. Holz ist 60%% so viel wert wie in deiner besten Zone.", HAIN_PRICE, "hain")
 
@@ -5208,7 +5361,7 @@ func req_buy(kind: String) -> void:
 			price = papagei_price()
 			what = "Papagei Paco Stufe %d" % (papagei_lvl() + 1)
 		"hain":
-			if hain_open or unlocked_zone < 3:
+			if hain_open or unlocked_zone < 4:
 				return
 			price = HAIN_PRICE
 			what = "den Ewigen Hain"
@@ -5704,7 +5857,7 @@ func save_game() -> void:
 	for i in t_pos.size():
 		if t_state[i] == 1 and t_zone[i] != 0 and t_zone[i] <= MAX_ZONE:
 			felled.append(i)
-	var data := {"version": 4, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
+	var data := {"version": 4, "map": 2, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
 		"zone": unlocked_zone, "magnet": magnet_level, "hain": hain_open, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
 		"helpers": helpers, "time": Time.get_unix_time_from_system(), "trees": t_pos.size(),
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
@@ -5729,8 +5882,12 @@ func load_game() -> void:
 		notify_local("Spielstand war beschaedigt, starte neu.")
 		return
 	var hl = data.get("helpers", [])
+	var old_map := int(data.get("map", 1)) < 2  # Update 49: Spielstand von der kleinen Karte mit 15 Zonen
+	var zone_in := int(data.get("zone", 1))
+	if old_map:
+		zone_in = OLD_ZONE[clampi(zone_in, 1, OLD_ZONE.size() - 1)]
 	sync_team([float(data.get("money", 0)), int(data.get("tool", 0)), int(data.get("bag", 0)), int(data.get("mill", 0)),
-		int(data.get("zone", 1)), int(data.get("magnet", 0)), bool(data.get("won", false)), _old_weapon(data), 0.0,
+		zone_in, int(data.get("magnet", 0)), bool(data.get("won", false)), _old_weapon(data), 0.0,
 		hl if typeof(hl) == TYPE_ARRAY else [], bool(data.get("hain", false)), int(data.get("wood", 0)), int(data.get("base", 1)),
 		data.get("trophies", []) if typeof(data.get("trophies")) == TYPE_ARRAY else [], int(data.get("blades", 0)),
 		data.get("talents", {}) if typeof(data.get("talents")) == TYPE_DICTIONARY else {}, int(data.get("season", 1)), float(data.get("season_earned", 0.0))], "Spielstand geladen.")
@@ -5740,6 +5897,8 @@ func load_game() -> void:
 		for k in data.prog:  # v19-Fix: auch Level, Upgrades, Lieblingsaxt usw. laden (vorher gingen sie verloren)
 			if not prog.has(k) or typeof(data.prog[k]) == typeof(prog[k]):
 				prog[k] = data.prog[k]
+	if old_map:
+		_migrate_zones_49()
 	if typeof(data.get("stations")) == TYPE_DICTIONARY:
 		sync_stations(data.stations)
 	if typeof(data.get("pieces")) == TYPE_ARRAY:
@@ -5765,6 +5924,31 @@ func load_game() -> void:
 		stats = data.stats
 	if typeof(data.get("inv")) == TYPE_DICTIONARY:
 		Engine.set_meta("saved_inv", data.inv)
+
+
+## Update 49: alte Zonen-Nummern (1..15, Inseln 16..18) im Sammelbuch, in der Meisterschaft und bei Auftraegen umrechnen
+func _new_zone(z: int) -> int:
+	if z >= 1 and z < OLD_ZONE.size():
+		return OLD_ZONE[z]
+	return MAX_ZONE + (z - 15) if z > 15 else z
+
+
+func _migrate_zones_49() -> void:
+	var book: Dictionary = prog.get("book", {})
+	var nb := {}
+	for k in book:
+		var ks := str(k)
+		nb["holz_%d" % _new_zone(int(ks.substr(5))) if ks.begins_with("holz_") else ks] = book[k]
+	prog.book = nb
+	var mast: Dictionary = prog.get("mast", {})
+	var nm := {}
+	for k in mast:
+		nm[str(_new_zone(int(str(k))))] = mast[k]
+	prog.mast = nm
+	for a in prog.get("auf", []):
+		if typeof(a) == TYPE_DICTIONARY and a.has("z"):
+			a.z = _new_zone(int(a.z))
+	notify_local("Die Karte ist jetzt riesig: 25 Zonen! Dein Fortschritt wurde umgerechnet, die Baeume sind nachgewachsen.")
 
 
 ## Gespeichertes Inventar geht an den Spieler mit demselben Namen zurueck
@@ -6482,7 +6666,7 @@ func teleport_to(p: Vector3) -> void:
 const FAB_POS := Vector3(52, 0, 270)
 const FAB_HALF := 13.0
 const FAB_PRICE := 15000.0
-const FAB_ZONE := 3
+const FAB_ZONE := 4
 const MACHINES := [
 	{"key": "saege", "name": "Bandsaege", "desc": "1 Stamm -> 2 Bretter + Saegespaene", "rate": 1.0, "price": 4000.0},
 	{"key": "recycler", "name": "Recycler", "desc": "3 Saegespaene -> 1 Pellet (Ofen-Brennstoff)", "rate": 1.2, "price": 3000.0},
@@ -7129,7 +7313,7 @@ func _animate_ship(delta: float) -> void:
 
 # ---------------------------------------------------------------- Version 9: Prestige (Neue Saison) + Talentbaum
 
-const PRESTIGE_ZONE := 5
+const PRESTIGE_ZONE := 7
 const TALENTS := {
 	"axt": {"name": "Scharfe Klinge", "desc": "+20 % Schaden", "max": 20},
 	"helfer": {"name": "Fleissige Helfer", "desc": "+25 % Helfer-Geld", "max": 20},
@@ -7967,7 +8151,7 @@ func _selftest() -> void:
 		# Version 9: Prestige
 		var wood_before := wood_store
 		season_earned = 5e6
-		unlocked_zone = 5
+		unlocked_zone = PRESTIGE_ZONE
 		req_prestige()
 		var standing := 0
 		for st in t_state:
@@ -8091,7 +8275,7 @@ func _selftest() -> void:
 			req_chop(ix43, false)
 			if t_hp[ix43] >= ihp0 or tree_value(ix43) <= 0.0 or _tz_locked(ix43):
 				fails.append("inselhacken %s %s" % [fmt(ihp0), fmt(t_hp[ix43])])
-		unlocked_zone = maxi(unlocked_zone, 4)  # Update 44: Erzader abbauen gibt Erz
+		unlocked_zone = maxi(unlocked_zone, int(ETAGEN[0].zone))  # Update 44: Erzader abbauen gibt Erz
 		var drops_before := drops.size()
 		me.position = ore_pos[0] + Vector3(2.0, 0.5, 0)
 		ore_hp[0] = 1.0
@@ -8236,6 +8420,14 @@ func _shot() -> void:
 		local_player.position = _polar(zarg, -PI / 2, 0.0) + Vector3(0, 1, 6)
 		local_player.pitch = 0.12
 		local_player.yaw = 0.0
+	for ar in args:  # Update 49: Kontrollbild an beliebiger Stelle: --u49at=x,z,yaw,pitch,hoehe
+		if ar.begins_with("--u49at=") and local_player:
+			var v := ar.substr(8).split_floats(",")
+			sync_team([0.0, 0, 0, 0, MAX_ZONE, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+			local_player.position = Vector3(v[0], v[4], v[1])
+			local_player.yaw = v[2]
+			local_player.pitch = v[3]
+			build_all_near(local_player.position)
 	if "--boss" in args and local_player:
 		var bp := CENTER + Vector3(0, 0, -55)
 		var id := _spawn_random_special("boss", bp)
@@ -11293,7 +11485,8 @@ const TUT := [
 	["Geld!  In der Schmiede gibt es eine bessere Axt.  Geh hin und drück [E].", "schmiede", "tool"],
 	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
 	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab].", "", "inv"],
-	["Du bist bereit!  Ganz im Norden, hinter Zone 15, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
+	["Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
+	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
 ]
 var tut_flags := {}
 var tut_ui: Control
@@ -12368,11 +12561,11 @@ func _build_bar_tick() -> void:
 
 
 # ---------------------------------------------------------------- v22: Die geheime Huette
-# Versteckt im Teak-Tal (Zone 4). Tabak + Gras unter lila Lampen anbauen, am Drehtisch selbst drehen (roll.gd),
+# Versteckt im Teak-Tal (Zone 6). Tabak + Gras unter lila Lampen anbauen, am Drehtisch selbst drehen (roll.gd),
 # rauchen gibt lange Boosts und lustige Bildschirm-Effekte (shaders/rausch.gdshader).
-const GEHEIM_POS := Vector3(-97, 0, 351)
+const GEHEIM_POS := Vector3(-192, 0, 430)
 const GEHEIM_ROT := -0.876  # Tuer zeigt Richtung Camp
-const GEHEIM_ZONE := 4
+const GEHEIM_ZONE := 6
 const POT_MAX := 6
 const POT_SPOTS := [Vector3(-1.4, 1.01, 1.25), Vector3(0.4, 1.01, 1.25), Vector3(2.2, 1.01, 1.25), Vector3(-1.4, 1.01, 1.95), Vector3(0.4, 1.01, 1.95), Vector3(2.2, 1.01, 1.95)]
 const PLANT := {"tabak": {"name": "Tabak", "grow": 240.0, "yield": 3, "seed": 0.35}, "gras": {"name": "Gras", "grow": 420.0, "yield": 2, "seed": 0.5}}
@@ -12492,7 +12685,7 @@ func _geheim_tick(delta: float) -> void:
 	_rausch_tick(delta)
 
 
-## Host: Psst-Hinweis, sobald Zone 4 offen ist
+## Host: Psst-Hinweis, sobald GEHEIM_ZONE offen ist
 func _geheim_hint() -> void:
 	_send_team(0, "Psst... im Teak-Tal steht eine verdaechtige Huette mit lila Licht. Niemand weiss, was da drin waechst.")
 	req_ping.rpc(GEHEIM_POS + Vector3(0, 4, 0), "???")
@@ -13055,7 +13248,7 @@ func _rausch_tick(delta: float) -> void:
 const KAPI_MAX := 3
 const KAPI_SPEED := [1.0, 1.55, 1.85, 2.2]
 const KAPI_BAG := [0, 3, 6, 10]
-const TRANSPORT_ZONE := {"kapi": 2, "gleiter": 3, "haken": 4}
+const TRANSPORT_ZONE := {"kapi": 2, "gleiter": 4, "haken": 6}
 const TRANSPORT_NAME := {"kapi": "Reittier Kapi", "gleiter": "Blaetter-Gleiter", "haken": "Enterhaken"}
 
 
@@ -13175,9 +13368,9 @@ func _near_lichtung(p: Vector3, r: float) -> bool:
 
 # ---------------------------------------------------------------- v25: Faehigkeiten (spaeter im Spiel, ab Zone 6)
 const ABILITIES := {
-	"ab_wirbel": {"name": "Wirbelwind", "zone": 6, "cd": 25.0, "key": "Q", "desc": "Alle Baeume bis 5 m um dich herum bekommen 3x Schaden"},
-	"ab_abprall": {"name": "Abprall-Axt", "zone": 7, "cd": 18.0, "key": "R", "desc": "Die Axt springt von Baum zu Baum: bis zu 6 Baeume, je 2x Schaden"},
-	"ab_sog": {"name": "Holz-Sog", "zone": 8, "cd": 40.0, "key": "F", "desc": "Saugt alles Holz und alle Sachen bis 30 m in deinen Rucksack"},
+	"ab_wirbel": {"name": "Wirbelwind", "zone": 9, "cd": 25.0, "key": "Q", "desc": "Alle Baeume bis 5 m um dich herum bekommen 3x Schaden"},
+	"ab_abprall": {"name": "Abprall-Axt", "zone": 10, "cd": 18.0, "key": "R", "desc": "Die Axt springt von Baum zu Baum: bis zu 6 Baeume, je 2x Schaden"},
+	"ab_sog": {"name": "Holz-Sog", "zone": 12, "cd": 40.0, "key": "F", "desc": "Saugt alles Holz und alle Sachen bis 30 m in deinen Rucksack"},
 }
 var ab_cd := {}        # lokal: Faehigkeit -> Ende der Abklingzeit (msec)
 var ab_srv_cd := {}    # Host: "peer:faehigkeit" -> Ende (msec)
@@ -13494,9 +13687,9 @@ const ERFOLGE := [
 	["baum1k", "Kahlschlag", "1.000 Baeume gefaellt."],
 	["baum10k", "Waldfresser", "10.000 Baeume gefaellt."],
 	["boss1", "Riesentoeter", "Einen Bossbaum gefaellt."],
-	["zone3", "Weiter rein", "Zone 3 freigeschaltet."],
-	["zone6", "Tief im Dschungel", "Zone 6 freigeschaltet."],
-	["zone10", "Wo noch keiner war", "Zone 10 freigeschaltet."],
+	["zone3", "Weiter rein", "Zone 4 freigeschaltet."],
+	["zone6", "Tief im Dschungel", "Zone 9 freigeschaltet."],
+	["zone10", "Wo noch keiner war", "Zone 15 freigeschaltet."],
 	["mio", "Millionaer", "1 Mio Geld verdient."],
 	["mrd", "Milliardaer", "1 Mrd Geld verdient."],
 	["blatt", "Neuanfang", "Erstes goldenes Saegeblatt (Prestige)."],
@@ -13531,7 +13724,7 @@ func _erf_tick(delta: float) -> void:
 		hs += int(h)
 	var earned := float(prog.get("earned", 0.0))
 	var ok := {"baum1": tb >= 1, "baum100": tb >= 100, "baum1k": tb >= 1000, "baum10k": tb >= 10000, "boss1": bo >= 1,
-		"zone3": unlocked_zone >= 3, "zone6": unlocked_zone >= 6, "zone10": unlocked_zone >= 10, "mio": earned >= 1e6, "mrd": earned >= 1e9,
+		"zone3": unlocked_zone >= 4, "zone6": unlocked_zone >= 9, "zone10": unlocked_zone >= 15, "mio": earned >= 1e6, "mrd": earned >= 1e9,
 		"blatt": blades >= 1, "buch10": prog.get("book", {}).size() >= 10, "licht5": prog.get("licht", []).size() >= 5,
 		"seiten": prog.get("buch", []).size() >= TAGEBUCH.size(), "helfer20": hs >= 20, "basis3": base_level >= 3,
 		"team": players_node.get_child_count() >= 2, "kapi": kapi_lvl() >= 1}
@@ -13597,7 +13790,7 @@ func _draw_compass() -> void:
 	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < 1800.0:
 		marks.append([mine_door(), "Mine", Color(0.85, 0.7, 0.5)])
 	if inseln_open() and me.x < 1800.0:
-		marks.append([FLOSS_POS if me.z > -330.0 else INSELN[0].pos, "Inseln", Color(0.4, 0.85, 1.0)])
+		marks.append([FLOSS_POS if me.z > -330.0 + INSEL_DZ else INSELN[0].pos, "Inseln", Color(0.4, 0.85, 1.0)])
 	for p in players_node.get_children():
 		if p != local_player:
 			marks.append([p.global_position, p.player_name, Color(0.5, 0.8, 1)])
@@ -13621,7 +13814,9 @@ func _fill_weltkarte() -> void:
 	mv.draw.connect(func(): _draw_map(mv))
 	overlay_body.add_child(mv)
 	var l := _lbl(overlay_body, 15, Color(0.85, 0.8, 0.65))
-	l.text = "Gelb = Camp   Rot = Mega-Baum   Lila = Tempel   Gruen = gefundene Lichtung   Blau = Mitspieler   Weisser Pfeil = du"
+	l.text = "Gelb = Camp   Rot = Mega-Baum   Lila = Tempel   Orange = Vulkan   Gold = Affen-Koenig   Grau = Mine   Braun = Pfade   Gruen = Lichtung   Blau = Mitspieler   Pfeil = du"
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(780, 0)
 
 
 func _draw_map(mv: Control) -> void:
@@ -13635,11 +13830,24 @@ func _draw_map(mv: Control) -> void:
 		mv.draw_arc(c, float(ZR[i]) * s, 0, TAU, 96, Color(0, 0, 0, 0.35), 1.5)
 	mv.draw_circle(c, float(ZR[0]) * s, Color(0.55, 0.42, 0.25))
 	for i in range(1, MAX_ZONE + 1):
+		if (float(ZR[i]) - float(ZR[i - 1])) * s < 9.0 and i % 2 == 0 and i != unlocked_zone:
+			continue  # Update 49: innen sind die Ringe schmal, nicht jede Zahl passt hin
 		var y := c.y - (float(ZR[i - 1]) + float(ZR[i])) * 0.5 * s
 		var t := str(i)
 		var tw := font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		mv.draw_string(font_bold, Vector2(c.x - tw * 0.5, y + 5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 1, 1, 0.85 if i <= unlocked_zone else 0.4))
 	var to_map := func(p: Vector3) -> Vector2: return c + Vector2(p.x - CENTER.x, p.z - CENTER.z) * s
+	for k in TRAILS:  # Update 49: Trampelpfade
+		var line := PackedVector2Array()
+		var r := float(ZR[0])
+		while r <= float(ZR[MAX_ZONE]):
+			var a := trail_angle(k, r)
+			line.append(c + Vector2(cos(a), sin(a)) * r * s)
+			r += 25.0
+		mv.draw_polyline(line, Color(0.75, 0.6, 0.38, 0.8), 2.0)
+	for lm in [[VULKAN_POS, Color(1, 0.45, 0.15), VULKAN_ZONE], [KOENIG_POS, Color(1, 0.85, 0.2), 1], [MINE_POS, Color(0.6, 0.6, 0.65), ETAGEN[0].zone]]:
+		if unlocked_zone >= int(lm[2]) - 1:
+			mv.draw_rect(Rect2(to_map.call(lm[0]) - Vector2(5, 5), Vector2(10, 10)), lm[1])
 	for t in TEMPLES:
 		var q: Vector2 = to_map.call(t)
 		mv.draw_rect(Rect2(q - Vector2(5, 5), Vector2(10, 10)), Color(0.7, 0.4, 0.95))
@@ -15032,10 +15240,10 @@ const RUNES := {
 	"schatz": {"name": "Schatz-Rune", "desc": "%d.%d %% Chance: Juwel oder Harz im Baum", "per": 12, "color": Color(0.85, 0.45, 1.0)},
 }
 const RUNE_MAX := 3
-const RUNE_ZONE := 3
+const RUNE_ZONE := 4
 const RUNE_HARZ := [2, 5, 10]
 const RUNE_JUWEL := [0, 1, 3]
-const THROW_ZONE := 4
+const THROW_ZONE := 6
 const THROW_CD := 6.0
 const THROW_RANGE := 24.0
 const THROW_MULT := 2.0
@@ -15307,8 +15515,8 @@ func throw_fx(peer: int, target: Vector3, out: Vector3) -> void:
 # Riesiger Vulkan in Zone 6 als Landmarke (von ueberall zu sehen, Rauchfahne). Ausbruch = gluehende Steine,
 # die zu Obsidian abkuehlen (nichts brennt, niemand wird verletzt). Erdbeben: Baeume in der Naehe werden locker.
 
-const VULKAN_POS := Vector3(-139, 0, 79)
-const VULKAN_ZONE := 6
+const VULKAN_POS := Vector3(-232, 0, -49)
+const VULKAN_ZONE := 9
 const VULKAN_SCALE := 1.6
 const VULKAN_R := 31.0 * VULKAN_SCALE
 const VULKAN_TOP := 41.0 * VULKAN_SCALE
@@ -15489,7 +15697,7 @@ func _cap_levels() -> void:
 # Affen-Koenig auf seinem Thron in Zone 3: Tribut macht ihn gnaedig (Affen klauen weniger, Geschenke),
 # ohne Tribut klauen sie oefter. Dazu Tauschhandel. Wald-Ent: wandernder Riesenbaum-Boss, stampft, tut nie weh.
 
-const KOENIG_POS := Vector3(110, 0, 330)
+const KOENIG_POS := Vector3(145, 0, 349)
 const KOENIG_S := 2.0
 const KG_MAX := 5
 const KG_DECAY := 1800.0          # alle 30 Minuten ohne Tribut wird er eine Stufe muerrischer
@@ -15502,7 +15710,7 @@ const KG_TRADES := [
 	{"give": "kokos", "n": 5, "get": "juwel", "m": 1, "gunst": 3},
 	{"give": "fisch", "n": 3, "get": "gold", "m": 1, "gunst": 4},
 ]
-const ENT_ZONE := 4
+const ENT_ZONE := 6
 const ENT_S := 1.7
 const ENT_STOMP_MS := 8000
 const ENT_STEP_T := 0.5
@@ -15639,7 +15847,7 @@ func req_tribut(kind: String) -> void:
 
 
 func kg_gold_price() -> float:
-	return zone_value(maxi(unlocked_zone, 3)) * 60.0 * (1.0 + kg_gunst())
+	return zone_value(maxi(unlocked_zone, 4)) * 60.0 * (1.0 + kg_gunst())
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -16637,21 +16845,22 @@ func _spawn_rainbow() -> void:
 
 const INSEL_MULT := 2.0
 const INSEL_REGROW := 90.0
+const INSEL_DZ := -912  # Update 49: Inseln liegen mit der groesseren Karte weiter im Norden
 const INSEL_ITEM_CHANCE := 0.08
 const INSELN := [  # Index 0 = Dorf; Index k = t_zone MAX_ZONE + k
-	{"name": "Dschungel-Dorf", "pos": Vector3(0, 0, -410), "r": 26.0, "item": "", "col": Color(0.42, 0.66, 0.28), "tex": "halme"},
-	{"name": "Riesenpilz-Wald", "pos": Vector3(-84, 0, -456), "r": 32.0, "item": "sporen", "col": Color(0.45, 0.6, 0.34), "tex": "halme"},
-	{"name": "Versteinerter Wald", "pos": Vector3(0, 0, -500), "r": 32.0, "item": "fossil", "col": Color(0.6, 0.6, 0.5), "tex": "halme"},
-	{"name": "Schnee-Berg", "pos": Vector3(98, 0, -466), "r": 46.0, "item": "eiskristall", "col": Color(0.93, 0.96, 1.0), "tex": ""},
+	{"name": "Dschungel-Dorf", "pos": Vector3(0, 0, -1322), "r": 26.0, "item": "", "col": Color(0.42, 0.66, 0.28), "tex": "halme"},
+	{"name": "Riesenpilz-Wald", "pos": Vector3(-84, 0, -1368), "r": 32.0, "item": "sporen", "col": Color(0.45, 0.6, 0.34), "tex": "halme"},
+	{"name": "Versteinerter Wald", "pos": Vector3(0, 0, -1412), "r": 32.0, "item": "fossil", "col": Color(0.6, 0.6, 0.5), "tex": "halme"},
+	{"name": "Schnee-Berg", "pos": Vector3(98, 0, -1378), "r": 46.0, "item": "eiskristall", "col": Color(0.93, 0.96, 1.0), "tex": ""},
 ]
 const INSEL_ITEM_MESH := {"sporen": "Sporen", "fossil": "FossilItem", "eiskristall": "Eiskristall"}
-const FLOSS_POS := Vector3(16, 0, -296)        # Floss-Rampe im Camp-Gebiet, gleich beim Mega-Baum
-const SEA_A := Vector3(10, -0.05, -350)        # hier legt das Floss hinter der Mauer ab
-const DOCK_END := Vector3(10, 0, -375)         # Ende vom Steg am Dorf
-const TURM_POS := Vector3(-12, 0, -398)
+const FLOSS_POS := Vector3(16, 0, -1208)        # Floss-Rampe im Camp-Gebiet, gleich beim Mega-Baum
+const SEA_A := Vector3(10, -0.05, -1262)        # hier legt das Floss hinter der Mauer ab
+const DOCK_END := Vector3(10, 0, -1287)         # Ende vom Steg am Dorf
+const TURM_POS := Vector3(-12, 0, -1310)
 const BERG_SCALE := 1.6
 const BERG_TOP := 13.4 * BERG_SCALE
-const SEIL_TAL := Vector3(10, 0, -402)         # Seilbahn-Station im Dorf
+const SEIL_TAL := Vector3(10, 0, -1314)         # Seilbahn-Station im Dorf
 const MEGA_PHASE_BONUS := 300000.0
 var trees_base := 0
 var insel_water: MeshInstance3D
@@ -16752,7 +16961,7 @@ func _build_inseln() -> void:
 	pm.subdivide_width = 70
 	pm.subdivide_depth = 42
 	insel_water.mesh = pm
-	insel_water.position = Vector3(0, -0.45, -470)
+	insel_water.position = Vector3(0, -0.45, -470 + INSEL_DZ)
 	var sh := Shader.new()
 	sh.code = WATER_SHADER
 	var wm := ShaderMaterial.new()
@@ -16760,7 +16969,7 @@ func _build_inseln() -> void:
 	insel_water.material_override = wm
 	insel_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(insel_water)
-	_solid_box(Vector3(560, 2, 340), Transform3D(Basis(), Vector3(0, -9, -470)))
+	_solid_box(Vector3(560, 2, 340), Transform3D(Basis(), Vector3(0, -9, -470 + INSEL_DZ)))
 	# Floss-Rampe am Mega-Baum
 	var fr := _insel_part("Floss", FLOSS_POS + Vector3(0, 0.25, 0), 0.0)
 	for k in 3:
@@ -17086,17 +17295,17 @@ func _clear_ids(pos: Vector3, r: float) -> PackedInt32Array:
 
 # ---------------------------------------------------------------- Update 44: Minen & Zwergen-Hoehlen
 # Mineneingang in Zone 4 (Foerderkorb). Drei Etagen tief unten (weit weg auf der Karte, unter einer Felskuppel):
-# 1 Kupfer-Stollen (Zone 4), 2 Zwergen-Hallen mit alter Zwergen-Schmiede (Zone 7), 3 Lava- und Kristallhoehle (Zone 10).
+# 1 Kupfer-Stollen (Zone 6), 2 Zwergen-Hallen mit alter Zwergen-Schmiede (Zone 10), 3 Lava- und Kristallhoehle (Zone 15).
 # Erzadern mit der Axt abbauen (wachsen nach). Erze -> Zwergen-Schmiede: Wetzstein (+Axt-Schaden), Erz-Klinge
 # (+Waffen-Schaden), Zwergen-Ruestung (Baeume quetschen kaum), Grubenhelm (Licht + mehr Erz). Fledermaeuse sind nur Deko
 # und erschrecken einen. Ab und zu oeffnet sich in Etage 3 die Gruft: untote Zwerge schubsen (tun nicht weh).
 
-const MINE_POS := Vector3(-20, 0, 400)
+const MINE_POS := Vector3(-38, 0, 517)
 const CAVE_R := 26.0
 const ETAGEN := [
-	{"name": "Kupfer-Stollen", "zone": 4, "ores": ["kupfer", 12], "ores2": ["kupfer", 0], "rare": "bernstein", "light": Color(1.0, 0.72, 0.42)},
-	{"name": "Zwergen-Hallen", "zone": 7, "ores": ["eisen", 9], "ores2": ["kupfer", 4], "rare": "bernstein", "light": Color(0.75, 0.85, 1.0)},
-	{"name": "Lava- und Kristallhoehle", "zone": 10, "ores": ["gluterz", 8], "ores2": ["kristall", 5], "rare": "relikt", "light": Color(1.0, 0.5, 0.25)},
+	{"name": "Kupfer-Stollen", "zone": 6, "ores": ["kupfer", 12], "ores2": ["kupfer", 0], "rare": "bernstein", "light": Color(1.0, 0.72, 0.42)},
+	{"name": "Zwergen-Hallen", "zone": 10, "ores": ["eisen", 9], "ores2": ["kupfer", 4], "rare": "bernstein", "light": Color(0.75, 0.85, 1.0)},
+	{"name": "Lava- und Kristallhoehle", "zone": 15, "ores": ["gluterz", 8], "ores2": ["kristall", 5], "rare": "relikt", "light": Color(1.0, 0.5, 0.25)},
 ]
 const ORE_MESH := {"kupfer": "ErzKupfer", "eisen": "ErzEisen", "gluterz": "ErzGlut", "kristall": "Kristallader"}
 const MINE_ITEM_MESH := {"kupfer": "ItemKupfer", "eisen": "ItemEisen", "gluterz": "ItemGlut", "kristall": "ItemKristall", "bernstein": "ItemBernstein", "relikt": "ItemRelikt"}
