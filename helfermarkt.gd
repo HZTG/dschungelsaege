@@ -1,0 +1,293 @@
+extends Node
+## Update 77 (Adrian: "helfer huette ganz raus mach das mit dem shabti prinzip"):
+## Statt Helfer-Stufen zu kaufen stehen am Helfer-Markt drei Bewerber mit Namen, Art und Eigenschaft.
+## Neu wuerfeln kostet etwas, alle 5 Minuten kommen von selbst neue. Die Crew hat begrenzte Plaetze
+## (3, kaufbar bis 8), jeder Helfer arbeitet sichtbar und kann einen Posten bekommen oder entlassen werden.
+## Daten (Host): prog.hw = Crew [{n, xp, mood, task, tr, k, post?}], prog.crew_n Plaetze,
+## prog.bew = 3 Bewerber [{k, n, tr, gold}], prog.bew_t Zeit der letzten Bewerber, prog.crew_v Migration.
+
+var main: Node
+
+const START_PLAETZE := 3
+const PLATZ_PREIS := [0, 0, 0, 1500.0, 25000.0, 400000.0, 6000000.0, 120000000.0]  # Preis fuer Platz Nr. i+1
+const NEU_ALLE := 300.0
+const GOLD_CHANCE := 0.08
+const GOLD_XP := 27.0  # Level 3
+
+var nodes: Array = []
+var bew_key := ""
+var figs: Array = []   # [Node3D, Label3D, pos]
+var glocke := Vector3.INF
+var t := 0.0
+var acc := 0.0
+
+
+func _process(delta: float) -> void:
+	if not main.in_game:
+		return
+	t += delta
+	acc += delta
+	if acc >= 2.0:
+		acc = 0.0
+		if multiplayer.is_server():
+			fix()
+			if Time.get_unix_time_from_system() - float(main.prog.get("bew_t", 0.0)) > NEU_ALLE:
+				roll()
+				main.sync_prog.rpc(main.prog)
+	var key := str(main.prog.get("bew", [])) + str(main.station_nodes.has("huette"))
+	if key != bew_key:
+		bew_key = key
+		_bauen()
+	for i in figs.size():
+		var f: Node3D = figs[i][0]
+		f.position.y = absf(sin(t * 2.2 + i)) * 0.08
+		f.rotation.y = sin(t * 0.7 + i * 2.0) * 0.25 + float(figs[i][2])
+
+
+## Host: alte Spielstaende (Helfer-Stufen) werden zur Crew. Mehr als 8 gibt es nicht, der Rest wird erstattet.
+func fix() -> void:
+	if int(main.prog.get("crew_v", 0)) >= 1:
+		return
+	var old: Array = main._worker_kinds_alt()
+	var refund := 0.0
+	for i in main.HELPERS.size():
+		var keep := old.count(i)
+		for j in range(keep, int(main.helpers[i])):
+			refund += main.HELPERS[i].price * pow(1.22, j)
+	if not main.prog.has("hw"):
+		main.prog.hw = []
+	var hw: Array = main.prog.hw
+	main._hw_ensure(old.size())
+	hw.resize(old.size())
+	for i in old.size():
+		hw[i].k = int(old[i])
+	main.prog.crew_n = maxi(START_PLAETZE, hw.size())
+	main.prog.crew_v = 1
+	if refund > 0.0:
+		main.money += refund
+		main.notify.rpc("Die Helfer-Huette ist jetzt der Helfer-Markt! Zu viele Helfer: %s Geld zurueck." % main.fmt(refund))
+	sync_helpers()
+	if main.prog.get("bew", []).is_empty():
+		roll()
+	main._send_team(0, "")
+
+
+func plaetze() -> int:
+	return int(main.prog.get("crew_n", START_PLAETZE))
+
+
+func crew() -> Array:
+	return main.prog.get("hw", [])
+
+
+func sync_helpers() -> void:
+	var h := [0, 0, 0, 0, 0, 0, 0, 0]
+	for m in crew():
+		h[clampi(int(m.get("k", 0)), 0, 7)] += 1
+	main.helpers = h
+
+
+func top_kind() -> int:
+	return clampi(int(main.unlocked_zone) / 3, 0, main.HELPERS.size() - 1)
+
+
+func roll() -> void:
+	var out := []
+	var top := top_kind()
+	for i in 3:
+		var k := randi_range(maxi(0, top - 2), top)
+		if i == 0:
+			k = top  # einer ist immer von der besten Art
+		out.append({"k": k, "n": main.HELFER_NAMEN[randi() % main.HELFER_NAMEN.size()],
+			"tr": main.HW_TRAITS.keys()[randi() % main.HW_TRAITS.size()], "gold": randf() < GOLD_CHANCE})
+	main.prog.bew = out
+	main.prog.bew_t = Time.get_unix_time_from_system()
+
+
+func preis(c: Dictionary) -> float:
+	var k := int(c.k)
+	return main.HELPERS[k].price * pow(1.22, int(main.helpers[k])) * (1.6 if bool(c.get("gold", false)) else 1.0)
+
+
+func wuerfel_preis() -> float:
+	return maxf(30.0, main.zone_value(main.unlocked_zone) * 12.0)
+
+
+func platz_preis() -> float:
+	return PLATZ_PREIS[mini(plaetze(), PLATZ_PREIS.size() - 1)]
+
+
+## Host: Bewerber einstellen
+@rpc("any_peer", "call_local", "reliable")
+func req_hire(i: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var s: int = main._sender()
+	var bew: Array = main.prog.get("bew", [])
+	if i < 0 or i >= bew.size():
+		return
+	if crew().size() >= plaetze():
+		main._tell(s, "Die Crew ist voll (%d Plaetze). Entlass jemanden oder kauf einen Platz an der Tafel." % plaetze())
+		return
+	var c: Dictionary = bew[i]
+	var p := preis(c)
+	if main.money < p:
+		main._tell(s, "Nicht genug Geld! %s braucht %s." % [c.n, main.fmt(p)])
+		return
+	main.money -= p
+	if not main.prog.has("hw"):
+		main.prog.hw = []
+	main.prog.hw.append({"n": c.n, "xp": GOLD_XP if bool(c.get("gold", false)) else 0.0, "mood": 100.0, "task": "faellen", "tr": c.tr, "k": int(c.k)})
+	sync_helpers()
+	main.book_add("helfer%d" % int(c.k))
+	# Shabti-Prinzip: der Platz wird sofort neu besetzt
+	var top := top_kind()
+	bew[i] = {"k": randi_range(maxi(0, top - 2), top), "n": main.HELFER_NAMEN[randi() % main.HELFER_NAMEN.size()],
+		"tr": main.HW_TRAITS.keys()[randi() % main.HW_TRAITS.size()], "gold": randf() < GOLD_CHANCE}
+	main._send_team(0, "%s gehoert jetzt zur Crew!%s" % [c.n, " Ein Gold-Bewerber, schon Level 3!" if bool(c.get("gold", false)) else ""])
+	main.buy_fx.rpc("helfer%d" % int(c.k))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_wuerfeln() -> void:
+	if not multiplayer.is_server():
+		return
+	var p := wuerfel_preis()
+	if main.money < p:
+		main._tell(main._sender(), "Neu wuerfeln kostet %s." % main.fmt(p))
+		return
+	main.money -= p
+	roll()
+	main._send_team(0, "")
+	glocke_fx.rpc()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_platz() -> void:
+	if not multiplayer.is_server() or plaetze() >= main.WORKER_MAX:
+		return
+	var p := platz_preis()
+	if main.money < p:
+		main._tell(main._sender(), "Ein neuer Platz kostet %s." % main.fmt(p))
+		return
+	main.money -= p
+	main.prog.crew_n = plaetze() + 1
+	main._send_team(0, "Die Crew hat jetzt %d Plaetze!" % plaetze())
+	main.buy_fx.rpc("dorf")
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_entlassen(k: int) -> void:
+	if not multiplayer.is_server() or k < 0 or k >= crew().size():
+		return
+	var n: String = str(crew()[k].n)
+	crew().remove_at(k)
+	sync_helpers()
+	main._send_team(0, "%s verabschiedet sich und winkt. Tschuess!" % n)
+
+
+@rpc("authority", "call_local", "reliable")
+func glocke_fx() -> void:
+	main.play_sfx("klingel")
+
+
+# ---------- Welt: Stand, drei Bewerber auf Podesten, Glocke ----------
+
+func _bauen() -> void:
+	for n in nodes:
+		n.queue_free()
+	nodes.clear()
+	figs.clear()
+	glocke = Vector3.INF
+	var st: Node3D = main.station_nodes.get("huette")
+	if st == null:
+		return
+	var o: Vector3 = st.global_position
+	var vor: Vector3 = main._flat(main.SPAWN - o).normalized()  # Bewerber stehen auf der Camp-Seite
+	var seite := vor.cross(Vector3.UP)
+	var bew: Array = main.prog.get("bew", [])
+	for i in bew.size():
+		var c: Dictionary = bew[i]
+		var p: Vector3 = o + vor * 4.2 + seite * (float(i) - 1.0) * 2.3
+		var root := Node3D.new()
+		main.add_child(root)
+		root.global_position = p
+		nodes.append(root)
+		var gold := bool(c.get("gold", false))
+		main._mesh(main._cyl(0.75, 0.85, 0.22, 12), Vector3(0, 0.11, 0), Color(1.0, 0.8, 0.25) if gold else Color(0.55, 0.38, 0.22), root)
+		var f: Node3D = main._make_helper(int(c.k))
+		var fh := Node3D.new()
+		fh.position = Vector3(0, 0.22, 0)
+		root.add_child(fh)
+		fh.add_child(f)
+		var yaw := atan2(-vor.x, -vor.z)
+		var tr: Dictionary = main.HW_TRAITS.get(str(c.tr), {"name": "?", "desc": ""})
+		var lb: Label3D = main._label("%s%s\n%s\n%s\n%s" % ["★ " if gold else "", c.n, main.HELPERS[int(c.k)].name, tr.name, main.fmt(preis(c))], Vector3(0, 2.9, 0), root, 40)
+		lb.modulate = Color(1, 0.85, 0.3) if gold else Color(1, 1, 1)
+		lb.visibility_range_end = 22.0
+		figs.append([f, lb, yaw])
+		if gold:
+			var l := OmniLight3D.new()
+			l.light_color = Color(1, 0.8, 0.3)
+			l.omni_range = 3.0
+			l.light_energy = 1.2
+			l.position = Vector3(0, 1.5, 0)
+			root.add_child(l)
+	# Glocke: neue Bewerber
+	var gp: Vector3 = o + vor * 2.6 + seite * 3.6
+	var g := Node3D.new()
+	main.add_child(g)
+	g.global_position = gp
+	nodes.append(g)
+	main._mesh(main._cyl(0.05, 0.05, 1.6, 6), Vector3(0, 0.8, 0), Color(0.4, 0.26, 0.14), g)
+	main._mesh(main._cyl(0.12, 0.28, 0.32, 10), Vector3(0, 1.7, 0), Color(1.0, 0.78, 0.25), g)
+	main._label("Glocke\nneue Bewerber", Vector3(0, 2.4, 0), g, 26).visibility_range_end = 18.0
+	glocke = gp
+
+
+func target(pos: Vector3) -> Array:
+	var best := []
+	var bd := 1.9
+	for i in figs.size():
+		var fp: Vector3 = figs[i][0].global_position
+		var d := Vector2(fp.x - pos.x, fp.z - pos.z).length()
+		if d < bd:
+			bd = d
+			best = ["hmarkt", "bew", i]
+	if glocke != Vector3.INF and Vector2(glocke.x - pos.x, glocke.z - pos.z).length() < minf(bd, 1.8):
+		best = ["hmarkt", "glocke"]
+	return best
+
+
+func prompt(tg: Array) -> String:
+	if tg[1] == "glocke":
+		return "[E] Glocke laeuten: neue Bewerber (%s)" % main.fmt(wuerfel_preis())
+	var bew: Array = main.prog.get("bew", [])
+	var i := int(tg[2])
+	if i >= bew.size():
+		return ""
+	var c: Dictionary = bew[i]
+	if crew().size() >= plaetze():
+		return "%s moechte mitmachen, aber die Crew ist voll (%d/%d)" % [c.n, crew().size(), plaetze()]
+	var tr: Dictionary = main.HW_TRAITS.get(str(c.tr), {"name": "?", "desc": ""})
+	return "[E] %s einstellen (%s): %s, %s" % [c.n, main.fmt(preis(c)), tr.name, tr.desc]
+
+
+func use(tg: Array) -> void:
+	if tg[1] == "glocke":
+		req_wuerfeln.rpc_id(1)
+	else:
+		req_hire.rpc_id(1, int(tg[2]))
+	var n: Node3D = figs[int(tg[2])][0] if tg[1] == "bew" and int(tg[2]) < figs.size() else null
+	if n:
+		var tw := n.create_tween()
+		tw.tween_property(n, "scale", Vector3(1.15, 0.85, 1.15), 0.08)
+		tw.tween_property(n, "scale", Vector3.ONE, 0.18)
+
+
+## Overlay an der Tafel: Plaetze und Crew
+func fill_kopf(body: Control) -> void:
+	main._lbl(body, 18, Color(1, 0.85, 0.3)).text = "Deine Crew verdient gerade %s Geld pro Sekunde (offline nur mit dem Talent Nachtschicht)." % main.fmt(main.helper_income())
+	main._lbl(body, 17, main.INK).text = "Crew: %d von %d Plaetzen. Neue Helfer stellst du direkt vor dem Stand ein: geh zu einem Bewerber und druecke [E]. Die Glocke holt neue Bewerber, alle 5 Minuten kommen von selbst welche." % [crew().size(), plaetze()]
+	if plaetze() < main.WORKER_MAX:
+		main._shop_row("Platz Nr. %d in der Crew" % (plaetze() + 1), "Ein Helfer mehr kann mitarbeiten", platz_preis(), "crew_platz")
