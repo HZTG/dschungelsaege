@@ -299,6 +299,7 @@ var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
+var tutor: Node  # Update 108: tutorial.gd (Lumi-Tutorial ohne Textwand, Lehrling, Tipps-Buch)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -639,10 +640,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			rucksack3d.umschalten()
 		else:
 			open_overlay("" if overlay_kind == "inventar" else "inventar")
-	elif event.is_action_pressed("tut_skip") and int(cfg.tut) < TUT.size():
-		cfg.tut = TUT.size()
-		_save_settings()
-		notify_local("Tutorial übersprungen.")
+	elif event.is_action_pressed("tut_skip") and tutor and not tutor.fertig():  # Update 108
+		tutor.ueberspringen()
 	elif event.is_action_pressed("rangliste"):
 		inv_tab = 4
 		open_overlay("" if overlay_kind == "inventar" else "inventar")
@@ -1139,6 +1138,10 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
+	tutor = preload("res://tutorial.gd").new()
+	tutor.name = "Tutorial"
+	tutor.main = self
+	add_child(tutor)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1246,6 +1249,7 @@ func _build_world() -> void:
 	meinbaum.bauen()
 	regal.bauen()
 	holzhof.bauen()
+	tutor.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -4126,7 +4130,7 @@ func open_overlay(kind: String) -> void:
 		if gross:
 			overlay.visible = false
 			overlay_layer.visible = false
-	if kind == "juwel" or kind == "rucksack3d":  # Update 101/104: nur die Axt / der Rucksack vor den Augen, kein Blatt
+	if kind == "juwel" or kind == "rucksack3d" or kind == "tippbuch":  # Update 101/104/108: nur die Axt / der Rucksack vor den Augen, kein Blatt
 		overlay.visible = false
 		overlay_layer.visible = false
 	if upgf:  # Update 105: Upgrade-Orte bekommen das Fenster neben dem Ding statt des Blatts
@@ -4136,7 +4140,7 @@ func open_overlay(kind: String) -> void:
 			overlay.visible = false
 			overlay_layer.visible = false
 			upgf.oeffnen(kind, upgf.anker_fuer(kind))
-	if kind != "" and was == "" and kind != "juwel" and kind != "rucksack3d" and not (upgf and upgf.hat(kind)):  # Fenster schwingt wie ein Schild herein
+	if kind != "" and was == "" and kind != "juwel" and kind != "rucksack3d" and kind != "tippbuch" and not (upgf and upgf.hat(kind)):  # Fenster schwingt wie ein Schild herein
 		play_sfx("pop", null, -6.0, 0.8)
 		overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)  # Update 86: schiebt sich von rechts herein
 		overlay.scale = Vector2.ONE * 0.94 * menu_s()
@@ -4223,7 +4227,7 @@ func _fill_overlay() -> void:
 	_fill_overlay_inner()
 	if overlay_scroll and scroll_y > 0:
 		(func(): overlay_scroll.scroll_vertical = scroll_y).call_deferred()  # beim Auffrischen nicht nach oben springen
-	if overlay_kind == "" or overlay_kind == "juwel" or overlay_kind == "rucksack3d" or (upgf and upgf.hat(overlay_kind)):
+	if overlay_kind == "" or overlay_kind == "juwel" or overlay_kind == "rucksack3d" or overlay_kind == "tippbuch" or (upgf and upgf.hat(overlay_kind)):
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
 	overlay_title.text = parts[0].strip_edges()
@@ -4297,7 +4301,7 @@ func _fill_overlay_inner() -> void:
 	for c in overlay_body.get_children():
 		overlay_body.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
 		c.queue_free()
-	if overlay_kind == "" or overlay_kind == "juwel" or overlay_kind == "rucksack3d":
+	if overlay_kind == "" or overlay_kind == "juwel" or overlay_kind == "rucksack3d" or overlay_kind == "tippbuch":
 		return
 	if upgf and upgf.hat(overlay_kind):  # Update 105
 		upgf.fuellen()
@@ -4908,9 +4912,11 @@ func _interact_target() -> Array:
 	var pp := _flat(local_player.global_position)
 	if dorf and dorf.modus != "":
 		return ["dorf", "takt"]
-	var ts := int(cfg.get("tut", 0))
-	if lumi_near() and ts < TUT.size() and TUT[ts][2] == "wait":  # Update 75: Lumi wartet auf [E]
+	if tutor and tutor.will_e():  # Update 108: Lumi wartet auf [E] (Pause / Info-Satz)
 		return ["lumi"]
+	var tb108: Array = tutor.target(local_player.global_position) if tutor else []  # Update 108: Tipps-Buch am Pult
+	if not tb108.is_empty():
+		return tb108
 	var ht: Array = hmarkt.trage_target(local_player.global_position) if hmarkt else []  # Update 96: Helfer tragen
 	if not ht.is_empty():
 		return ht
@@ -5162,7 +5168,9 @@ func _interact_prompt() -> String:
 		"wz2":
 			return wz2.prompt(t)
 		"lumi":
-			return "[E] Weiter" if int(cfg.get("tut", 0)) < TUT.size() and TUT[int(cfg.get("tut", 0))][2] == "wait" else "[E] Mit Lumi reden"
+			return tutor.lumi_prompt() if tutor else "[E] Mit Lumi reden"  # Update 108
+		"tippbuch":
+			return tutor.prompt(t)
 		"freund":
 			return freunde.prompt(t)
 		"begegnung":
@@ -5282,6 +5290,8 @@ func _interact() -> void:
 			wz2.use(t)
 		"lumi":
 			lumi_talk()
+		"tippbuch":
+			tutor.use(t)
 		"freund":
 			freunde.use(t)
 		"begegnung":
@@ -9614,6 +9624,9 @@ func _selftest() -> void:
 			fails.append("holzhof %.1f %.1f %.1f %d" % [g1, g2, g3, wood_store])
 		prog.erase("hof")
 		wood_store = ws105
+		if tutor:  # Update 108: Tutorial ohne Textwand
+			for f108 in tutor.selbsttest():
+				fails.append("tutorial " + str(f108))
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -10516,6 +10529,14 @@ func _shot() -> void:
 			await get_tree().create_timer(0.4).timeout
 			open_overlay("altar")
 			await get_tree().create_timer(0.8).timeout])
+	if "--u108tut" in args and local_player and tutor:  # Update 108: Kontrollbilder Tutorial
+		for p108 in tutor.posen():
+			shot_posen.append(p108)
+	if "--u108check" in args and tutor:
+		await get_tree().create_timer(10.0).timeout
+		for z in tutor.pruef():
+			print("U108CHECK ", z.get_path(), " ", z.global_position)
+		print("U108CHECK platz ", tutor.pult.global_position, " feuer ", FIRE_POS)
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():
@@ -14382,6 +14403,8 @@ func _tut_pop() -> void:
 
 
 func lumi_talk() -> void:
+	if tutor and tutor.reden():  # Update 108
+		return
 	var step := int(cfg.get("tut", 0))
 	if step < TUT.size():
 		if TUT[step][2] == "wait" and tut_text.visible_ratio >= 1.0:
@@ -14400,6 +14423,9 @@ func lumi_talk() -> void:
 
 ## Update 78: Lumi sagt etwas (nur nach dem Tutorial, sonst laeuft das Tutorial weiter)
 func lumi_say(txt: String) -> void:
+	if tutor:  # Update 108: Sprechblase an Lumi statt Kasten
+		tutor.sagen(txt)
+		return
 	if tut_text == null or int(cfg.get("tut", 0)) < TUT.size():
 		return
 	tut_text.text = _tut_bbcode(txt)
@@ -14588,6 +14614,8 @@ func _ground_y(p: Vector3, fallback: float) -> float:
 
 
 func _tut_tick(delta: float) -> void:
+	if tutor:  # Update 108: tutorial.gd macht alles selbst
+		return
 	var step := int(cfg.get("tut", 0))
 	if not in_game or local_player == null:
 		_tut_hide()
