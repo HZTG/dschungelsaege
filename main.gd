@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 35  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 36  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -449,6 +449,7 @@ func _setup_input() -> void:
 	_add_keys("ab_wirbel", [KEY_Q])
 	_add_keys("ab_abprall", [KEY_R])
 	_add_keys("ab_sog", [KEY_F])
+	_add_keys("werfen", [KEY_X])
 	_add_keys("tagebuch", [KEY_J])
 	_add_keys("weltkarte", [KEY_M])
 	_add_keys("team", [KEY_T])
@@ -565,7 +566,7 @@ func tool_dmg() -> float:
 
 
 func tool_cd() -> float:
-	return TOOL_TIERS[tool_tier()].cd * (1.0 - 0.025 * u("tempo"))
+	return TOOL_TIERS[tool_tier()].cd * (1.0 - 0.025 * u("tempo")) * (1.0 - 0.05 * rune_lvl("wind"))
 
 
 func tool_price() -> float:
@@ -3504,6 +3505,7 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 			sl.text = "Schleifstein\n+25 %% Schaden für 5 Minuten%s" % ("  (noch scharf!)" if has_buff("scharf") else "")
 			sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_btn(sr, "Schärfen\n%s" % fmt(sharpen_cost()), money >= sharpen_cost(), func(): req_sharpen.rpc_id(1))
+			_fill_runen()
 			for i in WEAPONS.size():
 				var w: Dictionary = WEAPONS[i]
 				if weapon_level > i:
@@ -4351,6 +4353,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	last_hit[sender] = now
 	var dmg := tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * (crit_mult() if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
 	_damage_tree(sender, idx, dmg, p.global_position)
+	_rune_blitz(sender, idx, dmg)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
 		var out := (_flat(p.global_position) - tree_pos(idx)).normalized()
 		_server_spawn_drop(tree_pos(idx) + out * (tree_r(idx) + 0.7), "harz", 0)
@@ -4437,6 +4440,10 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 		n += 1
 	if _srv_buff(chopper, "pilz"):  # v24 Pilz-Kraft
 		n += 1
+	if randf() < 0.05 * rune_lvl("gier"):  # Update 36: Gier-Rune
+		n += 1
+	if t_zone[idx] > 0 and randf() < 0.012 * rune_lvl("schatz"):
+		_server_spawn_drop(tp + dir * 1.5 + Vector3(0, 0, 0.8), "juwel" if randf() < 0.35 else "harz", 0)
 	for i in n:
 		var f: float = (i + 1.0) / (n + 1.0)
 		var v := val
@@ -7195,7 +7202,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwaerts"], ["move_back", "Rueckwaerts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["team", "Team / Emotes"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["team", "Team / Emotes"]]
 var rebinding := ""
 
 
@@ -8266,6 +8273,56 @@ func _shot() -> void:
 				open_overlay("inventar")
 			build_all_near(local_player.global_position)
 			await get_tree().create_timer(1.8).timeout
+		if a.begins_with("--u36") and local_player:  # Update 36: Runen, Axt werfen, Blitz
+			unlocked_zone = maxi(unlocked_zone, 4)
+			prog.rune = {"blitz": 2, "wind": 1, "gier": 3}
+			prog.earned = 4.8e6
+			prog.ms = 99
+			my_inv = {"harz": 6, "juwel": 1}
+			money = 2.0e6
+			if a == "--u36menu":
+				open_overlay("schmiede")
+			elif a == "--u36amboss":
+				var sp: Vector3 = _flat(station_pos.schmiede)
+				_build_amboss()
+				await get_tree().create_timer(0.3).timeout
+				var ap: Vector3 = _flat(amboss.global_position)
+				var dirc := (ap - sp).normalized().rotated(Vector3.UP, 0.9)
+				local_player.position = ap + dirc * 3.6 + Vector3(0, 0.5, 0)
+				local_player.yaw = atan2(dirc.x, dirc.z) - 0.5
+				local_player.pitch = -0.25
+				await get_tree().create_timer(1.0).timeout
+				rune_fx("blitz")
+				await get_tree().create_timer(0.3).timeout
+			else:
+				var cf6 := -get_viewport().get_camera_3d().global_basis.z
+				cf6 = Vector3(cf6.x, 0, cf6.z).normalized()
+				var best6 := -1
+				for i in t_pos.size():
+					var dd := tree_pos(i).distance_to(_flat(local_player.global_position))
+					if t_state[i] == 0 and t_zone[i] == 1 and t_size[i] >= 1 and dd > 40.0 and dd < 160.0 and tree_pos(i).distance_to(_flat(FAB_POS)) > 45.0 and tree_pos(i).distance_to(_flat(SPAWN)) > 40.0 and _shot_clear(i, cf6):
+						best6 = i
+						break
+				if best6 >= 0:
+					var tp6 := tree_pos(best6)
+					local_player.position = tp6 - cf6 * 11.0 + Vector3(0, 0.5, 0)
+					local_player.yaw = atan2(cf6.x, cf6.z) + PI - 0.42
+					local_player.pitch = 0.05
+					build_all_near(tp6)
+					await get_tree().create_timer(1.2).timeout
+					if a == "--u36blitz":
+						var nb := -1
+						for j in _trees_near(tp6, 9.0):
+							if j != best6:
+								nb = j
+								break
+						if nb >= 0:
+							blitz_fx(tp6 + Vector3(0, 2.2, 0), tree_pos(nb) + Vector3(0, 1.6, 0))
+							await get_tree().create_timer(0.05).timeout
+					else:
+						Engine.time_scale = 0.08
+						throw_fx(local_player.peer_id, tp6 + Vector3(0, 1.4, 0), (_flat(local_player.global_position) - tp6).normalized() * tree_r(best6))
+						await get_tree().create_timer(0.016).timeout
 		if a == "--brief":
 			open_overlay("brief")
 		if a == "--knall" and local_player:
@@ -12219,6 +12276,10 @@ func _fill_abilities() -> void:
 
 
 func _ability_input(event: InputEvent) -> bool:
+	if event.is_action_pressed("werfen"):  # Update 36
+		if overlay_kind == "" and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or mobile):
+			_throw_input()
+		return true
 	for k in ABILITIES:
 		if not event.is_action_pressed(k):
 			continue
@@ -13339,6 +13400,7 @@ func _camp_extras(mill: Node3D) -> void:
 	camp_kettle_smoke.position = Vector3(9.9, 0.95, -3.0)
 	mill.add_child(camp_kettle_smoke)
 	_camp_signs.call_deferred()
+	_build_amboss.call_deferred()
 
 
 const SIGN_TEXT := {"muehle": "Saegewerk", "schmiede": "Schmiede", "rucksack": "Rucksack-Laden", "garage": "Werkstatt",
@@ -14022,3 +14084,283 @@ func _fill_rollen() -> void:
 		bar.custom_minimum_size = Vector2(0, 14)
 		_bar_fill(bar, "fill_green")
 		info.add_child(bar)
+
+
+# ---------------------------------------------------------------- Update 36: Werkzeuge & Waffen
+# Runen-Amboss an der Schmiede (Verzauberungen fuers ganze Team, ab Zone 3) und Axt werfen [X] ab Zone 2.
+
+const RUNES := {
+	"blitz": {"name": "Blitz-Rune", "desc": "%d %% Chance: ein Blitz springt auf den nächsten Baum", "per": 6, "color": Color(1.0, 0.85, 0.2)},
+	"gier": {"name": "Gier-Rune", "desc": "%d %% Chance auf einen Extra-Stamm", "per": 5, "color": Color(0.35, 1.0, 0.35)},
+	"wind": {"name": "Wind-Rune", "desc": "%d %% schneller hacken", "per": 5, "color": Color(0.4, 0.9, 1.0)},
+	"schatz": {"name": "Schatz-Rune", "desc": "%d.%d %% Chance: Juwel oder Harz im Baum", "per": 12, "color": Color(0.85, 0.45, 1.0)},
+}
+const RUNE_MAX := 3
+const RUNE_ZONE := 3
+const RUNE_HARZ := [2, 5, 10]
+const RUNE_JUWEL := [0, 1, 3]
+const THROW_ZONE := 2
+const THROW_CD := 6.0
+const THROW_RANGE := 24.0
+const THROW_MULT := 2.0
+var throw_ready_ms := 0
+var throw_srv := {}
+var rune_mats := {}
+var amboss: Node3D
+
+
+func rune_lvl(k: String) -> int:
+	return int(prog.get("rune", {}).get(k, 0))
+
+
+func rune_price(k: String) -> float:
+	return zone_price(maxi(unlocked_zone, RUNE_ZONE)) * [0.25, 0.8, 2.0][mini(rune_lvl(k), RUNE_MAX - 1)]
+
+
+func rune_text(k: String, lvl: int) -> String:
+	var r: Dictionary = RUNES[k]
+	var v: int = int(r.per) * lvl
+	return r.desc % [v / 10, v % 10] if k == "schatz" else r.desc % v
+
+
+## Hoechste Rune bestimmt die Leuchtfarbe des Werkzeugs
+func rune_glow() -> String:
+	var best := ""
+	var bl := 0
+	for k in RUNES:
+		if rune_lvl(k) > bl:
+			bl = rune_lvl(k)
+			best = k
+	return best
+
+
+func rune_overlay(k: String) -> Material:
+	if k == "":
+		return null
+	if not rune_mats.has(k):
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.albedo_color = Color(RUNES[k].color, 0.45)
+		rune_mats[k] = m
+	return rune_mats[k]
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_rune(k: String) -> void:
+	if not multiplayer.is_server() or not RUNES.has(k) or unlocked_zone < RUNE_ZONE or rune_lvl(k) >= RUNE_MAX:
+		return
+	var sender := _sender()
+	var l := rune_lvl(k)
+	var price := rune_price(k)
+	var my: Dictionary = inv.get(sender, {})
+	if money < price:
+		_tell(sender, "Nicht genug Geld! Ihr braucht %s." % fmt(price))
+		return
+	if int(my.get("harz", 0)) < RUNE_HARZ[l] or int(my.get("juwel", 0)) < RUNE_JUWEL[l]:
+		_tell(sender, "Dir fehlen Zutaten: %d Harz%s." % [RUNE_HARZ[l], (" und %d Juwelen" % RUNE_JUWEL[l]) if RUNE_JUWEL[l] > 0 else ""])
+		return
+	money -= price
+	_give(sender, "harz", -RUNE_HARZ[l])
+	if RUNE_JUWEL[l] > 0:
+		_give(sender, "juwel", -RUNE_JUWEL[l])
+	var all: Dictionary = prog.get("rune", {})
+	all[k] = l + 1
+	prog.rune = all
+	sync_prog.rpc(prog)
+	_send_team(0, "%s hat die %s auf Stufe %d geschmiedet! %s" % [_pname(sender), RUNES[k].name, l + 1, rune_text(k, l + 1)])
+	buy_fx.rpc("rune")
+	rune_fx.rpc(k)
+
+
+@rpc("authority", "call_local", "reliable")
+func rune_fx(k: String) -> void:
+	if not is_instance_valid(amboss) or DisplayServer.get_name() == "headless":
+		return
+	var p := amboss.global_position + Vector3(0, 1.4, 0)
+	chips(p, RUNES[k].color, 30)
+	float_text(p + Vector3(0, 0.8, 0), RUNES[k].name.to_upper() + "!", RUNES[k].color, 80)
+	play_sfx("crit", p, 0.0, 0.6)
+
+
+## Host: Blitz springt vom getroffenen Baum auf den naechsten
+func _rune_blitz(sender: int, idx: int, dmg: float) -> void:
+	if rune_lvl("blitz") <= 0 or randf() >= 0.01 * int(RUNES.blitz.per) * rune_lvl("blitz"):
+		return
+	var from := tree_pos(idx)
+	var best := -1
+	var bd := 1e9
+	for j in _trees_near(from, 9.0):
+		var d := from.distance_to(tree_pos(j))
+		if j != idx and d < bd:
+			bd = d
+			best = j
+	if best < 0:
+		return
+	_damage_tree(sender, best, dmg, from)
+	blitz_fx.rpc(from + Vector3(0, 2.2, 0), tree_pos(best) + Vector3(0, 1.6, 0))
+
+
+@rpc("authority", "call_local", "unreliable")
+func blitz_fx(a: Vector3, b: Vector3) -> void:
+	if DisplayServer.get_name() == "headless" or local_player == null or local_player.global_position.distance_to(a) > 60.0:
+		return
+	var im := ImmediateMesh.new()
+	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var prev := a
+	var steps := 7
+	for i in range(1, steps + 1):
+		var t := float(i) / steps
+		var pt := a.lerp(b, t) + (Vector3(randf_range(-0.6, 0.6), randf_range(-0.5, 0.5), randf_range(-0.6, 0.6)) if i < steps else Vector3.ZERO)
+		var side := (pt - prev).cross(Vector3.UP).normalized() * 0.09
+		for v in [prev - side, prev + side, pt + side, prev - side, pt + side, pt - side]:
+			im.surface_add_vertex(v)
+		prev = pt
+	im.surface_end()
+	var mi := MeshInstance3D.new()
+	mi.mesh = im
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_color = Color(1.0, 0.95, 0.5)
+	mi.material_override = m
+	add_child(mi)
+	chips(b, Color(1, 0.9, 0.3), 14)
+	play_sfx("crit", b, -2.0, 1.6)
+	var tw := mi.create_tween()
+	tw.tween_property(m, "albedo_color", Color(1, 1, 1, 0), 0.35)
+	tw.tween_callback(mi.queue_free)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+
+## Bild: freie Sicht vom Spieler (11 m davor) auf den Baum, damit Wurf/Blitz zu sehen sind
+func _shot_clear(i: int, cf: Vector3) -> bool:
+	var tp := tree_pos(i)
+	for k in 5:
+		var pt := tp - cf * (2.5 + k * 2.6)
+		for j in _trees_near(pt, 1.6):
+			if j != i:
+				return false
+	var near := 0
+	for j in _trees_near(tp, 8.0):
+		near += 1
+	return near >= 2
+
+
+## Overlay Schmiede: Runen-Amboss
+func _fill_runen() -> void:
+	var head := _lbl(overlay_body, 20, Color(1, 0.85, 0.3))
+	if unlocked_zone < RUNE_ZONE:
+		head.text = "RUNEN-AMBOSS: Verzauberungen fürs Werkzeug ab Zone %d" % RUNE_ZONE
+		return
+	head.text = "RUNEN-AMBOSS (fürs ganze Team, braucht Harz und Juwelen)"
+	var my: Dictionary = my_inv
+	for k in RUNES:
+		var r: Dictionary = RUNES[k]
+		var l := rune_lvl(k)
+		var card := _card(overlay_body, "card_max" if l >= RUNE_MAX else ("card" if money >= rune_price(k) else "card_off"))
+		card.custom_minimum_size = Vector2(620, 0)
+		var row := _row(card)
+		var ic := TextureRect.new()
+		ic.texture = icon_tex("rune_" + k)
+		ic.custom_minimum_size = Vector2(52, 52)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(ic)
+		var info := VBoxContainer.new()
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		_lbl(info, 20, INK).text = "%s  Stufe %d / %d" % [r.name, l, RUNE_MAX]
+		var d := _lbl(info, 15, INK)
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if l >= RUNE_MAX:
+			d.text = rune_text(k, l) + ".  Voll geschmiedet!"
+			continue
+		d.text = "Jetzt: %s\nNächste Stufe: %s\nKostet %s + %d Harz%s  (du hast %d Harz, %d Juwelen)" % [rune_text(k, l) if l > 0 else "nichts", rune_text(k, l + 1), fmt(rune_price(k)), RUNE_HARZ[l], (" + %d Juwelen" % RUNE_JUWEL[l]) if RUNE_JUWEL[l] > 0 else "", int(my.get("harz", 0)), int(my.get("juwel", 0))]
+		var ok: bool = money >= rune_price(k) and int(my.get("harz", 0)) >= RUNE_HARZ[l] and int(my.get("juwel", 0)) >= RUNE_JUWEL[l]
+		var kk: String = k
+		var b := _btn(row, "Schmieden", ok, func(): req_rune.rpc_id(1, kk))
+		b.custom_minimum_size = Vector2(120, 50)
+
+
+## Runen-Amboss als Deko neben der Schmiede (Teil der Station, wandert beim Verschieben mit)
+func _build_amboss() -> void:
+	var st: Node3D = station_nodes.get("schmiede")
+	if st == null or is_instance_valid(amboss):
+		return
+	amboss = MeshInstance3D.new()
+	amboss.mesh = glb_mesh("res://models/runen.glb", "Amboss")
+	amboss.position = Vector3(4.2, 0, -4.4)
+	amboss.scale = Vector3.ONE * 1.2
+	st.add_child(amboss)
+
+
+# --- Axt werfen [X]: Werkzeug fliegt drehend zum Baum und kommt zurueck
+func _throw_input() -> void:
+	if unlocked_zone < THROW_ZONE:
+		notify_local("Axt werfen geht ab Zone %d." % THROW_ZONE)
+		return
+	var now := Time.get_ticks_msec()
+	if now < throw_ready_ms:
+		notify_local("Die Axt fliegt noch... (%d s)" % ceili((throw_ready_ms - now) / 1000.0))
+		return
+	var hit: Dictionary = local_player._aim(THROW_RANGE)
+	if hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("tree_index"):
+		notify_local("Zielen auf einen Baum, dann [X] zum Werfen!")
+		return
+	throw_ready_ms = now + int(THROW_CD * 1000.0)
+	req_throw.rpc_id(1, int(hit.collider.get_meta("tree_index")))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_throw(idx: int) -> void:
+	if not multiplayer.is_server() or idx < 0 or idx >= t_pos.size() or unlocked_zone < THROW_ZONE:
+		return
+	var sender := _sender()
+	var p := _player(sender)
+	if p == null or t_state[idx] != 0 or t_zone[idx] > unlocked_zone or (t_zone[idx] == 0 and not hain_open):
+		return
+	if _flat(p.global_position).distance_to(tree_pos(idx)) > THROW_RANGE + tree_r(idx) + 4.0:
+		return
+	var now := Time.get_ticks_msec()
+	if now < int(throw_srv.get(sender, 0)) - 400:
+		return
+	throw_srv[sender] = now + int(THROW_CD * 1000.0)
+	var dmg := tool_dmg() * THROW_MULT * hard_mult(tree_zone(idx)) * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (2.0 if _srv_buff(sender, "power") else 1.0)
+	var tp := tree_pos(idx) + Vector3(0, 1.4, 0)
+	throw_fx.rpc(sender, tp, (_flat(p.global_position) - tree_pos(idx)).normalized() * tree_r(idx))
+	await get_tree().create_timer(0.35).timeout
+	if in_game and t_state[idx] == 0:
+		_damage_tree(sender, idx, dmg, p.global_position if is_instance_valid(p) else tp)
+		_rune_blitz(sender, idx, dmg)
+
+
+@rpc("authority", "call_local", "reliable")
+func throw_fx(peer: int, target: Vector3, out: Vector3) -> void:
+	var p := _player(peer)
+	if p == null or DisplayServer.get_name() == "headless":
+		return
+	var axe := MeshInstance3D.new()
+	axe.mesh = glb_mesh("res://models/werkzeug.glb", "Tool%d" % tool_tier())
+	axe.material_overlay = rune_overlay(rune_glow())
+	axe.scale = Vector3.ONE * 1.6
+	add_child(axe)
+	var hit := target + out
+	var start: Vector3 = p.global_position + Vector3(0, 1.5, 0)
+	axe.global_position = start
+	play_sfx("pop", start, -4.0, 0.7)
+	var tw := axe.create_tween()
+	tw.tween_method(func(v: float):
+		axe.global_position = start.lerp(hit, v) + Vector3(0, sin(v * PI) * 1.2, 0)
+		axe.rotation = Vector3(-v * TAU * 3.0, atan2(-(hit - start).x, -(hit - start).z), 0), 0.0, 1.0, 0.35)
+	tw.tween_callback(func():
+		chips(hit, Color(0.6, 0.42, 0.25), 16)
+		play_sfx("chop", hit, 2.0, 0.8)
+		float_text(hit + Vector3(0, 0.6, 0), "WUSCH!", Color(1, 0.9, 0.5), 60))
+	tw.tween_interval(0.12)
+	tw.tween_method(func(v: float):
+		var back: Vector3 = (p.global_position + Vector3(0, 1.5, 0)) if is_instance_valid(p) else start
+		axe.global_position = hit.lerp(back, v) + Vector3(0, sin(v * PI) * 1.5, 0)
+		axe.rotation.x = -v * TAU * 3.0, 0.0, 1.0, 0.4)
+	tw.tween_callback(axe.queue_free)

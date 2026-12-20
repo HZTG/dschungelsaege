@@ -318,6 +318,9 @@ func _limb(pos: Vector3) -> Node3D:
 	return n
 
 
+var shown_rune := ""
+
+
 func _make_tools(parent: Node3D) -> Array:
 	var arr := []
 	for i in main.TOOL_TIERS.size():
@@ -459,6 +462,11 @@ func _update_visuals(delta: float) -> void:
 			tools[i].visible = i == tier
 			if view_tools.size() > i:
 				view_tools[i].visible = i == tier
+	var rk: String = main.rune_glow()  # Update 36: verzaubertes Werkzeug leuchtet
+	if rk != shown_rune:
+		shown_rune = rk
+		for t in tools + view_tools:
+			t.material_overlay = main.rune_overlay(rk)
 	var wl: int = main.weapon_level - 1
 	if wl != shown_weapon:
 		shown_weapon = wl
