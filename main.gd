@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 103  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 104  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT := 7777
 const LAN_PORT := 7778
@@ -294,6 +294,8 @@ var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zer
 var foerder: Node  # Update 93: foerder.gd (Fließbänder, Einwurf-Trichter, Lagerhalle, Helfer-Schubkarren)
 var hschule: Node  # Update 97: helferschule.gd (Übungsplatz, Helfer-Ränge)
 var tbaum: Node  # Update 100: talentbaum.gd (echter Talent-Baum neben dem Ur-Altar)
+var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack, Sachen am Gürtel)
+var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -627,7 +629,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		fish_pull()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("inventory"):
-		open_overlay("" if overlay_kind == "inventar" else "inventar")
+		if rucksack3d and not mobile:  # Update 104: Blick in den Rucksack statt Liste
+			rucksack3d.umschalten()
+		else:
+			open_overlay("" if overlay_kind == "inventar" else "inventar")
 	elif event.is_action_pressed("tut_skip") and int(cfg.tut) < TUT.size():
 		cfg.tut = TUT.size()
 		_save_settings()
@@ -1112,6 +1117,14 @@ func _build_world() -> void:
 	tbaum.name = "TalentBaum"
 	tbaum.main = self
 	add_child(tbaum)
+	rucksack3d = preload("res://rucksack3d.gd").new()
+	rucksack3d.name = "Rucksack3D"
+	rucksack3d.main = self
+	add_child(rucksack3d)
+	regal = preload("res://regal.gd").new()
+	regal.name = "Regal"
+	regal.main = self
+	add_child(regal)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1217,6 +1230,7 @@ func _build_world() -> void:
 	hschule.bauen()
 	tbaum.bauen()
 	meinbaum.bauen()
+	regal.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -4095,10 +4109,10 @@ func open_overlay(kind: String) -> void:
 		if gross:
 			overlay.visible = false
 			overlay_layer.visible = false
-	if kind == "juwel":  # Update 101: nur die Axt vor den Augen, kein Blatt
+	if kind == "juwel" or kind == "rucksack3d":  # Update 101/104: nur die Axt / der Rucksack vor den Augen, kein Blatt
 		overlay.visible = false
 		overlay_layer.visible = false
-	if kind != "" and was == "" and kind != "juwel":  # Fenster schwingt wie ein Schild herein
+	if kind != "" and was == "" and kind != "juwel" and kind != "rucksack3d":  # Fenster schwingt wie ein Schild herein
 		play_sfx("pop", null, -6.0, 0.8)
 		overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)  # Update 86: schiebt sich von rechts herein
 		overlay.scale = Vector2.ONE * 0.94 * menu_s()
@@ -4184,7 +4198,7 @@ func _fill_overlay() -> void:
 	_fill_overlay_inner()
 	if overlay_scroll and scroll_y > 0:
 		(func(): overlay_scroll.scroll_vertical = scroll_y).call_deferred()  # beim Auffrischen nicht nach oben springen
-	if overlay_kind == "" or overlay_kind == "juwel":
+	if overlay_kind == "" or overlay_kind == "juwel" or overlay_kind == "rucksack3d":
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
 	overlay_title.text = parts[0].strip_edges()
@@ -4258,7 +4272,7 @@ func _fill_overlay_inner() -> void:
 	for c in overlay_body.get_children():
 		overlay_body.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
 		c.queue_free()
-	if overlay_kind == "" or overlay_kind == "juwel":
+	if overlay_kind == "" or overlay_kind == "juwel" or overlay_kind == "rucksack3d":
 		return
 	if overlay_kind == "inventar":
 		_fill_inventar()
@@ -4743,6 +4757,8 @@ func _update_goal() -> void:
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
+			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
+			"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
 			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
 			"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
 			"Tipp: Neben dem Talent-Baum hat jeder Spieler seinen eigenen Baum. Jedes Upgrade, das du kaufst, lässt dort einen Kristall wachsen (Kompass: Mein Baum).",
@@ -4872,6 +4888,9 @@ func _interact_target() -> Array:
 	if not h2.is_empty():
 		return h2
 	h2 = stationen.target(local_player.global_position) if stationen else []  # Update 95: Upgrade-Bretter (nur wenn man hinschaut)
+	if not h2.is_empty():
+		return h2
+	h2 = regal.target(local_player.global_position) if regal else []  # Update 104: Rohstoff-Regal
 	if not h2.is_empty():
 		return h2
 	h2 = werkbank2.target(local_player.global_position) if werkbank2 else []  # Update 103: Werkbank
@@ -5096,6 +5115,8 @@ func _interact_prompt() -> String:
 			return tbaum.prompt(t)
 		"wb":
 			return werkbank2.prompt(t)
+		"regal":
+			return regal.prompt(t)
 		"hwt":
 			return hmarkt.trage_prompt(t)
 		"wz2":
@@ -5209,6 +5230,8 @@ func _interact() -> void:
 			tbaum.use(t)
 		"wb":
 			werkbank2.use(t)
+		"regal":
+			regal.use(t)
 		"hwt":
 			hmarkt.trage_use(t)
 		"wz2":
@@ -6079,6 +6102,21 @@ func _tell(peer: int, msg: String) -> void:
 		notify_local(msg)
 	else:
 		notify.rpc_id(peer, msg)
+
+
+## Update 104: was jemand hat = Rucksack + Rohstoff-Regal (Team). nimm() nimmt erst aus dem Rucksack, dann aus dem Regal.
+func hat(peer: int, item: String) -> int:
+	return int(inv.get(peer, {}).get(item, 0)) + int(prog.get("regal", {}).get(item, 0))
+
+
+func nimm(peer: int, item: String, n: int) -> void:
+	if not inv.has(peer):
+		inv[peer] = {}
+	var aus_rucksack := mini(n, int(inv[peer].get(item, 0)))
+	inv[peer][item] = int(inv[peer].get(item, 0)) - aus_rucksack
+	if n > aus_rucksack and prog.has("regal"):
+		prog.regal[item] = maxi(0, int(prog.regal.get(item, 0)) - (n - aus_rucksack))
+		sync_prog.rpc(prog)
 
 
 func _give(peer: int, item: String, n: int) -> void:
@@ -9503,6 +9541,17 @@ func _selftest() -> void:
 			fails.append("werkbank-bonus")
 		prog.erase("wb_proj")
 		wood_store = 400
+		# Update 104: Rohstoff-Regal: einräumen, dann nimmt nimm() erst aus dem Rucksack, dann aus dem Regal
+		var harz_alt := int(inv.get(1, {}).get("harz", 0))
+		_give(1, "harz", 5)
+		regal.req_einraeumen()
+		_give(1, "harz", 2)
+		var h104 := hat(1, "harz")
+		nimm(1, "harz", 4)
+		if h104 != harz_alt + 7 or int(inv[1].get("harz", 0)) != 0 or regal.menge("harz") != harz_alt + 3:
+			fails.append("regal %d %d %d" % [h104, int(inv[1].get("harz", 0)), regal.menge("harz")])
+		prog.erase("regal")
+		inv[1]["harz"] = harz_alt
 		money = 30000
 		req_buy("basis")
 		if base_level != 2:
@@ -10328,6 +10377,33 @@ func _shot() -> void:
 			tbaum.auffrischen()
 			_pose(tb.global_transform * Vector3(1.2, 0.5, -9.0), tb.global_transform * Vector3(0, 3.0, 0), 0.12)])
 		shot_posen.append(["nah", func(): _pose(tb.global_transform * Vector3(-0.8, 0.5, -3.4), tb.global_transform * tbaum.KNOTEN.axt, 0.25)])
+	if "--u104" in args and local_player and regal and rucksack3d:  # Update 104: Kontrollbilder Inventar
+		shot_posen.append(["regal", func():
+			prog.regal = {"harz": 40, "juwel": 3, "kupfer": 12, "eisen": 6, "kristall": 2, "bernstein": 1, "fossil": 1, "tabak": 9}
+			await get_tree().create_timer(0.5).timeout
+			var rn: Node3D = regal.node
+			_pose(rn.global_transform * Vector3(0.6, 0.5, -3.6), rn.global_transform * Vector3(0, 1.2, 0), -0.05)])
+		shot_posen.append(["rucksack", func():
+			my_inv = {"kokos": 3, "melone": 1, "banane": 4, "keil": 2, "juwel": 2, "harz": 7, "fisch": 2, "stuhl": 1, "kupfer": 5, "gold": 1}
+			_pose(local_player.position, local_player.position + Vector3(0, 1.5, -5), 0.0)
+			await get_tree().create_timer(0.3).timeout
+			rucksack3d.umschalten()
+			await get_tree().create_timer(0.6).timeout
+			rucksack3d.hover = 2])
+		shot_posen.append(["koerper", func():
+			open_overlay("")
+			await get_tree().create_timer(0.3).timeout
+			local_player.position = SPAWN + Vector3(6, 0, 6)
+			if local_player.first_person:
+				local_player.toggle_view()
+			local_player.spring.spring_length = 2.2
+			local_player.yaw += PI * 0.75
+			local_player.pitch = -0.35])
+	if "--u104check" in args and regal:
+		await get_tree().create_timer(8.0).timeout
+		for z in regal.pruef():
+			print("U104CHECK ", z.get_path(), " ", z.global_position)
+		print("U104CHECK platz ", regal.node.global_position)
 	if "--u103" in args and local_player and werkbank2 and werkbank2.st:  # Update 103: Kontrollbilder Werkbank
 		var wb: Node3D = werkbank2.st
 		shot_posen.append(["wb_vorne", func(): _pose(wb.global_transform * Vector3(0.8, 0.5, -4.2), wb.global_transform * Vector3(0, 1.4, 0), -0.15)])
@@ -14133,7 +14209,7 @@ const TUT := [
 	["Folge meinen Lichtern zum Sägewerk.  Lauf einfach hinein, dann wird das Holz verkauft.", "muehle", "sold"],
 	["Geld!  In der Schmiede gibt es eine bessere Axt.  Geh hin und drück [E].", "schmiede", "tool"],
 	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
-	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab].", "", "inv"],
+	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab]: alles steckt in Fächern, Maus drüber zeigt, was es ist.", "", "inv"],
 	["Am Helfer-Markt warten drei Bewerber auf Arbeit.  Jeder hat eine Eigenschaft: flink, stark, fleißig oder Träumer.  Geh zu einem hin und stell ihn mit [E] ein.  Die Glocke holt neue Bewerber, ein goldener startet schon mit Level 3!  Deine Helfer kannst du mit [E] auf die Schulter nehmen und in den Wald tragen: dort, wo du sie absetzt, arbeiten sie.  Trag sie in den Seil-Ring der Helfer-Schule neben dem Markt: dort trainieren sie für einen höheren Rang.", "huette", "wait"],
 	["Rechts oben stehen immer deine nächsten Aufgaben, der grüne Pfeil im Kompass zeigt dir den Weg.  Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
 	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
@@ -14194,7 +14270,7 @@ func lumi_talk() -> void:
 		return
 	var lines := [goal_label.text.replace("ZIEL: ", "Dein Ziel: ") if goal_label else "", finale.progress_text(),
 		"Tipp: Bäckerin Berta und Mitspielen mit der Band geben dir mehr Schaden. Alles stapelt sich!",
-		"Tipp: Im Rucksack [Tab] kannst du Wertsachen jetzt in Mengen verkaufen.",
+		"Tipp: Im Rucksack [Tab] unten bei \"Liste & Verkauf\" kannst du Wertsachen in Mengen verkaufen.",
 		"Tipp: Domino-Kraft hängt in der Baumeister-Hütte am Tisch der Schmiede. Jede Stufe reißt mehr Bäume mit.",
 		"Du machst das super! Ich fliege hier am Lagerfeuer rum, wenn du mich brauchst."]
 	lumi_say(str(lines[randi() % lines.size()]))
@@ -14491,7 +14567,7 @@ func _tut_tick(delta: float) -> void:
 		"store":
 			done = wood_store > 0
 		"inv":
-			done = overlay_kind == "inventar"
+			done = overlay_kind == "inventar" or overlay_kind == "rucksack3d"  # Update 104
 		"wait":  # Update 75: wartet auf [E] bei Lumi (nach 60 s geht es von allein weiter)
 			tut_wait += delta
 			done = tut_flags.get("weiter", false) or tut_wait > 60.0
@@ -15507,11 +15583,11 @@ func req_roll(recipe: String, q: float) -> void:
 	var sender := _sender()
 	var need: Dictionary = RAUCH[recipe].need
 	for k in need:
-		if int(inv.get(sender, {}).get(k, 0)) < int(need[k]):
+		if hat(sender, k) < int(need[k]):
 			_tell(sender, "Dir fehlen Zutaten.")
 			return
 	for k in need:
-		inv[sender][k] = int(inv[sender][k]) - int(need[k])
+		nimm(sender, k, int(need[k]))
 	var stars := 1 + int(q >= 0.7) + int(q >= 0.88)
 	_give(sender, recipe, stars)
 	_tell(sender, "%d x %s gedreht!" % [stars, ITEMS[recipe].name])
@@ -15656,10 +15732,10 @@ func req_mix(item: String) -> void:
 	var sender := _sender()
 	var need: Dictionary = MIX[item].need
 	for k in need:
-		if int(inv.get(sender, {}).get(k, 0)) < int(need[k]):
+		if hat(sender, k) < int(need[k]):
 			return
 	for k in need:
-		inv[sender][k] = int(inv[sender][k]) - int(need[k])
+		nimm(sender, k, int(need[k]))
 	_give(sender, item, 1)
 	_tell(sender, "Blubb blubb... %s fertig!" % ITEMS[item].name)
 
@@ -18247,17 +18323,17 @@ func req_rune(k: String) -> void:
 	var sender := _sender()
 	var l := rune_lvl(k)
 	var price := rune_price(k)
-	var my: Dictionary = inv.get(sender, {})
 	if money < price:
 		_tell(sender, "Nicht genug Geld! Ihr braucht %s." % fmt(price))
 		return
-	if int(my.get("harz", 0)) < RUNE_HARZ[l] or int(my.get("juwel", 0)) < RUNE_JUWEL[l]:
+	if hat(sender, "harz") < RUNE_HARZ[l] or hat(sender, "juwel") < RUNE_JUWEL[l]:
 		_tell(sender, "Dir fehlen Zutaten: %d Harz%s." % [RUNE_HARZ[l], (" und %d Juwelen" % RUNE_JUWEL[l]) if RUNE_JUWEL[l] > 0 else ""])
 		return
 	money -= price
-	_give(sender, "harz", -RUNE_HARZ[l])
+	nimm(sender, "harz", RUNE_HARZ[l])  # Update 104: fehlt was, kommt es aus dem Rohstoff-Regal
 	if RUNE_JUWEL[l] > 0:
-		_give(sender, "juwel", -RUNE_JUWEL[l])
+		nimm(sender, "juwel", RUNE_JUWEL[l])
+	_send_inv(sender)
 	var all: Dictionary = prog.get("rune", {})
 	all[k] = l + 1
 	prog.rune = all
@@ -20824,13 +20900,12 @@ func req_zwerge(key: String) -> void:
 	if lvl >= ZW[key].cost.size():
 		return
 	var cost: Dictionary = ZW[key].cost[lvl]
-	var mine_inv: Dictionary = inv.get(sender, {})
 	for it in cost:
-		if int(mine_inv.get(it, 0)) < int(cost[it]):
+		if hat(sender, it) < int(cost[it]):
 			_tell(sender, "Dir fehlen noch Erze.")
 			return
 	for it in cost:
-		mine_inv[it] = int(mine_inv[it]) - int(cost[it])
+		nimm(sender, it, int(cost[it]))
 	var zw: Dictionary = prog.get("zw", {})
 	zw[key] = lvl + 1
 	prog.zw = zw
