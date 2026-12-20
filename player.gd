@@ -773,6 +773,8 @@ func _local_move(delta: float) -> void:
 
 
 func _playing() -> bool:
+	if main.freunde and main.freunde.spec_pid != 0:
+		return false  # Update 63: schaut gerade einem Freund zu
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or has_meta("reel") or (mob and main.overlay_kind == "" and not main.build_mode)
 
 

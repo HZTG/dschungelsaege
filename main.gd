@@ -281,6 +281,7 @@ var leben: Node3D  # Update 51: leben.gd (Schmetterlinge, Sprungpilze, Easter Eg
 var halle: Node3D  # Update 55: halle.gd (Gluecks-Halle)
 var begegnung: Node3D  # Update 55: begegnung.gd (NPCs sprechen dich an)
 var tiere: Node3D  # Update 62: tiere.gd (Begleiter, Tierhaus, Pfau, Froesche, Gluehwuermchen)
+var freunde: Node3D  # Update 63: freunde.gd (Geschenke-Baum, Handeln, Rausziehen, Zuschauen, Statistik)
 var finale: Node3D  # Update 61: finale.gd (Mega-Baum wehrt sich, Endflug, Denkmal, Laternen)
 var aexte: Node  # Update 60: aexte.gd (Axt-Sammlung, Schmieden im Takt, Axt-Wand)
 var werkstatt: Node3D  # Update 59: werkstatt.gd (freies Bauen, Haengematte, Zelt, Puzzle-Truhen)
@@ -944,6 +945,10 @@ func _build_world() -> void:
 	tiere.name = "Tiere"
 	tiere.main = self
 	add_child(tiere)
+	freunde = preload("res://freunde.gd").new()
+	freunde.name = "Freunde"
+	freunde.main = self
+	add_child(freunde)
 
 	sun = DirectionalLight3D.new()
 	sun.light_volumetric_fog_energy = 3.0
@@ -1960,6 +1965,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 	var who: String = p.player_name
 	fell_special.rpc(id, dir)
 	aexte.on_special(s.type, sender)  # Update 60: Sammler-Aexte
+	_stat(sender, "spezial", 1)  # Update 63
 	match s.type:
 		"mega":
 			money += 5000000.0 * zone_value(MAX_ZONE)
@@ -4290,7 +4296,10 @@ func _update_goal() -> void:
 			"Tipp: Am Tierhaus im Camp suchst du dir einen Begleiter aus: Katze (mehr Geld), Kapi (schneller) oder Eule (nachts stärker).",
 			"Tipp: Füttere und streichle deinen Begleiter, sonst wird er hungrig. Lieblingsessen zählt doppelt für die Freundschaft!",
 			"Psst... nachts leuchten Glühwürmchen-Schwärme ums Camp. Fang sie ins Glas: jedes Glas am Lagerfeuer gibt nachts +1 % Geld.",
-			"Tipp: Begrüß alle Tiere im Camp (Katze, Pfau, Frosch, Eule, Ameisen, deinen Begleiter) und werde Tierfreund: +3 % Geld für immer."]
+			"Tipp: Begrüß alle Tiere im Camp (Katze, Pfau, Frosch, Eule, Ameisen, deinen Begleiter) und werde Tierfreund: +3 % Geld für immer.",
+			"Tipp: Geschenke ([T] Team) landen verpackt unterm Geschenke-Baum. Dort gibt es auch jeden Tag ein Tages-Geschenk für dich!",
+			"Tipp: Freund platt oder festgesteckt? Stell dich hin und drück [E]: rausziehen! Sonst kannst du ihn sanft schubsen.",
+			"Tipp: Im Team-Fenster [T] kannst du handeln, Freunden zuschauen und die Statistik vergleichen."]
 		tip = tips[int(Time.get_ticks_msec() / 12000) % tips.size()]
 	goal_tip.text = tip
 
@@ -4413,7 +4422,10 @@ func _interact_target() -> Array:
 	it = halle.target(pp) if halle else []
 	if not it.is_empty():
 		return it
-	return leben.target(pp) if leben else []
+	it = leben.target(pp) if leben else []
+	if not it.is_empty():
+		return it
+	return freunde.target(pp) if freunde else []  # Update 63: Geschenke-Baum, Freunde rausziehen/schubsen
 
 
 func _interact_prompt() -> String:
@@ -4483,6 +4495,8 @@ func _interact_prompt() -> String:
 			return "[E] Denkmal der Mega-Baum-Faeller"
 		"tier":
 			return tiere.prompt(t)
+		"freund":
+			return freunde.prompt(t)
 		"begegnung":
 			return begegnung.prompt(t)
 		"bandpause":
@@ -4552,6 +4566,8 @@ func _interact() -> void:
 			open_overlay("denkmal")
 		"tier":
 			tiere.use(t)
+		"freund":
+			freunde.use(t)
 		"begegnung":
 			begegnung.use(t)
 		"floss", "turm", "seilbahn":
@@ -5507,6 +5523,7 @@ func req_sell() -> void:
 	for l in carry_list.get(sender, []):
 		raw += float(l[1]) * market_f(int(l[0]))
 	var earned: float = raw * mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender)
+	_stat(sender, "geld", earned)  # Update 63: Statistik
 	money += earned
 	_record("verkauf", earned, sender)
 	for l in carry_list.get(sender, []):  # Marktsaettigung wie im Plort-Markt: viel von einer Sorte drueckt den Preis
@@ -8891,6 +8908,22 @@ func _selftest() -> void:
 			tf2.append("glas")
 		if not tf2.is_empty():
 			fails.append("tiere %s" % str(tf2))
+		# Update 63: Mit Freunden 2
+		var fr2 := []
+		prog["geschenke"] = [{"to": _pname(1), "from": "Tester", "item": "harz"}]
+		var hz0 := int(inv.get(1, {}).get("harz", 0))
+		freunde.req_open()
+		if int(inv.get(1, {}).get("harz", 0)) != hz0 + 1 or not prog.get("geschenke", []).is_empty():
+			fr2.append("auspacken")
+		var gt: Dictionary = prog.get("gbaum_tag", {})
+		gt.erase(_pname(1))
+		freunde.req_open()
+		if not prog.get("gbaum_tag", {}).has(_pname(1)):
+			fr2.append("tagesgeschenk")
+		if freunde.target(freunde.BAUM_POS + Vector3(1, 0, 0)).is_empty():
+			fr2.append("baum-target")
+		if not fr2.is_empty():
+			fails.append("freunde %s" % str(fr2))
 	else:
 		await get_tree().create_timer(20.0).timeout
 		if "--radiotest" in OS.get_cmdline_user_args():
@@ -9051,6 +9084,9 @@ func _shot() -> void:
 			money = maxf(money, 25000.0)
 			if "--tab2" in args:
 				altar_tab = 1
+			if "--tab3" in args:
+				freunde.tab = 3
+				stats = {local_player.player_name: {"baeume": 412, "holz": 3800, "geld": 2.4e6, "boss": 77, "spezial": 9, "laufen": 15400, "geschenke": 4, "rettungen": 2, "schubser": 11}, "Lena": {"baeume": 380, "holz": 4100, "geld": 1.9e6, "boss": 40, "spezial": 12, "laufen": 17900, "geschenke": 7, "rettungen": 5, "schubser": 3}}
 			open_overlay(ar.substr(7))
 	if "--u59bau" in args and local_player:  # Update 59: Kontrollbild Werkstatt-Bauteile
 		var bc := lichtung_pos(2)
@@ -14729,6 +14765,8 @@ func _draw_map(mv: Control) -> void:
 
 func _fill_team() -> void:
 	overlay_title.text = "TEAM      Emotes und Geschenke"
+	if freunde.fill_tabs():  # Update 63: Reiter Handeln, Zuschauen, Statistik
+		return
 	_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Emotes  (alle sehen eine Sprechblase ueber dir)"
 	var r := _row(overlay_body)
 	for i in EMOTES.size():
@@ -14737,7 +14775,7 @@ func _fill_team() -> void:
 		_btn(r, EMOTES[i][0], true, func():
 			req_emote.rpc_id(1, i)
 			open_overlay(""))
-	_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Geschenke  (ein Stueck aus deinem Rucksack an einen Freund)"
+	_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Geschenke  (wird verpackt und liegt dann unterm Geschenke-Baum im Camp)"
 	var any := false
 	for p in players_node.get_children():
 		if p == local_player:
@@ -14812,8 +14850,8 @@ func req_gift(to: int, item: String) -> void:
 		return
 	inv[sender][item] = have - 1
 	_send_inv(sender)
-	_give(to, item, 1)
-	_send_team(0, "%s schenkt %s: %s!" % [_pname(sender), _pname(to), ITEMS[item].name])
+	freunde.wrap(sender, to, item)  # Update 63: liegt verpackt unterm Geschenke-Baum
+	_send_team(0, "%s hat ein Geschenk fuer %s unter den Geschenke-Baum gelegt!" % [_pname(sender), _pname(to)])
 	emote_fx.rpc(sender, 4)
 
 
@@ -16652,7 +16690,7 @@ func _clear_koenig() -> void:
 	ids.append_array(_clear_ids(halle.POS, 13.0))  # Update 55: Platz fuer die Gluecks-Halle
 	for z in werkstatt.PUZ_ZONES:  # Update 59: Puzzle-Truhen frei halten
 		ids.append_array(_clear_ids(werkstatt.puz_pos(z), 2.5))
-	for sp in finale.clear_spots() + tiere.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
+	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
 		ids.append_array(_clear_ids(sp[0], sp[1]))
 	for i in ids:
 		t_state[i] = 2
