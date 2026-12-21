@@ -423,10 +423,11 @@ func selbsttest() -> Array:
 	main._give(1, "fossil", 1)
 	main._give(1, "bernstein", 2)
 	req_spenden()
-	if stuecke() != ["fossil", "bernstein"] or main.hat(1, "bernstein") < 1 or main.money <= geld:
+	var n1 := stuecke().size()  # andere Selbsttests können schon Funde (z. B. Eiskristall) gegeben haben
+	if not ("fossil" in stuecke() and "bernstein" in stuecke()) or main.hat(1, "bernstein") < 1 or main.money <= geld:
 		f.append("museum spende %s %d" % [str(stuecke()), main.hat(1, "bernstein")])
 	req_spenden()  # doppelt: nichts Neues
-	if stuecke().size() != 2:
+	if stuecke().size() != n1:
 		f.append("museum doppelt")
 	if bonus() != 0.0:
 		f.append("museum bonus zu früh")
