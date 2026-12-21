@@ -38,8 +38,8 @@ const SCHRITTE := [
 	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln"],
 	[2, "Mit [K] setzt du Juwelen in deine Axt.", "", "juwel", "folgen"],
 	[2, "Stark! Werd noch etwas reicher, dann kommen die Helfer.", "", "pause", "hacken"],
-	[3, "Am Helfer-Markt stellst du Helfer mit [E] ein.", "huette", "nah", "zeigen"],
-	[3, "In der Helfer-Schule trainieren Helfer. Trag sie einfach hin!", "schule", "nah", "tragen"],
+	[3, "Am Lagerfeuer sitzen Bewerber auf der Bank. [E] stellt einen ein.", "bank", "nah", "zeigen"],
+	[3, "Trag ihn zum Sägebock. Wo du ihn absetzt, arbeitet er.", "werkplatz", "nah", "tragen"],
 	[3, "Helfer sind ein kleiner Bonus. Bis später!", "", "pause", "hacken"],
 	[4, "Mit [B] baust du Fließbänder. Probier es aus!", "", "bauen", "folgen"],
 	[4, "Am Talent-Baum beim Ur-Altar lernst du Talente.", "talent", "nah", "zeigen"],
@@ -78,11 +78,12 @@ const BUCH := [
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
 	 ["Juwelen", "[K] hebt deine Axt vor die Augen. Zieh die Runen-Steine in andere Fassungen."],
 	 ["Domino-Kraft", "Gibt es an der Schmiede. Jede Stufe reißt mehr Bäume mit um."]],
-	[["Helfer-Markt", "Drei Bewerber warten. Flink, stark, fleißig oder Träumer. [E] stellt einen ein."],
-	 ["Glocke", "Holt neue Bewerber. Ein goldener startet schon mit Level 3."],
-	 ["Helfer tragen", "[E] nimmt einen Helfer auf die Schulter. Wo du ihn absetzt, arbeitet er."],
-	 ["Helfer-Schule", "Setz Helfer in den Seil-Ring neben dem Markt. Dort trainieren sie für einen höheren Rang."],
-	 ["Nur ein Bonus", "Helfer bringen etwas extra. Das meiste Holz machst du selbst."]],
+	[["Bewerber-Bank", "Am Lagerfeuer sitzen bis zu 3 Bewerber. Flink, stark, fleißig oder Träumer. [E] stellt einen ein, er sitzt dann auf deiner Schulter."],
+	 ["Absetzen = Arbeit", "Wo du einen Helfer absetzt, arbeitet er: im Wald fällt er Bäume, am Sägebock sägt er, an der Baumschule pflanzt er."],
+	 ["Sitze", "Jeder Arbeitsort hat Holzpflöcke. Ein Fähnchen heißt: besetzt. Ist kein Pflock frei, geht dort keiner mehr hin."],
+	 ["Helfer-Level", "Helfer lernen bei der Arbeit, bis Level 10. Das Halstuch zeigt es: weiß, grün, blau, gold."],
+	 ["Crew", "2 Plätze am Anfang. Jeder Ausbau des Helfer-Markts gibt einen mehr, bis 6. Entlassen: zur Bank tragen und [E]."],
+	 ["Nur ein Bonus", "Helfer bringen etwas extra. Das meiste Holz machst du selbst. Nachts schlafen sie am Feuer."]],
 	[["Bauen [B]", "Du hast den Hammer. Zeig auf eine Plattform oder Wand und bau weiter. Bau dir ein Zelt!"],
 	 ["Fließbänder", "Im Bau-Modus: Anfang klicken, Ende klicken. Ein Trichter vorne schluckt Rucksack und Schubkarre."],
 	 ["Talente", "Der Talent-Baum steht beim Ur-Altar. Hinschauen zeigt die Karte, [E] lernt."],
@@ -574,8 +575,10 @@ func ziel_pos(k: String) -> Vector3:
 		"meinbaum":
 			var mp = main.meinbaum.mein_pos() if main.meinbaum else null
 			return mp if mp != null else Vector3.INF
-		"schule":
-			return main.hschule.node.global_position if main.hschule and main.hschule.node else main.station_pos.get("huette", Vector3.INF)
+		"werkplatz":
+			return main.helfer2.node.global_position if main.helfer2 and main.helfer2.node else main.station_pos.get("huette", Vector3.INF)
+		"bank":
+			return main.hmarkt.bank_pos() if main.hmarkt else Vector3.INF
 		"talent":
 			return main.tbaum.node.global_position if main.tbaum and main.tbaum.node else main.station_pos.get("altar", Vector3.INF)
 		"mega":
@@ -1258,7 +1261,7 @@ func selbsttest() -> Array:
 	if alt_zu_neu(0) != 0 or alt_zu_neu(ALT_N) < n() or alt_zu_neu(ALT_N - 1) >= n() or alt_zu_neu(99) < n():
 		f.append("migration")
 	var alles := str(BUCH)
-	for w in ["Holzhof", "Hebel", "Vielfalt", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Helfer-Schule", "Fließbänder", "Schubkarre", "Baumeister", "Juwelen"]:
+	for w in ["Holzhof", "Hebel", "Vielfalt", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerber-Bank", "Fließbänder", "Schubkarre", "Baumeister", "Juwelen"]:
 		if not w in alles:
 			f.append("buch ohne " + w)
 	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 15.0:

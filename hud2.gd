@@ -319,7 +319,7 @@ func _quests() -> void:
 	if m.dorf and m.dorf.brief_da():
 		liste.append(["st_post", "Post ist da!", "Im Briefkasten im Camp liegt ein Brief", -1.0, m.dorf.POST_POS, "Brief", false])
 	elif m.hmarkt and (m.prog.get("hw", []) as Array).is_empty() and m.unlocked_zone >= 2:
-		liste.append(["st_huette", "Stell einen Helfer ein", "Am Helfer-Markt warten Bewerber", -1.0, m.station_pos.get("huette", Vector3.INF), "Helfer", false])
+		liste.append(["st_huette", "Stell einen Helfer ein", "Am Lagerfeuer sitzen Bewerber auf der Bank", -1.0, m.hmarkt.bank_pos(), "Helfer", false])
 	if m.wz2:  # Update 86: neues Werkzeug an der Werkzeug-Wand bei der Schmiede
 		for k in ["spitz", "zms"]:
 			if not m.wz2.hat(k) and m.unlocked_zone >= m.wz2.ab_zone(k) and m.money >= m.wz2.preis(k) * 0.6:
