@@ -506,7 +506,7 @@ func _ausbau(st: String) -> Dictionary:
 	var p: float = S.ausbau_preis(st)
 	var kann: bool = main.wood_store >= h and main.money >= p
 	return {"id": "st_" + st, "icon": "st_" + st, "name": "%s ausbauen" % main.BUILDINGS[st].name, "stufe": lv, "max": S.MAX_STUFE,
-		"effekt": "Mehr Stufen für die Upgrades dieses Astes, die echte Station wächst", "vorher": "★".repeat(lv), "nachher": "★".repeat(mini(lv + 1, S.MAX_STUFE)),
+		"effekt": "Mehr Stufen für die Upgrades dieses Astes, die echte Station wächst" + (", +1 Platz in der Helfer-Crew" if st == "huette" else ""), "vorher": "★".repeat(lv), "nachher": "★".repeat(mini(lv + 1, S.MAX_STUFE)),
 		"farbe": Color(1.0, 0.8, 0.35), "lock": lock, "kann": kann, "preis": "%d Holz + %s" % [h, main.fmt(p)],
 		"fehlt": "" if kann else ("fehlt Holz im Lager" if main.wood_store < h else _fehlt(p)), "kaufen": func(): S.req_ausbau.rpc_id(1, st)}
 
