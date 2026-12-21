@@ -5261,6 +5261,7 @@ func _update_goal() -> void:
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
 			"Tipp: Neben dem Ur-Altar steht der Talent-Baum. Jedes goldene Sägeblatt ist ein Punkt: schau eine Knospe an und lern mit [E]. Gelernte Talente werden goldene Früchte, und der Baum wächst mit.",
 			"Tipp: Halte [C] zum Ranzoomen. Mausrad dabei zoomt stärker oder schwächer.",
+			"Tipp: Schau einen Musiker am Lagerfeuer an und drück [E], dann macht er Pause oder spielt wieder mit.",
 			"Tipp: An deinem Upgrade-Baum siehst du alles auf einen Blick: Leuchtfrucht = gekauft, offene Blüte = kaufbar, grüne Knospe = noch zu.",
 			"Tipp: Nach dem Laden der Welt ruckelt es kaum noch: die Gebäude finden ihre Plätze jetzt viel schneller.",
 			"Tipp: Neuer Look! Alles hat jetzt gleich große, gemalte Pixel, oben warmes Licht und unten weiche Schatten. Ruckelt es, stell in den Einstellungen die Grafik eine Stufe runter.",
