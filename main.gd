@@ -299,6 +299,8 @@ var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
+var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
+var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var meinbaum: Node  # Update 102: meinbaum.gd (eigener Upgrade-Baum je Spieler mit Kristallen)
 var juwelen: Node  # Update 101: juwelen.gd (Runen-Steine an der Axt selbst umstecken, [K])
@@ -1139,6 +1141,14 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
+	viertel = preload("res://viertel.gd").new()
+	viertel.name = "Viertel"
+	viertel.main = self
+	add_child(viertel)
+	umzug = preload("res://umzug.gd").new()
+	umzug.name = "Umzug"
+	umzug.main = self
+	add_child(umzug)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1246,6 +1256,7 @@ func _build_world() -> void:
 	meinbaum.bauen()
 	regal.bauen()
 	holzhof.bauen()
+	viertel.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -1523,7 +1534,7 @@ func _build_hain() -> void:
 	hain_fence = Node3D.new()
 	add_child(hain_fence)
 	var h := HAIN_HALF + 1.0
-	for side in [[Vector3(0, 0, -h), Vector3(h * 2, 1.4, 0.4)], [Vector3(0, 0, h), Vector3(h * 2, 1.4, 0.4)],
+	for side in [[Vector3(0, 0, -h), Vector3(h * 2 - 0.4, 1.4, 0.4)], [Vector3(0, 0, h), Vector3(h * 2 - 0.4, 1.4, 0.4)],  # Update 109: Ecken nicht doppelt
 			[Vector3(-h, 0, 0), Vector3(0.4, 1.4, h * 2)], [Vector3(h, 0, 0), Vector3(0.4, 1.4, h * 2)]]:
 		_box(side[1], HAIN_POS + side[0] + Vector3(0, 0.7, 0), Color(0.55, 0.35, 0.2), hain_fence)
 	_label("EWIGER HAIN\nwächst immer wieder nach   [E]", HAIN_POS + Vector3(h + 1, 4, 0), hain_fence, 80)
@@ -4722,6 +4733,8 @@ func _update_hud() -> void:
 		prompt_label.text = build_hint()
 	else:
 		prompt_label.text = _interact_prompt() if overlay_kind == "" else ""
+		if umzug and overlay_kind == "":
+			prompt_label.text = umzug.prompt(prompt_label.text)
 
 
 func _update_goal() -> void:
@@ -4786,6 +4799,8 @@ func _update_goal() -> void:
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
+			"Tipp: Stationen kannst du selbst umstellen: Station ansehen und [U] gedrückt halten. Grün = passt, Linksklick stellt ab, [R] dreht.",
+			"Tipp: Zu eng im Camp? Süd-südwestlich vom Lagerfeuer liegt das Holzfäller-Viertel mit viel Platz für Stationen. Nachts leuchten dort die Laternen.",
 			"Tipp: Im Holzhof neben der Sägemühle kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm ...), gibt es bis +30 % Vielfalt-Bonus.",
 			"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
 			"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
@@ -7399,7 +7414,7 @@ func can_place(type: int, p: Vector3) -> String:
 func can_move_station(k: String, p: Vector3) -> String:
 	if not station_pos.has(k):
 		return "?"
-	if _dist_c(p) > BASE_LEVELS[base_level - 1].radius:
+	if _dist_c(p) > BASE_LEVELS[base_level - 1].radius and not (viertel and viertel.drin(p)):  # Update 109: oder im Holzfäller-Viertel
 		return "Gebäude müssen im Camp bleiben"
 	for o in station_pos:
 		if o != k and _flat(p).distance_to(_flat(station_pos[o])) < 8.0:
@@ -7515,6 +7530,8 @@ func set_station(k: String, pos: Vector3, rot: float) -> void:
 		tw.tween_property(n, "position", pos, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 		chips(pos + Vector3(0, 0.5, 0), Color(0.6, 0.5, 0.35), 18)
 		play_sfx("fall", pos, -10.0, 1.8)
+	if umzug:
+		umzug.nachziehen(k)  # Update 109: Wege, Deko, Holzhof, Regal ... ziehen mit
 
 
 @rpc("authority", "call_local", "reliable")
@@ -7528,6 +7545,8 @@ func sync_stations(d: Dictionary) -> void:
 				station_nodes[k].rotation.y = station_rot[k]
 	if stationen:
 		stationen.neu_platzieren.call_deferred()  # Update 95: Brett sucht nach dem Umstellen wieder eine freie Seite
+	if umzug and in_game:
+		umzug.nachziehen("")  # Update 109: Holzhof, Regal, eigene Bäume, Wege folgen den geladenen Plätzen
 
 
 func _stations_data() -> Dictionary:
@@ -7650,7 +7669,9 @@ func _set_ghost(key: String) -> void:
 	build_ghost_key = key
 	if key == "":
 		return
-	if key.begins_with("st:"):
+	if key.begins_with("st:") and umzug:
+		build_ghost = umzug.geist(key.substr(3))  # Update 109: echte Form der Station
+	elif key.begins_with("st:"):
 		build_ghost = Node3D.new()
 		_box(Vector3(7, 0.3, 7), Vector3(0, 0.15, 0), Color.WHITE, build_ghost, false)
 		_box(Vector3(0.6, 2.5, 0.6), Vector3(0, 1.25, 0), Color.WHITE, build_ghost, false)
@@ -7693,6 +7714,8 @@ func _build_tick() -> void:
 	if moving_station != "":
 		_set_ghost("st:" + moving_station)
 		why = can_move_station(moving_station, p)
+		if why == "" and umzug:
+			why = umzug.frei(moving_station, p, build_rot)
 	else:
 		var avail := _avail_pieces()
 		build_sel = clampi(build_sel, 0, avail.size() - 1)
@@ -7741,6 +7764,8 @@ func _build_input(event: InputEvent) -> bool:
 					req_move_station.rpc_id(1, moving_station, build_pos, build_rot)
 					moving_station = ""
 					build_rot = 0.0
+					if umzug:
+						umzug.fertig()
 				elif foerder and foerder.ist_band(avail[build_sel]):
 					foerder.bau_klick(build_pos)
 				else:
@@ -7751,6 +7776,8 @@ func _build_input(event: InputEvent) -> bool:
 			MOUSE_BUTTON_RIGHT:
 				if moving_station != "":
 					moving_station = ""
+					if umzug:
+						umzug.fertig()
 					return true
 				if foerder and foerder.bau_abbruch():
 					return true
@@ -7944,7 +7971,7 @@ func _build_fab() -> void:
 	fab_fence = Node3D.new()
 	fab_root.add_child(fab_fence)
 	var h := FAB_HALF + 1.0
-	for side in [[Vector3(0, 0, -h), Vector3(h * 2, 1.4, 0.4)], [Vector3(0, 0, h), Vector3(h * 2, 1.4, 0.4)], [Vector3(h, 0, 0), Vector3(0.4, 1.4, h * 2)]]:
+	for side in [[Vector3(-0.1, 0, -h), Vector3(h * 2 - 0.2, 1.4, 0.4)], [Vector3(-0.1, 0, h), Vector3(h * 2 - 0.2, 1.4, 0.4)], [Vector3(h, 0, 0), Vector3(0.4, 1.4, h * 2)]]:  # Update 109
 		_box(side[1], side[0] + Vector3(0, 0.7, 0), Color(0.45, 0.45, 0.5), fab_fence)
 	_label("FABRIK-GELÄNDE\n[E] kaufen (ab Zone %d)" % FAB_ZONE, Vector3(-h - 1, 4, 0), fab_fence, 80)
 	_label("FABRIK", Vector3(0.5, 8.6, -3.5), fab_root, 140)
@@ -9614,6 +9641,30 @@ func _selftest() -> void:
 			fails.append("holzhof %.1f %.1f %.1f %d" % [g1, g2, g3, wood_store])
 		prog.erase("hof")
 		wood_store = ws105
+		# Update 109: Holzfäller-Viertel (gerodet, Platz für Stationen) + Umzug mit Platz-Prüfung
+		viertel._roden()
+		var f109: Array = viertel.pruef()
+		var vz: Vector3 = viertel.node.global_transform * Vector3(-3.5, 0, -4.0)
+		umzug._sammeln("rad")
+		if umzug.frei("rad", vz, 0.0) != "" or can_move_station("rad", vz) != "":
+			f109.append("frei " + umzug.frei("rad", vz, 0.0) + can_move_station("rad", vz))
+		if umzug.frei("rad", station_pos.schmiede, 0.0) == "" or umzug.frei("rad", FIRE_POS, 0.0) == "":
+			f109.append("blockt nicht")
+		var g109: Node3D = umzug.geist("schmiede")
+		if g109.get_child_count() < 2:
+			f109.append("geist")
+		g109.free()
+		var rad109: Vector3 = station_pos.rad
+		req_move_station("rad", vz, 0.0)
+		if station_pos.rad != Vector3(roundf(vz.x), 0, roundf(vz.z)):
+			f109.append("umzug " + str(station_pos.rad))
+		req_move_station("rad", rad109, 0.0)
+		if station_pos.rad != rad109:
+			f109.append("zurück")
+		if campwege.mehr.get(viertel.NAME, Vector3.INF) == Vector3.INF or not umzug.kann("schmiede") or umzug.kann("teich"):
+			f109.append("ziele")
+		if not f109.is_empty():
+			fails.append("u109 " + str(f109))
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -10472,6 +10523,45 @@ func _shot() -> void:
 			local_player.spring.spring_length = 2.2
 			local_player.yaw += PI * 0.75
 			local_player.pitch = -0.35])
+	if "--u109" in args and local_player and viertel and viertel.node:  # Update 109: Holzfäller-Viertel, Laternen nachts, Umzug
+		var vn: Node3D = viertel.node
+		shot_posen.append(["viertel", func():
+			day_time = 0.4
+			_pose(vn.global_transform * Vector3(3.0, 0.5, -viertel.HZ - 9.0), vn.global_transform * Vector3(0, 1.5, 3.0), -0.12)])
+		shot_posen.append(["viertel_innen", func():
+			_pose(vn.global_transform * Vector3(-11.0, 0.5, -8.5), vn.global_transform * Vector3(4.0, 1.2, 6.0), -0.1)])
+		shot_posen.append(["viertel_huette", func():
+			_pose(vn.global_transform * Vector3(-5.5, 0.5, 0.5), vn.global_transform * Vector3(-9.8, 1.5, 6.8), -0.05)])
+		shot_posen.append(["viertel_nacht", func():
+			day_time = 0.95
+			await get_tree().create_timer(1.2).timeout
+			_pose(vn.global_transform * Vector3(3.0, 0.5, -viertel.HZ - 9.0), vn.global_transform * Vector3(0, 1.5, 3.0), -0.12)
+			await get_tree().create_timer(0.8).timeout])
+		shot_posen.append(["laternen_nacht", func():
+			day_time = 0.95
+			_pose(_flat(FIRE_POS) + Vector3(-4.0, 0.5, 6.0), _flat(FIRE_POS) + Vector3(-20.0, 1.0, 16.0), -0.08)
+			await get_tree().create_timer(1.0).timeout])
+		shot_posen.append(["wegweiser", func():
+			day_time = 0.4
+			var wp: Vector3 = campwege._weiser_pos(_flat(FIRE_POS), Vector3(-1, 0, 0))
+			_pose(wp + Vector3(2.5, 0.5, -2.5), wp + Vector3(0, 1.6, 0), 0.0)])
+		shot_posen.append(["umzug", func():
+			day_time = 0.4
+			var rp: Vector3 = _flat(station_pos.rad)
+			_pose(rp + Vector3(3.0, 0.5, 9.0), rp + Vector3(1.0, 0, 3.0), -0.45)
+			await get_tree().create_timer(0.3).timeout
+			umzug.starten("rad")
+			await get_tree().create_timer(0.6).timeout])
+		shot_posen.append(["umzug_rot", func():
+			var sp: Vector3 = _flat(station_pos.schmiede)
+			_pose(sp + Vector3(9.0, 0.5, 5.0), sp + Vector3(0, 0, 0), -0.4)
+			await get_tree().create_timer(0.6).timeout
+			print("U109POSE umzug_rot ", build_ok, " ", aim_text)])
+		shot_posen.append(["umzug_viertel", func():
+			_pose(vn.global_transform * Vector3(0, 0.5, -4.0), vn.global_transform * Vector3(0, 0, 2.0), -0.45)
+			await get_tree().create_timer(0.6).timeout
+			print("U109POSE umzug_viertel ", build_ok, " ", aim_text, " lokal ", vn.global_transform.affine_inverse() * build_pos)
+			umzug.fertig()])
 	if "--u105" in args and local_player and holzhof and holzhof.node:  # Update 105: Kontrollbilder Holzhof
 		var hn: Node3D = holzhof.node
 		shot_posen.append(["hof", func():
@@ -10521,6 +10611,39 @@ func _shot() -> void:
 		for z in holzhof.pruef():
 			print("U105CHECK ", z.get_path(), " ", z.global_position)
 		print("U105CHECK platz ", holzhof.node.global_position, " muehle ", station_pos.muehle)
+	if "--u109check" in args:  # Update 109: alle Camp-Dinge paarweise (campcheck.gd)
+		await get_tree().create_timer(11.0).timeout
+		if campwege.nodes.is_empty():
+			campwege._bauen()  # headless baut die Wege sonst nicht
+		viertel.laternen_neu()
+		viertel._roden()
+		var z109: Array = await preload("res://campcheck.gd").pruef(self)
+		for z in z109:
+			print("U109CHECK ", z)
+		print("U109CHECK ende ", z109.size() - 1, " Treffer, ohne Weg: ", campwege.ohne_weg)
+		for k109 in ["rad", "auktion"]:  # Umzug ins Holzfäller-Viertel: passt alles noch (Wege, Deko, Holzhof ...)?
+			umzug._sammeln(k109)
+			var ziel109 := Vector3.INF
+			for lz in [-6.0, -4.0, -2.0, 0.0, 2.0]:  # erster freier Platz im Viertel (wie ein Spieler ihn sucht)
+				for lx in ([-3.0, -1.0] if k109 == "rad" else [3.0, 1.0, -1.0]):
+					var q109: Vector3 = viertel.node.global_transform * Vector3(lx, 0, lz)
+					if ziel109 == Vector3.INF and umzug.frei(k109, q109, viertel.node.rotation.y + PI) == "" and can_move_station(k109, q109) == "":
+						ziel109 = q109
+			print("U109CHECK umzug ", k109, " nach ", ziel109, " frei=", ziel109 != Vector3.INF)
+			if ziel109 == Vector3.INF:
+				continue
+			req_move_station(k109, ziel109, viertel.node.rotation.y + PI)
+			if k109 == "rad":
+				await get_tree().create_timer(1.5).timeout
+		await get_tree().create_timer(1.5).timeout
+		campwege._bauen()
+		viertel.laternen_neu()
+		viertel._roden()
+		var u109: Array = await preload("res://campcheck.gd").pruef(self)
+		for z in u109:
+			print("U109CHECK nach-umzug ", z)
+		print("U109CHECK umzug-ende ", u109.size() - 1, " Treffer, ohne Weg: ", campwege.ohne_weg, ", rad ", station_pos.rad, " auktion ", station_pos.auktion)
+		get_tree().quit()
 	if "--u104check" in args and regal:
 		await get_tree().create_timer(8.0).timeout
 		for z in regal.pruef():
@@ -17568,6 +17691,9 @@ func _camp_signs() -> void:
 		var s := Node3D.new()
 		s.position = Vector3(-4.6, 0, -5.2)
 		s.rotation.y = 0.35
+		if key in ["rad", "muehle"]:  # Update 109: links stand das Schild im Ur-Altar / bei Lampen-Opa
+			s.position = Vector3(4.2 if key == "rad" else 3.8, 0, -5.2)
+			s.rotation.y = -0.35
 		st.add_child(s)
 		var m := MeshInstance3D.new()
 		m.mesh = glb_mesh("res://models/camp2.glb", "Wegschild")
@@ -18584,7 +18710,7 @@ func _build_amboss() -> void:
 		return
 	amboss = MeshInstance3D.new()
 	amboss.mesh = glb_mesh("res://models/runen.glb", "Amboss")
-	amboss.position = Vector3(4.2, 0, -4.4)
+	amboss.position = Vector3(5.6, 0, -1.0)  # Update 109: vorher im Pfosten des Westtors
 	amboss.scale = Vector3.ONE * 1.2
 	st.add_child(amboss)
 
@@ -19241,7 +19367,7 @@ func _monkey_hat(head: Node3D) -> Node3D:
 # Radio auf dem Baumstumpf (Musik geht an alle), Affe "Bongo" trommelt zu Fritz' Liedern,
 # Tanz-Emotes (Taste T), Team-Wappen auf einer wehenden Fahne.
 
-const RADIO_POS := Vector3(5.2, 0, 256.6)
+const RADIO_POS := Vector3(5.8, 0, 255.9)  # Update 109: weiter raus, Bongos Trommel stand im Radio-Stumpf
 const DRUM_POS := Vector3(5.9, 0, 261.2)
 var drum_p := DRUM_POS  # Update 75: Bongo kann auf der Buehne den Platz wechseln (dorf.gd)
 const FLAG_POS := Vector3(6.0, 0, 279.0)

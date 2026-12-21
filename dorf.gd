@@ -567,7 +567,7 @@ func spot_pos() -> Vector3:
 func _spot_bauen() -> void:
 	spot = Node3D.new()
 	main.add_child(spot)
-	spot.global_position = spot_pos() + Vector3(0, 0.04, 0)
+	spot.global_position = spot_pos() + Vector3(0, 0.08, 0)  # Update 109: Scheibe über dem Pflaster (oben 0.065)
 	spot_disc = MeshInstance3D.new()
 	spot_disc.mesh = main._cyl(0.9, 0.9, 0.06, 24)
 	var mt := StandardMaterial3D.new()
@@ -585,6 +585,7 @@ func _spot_bauen() -> void:
 	ms.albedo_color = Color(1, 0.85, 0.4, 0.12)
 	strahl.material_override = ms
 	strahl.position.y = 1.6
+	strahl.set_meta("darf_rein", true)  # Lichtkegel, kein Ding (--u109check)
 	spot.add_child(strahl)
 	var lb: Label3D = main._label("♪ MITSPIELEN ♪\n[E]", Vector3(0, 3.0, 0), spot, 44)
 	lb.modulate = Color(1, 0.85, 0.35)
@@ -856,7 +857,7 @@ func _buehne_tick() -> void:
 	if podeste.is_empty():
 		for i in REIHE.size():
 			var pd := MeshInstance3D.new()
-			pd.mesh = main._cyl(0.95, 1.0, 0.16, 10)
+			pd.mesh = main._cyl(0.95, 1.0, 0.03, 10)  # Update 109: flach (sonst stecken die Instrumente drin), knapp über dem Pflaster
 			pd.material_override = _holz()
 			main.add_child(pd)
 			podeste.append(pd)
@@ -872,7 +873,7 @@ func _buehne_tick() -> void:
 		n.rotation.y = _gesicht(n) + float(b_off[k])
 		var an: bool = spielt(k) and (k != "fine" or main.unlocked_zone >= FINE_ZONE)
 		n.visible = an
-		(podeste[i] as MeshInstance3D).position = Vector3(p.x, 0.05, p.z)
+		(podeste[i] as MeshInstance3D).position = Vector3(p.x, 0.08, p.z)  # Pflaster oben 0.065
 	main.drum_p = _knoten("bongo").position
 
 

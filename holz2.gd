@@ -12,7 +12,7 @@ var main: Node
 var headless := false
 const GLB := "res://models/holz2.glb"  # art/holz2.py
 
-const TURM_OFF := Vector3(8.5, 0, -6.0)    # vorn rechts an der Muehle, zum Camp hin     # neben der Muehle
+const TURM_OFF := Vector3(8.5, 0, -7.0)    # vorn rechts an der Muehle, zum Camp hin     # neben der Muehle
 const TURM_SICHER := 10                     # bis hier kippt er nie
 const TURM_RISIKO := 0.018                  # pro Stamm ueber TURM_SICHER
 const TURM_BONUS := 0.05                    # +5 % Verkaufswert je Stamm im Turm
