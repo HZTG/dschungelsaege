@@ -186,6 +186,8 @@ func _ui_bauen() -> void:
 			main.inv_tab = tab
 			main.open_overlay("inventar"))
 		b.custom_minimum_size = Vector2(150, 46)
+	var ba: Button = main._btn(leiste, "Meine Äxte", true, func(): main.open_overlay("beute"))  # Update 115
+	ba.custom_minimum_size = Vector2(150, 46)
 	_fuellen()
 
 

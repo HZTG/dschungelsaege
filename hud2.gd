@@ -300,7 +300,11 @@ func _quests() -> void:
 	if m.unlocked_zone < m.MAX_ZONE:
 		var nz: int = m.unlocked_zone + 1
 		var price: float = m.zone_price(nz)
-		if m.money >= price:
+		var lf: int = m.lvl_fehlt(nz)
+		if lf > 0:  # Update 115: erst das Holzfäller-Level
+			var lv: int = int(m.prog.get("lvl", 0))
+			liste.append(["t_zone", "Zone %d ab Level %d" % [nz, m.lvl_fuer_zone(nz)], "Holzfäller-Level %d: Bäume fällen gibt Erfahrung" % (lv + 1), clampf(float(m.prog.get("xp", 0.0)) / m.xp_need(lv), 0.0, 1.0), Vector3.INF, "", false])
+		elif m.money >= price:
 			liste.append(["t_zone", "Zone %d freischlagen!" % nz, "Genug Geld! Geh zur Hecke und drück [E]", 1.0, _mauer(pp), "Hecke", true])
 		else:
 			liste.append(["t_zone", "Zone %d: %s" % [nz, m.ZONES[nz].name], "%s von %s Geld" % [m.fmt(m.money), m.fmt(price)], clampf(m.money / price, 0.0, 1.0), Vector3.INF, "", false])

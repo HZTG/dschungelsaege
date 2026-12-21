@@ -6,7 +6,7 @@ extends Node
 ##   (Gondel am Seil im hohen Bogen über den Wald, alle sehen sie), kein Teleport ohne Show.
 ## - Ausgetretene Wege: der Host merkt sich, wo Spieler draußen laufen (5-m-Felder); oft begangene Felder werden
 ##   als Erd-Flecken sichtbar, so treten sich echte Wege in den Boden.
-## Daten: main.prog.ww {"p<zone>": 1} (entdeckt), main.prog.pfad {"x,z": n}
+## Daten: main.prog.ww {"p<zone>": 1} (entdeckt), main.prog.trampel {"x,z": n}
 
 var main: Node
 var d: Node
@@ -327,7 +327,7 @@ func _pfad_host(delta: float) -> void:
 func pfad_schritt(p: Vector3) -> void:
 	if main._eucl_c(p) < main.ZR[0] + 2.0 or p.y > 1.5 or p.y < -1.0 or main.zone_at(p) <= 0:
 		return
-	var pf: Dictionary = main.prog.get("pfad", {})
+	var pf: Dictionary = main.prog.get("trampel", {})
 	var k := "%d,%d" % [floori(p.x / PFAD_ZELLE), floori(p.z / PFAD_ZELLE)]
 	pf[k] = mini(PFAD_N_MAX, int(pf.get(k, 0)) + 1)
 	if pf.size() > PFAD_MAX:  # zu viele Felder: das schwächste wächst wieder zu
@@ -338,14 +338,14 @@ func pfad_schritt(p: Vector3) -> void:
 				wn = int(pf[q])
 				weg = q
 		pf.erase(weg)
-	main.prog["pfad"] = pf
+	main.prog["trampel"] = pf
 	pfad_dirty = true
 
 
 func _pfad_zeigen() -> void:
 	if d.headless():
 		return
-	var pf: Dictionary = main.prog.get("pfad", {})
+	var pf: Dictionary = main.prog.get("trampel", {})
 	var h := hash(pf)
 	if h == pfad_sig:
 		return
@@ -392,7 +392,7 @@ func _pfad_zeigen() -> void:
 func selbsttest() -> Array:
 	var f := []
 	var alt = main.prog.get("ww")
-	var alt_pf = main.prog.get("pfad")
+	var alt_pf = main.prog.get("trampel")
 	var uz: int = main.unlocked_zone
 	main.unlocked_zone = maxi(uz, 5)
 	zeigen()
@@ -413,18 +413,18 @@ func selbsttest() -> Array:
 		_arme()
 		if posts[0].arme.size() != 1 or posts[main.TRAILS].arme.size() != 1 or posts[main.TRAILS].arme[0].ziel.zone != 0:
 			f.append("ww arme %d %d" % [posts[0].arme.size(), posts[main.TRAILS].arme.size()])
-	main.prog.erase("pfad")
+	main.prog.erase("trampel")
 	var w: Vector3 = d.posten.spot(4).pos
 	for i in 5:
 		pfad_schritt(w)
 	pfad_schritt(main.CENTER)
-	if int(main.prog.pfad.values()[0]) != 5 or main.prog.pfad.size() != 1:
-		f.append("ww pfad %s" % [main.prog.pfad])
+	if int(main.prog.trampel.values()[0]) != 5 or main.prog.trampel.size() != 1:
+		f.append("ww pfad %s" % [main.prog.trampel])
 	for i in PFAD_MAX + 5:
 		pfad_schritt(Vector3(i * 6.0 + 300.0, 0, 900.0))
-	if main.prog.pfad.size() > PFAD_MAX:
-		f.append("ww pfad max %d" % main.prog.pfad.size())
-	for x in [["ww", alt], ["pfad", alt_pf]]:
+	if main.prog.trampel.size() > PFAD_MAX:
+		f.append("ww pfad max %d" % main.prog.trampel.size())
+	for x in [["ww", alt], ["trampel", alt_pf]]:
 		if x[1] == null:
 			main.prog.erase(x[0])
 		else:
@@ -457,6 +457,6 @@ func posen() -> void:
 		for i in 40:
 			var p: Vector3 = w.lerp(main.CENTER, i / 40.0)
 			pf["%d,%d" % [floori(p.x / PFAD_ZELLE), floori(p.z / PFAD_ZELLE)]] = 10 + i % 20
-		ma.prog["pfad"] = pf
+		ma.prog["trampel"] = pf
 		var mid: Vector3 = w.lerp(main.CENTER, 0.6)
 		ma._pose(mid + Vector3(0, 9.0, 0) + main._flat(w - main.CENTER).normalized() * -10.0, mid, -0.6)])

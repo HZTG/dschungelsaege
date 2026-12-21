@@ -189,6 +189,7 @@ func _verkaufen() -> void:
 
 
 func _kaufen() -> void:
+	_aexte()
 	for st in ["kraft", "haendler", "tragen"]:
 		while main.pstat_free(1) > 0 and main.ps(1, st) < 30:
 			main.req_stat(st)
@@ -223,7 +224,9 @@ func _optionen() -> Array:
 		o.append([main.mill_price(), func(): main.req_buy("mill")])
 	var nz: int = main.unlocked_zone + 1
 	if nz <= main.MAX_ZONE:
-		if main.waechter.blockiert(nz):
+		if main.lvl_fehlt(nz) > 0:
+			pass  # Update 115: erst das Level
+		elif main.waechter.blockiert(nz):
 			if waechter_id < 0 and main.money >= main.zone_price(nz) * 0.5:
 				waechter_id = main.waechter._waechter_id()
 		else:
@@ -271,6 +274,8 @@ func _bericht() -> void:
 	for v in schlaege_liste:
 		sch += float(v)
 	sch = sch / maxf(1.0, schlaege_liste.size())
+	var ax: Dictionary = main.beute.axt(main._pname(1))
+	print("SIMBOT axt=%s z%d +%d" % [main.beute.SELTEN[int(ax.get("s", 0))].n, int(ax.get("z", 0)), int(ax.get("st", 0))] if not ax.is_empty() else "SIMBOT axt=keine")
 	print("SIMBOT h=%.0f zone=%d lvl=%d geld=%s werkzeug=%d %s rucksack=%d muehle=%d helfer=%d baeume=%d schlaege/baum=%.1f verkauf/min=%s sonst/min=%s" % [
 		uhr / 3600.0, main.unlocked_zone, int(main.prog.get("lvl", 0)), main.fmt(main.money), main.tool_level,
 		main.TOOL_TIERS[main.tool_tier()].name, main.bag_cap(1), main.mill_level, main.hmarkt.crew().size() if main.hmarkt else 0,
@@ -278,3 +283,25 @@ func _bericht() -> void:
 	schlaege_liste.clear()
 	verkauf_std = 0.0
 	sonst_std = 0.0
+
+
+## Update 115: beste Axt in die Hand, schwache zerlegen, ausgerüstete verbessern (Takt 0.7)
+func _aexte() -> void:
+	var b = main.beute
+	var pn: String = main._pname(1)
+	var liste: Array = b.aexte_von(pn)
+	if liste.is_empty():
+		return
+	var best: Dictionary = liste[0]
+	for a in liste:
+		if b.wert(a) > b.wert(best):
+			best = a
+	if int(best.id) != int(b.axt(pn).get("id", -1)):
+		b.req_ausruesten(int(best.id))
+		print("SIMBOT %.1f Std: neue Axt in der Hand: %s %s Zone %d" % [uhr / 3600.0, b.SELTEN[int(best.s)].n, b.name_von(best), int(best.z)])
+	for a in liste.duplicate():
+		if int(a.id) != int(best.id) and b.wert(a) < b.wert(best) * 0.8:
+			b.req_zerlegen(int(a.id))
+	var p: Array = b.verbessern_preis(best)
+	if int(best.st) < b.MAX_ST and main.money >= float(p[0]) * 3.0 and int(main.inv.get(1, {}).get("splitter", 0)) >= int(p[1]):
+		b.req_verbessern(int(best.id), 0.7)

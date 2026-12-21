@@ -61,7 +61,17 @@ func eq_of(pname: String) -> int:
 	return id if id >= 0 and has(id) else -1
 
 
+## Update 115: in der Hand liegt die eigene Beute-Axt (beute.gd); Sammler-Äxte hängen nur noch an der Wand (+1 % Team)
+func hand_modell(pname: String) -> int:
+	if bool(main.TOOL_TIERS[main.tool_tier()].get("saw", false)):
+		return -1  # mit der Kettensäge hält man die Säge
+	var m: int = main.beute.modell(pname) if main.beute else -1
+	return m if m >= 0 else eq_of(pname)
+
+
 func _perk(peer: int, k: String) -> float:
+	if main.beute and main.beute.modell(main._pname(peer)) >= 0:
+		return 0.0
 	var id := eq_of(main._pname(peer))
 	if id < 0:
 		return 0.0
@@ -144,6 +154,8 @@ func on_special(kind: String, sender: int) -> void:
 func on_puzzle(done: int, sender: int) -> void:
 	if done >= 4:
 		grant(_find("puzzle"), 1.0, main._pname(sender))
+	if main.beute:
+		main.beute.truhe(sender, main._player(sender).global_position if main._player(sender) else Vector3.ZERO, 1)  # Update 115
 
 
 func on_season() -> void:
@@ -253,6 +265,7 @@ func fill() -> void:
 			tab = i
 			forge_id = -1
 			main._fill_overlay())
+	main._btn(tr, "Meine Äxte (Beute)", true, func(): main.open_overlay("beute"))  # Update 115
 	main._lbl(body, 17, Color(1, 0.9, 0.6)).text = "%d von %d Äxten an der Wand: +%d %% Schaden fürs ganze Team." % [owned().size(), SAMMEL.size(), owned().size()]
 	if tab == 0:
 		_fill_sammlung(body)

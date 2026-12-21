@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 114  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 115  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -277,6 +277,7 @@ const ITEMS := {
 	"fossil": {"name": "Ammonit-Fossil", "color": Color(0.75, 0.62, 0.45), "sell": 5000, "use": ""},
 	"eiskristall": {"name": "Eiskristall", "color": Color(0.65, 0.88, 1.0), "sell": 1800, "use": "Doppelt so stark hacken (3 min)"},
 	# Update 44 Minen: Erze fuer die Zwergen-Schmiede
+	"splitter": {"name": "Axt-Splitter", "color": Color(0.75, 0.78, 0.85), "sell": 20, "use": ""},  # Update 115: aus zerlegten Äxten
 	"kupfer": {"name": "Kupfererz", "color": Color(0.9, 0.5, 0.25), "sell": 150, "use": ""},
 	"eisen": {"name": "Eisenerz", "color": Color(0.62, 0.4, 0.32), "sell": 300, "use": ""},
 	"gluterz": {"name": "Gluterz", "color": Color(1.0, 0.45, 0.1), "sell": 600, "use": ""},
@@ -398,6 +399,7 @@ var welt2: Node  # Update 66: welt2.gd (Schoenere Welt)
 var menues: Node  # Update 65: menues.gd (Menues mit Gefuehl)
 var finale: Node3D  # Update 61: finale.gd (Mega-Baum wehrt sich, Endflug, Denkmal, Laternen)
 var aexte: Node  # Update 60: aexte.gd (Axt-Sammlung, Schmieden im Takt, Axt-Wand)
+var beute: Node  # Update 115: beute.gd (eigene Äxte als Beute, Axt-Ständer)
 var werkstatt: Node3D  # Update 59: werkstatt.gd (freies Bauen, Haengematte, Zelt, Puzzle-Truhen)
 var seele: Node  # Update 56: ui_seele.gd (Ranken, Gluehwuermchen, wackelnde Knoepfe)
 var sloth: Node3D
@@ -831,11 +833,42 @@ func tool_name() -> String:
 
 
 func tool_dmg() -> float:
-	return 10.0 * pow(1.24, tool_level) * (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0))) * (1.0 + 0.08 * zw_lvl("wetz")) * (1.15 if prog.get("excal", false) else 1.0) * (werkbank2.dmg_mult() if werkbank2 else 1.0) * (koehlerei.dmg_mult() if koehlerei else 1.0)
+	return tool_dmg_fuer(_my_id())
+
+
+## Update 115: Grundschaden kommt von der eigenen Axt (beute.gd), dazu die gedeckelten Dauer-Boni.
+func tool_dmg_fuer(peer: int) -> float:
+	return beute.dmg(peer) * dauer_mult(peer)
+
+
+## Update 115: alle festen Boni (Werkzeug-Stufe, Talente, Kraft, Tiere, Feste ...) zusammen
+## geben höchstens +60 %. So bleibt ein Baum der eigenen Zone bei etwa 8-12 Schlägen;
+## schneller wird man über bessere Beute-Äxte und kurze Buffs, nicht über endlose Faktoren.
+const DAUER_MAX := 0.6
+
+
+func dauer_roh(peer: int) -> float:
+	return perm_bonus() * (1.0 + 0.05 * ps(peer, "kraft") + 0.01 * role_lvl(peer, "faeller")) * aexte.dmg_mult(peer) * tiere.dmg_mult(peer) * geschichten.dmg_mult(peer) * welt2.dmg_mult(peer) * feste.dmg_mult(peer) * dorf.dmg_mult(peer)
+
+
+func dauer_mult(peer: int) -> float:
+	return 1.0 + DAUER_MAX * (1.0 - 1.0 / maxf(1.0, dauer_roh(peer)))
+
+
+func perm_dmg_mult() -> float:
+	return dauer_mult(_my_id())
+
+
+func perm_bonus() -> float:
+	return (1.0 + 0.04 * tool_level) * (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0))) * (1.0 + 0.08 * zw_lvl("wetz")) * (1.15 if prog.get("excal", false) else 1.0) * (werkbank2.dmg_mult() if werkbank2 else 1.0) * (koehlerei.dmg_mult() if koehlerei else 1.0)
 
 
 func tool_cd() -> float:
-	return TOOL_TIERS[tool_tier()].cd * (1.0 - 0.025 * u("tempo")) * (1.0 - 0.05 * rune_lvl("wind"))
+	return tool_cd_fuer(_my_id())
+
+
+func tool_cd_fuer(peer: int) -> float:
+	return TOOL_TIERS[tool_tier()].cd * beute.cd_mult(peer) * (1.0 - 0.025 * u("tempo")) * (1.0 - 0.05 * rune_lvl("wind"))
 
 
 func tool_price() -> float:
@@ -1119,6 +1152,11 @@ func _build_world() -> void:
 	aexte.name = "Aexte"
 	aexte.main = self
 	add_child(aexte)
+	beute = preload("res://beute.gd").new()
+	beute.name = "Beute"
+	beute.main = self
+	add_child(beute)
+	beute.bauen()
 	werkstatt = preload("res://werkstatt.gd").new()
 	werkstatt.name = "Werkstatt"
 	werkstatt.main = self
@@ -1523,7 +1561,7 @@ const LAGER_PLAN := {
 	"Koehlerplatz": "holz", "Kohlenmeiler": "holz", "Laster": "holz",
 	"Gaertnerei": "wohnen", "KapiStall": "wohnen",
 	"WochenWettbewerb": "natur", "SkulpturenPark": "natur", "AussichtsTurm": "natur",
-	"Museum": "markt", "Taverne": "markt",
+	"Museum": "markt", "Taverne": "markt", "AxtStaender": "holz",
 }
 
 
@@ -1605,8 +1643,8 @@ func zone_req_tier(z: int) -> int:
 	return clampi(roundi(zq(z)) - 2, 0, TOOL_TIERS.size() - 1)  # Update 39: 15 Stufen
 
 
-func hard_mult(z: int) -> float:
-	return 1.0 if tool_tier() >= zone_req_tier(z) else 0.2
+func hard_mult(_z: int) -> float:
+	return 1.0  # Update 115: Zonen sperrt jetzt das Holzfäller-Level, die Axt-Zone macht Bäume weich oder zäh
 
 
 func _zone_band(z: int) -> Vector2:
@@ -2541,11 +2579,11 @@ func req_chop_special(id: int, crit: bool) -> void:
 	if _flat(p.global_position).distance_to(_flat(s.pos)) > s.r + 5.0:
 		return
 	var now := Time.get_ticks_msec()
-	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
+	if now - int(last_hit.get(sender, 0)) < tool_cd_fuer(sender) * 700.0:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * feste.dmg_mult(sender) * dorf.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
+	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
 	if handwerk:
 		dmg *= handwerk.riese_mult(id, str(s.type), sender, now)  # Update 113: Riesenbäume allein langsam, zu zweit 3x
 	s.hp = maxf(0.0, s.hp - dmg)
@@ -2576,6 +2614,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 	var who: String = p.player_name
 	fell_special.rpc(id, dir)
 	aexte.on_special(s.type, sender)  # Update 60: Sammler-Aexte
+	beute.on_special(s.type, sender, s.pos)  # Update 115: sichere Axt-Beute
 	_stat(sender, "spezial", 1)  # Update 63
 	match s.type:
 		"mega":
@@ -2697,7 +2736,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 		var roll := randf()
 		boss = 4 if roll < 0.08 else (3 if is_night() and roll < 0.45 else randi() % 3)
 	var n := players_node.get_child_count()
-	var mx := zone_hp(z) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0))) * (1.0 + (0.5 if type == "boss" else 0.3) * (n - 1))
+	var mx := zone_hp(z) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0))) * (1.0 + (0.5 if type == "boss" else 0.3) * (n - 1)) * 0.3  # Update 115: Axt-Schaden ist jetzt ~1/12 Baum statt ~1/3, sonst dauern Bosse 4x so lang
 	var cleared := PackedInt32Array()  # Baeume am Platz verschwinden
 	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
 	for dx in [-1, 0, 1]:
@@ -4676,6 +4715,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "aexte":
 		aexte.fill()
 		return
+	if overlay_kind == "beute":
+		beute.fill()
+		return
 	if overlay_kind == "denkmal":
 		finale.fill()
 		return
@@ -5100,6 +5142,11 @@ func _update_goal() -> void:
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
 			"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
+			"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",
+			"Tipp: Äxte gibt es in fünf Seltenheiten: Gewöhnlich, Gut, Selten, Episch und Legendär. Jede hat eigene Eigenschaften wie Funken, Wucht oder Glück.",
+			"Tipp: Bosse, Wächter, die Nebel-Truhe und jedes fünfte Level geben sicher eine neue Axt. Manchmal steigt auch aus einem ganz normalen Baum eine heraus!",
+			"Tipp: Am Axt-Ständer neben der Schmiede nimmst du eine Axt in die Hand, verbesserst sie im Takt, schmiedest sie um oder zerlegst sie zu Axt-Splittern.",
+			"Tipp: Beile sind schnell, Spalter langsam und wuchtig. Eine Axt aus einer höheren Zone macht deine Bäume viel weicher.",
 			"Tipp: Vom Lagerfeuer führen vier Tore in die Viertel: Holz & Werkstatt im Süden, Handwerk & Wohnen im Westen, Wald & Abenteuer im Norden, Markt & Feierabend im Osten.",
 			"Tipp: Am Camp-Rand hat jeder sein eigenes Grundstück. Lade Stämme am Holzstapel ab und bau am Schild dein Haus aus: Zelt, Hütte, Blockhaus.",
 			"Tipp: Möbel im eigenen Haus (Bett, Ofen, Axt-Wand, Trophäen) baust du aus deinem Holz. Jeder Komfort-Punkt gibt +1 % Geld beim Verkaufen.",
@@ -5501,6 +5548,8 @@ func _interact_prompt() -> String:
 			return spiel.rad_prompt() if spiel else "[E] Glücksrad drehen (kostet %s)" % fmt(spin_cost())  # C7: Gratis-Dreh
 		"weg":
 			var wz := unlocked_zone + 1
+			if lvl_fehlt(wz) > 0:  # Update 115
+				return "Zone %d braucht Holzfäller-Level %d (ihr seid Level %d). Fällt weiter Bäume!" % [wz, lvl_fuer_zone(wz), int(prog.get("lvl", 0)) + 1]
 			if waechter.blockiert(wz):
 				return "Erst den WÄCHTER-BAUM fällen (Kompass: Wächter), dann geht die Hecke auf"
 			if money < zone_price(wz):
@@ -5598,6 +5647,8 @@ func _interact_prompt() -> String:
 			return campleben.prompt(t)
 		"laster":
 			return laster.prompt(t)
+		"beute":
+			return beute.prompt(t)
 		"amboss":
 			return schmiede2.prompt(t)
 		"ind":
@@ -5665,7 +5716,7 @@ func _interact() -> void:
 			if unlocked_zone >= 2:
 				req_spin.rpc_id(1)
 		"weg":  # Update 89 (Adrian: Knopf an der Hecke geht nicht): direkt an der Hecke freischlagen, kein Fenster
-			if unlocked_zone < MAX_ZONE and not waechter.blockiert(unlocked_zone + 1) and money >= zone_price(unlocked_zone + 1):
+			if unlocked_zone < MAX_ZONE and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1) and money >= zone_price(unlocked_zone + 1):
 				req_buy.rpc_id(1, "zone")
 				for i in 4:
 					chips(local_player.global_position + Vector3(0, 1.5, 0), ZONES[unlocked_zone + 1].leaf, 10)
@@ -5751,6 +5802,8 @@ func _interact() -> void:
 			campleben.use(t)
 		"laster":
 			laster.use(t)
+		"beute":
+			beute.use(t)
 		"amboss":
 			schmiede2.use(t)
 		"ind":
@@ -5945,6 +5998,7 @@ func _host(load_save: bool) -> void:
 	_start_game()
 	_clear_camp(false)  # Update 34: groessere Basis = gerodeter Platz rund ums Camp
 	_cap_levels.call_deferred()
+	_migrate_115.call_deferred()
 	_ensure_auftraege.call_deferred()
 	_clear_vulkan()
 	_clear_koenig()
@@ -6258,17 +6312,17 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	if _flat(p.global_position).distance_to(tree_pos(idx)) > tree_r(idx) + 4.5:
 		return
 	var now := Time.get_ticks_msec()
-	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
+	if now - int(last_hit.get(sender, 0)) < tool_cd_fuer(sender) * 700.0:
 		return
 	last_hit[sender] = now
 	guete.schlag("t%d" % idx, perfect)  # Update 121: Takt zählt für die Holz-Güte
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * aexte.dmg_mult(sender) * tiere.dmg_mult(sender) * geschichten.dmg_mult(sender) * welt2.dmg_mult(sender) * feste.dmg_mult(sender) * dorf.dmg_mult(sender) * ((crit_mult() + aexte.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
+	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * beute.schlag_mult(sender, t_size[idx] == 2) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
 	if handwerk:
 		dmg *= handwerk.saege_mult(sender)  # Update 113: stumpfe Kette, kein Öl, kein Sprit = langsamer
 	dmg *= welt6.wind_dmg() if welt6 else 1.0  # Update 115: Böen lassen Bäume schneller fallen
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
-	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE:  # v33: Harz tropft raus
+	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz")):  # v33: Harz tropft raus
 		var out := (_flat(p.global_position) - tree_pos(idx)).normalized()
 		_server_spawn_drop(tree_pos(idx) + out * (tree_r(idx) + 0.7), "harz", 0)
 
@@ -6291,6 +6345,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 	geschichten.on_fell(t_zone[idx])  # Update 64: Opas Auftrag
 	handy.on_fell(sender)  # Update 71
 	prog_event("baeume", 1.0)
+	beute.on_fell(sender, idx)  # Update 115: Äxte als Beute
 	_role_xp(sender, "faeller", 1.0)
 	if t_zone[idx] > 0:
 		book_add("holz_%d" % t_zone[idx])
@@ -6302,7 +6357,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 	# Update 74 (Adrian: "Domino zu stark"): Domino ist jetzt eine Faehigkeit zum Aufleveln.
 	# Ohne Upgrade keine Kette; jede Stufe reisst dickere Baeume und eine Stufe laengere Kette mit.
-	var dl := u("domino")
+	var dl := u("domino") + int(beute.trait_von(_pname(chopper), "domino"))  # Update 115: Domino-Axt
 	if dl <= 0 or depth >= mini(dl, 6) or not in_game:
 		return
 	var tp := tree_pos(idx)
@@ -6856,7 +6911,7 @@ func req_sell() -> void:
 ## Alle Verkaufs-Boni eines Spielers (Muehle, Talente, Buffs, Axt, Begleiter). Auch fuer Schubkarre/Turm/Riesenstamm (Update 92).
 func sell_mult(sender: int) -> float:
 	# Update 114: hier standen nach dem Zusammenführen drei return-Zeilen, nur die erste galt (Klima, Turm und Skulpturen fehlten)
-	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() \
+	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * beute.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() \
 			* (haus.komfort_mult(sender) if haus else 1.0) * (draussen.klima.trocken_mult() if draussen else 1.0) * (bauwerk.geld_mult() if bauwerk else 1.0)
 
 
@@ -6895,6 +6950,9 @@ func req_buy(kind: String) -> void:
 			what = "eine schnellere Mühle"
 		"zone":
 			if unlocked_zone >= MAX_ZONE:
+				return
+			if lvl_fehlt(unlocked_zone + 1) > 0:  # Update 115
+				_tell(sender, "Zone %d braucht Holzfäller-Level %d. Fällt weiter Bäume!" % [unlocked_zone + 1, lvl_fuer_zone(unlocked_zone + 1)])
 				return
 			if waechter.blockiert(unlocked_zone + 1):  # Update 72
 				_tell(sender, "Erst den WAECHTER-BAUM am Weg nach Norden fällen! (Kompass: Wächter)")
@@ -9817,7 +9875,9 @@ func _selftest() -> void:
 				break
 		me.position = tree_pos(idx) + Vector3(tree_r(idx) + 1.0, 0.5, 0)
 		await get_tree().create_timer(0.3).timeout
-		for n in 10:
+		for n in 30:  # Update 115: ein kleiner Baum braucht jetzt etwa 10-14 Schläge
+			if t_state[idx] != 0:
+				break
 			req_chop(idx, n == 0, n == 1)
 			await get_tree().create_timer(0.5).timeout
 		if t_state[idx] == 0:
@@ -9989,6 +10049,7 @@ func _selftest() -> void:
 		_player(1).position = sp88
 		money = 1000
 		money = zone_price(unlocked_zone + 1) + 10.0
+		prog["lvl"] = maxi(int(prog.get("lvl", 0)), lvl_fuer_zone(unlocked_zone + 1) - 1)  # Update 115: Zone braucht Level
 		req_buy("zone")
 		if unlocked_zone != 2 or built_zone != 2:
 			fails.append("zone")
@@ -10169,6 +10230,11 @@ func _selftest() -> void:
 			for f108 in tutor.selbsttest():
 				fails.append("tutorial " + str(f108))
 		_selftest112(fails)  # Update 106: Laster, Ranglisten-Tafel, Pokal-Regal, Radio
+		# Update 115: Äxte als Beute (würfeln, geben, ausrüsten, verbessern, umschmieden, zerlegen, Schläge-Zielwert)
+		var f115: String = beute.selbsttest(1)
+		print("BEUTE selbsttest [", f115, "] aexte ", beute.aexte_von(_pname(1)).size(), " lvl-zone2 ", lvl_fuer_zone(2), " xp0 ", xp_need(0))
+		if f115 != "" or lvl_fuer_zone(25) != 48 or lvl_fehlt(25) <= 0:
+			fails.append("beute %s" % f115)
 		# Update 106: Schmiede mit den Händen (Esse, Amboss im Takt, Wasser, Schleifstein), Takt gibt 10 % zurück; Ego-Hände tragen
 		var tl111 := tool_level
 		var m111 := money
@@ -10348,8 +10414,9 @@ func _selftest() -> void:
 			standing += 1 if st != 1 else 0  # 2 = Lichtung (Vulkan, Koenig, Halle...) zaehlt als nicht gefaellt
 		if blades != 35 or unlocked_zone != 1 or tool_level != 0 or pieces.size() != 1 or wood_store != wood_before or standing != t_pos.size() or fab_lvl[0] != 0:
 			fails.append("prestige b=%d z=%d" % [blades, unlocked_zone])
+		var pb115 := perm_bonus()
 		req_talent("axt")
-		if tal("axt") != 1 or talent_points() != 34 or absf(tool_dmg() - 12.0) > 0.01:
+		if tal("axt") != 1 or talent_points() != 34 or absf(perm_bonus() / pb115 - 1.2) > 0.001:
 			fails.append("talent")
 		tbaum.auffrischen()
 		if tbaum.knoten.size() != 9 or str(tbaum.knoten.axt.frucht.get_meta("art", "")) != "frucht" or str(tbaum.knoten.krit.frucht.get_meta("art", "")) != "knospe":
@@ -10451,7 +10518,7 @@ func _selftest() -> void:
 		money = 1e6
 		var d0 := tool_dmg()
 		req_upg("schaerfe")
-		if u("schaerfe") != 1 or absf(tool_dmg() - d0 * 1.08) > 0.01:
+		if u("schaerfe") != 1 or not (tool_dmg() > d0 and tool_dmg() <= d0 * 1.08 + 0.001):
 			fails.append("upgrade")
 		req_upg("tempo")
 		if u("tempo") != 0:
@@ -10737,7 +10804,7 @@ func _selftest() -> void:
 		if aexte.quality(0) != 1.4 or aexte.owned().size() < na:
 			af.append("schmied %s" % str(aexte.owned()))
 		aexte.req_equip(0)
-		if aexte.eq_of(_pname(1)) != 0 or aexte.dmg_mult(1) < 1.07:
+		if aexte.eq_of(_pname(1)) != 0 or (beute.modell(_pname(1)) < 0 and aexte.dmg_mult(1) < 1.07):  # Update 115: mit Beute-Axt zählt nur die Wand
 			af.append("equip %.3f" % aexte.dmg_mult(1))
 		aexte.on_special("ent", 1)
 		if not aexte.has(aexte._find("ent")):
@@ -13241,7 +13308,7 @@ func prog_event(kind: String, amount: float) -> void:
 	var changed := false
 	_auf_event(kind, amount)  # Update 42: Grossauftrag und Jahreszeiten-Pfad
 	if kind == "baeume":
-		changed = _add_xp(amount * unlocked_zone * (1.0 + 0.1 * u("xp")))
+		changed = _add_xp(amount * (1.0 + 0.1 * u("xp")))  # Update 115: 1 XP je Baum, nicht mehr mal Zone
 	elif kind == "geld":
 		changed = _milestone_check(amount)
 	for q in prog.get("quests", []):
@@ -14314,27 +14381,43 @@ func _fill_upgrades() -> void:
 	_lbl(overlay_body, 14, Color(0.8, 0.85, 0.75)).text = "Upgrades gekauft: %d.  Sie gelten fürs ganze Team und starten bei einer Neuen Saison wieder bei 0." % total
 
 
+## Update 115: Holzfäller-Level 1 bis 50 (Team, intern prog.lvl 0..49). XP = gefällte Bäume. Jede Zone braucht ein Level.
+const MAX_LVL := 50
+
+
 func xp_need(lv: int) -> float:
-	return 10.0 * pow(1.2, lv)
+	return roundf(120.0 * pow(1.12, lv))  # Update 115: 1 XP je gefälltem Baum (auch Domino); Level 18 ~6700 Bäume
 
 
-## Host: Holzfaeller-Level (Team). Jedes Level +2 % Schaden, alle 5 Level eine goldene Frucht fuer alle.
+## Angezeigtes Level, das Zone z braucht (Zone 2 ab Level 2, Zone 25 ab Level 48)
+func lvl_fuer_zone(z: int) -> int:
+	return 1 if z <= 1 else 2 * (z - 1)
+
+
+func lvl_fehlt(z: int) -> int:
+	return maxi(0, lvl_fuer_zone(z) - (int(prog.get("lvl", 0)) + 1))
+
+
+## Host: Holzfaeller-Level (Team). Jedes Level +1 Werte-Punkt für jeden, alle 5 Level eine Axt für jeden.
 func _add_xp(amount: float) -> bool:
 	prog.xp = float(prog.get("xp", 0.0)) + amount
 	var lv := int(prog.get("lvl", 0))
 	var up := false
-	while float(prog.xp) >= xp_need(lv) and lv < 99:
+	while float(prog.xp) >= xp_need(lv) and lv < MAX_LVL - 1:
 		prog.xp = float(prog.xp) - xp_need(lv)
 		lv += 1
 		up = true
-		var gift := zone_value(unlocked_zone) * 3.0 * mini(lv + 1, 12) * mill_mult()  # v29: vorher 15
+		var gift := zone_value(unlocked_zone) * 20.0 * mill_mult()  # Update 115: kleines Geschenk, Geld ist nicht mehr der Antrieb
 		money += gift
 		var extra := ""
 		if (lv + 1) % 5 == 0:
 			for pl in players_node.get_children():
 				_give(pl.peer_id, "gold", 1)
-			extra = " + goldene Frucht für alle"
-		level_fx.rpc(lv + 1, "+%s Geld%s,  +2 %% Schaden,  +1 Werte-Punkt für jeden ([O] Werte)" % [fmt(gift), extra])
+			beute.level_kiste(lv + 1)
+			extra = " + eine neue Axt für jeden"
+		var nz := unlocked_zone + 1
+		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if nz <= MAX_ZONE and lvl_fuer_zone(nz) == lv + 1 else ""
+		level_fx.rpc(lv + 1, "+%s Geld%s,  +1 Werte-Punkt für jeden ([O] Werte)%s" % [fmt(gift), extra, zt])
 	prog.lvl = lv
 	return up or Engine.get_process_frames() % 30 == 0
 
@@ -15570,7 +15653,7 @@ const TUT := [
 	["Hallo, ich bin Lumi!  Komm mit, ich zeig dir den Wald.  Hau den Baum, über dem ich fliege, mit [Linksklick] um.  Der leuchtende Ring am Stamm macht dreifachen Schaden!", "baum", "felled"],
 	["Klasse!  Lauf über die Stämme, dann landen sie in deinem Rucksack.", "", "carry"],
 	["Folge meinen Lichtern zum Sägewerk.  Lauf hinein oder in den Holzhof daneben, dann wird das Holz verkauft.", "muehle", "sold"],
-	["Geld!  In der Schmiede gibt es eine bessere Axt.  Geh hin und drück [E].", "schmiede", "tool"],
+	["Geld!  In der Schmiede schmiedest du deine Axt schneller und stärker.  Geh hin und drück [E].  Neue Äxte findest du auch beim Fällen, sie hängen dann am Axt-Ständer neben der Schmiede.", "schmiede", "tool"],
 	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
 	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab]: alles steckt in Fächern, Maus drüber zeigt, was es ist.", "", "inv"],
 	["Am Helfer-Markt warten drei Bewerber auf Arbeit.  Jeder hat eine Eigenschaft: flink, stark, fleißig oder Träumer.  Geh zu einem hin und stell ihn mit [E] ein.  Die Glocke holt neue Bewerber (einmal am Tag gratis), ein goldener startet schon mit Level 3!  Wie es einem Helfer geht, siehst du an seinem Gesicht, [Alt] halten zeigt alle Namen.  Deine Helfer kannst du mit [E] auf die Schulter nehmen und in den Wald tragen: dort, wo du sie absetzt, arbeiten sie.  Trag sie in den Seil-Ring der Helfer-Schule neben dem Markt: mit genug Level machen sie dort die Rang-Prüfung.", "huette", "wait"],
@@ -17672,13 +17755,13 @@ func req_ability(k: String) -> void:
 	match k:
 		"ab_wirbel":
 			for i in _trees_near(pp, 5.0):
-				_damage_tree(sender, i, tool_dmg() * hard_mult(tree_zone(i)) * 3.0 * boost, pp)
+				_damage_tree(sender, i, tool_dmg_fuer(sender) * hard_mult(tree_zone(i)) * 3.0 * boost, pp)
 		"ab_abprall":
 			var near := _trees_near(pp, 14.0)
 			near.sort_custom(func(a, b): return _flat(pp).distance_to(tree_pos(a)) < _flat(pp).distance_to(tree_pos(b)))
 			for i in near.slice(0, 6):
 				pts.append(tree_pos(i) + Vector3(0, 1.2, 0))
-				_damage_tree(sender, i, tool_dmg() * hard_mult(tree_zone(i)) * 2.0 * boost, pp)
+				_damage_tree(sender, i, tool_dmg_fuer(sender) * hard_mult(tree_zone(i)) * 2.0 * boost, pp)
 		"ab_sog":
 			for id in drops.keys():
 				if drops.has(id) and _flat(drops[id].node.global_position).distance_to(_flat(pp)) < 30.0:
@@ -19902,7 +19985,7 @@ func req_throw(idx: int) -> void:
 	if now < int(throw_srv.get(sender, 0)) - 400:
 		return
 	throw_srv[sender] = now + int(THROW_CD * 1000.0)
-	var dmg: float = tool_dmg() * THROW_MULT * hard_mult(tree_zone(idx)) * (1.0 + 0.05 * ps(sender, "kraft") + 0.01 * role_lvl(sender, "faeller")) * (2.0 if _srv_buff(sender, "power") else 1.0)
+	var dmg: float = tool_dmg_fuer(sender) * THROW_MULT * hard_mult(tree_zone(idx)) * beute.schlag_mult(sender, t_size[idx] == 2) * (2.0 if _srv_buff(sender, "power") else 1.0)
 	var tp := tree_pos(idx) + Vector3(0, 1.4, 0)
 	throw_fx.rpc(sender, tp, (_flat(p.global_position) - tree_pos(idx)).normalized() * tree_r(idx))
 	await get_tree().create_timer(0.35).timeout
@@ -20091,6 +20174,42 @@ func _cap_note(what: String, lvl: int) -> bool:
 
 
 ## Host: alte Spielstaende mit zu hohen Stufen kuerzen. Teilweise Erstattung, aber nie mehr als die halbe naechste Zone.
+## Update 115: alte Spielstände umrechnen. Das Level kommt auf die neue Kurve, passend zur schon offenen Zone
+## (sie bleibt offen). Wer mehr Werte-Punkte verteilt hat, als das neue Level erlaubt, bekommt sie zurück zum Neu-Verteilen.
+## Start-Äxte für alle verteilt beute.gd von selbst.
+func _migrate_115() -> void:
+	if not multiplayer.is_server() or bool(prog.get("v115", false)):
+		return
+	prog["v115"] = true
+	# Trampelpfade lagen bis 114 im selben Eintrag wie der Jahreszeiten-Pfad und haben ihn kaputt gemacht
+	var pf: Dictionary = prog.get("pfad", {})
+	var tr := {}
+	for k in pf.keys():
+		if str(k).contains(","):
+			tr[k] = pf[k]
+	if not tr.is_empty():
+		prog["trampel"] = tr
+	if not pf.has("got") or not pf.has("jid"):
+		prog["pfad"] = {"jid": int(Time.get_unix_time_from_system() / JZ_SECS), "p": float(pf.get("p", 0.0)), "got": 0}
+	else:
+		for k in tr:
+			pf.erase(k)
+	var alt := int(prog.get("lvl", 0))
+	var neu := clampi(lvl_fuer_zone(unlocked_zone) - 1, 0, MAX_LVL - 1)
+	if alt == neu:
+		return
+	prog["lvl"] = neu
+	prog["xp"] = 0.0
+	var pst: Dictionary = prog.get("pst", {})
+	for n in pst.keys():
+		var used := 0
+		for v in pst[n].values():
+			used += int(v)
+		if used > neu + 1:
+			pst[n] = {}
+	_send_team(0, "Neu: Holzfäller-Level bis 50 und eigene Äxte! Euer Level ist jetzt %d (passend zu Zone %d). Werte-Punkte bitte neu verteilen ([O])." % [neu + 1, unlocked_zone])
+
+
 func _cap_levels() -> void:
 	if not multiplayer.is_server():
 		return
@@ -20992,7 +21111,7 @@ func _ensure_auftraege() -> void:
 	if str(prog.get("gross", {}).get("day", "")) != today:
 		prog.gross = {"day": today, "n": 40 + 10 * mini(unlocked_zone, 8), "have": 0, "done": false}
 	var jid := int(Time.get_unix_time_from_system() / JZ_SECS)
-	if int(prog.get("pfad", {}).get("jid", -1)) != jid:
+	if int(prog.get("pfad", {}).get("jid", -1)) != jid or not prog.pfad.has("got"):
 		prog.pfad = {"jid": jid, "p": 0.0, "got": 0}
 	sync_prog.rpc(prog)
 
@@ -22021,7 +22140,7 @@ func _add_ore(p: Vector3, kind: String, cave: int, rot: float) -> void:
 
 
 func ore_max(id: int) -> float:
-	return zone_hp(int(ETAGEN[ore_cave[id]].zone)) * (4.0 if ore_kind[id] == "kristall" else 2.5)
+	return zone_hp(int(ETAGEN[ore_cave[id]].zone)) * (4.0 if ore_kind[id] == "kristall" else 2.5) * 0.3  # Update 115: wie Bosse
 
 
 func ore_info(id: int) -> Dictionary:
@@ -22043,10 +22162,10 @@ func req_mine(id: int, crit: bool) -> void:
 	if p == null or unlocked_zone < int(ETAGEN[ore_cave[id]].zone) or _flat(p.global_position).distance_to(_flat(ore_pos[id])) > 6.0:
 		return
 	var now := Time.get_ticks_msec()
-	if now - int(last_hit.get(sender, 0)) < tool_cd() * 700.0:
+	if now - int(last_hit.get(sender, 0)) < tool_cd_fuer(sender) * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg: float = tool_dmg() * (1.0 + 0.05 * ps(sender, "kraft")) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * (1.5 if wz2 and wz2.hat("spitz") else 1.0)  # Update 86: Spitzhacke
+	var dmg: float = tool_dmg_fuer(sender) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * (1.5 if wz2 and wz2.hat("spitz") else 1.0)  # Update 86: Spitzhacke
 	ore_hp[id] = maxf(0.0, ore_hp[id] - dmg)
 	if ore_hp[id] > 0.0:
 		ore_fx.rpc(id, ore_hp[id], false)
@@ -22963,7 +23082,7 @@ func _posten_tick(delta: float) -> void:
 ## Update 87 (Adrian: "schau nochmal gruendlich alle funktionen durch"): Pruef-Durchlauf.
 ## Jede Station wird angesteuert ([E]-Ziel, Text, Benutzen), jedes Fenster geoeffnet und jeder Knopf darin einmal gedrueckt.
 ## Fehler landen als SCRIPT ERROR im Log, dazu schreibt der Durchlauf SWEEP-Zeilen.
-const SWEEP_FENSTER := ["aexte", "altar", "auftraege", "denkmal", "einstellungen", "erfinder", "fabrik", "fritz", "garage", "geheim",
+const SWEEP_FENSTER := ["aexte", "beute", "altar", "auftraege", "denkmal", "einstellungen", "erfinder", "fabrik", "fritz", "garage", "geheim",
 	"halle", "huette", "inventar", "karten", "look", "muehle", "opa", "rucksack", "schmiede", "schreinerei", "sterne", "tagebuch",
 	"team", "tierhaus", "wappen", "weltkarte", "werkbank", "zwerge", "auktion", "rad", "truhe", "portal", "trophaeen", "hafen", "teich", "brief"]
 
@@ -23060,7 +23179,7 @@ func perf_tune() -> void:
 var blick_cache := {}  # Collider-ID -> Modul (oder null)
 
 func _blick_module() -> Array:
-	return [tutor, laster, berufe, hmarkt, holz2, stationen, regal, holzhof, affen, koehlerei, campleben, schmiede2,
+	return [beute, tutor, laster, berufe, hmarkt, holz2, stationen, regal, holzhof, affen, koehlerei, campleben, schmiede2,
 		welt6, industrie, totems, spiel, haus, forst, funktionen, draussen, bauwerk, meinbaum, werkbank2, tbaum, dorf,
 		schrank, sbau, kunden, welt3, wz2, begegnung, waechter, feste, minen2, werkstatt, geschichten, tiere, finale]
 

@@ -1,0 +1,699 @@
+extends Node
+## Update 115 "Äxte als Beute" (Adrian 2026-12-21: Fortschritt mehr wie ein Roguelike-MMO, Äxte als Beute statt Stufe 37).
+## Jeder Spieler hat eigene Äxte: prog.beute {Name: {a: [Axt], eq: id, n: nächste id}}.
+## Eine Axt: id, m Modell (SAxt0..19 aus aexte.glb), s Seltenheit 0..4, z Zone (Stärke), st Schmiede-Stufe 0..MAX_ST,
+## w Wurf 0.92..1.08, t {Eigenschaft: Wert}.
+## Schaden = Baum-HP der Zone / ZIEL x Seltenheit x Wurf x Art x Stufe: eine Axt der eigenen Zone braucht etwa 8 bis 12 Schläge.
+## Beute: 1,2 % je gefälltem Baum, sicher von Boss, Wächter, Ent und Mega, aus der Nebel-Truhe, den Puzzle-Truhen und alle 5 Level.
+## Schmiede: verbessern (Takt), umschmieden (Eigenschaften neu würfeln), zerlegen (Axt-Splitter).
+## Sichtbar: der Axt-Ständer neben der Schmiede trägt deine Äxte, [E] dort öffnet "Meine Äxte".
+
+var main: Node
+var headless := DisplayServer.get_name() == "headless"
+const MAX_AEXTE := 16
+const MAX_ST := 5
+const ZIEL := 24.0             # Schläge einer gewöhnlichen Axt der eigenen Zone ohne Boni, Krit und Combo (mit denen ~8-12)
+const CHANCE := 0.012          # je gefälltem Baum
+const SELTEN := [
+	{"n": "Gewöhnlich", "c": Color(0.82, 0.8, 0.74), "m": 1.0, "w": 60.0, "t": 1, "spl": 1},
+	{"n": "Gut", "c": Color(0.45, 0.9, 0.35), "m": 1.08, "w": 26.0, "t": 2, "spl": 2},
+	{"n": "Selten", "c": Color(0.35, 0.65, 1.0), "m": 1.16, "w": 10.0, "t": 2, "spl": 4},
+	{"n": "Episch", "c": Color(0.78, 0.42, 1.0), "m": 1.25, "w": 3.4, "t": 3, "spl": 8},
+	{"n": "Legendär", "c": Color(1.0, 0.72, 0.18), "m": 1.35, "w": 0.6, "t": 3, "spl": 15},
+]
+const ART := {
+	"beil": {"n": "Beil", "cd": 0.85, "dmg": 0.82, "info": "schnell, leichte Schläge"},
+	"axt": {"n": "Axt", "cd": 1.0, "dmg": 1.0, "info": "ausgewogen"},
+	"spalter": {"n": "Spalter", "cd": 1.25, "dmg": 1.38, "info": "langsam, wuchtige Schläge"},
+}
+# Modell-Index (aexte.SAMMEL) -> Art. 12..16 erst ab Episch, 17..19 nur Legendär
+const M_ART := ["beil", "beil", "axt", "axt", "spalter", "spalter", "axt", "beil", "beil", "axt", "axt", "beil",
+	"spalter", "axt", "spalter", "axt", "beil", "spalter", "axt", "spalter"]
+const TRAITS := {
+	"scharf": {"n": "Scharf", "a": "der Schärfe", "lo": 0.08, "hi": 0.2, "f": "+%d %% Schaden"},
+	"wucht": {"n": "Wucht", "a": "der Wucht", "lo": 0.2, "hi": 0.6, "f": "Kritische Treffer +%.1fx"},
+	"funken": {"n": "Funken", "a": "der Funken", "lo": 1.0, "hi": 1.0, "f": "Jeder 5. Schlag doppelt"},
+	"flink": {"n": "Flink", "a": "des Windes", "lo": 0.04, "hi": 0.1, "f": "%d %% schneller hacken"},
+	"riese": {"n": "Riesen-Spalter", "a": "der Riesen", "lo": 0.2, "hi": 0.5, "f": "+%d %% an dicken Bäumen"},
+	"haendler": {"n": "Händler", "a": "des Händlers", "lo": 0.04, "hi": 0.12, "f": "+%d %% Geld beim Verkaufen"},
+	"harz": {"n": "Harz-Tropfer", "a": "des Harzes", "lo": 0.5, "hi": 1.5, "f": "+%d %% Harz"},
+	"glueck": {"n": "Glück", "a": "des Glücks", "lo": 0.2, "hi": 0.6, "f": "+%d %% Chance auf neue Äxte"},
+	"domino": {"n": "Domino", "a": "des Dominos", "lo": 1.0, "hi": 1.0, "f": "Fallende Bäume reißen einen mehr mit"},
+}
+
+var schlaege := {}             # Host: peer -> Schlagzähler (Funken)
+var tab_wahl := -1             # Fenster: ausgewählte Axt-id
+var takt_id := -1              # Fenster: Verbessern im Takt läuft für diese Axt
+var takt_t := 0.0
+var takt_hits: Array = []
+var takt_nadel: ColorRect
+var takt_feld: ColorRect
+var takt_bar: Control
+var staender: Node3D
+var staender_sig := ""
+var starter_t := 0.0
+const PLATZ := AABB(Vector3(-1.3, 0, -0.6), Vector3(2.6, 2.2, 1.2))
+
+
+# ---------------------------------------------------------------- Daten
+
+func daten(pname: String) -> Dictionary:
+	var b: Dictionary = main.prog.get("beute", {})
+	if not b.has(pname):
+		b[pname] = {"a": [], "eq": -1, "n": 1}
+		main.prog["beute"] = b
+	return b[pname]
+
+
+func aexte_von(pname: String) -> Array:
+	return main.prog.get("beute", {}).get(pname, {}).get("a", [])
+
+
+func finde(pname: String, id: int) -> Dictionary:
+	for a in aexte_von(pname):
+		if int(a.id) == id:
+			return a
+	return {}
+
+
+func axt(pname: String) -> Dictionary:
+	var d: Dictionary = main.prog.get("beute", {}).get(pname, {})
+	return finde(pname, int(d.get("eq", -1))) if not d.is_empty() else {}
+
+
+func modell(pname: String) -> int:
+	var a := axt(pname)
+	return int(a.m) if not a.is_empty() else -1
+
+
+func trait_von(pname: String, k: String) -> float:
+	var a := axt(pname)
+	return float(a.get("t", {}).get(k, 0.0)) if not a.is_empty() else 0.0
+
+
+func art(a: Dictionary) -> Dictionary:
+	return ART[M_ART[clampi(int(a.get("m", 2)), 0, M_ART.size() - 1)]]
+
+
+## Grundschaden einer Axt: Baum-HP ihrer Zone / ZIEL, mal Seltenheit, Wurf, Art, Schmiede-Stufe und "Scharf"
+func axt_dmg(a: Dictionary) -> float:
+	if a.is_empty():
+		return main.zone_hp(1) / ZIEL * 0.8
+	return main.zone_hp(int(a.z)) / ZIEL * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
+		* (1.0 + 0.06 * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
+
+
+func dmg(peer: int) -> float:
+	return axt_dmg(axt(main._pname(peer)))
+
+
+func cd_mult(peer: int) -> float:
+	var a := axt(main._pname(peer))
+	return (float(art(a).cd) if not a.is_empty() else 1.0) * (1.0 - float(a.get("t", {}).get("flink", 0.0)))
+
+
+func krit_add(peer: int) -> float:
+	return trait_von(main._pname(peer), "wucht")
+
+
+func geld_mult(peer: int) -> float:
+	return 1.0 + trait_von(main._pname(peer), "haendler")
+
+
+## Host, pro Schlag: Funken (jeder 5. Schlag doppelt) und Riesen-Bonus an dicken Bäumen
+func schlag_mult(peer: int, dick: bool) -> float:
+	var pn: String = main._pname(peer)
+	var f := 1.0 + (trait_von(pn, "riese") if dick else 0.0)
+	if trait_von(pn, "funken") > 0.0:
+		schlaege[peer] = int(schlaege.get(peer, 0)) + 1
+		if int(schlaege[peer]) % 5 == 0:
+			f *= 2.0
+	return f
+
+
+func name_von(a: Dictionary) -> String:
+	var bester := ""
+	var bw := -1.0
+	for k in a.get("t", {}):
+		var rel: float = (float(a.t[k]) - TRAITS[k].lo) / maxf(0.001, TRAITS[k].hi - TRAITS[k].lo) + (1.0 if TRAITS[k].lo == TRAITS[k].hi else 0.0)
+		if rel > bw:
+			bw = rel
+			bester = k
+	var basis: String = main.aexte.SAMMEL[int(a.m)].n
+	return basis + ((" " + TRAITS[bester].a) if bester != "" else "") + ("  +%d" % int(a.st) if int(a.st) > 0 else "")
+
+
+func trait_text(k: String, v: float) -> String:
+	var f: String = TRAITS[k].f
+	if not f.contains("%"):
+		return f
+	if f.contains("%.1f"):
+		return f % v
+	return f % int(round(v * 100.0))
+
+
+## Wertung zum Vergleichen (Schaden je Sekunde plus etwas für Eigenschaften)
+func wert(a: Dictionary) -> float:
+	return axt_dmg(a) / float(art(a).cd) * (1.0 + 0.04 * a.get("t", {}).size())
+
+
+# ---------------------------------------------------------------- Host: würfeln und geben
+
+func wurf(z: int, s_min := 0, glueck := 0.0) -> Dictionary:
+	var sum := 0.0
+	for i in range(s_min, SELTEN.size()):
+		sum += float(SELTEN[i].w) * (1.0 + glueck * i * 0.5)
+	var r := randf() * sum
+	var s := s_min
+	for i in range(s_min, SELTEN.size()):
+		r -= float(SELTEN[i].w) * (1.0 + glueck * i * 0.5)
+		if r <= 0.0:
+			s = i
+			break
+	var pool := []
+	for m in M_ART.size():
+		if (m >= 17 and s < 4) or (m >= 12 and s < 3):
+			continue
+		pool.append(m)
+	var a := {"id": 0, "m": pool[randi() % pool.size()], "s": s, "z": clampi(z, 1, main.MAX_ZONE), "st": 0,
+		"w": snappedf(randf_range(0.92, 1.08), 0.01), "t": {}}
+	_eigenschaften(a)
+	return a
+
+
+func _eigenschaften(a: Dictionary) -> void:
+	var keys := TRAITS.keys()
+	keys.shuffle()
+	var t := {}
+	for i in int(SELTEN[int(a.s)].t):
+		var k: String = keys[i]
+		var lo: float = TRAITS[k].lo
+		var hi: float = TRAITS[k].hi
+		var v := lerpf(lo, hi, clampf(randf() * 0.75 + int(a.s) * 0.07, 0.0, 1.0))
+		t[k] = snappedf(v, 0.01)
+	a["t"] = t
+
+
+## Host: Axt ins Gepäck. Volles Gepäck -> die schwächste nicht ausgerüstete Axt wird zu Splittern.
+func geben(peer: int, a: Dictionary, pos: Vector3, quelle: String, still := false) -> void:
+	if not multiplayer.is_server():
+		return
+	var pn: String = main._pname(peer)
+	var d := daten(pn)
+	a["id"] = int(d.n)
+	d["n"] = int(d.n) + 1
+	var liste: Array = d.a
+	liste.append(a)
+	if liste.size() > MAX_AEXTE:
+		var schwach := -1
+		for i in liste.size():
+			if int(liste[i].id) != int(d.eq) and (schwach < 0 or wert(liste[i]) < wert(liste[schwach])):
+				schwach = i
+		var weg: Dictionary = liste[schwach]
+		liste.remove_at(schwach)
+		main._give(peer, "splitter", int(SELTEN[int(weg.s)].spl))
+	if int(d.eq) < 0 or finde(pn, int(d.eq)).is_empty() or (quelle == "start"):
+		d["eq"] = int(a.id)
+	main._send_team(0, "")
+	if not still:
+		beute_fx.rpc(pn, a, pos, quelle)
+
+
+@rpc("authority", "call_local", "reliable")
+func beute_fx(pn: String, a: Dictionary, pos: Vector3, quelle: String) -> void:
+	_staender_auffrischen()
+	if headless:
+		return
+	var s := int(a.s)
+	var c: Color = SELTEN[s].c
+	main.float_text(pos + Vector3(0, 3.2, 0), "%s: %s" % [SELTEN[s].n, name_von(a)], c, 54 + s * 8)
+	main.play_sfx("klingel" if s >= 2 else "buy", pos, -4.0 + s, 0.9 + s * 0.06)
+	_axt_aufsteigen(pos, a, c)
+	if main.local_player and main.local_player.player_name == pn:
+		main.show_banner(("NEUE AXT!" if s < 3 else ("EPISCHE AXT!" if s == 3 else "LEGENDÄRE AXT!")),
+			"%s  (%s, %s)  ·  Meine Äxte am Axt-Ständer an der Schmiede" % [name_von(a), SELTEN[s].n, ART[M_ART[int(a.m)]].n])
+
+
+## Die Axt steigt drehend aus dem Baum auf, mit Lichtsäule in Seltenheitsfarbe
+func _axt_aufsteigen(pos: Vector3, a: Dictionary, c: Color) -> void:
+	var n := Node3D.new()
+	main.add_child(n)
+	n.global_position = pos + Vector3(0, 1.0, 0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = main.aexte.mesh(int(a.m))
+	mi.scale = Vector3.ONE * 1.6
+	n.add_child(mi)
+	var saeule := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.25
+	cm.bottom_radius = 0.5
+	cm.height = 8.0
+	saeule.mesh = cm
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(c.r, c.g, c.b, 0.35)
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	saeule.material_override = mat
+	saeule.position.y = 3.0
+	n.add_child(saeule)
+	var tw := n.create_tween().set_parallel(true)
+	tw.tween_property(n, "position:y", n.position.y + 2.2, 2.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mi, "rotation:y", TAU * 3.0, 2.4)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 2.6).set_delay(0.6)
+	tw.chain().tween_callback(n.queue_free)
+
+
+func on_fell(sender: int, idx: int) -> void:
+	if not multiplayer.is_server() or main.t_zone[idx] <= 0:
+		return
+	var pn: String = main._pname(sender)
+	if randf() < CHANCE * (1.0 + trait_von(pn, "glueck")):
+		geben(sender, wurf(main.tree_zone(idx), 0, trait_von(pn, "glueck")), main.tree_pos(idx), "baum")
+
+
+## Besondere Bäume: Boss ab Gut, Wächter und Ent ab Selten, Mega ab Episch (Wächter-Zone = die Zone dahinter)
+func on_special(kind: String, sender: int, pos: Vector3) -> void:
+	var s_min: int = {"boss": 1, "waechter": 2, "ent": 2, "mega": 3}.get(kind, -1)
+	if s_min < 0:
+		return
+	var z: int = main.unlocked_zone  # Update 115: Wächter-Axt aus der eigenen Zone, sonst fallen die alten Bäume gleich mit 3 Schlägen
+	geben(sender, wurf(z, s_min, trait_von(main._pname(sender), "glueck")), pos, kind)
+
+
+## Alle 5 Level: jeder Spieler bekommt eine Axt (ab Gut)
+func level_kiste(lv: int) -> void:
+	for pl in main.players_node.get_children():
+		geben(pl.peer_id, wurf(main.unlocked_zone, 1), pl.global_position, "level %d" % lv)
+
+
+func truhe(sender: int, pos: Vector3, s_min := 1) -> void:
+	geben(sender, wurf(main.unlocked_zone, s_min), pos, "truhe")
+
+
+## Host: wer noch keine Axt hat, bekommt eine gewöhnliche Start-Axt seiner Zone (alte Spielstände ebenso)
+func _process(delta: float) -> void:
+	if takt_id >= 0 and main.overlay_kind == "beute":
+		takt_t += delta
+		_takt_layout()
+	if not main.in_game or not main.players_node:
+		return
+	if multiplayer.multiplayer_peer and multiplayer.is_server():
+		starter_t -= delta
+		if starter_t <= 0.0:
+			starter_t = 2.0
+			for pl in main.players_node.get_children():
+				if aexte_von(pl.player_name).is_empty() and pl.player_name != "":
+					var a := wurf(main.unlocked_zone, 0)
+					a["m"] = 2  # Bart-Berta: ausgewogene Axt
+					a["s"] = 0
+					a["w"] = 1.0
+					_eigenschaften(a)
+					geben(pl.peer_id, a, pl.global_position, "start", true)
+	_staender_pruefen()
+
+
+# ---------------------------------------------------------------- Host: Schmiede
+
+func verbessern_preis(a: Dictionary) -> Array:
+	var st := int(a.st)
+	return [main.zone_value(int(a.z)) * 40.0 * (st + 1) * (1.0 + 0.25 * int(a.s)), st * 2]
+
+
+func umschmieden_preis(a: Dictionary) -> Array:
+	return [main.zone_value(int(a.z)) * 25.0, 3 + int(a.s) * 2]
+
+
+func _bezahlen(peer: int, p: Array) -> bool:
+	var inv: Dictionary = main.inv.get(peer, {})
+	if main.money < float(p[0]) or int(inv.get("splitter", 0)) < int(p[1]):
+		main._tell(peer, "Dafür fehlt noch etwas: %s Geld und %d Axt-Splitter" % [main.fmt(float(p[0])), int(p[1])])
+		return false
+	main.money -= float(p[0])
+	if int(p[1]) > 0:
+		inv["splitter"] = int(inv.get("splitter", 0)) - int(p[1])
+		main._send_inv(peer)
+	return true
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_ausruesten(id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var s: int = main._sender()
+	var pn: String = main._pname(s)
+	if finde(pn, id).is_empty():
+		return
+	daten(pn)["eq"] = id
+	main._send_team(0, "")
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_zerlegen(id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var s: int = main._sender()
+	var pn: String = main._pname(s)
+	var d := daten(pn)
+	var a := finde(pn, id)
+	if a.is_empty() or int(d.eq) == id:
+		return
+	(d.a as Array).erase(a)
+	var n: int = int(SELTEN[int(a.s)].spl) + int(a.st)
+	main._give(s, "splitter", n)
+	main._send_team(0, "")
+	main._tell(s, "%s zerlegt: +%d Axt-Splitter" % [name_von(a), n])
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_umschmieden(id: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var s: int = main._sender()
+	var a := finde(main._pname(s), id)
+	if a.is_empty() or not _bezahlen(s, umschmieden_preis(a)):
+		return
+	_eigenschaften(a)
+	main._send_team(0, "")
+	main.craft_anim.rpc_id(s, "Tool%d" % main.tool_m(main.tool_tier()), "Umgeschmiedet: " + name_von(a), "schmieden")
+
+
+## score 0..1 aus dem Takt: ab 0.85 kostet es nur die Hälfte Splitter, unter 0.4 gibt es nur +0 (Geld weg)
+@rpc("any_peer", "call_local", "reliable")
+func req_verbessern(id: int, score: float) -> void:
+	if not multiplayer.is_server():
+		return
+	var s: int = main._sender()
+	var a := finde(main._pname(s), id)
+	if a.is_empty() or int(a.st) >= MAX_ST:
+		return
+	var p := verbessern_preis(a)
+	if clampf(score, 0.0, 1.0) >= 0.85:
+		p[1] = int(p[1]) / 2
+	if not _bezahlen(s, p):
+		return
+	if score < 0.4:
+		main._tell(s, "Der Takt war daneben: die Axt ist gleich geblieben. Nochmal!")
+		main._send_team(0, "")
+		return
+	a["st"] = int(a.st) + 1
+	main._send_team(0, "")
+	main.craft_anim.rpc_id(s, "Tool%d" % main.tool_m(main.tool_tier()), "%s  (+%d)" % [name_von(a), int(a.st)], "schmieden")
+
+
+# ---------------------------------------------------------------- Fenster "beute" (Meine Äxte)
+
+func fill() -> void:
+	main.overlay_title.text = "MEINE ÄXTE"
+	var body: VBoxContainer = main.overlay_body
+	var me: String = main.local_player.player_name if main.local_player else ""
+	var liste: Array = aexte_von(me)
+	if takt_id >= 0 and not finde(me, takt_id).is_empty():
+		_fill_takt(body, finde(me, takt_id))
+		return
+	takt_id = -1
+	var eq := axt(me)
+	main._lbl(body, 17, Color(1, 0.9, 0.6)).text = "%d von %d Plätzen  ·  Axt-Splitter: %d  ·  In der Hand: %s" % [liste.size(), MAX_AEXTE, int(main.my_inv.get("splitter", 0)), name_von(eq) if not eq.is_empty() else "-"]
+	var sortiert := liste.duplicate()
+	sortiert.sort_custom(func(x, y): return wert(x) > wert(y))
+	if tab_wahl < 0 or finde(me, tab_wahl).is_empty():
+		tab_wahl = int(eq.get("id", -1))
+	var hb := HBoxContainer.new()
+	hb.add_theme_constant_override("separation", 14)
+	body.add_child(hb)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	hb.add_child(grid)
+	for a in sortiert:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(118, 96)
+		b.icon = main.icon_tex("sa_%d" % int(a.m))
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.text = ("✋ " if int(a.id) == int(eq.get("id", -1)) else "") + SELTEN[int(a.s)].n
+		b.add_theme_color_override("font_color", SELTEN[int(a.s)].c)
+		b.add_theme_font_size_override("font_size", 14)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.12, 0.08, 0.05, 0.9) if int(a.id) != tab_wahl else Color(0.3, 0.2, 0.1, 0.95)
+		sb.border_color = SELTEN[int(a.s)].c
+		sb.set_border_width_all(3 if int(a.id) == tab_wahl else 2)
+		sb.set_corner_radius_all(6)
+		b.add_theme_stylebox_override("normal", sb)
+		b.add_theme_stylebox_override("hover", sb)
+		b.add_theme_stylebox_override("pressed", sb)
+		var aid := int(a.id)
+		b.pressed.connect(func():
+			tab_wahl = aid
+			main._fill_overlay())
+		grid.add_child(b)
+	var w := finde(me, tab_wahl)
+	if not w.is_empty():
+		_karte(hb, w, eq)
+
+
+func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
+	var c: PanelContainer = main._card(parent)
+	c.custom_minimum_size = Vector2(340, 0)
+	var v := VBoxContainer.new()
+	c.add_child(v)
+	var ink := Color(0.3, 0.18, 0.08)
+	var t: Label = main._lbl(v, 21, SELTEN[int(a.s)].c.darkened(0.35))
+	t.add_theme_constant_override("outline_size", 0)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.text = name_von(a)
+	var info: Label = main._lbl(v, 16, ink)
+	info.add_theme_constant_override("outline_size", 0)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var ar := art(a)
+	var zeilen := ["%s %s aus Zone %d  ·  Schmiede +%d / %d" % [SELTEN[int(a.s)].n, ar.n, int(a.z), int(a.st), MAX_ST],
+		"Schaden pro Schlag: %s  (%s)" % [main.fmt(axt_dmg(a)), ar.info]]
+	if not eq.is_empty() and int(eq.id) != int(a.id):
+		var dif := axt_dmg(a) / maxf(1.0, axt_dmg(eq)) - 1.0
+		zeilen.append("%+d %% Schaden gegenüber deiner Axt" % int(round(dif * 100.0)))
+	for k in a.get("t", {}):
+		zeilen.append("• " + trait_text(k, float(a.t[k])))
+	var bz := int(main.unlocked_zone)
+	zeilen.append("Ein Baum aus Zone %d braucht etwa %d Schläge." % [bz, int(ceil(main.zone_hp(bz) / maxf(1.0, axt_dmg(a) * main.perm_dmg_mult())))])
+	info.text = "\n".join(zeilen)
+	var aid := int(a.id)
+	var ist_eq := not eq.is_empty() and int(eq.id) == aid
+	main._btn(v, "In der Hand" if ist_eq else "In die Hand nehmen", not ist_eq, func(): req_ausruesten.rpc_id(1, aid))
+	var vp := verbessern_preis(a)
+	main._btn(v, "Verbessern im Takt (+1): %s, %d Splitter" % [main.fmt(float(vp[0])), int(vp[1])] if int(a.st) < MAX_ST else "Voll verbessert",
+		int(a.st) < MAX_ST and main.money >= float(vp[0]) and int(main.my_inv.get("splitter", 0)) >= int(vp[1]), func():
+			takt_id = aid
+			takt_hits = []
+			takt_t = 0.0
+			main._fill_overlay())
+	var up := umschmieden_preis(a)
+	main._btn(v, "Umschmieden (neue Eigenschaften): %s, %d Splitter" % [main.fmt(float(up[0])), int(up[1])],
+		main.money >= float(up[0]) and int(main.my_inv.get("splitter", 0)) >= int(up[1]), func(): req_umschmieden.rpc_id(1, aid))
+	main._btn(v, "Zerlegen: +%d Axt-Splitter" % (int(SELTEN[int(a.s)].spl) + int(a.st)), not ist_eq, func(): req_zerlegen.rpc_id(1, aid))
+
+
+const TAKT_HITS := 5
+
+
+func _fill_takt(body: VBoxContainer, a: Dictionary) -> void:
+	main._lbl(body, 20, Color(1, 0.85, 0.5)).text = "%s verbessern: Schlag %d von %d" % [name_von(a), takt_hits.size() + 1, TAKT_HITS]
+	main._lbl(body, 16).text = "Klick auf SCHLAG (oder Leertaste), wenn der Hammer im grünen Feld ist. Sehr gut im Takt = halbe Splitter."
+	takt_bar = Control.new()
+	takt_bar.custom_minimum_size = Vector2(620, 46)
+	var bg := ColorRect.new()
+	bg.color = Color(0.2, 0.12, 0.06)
+	bg.size = Vector2(620, 46)
+	takt_bar.add_child(bg)
+	takt_feld = ColorRect.new()
+	takt_feld.color = Color(0.3, 0.8, 0.3, 0.85)
+	takt_bar.add_child(takt_feld)
+	takt_nadel = ColorRect.new()
+	takt_nadel.color = Color(1, 0.85, 0.3)
+	takt_nadel.size = Vector2(10, 46)
+	takt_bar.add_child(takt_nadel)
+	body.add_child(takt_bar)
+	var hr: HBoxContainer = main._row(body)
+	for h in takt_hits:
+		main._lbl(hr, 22, Color(0.5, 1, 0.5) if h >= 0.85 else (Color(1, 0.9, 0.4) if h >= 0.6 else Color(1, 0.5, 0.4))).text = "★" if h >= 0.85 else ("●" if h >= 0.6 else "○")
+	main._btn(body, "SCHLAG!", true, takt_schlag)
+	main._btn(body, "Abbrechen", true, func():
+		takt_id = -1
+		main._fill_overlay())
+	_takt_layout()
+
+
+func _takt_layout() -> void:
+	if not is_instance_valid(takt_bar):
+		return
+	var w := 150.0 - takt_hits.size() * 18.0
+	takt_feld.position = Vector2(310.0 - w / 2.0, 0)
+	takt_feld.size = Vector2(w, 46)
+	takt_nadel.position = Vector2(310.0 + sin(takt_t * (2.4 + takt_hits.size() * 0.35)) * 300.0 - 5.0, 0)
+
+
+func takt_schlag() -> void:
+	if takt_id < 0 or not is_instance_valid(takt_nadel):
+		return
+	var w := 150.0 - takt_hits.size() * 18.0
+	var x := takt_nadel.position.x + 5.0
+	var score := clampf(1.0 - absf(x - 310.0) / (w / 2.0 + 60.0), 0.0, 1.0)
+	takt_hits.append(score)
+	main.play_sfx("klack", null, 2.0, 0.6 + score * 0.5)
+	if takt_hits.size() >= TAKT_HITS:
+		var avg := 0.0
+		for h in takt_hits:
+			avg += h
+		req_verbessern.rpc_id(1, takt_id, avg / TAKT_HITS)
+		takt_id = -1
+	main._fill_overlay()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if takt_id >= 0 and main.overlay_kind == "beute" and event.pressed and not event.echo and event.physical_keycode == KEY_SPACE:
+		takt_schlag()
+		get_viewport().set_input_as_handled()
+
+
+# ---------------------------------------------------------------- Axt-Ständer an der Schmiede
+
+func bauen() -> void:
+	staender = Node3D.new()
+	staender.name = "AxtStaender"
+	main.add_child(staender)
+	var holz := StandardMaterial3D.new()
+	holz.albedo_color = Color(0.45, 0.28, 0.14)
+	main.pixelize_mat(holz, 0.5)
+	for x in [-1.15, 1.15]:
+		_klotz(Vector3(0.16, 2.0, 0.16), Vector3(x, 1.0, 0), holz)
+		_klotz(Vector3(0.5, 0.12, 0.7), Vector3(x, 0.06, 0), holz)
+	_klotz(Vector3(2.5, 0.14, 0.14), Vector3(0, 1.85, 0), holz)
+	_klotz(Vector3(2.5, 0.14, 0.14), Vector3(0, 0.95, 0), holz)
+	var body := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(2.5, 2.0, 0.5)
+	cs.shape = bs
+	cs.position.y = 1.0
+	body.add_child(cs)
+	staender.add_child(body)
+	var lbl: Label3D = main._label("Axt-Ständer", Vector3(0, 2.35, 0), staender, 30)
+	lbl.add_to_group("wname")
+	get_tree().create_timer(15.0).timeout.connect(_platz)
+
+
+func _klotz(size: Vector3, pos: Vector3, m: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = m
+	mi.position = pos
+	staender.add_child(mi)
+
+
+func _platz() -> void:
+	if not is_instance_valid(staender) or not main.station_pos.has("schmiede"):
+		return
+	main.lager_suche(staender, PLATZ, main.station_pos["schmiede"], [7.0, 8.5, 10.0, 12.0])
+	staender_sig = ""
+
+
+func _staender_pruefen() -> void:
+	if headless or not is_instance_valid(staender) or not main.local_player:
+		return
+	var me: String = main.local_player.player_name
+	var sig := str(aexte_von(me).size()) + "/" + str(int(main.prog.get("beute", {}).get(me, {}).get("eq", -1)))
+	for a in aexte_von(me):
+		sig += ",%d.%d" % [int(a.m), int(a.s)]
+	if sig != staender_sig:
+		staender_sig = sig
+		_staender_auffrischen()
+
+
+## Hängt die (bis zu 8 besten) Äxte des eigenen Spielers an den Ständer, in Reihen, mit kleinem Farb-Licht der Seltenheit
+func _staender_auffrischen() -> void:
+	if headless or not is_instance_valid(staender) or not main.local_player:
+		return
+	for c in staender.get_children():
+		if c.has_meta("axt"):
+			c.queue_free()
+	var liste := aexte_von(main.local_player.player_name).duplicate()
+	liste.sort_custom(func(x, y): return wert(x) > wert(y))
+	for i in mini(liste.size(), 8):
+		var a: Dictionary = liste[i]
+		var mi := MeshInstance3D.new()
+		mi.mesh = main.aexte.mesh(int(a.m))
+		mi.set_meta("axt", true)
+		mi.position = Vector3(-0.9 + (i % 4) * 0.6, 1.78 - (i / 4) * 0.9 - 0.45, 0.1)
+		mi.rotation = Vector3(0, -PI / 2.0, 0)
+		staender.add_child(mi)
+		if int(a.s) >= 2:
+			var gl := MeshInstance3D.new()
+			var q := QuadMesh.new()
+			q.size = Vector2(0.4, 0.06)
+			gl.mesh = q
+			var gm := StandardMaterial3D.new()
+			gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			gm.albedo_color = SELTEN[int(a.s)].c
+			gl.material_override = gm
+			gl.set_meta("axt", true)
+			gl.position = mi.position + Vector3(0, -0.4, 0.09)
+			staender.add_child(gl)
+
+
+func target(pos: Vector3) -> Array:
+	if is_instance_valid(staender) and main._flat(pos).distance_to(main._flat(staender.global_position)) < 3.0:
+		return ["beute"]
+	return []
+
+
+func prompt(_t: Array) -> String:
+	return "[E] Meine Äxte (ausrüsten, verbessern, umschmieden, zerlegen)"
+
+
+func use(_t: Array) -> void:
+	main.open_overlay("beute")
+
+
+# ---------------------------------------------------------------- Selbsttest
+
+func selbsttest(peer: int) -> String:
+	var pn: String = main._pname(peer)
+	var a := wurf(3, 0)
+	a["s"] = 0
+	a["w"] = 1.0
+	a["m"] = 2
+	a["st"] = 0
+	a["t"] = {}
+	var hits: float = main.zone_hp(3) / axt_dmg(a)
+	if absf(hits - ZIEL) > 0.01:
+		return "ziel %.2f" % hits
+	var n0 := aexte_von(pn).size()
+	geben(peer, a, Vector3.ZERO, "test", true)
+	if aexte_von(pn).size() != n0 + 1:
+		return "geben"
+	var id := int(aexte_von(pn)[-1].id)
+	req_ausruesten(id)
+	if int(axt(pn).get("id", -2)) != id:
+		return "ausruesten"
+	for i in 50:
+		var r := wurf(5, 2)
+		if int(r.s) < 2 or (r.t as Dictionary).size() != int(SELTEN[int(r.s)].t):
+			return "wurf"
+	var m0: float = main.money
+	main.money = 1.0e12
+	main._give(peer, "splitter", 50)
+	req_verbessern(id, 0.9)
+	if int(finde(pn, id).st) != 1:
+		return "verbessern"
+	req_umschmieden(id)
+	var b := wurf(3, 0)
+	geben(peer, b, Vector3.ZERO, "test", true)
+	var bid := int(aexte_von(pn)[-1].id)
+	req_zerlegen(bid)
+	if not finde(pn, bid).is_empty():
+		return "zerlegen"
+	main.money = m0
+	return ""

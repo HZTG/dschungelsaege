@@ -277,8 +277,9 @@ func _exp_schluss(geschafft: bool) -> void:
 			var pid := int(str(p.name)) if str(p.name).is_valid_int() else 1
 			main._give(pid, "juwel", 2)
 			main._give(pid, "gold", 1)
+			main.beute.truhe(pid, p.global_position, 2)  # Update 115: jede Nebel-Truhe gibt jedem eine Axt (ab Selten)
 		main.book_add("expedition")
-		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen und eine Goldene Frucht für jeden!" % main.fmt(g))
+		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen, eine Goldene Frucht und eine seltene Axt für jeden!" % main.fmt(g))
 	else:
 		main._send_team(0, "Der Nebel wird zu dicht... zurück ins Camp. Nächstes Mal schneller!")
 	exp_stand.rpc(0.0, false)
