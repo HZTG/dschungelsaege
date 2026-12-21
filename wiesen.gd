@@ -234,7 +234,7 @@ func selbsttest() -> Array:
 	var alt: int = main.unlocked_zone
 	main.unlocked_zone = 4
 	var n := 0
-	var ms := Time.get_ticks_msec()
+	var us := 0
 	var k := 0
 	var vor := 0
 	for w in 24:  # rund um die Grenze von Zone 2 zu 3
@@ -244,6 +244,7 @@ func selbsttest() -> Array:
 		vor = maxi(vor, Time.get_ticks_usec() - a0)
 		while job.i < job.zellen.size():
 			_zelle(job)
+		us += Time.get_ticks_usec() - a0
 		var st: Array = job.aus
 		k += 1
 		for a in 3:
@@ -251,7 +252,7 @@ func selbsttest() -> Array:
 			for x in st[a][0]:
 				if main._tree_near(x.origin, 0.2) or main._on_trail(x.origin, 2.0) or main.draussen.frei_halten(x.origin) or fk.zonenleute.frei_halten(x.origin):
 					f.append("wiese im weg")
-	print("WIESEN %d Büschel in %d Blöcken, %.1f ms je Block, Vorarbeit höchstens %.1f ms" % [n, k, float(Time.get_ticks_msec() - ms) / k, vor / 1000.0])
+	print("WIESEN %d Büschel in %d Blöcken, %.1f ms je Block, Vorarbeit höchstens %.1f ms" % [n, k, us / 1000.0 / k, vor / 1000.0])
 	if n < 300:
 		f.append("wiesen zu leer %d" % n)
 	if wiese(main._at_q(0.3, main.ZR[4])):
