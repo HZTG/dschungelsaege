@@ -16,14 +16,14 @@ const ALT_N := 17                 # so viele Schritte hatte das alte Tutorial (T
 const FERTIG := 999
 const PAUSE := 150.0              # Sekunden frei spielen zwischen den Kapiteln
 const PULT_PLATZ := AABB(Vector3(-0.75, 0.1, -1.7), Vector3(1.5, 2.1, 2.4))  # Pult + Leseplatz vorne (-Z)
-const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfer", "Bauen & Ziele", "Camp & Spaß", "Neues"]
-const KURZ := ["Start", "Lager", "Stärker", "Helfer", "Bauen", "Camp", "Neu"]
+const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfer", "Bauen & Ziele", "Camp & Spaß", "Natur & Fotos", "Neues"]
+const KURZ := ["Start", "Lager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Neu"]
 ## [Kapitel, Satz (max. 12 Wörter), Ziel, Bedingung, Lehrling]
 const SCHRITTE := [
 	[0, "Hallo, ich bin Lumi! Hau diesen Baum mit [Linksklick] um.", "baum", "felled", "hacken"],
 	[0, "Super! Lauf über die Stämme, dann trägst du sie.", "stamm", "carry", "tragen"],
 	[0, "Bring das Holz zur Sägemühle. Folge meinem Pfeil!", "muehle", "sold", "verkaufen"],
-	[0, "Geld! In der Schmiede machst du deine Axt mit [E] schneller.", "schmiede", "tool", "zeigen"],
+	[0, "Geld! Am Amboss in der Schmiede schleifst du die Axt mit [E].", "schmiede", "tool", "zeigen"],
 	[0, "Klasse! Hack in Ruhe weiter, ich melde mich wieder.", "", "pause", "hacken"],
 	[1, "Schau mal in deinen Rucksack: drück [Tab].", "", "inv", "folgen"],
 	[1, "Im Holzlager hebst du Stämme auf. Drück dort [E].", "truhe", "store", "zeigen"],
@@ -38,8 +38,8 @@ const SCHRITTE := [
 	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln"],
 	[2, "Mit [K] setzt du Juwelen in deine Axt.", "", "juwel", "folgen"],
 	[2, "Stark! Werd noch etwas reicher, dann kommen die Helfer.", "", "pause", "hacken"],
-	[3, "Am Helfer-Markt stellst du Helfer mit [E] ein.", "huette", "nah", "zeigen"],
-	[3, "In der Helfer-Schule trainieren Helfer. Trag sie einfach hin!", "schule", "nah", "tragen"],
+	[3, "Am Lagerfeuer sitzen Bewerber auf der Bank. [E] stellt einen ein.", "bank", "nah", "zeigen"],
+	[3, "Trag ihn zum Sägebock. Wo du ihn absetzt, arbeitet er.", "werkplatz", "nah", "tragen"],
 	[3, "Helfer sind ein kleiner Bonus. Bis später!", "", "pause", "hacken"],
 	[4, "Mit [B] baust du Fließbänder. Probier es aus!", "", "bauen", "folgen"],
 	[4, "Am Talent-Baum beim Ur-Altar lernst du Talente.", "talent", "nah", "zeigen"],
@@ -55,7 +55,7 @@ const BUCH := [
 	[["Bäume fällen", "[Linksklick] hackt. Der leuchtende Ring am Stamm macht dreifachen Schaden."],
 	 ["Holz tragen", "Lauf über die Stämme, dann landen sie in deinem Rucksack."],
 	 ["Verkaufen", "Lauf in die Sägemühle oder in den Holzhof dahinter. Das Holz wird zu Geld."],
-	 ["Bessere Axt", "In der Schmiede mit [E]. Schneller und etwas stärker hacken."],
+	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst Schleifen, dann Veredeln, dann schmiedest du eine neue Axt. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller."],
 	 ["Holzfäller-Level", "Jeder Baum gibt Erfahrung. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone."],
 	 ["Äxte als Beute", "Gewöhnlich, Gut, Selten, Episch, Legendär. Aus Bäumen, Bossen, Wächtern, Truhen und alle 5 Level."],
 	 ["Axt-Ständer", "Neben der Schmiede. [E]: Axt in die Hand, im Takt verbessern, umschmieden oder zu Splittern zerlegen."],
@@ -78,11 +78,12 @@ const BUCH := [
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
 	 ["Juwelen", "[K] hebt deine Axt vor die Augen. Zieh die Runen-Steine in andere Fassungen."],
 	 ["Domino-Kraft", "Gibt es an der Schmiede. Jede Stufe reißt mehr Bäume mit um."]],
-	[["Helfer-Markt", "Drei Bewerber warten. Flink, stark, fleißig oder Träumer. [E] stellt einen ein."],
-	 ["Glocke", "Holt neue Bewerber. Ein goldener startet schon mit Level 3."],
-	 ["Helfer tragen", "[E] nimmt einen Helfer auf die Schulter. Wo du ihn absetzt, arbeitet er."],
-	 ["Helfer-Schule", "Setz Helfer in den Seil-Ring neben dem Markt. Dort trainieren sie für einen höheren Rang."],
-	 ["Nur ein Bonus", "Helfer bringen etwas extra. Das meiste Holz machst du selbst."]],
+	[["Bewerber-Bank", "Am Lagerfeuer sitzen bis zu 3 Bewerber. Flink, stark, fleißig oder Träumer. [E] stellt einen ein, er sitzt dann auf deiner Schulter."],
+	 ["Absetzen = Arbeit", "Wo du einen Helfer absetzt, arbeitet er: im Wald fällt er Bäume, am Sägebock sägt er, an der Baumschule pflanzt er."],
+	 ["Sitze", "Jeder Arbeitsort hat Holzpflöcke. Ein Fähnchen heißt: besetzt. Ist kein Pflock frei, geht dort keiner mehr hin."],
+	 ["Helfer-Level", "Helfer lernen bei der Arbeit, bis Level 10. Das Halstuch zeigt es: weiß, grün, blau, gold."],
+	 ["Crew", "2 Plätze am Anfang. Jeder Ausbau des Helfer-Markts gibt einen mehr, bis 6. Entlassen: zur Bank tragen und [E]."],
+	 ["Nur ein Bonus", "Helfer bringen etwas extra. Das meiste Holz machst du selbst. Nachts schlafen sie am Feuer."]],
 	[["Bauen [B]", "Du hast den Hammer. Zeig auf eine Plattform oder Wand und bau weiter. Bau dir ein Zelt!"],
 	 ["Fließbänder", "Im Bau-Modus: Anfang klicken, Ende klicken. Ein Trichter vorne schluckt Rucksack und Schubkarre."],
 	 ["Talente", "Der Talent-Baum steht beim Ur-Altar. Hinschauen zeigt die Karte, [E] lernt."],
@@ -95,7 +96,18 @@ const BUCH := [
 	 ["Kleiderschrank", "Im Viertel Markt & Feierabend, östlich vom Lagerfeuer. Hut, Handschuhe, Tattoo, Gangart und Bart."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
 	 ["Glücks-Halle", "Südlich vom Camp warten die Automaten."],
-	 ["Namen ritzen", "[E] an einem Baum ritzt deinen Namen in die Rinde."]],
+	 ["Namen ritzen", "[E] an einem Baum ritzt deinen Namen in die Rinde."],
+	 ["Stamm messen", "Ab Zone 2. Stamm mit roten Bändern: [E] an einem Ende, rüberlaufen, [E] am anderen. Rekorde an der Mess-Tafel."],
+	 ["Musikanten", "In jeder Zone einer, neben einem Trampelpfad. Kurz zuhören füllt das Liederbuch."],
+	 ["Wetter-Wette", "Ab Zone 3. Tipp mit einer Frucht aufs Wetter von morgen. Richtig: 3 Früchte zurück."],
+	 ["Holzfäller-Duell", "Ab Zone 4. Sägen oder hacken im Takt der Trommel, gegen Hannes oder einen Freund. Kostet nichts."],
+	 ["Affen-Flohmarkt", "Ab Zone 6. Jeden Tag neue Sachen. Eine Banane macht es halb so teuer. 12 Stücke fürs Kram-Regal."],
+	 ["Wunschbrunnen", "Ab Zone 8. Münze rein, die Walzen drehen. Der erste Wurf am Tag ist frei, höchstens 5."]],
+	[["Bonsai", "Auf der Bonsai-Bank im Camp steht eine Schale für dich. Einmal am Tag gießen, dann wächst er. Biegen und Schneiden geht immer."],
+	 ["Blätter-Album", "Beim Fällen segelt manchmal ein Blatt herunter. Das grüne Buch an der Bonsai-Bank sammelt sie."],
+	 ["Morgenrot-Bäume", "Bei Sonnenaufgang glühen ganz wenige Bäume rot. Fäll sie schnell, sie geben Morgenrot-Holz."],
+	 ["Fotomodus [P]", "[1] wechselt zu freier Kamera und Selfie, [Q] und [E] ändern die Pose, [R] den Look. Alle Bilder kleben im roten Buch."],
+	 ["Leute in den Zonen", "In jeder Zone wartet jemand am Trampelpfad mit einer kleinen Geschichte."]],
 ]
 const PRO_SEITE := 3
 
@@ -574,8 +586,10 @@ func ziel_pos(k: String) -> Vector3:
 		"meinbaum":
 			var mp = main.meinbaum.mein_pos() if main.meinbaum else null
 			return mp if mp != null else Vector3.INF
-		"schule":
-			return main.hschule.node.global_position if main.hschule and main.hschule.node else main.station_pos.get("huette", Vector3.INF)
+		"werkplatz":
+			return main.helfer2.node.global_position if main.helfer2 and main.helfer2.node else main.station_pos.get("huette", Vector3.INF)
+		"bank":
+			return main.hmarkt.bank_pos() if main.hmarkt else Vector3.INF
 		"talent":
 			return main.tbaum.node.global_position if main.tbaum and main.tbaum.node else main.station_pos.get("altar", Vector3.INF)
 		"mega":
@@ -1258,7 +1272,7 @@ func selbsttest() -> Array:
 	if alt_zu_neu(0) != 0 or alt_zu_neu(ALT_N) < n() or alt_zu_neu(ALT_N - 1) >= n() or alt_zu_neu(99) < n():
 		f.append("migration")
 	var alles := str(BUCH)
-	for w in ["Holzhof", "Hebel", "Vielfalt", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Helfer-Schule", "Fließbänder", "Schubkarre", "Baumeister", "Juwelen"]:
+	for w in ["Holzhof", "Hebel", "Vielfalt", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerber-Bank", "Fließbänder", "Schubkarre", "Baumeister", "Juwelen"]:
 		if not w in alles:
 			f.append("buch ohne " + w)
 	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 15.0:
