@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 117  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 118  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -780,8 +780,10 @@ func fmt(n: float) -> String:
 		a /= 1000.0
 		i += 1
 	var s := ""
-	if i == 0:
-		s = str(int(a))
+	if i == 0 and a > 0.0 and a < 0.095:  # alte Holzarten in hohen Zonen: nicht "0" zeigen
+		s = ("%.2f" % a) if a >= 0.01 else "<0.01"
+	elif i == 0:
+		s = ("%.1f" % a) if a < 10.0 and a > 0.0 and absf(a - roundf(a)) > 0.05 else str(int(roundf(a)))  # Update 118: kleine Holzwerte
 	elif a < 10:
 		s = "%.2f %s" % [a, units[i]]
 	elif a < 100:
@@ -872,7 +874,7 @@ func tool_cd_fuer(peer: int) -> float:
 
 
 func tool_price() -> float:
-	return 90.0 * pow(1.62, tool_level)  # Update 39 Bremse  # v17: Start langsamer, spaeter guenstiger
+	return 90.0 * pow(1.62, tool_level) * geld_s()  # Update 39 Bremse  # v17: Start langsamer, spaeter guenstiger
 
 
 func bag_cap_at(lvl: int) -> int:
@@ -884,7 +886,7 @@ func bag_cap(peer := 0) -> int:
 
 
 func bag_price() -> float:
-	return 70.0 * pow(1.55, bag_level)
+	return 70.0 * pow(1.55, bag_level) * geld_s()
 
 
 func mill_mult() -> float:
@@ -905,7 +907,7 @@ func up_cap() -> int:
 
 
 func mill_price() -> float:
-	return 140.0 * pow(1.6, mill_level)
+	return 140.0 * pow(1.6, mill_level) * geld_s()
 
 
 func money_mult() -> float:
@@ -913,7 +915,7 @@ func money_mult() -> float:
 
 
 func helper_price(i: int) -> float:
-	return HELPERS[i].price * pow(1.22, int(helpers[i]))  # v17: Helfer waren zu stark
+	return HELPERS[i].price * pow(1.22, int(helpers[i])) * geld_s()  # v17: Helfer waren zu stark
 
 
 func helper_income(nur_nacht := false) -> float:
@@ -932,7 +934,7 @@ func magnet_r() -> float:
 
 
 func magnet_price() -> float:
-	return 250.0 * pow(2.6, magnet_level)
+	return 250.0 * pow(2.6, magnet_level) * geld_s()
 
 
 func item_value(key: String) -> float:
@@ -1622,16 +1624,27 @@ func zone_at(p: Vector3) -> int:
 
 
 ## Update 49: 25 statt 15 Zonen, gleicher Weg bis zum Ende: Zone 25 ist so viel wert wie frueher Zone 15
+## Update 118 (Adrian: "Preise klein, langsam wachsend bis ca. 1 Mio"): ab Zone 3 wird ALLES Geld
+## (Holzwerte, Preise, Belohnungen) mit demselben Faktor kleiner, pro Zone x0.33. Das Verhältnis Preis zu Einkommen
+## bleibt in jeder Zone genau wie vorher, nur die Zahlen bleiben klein (Werkzeug in Zone 25 ~3 Mio statt ~10^17).
+## Geld in der Tasche wird beim Zonenwechsel nicht kleiner: das ist der kleine Schub einer neuen Zone.
+const GELD_S := 0.33
+
+
+func geld_s() -> float:
+	return 1.0 if unlocked_zone <= 2 else pow(GELD_S, unlocked_zone - 2)
+
+
 func zq(z: int) -> float:
 	return 1.0 + (maxi(z, 1) - 1) * 14.0 / 24.0
 
 
 func zone_value(z: int) -> float:
-	return 6.0 * pow(3.5, zq(z) - 1.0)
+	return 6.0 * pow(3.5, zq(z) - 1.0) * geld_s()
 
 
 func zone_price(z: int) -> float:
-	return 8000.0 * pow(10.0, zq(z) - 2.0) * pow(0.9, tal("zone"))  # v29 + Update 35 (Adrian: "zu leicht in neue Zonen"): jede Zone ~2,5x mehr Staemme als die davor
+	return 8000.0 * pow(10.0, zq(z) - 2.0) * pow(0.9, tal("zone")) * geld_s()  # v29 + Update 35 (Adrian: "zu leicht in neue Zonen"): jede Zone ~2,5x mehr Staemme als die davor
 
 
 ## Update 117: Zonen mit Wächter kosten kein Geld mehr. Der gefallene Wächter (und das Level) öffnet die Hecke.
@@ -4807,9 +4820,9 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 				var r := _row(overlay_body)
 				var l := _lbl(r, 17)
 				l.text = "Ausbauen zur %s
-%d Holz + %s Geld: +%d%% Geld, %d m Bauplatz, neue Bauteile" % [nb.name, nb.wood, fmt(nb.money), int(nb.bonus * 100), int(nb.radius)]
+%d Holz + %s Geld: +%d%% Geld, %d m Bauplatz, neue Bauteile" % [nb.name, nb.wood, fmt(nb.money * geld_s()), int(nb.bonus * 100), int(nb.radius)]
 				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				_btn(r, "Ausbauen", wood_store >= nb.wood and money >= nb.money, func(): req_buy.rpc_id(1, "basis"))
+				_btn(r, "Ausbauen", wood_store >= nb.wood and money >= nb.money * geld_s(), func(): req_buy.rpc_id(1, "basis"))
 			_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Basteln  (Holz im Lager: %d)" % wood_store
 			for item in CRAFTS:
 				var r := _row(_card(overlay_body))
@@ -4871,7 +4884,7 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 				elif weapon_level == i and unlocked_zone < int(w.zone):
 					_lbl(overlay_body, 17, Color(0.8, 0.8, 0.8)).text = "%s: ab Zone %d" % [w.name, int(w.zone)]
 				elif weapon_level == i:
-					_shop_row(w.name, "Gegen Affen, Reichweite %d m, Rechtsklick." % int(w.range), w.price, "weapon")
+					_shop_row(w.name, "Gegen Affen, Reichweite %d m, Rechtsklick." % int(w.range), w.price * geld_s(), "weapon")
 			_fill_abilities()
 		"rucksack":
 			if not _cap_note("Rucksack", bag_level):
@@ -4913,7 +4926,7 @@ Auftrag geschafft = Extra-Bonus + goldene Frucht!" % [int(ship.want), ZONES[int(
 			if unlocked_zone < 4:
 				_lbl(overlay_body, 17).text = "Den Ewigen Hain kann man ab Zone 4 freischalten."
 			else:
-				_shop_row("Ewigen Hain freischalten", "Bambus, der nach 40 Sekunden nachwächst. Holz ist 60%% so viel wert wie in deiner besten Zone.", HAIN_PRICE, "hain")
+				_shop_row("Ewigen Hain freischalten", "Bambus, der nach 40 Sekunden nachwächst. Holz ist 60%% so viel wert wie in deiner besten Zone.", HAIN_PRICE * geld_s(), "hain")
 
 
 func _shop_icon(kind: String) -> String:
@@ -5129,7 +5142,7 @@ func _update_goal() -> void:
 		tip = "Das Luftschiff kauft %s zum dreifachen Preis! Bring es zum Landeplatz." % ZONES[int(ship.zone)].wood
 	elif unlocked_zone < MAX_ZONE and money >= zone_kosten(unlocked_zone + 1) and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1):
 		tip = "Der Weg ist frei! Geh zur Hecke und schlag sie auf ([E])."
-	elif unlocked_zone >= FAB_ZONE and not fab_open and money >= FAB_PRICE:
+	elif unlocked_zone >= FAB_ZONE and not fab_open and money >= FAB_PRICE * geld_s():
 		tip = "Tipp: Kauf das Fabrik-Gelände! Der Weg nach Osten führt hin."
 	elif wood_store == 0 and pieces.is_empty() and unlocked_zone >= 2:
 		tip = "Tipp: Leg Holz in die Holzlager und bau mit [B] eure Basis!"
@@ -5292,6 +5305,7 @@ func _update_goal() -> void:
 			"Tipp: Ab Zone 3 bewacht ein WAECHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
 			"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten.",
 			"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
+			"Tipp: In jeder neuen Zone werden alle Preise und Holzwerte kleiner. Euer gespartes Geld ist dort also mehr wert.",
 			"Tipp: Der Wächter zieht ab und zu einen Wurzel-Schild hoch. Zerschlagt die leuchtenden Knoten, dann trifft der Stamm wieder voll.",
 			"Tipp: Teilt euch beim Wächter auf. Wurzelhacker gehen an die Knoten, Fäller bleiben am Stamm.",
 			"Tipp: Unten auf dem Brett vom Wochen-Wettbewerb stehen 3 Team-Ziele. Jedes geschaffte Ziel gibt allen eine Axt-Truhe.",
@@ -7016,12 +7030,12 @@ func req_buy(kind: String) -> void:
 		"hain":
 			if hain_open or unlocked_zone < 4:
 				return
-			price = HAIN_PRICE
+			price = HAIN_PRICE * geld_s()
 			what = "den Ewigen Hain"
 		"weapon":
 			if weapon_level >= WEAPONS.size() or unlocked_zone < int(WEAPONS[weapon_level].zone):
 				return
-			price = WEAPONS[weapon_level].price
+			price = WEAPONS[weapon_level].price * geld_s()
 			what = WEAPONS[weapon_level].name
 		"dorf":
 			if dorf_lvl() >= DORF.size():
@@ -7031,7 +7045,7 @@ func req_buy(kind: String) -> void:
 		"basis":
 			if base_level >= BASE_LEVELS.size():
 				return
-			price = BASE_LEVELS[base_level].money
+			price = BASE_LEVELS[base_level].money * geld_s()
 			what = "den Basis-Ausbau zur " + BASE_LEVELS[base_level].name
 			if wood_store < int(BASE_LEVELS[base_level].wood):
 				_tell(sender, "Zu wenig Holz in der Truhe! Ihr braucht %d." % BASE_LEVELS[base_level].wood)
@@ -8074,7 +8088,7 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 	if wood_store < cost:
 		_tell(sender, "Zu wenig Holz in der Holzlager! %s kostet %d Holz (ihr habt %d)." % [PIECES[type].name, cost, wood_store])
 		return
-	var geld: float = PIECES[type].get("geld", 0.0)  # Update 59: Deko-Shop
+	var geld: float = PIECES[type].get("geld", 0.0) * geld_s()  # Update 59: Deko-Shop
 	if money < geld:
 		_tell(sender, "%s kostet %s Geld." % [PIECES[type].name, fmt(geld)])
 		return
@@ -8365,7 +8379,7 @@ func _build_tick() -> void:
 			why = can_place(avail[build_sel], p)
 		if why == "" and wood_store < int(PIECES[avail[build_sel]].cost):
 			why = "Zu wenig Holz in der Truhe"
-		if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)):
+		if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)) * geld_s():
 			why = "Zu wenig Geld (Deko-Shop)"
 	build_ok = why == ""
 	build_ghost.position = p
@@ -8526,11 +8540,11 @@ func lager_cap() -> int:
 
 
 func lager_price() -> float:
-	return 8000.0 * pow(3.0, fab_lager)
+	return 8000.0 * pow(3.0, fab_lager) * geld_s()
 
 
 func machine_price(i: int) -> float:
-	return MACHINES[i].price * pow(2.3, fab_lvl[i])
+	return MACHINES[i].price * pow(2.3, fab_lvl[i]) * geld_s()
 
 
 func machine_speed(i: int) -> float:
@@ -8540,7 +8554,7 @@ func machine_speed(i: int) -> float:
 
 
 func fab_helper_price(i: int) -> float:
-	return MACHINES[i].price * 4.0
+	return MACHINES[i].price * 4.0 * geld_s()
 
 
 func market_f(z: int) -> float:
@@ -8910,13 +8924,13 @@ func req_fab_deposit() -> void:
 func fab_buy(kind: String) -> Array:
 	## Preis und Text fuer req_buy
 	if kind == "fabrik":
-		return [FAB_PRICE, "das Fabrik-Gelände"] if not fab_open and unlocked_zone >= FAB_ZONE else []
+		return [FAB_PRICE * geld_s(), "das Fabrik-Gelände"] if not fab_open and unlocked_zone >= FAB_ZONE else []
 	if not fab_open:
 		return []
 	if kind == "lager":
 		return [lager_price(), "ein grösseres Lagerhaus"]
 	if kind == "strom":
-		return [POWER[fab_power + 1].price, POWER[fab_power + 1].name] if fab_power + 1 < POWER.size() else []
+		return [POWER[fab_power + 1].price * geld_s(), POWER[fab_power + 1].name] if fab_power + 1 < POWER.size() else []
 	if kind.begins_with("masch"):
 		var i := int(kind.trim_prefix("masch"))
 		if i >= 0 and i < MACHINES.size():
@@ -10813,7 +10827,7 @@ func _selftest() -> void:
 			wf.append("stapeln %s %s" % [can_place(WERK_T + 5, wkp), str(_pieces_data().back())])
 		var mb3 := money
 		req_place(WERK_T + 10, wkp + Vector3(0, 3.0, 1.5), 0.0)  # Gartenzwerg aus dem Deko-Shop, auch oben
-		if money != mb3 - 4000.0:
+		if absf(money - (mb3 - 4000.0 * geld_s())) > 0.01:
 			wf.append("deko %s" % fmt(money))
 		werkstatt.req_rest("ausgeruht")
 		if werkstatt.rest_mult(1) != 1.10:
@@ -11276,6 +11290,35 @@ func _shot() -> void:
 			shot_posen.append(["vo_" + v, func(): _pose(c0 + dv * 62.0 + Vector3(0, 22, 0), c0 + dv * 25.0, -0.45)])
 		for z in [2, 4, 7, 10, 13, 16, 19, 22, 25]:
 			shot_posen.append(["zone%d" % z, func(): _pose(_polar(z, -PI / 2 + 0.3, 0.5) + Vector3(0, 1, 0), _polar(z, -PI / 2 + 0.5, 0.6), 0.05)])
+	if "--neu118" in args and local_player:  # Bilder der neuen Sachen (115-118)
+		var wa: Node = waechter
+		shot_posen.append(["axtstaender", func():
+			var sp: Vector3 = beute.staender.global_position
+			var dz: Vector3 = beute.staender.global_transform.basis.z
+			_pose(sp - dz * 3.2 + Vector3(0, 0.4, 0), sp + Vector3(0, 1.0, 0), -0.1)])
+		shot_posen.append(["fabrik", func(): _pose(FAB_POS + Vector3(-13, 5, 15), FAB_POS + Vector3(0, 3, 0), -0.12)])
+		shot_posen.append(["brett", func():
+			var bp: Vector3 = bauwerk.wett.tafel.global_position
+			var bz: Vector3 = bauwerk.wett.tafel.global_transform.basis.z
+			_pose(bp + bz * 2.6 + Vector3(0, -1.2, 0), bp, 0.05)])
+		shot_posen.append(["waechter_schild", func():
+			var wp: Vector3 = _polar(1, 0.9, 0.55)  # offene Stelle in Zone 1, damit man ihn im Bild sieht
+			var wid := _spawn_random_special("waechter", wp)
+			wa.schild_hoch(wid)
+			var s: Dictionary = specials[wid]
+			var nach_innen: Vector3 = (_flat(CENTER) - _flat(s.pos)).normalized()
+			_pose(_flat(s.pos) + nach_innen * 9.0 + Vector3(0, 9, 0), _flat(s.pos) + Vector3(0, 2, 0), -0.6)])
+		shot_posen.append(["nebeltal_karten", func():
+			wa.exp_ende = wa._now() + 900.0
+			wa.lauf_stand(2, ["klinge", "glueck", "regen"], ["flink"])
+			var e: Vector3 = wa.EXP_POS
+			_pose(e + Vector3(0, 0.4, 17), e + Vector3(0, 1.4, 7.5), 0.0)])
+		shot_posen.append(["nebelriese", func():
+			var e: Vector3 = wa.EXP_POS
+			var rid := next_special
+			next_special += 1
+			spawn_special(rid, "nebelriese", 0, e + Vector3(0, 0, -26), 1000.0, 1000.0)
+			_pose(e + Vector3(4, 1.0, -6), e + Vector3(0, 6, -26), 0.25)])
 	for ar in args:  # Update 49: Kontrollbild an beliebiger Stelle: --u49at=x,z,yaw,pitch,hoehe
 		if ar.begins_with("--u49at=") and local_player:
 			var v := ar.substr(8).split_floats(",")
@@ -13909,7 +13952,7 @@ func papagei_lvl() -> int:
 
 
 func papagei_price() -> float:
-	return 1500.0 * pow(12.0, papagei_lvl())
+	return 1500.0 * pow(12.0, papagei_lvl()) * geld_s()
 
 
 func parrot_interval(lvl: int) -> float:
@@ -14297,7 +14340,7 @@ func u(k: String) -> int:
 
 func upg_price(k: String) -> float:
 	var d: Array = UPGRADES[k]
-	return float(d[5]) * pow(float(d[6]), u(k)) * (1.0 - 0.02 * u("rabatt"))
+	return float(d[5]) * pow(float(d[6]), u(k)) * (1.0 - 0.02 * u("rabatt")) * geld_s()
 
 
 ## "" = kaufbar (wenn Geld reicht), sonst der Grund warum gesperrt
@@ -16530,7 +16573,7 @@ func schrein_lvl() -> int:
 
 
 func schrein_price() -> float:
-	return 4000.0 * pow(9.0, schrein_lvl() - 1)
+	return 4000.0 * pow(9.0, schrein_lvl() - 1) * geld_s()
 
 
 func kunde_lvl(k: int) -> int:
@@ -16874,7 +16917,7 @@ func _build_bar_tick() -> void:
 		if idx < 0 or idx >= avail.size():
 			continue
 		var t: int = avail[idx]
-		var c := _card(build_bar, "card" if wood_store >= int(PIECES[t].cost) and money >= float(PIECES[t].get("geld", 0.0)) else "card_off")
+		var c := _card(build_bar, "card" if wood_store >= int(PIECES[t].cost) and money >= float(PIECES[t].get("geld", 0.0)) * geld_s() else "card_off")
 		c.custom_minimum_size = Vector2(150 if off == 0 else 120, 0)
 		c.size_flags_vertical = Control.SIZE_SHRINK_END
 		c.modulate = Color.WHITE if off == 0 else Color(1, 1, 1, 0.75)
@@ -16894,7 +16937,7 @@ func _build_bar_tick() -> void:
 			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			v.add_child(tr)
 		var l := _lbl(v, 17 if off == 0 else 14, Color(0.3, 0.18, 0.08))
-		l.text = ("%s\n%s Geld" % [PIECES[t].name, fmt(PIECES[t].geld)]) if PIECES[t].has("geld") else ("%s\n%d Holz" % [PIECES[t].name, int(PIECES[t].cost)])
+		l.text = ("%s\n%s Geld" % [PIECES[t].name, fmt(PIECES[t].geld * geld_s())]) if PIECES[t].has("geld") else ("%s\n%d Holz" % [PIECES[t].name, int(PIECES[t].cost)])
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_constant_override("outline_size", 0)
 		if off == 0 and PIECES[t].has("info"):
@@ -19366,7 +19409,7 @@ func dorf_lvl() -> int:
 
 
 func dorf_price() -> float:
-	return DORF[mini(dorf_lvl(), DORF.size() - 1)].price
+	return DORF[mini(dorf_lvl(), DORF.size() - 1)].price * geld_s()
 
 
 ## Host: Helfer-Daten (Name, XP, Laune, Aufgabe) pro sichtbarem Helfer

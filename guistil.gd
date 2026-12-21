@@ -398,7 +398,7 @@ func fabrik() -> void:
 		if m.unlocked_zone < m.FAB_ZONE:
 			kachel(body, "fab_m0", FAB_FARBE[0], "Fabrik-Gelände", "Kann man ab [b]Zone %d[/b] kaufen." % m.FAB_ZONE, [], "card_off")
 		else:
-			m._shop_row("Fabrik-Gelände kaufen", "Holz wird zu Brettern, Trockenbrettern und Möbeln. Viel mehr Geld pro Stamm!", m.FAB_PRICE, "fabrik")
+			m._shop_row("Fabrik-Gelände kaufen", "Holz wird zu Brettern, Trockenbrettern und Möbeln. Viel mehr Geld pro Stamm!", m.FAB_PRICE * m.geld_s(), "fabrik")
 		return
 	var buf: Dictionary = m.fab_view.get("buf", {})
 	_kette(body, buf)
@@ -428,7 +428,7 @@ func fabrik() -> void:
 	if m.fab_power + 1 < m.POWER.size():
 		var np: Dictionary = m.POWER[m.fab_power + 1]
 		kachel(g2, "fab_m2", Color(0.45, 0.65, 0.9), "Strom: " + str(np.name), "Alle Maschinen [b][color=#2f7a1f]x%.1f[/color][/b] schneller\n(jetzt: %s)" % [np.mult, m.POWER[m.fab_power].name],
-			[["Kaufen  %s" % m.fmt(np.price), m.money >= np.price, func(): m.req_buy.rpc_id(1, "strom")]], "card")
+			[["Kaufen  %s" % m.fmt(np.price * m.geld_s()), m.money >= np.price * m.geld_s(), func(): m.req_buy.rpc_id(1, "strom")]], "card")
 	else:
 		kachel(g2, "fab_m2", Color(0.45, 0.65, 0.9), "Strom: " + str(m.POWER[m.fab_power].name), "Voll ausgebaut!", [], "card_max")
 

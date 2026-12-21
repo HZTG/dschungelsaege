@@ -127,7 +127,7 @@ func roll() -> void:
 
 func preis(c: Dictionary) -> float:
 	var k := int(c.k)
-	return main.HELPERS[k].price * pow(1.22, int(main.helpers[k])) * (1.6 if bool(c.get("gold", false)) else 1.0)
+	return main.HELPERS[k].price * pow(1.22, int(main.helpers[k])) * main.geld_s() * (1.6 if bool(c.get("gold", false)) else 1.0)
 
 
 func gratis() -> bool:

@@ -243,7 +243,7 @@ func _klang_rauschen(rate: int, len: float, abkling: float, anlauf: float) -> Pa
 
 func preis(k: String) -> float:
 	if k == "weapon":
-		return float(main.WEAPONS[mini(main.weapon_level, main.WEAPONS.size() - 1)].price)
+		return float(main.WEAPONS[mini(main.weapon_level, main.WEAPONS.size() - 1)].price) * main.geld_s()
 	return main.tool_price()
 
 

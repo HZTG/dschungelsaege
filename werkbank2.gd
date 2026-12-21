@@ -200,7 +200,7 @@ func prompt(t: Array) -> String:
 		return "[E] Weiterbauen (%d Holz)" % int(PROJ[p].holz) if p >= 0 and main.wood_store >= int(PROJ[p].holz) else ""
 	if k == "basis" and main.base_level < main.BASE_LEVELS.size():
 		var nb: Dictionary = main.BASE_LEVELS[main.base_level]
-		return "[E] Basis ausbauen" if main.wood_store >= int(nb.wood) and main.money >= float(nb.money) else ""
+		return "[E] Basis ausbauen" if main.wood_store >= int(nb.wood) and main.money >= float(nb.money) * main.geld_s() else ""
 	return ""
 
 
@@ -299,8 +299,8 @@ func _karte() -> void:
 		txt = "[b]Basis: %s[/b]\n+%d %% Geld, Bauplatz %d m" % [main.BASE_LEVELS[main.base_level - 1].name, int(main.base_bonus() * 100.0 + 0.5), int(main.BASE_LEVELS[main.base_level - 1].radius)]
 		if main.base_level < main.BASE_LEVELS.size():
 			var nb: Dictionary = main.BASE_LEVELS[main.base_level]
-			var ok: bool = main.wood_store >= int(nb.wood) and main.money >= float(nb.money)
-			txt += "\nAusbauen zur [b]%s[/b]: [b][color=%s]%d Holz + %s[/color][/b]" % [nb.name, "#2f7a1f" if ok else "#9a3b1e", int(nb.wood), main.fmt(float(nb.money))]
+			var ok: bool = main.wood_store >= int(nb.wood) and main.money >= float(nb.money) * main.geld_s()
+			txt += "\nAusbauen zur [b]%s[/b]: [b][color=%s]%d Holz + %s[/color][/b]" % [nb.name, "#2f7a1f" if ok else "#9a3b1e", int(nb.wood), main.fmt(float(nb.money) * main.geld_s())]
 	s.fremd = [a[k], icon, txt]
 
 

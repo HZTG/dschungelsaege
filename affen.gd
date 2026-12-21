@@ -66,7 +66,7 @@ func kauf(s: int, tool: String, abstand := true) -> bool:
 	var p = main._player(s)
 	if abstand and (p == null or node == null or main._flat(p.global_position).distance_to(main._flat(node.global_position)) > 9.0):
 		return false
-	var preis: float = WZ[tool].preis
+	var preis: float = WZ[tool].preis * main.geld_s()
 	if main.money < preis:
 		main._tell(s, "%s kostet %s. Ihr habt nur %s." % [WZ[tool].name, main.fmt(preis), main.fmt(main.money)])
 		return false
@@ -775,7 +775,7 @@ func prompt(t: Array) -> String:
 	var tool: String = t[1]
 	if hat(tool):
 		return "[E] %s in die Hand nehmen" % WZ[tool].name
-	return "[E] %s kaufen: %s" % [WZ[tool].name, main.fmt(WZ[tool].preis)]
+	return "[E] %s kaufen: %s" % [WZ[tool].name, main.fmt(WZ[tool].preis * main.geld_s())]
 
 
 func use(t: Array) -> void:
@@ -797,7 +797,7 @@ func _karte() -> void:
 		s = "[b]%s[/b]  ·  %s\n%s" % [w.name, "gekauft" if hat(schaut_auf) else main.fmt(w.preis), w.info]
 	else:
 		for t in REIHE:
-			s += "\n%s: %s" % [WZ[t].name, "gekauft" if hat(t) else main.fmt(WZ[t].preis)]
+			s += "\n%s: %s" % [WZ[t].name, "gekauft" if hat(t) else main.fmt(WZ[t].preis * main.geld_s())]
 	s += "\n[color=#6b4a1e]Taste N wechselt das Ding in der Hand, Rechtsklick benutzt es.[/color]"
 	main.stationen.fremd = [node.global_transform * Vector3(-1.9, 2.0, 0), main.icon_tex("affe"), s]
 
