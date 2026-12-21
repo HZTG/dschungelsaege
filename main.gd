@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 129  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 130  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -950,17 +950,31 @@ func is_night() -> bool:
 func _mat(c: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
-	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON  # Comic-Look
-	m.specular_mode = BaseMaterial3D.SPECULAR_TOON
+	m.vertex_color_use_as_albedo = true  # Update 130: Mix-Verlauf aus der Vertex-Farbe (ohne Farbe im Mesh: weiß, ändert nichts)
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP  # Update 130 Grafik-Mix: weich gemalt statt Comic-Stufe
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	pixelize_mat(m, 0.5)  # Megabonk-Look: grobe Pixel-Textur auch auf allen Code-Objekten
 	return m
 
 
+## Update 130 Grafik-Mix: Kisten aus dem Code auch oben hell, unten dunkler; gleiche Größe = dasselbe Mesh
+var _mix_kisten := {}
+
+func _mix_kiste(size: Vector3) -> ArrayMesh:
+	var key := "%.3f/%.3f/%.3f" % [size.x, size.y, size.z]
+	if not _mix_kisten.has(key):
+		var bm := BoxMesh.new()
+		bm.size = size
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, bm.get_mesh_arrays())
+		mix_mesh(am)
+		_mix_kisten[key] = am
+	return _mix_kisten[key]
+
+
 func _box(size: Vector3, pos: Vector3, color: Color, parent: Node, collide := true) -> Node3D:
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
+	mi.mesh = _mix_kiste(size)
 	mi.material_override = _mat(color)
 	if not collide:
 		mi.position = pos
@@ -1081,8 +1095,8 @@ func _build_world() -> void:
 	e.sky = sky
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	e.ambient_light_energy = 0.6
-	e.tonemap_mode = Environment.TONE_MAPPER_ACES
-	e.tonemap_exposure = 0.95
+	e.tonemap_mode = Environment.TONE_MAPPER_AGX  # Update 130 Grafik-Mix wie im Probebild
+	e.tonemap_exposure = 1.25
 	e.tonemap_white = 6.0
 	e.glow_enabled = true
 	e.glow_intensity = 0.35
@@ -1103,7 +1117,7 @@ func _build_world() -> void:
 	e.ssao_light_affect = 0.15
 	e.adjustment_enabled = true
 	e.adjustment_contrast = 1.12
-	e.adjustment_saturation = 1.18  # kraeftige, suesse Farben
+	e.adjustment_saturation = 1.16  # kraeftige Farben (AgX nimmt sonst Sättigung weg)
 	env.environment = e
 	env_res = e
 	add_child(env)
@@ -1868,21 +1882,13 @@ func _build_hain() -> void:
 # ---------------------------------------------------------------- Wald (zehntausende Baeume, in Bloecken)
 
 var _glb_cache := {}
-var _pix_tex: ImageTexture
+var _pix_tex: Texture2D
 
 
-## Kleine Krissel-Textur (16x16, ohne Glaetten) fuer den Indie-Pixel-Look auf allen Modellen
-func pixel_tex() -> ImageTexture:
+## Update 130 Grafik-Mix (Adrian 20:50): eine gemalte Pixel-Kachel (art/mix_texturen.py), 32 Pixel = 2 m, überall gleich dicht
+func pixel_tex() -> Texture2D:
 	if _pix_tex == null:
-		var img := Image.create(32, 32, false, Image.FORMAT_RGB8)  # Update 51: feinere Pixel, leichte Farbtoene
-		var r := RandomNumberGenerator.new()
-		r.seed = 99
-		for x in 32:
-			for y in 32:
-				var v := floorf(r.randf_range(0.84, 1.0) * 8.0) / 8.0 + 0.04
-				var h := r.randf_range(-0.03, 0.03)
-				img.set_pixel(x, y, Color(v * (1.0 + h), v, v * (1.0 - h)))
-		_pix_tex = ImageTexture.create_from_image(img)
+		_pix_tex = load("res://textures/mix_grund.png")
 	return _pix_tex
 
 
@@ -1894,25 +1900,83 @@ func pixelize_mat(m: BaseMaterial3D, scale: float, world := false) -> void:
 	m.uv1_scale = Vector3.ONE * scale
 
 
-## Update 39: echte Detail-Texturen nach Material-Namen (art/material_texturen.py): Bretter, Schindeln, Stroh, Stein, Blaetter, Fell
+## Update 130: Kacheln nach Material-Namen, genaue Tabelle (erste passende Zeile gewinnt). Alle 16 Pixel pro Meter.
+## Vorher bekamen Stiele Bretter mit Nägeln, Haut Stein-Körnung, das Feenkleid Laub und Rinde gar nichts.
+const MIX_KEIN := ["Eye", "Pupil", "Auge", "Mouth", "Lips", "Tooth", "Shine", "Glow", "Licht", "Light", "Glas", "Glass", "Bulb", "Neon", "Laser", "Juwel", "Kristall", "Crystal", "Rune", "Flamme", "Glut", "Lava", "Ink", "Tinte", "Dot", "Punkt", "Stern", "Star"]
 const DETAIL_TEX := [
-	[["Thatch", "Straw", "Reed", "Stroh"], "stroh", 1.2],
-	[["Roof", "Shingle"], "schindeln", 0.9],
-	[["Wood", "Plank", "Rack", "Crate", "Door", "Board", "Sign", "Throne", "Holz", "Bench"], "planken", 0.8],
-	[["Stone", "Slate", "VolcRock", "Cobble", "PadStone"], "stein", 0.7],
-	[["Leaf", "Laub", "Moss", "Grass", "Gras", "Fern", "Blatt", "Bush"], "blatt", 1.1],
-	[["Fur", "Fell", "Wool"], "fell", 1.6],
+	[["Haut", "Skin", "Nase", "Face", "Teig"], "haut"],
+	[["Bart", "Beard", "Haar", "Hair"], "haar"],
+	[["Stick", "Stiel", "Griff", "Handle", "Stirnholz", "Bowl", "Throne", "Zollstock", "Kork", "Bambus", "Bamboo"], "holz_glatt"],
+	[["Rinde", "Bark", "Trunk", "Tanne"], "rinde"],
+	[["Roof", "Shingle", "Schindel", "Dach"], "dach"],
+	[["Thatch", "Straw", "Reed", "Stroh", "Korb"], "stroh"],
+	[["Wood", "Plank", "Rack", "Crate", "Door", "Board", "Sign", "Holz", "Bench", "Tafel"], "planken"],
+	[["Stone", "Stein", "Slate", "Rock", "Cobble", "Fels", "Brick", "Ziegel", "Concrete", "Klippe", "Obsidian"], "stein"],
+	[["Leaf", "Laub", "Moss", "Moos", "Grass", "Gras", "Fern", "Blatt", "Bush", "Tabak"], "blatt"],
+	[["Fur", "Fell", "Wool", "Wolle", "Lama", "Esel", "Ermine", "Feder", "Feather"], "fell"],
+	[["Leder", "Leather", "Stiefel", "Boot", "Sole", "Glove", "Gummi", "Rubber", "Huf"], "leder"],
+	[["Metal", "Metall", "Iron", "Eisen", "Steel", "Stahl", "Messing", "Brass", "Bronze", "Kupfer", "Copper", "Silber", "Silver", "Blech", "Tin", "Chain", "Gold", "Saege"], "metall"],
+	[["Shirt", "Hemd", "Hose", "Jeans", "Cloth", "Tuch", "Stoff", "Weste", "Vest", "Frack", "Cape", "Schuerze", "Sack", "Canvas", "Plane", "Tarp", "Decke", "Filz", "Felt", "Strick", "Zelt", "Markise", "Schlafsack", "Band", "Plaid", "Karo", "Hat", "Hut", "Cap", "Schal"], "stoff"],
+	[["Erde", "Soil", "Sand", "Lehm", "Matsch", "Schlamm", "Ash", "Asche"], "erde"],
+	[["Papier", "Paper", "Card", "Buch", "Kreide"], "papier"],
 ]
+var _mix_tex := {}
 
 
-func _detail_tex(sm: StandardMaterial3D) -> void:
+func _detail_tex(sm: StandardMaterial3D, glatt := false) -> void:
 	var n := sm.resource_name
+	for k in MIX_KEIN:
+		if n.contains(k):
+			sm.albedo_texture = null  # Augen, Leuchtendes, Glas: klar und ohne Muster
+			return
 	for d in DETAIL_TEX:
 		for key in d[0]:
 			if n.contains(key):
-				sm.albedo_texture = load("res://textures/%s.png" % d[1])
-				sm.uv1_scale = Vector3.ONE * float(d[2])
+				var art: String = "holz_glatt" if glatt and d[1] == "planken" else d[1]  # Werkzeug-Stiele sind keine Bretter
+				if not _mix_tex.has(art):
+					_mix_tex[art] = load("res://textures/mix_%s.png" % art)
+				sm.albedo_texture = _mix_tex[art]
+				sm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+				sm.uv1_triplanar = true  # überall gleich große Pixel (16 je Meter), egal wie die Modell-UVs liegen
+				sm.uv1_scale = Vector3.ONE * 0.5
 				return
+
+
+## Update 130: "gemalt": jedes Teil oben hell und warm, unten dunkler (wie im Probebild), als Vertex-Farbe.
+## Das Mesh bleibt dasselbe Objekt (nur neu befüllt), damit alle, die es schon halten, den Mix auch zeigen.
+const MIX_OBEN := Color(1.0, 0.97, 0.9)
+const MIX_UNTEN := Color(0.58, 0.58, 0.64)
+
+
+func mix_mesh(me: Mesh) -> void:
+	var am := me as ArrayMesh
+	if am == null or am.has_meta("mix") or am.get_blend_shape_count() > 0:
+		return
+	am.set_meta("mix", true)
+	var ab := am.get_aabb()
+	var lo: float = ab.position.y
+	var h: float = maxf(ab.size.y, 0.05)
+	var flaechen := []
+	for si in am.get_surface_count():
+		flaechen.append([am.surface_get_primitive_type(si), am.surface_get_arrays(si), am.surface_get_material(si), am.surface_get_name(si)])
+	am.clear_surfaces()
+	for f in flaechen:
+		var arr: Array = f[1]
+		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var alt = arr[Mesh.ARRAY_COLOR]
+		var cs := PackedColorArray()
+		cs.resize(vs.size())
+		for i in vs.size():
+			var c := MIX_UNTEN.lerp(MIX_OBEN, smoothstep(0.0, 1.0, (vs[i].y - lo) / h))
+			cs[i] = c * alt[i] if alt != null and alt.size() == vs.size() else c
+		arr[Mesh.ARRAY_COLOR] = cs
+		am.add_surface_from_arrays(f[0], arr)
+		var si := am.get_surface_count() - 1
+		am.surface_set_name(si, f[3])
+		var sm = f[2]
+		if sm is StandardMaterial3D and not sm.emission_enabled and sm.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
+			sm.vertex_color_use_as_albedo = true
+		am.surface_set_material(si, sm)
 
 
 ## Holt ein einzelnes Mesh (nach Objektname) aus einer Blender-GLB-Datei
@@ -1934,10 +1998,13 @@ func glb_mesh(path: String, node_name: String) -> Mesh:
 					if sm and sm.resource_name.begins_with("Water"):  # Update 52: echtes Wasser statt Farbe
 						c.mesh.surface_set_material(si, water_mat(0.0, sm.resource_name == "WaterDeep"))
 					elif sm and sm.resource_name != "White":
-						sm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+						sm.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP  # Update 130: weiche gemalte Schattenseite statt harter Comic-Stufe
+						sm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED if sm.metallic < 0.5 else BaseMaterial3D.SPECULAR_SCHLICK_GGX
 						if not sm.emission_enabled:
-							pixelize_mat(sm, 0.6)
-							_detail_tex(sm)
+							pixelize_mat(sm, 0.5)
+							_detail_tex(sm, path.contains("werkzeug") or path.contains("waffen") or path.contains("aexte") or path.contains("beute"))
+				if not path.contains("baeume"):  # Bäume haben ihre eigene Schattierung
+					mix_mesh(c.mesh)
 		root.free()
 		_glb_cache[path] = d
 	if path == "res://models/werkzeug.glb" and not _glb_cache[path].has(node_name):
@@ -5203,6 +5270,7 @@ func _update_goal() -> void:
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
 			"Tipp: Neben dem Ur-Altar steht der Talent-Baum. Jedes goldene Sägeblatt ist ein Punkt: schau eine Knospe an und lern mit [E]. Gelernte Talente werden goldene Früchte, und der Baum wächst mit.",
 			"Tipp: Halte [C] zum Ranzoomen. Mausrad dabei zoomt stärker oder schwächer.",
+			"Tipp: Neuer Look! Alles hat jetzt gleich große, gemalte Pixel, oben warmes Licht und unten weiche Schatten. Ruckelt es, stell in den Einstellungen die Grafik eine Stufe runter.",
 			"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt: erst Zonen und Orte, dann jeder Baum, ganz nah jedes Gebäude im Camp mit Namen. Kompass und Maßstab zeigen dir Richtung und Entfernung.",
 			"Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Säge-Werkbank im Viertel Handwerk & Wohnen und wirfst sie selbst an!",
 			"Tipp: Alte Baumstümpfe kannst du mit [E] sprengen. Das gibt Wurzelholz, und ein neuer Baum wächst nach!",
@@ -5380,20 +5448,20 @@ func _update_daylight() -> void:
 	var day := clampf(sun_h * 2.0 + 0.5, 0.0, 1.0)
 	sun.rotation = Vector3(-lerpf(0.25, 1.2, maxf(sun_h, 0.0)), 0.6 + day_time * TAU, 0)
 	sun.light_energy = lerpf(0.15, 1.1, day)
-	sun.light_color = Color(0.6, 0.7, 1.0).lerp(Color(1, 0.96, 0.88), day)
+	sun.light_color = Color(0.6, 0.7, 1.0).lerp(Color(1, 0.9, 0.74), day)  # Update 130 Grafik-Mix: warme Sonne
 	var dusk := clampf(1.0 - absf(sun_h) * 4.0, 0.0, 1.0)  # Sonnenauf- und -untergang
 	sky_res.sky_top_color = Color(0.03, 0.04, 0.14).lerp(Color(0.22, 0.5, 0.95), day)
 	sky_res.sky_horizon_color = Color(0.12, 0.1, 0.28).lerp(Color(0.72, 0.86, 1.0), day).lerp(Color(1.0, 0.55, 0.3), dusk * 0.8)
 	sun.light_color = sun.light_color.lerp(Color(1, 0.6, 0.35), dusk * 0.7)
 	sky_res.ground_horizon_color = sky_res.sky_horizon_color
-	sky_res.ground_bottom_color = Color(0.2, 0.4, 0.2)
+	sky_res.ground_bottom_color = Color(0.16, 0.22, 0.12)  # Update 130: von unten kommt wenig Licht, Unterseiten dunkler
 	env_res.ambient_light_energy = lerpf(0.25, 0.6, day)
 	sky_res.sky_cover_modulate = Color(1, 1, 1, clampf(1.0 - day * 1.6, 0.0, 1.0))
 	if fireflies:
 		fireflies.emitting = day < 0.35 and in_game
 		if local_player and is_instance_valid(local_player):
 			fireflies.global_position = local_player.global_position
-	env_res.fog_light_color = Color(0.06, 0.07, 0.16).lerp(Color(0.62, 0.78, 0.82), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)
+	env_res.fog_light_color = Color(0.06, 0.07, 0.16).lerp(Color(0.8, 0.8, 0.74), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)  # Update 130: warmer leichter Dunst
 	welt2.licht(day)  # Update 66: tiefe Zonen heller, Nebel, Finsternis, Vollmond
 	zonen.licht(day)  # Update 127: Stimmung der spaeten Zonen
 	_event_visuals()

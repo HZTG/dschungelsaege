@@ -130,7 +130,7 @@ func _ready() -> void:
 	add_child(model)
 	shirt_mat = StandardMaterial3D.new()
 	shirt_mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
-	shirt_mat.uv1_scale = Vector3(3, 3, 3)
+	shirt_mat.uv1_scale = Vector3(4, 4, 4)  # Update 130: Karo 25 cm, 16 Pixel pro Meter
 	shirt_mat.uv1_triplanar = true
 	shirt_mat.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 	var skin_c := Color(0.98, 0.78, 0.62)
@@ -153,6 +153,7 @@ func _ready() -> void:
 		src.remove_child(mi)
 		pair[1].add_child(mi)
 		mi.transform = Transform3D.IDENTITY
+		main.mix_mesh(mi.mesh)  # Update 130: Grafik-Mix, oben hell, unten dunkler
 		for si in mi.mesh.get_surface_count():
 			var sm := mi.mesh.surface_get_material(si) as StandardMaterial3D
 			if sm.resource_name == "Shirt":
@@ -163,9 +164,22 @@ func _ready() -> void:
 				mi.set_surface_override_material(si, beard_mat)
 			elif sm.resource_name == "BeardLight":
 				mi.set_surface_override_material(si, beard2_mat)
-			else:
-				sm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+			elif not sm.has_meta("mix"):  # Haut, Jeans, Stiefel bekommen jetzt auch ihre Kachel (vorher gar keine)
+				sm.set_meta("mix", true)
+				sm.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+				sm.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+				main.pixelize_mat(sm, 0.5)
+				main._detail_tex(sm)
 	src.free()
+	for m in [shirt_mat, hat_mat, beard_mat, beard2_mat]:
+		m.vertex_color_use_as_albedo = true
+		m.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+		m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	for pr in [[hat_mat, "stoff"], [beard_mat, "haar"], [beard2_mat, "haar"]]:
+		pr[0].albedo_texture = load("res://textures/mix_%s.png" % pr[1])
+		pr[0].texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		pr[0].uv1_triplanar = true
+		pr[0].uv1_scale = Vector3.ONE * 0.5
 	arm_l.rotation.z = -0.15
 	arm_r.rotation.z = 0.15
 
