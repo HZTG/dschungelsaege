@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 132  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 134  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -294,6 +294,7 @@ const ITEMS := {
 	"kiste": {"name": "Holzkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
 	"samen": {"name": "Dschungel-Samen", "color": Color(0.55, 0.62, 0.25), "sell": 30, "use": ""},  # Update 120: Erkundung
 	"edelholz": {"name": "Edelholz", "color": Color(0.62, 0.2, 0.14), "sell": 250, "use": ""},
+	"morgenholz": {"name": "Morgenrot-Holz", "color": Color(1.0, 0.45, 0.36), "sell": 400, "use": ""},  # Update 132: von glühenden Bäumen
 	"schnipsel": {"name": "Karten-Schnipsel", "color": Color(0.93, 0.86, 0.68), "sell": 20, "use": ""},
 	"seite": {"name": "Tagebuch-Seite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
 	"goldpilz": {"name": "Goldpilz", "color": Color(1.0, 0.75, 0.15), "sell": 900, "use": "30 s DOPPELTES GELD fürs Team"},
@@ -345,6 +346,7 @@ var hschule: Node  # helferschule.gd: nur noch die Ausrüstung je Helfer-Level (
 var tbaum: Node  # Update 100: talentbaum.gd (echter Talent-Baum neben dem Ur-Altar)
 var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack, Sachen am Gürtel)
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
+var ausbau: Node  # ausbau.gd: neue Teile fallen an die Station, kurzer Kamera-Blick
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var draussen: Node  # Update 122: draussen.gd (Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
@@ -1255,6 +1257,10 @@ func _build_world() -> void:
 	regal.name = "Regal"
 	regal.main = self
 	add_child(regal)
+	ausbau = preload("res://ausbau.gd").new()  # Ausbau-Show an den Stationen
+	ausbau.name = "AusbauShow"
+	ausbau.main = self
+	add_child(ausbau)
 	upgf = preload("res://upgfenster.gd").new()
 	upgf.name = "UpgFenster"
 	upgf.main = self
@@ -1567,6 +1573,7 @@ const LAGER_PLAN := {
 	"Gaertnerei": "wohnen", "KapiStall": "wohnen",
 	"WochenWettbewerb": "natur", "SkulpturenPark": "natur", "AussichtsTurm": "natur",
 	"Museum": "markt", "Taverne": "markt", "AxtStaender": "holz",
+	"Flohmarkt": "markt", "Wunschbrunnen": "natur", "WetterWette": "natur", "DuellPlatz": "holz", "MessTafel": "holz",
 }
 
 
@@ -3663,7 +3670,7 @@ func _plant_chunk(key: Vector2i) -> void:
 			# Wiese: mehr Blumen und Gras (Faktor d[6]), im Wald normal viele
 			if keep * float(d[6]) > (float(d[6]) if _meadow(pos) else 1.0):
 				continue
-			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6) or (halle and pos.distance_to(halle.POS) < 11.5) or pos.distance_to(Vector3(40, 0, 310)) < 15.0 or (draussen and draussen.frei_halten(pos)):
+			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6) or (halle and pos.distance_to(halle.POS) < 11.5) or pos.distance_to(Vector3(40, 0, 310)) < 15.0 or (draussen and draussen.frei_halten(pos)) or (funktionen and funktionen.frei_halten(pos)):
 				continue
 			xs.append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3(sc, sc * hy, sc)), pos + Vector3(0, float(d[4]) * sc, 0)))
 			cs.append(c)
@@ -4770,6 +4777,12 @@ func _fill_overlay_inner() -> void:
 	if upgf and upgf.hat(overlay_kind):  # Update 105
 		upgf.fuellen()
 		return
+	if overlay_kind in funktionen.FENSTER:  # Update 132: Bonsai, Zonen-Geschichten
+		funktionen.fenster(overlay_kind, overlay_body)
+		return
+	if overlay_kind.begins_with("fk_"):  # Spaß-Ecke: Wetter-Wette, Wunschbrunnen, Duell, Flohmarkt, Liederbuch, Stamm-Rekorde
+		funktionen.fill(overlay_kind)
+		return
 	if overlay_kind == "inventar":
 		_fill_inventar()
 		return
@@ -5049,10 +5062,13 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 	if not can:
 		tx.text += "\n[color=#9a3b1e]Es fehlen noch %s[/color]" % fmt(price - money)
 	r.add_child(tx)
+	var kauf := func():
+		ausbau.bestellen(kind)
+		req_buy.rpc_id(1, kind)
 	var teuer := can and price >= money * 0.5 and price > 1000.0  # Update 65: Teures gedrueckt halten
-	var b := _btn(r, ("Halten\n%s" if teuer else "Kaufen\n%s") % fmt(price), can, (func(): pass) if teuer else func(): req_buy.rpc_id(1, kind))
+	var b := _btn(r, ("Halten\n%s" if teuer else "Kaufen\n%s") % fmt(price), can, (func(): pass) if teuer else kauf)
 	if teuer and menues:
-		menues.hold(b, func(): req_buy.rpc_id(1, kind))
+		menues.hold(b, kauf)
 	b.custom_minimum_size = Vector2(150, 58)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -5261,6 +5277,7 @@ func _update_goal() -> void:
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
 			"Tipp: Neben dem Ur-Altar steht der Talent-Baum. Jedes goldene Sägeblatt ist ein Punkt: schau eine Knospe an und lern mit [E]. Gelernte Talente werden goldene Früchte, und der Baum wächst mit.",
 			"Tipp: Halte [C] zum Ranzoomen. Mausrad dabei zoomt stärker oder schwächer.",
+			"Tipp: Schau einen Musiker am Lagerfeuer an und drück [E], dann macht er Pause oder spielt wieder mit.",
 			"Tipp: An deinem Upgrade-Baum siehst du alles auf einen Blick: Leuchtfrucht = gekauft, offene Blüte = kaufbar, grüne Knospe = noch zu.",
 			"Tipp: Nach dem Laden der Welt ruckelt es kaum noch: die Gebäude finden ihre Plätze jetzt viel schneller.",
 			"Tipp: Neuer Look! Alles hat jetzt gleich große, gemalte Pixel, oben warmes Licht und unten weiche Schatten. Ruckelt es, stell in den Einstellungen die Grafik eine Stufe runter.",
@@ -5312,6 +5329,12 @@ func _update_goal() -> void:
 			"Tipp: Im Museum stellt der Kurator eure Fundstücke aus (Fossilien, Bernstein, Gummi-Ente ...). Jede volle Sammlung gibt +5 % Geld fürs Team.",
 			"Tipp: In der Taverne gibt es Getränke, die lange halten: Kokos-Punsch (Schaden), Bananen-Limo (Tempo). Abends ist es voll und es gibt das Wirts-Spezial.",
 			"Tipp: Die Gäste in der Taverne haben kleine Dorf-Aufträge. Erledigt gibt es Geld und Ruf, und mit Ruf halten die Getränke länger.",
+			"Tipp: In jeder Zone steht ein Musikant neben einem Trampelpfad. Hör kurz zu, dann steht sein Lied im Liederbuch. Findest du alle 25?",
+			"Tipp: Liegt nach dem Fällen ein Stamm mit roten Bändern da? [E] am Ende hakt das Maßband ein, am anderen Ende liest du ab. Die Rekorde hängen im Camp.",
+			"Tipp: An der Wetter-Tafel (ab Zone 3) wettest du eine Frucht aufs Wetter von morgen. Barometer und Frosch auf der Leiter verraten etwas.",
+			"Tipp: Am Duell-Platz (ab Zone 4) sägst du gegen Hannes oder einen Freund. Immer genau auf den Trommelschlag [E] drücken!",
+			"Tipp: Der Affen-Flohmarkt (ab Zone 6) hat jeden Tag andere Sachen. Leg eine Banane drauf, dann kostet es die Hälfte.",
+			"Tipp: Am Wunschbrunnen (ab Zone 8) ist der erste Wurf am Tag frei. Drei gleiche Walzen bringen einen kleinen Schatz.",
 			"Tipp: In der Gärtnerei [E] pflanzen, gießen und ernten. Gegossen wächst es schneller und gibt eine Frucht mehr.",
 			"Tipp: Im Baumhaus neben der Gärtnerei gibt es ein Fernrohr und eine Hängematte: ausruhen gibt +10 % Schaden für 12 Minuten.",
 			"Tipp: Im Kapi-Stall kaufst du dein Reittier Kapi. Mit einer Banane am Trog wird es satt und läuft schneller. Den Stall kann man 4 Stufen ausbauen.",
@@ -6502,6 +6525,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 		bauwerk.wett.baum(sender, idx)  # C-Liste: dickster / höchster Baum der Woche
 	geschichten.on_fell(t_zone[idx])  # Update 64: Opas Auftrag
 	handy.on_fell(sender)  # Update 71
+	funktionen.on_fell(sender, idx)  # Update 132: Blätter-Album, Morgenrot-Holz, Zonen-Geschichten
 	prog_event("baeume", 1.0)
 	beute.on_fell(sender, idx)  # Update 115: Äxte als Beute
 	_role_xp(sender, "faeller", 1.0)
@@ -6572,6 +6596,8 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 	if holz2:
 		holz2.ritz_gefaellt(idx, chopper)
 		holz2.nach_fall(idx, dir, tree_value(idx))
+	if funktionen and depth == 0:
+		funktionen.messen.nach_fall(idx, dir, chopper)  # ein Stamm zum Messen bleibt liegen
 	var n: int = SIZE_WOOD[t_size[idx]]
 	if randf() < 0.04 * u("doppelt"):
 		n += 1
@@ -10462,10 +10488,12 @@ func _selftest() -> void:
 			f109.append("ziele")
 		if not f109.is_empty():
 			fails.append("u109 " + str(f109))
+		fails.append_array(ausbau.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
+			fails.append_array(upgf.selbsttest())
 			for ort in upgf.ORTE:
 				open_overlay(ort)
-				if upgf.art != ort or upgf.inhalt == null or upgf.inhalt.get_child_count() < 3:
+				if upgf.art != ort or upgf.inhalt == null or upgf.inhalt.get_child_count() < 2:
 					fails.append("upgf " + ort)
 				open_overlay("")
 			for g in UPG_CATS.size():
@@ -11656,6 +11684,10 @@ func _shot() -> void:
 			await get_tree().create_timer(0.4).timeout
 			open_overlay("altar")
 			await get_tree().create_timer(0.8).timeout])
+	if "--upgbild" in args and local_player:  # Kontrollbilder Upgrade-Fenster
+		upgf.posen()
+	if "--ausbaubild" in args and local_player:  # Kontrollbilder Ausbau-Show
+		ausbau.posen()
 	if "--u110" in args and local_player and affen and kurs:  # Update 110: Kontrollbilder Affen-Stand, Lärm-Topf, Spritze, Köder, Treffer, Kurs-Tafel
 		affen.posen()
 	if "--u121" in args and local_player and haus and forst:  # Update 121: Kontrollbilder Haus, Möbel, Forst, Holz-Güte
@@ -11665,6 +11697,17 @@ func _shot() -> void:
 		await haus.check()
 	if "--u125" in args and local_player and funktionen:  # Update 125: Kontrollbilder Museum, Taverne, Garten, Baumhaus, Kapi-Stall, Fotos
 		funktionen.posen()
+	for a132 in args:  # Update 132: Kontrollbilder Natur-Ecke, Wiesen, Fotomodus, Zonen-Leute (--natur=wiese,leute nur diese)
+		if not a132.begins_with("--natur") or not local_player or not funktionen:
+			continue
+		for m132 in [funktionen.natur, funktionen.zonenleute, funktionen.fotos]:
+			m132.posen()
+		if "=" in a132:
+			var nur := a132.get_slice("=", 1).split(",")
+			shot_posen = shot_posen.filter(func(po): return Array(nur).any(func(x): return str(po[0]).begins_with(x)))
+	for a_spass in args:  # Kontrollbilder: --spass=wetterwette,brunnen,duell,flohmarkt,musikanten,messen
+		if a_spass.begins_with("--spass=") and local_player and funktionen:
+			funktionen.posen_spass(a_spass.trim_prefix("--spass=").split(","))
 	if "--u125check" in args and funktionen:
 		await funktionen.check()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
@@ -12015,6 +12058,8 @@ func _shot() -> void:
 			print("U111CHECK ", z)
 		print("U111CHECK fertig schmiede ", station_pos.schmiede)
 	if "--u109check" in args:  # Update 109: alle Camp-Dinge paarweise (campcheck.gd)
+		if "--ausbauvoll" in args:
+			ausbau.voll()
 		await get_tree().create_timer(17.0).timeout  # Update 113: nach allen Platz-Suchen (letzte bei 15.5 s)
 		if campwege.nodes.is_empty():
 			campwege._bauen()  # headless baut die Wege sonst nicht
@@ -14479,7 +14524,7 @@ func req_fish() -> void:
 
 # ---------------------------------------------------------------- Version 13: Erfinder-Werkstatt (viele Stufen-Upgrades), Holzfaeller-Level, Meilensteine
 
-const UPG_CATS := ["Werkzeug", "Sammeln", "Muehle", "Bewegung", "Boost", "Automatik", "Allgemein"]
+const UPG_CATS := ["Werkzeug", "Sammeln", "Mühle", "Bewegung", "Boost", "Automatik", "Allgemein"]
 ## key: [Kategorie, Name, Effekt pro Stufe, Icon, Max, Grundpreis, Preisfaktor, ab Zone, Voraussetzung [key, Stufe] oder []]
 const UPGRADES := {
 	"schaerfe": [0, "Scharfe Schneide", "+8 % Schaden", "tool3", 25, 80.0, 1.55, 1, []],
@@ -14759,8 +14804,9 @@ const OVERLAY_HELP := {
 	"inventar": "",
 	"einstellungen": "",
 }
-const OVERLAY_ICONS := {"tagebuch": "item_seite", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
-	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "st_truhe", "einstellungen": "st_werkbank", "erfinder": "st_erfinder"}
+const OVERLAY_ICONS := {"bonsai": "pc_beet", "zonenquest": "helfer0", "tagebuch": "item_seite", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "st_truhe", "einstellungen": "st_werkbank", "erfinder": "st_erfinder",
+	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "st_holzlager"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
