@@ -12098,7 +12098,7 @@ func _shot() -> void:
 			haende.frei_t = -1.0
 			haende.anim = ""
 			carry[_my_id()] = 6])
-	if "--u132" in args and local_player and schilder:  # Update 132: Kontrollbilder neues Camp
+	if "--lagerbild" in args and local_player and schilder:  # Update 132: Kontrollbilder neues Camp
 		schilder.posen(shot_posen)
 	if "--u111check" in args and schmiede2:
 		await get_tree().create_timer(10.0).timeout
