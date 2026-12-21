@@ -178,8 +178,7 @@ func _schaut(pos: Vector3, reich: float, dot := 0.96) -> bool:
 		return false
 	if lp.global_position.distance_to(pos) > reich:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	return (-lp.cam.global_transform.basis.z).dot((pos - co).normalized()) > dot
+	return main.interact.blick(pos, self) > dot
 
 
 ## Schild zeigen? Hinschauen (bis 10 m) oder [Alt] halten (bis 35 m)

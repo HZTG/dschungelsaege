@@ -306,7 +306,7 @@ static func ziele(main: Node) -> Dictionary:
 	for k in main.station_pos:
 		r = maxf(r, main._flat(main.station_pos[k]).distance_to(mitte))
 	r = minf(r + 6.0, 50.0)
-	var s := {"posen": 0, "strahl_trifft": 0, "davon_baum": 0, "mit_ziel": 0, "fadenkreuz_gewinnt": 0, "ohne_text": 0, "orte": 0, "blind": 0}
+	var s := {"posen": 0, "strahl_trifft": 0, "davon_baum": 0, "mit_ziel": 0, "im_fadenkreuz": 0, "fadenkreuz_gewinnt": 0, "ohne_text": 0, "orte": 0, "blind": 0}
 	var gewinner := {}
 	var blinde := {}
 	var stumm := {}
@@ -330,19 +330,23 @@ static func ziele(main: Node) -> Dictionary:
 					s.strahl_trifft += 1
 					if is_instance_valid(hit.collider) and hit.collider.has_meta("tree_index"):
 						s.davon_baum += 1
-				var blick: bool = not main.get("interact") and not main._blick_target().is_empty()
 				var t0 := Time.get_ticks_usec()
 				var t: Array = main._interact_target()
 				kosten += Time.get_ticks_usec() - t0
+				main.interact.zaehlen = true
+				main.interact.suche()
+				main.interact.zaehlen = false
+				if main.interact.kreuz_da:
+					s.im_fadenkreuz += 1
 				if t.is_empty():
 					continue
 				s.mit_ziel += 1
-				if blick or (main.get("interact") and main.interact.im_kreuz):
+				if main.interact.im_kreuz:
 					s.fadenkreuz_gewinnt += 1
 				var key := str(t.filter(func(v): return not v is Object))
 				gewinner[str(t[0])] = int(gewinner.get(str(t[0]), 0)) + 1
 				hier[key] = int(hier.get(key, 0)) + 1
-				if main._interact_prompt() == "":
+				if main.interact.hinweis() == "":
 					s.ohne_text += 1
 					stumm[key] = int(stumm.get(key, 0)) + 1
 			for k in hier:

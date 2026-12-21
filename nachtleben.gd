@@ -269,7 +269,7 @@ func target(pos: Vector3) -> Array:
 			return ["falter", si]
 	var gp: Array = main.prog.get("nacht", {}).get("gepflueckt", [])
 	for k in pilze.size():
-		if not k in gp and main._flat(pos).distance_to(main._flat(pilze[k].global_position)) < 1.8:
+		if not k in gp and cl.schaut(pilze[k].global_position + Vector3(0, 0.3, 0), 2.4, 0.8):
 			return ["pilz", k]
 	return []
 

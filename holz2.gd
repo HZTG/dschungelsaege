@@ -1193,19 +1193,10 @@ func target(pos: Vector3) -> Array:
 
 
 ## Niedrigste Prioritaet: Namen in die Rinde ritzen (nur wenn du einen Baum direkt anschaust)
-func ritz_target(pos: Vector3) -> Array:
-	var lp = main.local_player
-	if lp == null or schiebe_ich():
-		return []
-	var pp: Vector3 = main._flat(pos)
-	var fw := _fwd(lp)
-	for i in main._trees_near(pos, 1.6):
-		if (ritz.has(i) and not (main.welt6 and main.welt6.ritz.darf_dazu(i))) or main.t_zone[i] > main.MAX_ZONE:
-			continue
-		var zu: Vector3 = main.tree_pos(i) - pp
-		if zu.length() < main.tree_r(i) + 1.4 and fw.dot(zu.normalized()) > 0.8:
-			return ["h2", "ritzen", i]
-	return []
+func darf_ritzen(i: int, pos: Vector3) -> bool:
+	return main.t_state[i] == 0 and not main._tz_locked(i) and main.t_zone[i] <= main.MAX_ZONE and not schiebe_ich() \
+		and (not ritz.has(i) or (main.welt6 and main.welt6.ritz.darf_dazu(i))) \
+		and main._flat(pos).distance_to(main.tree_pos(i)) < main.tree_r(i) + 1.8
 
 
 func prompt(t: Array) -> String:

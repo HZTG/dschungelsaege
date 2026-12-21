@@ -291,9 +291,7 @@ func _schaut(reich: float, wo: Vector3) -> float:
 	var ziel: Vector3 = node.global_transform * wo
 	if main._flat(lp.global_position).distance_to(main._flat(ziel)) > reich:
 		return -1.0
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	var dt := fw.dot((ziel - co).normalized())
+	var dt: float = main.interact.blick(ziel, self)
 	return dt if dt > 0.84 else -1.0
 
 

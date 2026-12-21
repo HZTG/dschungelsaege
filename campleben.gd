@@ -97,9 +97,7 @@ func schaut(wo: Vector3, reich: float, genau := 0.82) -> bool:
 		return false
 	if main._flat(lp.global_position).distance_to(main._flat(wo)) > reich:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	return fw.dot((wo - co).normalized()) > genau
+	return main.interact.blick(wo, self) > genau
 
 
 ## Freier Platz für einen Knoten: Ring um mitte absuchen, Vorderseite zum Camp (nichts darf ineinander stecken)

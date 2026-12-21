@@ -337,7 +337,7 @@ func target(pos: Vector3) -> Array:
 	var id := str(main.prog.get("sk", {}).get("da", ""))
 	if not figs.has(id) or figs[id].zustand != "wartet":
 		return []
-	if main._flat(pos).distance_to(main._flat(figs[id].n.position)) < 2.4:
+	if cl.schaut(figs[id].n.global_position + Vector3(0, 1.1, 0), 3.0, 0.8):
 		return ["geben", id]
 	return []
 
