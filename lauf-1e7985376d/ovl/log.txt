@@ -1,0 +1,68 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 131
+Bäume: 236544  ms: 2117
+Welt gebaut in 3055 ms
+WARNING: Adding 'LegL' as child to '@Node3D@6862' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@6863' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@6864' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@6865' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@6866' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@6861' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@6914' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@6915' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@6916' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@6917' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@6918' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@6913' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+U125CHECK platz Museum (46.77, 0.0, 243.0) dreh 2.09 Bäume drin 0 Abstand Mitte 54.0
+U125CHECK Taverne /root/Main/@MeshInstance3D@7023 (40.0, 0.0, 303.0)
+U125CHECK platz Taverne (46.77, 0.0, 297.0) dreh 1.05 Bäume drin 0 Abstand Mitte 54.0
+U125CHECK Garten /root/Main/Geschichten/@StaticBody3D@38 (0.0, 0.0, 0.0)
+U125CHECK platz Garten (-32.91, 0.0, 289.0) dreh -1.05 Bäume drin 0 Abstand Mitte 38.0
+U125CHECK platz KapiStall (-46.77, 0.0, 243.0) dreh -2.09 Bäume drin 0 Abstand Mitte 54.0
+U125CHECK platz Fotos (43.41, 0.0, 309.56) dreh 0.83 Bäume drin 0 Abstand Mitte 58.7
+U125CHECK platz WetterWette (8.28, 0.0, 239.09) dreh 2.88 Bäume drin 0 Abstand Mitte 32.0
+U125CHECK platz Wunschbrunnen (0.0, 0.0, 230.0) dreh -3.14 Bäume drin 0 Abstand Mitte 40.0
+U125CHECK platz Duell (16.05, 0.0, 329.89) dreh 0.26 Bäume drin 0 Abstand Mitte 62.0
+U125CHECK platz Flohmarkt (28.0, 0.0, 270.0) dreh 1.57 Bäume drin 0 Abstand Mitte 28.0
+U125CHECK platz Messen (-8.28, 0.0, 300.91) dreh -0.26 Bäume drin 0 Abstand Mitte 32.0
+U125CHECK fertig
+U109CHECK IN [AussichtsTurm/@MeshInstance3D@4854|bauwerk:KranTurm 1.8x28.4x1.8 @(-2.4, 14.2, 218.4)] <-> [AussichtsTurm/@MeshInstance3D@4855|bauwerk:KranArm 3.7x3.3x16.3 @(-3.1, 28.6, 222.3)] tiefe 1.07 bei (-2.4, 27.7, 218.4)
+U109CHECK IN [ExpeditionsTor|berufe:Steg 2.2x0.9x11.0 @(-0.2, 2.3, 234.5)] <-> [Wunschbrunnen|spass:Brunnen 3.1x3.6x2.6 @(0.0, 1.8, 230.0)] tiefe 0.90 bei (0.0, 0.4, 230.1)
+U109CHECK IN [Waschbach|welt6:Waschbach 9.9x1.0x4.1 @(3.0, 0.3, 234.2)] <-> [ExpeditionsTor|berufe:Steg 2.2x0.9x11.0 @(-0.2, 2.3, 234.5)] tiefe 0.76 bei (0.0, 0.4, 234.2)
+U109CHECK WEG [@Node3D@7790/@MeshInstance3D@7839|BoxMesh 5.2x0.0x1.6 @(12.2, 0.0, 262.0)] durch [Schaukasten|campleben:Schaukasten 1.0x2.1x1.9 @(11.5, 1.1, 262.0)] tiefe 1.50 bei (11.5, 0.0, 262.0)
+U109CHECK WEG [@Node3D@7790/@MeshInstance3D@7881|BoxMesh 1.6x0.0x5.2 @(0.0, 0.0, 249.8)] durch [Rangtafel|rangtafel:Tafel 6.1x4.2x2.9 @(-5.1, 2.1, 249.5)] tiefe 0.29 bei (-0.6, 0.0, 249.2)
+U109CHECK STAT 1181 Teile, 127 Wegstücke, 12 Kandidaten
+U109CHECK ende 5 Treffer, ohne Weg: []
+U109CHECK umzug rad nach (-17.77413, 0.0, 305.9594) frei=true
+U109CHECK umzug auktion nach (-17.06431, 0.0, 314.8755) frei=true
+U109CHECK nach-umzug IN [AussichtsTurm/@MeshInstance3D@4854|bauwerk:KranTurm 1.8x28.4x1.8 @(-2.4, 14.2, 218.4)] <-> [AussichtsTurm/@MeshInstance3D@4855|bauwerk:KranArm 3.7x3.3x16.3 @(-3.1, 28.6, 222.3)] tiefe 1.07 bei (-2.4, 27.7, 218.4)
+U109CHECK nach-umzug IN [ExpeditionsTor|berufe:Steg 2.2x0.9x11.0 @(-0.2, 2.3, 234.5)] <-> [Wunschbrunnen|spass:Brunnen 3.1x3.6x2.6 @(0.0, 1.8, 230.0)] tiefe 0.90 bei (0.0, 0.4, 230.1)
+U109CHECK nach-umzug IN [Waschbach|welt6:Waschbach 9.9x1.0x4.1 @(3.0, 0.3, 234.2)] <-> [ExpeditionsTor|berufe:Steg 2.2x0.9x11.0 @(-0.2, 2.3, 234.5)] tiefe 0.76 bei (0.0, 0.4, 234.2)
+U109CHECK nach-umzug WEG [@Node3D@8122/@MeshInstance3D@8171|BoxMesh 5.2x0.0x1.6 @(12.2, 0.0, 262.0)] durch [Schaukasten|campleben:Schaukasten 1.0x2.1x1.9 @(11.5, 1.1, 262.0)] tiefe 1.50 bei (11.5, 0.0, 262.0)
+U109CHECK nach-umzug WEG [@Node3D@8122/@MeshInstance3D@8205|BoxMesh 1.6x0.0x5.2 @(0.0, 0.0, 249.8)] durch [Rangtafel|rangtafel:Tafel 6.1x4.2x2.9 @(-5.1, 2.1, 249.5)] tiefe 0.29 bei (-0.6, 0.0, 249.2)
+U109CHECK nach-umzug WEG [@Node3D@8122/@MeshInstance3D@8225|BoxMesh 3.5x0.0x3.3 @(-0.9, 0.0, 247.0)] durch [Rangtafel|rangtafel:Tafel 6.1x4.2x2.9 @(-5.1, 2.1, 249.5)] tiefe 0.07 bei (-1.5, 0.0, 248.2)
+U109CHECK nach-umzug STAT 1152 Teile, 99 Wegstücke, 13 Kandidaten
+U109CHECK umzug-ende 6 Treffer, ohne Weg: [], rad (-18.0, 0.0, 306.0) auktion (-17.0, 0.0, 315.0)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=52
