@@ -344,7 +344,7 @@ static func schild_nah(p: Vector3, r: float) -> bool:
 		if Vector2(p.x - float(SCHILDER[k][0]), p.z - float(SCHILDER[k][1])).length() < r:
 			return true
 	for v in VIERTEL_SCHILDER:
-		if Vector2(p.x - float(v[1]), p.z - float(v[2])).length() < r:
+		if Vector2(p.x - float(v[1]), p.z - float(v[2])).length() < r + 2.5:  # die großen Tafeln brauchen freie Sicht
 			return true
 	return false
 

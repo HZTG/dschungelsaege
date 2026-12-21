@@ -193,10 +193,17 @@ func posen(sp: Array) -> void:
 	for w in [0, 90, 180, -90]:
 		var d := Vector3(cos(deg_to_rad(w)), 0, sin(deg_to_rad(w)))
 		sp.append(["str%d" % w, func(): main._pose(c + d * 10.0 + Vector3(0, 0.5, 0), c + d * 40.0 + Vector3(0, 1.5, 0), 0.0)])
-		sp.append(["rein%d" % w, func(): main._pose(c + d * 80.0 + Vector3(0, 0.5, 0), c + d * 40.0 + Vector3(0, 1.5, 0), 0.0)])
+		sp.append(["rein%d" % w, func(): main._pose(c + d * 74.0 + Vector3(0, 0.5, 0), c + d * 40.0 + Vector3(0, 1.5, 0), 0.0)])
 	for w in [25, 60, 115, 150, -150, -115, -60, -25]:
 		var a := deg_to_rad(w)
 		var p := c + Vector3(cos(a), 0, sin(a)) * LP.RING_R
 		sp.append(["ring%d" % w, func(): main._pose(p + Vector3(0, 0.5, 0), c + Vector3(cos(a + 0.35), 0, sin(a + 0.35)) * (LP.RING_R + 6.0) + Vector3(0, 1.5, 0), 0.0)])
 	sp.append(["tafel", func(): main._pose(c + Vector3(24.0, 0.5, 3.0), c + Vector3(30.6, 2.0, 6.0), 0.0)])
-	sp.append(["schild", func(): main._pose(LP.ort("Taverne") + Basis(Vector3.UP, LP.dreh("Taverne")) * Vector3(3, 0.5, -16), LP.ort("Taverne") + Vector3(0, 2, 0), 0.0)])
+	for k in ["Taverne", "schmiede", "Museum", "AffenStand", "auktion"]:
+		sp.append(["haus-" + k.to_lower(), func(): main._pose(LP.ort(k) + Basis(Vector3.UP, LP.dreh(k)) * Vector3(0, 0.5, -13), LP.ort(k) + Vector3(0, 2, 0), 0.0)])
+	for w in [25, 90]:  # nachts: leuchten die Laternen, sind die Schilder lesbar?
+		var a := deg_to_rad(w)
+		var r := LP.RING_R if w == 25 else 10.0
+		sp.append(["nacht%d" % w, func():
+			main.day_time = 0.95
+			main._pose(c + Vector3(cos(a), 0, sin(a)) * r + Vector3(0, 0.5, 0), c + Vector3(cos(a + (0.35 if w == 25 else 0.0)), 0, sin(a + (0.35 if w == 25 else 0.0))) * 40.0 + Vector3(0, 1.5, 0), 0.0)])

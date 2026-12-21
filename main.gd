@@ -605,7 +605,7 @@ func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
 	_build_world()
 	print("Welt gebaut in ", Time.get_ticks_msec() - t0, " ms")
-	if "--dump2" in OS.get_cmdline_args(): var dd = load("res://tmpdump.gd").new(); add_child(dd); dd.start(self)  # TMPDUMP
+	if "--dump2" in OS.get_cmdline_args() + OS.get_cmdline_user_args(): var dd = load("res://tmpdump.gd").new(); add_child(dd); dd.start(self)  # TMPDUMP
 	_build_ui()
 	seele = preload("res://ui_seele.gd").new()  # Update 56: Fenster mit Seele
 	seele.name = "UiSeele"
@@ -1787,6 +1787,8 @@ func _blocked(p: Vector3, z: int) -> bool:
 	if p.distance_to(FAB_POS) < FAB_HALF + 3.0:
 		return true
 	if absf(p.z - CENTER.z) < 2.6 and absf(p.x) < 82.0:  # Pfade vom Camp zum Hain und zur Fabrik
+		return true
+	if z == 1 and (lplan.flaeche(p, "", 1.5) != "" or LP.schild_nah(p, 1.8)):  # Update 132: kein Baum auf Bauplätzen oder in Schildern
 		return true
 	for t in TEMPLES:
 		if p.distance_to(t) < 12.0:
@@ -12050,8 +12052,8 @@ func _shot() -> void:
 		for k109 in ["rad", "auktion"]:  # Umzug ins Holzfäller-Viertel: passt alles noch (Wege, Deko, Holzhof ...)?
 			umzug._sammeln(k109)
 			var ziel109 := Vector3.INF
-			for lz in [-6.0, -4.0, -2.0, 0.0, 2.0]:  # erster freier Platz im Viertel (wie ein Spieler ihn sucht)
-				for lx in ([-3.0, -1.0] if k109 == "rad" else [3.0, 1.0, -1.0]):
+			for lz in [-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0]:  # erster freier Platz im Viertel (wie ein Spieler ihn sucht)
+				for lx in ([-3.0, -1.0] if k109 == "rad" else [7.0, 5.0, 3.0, 1.0, -1.0, -3.0]):
 					var q109: Vector3 = viertel.node.global_transform * Vector3(lx, 0, lz)
 					if ziel109 == Vector3.INF and umzug.frei(k109, q109, viertel.node.rotation.y + PI) == "" and can_move_station(k109, q109) == "":
 						ziel109 = q109
@@ -19163,39 +19165,12 @@ func _camp_extras(mill: Node3D) -> void:
 	_build_amboss.call_deferred()
 
 
-const SIGN_TEXT := {"muehle": "Saegewerk", "schmiede": "Schmiede", "rucksack": "Rucksack-Laden", "garage": "Werkstatt",
-	"auktion": "Auktion", "rad": "Gluecksrad", "helfer": "Helfer-Markt", "erfinder": "Baumeister", "schreinerei": "Schreinerei", "teich": "Angelteich"}
-
-
-func _camp_signs() -> void:
-	for key in SIGN_TEXT:
-		var st: Node3D = station_nodes.get(key)
-		if st == null:
-			continue
-		var s := Node3D.new()
-		s.position = Vector3(-4.6, 0, -5.2)
-		s.rotation.y = 0.35
-		if key in ["rad", "muehle"]:  # Update 109: links stand das Schild im Ur-Altar / bei Lampen-Opa
-			s.position = Vector3(4.2 if key == "rad" else 3.8, 0, -5.2)
-			s.rotation.y = -0.35
-		st.add_child(s)
-		var m := MeshInstance3D.new()
-		m.mesh = glb_mesh("res://models/camp2.glb", "Wegschild")
-		s.add_child(m)
-		var l := Label3D.new()
-		l.font = font_bold
-		l.text = SIGN_TEXT[key]
-		l.font_size = 34
-		l.pixel_size = 0.009
-		l.modulate = Color(0.32, 0.17, 0.07)  # wie mit dem Pinsel gemalt
-		l.outline_size = 0
-		l.position = Vector3(0, 1.9, -0.18)
-		l.rotation = Vector3(0, PI, randf_range(-0.05, 0.05))
-		s.add_child(l)
-		if key == "schmiede":  # Rauch aus dem Schornstein
-			var smoke := _fire_emitter(Color(0.85, 0.85, 0.85, 0.22), 14, 4.0, 0.45, 0.9, 14.0)
-			smoke.position = Vector3(-3, 6.6, -1.5)
-			st.add_child(smoke)
+func _camp_signs() -> void:  # Update 132: die Namensschilder stehen jetzt an der Straße (schilder.gd), hier bleibt nur der Rauch
+	var st: Node3D = station_nodes.get("schmiede")
+	if st:  # Rauch aus dem Schornstein
+		var smoke := _fire_emitter(Color(0.85, 0.85, 0.85, 0.22), 14, 4.0, 0.45, 0.9, 14.0)
+		smoke.position = Vector3(-3, 6.6, -1.5)
+		st.add_child(smoke)
 
 
 func _camp2_tick(delta: float) -> void:
