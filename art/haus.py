@@ -33,6 +33,27 @@ b += [box((0.9, 0.16, 0.14), (0.6, 0.6, 0.45), WM, 0.01)]
 for x in (0.25, 0.95):
     b.append(box((0.08, 0.5, 0.08), (x, 0.6, 0.22), WD, rot=(0.5, 0, 0)))
     b.append(box((0.08, 0.5, 0.08), (x, 0.6, 0.22), WD, rot=(-0.5, 0, 0)))
+# Grafik: niedriger Lattenzaun ums Grundstück (vorne Tor-Lücke), Baugrund-Schild, Bretterstapel, Erdhaufen
+F = 2.5
+for s in (-1, 1):
+    for k in range(7):
+        t = -F + k * (2 * F / 6)
+        b.append(box((0.12, 0.12, 0.8), (s * F, t, 0.4), WD, taper=(0.7, 0.7)))   # Seiten
+        b.append(box((0.12, 0.12, 0.8), (t, -F, 0.4), WD, taper=(0.7, 0.7)))     # hinten
+        if abs(t) > 0.8:
+            b.append(box((0.12, 0.12, 0.8), (t, F, 0.4), WD, taper=(0.7, 0.7)))  # vorne, Mitte frei
+    for z in (0.32, 0.62):
+        b.append(box((0.06, 2 * F, 0.1), (s * F, 0, z), WM))
+        b.append(box((2 * F, 0.06, 0.1), (0, -F, z), WM))
+        b.append(box((F - 0.8, 0.06, 0.1), (s * (F + 0.8) / 2, F, z), WM))
+b += [box((0.12, 0.12, 1.7), (1.7, F + 0.15, 0.85), WD),                 # Schild-Pfosten
+      box((1.2, 0.08, 0.7), (1.7, F + 0.22, 1.45), mat("SchildWeiss", (0.92, 0.9, 0.84)), 0.01),
+      box((1.2, 0.09, 0.14), (1.7, F + 0.22, 1.66), RED), box((1.2, 0.09, 0.14), (1.7, F + 0.22, 1.24), RED),
+      box((0.5, 0.09, 0.08), (1.7, F + 0.23, 1.45), WD)]
+for k in range(4):  # Bretterstapel hinten links
+    b.append(box((1.6, 0.22, 0.08), (-1.3, -1.6 + (k % 2) * 0.05, 0.05 + k * 0.09), WL if k % 2 else WM))
+for x, y, r in ((1.4, -1.3, 0.45), (1.9, -0.7, 0.3)):  # Erdhaufen
+    b.append(cyl(r, r * 0.7, (x, y, r * 0.35), SOIL, 6, r2=r * 0.35))
 out.append(join(b, "HausBauplatz"))
 
 # ---------------------------------------------------------------- Zelt: A-Plane, vorne offen, Bodenplane

@@ -28,7 +28,44 @@ for x in range(-12, 13, 3):
 for y in (-1.0, -4.0):  # Glas-Oberlichter
     h.append(box((24, 1.6, 0.08), (0.5, y, 7.3), GLASS))
 h += [box((2.6, 0.3, 1.0), (0.5, 3.6, 8.6), mat("Sign", (0.2, 0.25, 0.3))), box((2.8, 0.25, 0.1), (0.5, 3.6, 9.1), YEL)]
+# Grafik: Wellblech-Waende (hinten, Ostseite ganz, vorne oben; Westseite bleibt offenes Tor zum Camp) mit Fensterband
+CLAD = mat("Cladding", (0.6, 0.64, 0.68), 0.4, 0.6); CLADD = mat("CladdingDark", (0.45, 0.49, 0.54), 0.4, 0.6)
+def wall(axis, pos, a0, a1, z0, z1, win=None):
+    """Wellblech-Platte aussen an den Stuetzen. axis 'x': Platte laengs x bei y=pos; 'y': laengs y bei x=pos."""
+    out_ = 1 if (axis == 'x' and pos > 0) or (axis == 'y' and pos > 0) else -1
+    L = a1 - a0; c = (a0 + a1) / 2
+    def pl(sz, lo, m): return box(sz if axis == 'x' else (sz[1], sz[0], sz[2]), lo if axis == 'x' else (lo[1], lo[0], lo[2]), m)
+    spans = [(z0, z1)] if win is None else [(z0, win[0]), (win[1], z1)]
+    w = []
+    for s0, s1 in spans:
+        w.append(pl((L, 0.1, s1 - s0), (c, pos, (s0 + s1) / 2), CLAD))
+        k = a0 + 0.4
+        while k < a1:
+            w.append(pl((0.14, 0.08, s1 - s0), (k, pos + out_ * 0.08, (s0 + s1) / 2), CLADD))
+            k += 0.8
+    if win:
+        w.append(pl((L, 0.06, win[1] - win[0]), (c, pos - out_ * 0.02, (win[0] + win[1]) / 2), GLASS))
+        for z in win:
+            w.append(pl((L, 0.2, 0.15), (c, pos + out_ * 0.05, z), RUSTD))
+    return w
+h += wall('x', -8.81, -11.8, 12.8, 0.0, 7.2, (4.4, 5.6))   # Rueckwand (Godot +z)
+h += wall('y', 12.81, -8.8, 3.8, 0.0, 7.2, (4.4, 5.6))     # Ostwand
+h += wall('x', 3.81, -11.8, 12.8, 4.2, 7.2)                # Vorderseite oben (unten offen, Maschinen sichtbar)
+h += wall('y', -11.81, -8.8, 3.8, 5.6, 7.2)                # Westtor: nur Sturz ueber dem Trichter
 out["Halle"] = join(h, "Halle")
+# Dach (eigenes Teil: am Handy von oben wird es weggelassen)
+d = []
+for y0, y1 in ((3.95, -0.2), (-1.8, -3.2), (-4.8, -8.95)):   # Luecken = Glas-Oberlichter
+    d.append(box((24.8, y0 - y1, 0.1), (0.5, (y0 + y1) / 2, 7.4), CLAD))
+    x = -11.5
+    while x < 12.8:
+        d.append(box((0.14, y0 - y1, 0.08), (x, (y0 + y1) / 2, 7.48), CLADD))
+        x += 1.0
+for y in (3.95, -8.95):
+    d.append(box((25.0, 0.2, 0.35), (0.5, y, 7.4), RUST))
+for x in (-11.95, 12.95):
+    d.append(box((0.2, 13.1, 0.35), (x, -2.5, 7.4), RUST))
+out["HalleDach"] = join(d, "HalleDach")
 # Trichter
 t = [cyl(1.6, 1.6, (0, 0, 2.4), ORA, 10, r2=0.5)]
 t.append(cyl(1.65, 0.15, (0, 0, 3.2), METD, 10))
@@ -74,6 +111,6 @@ m += [box((0.15, 2.5, 1.65), (-1.15, 0, 0.82), METD), box((0.15, 2.5, 1.65), (1.
 out["M4"] = join(m, "M4")
 export(os.path.join(D, "..", "models", "fabrik.glb"))
 for k, o in out.items():
-    if k != "Halle":
+    if not k.startswith("Halle"):
         render_icon(os.path.join(D, "..", "icons", "fab_" + k.lower() + ".png"), [o], 128, cam_dir=(1.0, -1.6, 0.9))
 print("OK")

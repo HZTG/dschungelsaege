@@ -269,6 +269,11 @@ func _waende(body: StaticBody3D, st: int) -> void:
 	for c in body.get_children():
 		c.free()
 	match st:
+		0:  # Lattenzaun ums freie Grundstück (art/haus.py HausBauplatz), vorne in der Mitte offen
+			for s in [-1, 1]:
+				_box(body, Vector3(0.15, 0.8, 5.1), Vector3(s * 2.5, 0.4, 0))
+				_box(body, Vector3(1.75, 0.8, 0.15), Vector3(s * 1.65, 0.4, -2.5))
+			_box(body, Vector3(5.1, 0.8, 0.15), Vector3(0, 0.4, 2.5))
 		1:
 			_box(body, Vector3(2.9, 1.4, 0.12), Vector3(0, 0.7, 1.5))
 			for s in [-1, 1]:

@@ -31,7 +31,8 @@ uniform vec2 fab;
 uniform vec2 hain;
 uniform float camp_r = 31.0;
 uniform float zr[26];
-uniform vec3 ztint[27];
+uniform vec3 ztint[27];  // Grasfarbe je Zone (linear)
+uniform vec4 zpatch[27];  // Grafik: Flecken je Zone (Nadeln, Laub, Asche, Bluetenblaetter ...), a = Anteil
 uniform vec3 grass_a : source_color = vec3(0.24, 0.52, 0.17);
 uniform vec3 grass_b : source_color = vec3(0.42, 0.68, 0.24);
 uniform vec3 dirt_a : source_color = vec3(0.4, 0.29, 0.17);
@@ -88,8 +89,13 @@ void fragment() {
 	int zi = 25;
 	for (int i = 1; i < 26; i++) { if (q < zr[i]) { zi = i; break; } }
 	if (q > zr[0]) {
-		vec3 tint = mix(ztint[zi], ztint[zi + 1], smoothstep(zr[zi] - 8.0, zr[zi], q));
-		col = mix(col, col * tint, 0.45);
+		float zt = smoothstep(zr[zi] - 8.0, zr[zi], q);
+		float zf = smoothstep(zr[0], zr[0] + 10.0, q);  // weich aus dem Camp heraus
+		float lum = dot(col, vec3(0.3, 0.59, 0.11)) / dot((grass_a + grass_b) * 0.5, vec3(0.3, 0.59, 0.11));
+		col = mix(col, mix(ztint[zi], ztint[zi + 1], zt) * lum, zf * 0.85);  // Zonenfarbe, Helligkeits-Muster bleibt
+		vec4 pa = mix(zpatch[zi], zpatch[zi + 1], zt);
+		float pn = noise(pp * 0.13 + 31.0) * 0.65 + noise(pp * 0.7 + 7.0) * 0.35;
+		col = mix(col, pa.rgb * (0.85 + 0.3 * n), step(1.0 - pa.a, pn) * zf);
 	}
 	dirt = clamp(max(max(dirt, max(path, trail) * 0.9), max(fa * 0.85, ha)), 0.0, 1.0);
 	dirt = step(0.45 + (hash(floor(pp * 3.0) + 3.1) - 0.5) * 0.18, dirt);  // harte, leicht gepixelte Kante
@@ -99,6 +105,41 @@ void fragment() {
 	ROUGHNESS = 1.0;
 }
 """
+## Grafik: Boden je Zone [Grasfarbe, Fleckenfarbe, Fleckenanteil 0..1], Index = Zone (0 = Camp)
+const ZONE_GROUND := [
+	[Color(0.33, 0.6, 0.2), Color(0.4, 0.3, 0.18), 0.0],
+	[Color(0.42, 0.64, 0.22), Color(0.62, 0.66, 0.3), 0.18],    # Bambus-Lichtung: hell, trockene Halme
+	[Color(0.24, 0.47, 0.24), Color(0.48, 0.32, 0.18), 0.34],   # Kiefernhain: Nadelstreu
+	[Color(0.2, 0.52, 0.22), Color(0.14, 0.38, 0.16), 0.3],     # Farn-Senke: sattes Moos
+	[Color(0.36, 0.52, 0.2), Color(0.46, 0.38, 0.2), 0.22],     # Gummiwald: Laub
+	[Color(0.48, 0.64, 0.18), Color(0.72, 0.64, 0.28), 0.26],   # Bananen-Hain: gelbe Blaetter
+	[Color(0.54, 0.54, 0.24), Color(0.56, 0.38, 0.22), 0.3],    # Teak-Tal: trockenes Gras, rote Erde
+	[Color(0.34, 0.5, 0.42), Color(0.58, 0.62, 0.6), 0.24],     # Nebelwald: graues Moos
+	[Color(0.3, 0.55, 0.26), Color(0.8, 0.46, 0.68), 0.12],     # Orchideen-Hang: rosa Blueten
+	[Color(0.44, 0.42, 0.2), Color(0.52, 0.26, 0.17), 0.34],    # Mahagoni-Schlucht: rote Erde
+	[Color(0.26, 0.38, 0.22), Color(0.22, 0.25, 0.2), 0.38],    # Mangrovensumpf: Schlamm
+	[Color(0.17, 0.43, 0.16), Color(0.12, 0.3, 0.12), 0.36],    # Lianen-Dickicht: dunkel
+	[Color(0.3, 0.37, 0.27), Color(0.42, 0.42, 0.4), 0.34],     # Ebenholz-Hoehen: Fels
+	[Color(0.38, 0.58, 0.26), Color(0.6, 0.58, 0.5), 0.26],     # Bambus-Schlucht: heller Stein
+	[Color(0.58, 0.44, 0.18), Color(0.82, 0.38, 0.14), 0.4],    # Herbst-Ahornwald: Laub
+	[Color(0.6, 0.57, 0.36), Color(0.3, 0.48, 0.25), 0.3],      # Mangroven-Ufer: Sand mit Gras
+	[Color(0.26, 0.2, 0.16), Color(0.58, 0.22, 0.1), 0.14],     # Vulkanhang: Kohle, Glutrisse
+	[Color(0.42, 0.42, 0.4), Color(0.3, 0.3, 0.3), 0.32],       # Aschewald: Asche
+	[Color(0.38, 0.48, 0.56), Color(0.62, 0.8, 0.92), 0.16],    # Kristallgrotte: Kristallsplitter
+	[Color(0.2, 0.3, 0.38), Color(0.36, 0.42, 0.78), 0.2],      # Leuchtpilz-Wald: Indigo-Moos
+	[Color(0.52, 0.66, 0.56), Color(0.8, 0.85, 0.82), 0.26],    # Wolkenwald: Nebel-Moos
+	[Color(0.42, 0.6, 0.3), Color(0.94, 0.68, 0.78), 0.34],     # Kirschbluetengarten: Blueten
+	[Color(0.66, 0.58, 0.24), Color(0.88, 0.74, 0.3), 0.32],    # Goldener Hain
+	[Color(0.18, 0.22, 0.35), Color(0.3, 0.32, 0.6), 0.22],     # Sternenwald
+	[Color(0.58, 0.72, 0.7), Color(0.74, 0.7, 0.92), 0.24],     # Kristall-Hain: Prismen
+	[Color(0.4, 0.3, 0.44), Color(0.55, 0.36, 0.68), 0.26],     # Uralt-Grenze
+]
+## Licht und Farbstil machen Farben kraeftiger: Bodenfarben vorher etwas entsaettigen (nicht zu bunt)
+func _ground_mild(c: Color) -> Color:
+	var l := c.r * 0.3 + c.g * 0.59 + c.b * 0.11
+	return c.lerp(Color(l, l, l), 0.35)
+
+
 const HAIN_POS := Vector3(-52, 0, 270)   # Ewiger Hain: waechst immer wieder nach
 const HAIN_HALF := 13.0
 const HAIN_PRICE := 25000.0
@@ -1366,11 +1407,16 @@ func _build_world() -> void:
 	gmat.set_shader_parameter("camp_r", ZR[0] - 3.0)
 	gmat.set_shader_parameter("zr", PackedFloat32Array(ZR))
 	var tints := PackedVector3Array()
-	for z in MAX_ZONE + 2:
-		var lc: Color = ZONES[clampi(z, 1, MAX_ZONE)].leaf
-		lc = Color(0.4, 0.7, 0.3).lerp(lc, 0.5)
-		tints.append(Vector3(lc.r / 0.4, lc.g / 0.7, lc.b / 0.3))  # 1 = normales Gras
+	var patches := PackedColorArray()
+	for z in MAX_ZONE + 2:  # Grafik: vorher Blattfarbe halb gemischt und nur zu 45 % -> ueberall fast gleiches Gruen
+		var gb: Array = ZONE_GROUND[clampi(z, 1, MAX_ZONE)]
+		var g: Color = gb[0]
+		var lg := _ground_mild(g).srgb_to_linear()  # Shader rechnet linear (grass_a/b sind source_color)
+		tints.append(Vector3(lg.r, lg.g, lg.b))
+		var lp: Color = _ground_mild(gb[1]).srgb_to_linear()
+		patches.append(Color(lp.r, lp.g, lp.b, gb[2]))
 	gmat.set_shader_parameter("ztint", tints)
+	gmat.set_shader_parameter("zpatch", patches)
 	gmi.material_override = gmat
 	ground.add_child(gmi)
 	add_child(ground)
@@ -1950,7 +1996,23 @@ func _vis_z(i: int) -> int:  # Update 43: Insel-Baeume: Pilze klein, Steinholz m
 func tree_h(i: int) -> float:
 	var z := maxi(_vis_z(i), 1)
 	var h := (6.5 + 0.9 * z) * (0.8 + 0.25 * t_size[i])
+	var ek := _edge_kind(i)
+	if ek > 0:
+		return h * (0.8 if ek == 1 else 0.95)
+	if t_zone[i] == 1 and _dist_c(tree_pos(i)) < ZR[0] + EDGE_BAND:  # Bambus am Rand verschieden hoch
+		h *= 0.7 + 0.3 * float((i * 7919) % 1000) / 1000.0
 	return h * (1.35 if z == 1 or t_zone[i] == 0 else 1.0)  # Bambus ist lang und duenn
+
+
+## Grafik: am Camp-Rand ist die Bambus-Lichtung gemischt (kein Bambus-Zaun): 0 Bambus, 1 Laubbaum, 2 Nadelbaum. Nur Optik.
+const EDGE_BAND := 16.0
+func _edge_kind(i: int) -> int:
+	if t_zone[i] != 1:
+		return 0
+	var hs := (i * 104729 + 7) % 100
+	if hs >= 45 or _dist_c(tree_pos(i)) > ZR[0] + EDGE_BAND:
+		return 0
+	return 1 if hs < 30 else 2
 
 
 func tree_zone(i: int) -> int:
@@ -2000,6 +2062,10 @@ func _tree_colors(i: int) -> Array:
 	if t_zone[i] == 24:  # Kristall-Hain (Update 127, war Regenbogen-Wald): jede Krone eine andere Farbe
 		leaf = Color.from_hsv(hsh, 0.55, 0.95)
 	var bark: Color = zd.bark.darkened(hsh * 0.2)
+	var ek := _edge_kind(i)
+	if ek > 0:
+		bark = (Color(0.47, 0.33, 0.2) if ek == 1 else Color(0.4, 0.26, 0.16)).darkened(hsh * 0.2)
+		leaf = (Color(0.32, 0.62, 0.22) if ek == 1 else Color(0.2, 0.47, 0.27)).lightened(hsh * 0.12)
 	return [bark, leaf]
 
 
@@ -2017,7 +2083,7 @@ func _tree_xf(i: int, mms: Array, j: int) -> void:
 	var rot := Basis(Vector3.UP, t_rot[i])
 	var zero := Transform3D(Basis().scaled(Vector3.ONE * 0.001), p)
 	var cols := _tree_colors(i)
-	var shape: String = ZONES[maxi(t_zone[i], 1)].crown
+	var shape: String = ["", "ball", "cone"][_edge_kind(i)] if _edge_kind(i) > 0 else ZONES[maxi(t_zone[i], 1)].crown
 	var xt := zero
 	var xb := zero
 	var xc := zero
@@ -2040,7 +2106,7 @@ func _tree_xf(i: int, mms: Array, j: int) -> void:
 	mms[0].set_instance_color(j, cols[0])
 	var z := maxi(t_zone[i], 0)
 	var dmg := 0.0 if t_state[i] != 0 else clampf(1.0 - t_hp[i] / maxf(1.0, tree_max_hp(i)), 0.0, 1.0)
-	mms[0].set_instance_custom_data(j, Color(BARK_KIND[z] / 8.0, 1.0 if t_state[i] == 1 else 0.0, dmg, 1.0 if z in WET_ZONES else 0.0))
+	mms[0].set_instance_custom_data(j, Color([BARK_KIND[z], 0, 2][_edge_kind(i)] / 8.0, 1.0 if t_state[i] == 1 else 0.0, dmg, 1.0 if z in WET_ZONES else 0.0))
 	mms[1].set_instance_transform(j, xb)
 	mms[1].set_instance_color(j, cols[1])
 	mms[2].set_instance_transform(j, xc)
@@ -3406,6 +3472,8 @@ func _build_plants() -> void:
 		[glb_mesh(pf, "Pilz"), 0.0048, [Color(0.95, 0.22, 0.2), Color(0.92, 0.6, 0.3), Color(0.75, 0.45, 0.85)], Vector2(0.8, 1.8), 0.0, 85.0, 1.0],
 		[glb_mesh(pf, "Stein"), 0.0029, [Color.WHITE], Vector2(0.6, 2.0), -0.1, 85.0, 1.0],
 		[glb_mesh(pf, "Gras"), 0.0674, [Color(0.45, 0.75, 0.3), Color(0.55, 0.82, 0.32), Color(0.38, 0.66, 0.26)], Vector2(0.8, 1.6), 0.0, 55.0, 2.0],
+		# Grafik: dichter Buschsaum am Camp-Rand (d[7] = nur bis zu diesem Zonen-Abstand, nicht in Baeume)
+		[glb_mesh(pf, "Busch"), 0.03, [Color(0.3, 0.6, 0.24), Color(0.36, 0.66, 0.26), Color(0.26, 0.5, 0.2)], Vector2(1.3, 2.4), 0.0, 85.0, 1.0, ZR[0] + EDGE_BAND],
 	]
 	for m in [glb_mesh(pf, "Busch"), glb_mesh(pf, "Farn"), glb_mesh(pf, "Blume"), glb_mesh(pf, "Pilz"), glb_mesh(pf, "Gras")]:
 		for si in m.get_surface_count():
@@ -3436,7 +3504,7 @@ func _plant_chunk(key: Vector2i) -> void:
 			var c: Color = d[2][rng.randi() % d[2].size()].darkened(rng.randf() * 0.15)
 			var keep := rng.randf()
 			var dc := _dist_c(pos)
-			if dc < r_in or dc > r_out:
+			if dc < r_in or dc > r_out or (d.size() > 7 and (dc > float(d[7]) or _tree_near(pos, sc * 0.9))):
 				continue
 			# Wiese: mehr Blumen und Gras (Faktor d[6]), im Wald normal viele
 			if keep * float(d[6]) > (float(d[6]) if _meadow(pos) else 1.0):
@@ -8447,7 +8515,11 @@ func _build_fab() -> void:
 		_box(Vector3(0.4, 0.5, 12.5), Vector3(x, 7.0, 2.5), Color(0.75, 0.3, 0.2), fab_root, false)
 	for z in [-3.5, 8.5]:
 		_box(Vector3(24.5, 0.5, 0.4), Vector3(0.5, 7.0, z), Color(0.75, 0.3, 0.2), fab_root, false)
+	for w in [[Vector3(24.6, 7.2, 0.2), Vector3(0.5, 3.6, 8.81)], [Vector3(0.2, 7.2, 12.6), Vector3(12.81, 3.6, 2.5)]]:  # Grafik: Wellblech-Rueck- und Ostwand
+		_box(w[0], w[1], Color(0.6, 0.64, 0.68), fab_root)
 	_dress(fab_root, "Halle", [], "res://models/fabrik.glb")
+	if not mobile:  # Grafik: Dach mit Oberlichtern (am Handy von oben weg, sonst sieht man die Maschinen nicht)
+		_part(fab_root, glb_mesh("res://models/fabrik.glb", "HalleDach"), null, Vector3.ZERO)
 	fab_fence = Node3D.new()
 	fab_root.add_child(fab_fence)
 	var h := FAB_HALF + 1.0

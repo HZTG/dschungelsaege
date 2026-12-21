@@ -13,7 +13,7 @@ RUNES = {"blitz": (1.0, 0.85, 0.2), "gier": (0.35, 1.0, 0.35), "wind": (0.4, 0.9
 GLOW = {k: mat("Glow_" + k, c, emit=(c[0] * 1.6, c[1] * 1.6, c[2] * 1.6)) for k, c in RUNES.items()}
 out = []
 
-# Amboss auf Baumstumpf, Runenkreis aus 4 leuchtenden Steinen, Hammer
+# Amboss auf Baumstumpf, Runenkreis aus 4 leuchtenden Bodenplatten, Hammer
 a = [cyl(0.55, 0.7, (0, 0, 0.35), WD, 9), cyl(0.5, 0.06, (0, 0, 0.72), WL, 9),
      box((0.5, 0.35, 0.16), (0, 0, 0.83), IRON, 0.02), box((0.3, 0.25, 0.22), (0, 0, 1.0), IRON, 0.02),
      box((0.95, 0.4, 0.18), (0.08, 0, 1.2), IRON, 0.03), box((0.35, 0.22, 0.12), (0.62, 0, 1.24), IRON, 0.02, taper=(0.4, 0.6)),
@@ -22,7 +22,8 @@ a = [cyl(0.55, 0.7, (0, 0, 0.35), WD, 9), cyl(0.5, 0.06, (0, 0, 0.72), WL, 9),
 for i, k in enumerate(RUNES):
     ang = math.pi / 4 + i * math.pi / 2
     x, y = math.cos(ang) * 1.05, math.sin(ang) * 1.05
-    a += [box((0.32, 0.18, 0.55), (x, y, 0.27), STONE, 0.04, rot=(0, 0, ang)), box((0.12, 0.2, 0.3), (x, y, 0.32), GLOW[k], rot=(0, 0, ang))]
+    # Grafik: flache Runenplatten im Boden statt stehender Steine (die standen vor dem Amboss im Blick)
+    a += [box((0.42, 0.3, 0.08), (x, y, 0.04), STONE, 0.02, rot=(0, 0, ang)), box((0.18, 0.12, 0.03), (x, y, 0.09), GLOW[k], rot=(0, 0, ang))]
 out.append(join(a, "Amboss"))
 
 def rune_stone(k, name):

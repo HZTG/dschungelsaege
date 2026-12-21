@@ -976,6 +976,7 @@ func _local_chop(delta: float) -> void:
 	if key != weak_key:
 		weak_key = key
 		_place_weak(info)
+	_scale_weak()
 	if stuck:  # v33: Axt steckt fest, nur ein frischer Klick reisst sie raus (zaehlt als kritischer Treffer)
 		chopping = false
 		main.aim_text = "Die Axt steckt fest!  Klick, um sie rauszureissen"
@@ -1067,8 +1068,18 @@ func _place_weak(info: Dictionary) -> void:
 		weak_pos = center + nrm * (info.r * (1.0 - 0.22 * clampf(y / maxf(info.h, 1.0), 0.0, 1.0)) + 0.08) + Vector3(0, y, 0)
 	weak.global_position = weak_pos
 	weak.look_at(weak_pos + nrm, Vector3.UP)
-	weak.scale = Vector3.ONE * (2.0 if big else 1.0)
+	weak_base = 2.0 if big else 1.0
+	_scale_weak()
 	weak.visible = true
+
+
+## Ring bleibt von weitem gut lesbar, wird aber nah nicht riesig: unter WEAK_NAH m schrumpft er mit dem Abstand
+const WEAK_NAH := 4.0
+var weak_base := 1.0
+func _scale_weak() -> void:
+	var cam := get_viewport().get_camera_3d()
+	var d := cam.global_position.distance_to(weak_pos) if cam else WEAK_NAH
+	weak.scale = Vector3.ONE * weak_base * clampf(d / WEAK_NAH, 0.3, 1.0)
 
 
 func key_is_tree(k: String) -> bool:

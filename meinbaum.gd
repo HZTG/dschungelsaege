@@ -242,6 +242,8 @@ func _platz() -> void:
 				var meins: AABB = n.global_transform * PLATZ
 				if main._tree_near(p, 4.6):  # Update 109: nicht in einen Waldbaum (--u109check)
 					s += 1000.0
+				if absf(p.x - main.HAIN_POS.x) < main.HAIN_HALF + 4.5 and absf(p.z - main.HAIN_POS.z) < main.HAIN_HALF + 4.5:
+					s += 1000.0  # nicht in den Zaun des Ewigen Hains (der lange Zaun fällt durch die Mesh-Prüfung)
 				for bx in belegt:
 					if meins.intersects(bx):
 						s += 1000.0
