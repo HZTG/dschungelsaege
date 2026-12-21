@@ -4,18 +4,26 @@ extends Node
 ## Neben dem Talent-Baum steht für jeden Spieler ein eigener Baum. Jede Station (Upgrade-Gruppe) ist ein Ast,
 ## jedes Upgrade, das DU in der Baumeister-Hütte kaufst, lässt dort Kristalle in der Farbe der Gruppe wachsen.
 ## Der ganze Baum wird mit deinen Käufen größer. Daten: main.prog.upg_von {Name: {Upgrade: Stufen}} (Host zählt in req_upg).
+## Update 132 (Designer: "Die Upgrade-Bäume sind hässlich"): echter Zauberbaum (art/upgbaum.py) mit dickem Stamm,
+## Wurzeln und geschwungenen Ästen. Jedes Upgrade hängt an seinem Ast: gekauft = leuchtende Frucht (wächst mit
+## den Stufen), kaufbar = offene Blüte mit glimmendem Kern, gesperrt = geschlossene Knospe. Kauf: Knospe platzt zur Frucht.
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
-const GLB := "res://models/talentbaum.glb"
+const GLB := "res://models/talentbaum.glb"  # Schild
+const UGLB := "res://models/upgbaum.glb"
 const PLAETZE := 4
-const PLATZ := AABB(Vector3(-3.4, 0.1, -3.0), Vector3(6.8, 9.6, 6.2))  # Update 105: großer Baum + Schild
+const PLATZ := AABB(Vector3(-3.8, 0.1, -2.6), Vector3(7.6, 10.2, 5.6))  # Update 132: Zauberbaum bei voller Größe (x1.25) + Schild
+## Aufhänge-Punkte je Gruppe (main.UPG_CATS) und Upgrade (Reihenfolge wie main.UPGRADES), Ausgabe von art/upgbaum.py
+const ANKER_UPG := [[Vector3(-0.777, 1.94, -0.082), Vector3(-1.165, 2.042, 0.004), Vector3(-1.507, 2.146, -0.185), Vector3(-1.872, 2.274, -0.095), Vector3(-2.173, 2.443, -0.279)], [Vector3(0.946, 1.94, 0.056), Vector3(1.296, 2.042, -0.134), Vector3(1.676, 2.146, -0.046), Vector3(2.002, 2.274, -0.233), Vector3(2.342, 2.443, -0.14)], [Vector3(-0.657, 3.167, -0.278), Vector3(-1.335, 3.397, -0.39), Vector3(-1.755, 3.71, -0.862)], [Vector3(0.737, 3.155, -0.109), Vector3(1.046, 3.31, -0.522), Vector3(1.545, 3.479, -0.539), Vector3(1.806, 3.708, -0.926)], [Vector3(-0.417, 4.219, -0.35), Vector3(-1.018, 4.484, -0.569), Vector3(-1.138, 4.823, -1.151)], [Vector3(0.46, 4.219, -0.149), Vector3(0.615, 4.484, -0.77), Vector3(1.181, 4.823, -0.95)], [Vector3(0.176, 5.317, -0.438), Vector3(-0.284, 5.801, -0.904)]]
+const STIEL := [0.12, 0.26]  # abwechselnd kurz / lang, damit Nachbarn nicht aneinander stoßen (art/upgbaum.py prüft das)
 const FARBE := [Color(0.95, 0.35, 0.25), Color(0.35, 0.85, 0.4), Color(1.0, 0.75, 0.2), Color(0.35, 0.7, 1.0),
 	Color(0.85, 0.45, 1.0), Color(1.0, 0.55, 0.8), Color(0.95, 0.95, 0.85)]  # je main.UPG_CATS
 const MAX_KRIST := 7
 
 var baeume: Array = []   # [{node, baum, schild: Label3D, aeste: [Node3D], name}]
 var mats: Array = []
+var matt: Array = []  # Knospen-Spitzen: Gruppenfarbe ohne Leuchten
 var sig := ""
 var acc := 0.0
 var platz_t := 0.0
@@ -64,6 +72,10 @@ func bauen() -> void:
 		m.emission = c
 		m.emission_energy_multiplier = 0.45
 		mats.append(m)
+		var mm := StandardMaterial3D.new()
+		mm.albedo_color = c.darkened(0.35).lerp(Color(0.4, 0.45, 0.25), 0.35)
+		mm.roughness = 0.8
+		matt.append(mm)
 	for i in PLAETZE:
 		var n := Node3D.new()
 		n.name = "MeinBaum%d" % i
@@ -71,33 +83,20 @@ func bauen() -> void:
 		main.add_child(n)
 		var b := Node3D.new()
 		n.add_child(b)
-		var st := MeshInstance3D.new()
-		st.mesh = main.glb_mesh(GLB, "TalentStamm")
-		st.scale = Vector3(0.8, 0.78, 0.8)
-		b.add_child(st)
-		var top := MeshInstance3D.new()
-		top.mesh = main.glb_mesh(GLB, "TalentKrone")
-		top.position = Vector3(0, 4.7, 0)
-		top.scale = Vector3.ONE * 0.75
-		b.add_child(top)
+		for teil in ["UpgStamm", "UpgKrone"] + range(main.UPG_CATS.size()).map(func(g): return "UpgAst%d" % g):
+			var mi := MeshInstance3D.new()
+			mi.mesh = main.glb_mesh(UGLB, teil)
+			b.add_child(mi)
 		var aeste := []
 		for g in main.UPG_CATS.size():
-			var ang: float = -PI * 0.5 + (g - 3) * 0.52  # Fächer zur Schild-Seite, damit man alle Äste sieht
-			var von_p := Vector3(0, 1.3 + g * 0.42, 0)
-			var bis := von_p + Vector3(cos(ang) * 1.45, 0.75, sin(ang) * 1.45)
-			var ast := MeshInstance3D.new()
-			ast.mesh = main.glb_mesh(GLB, "TalentAst")
-			ast.transform = main.tbaum._ast_tf(von_p, bis, 0.7)
-			b.add_child(ast)
-			var a := Node3D.new()  # Anker am Ast-Ende, Kristalle sitzen entlang des Astes
-			a.position = bis
-			a.set_meta("von", von_p)
+			var a := Node3D.new()  # Anker am Ast-Ende, die Upgrades hängen entlang des Astes
+			a.position = ANKER_UPG[g][-1]
 			b.add_child(a)
 			aeste.append(a)
 		var body := StaticBody3D.new()  # nur der Stamm ist fest
 		var cs := CollisionShape3D.new()
 		var cyl := CylinderShape3D.new()
-		cyl.radius = 0.4
+		cyl.radius = 0.45
 		cyl.height = 3.0
 		cs.shape = cyl
 		cs.position = Vector3(0, 1.5, 0)
@@ -149,7 +148,7 @@ func auffrischen() -> void:
 		t.name = name
 		var je := summe(name)
 		var ges := _gesamt(name) if name != "" else 0
-		(t.baum as Node3D).scale = Vector3.ONE * (1.05 + 0.45 * minf(1.0, float(ges) / 80.0))  # Update 105: deutlich größer
+		(t.baum as Node3D).scale = Vector3.ONE * (1.0 + 0.25 * minf(1.0, float(ges) / 80.0))  # Update 132: Zauberbaum ist schon groß
 		var mein: bool = main.local_player != null and name == str(main.local_player.player_name)
 		t.schild.text = ("%s\n%d Upgrades" % [name, ges]) if name != "" else "Freier Platz\nfür einen Freund"
 		t.schild.modulate = Color(0.45, 0.22, 0.02) if mein else Color(0.25, 0.14, 0.05)
@@ -162,54 +161,77 @@ func auffrischen() -> void:
 		t.wer = name
 
 
-## Update 105: jedes Upgrade des Astes ist ein geschliffener Juwel in goldener Fassung (leer = noch nicht gekauft),
-## je mehr Stufen, desto größer. Neu gekaufte Juwelen ploppen auf.
-func _ast_fuellen(t: Dictionary, a: Node3D, g: int, n: int, stufen: Dictionary, alt: Dictionary) -> void:
+## Update 132: jedes Upgrade hängt an seinem Stiel unter dem Ast. Gekauft = leuchtende Frucht (je mehr Stufen, desto
+## größer), kaufbar = Blüte, gesperrt = Knospe. Neu gekauft: die Frucht ploppt aus der Knospe, Funken und ein Lichtblitz.
+func _ast_fuellen(t: Dictionary, a: Node3D, g: int, _n: int, stufen: Dictionary, alt: Dictionary) -> void:
 	for c in a.get_children():
 		c.queue_free()
 	if headless:
 		return
-	var von_p: Vector3 = a.get_meta("von")
-	var bis := a.position
 	var keys := []
 	for k in main.UPGRADES:
 		if int(main.UPGRADES[k][0]) == g:
 			keys.append(k)
-	var quer := (bis - von_p).cross(Vector3.UP).normalized()
-	for j in keys.size():
+	var anker: Array = ANKER_UPG[g]
+	for j in mini(keys.size(), anker.size()):  # shortcut: neue Upgrades brauchen einen Anker in art/upgbaum.py, sonst fehlen sie am Baum
 		var k: String = keys[j]
 		var lv := int(stufen.get(k, 0))
-		var f := 0.35 + 0.6 * float(j + 1) / float(keys.size() + 1)
-		var seite := 1.0 if j % 2 == 0 else -1.0
-		var sitz := Node3D.new()
-		sitz.position = (von_p.lerp(bis, f) - bis) + Vector3(0, 0.16, 0) + quer * 0.1 * seite
-		sitz.rotation = Vector3(0.25 * seite, j * 1.1, 0.2 * seite)
+		var sitz := Node3D.new()  # pendelt am Aufhänge-Punkt
+		sitz.position = (anker[j] as Vector3) - a.position
+		sitz.set_meta("ph", float(g * 7 + j) * 1.3)
 		a.add_child(sitz)
-		var fa := MeshInstance3D.new()
-		fa.mesh = main.glb_mesh(GLB, "UpgFassung")
-		fa.scale = Vector3.ONE * 0.9
-		sitz.add_child(fa)
-		if lv <= 0:
-			continue
-		var ju := MeshInstance3D.new()
-		ju.mesh = main.glb_mesh(GLB, "UpgJuwel")
-		ju.material_override = mats[g]
-		var gr := 0.75 + 0.9 * minf(1.0, float(lv) / float(maxi(1, int(main.UPGRADES[k][4]))))
-		ju.scale = Vector3.ONE * gr
-		ju.set_meta("s", gr)
-		sitz.add_child(ju)
-		t.juwelen[k] = ju
-		if lv > int(alt.get(k, 0)):  # gerade gekauft: Juwel ploppt auf und funkelt
-			main.ausbau.herein([ju], k, "", a.global_position - (t.baum as Node3D).global_position)  # fällt in seine Fassung (ausbau.gd)
-			main.chips(a.global_transform * sitz.position, FARBE[g], 12)
-	var end := MeshInstance3D.new()
-	if n > 0:
-		end.mesh = main.glb_mesh(GLB, "TalentKrone")
-		end.scale = Vector3.ONE * (0.35 + 0.35 * minf(1.0, float(n) / 25.0))
-	else:
-		end.mesh = main.glb_mesh(GLB, "TalentKnospe")
-		end.rotation.x = -PI * 0.5
-	a.add_child(end)
+		var lang: float = STIEL[j % 2]
+		var st := MeshInstance3D.new()
+		st.mesh = main.glb_mesh(UGLB, "UpgStiel")
+		st.scale = Vector3(1, lang, 1)
+		sitz.add_child(st)
+		var ding := Node3D.new()
+		ding.position = Vector3(0, -lang, 0)
+		ding.rotation.y = float(j) * 1.7
+		sitz.add_child(ding)
+		var gr := 1.0
+		if lv > 0:
+			gr = 0.8 + 0.5 * minf(1.0, float(lv) / float(maxi(1, int(main.UPGRADES[k][4]))))
+			_teil(ding, "UpgKappe", null)
+			_teil(ding, "UpgFrucht", mats[g])
+		elif main.upg_lock(k) == "":
+			_teil(ding, "UpgBluete", null)
+			_teil(ding, "UpgKern", mats[g])
+		else:
+			gr = 0.85
+			_teil(ding, "UpgKnospe", null)
+			_teil(ding, "UpgKnospeKern", matt[g])
+		ding.scale = Vector3.ONE * gr
+		ding.set_meta("s", gr)
+		t.juwelen[k] = ding
+		if lv > int(alt.get(k, 0)):  # gerade gekauft: Frucht ploppt auf, Funken und Lichtblitz
+			_kauf_fx(ding, gr, g)
+
+
+func _teil(an: Node3D, mesh: String, m: Material) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = main.glb_mesh(UGLB, mesh)
+	mi.material_override = m
+	an.add_child(mi)
+
+
+func _kauf_fx(ding: Node3D, gr: float, g: int) -> void:
+	ding.scale = Vector3.ONE * gr * 0.2
+	var tw := ding.create_tween()
+	tw.tween_property(ding, "scale", Vector3.ONE * gr * 1.45, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(ding, "scale", Vector3.ONE * gr, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	var p: Vector3 = ding.global_position + Vector3(0, -0.25, 0)
+	main.chips(p, FARBE[g], 14)
+	main.chips(p + Vector3(0, 0.3, 0), Color(0.45, 0.75, 0.3), 8)  # Knospen-Blätter fliegen weg
+	main.play_sfx("pop", p, -4.0, 1.1)
+	var li := OmniLight3D.new()
+	li.light_color = FARBE[g]
+	li.omni_range = 3.0
+	li.light_energy = 3.0
+	ding.add_child(li)
+	var tl := li.create_tween()
+	tl.tween_property(li, "light_energy", 0.0, 0.9)
+	tl.tween_callback(li.queue_free)
 
 
 ## Freie Plätze rund um den Talent-Baum, einer nach dem anderen (nichts darf ineinander stecken)
@@ -227,7 +249,7 @@ func _platz() -> void:
 		var best := 1e9
 		var wahl := c
 		var dreh := 0.0
-		for abst in [0.0, 7.5, 9.5, 12.0, 14.5, 17.0]:
+		for abst in [0.0, 7.5, 9.5, 12.0, 14.5, 17.0, 19.5, 22.0]:  # Update 132: der Zauberbaum ist breiter, mehr Ringe
 			for w in 16:
 				var ang := w * TAU / 16.0
 				var p: Vector3 = c + Vector3(cos(ang), 0, sin(ang)) * float(abst)
@@ -268,7 +290,7 @@ func _process(delta: float) -> void:
 	acc -= delta
 	if acc <= 0.0:
 		acc = 0.5
-		var s := str(main.prog.get("upg_von", {})) + str(_namen())
+		var s := str(main.prog.get("upg_von", {})) + str(_namen()) + _offen()
 		if s != sig:
 			var alt := sig
 			sig = s
@@ -280,6 +302,13 @@ func _process(delta: float) -> void:
 	var t := Time.get_ticks_msec() / 1000.0
 	for i in mats.size():
 		mats[i].emission_energy_multiplier = 0.45 + 0.35 * (0.5 + 0.5 * sin(t * 1.8 + i))
+	for b in baeume:  # Update 132: die Früchte pendeln sacht an ihren Stielen
+		if not (b.node as Node3D).visible:
+			continue
+		for a in b.aeste:
+			for sitz in (a as Node3D).get_children():
+				var ph: float = sitz.get_meta("ph", 0.0)
+				sitz.rotation = Vector3(sin(t * 1.1 + ph) * 0.07, 0, sin(t * 1.4 + ph * 0.7) * 0.09)
 	var h: String = main.upgf.hover if main.upgf and main.upgf.art == "upgbaum" else ""
 	for b in baeume:  # Maus auf einer Kachel im Fenster: der passende Juwel an deinem Baum pulsiert
 		if b.get("juwelen") == null or main.local_player == null or b.name != str(main.local_player.player_name):
@@ -294,6 +323,14 @@ func _process(delta: float) -> void:
 			elif ju.scale.x > s0 * 1.01 and ju.scale.x < s0 * 1.7:
 				ju.scale = ju.scale.lerp(Vector3.ONE * s0, minf(1.0, delta * 8.0))
 	_karte()
+
+
+## Welche Upgrades gerade kaufbar sind (Blüte statt Knospe), für die Signatur
+func _offen() -> String:
+	var s := ""
+	for k in main.UPGRADES:
+		s += "1" if main.upg_lock(k) == "" else "0"
+	return s
 
 
 ## Etwas ist gewachsen: die Bäume schütteln sich
@@ -333,7 +370,7 @@ func _karte() -> void:
 		s = "[b]Freier Platz[/b]\nKommt ein Freund dazu, wächst hier sein eigener Baum."
 	else:
 		var mein: bool = t.name == str(lp.player_name)
-		s = "[b]Baum von %s[/b]\n%s" % [t.name, "[color=#2f7a1f][b][E] Upgrade-Fenster öffnen[/b][/color]: hier kaufst du die Upgrades, jeder Kauf lässt einen Juwel wachsen." if mein else "Jedes Upgrade, das %s kauft, lässt hier einen Juwel wachsen." % t.name]
+		s = "[b]Baum von %s[/b]\n%s" % [t.name, "[color=#2f7a1f][b][E] Upgrade-Fenster öffnen[/b][/color]: hier kaufst du die Upgrades, jeder Kauf lässt eine Leuchtfrucht wachsen." if mein else "Jedes Upgrade, das %s kauft, lässt hier eine Leuchtfrucht wachsen." % t.name]
 		var je := summe(t.name)
 		for g in je.size():
 			if je[g] > 0:

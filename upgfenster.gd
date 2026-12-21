@@ -706,7 +706,7 @@ func _ausbau(st: String) -> Dictionary:
 	var p: float = S.ausbau_preis(st)
 	var kann: bool = main.wood_store >= h and main.money >= p
 	return {"id": "st_" + st, "icon": main.ausbau.icon(st, lv + 1), "name": "%s ausbauen" % main.BUILDINGS[st].name, "stufe": lv, "max": S.MAX_STUFE,
-		"effekt": ("Neu an der Station: %s. Dazu mehr Stufen für die Upgrades." % main.ausbau.teil_name(st, lv + 1)) if lv < S.MAX_STUFE else "Schöner geht es nicht.",
+		"effekt": ("Neu an der Station: %s. Dazu mehr Stufen für die Upgrades%s." % [main.ausbau.teil_name(st, lv + 1), " und +1 Platz in der Helfer-Crew" if st == "huette" else ""]) if lv < S.MAX_STUFE else "Schöner geht es nicht.",
 		"kosten": [[main.icon_tex("st_holzlager"), "%d Holz" % h, main.wood_store >= h], _geld(p)], "knopf": "AUSBAUEN", "vorher": "★".repeat(lv), "nachher": "★".repeat(mini(lv + 1, S.MAX_STUFE)),
 		"farbe": Color(1.0, 0.8, 0.35), "lock": lock, "kann": kann, "preis": "%d Holz + %s" % [h, main.fmt(p)],
 		"fehlt": "" if kann else ("Es fehlen %d Holz im Lager" % (h - main.wood_store) if main.wood_store < h else _fehlt(p)), "kaufen": func(): S.req_ausbau.rpc_id(1, st)}
