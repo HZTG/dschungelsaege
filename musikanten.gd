@@ -521,7 +521,7 @@ func innen_check() -> Array:
 
 func posen() -> void:
 	var ma = main
-	for z in [2, 3, 10, 13, 15, 19, 21, 22]:
+	for z in [2, 5, 9, 11, 12, 13, 17, 22]:
 		ma.shot_posen.append(["musikant%02d" % z, func():
 			ma.day_time = 0.5
 			var o := orte().duplicate()

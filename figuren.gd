@@ -41,7 +41,7 @@ static func bauen(main: Node, parent: Node3D, art: String, pos := Vector3.ZERO, 
 	if hut != "":
 		var h := MeshInstance3D.new()
 		h.mesh = main.glb_mesh("res://models/berufe.glb", hut)
-		h.position = {"affe": Vector3(0, 0.45, 0), "tukan": Vector3(0, 0.94, 0)}.get(art, Vector3(0, 0.42, 0))
+		h.position = {"affe": Vector3(0, 0.36, 0), "tukan": Vector3(0, 0.94, 0)}.get(art, Vector3(0, 0.27, 0))
 		h.scale = Vector3.ONE * float({"affe": 0.8, "tukan": 0.5}.get(art, 0.95))
 		(f.kopf as Node3D).add_child(h)
 	return f

@@ -57,7 +57,7 @@ func nach_fall(idx: int, dir: Vector3, chopper: int) -> void:
 	var jetzt := Time.get_ticks_msec() / 1000.0
 	if main.unlocked_zone < AB_ZONE or z < 1 or z > main.MAX_ZONE or main._player(chopper) == null or jetzt - float(zuletzt.get(chopper, -999.0)) < WARTE_S:
 		return
-	var lang: float = snappedf(clampf(main.tree_h(idx) * randf_range(0.42, 0.58), 3.0, 18.0), 0.01)
+	var lang: float = snappedf(clampf(main.tree_h(idx) * randf_range(0.42, 0.58), 5.0, 18.0), 0.01)
 	var r: float = snappedf(clampf(main.tree_r(idx) * randf_range(0.85, 1.05), 0.16, 1.1), 0.005)
 	var o := _platz(main.tree_pos(idx), main._flat(dir).normalized(), lang, r)
 	if o.is_empty():
@@ -104,7 +104,7 @@ func ende(l: Dictionary, seite: int) -> Vector3:
 
 func _am_ende(peer: int, l: Dictionary, seite: int) -> bool:
 	var p = main._player(peer)
-	return p != null and main._flat(p.global_position).distance_to(main._flat(ende(l, seite))) < GRIFF + float(l.r) + 1.0
+	return p != null and main._flat(p.global_position).distance_to(main._flat(ende(l, seite))) < GRIFF + float(l.r) + 0.6
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -432,6 +432,8 @@ func _band_bild(l: Dictionary) -> void:
 	var ro: Node3D = l.rolle
 	ro.global_position = h
 	ro.global_rotation = Vector3(-lang * 4.0, atan2(z.x, z.z), 0)
+	var ich: bool = int(l.messer) == main._my_id() and main.local_player and main.local_player.first_person
+	ro.scale = Vector3.ONE * (0.5 if ich else 1.0)  # direkt vor den Augen kleiner
 	var k := int(lang / KLICK)
 	if k != int(l.klick):
 		if k > int(l.klick):
