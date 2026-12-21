@@ -5,6 +5,8 @@ extends Node
 ## - garten.gd    Gärtnerei (Beete, Pflanzen wachsen sichtbar) und Baumhaus (Aussicht, Fernrohr, Hängematte)
 ## - kapistall.gd Kapi-Stall: Kapibara kaufen, füttern, Stall in 4 Stufen ausbauen
 ## - fotos.gd     Foto-Kamera [P] in Ich-Sicht, Motive, Foto-Wand mit echten Bildern
+## - natur.gd     Update 132: Bonsai-Bank, Blätter-Album, Morgenrot-Bäume, Blumenwiesen
+## - zonenleute.gd Update 132: je Zone jemand mit einer kleinen Geschichte
 ## Diese Datei verteilt nur: Ziel/Prompt/Benutzen, Boni, Selbsttest, Posen, Check. Gemeinsame Bau-Helfer stehen hier.
 
 var main: Node
@@ -14,6 +16,8 @@ var taverne: Node
 var garten: Node
 var kapistall: Node
 var fotos: Node
+var natur: Node       # Update 132: Bonsai, Blätter-Album, Morgenrot, Blumenwiesen (natur.gd)
+var zonenleute: Node  # Update 132: 25 Zonen-Geschichten
 var module: Array = []
 var _mats := {}
 
@@ -25,7 +29,7 @@ const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1}
 
 func _ready() -> void:
 	for d in [["museum", "res://museum.gd", "Museum"], ["taverne", "res://taverne.gd", "Taverne"], ["garten", "res://garten.gd", "Garten"],
-			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"]]:
+			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"], ["natur", "res://natur.gd", "Natur"], ["zonenleute", "res://zonenleute.gd", "ZonenLeute"]]:
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -87,6 +91,22 @@ func buff(s: int, b: String, sek: float) -> void:
 func ereignis(s: int, art: String) -> void:
 	if taverne:
 		taverne.ereignis(s, art)
+	if zonenleute:
+		zonenleute.ereignis(s, art)
+
+
+## Host: ein Baum ist gefällt (main._damage_tree)
+func on_fell(s: int, idx: int) -> void:
+	natur.on_fell(s, idx)
+	zonenleute.on_fell(s, idx)
+
+
+## Fenster-Blatt füllen (main._fill_overlay_inner)
+const FENSTER := ["bonsai", "zonenquest"]
+
+
+func fenster(art: String, o: Control) -> void:
+	(natur.bonsai if art == "bonsai" else zonenleute).fenster(o)
 
 
 # ---------------------------------------------------------------- Ziel, Prompt, Benutzen
