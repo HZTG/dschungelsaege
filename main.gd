@@ -346,6 +346,7 @@ var hschule: Node  # Update 97: helferschule.gd (Übungsplatz, Helfer-Ränge)
 var tbaum: Node  # Update 100: talentbaum.gd (echter Talent-Baum neben dem Ur-Altar)
 var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack, Sachen am Gürtel)
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
+var ausbau: Node  # ausbau.gd: neue Teile fallen an die Station, kurzer Kamera-Blick
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var draussen: Node  # Update 122: draussen.gd (Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
@@ -1269,6 +1270,10 @@ func _build_world() -> void:
 	regal.name = "Regal"
 	regal.main = self
 	add_child(regal)
+	ausbau = preload("res://ausbau.gd").new()  # Ausbau-Show an den Stationen
+	ausbau.name = "AusbauShow"
+	ausbau.main = self
+	add_child(ausbau)
 	upgf = preload("res://upgfenster.gd").new()
 	upgf.name = "UpgFenster"
 	upgf.main = self
@@ -5056,10 +5061,13 @@ func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 	if not can:
 		tx.text += "\n[color=#9a3b1e]Es fehlen noch %s[/color]" % fmt(price - money)
 	r.add_child(tx)
+	var kauf := func():
+		ausbau.bestellen(kind)
+		req_buy.rpc_id(1, kind)
 	var teuer := can and price >= money * 0.5 and price > 1000.0  # Update 65: Teures gedrueckt halten
-	var b := _btn(r, ("Halten\n%s" if teuer else "Kaufen\n%s") % fmt(price), can, (func(): pass) if teuer else func(): req_buy.rpc_id(1, kind))
+	var b := _btn(r, ("Halten\n%s" if teuer else "Kaufen\n%s") % fmt(price), can, (func(): pass) if teuer else kauf)
 	if teuer and menues:
-		menues.hold(b, func(): req_buy.rpc_id(1, kind))
+		menues.hold(b, kauf)
 	b.custom_minimum_size = Vector2(150, 58)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
@@ -10464,7 +10472,9 @@ func _selftest() -> void:
 			f109.append("ziele")
 		if not f109.is_empty():
 			fails.append("u109 " + str(f109))
+		fails.append_array(ausbau.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
+			fails.append_array(upgf.selbsttest())
 			for ort in upgf.ORTE:
 				open_overlay(ort)
 				if upgf.art != ort or upgf.inhalt == null or upgf.inhalt.get_child_count() < 3:
@@ -11616,6 +11626,10 @@ func _shot() -> void:
 			await get_tree().create_timer(0.4).timeout
 			open_overlay("altar")
 			await get_tree().create_timer(0.8).timeout])
+	if "--upgbild" in args and local_player:  # Kontrollbilder Upgrade-Fenster
+		upgf.posen()
+	if "--ausbaubild" in args and local_player:  # Kontrollbilder Ausbau-Show
+		ausbau.posen()
 	if "--u110" in args and local_player and affen and kurs:  # Update 110: Kontrollbilder Affen-Stand, Lärm-Topf, Spritze, Köder, Treffer, Kurs-Tafel
 		affen.posen()
 	if "--u121" in args and local_player and haus and forst:  # Update 121: Kontrollbilder Haus, Möbel, Forst, Holz-Güte

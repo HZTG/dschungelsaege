@@ -200,10 +200,7 @@ func _ast_fuellen(t: Dictionary, a: Node3D, g: int, n: int, stufen: Dictionary, 
 		sitz.add_child(ju)
 		t.juwelen[k] = ju
 		if lv > int(alt.get(k, 0)):  # gerade gekauft: Juwel ploppt auf und funkelt
-			ju.scale = Vector3.ONE * gr * 0.2
-			var tw := ju.create_tween()
-			tw.tween_property(ju, "scale", Vector3.ONE * gr * 1.35, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-			tw.tween_property(ju, "scale", Vector3.ONE * gr, 0.35)
+			main.ausbau.herein([ju], k, "", a.global_position - (t.baum as Node3D).global_position)  # fällt in seine Fassung (ausbau.gd)
 			main.chips(a.global_transform * sitz.position, FARBE[g], 12)
 	var end := MeshInstance3D.new()
 	if n > 0:
