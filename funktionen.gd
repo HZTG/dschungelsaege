@@ -254,7 +254,7 @@ func nah(n: Node3D, r: float) -> bool:
 ## Freien Platz im Camp suchen: nichts darf ineinander stecken, auch nicht mit den anderen Orten von hier.
 ## Der Host sucht einmal (endgueltig) und merkt sich den Platz in prog.fk_platz: alle sehen dasselbe, auch nach dem Laden.
 ## Bäume auf dem Bauplatz werden gerodet (der Host), der Ewige Hain bleibt frei.
-func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF) -> void:
+func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF, grosse := false) -> void:
 	var fest: Array = main.prog.get("fk_platz", {}).get(n.name, [])
 	if fest.size() == 4:  # Update 113: alte Plätze (3 Werte, vor der Lager-Ordnung) werden neu gesucht
 		n.position = Vector3(float(fest[0]), 0, float(fest[1]))
@@ -270,6 +270,15 @@ func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vecto
 		if o and o != n and o.is_inside_tree():
 			andere.append(o.global_transform * m.PLATZ)
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	if grosse:  # lange Stege und Bäche (über 8 m) übersieht _treffer
+		for mi in alle:
+			if mi.mesh and mi.is_visible_in_tree() and not n.is_ancestor_of(mi):
+				var gb: AABB = mi.global_transform * mi.get_aabb()
+				if gb.size.y > 0.3 and gb.size.length() > 8.0 and gb.size.length() < 20.0:
+					andere.append(gb)
+		if main.viertel and main.viertel.node:  # nicht im Holzfäller-Viertel und nicht direkt hinter seinem Zaun
+			var v = main.viertel
+			andere.append(v.node.global_transform * AABB(Vector3(-v.HX - 4.0, 0, -v.HZ - 4.0), Vector3(v.HX * 2.0 + 8.0, 4.0, v.HZ * 2.0 + 8.0)))
 	var hh: Node3D = main.holzhof.node if main.holzhof else null
 	var best := 1e12
 	var wahl := c
@@ -374,10 +383,37 @@ func setzen(m: Node, t: float) -> void:
 	if multiplayer.is_server():
 		if not da and float(_alter[m]) < t or main.prog.is_empty():
 			return
-		platz(n, m.PLATZ, m.RINGE, true)
+		platz(n, m.PLATZ, m.RINGE, true, Vector3.INF, true)
 		n.visible = true
+		pflanzen_neu(n.position)
 	elif da:
-		n.visible = true  # die Lage setzt _process
+		var f: Array = main.prog.fk_platz[n.name]
+		n.position = Vector3(float(f[0]), 0, float(f[1]))
+		n.rotation.y = float(f[2])
+		n.visible = true
+		pflanzen_neu(n.position)
+
+
+## Büsche und Gras wachsen nicht in die Orte der Spaß-Ecke und nicht vor die Musikanten (main._plant_chunk)
+func frei_halten(p: Vector3) -> bool:
+	for s in SPASS:
+		var m: Node = get(s)
+		if m == null:
+			continue
+		var n: Node3D = m.node
+		if n and n.visible and n.position.distance_squared_to(p) < 64.0 and (m.PLATZ as AABB).grow(0.7).has_point(n.global_transform.affine_inverse() * p + Vector3(0, 0.5, 0)):
+			return true
+	return musikanten != null and musikanten.frei_halten(p)
+
+
+## Pflanzen rund um einen neuen Ort neu setzen lassen (main baut fehlende Blöcke in der Nähe von selbst wieder auf)
+func pflanzen_neu(p: Vector3) -> void:
+	for x in [-6.0, 6.0]:
+		for z in [-6.0, 6.0]:
+			var k := Vector2i(floori((p.x + x) / main.CHUNK), floori((p.z + z) / main.CHUNK))
+			for mmi in main.plant_vis.get(k, []):
+				mmi.queue_free()
+			main.plant_vis.erase(k)
 
 
 func steht_bei(peer: int, n: Node3D, r: float) -> bool:
@@ -442,8 +478,15 @@ func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
 ## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
 func posen_spass(namen: PackedStringArray) -> void:
 	for s in namen:
-		if s in SPASS:
-			get(s).posen()
+		if not s in SPASS:
+			continue
+		var ab: int = main.shot_posen.size()
+		get(s).posen()
+		for i in range(ab, main.shot_posen.size()):  # vor jedem Bild das Fenster vom letzten zumachen
+			var cb: Callable = main.shot_posen[i][1]
+			main.shot_posen[i][1] = func():
+				main.open_overlay("")
+				await cb.call()
 
 
 func preis(f: float) -> float:

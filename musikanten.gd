@@ -30,29 +30,29 @@ const LEUTE := {
 	5: ["banjo", "affe", 0, "Hut_saeger", "Zupf-Zoe", "Bananen-Galopp", "Schneller! Schneller! Banane!"],
 	6: ["akkordeon", "holz", 9, "", "Quetsch-Quirin", "Walzer im Teak-Tal", "Ziehen, drücken, lächeln!"],
 	7: ["horn", "holz", 7, "Hut_koehler", "Nebel-Norbert", "Ruf durch den Nebel", "Wenn du mich nicht siehst, dann hörst du mich."],
-	8: ["geige", "holz", 4, "", "Geigen-Gitta", "Orchideen-Walzer", "Psst, die Orchideen hören zu."],
+	8: ["geige", "holz", 4, "", "Geigen-Günni", "Orchideen-Walzer", "Psst, die Orchideen hören zu."],
 	9: ["trommel", "affe", 0, "", "Klopf-Kiki", "Schluchten-Klopfer", "Die Schlucht klopft zurück!"],
-	10: ["marimba", "frosch", 0, "", "Quak-Quentin", "Mitternacht im Sumpf", "Quak. Im Dreivierteltakt."],
+	10: ["marimba", "affe", 0, "Hut_koehler", "Sumpf-Sigi", "Mitternacht im Sumpf", "Dreivierteltakt mit nassen Füßen."],
 	11: ["floete", "affe", 0, "", "Lianen-Lilo", "Lianen-Schwung", "Ich spiele auch kopfüber!"],
 	12: ["horn", "holz", 3, "", "Echo-Eberhard", "Gruß vom Gipfel", "Warte ... gleich kommt das Echo."],
-	13: ["floete", "frosch", 0, "Hut_pflanzer", "Bambus-Bibi", "Wasser und Bambus", "Vier Töne, mehr braucht man nicht."],
+	13: ["floete", "holz", 0, "Hut_pflanzer", "Bambus-Benni", "Wasser und Bambus", "Vier Töne, mehr braucht man nicht."],
 	14: ["geige", "affe", 0, "Hut_faeller", "Fiedel-Fips", "Der fliegende Ahorn", "Tanz mit, dann fallen die Blätter!"],
-	15: ["akkordeon", "frosch", 0, "", "Ufer-Ulf", "Tango der Krabben", "Zwei Schritte vor, einen zur Seite."],
+	15: ["akkordeon", "affe", 0, "Hut_spaeher", "Ufer-Ulf", "Tango der Krabben", "Zwei Schritte vor, einen zur Seite."],
 	16: ["trommel", "tukan", 0, "Hut_koehler", "Glut-Greta", "Heiße Füße", "Der Boden ist warm, da tanzt man von allein."],
 	17: ["bass", "affe", 0, "", "Asche-Anton", "Langsam wie Asche", "Leise. Noch leiser. Schön."],
 	18: ["marimba", "holz", 1, "", "Kristall-Karl", "Glitzer-Regen", "Hörst du die Steine mitklingen?"],
-	19: ["trommel", "frosch", 0, "", "Mondschein-Moni", "Pilz-Laternen", "Wenn ich klopfe, leuchten die Pilze."],
+	19: ["trommel", "tukan", 0, "", "Mondschein-Moni", "Pilz-Laternen", "Wenn ich klopfe, leuchten die Pilze."],
 	20: ["floete", "holz", 7, "Hut_spaeher", "Wolken-Willi", "Über den Wolken", "Hier oben ist die Luft für hohe Töne."],
-	21: ["geige", "holz", 6, "", "Kirsch-Käthe", "Blütenfall", "Eine Blüte pro Ton."],
-	22: ["banjo", "frosch", 0, "Hut_faeller", "Gold-Gustl", "Goldener Reigen", "Das Banjo ist nicht aus Gold. Leider."],
-	23: ["akkordeon", "holz", 8, "Hut_spaeher", "Stern-Stella", "Sternschnuppen-Walzer", "Wünsch dir was, ich spiele dazu."],
+	21: ["geige", "holz", 6, "", "Kirsch-Kuno", "Blütenfall", "Eine Blüte pro Ton."],
+	22: ["banjo", "holz", 3, "Hut_faeller", "Gold-Gustl", "Goldener Reigen", "Das Banjo ist nicht aus Gold. Leider."],
+	23: ["akkordeon", "holz", 8, "Hut_spaeher", "Stern-Steffen", "Sternschnuppen-Walzer", "Wünsch dir was, ich spiele dazu."],
 	24: ["marimba", "tukan", 0, "", "Prisma-Paula", "Regenbogen-Treppe", "Jede Farbe hat einen Ton."],
 	25: ["horn", "holz", 9, "Hut_koehler", "Der alte Ulmo", "Lied der Uralten", "Dieses Lied ist älter als die Bäume."],
 }
 ## Tempo je Lied, wie LIEDER in art/musikanten.py
 const BPM := {1: 132, 2: 92, 3: 116, 4: 108, 5: 148, 6: 126, 7: 66, 8: 104, 9: 112, 10: 96, 11: 118, 12: 72, 13: 88, 14: 124, 15: 104, 16: 138, 17: 84, 18: 108, 19: 94, 20: 72, 21: 112, 22: 120, 23: 80, 24: 128, 25: 60}
-const BRUST := {"holz": Vector3(0, 0.98, -0.42), "affe": Vector3(0, 0.9, -0.4), "frosch": Vector3(0, 0.55, -0.52), "tukan": Vector3(0, 0.5, -0.45)}
-const MUND := {"holz": Vector3(0, 1.38, -0.36), "affe": Vector3(0, 1.24, -0.4), "frosch": Vector3(0, 0.86, -0.44), "tukan": Vector3(0, 0.7, -0.7)}
+const BRUST := {"holz": Vector3(0, 0.98, -0.42), "affe": Vector3(0, 0.9, -0.4), "tukan": Vector3(0, 0.5, -0.45)}
+const MUND := {"holz": Vector3(0, 1.38, -0.36), "affe": Vector3(0, 1.24, -0.4), "tukan": Vector3(0, 0.7, -0.7)}
 const HUT_POS := Vector3(0.72, 0, -0.95)
 
 var da := {}                    # z -> {n, f, teile, ton, takt, pause, nick, bogen, l, r}
@@ -81,6 +81,13 @@ func lieder() -> Array:
 func pos(z: int) -> Vector3:
 	var o: Array = orte().get(str(z), [])
 	return Vector3(float(o[0]), 0, float(o[1])) if o.size() == 3 else Vector3.INF
+
+
+func frei_halten(p: Vector3) -> bool:
+	for k in orte():
+		if pos(int(k)).distance_squared_to(p) < 7.0:
+			return true
+	return false
 
 
 func _frei(p: Vector3, z: int) -> bool:
@@ -132,6 +139,8 @@ func _host_platz() -> void:
 			alle = main.find_children("*", "MeshInstance3D", true, false)
 		o[str(z)] = suche(z, alle)
 		main.prog["musiker"] = o
+		if o[str(z)].size() == 3:
+			fk.pflanzen_neu(pos(z))
 		if z == mini(main.unlocked_zone, main.MAX_ZONE):
 			alle = []
 			main.sync_prog.rpc(main.prog)
@@ -176,11 +185,11 @@ func _bauen(z: int) -> void:
 			g.rotation.x = 0.08
 			d.bogen = fk.teil(f.k, GLB, "IBogen", Vector3.ZERO, 0.0, 1.1)
 		"trommel":
-			fk.teil(f.n, GLB, "Trommel", Vector3(0, -h, -1.0 if L[1] == "frosch" else -0.95), 0.0, 0.95 if L[1] in ["holz", "affe"] else 0.75)
+			fk.teil(f.n, GLB, "Trommel", Vector3(0, -h, -0.95), 0.0, 0.75 if L[1] == "tukan" else 0.95)
 	if L[0] in ["marimba", "trommel"]:
 		for a in ["arm_l", "arm_r"]:
 			var s: Node3D = fk.teil(f[a], GLB, "ISchlegel", f.hand, 0.0, 0.85)
-			s.rotation.x = -PI / 2 if L[1] == "frosch" else PI  # verlängert den Arm
+			s.rotation.x = PI  # verlängert den Arm
 	d["ton"] = AudioStreamPlayer3D.new()
 	var ton: AudioStreamPlayer3D = d.ton
 	ton.stream = load("res://musikanten/z%02d.ogg" % z)
@@ -190,14 +199,14 @@ func _bauen(z: int) -> void:
 	if AudioServer.get_bus_index("Musik") >= 0:
 		ton.bus = "Musik"
 	n.add_child(ton)
-	d["blase"] = fk.blase(n, {"holz": 2.75, "affe": 2.4, "frosch": 2.0, "tukan": 1.8}[L[1]] + (0.35 if L[3] != "" else 0.0))
+	d["blase"] = fk.blase(n, {"holz": 2.75, "affe": 2.4, "tukan": 1.8}[L[1]] + (0.35 if L[3] != "" else 0.0))
 	fk.kollision(n, [[Vector3(1.25, 1.9, 1.25), Vector3(0, 0.95, 0)], [Vector3(1.0, 0.9, 0.7), Vector3(0, 0.45, -0.95)]])
 	da[z] = d
 	_spielen(z, 0.0)
 
 
 func _geige(art: String) -> Vector3:
-	return {"holz": Vector3(-0.16, 1.17, -0.3), "affe": Vector3(-0.14, 1.05, -0.3), "frosch": Vector3(-0.15, 0.75, -0.42)}.get(art, Vector3(-0.15, 0.8, -0.3))
+	return {"holz": Vector3(-0.16, 1.17, -0.3), "affe": Vector3(-0.14, 1.05, -0.3)}.get(art, Vector3(-0.15, 0.8, -0.3))
 
 
 # ---------------------------------------------------------------- Ablauf
@@ -512,7 +521,7 @@ func innen_check() -> Array:
 
 func posen() -> void:
 	var ma = main
-	for z in [1, 3, 4, 6, 7, 8, 9, 13, 16, 14, 24, 15]:
+	for z in [2, 3, 10, 13, 15, 19, 21, 22]:
 		ma.shot_posen.append(["musikant%02d" % z, func():
 			ma.day_time = 0.5
 			var o := orte().duplicate()
@@ -527,5 +536,7 @@ func posen() -> void:
 	ma.shot_posen.append(["liederbuch", func():
 		ma.prog["lieder"] = [1, 2, 3]
 		fenster_z = 1
+		if not da.has(1):
+			_bauen(1)
 		ma._pose((da[1].n as Node3D).global_transform * Vector3(0.6, 0.2, -3.6), (da[1].n as Node3D).position + Vector3(0, 1.1, 0), -0.05)
 		fk.zeig_fenster(self, pos(1))])

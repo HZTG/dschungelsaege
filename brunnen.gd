@@ -297,8 +297,8 @@ func fill() -> void:
 		k.custom_minimum_size = Vector2(290, 0)
 		var r: HBoxContainer = main._row(k)
 		var d: Array = DREI[BILDER[i]]
-		fk.bild(r, "item_" + str(d[0]) if main.icon_tex("item_" + str(d[0])) else "tool0", 48)
-		main._lbl(r, 17, main.INK).text = "3 × %s\n%d × %s" % [BILD_NAME[i], d[1], main.ITEMS[d[0]].name]
+		fk.bild(r, "item_" + str(d[0]) if main.icon_tex("item_" + str(d[0])) else "st_gbaum", 48)
+		main._lbl(r, 17, main.INK).text = "Dreimal %s:\n%d × %s" % [BILD_NAME[i], d[1], main.ITEMS[d[0]].name]
 	var br: Dictionary = main.prog.get("brunnen", {})
 	main._lbl(body, 16, Color(0.9, 0.86, 0.75)).text = "Zwei gleiche: 1 Stück. Nichts gleich: der Frosch lacht.\nNoch %d Würfe heute, der erste ist frei.%s" % [maxi(0, rest),
 		"\nDrillinge bisher: %d, zuletzt %s." % [int(br.drilling[0]), br.drilling[1]] if int(br.get("drilling", [0, ""])[0]) > 0 else ""]

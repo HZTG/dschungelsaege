@@ -179,7 +179,7 @@ func ergebnis_fx(peer: int, gut: bool) -> void:
 	r.initial_velocity_min = 4.0
 	r.initial_velocity_max = 5.0
 	var bm := BoxMesh.new()
-	bm.size = Vector3(0.025, 0.2, 0.025)
+	bm.size = Vector3(0.012, 0.09, 0.012)
 	r.mesh = bm
 	r.material_override = fk.mat(Color(0.45, 0.7, 1.0))
 	w.add_child(r)
@@ -212,8 +212,8 @@ func bauen() -> void:
 	glas.material_override = fk.glas()
 	glas.set_meta("eigen", true)
 	fk.schild(node, "HEUTE", Vector3(-0.67, 1.94, -0.1), 30, Color(0.3, 0.18, 0.08))
-	fk.schild(node, "WETTER-WETTE", Vector3(0, 2.18, -0.07), 26, Color(0.98, 0.9, 0.7))
-	fk.schild(node, "MORGEN?", Vector3(0.67, 1.5, -0.24), 38, Color(0.35, 0.18, 0.06))
+	fk.schild(node, "WETTER-WETTE", Vector3(0, 2.18, -0.16), 26, Color(0.98, 0.9, 0.7))
+	fk.schild(node, "MORGEN?", Vector3(0.67, 1.5, -0.24), 38, Color(1.0, 0.95, 0.8))
 	fk.kollision(node, [[Vector3(3.2, 3.0, 0.3), Vector3(0, 1.5, 0)], [Vector3(0.7, 1.8, 0.7), Vector3(-2.15, 0.9, -0.05)], [Vector3(0.7, 1.8, 0.7), Vector3(2.15, 0.9, -0.05)]])
 	fk.verstecken(self)
 

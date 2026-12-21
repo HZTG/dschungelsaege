@@ -1,5 +1,5 @@
 extends RefCounted
-## Bewegliche Figuren für Musikanten, Holzfäller-Duell und Flohmarkt: Holzfäller, Affe, Frosch, Tukan.
+## Bewegliche Figuren für Musikanten, Holzfäller-Duell und Flohmarkt: Holzfäller, Affe, Tukan.
 ## Alle Figuren schauen nach -Z. bauen() gibt {art, n, k (wippt), kopf, arm_l, arm_r, hand (Hand im Arm-Raum)} zurück.
 ## Arm-Drehung: rotation.x positiv = Arm nach vorn.
 
@@ -25,11 +25,6 @@ static func bauen(main: Node, parent: Node3D, art: String, pos := Vector3.ZERO, 
 			f.arm_l = _teil(main, k, AFFE, "AffeArmL")
 			f.arm_r = _teil(main, k, AFFE, "AffeArmR")
 			f.hand = Vector3(0, -0.62, 0)
-		"frosch":
-			f.kopf = _teil(main, k, BAND, "Frosch")
-			f.arm_l = _teil(main, k, BAND, "FroschArmL")
-			f.arm_r = _teil(main, k, BAND, "FroschArmR")
-			f.hand = Vector3(0, 0, -0.42)
 		"tukan":
 			f.kopf = _teil(main, k, BAND, "BTukan")
 			f.arm_l = _teil(main, k, BAND, "BTukanFluegelL")
@@ -46,8 +41,8 @@ static func bauen(main: Node, parent: Node3D, art: String, pos := Vector3.ZERO, 
 	if hut != "":
 		var h := MeshInstance3D.new()
 		h.mesh = main.glb_mesh("res://models/berufe.glb", hut)
-		h.position = {"affe": Vector3(0, 0.45, 0), "frosch": Vector3(0, 1.12, 0), "tukan": Vector3(0, 0.94, 0)}.get(art, Vector3(0, 0.42, 0))
-		h.scale = Vector3.ONE * float({"affe": 0.8, "frosch": 0.75, "tukan": 0.5}.get(art, 0.95))
+		h.position = {"affe": Vector3(0, 0.45, 0), "tukan": Vector3(0, 0.94, 0)}.get(art, Vector3(0, 0.42, 0))
+		h.scale = Vector3.ONE * float({"affe": 0.8, "tukan": 0.5}.get(art, 0.95))
 		(f.kopf as Node3D).add_child(h)
 	return f
 
