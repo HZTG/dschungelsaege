@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 130  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 131  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -5270,6 +5270,7 @@ func _update_goal() -> void:
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
 			"Tipp: Neben dem Ur-Altar steht der Talent-Baum. Jedes goldene Sägeblatt ist ein Punkt: schau eine Knospe an und lern mit [E]. Gelernte Talente werden goldene Früchte, und der Baum wächst mit.",
 			"Tipp: Halte [C] zum Ranzoomen. Mausrad dabei zoomt stärker oder schwächer.",
+			"Tipp: Nach dem Laden der Welt ruckelt es kaum noch: die Gebäude finden ihre Plätze jetzt viel schneller.",
 			"Tipp: Neuer Look! Alles hat jetzt gleich große, gemalte Pixel, oben warmes Licht und unten weiche Schatten. Ruckelt es, stell in den Einstellungen die Grafik eine Stufe runter.",
 			"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt: erst Zonen und Orte, dann jeder Baum, ganz nah jedes Gebäude im Camp mit Namen. Kompass und Maßstab zeigen dir Richtung und Entfernung.",
 			"Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Säge-Werkbank im Viertel Handwerk & Wohnen und wirfst sie selbst an!",

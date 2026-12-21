@@ -276,14 +276,25 @@ func neu_platzieren() -> void:
 
 ## Was steckt im Platz? Feste Körper (Häuser, Hecken, Podeste) genau über die Physik,
 ## kleine Deko ohne Kollision über ihre Box.
-func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
-	var out := []
-	var welt: AABB = n.global_transform * platz
-	var np: Vector3 = n.global_position
+## Update 131 (Ruckler nach dem Laden): eine Platz-Suche prüft bis zu ~150 Kandidaten gegen ~2800 Meshes.
+## Die Welt-Boxen der anderen Meshes ändern sich während einer Suche nicht (nur n bewegt sich),
+## darum einmal pro Suche (gleiche Liste, gleicher Knoten) ausrechnen statt bei jedem Kandidaten.
+var _tc_src: Array = []
+var _tc_n: Node3D = null
+var _tc_m: Array = []
+var _tc_b: Array[AABB] = []
+var _tc_c: PackedVector3Array = PackedVector3Array()
+var _tc_frame := -1
+
+
+func _treffer_boxen(n: Node3D, alle: Array) -> void:
+	_tc_src = alle
+	_tc_n = n
+	_tc_m = []
+	_tc_b = []
+	_tc_c = PackedVector3Array()
 	for mi in alle:
 		if not is_instance_valid(mi) or not mi.is_inside_tree():
-			continue
-		if mi.global_position.distance_squared_to(np) > 900.0:  # Update 129: zuerst der billige Abstand (die meisten sind weit weg), das sparte Sekunden beim Start
 			continue
 		if not mi.is_visible_in_tree() or mi.mesh == null or n.is_ancestor_of(mi):
 			continue
@@ -292,8 +303,23 @@ func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 		var b: AABB = mi.global_transform * mi.get_aabb()
 		if b.size.y < 0.15 or b.size.length() > 8.0:  # Boden, Wege; Grosses prueft die Physik
 			continue
-		if b.intersects(welt):
-			out.append(mi)
+		_tc_m.append(mi)
+		_tc_b.append(b)
+		_tc_c.append(b.get_center())
+
+
+func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
+	var out := []
+	var welt: AABB = n.global_transform * platz
+	var np: Vector3 = n.global_position
+	if not is_same(alle, _tc_src) or _tc_n != n or Engine.get_process_frames() != _tc_frame:
+		_tc_frame = Engine.get_process_frames()
+		_treffer_boxen(n, alle)
+	for i in _tc_m.size():
+		if _tc_c[i].distance_squared_to(np) > 900.0:  # zuerst der billige Abstand (die meisten sind weit weg)
+			continue
+		if _tc_b[i].intersects(welt) and is_instance_valid(_tc_m[i]):
+			out.append(_tc_m[i])
 	if hut and n != hut and hut.is_inside_tree() and (hut.global_transform * HUT_PLATZ).intersects(welt):
 		out.append(hut)  # Vorplatz der Baumeister-Hütte bleibt frei
 	var hh = main.holzhof.node if main.holzhof else null
