@@ -2996,7 +2996,8 @@ func _synth_bird(rate: int) -> PackedFloat32Array:
 	return s
 
 
-func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0) -> void:
+## musik = true: Band-Ton, genau gestimmt (keine Zufalls-Verstimmung), auf dem Band-Bus mit Begrenzer
+func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false) -> void:
 	if name == "buy" and menues:
 		menues.konfetti()  # Update 65
 	if not sfx.has(name) or float(cfg.sfx) <= 0.0:
@@ -3018,7 +3019,10 @@ func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0) -> void:
 		p3.volume_db = vol
 		p3.unit_size = 10.0
 		p3.max_distance = 120.0
-		p3.pitch_scale = pitch * randf_range(0.94, 1.06)
+		p3.pitch_scale = pitch if musik else pitch * randf_range(0.94, 1.06)
+		if musik:
+			p3.bus = juke.band_bus()
+			p3.max_db = 0.0
 		add_child(p3)
 		p3.global_position = pos
 		p3.play()
@@ -10759,6 +10763,30 @@ func _selftest() -> void:
 			fails.append("bandpause %s %s %d" % [paused_ok, band_pause(), song_queue.size()])
 		stop_song()
 		song_queue.clear()
+		# Band-Stimmung: Akkord-Zeitleiste trifft jeden Anschlag, Trommel-Toene gleichstufig (ganze Halbtoene), Buehne ohne Ueberlappung
+		var ode: Dictionary = juke.SONGS[2]
+		var hn: PackedInt32Array = juke.harmonize(juke.text_notes(ode.n, ode.bpm))
+		var ct: PackedInt32Array = juke.chord_track(hn, juke._bar_ms(juke.text_notes(ode.n, ode.bpm)))
+		juke.chords = ct
+		var st_bad := 0
+		for i in hn.size() / 3:
+			if hn[i * 3] >= juke.ACC and hn[i * 3] < juke.ACC2 and (hn[i * 3] - juke.ACC) % 12 != juke.chord_at(hn[i * 3 + 1]) and (hn[i * 3] - juke.ACC) % 12 != (juke.chord_at(hn[i * 3 + 1]) + 7) % 12 \
+					and (hn[i * 3] - juke.ACC) % 12 != (juke.chord_at(hn[i * 3 + 1]) + 3) % 12 and (hn[i * 3] - juke.ACC) % 12 != (juke.chord_at(hn[i * 3 + 1]) + 4) % 12:
+				st_bad += 1  # Saite gehoert nicht zum Akkord, den chord_at fuer diesen Moment meldet
+		for r in 12:
+			band_t.root = r
+			for semi in [0, 7, 12, 19]:
+				var hb: float = 12.0 * log(_drum_pitch(semi, 150.0) * 150.0 / 130.81) / log(2.0) - (r + semi)
+				if absf(hb - roundf(hb / 12.0) * 12.0) > 0.01:
+					st_bad += 100
+		var bue_pl: Dictionary = dorf.plaetze() if dorf else {}
+		for k1 in bue_pl:
+			for k2 in bue_pl:
+				if k1 < k2 and _flat(bue_pl[k1]).distance_to(_flat(bue_pl[k2])) < float(dorf.FUSS[k1][1]) + float(dorf.FUSS[k2][1]):
+					st_bad += 1000
+		if ct.size() < 10 or st_bad > 0:
+			fails.append("band-stimmung %d %d" % [ct.size(), st_bad])
+		juke.chords = PackedInt32Array()
 		# Update 54: Arbeitsposten setzen, Lohn > 0, Abgabepunkt gefunden, Baum am Posten
 		_hw_ensure(1)
 		var ppos := _polar(1, 1.0, 0.6)
@@ -11398,6 +11426,12 @@ func _shot() -> void:
 		local_player.position = _polar(zarg, -PI / 2, 0.0) + Vector3(0, 1, 6)
 		local_player.pitch = 0.12
 		local_player.yaw = 0.0
+	if "--buehne" in args and local_player and dorf:  # Kontrollbild: Band-Halbkreis, Ronny macht Pause (lehnt sich zurueck)
+		unlocked_zone = maxi(unlocked_zone, dorf.FINE_ZONE)
+		prog["band_aus"] = ["ronny"]
+		var bx: Transform3D = dorf.anker_xf()
+		shot_posen.append(["buehne", func(): _pose(bx * Vector3(-1.5, 2.2, 0), bx * Vector3(5.7, 1.0, 0), -0.12)])
+		shot_posen.append(["buehne_seite", func(): _pose(bx * Vector3(1.0, 3.0, 6.5), bx * Vector3(5.5, 0.8, -1.0), -0.3)])
 	if "--rundgang" in args and local_player:  # Prüf-Rundgang: Camp von oben, die vier Viertel, Zonen
 		var c0 := _flat(CENTER)
 		shot_posen.append(["camp_oben", func(): _pose(c0 + Vector3(0, 55, 75), c0, -0.62)])
@@ -16279,6 +16313,7 @@ func _juke_setup() -> void:
 	add_child(juke)
 	juke.setup(self, sloth)
 	juke.song_finished.connect(_song_done)
+	juke.step.connect(_band_step)
 	juke.lib_changed.connect(func():
 		if overlay_kind == "fritz":
 			_fill_overlay())
@@ -20855,7 +20890,7 @@ func _monkey_hat(head: Node3D) -> Node3D:
 # Radio auf dem Baumstumpf (Musik geht an alle), Affe "Bongo" trommelt zu Fritz' Liedern,
 # Tanz-Emotes (Taste T), Team-Wappen auf einer wehenden Fahne.
 
-const RADIO_POS := Vector3(5.8, 0, 255.9)  # Update 109: weiter raus, Bongos Trommel stand im Radio-Stumpf
+const RADIO_POS := FIRE_POS + Vector3(6.0, 0, -7.0)  # Update 109: weiter raus, Bongos Trommel stand im Radio-Stumpf; jetzt hinter dem Buehnen-Halbkreis
 const DRUM_POS := Vector3(5.9, 0, 261.2)
 var drum_p := DRUM_POS  # Update 75: Bongo kann auf der Buehne den Platz wechseln (dorf.gd)
 const FLAG_POS := Vector3(6.0, 0, 279.0)
@@ -20965,24 +21000,21 @@ func _wappen_visual() -> void:
 
 
 ## Update 45: Bongo spielt jetzt im Takt (_band_groove), hier spielen Floete und Gesang die Melodie mit
+## Der Akkord-Grundton kommt jetzt aus juke.chord_at (gemeinsame Uhr in _band_step), nicht mehr von hier
 func _on_juke_note(n: int) -> void:
-	if n >= juke.ACC and n < juke.ACC2:  # Update 53: Grundton des Akkords merken (erster = tiefster Ton des Anschlags)
-		var nm := Time.get_ticks_msec()
-		if nm - int(band_t.chord_ms) > 60:
-			band_t.root = (n % juke.ACC) % 12
-		band_t.chord_ms = nm
 	if n >= juke.ACC or not _band_near() or band_pause():
 		return
 	var now := Time.get_ticks_msec()
 	if now - int(band_t.mel) < 90:
 		return  # mehrstimmige Lieder: nur eine Stimme mitspielen
 	band_t.mel = now
-	var phrase: int = int((now - juke.start_ms) / maxi(1, juke.beat_ms * 8)) % 3  # abwechselnd Floete, Gesang, beide
-	if phrase != 1:
-		_band_play("tukan", "floete", pow(2.0, (n - 60) / 12.0), -14.0)
-		band_t.flute = 0.3
-	if phrase != 0:
-		_band_play("rosi", "gesang", pow(2.0, (n - 67) / 12.0), -13.0)
+	# abwechselnd je 2 Takte Floete oder Gesang, nie beide zugleich (zwei Klangfarben auf demselben Ton klangen schief)
+	var phrase: int = int((now - juke.start_ms) / maxi(1, juke.bar_ms * 2)) % 2
+	if phrase == 0 or not dorf or not dorf.spielt("rosi"):
+		if _band_play("tukan", "floete", pow(2.0, (n - 60) / 12.0), -15.0):
+			band_t.flute = 0.3
+			return
+	if _band_play("rosi", "gesang", pow(2.0, (n - 67) / 12.0), -14.0):
 		band_t.sing = 0.3
 
 
@@ -20991,7 +21023,7 @@ func _bongo(hand: int, vol: float) -> void:
 		return
 	drum_hand = hand
 	drum_hit[hand] = 0.14
-	play_sfx("bongo", drum_p + Vector3(0, 0.8, 0), vol, 1.0 if hand == 0 else 1.4)
+	play_sfx("bongo", drum_p + Vector3(0, 0.8, 0), vol - 4.0, 1.0 if hand == 0 else 1.5, true)  # tief und eine Quinte hoeher
 
 
 func _band_anim(delta: float) -> void:
@@ -21012,7 +21044,7 @@ func _band_anim(delta: float) -> void:
 	var playing: bool = juke != null and juke.playing
 	band.AffeArmL.rotation = Vector3(-1.0 - (0.0 if drum_hit[0] > 0.0 else 0.5), 0, -0.2)  # Hand hoch, dann auf das Fell
 	band.AffeArmR.rotation = Vector3(-1.0 - (0.0 if drum_hit[1] > 0.0 else 0.5), 0, 0.2)
-	band.AffeKopf.rotation = Vector3(sin(t * 6.0) * 0.12 if playing else 0.0, sin(t * 0.5) * 0.3, 0)
+	band.AffeKopf.rotation = Vector3(sin(t * 6.0) * 0.12 if playing and (dorf == null or dorf.spielt("bongo")) else 0.0, sin(t * 0.5) * 0.3, 0)
 	band.AffeSchwanz.rotation.y = sin(t * 3.0) * 0.5
 	_band_groove()
 	_band2_anim(delta, t, playing or on)
@@ -21078,6 +21110,8 @@ func _build_band2() -> void:
 			var p := AudioStreamPlayer3D.new()
 			p.unit_size = 10.0
 			p.max_distance = 120.0
+			p.max_db = 0.0
+			p.bus = juke.band_bus()
 			p.position = Vector3(0, 1.5, 0)
 			n.add_child(p)
 			pls.append(p)
@@ -21127,11 +21161,12 @@ func _band_near() -> bool:
 	return local_player != null and is_instance_valid(local_player) and local_player.global_position.distance_to(drum_p) < BAND_HEAR
 
 
-func _band_play(k: String, snd: String, pitch: float, vol: float) -> void:
+## true, wenn der Ton gespielt wurde (Musiker spielt und Klang an)
+func _band_play(k: String, snd: String, pitch: float, vol: float) -> bool:
 	if dorf and not dorf.spielt({"tukan": "tiki", "frosch": "quaki"}.get(k, k)):
-		return
+		return false
 	if not band_pl.has(k) or not sfx.has(snd) or float(cfg.sfx) <= 0.0:
-		return
+		return false
 	var pls: Array = band_pl[k]
 	var p: AudioStreamPlayer3D = pls[0]
 	for q in pls:
@@ -21139,9 +21174,14 @@ func _band_play(k: String, snd: String, pitch: float, vol: float) -> void:
 			p = q
 			break
 	p.stream = sfx[snd]
-	p.pitch_scale = clampf(pitch, 0.25, 4.0)
+	while pitch > 4.0:  # ausserhalb des Bereichs: Oktave verschieben statt klemmen (Klemmen = falscher Ton)
+		pitch *= 0.5
+	while pitch < 0.25:
+		pitch *= 2.0
+	p.pitch_scale = pitch
 	p.volume_db = vol + linear_to_db(float(cfg.sfx) / 100.0)
 	p.play()
+	return true
 
 
 ## Schlagzeug im Takt: bei Fritz' Liedern aus der Schlaglaenge, beim Radio aus den Bass-Schlaegen
@@ -21150,18 +21190,7 @@ func _band_groove() -> void:
 		band_t.step = -1
 		return
 	if juke.playing:
-		var now: int = Time.get_ticks_msec() - juke.start_ms
-		if now < 0:
-			return
-		var step: int = now * 2 / int(juke.beat_ms)  # Achtel
-		if step == int(band_t.step):
-			return
-		band_t.step = step
-		_bongo_step(step)
-		var s := step % 8
-		_band_play("frosch", "rassel", 1.0 if s % 2 == 0 else 1.2, -17.0 if s % 2 == 0 else -13.0)
-		band_t.shake = 0.12
-		_band_listen()
+		_band_listen()  # die Schlaege selbst kommen aus juke.step (_band_step)
 	elif juke.radio_file != "":
 		var e: float = juke.radio_bass()
 		band_t.avg = lerpf(float(band_t.avg), e, 0.05)
@@ -21169,13 +21198,26 @@ func _band_groove() -> void:
 		if e > float(band_t.avg) * 1.35 and e > 0.001 and nowm - int(band_t.beat_last) > 230:
 			band_t.beat_last = nowm
 			band_t.hand = 1 - int(band_t.hand)
-			var pent := [0, 3, 5, 7, 10, 12]
-			_bongo_tone(int(band_t.hand), pent[randi() % pent.size()], -8.0)
+			# Tonart des Radios ist unbekannt: nur feste Trommeln, keine geratenen Tonhoehen
+			_bongo(int(band_t.hand), -8.0)
 			if randf() < 0.25:
-				_perc("holzblock", pent[randi() % pent.size()] + 12, -15.0)
+				_perc("slap", 0, -15.0)
 			_band_play("frosch", "rassel", 1.1, -14.0)
 			band_t.shake = 0.12
 		_band_listen()
+
+
+## Gemeinsame Uhr (juke.step, jedes Achtel): Akkord fuer dieses Achtel aus der Zeitleiste, dann Trommeln, Bass, Rassel
+func _band_step(step: int) -> void:
+	if not juke.playing or not _band_near() or band_pause():
+		band_t.step = -1
+		return
+	band_t.step = step
+	band_t.root = juke.chord_at(juke.step_ms(step))
+	_bongo_step(step)
+	var s := step % 8
+	if _band_play("frosch", "rassel", 1.0 if s % 2 == 0 else 1.2, -19.0 if s % 2 == 0 else -15.0):
+		band_t.shake = 0.12
 
 
 ## Erstes Mal bei der Band: kurzer Hinweis, nach 20 s Zuhoeren ein Sammelbuch-Eintrag (der Host traegt ein)
@@ -21194,16 +21236,17 @@ func _band2_anim(delta: float, t: float, music: bool) -> void:
 	for k in ["flute", "sing", "shake"]:
 		band_t[k] = maxf(0.0, float(band_t[k]) - delta)
 	var sway := sin(t * TAU * 1000.0 / float(juke.beat_ms if juke and juke.playing else 520) * 0.5) if music else 0.0
-	band.tk.rotation.z = sway * 0.08
+	var an := func(k: String) -> bool: return music and (dorf == null or dorf.spielt(k))  # Pause: kein Wippen
+	band.tk.rotation.z = sway * 0.08 if an.call("tiki") else 0.0
 	band.tk.position.y = 0.5 + (0.03 if float(band_t.flute) > 0.0 else 0.0)
 	band.BTukanFluegelL.rotation.x = -0.9 + (0.1 if float(band_t.flute) > 0.0 else 0.0)
 	band.BTukanFluegelR.rotation.x = -0.9 - (0.1 if float(band_t.flute) > 0.0 else 0.0)
 	band.Floete.visible = true
-	band.fr.rotation.y = sway * 0.12
+	band.fr.rotation.y = sway * 0.12 if an.call("quaki") else 0.0
 	var sh := 0.35 if float(band_t.shake) > 0.06 else 0.0
 	band.FroschArmL.rotation.x = -0.2 - sh
-	band.FroschArmR.rotation.x = -0.2 - (0.35 - sh if music else 0.0)
-	band.ro.rotation.z = sway * 0.1
+	band.FroschArmR.rotation.x = -0.2 - (0.35 - sh if an.call("quaki") else 0.0)
+	band.ro.rotation.z = sway * 0.1 if an.call("rosi") else 0.0
 	var sing := float(band_t.sing) > 0.0
 	band.RPWingL.rotation.z = (0.5 + sin(t * 18.0) * 0.2) if sing else 0.0
 	band.RPWingR.rotation.z = -((0.5 + sin(t * 18.0) * 0.2) if sing else 0.0)
@@ -23066,10 +23109,15 @@ func _build_sfx_percussion(rate: int) -> void:
 	sfx["becken"] = _wav(bk, rate)
 
 
-## Ton relativ zum Akkord-Grundton -> pitch_scale fuer ein Sample mit Grundfrequenz base
+## Ton relativ zum Akkord-Grundton -> pitch_scale fuer ein Sample mit Grundfrequenz base (gleichstufig, exakt)
 func _drum_pitch(semi: int, base: float) -> float:
 	var f := 130.81 * pow(2.0, (int(band_t.root) + semi) / 12.0)  # Grundton in der Oktave ab C3
-	return clampf(f / base, 0.5, 3.2)
+	var p := f / base
+	while p > 3.2:  # zu hoch/tief: um eine Oktave verschieben statt klemmen (Klemmen gaebe einen falschen Ton)
+		p *= 0.5
+	while p < 0.5:
+		p *= 2.0
+	return p
 
 
 func _bongo_tone(hand: int, semi: int, vol: float) -> void:
@@ -23077,14 +23125,14 @@ func _bongo_tone(hand: int, semi: int, vol: float) -> void:
 		return
 	drum_hand = hand
 	drum_hit[hand] = 0.14
-	play_sfx("bongo", drum_p + Vector3(0, 0.8, 0), vol, _drum_pitch(semi, 150.0) / randf_range(0.97, 1.03))
+	play_sfx("bongo", drum_p + Vector3(0, 0.8, 0), vol - 5.0 + randf_range(-1.5, 1.5), _drum_pitch(semi, 150.0), true)  # Lebendigkeit ueber die Lautstaerke, nicht ueber die Tonhoehe
 
 
 func _perc(k: String, semi: int, vol: float) -> void:
 	if dorf and not dorf.spielt("bongo"):
 		return
 	var base := {"conga": 96.0, "holzblock": 880.0 / 4.0}
-	play_sfx(k, drum_p + Vector3(0, 0.8, 0), vol, _drum_pitch(semi, base[k]) if base.has(k) else randf_range(0.95, 1.05))
+	play_sfx(k, drum_p + Vector3(0, 0.8, 0), vol - 5.0 + randf_range(-1.5, 1.5), _drum_pitch(semi, base[k]) if base.has(k) else 1.0, true)
 
 
 func _bongo_step(step: int) -> void:
