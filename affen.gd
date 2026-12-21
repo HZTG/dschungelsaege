@@ -744,10 +744,12 @@ func _schaut() -> String:
 		return ""
 	if main._flat(lp.global_position).distance_to(main._flat(node.global_position)) > 6.0:
 		return ""
+	var co: Vector3 = lp.cam.global_position
+	var fw: Vector3 = -lp.cam.global_transform.basis.z
 	var best := ""
 	var bd := 0.93
 	for t in auslage:
-		var d: float = main.interact.blick((auslage[t] as Node3D).global_position, self)
+		var d: float = fw.dot(((auslage[t] as Node3D).global_position - co).normalized())
 		if d > bd:
 			bd = d
 			best = t
@@ -761,7 +763,7 @@ func _schaut_stand() -> bool:
 	var ziel: Vector3 = node.global_transform * Vector3(0, 1.6, 0)
 	if main._flat(lp.global_position).distance_to(main._flat(ziel)) > 10.0:
 		return false
-	return main.interact.blick(ziel, self) > 0.85
+	return (-lp.cam.global_transform.basis.z).dot((ziel - lp.cam.global_position).normalized()) > 0.85
 
 
 func target(_pos: Vector3) -> Array:

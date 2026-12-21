@@ -204,26 +204,18 @@ func target(pos: Vector3) -> Array:
 	if main._flat(pos).distance_to(main._flat(node.global_position)) > REICH + 2.0:
 		ziel = []
 		return []
+	var co: Vector3 = lp.cam.global_position
+	var fw: Vector3 = -lp.cam.global_transform.basis.z
 	var best := BLICK
 	var t: Array = []
 	for k in knoten:
 		var p: Vector3 = (knoten[k].anker as Node3D).global_transform * Vector3(0, -0.3, 0)
-		var d: float = main.interact.blick(p, self)
+		var d := fw.dot((p - co).normalized())
 		if d > best:
 			best = d
 			t = ["tb", k]
 	ziel = t
 	return t
-
-
-func grund(t: Array) -> String:
-	var k: String = t[1]
-	var nm: String = main.TALENTS[k].name
-	if main.tal(k) >= int(main.TALENTS[k].max):
-		return "%s: schon ganz gelernt" % nm
-	if not main.talent_open(k):
-		return "%s: erst %s lernen" % [nm, main.TALENTS[main.TALENT_REQ[k]].name]
-	return "%s: zu wenig Klingen (%d/%d)" % [nm, main.talent_points(), main.talent_cost(k)]
 
 
 func prompt(t: Array) -> String:

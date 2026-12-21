@@ -225,7 +225,9 @@ func schaut(ziel: Vector3, reich: float, genau := 0.82) -> bool:
 		return false
 	if main._flat(lp.global_position).distance_to(main._flat(ziel)) > reich or absf(lp.global_position.y - ziel.y) > 4.5:
 		return false
-	return main.interact.blick(ziel, self) > genau
+	var co: Vector3 = lp.cam.global_position
+	var fw: Vector3 = -lp.cam.global_transform.basis.z
+	return fw.dot((ziel - co).normalized()) > genau
 
 
 func karte(wp: Vector3, icon: String, text: String) -> void:

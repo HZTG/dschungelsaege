@@ -325,10 +325,12 @@ func _schauen() -> void:
 		var n: Node3D = nodes[i].n
 		if main._flat(lp.global_position).distance_to(pos[i]) > 6.5:
 			continue
+		var co: Vector3 = lp.cam.global_position
+		var fw: Vector3 = -lp.cam.global_transform.basis.z
 		var schale: Vector3 = n.global_transform * Vector3(0, 0.6, -1.15)
 		var stamm: Vector3 = n.global_transform * Vector3(0, 1.2 + stufe(i) * 0.4, 0)
-		var ds: float = main.interact.blick(schale, self)
-		var dt: float = main.interact.blick(stamm, self)
+		var ds := fw.dot((schale - co).normalized())
+		var dt := fw.dot((stamm - co).normalized())
 		if stufe(i) > 0 and ds > 0.94 and ds > dt:
 			ziel = [i, "opfer"]
 		elif dt > 0.8:

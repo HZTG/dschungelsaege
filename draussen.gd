@@ -83,7 +83,8 @@ func schaut(ziel: Vector3, reich: float, genau := 0.82) -> bool:
 		return false
 	if main._flat(lp.global_position).distance_to(main._flat(ziel)) > reich:
 		return false
-	return main.interact.blick(ziel, self) > genau
+	var co: Vector3 = lp.cam.global_position
+	return (-lp.cam.global_transform.basis.z).dot((ziel - co).normalized()) > genau
 
 
 func teil(mesh: String, parent: Node3D, pos := Vector3.ZERO, ry := 0.0) -> MeshInstance3D:

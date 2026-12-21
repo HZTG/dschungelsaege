@@ -512,6 +512,8 @@ func target(pos: Vector3) -> Array:
 	if cam == null or main.overlay_kind != "" or main.build_mode:
 		ziel = []
 		return []
+	var co: Vector3 = cam.global_position
+	var fw: Vector3 = -cam.global_transform.basis.z
 	var best := BLICK
 	var t: Array = []
 	for st in tische:
@@ -524,7 +526,7 @@ func target(pos: Vector3) -> Array:
 		for pk in punkte:
 			if main._flat(pos).distance_to(main._flat(pk[0])) > REICH:
 				continue
-			var d: float = main.interact.blick(pk[0], self)
+			var d := fw.dot((pk[0] - co).normalized())
 			if d > best:
 				best = d
 				t = pk[1]
@@ -534,10 +536,6 @@ func target(pos: Vector3) -> Array:
 		hut_fremd = [(tische[st2].node as Node3D).global_transform * Vector3(0.9, 1.2, 0), main.icon_tex("st_" + st2),
 			"[b]%s[/b]  %s\nDas ist das Modell der Station. Upgrades kaufst du jetzt an [b]deinem eigenen Baum[/b] (Kompass: Mein Baum), ausbauen kannst du direkt an der Station oder am Baum." % [main.BUILDINGS[st2].name, "★".repeat(stufe(st2))]]
 	return []
-
-
-func grund(t: Array) -> String:
-	return main.upg_lock(t[2]) if str(t[1]) == "upg" else ausbau_lock(t[2])
 
 
 func prompt(t: Array) -> String:

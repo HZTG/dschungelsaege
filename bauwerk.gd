@@ -696,7 +696,7 @@ func _schaut(wo: Vector3, reich: float, genau := 0.85) -> bool:
 	var ziel: Vector3 = node.global_transform * wo
 	if lp.global_position.distance_to(ziel) > reich:
 		return false
-	return main.interact.blick(ziel, self) > genau
+	return (-lp.cam.global_basis.z).dot((ziel - lp.cam.global_position).normalized()) > genau
 
 
 func oben() -> bool:

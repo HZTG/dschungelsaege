@@ -330,18 +330,19 @@ static func ziele(main: Node) -> Dictionary:
 					s.strahl_trifft += 1
 					if is_instance_valid(hit.collider) and hit.collider.has_meta("tree_index"):
 						s.davon_baum += 1
+				var blick: bool = not main.get("interact") and not main._blick_target().is_empty()
 				var t0 := Time.get_ticks_usec()
 				var t: Array = main._interact_target()
 				kosten += Time.get_ticks_usec() - t0
 				if t.is_empty():
 					continue
 				s.mit_ziel += 1
-				if main.interact.im_kreuz:
+				if blick or (main.get("interact") and main.interact.im_kreuz):
 					s.fadenkreuz_gewinnt += 1
 				var key := str(t.filter(func(v): return not v is Object))
 				gewinner[str(t[0])] = int(gewinner.get(str(t[0]), 0)) + 1
 				hier[key] = int(hier.get(key, 0)) + 1
-				if main.interact.hinweis() == "":
+				if main._interact_prompt() == "":
 					s.ohne_text += 1
 					stumm[key] = int(stumm.get(key, 0)) + 1
 			for k in hier:

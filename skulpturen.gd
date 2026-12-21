@@ -491,7 +491,7 @@ func _blick(wo: Vector3, reich: float, genau: float) -> float:
 	var ziel: Vector3 = node.global_transform * wo
 	if lp.global_position.distance_to(ziel) > reich:
 		return -1.0
-	var d: float = main.interact.blick(ziel, self)
+	var d: float = (-lp.cam.global_basis.z).dot((ziel - lp.cam.global_position).normalized())
 	return d if d > genau else -1.0
 
 

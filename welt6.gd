@@ -123,7 +123,8 @@ func schaut(wp: Vector3, reich: float, genau := 0.85) -> bool:
 		return false
 	if main._flat(lp.global_position).distance_to(main._flat(wp)) > reich:
 		return false
-	return main.interact.blick(wp, self) > genau
+	var co: Vector3 = lp.cam.global_position
+	return (-lp.cam.global_transform.basis.z).dot((wp - co).normalized()) > genau
 
 
 ## Freien Platz suchen (nichts darf ineinander stecken): Ringe um mitte, Vorderseite (-Z) zeigt zu zu

@@ -735,9 +735,11 @@ func plakette() -> int:
 		return -1
 	var best := -1
 	var bd := 0.985
+	var co: Vector3 = lp.cam.global_position
+	var fw: Vector3 = -lp.cam.global_transform.basis.z
 	for i in ORDNUNG.size():
 		var p: Vector3 = tafel.global_transform * Vector3(-2.04 + i * 0.68, 1.55, -0.1)
-		var d: float = main.interact.blick(p, self)
+		var d := fw.dot((p - co).normalized())
 		if d > bd:
 			bd = d
 			best = i

@@ -399,7 +399,6 @@ var welt2: Node  # Update 66: welt2.gd (Schoenere Welt)
 var menues: Node  # Update 65: menues.gd (Menues mit Gefuehl)
 var finale: Node3D  # Update 61: finale.gd (Mega-Baum wehrt sich, Endflug, Denkmal, Laternen)
 var aexte: Node  # Update 60: aexte.gd (Axt-Sammlung, Schmieden im Takt, Axt-Wand)
-var interact: Node  # interact.gd: Zielen, Umriss, Hinweis und Grund für [E]
 var beute: Node  # Update 115: beute.gd (eigene Äxte als Beute, Axt-Ständer)
 var werkstatt: Node3D  # Update 59: werkstatt.gd (freies Bauen, Haengematte, Zelt, Puzzle-Truhen)
 var seele: Node  # Update 56: ui_seele.gd (Ranken, Gluehwuermchen, wackelnde Knoepfe)
@@ -1157,10 +1156,6 @@ func _build_world() -> void:
 	fireflies.position = SPAWN + Vector3(0, 1.5, 0)
 	fireflies.emitting = false
 	add_child(fireflies)
-	interact = preload("res://interact.gd").new()  # vor den Modulen: sie fragen interact.blick()
-	interact.name = "Interact"
-	interact.main = self
-	add_child(interact)
 	leben = preload("res://leben.gd").new()
 	leben.name = "Leben"
 	leben.main = self
@@ -5214,7 +5209,7 @@ func _update_hud() -> void:
 		prompt_label.text = build_hint()
 	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
 		ziel_takt = ZIEL_TAKT
-		var neu: String = interact.hinweis() if overlay_kind == "" else ""
+		var neu: String = _interact_prompt() if overlay_kind == "" else ""
 		if umzug and overlay_kind == "":
 			neu = umzug.prompt(neu)
 		if neu != prompt_label.text:
@@ -5291,7 +5286,6 @@ func _update_goal() -> void:
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
-			"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
 			"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
 			"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",
@@ -5490,10 +5484,30 @@ func _update_daylight() -> void:
 func _interact_target() -> Array:
 	if local_player == null or not is_instance_valid(local_player):
 		return []
-	if interact and not interact.kette:
-		return interact.suche()  # Orte, Vorrang und Blickrichtung: interact.gd
-	# Rückfall für Module mit eigenem target(), die noch nicht in _blick_module() stehen
-	var h2: Array = stationen.target(local_player.global_position) if stationen else []  # Update 95: Upgrade-Bretter (nur wenn man hinschaut)
+	var pp := _flat(local_player.global_position)
+	if dorf and dorf.modus != "":
+		return ["dorf", "takt"]
+	if tutor and tutor.will_e():  # Update 108: Lumi wartet auf [E] (Pause / Info-Satz)
+		return ["lumi"]
+	var blick: Array = _blick_target()  # Update 112: was im Fadenkreuz liegt, gewinnt (Adrian: "immer was anderes im Weg")
+	if not blick.is_empty():
+		return blick
+	var tb108: Array = tutor.target(local_player.global_position) if tutor else []  # Update 108: Tipps-Buch am Pult
+	if not tb108.is_empty():
+		return tb108
+	var ht: Array = laster.target(local_player.global_position) if laster else []  # Update 106: Holzlaster fahren
+	if not ht.is_empty():
+		return ht
+	var bf120: Array = berufe.target(local_player.global_position) if berufe else []  # Update 120: Berufs-Tafel, Expeditions-Tor, Logbuch
+	if not bf120.is_empty():
+		return bf120
+	ht = hmarkt.trage_target(local_player.global_position) if hmarkt else []  # Update 96: Helfer tragen
+	if not ht.is_empty():
+		return ht
+	var h2: Array = holz2.target(local_player.global_position) if holz2 else []  # Update 92: Schubkarre, Turm, Riesenstamm
+	if not h2.is_empty():
+		return h2
+	h2 = stationen.target(local_player.global_position) if stationen else []  # Update 95: Upgrade-Bretter (nur wenn man hinschaut)
 	if not h2.is_empty():
 		return h2
 	h2 = regal.target(local_player.global_position) if regal else []  # Update 104: Rohstoff-Regal
@@ -5549,15 +5563,137 @@ func _interact_target() -> Array:
 	h2 = tbaum.target(local_player.global_position) if tbaum else []  # Update 100: Talent-Baum
 	if not h2.is_empty():
 		return h2
-	return []
+	var dt: Array = dorf.target(local_player.global_position) if dorf else []  # Update 73
+	if not dt.is_empty():
+		return dt
+	var mt: Array = hmarkt.target(local_player.global_position) if hmarkt else []  # Update 77
+	if not mt.is_empty():
+		return mt
+	mt = schrank.target(local_player.global_position) if schrank else []
+	if not mt.is_empty():
+		return mt
+	mt = sbau.target(local_player.global_position) if sbau else []
+	if not mt.is_empty():
+		return mt
+	mt = kunden.target(local_player.global_position) if kunden else []
+	if not mt.is_empty():
+		return mt
+	mt = welt3.target(local_player.global_position) if welt3 else []
+	if not mt.is_empty():
+		return mt
+	mt = wz2.target(local_player.global_position) if wz2 else []
+	if not mt.is_empty():
+		return mt
+	var bt: Array = begegnung.target(local_player.global_position) if begegnung else []
+	if not bt.is_empty():
+		return bt
+	if sloth and pp.distance_to(_flat(sloth.global_position)) < 4.5:
+		return ["fritz"]
+	var it := _insel_target(pp)  # Update 43
+	if not it.is_empty():
+		return it
+	it = waechter.target(local_player.global_position)  # Update 72
+	if not it.is_empty():
+		return it
+	it = feste.target(local_player.global_position)  # Update 68
+	if not it.is_empty():
+		return it
+	it = minen2.target(local_player.global_position)  # Update 67
+	if not it.is_empty():
+		return it
+	it = _mine_target(pp)  # Update 44
+	if not it.is_empty():
+		return it
+	for k in station_pos:
+		if k != "erfinder" and pp.distance_to(_flat(station_pos[k])) < 7.5:  # Update 95: Erfinder-Werkstatt ist weg, Upgrades hängen an den Stationen
+			return [k]
+	for id in pieces:
+		var pt := int(pieces[id].type)
+		var pd := pp.distance_to(_flat(pieces[id].pos))
+		if (pt == RACK_T and pd < 4.5) or (pt == BIG_RACK_T and pd < 6.5):
+			return ["truhe"]
+		if pt == BEET_T and pd < 3.2:
+			return ["beet", id]
+		if pt == AUSGUCK_T and pd < 3.5 and local_player.global_position.y < 3.0:
+			return ["ausguck", id]
+		if pt == GLOCKE_T and pd < 2.8:
+			return ["glocke", id]
+		if pt == BRIEF_T and pd < 2.2:
+			return ["brief", id]
+	var wt: Array = werkstatt.target(local_player.global_position) if werkstatt else []
+	if not wt.is_empty():
+		return wt
+	var gt: Array = geschichten.target(local_player.global_position) if geschichten else []
+	if not gt.is_empty():
+		return gt
+	var tt: Array = tiere.target(local_player.global_position) if tiere else []
+	if not tt.is_empty():
+		return tt
+	var ft: Array = finale.target(local_player.global_position) if finale else []
+	if not ft.is_empty():
+		return ft
+	for c in cats:
+		if is_instance_valid(c.node) and pp.distance_to(_flat(c.node.global_position)) < 2.2 and local_player.pitch < -0.45 \
+				and Vector2(-sin(local_player.yaw), -cos(local_player.yaw)).dot(Vector2(c.node.global_position.x - pp.x, c.node.global_position.z - pp.z).normalized()) > 0.8:
+			return ["katze", c]  # nur wenn du runter zur Katze schaust, sonst blockiert sie [E]
+	for z in range(2, unlocked_zone + 1):
+		for sp in _truck_spots(z):
+			if pp.distance_to(_flat(sp)) < 7.0:
+				return ["portal"]
+	if pp.distance_to(_flat(KOENIG_POS)) < 8.0:
+		return ["koenig"]
+	if pp.distance_to(_flat(RADIO_POS)) < 2.6:
+		return ["radio"]
+	if pp.distance_to(_flat(drum_p)) < 2.6:
+		return ["bandpause"]
+	if pp.distance_to(_flat(AUF_POS)) < 3.0:
+		return ["auftraege"]
+	if pp.distance_to(_flat(FLAG_POS)) < 2.6:
+		return ["wappen"]
+	for i in TEMPLES.size():
+		if pp.distance_to(_flat(TEMPLES[i])) < 8.0:
+			return ["tempel", i]
+	if unlocked_zone < MAX_ZONE and absf(_dist_c(pp) - ZR[unlocked_zone]) < 6.0:
+		return ["weg"]
+	if pp.distance_to(FAB_POS) < FAB_HALF + 3.0:
+		return ["fabrik"]
+	if not hain_open and absf(pp.x - HAIN_POS.x) < HAIN_HALF + 4.0 and absf(pp.z - HAIN_POS.z) < HAIN_HALF + 4.0:
+		return ["hain"]
+	if pp.distance_to(_flat(GEHEIM_POS)) < 6.5:
+		return ["geheim"]
+	for z in range(2, unlocked_zone + 1):
+		if pp.distance_to(_flat(lichtung_pos(z))) < 5.5:
+			return ["lichtung", z]
+	it = halle.target(pp) if halle else []
+	if not it.is_empty():
+		return it
+	it = leben.target(pp) if leben else []
+	if not it.is_empty():
+		return it
+	it = handwerk.target(pp) if handwerk else []  # Update 113: Kettensäge pflegen (nur wenn nötig)
+	if not it.is_empty():
+		return it
+	it = holz2.ritz_target(local_player.global_position) if holz2 else []  # Update 92: Namen ritzen (ganz zuletzt)
+	if not it.is_empty():
+		return it
+	it = freunde.target(pp) if freunde else []  # Update 63: Geschenke-Baum, Freunde rausziehen/schubsen
+	if it.is_empty() and lumi_near():  # Update 75: sonst ist nichts da -> mit Lumi reden
+		return ["lumi"]
+	return it
 
 
 const ZIEL_TAKT := 0.08
 var affen_bild := 0
 var ziel_takt := 0.0
+var ziel_jetzt: Array = []     # was die Anzeige gerade zeigt; [E] nimmt genau das
+var ziel_zeit := -1.0
+var ziel_ort := Vector3.ZERO
 
 func _interact_prompt() -> String:
 	var t := _interact_target()
+	ziel_jetzt = t
+	ziel_zeit = Time.get_ticks_msec() / 1000.0
+	ziel_ort = local_player.global_position if local_player else Vector3.ZERO
 	if t.is_empty():
 		return ""
 	match t[0]:
@@ -5727,9 +5863,11 @@ func _interact_prompt() -> String:
 
 
 func _interact() -> void:
-	if interact.gesperrt():  # kein Ziel (Druck wird kurz gemerkt) oder der Grund steht jetzt als Meldung da
+	var t := _interact_target()
+	if not ziel_jetzt.is_empty() and Time.get_ticks_msec() / 1000.0 - ziel_zeit < 0.2 and ziel_jetzt != t and local_player and local_player.global_position.distance_to(ziel_ort) < 0.4:
+		t = ziel_jetzt  # Update 129: [E] nimmt, was angezeigt wurde, nicht was im selben Moment knapp anders gewinnt
+	if t.is_empty():
 		return
-	var t: Array = interact.ziel  # genau das, was angezeigt wird
 	match t[0]:
 		"teich":
 			if fish_state == "":
@@ -10254,7 +10392,6 @@ func _selftest() -> void:
 			fails.append_array(affen.selbsttest())
 			fails.append_array(kurs.selbsttest())
 		if handwerk:  # Update 113: Köhlerei, Riesenbäume, Kettensäge, Axt zurückrufen, Zunft, Zwei-Mann-Säge
-			interact.selftest(fails)
 			await handwerk.selftest(fails)
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
 		if tutor:  # Update 108: Tutorial ohne Textwand
@@ -11855,10 +11992,8 @@ func _shot() -> void:
 		for z in schmiede2.pruef():
 			print("U111CHECK ", z)
 		print("U111CHECK fertig schmiede ", station_pos.schmiede)
-	if "--hochbild" in args and local_player:  # Kontrollbilder Zielen (interact.gd)
+	if "--u132" in args and local_player:  # Kontrollbilder Zielen (interact.gd)
 		preload("res://interact.gd").posen(self)
-	if "--zielbild" in args and local_player:
-		preload("res://interact.gd").posen_ziel(self)
 	if "--zielsonde" in args:  # Zielen und [E]: gewinnt, was man anschaut? (campcheck.gd)
 		await get_tree().create_timer(17.0).timeout
 		await preload("res://campcheck.gd").ziele(self)
@@ -21795,6 +21930,21 @@ func _clear_floss() -> void:
 		set_tree_states.rpc(ids, 2)
 
 
+func _insel_target(pp: Vector3) -> Array:
+	if pp.distance_to(_flat(FLOSS_POS)) < 4.5:
+		return ["floss", 0]
+	if pp.z > -340.0:
+		return []
+	if pp.distance_to(_flat(DOCK_END)) < 3.5:
+		return ["floss", 1]
+	var y := local_player.global_position.y
+	if pp.distance_to(_flat(TURM_POS)) < 3.8 and y < 4.0:
+		return ["turm"]
+	if pp.distance_to(_flat(seil_top())) < 4.5 and y > BERG_TOP - 3.0:
+		return ["seilbahn"]
+	return []
+
+
 func _insel_use(t: Array) -> void:
 	match t[0]:
 		"floss":
@@ -22390,6 +22540,19 @@ func _bat_swarm() -> void:
 			bats.erase(b)
 			b.node.queue_free())
 	notify_local("Iiieeek!  Nur Fledermäuse...")
+
+
+func _mine_target(pp: Vector3) -> Array:
+	if pp.distance_to(_flat(mine_door())) < 4.0:
+		return ["mine"]
+	var k := cave_of(local_player.global_position)
+	if k < 0:
+		return []
+	if pp.distance_to(_flat(korb_pos(k))) < 3.5:
+		return ["mine"]
+	if k == 1 and pp.distance_to(_flat(amboss_pos())) < 3.2:
+		return ["zwerge"]
+	return []
 
 
 func mine_go(k: int) -> void:
@@ -23267,8 +23430,79 @@ func _perf_schluessel(m: StandardMaterial3D) -> String:
 	return "|".join(t)
 
 
-## Update 112: Module mit target()/prompt()/use(), interact.gd fragt sie der Reihe nach
+## Update 112: Fadenkreuz zuerst. Der Strahl aus der Kamera trifft ein Ding; das Modul, dem das Ding gehört
+## (es hält den Knoten oder einen Elternknoten in einer Variable), darf als Erstes sein Ziel nennen.
+var blick_cache := {}  # Collider-ID -> Modul (oder null)
+
 func _blick_module() -> Array:
 	return [beute, tutor, laster, berufe, hmarkt, holz2, stationen, regal, holzhof, affen, koehlerei, campleben, schmiede2,
 		welt6, industrie, totems, spiel, haus, forst, funktionen, draussen, bauwerk, meinbaum, werkbank2, tbaum, dorf,
 		schrank, sbau, kunden, welt3, wz2, begegnung, waechter, feste, minen2, werkstatt, geschichten, tiere, finale]
+
+
+func _blick_target() -> Array:
+	if local_player.cam == null or local_player.get("mob"):
+		return []
+	var hit: Dictionary = local_player._aim(5.0)
+	if hit.is_empty() or not is_instance_valid(hit.collider) or hit.collider.has_meta("tree_index"):
+		return []
+	var c: Node = hit.collider
+	var id := c.get_instance_id()
+	if not blick_cache.has(id):
+		blick_cache[id] = _blick_besitzer(c)
+	var m = blick_cache[id]
+	if m == null or not is_instance_valid(m) or not m.has_method("target"):
+		return []
+	var t: Array = m.target(local_player.global_position)
+	if t.is_empty() and m == haus and forst:
+		t = forst.target(local_player.global_position)
+	return t
+
+
+func _blick_besitzer(c: Node) -> Object:
+	# Das Modul mit dem engsten Knoten gewinnt (ein Modul, das nur einen großen Eltern-Knoten hält, zählt weniger)
+	var best: Object = null
+	var best_d := 6
+	for m in _blick_module():
+		if m == null:
+			continue
+		for pr in m.get_property_list():
+			if not (pr.usage & PROPERTY_USAGE_SCRIPT_VARIABLE):
+				continue
+			var d := _blick_abstand(m.get(pr.name), c)
+			if d < best_d:
+				best_d = d
+				best = m
+	return best
+
+
+func _blick_node(v) -> bool:
+	return typeof(v) == TYPE_OBJECT and is_instance_valid(v) and v is Node
+
+
+## Wie viele Eltern-Schritte von c bis zum gehaltenen Knoten (0 = c selbst), 99 = hält ihn nicht
+func _blick_abstand(v, c: Node) -> int:
+	var kand: Array = []
+	if _blick_node(v):
+		kand.append(v)
+	elif v is Array:
+		for e in (v as Array).slice(0, 64):
+			if _blick_node(e):
+				kand.append(e)
+			elif e is Dictionary:
+				for w in (e as Dictionary).values():
+					if _blick_node(w):
+						kand.append(w)
+	var best := 99
+	for n in kand:
+		if n == self or not is_instance_valid(n):
+			continue
+		var x: Node = c
+		var d := 0
+		while x != null and x != self and d < best:
+			if x == n:
+				best = d
+				break
+			x = x.get_parent()
+			d += 1
+	return best

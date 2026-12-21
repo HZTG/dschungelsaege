@@ -414,11 +414,12 @@ func speed_mult() -> float:
 # ---------------------------------------------------------------- Wurzelstoecke sprengen
 
 func target(pos: Vector3) -> Array:
+	var ck := Vector2i(floori(pos.x / main.CHUNK), floori(pos.z / main.CHUNK))
 	var best := -1
 	var bd := 99.0
-	for cx in range(floori((pos.x - 5.0) / main.CHUNK), floori((pos.x + 5.0) / main.CHUNK) + 1):  # nur Kacheln, die 5 m weit reichen
-		for cz in range(floori((pos.z - 5.0) / main.CHUNK), floori((pos.z + 5.0) / main.CHUNK) + 1):
-			var ids: PackedInt32Array = main.chunk_trees.get(Vector2i(cx, cz), PackedInt32Array())
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var ids: PackedInt32Array = main.chunk_trees.get(ck + Vector2i(dx, dz), PackedInt32Array())
 			for i in ids:
 				if main.t_state[i] != 1 or int(main.t_zone[i]) <= 0 or int(main.t_zone[i]) > main.MAX_ZONE:
 					continue

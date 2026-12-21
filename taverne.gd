@@ -335,14 +335,15 @@ func _process(delta: float) -> void:
 func _ziel() -> Array:
 	if node == null:
 		return []
-	var dr: int = main.interact.bester(drinks_n.map(func(n): return [n.global_position + Vector3(0, 0.2, 0), 3.2, 0.96]))
-	if dr >= 0:
-		return ["drink", dr]
+	for i in drinks_n.size():
+		if fk.schaut((drinks_n[i] as Node3D).global_position + Vector3(0, 0.2, 0), 3.2, 0.96):
+			return ["drink", i]
 	if fk.schaut(node.global_transform * (WIRT + Vector3(0, 1.3, 0)), 3.6, 0.9):
 		return ["wirt"]
-	var da := gaeste.filter(func(g): return int(g.i) < 3 and (g.n as Node3D).visible)
-	var ga: int = main.interact.bester(da.map(func(g): return [g.n.global_position + Vector3(0, 1.1, 0), 3.0, 0.93]))
-	return ["gast", int(da[ga].i)] if ga >= 0 else []
+	for g in gaeste:
+		if int(g.i) < 3 and (g.n as Node3D).visible and fk.schaut((g.n as Node3D).global_position + Vector3(0, 1.1, 0), 3.0, 0.93):
+			return ["gast", int(g.i)]
+	return []
 
 
 func auftrag_von(gast: int) -> Dictionary:

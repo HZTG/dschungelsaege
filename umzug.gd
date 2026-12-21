@@ -43,7 +43,7 @@ func _process(delta: float) -> void:
 	acc -= delta
 	if acc <= 0.0:
 		acc = 0.15
-		var t: Array = main.interact.ziel
+		var t: Array = main._interact_target()
 		ziel = str(t[0]) if not t.is_empty() and kann(str(t[0])) else ""
 	if ziel != "" and Input.is_action_pressed("umzug") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		halt += delta

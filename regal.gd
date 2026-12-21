@@ -194,15 +194,13 @@ func _schaut() -> bool:
 		return false
 	if main._flat(lp.global_position).distance_to(main._flat(node.global_position)) > REICH:
 		return false
-	return main.interact.blick(node.global_position + Vector3(0, 1.2, 0), self) > 0.8
+	var co: Vector3 = lp.cam.global_position
+	var fw: Vector3 = -lp.cam.global_transform.basis.z
+	return fw.dot((node.global_position + Vector3(0, 1.2, 0) - co).normalized()) > 0.8
 
 
 func target(_pos: Vector3) -> Array:
 	return ["regal"] if _schaut() else []
-
-
-func grund(_t: Array) -> String:
-	return "Rohstoff-Regal: du hast gerade keine Rohstoffe dabei"
 
 
 func prompt(_t: Array) -> String:
