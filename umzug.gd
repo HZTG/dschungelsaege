@@ -153,7 +153,6 @@ func _sammeln(k: String) -> void:
 	frei_key = ""
 	liste.clear()
 	var sn: Node3D = main.station_nodes.get(k)
-	var lp: Vector3 = main.local_player.global_position if main.local_player else main.CENTER
 	var flex := []  # suchen sich selbst einen neuen Platz
 	for n in [main.holzhof.node if main.holzhof else null, main.regal.node if main.regal else null]:
 		if n:
@@ -169,7 +168,7 @@ func _sammeln(k: String) -> void:
 		if main.build_ghost and is_instance_valid(main.build_ghost) and main.build_ghost.is_ancestor_of(mi):
 			continue
 		var w: AABB = mi.global_transform * mi.get_aabb()
-		if w.size.y < 0.15 or maxf(w.size.x, w.size.z) > 30.0 or w.position.y > 3.0 or _flat_d(w.get_center(), lp) > 60.0:
+		if w.size.y < 0.15 or maxf(w.size.x, w.size.z) > 30.0 or w.position.y > 3.0 or _flat_d(w.get_center(), main.CENTER) > 110.0:
 			continue
 		var weg := false
 		for f in flex:
@@ -201,10 +200,14 @@ func frei(k: String, p: Vector3, rot: float) -> String:
 
 
 func _frei(k: String, p: Vector3, rot: float) -> String:
-	if _flat_d(p, main.FIRE_POS) < main.campwege.PLATZ_R + PLATZ_FREI + 2.0:
+	if _flat_d(p, main.FIRE_POS) < main.campwege.PLATZ_R + PLATZ_FREI:
 		return "Nicht auf den Platz am Lagerfeuer"
 	var xf := Transform3D(Basis(Vector3.UP, rot), main._flat(p))
 	var teile := _teile(k)
+	for t in teile:  # Update 132: Straßen bleiben frei
+		for i in [0, 1, 4, 5]:
+			if main.LP.auf_strasse(xf * (t[0] as Transform3D) * (t[1] as AABB).get_endpoint(i)):
+				return "Nicht auf die Straße"
 	var v = main.viertel
 	if v:  # im Holzfäller-Viertel: ganz drin, nicht im Zaun
 		var ganz_drin := true
@@ -289,4 +292,5 @@ func nachziehen(_k: String) -> void:
 	if main.meinbaum and not main.meinbaum.baeume.is_empty():
 		main.meinbaum._platz()
 	if main.campwege:
-		main.campwege.key = ""  # Wege sofort neu
+		main.schilder.setzen()
+		main.campwege._bauen()  # Update 132: nur noch die Liste „weit weg von der Straße“

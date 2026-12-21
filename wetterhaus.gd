@@ -3,7 +3,7 @@ extends "res://ort7.gd"
 ## die Frau mit dem Hut, wenn es trocken bleibt. Windbecher und Fahne drehen mit den echten Böen (welt3), der Regenmesser füllt sich.
 ## Die Tafel zeigt das ECHTE kommende Wetter: Regen aus klima.regen_bei, dazu das nächste Ereignis (Gewitter, Goldregen ...).
 ## Dafür zieht der Host das nächste Ereignis schon vorher (ziehen, aus main._event_tick). Kurz vorher läutet die Glocke.
-## Daten: main.prog.wetter {k: Ereignis, um: Unixzeit}
+## Daten: main.prog.wetterstation {k: Ereignis, um: Unixzeit}
 
 const TAGE_MAX := 6.0
 const SCHRITT := 0.01
@@ -70,11 +70,17 @@ func regen_in(tage_weiter: float) -> bool:
 func wechsel_in() -> float:
 	var j := regen_in(0.0)
 	var x := SCHRITT
-	while x < TAGE_MAX:
+	var ende: float = 1.0 - float(main.day_time) if wette() else TAGE_MAX
+	while x < ende:
 		if regen_in(x) != j:
 			return x
 		x += SCHRITT
 	return -1.0
+
+
+## Läuft die Wetter-Wette, steht nur das Wetter von heute fest. Für morgen gibt es hier die Regen-Chance, tippen darf jeder selbst.
+func wette() -> bool:
+	return fk.wetterwette.heute() != ""
 
 
 func minuten(tage_: float) -> int:
@@ -83,6 +89,8 @@ func minuten(tage_: float) -> int:
 
 ## Anteil Regen am nächsten Spieltag (0..1)
 func morgen_regen() -> float:
+	if wette():
+		return fk.wetterwette.gewichte(_klima().tage() + 1)[1] / 100.0
 	var n := 0
 	for i in 20:
 		if _klima().regen_bei(_klima().tage() + 1, i / 20.0):
@@ -92,10 +100,10 @@ func morgen_regen() -> float:
 
 ## Host, aus main._event_tick: das vorhergesagte Ereignis kommt dran, das nächste wird gezogen
 func ziehen() -> String:
-	var k: String = str(main.prog.get("wetter", {}).get("k", ""))
+	var k: String = str(main.prog.get("wetterstation", {}).get("k", ""))
 	if not main.EVENTS.has(k):
 		k = _los()
-	main.prog["wetter"] = {"k": _los(), "um": 0.0}
+	main.prog["wetterstation"] = {"k": _los(), "um": 0.0}
 	return k
 
 
@@ -107,7 +115,7 @@ func _los() -> String:
 
 
 func ereignis_in() -> float:
-	return float(main.prog.get("wetter", {}).get("um", 0.0)) - jetzt()
+	return float(main.prog.get("wetterstation", {}).get("um", 0.0)) - jetzt()
 
 
 func _host(delta: float) -> void:
@@ -115,7 +123,7 @@ func _host(delta: float) -> void:
 	if tick > 0.0:
 		return
 	tick = 5.0
-	var w := daten("wetter")
+	var w := daten("wetterstation")
 	if not main.EVENTS.has(str(w.get("k", ""))):
 		w["k"] = _los()
 	var um: float = jetzt() + float(main.event_acc) + (float(main.event_left) if main.world_event != "" else 0.0)
@@ -132,15 +140,19 @@ func min_text(n: int) -> String:
 	return "1 Minute" if n == 1 else "%d Minuten" % n
 
 
+func _morgen_text() -> String:
+	return " Morgen: Regen-Chance %d %%." % roundi(morgen_regen() * 100.0) if wette() else ""
+
+
 func kurz() -> String:  # für die Zeitung
 	var w := wechsel_in()
 	if regen_in(0.0):
-		return "Es regnet. In etwa %s wird es trocken." % min_text(minuten(w)) if w > 0.0 else "Es regnet."
-	return "Trocken. Der nächste Regen kommt in etwa %s." % min_text(minuten(w)) if w > 0.0 else "Trocken, und es bleibt so."
+		return "Es regnet. In etwa %s wird es trocken." % min_text(minuten(w)) if w > 0.0 else "Heute regnet es bis zum Morgen." + _morgen_text()
+	return "Trocken. Der nächste Regen kommt in etwa %s." % min_text(minuten(w)) if w > 0.0 else "Heute bleibt es trocken." + _morgen_text()
 
 
 func ereignis_name() -> String:
-	var s := str(main.EVENTS.get(str(main.prog.get("wetter", {}).get("k", "")), {}).get("name", ""))
+	var s := str(main.EVENTS.get(str(main.prog.get("wetterstation", {}).get("k", "")), {}).get("name", ""))
 	return "-".join(Array(s.split("-")).map(func(x: String) -> String: return x.capitalize()))  # AFFEN-PARTY -> Affen-Party
 
 
@@ -158,10 +170,10 @@ func _takt(delta: float) -> void:
 	regenmesser = clampf(regenmesser + (0.012 if regen_in(0.0) else -0.006), 0.04, 1.0)
 	var k := ereignis_name()
 	var bis := ereignis_in()
-	if k != "" and main.world_event == "" and bis > 0.0 and bis < GLOCKE and gelaeutet != k + str(int(main.prog.wetter.um / 60.0)):
-		gelaeutet = k + str(int(main.prog.wetter.um / 60.0))
+	if k != "" and main.world_event == "" and bis > 0.0 and bis < GLOCKE and gelaeutet != k + str(int(main.prog.wetterstation.um / 60.0)):
+		gelaeutet = k + str(int(main.prog.wetterstation.um / 60.0))
 		main.play_sfx("glocke", null, -8.0, 1.2)
-		main.notify_local("Die Wetterglocke läutet: gleich kommt %s! %s" % [k, TIPP.get(str(main.prog.wetter.k), "")])
+		main.notify_local("Die Wetterglocke läutet: gleich kommt %s! %s" % [k, TIPP.get(str(main.prog.wetterstation.k), "")])
 	if fk.nah(node, NAH):
 		_tafel()
 
@@ -171,8 +183,11 @@ func _tafel() -> void:
 	var w := wechsel_in()
 	var mr := morgen_regen()
 	_feld(0, "TafelRegen" if r else "TafelSonne", ("Regen" if r else "Trocken") + ("\nnoch %d Min" % minuten(w) if w > 0.0 else ""))
-	_feld(1, "TafelSonne" if r else "TafelRegen", ("Trocken" if r else "Regen") + ("\nin %d Min" % minuten(w) if w > 0.0 else "\nlange nicht"))
-	_feld(2, "TafelRegen" if mr > 0.5 else ("TafelWolke" if mr > 0.0 else "TafelSonne"), "Schauer" if mr > 0.0 else "Trocken")
+	_feld(1, "TafelSonne" if r else "TafelRegen", ("Trocken" if r else "Regen") + ("\nin %d Min" % minuten(w) if w > 0.0 else "\nheute nicht"))
+	if wette():
+		_feld(2, "TafelWolke" if mr > 0.3 else "TafelSonne", "Regen\n%d %%" % roundi(mr * 100.0))
+	else:
+		_feld(2, "TafelRegen" if mr > 0.5 else ("TafelWolke" if mr > 0.0 else "TafelSonne"), "Schauer" if mr > 0.0 else "Trocken")
 	var bis := ereignis_in()
 	_feld(3, "TafelEreignis", "läuft gerade!" if main.world_event != "" else ereignis_name() + ("\nin %d Min" % maxi(1, int(ceil(bis / 60.0))) if bis > 0.0 else "\ngleich!"))
 
@@ -228,7 +243,7 @@ func fuellen() -> void:
 	g.kachel(ra, "st_teich" if r else "t_gold", Color(0.5, 0.75, 1.0) if r else Color(1.0, 0.8, 0.35), "Jetzt: %s" % ("Regen" if r else "trocken"), kurz(), [])
 	g.kachel(ra, "pc_beet", Color(0.6, 0.85, 0.5), "Regenzeit" if kl.regenzeit() else "Trockenzeit", ("Bäume wachsen schneller nach. Nasses Holz bringt unterwegs 15 % weniger: ab in den Holzhof!" if kl.regenzeit() else "Holz ist leicht: 2 Stämme mehr im Rucksack und 10 % mehr Geld.") + ("\nNoch 1 Spieltag." if int(kl.rest_tage()) == 1 else "\nNoch %d Spieltage." % kl.rest_tage()), [])
 	var bis := ereignis_in()
-	var k := str(main.prog.get("wetter", {}).get("k", ""))
+	var k := str(main.prog.get("wetterstation", {}).get("k", ""))
 	g.kachel(ra, "rune_blitz", Color(1.0, 0.6, 0.4), "Nächstes: %s" % ereignis_name(), ("In etwa %s.\n" % min_text(maxi(1, int(ceil(bis / 60.0)))) if bis > 0.0 else "Gleich!\n") + str(TIPP.get(k, "")), [])
 	g.kachel(ra, "tier_pfau", Color(0.8, 0.8, 0.9), "Wind", "Böen kommen alle 1 bis 2 Minuten: Bäume fallen dann schneller und das Windrad gibt +25 %.\nDie Glocke läutet kurz vor jedem Ereignis.", [])
 
@@ -237,6 +252,19 @@ func selbsttest() -> Array:
 	var f := []
 	var kl := _klima()
 	var alt = main.prog.get("klima")
+	var alt_w = main.prog.get("wetter")
+	main.prog["wetter"] = {"heute": "regen"}  # Tages-Wetter der Wetter-Wette: Vorhersage und Wirklichkeit gleich?
+	var dz0: float = main.day_time
+	main.day_time = 0.02
+	for i in 40:
+		var spaeter := i * 0.024
+		var sagt := regen_in(spaeter)
+		main.day_time = 0.02 + spaeter
+		if kl.regnet() != sagt:
+			f.append("wetter wette %.2f" % spaeter)
+		main.day_time = 0.02
+	main.day_time = dz0
+	main.prog.erase("wetter")
 	var dz: float = main.day_time
 	main.prog["klima"] = {"tage": 1}  # letzter trockener Tag: morgen beginnt die Regenzeit
 	main.day_time = 0.5
@@ -254,8 +282,10 @@ func selbsttest() -> Array:
 		main.prog.erase("klima")
 	else:
 		main.prog["klima"] = alt
-	main.prog["wetter"] = {"k": "nebel", "um": 0.0}
-	if ziehen() != "nebel" or not main.EVENTS.has(str(main.prog.wetter.k)):
+	if alt_w != null:
+		main.prog["wetter"] = alt_w
+	main.prog["wetterstation"] = {"k": "nebel", "um": 0.0}
+	if ziehen() != "nebel" or not main.EVENTS.has(str(main.prog.wetterstation.k)):
 		f.append("wetter ziehen")
 	return f
 

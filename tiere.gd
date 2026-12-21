@@ -8,14 +8,15 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/tiere.glb"  # art/tiere.py
-const HAUS_POS := Vector3(28, 0, 250)
-const EULE_POS := Vector3(26.2, 0, 252.4)   # Pfahl neben dem Tierhaus
-const ANT_A := Vector3(29.2, 0, 252.2)
-const ANT_B := Vector3(33.5, 0, 255.5)
+const LP := preload("res://lagerplan.gd")
+const HAUS_POS := Vector3(LP.PLAN.Tierhaus[0], 0, LP.PLAN.Tierhaus[1])
+const EULE_POS := Vector3(-4.7, 0, 208.4)   # Pfahl neben dem Tierhaus
+const ANT_A := Vector3(-13.6, 0, 214.6)
+const ANT_B := Vector3(-13.2, 0, 219.8)
 const FROG_N := 5
 const GLAS_MAX := 12
 const GLAS_R := 8.6           # Glaeser im Kreis ums Lagerfeuer
-const SCHWARM := [Vector3(-34, 0, 292), Vector3(36, 0, 296), Vector3(-8, 0, 228)]
+const SCHWARM := [Vector3(-62, 0, 328), Vector3(74, 0, 236), Vector3(-66, 0, 216)]
 const ARTEN := {
 	"katze": {"name": "Katze", "info": "Spürnase: +2 % Geld beim Verkaufen je Stufe", "futter": "melone"},
 	"kapi": {"name": "Kapi", "info": "Gemütlich: +2 % schneller laufen je Stufe", "futter": "banane"},
@@ -54,7 +55,7 @@ func _ready() -> void:
 	var haus := MeshInstance3D.new()
 	haus.mesh = main.glb_mesh(GLB, "Tierhaus")
 	haus.position = HAUS_POS
-	haus.rotation.y = _face_camp(HAUS_POS)
+	haus.rotation.y = LP.dreh("Tierhaus")
 	add_child(haus)
 	var lbl: Label3D = main._label("TIERHAUS\n[E] Begleiter", Vector3(0, 3.1, 0), haus, 70)
 	lbl.modulate = Color(1, 0.9, 0.6)

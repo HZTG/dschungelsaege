@@ -8,7 +8,7 @@ const LAMPE := Vector3(0, 13.8, 0)
 const TANK := Vector3(1.45, 0.95, -1.75)
 const HARZ := 2
 const NAECHTE_MAX := 8
-const DRAUSSEN := 60.0
+const DRAUSSEN := 80.0       # Camp-Rand liegt bei 70
 const HEIM := 1.15
 const KOPF := 6.5            # so hoch über dir endet der Strahl
 

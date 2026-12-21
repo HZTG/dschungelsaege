@@ -1,14 +1,11 @@
 extends Node
 ## Grundgerüst der neuen Camp-Orte (Badehaus, Wetterstation, Papiermühle, Zeitung, Harz-Küche, Leuchtturm, Ruhmeshalle).
 ## Ein Ort entsteht erst, wenn seine Zone frei ist (ab): vorher gibt es keinen Knoten, das kostet am Anfang nichts.
-## Der Platz kommt aus funktionen.platz (Host sucht einmal, steht in prog.fk_platz). Kinder füllen _ort/_takt/_nah aus.
+## Der Platz steht im Lagerplan (lagerplan.gd, Knoten-Name = Name im Plan). Kinder füllen _ort/_takt/_nah aus.
 ## Höchste je erreichte Zone steht in prog.orte7: nach einer neuen Saison bleiben die Orte stehen.
 
 const GLB := "res://models/orte7.glb"
-const ERST := 15.6           # neue Plätze erst suchen, wenn alle anderen Orte sitzen (letzte Suche bei 15.5 s)
-const RINGE := [24.0, 28.0, 32.0, 36.0, 40.0, 45.0, 50.0, 56.0, 63.0, 70.0]
 const NAH := 45.0
-const VORPLATZ := 6.0        # so weit vor dem Ort stehen keine Bäume
 
 var main: Node
 var fk: Node
@@ -62,24 +59,21 @@ func _process(delta: float) -> void:
 		if not offen():
 			war_zu = war_zu or uhr > 20.0
 			return
-		var fest: bool = main.prog.get("fk_platz", {}).get(str(name), []).size() == 4
-		if not fest and (not multiplayer.is_server() or uhr < ERST + (0.1 if fk.orte_alle else 0.3) * (get_index() - 5)):
-			return
-		if fest and uhr < 1.0:
+		if uhr < 1.0:
 			return
 		errichten()
 		return
 	if multiplayer.is_server():
 		if saison != int(main.season):  # neue Saison: nachgewachsene Bäume im Ort wieder weg
 			saison = int(main.season)
-			_lichten()
+			fk._roden(node, PLATZ)
 		if int(main.prog.get("orte7", 1)) < int(main.unlocked_zone):
 			main.prog["orte7"] = int(main.unlocked_zone)
 		_host(delta)
 	_takt(delta)
 	if headless:
 		return
-	if fk.fenster == self and main.overlay_kind == "ort7" and not fk.nah(node, 13.0):
+	if fk.ort_auf == self and main.overlay_kind == "ort7" and not fk.nah(node, 13.0):
 		main.open_overlay("")  # weggegangen
 	if fk.nah(node, NAH):
 		_blase(delta)
@@ -92,25 +86,17 @@ func errichten(feiern := true) -> void:
 	node = Node3D.new()
 	node.name = str(name)
 	main.add_child(node)
-	node.set_meta("platz", PLATZ)
 	fk.orte.append(node)
 	_ort()
 	saison = int(main.season)
-	fk.platz(node, PLATZ, RINGE, feiern)  # Selbsttest (feiern = false) merkt sich keinen Platz
-	if feiern and multiplayer.is_server():
-		_lichten()
-	fk.pflanzen_neu(node)
+	main.lager_platz(node, PLATZ)
+	main.schilder.setzen()  # "ab Zone" weg
 	if war_zu and feiern and not headless:  # im Spiel freigeschaltet: wächst aus dem Boden
 		node.scale = Vector3.ONE * 0.05
 		var tw := create_tween()
 		tw.tween_property(node, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		main.confetti_at(node.global_position + Vector3(0, 3, 0))
 		main.show_banner("NEU IM CAMP: " + titel.to_upper(), neu_text)
-
-
-## Host: Bauplatz und Vorplatz (-Z ist vorn) frei von Bäumen, sonst sieht man den Ort nicht
-func _lichten() -> void:
-	fk._roden(node, AABB(PLATZ.position - Vector3(0, 0, VORPLATZ), PLATZ.size + Vector3(0, 0, VORPLATZ)))
 
 
 # ---------------------------------------------------------------- Helfer für die Kinder
@@ -251,7 +237,7 @@ func holz_nehmen(s: int, n: int) -> int:
 
 
 func auf() -> void:
-	fk.fenster = self
+	fk.ort_auf = self
 	main.open_overlay("ort7")
 	var lp = main.local_player  # die Kamera dreht sich zum Ort, das Fenster steht rechts daneben
 	if lp and node:

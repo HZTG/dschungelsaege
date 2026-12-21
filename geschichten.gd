@@ -7,7 +7,8 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/geschichten.glb"  # art/geschichten.py
-const WARTE_POS := Vector3(-30, 0, 288)
+const LP := preload("res://lagerplan.gd")
+const WARTE_POS := Vector3(LP.PLAN.Sternwarte[0], 0, LP.PLAN.Sternwarte[1])
 const BILD_ZONES := [2, 3, 4, 5, 6, 7, 8, 9]
 const BILD_ICON := ["tool0", "affe", "affenkoenig", "ent", "fee", "item_kokos", "x_altar", "st_kapi"]
 const BILD_TEXT := [
@@ -87,7 +88,7 @@ func _ready() -> void:
 	var w := MeshInstance3D.new()
 	w.mesh = main.glb_mesh(GLB, "Sternwarte")
 	w.position = WARTE_POS
-	w.rotation.y = _face_camp(WARTE_POS)
+	w.rotation.y = LP.dreh("Sternwarte")
 	add_child(w)
 	fern = MeshInstance3D.new()
 	fern.mesh = main.glb_mesh(GLB, "Fernrohr")
