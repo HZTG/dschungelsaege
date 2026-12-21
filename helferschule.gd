@@ -121,6 +121,8 @@ func _platz() -> void:
 	var st: Node3D = main.station_nodes.get("huette")
 	if st == null or node == null or main.stationen == null:
 		return
+	if main.lager_platz(node, PLATZ):  # Update 132: fester Platz im Lagerplan
+		return
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var box: AABB = main.stationen._aabb(st)
 	var c := box.get_center()

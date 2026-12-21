@@ -244,6 +244,8 @@ func nah(n: Node3D, r: float) -> bool:
 ## Der Host sucht einmal (endgueltig) und merkt sich den Platz in prog.fk_platz: alle sehen dasselbe, auch nach dem Laden.
 ## Bäume auf dem Bauplatz werden gerodet (der Host), der Ewige Hain bleibt frei.
 func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF) -> void:
+	if main.lager_platz(n, p, true):  # Update 132: fester Platz oder freier Bauplatz aus dem Lagerplan
+		return
 	var fest: Array = main.prog.get("fk_platz", {}).get(n.name, [])
 	if fest.size() == 4:  # Update 113: alte Plätze (3 Werte, vor der Lager-Ordnung) werden neu gesucht
 		n.position = Vector3(float(fest[0]), 0, float(fest[1]))
@@ -271,7 +273,7 @@ func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vecto
 			n.position = q
 			var zu: Vector3 = main._flat(main.CENTER) - q  # Vorderseite zur Camp-Mitte
 			n.rotation.y = atan2(-zu.x, -zu.z)
-			var sc: float = q.distance_to(c) + main.lager_strafe(n)
+			var sc: float = q.distance_to(c) + main.lager_strafe(n) + main.lplan.strafe(n, p)
 			for md in meiden:
 				if main._flat(q).distance_to(main._flat(md[0])) < float(md[1]):
 					sc += 5000.0

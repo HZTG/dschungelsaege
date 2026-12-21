@@ -9,12 +9,13 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/dorf.glb"  # art/dorf.py
-const RONNY := Vector3(9.0, 0, 266.4)
-const FINE := Vector3(9.8, 0, 259.4)
+const LP := preload("res://lagerplan.gd")
+const RONNY := Vector3(9.0, 0, 274.4)
+const FINE := Vector3(9.8, 0, 267.4)
 const FINE_ZONE := 4
-const BROT_POS := Vector3(4.5, 0, 280.0)  # Update 87: Berta steht am Handelsplatz (Grafik: östlich vom Weg, sie verdeckte die Holzpreis-Tafel)
-const POST_POS := Vector3(-6.5, 0, 272.0)
-const LAMPEN := [Vector3(-8, 0, 258), Vector3(-9, 0, 263), Vector3(-5, 0, 270), Vector3(4, 0, 271), Vector3(11, 0, 268)]
+const BROT_POS := Vector3(LP.PLAN.Brot[0], 0, LP.PLAN.Brot[1])
+const POST_POS := Vector3(LP.PLAN.Post[0], 0, LP.PLAN.Post[1])
+const LAMPEN := [Vector3(-13.9, 0, 264.9), Vector3(-8.5, 0, 257.9), Vector3(7.4, 0, 257.2), Vector3(13.9, 0, 264.9), Vector3(3.6, 0, 284.4)]  # am Rand vom Platz
 const MARKT := [Vector3(-11, 0, 6), Vector3(11, 0, 6), Vector3(0, 0, -13)]  # relativ zum Festplatz
 const WAREN := [["tee", "WareTee", "Nachtmarkt-Tee: +8 % Schaden, 5 Min", 3.0], ["staub", "WareStaub", "Sternstaub: 1 Tempel-Juwel", 40.0], ["kiste", "WareKiste", "Wunder-Kiste: Überraschung!", 10.0]]
 const BUFF := {"brot": 1.06, "tee": 1.08, "laune": 1.08, "duett": 1.1, "karte": 1.15}  # karte: Glueckskarte (gaensehaut.gd)
@@ -239,8 +240,9 @@ func _hell(mi: MeshInstance3D) -> void:
 
 func _dorf() -> void:
 	var st := Node3D.new()
+	st.name = "Brot"
 	st.position = BROT_POS
-	_schau(st, main.CENTER)
+	st.rotation.y = LP.dreh("Brot")
 	main.add_child(st)
 	_part(st, "Brotstand", Vector3.ZERO)
 	berta = _part(st, "Baeckerin", Vector3(0, 0, 0.85), PI)
@@ -249,8 +251,9 @@ func _dorf() -> void:
 		brote.append(_part(st, "Brot", Vector3(-0.7 + k * 0.35, 0.96, -0.05), randf_range(-0.3, 0.3)))
 	main._label("Berthas Brot", Vector3(0, 2.9, 0), st, 34).visibility_range_end = 30.0
 	var bf := Node3D.new()
+	bf.name = "Post"
 	bf.position = POST_POS
-	_schau(bf, main.CENTER)
+	_schau(bf, main.FIRE_POS)
 	main.add_child(bf)
 	_part(bf, "Briefkasten", Vector3.ZERO)
 	post_tukan = main._label("✉", Vector3(0, 2.2, 0), bf, 64)

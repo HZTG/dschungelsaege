@@ -64,6 +64,9 @@ func bauen() -> void:
 
 ## Am Camp-Rand, Vorderseite zum Camp, Steg zeigt nach draußen; möglichst nah am Helfer-Markt
 func platz() -> void:
+	if main.lager_platz(node, PLATZ):  # Update 132: fester Platz im Lagerplan
+		_schneise()
+		return
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var hu: Node3D = main.station_nodes.get("huette")
 	var hw_a := 0.0

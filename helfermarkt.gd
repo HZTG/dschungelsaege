@@ -229,7 +229,7 @@ func _bauen() -> void:
 	if st == null:
 		return
 	var o: Vector3 = st.global_position
-	var vor: Vector3 = main._flat(main.SPAWN - o).normalized()  # Bewerber stehen auf der Camp-Seite
+	var vor: Vector3 = main._flat(-st.global_basis.z).normalized()  # Bewerber stehen vor dem Stand
 	var seite := vor.cross(Vector3.UP)
 	var bew: Array = main.prog.get("bew", [])
 	for i in bew.size():
