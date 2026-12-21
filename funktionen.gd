@@ -276,6 +276,13 @@ func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vecto
 		if o and o != n and o.is_inside_tree():
 			andere.append(o.global_transform * m.PLATZ)
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	var neu: bool = n in orte  # neue Camp-Orte (ort7) weichen auch Grossem aus, das _treffer überspringt (Steg, Waschbach), und dem Viertel
+	if neu:
+		for mi in alle:
+			if mi.mesh and mi.is_visible_in_tree() and not n.is_ancestor_of(mi):
+				var gb: AABB = mi.global_transform * mi.get_aabb()
+				if gb.size.y >= 0.15 and gb.size.length() > 8.0 and gb.size.length() < 40.0:
+					andere.append(gb)
 	var hh: Node3D = main.holzhof.node if main.holzhof else null
 	var best := 1e12
 	var wahl := c
@@ -292,6 +299,8 @@ func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vecto
 			for md in meiden:
 				if main._flat(q).distance_to(main._flat(md[0])) < float(md[1]):
 					sc += 5000.0
+			if neu and main.viertel and main.viertel.drin(q, -5.0):
+				sc += 5000.0  # dort will man Stationen hinstellen
 			sc += baeume_auf(n, p).size() * 8.0  # roden geht, aber lieber wenig
 			var wb: AABB = n.global_transform * p
 			for ab in andere:

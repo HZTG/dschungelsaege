@@ -98,7 +98,7 @@ func _ort() -> void:
 
 ## aus main._send_team: jede Team-Meldung. Gewicht nach REGELN, Einkäufe und Kleinkram zählen nicht.
 func ereignis(msg: String) -> void:
-	if not multiplayer.is_server() or not offen():
+	if not multiplayer.is_server() or (node == null and not offen()):
 		return
 	var g := gewicht(msg)
 	if g <= 0:
@@ -366,8 +366,8 @@ func selbsttest() -> Array:
 func posen() -> void:
 	pose("zeitung", Vector3(0, 0.5, -6.4), Vector3(0, 1.8, 0), 0.03, func():
 		main.prog["zeitung"] = {}
-		ereignis("NEUER REKORD!  Größte Domino-Kette: 9 von Adrian")
-		ereignis("Adrian hat die Fäller-Aufgabe geschafft: Fälle 25 Bäume!")
+		ereignis("NEUER REKORD!  Größte Domino-Kette: 9 von Timo")
+		ereignis("Timo hat die Fäller-Aufgabe geschafft: Fälle 25 Bäume!")
 		ereignis("Lena hat eine Puzzle-Truhe geknackt: +240, 1 Juwel, 3 Harz! (2/8 Truhen)")
 		setzen()
 		druck_t = 60.0)

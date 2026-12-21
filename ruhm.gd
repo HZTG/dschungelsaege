@@ -227,8 +227,8 @@ func selbsttest() -> Array:
 
 func posen() -> void:
 	pose("ruhmeshalle", Vector3(0, 0.5, -11.0), Vector3(0, 2.6, 0), 0.05, func():
-		main.prog["rek"] = {"combo": [37, "Adrian"], "domino": [9, "Lena"], "verkauf": [12800.0, "Adrian"]}
-		main.stats = {"Adrian": {"holz": 4210, "baeume": 812, "gross": 21.4}, "Lena": {"holz": 2100, "baeume": 933, "gross": 18.0}}
-		main.prog["ruhm"] = {"domino": {"v": 9, "von": "Lena", "vor": [[7, "Adrian"], [4, "Tom"]]}})
+		main.prog["rek"] = {"combo": [37, "Timo"], "domino": [9, "Lena"], "verkauf": [12800.0, "Timo"]}
+		main.stats = {"Timo": {"holz": 4210, "baeume": 812, "gross": 21.4}, "Lena": {"holz": 2100, "baeume": 933, "gross": 18.0}}
+		main.prog["ruhm"] = {"domino": {"v": 9, "von": "Lena", "vor": [[7, "Timo"], [4, "Tom"]]}})
 	pose("ruhm_innen", Vector3(1.4, 0.8, -2.3), Vector3(0.9, 1.8, 1.6), 0.0)
 	main.shot_posen.append(["ruhm_fenster", func(): auf()])
