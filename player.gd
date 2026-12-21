@@ -92,7 +92,10 @@ var shake_amt := 0.0
 var weak: Node3D             # leuchtender Schwachpunkt am Stamm (nur lokal)
 var weak_key := ""
 var weak_pos := Vector3.ZERO
+var weak_nrm := Vector3.BACK  # dahin zeigt der Punkt
 var chop_snd := 0.0
+var klick := {}               # Aktion -> ms des letzten Drückens, bis der Schlag/Schuss dazu raus ist
+var klick_neu := false
 var riding := false          # v23: auf Kapi
 var ride_t := -1.0            # Update 43: >= 0 = Floss/Seilbahn faehrt
 var ride_a := Vector3.ZERO
@@ -415,6 +418,13 @@ func toggle_view() -> void:
 	view_pivot.visible = first_person
 
 
+## Beim Hochschauen schwenkt der Arm nach unten: so weit kürzen, dass die Kamera KAM_BODEN über den Füßen bleibt
+## (sonst liegt sie im Boden oder mitten im Gras und zeigt abgeschnittene Dinge)
+const KAM_BODEN := 0.55
+func arm_max() -> float:
+	return (pivot.position.y - KAM_BODEN) / sin(pitch) if pitch > 0.05 else 99.0
+
+
 func squash() -> void:
 	squash_t = 0.6 if main.zw_lvl("ruestung") > 0 else 2.5  # Update 44: Zwergen-Ruestung
 
@@ -449,6 +459,10 @@ func _ping() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_local():
 		return
+	for a in ["chop", "shoot"]:  # jeder Klick zählt beim Drücken, auch kurz angetippt oder während die Axt noch zurückschwingt
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and event.is_action_pressed(a):
+			klick[a] = Time.get_ticks_msec()
+			klick_neu = klick_neu or a == "chop"
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var sens: float = 0.003 * float(main.cfg.sens) * (cam.fov / maxf(1.0, float(main.cfg.fov)) if cam else 1.0)  # Update 88: beim Zoomen ruhiger
 		yaw -= event.relative.x * sens
@@ -903,12 +917,20 @@ const PERFECT_MS := 170      # so lange nach "Axt bereit" zaehlt ein Klick als p
 const STUCK_CHANCE := 0.035
 
 
+const KLICK_MS := 300
+
+
+## Taste gehalten oder vor Kurzem angetippt (und noch nicht verbraucht)
+func _gedrueckt(a: String) -> bool:
+	return Input.is_action_pressed(a) or Time.get_ticks_msec() - int(klick.get(a, -9999)) < KLICK_MS
+
+
 func _local_chop(delta: float) -> void:
 	var was := chop_timer
 	chop_timer -= delta
 	if was > 0.0 and chop_timer <= 0.0:
 		ready_at = Time.get_ticks_msec()
-	chopping = Input.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode and not (main.dorf and main.dorf.modus != "")  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
+	chopping = _gedrueckt("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode and not (main.dorf and main.dorf.modus != "")  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
 	if main.wz2 and main.wz2.saegt >= 0:  # Update 86: beim Zwei-Mann-Saegen zaehlt Linksklick fuer den Takt
 		chopping = false
 	if main.handwerk and main.handwerk.axt_weg(peer_id):  # Update 113: Axt steckt im Baum oder fliegt
@@ -917,7 +939,10 @@ func _local_chop(delta: float) -> void:
 		chopping = false
 	if main.bauwerk and main.bauwerk.park.schnitzt:  # C-Liste: beim Schnitzen ist Linksklick die Kettensäge
 		chopping = false
-	var clicked := Input.is_action_just_pressed("chop") and chopping
+	var clicked := (klick_neu or Input.is_action_just_pressed("chop")) and chopping
+	klick_neu = false
+	if chopping and chop_timer <= 0.0:
+		klick.erase("chop")
 	var hit := _aim(8.0)
 	if stuck and (hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("tree_index")):
 		stuck = false  # weggegangen: die Axt kommt von allein mit
@@ -987,8 +1012,8 @@ func _local_chop(delta: float) -> void:
 	if not near:
 		_hide_weak()
 		return
-	if key != weak_key:
-		weak_key = key
+	if key != weak_key or weak_nrm.angle_to(my_flat - Vector3(info.pos.x, 0, info.pos.z)) > _weak_rand(info) * 0.9:
+		weak_key = key  # neuer Baum, oder man ist herumgelaufen und der Punkt säße hinten
 		_place_weak(info)
 	_scale_weak()
 	if stuck:  # v33: Axt steckt fest, nur ein frischer Klick reisst sie raus (zaehlt als kritischer Treffer)
@@ -1013,7 +1038,7 @@ func _local_chop(delta: float) -> void:
 		if key.begins_with("z") and not main.wz2.hat("spitz"):  # Update 86: die Axt prallt am Steinbaum ab
 			main.wz2.klonk(hit.position)
 			return
-		var crit: bool = hit.position.distance_to(weak_pos) < (0.45 if key.begins_with("t") else 0.8) * (2.2 if main.has_buff("joint") else 1.0)
+		var crit: bool = _weak_ab(hit.position) < (0.45 if key.begins_with("t") else 0.8) * (2.2 if main.has_buff("joint") else 1.0)
 		# v33: Klick genau im Takt (kurz nachdem die Axt wieder bereit ist) = perfekter Schlag
 		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and (key.begins_with("t") or key.begins_with("f"))
 		perfect_n = perfect_n + 1 if perfect else 0
@@ -1035,6 +1060,18 @@ func _local_chop(delta: float) -> void:
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
 		_place_weak(info)
+
+
+## So weit herum (Winkel von "genau vor dir" aus) sieht man den Stamm vom Spieler aus, dahinter ist seine Rückseite
+func _weak_rand(info: Dictionary) -> float:
+	var d := Vector2(global_position.x - info.pos.x, global_position.z - info.pos.z).length()
+	return acos(clampf(info.r / maxf(d, 0.1), 0.0, 0.95))
+
+
+## Abstand zum Kombo-Punkt: vom Treffer oder vom Blickstrahl (der Stamm ist oben dünner und hat Wurzeln, der Körper nicht)
+func _weak_ab(treffer: Vector3) -> float:
+	var von := cam.global_position
+	return minf(treffer.distance_to(weak_pos), Geometry3D.get_closest_point_to_segment(weak_pos, von, von + (treffer - von) * 1.5).distance_to(weak_pos)) if not mob else treffer.distance_to(weak_pos)
 
 
 func _place_weak(info: Dictionary) -> void:
@@ -1063,7 +1100,9 @@ func _place_weak(info: Dictionary) -> void:
 	var out := global_position - center
 	out.y = 0
 	out = out.normalized() if out.length() > 0.01 else Vector3.BACK
-	out = out.rotated(Vector3.UP, randf_range(-0.6, 0.6))
+	var vorn := out
+	var rand := _weak_rand(info) * 0.6  # nah an einem dicken Stamm sieht man nur ein schmales Stück: der Punkt bleibt darin
+	out = out.rotated(Vector3.UP, clampf(randf_range(-0.6, 0.6), -rand, rand))
 	var big: bool = info.r > 2.0
 	weak_pos = center + out * (info.r * 0.95 + 0.06) + Vector3(0, (randf_range(2.6, 3.8) if big and not key_is_tree(weak_key) else randf_range(0.8, 2.4 if big else minf(1.9, info.h * 0.5))), 0)
 	var nrm := out
@@ -1077,9 +1116,10 @@ func _place_weak(info: Dictionary) -> void:
 			if d.dot(out) > bd:
 				bd = d.dot(out)
 				best = d
-		nrm = best.rotated(Vector3.UP, randf_range(-0.2, 0.2))
+		nrm = vorn.rotated(Vector3.UP, clampf(vorn.signed_angle_to(best, Vector3.UP) + randf_range(-0.2, 0.2), -rand, rand))
 		var y := weak_pos.y - center.y
 		weak_pos = center + nrm * (info.r * (1.0 - 0.22 * clampf(y / maxf(info.h, 1.0), 0.0, 1.0)) + 0.08) + Vector3(0, y, 0)
+	weak_nrm = nrm
 	weak.global_position = weak_pos
 	weak.look_at(weak_pos + nrm, Vector3.UP)
 	weak_base = 2.0 if big else 1.0
@@ -1116,8 +1156,9 @@ func _local_shoot(delta: float) -> void:
 	var w: int = main.weapon_level - 1  # beste gekaufte Waffe
 	if w < 0 or shoot_timer > 0.0 or squash_t > 0.0 or not _playing() or main.build_mode:
 		return
-	if not Input.is_action_pressed("shoot"):
+	if not _gedrueckt("shoot"):
 		return
+	klick.erase("shoot")
 	shoot_timer = float(main.WEAPONS[w].cd)
 	var rng: float = main.WEAPONS[w].range
 	var hit := _aim(rng)

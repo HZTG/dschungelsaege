@@ -494,8 +494,7 @@ func _schaut(i: int, wo: Vector3, reich: float, genau := 0.85) -> bool:
 	var z := _welt(i, wo)
 	if main._flat(lp.global_position).distance_to(main._flat(z)) > reich:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	return (-lp.cam.global_transform.basis.z).dot((z - co).normalized()) > genau
+	return main.interact.blick(z, self) > genau
 
 
 func _schauen() -> void:
@@ -519,8 +518,7 @@ func _schauen() -> void:
 				var pl := moebel_platz(k, int(g.st))
 				var wo: Vector3 = HAUS_POS + pl[0] + Vector3(0, 1.4 if k in ["axtwand", "trophaeen"] else 0.4, 0)
 				if _schaut(i, wo, 3.2, best):
-					var co: Vector3 = lp.cam.global_position
-					best = (-lp.cam.global_transform.basis.z).dot((_welt(i, wo) - co).normalized())
+					best = main.interact.blick(_welt(i, wo), self)
 					ziel = ["moebel", i, k]
 		if not ziel.is_empty():
 			_karte(i, mein)
