@@ -5,6 +5,8 @@ extends Node
 ## - garten.gd    Gärtnerei (Beete, Pflanzen wachsen sichtbar) und Baumhaus (Aussicht, Fernrohr, Hängematte)
 ## - kapistall.gd Kapi-Stall: Kapibara kaufen, füttern, Stall in 4 Stufen ausbauen
 ## - fotos.gd     Foto-Kamera [P] in Ich-Sicht, Motive, Foto-Wand mit echten Bildern
+## Spaß-Ecke: wetterwette.gd, brunnen.gd (Wunschbrunnen mit Walzen), duell.gd (Holzfäller-Duell), flohmarkt.gd (Affen-Flohmarkt),
+## musikanten.gd (einer pro Zone, Liederbuch), messen.gd (Stamm messen, Rekord-Tafel)
 ## Diese Datei verteilt nur: Ziel/Prompt/Benutzen, Boni, Selbsttest, Posen, Check. Gemeinsame Bau-Helfer stehen hier.
 
 var main: Node
@@ -14,18 +16,27 @@ var taverne: Node
 var garten: Node
 var kapistall: Node
 var fotos: Node
+var wetterwette: Node
+var brunnen: Node
+var duell: Node
+var flohmarkt: Node
+var musikanten: Node
+var messen: Node
 var module: Array = []
 var _mats := {}
 
-const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt"}
-const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi"}
+const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt", "ohrwurm": "Ohrwurm"}
+const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi", "ohrwurm": "radio"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1}
-const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1}
+const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "ohrwurm": 1.05}
+const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen"]
 
 
 func _ready() -> void:
 	for d in [["museum", "res://museum.gd", "Museum"], ["taverne", "res://taverne.gd", "Taverne"], ["garten", "res://garten.gd", "Garten"],
-			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"]]:
+			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"],
+			["wetterwette", "res://wetterwette.gd", "WetterWette"], ["brunnen", "res://brunnen.gd", "Wunschbrunnen"], ["duell", "res://duell.gd", "Duell"],
+			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"]]:
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -336,10 +347,103 @@ func _process(_delta: float) -> void:
 	var fp: Dictionary = main.prog.get("fk_platz", {})
 	for m in module:
 		var n: Node3D = m.get("node")
-		var f: Array = fp.get(str(m.name), [])
+		var f: Array = fp.get(str(n.name), []) if n else []  # wie in platz(): der Name des Ortes, nicht des Moduls
 		if n and f.size() == 4 and (absf(n.position.x - float(f[0])) > 0.01 or absf(n.position.z - float(f[1])) > 0.01):
 			n.position = Vector3(float(f[0]), 0, float(f[1]))
 			n.rotation.y = float(f[2])
+
+
+# ---------------------------------------------------------------- Spaß-Ecke: gemeinsame Helfer
+
+var _alter := {}                # Modul -> Sekunden im Spiel
+
+
+## Frisch gebaut: unter dem Boden warten, bis der Platz feststeht
+func verstecken(m: Node) -> void:
+	m.node.position.y = -60.0
+	m.node.visible = false
+
+
+## Jeden Frame: Platz suchen (Host, einmal, nach t Sekunden, wenn das ganze Camp steht) und dann zeigen
+func setzen(m: Node, t: float) -> void:
+	var n: Node3D = m.node
+	if n.visible:
+		return
+	_alter[m] = float(_alter.get(m, 0.0)) + get_process_delta_time()
+	var da: bool = main.prog.get("fk_platz", {}).get(n.name, []).size() == 4
+	if multiplayer.is_server():
+		if not da and float(_alter[m]) < t or main.prog.is_empty():
+			return
+		platz(n, m.PLATZ, m.RINGE, true)
+		n.visible = true
+	elif da:
+		n.visible = true  # die Lage setzt _process
+
+
+func steht_bei(peer: int, n: Node3D, r: float) -> bool:
+	var p = main._player(peer)
+	return p != null and n != null and main._flat(p.global_position).distance_to(main._flat(n.global_position)) < r
+
+
+func ich() -> String:
+	return main._pname(main._my_id())
+
+
+## Tages-Zähler je Spieler (nach Namen, echter Kalendertag): main.prog.tag_limit {tag, n: {"Name|was": Zahl}}
+func heute_n(peer: int, was: String) -> int:
+	var d: Dictionary = main.prog.get("tag_limit", {})
+	return int(d.get("n", {}).get("%s|%s" % [main._pname(peer), was], 0)) if str(d.get("tag", "")) == heute() else 0
+
+
+func heute_frei(peer: int, was: String, hoechstens: int) -> bool:
+	return heute_n(peer, was) < hoechstens
+
+
+func heute_plus(peer: int, was: String) -> void:
+	var d: Dictionary = main.prog.get("tag_limit", {})
+	var n: Dictionary = d.get("n", {}).duplicate() if str(d.get("tag", "")) == heute() else {}
+	n["%s|%s" % [main._pname(peer), was]] = heute_n(peer, was) + 1
+	main.prog["tag_limit"] = {"tag": heute(), "n": n}
+
+
+func bild(parent: Node, icon: String, px: int) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = main.icon_tex(icon)
+	t.custom_minimum_size = Vector2(px, px)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	parent.add_child(t)
+	return t
+
+
+## Großes Fenster neben dem Ding: die Kamera dreht sich so, dass es links davon stehen bleibt (wie bei den Stationen)
+func oeffnen(m: Node, wo := Vector3.INF) -> void:
+	var k := "fk_" + str(m.name)
+	main.station_pos[k] = wo if wo != Vector3.INF else m.node.global_position
+	main.open_overlay(k)
+	main.station_pos.erase(k)  # nur für den Kamera-Schwenk, sonst wäre es eine echte Station
+
+
+func fill(kind: String) -> void:
+	var m := get_node_or_null(kind.trim_prefix("fk_"))
+	if m:
+		m.fill()
+
+
+## Kontrollbild mit offenem Fenster (auch bei --nohud)
+func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
+	oeffnen(m, wo)
+	main.overlay_layer.visible = true
+	main.overlay.visible = true
+	await get_tree().create_timer(0.9).timeout
+
+
+## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
+func posen_spass(namen: PackedStringArray) -> void:
+	for s in namen:
+		if s in SPASS:
+			get(s).posen()
 
 
 func preis(f: float) -> float:
