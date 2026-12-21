@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 128  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 129  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -2961,30 +2961,50 @@ func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0) -> void:
 # ---------------------------------------------------------------- Effekte
 
 ## Holzsplitter fliegen
+## Update 129 (Lag): Splitter-Emitter kommen aus einem kleinen Vorrat und werden wiederverwendet,
+## Mesh und Material pro Farbe gibt es nur einmal (vorher bei jedem Schlag alles neu, die Fabrik ruft das dauernd)
+var chips_pool: Array = []
+var chips_i := 0
+var chips_mats := {}
+var chips_mesh: BoxMesh
+const CHIPS_N := 14
+
 func chips(pos: Vector3, c: Color, amount := 10) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	var p := CPUParticles3D.new()
-	p.one_shot = true
-	p.amount = amount
-	p.lifetime = 0.7
-	p.explosiveness = 0.95
-	var m := BoxMesh.new()
-	m.size = Vector3(0.12, 0.06, 0.18)
-	p.mesh = m
-	var mat := _mat(c.lightened(0.15))
-	p.material_override = mat
-	p.direction = Vector3(0, 1, 0)
-	p.spread = 70.0
-	p.initial_velocity_min = 3.0
-	p.initial_velocity_max = 6.0
-	p.gravity = Vector3(0, -14, 0)
-	p.angular_velocity_min = -400.0
-	p.angular_velocity_max = 400.0
-	add_child(p)
+	if chips_mesh == null:
+		chips_mesh = BoxMesh.new()
+		chips_mesh.size = Vector3(0.12, 0.06, 0.18)
+	var key := c.to_html()
+	if not chips_mats.has(key):
+		chips_mats[key] = _mat(c.lightened(0.15))
+	var p: CPUParticles3D
+	if chips_pool.size() < CHIPS_N:
+		p = CPUParticles3D.new()
+		p.one_shot = true
+		p.lifetime = 0.7
+		p.explosiveness = 0.92
+		p.mesh = chips_mesh
+		p.direction = Vector3(0, 1, 0)
+		p.spread = 70.0
+		p.initial_velocity_min = 3.0
+		p.initial_velocity_max = 6.0
+		p.gravity = Vector3(0, -14, 0)
+		p.angular_velocity_min = -400.0
+		p.angular_velocity_max = 400.0
+		p.set_meta("perf", true)
+		add_child(p)
+		chips_pool.append(p)
+	else:
+		p = chips_pool[chips_i % CHIPS_N]
+		chips_i += 1
+		if not is_instance_valid(p):
+			chips_pool.erase(p)
+			return
+	p.amount = clampi(amount, 1, 40)
+	p.material_override = chips_mats[key]
 	p.global_position = pos
-	p.emitting = true
-	get_tree().create_timer(1.2).timeout.connect(p.queue_free)
+	p.restart()
 
 
 ## Zahl fliegt hoch und verblasst
@@ -5019,8 +5039,20 @@ func _process(delta: float) -> void:
 	_animate_ship(delta)
 	if in_game and not is_night() and local_player and randf() < delta / 9.0:  # Voegel zwitschern
 		play_sfx("bird", local_player.global_position + Vector3(randf_range(-25, 25), 8, randf_range(-25, 25)), -6.0, randf_range(0.8, 1.3))
-	for m in monkeys:
-		_animate_monkey(m, delta)
+	var acam := get_viewport().get_camera_3d()
+	affen_bild += 1
+	for m in monkeys:  # Update 129: weit weg nicht animieren, mittel nur jedes 3. Bild (75 Affen kosteten jedes Bild fast 1 ms)
+		var ad: float = acam.global_position.distance_to(m.vis.global_position) if acam and is_instance_valid(m.vis) and m.vis.is_inside_tree() else 0.0
+		if ad > 45.0:
+			continue
+		if ad > 25.0:
+			m["adt"] = float(m.get("adt", 0.0)) + delta
+			if (affen_bild + m.vis.get_instance_id()) % 3 != 0:
+				continue
+			_animate_monkey(m, m.adt)
+			m.adt = 0.0
+		else:
+			_animate_monkey(m, delta)
 	_ents_anim(delta)
 	_koenig_anim(delta)
 	_band_anim(delta)
@@ -5101,14 +5133,20 @@ func _update_hud() -> void:
 	aim_label.text = (aim_text.replace("[E]", "[Benutzen]") if mobile else aim_text) if not build_mode else ""
 	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
 	_toasts_tick()
-	prompt_label.add_theme_font_size_override("font_size", 19 if build_mode else 26)
+	var fgr := 19 if build_mode else 26
+	if prompt_label.get_theme_font_size("font_size") != fgr:  # Update 129: nur bei Änderung (löst sonst jedes Bild eine Neuberechnung aus)
+		prompt_label.add_theme_font_size_override("font_size", fgr)
 	_build_bar_tick()
+	ziel_takt -= get_process_delta_time()
 	if build_mode:
 		prompt_label.text = build_hint()
-	else:
-		prompt_label.text = _interact_prompt() if overlay_kind == "" else ""
+	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
+		ziel_takt = ZIEL_TAKT
+		var neu: String = _interact_prompt() if overlay_kind == "" else ""
 		if umzug and overlay_kind == "":
-			prompt_label.text = umzug.prompt(prompt_label.text)
+			neu = umzug.prompt(neu)
+		if neu != prompt_label.text:
+			prompt_label.text = neu
 
 
 func _update_goal() -> void:
@@ -5575,8 +5613,18 @@ func _interact_target() -> Array:
 	return it
 
 
+const ZIEL_TAKT := 0.08
+var affen_bild := 0
+var ziel_takt := 0.0
+var ziel_jetzt: Array = []     # was die Anzeige gerade zeigt; [E] nimmt genau das
+var ziel_zeit := -1.0
+var ziel_ort := Vector3.ZERO
+
 func _interact_prompt() -> String:
 	var t := _interact_target()
+	ziel_jetzt = t
+	ziel_zeit = Time.get_ticks_msec() / 1000.0
+	ziel_ort = local_player.global_position if local_player else Vector3.ZERO
 	if t.is_empty():
 		return ""
 	match t[0]:
@@ -5747,6 +5795,8 @@ func _interact_prompt() -> String:
 
 func _interact() -> void:
 	var t := _interact_target()
+	if not ziel_jetzt.is_empty() and Time.get_ticks_msec() / 1000.0 - ziel_zeit < 0.2 and ziel_jetzt != t and local_player and local_player.global_position.distance_to(ziel_ort) < 0.4:
+		t = ziel_jetzt  # Update 129: [E] nimmt, was angezeigt wurde, nicht was im selben Moment knapp anders gewinnt
 	if t.is_empty():
 		return
 	match t[0]:
@@ -8782,7 +8832,8 @@ func _animate_fab(delta: float) -> void:
 				var f := fmod(t * 0.5 + k / float(b[2].size()), 1.0)
 				it.position = b[0].lerp(b[1], f)
 				it.rotation.y = atan2(b[1].x - b[0].x, b[1].z - b[0].z)
-				if it is MeshInstance3D:
+				if it is MeshInstance3D and not it.has_meta("farbe"):  # Update 129: Material nur einmal, nicht jedes Bild neu
+					it.set_meta("farbe", true)
 					it.material_override = _mat(cols[bi])
 
 
@@ -9620,7 +9671,7 @@ func _apply_settings() -> void:
 	var q: int = clampi(int(cfg.quality), 0, 3)
 	if sun:
 		sun.shadow_enabled = q > 0
-		sun.directional_shadow_max_distance = [0.0, 40.0, 60.0, 110.0][q]
+		sun.directional_shadow_max_distance = [0.0, 40.0, 45.0, 90.0][q]
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
 		env_res.glow_enabled = q > 0
@@ -21499,6 +21550,7 @@ func _spawn_rainbow() -> void:
 		tm.rings = 96
 		tm.ring_segments = 6
 		var mi := MeshInstance3D.new()
+		mi.set_meta("eigen", true)  # Update 129: blendet ein/aus, Material nicht teilen
 		mi.mesh = tm
 		mi.rotation.x = PI / 2  # Ring steht aufrecht, die untere Haelfte steckt im Boden
 		var m := StandardMaterial3D.new()
@@ -23237,9 +23289,13 @@ func _sweep_knoepfe(n: Node) -> Array:
 ## Update 110 (Adrian: "das Spiel laggt extrem"): jedes kleine Modell bekommt eine Sichtweite (weit weg = nicht zeichnen),
 ## winziger Kleinkram wirft keinen Schatten mehr. Läuft alle 20 s über neue Teile, schon bearbeitete werden übersprungen.
 const PERF_KLEIN := 6.0     # bis zu dieser Größe (m) gilt ein Modell als klein
-const PERF_WINZIG := 1.2    # darunter: kein Schatten
+const PERF_MITTEL := 3.0    # Update 129: darunter kein Schatten (vorher 1,2 m: 34 % aller Zeichen-Aufrufe waren Schatten)
+const PERF_WINZIG := 1.2
 const PERF_SICHT := 150.0   # kleine Modelle verschwinden ab hier (Nebel deckt das)
-const PERF_SICHT_WINZIG := 70.0
+const PERF_SICHT_MITTEL := 70.0
+const PERF_SICHT_WINZIG := 35.0
+var perf_mats := {}         # Update 129: gleiche Materialien und Kisten-Formen nur einmal (vorher ~740 Materialien)
+
 
 func perf_tune() -> void:
 	if not in_game and players_node == null:
@@ -23257,13 +23313,46 @@ func perf_tune() -> void:
 				mi.set_meta("perf", true)
 				if mi.mesh and mi.visibility_range_end <= 0.0:
 					var a := mi.get_aabb()
-					var gr := maxf(a.size.x * absf(mi.global_transform.basis.get_scale().x), maxf(a.size.y * absf(mi.global_transform.basis.get_scale().y), a.size.z * absf(mi.global_transform.basis.get_scale().z)))
+					var sk: Vector3 = mi.global_transform.basis.get_scale().abs()
+					var gr := maxf(a.size.x * sk.x, maxf(a.size.y * sk.y, a.size.z * sk.z))
 					if gr < PERF_KLEIN:
-						mi.visibility_range_end = PERF_SICHT if gr >= PERF_WINZIG else PERF_SICHT_WINZIG
+						mi.visibility_range_end = PERF_SICHT_WINZIG if gr < PERF_WINZIG else (PERF_SICHT_MITTEL if gr < PERF_MITTEL else PERF_SICHT)
 						mi.visibility_range_end_margin = 8.0
-						if gr < PERF_WINZIG:
+						if gr < PERF_MITTEL:
 							mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				_perf_teilen(mi)
+			elif x is OmniLight3D or x is SpotLight3D:
+				var li := x as Light3D
+				li.set_meta("perf", true)
+				if not li.distance_fade_enabled:  # Deko-Lichter weit weg ausblenden (156 Lichter gleichzeitig)
+					li.distance_fade_enabled = true
+					li.distance_fade_begin = 30.0
+					li.distance_fade_length = 10.0
+					li.distance_fade_shadow = 20.0
 			st.append_array(x.get_children())
+
+
+## Material und Kisten-Form mit Zwillingen teilen. Nur wenn sonst niemand darauf zeigt (kein Skript hält es fest,
+## um es später zu ändern): dann ist ein geteiltes genauso gut und Godot kann gleiche Dinge zusammen zeichnen.
+func _perf_teilen(mi: MeshInstance3D) -> void:
+	if mi.has_meta("eigen"):
+		return
+	var mo := mi.material_override
+	if mo is StandardMaterial3D and mo.get_reference_count() <= 2 and mo.resource_path == "":
+		var key := _perf_schluessel(mo)
+		if perf_mats.has(key):
+			mi.material_override = perf_mats[key]
+		else:
+			perf_mats[key] = mo
+
+
+func _perf_schluessel(m: StandardMaterial3D) -> String:
+	var t := PackedStringArray()
+	for pr in m.get_property_list():
+		if pr.usage & PROPERTY_USAGE_STORAGE and pr.name != "resource_name":
+			var v = m.get(pr.name)
+			t.append(str(v.get_instance_id()) if v is Object else str(v))
+	return "|".join(t)
 
 
 ## Update 112: Fadenkreuz zuerst. Der Strahl aus der Kamera trifft ein Ding; das Modul, dem das Ding gehört

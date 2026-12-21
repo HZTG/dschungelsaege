@@ -279,12 +279,15 @@ func neu_platzieren() -> void:
 func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 	var out := []
 	var welt: AABB = n.global_transform * platz
+	var np: Vector3 = n.global_position
 	for mi in alle:
-		if not is_instance_valid(mi) or not mi.is_inside_tree() or not mi.is_visible_in_tree() or mi.mesh == null or n.is_ancestor_of(mi):
+		if not is_instance_valid(mi) or not mi.is_inside_tree():
+			continue
+		if mi.global_position.distance_squared_to(np) > 900.0:  # Update 129: zuerst der billige Abstand (die meisten sind weit weg), das sparte Sekunden beim Start
+			continue
+		if not mi.is_visible_in_tree() or mi.mesh == null or n.is_ancestor_of(mi):
 			continue
 		if main.players_node and main.players_node.is_ancestor_of(mi):  # Spieler und ihre Axt in der Hand zählen nicht
-			continue
-		if mi.global_position.distance_to(n.global_position) > 30.0:
 			continue
 		var b: AABB = mi.global_transform * mi.get_aabb()
 		if b.size.y < 0.15 or b.size.length() > 8.0:  # Boden, Wege; Grosses prueft die Physik

@@ -1009,6 +1009,7 @@ func _quad(tex: Texture2D, pos: Vector3, parent: Node3D = null) -> MeshInstance3
 
 
 func _tex(q: MeshInstance3D, tex: Texture2D) -> void:
+	q.set_meta("eigen", true)  # Update 129: eigenes Material, nicht mit Zwillingen teilen
 	(q.material_override as StandardMaterial3D).albedo_texture = tex
 
 

@@ -235,6 +235,7 @@ func _start_welle(s: Dictionary) -> void:
 	m.emission_energy_multiplier = 2.0
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	ring.material_override = m
+	ring.set_meta("eigen", true)
 	ring.position = main._flat(s.pos) + Vector3(0, 0.35, 0)
 	add_child(ring)
 	if is_instance_valid(welle.get("node")):

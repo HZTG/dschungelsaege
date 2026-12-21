@@ -548,8 +548,12 @@ func _blick_namen(delta: float) -> void:
 	for l in get_tree().get_nodes_in_group("wname"):
 		var lb := l as Label3D
 		if lb:
+			if lb.modulate.a == 0.0 and lb.outline_modulate.a == 0.0 and not namen_an.has(lb):
+				continue  # Update 129: unsichtbar und bleibt es, nichts zu tun (spart die meiste Zeit)
 			# eigener Alpha-Wert, weil andere Skripte die Farbe (samt Alpha) neu setzen; hud2 laeuft zuletzt
 			var a := lerpf(float(lb.get_meta("na", 0.0)), 1.0 if namen_an.has(lb) else 0.0, k)
+			if a < 0.004 and not namen_an.has(lb):
+				a = 0.0
 			lb.set_meta("na", a)
 			lb.modulate.a = a
 			lb.outline_modulate.a = a
