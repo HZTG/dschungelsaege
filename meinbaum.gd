@@ -240,6 +240,8 @@ func _platz() -> void:
 				n.rotation.y = atan2(-zu.x, -zu.z) if zu.length() > 1.0 else 0.0
 				var s: float = main.stationen._treffer(n, alle, PLATZ).size() * 1000.0 + p.distance_to(c) + zu.length() * 0.3
 				var meins: AABB = n.global_transform * PLATZ
+				if main._tree_near(p, 4.6):  # Update 109: nicht in einen Waldbaum (--u109check)
+					s += 1000.0
 				for bx in belegt:
 					if meins.intersects(bx):
 						s += 1000.0

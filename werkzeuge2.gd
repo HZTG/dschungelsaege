@@ -172,7 +172,7 @@ func wand_pos() -> Vector3:
 		return Vector3.INF
 	var sp: Vector3 = main._flat(main.station_pos["schmiede"])
 	var zum: Vector3 = (main._flat(main.SPAWN) - sp).normalized()
-	return sp + zum.rotated(Vector3.UP, PI / 2) * 5.8 + zum * 1.5
+	return sp + zum.rotated(Vector3.UP, -PI / 2) * 5.8 + zum * 1.5  # Update 109: Südseite, vorher stand sie mitten vor dem Westtor
 
 
 func _wand_platz() -> void:

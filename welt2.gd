@@ -392,8 +392,18 @@ func _teich() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 66
 	var gruen := Color(0.3, 0.6, 0.25)
+	var pads: Array = []
 	for i in 7:
 		var q := tp + Vector3(rng.randf_range(-2.4, 2.4), 0.13, rng.randf_range(-2.6, 0.9))
+		for versuch in 12:  # Update 109: Seerosen nicht übereinander (gleiche Höhe = Flimmern)
+			var frei := true
+			for o in pads:
+				if Vector2(q.x - o.x, q.z - o.z).length() < 0.95:
+					frei = false
+			if frei:
+				break
+			q = tp + Vector3(rng.randf_range(-2.4, 2.4), 0.13, rng.randf_range(-2.6, 0.9))
+		pads.append(q)
 		var pad: MeshInstance3D = main._mesh(main._cyl(0.32, 0.32, 0.02, 10), q, gruen.lerp(Color(0.45, 0.7, 0.3), rng.randf()), main)
 		pad.rotation.y = rng.randf() * TAU
 		if i % 2 == 0:
@@ -405,5 +415,6 @@ func _teich() -> void:
 			var h := rng.randf_range(0.9, 1.6)
 			var st: MeshInstance3D = main._mesh(main._cyl(0.02, 0.03, h, 4), q + Vector3(rng.randf_range(-0.25, 0.25), h * 0.5, rng.randf_range(-0.25, 0.25)), Color(0.42, 0.55, 0.22), main)
 			st.rotation.z = rng.randf_range(-0.15, 0.15)
+			st.set_meta("darf_rein", true)  # Update 109: Schilf steht im Teich (--u109check)
 			if j == 0:
-				main._mesh(main._cyl(0.05, 0.05, 0.25, 6), st.position + Vector3(0, h * 0.5, 0), Color(0.45, 0.28, 0.15), main)
+				main._mesh(main._cyl(0.05, 0.05, 0.25, 6), st.position + Vector3(0, h * 0.5, 0), Color(0.45, 0.28, 0.15), main).set_meta("darf_rein", true)
