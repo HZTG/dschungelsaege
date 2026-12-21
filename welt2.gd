@@ -46,7 +46,7 @@ func licht(day: float) -> void:
 		e.fog_light_color = e.fog_light_color.lerp(Color(0.82, 0.86, 0.88), 0.7 * day + 0.2)
 		main.sun.light_energy *= 0.7
 	else:
-		e.fog_density = move_toward(e.fog_density, 0.0042 + 0.002 * deep, get_process_delta_time() * 0.01)
+		e.fog_density = move_toward(e.fog_density, 0.0042 + 0.002 * deep + (main.zonen.nebel if main.zonen else 0.0), get_process_delta_time() * 0.01)  # Update 127
 	if main.world_event == "finsternis":
 		var k := finster_k()
 		main.sun.light_energy *= 1.0 - 0.9 * k
