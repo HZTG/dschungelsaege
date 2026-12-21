@@ -3646,6 +3646,10 @@ func _build_plants() -> void:
 			var sm := m.surface_get_material(si) as StandardMaterial3D
 			if sm and sm.resource_name.begins_with("Tint"):
 				sm.vertex_color_use_as_albedo = true
+			if sm and m == plant_defs[0][0]:  # Büsche haben keine Kollision: steht die Kamera drin, sieht man durch
+				sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+				sm.distance_fade_min_distance = 1.0
+				sm.distance_fade_max_distance = 2.6
 	plants_root = Node3D.new()
 	add_child(plants_root)
 
