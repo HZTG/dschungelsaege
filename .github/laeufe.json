@@ -1,0 +1,1 @@
+[{"name":"stellplatz","bild":false,"minuten":10,"args":"--host --port=7000 --shot --u109check --wait=1"},{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"},{"name":"bild","bild":true,"minuten":20,"args":"--host --shot --lowq --nohud --neu118 --wait=20"}]
