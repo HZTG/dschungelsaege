@@ -42,6 +42,7 @@ func _ort() -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tafeln[KEYS[i]] = l
 		schild(NAMEN[KEYS[i]].replace(" ", "\n"), Vector3(x, 0.86, 1.10), 14)
+	laterne(Vector3(0, 3.5, 0.3), 8.0)
 	statue = teil("RuhmStatue", Vector3(0, 1.05, -0.55))
 	st_name = schild("", Vector3(0, 0.72, -1.365), 22, Color(1, 0.9, 0.62))
 	fk.kollision(node, [[Vector3(8.4, 0.32, 5.2), Vector3(0, 0.16, 0)], [Vector3(3.0, 0.16, 0.5), Vector3(0, 0.08, -2.72)], [Vector3(7.8, 3.6, 0.36), Vector3(0, 2.0, 2.2)], [Vector3(0.36, 3.6, 1.8), Vector3(-3.8, 2.0, 1.3)], [Vector3(0.36, 3.6, 1.8), Vector3(3.8, 2.0, 1.3)],
@@ -226,9 +227,10 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	pose("ruhmeshalle", Vector3(0, 0.5, -11.0), Vector3(0, 2.6, 0), 0.05, func():
+	pose("ruhmeshalle", Vector3(0, 0.5, -9.0), Vector3(0, 2.6, 0), 0.05, func():
+		main.day_time = 0.4
 		main.prog["rek"] = {"combo": [37, "Timo"], "domino": [9, "Lena"], "verkauf": [12800.0, "Timo"]}
 		main.stats = {"Timo": {"holz": 4210, "baeume": 812, "gross": 21.4}, "Lena": {"holz": 2100, "baeume": 933, "gross": 18.0}}
 		main.prog["ruhm"] = {"domino": {"v": 9, "von": "Lena", "vor": [[7, "Timo"], [4, "Tom"]]}})
-	pose("ruhm_innen", Vector3(1.4, 0.8, -2.3), Vector3(0.9, 1.8, 1.6), 0.0)
+	pose("ruhm_innen", Vector3(1.4, 0.8, -2.3), Vector3(0.9, 1.8, 1.6), 0.0, func(): main.day_time = 0.95)
 	main.shot_posen.append(["ruhm_fenster", func(): auf()])

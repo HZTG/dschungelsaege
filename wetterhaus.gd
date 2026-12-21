@@ -46,8 +46,8 @@ func _ort() -> void:
 	for i in 4:
 		var x := 1.9 + (3 - i) * 0.667  # von vorn gesehen links = +x
 		tafeln.append(teil("TafelSonne", Vector3(x, 1.62, -0.2)))
-		schild(FELDER[i], Vector3(x, 2.08, -0.16), 19)
-		var l := schild("", Vector3(x, 1.06, -0.16), 17)
+		schild(FELDER[i], Vector3(x, 2.08, -0.16), 25)
+		var l := schild("", Vector3(x, 1.06, -0.16), 21)
 		l.width = 145
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		texte.append(l)
@@ -128,15 +128,20 @@ func _host(delta: float) -> void:
 		main.sync_prog.rpc(main.prog)
 
 
+func min_text(n: int) -> String:
+	return "1 Minute" if n == 1 else "%d Minuten" % n
+
+
 func kurz() -> String:  # für die Zeitung
 	var w := wechsel_in()
 	if regen_in(0.0):
-		return "Es regnet. In etwa %d Minuten wird es trocken." % minuten(w) if w > 0.0 else "Es regnet."
-	return "Trocken. Der nächste Regen kommt in etwa %d Minuten." % minuten(w) if w > 0.0 else "Trocken, und es bleibt so."
+		return "Es regnet. In etwa %s wird es trocken." % min_text(minuten(w)) if w > 0.0 else "Es regnet."
+	return "Trocken. Der nächste Regen kommt in etwa %s." % min_text(minuten(w)) if w > 0.0 else "Trocken, und es bleibt so."
 
 
 func ereignis_name() -> String:
-	return str(main.EVENTS.get(str(main.prog.get("wetter", {}).get("k", "")), {}).get("name", ""))
+	var s := str(main.EVENTS.get(str(main.prog.get("wetter", {}).get("k", "")), {}).get("name", ""))
+	return "-".join(Array(s.split("-")).map(func(x: String) -> String: return x.capitalize()))  # AFFEN-PARTY -> Affen-Party
 
 
 # ---------------------------------------------------------------- Bewegung
@@ -169,7 +174,7 @@ func _tafel() -> void:
 	_feld(1, "TafelSonne" if r else "TafelRegen", ("Trocken" if r else "Regen") + ("\nin %d Min" % minuten(w) if w > 0.0 else "\nlange nicht"))
 	_feld(2, "TafelRegen" if mr > 0.5 else ("TafelWolke" if mr > 0.0 else "TafelSonne"), "Schauer" if mr > 0.0 else "Trocken")
 	var bis := ereignis_in()
-	_feld(3, "TafelEreignis", "läuft gerade!" if main.world_event != "" else ereignis_name().capitalize() + ("\nin %d Min" % maxi(1, int(ceil(bis / 60.0))) if bis > 0.0 else "\ngleich!"))
+	_feld(3, "TafelEreignis", "läuft gerade!" if main.world_event != "" else ereignis_name() + ("\nin %d Min" % maxi(1, int(ceil(bis / 60.0))) if bis > 0.0 else "\ngleich!"))
 
 
 func _feld(i: int, mesh: String, text: String) -> void:
@@ -194,7 +199,7 @@ func _nah(delta: float) -> void:
 	dreh.rotation.y = lerp_angle(dreh.rotation.y, 0.42 if nass else -0.42, minf(1.0, delta * 1.5)) + sin(t() * 1.4) * 0.0008
 	zeiger.rotation.z = lerp_angle(zeiger.rotation.z, 1.5 if nass else (0.1 if morgen_regen() > 0.0 else -1.5), minf(1.0, delta)) + sin(t() * 7.0) * 0.0006 * wind
 	if _ziel():
-		fk.karte(welt(Vector3(1.2, 2.9, -0.5)), icon, "[b]Wetterstation[/b]\n%s\nNächstes Ereignis: [b]%s[/b]" % [kurz(), ereignis_name().capitalize()])
+		fk.karte(welt(Vector3(1.2, 2.9, -0.5)), icon, "[b]Wetterstation[/b]\n%s\nNächstes Ereignis: [b]%s[/b]" % [kurz(), ereignis_name()])
 
 
 func _ziel() -> bool:
@@ -221,10 +226,10 @@ func fuellen() -> void:
 	var r := regen_in(0.0)
 	var w := wechsel_in()
 	g.kachel(ra, "st_teich" if r else "t_gold", Color(0.5, 0.75, 1.0) if r else Color(1.0, 0.8, 0.35), "Jetzt: %s" % ("Regen" if r else "trocken"), kurz(), [])
-	g.kachel(ra, "pc_beet", Color(0.6, 0.85, 0.5), "Regenzeit" if kl.regenzeit() else "Trockenzeit", ("Bäume wachsen schneller nach. Nasses Holz bringt unterwegs 15 % weniger: ab in den Holzhof!" if kl.regenzeit() else "Holz ist leicht: 2 Stämme mehr im Rucksack und 10 % mehr Geld.") + "\nNoch %d Spieltag(e)." % kl.rest_tage(), [])
+	g.kachel(ra, "pc_beet", Color(0.6, 0.85, 0.5), "Regenzeit" if kl.regenzeit() else "Trockenzeit", ("Bäume wachsen schneller nach. Nasses Holz bringt unterwegs 15 % weniger: ab in den Holzhof!" if kl.regenzeit() else "Holz ist leicht: 2 Stämme mehr im Rucksack und 10 % mehr Geld.") + ("\nNoch 1 Spieltag." if int(kl.rest_tage()) == 1 else "\nNoch %d Spieltage." % kl.rest_tage()), [])
 	var bis := ereignis_in()
 	var k := str(main.prog.get("wetter", {}).get("k", ""))
-	g.kachel(ra, "rune_blitz", Color(1.0, 0.6, 0.4), "Nächstes: %s" % ereignis_name().capitalize(), ("In etwa %d Minuten.\n" % maxi(1, int(ceil(bis / 60.0))) if bis > 0.0 else "Gleich!\n") + str(TIPP.get(k, "")), [])
+	g.kachel(ra, "rune_blitz", Color(1.0, 0.6, 0.4), "Nächstes: %s" % ereignis_name(), ("In etwa %s.\n" % min_text(maxi(1, int(ceil(bis / 60.0)))) if bis > 0.0 else "Gleich!\n") + str(TIPP.get(k, "")), [])
 	g.kachel(ra, "tier_pfau", Color(0.8, 0.8, 0.9), "Wind", "Böen kommen alle 1 bis 2 Minuten: Bäume fallen dann schneller und das Windrad gibt +25 %.\nDie Glocke läutet kurz vor jedem Ereignis.", [])
 
 
@@ -258,8 +263,3 @@ func selbsttest() -> Array:
 func posen() -> void:
 	pose("wetterstation", Vector3(1.0, 0.5, -6.8), Vector3(1.0, 1.7, 0), 0.03)
 	main.shot_posen.append(["wetter_fenster", func(): auf()])
-	main.shot_posen.append(["wetter_regen", func():
-		main.open_overlay("")
-		main.prog["klima"] = {"tage": 2}
-		main.day_time = 0.35
-		main._pose(welt(Vector3(0, 0.5, -4.2)), welt(Vector3(0, 1.4, 0)), 0.0)])

@@ -50,13 +50,22 @@ func _ort() -> void:
 	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	sm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	sm.albedo_color = Color(1.0, 0.86, 0.5, 0.2)
+	sm.albedo_color = Color(1.0, 0.78, 0.36, 0.3)
 	sm.disable_fog = true
+	var vl := Gradient.new()  # hell an der Lampe, weich auslaufend (v 0 = Ende des Strahls, 0.5 = Lampe)
+	vl.offsets = PackedFloat32Array([0.0, 0.2, 0.5])
+	vl.colors = PackedColorArray([Color(1, 1, 1, 0.12), Color(1, 1, 1, 0.45), Color(1, 1, 1, 1)])
+	var gt := GradientTexture2D.new()
+	gt.gradient = vl
+	gt.width = 4
+	gt.height = 64
+	gt.fill_to = Vector2(0, 1)
+	sm.albedo_texture = gt
 	var cm := CylinderMesh.new()
 	cm.top_radius = 1.0
 	cm.bottom_radius = 0.25
 	cm.height = 1.0
-	cm.radial_segments = 8
+	cm.radial_segments = 20
 	cm.rings = 0
 	cm.cap_top = false
 	cm.cap_bottom = false
@@ -233,4 +242,9 @@ func posen() -> void:
 		weg = 1.0
 		var c: Vector3 = main._flat(main.CENTER)
 		var r: Vector3 = (main._flat(node.global_position) - c).normalized()
-		main._pose(c + r * 120.0 + Vector3(0, 0.5, 0), c, 0.18)])
+		var p := c + r * 120.0
+		for i in 60:  # Stelle ohne Baum vor der Nase
+			p = c + r.rotated(Vector3.UP, i * 0.1) * 120.0
+			if not main._tree_near(p, 5.0) and not main._tree_near(p.lerp(c, 0.07), 5.0):
+				break
+		main._pose(p + Vector3(0, 0.5, 0), c, 0.3)])

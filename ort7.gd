@@ -23,6 +23,7 @@ var war_zu := false
 var saison := 0
 var ruf := 0.0
 var figur: Dictionary = {}
+var laterne_n: Node3D       # warmes Hänge-Licht, nur nachts
 
 
 func offen() -> bool:
@@ -81,6 +82,8 @@ func _process(delta: float) -> void:
 		main.open_overlay("")  # weggegangen
 	if fk.nah(node, NAH):
 		_blase(delta)
+		if laterne_n:
+			laterne_n.visible = main.is_night()
 		_nah(delta)
 
 
@@ -119,6 +122,29 @@ func schild(text: String, pos: Vector3, size := 34, col := Color(0.28, 0.16, 0.0
 	l.visibility_range_end = 70.0
 	l.double_sided = false
 	return l
+
+
+func laterne(pos: Vector3, weit := 6.0) -> void:
+	laterne_n = Node3D.new()
+	laterne_n.position = pos
+	laterne_n.visible = false
+	node.add_child(laterne_n)
+	var b := teil("Laempchen", Vector3.ZERO, 0.0, laterne_n)
+	b.scale = Vector3.ONE * 3.0
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(1, 0.85, 0.5)
+	m.emission_enabled = true
+	m.emission = Color(1, 0.7, 0.3)
+	m.emission_energy_multiplier = 2.0
+	b.material_override = m
+	var l := OmniLight3D.new()
+	l.light_color = Color(1, 0.76, 0.45)
+	l.light_energy = 1.6
+	l.omni_range = weit
+	l.position = Vector3(0, -0.25, 0)
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 30.0
+	laterne_n.add_child(l)
 
 
 func mensch(mesh: String, pos: Vector3, ry := 0.0) -> Dictionary:

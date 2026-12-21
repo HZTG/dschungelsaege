@@ -38,6 +38,7 @@ func _ort() -> void:
 	schild("BADEHAUS", Vector3(0, 2.62, -1.765), 44)
 	vorhang = teil("BadVorhang", Vector3(-2.25, 2.2, -0.92))
 	vorhang.scale.x = 0.3
+	laterne(Vector3(0, 2.5, -0.9))
 	ente = teil("BadEnte", WANNE)
 	for i in 6:
 		seifen.append(teil("HarzSeife", Vector3(1.12 + (i % 3) * 0.26, 0.74 + (i / 3) * 0.1, 1.28)))

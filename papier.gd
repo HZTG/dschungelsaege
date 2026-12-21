@@ -63,6 +63,7 @@ func _ort() -> void:
 	schild("KARTOGRAF", Vector3(-2.35, 2.62, -1.925), 36)
 	for i in 3:
 		stampfer.append(teil("Stampfer", Vector3(1.95 + i * 0.45, 0.66, 0.6)))
+	laterne(Vector3(-0.9, 2.5, -0.2), 7.0)
 	trommel = teil("PapierTrommel", Vector3(-0.1, 1.4, 0.85))
 	rad = teil("MuehlRad", Vector3(3.95, 1.35, 0.5))
 	hebel = teil("Hebel", HEBEL)
@@ -358,7 +359,7 @@ func selbsttest() -> Array:
 
 func posen() -> void:
 	var voll := func(): main.prog["papier"] = {"brei": 25, "blatt": 42, "leim": 0.0, "malt": {"a": "riese", "bis": jetzt() + 1.0}}
-	pose("papiermuehle", Vector3(0, 0.5, -8.6), Vector3(0, 1.7, 0), 0.02, voll)
+	pose("papiermuehle", Vector3(0, 0.5, -7.0), Vector3(0, 1.7, 0), 0.02, voll)
 	pose("papier_maschine", Vector3(1.6, 0.5, -4.6), Vector3(1.4, 1.3, 0.5), -0.05)
 	pose("kartograf", Vector3(-2.6, 0.5, -4.2), Vector3(-2.3, 1.4, 0.4), -0.05)
 	main.shot_posen.append(["kuno_fenster", func(): auf()])

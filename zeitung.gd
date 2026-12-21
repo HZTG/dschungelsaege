@@ -66,6 +66,7 @@ func ausgabe() -> Dictionary:
 func _ort() -> void:
 	teil("ZeitungsHaus")
 	schild("DSCHUNGEL-ZEITUNG", Vector3(0, 3.2, -1.465), 44)
+	laterne(Vector3(0, 2.6, -0.6))
 	platte = teil("PressPlatte", PLATTE)
 	pressrad = teil("PressRad", Vector3(1.35, 2.24, 0.2))
 	bogen = teil("ZeitungBlatt", Vector3(1.35, 0.95, 0.45))
@@ -333,7 +334,7 @@ func fuellen() -> void:
 		absatz("[b]%s[/b]\n%s" % [str(a.art[i][0]).replace("[", "("), str(a.art[i][1]).replace("[", "(")])
 	var s := "[b]Zahlen[/b]\nSeit der letzten Ausgabe: %s Bäume gefällt, %s Stämme geliefert.\n\n[b]Wetter[/b]\n%s" % [main.fmt(float(a.baeume)), main.fmt(float(a.holz)), str(a.wetter)]
 	if str(a.get("ereignis", "")) != "":
-		s += " Danach erwartet: %s." % str(a.ereignis).capitalize()
+		s += " Danach erwartet: %s." % str(a.ereignis)
 	if not a.get("tipps", []).is_empty():
 		s += "\n\n[b]Kunos Tipp[/b]\nAuf der Weltkarte markiert: %s." % ", ".join(a.tipps)
 	absatz(s)
@@ -365,6 +366,7 @@ func selbsttest() -> Array:
 
 func posen() -> void:
 	pose("zeitung", Vector3(0, 0.5, -6.4), Vector3(0, 1.8, 0), 0.03, func():
+		main.open_overlay("")
 		main.prog["zeitung"] = {}
 		ereignis("NEUER REKORD!  Größte Domino-Kette: 9 von Timo")
 		ereignis("Timo hat die Fäller-Aufgabe geschafft: Fälle 25 Bäume!")
