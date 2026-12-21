@@ -7,7 +7,8 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/freunde.glb"  # art/freunde.py
-const BAUM_POS := Vector3(-31, 0, 252)
+const LP := preload("res://lagerplan.gd")
+const BAUM_POS := Vector3(LP.PLAN.GeschenkeBaum[0], 0, LP.PLAN.GeschenkeBaum[1])
 const STUCK_MS := 15000          # so lange nicht bewegt = festgesteckt
 const TABS := ["Emotes & Geschenke", "Handeln", "Zuschauen", "Statistik"]
 const STAT_NAMES := {"baeume": "Bäume gefällt", "holz": "Holz verkauft", "geld": "Geld verdient", "boss": "Boss-Treffer",

@@ -11,12 +11,14 @@ const SAVE_PATH := "user://spielstand.json"
 const AUTOSAVE_SECONDS := 30.0  # Update 70: hoechstens 30 s Fortschritt verlieren
 const DAY_SECONDS := 720.0
 
-const SPAWN := Vector3(0, 1, 268)
-const FIRE_POS := SPAWN + Vector3(0, -1, -6)  # Lagerfeuer im Lager (Fisch grillen)
+const LP := preload("res://lagerplan.gd")  # Update 132: eine Tabelle für alle Plätze im Camp
+const SPAWN := Vector3(0, 1, 279)
+const FIRE_POS := Vector3(0, 0, 270)  # Lagerfeuer im Lager (Fisch grillen)
 const CENTER := Vector3(0, 0, 270)   # Mitte des Camps, die Zonen liegen als Ringe darum
 # Aussenradius der Zonen: Zone z geht von ZR[z-1] bis ZR[z]
 # Update 49: riesige Karte mit 25 Zonen, nach aussen werden die Zonen breiter
-const ZR := [34.0, 72.0, 108.0, 146.0, 186.0, 228.0, 272.0, 318.0, 366.0, 416.0, 468.0, 522.0, 578.0, 636.0, 696.0, 758.0, 822.0, 888.0, 956.0, 1026.0, 1098.0, 1172.0, 1248.0, 1326.0, 1406.0, 1488.0]
+# Update 132: das Camp ist doppelt so breit (vorher 34)
+const ZR := [70.0, 104.0, 134.0, 164.0, 198.0, 234.0, 272.0, 318.0, 366.0, 416.0, 468.0, 522.0, 578.0, 636.0, 696.0, 758.0, 822.0, 888.0, 956.0, 1026.0, 1098.0, 1172.0, 1248.0, 1326.0, 1406.0, 1488.0]
 const MAX_ZONE := 25
 ## Update 49: alte Zone (1..15, Spielstaende bis Update 48) -> neue Zone
 const OLD_ZONE := [0, 1, 2, 4, 6, 7, 9, 10, 12, 13, 15, 16, 18, 20, 22, 25]
@@ -29,7 +31,9 @@ render_mode diffuse_toon, specular_disabled;
 uniform vec2 camp;
 uniform vec2 fab;
 uniform vec2 hain;
-uniform float camp_r = 31.0;
+uniform float camp_r = 67.0;
+uniform sampler2D lager : filter_linear, repeat_disable;  // Update 132: Straßen (R) und Vorplätze (G) aus lagerplan.gd
+uniform float lager_m = 168.0;
 uniform float zr[26];
 uniform vec3 ztint[27];  // Grasfarbe je Zone (linear)
 uniform vec4 zpatch[27];  // Grafik: Flecken je Zone (Nadeln, Laub, Asche, Bluetenblaetter ...), a = Anteil
@@ -70,15 +74,17 @@ void fragment() {
 	col *= 1.0 + step(0.93, sp) * 0.16 - step(sp, 0.05) * 0.12;
 	col = mix(col, vec3(1.0, 0.92, 0.5), step(0.9965, hash(floor(pp * 8.0) + 5.1)) * 0.8);
 	float d = length(pp - camp);
-	float dirt = smoothstep(camp_r, camp_r - 6.0, d) * (0.25 + 0.75 * noise(pp * 0.22));
-	float path = smoothstep(2.8, 1.4, abs(pp.y - camp.y) + noise(pp * 0.6) * 0.8) * step(abs(pp.x - camp.x), 66.0);
+	vec2 lm = texture(lager, (pp - camp) / lager_m + 0.5 + (noise(pp * 0.9) - 0.5) * 0.006).rg * step(d, lager_m * 0.5);
+	float hof = lm.g * (0.35 + 0.65 * noise(pp * 0.3));
+	float dirt = lm.r;
+	float path = smoothstep(2.8, 1.4, abs(pp.y - camp.y) + noise(pp * 0.6) * 0.8) * step(abs(pp.x - camp.x), 81.0) * step(camp_r, d);
 	float fa = smoothstep(16.0, 12.0, length(pp - fab));
 	float ha = smoothstep(15.0, 11.0, max(abs(pp.x - hain.x), abs(pp.y - hain.y))) * 0.35;
 	// Update 49: Trampelpfade bis zum Rand (gleiche Formel wie trail_angle in main.gd) und Farbe je Zone
 	float r = d;
 	float ang = atan(pp.y - camp.y, pp.x - camp.x);
 	float trail = 0.0;
-	if (r > camp_r + 2.0 && zone_q(pp - camp) < zr[25]) {
+	if (r > camp_r + 6.0 && zone_q(pp - camp) < zr[25]) {
 		for (int k = 0; k < 7; k++) {
 			float ta = float(k) * 6.2831853 / 7.0 + 0.3 + 0.22 * sin(r / 150.0 + float(k) * 1.7) * min(1.0, r / 250.0);
 			float da = abs(mod(ang - ta + 3.14159265, 6.2831853) - 3.14159265) * r;
@@ -97,7 +103,7 @@ void fragment() {
 		float pn = noise(pp * 0.13 + 31.0) * 0.65 + noise(pp * 0.7 + 7.0) * 0.35;
 		col = mix(col, pa.rgb * (0.85 + 0.3 * n), step(1.0 - pa.a, pn) * zf);
 	}
-	dirt = clamp(max(max(dirt, max(path, trail) * 0.9), max(fa * 0.85, ha)), 0.0, 1.0);
+	dirt = clamp(max(max(dirt, max(path, trail) * 0.9), max(max(fa * 0.85, ha), hof * 0.8)), 0.0, 1.0);
 	dirt = step(0.45 + (hash(floor(pp * 3.0) + 3.1) - 0.5) * 0.18, dirt);  // harte, leicht gepixelte Kante
 	col = mix(col, mix(dirt_a, dirt_b, floor(noise(pp * 0.45) * 3.0 + hash(floor(pp * 2.0) + 7.7) * 0.5) / 3.0), dirt);
 	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
@@ -140,7 +146,7 @@ func _ground_mild(c: Color) -> Color:
 	return c.lerp(Color(l, l, l), 0.35)
 
 
-const HAIN_POS := Vector3(-52, 0, 270)   # Ewiger Hain: waechst immer wieder nach
+const HAIN_POS := Vector3(-92, 0, 270)   # Ewiger Hain: waechst immer wieder nach
 const HAIN_HALF := 13.0
 const HAIN_PRICE := 25000.0
 const SIZE_R := [0.75, 1.0, 1.4]     # klein, mittel, dick
@@ -187,26 +193,26 @@ const BOSSES := [
 	{"name": "Kristall-Koloss", "bark": Color(0.45, 0.65, 0.95), "leaf": Color(0.6, 0.9, 1.0), "item": "juwel"},
 	{"name": "Goldener Ur-Baum", "bark": Color(0.85, 0.65, 0.2), "leaf": Color(1.0, 0.85, 0.3), "item": "gold"},
 ]
-const TEMPLES := [Vector3(55, 0, 205), Vector3(-221, 0, 49), Vector3(316, 0, 519), Vector3(-354, 0, 783), Vector3(762, 0, 518)]  # Update 49: mit der Karte nach aussen gewandert
+const TEMPLES := [Vector3(77, 0, 179), Vector3(-221, 0, 49), Vector3(316, 0, 519), Vector3(-354, 0, 783), Vector3(762, 0, 518)]  # Update 49: mit der Karte nach aussen gewandert
 
-# Gebaeude im Camp
+# Gebaeude im Camp (Plätze: lagerplan.gd)
 const BUILDINGS := {
-	"schmiede": {"name": "Schmiede", "pos": Vector3(-15, 0, 270)},
-	"rucksack": {"name": "Rucksack-Laden", "pos": Vector3(15, 0, 270)},
-	"muehle": {"name": "Sägemühle", "pos": Vector3(0, 0, 288)},
-	"garage": {"name": "Werkstatt", "pos": Vector3(16, 0, 290)},
-	"auktion": {"name": "Holz-Auktion", "pos": Vector3(-14, 0, 289)},
-	"rad": {"name": "Glücksrad", "pos": Vector3(-9, 0, 256)},
-	"huette": {"name": "Helfer-Markt", "pos": Vector3(19, 0, 254)},
-	"truhe": {"name": "Holzlager", "pos": Vector3(-22, 0, 279)},
-	"werkbank": {"name": "Werkbank", "pos": Vector3(-21, 0, 260)},
-	"portal": {"name": "Teleporter", "pos": Vector3(-5, 0, 243)},
-	"trophaeen": {"name": "Trophäen-Regal", "pos": Vector3(24, 0, 277)},
-	"hafen": {"name": "Luftschiff-Landeplatz", "pos": Vector3(11, 0, 301)},
-	"altar": {"name": "Ur-Altar", "pos": Vector3(-16, 0, 247)},
-	"teich": {"name": "Angelteich", "pos": Vector3(7, 0, 247)},
-	"erfinder": {"name": "Baumeister-Hütte", "pos": Vector3(-27, 0, 269)},
-	"schreinerei": {"name": "Schreinerei", "pos": Vector3(-31, 0, 277)},  # Update 87: in die Handwerker-Gasse (vorher 29, 263)
+	"schmiede": {"name": "Schmiede"},
+	"rucksack": {"name": "Rucksack-Laden"},
+	"muehle": {"name": "Sägemühle"},
+	"garage": {"name": "Werkstatt"},
+	"auktion": {"name": "Holz-Auktion"},
+	"rad": {"name": "Glücksrad"},
+	"huette": {"name": "Helfer-Markt"},
+	"truhe": {"name": "Holzlager"},
+	"werkbank": {"name": "Werkbank"},
+	"portal": {"name": "Teleporter"},
+	"trophaeen": {"name": "Trophäen-Regal"},
+	"hafen": {"name": "Luftschiff-Landeplatz"},
+	"altar": {"name": "Ur-Altar"},
+	"teich": {"name": "Angelteich"},
+	"erfinder": {"name": "Baumeister-Hütte"},
+	"schreinerei": {"name": "Schreinerei"},  # Update 87: in die Handwerker-Gasse (vorher 29, 263)
 }
 # Helfer: kleiner Bonus pro Sekunde (offline nur mit Talent)
 const HELPERS := [
@@ -372,6 +378,8 @@ var berufe: Node  # Update 120: berufe.gd + erkundung.gd (Helfer-Berufe, Expedit
 var funktionen: Node  # Update 125: funktionen.gd (Museum, Taverne & Dorf, Gärtnerei & Baumhaus, Kapi-Stall, Foto-Kamera)
 var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewerb.gd) und .park (skulpturen.gd)
 var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
+var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
+var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var guete: Node  # Update 121: guete.gd (Holz-Qualität rissig/normal/schön/prächtig)
@@ -591,8 +599,8 @@ func _ready() -> void:
 	_setup_input()
 	get_tree().node_added.connect(_on_node_added)
 	for k in BUILDINGS:
-		station_pos[k] = BUILDINGS[k].pos
-		station_rot[k] = 0.0
+		station_pos[k] = LP.station(k)
+		station_rot[k] = LP.dreh(k)
 	_init_market()
 	var t0 := Time.get_ticks_msec()
 	_build_world()
@@ -1281,6 +1289,9 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
+	schilder = preload("res://schilder.gd").new()  # Update 132
+	schilder.main = self
+	add_child(schilder)
 	zonen = preload("res://zonen.gd").new()  # Update 127
 	zonen.name = "ZonenLogik"
 	zonen.main = self
@@ -1459,6 +1470,9 @@ func _build_world() -> void:
 	gmat.set_shader_parameter("fab", Vector2(FAB_POS.x, FAB_POS.z))
 	gmat.set_shader_parameter("hain", Vector2(HAIN_POS.x, HAIN_POS.z))
 	gmat.set_shader_parameter("camp_r", ZR[0] - 3.0)
+	if DisplayServer.get_name() != "headless":
+		gmat.set_shader_parameter("lager", LP.maske())
+		gmat.set_shader_parameter("lager_m", LP.MASKE_M)
 	gmat.set_shader_parameter("zr", PackedFloat32Array(ZR))
 	var tints := PackedVector3Array()
 	var patches := PackedColorArray()
@@ -1512,6 +1526,7 @@ func _build_world() -> void:
 	draussen.bauen()  # Update 122
 	bauwerk.bauen()  # C-Liste
 	viertel.bauen()
+	schilder.bauen()  # Update 132
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -1568,15 +1583,16 @@ func _eucl_c(p: Vector3) -> float:
 ## Update 113 Lager-Ordnung (Adrian: "das Lager sortieren, ist ja alles durcheinander"): vier Viertel, jedes in einer
 ## Richtung vom Lagerfeuer (Winkel atan2(z, x), Grad). Wer im Plan steht, sucht seinen Platz in seinem Viertel.
 const LAGER_VIERTEL := {
-	"holz": {"winkel": 95.0, "name": "Holz & Werkstatt"},
-	"wohnen": {"winkel": 180.0, "name": "Handwerk & Wohnen"},
-	"natur": {"winkel": -90.0, "name": "Wald & Abenteuer"},
-	"markt": {"winkel": 0.0, "name": "Markt & Feierabend"},
+	"holz": {"winkel": 45.0, "name": "Handwerk"},
+	"handel": {"winkel": 135.0, "name": "Handel"},
+	"wohnen": {"winkel": -135.0, "name": "Wohnen"},
+	"natur": {"winkel": -90.0, "name": "Abenteuer"},
+	"markt": {"winkel": -45.0, "name": "Spaß & Feierabend"},
 }
 const LAGER_PLAN := {
-	"Koehlerplatz": "holz", "Kohlenmeiler": "holz", "Laster": "holz",
+	"Koehlerplatz": "holz", "Kohlenmeiler": "holz", "Laster": "handel",
 	"Gaertnerei": "wohnen", "KapiStall": "wohnen",
-	"WochenWettbewerb": "natur", "SkulpturenPark": "natur", "AussichtsTurm": "natur",
+	"WochenWettbewerb": "markt", "SkulpturenPark": "markt", "AussichtsTurm": "natur",
 	"Museum": "markt", "Taverne": "markt", "AxtStaender": "holz",
 }
 
@@ -1592,8 +1608,20 @@ func lager_strafe(n: Node3D) -> float:
 	return maxf(0.0, ab - 0.35) * 900.0
 
 
+## Fester Platz aus lagerplan.gd (true = steht). neu_ok: ein neues Gebäude bekommt einen freien Bauplatz.
+func lager_platz(n: Node3D, platz: AABB, neu_ok := false) -> bool:
+	return lplan.hin(n, platz, neu_ok)
+
+
+## Punkt vor/neben einer Station, mit ihrer Drehung (lokal -Z = vorn)
+func st_ort(k: String, lokal := Vector3.ZERO) -> Vector3:
+	return station_pos[k] + Basis(Vector3.UP, station_rot.get(k, 0.0)) * lokal
+
+
 ## Freien Platz im eigenen Viertel suchen: Ringe um anker, nichts darf ineinander stecken, wenig Bäume
 func lager_suche(n: Node3D, platz: AABB, anker: Vector3, ringe: Array, frei := []) -> void:
+	if lager_platz(n, platz, true):
+		return
 	var alle: Array = find_children("*", "MeshInstance3D", true, false)
 	var best := 1e12
 	var wahl := n.position
@@ -1606,7 +1634,7 @@ func lager_suche(n: Node3D, platz: AABB, anker: Vector3, ringe: Array, frei := [
 			n.position = q
 			var zu: Vector3 = _flat(CENTER) - q  # Vorderseite zur Camp-Mitte
 			n.rotation.y = atan2(-zu.x, -zu.z)
-			var s: float = lager_strafe(n) + float(r) * 0.5 + funktionen.baeume_auf(n, platz).size() * 8.0
+			var s: float = lager_strafe(n) + lplan.strafe(n, platz) + float(r) * 0.5 + funktionen.baeume_auf(n, platz).size() * 8.0
 			var wb: AABB = n.global_transform * platz
 			for f in frei:
 				if (f as AABB).intersects(wb):
@@ -1732,6 +1760,8 @@ func _on_trail(p: Vector3, w: float) -> bool:
 	var r := _eucl_c(p)
 	if r < ZR[0]:
 		return false
+	if r < LP.AUSSEN_R + 1.0 and LP.auf_strasse(p, w - 1.6):  # Update 132: Rundweg und Straßen vor den Toren
+		return true
 	var a := atan2(p.z - CENTER.z, p.x - CENTER.x)
 	for k in TRAILS:
 		if absf(wrapf(a - trail_angle(k, r), -PI, PI)) * r < w:
@@ -1755,7 +1785,9 @@ func _blocked(p: Vector3, z: int) -> bool:
 		return true
 	if p.distance_to(FAB_POS) < FAB_HALF + 3.0:
 		return true
-	if absf(p.z - CENTER.z) < 2.6 and absf(p.x) < 40.0:  # Pfade vom Camp zum Hain und zur Fabrik
+	if absf(p.z - CENTER.z) < 2.6 and absf(p.x) < 82.0:  # Pfade vom Camp zum Hain und zur Fabrik
+		return true
+	if z == 1 and (lplan.flaeche(p, "", 1.5) != "" or LP.schild_nah(p, 2.6)):  # Update 132: kein Baum auf Bauplätzen oder in Schildern
 		return true
 	for t in TEMPLES:
 		if p.distance_to(t) < 12.0:
@@ -3423,7 +3455,7 @@ func _build_camp() -> void:
 		var l := MeshInstance3D.new()
 		l.mesh = log_mesh
 		l.material_override = log_mat
-		l.position = SPAWN + Vector3(cos(a * PI / 2) * 2.5, -0.75, -6 + sin(a * PI / 2) * 2.5)
+		l.position = FIRE_POS + Vector3(cos(a * PI / 2) * 2.5, 0.25, sin(a * PI / 2) * 2.5)
 		l.rotation = Vector3(0, a * PI / 2, PI / 2)
 		l.scale = Vector3(1.2, 1.4, 1.2)
 		camp.add_child(l)
@@ -3434,7 +3466,7 @@ func _build_camp() -> void:
 ## Faultier spielt Gitarre am Lagerfeuer
 func _build_sloth(parent: Node3D) -> void:
 	sloth = Node3D.new()
-	sloth.position = SPAWN + Vector3(3.4, -1, -8.2)
+	sloth.position = FIRE_POS + Vector3(3.4, 0, -2.2)
 	sloth.rotation.y = -2.4
 	parent.add_child(sloth)
 	var fz := Node3D.new()  # art/faultier.py, sitzend
@@ -3665,12 +3697,12 @@ func _plant_chunk(key: Vector2i) -> void:
 			var c: Color = d[2][rng.randi() % d[2].size()].darkened(rng.randf() * 0.15)
 			var keep := rng.randf()
 			var dc := _dist_c(pos)
-			if dc < r_in or dc > r_out or (d.size() > 7 and (dc > float(d[7]) or _tree_near(pos, sc * 0.9))):
+			if (dc < r_in and (d[5] > 60.0 or not lplan.gruen(pos))) or dc > r_out or (d.size() > 7 and (dc > float(d[7]) or _tree_near(pos, sc * 0.9))):
 				continue
 			# Wiese: mehr Blumen und Gras (Faktor d[6]), im Wald normal viele
 			if keep * float(d[6]) > (float(d[6]) if _meadow(pos) else 1.0):
 				continue
-			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6) or (halle and pos.distance_to(halle.POS) < 11.5) or pos.distance_to(Vector3(40, 0, 310)) < 15.0 or (draussen and draussen.frei_halten(pos)):
+			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 82.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6) or pos.distance_to(feste.FEST) < 15.0 or lplan.flaeche(pos, "", 1.0) != "" or (draussen and draussen.frei_halten(pos)):
 				continue
 			xs.append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3(sc, sc * hy, sc)), pos + Vector3(0, float(d[4]) * sc, 0)))
 			cs.append(c)
@@ -3968,7 +4000,7 @@ func _make_theme() -> Theme:
 
 ## Menue: Kamera vor dem Lagerfeuer, deine Figur winkt
 func _build_menu_scene() -> void:
-	var d := Vector3(SPAWN.x + 2.0, 0, SPAWN.z - 1.0)
+	var d := FIRE_POS + Vector3(2.0, 0, 5.0)
 	menu_cam = Camera3D.new()
 	add_child(menu_cam)
 	menu_cam.position = d + Vector3(-2.4, 1.55, 4.4)
@@ -4926,7 +4958,7 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 		"portal":
 			overlay_title.text = "TELEPORTER"
 			var r := _row(overlay_body)
-			_btn(r, "Camp", true, func(): teleport_to(station_pos.portal + Vector3(0, 0, 3)))
+			_btn(r, "Camp", true, func(): teleport_to(st_ort("portal", Vector3(0, 0, -3))))
 			if hain_open:
 				_btn(r, "Ewiger Hain", true, func(): teleport_to(HAIN_POS + Vector3(HAIN_HALF + 3.0, 0, 0)))
 			if fab_open:
@@ -5280,7 +5312,7 @@ func _update_goal() -> void:
 			"Tipp: Die Stammkunden warten vor der Schreinerei. Bau ihr Möbel und gib es ihnen mit [E]. Treue Kunden zahlen mehr!",
 			"Tipp: Kommt ein Update, musst du das Spiel nicht schließen. Esc drücken und \"Jetzt updaten\" wählen!",
 			"Tipp: Mit [C] gedrückt halten zoomst du wie mit einem Fernglas. Mausrad ändert die Stärke.",
-			"Tipp: Im Viertel Markt & Feierabend östlich vom Lagerfeuer steht ein Kleiderschrank. Dort änderst du Hut, Handschuhe, Tattoo, Gangart und Bart und siehst dich dabei von vorn.",
+			"Tipp: Im Wohnviertel an der Weststraße steht ein Kleiderschrank. Dort änderst du Hut, Handschuhe, Tattoo, Gangart und Bart und siehst dich dabei von vorn.",
 			"Tipp: An der Werkzeug-Wand bei der Schmiede gibt es ab Zone 3 die Spitzhacke (Steinbäume, Erz +50 %) und ab Zone 5 die Zwei-Mann-Säge für dicke Bäume.",
 			"Tipp: Steinbäume im Versteinerten Wald knackst du nur mit der Spitzhacke. Sie geben Erz und manchmal ein Juwel.",
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
@@ -5293,14 +5325,14 @@ func _update_goal() -> void:
 			"Tipp: Bosse, Wächter, die Nebel-Truhe und jedes fünfte Level geben sicher eine neue Axt. Manchmal steigt auch aus einem ganz normalen Baum eine heraus!",
 			"Tipp: Am Axt-Ständer neben der Schmiede nimmst du eine Axt in die Hand, verbesserst sie im Takt, schmiedest sie um oder zerlegst sie zu Axt-Splittern.",
 			"Tipp: Beile sind schnell, Spalter langsam und wuchtig. Eine Axt aus einer höheren Zone macht deine Bäume viel weicher.",
-			"Tipp: Vom Lagerfeuer führen vier Tore in die Viertel: Holz & Werkstatt im Süden, Handwerk & Wohnen im Westen, Wald & Abenteuer im Norden, Markt & Feierabend im Osten.",
+			"Tipp: Vom Lagerfeuer gehen vier Straßen ab, die Ringgasse verbindet sie. Südosten: Handwerk, Südwesten: Handel, Nordwesten: Wohnen, Nordosten: Spaß. Vor jedem Gebäude steht ein Holzschild.",
 			"Tipp: Am Camp-Rand hat jeder sein eigenes Grundstück. Lade Stämme am Holzstapel ab und bau am Schild dein Haus aus: Zelt, Hütte, Blockhaus.",
 			"Tipp: Möbel im eigenen Haus (Bett, Ofen, Axt-Wand, Trophäen) baust du aus deinem Holz. Jeder Komfort-Punkt gibt +1 % Geld beim Verkaufen.",
 			"Tipp: Holz hat Güte: rissig, normal, schön, prächtig. Scharfe Axt, Schläge im Takt und alte Bäume geben schöneres Holz, das mehr bringt.",
 			"Tipp: In deinem Forst neben dem Haus pflanzt du Setzlinge. Sie wachsen nur, wenn die Erde nass ist: Kanne am Wasserfass füllen und gießen!",
 			"Tipp: Ein Prachtbaum aus dem eigenen Forst gibt das beste Holz. Ein Zaun lässt die Bäume 50 % schneller wachsen.",
 			"Tipp: Stationen kannst du selbst umstellen: Station ansehen und [U] gedrückt halten. Grün = passt, Linksklick stellt ab, [R] dreht.",
-			"Tipp: Zu eng im Camp? Süd-südwestlich vom Lagerfeuer liegt das Holzfäller-Viertel mit viel Platz für Stationen. Nachts leuchten dort die Laternen.",
+			"Tipp: Willst du eine Station umziehen? Vor dem Südtor liegt das Holzfäller-Viertel mit viel Platz. Nachts leuchten dort die Laternen.",
 			"Tipp: Im Holzhof neben der Sägemühle kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm ...), gibt es bis +30 % Vielfalt-Bonus.",
 			"Tipp: Ab Zone 13 hat jede Zone ihr eigenes Gesicht: Bambus-Schlucht mit Hängebrücken, Mangroven-Ufer, Leuchtpilz-Wald, Wolkenwald und Kristall-Hain.",
 			"Psst... im Leuchtpilz-Wald federn die blauen Sprungpilze dich hoch, bis auf die Riesenpilze. Im Wolkenwald zeigen Glühwürmchen den Weg.",
@@ -5403,7 +5435,7 @@ func _update_goal() -> void:
 			"Tipp: In jeder Mine-Etage fährt eine Lore-Achterbahn. Sammel alle 8 leuchtenden Steine für einen Bonus!",
 			"Tipp: Zwerg Bruni (Etage 2) tauscht Erz teurer ein, Fischer Fiete im Insel-Dorf zahlt doppelt für Fische.",
 			"Psst... hinter den Wasserfällen in der Mine liegt eine Grotte mit Schatztruhe. Und auf manchen Lichtungen gibt es enge Felsspalten...",
-			"Tipp: Auf dem Festplatz (südöstlich vom Camp) gibt es Axtwerfen, eine Schnitzbank und die Holz-Börse.",
+			"Tipp: Auf dem Festplatz (südöstlich vom Camp, am Rundweg) gibt es Axtwerfen, eine Schnitzbank und die Holz-Börse.",
 			"Tipp: Manchmal kommt Händler Mo vorbei (lila im Kompass). Er hat seltene Sachen, aber nur 4 Minuten!",
 			"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld.",
 			"Tipp: Im Pausenmenü (Esc) unter \"Mein Look\" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.",
@@ -7223,7 +7255,7 @@ func req_buy(kind: String) -> void:
 		craft_anim.rpc_id(sender, str(WEAPONS[weapon_level - 1].model), "NEU: " + str(WEAPONS[weapon_level - 1].name), "schmieden")
 	if kind == "zone":
 		var tips := {2: "NEU: Holz-Auktion, Glücksrad, Holzmarkt und das Export-Luftschiff!", 3: "NEU: Ewiger Hain, die FABRIK (Weg nach Osten) und die erste Waffe in der Schmiede!", 5: "NEU: Am Ur-Altar könnt ihr eine neue Saison starten (Prestige)!",
-			4: "NEU: Die MINE nördlich vom Camp ist offen (Kompass: Mine)! Erze abbauen und in der Zwergen-Schmiede verarbeiten.",
+			4: "NEU: Die MINE südlich vom Camp ist offen (Kompass: Mine)! Erze abbauen und in der Zwergen-Schmiede verarbeiten.",
 			7: "NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
 		if tips.has(unlocked_zone):
 			notify.rpc(tips[unlocked_zone])
@@ -7537,14 +7569,16 @@ func _monkey_step(i: int, dt: float) -> void:
 				m.cd = 8.0 if kg_gunst() > 0 else 5.0  # ohne Tribut klauen sie oefter
 	var to: Vector3 = m.target - m.pos
 	if to.length() > 0.05:
-		m.pos += to.normalized() * minf(speed * dt, to.length())
+		var alt: Vector3 = m.pos
+		m.pos = lplan.affe(m, speed * dt, dt)
+		to = m.pos - alt  # schaut dahin, wo er wirklich läuft
 	var bb := _zone_band(m.zone)
 	var mq := _dist_c(m.pos)
 	if mq < bb.x or mq > bb.y:
 		m.pos = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x, bb.y)) + Vector3(0, m.pos.y, 0)
 	m.node.position = m.pos
 	m.held.visible = m.hold
-	if to.length() > 0.1:
+	if to.length() > 0.02:
 		m.node.rotation.y = atan2(-to.x, -to.z)
 
 
@@ -7692,6 +7726,7 @@ func load_game() -> void:
 		return
 	var hl = data.get("helpers", [])
 	var old_map := int(data.get("map", 1)) < 2  # Update 49: Spielstand von der kleinen Karte mit 15 Zonen
+	var umgebaut: bool = lplan.umbau(data)  # Update 132: Camp von früher
 	var zone_in := int(data.get("zone", 1))
 	if old_map:
 		zone_in = OLD_ZONE[clampi(zone_in, 1, OLD_ZONE.size() - 1)]
@@ -7716,6 +7751,8 @@ func load_game() -> void:
 		sync_stations(sd)
 	if typeof(data.get("pieces")) == TYPE_ARRAY:
 		sync_pieces(data.pieces)
+	if umgebaut:
+		lplan.nach_umbau()
 	if typeof(data.get("fab_lvl")) == TYPE_ARRAY:
 		sync_fab({"open": bool(data.get("fab_open", false)), "lvl": data.fab_lvl, "helper": data.get("fab_helper", fab_helper), "power": data.get("fab_power", 0), "lager": data.get("fab_lager", 0)})
 	if typeof(data.get("market")) == TYPE_ARRAY and data.market.size() == MAX_ZONE + 1:
@@ -7969,11 +8006,11 @@ const RACK_T := 15        # Bauteil-Index des Holzlagers
 const RACK_CAP := 30      # Staemme pro gebautem Holzlager
 const MAIN_RACK_CAP := 40 # das Holzlager im Lager
 const BASE_LEVELS := [
-	{"name": "Huette", "radius": 40.0, "bonus": 0.0, "wood": 0, "money": 0.0},
-	{"name": "Festung", "radius": 60.0, "bonus": 0.10, "wood": 150, "money": 20000.0},
-	{"name": "Baumhaus-Stadt", "radius": 85.0, "bonus": 0.25, "wood": 600, "money": 2000000.0},
-	{"name": "Dschungel-Dorf", "radius": 115.0, "bonus": 0.40, "wood": 2000, "money": 2.0e8},
-	{"name": "Holzfaeller-Metropole", "radius": 150.0, "bonus": 0.60, "wood": 6000, "money": 2.0e10},
+	{"name": "Huette", "radius": 70.0, "bonus": 0.0, "wood": 0, "money": 0.0},
+	{"name": "Festung", "radius": 90.0, "bonus": 0.10, "wood": 150, "money": 20000.0},
+	{"name": "Baumhaus-Stadt", "radius": 115.0, "bonus": 0.25, "wood": 600, "money": 2000000.0},
+	{"name": "Dschungel-Dorf", "radius": 145.0, "bonus": 0.40, "wood": 2000, "money": 2.0e8},
+	{"name": "Holzfaeller-Metropole", "radius": 180.0, "bonus": 0.60, "wood": 6000, "money": 2.0e10},
 ]
 const CRAFTS := {"keil": 4, "sandale": 4, "scheuche": 6, "messer": 5, "klompen": 8, "kiepe": 12, "hocker": 10}  # Update 103 + C-Liste Handwerk 2 (werkbank2.gd)
 const MAX_PIECES := 1000
@@ -8172,6 +8209,11 @@ func can_place(type: int, p: Vector3) -> String:
 	for k in station_pos:
 		if p.y < 2.5 and _flat(p).distance_to(_flat(station_pos[k])) < 4.0 + PIECES[type].r:
 			return "Zu nah an einem Gebäude"
+	if p.y < 2.5 and LP.auf_strasse(p, PIECES[type].r * 0.3):  # Update 132
+		return "Da ist die Straße"
+	var fl := lplan.flaeche(p, "", 0.0) if p.y < 2.5 else ""
+	if fl != "":
+		return "Der Platz gehört zu: " + str(LP.PLAN[fl][5])
 	if p.y < 6.0 and _tree_near(p, PIECES[type].r * 0.8):
 		return "Da steht ein Baum"
 	if pieces.size() >= MAX_PIECES:
@@ -8606,7 +8648,7 @@ func teleport_to(p: Vector3) -> void:
 
 # ---------------------------------------------------------------- Version 8: Fabrik, Holzmarkt, Export-Luftschiff
 
-const FAB_POS := Vector3(52, 0, 270)
+const FAB_POS := Vector3(92, 0, 270)
 const FAB_HALF := 13.0
 const FAB_PRICE := 15000.0
 const FAB_ZONE := 4
@@ -9126,7 +9168,7 @@ func _ship_tick(delta: float) -> void:
 				var jackpot: float = float(ship.paid) * 0.5 + zone_value(unlocked_zone) * 20.0
 				money += jackpot
 				notify.rpc("Auftrag erfüllt! Das Luftschiff zahlt %s Bonus." % fmt(jackpot))
-				_server_spawn_drop(station_pos.hafen + Vector3(0, 0, 4), "gold", 0)
+				_server_spawn_drop(st_ort("hafen", Vector3(0, 0, -5)), "gold", 0)
 			else:
 				notify.rpc("Das Luftschiff fliegt weiter (%d von %d geliefert)." % [ship.got, ship.want])
 			ship = {}
@@ -10038,7 +10080,7 @@ func _selftest() -> void:
 		var me := _player(1)
 		var idx := -1
 		for i in t_pos.size():
-			if t_zone[i] == 1 and t_size[i] == 0 and tree_pos(i).distance_to(_flat(SPAWN)) < 80:
+			if t_zone[i] == 1 and t_size[i] == 0 and t_state[i] == 0 and tree_pos(i).distance_to(_flat(SPAWN)) < 90:
 				idx = i
 				break
 		me.position = tree_pos(idx) + Vector3(tree_r(idx) + 1.0, 0.5, 0)
@@ -10057,7 +10099,7 @@ func _selftest() -> void:
 				await get_tree().create_timer(0.3).timeout
 		if int(carry.get(1, 0)) < 1:
 			fails.append("aufheben")
-		me.position = station_pos.muehle + Vector3(0, 0.5, -4)
+		me.position = st_ort("muehle", Vector3(0, 0.5, -4))
 		await get_tree().create_timer(1.2).timeout
 		if money < 6:
 			fails.append("verkaufen")
@@ -10174,7 +10216,7 @@ func _selftest() -> void:
 			holz2.req_karre_riese(777)
 			if int(holz2.karren[1].riese) != 777:
 				fails.append("karre-riese")
-			_player(1).position = station_pos.muehle + Vector3(3, 0.5, -6)
+			_player(1).position = st_ort("muehle", Vector3(3, 0.5, -6))
 			var m92b := money
 			holz2.req_karre_verkauf()
 			if money <= m92b or not holz2.karre_liste.get(1, [1]).is_empty() or holz2.riesen.has(777):
@@ -10190,8 +10232,8 @@ func _selftest() -> void:
 		if not prog.get("ritz", {}).has(str(ri)) or holz2.ritz_mult(ri) != 2.0:
 			fails.append("ritzen")
 		# Update 93: Fließband vom Trichter zur Mühle (Host-Logik)
-		var fa: Vector3 = _flat(station_pos.muehle) + Vector3(-13, 0, -4)
-		var fb: Vector3 = _flat(station_pos.muehle) + Vector3(-5, 0, -4)
+		var fa: Vector3 = _flat(st_ort("muehle", Vector3(-13, 0, -4)))
+		var fb: Vector3 = _flat(st_ort("muehle", Vector3(-5, 0, -4)))
 		wood_store = maxi(wood_store, 50)
 		var why93: String = foerder.band_pruefen(fa, fb)
 		var nb0: int = foerder.baender.size()
@@ -10247,7 +10289,7 @@ func _selftest() -> void:
 			req_hit_monkey(3, 0)
 		if monkeys[3].state != "ko":
 			fails.append("schleuder")
-		me.position = station_pos.rad + Vector3(0, 0.5, 2)
+		me.position = st_ort("rad", Vector3(0, 0.5, -2.5))
 		await get_tree().create_timer(0.2).timeout
 		money = maxf(money, spin_cost() * 3.0)
 		if spiel:
@@ -10289,7 +10331,7 @@ func _selftest() -> void:
 		prog.kapi = 0
 		unlocked_zone = 8  # v25: Wirbelwind faellt Baeume um dich herum
 		prog.ab_wirbel = 1
-		var wp := tree_pos(_trees_near(SPAWN + Vector3(0, 0, -60), 20.0)[0])
+		var wp := tree_pos(_trees_near(_polar(1, 0.9, 0.5), 20.0)[0])
 		me.position = wp + Vector3(1.2, 0.5, 0)
 		await get_tree().create_timer(0.1).timeout
 		var hp0: float = t_hp[_trees_near(wp, 0.5)[0]]
@@ -10333,12 +10375,12 @@ func _selftest() -> void:
 		for k in 30:
 			l30.append([2, 1.0])
 		_set_carry_list(1, l30)
-		me.position = station_pos.truhe + Vector3(0, 0.5, 3)
+		me.position = st_ort("truhe", Vector3(0, 0.5, -3))
 		await get_tree().create_timer(0.2).timeout
 		req_store()
 		if wood_store != 30:
 			fails.append("truhe")
-		var bp := CENTER + Vector3(-10, 0, 12)
+		var bp := Vector3(-55, 0, 306)  # Update 132: freie Wiese im Handels-Viertel
 		req_place(1, bp, 0.0)
 		if pieces.size() != 1 or wood_store != 24:
 			fails.append("bauen:" + can_place(1, bp))
@@ -10410,7 +10452,7 @@ func _selftest() -> void:
 		money = 1.0e9
 		var p111 := tool_price()
 		var mp111: Vector3 = me.position
-		me.position = station_pos.schmiede + Vector3(4, 0.5, 4)
+		me.position = st_ort("schmiede", Vector3(1, 0.5, -5))
 		var f111: String = schmiede2.selbsttest()
 		print("SCHMIEDE2 selbsttest [", f111, "] stufe ", tool_level, " geld ", money - 1.0e9, " preis ", p111)
 		if f111 != "" or tool_level != 1 or absf(money - (1.0e9 - p111 * 0.9)) > 1.0:
@@ -10458,12 +10500,15 @@ func _selftest() -> void:
 		if station_pos.rad != Vector3(roundf(vz.x), 0, roundf(vz.z)):
 			f109.append("umzug " + str(station_pos.rad))
 		req_move_station("rad", rad109, 0.0)
-		if station_pos.rad != rad109:
+		if station_pos.rad.distance_to(rad109) > 0.8 or lplan.am_platz("rad") == false:
 			f109.append("zurück")
 		if campwege.mehr.get(viertel.NAME, Vector3.INF) == Vector3.INF or not umzug.kann("schmiede") or umzug.kann("teich"):
 			f109.append("ziele")
 		if not f109.is_empty():
 			fails.append("u109 " + str(f109))
+		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
+		if not f132.is_empty():
+			fails.append("lagerplan " + str(f132))
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			for ort in upgf.ORTE:
 				open_overlay(ort)
@@ -10507,7 +10552,7 @@ func _selftest() -> void:
 		if base_level != 2:
 			fails.append("basis")
 		req_place(10, bp, PI / 2.0)
-		var new_rad := Vector3(-2, 0, 252)
+		var new_rad := Vector3(17, 0, 207)
 		req_move_station("rad", new_rad, PI)
 		if station_pos.rad != new_rad:
 			fails.append("verschieben:" + can_move_station("rad", new_rad))
@@ -10541,7 +10586,7 @@ func _selftest() -> void:
 		if ship.is_empty():
 			fails.append("schiff")
 		else:
-			me.position = station_pos.hafen + Vector3(0, 0.5, 3)
+			me.position = st_ort("hafen", Vector3(0, 0.5, -4))
 			await get_tree().create_timer(0.2).timeout
 			_set_carry_list(1, [[int(ship.zone), 10.0], [int(ship.zone), 10.0], [9, 1.0]])
 			var sm := money
@@ -10555,7 +10600,7 @@ func _selftest() -> void:
 		load_game()
 		if absf(money - saved_money) > 0.5 or tool_level != 1 or t_state[idx] != 1:
 			fails.append("speichern")
-		if pieces.size() != 1 or station_pos.rad != Vector3(-2, 0, 252) or base_level != 2:
+		if pieces.size() != 1 or station_pos.rad != Vector3(17, 0, 207) or base_level != 2:
 			fails.append("speichern-basis")
 		if fab_lvl[0] != 1 or not fab_open:
 			fails.append("speichern-fabrik")
@@ -10700,7 +10745,7 @@ func _selftest() -> void:
 		if int(prog.ms) <= ms0:
 			fails.append("meilenstein")
 		prog.upg = {}
-		me.position = station_pos.teich + Vector3(0, 0.5, 6)
+		me.position = st_ort("teich", Vector3(0, 0.5, -6))
 		await get_tree().create_timer(0.3).timeout
 		var inv_before := 0
 		for f in FISH_TABLE:
@@ -10929,13 +10974,13 @@ func _selftest() -> void:
 			fails.append("halle %s" % str(hf))
 		# Update 59: Werkstatt (stapeln, Deko-Shop, Haengematte, Zelt, Puzzle-Truhe)
 		var wf := []
-		var wkp := CENTER + Vector3(14, 0, 18)
+		var wkp := Vector3(33.5, 0, 308.5)
 		wood_store = 500
 		money = 1e6
 		for tr2 in 40:
 			if can_place(WERK_T + 2, wkp) == "":
 				break
-			wkp = CENTER + Vector3(randf_range(-35, 35), 0, randf_range(-35, 35))
+			wkp = CENTER + Vector3(randf_range(-60, 60), 0, randf_range(-60, 60))
 		var np0 := pieces.size()
 		req_place(WERK_T + 2, wkp, 0.0)  # Plattform
 		req_place(WERK_T + 5, wkp + Vector3(0, 3.0, 0), 0.0)  # Zelt oben auf der Plattform
@@ -11231,7 +11276,7 @@ func _selftest() -> void:
 			fails.append("client-wald")
 		if unlocked_zone != 2:
 			fails.append("client-zone")
-		if pieces.size() != 1 or base_level != 2 or station_pos.rad != Vector3(-2, 0, 252):
+		if pieces.size() != 1 or base_level != 2 or station_pos.rad != Vector3(17, 0, 207):
 			fails.append("client-basis %d %d" % [pieces.size(), base_level])
 	var alive := 0
 	for st in t_state:
@@ -11579,8 +11624,7 @@ func _shot() -> void:
 		shot_posen.append(["hof_hinten", func(): _pose(hn.global_transform * Vector3(0.5, 0.5, -0.5), hn.global_transform * Vector3(0, 1.0, 2.5), -0.1)])
 	if "--u105" in args and local_player and meinbaum and upgf:  # Update 105: Upgrade-Fenster + großer Baum
 		var vor := func(sp: Vector3) -> Vector3:
-			var zu: Vector3 = _flat(CENTER - sp).normalized()
-			return sp + zu * 6.0 + Vector3(0, 0.5, 0)
+			return lplan.vor(sp, 7.5)
 		shot_posen.append(["baum", func():
 			money = 5.0e6
 			prog.upg = {"schaerfe": 6, "tempo": 2, "kritkraft": 1, "taschen": 4, "preis": 7, "laufen": 3}
@@ -11675,13 +11719,13 @@ func _shot() -> void:
 			prog.bew = [{"k": 3, "n": "Ole", "tr": "stark", "gold": false}, {"k": 4, "n": "Ronja", "tr": "flink", "gold": false}, {"k": 2, "n": "Kiki", "tr": "fleissig", "gold": true}]
 			await get_tree().create_timer(8.0).timeout  # neue Bewerber laufen erst ins Camp
 			var hp: Vector3 = station_nodes.huette.global_position
-			var vor106: Vector3 = _flat(SPAWN - hp).normalized()
+			var vor106: Vector3 = _flat(-station_nodes.huette.global_basis.z)
 			_pose(hp + vor106 * 11.0 + Vector3(0, 0.5, 0), hp + vor106 * 5.0 + Vector3(0, 1.2, 0), -0.05)])
 		shot_posen.append(["bewerber_laufen", func():
 			prog.bew = [{"k": 1, "n": "Neu1", "tr": "stark", "gold": false}, {"k": 3, "n": "Neu2", "tr": "flink", "gold": false}, {"k": 4, "n": "Neu3", "tr": "fleissig", "gold": false}]
 			await get_tree().create_timer(2.5).timeout
 			var hp: Vector3 = station_nodes.huette.global_position
-			var vor106: Vector3 = _flat(SPAWN - hp).normalized()
+			var vor106: Vector3 = _flat(-station_nodes.huette.global_basis.z)
 			_pose(hp + vor106 * 16.0 + Vector3(0, 0.5, 0), hp + vor106 * 5.0 + Vector3(0, 1.0, 0), -0.1)])
 		shot_posen.append(["morgenpost", func():
 			prog.mpost = {"text": "[b]Morgenpost der Nachtschicht[/b]\nBodo und Hilde haben heute Nacht [b]14 Bretter[/b] gesägt.\nVerdient: [b]3.2K Geld[/b].", "neu": true}
@@ -11731,7 +11775,7 @@ func _shot() -> void:
 		print("U108CHECK platz ", tutor.pult.global_position, " feuer ", FIRE_POS)
 	if "--u107gui" in args and local_player and guistil and minikarte:  # Update 107: Kontrollbilder Holz-Stil-Fenster + Minikarte
 		var vor107 := func(sp: Vector3) -> Vector3:
-			return sp + _flat(CENTER - sp).normalized() * 6.0 + Vector3(0, 0.5, 0)
+			return lplan.vor(sp, 7.5)
 		var fenster107 := func(k: String) -> void:
 			open_overlay("")
 			if station_pos.has(k):
@@ -11987,6 +12031,8 @@ func _shot() -> void:
 			haende.frei_t = -1.0
 			haende.anim = ""
 			carry[_my_id()] = 6])
+	if "--u132" in args and local_player and schilder:  # Update 132: Kontrollbilder neues Camp
+		schilder.posen(shot_posen)
 	if "--u111check" in args and schmiede2:
 		await get_tree().create_timer(10.0).timeout
 		for z in schmiede2.pruef():
@@ -12005,8 +12051,8 @@ func _shot() -> void:
 		for k109 in ["rad", "auktion"]:  # Umzug ins Holzfäller-Viertel: passt alles noch (Wege, Deko, Holzhof ...)?
 			umzug._sammeln(k109)
 			var ziel109 := Vector3.INF
-			for lz in [-6.0, -4.0, -2.0, 0.0, 2.0]:  # erster freier Platz im Viertel (wie ein Spieler ihn sucht)
-				for lx in ([-3.0, -1.0] if k109 == "rad" else [3.0, 1.0, -1.0]):
+			for lz in [-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0]:  # erster freier Platz im Viertel (wie ein Spieler ihn sucht)
+				for lx in ([-3.0, -1.0] if k109 == "rad" else [7.0, 5.0, 3.0, 1.0, -1.0, -3.0]):
 					var q109: Vector3 = viertel.node.global_transform * Vector3(lx, 0, lz)
 					if ziel109 == Vector3.INF and umzug.frei(k109, q109, viertel.node.rotation.y + PI) == "" and can_move_station(k109, q109) == "":
 						ziel109 = q109
@@ -12258,7 +12304,7 @@ func _shot() -> void:
 		if ar == "--u87sweep" and local_player:  # Update 87: alle Fenster, Knoepfe und Stationen einmal ausloesen
 			_sweep.call_deferred()
 		if ar == "--u86schrank" and local_player:  # Kontrollbild: Kleiderschrank offen, Spiegel-Kamera
-			var zs: Vector3 = _flat(SPAWN - schrank.POS).normalized()
+			var zs: Vector3 = Basis(Vector3.UP, LP.dreh("Kleiderschrank")) * Vector3.FORWARD
 			local_player.position = schrank.POS + zs * 1.8 + Vector3(0, 1, 0)
 			await get_tree().create_timer(0.5).timeout
 			schrank.use(["schrank"])
@@ -12267,7 +12313,7 @@ func _shot() -> void:
 			tool_level = 34
 			prog["saege"] = {"teile": ["motor", "schwert", "kette", "sprit"].slice(0, nb), "zug": 0}
 			sbau.zeigen()
-			var zb: Vector3 = _flat(SPAWN - sbau.POS).normalized()
+			var zb: Vector3 = Basis(Vector3.UP, LP.dreh("SaegeBank")) * Vector3.FORWARD
 			local_player.position = sbau.POS + zb * 3.2 + Vector3(0, 1, 0)
 			local_player.yaw = atan2(zb.x, zb.z)
 			local_player.pitch = -0.25
@@ -13349,7 +13395,7 @@ var my_combo_t := 0.0
 
 
 func _prog_default() -> Dictionary:
-	return {"book": {}, "quests": [], "qday": "", "streak": 0, "lday": ""}
+	return {"book": {}, "quests": [], "qday": "", "streak": 0, "lday": "", "lager_v": LP.VERSION}
 
 
 func _today() -> String:
@@ -15623,7 +15669,7 @@ func _workers_tick(delta: float) -> void:
 	while workers.size() > kinds.size():
 		workers.pop_back()
 	_hw_ensure(kinds.size())
-	var mill: Vector3 = _flat(station_pos.muehle) + Vector3(0, 0, -2.5)
+	var mill: Vector3 = _flat(st_ort("muehle", Vector3(0, 0, -5.5)))
 	hmarkt.trage_tick()  # Update 96: getragene Helfer gehen mit ihrem Träger
 	for k in kinds.size():
 		if k >= workers.size():
@@ -15871,9 +15917,9 @@ const TUT := [
 	["Am Helfer-Markt warten drei Bewerber auf Arbeit.  Jeder hat eine Eigenschaft: flink, stark, fleißig oder Träumer.  Geh zu einem hin und stell ihn mit [E] ein.  Die Glocke holt neue Bewerber (einmal am Tag gratis), ein goldener startet schon mit Level 3!  Wie es einem Helfer geht, siehst du an seinem Gesicht, [Alt] halten zeigt alle Namen.  Deine Helfer kannst du mit [E] auf die Schulter nehmen und in den Wald tragen: dort, wo du sie absetzt, arbeiten sie.  Trag sie in den Seil-Ring der Helfer-Schule neben dem Markt: mit genug Level machen sie dort die Rang-Prüfung.", "huette", "wait"],
 	["Rechts oben stehen immer deine nächsten Aufgaben, der grüne Pfeil im Kompass zeigt dir den Weg.  Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
 	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
-	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und südlich vom Camp wartet die Glücks-Halle mit Automaten!", "", "wait"],
+	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und im Nordosten vom Camp, im Spaß-Viertel, wartet die Glücks-Halle mit Automaten!", "", "wait"],
 	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Wenn die Band spielt, leuchtet vorne an der Bühne ein Platz: draufstellen, [E] und mit [Linksklick] mitspielen!", "", "wait"],
-	["Das Camp hat vier Viertel mit Holztoren: Markt & Feierabend, Holz & Werkstatt, Handwerk & Wohnen und Wald & Abenteuer.  Im Osten, bei Markt & Feierabend, steht dein Kleiderschrank.  Drück dort [E]: Hut, Handschuhe, Tattoo, Gangart und Bart, du siehst dich dabei von vorn.  Später hängen an der Werkzeug-Wand bei der Schmiede die Spitzhacke und die Zwei-Mann-Säge.", "", "wait"],
+	["Das Camp hat vier Viertel: Handwerk, Handel, Wohnen und Spaß.  Große Holztafeln an der Ringgasse zeigen, was wo steht.  Im Wohnviertel an der Weststraße steht dein Kleiderschrank.  Drück dort [E]: Hut, Handschuhe, Tattoo, Gangart und Bart, du siehst dich dabei von vorn.  Später hängen an der Werkzeug-Wand bei der Schmiede die Spitzhacke und die Zwei-Mann-Säge.", "", "wait"],
 	["Beim Holzlager steht am Karren-Stand deine Schubkarre: [E] und schieben, Stämme hüpfen von selbst rein, an der Mühle auskippen.  Neben der Mühle wackelt der Turm: jeder Stamm drauf gibt mehr Geld, aber er kann umkippen!  Und mit [E] an einem Baum ritzt du deinen Namen in die Rinde.", "", "wait"],
 	["Alle Upgrades gibt es in der Baumeister-Hütte (Kompass: Baumeister).  Für jede Station steht dort ein Modelltisch mit einer kleinen Nachbildung.  Schau eine Plakette vorne am Tisch an: daneben erscheint, was sie kann und was sie kostet.  [E] kauft.  Am Namensschild baust du die Station aus: mehr Sterne, höhere Upgrades, und draußen wächst die echte Station mit.  Jedes Upgrade lässt an deinem eigenen Baum (Kompass: Mein Baum) einen Kristall wachsen.", "", "wait"],
 	["Später baust du mit [B] Fließbänder: vom Waldweg zur Mühle oder zur Lagerhalle.  Vorne kommt ein Einwurf-Trichter dran.  Rucksack oder Schubkarre reinkippen, dann fahren die Stämme von allein.  Deine Helfer nutzen die Trichter auch!", "", "wait"],
@@ -18837,7 +18883,7 @@ func footstep(pos: Vector3, speed: float) -> void:
 	var f := _flat(pos)
 	if pos.y > 0.25:
 		kind = "holz"
-	elif f.distance_to(_flat(CENTER)) < ZR[0] - 3.0 or (absf(f.z - CENTER.z) < 2.8 and absf(f.x - CENTER.x) < 66.0):
+	elif LP.auf_strasse(f) or (absf(f.z - CENTER.z) < 2.8 and absf(f.x - CENTER.x) < 82.0):
 		kind = "erde"
 	play_sfx("step_" + kind, null, -16.0 + minf(speed, 10.0) * 0.4, randf_range(0.85, 1.15))
 
@@ -18967,7 +19013,7 @@ func _free_squirrel(sq: Dictionary) -> void:
 
 # ---------------------------------------------------------------- Update 34: Groesseres Camp
 
-const CLEAR_R := [0.0, 46.0, 66.0, 90.0, 118.0]  # pro Basis-Stufe: so weit wird um das Camp gerodet
+const CLEAR_R := [0.0, 82.0, 98.0, 120.0, 148.0]  # pro Basis-Stufe: so weit wird um das Camp gerodet
 var cats: Array = []          # [{node, home, state, t, target, name}]
 var letter_read := false
 var camp2_acc := 0.0
@@ -19118,39 +19164,12 @@ func _camp_extras(mill: Node3D) -> void:
 	_build_amboss.call_deferred()
 
 
-const SIGN_TEXT := {"muehle": "Saegewerk", "schmiede": "Schmiede", "rucksack": "Rucksack-Laden", "garage": "Werkstatt",
-	"auktion": "Auktion", "rad": "Gluecksrad", "helfer": "Helfer-Markt", "erfinder": "Baumeister", "schreinerei": "Schreinerei", "teich": "Angelteich"}
-
-
-func _camp_signs() -> void:
-	for key in SIGN_TEXT:
-		var st: Node3D = station_nodes.get(key)
-		if st == null:
-			continue
-		var s := Node3D.new()
-		s.position = Vector3(-4.6, 0, -5.2)
-		s.rotation.y = 0.35
-		if key in ["rad", "muehle"]:  # Update 109: links stand das Schild im Ur-Altar / bei Lampen-Opa
-			s.position = Vector3(4.2 if key == "rad" else 3.8, 0, -5.2)
-			s.rotation.y = -0.35
-		st.add_child(s)
-		var m := MeshInstance3D.new()
-		m.mesh = glb_mesh("res://models/camp2.glb", "Wegschild")
-		s.add_child(m)
-		var l := Label3D.new()
-		l.font = font_bold
-		l.text = SIGN_TEXT[key]
-		l.font_size = 34
-		l.pixel_size = 0.009
-		l.modulate = Color(0.32, 0.17, 0.07)  # wie mit dem Pinsel gemalt
-		l.outline_size = 0
-		l.position = Vector3(0, 1.9, -0.18)
-		l.rotation = Vector3(0, PI, randf_range(-0.05, 0.05))
-		s.add_child(l)
-		if key == "schmiede":  # Rauch aus dem Schornstein
-			var smoke := _fire_emitter(Color(0.85, 0.85, 0.85, 0.22), 14, 4.0, 0.45, 0.9, 14.0)
-			smoke.position = Vector3(-3, 6.6, -1.5)
-			st.add_child(smoke)
+func _camp_signs() -> void:  # Update 132: die Namensschilder stehen jetzt an der Straße (schilder.gd), hier bleibt nur der Rauch
+	var st: Node3D = station_nodes.get("schmiede")
+	if st:  # Rauch aus dem Schornstein
+		var smoke := _fire_emitter(Color(0.85, 0.85, 0.85, 0.22), 14, 4.0, 0.45, 0.9, 14.0)
+		smoke.position = Vector3(-3, 6.6, -1.5)
+		st.add_child(smoke)
 
 
 func _camp2_tick(delta: float) -> void:
@@ -19599,7 +19618,7 @@ func _worker_find_drop(near: Vector3) -> int:
 		if drops[id].type != "holz" or taken.has(int(id)):
 			continue
 		var d: float = _flat(drops[id].node.position).distance_to(_flat(near))
-		if d < bd and _flat(drops[id].node.position).distance_to(_flat(SPAWN)) < 70.0:
+		if d < bd and _flat(drops[id].node.position).distance_to(_flat(SPAWN)) < ZR[0] + 36.0:
 			bd = d
 			best = int(id)
 	return best
@@ -19692,7 +19711,7 @@ func _dorf_visual() -> void:
 	dorf_nodes.clear()
 	if lvl <= 0 or n <= 0:
 		return
-	var hp: Vector3 = _flat(station_pos.get("huette", Vector3(19, 0, 254)))
+	var hp: Vector3 = _flat(station_pos.get("huette", CENTER))
 	var away := (hp - _flat(SPAWN)).normalized()
 	var mesh := glb_mesh("res://models/helferdorf.glb", DORF[mini(lvl, DORF.size()) - 1].model)
 	var spots := _dorf_spots(hp, away, n + 1)
@@ -19716,9 +19735,9 @@ func _dorf_visual() -> void:
 ## Freie Plaetze rund um die Huette: kein Baum, keine Station, nicht mitten im Lager
 func _dorf_spots(hp: Vector3, away: Vector3, n: int) -> Array:
 	var out := []
-	for r in [9.0, 12.5, 16.0, 19.5]:
-		for j in 32:
-			var a := (j / 2) * 0.2 * (1 if j % 2 == 0 else -1)
+	for r in [9.0, 12.5, 16.0, 19.5, 23.0, 26.5, 30.0, 34.0, 38.0]:  # Update 132: das Camp hat Straßen, also weiter suchen
+		for j in 64:
+			var a := (j / 2) * 0.1 * (1 if j % 2 == 0 else -1)
 			var sp: Vector3 = hp + away.rotated(Vector3.UP, a) * float(r)
 			if out.size() >= n:
 				return out
@@ -19728,7 +19747,7 @@ func _dorf_spots(hp: Vector3, away: Vector3, n: int) -> Array:
 
 
 func _dorf_free(sp: Vector3, taken: Array) -> bool:
-	if sp.distance_to(_flat(SPAWN)) < 10.0:
+	if LP.auf_strasse(sp, 2.6) or lplan.flaeche(sp, "", 2.8) != "" or LP.schild_nah(sp, 3.5):  # Update 132
 		return false
 	if helfer2 and helfer2.node and sp.distance_to(_flat(helfer2.node.global_transform * Vector3(1.2, 0, 0))) < 5.5:  # Update 106: Werkplatz
 		return false
@@ -20856,10 +20875,10 @@ func _monkey_hat(head: Node3D) -> Node3D:
 # Radio auf dem Baumstumpf (Musik geht an alle), Affe "Bongo" trommelt zu Fritz' Liedern,
 # Tanz-Emotes (Taste T), Team-Wappen auf einer wehenden Fahne.
 
-const RADIO_POS := Vector3(5.8, 0, 255.9)  # Update 109: weiter raus, Bongos Trommel stand im Radio-Stumpf
-const DRUM_POS := Vector3(5.9, 0, 261.2)
+const RADIO_POS := Vector3(LP.PLAN.Radio[0], 0, LP.PLAN.Radio[1])
+const DRUM_POS := FIRE_POS + Vector3(5.9, 0, -0.8)
 var drum_p := DRUM_POS  # Update 75: Bongo kann auf der Buehne den Platz wechseln (dorf.gd)
-const FLAG_POS := Vector3(6.0, 0, 279.0)
+const FLAG_POS := FIRE_POS + Vector3(5.0, 0, 16.5)  # am Südrand vom Platz
 const WAPPEN_FARBEN := [Color(0.75, 0.15, 0.12), Color(0.15, 0.4, 0.75), Color(0.2, 0.55, 0.2), Color(0.85, 0.65, 0.1),
 	Color(0.45, 0.2, 0.6), Color(0.1, 0.1, 0.12), Color(0.95, 0.5, 0.15), Color(0.9, 0.88, 0.8)]
 const WAPPEN_ZEICHEN := ["tool0", "tool3", "ent", "affenkoenig", "affe", "faultier", "papagei", "fee"]
@@ -21264,7 +21283,7 @@ func wappen_refresh() -> void:
 # Grossauftrag fuers ganze Team (Staemme verkaufen). Jahreszeit wechselt alle 6 Stunden (Laub faerbt sich),
 # jede hat einen eigenen Pfad mit 10 Belohnungen. Tukan bringt die Post, Sternschnuppen, Regenbogen.
 
-const AUF_POS := Vector3(-5.5, 0, 276.0)
+const AUF_POS := Vector3(LP.PLAN.Aufgaben[0], 0, LP.PLAN.Aufgaben[1])
 const AUF_ITEMS := ["fisch", "harz", "kokos", "banane", "melone"]
 const STEMPEL_MAX := 10
 const JZ_SECS := 6 * 3600
@@ -21295,7 +21314,7 @@ func jz_sell() -> float:
 func _build_auftraege() -> void:
 	auf_board = Node3D.new()
 	auf_board.position = AUF_POS
-	auf_board.basis = Basis.looking_at(Vector3(SPAWN.x, 0, SPAWN.z) - AUF_POS, Vector3.UP)
+	auf_board.basis = Basis.looking_at(FIRE_POS - AUF_POS, Vector3.UP)
 	add_child(auf_board)
 	var mi := MeshInstance3D.new()
 	mi.mesh = glb_mesh("res://models/auftraege.glb", "Brett")  # art/auftraege.py

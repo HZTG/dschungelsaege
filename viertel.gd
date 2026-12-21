@@ -8,8 +8,8 @@ extends Node
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
-const WINKEL := 1.955      # Richtung vom Camp-Mittelpunkt (atan2(z, x)): süd-südwest
-const ABST := 46.0
+const WINKEL := PI / 2      # Richtung vom Camp-Mittelpunkt (atan2(z, x)): Update 132 vor dem Südtor
+const ABST := 91.0
 const HX := 15.0           # halbe Breite (lokal x)
 const HZ := 12.0           # halbe Tiefe (lokal z, +z zeigt vom Camp weg)
 const TOR_B := 3.0         # halbe Torbreite
@@ -493,7 +493,7 @@ func _laternen_setzen() -> void:
 func laternen_neu() -> void:
 	laternen_weg.clear()
 	var cw = main.campwege
-	if cw == null or cw.astar == null:
+	if cw == null:
 		_laternen_setzen()
 		return
 	var seite := 1.0
@@ -506,9 +506,9 @@ func laternen_neu() -> void:
 		var dir := (b - a) / len
 		var quer := Vector3(-dir.z, 0, dir.x)
 		var t := 3.0
-		while t < len - 1.5:
+		while t < len - 0.5:
 			seite = -seite
-			var p: Vector3 = a + dir * t + quer * 1.45 * seite
+			var p: Vector3 = a + dir * t + quer * float(s[2]) * seite
 			if _lat_ok(p, cw):
 				laternen_weg.append(Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), p))
 			t += LAT_ABST
@@ -516,14 +516,10 @@ func laternen_neu() -> void:
 
 
 func _lat_ok(p: Vector3, cw) -> bool:
-	var c: Vector2i = cw._zelle(p)
-	if not cw.astar.is_in_boundsv(c) or cw.astar.is_point_solid(c):
+	if main.LP.auf_strasse(p, 0.4) or main.lplan.flaeche(p, "", 0.7) != "" or main.lplan.schild_nah(p, 2.2) or main.LP.flaeche_frei(p) >= 0:  # Update 132
 		return false
-	if p.distance_to(main._flat(main.FIRE_POS)) < cw.PLATZ_R + 2.0 or drin(p, -1.0):
+	if p.distance_to(main._flat(main.FIRE_POS)) < cw.PLATZ_R + 3.5 or drin(p, -1.0):
 		return false
-	for s in cw.wege:  # nicht auf einen anderen Weg
-		if Geometry3D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < 1.25:
-			return false
 	for l in laternen_weg + laternen_fest:
 		if (l as Transform3D).origin.distance_to(p) < 4.5:
 			return false
@@ -535,14 +531,14 @@ func _lat_ok(p: Vector3, cw) -> bool:
 func _schwarm() -> void:
 	schwarm = GPUParticles3D.new()
 	schwarm.name = "Gluehwuermchen"
-	schwarm.amount = 220
+	schwarm.amount = 420
 	schwarm.lifetime = 7.0
 	schwarm.preprocess = 7.0
-	schwarm.visibility_aabb = AABB(Vector3(-60, -2, -60), Vector3(120, 8, 120))
+	schwarm.visibility_aabb = AABB(Vector3(-105, -2, -105), Vector3(210, 8, 210))
 	schwarm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = Vector3(48, 1.2, 48)
+	pm.emission_box_extents = Vector3(90, 1.2, 90)
 	pm.gravity = Vector3.ZERO
 	pm.initial_velocity_min = 0.1
 	pm.initial_velocity_max = 0.4
@@ -576,7 +572,7 @@ func _schwarm() -> void:
 	schwarm.draw_pass_1 = q
 	schwarm.emitting = false
 	main.add_child(schwarm)
-	schwarm.global_position = (main.CENTER + mitte) * 0.5 + Vector3(0, 1.6, 0)
+	schwarm.global_position = main.CENTER + Vector3(0, 1.6, 14)
 
 
 # ---------------------------------------------------------------- Takt
@@ -645,7 +641,7 @@ func _process(delta: float) -> void:
 	if acc <= 0.0:
 		acc = 0.5
 		var cw = main.campwege
-		if cw and cw.key != wege_key and cw.astar != null:
+		if cw and cw.key != wege_key:
 			wege_key = cw.key
 			laternen_neu()
 		_nacht()

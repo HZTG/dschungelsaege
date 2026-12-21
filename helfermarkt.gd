@@ -229,14 +229,14 @@ func _bauen() -> void:
 	if st == null:
 		return
 	var o: Vector3 = st.global_position
-	var vor: Vector3 = main._flat(main.SPAWN - o).normalized()  # Bewerber stehen auf der Camp-Seite
+	var vor: Vector3 = main._flat(-st.global_basis.z).normalized()  # Bewerber stehen vor dem Stand
 	var seite := vor.cross(Vector3.UP)
 	var bew: Array = main.prog.get("bew", [])
 	for i in bew.size():
 		var c: Dictionary = bew[i]
 		# Update 84 (Adrian: "steht nicht ordentlich"): Bewerber in einer Reihe NEBEN dem Stand statt davor
-		# Update 85 (Adrian: "der helfermarkt steht im weg"): weiter weg vom Stand und mehr Abstand untereinander
-		var p: Vector3 = o + vor * (5.2 - absf(float(i) - 1.0) * 0.7) + seite * (float(i) - 1.0) * 3.0
+		# Update 85 (Adrian: "der helfermarkt steht im weg"): weiter weg vom Stand und mehr Abstand untereinander; Update 132: neben der Straße, nicht darauf
+		var p: Vector3 = o + vor * 3.5 + seite * (float(i) - 1.0) * 3.0
 		var root := Node3D.new()
 		main.add_child(root)
 		root.global_position = p
