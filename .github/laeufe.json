@@ -1,0 +1,1 @@
+[{"name":"platz1","bild":false,"minuten":6,"args":"--host --port=7000 --shot --u109check --wait=1"},{"name":"platz2","bild":false,"minuten":6,"args":"--host --port=7000 --shot --u109check --wait=1"}]
