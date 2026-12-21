@@ -37,7 +37,7 @@ func _ort() -> void:
 	for i in KEYS.size():
 		var x := 3.0 - i * 1.2
 		figuren[KEYS[i]] = teil("Ruhm_" + KEYS[i], Vector3(x, 1.345, 1.45))
-		var l := schild("", Vector3(x, 2.62, 1.925), 17)
+		var l := schild("", Vector3(x, 2.62, 1.925), 24)
 		l.width = 200
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tafeln[KEYS[i]] = l

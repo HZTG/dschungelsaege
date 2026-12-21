@@ -8,6 +8,7 @@ const GLB := "res://models/orte7.glb"
 const ERST := 15.6           # neue Plätze erst suchen, wenn alle anderen Orte sitzen (letzte Suche bei 15.5 s)
 const RINGE := [24.0, 28.0, 32.0, 36.0, 40.0, 45.0, 50.0, 56.0, 63.0, 70.0]
 const NAH := 45.0
+const VORPLATZ := 6.0        # so weit vor dem Ort stehen keine Bäume
 
 var main: Node
 var fk: Node
@@ -71,7 +72,7 @@ func _process(delta: float) -> void:
 	if multiplayer.is_server():
 		if saison != int(main.season):  # neue Saison: nachgewachsene Bäume im Ort wieder weg
 			saison = int(main.season)
-			fk._roden(node, PLATZ)
+			_lichten()
 		if int(main.prog.get("orte7", 1)) < int(main.unlocked_zone):
 			main.prog["orte7"] = int(main.unlocked_zone)
 		_host(delta)
@@ -95,12 +96,19 @@ func errichten(feiern := true) -> void:
 	_ort()
 	saison = int(main.season)
 	fk.platz(node, PLATZ, RINGE, feiern)  # Selbsttest (feiern = false) merkt sich keinen Platz
+	if feiern and multiplayer.is_server():
+		_lichten()
 	if war_zu and feiern and not headless:  # im Spiel freigeschaltet: wächst aus dem Boden
 		node.scale = Vector3.ONE * 0.05
 		var tw := create_tween()
 		tw.tween_property(node, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		main.confetti_at(node.global_position + Vector3(0, 3, 0))
 		main.show_banner("NEU IM CAMP: " + titel.to_upper(), neu_text)
+
+
+## Host: Bauplatz und Vorplatz (-Z ist vorn) frei von Bäumen, sonst sieht man den Ort nicht
+func _lichten() -> void:
+	fk._roden(node, AABB(PLATZ.position - Vector3(0, 0, VORPLATZ), PLATZ.size + Vector3(0, 0, VORPLATZ)))
 
 
 # ---------------------------------------------------------------- Helfer für die Kinder
@@ -139,7 +147,7 @@ func laterne(pos: Vector3, weit := 6.0) -> void:
 	b.material_override = m
 	var l := OmniLight3D.new()
 	l.light_color = Color(1, 0.76, 0.45)
-	l.light_energy = 1.6
+	l.light_energy = 2.4
 	l.omni_range = weit
 	l.position = Vector3(0, -0.25, 0)
 	l.distance_fade_enabled = true
