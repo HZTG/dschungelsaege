@@ -612,9 +612,7 @@ func _roden() -> void:
 				_baeume_bei((w[0] as Vector3).lerp(w[1], float(f) / n), 0.9, neu)
 	if main.meinbaum:
 		for t in main.meinbaum.baeume:
-			_baeume_bei((t.node as Node3D).global_position, 2.0, neu)
-	if main.hschule and is_instance_valid(main.hschule.node):  # Übungsring (folgt dem Helfer-Markt)
-		_baeume_bei(main.hschule.node.global_position, 3.8, neu)
+			_baeume_bei((t.node as Node3D).global_position, 3.8, neu)  # Update 132: der Zauberbaum ist breit (Äste bis 3.7 m)
 	if not neu.is_empty():
 		main.set_tree_states(neu, 2)  # jeder Rechner rodet für sich (gleiches Ergebnis), auch nach einer neuen Saison
 

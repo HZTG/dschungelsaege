@@ -166,11 +166,11 @@ func prompt(_t: Array) -> String:
 	if fertig():
 		return "Säge-Werkbank: deine Kettensäge läuft!"
 	if int(main.tool_level) < AB:
-		return "Säge-Werkbank: Teile gibt es ab der Mond-Sichelaxt (Schmiede Stufe %d)" % (AB + 1)
+		return "Säge-Werkbank: Teile gibt es ab der Mond-Sichelaxt"
 	var d := naechstes()
 	if d.is_empty():
-		if int(main.tool_level) < STUFE - 1:
-			return "Alle Teile drin! Anwerfen geht ab Schmiede-Stufe %d" % STUFE
+		if main.tool_ziel(int(main.tool_level)) < STUFE:  # erst Schleifen und Veredeln der Mond-Sichelaxt
+			return "Alle Teile drin! Anwerfen geht, wenn die Mond-Sichelaxt veredelt ist"
 		return "[E] Am Seil ziehen und anwerfen! (%d / %d)" % [int(stand().get("zug", 0)), ZUEGE]
 	return "[E] %s einbauen: %s, %s Geld" % [d.n, kosten_text(d.cost), main.fmt(preis())]
 
@@ -243,10 +243,10 @@ func req_zug() -> void:
 	var s: int = main._sender()
 	if not _nah(s):
 		return
-	if int(main.tool_level) < STUFE - 1:
-		main._tell(s, "Anwerfen geht erst ab Schmiede-Stufe %d." % STUFE)
+	if main.tool_ziel(int(main.tool_level)) < STUFE:
+		main._tell(s, "Anwerfen geht erst, wenn die Mond-Sichelaxt am Amboss veredelt ist.")
 		return
-	if int(main.tool_level) >= main.up_cap():
+	if STUFE > main.up_cap():
 		main._tell(s, "Das Werkzeug ist für diese Zone voll. In der nächsten Zone springt die Säge an!")
 		return
 	var st := stand()

@@ -385,7 +385,9 @@ func eintraege() -> Array:
 		var kann: bool = main.money >= p and hat_erz
 		out.append({"id": "h_" + k, "icon": u.icon, "name": u.name, "stufe": s, "max": int(u.max), "effekt": "%s pro Stufe" % u.txt,
 			"farbe": Color(0.85, 0.6, 0.35), "lock": lock, "kann": kann, "preis": "%d %s + %s" % [int(ek[1]), main.ITEMS[ek[0]].name, main.fmt(p)],
-			"fehlt": "" if kann else ("fehlt %s" % main.ITEMS[ek[0]].name if not hat_erz else "fehlen %s" % main.fmt(p - main.money)),
+			"vorher": main.upgf._jetzt_danach(u.txt, s)[0], "nachher": main.upgf._jetzt_danach(u.txt, s)[1],
+			"kosten": [[main.icon_tex("item_" + str(ek[0])), "%d %s" % [int(ek[1]), main.ITEMS[ek[0]].name], hat_erz], [main.upgf.MUENZE, main.fmt(p), main.money >= p]],
+			"fehlt": "" if kann else ("Es fehlt %s" % main.ITEMS[ek[0]].name if not hat_erz else "Es fehlen %s Geld" % main.fmt(p - main.money)),
 			"kaufen": func(): req_upg.rpc_id(1, k)})
 	return out
 
@@ -419,9 +421,7 @@ func req_upg(k: String) -> void:
 func upg_fx(_k: String) -> void:
 	if headless or bank == null:
 		return
-	main.chips(bank.global_position + Vector3(-0.7, 1.4, 0), Color(1, 0.7, 0.3), 16)
-	main.play_sfx("klopf", bank.global_position, 0.0, 0.8)
-	main.play_sfx("pling", bank.global_position, -4.0, 1.2)
+	main.chips(bank.global_position + Vector3(-0.7, 1.4, 0), Color(1, 0.7, 0.3), 16)  # das neue Werkzeug am Brett zeigt ausbau.gd
 
 
 func selbsttest(fails: Array) -> void:

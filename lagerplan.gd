@@ -68,7 +68,6 @@ const PLAN := {
 	"huette": [8.8, 312.0, 90.0, 6.2, 2.0, "Helfer-Markt", "helfer"],
 	"HelferWerkplatz": [7.8, 331.8, 90.0, 4.9, 3.0, "Helfer-Werkplatz", "helfer"],
 	"Baumschule": [-8.4, 322.1, -90.0, 5.2, 3.4, "Baumschule", "helfer"],
-	"Uebungsplatz": [-10.0, 312.9, -90.0, 6.6, 7.0, "Helfer-Schule", "helfer"],
 	"BerufsTafel": [6.9, 294.0, -164.0, 5.4, 2.0, "Berufe", "helfer"],
 	"ZunftTafel": [8.2, 323.0, 90.0, 3.2, 1.9, "Zünfte", "helfer"],
 	# Handel
@@ -116,21 +115,24 @@ const PLAN := {
 	"Sternwarte": [-17.5, 184.0, -90.0, 4.0, 4.0, "Sternwarte", "abenteuer"],
 	"Denkmal": [-9.0, 190.0, -90.0, 4.0, 4.0, "Denkmal", "abenteuer"],
 	"AussichtsTurm": [23.0, 182.0, 90.0, 17.6, 13.2, "Aussichtsturm", "abenteuer"],
+	# Update 134: Natur und Spaß
+	"NaturEcke": [-11.7, 203.9, 10.0, 10.2, 3.6, "Natur-Ecke", "wohnen"],
+	"DuellPlatz": [13.2, 255.7, 137.3, 7.2, 5.2, "Holzfäller-Duell", "spass"],
+	"Flohmarkt": [-16.6, 307.0, -24.1, 6.3, 4.6, "Affen-Flohmarkt", "handel"],
+	"WetterWette": [48.2, 247.6, 114.9, 5.4, 3.4, "Wetter-Wette", "spass"],
+	"Wunschbrunnen": [18.0, 262.9, -158.6, 3.4, 4.2, "Wunschbrunnen", "spass"],
+	"MessTafel": [5.3, 289.0, 105.6, 2.6, 2.1, "Mess-Tafel", "handwerk"],
 }
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
-	[-42.6, 289.9, -65.0, 9.0, 8.0],
-	[-22.9, 315.0, -27.0, 9.0, 8.0],
-	[-21.2, 331.5, -19.0, 8.0, 7.0],
-	[17.0, 206.7, 165.0, 8.0, 7.0],
-	[-55.4, 305.9, -57.0, 8.0, 7.0],
-	[-20.8, 289.4, 133.0, 6.0, 5.0],
-	[-6.9, 230.6, -170.0, 6.0, 5.0],
-	[33.5, 308.5, 41.0, 6.0, 5.0],
-	[27.0, 316.8, 30.0, 6.0, 5.0],
-	[-61.1, 285.2, -76.0, 6.0, 5.0],
-	[-65.1, 263.2, -96.0, 6.0, 5.0],
-	[-31.5, 329.2, -28.0, 6.0, 5.0],
+	[-65.8, 285.8, 103.5, 8.0, 7.0],
+	[-22.1, 333.8, 160.9, 8.0, 7.0],
+	[-6.8, 310.5, -99.5, 6.0, 5.0],
+	[-64.1, 263.3, 174.1, 6.0, 5.0],
+	[-41.5, 323.8, 142.4, 6.0, 5.0],
+	[-57.3, 305.9, 122.1, 6.0, 5.0],
+	[-31.2, 330.3, 152.6, 6.0, 5.0],
+	[-48.2, 285.8, -71.9, 6.0, 5.0],
 ]
 ## Holzschild je Gebäude: [x, z, Drehung], aus demselben Werkzeug (frei von Gebäuden und Straßen)
 const SCHILDER := {
@@ -149,7 +151,6 @@ const SCHILDER := {
 	"huette": [6.5, 308.5, 90.0],
 	"HelferWerkplatz": [5.0, 328.9, 90.0],
 	"Baumschule": [-5.4, 325.1, -90.0],
-	"Uebungsplatz": [-5.2, 316.6, -90.0],
 	"BerufsTafel": [4.9, 297.0, -164.0],
 	"ZunftTafel": [5.9, 321.0, 90.0],
 	"Holzhof": [-4.8, 337.4, -90.0],
@@ -184,6 +185,12 @@ const SCHILDER := {
 	"Sternwarte": [-14.2, 186.4, -90.0],
 	"Denkmal": [-5.7, 192.4, -90.0],
 	"AussichtsTurm": [15.1, 172.8, 90.0],
+	"NaturEcke": [-7.7, 200.4, 10.0],
+	"DuellPlatz": [7.4, 254.9, 137.3],
+	"Flohmarkt": [-12.4, 308.9, -24.1],
+	"WetterWette": [44.9, 246.9, 114.9],
+	"Wunschbrunnen": [20.2, 265.4, -158.6],
+	"MessTafel": [4.6, 286.4, 105.6],
 }
 ## große Viertel-Schilder an den Ring-Kreuzungen: [Viertel, x, z, Drehung]
 const VIERTEL_SCHILDER := [

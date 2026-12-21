@@ -98,8 +98,8 @@ func art(a: Dictionary) -> Dictionary:
 ## Grundschaden einer Axt: Baum-HP ihrer Zone / ZIEL, mal Seltenheit, Wurf, Art, Schmiede-Stufe und "Scharf"
 func axt_dmg(a: Dictionary) -> float:
 	if a.is_empty():
-		return main.zone_hp(1) / ZIEL * 0.8
-	return main.zone_hp(int(a.z)) / ZIEL * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
+		return main.zone_hp_roh(1) / ZIEL * 0.8
+	return main.zone_hp_roh(int(a.z)) / ZIEL * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
 		* (1.0 + 0.06 * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
 
 
@@ -478,7 +478,7 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 	for k in a.get("t", {}):
 		zeilen.append("• " + trait_text(k, float(a.t[k])))
 	var bz := int(main.unlocked_zone)
-	zeilen.append("Ein Baum aus Zone %d braucht etwa %d Schläge." % [bz, int(ceil(main.zone_hp(bz) / maxf(1.0, axt_dmg(a) * main.perm_dmg_mult())))])
+	zeilen.append("Ein Baum aus Zone %d braucht etwa %d Schläge." % [bz, int(ceil(main.zone_hp(bz) / maxf(1.0, axt_dmg(a) * main.tool_faktor(main.tool_level) * main.perm_dmg_mult())))])
 	info.text = "\n".join(zeilen)
 	var aid := int(a.id)
 	var ist_eq := not eq.is_empty() and int(eq.id) == aid
@@ -669,7 +669,7 @@ func selbsttest(peer: int) -> String:
 	a["m"] = 2
 	a["st"] = 0
 	a["t"] = {}
-	var hits: float = main.zone_hp(3) / axt_dmg(a)
+	var hits: float = main.zone_hp_roh(3) / axt_dmg(a)
 	if absf(hits - ZIEL) > 0.01:
 		return "ziel %.2f" % hits
 	var n0 := aexte_von(pn).size()

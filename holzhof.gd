@@ -85,6 +85,8 @@ func ankunft(s: int, n: int, geld: float, quelle: String, von: Vector3) -> float
 	h.wege[quelle] = [int(w[0]) + n, float(w[1]) + bezahlt]
 	dirty = true
 	ankunft_fx.rpc(von, mini(n, 6), bezahlt, rein)
+	if quelle == "helfer":
+		main.helfer_geld += bezahlt
 	return bezahlt
 
 
