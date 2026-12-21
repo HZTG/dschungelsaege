@@ -1393,6 +1393,13 @@ func _build_world() -> void:
 	_build_monkeys()
 	_make_special(0, "mega", 0, mega_pos(), MEGA_HP, MEGA_HP)
 
+	var pt := Timer.new()  # Update 110: Leistung, kleine Dinge weit weg nicht zeichnen, Kleinkram ohne Schatten
+	pt.wait_time = 60.0
+	pt.autostart = true
+	pt.timeout.connect(perf_tune)
+	add_child(pt)
+	get_tree().create_timer(12.0).timeout.connect(perf_tune)
+
 	piece_root = Node3D.new()
 	add_child(piece_root)
 	players_node = Node3D.new()
@@ -22688,3 +22695,35 @@ func _sweep_knoepfe(n: Node) -> Array:
 			a.append(c)
 		a.append_array(_sweep_knoepfe(c))
 	return a
+
+
+## Update 110 (Adrian: "das Spiel laggt extrem"): jedes kleine Modell bekommt eine Sichtweite (weit weg = nicht zeichnen),
+## winziger Kleinkram wirft keinen Schatten mehr. Läuft alle 20 s über neue Teile, schon bearbeitete werden übersprungen.
+const PERF_KLEIN := 6.0     # bis zu dieser Größe (m) gilt ein Modell als klein
+const PERF_WINZIG := 1.2    # darunter: kein Schatten
+const PERF_SICHT := 150.0   # kleine Modelle verschwinden ab hier (Nebel deckt das)
+const PERF_SICHT_WINZIG := 70.0
+
+func perf_tune() -> void:
+	if not in_game and players_node == null:
+		return
+	for c in get_children():
+		if c == players_node or c is Camera3D:
+			continue
+		var st: Array = [c]
+		while not st.is_empty():
+			var x: Node = st.pop_back()
+			if x.has_meta("perf"):
+				continue
+			if x is MeshInstance3D:
+				var mi := x as MeshInstance3D
+				mi.set_meta("perf", true)
+				if mi.mesh and mi.visibility_range_end <= 0.0:
+					var a := mi.get_aabb()
+					var gr := maxf(a.size.x * absf(mi.global_transform.basis.get_scale().x), maxf(a.size.y * absf(mi.global_transform.basis.get_scale().y), a.size.z * absf(mi.global_transform.basis.get_scale().z)))
+					if gr < PERF_KLEIN:
+						mi.visibility_range_end = PERF_SICHT if gr >= PERF_WINZIG else PERF_SICHT_WINZIG
+						mi.visibility_range_end_margin = 8.0
+						if gr < PERF_WINZIG:
+							mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			st.append_array(x.get_children())

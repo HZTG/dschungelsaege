@@ -374,11 +374,11 @@ func _pfad_zeigen() -> void:
 	var mm2: MultiMesh = pfad_mm.multimesh
 	var liste := []
 	for k in pf:
-		if int(pf[k]) >= PFAD_SICHTBAR:
+		if int(pf[k]) >= PFAD_SICHTBAR and str(k).replace("(", "").replace(")", "").split(",").size() >= 2:
 			liste.append(k)
 	mm2.instance_count = liste.size()
 	for i in liste.size():
-		var xz: PackedStringArray = str(liste[i]).split(",")
+		var xz: PackedStringArray = str(liste[i]).replace("(", "").replace(")", "").split(",")
 		var n := int(pf[liste[i]])
 		var hh := absi(hash(liste[i]))
 		var c := Vector3((int(xz[0]) + 0.5) * PFAD_ZELLE, 0.014 + (hh % 5) * 0.001, (int(xz[1]) + 0.5) * PFAD_ZELLE)

@@ -58,6 +58,9 @@ var ziel: Array = []
 var ziel_frame := -10                     # target() läuft nur, wenn nichts davor in der [E]-Kette greift
 var scharf_k := ""
 var scharf_t := 0.0
+var karte_t := 0.0
+var karte_k := ""
+var karte_cache: Array = []
 var zustaende := [0, 0, 0, 0, 0]
 
 
@@ -203,9 +206,9 @@ func fab_anim(delta: float) -> void:
 		zustaende[i] = zustand(i, buf, on)
 		var l: Array = ampeln[i]
 		var blink := fmod(Time.get_ticks_msec() / 1000.0, 0.8) < 0.5
-		l[0].material_override = lampen.rot if zustaende[i] == 3 and blink else lampen.aus
-		l[1].material_override = lampen.gelb if zustaende[i] == 2 else lampen.aus
-		l[2].material_override = lampen.gruen if zustaende[i] == 1 else lampen.aus
+		_lampe(l[0], lampen.rot if zustaende[i] == 3 and blink else lampen.aus)  # nur bei Wechsel setzen (Leistung)
+		_lampe(l[1], lampen.gelb if zustaende[i] == 2 else lampen.aus)
+		_lampe(l[2], lampen.gruen if zustaende[i] == 1 else lampen.aus)
 		hocker[i].visible = main.fab_lvl[i] > 0 and not main.fab_helper[i]
 	for bi in baender.size():
 		_band(bi, delta, int(buf.get(QUELLE[bi], 0)), on)
@@ -241,6 +244,11 @@ func fab_anim(delta: float) -> void:
 	if alt_moebel >= 0 and mb < alt_moebel and main.fab_lvl[4] > 0:
 		main.chips(main.fab_root.global_transform * (main.fab_machines[4].position + Vector3(0, 1.9, 0)), Color(1, 0.85, 0.2), 6)
 	alt_moebel = mb
+
+
+func _lampe(m: MeshInstance3D, mat: Material) -> void:
+	if m.material_override != mat:
+		m.material_override = mat
 
 
 func _schlag(x: float) -> float:
@@ -401,11 +409,17 @@ func _process(delta: float) -> void:
 	if main == null or not main.in_game:
 		return
 	scharf_t -= delta
+	karte_t -= delta
 	if not headless and not ziel.is_empty() and Engine.get_process_frames() - ziel_frame <= 2 and main.overlay_kind == "" and main.stationen:
 		var a := _anker()
 		if a.has(ziel[1]):
 			var k: String = ziel[1]
-			main.stationen.fremd = [a[k], main.icon_tex("fab_m%d" % int(k.substr(1))), karte_text(k)]
+			if karte_t <= 0.0 or karte_k != k:  # Karte nur 4x pro Sekunde neu schreiben (Leistung)
+				karte_t = 0.25
+				karte_k = k
+				karte_cache = [a[k], main.icon_tex("fab_m%d" % int(k.substr(1))), karte_text(k)]
+			karte_cache[0] = a[k]
+			main.stationen.fremd = karte_cache
 	_muehle_tick(delta)
 
 
