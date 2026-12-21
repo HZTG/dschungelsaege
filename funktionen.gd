@@ -345,6 +345,27 @@ func baeume_auf(n: Node3D, p: AABB) -> PackedInt32Array:
 	return out
 
 
+## Keine Büsche und kein Gras in den neuen Orten und direkt davor (main._plant_chunk fragt)
+func frei_halten(pos: Vector3) -> bool:
+	for o in orte:
+		if pos.distance_squared_to(o.position) < 150.0:
+			var b: AABB = o.get_meta("platz")
+			var l: Vector3 = o.transform.affine_inverse() * pos
+			if l.x > b.position.x - 1.2 and l.x < b.end.x + 1.2 and l.z > b.position.z - 3.0 and l.z < b.end.z + 1.2:
+				return true
+	return false
+
+
+## Pflanzen um einen neuen Ort wegwerfen, main baut die Blöcke gleich neu (dann ohne den Ort)
+func pflanzen_neu(n: Node3D) -> void:
+	for x in [-10.0, 0.0, 10.0]:
+		for z in [-10.0, 0.0, 10.0]:
+			var k := Vector2i(floori((n.position.x + x) / main.CHUNK), floori((n.position.z + z) / main.CHUNK))
+			for mmi in main.plant_vis.get(k, []):
+				mmi.queue_free()
+			main.plant_vis.erase(k)
+
+
 ## Host: Bäume auf dem Bauplatz weg (wie beim Ausbau der Basis)
 func _roden(n: Node3D, p: AABB) -> void:
 	var ids := baeume_auf(n, p)

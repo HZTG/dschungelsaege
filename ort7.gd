@@ -92,12 +92,14 @@ func errichten(feiern := true) -> void:
 	node = Node3D.new()
 	node.name = str(name)
 	main.add_child(node)
+	node.set_meta("platz", PLATZ)
 	fk.orte.append(node)
 	_ort()
 	saison = int(main.season)
 	fk.platz(node, PLATZ, RINGE, feiern)  # Selbsttest (feiern = false) merkt sich keinen Platz
 	if feiern and multiplayer.is_server():
 		_lichten()
+	fk.pflanzen_neu(node)
 	if war_zu and feiern and not headless:  # im Spiel freigeschaltet: wächst aus dem Boden
 		node.scale = Vector3.ONE * 0.05
 		var tw := create_tween()
