@@ -203,7 +203,7 @@ func pose_anwenden(pl: Node3D) -> void:
 	pl.arm_r.rotation = Vector3(w[3] + wackel, 0, w[4] + wackel)
 	pl.leg_l.rotation.x = w[5]
 	pl.leg_r.rotation.x = w[5]
-	pl.model.position.y += float(w[7]) + absf(sin(t * 5.0)) * float(w[6])
+	pl.model.position.y = (pl.RIDE_Y if pl.riding else 0.0) + float(w[7]) + absf(sin(t * 5.0)) * float(w[6])
 
 
 func _look_setzen(l: int) -> void:
@@ -302,8 +302,8 @@ func _sucher_bauen() -> void:
 	sucher_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sucher_txt.anchor_left = 0.0
 	sucher_txt.anchor_right = 1.0
-	sucher_txt.anchor_top = 0.76
-	sucher_txt.anchor_bottom = 0.76
+	sucher_txt.anchor_top = 0.74
+	sucher_txt.anchor_bottom = 0.74
 	sucher_txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sucher.add_child(sucher_txt)
 
@@ -494,7 +494,7 @@ func _album_seite(s: Control, i: int) -> void:
 	var al := album()
 	if i == 0:
 		b.text(s, "Foto-Album", Rect2(40, 200, 520, 70), 58, Color(0.6, 0.18, 0.14), true)
-		b.text(s, "%d von %d Seitenplätzen beklebt" % [al.size(), ALBUM_MAX], Rect2(40, 290, 520, 40), 26, Color(0.5, 0.38, 0.22))
+		b.text(s, "%d von %d Fotos eingeklebt" % [al.size(), ALBUM_MAX], Rect2(40, 290, 520, 40), 26, Color(0.5, 0.38, 0.22))
 		b.text(s, "[P] nimmt die Kamera hoch.\n[1] wechselt: Sucher, Freie Kamera, Selfie.\n[Q] und [E] ändern die Pose, [R] den Look.\n[P] oder Klick löst aus.", Rect2(50, 400, 500, 200), 26)
 		b.text(s, "Ist das Album voll, macht das älteste Foto Platz.", Rect2(50, 640, 500, 60), 22, Color(0.5, 0.38, 0.22))
 		return
@@ -598,9 +598,9 @@ func _process(delta: float) -> void:
 			if modus == 0:
 				such += "Motiv: %s%s\n[P] auslösen   [1] Freie Kamera   [R] Look   [Esc] weg" % [nm, (" (%s)" % motiv_name) if motiv_name != "" else ""]
 			elif modus == 1:
-				such += "Pose: %s\nMaus drehen   Mausrad näher   [W][S] hoch, runter   [Q][E] Pose   [R] Look   [P] Klick!   [1] Selfie" % POSEN[pose_nr][0]
+				such += "Pose: %s\n[P] Klick!   [Q][E] Pose   [R] Look   [1] Selfie\nMaus drehen   Mausrad näher   [W][S] hoch, runter" % POSEN[pose_nr][0]
 			else:
-				such += "Bitte lächeln!\nMaus drehen   Mausrad näher   [R] Look   [P] Klick!   [1] Sucher"
+				such += "Bitte lächeln!\n[P] Klick!   [R] Look   [1] Sucher\nMaus drehen   Mausrad näher"
 			sucher_txt.text = such
 		if frei():
 			f_hoch = clampf(f_hoch + (Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")) * delta * 1.6, -0.9, 2.5 if modus == 1 else 0.6)

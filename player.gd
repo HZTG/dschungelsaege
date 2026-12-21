@@ -982,6 +982,8 @@ func _local_chop(delta: float) -> void:
 	if not info.locked:
 		main.aim_info = {"hp": info.hp, "max": info.max, "key": key, "near": near}  # Update 84: Lebensring ums Fadenkreuz
 	main.aim_text = "%s  %s / %s%s" % [info.name, main.fmt(info.hp), main.fmt(info.max), "" if near else "  - näher ran!"]
+	if main.funktionen and main.funktionen.fotos.oben:
+		main.aim_text = ""  # Update 132: freie Sicht im Sucher
 	if info.get("hard", "") != "":
 		main.aim_text += "\n" + info.hard
 	if info.locked:

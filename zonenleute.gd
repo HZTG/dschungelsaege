@@ -48,7 +48,19 @@ func _art(z: int) -> String:
 
 # ---------------------------------------------------------------- Plätze suchen (überall gleich, ohne Netz)
 
+var _bauten := []            # [Ort, Radius]: feste Gebäude und Lichtungen, die zonen.frei nicht kennt
+
+
 func _frei(p: Vector3, r: float, z: int) -> bool:
+	if _bauten.is_empty():
+		_bauten = [[main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0], [main.halle.POS, 32.0]]
+		for m in [main.finale, main.tiere, main.freunde, main.geschichten, main.minen2, main.feste, main.waechter, main.wz2, main.totems]:
+			_bauten.append_array(m.clear_spots())
+	if main._dist_c(p) < main.ZR[0] + 20.0:  # Abstand zum Camp, das noch wächst
+		return false
+	for b in _bauten:
+		if main._flat(p).distance_to(main._flat(b[0])) < float(b[1]) + r + 1.0:
+			return false
 	return main.zone_at(p) == z and main.zonen.frei(p, r, false, z, Vector2i(999999, 0)) and not main.draussen.frei_halten(p)
 
 
@@ -468,7 +480,7 @@ func fenster(o: Control) -> void:
 		zl.text = ("Geschafft: " if i < nr else "%d. " % (i + 1)) + (_aufgabe(z, i) if i <= nr else "...")
 		zl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		zl.custom_minimum_size.x = 520
-	main._lbl(c, 17, Color(0.4, 0.3, 0.18)).text = "Die Laterne hier brennt jetzt für immer." if fertig(z) else "Zum Schluss: +%s Geld und 2 Baumharz" % main.fmt(main.zone_value(z) * GELD * main.mill_mult())
+	main._lbl(c, 17, Color(0.4, 0.3, 0.18)).text = "Die Laterne hier brennt jetzt für immer." if fertig(z) else "Zum Schluss gibt es ein kleines Dankeschön: Geld und 2 Baumharz"
 
 
 ## Was kann man jetzt drücken?

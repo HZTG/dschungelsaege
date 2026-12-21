@@ -172,7 +172,7 @@ func bauen() -> void:
 		var n := Node3D.new()
 		n.position = p
 		node.add_child(n)
-		var l: Label3D = fk.schild(node, "", Vector3(p.x, 0.77, -0.565), 17, Color(0.25, 0.13, 0.05))
+		var l: Label3D = fk.schild(node, "", Vector3(p.x, 0.77, -0.565), 17, Color(0.98, 0.92, 0.75))
 		orte.append({"n": n, "krone": null, "sig": "", "name": "", "schild": l})
 	kanne = fk.teil(node, "natur", "BonsaiKanne", Vector3(-2.42, 0.82, 0.25), 0.4)
 	schere = fk.teil(node, "natur", "BonsaiSchere", Vector3(2.45, 0.84, -0.1), 0.7)

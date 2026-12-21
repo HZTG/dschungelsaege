@@ -1,7 +1,7 @@
 extends Node
 ## Update 132 Blumenwiesen: bunte Wiesen dort, wo eine Zone in die nächste übergeht (Margeriten, Tulpen, Lavendel).
 ## Billig gezeichnet: je Block und Blumenart ein MultiMesh mit einem gemeinsamen Material, kein Schatten, nur bis 75 m.
-## Der Wind steckt im Shader (shaders/wiese.gdshader). Gebaut wird in kleinen Häppchen (höchstens 1,5 ms je Bild).
+## Der Wind steckt im Shader (shaders/wiese.gdshader). Gebaut wird in kleinen Häppchen (höchstens 2 ms je Bild).
 ## Die Hecke an der gesperrten Grenze bleibt frei. Öffnet sich eine Zone, blüht es auch dort.
 
 var main: Node
@@ -14,7 +14,7 @@ const JE_ZELLE := 10           # Versuche je 5 x 5 m
 const BAND := 24.0             # so weit links und rechts der Grenze
 const SICHT := 75.0
 const BLOECKE := 3
-const BUDGET_US := 1500        # höchstens so lange je Bild bauen
+const BUDGET_US := 2000        # höchstens so lange je Bild bauen
 ## Farben je Blumenart, die Zone mischt sie durch
 const FARBEN := [[Color(1, 1, 0.97), Color(1.0, 0.86, 0.3), Color(0.97, 0.42, 0.34)], [Color(0.95, 0.3, 0.32), Color(1.0, 0.62, 0.72), Color(1.0, 0.75, 0.25)], [Color(0.66, 0.5, 0.95), Color(0.45, 0.55, 0.98), Color(0.9, 0.5, 0.85)]]
 
@@ -160,13 +160,13 @@ func _zelle(job: Dictionary) -> void:
 	var pfad: bool = main._on_trail(Vector3(m2.x, 0, m2.y), 2.1 + ZELLE * 0.75)
 	for v in JE_ZELLE:
 		var p := e + Vector3(rng.randf() * ZELLE, 0, rng.randf() * ZELLE)
+		if _belegt(p, hier) or not wiese(p) or (pfad and main._on_trail(p, 2.1)):
+			continue
 		var art := posmod(int(_rausch(p + Vector3(900, 0, 0)) * 9.0) + rng.randi() % 2, 3)  # gleiche Arten stehen zusammen
 		var sc := rng.randf_range(0.85, 1.35)
 		var hoch := sc * rng.randf_range(0.85, 1.15)
 		var rot := rng.randf() * TAU
 		var fa: Color = FARBEN[art][posmod(int(e.x / 40.0) + int(e.z / 40.0) + (1 if rng.randf() < 0.25 else 0), 3)].lightened(rng.randf() * 0.12)
-		if _belegt(p, hier) or not wiese(p) or (pfad and main._on_trail(p, 2.1)):
-			continue
 		job.aus[art][0].append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3(sc, hoch, sc)), p))
 		job.aus[art][1].append(fa)
 
