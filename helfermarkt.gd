@@ -1,28 +1,39 @@
 extends Node
-## Update 77 (Adrian: "helfer huette ganz raus mach das mit dem shabti prinzip"):
-## Statt Helfer-Stufen zu kaufen stehen am Helfer-Markt drei Bewerber mit Namen, Art und Eigenschaft.
-## Neu wuerfeln kostet etwas, alle 5 Minuten kommen von selbst neue. Die Crew hat begrenzte Plaetze
-## (3, kaufbar bis 8), jeder Helfer arbeitet sichtbar und kann einen Posten bekommen oder entlassen werden.
-## Daten (Host): prog.hw = Crew [{n, xp, mood, task, tr, k, post?}], prog.crew_n Plaetze,
-## prog.bew = 3 Bewerber [{k, n, tr, gold}], prog.bew_t Zeit der letzten Bewerber, prog.crew_v Migration.
+## Update 77 Shabti-Prinzip, Helfer-Plan "Holz-Shabtis" (Adrian: "Helfer sind ein Nebenbonus, nie das Haupteinkommen"):
+## - Bewerber sitzen auf der Bewerber-Bank am Lagerfeuer (höchstens 3). Alle 2 Minuten kommt ein neuer über den Weg
+##   ins Camp gelaufen, wenn ein Platz frei ist. Keine Glocke, kein Neu-Würfeln.
+## - [E] am Bewerber: eingestellt, und er sitzt gleich auf deiner Schulter.
+## - Wo man ihn absetzt, das ist seine Arbeit: an einem Sitz eines Arbeitsorts (helfersitze.gd), im Wald (Fäller),
+##   am Feuer (Pause). Sonst hat er keine Arbeit und wartet am Feuer. Zur Bank tragen + [E] = entlassen.
+## - Alle Helfer-Arten sind gleich stark (die Art ist nur das Aussehen), der Preis hängt an der Crew-Größe.
+## - Crew-Plätze: 2 am Anfang, jeder Ausbau des Helfer-Markts (Baumeister-Hütte) gibt einen mehr, bis 6.
+## Daten (Host): prog.hw = Crew [{n, xp, mood, task, tr, k, beruf?, post?, exp?}], prog.bew = Bewerber [{k, n, tr, gold}],
+## prog.bew_t Zeit des letzten Bewerbers, prog.crew_v Migration (1 = Update 77, 2 = Helfer-Plan).
 
 var main: Node
 
-const START_PLAETZE := 3
-const PLATZ_PREIS := [0, 0, 0, 1500.0, 25000.0, 400000.0, 6000000.0, 120000000.0]  # Preis fuer Platz Nr. i+1
-const NEU_ALLE := 300.0
+const START_PLAETZE := 2
+const MAX_PLAETZE := 6
+const PLATZ_PREIS := [0, 0, 0, 1500.0, 25000.0, 400000.0, 6000000.0, 120000000.0]  # alte gekaufte Plätze (nur Erstattung)
+const BANK_N := 3
+const NEU_ALLE := 120.0
 const GOLD_CHANCE := 0.08
-const GOLD_XP := 27.0  # Level 3
+const GOLD_XP := 16.0          # Level 3
+const PREIS_STAMM := 25.0      # Preis = so viele Stamm-Werte der besten Zone, x1.8 je Helfer in der Crew
+const ARTEN := 7               # Helfer-Arten 0..6 als Bewerber (der Drohnen-Schwarm passt nicht in den Dschungel)
+const BANK_PLATZ := AABB(Vector3(-1.5, 0.05, -1.0), Vector3(3.0, 2.2, 1.5))
+const ENTLASS_R := 2.6
 
-var nodes: Array = []
+var bank: Node3D
 var bew_key := ""
-var figs: Array = []   # [Node3D, Label3D, yaw, Wurzel, Start (lokal), Weg 0..1]
-var glocke := Vector3.INF
-var glocke_lb: Label3D
-var alt_bew: Array = []  # Update 106: wer neu ist, kommt ins Camp gelaufen
+var figs: Array = []   # [Figur, Schild, Halter, Start (lokal), Weg 0..1]
+var alt_bew: Array = []  # wer neu ist, kommt ins Camp gelaufen
 var gebaut := false
+var platz_t := 0.0
+var platziert := 0
 var t := 0.0
 var acc := 0.0
+var blick_i := -1  # Helfer, den ich gerade anschaue (dreht sich zu mir)
 
 
 func _process(delta: float) -> void:
@@ -30,71 +41,59 @@ func _process(delta: float) -> void:
 		return
 	t += delta
 	acc += delta
+	platz_t += delta
+	if bank == null:
+		_bank_bauen()
+	if (platziert == 0 and platz_t > 1.0) or (platziert == 1 and platz_t > 6.0) or (platziert == 2 and platz_t > 11.0):
+		platziert += 1  # nach den anderen Orten (Berufe-Orte bei 0.5 s und 9 s) noch einmal suchen
+		_bank_platz()
 	if acc >= 2.0:
 		acc = 0.0
 		if multiplayer.is_server():
 			fix()
-			if Time.get_unix_time_from_system() - float(main.prog.get("bew_t", 0.0)) > NEU_ALLE:
-				roll()
+			var bew: Array = main.prog.get("bew", [])
+			if bew.size() < BANK_N and Time.get_unix_time_from_system() - float(main.prog.get("bew_t", 0.0)) > NEU_ALLE:
+				bew.append(_neuer())
+				main.prog.bew = bew
+				main.prog.bew_t = Time.get_unix_time_from_system()
 				main.sync_prog.rpc(main.prog)
-	var stn = main.station_nodes.get("huette")
-	var key := str(main.prog.get("bew", [])) + (str(stn.global_position.round()) if stn else "-")  # Update 84: auch neu aufstellen, wenn der Stand verschoben wurde
-	if key != bew_key:
+		elif bank:
+			var bp = main.prog.get("bank_platz")
+			if typeof(bp) == TYPE_ARRAY and bp.size() == 3:
+				bank.global_position = Vector3(float(bp[0]), 0.0, float(bp[1]))
+				bank.rotation.y = float(bp[2])
+	var key := str(main.prog.get("bew", []))
+	if key != bew_key and bank:
 		bew_key = key
-		_bauen()
+		_figuren()
 	var ziel: Array = target(main.local_player.global_position) if main.local_player else []
 	for i in figs.size():
 		var f: Node3D = figs[i][0]
-		var nah: bool = ziel.size() > 2 and int(ziel[2]) == i  # Update 85: der angeschaute Bewerber winkt
-		var weg: float = figs[i][5]
-		if weg < 1.0:  # Update 106: neuer Bewerber läuft ins Camp zu seinem Podest
+		var nah: bool = ziel.size() > 2 and int(ziel[2]) == i
+		var weg: float = figs[i][4]
+		var fh: Node3D = figs[i][2]
+		if weg < 1.0:  # neuer Bewerber läuft über den Weg zur Bank
 			weg = minf(1.0, weg + delta / 6.0)
-			figs[i][5] = weg
-			var von: Vector3 = figs[i][4]
-			var fh: Node3D = f.get_parent()
-			fh.position = von.lerp(Vector3(0, 0.22, 0), weg)
+			figs[i][4] = weg
+			var von: Vector3 = figs[i][3]
+			var sitz := _sitz(i)
+			fh.position = von.lerp(sitz, weg)
 			f.position.y = absf(sin(t * 9.0 + i)) * 0.15
-			f.rotation.y = atan2(von.x, von.z)  # Blick in Laufrichtung
+			var lauf: Vector3 = sitz - von
+			f.rotation.y = atan2(-lauf.x, -lauf.z)  # Blick in Laufrichtung (lokal zur Bank)
 			(figs[i][1] as Label3D).visible = false
 			continue
-		(figs[i][1] as Label3D).visible = nah or main.helfer2.zeig(f.global_position + Vector3(0, 2.0, 0))  # Update 106: Schild nur beim Hinschauen
-		# Update 84: wer vor einem Bewerber steht, sieht ihn winken und huepfen, dann weiss man, wen [E] einstellt
-		f.position.y = absf(sin(t * (6.0 if nah else 2.2) + i)) * (0.25 if nah else 0.08)
-		f.rotation.y = (sin(t * 5.0) * 0.4 if nah else sin(t * 0.7 + i * 2.0) * 0.25) + float(figs[i][2])
-	if glocke_lb:
-		glocke_lb.visible = main.helfer2.zeig(glocke + Vector3(0, 2.0, 0))
+		fh.position = _sitz(i)
+		(figs[i][1] as Label3D).visible = nah or main.helfer2.zeig(f.global_position + Vector3(0, 1.6, 0))
+		f.position.y = absf(sin(t * 6.0 + i)) * 0.12 if nah else 0.0  # wer angeschaut wird, hüpft auf der Bank
+		f.rotation.y = sin(t * 5.0) * 0.4 if nah else sin(t * 0.5 + i * 2.0) * 0.15
 
 
-## Host: alte Spielstaende (Helfer-Stufen) werden zur Crew. Mehr als 8 gibt es nicht, der Rest wird erstattet.
-func fix() -> void:
-	if int(main.prog.get("crew_v", 0)) >= 1:
-		return
-	var old: Array = main._worker_kinds_alt()
-	var refund := 0.0
-	for i in main.HELPERS.size():
-		var keep := old.count(i)
-		for j in range(keep, int(main.helpers[i])):
-			refund += main.HELPERS[i].price * pow(1.22, j)
-	if not main.prog.has("hw"):
-		main.prog.hw = []
-	var hw: Array = main.prog.hw
-	main._hw_ensure(old.size())
-	hw.resize(old.size())
-	for i in old.size():
-		hw[i].k = int(old[i])
-	main.prog.crew_n = maxi(START_PLAETZE, hw.size())
-	main.prog.crew_v = 1
-	if refund > 0.0:
-		main.money += refund
-		main.notify.rpc("Die Helfer-Hütte ist jetzt der Helfer-Markt! Zu viele Helfer: %s Geld zurück." % main.fmt(refund))
-	sync_helpers()
-	if main.prog.get("bew", []).is_empty():
-		roll()
-	main._send_team(0, "")
-
+# ================================================================ Regeln
 
 func plaetze() -> int:
-	return int(main.prog.get("crew_n", START_PLAETZE))
+	var st: int = main.stationen.stufe("huette") if main.stationen else 1
+	return clampi(1 + st, START_PLAETZE, MAX_PLAETZE)
 
 
 func crew() -> Array:
@@ -108,41 +107,81 @@ func sync_helpers() -> void:
 	main.helpers = h
 
 
-func top_kind() -> int:
-	return clampi(int(main.unlocked_zone) / 3, 0, main.HELPERS.size() - 1)
+## Name, den noch keiner in der Crew oder auf der Bank hat (Fehler 8: alle hießen "Lotte")
+func freier_name() -> String:
+	var weg := {}
+	for h in crew():
+		weg[str(h.n)] = true
+	for c in main.prog.get("bew", []):
+		weg[str(c.n)] = true
+	var frei: Array = main.HELFER_NAMEN.filter(func(n): return not weg.has(n))
+	if frei.is_empty():
+		frei = main.HELFER_NAMEN
+	return frei[randi() % frei.size()]
 
 
-func roll() -> void:
-	var out := []
-	var top := top_kind()
-	for i in 3:
-		var k := randi_range(maxi(0, top - 2), top)
-		if i == 0:
-			k = top  # einer ist immer von der besten Art
-		out.append({"k": k, "n": main.HELFER_NAMEN[randi() % main.HELFER_NAMEN.size()],
-			"tr": main.HW_TRAITS.keys()[randi() % main.HW_TRAITS.size()], "gold": randf() < GOLD_CHANCE})
-	main.prog.bew = out
-	main.prog.bew_t = Time.get_unix_time_from_system()
+func _neuer() -> Dictionary:
+	return {"k": randi() % ARTEN, "n": freier_name(), "tr": main.HW_TRAITS.keys()[randi() % main.HW_TRAITS.size()], "gold": randf() < GOLD_CHANCE}
 
 
 func preis(c: Dictionary) -> float:
-	var k := int(c.k)
-	return main.HELPERS[k].price * pow(1.22, int(main.helpers[k])) * main.geld_s() * (1.6 if bool(c.get("gold", false)) else 1.0)
+	return main.zone_value(main.unlocked_zone) * PREIS_STAMM * pow(1.8, crew().size()) * (1.6 if bool(c.get("gold", false)) else 1.0)
 
 
-func gratis() -> bool:
-	return str(main.prog.get("bew_gratis", "")) != main._today()
+## Host: alte Spielstände. v1 (Update 77): Helfer-Stufen werden zur Crew. v2 (Helfer-Plan): Rang -> Level,
+## Nachtschicht/Lohn/Schule weg, gekaufte Crew-Plätze erstattet.
+func fix() -> void:
+	if int(main.prog.get("crew_v", 0)) < 1:
+		var old: Array = main._worker_kinds_alt()
+		var refund := 0.0
+		for i in main.HELPERS.size():
+			for j in range(old.count(i), int(main.helpers[i])):
+				refund += main.HELPERS[i].price * pow(1.22, j)
+		if not main.prog.has("hw"):
+			main.prog.hw = []
+		main._hw_ensure(old.size())
+		main.prog.hw.resize(old.size())
+		for i in old.size():
+			main.prog.hw[i].k = int(old[i])
+		main.prog.crew_n = maxi(3, main.prog.hw.size())
+		main.prog.crew_v = 1
+		if refund > 0.0:
+			main.money += refund
+			main.notify.rpc("Zu viele Helfer: %s Geld zurück." % main.fmt(refund))
+	if int(main.prog.crew_v) < 2:
+		var geld := 0.0
+		for p in range(3, mini(int(main.prog.get("crew_n", 3)), PLATZ_PREIS.size())):
+			geld += float(PLATZ_PREIS[p])
+		for h in crew():
+			if int(h.get("rang", 0)) > 0:
+				h.xp = maxf(float(h.get("xp", 0.0)), main.hw_xp_fuer(clampi(2 * int(h.rang), 1, main.HW_LVL_MAX)))
+			for k in ["rang", "tr_end", "tr_slot", "nacht", "tired"]:
+				h.erase(k)
+			if int(h.get("k", 0)) >= ARTEN:
+				h.k = randi() % ARTEN
+			if str(h.get("task", "")) == "sammeln":
+				h.beruf = "traeger"
+			h.task = "faellen"
+		for k in ["crew_n", "streik", "mpost", "nacht_log", "bew_gratis"]:
+			main.prog.erase(k)
+		var bew: Array = main.prog.get("bew", [])
+		main.prog.bew = bew.slice(0, BANK_N)
+		main.prog.crew_v = 2
+		sync_helpers()
+		if geld > 0.0:
+			main.money += geld
+		if not crew().is_empty():
+			main._send_team(0, "Neu bei den Helfern: Trag sie an ihre Arbeitsorte, dort arbeiten sie.%s" % ("  Gekaufte Crew-Plätze: %s Geld zurück." % main.fmt(geld) if geld > 0.0 else ""))
+	sync_helpers()
+	if main.prog.get("bew", []).is_empty() and not main.prog.has("bew_t"):
+		main.prog.bew = []
+		for _i in BANK_N:
+			main.prog.bew.append(_neuer())
+		main.prog.bew_t = Time.get_unix_time_from_system()
 
 
-func wuerfel_preis() -> float:
-	return maxf(30.0, main.zone_value(main.unlocked_zone) * 12.0)
+# ================================================================ Einstellen, entlassen (Host)
 
-
-func platz_preis() -> float:
-	return PLATZ_PREIS[mini(plaetze(), PLATZ_PREIS.size() - 1)]
-
-
-## Host: Bewerber einstellen
 @rpc("any_peer", "call_local", "reliable")
 func req_hire(i: int) -> void:
 	if not multiplayer.is_server():
@@ -152,139 +191,146 @@ func req_hire(i: int) -> void:
 	if i < 0 or i >= bew.size():
 		return
 	if crew().size() >= plaetze():
-		main._tell(s, "Die Crew ist voll (%d Plätze). Entlass jemanden oder kauf einen Platz an der Tafel." % plaetze())
+		main._tell(s, "Die Crew ist voll (%d Plätze). Bau den Helfer-Markt in der Baumeister-Hütte aus oder entlass jemanden." % plaetze())
 		return
 	var c: Dictionary = bew[i]
 	var p := preis(c)
 	if main.money < p:
-		main._tell(s, "Nicht genug Geld! %s braucht %s." % [c.n, main.fmt(p)])
+		main._tell(s, "Nicht genug Geld! %s kostet %s." % [c.n, main.fmt(p)])
 		return
 	main.money -= p
 	if not main.prog.has("hw"):
 		main.prog.hw = []
-	main.prog.hw.append({"n": c.n, "xp": GOLD_XP if bool(c.get("gold", false)) else 0.0, "mood": 100.0, "task": "faellen", "tr": c.tr, "k": int(c.k)})
+	main.prog.hw.append({"n": c.n, "xp": GOLD_XP if bool(c.get("gold", false)) else 0.0, "mood": 100.0, "task": "faellen", "tr": c.tr, "k": clampi(int(c.k), 0, ARTEN - 1)})
+	bew.remove_at(i)
+	main.prog.bew_t = Time.get_unix_time_from_system()  # der nächste Bewerber kommt in 2 Minuten
 	sync_helpers()
-	main.book_add("helfer%d" % int(c.k))
-	# Shabti-Prinzip: der Platz wird sofort neu besetzt
-	var top := top_kind()
-	bew[i] = {"k": randi_range(maxi(0, top - 2), top), "n": main.HELFER_NAMEN[randi() % main.HELFER_NAMEN.size()],
-		"tr": main.HW_TRAITS.keys()[randi() % main.HW_TRAITS.size()], "gold": randf() < GOLD_CHANCE}
-	main._send_team(0, "%s gehört jetzt zur Crew!%s" % [c.n, " Ein Gold-Bewerber, schon Level 3!" if bool(c.get("gold", false)) else ""])
-	main.buy_fx.rpc("helfer%d" % int(c.k))
+	main.book_add("helfer%d" % clampi(int(c.k), 0, ARTEN - 1))
+	var k: int = crew().size() - 1
+	var auf: bool = main._player(s) != null and not traeger.values().has(s) and k < main.WORKER_MAX
+	if auf:  # Helfer-Plan: er sitzt gleich auf der Schulter
+		traeger_sync.rpc(k, s)
+	main.sync_prog.rpc(main.prog)
+	main._send_team(0, "%s gehört jetzt zur Crew!%s%s" % [c.n, " Gold-Bewerber: schon Level 3!" if bool(c.get("gold", false)) else "",
+		" Er sitzt auf deiner Schulter: setz ihn an einem Arbeitsort oder im Wald ab." if auf else ""])
+	main.buy_fx.rpc("helfer%d" % clampi(int(c.k), 0, ARTEN - 1))
 
 
-@rpc("any_peer", "call_local", "reliable")
-func req_wuerfeln() -> void:
-	if not multiplayer.is_server():
-		return
-	var p := 0.0 if gratis() else wuerfel_preis()
-	if main.money < p:
-		main._tell(main._sender(), "Neu würfeln kostet %s." % main.fmt(p))
-		return
-	main.money -= p
-	main.prog.bew_gratis = main._today()  # Update 106: einmal am Tag gratis
-	roll()
-	main._send_team(0, "")
-	glocke_fx.rpc()
-
-
-@rpc("any_peer", "call_local", "reliable")
-func req_platz() -> void:
-	if not multiplayer.is_server() or plaetze() >= main.WORKER_MAX:
-		return
-	var p := platz_preis()
-	if main.money < p:
-		main._tell(main._sender(), "Ein neuer Platz kostet %s." % main.fmt(p))
-		return
-	main.money -= p
-	main.prog.crew_n = plaetze() + 1
-	main._send_team(0, "Die Crew hat jetzt %d Plätze!" % plaetze())
-	main.buy_fx.rpc("dorf")
-
-
+## Host: Helfer k verlässt die Crew. Fehler 1: alle Listen, die an der Nummer hängen, rücken mit.
 @rpc("any_peer", "call_local", "reliable")
 func req_entlassen(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= crew().size():
 		return
 	var n: String = str(crew()[k].n)
 	crew().remove_at(k)
+	if k < main.workers.size():
+		main.workers.remove_at(k)
+	var neu := {}
+	for i in traeger:
+		if int(i) != k:
+			neu[int(i) - 1 if int(i) > k else int(i)] = traeger[i]
+	traeger_alle.rpc(neu)
 	sync_helpers()
+	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "%s verabschiedet sich und winkt. Tschüss!" % n)
 
 
-@rpc("authority", "call_local", "reliable")
-func glocke_fx() -> void:
-	main.play_sfx("klingel")
+# ================================================================ Welt: Bewerber-Bank am Lagerfeuer
+
+func _bank_bauen() -> void:
+	bank = Node3D.new()
+	bank.name = "BewerberBank"
+	main.add_child(bank)
+	var mi := MeshInstance3D.new()
+	mi.mesh = main.glb_mesh("res://models/helferdorf.glb", "Bank")
+	bank.add_child(mi)
+	var b := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(2.4, 0.5, 0.5)
+	cs.shape = bs
+	cs.position = Vector3(0, 0.25, 0)
+	b.add_child(cs)
+	bank.add_child(b)
+	_bank_platz()
 
 
-# ---------- Welt: Stand, drei Bewerber auf Podesten, Glocke ----------
-
-func _bauen() -> void:
-	for n in nodes:
-		n.queue_free()
-	nodes.clear()
-	figs.clear()
-	glocke = Vector3.INF
-	var st: Node3D = main.station_nodes.get("huette")
-	if st == null:
+## Freier Platz am Lagerfeuer, die Sitzfläche (lokal -Z) schaut zum Feuer. Nichts darf ineinander stecken.
+func _bank_platz() -> void:
+	if bank == null:
 		return
-	var o: Vector3 = st.global_position
-	var vor: Vector3 = main._flat(main.SPAWN - o).normalized()  # Bewerber stehen auf der Camp-Seite
-	var seite := vor.cross(Vector3.UP)
+	if not multiplayer.is_server():
+		return  # Clients nehmen den Platz vom Host (prog.bank_platz)
+	var feuer: Vector3 = main._flat(main.FIRE_POS)
+	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	var best := 1e12
+	var wahl := [bank.global_position, bank.rotation.y]
+	for r in [5.5, 6.5, 7.5, 9.0, 10.5]:
+		for w in 24:
+			var a := w * TAU / 24.0
+			var q: Vector3 = feuer + Vector3(cos(a), 0, sin(a)) * float(r)
+			bank.global_position = q
+			var zu: Vector3 = feuer - q
+			bank.rotation = Vector3(0, atan2(-zu.x, -zu.z), 0)
+			var s: float = float(r) * 0.5
+			if main.lplan.flaeche(q, "", 1.4) != "":  # Sachen vom Lagerfeuer-Platz stehen dort (auch wenn sie erst später geladen werden)
+				s += 5000.0
+			s += main.berufe.wertung(bank, BANK_PLATZ, alle) if main.berufe else main.stationen._treffer(bank, alle, BANK_PLATZ).size() * 1000.0
+			if s < best:
+				best = s
+				wahl = [q, bank.rotation.y]
+		if best < 1000.0:
+			break
+	bank.global_position = wahl[0]
+	bank.rotation.y = wahl[1]
+	main.prog.bank_platz = [bank.global_position.x, bank.global_position.z, bank.rotation.y]
+
+
+## Sitzplatz i auf der Bank (lokal)
+func _sitz(i: int) -> Vector3:
+	return Vector3((float(i) - 1.0) * 0.8, 0.42, -0.05)
+
+
+func _figuren() -> void:
+	for f in figs:
+		(f[2] as Node3D).queue_free()
+	figs.clear()
 	var bew: Array = main.prog.get("bew", [])
-	for i in bew.size():
+	for i in mini(bew.size(), BANK_N):
 		var c: Dictionary = bew[i]
-		# Update 84 (Adrian: "steht nicht ordentlich"): Bewerber in einer Reihe NEBEN dem Stand statt davor
-		# Update 85 (Adrian: "der helfermarkt steht im weg"): weiter weg vom Stand und mehr Abstand untereinander
-		var p: Vector3 = o + vor * (5.2 - absf(float(i) - 1.0) * 0.7) + seite * (float(i) - 1.0) * 3.0
-		var root := Node3D.new()
-		main.add_child(root)
-		root.global_position = p
-		nodes.append(root)
 		var gold := bool(c.get("gold", false))
-		main._mesh(main._cyl(0.75, 0.85, 0.22, 12), Vector3(0, 0.11, 0), Color(1.0, 0.8, 0.25) if gold else Color(0.55, 0.38, 0.22), root)
-		var f: Node3D = main._make_helper(int(c.k))
 		var fh := Node3D.new()
-		fh.position = Vector3(0, 0.22, 0)
-		root.add_child(fh)
+		bank.add_child(fh)
+		var f: Node3D = main._make_helper(clampi(int(c.k), 0, main.HELPERS.size() - 1))
+		var kp: Array = main.berufe.koerper(f) if main.berufe else []
+		if not kp.is_empty():  # große Tiere passen auch auf die Bank
+			f.scale = Vector3.ONE * minf(1.0, 0.75 / maxf(0.1, (kp[0] as AABB).size.x))
 		fh.add_child(f)
-		var yaw := atan2(-vor.x, -vor.z)
 		var tr: Dictionary = main.HW_TRAITS.get(str(c.tr), {"name": "?", "desc": ""})
-		var lb: Label3D = main._label("%s%s\n%s" % ["★ " if gold else "", c.n, main.fmt(preis(c))], Vector3(0, 2.4, 0), root, 44)
+		var lb: Label3D = main._label("%s%s · %s\n%s" % ["★ " if gold else "", c.n, tr.name, main.fmt(preis(c))], Vector3(0, 1.9, 0), fh, 40)
 		lb.modulate = Color(1, 0.85, 0.3) if gold else Color(1, 1, 1)
 		lb.visibility_range_end = 16.0
 		var neu: bool = gebaut and (i >= alt_bew.size() or str(alt_bew[i]) != str(c))
-		var von: Vector3 = seite * (14.0 if i >= 1 else -14.0) + vor * 3.0
-		if neu:
-			fh.position = von
-		figs.append([f, lb, yaw, root, von, 0.0 if neu else 1.0])
+		var von: Vector3 = Vector3(14.0 if i % 2 == 0 else -14.0, 0, -4.0)  # kommt von der Seite über den Weg
+		fh.position = von if neu else _sitz(i)
+		figs.append([f, lb, fh, von, 0.0 if neu else 1.0])
 		if gold:
 			var l := OmniLight3D.new()
 			l.light_color = Color(1, 0.8, 0.3)
-			l.omni_range = 3.0
-			l.light_energy = 1.2
-			l.position = Vector3(0, 1.5, 0)
-			root.add_child(l)
-	# Glocke: neue Bewerber
-	var gp: Vector3 = o + vor * 0.6 + seite * 3.4
-	var g := Node3D.new()
-	main.add_child(g)
-	g.global_position = gp
-	nodes.append(g)
-	main._mesh(main._cyl(0.05, 0.05, 1.6, 6), Vector3(0, 0.8, 0), Color(0.4, 0.26, 0.14), g)
-	main._mesh(main._cyl(0.12, 0.28, 0.32, 10), Vector3(0, 1.7, 0), Color(1.0, 0.78, 0.25), g)
-	glocke_lb = main._label("Glocke\nneue Bewerber", Vector3(0, 2.4, 0), g, 26)
-	glocke_lb.visibility_range_end = 18.0
-	glocke = gp
+			l.omni_range = 2.5
+			l.light_energy = 1.0
+			l.position = Vector3(0, 1.4, 0)
+			fh.add_child(l)
 	alt_bew = bew.duplicate(true)
 	gebaut = true
 
 
-## Update 85: der Bewerber, den man ANSCHAUT, zaehlt (bis 4.5 m), nicht nur wer am naechsten steht
+func bank_pos() -> Vector3:
+	return bank.global_position if bank else main._flat(main.FIRE_POS)
+
+
+## Der Bewerber, den man ANSCHAUT, zählt (bis 4.5 m)
 func target(pos: Vector3) -> Array:
-	var zt: Array = main.helfer2.zettel_target() if main.helfer2 else []  # Update 106: Morgenpost an der Tafel
-	if not zt.is_empty():
-		return zt
 	var best := []
 	var bs := INF
 	var lp = main.local_player
@@ -293,7 +339,7 @@ func target(pos: Vector3) -> Array:
 		var fp: Vector3 = figs[i][0].global_position
 		var dv := Vector2(fp.x - pos.x, fp.z - pos.z)
 		var d := dv.length()
-		if d > 4.5 or float(figs[i][5]) < 1.0:
+		if d > 4.5 or float(figs[i][4]) < 1.0:
 			continue
 		var w := absf(fw.angle_to(dv)) if d > 1.2 and fw != Vector2.ZERO else 0.0
 		if w > 0.6:
@@ -302,54 +348,40 @@ func target(pos: Vector3) -> Array:
 		if sc < bs:
 			bs = sc
 			best = ["hmarkt", "bew", i]
-	if glocke != Vector3.INF and Vector2(glocke.x - pos.x, glocke.z - pos.z).length() < 1.8 and best.is_empty():
-		best = ["hmarkt", "glocke"]
 	return best
 
 
 func prompt(tg: Array) -> String:
-	if tg[1] == "zettel":
-		return "[E] Morgenpost abnehmen"
-	if tg[1] == "glocke":
-		return "[E] Glocke läuten: neue Bewerber (%s)" % ("heute gratis" if gratis() else main.fmt(wuerfel_preis()))
 	var bew: Array = main.prog.get("bew", [])
 	var i := int(tg[2])
 	if i >= bew.size():
 		return ""
 	var c: Dictionary = bew[i]
 	if crew().size() >= plaetze():
-		return "%s möchte mitmachen, aber die Crew ist voll (%d/%d)" % [c.n, crew().size(), plaetze()]
+		return "%s möchte mitmachen, aber die Crew ist voll (%d / %d)" % [c.n, crew().size(), plaetze()]
 	var tr: Dictionary = main.HW_TRAITS.get(str(c.tr), {"name": "?", "desc": ""})
 	return "[E] %s einstellen (%s): %s, %s" % [c.n, main.fmt(preis(c)), tr.name, tr.desc]
 
 
 func use(tg: Array) -> void:
-	if tg[1] == "zettel":
-		main.helfer2.req_zettel.rpc_id(1)
-		return
-	if tg[1] == "glocke":
-		req_wuerfeln.rpc_id(1)
-	else:
-		req_hire.rpc_id(1, int(tg[2]))
-	var n: Node3D = figs[int(tg[2])][0] if tg[1] == "bew" and int(tg[2]) < figs.size() else null
+	req_hire.rpc_id(1, int(tg[2]))
+	var n: Node3D = figs[int(tg[2])][0] if int(tg[2]) < figs.size() else null
 	if n:
 		var tw := n.create_tween()
-		tw.tween_property(n, "scale", Vector3(1.15, 0.85, 1.15), 0.08)
-		tw.tween_property(n, "scale", Vector3.ONE, 0.18)
+		tw.tween_property(n, "scale", n.scale * Vector3(1.15, 0.85, 1.15), 0.08)
+		tw.tween_property(n, "scale", n.scale, 0.18)
 
 
-## Overlay an der Tafel: Plaetze und Crew
+## Kopf im Fenster des Helfer-Markts
 func fill_kopf(body: Control) -> void:
-	# Update 87 (Testlauf: zu viel Text): eine Zeile statt drei
 	var k: Label = main._lbl(body, 18, Color(1, 0.85, 0.3))
-	k.text = "Crew %d / %d  ·  %s Geld pro Sekunde" % [crew().size(), plaetze(), main.fmt(main.helper_income())]
-	if plaetze() < main.WORKER_MAX:
-		main._shop_row("Platz Nr. %d in der Crew" % (plaetze() + 1), "Ein Helfer mehr kann mitarbeiten", platz_preis(), "crew_platz")
+	k.text = "Crew %d / %d Plätze" % [crew().size(), plaetze()]
+	if plaetze() < MAX_PLAETZE:
+		main._lbl(body, 15, Color(0.8, 0.85, 0.75)).text = "Mehr Plätze: den Helfer-Markt in der Baumeister-Hütte ausbauen (bis %d)." % MAX_PLAETZE
 
 
 # ================================================================ Update 96: Helfer tragen (Adrian: "man soll die helfer tragen können")
-## [E] beim Helfer: auf die Schulter nehmen. Hintragen, [E]: absetzen. Im Wald wird das sein Arbeitsposten,
-## im Camp arbeitet er wieder im Camp. Kein Menü, kein Inventar.
+## [E] beim Helfer: auf die Schulter nehmen. Hintragen, [E]: absetzen. Wo er abgesetzt wird, ist seine Arbeit.
 var traeger := {}  # Helfer-Index -> Peer, der ihn trägt (alle kennen das)
 
 
@@ -365,6 +397,7 @@ func _mein_helfer() -> int:
 
 
 func trage_target(pos: Vector3) -> Array:
+	blick_i = -1
 	var mi := _mein_helfer()
 	if mi >= 0:
 		return ["hwt", "ab", mi]
@@ -373,10 +406,10 @@ func trage_target(pos: Vector3) -> Array:
 		return []
 	var fw := Vector3(-sin(lp.yaw), 0, -cos(lp.yaw))
 	var best := []
-	var bd := 2.3
+	var bd := 3.5  # Helfer-Plan: leichter zu greifen (vorher 2.3 m)
 	var hw: Array = main.prog.get("hw", [])
 	for i in main.worker_vis.size():
-		if traeger.has(i) or (i < hw.size() and main.hschule.trainiert(hw[i])):  # Update 97: beim Training nicht stören
+		if traeger.has(i) or (i < hw.size() and hw[i].has("exp")):  # Fehler 7: wer auf Erkundung ist, ist nicht greifbar
 			continue
 		var wp: Vector3 = main.worker_vis[i].node.global_position
 		var zu: Vector3 = main._flat(wp) - main._flat(pos)
@@ -384,24 +417,44 @@ func trage_target(pos: Vector3) -> Array:
 		if d < bd and (d < 0.8 or fw.dot(zu.normalized()) > 0.75):
 			bd = d
 			best = ["hwt", "heben", i]
+	if not best.is_empty():
+		blick_i = int(best[2])
 	return best
+
+
+## Was passiert, wenn man hier absetzt? [Art, Beruf/Text]: "entlassen", "pause", "sitz", "voll", "wald", "nichts"
+func absetz_art(pos: Vector3, i: int) -> Array:
+	if main._flat(pos).distance_to(main._flat(bank_pos())) < ENTLASS_R:
+		return ["entlassen", ""]
+	if main._flat(pos).distance_to(main._flat(main.FIRE_POS)) < 4.5:
+		return ["pause", ""]
+	var b: String = main.sitze.ort_bei(pos) if main.sitze else ""
+	if b != "":
+		return ["sitz" if main.sitze.frei(b, i) else "voll", b]
+	if main.zone_at(pos) >= 1 and main._dist_c(pos) >= main.ZR[0] and main.cave_of(pos) < 0 and main.zone_at(pos) <= main.unlocked_zone:
+		return ["wald", ""]
+	return ["nichts", ""]
 
 
 func trage_prompt(tg: Array) -> String:
 	var i := int(tg[2])
 	var hw: Array = main.prog.get("hw", [])
 	var name: String = str(hw[i].n) if i < hw.size() else "Helfer"
-	if tg[1] == "ab":
-		var p: Vector3 = main.local_player.global_position
-		if main.hschule.im_platz(p) and i < hw.size():  # Update 97: Übungsplatz
-			var why: String = main.hschule.lock(hw[i])
-			if why != "":
-				return why
-			return "[E] %s absetzen: Rang-Prüfung zum %s (%s, %d s)" % [name, main.hschule.RANG_NAME[main.hschule.rang(hw[i]) + 1], main.fmt(main.hschule.preis(hw[i])), main.hschule.RANG_ZEIT[main.hschule.rang(hw[i]) + 1]]
-		if main.zone_at(p) < 1 or main._dist_c(p) < main.ZR[0]:
-			return "[E] %s absetzen: arbeitet im Camp" % name
-		return "[E] %s hier absetzen: Arbeitsposten in Zone %d" % [name, main.zone_at(p)]
-	return "[E] %s auf die Schulter nehmen" % name
+	if tg[1] != "ab":
+		return "[E] %s auf die Schulter nehmen" % name
+	var a := absetz_art(main.local_player.global_position, i)
+	match a[0]:
+		"entlassen":
+			return "[E] %s entlassen (verlässt die Crew)" % name
+		"pause":
+			return "[E] %s absetzen: Pause am Feuer" % name
+		"sitz":
+			return "[E] %s absetzen: %s %s" % [name, main.berufe.name_von(a[1]), main.berufe.INFO[a[1]].ort]
+		"voll":
+			return "Hier ist kein Sitz mehr frei (%s)" % main.berufe.INFO[a[1]].ort
+		"wald":
+			return "[E] %s absetzen: Fäller in Zone %d" % [name, main.zone_at(main.local_player.global_position)]
+	return "[E] %s absetzen (hier gibt es keine Arbeit)" % name
 
 
 func trage_use(tg: Array) -> void:
@@ -417,9 +470,9 @@ func req_heben(i: int) -> void:
 		return
 	var s: int = main._sender()
 	var p = main._player(s)
-	if i < main.prog.get("hw", []).size() and main.hschule.trainiert(main.prog.hw[i]):
+	if i < crew().size() and crew()[i].has("exp"):
 		return
-	if p == null or traeger.values().has(s) or main._flat(p.global_position).distance_to(main._flat(main.workers[i].pos)) > 3.5:
+	if p == null or traeger.values().has(s) or main._flat(p.global_position).distance_to(main._flat(main.workers[i].pos)) > 4.0:
 		return
 	var w: Dictionary = main.workers[i]
 	if int(w.state) == 3 or int(w.state) == 7:  # trägt gerade Holz: das fällt runter, nichts geht verloren
@@ -443,26 +496,38 @@ func req_absetzen() -> void:
 func _absetzen(i: int, s: int) -> void:
 	var p = main._player(s)
 	var pos: Vector3 = main._flat(p.global_position) + Vector3(-sin(p.yaw), 0, -cos(p.yaw)) * 1.2 if p else main.workers[i].pos
+	var a := absetz_art(main._flat(p.global_position) if p else pos, i)
+	if a[0] == "voll":
+		main._tell(s, "Hier ist kein Sitz mehr frei. Such einen anderen Arbeitsort.")
+		return
 	traeger_sync.rpc(i, 0)
+	if a[0] == "entlassen":
+		req_entlassen(i)
+		return
 	if i >= main.workers.size():
 		return
 	main.workers[i].pos = pos
 	main.workers[i].state = 0
 	main.workers[i].t = 0.0
-	var hw: Array = main.prog.get("hw", [])
+	var hw: Array = crew()
 	if i >= hw.size():
 		return
-	if main.hschule.im_platz(pos) and main.hschule.start(i, s):  # Update 97: im Übungsring = Training
-		return
-	if main.zone_at(pos) < 1 or main._dist_c(pos) < main.ZR[0] or main.cave_of(pos) >= 0 or main.zone_at(pos) > main.unlocked_zone:
-		if hw[i].has("post"):
-			hw[i].erase("post")
-		main._send_team(0, "%s arbeitet wieder im Camp." % hw[i].n)
-		return
-	hw[i].post = [snappedf(pos.x, 0.1), snappedf(pos.z, 0.1)]
-	if str(hw[i].task) == "pause":
-		hw[i].task = "faellen"
-	main._send_team(0, "%s hat jetzt einen Arbeitsposten in Zone %d. Lohn: %s pro Minute." % [hw[i].n, main.zone_at(pos), main.fmt(main.hw_wage(hw[i]))])
+	var h: Dictionary = hw[i]
+	match a[0]:
+		"pause":
+			main.berufe.setzen(i, "")
+			h.task = "pause"
+			main._send_team(0, "%s macht Pause am Feuer." % h.n)
+		"sitz":
+			main.berufe.setzen(i, a[1])
+			main._send_team(0, "%s ist jetzt %s %s." % [h.n, main.berufe.name_von(a[1]), main.berufe.INFO[a[1]].ort])
+		"wald":
+			main.berufe.setzen(i, "faeller")
+			h.post = [snappedf(pos.x, 0.1), snappedf(pos.z, 0.1)]
+			main._send_team(0, "%s fällt jetzt Bäume in Zone %d." % [h.n, main.zone_at(pos)])
+		_:
+			main.berufe.setzen(i, "")
+			main._send_team(0, "%s hat noch keine Arbeit. Trag ihn an einen Arbeitsort oder in den Wald." % h.n)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -478,6 +543,12 @@ func traeger_sync(i: int, peer: int) -> void:
 		main.play_sfx("pop", p.global_position, -4.0, 1.3)
 
 
+## Alle: ganze Träger-Liste neu (nach dem Entlassen rücken die Nummern nach)
+@rpc("authority", "call_local", "reliable")
+func traeger_alle(d: Dictionary) -> void:
+	traeger = d
+
+
 ## Host: Träger weg (Verbindung getrennt)? Dann steht der Helfer da, wo er war
 func trage_tick() -> void:
 	if not multiplayer.is_server():
@@ -485,7 +556,8 @@ func trage_tick() -> void:
 	for i in traeger.keys():
 		var p = main._player(int(traeger[i]))
 		if p == null or i >= main.workers.size():
-			traeger_sync.rpc(int(i), 0)
+			if i < main.workers.size() or i >= crew().size():
+				traeger_sync.rpc(int(i), 0)
 			if i < main.workers.size():
 				main.workers[i].state = 0
 			continue
@@ -508,5 +580,4 @@ func trage_visual(i: int, n: Node3D) -> bool:
 
 
 func sync_traeger(id: int) -> void:
-	for i in traeger:
-		traeger_sync.rpc_id(id, int(i), int(traeger[i]))
+	traeger_alle.rpc_id(id, traeger)
