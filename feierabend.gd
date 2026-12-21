@@ -292,7 +292,7 @@ func target(pos: Vector3) -> Array:
 	if not abends():
 		return []
 	for k in 4:
-		if main._flat(pos).distance_to(sitz_pos(k)) < 1.0 and not k in sitz.values():
+		if main._flat(pos).distance_to(sitz_pos(k)) < 1.8 and cl.schaut(sitz_pos(k) + Vector3(0, 0.4, 0), 1.8, 0.7) and not k in sitz.values():
 			return ["sitzen", k]
 	return []
 

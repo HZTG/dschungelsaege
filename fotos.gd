@@ -377,10 +377,7 @@ func _wand() -> void:
 
 
 func _ziel() -> int:
-	for i in mini(PLAETZE, liste().size()):
-		if fk.schaut(node.global_transform * (rahmen[i].pos as Vector3), 4.0, 0.985):
-			return i
-	return -1
+	return main.interact.bester(range(mini(PLAETZE, liste().size())).map(func(i): return [node.global_transform * (rahmen[i].pos as Vector3), 4.0, 0.985]))
 
 
 func target(_pos: Vector3) -> Array:

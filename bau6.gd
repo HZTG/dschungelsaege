@@ -222,7 +222,7 @@ func target(pos: Vector3) -> Array:
 	if main.build_mode:
 		return []
 	var id := _naechste(pos)
-	return [] if id < 0 else ["w6", "bau", id]
+	return [] if id < 0 or not w.schaut((stellen[id].node as Node3D).global_position + Vector3(0, 1.0, 0), 20.0, 0.75) else ["w6", "bau", id]
 
 
 func prompt(t: Array) -> String:

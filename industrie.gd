@@ -314,15 +314,13 @@ func target(pos: Vector3) -> Array:
 		return []
 	if main._flat(pos).distance_to(main.FAB_POS) > main.FAB_HALF + 3.0:
 		return []
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
 	var best := BLICK
 	var a := _anker()
 	for k in a:
 		var wp: Vector3 = a[k]
 		if main._flat(wp).distance_to(main._flat(pos)) > REICH:
 			continue
-		var d := fw.dot((wp - co).normalized())
+		var d: float = main.interact.blick(wp, self)
 		if d > best:
 			best = d
 			ziel = ["ind", k]
@@ -334,6 +332,11 @@ func _kauf(k: String) -> Array:
 	if k.begins_with("h"):
 		return ["fhelf%d" % i, main.fab_helper_price(i)]
 	return ["masch%d" % i, main.machine_price(i)]
+
+
+func grund(t: Array) -> String:
+	var k: String = t[1]
+	return "%s: zu wenig Geld (%s / %s)" % ["Helfer" if k.begins_with("h") else str(main.MACHINES[int(k.substr(1))].name), main.fmt(main.money), main.fmt(float(_kauf(k)[1]))]
 
 
 func prompt(t: Array) -> String:
