@@ -199,7 +199,7 @@ func schmiede_vorschau() -> void:
 	var r: HBoxContainer = main._row(card)
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	var now: int = main.tool_tier()
-	var nxt: int = mini(main.tool_ziel(main.tool_level) / 5, main.TOOL_TIERS.size() - 1)
+	var nxt: int = mini((main.tool_level + 1) / 5, main.TOOL_TIERS.size() - 1)
 	var g := "res://models/werkzeug.glb"
 	var v1 := VBoxContainer.new()
 	r.add_child(v1)
@@ -210,7 +210,7 @@ func schmiede_vorschau() -> void:
 	var v2 := VBoxContainer.new()
 	r.add_child(v2)
 	preview(v2, mesh_root(main.glb_mesh(g, "Tool%d" % main.tool_m(nxt)), 2.2), Vector2(170, 150), 4.2, 0.3, 0.0)
-	main._lbl(v2, 15, Color(0.18, 0.48, 0.12)).text = ("Neu: %s!" % main.TOOL_TIERS[nxt].name) if nxt != now else ("Gleiche Axt, geschliffen" if main.tool_schritt(main.tool_level) == "Schleifen" else "Gleiche Axt, veredelt")
+	main._lbl(v2, 15, Color(0.18, 0.48, 0.12)).text = ("Neu: %s!" % main.TOOL_TIERS[nxt].name) if nxt != now else "Gleiche Axt, schärfer"
 
 
 ## Pausenmenue: deine Figur dreht sich
