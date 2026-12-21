@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 115  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 116  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -868,7 +868,7 @@ func tool_cd() -> float:
 
 
 func tool_cd_fuer(peer: int) -> float:
-	return TOOL_TIERS[tool_tier()].cd * beute.cd_mult(peer) * (1.0 - 0.025 * u("tempo")) * (1.0 - 0.05 * rune_lvl("wind"))
+	return TOOL_TIERS[tool_tier()].cd * beute.cd_mult(peer) * (1.0 - 0.025 * u("tempo")) * (1.0 - 0.05 * rune_lvl("wind")) * (waechter.lauf_cd(peer) if waechter else 1.0)
 
 
 func tool_price() -> float:
@@ -2339,6 +2339,8 @@ func _special_size(type: String) -> Vector2:
 			return Vector2(3.6, 26.0)
 		"nebel":
 			return Vector2(1.4, 14.0)
+		"nebelriese":
+			return Vector2(3.4, 28.0)
 	return Vector2(5.0, 55.0)
 
 
@@ -2373,6 +2375,10 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		bark = Color(0.55, 0.6, 0.95)
 		leaf = Color(0.5, 0.8, 1.0)
 		name = "NEBELHOLZ"
+	elif type == "nebelriese":  # Update 116
+		bark = Color(0.38, 0.42, 0.78)
+		leaf = Color(0.45, 0.72, 1.0)
+		name = "NEBEL-RIESE  (wehrt sich!)"
 	var n := Node3D.new()
 	n.position = pos
 	add_child(n)
@@ -2386,8 +2392,8 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		ent_parts = _ent_parts(pivot)
 	else:
 		# v17: echte Modelle aus art/spezial.py mit eigener Rinden-Textur je Art
-		var key: String = {"gold": "Gold", "boss": "Boss", "juwel": "Juwel", "waechter": "Boss", "nebel": "Juwel"}.get(type, "Mega")
-		var tex: String = {"gold": "res://textures/rinde_gold.png", "juwel": "res://textures/kristall.png", "nebel": "res://textures/kristall.png"}.get(type, "res://textures/rinde_boss.png")
+		var key: String = {"gold": "Gold", "boss": "Boss", "juwel": "Juwel", "waechter": "Boss", "nebel": "Juwel", "nebelriese": "Boss"}.get(type, "Mega")
+		var tex: String = {"gold": "res://textures/rinde_gold.png", "juwel": "res://textures/kristall.png", "nebel": "res://textures/kristall.png", "nebelriese": "res://textures/kristall.png"}.get(type, "res://textures/rinde_boss.png")
 		var tm := _tree_mat(tex, 0.45)
 		tm.albedo_color = bark
 		if type == "gold" or type == "juwel":
@@ -2419,7 +2425,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		pivot.add_child(glanz)
 		if type != "boss":
 			var gl := OmniLight3D.new()
-			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0), "nebel": Color(0.5, 0.7, 1.0), "waechter": Color(0.4, 1.0, 0.8)}.get(type, Color(0.7, 0.4, 1.0))
+			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0), "nebel": Color(0.5, 0.7, 1.0), "nebelriese": Color(0.45, 0.65, 1.0), "waechter": Color(0.4, 1.0, 0.8)}.get(type, Color(0.7, 0.4, 1.0))
 			gl.light_energy = 2.0
 			gl.omni_range = h * 0.6
 			gl.position = Vector3(0, h * 0.9, 0)
@@ -2557,7 +2563,7 @@ func fell_special(id: int, dir: Vector3) -> void:
 		axis = Vector3.RIGHT
 	play_sfx("fall", s.pos, 6.0, 0.6)
 	_shake_near(s.pos, 1.2, 60.0)
-	var huge: bool = s.type in ["boss", "mega", "ent", "waechter"]
+	var huge: bool = s.type in ["boss", "mega", "ent", "waechter", "nebelriese"]
 	if huge and local_player and local_player.global_position.distance_to(s.pos) < 60.0:
 		_slowmo_cam(2.4)
 	var tw := create_tween()
@@ -2583,7 +2589,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now)
+	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * waechter.lauf_mult(sender, crit)
 	if handwerk:
 		dmg *= handwerk.riese_mult(id, str(s.type), sender, now)  # Update 113: Riesenbäume allein langsam, zu zweit 3x
 	s.hp = maxf(0.0, s.hp - dmg)
@@ -2660,6 +2666,8 @@ func req_chop_special(id: int, crit: bool) -> void:
 			waechter.on_fell(s, who)  # Update 72
 		"nebel":
 			waechter.on_nebel(s, who)
+		"nebelriese":
+			waechter.on_riese(s, who)  # Update 116
 		"juwel":
 			for k in 10:
 				_server_spawn_drop(_around(s.pos, s.r + 2.0), "holz", zone_value(z) * 10.0, z)
@@ -5264,7 +5272,9 @@ func _update_goal() -> void:
 			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
 			"Tipp: F1 zeigt alle Tasten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
 			"Tipp: Ab Zone 3 bewacht ein WAECHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
-			"Tipp: Nach 5 Wächtern leuchtet das Expeditions-Tor im Camp. Im Nebeltal warten 6 Nebelholz-Bäume und eine Schatztruhe.",
+			"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten.",
+			"Tipp: Im Nebeltal stehen nach jeder Stufe 3 leuchtende Karten in der Mitte. Eine nehmen, sie hilft bis zum Ende des Laufs.",
+			"Tipp: Auf Stufe 5 im Nebeltal wartet der Nebel-Riese. Fällt ihn zusammen, dann öffnet sich die Truhe mit seltenen Äxten.",
 			"Tipp: Bäckerin Berta im Camp verkauft frisches Brot: +6 % Schaden. Einfach zum Stand gehen und [E] drücken.",
 			"Tipp: Der gelbe Briefkasten im Camp hat jeden Tag einen Brief für dich. Manchmal ist ein Juwel drin!",
 			"Tipp: Spielt die Band, leuchtet vorne an der Bühne ein Platz. Stell dich drauf, [E] und spiel mit [Linksklick] mit!",
@@ -10992,6 +11002,9 @@ func _selftest() -> void:
 		waechter._exp_schluss(true)
 		if money <= em72 or waechter._nebel_rest() != 0:
 			w6f.append("exp-truhe")
+		var lauf116: String = waechter.selbsttest_lauf()  # Update 116: Nebeltal-Lauf mit Stufen und Karten
+		if lauf116 != "":
+			w6f.append("nebeltal-lauf " + lauf116)
 		prog["waechter"] = wz72
 		# Update 73: Dorf (Bass-Ton, Brot, Brief, Nachtmarkt, Lohn)
 		if dorf.bass_note(4) != 28 or dorf.bass_note(3) != 39:
@@ -13169,6 +13182,7 @@ func book_entries() -> Array:
 	out.append(["ent", "Wald-Ent gefällt", "ent"])
 	out.append(["waechter", "Wächter-Baum gefällt", "x_waechter"])  # Update 72
 	out.append(["expedition", "Expedition ins Nebeltal geschafft", "x_waechter"])
+	out.append(["nebelriese", "Nebel-Riese gefällt", "x_waechter"])  # Update 116
 	out.append(["gross", "Grossauftrag geschafft", "auftrag"])
 	for k in ITEMS:
 		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists("res://icons/item_%s.png" % k) else ""])

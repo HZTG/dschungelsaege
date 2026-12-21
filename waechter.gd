@@ -1,7 +1,10 @@
 extends Node
 ## Update 72: Waechter & Expedition. Ab Zone 3 bewacht ein uralter Waechter-Baum den Weg in die naechste Zone:
 ## erst wenn er faellt, kann man die Zone kaufen. Er wehrt sich (Wurzelwelle, Nuesse wie der Mega-Baum).
-## Nach 5 Waechtern oeffnet sich im Camp das Expeditions-Tor ins Nebeltal: 6 Nebelholz-Baeume + Schatztruhe, 8 Minuten.
+## Nach 5 Waechtern oeffnet sich im Camp das Expeditions-Tor ins Nebeltal.
+## Update 116: das Nebeltal ist ein Lauf mit 5 Stufen in 15 Minuten. Jede Stufe: Nebelholz-Baeume faellen, dann in der
+## Mitte eine von 3 leuchtenden Nebel-Karten nehmen (gilt bis zum Ende des Laufs). Stufe 5: der Nebel-Riese, dann die Truhe.
+## Nichts ist gefaehrlich: laeuft die Zeit ab, geht es einfach zurueck ins Camp (ab Stufe 3 mit Trostpreis).
 
 var main: Node
 var headless := false
@@ -12,8 +15,19 @@ const ATTACK_S := 11.0
 const TOR_POS := Vector3(-40, 0, 226)  # eigene kleine Lichtung nordwestlich vom Camp
 const EXP_POS := Vector3(-3000, 0, 0)   # weit weg von der Karte, eigener Boden
 const EXP_R := 70.0
-const EXP_SEK := 480.0
-const EXP_N := 6
+const EXP_SEK := 900.0
+const EXP_N := 4                # Nebelholz-Baeume auf Stufe 1 (dann je Stufe einer mehr)
+const STUFEN := 5               # Stufe 5 = Nebel-Riese
+const KARTE_POS := [Vector3(-5.5, 0, 7.0), Vector3(0, 0, 8.5), Vector3(5.5, 0, 7.0)]  # relativ zu EXP_POS
+const KARTEN := {
+	"klinge": {"n": "Nebel-Klinge", "t": "+35 % Schaden\nim Nebeltal", "c": Color(0.55, 0.8, 1.0)},
+	"flink": {"n": "Flinke Hände", "t": "Schläge\n20 % schneller", "c": Color(0.5, 1.0, 0.6)},
+	"leucht": {"n": "Leuchtauge", "t": "Krit-Treffer\n+60 % stärker", "c": Color(1.0, 0.85, 0.4)},
+	"uhr": {"n": "Nebeluhr", "t": "+2 Minuten\nZeit", "c": Color(0.8, 0.7, 1.0)},
+	"glueck": {"n": "Glückspilz", "t": "Truhe am Ende:\neine Seltenheit besser", "c": Color(1.0, 0.55, 0.8)},
+	"regen": {"n": "Holzregen", "t": "Nebelholz wirft\ndoppelt so viel Holz", "c": Color(0.8, 0.6, 0.4)},
+	"gold": {"n": "Goldader", "t": "+1 Goldene Frucht\nfür jeden am Ende", "c": Color(1.0, 0.75, 0.2)},
+}
 const EXP_NOETIG := 5           # so viele Waechter muessen gefallen sein
 const STEIN_POS := Vector3(-44, 0, 232)
 
@@ -22,6 +36,11 @@ var atk_n := 0
 var spawn_acc := 0.0
 var exp_ende := 0.0             # Host + Clients: wann die Expedition endet (0 = keine)
 var truhe_auf := false
+var stufe := 0                  # Host + Clients: Stufe des laufenden Nebeltal-Laufs (0 = keiner)
+var wahl: Array = []            # Karten, die gerade in der Mitte stehen
+var karten: Array = []          # schon genommene Karten in diesem Lauf
+var karte_nodes: Array = []
+var karte_sig := ""
 var tor_nebel: MeshInstance3D
 var steine: Array = []
 var truhe: Node3D
@@ -68,6 +87,41 @@ func waechter_pos(nz: int) -> Vector3:
 	return main._at_q(-PI / 2.0, main.ZR[nz - 1] - 14.0) + Vector3(-15, 0, 0)  # neben dem Laternen-Weg
 
 
+func _riese_id() -> int:
+	for id in main.specials:
+		if main.specials[id].type == "nebelriese":
+			return id
+	return -1
+
+
+func baeume_fuer(st: int) -> int:
+	return EXP_N + st - 1
+
+
+func n_karte(k: String) -> int:
+	return karten.count(k)
+
+
+func im_tal(peer: int) -> bool:
+	if exp_ende <= 0.0:
+		return false
+	var p = main._player(peer)
+	return p != null and main._flat(p.global_position).distance_to(main._flat(EXP_POS)) < EXP_R + 20.0
+
+
+## Schaden-Faktor der Nebel-Karten (nur im Nebeltal)
+func lauf_mult(peer: int, crit: bool) -> float:
+	if karten.is_empty() or not im_tal(peer):
+		return 1.0
+	return (1.0 + 0.35 * n_karte("klinge")) * ((1.0 + 0.6 * n_karte("leucht")) if crit else 1.0)
+
+
+func lauf_cd(peer: int) -> float:
+	if n_karte("flink") == 0 or not im_tal(peer):
+		return 1.0
+	return pow(0.8, n_karte("flink"))
+
+
 func _waechter_id() -> int:
 	for id in main.specials:
 		if main.specials[id].type == "waechter":
@@ -107,6 +161,8 @@ func _host_tick(delta: float) -> void:
 
 func _angriff(delta: float) -> void:
 	var id := _waechter_id()
+	if id < 0:
+		id = _riese_id()  # Update 116: der Nebel-Riese wehrt sich genauso (Wurzelwelle, Nüsse, tut nicht weh)
 	if id < 0:
 		return
 	var s: Dictionary = main.specials[id]
@@ -166,13 +222,30 @@ func on_fell(s: Dictionary, who: String) -> void:
 ## Aus main.req_chop_special: ein Nebelholz-Baum im Nebeltal
 func on_nebel(s: Dictionary, who: String) -> void:
 	var z: int = main.unlocked_zone
-	for k in 10:
-		main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "holz", main.zone_value(z) * 12.0, z)
+	for k in 6 * (1 + n_karte("regen")):
+		main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "holz", main.zone_value(z) * 8.0, z)
 	main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "harz", 0)
 	var rest := _nebel_rest()
-	main._send_team(0, "%s fällt ein NEBELHOLZ! Noch %d. %s" % [who, rest, "Die Truhe in der Mitte ist offen!" if rest == 0 else ""])
-	if rest == 0:
-		exp_stand.rpc(exp_ende, true)
+	if rest > 0:
+		main._send_team(0, "%s fällt ein NEBELHOLZ! Noch %d auf Stufe %d." % [who, rest, stufe])
+		return
+	var pool: Array = KARTEN.keys()
+	pool.shuffle()
+	wahl = pool.slice(0, 3)
+	_lauf_sync()
+	main._send_team(0, "Stufe %d geschafft! In der Mitte leuchten 3 NEBEL-KARTEN. Einer nimmt eine für alle." % stufe)
+
+
+## Aus main.req_chop_special: der Nebel-Riese auf Stufe 5
+func on_riese(s: Dictionary, who: String) -> void:
+	var z: int = main.unlocked_zone
+	for k in 16 * (1 + n_karte("regen")):
+		main._server_spawn_drop(main._around(s.pos, float(s.r) + 3.0), "holz", main.zone_value(z) * 8.0, z)
+	for k in 2:
+		main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "juwel", 0)
+	main.book_add("nebelriese")
+	main._send_team(0, "Der NEBEL-RIESE fällt! Letzter Schlag: %s. Die Truhe in der Mitte ist offen!" % who)
+	exp_stand.rpc(exp_ende, true)
 
 
 # ---------------------------------------------------------------- Expedition
@@ -183,6 +256,11 @@ func target(pos: Vector3) -> Array:
 		return ["waechter", "tor"]
 	if exp_ende > 0.0 and pp.distance_to(Vector2(EXP_POS.x, EXP_POS.z)) < 3.0:
 		return ["waechter", "truhe"]
+	if exp_ende > 0.0:
+		for k in wahl.size():
+			var kp: Vector3 = EXP_POS + KARTE_POS[k]
+			if pp.distance_to(Vector2(kp.x, kp.z)) < 2.4:
+				return ["waechter", "karte", k]
 	if pp.distance_to(Vector2(EXP_POS.x, EXP_POS.z + EXP_R - 4.0)) < 4.0:
 		return ["waechter", "heim"]
 	return []
@@ -195,7 +273,10 @@ func prompt(t: Array) -> String:
 				return "Expeditions-Tor: noch zu. Fällt %d Wächter (%d/%d)" % [EXP_NOETIG, anzahl(), EXP_NOETIG]
 			return "[E] Expedition ins Nebeltal starten (alle kommen mit)" if exp_ende <= 0.0 else "[E] Ins Nebeltal springen"
 		"truhe":
-			return "[E] Nebel-Truhe öffnen" if truhe_auf else "Nebel-Truhe: erst alle Nebelholz-Bäume fällen"
+			return "[E] Nebel-Truhe öffnen" if truhe_auf else "Nebel-Truhe: erst den Nebel-Riesen auf Stufe %d fällen" % STUFEN
+		"karte":
+			var kd: Dictionary = KARTEN.get(str(wahl[int(t[2])]) if int(t[2]) < wahl.size() else "", {})
+			return "[E] Karte nehmen: %s (%s)" % [kd.n, str(kd.t).replace("\n", " ")] if not kd.is_empty() else ""
 		"heim":
 			return "[E] Zurück ins Camp"
 	return ""
@@ -213,6 +294,8 @@ func use(t: Array) -> void:
 		"truhe":
 			if truhe_auf:
 				req_truhe.rpc_id(1)
+		"karte":
+			req_karte.rpc_id(1, int(t[2]))
 		"heim":
 			main.teleport_to(TOR_POS + Vector3(0, 1, 5))
 
@@ -230,17 +313,102 @@ func req_start() -> void:
 	main.prog["exp_heute"] = heute + 1
 	main.prog["exp_tag"] = tag
 	exp_ende = _now() + EXP_SEK
+	stufe = 1
+	karten = []
+	wahl = []
+	_stufe_spawn()
+	main.sync_prog.rpc(main.prog)
+	exp_stand.rpc(exp_ende, false)
+	_lauf_sync()
+	main._send_team(0, "%s startet eine EXPEDITION ins Nebeltal! 15 Minuten, 5 Stufen: Nebelholz fällen, Karten wählen, am Ende der Nebel-Riese." % main._pname(s))
+
+
+func _spieler_faktor() -> float:
+	return 1.0 + 0.5 * (main.players_node.get_child_count() - 1)
+
+
+func _stufe_spawn() -> void:
 	var z: int = main.unlocked_zone
-	var mx: float = main.zone_hp(z) * main.SIZE_HP[2] * 10.0 * (1.0 + 0.3 * (main.players_node.get_child_count() - 1))
-	for k in EXP_N:
-		var a := TAU * k / EXP_N + 0.3
-		var p := EXP_POS + Vector3(cos(a), 0, sin(a)) * randf_range(26.0, 44.0)
+	if stufe >= STUFEN:
+		var rid: int = main.next_special
+		main.next_special += 1
+		var rmx: float = main.zone_hp(z) * 30.0 * _spieler_faktor()
+		main.spawn_special.rpc(rid, "nebelriese", 0, EXP_POS + Vector3(0, 0, -26), rmx, rmx)
+		main._send_team(0, "Stufe %d: der NEBEL-RIESE erwacht im Norden! Gemeinsam geht es schneller." % stufe)
+		return
+	var mx: float = main.zone_hp(z) * (1.6 + 0.5 * stufe) * _spieler_faktor()
+	var belegt: Array = []
+	for k in baeume_fuer(stufe):
+		var p := _tal_spot(belegt)
+		belegt.append(p)
 		var id: int = main.next_special
 		main.next_special += 1
 		main.spawn_special.rpc(id, "nebel", 0, p, mx, mx)
-	main.sync_prog.rpc(main.prog)
-	exp_stand.rpc(exp_ende, false)
-	main._send_team(0, "%s startet eine EXPEDITION ins Nebeltal! 8 Minuten: fällt alle 6 Nebelholz-Bäume und öffnet die Truhe!" % main._pname(s))
+
+
+## Freier Platz für einen Nebelholz-Baum: weg von Mitte, Karten, Rückweg-Tor, Pilzen und anderen Bäumen
+func _tal_spot(belegt: Array) -> Vector3:
+	var best := EXP_POS + Vector3(30, 0, 0)
+	for versuch in 40:
+		var a := randf() * TAU
+		var p := EXP_POS + Vector3(cos(a), 0, sin(a)) * randf_range(16.0, 50.0)
+		var frei := p.distance_to(EXP_POS + Vector3(0, 0, EXP_R - 4.0)) > 10.0 and p.distance_to(EXP_POS + Vector3(0, 0, -26)) > 9.0
+		for q in belegt:
+			frei = frei and p.distance_to(q) > 6.0
+		for pz in pilz_liste():
+			frei = frei and p.distance_to(pz[0]) > 2.0 + 1.2 * float(pz[1])
+		if frei:
+			return p
+		best = p
+	return best
+
+
+## Die Pilze im Nebeltal, gleich auf Host und Clients (fester Zufall)
+func pilz_liste() -> Array:
+	var out := []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 72
+	for k in 60:
+		var a := rng.randf() * TAU
+		var d := rng.randf_range(12.0, EXP_R)
+		var pp := EXP_POS + Vector3(cos(a) * d, 0, sin(a) * d)
+		var sc := rng.randf_range(0.7, 2.6)
+		var dreh := rng.randf() * TAU
+		# kein Pilz im Nebel-Riesen oder im Rückweg-Tor
+		if pp.distance_to(EXP_POS + Vector3(0, 0, -26)) < 5.0 + 1.2 * sc or pp.distance_to(EXP_POS + Vector3(0, 0, EXP_R - 4.0)) < 4.5 + 1.2 * sc:
+			continue
+		out.append([pp, sc, dreh])
+	return out
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_karte(k: int) -> void:
+	if not multiplayer.is_server() or k < 0 or k >= wahl.size() or exp_ende <= 0.0:
+		return
+	var s: int = main._sender()
+	if not im_tal(s):
+		return
+	var id: String = str(wahl[k])
+	karten.append(id)
+	wahl = []
+	if id == "uhr":
+		exp_ende += 120.0
+		exp_stand.rpc(exp_ende, truhe_auf)
+	stufe += 1
+	_stufe_spawn()
+	_lauf_sync()
+	main._send_team(0, "%s nimmt die Karte %s! Weiter mit Stufe %d." % [main._pname(s), KARTEN[id].n, stufe])
+
+
+func _lauf_sync() -> void:
+	lauf_stand.rpc(stufe, wahl, karten)
+
+
+@rpc("authority", "call_local", "reliable")
+func lauf_stand(st: int, w: Array, k: Array) -> void:
+	stufe = st
+	wahl = w
+	karten = k
 
 
 @rpc("authority", "call_local", "reliable")
@@ -266,22 +434,32 @@ func req_truhe() -> void:
 
 func _exp_schluss(geschafft: bool) -> void:
 	for id in main.specials.keys():
-		if main.specials[id].type == "nebel":
+		if main.specials[id].type in ["nebel", "nebelriese"]:
 			main.fell_special.rpc(id, Vector3.FORWARD)
 	exp_ende = 0.0
 	if geschafft:
 		var g: float = main.zone_value(main.unlocked_zone) * 150.0 * main.mill_mult()
 		main.money += g
 		main.prog["expeditionen"] = int(main.prog.get("expeditionen", 0)) + 1
+		var s_min := mini(2 + n_karte("glueck"), 4)
 		for p in main.players_node.get_children():
 			var pid := int(str(p.name)) if str(p.name).is_valid_int() else 1
 			main._give(pid, "juwel", 2)
-			main._give(pid, "gold", 1)
-			main.beute.truhe(pid, p.global_position, 2)  # Update 115: jede Nebel-Truhe gibt jedem eine Axt (ab Selten)
+			main._give(pid, "gold", 1 + n_karte("gold"))
+			main.beute.truhe(pid, p.global_position, s_min)  # jede Nebel-Truhe gibt jedem eine Axt (ab Selten, mit Glückspilz besser)
 		main.book_add("expedition")
-		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen, eine Goldene Frucht und eine seltene Axt für jeden!" % main.fmt(g))
+		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen, %d Goldene Frucht und eine %s Axt für jeden!" % [main.fmt(g), 1 + n_karte("gold"), str(main.beute.SELTEN[s_min].n).to_lower() + "e"])
+	elif stufe >= 3:
+		for p in main.players_node.get_children():
+			var pid := int(str(p.name)) if str(p.name).is_valid_int() else 1
+			main.beute.truhe(pid, p.global_position, 1)
+		main._send_team(0, "Der Nebel wird zu dicht... zurück ins Camp. Stufe %d erreicht: jeder bekommt eine Axt als Trostpreis!" % stufe)
 	else:
-		main._send_team(0, "Der Nebel wird zu dicht... zurück ins Camp. Nächstes Mal schneller!")
+		main._send_team(0, "Der Nebel wird zu dicht... zurück ins Camp. Stufe %d erreicht. Nächstes Mal schneller!" % stufe)
+	stufe = 0
+	karten = []
+	wahl = []
+	_lauf_sync()
 	exp_stand.rpc(0.0, false)
 
 
@@ -310,16 +488,15 @@ func _nebeltal() -> void:
 	main.add_child(g)
 	var pilz: Mesh = main.glb_mesh(GLB, "NebelPilz")
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 72
-	for k in 60:
-		var a := rng.randf() * TAU
-		var d := rng.randf_range(6.0, EXP_R)
+	rng.seed = 73
+	for pz in pilz_liste():
 		var m := MeshInstance3D.new()
 		m.mesh = pilz
-		m.position = EXP_POS + Vector3(cos(a) * d, 0, sin(a) * d)
-		m.scale = Vector3.ONE * rng.randf_range(0.7, 2.6)
-		m.rotation.y = rng.randf() * TAU
+		m.position = pz[0]
+		m.scale = Vector3.ONE * float(pz[1])
+		m.rotation.y = float(pz[2])
 		main.add_child(m)
+	_karten_bauen()
 	var tm := StandardMaterial3D.new()
 	tm.albedo_color = Color(0.2, 0.18, 0.24)
 	for k in 28:  # dunkle Riesenstaemme am Rand
@@ -363,7 +540,82 @@ func _nebeltal() -> void:
 	hud.visible = false
 
 
+## Update 116: drei stehende Nebel-Karten in der Mitte (wie Karten aus Stein, Text steht direkt drauf)
+func _karten_bauen() -> void:
+	var holz := StandardMaterial3D.new()
+	holz.albedo_color = Color(0.22, 0.2, 0.3)
+	main.pixelize_mat(holz, 0.5)
+	for k in 3:
+		var n := Node3D.new()
+		n.position = EXP_POS + KARTE_POS[k]
+		n.rotation.y = -0.35 * (k - 1)  # leicht zum Ankommenden gedreht
+		n.visible = false
+		main.add_child(n)
+		var sockel := MeshInstance3D.new()
+		var sm := BoxMesh.new()
+		sm.size = Vector3(2.2, 0.4, 0.9)
+		sockel.mesh = sm
+		sockel.material_override = holz
+		sockel.position = Vector3(0, 0.2, 0)
+		n.add_child(sockel)
+		var karte := Node3D.new()
+		karte.position = Vector3(0, 1.95, 0)
+		n.add_child(karte)
+		var rahmen := MeshInstance3D.new()
+		var rm := BoxMesh.new()
+		rm.size = Vector3(1.9, 2.9, 0.22)
+		rahmen.mesh = rm
+		rahmen.material_override = holz
+		karte.add_child(rahmen)
+		var flaeche := MeshInstance3D.new()
+		var fm := BoxMesh.new()
+		fm.size = Vector3(1.6, 2.55, 0.06)
+		flaeche.mesh = fm
+		flaeche.position = Vector3(0, 0, 0.13)
+		var fmat := StandardMaterial3D.new()
+		fmat.emission_enabled = true
+		fmat.emission_energy_multiplier = 0.8
+		main.pixelize_mat(fmat, 0.35)
+		flaeche.material_override = fmat
+		karte.add_child(flaeche)
+		var txt := Label3D.new()
+		txt.font_size = 44
+		txt.pixel_size = 0.0055
+		txt.outline_size = 10
+		txt.outline_modulate = Color(0.05, 0.05, 0.12)
+		txt.position = Vector3(0, 0, 0.18)
+		txt.autowrap_mode = TextServer.AUTOWRAP_WORD
+		txt.width = 270.0
+		karte.add_child(txt)
+		var licht := OmniLight3D.new()
+		licht.light_energy = 1.4
+		licht.omni_range = 6.0
+		licht.position = Vector3(0, 1.8, 1.2)
+		n.add_child(licht)
+		karte_nodes.append({"n": n, "karte": karte, "mat": fmat, "txt": txt, "licht": licht})
+
+
+func _karten_vis() -> void:
+	var sig := "%s|%s" % [wahl, exp_ende > 0.0]
+	if sig != karte_sig:
+		karte_sig = sig
+		for k in karte_nodes.size():
+			var kn: Dictionary = karte_nodes[k]
+			var da: bool = exp_ende > 0.0 and k < wahl.size()
+			kn.n.visible = da
+			if da:
+				var kd: Dictionary = KARTEN[str(wahl[k])]
+				kn.mat.albedo_color = Color(kd.c).darkened(0.35)
+				kn.mat.emission = Color(kd.c) * 0.5
+				kn.licht.light_color = kd.c
+				kn.txt.text = "%s\n\n%s" % [str(kd.n).to_upper(), kd.t]
+	for k in karte_nodes.size():
+		if karte_nodes[k].n.visible:
+			karte_nodes[k].karte.position.y = 1.95 + 0.12 * sin(Time.get_ticks_msec() * 0.002 + k * 2.0)
+
+
 func _vis() -> void:
+	_karten_vis()
 	if hud and hud.get_parent() == null and main.ui_root:
 		main.ui_root.add_child(hud)
 	if tor_nebel:
@@ -384,6 +636,65 @@ func _vis() -> void:
 		hud.visible = drin
 		if drin:
 			var rest := maxf(0.0, exp_ende - _now())
-			hud.text = "NEBELTAL  %d:%02d   Nebelholz: %d übrig%s" % [int(rest) / 60, int(rest) % 60, _nebel_rest(), "   Truhe offen!" if truhe_auf else ""]
+			var was := "Nebelholz: %d übrig" % _nebel_rest()
+			if truhe_auf:
+				was = "Truhe in der Mitte offen!"
+			elif not wahl.is_empty():
+				was = "Karte in der Mitte wählen!"
+			elif stufe >= STUFEN:
+				was = "Fällt den NEBEL-RIESEN!"
+			hud.text = "NEBELTAL  Stufe %d/%d   %d:%02d   %s" % [stufe, STUFEN, int(rest) / 60, int(rest) % 60, was]
 	if truhe:
 		truhe.rotation.y = 0.1 * sin(Time.get_ticks_msec() * 0.004) if truhe_auf else 0.0
+
+
+## Update 116: Selbsttest für den Nebeltal-Lauf (Host). "" = alles gut.
+func selbsttest_lauf() -> String:
+	var me = main._player(1)
+	if me == null:
+		return "kein spieler"
+	var alt_pos: Vector3 = me.global_position
+	main.prog.erase("exp_tag")
+	if exp_ende > 0.0:
+		_exp_schluss(false)
+	main.prog["exp_heute"] = 0
+	req_start()
+	if stufe != 1 or _nebel_rest() != baeume_fuer(1) or exp_ende <= 0.0:
+		return "start stufe=%d rest=%d" % [stufe, _nebel_rest()]
+	me.global_position = EXP_POS + Vector3(0, 1, 10)
+	for st in range(1, STUFEN):
+		for id in main.specials.keys():
+			if main.specials.has(id) and main.specials[id].type == "nebel":
+				var s: Dictionary = main.specials[id]
+				main.fell_special.rpc(id, Vector3.FORWARD)
+				on_nebel(s, "Test")
+		if wahl.size() != 3:
+			return "karten stufe %d: %s" % [st, wahl]
+		var k := maxi(0, wahl.find("klinge"))
+		req_karte(k)
+		if karten.size() != st or stufe != st + 1 or not wahl.is_empty():
+			return "karte stufe %d: %s %d" % [st, karten, stufe]
+		if st < STUFEN - 1 and _nebel_rest() != baeume_fuer(stufe):
+			return "baeume stufe %d: %d" % [stufe, _nebel_rest()]
+	if not "klinge" in karten and lauf_mult(1, false) != 1.0:
+		return "mult ohne klinge"
+	if "klinge" in karten and lauf_mult(1, false) <= 1.0:
+		return "klinge wirkt nicht"
+	var rid := _riese_id()
+	if rid < 0 or _nebel_rest() != 0:
+		return "riese fehlt"
+	var rs: Dictionary = main.specials[rid]
+	main.fell_special.rpc(rid, Vector3.FORWARD)
+	on_riese(rs, "Test")
+	if not truhe_auf:
+		return "truhe zu"
+	var m0: float = main.money
+	var a0: int = main.beute.aexte_von(main._pname(1)).size()
+	req_truhe()
+	if stufe != 0 or exp_ende > 0.0 or main.money <= m0 or not karten.is_empty():
+		return "ende stufe=%d" % stufe
+	if main.beute.aexte_von(main._pname(1)).size() <= a0 and a0 < main.beute.MAX_AEXTE:
+		return "keine axt"
+	me.global_position = alt_pos
+	print("NEBELTAL selbsttest ok, Stufen ", STUFEN, " Äxte ", main.beute.aexte_von(main._pname(1)).size())
+	return ""
