@@ -235,8 +235,8 @@ func _bauen() -> void:
 	for i in bew.size():
 		var c: Dictionary = bew[i]
 		# Update 84 (Adrian: "steht nicht ordentlich"): Bewerber in einer Reihe NEBEN dem Stand statt davor
-		# Update 85 (Adrian: "der helfermarkt steht im weg"): weiter weg vom Stand und mehr Abstand untereinander
-		var p: Vector3 = o + vor * (5.2 - absf(float(i) - 1.0) * 0.7) + seite * (float(i) - 1.0) * 3.0
+		# Update 85 (Adrian: "der helfermarkt steht im weg"): weiter weg vom Stand und mehr Abstand untereinander; Update 132: neben der Straße, nicht darauf
+		var p: Vector3 = o + vor * 3.5 + seite * (float(i) - 1.0) * 3.0
 		var root := Node3D.new()
 		main.add_child(root)
 		root.global_position = p
