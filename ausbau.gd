@@ -106,7 +106,7 @@ func station_bauen(st: String, deko: Node3D, lv: int) -> void:
 		var l := Label3D.new()
 		l.name = "Schild"
 		l.font = main.font_bold
-		l.font_size = 52
+		l.font_size = 44
 		l.pixel_size = 0.0048
 		l.line_spacing = -10.0
 		l.modulate = Color(0.28, 0.15, 0.05)
