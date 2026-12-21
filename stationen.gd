@@ -633,7 +633,7 @@ func _karte_zeigen() -> void:
 		if lv >= MAX_STUFE:
 			s += "[color=#2f7a1f][b]Voll ausgebaut![/b][/color]"
 		else:
-			s += "Nächste Stufe: die Upgrades hier gehen weiter, und draußen wächst die echte Station.\n"
+			s += "Nächste Stufe: die Upgrades hier gehen weiter, und draußen wächst die echte Station.%s\n" % ("  Dazu 1 Platz mehr in der Helfer-Crew." if st == "huette" else "")
 			var h: int = ST_HOLZ[lv + 1]
 			var p := ausbau_preis(st)
 			s += "[b][color=%s]%d Holz[/color][/b] aus dem Lager  +  [b][color=%s]%s Geld[/color][/b]" % [

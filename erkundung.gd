@@ -435,11 +435,14 @@ func selbsttest() -> Array:
 		f.append("max")
 	main.hmarkt.traeger.clear()
 	main.prog.hw[1].erase("exp")
-	# Helfer auf Erkundung zählen nicht beim Helfer-Geld (sie sind ja weg)
-	var f_weg: float = main.hw_factor()
+	# Helfer auf Erkundung kann man nicht aufheben (Helfer-Plan, Fehler 7)
+	if main.workers.size() > 0 and main._player(1):
+		main._player(1).position = main.workers[0].pos + Vector3(0.8, 0.5, 0)
+		main.hmarkt.req_heben(0)
+		if main.hmarkt.traeger.has(0):
+			f.append("heben-unterwegs")
+		main.hmarkt.traeger.clear()
 	hw.erase("exp")
-	if main.hw_factor() < f_weg:
-		f.append("faktor")
 	# ganze Reise: hin, weg, zurück, abladen
 	hw.exp = {"bis": Time.get_unix_time_from_system() + 3.0}
 	main.prog.regal = {}
