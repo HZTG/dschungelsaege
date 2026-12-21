@@ -45,6 +45,9 @@ func regenzeit() -> bool:
 
 ## Schauer kommen und gehen, etwa 60 % der Regenzeit regnet es
 func regnet() -> bool:
+	var w: String = main.funktionen.wetterwette.heute() if main.funktionen and main.funktionen.wetterwette else ""
+	if w != "":  # ab der Wetter-Wette gilt das Tages-Wetter der Tafel
+		return w == "regen" and fmod(main.day_time * 3.0 + tage() * 0.37, 1.0) < 0.6
 	return regenzeit() and fmod(main.day_time * 3.0 + tage() * 0.37, 1.0) < 0.6
 
 

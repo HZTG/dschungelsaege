@@ -7,6 +7,8 @@ extends Node
 ## - fotos.gd     Foto-Kamera [P] in Ich-Sicht, Motive, Foto-Wand mit echten Bildern
 ## - natur.gd     Update 132: Bonsai-Bank, Blätter-Album, Morgenrot-Bäume, Blumenwiesen
 ## - zonenleute.gd Update 132: je Zone jemand mit einer kleinen Geschichte
+## Spaß-Ecke: wetterwette.gd, brunnen.gd (Wunschbrunnen mit Walzen), duell.gd (Holzfäller-Duell), flohmarkt.gd (Affen-Flohmarkt),
+## musikanten.gd (einer pro Zone, Liederbuch), messen.gd (Stamm messen, Rekord-Tafel)
 ## Diese Datei verteilt nur: Ziel/Prompt/Benutzen, Boni, Selbsttest, Posen, Check. Gemeinsame Bau-Helfer stehen hier.
 
 var main: Node
@@ -18,18 +20,27 @@ var kapistall: Node
 var fotos: Node
 var natur: Node       # Update 132: Bonsai, Blätter-Album, Morgenrot, Blumenwiesen (natur.gd)
 var zonenleute: Node  # Update 132: 25 Zonen-Geschichten
+var wetterwette: Node
+var brunnen: Node
+var duell: Node
+var flohmarkt: Node
+var musikanten: Node
+var messen: Node
 var module: Array = []
 var _mats := {}
 
-const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt"}
-const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi"}
+const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt", "ohrwurm": "Ohrwurm"}
+const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi", "ohrwurm": "radio"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1}
-const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1}
+const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "ohrwurm": 1.05}
+const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen"]
 
 
 func _ready() -> void:
 	for d in [["museum", "res://museum.gd", "Museum"], ["taverne", "res://taverne.gd", "Taverne"], ["garten", "res://garten.gd", "Garten"],
-			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"], ["natur", "res://natur.gd", "Natur"], ["zonenleute", "res://zonenleute.gd", "ZonenLeute"]]:
+			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"], ["natur", "res://natur.gd", "Natur"], ["zonenleute", "res://zonenleute.gd", "ZonenLeute"],
+			["wetterwette", "res://wetterwette.gd", "WetterWette"], ["brunnen", "res://brunnen.gd", "Wunschbrunnen"], ["duell", "res://duell.gd", "Duell"],
+			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"]]:
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -263,7 +274,7 @@ func nah(n: Node3D, r: float) -> bool:
 ## Freien Platz im Camp suchen: nichts darf ineinander stecken, auch nicht mit den anderen Orten von hier.
 ## Der Host sucht einmal (endgueltig) und merkt sich den Platz in prog.fk_platz: alle sehen dasselbe, auch nach dem Laden.
 ## Bäume auf dem Bauplatz werden gerodet (der Host), der Ewige Hain bleibt frei.
-func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF) -> void:
+func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF, grosse := false) -> void:
 	var fest: Array = main.prog.get("fk_platz", {}).get(n.name, [])
 	if fest.size() == 4:  # Update 113: alte Plätze (3 Werte, vor der Lager-Ordnung) werden neu gesucht
 		n.position = Vector3(float(fest[0]), 0, float(fest[1]))
@@ -279,6 +290,15 @@ func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vecto
 		if o and o != n and o.is_inside_tree():
 			andere.append(o.global_transform * m.PLATZ)
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	if grosse:  # lange Stege und Bäche (über 8 m) übersieht _treffer
+		for mi in alle:
+			if mi.mesh and mi.is_visible_in_tree() and not n.is_ancestor_of(mi):
+				var gb: AABB = mi.global_transform * mi.get_aabb()
+				if gb.size.y > 0.3 and gb.size.length() > 8.0 and gb.size.length() < 20.0:
+					andere.append(gb)
+		if main.viertel and main.viertel.node:  # nicht im Holzfäller-Viertel und nicht direkt hinter seinem Zaun
+			var v = main.viertel
+			andere.append(v.node.global_transform * AABB(Vector3(-v.HX - 4.0, 0, -v.HZ - 4.0), Vector3(v.HX * 2.0 + 8.0, 4.0, v.HZ * 2.0 + 8.0)))
 	var hh: Node3D = main.holzhof.node if main.holzhof else null
 	var best := 1e12
 	var wahl := c
@@ -356,10 +376,137 @@ func _process(_delta: float) -> void:
 	var fp: Dictionary = main.prog.get("fk_platz", {})
 	for m in module:
 		var n: Node3D = m.get("node")
-		var f: Array = fp.get(str(m.name), [])
+		var f: Array = fp.get(str(n.name), []) if n else []  # wie in platz(): der Name des Ortes, nicht des Moduls
 		if n and f.size() == 4 and (absf(n.position.x - float(f[0])) > 0.01 or absf(n.position.z - float(f[1])) > 0.01):
 			n.position = Vector3(float(f[0]), 0, float(f[1]))
 			n.rotation.y = float(f[2])
+
+
+# ---------------------------------------------------------------- Spaß-Ecke: gemeinsame Helfer
+
+var _alter := {}                # Modul -> Sekunden im Spiel
+
+
+## Frisch gebaut: unter dem Boden warten, bis der Platz feststeht
+func verstecken(m: Node) -> void:
+	m.node.position.y = -60.0
+	m.node.visible = false
+
+
+## Jeden Frame: Platz suchen (Host, einmal, nach t Sekunden, wenn das ganze Camp steht) und dann zeigen
+func setzen(m: Node, t: float) -> void:
+	var n: Node3D = m.node
+	if n.visible:
+		return
+	_alter[m] = float(_alter.get(m, 0.0)) + get_process_delta_time()
+	var da: bool = main.prog.get("fk_platz", {}).get(n.name, []).size() == 4
+	if multiplayer.is_server():
+		if not da and float(_alter[m]) < t or main.prog.is_empty():
+			return
+		platz(n, m.PLATZ, m.RINGE, true, Vector3.INF, true)
+		n.visible = true
+		pflanzen_neu(n.position)
+	elif da:
+		var f: Array = main.prog.fk_platz[n.name]
+		n.position = Vector3(float(f[0]), 0, float(f[1]))
+		n.rotation.y = float(f[2])
+		n.visible = true
+		pflanzen_neu(n.position)
+
+
+## Büsche und Gras wachsen nicht in die Orte der Spaß-Ecke und nicht vor die Musikanten (main._plant_chunk)
+func frei_halten(p: Vector3) -> bool:
+	for s in SPASS:
+		var m: Node = get(s)
+		if m == null:
+			continue
+		var n: Node3D = m.node
+		if n and n.visible and n.position.distance_squared_to(p) < 64.0 and (m.PLATZ as AABB).grow(0.7).has_point(n.global_transform.affine_inverse() * p + Vector3(0, 0.5, 0)):
+			return true
+	return musikanten != null and musikanten.frei_halten(p)
+
+
+## Pflanzen rund um einen neuen Ort neu setzen lassen (main baut fehlende Blöcke in der Nähe von selbst wieder auf)
+func pflanzen_neu(p: Vector3) -> void:
+	for x in [-6.0, 6.0]:
+		for z in [-6.0, 6.0]:
+			var k := Vector2i(floori((p.x + x) / main.CHUNK), floori((p.z + z) / main.CHUNK))
+			for mmi in main.plant_vis.get(k, []):
+				mmi.queue_free()
+			main.plant_vis.erase(k)
+
+
+func steht_bei(peer: int, n: Node3D, r: float) -> bool:
+	var p = main._player(peer)
+	return p != null and n != null and main._flat(p.global_position).distance_to(main._flat(n.global_position)) < r
+
+
+func ich() -> String:
+	return main._pname(main._my_id())
+
+
+## Tages-Zähler je Spieler (nach Namen, echter Kalendertag): main.prog.tag_limit {tag, n: {"Name|was": Zahl}}
+func heute_n(peer: int, was: String) -> int:
+	var d: Dictionary = main.prog.get("tag_limit", {})
+	return int(d.get("n", {}).get("%s|%s" % [main._pname(peer), was], 0)) if str(d.get("tag", "")) == heute() else 0
+
+
+func heute_frei(peer: int, was: String, hoechstens: int) -> bool:
+	return heute_n(peer, was) < hoechstens
+
+
+func heute_plus(peer: int, was: String) -> void:
+	var d: Dictionary = main.prog.get("tag_limit", {})
+	var n: Dictionary = d.get("n", {}).duplicate() if str(d.get("tag", "")) == heute() else {}
+	n["%s|%s" % [main._pname(peer), was]] = heute_n(peer, was) + 1
+	main.prog["tag_limit"] = {"tag": heute(), "n": n}
+
+
+func bild(parent: Node, icon: String, px: int) -> TextureRect:
+	var t := TextureRect.new()
+	t.texture = main.icon_tex(icon)
+	t.custom_minimum_size = Vector2(px, px)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	parent.add_child(t)
+	return t
+
+
+## Großes Fenster neben dem Ding: die Kamera dreht sich so, dass es links davon stehen bleibt (wie bei den Stationen)
+func oeffnen(m: Node, wo := Vector3.INF) -> void:
+	var k := "fk_" + str(m.name)
+	main.station_pos[k] = wo if wo != Vector3.INF else m.node.global_position
+	main.open_overlay(k)
+	main.station_pos.erase(k)  # nur für den Kamera-Schwenk, sonst wäre es eine echte Station
+
+
+func fill(kind: String) -> void:
+	var m := get_node_or_null(kind.trim_prefix("fk_"))
+	if m:
+		m.fill()
+
+
+## Kontrollbild mit offenem Fenster (auch bei --nohud)
+func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
+	oeffnen(m, wo)
+	main.overlay_layer.visible = true
+	main.overlay.visible = true
+	await get_tree().create_timer(0.9).timeout
+
+
+## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
+func posen_spass(namen: PackedStringArray) -> void:
+	for s in namen:
+		if not s in SPASS:
+			continue
+		var ab: int = main.shot_posen.size()
+		get(s).posen()
+		for i in range(ab, main.shot_posen.size()):  # vor jedem Bild das Fenster vom letzten zumachen
+			var cb: Callable = main.shot_posen[i][1]
+			main.shot_posen[i][1] = func():
+				main.open_overlay("")
+				await cb.call()
 
 
 func preis(f: float) -> float:
@@ -380,6 +527,10 @@ func selbsttest() -> Array:
 	var f := []
 	for m in module:
 		f.append_array(m.selbsttest())
+	for z in main.MAX_ZONE:  # Musikant und Geschichten-Figur einer Zone stehen getrennt
+		var mp: Vector3 = musikanten.pos(z + 1)
+		if mp != Vector3.INF and mp.distance_to(main._flat(zonenleute.ort(z + 1).p)) < 13.9:
+			f.append("musikant neben geschichte z%d" % (z + 1))
 	print("U125 SELBSTTEST %d Module, Fehler: %s" % [module.size(), str(f)])
 	return f
 
