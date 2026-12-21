@@ -218,6 +218,8 @@ func _platz() -> void:
 ## Gemeinsame Platzsuche (auch für den Affen-Stand): Ringe um c, Vorderseite (-Z) zur Camp-Mitte, lieber auf der Camp-Seite.
 ## meiden: [[Punkt, Radius]] Stellen, die frei bleiben sollen (z. B. vor einem Tor)
 func platz_suchen(n: Node3D, platz: AABB, c: Vector3, ringe: Array, frei_von: Node3D, frei_platz: AABB, meiden := []) -> void:
+	if main.lager_platz(n, platz):  # Update 132: fester Platz im Lagerplan
+		return
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
 	var wahl := c
@@ -230,7 +232,7 @@ func platz_suchen(n: Node3D, platz: AABB, c: Vector3, ringe: Array, frei_von: No
 			n.position = p
 			var zu: Vector3 = Vector3(main.CENTER.x, 0, main.CENTER.z) - p
 			n.rotation.y = atan2(-zu.x, -zu.z) if zu.length() > 1.0 else 0.0
-			var s: float = main.stationen._treffer(n, alle, platz).size() * 1000.0 + p.distance_to(c) + p.distance_to(Vector3(main.CENTER.x, 0, main.CENTER.z)) * 0.6
+			var s: float = main.lplan.strafe(n, platz) + main.stationen._treffer(n, alle, platz).size() * 1000.0 + p.distance_to(c) + p.distance_to(Vector3(main.CENTER.x, 0, main.CENTER.z)) * 0.6
 			for md in meiden:
 				if main._flat(p).distance_to(main._flat(md[0])) < float(md[1]):
 					s += 500.0

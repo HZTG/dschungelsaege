@@ -257,6 +257,8 @@ func _platz_waehlen(sn: Node3D, n: Node3D, alle: Array, platz := PLATZ) -> void:
 		n.position = k[0]
 		n.rotation.y = k[1]
 		var treffer := _treffer(n, alle, platz).size()
+		if main.LP.auf_strasse(n.global_position, 0.8):  # Update 132: Ausbau-Deko nicht auf die Straße
+			treffer += 3
 		if treffer < best:
 			best = treffer
 			wahl = k

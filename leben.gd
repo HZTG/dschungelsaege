@@ -394,7 +394,7 @@ func _make_enten() -> void:
 		add_child(n)
 		enten.append(n)
 	ente_statue = _ente_node()
-	ente_statue.position = main.CENTER + Vector3(-3.5, 0, 9.0)
+	ente_statue.position = main.LP.ort("Ente")
 	ente_statue.scale = Vector3.ONE * 6.0
 	var gold := StandardMaterial3D.new()
 	gold.albedo_color = Color(1.0, 0.8, 0.25)

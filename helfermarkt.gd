@@ -273,6 +273,8 @@ func _bank_platz() -> void:
 			var zu: Vector3 = feuer - q
 			bank.rotation = Vector3(0, atan2(-zu.x, -zu.z), 0)
 			var s: float = float(r) * 0.5
+			if main.lplan.flaeche(q, "", 1.4) != "":  # Sachen vom Lagerfeuer-Platz stehen dort (auch wenn sie erst später geladen werden)
+				s += 5000.0
 			s += main.berufe.wertung(bank, BANK_PLATZ, alle) if main.berufe else main.stationen._treffer(bank, alle, BANK_PLATZ).size() * 1000.0
 			if s < best:
 				best = s

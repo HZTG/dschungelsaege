@@ -7,7 +7,8 @@ extends Node
 var main: Node
 
 const GLB := "res://models/kleiderschrank.glb"  # art/kleiderschrank.py
-const POS := Vector3(28, 0, 264)  # Update 87: im Wohnviertel (Osten)
+const LP := preload("res://lagerplan.gd")
+const POS := Vector3(LP.PLAN.Kleiderschrank[0], 0, LP.PLAN.Kleiderschrank[1])
 const REICH := 2.6
 
 var root: Node3D
@@ -23,8 +24,7 @@ func bauen() -> void:
 	root.name = "Kleiderschrank"
 	main.add_child(root)
 	root.position = POS
-	var zu: Vector3 = main._flat(main.SPAWN - POS)
-	root.rotation.y = atan2(zu.x, zu.z) + PI  # Front (-Z im Modell) zeigt zum Lagerfeuer
+	root.rotation.y = LP.dreh("Kleiderschrank")
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(GLB, "Schrank")
 	root.add_child(mi)

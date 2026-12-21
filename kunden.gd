@@ -34,7 +34,7 @@ func _key(o: Dictionary, n: int) -> String:
 
 
 func _schrein() -> Vector3:
-	return main.station_pos.get("schreinerei", Vector3(-31, 0, 277))
+	return main.station_pos.get("schreinerei", main.LP.station("schreinerei"))
 
 
 ## Wartepunkte in einer Reihe vor der offenen Front der Schreinerei (Front = -Z der Station)
@@ -51,10 +51,7 @@ func _platz(slot: int, big: bool) -> Vector3:
 
 func _eingang() -> Array:
 	var sp: Vector3 = _schrein()
-	var fire: Vector3 = main._flat(main.FIRE_POS)
-	var rand: Vector3 = fire + main._flat(sp - fire).normalized() * 9.5  # Rand vom Platz, wo der Weg zur Schreinerei startet
-	var sued := fire + Vector3(0, 0, 26)
-	return [sued, fire + Vector3(0, 0, 9.5), rand]
+	return main.lplan.strassenweg(sp)  # Update 132: Südtor, Südstraße, Ringgasse
 
 
 func _process(delta: float) -> void:

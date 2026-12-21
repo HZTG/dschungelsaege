@@ -93,7 +93,7 @@ const BUCH := [
 	[["Sprungpilze", "Bunte Pilze auf den Wiesen: drauflaufen und hoch fliegen!"],
 	 ["Gummi-Enten", "Zehn sind versteckt. Hör aufs Quaken!"],
 	 ["Band", "Spielt Fritz' Band, leuchtet vorne ein Platz: [E] und mit [Linksklick] mitspielen."],
-	 ["Kleiderschrank", "Im Viertel Markt & Feierabend, östlich vom Lagerfeuer. Hut, Handschuhe, Tattoo, Gangart und Bart."],
+	 ["Kleiderschrank", "Im Wohnviertel an der Weststraße. Hut, Handschuhe, Tattoo, Gangart und Bart."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
 	 ["Glücks-Halle", "Südlich vom Camp warten die Automaten."],
 	 ["Namen ritzen", "[E] an einem Baum ritzt deinen Namen in die Rinde."],
@@ -397,6 +397,8 @@ func _blase_setzen(txt: String, fuss: String) -> void:
 
 ## Freier Platz am Lagerfeuer, Lesefläche zum Feuer (nichts darf ineinander stecken)
 func _platz() -> void:
+	if main.lager_platz(pult, PULT_PLATZ):  # Update 132: fester Platz im Lagerplan
+		return
 	var c: Vector3 = main.FIRE_POS
 	c.y = 0
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
@@ -741,7 +743,7 @@ func _lehr_tick(delta: float) -> void:
 			pose = "trag"
 		"verkaufen":
 			var m: Vector3 = main.station_pos.muehle
-			var vorn: Vector3 = m + main._flat(main.CENTER - m).normalized() * 3.8
+			var vorn: Vector3 = main._flat(main.st_ort("muehle", Vector3(0, 0, -5.0)))
 			if l_sub == 0:
 				stand = vorn
 				blick = m
@@ -772,7 +774,7 @@ func _lehr_tick(delta: float) -> void:
 				stand = folge
 		"werkeln":
 			var wb: Vector3 = main.station_pos.get("werkbank", p)
-			stand = wb + main._flat(main.CENTER - wb).normalized() * 1.6
+			stand = main._flat(main.st_ort("werkbank", Vector3(0, 0, -1.6)))
 			blick = wb
 			pose = "werk"
 		"pult":
@@ -1321,7 +1323,7 @@ func posen() -> Array:
 	out.append(["tut_pfeil", func():
 		setze(2)
 		var m: Vector3 = main.station_pos.muehle
-		var p: Vector3 = m + main._flat(main.CENTER - m).normalized() * 24.0 + Vector3(4, 0.5, 0)
+		var p: Vector3 = main.st_ort("muehle", Vector3(4, 0.5, -22.0))
 		main._pose(p, m + Vector3(0, 2.0, 0), -0.12)
 		await get_tree().create_timer(3.0).timeout])
 	out.append(["tut_lehrling", func():

@@ -246,6 +246,9 @@ func _platz() -> void:
 	for t in baeume:
 		var n: Node3D = t.node
 		n.visible = true
+		if main.lager_platz(n, PLATZ):  # Update 132: fester Platz im Lagerplan
+			belegt.append(n.global_transform * PLATZ)
+			continue
 		var best := 1e9
 		var wahl := c
 		var dreh := 0.0

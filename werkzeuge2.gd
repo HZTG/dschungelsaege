@@ -170,6 +170,8 @@ func _bau() -> void:
 func wand_pos() -> Vector3:
 	if not main.station_pos.has("schmiede"):
 		return Vector3.INF
+	if main.lplan.am_platz("schmiede"):
+		return main.LP.ort("WerkzeugWand")
 	var sp: Vector3 = main._flat(main.station_pos["schmiede"])
 	var zum: Vector3 = (main._flat(main.SPAWN) - sp).normalized()
 	return sp + zum.rotated(Vector3.UP, -PI / 2) * 5.8 + zum * 1.5  # Update 109: Südseite, vorher stand sie mitten vor dem Westtor
@@ -181,7 +183,7 @@ func _wand_platz() -> void:
 		return
 	wand_at = p
 	wand.global_position = p
-	wand.rotation.y = main._yaw_to(p, main._flat(main.SPAWN)) + PI
+	wand.rotation.y = main.LP.dreh("WerkzeugWand") if main.lplan.am_platz("schmiede") else main._yaw_to(p, main._flat(main.SPAWN)) + PI
 
 
 # ---------------------------------------------------------------- Takt
