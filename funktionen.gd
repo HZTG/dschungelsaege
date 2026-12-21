@@ -5,6 +5,8 @@ extends Node
 ## - garten.gd    Gärtnerei (Beete, Pflanzen wachsen sichtbar) und Baumhaus (Aussicht, Fernrohr, Hängematte)
 ## - kapistall.gd Kapi-Stall: Kapibara kaufen, füttern, Stall in 4 Stufen ausbauen
 ## - fotos.gd     Foto-Kamera [P] in Ich-Sicht, Motive, Foto-Wand mit echten Bildern
+## - Neue Orte (ort7.gd): badehaus, wetterhaus, papier (Mühle + Kartograf), zeitung, harzkueche, leuchtturm, ruhm,
+##   dazu polaroid.gd (Foto-Wand als Polaroid-Leine). Sie öffnen nach und nach mit den Zonen.
 ## Diese Datei verteilt nur: Ziel/Prompt/Benutzen, Boni, Selbsttest, Posen, Check. Gemeinsame Bau-Helfer stehen hier.
 
 var main: Node
@@ -14,18 +16,33 @@ var taverne: Node
 var garten: Node
 var kapistall: Node
 var fotos: Node
+var badehaus: Node
+var wetterhaus: Node
+var papier: Node
+var zeitung: Node
+var harzkueche: Node
+var leuchtturm: Node
+var ruhm: Node
+var polaroid: Node
+var fenster: Node            # welcher neue Ort gerade sein Fenster zeigt (Overlay "ort7")
+var orte_alle := "--orte7" in OS.get_cmdline_user_args()  # Prüfung: alle neuen Orte sofort da
 var module: Array = []
+var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
 
-const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt"}
-const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi"}
-const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1}
-const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1}
+const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt",
+	"sauber": "Blitzsauber", "zeitung": "Gut informiert", "griff": "Kleber-Griff", "bonbon": "Harz-Bonbon", "fackel": "Harz-Fackel", "ruhm": "Berühmt"}
+const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi",
+	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen"}
+const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08}
+const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1}
 
 
 func _ready() -> void:
 	for d in [["museum", "res://museum.gd", "Museum"], ["taverne", "res://taverne.gd", "Taverne"], ["garten", "res://garten.gd", "Garten"],
-			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"]]:
+			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"],
+			["badehaus", "res://badehaus.gd", "Badehaus"], ["wetterhaus", "res://wetterhaus.gd", "Wetterstation"], ["papier", "res://papier.gd", "Papiermuehle"], ["zeitung", "res://zeitung.gd", "Zeitung"],
+			["harzkueche", "res://harzkueche.gd", "HarzKueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["polaroid", "res://polaroid.gd", "Polaroid"]]:
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -64,7 +81,7 @@ func speed_mult(riding: bool) -> float:
 			m *= float(BUFF_TEMPO[b])
 	if riding and main.has_buff("kapisatt"):
 		m *= kapistall.satt_mult()
-	return m
+	return m * leuchtturm.heim_mult()
 
 
 func buff_name(b: String) -> String:
@@ -358,16 +375,31 @@ func abend() -> bool:
 
 func selbsttest() -> Array:
 	var f := []
+	var plaetze: Dictionary = main.prog.get("fk_platz", {}).duplicate(true)
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm]:
+		if m.node == null:
+			m.errichten(false)
+			m.set_meta("probe", true)
+	main.prog["fk_platz"] = plaetze
 	for m in module:
 		f.append_array(m.selbsttest())
+	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm]:
+			if m.uhr >= 0.0 and m.has_meta("probe"):
+				orte.erase(m.node)
+				m.node.free()
+				m.node = null
+				m.figur = {}
+				m.remove_meta("probe")
 	print("U125 SELBSTTEST %d Module, Fehler: %s" % [module.size(), str(f)])
 	return f
 
 
-## --u125: Kontrollbild-Posen
+## --u125: Kontrollbild-Posen, --orte7: nur die neuen Orte
 func posen() -> void:
 	for m in module:
-		m.posen()
+		if not orte_alle or m.get("ab") != null or m == polaroid:
+			m.posen()
 
 
 ## --u125check: steckt etwas ineinander?
