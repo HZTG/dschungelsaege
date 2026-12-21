@@ -831,7 +831,12 @@ func tool_tier() -> int:
 
 
 func tool_name() -> String:
-	return "%s Stufe %d  \"%s\" Lv %d" % [TOOL_TIERS[tool_tier()].name, tool_level + 1, str(prog.get("axe_name", "Berta")), int(prog.get("axe_lvl", 0)) + 1]
+	return "%s%s  \"%s\" Lv %d" % [TOOL_TIERS[tool_tier()].name, tool_stand(), str(prog.get("axe_name", "Berta")), int(prog.get("axe_lvl", 0)) + 1]
+
+
+## " geschliffen" / " veredelt" / "" (frisch geschmiedet)
+func tool_stand() -> String:
+	return ["", " geschliffen", " veredelt"][(tool_level % 5 + 1) / 2]
 
 
 func tool_dmg() -> float:
@@ -840,7 +845,53 @@ func tool_dmg() -> float:
 
 ## Update 115: Grundschaden kommt von der eigenen Axt (beute.gd), dazu die gedeckelten Dauer-Boni.
 func tool_dmg_fuer(peer: int) -> float:
-	return beute.dmg(peer) * dauer_mult(peer)
+	return beute.dmg(peer) * dauer_mult(peer) * tool_faktor(tool_level) / tool_norm()
+
+
+## Werkzeug-Kauf (Adrian: "jedes Mal eine Animation ist kacke ... wenige, dafür teurer und besonderer"):
+## pro Axt nur noch drei Käufe: Schleifen (+1 Stufe), Veredeln (+2), dann die neue Axt (+2 = nächste Art).
+## So wird jeder Schritt teurer als der davor, die neue Axt ist der grosse (und teuerste) Moment.
+## Der Schaden davon zählt NICHT in den +60 %-Deckel, damit man jeden Sprung spürt.
+const TOOL_SCHRITT := 1.12   # Schleifen und Veredeln: je +12 % Schaden
+const TOOL_NEU := 1.505      # neue Axt: +20 % gegenüber der veredelten (1.12 x 1.12 x 1.2), dazu schneller
+const TOOL_AUFSCHLAG := 1.15 # ein Sprung kostet die übersprungenen Stufen zusammen, etwas teurer
+
+
+## nächste Stufe nach l: 0 -> 1 (Schleifen) -> 3 (Veredeln) -> 5 (neue Axt). Andere Stufen (alte Spielstände) gehen mit.
+func tool_ziel(l: int) -> int:
+	var r := l % 5
+	return l + 1 if r == 0 else l - r + (3 if r < 3 else 5)
+
+
+## Was der nächste Kauf ab Stufe l ist: "Schleifen", "Veredeln" oder "Neue Axt"
+func tool_schritt(l: int) -> String:
+	var r := l % 5
+	return "Schleifen" if r == 0 else ("Veredeln" if r < 3 else "Neue Axt")
+
+
+func tool_faktor(l: int) -> float:
+	return pow(TOOL_NEU, l / 5) * pow(TOOL_SCHRITT, (l % 5 + 1) / 2)
+
+
+## Teiler: so stark ist das Werkzeug, mit dem man in diese Zone kommt (3 Stufen pro Zone = 0,6 Äxte).
+## Sonst würde der Faktor über alle Zonen aufsummieren und die Bäume (8-12 Schläge, beute.gd) wären viel zu weich.
+## +0,2: Prüf-Spieler (--simbot) war sonst ab Zone 3 gut 20 % schneller als vorher.
+func tool_norm() -> float:
+	return pow(TOOL_NEU, 0.6 * (unlocked_zone - 1) + 0.2)
+
+
+## Schaden nach dem nächsten Kauf (Anzeige)
+func tool_dmg_naechst() -> float:
+	return tool_dmg() * tool_faktor(tool_ziel(tool_level)) / tool_faktor(tool_level)
+
+
+## kurzer Text für den nächsten Kauf, z.B. "Schleifen" oder "Neue Axt: Stahlaxt"
+func tool_kauf_name() -> String:
+	var z := tool_ziel(tool_level)
+	if tool_schritt(tool_level) != "Neue Axt":
+		return tool_schritt(tool_level)
+	var td: Dictionary = TOOL_TIERS[mini(z / 5, TOOL_TIERS.size() - 1)]
+	return ("Neue Säge: " if td.get("saw", false) else "Neue Axt: ") + str(td.name)
 
 
 ## Update 115: alle festen Boni (Werkzeug-Stufe, Talente, Kraft, Tiere, Feste ...) zusammen
@@ -862,7 +913,7 @@ func perm_dmg_mult() -> float:
 
 
 func perm_bonus() -> float:
-	return (1.0 + 0.04 * tool_level) * (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0))) * (1.0 + 0.08 * zw_lvl("wetz")) * (1.15 if prog.get("excal", false) else 1.0) * (werkbank2.dmg_mult() if werkbank2 else 1.0) * (koehlerei.dmg_mult() if koehlerei else 1.0)
+	return (1.0 + 0.2 * tal("axt")) * (1.0 + 0.08 * u("schaerfe")) * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.0 + 0.03 * int(prog.get("axe_lvl", 0))) * (1.0 + 0.08 * zw_lvl("wetz")) * (1.15 if prog.get("excal", false) else 1.0) * (werkbank2.dmg_mult() if werkbank2 else 1.0) * (koehlerei.dmg_mult() if koehlerei else 1.0)
 
 
 func tool_cd() -> float:
@@ -874,7 +925,10 @@ func tool_cd_fuer(peer: int) -> float:
 
 
 func tool_price() -> float:
-	return 90.0 * pow(1.62, tool_level) * geld_s()  # Update 39 Bremse  # v17: Start langsamer, spaeter guenstiger
+	var p := 0.0
+	for l in range(tool_level, tool_ziel(tool_level)):
+		p += 90.0 * pow(1.62, l)  # Update 39 Bremse  # v17: Start langsamer, spaeter guenstiger
+	return p * TOOL_AUFSCHLAG * geld_s()
 
 
 func bag_cap_at(lvl: int) -> int:
@@ -4944,14 +4998,14 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 			if unlocked_zone < 2:
 				_lbl(overlay_body, 16, Color(0.8, 0.85, 0.75)).text = "Ab Zone 2 steht in jeder Zone ein Holzlaster. Von dort kannst du hin und her reisen."
 		"schmiede":
-			if tool_level + 1 >= sbau.STUFE and not sbau.fertig():  # Update 88
+			if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88
 				var kc := _card(overlay_body, "card_max")
 				kc.custom_minimum_size = Vector2(560, 0)
 				var kl := _lbl(kc, 18, INK)
 				kl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 				kl.text = "Die nächste Stufe ist die KETTENSÄGE.\nDie kauft man nicht: Bau sie an der Säge-Werkbank im Viertel Handwerk & Wohnen aus Motor, Schwert, Kette und Harz-Sprit zusammen und wirf sie an!"
-			elif not _cap_note("Werkzeug: " + tool_name(), tool_level):
-				_shop_row("Werkzeug: " + tool_name() + "  (Stufe %d / %d)" % [tool_level + 1, up_cap() + 1], "Nächste Stufe: Schaden %s -> %s" % [fmt(tool_dmg()), fmt(tool_dmg() * 1.24)], tool_price(), "tool")
+			elif not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
+				_shop_row("Werkzeug: " + tool_name(), "Nächster Schritt: %s.  Schaden %s -> %s" % [tool_kauf_name(), fmt(tool_dmg()), fmt(tool_dmg_naechst())], tool_price(), "tool")
 				menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
 			var sr := _row(_card(overlay_body))
 			var sl := _lbl(sr, 17, Color(0.3, 0.18, 0.08))
@@ -5018,7 +5072,7 @@ Auftrag geschafft = Extra-Bonus + goldene Frucht!" % [int(ship.want), ZONES[int(
 
 func _shop_icon(kind: String) -> String:
 	if kind == "tool":
-		return "tool%d" % tool_m(tool_tier() + (1 if (tool_level + 1) % 5 == 0 else 0))
+		return "tool%d" % tool_m(tool_tier() + (1 if tool_schritt(tool_level) == "Neue Axt" else 0))
 	if kind == "weapon":
 		return str(WEAPONS[mini(weapon_level, WEAPONS.size() - 1)].model).to_lower()
 	if kind.begins_with("helfer"):
@@ -5238,7 +5292,7 @@ func _update_goal() -> void:
 	if carry.get(_my_id(), 0) >= bag_cap():
 		tip = "Rucksack voll! Bring das Holz zur Sägemühle oder zu einem Laster."
 	elif money >= tool_price() and tool_level < 3:
-		tip = "Tipp: In der Schmiede gibt's ein besseres Werkzeug!"
+		tip = "Tipp: Am Amboss in der Schmiede kannst du deine Axt schleifen!"
 	elif hsum == 0 and money >= helper_price(0):
 		tip = "Tipp: Am Helfer-Markt warten Bewerber! Geh hin und stell einen mit [E] ein."
 	elif money >= bag_price() and bag_level < 2:
@@ -5340,7 +5394,7 @@ func _update_goal() -> void:
 			"Tipp: Am Holzhof parkt ein Holzlaster. Hinten Holz aufladen, vorne einsteigen und mit WASD fahren. Im Holzhof anhalten, dann lädt er ab.",
 			"Tipp: Im Camp hängt die Ranglisten-Tafel. Daneben im Pokal-Regal steht für jeden Erfolg ein Pokal.",
 			"Tipp: Eigene MP3s ins Spielfenster ziehen und am Radio abspielen: alle Freunde hören mit.",
-			"Tipp: Schau in der Schmiede auf den Amboss und drück [E]: Axt in die Glut, im Takt hämmern, im Wasser abschrecken, schleifen. Gut im Takt gibt Geld zurück!",
+			"Tipp: Am Amboss machst du die Axt besser: erst Schleifen, dann Veredeln, dann schmiedest du eine ganz neue Axt. Dabei im Takt hämmern gibt Geld zurück!",
 			"Tipp: Schau in der Schmiede auf die Esse: dort schmiedest du die nächste Waffe gegen Affen selbst.",
 			"Tipp: Baumkisten fallen mit dem Baum und bleiben liegen. Die Farbe am Beschlag zeigt, wie selten sie ist. Verschlossene brauchen einen Schlüssel aus Laub, Erz oder Holzkisten.",
 			"Tipp: Ritz deinen Namen zu dem eines Freundes dazu: Herz-Ritzung, bis x3,5 Holzgeld und Herz-Kraft beim Fällen. Die Ritz-Tafel am Feuer sammelt alle Erinnerungsbäume.",
@@ -7094,14 +7148,14 @@ func req_buy(kind: String) -> void:
 	var what := ""
 	match kind:
 		"tool":
-			if tool_level >= up_cap():
-				_tell(sender, "Das Werkzeug ist für diese Zone voll. Die nächste Zone gibt 5 neue Stufen!")
+			if tool_ziel(tool_level) > up_cap():  # der ganze Sprung muss in die Zone passen (keine halben Stufen)
+				_tell(sender, "Die Axt ist für diese Zone fertig. In der nächsten Zone geht es weiter!")
 				return
-			if tool_level + 1 >= sbau.STUFE and not sbau.fertig():  # Update 88: die erste Kettensaege baut man selbst
+			if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88: die erste Kettensaege baut man selbst
 				_tell(sender, "Die Kettensäge kauft man nicht: bau sie an der Säge-Werkbank im Viertel Handwerk & Wohnen zusammen!")
 				return
 			price = tool_price()
-			what = "Werkzeug Stufe %d" % (tool_level + 2)
+			what = tool_kauf_name() if tool_schritt(tool_level) == "Neue Axt" else "%s für die Axt" % tool_schritt(tool_level)
 		"bag":
 			if bag_level >= up_cap():
 				_tell(sender, "Der Rucksack ist für diese Zone voll. Die nächste Zone gibt 5 neue Stufen!")
@@ -7180,8 +7234,10 @@ func req_buy(kind: String) -> void:
 		return
 	money -= price
 	var alt_dmg := tool_dmg()
+	var kurz := kind == "tool" and tool_schritt(tool_level) != "Neue Axt"  # Schleifen / Veredeln: kleine Szene am Schleifstein
+	var alt_s := tool_dmg_fuer(sender)
 	match kind:
-		"tool": tool_level += 1
+		"tool": tool_level = tool_ziel(tool_level)
 		"bag": bag_level += 1
 		"mill": mill_level += 1
 		"zone": unlocked_zone += 1
@@ -7209,15 +7265,17 @@ func req_buy(kind: String) -> void:
 	buy_fx.rpc(kind)
 	if not schmiede2.still:
 		haende.kauf.rpc_id(sender, kind)  # Update 106: Münzen aus der Hand geben, Ware nehmen
-	if kind == "tool":  # Update 81: Probeschlag mit alt gegen neu
+	if kurz:  # nur Funken am Schleifstein, die grosse Schmiede-Szene gibt es für die neue Axt
+		schmiede2.kurz.rpc(sender, "Geschliffen!" if tool_level % 5 == 1 else "Veredelt!", alt_s, tool_dmg_fuer(sender))
+	elif kind == "tool":  # Update 81: Probeschlag mit alt gegen neu
 		gh.probe.rpc_id(sender, alt_dmg, str(TOOL_TIERS[tool_tier()].name), tool_level + 1)
 	elif kind == "zone":
 		gh.zone_moment.rpc(unlocked_zone)
 		gh.karten_start()
-	if schmiede2.still:
+	if schmiede2.still or kurz:
 		pass  # Update 106: am Amboss mit den Händen geschmiedet, keine zweite Szene
 	elif kind == "tool":  # Update 39: Hand-Animation am Amboss fuer den Kaeufer
-		craft_anim.rpc_id(sender, "Tool%d" % tool_m(tool_tier()), "%s Stufe %d" % [TOOL_TIERS[tool_tier()].name, tool_level + 1], "schmieden")
+		craft_anim.rpc_id(sender, "Tool%d" % tool_m(tool_tier()), "NEU: %s" % TOOL_TIERS[tool_tier()].name, "schmieden")
 	elif kind == "weapon":
 		craft_anim.rpc_id(sender, str(WEAPONS[weapon_level - 1].model), "NEU: " + str(WEAPONS[weapon_level - 1].name), "schmieden")
 	if kind == "zone":
@@ -10094,8 +10152,12 @@ func _selftest() -> void:
 			fails.append("boss-faellen")
 		money = 1000
 		req_buy("tool")
-		if tool_level != 1:
+		if tool_level != 1:  # Schleifen: 0 -> 1
 			fails.append("kaufen")
+		# Werkzeug in drei Schritten pro Axt: Schleifen, Veredeln, neue Axt; ungerade alte Stufen gehen mit
+		if tool_ziel(0) != 1 or tool_ziel(1) != 3 or tool_ziel(2) != 3 or tool_ziel(3) != 5 or tool_ziel(4) != 5 or tool_ziel(33) != 35 \
+				or tool_schritt(3) != "Neue Axt" or tool_stand() != " geschliffen" or not (tool_faktor(5) > tool_faktor(3) and tool_faktor(3) > tool_faktor(1) and tool_faktor(1) > tool_faktor(0)):
+			fails.append("werkzeug-schritte")
 		# Update 77: Helfer-Markt: einstellen, volle Crew, neu wuerfeln, Platz kaufen, entlassen
 		hmarkt.fix()
 		var crew0: int = prog.hw.size()
@@ -15239,7 +15301,7 @@ func _axe_xp(n: float) -> void:
 
 
 func sharpen_cost() -> float:
-	return maxf(25.0, floorf(tool_price() * 0.04))
+	return maxf(25.0, floorf(90.0 * pow(1.62, tool_level) * geld_s() * 0.04))
 
 
 @rpc("any_peer", "call_local", "reliable")
