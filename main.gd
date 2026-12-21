@@ -12042,6 +12042,42 @@ func _shot() -> void:
 		for z in werkbank2.pruef():
 			print("U103CHECK ", z.get_path(), " ", z.global_position)
 		print("U103CHECK ende")
+	if "--u132" in args and local_player and meinbaum:  # Update 132: Kontrollbilder Zauberbaum (Frucht / Blüte / Knospe)
+		var mb132 := func() -> Node3D:
+			for b in meinbaum.baeume:
+				if b.name == str(local_player.player_name):
+					return b.node
+			return meinbaum.baeume[0].node
+		shot_posen.append(["baum", func():
+			prog.upg = {"schaerfe": 12, "tempo": 4, "kritkraft": 2, "taschen": 9, "doppelt": 3, "preis": 20, "laufen": 2, "fruchtzeit": 1, "xp": 4}
+			prog.upg_von = {str(local_player.player_name): prog.upg.duplicate(), "Freund": {"schaerfe": 3, "preis": 2}}
+			await get_tree().create_timer(1.2).timeout
+			var n: Node3D = mb132.call()
+			print("U132POSE baum ", n.global_position, " waldbaum nah: ", _tree_near(n.global_position, 3.8))
+			_pose(n.global_transform * Vector3(2.5, 0.5, -7.5), n.global_transform * Vector3(0, 3.4, 0), 0.16)])
+		shot_posen.append(["nah", func():
+			var n: Node3D = mb132.call()
+			_pose(n.global_transform * Vector3(-1.2, 0.5, -3.6), n.global_transform * Vector3(-1.3, 2.4, 0), 0.08)])
+		shot_posen.append(["oben", func():
+			var n: Node3D = mb132.call()
+			_pose(n.global_transform * Vector3(0.8, 2.6, -4.2), n.global_transform * Vector3(0.6, 4.3, 0), 0.0)])
+		shot_posen.append(["seite", func():
+			var n: Node3D = mb132.call()
+			_pose(n.global_transform * Vector3(-7.0, 0.5, -5.5), n.global_transform * Vector3(0, 3.4, 0), 0.14)])
+		shot_posen.append(["kauf", func():
+			var m132: Dictionary = prog.upg_von[str(local_player.player_name)]
+			m132["taschen"] = 10
+			m132["zinsen"] = 1
+			prog.upg_von = prog.upg_von.duplicate(true)
+			var n: Node3D = mb132.call()
+			_pose(n.global_transform * Vector3(0.6, 0.5, -8.5), n.global_transform * Vector3(0, 3.4, 0), 0.16)])
+		shot_posen.append(["talent", func():
+			var tb: Node3D = tbaum.node
+			tb.visible = true  # nur fürs Bild: der Talent-Baum steht seit Update 105 nicht mehr in der Welt
+			blades = 60
+			talents = {"axt": 8, "krit": 3, "gold": 1, "start": 4, "rucksack": 5}
+			tbaum.auffrischen()
+			_pose(tb.global_transform * Vector3(0.8, 0.5, -8.0), tb.global_transform * Vector3(0, 3.2, 0), 0.14)])
 	if "--u102" in args and local_player and meinbaum:  # Update 102: Kontrollbild eigene Upgrade-Bäume
 		shot_posen.append(["hain", func():
 			var nm: String = str(local_player.player_name)
