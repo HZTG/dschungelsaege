@@ -848,7 +848,7 @@ func tool_dmg() -> float:
 
 ## Update 115: Grundschaden kommt von der eigenen Axt (beute.gd), dazu die gedeckelten Dauer-Boni.
 func tool_dmg_fuer(peer: int) -> float:
-	return beute.dmg(peer) * dauer_mult(peer) * tool_faktor(tool_level) / tool_norm()
+	return beute.dmg(peer) * dauer_mult(peer) * tool_faktor(tool_level)
 
 
 ## Werkzeug-Kauf (Adrian: "jedes Mal eine Animation ist kacke ... wenige, dafür teurer und besonderer"):
@@ -876,11 +876,11 @@ func tool_faktor(l: int) -> float:
 	return pow(TOOL_NEU, l / 5) * pow(TOOL_SCHRITT, (l % 5 + 1) / 2)
 
 
-## Teiler: so stark ist das Werkzeug, mit dem man in diese Zone kommt (3 Stufen pro Zone = 0,6 Äxte).
-## Sonst würde der Faktor über alle Zonen aufsummieren und die Bäume (8-12 Schläge, beute.gd) wären viel zu weich.
+## So stark ist das Werkzeug, mit dem man in Zone z kommt (3 Stufen pro Zone = 0,6 Äxte). Die Bäume dort sind um so viel zäher,
+## damit es bei 8-12 Schlägen (beute.gd) bleibt. Steckt in zone_hp und nicht im Schaden: dein Schaden sinkt nie, wenn eine Zone aufgeht.
 ## +0,2: Prüf-Spieler (--simbot) war sonst ab Zone 3 gut 20 % schneller als vorher.
-func tool_norm() -> float:
-	return pow(TOOL_NEU, 0.6 * (unlocked_zone - 1) + 0.2)
+func tool_norm(z: int) -> float:
+	return pow(TOOL_NEU, 0.6 * (clampi(z, 1, MAX_ZONE) - 1) + 0.2)
 
 
 ## Schaden nach dem nächsten Kauf (Anzeige)
@@ -1718,6 +1718,11 @@ func zone_kosten(z: int) -> float:
 
 
 func zone_hp(z: int) -> float:
+	return zone_hp_roh(z) * tool_norm(z)
+
+
+## ohne das Werkzeug: Maß für den Grundschaden der Äxte (beute.axt_dmg)
+func zone_hp_roh(z: int) -> float:
 	return 120.0 if z <= 1 else 90.0 * pow(3.0, zq(z) - 1.0)  # v15 dreimal zaeher, v17 Zone 1 noch etwas zaeher
 
 
