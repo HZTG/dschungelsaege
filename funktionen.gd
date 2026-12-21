@@ -5,6 +5,8 @@ extends Node
 ## - garten.gd    Gärtnerei (Beete, Pflanzen wachsen sichtbar) und Baumhaus (Aussicht, Fernrohr, Hängematte)
 ## - kapistall.gd Kapi-Stall: Kapibara kaufen, füttern, Stall in 4 Stufen ausbauen
 ## - fotos.gd     Foto-Kamera [P] in Ich-Sicht, Motive, Foto-Wand mit echten Bildern
+## - Neue Orte (ort7.gd): badehaus, wetterhaus, papier (Mühle + Kartograf), zeitung, harzkueche, leuchtturm, ruhm,
+##   dazu polaroid.gd (Foto-Wand als Polaroid-Leine). Sie öffnen nach und nach mit den Zonen.
 ## Diese Datei verteilt nur: Ziel/Prompt/Benutzen, Boni, Selbsttest, Posen, Check. Gemeinsame Bau-Helfer stehen hier.
 
 var main: Node
@@ -14,18 +16,33 @@ var taverne: Node
 var garten: Node
 var kapistall: Node
 var fotos: Node
+var badehaus: Node
+var wetterhaus: Node
+var papier: Node
+var zeitung: Node
+var harzkueche: Node
+var leuchtturm: Node
+var ruhm: Node
+var polaroid: Node
+var fenster: Node            # welcher neue Ort gerade sein Fenster zeigt (Overlay "ort7")
+var orte_alle := "--orte7" in OS.get_cmdline_user_args()  # Prüfung: alle neuen Orte sofort da
 var module: Array = []
+var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
 
-const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt"}
-const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi"}
-const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1}
-const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1}
+const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt",
+	"sauber": "Blitzsauber", "zeitung": "Gut informiert", "griff": "Kleber-Griff", "bonbon": "Harz-Bonbon", "fackel": "Harz-Fackel", "ruhm": "Berühmt"}
+const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi",
+	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen"}
+const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08}
+const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1}
 
 
 func _ready() -> void:
 	for d in [["museum", "res://museum.gd", "Museum"], ["taverne", "res://taverne.gd", "Taverne"], ["garten", "res://garten.gd", "Garten"],
-			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"]]:
+			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"],
+			["badehaus", "res://badehaus.gd", "Badehaus"], ["wetterhaus", "res://wetterhaus.gd", "Wetterstation"], ["papier", "res://papier.gd", "Papiermuehle"], ["zeitung", "res://zeitung.gd", "Zeitung"],
+			["harzkueche", "res://harzkueche.gd", "HarzKueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["polaroid", "res://polaroid.gd", "Polaroid"]]:
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -64,7 +81,7 @@ func speed_mult(riding: bool) -> float:
 			m *= float(BUFF_TEMPO[b])
 	if riding and main.has_buff("kapisatt"):
 		m *= kapistall.satt_mult()
-	return m
+	return m * leuchtturm.heim_mult()
 
 
 func buff_name(b: String) -> String:
@@ -259,6 +276,13 @@ func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vecto
 		if o and o != n and o.is_inside_tree():
 			andere.append(o.global_transform * m.PLATZ)
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	var neu: bool = n in orte  # neue Camp-Orte (ort7) weichen auch Grossem aus, das _treffer überspringt (Steg, Waschbach), und dem Viertel
+	if neu:
+		for mi in alle:
+			if mi.mesh and mi.is_visible_in_tree() and not n.is_ancestor_of(mi):
+				var gb: AABB = mi.global_transform * mi.get_aabb()
+				if gb.size.y >= 0.15 and gb.size.length() > 8.0 and gb.size.length() < 40.0:
+					andere.append(gb)
 	var hh: Node3D = main.holzhof.node if main.holzhof else null
 	var best := 1e12
 	var wahl := c
@@ -275,6 +299,8 @@ func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vecto
 			for md in meiden:
 				if main._flat(q).distance_to(main._flat(md[0])) < float(md[1]):
 					sc += 5000.0
+			if neu and main.viertel and main.viertel.drin(q, -5.0):
+				sc += 5000.0  # dort will man Stationen hinstellen
 			sc += baeume_auf(n, p).size() * 8.0  # roden geht, aber lieber wenig
 			var wb: AABB = n.global_transform * p
 			for ab in andere:
@@ -319,6 +345,27 @@ func baeume_auf(n: Node3D, p: AABB) -> PackedInt32Array:
 	return out
 
 
+## Keine Büsche und kein Gras in den neuen Orten und direkt davor (main._plant_chunk fragt)
+func frei_halten(pos: Vector3) -> bool:
+	for o in orte:
+		if pos.distance_squared_to(o.position) < 150.0:
+			var b: AABB = o.get_meta("platz")
+			var l: Vector3 = o.transform.affine_inverse() * pos
+			if l.x > b.position.x - 1.2 and l.x < b.end.x + 1.2 and l.z > b.position.z - 3.0 and l.z < b.end.z + 1.2:
+				return true
+	return false
+
+
+## Pflanzen um einen neuen Ort wegwerfen, main baut die Blöcke gleich neu (dann ohne den Ort)
+func pflanzen_neu(n: Node3D) -> void:
+	for x in [-10.0, 0.0, 10.0]:
+		for z in [-10.0, 0.0, 10.0]:
+			var k := Vector2i(floori((n.position.x + x) / main.CHUNK), floori((n.position.z + z) / main.CHUNK))
+			for mmi in main.plant_vis.get(k, []):
+				mmi.queue_free()
+			main.plant_vis.erase(k)
+
+
 ## Host: Bäume auf dem Bauplatz weg (wie beim Ausbau der Basis)
 func _roden(n: Node3D, p: AABB) -> void:
 	var ids := baeume_auf(n, p)
@@ -358,16 +405,31 @@ func abend() -> bool:
 
 func selbsttest() -> Array:
 	var f := []
+	var plaetze: Dictionary = main.prog.get("fk_platz", {}).duplicate(true)
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm]:
+		if m.node == null:
+			m.errichten(false)
+			m.set_meta("probe", true)
+	main.prog["fk_platz"] = plaetze
 	for m in module:
 		f.append_array(m.selbsttest())
+	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm]:
+			if m.uhr >= 0.0 and m.has_meta("probe"):
+				orte.erase(m.node)
+				m.node.free()
+				m.node = null
+				m.figur = {}
+				m.remove_meta("probe")
 	print("U125 SELBSTTEST %d Module, Fehler: %s" % [module.size(), str(f)])
 	return f
 
 
-## --u125: Kontrollbild-Posen
+## --u125: Kontrollbild-Posen, --orte7: nur die neuen Orte
 func posen() -> void:
 	for m in module:
-		m.posen()
+		if not orte_alle or m.get("ab") != null or m == polaroid:
+			m.posen()
 
 
 ## --u125check: steckt etwas ineinander?

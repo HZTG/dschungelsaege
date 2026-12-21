@@ -374,6 +374,14 @@ func _malen() -> void:
 			_zeichen("baum", q, SPEZIAL[ty])
 			if zoom >= 4.0:
 				_schild({"gold": "Goldbaum", "boss": "Boss-Baum", "waechter": "Wächter", "mega": "MEGA-BAUM"}[ty], q + Vector2(0, -13), 13, TINTE)
+	for k in m.funktionen.papier.marken():  # Karten vom Kartografen: rotes Kreuz
+		var q := _s(k[0])
+		for i in 2:
+			for f in [[TINTE, 8.0], [Color(0.85, 0.15, 0.1), 4.5]]:
+				var v := Vector2(9, 9 if i == 0 else -9)
+				blatt.draw_line(q - v, q + v, f[0], f[1])
+		if zoom >= 1.5:
+			_schild(k[1], q + Vector2(0, -16), 14, Color(0.6, 0.1, 0.05))
 	_zeichen("baum", _s(m.mega_pos()), Color(1, 0.35, 0.25), 1.6)
 	# Camp: Stationen mit Namen, sobald sie Platz haben (Namen weichen einander aus)
 	if zoom >= 10.0:

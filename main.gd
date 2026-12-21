@@ -1577,7 +1577,8 @@ const LAGER_PLAN := {
 	"Koehlerplatz": "holz", "Kohlenmeiler": "holz", "Laster": "holz",
 	"Gaertnerei": "wohnen", "KapiStall": "wohnen",
 	"WochenWettbewerb": "natur", "SkulpturenPark": "natur", "AussichtsTurm": "natur",
-	"Museum": "markt", "Taverne": "markt", "AxtStaender": "holz",
+	"Museum": "markt", "Taverne": "markt", "Badehaus": "wohnen", "HarzKueche": "wohnen", "Papiermuehle": "holz",
+	"Zeitung": "markt", "Ruhmeshalle": "markt", "Wetterstation": "natur", "Leuchtturm": "natur", "AxtStaender": "holz",
 }
 
 
@@ -3670,7 +3671,7 @@ func _plant_chunk(key: Vector2i) -> void:
 			# Wiese: mehr Blumen und Gras (Faktor d[6]), im Wald normal viele
 			if keep * float(d[6]) > (float(d[6]) if _meadow(pos) else 1.0):
 				continue
-			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6) or (halle and pos.distance_to(halle.POS) < 11.5) or pos.distance_to(Vector3(40, 0, 310)) < 15.0 or (draussen and draussen.frei_halten(pos)):
+			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 40.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6) or (halle and pos.distance_to(halle.POS) < 11.5) or pos.distance_to(Vector3(40, 0, 310)) < 15.0 or (draussen and draussen.frei_halten(pos)) or (funktionen and funktionen.frei_halten(pos)):
 				continue
 			xs.append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3(sc, sc * hy, sc)), pos + Vector3(0, float(d[4]) * sc, 0)))
 			cs.append(c)
@@ -4825,6 +4826,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "zwerge":
 		_fill_zwerge()
 		return
+	if overlay_kind == "ort7":  # neue Camp-Orte (ort7.gd): Fenster füllt der Ort selbst
+		funktionen.fenster.fuellen()
+		return
 	if overlay_kind == "halle":
 		halle.fill()
 		return
@@ -5324,6 +5328,13 @@ func _update_goal() -> void:
 			"Tipp: Im Baumhaus neben der Gärtnerei gibt es ein Fernrohr und eine Hängematte: ausruhen gibt +10 % Schaden für 12 Minuten.",
 			"Tipp: Im Kapi-Stall kaufst du dein Reittier Kapi. Mit einer Banane am Trog wird es satt und läuft schneller. Den Stall kann man 4 Stufen ausbauen.",
 			"Tipp: [P] nimmt die Foto-Kamera hoch, nochmal [P] macht das Foto. Es hängt dann an der Foto-Wand neben der Taverne.",
+			"Tipp: Ab Zone 2 steht ein Badehaus im Camp. Bäume fällen macht schmutzig, duschen macht flink: +10 % Lauf-Tempo.",
+			"Tipp: Die Wetterstation (ab Zone 3) zeigt den nächsten Regen und das nächste Ereignis. Kurz vorher läutet die Glocke.",
+			"Tipp: Die Papiermühle (ab Zone 5) macht aus Stämmen Papier. Kartograf Kuno zeichnet damit verborgene Orte auf deine Weltkarte [M].",
+			"Tipp: In der Dschungel-Zeitung (ab Zone 6) steht, was ihr wirklich erlebt habt. Lesen gibt 8 Minuten +5 % Schaden.",
+			"Tipp: In der Harz-Küche (ab Zone 7) kochst du Fackeln, Seife, Leim und Bonbons. Umrühren macht den Kessel schneller.",
+			"Tipp: Der Leuchtturm (ab Zone 9) brennt mit Harz. Bist du nachts draußen, zeigt sein Strahl auf dich: ihm entlang geht es heim.",
+			"Tipp: In der Ruhmeshalle (ab Zone 11) stehen eure Rekorde. Wer einen bricht, ist 10 Minuten berühmt: +8 % Schaden.",
 			"Tipp: Am Camp-Rand baut das ganze Team den Aussichtsturm. [E] an der Bautafel liefert Stämme und Holzkohle. Jeder fertige Abschnitt gibt für immer +1 % Holzwert.",
 			"Tipp: Ist die Plattform des Aussichtsturms fertig, kletterst du mit [E] hoch. Oben steht ein Fernrohr mit weitem Ausblick.",
 			"Tipp: Am Wettbewerbs-Brett steht die Aufgabe der Woche. Montags ist Siegerehrung am Podest, Pokale kommen ins Regal. Allein spielst du gegen deine Bestmarke.",
@@ -6377,6 +6388,8 @@ func kicked(msg: String) -> void:
 func _send_team(to: int, msg: String) -> void:
 	var data := [money, tool_level, bag_level, mill_level, unlocked_zone, magnet_level, won, weapon_level, double_until, helpers, hain_open, wood_store, base_level, trophies, blades, talents, season, season_earned]
 	if to == 0:
+		if funktionen and msg != "":
+			funktionen.zeitung.ereignis(msg)  # Dschungel-Zeitung: echte Nachrichten
 		sync_team.rpc(data, msg)
 		sync_prog.rpc(prog)
 	else:
@@ -11623,7 +11636,7 @@ func _shot() -> void:
 		forst.posen()
 	if "--u121check" in args and haus:
 		await haus.check()
-	if "--u125" in args and local_player and funktionen:  # Update 125: Kontrollbilder Museum, Taverne, Garten, Baumhaus, Kapi-Stall, Fotos
+	if ("--u125" in args or "--orte7" in args) and local_player and funktionen:  # Update 125: Kontrollbilder Museum, Taverne, Garten, Baumhaus, Kapi-Stall, Fotos
 		funktionen.posen()
 	if "--u125check" in args and funktionen:
 		await funktionen.check()
@@ -13686,7 +13699,7 @@ func _event_tick(delta: float) -> void:
 		event_acc -= delta
 		if event_acc <= 0.0 and players_node.get_child_count() > 0:
 			event_acc = randf_range(360.0, 600.0)
-			var k: String = EVENTS.keys()[randi() % EVENTS.size()]
+			var k: String = funktionen.wetterhaus.ziehen() if funktionen else EVENTS.keys()[randi() % EVENTS.size()]  # Wetterstation kennt es schon vorher
 			if k == "ausbruch" and unlocked_zone < VULKAN_ZONE:  # Update 37: Vulkan erst ab seiner Zone
 				k = "erdbeben"
 			if k == "finsternis" and is_night():  # Update 66: nur am Tag
