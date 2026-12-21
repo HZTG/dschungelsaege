@@ -15,7 +15,7 @@ const PLATZ := AABB(Vector3(-6.3, 0.1, -7.0), Vector3(12.6, 4.6, 12.2))  # Haus 
 const SAMMLUNGEN := {
 	"fossil": {"name": "Fossilien & Steine", "stuecke": ["fossil", "bernstein", "obsidian", "kristall", "eiskristall", "relikt"]},
 	"fund": {"name": "Fundstücke", "stuecke": ["ente", "sporen", "goldpilz", "juwel", "seite"]},
-	"holz": {"name": "Seltene Hölzer", "stuecke": ["Ebenholz", "Eisenholz", "Glutholz", "Kristallholz", "Mondholz", "Goldholz", "Sternholz", "Uraltholz"]},
+	"holz": {"name": "Seltene Hölzer", "stuecke": ["Ebenholz", "Glutholz", "Kristallholz", "Mondholz", "Goldholz", "Sternholz", "Prismenholz", "Uraltholz"]},
 }
 const MODELL := {"fossil": ["inseln", "FossilItem", 0.9], "bernstein": ["minen", "ItemBernstein", 1.6], "obsidian": ["vulkan", "Obsidian", 0.75],
 	"kristall": ["minen", "ItemKristall", 1.2], "eiskristall": ["inseln", "Eiskristall", 1.0], "relikt": ["minen", "ItemRelikt", 1.2],

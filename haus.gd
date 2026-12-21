@@ -12,6 +12,8 @@ var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/haus.glb"
 const PLAETZE := 4
+const STRASSE_W := 3.1         # Wohnstraße im Westen des Camps (Winkel um die Camp-Mitte)
+const STRASSE_SCHRITT := 0.33   # etwa eine Grundstücksbreite auf 39 m
 const PLATZ := AABB(Vector3(-5.8, 0.1, -4.6), Vector3(12.0, 6.4, 9.4))
 const HAUS_POS := Vector3(-2.9, 0, 0.7)
 const STAPEL_POS := Vector3(-4.4, 0, -3.4)
@@ -387,19 +389,21 @@ func _platz() -> void:
 	var c: Vector3 = Vector3(main.CENTER.x, 0, main.CENTER.z)
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var belegt: Array = []
-	for g in grund:
+	for gi in grund.size():
+		var g: Dictionary = grund[gi]
 		var n: Node3D = g.node
+		var ziel_w := STRASSE_W + (gi - 1.5) * STRASSE_SCHRITT  # Adrian: Häuser nebeneinander wie eine Straße, nicht verstreut
 		var best := 1e9
 		var wahl := c
 		var dreh := 0.0
-		for abst in [27.0, 31.0, 35.0, 39.0, 43.0]:
+		for abst in [27.0, 31.0, 35.0, 39.0, 43.0, 47.0, 51.0, 55.0, 59.0, 63.0]:
 			for w in 24:
 				var ang := w * TAU / 24.0 + 0.1
 				var p: Vector3 = c + Vector3(cos(ang), 0, sin(ang)) * float(abst)
 				n.position = p
 				n.rotation.y = atan2(-(c - p).x, -(c - p).z)
 				var meins: AABB = n.global_transform * PLATZ
-				var s: float = _harte_treffer(n, alle) * 100000.0 + abst * 2.0 + _baeume(meins).size() * 15.0
+				var s: float = _harte_treffer(n, alle) * 100000.0 + abst * 2.0 + _baeume(meins).size() * 3.0 + absf(wrapf(ang - ziel_w, -PI, PI)) * 900.0
 				for bx in belegt:
 					if meins.intersects(bx):
 						s += 1000000.0
