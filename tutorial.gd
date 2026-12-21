@@ -84,7 +84,7 @@ const BUCH := [
 	[["Sprungpilze", "Bunte Pilze auf den Wiesen: drauflaufen und hoch fliegen!"],
 	 ["Gummi-Enten", "Zehn sind versteckt. Hör aufs Quaken!"],
 	 ["Band", "Spielt Fritz' Band, leuchtet vorne ein Platz: [E] und mit [Linksklick] mitspielen."],
-	 ["Kleiderschrank", "Im Wohnviertel. Hut, Handschuhe, Tattoo, Gangart und Bart."],
+	 ["Kleiderschrank", "Im Viertel Markt & Feierabend, östlich vom Lagerfeuer. Hut, Handschuhe, Tattoo, Gangart und Bart."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
 	 ["Glücks-Halle", "Südlich vom Camp warten die Automaten."],
 	 ["Namen ritzen", "[E] an einem Baum ritzt deinen Namen in die Rinde."]],

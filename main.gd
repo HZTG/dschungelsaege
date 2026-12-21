@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 113  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 114  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -1268,10 +1268,12 @@ func _build_world() -> void:
 	umzug.name = "Umzug"
 	umzug.main = self
 	add_child(umzug)
-	var lager_schild: Node = preload("res://lagerschild.gd").new()  # Update 113: Schilder der Lager-Viertel
-	lager_schild.name = "LagerSchild"
-	lager_schild.main = self
-	add_child(lager_schild)
+	for a114 in OS.get_cmdline_user_args():
+		if a114.begins_with("--simbot="):  # Update 114: Prüf-Spieler im Zeitraffer (simbot.gd)
+			var sb: Node = preload("res://simbot.gd").new()
+			sb.name = "SimBot"
+			sb.main = self
+			add_child(sb)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1467,7 +1469,7 @@ func _eucl_c(p: Vector3) -> float:
 ## Richtung vom Lagerfeuer (Winkel atan2(z, x), Grad). Wer im Plan steht, sucht seinen Platz in seinem Viertel.
 const LAGER_VIERTEL := {
 	"holz": {"winkel": 95.0, "name": "Holz & Werkstatt"},
-	"wohnen": {"winkel": 180.0, "name": "Wohnstraße & Garten"},
+	"wohnen": {"winkel": 180.0, "name": "Handwerk & Wohnen"},
 	"natur": {"winkel": -90.0, "name": "Wald & Abenteuer"},
 	"markt": {"winkel": 0.0, "name": "Markt & Feierabend"},
 }
@@ -1476,7 +1478,6 @@ const LAGER_PLAN := {
 	"Gaertnerei": "wohnen", "KapiStall": "wohnen",
 	"WochenWettbewerb": "natur", "SkulpturenPark": "natur", "AussichtsTurm": "natur",
 	"Museum": "markt", "Taverne": "markt",
-	"Viertelschild_holz": "holz", "Viertelschild_wohnen": "wohnen", "Viertelschild_natur": "natur", "Viertelschild_markt": "markt",
 }
 
 
@@ -4716,7 +4717,7 @@ Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
 				kc.custom_minimum_size = Vector2(560, 0)
 				var kl := _lbl(kc, 18, INK)
 				kl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				kl.text = "Die nächste Stufe ist die KETTENSÄGE.\nDie kauft man nicht: Bau sie an der Säge-Werkbank in der Handwerker-Gasse aus Motor, Schwert, Kette und Harz-Sprit zusammen und wirf sie an!"
+				kl.text = "Die nächste Stufe ist die KETTENSÄGE.\nDie kauft man nicht: Bau sie an der Säge-Werkbank im Viertel Handwerk & Wohnen aus Motor, Schwert, Kette und Harz-Sprit zusammen und wirf sie an!"
 			elif not _cap_note("Werkzeug: " + tool_name(), tool_level):
 				_shop_row("Werkzeug: " + tool_name() + "  (Stufe %d / %d)" % [tool_level + 1, up_cap() + 1], "Nächste Stufe: Schaden %s -> %s" % [fmt(tool_dmg()), fmt(tool_dmg() * 1.24)], tool_price(), "tool")
 				menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
@@ -5016,14 +5017,14 @@ func _update_goal() -> void:
 			"Tipp: Neben dem Ur-Altar steht der Talent-Baum. Jedes goldene Sägeblatt ist ein Punkt: schau eine Knospe an und lern mit [E]. Gelernte Talente werden goldene Früchte, und der Baum wächst mit.",
 			"Tipp: Halte [C] zum Ranzoomen. Mausrad dabei zoomt stärker oder schwächer.",
 			"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt, ganz nah siehst du jeden Baum und alle Stationen.",
-			"Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Säge-Werkbank in der Handwerker-Gasse und wirfst sie selbst an!",
+			"Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Säge-Werkbank im Viertel Handwerk & Wohnen und wirfst sie selbst an!",
 			"Tipp: Alte Baumstümpfe kannst du mit [E] sprengen. Das gibt Wurzelholz, und ein neuer Baum wächst nach!",
 			"Tipp: Hängt eine Kiste in einer Baumkrone? Fäll den Baum, dann fällt sie runter!",
 			"Tipp: In Laubhaufen liegt manchmal etwas. Einfach durchlaufen!",
 			"Tipp: Die Stammkunden warten vor der Schreinerei. Bau ihr Möbel und gib es ihnen mit [E]. Treue Kunden zahlen mehr!",
 			"Tipp: Kommt ein Update, musst du das Spiel nicht schließen. Esc drücken und \"Jetzt updaten\" wählen!",
 			"Tipp: Mit [C] gedrückt halten zoomst du wie mit einem Fernglas. Mausrad ändert die Stärke.",
-			"Tipp: Im Wohnviertel östlich vom Lagerfeuer steht ein Kleiderschrank. Dort änderst du Hut, Handschuhe, Tattoo, Gangart und Bart und siehst dich dabei von vorn.",
+			"Tipp: Im Viertel Markt & Feierabend östlich vom Lagerfeuer steht ein Kleiderschrank. Dort änderst du Hut, Handschuhe, Tattoo, Gangart und Bart und siehst dich dabei von vorn.",
 			"Tipp: An der Werkzeug-Wand bei der Schmiede gibt es ab Zone 3 die Spitzhacke (Steinbäume, Erz +50 %) und ab Zone 5 die Zwei-Mann-Säge für dicke Bäume.",
 			"Tipp: Steinbäume im Versteinerten Wald knackst du nur mit der Spitzhacke. Sie geben Erz und manchmal ein Juwel.",
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
@@ -5031,7 +5032,7 @@ func _update_goal() -> void:
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
 			"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
-			"Tipp: Das Lager hat vier Viertel mit Holzschildern: Holz & Werkstatt im Süden, Wohnstraße & Garten im Westen, Wald & Abenteuer im Norden, Markt & Feierabend im Osten.",
+			"Tipp: Vom Lagerfeuer führen vier Tore in die Viertel: Holz & Werkstatt im Süden, Handwerk & Wohnen im Westen, Wald & Abenteuer im Norden, Markt & Feierabend im Osten.",
 			"Tipp: Am Camp-Rand hat jeder sein eigenes Grundstück. Lade Stämme am Holzstapel ab und bau am Schild dein Haus aus: Zelt, Hütte, Blockhaus.",
 			"Tipp: Möbel im eigenen Haus (Bett, Ofen, Axt-Wand, Trophäen) baust du aus deinem Holz. Jeder Komfort-Punkt gibt +1 % Geld beim Verkaufen.",
 			"Tipp: Holz hat Güte: rissig, normal, schön, prächtig. Scharfe Axt, Schläge im Takt und alte Bäume geben schöneres Holz, das mehr bringt.",
@@ -6786,9 +6787,9 @@ func req_sell() -> void:
 
 ## Alle Verkaufs-Boni eines Spielers (Muehle, Talente, Buffs, Axt, Begleiter). Auch fuer Schubkarre/Turm/Riesenstamm (Update 92).
 func sell_mult(sender: int) -> float:
-	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() * (haus.komfort_mult(sender) if haus else 1.0)  # Update 121: Komfort
-	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() * (draussen.klima.trocken_mult() if draussen else 1.0)
-	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() * (bauwerk.geld_mult() if bauwerk else 1.0)  # C-Liste: Turm + Skulpturen
+	# Update 114: hier standen nach dem Zusammenführen drei return-Zeilen, nur die erste galt (Klima, Turm und Skulpturen fehlten)
+	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() \
+			* (haus.komfort_mult(sender) if haus else 1.0) * (draussen.klima.trocken_mult() if draussen else 1.0) * (bauwerk.geld_mult() if bauwerk else 1.0)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -6808,7 +6809,7 @@ func req_buy(kind: String) -> void:
 				_tell(sender, "Das Werkzeug ist für diese Zone voll. Die nächste Zone gibt 5 neue Stufen!")
 				return
 			if tool_level + 1 >= sbau.STUFE and not sbau.fertig():  # Update 88: die erste Kettensaege baut man selbst
-				_tell(sender, "Die Kettensäge kauft man nicht: bau sie an der Säge-Werkbank in der Handwerker-Gasse zusammen!")
+				_tell(sender, "Die Kettensäge kauft man nicht: bau sie an der Säge-Werkbank im Viertel Handwerk & Wohnen zusammen!")
 				return
 			price = tool_price()
 			what = "Werkzeug Stufe %d" % (tool_level + 2)
@@ -9651,7 +9652,7 @@ func _fill_settings() -> void:
 	overlay_title.text = "EINSTELLUNGEN"
 	if in_game and menues:
 		pass  # Update 87: kein grosses Figurenbild mehr oben in den Einstellungen (Platz fuer das Wesentliche)
-		_lbl(overlay_body, 17, Color(1, 0.85, 0.4)).text = "Dein Look (Hüte, Handschuhe, Tattoos, Gangart, Bart): am Kleiderschrank im Wohnviertel (Osten vom Lagerfeuer)."  # Update 86
+		_lbl(overlay_body, 17, Color(1, 0.85, 0.4)).text = "Dein Look (Hüte, Handschuhe, Tattoos, Gangart, Bart): am Kleiderschrank im Viertel Markt & Feierabend (Osten vom Lagerfeuer)."  # Update 86
 	var tabs := TabContainer.new()
 	tabs.custom_minimum_size = Vector2(760, 380)
 	overlay_body.add_child(tabs)
@@ -11085,6 +11086,17 @@ func _shot() -> void:
 		local_player.position = _polar(zarg, -PI / 2, 0.0) + Vector3(0, 1, 6)
 		local_player.pitch = 0.12
 		local_player.yaw = 0.0
+	if "--rundgang" in args and local_player:  # Prüf-Rundgang: Camp von oben, die vier Viertel, Zonen
+		var c0 := _flat(CENTER)
+		shot_posen.append(["camp_oben", func(): _pose(c0 + Vector3(0, 55, 75), c0, -0.62)])
+		shot_posen.append(["camp_oben2", func(): _pose(c0 + Vector3(-70, 50, -20), c0, -0.6)])
+		for v in LAGER_VIERTEL:
+			var w := deg_to_rad(float(LAGER_VIERTEL[v].winkel))
+			var dv := Vector3(cos(w), 0, sin(w))
+			shot_posen.append(["v_" + v, func(): _pose(c0 + dv * 6.0 + Vector3(0, 1, 0), c0 + dv * 40.0, -0.05)])
+			shot_posen.append(["vo_" + v, func(): _pose(c0 + dv * 62.0 + Vector3(0, 22, 0), c0 + dv * 25.0, -0.45)])
+		for z in [2, 4, 7, 10, 13, 16, 19, 22, 25]:
+			shot_posen.append(["zone%d" % z, func(): _pose(_polar(z, -PI / 2 + 0.3, 0.5) + Vector3(0, 1, 0), _polar(z, -PI / 2 + 0.5, 0.6), 0.05)])
 	for ar in args:  # Update 49: Kontrollbild an beliebiger Stelle: --u49at=x,z,yaw,pitch,hoehe
 		if ar.begins_with("--u49at=") and local_player:
 			var v := ar.substr(8).split_floats(",")
@@ -15494,7 +15506,7 @@ const TUT := [
 	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
 	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und südlich vom Camp wartet die Glücks-Halle mit Automaten!", "", "wait"],
 	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Wenn die Band spielt, leuchtet vorne an der Bühne ein Platz: draufstellen, [E] und mit [Linksklick] mitspielen!", "", "wait"],
-	["Das Camp hat vier Viertel mit Holztoren: Wohnviertel, Handelsplatz, Handwerker-Gasse und Spielwiese.  Im Wohnviertel steht dein Kleiderschrank.  Drück dort [E]: Hut, Handschuhe, Tattoo, Gangart und Bart, du siehst dich dabei von vorn.  Später hängen an der Werkzeug-Wand bei der Schmiede die Spitzhacke und die Zwei-Mann-Säge.", "", "wait"],
+	["Das Camp hat vier Viertel mit Holztoren: Markt & Feierabend, Holz & Werkstatt, Handwerk & Wohnen und Wald & Abenteuer.  Im Osten, bei Markt & Feierabend, steht dein Kleiderschrank.  Drück dort [E]: Hut, Handschuhe, Tattoo, Gangart und Bart, du siehst dich dabei von vorn.  Später hängen an der Werkzeug-Wand bei der Schmiede die Spitzhacke und die Zwei-Mann-Säge.", "", "wait"],
 	["Beim Holzlager steht am Karren-Stand deine Schubkarre: [E] und schieben, Stämme hüpfen von selbst rein, an der Mühle auskippen.  Neben der Mühle wackelt der Turm: jeder Stamm drauf gibt mehr Geld, aber er kann umkippen!  Und mit [E] an einem Baum ritzt du deinen Namen in die Rinde.", "", "wait"],
 	["Alle Upgrades gibt es in der Baumeister-Hütte (Kompass: Baumeister).  Für jede Station steht dort ein Modelltisch mit einer kleinen Nachbildung.  Schau eine Plakette vorne am Tisch an: daneben erscheint, was sie kann und was sie kostet.  [E] kauft.  Am Namensschild baust du die Station aus: mehr Sterne, höhere Upgrades, und draußen wächst die echte Station mit.  Jedes Upgrade lässt an deinem eigenen Baum (Kompass: Mein Baum) einen Kristall wachsen.", "", "wait"],
 	["Später baust du mit [B] Fließbänder: vom Waldweg zur Mühle oder zur Lagerhalle.  Vorne kommt ein Einwurf-Trichter dran.  Rucksack oder Schubkarre reinkippen, dann fahren die Stämme von allein.  Deine Helfer nutzen die Trichter auch!", "", "wait"],

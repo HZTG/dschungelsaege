@@ -13,10 +13,11 @@ const EXTRA := {"Denkmal": Vector3(15, 0, 246), "Tierhaus": Vector3(28, 0, 250),
 ## Update 87 (Adrian: "das alles bischen mehr eingeteilt ist im camp in zonen"): vier Viertel um den Platz,
 ## jedes mit einem Holztor. Jede Station gehoert zu dem Viertel, in dessen Richtung sie steht; ihr Weg beginnt am Tor.
 const VIERTEL := [
-	["Wohnviertel", 0.0, Color(0.35, 0.55, 0.85)],          # Osten: Rucksack, Kleiderschrank, Trophaeen, Helfer-Markt, Tierhaus
-	["Handelsplatz", PI / 2, Color(0.9, 0.7, 0.25)],        # Sueden: Muehle, Auktion, Werkstatt, Luftschiff, Bertas Brot
-	["Handwerker-Gasse", PI, Color(0.85, 0.35, 0.2)],       # Westen: Schmiede, Werkbank, Erfinder, Schreinerei, Holzlager
-	["Spielwiese", -PI / 2, Color(0.4, 0.75, 0.35)],        # Norden: Gluecksrad, Teich, Teleporter, Altar, Denkmal
+	# Update 113: dieselben Namen wie main.LAGER_VIERTEL (die Häuser stehen seit Update 111 im Westen)
+	["Markt & Feierabend", 0.0, Color(0.35, 0.55, 0.85)],   # Osten: Rucksack, Kleiderschrank, Trophaeen, Helfer-Markt, Taverne, Museum
+	["Holz & Werkstatt", PI / 2, Color(0.9, 0.7, 0.25)],    # Sueden: Muehle, Holzhof, Werkstatt, Luftschiff, Koehlerei
+	["Handwerk & Wohnen", PI, Color(0.85, 0.35, 0.2)],      # Westen: Schmiede, Werkbank, Schreinerei, Holzlager, Wohnstrasse, Garten
+	["Wald & Abenteuer", -PI / 2, Color(0.4, 0.75, 0.35)],  # Norden: Gluecksrad, Teich, Teleporter, Altar, Turm, Expeditions-Tor
 ]
 const TOR_R := 2.2  # Abstand des Tors vom Platzrand
 const RAUS := 2.6   # Update 109: so weit läuft jeder Weg gerade aus dem Tor, bevor er abbiegt
@@ -232,7 +233,7 @@ func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
 		var l := Label3D.new()
 		l.text = str(v[0])
 		l.font = main.font_bold
-		l.font_size = 72
+		l.font_size = 60  # Update 113: längere Namen passen aufs Brett
 		l.pixel_size = 0.005
 		l.outline_size = 0
 		l.modulate = Color(0.28, 0.15, 0.06)
