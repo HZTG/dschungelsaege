@@ -6,6 +6,11 @@ extends Node
 ## - Fotos von Motiven erfüllen Dorf-Aufträge ("Mach ein Foto von einem Affen").
 ## Daten: main.prog.fotowand {liste: [{id, von, motiv}]}. Bilder (JPG, klein) liegen beim Host in user://fotowand/<id>.jpg,
 ## Mitspieler bekommen sie per RPC und halten sie im Speicher.
+## Update 132 Fotomodus: [1] wechselt zwischen Sucher, freier Kamera um den Spieler und Selfie. Maus dreht, Mausrad fährt näher ran,
+##   [W]/[S] hoch und runter, [Q]/[E] Pose (sehen alle), [R] Look, [P] oder Klick löst aus, [Esc] packt die Kamera weg.
+## - Foto-Album (rotes Buch an der Bonsai-Bank, natur.gd): die letzten 48 Fotos des Teams zum Durchblättern.
+##   Daten: main.prog.fotowand.album [{id, von, motiv, z}], "liste" ist unverändert. Eine Bild-Datei verschwindet erst,
+##   wenn sie weder an der Wand noch im Album ist.
 
 var main: Node
 var fk: Node
@@ -17,7 +22,17 @@ const BREITE := 320
 const HOEHE := 180
 const MAX_BYTES := 120000
 const ORDNER := "user://fotowand"
-const MOTIV_NAME := {"freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "": "Dschungel"}
+const ALBUM_MAX := 48
+const ORIGINALE_MAX := 200   # so viele große Bilder legt das Spiel höchstens in user://fotos ab (gelöscht wird nie eins)
+const MODI := ["Sucher", "Freie Kamera", "Selfie"]
+const LOOKS := ["Normal", "Warm", "Schwarzweiß", "Altes Foto", "Kräftig", "Traum"]
+## Posen: [Name, Arm links x, z, Arm rechts x, z, Beine x, Hüpfen, tiefer]
+const POSEN := [["Locker", 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], ["Winken", 0.0, -0.1, 2.7, 0.35, 0.0, 0.0, 0.0], ["Jubel", 2.8, -0.45, 2.8, 0.45, 0.0, 0.18, 0.0],
+	["Starke Arme", 1.35, -1.2, 1.35, 1.2, 0.0, 0.0, 0.0], ["Da lang!", 0.0, -0.1, 1.6, 0.2, 0.0, 0.0, 0.0], ["Hände in die Hüften", 0.35, -0.75, 0.35, 0.75, 0.0, 0.0, 0.0],
+	["Hinsetzen", 0.5, -0.2, 0.5, 0.2, -1.45, 0.0, -0.42], ["Tanzen", 2.4, -0.3, 0.6, 0.3, 0.0, 0.12, 0.0]]
+const SELFIE_POSE := 99
+const FREI_ZEIT := 180.0
+const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "": "Dschungel"}
 const SUCHER_ZEIT := 25.0
 
 var node: Node3D
@@ -37,10 +52,31 @@ var gross: TextureRect
 var letzte := {}             # Host: peer -> ms (nicht spammen)
 var platz_t := 0.0
 var platziert := 0
+var modus := 0               # 0 Sucher, 1 freie Kamera, 2 Selfie
+var fcam: Camera3D
+var f_yaw := 0.0
+var f_pitch := -0.15
+var f_abst := 4.0
+var f_hoch := 0.0
+var f_ort := Vector3.INF     # weiche Kamera-Position
+var pose_nr := 0
+var look := 0
+var look_layer: CanvasLayer
+var look_mat: ShaderMaterial
+var knipst := false
 
 
 func liste() -> Array:
 	return main.prog.get("fotowand", {}).get("liste", [])
+
+
+func album() -> Array:
+	return main.prog.get("fotowand", {}).get("album", [])
+
+
+## player._playing(): bei freier Kamera steht die Figur still
+func frei() -> bool:
+	return oben and modus > 0
 
 
 # ---------------------------------------------------------------- Kamera
@@ -68,14 +104,162 @@ func _hoch(an: bool) -> void:
 		war_ego = lp.first_person
 		if not lp.first_person:
 			lp.toggle_view()
+		modus = 0
+		pose_nr = 0
 		_sucher_bauen()
+		_look_setzen(look)
 		sucher.visible = true
 		main.play_sfx("klack", null, -8.0, 1.8)
 	else:
+		_modus_setzen(0)
 		if sucher:
 			sucher.visible = false
+		if look_layer:
+			look_layer.visible = false
 		if lp.first_person != war_ego:
 			lp.toggle_view()
+
+
+## Sucher (Ich-Sicht) oder eigene Kamera um die Figur herum
+func _modus_setzen(m: int) -> void:
+	var lp = main.local_player
+	if lp == null or m == modus:
+		return
+	modus = m
+	oben_t = 0.0
+	if m > 0:
+		if lp.first_person:
+			lp.toggle_view()
+		if fcam == null:
+			fcam = Camera3D.new()
+			fcam.far = lp.cam.far
+			add_child(fcam)
+		fcam.fov = 62.0 if m == 1 else 74.0
+		fcam.attributes = lp.cam.attributes
+		f_yaw = lp.yaw + PI + (0.5 if m == 1 else 0.28)  # vor der Figur
+		f_pitch = -0.12
+		f_abst = 4.2 if m == 1 else 1.25
+		f_hoch = 0.0
+		f_ort = Vector3.INF
+		_pose_melden(SELFIE_POSE if m == 2 else 0)
+		_frei_kamera(1.0)
+		fcam.make_current()
+	else:
+		if fcam and fcam.current:
+			lp.cam.make_current()
+		_pose_melden(0)
+		if oben and not lp.first_person:
+			lp.toggle_view()
+
+
+## Kamera kreist um den Kopf der Figur, Wände halten sie auf
+func _frei_kamera(delta: float) -> void:
+	var lp = main.local_player
+	var mitte: Vector3 = lp.global_position + Vector3(0, 1.35 if modus == 1 else 1.6, 0)
+	var ri := Vector3(sin(f_yaw) * cos(f_pitch), -sin(f_pitch), cos(f_yaw) * cos(f_pitch))
+	var ziel := mitte + ri * f_abst + Vector3(0, f_hoch, 0)
+	var q := PhysicsRayQueryParameters3D.create(mitte, ziel, 1)
+	q.exclude = [lp.get_rid()]
+	var treffer: Dictionary = lp.get_world_3d().direct_space_state.intersect_ray(q)
+	if not treffer.is_empty():
+		ziel = treffer.position + (mitte - ziel).normalized() * 0.25
+	ziel.y = maxf(ziel.y, 0.25)
+	f_ort = ziel if f_ort == Vector3.INF else f_ort.lerp(ziel, minf(1.0, delta * 10.0))
+	fcam.global_position = f_ort
+	var blick := mitte + (Vector3(0, f_hoch * 0.35, 0) if modus == 1 else Vector3(0, 0.05, 0))
+	if f_ort.distance_to(blick) > 0.1:
+		fcam.look_at(blick)
+
+
+func _pose_melden(p: int) -> void:
+	req_pose.rpc(p)
+
+
+## Pose einer Figur, alle sehen sie (0 = keine)
+@rpc("any_peer", "call_local", "reliable")
+func req_pose(p: int) -> void:
+	var pl: Node3D = main._player(main._sender() if multiplayer.get_remote_sender_id() != 0 else multiplayer.get_unique_id())
+	if pl == null or (p != SELFIE_POSE and (p < 0 or p >= POSEN.size())):
+		return
+	pl.set_meta("foto_pose", p)
+	if p == 0:
+		pl.arm_l.rotation.z = 0.0
+		pl.arm_r.rotation.z = 0.0
+
+
+## player._update_visuals ruft das zum Schluss, solange die Figur eine Pose hat
+func pose_anwenden(pl: Node3D) -> void:
+	var p := int(pl.get_meta("foto_pose", 0))
+	if p == 0:
+		return
+	var t := Time.get_ticks_msec() * 0.001
+	if p == SELFIE_POSE:  # rechter Arm hält die Kamera, links ein Winken
+		pl.arm_r.rotation = Vector3(1.75, 0, 0.12)
+		pl.arm_l.rotation = Vector3(2.5 + sin(t * 7.0) * 0.12, 0, -0.35)
+		return
+	var w: Array = POSEN[p]
+	var wackel := sin(t * 8.0) * 0.22 if p in [1, 7] else 0.0
+	pl.arm_l.rotation = Vector3(w[1] - wackel, 0, w[2])
+	pl.arm_r.rotation = Vector3(w[3] + wackel, 0, w[4] + wackel)
+	pl.leg_l.rotation.x = w[5]
+	pl.leg_r.rotation.x = w[5]
+	pl.model.position.y = (pl.RIDE_Y if pl.riding else 0.0) + float(w[7]) + absf(sin(t * 5.0)) * float(w[6])
+
+
+func _look_setzen(l: int) -> void:
+	look = posmod(l, LOOKS.size())
+	if look_layer == null:
+		look_layer = CanvasLayer.new()
+		look_layer.layer = 0  # über der Welt, unter der Anzeige: der Look kommt mit aufs Bild
+		main.add_child(look_layer)
+		var r := ColorRect.new()
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		look_mat = ShaderMaterial.new()
+		look_mat.shader = preload("res://shaders/fotolook.gdshader")
+		r.material = look_mat
+		look_layer.add_child(r)
+	look_mat.set_shader_parameter("look", look)
+	look_layer.visible = oben and look > 0
+
+
+func _input(event: InputEvent) -> void:
+	if not oben or main.overlay_kind != "" or knipst:
+		return
+	var weg := true
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_1:
+				_modus_setzen((modus + 1) % MODI.size())
+			KEY_R:
+				_look_setzen(look + 1)
+			KEY_ESCAPE:
+				_hoch(false)
+			KEY_Q, KEY_E:
+				if modus == 0:
+					weg = false
+				elif modus == 1:
+					pose_nr = posmod(pose_nr + (1 if event.physical_keycode == KEY_E else -1), POSEN.size())
+					_pose_melden(pose_nr)
+			_:
+				weg = modus > 0 and event.physical_keycode in [KEY_V, KEY_F, KEY_G, KEY_H, KEY_X, KEY_B, KEY_TAB, KEY_2, KEY_3, KEY_4, KEY_5]
+	elif event is InputEventMouseMotion and modus > 0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var e: float = 0.003 * float(main.cfg.sens)
+		f_yaw -= event.relative.x * e
+		f_pitch = clampf(f_pitch - event.relative.y * e, -1.2, 0.5 if modus == 1 else 0.3)
+	elif event is InputEventMouseButton and event.pressed and modus > 0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		match event.button_index:
+			MOUSE_BUTTON_WHEEL_UP:
+				f_abst = maxf(f_abst * 0.9, 1.8 if modus == 1 else 0.95)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				f_abst = minf(f_abst * 1.1, 9.0 if modus == 1 else 2.0)
+			MOUSE_BUTTON_LEFT:
+				_ausloesen()
+	else:
+		weg = false
+	if weg:
+		oben_t = 0.0
+		get_viewport().set_input_as_handled()
 
 
 func _sucher_bauen() -> void:
@@ -112,39 +296,49 @@ func _sucher_bauen() -> void:
 	sucher.add_child(punkt)
 	sucher_txt = Label.new()
 	sucher_txt.add_theme_font_override("font", main.font_bold)
-	sucher_txt.add_theme_font_size_override("font_size", 26)
+	sucher_txt.add_theme_font_size_override("font_size", 22)
 	sucher_txt.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	sucher_txt.add_theme_constant_override("outline_size", 8)
 	sucher_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sucher_txt.anchor_left = 0.0
 	sucher_txt.anchor_right = 1.0
-	sucher_txt.anchor_top = 0.8
-	sucher_txt.anchor_bottom = 0.8
+	sucher_txt.anchor_top = 0.74
+	sucher_txt.anchor_bottom = 0.74
 	sucher_txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sucher.add_child(sucher_txt)
 
 
 func _ausloesen() -> void:
+	if knipst:
+		return
+	knipst = true
 	var lp = main.local_player
 	var m := motiv
+	if frei() and m != "freund":  # die eigene Figur ist drauf (mit Freund im Bild zählt der Freund)
+		m = "selfie"
 	main.ui_root.visible = false
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var img: Image = main.get_viewport().get_texture().get_image()
 	main.ui_root.visible = true
+	knipst = false
 	if img == null or img.is_empty():  # ohne Bildschirm gibt es kein Bild
 		_hoch(false)
 		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://fotos"))
-	var pfad := "user://fotos/foto_%s.png" % Time.get_datetime_string_from_system().replace(":", "-")
-	img.save_png(pfad)
+	var pfad := "user://fotos/foto_%s.jpg" % Time.get_datetime_string_from_system().replace(":", "-")
+	var platz_da := DirAccess.get_files_at("user://fotos").size() < ORIGINALE_MAX
+	if platz_da:
+		img.save_jpg(pfad, 0.92)
 	var klein := img.duplicate() as Image
 	klein.resize(BREITE, HOEHE, Image.INTERPOLATE_BILINEAR)
 	var bytes: PackedByteArray = klein.save_jpg_to_buffer(0.8)
 	req_foto.rpc_id(1, bytes, m)
 	blitz.rpc(lp.global_position + Vector3(0, 1.7, 0) if lp else Vector3.ZERO)
-	main.notify_local("Klick! %s an der Foto-Wand. Original: %s" % [MOTIV_NAME.get(m, "Foto"), ProjectSettings.globalize_path(pfad)])
-	_hoch(false)
+	main.notify_local("Klick! %s hängt an der Foto-Wand und klebt im Album. %s" % [MOTIV_NAME.get(m, "Foto"),
+		("Großes Bild: " + ProjectSettings.globalize_path(pfad)) if platz_da else "Der Ordner für große Bilder ist voll (%d Stück), dieses liegt nur im Spiel." % ORIGINALE_MAX])
+	if modus == 0:  # frei und Selfie: Kamera bleibt oben fürs nächste Bild
+		_hoch(false)
 
 
 @rpc("any_peer", "call_local", "unreliable")
@@ -168,11 +362,12 @@ func _motiv_suchen() -> void:
 	var lp = main.local_player
 	if lp == null or lp.cam == null:
 		return
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
+	var k3: Camera3D = fcam if frei() else lp.cam
+	var co: Vector3 = k3.global_position
+	var fw: Vector3 = -k3.global_transform.basis.z
 	var im_bild := func(p: Vector3, r: float) -> bool:
 		var d: Vector3 = p - co
-		return d.length() < r and d.length() > 0.5 and fw.dot(d.normalized()) > 0.94
+		return d.length() < r and d.length() > 0.5 and fw.dot(d.normalized()) > (0.8 if frei() else 0.94)
 	motiv = ""
 	motiv_name = ""
 	for p in main.players_node.get_children():
@@ -229,11 +424,20 @@ func req_foto(bytes: PackedByteArray, m: String) -> void:
 		f.close()
 	var fw: Dictionary = main.prog.get("fotowand", {})
 	var l: Array = fw.get("liste", [])
+	var al: Array = fw.get("album", l.duplicate(true))  # alter Spielstand: die Wand-Fotos kleben schon im Album
+	var pl: Node3D = main._player(s)
 	l.append({"id": id, "von": main._pname(s), "motiv": m})
+	al.append({"id": id, "von": main._pname(s), "motiv": m, "z": main.zone_at(pl.global_position) if pl and main._dist_c(pl.global_position) > main.ZR[0] else 0})
+	var raus := []
 	while l.size() > PLAETZE:
-		var alt: Dictionary = l.pop_front()
-		DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, int(alt.id)]))
+		raus.append(int(l.pop_front().id))
+	while al.size() > ALBUM_MAX:
+		raus.append(int(al.pop_front().id))
+	for r in raus:
+		if not (l + al).any(func(e): return int(e.id) == r):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, r]))
 	fw["liste"] = l
+	fw["album"] = al
 	main.prog["fotowand"] = fw
 	bild.rpc(id, bytes)
 	main.sync_prog.rpc(main.prog)
@@ -265,7 +469,60 @@ func bild(id: int, bytes: PackedByteArray) -> void:
 	if bytes.size() < 2 or bytes.size() > MAX_BYTES or bytes[0] != 0xFF or img.load_jpg_from_buffer(bytes) != OK:
 		return
 	bilder[id] = ImageTexture.create_from_image(img)
+	for alt_id in bilder.keys():  # Bilder, die nirgends mehr kleben, aus dem Speicher
+		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id):
+			bilder.erase(alt_id)
 	sig = ""
+	if album_offen:
+		fk.natur.buch.neu()
+
+
+# ---------------------------------------------------------------- Foto-Album (rotes Buch, natur.gd)
+
+var album_offen := false
+
+
+func album_oeffnen() -> void:
+	album_offen = true
+	var n := 1 + maxi(1, ceili(album().size() / 2.0))
+	fk.natur.buch.zeigen(fk.natur.EINBAND.foto, n, _album_seite, [["Neueste", 0], ["Älteste", n - 1]])
+
+
+## Seite 0 ist das Deckblatt, danach zwei Fotos je Seite, die neuesten zuerst
+func _album_seite(s: Control, i: int) -> void:
+	var b: Node = fk.natur.buch
+	var al := album()
+	if i == 0:
+		b.text(s, "Foto-Album", Rect2(40, 200, 520, 70), 58, Color(0.6, 0.18, 0.14), true)
+		b.text(s, "%d von %d Fotos eingeklebt" % [al.size(), ALBUM_MAX], Rect2(40, 290, 520, 40), 26, Color(0.5, 0.38, 0.22))
+		b.text(s, "[P] nimmt die Kamera hoch.\n[1] wechselt: Sucher, Freie Kamera, Selfie.\n[Q] und [E] ändern die Pose, [R] den Look.\n[P] oder Klick löst aus.", Rect2(50, 400, 500, 200), 26)
+		b.text(s, "Ist das Album voll, macht das älteste Foto Platz.", Rect2(50, 640, 500, 60), 22, Color(0.5, 0.38, 0.22))
+		return
+	if al.is_empty():
+		b.text(s, "Noch ist alles leer. Mach dein erstes Foto!", Rect2(60, 330, 480, 100), 30, Color(0.5, 0.38, 0.22))
+		return
+	for k in 2:
+		var nr := al.size() - 1 - ((i - 1) * 2 + k)
+		if nr < 0:
+			continue
+		var e: Dictionary = al[nr]
+		var id := int(e.id)
+		var o := Vector2(50 + k * 14, 50 + k * 345)
+		var pap := ColorRect.new()
+		pap.color = Color(1, 1, 0.98)
+		pap.position = o
+		pap.size = Vector2(486, 320)
+		pap.rotation = -0.02 if (nr % 2) == 0 else 0.022
+		s.add_child(pap)
+		if bilder.has(id):
+			b.bild(pap, bilder[id], Rect2(15, 15, 456, 256), Color.WHITE, 0.0, true)
+		else:
+			b.text(pap, "Bild kommt ...", Rect2(15, 110, 456, 40), 24, Color(0.6, 0.55, 0.45))
+			if not angefragt.has(id):
+				angefragt[id] = true
+				req_bild.rpc_id(1, id)
+		var z := int(e.get("z", 0))
+		b.text(pap, "%s  ·  %s%s" % [MOTIV_NAME.get(str(e.motiv), "Foto"), str(e.von), ("  ·  " + str(main.ZONES[z].name)) if z > 0 and z < main.ZONES.size() else ""], Rect2(10, 278, 466, 34), 22)
 
 
 # ---------------------------------------------------------------- Foto-Wand
@@ -337,9 +594,21 @@ func _process(delta: float) -> void:
 			motiv_t = 0.2
 			_motiv_suchen()
 			var nm: String = MOTIV_NAME.get(motiv, "Dschungel")
-			sucher_txt.text = "Motiv: %s%s     [P] auslösen" % [nm, (" (%s)" % motiv_name) if motiv_name != "" else ""]
-		if oben_t > SUCHER_ZEIT or main.overlay_kind != "" or (main.local_player and not main.local_player.first_person):
+			var such := "%s   ·   Look: %s\n" % [MODI[modus], LOOKS[look]]
+			if modus == 0:
+				such += "Motiv: %s%s\n[P] auslösen   [1] Freie Kamera   [R] Look   [Esc] weg" % [nm, (" (%s)" % motiv_name) if motiv_name != "" else ""]
+			elif modus == 1:
+				such += "Pose: %s\n[P] Klick!   [Q][E] Pose   [R] Look   [1] Selfie\nMaus drehen   Mausrad näher   [W][S] hoch, runter" % POSEN[pose_nr][0]
+			else:
+				such += "Bitte lächeln!\n[P] Klick!   [R] Look   [1] Sucher\nMaus drehen   Mausrad näher"
+			sucher_txt.text = such
+		if frei():
+			f_hoch = clampf(f_hoch + (Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")) * delta * 1.6, -0.9, 2.5 if modus == 1 else 0.6)
+			_frei_kamera(delta)
+		if oben_t > (FREI_ZEIT if modus > 0 else SUCHER_ZEIT) or main.overlay_kind != "" or (modus == 0 and not main.local_player.first_person):
 			_hoch(false)
+	if album_offen and not fk.natur.buch.aktiv:
+		album_offen = false
 	if gross and gross.visible and main.local_player and main.local_player.velocity.length() > 0.5:
 		gross.visible = false
 	var s := str(liste()) + str(bilder.size())
@@ -406,7 +675,7 @@ func use(t: Array) -> void:
 
 
 func _karte(i: int) -> void:
-	var s := "[b]Foto-Wand[/b]  ·  %d Fotos\n[P] Kamera hoch, nochmal [P] auslösen.\nMotive: Freunde, Kapis, Begleiter, Affen, Bäume." % liste().size()
+	var s := "[b]Foto-Wand[/b]  ·  %d Fotos\n[P] Kamera hoch, nochmal [P] auslösen, [1] Selfie.\nMotive: Freunde, Kapis, Begleiter, Affen, Bäume." % liste().size()
 	var wp: Vector3 = node.global_transform * Vector3(2.9, 2.6, 0)
 	if i >= 0:
 		var l := liste()
@@ -436,7 +705,22 @@ func selbsttest() -> Array:
 	req_foto(PackedByteArray([1, 2, 3]), "baum")  # kaputtes Bild
 	if liste().size() != 1:
 		f.append("fotos kaputt")
-	for e in liste():
+	if album().size() != 1:
+		f.append("fotos album")
+	var erste := int(liste()[0].id) if not liste().is_empty() else 0
+	for k in PLAETZE + 1:  # Wand voll: das erste Bild bleibt im Album und als Datei
+		letzte.clear()
+		OS.delay_msec(2)
+		req_foto(b, "selfie")
+	if liste().size() != PLAETZE or album().size() != PLAETZE + 2 or not FileAccess.file_exists("%s/%d.jpg" % [ORDNER, erste]):
+		f.append("fotos wand voll %d %d" % [liste().size(), album().size()])
+	for k in ALBUM_MAX - PLAETZE - 1:
+		letzte.clear()
+		OS.delay_msec(2)
+		req_foto(b, "selfie")
+	if album().size() != ALBUM_MAX or FileAccess.file_exists("%s/%d.jpg" % [ORDNER, erste]):
+		f.append("fotos album voll %d" % album().size())
+	for e in album():
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, int(e.id)]))
 	letzte.clear()
 	if alt == null:
@@ -453,6 +737,39 @@ func innen_check() -> Array:
 func posen() -> void:
 	var ma = main
 	var n: Node3D = node
+	var kn: Callable = func(m: int, p: int, l: int, abst: float):
+		ma._pose(fk.taverne.node.global_transform * Vector3(0, 0.3, -7.0), fk.taverne.node.global_transform * Vector3(0, 1.5, -20.0), 0.0)
+		_hoch(true)
+		_modus_setzen(m)
+		if m == 1:
+			_pose_melden(p)
+			pose_nr = p
+		_look_setzen(l)
+		f_abst = abst
+		await get_tree().create_timer(1.2).timeout
+	ma.shot_posen.append(["foto_frei", func(): await kn.call(1, 2, 0, 4.0)])
+	ma.shot_posen.append(["foto_frei_sitz", func():
+		pose_nr = 6
+		_pose_melden(6)
+		_look_setzen(3)
+		await get_tree().create_timer(1.0).timeout])
+	ma.shot_posen.append(["foto_selfie", func():
+		_modus_setzen(2)
+		_look_setzen(1)
+		await get_tree().create_timer(1.0).timeout])
+	ma.shot_posen.append(["foto_album", func():
+		for l in 4:
+			_look_setzen([0, 2, 4, 5][l])
+			f_yaw += 0.5
+			letzte.clear()
+			await get_tree().create_timer(0.4).timeout
+			await _ausloesen()
+		_hoch(false)
+		look = 0
+		await get_tree().create_timer(0.4).timeout
+		album_oeffnen()
+		await get_tree().create_timer(1.0).timeout])
+	ma.shot_posen.append(["foto_album_zu", func(): ma.open_overlay("")])
 	ma.shot_posen.append(["foto_sucher", func():
 		ma._pose(fk.taverne.node.global_transform * Vector3(0, 0.5, -14.0), fk.taverne.node.global_transform * Vector3(0, 1.5, 0), 0.0)
 		_hoch(true)])

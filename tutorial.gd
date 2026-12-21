@@ -16,8 +16,8 @@ const ALT_N := 17                 # so viele Schritte hatte das alte Tutorial (T
 const FERTIG := 999
 const PAUSE := 150.0              # Sekunden frei spielen zwischen den Kapiteln
 const PULT_PLATZ := AABB(Vector3(-0.75, 0.1, -1.7), Vector3(1.5, 2.1, 2.4))  # Pult + Leseplatz vorne (-Z)
-const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfer", "Bauen & Ziele", "Camp & Spaß", "Neues"]
-const KURZ := ["Start", "Lager", "Stärker", "Helfer", "Bauen", "Camp", "Neu"]
+const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfer", "Bauen & Ziele", "Camp & Spaß", "Natur & Fotos", "Neues"]
+const KURZ := ["Start", "Lager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Neu"]
 ## [Kapitel, Satz (max. 12 Wörter), Ziel, Bedingung, Lehrling]
 const SCHRITTE := [
 	[0, "Hallo, ich bin Lumi! Hau diesen Baum mit [Linksklick] um.", "baum", "felled", "hacken"],
@@ -96,6 +96,11 @@ const BUCH := [
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
 	 ["Glücks-Halle", "Südlich vom Camp warten die Automaten."],
 	 ["Namen ritzen", "[E] an einem Baum ritzt deinen Namen in die Rinde."]],
+	[["Bonsai", "Auf der Bonsai-Bank im Camp steht eine Schale für dich. Einmal am Tag gießen, dann wächst er. Biegen und Schneiden geht immer."],
+	 ["Blätter-Album", "Beim Fällen segelt manchmal ein Blatt herunter. Das grüne Buch an der Bonsai-Bank sammelt sie."],
+	 ["Morgenrot-Bäume", "Bei Sonnenaufgang glühen ganz wenige Bäume rot. Fäll sie schnell, sie geben Morgenrot-Holz."],
+	 ["Fotomodus [P]", "[1] wechselt zu freier Kamera und Selfie, [Q] und [E] ändern die Pose, [R] den Look. Alle Bilder kleben im roten Buch."],
+	 ["Leute in den Zonen", "In jeder Zone wartet jemand am Trampelpfad mit einer kleinen Geschichte."]],
 ]
 const PRO_SEITE := 3
 
