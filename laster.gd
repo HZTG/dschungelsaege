@@ -152,7 +152,7 @@ func _platz() -> void:
 			p.y = 0
 			node.position = p
 			node.rotation.y = ang  # quer zum Hof: Fahrerhaus zeigt an ihm vorbei
-			var s: float = main.stationen._treffer(node, alle, PLATZ).size() * 1000.0 + p.distance_to(c)
+			var s: float = main.stationen._treffer(node, alle, PLATZ).size() * 1000.0 + p.distance_to(c) + main.lager_strafe(node) + main.funktionen.baeume_auf(node, PLATZ).size() * 300.0
 			if rt and rt.is_inside_tree() and (rt.global_transform * main.rangtafel.PLATZ).intersects(node.global_transform * PLATZ):
 				s += 1000.0
 			if s < best:

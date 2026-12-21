@@ -245,7 +245,7 @@ func nah(n: Node3D, r: float) -> bool:
 ## Bäume auf dem Bauplatz werden gerodet (der Host), der Ewige Hain bleibt frei.
 func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF) -> void:
 	var fest: Array = main.prog.get("fk_platz", {}).get(n.name, [])
-	if fest.size() == 3:
+	if fest.size() == 4:  # Update 113: alte Plätze (3 Werte, vor der Lager-Ordnung) werden neu gesucht
 		n.position = Vector3(float(fest[0]), 0, float(fest[1]))
 		n.rotation.y = float(fest[2])
 		if multiplayer.is_server():
@@ -271,7 +271,7 @@ func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vecto
 			n.position = q
 			var zu: Vector3 = main._flat(main.CENTER) - q  # Vorderseite zur Camp-Mitte
 			n.rotation.y = atan2(-zu.x, -zu.z)
-			var sc: float = q.distance_to(c)
+			var sc: float = q.distance_to(c) + main.lager_strafe(n)
 			for md in meiden:
 				if main._flat(q).distance_to(main._flat(md[0])) < float(md[1]):
 					sc += 5000.0
@@ -293,7 +293,7 @@ func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vecto
 	n.rotation.y = dw
 	if endgueltig and multiplayer.is_server():
 		var fp: Dictionary = main.prog.get("fk_platz", {})
-		fp[n.name] = [snappedf(wahl.x, 0.01), snappedf(wahl.z, 0.01), snappedf(dw, 0.0001)]
+		fp[n.name] = [snappedf(wahl.x, 0.01), snappedf(wahl.z, 0.01), snappedf(dw, 0.0001), 113]
 		main.prog["fk_platz"] = fp
 		n.rotation.y = fp[n.name][2]
 		n.position = Vector3(fp[n.name][0], 0, fp[n.name][1])
@@ -337,7 +337,7 @@ func _process(_delta: float) -> void:
 	for m in module:
 		var n: Node3D = m.get("node")
 		var f: Array = fp.get(str(m.name), [])
-		if n and f.size() == 3 and (absf(n.position.x - float(f[0])) > 0.01 or absf(n.position.z - float(f[1])) > 0.01):
+		if n and f.size() == 4 and (absf(n.position.x - float(f[0])) > 0.01 or absf(n.position.z - float(f[1])) > 0.01):
 			n.position = Vector3(float(f[0]), 0, float(f[1]))
 			n.rotation.y = float(f[2])
 

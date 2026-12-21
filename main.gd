@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 112  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 113  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -1268,6 +1268,10 @@ func _build_world() -> void:
 	umzug.name = "Umzug"
 	umzug.main = self
 	add_child(umzug)
+	var lager_schild: Node = preload("res://lagerschild.gd").new()  # Update 113: Schilder der Lager-Viertel
+	lager_schild.name = "LagerSchild"
+	lager_schild.main = self
+	add_child(lager_schild)
 	werkbank2 = preload("res://werkbank2.gd").new()
 	werkbank2.name = "Werkbank2"
 	werkbank2.main = self
@@ -1457,6 +1461,66 @@ func _at_q(a: float, q: float) -> Vector3:
 
 func _eucl_c(p: Vector3) -> float:
 	return Vector2(p.x - CENTER.x, p.z - CENTER.z).length()
+
+
+## Update 113 Lager-Ordnung (Adrian: "das Lager sortieren, ist ja alles durcheinander"): vier Viertel, jedes in einer
+## Richtung vom Lagerfeuer (Winkel atan2(z, x), Grad). Wer im Plan steht, sucht seinen Platz in seinem Viertel.
+const LAGER_VIERTEL := {
+	"holz": {"winkel": 95.0, "name": "Holz & Werkstatt"},
+	"wohnen": {"winkel": 180.0, "name": "Wohnstraße & Garten"},
+	"natur": {"winkel": -90.0, "name": "Wald & Abenteuer"},
+	"markt": {"winkel": 0.0, "name": "Markt & Feierabend"},
+}
+const LAGER_PLAN := {
+	"Koehlerplatz": "holz", "Kohlenmeiler": "holz", "Laster": "holz",
+	"Gaertnerei": "wohnen", "KapiStall": "wohnen",
+	"WochenWettbewerb": "natur", "SkulpturenPark": "natur", "AussichtsTurm": "natur",
+	"Museum": "markt", "Taverne": "markt",
+	"Viertelschild_holz": "holz", "Viertelschild_wohnen": "wohnen", "Viertelschild_natur": "natur", "Viertelschild_markt": "markt",
+}
+
+
+## Strafpunkte für einen Platz außerhalb des eigenen Viertels (bis 20° Abweichung frei)
+func lager_strafe(n: Node3D) -> float:
+	var v: String = LAGER_PLAN.get(str(n.name), "")
+	if v == "":
+		return 0.0
+	var p := n.global_position
+	var a := atan2(p.z - CENTER.z, p.x - CENTER.x)
+	var ab := absf(wrapf(a - deg_to_rad(float(LAGER_VIERTEL[v].winkel)), -PI, PI))
+	return maxf(0.0, ab - 0.35) * 900.0
+
+
+## Freien Platz im eigenen Viertel suchen: Ringe um anker, nichts darf ineinander stecken, wenig Bäume
+func lager_suche(n: Node3D, platz: AABB, anker: Vector3, ringe: Array, frei := []) -> void:
+	var alle: Array = find_children("*", "MeshInstance3D", true, false)
+	var best := 1e12
+	var wahl := n.position
+	var dw := n.rotation.y
+	for r in ringe:
+		for w in 24:
+			var ang := w * TAU / 24.0
+			var q: Vector3 = anker + Vector3(cos(ang), 0, sin(ang)) * float(r)
+			q.y = 0.0
+			n.position = q
+			var zu: Vector3 = _flat(CENTER) - q  # Vorderseite zur Camp-Mitte
+			n.rotation.y = atan2(-zu.x, -zu.z)
+			var s: float = lager_strafe(n) + float(r) * 0.5 + funktionen.baeume_auf(n, platz).size() * 8.0
+			var wb: AABB = n.global_transform * platz
+			for f in frei:
+				if (f as AABB).intersects(wb):
+					s += 1000.0
+			if s >= best:
+				continue
+			s += stationen._treffer(n, alle, platz).size() * 1000.0
+			if s < best:
+				best = s
+				wahl = q
+				dw = n.rotation.y
+	n.position = wahl
+	n.rotation.y = dw
+	if multiplayer.is_server():
+		funktionen._roden(n, platz)
 
 
 func _dist_c(p: Vector3) -> float:
@@ -4967,6 +5031,7 @@ func _update_goal() -> void:
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
 			"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
+			"Tipp: Das Lager hat vier Viertel mit Holzschildern: Holz & Werkstatt im Süden, Wohnstraße & Garten im Westen, Wald & Abenteuer im Norden, Markt & Feierabend im Osten.",
 			"Tipp: Am Camp-Rand hat jeder sein eigenes Grundstück. Lade Stämme am Holzstapel ab und bau am Schild dein Haus aus: Zelt, Hütte, Blockhaus.",
 			"Tipp: Möbel im eigenen Haus (Bett, Ofen, Axt-Wand, Trophäen) baust du aus deinem Holz. Jeder Komfort-Punkt gibt +1 % Geld beim Verkaufen.",
 			"Tipp: Holz hat Güte: rissig, normal, schön, prächtig. Scharfe Axt, Schläge im Takt und alte Bäume geben schöneres Holz, das mehr bringt.",
@@ -11566,7 +11631,7 @@ func _shot() -> void:
 			print("U111CHECK ", z)
 		print("U111CHECK fertig schmiede ", station_pos.schmiede)
 	if "--u109check" in args:  # Update 109: alle Camp-Dinge paarweise (campcheck.gd)
-		await get_tree().create_timer(11.0).timeout
+		await get_tree().create_timer(17.0).timeout  # Update 113: nach allen Platz-Suchen (letzte bei 15.5 s)
 		if campwege.nodes.is_empty():
 			campwege._bauen()  # headless baut die Wege sonst nicht
 		viertel.laternen_neu()

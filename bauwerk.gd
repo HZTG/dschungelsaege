@@ -475,7 +475,7 @@ func suche(n: Node3D, platz: AABB, ringe: Array, ideal: float, frei: Array) -> v
 			n.position = p
 			var zu: Vector3 = c - p
 			n.rotation.y = atan2(-zu.x, -zu.z)
-			var s: float = main.stationen._treffer(n, alle, platz).size() * 1000.0 + baeume(n, platz).size() * 15.0 + absf(float(abst) - ideal) * 3.0
+			var s: float = main.stationen._treffer(n, alle, platz).size() * 1000.0 + baeume(n, platz).size() * 15.0 + absf(float(abst) - ideal) * 3.0 + main.lager_strafe(n)
 			for f in frei:
 				if f[0] != n and (f[0] as Node3D).is_inside_tree() and ((f[0] as Node3D).global_transform * (f[1] as AABB)).intersects(n.global_transform * platz):
 					s += 1000.0

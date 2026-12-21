@@ -159,7 +159,8 @@ func _platz_alle() -> void:
 	belegt.append(erk.node.global_transform * erk.PLATZ)
 	_platz(tafel, TAFEL_PLATZ, mitte, [7.0, 9.0, 11.5, 14.0, 17.0])
 	_platz(bschule, BS_PLATZ, mitte, [10.0, 13.0, 16.0, 20.0, 24.0])
-	_platz(meiler, MEILER_PLATZ, mitte, [12.0, 15.0, 19.0, 23.0, 27.0])
+	main.lager_suche(meiler, MEILER_PLATZ, main.CENTER, [22.0, 25.0, 28.0, 31.0, 35.0, 39.0], belegt)  # Update 113: ins Holz-Viertel
+	belegt.append(meiler.global_transform * MEILER_PLATZ)
 	if multiplayer.is_server():  # Clients nehmen die Plätze vom Host
 		var d := {}
 		for n in [tafel, bschule, meiler, erk.node]:

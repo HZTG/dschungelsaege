@@ -192,28 +192,9 @@ func _rauch(pos: Vector3, radius: float, amount: int) -> CPUParticles3D:
 	return e
 
 
-## Freier Platz neben der Schmiede, Vorderseite zur Camp-Mitte (nichts darf ineinander stecken)
+## Update 113: im Holz-Viertel (main.LAGER_PLAN), Vorderseite zur Camp-Mitte (nichts darf ineinander stecken)
 func _platz() -> void:
-	var c: Vector3 = main.station_pos.get("schmiede", main.CENTER)
-	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
-	var best := 1e9
-	var wahl := c
-	var dw := 0.0
-	for abst in [11.0, 13.0, 15.5, 18.0, 21.0, 25.0, 30.0]:
-		for w in 20:
-			var ang := w * TAU / 20.0 + 0.4
-			var p: Vector3 = c + Vector3(cos(ang), 0, sin(ang)) * float(abst)
-			p.y = 0
-			node.position = p
-			var zu: Vector3 = Vector3(main.CENTER.x, 0, main.CENTER.z) - p
-			node.rotation.y = atan2(-zu.x, -zu.z) if zu.length() > 1.0 else 0.0
-			var s: float = main.stationen._treffer(node, alle, PLATZ).size() * 1000.0 + p.distance_to(c)
-			if s < best:
-				best = s
-				wahl = p
-				dw = node.rotation.y
-	node.position = wahl
-	node.rotation.y = dw
+	main.lager_suche(node, PLATZ, main.CENTER, [24.0, 27.0, 30.0, 33.0, 36.0, 40.0, 44.0])
 
 
 # ---------------------------------------------------------------- Ablauf

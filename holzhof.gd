@@ -214,6 +214,8 @@ func _platz() -> void:
 				dw = node.rotation.y
 	node.position = wahl
 	node.rotation.y = dw
+	if multiplayer.is_server() and main.funktionen:  # Update 113: kein Waldbaum im Hof
+		main.funktionen._roden(node, PLATZ)
 
 
 func _process(delta: float) -> void:
