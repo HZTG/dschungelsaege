@@ -218,7 +218,7 @@ func _build() -> void:
 	parrot = Node3D.new()
 	parrot.position = HL_POS + Vector3(0.95, 1.1, 0.45)
 	parrot.rotation.y = PI
-	parrot.scale = Vector3.ONE * 1.5
+	parrot.scale = Vector3.ONE * 1.0  # Figuren-Baukasten: Papagei in echter Größe wie überall
 	hall.add_child(parrot)
 	_mi("Papagei", Vector3.ZERO, parrot, "res://models/papagei.glb")  # art/papagei.py
 	_label("Hoch oder Tief", 40, Color(0.5, 0.9, 1.0), HL_POS + Vector3(0, 2.6, 0.6))

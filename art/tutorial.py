@@ -8,12 +8,12 @@ sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
 reset()
 M = os.path.join(os.path.dirname(__file__), "..", "models")
-SKIN = mat("Skin", (0.95, 0.7, 0.52)); FRECK = mat("Sommersprossen", (0.72, 0.42, 0.25))
+SKIN = mat("Skin", (0.95, 0.68, 0.5)); FRECK = mat("Sommersprossen", (0.72, 0.42, 0.25))
 SHIRT = mat("HemdGruen", (0.24, 0.55, 0.32)); SHIRT2 = mat("HemdGruenDunkel", (0.16, 0.4, 0.22))
 PANTS = mat("HoseBraun", (0.45, 0.33, 0.2)); PANTS2 = mat("HoseFlicken", (0.62, 0.48, 0.28))
 BOOT = mat("Boot", (0.33, 0.18, 0.08)); SOLE = mat("Sole", (0.1, 0.07, 0.05)); LEATHER = mat("Leather", (0.38, 0.2, 0.08))
 HELM = mat("HelmGelb", (0.98, 0.76, 0.12)); HELM2 = mat("HelmGelbDunkel", (0.85, 0.58, 0.08))
-HAIR = mat("HaarRot", (0.72, 0.32, 0.1)); WHITE = mat("EyeWhite", (1, 1, 1)); BLACK = mat("Black", (0.02, 0.02, 0.02))
+HAIR = mat("HairRot", (0.72, 0.32, 0.1)); WHITE = mat("EyeWhite", (1, 1, 1)); BLACK = mat("Black", (0.02, 0.02, 0.02))
 RULER = mat("Zollstock", (0.95, 0.8, 0.2)); STEEL = mat("Stahl", (0.78, 0.8, 0.84), 0.8, 0.3); IRON = mat("IronDark", (0.3, 0.3, 0.33), 0.6, 0.5)
 WL = mat("WoodLight", (0.74, 0.52, 0.31)); WD = mat("WoodDark", (0.46, 0.29, 0.16)); WM = mat("WoodMid", (0.6, 0.4, 0.23))
 ROOF = mat("RoofRed", (0.78, 0.27, 0.2)); COVER = mat("BuchRot", (0.6, 0.14, 0.12)); GOLD = mat("Gold", (1.0, 0.78, 0.25), 0.8, 0.3)
@@ -21,51 +21,29 @@ PAPER = mat("Papier", (0.95, 0.89, 0.72)); LEAF = mat("Leaf", (0.3, 0.6, 0.25))
 GLOW = mat("PfeilGold", (1.0, 0.8, 0.2), emit=(1.0, 0.7, 0.15)); LAMP = mat("LampeLicht", (1.0, 0.85, 0.4), emit=(1.0, 0.75, 0.3))
 P = {}
 
-# ---------------------------------------------------------------- Lehrling (ca. 1.6 m, schlank, kantig)
-for side, nm in [(-1, "LehrBeinL"), (1, "LehrBeinR")]:
-    x = 0.12 * side
-    o = [box((0.19, 0.21, 0.34), (x, 0, 0.33), PANTS, 0.025, taper=(1.08, 1.05)),
-         box((0.1, 0.03, 0.1), (x + 0.02 * side, 0.11, 0.36), PANTS2, 0.01),          # Flicken am Knie
-         box((0.21, 0.32, 0.12), (x, 0.05, 0.08), BOOT, 0.03),
-         box((0.23, 0.35, 0.04), (x, 0.05, 0.02), SOLE, 0.01)]
-    P[nm] = join(o, nm, (x, 0, 0.5))
-t = [box((0.48, 0.3, 0.44), (0, 0, 0.78), SHIRT, 0.05, 2, taper=(1.12, 1.0)),
-     box((0.5, 0.32, 0.08), (0, 0, 0.55), LEATHER, 0.02),                           # Werkzeuggürtel
-     box((0.12, 0.05, 0.12), (0.17, 0.17, 0.5), LEATHER, 0.015),                    # Tasche
-     box((0.05, 0.04, 0.22), (-0.2, 0.16, 0.5), RULER, 0.005, rot=(0, 0.25, 0)),     # Zollstock
-     box((0.4, 0.28, 0.1), (0, 0, 0.5), PANTS, 0.02),
-     box((0.1, 0.02, 0.09), (0.12, 0.155, 0.86), SHIRT2, 0.01),                     # Brusttasche
-     box((0.3, 0.26, 0.06), (0, 0.01, 1.0), SHIRT2, 0.02)]                          # Kragen
+# ---------------------------------------------------------------- Lehrling (Figuren-Baukasten: Figuren-Baukasten, ca. 1.65 m, schmaler)
+from figur_kit import *
+f = Figur(0.86, 0.88)
+beine(f, PANTS, BOOT)
 for s in (-1, 1):
-    t.append(box((0.06, 0.03, 0.46), (0.12 * s, 0.16, 0.78), LEATHER))              # Hosenträger
-    t.append(box((0.06, 0.32, 0.03), (0.12 * s, 0.0, 1.0), LEATHER))
-P["LehrRumpf"] = join(t, "LehrRumpf", (0, 0, 0))
-for side, nm in [(-1, "LehrArmL"), (1, "LehrArmR")]:
-    x = 0.31 * side
-    a = [box((0.15, 0.16, 0.26), (x, 0, 0.86), SHIRT, 0.03, taper=(1.1, 1.1)),
-         box((0.17, 0.18, 0.06), (x, 0, 0.72), SHIRT2, 0.015),                       # hochgekrempelt
-         box((0.12, 0.13, 0.13), (x, 0, 0.63), SKIN, 0.02, taper=(0.9, 0.9)),
-         box((0.14, 0.15, 0.12), (x, 0.01, 0.53), LEATHER, 0.03),                    # Arbeitshandschuh
-         box((0.06, 0.06, 0.06), (x - 0.05 * side, 0.07, 0.56), LEATHER, 0.01)]
-    P[nm] = join(a, nm, (x, 0, 0.98))
-H = 1.27
-h = [box((0.36, 0.34, 0.36), (0, 0, H), SKIN, 0.05, 2),
-     box((0.08, 0.1, 0.09), (0, 0.2, H - 0.03), SKIN, 0.02, taper=(0.8, 0.7)),        # Nase
-     box((0.05, 0.08, 0.1), (-0.19, 0, H), SKIN, 0.015), box((0.05, 0.08, 0.1), (0.19, 0, H), SKIN, 0.015),
-     box((0.12, 0.03, 0.025), (0, 0.17, H - 0.11), BLACK)]                           # Grinsen
+    f.add("LegL" if s < 0 else "LegR", box((0.12, 0.03, 0.12), (0.17 * s + 0.02 * s, 0.14, 0.4), PANTS2, 0.01))   # Flicken am Knie
+rumpf(f, SHIRT, PANTS, LEATHER, kragen=SHIRT2)
+f.add("Torso", box((0.14, 0.06, 0.14), (0.2, 0.22, 0.52), LEATHER, 0.015),                   # Tasche
+      box((0.05, 0.04, 0.24), (-0.22, 0.22, 0.5), RULER, 0.005, rot=(0, 0.25, 0)),            # Zollstock
+      box((0.12, 0.03, 0.1), (0.14, 0.215, 1.04), SHIRT2, 0.01))                              # Brusttasche
 for s in (-1, 1):
-    h += [box((0.08, 0.03, 0.07), (0.08 * s, 0.165, H + 0.04), WHITE, 0.01),
-          box((0.04, 0.03, 0.045), (0.08 * s, 0.178, H + 0.035), BLACK),
-          box((0.1, 0.04, 0.03), (0.08 * s, 0.17, H + 0.1), HAIR, 0.01, rot=(0, -0.2 * s, 0))]
-    for i in range(3):                                                               # Sommersprossen
-        h.append(box((0.02, 0.02, 0.02), (s * (0.07 + i * 0.03), 0.171, H - 0.03 + (i % 2) * 0.02), FRECK))
-h += [box((0.38, 0.06, 0.16), (0, -0.17, H + 0.06), HAIR, 0.02),                     # Haare hinten
-      box((0.3, 0.06, 0.06), (0.06, 0.17, H + 0.15), HAIR, 0.015, rot=(0, 0.25, 0))]  # Strähne
-# zu großer gelber Helm (achteckig, mit Grat)
-h += [cyl(0.25, 0.16, (0, 0, H + 0.26), HELM, 8, r2=0.17),
-      cyl(0.29, 0.03, (0, 0.03, H + 0.18), HELM2, 8),
-      box((0.06, 0.4, 0.06), (0, 0, H + 0.34), HELM2, 0.01)]
-P["LehrKopf"] = join(h, "LehrKopf", (0, 0, 1.06))
+    f.add("Torso", box((0.07, 0.04, 0.6), (0.15 * s, 0.215, 0.92), LEATHER), box((0.07, 0.5, 0.04), (0.15 * s, 0.0, 1.22), LEATHER))
+arme(f, SHIRT, SKIN, krempel=SHIRT2, handschuh=LEATHER)
+kopf(f, SKIN, haar=HAIR, haarstil="strubbel", blick="freundlich", mund=False)
+f.add("Head", box((0.15, 0.025, 0.035), (0.01, 0.22, H - 0.12), pm("Mouth"), 0.005, rot=(0, -0.12, 0)))   # schiefes Grinsen
+for s in (-1, 1):
+    for i in range(3):                                                                       # Sommersprossen
+        f.add("Head", box((0.022, 0.012, 0.022), (s * (0.08 + i * 0.03), 0.223, H - 0.03 + (i % 2) * 0.02), FRECK))
+# zu großer gelber Helm (achteckig, mit Grat), sitzt auf der Haarkappe
+f.add("Head", cyl(0.29, 0.2, (0, 0, H + 0.33), HELM, 8, r2=0.21), cyl(0.33, 0.035, (0, 0.03, H + 0.24), HELM2, 8),
+      box((0.07, 0.5, 0.07), (0, 0, H + 0.44), HELM2, 0.01))
+P.update({k: v for k, v in f.fertig({"LegL": "LehrBeinL", "LegR": "LehrBeinR", "Torso": "LehrRumpf", "ArmL": "LehrArmL",
+                                       "ArmR": "LehrArmR", "Head": "LehrKopf"}).items()})
 ax = [cyl(0.025, 0.66, (0, 0.28, 0), WM, 6, rot=(math.pi / 2, 0, 0)),
       box((0.06, 0.1, 0.11), (0, 0.56, 0.0), IRON, 0.01),
       box((0.03, 0.14, 0.16), (0, 0.56, -0.12), STEEL, 0.005, taper=(1.0, 1.25)),

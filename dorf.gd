@@ -194,9 +194,8 @@ func _band() -> void:
 	_part(ronny, "Waschbaer", Vector3.ZERO)
 	ronny_arm = _part(ronny, "WArm", main.glb_pos(GLB, "WArm"))
 	bass_n = Node3D.new()
-	bass_n.position = Vector3(0.1, 0, -0.38)
-	bass_n.scale = Vector3.ONE * 1.15
-	bass_n.rotation = Vector3(0.12, 0, -0.18)
+	bass_n.position = Vector3(0.3, 0, -0.44)  # Figuren-Baukasten: echte Größe (1.9 m), Lage wie BASS_ORT/BASS_ROT in art/dorf.py
+	bass_n.rotation = Vector3(0.1, 0, 0.32)
 	ronny.add_child(bass_n)
 	_part(bass_n, "Kontrabass", Vector3.ZERO)
 	main._label("Ronny", Vector3(0, 2.6, 0), ronny, 30).visibility_range_end = 25.0
@@ -287,7 +286,7 @@ func _markt() -> void:
 		n.visible = false
 		main.add_child(n)
 		_part(n, "Marktstand", Vector3.ZERO)
-		_part(n, "Waschbaer", Vector3(0, 0, 0.75), PI).rotation.y = 0.0
+		_part(n, "WaschbaerStand", Vector3(0, 0, 0.75), PI).rotation.y = 0.0
 		var w: Array = WAREN[k]
 		for j in 4:
 			_part(n, str(w[1]), Vector3(-0.55 + j * 0.37, 0.9, -0.05), randf_range(-0.5, 0.5))
@@ -321,9 +320,9 @@ func _process(delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var spielt: bool = main.juke != null and main.juke.playing
 	arm_hit = maxf(0.0, arm_hit - delta)
-	ronny_arm.rotation.x = -0.9 if arm_hit > 0.08 else (-0.2 if arm_hit > 0.0 else -0.5)
+	ronny_arm.rotation.x = 0.14 if arm_hit > 0.08 else (-0.05 if arm_hit > 0.0 else 0.0)  # Arm liegt schon an den Saiten, nur kurz zupfen
 	ronny.get_child(0).position.y = absf(sin(t * PI * 1000.0 / maxf(150.0, main.juke.beat_ms))) * 0.05 if spielt else 0.0
-	bass_n.rotation.z = -0.18 + (sin(t * 3.0) * 0.04 if spielt else 0.0)
+	bass_n.rotation.z = 0.32 + (sin(t * 3.0) * 0.02 if spielt else 0.0)
 	fine.visible = main.unlocked_zone >= FINE_ZONE and spielt("fine")
 	_buehne_tick()
 	if fine.visible:
