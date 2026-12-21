@@ -10758,9 +10758,6 @@ func _selftest() -> void:
 			fails.append("bandpause %s %s %d" % [paused_ok, band_pause(), song_queue.size()])
 		stop_song()
 		song_queue.clear()
-<<<<<<< HEAD
-		# Update 54: Arbeitsposten setzen, Abgabepunkt gefunden, Baum am Posten (Helfer-Plan: kein Lohn mehr)
-=======
 		# Band-Stimmung: Akkord-Zeitleiste trifft jeden Anschlag, Trommel-Toene gleichstufig (ganze Halbtoene), Buehne ohne Ueberlappung
 		var ode: Dictionary = juke.SONGS[2]
 		var hn: PackedInt32Array = juke.harmonize(juke.text_notes(ode.n, ode.bpm))
@@ -10785,8 +10782,7 @@ func _selftest() -> void:
 		if ct.size() < 10 or st_bad > 0:
 			fails.append("band-stimmung %d %d" % [ct.size(), st_bad])
 		juke.chords = PackedInt32Array()
-		# Update 54: Arbeitsposten setzen, Lohn > 0, Abgabepunkt gefunden, Baum am Posten
->>>>>>> worktree-agent-a4ba29a2c8d5a90bc
+		# Update 54: Arbeitsposten setzen, Abgabepunkt gefunden, Baum am Posten (Helfer-Plan: kein Lohn mehr)
 		_hw_ensure(1)
 		var ppos := _polar(1, 1.0, 0.6)
 		req_hw_post(0, ppos)
