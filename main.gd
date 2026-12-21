@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 118  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 128  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -5165,7 +5165,7 @@ func _update_goal() -> void:
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
 			"Tipp: Neben dem Ur-Altar steht der Talent-Baum. Jedes goldene Sägeblatt ist ein Punkt: schau eine Knospe an und lern mit [E]. Gelernte Talente werden goldene Früchte, und der Baum wächst mit.",
 			"Tipp: Halte [C] zum Ranzoomen. Mausrad dabei zoomt stärker oder schwächer.",
-			"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt, ganz nah siehst du jeden Baum und alle Stationen.",
+			"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt: erst Zonen und Orte, dann jeder Baum, ganz nah jedes Gebäude im Camp mit Namen. Kompass und Maßstab zeigen dir Richtung und Entfernung.",
 			"Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Säge-Werkbank im Viertel Handwerk & Wohnen und wirfst sie selbst an!",
 			"Tipp: Alte Baumstümpfe kannst du mit [E] sprengen. Das gibt Wurzelholz, und ein neuer Baum wächst nach!",
 			"Tipp: Hängt eine Kiste in einer Baumkrone? Fäll den Baum, dann fällt sie runter!",
@@ -11652,6 +11652,14 @@ func _shot() -> void:
 			cfg.minikarte_gr = 1.0
 			open_overlay("weltkarte")
 			await get_tree().create_timer(0.6).timeout])
+	if "--u128" in args and local_player and karte:  # Update 128: Kontrollbilder der neuen Weltkarte
+		for zz in [1.0, 3.0, 8.0, 22.0]:
+			shot_posen.append(["karte_z%d" % int(zz), func():
+				open_overlay("weltkarte")
+				karte.zoom = zz
+				karte.fokus = Vector2(CENTER.x, CENTER.z) if zz > 2.0 else karte.fokus
+				karte.blatt.queue_redraw()
+				await get_tree().create_timer(1.0).timeout])
 	if "--u112" in args and local_player and laster and rangtafel and rangtafel.node:  # Update 106: Kontrollbilder
 		var rt: Node3D = rangtafel.node
 		var ln: Node3D = laster.node
