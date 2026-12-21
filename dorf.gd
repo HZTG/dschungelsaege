@@ -13,6 +13,7 @@ const JUKE := preload("res://jukebox.gd")
 const RONNY := Vector3(9.0, 0, 266.4)
 const FINE := Vector3(9.8, 0, 259.4)
 const FINE_ZONE := 4
+const FINE_ARM := 0.77  # waagrechter Abstand Schulter -> Schlegelkopf (art/faultier.py)
 const BROT_POS := Vector3(4.5, 0, 280.0)  # Update 87: Berta steht am Handelsplatz (Grafik: östlich vom Weg, sie verdeckte die Holzpreis-Tafel)
 const POST_POS := Vector3(-6.5, 0, 272.0)
 const LAMPEN := [Vector3(-8, 0, 258), Vector3(-9, 0, 263), Vector3(-5, 0, 270), Vector3(4, 0, 271), Vector3(11, 0, 268)]
@@ -232,29 +233,16 @@ func _band() -> void:
 	fine_fz.scale = Vector3.ONE * 1.05
 	fine_fz.position = Vector3(0, 0.15, 0.1)
 	fine.add_child(fine_fz)
-	for pn in ["FritzKoerper", "FritzKopf", "FritzArm"]:
+	for pn in ["FineKoerper", "FineKopf", "FineArmL", "FineArmR"]:  # Figuren-Baukasten: eigene Figur, Schlegel in den Händen
 		var mm := MeshInstance3D.new()
 		mm.mesh = main.glb_mesh("res://models/faultier.glb", pn)
 		mm.position = main.glb_pos("res://models/faultier.glb", pn)
 		mm.name = pn
-		_hell(mm)
 		fine_fz.add_child(mm)
-	for k in 2:
-		schlegel.append(_part(fine, "Schlegel", Vector3(-0.3 + 0.6 * k, 0.8, -0.75)))
+		if pn.begins_with("FineArm"):
+			schlegel.append(mm)
 	main._label("Cousine Fine", Vector3(0, 2.4, 0), fine, 30).visibility_range_end = 25.0
 	_pool(fine, pl_mar)
-
-
-## Fine ist heller und rosiger als Fritz
-func _hell(mi: MeshInstance3D) -> void:
-	if mi.mesh == null:
-		return
-	for i in mi.mesh.get_surface_count():
-		var m = mi.mesh.surface_get_material(i)
-		if m is StandardMaterial3D:
-			var d: StandardMaterial3D = m.duplicate()
-			d.albedo_color = d.albedo_color * Color(1.25, 1.1, 1.05)
-			mi.set_surface_override_material(i, d)
 
 
 # ---------------------------------------------------------------- Dorf: Baeckerin, Post, Laternen-Opa
@@ -354,9 +342,13 @@ func _process(delta: float) -> void:
 	if fine.visible:
 		for k in 2:
 			mal_hit[k] = maxf(0.0, mal_hit[k] - delta)
-			var sg: MeshInstance3D = schlegel[k]
-			sg.position = sg.position.lerp(Vector3(mal_x[k] + (0.08 if k == 1 else -0.08), 0.8 if mal_hit[k] > 0.07 else 1.05, -0.75), minf(1.0, delta * 25.0))
-		fine_fz.get_node("FritzKopf").rotation.z = sin(t * (4.0 if spielt and spielt("fine") else 1.2)) * 0.2
+			# Arm dreht um die Schulter: Gieren führt den Schlegelkopf zur Platte, Nicken hebt ihn zwischen den Schlägen
+			var arm: MeshInstance3D = schlegel[k]
+			var dx := (mal_x[k] + (0.08 if k == 1 else -0.08)) / fine_fz.scale.x - (0.2 if k == 1 else -0.2)
+			var gier := -asin(clampf(dx / FINE_ARM, -0.8, 0.8))
+			var ziel := Vector3(0.0 if mal_hit[k] > 0.07 else 0.28, gier, 0.0)
+			arm.rotation = arm.rotation.lerp(ziel, minf(1.0, delta * 25.0))
+		fine_fz.get_node("FineKopf").rotation.z = sin(t * (4.0 if spielt and spielt("fine") else 1.2)) * 0.2
 	berta.rotation.y = sin(t * 0.7) * 0.3
 	post_tukan.visible = brief_da()
 	post_tukan.position.y = 2.2 + sin(t * 3.0) * 0.12

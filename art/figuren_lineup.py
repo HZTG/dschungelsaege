@@ -29,6 +29,26 @@ FIG = [
     ("Ronny", "dorf", ["Waschbaer", "WArm"], 1.0, {"Kontrabass": ((0.3, 0.44, 0.0), (0.1, -0.32, 0.0), 1.0)}),
     ("Lumi", "fee", ["Fee", "FeeFluegelL", "FeeFluegelR"], 1.0, {}),
     ("Paco", "papagei", ["Papagei", "PWingL", "PWingR"], 0.65, {}),
+    ("H0", "helfer", ["Helfer0", "Arm0", "Gesicht0_froh"], 1.0, {}),
+    ("H1", "helfer", ["Helfer1", "Arm1", "Gesicht1_froh"], 1.0, {}),
+    ("H2", "helfer", ["Helfer2", "Arm2", "Gesicht2_froh"], 1.0, {}),
+    ("H3", "helfer", ["Helfer3", "Arm3", "Gesicht3_froh"], 1.0, {}),
+    ("H4", "helfer", ["Helfer4", "Arm4", "Gesicht4_froh"], 1.0, {}),
+    ("H5", "helfer", ["Helfer5", "Arm5", "Gesicht5_froh"], 1.0, {}),
+    ("H6", "helfer", ["Helfer6", "Arm6", "Gesicht6_froh"], 1.0, {}),
+    ("H7", "helfer", ["Helfer7", "Arm7"], 1.0, {}),
+    ("Dieb", "helfer", ["DiebAffe"], 1.0, {}),
+    ("Bruno", "affe", ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"], 1.0, {}),
+    ("Koenig", "koenig", ["Koenig"], 1.0, {}),
+    ("Fritz", "faultier", ["FritzKoerper", "FritzKopf", "FritzArm"], 1.0, {}),
+    ("Fine", "faultier", ["FineKoerper", "FineKopf", "FineArmL", "FineArmR"], 1.0, {}),
+    ("Opa", "geschichten", ["Opa"], 1.0, {}),
+    ("Haendler", "feste", ["Haendler"], 1.0, {}),
+    ("Bruni", "minen2", ["Bruni"], 1.15, {}),
+    ("Fiete", "minen2", ["Fiete"], 1.0, {}),
+    ("Arbeiter", "bauwerk", ["Arbeiter", "ArbeiterArm"], 1.0, {}),
+    ("Besucher", "bauwerk", ["Besucher"], 1.0, {}),
+    ("Ausrufer", "affenabwehr", ["Ausrufer", "AusruferArm"], 1.0, {}),
 ]
 
 
@@ -90,8 +110,9 @@ cam.data.ortho_scale = x + 0.6
 cam.location = (-x / 2, 14.0, 2.6)
 cam.rotation_euler = (math.radians(84), 0, math.radians(180))
 if os.environ.get("LINEUP_SCHRAEG"):  # 3/4-Ansicht von vorn rechts
-    cam.rotation_euler = (math.radians(80), 0, math.radians(180 - 35))
-    cam.location = (-x / 2 + 14 * math.sin(math.radians(35)), 14 * math.cos(math.radians(35)), 3.3)
+    cam.rotation_euler = (math.radians(82), 0, math.radians(180 - 30))
+    cam.location = (-x / 2 + 14 * math.sin(math.radians(30)), 14 * math.cos(math.radians(30)), 3.0)
+    cam.data.ortho_scale = (x + 0.6) * 0.92 + 0.8
 sc.camera = cam
 for e, r in ((3.5, (0.8, 0.3, 2.6)), (1.2, (1.2, 0, -0.6))):
     l = bpy.data.objects.new("L", bpy.data.lights.new("L", 'SUN')); sc.collection.objects.link(l)

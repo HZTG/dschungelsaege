@@ -23,25 +23,27 @@ P = {}
 
 # ---------------------------------------------------------------- Lehrling (Figuren-Baukasten: Figuren-Baukasten, ca. 1.65 m, schmaler)
 from figur_kit import *
-f = Figur(0.86, 0.88)
+from mathutils import Vector
+f = Figur(0.86, schulter=0.28, brust=0.28, taille=0.235, huefte=0.235, arm=0.82, bein=0.85, tief=0.95)  # schlaksig
 beine(f, PANTS, BOOT)
-for s in (-1, 1):
-    f.add("LegL" if s < 0 else "LegR", box((0.12, 0.03, 0.12), (0.17 * s + 0.02 * s, 0.14, 0.4), PANTS2, 0.01))   # Flicken am Knie
+for s in (-1, 1):  # Flicken am Knie
+    f.add("LegL" if s < 0 else "LegR", auf(f.t["LegL" if s < 0 else "LegR"][0], f.huefte(s) + 0.02 * s, 0.4, (0.11, 0.02, 0.11), PANTS2))
 rumpf(f, SHIRT, PANTS, LEATHER, kragen=SHIRT2)
-f.add("Torso", box((0.14, 0.06, 0.14), (0.2, 0.22, 0.52), LEATHER, 0.015),                   # Tasche
-      box((0.05, 0.04, 0.24), (-0.22, 0.22, 0.5), RULER, 0.005, rot=(0, 0.25, 0)),            # Zollstock
-      box((0.12, 0.03, 0.1), (0.14, 0.215, 1.04), SHIRT2, 0.01))                              # Brusttasche
+hx = f.huefte(1) + 0.08
+f.add("Torso", huelle([Vector((hx + a * 0.065, 0.2 + b * 0.03, z)) for a in (-1, 1) for b in (-1, 1) for z in (0.45, 0.58)], LEATHER),  # Tasche
+      auf(f.rumpf_obj, -0.17, 0.52, (0.05, 0.025, 0.22), RULER, rot=0.25),     # Zollstock
+      auf(f.rumpf_obj, 0.13, 1.04, (0.11, 0.02, 0.1), SHIRT2),                  # Brusttasche
+      *traeger(f, LEATHER, 0.13, 0.64, 1.24, 0.06))
+arme(f, SHIRT, SKIN, "gekrempelt", handschuh=LEATHER)
+kopf(f, SKIN, haar=HAIR, haarstil="strubbel", blick="freundlich", mund="schief", jung=1.0, kinn=0.9, nase=0.85, augen=1.1)
 for s in (-1, 1):
-    f.add("Torso", box((0.07, 0.04, 0.6), (0.15 * s, 0.215, 0.92), LEATHER), box((0.07, 0.5, 0.04), (0.15 * s, 0.0, 1.22), LEATHER))
-arme(f, SHIRT, SKIN, krempel=SHIRT2, handschuh=LEATHER)
-kopf(f, SKIN, haar=HAIR, haarstil="strubbel", blick="freundlich", mund=False)
-f.add("Head", box((0.15, 0.025, 0.035), (0.01, 0.22, H - 0.12), pm("Mouth"), 0.005, rot=(0, -0.12, 0)))   # schiefes Grinsen
-for s in (-1, 1):
-    for i in range(3):                                                                       # Sommersprossen
-        f.add("Head", box((0.022, 0.012, 0.022), (s * (0.08 + i * 0.03), 0.223, H - 0.03 + (i % 2) * 0.02), FRECK))
-# zu großer gelber Helm (achteckig, mit Grat), sitzt auf der Haarkappe
-f.add("Head", cyl(0.29, 0.2, (0, 0, H + 0.33), HELM, 8, r2=0.21), cyl(0.33, 0.035, (0, 0.03, H + 0.24), HELM2, 8),
-      box((0.07, 0.5, 0.07), (0, 0, H + 0.44), HELM2, 0.01))
+    for i in range(3):  # Sommersprossen
+        f.add("Head", auf(f.kopf_obj, s * (0.08 + i * 0.03), H - 0.03 + (i % 2) * 0.02, (0.02, 0.012, 0.02), FRECK))
+# zu großer gelber Helm mit Grat und Schirm, sitzt auf der Haarkappe
+f.add("Head", loft_z([(H + 0.2, 0.28, 0.28, 0.28, 0.0), (H + 0.33, 0.27, 0.26, 0.27, -0.01), (H + 0.45, 0.19, 0.18, 0.19, -0.01),
+                      (H + 0.49, 0.08, 0.08, 0.08, -0.01)], HELM, 10),
+      loft_z([(H + 0.19, 0.33, 0.37, 0.32, 0.02), (H + 0.225, 0.32, 0.36, 0.31, 0.02)], HELM2, 10),
+      keil((0.07, 0.5, 0.06), (0, -0.01, H + 0.46), HELM2, (0.8, 0.9)))
 P.update({k: v for k, v in f.fertig({"LegL": "LehrBeinL", "LegR": "LehrBeinR", "Torso": "LehrRumpf", "ArmL": "LehrArmL",
                                        "ArmR": "LehrArmR", "Head": "LehrKopf"}).items()})
 ax = [cyl(0.025, 0.66, (0, 0.28, 0), WM, 6, rot=(math.pi / 2, 0, 0)),
