@@ -37,8 +37,8 @@ w = [box((0.16, 0.16, 2.25), (x, 0, 1.12), WD, 0.02) for x in (-3.2, -0.6, 2.0)]
 w += [box((5.3, 0.1, 0.14), (-0.6, 0.02, z), WM, 0.01) for z in (0.35, 1.25, 2.12)]
 for i in range(18):
     w.append(box((0.25, 0.05, 0.86), (-3.08 + i * 0.292, -0.05, 0.8), WL if i % 3 else WM, 0.01))
-w += [box((0.1, 0.1, 0.55), (x, 0, 2.45), WD, 0.01) for x in (-1.45, 0.25)]
-w += [box((2.1, 0.08, 0.5), (-0.6, 0.04, 2.55), PAPER, 0.01), box((2.24, 0.12, 0.07), (-0.6, 0.05, 2.83), WD, 0.01), box((2.24, 0.12, 0.07), (-0.6, 0.05, 2.27), WD, 0.01)]
+w += [box((0.1, 0.1, 0.7), (x, 0, 2.52), WD, 0.01) for x in (-1.45, 0.25)]
+w += [box((2.1, 0.08, 0.64), (-0.6, 0.04, 2.62), PAPER, 0.01), box((2.24, 0.12, 0.07), (-0.6, 0.05, 2.97), WD, 0.01), box((2.24, 0.12, 0.07), (-0.6, 0.05, 2.27), WD, 0.01)]
 fertig(w, "Wand")
 
 # ================================================================ Haken-Teile (hängen am Ursprung nach unten, ca. 0.44 breit)
@@ -46,9 +46,9 @@ fertig([cyl(0.02, 0.12, (0, 0, 0), IRON, 6, rot=(H, 0, 0))] + blatt(0.18, (0, 0.
 fertig([cyl(0.02, 0.12, (0, 0, 0), IRON, 6, rot=(H, 0, 0)), box((0.05, 0.04, 0.14), (0, 0.05, -0.06), LEAD), box((0.34, 0.16, 0.3), (0, 0.08, -0.28), STUFEH, 0.04, taper=(0.8, 0.8)),
         box((0.36, 0.18, 0.12), (0, 0.09, -0.17), LEA, 0.03), box((0.07, 0.03, 0.09), (0, 0.19, -0.23), BRASS)], "Beutel")
 g = [cyl(0.02, 0.12, (0, 0, 0), IRON, 6, rot=(H, 0, 0))]
-for k in range(7):
-    a = k * math.pi / 6
-    g.append(box((0.1, 0.09, 0.1), (math.cos(a) * 0.13, 0.05, -0.13 + math.sin(a) * 0.13), STUFE, rot=(0, -a, 0)))
+bogen = [(math.cos(k * math.pi / 8) * 0.18, math.sin(k * math.pi / 8) * 0.18) for k in range(9)] + [(math.cos(k * math.pi / 8) * 0.08, math.sin(k * math.pi / 8) * 0.08) for k in range(8, -1, -1)]
+for k in range(8):
+    g.append(prism([bogen[k], bogen[k + 1], bogen[16 - k], bogen[17 - k]], 0.09, (0, 0.05, -0.15), STUFE, plane='XZ'))
 g += [box((0.1, 0.09, 0.12), (s * 0.13, 0.05, -0.22), STUFE) for s in (-1, 1)] + [box((0.105, 0.095, 0.09), (s * 0.13, 0.05, -0.32), STEEL) for s in (-1, 1)]
 fertig(g, "Magnet")
 f = [cyl(0.015, 0.5, (0, 0, 0.25), BRASS, 5)]
@@ -189,6 +189,10 @@ for o in out:
     b = [Vector(c) for c in o.bound_box]
     print("%-14s x %.2f..%.2f y %.2f..%.2f z %.2f..%.2f  %d" % (o.name, min(c.x for c in b), max(c.x for c in b), min(c.y for c in b), max(c.y for c in b), min(c.z for c in b), max(c.z for c in b), len(o.data.polygons)))
 export(os.path.join(M, "ausbau.glb"), out)
+if "--icons" in sys.argv:  # Bilder fürs Upgrade-Fenster: genau das Teil, das dazukommt
+    for o in out:
+        if o.name[-1] in "2345" or o.name in ("Blatt", "Beutel", "Magnet"):
+            render_icon(os.path.join(M, "..", "icons", "au_%s.png" % o.name.lower()), [o], 256, cam_dir=(0.7, 1.6, 0.75))
 if "--bild" in sys.argv:  # Kontrollbild: alle Teile nebeneinander
     for i, o in enumerate(out):
         o.location = ((i % 8) * 2.4 - (6 if o.name == "Wand" else 0), -(i // 8) * 3.6, 0)

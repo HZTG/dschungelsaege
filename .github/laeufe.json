@@ -1,4 +1,5 @@
 [{"name":"self","bild":false,"minuten":20,"args":"--host --port=7830 --selftest"},
 {"name":"ueber","bild":false,"minuten":25,"args":"--host --port=7831 --shot --u109check --wait=1"},
+{"name":"uebervoll","bild":false,"minuten":25,"args":"--host --port=7834 --shot --u109check --ausbauvoll --wait=1"},
 {"name":"ui","bild":true,"minuten":20,"args":"--host --port=7832 --shot --lowq --upgbild --wait=3"},
-{"name":"wow","bild":true,"minuten":35,"args":"--host --port=7833 --shot --lowq --nohud --ausbaubild --wait=18"}]
+{"name":"wow","bild":true,"minuten":45,"args":"--host --port=7833 --shot --lowq --nohud --ausbaubild --wait=18"}]

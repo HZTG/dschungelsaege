@@ -31,6 +31,7 @@ var wahl := {}           # Fenster (und Ast) -> id der großen Karte
 var kauf_ms := 0         # letzter Kauf-Druck (kein Doppel-Kauf aus Versehen)
 var schrift: Font        # gestochen scharf in jeder Größe (4K)
 var schrift_fett: Font
+var schrift_fein := 0.0
 const BREIT := 700.0     # Innenbreite bei 720 Zeilen Bildschirm-Höhe
 
 
@@ -112,18 +113,10 @@ func _bauen() -> void:
 	panel.add_child(inhalt)
 
 
-## Schrift als Distanz-Feld: bleibt beim Vergrößern scharf
+## Eigene Kopie der Schrift: _folgen stellt ihre Auflösung auf die Fenster-Größe, so bleibt sie auch in 4K scharf
 func _scharf(f: Font) -> Font:
 	var ff := f as FontFile
-	if ff == null or ff.data.is_empty():
-		return f
-	var neu := FontFile.new()
-	neu.data = ff.data
-	neu.multichannel_signed_distance_field = true
-	neu.msdf_size = 64
-	neu.msdf_pixel_range = 16
-	neu.fallbacks = ff.fallbacks
-	return neu
+	return ff.duplicate() if ff else f
 
 
 ## Während des Kamera-Blicks aufs neue Teil (ausbau.gd) macht das Fenster Platz
@@ -175,6 +168,15 @@ func _folgen(delta: float) -> void:
 	var gr: float = main.menu_s() * main.ui_root.size.y / 720.0  # auf jedem Bildschirm gleich groß im Bild
 	var sk: float = clampf(minf(gr, minf(platz.x / maxf(panel.size.x, 1.0), platz.y / maxf(panel.size.y, 1.0))), 0.35, 6.0)
 	panel.scale = Vector2.ONE * sk * pop
+	var fein := ceilf(sk * main.get_window().content_scale_factor * 2.0) * 0.5
+	if fein != schrift_fein:
+		schrift_fein = fein
+		for f in [schrift, schrift_fett]:
+			if f is FontFile:
+				f.oversampling = fein
+	if panel.get_index() < panel.get_parent().get_child_count() - 1:  # Meldungen laufen hinter dem Fenster, nie quer über den Text
+		linie.move_to_front()
+		panel.move_to_front()
 	var groesse: Vector2 = panel.size * sk
 	if pop >= 0.999 and panel.position != Vector2.ZERO:  # Adrian: Fenster steht still, sobald es aufgeklappt ist (sonst wandert es beim Klicken weg)
 		panel.position = panel.position.clamp(Vector2(16, 70), main.ui_root.size - groesse - Vector2(16, 20))
@@ -217,15 +219,15 @@ func fuellen() -> void:
 			eintraege.append(_ausbau("schmiede"))
 			mehr_text = "Schleifstein, Äxte, Runen, Waffen"
 		"rucksack":
-			eintraege.append(_stufe("bag", "st_rucksack", "Rucksack", main.bag_level, main.up_cap(), "Platz für Stämme", str(main.bag_cap()), str(main.bag_cap() + 2), main.bag_price()))
+			eintraege.append(_stufe("bag", "au_beutel", "Rucksack", main.bag_level, main.up_cap(), "Platz für Stämme", str(main.bag_cap()), str(main.bag_cap() + 2), main.bag_price()))
 			eintraege.append(_ausbau("rucksack"))
 		"muehle":
-			eintraege.append(_stufe("mill", "st_muehle", "Sägemühle", main.mill_level, main.up_cap(), "Holzpreis", "x%.2f" % main.mill_mult(), "x%.2f" % main.mill_mult_at(main.mill_level + 1), main.mill_price()))
+			eintraege.append(_stufe("mill", "au_blatt", "Sägemühle", main.mill_level, main.up_cap(), "Holzpreis", "x%.2f" % main.mill_mult(), "x%.2f" % main.mill_mult_at(main.mill_level + 1), main.mill_price()))
 			eintraege.append(_ausbau("muehle"))
 			if main.unlocked_zone >= 2:
 				mehr_text = "Holz-Markt"
 		"garage":
-			eintraege.append(_stufe("magnet", "st_werkstatt", "Holz-Magnet", main.magnet_level, mini(10, main.up_cap()), "Reichweite", "%d m" % int(main.magnet_r()), "%d m" % int(main.magnet_r() + 1.6), main.magnet_price(), 10))
+			eintraege.append(_stufe("magnet", "au_magnet", "Holz-Magnet", main.magnet_level, mini(10, main.up_cap()), "Reichweite", "%d m" % int(main.magnet_r()), "%d m" % int(main.magnet_r() + 1.6), main.magnet_price(), 10))
 			var pl: int = main.papagei_lvl()
 			eintraege.append(_stufe("papagei", "papagei", "Papagei Paco", pl, main.PARROT_MAX, "Holt Holz alle", ("%.1f s" % main.parrot_interval(pl)) if pl > 0 else "–", "%.1f s" % main.parrot_interval(pl + 1), main.papagei_price()))
 			eintraege.append(_ausbau("garage"))
@@ -304,7 +306,7 @@ func _kopf() -> HBoxContainer:
 			if main.stationen.KAT_ST.has(art):
 				var lv: int = main.stationen.stufe(art)
 				unter = "Station " + "★".repeat(lv) + "☆".repeat(main.stationen.MAX_STUFE - lv)
-			icon = "st_" + art
+			icon = "st_werkstatt" if art == "garage" else "st_" + art
 	h.add_child(main.guistil.medaillon(icon, Color(1.0, 0.8, 0.35), 64))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
@@ -460,6 +462,7 @@ func _auswahl(eintraege: Array, jetzt: Dictionary) -> void:
 		var l := _label(b, 15, INK)
 		l.text = "fertig" if lock == "MAX" else "%d/%d" % [int(e.stufe), int(e.max)]
 		_fett(l)
+		l.add_theme_constant_override("outline_size", 0)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -667,7 +670,7 @@ func _perlen(c: Control, stufe: int, mx: int, cap: int, farbe: Color) -> void:
 # ================================================================ Einträge
 
 func _fehlt(preis: float) -> String:
-	return "" if main.money >= preis else "fehlen %s" % main.fmt(preis - main.money)
+	return "" if main.money >= preis else "Es fehlen %s Geld" % main.fmt(preis - main.money)
 
 
 func _geld(p: float) -> Array:
@@ -702,11 +705,11 @@ func _ausbau(st: String) -> Dictionary:
 	var h: int = S.ST_HOLZ[mini(lv + 1, S.MAX_STUFE)]
 	var p: float = S.ausbau_preis(st)
 	var kann: bool = main.wood_store >= h and main.money >= p
-	return {"id": "st_" + st, "icon": "st_" + st, "name": "%s ausbauen" % main.BUILDINGS[st].name, "stufe": lv, "max": S.MAX_STUFE,
+	return {"id": "st_" + st, "icon": main.ausbau.icon(st, lv + 1), "name": "%s ausbauen" % main.BUILDINGS[st].name, "stufe": lv, "max": S.MAX_STUFE,
 		"effekt": ("Neu an der Station: %s. Dazu mehr Stufen für die Upgrades." % main.ausbau.teil_name(st, lv + 1)) if lv < S.MAX_STUFE else "Schöner geht es nicht.",
 		"kosten": [[main.icon_tex("st_holzlager"), "%d Holz" % h, main.wood_store >= h], _geld(p)], "knopf": "AUSBAUEN", "vorher": "★".repeat(lv), "nachher": "★".repeat(mini(lv + 1, S.MAX_STUFE)),
 		"farbe": Color(1.0, 0.8, 0.35), "lock": lock, "kann": kann, "preis": "%d Holz + %s" % [h, main.fmt(p)],
-		"fehlt": "" if kann else ("fehlt Holz im Lager" if main.wood_store < h else _fehlt(p)), "kaufen": func(): S.req_ausbau.rpc_id(1, st)}
+		"fehlt": "" if kann else ("Es fehlen %d Holz im Lager" % (h - main.wood_store) if main.wood_store < h else _fehlt(p)), "kaufen": func(): S.req_ausbau.rpc_id(1, st)}
 
 
 func _talent(k: String) -> Dictionary:
@@ -721,7 +724,7 @@ func _talent(k: String) -> Dictionary:
 	return {"id": "t_" + k, "vorher": jd[0], "nachher": jd[1], "kosten": [[main.icon_tex("ur_blatt"), "%d Punkte" % kosten, main.talent_points() >= kosten]], "knopf": "LERNEN",
 		"statt": "t_" + str(main.TALENT_REQ.get(k, "")), "icon": main.TALENT_ICON[k], "name": t.name, "stufe": main.tal(k), "max": int(t.max), "effekt": "%s pro Stufe" % t.desc,
 		"farbe": Color(1.0, 0.78, 0.2), "lock": lock, "kann": main.talent_points() >= kosten, "preis": "%d Punkte" % kosten,
-		"fehlt": "" if main.talent_points() >= kosten else "zu wenig Sägeblätter", "kaufen": func(): main.req_talent.rpc_id(1, k)}
+		"fehlt": "" if main.talent_points() >= kosten else "Zu wenig Punkte", "kaufen": func(): main.req_talent.rpc_id(1, k)}
 
 
 ## Einfache Stufen-Sachen der Stationen (Rucksack, Mühle, Magnet, Papagei)
@@ -756,7 +759,7 @@ func _zone() -> Dictionary:
 	if lk == "" and main.waechter.blockiert(nz):
 		lk = "Erst den Wächter fällen"
 	return {"id": "zone", "icon": "tool0", "name": "Zone %d: %s" % [nz, main.ZONES[nz].name], "stufe": z, "max": main.MAX_ZONE,
-		"effekt": "Neue Holzart %s, dickere Bäume. Holz pro Stamm" % main.ZONES[nz].wood, "vorher": main.fmt(main.zone_value(z)), "nachher": main.fmt(main.zone_value(nz)),
+		"effekt": "Neue Holzart %s, dickere Bäume. So viel bringt ein Stamm:" % main.ZONES[nz].wood, "vorher": main.fmt(main.zone_value(z)) + " Geld", "nachher": main.fmt(main.zone_value(nz)) + " Geld",
 		"lock": lk, "kann": main.money >= p, "preis": main.fmt(p), "kosten": [_geld(p)], "knopf": "FREISCHLAGEN", "fehlt": _fehlt(p),
 		"kaufen": func(): main.req_buy.rpc_id(1, "zone")}
 

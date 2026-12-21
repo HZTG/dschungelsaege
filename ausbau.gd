@@ -47,7 +47,8 @@ var staub: Array = []
 var funken: Array = []
 var fx_i := 0
 var kam: Camera3D
-var kam_start := 0         # ms, 0 = kein Blick
+var kam_an := false
+var kam_t := 0.0           # Sekunden seit Beginn des Blicks
 var kam_von := Transform3D()
 var kam_zu := Transform3D()
 var kam_fov := 70.0
@@ -58,6 +59,11 @@ var kam_schnitt := false   # weit weg: harter Schnitt statt Flug
 
 func teil_name(st: String, stufe: int) -> String:
 	return TEILE[st][stufe - 2][1] if TEILE.has(st) and stufe >= 2 and stufe <= 5 else ""
+
+
+## Bild des Teils fürs Fenster
+func icon(st: String, stufe: int) -> String:
+	return "au_" + str(TEILE[st][clampi(stufe, 2, 5) - 2][0]).to_lower() if TEILE.has(st) else "st_" + st
 
 
 func _mi(mesh: Mesh, parent: Node3D, pos: Vector3, ry := 0.0) -> MeshInstance3D:
@@ -100,12 +106,12 @@ func station_bauen(st: String, deko: Node3D, lv: int) -> void:
 		var l := Label3D.new()
 		l.name = "Schild"
 		l.font = main.font_bold
-		l.font_size = 40
+		l.font_size = 52
 		l.pixel_size = 0.0048
-		l.line_spacing = -8.0
+		l.line_spacing = -10.0
 		l.modulate = Color(0.28, 0.15, 0.05)
 		l.outline_size = 0
-		l.position = Vector3(-0.6, 2.55, WAND_Z - 0.09)
+		l.position = Vector3(-0.6, 2.62, WAND_Z - 0.09)
 		l.rotation.y = PI
 		wand.add_child(l)
 	(wand.get_node("Schild") as Label3D).text = "%s\n%s" % [str(main.BUILDINGS[st].name).to_upper(), "★".repeat(lv) + "☆".repeat(5 - lv)]
@@ -150,7 +156,8 @@ func _stand() -> Dictionary:
 func _process(delta: float) -> void:
 	if main == null or not main.in_game:
 		return
-	if kam_start > 0:
+	if kam_an:
+		kam_t += delta
 		_kam_tick()
 	warm += delta
 	acc -= delta
@@ -300,7 +307,7 @@ func herein(teile: Array, key: String, text := "", vorn := Vector3.ZERO) -> void
 	if ich:
 		_blick(key, mitte, groesse, main._flat(vorn).normalized(), text != "")
 	for i in da.size():
-		_fallen(da[i], (0.3 if kam_start > 0 else 0.05) + minf(i * 0.12, 0.6), text if i == 0 else "", box if i == 0 else AABB())
+		_fallen(da[i], (0.3 if kam_an else 0.05) + minf(i * 0.12, 0.6), text if i == 0 else "", box if i == 0 else AABB())
 
 
 func _welt_box(teile: Array) -> AABB:
@@ -425,13 +432,13 @@ func _emitter(funke: bool) -> CPUParticles3D:
 # ================================================================ Kamera-Blick
 
 func schaut_gerade() -> bool:
-	return kam_start > 0
+	return kam_an
 
 
 func _blick(key: String, ziel: Vector3, groesse: float, vorn: Vector3, gross: bool) -> void:
 	var lp = main.local_player
 	var jetzt := Time.get_ticks_msec()
-	if kam_start > 0 or lp == null or lp.cam == null or not lp.cam.current:
+	if kam_an or lp == null or lp.cam == null or not lp.cam.current:
 		return  # Amboss, Kleiderschrank, Zuschauen ...: eigene Kamera nicht stören
 	if not gross and jetzt - int(geschaut.get(key, -RUHE_MS)) < RUHE_MS:
 		return
@@ -446,7 +453,8 @@ func _blick(key: String, ziel: Vector3, groesse: float, vorn: Vector3, gross: bo
 	kam_zu = Transform3D(Basis(), ort).looking_at(ziel, Vector3.UP)
 	var frei: bool = main.get_viewport().world_3d.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(kam_von.origin, ort, 1)).is_empty()
 	kam_schnitt = not frei or kam_von.origin.distance_to(ort) > 16.0
-	kam_start = jetzt
+	kam_an = true
+	kam_t = 0.0
 	lp.cam.visible = false  # Axt und Hände hängen an der Kamera des Spielers
 	if main.upgf:
 		main.upgf.pause(true)
@@ -470,7 +478,7 @@ func _kam_platz(ziel: Vector3, groesse: float, vorn: Vector3) -> Vector3:
 
 func _kam_tick() -> void:
 	var lp = main.local_player
-	var t := (Time.get_ticks_msec() - kam_start) / 1000.0
+	var t := kam_t
 	if t >= ENDE or lp == null or not is_instance_valid(lp) or lp.cam == null:
 		blick_ende()
 		return
@@ -488,9 +496,9 @@ func _kam_tick() -> void:
 
 
 func blick_ende() -> void:
-	if kam_start == 0:
+	if not kam_an:
 		return
-	kam_start = 0
+	kam_an = false
 	var lp = main.local_player
 	if lp and is_instance_valid(lp) and lp.cam:
 		lp.cam.visible = true
@@ -501,7 +509,7 @@ func blick_ende() -> void:
 
 ## Überspringen: jede Taste, jeder Klick. Laufen geht direkt weiter, alles andere löst nicht noch etwas aus.
 func _input(event: InputEvent) -> void:
-	if kam_start == 0 or not event.is_pressed() or event.is_echo() or not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventScreenTouch):
+	if not kam_an or not event.is_pressed() or event.is_echo() or not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventScreenTouch):
 		return
 	blick_ende()
 	for a in ["move_forward", "move_back", "move_left", "move_right", "jump", "sprint"]:
@@ -543,21 +551,28 @@ func selbsttest() -> Array:
 	return f
 
 
+## Alles voll ausgebaut (Kontrollbilder und --u109check --ausbauvoll: steckt dann etwas ineinander?)
+func voll() -> void:
+	main.prog.st_lvl = {}
+	for st in main.stationen.KAT_ST:
+		main.prog.st_lvl[st] = 5
+	main.unlocked_zone = maxi(main.unlocked_zone, 4)
+	main.mill_level = 14
+	main.bag_level = 26
+	main.magnet_level = 10
+	main.hain_open = true
+	main.prog.papagei = 6
+	for k in main.TALENTS:
+		main.talents[k] = int(main.TALENTS[k].max)
+	main.welt6.hacke.daten()["upg"] = {"spitze": 3, "nase": 1, "funke": 2, "spuerer": 4}
+	main.stationen.auffrischen()
+	abgleich(false)
+
+
 ## Kontrollbilder (--ausbaubild): jede Station voll ausgebaut, dann eine ganze Show als Bildfolge
 func posen() -> void:
 	main.shot_posen.append(["stand", func():
-		main.prog.st_lvl = {}
-		for st in main.stationen.KAT_ST:
-			main.prog.st_lvl[st] = 5
-		main.unlocked_zone = 16
-		main.mill_level = 14
-		main.bag_level = 26
-		main.magnet_level = 7
-		main.prog.papagei = 4
-		main.talents = {"axt": 8, "krit": 3, "gold": 1, "start": 4, "helfer": 2, "rucksack": 5, "magnet": 2, "zone": 5, "offline": 1}
-		main.welt6.hacke.daten()["upg"] = {"spitze": 3, "nase": 1, "funke": 2, "spuerer": 4}
-		main.stationen.auffrischen()
-		abgleich(false)
+		voll()
 		await main.get_tree().create_timer(1.0).timeout])
 	for st in main.stationen.KAT_ST:
 		main.shot_posen.append(["st_" + st, func():
@@ -577,12 +592,19 @@ func posen() -> void:
 		await main.get_tree().create_timer(1.0).timeout
 		bestellen("st_muehle")
 		main.stationen.ausbau_fx("muehle", 4)
-		var t0 := Time.get_ticks_msec()
+		Engine.time_scale = 0.1  # Zeitlupe, damit auch ein langsamer Rechner jeden Moment erwischt
+		var t := 0.0
+		var ende := -1.0
 		var i := 0
-		while Time.get_ticks_msec() - t0 < 2600:
+		while t < 2.4:
 			await RenderingServer.frame_post_draw
-			main.get_viewport().get_texture().get_image().save_png("user://snap_serie_%02d_%d.png" % [i, Time.get_ticks_msec() - t0])
+			t += main.get_process_delta_time()
+			if ende < 0.0 and not schaut_gerade():
+				ende = t
+			main.get_viewport().get_texture().get_image().save_png("user://snap_serie_%02d_%d.png" % [i, int(t * 1000.0)])
 			i += 1
-			if not schaut_gerade() and not has_meta("t_ende"):
-				set_meta("t_ende", Time.get_ticks_msec() - t0)
-		print("AUSBAUPOSE Kamera-Blick ", get_meta("t_ende", -1), " ms")])
+		Engine.time_scale = 1.0
+		print("AUSBAUPOSE Kamera-Blick %.2f s" % ende)])
+	main.shot_posen.append(["hain", func():
+		var tor := main.get_node("HainTor") as Node3D
+		main._pose(tor.global_transform * Vector3(1.0, 0.3, -7.0), tor.global_position, -0.02)])

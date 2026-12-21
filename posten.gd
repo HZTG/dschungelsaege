@@ -336,7 +336,7 @@ func eintrag() -> Dictionary:
 		"effekt": was[mini(s + 1, MAX_STUFE)], "vorher": NAMEN[s], "nachher": NAMEN[mini(s + 1, MAX_STUFE)], "farbe": Color(0.95, 0.7, 0.35),
 		"lock": "MAX" if s >= MAX_STUFE else "", "kann": kann, "preis": "%d Holz + %s" % [h, main.fmt(p)], "knopf": "AUSBAUEN",
 		"kosten": [[main.icon_tex("st_holzlager"), "%d Holz" % h, main.wood_store >= h], [main.upgf.MUENZE, main.fmt(p), main.money >= p]],
-		"fehlt": "" if kann else ("fehlt Holz im Lager" if main.wood_store < h else "fehlen %s" % main.fmt(p - main.money)),
+		"fehlt": "" if kann else ("Es fehlen %d Holz im Lager" % (h - main.wood_store) if main.wood_store < h else "Es fehlen %s Geld" % main.fmt(p - main.money)),
 		"kaufen": func(): req_ausbau.rpc_id(1, z)}
 
 

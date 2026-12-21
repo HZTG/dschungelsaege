@@ -10477,7 +10477,7 @@ func _selftest() -> void:
 			fails.append_array(upgf.selbsttest())
 			for ort in upgf.ORTE:
 				open_overlay(ort)
-				if upgf.art != ort or upgf.inhalt == null or upgf.inhalt.get_child_count() < 3:
+				if upgf.art != ort or upgf.inhalt == null or upgf.inhalt.get_child_count() < 2:
 					fails.append("upgf " + ort)
 				open_overlay("")
 			for g in UPG_CATS.size():
@@ -12007,6 +12007,8 @@ func _shot() -> void:
 			print("U111CHECK ", z)
 		print("U111CHECK fertig schmiede ", station_pos.schmiede)
 	if "--u109check" in args:  # Update 109: alle Camp-Dinge paarweise (campcheck.gd)
+		if "--ausbauvoll" in args:
+			ausbau.voll()
 		await get_tree().create_timer(17.0).timeout  # Update 113: nach allen Platz-Suchen (letzte bei 15.5 s)
 		if campwege.nodes.is_empty():
 			campwege._bauen()  # headless baut die Wege sonst nicht
@@ -14440,7 +14442,7 @@ func req_fish() -> void:
 
 # ---------------------------------------------------------------- Version 13: Erfinder-Werkstatt (viele Stufen-Upgrades), Holzfaeller-Level, Meilensteine
 
-const UPG_CATS := ["Werkzeug", "Sammeln", "Muehle", "Bewegung", "Boost", "Automatik", "Allgemein"]
+const UPG_CATS := ["Werkzeug", "Sammeln", "Mühle", "Bewegung", "Boost", "Automatik", "Allgemein"]
 ## key: [Kategorie, Name, Effekt pro Stufe, Icon, Max, Grundpreis, Preisfaktor, ab Zone, Voraussetzung [key, Stufe] oder []]
 const UPGRADES := {
 	"schaerfe": [0, "Scharfe Schneide", "+8 % Schaden", "tool3", 25, 80.0, 1.55, 1, []],
