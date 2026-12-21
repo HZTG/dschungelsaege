@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 116  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 117  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -1634,6 +1634,12 @@ func zone_price(z: int) -> float:
 	return 8000.0 * pow(10.0, zq(z) - 2.0) * pow(0.9, tal("zone"))  # v29 + Update 35 (Adrian: "zu leicht in neue Zonen"): jede Zone ~2,5x mehr Staemme als die davor
 
 
+## Update 117: Zonen mit Wächter kosten kein Geld mehr. Der gefallene Wächter (und das Level) öffnet die Hecke.
+## zone_price bleibt als Maß für andere Preise (Stationen, Runen, Transport ...).
+func zone_kosten(z: int) -> float:
+	return 0.0 if waechter and z >= waechter.AB_ZONE else zone_price(z)
+
+
 func zone_hp(z: int) -> float:
 	return 120.0 if z <= 1 else 90.0 * pow(3.0, zq(z) - 1.0)  # v15 dreimal zaeher, v17 Zone 1 noch etwas zaeher
 
@@ -2341,6 +2347,8 @@ func _special_size(type: String) -> Vector2:
 			return Vector2(1.4, 14.0)
 		"nebelriese":
 			return Vector2(3.4, 28.0)
+		"knoten":
+			return Vector2(0.7, 3.2)
 	return Vector2(5.0, 55.0)
 
 
@@ -2375,6 +2383,10 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		bark = Color(0.55, 0.6, 0.95)
 		leaf = Color(0.5, 0.8, 1.0)
 		name = "NEBELHOLZ"
+	elif type == "knoten":  # Update 117: Wurzel-Knoten halten den Schild des Wächters
+		bark = Color(0.35, 0.55, 0.3)
+		leaf = Color(0.5, 1.0, 0.6)
+		name = "WURZEL-KNOTEN"
 	elif type == "nebelriese":  # Update 116
 		bark = Color(0.38, 0.42, 0.78)
 		leaf = Color(0.45, 0.72, 1.0)
@@ -2392,7 +2404,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		ent_parts = _ent_parts(pivot)
 	else:
 		# v17: echte Modelle aus art/spezial.py mit eigener Rinden-Textur je Art
-		var key: String = {"gold": "Gold", "boss": "Boss", "juwel": "Juwel", "waechter": "Boss", "nebel": "Juwel", "nebelriese": "Boss"}.get(type, "Mega")
+		var key: String = {"gold": "Gold", "boss": "Boss", "juwel": "Juwel", "waechter": "Boss", "nebel": "Juwel", "nebelriese": "Boss", "knoten": "Juwel"}.get(type, "Mega")
 		var tex: String = {"gold": "res://textures/rinde_gold.png", "juwel": "res://textures/kristall.png", "nebel": "res://textures/kristall.png", "nebelriese": "res://textures/kristall.png"}.get(type, "res://textures/rinde_boss.png")
 		var tm := _tree_mat(tex, 0.45)
 		tm.albedo_color = bark
@@ -2425,7 +2437,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		pivot.add_child(glanz)
 		if type != "boss":
 			var gl := OmniLight3D.new()
-			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0), "nebel": Color(0.5, 0.7, 1.0), "nebelriese": Color(0.45, 0.65, 1.0), "waechter": Color(0.4, 1.0, 0.8)}.get(type, Color(0.7, 0.4, 1.0))
+			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0), "nebel": Color(0.5, 0.7, 1.0), "nebelriese": Color(0.45, 0.65, 1.0), "knoten": Color(0.45, 1.0, 0.55), "waechter": Color(0.4, 1.0, 0.8)}.get(type, Color(0.7, 0.4, 1.0))
 			gl.light_energy = 2.0
 			gl.omni_range = h * 0.6
 			gl.position = Vector3(0, h * 0.9, 0)
@@ -2589,7 +2601,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 		return
 	last_hit[sender] = now
 	s.last = now
-	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * waechter.lauf_mult(sender, crit)
+	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * waechter.lauf_mult(sender, crit) * waechter.schild_mult(s.type)
 	if handwerk:
 		dmg *= handwerk.riese_mult(id, str(s.type), sender, now)  # Update 113: Riesenbäume allein langsam, zu zweit 3x
 	s.hp = maxf(0.0, s.hp - dmg)
@@ -2668,6 +2680,8 @@ func req_chop_special(id: int, crit: bool) -> void:
 			waechter.on_nebel(s, who)
 		"nebelriese":
 			waechter.on_riese(s, who)  # Update 116
+		"knoten":
+			waechter.on_knoten(s, who, sender)  # Update 117
 		"juwel":
 			for k in 10:
 				_server_spawn_drop(_around(s.pos, s.r + 2.0), "holz", zone_value(z) * 10.0, z)
@@ -2744,7 +2758,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 		var roll := randf()
 		boss = 4 if roll < 0.08 else (3 if is_night() and roll < 0.45 else randi() % 3)
 	var n := players_node.get_child_count()
-	var mx := zone_hp(z) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0))) * (1.0 + (0.5 if type == "boss" else 0.3) * (n - 1)) * 0.3  # Update 115: Axt-Schaden ist jetzt ~1/12 Baum statt ~1/3, sonst dauern Bosse 4x so lang
+	var mx := zone_hp(z) * SIZE_HP[2] * (5.0 if type == "gold" else (14.0 if type == "juwel" else (60.0 if type == "ent" else 150.0))) * (1.0 + (0.5 if type == "boss" else 0.3) * (n - 1)) * 0.15  # Update 115/117: ein Schlag ist jetzt ~1/24 Baum (vorher ~1/3), sonst dauern Bosse ewig
 	var cleared := PackedInt32Array()  # Baeume am Platz verschwinden
 	var c := Vector2i(floori(pos.x / CHUNK), floori(pos.z / CHUNK))
 	for dx in [-1, 0, 1]:
@@ -4894,7 +4908,7 @@ Auftrag geschafft = Extra-Bonus + goldene Frucht!" % [int(ship.want), ZONES[int(
 		"weg":
 			if unlocked_zone < MAX_ZONE:
 				var nz := unlocked_zone + 1
-				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s, %s Geld pro Stamm (jetzt %s). Dickere Bäume!" % [ZONES[nz].wood, fmt(zone_value(nz)), fmt(zone_value(unlocked_zone))], zone_price(nz), "zone")
+				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s, %s Geld pro Stamm (jetzt %s). Dickere Bäume!" % [ZONES[nz].wood, fmt(zone_value(nz)), fmt(zone_value(unlocked_zone))], zone_kosten(nz), "zone")
 		"hain":
 			if unlocked_zone < 4:
 				_lbl(overlay_body, 17).text = "Den Ewigen Hain kann man ab Zone 4 freischalten."
@@ -5087,9 +5101,13 @@ func _update_hud() -> void:
 func _update_goal() -> void:
 	if unlocked_zone < MAX_ZONE:
 		var nz := unlocked_zone + 1
-		var price := zone_price(nz)
-		goal_label.text = "ZIEL: Zone %d freischlagen (%s)   %s / %s" % [nz, ZONES[nz].name, fmt(money), fmt(price)]
-		goal_bar.value = clampf(money / price, 0.0, 1.0) * 100.0
+		var price := zone_kosten(nz)
+		if price <= 0.0:  # Update 117: Wächter-Zonen
+			goal_label.text = ("ZIEL: Den WÄCHTER vor Zone %d fällen (Kompass: Wächter)" % nz) if waechter.blockiert(nz) else ("ZIEL: Zone %d ab Holzfäller-Level %d" % [nz, lvl_fuer_zone(nz)] if lvl_fehlt(nz) > 0 else "ZIEL: Die Hecke zu Zone %d ist frei, hin und [E]!" % nz)
+			goal_bar.value = 100.0 if not waechter.blockiert(nz) else 0.0
+		else:
+			goal_label.text = "ZIEL: Zone %d freischlagen (%s)   %s / %s" % [nz, ZONES[nz].name, fmt(money), fmt(price)]
+			goal_bar.value = clampf(money / price, 0.0, 1.0) * 100.0
 	else:
 		var m: Dictionary = specials.get(0, {})
 		var md := 0 if local_player == null else int(_flat(local_player.global_position).distance_to(_flat(mega_pos())))
@@ -5109,8 +5127,8 @@ func _update_goal() -> void:
 		tip = "Tipp: Grösserer Rucksack im Rucksack-Laden!"
 	elif not ship.is_empty():
 		tip = "Das Luftschiff kauft %s zum dreifachen Preis! Bring es zum Landeplatz." % ZONES[int(ship.zone)].wood
-	elif unlocked_zone < MAX_ZONE and money >= zone_price(unlocked_zone + 1):
-		tip = "Genug Geld! Geh zur Mauer und schlag den Weg frei ([E])."
+	elif unlocked_zone < MAX_ZONE and money >= zone_kosten(unlocked_zone + 1) and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1):
+		tip = "Der Weg ist frei! Geh zur Hecke und schlag sie auf ([E])."
 	elif unlocked_zone >= FAB_ZONE and not fab_open and money >= FAB_PRICE:
 		tip = "Tipp: Kauf das Fabrik-Gelände! Der Weg nach Osten führt hin."
 	elif wood_store == 0 and pieces.is_empty() and unlocked_zone >= 2:
@@ -5273,6 +5291,10 @@ func _update_goal() -> void:
 			"Tipp: F1 zeigt alle Tasten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
 			"Tipp: Ab Zone 3 bewacht ein WAECHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
 			"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten.",
+			"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
+			"Tipp: Der Wächter zieht ab und zu einen Wurzel-Schild hoch. Zerschlagt die leuchtenden Knoten, dann trifft der Stamm wieder voll.",
+			"Tipp: Teilt euch beim Wächter auf. Wurzelhacker gehen an die Knoten, Fäller bleiben am Stamm.",
+			"Tipp: Unten auf dem Brett vom Wochen-Wettbewerb stehen 3 Team-Ziele. Jedes geschaffte Ziel gibt allen eine Axt-Truhe.",
 			"Tipp: Im Nebeltal stehen nach jeder Stufe 3 leuchtende Karten in der Mitte. Eine nehmen, sie hilft bis zum Ende des Laufs.",
 			"Tipp: Auf Stufe 5 im Nebeltal wartet der Nebel-Riese. Fällt ihn zusammen, dann öffnet sich die Truhe mit seltenen Äxten.",
 			"Tipp: Bäckerin Berta im Camp verkauft frisches Brot: +6 % Schaden. Einfach zum Stand gehen und [E] drücken.",
@@ -5562,9 +5584,11 @@ func _interact_prompt() -> String:
 				return "Zone %d braucht Holzfäller-Level %d (ihr seid Level %d). Fällt weiter Bäume!" % [wz, lvl_fuer_zone(wz), int(prog.get("lvl", 0)) + 1]
 			if waechter.blockiert(wz):
 				return "Erst den WÄCHTER-BAUM fällen (Kompass: Wächter), dann geht die Hecke auf"
-			if money < zone_price(wz):
-				return "Hecke zu Zone %d: es fehlen noch %s   [E] Infos" % [wz, fmt(zone_price(wz) - money)]
-			return "[E] Hecke aufschlagen: Zone %d für %s" % [wz, fmt(zone_price(wz))]
+			if zone_kosten(wz) <= 0.0:
+				return "[E] Hecke aufschlagen: Zone %d (der Wächter ist gefallen)" % wz
+			if money < zone_kosten(wz):
+				return "Hecke zu Zone %d: es fehlen noch %s   [E] Infos" % [wz, fmt(zone_kosten(wz) - money)]
+			return "[E] Hecke aufschlagen: Zone %d für %s" % [wz, fmt(zone_kosten(wz))]
 		"hain":
 			return "[E] Ewiger Hain"
 		"beet":
@@ -5726,7 +5750,7 @@ func _interact() -> void:
 			if unlocked_zone >= 2:
 				req_spin.rpc_id(1)
 		"weg":  # Update 89 (Adrian: Knopf an der Hecke geht nicht): direkt an der Hecke freischlagen, kein Fenster
-			if unlocked_zone < MAX_ZONE and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1) and money >= zone_price(unlocked_zone + 1):
+			if unlocked_zone < MAX_ZONE and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1) and money >= zone_kosten(unlocked_zone + 1):
 				req_buy.rpc_id(1, "zone")
 				for i in 4:
 					chips(local_player.global_position + Vector3(0, 1.5, 0), ZONES[unlocked_zone + 1].leaf, 10)
@@ -6967,7 +6991,7 @@ func req_buy(kind: String) -> void:
 			if waechter.blockiert(unlocked_zone + 1):  # Update 72
 				_tell(sender, "Erst den WAECHTER-BAUM am Weg nach Norden fällen! (Kompass: Wächter)")
 				return
-			price = zone_price(unlocked_zone + 1)
+			price = zone_kosten(unlocked_zone + 1)
 			what = "den Weg in Zone %d (%s)" % [unlocked_zone + 1, ZONES[unlocked_zone + 1].name]
 		"magnet":
 			if magnet_level >= mini(10, up_cap()):
@@ -10989,6 +11013,9 @@ func _selftest() -> void:
 		if wid72 < 0 or not waechter.blockiert(wz72 + 1):
 			w6f.append("waechter-da")
 		else:
+			var sch117: String = waechter.selbsttest_schild()  # Update 117: Wurzel-Schild, Zone ohne Geld
+			if sch117 != "":
+				w6f.append("schild " + sch117)
 			waechter.on_fell(specials[wid72], "Test")
 			fell_special.rpc(wid72, Vector3.FORWARD)
 			if waechter.blockiert(wz72 + 1):
@@ -22154,7 +22181,7 @@ func _add_ore(p: Vector3, kind: String, cave: int, rot: float) -> void:
 
 
 func ore_max(id: int) -> float:
-	return zone_hp(int(ETAGEN[ore_cave[id]].zone)) * (4.0 if ore_kind[id] == "kristall" else 2.5) * 0.3  # Update 115: wie Bosse
+	return zone_hp(int(ETAGEN[ore_cave[id]].zone)) * (4.0 if ore_kind[id] == "kristall" else 2.5) * 0.15  # Update 115/117: wie Bosse
 
 
 func ore_info(id: int) -> Dictionary:

@@ -227,10 +227,10 @@ func _optionen() -> Array:
 		if main.lvl_fehlt(nz) > 0:
 			pass  # Update 115: erst das Level
 		elif main.waechter.blockiert(nz):
-			if waechter_id < 0 and main.money >= main.zone_price(nz) * 0.5:
+			if waechter_id < 0:  # Update 117: Wächter-Zonen kosten kein Geld, gleich hin
 				waechter_id = main.waechter._waechter_id()
 		else:
-			o.append([main.zone_price(nz), func(): main.req_buy("zone")])
+			o.append([main.zone_kosten(nz), func(): main.req_buy("zone")])
 	for k in main.UPGRADES:
 		if main.upg_lock(k) == "":
 			o.append([main.upg_price(k), func(): main.req_upg(k)])
@@ -254,7 +254,11 @@ func _waechter(delta: float) -> void:
 		waechter_id = -1
 		zustand = "suchen"
 		return
-	var s: Dictionary = main.specials[waechter_id]
+	var ziel_id := waechter_id
+	var kn: Array = main.waechter.knoten_ids()  # Update 117: erst die Wurzel-Knoten, dann der Stamm
+	if not kn.is_empty():
+		ziel_id = int(kn[0])
+	var s: Dictionary = main.specials[ziel_id]
 	var stand: Vector3 = main._flat(s.pos) + Vector3(float(s.r) + 1.5, 0, 0)
 	if letzter_ort.distance_to(stand) > 3.0:
 		warte = letzter_ort.distance_to(stand) / _tempo()
@@ -266,7 +270,7 @@ func _waechter(delta: float) -> void:
 		return
 	schlag_t = main.tool_cd()
 	main.last_hit[1] = 0
-	main.req_chop_special(waechter_id, randf() < KRIT)
+	main.req_chop_special(ziel_id, randf() < KRIT)
 
 
 func _bericht() -> void:

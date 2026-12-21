@@ -20,6 +20,16 @@ const AUFGABEN := [
 	{"k": "hoch", "name": "Höchster Baum", "text": "Wer fällt den höchsten Baum?", "einheit": "m", "max": true},
 ]
 const WOCHE_S := 604800.0
+## Update 117: Team-Ziele der Woche (alle zusammen, kein Wettkampf). Jede Woche 3 aus dieser Liste, unten auf dem Brett.
+## Daten: main.prog.wett.team {woche, ziele [{k, n, ziel, have, done}], alle}
+const TEAM_POOL := [
+	{"k": "baeume", "n": "Bäume fällen", "ziel": 600},
+	{"k": "holz", "n": "Stämme abliefern", "ziel": 800},
+	{"k": "spezial", "n": "Besondere Bäume fällen", "ziel": 8},
+	{"k": "axt", "n": "Äxte finden", "ziel": 15},
+	{"k": "nebeltal", "n": "Nebeltal-Läufe schaffen", "ziel": 2},
+	{"k": "waechter", "n": "Wächter fällen", "ziel": 1},
+]
 const PREIS := [0.03, 0.02, 0.01]   # Preisgeld fürs Team: Anteil vom nächsten Zonen-Preis
 const FARBE := [Color(1.0, 0.78, 0.2), Color(0.82, 0.84, 0.88), Color(0.8, 0.5, 0.25)]
 const PLATZ := AABB(Vector3(-5.4, 0.1, -2.6), Vector3(11.2, 3.6, 3.6))
@@ -71,6 +81,7 @@ func wd() -> Dictionary:
 func stat(id: int, key: String, add: float) -> void:
 	if not multiplayer.is_server() or main.prog.is_empty():
 		return
+	team_add(key, add)
 	var a := aufgabe(int(wd().woche))
 	if a.k == key and not a.max:
 		_wert(id, add, false)
@@ -106,6 +117,71 @@ func _wert(id: int, v: float, ist_max: bool) -> void:
 	if best > 0.0 and neu > best and not w.gemeldet.has(nm):
 		w.gemeldet[nm] = true
 		main._tell(id, "Wochen-Wettbewerb: NEUE BESTMARKE! %s: %s (vorher %s)" % [aufgabe(int(w.woche)).name, _zahl(neu), _zahl(best)])
+
+
+func _team_moeglich(k: String) -> bool:
+	match k:
+		"nebeltal":
+			return main.waechter != null and main.waechter.anzahl() >= main.waechter.EXP_NOETIG
+		"waechter":
+			return main.waechter != null and main.unlocked_zone + 1 <= main.MAX_ZONE and main.unlocked_zone + 1 >= main.waechter.AB_ZONE
+	return true
+
+
+## Team-Ziele dieser Woche (Host legt sie beim ersten Blick neu an)
+func team() -> Dictionary:
+	var w := wd()
+	var t: Dictionary = w.get("team", {})
+	if int(t.get("woche", -1)) != woche() and multiplayer.is_server():
+		var pool: Array = TEAM_POOL.filter(func(e): return _team_moeglich(str(e.k)))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = woche() * 7919
+		var ziele := []
+		while ziele.size() < 3 and not pool.is_empty():
+			var e: Dictionary = pool.pop_at(rng.randi() % pool.size())
+			ziele.append({"k": e.k, "n": e.n, "ziel": int(e.ziel), "have": 0.0, "done": false})
+		t = {"woche": woche(), "ziele": ziele, "alle": false}
+		w["team"] = t
+		dirty = true
+	return t
+
+
+## Host: Fortschritt für ein Team-Ziel. Fertig = jeder bekommt eine Axt-Truhe und eine Goldene Frucht.
+func team_add(k: String, add: float) -> void:
+	if not multiplayer.is_server() or main.prog.is_empty():
+		return
+	var t := team()
+	for z in t.get("ziele", []):
+		if str(z.k) != k or bool(z.done):
+			continue
+		z.have = minf(float(z.ziel), float(z.have) + add)
+		dirty = true
+		if float(z.have) >= float(z.ziel):
+			z.done = true
+			_team_lohn(2)
+			main._send_team(0, "WOCHEN-ZIEL GESCHAFFT: %s! Jeder bekommt eine Axt-Truhe und eine Goldene Frucht." % z.n)
+	if not bool(t.get("alle", false)) and not t.get("ziele", []).is_empty() and t.ziele.all(func(z): return bool(z.done)):
+		t.alle = true
+		_team_lohn(3)
+		main._send_team(0, "ALLE 3 WOCHEN-ZIELE GESCHAFFT! Jeder bekommt eine epische Axt. Nächsten Montag gibt es neue Ziele.")
+
+
+func _team_lohn(s_min: int) -> void:
+	for p in main.players_node.get_children():
+		var pid := int(str(p.name)) if str(p.name).is_valid_int() else 1
+		main.beute.truhe(pid, p.global_position, s_min)
+		main._give(pid, "gold", 1)
+
+
+func _team_text() -> String:
+	var t: Dictionary = main.prog.get("wett", {}).get("team", {})
+	if t.is_empty():
+		return ""
+	var out := "\nTEAM-ZIELE (alle zusammen):\n"
+	for z in t.get("ziele", []):
+		var teil := int(10.0 * float(z.have) / maxf(1.0, float(z.ziel)))
+		out += "%s %s  [%s%s] %d/%d\n" % ["OK" if bool(z.done) else "--", z.n, "#".repeat(teil), "-".repeat(10 - teil), int(z.have), int(z.ziel)]
+	return out
 
 
 func _zahl(v: float) -> String:
@@ -253,6 +329,7 @@ func _process(delta: float) -> void:
 			host_acc = 0.0
 			if int(wd().woche) != woche():
 				abschluss()
+			team()  # Update 117: neue Team-Ziele am Montag
 		if dirty:
 			sync_t -= delta
 			if sync_t <= 0.0:
@@ -301,6 +378,7 @@ func _anzeige() -> void:
 	var best := float(w.get("best", {}).get(a.k, {}).get(ich, 0.0))
 	if best > 0.0:
 		t += "Deine Bestmarke: %s" % _zahl(best)
+	t += _team_text()
 	tafel.text = t
 	var sg: Array = w.get("sieger", [])
 	var letzte: Array = sg[-1][2] if not sg.is_empty() else []
@@ -423,6 +501,22 @@ func selbsttest() -> Array:
 	if float(wd().werte.get(nm, 0.0)) != 70.0:
 		f.append("wett max %s" % [wd().werte])
 	test_plus = 0
+	# Update 117: Team-Ziele der Woche
+	main.prog.erase("wett")
+	var tz: Array = team().get("ziele", [])
+	if tz.size() != 3:
+		f.append("team ziele %s" % [tz])
+	else:
+		var a0: int = main.beute.aexte_von(nm).size()
+		var g0 := int(main.inv.get(1, {}).get("gold", 0))
+		for z in tz:
+			team_add(str(z.k), float(z.ziel))
+		if not team().get("alle", false) or int(main.inv.get(1, {}).get("gold", 0)) < g0 + 4:
+			f.append("team fertig %s" % [team()])
+		if main.beute.aexte_von(nm).size() <= a0 and a0 < main.beute.MAX_AEXTE:
+			f.append("team axt")
+		if not "TEAM-ZIELE" in _team_text():
+			f.append("team tafel")
 	main.money = geld
 	if alt == null:
 		main.prog.erase("wett")

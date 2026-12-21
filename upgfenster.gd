@@ -551,10 +551,13 @@ func _zone() -> Dictionary:
 	if z >= main.MAX_ZONE:
 		return {"id": "zone", "icon": "tool0", "name": "Alle Zonen offen", "stufe": z, "max": main.MAX_ZONE, "effekt": "", "lock": "MAX"}
 	var nz := z + 1
-	var p: float = main.zone_price(nz)
+	var p: float = main.zone_kosten(nz)
+	var lk := ("Ab Holzfäller-Level %d" % main.lvl_fuer_zone(nz)) if main.lvl_fehlt(nz) > 0 else ""
+	if lk == "" and main.waechter.blockiert(nz):
+		lk = "Erst den Wächter fällen"
 	return {"id": "zone", "icon": "tool0", "name": "Zone %d: %s" % [nz, main.ZONES[nz].name], "stufe": z, "max": main.MAX_ZONE,
 		"effekt": "Neue Holzart %s, dickere Bäume. Holz pro Stamm" % main.ZONES[nz].wood, "vorher": main.fmt(main.zone_value(z)), "nachher": main.fmt(main.zone_value(nz)),
-		"lock": ("Ab Holzfäller-Level %d" % main.lvl_fuer_zone(nz)) if main.lvl_fehlt(nz) > 0 else "", "kann": main.money >= p, "preis": main.fmt(p), "fehlt": _fehlt(p), "teuer": p > 1000.0 and p >= main.money * 0.5,
+		"lock": lk, "kann": main.money >= p, "preis": main.fmt(p), "fehlt": _fehlt(p), "teuer": p > 1000.0 and p >= main.money * 0.5,
 		"kaufen": func(): main.req_buy.rpc_id(1, "zone")}
 
 

@@ -299,11 +299,13 @@ func _quests() -> void:
 			liste.append(["st_schreinerei", "%s wartet!" % m.KUNDEN[kf.k].n, "Gib das Möbel an der Schreinerei ab", -1.0, kf.n.global_position, m.KUNDEN[kf.k].n, true])
 	if m.unlocked_zone < m.MAX_ZONE:
 		var nz: int = m.unlocked_zone + 1
-		var price: float = m.zone_price(nz)
+		var price: float = m.zone_kosten(nz)
 		var lf: int = m.lvl_fehlt(nz)
 		if lf > 0:  # Update 115: erst das Holzfäller-Level
 			var lv: int = int(m.prog.get("lvl", 0))
 			liste.append(["t_zone", "Zone %d ab Level %d" % [nz, m.lvl_fuer_zone(nz)], "Holzfäller-Level %d: Bäume fällen gibt Erfahrung" % (lv + 1), clampf(float(m.prog.get("xp", 0.0)) / m.xp_need(lv), 0.0, 1.0), Vector3.INF, "", false])
+		elif m.waechter.blockiert(nz):  # Update 117: der Wächter öffnet die Zone, kein Geld
+			liste.append(["t_zone", "Wächter vor Zone %d fällen" % nz, "Er hält Wurzel-Knoten als Schild: erst die Knoten, dann den Stamm", -1.0, m.waechter.waechter_pos(nz), "Wächter", true])
 		elif m.money >= price:
 			liste.append(["t_zone", "Zone %d freischlagen!" % nz, "Genug Geld! Geh zur Hecke und drück [E]", 1.0, _mauer(pp), "Hecke", true])
 		else:

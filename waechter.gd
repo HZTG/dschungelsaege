@@ -155,6 +155,7 @@ func _host_tick(delta: float) -> void:
 		if nz <= main.MAX_ZONE and blockiert(nz) and _waechter_id() < 0:
 			main._spawn_random_special("waechter", waechter_pos(nz))
 	_angriff(delta)
+	_schild(delta)
 	if exp_ende > 0.0 and _now() >= exp_ende:
 		_exp_schluss(false)
 
@@ -213,9 +214,19 @@ func on_fell(s: Dictionary, who: String) -> void:
 		main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "harz", 0)
 	main._server_spawn_drop(main._around(s.pos, float(s.r) + 2.0), "juwel", 0)
 	main.book_add("waechter")
-	var txt := "Der WAECHTER von Zone %d ist gefallen! Letzter Schlag: %s. +%s Geld, der Weg ist frei!" % [nz, who, main.fmt(g)]
+	for kid in knoten_ids():  # Update 117: übrige Wurzel-Knoten verschwinden mit ihm
+		main.fell_special.rpc(kid, Vector3.FORWARD)
+	if schild_an:
+		schild_fx.rpc(false)
+	if main.bauwerk and main.bauwerk.wett:
+		main.bauwerk.wett.team_add("waechter", 1.0)
+	var txt := "Der WAECHTER von Zone %d ist gefallen! Letzter Schlag: %s. +%s Geld!" % [nz, who, main.fmt(g)]
 	if anzahl() == EXP_NOETIG:
 		txt += "  Das EXPEDITIONS-TOR im Camp leuchtet!"
+	if main.lvl_fehlt(nz) > 0:
+		txt += "  Die Hecke geht auf, sobald ihr Holzfäller-Level %d habt." % main.lvl_fuer_zone(nz)
+	else:
+		txt += "  Die Hecke zu Zone %d ist offen, hin und [E]!" % nz
 	main._send_team(0, txt)
 
 
@@ -448,6 +459,8 @@ func _exp_schluss(geschafft: bool) -> void:
 			main._give(pid, "gold", 1 + n_karte("gold"))
 			main.beute.truhe(pid, p.global_position, s_min)  # jede Nebel-Truhe gibt jedem eine Axt (ab Selten, mit Glückspilz besser)
 		main.book_add("expedition")
+		if main.bauwerk and main.bauwerk.wett:
+			main.bauwerk.wett.team_add("nebeltal", 1.0)  # Update 117: Wochen-Ziel
 		main._send_team(0, "EXPEDITION GESCHAFFT! Die Nebel-Truhe: %s Geld, 2 Juwelen, %d Goldene Frucht und eine %s Axt für jeden!" % [main.fmt(g), 1 + n_karte("gold"), str(main.beute.SELTEN[s_min].n).to_lower() + "e"])
 	elif stufe >= 3:
 		for p in main.players_node.get_children():
@@ -616,6 +629,7 @@ func _karten_vis() -> void:
 
 func _vis() -> void:
 	_karten_vis()
+	_schild_vis()
 	if hud and hud.get_parent() == null and main.ui_root:
 		main.ui_root.add_child(hud)
 	if tor_nebel:
@@ -697,4 +711,150 @@ func selbsttest_lauf() -> String:
 		return "keine axt"
 	me.global_position = alt_pos
 	print("NEBELTAL selbsttest ok, Stufen ", STUFEN, " Äxte ", main.beute.aexte_von(main._pname(1)).size())
+	return ""
+
+
+# ---------------------------------------------------------------- Update 117: Wurzel-Schild und Rollen
+## Wer am Wächter kämpft, sieht alle ~30 s einen Wurzel-Schild: dann stehen 2-4 leuchtende Wurzel-Knoten um ihn herum.
+## Solange einer steht, macht der Stamm nur 15 % Schaden. Rollen ergeben sich von selbst: Wurzelhacker an die Knoten,
+## Fäller am Stamm. Allein geht es auch, dann eben erst Knoten, dann Stamm.
+
+const SCHILD_S := 28.0
+const SCHILD_MULT := 0.15
+var schild_acc := 0.0
+var schild_an := false
+var schild_mesh: MeshInstance3D
+
+
+func knoten_ids() -> Array:
+	var out := []
+	for id in main.specials:
+		if main.specials[id].type == "knoten":
+			out.append(id)
+	return out
+
+
+func schild_mult(typ: String) -> float:
+	return SCHILD_MULT if typ == "waechter" and not knoten_ids().is_empty() else 1.0
+
+
+func _schild(delta: float) -> void:
+	var id := _waechter_id()
+	if id < 0:
+		schild_acc = 0.0
+		return
+	var s: Dictionary = main.specials[id]
+	if float(s.hp) <= 0.0 or Time.get_ticks_msec() - int(s.get("last", 0)) > 4000 or not knoten_ids().is_empty():
+		return
+	schild_acc += delta
+	if schild_acc < SCHILD_S:
+		return
+	schild_acc = 0.0
+	schild_hoch(id)
+
+
+func schild_hoch(id: int) -> void:
+	var s: Dictionary = main.specials[id]
+	var n := 2 + mini(main.players_node.get_child_count() - 1, 2)
+	var z: int = maxi(1, int(s.zone))
+	var mx: float = main.zone_hp(z) * 0.5
+	var a0 := randf() * TAU
+	var gesetzt := 0
+	for k in 24:
+		if gesetzt >= n:
+			break
+		var a := a0 + TAU * k / 12.0
+		var p: Vector3 = main._flat(s.pos) + Vector3(cos(a), 0, sin(a)) * (float(s.r) + 4.5 + (k / 12) * 2.0)
+		if not _knoten_frei(p):
+			continue
+		var kid: int = main.next_special
+		main.next_special += 1
+		main.spawn_special.rpc(kid, "knoten", 0, p, mx, mx)
+		gesetzt += 1
+	if gesetzt == 0:
+		return
+	schild_fx.rpc(true)
+	main._send_team(0, "Der WÄCHTER zieht einen WURZEL-SCHILD hoch! Wurzelhacker an die %d Knoten, Fäller bleiben am Stamm." % gesetzt)
+
+
+## Kein Knoten in einem Baumstamm, Felsen-frei prüft lager nicht: nur Bäume und andere Knoten
+func _knoten_frei(p: Vector3) -> bool:
+	var k0 := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			for j in main.chunk_trees.get(k0 + Vector2i(dx, dz), PackedInt32Array()):
+				if main.t_state[j] == 0 and main._flat(main.tree_pos(j)).distance_to(p) < main.tree_r(j) + 1.2:
+					return false
+	for id in knoten_ids():
+		if main._flat(main.specials[id].pos).distance_to(p) < 2.5:
+			return false
+	return true
+
+
+func on_knoten(s: Dictionary, who: String, sender: int) -> void:
+	var rest := knoten_ids().size()
+	main._server_spawn_drop(main._around(s.pos, 2.0), "harz", 0)
+	if rest > 0:
+		main._send_team(0, "%s zerschlägt einen Wurzel-Knoten! Noch %d." % [who, rest])
+		return
+	schild_acc = 0.0
+	schild_fx.rpc(false)
+	main._send_team(0, "Der Wurzel-Schild ist weg! Jetzt alle an den Stamm!")
+
+
+@rpc("authority", "call_local", "reliable")
+func schild_fx(an: bool) -> void:
+	schild_an = an
+	if headless:
+		return
+	main.play_sfx("warnung" if an else "perfekt")
+
+
+func _schild_vis() -> void:
+	var id := _waechter_id()
+	var zeigen := schild_an and id >= 0
+	if not zeigen:
+		if schild_mesh:
+			schild_mesh.visible = false
+		return
+	var s: Dictionary = main.specials[id]
+	if schild_mesh == null:
+		schild_mesh = MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.radial_segments = 16
+		schild_mesh.mesh = cm
+		var mat := StandardMaterial3D.new()
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.albedo_color = Color(0.45, 1.0, 0.55, 0.22)
+		schild_mesh.material_override = mat
+		schild_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		main.add_child(schild_mesh)
+	var cm2: CylinderMesh = schild_mesh.mesh
+	cm2.top_radius = float(s.r) + 0.9
+	cm2.bottom_radius = float(s.r) + 1.1
+	cm2.height = 7.0
+	schild_mesh.position = main._flat(s.pos) + Vector3(0, 3.5, 0)
+	schild_mesh.visible = true
+	schild_mesh.rotation.y += 0.01
+
+
+## Selbsttest (Host): Schild hoch, Stamm macht weniger Schaden, Knoten weg, Schild weg. "" = gut.
+func selbsttest_schild() -> String:
+	var id := _waechter_id()
+	if id < 0:
+		return "kein wächter"
+	schild_hoch(id)
+	var kn := knoten_ids()
+	if kn.size() < 2 or schild_mult("waechter") != SCHILD_MULT:
+		return "schild hoch %d" % kn.size()
+	for kid in kn:
+		var ks: Dictionary = main.specials[kid]
+		main.fell_special.rpc(kid, Vector3.FORWARD)
+		on_knoten(ks, "Test", 1)
+	if not knoten_ids().is_empty() or schild_mult("waechter") != 1.0:
+		return "schild weg"
+	if main.zone_kosten(maxi(AB_ZONE, main.unlocked_zone + 1)) != 0.0:
+		return "zone kostet noch"
 	return ""

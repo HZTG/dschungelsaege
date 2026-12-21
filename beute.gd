@@ -200,6 +200,8 @@ func geben(peer: int, a: Dictionary, pos: Vector3, quelle: String, still := fals
 		return
 	var pn: String = main._pname(peer)
 	var d := daten(pn)
+	if not still and main.bauwerk and main.bauwerk.wett:
+		main.bauwerk.wett.team_add("axt", 1.0)  # Update 117: Wochen-Ziel "Äxte finden"
 	a["id"] = int(d.n)
 	d["n"] = int(d.n) + 1
 	var liste: Array = d.a
