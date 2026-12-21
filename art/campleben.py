@@ -13,45 +13,58 @@ parts = []
 
 
 from figur_kit import *
+from mathutils import Vector
 
 
-def figur(name, hose, hemd, haut, extra, arm_mat, groesse=1.0, breit=1.0, **kopfarg):
-    """Figuren-Baukasten: Stammkunde auf dem Figuren-Baukasten (art/figur_kit.py). Körper + rechter Arm (Ursprung Schulter)."""
-    f = Figur(0.9 * groesse, breit)
+def figur(name, hose, hemd, haut, extra, arm_mat, groesse=1.0, form=None, **kopfarg):
+    """Stammkunde auf dem Figuren-Baukasten (art/figur_kit.py). Körper + rechter Arm (Ursprung Schulter)."""
+    f = Figur(0.9 * groesse, **(form or {}))
     beine(f, hose, schuh=BOOT)
     rumpf(f, hemd, hose)
-    arme(f, arm_mat, haut, lang=True)
+    arme(f, arm_mat, haut, "lang")
     kopf(f, haut, **kopfarg)
     extra(f)
     t = f.fertig({"Torso": name, "ArmR": name + "Arm"})
     parts.extend([t["Torso"], t["ArmR"]])
 
 
+def kopftuch(m):
+    """Eng anliegendes Tuch über dem Oberkopf, Knoten im Nacken."""
+    return [loft_z([(H + 0.12, 0.242, 0.232, 0.245, 0.0), (H + 0.2, 0.228, 0.218, 0.238, -0.01), (H + 0.265, 0.13, 0.12, 0.14, -0.02)], m, 12),
+            kugel((0, -0.24, H + 0.1), 0.06, m, 1.2, 0.8, 0.9),
+            keil((0.08, 0.04, 0.14), (0.03, -0.25, H - 0.0), m, (0.5, 0.6), rot=(0.2, 0, 0.3))]
+
+
 # Bootsbauerin Mara: blaue Latzhose, rotes Kopftuch, dicker Zopf, Hammer am Gürtel
 BLAU = mat("Latzhose", (0.2, 0.35, 0.6)); WEISS = mat("HemdWeiss", (0.9, 0.88, 0.8)); ROT = mat("Kopftuch", (0.82, 0.2, 0.15)); ZOPF = pm("HairBraun")
 def mara(f):
-    f.add("Torso", box((0.42, 0.06, 0.36), (0, 0.215, 0.82), BLAU, 0.02),  # Latz
-          box((0.06, 0.04, 0.5), (-0.16, 0.2, 1.0), BLAU), box((0.06, 0.04, 0.5), (0.16, 0.2, 1.0), BLAU),
-          box((0.06, 0.06, 0.24), (0.33, 0.1, 0.5), WD), box((0.17, 0.08, 0.08), (0.33, 0.1, 0.63), mat("Eisen", (0.35, 0.35, 0.38), 0.6, 0.5)))
-    f.add("Head", box((0.5, 0.48, 0.13), (0, -0.01, H + 0.22), ROT, 0.04), box((0.48, 0.3, 0.12), (0, -0.08, H + 0.13), ROT, 0.03),
-          box((0.12, 0.08, 0.12), (0, -0.26, H + 0.12), ROT, 0.02))
-figur("SkMara", BLAU, WEISS, SKIN, mara, WEISS, 0.95, 0.88, haar=ZOPF, haarstil="zopf", blick="freundlich")
+    hx = f.huefte(1) + 0.15
+    f.add("Torso", schale(f, BLAU, 0.6, 1.02, 0.022, bogen=VORN, n=6), *traeger(f, BLAU, 0.13, 0.98, 1.24, 0.06),
+          loft_pfad([(Vector((hx, 0.1, 0.4)), 0.025, 0.025), (Vector((hx, 0.1, 0.62)), 0.025, 0.025)], WD, 6),
+          keil((0.17, 0.07, 0.07), (hx, 0.1, 0.64), mat("Eisen", (0.35, 0.35, 0.38), 0.6, 0.5), (0.8, 0.8)))
+    f.add("Head", *kopftuch(ROT))
+figur("SkMara", BLAU, WEISS, SKIN, mara, WEISS, 0.95, dict(schulter=0.29, brust=0.3, taille=0.25, huefte=0.29, busen=0.05, arm=0.95),
+      haar=ZOPF, haarstil="zopf", blick="stolz", mund="laecheln", frau=True, wangen=True)
 
-# Imker Bruno: gelber Anzug, runder Hut mit Schleier (eckig), Rauchkanne
+# Imker Bruno: gelber Anzug, runder Hut mit Schleier hinten, Rauchkanne
 GELB = mat("ImkerGelbStoff", (0.93, 0.8, 0.35)); NETZ = mat("Schleier", (0.32, 0.32, 0.3)); HUT = mat("StrohHut", (0.85, 0.72, 0.42))
 def bruno(f):
-    f.add("Head", box((0.72, 0.72, 0.04), (0, 0, H + 0.25), HUT), box((0.48, 0.46, 0.16), (0, -0.01, H + 0.35), HUT, 0.04),
-          box((0.6, 0.03, 0.26), (0, 0.33, H + 0.1), NETZ), box((0.03, 0.6, 0.26), (0.33, 0, H + 0.1), NETZ), box((0.03, 0.6, 0.26), (-0.33, 0, H + 0.1), NETZ))
-    f.add("Torso", cyl(0.1, 0.24, (-0.46, 0.14, 0.52), mat("Blech", (0.65, 0.66, 0.68), 0.7, 0.4), 8),
-          cyl(0.045, 0.07, (-0.46, 0.14, 0.68), mat("Blech", (0.65, 0.66, 0.68)), 6, r2=0.02), box((0.03, 0.03, 0.12), (-0.42, 0.14, 0.62), WD))
-figur("SkBruno", GELB, GELB, SKIN2, bruno, GELB, 1.05, haar=pm("HairSchwarz"), haarstil="kurz", bart=pm("HairSchwarz"), bartstil="kurz", blick="gerade")
+    f.add("Head", *hut(0.37, 0.23, 0.15, HUT))
+    f.add("Head", loft_z([(H - 0.12, 0.31, 0.31, 0.31, 0.0), (H + 0.17, 0.3, 0.3, 0.3, 0.0)], NETZ, 12, bogen=(math.pi + 0.3, 2 * math.pi - 0.3)))
+    hx = -(f.schulter(1)[0] + 0.012)
+    BLECH = mat("Blech", (0.65, 0.66, 0.68), 0.7, 0.4)
+    f.add("Torso", cyl(0.09, 0.22, (hx, 0.12, 0.4), BLECH, 8), cyl(0.045, 0.07, (hx, 0.12, 0.54), BLECH, 6, r2=0.02),
+          loft_pfad([(Vector((hx, 0.03, 0.58)), 0.015, 0.015), (Vector((hx, 0.1, 0.52)), 0.015, 0.015)], WD, 5))
+figur("SkBruno", GELB, GELB, SKIN2, bruno, GELB, 1.05, dict(schulter=0.34, brust=0.35, taille=0.31, huefte=0.28, bauch=0.05, arm=1.1),
+      haar=pm("HairSchwarz"), haarstil="kurz", bart=pm("HairSchwarz"), bartstil="kurz", blick="freundlich", mund="laecheln")
 
-# Schnitzerin Lotte: grüne Schürze, graue Haare im Dutt, Brille, Schnitzmesser
+# Schnitzerin Lotte: grüne Schürze, graue Haare im Dutt, Brille, verschmitzt
 GRUEN = mat("Schuerze", (0.3, 0.52, 0.3)); BRAUN = mat("KleidBraunStoff", (0.5, 0.33, 0.24)); GRAU = pm("HairGrau")
 def lotte(f):
-    f.add("Torso", box((0.42, 0.05, 0.62), (0, 0.235, 0.74), GRUEN, 0.02), box((0.3, 0.04, 0.04), (0, 0.235, 1.06), GRUEN))
-    f.add("Head", *brille(mat("Glas", (0.75, 0.88, 0.95)), BLK))
-figur("SkLotte", BRAUN, BRAUN, SKIN, lotte, BRAUN, 0.92, 0.85, haar=GRAU, haarstil="dutt", blick="freundlich")
+    f.add("Torso", schale(f, GRUEN, 0.5, 1.1, 0.022, bogen=VORN, n=6))
+    f.add("Head", *brille(mat("Glas", (0.75, 0.88, 0.95)), BLK, f.kopf_obj))
+figur("SkLotte", BRAUN, BRAUN, SKIN, lotte, BRAUN, 0.92, dict(schulter=0.27, brust=0.28, taille=0.26, huefte=0.29, busen=0.04, ruecken=0.03, arm=0.9, bein=0.9),
+      haar=GRAU, haarstil="dutt", blick="schlau", mund="schief", frau=True, alt=True, kinn=0.9)
 
 # Kreidetafel am Feuer (Staffelei), Tafel-Fläche zeigt nach +Y
 TAFEL = mat("Schiefertafel", (0.14, 0.18, 0.16)); KREIDE = mat("Kreide", (0.95, 0.95, 0.9))

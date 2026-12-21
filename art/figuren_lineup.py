@@ -29,6 +29,51 @@ FIG = [
     ("Ronny", "dorf", ["Waschbaer", "WArm"], 1.0, {"Kontrabass": ((0.3, 0.44, 0.0), (0.1, -0.32, 0.0), 1.0)}),
     ("Lumi", "fee", ["Fee", "FeeFluegelL", "FeeFluegelR"], 1.0, {}),
     ("Paco", "papagei", ["Papagei", "PWingL", "PWingR"], 0.65, {}),
+    ("H0", "helfer", ["Helfer0", "Arm0", "Gesicht0_froh"], 1.0, {}),
+    ("H1", "helfer", ["Helfer1", "Arm1", "Gesicht1_froh"], 1.0, {}),
+    ("H2", "helfer", ["Helfer2", "Arm2", "Gesicht2_froh"], 1.0, {}),
+    ("H3", "helfer", ["Helfer3", "Arm3", "Gesicht3_froh"], 1.0, {}),
+    ("H4", "helfer", ["Helfer4", "Arm4", "Gesicht4_froh"], 1.0, {}),
+    ("H5", "helfer", ["Helfer5", "Arm5", "Gesicht5_froh"], 1.0, {}),
+    ("H6", "helfer", ["Helfer6", "Arm6", "Gesicht6_froh"], 1.0, {}),
+    ("H7", "helfer", ["Helfer7", "Arm7"], 1.0, {}),
+    ("Dieb", "helfer", ["DiebAffe"], 1.0, {}),
+    ("Bruno", "affe", ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"], 1.0, {}),
+    ("Koenig", "koenig", ["Koenig"], 1.0, {}),
+    ("Fritz", "faultier", ["FritzKoerper", "FritzKopf", "FritzArm"], 1.0, {}),
+    ("Fine", "faultier", ["FineKoerper", "FineKopf", "FineArmL", "FineArmR"], 1.0, {}),
+    ("Opa", "geschichten", ["Opa"], 1.0, {}),
+    ("Haendler", "feste", ["Haendler"], 1.0, {}),
+    ("Bruni", "minen2", ["Bruni"], 1.15, {}),
+    ("Fiete", "minen2", ["Fiete"], 1.0, {}),
+    ("Arbeiter", "bauwerk", ["Arbeiter", "ArbeiterArm"], 1.0, {}),
+    ("Besucher", "bauwerk", ["Besucher"], 1.0, {}),
+    ("Ausrufer", "affenabwehr", ["Ausrufer", "AusruferArm"], 1.0, {}),
+    ("Z1", "natur", ["Zone1", "Zone1Arm"], 1.0, {}),
+    ("Z2", "natur", ["Zone2", "Zone2Arm"], 1.0, {}),
+    ("Z3", "natur", ["Zone3", "Zone3Arm"], 1.0, {}),
+    ("Z4", "natur", ["Zone4", "Zone4Arm"], 1.0, {}),
+    ("Z5", "natur", ["Zone5", "Zone5Arm"], 1.0, {}),
+    ("Z6", "natur", ["Zone6", "Zone6Arm"], 1.0, {}),
+    ("Z7", "natur", ["Zone7", "Zone7Arm"], 1.0, {}),
+    ("Z8", "natur", ["Zone8", "Zone8Arm"], 1.0, {}),
+    ("Z9", "natur", ["Zone9", "Zone9Arm"], 1.0, {}),
+    ("Z10", "natur", ["Zone10", "Zone10Arm"], 1.0, {}),
+    ("Z11", "natur", ["Zone11", "Zone11Arm"], 1.0, {}),
+    ("Z12", "natur", ["Zone12", "Zone12Arm"], 1.0, {}),
+    ("Z13", "natur", ["Zone13", "Zone13Arm"], 1.0, {}),
+    ("Z14", "natur", ["Zone14", "Zone14Arm"], 1.0, {}),
+    ("Z15", "natur", ["Zone15", "Zone15Arm"], 1.0, {}),
+    ("Z16", "natur", ["Zone16", "Zone16Arm"], 1.0, {}),
+    ("Z17", "natur", ["Zone17", "Zone17Arm"], 1.0, {}),
+    ("Z18", "natur", ["Zone18", "Zone18Arm"], 1.0, {}),
+    ("Z19", "natur", ["Zone19", "Zone19Arm"], 1.0, {}),
+    ("Z20", "natur", ["Zone20", "Zone20Arm"], 1.0, {}),
+    ("Z21", "natur", ["Zone21", "Zone21Arm"], 1.0, {}),
+    ("Z22", "natur", ["Zone22", "Zone22Arm"], 1.0, {}),
+    ("Z23", "natur", ["Zone23", "Zone23Arm"], 1.0, {}),
+    ("Z24", "natur", ["Zone24", "Zone24Arm"], 1.0, {}),
+    ("Z25", "natur", ["Zone25", "Zone25Arm"], 1.0, {}),
 ]
 
 
@@ -90,8 +135,9 @@ cam.data.ortho_scale = x + 0.6
 cam.location = (-x / 2, 14.0, 2.6)
 cam.rotation_euler = (math.radians(84), 0, math.radians(180))
 if os.environ.get("LINEUP_SCHRAEG"):  # 3/4-Ansicht von vorn rechts
-    cam.rotation_euler = (math.radians(80), 0, math.radians(180 - 35))
-    cam.location = (-x / 2 + 14 * math.sin(math.radians(35)), 14 * math.cos(math.radians(35)), 3.3)
+    cam.rotation_euler = (math.radians(82), 0, math.radians(180 - 30))
+    cam.location = (-x / 2 + 14 * math.sin(math.radians(30)), 14 * math.cos(math.radians(30)), 3.0)
+    cam.data.ortho_scale = (x + 0.6) * 0.92 + 0.8
 sc.camera = cam
 for e, r in ((3.5, (0.8, 0.3, 2.6)), (1.2, (1.2, 0, -0.6))):
     l = bpy.data.objects.new("L", bpy.data.lights.new("L", 'SUN')); sc.collection.objects.link(l)
