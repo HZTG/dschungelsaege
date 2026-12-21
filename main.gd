@@ -623,7 +623,6 @@ func _setup_input() -> void:
 	_add_keys("inventory", [KEY_TAB, KEY_I])
 	_add_keys("build", [KEY_B])
 	_add_keys("photo", [KEY_P])
-	_add_keys("rangliste", [KEY_L])
 	_add_keys("tut_skip", [KEY_F1])
 	_add_keys("mount", [KEY_H])
 	_add_keys("haken", [KEY_G])
@@ -636,6 +635,8 @@ func _setup_input() -> void:
 	_add_keys("lupe", [KEY_C])  # Update 88: Zoom halten
 	_add_keys("team", [KEY_T])
 	_add_keys("juwelen", [KEY_K])  # Update 101
+	_add_keys("werte", [KEY_O])  # Update 112: eigene Werte direkt (Adrian: neue Tasten für Werte usw.)
+	_add_keys("aufgaben", [KEY_L])  # Update 112: Aufgaben direkt (L war vorher nur ein Hinweis auf die Rangtafel)
 	_add_keys("namen", [KEY_ALT])  # Update 106: Namen der Helfer zeigen (halten); N ist Affen-Werkzeug-Wechsel
 	for i in HOTBAR.size():
 		_add_keys("item%d" % (i + 1), [KEY_1 + i])
@@ -681,8 +682,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_overlay("" if overlay_kind == "inventar" else "inventar")
 	elif event.is_action_pressed("tut_skip") and tutor and not tutor.fertig():  # Update 108
 		tutor.ueberspringen()
-	elif event.is_action_pressed("rangliste"):  # Update 106: die Rangliste hängt jetzt als Holztafel im Camp
-		notify_local("Die Rangliste hängt als Holztafel im Camp, daneben das Pokal-Regal (Kompass: Rangliste).")
+	elif event.is_action_pressed("werte") or event.is_action_pressed("aufgaben"):  # Update 112: [O] Werte, [L] Aufgaben
+		var tab_neu := 1 if event.is_action_pressed("werte") else 2
+		if overlay_kind == "inventar" and inv_tab == tab_neu:
+			open_overlay("")
+		else:
+			inv_tab = tab_neu
+			open_overlay("inventar")
 	elif _hotbar_input(event):
 		pass
 	elif _ability_input(event):
@@ -4960,6 +4966,7 @@ func _update_goal() -> void:
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
+			"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
 			"Tipp: Am Camp-Rand hat jeder sein eigenes Grundstück. Lade Stämme am Holzstapel ab und bau am Schild dein Haus aus: Zelt, Hütte, Blockhaus.",
 			"Tipp: Möbel im eigenen Haus (Bett, Ofen, Axt-Wand, Trophäen) baust du aus deinem Holz. Jeder Komfort-Punkt gibt +1 % Geld beim Verkaufen.",
 			"Tipp: Holz hat Güte: rissig, normal, schön, prächtig. Scharfe Axt, Schläge im Takt und alte Bäume geben schöneres Holz, das mehr bringt.",
@@ -5148,6 +5155,9 @@ func _interact_target() -> Array:
 		return ["dorf", "takt"]
 	if tutor and tutor.will_e():  # Update 108: Lumi wartet auf [E] (Pause / Info-Satz)
 		return ["lumi"]
+	var blick: Array = _blick_target()  # Update 112: was im Fadenkreuz liegt, gewinnt (Adrian: "immer was anderes im Weg")
+	if not blick.is_empty():
+		return blick
 	var tb108: Array = tutor.target(local_player.global_position) if tutor else []  # Update 108: Tipps-Buch am Pult
 	if not tb108.is_empty():
 		return tb108
@@ -14175,7 +14185,7 @@ func _add_xp(amount: float) -> bool:
 			for pl in players_node.get_children():
 				_give(pl.peer_id, "gold", 1)
 			extra = " + goldene Frucht für alle"
-		level_fx.rpc(lv + 1, "+%s Geld%s,  +2 %% Schaden,  +1 Werte-Punkt für jeden ([Tab] > Werte)" % [fmt(gift), extra])
+		level_fx.rpc(lv + 1, "+%s Geld%s,  +2 %% Schaden,  +1 Werte-Punkt für jeden ([O] Werte)" % [fmt(gift), extra])
 	prog.lvl = lv
 	return up or Engine.get_process_frames() % 30 == 0
 
@@ -22894,3 +22904,81 @@ func perf_tune() -> void:
 						if gr < PERF_WINZIG:
 							mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			st.append_array(x.get_children())
+
+
+## Update 112: Fadenkreuz zuerst. Der Strahl aus der Kamera trifft ein Ding; das Modul, dem das Ding gehört
+## (es hält den Knoten oder einen Elternknoten in einer Variable), darf als Erstes sein Ziel nennen.
+var blick_cache := {}  # Collider-ID -> Modul (oder null)
+
+func _blick_module() -> Array:
+	return [tutor, laster, berufe, hmarkt, holz2, stationen, regal, holzhof, affen, koehlerei, campleben, schmiede2,
+		welt6, industrie, totems, spiel, haus, forst, funktionen, draussen, bauwerk, meinbaum, werkbank2, tbaum, dorf,
+		schrank, sbau, kunden, welt3, wz2, begegnung, waechter, feste, minen2, werkstatt, geschichten, tiere, finale]
+
+
+func _blick_target() -> Array:
+	if local_player.cam == null or local_player.get("mob"):
+		return []
+	var hit: Dictionary = local_player._aim(5.0)
+	if hit.is_empty() or not is_instance_valid(hit.collider) or hit.collider.has_meta("tree_index"):
+		return []
+	var c: Node = hit.collider
+	var id := c.get_instance_id()
+	if not blick_cache.has(id):
+		blick_cache[id] = _blick_besitzer(c)
+	var m = blick_cache[id]
+	if m == null or not is_instance_valid(m) or not m.has_method("target"):
+		return []
+	var t: Array = m.target(local_player.global_position)
+	if t.is_empty() and m == haus and forst:
+		t = forst.target(local_player.global_position)
+	return t
+
+
+func _blick_besitzer(c: Node) -> Object:
+	# Das Modul mit dem engsten Knoten gewinnt (ein Modul, das nur einen großen Eltern-Knoten hält, zählt weniger)
+	var best: Object = null
+	var best_d := 6
+	for m in _blick_module():
+		if m == null:
+			continue
+		for pr in m.get_property_list():
+			if not (pr.usage & PROPERTY_USAGE_SCRIPT_VARIABLE):
+				continue
+			var d := _blick_abstand(m.get(pr.name), c)
+			if d < best_d:
+				best_d = d
+				best = m
+	return best
+
+
+func _blick_node(v) -> bool:
+	return typeof(v) == TYPE_OBJECT and is_instance_valid(v) and v is Node
+
+
+## Wie viele Eltern-Schritte von c bis zum gehaltenen Knoten (0 = c selbst), 99 = hält ihn nicht
+func _blick_abstand(v, c: Node) -> int:
+	var kand: Array = []
+	if _blick_node(v):
+		kand.append(v)
+	elif v is Array:
+		for e in (v as Array).slice(0, 64):
+			if _blick_node(e):
+				kand.append(e)
+			elif e is Dictionary:
+				for w in (e as Dictionary).values():
+					if _blick_node(w):
+						kand.append(w)
+	var best := 99
+	for n in kand:
+		if n == self or not is_instance_valid(n):
+			continue
+		var x: Node = c
+		var d := 0
+		while x != null and x != self and d < best:
+			if x == n:
+				best = d
+				break
+			x = x.get_parent()
+			d += 1
+	return best

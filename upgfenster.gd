@@ -152,6 +152,9 @@ func _folgen(delta: float) -> void:
 	var sk: float = clampf(minf(main.menu_s(), minf(platz.x / maxf(panel.size.x, 1.0), platz.y / maxf(panel.size.y, 1.0))), 0.35, 3.0)
 	panel.scale = Vector2.ONE * sk * pop
 	var groesse: Vector2 = panel.size * sk
+	if pop >= 0.999 and panel.position != Vector2.ZERO:  # Adrian: Fenster steht still, sobald es aufgeklappt ist (sonst wandert es beim Klicken weg)
+		panel.position = panel.position.clamp(Vector2(16, 70), main.ui_root.size - groesse - Vector2(16, 110))
+		return
 	var ziel := Vector2(main.ui_root.size.x - groesse.x - 40.0, (main.ui_root.size.y - groesse.y) * 0.5)
 	if not cam.is_position_behind(anker):
 		var sp: Vector2 = cam.unproject_position(anker) / main.get_window().content_scale_factor

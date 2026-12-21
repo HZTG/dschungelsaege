@@ -635,10 +635,13 @@ func _karte_zeigen() -> void:
 	if cam.is_position_behind(wp):
 		karte.visible = false
 		return
-	var sp: Vector2 = cam.unproject_position(wp) / main.get_window().content_scale_factor
 	karte.visible = true
 	karte.reset_size()
-	karte.position = (sp - Vector2(karte.size.x + 30.0, karte.size.y * 0.5)).clamp(Vector2(8, 60), main.ui_root.size - karte.size - Vector2(8, 120))
+	# Adrian: Karte schwamm beim Umschauen mit dem Ding mit -> jetzt fest rechts neben dem Fadenkreuz, gut lesbar
+	var mitte: Vector2 = main.ui_root.size * 0.5
+	var soll := Vector2(mitte.x + 60.0, mitte.y - karte.size.y * 0.5).clamp(Vector2(8, 60), main.ui_root.size - karte.size - Vector2(8, 120))
+	karte.position = soll if not karte.has_meta("pos_ok") else karte.position.lerp(soll, 0.35)
+	karte.set_meta("pos_ok", true)
 
 
 # ================================================================ Host: Station ausbauen
