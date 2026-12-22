@@ -285,7 +285,7 @@ func _eng(p: Vector3, r: float, felder: Dictionary) -> bool:
 
 ## Blickfang: nicht an Camp, Hecken, Gebäuden, Figuren und Wiesen, und kein Baum direkt vor der Schauseite
 func _blick_platz(p: Vector3, rot: float, z: int) -> bool:
-	if p.distance_to(main.VULKAN_POS) < main.VULKAN_R + 8.0:
+	if p.distance_to(main.VULKAN_POS) < main.VULKAN_R + 8.0 or p.distance_to(main.FLOSS_POS) < 25.0:
 		return false
 	for w8 in 8:  # Hecke an der Zonengrenze, Außenposten
 		var rand := Vector3(cos(w8 * TAU / 8.0), 0, sin(w8 * TAU / 8.0))
@@ -953,10 +953,10 @@ func licht(day: float) -> void:
 			nebel_vol.visible = false
 		return
 	var e: Environment = main.env_res
-	e.fog_light_color = e.fog_light_color.lerp(s_fog * lerpf(0.16, 1.0, day), 0.75 * w)
+	e.fog_light_color = e.fog_light_color.lerp(s_fog.lerp(Color(0.5, 0.6, 1.0), 0.35 * (1.0 - day)) * lerpf(0.26, 1.0, day), 0.75 * w)
 	e.ambient_light_sky_contribution = lerpf(e.ambient_light_sky_contribution, 0.3, w)
 	e.ambient_light_color = e.ambient_light_color.lerp(s_amb.lerp(Color(0.62, 0.7, 1.0), 0.5 * (1.0 - day)), w)
-	e.ambient_light_energy = lerpf(e.ambient_light_energy, s_hell * lerpf(1.1, 1.0, day), w)
+	e.ambient_light_energy = lerpf(e.ambient_light_energy, s_hell * lerpf(1.7, 1.0, day), w)
 	main.sun.light_color = main.sun.light_color * Color.WHITE.lerp(s_sun, w)
 	if nebel_vol:  # Wolkenwald: echtes Nebel-Volumen (nur mit volumetrischem Nebel, Qualität Mittel/Hoch)
 		var dicht := w * clampf((s_extra - 0.01) / 0.012, 0.0, 1.0)
@@ -1231,6 +1231,7 @@ func pruef_tore(laut: bool) -> Array:
 func ort_von(art: String, zone := 0) -> Array:
 	if zone == 0:
 		zone = GESICHT.find_key(art)
+	var irgend := []
 	var rmax: float = main.ZR[25]
 	var kmax := int(ceil((rmax + absf(main.CENTER.z)) / CELL))
 	for kx in range(-kmax, kmax + 1):
@@ -1239,9 +1240,13 @@ func ort_von(art: String, zone := 0) -> Array:
 			if main.zone_at(mitte) != zone:
 				continue
 			var s := site(Vector2i(kx, kz))
-			if not s.is_empty() and s[1] == art and main.zone_at(s[0]) == zone:
-				return s
-	return []
+			if s.is_empty() or s[1] != art or main.zone_at(s[0]) != zone:
+				continue
+			if irgend.is_empty():
+				irgend = s
+			if [-3.0, -6.0].all(func(v): return _frei_pfosten(s[0] + Basis(Vector3.UP, s[2]) * Vector3(1.0, 0, v))):
+				return s  # mit freiem Blick von vorn
+	return irgend
 
 
 
@@ -1307,6 +1312,10 @@ func sofort(p: Vector3) -> void:
 
 
 func posen() -> void:
+	if "--feuerbild" in OS.get_cmdline_user_args():
+		main.shot_posen.append(["feuer", _bild.bind([main.FIRE_POS + Vector3(3.6, 0, 3.0), main.FIRE_POS])])
+		var vd: Vector3 = main._flat(main.CENTER - main.VULKAN_POS).normalized()
+		main.shot_posen.append(["vulkan", _bild.bind([main.VULKAN_POS + vd * (main.VULKAN_R + 75.0) + Vector3(0, 32, 0), main.VULKAN_POS + Vector3(0, 40, 0)])])
 	for a in OS.get_cmdline_user_args():
 		if not a.begins_with("--zonenbilder"):
 			continue

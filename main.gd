@@ -127,18 +127,18 @@ const ZONE_GROUND := [
 	[Color(0.44, 0.42, 0.2), Color(0.52, 0.26, 0.17), 0.34],    # Mahagoni-Schlucht: rote Erde
 	[Color(0.26, 0.38, 0.22), Color(0.22, 0.25, 0.2), 0.38],    # Mangrovensumpf: Schlamm
 	[Color(0.17, 0.43, 0.16), Color(0.12, 0.3, 0.12), 0.36],    # Lianen-Dickicht: dunkel
-	[Color(0.3, 0.37, 0.27), Color(0.42, 0.42, 0.4), 0.34],     # Ebenholz-Hoehen: Fels
+	[Color(0.4, 0.48, 0.35), Color(0.54, 0.54, 0.51), 0.3],     # Ebenholz-Hoehen: Fels
 	[Color(0.38, 0.58, 0.26), Color(0.6, 0.58, 0.5), 0.26],     # Bambus-Schlucht: heller Stein
 	[Color(0.58, 0.44, 0.18), Color(0.82, 0.38, 0.14), 0.4],    # Herbst-Ahornwald: Laub
 	[Color(0.6, 0.57, 0.36), Color(0.3, 0.48, 0.25), 0.3],      # Mangroven-Ufer: Sand mit Gras
-	[Color(0.26, 0.2, 0.16), Color(0.58, 0.22, 0.1), 0.14],     # Vulkanhang: Kohle, Glutrisse
+	[Color(0.42, 0.32, 0.28), Color(0.66, 0.26, 0.13), 0.16],     # Vulkanhang: Kohle, Glutrisse
 	[Color(0.42, 0.42, 0.4), Color(0.3, 0.3, 0.3), 0.32],       # Aschewald: Asche
 	[Color(0.38, 0.48, 0.56), Color(0.62, 0.8, 0.92), 0.16],    # Kristallgrotte: Kristallsplitter
 	[Color(0.2, 0.3, 0.38), Color(0.36, 0.42, 0.78), 0.2],      # Leuchtpilz-Wald: Indigo-Moos
 	[Color(0.52, 0.66, 0.56), Color(0.8, 0.85, 0.82), 0.26],    # Wolkenwald: Nebel-Moos
 	[Color(0.42, 0.6, 0.3), Color(0.94, 0.68, 0.78), 0.34],     # Kirschbluetengarten: Blueten
 	[Color(0.66, 0.58, 0.24), Color(0.88, 0.74, 0.3), 0.32],    # Goldener Hain
-	[Color(0.18, 0.22, 0.35), Color(0.3, 0.32, 0.6), 0.22],     # Sternenwald
+	[Color(0.26, 0.32, 0.5), Color(0.38, 0.4, 0.72), 0.22],     # Sternenwald
 	[Color(0.58, 0.72, 0.7), Color(0.74, 0.7, 0.92), 0.24],     # Kristall-Hain: Prismen
 	[Color(0.4, 0.3, 0.44), Color(0.55, 0.36, 0.68), 0.26],     # Uralt-Grenze
 ]
@@ -3368,21 +3368,22 @@ func _update_pings() -> void:
 
 
 func _truck(p: Vector3, parent: Node) -> void:
-	_box(Vector3(3, 2.2, 6), p + Vector3(0, 1.7, 0.5), Color(0.95, 0.45, 0.15), parent)
-	_box(Vector3(3, 2.4, 2.2), p + Vector3(0, 1.8, -3.6), Color(1, 0.85, 0.25), parent)
-	_box(Vector3(2.6, 0.9, 0.1), p + Vector3(0, 2.3, -4.75), Color(0.6, 0.85, 1.0), parent, false)
-	for x in [-1.5, 1.5]:
-		for z in [-3.4, 2.2]:
-			var w := _mesh(_cyl(0.6, 0.6, 0.4), p + Vector3(x, 0.6, z), Color(0.15, 0.15, 0.18), parent)
-			w.rotation.z = PI / 2
-	for i in 3:
-		var l := MeshInstance3D.new()
-		l.mesh = log_mesh
-		l.material_override = log_mat
-		l.rotation.x = PI / 2
-		l.position = p + Vector3(-0.6 + i * 0.6, 3.1, 0.5)
-		l.scale = Vector3(1, 3, 1)
-		parent.add_child(l)
+	var mi := MeshInstance3D.new()
+	mi.mesh = glb_mesh("res://models/blickfang.glb", "Holzlaster")  # art/blickfang.py, ein Material mit den Blickfängen der Zonen
+	mi.material_override = zonen.blick_stoff
+	mi.position = p
+	mi.visibility_range_end = 170.0
+	parent.add_child(mi)
+	var body := StaticBody3D.new()
+	for k in [[Vector3(3, 2.2, 6), Vector3(0, 1.7, 0.5)], [Vector3(3, 2.4, 2.2), Vector3(0, 1.8, -3.6)]]:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = k[0]
+		cs.shape = bs
+		cs.position = k[1]
+		body.add_child(cs)
+	body.position = p
+	parent.add_child(body)
 
 
 ## Ein Gebaeude im Camp: eigener Knoten, damit man es im Bau-Modus verschieben kann
@@ -5507,6 +5508,7 @@ func _update_goal() -> void:
 			"Tipp: Ab Zone 3 bewacht ein WAECHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
 			"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten.",
 			"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
+			"Tipp: Jede Zone hat jetzt ihre eigenen Bäume, ihr eigenes Licht und etwas Besonderes zum Entdecken, zum Beispiel ein Steingesicht im Lianen-Dickicht.",
 			"Tipp: In jeder neuen Zone werden alle Preise und Holzwerte kleiner. Euer gespartes Geld ist dort also mehr wert.",
 			"Tipp: Der Wächter zieht ab und zu einen Wurzel-Schild hoch. Zerschlagt die leuchtenden Knoten, dann trifft der Stamm wieder voll.",
 			"Tipp: Teilt euch beim Wächter auf. Wurzelhacker gehen an die Knoten, Fäller bleiben am Stamm.",

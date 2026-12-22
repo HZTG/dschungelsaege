@@ -257,7 +257,7 @@ for i in range(13):
     r = 0.62 - 0.2 * math.sin(math.pi * t) + 0.1 * random.random()
     ri.append(n.ring(m, lambda k: r * random.uniform(0.88, 1.14), 8, 0, d))
 SCHICHT = [lin('b5583a'), lin('d17a4e'), lin('9c4530'), lin('e29a68')]
-n.loft(ri, lambda p: hell(SCHICHT[int(p.z * 1.5) % 4], random.uniform(0.92, 1.08)), True, True)
+n.loft(ri, lambda p: hell(Vector(SCHICHT[2]).lerp(Vector(SCHICHT[3]), 0.5 + 0.5 * math.sin(p.z * 3.2)), random.uniform(0.9, 1.1)), True, True)
 for x, y, r in ((-2.1, 0.55, 0.42), (2.05, -0.5, 0.45), (-1.7, -0.75, 0.32), (1.5, 0.8, 0.28)):
     n.klump((x, y, r * 0.4), r, lambda nn, p: SCHICHT[1] if nn.z > 0.3 else SCHICHT[2], 0.8, 0.2)
 for x in (-0.7, 0.1, 0.8):
@@ -341,8 +341,8 @@ fertig(n, "Blick12")
 # ---------------------------------------------------------------- 14 Laubhaufen mit Rechen und Schubkarre
 n = neu(14)
 H14 = [lin('d9591f'), lin('eb9a2c'), lin('b53a22'), lin('e8bf45'), lin('c8752a')]
-n.loft([n.ring((-0.45, 0, h), lambda k: r * random.uniform(0.9, 1.1), 11) for h, r in ((0, 1.6), (0.35, 1.35), (0.75, 0.9), (1.05, 0.4))], lambda p: random.choice(H14))
-for i in range(120):
+n.loft([n.ring((-0.45, 0, h), lambda k: r * random.uniform(0.9, 1.1), 11) for h, r in ((0, 1.6), (0.35, 1.35), (0.75, 0.9), (1.05, 0.4))], lambda p: hell(H14[4], random.uniform(0.75, 1.1)))
+for i in range(150):
     a = random.random() * TAU; t = random.random() ** 0.8; r = 1.75 * t; h = 1.12 * max(0, 1 - (r / 1.6) ** 1.6)
     p = Vector((-0.45 + math.cos(a) * r, math.sin(a) * r, h + 0.03)); b = random.random() * TAU
     n.blatt(p, (math.cos(b), math.sin(b), random.uniform(0.1, 0.8)), 0.3, 0.24, random.choice(H14), 0.3, 0.3, 1)
@@ -367,7 +367,7 @@ for q in range(-3, 4):
         if d > 1.75: continue
         h = max(0.2, 3.0 - d * 1.35 + random.uniform(-0.35, 0.4)); i += 1
         kopf = random.random() < 0.3 and d > 0.4
-        c = lin('4a4246')
+        c = lin('716468')
         n.loft([n.ring((x, y, 0), 0.32, 6, math.pi / 6), n.ring((x, y, h), 0.305, 6, math.pi / 6)], lambda p, c=c, h=h: hell(c, 0.75 + 0.4 * random.random()) if p.z < h - 0.01 else hell(c, 1.7), not kopf)
         if kopf:
             n.loft([n.ring((x, y, h), 0.305, 6, math.pi / 6), n.ring((x, y, h - 0.08), 0.22, 6, math.pi / 6)], lambda p, h=h: glut((1.0, 0.36, 0.06)))
@@ -505,5 +505,44 @@ for i in range(6):
     n.viereck(p - w, p + w, q + w, q - w, glut(LI))
 for x, y, r in ((-2.2, 0.75, 0.3), (2.25, -0.7, 0.34), (-1.3, -0.85, 0.24)): fels(n, (x, y, r * 0.4), r, stein(lin('54707a'), VI, hell(VI, 0.7)))
 fertig(n, "Blick25")
+
+# ---------------------------------------------------------------- Holzlaster in jeder Zone (main._truck), vorne +Y, Maße wie die Kollision dort
+n = neu(22)
+OR = lin('d8702c'); OR2 = lin('b85620'); CR = lin('f1e3c2'); DU = lin('4a4a50'); GL = lin('9fd0dc'); RAD = lin('3a383c')
+def prisma(n, prof, b, col, dach=None):
+    """Seitenprofil (y, z) quer über die Breite b gezogen; dach = Farbe für Flächen, die nach oben zeigen"""
+    l = [Vector((-b / 2, y, z)) for y, z in prof]; r = [Vector((b / 2, y, z)) for y, z in prof]; k = len(prof)
+    for i in range(k):
+        j = (i + 1) % k; hoch = (prof[j][0] - prof[i][0]) < -0.2 and abs(prof[j][1] - prof[i][1]) < 0.25
+        n.viereck(l[i], r[i], r[j], l[j], dach if hoch and dach else col)
+    for i in range(1, k - 1): n.tri(l[0], l[i], l[i + 1], hell(col, 0.9)); n.tri(r[0], r[i + 1], r[i], hell(col, 0.9))
+prisma(n, [(-3.5, 0.75), (4.6, 0.75), (4.6, 1.05), (-3.5, 1.05)], 1.7, DU)                       # Rahmen
+prisma(n, [(2.45, 0.85), (4.75, 0.85), (4.8, 1.75), (4.5, 1.95), (4.0, 2.95), (3.8, 3.1), (2.45, 3.1)], 2.7, OR, CR)  # Kabine
+prisma(n, [(2.35, 3.08), (4.15, 3.08), (4.05, 3.28), (2.35, 3.28)], 2.85, CR, CR)                 # Dach
+q = [Vector((-1.12, 4.49, 2.02)), Vector((1.12, 4.49, 2.02)), Vector((1.0, 4.08, 2.86)), Vector((-1.0, 4.08, 2.86))]; v = Vector((0, 0.05, 0.02))
+n.viereck(*[a + v for a in q], GL); n.viereck(Vector((-0.75, 4.46, 2.16)) + v * 1.3, Vector((-0.45, 4.46, 2.16)) + v * 1.3, Vector((0.05, 4.13, 2.8)) + v * 1.3, Vector((-0.25, 4.13, 2.8)) + v * 1.3, lin('dff3f5'))
+for s in (-1, 1):
+    x = s * 1.365
+    n.viereck((x, 2.75, 2.0), (x, 4.2, 2.0), (x, 3.85, 2.8), (x, 2.75, 2.8), GL); n.viereck((x, 2.7, 1.0), (x, 3.0, 1.0), (x, 3.0, 1.12), (x, 2.7, 1.12), OR2)
+    kasten(n, (s * 1.38, 3.2, 1.72), (0.06, 0.3, 0.07), CR)
+    stange(n, (s * 1.3, 4.35, 2.3), (s * 1.62, 4.45, 2.35), 0.03, DU, 4); kasten(n, (s * 1.66, 4.45, 2.1), (0.08, 0.26, 0.5), DU)
+    n.rohr([(s * 0.95, 4.72, 1.42), (s * 0.95, 4.86, 1.42)], [0.23, 0.25], 8, CR); n.loft([n.ring((s * 0.95, 4.865, 1.42), 0.19, 8, 0, (0, 1, 0))], glut((1.0, 0.86, 0.5)))
+    kasten(n, (s * 1.28, 3.75, 1.02), (0.5, 1.5, 0.16), OR2)                                      # Kotflügel
+    stange(n, (s * 1.1, 2.3, 1.2), (s * 1.1, 2.3, 3.75), 0.08, lin('9aa0a6'), 7)                    # Auspuff
+    for y in (3.7, -0.9, -2.35):
+        a, b = sorted((s * 1.0, s * 1.5)); n.rohr([(a, y, 0.6), (b, y, 0.6)], [0.6, 0.6], 12, RAD); n.loft([n.ring((a, y, 0.6), 0.6, 12, 0, (-1, 0, 0))], RAD)
+        n.loft([n.ring((s * 1.505, y, 0.6), 0.33, 8, 0, (s, 0, 0))], CR); n.loft([n.ring((s * 1.515, y, 0.6), 0.13, 8, 0, (s, 0, 0))], OR2)
+    for y in (1.9, -0.4, -3.0):
+        kasten(n, (s * 1.4, y, 1.2), (0.16, 0.18, 2.0), OR2)                                         # Rungen
+    kasten(n, (s * 1.0, -3.52, 0.95), (0.3, 0.06, 0.16), lin('c22a20'))
+for i in range(5): kasten(n, (0, 4.78, 1.08 + i * 0.13), (1.2, 0.08, 0.06), CR)                     # Kühlergrill
+kasten(n, (0, 4.82, 0.72), (2.7, 0.22, 0.26), CR)
+kasten(n, (0, -0.55, 1.05), (2.8, 5.9, 0.16), HOLZ2, 0, HOLZ); kasten(n, (0, 2.32, 1.2), (2.8, 0.14, 1.9), OR2)
+for x, z in ((-0.95, 1.6), (-0.32, 1.6), (0.32, 1.6), (0.95, 1.6), (-0.64, 2.14), (0.0, 2.14), (0.64, 2.14), (-0.32, 2.68), (0.32, 2.68)):
+    r = random.uniform(0.28, 0.32); a, b = -3.45 + random.uniform(-0.1, 0.15), 2.05; f = hell(lin('8a5a34'), random.uniform(0.85, 1.15))
+    n.rohr([(x, a, z), (x, b, z)], [r, r], 9, f, False)
+    for y, d in ((a, -1), (b, 1)): n.loft([n.ring((x, y, z), r, 9, 0, (0, d, 0)), n.ring((x, y, z), r * 0.8, 9, 0, (0, d, 0))], hell(f, 0.8), False); n.loft([n.ring((x, y, z), r * 0.8, 9, 0, (0, d, 0))], HELLH)
+for y in (1.2, -1.9): n.rohr([(-1.32, y, 1.35), (-1.2, y, 2.2), (-0.55, y, 3.02), (0.55, y, 3.02), (1.2, y, 2.2), (1.32, y, 1.35)], [0.035] * 6, 4, SEIL)
+fertig(n, "Holzlaster")
 
 raus(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models", "blickfang.glb"), out)
