@@ -1,0 +1,54 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 137
+Bäume: 235533  ms: 2288
+Welt gebaut in 3461 ms
+WARNING: Adding 'LegL' as child to '@Node3D@7020' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@7021' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@7022' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@7023' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@7024' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@7019' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@7072' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@7073' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@7074' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@7075' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@7076' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@7071' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SIMBOT start geld=0 zone=1
+SIMBOT 0.2 Std: neue Axt in der Hand: Gut Kupfer-Beil des Glücks Zone 1
+SIMBOT axt=Gut z1 +1
+SIMBOT h=1 zone=1 lvl=0 geld=29 werkzeug=3 Holzaxt rucksack=19 muehle=3 helfer=2 baeume=95 schlaege/baum=8.3 verkauf/min=168 sonst/min=71
+SIMBOT HELFER h=1 zone=1 crew=2 helfer/min=4.6 verkauf/min=168 sonst/min=71 anteil=1.9% ["faeller L3", "faeller L3"]
+SIMBOT axt=Gut z1 +1
+SIMBOT h=2 zone=1 lvl=1 geld=2.58 K werkzeug=3 Holzaxt rucksack=17 muehle=3 helfer=2 baeume=106 schlaege/baum=6.3 verkauf/min=229 sonst/min=92
+SIMBOT HELFER h=2 zone=1 crew=2 helfer/min=11 verkauf/min=229 sonst/min=92 anteil=3.4% ["faeller L5", "faeller L5"]
+SIMBOT ZONE 2 nach 2.36 Std (lvl 2, werkzeug 3 Holzaxt, rucksack 23)
+SIMBOT 2.8 Std: neue Axt in der Hand: Gewöhnlich Obsidian-Spalter der Schärfe Zone 2
+SIMBOT axt=Gewöhnlich z2 +1
+SIMBOT h=3 zone=2 lvl=2 geld=740 werkzeug=3 Holzaxt rucksack=23 muehle=5 helfer=2 baeume=96 schlaege/baum=6.9 verkauf/min=142 sonst/min=33
+SIMBOT HELFER h=3 zone=2 crew=2 helfer/min=16 verkauf/min=142 sonst/min=33 anteil=9.2% ["faeller L6", "faeller L6"]
+SIMBOT 3.0 Std: neue Axt in der Hand: Gewöhnlich Glut-Doppelaxt der Schärfe Zone 2
+SIMBOT 3.67 Std: Wächter vor Zone 3 gefällt
+SIMBOT ZONE 3 nach 3.85 Std (lvl 3, werkzeug 6 Stahlaxt, rucksack 25)
+SIMBOT axt=Gewöhnlich z2 +3
+SIMBOT h=4 zone=3 lvl=3 geld=436 werkzeug=8 Stahlaxt rucksack=39 muehle=8 helfer=2 baeume=77 schlaege/baum=4.4 verkauf/min=594 sonst/min=68
+SIMBOT HELFER h=4 zone=3 crew=2 helfer/min=19 verkauf/min=594 sonst/min=68 anteil=2.8% ["faeller L6", "faeller L6"]
+SIMBOT ende nach 4.0 Std
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+FERTIG code=0 sekunden=770
