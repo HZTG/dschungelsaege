@@ -100,9 +100,10 @@ func req_wecken(z: int, pos: Vector3) -> void:
 	if p == null or not pos.is_finite() or main._flat(p.global_position).distance_to(main._flat(pos)) > WECK_WEG + 4.0 or not wecken(z):
 		return
 	main.sync_prog.rpc(main.prog)
+	wecken_fx.rpc(z, pos)
+	await get_tree().create_timer(5.0).timeout  # erst das Wunder feiern, dann die Axt
 	for pl in main.players_node.get_children():
 		main.beute.geben(pl.peer_id, main.beute.wurf(z, 2), pos, "wunder")
-	wecken_fx.rpc(z, pos)
 
 
 @rpc("any_peer", "call_local", "reliable")

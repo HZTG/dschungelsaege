@@ -20,8 +20,8 @@ def hell(c, f): return tuple(min(1.0, x * f) for x in c[:3])
 def lin(h): return tuple((int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4))
 
 
-STEIN = lin('9a968a'); STEIN2 = lin('77746c'); MOOS = lin('6f9a3a'); HOLZ = lin('8a5a34'); HOLZ2 = lin('5f3d24')
-SCHILD = lin('dcb67c'); LAUB = lin('4f9a45'); LAUB2 = lin('79bf4c'); KIES = lin('c9b48a')
+STEIN = lin('bdb8aa'); STEIN2 = lin('96928a'); MOOS = lin('6f9a3a'); HOLZ = lin('8a5a34'); HOLZ2 = lin('5f3d24')
+SCHILD = lin('dcb67c'); LAUB = lin('4f9a45'); LAUB2 = lin('79bf4c'); KIES = lin('f0dcb0')
 # gleich wunder.gd SOCKEL: x, y (vorne = +), Höhe
 SOCKEL = [(3.3 * math.sin(math.radians(-105 + 30 * i)), 0.6 - 3.3 * math.cos(math.radians(-105 + 30 * i)), 0.95) for i in range(8)]
 SOCKEL += [(1.9 * math.sin(math.radians(a)), 0.6 - 1.9 * math.cos(math.radians(a)), 0.55) for a in (-75, -25, 25, 75)]
@@ -67,9 +67,25 @@ n.rohr([(0, 0, 0), (0, 0, -0.18)], [0.012, 0.012], 4, HOLZ2)
 n.loft([n.ring((0, 0, -0.3), 0.14, 6), n.ring((0, 0, -0.17), 0.03, 6)], HOLZ2, True, True)
 n.loft([n.ring((0, 0, -0.5), 0.09, 6), n.ring((0, 0, -0.4), 0.13, 6), n.ring((0, 0, -0.3), 0.1, 6)], (1.0, 0.74, 0.3, 0.0), False, True)
 out.append(n.obj("WunderLampe", M))
+# Baum vom Baumhaus (garten.gd _baumhaus): Stamm 10 m, Krone ab 9,7 m, damit sie weder Dach noch Plattform berührt
+n = Netz()
+n.loft([n.ring((x, y, z), lambda i, r=r, z=z: r * (1 + 0.22 * max(0, 1 - z / 1.5) * (i % 2)), 10, z * 0.05) for x, y, z, r in ((0, 0, 0, 1.0), (0, 0, 0.5, 0.82), (0.03, 0, 1.6, 0.7), (0.06, 0, 3.2, 0.64), (0, 0.02, 5, 0.6), (-0.05, 0.02, 6.5, 0.58), (0, 0, 8.2, 0.5), (0.03, 0, 9.6, 0.42), (0.1, 0.1, 11.5, 0.2))],
+       lambda p: hell(HOLZ, random.uniform(0.72, 1.1)))
+for a in range(6):
+    w = a / 6 * TAU + 0.3
+    n.rohr([(math.cos(w) * 0.6, math.sin(w) * 0.6, 0.6), (math.cos(w) * 1.1, math.sin(w) * 1.1, 0.12), (math.cos(w) * 1.35, math.sin(w) * 1.35, -0.1)], [0.22, 0.16, 0.05], 5, lambda p: hell(HOLZ2, random.uniform(0.9, 1.2)))
+KR = [(-1.9, 0.9, 10.9, 1.35), (1.7, 1.3, 10.8, 1.4), (1.9, -0.8, 11.2, 1.3), (-1.5, -1.1, 11.3, 1.4), (0.1, 1.9, 11.4, 1.35), (0, -0.1, 12.6, 1.75), (-0.9, 0.7, 12.0, 1.4), (1.0, 0.5, 12.1, 1.4)]
+for x, y, z, r in KR[:5]:
+    n.rohr([(0.02, 0, 9.3), (x * 0.55, y * 0.55, z - 0.7), (x, y, z)], [0.3, 0.2, 0.08], 6, HOLZ)
+for x, y, z, r in KR:
+    n.klump((x, y, z), r, lambda nn, p: hell(LAUB2 if nn.z > 0.35 else LAUB, random.uniform(0.82, 1.12)), 0.62, 0.17)
+    for k in range(7):                  # Blattspitzen brechen die glatten Flächen
+        w = random.random() * TAU
+        n.blatt((x + math.cos(w) * r * 0.8, y + math.sin(w) * r * 0.8, z + random.uniform(-0.1, 0.4) * r), (math.cos(w), math.sin(w), 0.25), 0.7, 0.4, hell(LAUB2, random.uniform(0.85, 1.1)), 0.3, 0.7, 1)
+out.append(n.obj("BaumhausBaum", M))
 raus(os.path.join(D, "..", "models", "wunder.glb"), out)
 if len(sys.argv) > 1:
-    render_icon(sys.argv[1], out[:1], 640, cam_dir=(0.15, 1.6, 0.55))
+    render_icon(sys.argv[1], out[-1:], 640, cam_dir=(0.6, 1.6, 0.1))
 
 # Bilder der zwölf Wunder fürs Fenster, aus den fertigen Modellen
 BILD = {15: ("zonen", "UferFrosch"), 19: ("zonen", "Riesenpilz"), 20: ("zonen", "Moosstamm"), 24: ("zonen", "KristallGruppe")}
