@@ -588,6 +588,7 @@ var hud: Label
 var info_label: Label
 var msg_label: Label
 var toast_box: VBoxContainer
+const TOAST_Y := 66.0  # unter den Namen am Kompass
 var aim_label: Label
 var msg_panel: PanelContainer
 var shown_money := 0.0
@@ -4275,8 +4276,8 @@ func _build_ui() -> void:
 	toast_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	toast_box.offset_left = -280
 	toast_box.offset_right = 280
-	toast_box.offset_top = 46
-	toast_box.offset_bottom = 120
+	toast_box.offset_top = TOAST_Y
+	toast_box.offset_bottom = TOAST_Y + 74
 	toast_box.alignment = BoxContainer.ALIGNMENT_BEGIN
 	toast_box.add_theme_constant_override("separation", 6)
 	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -4550,6 +4551,8 @@ func _toasts_tick() -> void:
 	if toast_box == null:
 		return
 	toast_box.visible = in_game
+	if not mobile:
+		toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y  # offenes Fenster: über den Fensterrand
 	var now := Time.get_ticks_msec()
 	var lebt := 0
 	for c in toast_box.get_children():
