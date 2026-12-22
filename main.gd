@@ -6257,6 +6257,10 @@ func code_to_ip(code: String) -> String:
 	return "%d.%d.%d.%d" % [(n >> 24) & 255, (n >> 16) & 255, (n >> 8) & 255, n & 255]
 
 
+func host_codes() -> PackedStringArray:  # fällt mit h-freunde weg
+	return PackedStringArray([einladen.mein_code()])
+
+
 func _local_ips() -> PackedStringArray:
 	var out := PackedStringArray()
 	for a in IP.get_local_addresses():
@@ -6292,12 +6296,15 @@ func _lan_tick(delta: float) -> void:
 
 
 func _host(load_save: bool) -> void:
+	if einladen.netz:
+		await einladen.netz.vorbereiten(PORT)
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(PORT, 24)
 	if err != OK:
 		menu_status.text = "Konnte nicht hosten (läuft das Spiel schon? Port %d belegt?)" % PORT
 		return
 	multiplayer.multiplayer_peer = peer
+	einladen.anbieten(peer)
 	prog = _prog_default()
 	Engine.remove_meta("saved_inv")  # Rucksäcke aus der vorher gespielten Welt
 	if load_save:
@@ -6344,9 +6351,9 @@ func _upnp_done(ip: String, u: UPNP) -> void:
 			notify_local("Freunde in deinem WLAN können zu dir kommen. Dein Code: " + einladen.mein_code())
 
 
-func _join(addr: String) -> bool:
+func _join(addr: String, port := PORT, eigen := 0) -> bool:
 	var peer := ENetMultiplayerPeer.new()
-	if peer.create_client(addr, PORT) != OK:
+	if peer.create_client(addr, port, 0, 0, 0, eigen) != OK:
 		return false
 	multiplayer.multiplayer_peer = peer
 	join_token += 1
@@ -6361,6 +6368,10 @@ func _join_timeout(token: int) -> void:
 
 
 func _on_connected() -> void:
+	if einladen.netz and einladen.netz.log_an:  # Koop-Prüfung: Zahlen nach 15 Sekunden Spiel
+		get_tree().create_timer(15.0).timeout.connect(func():
+			var p: ENetPacketPeer = multiplayer.multiplayer_peer.get_peer(1)
+			print("KOOP OK als %d, Spieler %d, Ping %d ms, Verlust %.3f" % [multiplayer.get_unique_id(), players_node.get_child_count(), p.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME), p.get_statistic(ENetPacketPeer.PEER_PACKET_LOSS) / 65536.0]))
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
 	_start_game()
 	_spawn_player(1)
