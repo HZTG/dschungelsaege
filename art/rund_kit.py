@@ -146,6 +146,9 @@ def _sorte(m):
     return "Glatt"
 
 
+HELL = 0.78  # im Spiel wirkt alles dunkler als in der Vorschau (Pixel-Muster, Schattenseite): Farben etwas anheben
+
+
 def farben_in_ecken(o):
     me = o.data; alt = list(me.materials); neu = []; idx = {}
     ca = me.color_attributes.new("Col", 'FLOAT_COLOR', 'CORNER')
@@ -162,10 +165,11 @@ def farben_in_ecken(o):
                     z.node_tree.links.new(n.outputs[0], z.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
                 neu.append(z)
     zu = [(idx[m.name if _sorte(m) is None else _sorte(m)], (1, 1, 1, 1) if _sorte(m) is None else tuple(m.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value)) for m in alt]
+    hell = lambda c: (*[v ** HELL for v in c[:3]], 1)
     ziel = []
     for p in me.polygons:
         k, c = zu[p.material_index]
-        for li in p.loop_indices: ca.data[li].color = c
+        for li in p.loop_indices: ca.data[li].color = hell(c)
         ziel.append(k)
     me.materials.clear()
     for m in neu: me.materials.append(m)

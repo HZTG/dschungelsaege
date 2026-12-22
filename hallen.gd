@@ -57,19 +57,11 @@ func bauen() -> void:
 			_wand(body, Vector3(0.32, 4.0, 0.32), Vector3(l.x + float(LP.PLAN[k][3]) * 0.5 + 0.6, 2.0, -t * 0.5 + 0.25))
 			_brett(n, BUCHT[k][0], Vector3(l.x, TRAUFE - 0.63, -t * 0.5 + 0.165), breit, 0.36, 28.0)
 			_brett(n, BUCHT[k][1], Vector3(l.x, TRAUFE - 0.99, -t * 0.5 + 0.165), breit, 0.23, 18.0)
-	_brett(_ort("rucksack"), "RUCKSACK-LADEN", Vector3(0, 4.5, -3.0), 3.1, 0.46, 60.0)
+	_brett(main.station_nodes["rucksack"], "RUCKSACK-LADEN", Vector3(0, 4.5, -3.0), 3.1, 0.46, 60.0)
 	if not headless:
-		var hafen := _ort("hafen")
+		var hafen: Node3D = main.station_nodes["hafen"]
 		ballon = main.funktionen.teil(hafen, "handel", "HafenBallon", Vector3(-2.5, 0.3, 1.2))
 		windsack = main.funktionen.teil(hafen, "handel", "HafenWindsack", Vector3(1.0, 6.3, 2.75))
-
-
-func _ort(k: String) -> Node3D:
-	var n := Node3D.new()
-	n.position = LP.ort(k)
-	n.rotation.y = LP.dreh(k)
-	main.add_child(n)
-	return n
 
 
 static func _halle(k: String) -> String:

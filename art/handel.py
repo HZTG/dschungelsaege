@@ -544,8 +544,8 @@ r += [rohr([(-1.35, 4.05, 0.78), (-1.0, 4.2, 0.78), (1.0, 4.2, 0.78), (1.35, 4.0
 r += [rohr([(1.12, 0.9, 1.1), (1.12, 0.9, 3.7), (1.12, 0.75, 3.95)], [0.09, 0.09, 0.11], KUPFER, 8), cyl(0.3, 1.0, (-1.15, 0.45, 0.72), KUPFER, 10, rot=(pi / 2, 0, 0))]
 fertig(r, "Laster")
 fertig([cyl(0.55, 0.36, (0, 0, 0), mat("Gummi", (0.14, 0.14, 0.15)), 14, rot=(0, pi / 2, 0)), cyl(0.46, 0.42, (0, 0, 0), mat("Gummi", (0.14, 0.14, 0.15)), 14, rot=(0, pi / 2, 0)), cyl(0.33, 0.44, (0, 0, 0), LACK2, 10, rot=(0, pi / 2, 0)), cyl(0.12, 0.5, (0, 0, 0), GOLD, 8, rot=(0, pi / 2, 0))] + [box((0.46, 0.07, 0.07), (0, sin(i * tau / 5) * 0.22, cos(i * tau / 5) * 0.22), LACK) for i in range(5)], "LasterRad")
-# Parkplatz: Boden-Balken links und rechts, hinten ein Prellbock mit Zapfsäule daneben (steht fest, auch wenn der Laster weg ist)
-r = [rohr([(s * 1.72, -3.9, 0.1), (s * 1.72, 3.6, 0.1)], 0.13, lambda k, i: GELB, 7) for s in (-1, 1)] + [cyl(0.137, 0.5, (s * 1.72, -3.2 + k * 1.3, 0.1), TINTE, 7, rot=(pi / 2, 0, 0)) for s in (-1, 1) for k in range(6)]
+# Parkplatz: ein Boden-Balken, laster.gd legt ihn links und rechts hin (bleibt liegen, wenn der Laster fährt)
+r = [rohr([(0, -3.9, 0.1), (0, 3.6, 0.1)], 0.13, GELB, 7)] + [cyl(0.137, 0.5, (0, -3.2 + k * 1.3, 0.1), TINTE, 7, rot=(pi / 2, 0, 0)) for k in range(6)]
 fertig(r, "LasterPlatz")
 export(os.path.join(D, "..", "models", "handel.glb"), list(P.values()))
 if len(sys.argv) > 2:  # Vorschau

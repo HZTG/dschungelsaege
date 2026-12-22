@@ -63,8 +63,10 @@ func bauen() -> void:
 	main.add_child(node)
 	var m := MeshInstance3D.new()
 	m.mesh = main.glb_mesh(GLB, "Laster")
-	var park: Node3D = main._part(main, main.glb_mesh(GLB, "LasterPlatz"), null, main.LP.ort("Laster"))  # Parkplatz bleibt stehen, wenn der Laster fährt
-	park.rotation.y = main.LP.dreh("Laster")
+	var dreh: float = main.LP.dreh("Laster")
+	for s in [-1.0, 1.0]:  # Balken am Parkplatz bleiben liegen, wenn der Laster fährt
+		var balken: Node3D = main._part(main, main.glb_mesh(GLB, "LasterPlatz"), null, main.LP.ort("Laster") + Basis(Vector3.UP, dreh) * Vector3(s * 1.72, 0, 0))
+		balken.rotation.y = dreh
 	node.add_child(m)
 	for p in RAEDER:
 		var r := MeshInstance3D.new()
