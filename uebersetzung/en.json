@@ -6304,8 +6304,6 @@
 "Puh, Combo gerettet!": "Phew, combo saved!",
 "die Fähigkeit %s Stufe %d": "the ability %s level %d",
 "%s hat die Fähigkeit %s Stufe %d gekauft!": "%s bought the ability %s level %d!",
-"Nächstes Sternbild": "Next constellation",
-"RUCKSACK-LADEN": "BACKPACK SHOP",
 "Tipp: In der Baumeister-Hütte steht für jede Station ein Modelltisch. Schau ihn an und drück [E], dann baut der Baumeister die Station größer.": "Tip: The Builder's Hut has a model table for every station. Look at it and press [E], then the builder makes the station bigger.",
 "Tipp: Domino-Kraft wächst an deinem eigenen Baum. Jede Stufe reißt mehr Bäume mit.": "Tip: Domino Power grows on your own tree. Each level takes down more trees.",
 "Tipp: Die Wendeltreppe an der Sternwarte führt auf den Balkon. Nachts schaust du mit [E] durchs Fernrohr.": "Tip: The spiral stairs at the observatory lead up to the balcony. At night, press [E] to look through the telescope.",
@@ -6447,5 +6445,14 @@
 "Tipp: Dem alten Sägewerk in Zone 14 fehlen drei Teile. Sie liegen in der Nähe im Laub. Läuft es wieder, bringt dein Holz dort 25 % mehr.": "Tip: The old sawmill in zone 14 is missing three parts. They lie in the leaves nearby. Once it runs again, your wood earns 25 % more there.",
 "Tipp: Der graue Baum in Zone 17 mag Höflichkeit. Klopf dreimal an, dann lässt er dich hinein.": "Tip: The grey tree in zone 17 likes good manners. Knock three times and it lets you in.",
 "Tipp: Blas in Zone 20 in das große Horn und schau nach oben. Dann setz dich schnell hin.": "Tip: Blow the big horn in zone 20 and look up. Then take a seat quickly.",
-"Tipp: Die Hügel in Zone 23 schlafen am Tag. Komm nachts wieder und spring über die Blätter bis zum Stern.": "Tip: The hills in zone 23 sleep during the day. Come back at night and jump across the leaves up to the star."
+"Tipp: Die Hügel in Zone 23 schlafen am Tag. Komm nachts wieder und spring über die Blätter bis zum Stern.": "Tip: The hills in zone 23 sleep during the day. Come back at night and jump across the leaves up to the star.",
+"Tipp: In der Schmiede lernst du Fähigkeiten und verbesserst sie bis Stufe 5.": "Tip: Learn abilities at the smithy and improve them up to level 5.",
+"Tipp: Erdstampfer [^]: hochspringen, aufstampfen, und eine Welle aus Erde trifft alle Bäume vor dir.": "Tip: Earth stomp [^]: jump, stomp, and a wave of earth hits every tree in front of you.",
+"Tipp: Holzfäller-Wut [0]: ein paar Sekunden lang hackst du viel schneller.": "Tip: Lumberjack rage [0]: chop much faster for a few seconds.",
+"Tipp: Riesen-Axt [ß]: Zeig auf einen dicken Baum oder Wächter, dann fällt eine riesige Axt vom Himmel.": "Tip: Giant axe [ß]: point at a big tree or guardian and a giant axe falls from the sky.",
+"Tipp: Mit Rückenwind läufst du auf Straßen und Trampelpfaden schneller.": "Tip: With Tailwind you run faster on roads and trails.",
+"Tipp: Mit dem Setzling-Upgrade wächst manchmal ein gefällter Baum gleich wieder nach.": "Tip: With the Sapling upgrade a felled tree sometimes grows back right away.",
+"Tipp: Markiere einen Baum oder Wächter mit dem Mausrad-Klick, dann kommen deine Helfer und hacken mit.": "Tip: Mark a tree or guardian with the mouse wheel button and your helpers come and chop along.",
+"fertig": "done",
+"In späteren Zonen lernst du sie in der Schmiede und verbesserst sie dort bis Stufe 5. Unten siehst du, welche Taste welche auslöst.": "Later you learn them at the smithy and improve them there up to level 5. The bar at the bottom shows which key triggers which."
 }

@@ -58,6 +58,7 @@ const BUCH := [
 	 ["Das Camp wächst", "Am Anfang steht fast nur das Lagerfeuer. An jeder Bautafel lässt du mit [E] ein Gebäude bauen. Hämmer mit [E] mit, dann ist es schneller fertig. In jeder neuen Zone kommen Bauplätze dazu."],
 	 ["Neue Ansichten [V] und [F1]", "[V] wechselt die Ansicht: durch deine Augen, von hinten, von vorne. [F1] blendet alle Anzeigen aus und wieder ein."],
 	 ["Helfer rufen [Mausrad-Klick]", "Klick mit dem Mausrad auf einen Baum oder einen Wächter. Um den Stamm liegt dann ein rot-weißes Band, und deine freien Helfer hacken mit. Noch ein Klick schickt sie zurück."],
+	 ["Fähigkeiten", "In späteren Zonen lernst du sie in der Schmiede und verbesserst sie dort bis Stufe 5. Unten siehst du, welche Taste welche auslöst."],
 	 ["Rauchen", "Zigarette, Joint oder Zigarre unten in der Leiste wählen. Der erste Klick zündet an, jeder weitere ist ein Zug. Gedrückt halten macht eine dicke Wolke."],
 	 ["Schleichen [Strg]", "Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen."],
 	 ["Eigene Gitarre", "Fritz' zweite Gitarre steht neben der Bühne: kaufen oder mit 3 gut gespielten Liedern freispielen. In der Leiste wählen, Linksklick: Lied aussuchen oder frei spielen. Laufen geht dabei auch."],
