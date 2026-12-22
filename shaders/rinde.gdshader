@@ -119,7 +119,7 @@ void fragment() {
 			bool unten = t2 < t1;
 			vec3 tr = kp + v * min(min(t1, t2), 4.0 * R);
 			float ring = step(0.5, fract(floor(length(tr.xz) * 16.0) / 16.0 * 6.0));
-			vec3 holz = mix(vec3(0.95, 0.78, 0.52), COLOR.rgb, art == 7 ? 0.6 : 0.16);
+			vec3 holz = art == 7 ? mix(vec3(0.82, 0.95, 1.0), COLOR.rgb, 0.3) : mix(vec3(0.95, 0.78, 0.52), COLOR.rgb, 0.16);
 			col = holz * mix(1.0, 0.86, ring) * (unten ? 1.12 : 0.66);
 			col *= mix(0.5, 1.0, clamp((tr.x - xe) / tief * 1.4, 0.0, 1.0));  // hinten im Keil dunkler
 			col = mix(col, holz * 1.15, step(rand, 0.035));  // helle Faserkante
