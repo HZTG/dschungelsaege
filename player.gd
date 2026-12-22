@@ -68,6 +68,7 @@ var squash_t := 0.0
 var push := Vector3.ZERO  # Update 61: Wurzelwelle vom Mega-Baum schubst weg
 const MOB_PITCH := -1.1   # Handy: Kamera schraeg von oben
 const MOB_DIST := 11.0
+const MOB_FOV := 50.0
 const MOB_REACH := 2.6
 var mob := false
 var emote_t := 0.0      # v27: Emote-Animation laeuft noch
@@ -295,28 +296,19 @@ func _ready() -> void:
 		cam.far = 400.0
 		cam.fov = float(main.cfg.fov)
 		spring.add_child(cam)
-		mob = main.mobile
-		if mob:
-			spring.position.x = 0.0
-			spring.spring_length = MOB_DIST
-			spring.collision_mask = 0  # Baeume sollen die Kamera von oben nicht wegdruecken
-			cam.fov = 50.0
+		if main.von_oben():
+			sicht_oben.call_deferred(true)
 		name_label.visible = false
 		# Ego-Werkzeug: haengt an der Kamera, unten rechts im Bild
 		view_pivot = Node3D.new()
 		view_pivot.position = Vector3(0.38, -0.42, -0.65)
 		view_pivot.rotation = Vector3(0.15, 0.35, 0)
 		cam.add_child(view_pivot)
-		var hand := MeshInstance3D.new()
-		hand.mesh = _sphere(0.08)
-		hand.material_override = _mat(skin_c)
-		view_pivot.add_child(hand)
-		var sleeve := MeshInstance3D.new()
-		sleeve.mesh = _cap(0.08, 0.5)
-		sleeve.rotation.x = PI / 2
-		sleeve.position = Vector3(0.02, -0.05, 0.25)
-		sleeve.material_override = shirt_mat
-		view_pivot.add_child(sleeve)
+		var hand: MeshInstance3D = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
+		hand.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.12, 0.0, -PI / 2.0)), false)
+		hand.scale *= 1.3  # der Griff mit Wicklung ist dick, die Finger sollen herumreichen
+		hand.position = Vector3(0.035, -0.02, 0.085)
+		hand.visible = true
 		vtool = Node3D.new()
 		vtool.position = Vector3(0, 0, 0)
 		vtool.scale = Vector3.ONE * 0.6
@@ -417,6 +409,19 @@ func _apply_skin(i: int) -> void:
 	var bc: Color = sk.get("beard", Color(0.42, 0.18, 0.06))
 	beard_mat.albedo_color = bc
 	beard2_mat.albedo_color = bc.lightened(0.18)
+
+
+## Handy: Kamera schräg von oben (an) oder ganz normal wie am PC
+func sicht_oben(an: bool) -> void:
+	mob = false
+	while first_person or vorne:
+		toggle_view()
+	mob = an
+	spring.position.x = 0.0 if an else 0.9
+	spring.spring_length = MOB_DIST if an else 5.0
+	spring.collision_mask = 0 if an else 1  # Bäume sollen die Kamera von oben nicht wegdrücken
+	cam.fov = MOB_FOV if an else float(main.cfg.fov)
+	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if an else Vector3(pitch, yaw, 0)
 
 
 ## Taste [V]: Ich-Sicht, von hinten, von vorne
@@ -581,14 +586,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_local():
 		return
 	for a in ["chop", "shoot"]:  # jeder Klick zählt beim Drücken, auch kurz angetippt oder während die Axt noch zurückschwingt
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and event.is_action_pressed(a):
+		if main.steuert() and event.is_action_pressed(a):
 			klick[a] = Time.get_ticks_msec()
 			klick_neu = klick_neu or a == "chop"
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and main.steuert() and not mob:
 		var sens: float = 0.003 * float(main.cfg.sens) * (cam.fov / maxf(1.0, float(main.cfg.fov)) if cam else 1.0)  # Update 88: beim Zoomen ruhiger
 		yaw -= event.relative.x * sens
 		pitch = clamp(pitch - event.relative.y * sens, -1.3, 0.9)
-	elif not mob and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and main.overlay_kind == "":
+	elif not main.mobile and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and not main.steuert() and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -940,7 +945,7 @@ func cheer() -> void:
 
 func _local_move(delta: float) -> void:
 	var look := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-	if look.length() > 0.18 and not mob and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:  # Controller: rechter Stick schaut
+	if look.length() > 0.18 and not mob and main.steuert():  # Controller: rechter Stick schaut
 		var ps: float = 2.6 * float(main.cfg.sens) * delta
 		yaw -= look.x * ps
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
@@ -952,7 +957,7 @@ func _local_move(delta: float) -> void:
 	if ride_t >= 0.0:  # Update 43: Floss / Seilbahn faehrt dich
 		ride_t = minf(1.0, ride_t + delta / ride_dur)
 		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
-		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
+		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
 		velocity = Vector3.ZERO
 		pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 		if ride_t >= 1.0:
@@ -960,8 +965,6 @@ func _local_move(delta: float) -> void:
 			main.ride_done()
 		return
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if mob and main.joy_vec.length() > 0.12:
-		input = main.joy_vec
 	if squash_t > 0.0 or not _playing():
 		input = Vector2.ZERO  # plattgemacht oder im Menue: nicht bewegen
 	var dir := (Basis(Vector3.UP, 0.0 if mob else yaw) * Vector3(input.x, 0, input.y))
@@ -970,7 +973,7 @@ func _local_move(delta: float) -> void:
 		if dir.length() > 0.1:
 			yaw = lerp_angle(yaw, atan2(-dir.x, -dir.z), minf(1.0, delta * 12.0))
 	else:
-		dir = dir.normalized()
+		dir = dir.limit_length(1.0) if main.mobile else dir.normalized()
 	var speed := SPRINT if Input.is_action_pressed("sprint") and not schleicht else WALK
 	if main.has_buff("speed"):
 		speed *= 1.6  # Kokosnuss
@@ -981,6 +984,8 @@ func _local_move(delta: float) -> void:
 		speed *= main.tiere.speed_mult(player_name)  # Update 62: Kapi-Begleiter
 	if main.funktionen and is_local():
 		speed *= main.funktionen.speed_mult(riding)  # Update 125: Bananen-Limo, Wirts-Spezial, satter Kapi
+	if is_local():
+		speed *= main.faehig.tempo(self)  # Update 149: Rückenwind
 	if main.welt3 and is_local():
 		speed *= main.welt3.speed_mult()  # Update 91: Schlamm bremst
 	if main.holz2 and is_local():
@@ -1036,7 +1041,7 @@ func _playing() -> bool:
 		return false  # Update 132: freie Foto-Kamera
 	if main.film and main.film.an:
 		return false  # Update 149: Filmszene
-	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or has_meta("reel") or (mob and main.overlay_kind == "" and not main.build_mode)
+	return main.steuert() or has_meta("reel")
 
 
 func _aim(length: float) -> Dictionary:
@@ -1075,7 +1080,7 @@ func _local_chop(delta: float) -> void:
 	chop_timer -= delta
 	if was > 0.0 and chop_timer <= 0.0:
 		ready_at = Time.get_ticks_msec()
-	chopping = _gedrueckt("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode and not (main.dorf and main.dorf.modus != "")  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
+	chopping = _gedrueckt("chop") and main.steuert() and squash_t <= 0.0 and not main.build_mode and not (main.dorf and main.dorf.modus != "")  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
 	if main.wz2 and main.wz2.saegt >= 0:  # Update 86: beim Zwei-Mann-Saegen zaehlt Linksklick fuer den Takt
 		chopping = false
 	if main.handwerk and main.handwerk.axt_weg(peer_id):  # Update 113: Axt steckt im Baum oder fliegt
@@ -1191,7 +1196,7 @@ func _local_chop(delta: float) -> void:
 		# v33: Klick genau im Takt (kurz nachdem die Axt wieder bereit ist) = perfekter Schlag
 		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and (key.begins_with("t") or key.begins_with("f"))
 		perfect_n = perfect_n + 1 if perfect else 0
-		var dmg: float = main.tool_dmg_fuer(peer_id) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (3.0 if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
+		var dmg: float = main.tool_dmg_fuer(peer_id) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (main.crit_mult() if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
 		main.hit_fx(hit.position, crit, dmg, info.color, perfect_n if perfect else 0)
 		if key.begins_with("t") and not crit and not perfect and not mob and not _saw() and info.r >= 0.9 and randf() < STUCK_CHANCE:
 			stuck = true
@@ -1274,6 +1279,7 @@ func _place_weak(info: Dictionary) -> void:
 	weak_base = 2.0 if big else 1.0
 	weak_ms = Time.get_ticks_msec()
 	_scale_weak()
+	main.faehig.zielauge(weak)
 	weak.visible = true
 
 

@@ -211,9 +211,9 @@ func _punkte_module() -> void:
 		_p(["freund", "baum"], main.freunde.BAUM_POS, 3.8, Vector3(3, 4.5, 3))
 	if main.halle and main.halle.hall:
 		for i in main.halle.SLOT_X.size():
-			_p(["halle", 0, i], main.halle.hall.to_global(Vector3(main.halle.SLOT_X[i], 0, main.halle.SLOT_Z)), 2.4, Vector3(0.9, 2.2, 1.0), 1)
-		_p(["halle", 1, 0], main.halle.hall.to_global(main.halle.HUT_POS), 3.0, Vector3(1.8, 2.0, 1.4), 1)
-		_p(["halle", 2, 0], main.halle.hall.to_global(main.halle.HL_POS), 3.0, Vector3(1.8, 2.0, 1.4), 1)
+			_p(func(_q): return main.halle.teil_key(0, i), main.halle.hall.to_global(Vector3(main.halle.SLOT_X[i], 0, main.halle.SLOT_Z)), 2.4, Vector3(1.1, 2.2, 1.0), 1)
+		_p(func(_q): return main.halle.teil_key(1, 0), main.halle.hall.to_global(main.halle.HUT_POS), 3.0, Vector3(1.8, 2.0, 1.4), 1)
+		_p(func(_q): return main.halle.teil_key(2, 0), main.halle.hall.to_global(main.halle.HL_POS), 3.0, Vector3(1.8, 2.0, 1.4), 1)
 	var do: Node = main.dorf
 	if do:
 		_p(["dorf", "brot"], do.BROT_POS, 3.2, Vector3(2.0, 2.2, 1.8), 1)
@@ -709,6 +709,10 @@ func _vorbilder() -> Array:
 	if ziel.size() > 2 and str(ziel[0]) == "fk" and str(ziel[2]) in ["brunnen", "platz", "stand", "brett", "tafel"]:  # ganze Stände der Spaß-Ecke
 		var fm := main.funktionen.get_node_or_null(str(ziel[1])) as Node
 		n = fm.get("node") if fm else null
+	if not ziel.is_empty() and str(ziel[0]) == "halle":  # Hebel, Knopf, Chips, Schale: nur dieses Teil
+		n = main.halle.teil_node(ziel)
+		if n == null:
+			return []
 	var out: Array = []
 	if n != null and is_instance_valid(n):
 		out = _modelle(n)

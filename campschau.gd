@@ -72,6 +72,36 @@ static func posen(main: Node, teil: String) -> void:
 				main.day_time = 0.5
 				var b := Basis(Vector3.UP, LP.dreh(v[1]))
 				luft.call(LP.ort(v[1]) + b * (v[2] as Vector3), LP.ort(v[1]) + b * (v[3] as Vector3))])
+		var h: Node3D = main.halle  # Update 149: alle drei Spiele aus der Sicht dessen, der davorsteht
+		var vor := func(o: Vector3, hin: Vector3):
+			main.day_time = 0.5
+			luft.call(h.wpos(o), h.wpos(hin))
+		var am := Vector3(h.SLOT_X[1], 0, h.SLOT_Z)
+		sp.append(["bandit_vorn", func():
+			vor.call(am + Vector3(0, 1.75, -1.7), am + Vector3(0, 1.4, 0))])
+		sp.append(["bandit_dreht", func():
+			h.slot_spin(1, [2, 2, 2], 1, 3000.0, "3x Melone! x12", true)
+			h.spins[1].t = 0.18
+			vor.call(am + Vector3(0.3, 1.7, -1.5), am + Vector3(-0.1, 1.35, 0))])
+		sp.append(["bandit_gewinn", func():
+			vor.call(am + Vector3(0, 1.75, -1.6), am + Vector3(0, 1.3, 0))])
+		sp.append(["halle_gewinne", func():
+			vor.call(Vector3(0.75, 1.8, 2.6), Vector3(0.75, 2.0, 5.6))])
+		sp.append(["huetchen_ruhe", func():
+			vor.call(h.HUT_POS + Vector3(0, 1.75, -1.9), h.HUT_POS + Vector3(0, 1.25, 0.1))])
+		sp.append(["huetchen_mischt", func():
+			h.hut_shuffle(1)
+			h.hut_t = 0.4
+			vor.call(h.HUT_POS + Vector3(0, 1.75, -1.9), h.HUT_POS + Vector3(0, 1.25, 0.1))])
+		sp.append(["huetchen_zeigt", func():
+			h.hut_reveal(1, 0, 2, 0.0)
+			h.hut_t = 1.2
+			vor.call(h.HUT_POS + Vector3(0, 1.75, -1.9), h.HUT_POS + Vector3(0, 1.25, 0.1))])
+		sp.append(["karte_ruhe", func():
+			vor.call(h.HL_POS + Vector3(0, 1.75, -1.9), h.HL_POS + Vector3(0, 1.3, 0.1))])
+		sp.append(["karte_spiel", func():
+			h.hl_state(1, {"active": true, "card": 12, "bet": 250.0, "mult": 2.6, "streak": 2, "msg": "Richtig! 2 in Folge\nGewinn  650"})
+			vor.call(h.HL_POS + Vector3(0, 1.75, -1.9), h.HL_POS + Vector3(0, 1.3, 0.1))])
 		sp.append(["konzert", func():
 			main.day_time = 0.5
 			luft.call(main.FIRE_POS + Vector3(-4.5, 3.4, -2.5), main.FIRE_POS + Vector3(8, 1.8, 0))])

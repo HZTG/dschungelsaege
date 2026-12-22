@@ -189,7 +189,7 @@ static func verb(k: String) -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if wahl < ERSTE or main == null or not main.in_game or main.build_mode or main.overlay_kind != "" or main.local_player == null:
 		return
-	if event.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and main.local_player._playing():
+	if event.is_action_pressed("chop") and main.steuert() and main.local_player._playing():
 		benutzen()
 
 
@@ -240,7 +240,7 @@ func _in_hand(p: Node, k: String) -> void:
 	if p.view_pivot:
 		p.vtool.visible = p.tool_pivot.visible
 		var isst: bool = main.haende and main.haende.anim == "essen"
-		_modell(p.view_pivot, k if ist and not isst else "", Vector3(0, 0.05, -0.04), 0.26, Vector3(0.1, 0.6, 0))
+		_modell(p.view_pivot, k if ist and not isst else "", Vector3(0, 0.0, -0.05), 0.26, Vector3(0.1, 0.6, 0))
 
 
 func _modell(an: Node3D, k: String, pos: Vector3, gr: float, dreh: Vector3) -> void:

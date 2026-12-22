@@ -150,13 +150,46 @@ def automat(nr, m):
          dreh([(0.72, 0), (0.72, 0.16), (0.6, 0.24), (0.6, 0.95), (0.74, 1.05), (0.7, 1.16)], lambda q, b: GOLD if q in (0, 4) else m, 12, (0, 0, 0), 0.94, 0.7, 5.0),
          box((1.0, 0.06, 0.62), (0, 0.36, 1.55), SCHWARZ), box((1.1, 0.09, 0.09), (0, 0.37, 1.9), GOLD, 0.02), box((1.1, 0.09, 0.09), (0, 0.37, 1.2), GOLD, 0.02),
          form(schildform(0.72, 0.3), 0.09, (0, 0.38, 2.18), SCHWARZ),
-         form(schildform(0.5, 0.16), 0.3, (0, 0.55, 1.08), MET, 'XY'), form(schildform(0.4, 0.3), 0.06, (0, 0.5, 0.42), SCHWARZ),
+         form(schildform(1.12, 0.34), 0.1, (0, 0.58, 1.04), GOLD, 'XY'), form(schildform(1.04, 0.27), 0.12, (0, 0.585, 1.045), MET, 'XY'),  # Ablage mit den drei Einsatz-Knöpfen (eigene Teile, halle.gd)
+         form(schildform(1.0, 0.36), 0.1, (0, 0.46, 0.76), GOLD), form(schildform(0.92, 0.29), 0.14, (0, 0.46, 0.76), SCHWARZ),  # Anzeige: Einsatz
+         form(schildform(0.62, 0.2), 0.36, (0, 0.52, 0.24), GOLD, 'XY'), form(schildform(0.5, 0.12), 0.38, (0, 0.52, 0.255), SCHWARZ, 'XY'),  # Münzschale
+         cyl(0.15, 0.1, (-0.62, 0, 1.15), GOLD, 10, rot=(0, pi / 2, 0)),
          form(stern(0.24), 0.12, (0, -0.05, 2.82), GOLD)]
     a += birnen([(cos(pi * k / 6) * 0.59, 0.36, 1.99 + sin(pi * k / 6) * 0.57) for k in range(7)], LICHT, 0.06)
-    a += [cyl(0.075, 0.06, (x, 0.56, 1.17), NEONB if x else NEONP, 6) for x in (-0.26, 0.0, 0.26)]
     return join(a, "Automat%d" % nr)
 automaten = [automat(i, m) for i, m in enumerate((ROT, BLAU, GRUEND, LILA))]
-hebel = join([cyl(0.05, 0.9, (0, 0, 0.45), MET, 6), ico(0.14, (0, 0, 0.97), ROT), cyl(0.11, 0.14, (0, 0, 0.0), GOLD, 8, rot=(0, pi / 2, 0))], "Hebel")
+hebel = join([cyl(0.045, 0.72, (0, 0, 0.36), MET, 8), dreh([(0.05, 0), (0.14, 0.06), (0.17, 0.17), (0.13, 0.28), (0.04, 0.33)], ROT, 10, (0, 0, 0.66)), cyl(0.075, 0.05, (0, 0, 0.65), GOLD, 10), cyl(0.13, 0.12, (0, 0, 0.0), GOLD, 10, rot=(0, pi / 2, 0))], "Hebel")
+
+# ---------------------------------------------------------------- Zum Anfassen: Knöpfe, Chips, Pfeile, Stapel, Tafeln
+GRAU = mat("KnopfGrau", (0.95, 0.9, 0.8))
+extra = []
+for i, m in enumerate((GRUEN, GOLD, ROT)):
+    k = [dreh([(0.115, 0), (0.115, 0.05), (0.09, 0.085), (0.0, 0.09)], m, 12, deckel=False)]
+    k += [cyl(0.03, 0.03, ((j - i / 2) * 0.062, 0, 0.09), GRAU, 10) for j in range(i + 1)]  # ein, zwei, drei Punkte
+    extra.append(join(k, "Knopf%d" % i))
+    c = []
+    for j in range([2, 4, 7][i]):
+        x, y = 0.006 * sin(j * 2.3), 0.006 * cos(j * 3.1)
+        c += [cyl(0.105, 0.032, (x, y, 0.018 + j * 0.036), m, 12), cyl(0.085, 0.036, (x, y, 0.018 + j * 0.036), GRAU, 12), cyl(0.06, 0.039, (x, y, 0.018 + j * 0.036), m, 12)]
+    extra.append(join(c, "Chips%d" % i))
+def pfeil(hoch, m, name):
+    q = 1 if hoch else -1
+    f = [(0, 0.24), (0.24, -0.01), (0.1, -0.01), (0.1, -0.22), (-0.1, -0.22), (-0.1, -0.01), (-0.24, -0.01)]
+    g = [(0, 0.31), (0.33, -0.05), (0.15, -0.05), (0.15, -0.27), (-0.15, -0.27), (-0.15, -0.05), (-0.33, -0.05)]
+    u = [form([(x, z * q) for x, z in g][::q], 0.07, (0, 0, 0.45), GOLD, mitte=(0, 0.02 * q)), form([(x, z * q) for x, z in f][::q], 0.12, (0, 0, 0.45), m, mitte=(0, 0.02 * q)), cyl(0.035, 0.24, (0, 0, 0.12), GOLD, 8), dreh([(0.15, 0), (0.14, 0.03), (0.05, 0.05)], GOLD, 10)]
+    return join(u, name)
+extra += [pfeil(True, GRUEN, "PfeilHoch"), pfeil(False, ROT, "PfeilTief")]
+def lagekarte(z, w, m):
+    pts = [(x * cos(w) - y * sin(w), x * sin(w) + y * cos(w)) for x, y in [(sx * (0.17 - 0.04) + cos(a) * 0.04, sy * (0.24 - 0.04) + sin(a) * 0.04) for sx, sy, a0 in ((1, 1, 0), (-1, 1, 1), (-1, -1, 2), (1, -1, 3)) for a in (a0 * pi / 2, a0 * pi / 2 + pi / 4, a0 * pi / 2 + pi / 2)]]
+    return form(pts, 0.022, (0, 0, z), m, 'XY')
+extra.append(join([lagekarte(0.012 + k * 0.024, 0.05 * sin(k * 2.1), KOKOSIN if k % 2 else ROT) for k in range(9)] + [form(stern(0.1), 0.01, (0, 0, 0.222), GOLD, 'XY')], "KartenStapel"))
+# kleine Tafel auf dem Tisch, nach hinten gelehnt; Schrift kommt aus halle.gd
+extra.append(join([form(schildform(1.0, 0.42), 0.05, (0, 0, 0.25), GOLD), form(schildform(0.92, 0.34), 0.08, (0, 0, 0.25), DUNKEL)] + [box((0.07, 0.2, 0.07), (s * 0.3, 0, 0.03), GOLD, 0.02) for s in (-1, 1)], "TischTafel"))
+# Gewinn-Tafel an der Rückwand: sechs Felder, Bilder und Zahlen kommen aus halle.gd
+gt = [form(schildform(1.0, 2.7), 0.1, (0, 0, 0), GOLD), form(schildform(0.94, 2.56), 0.14, (0, 0, 0), DUNKEL)]
+gt += [form(schildform(1.25, 0.31), 0.17, (0, 0, 0.76 - k * 0.345), CREME if k else GOLD) for k in range(6)]
+extra.append(join(gt, "GewinnTafel"))
+extra.append(join([cyl(0.075, 0.025, (0, 0, 0), GOLD, 10), cyl(0.05, 0.032, (0, 0, 0), LICHT, 10)], "HallenMuenze"))
 
 # ---------------------------------------------------------------- Runder Spieltisch: Filz, Goldrand, gedrehte Beine (2.6 x 1.5)
 def oval(b, t):
@@ -174,11 +207,12 @@ def karte_form(b, h, r=0.07):
 karte = join([form(karte_form(0.6, 0.85), 0.03, (0, 0, 0), KOKOSIN), form(karte_form(0.64, 0.89), 0.02, (0, 0, 0), ROT)], "Spielkarte")
 fliege = join([form([(0, 0.02), (s * 0.2, 0.1), (s * 0.23, 0), (s * 0.2, -0.1), (0, -0.02)], 0.07, (0, 0, 0), ROT) for s in (-1, 1)] + [ico(0.05, (0, 0.02, 0), GOLD)], "Fliege")
 
-alle = [halle] + automaten + [hebel, tisch, schale, haenge, karte, fliege]
+alle = [halle] + automaten + [hebel, tisch, schale, haenge, karte, fliege] + extra
 for x in alle: print("%-14s %5d Dreiecke" % (x.name, dreiecke(x)))
 export(os.path.join(M, "halle.glb"), alle)
 vorschau("Halle", [halle], ((0.5, 1.7, 0.45), (-1.1, -1.5, 0.5)), 600)
 vorschau("HalleInnen", automaten[:1] + [tisch], ((0.6, 1.7, 0.6),))
+for e in extra: vorschau(e.name, [e], ((0.5, 1.7, 0.8),))
 if os.environ.get("ICONS"):
     render_icon(os.path.join(I, "st_halle.png"), [halle], 128, cam_dir=(1.0, 1.7, 0.9))
     render_icon(os.path.join(I, "automat.png"), automaten[:1], 128, cam_dir=(1.0, 1.6, 0.7))

@@ -7,9 +7,12 @@ const LEISE := Color(0.86, 0.88, 0.78)
 const TASTEN := [["WASD", "laufen"], ["Shift", "rennen"], ["Leertaste", "springen"], ["Linksklick", "hacken"], ["Rechtsklick", "Waffe gegen Affen"], ["E", "benutzen, kaufen"],
 	["Q", "Stamm werfen"], ["Tab", "Rucksack"], ["M", "Karte"], ["B", "bauen"], ["V", "Ego-Sicht"], ["P", "Fotos"], ["Z", "Holztafel"], ["N", "Affen-Sachen wechseln"], ["F2", "Beitritts-Code kopieren"], ["Esc", "Menü und Einstellungen"]]
 
+const TOUCH := preload("res://touch.gd")
+
 var main: Node
 var seite := ""
 var tafel: PanelContainer
+var figur: PanelContainer
 var tafel_titel: Label
 var seiten := {}        # Name -> Control
 var knoepfe := {}       # Name -> Button
@@ -22,15 +25,16 @@ var sicher := -1        # Welt, bei der "Neu anfangen" schon einmal gedrückt wu
 func bauen(bg: Control) -> void:
 	var m = main
 	var stil: Theme = m.guistil.stil_theme()
+	var hoch: int = 128 if m.mobile else 262  # Handy: flacher Bildschirm, alles rückt zusammen
 	# Holzschild mit dem Namen
 	var schild := PanelContainer.new()
 	schild.add_theme_stylebox_override("panel", m.guistil.brett())
-	schild.position = Vector2(56, 44)
+	schild.position = Vector2(56, 16 if m.mobile else 44)
 	bg.add_child(schild)
 	var sv := VBoxContainer.new()
 	sv.add_theme_constant_override("separation", -6)
 	schild.add_child(sv)
-	var titel: Label = m._lbl(sv, 76, Color(1, 0.82, 0.26))
+	var titel: Label = m._lbl(sv, 48 if m.mobile else 76, Color(1, 0.82, 0.26))
 	titel.text = "DSCHUNGELSÄGE"
 	titel.add_theme_constant_override("outline_size", 16)
 	titel.add_theme_color_override("font_outline_color", Color(0.22, 0.1, 0.02))
@@ -38,13 +42,14 @@ func bauen(bg: Control) -> void:
 	titel.add_theme_constant_override("shadow_offset_y", 6)
 	var unter: Label = m._lbl(sv, 21, Color(0.9, 1, 0.8))
 	unter.text = "Fällt den ganzen Dschungel. Bis zum Mega-Baum."
+	unter.visible = not m.mobile
 	unter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Knopf-Spalte
 	var spalte := VBoxContainer.new()
 	spalte.theme = stil
-	spalte.position = Vector2(56, 262)
+	spalte.position = Vector2(56, hoch)
 	spalte.custom_minimum_size = Vector2(400, 0)
-	spalte.add_theme_constant_override("separation", 14)
+	spalte.add_theme_constant_override("separation", 9 if m.mobile else 14)
 	bg.add_child(spalte)
 	weiter = _knopf(spalte, "Weiterspielen", 34, 92, func(): m._host(true))
 	weiter_text = m._lbl(spalte, 18, LEISE)
@@ -77,7 +82,7 @@ func bauen(bg: Control) -> void:
 	tafel = PanelContainer.new()
 	tafel.theme = stil
 	tafel.add_theme_stylebox_override("panel", m.guistil.brett())
-	tafel.position = Vector2(496, 262)
+	tafel.position = Vector2(496, hoch)
 	tafel.custom_minimum_size = Vector2(660, 0)
 	tafel.visible = false
 	bg.add_child(tafel)
@@ -112,6 +117,7 @@ func zeig(s: String) -> void:
 	seite = s
 	sicher = -1
 	tafel.visible = s != ""
+	figur.visible = not (main.mobile and tafel.visible)
 	for k in seiten:
 		seiten[k].visible = k == s
 	if s == "":
@@ -249,7 +255,9 @@ func _tasten(v: VBoxContainer) -> void:
 	g.add_theme_constant_override("h_separation", 14)
 	g.add_theme_constant_override("v_separation", 9)
 	v.add_child(g)
-	for t in TASTEN:
+	if main.mobile:
+		g.columns = 2
+	for t in (TOUCH.HILFE if main.mobile else TASTEN):
 		var kappe := PanelContainer.new()
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = Color(0.95, 0.72, 0.13)
@@ -266,6 +274,9 @@ func _tasten(v: VBoxContainer) -> void:
 		var l: Label = main._lbl(g, 18, Color(1, 0.96, 0.86))
 		l.text = t[1]
 		l.custom_minimum_size = Vector2(160, 0)
+		if main.mobile:
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			l.custom_minimum_size.x = 440
 
 
 # ---------------------------------------------------------------- Dein Holzfäller
@@ -273,6 +284,7 @@ func _tasten(v: VBoxContainer) -> void:
 func _figur(bg: Control, stil: Theme) -> void:
 	var m = main
 	var p := PanelContainer.new()
+	figur = p
 	p.theme = stil
 	p.add_theme_stylebox_override("panel", m.guistil.brett())
 	p.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -287,8 +299,10 @@ func _figur(bg: Control, stil: Theme) -> void:
 	m._lbl(v, 24, GOLD).text = "Dein Holzfäller"
 	m.name_edit = LineEdit.new()
 	m.name_edit.placeholder_text = "Dein Name"
-	var alt: String = m.cfg.get("name", "")  # Name bleibt über Neustarts erhalten (einstellungen.cfg)
-	m.name_edit.text = Engine.get_meta("last_name", alt if alt != "" else "Holzfäller%d" % (randi() % 100))
+	if str(m.cfg.name).strip_edges() == "":  # einmal würfeln und behalten: am Namen hängen Haus, Äxte und Rucksack
+		m.cfg.name = "Holzfäller%d" % (randi() % 100)
+		m._save_settings()
+	m.name_edit.text = m.cfg.name
 	m.name_edit.max_length = 20
 	m.name_edit.custom_minimum_size = Vector2(380, 52)
 	m.name_edit.add_theme_font_size_override("font_size", 23)
@@ -329,6 +343,12 @@ func _skin(d: int) -> void:
 
 ## Kontrollbilder (--menuebild, ohne --host)
 func posen() -> void:
+	if main.mobile:
+		main.get_window().size = Vector2i(1200, 540)
+		main.shot_posen.append(["handy_menue", func(): zeig("")])
+		for s in seiten:
+			main.shot_posen.append(["handy_menue_" + s, func(): zeig(s)])
+		return
 	main.get_window().size = Vector2i(1920, 1080)
 	main.shot_posen.append(["menue_start", func(): zeig("")])
 	for s in seiten:

@@ -279,7 +279,7 @@ func ring_at(key: Vector2i) -> Vector3:
 	if h % 5 != 0:
 		return Vector3.INF
 	var p := Vector3((key.x + 0.25 + 0.5 * float(h % 83) / 83.0) * RING_CELL, 0, (key.y + 0.25 + 0.5 * float(h % 79) / 79.0) * RING_CELL)
-	if not main._meadow(p) or main._on_trail(p, 5.0):
+	if not main._meadow(p) or main._on_trail(p, 5.0) or (main.draussen and main.draussen.spaet.frei_halten(p, 4.5)):
 		return Vector3.INF
 	return p
 

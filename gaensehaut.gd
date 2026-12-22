@@ -118,7 +118,7 @@ func _naechstes() -> void:
 ## "+8 % Schaden" -> 8.0 und die Einheit, damit man Gesamt vorher/nachher zeigen kann
 static func zahl(desc: String) -> Array:
 	var re := RegEx.new()
-	re.compile("([+-]?[0-9]+(?:\\.[0-9]+)?)\\s*(%|x)?")
+	re.compile("([+-]?[0-9]+(?:\\.[0-9]+)?)\\s*(%|x|s\\b|m\\b)?")
 	var m := re.search(desc)
 	if m == null:
 		return []
@@ -128,7 +128,7 @@ static func zahl(desc: String) -> Array:
 static func gesamt(z: Array, lvl: int) -> String:
 	var v: float = float(z[0]) * lvl
 	var s := ("%d" % int(round(v))) if absf(v - round(v)) < 0.01 else ("%.2f" % v).rstrip("0")
-	return ("+" if v > 0 else "") + s + (" %" if str(z[1]) == "%" else str(z[1]))
+	return ("+" if v > 0 else "") + s + (str(z[1]) if str(z[1]) in ["", "x"] else " " + str(z[1]))
 
 
 @rpc("authority", "call_local", "reliable")

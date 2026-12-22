@@ -1,7 +1,7 @@
 extends Node
 ## Update 147 große Hallen (Adrian: "nicht so viele kleine Stationen, sondern mehrere größere", "erkennen, was da passiert"):
 ## Werkstatt, Holzlager und Markthalle. Die Stationen darin bleiben, was sie sind, jede steht in ihrer eigenen Bucht.
-## Am Balken über jeder Bucht hängt ein Brett: Name und was man dort macht. Plätze: lagerplan.gd (HALLEN, PLAN). Modell: art/hallen.py.
+## Am Balken über jeder Bucht hängt ein Brett: Name und was man dort macht. Plätze: lagerplan.gd (HALLEN, PLAN). Modelle: art/werkhallen.py, art/handel.py.
 
 const LP := preload("res://lagerplan.gd")
 const HANDEL := "res://models/handel.glb"  # Update 149: Markthalle mit Zeltkuppeln, Luftschiff-Hafen, Riesen-Rucksack (art/handel.py)
