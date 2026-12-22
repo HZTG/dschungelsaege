@@ -241,7 +241,7 @@ func bauen() -> void:
 		licht.visible = false
 		innen.add_child(licht)
 		lichter.append([licht, gl])
-	fk.kollision(node, [[Vector3(8.3, 6.2, 7.55), Vector3(0, 3.1, 3.425)], [Vector3(3.6, 1.2, 0.8), TRESEN + Vector3(0, 0.6, 0)],
+	fk.kollision(node, [[Vector3(8.0, 7.6, 7.2), Vector3(0, 3.8, 3.6)], [Vector3(3.6, 1.2, 0.8), TRESEN + Vector3(0, 0.6, 0)],
 		[Vector3(2.0, 0.24, 1.6), BUEHNE + Vector3(0, 0.12, 0)], [Vector3(0.3, 1.1, 0.3), TISCHE[0] + Vector3(0, 0.55, 0)],
 		[Vector3(0.3, 1.1, 0.3), TISCHE[1] + Vector3(0, 0.55, 0)], [Vector3(0.3, 1.1, 0.3), TISCHE[2] + Vector3(0, 0.55, 0)]])
 	wirt = _figur("kunden", "Kunde5", WIRT, 0.0)
