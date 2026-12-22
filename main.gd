@@ -21916,7 +21916,7 @@ func ore_info(id: int) -> Dictionary:
 		return {}
 	var e: Dictionary = ETAGEN[ore_cave[id]]
 	var locked := unlocked_zone < int(e.zone)
-	return {"name": ITEMS[ore_kind[id]].name + "-Ader", "pos": ore_pos[id], "r": 1.25, "h": 2.0, "hp": ore_hp[id], "max": ore_max(id),
+	return {"name": tr(ITEMS[ore_kind[id]].name) + tr("-Ader"), "pos": ore_pos[id], "r": 1.25, "h": 2.0, "hp": ore_hp[id], "max": ore_max(id),
 		"alive": ore_state[id] == 0, "locked": locked, "msg": "Diese Etage braucht Zone %d." % int(e.zone) if locked else "", "hard": "",
 		"color": ITEMS[ore_kind[id]].color}
 
