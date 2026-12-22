@@ -246,6 +246,7 @@ const BOSSES := [
 	{"name": "Kristall-Koloss", "bark": Color(0.45, 0.65, 0.95), "leaf": Color(0.6, 0.9, 1.0), "item": "juwel"},
 	{"name": "Goldener Ur-Baum", "bark": Color(0.85, 0.65, 0.2), "leaf": Color(1.0, 0.85, 0.3), "item": "gold"},
 ]
+const Tempel := preload("res://tempel.gd")  # Update 149
 const TEMPLES := [Vector3(77, 0, 179), Vector3(-221, 0, 49), Vector3(316, 0, 519), Vector3(-354, 0, 783), Vector3(762, 0, 518)]  # Update 49: mit der Karte nach aussen gewandert
 
 # Gebaeude im Camp (Plätze: lagerplan.gd)
@@ -3638,15 +3639,18 @@ func _build_camp() -> void:
 	wl.name = "lbl"
 	# Teleporter
 	st = _station("portal", camp)
-	for i in 10:
-		var a := TAU * i / 10.0
-		var stone := _box(Vector3(0.9, 0.9, 0.7), Vector3(cos(a) * 2.0, 2.2 + sin(a) * 2.0, 0), Color(0.55, 0.58, 0.6), st, false)
-		stone.rotation.z = a
-	var disc := _mesh(_cyl(1.6, 1.6, 0.08, 24), Vector3(0, 2.2, 0), Color(0.3, 0.9, 1.0), st)
-	disc.rotation.x = PI / 2
-	_glow(disc, Color(0.2, 0.8, 1.0), 2.5)
 	_box(Vector3(5, 0.3, 2), Vector3(0, 0.15, 0), Color(0.5, 0.52, 0.55), st)
-	_dress(st, "Portal", [disc])
+	_dress(st, "Portal", [], "res://models/abenteuer.glb")  # Update 149: art/abenteuer.py
+	var disc := MeshInstance3D.new()
+	disc.mesh = glb_mesh("res://models/abenteuer.glb", "PortalScheibe")
+	disc.position = Vector3(0, 2.2, 0)
+	disc.material_override = wirbel_mat(Color(0.2, 0.08, 0.42), Color(0.16, 0.62, 0.78), Color(0.75, 1.0, 0.95), Vector2.ZERO, 1.7)
+	st.add_child(disc)
+	var pl := OmniLight3D.new()
+	pl.light_color = Color(0.45, 0.8, 1.0)
+	pl.omni_range = 5.0
+	pl.position = Vector3(0, 2.2, -1.4)
+	st.add_child(pl)
 	_label("TELEPORTER\n[E] Reisen", o + Vector3(0, 5.6, 0), st, 80)
 	# Trophaeen-Regal
 	st = _station("trophaeen", camp)
@@ -3760,24 +3764,9 @@ func top_name() -> String:
 	return best
 
 
-func _build_temple(i: int, p: Vector3) -> void:
-	var t := Node3D.new()
-	add_child(t)
-	for s in 4:
-		var w := 10.0 - s * 2.2
-		_box(Vector3(w, 1.4, w), p + Vector3(0, 0.7 + s * 1.4, 0), Color(0.62, 0.62, 0.52).darkened(s * 0.06), t)
-	var bm := BoxMesh.new()
-	bm.size = Vector3(1.2, 0.8, 0.8)
-	var chest := _mesh(bm, p + Vector3(0, 6.0, 0), Color(1, 0.8, 0.2), t)
-	_glow(chest, Color(1, 0.7, 0.1), 1.5)
-	temple_chests.append(chest)
+func _build_temple(_i: int, p: Vector3) -> void:  # Update 149: tempel.gd, art/tempel.py
+	temple_chests.append(Tempel.bauen(self, p))
 	temple_ready.append(true)
-	_hide_meshes(t, [chest])
-	var tm := MeshInstance3D.new()
-	tm.mesh = glb_mesh("res://models/extra.glb", "Tempel")  # art/extra.py
-	tm.position = p
-	t.add_child(tm)
-	_label("TEMPEL\n[E] Schatz", p + Vector3(0, 8.5, 0), t, 70)
 
 
 func _campfire(pos: Vector3, parent: Node) -> void:
@@ -7317,6 +7306,7 @@ func set_temple(i: int, ready: bool) -> void:
 	var m: StandardMaterial3D = temple_chests[i].material_override
 	m.emission_enabled = ready
 	m.albedo_color = Color(1, 0.8, 0.2) if ready else Color(0.4, 0.35, 0.3)
+	temple_chests[i].visible = ready  # Update 149: Schatz geholt = Truhe leer
 
 
 @rpc("authority", "call_local", "reliable")
@@ -9309,6 +9299,15 @@ func remove_special(id: int) -> void:
 		specials.erase(id)
 
 
+## Update 149: Wirbel im Teleporter-Ring und im Wächter-Tor (Fläche in der XY-Ebene)
+func wirbel_mat(dunkel: Color, mittel: Color, hell: Color, mitte: Vector2, weite: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/wirbel.gdshader")
+	for e in [["dunkel", dunkel], ["mittel", mittel], ["hell", hell], ["mitte", mitte], ["weite", weite]]:
+		m.set_shader_parameter(e[0], e[1])
+	return m
+
+
 ## Update 56: Ur-Altar neu (art/altar.py): Ruinen-Kreis, schwebendes Goldblatt, Runensteine, je Saegeblatt ein Mini-Blatt im Orbit
 var altar_fx := {}
 
@@ -11009,6 +11008,9 @@ func _selftest() -> void:
 			af.append("ohne-material")
 		if not af.is_empty():
 			fails.append("aexte %s" % str(af))
+		for wt in [preload("res://sternwarte.gd").selbsttest(), Tempel.selbsttest()]:  # Update 149
+			if wt != "":
+				fails.append(wt)
 		# Update 61: Grosses Finale
 		var ff := []
 		if finale.stars_for(["a", "b"], ["a"], 100.0) != 2 or finale.stars_for(["a"], ["a"], 10.0) != 3 or finale.stars_for(["a"], ["a"], 1.0e9) != 2:
@@ -14930,7 +14932,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 const OVERLAY_ICONS := {"bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
-	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "f_stern", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
+	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
 	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen"}
 var shot_freeze := false
 var hud_coin: TextureRect
