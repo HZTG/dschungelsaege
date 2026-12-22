@@ -69,7 +69,7 @@ func grenze(k: String) -> int:
 
 func preis(k: String) -> float:
 	var lv := mini(stufe(k) + 1, MAX_STUFE)
-	return main.zone_price(zone_fuer(k, lv)) * (1.5 + 0.5 * lv)
+	return main.zone_preis_fest(zone_fuer(k, lv)) * (0.75 + 0.25 * lv)
 
 
 func ladezeit(k: String, lv := 0) -> float:
@@ -257,8 +257,10 @@ func req(k: String, vorne: Vector3, ziel: String) -> void:
 		"ab_sog":
 			for id in main.drops.keys():
 				if main.drops.has(id) and main._flat(main.drops[id].node.global_position).distance_to(main._flat(pp)) < r:
-					pts.append(main.drops[id].node.global_position)
+					var wo: Vector3 = main.drops[id].node.global_position
 					main._server_take(s, id)
+					if not main.drops.has(id):  # Rucksack voll: bleibt liegen, zählt nicht
+						pts.append(wo)
 		"ab_stampf":
 			vorne.y = 0.0
 			vorne = vorne.normalized() if vorne.length() > 0.1 else _vorne(p)
