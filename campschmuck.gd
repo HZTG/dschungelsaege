@@ -95,7 +95,7 @@ func bauen() -> void:
 	_fahnen_bauen()
 	_ketten()
 	_huehner_bauen()
-	rauch = main._fire_emitter(Color(0.85, 0.85, 0.85, 0.22), 12, 4.0, 0.42, 0.9, 12.0)
+	rauch = main.Rauch.neu(Color(0.78, 0.76, 0.74, 0.6), 12, 3.8, 1.0, 1.0, 0.15)
 	main.add_child(rauch)
 	rauch.position = LP.ort("Taverne") + Basis(Vector3.UP, LP.dreh("Taverne")) * Vector3(0, 10.0, 0)
 	licht_neu()

@@ -598,7 +598,7 @@ func _wert(parent: Node, titel: String, wert: String, neu: bool) -> Control:
 	v.add_theme_constant_override("separation", -4)
 	p.add_child(v)
 	var farbe := GRUEN if neu else INK
-	for z in [[titel, 15], [wert, 34]]:
+	for z in [[titel, 17], [wert, 34]]:
 		var l := _label(v, z[1], farbe)
 		l.text = z[0]
 		l.add_theme_constant_override("outline_size", 0)
@@ -774,9 +774,9 @@ func _hain() -> Dictionary:
 	elif main.unlocked_zone < 4:
 		lock = "Ab Zone 4"
 	var p: float = main.HAIN_PRICE * main.geld_s()
-	return {"id": "hain", "icon": "st_huette", "name": "Ewigen Hain freischalten", "stufe": 1 if main.hain_open else 0, "max": 1,
-		"effekt": "Bambus, der nach 40 Sekunden nachwächst (60 % vom Holzwert deiner besten Zone)", "lock": lock, "kann": main.money >= p,
-		"vorher": "zu", "nachher": "offen", "preis": main.fmt(p), "kosten": [_geld(p)], "knopf": "FREISCHALTEN", "fehlt": _fehlt(p), "kaufen": func(): main.req_buy.rpc_id(1, "hain")}
+	return {"id": "hain", "icon": "st_huette", "name": "Ewiger Hain", "stufe": 1 if main.hain_open else 0, "max": 1,
+		"effekt": "Bambus, der in 40 Sekunden nachwächst. Er bringt 60 % vom Holzwert eurer besten Zone.", "lock": lock, "kann": main.money >= p,
+		"vorher": "offen" if main.hain_open else "zu", "nachher": "offen", "preis": main.fmt(p), "kosten": [_geld(p)], "knopf": "FREISCHALTEN", "fehlt": _fehlt(p), "kaufen": func(): main.req_buy.rpc_id(1, "hain")}
 
 
 # ================================================================ Prüfung
