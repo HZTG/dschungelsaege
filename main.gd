@@ -2119,6 +2119,9 @@ func _rebuild_zone_stuff(uz: int) -> void:
 			_label("HOLZLASTER\nHolz hier abgeben", p + Vector3(0, 6, 0), truck_holder, 70)
 
 
+const HECKE_BLOCK := 12  # Stücke zu 6 m
+
+
 func _build_wall(r: float, color: Color, parent: Node) -> void:
 	# Update 50: die Mauer folgt dem krummen Zonenrand (r = Zonen-Abstand)
 	var n := int(TAU * r / 6.0)
@@ -2161,10 +2164,7 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 				var o: Color = sm.albedo_color
 				sm.albedo_color = o.lerp(Color(color.r, color.g, color.b) * (o.v / maxf(color.v, 0.05)), 0.55)
 				hm.surface_set_material(si, sm)
-		var vm := MultiMesh.new()
-		vm.transform_format = MultiMesh.TRANSFORM_3D
-		vm.mesh = hm
-		vars.append(vm)
+		vars.append(hm)
 	if vars.is_empty():
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
@@ -2172,7 +2172,7 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mmi)
 		return
-	var lists := [[], [], []]
+	var stuecke := {}  # [Block, Variante] -> Lagen: in Blöcken, sonst zeichnet die Karte immer den ganzen Ring (6 Millionen Dreiecke, auch hinter dem Rücken)
 	for i in n:
 		var p0: Vector3 = pts[i]
 		var p1: Vector3 = pts[i + 1]
@@ -2180,14 +2180,19 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		var seg := p0.distance_to(p1) + 0.6
 		var mid := (p0 + p1) * 0.5
 		mid.y = -0.25
-		lists[i % vars.size()].append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
-	for v in vars.size():
-		vars[v].instance_count = lists[v].size()
-		for k in lists[v].size():
-			vars[v].set_instance_transform(k, lists[v][k])
+		stuecke.get_or_add([i / HECKE_BLOCK, i % vars.size()], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
+	for b in stuecke:
+		var vm := MultiMesh.new()
+		vm.transform_format = MultiMesh.TRANSFORM_3D
+		vm.mesh = vars[b[1]]
+		vm.instance_count = stuecke[b].size()
+		for k in stuecke[b].size():
+			vm.set_instance_transform(k, stuecke[b][k])
 		var vi := MultiMeshInstance3D.new()
-		vi.multimesh = vars[v]
+		vi.multimesh = vm
 		vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mobile:
+			vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
 		parent.add_child(vi)
 
 
@@ -5328,7 +5333,10 @@ func _process(delta: float) -> void:
 	if multiplayer.is_server():
 		_server_tick(delta)
 	_local_auto(delta)
-	_update_hud()
+	hud_acc += delta
+	if not mobile or hud_acc >= 0.05:  # Handy: 20-mal pro Sekunde genügt, das war ein Viertel der Skript-Zeit
+		_update_hud(hud_acc)
+		hud_acc = 0.0
 	overlay_acc += delta
 	_build_tick()
 	# Update 39 (Adrian: Klicks kamen nicht oder zu spaet an): nicht mitten im Klick neu bauen und seltener
@@ -5349,9 +5357,12 @@ func _my_id() -> int:
 	return multiplayer.get_unique_id()
 
 
-func _update_hud() -> void:
+var hud_acc := 0.0
+
+
+func _update_hud(delta: float) -> void:
 	var me := _my_id()
-	shown_money = lerpf(shown_money, money, minf(1.0, get_process_delta_time() * 9.0))  # Zaehler rollt hoch
+	shown_money = lerpf(shown_money, money, minf(1.0, delta * 9.0))  # Zaehler rollt hoch
 	if absf(shown_money - money) < 0.5 or absf(shown_money - money) > absf(money) * 3.0 + 1e6:
 		shown_money = money
 	money_label.text = fmt(shown_money)
@@ -5402,7 +5413,7 @@ func _update_hud() -> void:
 	if prompt_label.get_theme_font_size("font_size") != fgr:  # Update 129: nur bei Änderung (löst sonst jedes Bild eine Neuberechnung aus)
 		prompt_label.add_theme_font_size_override("font_size", fgr)
 	_build_bar_tick()
-	ziel_takt -= get_process_delta_time()
+	ziel_takt -= delta
 	if build_mode:
 		prompt_label.text = build_hint()
 	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
@@ -9806,13 +9817,17 @@ func _apply_settings() -> void:
 	for key in chunk_vis:
 		for mmi in chunk_vis[key].inst:
 			mmi.visibility_range_end = vis_r
+	if mobile and wall_holder:
+		for h in wall_holder.get_children():
+			if h is MultiMeshInstance3D:
+				h.visibility_range_end = vis_r + 40.0
 	var q: int = clampi(int(cfg.quality), 0, 3)
 	if sun:
 		sun.shadow_enabled = q > 0
-		sun.directional_shadow_max_distance = [0.0, 40.0, 45.0, 90.0][q]
+		sun.directional_shadow_max_distance = [0.0, 25.0 if mobile else 40.0, 45.0, 90.0][q]
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
-		env_res.glow_enabled = q > 0
+		env_res.glow_enabled = q > (1 if mobile else 0)
 		env_res.ssao_enabled = q >= 2
 		env_res.volumetric_fog_enabled = q >= 2 and not mobile
 		env_res.sdfgi_enabled = false
@@ -22436,6 +22451,7 @@ var perf_mats := {}         # Update 129: gleiche Materialien und Kisten-Formen 
 func perf_tune() -> void:
 	if not in_game and players_node == null:
 		return
+	var weit := 0.65 if mobile else 1.0  # kleiner Bildschirm: Kleinkram verschwindet früher
 	for c in get_children():
 		if c == players_node or c is Camera3D:
 			continue
@@ -22452,7 +22468,7 @@ func perf_tune() -> void:
 					var sk: Vector3 = mi.global_transform.basis.get_scale().abs()
 					var gr := maxf(a.size.x * sk.x, maxf(a.size.y * sk.y, a.size.z * sk.z))
 					if gr < PERF_KLEIN:
-						mi.visibility_range_end = PERF_SICHT_WINZIG if gr < PERF_WINZIG else (PERF_SICHT_MITTEL if gr < PERF_MITTEL else PERF_SICHT)
+						mi.visibility_range_end = weit * (PERF_SICHT_WINZIG if gr < PERF_WINZIG else (PERF_SICHT_MITTEL if gr < PERF_MITTEL else PERF_SICHT))
 						mi.visibility_range_end_margin = 8.0
 						if gr < PERF_MITTEL:
 							mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -22462,8 +22478,8 @@ func perf_tune() -> void:
 				li.set_meta("perf", true)
 				if not li.distance_fade_enabled:  # Deko-Lichter weit weg ausblenden (156 Lichter gleichzeitig)
 					li.distance_fade_enabled = true
-					li.distance_fade_begin = 30.0
-					li.distance_fade_length = 10.0
+					li.distance_fade_begin = 18.0 if mobile else 30.0
+					li.distance_fade_length = 6.0 if mobile else 10.0
 					li.distance_fade_shadow = 20.0
 			st.append_array(x.get_children())
 

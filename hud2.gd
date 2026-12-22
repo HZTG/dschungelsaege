@@ -73,16 +73,18 @@ func _process(delta: float) -> void:
 	if acc > 0.4:
 		acc = 0.0
 		_quests()
-	if logs:
+	var malen: bool = not main.mobile or Engine.get_process_frames() % 4 == 0  # Handy: nicht jedes Bild neu malen
+	if logs and malen:
 		logs.queue_redraw()
-	if buffs:
+	if buffs and malen:
 		buffs.queue_redraw()
-	if uhr:
+	if uhr and malen:
 		uhr.queue_redraw()
 	_erklaeren()
 	if leiste:
 		leiste.visible = not main.build_mode
-		leiste.queue_redraw()
+		if not main.mobile:  # dort durchsichtig, siehe _bau()
+			leiste.queue_redraw()
 	if ring:
 		_ring_tick()
 	if pill:

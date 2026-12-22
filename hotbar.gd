@@ -225,7 +225,8 @@ func _process(_delta: float) -> void:
 		zeige.rpc(k)
 	if headless:
 		return
-	bar.queue_redraw()
+	if not main.mobile or Engine.get_process_frames() % 4 == 0:
+		bar.queue_redraw()
 	for p in main.players_node.get_children():
 		if p.get("tool_pivot"):
 			_in_hand(p, str(hand.get(p.peer_id, "")))
