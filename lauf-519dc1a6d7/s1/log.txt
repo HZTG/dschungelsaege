@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 137
-Bäume: 235533  ms: 3259
-Welt gebaut in 4611 ms
+Bäume: 235533  ms: 3331
+Welt gebaut in 4695 ms
 WARNING: Adding 'LegL' as child to '@Node3D@7020' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@7021' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -15,10 +15,6 @@ WARNING: Adding 'Head' as child to '@Node3D@7024' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@7019' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-OFFEN Tiki
-OFFEN Quaki
-OFFEN Rosi
-OFFEN DSCHUNGELSÄGE
 WARNING: Adding 'LegL' as child to '@Node3D@7072' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@7073' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -31,123 +27,26 @@ WARNING: Adding 'Head' as child to '@Node3D@7076' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@7071' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-OFFEN Mega
-OFFEN Kalle
-OFFEN Ede
-OFFEN (Holzfaeller47)
-money after sell=123.438
-OFFEN Testb
-OFFEN Testc
-ZONEN127 orte { "fehler": 0, "kristall": 140, "nebel": 45, "pilze": 27, "mangrove": 20, "schlucht": 7 } ms 4272
+money after sell=123.2565
+ZONEN127 orte { "fehler": 0, "kristall": 140, "nebel": 45, "pilze": 27, "mangrove": 20, "schlucht": 7 } ms 4010
 HANDWERK selftest done
-OFFEN Left click
-OFFEN chops.
-OFFEN The glowing ring on the trunk does triple damage.
-OFFEN Run over the logs and they land in your backpack.
-OFFEN Run into the Sawmill or the lumber yard behind it.
-OFFEN The wood turns into money.
-OFFEN At the anvil in the Smithy with
-OFFEN first sharpen
-OFFEN then refine
-OFFEN then forge a new axe.
-OFFEN Each step adds noticeable damage
-OFFEN and the new axe chops faster too.
-OFFEN Every tree gives experience.
-OFFEN Each new zone needs a level
-OFFEN zone 2 from level 2
-OFFEN then a zone every 2 levels.
-OFFEN Common
-OFFEN Good
-OFFEN Rare
-OFFEN Epic
-OFFEN Legendary.
-OFFEN From trees
-OFFEN bosses
-OFFEN guardians
-OFFEN chests and every 5 levels.
-OFFEN Next to the Smithy.
-OFFEN axe in hand
-OFFEN improve to the beat
-OFFEN reforge or break into shards.
-OFFEN After 5 guardians.
-OFFEN levels in 15 minutes
-OFFEN fell mist wood
-OFFEN pick one of 3 cards
-OFFEN and at the end the Mist Giant and the chest.
-OFFEN The guardian opens the zone
-OFFEN no money needed.
-OFFEN With a root shield
-OFFEN smash the glowing knots first.
-OFFEN Helpers learn on the job
-OFFEN up to level 10.
-OFFEN The neckerchief shows it
-OFFEN white
-OFFEN green
-OFFEN blue
-OFFEN gold.
-OFFEN slots at the start.
-OFFEN Each Helper Market upgrade gives one more
-OFFEN up to 6.
-OFFEN To dismiss
-OFFEN carry to the bench and
-OFFEN Helpers bring a little extra.
-OFFEN You make most of the wood yourself.
-OFFEN At night they sleep by the fire.
-OFFEN You\'ve got the hammer.
-OFFEN Point at a platform or wall and keep building.
-OFFEN Build yourself a tent!
-OFFEN In build mode
-OFFEN click the start
-OFFEN click the end.
-OFFEN A funnel at the front swallows backpack and wheelbarrow.
-OFFEN The Talent Tree stands by the Elder Altar.
-OFFEN Look at it to see the card,
-OFFEN learns.
 BEUTE selbsttest [] aexte 3 lvl-zone2 2 xp0 120.0
 SCHMIEDE2 selbsttest [] stufe 1 geld -93.1499999761581 preis 103.5
 SELFTEST welt6 geprüft (6 Teile)
 INDUSTRIE selbsttest ok
 WERKBANK2 selbsttest ok
 MORGENROT 274 von 235533 Bäumen an Tag 3, in 24 Zonen
-WIESEN 5489 Büschel in 24 Blöcken, 15.7 ms je Block, Vorarbeit höchstens 14.7 ms
-ZONENLEUTE Platzsuche 7 ms je Zone
+WIESEN 5489 Büschel in 24 Blöcken, 15.2 ms je Block, Vorarbeit höchstens 14.1 ms
+ZONENLEUTE Platzsuche 6 ms je Zone
 MUSIKANTEN 25 von 25 Plätzen gefunden
 MESSEN Platz nach 3 Bäumen
 U125 SELBSTTEST 21 Module, Fehler: []
-OFFEN Mia
-OFFEN Berta
-OFFEN in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank.
-OFFEN Sprache / Language
-OFFEN Deutsch
-OFFEN English
-OFFEN W / Up / ?
-OFFEN S / Down / ?
-OFFEN A / Left / ?
-OFFEN D / Right / ?
-OFFEN Space / ?
-OFFEN Shift / ?
-OFFEN Tab / I / ?
-OFFEN WLAN
-OFFEN CYB-CAAB
-OFFEN AFA-CAGA
-OFFEN [Taste 1]
-OFFEN [Taste 2]
-OFFEN [Taste 3]
-OFFEN [Taste 5]
-OFFEN punsch
-OFFEN kapisatt
-OFFEN ohrwurm
-OFFEN fackel
-OFFEN griff
-OFFEN bonbon
-U107 fenster+fabrik+minikarte geprueft, gemalt=195
+U107 fenster+fabrik+minikarte geprueft, gemalt=187
 fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +252.974700001068 { "Bretter": 20, "Geld": 252.9747 }
-OFFEN Hilde
-OFFEN Gustav
 NEBELTAL selbsttest ok, Stufen 5 Äxte 10
-SELFTEST OK [] id=1 players=1 money=1.03 Mio tool=0 trees=235533 alive=233561 drops=280 specials=3
+SELFTEST OK [] id=1 players=1 money=1.03 Mio tool=0 trees=235533 alive=233567 drops=301 specials=3
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-FERTIG code=0 sekunden=122
+FERTIG code=0 sekunden=120
