@@ -658,7 +658,6 @@ reimport: begin: (Re)Importing Assets steps: 22
 	reimport: step 6: item_kiepe.png
 	reimport: step 7: item_keil.png
 	reimport: step 8: item_hocker.png
-	reimport: step 9: item_edelholz.png
 	reimport: step 10: f_zahnrad.png
 	reimport: step 11: f_wappen.png
 	reimport: step 12: f_stern.png
