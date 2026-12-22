@@ -93,7 +93,8 @@ func _collision() -> void:
 	hall.add_child(sb)
 	var boxes := [[Vector3(16, 5, 0.4), Vector3(0, 2.5, 6)], [Vector3(0.4, 5, 12), Vector3(-8, 2.5, 0)], [Vector3(0.4, 5, 12), Vector3(8, 2.5, 0)],
 		[Vector3(4.8, 1.2, 0.3), Vector3(-5.6, 0.6, -6)], [Vector3(4.8, 1.2, 0.3), Vector3(5.6, 0.6, -6)],
-		[Vector3(0.5, 5.3, 0.5), Vector3(-3.2, 2.65, -6)], [Vector3(0.5, 5.3, 0.5), Vector3(3.2, 2.65, -6)],
+		[Vector3(0.7, 5.3, 0.6), Vector3(-3.1, 2.65, -6.05)], [Vector3(0.7, 5.3, 0.6), Vector3(3.1, 2.65, -6.05)],
+		[Vector3(1.7, 7.4, 1.7), Vector3(-7.75, 3.7, -5.9)], [Vector3(1.7, 7.4, 1.7), Vector3(7.75, 3.7, -5.9)],  # Ecktürme
 		[Vector3(17.4, 0.4, 13.8), Vector3(0, 5.2, -0.4)], [Vector3(2.6, 1.1, 1.5), HUT_POS + Vector3(0, 0.55, 0)],
 		[Vector3(2.6, 1.1, 1.5), HL_POS + Vector3(0, 0.55, 0)]]
 	for x in SLOT_X:

@@ -73,17 +73,6 @@ func _bauen() -> void:
 	root.name = "CampPlatz"
 	main.add_child(root)
 	nodes.append(root)
-	# Pflaster-Platz: zwei Ringe, aussen dunkler
-	var aussen := MeshInstance3D.new()
-	aussen.mesh = main._cyl(PLATZ_R + 0.6, PLATZ_R + 0.6, 0.04, 48)
-	aussen.material_override = _mat(Color(0.36, 0.29, 0.21))
-	aussen.position = mitte + Vector3(0, 0.02, 0)  # oben 0.04
-	root.add_child(aussen)
-	var platz := MeshInstance3D.new()
-	platz.mesh = main._cyl(PLATZ_R, PLATZ_R, 0.04, 48)
-	platz.material_override = _mat(Color(0.5, 0.43, 0.34))
-	platz.position = mitte + Vector3(0, 0.045, 0)  # Update 109: oben 0.065, deutlich über dem Ring (kein Flimmern)
-	root.add_child(platz)
 	for t in TORE:
 		_tor(root, mitte, t)
 	var glas := StandardMaterial3D.new()

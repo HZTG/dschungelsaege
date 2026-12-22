@@ -250,7 +250,7 @@ func selbsttest() -> Array:
 		for a in 3:
 			n += st[a][0].size()
 			for x in st[a][0]:
-				if main._tree_near(x.origin, 0.2) or main._on_trail(x.origin, 2.0) or main.draussen.frei_halten(x.origin) or fk.zonenleute.frei_halten(x.origin):
+				if main._tree_near(x.origin, 0.2) or main._on_trail(x.origin, 2.0) or main.draussen.frei_halten(x.origin) or fk.zonenleute.frei_halten(x.origin) or fk.musikanten.frei_halten(x.origin):
 					f.append("wiese im weg")
 	print("WIESEN %d Büschel in %d Blöcken, %.1f ms je Block, Vorarbeit höchstens %.1f ms" % [n, k, us / 1000.0 / k, vor / 1000.0])
 	if n < 300:

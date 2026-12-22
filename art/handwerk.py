@@ -25,7 +25,18 @@ def stamm(l, loc, rot, rr=0.13):
 
 
 r = []
-r.append(box((9.0, 6.4, 0.04), (0, 0.2, 0.02), ERDE, taper=(1.0, 1.0)))
+def fleck(rx, ry, z, m, zack):  # unregelmäßiger, runder Boden statt einer eckigen Platte
+    p = []
+    for i in range(26):
+        a = i * math.tau / 26
+        q = (abs(math.cos(a)) ** 4 + abs(math.sin(a)) ** 4) ** -0.25  # zwischen Kreis und Rechteck: alles steht noch drauf
+        w = q * (0.97 + zack * math.sin(i * 2.3) * math.cos(i * 5.1))
+        p.append((math.cos(a) * rx * w, 0.2 + math.sin(a) * ry * w))
+    return prism(p, 0.03, (0, 0, z), m, plane="XY")
+
+
+r.append(fleck(4.3, 3.05, 0.015, ERDE, 0.06))
+r.append(fleck(3.7, 2.5, 0.027, ERDE2, 0.09))
 # ---- Meiler-Platz links: Aschering + Steinkranz
 MX, MY = -2.4, -0.4
 r.append(cyl(2.0, 0.03, (MX, MY, 0.05), ASCHE, 14))

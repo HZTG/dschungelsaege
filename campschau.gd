@@ -8,6 +8,7 @@ const LP := preload("res://lagerplan.gd")
 
 static func posen(main: Node, teil: String) -> void:
 	var sp: Array = main.shot_posen
+	main.funktionen.orte_alle = true
 	var c: Vector3 = main._flat(main.CENTER)
 	var flug := Camera3D.new()
 	flug.fov = 60.0
