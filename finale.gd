@@ -7,7 +7,8 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/finale.glb"  # art/finale.py
-const DENKMAL_POS := Vector3(15, 0, 246)  # Nordrand vom Camp, rechts vom Weg zum Mega-Baum
+const LP := preload("res://lagerplan.gd")
+const DENKMAL_POS := Vector3(LP.PLAN.Denkmal[0], 0, LP.PLAN.Denkmal[1])
 const ATTACK_S := 9.0       # so oft wehrt er sich, solange jemand draufhaut
 const WELLE_R := 26.0       # so weit laeuft die Wurzelwelle
 const WELLE_S := 1.8
@@ -82,8 +83,7 @@ func _collision() -> void:
 func _build_denkmal() -> void:
 	denkmal = Node3D.new()
 	denkmal.position = DENKMAL_POS
-	var to_camp: Vector3 = (main.CENTER - DENKMAL_POS).normalized()
-	denkmal.rotation.y = atan2(-to_camp.x, -to_camp.z)  # Tafel (Blender-Front = lokal -Z) zeigt zum Camp
+	denkmal.rotation.y = LP.dreh("Denkmal")  # Tafel (Blender-Front = lokal -Z) zeigt zur Nordstraße
 	add_child(denkmal)
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(GLB, "Denkmal")

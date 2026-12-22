@@ -66,7 +66,7 @@ func geld_mult(_peer: int) -> float:
 func warte_pos() -> Vector3:
 	var hh = main.holzhof.node if main.holzhof else null
 	if hh == null:
-		return main.FIRE_POS + Vector3(6, 0, 4)
+		return main._flat(main.FIRE_POS) + Vector3(0, 0, 60)
 	var p: Vector3 = hh.global_transform * Vector3(3.0, 0, -4.8)
 	return Vector3(p.x, 0, p.z)
 
@@ -211,9 +211,8 @@ func _abgleich() -> void:
 
 
 func _weg_rein() -> Array:
-	var fire: Vector3 = main._flat(main.FIRE_POS)
 	var w: Vector3 = warte_pos()
-	return [fire + Vector3(0, 0, 26), fire + Vector3(0, 0, 9.5), fire + main._flat(w - fire).normalized() * 9.5, w]
+	return main.lplan.strassenweg(w) + [w]
 
 
 func _neu(id: String) -> void:
@@ -242,7 +241,7 @@ func _neu(id: String) -> void:
 	n.add_child(bub)
 	var f := {"n": n, "mesh": m, "arm": arm, "lb": lb, "bub": bub, "bub_t": 0.0, "weg": weg.slice(1), "zustand": "kommt", "gruss": false, "hopp": 0.0, "jubel_t": 0.0, "ph": randf() * TAU}
 	if acc < 0.0 or Time.get_ticks_msec() < 15000:  # beim Spielstart wartet er schon
-		n.position = weg[3]
+		n.position = weg[-1]
 		f.weg = []
 		f.zustand = "wartet"
 	figs[id] = f

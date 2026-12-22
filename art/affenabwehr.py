@@ -66,18 +66,17 @@ objs.append(join(r, "Koeder"))
 # ---- Affen-Stand: Theke 2.8 x 1.0, zwei Pfosten, schräges Dach, Schildbrett oben
 r = []
 r.append(box((2.8, 0.9, 0.1), (0, 0, 0.95), WL, 0.02))  # Thekenplatte
-r.append(box((2.7, 0.06, 0.85), (0, 0.42, 0.45), WM, 0.01))  # Front
+r.append(box((2.7, 0.06, 0.45), (0, 0.42, 0.68), WM, 0.01))  # Front, unten offen
 for x in (-1.3, 1.3):
     r.append(box((0.14, 0.8, 0.9), (x, 0, 0.45), WD, 0.02))
 for i in range(5):  # Latten auf der Front
-    r.append(box((0.08, 0.04, 0.8), (-1.0 + i * 0.5, 0.46, 0.45), WD, 0.01))
+    r.append(box((0.08, 0.04, 0.42), (-1.0 + i * 0.5, 0.46, 0.68), WD, 0.01))
 for x in (-1.35, 1.35):
     r.append(box((0.16, 0.16, 2.7), (x, -0.4, 1.35), WD, 0.02))
-    r.append(box((0.12, 0.12, 2.2), (x, 0.42, 1.1 + 0.0), WD, 0.02))
+    r.append(box((0.1, 1.0, 0.1), (x, 0.0, 2.38), WD, 0.02, rot=(0.35, 0, 0)))  # Update 132: Strebe statt Vorderpfosten, der Stand ist vorn offen
 r.append(box((3.0, 0.16, 0.14), (0, -0.4, 2.68), WM, 0.02))
-r.append(box((3.0, 0.12, 0.12), (0, 0.42, 2.18), WM, 0.02))
 for i in range(6):  # Dach: rot gestreifte Bretter, nach vorn abfallend
-    r.append(box((0.54, 1.5, 0.06), (-1.35 + i * 0.54, 0.05, 2.5), ROOF if i % 2 else ROOF2, 0.01, rot=(-0.35, 0, 0)))
+    r.append(box((0.54, 1.5, 0.06), (-1.35 + i * 0.54, 0.1, 2.68), ROOF if i % 2 else ROOF2, 0.01, rot=(-0.1, 0, 0)))
 r.append(box((2.2, 0.08, 0.5), (0, -0.48, 3.0), WD, 0.02))  # Schildbrett (Text kommt in Godot)
 r.append(box((2.06, 0.03, 0.38), (0, -0.43, 3.0), WL, 0.01))
 r.append(box((2.4, 0.3, 0.06), (0, -0.4, 1.7), WM, 0.01))  # Regalbrett hinten mit Haken

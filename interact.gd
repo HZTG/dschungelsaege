@@ -216,6 +216,10 @@ func _punkte_module() -> void:
 		for mp in do.MARKT:
 			_m(do, main.feste.FEST + mp, 3.2, Vector3(2.4, 2.4, 2.0), 1)
 		_m(do, do.spot_pos(), 2.2, Vector3(1.6, 1.6, 1.6), 0, {"drin": true})
+		if not main.band_pause():
+			for k in do.b_y:  # einzelne Musiker an und aus; Fritz spielt immer
+				if k != "fritz":
+					_p(["dorf", "musiker", k], do._knoten(k), do.B_REICH, Vector3(1.0, 1.9, 1.0), 1)
 	var fe: Node = main.feste
 	_m(fe, fe.haendler_pos(), 3.2, Vector3(2.4, 2.4, 2.0), 1)
 	_m(fe, fe.wurf_pos(), 2.4, Vector3(1.6, 1.8, 1.6), 0, {"drin": true})
@@ -268,13 +272,11 @@ func _punkte_wesen() -> void:
 	var hm: Node = main.hmarkt
 	if hm:
 		for i in hm.figs.size():
-			_p(func(_q): return ["hmarkt", "bew", i] if i < hm.figs.size() and float(hm.figs[i][5]) >= 1.0 else [], hm.figs[i][0], 4.5, mensch, 2)
-		if hm.glocke != Vector3.INF:
-			_p(["hmarkt", "glocke"], main._flat(hm.glocke), 2.8, Vector3(1.0, 2.2, 1.0), 1)
+			_p(func(_q): return ["hmarkt", "bew", i] if i < hm.figs.size() and float(hm.figs[i][4]) >= 1.0 else [], hm.figs[i][0], 4.5, mensch, 2)
 		var hw: Array = main.prog.get("hw", [])
 		for i in main.worker_vis.size():
-			if not (hm.traeger.has(i) or (i < hw.size() and main.hschule.trainiert(hw[i]))):
-				_p(["hwt", "heben", i], main.worker_vis[i].node, 2.4, mensch, -1)
+			if not (hm.traeger.has(i) or (i < hw.size() and hw[i].has("exp"))):
+				_p(["hwt", "heben", i], main.worker_vis[i].node, 3.5, mensch, -1)
 	if main.kunden:
 		for key in main.kunden.figs:
 			var f: Dictionary = main.kunden.figs[key]
@@ -391,6 +393,8 @@ func _zustand(pos: Vector3) -> Array:
 				return main.holz2.target(pos)
 	if main.feste.wurf_aktiv:
 		return ["fest", "wurf"]
+	if main.funktionen and main.funktionen.duell and main.funktionen.duell.phase == "lauf" and main.funktionen.duell.meine_seite() >= 0:
+		return ["fk", main.funktionen.duell.name, "takt"]  # im Duell zählt [E] nur auf den Trommelschlag
 	return []
 
 
@@ -498,12 +502,12 @@ func _kandidaten(pos: Vector3) -> Array:
 				out.append(k)
 	var weg := _nur_abstand()
 	var i := 0
-	for m in main._blick_module() + ([main.helfer2] if main.helfer2 else []):
+	for m in main._blick_module():
 		i += 1
 		if m == null or m in weg:
 			continue
 		gemerkt.clear()
-		var t: Array = m.zettel_target() if m == main.helfer2 else (m.target(pos) if m.has_method("target") else [])
+		var t: Array = m.target(pos) if m.has_method("target") else []
 		if not t.is_empty():
 			var k := _werten_punkt(m)
 			k.key = t
@@ -901,6 +905,13 @@ static func posen_ziel(m: Node) -> void:
 		"post": func(): return m.dorf.POST_POS + Vector3(0, 0.9, 0),
 		"tippbuch": func(): return m.tutor.pult.global_position + Vector3(0, 1.1, 0),
 		"schrank": func(): return m.schrank.root.global_position + Vector3(0, 1.1, 0),
+		"musiker": func(): return m.dorf.ronny.global_position + Vector3(0, 1.0, 0),
+		"album": func(): return m.funktionen.natur.node.global_transform * (m.funktionen.natur.PULT.blatt + Vector3(0, 1.1, 0)),
+		"brunnen": func(): return m.funktionen.brunnen.node.global_transform * Vector3(0, 0.8, 0),
+		"duell": func(): return m.funktionen.duell.node.global_transform * Vector3(0, 1.0, 0.6),
+		"flohmarkt": func(): return m.funktionen.flohmarkt.node.global_transform * (m.funktionen.flohmarkt.STAND + Vector3(0, 1.1, 0)),
+		"wetterwette": func(): return m.funktionen.wetterwette.node.global_transform * Vector3(0, 1.5, -0.1),
+		"messtafel": func(): return m.funktionen.messen.node.global_transform * Vector3(0.1, 1.5, 0),
 	}
 	for nm in orte:
 		for ego in [false, true]:

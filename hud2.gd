@@ -319,16 +319,18 @@ func _quests() -> void:
 	if m.dorf and m.dorf.brief_da():
 		liste.append(["st_post", "Post ist da!", "Im Briefkasten im Camp liegt ein Brief", -1.0, m.dorf.POST_POS, "Brief", false])
 	elif m.hmarkt and (m.prog.get("hw", []) as Array).is_empty() and m.unlocked_zone >= 2:
-		liste.append(["st_huette", "Stell einen Helfer ein", "Am Helfer-Markt warten Bewerber", -1.0, m.station_pos.get("huette", Vector3.INF), "Helfer", false])
+		liste.append(["st_huette", "Stell einen Helfer ein", "Am Lagerfeuer sitzen Bewerber auf der Bank", -1.0, m.hmarkt.bank_pos(), "Helfer", false])
 	if m.wz2:  # Update 86: neues Werkzeug an der Werkzeug-Wand bei der Schmiede
 		for k in ["spitz", "zms"]:
 			if not m.wz2.hat(k) and m.unlocked_zone >= m.wz2.ab_zone(k) and m.money >= m.wz2.preis(k) * 0.6:
 				liste.append(["wz_spitzhacke" if k == "spitz" else "wz_zms", "Neues Werkzeug: %s" % ("Spitzhacke" if k == "spitz" else "Zwei-Mann-Säge"), "An der Werkzeug-Wand bei der Schmiede", clampf(m.money / m.wz2.preis(k), 0.0, 1.0), m.wz2.wand_pos(), "Werkzeug", false])
 				break
+	if m.schmiede2 and m.schmiede2.sperre("tool") == "" and m.money >= m.tool_price():  # Schleifen / Veredeln / neue Axt
+		liste.append([m._shop_icon("tool"), "Axt: %s" % m.tool_kauf_name(), "Genug Geld! Am Amboss in der Schmiede", 1.0, m.station_pos.get("schmiede", Vector3.INF), "Amboss", false])
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig():  # Update 88: Kettensaege selbst bauen
 		var nt: Dictionary = m.sbau.naechstes()
 		var n_ein: int = 4 - m.sbau.TEILE.filter(func(d): return not m.sbau.hat(d.k)).size()
-		liste.append(["st_saegebau", "Kettensäge bauen (%d / 4)" % n_ein, ("Nächstes Teil: %s" % nt.n) if not nt.is_empty() else "Am Seil ziehen und anwerfen!", n_ein / 4.0, m.sbau.POS, "Säge-Werkbank", int(m.tool_level) >= m.sbau.STUFE - 1])
+		liste.append(["st_saegebau", "Kettensäge bauen (%d / 4)" % n_ein, ("Nächstes Teil: %s" % nt.n) if not nt.is_empty() else "Am Seil ziehen und anwerfen!", n_ein / 4.0, m.sbau.POS, "Säge-Werkbank", m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE])
 	liste = liste.slice(0, 3)
 	ziel = Vector3.INF
 	ziel_name = ""

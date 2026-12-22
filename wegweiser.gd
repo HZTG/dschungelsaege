@@ -36,13 +36,15 @@ func besucht(id: String) -> bool:
 
 
 func _camp_post(k: int) -> Vector3:
-	var r: float = main.ZR[0] + 5.0
+	var r: float = main.ZR[0] + 9.0  # Update 132: hinter dem Rundweg
 	var a: float = main.trail_angle(k, r)
-	return main.CENTER + Vector3(cos(a), 0, sin(a)) * r + Vector3(-sin(a), 0, cos(a)) * 3.2
+	var p: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
+	var quer := Vector3(-sin(a), 0, cos(a)) * 3.2
+	return p - quer if main.in_hain(p + quer + (main.HAIN_POS - p - quer).limit_length(3.0)) else p + quer  # nicht im Hain-Zaun
 
 
 func frei_halten(p: Vector3) -> bool:
-	if main._eucl_c(p) > main.ZR[0] + 12.0:
+	if main._eucl_c(p) > main.ZR[0] + 16.0:
 		return false
 	for k in main.TRAILS:
 		if main._flat(p).distance_to(main._flat(_camp_post(k))) < 3.6:  # Arme sind 1,5 m lang

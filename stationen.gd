@@ -3,7 +3,7 @@ extends Node
 ## überarbeiten vieleicht ne hütte mit den stationen zum upgraden"). Am alten Erfinder-Platz steht die Baumeister-Hütte:
 ## drinnen ein Modelltisch pro Station mit einer kleinen Nachbildung der Station. Vorne am Tisch hängen ihre Upgrades als
 ## Plaketten, das Namensschild baut die Station aus (Holz + Geld). Hinschauen zeigt eine Holzkarte am Ding, [E] kauft.
-## Jede Stufe baut draußen an der echten Station sichtbar etwas an (Laterne, Wimpel, Schuppen, Kronen-Pfosten),
+## Jede Stufe baut draußen an der echten Station sichtbar etwas an (eigene Teile je Station, siehe ausbau.gd),
 ## und das Modell auf dem Tisch wächst mit. Daten: prog.st_lvl {station: 1..5}.
 ## Modelle: art/stationen.py -> models/stationen.glb, art/baumeister.py -> models/baumeister.glb.
 
@@ -27,7 +27,6 @@ var karte_icon: TextureRect
 var fremd: Array = []  # [Weltpunkt, Icon, Text]: Karte für andere Dinge (Talent-Baum), wenn hier nichts angeschaut wird
 var scharf_k := ""     # teurer Kauf: zweites [E] innerhalb kurzer Zeit
 var scharf_t := 0.0
-var bau_t := {}        # station -> Geruest-Restzeit
 var platz_t := 0.0     # Sekunden seit Spielstart; bei 0.1 s und 3 s wird geprüft
 var platziert := 0     # nach dem Weltbau nochmal freie Seiten suchen (manche Deko entsteht erst nach den Tischen)
 
@@ -112,7 +111,7 @@ func _nachziehen() -> void:
 # ================================================================ Welt
 
 const PLATZ := AABB(Vector3(-5.0, 0.1, -2.6), Vector3(7.7, 3.4, 3.5))  # Standard-Platz für _treffer (Helfer-Schule nutzt eigenen)
-const DEKO_PLATZ := AABB(Vector3(-3.4, 0.1, -1.2), Vector3(5.6, 3.7, 2.4))  # Laterne, Wimpel, Schuppen, Kronen-Pfosten neben der Station
+const DEKO_PLATZ := AABB(Vector3(-3.4, 0.1, -1.2), Vector3(5.6, 3.7, 2.4))  # Ausbau-Wand und die Teile der Stufen 2-5 neben der Station
 const HUT_PLATZ := AABB(Vector3(-3.9, 0.1, -3.7), Vector3(7.8, 4.6, 7.0))
 const BM_GLB := "res://models/baumeister.glb"
 ## Tisch-Plätze in der Hütte (Eingang bei -Z): hinten drei, links und rechts je zwei, alle schauen zur Mitte
@@ -258,6 +257,8 @@ func _platz_waehlen(sn: Node3D, n: Node3D, alle: Array, platz := PLATZ) -> void:
 		n.position = k[0]
 		n.rotation.y = k[1]
 		var treffer := _treffer(n, alle, platz).size()
+		if main.LP.auf_strasse(n.global_position, 0.8):  # Update 132: Ausbau-Deko nicht auf die Straße
+			treffer += 3
 		if treffer < best:
 			best = treffer
 			wahl = k
@@ -388,7 +389,7 @@ func _mini_bauen(st: String) -> void:
 	var teile := []
 	var box := AABB()
 	for mi in sn.find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh == null or not mi.is_visible_in_tree() or str(mi.name) == "Geruest" or mi.mesh == schild_mesh:
+		if mi.mesh == null or not mi.is_visible_in_tree() or mi.mesh == schild_mesh:
 			continue
 		var t: Transform3D = inv * mi.global_transform
 		var b: AABB = t * mi.get_aabb()
@@ -442,32 +443,10 @@ func _deko(st: String, lv: int) -> void:
 		return
 	deko.set_meta("lv", lv)
 	for c in deko.get_children():
-		if str(c.name) != "Geruest":
+		if str(c.name) != "Wand":
 			deko.remove_child(c)
 			c.queue_free()
-	var teile := [["StLaterne", 2, Vector3(1.8, 0, 0), 0.0, GLB], ["StWimpel", 3, Vector3(0.7, 0, 0.2), 0.0, GLB],
-		["StAnbau", 4, Vector3(-1.05, 0, 0), 0.0, GLB], ["StKronenPfosten", 5, Vector3(-2.75, 0, 0), 0.0, BM_GLB]]
-	for t in teile:
-		if lv < int(t[1]):
-			continue
-		var mi := MeshInstance3D.new()
-		mi.mesh = main.glb_mesh(t[4], t[0])
-		mi.position = t[2]
-		mi.rotation.y = t[3]
-		deko.add_child(mi)
-		if t[0] == "StKronenPfosten":
-			var g := MeshInstance3D.new()
-			g.mesh = main.glb_mesh(GLB, "StGold")
-			g.scale = Vector3.ONE * 0.45
-			g.position = t[2] + Vector3(0.6, 1.98, 0)
-			deko.add_child(g)
-		if t[0] == "StLaterne" and not headless:
-			var li := OmniLight3D.new()
-			li.light_color = Color(1, 0.75, 0.4)
-			li.omni_range = 5.0
-			li.light_energy = 0.9
-			li.position = t[2] + Vector3(0, 1.7, -0.42)
-			deko.add_child(li)
+	main.ausbau.station_bauen(st, deko, lv)  # ausbau.gd: eigene Teile je Station
 	_mini_bauen(st)
 
 
@@ -486,13 +465,6 @@ func _process(delta: float) -> void:
 		if s != sig:
 			sig = s
 			auffrischen()
-	for st in bau_t.keys():
-		bau_t[st] -= delta
-		if bau_t[st] <= 0.0:
-			var g = tische[st].deko.get_node_or_null("Geruest")
-			if g:
-				g.queue_free()
-			bau_t.erase(st)
 	_karte_zeigen()
 
 
@@ -661,7 +633,7 @@ func _karte_zeigen() -> void:
 		if lv >= MAX_STUFE:
 			s += "[color=#2f7a1f][b]Voll ausgebaut![/b][/color]"
 		else:
-			s += "Nächste Stufe: die Upgrades hier gehen weiter, und draußen wächst die echte Station.\n"
+			s += "Nächste Stufe: die Upgrades hier gehen weiter, und draußen wächst die echte Station.%s\n" % ("  Dazu 1 Platz mehr in der Helfer-Crew." if st == "huette" else "")
 			var h: int = ST_HOLZ[lv + 1]
 			var p := ausbau_preis(st)
 			s += "[b][color=%s]%d Holz[/color][/b] aus dem Lager  +  [b][color=%s]%s Geld[/color][/b]" % [
@@ -718,25 +690,10 @@ func ausbau_fx(st: String, n: int) -> void:
 	sig = ""
 	if not tische.has(st) or headless:
 		return
-	var d: Node3D = tische[st].deko
-	var g := MeshInstance3D.new()
-	g.name = "Geruest"
-	g.mesh = main.glb_mesh(GLB, "Geruest")
-	g.position = Vector3(0, 0, 0)
-	d.add_child(g)
-	bau_t[st] = 2.6
-	var pos: Vector3 = d.global_transform * Vector3(0, 1.6, 0)
+	auffrischen()
+	main.ausbau.station_show(st, n)
 	var tp: Vector3 = (tische[st].node as Node3D).global_transform * Vector3(0, 1.2, 0)
 	main.chips(tp, Color(0.75, 0.55, 0.3), 10)  # auf dem Modelltisch staubt es auch
-	for i in 6:  # Hämmern, Späne, dann Fanfare
-		get_tree().create_timer(0.3 * i).timeout.connect(func():
-			main.play_sfx("chop", pos, -4.0, randf_range(1.3, 1.6))
-			main.chips(pos + Vector3(randf_range(-1, 1), randf_range(0, 1), 0), Color(0.75, 0.55, 0.3), 8))
-	get_tree().create_timer(2.0).timeout.connect(func():
-		main.play_sfx("fanfare", tp, -4.0, 1.0)
-		main.confetti_at(tp + Vector3(0, 0.4, 0))
-		main.confetti_at(pos + Vector3(0, 1.2, 0))
-		main.float_text(tp + Vector3(0, 0.8, 0), "%s  %s" % [main.BUILDINGS[st].name, "★".repeat(n)], Color(1, 0.85, 0.3), 60))
 
 
 ## Prüf-Hilfe (--u95check / --u99check): welche fremden Modelle stecken in den Ausbau-Teilen oder in der Hütte? (Adrian: nichts soll ineinander buggen)
