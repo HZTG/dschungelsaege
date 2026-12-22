@@ -76,6 +76,7 @@ func _umbauen() -> void:
 	_plakette = schild(LOOKS.LOOKS[look].plakette, LOOKS.LOOKS[look].rand, 22, 8)
 	ban.add_theme_stylebox_override("panel", _plakette)
 	m.overlay_title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # sonst Striche neben den Ziffern
+	m.overlay_title.add_theme_font_override("font", schrift_fett)
 	m.overlay_title.add_theme_font_size_override("font_size", 34)
 	m.overlay_title.add_theme_constant_override("outline_size", 8)
 	m.overlay_title.add_theme_color_override("font_outline_color", DUNKEL)
@@ -87,6 +88,7 @@ func _umbauen() -> void:
 	head.add_child(geld)
 	head.move_child(geld, gi)
 	m.overlay_money.reparent(geld, false)
+	m.overlay_money_lbl.add_theme_font_override("font", schrift_fett)
 	# Hilfe-Satz als dunkles Band mit goldenem Strich (ein Satz: "Was mache ich hier?")
 	var hb := schild(Color(0.1, 0.05, 0.02, 0.5), GOLD, 14, 8)
 	hb.set_border_width_all(0)
@@ -570,6 +572,24 @@ func reiter(parent: Node, namen: Array, offen: int, cb: Callable) -> void:
 		b.custom_minimum_size = Vector2(0, 46)
 		b.add_theme_font_size_override("font_size", 18)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+## Knopf-Leiste unten am Bildschirm für die Bücher (Blättern, Kapitel, Schließen)
+func fuss(ebene: CanvasLayer) -> HBoxContainer:
+	if not umgebaut:
+		_umbauen()
+	var p := PanelContainer.new()
+	p.theme = main.overlay.theme
+	p.add_theme_stylebox_override("panel", schild(LOOKS.LOOKS[look].plakette, LOOKS.LOOKS[look].rand, 22, 8))
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	p.position.y -= 14
+	ebene.add_child(p)
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	p.add_child(box)
+	return box
 
 
 ## Kleiner Satz direkt auf dem Holz (Tipp, Zählerstand)

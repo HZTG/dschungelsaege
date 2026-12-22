@@ -792,7 +792,7 @@ func _karte() -> void:
 	var s := "[b]Affen-Schreck[/b]  ·  tut keinem Affen weh"
 	if schaut_auf != "":
 		var w: Dictionary = WZ[schaut_auf]
-		s = "[b]%s[/b]  ·  %s\n%s" % [w.name, "gekauft" if hat(schaut_auf) else main.fmt(w.preis), w.info]
+		s = "[b]%s[/b]  ·  %s\n%s" % [w.name, "gekauft" if hat(schaut_auf) else "kostet %s Geld" % main.fmt(w.preis * main.geld_s()), w.info]
 	else:
 		for t in REIHE:
 			s += "\n%s: %s" % [WZ[t].name, "gekauft" if hat(t) else main.fmt(WZ[t].preis * main.geld_s())]
@@ -809,9 +809,9 @@ func _satz() -> String:
 		return ["Na? Zittern die Affen schon?", "Nachschub Bananen? Die wachsen hier überall!", "Klong macht der Topf, weg sind die Affen!"].pick_random()
 	match str(fehlt.pick_random()):
 		"topf":
-			return "Lärm-Topf! Affen hassen Krach! Nur %s!" % main.fmt(WZ.topf.preis)
+			return "Lärm-Topf! Affen hassen Krach! Nur %s!" % main.fmt(WZ.topf.preis * main.geld_s())
 		"spritze":
-			return "Nasse Affen klauen nicht! Bambus-Spritze, %s!" % main.fmt(WZ.spritze.preis)
+			return "Nasse Affen klauen nicht! Bambus-Spritze, %s!" % main.fmt(WZ.spritze.preis * main.geld_s())
 	return "Bananen-Köder! Affen lieben Bananen mehr als Holz!"
 
 

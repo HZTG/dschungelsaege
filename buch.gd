@@ -60,6 +60,7 @@ func _vp() -> SubViewport:
 	var v := SubViewport.new()
 	v.size = Vector2i(600, 800)
 	v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	v.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR  # sonst Striche an den Buchstaben
 	add_child(v)
 	return v
 
@@ -147,19 +148,12 @@ func _leiste(marken: Array) -> void:
 	layer = CanvasLayer.new()
 	layer.layer = 20
 	main.add_child(layer)
-	var box := HBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	box.position.y -= 20
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 8)
-	layer.add_child(box)
+	var box: HBoxContainer = main.guistil.fuss(layer)
 	var kn := [["<  Zurück", func(): blaettern(-1)]]
 	for m in marken:
 		kn.append([str(m[0]), func(): blaettern(int(m[1]) / 2 - spread)])
 	kn.append(["Weiter  >", func(): blaettern(1)])
-	kn.append(["Zu  [E]", func(): main.open_overlay("")])
+	kn.append(["Schließen  [E]", func(): main.open_overlay("")])
 	for k in kn:
 		(main._btn(box, k[0], true, k[1]) as Button).custom_minimum_size = Vector2(110, 46)
 
