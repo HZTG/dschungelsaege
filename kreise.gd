@@ -1,0 +1,340 @@
+extends Node
+## Update 147 Abgabe-Kreise (Adrian: "so'n Kreis davor, dass man weiß, wo man reinlaufen muss, dass das abgegeben wird"):
+## Überall, wo man Holz verkaufen oder abgeben kann, liegt eine leuchtende Baumscheibe am Boden. Wer etwas dabei hat und
+## hineinläuft, gibt es ab, ohne Taste. Grün = Geld, Blau = Lager, Gold = Glück, Orange = Bau und Verarbeitung.
+## Ist der Rucksack voll, laufen Pfeile am Boden zum nächsten Verkaufs-Kreis.
+
+const LP := preload("res://lagerplan.gd")
+const R := 2.0             # Radius der Scheibe
+const SICHT := 70.0
+const FARBE := {"geld": Color(0.35, 0.95, 0.35), "lager": Color(0.35, 0.7, 1.0), "gold": Color(1.0, 0.8, 0.25), "bau": Color(1.0, 0.58, 0.22)}
+const PFEILE := 9
+const PFEIL_AB := 1.9
+const PFEIL_WEG := 7.0     # näher am Kreis braucht man keine Pfeile mehr
+const SCHEIBE := "shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, cull_disabled;
+uniform vec4 farbe : source_color = vec4(0.4, 0.9, 0.4, 1.0);
+uniform float wach = 0.0;
+uniform float voll = 0.0;
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float r = length(p);
+	float w = atan(p.y, p.x);
+	float zitter = sin(w * 5.0) * 0.012 + sin(w * 11.0 + 1.3) * 0.007;
+	float d = r + zitter;
+	if (d > 0.99) { discard; }
+	float rinde = smoothstep(0.84, 0.86, d);
+	float ringe = smoothstep(0.3, 0.5, abs(fract(d * 6.0 - TIME * 0.35 * wach) - 0.5) * 2.0);
+	float fuell = step(d, voll * 0.84);
+	float puls = 0.75 + 0.25 * sin(TIME * 4.0) * wach;
+	vec3 c = mix(farbe.rgb * 0.55, farbe.rgb * 1.15, ringe);
+	c = mix(c, vec3(1.0, 1.0, 0.9), fuell * 0.45);
+	c = mix(c, farbe.rgb * mix(0.8, 1.5, wach), rinde);
+	ALBEDO = c * puls;
+	ALPHA = max(rinde * mix(0.65, 0.95, wach), mix(0.16, 0.5, wach) * mix(0.55, 1.0, ringe) + fuell * 0.3);
+}"
+const SCHEIN := "shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_disabled;
+uniform vec4 farbe : source_color = vec4(0.4, 0.9, 0.4, 1.0);
+uniform float wach = 0.0;
+void fragment() {
+	float h = 1.0 - UV.y;
+	ALBEDO = farbe.rgb;
+	ALPHA = pow(1.0 - h, 2.2) * 0.34 * wach * (0.8 + 0.2 * sin(TIME * 3.0 + UV.x * 25.0));
+}"
+
+var main: Node
+var headless := DisplayServer.get_name() == "headless"
+var liste: Array = []      # [{id, pos, ry, art, text, halt, kann, tun}]
+var knoten := {}           # id -> {n, m, s, wach}
+var drin := ""             # Kreis, in dem ich gerade stehe
+var drin_t := 0.0
+var acc := 0.0
+var pfeile: MultiMeshInstance3D
+var pf_t := 0.0
+var hinweis_ab := 0
+
+
+## Alle Kreise in der Nähe von p. Wird jede halbe Sekunde neu gebaut: Stationen können umziehen, Zonen gehen auf.
+func orte(p: Vector3) -> Array:
+	var out := []
+	var hat_holz := func() -> bool: return main.carry.get(main._my_id(), 0) > 0
+	var ladung := func() -> bool: return hat_holz.call() or _karre_voll()
+	var hof: Node3D = main.holzhof.node if main.holzhof else null
+	out.append(_station("muehle", "geld", "VERKAUFEN", 0.35, ladung, _verkaufen))
+	if hof:
+		var lager := bool(main.prog.get("hof", {}).get("lager", false))
+		out.append(_vor("hof", hof.global_transform, 3.5, "lager" if lager else "geld", "EINLAGERN" if lager else "VERKAUFEN", 0.35, ladung, _verkaufen))
+	out.append(_station("truhe", "lager", "EINLAGERN", 0.35, hat_holz, func(): main.req_store.rpc_id(1)))
+	if main.unlocked_zone >= 2:
+		out.append(_station("auktion", "gold", "VERSTEIGERN", 1.6, hat_holz, func(): main.req_auction.rpc_id(1)))
+	if not main.ship.is_empty():
+		out.append(_station("hafen", "geld", "LUFTSCHIFF", 0.35, hat_holz, func(): main.req_ship_deliver.rpc_id(1)))
+	if main.fab_open and main.fab_lvl[0] > 0:
+		out.append(_kreis("fabrik", main.FAB_POS + Vector3(-11, 0, 0), PI / 2, "bau", "FABRIK", 0.35, hat_holz, func(): main.req_fab_deposit.rpc_id(1)))
+	var bw = main.bauwerk
+	if bw and bw.node and not bw.fertig():
+		out.append(_vor("bauwerk", bw.node.global_transform * Transform3D(Basis(), bw.TAFEL), 0.2, "bau", "BAUSTELLE", 1.0, hat_holz, func(): bw.req_liefern.rpc_id(1)))
+	for z in range(2, main.unlocked_zone + 1):
+		for i in main._truck_spots(z).size():
+			var q: Vector3 = main._truck_spots(z)[i]
+			if main._flat(q).distance_to(main._flat(p)) < SICHT + 10.0 or i == 0:
+				out.append(_kreis("lkw%d_%d" % [z, i], main._flat(q) + Vector3(0, 0, 5.9), PI, "geld", "VERKAUFEN", 0.35, ladung, _verkaufen))
+	var kw = main.draussen.karawane if main.draussen else null
+	if kw and kw.balken and kw.offen():
+		out.append(_vor("karawane", Transform3D(Basis(Vector3.UP, kw.node.global_rotation.y), kw.balken.global_position), 1.0, "geld", "DOPPELT", 0.6, _wunschholz, func(): kw.req_ankauf.rpc_id(1)))
+	if main.draussen and main.draussen.posten:
+		var po = main.draussen.posten
+		for z in po.knoten:
+			if po.stufe(z) >= 1:
+				out.append(_vor("posten%d" % z, (po.knoten[z].node as Node3D).global_transform * Transform3D(Basis(), po.KISTE), 0.6, "geld", "VERKAUFEN", 0.35, hat_holz, _verkaufen))
+	return out
+
+
+func _kreis(id: String, pos: Vector3, ry: float, art: String, text: String, halt: float, kann: Callable, tun: Callable) -> Dictionary:
+	return {"id": id, "pos": main._flat(pos), "ry": ry, "art": art, "text": text, "halt": halt, "kann": kann, "tun": tun}
+
+
+## Kreis vor der Vorderseite (-Z) eines Dings, das dort `tief` Meter weit reicht
+func _vor(id: String, t: Transform3D, tief: float, art: String, text: String, halt: float, kann: Callable, tun: Callable) -> Dictionary:
+	return _kreis(id, t * Vector3(0, 0, -tief - R - 0.2), t.basis.get_euler().y, art, text, halt, kann, tun)
+
+
+func _station(k: String, art: String, text: String, halt: float, kann: Callable, tun: Callable) -> Dictionary:
+	var ry: float = main.station_rot.get(k, 0.0)
+	var v: Vector2 = LP.VERSATZ.get(k, Vector2.ZERO)
+	var tief: float = float(LP.PLAN[k][4]) * 0.5 - v.y
+	if LP.HALLEN.values().any(func(e): return LP._drin(e, main.station_pos[k], 0.0)):
+		tief += 1.3  # vor der Hallenkante, nicht unter dem Dach
+	return _vor(k, Transform3D(Basis(Vector3.UP, ry), main._flat(main.station_pos[k])) * Transform3D(Basis(), Vector3(v.x, 0, 0)), tief, art, text, halt, kann, tun)
+
+
+func _karre_voll() -> bool:
+	var h = main.holz2
+	if h == null or not h.schiebe_ich():
+		return false
+	var k: Dictionary = h.karren.get(main._my_id(), {})
+	return not k.get("zs", []).is_empty() or int(k.get("riese", -1)) >= 0
+
+
+## Karawane kauft nur ihre Wunsch-Sorte (doppelter Preis)
+func _wunschholz() -> bool:
+	var wz: int = main.draussen.karawane.wunsch_zone()
+	return main.carry_list.get(main._my_id(), []).any(func(l): return int(l[0]) == wz)
+
+
+func _verkaufen() -> void:
+	if _karre_voll():
+		main.holz2.req_karre_verkauf.rpc_id(1)
+	if main.carry.get(main._my_id(), 0) > 0:
+		main.req_sell.rpc_id(1)
+
+
+func _process(delta: float) -> void:
+	if main == null or not main.in_game or main.local_player == null or not is_instance_valid(main.local_player):
+		return
+	var p: Vector3 = main._flat(main.local_player.global_position)
+	acc -= delta
+	if acc <= 0.0:
+		acc = 0.5
+		liste = orte(p)
+		if not headless:
+			_zeigen(p)
+	var jetzt := {}
+	for k in liste:
+		if (k.pos as Vector3).distance_to(p) < R:
+			jetzt = k
+			break
+	if jetzt.is_empty():
+		drin = ""
+		drin_t = 0.0
+	else:
+		_drin(jetzt, delta)
+	if headless:
+		return
+	for k in liste:
+		if knoten.has(k.id):
+			var kn: Dictionary = knoten[k.id]
+			var soll := 1.0 if k.kann.call() else 0.0
+			kn.wach = move_toward(kn.wach, soll, delta * 3.0)
+			kn.m.set_shader_parameter("wach", kn.wach)
+			kn.s.set_shader_parameter("wach", kn.wach)
+			kn.m.set_shader_parameter("voll", clampf(drin_t / float(k.halt), 0.0, 1.0) if drin == k.id and soll > 0.0 else 0.0)
+	_pfeile(p, delta, jetzt.is_empty())
+
+
+func _drin(k: Dictionary, delta: float) -> void:
+	if drin != k.id:
+		drin = k.id
+		drin_t = 0.0
+		if not k.kann.call() and Time.get_ticks_msec() > hinweis_ab:
+			hinweis_ab = Time.get_ticks_msec() + 60000
+			main.notify_local("Hier gibst du dein Holz ab. Hack erst ein paar Bäume, dann lauf wieder in den Kreis.")
+	if not k.kann.call():
+		drin_t = 0.0
+		return
+	drin_t += delta
+	if drin_t >= float(k.halt):
+		drin_t = -0.6  # kurze Pause, bis das Geld angekommen ist
+		k.tun.call()
+
+
+# ---------------------------------------------------------------- Aussehen
+
+func _zeigen(p: Vector3) -> void:
+	var da := {}
+	for k in liste:
+		if (k.pos as Vector3).distance_to(p) > SICHT:
+			continue
+		da[k.id] = true
+		if knoten.has(k.id) and (knoten[k.id].text != k.text or knoten[k.id].pos != k.pos):
+			knoten[k.id].n.queue_free()
+			knoten.erase(k.id)
+		if not knoten.has(k.id):
+			knoten[k.id] = _bauen(k)
+	for id in knoten.keys():
+		if not da.has(id):
+			knoten[id].n.queue_free()
+			knoten.erase(id)
+
+
+func _bauen(k: Dictionary) -> Dictionary:
+	var n := Node3D.new()
+	n.name = "Kreis_" + str(k.id)
+	main.add_child(n)
+	n.global_position = Vector3(k.pos.x, main._ground_y(k.pos, 0.0) + 0.05, k.pos.z)
+	n.rotation.y = k.ry
+	var pm := PlaneMesh.new()
+	pm.size = Vector2.ONE * R * 2.0
+	var m := _stoff(SCHEIBE, FARBE[k.art])
+	_teil(n, pm, m, Vector3.ZERO)
+	var cm := CylinderMesh.new()
+	cm.top_radius = R * 0.93
+	cm.bottom_radius = R * 0.93
+	cm.height = 1.5
+	cm.cap_top = false
+	cm.cap_bottom = false
+	var s := _stoff(SCHEIN, FARBE[k.art])
+	_teil(n, cm, s, Vector3(0, 0.75, 0))
+	var l := Label3D.new()
+	l.set_meta("schrift_frei", true)
+	l.text = k.text
+	l.font = main.font_bold
+	l.font_size = 96
+	l.outline_size = 28
+	l.outline_modulate = Color(0.1, 0.06, 0.03)
+	l.modulate = Color(1.0, 0.98, 0.88)
+	var w: float = main.font_bold.get_string_size(tr(k.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x if main.font_bold else 500.0
+	l.pixel_size = minf(R * 1.62 / maxf(w, 1.0), 0.6 / 96.0)
+	l.position = Vector3(0, 0.04, 0)
+	l.basis = Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, -PI / 2)  # liegt am Boden, zu lesen für den, der davor steht
+	l.visibility_range_end = 40.0
+	n.add_child(l)
+	return {"n": n, "m": m, "s": s, "wach": 0.0, "text": k.text, "pos": k.pos}
+
+
+func _stoff(code: String, c: Color) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = code
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	m.set_shader_parameter("farbe", c)
+	return m
+
+
+func _teil(n: Node3D, mesh: Mesh, m: Material, pos: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "KreisLaub"  # campcheck.gd: liegt absichtlich auf der Straße
+	mi.mesh = mesh
+	mi.material_override = m
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	n.add_child(mi)
+
+
+## Rucksack voll: Pfeile laufen am Boden zum nächsten Verkaufs-Kreis
+func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
+	var ziel := Vector3.INF
+	if draussen and main.carry.get(main._my_id(), 0) >= main.bag_cap() and main.overlay_kind == "":
+		for k in liste:
+			if k.art == "geld" and k.id != "hafen" and (k.pos as Vector3).distance_to(p) < ziel.distance_to(p):
+				ziel = k.pos
+	var an := ziel != Vector3.INF and ziel.distance_to(p) > PFEIL_WEG
+	if pfeile == null:
+		if not an:
+			return
+		_pfeile_bauen()
+	pfeile.visible = an
+	if not an:
+		return
+	pf_t = fmod(pf_t + delta * 1.6, 1.0)
+	var dir := (ziel - p).normalized()
+	var weit := ziel.distance_to(p) - R
+	var b := Basis.looking_at(dir)
+	for i in PFEILE:
+		var ab := 1.6 + (i + pf_t) * PFEIL_AB
+		var q := p + dir * minf(ab, weit)
+		q.y = main._ground_y(q, 0.0) + 0.09
+		var gr := clampf(minf(i + pf_t, PFEILE - i - pf_t), 0.0, 1.0) if ab < weit else 0.0
+		pfeile.multimesh.set_instance_transform(i, Transform3D(b.scaled(Vector3.ONE * maxf(gr, 0.001)), q))
+
+
+func _pfeile_bauen() -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for s in [-1.0, 1.0]:  # ein Winkel aus zwei schrägen Balken, Spitze nach -Z
+		var ecken := [Vector3(0, 0, -0.55), Vector3(s * 0.62, 0, 0.12), Vector3(s * 0.62, 0, 0.5), Vector3(0, 0, -0.17)]
+		for i in [0, 1, 2, 0, 2, 3]:
+			st.add_vertex(ecken[i])
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_color = Color(0.6, 1.0, 0.45)
+	st.set_material(m)
+	pfeile = MultiMeshInstance3D.new()
+	pfeile.name = "KreisPfeile"
+	pfeile.multimesh = MultiMesh.new()
+	pfeile.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	pfeile.multimesh.mesh = st.commit()
+	pfeile.multimesh.instance_count = PFEILE
+	pfeile.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pfeile.custom_aabb = AABB(Vector3(-9000, -50, -9000), Vector3(18000, 200, 18000))
+	main.add_child(pfeile)
+
+
+# ---------------------------------------------------------------- Prüfen (--selftest)
+
+func selbsttest() -> Array:
+	var f := []
+	var me: int = main._my_id()
+	var alt: Vector3 = main.local_player.global_position
+	var alt_liste: Array = main.carry_list.get(me, []).duplicate()
+	var geld: float = main.money
+	for id in ["muehle", "hof", "truhe"]:
+		var k: Dictionary = {}
+		for q in orte(alt):
+			if q.id == id:
+				k = q
+		if k.is_empty():
+			f.append("kreis %s fehlt" % id)
+			continue
+		if main.lplan.flaeche(k.pos, "", 0.0) != "":
+			f.append("kreis %s liegt in %s" % [id, main.lplan.flaeche(k.pos, "", 0.0)])
+		var h_alt = main.prog.get("hof", {}).get("lager", false)
+		if id != "truhe":
+			main.prog.get("hof", {})["lager"] = false
+		var lager: int = main.wood_store
+		main.wood_store = 0
+		main._set_carry_list(me, [[1, 5.0], [1, 5.0]])
+		var vor: float = main.money
+		main.local_player.global_position = k.pos + Vector3(0, 0.5, 0)
+		k.tun.call()
+		if main.carry.get(me, 0) != 0 or (id == "truhe" and main.wood_store != 2) or (id != "truhe" and main.money <= vor):
+			f.append("kreis %s nimmt nichts: holz %d lager %d geld %.1f" % [id, main.carry.get(me, 0), main.wood_store, main.money - vor])
+		main.wood_store = lager
+		if main.prog.has("hof"):
+			main.prog.hof["lager"] = h_alt
+	main.money = geld
+	main._set_carry_list(me, alt_liste)
+	main.local_player.global_position = alt
+	return f

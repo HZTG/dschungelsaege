@@ -7,7 +7,7 @@ var main: Node
 var headless := false
 const LP := preload("res://lagerplan.gd")
 const PLATZ_R := LP.PLATZ_R
-## [Aufschrift nach innen, Aufschrift nach außen, Richtung in Grad, Abstand, Farbe]
+## [Aufschrift nach innen, Aufschrift nach außen, Richtung in Grad, Abstand, Farbe, (Quergasse: Versatz nach Süden)]
 const TORE := [
 	["Handwerk & Spaß", "Lagerfeuer", 0.0, PLATZ_R + 2.0, Color(0.95, 0.6, 0.25)],
 	["Helfer-Hof", "Lagerfeuer", 90.0, PLATZ_R + 2.0, Color(0.45, 0.85, 0.42)],
@@ -16,6 +16,10 @@ const TORE := [
 	["Zur Fabrik", "Camp", 0.0, LP.TOR_R, Color(0.95, 0.6, 0.25)],
 	["Holzfäller-Viertel", "Camp", 90.0, LP.TOR_R, Color(0.45, 0.85, 0.42)],
 	["Ewiger Hain", "Camp", 180.0, LP.TOR_R, Color(0.35, 0.62, 0.95)],
+	["Handwerk", "Lagerfeuer", 0.0, 5.5, Color(0.95, 0.6, 0.25), LP.GASSE_Z],  # Update 147: Eingänge der Quergassen
+	["Handel", "Lagerfeuer", 180.0, 5.5, Color(0.35, 0.62, 0.95), LP.GASSE_Z],
+	["Spaß", "Lagerfeuer", 0.0, 5.5, Color(0.7, 0.48, 0.92), -LP.GASSE_Z],
+	["Wohnen", "Lagerfeuer", 180.0, 5.5, Color(0.92, 0.42, 0.35), -LP.GASSE_Z],
 ]                       # im Norden steht das Expeditions-Tor
 var mehr := {}          # Update 109: Name -> Weltpunkt, weitere Ziele (viertel.gd)
 var wege: Array = []    # [von, bis, Abstand der Laternen von der Straßenmitte] (viertel.gd stellt Laternen daneben)
@@ -109,10 +113,10 @@ func _bauen() -> void:
 func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
 	var a := deg_to_rad(float(v[2]))
 	var dir := Vector3(cos(a), 0, sin(a))
-	var halb := LP.STR_B * 0.5 + 0.5
+	var halb: float = 3.2 if v.size() > 5 else LP.STR_B * 0.5 + 0.5
 	var t := Node3D.new()
 	root.add_child(t)
-	t.global_position = mitte + dir * float(v[3])
+	t.global_position = mitte + dir * float(v[3]) + Vector3(0, 0, v[5] if v.size() > 5 else 0.0)
 	t.rotation.y = atan2(dir.x, dir.z)  # lokales +Z zeigt nach aussen
 	var holz := _mat(Color(0.45, 0.28, 0.14))
 	var hell: Material = main.schrift.papier()

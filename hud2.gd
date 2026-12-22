@@ -543,6 +543,16 @@ var namen_acc := 0.0
 var namen_an := {}
 
 
+## Update 147: in den Hallen steht der Name am Balken, der schwebende wäre doppelt
+func _in_halle(l: Node) -> bool:
+	if not l.has_meta("halle"):
+		var p := l.get_parent()
+		while p.get_parent() != main and p.get_parent() != null:
+			p = p.get_parent()
+		l.set_meta("halle", main.hallen.BUCHT.has(str(p.name).trim_prefix("station_")))
+	return l.get_meta("halle")
+
+
 func _blick_namen(delta: float) -> void:
 	var cam := main.get_viewport().get_camera_3d()
 	if cam == null:
@@ -555,7 +565,7 @@ func _blick_namen(delta: float) -> void:
 		var kand := []
 		for l in get_tree().get_nodes_in_group("wname"):
 			var lb := l as Label3D
-			if lb == null or lb.has_meta("doppelt") or not lb.is_visible_in_tree():
+			if lb == null or lb.has_meta("doppelt") or _in_halle(lb) or not lb.is_visible_in_tree():
 				continue
 			var v: Vector3 = lb.global_position - cp
 			var d := v.length()

@@ -437,6 +437,8 @@ var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände 
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
 var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
+var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
+var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
@@ -1408,6 +1410,12 @@ func _build_world() -> void:
 	schrift = preload("res://schrift.gd").new()  # Update 147: Schrift in der Welt lesbar
 	schrift.main = self
 	add_child(schrift)
+	hallen = preload("res://hallen.gd").new()  # Update 147: Werkstatt, Holzlager, Markthalle
+	hallen.main = self
+	add_child(hallen)
+	kreise = preload("res://kreise.gd").new()  # Update 147: Abgabe-Kreise am Boden
+	kreise.main = self
+	add_child(kreise)
 	schilder = preload("res://schilder.gd").new()  # Update 132
 	schilder.main = self
 	add_child(schilder)
@@ -1658,6 +1666,7 @@ func _build_world() -> void:
 	draussen.bauen()  # Update 122
 	bauwerk.bauen()  # C-Liste
 	viertel.bauen()
+	hallen.bauen()
 	schilder.bauen()  # Update 132
 	campschmuck.bauen()
 	for i in TEMPLES.size():
@@ -5255,7 +5264,7 @@ func _update_goal() -> void:
 	for h in helpers:
 		hsum += int(h)
 	if carry.get(_my_id(), 0) >= bag_cap():
-		tip = "Rucksack voll! Bring das Holz zur Sägemühle oder zu einem Laster."
+		tip = "Rucksack voll! Folge den Pfeilen am Boden zum grünen Kreis."
 	elif money >= tool_price() and tool_level < 3:
 		tip = "Tipp: Am Amboss in der Schmiede kannst du deine Axt schleifen!"
 	elif hsum == 0 and hmarkt and not prog.get("bew", []).is_empty() and money >= hmarkt.preis(prog.bew[0]):
@@ -5919,7 +5928,7 @@ func spin_cost() -> float:
 	return maxf(50.0, floorf(money * 0.1))
 
 
-## Holz einsammeln und verkaufen passiert automatisch, wenn man in der Naehe ist.
+## Holz einsammeln passiert automatisch, wenn man in der Nähe ist. Verkaufen und Abgeben: kreise.gd.
 func _local_auto(delta: float) -> void:
 	if local_player == null or not is_instance_valid(local_player):
 		return
@@ -5938,19 +5947,6 @@ func _local_auto(delta: float) -> void:
 					continue
 				pickup_acc = 0.05
 				req_pickup.rpc_id(1, id)
-				break
-	sell_acc -= delta
-	if sell_acc <= 0.0 and carry.get(me, 0) > 0 and fab_open and fab_lvl[0] > 0 and _flat(pp).distance_to(FAB_POS + Vector3(-11, 0, 0)) < 5.0:
-		sell_acc = 0.8
-		req_fab_deposit.rpc_id(1)
-	if sell_acc <= 0.0 and carry.get(me, 0) > 0 and not ship.is_empty() and _flat(pp).distance_to(_flat(station_pos.hafen)) < 8.0:
-		sell_acc = 0.8
-		req_ship_deliver.rpc_id(1)
-	if sell_acc <= 0.0 and carry.get(me, 0) > 0:
-		for p in sell_points():
-			if _flat(pp).distance_to(_flat(p)) < 9.0:
-				sell_acc = 0.6
-				req_sell.rpc_id(1)
 				break
 
 
@@ -8055,7 +8051,7 @@ func can_place(type: int, p: Vector3) -> String:
 		return "Da ist die Straße"
 	var fl := lplan.flaeche(p, "", 0.0) if p.y < 2.5 else ""
 	if fl != "":
-		return "Der Platz gehört zu: " + str(LP.PLAN[fl][5])
+		return "Der Platz gehört zu: " + str(LP.PLAN.get(fl, LP.HALLEN.get(fl))[5])
 	if p.y < 6.0 and _tree_near(p, PIECES[type].r * 0.8):
 		return "Da steht ein Baum"
 	if pieces.size() >= MAX_PIECES:
@@ -10432,6 +10428,8 @@ func _selftest() -> void:
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
+		fails.append_array(hallen.selbsttest())
+		fails.append_array(kreise.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			fails.append_array(upgf.selbsttest())
 			for ort in upgf.ORTE:
