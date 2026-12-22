@@ -1155,14 +1155,6 @@ func posen(sp: Array) -> void:
 		main.ausbau.voll()
 		await warte.call(2.0)
 		schau.call(c + Vector3(20, 9, 2), c + Vector3(45, 3, 8))])
-	sp.append(["ansicht_vorne", func():
-		var lp = main.local_player
-		lp.position = c + Vector3(14, 0.5, 4)
-		lp.cam.current = true
-		if lp.first_person:
-			lp.toggle_view()
-		if not lp.vorne:
-			lp.ansicht_weiter()])
 	for st in main.stationen.KAT_ST:
 		sp.append(["bau_voll_" + st, func():
 			var g := _grund("st:" + st)
