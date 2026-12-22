@@ -326,6 +326,8 @@ func kreise(art: String, p: Vector3, rot: float) -> Array:
 func frei(p: Vector3, r: float, wiese: bool, z: int, ohne: Vector2i) -> bool:
 	if main._on_trail(p, r + 1.5):
 		return false
+	if main.draussen and main.draussen.spaet.frei_halten(p, r):  # Update 149: Entdeckungen der späten Zonen
+		return false
 	if main._on_trail(p, r + 4.0) and main.zone_at(p) != main.zone_at(p + main._flat(main.CENTER - p).normalized() * 34.0):
 		return false  # Platz fürs Zonen-Tor am Weg kurz hinter der Grenze
 	if wiese:
@@ -432,6 +434,8 @@ func masse(key: Vector2i) -> Array:
 
 ## main._spawn_random_special: Besondere Bäume nicht mitten in eine Landmarke setzen
 func weg_vom_ort(p: Vector3, r: float) -> Vector3:
+	if main.draussen:  # Update 149
+		p = main.draussen.spaet.weg_davon(p, r)
 	var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):

@@ -11749,6 +11749,8 @@ func _shot() -> void:
 			funktionen.posen_spass(a_spass.trim_prefix("--spass=").split(","))
 	if "--u125check" in args and funktionen:
 		await funktionen.check()
+	if "--spaet" in args and local_player and draussen:  # Update 149
+		draussen.spaet.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
 		draussen.posen()
 	if "--u122check" in args and draussen:
@@ -21519,6 +21521,8 @@ func ride_done() -> void:
 		req_insel.rpc_id(1, "inseln")
 	elif ride_kind == "lore":
 		minen2.lore_done()  # Update 67
+	elif ride_kind == "spaet":
+		draussen.spaet.fahrt_ende()  # Update 149
 	elif ride_kind == "seil":
 		play_sfx("pop", null, -4.0, 0.9)
 		if is_instance_valid(rolle):
