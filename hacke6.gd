@@ -78,6 +78,8 @@ func fels_pos(k: Vector2i) -> Vector3:
 	var z: int = main.zone_at(p)
 	if z <= 0 or z > main.MAX_ZONE or main._meadow(p) or main._on_trail(p, 3.5) or main._flat(p).distance_to(main._flat(main.CENTER)) < 60.0:
 		return Vector3.INF
+	if main.in_hain(p + (main.HAIN_POS - p).limit_length(4.0)) or main.lplan.flaeche(p, "", 2.0) != "":  # Update 132: nicht im Hain-Zaun, nicht auf Bauplätzen
+		return Vector3.INF
 	var key := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))  # nicht in einem Stamm (auch gefällte zählen)
 	for dx in [-1, 0, 1]:
 		for dz in [-1, 0, 1]:
@@ -321,7 +323,7 @@ func bank_pos() -> Vector3:
 
 
 func target(pos: Vector3) -> Array:
-	if bank and w.schaut(bank.global_position + Vector3(0, 1.0, 0), 3.5, 0.6):
+	if bank and w.schaut(bank.global_position + Vector3(0, 1.0, 0), 3.5, 0.7):
 		return ["w6", "hacke"]
 	return []
 

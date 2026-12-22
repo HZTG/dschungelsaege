@@ -609,7 +609,7 @@ func selftest(fails: Array) -> void:
 	# Axt zurückrufen: steckt, Rückruf reißt raus (Schaden), Hand ist wieder voll
 	var idx := -1
 	for i in main.t_pos.size():
-		if main.t_zone[i] == 1 and main.t_state[i] == 0 and main.tree_pos(i).distance_to(main._flat(main.SPAWN)) < 80:
+		if main.t_zone[i] == 1 and main.t_state[i] == 0 and main.tree_pos(i).distance_to(main._flat(main.SPAWN)) < 90:
 			idx = i
 			break
 	if idx >= 0:

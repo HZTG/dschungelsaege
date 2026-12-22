@@ -176,16 +176,31 @@ func target(pos: Vector3) -> Array:
 		return []
 	if main._flat(pos).distance_to(main._flat(st.global_position)) > REICH:
 		return []
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
 	var best := BLICK
 	var a := _anker()
 	for k in a:
-		var d := fw.dot(((a[k] as Vector3) - co).normalized())
+		var d: float = main.interact.blick(a[k] as Vector3, self)
 		if d > best:
 			best = d
 			ziel = ["wb", k]
 	return ziel
+
+
+func grund(t: Array) -> String:
+	var k: String = t[1]
+	if werk_t > 0.0:
+		return "Wird gerade gebaut ..."
+	if k.begins_with("stueck:"):
+		return "%s: zu wenig Holz im Lager (%d/%d)" % [main.ITEMS[k.substr(7)].name, main.wood_store, int(main.CRAFTS[k.substr(7)])]
+	if k == "projekt":
+		var p := aktuell()
+		return "Das große Projekt ist fertig" if p < 0 else "%s: zu wenig Holz im Lager (%d/%d)" % [PROJ[p].name, main.wood_store, int(PROJ[p].holz)]
+	if main.base_level >= main.BASE_LEVELS.size():
+		return "Basis: schon ganz ausgebaut"
+	var nb: Dictionary = main.BASE_LEVELS[main.base_level]
+	if main.wood_store < int(nb.wood):
+		return "Basis ausbauen: zu wenig Holz im Lager (%d/%d)" % [main.wood_store, int(nb.wood)]
+	return "Basis ausbauen: zu wenig Geld (%s / %s)" % [main.fmt(main.money), main.fmt(float(nb.money) * main.geld_s())]
 
 
 func prompt(t: Array) -> String:

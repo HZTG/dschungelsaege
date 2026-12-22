@@ -264,13 +264,9 @@ func target(pos: Vector3) -> Array:
 		return []
 	var t: Transform3D = knoten[z].node.global_transform
 	var s := stufe(z)
-	if s >= 1 and d.schaut(t * (KISTE + Vector3(0, 0.8, 0)), 3.2, 0.75):
-		return ["c3", self, "kiste", z]
-	if s >= 2 and d.schaut(t * (STAPEL + Vector3(0, 0.8, 0)), 3.6, 0.75):
-		return ["c3", self, "stapel", z]
-	if (s == 0 and d.schaut(t * SCHILD, 4.0, 0.8)) or (s >= 1 and d.schaut(t * (ZELT + Vector3(0, 1.0, 0)), 4.5, 0.8)):
-		return ["c3", self, "ausbau", z]
-	return []
+	var i: int = main.interact.bester([[t * (KISTE + Vector3(0, 0.8, 0)), 3.2 if s >= 1 else -1.0, 0.75], [t * (STAPEL + Vector3(0, 0.8, 0)), 3.6 if s >= 2 else -1.0, 0.75],
+		[t * SCHILD if s == 0 else t * (ZELT + Vector3(0, 1.0, 0)), 4.0 if s == 0 else 4.5, 0.8]])
+	return ["c3", self, ["kiste", "stapel", "ausbau"][i], z] if i >= 0 else []
 
 
 func prompt(t: Array) -> String:

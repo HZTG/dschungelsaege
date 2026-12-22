@@ -246,6 +246,9 @@ func _platz() -> void:
 	for t in baeume:
 		var n: Node3D = t.node
 		n.visible = true
+		if main.lager_platz(n, PLATZ):  # Update 132: fester Platz im Lagerplan
+			belegt.append(n.global_transform * PLATZ)
+			continue
 		var best := 1e9
 		var wahl := c
 		var dreh := 0.0
@@ -351,14 +354,13 @@ func _karte() -> void:
 	if lp == null or lp.cam == null or st == null or main.overlay_kind != "":
 		return
 	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
 	var best := 0.95
 	for i in baeume.size():
 		var n: Node3D = baeume[i].node
 		var p := n.global_position + Vector3(0, 3.0, 0)
 		if co.distance_to(p) > 16.0:
 			continue
-		var d := fw.dot((p - co).normalized())
+		var d: float = main.interact.blick(p, self)
 		if d > best:
 			best = d
 			ziel = i

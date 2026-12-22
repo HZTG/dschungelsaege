@@ -271,19 +271,12 @@ func name_von(k: String) -> String:
 	return main.tool_kauf_name()
 
 
-func _schaut(wo: Vector3) -> bool:
-	var lp = main.local_player
-	if st == null or lp == null or lp.cam == null or main.overlay_kind != "" or main.build_mode:
-		return false
-	var z: Vector3 = st.global_transform * wo
-	if main._flat(lp.global_position).distance_to(main._flat(z)) > REICH:
-		return false
-	var co: Vector3 = lp.cam.global_position
-	return (-lp.cam.global_transform.basis.z).dot((z - co).normalized()) > BLICK
-
-
 func target(_pos: Vector3) -> Array:
 	return ["amboss", ziel] if ziel != "" and phase == "" else []
+
+
+func grund(t: Array) -> String:
+	return sperre(t[1])
 
 
 func prompt(t: Array) -> String:
@@ -509,10 +502,9 @@ func _process(delta: float) -> void:
 	ziel = ""
 	if headless or main.local_player == null:
 		return
-	if _schaut(P_AMBOSS):
-		ziel = "tool"
-	elif _schaut(P_GLUT):
-		ziel = "weapon"
+	var b: int = main.interact.bester([[st.global_transform * P_AMBOSS, REICH, BLICK], [st.global_transform * P_GLUT, REICH, BLICK]], self)
+	if b >= 0:
+		ziel = ["tool", "weapon"][b]
 	if ziel != "":
 		_karte()
 

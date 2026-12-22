@@ -175,6 +175,8 @@ func _lbl(t: String, pos: Vector3, size: int, col: Color) -> Label3D:
 
 ## Platz im Camp nahe dem Lagerfeuer, Vorderseite zur Camp-Mitte
 func _platz() -> void:
+	if main.lager_platz(node, PLATZ):  # Update 132: fester Platz im Lagerplan
+		return
 	var c: Vector3 = main.CENTER
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
