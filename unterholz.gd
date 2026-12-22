@@ -244,6 +244,8 @@ func _kreise(key: Vector2i, mitte: Vector3, zonen: Dictionary) -> Array:
 			alle.append([main.lichtung_pos(z), 6.0])
 		if main.draussen and z >= main.draussen.posten.AB_ZONE:
 			alle.append([main.draussen.posten.spot(z).pos, main.draussen.posten.FREI_R])
+	if main.draussen:  # Update 149
+		alle.append_array(main.draussen.spaet.kreise())
 	var mu: Node = main.funktionen.musikanten if main.funktionen else null
 	if mu:
 		for z in mu.orte():
