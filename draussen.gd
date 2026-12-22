@@ -13,6 +13,7 @@ var klima: Node
 var karawane: Node
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: Die Wendeltreppe an der Sternwarte führt auf den Balkon. Nachts schaust du mit [E] durchs Fernrohr.",
 	"Tipp: In späteren Zonen stehen Bauplätze für Außenposten neben den Trampelpfaden. Ausgebaut kannst du dort verkaufen und Holz abladen.",
 	"Tipp: Ab Stufe 2 trägt ein Packesel das abgeladene Holz vom Außenposten zum Holzhof. Dort trocknet es, nasses Holz verliert dann nichts.",
 	"Tipp: Holz-Wegweiser an den Camp-Ausgängen und Außenposten merken sich, wo ihr wart. Schau auf einen Arm und drück [E]: die Seilbahn bringt dich hin.",
