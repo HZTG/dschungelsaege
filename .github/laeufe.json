@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":15,"args":"--host --port=7000 --selftest"},{"name":"selfa","bild":false,"minuten":15,"args":"--host --port=7000 --mobile --selftest"},{"name":"ueber","bild":false,"minuten":15,"args":"--host --port=7000 --shot --u109check --wait=1"}]
+[{"name":"esse","bild":true,"minuten":10,"args":"--host --port=7000 --shot --posen=amboss_esse,amboss_schlag,schmiede_karte --wait=1"}]
