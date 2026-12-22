@@ -356,6 +356,7 @@ var ausbau: Node  # ausbau.gd: neue Teile fallen an die Station, kurzer Kamera-B
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var draussen: Node  # Update 122: draussen.gd (Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
+var hg: Node  # Überarbeitung C: hackgefuehl.gd (Treffer, Baumfall, Sammeln, Klang-Schichten, Umgebung)
 var zonen: Node  # Update 127: zonen.gd (spaete Zonen mit eigenem Gesicht: Landschaften, Stimmung, Tore)
 var kurs: Node  # Update 110: kurs.gd (Holz-Kurs-Tafel, Tagesangebot, Ausrufer)
 var affen: Node  # Update 110: affen.gd (Affen-Stand: Lärm-Topf, Spritze, Köder; witzige Treffer)
@@ -1344,6 +1345,10 @@ func _build_world() -> void:
 	schilder = preload("res://schilder.gd").new()  # Update 132
 	schilder.main = self
 	add_child(schilder)
+	hg = preload("res://hackgefuehl.gd").new()  # Überarbeitung C: Hacken-Gefühl und Klang
+	hg.main = self
+	hg.name = "HackGefuehl"
+	add_child(hg)
 	zonen = preload("res://zonen.gd").new()  # Update 127
 	zonen.name = "ZonenLogik"
 	zonen.main = self
@@ -1562,6 +1567,7 @@ func _build_world() -> void:
 	holzhof.bauen()
 	haus.bauen()  # Update 121 (Forst baut sich ins Grundstück mit)
 	zonen.bauen()  # Update 127
+	hg.bauen()
 	kurs.bauen()  # Update 110
 	affen.bauen()
 	koehlerei.bauen()  # Update 113
@@ -2324,7 +2330,7 @@ func _tree_xf(i: int, mms: Array, j: int) -> void:
 	mms[0].set_instance_color(j, cols[0])
 	var z := maxi(t_zone[i], 0)
 	var dmg := 0.0 if t_state[i] != 0 else clampf(1.0 - t_hp[i] / maxf(1.0, tree_max_hp(i)), 0.0, 1.0)
-	mms[0].set_instance_custom_data(j, Color([BARK_KIND[z], 0, 2][_edge_kind(i)] / 8.0, 1.0 if t_state[i] == 1 else 0.0, dmg, 1.0 if z in WET_ZONES else 0.0))
+	mms[0].set_instance_custom_data(j, Color([BARK_KIND[z], 0, 2][_edge_kind(i)] / 8.0, 1.0 if t_state[i] == 1 else hg.kerbe(i), dmg, 1.0 if z in WET_ZONES else 0.0))
 	mms[1].set_instance_transform(j, xb)
 	mms[1].set_instance_color(j, cols[1])
 	mms[2].set_instance_transform(j, xc)
@@ -2362,23 +2368,9 @@ func _set_tree_visual(i: int) -> void:
 		_tree_xf(i, chunk_vis[key], t_slot[i])
 
 
-## Baum wackelt kurz, wenn man draufhaut
+## Baum federt, wenn man draufhaut (hackgefuehl.gd)
 func wobble_tree(i: int) -> void:
-	var key := _chunk_of(i)
-	if not chunk_vis.has(key) or t_state[i] != 0:
-		return
-	var mms: Array = chunk_vis[key]
-	var j := t_slot[i]
-	var base := [mms[0].get_instance_transform(j), mms[1].get_instance_transform(j), mms[2].get_instance_transform(j)]
-	var p := tree_pos(i)
-	var tw := create_tween()
-	tw.tween_method(func(v: float):
-		if t_state[i] != 0:
-			return
-		var b := Basis(Vector3(1, 0, 0.3).normalized(), sin(v * PI * 3.0) * 0.05 * (1.0 - v))
-		for k in 3:
-			var x: Transform3D = base[k]
-			mms[k].set_instance_transform(j, Transform3D(b * x.basis, p + b * (x.origin - p))), 0.0, 1.0, 0.35)
+	hg.federn(i)
 
 
 ## Baut die Bloecke in Sichtweite nach und nach (damit der Start schnell geht)
@@ -2747,14 +2739,17 @@ func fell_special(id: int, dir: Vector3) -> void:
 	var axis := Vector3.UP.cross(local_dir).normalized()
 	if axis.length() < 0.5:
 		axis = Vector3.RIGHT
-	play_sfx("fall", s.pos, 6.0, 0.6)
-	_shake_near(s.pos, 1.2, 60.0)
+	play_sfx("hk_krach_0", s.pos + Vector3(0, 2, 0), 4.0, 0.7, false, "Hacken")
+	play_sfx("hk_aechz_1", s.pos + Vector3(0, 4, 0), 4.0, 0.6, false, "Hacken")
+	_shake_near(s.pos, 0.5, 60.0)
 	var huge: bool = s.type in ["boss", "mega", "ent", "waechter", "nebelriese"]
 	if huge and local_player and local_player.global_position.distance_to(s.pos) < 60.0:
 		_slowmo_cam(2.4)
 	var tw := create_tween()
 	tw.tween_method(func(v: float): s.pivot.basis = Basis(axis, v * PI / 2.0), 0.0, 1.0, 3.2 if huge else 2.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_EXPO if huge else Tween.TRANS_QUAD)
-	tw.tween_callback(func(): _shake_near(s.pos, 1.5, 80.0))
+	tw.tween_callback(func():
+		hg.aufprall(s.pos, dir, float(s.h) * 0.85, float(s.r), 2, Color(0.4, 0.62, 0.28))
+		_shake_near(s.pos, 1.2, 80.0))
 	tw.tween_interval(1.0)
 	tw.tween_callback(n.queue_free)
 
@@ -3050,7 +3045,7 @@ func _synth_fall(rate: int) -> PackedFloat32Array:
 		if t > 0.95:
 			var u := t - 0.95
 			v += sin(TAU * 55.0 * u) * exp(-u * 7.0) * 0.9 + randf_range(-1.0, 1.0) * exp(-u * 18.0) * 0.4  # Rumms
-		s[i] = v
+		s[i] = tanh(v) * 0.8  # rund statt abgeschnitten (Spitze war 1,23)
 	return s
 
 
@@ -3091,36 +3086,50 @@ func _synth_bird(rate: int) -> PackedFloat32Array:
 
 
 ## musik = true: Band-Ton, genau gestimmt (keine Zufalls-Verstimmung), auf dem Band-Bus mit Begrenzer
-func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false) -> void:
+## Überarbeitung C: Stimmen kommen aus einem festen Vorrat (vorher bei jedem Ton ein neuer Knoten)
+const STIMMEN := 40
+var stimmen_2d: Array = []
+var stimmen_3d: Array = []
+var stimmen_i := 0
+
+
+## freie Stimme, sonst neue, sonst die älteste
+func _stimme(v: Array, art) -> Node:
+	for p in v:
+		if not p.playing:
+			return p
+	if v.size() < STIMMEN:
+		var n: Node = art.new()
+		add_child(n)
+		v.append(n)
+		return n
+	stimmen_i = (stimmen_i + 1) % STIMMEN
+	return v[stimmen_i]
+
+
+func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false, bus := "Master") -> void:
 	if name == "buy" and menues:
 		menues.konfetti()  # Update 65
 	if not sfx.has(name) or float(cfg.sfx) <= 0.0:
 		return
 	vol += linear_to_db(float(cfg.sfx) / 100.0)
-	var pl: Node
 	if pos == null:
-		var p2 := AudioStreamPlayer.new()
+		var p2: AudioStreamPlayer = _stimme(stimmen_2d, AudioStreamPlayer)
 		p2.stream = sfx[name]
 		p2.volume_db = vol - 4.0
 		p2.pitch_scale = pitch * randf_range(0.94, 1.06)
-		pl = p2
-		add_child(p2)
 		p2.play()
-		p2.finished.connect(p2.queue_free)
 	else:
-		var p3 := AudioStreamPlayer3D.new()
+		var p3: AudioStreamPlayer3D = _stimme(stimmen_3d, AudioStreamPlayer3D)
 		p3.stream = sfx[name]
 		p3.volume_db = vol
 		p3.unit_size = 10.0
 		p3.max_distance = 120.0
 		p3.pitch_scale = pitch if musik else pitch * randf_range(0.94, 1.06)
-		if musik:
-			p3.bus = juke.band_bus()
-			p3.max_db = 0.0
-		add_child(p3)
+		p3.bus = juke.band_bus() if musik else bus
+		p3.max_db = 0.0 if musik or bus != "Master" else 3.0
 		p3.global_position = pos
 		p3.play()
-		p3.finished.connect(p3.queue_free)
 
 
 # ---------------------------------------------------------------- Effekte
@@ -3172,24 +3181,9 @@ func chips(pos: Vector3, c: Color, amount := 10) -> void:
 	p.restart()
 
 
-## Zahl fliegt hoch und verblasst
+## Zahl fliegt hoch und verblasst (Vorrat in hackgefuehl.gd)
 func float_text(pos: Vector3, text: String, c: Color, size := 64) -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	var l := Label3D.new()
-	l.text = text
-	l.modulate = c
-	l.font_size = size
-	l.outline_size = 12
-	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	l.no_depth_test = true
-	add_child(l)
-	l.global_position = pos
-	var tw := create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(l, "global_position", pos + Vector3(randf_range(-0.4, 0.4), 1.6, 0), 0.9).set_ease(Tween.EASE_OUT)
-	tw.tween_property(l, "modulate:a", 0.0, 0.9).set_delay(0.3)
-	tw.chain().tween_callback(l.queue_free)
+	hg.zahl(pos, text, c, size)
 
 
 func _shake_near(pos: Vector3, amount: float, radius: float) -> void:
@@ -3199,23 +3193,11 @@ func _shake_near(pos: Vector3, amount: float, radius: float) -> void:
 
 ## Lokale Rueckmeldung beim Hacken (sofort, ohne auf den Host zu warten)
 func hit_fx(pos: Vector3, crit: bool, dmg: float, c: Color, perfect_n := 0) -> void:
-	chips(pos, c, 16 if crit else 9)
-	play_sfx("crit" if crit else "chop", pos, 2.0 if crit else 0.0, randf_range(0.92, 1.08))
+	if DisplayServer.get_name() == "headless":
+		return
 	if zonen:
 		zonen.hieb(pos)  # Update 127: Kristall-Hain klingt
-	if randf() < 0.3:
-		_resin_drip(pos)
-	if perfect_n > 0:  # v33: perfekter Schlag im Takt, die Toene steigen mit der Serie
-		play_sfx("perfekt", pos, -2.0, COIN_SCALE[(perfect_n - 1) % COIN_SCALE.size()])
-		float_text(pos + Vector3(0, 0.9, 0), "PERFEKT!" if perfect_n < 2 else "PERFEKT x%d!" % perfect_n, Color(0.45, 1, 0.45), 66 + mini(perfect_n, 8) * 4)
-	if crit:
-		float_text(pos + Vector3(0, 0.4, 0), "KRITISCH! " + fmt(dmg), Color(1, 0.85, 0.1), 80)
-		if local_player:
-			local_player.shake(0.25)
-	elif gh and gh.probeschlag(pos, dmg):  # Update 81
-		pass
-	else:
-		float_text(pos + Vector3(0, 0.3, 0), fmt(dmg), Color(1, 1, 1), 54)
+	hg.treffer(pos, crit, dmg, c, perfect_n)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -3223,12 +3205,13 @@ func sold_fx(amount: float) -> void:
 	tut_flags["sold"] = true
 	if amount < 0.5:  # Update 105: alles eingelagert, nichts verdient
 		return
-	play_sfx("coin", null, 2.0)
+	var gross := clampf(amount / maxf(1.0, money), 0.0, 1.0)  # viel im Verhältnis zur Kasse = großer Moment
+	play_sfx("kasse", null, -2.0 + 3.0 * gross)
 	if local_player:
-		local_player.cheer()  # v31: Mini-Jubel
-	if local_player:
-		float_text(local_player.global_position + Vector3(0, 2.6, 0), "+" + fmt(amount), Color(1, 0.85, 0.2), 110)
-	_coins_fly(clampi(3 + int(log(maxf(amount, 1.0)) / log(10.0)), 3, 14))
+		if gross > 0.12:
+			local_player.cheer()  # v31: Mini-Jubel
+		float_text(local_player.global_position + Vector3(0, 2.6, 0), "+" + fmt(amount), Color(1, 0.85, 0.2), 92 + int(50.0 * gross))
+	_coins_fly(clampi(4 + int(10.0 * sqrt(gross)), 4, 14))
 
 
 const COIN_SCALE := [1.0, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888, 2.0]  # Dur-Tonleiter fuer die Muenzen
@@ -3257,7 +3240,7 @@ func _coins_fly(n: int) -> void:
 		tw.tween_method(func(t: float): c.position = _bezier(from - c.size * 0.5, mid, to - c.size * 0.5, t), 0.0, 1.0, 0.55).set_ease(Tween.EASE_IN)
 		var k: int = i
 		tw.tween_callback(func():
-			play_sfx("coin", null, -6.0, COIN_SCALE[k % COIN_SCALE.size()] * 0.9)
+			play_sfx("coin", null, -9.0, COIN_SCALE[k % COIN_SCALE.size()] * 0.75)
 			_hud_punch()
 			c.queue_free())
 
@@ -6030,7 +6013,6 @@ func _local_auto(delta: float) -> void:
 					continue
 				pickup_acc = 0.05
 				req_pickup.rpc_id(1, id)
-				play_sfx("pop", null, -6.0, 1.0 + carry.get(me, 0) * 0.03)
 				break
 	sell_acc -= delta
 	if sell_acc <= 0.0 and carry.get(me, 0) > 0 and fab_open and fab_lvl[0] > 0 and _flat(pp).distance_to(FAB_POS + Vector3(-11, 0, 0)) < 5.0:
@@ -6638,9 +6620,10 @@ func set_tree_hp(idx: int, hp: float) -> void:
 		if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 40.0:
 			if old >= mx - 0.01 and t_size[idx] >= 1 and t_zone[idx] > 0 and randf() < 0.45:
 				_birds_fly(idx)  # v33: erster Schlag schreckt die Voegel aus der Krone
-			if old > mx * 0.3 and hp <= mx * 0.3 and hp > 0.0:
-				play_sfx("creak", tree_pos(idx) + Vector3(0, tree_h(idx) * 0.5, 0), -9.0, randf_range(1.1, 1.4))  # gleich ist er fällig
 		t_hp[idx] = hp
+		if hp < old:
+			hg.kerbe_setzen(idx)
+			hg.baum_treffer(idx, old, hp)
 		if welt6:
 			welt6.spiel.treffer(idx)  # Update 115: bei Böen fliegen die Späne mit dem Wind
 		_set_tree_visual(idx)  # v21: Kerbe waechst
@@ -6660,6 +6643,8 @@ func set_tree_states(ids: PackedInt32Array, st: int) -> void:
 func fell_tree(idx: int, dir: Vector3) -> void:
 	if idx < 0 or idx >= t_pos.size():
 		return
+	t_state[idx] = 0
+	hg.faellen(idx, dir)  # übernimmt den stehenden Baum, bevor der Stumpf kommt
 	t_state[idx] = 1
 	t_hp[idx] = 0.0
 	_remove_body(idx)
@@ -6670,47 +6655,9 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	_set_tree_visual(idx)
 	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
 		tut_flags["felled"] = true
-	var r := tree_r(idx)
-	var h := tree_h(idx)
 	var tp := tree_pos(idx)
-	if local_player == null or local_player.global_position.distance_to(tp) > vis_r:
-		return
-	if local_player.global_position.distance_to(tp) < 30.0:  # v18: TIMBER!-Ruf + Knarzen
-		float_text(tp + Vector3(0, h * 0.7, 0), ["TIMBER!", "BAUM FAELLT!", "ACHTUNG!", "TIMBEEER!"][randi() % 4], Color(1, 0.75, 0.25), 72)
-		play_sfx("creak", tp + Vector3(0, h * 0.5, 0), -4.0, randf_range(0.85, 1.15))
-	var cols := _tree_colors(idx)
-	var faller := Node3D.new()  # fallende Kopie, der echte Baum ist jetzt ein Stumpf
-	faller.position = tp
-	add_child(faller)
-	var tr := MeshInstance3D.new()
-	tr.mesh = trunk_mesh
-	tr.material_override = vc_mat.duplicate()
-	tr.material_override.albedo_color = cols[0]
-	tr.scale = Vector3(r, h, r)
-	tr.position.y = h / 2.0
-	faller.add_child(tr)
-	var cr := MeshInstance3D.new()
-	cr.mesh = ball_mesh
-	cr.material_override = leaf_mat.duplicate()
-	cr.material_override.albedo_color = cols[1]
-	var c := r * 3.2 + 1.2
-	cr.scale = Vector3(c, c * 0.8, c)
-	cr.position.y = h
-	faller.add_child(cr)
-	var axis := Vector3.UP.cross(dir).normalized()
-	if axis.length() < 0.5:
-		axis = Vector3.RIGHT
-	play_sfx("fall", tp, 0.0, 1.3 - 0.1 * t_size[idx])
-	var giant := is_giant(idx)
-	if giant and local_player.global_position.distance_to(tp) < 35.0:
-		_slowmo_cam()
-	var tw := create_tween()
-	tw.tween_method(func(v: float): faller.basis = Basis(axis, v * PI / 2.0), 0.0, 1.0, fall_time(idx)).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_EXPO if giant else Tween.TRANS_QUAD)
-	tw.tween_callback(func():
-		_shake_near(tp + dir * h * 0.6, 0.35 + 0.15 * t_size[idx], 25.0)
-		chips(tp + dir * h * 0.6, cols[1], 14))
-	tw.tween_interval(0.35)
-	tw.tween_callback(faller.queue_free)
+	if t_size[idx] == 2 and local_player and local_player.global_position.distance_to(tp) < 30.0:  # Ruf nur bei den dicken
+		float_text(tp + Vector3(0, minf(tree_h(idx) * 0.7, 5.0), 0), ["TIMBER!", "BAUM FAELLT!", "ACHTUNG!", "TIMBEEER!"][randi() % 4], Color(1, 0.75, 0.25), 72)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -6825,6 +6772,7 @@ func spawn_drop(id: int, pos: Vector3, type: String, z := 0, q := 1) -> void:
 		var land := pos
 		mi.position = pos + Vector3(0, 1.4, 0)
 		var tw := mi.create_tween()
+		mi.set_meta("tw", [tw])
 		tw.tween_interval(randf_range(0.0, 0.35))
 		tw.tween_property(mi, "position", land, 0.28).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 		tw.tween_callback(func(): _clack(land))
@@ -6838,7 +6786,8 @@ func spawn_drop(id: int, pos: Vector3, type: String, z := 0, q := 1) -> void:
 @rpc("authority", "call_local", "reliable")
 func remove_drop(id: int) -> void:
 	if drops.has(id):
-		drops[id].node.queue_free()
+		if not hg.einsammeln(drops[id].node):  # fliegt sonst erst in den Rucksack
+			drops[id].node.queue_free()
 		drops.erase(id)
 
 
@@ -10431,6 +10380,7 @@ func _selftest() -> void:
 			fails.append_array(draussen.selbsttest())
 		if zonen:  # Update 127: spaete Zonen (Orte frei, Stimmung, Tore)
 			fails.append_array(zonen.selbsttest())
+		fails.append_array(hg.selbsttest())
 		if affen and kurs:  # Update 110: Affen-Sachen (Kauf, Topf, Spritze, Köder, Treffer) und Holz-Kurs (Tagesangebot, ruhige Preise)
 			fails.append_array(affen.selbsttest())
 			fails.append_array(kurs.selbsttest())
@@ -11507,6 +11457,11 @@ func _shot() -> void:
 	if "--forest" in args and local_player:  # mitten im Wald von Zone 1
 		local_player.position = CENTER + Vector3(0, 1, -50)
 		local_player.yaw = 0.4
+	for ar in args:  # Überarbeitung C: --hacken=Z  Bildfolgen vom Schlag, von der Kerbe und vom Fall
+		if ar.begins_with("--hacken=") and local_player:
+			hg.set_meta("bilder", preload("res://hackbilder.gd").new())
+			hg.get_meta("bilder").main = self
+			hg.get_meta("bilder").bauen(args)
 	var zarg := 8
 	for ar in args:
 		if ar.begins_with("--zone="):
@@ -13726,16 +13681,26 @@ func show_combo(n: int) -> void:
 	if combo_label:
 		combo_label.text = "COMBO x%d\n+%d%% Schaden" % [n, int(minf(n, 50 + 10 * u("combo")) * COMBO_STEP * 100.0)]
 		combo_label.visible = true
-		combo_label.pivot_offset = combo_label.size / 2.0
-		combo_label.scale = Vector2.ONE * 1.35
-		create_tween().tween_property(combo_label, "scale", Vector2.ONE, 0.15)
+		combo_label.pivot_offset = Vector2(0.0, combo_label.size.y * 0.5)
+		combo_label.modulate = hg.KOMBO_FARBE[clampi(n / 15, 0, 3)]
+		combo_gross = 0.8 + 0.4 * minf(1.0, n / 50.0)  # wächst mit der Serie
+		combo_puls = maxf(combo_puls, 0.45 if n % 10 == 0 else 0.12)
 		if n % 10 == 0:
-			play_sfx("coin", null, -4.0, 1.0 + n / 50.0)
+			play_sfx("ping", null, -8.0, COIN_SCALE[clampi(n / 10 - 1, 0, 7)] * 0.75)
+
+
+var combo_gross := 1.0
+var combo_puls := 0.0
 
 
 func _combo_tick(delta: float) -> void:
 	if my_combo_t > 0.0:
 		my_combo_t -= delta
+		if combo_label:
+			combo_puls = move_toward(combo_puls, 0.0, delta * 2.0)
+			combo_label.scale = Vector2.ONE * (combo_gross + combo_puls)
+			combo_label.rotation = -0.04 - combo_puls * 0.12
+			combo_label.modulate.a = clampf(my_combo_t / 0.5, 0.0, 1.0)  # läuft sichtbar aus
 		if my_combo_t <= 0.0 and combo_label:
 			combo_label.visible = false
 

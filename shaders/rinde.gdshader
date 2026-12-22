@@ -1,5 +1,5 @@
 // v21: Rinde pro Holzart + Jahresringe auf Stuempfen + Kerben beim Hacken + Moos/Glut.
-// INSTANCE_CUSTOM: r = Rindenart / 8, g = 1 wenn Stumpf, b = Schaden 0..1 (Kerbe), a = Moos 0..1
+// INSTANCE_CUSTOM: r = Rindenart / 8, g = 1 wenn Stumpf, sonst 0.02..0.48 Richtung der Kerbe, b = Schaden 0..1 (Kerbe), a = Moos 0..1
 shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled;
 
@@ -10,6 +10,14 @@ uniform sampler2D t_kristall : source_color, filter_nearest_mipmap, repeat_enabl
 uniform float scale = 0.5;
 uniform bool mob_fade = false; // Handy: Baeume nah an der Kamera ausblenden, damit man die Figur sieht
 
+// Überarbeitung C: kippender Baum (hackgefuehl.gd): Muster hängt am Stamm, unten bei schnitt (m) glatt abgetrennt
+uniform bool faellt = false;
+uniform mat4 ruhe;
+uniform float schnitt = 0.0;
+varying vec3 kp;   // Kerbe: Punkt in Metern, +x zeigt zum Hackenden, y = Höhe über dem Boden
+varying vec3 kv;   // Kerbe: Blickrichtung im selben Raum
+varying float kh;  // Höhe der Kerbe = spätere Stumpfhöhe
+
 varying vec3 wpos;
 varying vec3 wnrm;
 varying vec3 lpos;
@@ -19,10 +27,23 @@ varying float gh;    // Update 57: Hoehe ueber dem Stammfuss (dunkler am Boden)
 varying float rad; // Update 51: Stammradius in Metern, damit Muster auf dicken Staemmen nicht riesig werden
 
 void vertex() {
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec3 gr = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
+	kh = min(0.9, gr.y * 0.12);
+	if (faellt && VERTEX.y < -0.35) {
+		VERTEX.xz *= min(1.0, 0.95 / max(length(VERTEX.xz), 0.001));  // Wurzeln bleiben am Stumpf
+		VERTEX.y = max(VERTEX.y, schnitt / gr.y - 0.5);
+	}
+	mat4 lage = faellt ? ruhe : MODEL_MATRIX;
+	wpos = (lage * vec4(VERTEX, 1.0)).xyz;
+	wnrm = normalize((lage * vec4(NORMAL, 0.0)).xyz);
 	lpos = VERTEX;
-	vec3 o = MODEL_MATRIX[3].xyz;
+	vec3 o = lage[3].xyz;
+	float ka = (INSTANCE_CUSTOM.g - 0.02) / 0.46 * TAU - PI;
+	vec2 kr = vec2(cos(ka), sin(ka));
+	kp = vec3(dot(VERTEX.xz * gr.xz, kr), (VERTEX.y + 0.5) * gr.y, dot(VERTEX.xz * gr.xz, vec2(-kr.y, kr.x)));
+	vec3 bl = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - CAMERA_POSITION_WORLD;
+	vec3 bm = vec3(dot(bl, MODEL_MATRIX[0].xyz) / gr.x, dot(bl, MODEL_MATRIX[1].xyz) / gr.y, dot(bl, MODEL_MATRIX[2].xyz) / gr.z);
+	kv = vec3(dot(bm.xz, kr), bm.y, dot(bm.xz, vec2(-kr.y, kr.x)));
 	tseed = fract(sin(dot(floor(o.xz * 1.7), vec2(127.1, 311.7))) * 43758.5453);
 	gh = (VERTEX.y + 0.5) * length(MODEL_MATRIX[1].xyz);
 	cust = INSTANCE_CUSTOM;
@@ -89,14 +110,40 @@ void fragment() {
 		col = mix(vec3(0.86, 0.68, 0.45), vec3(0.7, 0.5, 0.3), rings) * (1.0 - 0.25 * step(0.92, d));
 		emit = vec3(0.0);
 	}
-	// Kerbe: helles Holz kommt beim Hacken zum Vorschein, waechst um den Stamm herum
-	if (cust.b > 0.01 && cust.g < 0.5) {
-		float band = step(abs(lpos.y + 0.36), 0.035 + 0.05 * cust.b);
-		float around = step(abs(ang), cust.b * 3.1416 + 0.3);
-		float k = band * around;
-		col = mix(col, vec3(0.92, 0.76, 0.52) * (0.85 + 0.15 * step(0.5, fract(px(lpos.y * 40.0)))), k);
+	// Kerbe: echter Keil im Stamm, zeigt zum Hackenden und wird mit jedem Schlag tiefer. Der Blickstrahl läuft
+	// bis zur oberen oder unteren Schnittfläche, dadurch hat sie Tiefe ohne zusätzliche Dreiecke.
+	bool kerbe = false;
+	if (cust.b > 0.004 && cust.g < 0.5) {
+		float R = rad * 0.93;
+		float tief = R * (0.2 + 1.15 * cust.b);
+		float auf = min(0.62 * tief, min(0.16 + 0.34 * R, kh - 0.12));
+		float xe = R - tief;
+		float tn = auf / tief;
+		float dy = kp.y - kh;
+		float lim = (kp.x - xe) * tn;
+		float rauh = (hash(floor(vec2(kp.z, kp.y) * 14.0)) - 0.5) * 0.05;  // ausgefranster Rand
+		float rand = lim - abs(dy) + rauh;
+		if (rand > 0.0) {
+			kerbe = true;
+			vec3 v = normalize(kv);
+			float t1 = (lim - dy) / (v.y - v.x * tn);
+			float t2 = (-lim - dy) / (v.y + v.x * tn);
+			if (t1 < 0.0) t1 = 1e4;
+			if (t2 < 0.0) t2 = 1e4;
+			bool unten = t2 < t1;
+			vec3 q = kp + v * min(min(t1, t2), 4.0 * R);
+			float ring = step(0.5, fract(px(length(q.xz) * 1.0) * 6.0));
+			vec3 holz = mix(vec3(0.95, 0.78, 0.52), COLOR.rgb, kind == 5 ? 0.6 : 0.16);
+			col = holz * mix(1.0, 0.86, ring) * (unten ? 1.12 : 0.66);
+			col *= mix(0.5, 1.0, clamp((q.x - xe) / tief * 1.4, 0.0, 1.0));  // hinten im Keil dunkler
+			col = mix(col, holz * 1.15, step(rand, 0.035));  // helle Faserkante
+			emit = kind == 5 ? holz * 0.2 : (kind == 7 ? vec3(1.0, 0.3, 0.04) * (1.0 - clamp((q.x - xe) / tief * 2.5, 0.0, 1.0)) : vec3(0.0));
+		}
 	}
-	if (cust.g < 0.5) {
+	if (faellt && kp.y < schnitt + 0.02 && wnrm.y < -0.5) {
+		col = vec3(0.86, 0.68, 0.45);
+	}
+	if (cust.g < 0.5 && !kerbe) {
 		col *= vec3(0.9 + 0.2 * tseed, 0.92 + 0.14 * fract(tseed * 5.7), 0.9 + 0.16 * fract(tseed * 9.1));
 		col *= mix(0.62, 1.0, clamp(gh / 1.6, 0.0, 1.0));  // Bodenschatten am Stammfuss
 	}
