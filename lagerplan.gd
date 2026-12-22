@@ -129,12 +129,12 @@ const PLAN := {
 	"Zeitung": [-15.4, 281.1, -54.1, 5.6, 4.3, "Zeitung", "handel"],
 	"Badehaus": [-20.3, 290.9, 135.9, 5.8, 4.8, "Badehaus", "handel"],
 	"Harzkueche": [27.8, 280.4, -110.5, 5.4, 4.2, "Harz-Küche", "handwerk"],
+	"WunderGarten": [-22.1, 333.8, 160.9, 8.0, 7.0, "Wunder-Garten", "handel"],
 	"Leuchtturm": [-37.3, 287.0, -65.5, 4.6, 5.5, "Leuchtturm", "handel"],
 }
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
 	[-65.8, 285.8, 103.5, 8.0, 7.0],
-	[-22.1, 333.8, 160.9, 8.0, 7.0],
 	[-6.8, 310.5, -99.5, 6.0, 5.0],
 	[-64.1, 263.3, 174.1, 6.0, 5.0],
 	[-41.5, 323.8, 142.4, 6.0, 5.0],
@@ -206,6 +206,7 @@ const SCHILDER := {
 	"Badehaus": [-23.4, 287.9, 135.9],
 	"Harzkueche": [26.3, 284.2, -110.5],
 	"Leuchtturm": [-35.7, 290.3, -65.5],
+	"WunderGarten": [-18.4, 337.6, 160.9],
 }
 ## große Viertel-Schilder an den Ring-Kreuzungen: [Viertel, x, z, Drehung]
 const VIERTEL_SCHILDER := [

@@ -625,6 +625,10 @@ func _bau_block(key: Vector2i) -> Node3D:
 		n.add_child(o)
 		o.global_position = s[0]
 		o.rotation.y = s[2]
+		var oz: int = main.zone_at(s[0])
+		if oz >= 14:  # hier schläft ein Wunder (wunder.gd)
+			o.set_meta("zone", oz)
+			o.add_to_group("landmarke")
 		call("_ort_" + str(s[1]), o)
 	return n
 
