@@ -955,12 +955,12 @@ func _local_move(delta: float) -> void:
 	elif is_on_floor():
 		air_jump = true
 		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and _playing():
-			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * (1.25 if riding else 1.0)
+			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.25 if riding else 1.0)
 	else:
 		velocity.y -= GRAVITY * delta
 		if air_jump and not riding and main.u("doppelsprung") > 0 and Input.is_action_just_pressed("jump") and _playing():  # Update 51
 			air_jump = false
-			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung"))
+			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder()
 			main.play_sfx("pop", null, -6.0, 1.4)
 			main.chips(global_position, Color(0.95, 0.95, 0.9), 8)
 		if main.has_gear("gleiter") and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and _playing()) or has_meta("shot_glide")):

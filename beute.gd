@@ -124,6 +124,8 @@ func geld_mult(peer: int) -> float:
 func schlag_mult(peer: int, dick: bool) -> float:
 	var pn: String = main._pname(peer)
 	var f := 1.0 + (trait_von(pn, "riese") if dick else 0.0)
+	if main.wunder_wach(23) and main.is_night():
+		f *= 1.1
 	if trait_von(pn, "funken") > 0.0:
 		schlaege[peer] = int(schlaege.get(peer, 0)) + 1
 		if int(schlaege[peer]) % 5 == 0:
@@ -270,7 +272,7 @@ func on_fell(sender: int, idx: int) -> void:
 	if not multiplayer.is_server() or main.t_zone[idx] <= 0:
 		return
 	var pn: String = main._pname(sender)
-	if randf() < CHANCE * (1.0 + trait_von(pn, "glueck")):
+	if randf() < CHANCE * (1.0 + trait_von(pn, "glueck")) * (1.5 if main.wunder_wach(25) else 1.0):
 		geben(sender, wurf(main.tree_zone(idx), 0, trait_von(pn, "glueck")), main.tree_pos(idx), "baum")
 
 

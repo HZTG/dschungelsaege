@@ -22,6 +22,13 @@ float fbm(vec2 p) {
 	return v;
 }
 
+// bauschige Haufen: große Form mal runde Ballen
+float wolke(vec2 p) {
+	float ballen = 0.0; float a = 0.5; vec2 q = p * 5.2;
+	for (int i = 0; i < 3; i++) { ballen += a * (1.0 - abs(2.0 * noise(q) - 1.0)); q *= 2.03; a *= 0.5; }
+	return fbm(p * 2.1) * 0.8 + ballen * 0.2;
+}
+
 void sky() {
 	vec3 d = EYEDIR;
 	float h = d.y;
@@ -36,15 +43,18 @@ void sky() {
 	vec4 st = texture(sky_cover, uv);
 	col += st.rgb * st.a * sky_cover_modulate.a;
 	if (h > 0.0 && !AT_CUBEMAP_PASS) {
-		vec2 p = d.xz / (h + 0.12) * 0.55 + vec2(TIME * 0.006, TIME * 0.0025) * cloud_speed;
-		float n = fbm(p * 1.6);
-		float c = smoothstep(0.62 - cloud_cover * 0.25, 0.66 - cloud_cover * 0.25, n);
-		float core = smoothstep(0.70 - cloud_cover * 0.25, 0.74 - cloud_cover * 0.25, n);
-		float under = fbm(p * 1.6 + vec2(0.04, 0.05));  // Unterseite etwas dunkler -> Volumen
-		vec3 lit = mix(sky_horizon_color.rgb * 0.55 + vec3(0.04, 0.04, 0.08), vec3(1.0, 0.98, 0.95), day);
-		if (LIGHT0_ENABLED) lit = mix(lit, LIGHT0_COLOR * 1.05, 0.25 * day);
-		vec3 shade = lit * mix(0.62, 0.78, step(under, n));
-		vec3 cc = mix(shade, lit, core);
+		vec2 p = d.xz / (h + 0.16) * 0.55 + vec2(TIME * 0.006, TIME * 0.0025) * cloud_speed;
+		float schwelle = 0.67 - cloud_cover * 0.25;
+		float n = wolke(p);
+		float c = smoothstep(schwelle, schwelle + 0.02, n);
+		// Licht von oben: liegt sonnenwärts (zum Zenit hin) noch dicke Wolke davor, ist diese Stelle Unterseite
+		float davor = wolke(p - normalize(d.xz + 1e-4) * 0.05);
+		float hell = smoothstep(-0.03, 0.05, n - davor + (n - schwelle) * 0.35);
+		hell = floor(hell * 3.0 + 0.5) / 3.0;  // drei klare Stufen
+		vec3 lit = mix(sky_horizon_color.rgb * 0.55 + vec3(0.04, 0.04, 0.08), vec3(1.0, 0.99, 0.97), day);
+		if (LIGHT0_ENABLED) lit = mix(lit, LIGHT0_COLOR, 0.15 * day);
+		vec3 shade = mix(lit * 0.72, mix(sky_top_color.rgb, vec3(0.86, 0.91, 1.0), 0.72), day * 0.8);  // Schatten bläulich statt grau
+		vec3 cc = mix(shade, lit, hell);
 		float fade = smoothstep(0.02, 0.22, h);
 		col = mix(col, cc, c * fade * 0.95);
 	}
