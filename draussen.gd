@@ -4,6 +4,7 @@ extends Node
 ## - wegweiser.gd  Holz-Wegweiser an Camp-Ausgängen und Außenposten, Seilbahn zwischen besuchten, ausgetretene Wege
 ## - klima.gd      Regenzeit / Trockenzeit (je 2 Spieltage)
 ## - karawane.gd   Händler-Karawane mit Eseln und Lamas am Camp-Rand
+## - spaetzonen.gd Update 149: sechs große Entdeckungen in den Zonen 8 bis 23
 ## [E]-Ziele aller Teile heißen ["c3", teil, ...]: main ruft target/prompt/use hier auf.
 
 var main: Node
@@ -11,12 +12,16 @@ var posten: Node
 var ww: Node
 var klima: Node
 var karawane: Node
+var spaet: Node
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
 	"Tipp: Zünd dir eine an und klick für jeden Zug. Gedrückt halten macht eine dicke Wolke, die Zigarre kann sogar Ringe!",
 	"Tipp: Halt [Strg] und schleich dich von hinten an einen Affen. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten und loslassen: Er fliegt!",
 	"Tipp: Schau nachts beim Baumhaus vorbei: Dann leuchten die runden Fenster und die Laternen.",
 	"Tipp: Der Riesen-Rucksack neben dem Holzhof ist der Rucksack-Laden: Geh einfach durch die Vordertasche hinein!",
+	"Tipp: Neben der Bühne steht Fritz' zweite Gitarre. Kauf sie oder spiel 3 Lieder gut mit der Band mit, dann gehört sie dir. Mit Linksklick suchst du ein Lied aus und kannst beim Spielen laufen.",
+	"Tipp: Wünsch dir bei Fritz ein Lied, jeder in der Band spielt seine eigene Stimme.",
+	"Tipp: Fällst du bei den Inseln ins Meer, zieht dich der Fischer raus.",
 	"Tipp: Die Wendeltreppe an der Sternwarte führt auf den Balkon. Nachts schaust du mit [E] durchs Fernrohr.",
 	"Tipp: In späteren Zonen stehen Bauplätze für Außenposten neben den Trampelpfaden. Ausgebaut kannst du dort verkaufen und Holz abladen.",
 	"Tipp: Ab Stufe 2 trägt ein Packesel das abgeladene Holz vom Außenposten zum Holzhof. Dort trocknet es, nasses Holz verliert dann nichts.",
@@ -33,6 +38,7 @@ func _ready() -> void:
 	ww = _teil("res://wegweiser.gd", "Wegweiser")
 	klima = _teil("res://klima.gd", "Klima")
 	karawane = _teil("res://karawane.gd", "Karawane")
+	spaet = _teil("res://spaetzonen.gd", "Spaet")
 
 
 func _teil(pfad: String, n: String) -> Node:
@@ -49,15 +55,16 @@ func bauen() -> void:
 	ww.bauen()
 	klima.bauen()
 	karawane.bauen()
+	spaet.bauen()
 
 
 ## Bäume und Gras wachsen nicht auf Außenposten, Wegweisern und dem Karawanen-Platz
 func frei_halten(p: Vector3) -> bool:
-	return posten.frei_halten(p) or ww.frei_halten(p) or karawane.frei_halten(p)
+	return posten.frei_halten(p) or ww.frei_halten(p) or karawane.frei_halten(p) or spaet.frei_halten(p)
 
 
 func target(pos: Vector3) -> Array:
-	for t in [karawane, posten, ww]:
+	for t in [karawane, posten, ww, spaet]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -123,6 +130,7 @@ func selbsttest() -> Array:
 	f.append_array(posten.selbsttest())
 	f.append_array(ww.selbsttest())
 	f.append_array(karawane.selbsttest())
+	f.append_array(spaet.selbsttest())
 	main.prog = sicher
 	return f
 

@@ -463,6 +463,19 @@ func _malen() -> void:
 				blatt.draw_line(q - v, q + v, f[0], f[1])
 		if zoom >= 1.5:
 			_schild(k[1], q + Vector2(0, -16), 14, Color(0.6, 0.1, 0.05))
+	for k in m.draussen.spaet.karte():  # Update 149: Entdeckungen, bis dahin nur ein Fragezeichen
+		var q := _s(k[0])
+		if k[3]:
+			var g: float = 30.0 if zoom < 3.0 else 44.0
+			blatt.draw_circle(q, g * 0.56, TINTE)
+			blatt.draw_circle(q, g * 0.5, Color(0.97, 0.92, 0.76))
+			blatt.draw_texture_rect(m.icon_tex("sz_%d" % k[2]), Rect2(q - Vector2(g, g) * 0.5, Vector2(g, g)), false)
+			if zoom >= 2.0:
+				_schild(k[1], q + Vector2(0, -g * 0.5 - 4), 14, TINTE)
+		else:
+			blatt.draw_circle(q, 9.0, TINTE)
+			blatt.draw_circle(q, 7.5, Color(1, 0.86, 0.4))
+			_text("?", q + Vector2(0, 5), 14, TINTE)
 	_zeichen("baum", _s(m.mega_pos()), Color(1, 0.35, 0.25), 1.6)
 	# Camp: Stationen mit Namen, sobald sie Platz haben (Namen weichen einander aus)
 	if zoom >= 10.0:

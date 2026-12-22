@@ -307,16 +307,11 @@ func _ready() -> void:
 		view_pivot.position = Vector3(0.38, -0.42, -0.65)
 		view_pivot.rotation = Vector3(0.15, 0.35, 0)
 		cam.add_child(view_pivot)
-		var hand := MeshInstance3D.new()
-		hand.mesh = _sphere(0.08)
-		hand.material_override = _mat(skin_c)
-		view_pivot.add_child(hand)
-		var sleeve := MeshInstance3D.new()
-		sleeve.mesh = _cap(0.08, 0.5)
-		sleeve.rotation.x = PI / 2
-		sleeve.position = Vector3(0.02, -0.05, 0.25)
-		sleeve.material_override = shirt_mat
-		view_pivot.add_child(sleeve)
+		var hand: MeshInstance3D = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
+		hand.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.12, 0.0, -PI / 2.0)), false)
+		hand.scale *= 1.3  # der Griff mit Wicklung ist dick, die Finger sollen herumreichen
+		hand.position = Vector3(0.035, -0.02, 0.085)
+		hand.visible = true
 		vtool = Node3D.new()
 		vtool.position = Vector3(0, 0, 0)
 		vtool.scale = Vector3.ONE * 0.6
@@ -800,6 +795,8 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.fotos.pose_anwenden(self)  # Update 132
 	if has_meta("holztafel"):
 		main.holztafel.arm(self)
+	if main.funktionen:
+		main.funktionen.gitarre.arme(self)  # Update 149: eigene Gitarre in der Hand oder auf dem Rücken
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
 
@@ -950,7 +947,7 @@ func _local_move(delta: float) -> void:
 	if ride_t >= 0.0:  # Update 43: Floss / Seilbahn faehrt dich
 		ride_t = minf(1.0, ride_t + delta / ride_dur)
 		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
-		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
+		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
 		velocity = Vector3.ZERO
 		pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 		if ride_t >= 1.0:
