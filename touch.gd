@@ -17,7 +17,7 @@ const HILFE := [["Links ziehen", "laufen, ganz weit ziehen heißt rennen"], ["Re
 const TIPPS := ["Tipp: Oben rechts wechselst du mit [Von oben] und [Normal] die Ansicht. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst.",
 	"Tipp: Halt den Axt-Knopf und wisch dabei mit demselben Finger: So hackst du und schaust dich gleichzeitig um.",
 	"Tipp: Zieh den Joystick weit über den Rand, dann rennst du.",
-	"Tipp: Unter [Mehr] liegen Rucksack, Bauen, Kamera, Werte, Team und alles, was am PC eine eigene Taste hat.",
+	"Tipp: Unter [Mehr] liegen Rucksack, Bauen, Kamera, Werte, Team und alles andere.",
 	"Tipp: Am Handy arbeiten deine Helfer auch weiter, wenn das Spiel zu ist (halbe Rate)."]
 const LAUFEN := ["move_left", "move_right", "move_forward", "move_back"]
 
@@ -291,7 +291,7 @@ func _an(i: int, p: Vector2) -> bool:
 		return true
 	if i > 0:  # nur der erste Finger macht eine Maus nach: die anderen tippen die Anzeige selbst an
 		for an in [true, false]:
-			_maus(MOUSE_BUTTON_LEFT, an, p)
+			_maus.call_deferred(MOUSE_BUTTON_LEFT, an, p)  # danach: ein geschluckter Klick würde sonst auch das Umschauen schlucken
 	return false
 
 

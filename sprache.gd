@@ -45,31 +45,172 @@ static func weg() -> void:
 		an = null
 
 
-## Handy: Taste am PC -> Knopf auf dem Bildschirm [Muster, deutsch, englisch]. Von oben nach unten, das Genaueste zuerst
-const KNOPF := [["\\[Mausrad-Klick\\]|\\[Mouse wheel click\\]", "[Helfer]", "[Helpers]"], ["(?i)Mausrad-Klick|mouse wheel click|wheel click", "Helfer-Knopf", "helper button"],
-	["\\[Linksklick\\]|\\[Left[- ]click\\]", "[Axt]", "[Axe]"], ["Linksklick", "Axt-Knopf", ""], ["(?i)left[- ]click", "", "axe button"],
-	["\\[Rechtsklick\\]|\\[Right[- ]click\\]", "[Waffe]", "[Weapon]"], ["Rechtsklick", "Waffen-Knopf", ""], ["(?i)right[- ]click", "", "weapon button"],
-	["\\[Leertaste\\]|\\[Space\\]", "[Springen]", "[Jump]"], ["Leertaste", "Springen-Knopf", ""], ["\\bSpace\\b", "", "jump button"],
-	["WASD", "Joystick", "joystick"], ["(Taste|Key) N\\b|\\[N\\]", "[Affen-Sache]", "[Monkey item]"],
-	["\\[E\\]", "[Benutzen]", "[Use]"], ["\\[Q\\]", "[Stamm]", "[Log]"], ["\\[X\\]", "[Axtwurf]", "[Axe throw]"], ["\\[M\\]", "[Karte]", "[Map]"],
-	["\\[Z\\]|\\[Y\\]", "[Tafel]", "[Tablet]"], ["\\[Tab\\]", "[Rucksack]", "[Backpack]"], ["\\[V\\]", "[Ansicht]", "[View]"], ["\\[P\\]", "[Kamera]", "[Camera]"],
-	["\\[K\\]", "[Juwelen]", "[Jewels]"], ["\\[B\\]", "[Bauen]", "[Build]"], ["\\[H\\]", "[Reiten]", "[Ride]"], ["\\[G\\]", "[Haken]", "[Hook]"],
-	["\\[O\\]", "[Werte]", "[Stats]"], ["\\[L\\]", "[Aufgaben]", "[Tasks]"], ["\\[J\\]", "[Tagebuch]", "[Diary]"], ["\\[T\\]", "[Team]", "[Team]"],
-	["\\[C\\]", "[Lupe]", "[Zoom]"], ["\\[U\\]", "[Umziehen]", "[Move]"], ["\\[(Strg|Ctrl)\\]", "[Schleichen]", "[Sneak]"], ["\\[Alt\\]", "[Namen]", "[Names]"],
-	["\\[F4\\]", "[Überspringen]", "[Skip]"], ["\\[F2\\]", "[Code]", "[Code]"], ["\\[R\\]", "[Drehen]", "[Turn]"], ["\\bEsc\\b", "Zurück", "Back"]]
-static var knopf_re: Array = []
-static var knopf_da := RegEx.create_from_string("(?i)\\[|klick|click|WASD|Leertaste|Space|Esc|Taste|Key")
+## Handy: Taste oder Maus am PC -> Knopf oder Geste auf dem Bildschirm [deutsches Muster, neu, englisches Muster, neu].
+## Von oben nach unten, das Genaueste zuerst. Was in [Mehr] liegt, heißt "[Mehr > Rucksack]". fingertext.gd prüft, ob eine Taste übrig bleibt.
+const KNOPF := [
+	["\\s*\\[Tab\\] zu\\b", " ", "\\s*\\[Tab\\] (?:to close|close|closes)\\b", " "],
+	["Schließen:?  (?:\\[E\\]|Esc  oder  E)", "Schließen", "(Close|Shut):?  (?:\\[E\\]|Esc  or  E)", "$1"],
+	["\\[F4\\] überspringen", "Überspringen: unter [Mehr]", "\\[F4\\] skip", "Skip: under [More]"],
+	[" \\(oder Leertaste\\)", "", " \\(or (?:the )?(?:space ?bar|Space)\\)", ""],
+	["\\[Leertaste\\] überspringen|\\[Leertaste\\] oder \\[Esc\\]", "[Weiter]", "\\[Space\\] (?:to )?skip|\\[Space\\] or \\[Esc\\]", "[Next]"],
+	["Linksklick(?= = hier abstellen)", "[Abstellen]", "(?i)left[- ]click(?= = (?:place|put|set))", "[Place]"],
+	["Linksklick stellt ab", "[Abstellen] stellt ab", "(?i)left[- ]click (?:puts|places|sets)", "[Place] puts"],
+	["\\[Linksklick\\](?= abstellen)", "[Abstellen]", "\\[Left click\\](?= (?:place|put|set))", "[Place]"],
+	["(?:\\[Rechtsklick\\]|Rechtsklick)( =)? abbrechen|Rechtsklick bricht ab", "[Abbrechen] bricht ab", "(?i)(?:\\[right click\\]|right[- ]click)( =)? cancels?", "[Cancel] stops it"],
+	["\\[Mausrad\\] Teil wählen", "[◀] [▶] Teil wählen", "\\[Mouse wheel\\] (?:pick|choose) part", "[◀] [▶] pick part"],
+	["\\[Linksklick\\] bauen", "[Bauen] bauen", "\\[Left click\\] build", "[Build] build"],
+	["\\[Rechtsklick\\] abreißen", "[Abreißen] weg damit", "\\[Right click\\] tear down", "[Tear down] remove"],
+	["(?:, Taste|\\[G\\]) ?Gebäude verschieben", "[Umziehen] Gebäude verschieben", "\\[G\\] move building", "[Move] move building"],
+	["\\[B\\] (fertig|beendet)", "[Fertig] $1", "\\[B\\] (?:to )?(done|end|finish)", "[Done] to $1"],
+	["(Bau-Cursor auf ein Gebäude und drücke) \\[G\\]", "$1 [Umziehen]", "(?i)(building and press) \\[G\\]", "$1 [Move]"],
+	["im Bau-Modus \\[B\\] mit Rechtsklick", "im Bau-Modus [Mehr > Bauen] mit [Abreißen]", "(?i)(build mode) \\[B\\] with right[- ]click", "$1 [More > Build] with [Tear down]"],
+	["(?:Rechtsklick bricht|Waffen-Knopf bricht) ab", "[Abbrechen] bricht ab", "", ""],
+	["das Ende anklicken", "das Ende zeigen und [Bauen] drücken", "now click the end", "now point at the end and press [Build]"],
+	["Anfang klicken, Ende klicken", "Auf den Anfang zeigen, [Bauen], auf das Ende zeigen, [Bauen]", "(?i)click the start, click the end", "point at the start, [Build], point at the end, [Build]"],
+	["\\(klick zwischendurch\\)", "(dazwischen [Bauen] drücken)", "\\(click in between\\)", "(press [Build] in between)"],
+	["Klick für Klick", "Stück für Stück", "click by click", "piece by piece"],
+	["(Erdstampfer|Holzfäller-Wut|Riesen-Axt|Wirbelwind|Holz-Sog|Abprall-Axt) \\[.\\]", "$1 (Bild über der Leiste antippen)", "(?i)(Earth stomp|Lumberjack rage|Giant axe|Whirlwind|Wood pull|Bounce axe|Ricochet axe) \\[.\\]", "$1 (tap its picture above the bar)"],
+	["welche Taste welche auslöst", "was du antippen kannst", "shows which key triggers which", "shows what you can tap"],
+	["Taste \\[[^\\]]{0,12}\\]$", "Bild über der Leiste antippen", "Key \\[[^\\]]{0,12}\\]$", "Tap its picture above the bar"],
+	["", "", "Key (?:\\[b\\])?\\[[^\\]]{1,4}\\](?:\\[/b\\])?(?=,|  \\()", "Tap its picture above the bar"],
+	["", "", "press the key to use", "tap the picture to use"],
+	["\\nTaste \\[b\\](\\d+|%d)\\[/b\\]", "\nPlatz [b]$1[/b] in der Leiste", "\\nKey \\[b\\](\\d+|%d)\\[/b\\]", "\nSlot [b]$1[/b] in the bar"],
+	["Tasten \\[b\\]1\\[/b\\] bis \\[b\\]6\\[/b\\]: C", "Die Knöpfe unten sind die Akkorde: C", "Keys \\[b\\]1\\[/b\\] to \\[b\\]6\\[/b\\]: C", "The buttons at the bottom are the chords: C"],
+	["Tasten 1 bis 6 sind Akkorde", "die Knöpfe unten sind Akkorde", "keys 1 to 6 are chords", "the buttons at the bottom are chords"],
+	["Zahl drücken oder Mausrad drehen, dann Linksklick", "Tipp eins an, dann nimmst du es in die Hand. Noch mal antippen benutzt es", "Press a number or turn the mouse wheel, then left[- ]click", "Tap one to take it in your hand. Tap it again to use it"],
+	["Umlegen: im Rucksack auf eine Sache zeigen und die Zahl drücken\\.", "", "(?i) To move[^.]*number[^.]*\\.", ""],
+	["Früchte isst du mit \\[1\\] bis \\[5\\]", "Früchte isst du, wenn du sie unten in der Leiste zweimal antippst", "Eat fruit with \\[1\\] to \\[5\\]", "To eat fruit, tap it twice in the bar at the bottom"],
+	["", "", "Eat with key 4", "Tap it twice in the bar to eat it"],
+	["Linksklick: benutzen\\. Nochmal \\[2\\]: wechseln", "[Waffe] benutzt sie. Noch mal antippen wechselt", "(?i)Left[- ]click: use\\. \\[2\\] again: switch", "[Weapon] uses it. Tap again to switch"],
+	["Taste N: in die Hand", "[Mehr > Affen-Sache]: in die Hand", "Key N: take in hand", "[More > Monkey item]: take in hand"],
+	["Taste N\\b|\\[N\\]", "[Mehr > Affen-Sache]", "Key N\\b|\\[N\\]", "[More > Monkey item]"],
+	["dann Linksklick: Lied aussuchen|Mit Linksklick suchst du ein Lied aus", "dann [Benutzen]: Lied aussuchen", "then left[- ]click: pick a song|(?i)left[- ]click (?:picks|to pick) a song", "then [Use]: pick a song"],
+	["(Dm, Em\\.) Linksklick hört auf", "$1 [Benutzen] hört auf", "(Dm, Em\\.) Left[- ]click stops", "$1 [Use] stops"],
+	["Der erste Klick zündet an, jeder weitere ist ein Zug", "[Benutzen] zündet an, jedes weitere Mal ist ein Zug", "The first click lights it, every further click is a puff", "[Use] lights it, every further press is a puff"],
+	["Nochmal klicken: ein Zug", "Noch mal [Benutzen]: ein Zug", "Click again: one puff", "[Use] again: one puff"],
+	["klick für jeden Zug", "drück für jeden Zug [Benutzen]", "click for every puff", "press [Use] for every puff"],
+	["\\[P\\] nimmt die Kamera hoch\\.\\n\\[1\\] wechselt", "[Mehr > Kamera] nimmt die Kamera hoch.\n[Modus] wechselt", "\\[P\\] raises the camera\\.\\n\\[1\\] switches", "[More > Camera] raises the camera.\n[Mode] switches"],
+	["\\[Q\\]\\[E\\] Pose|\\[Q\\] und \\[E\\] ändern die Pose", "[Pose] ändert die Haltung", "\\[Q\\]\\[E\\] Pose|\\[Q\\] and \\[E\\] change the pose", "[Pose] changes how you stand"],
+	["\\[P\\] (?:oder Klick löst aus)", "[Klick!] macht das Foto", "\\[P\\] or click takes the shot", "[Click!] takes the picture"],
+	["nochmal \\[P\\] auslösen", "dann [Klick!] fürs Foto", "\\[P\\] again to shoot", "then [Click!] for the picture"],
+	["\\[P\\] (?:auslösen|Klick!)", "[Klick!] Foto", "\\[P\\] (?:shoot|Click!)", "[Click!] photo"],
+	["nochmal \\[P\\](?= macht)", "dann [Klick!]", "\\[P\\] again(?= takes| to shoot)", "then [Click!]"],
+	["\\[R\\] (?:Look|den Look)", "[Look] die Farben", "\\[R\\] (?:Look|the look)", "[Look] the colors"],
+	["\\[R\\] ändert den Look", "[Look] ändert die Farben", "", ""],
+	["\\[1\\](?= (?:Freie Kamera|Selfie|Sucher|wechselt|Frei))", "[Modus]", "\\[1\\](?= (?:Free Camera|Selfie|selfie|Viewfinder|switches))", "[Mode]"],
+	["zweimal \\[1\\]", "zweimal [Modus]", "\\[1\\] twice", "[Mode] twice"],
+	["Maus drehen   Mausrad näher", "Wischen dreht   [+] näher", "Mouse to turn   Wheel to zoom", "Swipe to turn   [+] closer"],
+	["\\[W\\]\\[S\\] hoch, runter", "Joystick: hin und her", "\\[W\\]\\[S\\] up, down", "Joystick: move around"],
+	["\\[Esc\\] weg", "[Zurück] weg", "\\[Esc\\] away", "[Back] away"],
+	["F3 zeigt alle Tasten, F1 blendet alle Anzeigen aus\\. ", "", "F3 shows all keys, F1 hides the whole display\\. ", ""],
+	[" \\[F1\\] blendet alle Anzeigen aus und wieder ein\\.", " [Von oben] zeigt alles von oben.", " \\[F1\\] hides everything on the screen and shows it again\\.", " [From above] shows everything from above."],
+	["\\[V\\] und \\[F1\\]", "[Mehr > Ansicht]", "\\[V\\] and \\[F1\\]", "[More > View]"],
+	[" Mit dem Mausrad zoomst du die Kamera\\.", " Wie weit die Kamera weg ist, stellst du in den Einstellungen ein.", " The mouse wheel zooms the camera\\.", " You set the camera distance in the settings."],
+	["Halte? \\[C\\](?: zum Ranzoomen)?\\. Mausrad dabei zoomt stärker oder schwächer", "Mit [Mehr > Lupe] zoomst du heran. Noch mal antippen macht sie wieder aus", "Hold \\[C\\] to zoom in\\. The mouse wheel zooms more or less", "[More > Zoom] zooms in. Tap it again to switch it off"],
+	["Mit \\[C\\] gedrückt halten zoomst du wie mit einem Fernglas\\. Mausrad ändert die Stärke", "Mit [Mehr > Lupe] zoomst du wie mit einem Fernglas. Noch mal antippen macht sie wieder aus", "Hold \\[C\\] to zoom like binoculars\\. The mouse wheel changes the strength", "[More > Zoom] works like binoculars. Tap it again to switch it off"],
+	["Mausrad: zoomen     Ziehen: verschieben     Leertaste: zu dir     M oder Esc: zu", "[+] und [-]: zoomen     Ziehen: verschieben     [Zu mir]: zu dir", "Mouse wheel: zoom     Drag: move     Space: to you     M or Esc: close", "[+] and [-]: zoom     Drag: move     [To me]: to you"],
+	["Mausrad zoomt: erst", "Mit [+] und [-] zoomst du: erst", "The mouse wheel zooms: first", "[+] and [-] zoom: first"],
+	["Halte? \\[Alt\\](?=, dann siehst)", "Drück [Mehr > Namen]", "Hold \\[Alt\\](?= (?:to see|and you see))", "Press [More > Names]"],
+	["Halt \\[Alt\\] gedrückt und zeig mit der Maus auf ein Symbol: dann steht da, was es macht\\.", "Unter [Tafel] stehen Preise, Helfer, Kurier und der Heimweg.", "Hold \\[Alt\\] and point the mouse at a symbol to read what it does\\.", "[Tablet] shows prices, helpers, the courier and the way home."],
+	["Fernrohr: Maus bewegen zum Umschauen", "Fernrohr: Wisch zum Umschauen", "Telescope: move the mouse to look around", "Telescope: swipe to look around"],
+	["Schau einen Helfer an und drück \\[Z\\]", "Schau einen Helfer an und drück [Tafel]", "", ""],
+	["Klick mit dem Mausrad auf einen Baum oder einen Wächter", "Schau einen Baum oder einen Wächter an und drück den Helfer-Knopf rechts", "Click a tree or a guardian with the mouse wheel", "Look at a tree or a guardian and press the helper button on the right"],
+	["Noch ein Klick schickt sie zurück", "Noch mal drücken schickt sie zurück", "Another click sends them back", "Pressing it again sends them back"],
+	["\\[Mausrad-Klick\\]", "[Helfer]", "\\[(?:Mouse wheel click|Middle click)\\]", "[Helpers]"],
+	["(?i)Mausrad-Klick", "Helfer-Knopf", "(?i)mouse wheel (?:click|button)|wheel click|middle click", "helper button"],
+	["Pausenmenü \\(Esc\\)|Esc-Menü", "[Menü]", "(?i)pause menu \\(Esc\\)|Esc menu", "[Menu]"],
+	["Esc drücken und", "[Menü] drücken und", "Press Esc and", "Press [Menu] and"],
+	["Esc drücken:", "[Menü] drücken:", "Press Esc:", "Press [Menu]:"],
+	["Sache anklicken = benutzen, Rechtsklick = verkaufen", "Unter jeder Sache stehen Knöpfe zum Benutzen und Verkaufen", "click an item = use, right[- ]click = sell", "the buttons under each item use it or sell it"],
+	["Maus drüber zeigt, was es ist\\. Linksklick benutzt, Rechtsklick verkauft", "Unter jeder Sache stehen Knöpfe zum Benutzen und Verkaufen", "(?:Hover to see|Hovering shows|Point the mouse|Mouse over)[^.]*\\. Left[- ]click uses(?: it)?, right[- ]click sells(?: it)?", "The buttons under each item use it or sell it"],
+	["Linksklick: benutzen   ·   Rechtsklick: 1 verkaufen", "Antippen: benutzen", "Left[- ]click: use   ·   Right[- ]click: sell 1", "Tap: use"],
+	["Linksklick: benutzen   ·   Zahl 3 bis 9: in die Leiste", "Antippen: benutzen", "Left[- ]click: use   ·   (?:Number|Key) 3 to 9: [a-z ]+", "Tap: use"],
+	["  \\[color=#6b4a1e\\]\\(Rechtsklick: 1 verkaufen\\)\\[/color\\]", "", "  \\[color=#6b4a1e\\]\\(Right[- ]click: sell 1\\)\\[/color\\]", ""],
+	["   ·   Mausrad: Seite", "   ·   Seite", "   ·   Mouse wheel: page", "   ·   page"],
+	["", "", "hover to see what it is", "with buttons to use and sell it"],
+	["", "", "\\[1-5\\] Food", "Food: tap it in the bar"],
+	["", "", "\\(Tab\\)", "[More > Backpack]"],
+	["", "", "\\(key M\\)", "[Map]"],
+	["Linksklick am grünen Rand", "[Axt] am grünen Rand", "(?i)left[- ]click at the green edge", "[Axe] at the green edge"],
+	["Abwechselnd klicken", "Abwechselnd [Axt] drücken", "Click alternately", "Take turns pressing [Axe]"],
+	["dann im Takt klicken", "dann im Takt [Axt] drücken", "then click to the beat", "then press [Axe] to the beat"],
+	["\\[E\\] oder Esc(?=:)", "[Benutzen]", "\\[E\\] or Esc(?=:)", "[Use]"],
+	["Die Axt steckt fest!  Klick, um", "Die Axt steckt fest!  Drück [Axt], um", "The axe is stuck!  Click to", "The axe is stuck!  Press [Axe] to"],
+	["   \\(oder Rechtsklick: schiessen\\)", "   (oder [Waffe]: schießen)", "(?i)   \\(or right[- ]click: shoot\\)", "   (or [Weapon]: shoot)"],
+	["JETZT KLICKEN!", "JETZT [Axt] drücken!", "CLICK NOW!", "Press [Axe] NOW!"],
+	["", "", "wait until the fish bites, then click", "wait until the fish bites, then press [Axe]"],
+	["Klick oder E = einpacken", "Antippen = einpacken", "Click or E = pack it", "Tap = pack it"],
+	["Klick, wenn", "Tipp drauf, wenn", "Click when", "Tap when"],
+	["Klick: Blasebalg drücken", "Antippen: Blasebalg drücken", "Click: pump", "Tap: pump"],
+	["Klick auf eine Taste und drück dann die neue", "Tipp auf einen Eintrag", "", ""],
+	["Klick(?= auf| 3x| unten)", "Tipp", "\\bClick(?= (?:on |STRIKE|HIT|a |the |\\[|below))", "Tap"],
+	["Klick(?= die Sterne)", "Tipp", "library with one click|library has some with 1 click", "library with one tap"],
+	["Klick = weiter", "Antippen = weiter", "Click = next", "Tap = next"],
+	["mit einem Klick", "mit einem Fingertipp", "", ""],
+	["(?i)\\bNochmal klicken", "Noch mal antippen", "Click again", "Tap again"],
+	["anklicken", "antippen", "(?i)then click Buy", "then tap Buy"],
+	["Anklicken", "Antippen", "a clickable table of contents", "a table of contents you can tap"],
+	["Den Filter mit der Maus", "Den Filter mit dem Finger", "with the mouse to the left", "with your finger to the left"],
+	["Maus gedrückt halten", "Finger drauf halten", "Hold the mouse", "Hold your finger down"],
+	["Maus auf (einen Knoten|ein Bild)(:| zeigt,)", "Tipp auf $1$2", "Mouse over a", "Tap a"],
+	["Tipp auf (einen Knoten) zeigt,", "Tipp auf $1, dann siehst du,", "", ""],
+	["Blättern: A / D, Mausrad\\noder die Knöpfe unten\\.", "Blättern: Tipp auf die rechte\noder linke Seite.", "Turn pages: A / D, mouse wheel\\nor the buttons below\\.", "Turn pages: tap the right\nor left page."],
+	["WASD fahren, Leertaste hupen", "Joystick fahren, [Springen] hupen", "(?i)WASD (?:to )?drive, Space (?:to )?honk", "Joystick drives, [Jump] honks"],
+	["Taste: \\[b\\](?:\\[H\\]|\\[%s\\]|%s)\\[/b\\]", "Knopf: [b]%s[/b]", "Key: \\[b\\]%s\\[/b\\]", "Button: [b]%s[/b]"],
+	["\\[Linksklick\\]", "[Axt]", "(?i)\\[Left[- ]click\\]", "[Axe]"],
+	["Linksklick halten", "Axt-Knopf halten", "(?i)(hold|release) the left mouse button", "$1 the axe button"],
+	["Linksklick", "Axt-Knopf", "(?i)left[- ]click", "axe button"],
+	["\\[Rechtsklick\\]", "[Waffe]", "(?i)\\[Right[- ]click\\]", "[Weapon]"],
+	["Rechtsklick", "Waffen-Knopf", "(?i)right[- ]click", "weapon button"],
+	["\\[Leertaste\\]", "[Springen]", "\\[Space\\]", "[Jump]"],
+	["Leertaste", "Springen-Knopf", "\\bSpace\\b", "jump button"],
+	["\\[E\\]", "[Benutzen]", "\\[E\\]", "[Use]"],
+	["\\[Q\\]", "[Stamm]", "\\[Q\\]", "[Log]"],
+	["\\[X\\]", "[Axtwurf]", "\\[X\\]", "[Axe throw]"],
+	["\\[M\\]", "[Karte]", "\\[M\\]", "[Map]"],
+	["WASD", "Joystick", "WASD", "joystick"],
+	["\\[[ZY]\\]", "[Tafel]", "\\[[ZY]\\]", "[Tablet]"],
+	["\\[H\\]", "[Mehr > Reiten]", "\\[H\\]", "[More > Ride]"],
+	["\\[G\\]", "[Haken]", "\\[G\\]", "[Hook]"],
+	["\\[U\\] (?:gedrückt )?halten", "[Umziehen] halten", "(?i)hold \\[U\\]", "hold [Move]"],
+	["\\[U\\]", "[Umziehen]", "\\[U\\]", "[Move]"],
+	["Halte? \\[Strg\\]", "Drück [Schleichen]", "Hold \\[Ctrl\\]", "Press [Sneak]"],
+	["\\[Strg\\]", "[Schleichen]", "\\[Ctrl\\]", "[Sneak]"],
+	["\\[R\\]", "[Drehen]", "\\[R\\]", "[Turn]"],
+	["\\[Tab\\]", "[Mehr > Rucksack]", "\\[Tab\\]", "[More > Backpack]"],
+	["\\[V\\]", "[Mehr > Ansicht]", "\\[V\\]", "[More > View]"],
+	["\\[P\\]", "[Mehr > Kamera]", "\\[P\\]", "[More > Camera]"],
+	["\\[K\\]", "[Mehr > Juwelen]", "\\[K\\]", "[More > Jewels]"],
+	["\\[B\\]", "[Mehr > Bauen]", "\\[B\\]", "[More > Build]"],
+	["\\[O\\]", "[Mehr > Werte]", "\\[O\\]", "[More > Stats]"],
+	["\\[L\\]", "[Mehr > Aufgaben]", "\\[L\\]", "[More > Tasks]"],
+	["\\[J\\]", "[Mehr > Tagebuch]", "\\[J\\]", "[More > Diary]"],
+	["\\[T\\]", "[Mehr > Team]", "\\[T\\]", "[More > Team]"],
+	["\\[C\\]", "[Mehr > Lupe]", "\\[C\\]", "[More > Zoom]"],
+	["\\[Alt\\]", "[Mehr > Namen]", "\\[Alt\\]", "[More > Names]"],
+	["\\[F2\\]", "[Mehr > Code]", "\\[F2\\]", "[More > Code]"],
+	["\\[F4\\]", "[Mehr > Überspringen]", "\\[F4\\]", "[More > Skip]"],
+	["\\bEsc\\b", "Zurück", "\\bEsc\\b", "Back"],
+]
+static var knopf_re := {}      # Sprache -> [[RegEx, neuer Text]]
+static var knopf_merken := {}
+static var knopf_da := RegEx.create_from_string("\\[(?!/|b\\]|color)|(?i:klick|click|WASD|Leertaste|Space|Esc|Taste|Key|Maus|mouse|\\bF[1-9]\\b|\\(Tab|hover)")
 
 
 static func fuer_finger(s: String, englisch: bool) -> String:
 	if knopf_da.search(s) == null:
 		return s
-	if knopf_re.is_empty():
-		knopf_re = KNOPF.map(func(k): return RegEx.create_from_string(k[0]))
-	for i in KNOPF.size():
-		var neu: String = KNOPF[i][2 if englisch else 1]
-		if neu != "":
-			s = knopf_re[i].sub(s, neu, true)
+	var merk := s + ("e" if englisch else "d")
+	if knopf_merken.has(merk):
+		return knopf_merken[merk]
+	if not knopf_re.has(englisch):
+		var i := 2 if englisch else 0
+		knopf_re[englisch] = KNOPF.filter(func(k): return k[i] != "").map(func(k): return [RegEx.create_from_string(k[i]), k[i + 1]])
+	for k in knopf_re[englisch]:
+		s = k[0].sub(s, k[1], true)
+	if knopf_merken.size() > SPEICHER:
+		knopf_merken.clear()
+	knopf_merken[merk] = s
 	return s
 
 
