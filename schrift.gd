@@ -266,7 +266,7 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 	while waechst:
 		waechst = false
 		for d in flach:
-			if absf(d[1] - bestes) < 0.006 and rect.grow(0.004).intersects(d[0], true) and not rect.encloses(d[0]):
+			if absf(d[1] - bestes) < 0.006 and rect.grow(0.004).intersects(d[0], true) and not rect.grow(0.001).encloses(d[0]):  # mit Spiel: sonst dreht die Schleife durch Rundung ewig
 				rect = rect.merge(d[0])
 				waechst = true
 	for d in davor:  # Leisten und Dächer vor dem Brett: Feld kürzen, nie durch die Mitte

@@ -171,23 +171,26 @@ func posen(sp: Array) -> void:
 	sp.append(["boden", func():
 		main.local_player.cam.current = true
 		main._pose(c + Vector3(0, 0.5, 9), c, 0.0)])
+	var geh := func(p: Vector3, z: Vector3) -> void:  # wieder mit den Augen vom Spieler
+		main.local_player.cam.current = true
+		main._pose(p, z, 0.0)
 	for w in [0, 90, 180, -90]:
 		var d := Vector3(cos(deg_to_rad(w)), 0, sin(deg_to_rad(w)))
-		sp.append(["str%d" % w, func(): main._pose(c + d * 10.0 + Vector3(0, 0.5, 0), c + d * 40.0 + Vector3(0, 1.5, 0), 0.0)])
-		sp.append(["rein%d" % w, func(): main._pose(c + d * 74.0 + Vector3(0, 0.5, 0), c + d * 40.0 + Vector3(0, 1.5, 0), 0.0)])
+		sp.append(["str%d" % w, func(): geh.call(c + d * 10.0 + Vector3(0, 0.5, 0), c + d * 40.0 + Vector3(0, 1.5, 0))])
+		sp.append(["rein%d" % w, func(): geh.call(c + d * 74.0 + Vector3(0, 0.5, 0), c + d * 40.0 + Vector3(0, 1.5, 0))])
 	for x in [-45.0, -12.0, 12.0, 45.0]:
 		for z in [-LP.GASSE_Z, LP.GASSE_Z]:
-			sp.append(["gasse%d_%d" % [x, z], func(): main._pose(c + Vector3(x - 12.0, 0.5, z), c + Vector3(x + 8.0, 1.5, z), 0.0)])
+			sp.append(["gasse%d_%d" % [x, z], func(): geh.call(c + Vector3(x - 12.0, 0.5, z), c + Vector3(x + 8.0, 1.5, z))])
 	for h in LP.HALLEN:
 		var e: Array = LP.HALLEN[h]
 		var vorn := Basis(Vector3.UP, deg_to_rad(float(e[2])))
 		var m := Vector3(e[0], 0, e[1])
-		sp.append(["halle-" + h.to_lower(), func(): main._pose(m + vorn * Vector3(0, 0.5, -15), m + Vector3(0, 2.4, 0), 0.0)])
-		sp.append(["bucht-" + h.to_lower(), func(): main._pose(m + vorn * Vector3(4, 0.5, -7), m + vorn * Vector3(3, 2.2, 0), 0.0)])
+		sp.append(["halle-" + h.to_lower(), func(): geh.call(m + vorn * Vector3(0, 0.5, -15), m + Vector3(0, 2.4, 0))])
+		sp.append(["bucht-" + h.to_lower(), func(): geh.call(m + vorn * Vector3(4, 0.5, -7), m + vorn * Vector3(3, 2.2, 0))])
 	for k in ["Taverne", "schmiede", "Museum", "AffenStand", "auktion"]:
-		sp.append(["haus-" + k.to_lower(), func(): main._pose(LP.ort(k) + Basis(Vector3.UP, LP.dreh(k)) * Vector3(0, 0.5, -13), LP.ort(k) + Vector3(0, 2, 0), 0.0)])
+		sp.append(["haus-" + k.to_lower(), func(): geh.call(LP.ort(k) + Basis(Vector3.UP, LP.dreh(k)) * Vector3(0, 0.5, -13), LP.ort(k) + Vector3(0, 2, 0))])
 	for w in [0, 90]:  # nachts: leuchten die Laternen, sind die Schilder lesbar?
 		var d := Vector3(cos(deg_to_rad(w)), 0, sin(deg_to_rad(w)))
 		sp.append(["nacht%d" % w, func():
 			main.day_time = 0.95
-			main._pose(c + d * 10.0 + Vector3(0, 0.5, 0), c + d * 40.0 + Vector3(0, 1.5, 0), 0.0)])
+			geh.call(c + d * 10.0 + Vector3(0, 0.5, 0), c + d * 40.0 + Vector3(0, 1.5, 0))])

@@ -5,7 +5,7 @@ extends Node
 const GOLD := Color(1, 0.85, 0.4)
 const LEISE := Color(0.86, 0.88, 0.78)
 const TASTEN := [["WASD", "laufen"], ["Shift", "rennen"], ["Leertaste", "springen"], ["Linksklick", "hacken"], ["Rechtsklick", "Waffe gegen Affen"], ["E", "benutzen, kaufen"],
-	["Tab", "Rucksack"], ["M", "Karte"], ["B", "bauen"], ["V", "Ego-Sicht"], ["P", "Fotos"], ["Z", "Holztafel"], ["N", "Affen-Sachen wechseln"], ["F2", "Beitritts-Code kopieren"], ["Esc", "Menü und Einstellungen"]]
+	["Q", "Stamm werfen"], ["Tab", "Rucksack"], ["M", "Karte"], ["B", "bauen"], ["V", "Ego-Sicht"], ["P", "Fotos"], ["Z", "Holztafel"], ["N", "Affen-Sachen wechseln"], ["F2", "Beitritts-Code kopieren"], ["Esc", "Menü und Einstellungen"]]
 
 var main: Node
 var seite := ""
