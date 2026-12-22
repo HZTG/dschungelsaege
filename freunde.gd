@@ -49,7 +49,7 @@ func _ready() -> void:
 	if headless:
 		return
 	var b := MeshInstance3D.new()
-	b.mesh = main.glb_mesh(GLB, "GBaum")
+	b.mesh = main.glb_mesh("res://models/wohnen.glb", "GBaum")  # Update 149, art/wohnen.py
 	b.position = BAUM_POS
 	add_child(b)
 	var l := OmniLight3D.new()

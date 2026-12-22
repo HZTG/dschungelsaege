@@ -1,4 +1,4 @@
-# Update 62 Begleiter & Tiere: Eule, Pfau (+ Rad), Frosch, Ameise mit Blatt, Gluehwuermchen-Glas am Pfahl, Tierhaus.
+# Update 62 Begleiter & Tiere: Eule, Pfau (+ Rad), Frosch, Ameise mit Blatt, Gluehwuermchen-Glas am Pfahl.
 # Blender: z oben, Front +Y (Godot -Z). Ursprung jeweils am Boden.
 import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
@@ -65,23 +65,10 @@ g = [box((0.1, 0.1, 1.5), (0, 0, 0.75), WD, 0.01), box((0.45, 0.06, 0.06), (0.2,
      cyl(0.095, 0.04, (0.38, 0, 1.31), MET, 10)]
 glas = join(g, "GlasPfahl")
 
-# ---- Tierhaus: kleine Huette mit runder Tuer, Pfoten-Schild, Futternapf
-t = [box((2.4, 2.0, 0.15), (0, 0, 0.075), WDD), box((2.2, 1.8, 1.5), (0, 0, 0.9), WD, 0.03)]
-for k in range(5):
-    t.append(box((2.22, 1.82, 0.04), (0, 0, 0.35 + k * 0.28), WDD))
-t += [box((1.4, 2.6, 0.1), (-0.62, 0, 1.9), ROOF, rot=(0, -0.75, 0)), box((1.4, 2.6, 0.1), (0.62, 0, 1.9), ROOF, rot=(0, 0.75, 0)),
-      cyl(0.42, 0.06, (0, 0.91, 0.62), BLK, 14, rot=(math.pi / 2, 0, 0)), cyl(0.48, 0.05, (0, 0.92, 0.62), WDD, 14, rot=(math.pi / 2, 0, 0)),
-      box((0.7, 0.06, 0.45), (0.0, 0.93, 1.45), STR)]
-for (x, z, rr) in ((0, 1.42, 0.09), (-0.12, 1.53, 0.045), (0, 1.57, 0.045), (0.12, 1.53, 0.045)):
-    t.append(cyl(rr, 0.03, (x, 0.97, z), WDD, 8, rot=(math.pi / 2, 0, 0)))
-t += [cyl(0.22, 0.1, (0.75, 1.3, 0.05), MET, 12, r2=0.17), ico(0.06, (0.72, 1.3, 0.12), ORA, 1), ico(0.05, (0.8, 1.25, 0.12), FGR, 1)]
-tierhaus = join(t, "Tierhaus")
-
-export(os.path.join(M, "tiere.glb"), [eule, pfau, rad, frosch, ameise, glas, tierhaus])
+# Das Tierhaus steht seit Update 149 in art/wohnen.py
+export(os.path.join(M, "tiere.glb"), [eule, pfau, rad, frosch, ameise, glas])
 for x in (eule, pfau, rad, frosch, ameise, glas):
     x.hide_set(True); x.hide_render = True
-render_icon(os.path.join(I, "st_tierhaus.png"), [tierhaus], 128, cam_dir=(1.0, 1.7, 0.8))
-tierhaus.hide_set(True); tierhaus.hide_render = True
 for x in (pfau, rad):
     x.hide_set(False); x.hide_render = False
 render_icon(os.path.join(I, "tier_pfau.png"), [pfau, rad], 128, cam_dir=(1.6, 1.2, 0.5))
