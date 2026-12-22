@@ -1,0 +1,219 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 151
+Bäume: 235352  ms: 5080
+Welt gebaut in 7616 ms
+WARNING: Adding 'LegL' as child to '@Node3D@7553' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@7554' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@7555' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@7556' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@7557' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@7552' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@7605' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@7606' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@7607' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@7608' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@7609' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@7604' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SIMBOT start geld=0 zone=1
+SIMBOT 0.1 Std: neue Axt in der Hand: Gewöhnlich Kupfer-Wikinger der Riesen Zone 1
+SIMBOT 0.2 Std: neue Axt in der Hand: Selten Bernstein-Sichel des Harzes Zone 1
+SIMBOT axt=Selten z1 +2
+SIMBOT h=1 zone=1 lvl=2 geld=2.30 K werkzeug=3 Holzaxt rucksack=19 muehle=3 helfer=2 baeume=251 schlaege/baum=8.0 verkauf/min=431 sonst/min=182
+SIMBOT HELFER h=1 zone=1 crew=2 helfer/min=7.1 verkauf/min=431 sonst/min=182 anteil=1.2% ["faeller L4", "faeller L4"]
+SIMBOT SONST h=1 6x 800, 1x 1.50 K, 2x 750, 3x 250, 1x 700, 1x 650
+SIMBOT ZONE 2 nach 1.23 Std (lvl 2, werkzeug 3 Holzaxt, rucksack 21)
+SIMBOT 1.55 Std: Wächter vor Zone 3 gefällt
+SIMBOT 1.6 Std: neue Axt in der Hand: Selten Bernstein-Sichel des Händlers Zone 2
+SIMBOT ZONE 3 nach 1.58 Std (lvl 3, werkzeug 6 Stahlaxt, rucksack 25)
+SIMBOT 2.0 Std: neue Axt in der Hand: Gewöhnlich Bernstein-Sichel des Windes Zone 3
+SIMBOT axt=Gewöhnlich z3 +1
+SIMBOT h=2 zone=3 lvl=3 geld=739 werkzeug=8 Stahlaxt rucksack=37 muehle=8 helfer=2 baeume=217 schlaege/baum=7.1 verkauf/min=660 sonst/min=121
+SIMBOT HELFER h=2 zone=3 crew=2 helfer/min=19 verkauf/min=660 sonst/min=121 anteil=2.5% ["faeller L5", "faeller L5"]
+SIMBOT SONST h=2 3x 800, 1x 2.00 K, 1x 700, 1x 550, 23x 15, 1x 300
+SIMBOT 2.1 Std: neue Axt in der Hand: Episch Glut-Doppelaxt des Dominos Zone 3
+SIMBOT 2.54 Std: Wächter vor Zone 4 gefällt
+SIMBOT ZONE 4 nach 2.59 Std (lvl 5, werkzeug 8 Stahlaxt, rucksack 39)
+SIMBOT 2.7 Std: neue Axt in der Hand: Episch Lava-Schnitter der Wucht Zone 4
+SIMBOT axt=Episch z4 +5
+SIMBOT h=3 zone=4 lvl=6 geld=181 werkzeug=11 Bartaxt rucksack=43 muehle=10 helfer=3 baeume=325 schlaege/baum=3.6 verkauf/min=1.25 K sonst/min=131
+SIMBOT HELFER h=3 zone=4 crew=3 helfer/min=47 verkauf/min=1.25 K sonst/min=131 anteil=3.4% ["faeller L6", "faeller L7", "faeller L4"]
+SIMBOT SONST h=3 1x 2.50 K, 2x 600, 26x 30, 1x 750, 18x 25, 1x 450
+SIMBOT 3.17 Std: Wächter vor Zone 5 gefällt
+SIMBOT ZONE 5 nach 3.20 Std (lvl 7, werkzeug 11 Bartaxt, rucksack 45)
+SIMBOT 3.7 Std: neue Axt in der Hand: Episch Mond-Beil der Funken Zone 5
+SIMBOT 3.92 Std: Wächter vor Zone 6 gefällt
+SIMBOT ZONE 6 nach 3.97 Std (lvl 9, werkzeug 15 Kristallaxt, rucksack 51)
+SIMBOT axt=Episch z5 +3
+SIMBOT h=4 zone=6 lvl=9 geld=33.8 K werkzeug=15 Kristallaxt rucksack=51 muehle=15 helfer=3 baeume=341 schlaege/baum=3.3 verkauf/min=2.27 K sonst/min=176
+SIMBOT HELFER h=4 zone=6 crew=3 helfer/min=45 verkauf/min=2.27 K sonst/min=176 anteil=1.8% ["faeller L7", "faeller L8", "faeller L5"]
+SIMBOT SONST h=4 1x 2.00 K, 1x 1.50 K, 2x 550, 26x 25, 1x 650, 7x 90
+SIMBOT 4.7 Std: neue Axt in der Hand: Gewöhnlich Harz-Hacker der Wucht Zone 6
+SIMBOT 4.7 Std: neue Axt in der Hand: Gut Harz-Hacker der Riesen Zone 6
+SIMBOT 5.00 Std: Wächter vor Zone 7 gefällt
+SIMBOT axt=Gut z6 +4
+SIMBOT h=5 zone=6 lvl=11 geld=33.2 K werkzeug=18 Kristallaxt rucksack=65 muehle=18 helfer=3 baeume=355 schlaege/baum=3.9 verkauf/min=2.05 K sonst/min=342
+SIMBOT HELFER h=5 zone=6 crew=3 helfer/min=25 verkauf/min=2.05 K sonst/min=342 anteil=1.1% ["faeller L7", "faeller L8", "faeller L6"]
+SIMBOT SONST h=5 1x 5.00 K, 9x 300, 4x 450, 10x 150, 1x 1.50 K, 3x 500
+SIMBOT 5.1 Std: neue Axt in der Hand: Episch Bernstein-Sichel der Schärfe Zone 6
+SIMBOT ZONE 7 nach 5.11 Std (lvl 11, werkzeug 18 Kristallaxt, rucksack 65)
+SIMBOT 5.3 Std: neue Axt in der Hand: Gewöhnlich Gold-Wikinger des Dominos Zone 7
+SIMBOT 5.4 Std: neue Axt in der Hand: Selten Kiefern-Beil der Funken Zone 7
+SIMBOT 5.77 Std: Wächter vor Zone 8 gefällt
+SIMBOT ZONE 8 nach 5.81 Std (lvl 13, werkzeug 21 Lava-Axt, rucksack 71)
+SIMBOT axt=Selten z7 +5
+SIMBOT h=6 zone=8 lvl=13 geld=150 K werkzeug=23 Lava-Axt rucksack=75 muehle=24 helfer=4 baeume=364 schlaege/baum=3.3 verkauf/min=2.72 K sonst/min=844
+SIMBOT HELFER h=6 zone=8 crew=4 helfer/min=19 verkauf/min=2.72 K sonst/min=844 anteil=0.5% ["faeller L8", "faeller L9", "faeller L7", "saeger L5"]
+SIMBOT SONST h=6 17x 1.00 K, 5x 1.50 K, 5x 650, 7x 400, 5x 500, 3x 750
+SIMBOT 6.3 Std: neue Axt in der Hand: Selten Harz-Hacker der Funken Zone 8
+SIMBOT 6.76 Std: Wächter vor Zone 9 gefällt
+SIMBOT ZONE 9 nach 6.82 Std (lvl 15, werkzeug 23 Lava-Axt, rucksack 75)
+SIMBOT 7.0 Std: neue Axt in der Hand: Selten Bart-Berta des Händlers Zone 9
+SIMBOT axt=Selten z9 +1
+SIMBOT h=7 zone=9 lvl=15 geld=320 K werkzeug=26 Wikinger-Donneraxt rucksack=81 muehle=27 helfer=4 baeume=380 schlaege/baum=3.5 verkauf/min=2.42 K sonst/min=1.17 K
+SIMBOT HELFER h=7 zone=9 crew=4 helfer/min=20 verkauf/min=2.42 K sonst/min=1.17 K anteil=0.6% ["faeller L8", "faeller L9", "faeller L7", "saeger L9"]
+SIMBOT SONST h=7 49x 1.00 K, 11x 800, 1x 950, 172x 3.5, 2x 300, 24x 15
+SIMBOT 7.83 Std: Wächter vor Zone 10 gefällt
+SIMBOT 7.9 Std: neue Axt in der Hand: Legendär Boss-Brecher der Wucht Zone 9
+SIMBOT ZONE 10 nach 7.93 Std (lvl 17, werkzeug 26 Wikinger-Donneraxt, rucksack 81)
+SIMBOT axt=Legendär z9 +2
+SIMBOT h=8 zone=10 lvl=17 geld=315 K werkzeug=30 Mond-Sichelaxt rucksack=89 muehle=30 helfer=4 baeume=356 schlaege/baum=2.9 verkauf/min=1.44 K sonst/min=866
+SIMBOT HELFER h=8 zone=10 crew=4 helfer/min=16 verkauf/min=1.44 K sonst/min=866 anteil=0.7% ["faeller L9", "faeller L9", "faeller L8", "saeger L10"]
+SIMBOT SONST h=8 60x 800, 1x 700, 2x 250, 25x 20, 164x 2.5, 91x 4
+SIMBOT 8.1 Std: neue Axt in der Hand: Gut Kristall-Sichel des Dominos Zone 10
+SIMBOT 8.3 Std: neue Axt in der Hand: Gut Glut-Doppelaxt der Funken Zone 10
+SIMBOT 8.71 Std: Wächter vor Zone 11 gefällt
+SIMBOT ZONE 11 nach 8.78 Std (lvl 19, werkzeug 30 Mond-Sichelaxt, rucksack 97)
+SIMBOT axt=Gut z10 +5
+SIMBOT h=9 zone=11 lvl=19 geld=232 K werkzeug=33 Mond-Sichelaxt rucksack=103 muehle=33 helfer=4 baeume=354 schlaege/baum=2.9 verkauf/min=2.31 K sonst/min=1.03 K
+SIMBOT HELFER h=9 zone=11 crew=4 helfer/min=19 verkauf/min=2.31 K sonst/min=1.03 K anteil=0.6% ["faeller L9", "faeller L10", "faeller L8", "saeger L10"]
+SIMBOT SONST h=9 34x 800, 25x 1.00 K, 1x 900, 51x 15, 4x 150, 19x 25
+SIMBOT 9.0 Std: neue Axt in der Hand: Selten Harz-Hacker der Wucht Zone 11
+SIMBOT axt=Selten z11 +5
+SIMBOT h=10 zone=11 lvl=20 geld=501 K werkzeug=33 Mond-Sichelaxt rucksack=101 muehle=33 helfer=4 baeume=306 schlaege/baum=3.0 verkauf/min=3.03 K sonst/min=2.05 K
+SIMBOT HELFER h=10 zone=11 crew=4 helfer/min=34 verkauf/min=3.03 K sonst/min=2.05 K anteil=0.7% ["faeller L10", "faeller L10", "faeller L9", "saeger L10"]
+SIMBOT SONST h=10 58x 1.00 K, 1x 50.0 K, 130x 8, 206x 5, 1x 900, 40x 20
+SIMBOT 10.32 Std: Wächter vor Zone 12 gefällt
+SIMBOT ZONE 12 nach 10.48 Std (lvl 21, werkzeug 33 Mond-Sichelaxt, rucksack 103)
+SIMBOT 10.6 Std: Kettensäge gebaut (ohne Teile-Suche)
+SIMBOT 10.7 Std: neue Axt in der Hand: Gewöhnlich Kristall-Sichel der Wucht Zone 12
+SIMBOT axt=Gewöhnlich z12 +4
+SIMBOT h=11 zone=12 lvl=21 geld=312 K werkzeug=36 Kettensäge rucksack=107 muehle=36 helfer=5 baeume=325 schlaege/baum=3.5 verkauf/min=3.42 K sonst/min=1.30 K
+SIMBOT HELFER h=11 zone=12 crew=5 helfer/min=26 verkauf/min=3.42 K sonst/min=1.30 K anteil=0.5% ["faeller L10", "faeller L10", "faeller L9", "saeger L10", "erkundung L1"]
+SIMBOT SONST h=11 61x 1.00 K, 1x 5.00 K, 156x 5.5, 71x 10, 30x 20, 19x 25
+SIMBOT 11.7 Std: neue Axt in der Hand: Episch Rätsel-Beil des Glücks Zone 12
+SIMBOT axt=Episch z12 +4
+SIMBOT h=12 zone=12 lvl=22 geld=767 K werkzeug=36 Kettensäge rucksack=109 muehle=36 helfer=5 baeume=354 schlaege/baum=3.6 verkauf/min=7.01 K sonst/min=1.22 K
+SIMBOT HELFER h=12 zone=12 crew=5 helfer/min=29 verkauf/min=7.01 K sonst/min=1.22 K anteil=0.4% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L1"]
+SIMBOT SONST h=12 60x 1.00 K, 32x 25, 70x 10, 115x 6, 16x 35, 54x 9
+SIMBOT 12.17 Std: Wächter vor Zone 13 gefällt
+SIMBOT ZONE 13 nach 12.34 Std (lvl 23, werkzeug 36 Kettensäge, rucksack 109)
+SIMBOT 13.0 Std: neue Axt in der Hand: Gewöhnlich Kupfer-Wikinger des Windes Zone 13
+SIMBOT axt=Gewöhnlich z13 +1
+SIMBOT h=13 zone=13 lvl=23 geld=564 K werkzeug=38 Kettensäge rucksack=115 muehle=39 helfer=5 baeume=199 schlaege/baum=17.3 verkauf/min=5.15 K sonst/min=1.20 K
+SIMBOT HELFER h=13 zone=13 crew=5 helfer/min=20 verkauf/min=5.15 K sonst/min=1.20 K anteil=0.3% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L1"]
+SIMBOT SONST h=13 60x 1.00 K, 25x 25, 3x 150, 39x 10, 1x 350, 7x 35
+SIMBOT 13.5 Std: neue Axt in der Hand: Gut Obsidian-Spalter der Schärfe Zone 13
+SIMBOT axt=Gut z13 +4
+SIMBOT h=14 zone=13 lvl=24 geld=995 K werkzeug=38 Kettensäge rucksack=113 muehle=39 helfer=5 baeume=292 schlaege/baum=10.6 verkauf/min=5.95 K sonst/min=1.24 K
+SIMBOT HELFER h=14 zone=13 crew=5 helfer/min=22 verkauf/min=5.95 K sonst/min=1.24 K anteil=0.3% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L1"]
+SIMBOT SONST h=14 60x 1.00 K, 146x 6.5, 82x 9.5, 22x 25, 33x 15, 13x 35
+SIMBOT 14.13 Std: Wächter vor Zone 14 gefällt
+SIMBOT ZONE 14 nach 14.25 Std (lvl 25, werkzeug 38 Kettensäge, rucksack 113)
+SIMBOT axt=Gut z13 +5
+SIMBOT h=15 zone=14 lvl=25 geld=490 K werkzeug=41 Turbo-Säge rucksack=119 muehle=42 helfer=5 baeume=264 schlaege/baum=12.9 verkauf/min=3.65 K sonst/min=1.26 K
+SIMBOT HELFER h=15 zone=14 crew=5 helfer/min=18 verkauf/min=3.65 K sonst/min=1.26 K anteil=0.4% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L1"]
+SIMBOT SONST h=15 61x 1.00 K, 52x 15, 72x 10, 18x 25, 1x 400, 50x 7
+SIMBOT 15.3 Std: neue Axt in der Hand: Selten Kupfer-Beil der Wucht Zone 14
+SIMBOT axt=Selten z14 +5
+SIMBOT h=16 zone=14 lvl=26 geld=695 K werkzeug=41 Turbo-Säge rucksack=121 muehle=42 helfer=5 baeume=239 schlaege/baum=12.3 verkauf/min=2.20 K sonst/min=1.23 K
+SIMBOT HELFER h=16 zone=14 crew=5 helfer/min=17 verkauf/min=2.20 K sonst/min=1.23 K anteil=0.5% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L1"]
+SIMBOT SONST h=16 59x 1.00 K, 100x 10, 59x 15, 118x 7, 1x 450, 13x 30
+SIMBOT WUNDER 14 wach nach 16.35 Std
+SIMBOT 16.47 Std: Wächter vor Zone 15 gefällt
+SIMBOT ZONE 15 nach 16.67 Std (lvl 27, werkzeug 41 Turbo-Säge, rucksack 119)
+SIMBOT axt=Selten z14 +5
+SIMBOT h=17 zone=15 lvl=27 geld=201 K werkzeug=41 Turbo-Säge rucksack=127 muehle=45 helfer=5 baeume=183 schlaege/baum=15.7 verkauf/min=1.59 K sonst/min=1.27 K
+SIMBOT HELFER h=17 zone=15 crew=5 helfer/min=14 verkauf/min=1.59 K sonst/min=1.27 K anteil=0.5% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT SONST h=17 60x 1.00 K, 1x 1.50 K, 55x 15, 72x 10, 92x 7, 1x 500
+SIMBOT 17.2 Std: neue Axt in der Hand: Gewöhnlich Harz-Hacker der Funken Zone 15
+SIMBOT 17.4 Std: neue Axt in der Hand: Gewöhnlich Glut-Doppelaxt der Schärfe Zone 15
+SIMBOT axt=Gewöhnlich z15 +5
+SIMBOT h=18 zone=15 lvl=28 geld=379 K werkzeug=43 Turbo-Säge rucksack=125 muehle=45 helfer=5 baeume=252 schlaege/baum=11.2 verkauf/min=5.66 K sonst/min=1.23 K
+SIMBOT HELFER h=18 zone=15 crew=5 helfer/min=16 verkauf/min=5.66 K sonst/min=1.23 K anteil=0.2% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT SONST h=18 51x 1.00 K, 3x 950, 3x 900, 3x 850, 97x 10, 129x 7.5
+SIMBOT 18.64 Std: Wächter vor Zone 16 gefällt
+SIMBOT WUNDER 15 wach nach 18.80 Std
+SIMBOT ZONE 16 nach 18.80 Std (lvl 29, werkzeug 45 Laser-Saege, rucksack 129)
+SIMBOT axt=Gewöhnlich z15 +5
+SIMBOT h=19 zone=16 lvl=29 geld=236 K werkzeug=45 Laser-Saege rucksack=129 muehle=45 helfer=5 baeume=200 schlaege/baum=9.8 verkauf/min=3.50 K sonst/min=1.32 K
+SIMBOT HELFER h=19 zone=16 crew=5 helfer/min=27 verkauf/min=3.50 K sonst/min=1.32 K anteil=0.6% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT SONST h=19 59x 1.00 K, 1x 1.50 K, 59x 15, 83x 10, 25x 30, 21x 35
+SIMBOT 19.3 Std: neue Axt in der Hand: Gewöhnlich Bart-Berta des Händlers Zone 16
+SIMBOT axt=Gewöhnlich z16 +4
+SIMBOT h=20 zone=16 lvl=30 geld=64.0 K werkzeug=46 Laser-Saege rucksack=145 muehle=46 helfer=5 baeume=289 schlaege/baum=12.3 verkauf/min=4.42 K sonst/min=1.28 K
+SIMBOT HELFER h=20 zone=16 crew=5 helfer/min=32 verkauf/min=4.42 K sonst/min=1.28 K anteil=0.6% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT SONST h=20 59x 1.00 K, 1x 1.50 K, 117x 7.5, 57x 15, 62x 10, 15x 35
+SIMBOT axt=Gewöhnlich z16 +5
+SIMBOT h=21 zone=16 lvl=30 geld=52.0 K werkzeug=46 Laser-Saege rucksack=145 muehle=48 helfer=5 baeume=181 schlaege/baum=12.3 verkauf/min=6.24 K sonst/min=1.25 K
+SIMBOT HELFER h=21 zone=16 crew=5 helfer/min=29 verkauf/min=6.24 K sonst/min=1.25 K anteil=0.4% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT SONST h=21 54x 1.00 K, 4x 800, 2x 750, 98x 10, 57x 15, 22x 35
+SIMBOT WUNDER 16 wach nach 21.33 Std
+SIMBOT 21.44 Std: Wächter vor Zone 17 gefällt
+SIMBOT ZONE 17 nach 21.58 Std (lvl 31, werkzeug 46 Laser-Saege, rucksack 145)
+SIMBOT 22.0 Std: neue Axt in der Hand: Episch Boss-Brecher der Funken Zone 17
+SIMBOT axt=Episch z17 +1
+SIMBOT h=22 zone=17 lvl=31 geld=55.7 K werkzeug=46 Laser-Saege rucksack=149 muehle=49 helfer=5 baeume=179 schlaege/baum=16.6 verkauf/min=5.34 K sonst/min=1.26 K
+SIMBOT HELFER h=22 zone=17 crew=5 helfer/min=26 verkauf/min=5.34 K sonst/min=1.26 K anteil=0.4% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT SONST h=22 39x 1.50 K, 3x 900, 3x 850, 2x 1.00 K, 1x 2.00 K, 86x 15
+SIMBOT axt=Episch z17 +5
+SIMBOT h=23 zone=17 lvl=33 geld=25.4 K werkzeug=48 Laser-Saege rucksack=149 muehle=50 helfer=5 baeume=172 schlaege/baum=8.5 verkauf/min=6.38 K sonst/min=1.50 K
+SIMBOT HELFER h=23 zone=17 crew=5 helfer/min=30 verkauf/min=6.38 K sonst/min=1.50 K anteil=0.4% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT SONST h=23 43x 1.50 K, 4x 1.00 K, 128x 15, 92x 20, 4x 400, 3x 500
+SIMBOT 23.06 Std: Wächter vor Zone 18 gefällt
+SIMBOT WUNDER 17 wach nach 23.29 Std
+SIMBOT ZONE 18 nach 23.29 Std (lvl 33, werkzeug 48 Laser-Saege, rucksack 151)
+SIMBOT 23.6 Std: neue Axt in der Hand: Selten Obsidian-Spalter der Funken Zone 18
+SIMBOT axt=Selten z18 +4
+SIMBOT h=24 zone=18 lvl=34 geld=199 K werkzeug=48 Laser-Saege rucksack=157 muehle=52 helfer=5 baeume=221 schlaege/baum=10.5 verkauf/min=11.1 K sonst/min=1.53 K
+SIMBOT HELFER h=24 zone=18 crew=5 helfer/min=19 verkauf/min=11.1 K sonst/min=1.53 K anteil=0.2% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT SONST h=24 43x 1.50 K, 4x 750, 4x 650, 1x 2.00 K, 126x 15, 2x 850
+SIMBOT axt=Selten z18 +5
+SIMBOT h=25 zone=18 lvl=35 geld=61.6 K werkzeug=51 Quanten-Saege rucksack=157 muehle=53 helfer=5 baeume=193 schlaege/baum=8.6 verkauf/min=8.23 K sonst/min=1.47 K
+SIMBOT HELFER h=25 zone=18 crew=5 helfer/min=17 verkauf/min=8.23 K sonst/min=1.47 K anteil=0.2% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT SONST h=25 39x 1.50 K, 5x 1.00 K, 4x 700, 3x 850, 3x 750, 2x 900
+SIMBOT 25.01 Std: Wächter vor Zone 19 gefällt
+SIMBOT ZONE 19 nach 25.31 Std (lvl 35, werkzeug 51 Quanten-Saege, rucksack 155)
+SIMBOT 25.8 Std: neue Axt in der Hand: Gewöhnlich Glut-Doppelaxt des Dominos Zone 19
+SIMBOT axt=Gewöhnlich z19 +1
+SIMBOT h=26 zone=19 lvl=35 geld=143 K werkzeug=51 Quanten-Saege rucksack=161 muehle=54 helfer=5 baeume=219 schlaege/baum=10.9 verkauf/min=7.14 K sonst/min=1.70 K
+SIMBOT HELFER h=26 zone=19 crew=5 helfer/min=26 verkauf/min=7.14 K sonst/min=1.70 K anteil=0.3% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT SONST h=26 58x 1.50 K, 1x 2.00 K, 144x 10, 68x 20, 1x 1.00 K, 35x 25
+SIMBOT WUNDER 18 wach nach 26.17 Std
+SIMBOT axt=Gewöhnlich z19 +5
+SIMBOT h=27 zone=19 lvl=36 geld=107 K werkzeug=53 Quanten-Saege rucksack=161 muehle=55 helfer=5 baeume=180 schlaege/baum=13.5 verkauf/min=6.98 K sonst/min=1.76 K
+SIMBOT HELFER h=27 zone=19 crew=5 helfer/min=35 verkauf/min=6.98 K sonst/min=1.76 K anteil=0.4% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2"]
+SIMBOT SONST h=27 60x 1.50 K, 120x 20, 120x 10, 46x 25, 22x 35, 1x 700
+SIMBOT 27.98 Std: Wächter vor Zone 20 gefällt
+SIMBOT axt=Gewöhnlich z19 +5
+SIMBOT h=28 zone=19 lvl=37 geld=318 K werkzeug=53 Quanten-Saege rucksack=163 muehle=55 helfer=6 baeume=156 schlaege/baum=11.1 verkauf/min=2.58 K sonst/min=2.03 K
+SIMBOT HELFER h=28 zone=19 crew=6 helfer/min=321 verkauf/min=2.58 K sonst/min=2.03 K anteil=7.0% ["faeller L10", "faeller L10", "faeller L10", "saeger L10", "erkundung L2", "traeger L1"]
+SIMBOT SONST h=28 60x 1.50 K, 3x 5.50 K, 1x 2.00 K, 87x 20, 7x 150, 58x 15
+SIMBOT ende nach 28.0 Std
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+FERTIG code=0 sekunden=4046

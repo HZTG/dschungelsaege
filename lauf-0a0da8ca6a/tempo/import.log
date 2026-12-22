@@ -767,7 +767,6 @@ reimport: begin: (Re)Importing Assets steps: 10
 	reimport: step 9: Preparing files to reimport...
 	reimport: step 0: Executing pre-reimport operations...
 	reimport: step 0: kn_benutzen.png
-	reimport: step 1: kn_drehen.png
 	reimport: step 2: kn_fertig.png
 	reimport: step 3: kn_lupe.png
 	reimport: step 4: kn_mehr.png
