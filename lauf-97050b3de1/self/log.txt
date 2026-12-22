@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
-Dschungelsäge Version 134
-Bäume: 235533  ms: 3387
-Welt gebaut in 4720 ms
+Dschungelsäge Version 135
+Bäume: 235533  ms: 2329
+Welt gebaut in 3438 ms
 WARNING: Adding 'LegL' as child to '@Node3D@7020' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@7021' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -15,6 +15,15 @@ WARNING: Adding 'Head' as child to '@Node3D@7024' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@7019' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
+OFFEN SÄGEWERK
+OFFEN ERFINDER-WERKSTATT
+OFFEN Radio
+OFFEN Tiki
+OFFEN Quaki
+OFFEN Rosi
+OFFEN Schließen:
+OFFEN oder
+OFFEN DSCHUNGELSÄGE
 WARNING: Adding 'LegL' as child to '@Node3D@7072' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@7073' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -27,26 +36,127 @@ WARNING: Adding 'Head' as child to '@Node3D@7076' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@7071' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-money after sell=123.2565
-ZONEN127 orte { "fehler": 0, "kristall": 140, "nebel": 45, "pilze": 27, "mangrove": 20, "schlucht": 7 } ms 4117
+OFFEN Mega
+OFFEN « Grünschnabel »
+OFFEN Lumi
+OFFEN leer
+OFFEN Mit Lumi reden
+OFFEN ▼ Brief
+OFFEN Wilma
+OFFEN Hilde
+OFFEN ★ Gustav
+OFFEN (Holzfaeller69)
+OFFEN Wurzelstock sprengen (Wurzelholz
+OFFEN ein neuer Baum wächst)
+OFFEN [E] Sägemühle
+money after sell=123.438
+OFFEN Testb
+OFFEN Testc
+OFFEN drehen
+OFFEN heute GRATIS!
+OFFEN entdecken!
+OFFEN Waechter
+OFFEN einlagern
+OFFEN (Holzlager 0 / 40)
+OFFEN [E] Stämme einlagern
+ZONEN127 orte { "fehler": 0, "kristall": 140, "nebel": 45, "pilze": 27, "mangrove": 20, "schlucht": 7 } ms 2982
+OFFEN (Ofen und Meiler brennen schneller)
+OFFEN ▼ Abgabe
+OFFEN Deinen Namen in die Rinde ritzen (Holzgeld x2)
 HANDWERK selftest done
+OFFEN [bgcolor=#f2b821]
+OFFEN [/bgcolor] hackt.
+OFFEN Der leuchtende Ring am Stamm macht dreifachen Schaden.
+OFFEN Am Amboss in der Schmiede mit [bgcolor=#f2b821]
+OFFEN [/bgcolor]
+OFFEN erst Schleifen
+OFFEN dann Veredeln
+OFFEN dann schmiedest du eine neue Axt.
+OFFEN Jeder Schritt macht spürbar mehr Schaden
+OFFEN die neue Axt hackt auch schneller.
+OFFEN Neben der Schmiede.
+OFFEN Axt in die Hand
+OFFEN im Takt verbessern
+OFFEN umschmieden oder zu Splittern zerlegen.
+OFFEN Plätze am Anfang.
+OFFEN Jeder Ausbau des Helfer-Markts gibt einen mehr
+OFFEN bis 6.
+OFFEN Entlassen
+OFFEN zur Bank tragen und [bgcolor=#f2b821]
+OFFEN [/bgcolor].
+OFFEN Der Talent-Baum steht beim Ur-Altar.
+OFFEN Hinschauen zeigt die Karte
+OFFEN [/bgcolor] lernt.
 BEUTE selbsttest [] aexte 3 lvl-zone2 2 xp0 120.0
 SCHMIEDE2 selbsttest [] stufe 1 geld -93.1499999761581 preis 103.5
 SELFTEST welt6 geprüft (6 Teile)
 INDUSTRIE selbsttest ok
 WERKBANK2 selbsttest ok
+OFFEN Längste
+OFFEN Combo
+OFFEN Größter
+OFFEN Bester
+OFFEN Meiste
+OFFEN Meistes
+OFFEN Holz
 MORGENROT 274 von 235533 Bäumen an Tag 3, in 24 Zonen
-WIESEN 5489 Büschel in 24 Blöcken, 15.6 ms je Block, Vorarbeit höchstens 14.3 ms
-ZONENLEUTE Platzsuche 6 ms je Zone
+WIESEN 5489 Büschel in 24 Blöcken, 12.7 ms je Block, Vorarbeit höchstens 10.8 ms
+ZONENLEUTE Platzsuche 5 ms je Zone
 MUSIKANTEN 25 von 25 Plätzen gefunden
 MESSEN Platz nach 3 Bäumen
 U125 SELBSTTEST 21 Module, Fehler: []
-U107 fenster+fabrik+minikarte geprueft, gemalt=196
-fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +248.375160000287 { "Bretter": 20, "Geld": 248.37516 }
+OFFEN Mia
+OFFEN Berta
+OFFEN zu
+OFFEN offen
+OFFEN Team-Geld
+OFFEN Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank.
+OFFEN TEAM-TRUHE
+OFFEN Sprache / Language
+OFFEN Deutsch
+OFFEN English
+OFFEN W / Up / ?
+OFFEN S / Down / ?
+OFFEN A / Left / ?
+OFFEN D / Right / ?
+OFFEN Space / ?
+OFFEN Shift / ?
+OFFEN Tab / I / ?
+OFFEN WLAN
+OFFEN CYB-CAAB
+OFFEN AFA-CAKE
+OFFEN [Taste 2]
+OFFEN [Taste 5]
+OFFEN noch nicht gebaut
+OFFEN verkauft fertige Ware
+OFFEN selbst
+OFFEN Strom
+OFFEN Wasserrad
+OFFEN scharf
+OFFEN punsch
+OFFEN kapisatt
+OFFEN ohrwurm
+OFFEN fackel
+OFFEN griff
+OFFEN bonbon
+U107 fenster+fabrik+minikarte geprueft, gemalt=186
+OFFEN St.
+fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +252.974700001068 { "Bretter": 20, "Geld": 252.9747 }
+OFFEN Luftschiff-Auftrag
+OFFEN Knut
+OFFEN ▼ Hecke
+OFFEN Auftragsbrett
+OFFEN Lieferungen
+OFFEN Stempel
+OFFEN Jahreszeiten-Pfad
+OFFEN Zwergen-Schmiede
+OFFEN Erze verarbeiten
+OFFEN Gustav
+OFFEN spielen
 ERROR: Unable to get the RPC configuration for the function "zelt_visuals" at path: "/root/Main/Werkstatt". This happens when the method is missing or not marked for RPCs in the local script.
    at: rpcp (modules/multiplayer/scene_rpc_interface.cpp:474)
 NEBELTAL selbsttest ok, Stufen 5 Äxte 10
-SELFTEST OK [] id=1 players=1 money=1.03 Mio tool=0 trees=235533 alive=233560 drops=360 specials=3
+SELFTEST OK [] id=1 players=1 money=1.03 Mio tool=0 trees=235533 alive=233558 drops=323 specials=3
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 
@@ -54,8 +164,8 @@ WARNING: 1 RID of type "CanvasItem" was leaked.
 handle_crash: Program crashed with signal 11
 Engine version: Godot Engine v4.4.1.stable.official (49a5bc7b616bd04689a2c89e89bda41f50241464)
 Dumping the backtrace. Please include this when reporting the bug to the project developer.
-[1] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x47dd0) [0x7fcee9247dd0] (??:0)
-[2] /usr/lib/x86_64-linux-gnu/libc.so.6(pthread_mutex_lock+0x4) [0x7fcee92af704] (??:0)
+[1] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x47dd0) [0x7fedef047dd0] (??:0)
+[2] /usr/lib/x86_64-linux-gnu/libc.so.6(pthread_mutex_lock+0x4) [0x7fedef0af704] (??:0)
 [3] /home/runner/godot/g() [0xa2670e] (??:0)
 [4] /home/runner/godot/g() [0x47dddd1] (??:0)
 [5] /home/runner/godot/g() [0x50dcc8] (??:0)
@@ -64,9 +174,9 @@ Dumping the backtrace. Please include this when reporting the bug to the project
 [8] /home/runner/godot/g() [0x50ab4c] (??:0)
 [9] /home/runner/godot/g() [0x508a39] (??:0)
 [10] /home/runner/godot/g() [0x41fe8c] (??:0)
-[11] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a8c1) [0x7fcee922a8c1] (??:0)
-[12] /usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7fcee922a9d8] (??:0)
+[11] /usr/lib/x86_64-linux-gnu/libc.so.6(+0x2a8c1) [0x7fedef02a8c1] (??:0)
+[12] /usr/lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x88) [0x7fedef02a9d8] (??:0)
 [13] /home/runner/godot/g() [0x44297a] (??:0)
 -- END OF BACKTRACE --
 ================================================================
-FERTIG code=134 sekunden=123
+FERTIG code=134 sekunden=116
