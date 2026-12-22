@@ -29,8 +29,8 @@ WARNING: All audio drivers failed, falling back to the dummy driver.
 Dschungelsäge Version 137
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 235533  ms: 3306
-Welt gebaut in 5940 ms
+Bäume: 235533  ms: 2931
+Welt gebaut in 5382 ms
 WARNING: Adding 'LegL' as child to '@Node3D@8061' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@8062' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -303,7 +303,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ZONENBILD keine Stelle 4 blick
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -442,6 +441,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ZAEHL z01 draws=885 prims=6605478 objekte=886
+SNAP feuer
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -450,63 +451,15 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ZAEHL z01 draws=465 prims=6752786 objekte=466
-SNAP z01_weg
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ZAEHL z08 draws=157 prims=6167010 objekte=157
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ZAEHL z01 draws=661 prims=6364528 objekte=662
-SNAP z01_wald
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ZAEHL z01 draws=1122 prims=6392728 objekte=1124
-SNAP z01_blick
-ZAEHL z02 draws=206 prims=6325367 objekte=207
-SNAP z02_weg
-ZAEHL z02 draws=1336 prims=6480726 objekte=1338
-SNAP z02_wald
-ZAEHL z02 draws=540 prims=6372033 objekte=541
-SNAP z02_blick
-ZAEHL z03 draws=219 prims=6270893 objekte=219
-SNAP z03_weg
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ZAEHL z03 draws=264 prims=6383368 objekte=264
-SNAP z03_wald
-ZAEHL z03 draws=1321 prims=6433346 objekte=1323
-SNAP z03_blick
-ZAEHL z04 draws=184 prims=6206574 objekte=184
-SNAP z04_weg
-ZAEHL z04 draws=312 prims=6349255 objekte=312
-SNAP z04_wald
-ZAEHL z05 draws=191 prims=6234676 objekte=191
-SNAP z05_weg
-ZAEHL z05 draws=284 prims=6246462 objekte=284
-SNAP z05_wald
-ZAEHL z05 draws=369 prims=6317633 objekte=370
-SNAP z05_blick
-ZAEHL z06 draws=182 prims=6258508 objekte=182
-SNAP z06_weg
-ZAEHL z06 draws=1089 prims=6349619 objekte=1091
-SNAP z06_wald
-ZAEHL z06 draws=998 prims=6311429 objekte=1000
-SNAP z06_blick
+SNAP vulkan
 WARNING: 3 RIDs of type "CanvasItem" were leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
-ERROR: 51 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 52 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 127: leaked 3564 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 174: leaked 2097152 bytes.
@@ -607,7 +560,9 @@ ERROR: Texture with GL ID of 265: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 266: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 178: leaked 524288 bytes.
+ERROR: Texture with GL ID of 278: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 293: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -615,4 +570,4 @@ ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvanced
 ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-FERTIG code=0 sekunden=489
+FERTIG code=0 sekunden=177
