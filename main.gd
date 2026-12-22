@@ -5182,6 +5182,10 @@ func _update_hud() -> void:
 		info += "   ·   %d Spieler" % players_node.get_child_count()
 	if cfg.show_fps:
 		info += "   ·   %d FPS" % Engine.get_frames_per_second()
+	if compass and compass.visible:  # neben dem Kompass zu eng: nur die Uhr
+		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - 12.0
+		if info_label.get_theme_font("font").get_string_size(info, HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
+			info = _clock()
 	info_label.text = info
 	win_label.visible = won
 	aim_label.text = (aim_text.replace("[E]", "[Benutzen]") if mobile else aim_text) if not build_mode else ""
