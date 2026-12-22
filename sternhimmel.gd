@@ -67,11 +67,13 @@ func _draw() -> void:
 	var unten := Color(0.20, 0.17, 0.42)
 	draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(s.x, 0), s, Vector2(0, s.y)]), PackedColorArray([oben, oben, unten, unten]))
 	if not klein:
-		for k in 46:  # Milchstraße: viele zarte Kreise schräg über den Himmel
-			var u := k / 45.0
-			var p := Vector2(u * s.x * 1.1 - s.x * 0.05, s.y * (0.82 - u * 0.75) + sin(k * 2.4) * 16.0)
-			draw_circle(p, 34.0 + 16.0 * sin(k * 1.7), Color(0.55, 0.55, 0.95, 0.035))
-			draw_circle(p + Vector2(0, 6), 17.0 + 7.0 * sin(k * 3.1), Color(0.85, 0.75, 1.0, 0.045))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 7
+		for k in 260:  # Milchstraße: viele winzige Sterne und zarter Dunst schräg über den Himmel
+			var u := rng.randf_range(-0.05, 1.05)
+			var p := Vector2(u * s.x, s.y * (0.82 - u * 0.75) + rng.randfn(0.0, 22.0))
+			draw_circle(p, rng.randf_range(8.0, 30.0), Color(0.6, 0.55, 1.0, 0.012))
+			draw_circle(p + Vector2(rng.randf_range(-20, 20), rng.randf_range(-8, 8)), rng.randf_range(0.4, 1.1), Color(0.95, 0.9, 1.0, 0.5))
 	for e in sterne:
 		draw_circle(Vector2(e[0], e[1]) * s, e[2], Color(0.9, 0.93, 1.0, 0.55))
 	if klein:
@@ -84,6 +86,8 @@ func _draw() -> void:
 		h.append(Vector2(x, y))
 	h.append(s)
 	draw_colored_polygon(h, Color(0.03, 0.06, 0.12))
+	draw_rect(Rect2(Vector2(2, 2), s - Vector2(4, 4)), Color(0.93, 0.68, 0.28), false, 4.0)  # Messing-Rahmen
+	draw_rect(Rect2(Vector2(6, 6), s - Vector2(12, 12)), Color(0.35, 0.2, 0.1), false, 3.0)
 
 
 func _malen() -> void:

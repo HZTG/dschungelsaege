@@ -12,7 +12,7 @@ M = os.path.join(D, "..", "models"); I = os.path.join(D, "..", "icons")
 SAND = mat("TempelStein", (0.74, 0.62, 0.43)); SANDD = mat("TempelSteinDunkel", (0.50, 0.42, 0.33)); PLATTE = mat("TempelLehm", (0.60, 0.52, 0.36))
 RINDE = mat("GottRinde", (0.50, 0.37, 0.27)); RINDEH = mat("GottRindeHell", (0.68, 0.50, 0.33)); WURZ = mat("WurzelRinde", (0.40, 0.27, 0.18))
 MOOS = mat("Moos", (0.38, 0.66, 0.20)); MOOSD = mat("MoosDunkel", (0.22, 0.46, 0.18)); BL1 = mat("BlattTuerkis", (0.10, 0.56, 0.48)); BL2 = mat("BlattGruen", (0.34, 0.70, 0.22)); BL3 = mat("BlattOrange", (0.98, 0.52, 0.14))
-RUNE = mat("RuneTuerkis", (0.30, 1.0, 0.85), emit=(0.10, 0.85, 0.65)); GOLD = mat("Gold", (1.0, 0.76, 0.24), 0.6, 0.35); INNEN = mat("MaulErde", (0.20, 0.13, 0.12)); BLU = mat("BluetenBlatt", (0.98, 0.42, 0.62))
+RUNE = mat("RuneTuerkis", (0.30, 1.0, 0.85), emit=(0.04, 0.36, 0.27)); GOLD = mat("Gold", (1.0, 0.76, 0.24), 0.25, 0.45); INNEN = mat("MaulErde", (0.20, 0.13, 0.12)); BLU = mat("BluetenBlatt", (0.98, 0.42, 0.62))
 WD = mat("WoodDark", (0.36, 0.21, 0.12)); EISEN = mat("Eisen", (0.30, 0.31, 0.35), 0.5, 0.5)
 H = 1.3
 RAD = (6.0, 4.9, 3.9)

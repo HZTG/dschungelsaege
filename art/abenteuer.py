@@ -11,9 +11,9 @@ D = os.path.dirname(__file__)
 M = os.path.join(D, "..", "models"); I = os.path.join(D, "..", "icons")
 WL = mat("WoodHell", (0.80, 0.57, 0.33)); WM = mat("WoodMid", (0.60, 0.38, 0.21)); WD = mat("WoodDark", (0.38, 0.23, 0.13))
 RINDE = mat("Rinde", (0.46, 0.30, 0.18)); RING = mat("Jahresringe", (0.90, 0.70, 0.42))
-GOLD = mat("Gold", (1.0, 0.77, 0.24), 0.6, 0.35); MESS = mat("Messing", (0.93, 0.68, 0.26), 0.6, 0.35); EISEN = mat("Eisen", (0.27, 0.28, 0.33), 0.5, 0.5)
+GOLD = mat("Gold", (1.0, 0.77, 0.24), 0.25, 0.45); MESS = mat("Messing", (0.93, 0.68, 0.26), 0.25, 0.45); EISEN = mat("Eisen", (0.27, 0.28, 0.33), 0.5, 0.5)
 STEIN = mat("Stein", (0.60, 0.58, 0.56)); STEIND = mat("SteinDunkel", (0.38, 0.38, 0.42)); MOOS = mat("Moos", (0.36, 0.62, 0.22))
-SEIL = mat("Strick", (0.84, 0.72, 0.48)); PAP = mat("Papier", (0.95, 0.88, 0.70)); LICHT = mat("Window", (1.0, 0.80, 0.36), 0, 0.5, emit=(0.9, 0.55, 0.16))
+SEIL = mat("Strick", (0.84, 0.72, 0.48)); PAP = mat("Papier", (0.95, 0.88, 0.70)); LICHT = mat("Window", (1.0, 0.80, 0.36), 0, 0.5, emit=(0.38, 0.23, 0.07))
 teile = {}
 
 
@@ -23,8 +23,8 @@ def N(objs, name):
 
 # ================================================================ STERNWARTE: runder heller Turm, Wendeltreppe, Balkon, Kuppel + Fernrohr
 PUTZ = mat("Putz", (0.93, 0.86, 0.72)); BLAU = mat("KuppelBlau", (0.13, 0.17, 0.46)); BLAU2 = mat("KuppelRippe", (0.22, 0.29, 0.66))
-STERN = mat("SternGold", (1.0, 0.84, 0.30), 0, 0.5, emit=(0.9, 0.6, 0.12)); NACHT = mat("KarteNacht", (0.10, 0.13, 0.36))
-LINSE = mat("LinseGlas", (0.55, 0.85, 1.0), 0, 0.2, emit=(0.25, 0.6, 0.9)); ROT = mat("TeppichStoff", (0.72, 0.20, 0.24))
+STERN = mat("SternGold", (1.0, 0.84, 0.30), 0, 0.5, emit=(0.38, 0.25, 0.05)); NACHT = mat("KarteNacht", (0.10, 0.13, 0.36))
+LINSE = mat("LinseGlas", (0.55, 0.85, 1.0), 0, 0.2, emit=(0.10, 0.25, 0.38)); ROT = mat("TeppichStoff", (0.72, 0.20, 0.24))
 grad = math.radians
 BALKON = 2.8
 w = [dreh([(2.02, 0), (2.02, 0.12), (1.9, 0.18)], STEIND, 20), dreh([(1.36, 0.14), (1.36, 0.42), (1.22, 0.62)], STEIN, 18),
@@ -114,8 +114,8 @@ f += [rohr([(0.42, 0.1, 0.32), (0.42, 1.1, 0.42)], [0.05, 0.07], GOLD, 7), rohr(
 N(f, "WarteRohr")
 
 # ================================================================ TELEPORTER: zwei verdrehte Wurzeln bilden den Ring, violette Kristalle
-VIO = mat("WurzelRinde", (0.42, 0.24, 0.52)); VIO2 = mat("WurzelRindeHell", (0.62, 0.38, 0.70)); KR = mat("KristallLila", (0.75, 0.38, 1.0), 0, 0.3, emit=(0.42, 0.12, 0.7))
-KR2 = mat("KristallTuerkis", (0.25, 0.95, 0.9), 0, 0.3, emit=(0.08, 0.6, 0.6)); SOCK = mat("SteinLila", (0.46, 0.42, 0.58)); SOCKH = mat("SteinLilaHell", (0.62, 0.57, 0.74))
+VIO = mat("WurzelRinde", (0.42, 0.24, 0.52)); VIO2 = mat("WurzelRindeHell", (0.62, 0.38, 0.70)); KR = mat("KristallLila", (0.75, 0.38, 1.0), 0, 0.3, emit=(0.18, 0.05, 0.29))
+KR2 = mat("KristallTuerkis", (0.25, 0.95, 0.9), 0, 0.3, emit=(0.03, 0.25, 0.25)); SOCK = mat("SteinLila", (0.46, 0.42, 0.58)); SOCKH = mat("SteinLilaHell", (0.62, 0.57, 0.74))
 p = []
 def oval(prof, m, n=18):
     o = dreh(prof, m, n); o.scale = (1.0, 0.42, 1.0); bpy.context.view_layer.update()
@@ -238,7 +238,7 @@ for s in (-1, 1):
 N(au, "Ausguck")
 
 # ================================================================ WÄCHTER-TOR: zwei uralte Baumriesen neigen sich zueinander, Gesicht mit Geweih
-BORK = mat("WaechterRinde", (0.30, 0.38, 0.36)); BORKH = mat("WaechterRindeHell", (0.44, 0.54, 0.48)); RUNE = mat("Rune", (0.4, 0.95, 1.0), emit=(0.2, 0.75, 0.95)); LAUB = mat("LaubBlau", (0.16, 0.50, 0.46)); LAUBH = mat("LaubBlauHell", (0.30, 0.70, 0.58))
+BORK = mat("WaechterRinde", (0.42, 0.55, 0.50)); BORKH = mat("WaechterRindeHell", (0.60, 0.74, 0.62)); RUNE = mat("Rune", (0.4, 0.95, 1.0), emit=(0.08, 0.32, 0.40)); LAUB = mat("LaubBlau", (0.16, 0.50, 0.46)); LAUBH = mat("LaubBlauHell", (0.30, 0.70, 0.58))
 g = []
 for s in (-1, 1):
     for dx, dy, r in ((0, 0, 0.55), (0.42, 0.28, 0.32), (0.3, -0.34, 0.34)):  # verdrehte Stämme
@@ -272,10 +272,10 @@ pts = [(-2.15, 0.02), (2.15, 0.02), (2.05, 2.9), (1.6, 4.0), (0.8, 4.7), (0, 4.9
 fl = bm.faces.new([bm.verts.new((x, 0, z)) for x, z in pts])
 for l in fl.loops:
     l[uv].uv = (l.vert.co.x / 5.0 + 0.5, 1.0 - l.vert.co.z / 5.0)
-N([aus(bm, mat("NebelLicht", (0.55, 0.85, 1.0), emit=(0.35, 0.7, 1.0)))], "WaechterNebel")
+N([aus(bm, mat("NebelLicht", (0.55, 0.85, 1.0), emit=(0.15, 0.29, 0.42)))], "WaechterNebel")
 
 # ================================================================ DENKMAL: goldene Riesen-Axt im Lorbeerkranz auf hellem Rundsockel
-MARM = mat("SteinHell", (0.90, 0.85, 0.76)); MARMD = mat("SteinSand", (0.72, 0.62, 0.48)); LORB = mat("LorbeerLaub", (0.22, 0.60, 0.26))
+MARM = mat("Marmor", (0.90, 0.85, 0.76)); MARMD = mat("SteinSand", (0.72, 0.62, 0.48)); LORB = mat("LorbeerLaub", (0.22, 0.60, 0.26))
 o = [dreh([(2.05, 0), (2.05, 0.2), (1.95, 0.26)], MARMD, 20), dreh([(1.7, 0.24), (1.7, 0.46), (1.6, 0.52)], MARM, 20), dreh([(1.38, 0.5), (1.3, 0.62), (1.24, 1.5), (1.42, 1.62), (1.42, 1.76)], MARM, 16), dreh([(1.45, 1.52), (1.5, 1.58), (1.45, 1.66)], GOLD, 20)]
 o += [box((2.02, 0.5, 0.86), (0, 1.13, 1.1), WD, 0.05), box((2.12, 0.1, 0.09), (0, 1.39, 1.52), GOLD, 0.02), box((2.12, 0.1, 0.09), (0, 1.39, 0.68), GOLD, 0.02)]
 for s in (-1, 1):
@@ -347,7 +347,7 @@ for i in range(8):
     for q0, q1 in zip(g_, g_[1:]):
         for j in (0, 1):
             bm.faces.new((q0[j], q0[j + 1], q1[j + 1], q1[j]))
-    b.append(aus(bm, SCHG if i in (1, 5) else (SCHB if i % 2 else SCHW)))
+    b.append(aus(bm, SCHB if i % 2 else SCHW))
     b.append(rohr([(cos(a0) * RS * e, sin(a0) * RS * e * 0.92, z - 0.02) for e, z in ((0.05, 3.62), (0.35, 3.5), (0.68, 3.2), (0.92, 2.78), (1.01, 2.48))], 0.025, EISEN, 4))
     b.append(ico(0.05, (cos(a0) * RS * 1.01, sin(a0) * RS * 0.93, 2.47), GOLD, 1))
 b += [rohr([(0, 0, 1.7), (0, 0, 3.6)], 0.055, WD, 7), dreh([(0.1, 3.58), (0.06, 3.7), (0.02, 3.98)], GOLD, 8)]

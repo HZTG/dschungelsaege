@@ -97,8 +97,8 @@ func _kollision() -> void:
 	_walze(b, 1.6, 4.9, 6.6)
 	var n := 14
 	for i in n:
-		var g0 := lerpf(TREPPE_AB, TREPPE_BIS, float(i) / n)
-		var g1 := lerpf(TREPPE_AB, TREPPE_BIS, float(i + 1) / n)
+		var g0 := lerpf(TREPPE_AB, TREPPE_BIS - 8.0, float(i) / n)  # etwas früher oben: keine Kante zum Balkon
+		var g1 := lerpf(TREPPE_AB, TREPPE_BIS - 8.0, float(i + 1) / n)
 		_brett(b, kreis(1.56, g0, lerpf(0.12, BALKON, float(i) / n)), kreis(1.56, g1, lerpf(0.12, BALKON, float(i + 1) / n)), 1.05, 0.14)
 	for i in 7:  # Balkon
 		var g0 := 8.0 + 164.0 * i / 7.0
@@ -156,7 +156,7 @@ func durchschauen() -> void:
 		kamera.fov = 62.0
 		kamera.far = 600.0
 		add_child(kamera)
-	var ziel := Transform3D(Basis(), ANSICHT).looking_at(Vector3(-1.9, 6.0, 0.6), Vector3.UP)  # Kuppel links neben dem Fenster
+	var ziel := Transform3D(Basis(), ANSICHT).looking_at(Vector3(-3.0, 5.6, -2.7), Vector3.UP)  # Kuppel links neben dem Fenster
 	kamera.global_transform = main.local_player.cam.global_transform
 	kamera.make_current()
 	var tw := create_tween()
@@ -191,7 +191,7 @@ func fuellen(bilder: Array, wahl: Array) -> void:
 		return
 	g.leiste(body, "Sternbild: %s" % main.tr(bilder[i].name))
 	var h: Control = Himmel.new()
-	h.custom_minimum_size = Vector2(620, 380)
+	h.custom_minimum_size = Vector2(620, 318)
 	h.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	h.punkte = bilder[i].p
 	h.gewaehlt = wahl
@@ -204,7 +204,7 @@ func fuellen(bilder: Array, wahl: Array) -> void:
 			geschafft = -1
 			main._fill_overlay())
 	else:
-		g.hinweis(body, "Klick die Sterne der Reihe nach an. Falscher Stern? Dann fängst du wieder bei 1 an.")
+		g.hinweis(body, "Falscher Stern? Dann fängst du wieder bei 1 an.")
 	_leiste(body, bilder, found)
 
 

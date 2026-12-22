@@ -14,12 +14,11 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 p = (floor((ort - mitte) * 14.0) + 0.5) / 14.0 / weite;
+	vec2 p = (floor((ort - mitte) * 18.0) + 0.5) / 18.0 / weite;
 	float r = length(p);
 	float a = atan(p.y, p.x);
 	float arm = sin(a * 3.0 + log(r + 0.12) * dreh + TIME * 1.6) * 0.5 + 0.5;
-	arm += 0.35 * sin(a * 5.0 - r * 9.0 - TIME * 0.9);
-	float w = arm * (1.0 - smoothstep(0.55, 1.05, r)) + (1.0 - smoothstep(0.0, 0.34, r)) * 0.9;
+	float w = arm * (1.0 - smoothstep(0.5, 1.25, r)) + (1.0 - smoothstep(0.0, 0.34, r)) * 0.9;
 	w += step(0.985, fract(sin(dot(floor(p * 24.0), vec2(12.99, 78.23)) + floor(TIME * 3.0)) * 43758.5)) * 0.5;
 	vec3 c = mix(dunkel, mittel, step(0.32, w));
 	c = mix(c, mix(mittel, hell, 0.5), step(0.62, w));

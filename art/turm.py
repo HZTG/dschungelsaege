@@ -9,8 +9,8 @@ random.seed(8)
 M = os.path.join(os.path.dirname(__file__), "..", "models")
 RI = mat("Rinde", (0.47, 0.30, 0.18)); WL = mat("WoodHell", (0.82, 0.60, 0.35)); WM = mat("WoodMid", (0.62, 0.40, 0.22)); WD = mat("WoodDark", (0.40, 0.25, 0.14)); RING = mat("Jahresringe", (0.90, 0.70, 0.42))
 ST = mat("Stein", (0.62, 0.59, 0.55)); STD = mat("SteinDunkel", (0.42, 0.41, 0.42)); SEIL = mat("Strick", (0.85, 0.73, 0.48)); MOOS = mat("Moos", (0.36, 0.60, 0.24))
-DA = mat("DachSonne", (0.98, 0.70, 0.16)); DA2 = mat("DachSonneDunkel", (0.86, 0.48, 0.12)); GOLD = mat("Gold", (1.0, 0.78, 0.25), 0.6, 0.35); WEISS = mat("Weiss", (0.96, 0.94, 0.88))
-STAHL = mat("Stahl", (0.70, 0.74, 0.80), 0.7, 0.35); BLAU = mat("FahneTuch", (0.16, 0.45, 0.86)); EISEN = mat("Eisen", (0.28, 0.28, 0.32), 0.5, 0.5); PAP = mat("Papier", (0.95, 0.88, 0.70)); LICHT = mat("Window", (1.0, 0.8, 0.36), 0, 0.5, emit=(0.9, 0.55, 0.16))
+DA = mat("SonnenHaube", (1.0, 0.74, 0.18)); DA2 = mat("SonnenHaubeD", (0.92, 0.50, 0.12)); GOLD = mat("Gold", (1.0, 0.78, 0.25), 0.25, 0.45); WEISS = mat("Weiss", (0.96, 0.94, 0.88))
+STAHL = mat("Stahl", (0.70, 0.74, 0.80), 0.7, 0.35); BLAU = mat("FahneTuch", (0.16, 0.45, 0.86)); EISEN = mat("Eisen", (0.28, 0.28, 0.32), 0.5, 0.5); PAP = mat("Papier", (0.95, 0.88, 0.70)); LICHT = mat("Window", (1.0, 0.8, 0.36), 0, 0.5, emit=(0.38, 0.23, 0.07))
 FARBE = [mat("StoffRot", (0.86, 0.25, 0.20)), mat("StoffOrange", (0.96, 0.52, 0.14)), mat("StoffGruen", (0.36, 0.70, 0.26)), mat("StoffTuerkis", (0.14, 0.64, 0.64)), mat("StoffLila", (0.54, 0.34, 0.78))]
 E4 = [(x, y) for x in (-2.8, 2.8) for y in (-2.8, 2.8)]
 objs = []

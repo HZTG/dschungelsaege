@@ -3,7 +3,7 @@ extends RefCounted
 ## Mund steht die Truhe. main._build_temple ruft bauen() und bekommt den leuchtenden Schatz zurück (temple_chests).
 
 const GLB := "res://models/tempel.glb"
-const RADIEN := [6.0, 4.9, 3.9]   # wie in art/tempel.py
+const RADIEN := [6.0, 4.9, 3.5]   # wie in art/tempel.py, oben kleiner: sonst steht die Kante aus der Treppe
 const H := 1.3
 const OBEN := 3.0 * H
 const TREPPE := [8.7, 3.6]        # Abstand vorn unten und oben
@@ -79,9 +79,9 @@ static func _kollision(t: Node3D) -> void:
 	var lang := sqrt(lauf * lauf + OBEN * OBEN)
 	var dick := 0.4
 	var mitte := Vector3(0, OBEN * 0.5, -(TREPPE[0] + TREPPE[1]) * 0.5) - Vector3(0, cos(w), -sin(w)) * dick * 0.5
-	_box(b, Vector3(TREPPE_B, dick, lang), mitte, Vector3(w, 0, 0))
+	_box(b, Vector3(TREPPE_B, dick, lang), mitte, Vector3(-w, 0, 0))
 	for s in [-1.0, 1.0]:  # Wangen neben der Treppe, Steinköpfe unten
-		_box(b, Vector3(0.6, 0.9, lang), mitte + Vector3(s * 1.7, 0.45, 0), Vector3(w, 0, 0))
+		_box(b, Vector3(0.6, 0.9, lang), mitte + Vector3(s * 1.7, 0.45, 0), Vector3(-w, 0, 0))
 		_kugel(b, 1.0, Vector3(s * 3.2, 0.9, -7.4))
 		_box(b, Vector3(1.35, 5.6, 3.6), Vector3(s * 2.12, OBEN + 2.8, -0.7))  # Gott: links und rechts vom Mund
 	_kugel(b, 0.75, Vector3(-4.3, 0.6, 4.5))

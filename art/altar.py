@@ -8,10 +8,10 @@ reset()
 D = os.path.dirname(__file__)
 M = os.path.join(D, "..", "models")
 I = os.path.join(D, "..", "icons")
-ST = mat("TempleStone", (0.74, 0.62, 0.46)); STD = mat("TempleStoneDark", (0.50, 0.36, 0.30)); STL = mat("StoneHell", (0.92, 0.82, 0.62))
+ST = mat("TempleStone", (0.74, 0.62, 0.46)); STD = mat("TempleStoneDark", (0.50, 0.36, 0.30)); STL = mat("HornHell", (0.94, 0.84, 0.64))
 MOSS = mat("Moss", (0.33, 0.58, 0.24)); VINE = mat("Vine", (0.22, 0.48, 0.2)); FLOW = mat("Blume", (0.95, 0.45, 0.6))
-GOLD = mat("Gold", (1.0, 0.78, 0.25), 0.85, 0.3); GOLDD = mat("GoldDark", (0.75, 0.52, 0.15), 0.85, 0.35)
-RUNE = mat("RuneGold", (1.0, 0.8, 0.3), emit=(1.0, 0.65, 0.1)); GLUT = mat("Glut", (1.0, 0.45, 0.1), emit=(1.0, 0.35, 0.05))
+GOLD = mat("Gold", (1.0, 0.78, 0.25), 0.25, 0.45); GOLDD = mat("GoldDark", (0.75, 0.52, 0.15), 0.25, 0.45)
+RUNE = mat("RuneGold", (1.0, 0.8, 0.3), emit=(0.42, 0.27, 0.04)); GLUT = mat("Glut", (1.0, 0.45, 0.1), emit=(0.42, 0.15, 0.02))
 ROOT = mat("Root", (0.42, 0.3, 0.2))
 
 TAU = math.tau
