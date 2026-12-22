@@ -93,7 +93,8 @@ func setzen() -> void:
 		xw.append(t * Transform3D(Basis.from_scale(Vector3(0.62, 0.34, 0.03)), Vector3(B * 0.5 + 0.28, 2.62, 0.1)))
 		fw.append(LP.VIERTEL[LP.PLAN[k][6]][1])
 		if not headless:
-			_text(k, str(LP.PLAN[k][5]).to_upper(), t, Vector3(0, 2.11, 0), 0.05, B - 0.3, 34.0)
+			var zu: int = main.funktionen.noch_zu(k) if main.funktionen else 0  # Bauplatz noch leer: sagen, ab wann
+			_text(k, str(LP.PLAN[k][5]).to_upper() + ("\nAB ZONE %d" % zu if zu > 0 else ""), t, Vector3(0, 2.11, 0), 0.05, B - 0.3, 34.0, 0.28 if zu > 0 else 0.0)
 	var xg := []
 	for i in LP.VIERTEL_SCHILDER.size():
 		var e: Array = LP.VIERTEL_SCHILDER[i]
@@ -136,6 +137,10 @@ static func _namen(v: String) -> Array:
 func _text(k: String, s: String, t: Transform3D, pos: Vector3, vor: float, breit: float, weit: float, hoch := 0.0) -> void:
 	if main.font_bold == null:
 		return
+	if texte.has(k) and texte[k][0].text != s:
+		for l in texte[k]:
+			l.queue_free()
+		texte.erase(k)
 	if not texte.has(k):
 		texte[k] = []
 		for seite in 2:
