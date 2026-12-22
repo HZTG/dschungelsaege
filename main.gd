@@ -626,6 +626,7 @@ var messages: Array = []
 
 # Netzwerk & Sonstiges
 var my_name := "Holzfaeller"
+const WIRT := preload("res://wirt.gd")
 var my_skin := 0
 var local_player: Node3D
 var in_game := false
@@ -662,6 +663,7 @@ func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
 	_build_world()
 	print("Welt gebaut in ", Time.get_ticks_msec() - t0, " ms")
+	_einstellungen_lesen()  # vor dem Menü: es zeigt Name, Aussehen und letzte Welt
 	_build_ui()
 	seele = preload("res://ui_seele.gd").new()  # Update 56: Fenster mit Seele
 	seele.name = "UiSeele"
@@ -693,7 +695,7 @@ func _ready() -> void:
 			_selftest.call_deferred()
 		elif arg == "--lanlist":
 			get_tree().create_timer(4.0).timeout.connect(func():
-				print("LANLIST ", lan_games.size(), " ", lan_games.keys())
+				print("LANLIST ", lan_games.size(), " ", lan_games.keys(), " ICH ", name_edit.text, " WELT ", Engine.get_meta("slot", 0))
 				get_tree().quit())
 		elif arg == "--shot":
 			if not "--tut" in args and not "--startbild" in args:
@@ -4655,7 +4657,6 @@ func _show_menu(msg: String) -> void:
 	multiplayer.multiplayer_peer = null
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	Engine.set_meta("menu_msg", msg)
-	Engine.set_meta("last_name", name_edit.text)
 	Engine.set_meta("last_skin", skin_pick.selected)
 	get_tree().reload_current_scene.call_deferred()  # frisch aufbauen, damit kein alter Zustand bleibt
 
@@ -6112,6 +6113,7 @@ func _host(load_save: bool) -> void:
 		return
 	multiplayer.multiplayer_peer = peer
 	prog = _prog_default()
+	Engine.remove_meta("saved_inv")  # Rucksäcke aus der vorher gespielten Welt
 	if load_save:
 		load_game()
 	_start_game()
@@ -6206,6 +6208,10 @@ func _start_game() -> void:
 	_set_game_ui(true)
 	if menues:
 		menues.ladebild()  # Update 65: Ladebild mit Tipp
+	if multiplayer.is_server():
+		var gemerkt: Dictionary = Engine.get_meta("saved_inv", {})
+		WIRT.wiedererkennen(prog, stats, gemerkt, my_name)
+		Engine.set_meta("saved_inv", gemerkt)
 	local_player = _spawn_player(multiplayer.get_unique_id())
 	if multiplayer.is_server():
 		_restore_inv(1, my_name)
@@ -9599,7 +9605,7 @@ var pixel_rect: ColorRect
 var outline_mi: MeshInstance3D
 
 
-func _load_settings() -> void:
+func _einstellungen_lesen() -> void:
 	var cf := ConfigFile.new()
 	if cf.load(SETTINGS_PATH) == OK:
 		for k in cfg:
@@ -9612,6 +9618,9 @@ func _load_settings() -> void:
 		cfg.sprache = 1
 	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
 		cfg.sprache = 1
+
+
+func _load_settings() -> void:
 	SPRACHE.setzen(int(cfg.sprache))
 	guistil.setze_look(int(cfg.look))
 	_apply_settings()
@@ -10401,6 +10410,7 @@ func _selftest() -> void:
 		if handwerk:  # Update 113: Köhlerei, Riesenbäume, Kettensäge, Axt zurückrufen, Zunft, Zwei-Mann-Säge
 			interact.selftest(fails)
 			await handwerk.selftest(fails)
+		fails.append_array(WIRT.selbsttest())
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
 		if tutor:  # Update 108: Tutorial ohne Textwand
 			for f108 in tutor.selbsttest():
