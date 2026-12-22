@@ -120,7 +120,10 @@ func _suchen(s: String, tiefe: int) -> String:
 			if t:
 				var aus: String = m[1][0]
 				for i in range(1, m[1].size()):
-					aus += englisch(t.get_string(i), tiefe + 1) + m[1][i]
+					var w := t.get_string(i)
+					if w in ["e", "en", "n"] and wort_re.search(aus.right(2)):
+						w = "s"  # deutsche Mehrzahl-Endung: "Geschenk%s" -> "gift%s"
+					aus += englisch(w, tiefe + 1) + m[1][i]
 				return aus
 	var tags := tag_re.search_all(s)
 	if not tags.is_empty():
@@ -148,9 +151,9 @@ func selbsttest() -> String:
 	t.voll = {}
 	t.muster = {}
 	t.merken = {}
-	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", "Fertig! Los.": "Done! Go."})
+	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go."})
 	for p in [["Zone 4 frei", "Zone 4 open"], ["[E] Bambus fällen", "[E] Chop Bamboo"], ["Bambus hat 5 % mehr", "Bamboo has 5 % more"], ["BAMBUS", "BAMBOO"],
-			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"]]:
+			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"]]:
 		if t.englisch(p[0]) != p[1]:
 			return "%s -> %s" % [p[0], t.englisch(p[0])]
 	return ""
