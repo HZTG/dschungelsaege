@@ -172,7 +172,7 @@ func _malen() -> void:
 			rr += 4.0
 	# Camp: Platz und Wege
 	var fp: Vector2 = auf.call(m.FIRE_POS)
-	var pr: float = 9.5 * sc
+	var pr: float = m.campwege.PLATZ_R * sc
 	if fp.distance_to(c) + pr < rin:
 		karte.draw_circle(fp, pr, Color(0.55, 0.47, 0.36))
 		karte.draw_circle(fp, maxf(2.0, sc * 1.2), Color(1, 0.55, 0.15))
@@ -185,7 +185,7 @@ func _malen() -> void:
 				var q1: Vector2 = auf.call(von.lerp(bis, float(j) / n))
 				var q2: Vector2 = auf.call(von.lerp(bis, float(j + 1) / n))
 				if q1.distance_to(c) < rin and q2.distance_to(c) < rin:
-					karte.draw_line(q1, q2, WEG, maxf(2.0, sc * 1.6))
+					karte.draw_line(q1, q2, WEG, maxf(2.0, sc * float(st[2])))
 	# Stationen als kleine Medaillons
 	var ir := clampf(s * 0.05, 7.0, 12.0)
 	for k in m.station_pos:

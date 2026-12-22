@@ -43,7 +43,7 @@ func bauen() -> void:
 	if headless:
 		return
 	fahne = Node3D.new()
-	fahne.position = main.FIRE_POS + Vector3(-7.5, 0, 6.5)
+	fahne.position = main.FIRE_POS + Vector3(-5.0, 0, 16.5)
 	main.add_child(fahne)
 	var pf := MeshInstance3D.new()  # hoher Holzpfahl, oben Mast mit Pfeil
 	var cm := CylinderMesh.new()

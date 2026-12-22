@@ -133,10 +133,10 @@ func _aussehen() -> void:
 			d.teil("PostenBauplatz", n)
 			d.schild("BAUPLATZ\nAUSSENPOSTEN", n, SCHILD + Vector3(0, 0, -0.06), 22, Color(0.3, 0.16, 0.06), PI)
 		if s >= 1:
-			d.teil("PostenZelt", n, ZELT)
+			d.teil("PostenZelt", n, ZELT).set_meta("neu", 1)
 			d.teil("PostenFeuer", n, FEUER)
 			kn.flamme = d.teil("PostenFlamme", n, FEUER)
-			d.teil("PostenKiste", n, KISTE)
+			d.teil("PostenKiste", n, KISTE).set_meta("neu", 1)
 			d.schild("VERKAUF", n, KISTE + Vector3(0, 1.58, 0.36), 26, Color(0.3, 0.16, 0.06), PI)
 			if not d.headless():
 				var l := OmniLight3D.new()
@@ -150,7 +150,7 @@ func _aussehen() -> void:
 				n.add_child(l)
 				kn.licht = l
 		if s >= 2:
-			d.teil("PostenStapel", n, STAPEL)
+			d.teil("PostenStapel", n, STAPEL).set_meta("neu", 2)
 			_stapel_logs(kn)
 			var e: Node3D = d.karawane.tier("Esel", false)
 			e.position = ESEL
@@ -158,7 +158,7 @@ func _aussehen() -> void:
 			n.add_child(e)
 			kn.esel = e
 		if s >= 3:
-			d.teil("PostenDach", n, STAPEL)
+			d.teil("PostenDach", n, STAPEL).set_meta("neu", 3)
 		var body := StaticBody3D.new()
 		n.add_child(body)
 		var boxen := []
@@ -173,14 +173,9 @@ func _aussehen() -> void:
 			cs.shape = bx
 			cs.position = b[1]
 			body.add_child(cs)
-		if alt >= 0 and s > alt and not d.headless():  # gerade ausgebaut: Bau-Staub und Hammer
-			main.chips(n.global_position + Vector3(0, 1.5, 0), Color(0.85, 0.7, 0.45), 40)
-			main.play_sfx("buy", n.global_position, 0.0, 0.8)
-			for c in n.get_children():
-				if c is Node3D and not (c is StaticBody3D):
-					var ziel: Vector3 = c.scale
-					c.scale = Vector3(ziel.x, 0.05, ziel.z)
-					c.create_tween().tween_property(c, "scale", ziel, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if alt >= 0 and s > alt:  # gerade ausgebaut: die neuen Teile fallen an ihren Platz (ausbau.gd)
+			var frisch: Array = n.get_children().filter(func(c): return c.has_meta("neu") and int(c.get_meta("neu")) == s)
+			main.ausbau.herein(frisch, "posten%d" % z, "Außenposten: %s" % NAMEN[s])
 
 
 func _stapel_logs(kn: Dictionary) -> void:
@@ -335,8 +330,9 @@ func eintrag() -> Dictionary:
 	var was := ["", "Zelt, Lagerfeuer und Verkaufskiste: hier draußen verkaufen", "Holzstapel und Packesel: abladen, der Esel trägt es zum Holzhof", "Dach überm Stapel: doppelt Platz, Esel doppelt so oft, Kiste +10 %"]
 	return {"id": "posten%d" % z, "icon": "st_truhe", "name": "Stufe %d: %s" % [mini(s + 1, MAX_STUFE), NAMEN[mini(s + 1, MAX_STUFE)]], "stufe": s, "max": MAX_STUFE,
 		"effekt": was[mini(s + 1, MAX_STUFE)], "vorher": NAMEN[s], "nachher": NAMEN[mini(s + 1, MAX_STUFE)], "farbe": Color(0.95, 0.7, 0.35),
-		"lock": "MAX" if s >= MAX_STUFE else "", "kann": kann, "preis": "%d Holz + %s" % [h, main.fmt(p)],
-		"fehlt": "" if kann else ("fehlt Holz im Lager" if main.wood_store < h else "fehlen %s" % main.fmt(p - main.money)),
+		"lock": "MAX" if s >= MAX_STUFE else "", "kann": kann, "preis": "%d Holz + %s" % [h, main.fmt(p)], "knopf": "AUSBAUEN",
+		"kosten": [[main.icon_tex("st_holzlager"), "%d Holz" % h, main.wood_store >= h], [main.upgf.MUENZE, main.fmt(p), main.money >= p]],
+		"fehlt": "" if kann else ("Es fehlen %d Holz im Lager" % (h - main.wood_store) if main.wood_store < h else "Es fehlen %s Geld" % main.fmt(p - main.money)),
 		"kaufen": func(): req_ausbau.rpc_id(1, z)}
 
 

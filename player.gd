@@ -660,6 +660,8 @@ func _update_visuals(delta: float) -> void:
 			var mat: Material = main.guete.mat(zs[i] if i < zs.size() and zs[i] > 0 else main.unlocked_zone, main.guete.q_von(peer_id, i))  # Update 121: Güte
 			if back_logs[i].material_override != mat:
 				back_logs[i].material_override = mat
+	if has_meta("foto_pose") and main.funktionen:
+		main.funktionen.fotos.pose_anwenden(self)  # Update 132
 	var sy := 0.3 if squash_t > 0.0 else 1.0
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
 
@@ -893,6 +895,8 @@ func _playing() -> bool:
 		return false  # Update 63: schaut gerade einem Freund zu
 	if main.schmiede2 and main.schmiede2.aktiv():
 		return false  # Update 106: steht am Amboss
+	if main.funktionen and main.funktionen.fotos.frei():
+		return false  # Update 132: freie Foto-Kamera
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or has_meta("reel") or (mob and main.overlay_kind == "" and not main.build_mode)
 
 
@@ -1003,6 +1007,8 @@ func _local_chop(delta: float) -> void:
 	if not info.locked:
 		main.aim_info = {"hp": info.hp, "max": info.max, "key": key, "near": near}  # Update 84: Lebensring ums Fadenkreuz
 	main.aim_text = "%s  %s / %s%s" % [info.name, main.fmt(info.hp), main.fmt(info.max), "" if near else "  - näher ran!"]
+	if main.funktionen and main.funktionen.fotos.oben:
+		main.aim_text = ""  # Update 132: freie Sicht im Sucher
 	if info.get("hard", "") != "":
 		main.aim_text += "\n" + info.hard
 	if info.locked:

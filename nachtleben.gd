@@ -31,7 +31,7 @@ func bauen() -> void:
 	kasten = Node3D.new()
 	kasten.name = "Schaukasten"
 	main.add_child(kasten)
-	kasten.position = main._flat(main.FIRE_POS) + Vector3(11, 0, 4)
+	kasten.position = main.LP.ort("Schaukasten")
 	cl.mi("Schaukasten", kasten)
 	var glas: MeshInstance3D = cl.mi("SchaukastenGlas", kasten)
 	var gm := StandardMaterial3D.new()

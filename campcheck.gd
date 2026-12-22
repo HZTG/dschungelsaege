@@ -6,7 +6,7 @@ extends RefCounted
 ## Stufe 1: gedrehte Boxen (im Raum beider Meshes). Stufe 2 für die Kandidaten: echte konvexe Hüllen über die Physik
 ## (runder Teich, schräge Dächer), Eindringtiefe aus den Kontaktpunkten.
 
-const R := 80.0            # Camp-Radius für die Prüfung (Basis-Stufe 2 + neues Viertel)
+const R := 104.0            # Camp-Radius für die Prüfung (Basis-Stufe 2 + neues Viertel)
 const GRUPPE_MAX := 16.0   # breiter = Sammel-Knoten, dann zählen seine Kinder einzeln
 const BERUEHR := 0.06      # weniger Eindringtiefe = nur berühren (steht auf / lehnt an)
 const ZFIGHT := 0.012      # flache Platten mit weniger Höhenunterschied flimmern

@@ -15,7 +15,7 @@ const GLB := "res://models/stoerer.glb"   # art/c7.py
 const ARTEN := ["ferkel", "tukan", "bande"]
 const AB_ZONE := {"ferkel": 2, "tukan": 3, "bande": 4}
 const NAME := {"ferkel": "Ferkel", "tukan": "Tukan", "bande": "Affen-Bande"}
-const CAMP_RUHE := 42.0          # so weit ums Camp ist Ruhe
+const CAMP_RUHE := 74.0          # so weit ums Camp ist Ruhe
 const SPAN_ANTEIL := 0.08        # ein Pick nimmt 8 % vom obersten Stamm
 enum { HIN, AKTION, FLUCHT, MAMPF, NASS }
 
@@ -84,7 +84,7 @@ func _gruppen() -> int:
 
 
 func _ruhe(p: Vector3) -> bool:
-	return main._flat(p).distance_to(main._flat(main.SPAWN)) < CAMP_RUHE or (main.totems and main.totems.abwehr(p))
+	return main._flat(p).distance_to(main._flat(main.CENTER)) < CAMP_RUHE or (main.totems and main.totems.abwehr(p))
 
 
 func _spawn_zufall() -> void:
@@ -164,7 +164,10 @@ func _gehe(e: Dictionary, ziel: Vector3, speed: float, dt: float) -> float:
 	var to: Vector3 = main._flat(ziel) - main._flat(e.pos)
 	var d := to.length()
 	if d > 0.01:
-		e.pos = main._flat(e.pos) + to / d * minf(d, speed * dt)
+		if str(e.get("art", "")) == "tukan":
+			e.pos = main._flat(e.pos) + to / d * minf(d, speed * dt)
+		else:  # Update 132: um Häuser herum
+			e.pos = main._flat(main.lplan.schritt(e, main._flat(e.pos), main._flat(ziel), speed * dt, dt))
 	return d
 
 
@@ -204,7 +207,7 @@ func _schritt(e: Dictionary, dt: float, koeder: Array) -> void:
 			var weg: Vector3 = main._flat(e.pos) - main._flat(e.von)
 			weg = weg.normalized() if weg.length() > 0.1 else Vector3.RIGHT
 			var sp: float = {"ferkel": 7.5, "tukan": 11.0, "bande": 6.5}[e.art]
-			e.pos = main._flat(e.pos) + weg * sp * dt
+			_gehe(e, main._flat(e.pos) + weg * 6.0, sp, dt)
 			if e.art == "tukan":
 				e.y = float(e.y) + dt * 3.0
 			if float(e.t) > 4.5:
@@ -298,7 +301,7 @@ func _aktion(e: Dictionary, p, dt: float) -> void:
 			if int(e.k) == 0:
 				var weg: Vector3 = main._flat(e.pos) - main._flat(e.von)
 				weg = weg.normalized() if weg.length() > 0.1 else Vector3.FORWARD
-				e.pos = main._flat(e.pos) + weg * 2.4 * dt
+				_gehe(e, main._flat(e.pos) + weg * 6.0, 2.4, dt)
 				if float(e.t) > float(e.dauer):
 					_ablegen(e)
 					_flucht(e, e.von, "")

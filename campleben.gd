@@ -102,6 +102,8 @@ func schaut(wo: Vector3, reich: float, genau := 0.82) -> bool:
 
 ## Freier Platz für einen Knoten: Ring um mitte absuchen, Vorderseite zum Camp (nichts darf ineinander stecken)
 func platz(n: Node3D, box: AABB, mitte: Vector3, radien: Array, zu: Vector3) -> void:
+	if main.lager_platz(n, box):  # Update 132: fester Platz im Lagerplan
+		return
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
 	var wahl := n.position
@@ -114,7 +116,7 @@ func platz(n: Node3D, box: AABB, mitte: Vector3, radien: Array, zu: Vector3) -> 
 			n.position = p
 			var d: Vector3 = Vector3(zu.x, 0, zu.z) - p
 			n.rotation.y = atan2(-d.x, -d.z) if d.length() > 1.0 else 0.0
-			var s: float = main.stationen._treffer(n, alle, box).size() * 1000.0 + float(r) * 2.0 + w * 0.01
+			var s: float = main.lplan.strafe(n, box) + main.stationen._treffer(n, alle, box).size() * 1000.0 + float(r) * 2.0 + w * 0.01
 			if s < best:
 				best = s
 				wahl = p

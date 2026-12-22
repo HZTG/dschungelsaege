@@ -75,8 +75,7 @@ func ausbau_fx() -> void:
 	if headless or node == null:
 		return
 	_auffrischen()
-	main.chips(node.global_position + Vector3(0, 2.0, 0), Color(0.75, 0.55, 0.3), 16)
-	main.play_sfx("fanfare", node.global_position, -2.0)
+	main.ausbau.herein(stufen_teile[stufe() - 1], "kapistall", "Kapi-Stall Stufe %d" % stufe(), -node.global_basis.z)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -257,6 +256,7 @@ func use(t: Array) -> void:
 		"trog":
 			req_fuettern.rpc_id(1)
 		"ausbau":
+			main.ausbau.bestellen("kapistall")
 			req_ausbau.rpc_id(1)
 		"kapi":
 			if main.kapi_lvl() < main.KAPI_MAX:

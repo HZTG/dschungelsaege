@@ -397,6 +397,10 @@ func _platz() -> void:
 	for gi in grund.size():
 		var g: Dictionary = grund[gi]
 		var n: Node3D = g.node
+		if main.lager_platz(n, PLATZ):  # Update 132: fester Platz im Lagerplan
+			g["wertung"] = 0.0
+			belegt.append(n.global_transform * PLATZ)
+			continue
 		var ziel_w := STRASSE_W + (gi - 1.5) * STRASSE_SCHRITT  # Adrian: Häuser nebeneinander wie eine Straße, nicht verstreut
 		var best := 1e9
 		var wahl := c
