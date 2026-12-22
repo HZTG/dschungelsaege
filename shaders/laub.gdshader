@@ -11,9 +11,6 @@ uniform float wind = 1.0;       // 0 = windstill, >1 = Sturm
 uniform bool mob_fade = false;
 uniform bool bluete = true;   // Nadelbaeume (Kegel-Kronen) bluehen nicht
 
-uniform bool faellt = false;  // Überarbeitung C: kippender Baum, Muster hängt an der Krone (ruhe = Lage beim Stehen)
-uniform mat4 ruhe;
-
 varying vec3 wpos;
 varying vec3 wnrm;
 varying float seed;
@@ -22,7 +19,7 @@ varying float hgt;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
 void vertex() {
-	vec3 origin = faellt ? ruhe[3].xyz : MODEL_MATRIX[3].xyz;
+	vec3 origin = MODEL_MATRIX[3].xyz;
 	seed = hash(floor(origin.xz * 1.7));
 	hgt = clamp((VERTEX.y + 0.6) / 1.5, 0.0, 1.0);  // 0 unten an der Krone (sitzt am Stamm), 1 oben
 	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -31,8 +28,8 @@ void vertex() {
 	float flutter = sin(TIME * 7.0 + w.x * 2.3 + w.y * 3.1 + w.z * 1.7) * 0.05;
 	vec3 off = vec3(sway + flutter, flutter * 0.6, sway * 0.6 - flutter) * wind * hgt * hgt;
 	VERTEX += (inverse(mat3(MODEL_MATRIX)) * off);
-	wpos = faellt ? (ruhe * vec4(VERTEX, 1.0)).xyz : w + off;
-	wnrm = normalize(((faellt ? ruhe : MODEL_MATRIX) * vec4(NORMAL, 0.0)).xyz);
+	wpos = w + off;
+	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
 vec3 tri(vec3 p, vec3 n) {

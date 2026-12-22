@@ -57,6 +57,9 @@ var nebel := 0.0           # welt2.licht addiert das auf die Nebel-Dichte
 var nebel_vol: FogVolume
 var titel: Label
 var titel_cd := {}
+var pad: AudioStreamPlayer
+var pads := {}
+var pad_zone := 0
 var tore := {}             # "z,k" -> Node3D
 var tor_t := 0.0
 var glueh: CPUParticles3D
@@ -87,6 +90,9 @@ func bauen() -> void:
 			var sm := m.surface_get_material(si) as StandardMaterial3D
 			if sm and sm.resource_name == "PilzGlow" and not glow_mats.has(sm):
 				glow_mats.append(sm)
+	pad = AudioStreamPlayer.new()
+	pad.volume_db = -60.0
+	main.add_child(pad)
 	nebel_vol = FogVolume.new()
 	nebel_vol.size = Vector3(90, 16, 90)
 	var fm := FogMaterial.new()
@@ -409,7 +415,7 @@ func _process(delta: float) -> void:
 	if tor_t <= 0.0:
 		tor_t = 1.0
 		_tore(pp, in_hoehle)
-	_klang(delta, pp, z, in_hoehle)
+	_klang(delta, pp, z)
 	_anim(delta, pp)
 	glueh_t -= delta
 	if glueh_t <= 0.0:
@@ -820,26 +826,32 @@ func _zone_wechsel(z: int) -> void:
 	tw.tween_property(titel, "modulate:a", 0.0, 1.2)
 
 
-## Einzelne Geräusche der frühen Zonen (13-24 stehen in STIMMUNG)
-const AKZENT := ["vogel", "vogel", "vogel", "tropf", "vogel", "laub", "vogel", "tropf", "vogel", "wind", "frosch", "laub", "wind"]
-
-
-## Grundgeräusch + leiser Klang-Teppich (hackgefuehl.gd blendet weich über), dazu ab und zu ein einzelnes Geräusch
-func _klang(delta: float, pp: Vector3, z: int, in_hoehle: bool) -> void:
-	var st: Array = STIMMUNG.get(z, [])
-	main.hg.ton.umgebung(delta, z, in_hoehle, st[6] if not st.is_empty() else [], 0.11 * w * float(main.cfg.sfx) / 100.0)
+func _klang(delta: float, pp: Vector3, z: int) -> void:
+	var vol := float(main.cfg.sfx) / 100.0
+	if pad:  # leiser Klang-Teppich je Zone (kommt und geht mit der Stimmung)
+		if STIMMUNG.has(z) and z != pad_zone:
+			pad_zone = z
+			if not pads.has(z):
+				pads[z] = _pad(STIMMUNG[z][6])
+			pad.stream = pads[z]
+			pad.play()
+		var ziel := linear_to_db(maxf(0.0001, 0.11 * w * vol))
+		pad.volume_db = move_toward(pad.volume_db, ziel, delta * 12.0)
+		if pad.volume_db < -55.0 and w < 0.01 and pad.playing:
+			pad.stop()
+			pad_zone = 0
 	amb_t -= delta
-	if amb_t > 0.0 or in_hoehle or (st.is_empty() and z >= AKZENT.size()) or (not st.is_empty() and w < 0.5):
+	if amb_t > 0.0 or w < 0.5 or not STIMMUNG.has(z):
 		return
-	amb_t = randf_range(5.0, 12.0)
-	var art: String = AKZENT[z] if st.is_empty() else st[5]
+	amb_t = randf_range(2.5, 6.0)
+	var art: String = STIMMUNG[z][5]
 	var nacht: bool = main.is_night()
 	if nacht and art in ["vogel", "laub"]:
-		art = "huhu" if randf() < 0.3 else "grille"
+		art = "grille"
 	var name: String = {"wind": "z_wind", "laub": "z_laub", "frosch": "quak", "grollen": "z_grollen", "kling": "z_kling",
-		"summ": "z_summ", "tropf": "z_tropf", "vogel": "bird", "grille": "z_grille", "huhu": "huhu"}[art]
-	var p := pp + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * randf_range(9, 20) + Vector3(0, randf_range(1, 6), 0)
-	main.play_sfx(name, p, -12.0 if name != "z_wind" else -7.0, randf_range(0.85, 1.15))
+		"summ": "z_summ", "tropf": "z_tropf", "vogel": "bird", "grille": "z_grille"}[art]
+	var p := pp + Vector3(randf_range(-14, 14), randf_range(1, 6), randf_range(-14, 14))
+	main.play_sfx(name, p, -10.0 if name != "z_wind" else -6.0, randf_range(0.85, 1.15))
 
 
 ## Kristall-Hain: jeder Hieb klingt (main.hit_fx)
@@ -875,7 +887,7 @@ func _klaenge() -> void:
 	main.sfx["z_kling"] = main._wav(kl.chime(rate, [1046.5, 1568.0, 2093.0], 0.03, 1.2, 0.3), rate)
 	main.sfx["z_tropf"] = main._wav(_ton(rate, 0.35, func(t): return sin(TAU * (1500.0 - 2200.0 * t) * t) * exp(-t * 18.0) * 0.4), rate)
 	main.sfx["z_summ"] = main._wav(_ton(rate, 1.6, func(t): return (sin(TAU * 196.0 * t) + 0.5 * sin(TAU * 294.0 * t) + 0.3 * sin(TAU * 392.0 * t)) * sin(PI * t / 1.6) * 0.18), rate)
-	main.sfx["z_grille"] = main._wav(_ton(rate, 0.7, func(t): return sin(TAU * 3300.0 * t) * pow(sin(PI * minf(1.0, fmod(t, 0.12) / 0.07)), 2.0) * sin(PI * t / 0.7) * 0.14), rate)
+	main.sfx["z_grille"] = main._wav(_ton(rate, 0.7, func(t): return sin(TAU * 4200.0 * t) * (1.0 if fmod(t, 0.12) < 0.05 else 0.0) * sin(PI * t / 0.7) * 0.12), rate)
 	main.sfx["z_wind"] = main._wav(_rauschen(rate, 2.4, 0.04, 0.28), rate)
 	main.sfx["z_laub"] = main._wav(_rauschen(rate, 0.9, 0.35, 0.22), rate)
 	main.sfx["z_grollen"] = main._wav(_ton(rate, 1.8, func(t): return (sin(TAU * 42.0 * t) + 0.6 * sin(TAU * 61.0 * t + sin(t * 9.0))) * sin(PI * t / 1.8) * 0.35), rate)
