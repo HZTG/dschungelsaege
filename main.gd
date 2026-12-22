@@ -3652,7 +3652,7 @@ func _build_camp() -> void:
 	st = _station("trophaeen", camp)
 	_box(Vector3(6, 0.8, 2.2), Vector3(0, 0.4, 0), Color(0.45, 0.3, 0.2), st)
 	_box(Vector3(6, 0.25, 2.4), Vector3(0, 0.9, 0), Color(1, 0.8, 0.25), st, false)
-	_dress(st, "Trophaeen")
+	_dress(st, "Trophaeen", [], "res://models/spassviertel.glb")
 	trophy_root = Node3D.new()
 	st.add_child(trophy_root)
 	var trl := _label("TROPHÄEN", o + Vector3(0, 4.2, 0), st, 80)
@@ -8297,8 +8297,8 @@ func _update_trophies() -> void:
 		trophy_root.add_child(t)
 		# Update 88 (Adrian: "trophäen von den bössen schöner ... ne kleine Version von den bäumen, sind grade nur bälle"):
 		# Mini-Bossbaum in seinen echten Farben, mit Gesicht, auf einem Holzsockel mit Goldrand
-		_box(Vector3(0.62, 0.16, 0.62), Vector3(0, 0.08, 0), Color(0.42, 0.26, 0.13), t, false)
-		_box(Vector3(0.66, 0.04, 0.66), Vector3(0, 0.17, 0), Color(1, 0.78, 0.2), t, false)
+		_mesh(_cyl(0.27, 0.34, 0.16, 14), Vector3(0, 0.08, 0), Color(0.42, 0.26, 0.13), t)
+		_mesh(_cyl(0.33, 0.33, 0.04, 14), Vector3(0, 0.17, 0), Color(1, 0.78, 0.2), t)
 		var mini_b := Node3D.new()
 		mini_b.position = Vector3(0, 0.19, 0)
 		t.add_child(mini_b)

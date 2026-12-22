@@ -212,6 +212,7 @@ func _band() -> void:
 	anker.name = "BuehnenAnker"
 	anker.position = main.FIRE_POS
 	main.add_child(anker)
+	_bogen.call_deferred()  # main.funktionen gibt es erst nach dorf
 	ronny = Node3D.new()
 	ronny.position = RONNY
 	_schau(ronny, main.FIRE_POS)
@@ -593,7 +594,7 @@ func _spot_bauen() -> void:
 	(anker if anker else main).add_child(spot)  # zieht mit der Buehne um
 	spot.global_position = spot_pos() + Vector3(0, 0.08, 0)  # Update 109: Scheibe über dem Pflaster (oben 0.065)
 	spot_disc = MeshInstance3D.new()
-	spot_disc.mesh = main._cyl(0.75, 0.75, 0.06, 24)
+	spot_disc.mesh = main._cyl(0.75, 0.75, 0.1, 24)  # oben 0.13: über den Band-Podesten (0.12), sonst flimmert es
 	var mt := StandardMaterial3D.new()
 	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -822,6 +823,8 @@ const KURZ := {"fine": "Fine", "bongo": "Bongo", "fritz": "Fritz", "ronny": "Ron
 ## halbe Breite der Figur mit Instrument (aus den glb-Boxen) und Podest-Radius, in Metern
 const FUSS := {"fritz": [1.4, 1.1], "fine": [1.25, 1.1], "bongo": [0.62, 0.85], "ronny": [0.75, 0.95], "tiki": [0.36, 0.7], "quaki": [0.6, 0.7], "rosi": [0.36, 0.65]}
 const B_R := 5.7       # Radius des Halbkreises um das Feuer (weiter raus steht die Zunft-Tafel, weiter rein die Sitzstaemme)
+const BOGEN_X := 8.3    # Konzert-Bogen hinter der Band, man kann drunter durchlaufen
+const BUEHNE_GLB := "res://models/spassviertel.glb"  # art/spassviertel.py
 const B_LUECKE := 0.35  # Luft zwischen zwei Nachbarn
 const B_REICH := 5.5    # so nah muss man fuer [E] an einem Musiker sein
 var podeste := {}  # Mitglied -> Podest
@@ -917,13 +920,10 @@ func _buehne_tick() -> void:
 		for k in REIHE:
 			var pd := MeshInstance3D.new()
 			var pr: float = FUSS[k][1]
-			pd.mesh = main._cyl(pr, pr + 0.05, 0.03, 12)  # Update 109: flach (sonst stecken die Instrumente drin), knapp über dem Pflaster
-			pd.material_override = _holz()
+			pd.mesh = main.glb_mesh(BUEHNE_GLB, "BandPodest")  # Radius 1. Update 109: flach (sonst stecken die Instrumente drin), knapp über dem Pflaster
+			pd.scale = Vector3(pr + 0.05, 1.0, pr + 0.05)
 			main.add_child(pd)
 			podeste[k] = pd
-		var schild: Label3D = main._label("Fritz' Dschungel-Band", Vector3(B_R + 1.4, 3.6, 0), anker if anker else main, 40)
-		schild.modulate = Color(1, 0.85, 0.4)
-		schild.visibility_range_end = 35.0
 	var pl := plaetze()
 	var nr := 0
 	for k in reihe():
@@ -989,11 +989,19 @@ func _blick_musiker() -> String:
 	return best
 
 
-func _holz() -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.55, 0.36, 0.2)
-	m.roughness = 0.9
-	return m
+## Konzert-Bogen mit Riesen-Gitarre, das Schild schaut zum Feuer
+func _bogen() -> void:
+	var n := Node3D.new()
+	n.name = "KonzertBogen"
+	n.position = Vector3(BOGEN_X, 0, 0)
+	n.rotation.y = PI / 2
+	anker.add_child(n)
+	var mi := MeshInstance3D.new()
+	mi.mesh = main.glb_mesh(BUEHNE_GLB, "BandBogen")
+	n.add_child(mi)
+	var l: Label3D = main.funktionen.schild(n, "Fritz' Dschungel-Band", Vector3(0, 3.5, -0.15), 60, Color(0.3, 0.17, 0.07))
+	l.visibility_range_end = 45.0
+	main.funktionen.kollision(n, [[Vector3(0.8, 3.0, 0.8), Vector3(-3.7, 1.5, 0)], [Vector3(0.8, 3.0, 0.8), Vector3(3.7, 1.5, 0)]])
 
 
 @rpc("any_peer", "call_local", "reliable")
