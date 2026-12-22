@@ -5721,7 +5721,7 @@ func _update_goal() -> void:
 			"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld.",
 			"Tipp: Im Pausenmenü (Esc) unter \"Mein Look\" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.",
 			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
-			"Tipp: F3 zeigt alle Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht: Ich, von hinten, von vorne. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
+			"Tipp: F3 zeigt alle Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht: durch deine Augen oder von hinten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
 			"Tipp: Ab Zone 3 bewacht ein WÄCHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
 			"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten.",
 			"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
@@ -8564,8 +8564,8 @@ func _build_tick() -> void:
 	if cam == null:
 		return
 	var c := get_viewport().get_visible_rect().size / 2.0
-	var o: Vector3 = local_player.blick().origin if local_player.vorne else cam.project_ray_origin(c)
-	var d: Vector3 = -local_player.blick().basis.z if local_player.vorne else cam.project_ray_normal(c)
+	var o: Vector3 = cam.project_ray_origin(c)
+	var d: Vector3 = cam.project_ray_normal(c)
 	var pp := _flat(local_player.global_position)
 	var p := pp + _flat(d).normalized() * 8.0
 	if d.y < -0.05:
@@ -10702,7 +10702,6 @@ func _selftest() -> void:
 		fails.append_array(hallen.selbsttest())
 		fails.append_array(kreise.selbsttest())
 		fails.append_array(baustellen.selbsttest())
-		fails.append_array(komfort.selbsttest())
 		fails.append_array(trupp.selbsttest())
 		if mobile:
 			fails.append_array(await touch.selbsttest())

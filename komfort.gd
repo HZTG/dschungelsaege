@@ -107,34 +107,12 @@ func _hud_weg() -> void:
 	var lp = main.local_player
 	if lp and is_instance_valid(lp) and lp.view_pivot:
 		if main.hud2 and main.hud2.kreuz:
-			main.hud2.kreuz.visible = not lp.vorne and not lp.mob  # von vorne läge das Fadenkreuz auf dem eigenen Gesicht
+			main.hud2.kreuz.visible = not lp.mob
 		if weg or hud_versteckt:  # auch die Hände
 			lp.view_pivot.visible = lp.first_person and not weg
 			if main.haende.rig and weg:
 				main.haende.rig.visible = false
 	hud_versteckt = weg
-
-
-func selbsttest() -> Array:
-	var fails := []
-	var lp = main.local_player
-	var war: bool = lp.first_person
-	if war:
-		lp.toggle_view()
-	var folge := []
-	for i in 3:
-		lp.ansicht_weiter()
-		folge.append([lp.first_person, lp.vorne])
-	if folge != [[false, true], [true, false], [false, false]]:
-		fails.append("Ansichten: falsche Reihenfolge %s" % str(folge))
-	lp.ansicht_weiter()
-	lp.pivot.rotation = Vector3(lp.pitch, lp.yaw, 0)
-	if lp.blick().basis.z.dot(-lp.cam.global_basis.z) < 0.99:
-		fails.append("Ansicht von vorne: Kamera schaut die Figur nicht an")
-	lp.toggle_view()
-	if not war:
-		lp.toggle_view()
-	return fails
 
 
 # ---------------------------------------------------------------- Update 88: Zoom mit [C] (wie OptiFine)
