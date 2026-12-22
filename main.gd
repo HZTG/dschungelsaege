@@ -14422,7 +14422,7 @@ func show_banner(title: String, sub: String) -> void:
 		for c in toast_box.get_children():
 			c.set_meta("t", mini(int(c.get_meta("t")), Time.get_ticks_msec() - 4200))
 	var tw := create_tween()
-	tw.tween_property(pc, "position:y", 84.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(pc, "position:y", 84.0 + (tutor.platz_alt if tutor else 0.0), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(2.8)
 	tw.tween_property(pc, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(pc.queue_free)
