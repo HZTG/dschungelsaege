@@ -814,7 +814,7 @@ func _ego_griff(p: Node, u: float) -> void:
 	_ego_bauen(p)
 	ego.r.visible = false
 	ego.l.visible = true
-	ego.l.position = Vector3(-0.3, -0.5, -0.3).lerp(Vector3(-0.06, -0.17, -0.72), u)
+	ego.l.position = Vector3(-0.3, -0.5, -0.3).lerp(Vector3(-0.13, -0.22, -0.5), u)
 	ego.l.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.15, -0.3, 0.2)), true)
 
 

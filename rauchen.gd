@@ -355,7 +355,7 @@ func _stange_setzen(s: Dictionary, k: String, l: float, heiss: float, asche: flo
 	s.glut.scale = Vector3.ONE * r * (1.0 + 0.05 * heiss)
 	s.asche.position.z = spitz
 	s.asche.scale = Vector3(r, r, r * (0.7 + asche * 1.5))
-	s.gm.emission_energy_multiplier = 0.3 + 0.3 * heiss  # mehr brennt im Bild nur weiß aus
+	s.gm.emission_energy_multiplier = 0.4 + 0.2 * heiss  # mehr brennt im Bild nur weiß aus
 	s.gm.albedo_color = Color(0.75, 0.2, 0.06).lerp(Color(1, 0.62, 0.2), clampf(heiss / 5.0, 0.0, 1.0))
 
 
