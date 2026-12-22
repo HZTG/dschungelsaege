@@ -707,6 +707,10 @@ func _ready() -> void:
 		elif arg == "--selftest":
 			cfg.tut = 99
 			_selftest.call_deferred()
+		elif arg == "--tutlauf":  # Update 151: Tutorial am Handy durchspielen
+			var tl: Node = load("res://tutlauf.gd").new()
+			tl.main = self
+			add_child(tl)
 		elif arg == "--liedcheck":  # Update 149: alle Lieder der Bibliothek durch den Satz, Noten je Musiker
 			preload("res://bandspiel.gd").liedcheck()
 			get_tree().quit()
@@ -722,7 +726,12 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Zurück-Geste am Handy = Esc
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not in_game:  # im Hauptmenü: erst die offene Tafel zu, dann das Spiel
+		if startmenu and startmenu.seite != "":
+			startmenu.zeig("")
+		else:
+			get_tree().quit()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Zurück-Geste am Handy = Esc
 		for an in [true, false]:
 			var t := InputEventKey.new()
 			t.physical_keycode = KEY_ESCAPE
@@ -863,7 +872,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_overlay("")
 		elif build_mode:
 			toggle_build()
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			if not mobile:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		else:
 			open_overlay("einstellungen")
 		get_viewport().set_input_as_handled()
@@ -2121,6 +2131,9 @@ func _rebuild_zone_stuff(uz: int) -> void:
 			_label("HOLZLASTER\nHolz hier abgeben", p + Vector3(0, 6, 0), truck_holder, 70)
 
 
+const HECKE_BLOCK := 12  # Stücke zu 6 m
+
+
 func _build_wall(r: float, color: Color, parent: Node) -> void:
 	# Update 50: die Mauer folgt dem krummen Zonenrand (r = Zonen-Abstand)
 	var n := int(TAU * r / 6.0)
@@ -2163,10 +2176,7 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 				var o: Color = sm.albedo_color
 				sm.albedo_color = o.lerp(Color(color.r, color.g, color.b) * (o.v / maxf(color.v, 0.05)), 0.55)
 				hm.surface_set_material(si, sm)
-		var vm := MultiMesh.new()
-		vm.transform_format = MultiMesh.TRANSFORM_3D
-		vm.mesh = hm
-		vars.append(vm)
+		vars.append(hm)
 	if vars.is_empty():
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
@@ -2174,7 +2184,7 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mmi)
 		return
-	var lists := [[], [], []]
+	var stuecke := {}  # [Block, Variante] -> Lagen: in Blöcken, sonst zeichnet die Karte immer den ganzen Ring (6 Millionen Dreiecke, auch hinter dem Rücken)
 	for i in n:
 		var p0: Vector3 = pts[i]
 		var p1: Vector3 = pts[i + 1]
@@ -2182,14 +2192,19 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		var seg := p0.distance_to(p1) + 0.6
 		var mid := (p0 + p1) * 0.5
 		mid.y = -0.25
-		lists[i % vars.size()].append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
-	for v in vars.size():
-		vars[v].instance_count = lists[v].size()
-		for k in lists[v].size():
-			vars[v].set_instance_transform(k, lists[v][k])
+		stuecke.get_or_add([i / HECKE_BLOCK, i % vars.size()], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
+	for b in stuecke:
+		var vm := MultiMesh.new()
+		vm.transform_format = MultiMesh.TRANSFORM_3D
+		vm.mesh = vars[b[1]]
+		vm.instance_count = stuecke[b].size()
+		for k in stuecke[b].size():
+			vm.set_instance_transform(k, stuecke[b][k])
 		var vi := MultiMeshInstance3D.new()
-		vi.multimesh = vars[v]
+		vi.multimesh = vm
 		vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mobile:
+			vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
 		parent.add_child(vi)
 
 
@@ -4655,6 +4670,7 @@ func _build_ui() -> void:
 	var foot := _lbl(ov, 16, Color(0.85, 0.85, 0.78))
 	foot.text = "Schließen:  Zurück" if mobile else "Schließen:  Esc  oder  E"
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	foot.visible = not mobile  # der Zurück-Knopf steht daneben
 	overlay.visible = false
 
 	for c in [stats_panel, info_label, crosshair, prompt_label, goal_panel]:
@@ -5330,7 +5346,10 @@ func _process(delta: float) -> void:
 	if multiplayer.is_server():
 		_server_tick(delta)
 	_local_auto(delta)
-	_update_hud()
+	hud_acc += delta
+	if not mobile or hud_acc >= 0.05:  # Handy: 20-mal pro Sekunde genügt, das war ein Viertel der Skript-Zeit
+		_update_hud(hud_acc)
+		hud_acc = 0.0
 	overlay_acc += delta
 	_build_tick()
 	# Update 39 (Adrian: Klicks kamen nicht oder zu spaet an): nicht mitten im Klick neu bauen und seltener
@@ -5351,9 +5370,12 @@ func _my_id() -> int:
 	return multiplayer.get_unique_id()
 
 
-func _update_hud() -> void:
+var hud_acc := 0.0
+
+
+func _update_hud(delta: float) -> void:
 	var me := _my_id()
-	shown_money = lerpf(shown_money, money, minf(1.0, get_process_delta_time() * 9.0))  # Zaehler rollt hoch
+	shown_money = lerpf(shown_money, money, minf(1.0, delta * 9.0))  # Zaehler rollt hoch
 	if absf(shown_money - money) < 0.5 or absf(shown_money - money) > absf(money) * 3.0 + 1e6:
 		shown_money = money
 	money_label.text = fmt(shown_money)
@@ -5404,7 +5426,7 @@ func _update_hud() -> void:
 	if prompt_label.get_theme_font_size("font_size") != fgr:  # Update 129: nur bei Änderung (löst sonst jedes Bild eine Neuberechnung aus)
 		prompt_label.add_theme_font_size_override("font_size", fgr)
 	_build_bar_tick()
-	ziel_takt -= get_process_delta_time()
+	ziel_takt -= delta
 	if build_mode:
 		prompt_label.text = build_hint()
 	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
@@ -5655,7 +5677,7 @@ func _update_goal() -> void:
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
 		if mobile:  # Update 71: Handy-Tipps
-			tips = touch.TIPPS + tips.filter(func(x): return not ("F1" in x or "F3" in x or "Maus" in x or "Esc" in x or "Taste" in x or "Klick" in x or "klick" in x))
+			tips = touch.TIPPS + tips.filter(func(x): return not "kleine Karte unten rechts" in x)  # Tasten übersetzt sprache.fuer_finger()
 		# Update 84 (Adrian: unuebersichtlich): wechselnde Tipps nur kurz einmal pro Minute statt dauernd
 		tip = tips[int(Time.get_ticks_msec() / 60000) % tips.size()] if int(Time.get_ticks_msec() / 1000) % 60 < 8 else ""
 	goal_tip.text = tip
@@ -5784,7 +5806,7 @@ func _interact_prompt() -> String:
 		return ""
 	match t[0]:
 		"teich":
-			return {"": "[E] Angel auswerfen", "cast": "...", "wait": "Warte auf das rote !   (zu früh ziehen = weg)", "bite": "JETZT KLICKEN!"}.get(fish_state, "")
+			return {"": "[E] Angel auswerfen", "cast": "...", "wait": "Warte auf das rote !   (zu früh ziehen = weg)", "bite": "JETZT ZIEHEN!" if mobile else "JETZT KLICKEN!"}.get(fish_state, "")
 		"tempel":
 			return "[E] Tempel-Schatz öffnen" if temple_ready[t[1]] else "Tempel ist leer. Kommt später wieder."
 		"auktion":
@@ -7919,9 +7941,13 @@ func _do_update() -> void:
 	Engine.set_meta("menu_msg", "Update %d ist drin!" % latest)
 	if OS.has_feature("mobile"):  # die Datei ist gerade in Benutzung: boot.gd setzt sie beim nächsten Start ein
 		_store_text("user://update_pending.txt", str(latest))
+		if in_game:  # das Laden dauert am Handy Minuten: wer inzwischen spielt, wird nicht rausgeworfen
+			_upd_status("Update %d ist geladen. Beim nächsten Start ist es drin." % latest)
+			return
 		_upd_status("Update %d ist geladen. Das Spiel geht jetzt zu, öffne es einfach noch einmal." % latest)
 		await get_tree().create_timer(4.0).timeout
-		get_tree().quit()
+		if not in_game:
+			get_tree().quit()
 		return
 	var dir := ProjectSettings.globalize_path("user://")
 	DirAccess.remove_absolute(dir + "update.pck")
@@ -8553,6 +8579,10 @@ func _build_tick() -> void:
 	var p := pp + _flat(d).normalized() * 8.0
 	if d.y < -0.05:
 		p = _flat(o + d * (-o.y / d.y))
+	if local_player.mob:  # die Kamera schaut auf die Figur: gebaut wird vor ihr
+		o = interact.auge()
+		d = interact.richtung()
+		p = pp + d * 5.0
 	if p.distance_to(pp) > 16.0:
 		p = pp + (p - pp).normalized() * 16.0
 	p = Vector3(roundf(p.x * 2.0) / 2.0, 0, roundf(p.z * 2.0) / 2.0)
@@ -8653,16 +8683,18 @@ func _build_input(event: InputEvent) -> bool:
 						bd = dd
 						best = k
 				if best == "":
-					notify_local("Zeig mit dem Bau-Cursor auf ein Gebäude und drücke [G].")
+					notify_local("Schau ein Gebäude an und tipp auf [Umziehen]." if mobile else "Zeig mit dem Bau-Cursor auf ein Gebäude und drücke [G].")
 				else:
 					moving_station = best
 					build_rot = station_rot.get(best, 0.0)
-					notify_local("%s verschieben: Linksklick = hier abstellen, [R] drehen, Rechtsklick = abbrechen" % BUILDINGS[best].name)
+					notify_local(("%s umziehen: schau, wo es hin soll, dann [Abstellen]" if mobile else "%s verschieben: Linksklick = hier abstellen, [R] drehen, Rechtsklick = abbrechen") % BUILDINGS[best].name)
 			return true
 	return false
 
 
 func build_hint() -> String:
+	if mobile:  # was die Knöpfe tun, steht auf den Knöpfen
+		return "%s verschieben" % BUILDINGS[moving_station].name if moving_station != "" else "Holz im Lager: %s" % fmt(wood_store)
 	if moving_station != "":
 		return "%s verschieben   [Linksklick] abstellen   [R] drehen   [Rechtsklick] abbrechen" % BUILDINGS[moving_station].name
 	var avail := _avail_pieces()
@@ -9800,19 +9832,23 @@ func _apply_settings() -> void:
 	if not headless:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if cfg.vsync else DisplayServer.VSYNC_DISABLED)
 		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if cfg.full else DisplayServer.WINDOW_MODE_WINDOWED
-		if DisplayServer.window_get_mode() != want and not (want == DisplayServer.WINDOW_MODE_WINDOWED and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED):
+		if not OS.has_feature("mobile") and DisplayServer.window_get_mode() != want and not (want == DisplayServer.WINDOW_MODE_WINDOWED and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED):
 			DisplayServer.window_set_mode(want)
 	vis_r = clampf(float(cfg.view), 60.0, 300.0)
 	for key in chunk_vis:
 		for mmi in chunk_vis[key].inst:
 			mmi.visibility_range_end = vis_r
+	if mobile and wall_holder:
+		for h in wall_holder.get_children():
+			if h is MultiMeshInstance3D:
+				h.visibility_range_end = vis_r + 40.0
 	var q: int = clampi(int(cfg.quality), 0, 3)
 	if sun:
 		sun.shadow_enabled = q > 0
-		sun.directional_shadow_max_distance = [0.0, 40.0, 45.0, 90.0][q]
+		sun.directional_shadow_max_distance = [0.0, 25.0 if mobile else 40.0, 45.0, 90.0][q]
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
-		env_res.glow_enabled = q > 0
+		env_res.glow_enabled = q > (1 if mobile else 0)
 		env_res.ssao_enabled = q >= 2
 		env_res.volumetric_fog_enabled = q >= 2 and not mobile
 		env_res.sdfgi_enabled = false
@@ -10082,7 +10118,7 @@ func _input(event: InputEvent) -> void:
 		maus_ms = Time.get_ticks_msec()
 	if event is InputEventMouseButton and event.pressed:
 		last_click_ms = Time.get_ticks_msec()
-		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and (dorf == null or dorf.modus == "") and _lumi_im_blick():  # Update 75: auf Lumi klicken
+		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and (not mobile or event.device == touch.GERAET) and (dorf == null or dorf.modus == "") and _lumi_im_blick():  # Update 75: auf Lumi klicken
 			lumi_talk()
 			get_viewport().set_input_as_handled()
 			return
@@ -10108,7 +10144,7 @@ func _input(event: InputEvent) -> void:
 
 func _fill_settings() -> void:
 	overlay_title.text = "EINSTELLUNGEN"
-	var namen := ["Grafik", "Klang", "Maus", "Anzeige", "Komfort", "Tasten"]
+	var namen := ["Grafik", "Klang", "Steuerung" if mobile else "Maus", "Anzeige", "Komfort", "Hilfe" if mobile else "Tasten"]
 	guistil.reiter(overlay_body, namen, einst_tab, func(i: int):
 		einst_tab = i
 		rebinding = ""
@@ -10149,7 +10185,7 @@ func _fill_settings() -> void:
 			_settings_slider(g, "Größe: Fenster", "menu", 0.7, 1.5, 0.05, "x")
 			_settings_slider(g, "Größe: Anzeigen und Schrift", "hud", 0.7, 1.6, 0.05, "x")
 			_settings_slider(g, "Größe: Kompass", "kompass", 0.8, 2.0, 0.05, "x")
-			if minikarte:
+			if minikarte and not mobile:  # am Handy sind dort die Knöpfe
 				minikarte.einstellungen(g)  # Update 107
 			_settings_check(g, "FPS oben rechts anzeigen", "show_fps")
 		4:
@@ -10189,6 +10225,9 @@ func _fill_settings() -> void:
 
 
 func _selftest() -> void:
+	get_tree().create_timer(600.0).timeout.connect(func():  # ein Skript-Fehler bricht den Test ab: nicht ewig hängen
+		print("SELFTEST FAIL abgebrochen, siehe SCRIPT ERROR oben")
+		get_tree().quit(1))
 	await get_tree().create_timer(2.0).timeout
 	var fails := []
 	if welt6:
@@ -10645,6 +10684,8 @@ func _selftest() -> void:
 		var gl: String = guistil.selbsttest()
 		if gl != "":
 			fails.append(gl)
+		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
+			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
 		if sp != "":
 			fails.append("sprache " + sp)
@@ -10690,7 +10731,10 @@ func _selftest() -> void:
 			var gm107: int = minikarte.gemalt
 			for f107 in 20:
 				await get_tree().process_frame
-			if not mobile and (minikarte.karte == null or not minikarte.karte.visible or minikarte.gemalt <= gm107):
+			if mobile:  # am Handy gibt es keine Minikarte
+				if minikarte.karte != null:
+					fails.append("minikarte am Handy")
+			elif minikarte.karte == null or not minikarte.karte.visible or minikarte.gemalt <= gm107:
 				fails.append("minikarte %s %d" % [str(minikarte.an()), minikarte.gemalt])
 			open_overlay("schreinerei")
 			await get_tree().process_frame
@@ -18167,6 +18211,32 @@ func _touch_bauen() -> void:
 	ebene.add_child(touch)
 	get_tree().root.add_child(ebene)  # nach dem Spiel im Baum: bekommt jeden Finger zuerst
 	tree_exiting.connect(ebene.queue_free)
+	var uhr := Timer.new()  # dreht man das Handy um, wechselt die Kamera-Aussparung die Seite, ohne dass sich die Größe ändert
+	uhr.wait_time = 1.0
+	uhr.autostart = true
+	uhr.timeout.connect(_sicherer_rand)
+	touch.add_child(uhr)
+	_sicherer_rand()
+
+
+## Knöpfe und Anzeigen bleiben von Kamera-Loch und runden Ecken weg
+func _sicherer_rand() -> void:
+	if not OS.has_feature("mobile"):
+		return
+	var frei := DisplayServer.get_display_safe_area()
+	var ganz := Vector2(get_window().size)
+	if not frei.has_area():
+		return
+	rand_setzen(Vector2(frei.position).max(Vector2.ZERO), (ganz - Vector2(frei.end)).max(Vector2.ZERO))
+
+
+func rand_setzen(lo: Vector2, ru: Vector2) -> void:
+	var f: float = get_window().content_scale_factor
+	for c: Control in [ui_root, touch]:
+		c.offset_left = lo.x / f
+		c.offset_top = lo.y / f
+		c.offset_right = -ru.x / f
+		c.offset_bottom = -ru.y / f
 
 
 ## Steuert man gerade die Figur? Am PC ist dann der Mauszeiger gefangen, am Handy ist kein Fenster offen
@@ -18181,8 +18251,6 @@ func von_oben() -> bool:
 ## Handy: zwischen der normalen Ansicht und der von oben wechseln
 func sicht_oben(oben: bool) -> void:
 	_set_cfg("oben", oben)
-	leaf_shader.set_shader_parameter("mob_fade", oben)  # Bäume über der Figur werden durchsichtig
-	bark_shader.set_shader_parameter("mob_fade", oben)
 	if fab_dach:
 		fab_dach.visible = not oben  # sonst sieht man die Maschinen nicht
 	if local_player:
@@ -22414,6 +22482,7 @@ var perf_mats := {}         # Update 129: gleiche Materialien und Kisten-Formen 
 func perf_tune() -> void:
 	if not in_game and players_node == null:
 		return
+	var weit := 0.65 if mobile else 1.0  # kleiner Bildschirm: Kleinkram verschwindet früher
 	for c in get_children():
 		if c == players_node or c is Camera3D:
 			continue
@@ -22430,7 +22499,7 @@ func perf_tune() -> void:
 					var sk: Vector3 = mi.global_transform.basis.get_scale().abs()
 					var gr := maxf(a.size.x * sk.x, maxf(a.size.y * sk.y, a.size.z * sk.z))
 					if gr < PERF_KLEIN:
-						mi.visibility_range_end = PERF_SICHT_WINZIG if gr < PERF_WINZIG else (PERF_SICHT_MITTEL if gr < PERF_MITTEL else PERF_SICHT)
+						mi.visibility_range_end = weit * (PERF_SICHT_WINZIG if gr < PERF_WINZIG else (PERF_SICHT_MITTEL if gr < PERF_MITTEL else PERF_SICHT))
 						mi.visibility_range_end_margin = 8.0
 						if gr < PERF_MITTEL:
 							mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -22440,8 +22509,8 @@ func perf_tune() -> void:
 				li.set_meta("perf", true)
 				if not li.distance_fade_enabled:  # Deko-Lichter weit weg ausblenden (156 Lichter gleichzeitig)
 					li.distance_fade_enabled = true
-					li.distance_fade_begin = 30.0
-					li.distance_fade_length = 10.0
+					li.distance_fade_begin = 18.0 if mobile else 30.0
+					li.distance_fade_length = 6.0 if mobile else 10.0
 					li.distance_fade_shadow = 20.0
 			st.append_array(x.get_children())
 

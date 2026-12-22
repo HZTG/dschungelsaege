@@ -345,7 +345,7 @@ func prompt(t: Array) -> String:
 			var w: Array = WAREN[int(t[2])]
 			return "[E] %s (%s)" % [w[2], main.fmt(preis(float(w[3])))]
 		"spielen":
-			return "[E] Mit der Band mitspielen! Noten fallen, [Linksklick] im Takt"
+			return "[E] Mit der Band mitspielen! Noten fallen, [Spielen] im Takt" if main.mobile else "[E] Mit der Band mitspielen! Noten fallen, [Linksklick] im Takt"
 		"musiker":
 			var k := str(t[2])
 			return ("[E] %s: Pause machen" if spielt(k) else "[E] %s: wieder mitspielen") % KURZ[k]
@@ -699,7 +699,7 @@ func _lane_draw() -> void:
 		lane.draw_circle(Vector2(x, y), 15.0, c)
 		lane.draw_circle(Vector2(x - 4, y - 5), 4.0, Color(1, 1, 1, 0.5))
 	var f := lane.get_theme_default_font()
-	lane.draw_string(f, Vector2(0, h - 14.0), tr("Linksklick, wenn die Note die Linie trifft"), HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color(1, 0.92, 0.75))
+	lane.draw_string(f, Vector2(0, h - 14.0), tr("[Spielen], wenn die Note die Linie trifft" if main.mobile else "Linksklick, wenn die Note die Linie trifft"), HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color(1, 0.92, 0.75))
 	if m_fb_t > 0.0:
 		var fc := Color(1, 0.85, 0.3) if m_fb.begins_with("PERFEKT") else (Color(0.6, 1, 0.6) if m_fb == "Gut!" else Color(1, 0.5, 0.4))
 		fc.a = minf(1.0, m_fb_t * 3.0)

@@ -13,10 +13,11 @@ const MAX_MS := 900000
 const MAX_DATEI := 2000000
 const MAX_EREIGNISSE := 60000
 
-const WER := ["fritz", "bongo", "ronny", "tiki", "quaki", "rosi", "fine"]
+## static var statt const: feste Listen sind in Godot 4.4 nicht fadensicher (Absturz, wenn zwei Fäden sie gleichzeitig lesen)
+static var WER := ["fritz", "bongo", "ronny", "tiki", "quaki", "rosi", "fine"]
 enum {FRITZ, BONGO, RONNY, TIKI, QUAKI, ROSI, FINE}
 ## Tonbereich je Musiker: tiefster, höchster, Mitte. Stimmen rücken als Ganzes um Oktaven dorthin
-const LAGE := {FRITZ: [40, 79, 57], RONNY: [28, 52, 38], TIKI: [62, 93, 77], ROSI: [57, 81, 68], FINE: [55, 91, 72]}
+static var LAGE := {FRITZ: [40, 79, 57], RONNY: [28, 52, 38], TIKI: [62, 93, 77], ROSI: [57, 81, 68], FINE: [55, 91, 72]}
 const FELD := 5            # ev: ms, wer, Note, Dauer, Anschlag + Merker
 const LEAD := 256          # Melodie: fällt nie aus, Fritz übernimmt sie, wenn der Musiker Pause macht
 const ECHT := 512          # steht so in der Datei
@@ -412,7 +413,7 @@ static func _familie(p: int) -> String:
 	return "melodie"  # Flöten, Rohrblatt, Blech, Geige, Mundharmonika, Synth-Leads
 
 
-const WERT := {"stimme": 4.0, "melodie": 3.5, "tasten": 2.0, "gitarre": 1.5, "platten": 1.5, "flaeche": 1.0}
+static var WERT := {"stimme": 4.0, "melodie": 3.5, "tasten": 2.0, "gitarre": 1.5, "platten": 1.5, "flaeche": 1.0}
 
 
 ## Jede Stimme der Datei bekommt ihren Musiker
@@ -621,9 +622,9 @@ static func _trommel(n: int) -> Array:
 
 # ---------------------------------------------------------------- Akkorde
 
-const DUR := [0, 2, 4, 5, 7, 9, 11]
+static var DUR := [0, 2, 4, 5, 7, 9, 11]
 ## Einstimmige Lieder: Stufen der Tonart [Grundton, Terz, Vorliebe, Ton, der im Takt vorkommen muss (oder -1)]
-const STUFEN := [[0, 4, 0.15, -1], [2, 3, 0.0, -1], [4, 3, 0.0, -1], [5, 4, 0.15, -1], [7, 4, 0.15, -1], [9, 3, 0.05, -1], [4, 4, 0.2, 8], [2, 4, 0.0, 6]]
+static var STUFEN := [[0, 4, 0.15, -1], [2, 3, 0.0, -1], [4, 3, 0.0, -1], [5, 4, 0.15, -1], [7, 4, 0.15, -1], [9, 3, 0.05, -1], [4, 4, 0.2, 8], [2, 4, 0.0, 6]]
 
 
 ## Dur-Tonart mit den meisten passenden Tönen (Moll landet auf der Paralleltonart, das passt)

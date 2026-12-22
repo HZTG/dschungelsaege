@@ -375,9 +375,18 @@ func _wiese() -> void:
 	if headless or alle:
 		return
 	var ohne: Array = name_zu.keys().filter(func(nm): return not steht(name_zu[nm]) and main.unlocked_zone < int(BAU[name_zu[nm]][1]))
-	WorkerThreadPool.add_task(func():
-		var bild: Image = LP.maske_bild(ohne)
-		(func(): main.boden_mat.set_shader_parameter("lager", ImageTexture.create_from_image(bild))).call_deferred())
+	var plan: Dictionary = LP.PLAN.duplicate(true)
+	wiese_aufgaben.append(WorkerThreadPool.add_task(func():
+		var bild: Image = LP.maske_bild(ohne, plan)
+		(func(): main.boden_mat.set_shader_parameter("lager", ImageTexture.create_from_image(bild))).call_deferred()))
+
+
+## Nicht abgeholte Aufgaben lassen Godot beim Beenden abstürzen (die Funktion darin lebt länger als die Skript-Sprache)
+var wiese_aufgaben: Array[int] = []
+func _exit_tree() -> void:
+	for a in wiese_aufgaben:
+		WorkerThreadPool.wait_for_task_completion(a)
+	wiese_aufgaben.clear()
 
 
 ## Welche Tafeln und Baustellen stehen gerade in der Welt?
