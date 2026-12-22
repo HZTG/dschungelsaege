@@ -23,6 +23,11 @@ PAL = {
 TEILE = ("LegL", "LegR", "Torso", "ArmL", "ArmR", "Head")
 PIVOT = {"LegL": (-0.17, 0, 0.55), "LegR": (0.17, 0, 0.55), "ArmL": (-0.4, 0, 1.12), "ArmR": (0.4, 0, 1.12), "Head": (0, 0, 1.5), "Torso": (0, 0, 0)}
 H = 1.5  # Hals-Pivot, Kopfmitte
+# Dritte Fassung (Adrian 22.12.: "süßer, weniger realistisch, Mix aus alt und neu"): große runde Köpfe, Kulleraugen mit
+# Glanzpunkt, Knopfnase, rote Wangen, runder Bart, dickere Hände und Stiefel. Umrisse bleiben modelliert, keine Klötze.
+KOPF = 1.28  # Kopf (mit Hut, Bart, Brille) wächst um den Hals, look.gd/player.gd rechnen mit demselben Wert
+KOPF_AN = 1.29
+AUGE = 1.2   # Tieraugen
 
 
 def pm(name, rgb=None, **kw):
@@ -117,6 +122,24 @@ def auf(ziel, x, z, size, m, rot=0.0, tiefe=0.006, von=1.0, y0=None):
     return b
 
 
+def scheibe(ziel, x, z, w, h, m, dick=0.02, tiefe=0.006, rot=0.0):
+    """Runde flache Scheibe (Achteck-Oval) auf der Fläche von ziel: Augen, Wangen."""
+    b = auf(ziel, x, z, (w, dick, h), m, rot, tiefe)
+    mw, pts = b.matrix_world.copy(), []
+    for i in range(10):
+        a = 2 * math.pi * (i + 0.5) / 10
+        pts += [mw @ Vector((w / 2 * math.cos(a), d * dick / 2, h / 2 * math.sin(a))) for d in (-1, 1)]
+    bpy.data.objects.remove(b, do_unlink=True)
+    return huelle(pts, m)
+
+
+def auge(ziel, x, z, w, h, innen, weiss=None, pupille=None):
+    """Kullerauge: weißes Oval, große Pupille leicht nach innen, weißer Glanzpunkt oben. innen = Versatz der Pupille in x."""
+    weiss, pupille = weiss or pm("EyeWhite"), pupille or pm("Pupil")
+    return [scheibe(ziel, x, z, w, h, weiss), scheibe(ziel, x + innen, z - h * 0.04, w * 0.62, h * 0.72, pupille, 0.026, -0.002),
+            scheibe(ziel, x + innen - w * 0.12, z + h * 0.13, w * 0.24, h * 0.24, pm("EyeWhite"), 0.03, -0.008)]
+
+
 def drehe(objs, pivot, euler):
     """Dreht Teile um einen Gelenkpunkt (feste Posen)."""
     p = Vector(pivot)
@@ -174,11 +197,9 @@ def glied(pfad, r, m, n=7):
 
 def augen(ziel, cx, ex, ez, ew, eh, weiss=None, pupille=None, blick=0.1):
     """Augenpaar (Weiß + Pupille) per Strahl auf ziel, symmetrisch um cx."""
-    weiss, pupille = weiss or pm("EyeWhite"), pupille or pm("Pupil")
     o = []
     for s in (-1, 1):
-        o.append(auf(ziel, cx + ex * s, ez, (ew, 0.02, eh), weiss))
-        o.append(auf(ziel, cx + ex * s - blick * ew * s, ez - eh * 0.05, (ew * 0.5, 0.026, eh * 0.62), pupille, tiefe=-0.002))
+        o += auge(ziel, cx + ex * s, ez, ew * AUGE, eh * AUGE, -blick * ew * s, weiss, pupille)
     return o
 
 
@@ -203,6 +224,7 @@ def launen(ziel, augen_, mund, lid, mm=None, braue=None):
             else:
                 o.append(auf(ziel, cx, mz - t * 0.2, (mw * 0.3, 0.02, t * 1.3), mm, tiefe=-0.004))
         for cx, ex, ez, ew, eh in augen_:
+            ew, eh = ew * AUGE, eh * AUGE
             for s in (-1, 1):
                 x = cx + ex * s
                 if l == "muede":  # halb zu
@@ -228,6 +250,12 @@ class Figur:
         self.f = dict(schulter=0.33, brust=0.33, taille=0.27, huefte=0.26, bauch=0.0, busen=0.0, arm=1.0, bein=1.0,
                       ruecken=0.0, tief=1.0)
         self.f.update(form)
+        # weicher: schmalere Schultern, rundere Mitte, kräftigere Arme und Beine
+        self.f["schulter"] *= 0.94
+        self.f["taille"] = max(self.f["taille"] * 1.05, self.f["brust"] * 0.86)
+        self.f["bauch"] += 0.025
+        self.f["arm"] *= 1.1
+        self.f["bein"] *= 1.1
         self.t = {k: [] for k in TEILE}
         self.rumpf_obj = None
         self.kopf_obj = None
@@ -254,6 +282,9 @@ class Figur:
 
     def fertig(self, namen=None, einzeln=None):
         """namen: Teil -> Objektname (fehlende Teile wandern in "Torso"). einzeln: ein Objekt für alles."""
+        am = Matrix.Translation(Vector((0, 0, KOPF_AN)))
+        for o in self.t["Head"]:
+            o.matrix_world = am @ Matrix.Scale(KOPF, 4) @ am.inverted() @ o.matrix_world
         sk = Matrix.Scale(self.g, 4)
         for objs in self.t.values():
             for o in objs:
@@ -366,7 +397,7 @@ def arme(f, aermel, haut, art="gekrempelt", handschuh=None, nur=None, faust=True
 
 def hand(x, z, m, side, faust=True, d=1.0):
     """Fäustling: Handrücken + gekrümmter Fingerblock + Daumen (Megabonk-Hand)."""
-    w, t = 0.072 * min(d, 1.25), 0.058 * min(d, 1.25)
+    w, t = 0.084 * min(d, 1.25), 0.07 * min(d, 1.25)
     def acht(zz, ww, tt, yy=0.0):  # Achteck statt Kasten: Knöchel und Handballen abgeschrägt
         return [Vector((x + a * ww * u, yy + b * tt * v, zz)) for a in (-1, 1) for b in (-1, 1) for u, v in ((1, 0.55), (0.6, 1))]
     if faust:
@@ -403,7 +434,7 @@ def beine(f, hose, schuh=None, stulpe=None, kurz=None, pfote=False, sitzend=Fals
             o.append(loft_pfad([(pf[1][0], 0.1 * d, 0.1 * d)] + [(p, r * 0.82, rv * 0.82) for p, r, rv in pf[2:]], kurz, 8))
         if stulpe:
             o.append(loft_pfad([(Vector((x, fy, 0.25)), 0.114 * d, 0.12 * d), (Vector((x, fy, 0.18)), 0.114 * d, 0.12 * d)], stulpe, 8))
-        bw = 0.105 * min(d, 1.2)
+        bw = 0.118 * min(d, 1.2)
         pts = [Vector((x + a * bw * 0.85, fy + b * 0.1, 0.21)) for a in (-1, 1) for b in (-1, 1)]
         pts += [Vector((x + a * bw, fy + b, 0.035)) for a in (-1, 1) for b in (-0.12, 0.17)]
         pts += [Vector((x + a * bw * 0.8, fy + 0.23, 0.05)) for a in (-1, 1)] + [Vector((x + a * bw * 0.7, fy + 0.16, 0.13)) for a in (-1, 1)]
@@ -421,17 +452,17 @@ def beine(f, hose, schuh=None, stulpe=None, kurz=None, pfote=False, sitzend=Fals
 def kopf_ringe(breit=1.0, kinn=1.0, jung=0.0):
     """Schädel-Querschnitte: Kinn, Kiefer, Mund, Wangenknochen, Augen, Braue, Stirn, Scheitel."""
     b, k = breit, kinn
-    return [(H - 0.255, 0.085 * k * b, 0.07, 0.04, 0.12 * k - jung * 0.02),
-            (H - 0.21, 0.165 * k * b, 0.16, 0.1, 0.07),
-            (H - 0.12, 0.205 * b * (0.9 + 0.1 * k), 0.215, 0.165, 0.03),
-            (H - 0.02, 0.228 * b, 0.215, 0.2, 0.01),
-            (H + 0.07, 0.225 * b, 0.2, 0.215, 0.0),
-            (H + 0.125, 0.218 * b, 0.21, 0.215, 0.0),
-            (H + 0.19, 0.195 * b, 0.18, 0.205, -0.01),
-            (H + 0.235, 0.12 * b, 0.1, 0.14, -0.02)]
+    return [(H - 0.245, 0.12 * k * b, 0.12, 0.07, 0.05 - jung * 0.01),
+            (H - 0.205, 0.185 * k * b, 0.18, 0.12, 0.03),
+            (H - 0.12, 0.232 * b * (0.9 + 0.1 * k), 0.218, 0.175, 0.02),
+            (H - 0.02, 0.246 * b, 0.226, 0.212, 0.01),
+            (H + 0.07, 0.24 * b, 0.222, 0.225, 0.0),
+            (H + 0.13, 0.226 * b, 0.21, 0.22, 0.0),
+            (H + 0.19, 0.195 * b, 0.178, 0.2, -0.01),
+            (H + 0.235, 0.12 * b, 0.1, 0.135, -0.02)]
 
 
-BLICK = {"hart": (-0.3, 0.112), "freundlich": (0.15, 0.135), "stolz": (0.25, 0.142), "schlau": (-0.15, 0.125), "gerade": (0.0, 0.128)}
+BLICK = {"hart": (-0.16, 0.125), "freundlich": (0.18, 0.142), "stolz": (0.25, 0.146), "schlau": (-0.12, 0.132), "gerade": (0.05, 0.138)}
 
 
 def kopf(f, haut, haar=None, haarstil="kurz", bart=None, bart2=None, bartstil=None, brauen=None, blick="hart",
@@ -443,31 +474,27 @@ def kopf(f, haut, haar=None, haarstil="kurz", bart=None, bart2=None, bartstil=No
     h = [k, loft_pfad([(Vector((0, -0.01, H - 0.36)), 0.11, 0.1), (Vector((0, 0.0, H - 0.2)), 0.1, 0.1)], haut, 8)]  # Hals
     vy = 0.205
     n = nase
-    h.append(huelle([Vector((0, vy - 0.01, H + 0.09)), Vector((-0.018, vy - 0.005, H + 0.07)), Vector((0.018, vy - 0.005, H + 0.07)),
-                     Vector((0, vy + 0.07 * n, H - 0.02)), Vector((-0.04 * n, vy + 0.025, H - 0.045)), Vector((0.04 * n, vy + 0.025, H - 0.045)),
-                     Vector((0, vy + 0.045 * n, H - 0.055)), Vector((-0.03, vy - 0.01, H - 0.05)), Vector((0.03, vy - 0.01, H - 0.05))], haut))
+    h.append(kugel((0, vy + 0.03 + 0.012 * n, H - 0.035), 0.05 * n, haut, 1.1, 0.95, 0.9))  # Knopfnase
     if ohren:
         for s in (-1, 1):
-            ex = s * (0.215 * breit)
+            ex = s * (0.232 * breit)
             h.append(huelle([Vector((ex, -0.03, H + 0.08)), Vector((ex + s * 0.045, -0.05, H + 0.07)), Vector((ex + s * 0.05, -0.02, H + 0.03)),
                              Vector((ex + s * 0.04, -0.03, H - 0.04)), Vector((ex, 0.02, H - 0.05)), Vector((ex, 0.03, H + 0.05)),
                              Vector((ex + s * 0.02, -0.06, H - 0.01))], haut))
-    w, p = pm("EyeWhite"), pm("Pupil")
+    p = pm("Pupil")
     brauen = brauen or haar or bart or pm("HairBraun")
     rb, bz = BLICK[blick]
     for s in (-1, 1):
-        ex = 0.093 * s * breit
-        eh = 0.068 * augen * (0.8 if blick in ("hart", "schlau") else 1.0)
-        h.append(auf(k, ex, H + 0.055, (0.082 * augen, 0.02, eh), w))
-        h.append(auf(k, ex - 0.01 * s, H + 0.05, (0.04 * augen, 0.026, min(eh, 0.05)), p))
+        ex = 0.097 * s * breit
+        eh = 0.118 * augen * (0.88 if blick in ("hart", "schlau") else 1.0)
+        h += auge(k, ex, H + 0.045, 0.098 * augen, eh, -0.008 * s)
         r = rb * s if not (blick == "schlau" and s < 0) else 0.25 * s
-        h.append(auf(k, ex, H + bz, (0.13, 0.04, 0.034 if not frau else 0.022), brauen, rot=r))  # rot > 0 senkt das äußere Ende
+        h.append(auf(k, ex, H + bz, (0.115, 0.035, 0.036 if not frau else 0.022), brauen, rot=r))  # rot > 0 senkt das äußere Ende
         if frau:  # Wimpern außen oben
-            h.append(auf(k, ex + 0.046 * s, H + 0.088, (0.032, 0.026, 0.014), p, rot=-0.5 * s))
-        if wangen:
-            h.append(auf(k, 0.13 * s * breit, H - 0.045, (0.06, 0.012, 0.035), pm("LipsWange")))
+            h.append(auf(k, ex + 0.052 * s, H + 0.092, (0.036, 0.026, 0.015), p, rot=-0.5 * s))
+        h.append(scheibe(k, 0.155 * s * breit, H - 0.055, 0.075 if wangen else 0.06, 0.045 if wangen else 0.036, pm("LipsWange"), 0.012))
         if alt:  # Falten unter den Augen
-            h.append(auf(k, ex, H + 0.008, (0.06, 0.012, 0.01), pm("Falte")))
+            h.append(auf(k, ex, H - 0.022, (0.06, 0.012, 0.01), pm("Falte")))
     lm = pm("Lips") if frau else pm("Mouth")
     mz = H - 0.125
     if mund in ("laecheln", "stolz", "grinsen", "schief"):
@@ -482,8 +509,10 @@ def kopf(f, haut, haar=None, haarstil="kurz", bart=None, bart2=None, bartstil=No
         h.append(auf(k, 0, mz, (0.09, 0.02, 0.02), lm))
         for s in (-1, 1):
             h.append(auf(k, s * 0.055, mz - 0.008, (0.03, 0.02, 0.018), lm, rot=0.4 * s))
-    elif mund == "ernst":
-        h.append(auf(k, 0, mz, (0.1, 0.02, 0.02), lm))
+    elif mund == "ernst":  # kleines, zufriedenes Lächeln
+        h.append(auf(k, 0, mz, (0.05, 0.02, 0.02), lm))
+        for s in (-1, 1):
+            h.append(auf(k, s * 0.034, mz + 0.006, (0.026, 0.02, 0.018), lm, rot=-0.3 * s))
     if haar:
         h += haare(f, haar, haarstil, breit)
     if bartstil:
@@ -538,16 +567,17 @@ def baerte(f, m, m2, stil, breit=1.0):
     if stil in ("voll", "zopf"):
         # Kiefer und Wangen: vorn erst unter dem Mund, an den Seiten bis zu den Wangenknochen
         jaw = [p for p in _schaedel(breit, H - 0.26, 1.08, 1.0, H - 0.02) if p.y > -0.08 and (p.z < H - 0.15 or abs(p.x) > 0.15)]
-        tief = 0.64 if stil == "voll" else 0.5
-        pts = jaw + [Vector((a * 0.22 * breit, 0.19, H - 0.34)) for a in (-1, 1)] + [Vector((a * 0.14, 0.27, H - 0.5)) for a in (-1, 1)]
-        pts += [Vector((0, 0.29, H - tief)), Vector((-0.15, 0.12, H - 0.42)), Vector((0.15, 0.12, H - 0.42))]
+        tief = 0.5 if stil == "voll" else 0.46
+        pts = jaw + [Vector((a * 0.245 * breit, 0.15, H - 0.24)) for a in (-1, 1)] + [Vector((a * 0.2, 0.22, H - 0.34)) for a in (-1, 1)] + [Vector((a * 0.13, 0.25, H - 0.43)) for a in (-1, 1)]
+        pts += [Vector((a * 0.12, 0.29, H - 0.3)) for a in (-1, 1)] + [Vector((a * 0.05, 0.25, H - tief)) for a in (-1, 1)]
+        pts += [Vector((-0.11, 0.11, H - 0.38)), Vector((0.11, 0.11, H - 0.38))]
         o.append(huelle(pts, m))
         if stil == "voll":  # Zotten am Rand, nach außen geschwungen
-            for i, (x, z, ln) in enumerate([(-0.2, H - 0.33, 0.13), (-0.12, H - 0.48, 0.15), (0.0, H - 0.58, 0.13), (0.12, H - 0.48, 0.15), (0.2, H - 0.33, 0.13)]):
+            for i, (x, z, ln) in enumerate([(-0.19, H - 0.29, 0.07), (-0.115, H - 0.38, 0.09), (0.0, H - 0.43, 0.1), (0.115, H - 0.38, 0.09), (0.19, H - 0.29, 0.07)]):
                 tip = Vector((x * 1.3, 0.25 if abs(x) < 0.15 else 0.19, z - ln))
                 o.append(huelle([Vector((x - 0.05, 0.16, z + 0.04)), Vector((x + 0.05, 0.16, z + 0.04)), Vector((x - 0.05, 0.27, z + 0.03)),
                                  Vector((x + 0.05, 0.27, z + 0.03)), Vector((x, 0.22, z - 0.02)), tip], m2 if i % 2 else m))
-            for x, z in ((-0.09, H - 0.27), (0.09, H - 0.3), (0.0, H - 0.4)):  # helle Strähnen vorn
+            for x, z in ((-0.09, H - 0.26), (0.09, H - 0.28), (0.0, H - 0.36)):  # helle Strähnen vorn
                 o.append(huelle([Vector((x - 0.035, 0.26, z + 0.06)), Vector((x + 0.035, 0.26, z + 0.06)), Vector((x, 0.285, z + 0.04)),
                                  Vector((x + 0.01, 0.28, z - 0.12)), Vector((x - 0.02, 0.26, z + 0.0))], m2))
         else:  # Zwergen-Zopfbart
@@ -602,11 +632,15 @@ def hut(r_krempe, r_kopf, hoehe, m, band=None, z0=H + 0.17, krempe=0.03, n=12, o
 
 
 def brille(m_glas, m_rand, kopfobj, breit=1.0):
+    """Runde Brille: nur der Rand, damit die Kulleraugen dahinter zu sehen sind (m_glas = kleiner Lichtstreif)."""
     o = []
     for s in (-1, 1):
-        o.append(auf(kopfobj, 0.093 * s * breit, H + 0.055, (0.1, 0.02, 0.08), m_rand, tiefe=-0.012))
-        o.append(auf(kopfobj, 0.093 * s * breit, H + 0.055, (0.08, 0.022, 0.062), m_glas, tiefe=-0.016))
-    o.append(auf(kopfobj, 0, H + 0.065, (0.05, 0.02, 0.012), m_rand, tiefe=-0.012))
+        x, z = 0.1 * s * breit, H + 0.045
+        for i in range(10):
+            a = 2 * math.pi * i / 10
+            o.append(auf(kopfobj, x + 0.068 * math.cos(a), z + 0.078 * math.sin(a), (0.048, 0.022, 0.017), m_rand, rot=-a - math.pi / 2, tiefe=-0.022))
+        o.append(auf(kopfobj, x + 0.03, z + 0.035, (0.012, 0.01, 0.04), m_glas, rot=0.5, tiefe=-0.03))
+    o.append(auf(kopfobj, 0, H + 0.06, (0.06, 0.022, 0.016), m_rand, tiefe=-0.026))
     return o
 
 

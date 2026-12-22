@@ -997,7 +997,7 @@ func tool_cd_fuer(peer: int) -> float:
 
 ## Update 145: ab Stufe 36 (Zone 12) steigt der Preis langsamer, sonst läuft er dem Einkommen davon
 func stufe_teuer(f: float, l: int) -> float:
-	return pow(f, mini(l, 36)) * pow(1.31, maxi(0, l - 36))
+	return pow(f, mini(l, 36)) * pow(1.36, maxi(0, l - 36))
 
 
 func tool_price() -> float:
@@ -1801,7 +1801,7 @@ func zone_at(p: Vector3) -> int:
 ## (Holzwerte, Preise, Belohnungen) mit demselben Faktor kleiner, pro Zone x0.33. Das Verhältnis Preis zu Einkommen
 ## bleibt in jeder Zone genau wie vorher, nur die Zahlen bleiben klein (Werkzeug in Zone 25 ~3 Mio statt ~10^17).
 ## Geld in der Tasche wird beim Zonenwechsel nicht kleiner: das ist der kleine Schub einer neuen Zone.
-## Update 145: ab Zone 9 nur noch x0.49. Mit 0.33 war ein Stamm in Zone 25 fast nichts mehr wert (Prüf-Spieler: Zone 10
+## Update 146: ab Zone 9 nur noch x0.49. Mit 0.33 war ein Stamm in Zone 25 fast nichts mehr wert (Prüf-Spieler: Zone 10
 ## 10 K pro Minute, Zone 25 nur 90). Jetzt bleibt Holz gleich viel wert und das Einkommen wächst langsam weiter.
 const GELD_S := 0.33
 const GELD_SPAET := 0.49
@@ -2132,6 +2132,7 @@ func mix_mesh(me: Mesh) -> void:
 	for si in am.get_surface_count():
 		flaechen.append([am.surface_get_primitive_type(si), am.surface_get_arrays(si), am.surface_get_material(si), am.surface_get_name(si)])
 	am.clear_surfaces()
+	am.shadow_mesh = null  # das importierte Schatten-Netz ist gepackt und passt nicht mehr: gab große schwarze Löcher (nur Forward+)
 	for f in flaechen:
 		var arr: Array = f[1]
 		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]

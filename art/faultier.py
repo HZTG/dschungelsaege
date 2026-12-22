@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
 reset()
 from figur_kit import *
-from mathutils import Vector
+from mathutils import Matrix, Vector
 random.seed(11)
 D = os.path.dirname(__file__)
 FUR = mat("SlothFur", (0.56, 0.45, 0.33)); FURD = mat("SlothFurDark", (0.4, 0.31, 0.22)); FURL = mat("SlothFurLight", (0.7, 0.6, 0.45))
@@ -33,6 +33,13 @@ def zotteln(c, rx, ry, rz, n, m, z0=-0.6):
         p = (c[0] + math.cos(a) * math.cos(b) * rx, c[1] + math.sin(a) * math.cos(b) * ry, c[2] + math.sin(b) * rz)
         out.append(keil((0.09, 0.06, 0.12), p, m, (0.2, 0.3), rot=(0.25 * math.sin(a), -0.25 * math.cos(a), a)))
     return out
+
+
+def kopf_gross(h):
+    """Großer Kopf wie bei allen Figuren, um den Hals vergrößert."""
+    v = Vector((0, 0, 1.2))
+    for o in h:
+        o.matrix_world = Matrix.Translation(v) @ Matrix.Scale(1.15, 4) @ Matrix.Translation(-v) @ o.matrix_world
 
 
 def stamm():
@@ -68,13 +75,13 @@ def kopf_faultier(fur, furd, face, lid, frau=False):
     h = [k, m, sn, kugel((0, 0.32, 1.36), 0.045, NOSE, 1.3, 0.7, 0.8), auf(sn, 0, 1.275, (0.11, 0.02, 0.024), LIPS if frau else MOUTH)]
     h += [auf(sn, 0.065 * s, 1.29, (0.05, 0.02, 0.022), LIPS if frau else MOUTH, rot=-0.6 * s) for s in (-1, 1)]
     for s in (-1, 1):
-        h += [auf(m, 0.12 * s, 1.45, (0.2, 0.02, 0.085), EYE, rot=0.38 * s),
-              auf(m, 0.11 * s, 1.465, (0.07, 0.024, 0.065), WHITE, tiefe=-0.004),
-              auf(m, 0.105 * s, 1.46, (0.038, 0.03, 0.04), BLACK, tiefe=-0.008),
-              auf(m, 0.11 * s, 1.49, (0.08, 0.034, 0.03), lid, tiefe=-0.012),  # müdes Lid
+        fleck = scheibe(m, 0.12 * s, 1.445, 0.215, 0.14, EYE, 0.02, rot=0.4 * s)
+        h += [fleck, *auge(fleck, 0.108 * s, 1.455, 0.105, 0.11, -0.008 * s, WHITE, BLACK),
+              auf(fleck, 0.108 * s, 1.502, (0.115, 0.034, 0.03), lid, tiefe=-0.014, rot=0.12 * s),  # verschlafenes Lid
+              scheibe(sn, 0.13 * s, 1.325, 0.055, 0.036, pm("LipsWange"), 0.014),
               kugel((0.27 * s, -0.01, 1.46), 0.06, furd, 0.5, 0.8, 0.9)]
         if frau:  # Wimpern außen
-            h.append(auf(m, 0.165 * s, 1.49, (0.035, 0.036, 0.014), BLACK, rot=-0.5 * s, tiefe=-0.014))
+            h.append(auf(m, 0.165 * s, 1.49, (0.035, 0.036, 0.014), BLACK, rot=-0.5 * s, tiefe=-0.02))
     h += zotteln((0, -0.02, 1.45), 0.26, 0.22, 0.22, 9, fur, z0=-0.1)
     return h, k
 
@@ -124,6 +131,7 @@ parts["FritzKoerper"] = join(k + g, "FritzKoerper", origin=(0, 0, 0))
 h, kf = kopf_faultier(FUR, FURD, FACE, FURL)
 h += hut(0.48, 0.27, 0.2, STRAW, band=RIB, z0=1.69, n=14)
 h += [kugel((0.22, 0.16, 1.77), 0.055, FLOWR), kugel((0.22, 0.2, 1.77), 0.025, FLOWER)]
+kopf_gross(h)
 parts["FritzKopf"] = join(h, "FritzKopf", origin=(0, 0, 1.2))
 # Schlagarm rechts mit langen Krallen über dem Schallloch
 a = [glied([(0.32, 0.03, 1.12), (0.44, 0.2, 0.98), (0.26, 0.42, 0.88)], [0.085, 0.075, 0.065], FUR)] + hand_krallen((0.22, 0.45, 0.86), FURL, (0, 0.1, -0.06))
@@ -145,6 +153,7 @@ for i in range(5):  # Blüte am rechten Ohr
     w = i * math.tau / 5
     h.append(kugel((0.24 + 0.045 * math.cos(w), 0.05, 1.6 + 0.045 * math.sin(w)), 0.035, FLOWR, 1, 0.5, 1))
 h += [kugel((0.24, 0.07, 1.6), 0.025, FLOWER), loft_z([(1.57, 0.26, 0.235, 0.24, 0.0), (1.61, 0.25, 0.225, 0.235, -0.01)], KLEID, 12)]  # Haarband
+kopf_gross(h)
 parts["FineKopf"] = join(h, "FineKopf", origin=(0, 0, 1.2))
 # Arme mit Schlegel: Kopf des Schlegels ruht in Ruhe genau auf Plattenhöhe vor ihr (Marimba in dorf.gd)
 for s, nm in ((-1, "FineArmL"), (1, "FineArmR")):
