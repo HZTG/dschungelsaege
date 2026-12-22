@@ -889,14 +889,15 @@ func _spiele_test() -> Array:
 			lp.yaw = atan2(-hin.x, -hin.z)
 		zu.call(Vector3(h.SLOT_X[1], 0, h.SLOT_Z - 1.2))
 		await warte.call(0.5)
-		if not await _tippe("halle3") or h.lvl[1] != 2:
-			f.append("touch halle: Einsatz groß geht nicht (Ziel %s)" % str(m.interact.ziel))
+		var au := int(m.interact.ziel[2]) if m.interact.ziel.size() > 2 else 1
+		if not await _tippe("halle3") or h.lvl[au] != 2:
+			f.append("touch halle: Einsatz groß geht nicht (Ziel %s, steht %s)" % [str(m.interact.ziel), str(h.hall.to_local(lp.global_position))])
 		f.append_array(_frei_test("automat"))
-		if not await _tippe("halle0") or not h.busy.has(1):
+		if not await _tippe("halle0") or not h.busy.has(au):
 			f.append("touch halle: Hebel geht nicht")
 		h.busy.clear()
 		h.spins.clear()
-		h.setze_einsatz(1, 0)
+		h.setze_einsatz(au, 0)
 		zu.call(h.HUT_POS + Vector3(0, 0, -1.4))
 		await warte.call(0.5)
 		h.hut_sperre = 0
@@ -960,6 +961,7 @@ func _spiele_test() -> Array:
 		f.append("touch angel: Ziehen geht nicht")
 		m.fish_stop("")
 	# Kapi: aufsteigen über Mehr, absteigen über den eigenen Knopf
+	m.prog.kapi = 1
 	lp.riding = true
 	if not await _tippe("absteigen") or lp.riding:
 		f.append("touch: Absteigen geht nicht")
@@ -1017,7 +1019,7 @@ func _spiele_test() -> Array:
 		_tipp(3, p, true)
 		await warte.call(0.6)
 		if not s.griffe.has(5) or s.griffe[5].ph != "schwung":
-			f.append("touch affe: Schleudern geht nicht")
+			f.append("touch affe: Schleudern geht nicht (%s, %s, drückt %s)" % [str(s.griffe.get(5)), lage(), Input.is_action_pressed("chop")])
 		_tipp(3, p, false)
 		await warte.call(0.2)
 		if s.haelt(1):
