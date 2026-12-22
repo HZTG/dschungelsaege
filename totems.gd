@@ -405,8 +405,7 @@ func totem_fx(i: int, art: String) -> void:
 			if art.begins_with("opfer_"):
 				var it: String = art.substr(6)
 				var mi := MeshInstance3D.new()
-				mi.mesh = main.item_mesh
-				mi.material_override = main.item_mats.get(it)
+				main.item_modell(mi, it, 0.6)
 				main.add_child(mi)
 				var von: Vector3 = n.global_transform * Vector3(0, 1.4, -2.6)
 				var bis: Vector3 = n.global_transform * Vector3(0, 0.75, -1.15)

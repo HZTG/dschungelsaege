@@ -36,7 +36,7 @@ func bauen() -> void:
 	kipp.position = Vector3(0, 1.24, 0)
 	kipp.rotation.x = 1.2
 	dinge.pult.add_child(kipp)
-	pult_lbl = w.schild("", Vector3.ZERO, kipp, 14)
+	pult_lbl = w.schild("", Vector3(0, 0, -0.06), kipp, 14)
 	w.modell("Kartentisch", dinge.karte, Vector3.ZERO, AABB(Vector3(-1.35, 0, -1.35), Vector3(2.7, 1.05, 2.7)))
 	w.schild("WELTKARTE", Vector3(0, 0.96, -1.37), dinge.karte, 22)
 	for i in 6:

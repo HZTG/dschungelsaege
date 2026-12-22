@@ -150,8 +150,8 @@ func bauen() -> void:
 		cs.position = b[1]
 		body.add_child(cs)
 	_schild("HOLZHOF", Vector3(0, 2.82, -3.34), 40, Color(0.3, 0.16, 0.06))
-	_schild("VERKAUFEN", HEBEL + Vector3(-0.45, 0.42, -0.25), 14, Color(0.25, 0.55, 0.25)).outline_size = 6
-	_schild("EINLAGERN", HEBEL + Vector3(0.45, 0.42, -0.25), 14, Color(0.22, 0.4, 0.7)).outline_size = 6
+	_schild("VERKAUFEN", HEBEL + Vector3(-0.45, 0.42, -0.25), 24, Color(0.25, 0.55, 0.25)).outline_size = 6
+	_schild("EINLAGERN", HEBEL + Vector3(0.45, 0.42, -0.25), 24, Color(0.22, 0.4, 0.7)).outline_size = 6
 	tafel = _schild("", Vector3(-2.7, 1.78, -1.42), 20, Color(0.25, 0.14, 0.05))
 	tafel.width = 420
 	tafel.autowrap_mode = TextServer.AUTOWRAP_OFF

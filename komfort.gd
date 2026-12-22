@@ -128,7 +128,7 @@ func _hilfe() -> void:
 		hilfe.anchor_top = 1.0
 		hilfe.anchor_bottom = 1.0
 		hilfe.offset_left = 12
-		hilfe.offset_top = -290
+		hilfe.offset_top = -385  # über den Symbolen unten links
 		hilfe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hilfe_lbl = Label.new()
 		hilfe_lbl.add_theme_font_size_override("font_size", 14)
@@ -161,6 +161,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			if main.local_player and main.local_player.first_person:
+				main.hotbar.rad(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+				return
 			var z: float = float(cfg("zoom", 5.0)) + (-0.5 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.5)
 			main.cfg["zoom"] = clampf(z, ZOOM_MIN, ZOOM_MAX)
 

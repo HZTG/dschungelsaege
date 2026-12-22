@@ -26,7 +26,9 @@ var lager_noetig := 0
 var std_naechste := 3600.0
 var geld_alt := 0.0
 var verkauf_std := 0.0
+var lager_dran := false
 var sonst_std := 0.0
+var spruenge := {}  # Betrag (gerundet) -> wie oft: zeigt, welche Quelle das meiste bringt
 var zone_alt := 1
 var helfer_alt := 0.0
 var waechter_id := -1
@@ -84,6 +86,8 @@ func _buchen() -> void:
 	var d: float = main.money - geld_alt
 	if d > 0.0:
 		sonst_std += d
+		var kl := snappedf(d, pow(10.0, floorf(log(d) / log(10.0))) * 0.5)
+		spruenge[kl] = spruenge.get(kl, 0) + 1
 	geld_alt = main.money
 
 
@@ -185,7 +189,8 @@ func _verkaufen() -> void:
 			best = main._flat(p)
 	warte = bd / _tempo() + 4.0
 	_spieler().global_position = best + Vector3(0, 1, 0)
-	if lager_noetig > 0:  # für den Stations-Ausbau: diese Ladung ins Holzlager
+	lager_dran = not lager_dran
+	if lager_noetig > 0 and lager_dran:  # für den Stations-Ausbau: jede zweite Ladung ins Holzlager, den Rest verkauft er
 		main.wood_store += int(main.carry.get(1, 0))
 		lager_noetig -= int(main.carry.get(1, 0))
 		main._set_carry_list(1, [])
@@ -340,6 +345,10 @@ func _bericht() -> void:
 	_helfer_jobs()
 	schlaege_liste.clear()
 	verkauf_std = 0.0
+	var top := spruenge.keys()
+	top.sort_custom(func(a, b): return a * spruenge[a] > b * spruenge[b])
+	print("SIMBOT SONST h=%.0f %s" % [uhr / 3600.0, ", ".join(top.slice(0, 6).map(func(x): return "%dx %s" % [spruenge[x], main.fmt(x)]))])
+	spruenge = {}
 	sonst_std = 0.0
 
 

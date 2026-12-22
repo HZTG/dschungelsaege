@@ -188,35 +188,44 @@ func karten_start() -> void:
 		return
 	var peers: Array = [1] + Array(multiplayer.get_peers())
 	for pid in peers:
+		main._give(pid, "glueck", 1)
+		karten_auslegen(pid)
+
+
+## Host: drei Karten hinlegen. Weggedrückte liegen beim nächsten Mal genauso wieder da.
+func karten_auslegen(pid: int) -> void:
+	if not pending.has(pid):
 		var keys: Array = KARTEN.keys()
 		keys.shuffle()
 		pending[pid] = keys.slice(0, 3)
-		karten_zeigen.rpc_id(pid)
+	karten_zeigen.rpc_id(pid)
 
 
 @rpc("authority", "call_local", "reliable")
 func karten_zeigen() -> void:
-	if headless:
-		return
 	karten = ["?", "?", "?"]
 	gezogen = -1
 	war_offen = false
-	if main.overlay_kind != "":
+	if not headless and main.overlay_kind != "" and main.overlay_kind != "karten":
 		main.notify_local("Glückskarten warten auf dich, sobald du das Fenster schließt!")
 
 
-## Karten oeffnen, sobald kein anderes Fenster offen ist. Wer sie ungezogen schliesst, bekommt eine zufaellige.
+## Karten öffnen, sobald kein anderes Fenster offen ist. Wer sie wegdrückt, hat sie im Rucksack.
 func _process(_d: float) -> void:
 	if headless or main == null or not main.in_game or not offen():
 		return
 	if main.overlay_kind == "karten":
 		war_offen = true
 	elif war_offen and not "…" in karten:
-		karten[0] = "…"
-		req_karte.rpc_id(1, randi() % 3)
-		main.notify_local("Lumi hat für dich eine Glückskarte gezogen!")
+		weglegen()
+		main.notify_local("Die Glückskarte liegt im Rucksack [Tab]. Zieh sie, wann du magst!")
 	elif main.overlay_kind == "" and not war_offen:
 		main.open_overlay("karten")
+
+
+func weglegen() -> void:
+	karten = []
+	war_offen = false
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -224,8 +233,11 @@ func req_karte(i: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
-	if not pending.has(s) or i < 0 or i > 2:
+	var da: int = int(main.inv.get(s, {}).get("glueck", 0))
+	if not pending.has(s) or da <= 0 or i < 0 or i > 2:
 		return
+	main.inv[s]["glueck"] = da - 1
+	main._send_inv(s)
 	var opts: Array = pending[s]
 	pending.erase(s)
 	var c: Dictionary = KARTEN[opts[i]]
@@ -265,6 +277,9 @@ func fill() -> void:
 		return
 	if gezogen >= 0:
 		g.leiste(body, "Glückwunsch! Das lag auf dem Tisch")
+	else:
+		var n: int = int(main.my_inv.get("glueck", 0))
+		g.leiste(body, "Keine Zeit? Schließen, die Karte wartet im Rucksack%s" % (" (%d Stück)" % n if n > 1 else ""))
 	var r := HBoxContainer.new()
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.add_theme_constant_override("separation", 24)

@@ -760,3 +760,28 @@ func _kette(body: Node, buf: Dictionary) -> void:
 		z.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var neben := _label(body, "Nebenbei: %d Späne, %d Pellets (heizen den Ofen)" % [int(buf.get("spaene", 0)), int(buf.get("pellet", 0))], 17, Color(1, 0.9, 0.7))
 	neben.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+## Kleine Felder und Tasten-Kappen für die Symbole am Bildrand (hud2._leiste_draw), einmal gebaut
+var _leiste := {}
+
+func leiste_sb(hell: bool) -> StyleBoxFlat:
+	if not _leiste.has(hell):
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color(0.3, 0.19, 0.1, 0.88)
+		s.border_color = GOLD if hell else Color(0.14, 0.08, 0.04, 0.95)
+		s.set_border_width_all(3)
+		s.set_corner_radius_all(12)
+		_leiste[hell] = s
+	return _leiste[hell]
+
+
+func taste_sb() -> StyleBoxFlat:
+	if not _leiste.has("taste"):
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color(0.96, 0.93, 0.86)
+		s.border_color = Color(0.55, 0.42, 0.24)
+		s.border_width_bottom = 3
+		s.set_corner_radius_all(5)
+		_leiste["taste"] = s
+	return _leiste["taste"]

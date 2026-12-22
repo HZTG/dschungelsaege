@@ -38,7 +38,7 @@ const SCHRITTE := [
 	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln"],
 	[2, "Mit [K] setzt du Juwelen in deine Axt.", "", "juwel", "folgen"],
 	[2, "Stark! Werd noch etwas reicher, dann kommen die Helfer.", "", "pause", "hacken"],
-	[3, "Am Lagerfeuer sitzen Bewerber auf der Bank. [E] stellt einen ein.", "bank", "nah", "zeigen"],
+	[3, "Am Lagerfeuer warten Bewerber an der Bank. [E] stellt einen ein.", "bank", "nah", "zeigen"],
 	[3, "Trag ihn zum Sägebock. Wo du ihn absetzt, arbeitet er.", "werkplatz", "nah", "tragen"],
 	[3, "Helfer sind ein kleiner Bonus. Bis später!", "", "pause", "hacken"],
 	[4, "Mit [B] baust du Fließbänder. Probier es aus!", "", "bauen", "folgen"],
@@ -67,6 +67,7 @@ const BUCH := [
 	 ["Essen", "Früchte isst du mit [1] bis [5]. Brot von Bäckerin Berta gibt mehr Schaden."],
 	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. [F1] überspringt das Tutorial."]],
 	[["Rucksack [Tab]", "Alles steckt in Fächern. Maus drüber zeigt, was es ist. Linksklick benutzt, Rechtsklick verkauft."],
+	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
 	 ["Holzlager", "[E] hebt Stämme auf. Daneben steht das Rohstoff-Regal: [E] räumt Harz, Erze und Juwelen fürs Team ein."],
 	 ["Schubkarre", "Am Karren-Stand beim Holzlager. [E] schieben, Stämme hüpfen rein, an der Mühle auskippen. Nicht zu schnell drehen!"],
 	 ["Holzhof", "Hinter der Mühle kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
@@ -797,7 +798,7 @@ func _lehr_tick(delta: float) -> void:
 			blick = wb
 			pose = "werk"
 		"pult":
-			stand = pult.global_transform * Vector3(1.25, 0, -0.5)
+			stand = pult.global_transform * Vector3(-1.25, 0, -0.5)
 			var ab: float = main._flat(p).distance_to(main._flat(stand))
 			blick = p if ab < 7.0 else pult.global_position
 			if ab < 7.0 and not l_gewunken:  # winkt einmal, wenn man kommt

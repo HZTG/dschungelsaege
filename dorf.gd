@@ -16,7 +16,7 @@ const FINE := Vector3(9.8, 0, 267.4)
 const FINE_ZONE := 4
 const BROT_POS := Vector3(LP.PLAN.Brot[0], 0, LP.PLAN.Brot[1])
 const POST_POS := Vector3(LP.PLAN.Post[0], 0, LP.PLAN.Post[1])
-const LAMPEN := [Vector3(-13.9, 0, 264.9), Vector3(-8.5, 0, 257.9), Vector3(7.4, 0, 257.2), Vector3(13.9, 0, 264.9), Vector3(3.6, 0, 284.4)]  # am Rand vom Platz
+var LAMPEN: Array = preload("res://campwege.gd").platz_laternen()  # dieselben Laternen wie am Platz, keine eigenen daneben
 const FINE_ARM := 0.77  # waagrechter Abstand Schulter -> Schlegelkopf (art/faultier.py)
 const MARKT := [Vector3(-11, 0, 6), Vector3(11, 0, 6), Vector3(0, 0, -13)]  # relativ zum Festplatz
 const WAREN := [["tee", "WareTee", "Nachtmarkt-Tee: +8 % Schaden, 5 Min", 3.0], ["staub", "WareStaub", "Sternstaub: 1 Tempel-Juwel", 40.0], ["kiste", "WareKiste", "Wunder-Kiste: Überraschung!", 10.0]]
@@ -279,10 +279,6 @@ func _dorf() -> void:
 	opa.add_child(ol)
 	opa.set_meta("licht", ol)
 	for p in LAMPEN:
-		var ln := MeshInstance3D.new()
-		ln.mesh = main.glb_mesh("res://models/werkstatt.glb", "GLaterne")
-		ln.position = p
-		main.add_child(ln)
 		var l := OmniLight3D.new()
 		l.position = p + Vector3(0, 1.4, 0)
 		l.light_color = Color(1, 0.72, 0.38)

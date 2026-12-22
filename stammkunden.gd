@@ -325,7 +325,7 @@ func _karte() -> void:
 	var st := stufe(id)
 	var s := "[b]%s[/b]  ·  Stammkunde, Freundschaft %d/5\n" % [KUNDEN[id].name, st]
 	s += "Will: [b]%s[/b]   %d / %d gebracht\n" % [_holz(int(d.get("zone", 1))), int(d.get("got", 0)), int(d.get("n", 1))]
-	s += "Zahlt den doppelten Holzpreis. Jedes fertige Kapitel: +0,5 %% Geld fürs Team.\n"
+	s += "Zahlt den doppelten Holzpreis. Jedes fertige Kapitel: +0,5 % Geld fürs Team.\n"
 	s += "[color=#6b4a1e]Geschichte: Kapitel %d von 5[/color]" % mini(st + 1, 5) if st < 5 else "[color=#6b4a1e]Geschichte fertig erzählt. Kommt jetzt einfach so vorbei.[/color]"
 	main.stationen.fremd = [n.global_position + Vector3(0.9, 1.6, 0), main.icon_tex("helfer0"), s]
 
