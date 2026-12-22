@@ -66,7 +66,7 @@ func _candidates(pp: Vector3) -> Array:
 			var n: String = String(hw[i].n) if i < hw.size() and hw[i] is Dictionary and hw[i].has("n") else main.helfer_name(i * 5 + int(w.kind))
 			out.append({"node": w.node, "kind": "helfer", "name": n, "h": 3.2})
 	for m in main.monkeys:
-		if is_instance_valid(m.node) and m.node.visible and m.node.global_position.distance_to(pp) < RANGE and not bool(m.get("hold", false)):
+		if is_instance_valid(m.node) and m.node.visible and m.node.global_position.distance_to(pp) < RANGE and not bool(m.get("hold", false)) and not main.schleichen.griffe.has(m.node.get_meta("monkey_index")):
 			out.append({"node": m.node, "kind": "affe", "name": "Affe", "h": 2.4})
 	if main.sloth and is_instance_valid(main.sloth) and main.sloth.global_position.distance_to(pp) < RANGE:
 		out.append({"node": main.sloth, "kind": "fritz", "name": "Fritz", "h": 3.0})
@@ -123,7 +123,7 @@ func _line(kind: String, pl: Node3D) -> String:
 
 func _start(pl: Node3D) -> void:
 	var cs := _candidates(pl.global_position)
-	if cs.is_empty():
+	if cs.is_empty() or pl.schleicht:  # wer schleicht, wird nicht angesprochen
 		next_t = 12.0  # niemand da, bald nochmal schauen
 		return
 	cur = cs[randi() % cs.size()]

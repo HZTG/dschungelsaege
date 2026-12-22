@@ -425,6 +425,8 @@ var minikarte: Node  # Update 107: minikarte.gd (kleine Karte unten rechts)
 var laster: Node  # Update 106: laster.gd (Holzlaster zum Selberfahren)
 var rangtafel: Node  # Update 106: rangtafel.gd (Ranglisten-Tafel + Pokal-Regal im Camp)
 var wurf: Node  # wurf.gd (Stämme werfen mit [Q])
+var rauchen: Node  # rauchen.gd (Zug für Zug rauchen)
+var schleichen: Node  # schleichen.gd ([Strg] schleichen, Affen beklauen, am Schwanz ziehen, werfen)
 var kreativ: Node  # kreativ.gd (versteckter Test-Modus: Strg+Umschalt+K)
 var hotbar: Node  # hotbar.gd (Leiste unten: Axt, Waffe, Sachen)
 var haende: Node  # Update 106: haende.gd (Ego-Hände: Essen, Kaufen, Bauen, Tragen)
@@ -737,6 +739,7 @@ func _setup_input() -> void:
 	_add_keys("mount", [KEY_H])
 	_add_keys("haken", [KEY_G])
 	_add_keys("stamm", [KEY_Q])  # Stamm werfen (wurf.gd)
+	_add_keys("schleichen", [KEY_CTRL])  # halten (schleichen.gd); kreativ.gd nutzt Strg nur beim Fliegen
 	_add_keys("ab_wirbel", [KEY_Z])  # liegt auf deutschen Tastaturen auf [Y]
 	_add_keys("ab_abprall", [KEY_R])
 	_add_keys("ab_sog", [KEY_F])
@@ -1383,6 +1386,14 @@ func _build_world() -> void:
 	tbaum.name = "TalentBaum"
 	tbaum.main = self
 	add_child(tbaum)
+	rauchen = preload("res://rauchen.gd").new()
+	rauchen.name = "Rauchen"
+	rauchen.main = self
+	add_child(rauchen)
+	schleichen = preload("res://schleichen.gd").new()
+	schleichen.name = "Schleichen"
+	schleichen.main = self
+	add_child(schleichen)
 	kreativ = preload("res://kreativ.gd").new()
 	kreativ.name = "Kreativ"
 	kreativ.main = self
@@ -5770,6 +5781,8 @@ func _interact_prompt() -> String:
 			return holzhof.prompt(t)
 		"affen":
 			return affen.prompt(t)
+		"affe_e":
+			return schleichen.prompt(t)
 		"koehl":
 			return koehlerei.prompt(t)
 		"hw4":
@@ -5925,6 +5938,8 @@ func _interact() -> void:
 			holzhof.use(t)
 		"affen":
 			affen.use(t)
+		"affe_e":
+			schleichen.use(t)
 		"koehl":
 			koehlerei.use(t)
 		"hw4":
@@ -7389,6 +7404,8 @@ func _monkey_step(i: int, dt: float) -> void:
 	if shot_freeze and (i < 3 or i == 7):  # Screenshot: Affen bleiben stehen, animieren aber weiter
 		return
 	var m: Dictionary = monkeys[i]
+	if m.state == "griff":  # jemand hat ihn am Schwanz (schleichen.gd)
+		return
 	m.cd = maxf(0.0, m.cd - dt)
 	m.timer -= dt
 	var speed := 3.0
@@ -7416,7 +7433,7 @@ func _monkey_step(i: int, dt: float) -> void:
 				var best := 0
 				var best_d := 16.0
 				for pl in players_node.get_children():
-					if int(carry.get(pl.peer_id, 0)) <= 0 or _srv_buff(pl.peer_id, "monkey") or (totems and totems.abwehr(pl.global_position)):  # C7: Abwehr-Totem
+					if int(carry.get(pl.peer_id, 0)) <= 0 or _srv_buff(pl.peer_id, "monkey") or not schleichen.sieht(m, pl) or (totems and totems.abwehr(pl.global_position)):  # C7: Abwehr-Totem
 						continue
 					var d: float = _flat(pl.global_position).distance_to(m.pos)
 					if d < best_d and zone_at(pl.global_position) == m.zone:
@@ -7510,7 +7527,7 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 	var sender := _sender()
 	var p := _player(sender)
 	var m: Dictionary = monkeys[i]
-	if p == null or m.state == "ko":
+	if p == null or m.state in ["ko", "griff"]:
 		return
 	var reach: float = 6.0 if weapon < 0 else WEAPONS[weapon].range + 3.0
 	var cd: float = 0.3 if weapon < 0 else WEAPONS[weapon].cd * 0.7
@@ -9853,7 +9870,7 @@ func _invite_row(parent: Node) -> void:
 
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
-	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
+	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["juwelen", "Juwelen umstecken"], ["holztafel", "Holztafel"]]
 var rebinding := ""
@@ -9882,7 +9899,7 @@ func _bind_text(action: String) -> String:
 func _apply_bindings() -> void:
 	if cfg.keys.get("ab_wirbel", "") == "k:%d" % KEY_Q:  # früher Standard, [Q] wirft jetzt Stämme
 		cfg.keys.erase("ab_wirbel")
-	for neu in [["stamm", KEY_Q], ["ab_wirbel", KEY_Z], ["holztafel", KEY_Y]]:  # die Taste hat der Spieler schon anders belegt: seine Wahl gilt
+	for neu in [["stamm", KEY_Q], ["ab_wirbel", KEY_Z], ["holztafel", KEY_Y], ["schleichen", KEY_CTRL]]:  # die Taste hat der Spieler schon anders belegt: seine Wahl gilt
 		if not cfg.keys.has(neu[0]) and "k:%d" % neu[1] in cfg.keys.values():
 			InputMap.action_erase_events(neu[0])
 	for action in cfg.keys:
@@ -10909,6 +10926,8 @@ func _selftest() -> void:
 		if not h6.is_empty():
 			fails.append("helfer106 %s" % str(h6))
 		fails.append_array(hotbar.selbsttest())
+		fails.append_array(rauchen.selbsttest())
+		fails.append_array(schleichen.selbsttest())
 		fails.append_array(kreativ.selbsttest())
 		var htafel: Array = await holztafel.selbsttest()
 		if not htafel.is_empty():
@@ -11729,6 +11748,10 @@ func _shot() -> void:
 		ausbau.posen()
 	if "--u110" in args and local_player and affen and kurs:  # Update 110: Kontrollbilder Affen-Stand, Lärm-Topf, Spritze, Köder, Treffer, Kurs-Tafel
 		affen.posen()
+	if "--u149rauch" in args and local_player:  # Kontrollbilder Rauchen
+		rauchen.posen()
+	if "--u149affe" in args and local_player:  # Kontrollbilder Schleichen und Affen ärgern
+		schleichen.posen()
 	if "--u121" in args and local_player and haus and forst:  # Update 121: Kontrollbilder Haus, Möbel, Forst, Holz-Güte
 		haus.posen()
 		forst.posen()
@@ -15057,6 +15080,8 @@ func _animate_monkey(m: Dictionary, delta: float) -> void:
 	if m.has("hat_node"):
 		m.hat_node.visible = m.hat
 		m.zzz.visible = m.state == "sleep"
+	if schleichen.anim(m, delta):
+		return
 	if affen and affen.anim(m, delta):  # Update 110: Ohren zu, nass schütteln, Bananen mampfen, Treffer-Reaktionen
 		return
 	if m.state == "sleep":  # Update 40: zusammengerollt schlafen, Zzz steigt auf
@@ -17252,119 +17277,7 @@ func _firework_dud(p: Node3D, pos: Vector3) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func smoke_fx(peer: int, item: String) -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	var p := _player(peer)
-	if p == null:
-		return
-	var ego: bool = p.first_person and p.view_pivot != null
-	var prop := Node3D.new()
-	if ego:
-		p.view_pivot.add_child(prop)
-		prop.position = Vector3(-0.05, 0.06, -0.12)
-		prop.scale = Vector3.ONE * 0.6
-	else:
-		p.model.add_child(prop)
-		prop.position = Vector3(0.08, 1.66, -0.3)
-	var len: float = {"zigarette": 0.16, "joint": 0.2, "zigarre": 0.24}[item]
-	var thick: float = {"zigarette": 0.014, "joint": 0.02, "zigarre": 0.03}[item]
-	var body := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = thick * (1.4 if item == "joint" else 1.0)
-	cm.bottom_radius = thick
-	cm.height = len
-	cm.radial_segments = 8
-	body.mesh = cm
-	body.material_override = _mat(Color(0.97, 0.96, 0.92) if item != "zigarre" else Color(0.42, 0.26, 0.13))
-	body.rotation.x = PI / 2
-	body.position.z = -len * 0.5
-	prop.add_child(body)
-	var tipm := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = thick * 1.3
-	sm.height = thick * 2.6
-	tipm.mesh = sm
-	var em := StandardMaterial3D.new()
-	em.albedo_color = Color(1, 0.4, 0.1)
-	em.emission_enabled = true
-	em.emission = Color(1, 0.35, 0.05)
-	em.emission_energy_multiplier = 3.0
-	tipm.material_override = em
-	tipm.position.z = -len
-	prop.add_child(tipm)
-	if item == "zigarette":  # Filter
-		var fm := MeshInstance3D.new()
-		var fc := CylinderMesh.new()
-		fc.top_radius = thick * 1.02
-		fc.bottom_radius = thick * 1.02
-		fc.height = len * 0.3
-		fm.mesh = fc
-		fm.material_override = _mat(Color(0.95, 0.62, 0.28))
-		fm.rotation.x = PI / 2
-		fm.position.z = -len * 0.15
-		prop.add_child(fm)
-	var smoke := CPUParticles3D.new()
-	smoke.amount = 26 if item != "zigarre" else 40
-	smoke.lifetime = 2.6
-	smoke.local_coords = false
-	smoke.direction = Vector3.UP
-	smoke.spread = 25.0
-	smoke.gravity = Vector3(0.15, 0.5, 0)
-	smoke.initial_velocity_min = 0.05
-	smoke.initial_velocity_max = 0.25
-	smoke.scale_amount_min = 0.6
-	smoke.scale_amount_max = 1.2
-	var curve := Curve.new()
-	curve.add_point(Vector2(0, 0.2))
-	curve.add_point(Vector2(1, 1.0))
-	smoke.scale_amount_curve = curve
-	var grad := Gradient.new()
-	var base := Color(0.85, 0.75, 1.0) if item == "joint" else Color(0.85, 0.85, 0.85)
-	grad.set_color(0, Color(base, 0.55))
-	grad.set_color(1, Color(base, 0.0))
-	smoke.color_ramp = grad
-	var q := QuadMesh.new()
-	q.size = Vector2(0.18, 0.18)
-	var qm := StandardMaterial3D.new()
-	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	qm.vertex_color_use_as_albedo = true
-	qm.albedo_texture = _puff_tex()
-	q.material = qm
-	smoke.mesh = q
-	smoke.position.z = -len
-	prop.add_child(smoke)
-	play_sfx("pop", p.global_position, -8.0, 0.6)
-	var tw := create_tween()
-	for k in 5:  # alle paar Sekunden ein dicker Zug: Glut leuchtet auf
-		tw.tween_interval(3.2)
-		tw.tween_property(em, "emission_energy_multiplier", 9.0, 0.25)
-		tw.tween_property(em, "emission_energy_multiplier", 3.0, 0.6)
-	tw.tween_interval(1.0)
-	tw.tween_callback(func():
-		smoke.emitting = false
-		body.visible = false
-		tipm.visible = false)
-	tw.tween_interval(3.0)
-	tw.tween_callback(prop.queue_free)
-
-
-var _puff_cache: Texture2D
-func _puff_tex() -> Texture2D:
-	if _puff_cache == null:
-		var g := Gradient.new()
-		g.set_color(0, Color(1, 1, 1, 1))
-		g.set_color(1, Color(1, 1, 1, 0))
-		var gt := GradientTexture2D.new()
-		gt.gradient = g
-		gt.fill = GradientTexture2D.FILL_RADIAL
-		gt.fill_from = Vector2(0.5, 0.5)
-		gt.fill_to = Vector2(1.0, 0.5)
-		gt.width = 32
-		gt.height = 32
-		_puff_cache = gt
-	return _puff_cache
+	rauchen.anzuenden(peer, item)
 
 
 ## Lokal: Bildschirm-Effekte und Sprueche, solange ein Rauch-Boost laeuft
@@ -22869,4 +22782,4 @@ func _perf_schluessel(m: StandardMaterial3D) -> String:
 func _blick_module() -> Array:
 	return [beute, tutor, laster, berufe, hmarkt, holz2, stationen, regal, holzhof, affen, koehlerei, campleben, schmiede2,
 		welt6, industrie, totems, spiel, haus, forst, funktionen, draussen, bauwerk, meinbaum, werkbank2, tbaum, dorf,
-		schrank, sbau, kunden, welt3, wz2, begegnung, waechter, feste, minen2, werkstatt, geschichten, tiere, finale]
+		schrank, sbau, kunden, welt3, wz2, schleichen, begegnung, waechter, feste, minen2, werkstatt, geschichten, tiere, finale]
