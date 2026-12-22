@@ -375,8 +375,9 @@ func _wiese() -> void:
 	if headless or alle:
 		return
 	var ohne: Array = name_zu.keys().filter(func(nm): return not steht(name_zu[nm]) and main.unlocked_zone < int(BAU[name_zu[nm]][1]))
+	var plan: Dictionary = LP.PLAN.duplicate(true)
 	wiese_aufgaben.append(WorkerThreadPool.add_task(func():
-		var bild: Image = LP.maske_bild(ohne)
+		var bild: Image = LP.maske_bild(ohne, plan)
 		(func(): main.boden_mat.set_shader_parameter("lager", ImageTexture.create_from_image(bild))).call_deferred()))
 
 
