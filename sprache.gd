@@ -182,7 +182,7 @@ const KNOPF := [
 	["\\[U\\]", "[Umziehen]", "\\[U\\]", "[Move]"],
 	["Halte? \\[Strg\\]", "Drück [Schleichen]", "Hold \\[Ctrl\\]", "Press [Sneak]"],
 	["\\[Strg\\]", "[Schleichen]", "\\[Ctrl\\]", "[Sneak]"],
-	["\\[R\\]", "[Drehen]", "\\[R\\]", "[Turn]"],
+	["\\[R\\]", "[Umdrehen]", "\\[R\\]", "[Turn]"],
 	["\\[Tab\\]", "[Mehr > Rucksack]", "\\[Tab\\]", "[More > Backpack]"],
 	["\\[V\\]", "[Mehr > Ansicht]", "\\[V\\]", "[More > View]"],
 	["\\[P\\]", "[Mehr > Kamera]", "\\[P\\]", "[More > Camera]"],
