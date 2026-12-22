@@ -73,10 +73,10 @@ out = [join(r, "Tafel")]
 
 # linke Hand am linken Rand: Ärmel, Handrücken hinter dem Brett, Daumen liegt vorn auf dem Rahmen
 X = W / 2
-h = [box((0.5, 0.6, 1.25), (X + 0.02, -0.25, -2.3), SKIN, 0.16),
-     box((1.05, 0.34, 0.36), (X - 0.12, 0.42, -1.86), SKIN, 0.13, rot=(0, -0.42, 0)),
-     box((0.4, 0.32, 0.33), (X - 0.62, 0.42, -1.64), SKIN, 0.12, rot=(0, -0.2, 0)),
-     box((0.17, 0.05, 0.19), (X - 0.7, 0.585, -1.61), SKIN2, 0.03, rot=(0, -0.2, 0)),
+h = [box((0.62, 0.6, 1.15), (X + 0.08, -0.25, -2.3), SKIN, 0.16),
+     box((1.05, 0.34, 0.36), (X - 0.12, 0.42, -1.86), SKIN, 0.13, rot=(0, 0.42, 0)),
+     box((0.4, 0.32, 0.33), (X - 0.62, 0.42, -1.64), SKIN, 0.12, rot=(0, 0.3, 0)),
+     box((0.17, 0.05, 0.19), (X - 0.7, 0.585, -1.61), SKIN2, 0.03, rot=(0, 0.3, 0)),
      box((0.72, 0.75, 0.62), (X + 0.02, -0.2, -3.0), SH, 0.12, rot=(0, 0.12, 0)),
      box((0.8, 0.83, 0.26), (X + 0.0, -0.2, -2.68), SH2, 0.08, rot=(0, 0.12, 0)),
      box((0.76, 0.85, 1.1), (X + 0.06, -0.3, -3.72), SH, 0.12, rot=(0, 0.1, 0)),
@@ -134,13 +134,13 @@ if "--ohnebild" not in sys.argv:
     c = [box((1.7, 0.6, 1.1), (0, 0, 0), RAHM, 0.08), box((1.74, 0.64, 0.4), (0, 0, -0.1), LED, 0.05), box((0.6, 0.5, 0.25), (0, 0, 0.64), RAHD, 0.05),
          cyl(0.46, 0.35, (0, 0.4, -0.02), MES, 14, rot=(math.pi / 2, 0, 0), bevel=0.03), cyl(0.36, 0.42, (0, 0.42, -0.02), GL, 14, rot=(math.pi / 2, 0, 0)),
          cyl(0.1, 0.44, (0.12, 0.43, 0.12), GLH, 8, rot=(math.pi / 2, 0, 0)), cyl(0.12, 0.16, (-0.6, 0, 0.62), mat("Rot", (0.85, 0.2, 0.15)), 8), box((0.26, 0.1, 0.2), (0.6, 0.3, 0.36), GLH, 0.03)]
-    render_icon(os.path.join(I, "ht_foto.png"), [join(c, "Kamera")], 256, (-0.6, 1.6, 0.6))
+    render_icon(os.path.join(I, "ht_foto.png"), [join(c, "Kamera")], 512, (-0.6, 1.6, 0.6))
     # Preise: Stamm-Scheibe mit Preisschild und Münzen
     p = stamm(0, 0, 0, 1.5, 0.42)
     def muenze(x, y, z): return [cyl(0.26, 0.09, (x, y, z), MES, 12, bevel=0.015), cyl(0.18, 0.1, (x, y, z), mat("MuenzeHell", (1.0, 0.87, 0.45)), 12)]
     for x, y, n in ((-0.75, 0.72, 4), (-0.15, 0.85, 2), (0.42, 0.75, 6)):
         for i in range(n): p += muenze(x + 0.02 * (i % 2), y, -0.38 + i * 0.095)
-    render_icon(os.path.join(I, "ht_preise.png"), [join(p, "Preis")], 256, (-0.8, 1.5, 0.85))
+    render_icon(os.path.join(I, "ht_preise.png"), [join(p, "Preis")], 512, (-0.8, 1.5, 0.85))
     # Heimweg: Lagerfeuer mit Sitzstamm-Ring
     FE = mat("FeuerRot", (0.95, 0.35, 0.08), emit=(0.9, 0.2, 0.02)); FG = mat("FeuerGelb", (1.0, 0.8, 0.2), emit=(1.0, 0.6, 0.1)); ST = mat("Stein", (0.55, 0.55, 0.58))
     f = []
@@ -151,7 +151,7 @@ if "--ohnebild" not in sys.argv:
         a = i * math.tau / 5
         f.append(cyl(0.11, 1.0, (math.cos(a) * 0.26, math.sin(a) * 0.26, 0.38), RINDE, 7, rot=(-math.sin(a) * -0.6, -math.cos(a) * 0.6, 0)))
     f += [cyl(0.36, 0.95, (0, 0, 0.75), FE, 7, r2=0.02), cyl(0.22, 0.5, (0.2, 0.2, 0.6), FE, 6, r2=0.02), cyl(0.22, 0.62, (-0.12, 0.26, 0.6), FG, 6, r2=0.02), cyl(0.2, 0.45, (-0.25, 0.05, 0.6), FE, 6, r2=0.02)]
-    render_icon(os.path.join(I, "ht_heim.png"), [join(f, "Feuer")], 256, (-0.6, 1.6, 0.8))
+    render_icon(os.path.join(I, "ht_heim.png"), [join(f, "Feuer")], 512, (-0.6, 1.6, 0.8))
     # Karte: aufgerolltes Pergament von vorn
     PAP = mat("PapierKarte", (0.95, 0.86, 0.62)); GRN = mat("KarteGruen", (0.45, 0.66, 0.32)); BLA = mat("KarteBlau", (0.36, 0.64, 0.82)); ROT = mat("KarteRot", (0.85, 0.16, 0.12))
     q = [box((1.9, 0.05, 1.4), (0, 0, 0), PAP, 0.02), cyl(0.13, 1.44, (1.0, 0.03, 0), PAP, 8), cyl(0.13, 1.44, (-1.0, 0.03, 0), PAP, 8),
@@ -159,5 +159,13 @@ if "--ohnebild" not in sys.argv:
          prism([(0.8, -0.1), (0.35, -0.2), (-0.1, 0.15), (-0.8, 0.25), (-0.8, 0.1), (-0.12, 0.0), (0.3, -0.38), (0.8, -0.28)], 0.03, (0, 0.04, 0), BLA, 0, 'XZ'),
          box((0.34, 0.04, 0.09), (-0.45, 0.06, 0.42), ROT, rot=(0, 0.78, 0)), box((0.34, 0.04, 0.09), (-0.45, 0.06, 0.42), ROT, rot=(0, -0.78, 0))]
     for i in range(5): q.append(box((0.1, 0.03, 0.05), (0.6 - i * 0.2, 0.06, -0.45 + i * 0.17), RAHD, rot=(0, 0.7, 0)))
-    render_icon(os.path.join(I, "ht_karte.png"), [join(q, "Karte")], 256, (-0.45, 1.6, 0.35))
+    render_icon(os.path.join(I, "ht_karte.png"), [join(q, "Karte")], 512, (-0.45, 1.6, 0.35))
+    # Rand weg, damit die Bilder auf den Kacheln groß sind (python3 mit Pillow; ohne Pillow bleibt der Rand)
+    import subprocess
+    subprocess.run(["python3", "-c", """import sys
+from PIL import Image
+for f in sys.argv[1:]:
+    b = Image.open(f).convert('RGBA'); b = b.crop(b.getbbox()); n = max(b.size) + 8
+    q = Image.new('RGBA', (n, n)); q.paste(b, ((n - b.width) // 2, (n - b.height) // 2)); q.resize((256, 256), Image.LANCZOS).save(f)
+"""] + [os.path.join(I, "ht_%s.png" % x) for x in ("kurier", "lehrer", "foto", "preise", "heim", "karte")], check=False)
 print("OK holztafel")
