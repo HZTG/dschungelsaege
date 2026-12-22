@@ -199,7 +199,7 @@ func boe_wind() -> float:
 # ---------------------------------------------------------------- Streamen
 
 func _wald(p: Vector3) -> bool:
-	return main.zone_at(p) > 0 and not (main.draussen and main.draussen.spaet.frei_halten(p, 2.5)) and not main._meadow(p) and not main._on_trail(p, 3.0) and main._flat(p).distance_to(main._flat(main.FIRE_POS)) > 40.0
+	return main.zone_at(p) > 0 and not main.im_meer(p) and p.x < main.CAVE_X - 200.0 and not (main.draussen and main.draussen.spaet.frei_halten(p, 2.5)) and not main._meadow(p) and not main._on_trail(p, 3.0) and main._flat(p).distance_to(main._flat(main.FIRE_POS)) > 40.0
 
 
 func _laub_at(key: Vector2i) -> Vector3:
@@ -215,7 +215,7 @@ func _matsch_at(key: Vector2i) -> Vector3:
 	if h % 4 != 0:
 		return Vector3.INF
 	var p := Vector3((key.x + 0.2 + 0.6 * float(h % 61) / 61.0) * MATSCH_CELL, 0, (key.y + 0.2 + 0.6 * float(h % 53) / 53.0) * MATSCH_CELL)
-	if main.zone_at(p) < 2 or main._flat(p).distance_to(main._flat(main.FIRE_POS)) < 50.0 or (main.draussen and main.draussen.spaet.frei_halten(p, 2.8)):
+	if main.zone_at(p) < 2 or main.im_meer(p) or p.x > main.CAVE_X - 200.0 or main._flat(p).distance_to(main._flat(main.FIRE_POS)) < 50.0 or (main.draussen and main.draussen.spaet.frei_halten(p, 2.8)):
 		return Vector3.INF
 	return p
 
