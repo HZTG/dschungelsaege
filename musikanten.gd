@@ -57,6 +57,7 @@ const HUT_POS := Vector3(0.72, 0, -0.95)
 
 var da := {}                    # z -> {n, f, teile, ton, takt, pause, nick, bogen, l, r}
 var acc := 0.0
+var frei_z := {}               # Zone -> Platz: hier sind die Büsche schon weg
 var such_acc := 0.0
 var alle: Array = []            # Mesh-Liste für eine Such-Runde
 var hoer_z := 0
@@ -85,7 +86,7 @@ func pos(z: int) -> Vector3:
 
 func frei_halten(p: Vector3) -> bool:
 	for k in orte():
-		if pos(int(k)).distance_squared_to(p) < 7.0:
+		if pos(int(k)).distance_squared_to(p) < 12.0:  # auch große Büsche ragen nicht hinein
 			return true
 	return false
 
@@ -155,6 +156,9 @@ func _host_platz() -> void:
 func _bauen(z: int) -> void:
 	var L: Array = LEUTE[z]
 	var o: Array = orte()[str(z)]
+	if frei_z.get(z) != pos(z):  # Büsche, die schon standen, bevor der Platz bekannt war (Mitspieler, alter Spielstand)
+		frei_z[z] = pos(z)
+		fk.pflanzen_neu(pos(z))
 	var n := Node3D.new()
 	n.name = "Musikant%d" % z
 	n.position = Vector3(float(o[0]), 0, float(o[1]))
