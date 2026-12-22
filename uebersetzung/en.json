@@ -6192,5 +6192,14 @@
 "Das Camp wächst": "The camp grows",
 "Neue Ansichten [V] und [F1]": "New views [V] and [F1]",
 "Am Anfang steht fast nur das Lagerfeuer. An jeder Bautafel lässt du mit [E] ein Gebäude bauen. Hämmer mit [E] mit, dann ist es schneller fertig. In jeder neuen Zone kommen Bauplätze dazu.": "At the start there is hardly more than a campfire. Press [E] at a building sign to have a building made. Hammer along with [E] and it is done sooner. Every new zone adds building plots.",
-"[V] wechselt die Ansicht: durch deine Augen, von hinten, von vorne. [F1] blendet alle Anzeigen aus und wieder ein.": "[V] switches the view: through your eyes, from behind, from the front. [F1] hides everything on the screen and shows it again."
+"[V] wechselt die Ansicht: durch deine Augen, von hinten, von vorne. [F1] blendet alle Anzeigen aus und wieder ein.": "[V] switches the view: through your eyes, from behind, from the front. [F1] hides everything on the screen and shows it again.",
+"Markieren / Helfer rufen": "Mark / call helpers",
+"Die Helfer gehen zurück an die Arbeit.": "The helpers go back to work.",
+"Ins Nebeltal trauen sich die Helfer nicht.": "The helpers don't dare enter the Misty Valley.",
+"Stell am Lagerfeuer Helfer ein, dann kommen sie zu markierten Bäumen.": "Hire helpers at the campfire and they will come to marked trees.",
+"Deine Helfer sind müde oder unterwegs. Versuch es gleich noch mal.": "Your helpers are tired or away. Try again in a moment.",
+"1 Helfer kommt und hackt mit!": "1 helper is coming to chop along!",
+"%d Helfer kommen und hacken mit!": "%d helpers are coming to chop along!",
+"Helfer rufen [Mausrad-Klick]": "Call helpers [Mouse wheel click]",
+"Klick mit dem Mausrad auf einen Baum oder einen Wächter. Um den Stamm liegt dann ein rot-weißes Band, und deine freien Helfer hacken mit. Noch ein Klick schickt sie zurück.": "Click a tree or a guardian with the mouse wheel. A red and white ribbon appears around the trunk and your free helpers chop along. Another click sends them back."
 }

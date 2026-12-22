@@ -445,6 +445,7 @@ var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
+var trupp: Node           # trupp.gd
 var baustellen: Node      # baustellen.gd
 var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
@@ -1390,6 +1391,10 @@ func _build_world() -> void:
 	kreativ.name = "Kreativ"
 	kreativ.main = self
 	add_child(kreativ)
+	trupp = preload("res://trupp.gd").new()  # Update 149: Helfer kommen zu markierten Bäumen
+	trupp.name = "Trupp"
+	trupp.main = self
+	add_child(trupp)
 	holztafel = preload("res://holztafel.gd").new()
 	holztafel.name = "Holztafel"
 	holztafel.main = self
@@ -2970,6 +2975,17 @@ func req_chop_special(id: int, crit: bool) -> void:
 	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * waechter.lauf_mult(sender, crit) * waechter.schild_mult(s.type)
 	if handwerk:
 		dmg *= handwerk.riese_mult(id, str(s.type), sender, now)  # Update 113: Riesenbäume allein langsam, zu zweit 3x
+	_damage_special(sender, id, dmg)
+
+
+## Host: Schaden an Wächter, Boss, Goldbaum ... (Axt, Fähigkeiten, Helfer aus trupp.gd). Fällt er, gibt es hier die Belohnung.
+func _damage_special(sender: int, id: int, dmg: float) -> void:
+	var p := _player(sender)
+	if p == null or not specials.has(id) or specials[id].hp <= 0.0:
+		return
+	var s: Dictionary = specials[id]
+	var now := Time.get_ticks_msec()
+	s.last = now
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "mega":
 		finale.on_mega_hit(sender)  # Update 61
@@ -9868,7 +9884,7 @@ func _invite_row(parent: Node) -> void:
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
-	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Pingen"], ["photo", "Foto"],
+	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["juwelen", "Juwelen umstecken"], ["holztafel", "Holztafel"]]
 var rebinding := ""
 var einst_tab := 0        # offener Reiter in den Einstellungen
@@ -10504,6 +10520,7 @@ func _selftest() -> void:
 		fails.append_array(kreise.selbsttest())
 		fails.append_array(baustellen.selbsttest())
 		fails.append_array(komfort.selbsttest())
+		fails.append_array(trupp.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			fails.append_array(upgf.selbsttest())
 			for ort in upgf.ORTE:
@@ -15712,6 +15729,8 @@ func _workers_tick(delta: float) -> void:
 		var w: Dictionary = workers[k]
 		var hw: Dictionary = prog.hw[k]
 		w.kind = kinds[k]
+		if trupp.tick(k, w, hw, delta):  # Update 149: hackt an einem markierten Baum mit
+			continue
 		if holztafel.helfer_tick(k, w, hw, delta):  # von der Holztafel gerufen
 			continue
 		if int(w.state) == 8:  # wird getragen

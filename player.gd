@@ -569,6 +569,10 @@ func _ping() -> void:
 		elif c.has_meta("monkey_index"):
 			text = "Affe!"
 	main.req_ping.rpc(hit.position, text)
+	if is_instance_valid(c) and c.has_meta("special_id"):
+		main.trupp.req_markieren.rpc_id(1, true, int(c.get_meta("special_id")))
+	elif is_instance_valid(c) and c.has_meta("tree_index"):
+		main.trupp.req_markieren.rpc_id(1, false, int(c.get_meta("tree_index")))
 
 
 func _unhandled_input(event: InputEvent) -> void:
