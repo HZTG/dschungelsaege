@@ -2777,7 +2777,7 @@ var pflanz_todo := []
 ## Pro Bild nur etwa 3 Millisekunden Wald bauen: vorher kamen bis zu 7 auf einmal, das ruckelte beim Laufen
 func _block_bauen() -> void:
 	var ende := Time.get_ticks_usec() + 3000
-	while Time.get_ticks_usec() < ende:
+	while Time.get_ticks_usec() < ende and not pflanz_baut:
 		if not block_todo.is_empty():
 			var k: Vector2i = block_todo.pop_front()[1]
 			if not chunk_vis.has(k):
@@ -2787,7 +2787,8 @@ func _block_bauen() -> void:
 				return
 			var k: Vector2i = pflanz_todo.pop_front()[1]
 			if not plant_vis.has(k):
-				_plant_chunk(k)
+				_plant_langsam(k)
+				return
 		else:
 			return
 
@@ -4070,7 +4071,24 @@ func _build_plants() -> void:
 
 
 func _plant_chunk(key: Vector2i) -> void:
-	plant_vis[key] = unterholz.block(key)
+	plant_vis[key] = await unterholz.block(key)
+
+
+var pflanz_baut := false
+var pflanz_stand := 0      # zählt funktionen.pflanzen_neu: was gerade wächst, ist dann veraltet
+
+
+## Ein Pflanzen-Block über mehrere Bilder verteilt (am Stück bis 40 ms)
+func _plant_langsam(key: Vector2i) -> void:
+	pflanz_baut = true
+	var stand := pflanz_stand
+	var neu: Array = await unterholz.block(key, 3000)
+	pflanz_baut = false
+	if stand != pflanz_stand or plant_vis.has(key):
+		for mi in neu:
+			mi.queue_free()
+		return
+	plant_vis[key] = neu
 
 
 func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
@@ -5337,7 +5355,13 @@ func _process(delta: float) -> void:
 	day_time = fmod(day_time + delta / DAY_SECONDS, 1.0)
 	if in_game:
 		_workers_visual(get_process_delta_time())
-	_update_daylight()
+	licht_dt += delta
+	if licht_dt >= (0.25 if mobile else 0.1) or event_flash > 0.0 or absf(day_time - licht_tag) > 0.001:  # jede Änderung lässt den Himmel neu rechnen: nicht in jedem Bild
+		_update_daylight()
+		licht_dt = 0.0
+	_feuer_flackern()
+	if in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():  # nicht bei Tests und Kontrollbildern
+		_auto_quali(delta, get_window().has_focus())
 	_parrot_visuals(delta)
 	_fish_tick(delta)
 	_geheim_tick(delta)
@@ -5731,9 +5755,23 @@ func has_buff(b: String) -> bool:
 	return Time.get_ticks_msec() < int(my_buffs.get(b, 0))
 
 
+var licht_dt := 0.0        # Zeit seit dem letzten Licht-Schritt (auch welt2.licht und zonen.licht)
+var licht_tag := -1.0      # Tageszeit dabei
+var licht_hell := 0.0
+
+
+func _feuer_flackern() -> void:
+	var flicker := 1.0 + sin(Time.get_ticks_msec() * 0.013) * 0.08 + sin(Time.get_ticks_msec() * 0.031) * 0.05
+	for l in fire_lights:
+		if is_instance_valid(l):
+			l.light_energy = lerpf(4.0, 1.0, licht_hell) * flicker
+
+
 func _update_daylight() -> void:
+	licht_tag = day_time
 	var sun_h := -cos(day_time * TAU)
 	var day := clampf(sun_h * 2.0 + 0.5, 0.0, 1.0)
+	licht_hell = day
 	sun.rotation = Vector3(-lerpf(0.25, 1.2, absf(sun_h)), 0.6 + day_time * TAU, 0)
 	sun.light_energy = lerpf(0.55, 1.1, day)  # Update 136: Mondlicht, nachts sieht man Wege und Häuser
 	sun.light_color = Color(0.6, 0.7, 1.0).lerp(Color(1, 0.9, 0.74), day)  # Update 130 Grafik-Mix: warme Sonne
@@ -5757,10 +5795,6 @@ func _update_daylight() -> void:
 	Rauch.licht(day)
 	campschmuck.licht(day)
 	_event_visuals()
-	var flicker := 1.0 + sin(Time.get_ticks_msec() * 0.013) * 0.08 + sin(Time.get_ticks_msec() * 0.031) * 0.05
-	for l in fire_lights:
-		if is_instance_valid(l):
-			l.light_energy = lerpf(4.0, 1.0, day) * flicker
 	if is_night() != was_night:
 		was_night = is_night()
 		for l in get_tree().get_nodes_in_group("night_lights"):
@@ -9702,7 +9736,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -9734,6 +9768,40 @@ func _load_settings() -> void:
 	guistil.setze_look(int(cfg.look))
 	_apply_settings()
 	_apply_bindings()
+
+
+var aq_t := -30.0          # nach dem Einsteigen erst einmal fertig laden lassen
+var aq_n := 0
+
+
+## Läuft das Spiel 10 s lang zu langsam, geht die Grafik eine Stufe runter. Wer selbst eine Stufe wählt, behält sie (cfg.auto_q).
+func _auto_quali(delta: float, aktiv: bool) -> void:
+	if not cfg.auto_q or int(cfg.quality) <= 0:
+		return
+	aq_t += delta
+	if aq_t < 0.0:
+		return
+	if not aktiv:  # im Hintergrund bremst das System selbst
+		aq_t = 0.0
+		aq_n = 0
+		return
+	aq_n += 1
+	if aq_t < 10.0:
+		return
+	var fps := aq_n / aq_t
+	var soll := 40.0 if mobile else 45.0
+	if int(cfg.fps) > 0:
+		soll = minf(soll, int(cfg.fps) * 0.8)
+	aq_t = 0.0
+	aq_n = 0
+	if fps >= soll:
+		return
+	aq_t = -5.0
+	_set_cfg("quality", int(cfg.quality) - 1)
+	if not cfg.auto_q_gesagt:
+		cfg.auto_q_gesagt = true
+		_save_settings()
+		notify_local("Das Spiel lief zu langsam. Die Grafik ist jetzt einfacher. Ändern kannst du das in den Einstellungen.")
 
 
 func _save_settings() -> void:
@@ -9769,7 +9837,7 @@ func _apply_settings() -> void:
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
 		env_res.glow_enabled = q > (1 if mobile else 0)
-		env_res.ssao_enabled = q >= 2
+		env_res.ssao_enabled = q >= 2 and not mobile
 		env_res.volumetric_fog_enabled = q >= 2 and not mobile
 		env_res.sdfgi_enabled = false
 	var vp := get_viewport()
@@ -10077,7 +10145,9 @@ func _fill_settings() -> void:
 			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
 				_set_cfg("sprache", i)
 				SPRACHE.setzen(i))
-			_settings_option(g, "Grafik-Qualität", QUALITY_NAMES, int(cfg.quality), func(i: int): _set_cfg("quality", i))
+			_settings_option(g, "Grafik-Qualität", QUALITY_NAMES, int(cfg.quality), func(i: int):
+				cfg.auto_q = false  # wer selbst wählt, behält seine Wahl
+				_set_cfg("quality", i))
 			_settings_slider(g, "Sichtweite (Bäume)", "view", 60, 300, 10, " m")
 			_settings_slider(g, "Sichtfeld", "fov", 60, 100, 1, " Grad")
 			_settings_option(g, "Pixel-Look", PIXEL_NAMES, int(cfg.pixel), func(i: int): _set_cfg("pixel", i))
@@ -10587,6 +10657,24 @@ func _selftest() -> void:
 		var gl: String = guistil.selbsttest()
 		if gl != "":
 			fails.append(gl)
+		var alt_cfg := cfg.duplicate()  # zu langsam: eine Stufe runter; schnell genug oder selbst gewählt: bleibt
+		cfg.merge({"quality": 2, "auto_q": true, "fps": 60}, true)
+		var stufen := []
+		for schritt in [1.0 / 60.0, 0.05, 0.05]:
+			cfg.auto_q = stufen.size() < 2
+			aq_t = 0.0
+			aq_n = 0
+			for bild in int(10.5 / schritt):
+				_auto_quali(schritt, true)
+				if int(cfg.quality) < (stufen.back() if stufen else 2):
+					break
+			stufen.append(int(cfg.quality))
+		cfg.merge(alt_cfg, true)
+		aq_t = -30.0
+		_apply_settings()
+		_save_settings()
+		if stufen != [2, 1, 1]:
+			fails.append("auto-grafik " + str(stufen))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
@@ -14133,7 +14221,7 @@ func _event_visuals() -> void:
 	_goldregen_visuals(in_game and draus and world_event == "goldregen")
 	if leaf_shader:  # Update 57: Sturm schuettelt die Kronen, langsam ueberblenden
 		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0)  # Update 91: Boeen
-		wind_now = move_toward(wind_now, wt, get_process_delta_time() * 0.6)
+		wind_now = move_toward(wind_now, wt, licht_dt * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
 	if world_event == "regen" or (world_event == "" and draussen and draussen.klima.regnet()):
 		sun.light_energy *= 0.6
@@ -14145,7 +14233,7 @@ func _event_visuals() -> void:
 		sky_res.ground_horizon_color = sky_res.sky_horizon_color
 		env_res.fog_light_color = env_res.fog_light_color.lerp(Color(0.25, 0.27, 0.32), 0.85)
 	if event_flash > 0.0:
-		event_flash = maxf(0.0, event_flash - get_process_delta_time() * 4.0)
+		event_flash = maxf(0.0, event_flash - licht_dt * 4.0)
 		env_res.ambient_light_energy += event_flash * 3.0
 
 
@@ -14287,7 +14375,7 @@ func _goldregen_visuals(on: bool) -> void:
 	if on and local_player and is_instance_valid(local_player):
 		gold_fx.global_position = local_player.global_position + Vector3(0, 10, 0)
 		gold_fx.get_node("Funken").position = Vector3(0, -7, 0)
-	gold_light = move_toward(gold_light, 1.0 if on else 0.0, get_process_delta_time() * 0.5)
+	gold_light = move_toward(gold_light, 1.0 if on else 0.0, licht_dt * 0.5)
 	if gold_light > 0.0:  # warmes goldenes Licht, langsam ein- und ausgeblendet
 		sun.light_color = sun.light_color.lerp(Color(1.0, 0.8, 0.45), 0.6 * gold_light)
 		env_res.ambient_light_color = env_res.ambient_light_color.lerp(Color(1.0, 0.85, 0.5), 0.35 * gold_light)
@@ -22340,17 +22428,23 @@ var perf_mats := {}         # Update 129: gleiche Materialien und Kisten-Formen 
 
 
 func perf_tune() -> void:
-	if not in_game and players_node == null:
+	if perf_laeuft or (not in_game and players_node == null):
 		return
+	perf_laeuft = true
+	var ende := Time.get_ticks_usec() + 1500
 	var weit := 0.65 if mobile else 1.0  # kleiner Bildschirm: Kleinkram verschwindet früher
 	for c in get_children():
-		if c == players_node or c is Camera3D:
+		if not is_instance_valid(c) or c == players_node or c is Camera3D:
 			continue
 		var st: Array = [c]
 		while not st.is_empty():
-			var x: Node = st.pop_back()
-			if x.has_meta("perf"):
+			if Time.get_ticks_usec() > ende:  # 9000 Knoten: über viele Bilder verteilt
+				await get_tree().process_frame
+				ende = Time.get_ticks_usec() + 1500
+			var alt = st.pop_back()
+			if not is_instance_valid(alt) or alt.has_meta("perf"):
 				continue
+			var x: Node = alt
 			if x is MeshInstance3D:
 				var mi := x as MeshInstance3D
 				mi.set_meta("perf", true)
@@ -22372,7 +22466,19 @@ func perf_tune() -> void:
 					li.distance_fade_begin = 18.0 if mobile else 30.0
 					li.distance_fade_length = 6.0 if mobile else 10.0
 					li.distance_fade_shadow = 20.0
+			elif x is Label3D or x is Sprite3D:
+				var s3 := x as GeometryInstance3D
+				s3.set_meta("perf", true)
+				s3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 3 Bildpunkten liest keiner
+					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * 300.0 * weit)
+			elif x is CPUParticles3D:
+				x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			st.append_array(x.get_children())
+	perf_laeuft = false
+
+
+var perf_laeuft := false
 
 
 ## Material und Kisten-Form mit Zwillingen teilen. Nur wenn sonst niemand darauf zeigt (kein Skript hält es fest,

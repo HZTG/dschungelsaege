@@ -104,6 +104,7 @@ func bauen() -> void:
 func platzieren() -> void:
 	cl.platz(kasten, KASTEN_BOX, main._flat(main.FIRE_POS), [11.5, 12.5, 14.0, 16.0], main._flat(main.FIRE_POS))
 	for k in pilze.size():
+		await main.get_tree().process_frame  # jede Suche dauert: ein Pilz pro Bild
 		var a := k * TAU / PILZ_N + 0.35
 		var n: Node3D = pilze[k]
 		var war: bool = n.visible
