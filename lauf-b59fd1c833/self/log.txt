@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 148
-Bäume: 235536  ms: 4820
-Welt gebaut in 7130 ms
+Bäume: 235536  ms: 4917
+Welt gebaut in 7191 ms
 WARNING: Adding 'LegL' as child to '@Node3D@7170' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@7171' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -15,13 +15,6 @@ WARNING: Adding 'Head' as child to '@Node3D@7174' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@7169' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-OFFEN Tiki
-OFFEN Quaki
-OFFEN Rosi
-OFFEN DSCHUNGELSÄGE
-OFFEN WASD
-OFFEN Shift
-OFFEN Tab
 WARNING: Adding 'LegL' as child to '@Node3D@7222' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@7223' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -34,20 +27,9 @@ WARNING: Adding 'Head' as child to '@Node3D@7226' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@7221' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-OFFEN Mega
-OFFEN Wilma
-OFFEN Lotte
-OFFEN Gustav
-OFFEN Record:
-OFFEN Longest combo
-OFFEN (Holzfäller36)
 money after sell=114.0
-OFFEN In die Taschen greifen
-OFFEN halten
-OFFEN Testb
-OFFEN Testc
-ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 137, 23: 67, 22: 79, 21: 64, "nebel": 42, "pilze": 27, 18: 33, 17: 34, 16: 36, 14: 31, 12: 35, 11: 29, "schlucht": 7, "mangrove": 15, 10: 22, 9: 20, 8: 12, 7: 8, 6: 6, 5: 4, 4: 3, 2: 1, 3: 2, 1: 1 } ms 7013
-KLANG erzeugt in 344 ms
+ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 137, 23: 67, 22: 79, 21: 64, "nebel": 42, "pilze": 27, 18: 33, 17: 34, 16: 36, 14: 31, 12: 35, 11: 29, "schlucht": 7, "mangrove": 15, 10: 22, 9: 20, 8: 12, 7: 8, 6: 6, 5: 4, 4: 3, 2: 1, 3: 2, 1: 1 } ms 6893
+KLANG erzeugt in 325 ms
 KLANG hk_holz_0_0    0.30 s  spitze 0.57  rms -22.7 dB
 KLANG hk_holz_0_1    0.30 s  spitze 0.50  rms -23.7 dB
 KLANG hk_holz_0_2    0.30 s  spitze 0.52  rms -24.9 dB
@@ -95,73 +77,6 @@ KLANG bett_wasser    6.00 s  spitze 0.50  rms -19.1 dB
 KLANG bett_glut      6.00 s  spitze 0.50  rms -19.3 dB
 KLANG bett_nacht     6.00 s  spitze 0.50  rms -19.6 dB
 HANDWERK selftest done
-OFFEN Left click
-OFFEN chops.
-OFFEN The glowing ring on the trunk does triple damage.
-OFFEN Run over the logs and they land in your backpack.
-OFFEN werfen Q
-OFFEN Press
-OFFEN and a log flies forward.
-OFFEN Hold it to throw several.
-OFFEN Friends can pick them up.
-OFFEN At the start there is hardly more than a campfire.
-OFFEN at a building sign to have a building made.
-OFFEN Hammer along with
-OFFEN and it is done sooner.
-OFFEN Every new zone adds building plots.
-OFFEN Neue Ansichten V und F1
-OFFEN switches the view
-OFFEN through your eyes
-OFFEN from behind
-OFFEN from the front.
-OFFEN hides everything on the screen and shows it again.
-OFFEN rufen Mausrad-Klick
-OFFEN Click a tree or a guardian with the mouse wheel.
-OFFEN A red and white ribbon appears around the trunk and your free helpers chop along.
-OFFEN Another click sends them back.
-OFFEN Pick a cigarette
-OFFEN joint or cigar in the bar at the bottom.
-OFFEN The first click lights it
-OFFEN every further click is a puff.
-OFFEN Holding makes a thick cloud.
-OFFEN Schleichen Strg
-OFFEN Hold
-OFFEN Ctrl
-OFFEN and sneak up on a monkey.
-OFFEN picks its pockets
-OFFEN holding
-OFFEN grabs it by the tail.
-OFFEN Then hold the left mouse button to swing it and let go to throw.
-OFFEN Run into a green circle with your wood
-OFFEN at the Sawmill
-OFFEN the lumber yard or a truck.
-OFFEN When your backpack is full
-OFFEN arrows on the ground show the way.
-OFFEN Helpers learn on the job
-OFFEN up to level 10.
-OFFEN The neckerchief shows it
-OFFEN white
-OFFEN green
-OFFEN blue
-OFFEN gold.
-OFFEN slots at the start.
-OFFEN Each Helper Market upgrade gives one more
-OFFEN up to 6.
-OFFEN To dismiss
-OFFEN carry to the bench and
-OFFEN Helpers bring a little extra.
-OFFEN You make most of the wood yourself.
-OFFEN At night they sleep by the fire.
-OFFEN You\'ve got the hammer.
-OFFEN Point at a platform or wall and keep building.
-OFFEN Build yourself a tent!
-OFFEN In build mode
-OFFEN click the start
-OFFEN click the end.
-OFFEN A funnel at the front swallows backpack and wheelbarrow.
-OFFEN The Talent Tree stands by the Elder Altar.
-OFFEN Look at it to see the card,
-OFFEN learns.
 BEUTE selbsttest [] aexte 3 lvl-zone2 2 xp0 120.0
 SCHMIEDE2 selbsttest [] stufe 1 geld -93.1499999761581 preis 103.5
 SELFTEST welt6 geprüft (6 Teile)
@@ -173,96 +88,11 @@ ZONENLEUTE Platzsuche 2 ms je Zone
 MUSIKANTEN 25 von 25 Plätzen gefunden
 MESSEN Platz nach 2 Bäumen
 U125 SELBSTTEST 22 Module, Fehler: []
-OFFEN Mia
-OFFEN punsch
-OFFEN kapisatt
-OFFEN ohrwurm
-OFFEN fackel
-OFFEN griff
-OFFEN bonbon
-OFFEN Most money at once
-OFFEN Mio / 215
-FAEHIG selbsttest ["stampfer 81.1 statt 40.6"]
-OFFEN PLACES
-OFFEN ZONES
-OFFEN WOOD IN STORE
-OFFEN SHOW EVERYONE SOMETHING
-OFFEN GIVE A GIFT
-OFFEN CYB-CAAB
-OFFEN AFA-CAMH
-OFFEN TO USE
-OFFEN TO SELL
-OFFEN MACHINES
-OFFEN UPGRADE
-U107 fenster+fabrik+minikarte geprueft, gemalt=333
-fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +252.974700001068 { "Bretter": 20, "Geld": 252.9747 }
-OFFEN Record:
-OFFEN Longest combo
-OFFEN (Holzfäller36)
-OFFEN Most money at once
-OFFEN Testb
-OFFEN Testc
-OFFEN Wilma
-OFFEN (rennt weg!)
-OFFEN Knut
-OFFEN punsch
-OFFEN kapisatt
-OFFEN ohrwurm
-OFFEN fackel
-OFFEN griff
-OFFEN bonbon
-OFFEN Biggest domino chain
-OFFEN Bewegen und Fällen
-OFFEN BEWEGEN UND FÄLLEN
-OFFEN Fliegen
-OFFEN aus
-OFFEN Ein Schlag fällt
-OFFEN hoch
-OFFEN runter
-OFFEN Rennen-Taste für schnell.
-OFFEN Du kommst dabei durch Wände.
-OFFEN MONEY
-OFFEN WOOD IN STORE
-OFFEN auf 0
-OFFEN LEVEL 3
-OFFEN Nächste Zone
-OFFEN weiter
-OFFEN Level
-OFFEN Ausrüstung und Gebäude
-OFFEN AUSRÜSTUNG UND GEBÄUDE
-OFFEN Nächste Axt
-OFFEN Beste Säge
-OFFEN Nächste Waffe
-OFFEN Affen-Sachen
-OFFEN Stationen ganz voll
-OFFEN Nächste Camp-Stufe
-OFFEN Je 20
-OFFEN allen Sachen
-OFFEN Tageszeit
-OFFEN TAGESZEIT
-OFFEN Mittag
-OFFEN Abend
-OFFEN Nacht
-OFFEN Ereignisse
-OFFEN EREIGNISSE
-OFFEN Holzrausch
-OFFEN Gewitter
-OFFEN Meteorit
-OFFEN Erdbeben
-OFFEN Vulkanausbruch
-OFFEN Sonnenfinsternis
-OFFEN Affen-party
-OFFEN Dschungelregen
-OFFEN Hinspringen
-OFFEN HINSPRINGEN
-OFFEN Camp-Platz
-OFFEN Papiermuehle
-OFFEN Harzkueche
-OFFEN Geheime Hütte
-OFFEN Testhilde
-OFFEN Mega
+FAEHIG selbsttest []
+U107 fenster+fabrik+minikarte geprueft, gemalt=337
+fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +248.375160000287 { "Bretter": 20, "Geld": 248.37516 }
 NEBELTAL selbsttest ok, Stufen 5 Äxte 10
-SELFTEST FAIL ["stampfer 81.1 statt 40.6"] id=1 players=1 money=1.02 Mio tool=0 trees=235536 alive=233564 drops=209 specials=2
+SELFTEST OK [] id=1 players=1 money=1.03 Mio tool=0 trees=235536 alive=233564 drops=305 specials=2
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
@@ -300,4 +130,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 34 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=153
+FERTIG code=0 sekunden=154
