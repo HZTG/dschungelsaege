@@ -2461,6 +2461,8 @@ func _stream_chunks(delta: float) -> void:
 				ptodo.append([d, k])
 	ptodo.sort_custom(func(a, b): return a[0] < b[0])
 	for n in mini(ptodo.size(), 3):
+		if not unterholz.bereit(ptodo[n][1]):  # erst die Landmarken ringsum suchen, auf mehrere Takte verteilt
+			break
 		_plant_chunk(ptodo[n][1])
 	_drop_far_chunks(cp)
 

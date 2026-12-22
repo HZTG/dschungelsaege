@@ -27,7 +27,7 @@ const GESICHT := {13: "schlucht", 15: "mangrove", 19: "pilze", 20: "nebel", 24: 
 ## Alle anderen Zonen: ein Blickfang (models/blickfang.glb, art/blickfang.py). Kollision je Zone: [Radius oder Größe, Höhe/Mitte, ...]
 const BLICK_GLB := "res://models/blickfang.glb"
 const BLICK_R := 2.6
-const BLICK_ANTEIL := 0.45   # so viele 40-m-Blöcke versuchen es
+const BLICK_ANTEIL := 0.45   # so viele 40-m-Blöcke versuchen es (in den dichten Zonen bis 14 alle, mit mehr Versuchen)
 const BLICK := {
 	1: [[1.3, 0.5, Vector3(0, 0, -0.5)], [Vector3(3.4, 1.8, 0.3), Vector3(0, 0.9, 1.45)]],
 	2: [[Vector3(2.4, 1.9, 1.5), Vector3(0.3, 0.95, 0)], [0.45, 0.9, Vector3(-1.2, 0, -1.3)]],
@@ -79,19 +79,19 @@ const LICHT := {
 	9: [Color(0.84, 0.58, 0.44), 0.007, Color(1.0, 0.86, 0.74), 1.0, Color(1.0, 0.86, 0.7)],
 	10: [Color(0.56, 0.68, 0.5), 0.012, Color(0.86, 0.98, 0.8), 1.05, Color(1.0, 0.98, 0.8)],
 	11: [Color(0.34, 0.62, 0.42), 0.01, Color(0.76, 1.0, 0.74), 1.15, Color(0.96, 1.0, 0.8)],
-	12: [Color(0.66, 0.7, 0.78), 0.007, Color(0.92, 0.94, 1.0), 1.1, Color(1.0, 0.95, 0.88)],
+	12: [Color(0.7, 0.73, 0.78), 0.006, Color(0.96, 0.96, 1.0), 1.25, Color(1.0, 0.95, 0.88)],
 	13: [Color(0.7, 0.84, 0.74), 0.008, Color(0.88, 1.0, 0.86), 0.95, Color(1.0, 0.97, 0.88)],
-	14: [Color(0.96, 0.7, 0.42), 0.008, Color(1.0, 0.88, 0.7), 0.95, Color(1.0, 0.86, 0.64)],
+	14: [Color(0.96, 0.8, 0.58), 0.006, Color(1.0, 0.95, 0.86), 1.0, Color(1.0, 0.92, 0.78)],
 	15: [Color(0.54, 0.8, 0.74), 0.008, Color(0.84, 1.0, 0.92), 1.0, Color(1.0, 0.98, 0.86)],
 	16: [Color(0.6, 0.36, 0.3), 0.007, Color(1.0, 0.8, 0.66), 1.15, Color(1.0, 0.78, 0.58)],
 	17: [Color(0.68, 0.67, 0.64), 0.014, Color(0.94, 0.94, 0.92), 1.0, Color(0.96, 0.94, 0.9)],
-	18: [Color(0.5, 0.78, 0.96), 0.007, Color(0.82, 0.94, 1.0), 1.0, Color(0.92, 0.97, 1.0)],
+	18: [Color(0.42, 0.7, 0.92), 0.006, Color(0.82, 0.94, 1.0), 1.0, Color(0.92, 0.97, 1.0)],
 	19: [Color(0.42, 0.4, 0.8), 0.011, Color(0.8, 0.8, 1.0), 1.1, Color(0.86, 0.86, 1.0)],
 	20: [Color(0.86, 0.9, 0.89), 0.022, Color(0.9, 0.97, 0.93), 0.95, Color(0.94, 0.98, 0.96)],
 	21: [Color(1.0, 0.8, 0.88), 0.007, Color(1.0, 0.93, 0.96), 0.95, Color(1.0, 0.94, 0.94)],
-	22: [Color(1.0, 0.84, 0.46), 0.008, Color(1.0, 0.95, 0.76), 0.95, Color(1.0, 0.9, 0.64)],
+	22: [Color(1.0, 0.92, 0.68), 0.006, Color(0.98, 0.97, 0.88), 0.95, Color(1.0, 0.94, 0.76)],
 	23: [Color(0.3, 0.36, 0.72), 0.01, Color(0.78, 0.84, 1.0), 1.25, Color(0.84, 0.88, 1.0)],
-	24: [Color(0.84, 0.86, 1.0), 0.008, Color(0.94, 0.94, 1.0), 0.95, Color(0.97, 0.96, 1.0)],
+	24: [Color(0.86, 0.84, 1.0), 0.005, Color(0.94, 0.94, 1.0), 0.95, Color(0.97, 0.96, 1.0)],
 	25: [Color(0.5, 0.36, 0.66), 0.01, Color(0.9, 0.84, 1.0), 1.15, Color(0.96, 0.9, 1.0)],
 }
 const KLING := [1046.5, 1174.7, 1318.5, 1568.0, 1760.0, 2093.0]  # Kristall-Hieb: pentatonisch nach oben
@@ -173,7 +173,7 @@ func bauen() -> void:
 	glueh.initial_velocity_min = 0.1
 	glueh.initial_velocity_max = 0.35
 	var gq := QuadMesh.new()
-	gq.size = Vector2(0.13, 0.13)
+	gq.size = Vector2(0.06, 0.06)
 	var gm := StandardMaterial3D.new()
 	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	gm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
@@ -224,6 +224,10 @@ func site(key: Vector2i) -> Array:
 	return out
 
 
+func kennt(key: Vector2i) -> bool:
+	return _site_cache.has(key)
+
+
 const SPANNE := 14.5  # grösster Abstand eines Ort-Kreises (Rand) von der Ort-Mitte
 var _roh_cache := {}
 
@@ -235,12 +239,22 @@ func _roh(key: Vector2i) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key * 17 + Vector2i(127, 9))
 	var z0: int = main.zone_at(Vector3((key.x + 0.5) * CELL, 0, (key.y + 0.5) * CELL))
-	var wurf := hash(key * 31 + Vector2i(5, 140)) % 1000 < BLICK_ANTEIL * 1000.0
+	var wurf := z0 <= 14 or hash(key * 31 + Vector2i(5, 140)) % 1000 < BLICK_ANTEIL * 1000.0
 	if wurf or absi(z0 - 13) <= 1 or absi(z0 - 15) <= 1 or absi(z0 - 19) <= 1 or absi(z0 - 20) <= 1 or absi(z0 - 24) <= 1:
-		for versuch in 24:  # ein paar Stellen im Block probieren, die erste freie gilt
+		var felder := {}  # 4-m-Feld -> Bäume ringsum: enge Stellen schnell aussortieren
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for i in main.chunk_trees.get(key + Vector2i(dx, dz), PackedInt32Array()):
+					var f := Vector2i((main.t_pos[i] / 4.0).floor())
+					if not felder.has(f):
+						felder[f] = []
+					felder[f].append(i)
+		for versuch in (120 if z0 <= 12 else 24):  # ein paar Stellen im Block probieren, die erste freie gilt
 			var p := Vector3((key.x + rng.randf_range(0.1, 0.9)) * CELL, 0, (key.y + rng.randf_range(0.1, 0.9)) * CELL)
 			var rot := rng.randf() * TAU
 			var z: int = main.zone_at(p)
+			if _eng(p, 1.8 if GESICHT.has(z) else BLICK_R + 0.4, felder):
+				continue
 			if not GESICHT.has(z) and (not wurf or not _blick_platz(p, rot, z)):
 				continue
 			var art: String = GESICHT.get(z, "blick")
@@ -257,18 +271,32 @@ func _roh(key: Vector2i) -> Array:
 	return out
 
 
+## Steht ein Baum näher als r?
+func _eng(p: Vector3, r: float, felder: Dictionary) -> bool:
+	var q := Vector2(p.x, p.z)
+	var f := Vector2i((q / 4.0).floor())
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			for i in felder.get(f + Vector2i(dx, dz), []):
+				if main.t_pos[i].distance_to(q) < main.tree_r(i) + r:
+					return true
+	return false
+
+
 ## Blickfang: nicht an Camp, Hecken, Gebäuden, Figuren und Wiesen, und kein Baum direkt vor der Schauseite
 func _blick_platz(p: Vector3, rot: float, z: int) -> bool:
+	if p.distance_to(main.VULKAN_POS) < main.VULKAN_R + 8.0:
+		return false
+	for w8 in 8:  # Hecke an der Zonengrenze, Außenposten
+		var rand := Vector3(cos(w8 * TAU / 8.0), 0, sin(w8 * TAU / 8.0))
+		if main.zone_at(p + rand * (BLICK_R + 4.0)) != z or main.draussen.frei_halten(p + rand * BLICK_R):
+			return false
 	var zl: Node = main.funktionen.zonenleute
-	if not zl._frei(p, BLICK_R, z) or main._meadow(p) or p.distance_to(main.VULKAN_POS) < main.VULKAN_R + 8.0:
+	if not zl._frei(p, BLICK_R, z):
 		return false
 	var o: Dictionary = zl.ort(z)
 	for q in [o.p, o.z] + o.d:
 		if p.distance_to(main._flat(q)) < BLICK_R + 2.0:
-			return false
-	for w8 in 8:  # Hecke an der Zonengrenze, Außenposten
-		var rand := Vector3(cos(w8 * TAU / 8.0), 0, sin(w8 * TAU / 8.0))
-		if main.zone_at(p + rand * (BLICK_R + 4.0)) != z or main.draussen.frei_halten(p + rand * BLICK_R):
 			return false
 	return _frei_pfosten(p + Basis(Vector3.UP, rot) * Vector3(0, 0, -4.5))
 
@@ -541,9 +569,18 @@ func _stream(pp: Vector3, in_hoehle: bool) -> void:
 	bloecke[best] = _bau_block(best)
 
 
-func _musiker_nah(p: Vector3) -> bool:
+## Steht am Platz des Blickfangs schon etwas Festes? (Orte, die erst im Spiel entstehen: Musikanten, Bauwerke, gebaute Sachen)
+func _besetzt(p: Vector3) -> bool:
 	var mu: Node = main.funktionen.musikanten
-	return mu != null and mu.orte().keys().any(func(z): return mu.pos(int(z)).distance_to(p) < BLICK_R + 2.0)
+	if mu != null and mu.orte().keys().any(func(z): return mu.pos(int(z)).distance_to(p) < BLICK_R + 2.0):
+		return true
+	var c := CylinderShape3D.new()
+	c.radius = BLICK_R + 1.0
+	c.height = 3.0
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = c
+	q.transform.origin = p + Vector3(0, 2.2, 0)
+	return main.get_world_3d().direct_space_state.intersect_shape(q, 8).any(func(h): return h.collider is StaticBody3D)
 
 
 func _abbau(k: Vector2i) -> void:
@@ -562,8 +599,8 @@ func _abbau(k: Vector2i) -> void:
 func _bau_block(key: Vector2i) -> Node3D:
 	var m := masse(key)
 	var s := site(key)
-	if not s.is_empty() and s[1] == "blick" and _musiker_nah(s[0]):
-		s = []  # der Musikant der Zone (alter Spielstand) steht schon da
+	if not s.is_empty() and s[1] == "blick" and _besetzt(s[0]):
+		s = []  # hier steht schon etwas (Musikant, Bauwerk ...)
 	if m.is_empty() and s.is_empty():
 		return null
 	var n := Node3D.new()
@@ -916,10 +953,10 @@ func licht(day: float) -> void:
 			nebel_vol.visible = false
 		return
 	var e: Environment = main.env_res
-	e.fog_light_color = e.fog_light_color.lerp(s_fog * lerpf(0.13, 1.0, day), 0.75 * w)
+	e.fog_light_color = e.fog_light_color.lerp(s_fog * lerpf(0.16, 1.0, day), 0.75 * w)
 	e.ambient_light_sky_contribution = lerpf(e.ambient_light_sky_contribution, 0.3, w)
 	e.ambient_light_color = e.ambient_light_color.lerp(s_amb.lerp(Color(0.62, 0.7, 1.0), 0.5 * (1.0 - day)), w)
-	e.ambient_light_energy = lerpf(e.ambient_light_energy, s_hell * lerpf(0.75, 1.0, day), w)
+	e.ambient_light_energy = lerpf(e.ambient_light_energy, s_hell * lerpf(1.1, 1.0, day), w)
 	main.sun.light_color = main.sun.light_color * Color.WHITE.lerp(s_sun, w)
 	if nebel_vol:  # Wolkenwald: echtes Nebel-Volumen (nur mit volumetrischem Nebel, Qualität Mittel/Hoch)
 		var dicht := w * clampf((s_extra - 0.01) / 0.012, 0.0, 1.0)
@@ -1083,7 +1120,7 @@ func selbsttest() -> Array:
 	var t0 := Time.get_ticks_msec()
 	var n := zaehl_orte(false)
 	for art in GESICHT.values() + BLICK.keys():
-		if int(n.get(art, 0)) < 3:
+		if int(n.get(art, 0)) < (3 if art is String else 1):
 			f.append("zonen orte %s %d" % [art, int(n.get(art, 0))])
 	for z in BLICK:
 		if main.glb_mesh(BLICK_GLB, "Blick%d" % z) == null:
@@ -1202,7 +1239,7 @@ func ort_von(art: String, zone := 0) -> Array:
 			if main.zone_at(mitte) != zone:
 				continue
 			var s := site(Vector2i(kx, kz))
-			if not s.is_empty() and s[1] == art:
+			if not s.is_empty() and s[1] == art and main.zone_at(s[0]) == zone:
 				return s
 	return []
 

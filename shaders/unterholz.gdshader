@@ -11,7 +11,7 @@ varying vec3 ln;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
 void vertex() {
-	vec3 ex = pow(INSTANCE_CUSTOM.rgb, vec3(2.2));
+	vec3 ex = pow(INSTANCE_CUSTOM.rgb, vec3(1.6));
 	farbe = COLOR.a > 0.75 ? COLOR.rgb : COLOR.rgb * ex;
 	glanz = COLOR.a < 0.25 ? farbe * INSTANCE_CUSTOM.a : vec3(0.0);
 	vec3 o = MODEL_MATRIX[3].xyz;

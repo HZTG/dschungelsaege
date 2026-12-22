@@ -8,6 +8,7 @@ const GRAS := 0.13      # Stück je Quadratmeter bei Gewicht 1
 const FARN := 0.018
 const BUSCH := 0.016
 const MEHR := 1.7       # alles außer Gras dichter
+const CAMP_NAH := 130.0  # ab hier (Mitte des Blocks) zählen Straßen und Bauplätze
 const SICHT := 80.0
 const SICHT_GRAS := 55.0
 const LEUCHT := ["Leuchtpilz", "Glutfels", "Sternblume", "Kristall"]
@@ -157,43 +158,59 @@ func _zone(dc: float) -> int:
 	return main.MAX_ZONE
 
 
-## Pflanzen eines 40-m-Blocks bauen (main._plant_chunk)
+## Pflanzen eines 40-m-Blocks bauen (main._plant_chunk). Alles, was nur vom Block abhängt, wird einmal vorher geprüft.
 func block(key: Vector2i) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key) + 555
 	var ch: float = main.CHUNK
+	var mitte := Vector3((key.x + 0.5) * ch, 0, (key.y + 0.5) * ch)
 	var zonen := {}
+	var wiese := false
 	for ex in [0.0, 0.5, 1.0]:
 		for ez in [0.0, 0.5, 1.0]:
-			zonen[_zone(main._dist_c(Vector3((key.x + ex) * ch, 0, (key.y + ez) * ch)))] = true
+			var ecke := Vector3((key.x + ex) * ch, 0, (key.y + ez) * ch)
+			zonen[_zone(main._dist_c(ecke))] = true
+			wiese = wiese or main._meadow(ecke)
 	var staemme := {}  # 4-m-Feld -> Bäume dieses Blocks
 	for i in main.chunk_trees.get(key, PackedInt32Array()):
 		var f := Vector2i((main.t_pos[i] / 4.0).floor())
 		if not staemme.has(f):
 			staemme[f] = []
 		staemme[f].append(i)
-	var orte := []  # Landmarken bleiben frei
-	for dx in range(-1, 2):
-		for dz in range(-1, 2):
-			var so: Array = main.zonen.site(key + Vector2i(dx, dz))
-			if not so.is_empty():
-				orte.append_array(so[3])
+	var camp: bool = main._eucl_c(mitte) < CAMP_NAH
+	var kreise := _kreise(key, mitte, zonen)
+	var pfade := []
+	if not camp:
+		var r: float = main._eucl_c(mitte)
+		for k in main.TRAILS:
+			if absf(wrapf(atan2(mitte.z - main.CENTER.z, mitte.x - main.CENTER.x) - main.trail_angle(k, r), -PI, PI)) * r < 50.0:
+				pfade.append(k)
 	var teile := {}  # Modell -> [[Transform], [Farbe], Sichtweite]
 	for z in zonen:
 		for e in tabelle(z):
 			var modell: String = "Busch" if e[0] == "Saum" else e[0]
-			for k in int(ch * ch * float(e[1]) * float(e[5])) + 1:
+			var platt: bool = e[0] == "Gras" or e[0] == "Streu"
+			var mal: float = e[5] if wiese else 1.0
+			for k in int(ch * ch * float(e[1]) * mal) + 1:
 				var pos := Vector3((key.x + rng.randf()) * ch, 0, (key.y + rng.randf()) * ch)
 				var sc := rng.randf_range(e[3].x, e[3].y)
-				var bas := Basis(Vector3.UP, rng.randf() * TAU) * Basis.from_scale(Vector3(sc, sc * rng.randf_range(0.85, 1.2), sc))
-				var c: Color = e[2][rng.randi() % e[2].size()].darkened(rng.randf() * 0.14)
-				c.a = 1.0 if modell in LEUCHT else 0.0
-				var keep := rng.randf()
-				if not _frei(pos, z, e, keep) or orte.any(func(o): return pos.distance_squared_to(o[0]) < o[1] * o[1]) or (e[0] != "Gras" and e[0] != "Streu" and _im_stamm(pos, sc * 0.4, staemme)):
+				var dreh := rng.randf() * TAU
+				var hoch := rng.randf_range(0.85, 1.2)
+				var fi := rng.randi() % int(e[2].size())
+				var dunkel := rng.randf() * 0.14
+				if rng.randf() * mal > 1.0 and not main._meadow(pos):  # Wiese: mehr Blumen und Gras
 					continue
+				if zonen.size() > 1 and _zone(main._dist_c(pos)) != z:
+					continue
+				if not platt and _im_stamm(pos, sc * 0.4, staemme):
+					continue
+				if (camp and not _frei_camp(pos, e)) or _auf_pfad(pos, pfade, 1.6 if platt else 2.1) or _im_kreis(pos, kreise):
+					continue
+				var c: Color = e[2][fi].darkened(dunkel)
+				c.a = 1.0 if modell in LEUCHT else 0.0
 				if not teile.has(modell):
 					teile[modell] = [[], [], e[4]]
-				teile[modell][0].append(Transform3D(bas, pos))
+				teile[modell][0].append(Transform3D(Basis(Vector3.UP, dreh) * Basis.from_scale(Vector3(sc, sc * hoch, sc)), pos))
 				teile[modell][1].append(c)
 	var out := []
 	for modell in teile:
@@ -202,6 +219,59 @@ func block(key: Vector2i) -> Array:
 		main.plants_root.add_child(mi)
 		out.append(mi)
 	return out
+
+
+## Sind die Landmarken rund um den Block schon bekannt? Rechnet je Aufruf höchstens drei aus (sonst ruckelt es)
+func bereit(key: Vector2i) -> bool:
+	var neu := 0
+	for dx in range(-1, 2):
+		for dz in range(-1, 2):
+			var k := key + Vector2i(dx, dz)
+			if main.zonen.kennt(k):
+				continue
+			if neu >= 3:
+				return false
+			main.zonen.site(k)
+			neu += 1
+	return true
+
+
+## Plätze, die frei bleiben und diesen Block berühren: [Mitte, Radius²]
+func _kreise(key: Vector2i, mitte: Vector3, zonen: Dictionary) -> Array:
+	var alle := [[main.GEHEIM_POS, 5.5], [main.FAB_POS, main.FAB_HALF + 1.5], [main.feste.FEST, 15.0]]
+	for z in zonen:
+		if z >= 2:
+			alle.append([main.lichtung_pos(z), 6.0])
+		if main.draussen and z >= main.draussen.posten.AB_ZONE:
+			alle.append([main.draussen.posten.spot(z).pos, main.draussen.posten.FREI_R])
+	var mu: Node = main.funktionen.musikanten if main.funktionen else null
+	if mu:
+		for z in mu.orte():
+			alle.append([mu.pos(int(z)), 2.65])
+	for dx in range(-1, 2):  # Landmarken und Blickfänge
+		for dz in range(-1, 2):
+			var so: Array = main.zonen.site(key + Vector2i(dx, dz))
+			if not so.is_empty():
+				alle.append_array(so[3])
+	return alle.filter(func(o): return main._flat(o[0]).distance_to(mitte) < float(o[1]) + 29.0).map(func(o): return [main._flat(o[0]), float(o[1]) * float(o[1])])
+
+
+func _im_kreis(p: Vector3, kreise: Array) -> bool:
+	for o in kreise:
+		if p.distance_squared_to(o[0]) < o[1]:
+			return true
+	return false
+
+
+func _auf_pfad(p: Vector3, pfade: Array, w: float) -> bool:
+	if pfade.is_empty():
+		return false
+	var r: float = main._eucl_c(p)
+	var a := atan2(p.z - main.CENTER.z, p.x - main.CENTER.x)
+	for k in pfade:
+		if absf(wrapf(a - main.trail_angle(k, r), -PI, PI)) * r < w:
+			return true
+	return false
 
 
 func _im_stamm(pos: Vector3, r: float, staemme: Dictionary) -> bool:
@@ -215,18 +285,14 @@ func _im_stamm(pos: Vector3, r: float, staemme: Dictionary) -> bool:
 	return false
 
 
-func _frei(pos: Vector3, z: int, e: Array, keep: float) -> bool:
-	if keep * float(e[5]) > 1.0 and not main._meadow(pos):  # Wiese: mehr Blumen und Gras
-		return false
+## nur rund ums Camp: Straßen, Bauplätze, Figuren
+func _frei_camp(pos: Vector3, e: Array) -> bool:
 	var dc: float = main._dist_c(pos)
-	if _zone(dc) != z or dc > main.ZR[main.MAX_ZONE] - 2.0:
-		return false
 	if dc < main.ZR[0] + 1.0 and (e[4] > 60.0 or not main.lplan.gruen(pos)):  # im Camp nur Gras auf den Grünflächen
 		return false
 	if e[0] == "Saum" and dc > main.ZR[0] + main.EDGE_BAND:
 		return false
-	return not (pos.distance_to(main.FAB_POS) < main.FAB_HALF + 1.5 or (absf(pos.z - main.CENTER.z) < 2.4 and absf(pos.x) < 82.0) or pos.distance_to(main.GEHEIM_POS) < 5.5 \
-		or main._near_lichtung(pos, 6.0) or main._on_trail(pos, 1.6 if e[0] == "Gras" else 2.1) or pos.distance_to(main.feste.FEST) < 15.0 or main.lplan.flaeche(pos, "", 1.0) != "" \
+	return not ((absf(pos.z - main.CENTER.z) < 2.4 and absf(pos.x) < 82.0) or main._on_trail(pos, 1.6 if e[0] == "Gras" else 2.1) or main.lplan.flaeche(pos, "", 1.0) != "" \
 		or (main.draussen and main.draussen.frei_halten(pos)) or (main.funktionen and main.funktionen.frei_halten(pos)))
 
 

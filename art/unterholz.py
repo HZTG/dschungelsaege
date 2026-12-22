@@ -113,8 +113,8 @@ def pilz(name, glanz):
 pilz("Pilz", False); pilz("Leuchtpilz", True)
 
 
-def fels(n, m, c=(0.5, 0.49, 0.47), moos=True):
-    if moos and n.z > 0.62: return t(0.62 + 0.3 * n.z + random.uniform(-0.06, 0.06))
+def fels(n, m, c=(0.66, 0.65, 0.62), moos=True):
+    if moos and n.z > 0.72: return t(0.6 + 0.3 * n.z + random.uniform(-0.06, 0.06))
     v = 0.62 + 0.38 * max(0, n.z) + 0.16 * n.x + random.uniform(-0.05, 0.05); return lin(c[0] * v, c[1] * v, c[2] * v)
 z = Netz()
 z.klump((0, 0, 0.26), 0.58, fels, 0.78, 0.2); z.klump((0.6, 0.18, 0.1), 0.3, fels, 0.75, 0.2); z.klump((-0.42, 0.42, 0.06), 0.2, fels, 0.75, 0.2)
