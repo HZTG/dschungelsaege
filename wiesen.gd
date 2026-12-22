@@ -141,6 +141,8 @@ func _anfang(key: Vector2i) -> Dictionary:
 		orte.append([fk.zonenleute.ort(z).p, 1.6])
 		if z >= main.draussen.posten.AB_ZONE:
 			orte.append([main.draussen.posten.spot(z).pos, main.draussen.posten.FREI_R])
+	for k in fk.musikanten.orte():
+		orte.append([fk.musikanten.pos(int(k)), 3.6])
 	for o in orte:
 		if mitte.distance_to(o[0]) < float(o[1]) + ch:
 			job.weg.append([Vector2(o[0].x, o[0].z), o[1]])

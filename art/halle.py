@@ -11,7 +11,7 @@ I = os.path.join(D, "..", "icons")
 WD = mat("WoodDark", (0.36, 0.2, 0.11)); WM = mat("WoodMid", (0.58, 0.37, 0.2)); WL = mat("WoodLight", (0.8, 0.58, 0.34))
 CARPET = mat("Carpet", (0.45, 0.1, 0.16)); CARPET2 = mat("CarpetGold", (0.85, 0.62, 0.2))
 WALL = mat("Tapete", (0.14, 0.32, 0.22)); GOLD = mat("Gold", (1.0, 0.76, 0.22), 0.9, 0.3)
-ROOF = mat("RoofPurple", (0.36, 0.16, 0.42)); SIGN = mat("SignDark", (0.12, 0.06, 0.16))
+ROOF = mat("RoofPurple", (0.62, 0.3, 0.74)); SIGN = mat("SignDark", (0.12, 0.06, 0.16))
 RED = mat("Red", (0.86, 0.16, 0.14)); FELT = mat("Felt", (0.12, 0.48, 0.24)); BLACK = mat("Black", (0.05, 0.05, 0.07), 0.0, 0.4)
 MET = mat("Metal", (0.7, 0.72, 0.76), 0.9, 0.25); KOKOS = mat("Kokos", (0.42, 0.26, 0.14)); KOKOSIN = mat("KokosInnen", (0.95, 0.92, 0.85))
 LEAF = mat("Leaf", (0.25, 0.6, 0.2)); POT = mat("Pot", (0.75, 0.38, 0.2)); STONE = mat("Stone", (0.55, 0.54, 0.5))
@@ -46,7 +46,7 @@ for sx in (-1, 1):
     o.append(cyl(0.08, 1.0, (sx * 4.2, Dp / 2 + 1.0, 0.9), WM, 6))
 # Dach: gestreiftes Tonnendach hinter der Schauwand, zwei Ecktürme mit Zwiebelhauben, Bogen-Eingang mit Lichterkranz
 from bau_kit import *
-STREIF = mat("TuchCreme", (0.93, 0.82, 0.62)); TUCHP = mat("TuchLila", (0.45, 0.18, 0.5)); BULB = mat("Lichterkette", (1.0, 0.85, 0.5), emit=(1.0, 0.7, 0.3))
+STREIF = mat("TuchCreme", (1.0, 0.93, 0.75)); TUCHP = mat("TuchLila", (0.68, 0.32, 0.76)); BULB = mat("Lichterkette", (1.0, 0.85, 0.5), emit=(1.0, 0.7, 0.3))
 o += [box((W + 0.8, Dp + 0.8, 0.35), (0, 0, H + 0.17), WD, 0.05), box((W + 1.0, Dp + 1.0, 0.12), (0, 0, H + 0.36), GOLD, 0.02)]
 seg = 10
 for i in range(seg):  # Tonne quer: Bahnen laufen von links nach rechts über das Haus

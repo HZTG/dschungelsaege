@@ -11,8 +11,8 @@ ROOF = mat("SawRoof", (0.78, 0.24, 0.18)); ROOFD = mat("SawRoofDark", (0.55, 0.1
 IRON = mat("Iron", (0.35, 0.36, 0.4), 0.7, 0.45); STEEL = mat("Steel", (0.82, 0.84, 0.9), 0.9, 0.25); YEL = mat("Warn", (1.0, 0.78, 0.15))
 WATER = mat("Water", (0.3, 0.6, 0.85), 0.0, 0.1); ROPE = mat("Rope", (0.78, 0.66, 0.42))
 from bau_kit import *
-ROT = mat("WoodRed", (0.7, 0.2, 0.15)); ROTD = mat("WoodRedDark", (0.52, 0.14, 0.11)); WEISS = mat("WoodWhite", (0.92, 0.88, 0.78))
-SCHIEFER = mat("RoofSlate", (0.24, 0.32, 0.38)); SCHIEFERD = mat("RoofSlateDark", (0.16, 0.22, 0.28)); BARKL = mat("BarkLog", (0.45, 0.29, 0.17)); STIRN = mat("StirnholzEnd", (0.88, 0.7, 0.44))
+ROT = mat("WoodRed", (0.88, 0.28, 0.2)); ROTD = mat("WoodRedDark", (0.7, 0.2, 0.15)); WEISS = mat("WoodWhite", (0.92, 0.88, 0.78))
+SCHIEFER = mat("RoofSlate", (0.36, 0.48, 0.56)); SCHIEFERD = mat("RoofSlateDark", (0.26, 0.35, 0.43)); BARKL = mat("BarkLog", (0.45, 0.29, 0.17)); STIRN = mat("StirnholzEnd", (0.88, 0.7, 0.44))
 GLUT = mat("LampGlow", (1.0, 0.8, 0.4), emit=(1.0, 0.7, 0.3)); FEN = mat("Window", (1.0, 0.85, 0.5), emit=(0.6, 0.4, 0.1))
 p = []
 # Rote Scheune mit geknicktem Schieferdach, Quergiebel mit großem Sägeblatt über der Säge und Dachreiter

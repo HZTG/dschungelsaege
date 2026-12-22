@@ -6,9 +6,9 @@ from lib import *
 reset()
 from bau_kit import *
 D = os.path.dirname(__file__)
-ST = mat("StoneSand", (0.87, 0.79, 0.62)); STD = mat("StoneSandDark", (0.68, 0.58, 0.43)); KU = mat("RoofKupfer", (0.3, 0.6, 0.52)); KUD = mat("RoofKupferDark", (0.2, 0.45, 0.4))
+ST = mat("StoneSand", (1.0, 0.94, 0.78)); STD = mat("StoneSandDark", (0.86, 0.74, 0.56)); KU = mat("RoofKupfer", (0.42, 0.82, 0.72)); KUD = mat("RoofKupferDark", (0.3, 0.64, 0.56))
 GOLD = mat("Gold", (1.0, 0.76, 0.22), 0.9, 0.3); ROT = mat("ClothRed", (0.72, 0.18, 0.2)); FEN = mat("Window", (1.0, 0.85, 0.5), emit=(0.6, 0.4, 0.1))
-BODEN = mat("StoneFloor", (0.55, 0.42, 0.34)); KNOCH = mat("Knochen", (0.95, 0.91, 0.8)); MET = mat("Metal", (0.3, 0.3, 0.32), 0.8, 0.4); GLOW = mat("LampGlow", (1.0, 0.8, 0.4), emit=(1.0, 0.7, 0.3))
+BODEN = mat("StoneFloor", (0.74, 0.58, 0.46)); KNOCH = mat("Knochen", (0.95, 0.91, 0.8)); MET = mat("Metal", (0.3, 0.3, 0.32), 0.8, 0.4); GLOW = mat("LampGlow", (1.0, 0.8, 0.4), emit=(1.0, 0.7, 0.3))
 o = [box((11.4, 9.7, 0.06), (0, 0.15, 0.03), BODEN)]
 for i in range(-2, 3):  # Bodenplatten
     o.append(box((1.0, 9.4, 0.02), (i * 2.1, 0.15, 0.065), STD))

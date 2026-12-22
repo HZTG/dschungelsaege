@@ -159,7 +159,7 @@ func _text(k: String, s: String, t: Transform3D, pos: Vector3, vor: float, breit
 			l.text = s
 			l.line_spacing = -8.0
 			var w := 1.0
-			for zeile in s.split("\n"):
+			for zeile in tr(s).split("\n"):
 				w = maxf(w, main.font_bold.get_string_size(zeile, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x)
 			l.pixel_size = minf(breit / w, (hoch if hoch > 0.0 else 0.42) / 64.0)
 			l.visibility_range_end = weit

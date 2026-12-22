@@ -35,8 +35,8 @@ def fleck(rx, ry, z, m, zack):  # unregelmäßiger, runder Boden statt einer eck
     return prism(p, 0.03, (0, 0, z), m, plane="XY")
 
 
-r.append(fleck(4.3, 3.05, 0.015, ERDE, 0.06))
-r.append(fleck(3.7, 2.5, 0.027, ERDE2, 0.09))
+r.append(fleck(4.3, 3.05, 0.015, mat("ErdePlatz", (0.85, 0.64, 0.42)), 0.06))
+r.append(fleck(3.7, 2.5, 0.027, mat("ErdePlatzDunkel", (0.6, 0.46, 0.34)), 0.09))
 # ---- Meiler-Platz links: Aschering + Steinkranz
 MX, MY = -2.4, -0.4
 r.append(cyl(2.0, 0.03, (MX, MY, 0.05), ASCHE, 14))

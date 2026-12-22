@@ -196,7 +196,7 @@ func _backen(teile: Array, glatt := false, tausch := {}) -> ArrayMesh:
 			var sm := me.surface_get_material(si) as StandardMaterial3D
 			var i := 1 if not glatt and sm and sm.albedo_texture and sm.resource_name.contains("Wood") else 0
 			var farbe: Color = tausch.get(sm.resource_name, sm.albedo_color) if sm else Color(0.4, 0.65, 0.8)
-			farbe = farbe.srgb_to_linear()
+			farbe = farbe.lightened(0.14).srgb_to_linear() * 1.3  # ohne Textur und klein: etwas heller, sonst versinkt es
 			var a := me.surface_get_arrays(si)
 			var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX] if a[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(a[Mesh.ARRAY_VERTEX].size()))
 			var alt = a[Mesh.ARRAY_COLOR]
@@ -344,7 +344,7 @@ func _fahnen_bauen() -> void:
 	for i in masten.size():
 		var o: Vector3 = (masten[i][2] as Transform3D).origin
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, 0.5), o + Vector3(0, 5.3, 0)))
-		mm.set_instance_color(i, (LP.VIERTEL[masten[i][1]][1] as Color).srgb_to_linear())
+		mm.set_instance_color(i, (LP.VIERTEL[masten[i][1]][1] as Color).lightened(0.2).srgb_to_linear())
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "CampFahnen"
 	mmi.multimesh = mm
@@ -466,6 +466,18 @@ func _huehner(delta: float, ich: Vector3) -> void:
 
 # ---------------------------------------------------------------- Nacht
 
+## Nachts im Camp: Umgebungslicht wärmer und etwas heller, damit Häuser keine schwarzen Umrisse sind (nach welt2/zonen.licht)
+func licht(tag: float) -> void:
+	if main.local_player == null or not is_instance_valid(main.local_player):
+		return
+	var weit: float = main._flat(main.local_player.global_position).distance_to(LP.MITTE)
+	var k := (1.0 - tag) * smoothstep(110.0, 80.0, weit)
+	var e: Environment = main.env_res
+	e.ambient_light_sky_contribution = lerpf(e.ambient_light_sky_contribution, 0.45, k)
+	e.ambient_light_color = e.ambient_light_color.lerp(Color(0.6, 0.47, 0.44), k)
+	e.ambient_light_energy += 0.35 * k
+
+
 ## Lichtflecken unter Laternen und vor Türen als Bild für den Boden-Shader (kostet kein echtes Licht)
 func licht_neu() -> void:
 	if headless or main.boden_mat == null:
@@ -502,11 +514,11 @@ func _lampen_suchen() -> void:
 	dateien = main._glb_cache.size()
 	for f in main._glb_cache:
 		for k in main._glb_cache[f]:
-			var me := main._glb_cache[f][k] as Mesh
-			if me == null:
+			var me = main._glb_cache[f][k]  # Mesh oder Lage ("@pos")
+			if not me is Mesh:
 				continue
 			for i in me.get_surface_count():
-				var m := me.surface_get_material(i) as StandardMaterial3D
+				var m: StandardMaterial3D = me.surface_get_material(i) as StandardMaterial3D
 				if m and m.emission_enabled and m.resource_name in LAMPEN and not m in lampen:
 					lampen.append(m)
 	nacht = -1.0
