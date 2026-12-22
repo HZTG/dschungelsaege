@@ -287,7 +287,7 @@ func _pilz_at(key: Vector2i) -> Vector3:
 	if h % 3 != 0:
 		return Vector3.INF
 	var p := Vector3((key.x + 0.2 + 0.6 * float(h % 97) / 97.0) * PILZ_CELL, 0, (key.y + 0.2 + 0.6 * float(h % 89) / 89.0) * PILZ_CELL)
-	if not main._meadow(p) or main._on_trail(p, 4.0):
+	if not main._meadow(p) or main._on_trail(p, 4.0) or (main.draussen and main.draussen.spaet.frei_halten(p, 2.5)):
 		return Vector3.INF
 	return p
 

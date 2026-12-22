@@ -211,9 +211,9 @@ func _punkte_module() -> void:
 		_p(["freund", "baum"], main.freunde.BAUM_POS, 3.8, Vector3(3, 4.5, 3))
 	if main.halle and main.halle.hall:
 		for i in main.halle.SLOT_X.size():
-			_p(["halle", 0, i], main.halle.hall.to_global(Vector3(main.halle.SLOT_X[i], 0, main.halle.SLOT_Z)), 2.4, Vector3(0.9, 2.2, 1.0), 1)
-		_p(["halle", 1, 0], main.halle.hall.to_global(main.halle.HUT_POS), 3.0, Vector3(1.8, 2.0, 1.4), 1)
-		_p(["halle", 2, 0], main.halle.hall.to_global(main.halle.HL_POS), 3.0, Vector3(1.8, 2.0, 1.4), 1)
+			_p(func(_q): return main.halle.teil_key(0, i), main.halle.hall.to_global(Vector3(main.halle.SLOT_X[i], 0, main.halle.SLOT_Z)), 2.4, Vector3(1.1, 2.2, 1.0), 1)
+		_p(func(_q): return main.halle.teil_key(1, 0), main.halle.hall.to_global(main.halle.HUT_POS), 3.0, Vector3(1.8, 2.0, 1.4), 1)
+		_p(func(_q): return main.halle.teil_key(2, 0), main.halle.hall.to_global(main.halle.HL_POS), 3.0, Vector3(1.8, 2.0, 1.4), 1)
 	var do: Node = main.dorf
 	if do:
 		_p(["dorf", "brot"], do.BROT_POS, 3.2, Vector3(2.0, 2.2, 1.8), 1)
@@ -396,6 +396,8 @@ func _zustand(pos: Vector3) -> Array:
 		for r in main.holz2.riesen.values():
 			if r.tr.has(me):
 				return main.holz2.target(pos)
+	if main.schleichen.haelt(me):
+		return ["affe_e", "halten"]
 	if main.feste.wurf_aktiv:
 		return ["fest", "wurf"]
 	if main.funktionen and main.funktionen.duell and main.funktionen.duell.phase == "lauf" and main.funktionen.duell.meine_seite() >= 0:
@@ -406,12 +408,12 @@ func _zustand(pos: Vector3) -> Array:
 ## Auge und Blickrichtung. Handy: aus der Brust nach vorn, die Kamera schaut dort von oben.
 func auge() -> Vector3:
 	var lp = main.local_player
-	return lp.global_position + Vector3(0, 1.0, 0) if lp.mob else lp.cam.global_position
+	return lp.global_position + Vector3(0, 1.0, 0) if lp.mob else lp.blick().origin
 
 
 func richtung() -> Vector3:
 	var lp = main.local_player
-	return Vector3(-sin(lp.yaw), 0, -cos(lp.yaw)) if lp.mob else -lp.cam.global_basis.z
+	return Vector3(-sin(lp.yaw), 0, -cos(lp.yaw)) if lp.mob else -lp.blick().basis.z
 
 
 ## Für die Blick-Tests der Module: Kosinus des Winkels zum Punkt, aber der Punkt zählt als Kugel (KUGEL).
@@ -478,7 +480,7 @@ func suche() -> Array:
 		best = _wald(lp, pos)
 	if best.key.is_empty() and main.handwerk:  # Kettensäge pflegen geht überall, wenn sonst nichts im Blick ist
 		best = {"key": main.handwerk.target(pos)}
-	if best.key.is_empty():  # Module, die nur in der alten Kette stehen
+	if best.key.is_empty() and not (main.baustellen and main.baustellen.zu_bei(pos, 6.0)):  # Module, die nur in der alten Kette stehen
 		kette = true
 		best = {"key": main._interact_target(), "w": 1.0, "p": Vector3.INF, "kreuz": false, "spot": {}}
 		kette = false
@@ -518,6 +520,8 @@ func _kandidaten(pos: Vector3) -> Array:
 			k.key = t
 			k.w += i * 0.0001
 			out.append(k)
+	if main.baustellen and not main.baustellen.zu_flaechen.is_empty():  # Update 149: leerer Bauplatz, dort gibt es nur die Bautafel
+		out = out.filter(func(k): return str(k.key[0]) == "bst" or k.p == Vector3.INF or not main.baustellen.zu_bei(k.p))
 	return out
 
 
@@ -695,7 +699,7 @@ func _umriss() -> void:
 		return
 	if ziel != um_key:
 		um_key = ziel
-		_huellen_setzen(_vorbilder() if not ziel.is_empty() else [])
+		_huellen_setzen(_vorbilder() if not ziel.is_empty() and not main.komfort.hud_aus else [])
 	if mat:
 		mat.set_shader_parameter("farbe", GOLD if geht else GRAU)
 
@@ -705,6 +709,10 @@ func _vorbilder() -> Array:
 	if ziel.size() > 2 and str(ziel[0]) == "fk" and str(ziel[2]) in ["brunnen", "platz", "stand", "brett", "tafel"]:  # ganze Stände der Spaß-Ecke
 		var fm := main.funktionen.get_node_or_null(str(ziel[1])) as Node
 		n = fm.get("node") if fm else null
+	if not ziel.is_empty() and str(ziel[0]) == "halle":  # Hebel, Knopf, Chips, Schale: nur dieses Teil
+		n = main.halle.teil_node(ziel)
+		if n == null:
+			return []
 	var out: Array = []
 	if n != null and is_instance_valid(n):
 		out = _modelle(n)

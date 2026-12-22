@@ -45,7 +45,14 @@ func item(platz: int) -> String:
 
 
 func menge(k: String) -> int:
+	if k == "gitarre":  # gehört einem oder nicht, liegt nie im Rucksack
+		return int(main.funktionen != null and main.funktionen.gitarre.meine())
 	return int(main.my_inv.get(k, 0))
+
+
+## Hat man das in der Hand, auch wenn es das letzte war und gerade brennt (rauchen.gd)
+func da(k: String) -> bool:
+	return k != "" and (menge(k) > 0 or main.rauchen.brennt(main._my_id()) == k)
 
 
 ## Platz (0..8) einer Sache oder -1
@@ -72,11 +79,13 @@ func inventar(neu: Dictionary, alt: Dictionary) -> void:
 	var l: Array = main.cfg.leiste.duplicate()
 	l.resize(FELDER - ERSTE)
 	var geaendert := false
+	neu = neu.duplicate()
+	neu["gitarre"] = menge("gitarre")
 	for k in main.ITEMS:
 		if str(main.ITEMS[k].use) == "" or int(neu.get(k, 0)) <= 0 or l.has(k):
 			continue
 		for i in l.size():
-			if l[i] == null or str(l[i]) == "" or int(neu.get(l[i], 0)) <= 0:
+			if l[i] == null or str(l[i]) == "" or (int(neu.get(l[i], 0)) <= 0 and main.rauchen.brennt(main._my_id()) != l[i]):
 				l[i] = k
 				geaendert = true
 				break
@@ -85,7 +94,7 @@ func inventar(neu: Dictionary, alt: Dictionary) -> void:
 		main._save_settings()
 	if not alt.is_empty():
 		for i in l.size():
-			if l[i] != null and int(neu.get(l[i], 0)) > int(alt.get(l[i], 0)):
+			if l[i] != null and l[i] != "gitarre" and int(neu.get(l[i], 0)) > int(alt.get(l[i], 0)):
 				huepfer[i + ERSTE] = Time.get_ticks_msec()
 
 
@@ -105,6 +114,8 @@ func item_dran() -> String:
 
 ## Taste 1 bis 9. true = war für die Leiste
 func taste(event: InputEvent) -> bool:
+	if main.funktionen and main.funktionen.gitarre.taste(event):
+		return true
 	for i in FELDER:
 		if event.is_action_pressed("item%d" % (i + 1)):
 			waehlen(i, true)
@@ -116,7 +127,7 @@ func waehlen(i: int, taste_nochmal := false) -> void:
 	if i == 1 and not hat_waffe():
 		main.notify_local("Noch keine Waffe. Die erste schmiedest du in Zone %d in der Schmiede." % int(main.WEAPONS[0].zone))
 		return
-	if i >= ERSTE and menge(item(i)) <= 0:
+	if i >= ERSTE and not da(item(i)):
 		main.notify_local("Dieser Platz ist leer. Neue Sachen legen sich von allein hinein." if item(i) == "" else "%s ist gerade alle." % main.ITEMS[item(i)].name)
 		return
 	if i == wahl and taste_nochmal:
@@ -135,7 +146,7 @@ func waehlen(i: int, taste_nochmal := false) -> void:
 func rad(schritt: int) -> void:
 	for n in range(1, FELDER + 1):
 		var i := posmod(wahl + schritt * n, FELDER)
-		if i == 0 or (i == 1 and hat_waffe()) or (i >= ERSTE and menge(item(i)) > 0):
+		if i == 0 or (i == 1 and hat_waffe()) or (i >= ERSTE and da(item(i))):
 			waehlen(i)
 			return
 
@@ -143,7 +154,7 @@ func rad(schritt: int) -> void:
 func benutzen() -> void:
 	var k := item_dran()
 	var jetzt := Time.get_ticks_msec()
-	if k == "" or menge(k) <= 0 or jetzt < frei_ab:
+	if not da(k) or jetzt < frei_ab or main.schleichen.haelt(main._my_id()):
 		return
 	frei_ab = jetzt + (ESSEN_MS if k in ESSEN else PAUSE_MS)
 	huepfer[wahl] = jetzt
@@ -152,6 +163,12 @@ func benutzen() -> void:
 
 ## Eine Sache benutzen (auch aus dem Rucksack)
 func nutzen(k: String) -> void:
+	if k == "gitarre":
+		main.funktionen.gitarre.klick()
+		return
+	if main.RAUCH.has(k):
+		main.rauchen.benutzen(k)
+		return
 	main.req_item.rpc_id(1, k, "use")
 	main.play_sfx("pop", null, -2.0, 0.7)
 	if k in ESSEN:
@@ -166,7 +183,7 @@ static func verb(k: String) -> String:
 		return "Aufessen"
 	if k.begins_with("trank"):
 		return "Trinken"
-	return {"zigarette": "Rauchen", "joint": "Rauchen", "zigarre": "Rauchen", "feuerwerk": "Zünden", "karte": "Lesen", "kiste": "Aufmachen", "glueck": "Ziehen"}.get(k, "Benutzen")
+	return {"zigarette": "Rauchen", "joint": "Rauchen", "zigarre": "Rauchen", "feuerwerk": "Zünden", "karte": "Lesen", "kiste": "Aufmachen", "glueck": "Ziehen", "gitarre": "Spielen"}.get(k, "Benutzen")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -198,7 +215,7 @@ func _process(_delta: float) -> void:
 	bar.visible = main.in_game and main.stats_panel.visible and not main.build_mode
 	if not main.in_game or main.players_node == null:
 		return
-	if wahl >= ERSTE and menge(item(wahl)) <= 0 and Time.get_ticks_msec() > frei_ab:
+	if wahl >= ERSTE and not da(item(wahl)) and Time.get_ticks_msec() > frei_ab:
 		wahl = 0  # alles verbraucht: Axt wieder in die Hand
 	if wahl == 1 and not hat_waffe():
 		wahl = 0
@@ -216,13 +233,14 @@ func _process(_delta: float) -> void:
 
 func _in_hand(p: Node, k: String) -> void:
 	var arbeitet: bool = p.hammer_t > 0.0 or (p.is_local() and main.build_mode)
-	p.tool_pivot.visible = k == "" or arbeitet
-	var ist: bool = k != "" and k != "#waffe" and not arbeitet
+	var affe: bool = main.schleichen.haelt(p.peer_id)  # hat einen Affenschwanz in der Hand
+	p.tool_pivot.visible = (k == "" or arbeitet) and not affe
+	var ist: bool = k != "" and k != "#waffe" and k != "gitarre" and not arbeitet and not affe and not main.rauchen.zeigt(p.peer_id, k)  # Gitarre: gitarre.gd hält sie mit beiden Händen
 	_modell(p.arm_r, k if ist else "", Vector3(0, -0.5, -0.12), 0.3, Vector3(PI / 2, 0, 0))
 	if p.view_pivot:
-		p.vtool.visible = k == "" or arbeitet
+		p.vtool.visible = p.tool_pivot.visible
 		var isst: bool = main.haende and main.haende.anim == "essen"
-		_modell(p.view_pivot, k if ist and not isst else "", Vector3(0, 0.05, -0.04), 0.26, Vector3(0.1, 0.6, 0))
+		_modell(p.view_pivot, k if ist and not isst else "", Vector3(0, 0.0, -0.05), 0.26, Vector3(0.1, 0.6, 0))
 
 
 func _modell(an: Node3D, k: String, pos: Vector3, gr: float, dreh: Vector3) -> void:
@@ -286,13 +304,18 @@ func _malen() -> void:
 		if i == wahl:
 			r = r.grow(3)
 		bar.draw_style_box(main.guistil.leiste_sb(i == wahl), r)
-		var da: bool = i == 0 or (i == 1 and hat_waffe()) or (i >= ERSTE and menge(item(i)) > 0)
+		var voll: bool = i == 0 or (i == 1 and hat_waffe()) or (i >= ERSTE and da(item(i)))
 		var bild := _bild(i)
 		if bild:
-			bar.draw_texture_rect(bild, Rect2(r.get_center() - Vector2(20, 18), Vector2(40, 40)), false, Color.WHITE if da else Color(0.25, 0.22, 0.2, 0.55))
+			bar.draw_texture_rect(bild, Rect2(r.get_center() - Vector2(20, 18), Vector2(40, 40)), false, Color.WHITE if voll else Color(0.25, 0.22, 0.2, 0.55))
 		bar.draw_string_outline(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.1, 0.05, 0.02))
 		bar.draw_string(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.9, 0.55))
-		if i >= ERSTE and da:
+		if i >= ERSTE and voll and main.rauchen.brennt(main._my_id()) == item(i):  # brennt: so viel ist noch übrig
+			var br: float = (r.size.x - 14.0) * main.rauchen.rest(main._my_id())
+			bar.draw_rect(Rect2(r.position.x + 7, r.position.y + 21, r.size.x - 14, 4), Color(0.1, 0.05, 0.02, 0.7))
+			bar.draw_rect(Rect2(r.position.x + 7, r.position.y + 21, br, 4), Color(0.97, 0.95, 0.88))
+			bar.draw_rect(Rect2(r.position.x + 5 + br, r.position.y + 20, 5, 6), Color(1, 0.45, 0.1))
+		if i >= ERSTE and menge(item(i)) > 0:
 			var t := str(menge(item(i)))
 			var b := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
 			var p := r.end - Vector2(b + 6, 6)

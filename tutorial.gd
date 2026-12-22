@@ -7,7 +7,7 @@ extends Node
 ## - Tipps-Buch auf einem Pult am Lagerfeuer: [E] hebt das Buch vor die Augen, blättern mit A/D, Mausrad oder Knöpfen.
 ## - Langsamer Start: nach jedem Kapitel eine Pause (frei spielen), dann meldet sich Lumi wieder ([E] bei ihr: sofort weiter).
 ## Fortschritt lokal in cfg.tut (Index in SCHRITTE). Altes Tutorial (17 Schritte) wird einmal umgerechnet (cfg.tutv = 2),
-## wer es fertig hatte, bleibt fertig. [F1] überspringt. Nur lokal (jeder Spieler hat sein eigenes Tutorial).
+## wer es fertig hatte, bleibt fertig. [F4] überspringt. Nur lokal (jeder Spieler hat sein eigenes Tutorial).
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
@@ -22,7 +22,7 @@ const KURZ := ["Start", "Lager", "Stärker", "Helfer", "Bauen", "Camp", "Natur",
 const SCHRITTE := [
 	[0, "Hallo, ich bin Lumi! Hau diesen Baum mit [Linksklick] um.", "baum", "felled", "hacken"],
 	[0, "Super! Lauf über die Stämme, dann trägst du sie.", "stamm", "carry", "tragen"],
-	[0, "Lauf mit dem Holz in den grünen Kreis an der Sägemühle!", "muehle", "sold", "verkaufen"],
+	[0, "Lauf mit dem Holz in den grünen Kreis am Sägebock!", "muehle", "sold", "verkaufen"],
 	[0, "Geld! Am Amboss in der Schmiede schleifst du die Axt mit [E].", "schmiede", "tool", "zeigen"],
 	[0, "Klasse! Hack in Ruhe weiter, ich melde mich wieder.", "", "pause", "hacken"],
 	[1, "Schau mal in deinen Rucksack: drück [Tab].", "", "inv", "folgen"],
@@ -55,6 +55,12 @@ const BUCH := [
 	[["Bäume fällen", "[Linksklick] hackt. Der leuchtende Ring am Stamm macht dreifachen Schaden."],
 	 ["Holz tragen", "Lauf über die Stämme, dann landen sie in deinem Rucksack."],
 	 ["Stämme werfen [Q]", "Drück [Q] und ein Stamm fliegt nach vorn. Halten wirft mehrere. Freunde können sie aufheben."],
+	 ["Das Camp wächst", "Am Anfang steht fast nur das Lagerfeuer. An jeder Bautafel lässt du mit [E] ein Gebäude bauen. Hämmer mit [E] mit, dann ist es schneller fertig. In jeder neuen Zone kommen Bauplätze dazu."],
+	 ["Neue Ansichten [V] und [F1]", "[V] wechselt die Ansicht: durch deine Augen, von hinten, von vorne. [F1] blendet alle Anzeigen aus und wieder ein."],
+	 ["Helfer rufen [Mausrad-Klick]", "Klick mit dem Mausrad auf einen Baum oder einen Wächter. Um den Stamm liegt dann ein rot-weißes Band, und deine freien Helfer hacken mit. Noch ein Klick schickt sie zurück."],
+	 ["Rauchen", "Zigarette, Joint oder Zigarre unten in der Leiste wählen. Der erste Klick zündet an, jeder weitere ist ein Zug. Gedrückt halten macht eine dicke Wolke."],
+	 ["Schleichen [Strg]", "Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen."],
+	 ["Eigene Gitarre", "Fritz' zweite Gitarre steht neben der Bühne: kaufen oder mit 3 gut gespielten Liedern freispielen. In der Leiste wählen, Linksklick: Lied aussuchen oder frei spielen. Laufen geht dabei auch."],
 	 ["Verkaufen", "Lauf mit dem Holz in einen grünen Kreis: an der Sägemühle, am Holzhof oder an einem Laster. Ist der Rucksack voll, zeigen Pfeile am Boden den Weg."],
 	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst Schleifen, dann Veredeln, dann schmiedest du eine neue Axt. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller."],
 	 ["Holzfäller-Level", "Jeder Baum gibt Erfahrung. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone."],
@@ -65,7 +71,7 @@ const BUCH := [
 	 ["Preise", "Ab Zone 3 wird alles Geld kleiner: Preise, Holzwerte, Belohnungen. Erspartes ist in der neuen Zone mehr wert."],
 	 ["Team-Ziele", "Jede Woche 3 Ziele für alle zusammen, unten auf dem Wettbewerbs-Brett. Jedes gibt allen eine Axt-Truhe."],
 	 ["Essen", "Früchte isst du mit [1] bis [5]. Brot von Bäckerin Berta gibt mehr Schaden."],
-	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. [F1] überspringt das Tutorial."]],
+	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. [F4] überspringt das Tutorial."]],
 	[["Rucksack [Tab]", "Alles steckt in Fächern. Maus drüber zeigt, was es ist. Linksklick benutzt, Rechtsklick verkauft."],
 	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
 	 ["Holzlager", "[E] hebt Stämme auf. Daneben steht das Rohstoff-Regal: [E] räumt Harz, Erze und Juwelen fürs Team ein."],
@@ -76,7 +82,7 @@ const BUCH := [
 	 ["Wackel-Turm", "Neben der Mühle. Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
 	[["Mein Baum", "Jeder hat einen eigenen Baum im Camp (Kompass: Mein Baum). [E] öffnet das Upgrade-Fenster."],
 	 ["Kristalle", "Jedes Upgrade, das du kaufst, lässt an deinem Baum Kristalle wachsen."],
-	 ["Baumeister-Hütte", "Ein Modelltisch pro Station. Am Namensschild baust du die Station aus, draußen wächst sie mit."],
+	 ["Baumeister-Hütte", "Drinnen steht ein Modelltisch pro Station. Schau ihn an und drück [E]: Der Baumeister baut die echte Station größer."],
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
 	 ["Juwelen", "[K] hebt deine Axt vor die Augen. Zieh die Runen-Steine in andere Fassungen."],
 	 ["Domino-Kraft", "Gibt es an der Schmiede. Jede Stufe reißt mehr Bäume mit um."]],
@@ -97,7 +103,7 @@ const BUCH := [
 	 ["Band", "Spielt Fritz' Band, leuchtet vorne ein Platz: [E] und mit [Linksklick] mitspielen."],
 	 ["Kleiderschrank", "Im Wohnviertel an der Weststraße. Hut, Handschuhe, Tattoo, Gangart und Bart."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
-	 ["Glücks-Halle", "Südlich vom Camp warten die Automaten."],
+	 ["Glücks-Halle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
 	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink, die Wetterstation zeigt Regen und Ereignisse vorher."],
 	 ["Papier und Zeitung", "Ab Zone 5 und 6. Holz wird Papier, Papier wird Karten mit roten Kreuzen und eure eigene Zeitung."],
 	 ["Harz und Leuchtturm", "Ab Zone 7 und 9. Harz wird Fackel, Seife, Leim. Nachts zeigt der Leuchtturm den Heimweg."],
@@ -131,6 +137,8 @@ const PRO_SEITE := 3
 # ---- Zustand
 var migriert := false
 var shown := -1
+var bau_k := ""            # Baustelle, auf die der Schritt wartet
+var bau_satz := ""
 var step_t := 0.0
 var weiter := false
 var ziel := Vector3.INF
@@ -266,7 +274,7 @@ func bauen() -> void:
 	pult.name = "TippsPult"
 	main.add_child(pult)
 	var pm := MeshInstance3D.new()
-	pm.mesh = main.glb_mesh(GLB, "TbPult")
+	pm.mesh = main.glb_mesh("res://models/platz.glb", "TbPult")  # Update 149: art/platz.py
 	pult.add_child(pm)
 	var auf := Node3D.new()  # schräges Lesebrett
 	auf.position = Vector3(0, 1.12, 0)
@@ -510,13 +518,17 @@ func _schritt_tick(delta: float) -> void:
 	var i := schritt()
 	var d: Array = SCHRITTE[i]
 	var bed: String = d[3]
+	bau_k = main.baustellen.fehlt(str(d[2]))
+	if bau_k != "":  # Update 149: das Gebäude dafür muss erst gebaut werden
+		_bau_tick(delta)
+		return
 	if shown != i:
 		shown = i
 		step_t = 0.0
 		weiter = false
 		ziel_baum = -1
 		ziel_t = 0.0
-		_blase_setzen(d[1], "Lumi  %d/%d   ·   [F1] überspringen" % [i + 1, n()])
+		_blase_setzen(d[1], "Lumi  %d/%d   ·   [F4] überspringen" % [i + 1, n()])
 		main.play_sfx("coin", null, -10.0, 2.2)
 	if main.overlay_kind == "" or bed != "pause":
 		step_t += delta
@@ -535,6 +547,24 @@ func _schritt_tick(delta: float) -> void:
 		main.play_sfx("coin", null, -4.0, 1.5)
 		if main.tut_fee:
 			main.chips(main.tut_fee.global_position, Color(1, 0.95, 0.5), 10)
+
+
+## Der Schritt braucht ein Gebäude, das noch nicht steht: Lumi zeigt auf die Bautafel und sagt, wie es entsteht
+func _bau_tick(delta: float) -> void:
+	var satz: String = main.baustellen.tut_satz(bau_k)
+	if shown != -2 or satz != bau_satz:
+		shown = -2
+		bau_satz = satz
+		step_t = 0.0
+		_blase_setzen(satz, "Lumi  %d/%d   ·   [F4] überspringen" % [schritt() + 1, n()])
+		main.play_sfx("coin", null, -10.0, 2.2)
+	step_t += delta
+	var arm: bool = main.money < main.baustellen.preis(bau_k) and not main.baustellen.offen().has(bau_k)
+	main.tut_fee.visible = true
+	blase.visible = main.overlay_kind == "" and (not arm or step_t < 12.0)
+	ziel = Vector3.INF if arm else main.baustellen.tafel_ort(bau_k)
+	_lumi_fliegen(delta, false)
+	_spur(delta)
 
 
 func _erfuellt(bed: String, zk: String) -> bool:

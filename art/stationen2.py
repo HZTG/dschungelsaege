@@ -71,36 +71,78 @@ def fachwerk(x0, x1, y, z0, z1, along='x'):
     return r
 
 
-# ================================================================ Schmiede
+# ================================================================ Schmiede (Update 149, Adrian: "die Schmiede erkennt man kaum")
+# Dunkler Basalt, geschwungenes Kupferrot-Dach, glühendes Feuertor nach vorn, dicker Schlot mit Glutschlitzen, Riesen-Amboss auf dem Vordach.
 # Haus x -4.1..1.7, y -2.6..2.6; offene Esse unter Vordach bei x 2.8 (Glut im Spiel bei Blender (2.8, 0.75, 0.9)); Amboss (1.5, -2.5)
+import bau_kit as bk
+BASALT = mat("BasaltStein", (0.3, 0.31, 0.38)); BASALT2 = mat("BasaltSteinHell", (0.43, 0.44, 0.52))
+ROT = mat("SchmiedeDach", (0.8, 0.27, 0.13)); ROT2 = mat("SchmiedeDachDunkel", (0.6, 0.17, 0.09)); KUPFER = mat("Kupfer", (0.86, 0.5, 0.26), 0.6, 0.35)
 s = [box((8.8, 6.6, 0.3), (-0.2, 0, 0.15), STONED, 0.04)]
 random.seed(4)
 for i in range(18):  # Pflastersteine
     s.append(box((random.uniform(0.6, 1.0), random.uniform(0.5, 0.8), 0.06), (random.uniform(-4.2, 3.9), random.uniform(-3.0, 3.0), 0.31), STONE, 0.02))
-s.append(box((5.8, 5.4, 1.3), (-1.2, 0, 0.95), STONE, 0.05, 2))  # Stein-Sockel
-for i in range(4):
-    s.append(box((5.86, 5.46, 0.05), (-1.2, 0, 0.5 + i * 0.3), STONED))
-s += fachwerk(-4.1, 1.7, 2.62, 1.6, 3.7) + fachwerk(-4.1, 1.7, -2.62, 1.6, 3.7)
-s += fachwerk(-2.62, 2.62, -4.1, 1.6, 3.7, along='y') + fachwerk(-2.62, 2.62, 1.7, 1.6, 3.7, along='y')
-s += [giebel(-4.1, 1.7, 2.62, 3.7, 5.5, PUTZ), giebel(-4.1, 1.7, -2.62, 3.7, 5.5, PUTZ), box((0.14, 0.14, 1.6), (-1.2, 2.74, 4.45), WD)]
-s += dach(-4.7, 2.3, -3.1, 3.1, 3.55, 5.6, SLATE, SLATE2, 0.18, 5)
-# Tuer + Fenster mit Laeden vorne (+Y)
-s += [box((1.1, 0.12, 2.0), (-2.6, 2.72, 1.3), WM, 0.02), box((1.3, 0.14, 0.18), (-2.6, 2.74, 2.35), WD),
-      box((0.08, 0.06, 0.08), (-2.2, 2.82, 1.3), IRON)]
-for i in range(4):
-    s.append(box((0.04, 0.13, 1.9), (-3.05 + i * 0.3, 2.73, 1.3), WD))
-s += [box((1.0, 0.1, 0.8), (-0.4, 2.7, 2.65), WIN), box((1.2, 0.14, 0.12), (-0.4, 2.74, 3.1), WD), box((1.2, 0.14, 0.12), (-0.4, 2.74, 2.2), WD),
-      box((0.45, 0.08, 0.9), (-1.2, 2.76, 2.65), WM, 0.01), box((0.45, 0.08, 0.9), (0.4, 2.76, 2.65), WM, 0.01)]
-# Schornstein aus Ziegeln ueber der Esse
-s += [box((1.2, 1.2, 6.3), (2.85, -1.0, 3.3), BRICK, 0.03), box((1.45, 1.45, 0.25), (2.85, -1.0, 6.5), STONED, 0.02),
-      box((0.8, 0.8, 0.1), (2.85, -1.0, 6.65), SOOT)]
-for i in range(9):
-    s.append(box((1.24, 1.24, 0.04), (2.85, -1.0, 0.8 + i * 0.6), STONED))
-# Vordach ueber der Esse: Pultdach auf zwei Pfosten, faellt nach aussen
-s += [box((0.22, 0.22, 2.9), (4.1, 1.6, 1.45), WD, 0.02), box((0.22, 0.22, 2.9), (4.1, -1.6, 1.45), WD, 0.02),
-      box((0.2, 3.6, 0.2), (4.1, 0, 2.9), WD)]
+# Wände: hinten und an den Seiten Basalt mit einzelnen vorstehenden Steinen, vorn das Feuertor
+TX, TR = -1.2, 1.25   # Tor: Mitte und Radius
+def stein_wand(x, y, w, d, h):
+    r = [box((w, d, h), (x, y, 0.3 + h / 2), BASALT, 0.05)]
+    for k in range(int(max(w, d) * h * 0.9)):
+        z = random.uniform(0.6, 0.1 + h)
+        for v in (-1, 1):
+            if w > d:
+                r.append(box((random.uniform(0.4, 0.75), 0.08, 0.28), (x + random.uniform(-0.45, 0.45) * w, y + v * d / 2, z), BASALT2, 0.03))
+            else:
+                r.append(box((0.08, random.uniform(0.4, 0.75), 0.28), (x + v * w / 2, y + random.uniform(-0.45, 0.45) * d, z), BASALT2, 0.03))
+    return r
+s += stein_wand(-1.2, -2.45, 5.8, 0.35, 3.4) + stein_wand(-3.95, 0, 0.35, 5.2, 3.4) + stein_wand(1.55, 0, 0.35, 5.2, 3.4)
+s += stein_wand(-3.35, 2.45, 1.55, 0.35, 3.4) + stein_wand(0.95, 2.45, 1.55, 0.35, 3.4)
+bogen = [(TX + math.cos(w) * TR, 2.0 + math.sin(w) * TR) for w in [math.pi * i / 10 for i in range(11)]]
+for i in range(10):  # Wand über dem Bogen, Stück für Stück
+    (xa, za), (xb, zb) = bogen[i], bogen[i + 1]
+    s.append(prism([(xb, zb), (xa, za), (xa, 3.7), (xb, 3.7)], 0.35, (0, 2.45, 0), BASALT, plane='XZ'))
+for i in range(11):  # Keilsteine rund um das Tor, der oberste aus Kupfer
+    w = math.pi * i / 10
+    s.append(box((0.42, 0.55, 0.36), (TX + math.cos(w) * (TR + 0.2), 2.5, 2.0 + math.sin(w) * (TR + 0.2)), KUPFER if i == 5 else (BASALT2 if i % 2 else STONED), 0.05, rot=(0, -w, 0)))
+for v in (-1, 1):
+    for k in range(4):
+        s.append(box((0.44, 0.55, 0.4), (TX + v * (TR + 0.2), 2.5, 0.5 + k * 0.43), BASALT2 if k % 2 else STONED, 0.05))
+# Im Tor: großer Ofen mit Glut und Flammen, davor ein Eisengitter halb hoch
+s += [box((2.6, 0.3, 3.0), (TX, 0.95, 1.7), SOOT), box((2.3, 1.2, 0.5), (TX, 1.6, 0.55), BRICK, 0.05), box((2.0, 0.9, 0.16), (TX, 1.65, 0.86), GLUT, 0.05)]
+for i, (x, h) in enumerate(((-0.75, 0.7), (-0.35, 1.25), (0.05, 0.95), (0.4, 1.45), (0.78, 0.8))):
+    s.append(cyl(0.24, h, (TX + x, 1.45 + 0.12 * (i % 2), 0.9 + h / 2), GLUT, 6, r2=0.02))
+for i in range(7):
+    s.append(cyl(0.035, 0.85, (TX - 1.05 + i * 0.35, 2.42, 0.72), IRON, 6))
+s.append(box((2.4, 0.08, 0.1), (TX, 2.42, 1.15), IRON, 0.02))
+# rundes glühendes Fenster an der Seite, Giebel
+s += [cyl(0.5, 0.42, (-3.95, 0.2, 2.5), WIN, 10, rot=(0, math.pi / 2, 0)), cyl(0.62, 0.36, (-3.95, 0.2, 2.5), IRON, 10, rot=(0, math.pi / 2, 0)),
+      box((0.46, 0.08, 1.0), (-3.95, 0.2, 2.5), IRON), box((0.46, 1.0, 0.08), (-3.95, 0.2, 2.5), IRON)]
+prof = [(3.75, 3.35), (2.55, 3.95), (1.35, 5.05), (0.0, 6.9)]   # unten flach, oben steil: Zipfeldach
+s += bk.stell(bk.dach(6.3, prof, ROT, ROT2, WD, 0.16, 0.6, 7)+ [bk.giebel(prof, 2.55, BASALT, 0.2, 3.6, 0.75), bk.giebel(prof, -2.55, BASALT, 0.2, 3.6, 0.75)], (-1.2, 0, 0), math.pi / 2)
+for v in (-1, 1):  # Kupferspitzen am First
+    s += [cyl(0.13, 0.9, (-1.2, v * 3.0, 7.35), KUPFER, 6, r2=0.02), ico(0.2, (-1.2, v * 3.0, 7.05), KUPFER, 1)]
+# Riesen-Amboss auf einem Balken über dem Tor: das Wahrzeichen, dahinter gekreuzte Hämmer
+AZ = 4.25
+s += [box((2.7, 0.9, 0.22), (TX, 3.05, AZ - 0.22), WD, 0.04)]
+for v in (-1, 1):
+    s.append(box((0.18, 1.0, 0.18), (TX + v * 1.1, 2.95, AZ - 0.65), WD, 0.02, rot=(-0.8, 0, 0)))
+s += [box((1.15, 0.6, 0.22), (TX, 3.1, AZ), IRON, 0.05), box((0.62, 0.42, 0.42), (TX, 3.1, AZ + 0.28), IRON, 0.06), box((1.5, 0.62, 0.4), (TX + 0.1, 3.1, AZ + 0.68), METAL, 0.06),
+      cyl(0.2, 0.8, (TX - 0.98, 3.1, AZ + 0.7), METAL, 8, rot=(0, -math.pi / 2, 0), r2=0.03), box((1.3, 0.5, 0.05), (TX + 0.1, 3.1, AZ + 0.89), GLUT, 0.01)]
+for v in (-1, 1):
+    s += [box((0.13, 0.12, 2.3), (TX + v * 0.42, 2.78, AZ + 1.35), WL, 0.02, rot=(0, v * 0.62, 0)),
+          box((0.78, 0.4, 0.44), (TX + v * 1.12, 2.78, AZ + 2.32), KUPFER if v > 0 else METAL, 0.06, rot=(0, v * 0.62, 0))]
+# Schlot: achteckig, wird nach oben schmaler, Eisenbänder und Glutschlitze
+CX, CY = 2.85, -1.0
+s += [cyl(0.95, 4.2, (CX, CY, 2.3), BASALT, 8, r2=0.72), cyl(0.72, 2.3, (CX, CY, 5.5), BRICK, 8, r2=0.55), cyl(0.8, 0.35, (CX, CY, 6.7), STONED, 8, r2=0.88),
+      cyl(0.55, 0.06, (CX, CY, 6.9), GLUT, 8)]
+for z, r in ((1.6, 0.93), (3.0, 0.85), (4.4, 0.77), (5.6, 0.68)):
+    s.append(cyl(r, 0.16, (CX, CY, z), IRON, 8))
+for z in (3.7, 5.0):
+    for w in (0.4, 2.0, 3.55, 5.1):
+        s.append(box((0.16, 0.16, 0.6), (CX + math.cos(w) * 0.72, CY + math.sin(w) * 0.72, z), GLUT, 0.03, rot=(0, 0, w)))
+# Vordach über der Esse: Kupferblech auf Eisenpfosten, fällt nach aussen
+s += [cyl(0.1, 2.9, (4.1, 1.6, 1.45), IRON, 8), cyl(0.1, 2.9, (4.1, -1.6, 1.45), IRON, 8), box((0.16, 3.6, 0.16), (4.1, 0, 2.9), IRON)]
 pa = math.atan2(0.75, 2.4)
-s += [box((2.8, 3.9, 0.14), (2.95, 0, 3.3), SLATE, 0.02, rot=(0, pa, 0)), box((2.8, 0.12, 0.12), (2.95, 1.95, 3.42), WD, rot=(0, pa, 0))]
+for i in range(7):
+    s.append(box((2.85, 0.53, 0.12), (2.95, -1.68 + i * 0.56, 3.3 + 0.05 * (i % 2)), KUPFER if i % 2 else ROT, 0.02, rot=(0, pa, 0)))
 # Esse: gemauerter Herd mit Glut, Haube zum Schornstein
 s += [box((1.8, 1.6, 0.85), (2.8, 0.2, 0.75), BRICK, 0.03), box((1.9, 1.7, 0.1), (2.8, 0.2, 1.2), STONED, 0.02),
       box((1.2, 1.0, 0.08), (2.8, 0.3, 1.26), GLUT), box((0.9, 0.3, 0.4), (2.8, 1.02, 0.55), SOOT),
@@ -119,7 +161,7 @@ hammer = [box((0.06, 0.06, 0.5), (AX - 0.2, AY, 1.66), WD, rot=(0, 0.5, 0)), box
 s += [cyl(0.42, 0.9, (3.9, -2.4, 0.75), WM, 10), cyl(0.44, 0.08, (3.9, -2.4, 0.55), IRON, 10), cyl(0.44, 0.08, (3.9, -2.4, 1.0), IRON, 10),
       cyl(0.36, 0.04, (3.9, -2.4, 1.18), WATER, 10)]
 # Werkzeug-Brett an der rechten Hauswand: Zangen, Hammer
-s.append(box((0.08, 1.8, 1.0), (1.82, 0.9, 2.4), WM))
+s.append(box((0.08, 1.8, 1.0), (1.8, 0.9, 2.4), WM))
 for i in range(4):
     y = 0.2 + i * 0.45
     s += [box((0.05, 0.06, 0.6), (1.9, y, 2.35), IRON), box((0.06, 0.2, 0.12), (1.9, y, 2.7), METAL if i % 2 else IRON)]
@@ -130,10 +172,6 @@ s += [box((0.5, 0.4, 0.6), (-4.4, 1.9, 0.6), LEDER, 0.1), box((0.4, 0.3, 0.1), (
 # Schleifstein (Update 106: die Scheibe ist ein eigenes Teil und dreht sich beim Schleifen)
 stein = [cyl(0.4, 0.14, (-4.55, -1.0, 1.0), STONE, 12, rot=(0, math.pi / 2, 0))]
 s += [box((0.6, 0.12, 0.9), (-4.55, -1.32, 0.55), WD), box((0.6, 0.12, 0.9), (-4.55, -0.68, 0.55), WD)]
-# Zunftschild am Arm: gekreuzte Axt und Hammer
-s += [box((0.1, 1.2, 0.1), (-4.2, 3.2, 3.3), WD), box((0.9, 0.08, 0.7), (-4.2, 3.7, 2.85), WM, 0.02),
-      box((0.06, 0.04, 0.6), (-4.2, 3.75, 2.85), WD, rot=(0, 0.7, 0)), box((0.06, 0.04, 0.6), (-4.2, 3.75, 2.85), WD, rot=(0, -0.7, 0)),
-      box((0.22, 0.05, 0.16), (-4.02, 3.76, 3.05), METAL), box((0.2, 0.05, 0.12), (-4.4, 3.76, 3.05), IRON)]
 out["Schmiede"] = join(s, "Schmiede")
 out["SchmiedeHammer"] = join(hammer, "SchmiedeHammer")
 out["SchmiedeStein"] = join(stein, "SchmiedeStein", origin=(-4.55, -1.0, 1.0))
