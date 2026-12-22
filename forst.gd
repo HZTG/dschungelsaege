@@ -247,13 +247,13 @@ func forst_fx(id: int, h: float, gefallen: bool, dir := Vector3.FORWARD) -> void
 		return
 	e.baum = null  # der neue Stumpf kommt mit dem nächsten Auffrischen, dieser kippt um
 	baum.reparent(main)
+	main.hg.ton.spiel("hk_krach_0", baum.global_position, -3.0, 1.0)
 	var achse: Vector3 = Vector3.UP.cross(dir).normalized()
 	var b0: Basis = baum.global_basis
 	var tw := baum.create_tween()
 	tw.tween_method(func(t: float): baum.global_basis = Basis(achse, t * PI * 0.5) * b0, 0.0, 1.0, 1.4).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	tw.tween_callback(func():
-		main.play_sfx("fall", baum.global_position, 0.0, 1.2)
-		main.chips(baum.global_position + dir * 2.0, Color(0.4, 0.6, 0.25), 16))
+		main.hg.aufprall(baum.global_position, dir, 5.0, 0.5, 1, Color(0.4, 0.6, 0.25)))
 	tw.tween_interval(0.6)
 	tw.tween_callback(baum.queue_free)
 

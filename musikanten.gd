@@ -257,9 +257,11 @@ func _ton(z: int, ab: float, delta: float) -> void:
 	var d: Dictionary = da[z]
 	var ton: AudioStreamPlayer3D = d.ton
 	if ton.playing:
-		ton.volume_db = linear_to_db(maxf(0.0001, float(main.cfg.sfx) / 100.0)) - 1.0
+		d["blende"] = move_toward(float(d.get("blende", 0.0)), 1.0 if ab <= HOER + 6.0 else 0.0, delta * 1.2)  # kommt und geht weich
+		ton.volume_db = linear_to_db(maxf(0.0001, float(main.cfg.sfx) / 100.0 * float(d.blende))) - 1.0
 		if ab > HOER + 6.0:
-			ton.stop()
+			if float(d.blende) <= 0.0:
+				ton.stop()
 		elif ab < 8.0 and not z in lieder():
 			hoer_t = hoer_t + delta if hoer_z == z else 0.0
 			hoer_z = z
@@ -272,8 +274,18 @@ func _ton(z: int, ab: float, delta: float) -> void:
 		_spielen(z, 0.0)
 
 
+## für hackgefuehl.umgebung: spielt hier gerade jemand?
+func spielt_nah(pp: Vector3) -> bool:
+	for z in da:
+		if (da[z].ton as AudioStreamPlayer3D).playing and pp.distance_to((da[z].n as Node3D).position) < HOER:
+			return true
+	return false
+
+
 func _spielen(z: int, ab_s: float) -> void:
 	da[z].pause = PAUSE_S
+	da[z]["blende"] = 0.0
+	(da[z].ton as AudioStreamPlayer3D).volume_db = -60.0
 	(da[z].ton as AudioStreamPlayer3D).play(ab_s)
 
 

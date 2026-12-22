@@ -11,8 +11,8 @@ MASK = mat("BanditMask", (0.08, 0.08, 0.1)); BAND = mat("Bandana", (0.8, 0.12, 0
 VEST = mat("Vest", (0.25, 0.35, 0.2)); SACK = mat("LootSack", (0.72, 0.6, 0.4)); ROPE = mat("Rope", (0.55, 0.45, 0.3))
 WHITE = mat("EyeWhite", (0.97, 0.97, 0.95)); BLACK = mat("Pupil", (0.05, 0.05, 0.06)); TOOTH = mat("Tooth", (1, 1, 0.92)); GOLD = mat("Gold", (1.0, 0.78, 0.25), 0.8, 0.3)
 parts = {}
-from figur_kit import auf, glied, huelle, keil, knolle, kugel, loft_z
-from mathutils import Vector
+from figur_kit import auf, auge, glied, huelle, keil, knolle, kugel, loft_z, pm, scheibe
+from mathutils import Matrix, Vector
 # Körper (Figuren-Baukasten): gedrungener facettierter Rumpf mit Weste, heller Bauch, Beute-Sack auf dem Rücken
 rumpf = loft_z([(0.55, 0.24, 0.2, 0.2, 0.0), (0.7, 0.29, 0.25, 0.22, 0.01), (0.88, 0.3, 0.24, 0.23, 0.0), (1.02, 0.27, 0.2, 0.21, -0.01),
                 (1.1, 0.16, 0.13, 0.14, -0.01)], FUR, 10)
@@ -37,11 +37,15 @@ h += [auf(bandana, 0.12, 1.47, (0.05, 0.02, 0.05), DOT), auf(bandana, -0.13, 1.4
       auf(schnauze, 0, 1.12, (0.16, 0.02, 0.03), BLACK)]
 h += [auf(schnauze, x, 1.1, (0.04, 0.025, 0.04), TOOTH, tiefe=-0.004) for x in (0.04, -0.05)]
 for s in (-1, 1):
-    h += [auf(gesicht, 0.1 * s, 1.31, (0.17, 0.02, 0.1), MASK, rot=-0.15 * s),
-          auf(gesicht, 0.1 * s, 1.31, (0.09, 0.024, 0.07), WHITE, tiefe=-0.004),
-          auf(gesicht, 0.09 * s, 1.3, (0.045, 0.03, 0.05), BLACK, tiefe=-0.008),
-          auf(kopf, 0.1 * s, 1.41, (0.12, 0.03, 0.035), FURD, rot=-0.35 * s, tiefe=-0.004),  # böse Augenbrauen
+    # Kulleraugen in der Maske, freche statt böse Brauen, rote Wangen
+    maske = scheibe(gesicht, 0.1 * s, 1.31, 0.185, 0.155, MASK, 0.02)
+    h += [maske, *auge(maske, 0.098 * s, 1.31, 0.115, 0.125, -0.012 * s, WHITE, BLACK),
+          auf(kopf, 0.11 * s, 1.415, (0.1, 0.03, 0.03), FURD, rot=(-0.3 if s > 0 else -0.1), tiefe=-0.004),
+          scheibe(schnauze, 0.12 * s, 1.17, 0.05, 0.035, pm("LipsWange"), 0.014),
           kugel((0.27 * s, 0, 1.31), 0.09, SKIN, 0.45, 0.75, 1.0), kugel((0.29 * s, 0.01, 1.31), 0.055, FURD, 0.3, 0.6, 0.8)]
+gross = Matrix.Translation(Vector((0, 0, 1.08))) @ Matrix.Scale(1.18, 4) @ Matrix.Translation(Vector((0, 0, -1.08)))
+for o in h:  # großer Kopf wie bei allen Figuren
+    o.matrix_world = gross @ o.matrix_world
 parts["AffeKopf"] = join(h, "AffeKopf", origin=(0, 0, 1.08))
 # Arme: lang, große Hand (Ursprung Schulter)
 for s, nm in ((-1, "AffeArmL"), (1, "AffeArmR")):

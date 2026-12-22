@@ -58,12 +58,15 @@ func oeffnen(kind: String, wo: Vector3) -> void:
 
 ## Wo das Fenster hängt: am eigenen Baum, sonst an der Station; von weit weg geöffnet: vor dem Spieler
 var frei := false
+var unterwegs := false   # mit der Holztafel geöffnet: der Affen-Lehrer steht daneben, Axt, Rucksack und Ausbauten fehlen
 
 func anker_fuer(kind: String) -> Vector3:
 	var lp = main.local_player
 	var p: Vector3 = lp.global_position if lp else Vector3.ZERO
 	var w = null
-	if kind == "upgbaum" and main.meinbaum:
+	if kind == "upgbaum" and unterwegs and main.holztafel.lehrer_pos() != Vector3.INF:
+		w = main.holztafel.lehrer_pos()
+	elif kind == "upgbaum" and main.meinbaum:
 		w = main.meinbaum.mein_pos()
 		if w != null:
 			w += Vector3(0, 3.4, 0)
@@ -205,10 +208,13 @@ func fuellen() -> void:
 	match art:
 		"upgbaum":
 			_reiter()
-			var st: String = main.stationen.KAT_ST[tab]
-			eintraege.append(_ausbau(st))
+			if not unterwegs:
+				tab = mini(tab, main.UPG_CATS.size() - 1)
+				eintraege.append(_ausbau(main.stationen.KAT_ST[tab]))
+			elif tab == main.UPG_CATS.size():
+				eintraege = _kraefte()
 			for k in main.UPGRADES:
-				if int(main.UPGRADES[k][0]) == tab:
+				if int(main.UPGRADES[k][0]) == tab and not (unterwegs and k == "taschen"):
 					eintraege.append(_upgrade(k))
 		"altar":
 			for k in main.TALENT_ICON:
@@ -277,8 +283,8 @@ func _kopf() -> HBoxContainer:
 	var icon := ""
 	match art:
 		"upgbaum":
-			titel = "Mein Upgrade-Baum"
-			unter = "Jeder Kauf lässt einen Juwel an deinem Ast wachsen"
+			titel = "Mein Upgrade-Baum" if not unterwegs else "Beim Affen-Lehrer"
+			unter = "Jeder Kauf lässt einen Juwel an deinem Ast wachsen" if not unterwegs else "Axt und Rucksack gibt es nur in der Werkstatt."
 			icon = "st_erfinder"
 		"altar":
 			titel = "Ur-Altar  ·  Talente"
@@ -344,14 +350,15 @@ func _reiter() -> void:
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 6)
 	inhalt.add_child(r)
-	for g in main.UPG_CATS.size():
+	for g in range(1, main.UPG_CATS.size() + 1) if unterwegs else range(main.UPG_CATS.size()):
 		var kann := 0
 		for k in main.UPGRADES:
 			if int(main.UPGRADES[k][0]) == g and main.upg_lock(k) == "" and main.money >= main.upg_price(k):
 				kann += 1
-		var farbe: Color = main.meinbaum.FARBE[g]
+		var farbe: Color = main.meinbaum.FARBE[g] if g < main.UPG_CATS.size() else Color(1.0, 0.6, 0.3)
 		var b := Button.new()
-		b.text = ("%s  %d" % [main.UPG_CATS[g], kann]) if kann > 0 else str(main.UPG_CATS[g])
+		var name: String = main.UPG_CATS[g] if g < main.UPG_CATS.size() else "Kräfte"
+		b.text = ("%s  %d" % [name, kann]) if kann > 0 else name
 		b.add_theme_font_size_override("font_size", 15)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_color_override("font_color", INK if g == tab else Color(1, 0.93, 0.8))
@@ -694,6 +701,17 @@ func _upgrade(k: String) -> Dictionary:
 		 "icon": d[3], "name": d[1], "stufe": main.u(k), "max": int(d[4]), "cap": main.stationen.cap(k), "effekt": "%s pro Stufe" % d[2],
 		"farbe": main.meinbaum.FARBE[int(d[0])], "lock": lock, "kann": main.money >= p, "preis": main.fmt(p), "fehlt": _fehlt(p),
 		"kaufen": func(): main.req_upg.rpc_id(1, k)}
+
+
+## Wirbelwind, Abprall-Axt, Holz-Sog: einmal lernen
+func _kraefte() -> Array:
+	return main.ABILITIES.keys().map(func(k):
+		var a: Dictionary = main.ABILITIES[k]
+		var p: float = main.ability_price(k)
+		var hat: bool = main.has_gear(k)
+		return {"id": k, "icon": k, "name": a.name, "stufe": int(hat), "max": 1, "effekt": a.desc, "kosten": [_geld(p)], "knopf": "LERNEN",
+			"lock": "MAX" if hat else ("Ab Zone %d" % int(a.zone) if main.unlocked_zone < int(a.zone) else ""), "kann": main.money >= p, "fehlt": _fehlt(p),
+			"kaufen": func(): main.req_buy.rpc_id(1, k)})
 
 
 func _ausbau(st: String) -> Dictionary:

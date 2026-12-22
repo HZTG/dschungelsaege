@@ -722,7 +722,8 @@ func radio_play(f: String, offset := 0.0) -> bool:
 	if st == null:
 		return false
 	radio.stream = st
-	radio.volume_db = -2.0 + linear_to_db(maxf(0.01, float(main.cfg.vol) / 100.0))
+	radio.volume_db = -40.0
+	radio.create_tween().tween_property(radio, "volume_db", -2.0 + linear_to_db(maxf(0.01, float(main.cfg.vol) / 100.0)), 1.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	radio.play(offset if offset > 0.0 and offset < st.get_length() - 1.0 else 0.0)  # Update 41: spaet dazugekommen = mitten im Lied
 	radio_file = f.get_file()
 	return true

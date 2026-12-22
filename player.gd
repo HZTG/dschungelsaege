@@ -93,7 +93,17 @@ var weak: Node3D             # leuchtender Schwachpunkt am Stamm (nur lokal)
 var weak_key := ""
 var weak_pos := Vector3.ZERO
 var weak_nrm := Vector3.BACK  # dahin zeigt der Punkt
-var chop_snd := 0.0
+var schlag_u := 1.0          # Überarbeitung C: 0 = gerade getroffen, 1 = Axt wieder bereit
+var schlag_cd := 0.45
+var hub := 0.0               # Axt-Haltung: -1 im Holz, 0 Ruhe, 1 ausgeholt
+var luft_t := 0.0            # hackt ins Leere / Mitspieler: eigener Takt nur fürs Bild
+var cd_t := 0.0
+var cd_bild := 0.45
+var holz_ms := -9999         # zuletzt echtes Holz getroffen (Sägen-Klang)
+var ruck_t := 0.0            # > 0: Rucksack federt, gerade kam ein Stamm an
+var kick := Vector3.ZERO     # Kamerastoß: seitlich, hoch, Rollen
+var kick_v := Vector3.ZERO
+var wackel_t := 0.0
 var klick := {}               # Aktion -> ms des letzten Drückens, bis der Schlag/Schuss dazu raus ist
 var klick_neu := false
 var riding := false          # v23: auf Kapi
@@ -430,9 +440,87 @@ func squash() -> void:
 
 
 func shake(amount: float) -> void:
+	if not main.cfg.shake:
+		return
 	shake_amt = maxf(shake_amt, amount)
 	if is_local() and main.komfort:
 		main.komfort.rumble(amount)  # Update 70: Controller vibriert
+
+
+## Kurzer Stoß beim Treffer. Verschiebt und rollt nur das Bild: wohin man zielt, ändert sich dadurch nicht.
+func stoss(kraft: float) -> void:
+	if main.cfg.shake:
+		kick_v += Vector3(-0.35, -1.0, 0.30) * kraft
+
+
+func _kamera_stoss(delta: float) -> void:
+	kick_v += (-kick * 420.0 - kick_v * 26.0) * delta
+	kick += kick_v * delta
+	shake_amt = maxf(0.0, shake_amt - delta * (1.1 + shake_amt * 2.0))
+	wackel_t += delta
+	var a := shake_amt * 0.26  # weiche Schwingung statt Rauschen je Bild
+	cam.h_offset = kick.x + (sin(wackel_t * 47.0) + 0.6 * sin(wackel_t * 71.0 + 1.3)) * a * 0.6
+	cam.v_offset = kick.y + (sin(wackel_t * 53.0 + 0.7) + 0.6 * sin(wackel_t * 83.0)) * a * 0.6
+	cam.rotation.z = kick.z + sin(wackel_t * 41.0) * a * 0.06
+
+
+## Neuer Schlag hat getroffen (Mitspieler: sein Treffer kam gerade an). cd 0 = Takt des Werkzeugs.
+func schlag_neu(cd: float) -> void:
+	schlag_u = 0.0
+	luft_t = 0.0
+	holz_ms = Time.get_ticks_msec()
+	if cd > 0.0:
+		schlag_cd = cd
+
+
+func im_holz() -> bool:
+	return Time.get_ticks_msec() - holz_ms < 350
+
+
+## Haltung der Axt im Lauf eines Schlags (u 0..1): sitzt kurz im Holz (stopp), wird rausgezogen, holt aus, wartet, schlägt zu.
+static func pose(u: float, gehalten: bool, stopp: float) -> float:
+	if u < stopp:
+		return -1.0
+	if not gehalten:
+		return lerpf(-1.0, 0.0, smoothstep(stopp, stopp + 0.45, u))
+	if u < 0.68:
+		return lerpf(-1.0, 1.0, smoothstep(stopp, 0.68, u))
+	if u < 0.86:
+		return 1.0 + 0.1 * smoothstep(0.68, 0.86, u)
+	var v := (u - 0.86) / 0.14
+	return lerpf(1.1, -0.75, v * v)
+
+
+## Läuft jedes Bild: schlag_u und hub nachführen. Der Schaden hängt allein an chop_timer, das hier ist nur die Bewegung.
+func _schlag_bild(delta: float, saege: bool) -> void:
+	cd_t -= delta
+	if cd_t <= 0.0:
+		cd_t = 0.5
+		cd_bild = maxf(0.02, main.tool_cd_fuer(peer_id))
+	if cam:  # eigene Figur: aus dem echten Takt
+		if chop_timer > schlag_rest + 0.001:
+			schlag_neu(chop_timer)
+		schlag_rest = chop_timer
+	if saege:
+		return
+	var sicht := maxf(schlag_cd if cam else cd_bild, 0.17)  # schneller als 6 Hiebe pro Sekunde sieht nur noch nach Flimmern aus
+	schlag_u += delta / sicht
+	if chopping and schlag_u >= 1.0:
+		if not cam or chop_timer < -0.05 or sicht > schlag_cd + 0.001:
+			schlag_u = fmod(schlag_u, 1.0)  # ins Leere, Mitspieler oder sehr schnelle Klinge
+		else:
+			schlag_u = 0.999
+	schlag_u = minf(schlag_u, 1.0)
+	var ziel := pose(schlag_u, chopping, clampf(0.055 / sicht, 0.08, 0.3))
+	if stuck:
+		ziel = -1.0 + absf(sin(Time.get_ticks_msec() * 0.021)) * 0.07
+	elif not chopping and schlag_u >= 1.0:
+		ziel = 0.0
+	hub = move_toward(hub, ziel, delta * 42.0)  # aus der Ruhe in 1-2 Bildern im Holz
+
+
+var schlag_rest := 0.0
+var hackte := false
 
 
 ## Mausrad-Klick: markiert, wo man hinzielt, fuer alle
@@ -501,14 +589,7 @@ func _physics_process(delta: float) -> void:
 		yaw = lerp_angle(yaw, target_yaw, min(1.0, delta * 12.0))
 	_update_visuals(delta)
 	if cam:
-		shake_amt = maxf(0.0, shake_amt - delta * 2.5)
-		cam.h_offset = randf_range(-1.0, 1.0) * shake_amt * 0.3
-		cam.v_offset = randf_range(-1.0, 1.0) * shake_amt * 0.3
-	elif chopping:  # Hackgeraeusch der anderen
-		chop_snd -= delta
-		if chop_snd <= 0.0:
-			chop_snd = 0.45
-			main.play_sfx("chop", global_position + Vector3(0, 1, 0), -4.0)
+		_kamera_stoss(delta)  # Hackgeräusch der anderen kommt mit ihrem Treffer (hackgefuehl.baum_treffer)
 
 
 func _update_visuals(delta: float) -> void:
@@ -619,14 +700,28 @@ func _update_visuals(delta: float) -> void:
 				leg_l.rotation.x = maxf(0.0, q) * 1.2
 				leg_r.rotation.x = maxf(0.0, -q) * 1.2
 				arm_l.rotation.x = 0.8 + q * 0.5
+	_schlag_bild(delta, has_saw)
 	var carrying: bool = int(main.carry.get(peer_id, 0)) > 0
 	if main.look:
 		main.look.gang(self, moved, delta)  # Update 69: Gangart, Jubel-Pose, Essen, Karte
-	if stuck:
-		arm_r.rotation.x = 1.25 + sin(Time.get_ticks_msec() * 0.04) * 0.04  # zerrt an der Axt
-	elif chopping:
-		swing += delta * (25.0 if has_saw else 12.0)
-		arm_r.rotation.x = (1.2 + sin(swing * 2.0) * 0.08) if has_saw else (0.4 + absf(sin(swing)) * 1.9)
+	if chopping != hackte:  # beide Hände an der Axt, die Waffe wandert so lange auf den Rücken
+		hackte = chopping
+		weapon_pivot.visible = not chopping
+	if chopping and has_saw:
+		swing += delta * 25.0
+		arm_r.rotation.x = 1.2 + sin(swing * 2.0) * (0.06 if im_holz() else 0.03)
+		arm_l.rotation.x = 1.05
+	elif chopping or stuck or absf(hub) > 0.03:  # beidhändig, der ganze Körper geht mit
+		var aus := maxf(hub, 0.0)
+		var rein := maxf(-hub, 0.0)
+		arm_r.rotation.x = 0.75 + aus * 2.05 + rein * 0.4
+		arm_l.rotation.x = 0.7 + aus * 1.85 + rein * 0.45
+		model.rotation.y += aus * 0.32 - rein * 0.3
+		model.rotation.x = aus * 0.1 - rein * 0.16
+		if moved < 0.5 and not riding:
+			leg_l.rotation.x = 0.28 + rein * 0.14
+			leg_r.rotation.x = -0.28
+			model.position.y = ride_y - 0.05 * rein
 	else:
 		var rest := 0.9 if has_saw else (-sin(walk_t) * 0.5 if moved > 0.5 else 0.0)
 		if carrying and not has_saw:
@@ -660,8 +755,14 @@ func _update_visuals(delta: float) -> void:
 			var mat: Material = main.guete.mat(zs[i] if i < zs.size() and zs[i] > 0 else main.unlocked_zone, main.guete.q_von(peer_id, i))  # Update 121: Güte
 			if back_logs[i].material_override != mat:
 				back_logs[i].material_override = mat
+	if ruck_t > 0.0:  # Update C: der neue Stamm drückt den Stapel kurz zusammen
+		ruck_t = maxf(0.0, ruck_t - delta * 5.0)
+		for l in back_logs:
+			l.scale.y = (1.0 + 0.16 * sin(ruck_t * PI))
 	if has_meta("foto_pose") and main.funktionen:
 		main.funktionen.fotos.pose_anwenden(self)  # Update 132
+	if has_meta("holztafel"):
+		main.holztafel.arm(self)
 	var sy := 0.3 if squash_t > 0.0 else 1.0
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
 
@@ -678,23 +779,14 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	_vm_sway = _vm_sway.lerp((d * 2.5).limit_length(0.12), minf(1.0, delta * 8.0))
 	var f: float = minf(1.0, delta * 9.0)
 	var rx: float = 0.15 + sin(_vm_t * 1.6) * 0.012  # ruhiges Atmen
-	if chopping and not has_saw:
-		var ph: float = fposmod(swing, PI) / PI  # ein Schlag pro Halbwelle wie beim Koerper-Arm
-		var rz := 0.0
-		if ph < 0.4:  # ausholen
-			var a: float = smoothstep(0.0, 0.4, ph)
-			rx += a * 0.45
-			rz = a * 0.15
-		elif ph < 0.6:  # schneller Schlag nach unten links
-			var b: float = smoothstep(0.4, 0.6, ph)
-			rx += lerpf(0.45, -0.9, b)
-			rz = lerpf(0.15, -0.2, b)
-		else:  # weich zurueck
-			var c: float = smoothstep(0.6, 1.0, ph)
-			rx += lerpf(-0.9, 0.0, c)
-			rz = lerpf(-0.2, 0.0, c)
-		view_pivot.rotation.x = rx
-		view_pivot.rotation.z = rz
+	var aus := 0.0   # ausgeholt
+	var rein := 0.0  # im Holz
+	if not has_saw and (chopping or stuck or absf(hub) > 0.03):
+		var weit := clampf(schlag_cd / 0.36, 0.55, 1.0)  # flinke Äxte schlagen kürzer
+		aus = maxf(hub, 0.0) * weit
+		rein = maxf(-hub, 0.0) * weit
+		view_pivot.rotation.x = rx + aus * 0.55 - rein * 0.95
+		view_pivot.rotation.z = -aus * 0.3 + rein * 0.42
 	elif chopping:
 		view_pivot.rotation.x = lerpf(view_pivot.rotation.x, rx + sin(swing * 2.0) * 0.04, minf(1.0, delta * 14.0))
 		view_pivot.rotation.z = lerpf(view_pivot.rotation.z, 0.0, f)
@@ -705,7 +797,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	else:
 		view_pivot.rotation.x = lerpf(view_pivot.rotation.x, rx, f)
 		view_pivot.rotation.z = lerpf(view_pivot.rotation.z, 0.0, f)
-	view_pivot.rotation.y = 0.35 - _vm_sway.x * 0.5
+	view_pivot.rotation.y = 0.35 - _vm_sway.x * 0.5 + rein * 0.35
 	var bob := 0.0
 	var side := 0.0
 	if moved > 0.5:  # weiche Acht beim Gehen statt Zittern
@@ -713,8 +805,9 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 		side = sin(walk_t) * 0.012
 	var jit: float = randf_range(-0.006, 0.006) if chopping and has_saw else 0.0  # Kettensaege vibriert
 	var g: float = minf(1.0, delta * 12.0)
-	view_pivot.position.x = lerpf(view_pivot.position.x, 0.38 + side - _vm_sway.x * 0.15 + jit, g)
-	view_pivot.position.y = lerpf(view_pivot.position.y, -0.42 + bob + _vm_sway.y * 0.12, g)
+	view_pivot.position.x = lerpf(view_pivot.position.x, 0.38 + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
+	view_pivot.position.y = lerpf(view_pivot.position.y, -0.42 + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
+	view_pivot.position.z = -0.65 + aus * 0.06 - rein * 0.1
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
@@ -864,12 +957,12 @@ func _local_move(delta: float) -> void:
 	elif is_on_floor():
 		air_jump = true
 		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and _playing():
-			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * (1.25 if riding else 1.0)
+			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.25 if riding else 1.0)
 	else:
 		velocity.y -= GRAVITY * delta
 		if air_jump and not riding and main.u("doppelsprung") > 0 and Input.is_action_just_pressed("jump") and _playing():  # Update 51
 			air_jump = false
-			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung"))
+			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder()
 			main.play_sfx("pop", null, -6.0, 1.4)
 			main.chips(global_position, Color(0.95, 0.95, 0.9), 8)
 		if main.has_gear("gleiter") and not riding and velocity.y < 0.0 and ((Input.is_action_pressed("jump") and _playing()) or has_meta("shot_glide")):
@@ -1129,6 +1222,7 @@ func _place_weak(info: Dictionary) -> void:
 	weak.global_position = weak_pos
 	weak.look_at(weak_pos + nrm, Vector3.UP)
 	weak_base = 2.0 if big else 1.0
+	weak_ms = Time.get_ticks_msec()
 	_scale_weak()
 	weak.visible = true
 
@@ -1136,10 +1230,12 @@ func _place_weak(info: Dictionary) -> void:
 ## Ring bleibt von weitem gut lesbar, wird aber nah nicht riesig: unter WEAK_NAH m schrumpft er mit dem Abstand
 const WEAK_NAH := 4.0
 var weak_base := 1.0
+var weak_ms := 0
 func _scale_weak() -> void:
 	var cam := get_viewport().get_camera_3d()
 	var d := cam.global_position.distance_to(weak_pos) if cam else WEAK_NAH
-	weak.scale = Vector3.ONE * weak_base * clampf(d / WEAK_NAH, 0.3, 1.0)
+	var neu := minf(1.0, (Time.get_ticks_msec() - weak_ms) / 130.0)  # springt am neuen Platz kurz auf
+	weak.scale = Vector3.ONE * weak_base * clampf(d / WEAK_NAH, 0.3, 1.0) * (0.35 + 0.65 * neu + 0.3 * sin(neu * PI))
 
 
 func key_is_tree(k: String) -> bool:

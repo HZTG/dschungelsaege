@@ -186,12 +186,10 @@ func _process(delta: float) -> void:
 
 
 func _blaetter() -> void:
-	if main.leaf_mat == null or main.leaf_shader == null:
+	if main.leaf_shader == null:
 		return
 	var tint: Color = main.JZ_TINT[main.jahreszeit()] * blatt()
-	main.leaf_mat.albedo_color = tint
 	main.leaf_shader.set_shader_parameter("tint", tint)
-	main.leaf_cone.set_shader_parameter("tint", tint)
 
 
 ## Pfützen streamen: feste Plätze je 16-m-Feld um den Spieler, Größe wächst mit dem Regen

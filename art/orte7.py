@@ -4,6 +4,7 @@ import sys, os
 from math import pi, sin, cos
 sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
+import bau_kit as bk
 reset()
 D = os.path.dirname(__file__)
 HOLZ = mat("WoodMid", (0.62, 0.41, 0.23)); HELL = mat("WoodLight", (0.8, 0.6, 0.36)); DUNK = mat("WoodDark", (0.38, 0.24, 0.13))
@@ -34,16 +35,27 @@ def staemme(x0, x1, y, z0, n, r=0.15, laengs=True, m=None):
             o.append(cyl(r, x1 - x0, (y, (x0 + x1) / 2, z), m or HOLZ, 7, (pi / 2, 0, 0)))
     return o
 
+DACH2 = {ROT: mat("RoofRedDark", (0.54, 0.18, 0.13)), BLAU: mat("RoofBlueDark", (0.18, 0.32, 0.44)), GRUEN: mat("RoofGreenDark", (0.22, 0.36, 0.2))}
+
 def satteldach(cx, cy, z, bx, by, h, m, dick=0.12):
-    """First entlang x, zwei schraege Platten"""
-    w = math.atan2(h, by / 2); l = math.hypot(by / 2, h)
+    """First entlang x: leicht geschwungenes Schindeldach mit Windbrettern (bau_kit)"""
+    gross = min(1.0, by / 4.0)
+    profil = [(by / 2 + 0.06, z - 0.04), (by * 0.27, z + h * 0.36), (0.0, z + h)]
+    o = bk.dach(bx, profil, m, DACH2[m], DUNK, dick, 0.4 * gross, seed=int(bx * 10))
+    return bk.stell(o, (cx, cy, 0))
+
+def baender(x, y, z, dy=0.0, m=None):
+    """Kopfbänder: zwei schräge Streben oben am Pfosten, entlang x (dy = 0) oder quer"""
+    return [box((0.09, 0.09, 0.78), (x + s * 0.27, y + dy, z - 0.3), m or DUNK, 0.02, rot=(0, -s * 0.78, 0)) for s in (-1, 1)]
+
+def gaube_schmuck(x, y, z, bx, h, m):
+    """Giebelfeld nach vorn: Bretter-Rippen"""
+    n = int(bx / 0.8)
     o = []
-    for s in (-1, 1):
-        o.append(box((bx, l + 0.1, dick), (cx, cy + s * by / 4, z + h / 2), m, 0.02, rot=(-s * w, 0, 0)))
-        for k in range(1, 4):  # Schindel-Reihen
-            t = k / 4.0
-            o.append(box((bx + 0.04, 0.07, dick + 0.07), (cx, cy + s * by / 2 * t, z + h * (1 - t)), m, 0, rot=(-s * w, 0, 0)))
-    o.append(cyl(0.1, bx + 0.16, (cx, cy, z + h + 0.05), DUNK, 6, (0, pi / 2, 0)))
+    for i in range(-n // 2 + 1, n // 2 + 1):
+        hh = h * (1 - abs(i * 0.8) / (bx / 2)) - 0.12
+        if hh > 0.15:
+            o.append(box((0.09, 0.07, hh), (x + i * 0.8, y, z + hh / 2), m, 0.01))
     return o
 
 def giebel(cx, y, z, by, h, m, dick=0.1):
@@ -193,6 +205,12 @@ b += [box((0.3, 0.02, 0.04), (-2.2, -1.5, 1.72), TINT, rot=(0, 0.5, 0)), box((0.
 b += [box((0.5, 0.5, 0.5), (-1.55, -1.2, 0.39), HOLZ, 0.02), cyl(0.03, 0.3, (-1.55, -1.2, 0.8), MESS, 6)]
 for x in (2.2, -2.35):
     b += [box((1.7, 0.1, 0.42), (x, 1.84, 2.62), DUNK, 0.03), box((1.58, 0.04, 0.32), (x, 1.895, 2.62), HELL)]
+for x in (-3.4, -1.25, 1.1, 3.4):
+    b += baender(x, 1.7, 2.62)
+b += bk.schornstein(1.05, -1.1, 2.9, 4.35, 0.5, STEIN, STEIND)
+b += bk.stell(bk.fenster(0.8, 0.75, DUNK, GLAS, GRUEN), (3.42, -0.75, 1.75), -pi / 2)  # Seitenfenster in halber Wand
+b += [box((0.14, 1.9, 2.3), (3.32, -0.75, 1.3), HELL, 0.02)]
+b += [cyl(0.13, 0.6, (-3.72, -0.9 + i * 0.27, 0.13), BAUM, 7, (0, pi / 2, 0)) for i in range(4)] + [cyl(0.13, 0.6, (-3.72, -0.76 + i * 0.27, 0.36), BAUM, 7, (0, pi / 2, 0)) for i in range(3)]
 fertig(b, "Papiermuehle")
 fertig([box((0.24, 0.24, 1.2), (0, 0, 0.6), HOLZ, 0.03), box((0.32, 0.32, 0.26), (0, 0, 0.13), EISEN, 0.03), box((0.36, 0.08, 0.1), (0, 0.16, 1.0), DUNK)], "Stampfer")
 tr = [cyl(0.55, 1.4, (0, 0, 0), KUPF, 12, (0, pi / 2, 0)), cyl(0.1, 1.75, (0, 0, 0), EISEN, 7, (0, pi / 2, 0)), cyl(0.57, 0.9, (0, 0, 0), PAP, 12, (0, pi / 2, 0))]
@@ -308,13 +326,16 @@ for x in (-3.75, -1.9, 1.9, 3.75):  # dicke Saeulen aus Staemmen
     b += [cyl(0.24, 3.3, (x, 2.0, 1.97), BAUM, 9), cyl(0.36, 0.2, (x, 2.0, 0.42), STEIN, 9), cyl(0.34, 0.18, (x, 2.0, 3.6), MESS, 9)]
 b += [box((8.2, 0.42, 0.34), (0, 2.0, 3.84), HOLZ, 0.04), box((0.36, 4.4, 0.3), (-3.8, -0.1, 3.8), HOLZ, 0.03), box((0.36, 4.4, 0.3), (3.8, -0.1, 3.8), HOLZ, 0.03), box((8.0, 0.36, 0.3), (0, -2.2, 3.8), HOLZ, 0.03)]
 # Giebeldach, First von vorn nach hinten
-W2, H2 = 4.35, 1.7
-wn = math.atan2(H2, W2); ln = math.hypot(W2, H2)
-for s in (-1, 1):
-    b.append(box((ln + 0.1, 5.2, 0.14), (s * W2 / 2, 0, 4.02 + H2 / 2), ROT, 0.02, rot=(0, s * wn, 0)))
-    for k in range(1, 6):
-        t = k / 6.0; b.append(box((0.08, 5.24, 0.22), (s * W2 * t, 0, 4.02 + H2 * (1 - t)), ROT, rot=(0, s * wn, 0)))
-b += [cyl(0.13, 5.4, (0, 0, 4.02 + H2 + 0.06), DUNK, 7, (pi / 2, 0, 0)), giebel_vorn(0, 2.05, 4.0, 8.0, 1.55, HELL), giebel_vorn(0, -2.2, 4.0, 8.0, 1.55, HELL)]
+b += bk.stell(bk.dach(5.5, [(4.5, 3.9), (2.4, 4.72), (0.0, 5.75)], ROT, DACH2[ROT], DUNK, 0.15, 0.6, seed=8), (0, 0, 0), pi / 2)
+b += [giebel_vorn(0, 2.05, 4.0, 8.0, 1.45, HELL), giebel_vorn(0, -2.2, 4.0, 8.0, 1.45, HELL)] + gaube_schmuck(0, 2.13, 4.0, 8.0, 1.45, DUNK)
+b += [box((8.3, 0.12, 0.12), (0, 2.24, 3.98), MESS, 0.02)]
+for x in (-3.75, -1.9, 1.9, 3.75):  # Messing-Ringe und Kapitell
+    b += [cyl(0.27, 0.07, (x, 2.0, z), MESS, 9) for z in (0.62, 3.3)] + [box((0.72, 0.72, 0.14), (x, 2.0, 3.72), HOLZ, 0.03)]
+for x in (-2.83, 2.83):  # lange Banner zwischen den Säulen
+    b += [cyl(0.04, 1.1, (x, 2.12, 3.45), MESS, 6, (0, pi / 2, 0)), box((0.86, 0.05, 1.25), (x, 2.12, 2.8), STOFFR, 0.01), box((0.86, 0.055, 0.1), (x, 2.12, 2.3), GOLD),
+          box((0.5, 0.04, 0.5), (x, 2.12, 2.17), STOFFR, rot=(0, pi / 4, 0)), cyl(0.2, 0.04, (x, 2.15, 2.9), GOLD, 8, (pi / 2, 0, 0))]
+for s in (-1, 1):  # Feuerschalen neben der Treppe (Licht, kein Schaden)
+    b += [cyl(0.2, 0.7, (s * 1.85, 2.62, 0.35), STEIN, 8, r2=0.14), cyl(0.2, 0.2, (s * 1.85, 2.62, 0.78), MESS, 8, r2=0.36), ico(0.2, (s * 1.85, 2.62, 0.96), GLUT, 1, (1, 1, 1.3))]
 b += [cyl(0.5, 0.1, (0, 2.16, 4.62), MESS, 12, (pi / 2, 0, 0)), cyl(0.4, 0.05, (0, 2.22, 4.62), DUNK, 12, (pi / 2, 0, 0))]
 for s in (-1, 1):  # gekreuzte Aexte im Giebel
     b += [box((0.06, 0.05, 0.72), (0, 2.27, 4.62), HELL, rot=(0, s * 0.7, 0)), box((0.2, 0.06, 0.16), (s * 0.24 + s * 0.05, 2.27, 4.84), EISEN, rot=(0, s * 0.7, 0))]
@@ -345,5 +366,10 @@ fertig([cyl(0.09, 0.56, (x, 0, zz), BAUM, 7, (pi / 2, 0, 0)) for x, zz in ((-0.1
 fertig([box((0.035, 0.03, 0.1), (0, 0, 0), HELL), box((0.05, 0.035, 0.015), (0, 0, 0.015), EISEN)], "Klammer")
 fertig([cyl(0.02, 0.04, (0, 0, 0.0), DUNK, 6), ico(0.04, (0, 0, -0.04), LEUCHT, 1, (1, 1, 1.3))], "Laempchen")
 
+import os as _o
+if _o.environ.get("VORSCHAU"):
+    for n in ("Papiermuehle", "Ruhmeshalle", "Badehaus", "Zeitung", "Harzkueche"):
+        w = [o for o in P if o.name.lower().startswith(n.lower())][:1]
+        if w: render_icon(_o.environ["VORSCHAU"] + "/%s.png" % n, w, 420, cam_dir=(0.7, 1.6, 0.55))
 export(os.path.join(D, "..", "models", "orte7.glb"), P)
 print("LAMPE", TURM_LAMPE, "Dreiecke", sum(len(o.data.loop_triangles) or len(o.data.polygons) for o in P))
