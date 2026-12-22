@@ -452,6 +452,7 @@ var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
+var sammler: Node         # sammler.gd (Helfer holen das Holz vom Boden)
 var trupp: Node           # trupp.gd
 var faehig: Node          # Update 149: faehig.gd (Fähigkeiten mit Stufen, Wirkung der neuen Upgrades)
 var baustellen: Node      # baustellen.gd
@@ -1452,6 +1453,10 @@ func _build_world() -> void:
 	trupp.name = "Trupp"
 	trupp.main = self
 	add_child(trupp)
+	sammler = preload("res://sammler.gd").new()  # Update 156
+	sammler.name = "Sammler"
+	sammler.main = self
+	add_child(sammler)
 	faehig = preload("res://faehig.gd").new()
 	faehig.name = "Faehig"
 	faehig.main = self
@@ -10696,6 +10701,7 @@ func _selftest() -> void:
 		fails.append_array(baustellen.selbsttest())
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(trupp.selbsttest())
+		fails.append_array(sammler.selbsttest())
 		if mobile:
 			fails.append_array(await touch.selbsttest())
 		fails.append_array(await faehig.selbsttest())  # Update 149: Fähigkeiten mit Stufen, neue Upgrades
@@ -15895,6 +15901,8 @@ func _workers_tick(delta: float) -> void:
 		if int(w.state) == 8:  # wird getragen
 			if not hmarkt.traeger.has(k):
 				w.state = 0
+			continue
+		if sammler.tick(k, w, hw, delta):  # Update 156: holt Holz, das bei einem Spieler am Boden liegt
 			continue
 		if berufe.tick(k, w, hw, delta):  # Update 120: Beruf-Arbeitsort oder Erkundung
 			continue

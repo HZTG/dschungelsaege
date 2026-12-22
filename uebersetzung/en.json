@@ -6238,7 +6238,7 @@
 "Die Helfer gehen zurück an die Arbeit.": "The helpers go back to work.",
 "Ins Nebeltal trauen sich die Helfer nicht.": "The helpers don't dare enter the Misty Valley.",
 "Stell am Lagerfeuer Helfer ein, dann kommen sie zu markierten Bäumen.": "Hire helpers at the campfire and they will come to marked trees.",
-"Deine Helfer sind müde oder unterwegs. Versuch es gleich noch mal.": "Your helpers are tired or away. Try again in a moment.",
+"Deine Helfer sind auf Erkundung. Sie kommen, sobald sie zurück sind.": "Your helpers are out exploring. They will come as soon as they are back.",
 "1 Helfer kommt und hackt mit!": "1 helper is coming to chop along!",
 "%d Helfer kommen und hacken mit!": "%d helpers are coming to chop along!",
 "Helfer rufen [Mausrad-Klick]": "Call helpers [Mouse wheel click]",
@@ -6582,5 +6582,9 @@
 "Braucht %d Holz im Lager": "Needs %d wood in storage",
 "Dein Baum im Camp": "Your tree in camp",
 "Was soll ich verbessern?": "What should I upgrade?",
-"Rechts steht immer, was du als Nächstes verbessern kannst. Reicht das Geld, führen dich goldene Pfeile im Camp hin. Die ganze Liste steht auf der Holztafel.": "The right side always shows what to upgrade next. Once you can afford it, golden arrows in camp lead you there. The full list is on the wooden tablet."
+"Rechts steht immer, was du als Nächstes verbessern kannst. Reicht das Geld, führen dich goldene Pfeile im Camp hin. Die ganze Liste steht auf der Holztafel.": "The right side always shows what to upgrade next. Once you can afford it, golden arrows in camp lead you there. The full list is on the wooden tablet.",
+"Deine Helfer kommen und sammeln das Holz vom Boden ein.": "Your helpers are coming to collect the wood from the ground.",
+"Sammelt dein Holz ein": "Collecting your wood",
+"Helfer holen dein Holz": "Helpers fetch your wood",
+"Lass gefälltes Holz einfach liegen. Nach ein paar Sekunden kommen deine freien Helfer, sammeln es ein und verkaufen es für den halben Preis. Selbst tragen bringt mehr. Nachts schlafen sie.": "Just leave felled wood on the ground. After a few seconds your free helpers come, collect it and sell it for half the price. Carrying it yourself pays more. At night they sleep."
 }
