@@ -6048,5 +6048,11 @@
 "%s hört dich gerade nicht.": "%s can't hear you right now.",
 "Geh erst in den Wald, dann fällt %s dort Bäume.": "Go into the forest first, then %s will chop trees there.",
 "Dort ist kein Platz mehr frei.": "There is no free spot there.",
-"%s kommt zu %s gelaufen.": "%s is running to %s."
+"%s kommt zu %s gelaufen.": "%s is running to %s.",
+"Meine Helfer": "My Helpers",
+"(am Rohstoff-Regal)": "(at the supply shelf)",
+"(am Sägebock)": "(at the sawhorse)",
+"(an der Baumschule)": "(at the tree nursery)",
+"(am Kohlenmeiler)": "(at the charcoal kiln)",
+"(auf dem Ausguck)": "(on the lookout)"
 }

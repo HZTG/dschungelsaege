@@ -26,7 +26,7 @@ const LAUF := 2.2                              # so lange läuft ein Affe heran 
 const RUF_ZEIT := 45.0                         # so lange wartet ein gerufener Helfer bei dir
 const PREISE_SEITE := 8
 ## [Seite, Name, Bild, Farbe]
-const APPS := [["fotos", "Fotos", "ht_foto", Color(0.62, 0.85, 0.82)], ["helfer", "Helfer", "helfer0", Color(0.99, 0.8, 0.5)],
+const APPS := [["fotos", "Fotos", "ht_foto", Color(0.62, 0.85, 0.82)], ["helfer", "Meine Helfer", "helfer0", Color(0.99, 0.8, 0.5)],
 	["preise", "Preise", "ht_preise", Color(0.98, 0.9, 0.52)], ["kurier", "Kurier", "ht_kurier", Color(0.68, 0.82, 0.97)],
 	["lernen", "Fähigkeiten", "ht_lehrer", Color(0.87, 0.77, 0.95)], ["heim", "Heimweg", "ht_heim", Color(0.99, 0.74, 0.6)],
 	["karte", "Karte", "ht_karte", Color(0.76, 0.9, 0.62)], ["aufgaben", "Aufgaben", "auftrag", Color(0.96, 0.9, 0.78)]]
@@ -380,9 +380,8 @@ func _holz(b: Button, farbe: Color) -> void:
 # ---------------------------------------------------------------- Startseite
 
 func _start(v: VBoxContainer) -> void:
-	var k := HBoxContainer.new()
-	k.custom_minimum_size.y = 44
-	v.add_child(k)
+	var k := _schild(v, 0)
+	k.custom_minimum_size.y = 36
 	_text(k, main._clock(), 28, INK, true, false)
 	var geld := HBoxContainer.new()
 	geld.add_theme_constant_override("separation", 8)
@@ -426,6 +425,20 @@ func _start(v: VBoxContainer) -> void:
 		g.add_child(b)
 
 
+## Helles Schild hinter der Kopfzeile: auf den Brettern wäre die Schrift schwer zu lesen
+func _schild(v: Node, rand: int) -> HBoxContainer:
+	var p := PanelContainer.new()
+	var sb: StyleBox = main.guistil.kachel_sb("card").duplicate()
+	for s in [SIDE_TOP, SIDE_BOTTOM]:
+		sb.set_content_margin(s, 5 + rand)
+	p.add_theme_stylebox_override("panel", sb)
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	v.add_child(p)
+	var h := HBoxContainer.new()
+	p.add_child(h)
+	return h
+
+
 func _kopf(v: VBoxContainer) -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
@@ -452,8 +465,7 @@ func _kopf(v: VBoxContainer) -> void:
 		for a in APPS:
 			if a[0] == seite:
 				name = a[1]
-	var l := _text(h, name, 40, INK, true, false)
-	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_text(_schild(h, 0), name, 36, INK, true)
 
 
 # ---------------------------------------------------------------- Fotos
@@ -571,7 +583,7 @@ func _helfer(b: VBoxContainer) -> void:
 		var lv := _text(z, "Level %d" % main.hw_lvl(h), 21, INK, true, false)
 		lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		var t := _text(v, _tut_gerade(i), 21, INK, false, false)
-		t.max_lines_visible = 1
+		t.autowrap_mode = TextServer.AUTOWRAP_OFF  # mit Umbruch wäre die Zeile 0 hoch
 		t.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		_laune(v, h)
 		k.pressed.connect(func():
@@ -699,7 +711,7 @@ func _kurier(b: VBoxContainer) -> void:
 		var r := HBoxContainer.new()
 		r.add_theme_constant_override("separation", 12)
 		b.add_child(r)
-		for x in [["Der Affe zahlt", kurier_da.geld, "card_max"], ["Selbst hinlaufen", kurier_da.hof, "card"]]:
+		for x in [["Der Affe zahlt", kurier_da.geld, "card"], ["Selbst hinlaufen", kurier_da.hof, "card_max"]]:
 			var p := PanelContainer.new()
 			p.add_theme_stylebox_override("panel", main.guistil.kachel_sb(x[2]))
 			p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -889,7 +901,7 @@ func _affen_tick(delta: float) -> void:
 			continue
 		var weg: Vector3 = a.start - p.global_position
 		weg.y = 0.0
-		var stand: Vector3 = p.global_position + weg.normalized() * (1.9 if a.art == "lehrer" else 1.4)
+		var stand: Vector3 = p.global_position + weg.normalized() * 1.6 + Vector3.UP.cross(weg.normalized()) * 1.1  # links daneben: hinter der Figur sähe man ihn nicht
 		var k: float = clampf(a.t / LAUF, 0.0, 1.0)
 		var blick := p.global_position - n.global_position
 		var rennt := k < 1.0
@@ -1247,7 +1259,8 @@ func posen() -> void:
 		await get_tree().create_timer(1.2).timeout])
 	main.shot_posen.append(["ht_hand", func():  # so sieht es ein Freund
 		main.open_overlay("")
-		await get_tree().create_timer(0.3).timeout
+		main._pose(main._flat(main.SPAWN) + Vector3(0, 0.4, 2), main.FIRE_POS, -0.1)
+		await get_tree().create_timer(0.6).timeout
 		var lp = main.local_player
 		if lp.first_person:
 			lp.toggle_view()
