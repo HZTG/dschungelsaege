@@ -353,3 +353,9 @@ fertig(t, "BandBogen")
 
 export(os.path.join(D, "..", "models", "spassviertel.glb"), teile)
 print("Summe", sum(dreiecke(o) for o in teile))
+if os.environ.get("ICONS"):  # Karten-Bilder der Gebäude
+    n = {o.name: o for o in teile}; I = os.path.join(D, "..", "icons")
+    for o in teile: o.hide_render = False
+    n["Taverne"].location = (0, -4, 0); n["TavRiesenkrug"].location = (3.0, 1.05, 0)
+    render_icon(os.path.join(I, "pc_taverne.png"), [n["Taverne"], n["TavRiesenkrug"]], 128, cam_dir=(0.8, 1.7, 0.5))
+    render_icon(os.path.join(I, "st_trophaeen.png"), [n["Trophaeen"]], 128, cam_dir=(0.6, 1.7, 0.5))

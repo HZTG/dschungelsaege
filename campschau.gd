@@ -58,9 +58,9 @@ static func posen(main: Node, teil: String) -> void:
 		return
 	if teil == "spass2":
 		for v in [["halle_innen", "Halle", Vector3(0, 2.2, -5.4), Vector3(0, 1.8, 6)], ["halle_ecke", "Halle", Vector3(-2, 2.4, 3.5), Vector3(5, 1.6, -0.5)], ["halle_hinten", "Halle", Vector3(9, 5, 19), Vector3(0, 3, 0)],
-			["taverne_garten", "Taverne", Vector3(1.0, 2.6, -8.2), Vector3(-1.2, 1.4, -1)], ["taverne_krug", "Taverne", Vector3(6, 3, -10), Vector3(1, 3.5, 0)],
+			["taverne_garten", "Taverne", Vector3(0.6, 2.2, -7.6), Vector3(-1.2, 1.4, -1)], ["taverne_krug", "Taverne", Vector3(6, 3, -10), Vector3(1, 3.5, 0)],
 			["museum_innen", "Museum", Vector3(0, 2.4, -4.2), Vector3(0, 1.6, 4)], ["museum_vitrine", "Museum", Vector3(0.8, 2.2, 1.0), Vector3(-4.6, 1.0, 0)],
-			["ruhm_nah", "Ruhmeshalle", Vector3(-1.5, 2.6, -6), Vector3(0, 2.4, 1)], ["park_nah", "SkulpturenPark", Vector3(0, 5.5, -6.5), Vector3(0, 0.8, 1)],
+			["halle_wuerfel", "Halle", Vector3(-1.0, 2.0, -4.6), Vector3(-4.4, 1.9, -0.8)], ["ruhm_nah", "Ruhmeshalle", Vector3(-1.5, 2.6, -6), Vector3(0, 2.4, 1)], ["park_nah", "SkulpturenPark", Vector3(0, 5.5, -6.5), Vector3(0, 0.8, 1)],
 			["duell_nah", "DuellPlatz", Vector3(2.5, 2.6, -5.5), Vector3(0, 1.6, 1)], ["brunnen_nah", "Wunschbrunnen", Vector3(-2, 2.4, -4), Vector3(0, 1.9, 0)],
 			["wette_nah", "WetterWette", Vector3(0, 2, -5), Vector3(0, 2, 0)], ["teich_nah", "teich", Vector3(-3.5, 3.2, 8.5), Vector3(0, 0.8, 0)]]:
 			sp.append([v[0], func():

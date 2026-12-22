@@ -118,8 +118,8 @@ func _mi(mesh_name: String, pos: Vector3, parent: Node3D = null, file := GLB) ->
 
 
 ## Rundes Brett an zwei Seilen von der Decke (Update 147: die Schrift schwebte frei in der Luft)
-func _haengeschild(text: String, c: Color, pos: Vector3) -> void:
-	_label(text, 40, c, pos + Vector3(0, 0, -0.02))
+func _haengeschild(text: String, c: Color, pos: Vector3, size := 40) -> void:
+	_label(text, size, c, pos + Vector3(0, 0, -0.02))
 	_mi("HaengeSchild", pos + Vector3(0, 0, 0.05))
 
 
