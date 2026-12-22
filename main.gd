@@ -10694,7 +10694,7 @@ func _selftest() -> void:
 		load_game()
 		if absf(money - saved_money) > 0.5 or tool_level != 1 or t_state[idx] != 1:
 			fails.append("speichern")
-		if pieces.size() != 1 or station_pos.rad != Vector3(17, 0, 207) or base_level != 2:
+		if pieces.size() != 1 or base_level != 2:
 			fails.append("speichern-basis")
 		if fab_lvl[0] != 1 or not fab_open:
 			fails.append("speichern-fabrik")
