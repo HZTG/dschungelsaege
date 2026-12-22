@@ -5,6 +5,7 @@ extends Control
 ## Jeder Finger zählt einzeln: laufen, umschauen und hacken gehen gleichzeitig.
 
 const GERAET := 77          # Kennung unserer eigenen Maus-Ereignisse
+const TIPP := 78            # Tippen des zweiten Fingers auf die Anzeige: kein Knopf, darf nicht bauen oder knipsen
 const JOY_R := 82.0
 const RENNEN := 1.3         # so weit über den Rand gezogen (mal JOY_R) heißt rennen
 const WISCH := 1.7          # Blick-Tempo gegenüber der Maus
@@ -274,6 +275,8 @@ func _joy_feld(p: Vector2) -> bool:
 func eingabe(e: InputEvent) -> bool:
 	if not visible:
 		return false
+	if e is InputEventMouse and e.device == TIPP:
+		return letzte_lage == "foto"
 	if e is InputEventMouse and e.device != GERAET:
 		if letzte_lage == "foto" or (e is InputEventMouseMotion and _darf_laufen()):
 			return true  # beim Umschauen darf die nachgemachte Maus nicht auch noch drehen oder knipsen
@@ -327,7 +330,7 @@ func _an(i: int, p: Vector2) -> bool:
 		return true
 	if i > 0:  # nur der erste Finger macht eine Maus nach: die anderen tippen die Anzeige selbst an
 		for an in [true, false]:
-			_maus(MOUSE_BUTTON_LEFT, an, p)
+			_maus.call_deferred(MOUSE_BUTTON_LEFT, an, p + position, TIPP)  # später: ein Ereignis im Ereignis gälte sonst als erledigt und der Finger dürfte nicht mehr umschauen
 	return false
 
 
@@ -368,9 +371,9 @@ func _druck(b: Dictionary, an: bool) -> void:
 		Input.parse_input_event(t)
 
 
-func _maus(knopf: int, an: bool, wo: Vector2) -> void:
+func _maus(knopf: int, an: bool, wo: Vector2, geraet := GERAET) -> void:
 	var ev := InputEventMouseButton.new()
-	ev.device = GERAET
+	ev.device = geraet
 	ev.button_index = knopf
 	ev.pressed = an
 	ev.position = wo
