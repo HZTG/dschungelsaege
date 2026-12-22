@@ -5360,7 +5360,7 @@ func _update_goal() -> void:
 	else:  # Update 51: wechselnde Tipps, auch zu den neuen Sachen
 		var tips := ["Tipp: Auf den leuchtenden Punkt am Stamm hauen = KRITISCH x3!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
 			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hör aufs Quaken!" % (leben.enten_found().size() if leben else 0),
-			"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Baumeister-Hütte steht für jede Station ein Modelltisch. Schau eine Plakette an und drück [E].",
+			"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Baumeister-Hütte steht für jede Station ein Modelltisch. Schau ihn an und drück [E], dann baut der Baumeister die Station größer.",
 			"Tipp: Trag einen Helfer in den Wald und setz ihn ab: dort fällt er Bäume und bringt die Stämme weg.",
 			"Tipp: Schau einen Helfer an und drück [Z]: dann gibst du ihm auf der Holztafel eine Arbeit.",
 			"Tipp: Willst du ein Foto machen? Drück [P], dann holst du die alte Kamera raus.",
@@ -5488,7 +5488,7 @@ func _update_goal() -> void:
 			"Tipp: Neben dem Talent-Baum hat jeder Spieler seinen eigenen Baum. Jedes Upgrade, das du kaufst, lässt dort einen Kristall wachsen (Kompass: Mein Baum).",
 			"Tipp: Eine neue Saison mit goldenen Sägeblättern gibt es erst, wenn ihr den Mega-Baum gefällt habt.",
 			"Tipp: Drück [K]: du hebst die Axt vor die Augen und kannst die Runen-Steine in andere Fassungen ziehen.",
-			"Tipp: Ein Upgrade hängt erst, wenn seine Station genug Sterne hat. Sterne gibt es am Namensschild in der Baumeister-Hütte.",
+			"Tipp: Ein Upgrade geht erst auf, wenn seine Station genug Sterne hat. Sterne gibt es in der Baumeister-Hütte.",
 			"Tipp: Wo du einen Helfer absetzt, arbeitet er: Wald = Fäller, Regal = Träger, Sägebock = Säger, Baumschule = Pflanzer, Meiler = Köhler, Ausguck = Späher.",
 			"Tipp: Am Expeditions-Tor am Camp-Rand schickst du einen getragenen Helfer mit [E] in den Dschungel. Er kommt mit Samen, Edelholz und Karten-Schnipseln zurück.",
 			"Tipp: Pflanzer machen aus Samen Edel-Setzlinge, Träger bringen das Edelholz zum Holzhof. 4 Karten-Schnipsel ergeben am Logbuch eine Schatzkarte.",
@@ -5510,8 +5510,8 @@ func _update_goal() -> void:
 			"Tipp: Schau einen Baum an und drück [E]: du ritzt deinen Namen in die Rinde. Wer den Baum fällt, kriegt doppeltes Holzgeld.",
 			"Tipp: Rucksack voll? Lauf gegen Stämme am Boden und kick sie weg!",
 			"Tipp: Nimm einen Helfer mit [E] auf die Schulter und trag ihn in den Wald. Wo du ihn absetzt, ist sein Arbeitsposten. Im Camp abgesetzt arbeitet er wieder im Camp.",
-			"Tipp: Schau in der Baumeister-Hütte aufs Namensschild am Modelltisch: mit Holz aus dem Lager und Geld baust du die Station aus. Jeder Stern erlaubt höhere Upgrades.",
-			"Tipp: Jede Station wächst mit ihren Sternen: Laterne, Wimpel, ein Holzschuppen und am Ende ein Pfosten mit goldenem Schild. Das Modell auf dem Tisch in der Baumeister-Hütte wächst mit.",
+			"Tipp: Schau in der Baumeister-Hütte auf einen Modelltisch: mit Holz aus dem Lager und Geld baust du die Station aus. Jeder Stern erlaubt höhere Upgrades.",
+			"Tipp: Jede Station wächst mit ihren Sternen: neue Anbauten, höhere Dächer und am Ende ein Turm. Das Modell auf dem Tisch in der Baumeister-Hütte wächst mit.",
 			"Tipp: Im Bau-Modus [B] gibt es Fließbänder: Klick für Klick ziehst du ein Band vom Waldweg bis zur Mühle. Die Stämme fahren von selbst hin.",
 			"Tipp: Stell einen Einwurf-Trichter an den Anfang eines Bandes. Rucksack oder Schubkarre reinkippen und das Band erledigt den Rest.",
 			"Tipp: Helfer schieben ihr Holz mit grünen Schubkarren zum nächsten Trichter, wenn der näher ist als die Mühle.",
@@ -15988,7 +15988,7 @@ func lumi_talk() -> void:
 		"Tipp: Bäckerin Berta und Mitspielen mit der Band geben dir mehr Schaden. Alles stapelt sich!",
 		"Tipp: Im Rucksack [Tab] unten bei \"Liste & Verkauf\" kannst du Wertsachen in Mengen verkaufen.",
 		"Tipp: Auf der Rangliste im Camp ist deine Zeile gold.",
-		"Tipp: Domino-Kraft hängt in der Baumeister-Hütte am Tisch der Schmiede. Jede Stufe reißt mehr Bäume mit.",
+		"Tipp: Domino-Kraft wächst an deinem eigenen Baum. Jede Stufe reißt mehr Bäume mit.",
 		"Du machst das super! Ich fliege hier am Lagerfeuer rum, wenn du mich brauchst."]
 	lumi_say(str(lines[randi() % lines.size()]))
 

@@ -79,7 +79,7 @@ const BUCH := [
 	 ["Wackel-Turm", "Neben der Mühle. Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
 	[["Mein Baum", "Jeder hat einen eigenen Baum im Camp (Kompass: Mein Baum). [E] öffnet das Upgrade-Fenster."],
 	 ["Kristalle", "Jedes Upgrade, das du kaufst, lässt an deinem Baum Kristalle wachsen."],
-	 ["Baumeister-Hütte", "Ein Modelltisch pro Station. Am Namensschild baust du die Station aus, draußen wächst sie mit."],
+	 ["Baumeister-Hütte", "Drinnen steht ein Modelltisch pro Station. Schau ihn an und drück [E]: Der Baumeister baut die echte Station größer."],
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
 	 ["Juwelen", "[K] hebt deine Axt vor die Augen. Zieh die Runen-Steine in andere Fassungen."],
 	 ["Domino-Kraft", "Gibt es an der Schmiede. Jede Stufe reißt mehr Bäume mit um."]],

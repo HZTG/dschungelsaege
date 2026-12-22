@@ -9,6 +9,8 @@ const LP := preload("res://lagerplan.gd")
 static func posen(main: Node, teil: String) -> void:
 	var sp: Array = main.shot_posen
 	main.funktionen.orte_alle = true
+	if "--ausbauvoll" in OS.get_cmdline_user_args():
+		main.get_tree().create_timer(8.0).timeout.connect(main.ausbau.voll)
 	var c: Vector3 = main._flat(main.CENTER)
 	var flug := Camera3D.new()
 	flug.fov = 60.0
