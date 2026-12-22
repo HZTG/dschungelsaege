@@ -337,7 +337,7 @@ func show(n: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func boersen_glocke(wood: String, f: float) -> void:
-	main.notify_local("BOERSEN-GLOCKE!  %s ist plötzlich x%.2f wert. Schnell verkaufen!" % [wood, f])
+	main.notify_local("BÖRSEN-GLOCKE!  %s ist plötzlich x%.2f wert. Schnell verkaufen!" % [wood, f])
 	main.play_sfx("klingel", tafel_pos() if gebaut else null, 2.0, 0.8)
 
 
@@ -377,7 +377,7 @@ func _tafel() -> void:
 	for z in range(1, mini(main.unlocked_zone, main.MAX_ZONE) + 1):
 		lst.append(z)
 	lst.sort_custom(func(a, b): return main.market_f(a) > main.market_f(b))
-	var s := "HOLZ-BOERSE\n"
+	var s := "HOLZ-BÖRSE\n"
 	for z in lst.slice(0, 5):
 		var h: Array = main.market_hist[z] if z < main.market_hist.size() else []
 		var prev: float = float(h[h.size() - 2]) if h.size() > 1 else 1.0

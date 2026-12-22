@@ -9591,7 +9591,7 @@ func _load_settings() -> void:
 				cfg[k] = v
 		if not cf.has_section_key("einstellungen", "hud_rel") and not is_equal_approx(float(cfg.hud), 1.0):
 			cfg.hud = clampf(float(cfg.hud) / ui_faktor(Vector2(get_window().size)), 0.7, 1.6)  # vor Update 139 selbst größer gestellt: bleibt gleich groß
-	elif OS.get_locale_language() != "de":  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
+	elif OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
 		cfg.sprache = 1
 	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
 		cfg.sprache = 1
@@ -12091,6 +12091,7 @@ func _shot() -> void:
 		await preload("res://campcheck.gd").ziele(self)
 		get_tree().quit()
 	if "--schriftcheck" in args and schrift:  # Update 147: alle Schilder als Bilderbogen
+		get_viewport().disable_3d = true  # sonst dauern die 17 s Spielzeit ohne Grafikkarte über 10 Minuten
 		await get_tree().create_timer(17.0).timeout
 		await schrift.bogen()
 		get_tree().quit()
@@ -15599,7 +15600,7 @@ func _make_rack(n: Node3D, collide: bool) -> void:
 	lb.font = font_bold
 	lb.font_size = 44
 	lb.outline_size = 10
-	lb.position = Vector3(0, 3.3, 0)
+	lb.position = Vector3(0, 2.45, 0)  # unter dem Brett der Lagerhalle, sonst verdeckt es den Stand
 	n.add_child(lb)
 
 

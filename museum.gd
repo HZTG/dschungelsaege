@@ -210,7 +210,7 @@ func _slots() -> void:
 		var bark: Color = main.ZONES[zone].get("bark", Color(0.5, 0.35, 0.2))
 		var scheibe = fk.rolle(st, 0.42, 0.14, Vector3.ZERO, bark, 9, Vector3(PI / 2, 0, 0))
 		fk.rolle(st, 0.32, 0.02, Vector3(0, 0, -0.085), bark.lightened(0.35), 9, Vector3(PI / 2, 0, 0))  # helles Kernholz vorn
-		var l = fk.schild(node, "???", p + Vector3(0, -0.55, -0.18), 16, Color(0.3, 0.2, 0.1))
+		var l = fk.schild(node, "???", p + Vector3(0, -0.55, -0.18), 24, Color(0.3, 0.2, 0.1))
 		slots[hz[i]] = {"n": st, "mesh": scheibe, "schild": l, "pos": p, "holz": true}
 
 
@@ -227,7 +227,7 @@ func _slot(k: String, p: Vector3, ry: float) -> void:
 		mi = fk.teil(st, md[0], md[1], Vector3(0, 0.02, 0), randf() * TAU, float(md[2]) * 0.5)
 	# Schild vorn an der Vitrine, zum Gang hin
 	var aussen := Vector3(0.61 * (-1.0 if p.x > 0 else 1.0), -0.5, 0)
-	var l = fk.schild(innen, "???", p + aussen, 14, Color(0.95, 0.88, 0.7), ry)
+	var l = fk.schild(innen, "???", p + aussen, 24, Color(0.95, 0.88, 0.7), ry)
 	l.modulate = Color(0.95, 0.88, 0.7)
 	slots[k] = {"n": st, "mesh": mi, "schild": l, "pos": p}
 

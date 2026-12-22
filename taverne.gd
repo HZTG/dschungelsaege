@@ -215,7 +215,7 @@ func bauen() -> void:
 		fk.teil(d, "werkstatt", "Fass", Vector3.ZERO, 0.0, 0.42)
 		fk.teil(d, "fruechte", DRINKS[i].frucht, Vector3(0, 0.42, 0), 0.4, 0.32)
 		drinks_n.append(d)
-		var l = fk.schild(innen, DRINKS[i].name.to_upper(), TRESEN + Vector3(-1.2 + i * 1.2, 0.7, -0.41), 15, Color(0.95, 0.88, 0.7))
+		var l = fk.schild(innen, DRINKS[i].name.to_upper(), TRESEN + Vector3(-1.2 + i * 1.2, 0.7, -0.41), 24, Color(0.95, 0.88, 0.7))
 		l.modulate = Color(0.95, 0.88, 0.7)
 	fk.schild(innen, "TAVERNE ZUM DICKEN STAMM", Vector3(0, 0.62, -8.88), 26, Color(0.3, 0.18, 0.08))
 	fk.kiste(innen, Vector3(4.6, 0.5, 0.12), Vector3(0, 0.62, -8.8), hell)  # Schild-Brett am Eingang
