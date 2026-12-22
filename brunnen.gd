@@ -291,7 +291,7 @@ func fill() -> void:
 	var ra: GridContainer = g.raster(body)
 	for i in BILDER.size():
 		var d: Array = DREI[BILDER[i]]
-		g.kachel(ra, "item_" + str(d[0]) if main.icon_tex("item_" + str(d[0])) else "st_gbaum", main.guistil.GOLD, "3 x %s" % BILD_NAME[i], "Du bekommst [b]%d %s[/b]" % [d[1], main.ITEMS[d[0]].name], [])
+		g.kachel(ra, "item_" + str(d[0]) if main.icon_tex("item_" + str(d[0])) else "st_gbaum", main.guistil.GOLD, "3 x %s" % BILD_NAME[i], "Du bekommst [b]%d x %s[/b]" % [d[1], main.ITEMS[d[0]].name], [])
 	var br: Dictionary = main.prog.get("brunnen", {})
 	g.hinweis(body, "Zwei gleiche Bilder: 1 Stück davon. Kein gleiches: der Frosch lacht." + ("\nDrillinge bisher: %d, zuletzt %s." % [int(br.drilling[0]), br.drilling[1]] if int(br.get("drilling", [0, ""])[0]) > 0 else ""))
 

@@ -562,9 +562,14 @@ func _karte_bauen() -> void:
 	if headless or main.ui_root == null or not main.ui_root.is_inside_tree():
 		return
 	var g = main.guistil
+	if g == null:
+		return
+	if not g.umgebaut:
+		g._umbauen()  # Schrift und Farben kommen aus dem Fenster-Stil
 	karte = PanelContainer.new()  # gleiche Kachel wie in den Fenstern
 	karte.add_theme_stylebox_override("panel", g.kachel_sb("card"))
 	karte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	karte.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # glatte Schrift bei jeder Größe
 	karte.visible = false
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
@@ -575,7 +580,7 @@ func _karte_bauen() -> void:
 	karte_icon = med.get_child(0)
 	h.add_child(med)
 	karte_txt = g.absatz(h, "", 17)
-	karte_txt.custom_minimum_size = Vector2(310, 0)
+	karte_txt.custom_minimum_size = Vector2(290, 0)
 	karte_txt.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _karte_setzen übersetzt vorher
 	karte_txt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	karte_txt.add_theme_font_override("normal_font", g.schrift)
@@ -656,7 +661,7 @@ func _karte_zeigen() -> void:
 	karte.reset_size()
 	# Adrian: Karte schwamm beim Umschauen mit dem Ding mit -> jetzt fest rechts neben dem Fadenkreuz, gut lesbar
 	var mitte: Vector2 = main.ui_root.size * 0.5
-	karte.scale = Vector2.ONE * maxf(1.0, main.ui_root.size.y / 800.0)  # auf jedem Bildschirm gleich gut lesbar
+	karte.scale = Vector2.ONE * main.menu_s() * maxf(1.0, main.ui_root.size.y / 720.0)  # auf jedem Bildschirm gleich gut lesbar
 	var gr: Vector2 = karte.size * karte.scale
 	var soll := Vector2(mitte.x + 60.0, mitte.y - gr.y * 0.5).clamp(Vector2(8, 60), main.ui_root.size - gr - Vector2(8, 120))
 	karte.position = (soll if not karte.has_meta("pos_ok") else karte.position.lerp(soll, 0.35)).round()  # ganze Pixel, sonst flimmert die Schrift

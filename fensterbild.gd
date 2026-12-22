@@ -170,21 +170,27 @@ static func liste(m: Node) -> Array:
 	# Bücher, Infokarten in der Welt, Hilfe-Tafel
 	l.append(["buch_blaetter", func():
 		var d := {}
-		for z in range(1, fk.blaetter.FORM.size()):
+		for z in range(1, fk.natur.blaetter.FORM.size()):
 			d[str(z)] = [15, 7, 5, 3][z % 4]
 		m.prog["blatt"] = {m._pname(1): d}
-		fk.blaetter.oeffnen(14), true])
+		fk.natur.blaetter.oeffnen(14), true])
 	l.append(["buch_fotos", func(): fk.fotos.album_oeffnen(), true])
-	l.append(["buch_tipps", func(): m.tutorial.oeffnen(), true])
-	for k in ["schmiede", "huette", "truhe", "schreinerei"]:
-		l.append(["welt_" + k, func(): _karte(m, k), true])
+	l.append(["buch_tipps", func(): m.tutor.oeffnen(), true])
+	for w in [["holzhof", m.holzhof], ["regal", m.regal], ["rangtafel", m.rangtafel], ["zunft", m.zunft], ["affen", m.affen], ["laster", m.laster]]:
+		l.append(["welt_" + w[0], func():
+			var n: Node3D = w[1].node
+			m._pose(n.global_transform * Vector3(0, 0.5, -4.5), n.global_position + Vector3(0, 1.6, 0), 0.0)
+			for i in 200:  # die Karte hält nur ein Bild
+				_halten(m, w[1], i), true])
 	return l
 
 
-## Infokarte einer Station in der Welt, wie beim Anschauen
-static func _karte(m: Node, k: String) -> void:
-	m._pose(m.lplan.vor(m.station_pos[k], 6.0), m.station_pos[k] + Vector3(0, 1.5, 0), -0.05)
-	m.ui_root.visible = true
+## Infokarte in der Welt, wie beim Anschauen
+static func _halten(m: Node, wer: Node, i: int) -> void:
+	await m.get_tree().create_timer(i * 0.02).timeout
+	if m.overlay_kind == "":
+		wer._karte()
+		m.stationen._karte_zeigen()
 
 
 ## Findet abgeschnittene, überstehende und winzige Texte im offenen Fenster

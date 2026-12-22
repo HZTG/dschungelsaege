@@ -286,7 +286,7 @@ func _fill_sammlung(body: VBoxContainer) -> void:
 			var kn := ["In der Hand: ablegen", true, func(): req_equip.rpc_id(1, -1)] if id == mine else ["In die Hand", true, func(): req_equip.rpc_id(1, id)]
 			var c: PanelContainer = main.guistil.kachel(grid, "sa_%d" % id, main.guistil.GOLD, SAMMEL[id].n, "%s: [b]%s[/b]" % [Q_NAME.get(quality(id), "Normal"), perk_text(id, quality(id))], [kn], "card_max" if id == mine else "card")
 			var le := LineEdit.new()
-			le.placeholder_text = "Name eingravieren (Enter)"
+			le.placeholder_text = "Name eingravieren"
 			le.text = grav
 			le.max_length = 18
 			le.text_submitted.connect(func(t: String): req_gravur.rpc_id(1, id, t))

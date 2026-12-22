@@ -75,6 +75,7 @@ func _umbauen() -> void:
 	var ban: PanelContainer = m.overlay_title.get_parent()
 	_plakette = schild(LOOKS.LOOKS[look].plakette, LOOKS.LOOKS[look].rand, 22, 8)
 	ban.add_theme_stylebox_override("panel", _plakette)
+	m.overlay_title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # sonst Striche neben den Ziffern
 	m.overlay_title.add_theme_font_size_override("font_size", 34)
 	m.overlay_title.add_theme_constant_override("outline_size", 8)
 	m.overlay_title.add_theme_color_override("font_outline_color", DUNKEL)
@@ -128,9 +129,14 @@ func _titel_einpassen() -> void:
 
 
 ## Nach jedem Füllen: macht aus allen Fenstern eine Familie. Keine Schrift unter 16, scharfe Schrift, Bilder auf Papier im Medaillon.
-func glaetten(n: Node, papier := false) -> void:
+func glaetten(n: Node, papier := false, glatt := -1) -> void:
+	if glatt < 0:
+		var g: float = groesse() * main.get_window().content_scale_factor * 2.0
+		glatt = CanvasItem.TEXTURE_FILTER_PARENT_NODE if is_equal_approx(g, roundf(g)) else CanvasItem.TEXTURE_FILTER_LINEAR  # krumme Größe: Schrift weichzeichnen, sonst fransen die Buchstaben aus
 	for c in n.get_children():
 		var p := papier or c.has_meta("parch")
+		if c is Label or c is RichTextLabel:
+			c.texture_filter = glatt
 		if c is Label or c is Button or c is LineEdit:
 			if c.get_theme_font_size("font_size") < 16:
 				c.add_theme_font_size_override("font_size", 16)
@@ -140,7 +146,7 @@ func glaetten(n: Node, papier := false) -> void:
 			c.add_theme_font_override("bold_font", schrift_fett)
 		elif c is TextureRect and p and not c.has_meta("med") and c.texture and c.texture.resource_path.begins_with("res://icons/") and c.custom_minimum_size.x >= 40.0 and c.custom_minimum_size.x <= 110.0:
 			_rahmen(c)
-		glaetten(c, p)
+		glaetten(c, p, glatt)
 
 
 ## Ein schon eingesetztes Bild in ein Medaillon stecken (der Knoten bleibt derselbe)
@@ -619,7 +625,7 @@ func leiste(parent: Node, text: String) -> void:
 	p.add_theme_stylebox_override("panel", sb)
 	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	parent.add_child(p)
-	_label(p, text.to_upper(), 17, Color(1, 0.86, 0.5), true)
+	_label(p, tr(text).to_upper(), 17, Color(1, 0.86, 0.5), true).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # Großbuchstaben erst nach dem Übersetzen
 
 
 # ================================================================ Fabrik-Fenster
