@@ -405,7 +405,7 @@ func _quests() -> void:
 	# Update 87 (Testlauf: Tutorial geht unter): Lumis aktueller Schritt steht ganz oben, der Kompass zeigt auf Lumi
 	if m.tutor and not m.tutor.fertig():
 		var ts: int = m.tutor.schritt()
-		var txt: String = tr(m.tutor.schritte[ts][1])
+		var txt: String = tr(m.tutor.bau_satz if m.tutor.bau_k != "" and m.tutor.bau_satz != "" else m.tutor.schritte[ts][1])  # muss das Haus erst gebaut werden, sagt die Karte das auch
 		var lp: Vector3 = m.tut_fee.global_position if m.tut_fee and m.tut_fee.visible else Vector3.INF
 		liste.append(["fee", "Lumi: Schritt %d von %d" % [ts + 1, m.tutor.n()], txt, float(ts) / m.tutor.n(), lp, "Lumi", true])
 	if int(m.carry.get(me, 0)) >= m.bag_cap():

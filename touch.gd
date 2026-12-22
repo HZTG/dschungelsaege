@@ -8,6 +8,7 @@ const GERAET := 77          # Kennung unserer eigenen Maus-Ereignisse
 const TIPP := 78            # Tippen des zweiten Fingers auf die Anzeige: kein Knopf, darf nicht bauen oder knipsen
 const JOY_R := 82.0
 const RENNEN := 1.3         # so weit über den Rand gezogen (mal JOY_R) heißt rennen
+const MIT := 1.6            # ab hier (mal JOY_R) wandert der Kreis mit dem Daumen mit
 const WISCH := 1.7          # Blick-Tempo gegenüber der Maus
 const NEBEN := Vector2(-9, -9)  # Klick ohne Ort: trifft keinen Knopf der Anzeige
 const HOLZ := Color(0.24, 0.15, 0.07, 0.62)
@@ -408,11 +409,22 @@ func _knopf_bei(p: Vector2) -> Dictionary:
 				return b
 		elif b.p.distance_to(p) <= b.r + 8.0:
 			return b
+	return _pille_bei(p)
+
+
+## Der Hinweis "Benutzen ..." über dem Ding sieht aus wie ein Knopf (Adrian: "Kann ich nicht drücken"), also ist er auch einer
+func _pille_bei(p: Vector2) -> Dictionary:
+	var pille: Control = main.hud2.pill if main.hud2 else null
+	if letzte_lage != "spiel" or mehr or pille == null or not pille.is_visible_in_tree() or not pille.get_global_rect().grow(14.0).has_point(p + position):
+		return {}
+	for b in knoepfe:
+		if b.id == "benutzen":
+			return b.merged({"blick": true})  # wischen dreht trotzdem den Blick
 	return {}
 
 
 func _joy_feld(p: Vector2) -> bool:
-	return _darf_laufen() and p.x < size.x * 0.3 and p.y > size.y * 0.36
+	return _darf_laufen() and p.x < size.x * 0.4 and p.y > size.y * 0.25
 
 
 ## true = gehört uns. Unsere Ebene liegt im Baum hinter dem Spiel, deshalb kommt jeder Finger zuerst hier an
@@ -434,11 +446,16 @@ func eingabe(e: InputEvent) -> bool:
 		return maus_weg
 	if e is InputEventScreenTouch:
 		return _an(e.index, e.position - position) if e.pressed else _aus(e.index)
+	if e is InputEventScreenDrag and not finger.has(e.index) and _joy_feld(e.position - position):
+		_joy_start(e.index, e.position - position)  # der Daumen lag schon da (Fenster zu, Film vorbei): er lenkt sofort weiter
 	if e is InputEventScreenDrag and finger.has(e.index):
 		var f: Dictionary = finger[e.index]
 		if f.art == "joy":
 			joy_ort = e.position - position
-			_joy_setzen((e.position - joy_mitte) / JOY_R)
+			var weg := joy_ort - joy_mitte
+			if weg.length() > JOY_R * MIT:  # der Kreis kommt mit, sonst müsste man für die Gegenrichtung weit zurück
+				joy_mitte = joy_ort - weg.normalized() * JOY_R * MIT
+			_joy_setzen((joy_ort - joy_mitte) / JOY_R)
 		elif f.art == "blick" or f.b.has("blick"):
 			_blick(e.relative)
 		return true
@@ -467,15 +484,21 @@ func _an(i: int, p: Vector2) -> bool:
 	if mehr:
 		mehr = false
 		acc = 0.0
-	if _joy_feld(p) and not finger.values().any(func(f): return f.art == "joy"):
-		finger[i] = {"art": "joy"}
-		joy_mitte = p
-		joy_ort = p
+	if _joy_start(i, p):
 		return true
 	if i > 0:  # nur der erste Finger macht eine Maus nach: die anderen tippen die Anzeige selbst an
 		for an in [true, false]:
 			_maus.call_deferred(MOUSE_BUTTON_LEFT, an, p + position, TIPP)  # später: ein Ereignis im Ereignis gälte sonst als erledigt und der Finger dürfte nicht mehr umschauen
 	return false
+
+
+func _joy_start(i: int, p: Vector2) -> bool:
+	if not _joy_feld(p) or finger.values().any(func(f): return f.art == "joy"):
+		return false
+	finger[i] = {"art": "joy"}
+	joy_mitte = p
+	joy_ort = p
+	return true
 
 
 func _aus(i: int) -> bool:
@@ -799,6 +822,39 @@ func selbsttest() -> Array:
 	for a in ["chop", "sprint", "move_forward"]:
 		if Input.is_action_pressed(a):
 			f.append("touch: %s bleibt hängen" % a)
+	# der Hinweis über dem Ding ist selbst ein Knopf, unsichtbar nicht
+	var pille: Control = main.hud2.pill
+	var war_da := pille.visible
+	knoepfe = _liste("spiel")
+	pille.visible = true
+	var auf_pille := pille.get_global_rect().get_center() - position
+	if _pille_bei(auf_pille).get("id", "") != "benutzen":
+		f.append("touch: Hinweis über dem Ding lässt sich nicht antippen")
+	pille.visible = false
+	if not _pille_bei(auf_pille).is_empty():
+		f.append("touch: unsichtbarer Hinweis fängt den Finger")
+	pille.visible = war_da
+	# Joystick bei Handys mit Kamera-Loch (unsere Fläche fängt dann nicht bei 0 an), nach dem Mitwandern und wenn der Daumen schon lag
+	var platz := position
+	position = Vector2(90, 0)
+	_tipp(0, links, true)
+	_wisch(0, links, Vector2(0, -JOY_R * 0.6))
+	if absf(joy.x) > 0.02 or joy.y > -0.5:
+		f.append("touch: Joystick schief neben dem Kamera-Loch %s" % joy)
+	_wisch(0, links, Vector2(0, -JOY_R * 4.0))
+	_wisch(0, links, Vector2(0, -JOY_R * 1.9))
+	if joy.y < 0.3:
+		f.append("touch: Joystick dreht nicht schnell um %s" % joy)
+	loslassen()
+	_wisch(0, links, Vector2(JOY_R, 0))
+	_wisch(0, links, Vector2(JOY_R * 1.8, 0))
+	if joy.x < 0.5:
+		f.append("touch: liegender Daumen lenkt nicht weiter %s" % joy)
+	_tipp(0, links, false)
+	position = platz
+	if joy != Vector2.ZERO:
+		f.append("touch: Joystick bleibt hängen")
+	await warte.call(0.1)
 	# jeder Knopf öffnet, Zurück schließt
 	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Juwelen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis
 		if paar[0].begins_with("m_"):
