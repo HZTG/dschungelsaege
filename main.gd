@@ -11463,10 +11463,9 @@ func _shot() -> void:
 		shot_posen.append(["ente", func(): _pose(sk.global_transform * Vector3(0, 0.1, -2.6), sk.global_position, -0.3)])
 		shot_posen.append(["ente_weit", func(): _pose(sk.global_transform * Vector3(1.5, 0.1, -7.0), sk.global_position, -0.15)])
 		shot_posen.append(["wurf", func():
-			_pose(SPAWN + Vector3(0, 0.1, -3), SPAWN + Vector3(0, 0, -30), -0.2)
-			for i in 6:
-				wurf._werfen()
-				await get_tree().create_timer(0.27).timeout])
+			_pose(Vector3(-43, 0.1, 313), Vector3(-43, 0, 290), -0.2)
+			for i in 8:  # das Bild kommt nach 1,2 s: Stämme liegen und fliegen
+				get_tree().create_timer(0.27 * i).timeout.connect(wurf._werfen)])
 	if "--buehne" in args and local_player and dorf:  # Kontrollbild: Band-Halbkreis, Ronny macht Pause (lehnt sich zurueck)
 		unlocked_zone = maxi(unlocked_zone, dorf.FINE_ZONE)
 		prog["band_aus"] = [] if "--alle_spielen" in args else ["ronny"]  # Figuren-Baukasten: Ronny auch beim Spielen prüfen

@@ -58,7 +58,7 @@ func req_stamm(weg: Vector3) -> void:
 		return
 	srv_ms[s] = now
 	weg.y = 0.0
-	var ziel := _ziel(p, weg.limit_length(WEIT_MAX))
+	var ziel := _ziel(p, weg.limit_length(WEIT_MAX).rotated(Vector3.UP, randf_range(-0.14, 0.14)))  # etwas gestreut, sonst liegen alle ineinander
 	if ziel == Vector3.INF:
 		main._tell(s, "Hier ist kein Platz zum Werfen.")
 		return
@@ -115,7 +115,7 @@ func flug(id: int, peer: int, nach: Vector3) -> void:
 		if tw is Tween and tw.is_valid():
 			tw.kill()
 	nach.y = 0.3
-	var start: Vector3 = p.global_position + Vector3(0, 1.2, 0) + Basis(Vector3.UP, p.yaw) * Vector3(-0.3, 0, -0.7)
+	var start: Vector3 = p.global_position + Vector3(0, 0.95, 0) + Basis(Vector3.UP, p.yaw) * Vector3(-0.35, 0, -0.9)
 	var dreh := n.rotation.y
 	n.position = start
 	main.play_sfx("pop", start, -5.0, randf_range(0.6, 0.75))
@@ -123,7 +123,8 @@ func flug(id: int, peer: int, nach: Vector3) -> void:
 	n.set_meta("tw", [tw])
 	tw.tween_method(func(v: float):
 		n.position = start.lerp(nach, v) + Vector3(0, sin(v * PI) * 1.1, 0)
-		n.rotation = Vector3(PI / 2 + v * TAU, dreh, 0), 0.0, 1.0, FLUG)
+		n.rotation = Vector3(PI / 2 + v * TAU, dreh, 0)
+		n.scale = Vector3.ONE * lerpf(0.35, 1.0, minf(1.0, v * 2.0)), 0.0, 1.0, FLUG)
 	tw.tween_callback(func(): main._clack(nach))
 	tw.tween_property(n, "position", nach + Vector3(0, 0.25, 0), 0.1).set_ease(Tween.EASE_OUT)
 	tw.tween_property(n, "position", nach, 0.1).set_ease(Tween.EASE_IN)
