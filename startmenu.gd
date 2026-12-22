@@ -119,10 +119,16 @@ func zeig(s: String) -> void:
 	tafel_titel.text = {"welten": "Deine Welten", "freunde": "Mit Freunden spielen", "tasten": "Steuerung"}[s]
 	if s == "welten":
 		_welten()
-	tafel.reset_size()
+	_passen.call_deferred()
 	tafel.pivot_offset = Vector2(0, 60)
 	tafel.scale = Vector2(0.94, 0.94)
 	tafel.create_tween().tween_property(tafel, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Umbrechende Texte kennen ihre Höhe erst einen Moment später
+func _passen() -> void:
+	await get_tree().process_frame
+	tafel.reset_size()
 
 
 # ---------------------------------------------------------------- Welten
@@ -166,6 +172,7 @@ func _los(i: int, laden: bool) -> void:
 func _welten() -> void:
 	var v: VBoxContainer = seiten.welten
 	for c in v.get_children():
+		v.remove_child(c)
 		c.queue_free()
 	for i in 3:
 		var da := FileAccess.file_exists(main._slot_path(i))
@@ -186,7 +193,8 @@ func _welten() -> void:
 				_los(i, false)
 			else:
 				sicher = i
-				_welten())
+				_welten()
+				_passen())
 		neu.theme_type_variation = "GhostButton"
 		_knopf(r, "Spielen", 20, 54, func(): _los(i, true))
 	if sicher >= 0:

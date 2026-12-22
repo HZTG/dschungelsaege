@@ -1356,3 +1356,18 @@ func posen() -> Array:
 		springe(1)
 		await get_tree().create_timer(0.8).timeout])
 	return out
+
+
+## Kontrollbilder der ersten Minuten (--startbild): so wie ein neuer Spieler steht und schaut, Schritt für Schritt
+func start_posen() -> void:
+	main.get_window().size = Vector2i(1920, 1080)
+	main.shot_posen.append(["start_00", func(): await get_tree().create_timer(3.0).timeout])
+	for i in n():
+		main.shot_posen.append(["start_%02d" % (i + 1), func():
+			setze(i)
+			await get_tree().create_timer(0.5).timeout
+			var z := ziel_pos(str(SCHRITTE[i][2]))
+			if z != Vector3.INF:
+				var weg: Vector3 = main._flat(main.FIRE_POS - z).normalized() * 9.0
+				main._pose(main._flat(z) + weg + Vector3(0, 0.5, 0), z + Vector3(0, 1.5, 0), -0.05)
+			await get_tree().create_timer(3.0).timeout])
