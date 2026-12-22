@@ -637,7 +637,7 @@ var autosave_acc := 0.0
 var stats_acc := 0.0
 var fruit_acc := 0.0
 var pickup_acc := 0.0
-var sell_acc := 0.0
+
 var lan_out: PacketPeerUDP
 var lan_in: PacketPeerUDP
 var lan_acc := 0.0
@@ -10288,7 +10288,7 @@ func _selftest() -> void:
 		req_store()
 		if wood_store != 30:
 			fails.append("truhe")
-		var bp := Vector3(-55, 0, 306)  # Update 132: freie Wiese im Handels-Viertel
+		var bp := Vector3(-43, 0, 311)  # freie Wiese im Handels-Viertel
 		req_place(1, bp, 0.0)
 		if pieces.size() != 1 or wood_store != 24:
 			fails.append("bauen:" + can_place(1, bp))
