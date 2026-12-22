@@ -6,6 +6,8 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/look.glb"  # art/look.py
+const KOPF := 1.28  # wie KOPF in art/figur_kit.py: Hüte und Bärte wachsen mit dem Kopf
+const KOPF_TIEF := 0.21  # Hals unter dem Kopf-Gelenk (H - KOPF_AN)
 const HUETE := ["Zylinder", "Cowboyhut", "Piratenhut", "Kochmütze", "Bananenhut", "Pilzhut", "Wikingerhelm", "Strohhut", "Propellermütze", "Partyhut", "Blumenkranz"]
 const HAND := [["Lederhandschuhe", Color(0.55, 0.35, 0.18), 1], ["Arbeitshandschuhe", Color(0.95, 0.8, 0.2), 5], ["Fäustlinge", Color(0.85, 0.2, 0.2), 9], ["Goldhandschuhe", Color(1.0, 0.78, 0.25), 18]]
 const GURT := [["Braun", Color(0.38, 0.2, 0.08)], ["Rot", Color(0.75, 0.15, 0.12)], ["Blau", Color(0.2, 0.35, 0.75)], ["Grün", Color(0.2, 0.55, 0.25)], ["Schwarz", Color(0.08, 0.08, 0.1)]]
@@ -105,7 +107,8 @@ func _apply(p: Node) -> void:
 	if hut >= 0 and hut < HUETE.size():
 		var h := MeshInstance3D.new()
 		h.mesh = main.glb_mesh(GLB, "Hut%d" % hut)
-		h.position = Vector3(0, 0.2, 0)
+		h.position = Vector3(0, (0.2 + KOPF_TIEF) * KOPF - KOPF_TIEF, 0)
+		h.scale = Vector3.ONE * KOPF
 		p.head.add_child(h)
 		nodes.append(h)
 	var bs := bart_stufe(who)
@@ -115,6 +118,8 @@ func _apply(p: Node) -> void:
 		for si in bm.mesh.get_surface_count():
 			if (bm.mesh.surface_get_material(si) as Material).resource_name == "Beard":
 				bm.set_surface_override_material(si, p.beard_mat)
+		bm.position = Vector3(0, -0.1, -0.03)  # ab der Bartspitze, reicht höchstens bis zum Knie
+		bm.scale = Vector3(1.1, 0.62, 1.1)
 		p.head.add_child(bm)
 		nodes.append(bm)
 	var hd := int(d.get("hand", -1))
@@ -130,6 +135,7 @@ func _apply(p: Node) -> void:
 			g.mesh = main.glb_mesh(GLB, "Handschuh")
 			g.material_override = gm
 			g.position = Vector3(0, -0.52, -0.01)
+			g.scale = Vector3.ONE * 1.17  # Hände sind seit Update 146 kräftiger
 			arm.add_child(g)
 			nodes.append(g)
 	var tat := str(d.get("tat", ""))
@@ -146,7 +152,7 @@ func _apply(p: Node) -> void:
 			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 			m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 			q.material_override = m
-			q.position = Vector3(side * 0.0835, -0.4, 0)
+			q.position = Vector3(side * 0.095, -0.4, 0)
 			q.rotation.y = side * PI / 2
 			arm.add_child(q)
 			nodes.append(q)

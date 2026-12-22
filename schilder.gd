@@ -67,7 +67,7 @@ func _mesh(breit: float, hoch: float, unten: float, dach: float) -> ArrayMesh:
 	var m := ArrayMesh.new()
 	dunkel.set_material(main._mat(Color(0.4, 0.25, 0.13)))
 	dunkel.commit(m)
-	hell.set_material(main._mat(Color(0.52, 0.34, 0.19)))
+	hell.set_material(main.schrift.papier())  # Update 146: helles Feld, dunkle Schrift
 	hell.commit(m)
 	return m
 
@@ -152,10 +152,15 @@ func _text(k: String, s: String, t: Transform3D, pos: Vector3, vor: float, breit
 		for seite in 2:
 			var l := Label3D.new()
 			l.font = main.font_bold
+			l.set_meta("schrift_frei", true)
 			l.font_size = 64
-			l.outline_size = 14
-			l.outline_modulate = Color(0.17, 0.08, 0.03)
-			l.modulate = Color(1.0, 0.92, 0.72)  # hell mit dunklem Rand: auch nachts lesbar
+			if k.begins_with("v") and not "_" in k:  # Name vom Viertel auf dem farbigen Balken
+				l.outline_size = 16
+				l.outline_modulate = Color(0.17, 0.08, 0.03)
+				l.modulate = Color(1.0, 0.95, 0.82)
+			else:
+				l.outline_size = 0
+				l.modulate = Color(0.2, 0.1, 0.03)
 			l.text = s
 			l.line_spacing = -8.0
 			var w := 1.0

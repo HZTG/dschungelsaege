@@ -25,11 +25,11 @@ for s in (-1, 1):
     t.append(box((0.4, 0.4, 0.16), (s * 2.68, 0, 0.08), WM, 0.02))
     t.append(box((5.9, 0.9, 0.08), (0, s * 0.3, 4.0), ROOF if s > 0 else ROOF2, 0.01, rot=(s * 0.5, 0, 0)))
 t.append(box((0.16, 0.16, 0.6), (0, 0, 3.7), WD, 0.02))
-for z in (2.66, 2.34, 2.02, 1.70, 1.38, 1.06):  # eingeritzte Zeilen-Linien
-    t.append(box((4.8, 0.02, 0.025), (0, 0.075, z - 0.16), WD))
-t.append(box((4.8, 0.02, 0.04), (0, 0.075, 2.8), WD))
-for i, m in enumerate((GOLD, SILBER, BRONZE)):  # Nägel-Medaillen für Platz 1-3 (von vorne gesehen links = +x)
-    t.append(cyl(0.11, 0.05, (2.25, 0.09, 2.5 - i * 0.32), m, 8, rot=(math.pi / 2, 0, 0)))
+t.append(box((4.96, 0.08, 0.42), (0, 0.06, 3.06), ROOF2, 0.02))  # Kopfbrett für die Überschrift (Papier-Zeilen kommen aus rangtafel.gd)
+# matt statt metallisch: unter dem Dach spiegelt nichts, Metall wäre schwarz
+MED = (mat("MedailleGold", (1.0, 0.72, 0.12)), mat("MedailleSilber", (0.78, 0.81, 0.86)), mat("MedailleBronze", (0.78, 0.43, 0.2)))
+for i, m in enumerate(MED):  # Nägel-Medaillen für Platz 1-3 (von vorne gesehen links = +x)
+    t.append(cyl(0.115, 0.06, (2.22, 0.1, 2.43 - i * 0.28), m, 8, rot=(math.pi / 2, 0, 0)))
 out.append(join(t, "Tafel"))
 
 # ---- Regal

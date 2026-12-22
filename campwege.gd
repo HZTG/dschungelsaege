@@ -115,7 +115,7 @@ func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
 	t.global_position = mitte + dir * float(v[3])
 	t.rotation.y = atan2(dir.x, dir.z)  # lokales +Z zeigt nach aussen
 	var holz := _mat(Color(0.45, 0.28, 0.14))
-	var hell := _mat(Color(0.72, 0.52, 0.3))
+	var hell: Material = main.schrift.papier()
 	var farbe := _mat(v[4])
 	for sx in [-halb, halb]:
 		_teil(t, Vector3(0.42, 5.2, 0.42), Vector3(sx, 2.6, 0), holz)
@@ -130,9 +130,9 @@ func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
 		l.font = main.font_bold
 		l.font_size = 96
 		l.pixel_size = 0.0056 if l.text.length() < 16 else 0.0048
-		l.outline_size = 14
-		l.outline_modulate = Color(0.17, 0.08, 0.03)
-		l.modulate = Color(1.0, 0.92, 0.72)
+		l.set_meta("schrift_frei", true)
+		l.outline_size = 0
+		l.modulate = Color(0.2, 0.1, 0.03)
 		l.position = Vector3(0, 4.3, 0.1 * seite)
 		l.rotation.y = 0.0 if seite > 0 else PI
 		t.add_child(l)

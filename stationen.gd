@@ -558,6 +558,12 @@ func _plakette_wackeln(k: String) -> void:
 			tw.tween_property(p, "rotation:z", 0.0, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
+const KARTE_WARTEN := 350  # ms hinschauen, bis die Karte kommt
+const KARTE_GR := 0.78
+var karte_seit := 0
+var karte_zuletzt := 0
+
+
 func _karte_bauen() -> void:
 	if headless or main.ui_root == null or not main.ui_root.is_inside_tree():
 		return
@@ -572,10 +578,10 @@ func _karte_bauen() -> void:
 	karte.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # glatte Schrift bei jeder Größe
 	karte.visible = false
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 14)
+	h.add_theme_constant_override("separation", 10)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	karte.add_child(h)
-	var med: Control = g.medaillon("", g.GOLD, 76)
+	var med: Control = g.medaillon("", g.GOLD, 52)
 	med.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	karte_icon = med.get_child(0)
 	h.add_child(med)
@@ -589,18 +595,27 @@ func _karte_bauen() -> void:
 	main.ui_root.add_child(karte)
 
 
+## Lange Karten verlieren zuerst ihre braunen Tipp-Zeilen: sie sollen nicht das halbe Bild verdecken
+static func _kurz(s: String) -> String:
+	var z := s.split("\n", false)
+	if z.size() <= 4:
+		return s
+	return "\n".join(Array(z).filter(func(x): return not x.begins_with("[color=#6b4a1e]")))
+
+
 ## Erster fetter Text = Name, groß. Nur neu setzen, wenn sich etwas ändert (wird jeden Bild gerufen)
 func _karte_setzen(bild: Texture2D, s: String) -> void:
 	s = tr(s)
 	if s == karte_roh and karte_icon.texture == bild:
 		return
 	karte_roh = s
+	s = _kurz(s)
 	karte_icon.texture = bild
 	var e := s.find("[/b]")
 	var rest := s.substr(e + 4)
 	if rest.begins_with("  ·  "):
 		rest = "\n" + rest.substr(5)
-	karte_txt.text = "[font_size=23][b]" + s.substr(3, e - 3) + "[/b][/font_size]" + rest if s.begins_with("[b]") and e > 0 else s
+	karte_txt.text = "[font_size=21][b]" + s.substr(3, e - 3) + "[/b][/font_size]" + rest if s.begins_with("[b]") and e > 0 else s
 
 
 ## Pyramiden-Prinzip: die Infos stehen neben dem Ding, das man anschaut
@@ -661,15 +676,20 @@ func _karte_zeigen() -> void:
 	if cam.is_position_behind(wp):
 		karte.visible = false
 		return
-	karte.visible = true
+	# Update 146 (Adrian: "verdeckt ja immer gleich alles"): erst nach kurzem Hinschauen, klein, am rechten Rand
+	var jetzt := Time.get_ticks_msec()
+	if jetzt - karte_zuletzt > 250:
+		karte_seit = jetzt
+	karte_zuletzt = jetzt
+	karte.visible = jetzt - karte_seit > KARTE_WARTEN
+	if not karte.visible:
+		return
+	karte.modulate.a = clampf((jetzt - karte_seit - KARTE_WARTEN) / 180.0, 0.0, 1.0)
 	karte.reset_size()
-	# Adrian: Karte schwamm beim Umschauen mit dem Ding mit -> jetzt fest rechts neben dem Fadenkreuz, gut lesbar
-	var mitte: Vector2 = main.ui_root.size * 0.5
-	karte.scale = Vector2.ONE * main.menu_s() * maxf(1.0, main.ui_root.size.y / 720.0)  # auf jedem Bildschirm gleich gut lesbar
+	var bild: Vector2 = main.ui_root.size
+	karte.scale = Vector2.ONE * KARTE_GR * main.menu_s() * maxf(1.0, bild.y / 720.0)  # auf jedem Bildschirm gleich gut lesbar
 	var gr: Vector2 = karte.size * karte.scale
-	var soll := Vector2(mitte.x + 60.0, mitte.y - gr.y * 0.5).clamp(Vector2(8, 60), main.ui_root.size - gr - Vector2(8, 120))
-	karte.position = (soll if not karte.has_meta("pos_ok") else karte.position.lerp(soll, 0.35)).round()  # ganze Pixel, sonst flimmert die Schrift
-	karte.set_meta("pos_ok", true)
+	karte.position = Vector2(bild.x - gr.x - 16.0, bild.y * 0.48 - gr.y * 0.5).clamp(Vector2(8, 60), bild - gr - Vector2(8, 120)).round()  # ganze Pixel, sonst flimmert die Schrift
 
 
 # ================================================================ Host: Station ausbauen

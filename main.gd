@@ -436,6 +436,7 @@ var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an de
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
+var schrift: Node  # Update 146: schrift.gd (lesbare Schilder)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
@@ -995,10 +996,15 @@ func tool_cd_fuer(peer: int) -> float:
 	return TOOL_TIERS[tool_tier()].cd * beute.cd_mult(peer) * (1.0 - 0.025 * u("tempo")) * (1.0 - 0.05 * rune_lvl("wind")) * (waechter.lauf_cd(peer) if waechter else 1.0)
 
 
+## Update 145: ab Stufe 36 (Zone 12) steigt der Preis langsamer, sonst läuft er dem Einkommen davon
+func stufe_teuer(f: float, l: int) -> float:
+	return pow(f, mini(l, 36)) * pow(1.36, maxi(0, l - 36))
+
+
 func tool_price() -> float:
 	var p := 0.0
 	for l in range(tool_level, tool_ziel(tool_level)):
-		p += 90.0 * pow(1.62, l)  # Update 39 Bremse  # v17: Start langsamer, spaeter guenstiger
+		p += 90.0 * stufe_teuer(1.62, l)  # Update 39 Bremse  # v17: Start langsamer, spaeter guenstiger
 	return p * TOOL_AUFSCHLAG * geld_s()
 
 
@@ -1011,7 +1017,7 @@ func bag_cap(peer := 0) -> int:
 
 
 func bag_price() -> float:
-	return 70.0 * pow(1.55, bag_level) * geld_s()
+	return 70.0 * stufe_teuer(1.55, bag_level) * geld_s()
 
 
 func mill_mult() -> float:
@@ -1032,7 +1038,7 @@ func up_cap() -> int:
 
 
 func mill_price() -> float:
-	return 140.0 * pow(1.6, mill_level) * geld_s()
+	return 140.0 * stufe_teuer(1.6, mill_level) * geld_s()
 
 
 func money_mult() -> float:
@@ -1399,6 +1405,9 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
+	schrift = preload("res://schrift.gd").new()  # Update 146: Schrift in der Welt lesbar
+	schrift.main = self
+	add_child(schrift)
 	schilder = preload("res://schilder.gd").new()  # Update 132
 	schilder.main = self
 	add_child(schilder)
@@ -1796,11 +1805,15 @@ func zone_at(p: Vector3) -> int:
 ## (Holzwerte, Preise, Belohnungen) mit demselben Faktor kleiner, pro Zone x0.33. Das Verhältnis Preis zu Einkommen
 ## bleibt in jeder Zone genau wie vorher, nur die Zahlen bleiben klein (Werkzeug in Zone 25 ~3 Mio statt ~10^17).
 ## Geld in der Tasche wird beim Zonenwechsel nicht kleiner: das ist der kleine Schub einer neuen Zone.
+## Update 146: ab Zone 9 nur noch x0.49. Mit 0.33 war ein Stamm in Zone 25 fast nichts mehr wert (Prüf-Spieler: Zone 10
+## 10 K pro Minute, Zone 25 nur 90). Jetzt bleibt Holz gleich viel wert und das Einkommen wächst langsam weiter.
 const GELD_S := 0.33
+const GELD_SPAET := 0.49
+const SPAET_AB := 9
 
 
 func geld_s() -> float:
-	return 1.0 if unlocked_zone <= 2 else pow(GELD_S, unlocked_zone - 2)
+	return pow(GELD_S, clampi(unlocked_zone - 2, 0, SPAET_AB - 2)) * pow(GELD_SPAET, maxi(0, unlocked_zone - SPAET_AB))
 
 
 func zq(z: int) -> float:
@@ -1812,7 +1825,7 @@ func zone_value(z: int) -> float:
 
 
 func zone_price(z: int) -> float:
-	return 8000.0 * pow(10.0, zq(z) - 2.0) * pow(0.9, tal("zone")) * geld_s()  # v29 + Update 35 (Adrian: "zu leicht in neue Zonen"): jede Zone ~2,5x mehr Staemme als die davor
+	return 8000.0 * pow(10.0, zq(mini(z, SPAET_AB)) - 2.0) * pow(2.7, maxi(0, z - SPAET_AB)) * pow(0.9, tal("zone")) * geld_s()  # v29 + Update 35 (Adrian: "zu leicht in neue Zonen"): jede Zone ~2,5x mehr Staemme als die davor
 
 
 ## Update 117: Zonen mit Wächter kosten kein Geld mehr. Der gefallene Wächter (und das Level) öffnet die Hecke.
@@ -2123,6 +2136,7 @@ func mix_mesh(me: Mesh) -> void:
 	for si in am.get_surface_count():
 		flaechen.append([am.surface_get_primitive_type(si), am.surface_get_arrays(si), am.surface_get_material(si), am.surface_get_name(si)])
 	am.clear_surfaces()
+	am.shadow_mesh = null  # das importierte Schatten-Netz ist gepackt und passt nicht mehr: gab große schwarze Löcher (nur Forward+)
 	for f in flaechen:
 		var arr: Array = f[1]
 		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -4400,6 +4414,9 @@ func _build_ui() -> void:
 	overlay = PanelContainer.new()
 	overlay.custom_minimum_size = Vector2(640, 0)
 	oc.add_child(overlay)
+	oc.sort_children.connect(func():  # Update 146: jeder neue Aufbau setzte das Fenster kurz auf klein zurück, es sprang zwischen klein und groß
+		if guistil:
+			overlay.scale = Vector2.ONE * guistil.groesse())
 	var ov := VBoxContainer.new()
 	ov.add_theme_constant_override("separation", 8)
 	overlay.add_child(ov)
@@ -4659,6 +4676,8 @@ func _on_node_added(n: Node) -> void:
 		n.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		if seele:
 			seele.juice(n)
+	elif n is Label3D and schrift:
+		schrift.neu(n)
 
 
 func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:
@@ -9604,6 +9623,8 @@ func _apply_settings() -> void:
 	_ui_groesse()
 	if overlay and guistil:
 		overlay.scale = Vector2.ONE * guistil.groesse()
+		if overlay_kind != "":
+			_fit_overlay.call_deferred()  # sonst ragt ein größeres Fenster aus dem Bild
 	if compass:  # Adrian 18:21: Kompass-Leiste größer und einstellbar
 		var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
 		compass.offset_left = -310.0 * ks
@@ -9675,6 +9696,17 @@ func _settings_slider(parent: Node, text: String, k: String, lo: float, hi: floa
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var show := func(x: float): val.text = ("%d" % int(x) if step >= 1.0 else "%.2f" % x) + suffix
 	show.call(s.value)
+	if k in ["menu", "hud"]:  # Update 146: das Fenster wächst selbst mit, darum gilt der Wert erst beim Loslassen
+		var zieht := [false]
+		s.drag_started.connect(func(): zieht[0] = true)
+		s.drag_ended.connect(func(_neu: bool):
+			zieht[0] = false
+			_set_cfg(k, s.value))
+		s.value_changed.connect(func(x: float):
+			show.call(x)
+			if not zieht[0]:  # Mausrad oder Pfeiltasten
+				_set_cfg(k, x))
+		return
 	s.value_changed.connect(func(x: float):
 		show.call(x)
 		_set_cfg(k, x))
@@ -12005,6 +12037,10 @@ func _shot() -> void:
 		await get_tree().create_timer(17.0).timeout
 		await preload("res://campcheck.gd").ziele(self)
 		get_tree().quit()
+	if "--schriftcheck" in args and schrift:  # Update 146: alle Schilder als Bilderbogen
+		await get_tree().create_timer(17.0).timeout
+		await schrift.bogen()
+		get_tree().quit()
 	if "--u109check" in args:  # Update 109: alle Camp-Dinge paarweise (campcheck.gd)
 		if "--ausbauvoll" in args:
 			ausbau.voll()
@@ -14045,7 +14081,7 @@ func show_banner(title: String, sub: String) -> void:
 		notify_local(title + "  " + sub)
 		return
 	var warte := maxi(0, banner_bis - Time.get_ticks_msec())
-	banner_bis = Time.get_ticks_msec() + warte + 5200  # Update 87: Banner nacheinander, Meldungen warten solange
+	banner_bis = Time.get_ticks_msec() + warte + 3800  # Update 87: Banner nacheinander, Meldungen warten solange
 	if warte > 0:
 		await get_tree().create_timer(warte / 1000.0).timeout
 	var pc := PanelContainer.new()
@@ -14054,24 +14090,26 @@ func show_banner(title: String, sub: String) -> void:
 	bsb.border_color = Color(1, 0.78, 0.25)
 	bsb.border_width_bottom = 4
 	bsb.set_corner_radius_all(14)
-	bsb.content_margin_left = 34
-	bsb.content_margin_right = 34
+	bsb.content_margin_left = 22
+	bsb.content_margin_right = 22
 	pc.add_theme_stylebox_override("panel", bsb)
 	var v := VBoxContainer.new()
 	pc.add_child(v)
-	var t := _lbl(v, 40, Color(1, 0.8, 0.2))
+	var t := _lbl(v, 28, Color(1, 0.8, 0.2))
 	t.text = title
 	t.add_theme_font_override("font", font_bold)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var l := _lbl(v, 18)
 	l.text = sub
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Update 146: Banner fängt keinen Mausklick ab
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(pc)
 	pc.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	pc.position.y = -160
 	var tw := create_tween()
-	tw.tween_property(pc, "position:y", 130.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(4.0)
+	tw.tween_property(pc, "position:y", 84.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(2.8)
 	tw.tween_property(pc, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(pc.queue_free)
 
@@ -15266,7 +15304,7 @@ func _axe_xp(n: float) -> void:
 
 
 func sharpen_cost() -> float:
-	return maxf(25.0, floorf(90.0 * pow(1.62, tool_level) * geld_s() * 0.04))
+	return maxf(25.0, floorf(90.0 * stufe_teuer(1.62, tool_level) * geld_s() * 0.04))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -15911,6 +15949,7 @@ func lumi_talk() -> void:
 	var lines := [goal_label.text.replace("ZIEL: ", "Dein Ziel: ") if goal_label else "", finale.progress_text(),
 		"Tipp: Bäckerin Berta und Mitspielen mit der Band geben dir mehr Schaden. Alles stapelt sich!",
 		"Tipp: Im Rucksack [Tab] unten bei \"Liste & Verkauf\" kannst du Wertsachen in Mengen verkaufen.",
+		"Tipp: Auf der Rangliste im Camp ist deine Zeile gold.",
 		"Tipp: Domino-Kraft hängt in der Baumeister-Hütte am Tisch der Schmiede. Jede Stufe reißt mehr Bäume mit.",
 		"Du machst das super! Ich fliege hier am Lagerfeuer rum, wenn du mich brauchst."]
 	lumi_say(str(lines[randi() % lines.size()]))
@@ -20335,7 +20374,8 @@ func _goldaffe_mat() -> StandardMaterial3D:
 ## Rote Holzfaeller-Muetze mit Bommel, sitzt auf dem Affenkopf (unsichtbar, bis er eine klaut)
 func _monkey_hat(head: Node3D) -> Node3D:
 	var hat := Node3D.new()
-	hat.position = Vector3(0, 0.44, 0.02)
+	hat.position = Vector3(0, 0.52, 0.02)
+	hat.scale = Vector3.ONE * 1.18  # Affenkopf ist seit Update 146 größer
 	hat.rotation.z = 0.2
 	head.add_child(hat)
 	var red := Color(0.78, 0.12, 0.1)
