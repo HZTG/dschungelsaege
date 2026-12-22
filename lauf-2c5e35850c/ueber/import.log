@@ -8,7 +8,7 @@ first_scan_filesystem: begin: Project initialization steps: 5
 	first_scan_filesystem: step 4: Initializing plugins...
 	first_scan_filesystem: step 5: Starting file scan...
 first_scan_filesystem: end
-update_scripts_classes: begin: Registering global classes... steps: 163
+update_scripts_classes: begin: Registering global classes... steps: 164
 	update_scripts_classes: step 0: 
 	update_scripts_classes: step 1: 
 	update_scripts_classes: step 2: 
@@ -172,6 +172,7 @@ update_scripts_classes: begin: Registering global classes... steps: 163
 	update_scripts_classes: step 160: 
 	update_scripts_classes: step 161: 
 	update_scripts_classes: step 162: 
+	update_scripts_classes: step 163: 
 update_scripts_classes: end
 _update_scan_actions: begin: Scanning actions... steps: 527
 	_update_scan_actions: step 0: preview_holzfaeller.png
@@ -543,68 +544,68 @@ _update_scan_actions: begin: Scanning actions... steps: 527
 	_update_scan_actions: step 366: geheim.glb
 	_update_scan_actions: step 367: geschichten.glb
 	_update_scan_actions: step 368: halle.glb
-	_update_scan_actions: step 369: hallen.glb
-	_update_scan_actions: step 370: handel.glb
-	_update_scan_actions: step 371: handwerk.glb
-	_update_scan_actions: step 372: haus.glb
-	_update_scan_actions: step 373: hecke.glb
-	_update_scan_actions: step 374: helfer2.glb
-	_update_scan_actions: step 375: helfer.glb
-	_update_scan_actions: step 376: helferdorf.glb
-	_update_scan_actions: step 377: helferhof.glb
-	_update_scan_actions: step 378: helferschule.glb
-	_update_scan_actions: step 379: holz2.glb
-	_update_scan_actions: step 380: holzfaeller.glb
-	_update_scan_actions: step 381: holzhof.glb
-	_update_scan_actions: step 382: holzlager.glb
-	_update_scan_actions: step 383: holztafel.glb
-	_update_scan_actions: step 384: industrie.glb
-	_update_scan_actions: step 385: inseln.glb
-	_update_scan_actions: step 386: items.glb
-	_update_scan_actions: step 387: kleiderschrank.glb
-	_update_scan_actions: step 388: koenig.glb
-	_update_scan_actions: step 389: kunden.glb
-	_update_scan_actions: step 390: laster.glb
-	_update_scan_actions: step 391: look.glb
-	_update_scan_actions: step 392: minen2.glb
-	_update_scan_actions: step 393: minen.glb
-	_update_scan_actions: step 394: moebel.glb
-	_update_scan_actions: step 395: museum.glb
-	_update_scan_actions: step 396: natur.glb
-	_update_scan_actions: step 397: orte7.glb
-	_update_scan_actions: step 398: papagei.glb
-	_update_scan_actions: step 399: pflanzen.glb
-	_update_scan_actions: step 400: platz.glb
-	_update_scan_actions: step 401: rangtafel.glb
-	_update_scan_actions: step 402: rauchzeug.glb
-	_update_scan_actions: step 403: regal.glb
-	_update_scan_actions: step 404: rucksack3d.glb
-	_update_scan_actions: step 405: runen.glb
-	_update_scan_actions: step 406: runenjuwel.glb
-	_update_scan_actions: step 407: saegebau.glb
-	_update_scan_actions: step 408: saegewerk.glb
-	_update_scan_actions: step 409: spass.glb
-	_update_scan_actions: step 410: spassviertel.glb
-	_update_scan_actions: step 411: spezial.glb
-	_update_scan_actions: step 412: spiel.glb
-	_update_scan_actions: step 413: stationen2.glb
-	_update_scan_actions: step 414: stationen.glb
-	_update_scan_actions: step 415: stoerer.glb
-	_update_scan_actions: step 416: talentbaum.glb
-	_update_scan_actions: step 417: teich.glb
-	_update_scan_actions: step 418: tempel.glb
-	_update_scan_actions: step 419: tiere.glb
-	_update_scan_actions: step 420: totems.glb
-	_update_scan_actions: step 421: transport.glb
-	_update_scan_actions: step 422: turm.glb
-	_update_scan_actions: step 423: tutorial.glb
-	_update_scan_actions: step 424: unterholz.glb
-	_update_scan_actions: step 425: upgbaum.glb
-	_update_scan_actions: step 426: vulkan.glb
-	_update_scan_actions: step 427: waechter.glb
-	_update_scan_actions: step 428: waffen2.glb
-	_update_scan_actions: step 429: welt3.glb
-	_update_scan_actions: step 430: welt6.glb
+	_update_scan_actions: step 369: handel.glb
+	_update_scan_actions: step 370: handwerk.glb
+	_update_scan_actions: step 371: haus.glb
+	_update_scan_actions: step 372: hecke.glb
+	_update_scan_actions: step 373: helfer2.glb
+	_update_scan_actions: step 374: helfer.glb
+	_update_scan_actions: step 375: helferdorf.glb
+	_update_scan_actions: step 376: helferhof.glb
+	_update_scan_actions: step 377: helferschule.glb
+	_update_scan_actions: step 378: holz2.glb
+	_update_scan_actions: step 379: holzfaeller.glb
+	_update_scan_actions: step 380: holzhof.glb
+	_update_scan_actions: step 381: holzlager.glb
+	_update_scan_actions: step 382: holztafel.glb
+	_update_scan_actions: step 383: industrie.glb
+	_update_scan_actions: step 384: inseln.glb
+	_update_scan_actions: step 385: items.glb
+	_update_scan_actions: step 386: kleiderschrank.glb
+	_update_scan_actions: step 387: koenig.glb
+	_update_scan_actions: step 388: kunden.glb
+	_update_scan_actions: step 389: laster.glb
+	_update_scan_actions: step 390: look.glb
+	_update_scan_actions: step 391: minen2.glb
+	_update_scan_actions: step 392: minen.glb
+	_update_scan_actions: step 393: moebel.glb
+	_update_scan_actions: step 394: museum.glb
+	_update_scan_actions: step 395: natur.glb
+	_update_scan_actions: step 396: orte7.glb
+	_update_scan_actions: step 397: papagei.glb
+	_update_scan_actions: step 398: pflanzen.glb
+	_update_scan_actions: step 399: platz.glb
+	_update_scan_actions: step 400: rangtafel.glb
+	_update_scan_actions: step 401: rauchzeug.glb
+	_update_scan_actions: step 402: regal.glb
+	_update_scan_actions: step 403: rucksack3d.glb
+	_update_scan_actions: step 404: runen.glb
+	_update_scan_actions: step 405: runenjuwel.glb
+	_update_scan_actions: step 406: saegebau.glb
+	_update_scan_actions: step 407: saegewerk.glb
+	_update_scan_actions: step 408: spass.glb
+	_update_scan_actions: step 409: spassviertel.glb
+	_update_scan_actions: step 410: spezial.glb
+	_update_scan_actions: step 411: spiel.glb
+	_update_scan_actions: step 412: stationen2.glb
+	_update_scan_actions: step 413: stationen.glb
+	_update_scan_actions: step 414: stoerer.glb
+	_update_scan_actions: step 415: talentbaum.glb
+	_update_scan_actions: step 416: teich.glb
+	_update_scan_actions: step 417: tempel.glb
+	_update_scan_actions: step 418: tiere.glb
+	_update_scan_actions: step 419: totems.glb
+	_update_scan_actions: step 420: transport.glb
+	_update_scan_actions: step 421: turm.glb
+	_update_scan_actions: step 422: tutorial.glb
+	_update_scan_actions: step 423: unterholz.glb
+	_update_scan_actions: step 424: upgbaum.glb
+	_update_scan_actions: step 425: vulkan.glb
+	_update_scan_actions: step 426: waechter.glb
+	_update_scan_actions: step 427: waffen2.glb
+	_update_scan_actions: step 428: welt3.glb
+	_update_scan_actions: step 429: welt6.glb
+	_update_scan_actions: step 430: welt149.glb
 	_update_scan_actions: step 431: welt.glb
 	_update_scan_actions: step 432: werkbank2.glb
 	_update_scan_actions: step 433: werkhallen.glb
@@ -702,7 +703,7 @@ _update_scan_actions: begin: Scanning actions... steps: 527
 	_update_scan_actions: step 525: tab_on.png
 	_update_scan_actions: step 526: icon.png
 _update_scan_actions: end
-reimport: begin: (Re)Importing Assets steps: 32
+reimport: begin: (Re)Importing Assets steps: 27
 	reimport: step 0: Preparing files to reimport...
 	reimport: step 1: Preparing files to reimport...
 	reimport: step 2: Preparing files to reimport...
@@ -730,31 +731,33 @@ reimport: begin: (Re)Importing Assets steps: 32
 	reimport: step 24: Preparing files to reimport...
 	reimport: step 25: Preparing files to reimport...
 	reimport: step 26: Preparing files to reimport...
-	reimport: step 27: Preparing files to reimport...
-	reimport: step 28: Preparing files to reimport...
-	reimport: step 29: Preparing files to reimport...
-	reimport: step 30: Preparing files to reimport...
-	reimport: step 31: Preparing files to reimport...
 	reimport: step 0: Executing pre-reimport operations...
 preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
 	preload_reimporting_scene: step 0: Analyzing scene [empty]
 	preload_reimporting_scene: step 1: Preparation done.
 preload_reimporting_scene: end
-	reimport: step 0: x_tempel.png
-	reimport: step 1: x_altar.png
-	reimport: step 2: ur_blatt.png
-	reimport: step 3: st_trophaeen.png
-	reimport: step 4: st_tierhaus.png
-	reimport: step 5: st_teich.png
-	reimport: step 6: st_sternwarte.png
-	reimport: step 7: st_schrank.png
-	reimport: step 8: st_portal.png
-	reimport: step 9: st_halle.png
-	reimport: step 10: st_gbaum.png
-	reimport: step 11: st_denkmal.png
-	reimport: step 12: pc_taverne.png
-	reimport: step 13: automat.png
-	reimport: step 14: wohnhaus.glb
+	reimport: step 0: zwerge.png
+	reimport: step 1: skelettzwerg.png
+	reimport: step 2: riesenpilz.png
+	reimport: step 3: mine.png
+	reimport: step 4: item_sporen.png
+	reimport: step 6: item_kupfer.png
+	reimport: step 7: item_kristall.png
+	reimport: step 8: item_gluterz.png
+	reimport: step 9: item_fossil.png
+	reimport: step 10: item_eiskristall.png
+	reimport: step 11: item_eisen.png
+	reimport: step 12: item_bernstein.png
+	reimport: step 13: insel.png
+	reimport: step 14: helm.png
+	reimport: step 15: floss.png
+	reimport: step 16: fab_trichter.png
+	reimport: step 17: fab_m4.png
+	reimport: step 18: fab_m3.png
+	reimport: step 19: fab_m2.png
+	reimport: step 20: fab_m1.png
+	reimport: step 21: fab_m0.png
+	reimport: step 22: fabrik.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -762,7 +765,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 15: wohnen.glb
+	reimport: step 23: inseln.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -770,7 +773,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 16: upgbaum.glb
+	reimport: step 24: minen.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -778,7 +781,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 17: turm.glb
+	reimport: step 25: welt149.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -786,7 +789,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 18: tiere.glb
+	reimport: step 26: werkviertel.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -794,113 +797,9 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 19: tempel.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 20: teich.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 21: spassviertel.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 22: rauchzeug.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 23: platz.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 24: museum.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 25: kleiderschrank.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 26: haus.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 27: handel.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 28: halle.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 29: freunde.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 30: altar.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 31: abenteuer.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 32: Finalizing Asset Import...
+	reimport: step 27: Finalizing Asset Import...
 reimport: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 163
+update_script_paths_documentation: begin: Updating scripts documentation steps: 164
 	update_script_paths_documentation: step 0: abschied.gd
 	update_script_paths_documentation: step 1: aexte.gd
 	update_script_paths_documentation: step 2: affen.gd
@@ -1049,23 +948,24 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 145: welt2.gd
 	update_script_paths_documentation: step 146: welt3.gd
 	update_script_paths_documentation: step 147: welt6.gd
-	update_script_paths_documentation: step 148: werkbank2.gd
-	update_script_paths_documentation: step 149: werkstatt.gd
-	update_script_paths_documentation: step 150: werkzeuge2.gd
-	update_script_paths_documentation: step 151: wettbewerb.gd
-	update_script_paths_documentation: step 152: wetterhaus.gd
-	update_script_paths_documentation: step 153: wetterwette.gd
-	update_script_paths_documentation: step 154: wiesen.gd
-	update_script_paths_documentation: step 155: wildschau.gd
-	update_script_paths_documentation: step 156: wunder.gd
-	update_script_paths_documentation: step 157: wurf.gd
-	update_script_paths_documentation: step 158: zeitung.gd
-	update_script_paths_documentation: step 159: zonen.gd
-	update_script_paths_documentation: step 160: zonenleute.gd
-	update_script_paths_documentation: step 161: zonentexte.gd
-	update_script_paths_documentation: step 162: zunft.gd
+	update_script_paths_documentation: step 148: weltschau.gd
+	update_script_paths_documentation: step 149: werkbank2.gd
+	update_script_paths_documentation: step 150: werkstatt.gd
+	update_script_paths_documentation: step 151: werkzeuge2.gd
+	update_script_paths_documentation: step 152: wettbewerb.gd
+	update_script_paths_documentation: step 153: wetterhaus.gd
+	update_script_paths_documentation: step 154: wetterwette.gd
+	update_script_paths_documentation: step 155: wiesen.gd
+	update_script_paths_documentation: step 156: wildschau.gd
+	update_script_paths_documentation: step 157: wunder.gd
+	update_script_paths_documentation: step 158: wurf.gd
+	update_script_paths_documentation: step 159: zeitung.gd
+	update_script_paths_documentation: step 160: zonen.gd
+	update_script_paths_documentation: step 161: zonenleute.gd
+	update_script_paths_documentation: step 162: zonentexte.gd
+	update_script_paths_documentation: step 163: zunft.gd
 update_script_paths_documentation: end
-reimport: begin: (Re)Importing Assets steps: 32
+reimport: begin: (Re)Importing Assets steps: 27
 	reimport: step 0: Executing post-reimport operations...
 reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
