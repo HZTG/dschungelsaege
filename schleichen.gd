@@ -928,7 +928,7 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[1]):
 		"halten":
-			return "[E] Affen werfen" if main.von_oben() else "Linksklick halten: herumschleudern, loslassen: werfen   [E] Laufen lassen"
+			return "[Werfen] schleudert den Affen weg" if main.von_oben() else "[Schleudern] halten, loslassen: werfen   [E] Laufen lassen" if main.mobile else "Linksklick halten: herumschleudern, loslassen: werfen   [E] Laufen lassen"
 		"job":
 			return "[E] Am Schwanz ziehen?"
 	if main.monkeys[t[2]].hold:

@@ -22,6 +22,7 @@ const TIPPS := ["Tipp: Oben rechts wechselst du mit [Von oben] und [Normal] die 
 	"Tipp: Zieh den Joystick weit über den Rand, dann rennst du.",
 	"Tipp: Unter [Mehr] liegen Rucksack, Bauen, Kamera, Werte, Team und alles, was am PC eine eigene Taste hat.",
 	"Tipp: Am Handy arbeiten deine Helfer auch weiter, wenn das Spiel zu ist (halbe Rate)."]
+const TUT := ["act", "maus", "taste", "tu", "bleibt"]  # was ein Knopf tun kann
 const LAUFEN := ["move_left", "move_right", "move_forward", "move_back"]
 
 var main: Node
@@ -55,7 +56,7 @@ func lage() -> String:
 		return "bauen"
 	if m.funktionen and m.funktionen.fotos.oben:
 		return "foto"
-	return "spiel" if m.local_player._playing() else "warten"
+	return "spiel" if m.local_player._playing() and m.finale.flug_t < 0.0 else "warten"
 
 
 ## Knopf: Ecke ("ru" rechts unten ...), Abstand von ihr, Radius, Aufschrift, Bild, was er tut (act, maus, taste, tu)
@@ -84,6 +85,8 @@ func _liste(wo: String) -> Array:
 			var l := [_zurueck()]
 			if main.finale.flug_t >= 0.0 or (main.freunde and main.freunde.spec_pid != 0):
 				l = [_k("weiter", "ru", Vector2(-80, -80), 48, "Weiter", "kn_fertig", {"taste": KEY_SPACE})]
+			elif main.schmiede2 and main.schmiede2.aktiv() and main.schmiede2.phase in ["esse", "amboss"]:  # Tippen irgendwohin geht auch
+				l.append(_axt("Hämmern" if main.schmiede2.phase == "amboss" else "Blasebalg", "hammer", {"maus": MOUSE_BUTTON_LEFT}))
 			return l
 	return []
 
@@ -133,7 +136,115 @@ func _spiel() -> Array:
 		for a in ["C", "G", "Am", "F", "Dm", "Em"]:
 			l.append(_k("akkord%d" % i, "mu", Vector2(-225 + i * 90, -240), 38, a, "", {"act": "item%d" % (i + 1)}))
 			i += 1
+	return _mit_sonder(l)
+
+
+func _mit_sonder(l: Array) -> Array:
+	for s in _sonder():
+		if s.has("weg"):
+			l = l.filter(func(b): return not b.id in s.weg)
+		elif s.has("statt"):
+			l = l.map(func(b): return _tauschen(b, s))
+		else:
+			l.append(s)
 	return l
+
+
+func _tauschen(b: Dictionary, s: Dictionary) -> Dictionary:
+	if b.id != s.statt:
+		return b
+	var neu := b.duplicate()
+	if TUT.any(func(t): return s.has(t)):
+		for t in TUT:
+			neu.erase(t)
+	neu.merge(s, true)
+	return neu
+
+
+## Eine Reihe großer Knöpfe unten in der Mitte: [id, Aufschrift, was er tut]
+func _reihe(was: Array) -> Array:
+	var l := []
+	for i in was.size():
+		l.append(_k(was[i][0], "mu", Vector2((i - (was.size() - 1) * 0.5) * 96.0, -240), 42, was[i][1], "", was[i][2]))
+	return l
+
+
+## Kleine Spiele und besondere Lagen: {"statt": id} macht aus einem Knopf etwas anderes (gleicher Platz), {"weg": [ids]} räumt Knöpfe weg,
+## alles andere kommt dazu. Was auf dem Knopf steht, steht auch in den Hinweisen des Spiels.
+func _sonder() -> Array:
+	var m = main
+	var lp = m.local_player
+	var ich: int = m._my_id()
+	var ruhe := {"weg": ["axtwurf", "haken", "helfer", "umziehen", "stamm", "waffe"]}
+	var l := []
+	if m.fish_state != "":
+		return [{"statt": "axt", "text": "Ziehen", "bild": "item_fisch", "hell": m.fish_state == "bite"}, ruhe]
+	if m.dorf and m.dorf.modus != "":
+		return [{"statt": "axt", "text": "Spielen", "bild": "item_gitarre", "maus": MOUSE_BUTTON_LEFT}, ruhe, {"weg": ["benutzen"]}]
+	if m.wz2 and m.wz2.saegt >= 0:
+		return [{"statt": "axt", "text": "Sägen", "bild": "wz_zms", "maus": MOUSE_BUTTON_LEFT}, {"statt": "benutzen", "text": "Loslassen", "tu": m.wz2.stop}, ruhe]
+	if m.bauwerk and m.bauwerk.park.schnitzt:
+		return [{"statt": "axt", "text": "Säge", "bild": "", "act": "chop"}, {"statt": "waffe", "text": "Messer", "bild": "", "act": "shoot"}, {"weg": ["axtwurf", "haken", "helfer", "umziehen", "stamm"]}]
+	if m.schleichen.haelt(ich):
+		if lp.mob:
+			return [{"statt": "axt", "text": "Werfen", "bild": "affe", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
+		return [{"statt": "axt", "text": "Schleudern", "bild": "affe", "act": "chop"}, {"statt": "benutzen", "text": "Laufen lassen"}, ruhe]
+	if m.feste and m.feste.wurf_aktiv:
+		return [{"statt": "axt", "text": "Werfen", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
+	if m.funktionen and m.funktionen.duell and m.funktionen.duell.phase == "lauf" and m.funktionen.duell.meine_seite() >= 0:
+		return [{"statt": "axt", "text": "Zug!", "bild": "wz_zms", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
+	if m.laster and ich in [m.laster.fahrer, m.laster.beifahrer]:
+		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Hupe"}, {"weg": ["axt", "schleichen"]}, ruhe]
+	if gehalten.has("m_Lupe") or gehalten.has("m_Namen"):
+		var aus := func(id: String): return {"tu": func():
+			_druck(gehalten[id], false)
+			gehalten.erase(id)}
+		var was := [["lupe_weg", "-", {"maus": MOUSE_BUTTON_WHEEL_DOWN}], ["lupe_aus", "Lupe aus", aus.call("m_Lupe")], ["lupe_ran", "+", {"maus": MOUSE_BUTTON_WHEEL_UP}]] if gehalten.has("m_Lupe") else []
+		if gehalten.has("m_Namen"):
+			was.append(["namen_aus", "Namen aus", aus.call("m_Namen")])
+		return _reihe(was)
+	var z: Array = m.interact.ziel
+	if z.size() > 2 and str(z[0]) == "halle":
+		l = _halle(int(z[1]), int(z[2]))
+		if not l.is_empty():
+			return l + [ruhe]
+	if lp.riding:
+		l.append({"statt": "schleichen", "id": "absteigen", "text": "Absteigen", "bild": "st_kapi", "act": "mount"})
+	if m.affen and m.affen.hand != "":
+		l.append({"statt": "waffe", "bild": "af_" + m.affen.hand})
+	var k: String = m.hotbar.item_dran()
+	if k == "gitarre":
+		l.append({"statt": "axt", "text": "Aufhören" if m.funktionen.gitarre.spieler.has(ich) else "Lieder"})
+		if m.funktionen.gitarre.frei:
+			l.append(ruhe)
+	elif k != "":
+		l.append({"statt": "axt", "text": m.hotbar.verb(k)})
+	return l
+
+
+## Glücks-Halle: jedes Teil des Automaten oder Tisches auch als Knopf, in der Reihenfolge, in der sie vor einem stehen. Hebel und Mischen stehen rechts
+func _halle(spiel: int, k: int) -> Array:
+	var h = main.halle
+	var i := k if spiel == 0 else 3 + spiel
+	if spiel == 0 and h.spins.has(k):
+		return []
+	var teile: Array = h.teile(spiel, k)
+	var ort := func(t: Array) -> float: return -99.0 if int(t[0]) == 0 else t[1].x
+	teile.sort_custom(func(a, b): return ort.call(a) > ort.call(b))
+	var was := []
+	for t in teile:
+		var n := int(t[0])
+		if n == 99 or (n == 12 and int(h.hl_local.get("streak", 0)) <= 0) or was.any(func(w): return w[0] == "halle%d" % n):
+			continue
+		var text: String = {0: ["Hebel", "Mischen", "Karte ziehen"][spiel], 1: "Klein", 2: "Mittel", 3: "Groß", 10: "Höher", 11: "Tiefer", 12: "Geld nehmen"}.get(n, ["Links", "Mitte", "Rechts"][was.size() % 3])
+		was.append(["halle%d" % n, text, {"tu": func(): h.use(["halle", spiel, k, n]), "hell": n == h.lvl[i] + 1}])
+	return _reihe(was)
+
+
+## Die Tastatur vom Handy verdeckt oft das Feld, in das man schreibt: dann steht der Text oben noch einmal
+func _schreibfeld() -> String:
+	var c := main.get_viewport().gui_get_focus_owner() as LineEdit
+	return "" if c == null or DisplayServer.virtual_keyboard_get_height() <= 0 else (c.text if c.text != "" else c.placeholder_text) + "|"
 
 
 ## Alles, was man seltener braucht, als große Kacheln auf einem Brett in der Mitte
@@ -444,6 +555,11 @@ func _malen() -> void:
 			draw_circle(b.p, b.r, HOLZ)
 			draw_arc(b.p, b.r, 0, TAU, 40, AN if an else RAND, 5.0 if an else 3.0, true)
 		_inhalt(b)
+	var schreibt := _schreibfeld()
+	if schreibt != "":
+		var brett := Rect2(size.x * 0.2, 8, size.x * 0.6, 56)
+		draw_style_box(main.guistil.brett(), brett)
+		draw_string(main.font_bold, brett.position + Vector2(16, 38), schreibt, HORIZONTAL_ALIGNMENT_CENTER, brett.size.x - 32, 26, Color(1, 0.96, 0.86))
 
 
 ## Schildchen mit der Aufschrift: am Knopf unten auf dem Rand, auf der Kachel unten drin. Leer, wenn es keins gibt
@@ -587,6 +703,44 @@ func posen() -> void:
 		m.get_window().size = Vector2i(1200, 675)
 		hin.call(am_baum, 0.0, false)])
 
+	# kleine Spiele (_sonder)
+	var h = m.halle
+	var hin_halle := func(p: Vector3) -> void:
+		m.open_overlay("")
+		m.sicht_oben(false)
+		m.money = 1000000.0
+		lp.position = h.wpos(p) + Vector3(0, 0.4, 0)
+		var v: Vector3 = h.hall.global_basis * Vector3(0, 0, 1)
+		lp.yaw = atan2(-v.x, -v.z)
+		lp.pitch = -0.1
+	sp.append(["hs_automat", hin_halle.bind(Vector3(h.SLOT_X[1], 0, h.SLOT_Z - 1.6))])
+	sp.append(["hs_huetchen", func():
+		hin_halle.call(h.HUT_POS + Vector3(0, 0, -1.6))
+		h.hut_wer = 1
+		h.hut_phase = "waehlen"])
+	sp.append(["hs_karten", func():
+		h.hut_phase = ""
+		h.hut_wer = 0
+		hin_halle.call(h.HL_POS + Vector3(0, 0, -1.6))
+		h.req_hl_start(1)])
+	sp.append(["hs_laster", func():
+		m.laster.besetzt.rpc(1, 0)])
+	sp.append(["hs_schnitzen", func():
+		m.laster.besetzt.rpc(0, 0)
+		var park = m.bauwerk.park
+		lp.position = park.node.global_transform * (park.BOCK + park.DREH) + Vector3(0, 0.3, 2.0)
+		lp.yaw = 0.0
+		m.wood_store = 1000.0
+		park.req_start(park.wahl)])
+	sp.append(["hs_amboss", func():
+		m.bauwerk.park._ende(false)
+		m.sicht_oben(false)
+		lp.position = m.schmiede2.st.global_transform * Vector3(0, 0.3, -3.0)
+		m.schmiede2.phase = ""
+		m.money = 1e12
+		m.tool_level = 3
+		m.schmiede2.starten("tool")])
+
 
 func selbsttest() -> Array:
 	var f := []
@@ -707,6 +861,7 @@ func selbsttest() -> Array:
 	mehr = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	size = gr0
+	f.append_array(await _spiele_test())
 	return f
 
 
@@ -730,3 +885,210 @@ func _ueberdeckt(wo: String, l: Array, f: Array) -> void:
 			var kreis: bool = not a.has("kachel") and not b.has("kachel")
 			if (a.p.distance_to(b.p) < a.r + b.r if kreis else _flaeche(a).intersects(_flaeche(b))) or (not sa.is_empty() and not sb.is_empty() and sa.r.intersects(sb.r)):
 				f.append("touch %s %d: %s liegt auf %s" % [wo, size.x, a.id, b.id])
+
+
+func _tippe(id: String, halten := 0.0) -> bool:
+	var p := _finde(id)
+	if p == Vector2.INF:
+		return false
+	_tipp(3, p, true)
+	if halten > 0.0:
+		await get_tree().create_timer(halten).timeout
+	_tipp(3, p, false)
+	await get_tree().create_timer(0.15).timeout
+	return true
+
+
+## Kein Knopf der jetzigen Lage liegt auf einem anderen
+func _frei_test(wo: String) -> Array:
+	var f := []
+	_ueberdeckt(wo, _liste(lage()), f)
+	return f
+
+
+## Jedes kleine Spiel mit dem Finger: starten, spielen, aufhören
+func _spiele_test() -> Array:
+	var f := []
+	var m = main
+	var lp = m.local_player
+	var warte := func(s: float): await get_tree().create_timer(s).timeout
+	var ort: Vector3 = lp.global_position
+	var geld: float = m.money
+	var prog0: Dictionary = m.prog.duplicate(true)
+	var zone: int = m.unlocked_zone
+	var wahl: int = m.hotbar.wahl
+	m.hotbar.wahl = 0
+	m.unlocked_zone = 6
+	m.money = 1000000.0
+	# Glücks-Halle, in beiden Ansichten
+	var h = m.halle
+	for oben in [false, true]:
+		m.sicht_oben(oben)
+		var zu := func(p: Vector3):
+			lp.global_position = h.wpos(p) + Vector3(0, 0.4, 0)
+			lp.velocity = Vector3.ZERO
+			var hin: Vector3 = h.hall.global_basis * Vector3(0, 0, 1)
+			lp.yaw = atan2(-hin.x, -hin.z)
+		zu.call(Vector3(h.SLOT_X[1], 0, h.SLOT_Z - 1.2))
+		await warte.call(0.5)
+		var au := int(m.interact.ziel[2]) if m.interact.ziel.size() > 2 else 1
+		if not await _tippe("halle3") or h.lvl[au] != 2:
+			f.append("touch halle: Einsatz groß geht nicht (Ziel %s, steht %s)" % [str(m.interact.ziel), str(h.hall.to_local(lp.global_position))])
+		f.append_array(_frei_test("automat"))
+		if not await _tippe("halle0") or not h.busy.has(au):
+			f.append("touch halle: Hebel geht nicht")
+		h.busy.clear()
+		h.spins.clear()
+		h.setze_einsatz(au, 0)
+		zu.call(h.HUT_POS + Vector3(0, 0, -1.4))
+		await warte.call(0.5)
+		h.hut_sperre = 0
+		if not await _tippe("halle0") or h.hut.is_empty():
+			f.append("touch halle: Mischen geht nicht")
+		h.hut_wer = 1
+		h.hut_phase = "waehlen"
+		var reihe := []
+		for b in _liste("spiel"):
+			if str(b.id).begins_with("halle"):
+				reihe.append(b.text)
+		if reihe != ["Links", "Mitte", "Rechts"]:
+			f.append("touch halle: Schalen %s" % str(reihe))
+		if not await _tippe("halle21") or not h.hut.is_empty():
+			f.append("touch halle: Schale geht nicht")
+		h.hut_phase = ""
+		h.hut_wer = 0
+		h.hut_sperre = 0
+		zu.call(h.HL_POS + Vector3(0, 0, -1.4))
+		await warte.call(0.5)
+		if not await _tippe("halle0") or not h.hl_local.get("active", false):
+			f.append("touch halle: Karte ziehen geht nicht")
+		else:
+			var hoch: bool = int(h.hl_local.card) < 8
+			f.append_array(_frei_test("karten"))
+			var vor := str(h.hl_local)
+			if not await _tippe("halle10" if hoch else "halle11") or str(h.hl_local) == vor:
+				f.append("touch halle: Höher oder Tiefer geht nicht")
+		h.hl_cash_for(1)
+		h.hl.clear()
+		h.hl_local = {}
+		h.hl_wer = 0
+	m.sicht_oben(false)
+	lp.global_position = ort
+	# Säge zu zweit, Schnitzen, Band, Laster, Amboss: der große Knopf kommt im Spiel an
+	var baum := -1
+	for i in m._trees_near(ort, 400.0):
+		if m.wz2._dick(i):
+			baum = i
+			break
+	if baum >= 0:
+		lp.global_position = m.tree_pos(baum) + Vector3(m.tree_r(baum) + 1.2, 0.4, 0)
+		m.wz2.starte(baum)
+		m.wz2.phase = PI * 0.5
+		await warte.call(0.1)
+		m.wz2.bar_txt = ""
+		await _tippe("axt")
+		if m.wz2.bar_txt == "":
+			f.append("touch säge: Knopf zieht nicht")
+		await _tippe("benutzen")
+		if m.wz2.saegt >= 0:
+			f.append("touch säge: Loslassen geht nicht")
+			m.wz2.stop()
+		lp.global_position = ort
+	m.fish_start()
+	m.fish_state = "wait"
+	m.fish_t = 99.0
+	m.fish_spot = lp.global_position
+	await _tippe("axt")
+	if m.fish_state != "":
+		f.append("touch angel: Ziehen geht nicht")
+		m.fish_stop("")
+	# Kapi: aufsteigen über Mehr, absteigen über den eigenen Knopf
+	m.prog.kapi = 1
+	lp.riding = true
+	if not await _tippe("absteigen") or lp.riding:
+		f.append("touch: Absteigen geht nicht")
+		lp.riding = false
+	# Lupe an, näher, aus
+	mehr = true
+	await _tippe("m_Lupe")
+	var nah: float = m.komfort.lupe_f
+	await _tippe("lupe_ran")
+	if not Input.is_action_pressed("lupe") or m.komfort.lupe_f <= nah:
+		f.append("touch: Lupe geht nicht näher")
+	await _tippe("lupe_aus")
+	if Input.is_action_pressed("lupe"):
+		f.append("touch: Lupe geht nicht aus")
+	# Laster: einsteigen, hupen, aussteigen
+	m.laster.besetzt.rpc(1, 0)
+	await warte.call(0.2)
+	var l0: Vector3 = m.laster.node.global_position
+	_tipp(3, _finde("springen"), true)
+	_tipp(3, Vector2.ZERO, false)
+	var links := Vector2(size.x * 0.12, size.y * 0.75)
+	_tipp(0, links, true)
+	_wisch(0, links, Vector2(0, JOY_R))
+	await warte.call(0.8)
+	_tipp(0, links, false)
+	if m.laster.node.global_position.distance_to(l0) < 0.1 and absf(m.laster.speed) < 0.1:
+		f.append("touch laster: fährt nicht")
+	await _tippe("benutzen")
+	await warte.call(0.3)
+	if m.laster.fahrer != 0:
+		f.append("touch laster: Aussteigen geht nicht")
+		m.laster.besetzt.rpc(0, 0)
+	m.laster.node.global_position = l0
+	m.laster.ziel_pos = l0
+	m.laster.speed = 0.0
+	lp.global_position = ort
+	# Gitarre: Akkord-Knöpfe da und frei
+	m.funktionen.gitarre.frei = true
+	f.append_array(_frei_test("gitarre"))
+	m.funktionen.gitarre.frei = false
+	# Affe am Schwanz: Knopf halten schwingt, loslassen wirft
+	var s = m.schleichen
+	var a: Dictionary = m.monkeys[5]
+	var alt := {"state": a.state, "pos": a.pos, "hold": a.hold, "target": a.target, "cd": a.cd, "zone": a.zone}
+	s.griffe.clear()
+	var bb: Vector2 = m._zone_band(a.zone)
+	lp.global_position = m._flat(m._at_q(0.7, (bb.x + bb.y) * 0.5)) + Vector3(0, 0.3, 0)  # im Revier des Affen, sonst reißt er sich los
+	a.pos = m._flat(lp.global_position) + Vector3(0, 0, 1.5)
+	a.state = "wander"
+	a.hold = false
+	s.klau_ms.erase(5)
+	s.ich_ms.erase(1)
+	s.req_griff(5)
+	if s.haelt(1):
+		await warte.call(0.5)
+		var p := _finde("axt")
+		_tipp(3, p, true)
+		await warte.call(0.6)
+		if not s.griffe.has(5) or s.griffe[5].ph != "schwung":
+			f.append("touch affe: Schleudern geht nicht (%s, %s, drückt %s)" % [str(s.griffe.get(5)), lage(), Input.is_action_pressed("chop")])
+		_tipp(3, p, false)
+		await warte.call(0.2)
+		if s.haelt(1):
+			f.append("touch affe: Werfen geht nicht")
+	else:
+		f.append("touch affe: nicht gepackt")
+	if s.griffe.has(5):
+		s.ende_fx(5)
+	s._aufraeumen(a)
+	for k in alt:
+		a[k] = alt[k]
+	# Wurfaxt, Haken und Waffe treffen von oben auch weiter weg als die Axt
+	m.sicht_oben(true)
+	lp.yaw = 0.0
+	a.pos = m._flat(lp.global_position) + Vector3(0, 0, -9)
+	a.state = "wander"
+	if lp.affe_vorn(30.0) < 0 or lp.affe_vorn(5.0) == 5:
+		f.append("touch: von oben zielt die Waffe nicht")
+	for k in alt:
+		a[k] = alt[k]
+	m.sicht_oben(false)
+	m.hotbar.wahl = wahl
+	m.unlocked_zone = zone
+	m.money = geld
+	m.prog = prog0
+	lp.global_position = ort
+	lp.velocity = Vector3.ZERO
+	return f

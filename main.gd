@@ -5794,7 +5794,7 @@ func _interact_prompt() -> String:
 		return ""
 	match t[0]:
 		"teich":
-			return {"": "[E] Angel auswerfen", "cast": "...", "wait": "Warte auf das rote !   (zu früh ziehen = weg)", "bite": "JETZT KLICKEN!"}.get(fish_state, "")
+			return {"": "[E] Angel auswerfen", "cast": "...", "wait": "Warte auf das rote !   (zu früh ziehen = weg)", "bite": "JETZT ZIEHEN!" if mobile else "JETZT KLICKEN!"}.get(fish_state, "")
 		"tempel":
 			return "[E] Tempel-Schatz öffnen" if temple_ready[t[1]] else "Tempel ist leer. Kommt später wieder."
 		"auktion":
@@ -8565,6 +8565,10 @@ func _build_tick() -> void:
 	var p := pp + _flat(d).normalized() * 8.0
 	if d.y < -0.05:
 		p = _flat(o + d * (-o.y / d.y))
+	if local_player.mob:  # die Kamera schaut auf die Figur: gebaut wird vor ihr
+		o = interact.auge()
+		d = interact.richtung()
+		p = pp + d * 5.0
 	if p.distance_to(pp) > 16.0:
 		p = pp + (p - pp).normalized() * 16.0
 	p = Vector3(roundf(p.x * 2.0) / 2.0, 0, roundf(p.z * 2.0) / 2.0)
@@ -8665,11 +8669,11 @@ func _build_input(event: InputEvent) -> bool:
 						bd = dd
 						best = k
 				if best == "":
-					notify_local("Zeig mit dem Bau-Cursor auf ein Gebäude und drücke [G].")
+					notify_local("Schau ein Gebäude an und tipp auf [Umziehen]." if mobile else "Zeig mit dem Bau-Cursor auf ein Gebäude und drücke [G].")
 				else:
 					moving_station = best
 					build_rot = station_rot.get(best, 0.0)
-					notify_local("%s verschieben: Linksklick = hier abstellen, [R] drehen, Rechtsklick = abbrechen" % BUILDINGS[best].name)
+					notify_local(("%s umziehen: schau, wo es hin soll, dann [Abstellen]" if mobile else "%s verschieben: Linksklick = hier abstellen, [R] drehen, Rechtsklick = abbrechen") % BUILDINGS[best].name)
 			return true
 	return false
 
