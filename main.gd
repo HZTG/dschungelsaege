@@ -5074,7 +5074,6 @@ func _process(delta: float) -> void:
 		_mob_tick()
 	if compass and in_game:
 		compass.queue_redraw()
-	_tut_tick(delta)
 	_heat_tick(delta)
 	_lan_tick(delta)
 	_stream_chunks(delta)
@@ -6098,6 +6097,7 @@ func _start_game() -> void:
 	if my_name == "":
 		my_name = "Holzfaeller"
 	in_game = true
+	day_time = 0.3  # jede Runde beginnt morgens (das Menü steht auf Abend)
 	my_skin = skin_pick.selected
 	if lan_in:
 		lan_in.close()
@@ -13306,7 +13306,6 @@ func _shot() -> void:
 		dorf.m_noten[2][2] = 2
 		dorf.m_combo = 2
 		dorf._fb("PERFEKT!")
-		lumi_talk_t = 0.0
 		await get_tree().process_frame
 		await get_tree().process_frame
 	await get_tree().create_timer(0.15).timeout
@@ -15890,38 +15889,10 @@ func _workers_visual(delta: float) -> void:
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
 
-## [Text (Tasten in [ ] werden als Tastenkappe gezeigt), Ziel ("baum", Station oder ""), Bedingung]
-const TUT := [
-	["Hallo, ich bin Lumi!  Komm mit, ich zeig dir den Wald.  Hau den Baum, über dem ich fliege, mit [Linksklick] um.  Der leuchtende Ring am Stamm macht dreifachen Schaden!", "baum", "felled"],
-	["Klasse!  Lauf über die Stämme, dann landen sie in deinem Rucksack.", "", "carry"],
-	["Folge meinen Lichtern zum Sägewerk.  Lauf hinein oder in den Holzhof daneben, dann wird das Holz verkauft.", "muehle", "sold"],
-	["Geld!  In der Schmiede schmiedest du deine Axt schneller und stärker.  Geh hin und drück [E].  Neue Äxte findest du auch beim Fällen, sie hängen dann am Axt-Ständer neben der Schmiede.", "schmiede", "tool"],
-	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
-	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab]: alles steckt in Fächern, Maus drüber zeigt, was es ist.", "", "inv"],
-	["Am Lagerfeuer sitzen Bewerber auf einer Bank.  Jeder hat eine Eigenschaft: flink, stark, fleißig oder Träumer.  Schau einen an und stell ihn mit [E] ein: dann sitzt er auf deiner Schulter.  Wo du ihn absetzt, arbeitet er: im Wald fällt er Bäume, am Sägebock sägt er, an der Baumschule pflanzt er.  Jeder Arbeitsort hat Holzpflöcke als Sitze.  Wie es einem Helfer geht, siehst du an seinem Gesicht, [Alt] halten zeigt alle Namen.  Helfer sind ein kleiner Bonus: das meiste Holz machst du selbst.", "", "wait"],
-	["Rechts oben stehen immer deine nächsten Aufgaben, der grüne Pfeil im Kompass zeigt dir den Weg.  Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
-	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
-	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und im Nordosten vom Camp, im Spaß-Viertel, wartet die Glücks-Halle mit Automaten!", "", "wait"],
-	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Wenn die Band spielt, leuchtet vorne an der Bühne ein Platz: draufstellen, [E] und mit [Linksklick] mitspielen!", "", "wait"],
-	["Das Camp hat vier Viertel: Handwerk, Handel, Wohnen und Spaß.  Große Holztafeln an der Ringgasse zeigen, was wo steht.  Im Wohnviertel an der Weststraße steht dein Kleiderschrank.  Drück dort [E]: Hut, Handschuhe, Tattoo, Gangart und Bart, du siehst dich dabei von vorn.  Später hängen an der Werkzeug-Wand bei der Schmiede die Spitzhacke und die Zwei-Mann-Säge.", "", "wait"],
-	["Beim Holzlager steht am Karren-Stand deine Schubkarre: [E] und schieben, Stämme hüpfen von selbst rein, an der Mühle auskippen.  Neben der Mühle wackelt der Turm: jeder Stamm drauf gibt mehr Geld, aber er kann umkippen!  Und mit [E] an einem Baum ritzt du deinen Namen in die Rinde.", "", "wait"],
-	["Alle Upgrades gibt es in der Baumeister-Hütte (Kompass: Baumeister).  Für jede Station steht dort ein Modelltisch mit einer kleinen Nachbildung.  Schau eine Plakette vorne am Tisch an: daneben erscheint, was sie kann und was sie kostet.  [E] kauft.  Am Namensschild baust du die Station aus: mehr Sterne, höhere Upgrades, und draußen wächst die echte Station mit.  Jedes Upgrade lässt an deinem eigenen Baum (Kompass: Mein Baum) einen Kristall wachsen.", "", "wait"],
-	["Später baust du mit [B] Fließbänder: vom Waldweg zur Mühle oder zur Lagerhalle.  Vorne kommt ein Einwurf-Trichter dran.  Rucksack oder Schubkarre reinkippen, dann fahren die Stämme von allein.  Deine Helfer nutzen die Trichter auch!", "", "wait"],
-	["Bauen mit [B]: Du hast den Hammer in der Hand.  Zeig auf eine Plattform oder Wand, dann baust du oben weiter.  Bau dir ein eigenes Zelt und drück dort [E]!", "", "wait"],
-	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
-]
 var tut_flags := {}
-var tut_ui: Control
-var tut_text: RichTextLabel
-var tut_dots: Label
 var tut_fee: Node3D
 var tut_wings: Array = []
 var tut_crumbs: Array = []
-var tut_wait := 0.0
-var tut_shown := -1
-var tut_next: Label
-var tut_skip_lbl: Label
-var lumi_talk_t := 0.0  # nach dem Tutorial: so lange zeigt Lumi ihre Sprechblase
 
 
 ## Update 75: Lumi in der Welt ansprechen ([E] in ihrer Naehe)
@@ -15939,24 +15910,8 @@ func _lumi_im_blick() -> bool:
 	return to.length() < 14.0 and (-cam.global_basis.z).dot(to.normalized()) > 0.985
 
 
-func _tut_pop() -> void:
-	tut_ui.scale = Vector2(0.85, 0.85)
-	tut_ui.modulate = Color(1.4, 1.4, 1.2)
-	var tw := tut_ui.create_tween().set_parallel(true)
-	tw.tween_property(tut_ui, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(tut_ui, "modulate", Color.WHITE, 0.4)
-
-
 func lumi_talk() -> void:
 	if tutor and tutor.reden():  # Update 108
-		return
-	var step := int(cfg.get("tut", 0))
-	if step < TUT.size():
-		if TUT[step][2] == "wait" and tut_text.visible_ratio >= 1.0:
-			tut_flags["weiter"] = true
-		else:
-			tut_text.visible_ratio = 1.0
-			_tut_pop()
 		return
 	var lines := [goal_label.text.replace("ZIEL: ", "Dein Ziel: ") if goal_label else "", finale.progress_text(),
 		"Tipp: Bäckerin Berta und Mitspielen mit der Band geben dir mehr Schaden. Alles stapelt sich!",
@@ -15970,105 +15925,10 @@ func lumi_talk() -> void:
 func lumi_say(txt: String) -> void:
 	if tutor:  # Update 108: Sprechblase an Lumi statt Kasten
 		tutor.sagen(txt)
-		return
-	if tut_text == null or int(cfg.get("tut", 0)) < TUT.size():
-		return
-	tut_text.text = _tut_bbcode(txt)
-	tut_skip_lbl.visible = false  # nach dem Tutorial gibt es nichts zu ueberspringen
-	tut_text.visible_characters = 0
-	tut_dots.text = ""
-	tut_next.text = ""
-	lumi_talk_t = 10.0
-	tut_ui.visible = true
-	_tut_pop()
-	play_sfx("coin", null, -10.0, 2.2)
 
 
+## Lumi und ihre Leuchtpunkte (tutorial.gd steuert sie)
 func _tut_build() -> void:
-	tut_ui = HBoxContainer.new()  # Update 75 (Adrian: "Tutorial bekommt man kaum mit"): gross, unten mittig, springt auf
-	tut_ui.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	tut_ui.offset_left = -520
-	tut_ui.offset_top = -340
-	tut_ui.offset_right = 520
-	tut_ui.offset_bottom = -120
-	tut_ui.pivot_offset = Vector2(520, 220)
-	tut_ui.add_theme_constant_override("separation", 0)
-	tut_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui_root.add_child(tut_ui)
-	# rundes Portrait
-	var face := PanelContainer.new()
-	var fsb := StyleBoxFlat.new()
-	fsb.bg_color = Color(0.2, 0.45, 0.3)
-	fsb.border_color = Color(1, 0.85, 0.35)
-	fsb.set_border_width_all(5)
-	fsb.set_corner_radius_all(60)
-	face.add_theme_stylebox_override("panel", fsb)
-	face.custom_minimum_size = Vector2(150, 150)
-	face.size_flags_vertical = Control.SIZE_SHRINK_END
-	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tr := TextureRect.new()
-	tr.texture = load("res://icons/fee.png")
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	face.add_child(tr)
-	tut_ui.add_child(face)
-	# Sprechblase mit Spitze zum Portrait
-	var tail := Label.new()
-	tail.text = "◀"
-	tail.add_theme_font_size_override("font_size", 34)
-	tail.add_theme_color_override("font_color", Color(1, 0.97, 0.88))
-	tail.add_theme_color_override("font_outline_color", Color(0.35, 0.2, 0.08))
-	tail.add_theme_constant_override("outline_size", 8)
-	tail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tail.position.x = 6
-	tut_ui.add_child(tail)
-	var bub := PanelContainer.new()
-	var bsb := StyleBoxFlat.new()
-	bsb.bg_color = Color(1, 0.97, 0.88)
-	bsb.border_color = Color(0.35, 0.2, 0.08)
-	bsb.set_border_width_all(4)
-	bsb.set_corner_radius_all(18)
-	bsb.shadow_color = Color(0, 0, 0, 0.35)
-	bsb.shadow_size = 6
-	bsb.shadow_offset = Vector2(0, 4)
-	bsb.set_content_margin_all(16)
-	bub.add_theme_stylebox_override("panel", bsb)
-	bub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bub.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tut_ui.add_child(bub)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 6)
-	bub.add_child(vb)
-	var head := HBoxContainer.new()
-	vb.add_child(head)
-	var nm := _lbl(head, 18, Color(0.2, 0.55, 0.25))
-	nm.text = "Lumi"
-	nm.add_theme_font_override("font", font_bold)
-	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tut_dots = _lbl(head, 18, Color(0.75, 0.55, 0.15))
-	tut_text = RichTextLabel.new()
-	tut_text.bbcode_enabled = true
-	tut_text.fit_content = true
-	tut_text.scroll_active = false
-	tut_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tut_text.add_theme_font_size_override("normal_font_size", 24)
-	tut_text.add_theme_font_size_override("bold_font_size", 24)
-	tut_text.add_theme_color_override("default_color", INK)
-	if font_bold:
-		tut_text.add_theme_font_override("bold_font", font_bold)
-	tut_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vb.add_child(tut_text)
-	var foot := HBoxContainer.new()
-	vb.add_child(foot)
-	tut_next = _lbl(foot, 18, Color(0.2, 0.5, 0.2))
-	tut_next.add_theme_font_override("font", font_bold)
-	tut_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var skip := _lbl(foot, 14, Color(0.45, 0.35, 0.25))
-	tut_skip_lbl = skip
-	skip.text = "[F1] Tutorial überspringen"
-	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	# die Fee in der Welt
 	tut_fee = Node3D.new()
 	add_child(tut_fee)
 	# Figuren-Baukasten: Lumi ist echt klein (0.6 m, art/fee.py), Skala 1 wie alle Figuren
@@ -16143,155 +16003,11 @@ func _tut_bbcode(t: String) -> String:
 	return re.sub(tr(t), "[bgcolor=#f2b821][b] $1 [/b][/bgcolor]", true)
 
 
-func _tut_hide() -> void:
-	if tut_ui:
-		tut_ui.visible = false
-		tut_fee.visible = false
-		for c in tut_crumbs:
-			c.visible = false
-
-
 func _ground_y(p: Vector3, fallback: float) -> float:
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 6, 0), p + Vector3(0, -8, 0))
 	q.collision_mask = 1
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return hit.position.y if hit else fallback
-
-
-func _tut_tick(delta: float) -> void:
-	if tutor:  # Update 108: tutorial.gd macht alles selbst
-		return
-	var step := int(cfg.get("tut", 0))
-	if not in_game or local_player == null:
-		_tut_hide()
-		return
-	if tut_ui == null:
-		_tut_build()
-	if step >= TUT.size():
-		_lumi_idle(delta)
-		return
-	var d: Array = TUT[step]
-	tut_ui.visible = overlay_kind == ""
-	tut_fee.visible = true
-	if tut_shown != step:
-		tut_shown = step
-		tut_text.text = _tut_bbcode(d[0])
-		tut_text.visible_ratio = 0.0
-		var dots := ""
-		for i in TUT.size():
-			dots += "●" if i <= step else "○"
-		tut_dots.text = dots
-		tut_next.text = "[E] bei Lumi: Weiter" if d[2] == "wait" else "Lumi zeigt dir den Weg"
-		tut_flags.erase("weiter")
-		_tut_pop()
-		play_sfx("coin", null, -10.0, 2.2)
-	if tut_text.visible_ratio < 1.0:
-		tut_text.visible_characters = tut_text.visible_characters + maxi(1, int(delta * 45.0)) if tut_text.visible_characters >= 0 else 1
-		if tut_text.visible_characters >= tut_text.get_total_character_count():
-			tut_text.visible_ratio = 1.0
-	# Ziel suchen
-	var target := Vector3.INF
-	var hover_h := 3.0
-	if d[1] == "baum":
-		var near := _worker_find_tree(local_player.global_position)
-		if near >= 0:
-			target = tree_pos(near)
-			hover_h = clampf(tree_h(near) * 0.45, 2.0, 5.0)
-	elif d[1] != "" and station_pos.has(d[1]):
-		target = station_pos[d[1]]
-		hover_h = 4.5
-	var p := local_player.global_position
-	var fwd := -local_player.global_basis.z
-	var want: Vector3
-	var t := Time.get_ticks_msec() * 0.001
-	if target == Vector3.INF:
-		want = p + fwd * 2.2 + local_player.global_basis.x * -1.0 + Vector3(0, 2.0, 0)
-	else:
-		var flat := Vector3(target.x - p.x, 0, target.z - p.z)
-		var dist := flat.length()
-		if dist > 8.0:
-			# fliegt voraus, bleibt aber immer im Bild (nie zwischen Kamera und Spieler)
-			var dir := flat.normalized()
-			var cam := get_viewport().get_camera_3d()
-			var cf := Vector3(-cam.global_basis.z.x, 0, -cam.global_basis.z.z).normalized() if cam else dir
-			var cr := Vector3(cf.z, 0, -cf.x) * -1.0
-			if dir.dot(cf) > 0.5:
-				want = p + dir * 6.0 + Vector3(0, 2.4, 0)
-			else:
-				want = p + cf * 4.5 + cr * signf(dir.dot(cr) + 0.001) * 3.0 + Vector3(0, 2.6, 0)
-		else:
-			want = target + Vector3(cos(t * 1.5) * 1.6, hover_h, sin(t * 1.5) * 1.6)
-		# Leuchtpunkte zum Ziel
-		for i in tut_crumbs.size():
-			var c: MeshInstance3D = tut_crumbs[i]
-			var k := 2.0 + i * 2.5
-			c.visible = dist > 4.0 and k < dist - 2.0
-			if c.visible:
-				var cp := p + flat.normalized() * k
-				cp.y = _ground_y(cp, p.y - 1.0) + 0.06
-				c.position = cp
-				var pulse := 0.75 + 0.35 * sin(t * 6.0 - i * 0.7)
-				c.scale = Vector3(pulse, 1, pulse)
-	if target == Vector3.INF:
-		for c in tut_crumbs:
-			c.visible = false
-	want.y += sin(t * 3.0) * 0.18
-	var old := tut_fee.global_position
-	if old.distance_to(want) > 40.0:
-		tut_fee.global_position = want
-	else:
-		tut_fee.global_position = old.lerp(want, 1.0 - exp(-3.0 * delta))
-	var look := target if target != Vector3.INF and old.distance_to(want) < 1.0 else p + Vector3(0, 1.5, 0)
-	var lf := Vector3(look.x, tut_fee.global_position.y, look.z)
-	if lf.distance_to(tut_fee.global_position) > 0.2:
-		tut_fee.look_at(lf, Vector3.UP)
-	var flap := sin(t * 28.0) * 0.6
-	tut_wings[0].rotation.y = -0.3 - flap
-	tut_wings[1].rotation.y = 0.3 + flap
-	var me := _my_id()
-	var done := false
-	match d[2]:
-		"felled":
-			done = tut_flags.get("felled", false)
-		"carry":
-			done = int(carry.get(me, 0)) > 0 or tut_flags.get("sold", false)
-		"sold":
-			done = tut_flags.get("sold", false)
-		"tool":
-			done = tool_level >= 1
-		"store":
-			done = wood_store > 0
-		"inv":
-			done = overlay_kind == "inventar" or overlay_kind == "rucksack3d"  # Update 104
-		"wait":  # Update 75: wartet auf [E] bei Lumi (nach 60 s geht es von allein weiter)
-			tut_wait += delta
-			done = tut_flags.get("weiter", false) or tut_wait > 60.0
-	if done:
-		cfg.tut = step + 1
-		_save_settings()
-		play_sfx("coin", null, -4.0, 1.5)
-
-
-## Nach dem Tutorial schwebt Lumi am Lagerfeuer. [E] bei ihr: Ziel oder Tipp.
-func _lumi_idle(delta: float) -> void:
-	for c in tut_crumbs:
-		c.visible = false
-	tut_fee.visible = true
-	var t := Time.get_ticks_msec() * 0.001
-	var want := FIRE_POS + Vector3(-3.5 + cos(t * 0.6) * 1.0, 2.6 + sin(t * 2.5) * 0.2, 8.0 + sin(t * 0.6) * 1.0)
-	tut_fee.global_position = tut_fee.global_position.lerp(want, 1.0 - exp(-2.0 * delta)) if tut_fee.global_position.distance_to(want) < 40.0 else want
-	var lf := Vector3(local_player.global_position.x, tut_fee.global_position.y, local_player.global_position.z)
-	if lf.distance_to(tut_fee.global_position) > 0.2:
-		tut_fee.look_at(lf, Vector3.UP)
-	var flap := sin(t * 28.0) * 0.6
-	tut_wings[0].rotation.y = -0.3 - flap
-	tut_wings[1].rotation.y = 0.3 + flap
-	lumi_talk_t -= delta
-	tut_ui.visible = lumi_talk_t > 0.0 and overlay_kind == ""
-	if tut_text.visible_ratio < 1.0 and tut_ui.visible:
-		tut_text.visible_characters += maxi(1, int(delta * 45.0))
-		if tut_text.visible_characters >= tut_text.get_total_character_count():
-			tut_text.visible_ratio = 1.0
 
 
 # ---------------------------------------------------------------- v18: Fritz & Musik
