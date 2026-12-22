@@ -5333,7 +5333,10 @@ func _process(delta: float) -> void:
 	if multiplayer.is_server():
 		_server_tick(delta)
 	_local_auto(delta)
-	_update_hud()
+	hud_acc += delta
+	if not mobile or hud_acc >= 0.05:  # Handy: 20-mal pro Sekunde genügt, das war ein Viertel der Skript-Zeit
+		_update_hud(hud_acc)
+		hud_acc = 0.0
 	overlay_acc += delta
 	_build_tick()
 	# Update 39 (Adrian: Klicks kamen nicht oder zu spaet an): nicht mitten im Klick neu bauen und seltener
@@ -5354,9 +5357,12 @@ func _my_id() -> int:
 	return multiplayer.get_unique_id()
 
 
-func _update_hud() -> void:
+var hud_acc := 0.0
+
+
+func _update_hud(delta: float) -> void:
 	var me := _my_id()
-	shown_money = lerpf(shown_money, money, minf(1.0, get_process_delta_time() * 9.0))  # Zaehler rollt hoch
+	shown_money = lerpf(shown_money, money, minf(1.0, delta * 9.0))  # Zaehler rollt hoch
 	if absf(shown_money - money) < 0.5 or absf(shown_money - money) > absf(money) * 3.0 + 1e6:
 		shown_money = money
 	money_label.text = fmt(shown_money)
@@ -5407,7 +5413,7 @@ func _update_hud() -> void:
 	if prompt_label.get_theme_font_size("font_size") != fgr:  # Update 129: nur bei Änderung (löst sonst jedes Bild eine Neuberechnung aus)
 		prompt_label.add_theme_font_size_override("font_size", fgr)
 	_build_bar_tick()
-	ziel_takt -= get_process_delta_time()
+	ziel_takt -= delta
 	if build_mode:
 		prompt_label.text = build_hint()
 	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
@@ -9818,10 +9824,10 @@ func _apply_settings() -> void:
 	var q: int = clampi(int(cfg.quality), 0, 3)
 	if sun:
 		sun.shadow_enabled = q > 0
-		sun.directional_shadow_max_distance = [0.0, 40.0, 45.0, 90.0][q]
+		sun.directional_shadow_max_distance = [0.0, 25.0 if mobile else 40.0, 45.0, 90.0][q]
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
-		env_res.glow_enabled = q > 0
+		env_res.glow_enabled = q > (1 if mobile else 0)
 		env_res.ssao_enabled = q >= 2
 		env_res.volumetric_fog_enabled = q >= 2 and not mobile
 		env_res.sdfgi_enabled = false
@@ -22445,6 +22451,7 @@ var perf_mats := {}         # Update 129: gleiche Materialien und Kisten-Formen 
 func perf_tune() -> void:
 	if not in_game and players_node == null:
 		return
+	var weit := 0.65 if mobile else 1.0  # kleiner Bildschirm: Kleinkram verschwindet früher
 	for c in get_children():
 		if c == players_node or c is Camera3D:
 			continue
@@ -22461,7 +22468,7 @@ func perf_tune() -> void:
 					var sk: Vector3 = mi.global_transform.basis.get_scale().abs()
 					var gr := maxf(a.size.x * sk.x, maxf(a.size.y * sk.y, a.size.z * sk.z))
 					if gr < PERF_KLEIN:
-						mi.visibility_range_end = PERF_SICHT_WINZIG if gr < PERF_WINZIG else (PERF_SICHT_MITTEL if gr < PERF_MITTEL else PERF_SICHT)
+						mi.visibility_range_end = weit * (PERF_SICHT_WINZIG if gr < PERF_WINZIG else (PERF_SICHT_MITTEL if gr < PERF_MITTEL else PERF_SICHT))
 						mi.visibility_range_end_margin = 8.0
 						if gr < PERF_MITTEL:
 							mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -22471,8 +22478,8 @@ func perf_tune() -> void:
 				li.set_meta("perf", true)
 				if not li.distance_fade_enabled:  # Deko-Lichter weit weg ausblenden (156 Lichter gleichzeitig)
 					li.distance_fade_enabled = true
-					li.distance_fade_begin = 30.0
-					li.distance_fade_length = 10.0
+					li.distance_fade_begin = 18.0 if mobile else 30.0
+					li.distance_fade_length = 6.0 if mobile else 10.0
 					li.distance_fade_shadow = 20.0
 			st.append_array(x.get_children())
 
