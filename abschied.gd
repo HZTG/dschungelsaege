@@ -30,8 +30,8 @@ func bauen() -> void:
 	tafel.add_child(am)
 	_text("BLEIBT", Vector3(0.76, 2.38, -0.15), 30, Color(1, 1, 0.95))
 	_text("GEHT WEG", Vector3(-0.76, 2.38, -0.15), 30, Color(1, 1, 0.95))
-	_text("\n".join(BLEIBT), Vector3(0.76, 1.6, -0.14), 15, Color(0.15, 0.35, 0.12)).width = 300
-	_text("\n".join(GEHT), Vector3(-0.76, 1.6, -0.14), 15, Color(0.45, 0.12, 0.08)).width = 300
+	_liste(BLEIBT, 0.76, Color(0.07, 0.25, 0.07))
+	_liste(GEHT, -0.76, Color(0.4, 0.06, 0.04))
 	_koerper(tafel, Vector3(3.3, 2.6, 0.3), Vector3(0, 1.3, 0))
 	truhe = Node3D.new()
 	truhe.name = "Erinnerungstruhe"
@@ -47,6 +47,16 @@ func bauen() -> void:
 		truhe.add_child(licht)
 	tafel.visible = false
 	truhe.visible = false
+
+
+## Liste mitten auf dem Papier der Tafel (1,42 x 1,62 m), lange Zeilen brechen um statt alles klein zu machen
+func _liste(zeilen: Array, x: float, c: Color) -> void:
+	var l := _text("\n".join(zeilen), Vector3(x, 1.44, -0.14), 96, c)
+	l.pixel_size = 0.00108
+	l.width = 1230
+	l.line_spacing = -6
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.set_meta("schrift_frei", true)
 
 
 func _text(t: String, pos: Vector3, size: int, c: Color) -> Label3D:
