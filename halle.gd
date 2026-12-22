@@ -45,6 +45,7 @@ var spins := {}            # Automat -> {t, res, peer, win, msg, von}
 var walzen: Array = []     # je Automat [Material x3]
 var walz_pos: Array = []   # je Automat [Bild oben in der Mitte x3]
 var levers: Array = []
+var glanz: StandardMaterial3D   # leuchtet auf dem gewählten Knopf
 var knoepfe: Array = []    # je Automat [MeshInstance3D x3]
 var einsatz_lbl: Array = []
 var schild_lbl: Array = []
@@ -251,15 +252,32 @@ func _build() -> void:
 	deck = _mi("KartenStapel", HL_POS + STAPEL_POS)
 	for i in 2:
 		pfeile.append(_mi(["PfeilHoch", "PfeilTief"][i], HL_POS + Vector3(PFEIL_X * (1 - 2 * i), 1.1, 0.05)))
+	var messing := StandardMaterial3D.new()
+	messing.albedo_color = Color(0.85, 0.6, 0.18)
+	glanz = StandardMaterial3D.new()
+	glanz.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glanz.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glanz.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	glanz.albedo_color = Color(1, 0.95, 0.6, 0.4)
 	geld = Node3D.new()
 	geld.position = HL_POS + Vector3(0, 1.1, -0.5)
 	hall.add_child(geld)
-	for t in [[1, HUT_POS, 0.85], [2, HL_POS, -0.85]]:
+	for t in [[1, HUT_POS, 0.85, 0.36], [2, HL_POS, -0.88, 0.82]]:  # zuletzt: so hoch steht die Tafel auf ihrer Stange, damit nichts davor ist
 		for i in 3:
 			chips[t[0]].append(_mi("Chips%d" % i, t[1] + CHIP_POS - Vector3(i * 0.34, 0, 0)))
-		var tt := _mi("TischTafel", t[1] + Vector3(t[2], 1.1, 0.42))
+		var tt := _mi("TischTafel", t[1] + Vector3(t[2], 1.1 + t[3], 0.42))
 		tt.scale = Vector3.ONE * 0.85
 		tt.rotation.x = 0.12
+		var stange := MeshInstance3D.new()
+		var zy := CylinderMesh.new()
+		zy.top_radius = 0.035
+		zy.bottom_radius = 0.05
+		zy.height = t[3] + 0.12
+		zy.radial_segments = 8
+		stange.mesh = zy
+		stange.material_override = messing
+		stange.position = t[1] + Vector3(t[2], 1.1 + zy.height * 0.5, 0.45)
+		hall.add_child(stange)
 		tafeln[t[0]] = _anzeige("", 0.84, 0.28, Color(1, 0.93, 0.7), Vector3(0, 0.25, -0.05), tt)
 	_tische_zeigen()
 	for d in [[Vector3(-3.5, 4.2, 0), Color(1.0, 0.45, 0.8)], [Vector3(3.5, 4.2, 0), Color(0.4, 0.8, 1.0)]]:
@@ -421,6 +439,7 @@ func _process(delta: float) -> void:
 		for b in 3:
 			var tief := 0.045 if b == lvl[k] else 0.0  # der gewählte Knopf bleibt gedrückt
 			knoepfe[k][b].position.y = move_toward(knoepfe[k][b].position.y, KNOPF_POS.y - tief, delta * 0.5)
+			knoepfe[k][b].material_overlay = glanz if b == lvl[k] else null
 	_hut_tick(delta)
 	_hl_tick(delta)
 	var cheer := dealer_cheer > 0.0
