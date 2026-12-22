@@ -12167,6 +12167,8 @@ func _shot() -> void:
 	for ar in args:  # Überarbeitung Camp: Kontrollbilder je Viertel (campschau.gd)
 		if ar.begins_with("--campschau=") and local_player:
 			preload("res://campschau.gd").posen(self, ar.get_slice("=", 1))
+		if ar.begins_with("--weltschau=") and local_player:
+			preload("res://weltschau.gd").posen(self, ar.get_slice("=", 1))
 	if "--tafelbild" in args and local_player:
 		holztafel.posen()
 	if "--campzahl" in args:
