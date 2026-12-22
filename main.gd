@@ -4805,6 +4805,8 @@ func _fill_overlay() -> void:
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
 	overlay_title.text = parts[0].strip_edges()
 	overlay_money.visible = overlay_kind not in ["einstellungen", "inventar"]
+	if overlay_money.get_parent() is PanelContainer:  # sein Schild mit (guistil.gd)
+		overlay_money.get_parent().visible = overlay_money.visible
 	overlay_money_lbl.text = fmt(money)
 	var ic: String = OVERLAY_ICONS.get(overlay_kind, "st_" + overlay_kind)
 	overlay_icon.texture = icon_tex(ic)
@@ -9990,7 +9992,7 @@ func _fill_settings() -> void:
 	_settings_check(g, "Vollbild", "full")
 	_lbl(g, 14, Color(0.8, 0.85, 0.75)).text = "Tipp: Ruckelt es, stell Qualität auf Mittel und die Sichtweite auf 100 m."
 	var a := VBoxContainer.new()
-	a.name = "Ton"
+	a.name = "Klang"
 	a.add_theme_constant_override("separation", 10)
 	tabs.add_child(a)
 	_settings_slider(a, "Gesamt-Lautstaerke", "vol", 0, 100, 1, " %")
@@ -18473,7 +18475,7 @@ func _draw_compass() -> void:
 	if waechter and me.x < CAVE_X - 200.0 and me.x > waechter.EXP_POS.x + 500.0:
 		var wid: int = waechter._waechter_id()
 		if wid >= 0:
-			marks.append([specials[wid].pos, "Waechter", Color(0.4, 1.0, 0.8)])  # Update 72
+			marks.append([specials[wid].pos, "Wächter", Color(0.4, 1.0, 0.8)])  # Update 72
 	for p in players_node.get_children():
 		if p != local_player:
 			marks.append([p.global_position, p.player_name, Color(0.5, 0.8, 1)])

@@ -6,7 +6,7 @@ extends Translation
 ## Selbst gemalte Schrift (draw_string) muss tr(...) aufrufen.
 
 const DATEI := "res://uebersetzung/en.json"
-const TRENNER := ["\n", "▼ ", "★ ", "« ", " »", "  ·  ", " · ", "   ", "  ", ": ", ". ", "! ", "? ", ", ", " + "]
+const TRENNER := ["▼ ", "★ ", "« ", " »", "  ·  ", " · ", "   ", "  ", ": ", ". ", "! ", "? ", ", ", " + "]
 const SPEICHER := 6000
 
 static var an: Translation = null
@@ -52,6 +52,13 @@ func lernen(d: Dictionary) -> void:
 	for k: String in d.keys():  # die Taste malt die Anzeige oft selbst, dann fehlt sie im Text
 		if k.begins_with("[E] ") and str(d[k]).begins_with("[E] ") and not d.has(k.substr(4)):
 			d[k.substr(4)] = str(d[k]).substr(4)
+	for k: String in d.keys():  # Karten setzen sich aus Stücken zusammen: jede Zeile auch einzeln kennen
+		var von := k.split("\n")
+		var nach := str(d[k]).split("\n")
+		if von.size() > 1 and von.size() == nach.size():
+			for i in von.size():
+				if wort_re.search(von[i]) and not d.has(von[i]):
+					d[von[i]] = nach[i]
 	for k: String in d:
 		var teile := _teile(k)
 		if teile.size() == 1:
@@ -77,7 +84,7 @@ func lernen(d: Dictionary) -> void:
 		var anfang := teile[0].left(3) if teile[0].length() >= 3 else ""
 		if not muster.has(anfang):
 			muster[anfang] = []
-		muster[anfang].append([RegEx.create_from_string(re), _teile(str(d[k])), laengstes, k.length()])
+		muster[anfang].append([RegEx.create_from_string(re), _teile(str(d[k])), laengstes, k.length(), k.contains("\n")])
 	for a in muster:  # das genaueste Muster zuerst
 		muster[a].sort_custom(func(x, y): return x[3] > y[3])
 	for k: String in voll.keys():
@@ -129,9 +136,10 @@ func _suchen(s: String, tiefe: int) -> String:
 	if kern != s and kern != "":
 		var i := s.find(kern)
 		return s.left(i) + englisch(kern, tiefe + 1) + s.substr(i + kern.length())
+	var zeilen := s.contains("\n")
 	for a in [s.left(3), ""]:
 		for m in muster.get(a, []):
-			if not s.contains(m[2]):
+			if not s.contains(m[2]) or (zeilen and not m[4]):  # "%s von %s" darf nicht über mehrere Zeilen greifen
 				continue
 			var t: RegExMatch = m[0].search(s)
 			if t:
@@ -142,6 +150,8 @@ func _suchen(s: String, tiefe: int) -> String:
 						w = "s"  # deutsche Mehrzahl-Endung: "Geschenk%s" -> "gift%s"
 					aus += englisch(w, tiefe + 1) + m[1][i]
 				return aus
+	if zeilen:
+		return "\n".join(Array(s.split("\n")).map(func(z): return englisch(z, tiefe + 1)))
 	var tags := tag_re.search_all(s)
 	if not tags.is_empty():
 		var aus := ""
@@ -178,9 +188,9 @@ func selbsttest() -> String:
 	t.voll = {}
 	t.muster = {}
 	t.merken = {}
-	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", " kalt": " cold", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go."})
+	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", " kalt": " cold", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go.", "[b]Weiter[/b] %d mal\nKalt": "[b]Go on[/b] %d times\nCold"})
 	for p in [["Zone 4 frei", "Zone 4 open"], ["[E] Bambus fällen", "[E] Chop Bamboo"], ["Bambus hat 5 % mehr", "Bamboo has 5 % more"], ["BAMBUS", "BAMBOO"],
-			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["Bambus kalt", "Bamboo cold"], ["Bambus fällen", "Chop Bamboo"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"]]:
+			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["[b]Weiter[/b] %d mal\nBambus".replace("%d", "3"), "[b]Go on[/b] 3 times\nBamboo"], ["Bambus kalt", "Bamboo cold"], ["Bambus fällen", "Chop Bamboo"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"]]:
 		if t.englisch(p[0]) != p[1]:
 			return "%s -> %s" % [p[0], t.englisch(p[0])]
 	return ""

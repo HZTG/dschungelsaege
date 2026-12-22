@@ -5203,5 +5203,8 @@
 "Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik.": "New window look: %s! Settings, Graphics tab.",
 "Dschungel-Tempel": "Jungle Temple",
 "%s (ab Zone %d)": "%s (from zone %d)",
-"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.": "Tip: In the settings under Graphics there are window looks. Bamboo from zone 3, later Stone, Jungle Temple and Gold."
+"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.": "Tip: In the settings under Graphics there are window looks. Bamboo from zone 3, later Stone, Jungle Temple and Gold.",
+"Es fehlen noch %s": "%s still missing",
+"Klang": "Sound",
+"%s öffnen": "Open %s"
 }
