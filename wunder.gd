@@ -431,6 +431,7 @@ func selbsttest() -> Array:
 func posen() -> void:
 	var probe := func():
 		main.day_time = 0.4
+		print("GARTENDBG ", node, " ", node.global_transform, " ", node.visible, " pl ", main.local_player.position, " roden ", fk.baeume_auf(node, PLATZ).size(), " uhr ", uhr)
 		main.prog["wunder"] = {"n": {"20": 700}, "w": {"14": 1, "15": 1, "16": 1, "17": 1, "18": 1, "19": 1, "22": 1, "23": 1}}
 		sig = "-"
 	pose("wundergarten", Vector3(0, 1.2, -7.5), Vector3(0, 1.5, 0), 0.0, probe)
