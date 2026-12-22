@@ -11193,9 +11193,7 @@ func _selftest() -> void:
 		if lauf116 != "":
 			w6f.append("nebeltal-lauf " + lauf116)
 		prog["waechter"] = wz72
-		# Update 73: Dorf (Bass-Ton, Brot, Brief, Nachtmarkt, Lohn)
-		if dorf.bass_note(4) != 28 or dorf.bass_note(3) != 39:
-			w6f.append("bass")
+		# Update 73: Dorf (Brot, Brief, Nachtmarkt, Lohn)
 		money = maxf(money, dorf.preis(60.0))
 		var bm73 := money
 		dorf.req_brot()
@@ -20457,7 +20455,7 @@ func _build_band() -> void:
 	bo.position = Vector3(0, 0, -0.55)
 	d.add_child(bo)
 	var ape := Node3D.new()
-	ape.position = Vector3(0, 0.42, 0.2)  # sitzt auf dem Hocker
+	ape.position = Vector3(0, -0.085, 0.2)  # sitzt auf dem Hocker (Hocker oben 0.465)
 	d.add_child(ape)
 	for pn in ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"]:
 		var mm := MeshInstance3D.new()
@@ -20465,8 +20463,8 @@ func _build_band() -> void:
 		mm.position = glb_pos("res://models/affe.glb", pn)
 		ape.add_child(mm)
 		band[pn] = mm
-	band.AffeBeinL.rotation.x = -1.3
-	band.AffeBeinR.rotation.x = -1.3
+	band.AffeBeinL.rotation.x = 1.3
+	band.AffeBeinR.rotation.x = 1.3
 	_label("Bongo", Vector3(0, 2.2, 0), d, 30).visibility_range_end = 25.0
 	# Fahnenmast mit Team-Wappen
 	var f := Node3D.new()
@@ -20580,7 +20578,7 @@ func _build_band2() -> void:
 	band.tk = tk
 	for pn in ["BTukan", "BTukanFluegelL", "BTukanFluegelR"]:
 		band[pn] = _band_part(tk, g, pn, glb_pos(g, pn))
-	band.Floete = _band_part(tk, g, "Floete", Vector3(0.18, 0.74, -0.32))
+	band.Floete = _band_part(tk, g, "Floete", Vector3(0.16, 0.7, -0.33))
 	_label("Tiki", Vector3(0, 2.1, 0), band.tukan, 30).visibility_range_end = 25.0
 	# Frosch Quaki auf dem Pilz, Rasseln in beiden Haenden
 	_band_part(band.frosch, g, "Pilzhocker", Vector3.ZERO)

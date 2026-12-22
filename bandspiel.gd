@@ -7,6 +7,7 @@ extends Node
 const SATZ := preload("res://bandsatz.gd")
 const HOER := 120.0        # weiter weg hört man die anderen nicht mehr (max_distance ihrer Stimmen)
 const BILD := 60.0
+const FLOETE_AB := Vector3(0, 0.08, -0.33)  # von Tikis Schulter-Achse zur Flöte
 
 var main: Node
 var juke: Node
@@ -246,7 +247,7 @@ func _bongo(nick: float) -> void:
 	for k in 2:
 		var h: float = hand[SATZ.BONGO * 2 + k].hoehe(140)
 		var arm: Node3D = main.band.AffeArmL if k == 0 else main.band.AffeArmR
-		arm.rotation = Vector3(lerpf(-0.75, -1.0 - 0.55 * h, b), 0, (-0.2 if k == 0 else 0.2) * (1.0 + 0.3 * (1.0 - b)))
+		arm.rotation = Vector3((1.42 if k == 0 else 1.22) + 0.6 * h * b, 0, 0)  # unten liegt die Hand genau auf dem Fell (setzt er aus, bleibt sie da)
 	main.band.AffeKopf.rotation = Vector3(-0.14 * nick, sin(juke.puls() * 0.4) * 0.2, 0)
 	main.band.AffeSchwanz.rotation.y = sin(Time.get_ticks_msec() * 0.003) * 0.5
 
@@ -270,11 +271,11 @@ func _tiki(nick: float, wiege: float) -> void:
 	var hoch := clampf((h.wert(76) - 62) / 31.0, 0.0, 1.0)
 	bd.tk.position.y = 0.5 + ton * (0.02 + 0.06 * hoch)       # hohe Töne: macht sich lang
 	bd.tk.rotation = Vector3(ton * 0.1 * hoch - 0.07 * nick * (1.0 - ton), 0, wiege * 0.07 if spielt(SATZ.TIKI) else 0.0)
-	var finger := float(h.wert() % 3) * 0.09 if ton > 0.0 else 0.0
-	bd.BTukanFluegelL.rotation.x = lerpf(-0.45, -0.95 + finger, b)
-	bd.BTukanFluegelR.rotation.x = lerpf(-0.45, -0.78 - finger, b)
-	bd.Floete.position = Vector3(0.18, 0.44, -0.4).lerp(Vector3(0.18, 0.74, -0.32), b)  # setzt aus: Flöte auf dem Schoß
-	bd.Floete.rotation.z = lerpf(-0.35, 0.0, b)
+	var finger := float(h.wert() % 3) * 0.04 if ton > 0.0 else 0.0
+	var ab := -0.62 * (1.0 - b)  # setzt aus: Flügel und Flöte sinken zusammen um die Schulter-Achse
+	bd.BTukanFluegelL.rotation = Vector3(ab + finger, 0, 0)
+	bd.BTukanFluegelR.rotation = Vector3(ab + 0.08 - finger, 0, 0)
+	bd.Floete.position = Vector3(0.16, 0.62, 0) + Basis(Vector3.RIGHT, ab) * FLOETE_AB
 
 
 func _quaki(nick: float, wiege: float) -> void:

@@ -6129,8 +6129,6 @@
 "%s hat jetzt eine eigene Gitarre!": "%s now has their own guitar!",
 "Fritz schenkt dir seine Gitarre! Nimm sie in der Leiste in die Hand, dann Linksklick: Lied aussuchen.": "Fritz gives you his guitar! Take it from the bar, then left click: pick a song.",
 "Deine Gitarre\nist unterwegs!": "Your guitar\nis on the road!",
-"Fritz' Gitarre": "Fritz' guitar",
-"oder %d/%d Lieder": "or %d/%d songs",
 "[E] Deine Gitarre wieder in die Leiste legen": "[E] Put your guitar back in the bar",
 "[E] Gitarre kaufen: %s Geld   (oder mit der Band mitspielen: %d/%d Lieder)": "[E] Buy guitar: %s money   (or play along with the band: %d/%d songs)",
 "DEINE GITARRE": "YOUR GUITAR",
@@ -6141,5 +6139,6 @@
 "Nimm erst deine Gitarre in die Hand.": "Take your guitar in your hand first.",
 "Hier läuft gerade das Radio. Mach es aus oder geh ein Stück weiter weg.": "The radio is playing here. Turn it off or walk a bit further away.",
 "%s spielt schon: du steigst bei \"%s\" mit ein.": "%s is already playing: you join in on \"%s\".",
-"Die Band spielt gerade \"%s\". Du steigst mit ein!": "The band is playing \"%s\". You join in!"
+"Die Band spielt gerade \"%s\". Du steigst mit ein!": "The band is playing \"%s\". You join in!",
+"Fritz' Gitarre\n%s Geld\noder %d/%d Lieder": "Fritz' guitar\n%s money\nor %d/%d songs"
 }

@@ -172,7 +172,7 @@ func _stand_tick() -> void:
 		_stand_bauen()
 	var da := meine()
 	ausgestellt.visible = not da
-	var t: String = tr("Deine Gitarre\nist unterwegs!") if da else "%s\n%s\n%s" % [tr("Fritz' Gitarre"), tr("%s Geld") % main.fmt(preis()), tr("oder %d/%d Lieder") % [int(stand_von(fk.ich()).get("n", 0)), ZIEL]]
+	var t: String = "Deine Gitarre\nist unterwegs!" if da else "Fritz' Gitarre\n%s Geld\noder %d/%d Lieder" % [main.fmt(preis()), int(stand_von(fk.ich()).get("n", 0)), ZIEL]
 	if t != brett_text:
 		brett_text = t
 		brett.text = t
@@ -568,20 +568,25 @@ func _ich_bild() -> void:
 	var h := _haltung(lp.peer_id)
 	var bob: float = sin(lp.walk_t) * 0.012
 	ich.position = Vector3(0, bob - 0.006 * (1.0 - float(h[0])) * float(h[2]), 0)
-	# die Decke ist nach oben zum Gesicht gekippt, der Hals geht nach links
-	var b := Basis(Vector3.RIGHT, 1.15) * Basis(Vector3.BACK, 1.25)
-	var o := Vector3(0.2, -0.36, -0.56)
+	# die Decke ist zum Gesicht gekippt, der Hals geht nach links
+	var b := Basis(Vector3.RIGHT, 2.0) * Basis(Vector3.BACK, 1.72)
+	var o := Vector3(0.19, -0.31, -0.62)
 	ich_teile.g.transform = Transform3D(b.scaled(Vector3.ONE * 0.8), o)
 	var hals := b.y * 0.8
 	var quer := b.x * 0.8
-	var auf := -b.z * 0.8  # von den Saiten weg
-	_ich_hand(ich_teile.r, false, o + hals * 0.03 + quer * (0.16 * (float(h[0]) - 0.5)) + auf * 0.15, Basis.from_euler(Vector3(-0.35, 0.75, 0.0)))
-	_ich_hand(ich_teile.l, true, o + hals * (0.58 - 0.24 * float(h[1])) - auf * 0.0, Basis.from_euler(Vector3(0.5, -0.5, PI * 0.5)))
+	var auf := -b.z  # von den Saiten weg
+	_ich_hand(ich_teile.r, false, o + hals * 0.03 + quer * (0.05 - 0.13 * (float(h[0]) - 0.5)) + auf * (0.095 + 0.02 * float(h[0])), Vector3(0.6, -0.3, 0.75), auf, -0.38)
+	# linke Faust um den Hals, der Arm kommt von unten
+	_ich_hand(ich_teile.l, true, o + hals * (0.56 - 0.24 * float(h[1])) + auf * 0.03, Vector3(-0.25, -0.8, 0.45), hals.cross(Vector3(-0.25, -0.8, 0.45)) * -1.0, -0.25)
 
 
-func _ich_hand(mi: MeshInstance3D, links: bool, o: Vector3, b: Basis) -> void:
-	mi.position = o
+## Hand mit der Mitte (Handflächen-Mitte liegt mitte * HS vor dem Ursprung) an o. arm: Richtung des Unterarms, ruecken: Handrücken
+func _ich_hand(mi: MeshInstance3D, links: bool, o: Vector3, arm: Vector3, ruecken: Vector3, mitte: float) -> void:
+	var z := arm.normalized()
+	var x := ruecken.cross(z).normalized()
+	var b := Basis(x, z.cross(x), z)
 	mi.basis = main.haende.hand_basis(b, links)
+	mi.position = o - z * mitte * main.haende.HS
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -716,11 +721,18 @@ func posen() -> void:
 		ma.overlay_layer.visible = true
 		ma.overlay.visible = true
 		await get_tree().create_timer(1.0).timeout])
-	for k in 3:  # ganze Band beim Spielen
-		ma.shot_posen.append(["band_spielt%d" % k, func():
+	for k in ["fine", "bongo", "tiki", "quaki", "rosi", "ronny", "pause"]:  # Band beim Spielen aus der Nähe, zuletzt zwei in der Pause
+		ma.shot_posen.append(["band_" + k, func():
 			ma.open_overlay("")
 			ma.hotbar.wahl = 0
-			ma._pose(feuer + Vector3(-1.5 + k, 0, -4.2 + k * 4.2), feuer + Vector3(5.2, 0, -4.0 + k * 4.0), -0.02)
+			ma.unlocked_zone = maxi(ma.unlocked_zone, 5)
+			ma.prog["band_aus"] = ["tiki", "rosi"] if k == "pause" else []
+			if ma.local_player.cam:
+				ma.local_player.cam.make_current()
 			if not ma.juke.playing or ma.juke.auto:
 				ma.play_song("Jingle Bells", lied.call("Jingle_Bells"), "Test")
-			await get_tree().create_timer(2.3).timeout])
+			await get_tree().create_timer(0.7).timeout
+			var o: Vector3 = ma.dorf.plaetze()["tiki" if k == "pause" else k]
+			ma._pose(o.lerp(feuer, 0.42), o, -0.12)
+			ma.local_player.view_pivot.visible = false
+			await get_tree().create_timer(1.6).timeout])
