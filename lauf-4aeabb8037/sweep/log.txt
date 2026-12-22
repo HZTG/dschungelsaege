@@ -1,0 +1,92 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 137
+Bäume: 235533  ms: 4904
+Welt gebaut in 6695 ms
+WARNING: Adding 'LegL' as child to '@Node3D@7020' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@7021' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@7022' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@7023' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@7024' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@7019' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@7072' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@7073' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@7074' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@7075' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@7076' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@7071' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SWEEP station schmiede -> ["schmiede"] | [E] Schmiede
+SWEEP station rucksack -> ["rucksack"] | [E] Rucksack-Laden
+SWEEP station muehle -> ["muehle"] | [E] Sägemühle
+SWEEP station garage -> ["garage"] | [E] Werkstatt
+SWEEP station auktion -> ["auktion"] | [E] Rucksack-Holz versteigern (Glückssache: x0.3 bis x5)
+SWEEP station rad -> ["rad"] | [E] Glücksrad drehen: heute GRATIS!
+SWEEP station huette -> ["huette"] | [E] Helfer-Markt
+SWEEP station truhe -> ["truhe"] | [E] Stämme einlagern   (Holzlager 0 / 40)
+SWEEP station werkbank -> ["werkbank"] | [E] Werkbank
+SWEEP station portal -> ["portal"] | [E] Teleporter
+SWEEP station trophaeen -> [] | 
+SWEEP station hafen -> ["hafen"] | Luftschiff-Landeplatz (das Schiff kommt alle 10 Minuten)
+SWEEP station altar -> ["altar"] | [E] Ur-Altar
+SWEEP station teich -> ["teich"] | [E] Angel auswerfen
+SWEEP station erfinder -> [] | 
+SWEEP station schreinerei -> ["schreinerei"] | [E] Schreinerei
+SWEEP fenster aexte knoepfe=3
+SWEEP fenster beute knoepfe=5
+SWEEP fenster altar knoepfe=0
+SWEEP fenster auftraege knoepfe=3
+SWEEP fenster denkmal knoepfe=0
+SWEEP fenster einstellungen knoepfe=18
+SWEEP fenster erfinder knoepfe=8
+SWEEP fenster fabrik knoepfe=1
+SWEEP fenster fritz knoepfe=12
+SCRIPT ERROR: Cannot call method 'get_parent' on a null value.
+          at: starte (res://dorf.gd:687)
+SWEEP fenster garage knoepfe=0
+SWEEP fenster geheim knoepfe=8
+SWEEP fenster halle knoepfe=7
+SWEEP fenster huette knoepfe=1
+SWEEP fenster inventar knoepfe=12
+SWEEP fenster karten knoepfe=0
+SWEEP fenster look knoepfe=17
+SWEEP fenster muehle knoepfe=0
+SWEEP fenster opa knoepfe=4
+SWEEP fenster rucksack knoepfe=0
+SWEEP fenster schmiede knoepfe=0
+SWEEP fenster schreinerei knoepfe=9
+SWEEP fenster sterne knoepfe=6
+SWEEP fenster tagebuch knoepfe=2
+SWEEP fenster team knoepfe=14
+SWEEP fenster tierhaus knoepfe=3
+SWEEP fenster wappen knoepfe=16
+SWEEP fenster weltkarte knoepfe=0
+SWEEP fenster werkbank knoepfe=8
+SWEEP fenster zwerge knoepfe=4
+SWEEP fenster auktion knoepfe=0
+SWEEP fenster rad knoepfe=0
+SWEEP fenster truhe knoepfe=1
+SWEEP fenster portal knoepfe=27
+SWEEP fenster trophaeen knoepfe=0
+SWEEP fenster hafen knoepfe=0
+SWEEP fenster teich knoepfe=1
+SWEEP fenster brief knoepfe=0
+SWEEP ENDE money=1.00 Brd zone=25
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+FERTIG code=0 sekunden=22
