@@ -12,6 +12,7 @@ extends Node
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
+const Rauch := preload("res://rauch.gd")
 const GLB := "res://models/stationen2.glb"
 const SCHLAEGE := 6
 const TAKT := 0.62
@@ -106,8 +107,8 @@ func bauen() -> void:
 	glut_funken = _partikel(Color(1.0, 0.5, 0.15), 0.025, 24, 1.1, Vector3(0, 1.5, 0), 0.6, 1.6)
 	dampf = _partikel(Color(0.92, 0.94, 0.96, 0.6), 0.09, 50, 1.6, Vector3(0, 1.2, 0), 0.6, 1.8)
 	dampf.explosiveness = 0.3
-	dampf.scale_amount_min = 1.0
-	dampf.scale_amount_max = 2.4
+	dampf.mesh = null
+	Rauch.rauchen(dampf, Color(0.92, 0.94, 0.96, 0.6), 0.45)
 	if headless:
 		return
 	szene = Node3D.new()
