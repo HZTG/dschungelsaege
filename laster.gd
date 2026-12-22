@@ -479,8 +479,6 @@ func besetzt(f: int, b: int) -> void:
 	if lp == null or not is_instance_valid(lp) or war == ist:
 		return
 	if ist:  # eingestiegen: Kamera hinter den Laster, weiter weg
-		if lp.vorne:
-			lp.toggle_view()
 		if lp.first_person:
 			lp.toggle_view()
 		cam_alt = [lp.spring.spring_length, lp.spring.position.x]

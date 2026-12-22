@@ -153,7 +153,7 @@ func zielen() -> String:
 		von = p.global_position + Vector3(0, 1, 0)
 		hin = _vorne(p)
 	var weit := reich("ab_riese", 1)
-	var frage := PhysicsRayQueryParameters3D.create(von, von + hin * (weit + p.arm()))
+	var frage := PhysicsRayQueryParameters3D.create(von, von + hin * (weit + p.spring.spring_length))
 	frage.exclude = [p.get_rid()]
 	frage.collision_mask = 1 | 2
 	var hit: Dictionary = p.get_world_3d().direct_space_state.intersect_ray(frage)
@@ -1114,13 +1114,9 @@ func posen() -> void:
 	for e in [["stampf0", "ab_stampf", SPRUNG + 0.2, true], ["stampf1", "ab_stampf", SPRUNG + 0.45, true], ["stampf_ich", "ab_stampf", SPRUNG + 0.4, false], ["riese0", "ab_riese", FALLZEIT * 0.93, true], ["riese1", "ab_riese", FALLZEIT + 0.3, true],
 			["riese_ich", "ab_riese", FALLZEIT + 0.3, false], ["wirbel", "ab_wirbel", 0.12, true], ["abprall", "ab_abprall", 0.22, true], ["wut_ich", "ab_wut", 1.0, false], ["wut", "ab_wut", 1.0, true]]:
 		main.shot_posen.append(["k_" + e[0], wald.bind(e[1], e[2], e[3])])
-	main.shot_posen.append(["k_wut_vorn", func():
-		Engine.time_scale = 1.0
-		lp.ansicht_weiter()
-		await get_tree().create_timer(0.8).timeout])
 	main.shot_posen.append(["k_rinde", func():
 		Engine.time_scale = 1.0
-		lp.ansicht_weiter()
+		lp.toggle_view()
 		await get_tree().create_timer(0.8).timeout
 		spaeter.call(0.45, func(): rinde_fx(1, lp.global_position + _vorne(lp) * 3.0 + Vector3(0, 0.6, 0), 1234.0))])
 	main.shot_posen.append(["k_treue", func():

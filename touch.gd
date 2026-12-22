@@ -342,7 +342,7 @@ func _halle_sicht() -> void:
 	if drin == halle_ich:
 		return
 	halle_ich = drin
-	if lp.first_person != drin and not (drin and lp.vorne):
+	if lp.first_person != drin:
 		lp.toggle_view()
 
 

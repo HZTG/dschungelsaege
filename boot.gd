@@ -1,7 +1,7 @@
 extends Node
 ## Startet das Spiel. Liegt ein heruntergeladenes Update bereit, wird es vorher geladen.
 
-const BUILD_VERSION := 151  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
+const BUILD_VERSION := 152  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
 
 
 func _ready() -> void:
@@ -11,10 +11,23 @@ func _ready() -> void:
 	if ver > BUILD_VERSION and FileAccess.file_exists(pck):
 		if not ProjectSettings.load_resource_pack(pck, true):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))  # kaputtes Update: ohne starten
+	await _vollbild()
 	_startbild()
 	await get_tree().process_frame
 	await get_tree().process_frame  # erst wenn das Bild wirklich da ist: das Laden danach hält das Spiel an
 	get_tree().change_scene_to_file.call_deferred("res://main.tscn")
+
+
+## Am PC gleich im Vollbild starten, nicht erst als kleines Fenster (abschaltbar in den Einstellungen)
+func _vollbild() -> void:
+	if OS.has_feature("mobile") or DisplayServer.get_name() == "headless" or not OS.get_cmdline_user_args().is_empty():
+		return
+	var cf := ConfigFile.new()
+	cf.load("user://einstellungen.cfg")  # fehlt sie, gilt der Standard
+	var soll := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if cf.get_value("einstellungen", "vollbild", true) else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != soll:
+		DisplayServer.window_set_mode(soll)
+		await get_tree().process_frame
 
 
 ## Steht, bis das Menü da ist (vorher blieb der Bildschirm so lange leer)
