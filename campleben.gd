@@ -113,10 +113,11 @@ func schaut(wo: Vector3, reich: float, genau := 0.82) -> bool:
 
 
 ## Freier Platz für einen Knoten: Ring um mitte absuchen, Vorderseite zum Camp (nichts darf ineinander stecken)
-func platz(n: Node3D, box: AABB, mitte: Vector3, radien: Array, zu: Vector3) -> void:
+func platz(n: Node3D, box: AABB, mitte: Vector3, radien: Array, zu: Vector3, alle: Array = []) -> void:
 	if main.lager_platz(n, box):  # Update 132: fester Platz im Lagerplan
 		return
-	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	if alle.is_empty():
+		alle = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
 	var wahl := n.position
 	var dw := n.rotation.y
