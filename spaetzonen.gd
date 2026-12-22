@@ -483,6 +483,8 @@ func posen() -> void:
 ## b: [Name-Zusatz, Tageszeit, Kamera (lokal), Ziel (lokal), Neigung, vorher tun]
 func _bild(z: int, b: Array) -> void:
 	main.unlocked_zone = 25
+	main.local_player.ride_t = -1.0
+	fahrt_z = 0
 	main.day_time = b[1]
 	main.world_event = ""
 	d.klima.force = "trocken"

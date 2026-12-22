@@ -200,7 +200,7 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "WetterWette"
 	main.add_child(node)
-	fk.teil(node, GLB, "WetterTafel", Vector3.ZERO)
+	fk.teil(node, "spassviertel", "WetterTafel", Vector3.ZERO)
 	for art in ARTEN:
 		var a: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(-0.67, 1.45, -0.1), 0.0, 0.95)
 		var b: MeshInstance3D = fk.teil(node, GLB, MESH[art], Vector3(0.67, 1.45, -0.1), 0.0, 0.95)

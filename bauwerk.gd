@@ -12,6 +12,8 @@ extends Node
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/bauwerk.glb"
+const GLB_TURM := "res://models/turm.glb"  # Update 149: art/turm.py, jedes Stockwerk mit eigener Farbe
+const TURM := ["Fundament", "Stock1", "Stock2", "Stock3", "Stock4", "Stock5", "Plattform", "Dach"]
 const TEILE := ["Fundament", "1. Stockwerk", "2. Stockwerk", "3. Stockwerk", "4. Stockwerk", "5. Stockwerk", "Aussichts-Plattform", "Dach mit Fahne"]
 const STOCK_H := 3.2
 const FUND_H := 0.8
@@ -293,7 +295,7 @@ func bauen() -> void:
 	main.add_child(node)
 	for i in TEILE.size():
 		var mi := MeshInstance3D.new()
-		mi.mesh = main.glb_mesh(GLB, ["Fundament", "Stock", "Stock", "Stock", "Stock", "Stock", "Plattform", "Dach"][i])
+		mi.mesh = main.glb_mesh(GLB_TURM, TURM[i])
 		mi.position = Vector3(0, hoehe(i), 0)
 		mi.visible = false
 		node.add_child(mi)
@@ -313,7 +315,7 @@ func bauen() -> void:
 	tafel = _schild("", TAFEL + Vector3(0, 1.72, -0.11), 19, Color(0.25, 0.14, 0.05))
 	tafel.width = 560
 	tafel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_schild("AUSSICHTSTURM", TAFEL + Vector3(0, 2.62, -0.18), 40, Color(0.3, 0.16, 0.06)).outline_size = 0
+	_schild("AUSSICHTSTURM", TAFEL + Vector3(0, 2.66, -0.175), 44, Color(0.3, 0.16, 0.06)).outline_size = 0
 	for k in 3:
 		var a := Node3D.new()
 		node.add_child(a)
@@ -375,7 +377,7 @@ func _stapel_bauen() -> void:
 
 func _teil(name: String, pos: Vector3, parent: Node3D = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh(GLB, name)
+	mi.mesh = main.glb_mesh(GLB_TURM if name in ["Fahne", "Fernrohr", "FernrohrBein", "Bautafel"] else GLB, name)
 	mi.position = pos
 	(parent if parent else node).add_child(mi)
 	return mi

@@ -637,7 +637,7 @@ for i in range(20): n.klump(P(i * 18, 12.6 + .5 * math.sin(i * 2.1), .1), random
 for i in range(8): a = P(i * 45 + 20, 12.0); n.klump(a + HOCH * .1, .1, BLAU, 1.6, .1); n.blatt(a, (.3, .2, 1), .7, .16, NACHT2, .2, .5, 1); n.blatt(a, (-.4, .1, 1), .6, .16, NACHT, .2, .5, 1)
 fertig(n, "InselPlatz")
 n = neu(239)                             # Schlafgesicht vorn an jeder Insel (nachts wach): zwei Lider, Mund
-for sg in (-1, 1): n.rohr([(sg * .5, 0, .06), (sg * .33, .06, -.05), (sg * .16, 0, .06)], [.045] * 3, 4, DUNKEL, False)
+for sg in (-1, 1): n.rohr([(sg * .5, 0, .03), (sg * .43, .04, -.03), (sg * .33, .06, -.055), (sg * .23, .04, -.03), (sg * .16, 0, .03)], [.045] * 5, 4, DUNKEL, False)
 n.kugel((0, -.02, -.2), .08, 7, 3, DUNKEL)
 ROT = lin('e0483c'); n.rohr([(-.42, -.1, .3), (.42, -.1, .3)], [.1, .1], 6, CREME)                       # Zipfelmütze
 for i, (a, b_, r1, r2) in enumerate((((0, -.12, .3), (.02, -.14, .6), .4, .3), ((.02, -.14, .6), (.18, -.12, .85), .3, .19), ((.18, -.12, .85), (.48, -.05, .82), .19, .08))): stange(n, a, b_, r1, ROT if i % 2 == 0 else CREME, 8, r2)
