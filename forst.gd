@@ -677,8 +677,10 @@ func check_innen() -> void:
 	var mb := func(mesh: String, pos: Vector3, sk := 1.0, ry := 0.0) -> AABB:
 		var m: Mesh = main.glb_mesh(GLB, mesh)
 		return Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * sk), pos) * m.get_aabb()
-	for k in 4:
-		teile.append(["haus%d" % k, AABB(main.haus.HAUS_POS + main.haus.haus_mesh("HausBlock", k).get_aabb().position, main.haus.haus_mesh("HausBlock", k).get_aabb().size)])
+	var hb: AABB = main.haus.haus_mesh("HausBlock", 0).get_aabb()  # Update 149: vier Formen, zusammen die größte Hülle
+	for k in range(1, 4):
+		hb = hb.merge(main.haus.haus_mesh("HausBlock", k).get_aabb())
+	teile.append(["haus", AABB(main.haus.HAUS_POS + hb.position, hb.size)])
 	teile.append(["stapel", mb.call("HausStapel", main.haus.STAPEL_POS)])
 	teile.append(["schild", AABB(main.haus.SCHILD_POS + main.haus.haus_mesh("HausSchild", 0).get_aabb().position, main.haus.haus_mesh("HausSchild", 0).get_aabb().size)])
 	teile.append(["fass", mb.call("ForstFass", FASS)])

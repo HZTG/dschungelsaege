@@ -123,6 +123,8 @@ def platte(q, m, d):  # vier Ecken (unten links, unten rechts, oben rechts, oben
     return flaeche(v, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (0, 3, 7, 4), (2, 3, 7, 6)], m)
 def satteldach(p, y0, y1, ms, kante, breit=0.56):
     o = []; n = round((y1 - y0) / breit)
+    # geschlossene Bretterdecke unter den Schindeln (kein Licht durch die Fugen)
+    for (xa, za), (xb, zb) in zip(p, p[1:]): o += [platte([(s * xa, y0 + 0.06, za - 0.05), (s * xa, y1 - 0.06, za - 0.05), (s * xb, y1 - 0.06, zb - 0.05), (s * xb, y0 + 0.06, zb - 0.05)], WL, 0.02) for s in (-1, 1)]
     for s in (-1, 1):
         for j, ((xa, za), (xb, zb)) in enumerate(zip(p, p[1:])):
             for t0, t1 in (((0, 0.52), (0.48, 1)) if math.hypot(xa - xb, za - zb) > 0.75 else ((0, 1),)):
@@ -213,6 +215,10 @@ def haus(i, st):
             for x in (-r + lr, r - lr):
                 if z + lr < h - 0.05: o.append(cyl(lr, 2 * r + 0.36, (x, 0, z + lr), m, 6, rot=(pi / 2, 0, 0)))
             z += lr * 1.9; k += 1
+        # dünne Füllung zwischen den Stämmen, sonst scheint drinnen der Himmel durch die Ritzen
+        w = r - lr; H = h + 0.04
+        o += [box((2 * w, 0.08, H), (0, -w, H / 2), c["w"])] + [box((0.08, 2 * w, H), (s * w, 0, H / 2), c["w"]) for s in (-1, 1)]
+        o += [box((w - 0.62, 0.08, H), (s * (w + 0.62) / 2, w, H / 2), c["w"]) for s in (-1, 1)] + [box((1.26, 0.08, H - 2.16), (0, w, (H + 2.16) / 2), c["w"])]
         if not spitz:
             for y in (-r + lr, r - lr):
                 for k in range(n):

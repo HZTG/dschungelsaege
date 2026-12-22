@@ -240,7 +240,6 @@ func _frei(k: String, p: Vector3, rot: float) -> String:
 			continue
 		for t in teile:  # jedes Teil der Station einzeln (Schild vorm Haus ist kein großer Kasten)
 			if cc._tiefe(xf * (t[0] as Transform3D), t[1], exf, ebox) > 0.08:
-				print("UMZUGDEBUG ", wer.get_path(), " ", exf.origin, " ", ebox, " p ", p)
 				return "Da steht " + _name(wer)
 	return ""
 

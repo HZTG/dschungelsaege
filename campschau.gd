@@ -96,7 +96,8 @@ static func _wohnen(main: Node, luft: Callable) -> void:
 		for i in ([] if st == 0 else range(4)):
 			bild.call("w_haus%d_%d" % [i, st], "Grundstueck%d" % i, Vector3(-6.5 if i % 2 else 1.5, 3.4, -9.0), Vector3(-2.6, 1.7, 0))
 	bild.call("w_forst", "Grundstueck0", Vector3(4.5, 4.0, -11.0), Vector3(2.6, 1.6, 0))
-	bild.call("w_innen", "Grundstueck1", Vector3(-2.6, 1.7, -1.3), Vector3(-3.2, 1.2, 2.5))
+	for i in 4:
+		bild.call("w_innen%d" % i, "Grundstueck%d" % i, Vector3(-2.6, 1.7, -1.3), Vector3(-3.2, 1.2, 2.5))
 	bild.call("w_garten_innen", "Gaertnerei", Vector3(-3.0, 1.7, -3.0), Vector3(-3.0, 1.0, 1.0))
 	bild.call("w_kapistall", "KapiStall", Vector3(-3.5, 3.4, -9.5), Vector3(0, 1.4, 0))
 
