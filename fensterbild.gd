@@ -28,7 +28,7 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			await (f[1] as Callable).call()
 			await m.get_tree().create_timer(0.9).timeout
 			if m.overlay_kind == "":
-				print("FBILD ", name, " NICHT OFFEN")
+				print("FBILD ", name, " ohne Fenster" if f.size() > 2 else " NICHT OFFEN")
 			else:
 				pruefen(m, name)])
 
@@ -64,9 +64,17 @@ static func stand(m: Node) -> void:
 		"book": {"holz_1": 1, "holz_2": 1, "holz_3": 1, "affe": 1, "goldbaum": 1, "band": 1, "item_banane": 1}, "lieder": [1, 2, 5], "messen": {"1": [612, ich, 110, ich], "3": [840, "Lena", 152, ich]},
 		"bonsai": {ich: {"art": 2, "bieg": [2, -3, 1], "ast": [2, 3, 1, 2, 1], "dreh": 0, "schale": 1, "tage": 12, "giess": ""}},
 		"papier": {"brei": 25, "blatt": 42, "leim": 0.0}, "harzkueche": {},
-		"begl": {ich: {"a": "katze", "n": "Mieze", "f": 6, "g": 72.0}},
-		"beute": {ich: {"a": [{"id": 1, "m": 3, "s": 0, "z": 5, "st": 1, "t": {}}, {"id": 2, "m": 7, "s": 1, "z": 6, "st": 0, "t": {}}, {"id": 3, "m": 9, "s": 2, "z": 7, "st": 2, "t": {}}, {"id": 4, "m": 12, "s": 3, "z": 8, "st": 0, "t": {}}], "eq": 3, "n": 5}}}, true)
+		"begl": {ich: {"a": "katze", "n": "Mieze", "f": 6, "g": 72.0}}}, true)
 	m._hw_ensure(3)
+	if not p.has("beute"):
+		var b: Dictionary = m.beute.daten(ich)
+		seed(7)
+		for i in 5:
+			var a: Dictionary = m.beute.wurf(4 + i, mini(i, 3))
+			a["id"] = i + 1
+			b.a.append(a)
+		b["eq"] = 3
+		b["n"] = 6
 	m._send_inv(1)
 	m.fab_view = m._fab_data() if m.has_method("_fab_data") else {}
 	if m.fab_view is Dictionary:
@@ -91,15 +99,8 @@ static func liste(m: Node) -> Array:
 	var l := []
 	for i in 4:
 		l.append(["inventar%d" % i, auf.call("inventar", func(): m.inv_tab = i)])
-	for i in 5:
-		l.append(["einstellungen%d" % i, func():
-			await _vor(m, "einstellungen")
-			var t = m.overlay_body.find_children("*", "TabContainer", true, false)
-			if not t.is_empty():
-				(t[0] as TabContainer).current_tab = mini(i, t[0].get_tab_count() - 1)
-			elif "einst_tab" in m:
-				m.einst_tab = i
-				m._fill_overlay()])
+	for i in 6:
+		l.append(["einstellungen%d" % i, auf.call("einstellungen", func(): m.einst_tab = i)])
 	for i in 3:
 		l.append(["upgbaum%d" % i, auf.call("upgbaum", func(): m.upgf.tab = i)])
 	for k in ["altar", "schmiede", "rucksack", "muehle", "garage", "weg", "hain", "hacke"]:
@@ -163,7 +164,24 @@ static func liste(m: Node) -> Array:
 			if k == "flohmarkt" and fk.flohmarkt.daten().get("waren", []).is_empty():
 				fk.flohmarkt.neue_waren(1)
 			fk.oeffnen(fk.get(k), m.local_player.global_position + Vector3(0, 0, -4))])
+	# Bücher, Infokarten in der Welt, Hilfe-Tafel
+	l.append(["buch_blaetter", func():
+		var d := {}
+		for z in range(1, fk.blaetter.FORM.size()):
+			d[str(z)] = [15, 7, 5, 3][z % 4]
+		m.prog["blatt"] = {m._pname(1): d}
+		fk.blaetter.oeffnen(14), true])
+	l.append(["buch_fotos", func(): fk.fotos.album_oeffnen(), true])
+	l.append(["buch_tipps", func(): m.tutorial.oeffnen(), true])
+	for k in ["schmiede", "huette", "truhe", "schreinerei"]:
+		l.append(["welt_" + k, func(): _karte(m, k), true])
 	return l
+
+
+## Infokarte einer Station in der Welt, wie beim Anschauen
+static func _karte(m: Node, k: String) -> void:
+	m._pose(m.lplan.vor(m.station_pos[k], 6.0), m.station_pos[k] + Vector3(0, 1.5, 0), -0.05)
+	m.ui_root.visible = true
 
 
 ## Findet abgeschnittene, überstehende und winzige Texte im offenen Fenster
@@ -182,6 +200,8 @@ static func pruefen(m: Node, name: String) -> void:
 	for c in wurzel.find_children("*", "Control", true, false):
 		if not c.is_visible_in_tree():
 			continue
+		if c is TextureRect and c.texture == null and c.get_parent().get_script() == null and c.size.x > 20:
+			f.append("Bild fehlt")
 		var t := ""
 		var g := 99
 		if c is Label or c is Button:

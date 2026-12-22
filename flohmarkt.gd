@@ -351,27 +351,30 @@ func use(t: Array) -> void:
 
 
 func fill() -> void:
+	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "AFFEN-FLOHMARKT"
-	main._lbl(body, 19, Color(1, 0.9, 0.6)).text = "Gefunden, geputzt, verkauft! Morgen liegt etwas anderes da."
+	var rest: int = maxi(0, KAUF_MAX - fk.heute_n(main._my_id(), "floh"))
 	var ws: Array = daten().get("waren", [])
 	for i in ws.size():
 		var w: Array = ws[i]
-		var r: HBoxContainer = main._row(main._card(body, "card_max" if w[0] == "kram" else "card"))
-		fk.bild(r, ("kram_" if w[0] == "kram" else "item_") + str(w[1]), 72)
-		var l: Label = main._lbl(r, 18, main.INK)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(230, 0)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.text = w_name(w) + "\n" + ("\"%s\"" % KRAM[w[1]][2] if w[0] == "kram" else str(main.ITEMS[w[1]].use) if str(main.ITEMS[w[1]].use) != "" else "Kann man immer brauchen.")
-		var v := VBoxContainer.new()
-		r.add_child(v)
+		var kram_da: bool = w[0] == "kram"
 		var ii: int = i
-		var p := preis(w)
-		main._btn(v, "Verkauft" if w[2] else "Kaufen\n%s" % main.fmt(p), not w[2] and main.money >= p and fk.heute_frei(main._my_id(), "floh", KAUF_MAX), func(): req_kauf.rpc_id(1, ii))
-		if not w[2]:
-			main._btn(v, "Halber Preis!" if w[3] else "Banane drauf", not w[3] and main.hat(main._my_id(), "banane") > 0, func(): req_feilschen.rpc_id(1, ii))
-	main._lbl(body, 16, Color(0.9, 0.86, 0.75)).text = "Kram-Regal: %d von %d. Noch %d Käufe heute." % [kram().size(), KRAM.size(), maxi(0, KAUF_MAX - fk.heute_n(main._my_id(), "floh"))]
+		var t := "\"%s\"" % KRAM[w[1]][2] if kram_da else (str(main.ITEMS[w[1]].use) if str(main.ITEMS[w[1]].use) != "" else "Kann man immer brauchen.")
+		if kram_da:
+			t += "\n[b]Fürs Kram-Regal[/b]"
+		var kn := []
+		if w[2]:
+			t += "\n[color=#9a3b1e][b]Schon verkauft[/b][/color]"
+		else:
+			kn.append(["Kaufen", rest > 0, func(): req_kauf.rpc_id(1, ii), preis(w)])
+			if w[3]:
+				t += "\n[color=#2f7a1f][b]Halber Preis![/b][/color]"
+			else:
+				kn.append(["Feilschen: 1 Banane", main.hat(main._my_id(), "banane") > 0, func(): req_feilschen.rpc_id(1, ii)])
+		g.kachel(body, ("kram_" if kram_da else "item_") + str(w[1]), main.guistil.GOLD, w_name(w), t, kn, "card_off" if w[2] else ("card_max" if kram_da else "card"), -1, true)
+	var k: PanelContainer = g.kachel(body, "kram_globus", main.guistil.GOLD, "Dein Kram-Regal", "Heute darfst du noch %d Sachen kaufen." % rest, [])
+	g.balken(g.spalte(k), kram().size(), KRAM.size(), "%d / %d" % [kram().size(), KRAM.size()])
 
 
 # ---------------------------------------------------------------- Prüfen

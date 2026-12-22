@@ -789,14 +789,14 @@ func use(t: Array) -> void:
 func _karte() -> void:
 	if main.stationen == null:
 		return
-	var s := "[b]Affen-Schreck[/b]  ·  nichts tut den Affen weh, versprochen"
+	var s := "[b]Affen-Schreck[/b]  ·  tut keinem Affen weh"
 	if schaut_auf != "":
 		var w: Dictionary = WZ[schaut_auf]
 		s = "[b]%s[/b]  ·  %s\n%s" % [w.name, "gekauft" if hat(schaut_auf) else main.fmt(w.preis), w.info]
 	else:
 		for t in REIHE:
 			s += "\n%s: %s" % [WZ[t].name, "gekauft" if hat(t) else main.fmt(WZ[t].preis * main.geld_s())]
-	s += "\n[color=#6b4a1e]Taste N wechselt das Ding in der Hand, Rechtsklick benutzt es.[/color]"
+	s += "\n[color=#6b4a1e][N] wechselt, Rechtsklick benutzt.[/color]"
 	main.stationen.fremd = [node.global_transform * Vector3(-1.9, 2.0, 0), main.icon_tex("affe"), s]
 
 

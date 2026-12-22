@@ -62,7 +62,7 @@ func _axt_cursor() -> void:
 
 ## ui_seele.appear ruft das bei jedem neuen Fenster auf
 func stil(kind: String) -> void:
-	if main.overlay:
+	if main.overlay and not main.guistil:  # im Holz-Stil sehen alle Fenster gleich aus
 		main.overlay.self_modulate = STIL.get(kind, Color.WHITE)
 
 
@@ -206,7 +206,7 @@ func schmiede_vorschau() -> void:
 	preview(v1, mesh_root(main.glb_mesh(g, "Tool%d" % main.tool_m(now)), 2.2), Vector2(170, 150), 4.2, 0.3, 0.0)
 	main._lbl(v1, 15, Color(0.3, 0.18, 0.08)).text = "Jetzt: %s" % main.TOOL_TIERS[now].name
 	var ar: Label = main._lbl(r, 34, Color(0.18, 0.48, 0.12))
-	ar.text = "  ->  "
+	ar.text = "  →  "
 	var v2 := VBoxContainer.new()
 	r.add_child(v2)
 	preview(v2, mesh_root(main.glb_mesh(g, "Tool%d" % main.tool_m(nxt)), 2.2), Vector2(170, 150), 4.2, 0.3, 0.0)
