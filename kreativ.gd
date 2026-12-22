@@ -47,7 +47,7 @@ func fuellen(ob: Node) -> void:
 	var r: GridContainer = g.raster(ob, 4)
 	_k(r, "Fliegen: %s" % _ja(flug), func(): flug = not flug)
 	_k(r, "Ein Schlag fällt: %s" % _ja(ein_schlag), func(): ein_schlag = not ein_schlag)
-	g.absatz(ob, "Fliegen: Leertaste hoch, Strg runter, Rennen-Taste für schnell. Du kommst dabei durch Wände.")
+	g.absatz(g.blatt(ob), "Fliegen: Leertaste hoch, Strg runter, Rennen-Taste für schnell. Du kommst dabei durch Wände.")
 	g.leiste(ob, "Geld: %s   ·   Holz im Lager: %s" % [main.fmt(main.money), main.fmt(main.wood_store)])
 	r = g.raster(ob, 5)
 	for b in [["+1.000", 1e3], ["+100.000", 1e5], ["+10 Mio", 1e7]]:

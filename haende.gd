@@ -1,7 +1,7 @@
 extends Node
 ## Update 106 Hände in Ich-Sicht (Adrian Q16: "alle"): Essen (Frucht zum Mund, Bissen), Kaufen (Münzen aus der Hand,
 ## Ware nehmen), Bauen und Werkbank (linke Hand hält den Nagel, rechts schlägt der Hammer aus player.gd), Tragen
-## (Rucksack-Riemen, Schubkarre, Riesenstamm). Rechte Hand mit Werkzeug bleibt in player.gd (view_pivot).
+## (Stamm auf der Schulter, Schubkarre, Riesenstamm). Rechte Hand mit Werkzeug bleibt in player.gd (view_pivot).
 ## Hand-Modelle: models/drehtisch.glb (HandGriff/HandOffen, 5x groß, Finger nach -Z, Handfläche unten, Daumen -X).
 
 var main: Node
@@ -21,7 +21,7 @@ var frucht: MeshInstance3D
 var muenzen: Array = []
 var paket: MeshInstance3D
 var nagel: MeshInstance3D
-var riemen: MeshInstance3D
+var stamm: MeshInstance3D   # getragener Stamm auf der linken Schulter
 var anim := ""             # "essen" / "kaufen" / "wurf" / ""
 var at := 0.0
 var bissen := 0
@@ -99,7 +99,11 @@ func _bauen(cam: Camera3D) -> void:
 	var kopf := _klotz(Vector3(0.02, 0.005, 0.02), Color(0.5, 0.5, 0.55), nagel)
 	kopf.position.y = 0.035
 	kopf.visible = true
-	riemen = _klotz(Vector3(0.05, 0.5, 0.012), Color(0.4, 0.24, 0.1))
+	stamm = MeshInstance3D.new()
+	stamm.mesh = main.log_mesh
+	stamm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	stamm.visible = false
+	rig.add_child(stamm)
 	foto = foto_bauen(rig, foto_teile)
 
 
@@ -370,11 +374,12 @@ func _tragen(bob: float) -> void:
 		"karre":  # beide Hände unten an den Griffen der Schubkarre
 			_zeige(l_griff, Vector3(-0.3, -0.42 + bob, -0.58), hand_basis(Basis.from_euler(Vector3(0.1, 0.0, 0.0)), true))
 			_zeige(r_griff, Vector3(0.3, -0.42 - bob, -0.58), hand_basis(Basis.from_euler(Vector3(0.1, 0.0, 0.0)), false))
-		"rucksack":  # linke Hand hält den Riemen, je mehr Stämme, desto tiefer
-			var n: int = int(main.carry.get(main._my_id(), 0))
-			var tief := clampf(n / 10.0, 0.0, 1.0) * 0.05
-			var p := Vector3(-0.42, -0.4 - tief + bob * 1.5, -0.42)
-			_zeige(l_griff, p, _faust(true, -0.2, 0.2, 0.1))
-			riemen.visible = true
-			riemen.position = p + Vector3(0.02, 0.15, 0.02)
-			riemen.rotation = Vector3(0.25, 0.0, -0.15)
+		"rucksack":  # der erste Stamm liegt auf der linken Schulter, die Hand hält ihn; je mehr Holz, desto tiefer
+			var me: int = main._my_id()
+			var tief := clampf(int(main.carry.get(me, 0)) / 10.0, 0.0, 1.0) * 0.04
+			var zs: PackedByteArray = main.carry_z.get(me, PackedByteArray())
+			var dreh := Basis.from_euler(Vector3(0.16, -0.14, 0.0))
+			var p := Vector3(-0.47, -0.36 - tief + bob * 1.5, -0.42)
+			_zeige(stamm, p, dreh * Basis.from_euler(Vector3(-PI / 2, 0.0, 0.0)) * Basis.from_scale(Vector3(0.34, 0.62, 0.34)))
+			stamm.material_override = main.guete.mat(zs[0] if zs.size() > 0 and zs[0] > 0 else main.unlocked_zone, main.guete.q_von(me, 0))
+			_zeige(l_offen, p + dreh * Vector3(-0.02, 0.1, -0.24), dreh * hand_basis(Basis.from_euler(Vector3(0.0, -0.5, -0.4)), true))

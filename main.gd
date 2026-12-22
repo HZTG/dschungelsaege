@@ -312,6 +312,7 @@ const ITEMS := {
 	"stiefel": {"name": "Alter Stiefel", "color": Color(0.4, 0.26, 0.15), "sell": 1, "use": ""},
 	"grillfisch": {"name": "Grillfisch", "color": Color(0.75, 0.48, 0.22), "sell": 150, "use": "Holz bringt 30% mehr Geld (90 s)"},
 	# v19 Schreinerei: Wert = Staemme x 6 x Bonus (lohnt sich mehr als rohes Holz, am meisten ueber Auftraege)
+	"glueck": {"name": "Glückskarte", "color": Color(0.85, 0.25, 0.2), "sell": 1, "use": "Drei Karten liegen auf dem Tisch, eine darfst du ziehen"},
 	"stuhl": {"name": "Stuhl", "color": Color(0.78, 0.56, 0.33), "sell": 50, "use": ""},
 	"kohle": {"name": "Holzkohle", "color": Color(0.15, 0.15, 0.15), "sell": 36, "use": ""},
 	"tisch": {"name": "Tisch", "color": Color(0.78, 0.56, 0.33), "sell": 108, "use": ""},
@@ -1894,9 +1895,25 @@ func _truck_spots(z: int) -> Array:
 			var ta := trail_angle(t, _eucl_c(p))
 			if absf(wrapf(z * 0.37 + k * TAU / n - ta, -PI, PI)) * _eucl_c(p) < 12.0:
 				p = _polar(z, z * 0.37 + k * TAU / n + 18.0 / _eucl_c(p), 0.3)
+		var a: float = atan2(p.z - CENTER.z, p.x - CENTER.x)
+		for schritt in 30:  # Update 148: nicht in einen Tempel oder ein anderes festes Bauwerk
+			if _laster_frei(p, z):
+				break
+			a += 6.0 / _eucl_c(p)
+			p = _polar(z, a, 0.3)
 		pts.append(p)
 	_truck_cache[z] = pts
 	return pts
+
+
+func _laster_frei(p: Vector3, z: int) -> bool:
+	for t in TEMPLES:
+		if _flat(p).distance_to(t) < 16.0:
+			return false
+	for t in TRAILS:
+		if absf(wrapf(atan2(p.z - CENTER.z, p.x - CENTER.x) - trail_angle(t, _eucl_c(p)), -PI, PI)) * _eucl_c(p) < 9.0:
+			return false
+	return not in_hain(p) and _flat(p).distance_to(lichtung_pos(z)) > 14.0 and _flat(p).distance_to(FAB_POS) > FAB_HALF + 8.0 and _flat(p).distance_to(GEHEIM_POS) > 16.0
 
 
 ## Update 49: Open-World-Gefuehl: grosse Wiesen ohne Baeume (nach aussen mehr) und Trampelpfade vom Camp bis zum Rand
@@ -5331,7 +5348,7 @@ func _update_goal() -> void:
 			"Tipp: Jede Axt hat drei Schritte: Schleifen, Veredeln, dann die neue Axt. Der Schaden springt jedes Mal deutlich hoch.",
 			"Tipp: Bau eine Station aus und bleib kurz stehen: die Teile fliegen vor deinen Augen an ihren Platz.",
 			"Tipp: Das Camp hat Viertel: Handwerk, Handel, Wohnen, Spaß, Helfer-Hof und Abenteuer. Die großen Tafeln an der Ringgasse sagen, was wo steht.",
-			"Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Was wäre in den anderen gewesen?",
+			"Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Keine Zeit? Sie wartet im Rucksack, bis du sie ziehst.",
 			"Tipp: Nach einer neuen Axt-Stufe zeigt der erste Schlag, wie viel stärker du geworden bist (Probeschlag).",
 			"Tipp: Südlich vom Camp steht die Glücks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Hütchen, Hoch oder Tief.",
 			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
@@ -6862,6 +6879,9 @@ func req_item(item: String, action: String) -> void:
 		inv[sender]["grillfisch"] = int(inv[sender].get("grillfisch", 0)) + 1
 		_tell(sender, "Lecker! Der Grillfisch ist fertig und liegt unten in deiner Leiste.")
 		_send_inv(sender)
+		return
+	if item == "glueck" and action == "use":  # Update 148: verbraucht wird sie erst beim Ziehen (gaensehaut.gd)
+		gh.karten_auslegen(sender)
 		return
 	inv[sender][item] = have - 1
 	if action == "sell":
@@ -11212,11 +11232,24 @@ func _selftest() -> void:
 		# Update 81: Upgrade-Zahlen, Glueckskarten
 		if gh.zahl("+8 % Schaden") != [8.0, "%"] or gh.gesamt([8.0, "%"], 3) != "+24 %" or gh.gesamt([0.25, "x"], 2) != "+0.5x":
 			w6f.append("gh-zahl %s %s" % [gh.zahl("+8 % Schaden"), gh.gesamt([0.25, "x"], 2)])
+		for lz in range(2, MAX_ZONE + 1):  # Update 148: Holzlaster nie in einem Tempel
+			for lp148 in _truck_spots(lz):
+				if not _laster_frei(lp148, lz):
+					w6f.append("laster z%d %s" % [lz, lp148])
+		var kn: int = int(inv.get(1, {}).get("glueck", 0))
 		gh.karten_start()
+		gh.karten_start()  # zwei auf einmal: keine geht verloren
 		var kopts: Array = gh.pending.get(1, [])
+		gh.weglegen()
+		if int(inv[1].get("glueck", 0)) != kn + 2 or gh.offen():
+			w6f.append("karten aufheben %s" % [inv[1].get("glueck", 0)])
+		req_item("glueck", "use")
+		if gh.pending.get(1, []) != kopts:  # wegdrücken mischt nicht neu
+			w6f.append("karten neu gemischt")
 		gh.req_karte(1)
-		if kopts.size() != 3 or gh.pending.has(1) or gh.gezogen != 1:
+		if kopts.size() != 3 or gh.pending.has(1) or gh.gezogen != 1 or int(inv[1].get("glueck", 0)) != kn + 1:
 			w6f.append("karten %s" % [kopts])
+		inv[1]["glueck"] = kn
 		gh.karten = []
 		if overlay_kind == "karten":
 			open_overlay("")
@@ -12032,6 +12065,16 @@ func _shot() -> void:
 			print("U105CHECK ", z.get_path(), " ", z.global_position)
 		print("U105CHECK platz ", holzhof.node.global_position, " muehle ", station_pos.muehle)
 	if "--u148" in args and local_player:  # Update 148: Umriss, Bewerber, Laternen, alte Kamera
+		shot_posen.append(["u148_stamm", func():
+			_pose(CENTER + Vector3(6, 0.5, 6), CENTER + Vector3(0, 1.0, 0), 0.0)
+			carry_z[_my_id()] = PackedByteArray([1])
+			carry[_my_id()] = 3])
+		shot_posen.append(["u148_glueck", func():
+			gh.karten_start()])
+		shot_posen.append(["u148_glueck_rucksack", func():
+			open_overlay("")
+			await get_tree().create_timer(1.0).timeout
+			hotbar.waehlen(maxi(2, hotbar.platz_von("glueck")))])
 		shot_posen.append(["u148_leiste", func():
 			_pose(FIRE_POS + Vector3(0, 0.3, 11), FIRE_POS + Vector3(0, 1.5, 0), -0.05)
 			weapon_level = 1

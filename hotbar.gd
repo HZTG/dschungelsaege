@@ -166,7 +166,7 @@ static func verb(k: String) -> String:
 		return "Aufessen"
 	if k.begins_with("trank"):
 		return "Trinken"
-	return {"zigarette": "Rauchen", "joint": "Rauchen", "zigarre": "Rauchen", "feuerwerk": "Zünden", "karte": "Lesen", "kiste": "Aufmachen"}.get(k, "Benutzen")
+	return {"zigarette": "Rauchen", "joint": "Rauchen", "zigarre": "Rauchen", "feuerwerk": "Zünden", "karte": "Lesen", "kiste": "Aufmachen", "glueck": "Ziehen"}.get(k, "Benutzen")
 
 
 func _unhandled_input(event: InputEvent) -> void:
