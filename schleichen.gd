@@ -12,9 +12,12 @@ const TEMPO := 0.42          # Schleichen: Anteil vom Gehen
 const NAH := 2.9             # so nah muss man zum Zugreifen sein
 const HALTEN_S := 0.28       # [E] so lange halten = Schwanz packen
 const ZIEH_MAX := 14.0       # danach windet er sich raus
-const SCHWUNG_MAX := 4.0
-const SCHWUNG_VOLL := 1.6    # nach so vielen Sekunden Drehen ist der Wurf am weitesten
+const SCHWUNG_MAX := 9.0      # danach fliegt er von selbst los
+const SCHWUNG_VOLL := 1.6    # bis hier flacher Wurf (4,5 bis 14 m), genau auf Diebe
+const SCHWUNG_WEIT := 6.5    # so lange laden = 100 Meter, im hohen Bogen über die Bäume
 const WEIT := Vector2(4.5, 14.0)
+const WEIT_MAX := 100.0
+const HEIM_S := 30.0         # so lange darf er nach einem weiten Wurf nach Hause laufen
 const KLAU_AFFE := 180.0     # s Pause je Affe
 const KLAU_ICH := 15.0       # s Pause je Spieler
 const LEINE := 1.35          # Hand bis Bauch beim Ziehen
@@ -47,6 +50,7 @@ var deckel := PackedVector2Array()
 var blasen: Array = []       # [Label3D, bis ms, Knoten]
 var sterne: Array = []       # Node3D mit 4 Sternen
 var ego: Dictionary = {}
+var kraft: Control           # Anzeige beim Schleudern: so weit fliegt er
 var halt := false            # nur Kontrollbilder: Ablauf anhalten
 var duck := false            # nur Kontrollbilder: schleichen ohne Taste
 
@@ -319,12 +323,20 @@ func _beute_weg(m: Dictionary) -> void:
 		main._server_spawn_drop(m.pos + Vector3(0, 0, 0.6), "holz", m.stolen, m.get("stolen_zone", 0))
 
 
+## So weit fliegt er nach t Sekunden Schleudern
+static func wurfweite(t: float) -> float:
+	if t <= SCHWUNG_VOLL:
+		return lerpf(WEIT.x, WEIT.y, clampf(t / SCHWUNG_VOLL, 0.0, 1.0))
+	return lerpf(WEIT.y, WEIT_MAX, clampf((t - SCHWUNG_VOLL) / (SCHWUNG_WEIT - SCHWUNG_VOLL), 0.0, 1.0))
+
+
 func _werfen(i: int, yaw: float) -> void:
 	var g: Dictionary = griffe[i]
 	var p = main._player(g.peer)
-	var kraft := clampf(float(g.t) / SCHWUNG_VOLL, 0.0, 1.0)
+	var wucht := clampf(float(g.t) / SCHWUNG_VOLL, 0.0, 1.0)
 	var vor := Basis(Vector3.UP, yaw) * Vector3.FORWARD
-	var weit := lerpf(WEIT.x, WEIT.y, kraft)
+	var weit := wurfweite(g.t)
+	var hoch := weit > WEIT.y + 0.1
 	var von: Vector3 = main._flat(p.global_position)
 	var ziel: Vector3 = von + vor * weit
 	var dieb := -1
@@ -333,20 +345,20 @@ func _werfen(i: int, yaw: float) -> void:
 		if j == i or not (o.hold or o.state == "chase") or griffe.has(j):
 			continue
 		var d: Vector3 = main._flat(o.pos) - von
-		if d.length() < weit + 2.5 and d.length() > 1.0 and vor.angle_to(d) < 0.35 and (dieb < 0 or d.length() < von.distance_to(main._flat(main.monkeys[dieb].pos))):
+		if d.length() < weit + 2.5 and d.length() > (weit - 8.0 if hoch else 1.0) and vor.angle_to(d) < 0.35 and (dieb < 0 or d.length() < von.distance_to(main._flat(main.monkeys[dieb].pos))):
 			dieb = j
 			ziel = main._flat(o.pos)
-	var frei: Vector3 = main.wurf._ziel(p, ziel - von)
+	var frei: Vector3 = main.wurf._ziel(p, ziel - von, hoch)
 	if dieb < 0:
 		ziel = frei if frei != Vector3.INF else von + vor * 1.2
-	ziel = _im_revier(main.monkeys[i], ziel)
 	var busch := false
 	if dieb < 0:
 		var b := _busch(ziel)
 		if b != Vector3.INF:
-			ziel = _im_revier(main.monkeys[i], b)
-			busch = ziel.distance_to(b) < 0.1
-	flug_fx.rpc(i, g.peer, ziel + Vector3(0, main.monkeys[i].get("boden", 0.0), 0), 0.55 + 0.055 * von.distance_to(ziel), kraft, busch)
+			ziel = b
+			busch = true
+	var strecke := von.distance_to(ziel)
+	flug_fx.rpc(i, g.peer, ziel + Vector3(0, main.monkeys[i].get("boden", 0.0), 0), 0.55 + 0.055 * minf(strecke, WEIT.y) + 0.038 * maxf(0.0, strecke - WEIT.y), wucht, busch)
 
 
 ## Affen bleiben in ihrer Zone, sonst springt er beim Weiterlaufen zurück
@@ -411,11 +423,14 @@ func _host(dt: float) -> void:
 					o.state = "griff"
 					o.acht = 0.0
 					flug_fx.rpc(getroffen, 0, _im_revier(o, main._flat(o.pos) + weg * 1.6 + weg.cross(Vector3.UP) * 0.7) + Vector3(0, o.pos.y, 0), 0.5, 0.2, false)
-					m.pos = _im_revier(m, main._flat(m.pos)) + Vector3(0, g.boden, 0)
+					m.pos = main._flat(m.pos) + Vector3(0, g.boden, 0)
 					start_fx.rpc(i, "sitz", g.peer, m.pos)
 					main._send_team(0, "Volltreffer! %s hat zwei Affen durcheinander gepurzelt." % main._pname(g.peer))
 					return
 				if g.t >= g.dauer:
+					var meter: float = main._flat(g.nach - g.von).length()
+					if g.peer != 0 and meter > 20.0:
+						main._tell(g.peer, "Weitwurf! Der Affe ist %d Meter weit geflogen." % int(round(meter)))
 					start_fx.rpc(i, "busch" if g.busch else "sitz", g.peer, g.nach)
 					return
 			_:
@@ -425,6 +440,7 @@ func _host(dt: float) -> void:
 					start_fx.rpc(i, "schimpf", g.peer, m.pos)
 					return
 				m.state = "flee"
+				m.heim = HEIM_S  # weit geworfen: main._monkey_step lässt ihn nach Hause laufen
 				m.timer = 3.5
 				m.cd = 14.0 if g.ph != "schreck" else maxf(m.cd, 3.0)
 				m.flee_from = main._flat(p.global_position) if p != null else m.pos + Vector3(randf() - 0.5, 0, randf() - 0.5)
@@ -573,7 +589,10 @@ func _bewegen(i: int, g: Dictionary, delta: float) -> void:
 		"schwung":
 			if p == null:
 				return
-			g.winkel += lerpf(4.0, 12.5, smoothstep(0.0, SCHWUNG_VOLL, g.t)) * delta
+			var vorher := int(g.winkel / TAU)
+			g.winkel += (lerpf(4.0, 12.5, smoothstep(0.0, SCHWUNG_VOLL, g.t)) + 7.0 * smoothstep(SCHWUNG_VOLL, SCHWUNG_WEIT, g.t)) * delta
+			if int(g.winkel / TAU) != vorher and not headless:  # Sausen, wird mit der Weite höher
+				main.play_sfx("wusch", m.pos, -7.0, lerpf(0.8, 1.7, wurfweite(g.t) / WEIT_MAX))
 			var weit := lerpf(LEINE, 1.75, smoothstep(0.0, 0.4, g.t))
 			var hoch: float = lerpf(0.4, 1.15, smoothstep(0.0, 0.5, g.t)) + sin(g.winkel) * 0.12
 			var raus := Vector3(cos(g.winkel), 0, sin(g.winkel))
@@ -581,8 +600,9 @@ func _bewegen(i: int, g: Dictionary, delta: float) -> void:
 			g.yaw = atan2(-raus.x, -raus.z)
 		"flug":
 			var u: float = clampf(g.t / g.dauer, 0.0, 1.0)
-			m.pos = g.von.lerp(g.nach, u) + Vector3(0, 4.0 * (0.7 + 1.5 * g.kraft) * u * (1.0 - u), 0)
 			var w: Vector3 = g.nach - g.von
+			var gipfel: float = 0.7 + 1.5 * g.kraft + 0.3 * maxf(0.0, main._flat(w).length() - WEIT.y)  # weite Würfe über die Bäume
+			m.pos = g.von.lerp(g.nach, u) + Vector3(0, 4.0 * gipfel * u * (1.0 - u), 0)
 			if main._flat(w).length() > 0.1:
 				g.yaw = atan2(-w.x, -w.z)
 		_:
@@ -616,6 +636,7 @@ func _process(delta: float) -> void:
 		return
 	_halter(delta)
 	_auge_tick(delta)
+	_kraft_tick()
 	var ms := Time.get_ticks_msec()
 	for b in blasen:
 		var l: Label3D = b[0]
@@ -928,7 +949,10 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[1]):
 		"halten":
-			return "[Werfen] schleudert den Affen weg" if main.von_oben() else "[Schleudern] halten, loslassen: werfen   [E] Laufen lassen" if main.mobile else "Linksklick halten: herumschleudern, loslassen: werfen   [E] Laufen lassen"
+			var i := affe_von(main.local_player.peer_id)
+			if i >= 0 and griffe[i].ph == "schwung":
+				return "[Werfen] nochmal drücken: werfen!" if main.von_oben() else "Loslassen: werfen!"
+			return "[Werfen] schleudert ihn: bis 100 m weit" if main.von_oben() else "[Schleudern] lange halten: bis 100 m weit   [E] Laufen lassen" if main.mobile else "Linksklick lange halten: bis 100 m weit   [E] Laufen lassen"
 		"job":
 			return "[E] Am Schwanz ziehen?"
 	if main.monkeys[t[2]].hold:
@@ -940,8 +964,11 @@ func use(t: Array) -> void:
 	match str(t[1]):
 		"halten":
 			if main.von_oben():
-				req_schwung.rpc_id(1)
-				get_tree().create_timer(1.0).timeout.connect(func(): req_werfen.rpc_id(1, main.local_player.yaw))
+				var i := affe_von(main.local_player.peer_id)
+				if i >= 0 and griffe[i].ph == "schwung":
+					req_werfen.rpc_id(1, main.local_player.yaw)
+				else:
+					req_schwung.rpc_id(1)
 			else:
 				req_los.rpc_id(1)
 		"job":
@@ -950,6 +977,42 @@ func use(t: Array) -> void:
 		"affe":
 			e_affe = t[2]
 			e_ms = Time.get_ticks_msec()
+
+
+# ---------------------------------------------------------------- Wie weit fliegt er? (Balken unter dem Fadenkreuz)
+
+func _kraft_tick() -> void:
+	var lp = main.local_player
+	var i := affe_von(lp.peer_id) if lp != null and not griffe.is_empty() else -1
+	var an: bool = i >= 0 and griffe[i].ph == "schwung" and main.stats_panel.visible
+	if kraft == null:
+		if not an:
+			return
+		kraft = Control.new()
+		kraft.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		kraft.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		kraft.draw.connect(_kraft_malen)
+		main.ui_root.add_child(kraft)
+	kraft.visible = an
+	if an:
+		kraft.queue_redraw()
+
+
+func _kraft_malen() -> void:
+	var i := affe_von(main.local_player.peer_id)
+	if i < 0:
+		return
+	var weit := wurfweite(griffe[i].t)
+	var u := weit / WEIT_MAX
+	var feld := Rect2(-150, 62, 300, 26)
+	kraft.draw_rect(feld.grow(5), Color(0.2, 0.11, 0.05, 0.92))
+	kraft.draw_rect(feld, Color(0.36, 0.23, 0.12))
+	kraft.draw_rect(Rect2(feld.position, Vector2(feld.size.x * u, feld.size.y)), Color(0.45, 0.78, 0.3).lerp(Color(1, 0.75, 0.15), smoothstep(0.1, 0.6, u)).lerp(Color(1, 0.36, 0.14), smoothstep(0.7, 1.0, u)))
+	for k in [25, 50, 75]:
+		kraft.draw_line(feld.position + Vector2(k * 3.0, 0), feld.position + Vector2(k * 3.0, feld.size.y), Color(0.2, 0.11, 0.05, 0.6), 2.0)
+	var text := "%d m" % int(round(weit))
+	kraft.draw_string_outline(main.font_bold, Vector2(-150, 83), text, HORIZONTAL_ALIGNMENT_CENTER, 300, 22, 8, Color(0.16, 0.08, 0.03))
+	kraft.draw_string(main.font_bold, Vector2(-150, 83), text, HORIZONTAL_ALIGNMENT_CENTER, 300, 22, Color(1, 0.97, 0.88))
 
 
 # ---------------------------------------------------------------- Auge am Bildrand
@@ -1070,6 +1133,15 @@ func posen() -> void:
 			var x: Array = await los.call(e, 4.2)
 			var g: Dictionary = ph.call(0, "schwung", x[0].peer_id, x[0].position + Vector3(0, 0, 1), 1.4)
 			g.winkel = 1.5 if e else 0.25])
+	ma.shot_posen.append(["a_schwung_voll", func():
+		var x: Array = await los.call(true, 4.2)
+		ph.call(0, "schwung", 1, x[0].position + Vector3(0, 0, 1), 5.2).winkel = 1.5])
+	ma.shot_posen.append(["a_weitwurf", func():
+		await los.call(true, 0.0)
+		lp.pitch = 0.45
+		flug_fx(0, 1, lp.position + Vector3(0, -0.3, 95), 4.6, 1.0, false)
+		griffe[0].von = lp.position + Vector3(0, 1, 1)
+		griffe[0].t = 0.5])
 	ma.shot_posen.append(["a_flug", func():
 		var x: Array = await los.call(false, 3.4)
 		flug_fx(0, 2, x[0].position + Vector3(-6, -0.3, 3), 1.0, 0.7, false)
@@ -1193,6 +1265,36 @@ func selbsttest() -> Array:
 			break
 	if not griffe.is_empty() or m.state != "flee" or m.node.collision_layer != 2:
 		f.append("affe rennt nicht weg %s %s" % [m.state, griffe.keys()])
+	if wurfweite(SCHWUNG_VOLL) != WEIT.y or wurfweite(SCHWUNG_WEIT) != WEIT_MAX:
+		f.append("affe wurfweite")
+	m.state = "wander"  # lange geladen: weit über die Bäume, danach läuft er selbst heim
+	m.hold = false
+	m.pos = pos + Vector3(0, 0, 1.5)
+	req_griff(i)
+	griffe[i].t = 1.0
+	req_schwung()
+	griffe[i].t = SCHWUNG_WEIT
+	o.hold = false
+	var weg: Vector3 = main._flat(main._at_q(0.7, main._zone_band(m.zone).y + 40.0)) - pos
+	req_werfen(atan2(-weg.x, -weg.z))
+	var flog: float = main._flat(griffe[i].nach).distance_to(pos)
+	if griffe[i].ph != "flug" or flog < 85.0 or flog > 104.0:
+		f.append("affe weitwurf %.1f" % flog)
+	_bewegen(i, griffe[i], griffe[i].dauer * 0.5)
+	if m.pos.y < 20.0:
+		f.append("affe weitwurf zu flach %.1f" % m.pos.y)
+	m.pos = griffe[i].nach
+	ende_fx(i)
+	m.state = "wander"
+	m.heim = HEIM_S
+	main._monkey_step(i, 0.05)
+	if main._flat(m.pos).distance_to(pos) < flog - 3.0:
+		f.append("affe springt nach dem weitwurf zurück")
+	for k in 600:
+		main._monkey_step(i, 0.05)
+	bb = main._zone_band(m.zone)
+	if main._dist_c(m.pos) < bb.x - 0.1 or main._dist_c(m.pos) > bb.y + 0.1:
+		f.append("affe findet nicht heim")
 	griffe.clear()
 	for x in 2:
 		_aufraeumen([m, o][x])

@@ -333,6 +333,7 @@ func _weiter_lesen() -> void:
 
 ## Vor create_server: danach gehört der Anschluss ENet
 func vorbereiten(port: int) -> void:
+	schluss()   # Nachsehen im Menü ist vorbei
 	var udp := PacketPeerUDP.new()
 	if udp.bind(port, "0.0.0.0") != OK:
 		return

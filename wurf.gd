@@ -71,7 +71,8 @@ func req_stamm(weg: Vector3) -> void:
 
 
 ## Landeplatz: so weit wie gewünscht, aber nicht durch Wände, nicht in Bäume oder Sachen und nicht in gesperrte Zonen
-func _ziel(p: Node3D, weg: Vector3) -> Vector3:
+## drueber = hoher Bogen über Bäume und Dächer: nur der Landeplatz muss frei sein
+func _ziel(p: Node3D, weg: Vector3, drueber := false) -> Vector3:
 	var len := weg.length()
 	if len < 0.1:
 		return Vector3.INF
@@ -80,7 +81,7 @@ func _ziel(p: Node3D, weg: Vector3) -> Vector3:
 	var raum: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
 	var strahl := PhysicsRayQueryParameters3D.create(von + Vector3(0, 1.3, 0), von + Vector3(0, 1.3, 0) + weg, 1 | 2, [p.get_rid()])
 	var hit := raum.intersect_ray(strahl)
-	if not hit.is_empty():
+	if not hit.is_empty() and not drueber:
 		len = main._flat(hit.position).distance_to(main._flat(von)) - 0.5
 	var kugel := SphereShape3D.new()
 	kugel.radius = 0.35
@@ -91,7 +92,7 @@ func _ziel(p: Node3D, weg: Vector3) -> Vector3:
 	while len >= 0.8:
 		var q: Vector3 = main._flat(von) + dir * len
 		frage.transform.origin = q + Vector3(0, 0.7, 0)
-		if main.zone_at(q) <= maxi(main.unlocked_zone, main.zone_at(von)) and not main._tree_near(q, 0.35) and raum.intersect_shape(frage, 1).is_empty():
+		if (drueber or main.zone_at(q) <= maxi(main.unlocked_zone, main.zone_at(von))) and not main._tree_near(q, 0.35) and raum.intersect_shape(frage, 1).is_empty():
 			return q
 		len -= 0.5
 	return Vector3.INF

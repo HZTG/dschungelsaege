@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 153  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 156  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -443,13 +443,16 @@ var funktionen: Node  # Update 125: funktionen.gd (Museum, Taverne & Dorf, Gärt
 var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewerb.gd) und .park (skulpturen.gd)
 var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
+var netze: Node        # netze.gd (feste Camp-Teile zusammen zeichnen: viel weniger Zeichen-Aufrufe)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
 var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
 var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
+var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?)
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
+var sammler: Node         # sammler.gd (Helfer holen das Holz vom Boden)
 var trupp: Node           # trupp.gd
 var faehig: Node          # Update 149: faehig.gd (Fähigkeiten mit Stufen, Wirkung der neuen Upgrades)
 var baustellen: Node      # baustellen.gd
@@ -690,7 +693,7 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(func(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
-	multiplayer.server_disconnected.connect(func(): _show_menu(Engine.get_meta("kick_msg", "Dein Freund hat das Spiel beendet.")))
+	multiplayer.server_disconnected.connect(func(): _show_menu("Dein Freund hat das Spiel beendet." if Time.get_ticks_msec() - beigetreten > 20000 else "Du bist gleich wieder rausgeflogen. Wahrscheinlich habt ihr verschiedene Versionen. Startet beide das Spiel neu, dann passt es."))
 	get_tree().auto_accept_quit = false
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
@@ -1450,6 +1453,10 @@ func _build_world() -> void:
 	trupp.name = "Trupp"
 	trupp.main = self
 	add_child(trupp)
+	sammler = preload("res://sammler.gd").new()  # Update 156
+	sammler.name = "Sammler"
+	sammler.main = self
+	add_child(sammler)
 	faehig = preload("res://faehig.gd").new()
 	faehig.name = "Faehig"
 	faehig.main = self
@@ -1488,6 +1495,9 @@ func _build_world() -> void:
 	hallen = preload("res://hallen.gd").new()  # Update 147: Werkstatt, Holzlager, Markthalle
 	hallen.main = self
 	add_child(hallen)
+	raten = preload("res://raten.gd").new()
+	raten.main = self
+	add_child(raten)
 	kreise = preload("res://kreise.gd").new()  # Update 147: Abgabe-Kreise am Boden
 	kreise.main = self
 	add_child(kreise)
@@ -1584,6 +1594,10 @@ func _build_world() -> void:
 	viertel.name = "Viertel"
 	viertel.main = self
 	add_child(viertel)
+	netze = preload("res://netze.gd").new()
+	netze.name = "Netze"
+	netze.main = self
+	add_child(netze)
 	campschmuck = preload("res://campschmuck.gd").new()
 	campschmuck.name = "Campschmuck"
 	campschmuck.main = self
@@ -6300,9 +6314,17 @@ func _lan_tick(delta: float) -> void:
 	einladen.pruefen()
 
 
+var oeffnet := false
+
+
 func _host(load_save: bool) -> void:
-	if einladen.netz:
+	if einladen.netz:  # dauert bis zu 3 Sekunden, ein zweiter Klick darf keine zweite Welt öffnen
+		if oeffnet:
+			return
+		oeffnet = true
+		menu_status.text = "Ich öffne deine Welt für deine Freunde ..."
 		await einladen.netz.vorbereiten(PORT)
+		oeffnet = false
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(PORT, 24)
 	if err != OK:
@@ -6350,7 +6372,7 @@ func _upnp_done(ip: String, u: UPNP) -> void:
 	internet_ip = ip if einladen.oeffentlich(ip) else ""
 	upnp_status = "internet" if internet_ip != "" else "wlan"
 	if in_game and einladen.mein_code() != "":
-		if internet_ip != "":
+		if internet_ip != "" or einladen.netz:
 			notify_local("Freunde können zu dir kommen. Dein Code: " + einladen.mein_code())
 		else:
 			notify_local("Freunde im selben WLAN oder in deinem Radmin-Netz können zu dir kommen. Dein Code: " + einladen.mein_code())
@@ -6372,12 +6394,11 @@ func _join_timeout(token: int) -> void:
 	_show_menu("Ich konnte deinen Freund nicht erreichen. Prüft das: Läuft seine Welt gerade? Stimmt der Code? Hat er bei der Frage der Windows-Firewall auf Zulassen geklickt?")
 
 
+var beigetreten := 0
+
+
 func _on_connected() -> void:
-	if einladen.netz and einladen.netz.log_an:  # Koop-Prüfung: Zahlen nach 15 Sekunden Spiel
-		get_tree().create_timer(15.0).timeout.connect(func():
-			var p: ENetPacketPeer = multiplayer.multiplayer_peer.get_peer(1)
-			print("KOOP OK als %d, Spieler %d, Ping %d ms, Verlust %.3f" % [multiplayer.get_unique_id(), players_node.get_child_count(), p.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME), p.get_statistic(ENetPacketPeer.PEER_PACKET_LOSS) / 65536.0])
-			get_tree().quit())
+	beigetreten = Time.get_ticks_msec()
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
 	_start_game()
 	_spawn_player(1)
@@ -6518,9 +6539,16 @@ func req_hello(v: int, pname: String) -> void:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if v != VERSION:
-		kicked.rpc_id(id, "Du hast Version %d, der Host Version %d. Startet beide das Spiel neu, dann updatet es sich." % [v, VERSION])
-		get_tree().create_timer(0.5).timeout.connect(func():
-			if multiplayer.multiplayer_peer:
+		var wer := pname.strip_edges().left(20)
+		if v < VERSION:
+			kicked.rpc_id(id, "Du hast noch Version %d, dein Freund hat schon Version %d. Mach das Spiel ganz zu und starte es neu, dann lädt es das Update." % [v, VERSION])
+			notify_local("%s kann nicht rein: noch Version %d, du hast Version %d. Das Spiel dort neu starten!" % [wer, v, VERSION])
+		else:
+			kicked.rpc_id(id, "Dein Freund hat noch Version %d, du hast schon Version %d. Das Spiel dort muss neu gestartet werden, dann passt es." % [VERSION, v])
+			notify_local("%s kann nicht rein: schon Version %d, du hast noch Version %d. Starte dein Spiel neu!" % [wer, v, VERSION])
+		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
+		get_tree().create_timer(15.0).timeout.connect(func():
+			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
 				multiplayer.multiplayer_peer.disconnect_peer(id))
 		return
 	_restore_inv(id, pname.left(20))
@@ -6528,7 +6556,7 @@ func req_hello(v: int, pname: String) -> void:
 
 @rpc("authority", "reliable")
 func kicked(msg: String) -> void:
-	Engine.set_meta("kick_msg", msg)
+	_show_menu.call_deferred(msg)
 
 
 func _send_team(to: int, msg: String) -> void:
@@ -7671,14 +7699,20 @@ func _monkey_step(i: int, dt: float) -> void:
 					_server_spawn_drop(m.pos, "holz", m.stolen, m.get("stolen_zone", 0))
 				m.state = "wander"
 				m.cd = 8.0 if kg_gunst() > 0 else 5.0  # ohne Tribut klauen sie oefter
+	var bb := _zone_band(m.zone)
+	var mq := _dist_c(m.pos)
+	m.heim = maxf(0.0, m.get("heim", 0.0) - dt)
+	var heimweg: bool = m.heim > 0.0 and (mq < bb.x or mq > bb.y)  # weit geworfen (schleichen.gd): läuft zurück
+	if heimweg:
+		speed = 11.0
+		m.target = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x + 2.0, bb.y - 2.0)) + Vector3(0, m.pos.y, 0)
 	var to: Vector3 = m.target - m.pos
 	if to.length() > 0.05:
 		var alt: Vector3 = m.pos
 		m.pos = lplan.affe(m, speed * dt, dt)
 		to = m.pos - alt  # schaut dahin, wo er wirklich läuft
-	var bb := _zone_band(m.zone)
-	var mq := _dist_c(m.pos)
-	if mq < bb.x or mq > bb.y:
+	mq = _dist_c(m.pos)
+	if not heimweg and (mq < bb.x or mq > bb.y):
 		m.pos = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x, bb.y)) + Vector3(0, m.pos.y, 0)
 	m.node.position = m.pos
 	m.held.visible = m.hold
@@ -10670,10 +10704,15 @@ func _selftest() -> void:
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
 		fails.append_array(hallen.selbsttest())
+		var f153: Array = await netze.selbsttest()
+		if not f153.is_empty():
+			fails.append("netze " + str(f153))
 		fails.append_array(kreise.selbsttest())
+		fails.append_array(raten.selbsttest())
 		fails.append_array(baustellen.selbsttest())
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(trupp.selbsttest())
+		fails.append_array(sammler.selbsttest())
 		if mobile:
 			fails.append_array(await touch.selbsttest())
 		fails.append_array(await faehig.selbsttest())  # Update 149: Fähigkeiten mit Stufen, neue Upgrades
@@ -14411,7 +14450,7 @@ func show_banner(title: String, sub: String) -> void:
 		for c in toast_box.get_children():
 			c.set_meta("t", mini(int(c.get_meta("t")), Time.get_ticks_msec() - 4200))
 	var tw := create_tween()
-	tw.tween_property(pc, "position:y", 84.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(pc, "position:y", 84.0 + (tutor.platz_alt if tutor else 0.0), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(2.8)
 	tw.tween_property(pc, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(pc.queue_free)
@@ -15873,6 +15912,8 @@ func _workers_tick(delta: float) -> void:
 		if int(w.state) == 8:  # wird getragen
 			if not hmarkt.traeger.has(k):
 				w.state = 0
+			continue
+		if sammler.tick(k, w, hw, delta):  # Update 156: holt Holz, das bei einem Spieler am Boden liegt
 			continue
 		if berufe.tick(k, w, hw, delta):  # Update 120: Beruf-Arbeitsort oder Erkundung
 			continue
@@ -19078,7 +19119,8 @@ func _hw_label(i: int, kind: int) -> String:
 	var hw: Array = prog.get("hw", [])
 	if i >= hw.size():
 		return "%s\n%s" % [helfer_name(i * 5 + kind), HELPERS[kind].name]
-	return "%s\nLevel %d · %s\n%s" % [hw[i].n, hw_lvl(hw[i]), HW_TRAITS.get(str(hw[i].get("tr", "")), {"name": "?"}).name, hw_job_text(hw[i])]  # Laune steht im Gesicht
+	var tut: String = {6: "Sammelt dein Holz ein", 7: "Bringt Holz weg", 9: "Hackt am markierten Baum"}.get(int(worker_vis[i].get("state", 0)) if i < worker_vis.size() else 0, "")
+	return "%s\nLevel %d · %s\n%s" % [hw[i].n, hw_lvl(hw[i]), HW_TRAITS.get(str(hw[i].get("tr", "")), {"name": "?"}).name, tut if tut != "" else hw_job_text(hw[i])]  # Laune steht im Gesicht
 
 
 ## Kurzer Text für die Arbeit eines Helfers (Schild, Crew-Fenster)

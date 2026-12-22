@@ -6,6 +6,7 @@ signal freunde_neu                         # Liste unten hat sich geändert
 
 const DATEI := "user://freunde.cfg"
 const MERKEN := 8
+const VERMITTLUNG := preload("res://vermittlung.gd")
 
 var main: Node
 var gemerkt: Array = []    # [{name, code}], zuletzt gespielt zuerst
@@ -18,25 +19,42 @@ var suche := 0
 
 
 func _ready() -> void:
-	if "--netz" in OS.get_cmdline_user_args():
-		netz = preload("res://vermittlung.gd").new()
-		add_child(netz)
-		netz.host_gefunden.connect(_host_meldet)
 	var cf := ConfigFile.new()
 	cf.load(DATEI)
 	code = str(cf.get_value("freunde", "mein", ""))
-	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--code="):
-			code = a.trim_prefix("--code=")
-	if netz and not _netz_code(code):
-		code = netz.neuer_code()
-		_sichern.call_deferred()
 	var a = cf.get_value("freunde", "liste", [])
 	if typeof(a) != TYPE_ARRAY:
 		return
 	for f in a:
 		if typeof(f) == TYPE_DICTIONARY and _gueltig(str(f.get("code", ""))):
 			gemerkt.append({"name": str(f.get("name", "?")).left(20), "code": sauber(str(f.code))})
+	if bool(cf.get_value("freunde", "internet", false)):
+		internet(true)
+
+
+## Schalter im Freunde-Fenster. Aus (so ist es am Anfang): das Spiel fragt keinen fremden Server.
+func internet(an: bool) -> void:
+	if an == (netz != null):
+		return
+	abbrechen()
+	online.clear()
+	if an:
+		netz = VERMITTLUNG.new()
+		add_child(netz)
+		netz.host_gefunden.connect(_host_meldet)
+		if not _netz_code(code):
+			code = VERMITTLUNG.neuer_code()
+	else:
+		netz.queue_free()
+		netz = null
+	_sichern()
+
+
+## Freunde-Fenster offen: wer von den gemerkten Freunden spielt gerade?
+func nachsehen() -> void:
+	var c := gemerkt.map(func(f): return str(f.code).replace("-", "")).filter(_netz_code)
+	if netz and not c.is_empty():
+		netz.beobachten(c)
 
 
 ## Leer, bis die eigene Welt läuft und der Router geantwortet hat. Der erste passende gilt für alle:
@@ -83,7 +101,8 @@ func freunde() -> Array:
 		out.append({"code": ip, "name": g[0], "an": true, "spieler": g[1], "version": g[3]})
 	for f in gemerkt:
 		if not da.has(f.name):
-			out.append({"code": f.code, "name": f.name, "an": false, "spieler": 0, "version": 0})
+			var o: Dictionary = online.get(str(f.code).replace("-", ""), {})
+			out.append({"code": f.code, "name": f.name, "an": not o.is_empty(), "spieler": int(o.get("s", 0)), "version": int(o.get("v", 0))})
 	return out
 
 
@@ -107,6 +126,7 @@ func _sichern() -> void:
 	var cf := ConfigFile.new()
 	cf.set_value("freunde", "mein", code)
 	cf.set_value("freunde", "liste", gemerkt)
+	cf.set_value("freunde", "internet", netz != null)
 	cf.save(DATEI)
 
 
@@ -151,9 +171,6 @@ func _netz_beitreten(c: String) -> void:
 	if ich != suche:
 		return
 	if not online.has(c):
-		if netz.log_an and Time.get_ticks_msec() < 300000:   # Koop-Prüfung: der andere Rechner startet vielleicht später
-			_netz_beitreten(c)
-			return
 		stand.emit("Dein Freund spielt gerade nicht, oder der Code stimmt nicht.", false)
 		return
 	var d: Dictionary = online[c]
@@ -178,6 +195,9 @@ func pruefen() -> void:
 
 ## code: Freundes-Code oder IP
 func beitreten(code: String) -> void:
+	if netz == null and _netz_code(code):
+		stand.emit("Mit diesem Code geht es über das Internet. Mach unten den Schalter an, dann klappt es.", false)
+		return
 	if netz and _netz_code(code):
 		ziel = sauber(code)
 		for g in main.lan_games:
@@ -220,6 +240,11 @@ func selbsttest() -> Array:
 	for ip in ["93.184.216.34", "26.1.2.3"]:
 		if main.code_to_ip(sauber(main.ip_to_code(ip).to_lower().replace("-", " "))) != ip:
 			f.append("Einladen: Code für %s stimmt nicht" % ip)
+	var brief := VERMITTLUNG.zu("ABC234", {"a": "1.2.3.4:5"})
+	if VERMITTLUNG.auf("ABC234", brief) != {"a": "1.2.3.4:5"} or not VERMITTLUNG.auf("ABC235", brief).is_empty() or not _netz_code(VERMITTLUNG.neuer_code()):
+		f.append("Einladen: Internet-Code passt nicht")
+	if netz:
+		f.append("Einladen: Internet ist ohne Schalter an")
 	if oeffentlich("100.70.1.1") or oeffentlich("192.168.0.2") or not oeffentlich("93.184.216.34"):
 		f.append("Einladen: Internet-Adresse falsch erkannt")
 	return f

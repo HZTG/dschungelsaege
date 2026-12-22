@@ -13,7 +13,6 @@ const LAUF := 8.0
 const HERAN := 28.0       # wer weit weg ist, kommt aus dieser Entfernung angelaufen
 const TAKT := 1.2         # gemeinsamer Hieb alle 1,2 s
 const ANTEIL := 0.1       # ein Helfer macht so viel vom Hieb des Spielers
-const BESCHAEFTIGT := [3, 7, 8]  # trägt gerade Holz oder wird getragen
 const NICHT := ["nebel", "nebelriese"]  # ins Nebeltal kommen keine Helfer
 
 
@@ -57,15 +56,28 @@ func req_markieren(wild: bool, id: int) -> void:
 	for k in main.prog.get("hw", []).size():
 		frei += int(k < main.workers.size() and _kann(k, main.workers[k], main.prog.hw[k]))
 	if frei == 0:
-		main._tell(wer, "Stell am Lagerfeuer Helfer ein, dann kommen sie zu markierten Bäumen." if main.prog.get("hw", []).is_empty() else "Deine Helfer sind müde oder unterwegs. Versuch es gleich noch mal.")
+		main._tell(wer, "Stell am Lagerfeuer Helfer ein, dann kommen sie zu markierten Bäumen." if main.prog.get("hw", []).is_empty() else "Deine Helfer sind auf Erkundung. Sie kommen, sobald sie zurück sind.")
 		return
 	marken[wer] = m
-	band.rpc(wer, z[0], z[1], true)
+	band.rpc(wer, wild, id, true)
 	main._tell(wer, "1 Helfer kommt und hackt mit!" if frei == 1 else "%d Helfer kommen und hacken mit!" % frei)
 
 
+## Update 156: wer gerufen wird, kommt. Auch müde Helfer (die hacken langsamer) und solche, die gerade Holz tragen.
+## Nur wer auf Erkundung ist oder selbst getragen wird, kann nicht.
 func _kann(k: int, w: Dictionary, hw: Dictionary) -> bool:
-	return not int(w.state) in BESCHAEFTIGT and not main.hmarkt.traeger.has(k) and not hw.get("tired", false) and float(hw.mood) >= 15.0 and not hw.has("exp")
+	return int(w.state) != 8 and not main.hmarkt.traeger.has(k) and not hw.has("exp")
+
+
+## Was er gerade trägt, wird noch bezahlt, dann rennt er los
+func _ladung_weg(k: int, w: Dictionary, hw: Dictionary) -> void:
+	if w.has("samm"):
+		main.sammler._abliefern(k, w, hw)
+	elif int(w.state) == 7 and w.has("val"):
+		var ziel: Vector3 = w.get("goal", w.pos)
+		var geld: float = main.holzhof.ankunft(1, 1, float(w.val) * main.mill_mult() * main.money_mult(), "helfer", ziel)
+		main.money += geld
+		main.post_fx.rpc(ziel, geld)
 
 
 ## Host, aus main._workers_tick. true = der Helfer ist hier beschäftigt
@@ -80,6 +92,7 @@ func tick(k: int, w: Dictionary, hw: Dictionary, delta: float) -> bool:
 	var platz := ort + Vector3(cos(k * TAU / main.WORKER_MAX + 0.4), 0, sin(k * TAU / main.WORKER_MAX + 0.4)) * (float(z[1]) + 1.0)
 	if not w.has("trupp"):
 		w.trupp = true
+		_ladung_weg(k, w, hw)
 		w.erase("tz")
 	var heim: Vector3 = main._flat(main.FIRE_POS) - ort
 	if main._flat(w.pos).distance_to(ort) > HERAN + 8.0:
@@ -103,7 +116,10 @@ func _heim(w: Dictionary) -> bool:
 
 
 func _process(delta: float) -> void:
-	if main == null or not main.in_game or marken.is_empty() or not multiplayer.is_server():
+	if main == null or not main.in_game:
+		return
+	_baender_folgen()
+	if marken.is_empty() or not multiplayer.is_server():
 		return
 	for wer in marken.keys():
 		var m: Dictionary = marken[wer]
@@ -126,30 +142,41 @@ func _process(delta: float) -> void:
 
 func _fertig(wer: int) -> void:
 	marken.erase(wer)
-	band.rpc(wer, Vector3.ZERO, 0.0, false)
+	band.rpc(wer, false, -1, false)
 
 
 ## Host: wer später dazukommt, sieht die Bänder an den markierten Bäumen auch
 func an_neuen(id: int) -> void:
 	for wer in marken:
-		var z := _ziel(marken[wer])
-		if not z.is_empty():
-			band.rpc_id(id, wer, z[0], z[1], true)
+		band.rpc_id(id, wer, marken[wer].wild, int(marken[wer].id), true)
+
+
+@rpc("authority", "call_local", "reliable")
+func band(wer: int, wild: bool, id: int, an: bool) -> void:
+	if baender.has(wer) and is_instance_valid(baender[wer].node):
+		baender[wer].node.queue_free()
+	baender.erase(wer)
+	if an:
+		baender[wer] = {"wild": wild, "id": id, "node": null}
+
+
+## Jeder schaut selbst nach seinem Baum: das Band geht mit, wenn der Baum sich bewegt, und ist weg, sobald er weg ist
+func _baender_folgen() -> void:
+	for wer in baender:
+		var b: Dictionary = baender[wer]
+		var z := _ziel(b)
+		if not z.is_empty() and b.node == null:
+			b.node = _band_bauen(float(z[1]))
+		if b.node:
+			b.node.visible = not z.is_empty()
+			if not z.is_empty():
+				b.node.global_position = z[0] + Vector3(0, 1.75, 0)
 
 
 ## Rot-weißes Band um den Stamm mit flatternden Enden
-@rpc("authority", "call_local", "reliable")
-func band(wer: int, ort: Vector3, r: float, an: bool) -> void:
-	if headless:
-		return
-	if baender.has(wer) and is_instance_valid(baender[wer]):
-		baender[wer].queue_free()
-	baender.erase(wer)
-	if not an:
-		return
+func _band_bauen(r: float) -> Node3D:
 	var n := Node3D.new()
 	main.add_child(n)
-	n.global_position = ort + Vector3(0, 1.75, 0)
 	for i in 12:
 		var a := i * TAU / 12.0
 		_stueck(n, Vector3(TAU * (r + 0.1) / 12.0 * 1.06, 0.2, 0.04), Vector3(sin(a), 0, cos(a)) * (r + 0.1), Vector3(0, a, 0), i)
@@ -164,7 +191,7 @@ func band(wer: int, ort: Vector3, r: float, an: bool) -> void:
 		tw.tween_property(ende, "rotation:x", 0.0, 0.5).set_trans(Tween.TRANS_SINE)
 	n.scale = Vector3(1.6, 1.6, 1.6)
 	n.create_tween().tween_property(n, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	baender[wer] = n
+	return n
 
 
 func _stueck(p: Node3D, gr: Vector3, pos: Vector3, rot: Vector3, i: int) -> void:
@@ -192,11 +219,20 @@ func selbsttest() -> Array:
 	lp.global_position = main.tree_pos(idx) + Vector3(3, 0.2, 0)
 	main.prog.hw = [{"n": "Testtrude", "k": 0, "xp": 0.0, "mood": 100.0}]
 	main.workers = [{"kind": 0, "pos": main._flat(main.FIRE_POS), "yaw": 0.0, "state": 4, "tree": -1, "t": 0.0, "sector": 0.0, "drop": -1}]
+	for st in [4, 7]:  # ein müder und einer mit voller Karre müssen auch kommen
+		main.prog.hw.append({"n": "Test%d" % st, "k": 0, "xp": 0.0, "mood": 5.0, "tired": true})
+		main.workers.append({"kind": 0, "pos": main._flat(main.FIRE_POS), "yaw": 0.0, "state": st, "tree": -1, "t": 0.0, "sector": 0.0, "drop": -1})
+	var geld: float = main.money
 	var w: Dictionary = main.workers[0]
 	req_markieren(false, idx)
 	if marken.is_empty():
 		f.append("trupp: Markieren geht nicht")
 	else:
+		for i in 80:
+			for k in 3:
+				tick(k, main.workers[k], main.prog.hw[k], 0.1)
+		if main.workers.any(func(x): return int(x.state) != 9):
+			f.append("trupp: nicht alle Helfer hacken %s" % str(main.workers.map(func(x): return int(x.state))))
 		main.t_hp[idx] = 0.001
 		for i in 200:
 			tick(0, w, main.prog.hw[0], 0.1)
@@ -206,8 +242,18 @@ func selbsttest() -> Array:
 		tick(0, w, main.prog.hw[0], 0.1)
 		if w.has("trupp"):
 			f.append("trupp: Helfer geht nicht zurück")
+	main.t_state[idx] = 0  # Band am Baum, der ohne Bescheid verschwindet
+	band(99, false, idx, true)
+	_baender_folgen()
+	var da: bool = baender[99].node != null and baender[99].node.visible
+	main.t_state[idx] = 1
+	_baender_folgen()
+	if not da or baender[99].node.visible:
+		f.append("trupp: Band bleibt ohne Baum hängen")
+	band(99, false, -1, false)
 	marken.clear()
 	lp.global_position = war[0]
 	main.prog.hw = war[1]
 	main.workers = war[2]
+	main.money = geld
 	return f
