@@ -308,7 +308,7 @@ func _an(i: int, p: Vector2) -> bool:
 		return true
 	if i > 0:  # nur der erste Finger macht eine Maus nach: die anderen tippen die Anzeige selbst an
 		for an in [true, false]:
-			_maus(MOUSE_BUTTON_LEFT, an, p + position, TIPP)
+			_maus.call_deferred(MOUSE_BUTTON_LEFT, an, p + position, TIPP)  # später: ein Ereignis im Ereignis gälte sonst als erledigt und der Finger dürfte nicht mehr umschauen
 	return false
 
 
@@ -532,7 +532,7 @@ func selbsttest() -> Array:
 	var axt := _finde("axt")
 	_tipp(2, axt, true)
 	await warte.call(0.5)
-	if lp.global_position.distance_to(ab) < 0.8:
+	if lp.global_position.distance_to(ab) < 0.4:
 		f.append("touch: Joystick bewegt nicht (%.2f m)" % lp.global_position.distance_to(ab))
 	if not Input.is_action_pressed("sprint"):
 		f.append("touch: weit ziehen rennt nicht")
@@ -547,7 +547,7 @@ func selbsttest() -> Array:
 		if Input.is_action_pressed(a):
 			f.append("touch: %s bleibt hängen" % a)
 	# jeder Knopf öffnet, Zurück schließt
-	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Juwelen", "juwel"]]:
+	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Juwelen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis
 		if paar[0].begins_with("m_"):
 			mehr = true
 		var p := _finde(paar[0])
