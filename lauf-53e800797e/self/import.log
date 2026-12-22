@@ -682,7 +682,7 @@ _update_scan_actions: begin: Scanning actions... steps: 515
 	_update_scan_actions: step 513: tab_on.png
 	_update_scan_actions: step 514: icon.png
 _update_scan_actions: end
-reimport: begin: (Re)Importing Assets steps: 19
+reimport: begin: (Re)Importing Assets steps: 26
 	reimport: step 0: Preparing files to reimport...
 	reimport: step 1: Preparing files to reimport...
 	reimport: step 2: Preparing files to reimport...
@@ -702,6 +702,13 @@ reimport: begin: (Re)Importing Assets steps: 19
 	reimport: step 16: Preparing files to reimport...
 	reimport: step 17: Preparing files to reimport...
 	reimport: step 18: Preparing files to reimport...
+	reimport: step 19: Preparing files to reimport...
+	reimport: step 20: Preparing files to reimport...
+	reimport: step 21: Preparing files to reimport...
+	reimport: step 22: Preparing files to reimport...
+	reimport: step 23: Preparing files to reimport...
+	reimport: step 24: Preparing files to reimport...
+	reimport: step 25: Preparing files to reimport...
 	reimport: step 0: Executing pre-reimport operations...
 preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
 	preload_reimporting_scene: step 0: Analyzing scene [empty]
@@ -709,20 +716,26 @@ preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
 preload_reimporting_scene: end
 	reimport: step 0: zwerge.png
 	reimport: step 1: skelettzwerg.png
-	reimport: step 3: item_relikt.png
-	reimport: step 4: item_kupfer.png
-	reimport: step 5: item_kristall.png
-	reimport: step 6: item_gluterz.png
-	reimport: step 7: item_eisen.png
-	reimport: step 8: item_bernstein.png
-	reimport: step 9: helm.png
-	reimport: step 10: fab_trichter.png
-	reimport: step 11: fab_m4.png
-	reimport: step 12: fab_m3.png
-	reimport: step 13: fab_m2.png
-	reimport: step 14: fab_m1.png
-	reimport: step 15: fab_m0.png
-	reimport: step 16: fabrik.glb
+	reimport: step 3: mine.png
+	reimport: step 4: item_sporen.png
+	reimport: step 5: item_relikt.png
+	reimport: step 6: item_kupfer.png
+	reimport: step 7: item_kristall.png
+	reimport: step 8: item_gluterz.png
+	reimport: step 9: item_fossil.png
+	reimport: step 10: item_eiskristall.png
+	reimport: step 11: item_eisen.png
+	reimport: step 12: item_bernstein.png
+	reimport: step 13: insel.png
+	reimport: step 14: helm.png
+	reimport: step 15: floss.png
+	reimport: step 16: fab_trichter.png
+	reimport: step 17: fab_m4.png
+	reimport: step 18: fab_m3.png
+	reimport: step 19: fab_m2.png
+	reimport: step 20: fab_m1.png
+	reimport: step 21: fab_m0.png
+	reimport: step 22: fabrik.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -730,7 +743,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 17: minen.glb
+	reimport: step 23: inseln.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -738,7 +751,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 18: welt149.glb
+	reimport: step 24: minen.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -746,7 +759,15 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 19: Finalizing Asset Import...
+	reimport: step 25: welt149.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 26: Finalizing Asset Import...
 reimport: end
 update_script_paths_documentation: begin: Updating scripts documentation steps: 155
 	update_script_paths_documentation: step 0: abschied.gd
@@ -905,7 +926,7 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 153: zonentexte.gd
 	update_script_paths_documentation: step 154: zunft.gd
 update_script_paths_documentation: end
-reimport: begin: (Re)Importing Assets steps: 19
+reimport: begin: (Re)Importing Assets steps: 26
 	reimport: step 0: Executing post-reimport operations...
 reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
