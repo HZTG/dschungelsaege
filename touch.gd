@@ -332,6 +332,23 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## In der Glücks-Halle ist es für die Kamera hinter der Figur zu eng (Säulen und Schilder davor): drinnen Ich-Sicht, draußen wieder wie vorher
+var halle_ich := false
+func _halle_sicht() -> void:
+	var lp = main.local_player
+	var h = main.halle
+	if h == null or h.hall == null or lp.mob or lp.riding:
+		return
+	var p: Vector3 = h.hall.to_local(lp.global_position)
+	var platz: Array = main.LP.PLAN.Halle
+	var drin: bool = absf(p.x) < float(platz[3]) * 0.5 and absf(p.z) < float(platz[4]) * 0.5
+	if drin == halle_ich:
+		return
+	halle_ich = drin
+	if lp.first_person != drin and not (drin and lp.vorne):
+		lp.toggle_view()
+
+
 func _process(delta: float) -> void:
 	if main == null:
 		return
@@ -347,6 +364,8 @@ func _process(delta: float) -> void:
 	if acc <= 0.0:  # genügt achtmal pro Sekunde
 		acc = 0.12
 		_anzeigen(neu)
+		if neu == "spiel":
+			_halle_sicht()
 		knoepfe = _liste(neu)
 		queue_redraw()
 
