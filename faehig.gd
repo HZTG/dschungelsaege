@@ -815,7 +815,10 @@ func _leiste_bauen() -> void:
 				druecken(k))
 		bar.add_child(pc)
 		var ic := TextureRect.new()
-		ic.texture = main.icon_tex(k)
+		var bild := AtlasTexture.new()  # Rand der Symbole weg, sonst sind sie im kleinen Feld kaum zu erkennen
+		bild.atlas = main.icon_tex(k)
+		bild.region = Rect2(bild.atlas.get_size() * 0.12, bild.atlas.get_size() * 0.76)
+		ic.texture = bild
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -888,6 +891,7 @@ func selbsttest() -> Array:
 	var alt_g: float = main.money
 	var ort := me.position
 	main.prog.upg = {}
+	main.buffs.clear()  # Kraft-Trank aus früheren Prüfungen würde den Schaden verdoppeln
 	# Upgrades: jede Gruppe genau fünf, jedes hat Bild und einen Platz am Baum und am Tisch
 	for g in main.UPG_CATS.size():
 		var st: String = main.stationen.KAT_ST[g]
@@ -1057,10 +1061,14 @@ func posen() -> void:
 		main.open_overlay("schmiede")
 		await get_tree().create_timer(1.0).timeout])
 	var c: Vector3 = main._polar(4, 1.2, 0.4)
-	for w in 60:  # Platz mit Bäumen davor suchen
-		var q: Vector3 = main._polar(3 + w % 3, 0.2 + w * 0.1, 0.4)
-		if not main._tree_near(q, 4.5) and main._trees_near(q, 11.0).size() > main._trees_near(c, 11.0).size():
-			c = q
+	main.shot_posen.append(["k_lichtung", func():  # kleine Lichtung schlagen, sonst verdecken Stämme alles
+		main.open_overlay("")
+		main._pose(main._flat(c) + Vector3(0, 0.3, 0), c + Vector3.FORWARD * 9.0, -0.12)
+		for i in main._trees_near(c, 14.0):
+			if main._flat(c).distance_to(main.tree_pos(i)) - main.tree_r(i) < 7.0:
+				main.t_state[i] = 1
+				main.fell_tree(i, (main.tree_pos(i) - main._flat(c)).normalized())
+		await get_tree().create_timer(8.0).timeout])
 	# alter = so alt ist der Effekt auf dem Bild. main._shot wartet nach der Pose noch 1,2 s; ab dem Auslösen läuft die Zeit langsam.
 	var spaeter := func(alter: float, los: Callable) -> void:
 		get_tree().create_timer(maxf(1.2 - alter, 0.01)).timeout.connect(func():
@@ -1071,7 +1079,7 @@ func posen() -> void:
 		main.open_overlay("")
 		main.prog.upg = voll
 		main.tool_level = 12
-		var nah: Array = main._trees_near(c, 14.0).filter(func(t): return main._flat(c).distance_to(main.tree_pos(t)) > 5.0)
+		var nah: Array = main._trees_near(c, 16.0).filter(_baum_ok)
 		nah.sort_custom(func(a, b): return c.distance_to(main.tree_pos(a)) < c.distance_to(main.tree_pos(b)))
 		main._pose(main._flat(c) + Vector3(0, 0.3, 0), main.tree_pos(nah[0]) if not nah.is_empty() else c + Vector3.FORWARD, -0.12)
 		if dritte:
@@ -1081,13 +1089,18 @@ func posen() -> void:
 		srv_ms.clear()
 		bereit_ms["ab_sog"] = Time.get_ticks_msec() + 23000
 		spaeter.call(alter, func(): req(k, _vorne(lp), "t%d" % nah[0] if not nah.is_empty() else ""))
-	for e in [["stampf0", "ab_stampf", SPRUNG + 0.2, true], ["stampf1", "ab_stampf", SPRUNG + 0.45, true], ["stampf_ich", "ab_stampf", SPRUNG + 0.4, false], ["riese0", "ab_riese", FALLZEIT * 0.75, true], ["riese1", "ab_riese", FALLZEIT + 0.3, true],
+	for e in [["stampf0", "ab_stampf", SPRUNG + 0.2, true], ["stampf1", "ab_stampf", SPRUNG + 0.45, true], ["stampf_ich", "ab_stampf", SPRUNG + 0.4, false], ["riese0", "ab_riese", FALLZEIT * 0.93, true], ["riese1", "ab_riese", FALLZEIT + 0.3, true],
 			["riese_ich", "ab_riese", FALLZEIT + 0.3, false], ["wirbel", "ab_wirbel", 0.12, true], ["abprall", "ab_abprall", 0.22, true], ["wut_ich", "ab_wut", 1.0, false], ["wut", "ab_wut", 1.0, true]]:
 		main.shot_posen.append(["k_" + e[0], wald.bind(e[1], e[2], e[3])])
 	main.shot_posen.append(["k_wut_vorn", func():
 		Engine.time_scale = 1.0
 		lp.ansicht_weiter()
 		await get_tree().create_timer(0.8).timeout])
+	main.shot_posen.append(["k_rinde", func():
+		Engine.time_scale = 1.0
+		lp.ansicht_weiter()
+		await get_tree().create_timer(0.8).timeout
+		spaeter.call(0.45, func(): rinde_fx(1, lp.global_position + _vorne(lp) * 3.0 + Vector3(0, 0.6, 0), 1234.0))])
 	main.shot_posen.append(["k_treue", func():
 		Engine.time_scale = 1.0
 		main._pose(main._flat(main.SPAWN) + Vector3(0, 0.3, 0), main.FIRE_POS, -0.05)
@@ -1095,9 +1108,6 @@ func posen() -> void:
 		await get_tree().create_timer(0.8).timeout
 		treue_fx(lp.global_position)
 		await get_tree().create_timer(0.7).timeout])
-	main.shot_posen.append(["k_rinde", func():
-		var q: Vector3 = lp.global_position + _vorne(lp) * 4.0
-		spaeter.call(0.35, func(): rinde_fx(1, q + Vector3(0, 1, 0), 1234.0))])
 	main.shot_posen.append(["k_setzling", func():
 		var i: int = main._trees_near(c, 14.0)[0]
 		main.open_overlay("")
