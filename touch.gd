@@ -210,18 +210,19 @@ func _sonder() -> Array:
 	return l
 
 
-## Glücks-Halle: jedes Teil des Automaten oder Tisches auch als Knopf, in der Reihenfolge, in der sie vor einem stehen
+## Glücks-Halle: jedes Teil des Automaten oder Tisches auch als Knopf, in der Reihenfolge, in der sie vor einem stehen. Hebel und Mischen stehen rechts
 func _halle(spiel: int, k: int) -> Array:
 	var h = main.halle
 	var i := k if spiel == 0 else 3 + spiel
 	if spiel == 0 and h.spins.has(k):
 		return []
 	var teile: Array = h.teile(spiel, k)
-	teile.sort_custom(func(a, b): return a[1].x > b[1].x)
+	var ort := func(t: Array) -> float: return -99.0 if int(t[0]) == 0 else t[1].x
+	teile.sort_custom(func(a, b): return ort.call(a) > ort.call(b))
 	var was := []
 	for t in teile:
 		var n := int(t[0])
-		if n == 99 or was.any(func(w): return w[0] == "halle%d" % n):
+		if n == 99 or (n == 12 and int(h.hl_local.get("streak", 0)) <= 0) or was.any(func(w): return w[0] == "halle%d" % n):
 			continue
 		var text: String = {0: ["Hebel", "Mischen", "Karte ziehen"][spiel], 1: "Klein", 2: "Mittel", 3: "Groß", 10: "Höher", 11: "Tiefer", 12: "Geld nehmen"}.get(n, ["Links", "Mitte", "Rechts"][was.size() % 3])
 		was.append(["halle%d" % n, text, {"tu": func(): h.use(["halle", spiel, k, n]), "hell": n == h.lvl[i] + 1}])
@@ -632,7 +633,8 @@ func posen() -> void:
 		park.req_start(park.wahl)])
 	sp.append(["hs_amboss", func():
 		m.bauwerk.park._ende(false)
-		hin.call(false)
+		m.sicht_oben(false)
+		lp.position = m.schmiede2.st.global_transform * Vector3(0, 0.3, -3.0)
 		m.schmiede2.phase = ""
 		m.money = 1e12
 		m.tool_level = 3
@@ -838,12 +840,9 @@ func _spiele_test() -> Array:
 			f.append("touch säge: Loslassen geht nicht")
 			m.wz2.stop()
 		lp.global_position = ort
+	m.fish_start()
 	m.fish_state = "wait"
 	m.fish_t = 99.0
-	if m.fish_rod == null:
-		m.fish_start()
-		m.fish_state = "wait"
-		m.fish_t = 99.0
 	m.fish_spot = lp.global_position
 	await _tippe("axt")
 	if m.fish_state != "":

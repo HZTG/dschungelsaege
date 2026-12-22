@@ -492,7 +492,7 @@ func besetzt(f: int, b: int) -> void:
 		ziel_pos = node.position
 		ziel_ry = node.rotation.y
 		main.play_sfx("klack", node.position + Vector3(0, 1.5, 0), -4.0, 0.8)
-		main.notify_local("WASD fahren, Leertaste hupen, [E] aussteigen. Im Holzhof anhalten = abladen." if fahrer == me else "Du fährst mit. [E] aussteigen.")
+		main.notify_local(("Fahr mit dem Joystick. Im Holzhof anhalten = abladen." if main.mobile else "WASD fahren, Leertaste hupen, [E] aussteigen. Im Holzhof anhalten = abladen.") if fahrer == me else "Du fährst mit. [E] aussteigen.")
 	else:  # ausgestiegen: neben die Tür stellen
 		if not cam_alt.is_empty():
 			lp.spring.spring_length = cam_alt[0]

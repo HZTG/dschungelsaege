@@ -133,7 +133,7 @@ func setup(m: Node, model: String, text: String, st: String) -> void:
 	title = _label(text, 40, 70, Control.PRESET_CENTER_TOP)
 	title.add_theme_color_override("font_color", Color(1, 0.86, 0.35))
 	title.modulate.a = 0.0
-	_label("Klick = weiter", 18, -60, Control.PRESET_CENTER_BOTTOM)
+	_label("Tippen = weiter" if main.mobile else "Klick = weiter", 18, -60, Control.PRESET_CENTER_BOTTOM)
 	modulate.a = 0.0
 	_pose(0.0)
 
