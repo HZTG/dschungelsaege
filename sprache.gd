@@ -143,7 +143,7 @@ func _suchen(s: String, tiefe: int) -> String:
 		for m in muster.get(a, []):
 			if not s.contains(m[2]) or (zeilen and not m[4]):  # "%s von %s" darf nicht über mehrere Zeilen greifen
 				continue
-			if m[3] < 12 and (s.contains("  ·  ") or s.contains("[/")):  # "%s Geld" darf keine ganze Karte schlucken
+			if m[3] < 12 and (s.contains("·  ") or s.contains("[/")):  # "%s Geld" darf keine ganze Karte schlucken
 				continue
 			var t: RegExMatch = m[0].search(s)
 			if t:
