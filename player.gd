@@ -795,6 +795,8 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.fotos.pose_anwenden(self)  # Update 132
 	if has_meta("holztafel"):
 		main.holztafel.arm(self)
+	if main.funktionen:
+		main.funktionen.gitarre.arme(self)  # Update 149: eigene Gitarre in der Hand oder auf dem Rücken
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
 

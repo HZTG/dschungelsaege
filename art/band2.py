@@ -9,6 +9,8 @@ M = os.path.join(D, "..", "models")
 I = os.path.join(D, "..", "icons")
 
 reset()
+from figur_kit import glied, kugel
+from mathutils import Vector
 BLACK = mat("TukanBlack", (0.07, 0.07, 0.09)); WHITE = mat("TukanWhite", (0.96, 0.93, 0.82)); BEAK = mat("TukanBeak", (1.0, 0.55, 0.1))
 BEAKT = mat("TukanTip", (0.85, 0.15, 0.1)); BLUE = mat("EyeRing", (0.25, 0.55, 0.95)); EYE = mat("Pupil", (0.03, 0.03, 0.04))
 BAMBOO = mat("Bamboo", (0.78, 0.7, 0.36)); BAMBOOD = mat("BambooRing", (0.52, 0.45, 0.2)); WOOD = mat("Wood", (0.55, 0.36, 0.2))
@@ -30,8 +32,11 @@ for s in (-1, 1):
           box((0.05, 0.14, 0.05), (0.09 * s, 0.08, 0.04), BEAK, 0.01)]
 out.append(join(t, "BTukan"))
 for s, nm in ((-1, "BTukanFluegelL"), (1, "BTukanFluegelR")):
-    out.append(join([box((0.08, 0.34, 0.42), (0.26 * s, 0.02, 0.42), BLACK, 0.02, taper=(1, 0.7)),
-                     box((0.081, 0.16, 0.14), (0.27 * s, 0.1, 0.56), WHITE, 0.01)], nm, origin=(0.22 * s, 0, 0.62)))
+    # Update 149: Flügel in Spielhaltung, die Spitzen halten die Flöte (dreht bandspiel.gd um die Schulter, dreht sich die Flöte mit)
+    p = [(0.2 * s, 0, 0.62), (0.31 * s, 0.12, 0.5), (0.36, 0.3, 0.66)] if s > 0 else [(-0.2, 0, 0.62), (-0.29, 0.2, 0.52), (-0.04, 0.3, 0.655)]
+    o = [glied(p, [0.085, 0.1, 0.045], BLACK, 7), kugel(p[2], 0.05, WHITE, 1.2, 0.9, 0.8)]
+    o += [glied([Vector(p[1]) + Vector((0.03 * s, -0.02, 0)), Vector(p[1]) + Vector((0.06 * s, -0.16 - 0.03 * i, 0.03 - 0.07 * i))], [0.05, 0.012], BLACK, 4) for i in range(3)]  # Schwungfedern
+    out.append(join(o, nm, origin=(0.22 * s, 0, 0.62)))
 # Bambusfloete (quer vor dem Schnabel, Ursprung = Mitte)
 f = [cyl(0.035, 0.7, (0, 0, 0), BAMBOO, 8, rot=(0, 1.5708, 0))]
 for x in (-0.3, -0.05, 0.22):
@@ -60,10 +65,11 @@ for i in range(6):
 out.append(join(fr, "Frosch"))
 # Arme mit Rasseln (Ursprung = Schulter, schwingen im Takt)
 for s, nm, col in ((-1, "FroschArmL", RED), (1, "FroschArmR", YEL)):
-    a = [box((0.12, 0.12, 0.34), (0.42 * s, 0.12, 0.5), FROG, 0.03, rot=(0.6, 0, 0)),
-         cyl(0.025, 0.22, (0.42 * s, 0.3, 0.7), WOODD, 6, rot=(0.6, 0, 0)),
-         ico(0.11, (0.42 * s, 0.38, 0.82), col, 1, (1.0, 1.0, 1.25)),
-         box((0.2, 0.02, 0.02), (0.42 * s, 0.38, 0.84), DOTS)]
+    a = [glied([(0.35 * s, 0.02, 0.63), (0.53 * s, 0.14, 0.5), (0.47 * s, 0.34, 0.6)], [0.09, 0.075, 0.06], FROG, 7),
+         kugel((0.47 * s, 0.35, 0.61), 0.075, FROGD, 1.0, 1.0, 0.85),
+         cyl(0.025, 0.24, (0.47 * s, 0.39, 0.7), WOODD, 6, rot=(-0.4, 0, 0)),
+         ico(0.11, (0.47 * s, 0.445, 0.86), col, 1, (1.0, 1.0, 1.25)),
+         box((0.2, 0.02, 0.02), (0.47 * s, 0.445, 0.88), DOTS)]
     out.append(join(a, nm, origin=(0.36 * s, 0, 0.62)))
 # Pilz-Hocker fuer den Frosch
 p = [cyl(0.22, 0.4, (0, 0, 0.2), STEM, 10, r2=0.18), cyl(0.55, 0.18, (0, 0, 0.47), SHROOM, 12, r2=0.38)]
