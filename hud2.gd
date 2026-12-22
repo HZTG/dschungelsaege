@@ -265,14 +265,14 @@ func _buffs_draw() -> void:
 			buffs.draw_texture_rect(tex, Rect2(c - Vector2(11, 11), Vector2(22, 22)), false)
 		else:
 			var nm: String = str(BUFF_NAME.get(e[0], m.funktionen.buff_name(e[0]) if m.funktionen else e[0]))
-			buffs.draw_string(m.font_bold, c + Vector2(-6, 6), nm.left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+			buffs.draw_string(m.font_bold, c + Vector2(-6, 6), tr(nm).left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 		if int(buff_neu.get(e[0], 0)) > now:
 			neu = str(BUFF_NAME.get(e[0], m.funktionen.buff_name(e[0]) if m.funktionen else e[0]))
 		x += 38.0
 	if neu != "":
-		buffs.draw_string(m.font_bold, Vector2(x, 24), neu + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 	if not extra.is_empty():
-		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 14), ", ".join(extra), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.75, 0.85, 1.0))
+		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 14), tr(", ".join(extra)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.75, 0.85, 1.0))
 
 
 # ---------------------------------------------------------------- Aufgaben
@@ -495,7 +495,7 @@ func _pill_tick() -> void:
 	var t := p.trim_prefix("[E]").strip_edges()
 	if t != pill_lbl.text:
 		pill_lbl.text = t
-		pill_lbl.custom_minimum_size.x = minf(330.0, m.font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 14.0)
+		pill_lbl.custom_minimum_size.x = minf(330.0, m.font_bold.get_string_size(tr(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 14.0)
 	pill_lbl.modulate = Color.WHITE if it.geht else Color(0.78, 0.78, 0.76)
 	pill.reset_size()
 	var bild: Vector2 = root.size

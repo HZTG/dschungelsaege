@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 134  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 137  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -656,6 +656,7 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	SPRACHE.weg()
 	if upnp_thread and upnp_thread.is_started():
 		upnp_thread.wait_to_finish()
 	if upnp_obj:
@@ -4416,7 +4417,7 @@ func _build_ui() -> void:
 	overlay_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	overlay_scroll.add_child(overlay_body)
 	var foot := _lbl(ov, 16, Color(0.85, 0.85, 0.78))
-	foot.text = "Schliessen:  Esc  oder  E"
+	foot.text = "Schließen:  Esc  oder  E"
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	overlay.visible = false
 
@@ -9691,7 +9692,8 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0, "rune_ord": []}
+var cfg := {"sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0, "rune_ord": []}
+const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
 var pixel_rect: ColorRect
@@ -9705,6 +9707,11 @@ func _load_settings() -> void:
 			var v = cf.get_value("einstellungen", k, cfg[k])
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
 				cfg[k] = v
+	elif OS.get_locale_language() != "de":  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
+		cfg.sprache = 1
+	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
+		cfg.sprache = 1
+	SPRACHE.setzen(int(cfg.sprache))
 	_apply_settings()
 	_apply_bindings()
 
@@ -9952,6 +9959,9 @@ func _fill_settings() -> void:
 	g.name = "Grafik"
 	g.add_theme_constant_override("separation", 10)
 	tabs.add_child(g)
+	_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
+		_set_cfg("sprache", i)
+		SPRACHE.setzen(i))
 	_settings_option(g, "Grafik-Qualitaet", QUALITY_NAMES, int(cfg.quality), func(i: int): _set_cfg("quality", i))
 	_settings_option(g, "Pixel-Look", PIXEL_NAMES, int(cfg.pixel), func(i: int): _set_cfg("pixel", i))
 	_settings_slider(g, "Sichtweite (Bäume)", "view", 60, 300, 10, " m")
@@ -10481,6 +10491,9 @@ func _selftest() -> void:
 		if not f109.is_empty():
 			fails.append("u109 " + str(f109))
 		fails.append_array(ausbau.selbsttest())
+		var sp: String = SPRACHE.new().selbsttest()
+		if sp != "":
+			fails.append("sprache " + sp)
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
@@ -11314,6 +11327,70 @@ func _selftest112(fails: Array) -> void:
 		fails.append("u112 %s" % str(f))
 
 
+## Figuren-Baukasten: Prüfreihe der Figuren (wie art/figuren_lineup.py, aber mit den Kacheln und dem Mix aus dem Spiel).
+## [glb, Teile, Skala, Zusatzteile {Name: [Ort, Drehung]}]. Der Spieler steht als Kopie da (eigene Kamera, Spiel-Kacheln).
+const FIG_REIHE := [
+	["holzfaeller", ["LegL", "LegR", "Torso", "ArmL", "ArmR", "Head"], 1.0, {}],
+	["tutorial", ["LehrBeinL", "LehrBeinR", "LehrRumpf", "LehrArmL", "LehrArmR", "LehrKopf"], 1.0, {}],
+	["kunden", ["Kunde0"], 1.0, {}], ["kunden", ["Kunde1"], 1.0, {}], ["kunden", ["Kunde2"], 1.0, {}],
+	["kunden", ["Kunde3"], 1.0, {}], ["kunden", ["Kunde4"], 1.0, {}], ["kunden", ["Kunde5"], 1.0, {}],
+	["dorf", ["Baeckerin"], 1.0, {}], ["dorf", ["Lampenopa"], 1.0, {}],
+	["campleben", ["SkMara", "SkMaraArm"], 1.0, {}], ["campleben", ["SkBruno", "SkBrunoArm"], 1.0, {}],
+	["campleben", ["SkLotte", "SkLotteArm"], 1.0, {}],
+	["dorf", ["Waschbaer", "WArm"], 1.0, {"Kontrabass": [Vector3(0.3, 0, -0.44), Vector3(0.1, 0, 0.32)]}],
+	["fee", ["Fee", "FeeFluegelL", "FeeFluegelR"], 1.0, {}],
+	["papagei", ["Papagei", "PWingL", "PWingR"], 0.6, {}],
+	["helfer", ["Helfer0", "Arm0", "Gesicht0_froh"], 1.0, {}], ["helfer", ["Helfer2", "Arm2", "Gesicht2_froh"], 1.0, {}],
+	["faultier", ["FineKoerper", "FineKopf", "FineArmL", "FineArmR"], 1.0, {}], ["natur", ["Zone3", "Zone3Arm"], 1.0, {}],
+	["affe", ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"], 1.0, {}],
+]
+var fig_reihe: Node3D
+
+
+func _figuren_reihe(abst: float, pitch: float, fokus := -1.0) -> void:
+	day_time = 0.42
+	var start := Vector3(-11.0, 150.0, 300.0)  # hoch über dem Camp: freie Bühne, nichts verdeckt die Reihe
+	if fig_reihe == null:
+		fig_reihe = Node3D.new()
+		add_child(fig_reihe)
+		var boden := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(40, 0.2, 14)
+		boden.mesh = bm
+		boden.material_override = _mat(Color(0.55, 0.62, 0.4))
+		boden.position = start + Vector3(10, -0.1, 0)
+		fig_reihe.add_child(boden)
+		for i in FIG_REIHE.size():
+			var e: Array = FIG_REIHE[i]
+			var g := "res://models/%s.glb" % e[0]
+			var n := Node3D.new()
+			fig_reihe.add_child(n)
+			n.position = start + Vector3(i * 1.3, 0, 0)
+			n.rotation.y = PI  # Gesicht (-Z) zur Kamera (+Z)
+			n.scale = Vector3.ONE * float(e[2])
+			for pn in e[1]:
+				var mi := MeshInstance3D.new()
+				mi.mesh = glb_mesh(g, pn)
+				mi.position = glb_pos(g, pn)
+				n.add_child(mi)
+			for pn in e[3]:
+				var mi := MeshInstance3D.new()
+				mi.mesh = glb_mesh(g, pn)
+				mi.position = e[3][pn][0]
+				mi.rotation = e[3][pn][1]
+				n.add_child(mi)
+	var mitte := start + Vector3((FIG_REIHE.size() - 1) * 1.3 * 0.5 if fokus < 0.0 else fokus * 1.3, 0, 0)
+	var cam := fig_reihe.get_node_or_null("Kamera") as Camera3D
+	if cam == null:  # eigene Kamera: der Spieler bleibt unten im Camp
+		cam = Camera3D.new()
+		cam.name = "Kamera"
+		cam.fov = 50.0
+		fig_reihe.add_child(cam)
+	cam.position = mitte + Vector3(0, 1.3 + abst * 0.12, abst)
+	cam.rotation = Vector3(pitch, 0, 0)
+	cam.make_current()
+
+
 func _pose(p: Vector3, z: Vector3, pitch: float) -> void:
 	local_player.position = p
 	var d := z - p
@@ -11420,7 +11497,7 @@ func _shot() -> void:
 		local_player.yaw = 0.0
 	if "--buehne" in args and local_player and dorf:  # Kontrollbild: Band-Halbkreis, Ronny macht Pause (lehnt sich zurueck)
 		unlocked_zone = maxi(unlocked_zone, dorf.FINE_ZONE)
-		prog["band_aus"] = ["ronny"]
+		prog["band_aus"] = [] if "--alle_spielen" in args else ["ronny"]  # Figuren-Baukasten: Ronny auch beim Spielen prüfen
 		var bx: Transform3D = dorf.anker_xf()
 		shot_posen.append(["buehne", func(): _pose(bx * Vector3(-1.5, 2.2, 0), bx * Vector3(5.7, 1.0, 0), -0.12)])
 		shot_posen.append(["buehne_seite", func(): _pose(bx * Vector3(1.0, 3.0, 6.5), bx * Vector3(5.5, 0.8, -1.0), -0.3)])
@@ -11651,6 +11728,10 @@ func _shot() -> void:
 		await affen.check()
 	if "--u114" in args and local_player and campleben:  # Update 114: Kontrollbilder Camp-Leben
 		campleben.posen(shot_posen)
+	if "--figuren" in args and local_player:  # Figuren-Baukasten: alle Baukasten-Figuren nebeneinander, Spielgröße und Spiel-Kacheln
+		shot_posen.append(["figuren", func(): _figuren_reihe(13.0, -0.12)])
+		shot_posen.append(["figuren_nah", func(): _figuren_reihe(4.5, -0.15, 1.5)])
+		shot_posen.append(["figuren_ronny", func(): _figuren_reihe(4.0, -0.15, 13.5)])
 	if "--u114check" in args and campleben:
 		await get_tree().create_timer(12.0).timeout
 		for z in campleben.pruef():
@@ -14178,7 +14259,7 @@ func _parrot_visuals(delta: float) -> void:
 		if not parrots.has(peer):
 			var n := Node3D.new()
 			add_child(n)
-			n.scale = Vector3.ONE * 1.05
+			n.scale = Vector3.ONE * 0.6  # Figuren-Baukasten: Schulter-Papagei ca. 0.35 m Körper statt 0.8 m, sitzt auf der Schulter (1.24)
 			var body := MeshInstance3D.new()
 			body.mesh = glb_mesh("res://models/papagei.glb", "Papagei")  # art/papagei.py
 			n.add_child(body)
@@ -14202,7 +14283,7 @@ func _parrot_visuals(delta: float) -> void:
 		var pa: Dictionary = parrots[peer]
 		var n: Node3D = pa.node
 		var yaw: float = pl.yaw
-		var shoulder: Vector3 = pl.global_position + Vector3(0, 1.42, 0) + Vector3(cos(yaw), 0, -sin(yaw)) * 0.32 + Vector3(sin(yaw), 0, cos(yaw)) * 0.06
+		var shoulder: Vector3 = pl.global_position + Vector3(0, 1.24, 0) + Vector3(cos(yaw), 0, -sin(yaw)) * 0.32 + Vector3(sin(yaw), 0, cos(yaw)) * 0.06
 		var target := shoulder
 		var flying := false
 		if pa.fly_to != Vector3.INF:
@@ -16077,7 +16158,7 @@ func _tut_build() -> void:
 	# die Fee in der Welt
 	tut_fee = Node3D.new()
 	add_child(tut_fee)
-	tut_fee.scale = Vector3.ONE * 2.2
+	# Figuren-Baukasten: Lumi ist echt klein (0.6 m, art/fee.py), Skala 1 wie alle Figuren
 	var body := MeshInstance3D.new()
 	body.mesh = glb_mesh("res://models/fee.glb", "Fee")  # art/fee.py
 	tut_fee.add_child(body)
@@ -16085,7 +16166,7 @@ func _tut_build() -> void:
 	for nmw in ["FeeFluegelL", "FeeFluegelR"]:
 		var w := MeshInstance3D.new()
 		w.mesh = glb_mesh("res://models/fee.glb", nmw)
-		w.position = Vector3(0, 0.26, 0.08)
+		w.position = glb_pos("res://models/fee.glb", nmw)
 		var wm := StandardMaterial3D.new()
 		wm.albedo_color = Color(0.5, 1.0, 0.9, 0.7)
 		wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -16146,7 +16227,7 @@ func _tut_build() -> void:
 func _tut_bbcode(t: String) -> String:
 	var re := RegEx.new()
 	re.compile("\\[([^\\]]+)\\]")
-	return re.sub(t, "[bgcolor=#f2b821][b] $1 [/b][/bgcolor]", true)
+	return re.sub(tr(t), "[bgcolor=#f2b821][b] $1 [/b][/bgcolor]", true)
 
 
 func _tut_hide() -> void:
@@ -18317,6 +18398,7 @@ func _compass_x(ang: float, yaw: float, w: float) -> float:
 
 
 func _compass_text(x: float, y: float, t: String, col: Color, sz: int) -> void:
+	t = tr(t)
 	var tw := font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 	compass.draw_string_outline(font_bold, Vector2(x - tw * 0.5, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 4, Color(0, 0, 0, 0.8))
 	compass.draw_string(font_bold, Vector2(x - tw * 0.5, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)

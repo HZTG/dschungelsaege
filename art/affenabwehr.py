@@ -108,24 +108,21 @@ for s in (-1, 1):
 objs.append(join(r, "KursTafel"))
 
 # ---- Ausrufer: Holzhändler mit Schürze und Hut, rechter Arm mit Glocke eigenes Teil (Drehpunkt Schulter)
-r = []
-for x in (-0.13, 0.13):
-    r.append(box((0.17, 0.2, 0.8), (x, 0, 0.4), HOSE, 0.02))
-    r.append(box((0.2, 0.3, 0.12), (x, 0.04, 0.06), HUT, 0.02))
-r.append(box((0.52, 0.32, 0.65), (0, 0, 1.12), HEMD, 0.03, taper=(1.1, 1.0)))
-r.append(box((0.46, 0.04, 0.6), (0, 0.17, 1.02), STOFF, 0.01))  # Schürze
-r.append(box((0.14, 0.14, 0.55), (-0.33, 0, 1.15), HEMD, 0.02, rot=(0, 0.15, 0)))  # linker Arm (Hand in der Hüfte)
-r.append(box((0.12, 0.12, 0.12), (-0.38, 0.03, 0.86), HAUT, 0.02))
-r.append(box((0.34, 0.32, 0.34), (0, 0, 1.64), HAUT, 0.04))  # Kopf
-r.append(box((0.08, 0.1, 0.08), (0, 0.19, 1.62), HAUT, 0.01))  # Nase
-r.append(box((0.3, 0.06, 0.06), (0, 0.17, 1.53), HUT, 0.01))  # Schnurrbart
-r.append(cyl(0.32, 0.04, (0, 0, 1.83), HUT, 8))  # Hutkrempe
-r.append(cyl(0.19, 0.24, (0, 0, 1.96), HUT, 8, r2=0.16))
-r.append(cyl(0.195, 0.05, (0, 0, 1.88), ROOF, 8))
-objs.append(join(r, "Ausrufer"))
-r = [box((0.14, 0.14, 0.55), (0, 0, -0.25), HEMD, 0.02), box((0.12, 0.12, 0.12), (0, 0, -0.56), HAUT, 0.02),
-     box((0.04, 0.04, 0.16), (0, 0.06, -0.66), WD), cyl(0.1, 0.16, (0, 0.06, -0.8), GOLD, 8, r2=0.05)]
-objs.append(join(r, "AusruferArm"))
+from figur_kit import *
+from mathutils import Vector
+# Figuren-Baukasten: stolzer Holzhändler mit Schürze, Hut und Schnurrbart; rechter Arm mit Glocke als eigenes Teil (Ursprung Schulter)
+f = Figur(0.98, schulter=0.32, brust=0.33, taille=0.31, huefte=0.28, bauch=0.06, arm=1.05)
+beine(f, HOSE, HUT)
+rumpf(f, HEMD, HOSE)
+f.add("Torso", schale(f, STOFF, 0.5, 1.12, 0.022, bogen=VORN, n=6), loft_z([(0.3, 0.33, 0.27, 0.2, 0.05), (0.52, 0.29, 0.235, 0.21, 0.02)], STOFF, 6, bogen=VORN))
+arme(f, HEMD, HAUT, "gekrempelt")
+zeige(f.t["ArmL"], f.schulter(-1), (-0.33, 0.05, 0.62))  # Hand in der Hüfte
+kopf(f, HAUT, haar=HUT, haarstil="kurz", bart=HUT, bartstil="schnauzer", blick="stolz", mund="laecheln", nase=1.2)
+f.add("Head", *hut(0.32, 0.2, 0.24, HUT, band=ROOF, z0=H + 0.17, oben=0.85))
+hx = f.schulter(1)[0] + 0.012
+f.add("ArmR", glied([(hx, 0.06, 0.56), (hx, 0.06, 0.44)], 0.02, WD, 6), cyl(0.1, 0.16, (hx, 0.06, 0.32), GOLD, 8, r2=0.05))
+t = f.fertig({"Torso": "Ausrufer", "ArmR": "AusruferArm"})
+objs.extend([t["Torso"], t["ArmR"]])
 
 export(os.path.join(M, "affenabwehr.glb"), objs)
 print("OK affenabwehr")
