@@ -13336,6 +13336,10 @@ func _shot() -> void:
 			await get_tree().create_timer(float(a.split("=")[1])).timeout
 	if handwerk:
 		await handwerk.shot(args)  # Update 113: --u113 Kontrollbilder, --u113check
+	for ap in args:  # --posen=wunder,ruhm: nur diese Bilder
+		if ap.begins_with("--posen="):
+			var nur_p := Array(ap.get_slice("=", 1).split(","))
+			shot_posen = shot_posen.filter(func(po): return nur_p.any(func(x): return str(po[0]).begins_with(x)))
 	for po in shot_posen:  # Update 99b: mehrere Kontrollbilder in einem Lauf (die Welt lädt nur einmal)
 		await (po[1] as Callable).call()
 		await get_tree().create_timer(1.2).timeout
