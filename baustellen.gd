@@ -714,7 +714,7 @@ func _vorbilder(k: String, stufe := 0) -> Array:
 	var haupt := _flaeche(BAU[k][3][0])
 	var wurzeln: Array = versteckt.get(k, {}).keys()
 	if stufe > 0:  # schon aufgedeckt (Film kommt später)
-		wurzeln = s_wurzeln.get(k, [])
+		wurzeln = s_wurzeln.get(k, wurzeln)
 	else:
 		s_wurzeln[k] = wurzeln
 	for w in wurzeln:
@@ -986,6 +986,7 @@ func _geruest_faellt(s: Dictionary) -> void:
 		tw.tween_property(st, "scale:y", 0.02, 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_callback(func(): st.visible = false)
 	s.leiter.visible = false
+	s.stock = []  # sonst stellt _bau_bild es gleich wieder auf
 
 
 # ---------------------------------------------------------------- Prüfung

@@ -147,7 +147,7 @@ func _oberflaeche(titel: String, unter: String) -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	karte.add_child(v)
-	for z in [[titel, 40, main.INK], [unter, 22, Color(0.42, 0.24, 0.08)]]:
+	for z in [[titel, 40, Color(1.0, 0.9, 0.62)], [unter, 22, Color(0.98, 0.95, 0.88)]]:
 		if z[0] == "":
 			continue
 		var l := Label.new()
@@ -156,6 +156,8 @@ func _oberflaeche(titel: String, unter: String) -> void:
 		l.add_theme_font_override("font", main.font_bold)
 		l.add_theme_font_size_override("font_size", z[1])
 		l.add_theme_color_override("font_color", z[2])
+		l.add_theme_color_override("font_outline_color", Color(0.14, 0.08, 0.04))
+		l.add_theme_constant_override("outline_size", 8)
 		v.add_child(l)
 
 
