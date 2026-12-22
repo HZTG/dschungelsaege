@@ -29,35 +29,35 @@ WARNING: All audio drivers failed, falling back to the dummy driver.
 Dschungelsäge Version 137
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 235533  ms: 2966
-Welt gebaut in 5488 ms
-WARNING: Adding 'LegL' as child to '@Node3D@8061' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+Bäume: 235533  ms: 2782
+Welt gebaut in 5131 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8069' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@8062' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@8070' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@8063' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@8071' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@8064' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@8072' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@8065' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@8073' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@8060' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@8068' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Screen-space ambient occlusion (SSAO) can only be enabled when using the Forward+ renderer.
      at: environment_set_ssao (servers/rendering/storage/environment_storage.cpp:586)
 WARNING: Volumetric fog can only be enabled when using the Forward+ renderer.
      at: environment_set_volumetric_fog (servers/rendering/storage/environment_storage.cpp:344)
-WARNING: Adding 'LegL' as child to '@Node3D@8119' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@8127' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@8120' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@8128' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@8121' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@8129' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@8122' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@8130' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@8123' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@8131' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@8118' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@8126' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
@@ -329,49 +329,48 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-U127CHECK orte { "fehler": 0, 25: 102, "kristall": 137, 23: 67, 22: 79, 21: 64, "nebel": 42, "pilze": 27, 18: 33, 17: 34, 16: 36, 14: 31, 12: 35, 11: 29, "schlucht": 7, "mangrove": 15, 10: 22, 9: 20, 8: 12, 7: 8, 6: 7, 3: 3, 4: 2, 5: 3, 2: 2, 1: 1 } tore gut/schlecht [83, 0]
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+U109CHECK IN [@Node3D@2312|band:Mast 0.9x6.5x0.9 @(6.0, 3.2, 286.5)] <-> [Schilder|Schilder 1.2x2.8x2.6 @(4.6, 1.4, 286.4)] tiefe 0.37 bei (4.9, 1.4, 286.5)
+U109CHECK IN [@Node3D@466|dorf:Lampenopa 0.8x2.5x0.6 @(-41.6, 1.3, 281.9)] <-> [Schilder|Schilder 1.1x2.8x2.6 @(-41.2, 1.4, 281.5)] tiefe 0.09 bei (-41.5, 1.3, 281.9)
+U109CHECK IN [AussichtsTurm/@MeshInstance3D@5913|bauwerk:KranTurm 1.6x28.4x1.6 @(25.8, 14.2, 174.8)] <-> [AussichtsTurm/@MeshInstance3D@5914|bauwerk:KranArm 12.1x3.3x13.5 @(23.0, 26.4, 177.5)] tiefe 1.24 bei (25.8, 27.7, 174.8)
+U109CHECK STAT 1744 Teile, 0 Wegstücke, 19 Kandidaten
+U109CHECK ende 3 Treffer, ohne Weg: []
+U109CHECK umzug rad nach (-3.0, 0.0, 355.0) frei=true
+U109CHECK umzug auktion nach (5.0, 0.0, 359.0) frei=true
+U109CHECK nach-umzug IN [@Node3D@2312|band:Mast 0.9x6.5x0.9 @(6.0, 3.2, 286.5)] <-> [Schilder|Schilder 1.2x2.8x2.6 @(4.6, 1.4, 286.4)] tiefe 0.37 bei (4.9, 1.4, 286.5)
+U109CHECK nach-umzug IN [@Node3D@466|dorf:Lampenopa 0.8x2.5x0.6 @(-41.6, 1.3, 281.9)] <-> [Schilder|Schilder 1.1x2.8x2.6 @(-41.2, 1.4, 281.5)] tiefe 0.09 bei (-41.5, 1.3, 281.9)
+U109CHECK nach-umzug IN [AussichtsTurm/@MeshInstance3D@5913|bauwerk:KranTurm 1.6x28.4x1.6 @(25.8, 14.2, 174.8)] <-> [AussichtsTurm/@MeshInstance3D@5914|bauwerk:KranArm 12.3x3.3x13.3 @(22.9, 26.4, 177.5)] tiefe 1.24 bei (25.8, 27.7, 174.8)
+U109CHECK nach-umzug STAT 1742 Teile, 0 Wegstücke, 19 Kandidaten
+U109CHECK umzug-ende 3 Treffer, ohne Weg: ["auktion", "rad"], rad (-3.0, 0.0, 355.0) auktion (5.0, 0.0, 359.0)
 WARNING: 3 RIDs of type "CanvasItem" were leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
 ERROR: 52 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 127: leaked 3564 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 174: leaked 2097152 bytes.
+ERROR: Texture with GL ID of 173: leaked 2097152 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 180: leaked 2796202 bytes.
+ERROR: Texture with GL ID of 179: leaked 2796202 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 181: leaked 524288 bytes.
+ERROR: Texture with GL ID of 180: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 182: leaked 699050 bytes.
+ERROR: Texture with GL ID of 181: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 182: leaked 2097152 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 183: leaked 2097152 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 184: leaked 2097152 bytes.
+ERROR: Texture with GL ID of 184: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 185: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 186: leaked 174762 bytes.
+ERROR: Texture with GL ID of 186: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 187: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 188: leaked 524288 bytes.
+ERROR: Texture with GL ID of 188: leaked 2796202 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 189: leaked 2796202 bytes.
+ERROR: Texture with GL ID of 189: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 190: leaked 131072 bytes.
+ERROR: Texture with GL ID of 190: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 191: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
@@ -379,7 +378,7 @@ ERROR: Texture with GL ID of 192: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 193: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 194: leaked 524288 bytes.
+ERROR: Texture with GL ID of 196: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 197: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
@@ -389,23 +388,23 @@ ERROR: Texture with GL ID of 199: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 200: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 201: leaked 524288 bytes.
+ERROR: Texture with GL ID of 201: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 202: leaked 131072 bytes.
+ERROR: Texture with GL ID of 202: leaked 2097152 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 203: leaked 2097152 bytes.
+ERROR: Texture with GL ID of 203: leaked 2796202 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 204: leaked 2796202 bytes.
+ERROR: Texture with GL ID of 204: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 205: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 206: leaked 524288 bytes.
+ERROR: Texture with GL ID of 207: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 208: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 209: leaked 131072 bytes.
+ERROR: Texture with GL ID of 209: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 210: leaked 524288 bytes.
+ERROR: Texture with GL ID of 210: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 211: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
@@ -413,7 +412,7 @@ ERROR: Texture with GL ID of 212: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 213: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 214: leaked 131072 bytes.
+ERROR: Texture with GL ID of 214: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 215: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
@@ -421,7 +420,7 @@ ERROR: Texture with GL ID of 216: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 217: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 218: leaked 524288 bytes.
+ERROR: Texture with GL ID of 218: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 219: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
@@ -429,27 +428,25 @@ ERROR: Texture with GL ID of 220: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 221: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 222: leaked 131072 bytes.
+ERROR: Texture with GL ID of 155: leaked 699050 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 157: leaked 699050 bytes.
+ERROR: Texture with GL ID of 223: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 224: leaked 524288 bytes.
+ERROR: Texture with GL ID of 224: leaked 699050 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 225: leaked 699050 bytes.
+ERROR: Texture with GL ID of 225: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 226: leaked 524288 bytes.
+ERROR: Texture with GL ID of 240: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 241: leaked 131072 bytes.
+ERROR: Texture with GL ID of 263: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 264: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 265: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 266: leaked 131072 bytes.
+ERROR: Texture with GL ID of 277: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 267: leaked 131072 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 279: leaked 524288 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 291: leaked 524288 bytes.
+ERROR: Texture with GL ID of 177: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -457,4 +454,8 @@ ERROR: 2 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvanced
 ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-FERTIG code=0 sekunden=192
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=264
