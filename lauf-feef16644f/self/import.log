@@ -654,7 +654,6 @@ reimport: begin: (Re)Importing Assets steps: 22
 	reimport: step 2: item_sandale.png
 	reimport: step 3: item_samen.png
 	reimport: step 4: item_messer.png
-	reimport: step 5: item_klompen.png
 	reimport: step 6: item_kiepe.png
 	reimport: step 7: item_keil.png
 	reimport: step 8: item_hocker.png
