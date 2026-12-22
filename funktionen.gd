@@ -5,6 +5,8 @@ extends Node
 ## - garten.gd    Gärtnerei (Beete, Pflanzen wachsen sichtbar) und Baumhaus (Aussicht, Fernrohr, Hängematte)
 ## - kapistall.gd Kapi-Stall: Kapibara kaufen, füttern, Stall in 4 Stufen ausbauen
 ## - fotos.gd     Foto-Kamera [P] in Ich-Sicht, Motive, Foto-Wand mit echten Bildern
+## - Neue Orte (ort7.gd): badehaus, wetterhaus, papier (Mühle + Kartograf), zeitung, harzkueche, leuchtturm, ruhm,
+##   dazu polaroid.gd (Foto-Wand als Polaroid-Leine). Sie öffnen nach und nach mit den Zonen.
 ## - natur.gd     Update 132: Bonsai-Bank, Blätter-Album, Morgenrot-Bäume, Blumenwiesen
 ## - zonenleute.gd Update 132: je Zone jemand mit einer kleinen Geschichte
 ## Spaß-Ecke: wetterwette.gd, brunnen.gd (Wunschbrunnen mit Walzen), duell.gd (Holzfäller-Duell), flohmarkt.gd (Affen-Flohmarkt),
@@ -18,6 +20,16 @@ var taverne: Node
 var garten: Node
 var kapistall: Node
 var fotos: Node
+var badehaus: Node
+var wetterhaus: Node
+var papier: Node
+var zeitung: Node
+var harzkueche: Node
+var leuchtturm: Node
+var ruhm: Node
+var polaroid: Node
+var ort_auf: Node            # welcher neue Ort gerade sein Fenster zeigt (Overlay "ort7")
+var orte_alle := "--orte7" in OS.get_cmdline_user_args()  # Prüfung: alle neuen Orte sofort da
 var natur: Node       # Update 132: Bonsai, Blätter-Album, Morgenrot, Blumenwiesen (natur.gd)
 var zonenleute: Node  # Update 132: 25 Zonen-Geschichten
 var wetterwette: Node
@@ -27,12 +39,15 @@ var flohmarkt: Node
 var musikanten: Node
 var messen: Node
 var module: Array = []
+var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
 
-const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt", "ohrwurm": "Ohrwurm"}
-const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi", "ohrwurm": "radio"}
-const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1}
-const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "ohrwurm": 1.05}
+const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt",
+	"sauber": "Blitzsauber", "zeitung": "Gut informiert", "griff": "Kleber-Griff", "bonbon": "Harz-Bonbon", "fackel": "Harz-Fackel", "ruhm": "Berühmt", "ohrwurm": "Ohrwurm"}
+const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi",
+	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio"}
+const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08}
+const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05}
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen"]
 
 
@@ -40,7 +55,9 @@ func _ready() -> void:
 	for d in [["museum", "res://museum.gd", "Museum"], ["taverne", "res://taverne.gd", "Taverne"], ["garten", "res://garten.gd", "Garten"],
 			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"], ["natur", "res://natur.gd", "Natur"], ["zonenleute", "res://zonenleute.gd", "ZonenLeute"],
 			["wetterwette", "res://wetterwette.gd", "WetterWette"], ["brunnen", "res://brunnen.gd", "Wunschbrunnen"], ["duell", "res://duell.gd", "Duell"],
-			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"]]:
+			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"],
+			["badehaus", "res://badehaus.gd", "Badehaus"], ["wetterhaus", "res://wetterhaus.gd", "Wetterstation"], ["papier", "res://papier.gd", "Papiermuehle"], ["zeitung", "res://zeitung.gd", "Zeitung"],
+			["harzkueche", "res://harzkueche.gd", "Harzkueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["polaroid", "res://polaroid.gd", "Polaroid"]]:
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -79,7 +96,7 @@ func speed_mult(riding: bool) -> float:
 			m *= float(BUFF_TEMPO[b])
 	if riding and main.has_buff("kapisatt"):
 		m *= kapistall.satt_mult()
-	return m
+	return m * leuchtturm.heim_mult()
 
 
 func buff_name(b: String) -> String:
@@ -275,6 +292,8 @@ func nah(n: Node3D, r: float) -> bool:
 ## Der Host sucht einmal (endgueltig) und merkt sich den Platz in prog.fk_platz: alle sehen dasselbe, auch nach dem Laden.
 ## Bäume auf dem Bauplatz werden gerodet (der Host), der Ewige Hain bleibt frei.
 func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vector3.INF, grosse := false) -> void:
+	if main.lager_platz(n, p, true):  # Update 132: fester Platz oder freier Bauplatz aus dem Lagerplan
+		return
 	var fest: Array = main.prog.get("fk_platz", {}).get(n.name, [])
 	if fest.size() == 4:  # Update 113: alte Plätze (3 Werte, vor der Lager-Ordnung) werden neu gesucht
 		n.position = Vector3(float(fest[0]), 0, float(fest[1]))
@@ -311,7 +330,7 @@ func platz(n: Node3D, p: AABB, ringe: Array, endgueltig := false, mitte := Vecto
 			n.position = q
 			var zu: Vector3 = main._flat(main.CENTER) - q  # Vorderseite zur Camp-Mitte
 			n.rotation.y = atan2(-zu.x, -zu.z)
-			var sc: float = q.distance_to(c) + main.lager_strafe(n)
+			var sc: float = q.distance_to(c) + main.lager_strafe(n) + main.lplan.strafe(n, p)
 			for md in meiden:
 				if main._flat(q).distance_to(main._flat(md[0])) < float(md[1]):
 					sc += 5000.0
@@ -523,10 +542,30 @@ func abend() -> bool:
 
 # ---------------------------------------------------------------- Prüfen
 
+## Neuer Ort (ort7), dessen Zone noch zu ist: Karte und Holzschild wissen dann Bescheid. 0 = steht schon oder kein neuer Ort
+func noch_zu(nm: String) -> int:
+	for m in module:
+		if str(m.name) == nm and m.get("ab") != null and not m.offen():
+			return m.ab
+	return 0
+
+
 func selbsttest() -> Array:
 	var f := []
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm]:
+		if m.node == null:
+			m.errichten(false)
+			m.set_meta("probe", true)
 	for m in module:
 		f.append_array(m.selbsttest())
+	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm]:
+			if m.uhr >= 0.0 and m.has_meta("probe"):
+				orte.erase(m.node)
+				m.node.free()
+				m.node = null
+				m.figur = {}
+				m.remove_meta("probe")
 	for z in main.MAX_ZONE:  # Musikant und Geschichten-Figur einer Zone stehen getrennt
 		var mp: Vector3 = musikanten.pos(z + 1)
 		if mp != Vector3.INF and mp.distance_to(main._flat(zonenleute.ort(z + 1).p)) < 13.9:
@@ -535,10 +574,11 @@ func selbsttest() -> Array:
 	return f
 
 
-## --u125: Kontrollbild-Posen
+## --u125: Kontrollbild-Posen, --orte7: nur die neuen Orte
 func posen() -> void:
 	for m in module:
-		m.posen()
+		if not orte_alle or m.get("ab") != null or m == polaroid:
+			m.posen()
 
 
 ## --u125check: steckt etwas ineinander?

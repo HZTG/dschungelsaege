@@ -322,7 +322,7 @@ func bauen() -> void:
 		a.add_child(km)
 		var arm := MeshInstance3D.new()
 		arm.mesh = main.glb_mesh(GLB, "ArbeiterArm")
-		arm.position = Vector3(0.33, 1.38, 0)
+		arm.position = main.glb_pos(GLB, "ArbeiterArm")  # Figuren-Baukasten: Schulter aus dem Modell
 		a.add_child(arm)
 		arbeiter.append({"n": a, "k": km, "arm": arm, "t": k * 0.37})
 	if not headless:
@@ -463,6 +463,8 @@ func roden() -> void:
 ## Sucht auf Ringen um die Camp-Mitte den Platz, an dem nichts steckt (Vorbild holzhof._platz / stationen._treffer).
 ## ideal: Wunsch-Abstand zur Mitte. frei: [[Node3D, AABB], ...] die nicht überlappt werden dürfen
 func suche(n: Node3D, platz: AABB, ringe: Array, ideal: float, frei: Array) -> void:
+	if main.lager_platz(n, platz, true):  # Update 132: fester Platz im Lagerplan
+		return
 	var c := Vector3(main.CENTER.x, 0, main.CENTER.z)
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
@@ -475,7 +477,7 @@ func suche(n: Node3D, platz: AABB, ringe: Array, ideal: float, frei: Array) -> v
 			n.position = p
 			var zu: Vector3 = c - p
 			n.rotation.y = atan2(-zu.x, -zu.z)
-			var s: float = main.stationen._treffer(n, alle, platz).size() * 1000.0 + baeume(n, platz).size() * 15.0 + absf(float(abst) - ideal) * 3.0 + main.lager_strafe(n)
+			var s: float = main.lplan.strafe(n, platz) + main.stationen._treffer(n, alle, platz).size() * 1000.0 + baeume(n, platz).size() * 15.0 + absf(float(abst) - ideal) * 3.0 + main.lager_strafe(n)
 			for f in frei:
 				if f[0] != n and (f[0] as Node3D).is_inside_tree() and ((f[0] as Node3D).global_transform * (f[1] as AABB)).intersects(n.global_transform * platz):
 					s += 1000.0

@@ -265,14 +265,14 @@ func _buffs_draw() -> void:
 			buffs.draw_texture_rect(tex, Rect2(c - Vector2(11, 11), Vector2(22, 22)), false)
 		else:
 			var nm: String = str(BUFF_NAME.get(e[0], m.funktionen.buff_name(e[0]) if m.funktionen else e[0]))
-			buffs.draw_string(m.font_bold, c + Vector2(-6, 6), nm.left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+			buffs.draw_string(m.font_bold, c + Vector2(-6, 6), tr(nm).left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 		if int(buff_neu.get(e[0], 0)) > now:
 			neu = str(BUFF_NAME.get(e[0], m.funktionen.buff_name(e[0]) if m.funktionen else e[0]))
 		x += 38.0
 	if neu != "":
-		buffs.draw_string(m.font_bold, Vector2(x, 24), neu + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 	if not extra.is_empty():
-		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 14), ", ".join(extra), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.75, 0.85, 1.0))
+		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 14), tr(", ".join(extra)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.75, 0.85, 1.0))
 
 
 # ---------------------------------------------------------------- Aufgaben
@@ -325,10 +325,12 @@ func _quests() -> void:
 			if not m.wz2.hat(k) and m.unlocked_zone >= m.wz2.ab_zone(k) and m.money >= m.wz2.preis(k) * 0.6:
 				liste.append(["wz_spitzhacke" if k == "spitz" else "wz_zms", "Neues Werkzeug: %s" % ("Spitzhacke" if k == "spitz" else "Zwei-Mann-Säge"), "An der Werkzeug-Wand bei der Schmiede", clampf(m.money / m.wz2.preis(k), 0.0, 1.0), m.wz2.wand_pos(), "Werkzeug", false])
 				break
+	if m.schmiede2 and m.schmiede2.sperre("tool") == "" and m.money >= m.tool_price():  # Schleifen / Veredeln / neue Axt
+		liste.append([m._shop_icon("tool"), "Axt: %s" % m.tool_kauf_name(), "Genug Geld! Am Amboss in der Schmiede", 1.0, m.station_pos.get("schmiede", Vector3.INF), "Amboss", false])
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig():  # Update 88: Kettensaege selbst bauen
 		var nt: Dictionary = m.sbau.naechstes()
 		var n_ein: int = 4 - m.sbau.TEILE.filter(func(d): return not m.sbau.hat(d.k)).size()
-		liste.append(["st_saegebau", "Kettensäge bauen (%d / 4)" % n_ein, ("Nächstes Teil: %s" % nt.n) if not nt.is_empty() else "Am Seil ziehen und anwerfen!", n_ein / 4.0, m.sbau.POS, "Säge-Werkbank", int(m.tool_level) >= m.sbau.STUFE - 1])
+		liste.append(["st_saegebau", "Kettensäge bauen (%d / 4)" % n_ein, ("Nächstes Teil: %s" % nt.n) if not nt.is_empty() else "Am Seil ziehen und anwerfen!", n_ein / 4.0, m.sbau.POS, "Säge-Werkbank", m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE])
 	liste = liste.slice(0, 3)
 	ziel = Vector3.INF
 	ziel_name = ""

@@ -32,6 +32,8 @@ var balken: Node3D
 var schalen: Array = []
 var tiere: Array = []
 var _platz := {}
+var _strecke: Array = []     # Weg der Tiere bis zum Markt
+const PFAD_K := 3            # Trampelpfad im Westen
 var zeit_force := -1.0          # nur Tests/Bilder: tut so, als wäre Besuchstag um diese Uhrzeit
 var phase_alt := ""
 var sig := ""
@@ -111,25 +113,17 @@ func gekauft(w: String) -> int:
 func platz() -> Dictionary:
 	if not _platz.is_empty():
 		return _platz
-	var weg := [main.FAB_POS, main.HAIN_POS, main.GEHEIM_POS, Vector3(40, 0, 310), main.SPAWN]
-	weg.append_array(main.TEMPLES)
-	if main.halle:
-		weg.append(main.halle.POS)
-	var r: float = main.ZR[0] + 26.0  # Platz lassen, falls das Camp wächst
-	var best_s := -1e9
-	for k in main.TRAILS:
-		var a: float = main.trail_angle(k, r)
-		var pt: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
-		var tan := Vector3(-sin(a), 0, cos(a))
-		for side in [1.0, -1.0]:
-			var c: Vector3 = pt + tan * side * 11.0
-			var s := 1e6
-			for w in weg:
-				s = minf(s, main._flat(c).distance_to(main._flat(w)))
-			if s > best_s:
-				best_s = s
-				var zu: Vector3 = -tan * side
-				_platz = {"pos": c, "ry": atan2(-zu.x, -zu.z), "k": k, "pfad": pt}
+	# Update 132: fester Platz im Handels-Viertel (lagerplan.gd), die Tiere kommen über Trampelpfad, Westtor, Weststraße und Ringgasse
+	var ry: float = main.LP.dreh("Karawane")
+	_platz = {"pos": main.LP.ort("Karawane") - Basis(Vector3.UP, ry) * Vector3(0.3, 0, 2.0), "ry": ry, "k": PFAD_K}
+	_strecke = []
+	for r in [main.ZR[0] + 75.0, main.ZR[0] + 40.0, main.ZR[0] + 12.0]:
+		var a: float = main.trail_angle(PFAD_K, r)
+		_strecke.append(main.CENTER + Vector3(cos(a), 0, sin(a)) * r)
+	_strecke.append(main.CENTER + Vector3(-main.LP.AUSSEN_R, 0, 0))
+	for w in [180.0, 172.0, 164.0, 156.0]:
+		_strecke.append(main.CENTER + Vector3(cos(deg_to_rad(w)), 0, sin(deg_to_rad(w))) * main.LP.RING_R)
+	_platz.pfad = _strecke[-1]
 	return _platz
 
 
@@ -291,17 +285,18 @@ func _process(delta: float) -> void:
 
 ## Weg eines Tieres: Pfad weit draußen -> Pfad am Platz -> Parkplatz hinter den Ständen
 func _weg(i: int, f: float) -> Vector3:
-	var pl := platz()
-	var k: int = pl.k
-	var r_weit: float = main.ZR[0] + 75.0
-	var a: float = main.trail_angle(k, r_weit)
-	var p0: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r_weit
-	var p1: Vector3 = pl.pfad
-	var p2: Vector3 = node.global_transform * PARK[i]
-	var l0 := p0.distance_to(p1)
-	var l1 := p1.distance_to(p2)
-	var s := f * (l0 + l1)
-	return p0.lerp(p1, s / l0) if s < l0 else p1.lerp(p2, (s - l0) / maxf(l1, 0.01))
+	platz()
+	var pts: Array = _strecke + [node.global_transform * Vector3(9.0, 0, 6.2), node.global_transform * PARK[i]]  # um den Markt herum, hinten hinein
+	var ges := 0.0
+	for j in pts.size() - 1:
+		ges += (pts[j] as Vector3).distance_to(pts[j + 1])
+	var s := f * ges
+	for j in pts.size() - 1:
+		var l: float = (pts[j] as Vector3).distance_to(pts[j + 1])
+		if s <= l:
+			return (pts[j] as Vector3).lerp(pts[j + 1], s / maxf(l, 0.01))
+		s -= l
+	return pts[-1]
 
 
 func _schilder() -> void:

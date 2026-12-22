@@ -161,9 +161,13 @@ func _platz() -> void:
 	var st: Node3D = main.station_nodes.get("huette")
 	if st == null or node == null or main.stationen == null:
 		return
+	if main.lager_platz(node, PLATZ):  # Update 132: fester Platz im Lagerplan
+		if multiplayer.is_server():
+			main.prog.h2_platz = [node.global_position.x, node.global_position.z, node.rotation.y]
+		return
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var o: Vector3 = main._flat(st.global_position)
-	var zum_camp: Vector3 = main._flat(main.SPAWN - o).normalized()
+	var zum_camp: Vector3 = main._flat(-st.global_basis.z).normalized()
 	var best := 9999
 	var wahl := []
 	for abst in [7.0, 9.0, 11.5, 14.0]:

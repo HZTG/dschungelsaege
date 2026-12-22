@@ -46,7 +46,7 @@ func _umbauen() -> void:
 	kopf_med = _med_rahmen(GOLD, 96)
 	kopf_med.draw.connect(func():
 		if not m.overlay_icon.visible:  # kein Bild: Anfangsbuchstabe des Fensters
-			var t: String = m.overlay_title.text.strip_edges().left(1)
+			var t: String = tr(m.overlay_title.text).strip_edges().left(1)
 			var f: Font = m.font_bold
 			var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
 			kopf_med.draw_string(f, Vector2(48 - w * 0.5, 63), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 44, INK))

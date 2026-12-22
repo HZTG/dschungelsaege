@@ -178,31 +178,32 @@ objs.append(join(r, "Bautafel"))
 
 
 # ---- Figuren
-def figur(name, hemd, kopf):
-    r = []
-    for x in (-0.13, 0.13):
-        r.append(box((0.17, 0.2, 0.8), (x, 0, 0.4), HOSE, 0.02))
-        r.append(box((0.2, 0.3, 0.12), (x, 0.04, 0.06), SCHUH, 0.02))
-    r.append(box((0.52, 0.32, 0.65), (0, 0, 1.12), hemd, 0.03, taper=(1.1, 1.0)))
-    r.append(box((0.14, 0.14, 0.55), (-0.33, 0, 1.15), hemd, 0.02, rot=(0, 0.15, 0)))
-    r.append(box((0.12, 0.12, 0.12), (-0.38, 0.03, 0.86), HAUT, 0.02))
-    r.append(box((0.34, 0.32, 0.34), (0, 0, 1.64), HAUT, 0.04))
-    r.append(box((0.08, 0.1, 0.08), (0, 0.19, 1.62), HAUT, 0.01))
-    for sx in (-0.08, 0.08):
-        r.append(box((0.05, 0.02, 0.05), (sx, 0.17, 1.7), SCHWARZ))
-    r += kopf
-    if name == "Besucher":
-        r.append(box((0.14, 0.14, 0.55), (0.33, 0, 1.15), hemd, 0.02, rot=(0, -0.15, 0)))
-        r.append(box((0.12, 0.12, 0.12), (0.38, 0.03, 0.86), HAUT, 0.02))
-    objs.append(join(r, name))
+from figur_kit import *
+from mathutils import Vector
 
 
-figur("Arbeiter", HEMD, [cyl(0.22, 0.16, (0, 0, 1.86), GELB, 8, r2=0.17), cyl(0.27, 0.03, (0, 0.03, 1.79), GELB, 8),
-                         box((0.3, 0.08, 0.12), (0, 0.17, 1.52), BART, 0.01)])
-figur("Besucher", HEMD2, [cyl(0.3, 0.03, (0, 0, 1.83), mat("Strohhut", (0.9, 0.8, 0.45)), 8), cyl(0.18, 0.16, (0, 0, 1.92), mat("Strohhut", (0.9, 0.8, 0.45)), 8, r2=0.15)])
-r = [box((0.14, 0.14, 0.55), (0, 0, -0.25), HEMD, 0.02), box((0.12, 0.12, 0.12), (0, 0, -0.56), HAUT, 0.02),
-     box((0.05, 0.05, 0.35), (0, 0.12, -0.6), WD, rot=(1.57, 0, 0)), box((0.1, 0.22, 0.1), (0, 0.28, -0.6), IRON, 0.01)]
-objs.append(join(r, "ArbeiterArm"))
+def figur(name, hemd, kopfteile, arm=None, **kopfarg):
+    """Figuren-Baukasten: Bauarbeiter/Besucher; arm = Name des rechten Arms als eigenes Teil (Ursprung Schulter)."""
+    f = Figur(0.98, schulter=0.31, brust=0.32, taille=0.28, huefte=0.27, arm=1.05)
+    beine(f, HOSE, SCHUH)
+    rumpf(f, hemd, HOSE)
+    arme(f, hemd, HAUT, "gekrempelt")
+    kopf(f, HAUT, **kopfarg)
+    f.add("Head", *kopfteile)
+    if arm:  # Hammer in der rechten Hand, Kopf nach vorn
+        hx = f.schulter(1)[0] + 0.012
+        f.add("ArmR", glied([(hx, -0.02, 0.6), (hx, 0.32, 0.6)], 0.022, WD, 6), box((0.1, 0.1, 0.22), (hx, 0.34, 0.6), IRON, 0.01))
+        t = f.fertig({"Torso": name, "ArmR": arm})
+        objs.extend([t["Torso"], t["ArmR"]])
+    else:
+        objs.append(f.fertig(einzeln=name))
+
+
+STROH = mat("Strohhut", (0.9, 0.8, 0.45))
+figur("Arbeiter", HEMD, [loft_z([(H + 0.17, 0.27, 0.27, 0.27, 0.0), (H + 0.3, 0.26, 0.25, 0.26, -0.01), (H + 0.4, 0.17, 0.16, 0.17, -0.01)], GELB, 10),
+                         loft_z([(H + 0.16, 0.31, 0.35, 0.3, 0.02), (H + 0.19, 0.3, 0.34, 0.29, 0.02)], GELBD, 10)], arm="ArbeiterArm",
+      haar=BART, haarstil="kurz", bart=BART, bartstil="kurz", blick="freundlich", mund="laecheln")
+figur("Besucher", HEMD2, hut(0.32, 0.2, 0.16, STROH, band=HEMD), haar=pm("HairBlond"), haarstil="kurz", blick="freundlich", mund="laecheln")
 
 # ================================================================ Wettbewerb
 r = []  # Brett 3.2 breit, Fläche 2.9 x 1.7 (Mitte z=1.75)
