@@ -11,7 +11,8 @@ var main: Node
 var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 
-const PLATZ := AABB(Vector3(-4.4, 0.1, -5.0), Vector3(8.8, 3.6, 8.4))
+const PLATZ := AABB(Vector3(-4.4, 0.1, -5.0), Vector3(8.8, 4.4, 8.4))
+const GLB := "wohnen"  # art/wohnen.py
 const STUFEN := 4
 const AUSBAU := [[0, 0.0], [40, 20.0], [120, 60.0], [300, 200.0]]  # [Holz, Geld-Faktor] für Stufe i+1
 const SATT_SEK := 600.0
@@ -112,41 +113,22 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "KapiStall"
 	main.add_child(node)
-	var holz := Color(0.55, 0.36, 0.2)
-	var hell := Color(0.7, 0.5, 0.3)
-	var heu := Color(0.9, 0.78, 0.35)
+	# Update 149: runde Rundholz-Koppel, Strohdach, Kapi-Kopf überm Tor (art/wohnen.py)
 	var s1: Array = stufen_teile[0]
-	# Stufe 1: Gehege (Bretterzaun, vorn ein Tor), Trog, Schild
-	s1.append(fk.kiste(node, Vector3(8.0, 0.8, 0.08), Vector3(0, 0.4, 3.0), hell))
-	s1.append(fk.kiste(node, Vector3(0.08, 0.8, 5.92), Vector3(-3.96, 0.4, 0), hell))
-	s1.append(fk.kiste(node, Vector3(0.08, 0.8, 5.92), Vector3(3.96, 0.4, 0), hell))
-	s1.append(fk.kiste(node, Vector3(3.0, 0.8, 0.08), Vector3(-2.5, 0.4, -3.0), hell))
-	s1.append(fk.kiste(node, Vector3(3.0, 0.8, 0.08), Vector3(2.5, 0.4, -3.0), hell))
-	s1.append(fk.kiste(node, Vector3(1.6, 0.4, 0.6), TROG + Vector3(0, 0.2, 0), holz))
-	s1.append(fk.kiste(node, Vector3(1.4, 0.06, 0.4), TROG + Vector3(0, 0.43, 0), heu))
-	fk.kiste(node, Vector3(1.6, 0.9, 0.1), SCHILD + Vector3(0, 1.15, 0), hell)  # Bau-Schild
-	fk.rolle(node, 0.06, 0.7, SCHILD + Vector3(0, 0.35, 0.1), holz, 6)
-	fk.schild(node, "KAPI-STALL", SCHILD + Vector3(0, 1.35, -0.06), 22, Color(0.3, 0.18, 0.08))
-	fk.schild(node, "AUSBAU", SCHILD + Vector3(0, 0.98, -0.06), 16, Color(0.2, 0.4, 0.15))
-	# Stufe 2: Dach über der hinteren Hälfte
-	var s2: Array = stufen_teile[1]
-	for pp in [Vector3(-3.7, 0, 0.6), Vector3(3.7, 0, 0.6), Vector3(-3.7, 0, 2.75), Vector3(3.7, 0, 2.75)]:
-		s2.append(fk.rolle(node, 0.1, 2.6, pp + Vector3(0, 1.3, 0), holz, 6))
-	s2.append(fk.kiste(node, Vector3(8.2, 0.2, 2.9), Vector3(0, 2.7, 1.65), Color(0.62, 0.28, 0.2)))
-	# Stufe 3: Heuboden (Ballen) und zweiter Trog
+	s1.append(fk.teil(node, GLB, "KsGehege", Vector3.ZERO))
+	s1.append(fk.teil(node, GLB, "KsTrog", TROG))
+	fk.schild(node, "KAPI-STALL", Vector3(0, 2.42, -3.21), 66, Color(0.3, 0.18, 0.08))
+	fk.teil(node, GLB, "KsSchild", SCHILD)
+	fk.schild(node, "KAPI-STALL", SCHILD + Vector3(0, 1.44, -0.095), 46, Color(0.3, 0.18, 0.08))
+	fk.schild(node, "AUSBAU", SCHILD + Vector3(0, 1.08, -0.095), 60, Color(0.2, 0.4, 0.15))
+	fk.kollision(node, [[Vector3(8.0, 0.95, 0.2), Vector3(0, 0.47, 2.95)], [Vector3(0.2, 0.95, 5.7), Vector3(-3.92, 0.47, 0)], [Vector3(0.2, 0.95, 5.7), Vector3(3.92, 0.47, 0)],
+		[Vector3(3.0, 0.95, 0.2), Vector3(-2.5, 0.47, -2.95)], [Vector3(3.0, 0.95, 0.2), Vector3(2.5, 0.47, -2.95)]])
+	stufen_teile[1].append(fk.teil(node, GLB, "KsDach", Vector3.ZERO))
 	var s3: Array = stufen_teile[2]
-	s3.append(fk.kiste(node, Vector3(1.0, 0.6, 0.7), Vector3(-0.4, 0.3, 2.4), heu))
-	s3.append(fk.kiste(node, Vector3(1.0, 0.6, 0.7), Vector3(0.7, 0.3, 2.4), heu.darkened(0.08)))
-	s3.append(fk.kiste(node, Vector3(1.0, 0.6, 0.7), Vector3(0.15, 0.9, 2.4), heu.lightened(0.05)))
-	s3.append(fk.kiste(node, Vector3(1.6, 0.4, 0.6), Vector3(-3.3, 0.2, -0.5), holz, Vector3(0, PI / 2, 0)))
-	s3.append(fk.kiste(node, Vector3(1.4, 0.06, 0.4), Vector3(-3.3, 0.43, -0.5), heu, Vector3(0, PI / 2, 0)))
-	# Stufe 4: Badeteich mit Steinrand
+	s3.append(fk.teil(node, GLB, "KsHeu", Vector3.ZERO))
+	s3.append(fk.teil(node, GLB, "KsTrog", Vector3(-3.3, 0, -0.5), PI / 2))
 	var s4: Array = stufen_teile[3]
-	var wasser = fk.kiste(node, Vector3(2.0, 0.05, 1.3), TEICH + Vector3(0, 0.1, 0), Color(0.3, 0.6, 0.85))
-	s4.append(wasser)
-	for r in [[Vector3(2.4, 0.25, 0.25), Vector3(0, 0.125, -0.775)], [Vector3(2.4, 0.25, 0.25), Vector3(0, 0.125, 0.775)],
-			[Vector3(0.25, 0.25, 1.3), Vector3(-1.125, 0.125, 0)], [Vector3(0.25, 0.25, 1.3), Vector3(1.125, 0.125, 0)]]:
-		s4.append(fk.kiste(node, r[0], TEICH + r[1], Color(0.6, 0.58, 0.55)))
+	s4.append(fk.teil(node, GLB, "KsTeich", TEICH))
 	var bad = fk.teil(node, "transport", "Kapi", TEICH + Vector3(0.2, -0.35, 0.0), PI / 2, 0.55)  # Kapi im Bad, nur Kopf und Rücken schauen raus
 	s4.append(bad)
 	for i in 3:

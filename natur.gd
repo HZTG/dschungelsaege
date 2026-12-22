@@ -61,12 +61,12 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "NaturEcke"
 	main.add_child(node)
-	fk.teil(node, GLB, "BonsaiBank", Vector3.ZERO)
-	fk.schild(node, "BONSAI-BANK", Vector3(0, 0.62, -0.505), 26, Color(0.95, 0.88, 0.7))
+	fk.teil(node, "wohnen", "NaturLaube", Vector3.ZERO)  # Update 149: Mondtor-Laube (art/wohnen.py)
+	fk.schild(node, "BONSAI-BANK", Vector3(0, 0.635, -0.47), 30, Color(0.95, 0.88, 0.7))
 	for k in PULT:
-		fk.teil(node, GLB, "BuchPult", PULT[k])
+		fk.teil(node, "wohnen", "NaturPult", PULT[k])
 		teil(node, "AlbumBuch", PULT[k] + Vector3(0, 1.075, -0.02), "EinbandTint", EINBAND[k]).rotation.x = -0.35
-		fk.schild(node, "BLÄTTER" if k == "blatt" else "FOTOS", PULT[k] + Vector3(0, 0.62, -0.125), 20, Color(0.3, 0.18, 0.08))
+		fk.schild(node, "BLÄTTER" if k == "blatt" else "FOTOS", PULT[k] + Vector3(0, 0.58, -0.29), 30, Color(0.3, 0.18, 0.08))
 	fk.kollision(node, [[Vector3(5.7, 0.84, 1.1), Vector3(0, 0.42, 0)], [Vector3(5.7, 2.9, 0.18), Vector3(0, 1.45, 0.75)],
 		[Vector3(0.62, 1.1, 0.52), PULT.blatt + Vector3(0, 0.55, 0)], [Vector3(0.62, 1.1, 0.52), PULT.foto + Vector3(0, 0.55, 0)]])
 	bonsai.bauen()
