@@ -11332,6 +11332,9 @@ const FIG_REIHE := [
 	["dorf", ["Waschbaer", "WArm"], 1.0, {"Kontrabass": [Vector3(0.3, 0, -0.44), Vector3(0.1, 0, 0.32)]}],
 	["fee", ["Fee", "FeeFluegelL", "FeeFluegelR"], 1.0, {}],
 	["papagei", ["Papagei", "PWingL", "PWingR"], 0.6, {}],
+	["helfer", ["Helfer0", "Arm0", "Gesicht0_froh"], 1.0, {}], ["helfer", ["Helfer2", "Arm2", "Gesicht2_froh"], 1.0, {}],
+	["faultier", ["FineKoerper", "FineKopf", "FineArmL", "FineArmR"], 1.0, {}], ["natur", ["Zone3", "Zone3Arm"], 1.0, {}],
+	["affe", ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"], 1.0, {}],
 ]
 var fig_reihe: Node3D
 
@@ -11486,7 +11489,7 @@ func _shot() -> void:
 		local_player.yaw = 0.0
 	if "--buehne" in args and local_player and dorf:  # Kontrollbild: Band-Halbkreis, Ronny macht Pause (lehnt sich zurueck)
 		unlocked_zone = maxi(unlocked_zone, dorf.FINE_ZONE)
-		prog["band_aus"] = ["ronny"]
+		prog["band_aus"] = [] if "--alle_spielen" in args else ["ronny"]  # Figuren-Baukasten: Ronny auch beim Spielen prüfen
 		var bx: Transform3D = dorf.anker_xf()
 		shot_posen.append(["buehne", func(): _pose(bx * Vector3(-1.5, 2.2, 0), bx * Vector3(5.7, 1.0, 0), -0.12)])
 		shot_posen.append(["buehne_seite", func(): _pose(bx * Vector3(1.0, 3.0, 6.5), bx * Vector3(5.5, 0.8, -1.0), -0.3)])

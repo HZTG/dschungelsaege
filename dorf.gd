@@ -344,8 +344,8 @@ func _process(delta: float) -> void:
 			mal_hit[k] = maxf(0.0, mal_hit[k] - delta)
 			# Arm dreht um die Schulter: Gieren führt den Schlegelkopf zur Platte, Nicken hebt ihn zwischen den Schlägen
 			var arm: MeshInstance3D = schlegel[k]
-			var dx := (mal_x[k] + (0.08 if k == 1 else -0.08)) / fine_fz.scale.x - (0.2 if k == 1 else -0.2)
-			var gier := -asin(clampf(dx / FINE_ARM, -0.8, 0.8))
+			var dx: float = (mal_x[k] + (0.08 if k == 1 else -0.08)) / fine_fz.scale.x - (0.2 if k == 1 else -0.2)
+			var gier: float = -asin(clampf(dx / FINE_ARM, -0.8, 0.8))
 			var ziel := Vector3(0.0 if mal_hit[k] > 0.07 else 0.28, gier, 0.0)
 			arm.rotation = arm.rotation.lerp(ziel, minf(1.0, delta * 25.0))
 		fine_fz.get_node("FineKopf").rotation.z = sin(t * (4.0 if spielt and spielt("fine") else 1.2)) * 0.2
