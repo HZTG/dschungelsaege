@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 144  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 145  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -2114,6 +2114,7 @@ func mix_mesh(me: Mesh) -> void:
 	for si in am.get_surface_count():
 		flaechen.append([am.surface_get_primitive_type(si), am.surface_get_arrays(si), am.surface_get_material(si), am.surface_get_name(si)])
 	am.clear_surfaces()
+	am.shadow_mesh = null  # das importierte Schatten-Netz ist gepackt und passt nicht mehr: gab große schwarze Löcher (nur Forward+)
 	for f in flaechen:
 		var arr: Array = f[1]
 		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
