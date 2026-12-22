@@ -279,7 +279,7 @@ func _mehr_brett(n: int) -> Rect2:
 
 func _bauen() -> Array:
 	var l := [_axt("Bauen", "hammer", {"maus": MOUSE_BUTTON_LEFT}),
-		_k("weg", "ru", Vector2(-248, -176), 44, "Abreißen", "kn_weg", {"maus": MOUSE_BUTTON_RIGHT}),
+		_k("weg", "ru", Vector2(-248, -176), 44, "Abbrechen" if main.foerder and main.foerder.start != Vector3.INF else "Abreißen", "kn_weg", {"maus": MOUSE_BUTTON_RIGHT}),
 		_k("drehen", "ru", Vector2(-76, -250), 44, "Umdrehen", "kn_drehen", {"taste": KEY_R}),
 		_k("springen", "ru", Vector2(-240, -62), 42, "Springen", "kn_springen", {"act": "jump"})]
 	l.append_array([_k("vor", "mu", Vector2(-60, -58), 42, "◀", "", {"maus": MOUSE_BUTTON_WHEEL_UP}), _k("nach", "mu", Vector2(60, -58), 42, "▶", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN}),

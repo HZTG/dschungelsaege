@@ -449,7 +449,7 @@ func _schild_bauplatz() -> void:
 	var mi := _instanz(_verschmelzen(t), "BauplatzSchild")
 	mi.position = Vector3(-5.0, 0, -HZ + 3.2)
 	var l := Label3D.new()
-	l.text = "BAUPLATZ\nStation ansehen, [U] halten"
+	l.text = "BAUPLATZ\nHier ist viel Platz zum Bauen"
 	l.font = main.font_bold
 	l.font_size = 30
 	l.pixel_size = 0.0035
