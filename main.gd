@@ -443,6 +443,7 @@ var funktionen: Node  # Update 125: funktionen.gd (Museum, Taverne & Dorf, Gärt
 var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewerb.gd) und .park (skulpturen.gd)
 var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
+var netze: Node        # netze.gd (feste Camp-Teile zusammen zeichnen: viel weniger Zeichen-Aufrufe)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
 var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
@@ -1586,6 +1587,10 @@ func _build_world() -> void:
 	viertel.name = "Viertel"
 	viertel.main = self
 	add_child(viertel)
+	netze = preload("res://netze.gd").new()
+	netze.name = "Netze"
+	netze.main = self
+	add_child(netze)
 	campschmuck = preload("res://campschmuck.gd").new()
 	campschmuck.name = "Campschmuck"
 	campschmuck.main = self
@@ -10684,6 +10689,9 @@ func _selftest() -> void:
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
 		fails.append_array(hallen.selbsttest())
+		var f153: Array = await netze.selbsttest()
+		if not f153.is_empty():
+			fails.append("netze " + str(f153))
 		fails.append_array(kreise.selbsttest())
 		fails.append_array(baustellen.selbsttest())
 		fails.append_array(komfort.selbsttest())
