@@ -57,7 +57,7 @@ static func posen(main: Node, teil: String) -> void:
 			flug.current = true])
 		return
 	if teil == "werknah":
-		for q in [["garage", -16.0], ["muehle", -15.0], ["windrad", -13.0], ["erfinder", -9.5], ["koehlerplatz", -8.0], ["harzkueche", -7.5], ["werkbank", -22.0], ["truhe", -24.0]]:
+		for q in [["garage", -9.5], ["helferwerkplatz", -6.5]]:
 			sp.append(["n_" + q[0], func():
 				main.day_time = 0.5
 				var kk: String = q[0]
