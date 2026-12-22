@@ -6,6 +6,9 @@ extends Node
 const LP := preload("res://lagerplan.gd")
 const GLB := "res://models/hallen.glb"
 const TRAUFE := 4.0
+## Update 149: Werkstatt und Lager haben eigene Häuser (art/werkhallen.py), die Markthalle bleibt in hallen.glb
+const GLB2 := "res://models/werkhallen.glb"
+const EIGEN := ["Werkstatthalle", "Lagerhalle"]
 ## Station -> [Name, was man dort macht]
 const BUCHT := {
 	"werkbank": ["WERKBANK", "Basteln und Camp ausbauen"], "AxtStaender": ["ÄXTE", "Axt wechseln und verbessern"],
@@ -18,6 +21,8 @@ const BUCHT := {
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 var schilder: Array = []
+var blatt: MeshInstance3D  # Riesen-Sägeblatt auf der Werkstatt, dreht sich langsam
+var schrift_fertig := false
 
 
 static func in_halle(k: String) -> bool:
@@ -35,8 +40,14 @@ func bauen() -> void:
 		if not headless or "--u109check" in OS.get_cmdline_user_args():
 			var mi := MeshInstance3D.new()
 			mi.name = "Hallenbau"
-			mi.mesh = main.glb_mesh(GLB, h)
+			mi.mesh = main.glb_mesh(GLB2 if h in EIGEN else GLB, h)
 			n.add_child(mi)
+			if h == "Werkstatthalle":
+				blatt = MeshInstance3D.new()
+				blatt.mesh = main.glb_mesh(GLB2, "HallenBlatt")
+				blatt.position = main.glb_pos(GLB2, "HallenBlatt")
+				blatt.name = "Hallenbau_Blatt"
+				n.add_child(blatt)
 		var b := float(e[3])
 		var t := float(e[4])
 		var body := StaticBody3D.new()
@@ -89,15 +100,18 @@ func _brett(n: Node3D, text: String, pos: Vector3, breit: float, hoch: float, we
 
 
 ## Die Schriftart gibt es erst nach dem Aufbau der Oberfläche: dann jede Schrift auf ihr Brett einpassen
-func _process(_delta: float) -> void:
-	if main.font_bold == null and not headless:
+func _process(delta: float) -> void:
+	if blatt and main.local_player and main.local_player.global_position.distance_squared_to(blatt.global_position) < 3600.0:
+		blatt.rotate_z(-delta * 0.8)
+	if schrift_fertig or (main.font_bold == null and not headless):
 		return
+	schrift_fertig = true
 	for l in schilder:
 		var platz: Vector2 = l.get_meta("brett")
 		l.font = main.font_bold
 		var w: float = main.font_bold.get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x
 		l.pixel_size = minf(platz.x / maxf(w, 1.0), platz.y / 96.0)
-	set_process(false)
+	set_process(blatt != null)
 
 
 func selbsttest() -> Array:
