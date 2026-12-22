@@ -59,17 +59,20 @@ func lernen(d: Dictionary) -> void:
 			for i in von.size():
 				if wort_re.search(von[i]) and not d.has(von[i]):
 					d[von[i]] = nach[i]
-	for k: String in d:
+	for roh: String in d:
+		var k := roh if _teile(roh).size() == 1 else roh.strip_edges()  # gesucht wird immer ohne Rand
 		var teile := _teile(k)
 		if teile.size() == 1:
-			voll[teile[0]] = str(d[k]).replace("%%", "%")
+			voll[teile[0]] = str(d[roh]).replace("%%", "%")
 			var kurz := teile[0].strip_edges()
 			if kurz != teile[0] and not d.has(kurz):
 				voll[kurz] = voll[teile[0]].strip_edges()
+			if kurz.ends_with(":") and not d.has(kurz.left(-1)):  # "NEU IM CAMP: " + Name
+				voll[kurz.left(-1)] = voll[teile[0]].strip_edges().trim_suffix(":")
 			continue
 		var laengstes := ""
 		for t in teile:
-			if t.length() > laengstes.length():
+			if t.length() > laengstes.length() and wort_re.search(t):
 				laengstes = t
 		if wort_re.search(laengstes) == null:
 			continue  # "%s  %s" passt auf alles
@@ -84,7 +87,7 @@ func lernen(d: Dictionary) -> void:
 		var anfang := teile[0].left(3) if teile[0].length() >= 3 else ""
 		if not muster.has(anfang):
 			muster[anfang] = []
-		muster[anfang].append([RegEx.create_from_string(re), _teile(str(d[k])), laengstes, k.length(), k.contains("\n")])
+		muster[anfang].append([RegEx.create_from_string(re), _teile(str(d[roh]) if k == roh else str(d[roh]).strip_edges()), laengstes, k.length(), k.contains("\n")])
 	for a in muster:  # das genaueste Muster zuerst
 		muster[a].sort_custom(func(x, y): return x[3] > y[3])
 	for k: String in voll.keys():
@@ -132,7 +135,7 @@ func englisch(s: String, tiefe := 0) -> String:
 
 
 func _suchen(s: String, tiefe: int) -> String:
-	var kern := s.strip_edges()
+	var kern := s.strip_edges().lstrip("· -")
 	if kern != s and kern != "":
 		var i := s.find(kern)
 		return s.left(i) + englisch(kern, tiefe + 1) + s.substr(i + kern.length())
@@ -192,9 +195,9 @@ func selbsttest() -> String:
 	t.voll = {}
 	t.muster = {}
 	t.merken = {}
-	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", " kalt": " cold", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go.", "%s Geld": "%s money", "kostet %s Geld": "costs %s money", "[b]Weiter[/b] %d mal\nKalt": "[b]Go on[/b] %d times\nCold"})
+	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", " kalt": " cold", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go.", "%s Geld": "%s money", "kostet %s Geld": "costs %s money", "[b]Weiter[/b] %d mal\nKalt": "[b]Go on[/b] %d times\nCold", "  (%d / %d Punkte)": "  (%d / %d points)", "NEU: ": "NEW: ", "%s  ·  %d von %d wach": "%s  ·  %d of %d awake"})
 	for p in [["Zone 4 frei", "Zone 4 open"], ["[E] Bambus fällen", "[E] Chop Bamboo"], ["Bambus hat 5 % mehr", "Bamboo has 5 % more"], ["BAMBUS", "BAMBOO"],
-			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["[b]Weiter[/b] %d mal\nBambus".replace("%d", "3"), "[b]Go on[/b] 3 times\nBamboo"], ["Bambus kalt", "Bamboo cold"], ["Bambus fällen", "Chop Bamboo"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"], ["[b]Bambus[/b]  ·  kostet 3 Geld", "[b]Bamboo[/b]  ·  costs 3 money"]]:
+			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["[b]Weiter[/b] %d mal\nBambus".replace("%d", "3"), "[b]Go on[/b] 3 times\nBamboo"], ["Bambus kalt", "Bamboo cold"], ["Bambus fällen", "Chop Bamboo"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"], ["NEU: BAMBUS", "NEW: BAMBOO"], ["Bambus  ·  2 von 3 wach", "Bamboo  ·  2 of 3 awake"], ["[b]Bambus[/b]  ·  Weiter [b]3[/b]  (1 / 2 Punkte)", "[b]Bamboo[/b]  ·  Go on [b]3[/b]  (1 / 2 points)"], ["[b]Bambus[/b]  ·  kostet 3 Geld", "[b]Bamboo[/b]  ·  costs 3 money"]]:
 		if t.englisch(p[0]) != p[1]:
 			return "%s -> %s" % [p[0], t.englisch(p[0])]
 	return ""

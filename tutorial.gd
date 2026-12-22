@@ -117,6 +117,7 @@ const BUCH := [
 	 ["Goldener Umriss", "Was golden leuchtet, benutzt [E]. So siehst du vorher, was passiert."],
 	 ["Fenster-Looks", "Einstellungen, Reiter Grafik: Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold."],
 	 ["Englisch", "In den Einstellungen stellst du die Sprache um. Jeder Mitspieler hat seine eigene."],
+	 ["Wunder wecken", "Ab Zone 14 schläft in jeder Zone ein Wunder. Fäll dort Bäume, dann weck es mit [E]. Jedes hilft euch für immer."],
 	 ["Schönere Häuser", "Papiermühle, Ruhmeshalle, Badehaus und Harz-Küche sind frisch gebaut. In der Ruhmeshalle stehen eure Rekorde."],
 	 ["Satteres Hacken", "Die Kerbe wächst da, wo du stehst. Knackt der Baum und neigt sich, fällt er gleich."],
 	 ["Neue Wälder", "Jede Zone hat eigene Bäume, eigenes Licht und etwas Besonderes zum Entdecken. Schau dich um!"],
