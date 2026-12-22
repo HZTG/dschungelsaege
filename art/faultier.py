@@ -4,6 +4,7 @@
 # Blender: z oben, Gesicht +Y (Godot -Z). Teile: FritzKoerper (mit Stamm, Beinen, Gitarre, linkem Arm), FritzKopf (Hals),
 # FritzArm (Schlagarm, Schulter); FineKoerper, FineKopf (Hals), FineArmL/R (Schulter, Schlegelkopf ruht auf Plattenhöhe).
 import sys, os, math, random
+import bpy
 sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
 reset()
@@ -23,6 +24,16 @@ FFUR = mat("FineFur", (0.72, 0.56, 0.44)); FFURD = mat("FineFurDark", (0.52, 0.3
 KLEID = mat("FineKleidStoff", (0.92, 0.45, 0.55)); TUPF = mat("FineKleidTupfen", (0.99, 0.95, 0.9)); LIPS = pm("Lips")
 STIEL = mat("SchlegelStiel", (0.82, 0.64, 0.42)); MALLET = mat("Schlegel", (0.95, 0.85, 0.5))
 parts = {}
+
+
+def kopie(obs):
+    out = []
+    for o in obs:
+        c = o.copy()
+        c.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(c)
+        out.append(c)
+    return out
 
 
 def zotteln(c, rx, ry, rz, n, m, z0=-0.6):
@@ -126,8 +137,13 @@ for i in range(3):  # Stimmwirbel
         c = along(1.09 + i * 0.05, 0.02)
         g.append(box((0.03, 0.03, 0.06), (c[0] + dv[2] * sd * 0.08, c[1], c[2] - dv[0] * sd * 0.08), CLAW, rot=(0, ang, 0)))
 # linker Arm greift den Hals (lange Krallen)
-g += [glied([(-0.3, 0.03, 1.12), (-0.52, 0.18, 1.0), (-0.72, 0.4, 1.04)], [0.085, 0.075, 0.065], FUR)] + hand_krallen((-0.75, 0.45, 1.06), FURL, (0, 0.06, 0.08))
-parts["FritzKoerper"] = join(k + g, "FritzKoerper", origin=(0, 0, 0))
+arm_l = [glied([(-0.3, 0.03, 1.12), (-0.52, 0.18, 1.0), (-0.72, 0.4, 1.04)], [0.085, 0.075, 0.065], FUR)] + hand_krallen((-0.75, 0.45, 1.06), FURL, (0, 0.06, 0.08))
+# Auf der Bühne (bandspiel.gd) rutscht die Greifhand am Hals: Rumpf ohne linken Arm und der Arm als eigene Teile
+rumpf_b = kopie(k + g)
+greif_b = kopie(arm_l)
+parts["FritzKoerper"] = join(k + g + arm_l, "FritzKoerper", origin=(0, 0, 0))
+parts["FritzRumpf"] = join(rumpf_b, "FritzRumpf", origin=(0, 0, 0))
+parts["FritzGreif"] = join(greif_b, "FritzGreif", origin=(0, 0, 0))
 h, kf = kopf_faultier(FUR, FURD, FACE, FURL)
 h += hut(0.48, 0.27, 0.2, STRAW, band=RIB, z0=1.69, n=14)
 h += [kugel((0.22, 0.16, 1.77), 0.055, FLOWR), kugel((0.22, 0.2, 1.77), 0.025, FLOWER)]

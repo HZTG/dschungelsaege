@@ -5,8 +5,8 @@ extends Node
 
 const LIB_URL := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/lieder/"
 const DIR := "user://lieder/"
-const MAX_NOTES := 2500
 const RATE := 32000
+const SATZ := preload("res://bandsatz.gd")
 
 ## Text-Format: "NoteOktave-Dauer", Dauer in Schlaegen (Viertel), R = Pause. Ohne Dauer = 1 Schlag.
 const SONGS := [
@@ -15,35 +15,43 @@ const SONGS := [
 	{"t": "Ode an die Freude", "bpm": 140, "n": "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4-1.5 D4-0.5 D4-2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4-1.5 C4-0.5 C4-2 D4 D4 E4 C4 D4 E4-0.5 F4-0.5 E4 C4 D4 E4-0.5 F4-0.5 E4 D4 C4 D4 G3-2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4-1.5 C4-0.5 C4-2"},
 	{"t": "When the Saints", "bpm": 170, "n": "R C4 E4 F4 G4-4 R C4 E4 F4 G4-4 R C4 E4 F4 G4-2 E4-2 C4-2 E4-2 D4-4 R E4 D4 C4-3 C4 E4-2 G4-2 G4 F4-3 R E4 F4 G4-2 E4-2 C4-2 D4-2 C4-4"},
 	{"t": "Drunken Sailor", "bpm": 150, "n": "A4-0.5 A4-0.5 A4-0.5 A4-0.5 A4-0.5 D4-0.5 F4-0.5 A4-0.5 G4-0.5 G4-0.5 G4-0.5 G4-0.5 G4-0.5 C4-0.5 E4-0.5 G4-0.5 A4-0.5 A4-0.5 A4-0.5 A4-0.5 A4-0.5 B4-0.5 C5-0.5 D5-0.5 C5-0.5 A4-0.5 G4-0.5 E4-0.5 D4-2 A4 A4 A4-0.5 A4-0.5 D4-0.5 F4-0.5 A4 G4 G4 G4-0.5 G4-0.5 C4-0.5 E4-0.5 G4 A4 A4 A4-0.5 A4-0.5 B4-0.5 C5-0.5 D5 C5-0.5 A4-0.5 G4-0.5 E4-0.5 D4-2"},
-	{"t": "Dschungel-Blues (Fritz)", "bpm": 110, "n": "A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 G4 A4-2 G4-0.5 E4-0.5 D4 C4-0.5 A3-1.5 R A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 G4 C5-1.5 A4-0.5 G4 E4 D4-0.5 C4-0.5 A3-2 E4-0.5 G4-0.5 A4 A4-0.5 G4-0.5 E4 D4-0.5 C4-0.5 D4 E4-2 A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 D4-0.5 C4-0.5 A3-3"},
+	{"t": "Dschungel-Blues (Fritz)", "bpm": 110, "n": "A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 G4 A4-2 G4-0.5 E4-0.5 D4 C4-0.5 A3-1.5 R-2 A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 G4 C5-1.5 A4-0.5 G4 E4 D4-0.5 C4-0.5 A3-3 E4-0.5 G4-0.5 A4 A4-0.5 G4-0.5 E4 D4-0.5 C4-0.5 D4 E4-2 A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 D4-0.5 C4-0.5 A3-3"},
 ]
 
 var main: Node
 var cache := {}            # MIDI-Note -> AudioStreamWAV
 var tune := {}             # MIDI-Note -> pitch_scale (Karplus-Strong trifft nur ganze Samples, das wird hier korrigiert)
 var auto := false          # v33: Fritz klimpert von selbst (kein Wunsch, kein Geld-Bonus)
-var voices: Array = []
-var voice_i := 0
-var notes := PackedInt32Array()  # [note, start_ms, dur_ms] * n
+var saiten := {}           # Fritz' Gitarre (saiten_bauen)
 var idx := 0
 var start_ms := 0
 var title := ""
 var playing := false
+var daten := PackedInt32Array()  # Lied, wie es durchs Netz geht (für Spieler, die später dazukommen)
+var lied := {}             # fertiger Satz (bandsatz.gd): Ereignisse, Schläge, Akkorde, Melodie
+var beat_ms := 500         # Länge des Schlags, der gerade läuft
 signal song_finished
 
 
 func setup(m: Node, at: Node3D) -> void:
 	main = m
 	DirAccess.make_dir_recursive_absolute(DIR)
-	for i in 24:
+	saiten = saiten_bauen(at, 14, 12.0, 160.0)
+
+
+## Stimmen für eine Gitarre an einem Knoten (Fritz, eigene Gitarre der Spieler)
+func saiten_bauen(at: Node3D, n: int, weit: float, bis: float) -> Dictionary:
+	var v := []
+	for i in n:
 		var p := AudioStreamPlayer3D.new()
-		p.unit_size = 12.0
-		p.max_db = 0.0  # nah dran nicht lauter als 0 dB (vorher bis +3 dB = Uebersteuern)
-		p.max_distance = 160.0
+		p.unit_size = weit
+		p.max_db = 0.0  # nah dran nicht lauter als 0 dB (vorher bis +3 dB = Übersteuern)
+		p.max_distance = bis
 		p.bus = band_bus()
 		p.position = Vector3(0, 1.2, 0)
 		at.add_child(p)
-		voices.append(p)
+		v.append(p)
+	return {"v": v, "i": 0}
 
 
 ## Update 46: schoenere Gitarre. Karplus-Strong mit weichem Anschlag (Anschlagstelle wie ein Plektrum),
@@ -52,15 +60,76 @@ func setup(m: Node, at: Node3D) -> void:
 const SOFT_KEY := 1000
 
 
-func _note_stream(n: int) -> AudioStreamWAV:
-	if not cache.has(n):
-		cache[n] = _make(n)
-		tune[n] = 1.0
-	return cache[n]
+const FLOETE := 2000       # Tikis Flöte: gehaltene Töne mit Schleife
+const STIMME := 3000       # Rosis Gesang: gehaltene Töne mit Schleife
+
+
+## [Klang, Tonhöhen-Faktor]. Fehlt der Ton noch im Vorrat, wird der nächste fertige genommen: beim Spielen wird nie gerechnet
+func klang(key: int) -> Array:
+	for d in 13:
+		for k in [key - d, key + d]:
+			if cache.has(k):
+				return [cache[k], float(tune[k]) * pow(2.0, (key - k) / 12.0)]
+	cache[key] = _make(key)
+	tune[key] = stimmung(key)
+	return [cache[key], tune[key]]
+
+
+static func hz(m: int) -> float:
+	return 440.0 * pow(2.0, (m - 69) / 12.0)
+
+
+## Gehaltene Töne sind auf ganze Hz gebaut (damit die Schleife nahtlos ist), hier steht der kleine Rest zur genauen Stimmung
+static func stimmung(key: int) -> float:
+	return hz(key % 1000) / roundf(hz(key % 1000)) if key >= FLOETE else 1.0
+
+
+## Flöte oder Gesang "a": 0,4 s Anblasen, dann eine Sekunde, die sich endlos wiederholt (Vibrato 5 mal pro Sekunde, geht genau auf)
+static func _halteton(key: int) -> AudioStreamWAV:
+	var f := roundf(hz(key % 1000))
+	var gesang := key >= STIMME
+	var rate := 22050
+	var ober := PackedFloat32Array()  # Lautstärke der Obertöne
+	for k in range(1, 13):
+		if f * k > 9500.0:
+			break
+		var fk := f * k
+		ober.append(exp(-pow((fk - 800.0) / 330.0, 2.0)) + 0.55 * exp(-pow((fk - 1200.0) / 350.0, 2.0)) + 0.18 * exp(-pow((fk - 2800.0) / 500.0, 2.0)) + 0.35 / k if gesang else [1.0, 0.22, 0.09, 0.03][k - 1] if k < 5 else 0.0)
+	var energie := 0.0
+	for o in ober:
+		energie += o * o
+	var pegel := 0.3 / sqrt(energie)
+	var tiefe := f * (0.009 if gesang else 0.005) / 5.0
+	var b := PackedByteArray()
+	var n := int(rate * 1.4)
+	b.resize(n * 2)
+	var hauch := 0.0
+	for i in n:
+		var t := float(i) / rate
+		var vib := clampf((t - 0.15) / 0.25, 0.0, 1.0)
+		var ph := TAU * (f * t + tiefe * vib * sin(TAU * 5.0 * t))
+		var x := 0.0
+		for k in ober.size():
+			if ober[k] > 0.004:
+				x += ober[k] * sin(ph * (k + 1))
+		hauch = lerpf(hauch, randf_range(-1.0, 1.0), 0.4)
+		x = x * pegel + hauch * (0.012 if gesang else 0.03 + 0.10 * exp(-t * 22.0))
+		var an := minf(1.0, t / 0.012) * (0.45 + 0.55 * minf(1.0, t / 0.07)) if gesang else minf(1.0, t / 0.045)
+		b.encode_s16(i * 2, int(clampf(x * an, -1.0, 1.0) * 30000.0))
+	var w := AudioStreamWAV.new()
+	w.format = AudioStreamWAV.FORMAT_16_BITS
+	w.mix_rate = rate
+	w.data = b
+	w.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	w.loop_begin = int(rate * 0.4)
+	w.loop_end = n
+	return w
 
 
 ## Erzeugt einen Ton (ohne die Caches anzufassen, darf darum auch im Hintergrund-Thread laufen)
 func _make(n: int) -> AudioStreamWAV:
+	if n >= FLOETE:
+		return _halteton(n)
 	var soft := n >= SOFT_KEY
 	var m := n - SOFT_KEY if soft else n
 	var f := 440.0 * pow(2.0, (m - 69) / 12.0)
@@ -143,45 +212,62 @@ static func _bq(k: Array, st: Array, x: float) -> float:
 	return y
 
 
-signal note_on(n: int)  # Update 41: der Affen-Trommler spielt mit
+signal ton_an(wer: int, n: int, dauer: int, m: int)  # ein Ton oder Schlag: bandspiel.gd macht Klang und Bewegung daraus
+signal los_gehts                                     # neues Lied: bandspiel.gd legt die Hand-Listen an
 
 
-func _pluck(n: int) -> void:
-	note_on.emit(n)
-	if voices.is_empty() or float(main.cfg.sfx) <= 0.0:
+## Gitarre zupfen. weich = Akkord-Ton (dunkler), sonst Melodie. Jeder Ton klingt so lange, wie er dauert, dann dämpft ihn die Hand
+func zupfe(s: Dictionary, n: int, weich: bool, db: float, dauer: int) -> void:
+	if s.is_empty() or float(main.cfg.sfx) <= 0.0:
 		return
-	var up := n >= ACC2  # Aufschlag: nur die hohen Saiten, leiser
-	var soft := n >= ACC
-	n = n % ACC
-	while n < 36:  # ausserhalb des Gitarrenbereichs: um Oktaven verschieben (Klemmen gaebe einen falschen Ton)
-		n += 12
-	while n > 88:
-		n -= 12
-	var p: AudioStreamPlayer3D
-	if soft:
-		# Update 47: jede Saite hat eine eigene Stimme. Neuer Anschlag stoppt den alten Ton auf derselben Saite,
-		# so stapeln sich die Akkorde nicht zu Matsch.
-		var now := Time.get_ticks_msec()
-		_str_i = 0 if now - _str_last > 40 else _str_i + 1
-		_str_last = now
-		p = voices[clampi(4 - _str_i if up else _str_i, 0, 4)]
-	elif harmonized:
-		_mel_i = 1 - _mel_i  # einstimmige Melodie: hoechstens zwei Toene klingen gleichzeitig
-		p = voices[5 + _mel_i]
-	else:
-		p = voices[7 + voice_i % (voices.size() - 7)]  # eigene mehrstimmige Lieder
-		voice_i += 1
-	var key := n + SOFT_KEY if soft else n
-	p.stream = _note_stream(key)
-	p.pitch_scale = tune[key]
-	p.volume_db = (-14.0 if up else (-10.0 if soft else -5.0)) + linear_to_db(float(main.cfg.sfx) / 100.0)  # Akkorde lauter, Fritz ist der Star
+	n = SATZ.in_lage(n, 40, 79 if weich else 88)
+	var k := klang(n + SOFT_KEY if weich else n)
+	s.i = (int(s.i) + 1) % (s.v as Array).size()
+	halte(s.v[s.i], k[0], k[1], db, dauer + 180, 260)
+
+
+var _halt := []  # [Stimme, Ende ms, dB, Ausklingen ms]
+
+
+## Ton starten und nach dauer ms weich ausblenden (Zupfer, Flöte, Gesang, Bass: niemand klingt in den nächsten Akkord hinein)
+func halte(p: AudioStreamPlayer3D, st: AudioStream, hoehe: float, db: float, dauer: int, aus := 90) -> void:
+	for i in range(_halt.size() - 1, -1, -1):
+		if _halt[i][0] == p:
+			_halt.remove_at(i)
+	db += linear_to_db(maxf(0.0001, float(main.cfg.sfx) / 100.0))
+	p.stream = st
+	p.pitch_scale = hoehe
+	p.volume_db = db
 	p.play()
+	_halt.append([p, Time.get_ticks_msec() + dauer, db, aus])
 
 
-var _str_i := 0
-var _str_last := 0
-var _mel_i := 0
-var harmonized := false
+func _halt_tick() -> void:
+	var now := Time.get_ticks_msec()
+	for i in range(_halt.size() - 1, -1, -1):
+		var h: Array = _halt[i]
+		if not is_instance_valid(h[0]):
+			_halt.remove_at(i)
+		elif now > h[1]:
+			var rest: float = 1.0 - float(now - h[1]) / h[3]
+			if rest <= 0.0 or not h[0].playing:
+				h[0].stop()
+				_halt.remove_at(i)
+			else:
+				h[0].volume_db = h[2] + linear_to_db(rest)
+
+
+## Eine Stimme jetzt ausklingen lassen
+func dampfe(p: AudioStreamPlayer3D) -> void:
+	for h in _halt:
+		if h[0] == p:
+			h[1] = mini(h[1], Time.get_ticks_msec())
+
+
+## Alle Töne jetzt ausklingen lassen
+func stille() -> void:
+	for h in _halt:
+		h[1] = mini(h[1], Time.get_ticks_msec())
 
 
 ## Ein Bus fuer die ganze Band (Gitarre, Bass, Trommeln, Floete, Gesang): Kompressor gleicht die Lautstaerke aus,
@@ -205,7 +291,8 @@ static func band_bus() -> String:
 
 
 ## Alle Gitarrentoene vorab im Hintergrund erzeugen (ein Ton dauert ~40 ms), damit beim Spielen nichts ruckelt
-const WARM_LIST := [[40, 71, SOFT_KEY], [48, 88, 0]]  # Akkorde (weich), Melodie
+## [von, bis, Art, Schritt]: Flöte und Gesang nur jeden dritten Ton (klang() verstimmt den nächsten höchstens um einen Halbton)
+const WARM_LIST := [[45, 75, SOFT_KEY, 6], [57, 81, STIMME, 3], [63, 93, FLOETE, 3], [40, 79, SOFT_KEY, 1], [48, 88, 0, 1]]
 var _warm := 0
 var _warm_task := -1
 var _warm_key := 0
@@ -220,13 +307,13 @@ func _warm_tick() -> void:
 		_warm_task = -1
 		if not cache.has(_warm_key) and _warm_out:
 			cache[_warm_key] = _warm_out
-			tune[_warm_key] = 1.0
+			tune[_warm_key] = stimmung(_warm_key)
 		_warm += 1
 	var i := _warm
 	for r in WARM_LIST:
-		var cnt: int = r[1] - r[0] + 1
+		var cnt: int = (r[1] - r[0]) / r[3] + 1
 		if i < cnt:
-			_warm_key = r[0] + i + r[2]
+			_warm_key = r[0] + i * r[3] + r[2]
 			if cache.has(_warm_key):
 				_warm += 1
 				return
@@ -235,238 +322,118 @@ func _warm_tick() -> void:
 		i -= cnt
 
 
-var beat_ms := 500  # Update 45: Schlaglaenge fuer die Band (Bongo, Rasseln)
-var bar_ms := 2000  # Taktlaenge: dieselbe Zahl fuer Akkorde, Bass und Trommeln (gemeinsame Uhr)
-var chords := PackedInt32Array()  # Akkord-Zeitleiste: [start_ms, Grundton 0..11] * n
-var _step := -1
-signal step(s: int)  # jedes Achtel, aus demselben "jetzt" wie die Gitarrentoene (Bass, Trommeln, Rassel haengen dran)
+# ---------------------------------------------------------------- Uhr und Ablauf
+
+const VIEL := 2400  # ab so vielen Zahlen rechnet ein Hintergrund-Faden den Satz, damit nichts ruckelt
+var _satz_faden := -1
+var _satz_neu := {}
+var _dran := {}     # wer -> Strecke, in der er spielt (Index in lied.aktiv)
+var _s_i := 0       # Schlag, der gerade läuft
 
 
-func play(t: String, data: PackedInt32Array, is_auto := false) -> void:
+## ab: so viele ms ist das Lied schon alt (später dazugekommen)
+func play(t: String, data: PackedInt32Array, is_auto := false, ab := 0) -> void:
+	_satz_fertig(true)
+	stille()
 	title = t
-	bar_ms = _bar_ms(data)
-	beat_ms = maxi(150, bar_ms / 4)
-	harmonized = data.size() >= 12 and _mono(data)
-	notes = harmonize(data)
-	chords = chord_track(notes, bar_ms)
-	idx = 0
-	_step = -1
-	start_ms = Time.get_ticks_msec() + 300
-	playing = notes.size() >= 3
+	daten = data
+	lied = {}
+	var viel := data.size() > VIEL
+	start_ms = Time.get_ticks_msec() + (1200 if viel else 300) - ab
+	playing = data.size() >= 9
 	auto = is_auto and playing
+	if not playing:
+		return
+	if viel:
+		_satz_faden = WorkerThreadPool.add_task(func(): _satz_neu = SATZ.satz(data))
+	else:
+		_lied_da(SATZ.satz(data))
 
 
-## Akkord-Zeitleiste aus den fertigen Noten: Grundton = tiefster Ton jedes Gitarren-Anschlags.
-## Mehrstimmige Lieder ohne Begleitung: tiefster Ton am Taktanfang. So haengt der Bass nicht mehr davon ab,
-## ob die Gitarre im selben Bild schon angeschlagen hat (vorher spielte er auf jedem Akkordwechsel den alten Grundton).
-static func chord_track(nt: PackedInt32Array, bar: int) -> PackedInt32Array:
-	var out := PackedInt32Array()
-	var last_t := -1000
-	for i in nt.size() / 3:
-		var n: int = nt[i * 3]
-		var t: int = nt[i * 3 + 1]
-		if n >= ACC and n < ACC2:
-			if t - last_t > 60:  # erste Saite eines Anschlags = Grundton
-				out.append_array([t, (n - ACC) % 12])
-			last_t = t
-	if not out.is_empty() or nt.size() < 3:
-		return out
-	var end: int = nt[nt.size() - 2] + nt[nt.size() - 1]
-	var t0 := 0
-	var j0 := 0
-	while t0 < end:
-		var low := 999
-		while j0 < nt.size() / 3 and nt[j0 * 3 + 1] < t0 - 4000:
-			j0 += 1  # shortcut: Toene, die laenger als 4 s vor dem Takt beginnen, zaehlen nicht mehr (spart Zeit bei grossen MIDIs)
-		for i in range(j0, nt.size() / 3):
-			var s: int = nt[i * 3 + 1]
-			if s > t0 + bar / 4:
-				break
-			if s + nt[i * 3 + 2] > t0 and nt[i * 3] < low:
-				low = nt[i * 3]
-		if low < 999:
-			out.append_array([t0, low % 12])
-		t0 += bar
-	return out
+func _satz_fertig(wegwerfen := false) -> void:
+	if _satz_faden < 0 or not (wegwerfen or WorkerThreadPool.is_task_completed(_satz_faden)):
+		return
+	WorkerThreadPool.wait_for_task_completion(_satz_faden)
+	_satz_faden = -1
+	if not wegwerfen:
+		_lied_da(_satz_neu)
 
 
-## Grundton des Akkords, der zur Lied-Zeit ms klingt (vor dem ersten Akkord: der erste)
-func chord_at(ms: int) -> int:
-	if chords.is_empty():
-		return 0
-	var r: int = chords[1]
-	for i in chords.size() / 2:
-		if chords[i * 2] > ms + 5:
-			break
-		r = chords[i * 2 + 1]
-	return r
+func _lied_da(l: Dictionary) -> void:
+	lied = l
+	idx = 0
+	_s_i = 0
+	_dran = {}
+	beat_ms = maxi(150, lied.schlag[1]) if lied.schlag.size() > 1 else 500
+	playing = lied.ev.size() > 0
+	los_gehts.emit()
 
 
-## Lied-Zeit eines Achtels auf der gemeinsamen Uhr
-func step_ms(s: int) -> int:
-	return s * bar_ms / 8
+## Lied-Zeit in ms
+func jetzt() -> int:
+	return Time.get_ticks_msec() - start_ms
 
 
-# ---------------------------------------------------------------- v33: Begleitung mit echten Akkorden
-
-const ACC := 128  # Begleit-Noten werden mit +128 markiert und leiser gespielt
-const ACC2 := 256  # Update 46: Aufschlag beim Akkord (nur hohe Saiten, noch leiser)
-const MAJOR := [0, 2, 4, 5, 7, 9, 11]
-## Stufen der Dur-Tonleiter, die Fritz als Akkord greift: I, ii, iii, IV, V, vi
-const DEGREES := [[0, 4, 7], [2, 5, 9], [4, 7, 11], [5, 9, 0], [7, 11, 2], [9, 0, 4]]
-
-
-## Einstimmige Melodie -> Melodie + Gitarren-Akkorde. Tonart und Akkord pro Takt werden aus den Melodie-Toenen
-## bestimmt, also nur Toene, die zur Melodie passen. Mehrstimmige Lieder (eigene MIDIs) bleiben wie sie sind.
-static func harmonize(data: PackedInt32Array) -> PackedInt32Array:
-	var n := data.size() / 3
-	if n < 4 or not _mono(data):
-		return data
-	var key := _key_of(data)
-	var bar := _bar_ms(data)
-	var out := PackedInt32Array(data)
-	var end: int = data[(n - 1) * 3 + 1] + data[(n - 1) * 3 + 2]
-	var t := 0
-	var prev := -1
-	var home := 0  # Grundakkord: der Akkord, dessen Grundton der Schlusston ist (Moll-Lieder enden auf vi)
-	for d in DEGREES.size():
-		if (data[(n - 1) * 3] - key) % 12 == DEGREES[d][0] and d in [0, 5, 1]:
-			home = d
-	while t < end:
-		var w := PackedFloat32Array([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-		for i in n:
-			var s: int = data[i * 3 + 1]
-			var e: int = s + data[i * 3 + 2]
-			var ov := mini(e, t + bar) - maxi(s, t)
-			if ov > 0:
-				w[(data[i * 3] - key) % 12] += ov * (1.6 if s >= t and s < t + bar / 4 else 1.0)  # Taktanfang zaehlt mehr
-		var best := 0
-		var best_sc := -1.0
-		for d in DEGREES.size():
-			var sc := 0.0
-			for pc in DEGREES[d]:
-				sc += w[pc]
-			sc += (0.15 * bar if d in [0, 3, 4] else 0.0) + (0.1 * bar if d == prev else 0.0)  # Hauptakkorde bevorzugt, ruhig wechseln
-			if t == 0 or t + bar >= end:
-				sc += 0.5 * bar if d == home else 0.0  # Anfang und Schluss auf dem Grundakkord
-			if sc > best_sc:
-				best_sc = sc
-				best = d
-		prev = best
-		_strum(out, key, DEGREES[best], t, bar)
-		t += bar
-	var arr := []
-	for i in out.size() / 3:
-		arr.append([out[i * 3], out[i * 3 + 1], out[i * 3 + 2]])
-	arr.sort_custom(func(a, c): return a[1] < c[1])
-	var res := PackedInt32Array()
-	for a in arr.slice(0, MAX_NOTES * 2):
-		res.append_array(a)
-	return res
+## Schlag-Zähler mit Nachkomma: 12.5 = mitten im 13. Schlag. Damit wippt und nickt die ganze Band zusammen
+func puls() -> float:
+	if lied.is_empty() or lied.schlag.is_empty():
+		return Time.get_ticks_msec() / 520.0
+	var s: PackedInt32Array = lied.schlag
+	return _s_i + clampf(float(jetzt() - s[_s_i * 4]) / s[_s_i * 4 + 1], 0.0, 1.0)
 
 
-## Update 46: Akkorde wie auf einer echten Gitarre: Griff mit 5 Saiten (Grundton E2..D#3, Quinte, Oktave, Terz,
-## Quinte) und ruhigem Schlagmuster: Abschlag auf 1 und 3, leiser Aufschlag am Taktende. Abschlag von tief nach hoch ueber alle Saiten,
-## Aufschlag von hoch nach tief nur ueber die drei hohen Saiten.
-const STRUM := [1, 0, 0, 0, 1, 0, 0, 2]  # Achtel: 0 Pause, 1 Abschlag, 2 Aufschlag (Update 47: ruhiger)
+## Hat dieser Musiker in dieser Stelle etwas zu spielen? (sonst setzt er sichtbar aus)
+func dran(wer: int) -> bool:
+	if not playing or lied.is_empty():
+		return false
+	var ab: PackedInt32Array = lied.aktiv[wer]
+	var i: int = _dran.get(wer, 0)
+	var now := jetzt()
+	while i + 1 < ab.size() and ab[i + 1] + 300 < now:
+		i += 2
+	_dran[wer] = i
+	return i + 1 < ab.size() and ab[i] - 700 < now
 
 
-static func _strum(out: PackedInt32Array, key: int, chord: Array, t: int, bar: int) -> void:
-	var r: int = 40 + ((key + chord[0] - 40) % 12 + 12) % 12
-	var third: int = (int(chord[1]) - int(chord[0]) + 12) % 12
-	var shape := [r, r + 7, r + 12, r + 12 + third, r + 19]
-	var e8 := bar / 8
-	for k in 8:
-		var t0 := t + k * bar / 8  # genau auf dem Achtel-Raster der Trommeln (step_ms), ohne Rundungs-Drift
-		if STRUM[k] == 1:
-			for i in shape.size():
-				out.append_array([ACC + shape[i], t0 + 12 * i, e8 * 2])
-		elif STRUM[k] == 2:
-			for i in 3:
-				out.append_array([ACC2 + shape[4 - i], t0 + 10 * i, e8])
-
-
-static func _mono(data: PackedInt32Array) -> bool:
-	var over := 0
-	for i in range(1, data.size() / 3):
-		if data[i * 3 + 1] < data[(i - 1) * 3 + 1] + data[(i - 1) * 3 + 2] - 40:
-			over += 1
-	return over * 10 < data.size() / 3
-
-
-## Dur-Tonart mit den meisten passenden Melodie-Toenen (Moll-Lieder landen auf ihrer Paralleltonart, das passt)
-static func _key_of(data: PackedInt32Array) -> int:
-	var best := 0
-	var best_sc := -1.0
-	for k in 12:
-		var sc := 0.0
-		for i in data.size() / 3:
-			if (data[i * 3] - k + 120) % 12 in MAJOR:
-				sc += data[i * 3 + 2]
-		sc += 0.001 * (12 - k)
-		var last: int = data[data.size() - 3]
-		if (last - k + 120) % 12 in [0, 9]:
-			sc *= 1.01  # Schlusston = Grundton (Dur) oder Moll-Grundton
-		if sc > best_sc:
-			best_sc = sc
-			best = k
-	return best
-
-
-## Taktlaenge: 4 typische Notenabstaende, auf 1,2 bis 3 Sekunden begrenzt
-static func _bar_ms(data: PackedInt32Array) -> int:
-	var gaps := []
-	for i in range(1, data.size() / 3):
-		var g: int = data[i * 3 + 1] - data[(i - 1) * 3 + 1]
-		if g > 60:
-			gaps.append(g)
-	if gaps.is_empty():
-		return 2000
-	gaps.sort()
-	var beat: int = gaps[gaps.size() / 2]
-	var bar := beat * 4
-	while bar < 1200:
-		bar *= 2
-	while bar > 3000:
-		bar /= 2
-	return bar
+## [Grundton, Terz, Quinte] des Akkords, der zur Lied-Zeit ms klingt
+func akkord(ms: int) -> Array:
+	if lied.is_empty() or lied.akk.is_empty():
+		return [0, 4, 7]
+	var i: int = SATZ.schlag_nr(lied.schlag, ms + 5) * 3
+	return [lied.akk[i], lied.akk[i + 1], lied.akk[i + 2]]
 
 
 func stop() -> void:
+	_satz_fertig(true)
+	stille()
 	playing = false
 	title = ""
+	lied = {}
 
 
 func _process(_delta: float) -> void:
 	_warm_tick()
-	if not playing:
+	_satz_fertig()
+	_halt_tick()
+	if not playing or lied.is_empty():
 		return
-	var now := Time.get_ticks_msec() - start_ms
-	while idx * 3 + 2 < notes.size() and notes[idx * 3 + 1] <= now:
-		if now - notes[idx * 3 + 1] < 250:  # verpasste Noten (Ruckler) nicht alle auf einmal spielen
-			_pluck(notes[idx * 3])
-		idx += 1
-	var s := now * 8 / bar_ms if now >= 0 else -1  # gemeinsame Uhr: Achtel im selben Bild wie die Gitarre
-	if s >= 0 and s != _step:
-		_step = s
-		step.emit(s)
-	if idx * 3 + 2 >= notes.size() and now > _length() + 1200:
+	var now := jetzt()
+	var s: PackedInt32Array = lied.schlag
+	while _s_i * 4 + 4 < s.size() and s[_s_i * 4 + 4] <= now:
+		_s_i += 1
+		beat_ms = maxi(150, s[_s_i * 4 + 1])
+	var ev: PackedInt32Array = lied.ev
+	while idx < ev.size() and ev[idx] <= now:
+		if now - ev[idx] < 250:  # verpasste Töne (Ruckler) nicht alle auf einmal spielen
+			ton_an.emit(ev[idx + 1], ev[idx + 2], ev[idx + 3], ev[idx + 4])
+		idx += SATZ.FELD
+	if idx >= ev.size() and now > int(lied.ende) + 1200:
 		playing = false
 		if auto:
 			auto = false  # Fritz' eigenes Geklimper: kein Wunsch zu Ende
 			title = ""
 			return
 		song_finished.emit()
-
-
-func _length() -> int:
-	if notes.size() < 3:
-		return 0
-	return notes[notes.size() - 2] + notes[notes.size() - 1]
-
-
-func length_s() -> int:
-	return _length() / 1000
 
 
 # ---------------------------------------------------------------- Lieder einlesen
@@ -491,112 +458,9 @@ static func text_notes(txt: String, bpm: float) -> PackedInt32Array:
 				rest = rest.substr(1)
 			out.append_array([12 * (int(rest) + 1) + semi, int(t), int(dur * beat * 0.9)])
 		t += dur * beat
+	for k in ceili(t / beat):  # alle eingebauten Lieder: 4/4, erster Ton auf der Eins
+		out.append_array([SATZ.META | int(k % 4 == 0), int(k * beat), int(beat)])
 	return out
-
-
-static func _vlq(b: PackedByteArray, pos: Array) -> int:
-	var v := 0
-	while pos[0] < b.size():
-		var c := b[pos[0]]
-		pos[0] += 1
-		v = (v << 7) | (c & 0x7f)
-		if c & 0x80 == 0:
-			break
-	return v
-
-
-static func _be(b: PackedByteArray, at: int, n: int) -> int:
-	var v := 0
-	for i in n:
-		v = (v << 8) | b[at + i]
-	return v
-
-
-## Standard-MIDI-Datei (Format 0/1) -> Noten. Schlagzeug (Kanal 10) wird weggelassen.
-static func parse_midi(b: PackedByteArray) -> PackedInt32Array:
-	if b.size() < 14 or b.slice(0, 4).get_string_from_ascii() != "MThd":
-		return PackedInt32Array()
-	var ntrk := _be(b, 10, 2)
-	var div := _be(b, 12, 2)
-	if div & 0x8000:
-		return PackedInt32Array()  # SMPTE-Zeit: selten, nicht unterstuetzt
-	var tempos := [[0, 500000]]  # [tick, Mikrosekunden pro Viertel]
-	var evs := []  # [tick, note, on]
-	var pos := 14
-	for tr in ntrk:
-		if pos + 8 > b.size() or b.slice(pos, pos + 4).get_string_from_ascii() != "MTrk":
-			break
-		var tl := _be(b, pos + 4, 4)
-		var p := [pos + 8]
-		var end := mini(pos + 8 + tl, b.size())
-		var tick := 0
-		var status := 0
-		while p[0] < end:
-			tick += _vlq(b, p)
-			if p[0] >= end:
-				break
-			var c := b[p[0]]
-			if c & 0x80:
-				status = c
-				p[0] += 1
-			if status == 0xFF:
-				var typ := b[p[0]]
-				p[0] += 1
-				var ln := _vlq(b, p)
-				if typ == 0x51 and ln == 3:
-					tempos.append([tick, _be(b, p[0], 3)])
-				p[0] += ln
-				status = 0
-			elif status == 0xF0 or status == 0xF7:
-				p[0] += _vlq(b, p)
-				status = 0
-			else:
-				var hi := status & 0xF0
-				var ch := status & 0x0F
-				if hi == 0x80 or hi == 0x90:
-					var note := b[p[0]]
-					var vel := b[p[0] + 1]
-					p[0] += 2
-					if ch != 9:
-						evs.append([tick, note, hi == 0x90 and vel > 0])
-				elif hi == 0xC0 or hi == 0xD0:
-					p[0] += 1
-				else:
-					p[0] += 2
-		pos = end
-	tempos.sort_custom(func(a, c): return a[0] < c[0])
-	evs.sort_custom(func(a, c): return a[0] < c[0])
-	var to_ms := func(tick: int) -> int:
-		var ms := 0.0
-		var last_t := 0
-		var us := 500000
-		for tp in tempos:
-			if tp[0] > tick:
-				break
-			ms += (tp[0] - last_t) * us / 1000.0 / div
-			last_t = tp[0]
-			us = tp[1]
-		ms += (tick - last_t) * us / 1000.0 / div
-		return int(ms)
-	var open := {}
-	var out := PackedInt32Array()
-	for e in evs:
-		if e[2]:
-			open[e[1]] = e[0]
-		elif open.has(e[1]):
-			var s: int = to_ms.call(open[e[1]])
-			out.append_array([e[1], s, maxi(60, to_ms.call(e[0]) - s)])
-			open.erase(e[1])
-	# nach Startzeit sortieren und begrenzen
-	var arr := []
-	for i in out.size() / 3:
-		arr.append([out[i * 3], out[i * 3 + 1], out[i * 3 + 2]])
-	arr.sort_custom(func(a, c): return a[1] < c[1])
-	var res := PackedInt32Array()
-	var first: int = arr[0][1] if not arr.is_empty() else 0
-	for i in mini(arr.size(), MAX_NOTES):
-		res.append_array([arr[i][0], arr[i][1] - first, arr[i][2]])
-	return res
 
 
 ## Alle eigenen/geladenen MIDI-Dateien: [[Titel, Pfad], ...]
@@ -614,8 +478,7 @@ func own_songs() -> Array:
 
 
 func load_file(path: String) -> PackedInt32Array:
-	var b := FileAccess.get_file_as_bytes(path)
-	return parse_midi(b)
+	return SATZ.lesen(FileAccess.get_file_as_bytes(path))
 
 
 ## Datei ins Spielfenster gezogen: MIDI (Fritz spielt) oder MP3/OGG (Radio) in den Lieder-Ordner kopieren
@@ -627,7 +490,7 @@ func import_files(files: PackedStringArray) -> Array:
 		if not (audio or lf.ends_with(".mid") or lf.ends_with(".midi")):
 			continue
 		var b := FileAccess.get_file_as_bytes(f)
-		if not audio and parse_midi(b).size() < 3:
+		if not audio and SATZ.lesen(b).size() < 9:
 			continue
 		var fa := FileAccess.open(DIR + f.get_file(), FileAccess.WRITE)
 		if fa:
@@ -756,6 +619,7 @@ func radio_stop() -> void:
 
 
 func _exit_tree() -> void:
+	_satz_fertig(true)
 	if _warm_task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_warm_task)
 		_warm_task = -1

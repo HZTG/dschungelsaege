@@ -45,6 +45,8 @@ func item(platz: int) -> String:
 
 
 func menge(k: String) -> int:
+	if k == "gitarre":  # gehört einem oder nicht, liegt nie im Rucksack
+		return int(main.funktionen != null and main.funktionen.gitarre.meine())
 	return int(main.my_inv.get(k, 0))
 
 
@@ -77,6 +79,8 @@ func inventar(neu: Dictionary, alt: Dictionary) -> void:
 	var l: Array = main.cfg.leiste.duplicate()
 	l.resize(FELDER - ERSTE)
 	var geaendert := false
+	neu = neu.duplicate()
+	neu["gitarre"] = menge("gitarre")
 	for k in main.ITEMS:
 		if str(main.ITEMS[k].use) == "" or int(neu.get(k, 0)) <= 0 or l.has(k):
 			continue
@@ -90,7 +94,7 @@ func inventar(neu: Dictionary, alt: Dictionary) -> void:
 		main._save_settings()
 	if not alt.is_empty():
 		for i in l.size():
-			if l[i] != null and int(neu.get(l[i], 0)) > int(alt.get(l[i], 0)):
+			if l[i] != null and l[i] != "gitarre" and int(neu.get(l[i], 0)) > int(alt.get(l[i], 0)):
 				huepfer[i + ERSTE] = Time.get_ticks_msec()
 
 
@@ -110,6 +114,8 @@ func item_dran() -> String:
 
 ## Taste 1 bis 9. true = war für die Leiste
 func taste(event: InputEvent) -> bool:
+	if main.funktionen and main.funktionen.gitarre.taste(event):
+		return true
 	for i in FELDER:
 		if event.is_action_pressed("item%d" % (i + 1)):
 			waehlen(i, true)
@@ -157,6 +163,9 @@ func benutzen() -> void:
 
 ## Eine Sache benutzen (auch aus dem Rucksack)
 func nutzen(k: String) -> void:
+	if k == "gitarre":
+		main.funktionen.gitarre.klick()
+		return
 	if main.RAUCH.has(k):
 		main.rauchen.benutzen(k)
 		return
@@ -174,7 +183,7 @@ static func verb(k: String) -> String:
 		return "Aufessen"
 	if k.begins_with("trank"):
 		return "Trinken"
-	return {"zigarette": "Rauchen", "joint": "Rauchen", "zigarre": "Rauchen", "feuerwerk": "Zünden", "karte": "Lesen", "kiste": "Aufmachen", "glueck": "Ziehen"}.get(k, "Benutzen")
+	return {"zigarette": "Rauchen", "joint": "Rauchen", "zigarre": "Rauchen", "feuerwerk": "Zünden", "karte": "Lesen", "kiste": "Aufmachen", "glueck": "Ziehen", "gitarre": "Spielen"}.get(k, "Benutzen")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -226,7 +235,7 @@ func _in_hand(p: Node, k: String) -> void:
 	var arbeitet: bool = p.hammer_t > 0.0 or (p.is_local() and main.build_mode)
 	var affe: bool = main.schleichen.haelt(p.peer_id)  # hat einen Affenschwanz in der Hand
 	p.tool_pivot.visible = (k == "" or arbeitet) and not affe
-	var ist: bool = k != "" and k != "#waffe" and not arbeitet and not affe and not main.rauchen.zeigt(p.peer_id, k)
+	var ist: bool = k != "" and k != "#waffe" and k != "gitarre" and not arbeitet and not affe and not main.rauchen.zeigt(p.peer_id, k)  # Gitarre: gitarre.gd hält sie mit beiden Händen
 	_modell(p.arm_r, k if ist else "", Vector3(0, -0.5, -0.12), 0.3, Vector3(PI / 2, 0, 0))
 	if p.view_pivot:
 		p.vtool.visible = p.tool_pivot.visible

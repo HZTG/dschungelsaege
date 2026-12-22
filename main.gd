@@ -351,6 +351,7 @@ const ITEMS := {
 	"messer": {"name": "Schnitzmesser", "color": Color(0.7, 0.72, 0.76), "sell": 8, "use": "+25 % Hack-Schaden, scharf (4 min)"},  # C-Liste Handwerk 2
 	"klompen": {"name": "Holzschuhe", "color": Color(0.74, 0.52, 0.31), "sell": 10, "use": "Schneller laufen (4 min)"},
 	"kiepe": {"name": "Kiepe", "color": Color(0.86, 0.7, 0.36), "sell": 14, "use": "+1 Stamm pro gefälltem Baum (3 min)"},
+	"gitarre": {"name": "Gitarre", "color": Color(0.93, 0.66, 0.33), "sell": 0, "use": "Lied aussuchen und beim Laufen spielen"},
 	"hocker": {"name": "Hocker", "color": Color(0.6, 0.4, 0.23), "sell": 12, "use": "Hinsetzen, ausgeruht: +15 % Hack-Schaden (6 min)"},
 	"kiste": {"name": "Holzkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
 	"samen": {"name": "Dschungel-Samen", "color": Color(0.55, 0.62, 0.25), "sell": 30, "use": ""},  # Update 120: Erkundung
@@ -697,6 +698,9 @@ func _ready() -> void:
 		elif arg == "--selftest":
 			cfg.tut = 99
 			_selftest.call_deferred()
+		elif arg == "--liedcheck":  # Update 149: alle Lieder der Bibliothek durch den Satz, Noten je Musiker
+			preload("res://bandspiel.gd").liedcheck()
+			get_tree().quit()
 		elif arg == "--lanlist":
 			get_tree().create_timer(4.0).timeout.connect(func():
 				print("LANLIST ", lan_games.size(), " ", lan_games.keys())
@@ -3750,11 +3754,11 @@ func _build_sloth(parent: Node3D) -> void:
 	fz.name = "Fz"
 	fz.scale = Vector3.ONE * 1.2
 	sloth.add_child(fz)
-	for pn in ["FritzKoerper", "FritzKopf", "FritzArm"]:
+	for pn in ["FritzRumpf", "FritzGreif", "FritzKopf", "FritzArm"]:
 		var mm := MeshInstance3D.new()
 		mm.mesh = glb_mesh("res://models/faultier.glb", pn)
 		mm.position = glb_pos("res://models/faultier.glb", pn)
-		mm.name = {"FritzKoerper": "body", "FritzKopf": "head", "FritzArm": "arm"}[pn]
+		mm.name = {"FritzRumpf": "body", "FritzGreif": "greif", "FritzKopf": "head", "FritzArm": "arm"}[pn]
 		fz.add_child(mm)
 	_label("Faultier Fritz", Vector3(0, 2.7, 0), sloth, 32)
 
@@ -3762,15 +3766,13 @@ func _build_sloth(parent: Node3D) -> void:
 func _animate_sloth(delta: float) -> void:
 	if sloth == null:
 		return
-	var t := Time.get_ticks_msec() / 1000.0
-	sloth.get_node("Fz/head").rotation.z = sin(t * 1.6) * 0.18
-	sloth.get_node("Fz/arm").rotation.x = 0.1 + sin(t * 9.0) * 0.1  # Update 114: nur nach vorn schwingen, sonst steckten die Krallen in der Gitarre
 	if juke and juke.playing:
-		sloth.get_node("Fz/arm").rotation.x = 0.14 + sin(t * 14.0) * 0.14
-		sloth.get_node("Fz/head").rotation.z = sin(t * 4.0) * 0.25  # wippt im Takt
-		return
+		return  # beim Spielen bewegt ihn bandspiel.gd, genau zu seinen Tönen
+	var t := Time.get_ticks_msec() / 1000.0
+	sloth.get_node("Fz/head").rotation = Vector3(0, 0, sin(t * 1.6) * 0.18)
+	sloth.get_node("Fz/arm").rotation.x = 0.04 + sin(t * 1.3) * 0.03  # Update 114: nur nach vorn schwingen, sonst steckten die Krallen in der Gitarre
 	# v33: statt zufaelliger Toene spielt Fritz von sich aus ganze Lieder mit echten Akkorden
-	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 30.0 and juke.radio_file == "" and not band_pause():  # Update 41: nicht gegen das Radio anspielen
+	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 30.0 and juke.radio_file == "" and not band_pause() and not funktionen.gitarre.spielt_nah(drum_p, 45.0):  # Update 41: nicht gegen das Radio anspielen
 		pluck_acc -= delta
 		if pluck_acc <= 0.0:
 			pluck_acc = 6.0  # kurze Pause zwischen zwei Liedern
@@ -4031,7 +4033,7 @@ func _wood_style(alpha := 0.94) -> StyleBoxTexture:
 ## Kleines gerendertes Icon (res://icons, aus Blender) oder null
 ## Das echte Modell einer Sache (art/items.py): größte Kante gr Meter, steht auf seinem Nullpunkt
 func item_modell(mi: MeshInstance3D, item: String, gr: float) -> void:
-	mi.mesh = glb_mesh("res://models/items.glb", item)
+	mi.mesh = glb_mesh("res://models/items.glb", item) if item != "gitarre" else glb_mesh("res://models/gitarre.glb", "Gitarre")
 	mi.material_override = null
 	mi.scale = Vector3.ONE * gr
 
@@ -6254,6 +6256,10 @@ func _on_peer_connected(id: int) -> void:
 		get_tree().create_timer(5.0).timeout.connect(func(): _radio_start("rt.ogg", "Host"))
 	if juke and juke.radio_file != "":  # Update 106: Neuer hört das laufende Radio-Lied mit
 		_radio_start(juke.radio_file, radio_by, id)
+	if juke and juke.playing and not juke.auto:  # Update 149: die Band spielt schon, der Neue steigt an derselben Stelle ein
+		play_song_z.rpc_id(id, juke.title, juke.SATZ.packen(juke.daten), song_by, juke.jetzt())
+	if funktionen:
+		funktionen.gitarre.an_neuen(id)
 	if laster:
 		laster.an_neuen(id)  # Update 106
 	_send_team(id, "")
@@ -6865,6 +6871,9 @@ func nimm(peer: int, item: String, n: int) -> void:
 
 
 func _give(peer: int, item: String, n: int) -> void:
+	if item == "gitarre":  # gehört dem Spieler selbst, nicht in den Rucksack
+		funktionen.gitarre.geben(peer)
+		return
 	if not inv.has(peer):
 		inv[peer] = {}
 	inv[peer][item] = mini(int(inv[peer].get(item, 0)) + n, 999)
@@ -10834,30 +10843,20 @@ func _selftest() -> void:
 			fails.append("bandpause %s %s %d" % [paused_ok, band_pause(), song_queue.size()])
 		stop_song()
 		song_queue.clear()
-		# Band-Stimmung: Akkord-Zeitleiste trifft jeden Anschlag, Trommel-Toene gleichstufig (ganze Halbtoene), Buehne ohne Ueberlappung
-		var ode: Dictionary = juke.SONGS[2]
-		var hn: PackedInt32Array = juke.harmonize(juke.text_notes(ode.n, ode.bpm))
-		var ct: PackedInt32Array = juke.chord_track(hn, juke._bar_ms(juke.text_notes(ode.n, ode.bpm)))
-		juke.chords = ct
+		# Band (Update 149): Rollen, Bass, kaputte Dateien, Akkorde. Trommel-Töne gleichstufig (ganze Halbtöne), Bühne ohne Überlappung
+		fails.append_array(bandspiel.selbsttest())
 		var st_bad := 0
-		for i in hn.size() / 3:
-			if hn[i * 3] >= juke.ACC and hn[i * 3] < juke.ACC2 and (hn[i * 3] - juke.ACC) % 12 != juke.chord_at(hn[i * 3 + 1]) and (hn[i * 3] - juke.ACC) % 12 != (juke.chord_at(hn[i * 3 + 1]) + 7) % 12 \
-					and (hn[i * 3] - juke.ACC) % 12 != (juke.chord_at(hn[i * 3 + 1]) + 3) % 12 and (hn[i * 3] - juke.ACC) % 12 != (juke.chord_at(hn[i * 3 + 1]) + 4) % 12:
-				st_bad += 1  # Saite gehoert nicht zum Akkord, den chord_at fuer diesen Moment meldet
 		for r in 12:
-			band_t.root = r
-			for semi in [0, 7, 12, 19]:
-				var hb: float = 12.0 * log(_drum_pitch(semi, 150.0) * 150.0 / 130.81) / log(2.0) - (r + semi)
-				if absf(hb - roundf(hb / 12.0) * 12.0) > 0.01:
-					st_bad += 100
+			var hb: float = 12.0 * log(bandspiel.oktave(juke.hz(48 + r) / 150.0) * 150.0 / 130.8128) / log(2.0) - r
+			if absf(hb - roundf(hb / 12.0) * 12.0) > 0.01:
+				st_bad += 100
 		var bue_pl: Dictionary = dorf.plaetze() if dorf else {}
 		for k1 in bue_pl:
 			for k2 in bue_pl:
 				if k1 < k2 and _flat(bue_pl[k1]).distance_to(_flat(bue_pl[k2])) < float(dorf.FUSS[k1][1]) + float(dorf.FUSS[k2][1]):
 					st_bad += 1000
-		if ct.size() < 10 or st_bad > 0:
-			fails.append("band-stimmung %d %d" % [ct.size(), st_bad])
-		juke.chords = PackedInt32Array()
+		if st_bad > 0:
+			fails.append("band-stimmung %d" % st_bad)
 		# Update 54: Arbeitsposten setzen, Abgabepunkt gefunden, Baum am Posten (Helfer-Plan: kein Lohn mehr)
 		_hw_ensure(1)
 		var ppos := _polar(1, 1.0, 0.6)
@@ -11249,9 +11248,7 @@ func _selftest() -> void:
 		if lauf116 != "":
 			w6f.append("nebeltal-lauf " + lauf116)
 		prog["waechter"] = wz72
-		# Update 73: Dorf (Bass-Ton, Brot, Brief, Nachtmarkt, Lohn)
-		if dorf.bass_note(4) != 28 or dorf.bass_note(3) != 39:
-			w6f.append("bass")
+		# Update 73: Dorf (Brot, Brief, Nachtmarkt, Lohn)
 		money = maxf(money, dorf.preis(60.0))
 		var bm73 := money
 		dorf.req_brot()
@@ -13424,9 +13421,6 @@ func _shot() -> void:
 			local_player.pitch = -0.05
 			if not local_player.first_person:
 				local_player.toggle_view()
-			band_t.sing = 9.0
-			band_t.flute = 9.0
-			band_t.shake = 9.0
 		if a.begins_with("--u41") and local_player:  # Update 41: Musik & Freunde
 			prog.earned = 4.8e6
 			prog.ms = 99
@@ -13439,7 +13433,6 @@ func _shot() -> void:
 				if not local_player.first_person:
 					local_player.toggle_view()
 				juke.radio_file = "Holzfaeller-Hits.mp3"
-				drum_hit[0] = 99.0
 			elif a == "--u41fahne":
 				prog.wappen = [1, 2]
 				_wappen_visual()
@@ -14987,12 +14980,13 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_Flohmarkt": "Morgen liegt hier etwas anderes.",
 	"fk_Musikanten": "Hör den Musikern im Wald zu, dann stehen ihre Lieder hier.",
 	"fk_Messen": "Miss gefällte Bäume und halte den Rekord.",
+	"fk_Gitarre": "Such dir ein Lied aus. Beim Spielen kannst du laufen.",
 }
 const OVERLAY_ICONS := {"bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
-	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen"}
+	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
@@ -16125,9 +16119,8 @@ func _juke_setup() -> void:
 	add_child(juke)
 	juke.setup(self, sloth)
 	juke.song_finished.connect(_song_done)
-	juke.step.connect(_band_step)
 	juke.lib_changed.connect(func():
-		if overlay_kind == "fritz":
+		if overlay_kind in ["fritz", "fk_Gitarre"]:
 			_fill_overlay())
 	get_window().files_dropped.connect(_on_files_dropped)
 
@@ -16144,18 +16137,22 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 
 
 func wish_song(t: String, data: PackedInt32Array) -> void:
-	if data.size() < 3:
+	if data.size() < 9:
 		notify_local("Das Lied konnte Fritz nicht lesen.")
 		return
-	req_song.rpc_id(1, t, data)
+	req_song_z.rpc_id(1, t, juke.SATZ.packen(data))
 	play_sfx("pop", null, -6.0, 1.2)
 
 
+## Übers Netz reisen die Noten gepackt (bandsatz.gd), die großen MIDIs sonst über 100 KB
 @rpc("any_peer", "call_local", "reliable")
+func req_song_z(t: String, z: PackedByteArray) -> void:
+	if multiplayer.is_server():
+		req_song(t, juke.SATZ.auspacken(z))
+
+
 func req_song(t: String, data: PackedInt32Array) -> void:
-	if not multiplayer.is_server():
-		return
-	if data.size() % 3 != 0 or data.size() > juke.MAX_NOTES * 3 or t.length() > 60:
+	if data.size() < 9 or data.size() % 3 != 0 or t.length() > 60:
 		return
 	var p := _player(_sender())
 	var by: String = p.player_name if p else "?"
@@ -16176,7 +16173,7 @@ func _start_next_song() -> void:
 	if song_queue.is_empty() or band_pause():
 		return
 	var s: Dictionary = song_queue.pop_front()
-	play_song.rpc(s.t, s.n, s.by)
+	play_song_z.rpc(s.t, juke.SATZ.packen(s.n), s.by, 0)
 	_sync_song_queue()
 
 
@@ -16194,9 +16191,14 @@ func sync_song_queue(v: Array) -> void:
 		_fill_overlay()
 
 
+## ab: so viele ms läuft das Lied schon (für Spieler, die mittendrin dazukommen)
 @rpc("authority", "call_local", "reliable")
-func play_song(t: String, data: PackedInt32Array, by: String) -> void:
-	juke.play(t, data)
+func play_song_z(t: String, z: PackedByteArray, by: String, ab: int) -> void:
+	play_song(t, juke.SATZ.auspacken(z), by, ab)
+
+
+func play_song(t: String, data: PackedInt32Array, by: String, ab := 0) -> void:
+	juke.play(t, data, false, ab)
 	song_by = by
 	notify_local("Fritz spielt: %s  (Wunsch von %s)   +10 %% Geld solange Musik läuft" % [t, by])
 	if overlay_kind == "fritz":
@@ -16272,19 +16274,25 @@ func _fill_fritz() -> void:
 		for i in queue_view.size():
 			parts.append("%d. %s (%s)" % [i + 1, queue_view[i][0], queue_view[i][1]])
 		guistil.hinweis(overlay_body, "Als Nächstes:  " + "   ".join(parts))
-	guistil.reiter(overlay_body, ["Fritz' Lieder", "Deine Lieder", "Bibliothek", "Bühne"], fritz_tab, func(i: int):
+	lieder_liste("Wünschen", wish_song, ["Bühne"])
+	if fritz_tab == 3:
+		dorf.fill_buehne(overlay_body)  # Update 75: wer spielt, wer wo steht
+
+
+## Alle Lieder zum Aussuchen: für Fritz (Wünschen) und für die eigene Gitarre (Spielen). cb bekommt Titel und Noten
+func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
+	fritz_tab = mini(fritz_tab, 2 + mehr.size())
+	guistil.reiter(overlay_body, ["Fritz' Lieder", "Deine Lieder", "Bibliothek"] + mehr, fritz_tab, func(i: int):
 		fritz_tab = i
 		if i == 2 and juke.lib_state in ["", "fehler"]:
 			juke.fetch_library()
 		_fill_overlay())
 	match fritz_tab:
-		3:
-			dorf.fill_buehne(overlay_body)  # Update 75: wer spielt, wer wo steht
 		0:
 			var grid: GridContainer = guistil.raster(overlay_body)
 			for sd in juke.SONGS:
 				var d: Dictionary = sd
-				_song_card(grid, d.t, "Fritz kann es auswendig", "Wünschen", func(): wish_song(d.t, juke.text_notes(d.n, d.bpm)))
+				_song_card(grid, d.t, "Fritz kann es auswendig", knopf, func(): cb.call(d.t, juke.text_notes(d.n, d.bpm)))
 		1:
 			guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Eigene Musik", "Zieh eine Datei ins Spielfenster.\n[b].mid[/b] spielt Fritz, [b].mp3[/b] und [b].ogg[/b] spielt das Radio.",
 				[["Ordner öffnen", true, func(): OS.shell_open(ProjectSettings.globalize_path(juke.DIR))]], "card", -1, true)
@@ -16295,8 +16303,8 @@ func _fill_fritz() -> void:
 			for o in own:
 				var path: String = o[1]
 				var t: String = o[0]
-				_song_card(grid, t, "Deine Datei", "Wünschen", func(): wish_song(t, juke.load_file(path)))
-			var radio: Array = juke.radio_files()
+				_song_card(grid, t, "Deine Datei", knopf, func(): cb.call(t, juke.load_file(path)))
+			var radio: Array = juke.radio_files() if knopf == "Wünschen" else []
 			if not radio.is_empty():
 				guistil.leiste(overlay_body, "Radio für alle")
 				if juke.radio_file != "":
@@ -16320,7 +16328,7 @@ func _fill_fritz() -> void:
 					var sub: String = str(ent.get("k", ""))
 					if juke.has_file(str(ent.get("f", ""))):
 						var fp: String = juke.DIR + str(ent.f).get_file()
-						_song_card(grid, str(ent.t), sub, "Wünschen", func(): wish_song(str(ent.t), juke.load_file(fp)))
+						_song_card(grid, str(ent.t), sub, knopf, func(): cb.call(str(ent.t), juke.load_file(fp)))
 					else:
 						_song_card(grid, str(ent.t), sub, "Laden", func():
 							juke.download(ent)
@@ -20372,9 +20380,6 @@ void fragment() {
 }
 """
 var band := {}           # Teile von Radio, Trommler und Fahne
-var drum_last := 0
-var drum_hand := 0
-var drum_hit := [0.0, 0.0]
 
 
 func _build_band() -> void:
@@ -20404,7 +20409,7 @@ func _build_band() -> void:
 	bo.position = Vector3(0, 0, -0.55)
 	d.add_child(bo)
 	var ape := Node3D.new()
-	ape.position = Vector3(0, 0.42, 0.2)  # sitzt auf dem Hocker
+	ape.position = Vector3(0, -0.085, 0.2)  # sitzt auf dem Hocker (Hocker oben 0.465)
 	d.add_child(ape)
 	for pn in ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"]:
 		var mm := MeshInstance3D.new()
@@ -20412,11 +20417,9 @@ func _build_band() -> void:
 		mm.position = glb_pos("res://models/affe.glb", pn)
 		ape.add_child(mm)
 		band[pn] = mm
-	band.AffeBeinL.rotation.x = -1.3
-	band.AffeBeinR.rotation.x = -1.3
+	band.AffeBeinL.rotation.x = 1.3
+	band.AffeBeinR.rotation.x = 1.3
 	_label("Bongo", Vector3(0, 2.2, 0), d, 30).visibility_range_end = 25.0
-	if juke:
-		juke.note_on.connect(_on_juke_note)
 	# Fahnenmast mit Team-Wappen
 	var f := Node3D.new()
 	f.position = FLAG_POS
@@ -20452,33 +20455,6 @@ func _wappen_visual() -> void:
 	sm.set_shader_parameter("zeichen", icon_tex(WAPPEN_ZEICHEN[clampi(int(w[1]), 0, WAPPEN_ZEICHEN.size() - 1)]))
 
 
-## Update 45: Bongo spielt jetzt im Takt (_band_groove), hier spielen Floete und Gesang die Melodie mit
-## Der Akkord-Grundton kommt jetzt aus juke.chord_at (gemeinsame Uhr in _band_step), nicht mehr von hier
-func _on_juke_note(n: int) -> void:
-	if n >= juke.ACC or not _band_near() or band_pause():
-		return
-	var now := Time.get_ticks_msec()
-	if now - int(band_t.mel) < 90:
-		return  # mehrstimmige Lieder: nur eine Stimme mitspielen
-	band_t.mel = now
-	# abwechselnd je 2 Takte Floete oder Gesang, nie beide zugleich (zwei Klangfarben auf demselben Ton klangen schief)
-	var phrase: int = int((now - juke.start_ms) / maxi(1, juke.bar_ms * 2)) % 2
-	if phrase == 0 or not dorf or not dorf.spielt("rosi"):
-		if _band_play("tukan", "floete", pow(2.0, (n - 60) / 12.0), -15.0):
-			band_t.flute = 0.3
-			return
-	if _band_play("rosi", "gesang", pow(2.0, (n - 67) / 12.0), -14.0):
-		band_t.sing = 0.3
-
-
-func _bongo(hand: int, vol: float) -> void:
-	if dorf and not dorf.spielt("bongo"):
-		return
-	drum_hand = hand
-	drum_hit[hand] = 0.14
-	play_sfx("bongo", drum_p + Vector3(0, 0.8, 0), vol - 4.0, 1.0 if hand == 0 else 1.5, true)  # tief und eine Quinte hoeher
-
-
 func _band_anim(delta: float) -> void:
 	if band.is_empty():
 		return
@@ -20492,54 +20468,24 @@ func _band_anim(delta: float) -> void:
 	if on:
 		band.note.position.y = 1.9 + fmod(t * 0.6, 1.0)
 		band.note.modulate.a = 1.0 - fmod(t * 0.6, 1.0)
-	for k in 2:
-		drum_hit[k] = maxf(0.0, drum_hit[k] - delta)
-	var playing: bool = juke != null and juke.playing
-	band.AffeArmL.rotation = Vector3(-1.0 - (0.0 if drum_hit[0] > 0.0 else 0.5), 0, -0.2)  # Hand hoch, dann auf das Fell
-	band.AffeArmR.rotation = Vector3(-1.0 - (0.0 if drum_hit[1] > 0.0 else 0.5), 0, 0.2)
-	band.AffeKopf.rotation = Vector3(sin(t * 6.0) * 0.12 if playing and (dorf == null or dorf.spielt("bongo")) else 0.0, sin(t * 0.5) * 0.3, 0)
-	band.AffeSchwanz.rotation.y = sin(t * 3.0) * 0.5
-	_band_groove()
-	_band2_anim(delta, t, playing or on)
+	if bandspiel:
+		bandspiel.bild(delta)
 
 
 # ---------------------------------------------------------------- Update 45: Fritz' Band
-# Bongo trommelt im Takt zu jedem Lied (Fritz, Wunschlieder, Radio), dazu Tukan Tiki (Floete),
-# Frosch Quaki (Rasseln) und Papageien-Dame Rosi (Gesang mit Kokos-Mikro). Alles nur lokal, kein Netz.
+# Bongo trommelt, dazu Tukan Tiki (Floete), Frosch Quaki (Rasseln) und Papageien-Dame Rosi (Gesang mit Kokos-Mikro).
+# Wer wann welchen Ton spielt: bandsatz.gd, Klang und Bewegung: bandspiel.gd. Alles nur lokal, kein Netz.
 
 const BAND2 := {"tukan": Vector3(5.6, 0, 2.4), "frosch": Vector3(7.6, 0, 0.9), "rosi": Vector3(4.2, 0, 4.4)}  # zum Lagerfeuer
 const BAND_HEAR := 60.0
-var band_t := {"step": -1, "mel": 0, "flute": 0.0, "sing": 0.0, "shake": 0.0, "beat_last": 0, "avg": 0.0, "hand": 0, "heard": 0.0, "tip": false, "root": 0, "chord_ms": 0}
+var bandspiel: Node
 var band_pl := {}  # Mitglied -> [AudioStreamPlayer3D, ...]
 
 
 func _build_sfx_band(rate: int) -> void:
-	var fl := PackedFloat32Array()  # Bambusfloete, C5, mit Hauch und Vibrato
-	fl.resize(int(rate * 0.5))
-	var ph := 0.0
-	for i in fl.size():
-		var t := float(i) / rate
-		var env := minf(1.0, t / 0.04) * (1.0 if t < 0.32 else maxf(0.0, 1.0 - (t - 0.32) / 0.18))
-		ph += TAU * 523.25 * (1.0 + sin(TAU * 5.5 * t) * 0.006 * minf(1.0, t / 0.2)) / rate
-		fl[i] = (sin(ph) + 0.25 * sin(2.0 * ph) + 0.08 * sin(3.0 * ph) + randf_range(-0.08, 0.08)) * env * 0.32
-	sfx["floete"] = _wav(fl, rate)
-	var ge := PackedFloat32Array()  # Gesang "la", G4: Obertoene um die Formanten von "a"
-	ge.resize(int(rate * 0.42))
-	ph = 0.0
-	for i in ge.size():
-		var t := float(i) / rate
-		var env := (0.35 + 0.65 * minf(1.0, t / 0.06)) * minf(1.0, t / 0.01) * (1.0 if t < 0.3 else maxf(0.0, 1.0 - (t - 0.3) / 0.12))
-		var f0 := 392.0 * (1.0 + sin(TAU * 6.0 * t) * 0.012 * minf(1.0, t / 0.15))
-		ph += TAU * f0 / rate
-		var s := 0.0
-		for k in range(1, 11):
-			var fk := 392.0 * k
-			s += (exp(-pow((fk - 800.0) / 300.0, 2.0)) + 0.6 * exp(-pow((fk - 1150.0) / 350.0, 2.0)) + 0.3 / k) * sin(ph * k)
-		ge[i] = s * env * 0.22
-	sfx["gesang"] = _wav(ge, rate)
 	var ra := PackedFloat32Array()  # Rassel: zwei kurze, helle Rausch-Koerner
 	ra.resize(int(rate * 0.12))
-	var prev := 0.0
+	var prev := 0.0  # Flöte und Gesang: jukebox.gd _halteton
 	for i in ra.size():
 		var t := float(i) / rate
 		var nz := randf_range(-1.0, 1.0)
@@ -20547,6 +20493,15 @@ func _build_sfx_band(rate: int) -> void:
 		prev = nz
 		ra[i] = hp * (exp(-t * 45.0) + 0.5 * exp(-maxf(0.0, t - 0.035) * 60.0) * (1.0 if t > 0.035 else 0.0)) * 0.3
 	sfx["rassel"] = _wav(ra, rate)
+	var sch := PackedFloat32Array()  # Schelle (offene Hi-Hat, Tamburin): viele kleine Rassel-Körner, klingt länger
+	sch.resize(int(rate * 0.38))
+	prev = 0.0
+	for i in sch.size():
+		var t := float(i) / rate
+		var nz := randf_range(-1.0, 1.0)
+		sch[i] = (nz - prev) * (exp(-t * 11.0) * (0.55 + 0.45 * absf(sin(t * 95.0))) + 0.1 * sin(TAU * 5200.0 * t) * exp(-t * 9.0)) * 0.3
+		prev = nz
+	sfx["schelle"] = _wav(sch, rate)
 
 
 func _build_band2() -> void:
@@ -20577,7 +20532,7 @@ func _build_band2() -> void:
 	band.tk = tk
 	for pn in ["BTukan", "BTukanFluegelL", "BTukanFluegelR"]:
 		band[pn] = _band_part(tk, g, pn, glb_pos(g, pn))
-	band.Floete = _band_part(tk, g, "Floete", Vector3(0.18, 0.74, -0.32))
+	band.Floete = _band_part(tk, g, "Floete", Vector3(0.16, 0.7, -0.33))
 	_label("Tiki", Vector3(0, 2.1, 0), band.tukan, 30).visibility_range_end = 25.0
 	# Frosch Quaki auf dem Pilz, Rasseln in beiden Haenden
 	_band_part(band.frosch, g, "Pilzhocker", Vector3.ZERO)
@@ -20597,9 +20552,16 @@ func _build_band2() -> void:
 	band.rosi.add_child(ro)
 	band.ro = ro
 	var pg := "res://models/papagei.glb"
-	for pn in ["Papagei", "PWingL", "PWingR"]:
+	for pn in ["RosiKoerper", "RosiSchnabel", "PWingL", "PWingR"]:  # Unterschnabel klappt beim Singen
 		band["R" + pn] = _band_part(ro, pg, pn, glb_pos(pg, pn))
 	_label("Rosi", Vector3(0, 2.7, 0), band.rosi, 30).visibility_range_end = 25.0
+	bandspiel = preload("res://bandspiel.gd").new()
+	bandspiel.name = "Bandspiel"
+	bandspiel.main = self
+	bandspiel.juke = juke
+	bandspiel.greif = sloth.get_node("Fz/greif")
+	bandspiel.schnabel = band.RRosiSchnabel
+	add_child(bandspiel)
 
 
 func _band_part(parent: Node3D, g: String, pn: String, pos: Vector3) -> MeshInstance3D:
@@ -20612,98 +20574,6 @@ func _band_part(parent: Node3D, g: String, pn: String, pos: Vector3) -> MeshInst
 
 func _band_near() -> bool:
 	return local_player != null and is_instance_valid(local_player) and local_player.global_position.distance_to(drum_p) < BAND_HEAR
-
-
-## true, wenn der Ton gespielt wurde (Musiker spielt und Klang an)
-func _band_play(k: String, snd: String, pitch: float, vol: float) -> bool:
-	if dorf and not dorf.spielt({"tukan": "tiki", "frosch": "quaki"}.get(k, k)):
-		return false
-	if not band_pl.has(k) or not sfx.has(snd) or float(cfg.sfx) <= 0.0:
-		return false
-	var pls: Array = band_pl[k]
-	var p: AudioStreamPlayer3D = pls[0]
-	for q in pls:
-		if not q.playing:
-			p = q
-			break
-	p.stream = sfx[snd]
-	while pitch > 4.0:  # ausserhalb des Bereichs: Oktave verschieben statt klemmen (Klemmen = falscher Ton)
-		pitch *= 0.5
-	while pitch < 0.25:
-		pitch *= 2.0
-	p.pitch_scale = pitch
-	p.volume_db = vol + linear_to_db(float(cfg.sfx) / 100.0)
-	p.play()
-	return true
-
-
-## Schlagzeug im Takt: bei Fritz' Liedern aus der Schlaglaenge, beim Radio aus den Bass-Schlaegen
-func _band_groove() -> void:
-	if juke == null or not _band_near() or band_pause():
-		band_t.step = -1
-		return
-	if juke.playing:
-		_band_listen()  # die Schlaege selbst kommen aus juke.step (_band_step)
-	elif juke.radio_file != "":
-		var e: float = juke.radio_bass()
-		band_t.avg = lerpf(float(band_t.avg), e, 0.05)
-		var nowm := Time.get_ticks_msec()
-		if e > float(band_t.avg) * 1.35 and e > 0.001 and nowm - int(band_t.beat_last) > 230:
-			band_t.beat_last = nowm
-			band_t.hand = 1 - int(band_t.hand)
-			# Tonart des Radios ist unbekannt: nur feste Trommeln, keine geratenen Tonhoehen
-			_bongo(int(band_t.hand), -8.0)
-			if randf() < 0.25:
-				_perc("slap", 0, -15.0)
-			_band_play("frosch", "rassel", 1.1, -14.0)
-			band_t.shake = 0.12
-		_band_listen()
-
-
-## Gemeinsame Uhr (juke.step, jedes Achtel): Akkord fuer dieses Achtel aus der Zeitleiste, dann Trommeln, Bass, Rassel
-func _band_step(step: int) -> void:
-	if not juke.playing or not _band_near() or band_pause():
-		band_t.step = -1
-		return
-	band_t.step = step
-	band_t.root = juke.chord_at(juke.step_ms(step))
-	_bongo_step(step)
-	var s := step % 8
-	if _band_play("frosch", "rassel", 1.0 if s % 2 == 0 else 1.2, -19.0 if s % 2 == 0 else -15.0):
-		band_t.shake = 0.12
-
-
-## Erstes Mal bei der Band: kurzer Hinweis, nach 20 s Zuhoeren ein Sammelbuch-Eintrag (der Host traegt ein)
-func _band_listen() -> void:
-	if not bool(band_t.tip):
-		band_t.tip = true
-		notify_local("Fritz' Band spielt!  Bongo trommelt, Tiki flötet, Quaki rasselt und Rosi singt.  Auch zum Radio.")
-	band_t.heard = float(band_t.heard) + get_process_delta_time()
-	if float(band_t.heard) > 20.0 and multiplayer.is_server():
-		book_add("band")
-
-
-func _band2_anim(delta: float, t: float, music: bool) -> void:
-	if not band.has("tk"):
-		return
-	for k in ["flute", "sing", "shake"]:
-		band_t[k] = maxf(0.0, float(band_t[k]) - delta)
-	var sway := sin(t * TAU * 1000.0 / float(juke.beat_ms if juke and juke.playing else 520) * 0.5) if music else 0.0
-	var an := func(k: String) -> bool: return music and (dorf == null or dorf.spielt(k))  # Pause: kein Wippen
-	band.tk.rotation.z = sway * 0.08 if an.call("tiki") else 0.0
-	band.tk.position.y = 0.5 + (0.03 if float(band_t.flute) > 0.0 else 0.0)
-	band.BTukanFluegelL.rotation.x = -0.9 + (0.1 if float(band_t.flute) > 0.0 else 0.0)
-	band.BTukanFluegelR.rotation.x = -0.9 - (0.1 if float(band_t.flute) > 0.0 else 0.0)
-	band.Floete.visible = true
-	band.fr.rotation.y = sway * 0.12 if an.call("quaki") else 0.0
-	var sh := 0.35 if float(band_t.shake) > 0.06 else 0.0
-	band.FroschArmL.rotation.x = -0.2 - sh
-	band.FroschArmR.rotation.x = -0.2 - (0.35 - sh if an.call("quaki") else 0.0)
-	band.ro.rotation.z = sway * 0.1 if an.call("rosi") else 0.0
-	var sing := float(band_t.sing) > 0.0
-	band.RPWingL.rotation.z = (0.5 + sin(t * 18.0) * 0.2) if sing else 0.0
-	band.RPWingR.rotation.z = -((0.5 + sin(t * 18.0) * 0.2) if sing else 0.0)
-	band.RPapagei.rotation.x = -0.15 if sing else 0.0
 
 
 func _fill_wappen() -> void:
@@ -22448,7 +22318,7 @@ func _geheim_deko_tick() -> void:
 
 # ---------------------------------------------------------------- Update 53 (Adrian: "der affe soll vieleicht auch mehr toene spielen")
 # Bongo hat jetzt ein ganzes Set: tiefe Conga, zwei Bongos, Slap, Holzblock und Becken. Die Trommeln sind auf den
-# Grundton des Akkords gestimmt, den Fritz gerade spielt (Quinte, Oktave), und alle 4 Takte gibt es ein Fill.
+# Grundton des Akkords gestimmt, der gerade klingt (bandspiel.gd _trommel).
 
 func _build_sfx_percussion(rate: int) -> void:
 	var cg := PackedFloat32Array()  # tiefe Conga
@@ -22480,69 +22350,6 @@ func _build_sfx_percussion(rate: int) -> void:
 		last = nz
 		bk[i] = (hp * 0.6 + sin(TAU * 3150.0 * t) * 0.08 + sin(TAU * 4720.0 * t) * 0.05) * exp(-t * 2.6) * (1.0 - exp(-t * 400.0)) * 0.35
 	sfx["becken"] = _wav(bk, rate)
-
-
-## Ton relativ zum Akkord-Grundton -> pitch_scale fuer ein Sample mit Grundfrequenz base (gleichstufig, exakt)
-func _drum_pitch(semi: int, base: float) -> float:
-	var f := 130.81 * pow(2.0, (int(band_t.root) + semi) / 12.0)  # Grundton in der Oktave ab C3
-	var p := f / base
-	while p > 3.2:  # zu hoch/tief: um eine Oktave verschieben statt klemmen (Klemmen gaebe einen falschen Ton)
-		p *= 0.5
-	while p < 0.5:
-		p *= 2.0
-	return p
-
-
-func _bongo_tone(hand: int, semi: int, vol: float) -> void:
-	if dorf and not dorf.spielt("bongo"):
-		return
-	drum_hand = hand
-	drum_hit[hand] = 0.14
-	play_sfx("bongo", drum_p + Vector3(0, 0.8, 0), vol - 5.0 + randf_range(-1.5, 1.5), _drum_pitch(semi, 150.0), true)  # Lebendigkeit ueber die Lautstaerke, nicht ueber die Tonhoehe
-
-
-func _perc(k: String, semi: int, vol: float) -> void:
-	if dorf and not dorf.spielt("bongo"):
-		return
-	var base := {"conga": 96.0, "holzblock": 880.0 / 4.0}
-	play_sfx(k, drum_p + Vector3(0, 0.8, 0), vol - 5.0 + randf_range(-1.5, 1.5), _drum_pitch(semi, base[k]) if base.has(k) else 1.0, true)
-
-
-func _bongo_step(step: int) -> void:
-	if dorf:
-		dorf.bass_step(step)  # Update 73: Waschbaer Ronny (Kontrabass) + Cousine Fine (Marimba)
-	var s := step % 8
-	var bar := step / 8
-	if bar % 4 == 3 and s >= 4:  # Fill: Oktave, Quinte, Terz, Grundton
-		_bongo_tone(s % 2, [12, 7, 4, 0][s - 4], -8.0 + (s - 4) * 0.5)
-		if s == 7:
-			_perc("slap", 0, -11.0)
-		return
-	match s:
-		0:
-			_perc("conga", -12, -6.0)
-			drum_hit[0] = 0.14
-			if bar % 4 == 0:
-				_perc("becken", 0, -16.0)
-		1:
-			if randf() < 0.3:
-				_bongo_tone(1, 12, -15.0)
-		2:
-			_perc("holzblock", 12 if bar % 2 == 0 else 19, -15.0)
-		3:
-			_bongo_tone(1, 7, -9.0)
-		4:
-			_bongo_tone(0, 0, -7.5)
-		5:
-			if bar % 2 == 1:
-				_perc("slap", 0, -12.0)
-				drum_hit[1] = 0.14
-			elif randf() < 0.4:
-				_bongo_tone(1, 7, -14.0)
-		6:
-			_bongo_tone(1, 12, -9.0)
-		7:
-			_bongo_tone(1, [7, 10, 12, 5][bar % 4], -12.0)
 
 
 # ---------------------------------------------------------------- Update 54: Arbeitsposten (Adrian: Helfer wie die Shabtis in "How They Built the Pyramids")
