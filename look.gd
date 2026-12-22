@@ -321,7 +321,7 @@ func fill() -> void:
 		tab = i
 		main._fill_overlay())
 	if main.menues and not (main.schrank and main.schrank.aktiv):  # am Kleiderschrank sieht man die echte Figur
-		main.menues.figur(body)
+		main.menues.figur(g.blatt(body))
 	match tab:
 		0:
 			var n := 0

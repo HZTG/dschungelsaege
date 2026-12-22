@@ -83,7 +83,7 @@ func fill_rucksack() -> void:
 		var br := HBoxContainer.new()
 		br.add_theme_constant_override("separation", 8)
 		if it.use != "":
-			_klein(br, "Rauchen" if key in main.RAUCH else ("Trinken" if str(key).begins_with("trank") else ("Zünden" if key == "feuerwerk" else ("Essen" if key in ["kokos", "melone", "banane", "gold", "grillfisch", "pilz", "goldpilz"] else "Benutzen"))), func(): main.req_item.rpc_id(1, key, "use"))
+			_klein(br, "Rauchen" if key in main.RAUCH else ("Trinken" if str(key).begins_with("trank") else ("Zünden" if key == "feuerwerk" else ("Aufessen" if key in ["kokos", "melone", "banane", "gold", "grillfisch", "pilz", "goldpilz"] else "Benutzen"))), func(): main.req_item.rpc_id(1, key, "use"))
 		if key == "fisch" and near_fire:
 			_klein(br, "Grillen", func(): main.req_item.rpc_id(1, key, "cook"))
 		if br.get_child_count() > 0:

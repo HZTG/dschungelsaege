@@ -161,7 +161,7 @@ func _einpassen(t: TextureRect, gr: int) -> void:
 	t.set_meta("med", true)
 	t.custom_minimum_size = Vector2.ZERO
 	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var rand := gr * 0.17
+	var rand := gr * 0.14
 	t.offset_left = rand
 	t.offset_top = rand
 	t.offset_right = -rand
@@ -307,6 +307,12 @@ func stil_theme() -> Theme:
 	th.set_stylebox("slider", "HSlider", rinne.call(Color(0.62, 0.5, 0.36)))
 	th.set_stylebox("grabber_area", "HSlider", rinne.call(Color(0.95, 0.68, 0.22)))
 	th.set_stylebox("grabber_area_highlight", "HSlider", rinne.call(Color(1.0, 0.78, 0.35)))
+	# Rollbalken: breit und golden, damit man sieht, dass es unten weitergeht
+	for s in ["grabber", "grabber_highlight", "grabber_pressed", "scroll"]:
+		var rb: StyleBoxFlat = rinne.call(Color(0.95, 0.68, 0.22) if s == "grabber" else (Color(0.16, 0.08, 0.03) if s == "scroll" else Color(1.0, 0.84, 0.4)))
+		rb.content_margin_left = 7
+		rb.content_margin_right = 7
+		th.set_stylebox(s, "VScrollBar", rb)
 	for s in ["normal", "hover", "pressed", "hover_pressed"]:
 		var ob: StyleBoxFlat = knopf.call(Color(1.0, 0.97, 0.88) if s == "normal" else Color(1.0, 0.9, 0.62), Color(0.36, 0.22, 0.1), 5)
 		ob.content_margin_right = 40
@@ -349,6 +355,12 @@ func selbsttest() -> String:
 	setze_look(99)
 	var oben := look
 	setze_look(war)
+	for k in main.OVERLAY_HELP:  # jedes Fenster braucht ein Bild und einen kurzen Satz; upgfenster.gd hat eigene
+		if main.icon_tex(main.OVERLAY_ICONS.get(k, "st_" + k)) == null or str(main.OVERLAY_HELP[k]).length() > 70:
+			return "Fenster %s ohne Bild oder Satz zu lang" % k
+	for k in main.ITEMS:
+		if main.icon_tex("item_" + k) == null:
+			return "Bild fehlt: item_%s" % k
 	return "" if bilder.size() == LOOKS.LOOKS.size() and oben == LOOKS.LOOKS.size() - 1 and look_namen(1)[1].contains("3") and look_namen(3)[1] == "Bambus" else "Looks %d %d" % [bilder.size(), oben]
 
 

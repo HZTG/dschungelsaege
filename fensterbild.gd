@@ -14,6 +14,9 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			m.guistil.setze_look(int(m.cfg.look))
 		elif a == "--fbklein":
 			gr = Vector2i(1280, 720)
+	if not "--englisch" in args:
+		m.cfg.sprache = 0  # die Test-Rechner sind englisch
+		m.SPRACHE.setzen(0)
 	stand(m)
 	for f in liste(m):
 		var name: String = f[0]
@@ -43,7 +46,7 @@ static func stand(m: Node) -> void:
 	m.bag_level = 12
 	m.mill_level = 9
 	m.magnet_level = 4
-	m.blades = 9
+	m.blades = 24
 	m.season = 2
 	m.season_earned = 3.2e6
 	m.hain_open = true
@@ -119,7 +122,7 @@ static func liste(m: Node) -> Array:
 	l.append(["tierhaus_leer", auf.call("tierhaus", func(): m.prog["begl"] = {})])
 	l.append(["hafen", auf.call("hafen", func(): m.ship = {"zone": 6, "want": 32, "got": 11, "bonus": 3.0, "left": 140.0, "paid": 0.0})])
 	l.append(["hafen_leer", auf.call("hafen", func(): m.ship = {})])
-	l.append(["haendler", auf.call("haendler", func(): m.prog["haendler"] = {"t": Time.get_unix_time_from_system() + 300.0, "o": [0, 1, 2], "k": {}})])
+	l.append(["haendler", auf.call("haendler", func(): m.prog["haendler"] = {"p": [12.0, 8.0], "t": Time.get_unix_time_from_system() + 300.0, "o": [0, 1, 2], "k": {}})])
 	for i in 2:
 		l.append(["tagebuch%d" % i, auf.call("tagebuch", func(): m.tb_tab = i)])
 		l.append(["schreinerei%d" % i, auf.call("schreinerei", func(): m.schrein_tab = i)])

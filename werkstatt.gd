@@ -366,9 +366,12 @@ func fill() -> void:
 	var row: GridContainer = g.raster(body, 3)
 	for k in 3:
 		var v: VBoxContainer = g.blatt(row)
-		var l: Label = g._label(v, SYMBOLE[int(st[k])], 34, SYM_COL[int(st[k])].darkened(0.45), true)
+		var med: Control = g.medaillon(["wetter_sonne", "t_offline", "f_stern", "au_blatt"][int(st[k])], SYM_COL[int(st[k])], 120)
+		med.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(med)
+		var l: Label = g._label(v, SYMBOLE[int(st[k])], 24, SYM_COL[int(st[k])].darkened(0.45), true)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.custom_minimum_size = Vector2(180, 70)
+		l.custom_minimum_size = Vector2(180, 0)
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		main._btn(v, "Rad %d drehen" % (k + 1), true, func():
 			_turn(puz_state[z], k)

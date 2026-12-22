@@ -578,7 +578,9 @@ func _karte_bauen() -> void:
 	karte_txt.custom_minimum_size = Vector2(310, 0)
 	karte_txt.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _karte_setzen übersetzt vorher
 	karte_txt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	g.glaetten(karte, true)
+	karte_txt.add_theme_font_override("normal_font", g.schrift)
+	karte_txt.add_theme_font_override("bold_font", g.schrift_fett)
+	g.anpassen()  # Schrift scharf auch vor dem ersten Fenster
 	main.ui_root.add_child(karte)
 
 
@@ -654,8 +656,10 @@ func _karte_zeigen() -> void:
 	karte.reset_size()
 	# Adrian: Karte schwamm beim Umschauen mit dem Ding mit -> jetzt fest rechts neben dem Fadenkreuz, gut lesbar
 	var mitte: Vector2 = main.ui_root.size * 0.5
-	var soll := Vector2(mitte.x + 60.0, mitte.y - karte.size.y * 0.5).clamp(Vector2(8, 60), main.ui_root.size - karte.size - Vector2(8, 120))
-	karte.position = soll if not karte.has_meta("pos_ok") else karte.position.lerp(soll, 0.35)
+	karte.scale = Vector2.ONE * maxf(1.0, main.ui_root.size.y / 800.0)  # auf jedem Bildschirm gleich gut lesbar
+	var gr: Vector2 = karte.size * karte.scale
+	var soll := Vector2(mitte.x + 60.0, mitte.y - gr.y * 0.5).clamp(Vector2(8, 60), main.ui_root.size - gr - Vector2(8, 120))
+	karte.position = (soll if not karte.has_meta("pos_ok") else karte.position.lerp(soll, 0.35)).round()  # ganze Pixel, sonst flimmert die Schrift
 	karte.set_meta("pos_ok", true)
 
 

@@ -6,7 +6,7 @@ extends Translation
 ## Selbst gemalte Schrift (draw_string) muss tr(...) aufrufen.
 
 const DATEI := "res://uebersetzung/en.json"
-const TRENNER := ["▼ ", "★ ", "« ", " »", "  ·  ", " · ", "   ", "  ", ": ", ". ", "! ", "? ", ", ", " + "]
+const TRENNER := ["▼ ", "▲ ", "★ ", "✓ ", "○ ", "• ", "« ", " »", "  ·  ", " · ", "   ", "  ", ": ", ". ", "! ", "? ", ", ", " + "]
 const SPEICHER := 6000
 
 static var an: Translation = null
@@ -17,7 +17,7 @@ var muster := {}    # Anfang (3 Zeichen, "" = beginnt mit Platzhalter) -> [[RegE
 var merken := {}
 var platz_re := RegEx.create_from_string("%[-+0-9.]*[sdfx%]")
 var tag_re := RegEx.create_from_string("\\[/?(?:b|i|u|bgcolor|center|color|img|font_size|right|url)\\b[^\\]]*\\]")
-var zahl_re := RegEx.create_from_string("(?s)^([-+x×~]?[0-9][0-9.,]*(?: [KMBT](?= ))?[x×%]? +)(.+)$")
+var zahl_re := RegEx.create_from_string("(?s)^([-+x×~]?[0-9][0-9.,]*(?: [KMBTx](?= ))?[x×%]? +)(.+)$")
 var wort_re := RegEx.create_from_string("[A-Za-zÄÖÜäöüß]{2}")
 
 
@@ -136,6 +136,8 @@ func _suchen(s: String, tiefe: int) -> String:
 	if kern != s and kern != "":
 		var i := s.find(kern)
 		return s.left(i) + englisch(kern, tiefe + 1) + s.substr(i + kern.length())
+	if s.length() > 2 and s.count("\"") == 2 and s[0] == "\"" and s.ends_with("\""):  # wörtliche Rede
+		return "\"%s\"" % englisch(s.substr(1, s.length() - 2), tiefe + 1)
 	var zeilen := s.contains("\n")
 	for a in [s.left(3), ""]:
 		for m in muster.get(a, []):

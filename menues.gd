@@ -219,9 +219,10 @@ func figur(parent: Node) -> void:
 		return
 	var copy: Node3D = main.local_player.model.duplicate()
 	copy.transform = Transform3D.IDENTITY
+	copy.visible = true  # in der Ich-Sicht ist die eigene Figur aus
 	var root := Node3D.new()
 	root.add_child(copy)
-	var c := preview(parent, root, Vector2(180, 180), 4.0, 1.5, 1.0)
+	var c := preview(parent, root, Vector2(260, 180), 4.0, 1.5, 1.0)
 	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 
