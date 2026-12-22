@@ -4,12 +4,10 @@ extends Node
 ## Am Balken über jeder Bucht hängt ein Brett: Name und was man dort macht. Plätze: lagerplan.gd (HALLEN, PLAN). Modell: art/hallen.py.
 
 const LP := preload("res://lagerplan.gd")
-const GLB := "res://models/hallen.glb"
 const HANDEL := "res://models/handel.glb"  # Update 149: Markthalle mit Zeltkuppeln, Luftschiff-Hafen, Riesen-Rucksack (art/handel.py)
 const TRAUFE := 4.0
 ## Update 149: Werkstatt und Lager haben eigene Häuser (art/werkhallen.py)
 const GLB2 := "res://models/werkhallen.glb"
-const EIGEN := ["Werkstatthalle", "Lagerhalle"]
 const NAH := 60.0  # nur so nah an der Kamera wird etwas bewegt
 ## Station -> [Name, was man dort macht]
 const BUCHT := {
@@ -43,7 +41,7 @@ func bauen() -> void:
 		if not headless or "--u109check" in OS.get_cmdline_user_args():
 			var mi := MeshInstance3D.new()
 			mi.name = "Hallenbau"
-			mi.mesh = main.glb_mesh(HANDEL if h == "Markthalle" else GLB2 if h in EIGEN else GLB, h)
+			mi.mesh = main.glb_mesh(HANDEL if h == "Markthalle" else GLB2, h)
 			n.add_child(mi)
 			if h == "Werkstatthalle":
 				blatt = MeshInstance3D.new()
