@@ -656,6 +656,7 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	SPRACHE.weg()
 	if upnp_thread and upnp_thread.is_started():
 		upnp_thread.wait_to_finish()
 	if upnp_obj:
@@ -16226,7 +16227,7 @@ func _tut_build() -> void:
 func _tut_bbcode(t: String) -> String:
 	var re := RegEx.new()
 	re.compile("\\[([^\\]]+)\\]")
-	return re.sub(t, "[bgcolor=#f2b821][b] $1 [/b][/bgcolor]", true)
+	return re.sub(tr(t), "[bgcolor=#f2b821][b] $1 [/b][/bgcolor]", true)
 
 
 func _tut_hide() -> void:

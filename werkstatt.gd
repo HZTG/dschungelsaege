@@ -322,7 +322,7 @@ func req_zelt(id: int) -> void:
 				return
 		owners[str(id)] = who
 		main._send_team(0, "%s hat jetzt ein eigenes Zelt!" % who)
-		zelt_visuals.rpc()
+		main.sync_prog.rpc(main.prog)
 	elif cur == who:
 		req_rest("nickerchen")
 	else:

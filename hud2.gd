@@ -495,7 +495,7 @@ func _pill_tick() -> void:
 	var t := p.trim_prefix("[E]").strip_edges()
 	if t != pill_lbl.text:
 		pill_lbl.text = t
-		pill_lbl.custom_minimum_size.x = minf(330.0, m.font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 14.0)
+		pill_lbl.custom_minimum_size.x = minf(330.0, m.font_bold.get_string_size(tr(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 14.0)
 	pill_lbl.modulate = Color.WHITE if it.geht else Color(0.78, 0.78, 0.76)
 	pill.reset_size()
 	var bild: Vector2 = root.size

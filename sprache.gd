@@ -6,7 +6,7 @@ extends Translation
 ## Selbst gemalte Schrift (draw_string) muss tr(...) aufrufen.
 
 const DATEI := "res://uebersetzung/en.json"
-const TRENNER := ["\n", "  ·  ", " · ", "   ", "  ", ": ", ". ", "! ", "? ", ", ", " + "]
+const TRENNER := ["\n", "▼ ", "★ ", "« ", " »", "  ·  ", " · ", "   ", "  ", ": ", ". ", "! ", "? ", ", ", " + "]
 const SPEICHER := 6000
 
 static var an: Translation = null
@@ -16,7 +16,7 @@ var voll := {}      # ganzer Text -> Englisch
 var muster := {}    # Anfang (3 Zeichen, "" = beginnt mit Platzhalter) -> [[RegEx, englische Teile, längstes festes Stück]]
 var merken := {}
 var platz_re := RegEx.create_from_string("%[-+0-9.]*[sdfx%]")
-var tag_re := RegEx.create_from_string("\\[/?(?:b|i|u|center|color|img|font_size|right|url)\\b[^\\]]*\\]")
+var tag_re := RegEx.create_from_string("\\[/?(?:b|i|u|bgcolor|center|color|img|font_size|right|url)\\b[^\\]]*\\]")
 var zahl_re := RegEx.create_from_string("(?s)^([-+x×~]?[0-9][0-9.,]*(?: [KMBT](?= ))?[x×%]? +)(.+)$")
 var wort_re := RegEx.create_from_string("[A-Za-zÄÖÜäöüß]{2}")
 
@@ -34,6 +34,13 @@ static func setzen(i: int) -> void:
 	TranslationServer.set_locale("en" if i == 1 else "de")
 
 
+## beim Beenden: sonst räumt Godot die Übersetzung zu spät weg und stürzt ab
+static func weg() -> void:
+	if an:
+		TranslationServer.remove_translation(an)
+		an = null
+
+
 func _init() -> void:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(DATEI))
 	if d is Dictionary:
@@ -41,6 +48,10 @@ func _init() -> void:
 
 
 func lernen(d: Dictionary) -> void:
+	d = d.duplicate()
+	for k: String in d.keys():  # die Taste malt die Anzeige oft selbst, dann fehlt sie im Text
+		if k.begins_with("[E] ") and str(d[k]).begins_with("[E] ") and not d.has(k.substr(4)):
+			d[k.substr(4)] = str(d[k]).substr(4)
 	for k: String in d:
 		var teile := _teile(k)
 		if teile.size() == 1:
@@ -169,7 +180,7 @@ func selbsttest() -> String:
 	t.merken = {}
 	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", " kalt": " cold", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go."})
 	for p in [["Zone 4 frei", "Zone 4 open"], ["[E] Bambus fällen", "[E] Chop Bamboo"], ["Bambus hat 5 % mehr", "Bamboo has 5 % more"], ["BAMBUS", "BAMBOO"],
-			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["Bambus kalt", "Bamboo cold"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"]]:
+			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["Bambus kalt", "Bamboo cold"], ["Bambus fällen", "Chop Bamboo"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"]]:
 		if t.englisch(p[0]) != p[1]:
 			return "%s -> %s" % [p[0], t.englisch(p[0])]
 	return ""
