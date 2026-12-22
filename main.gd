@@ -4658,6 +4658,7 @@ func _build_ui() -> void:
 	var foot := _lbl(ov, 16, Color(0.85, 0.85, 0.78))
 	foot.text = "Schließen:  Zurück" if mobile else "Schließen:  Esc  oder  E"
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	foot.visible = not mobile  # der Zurück-Knopf steht daneben
 	overlay.visible = false
 
 	for c in [stats_panel, info_label, crosshair, prompt_label, goal_panel]:
@@ -8674,6 +8675,8 @@ func _build_input(event: InputEvent) -> bool:
 
 
 func build_hint() -> String:
+	if mobile:  # was die Knöpfe tun, steht auf den Knöpfen
+		return "%s verschieben" % BUILDINGS[moving_station].name if moving_station != "" else "Holz im Lager: %s" % fmt(wood_store)
 	if moving_station != "":
 		return "%s verschieben   [Linksklick] abstellen   [R] drehen   [Rechtsklick] abbrechen" % BUILDINGS[moving_station].name
 	var avail := _avail_pieces()
@@ -10123,7 +10126,7 @@ func _input(event: InputEvent) -> void:
 
 func _fill_settings() -> void:
 	overlay_title.text = "EINSTELLUNGEN"
-	var namen := ["Grafik", "Klang", "Maus", "Anzeige", "Komfort", "Tasten"]
+	var namen := ["Grafik", "Klang", "Steuerung" if mobile else "Maus", "Anzeige", "Komfort", "Hilfe" if mobile else "Tasten"]
 	guistil.reiter(overlay_body, namen, einst_tab, func(i: int):
 		einst_tab = i
 		rebinding = ""
@@ -18218,8 +18221,6 @@ func von_oben() -> bool:
 ## Handy: zwischen der normalen Ansicht und der von oben wechseln
 func sicht_oben(oben: bool) -> void:
 	_set_cfg("oben", oben)
-	leaf_shader.set_shader_parameter("mob_fade", oben)  # Bäume über der Figur werden durchsichtig
-	bark_shader.set_shader_parameter("mob_fade", oben)
 	if fab_dach:
 		fab_dach.visible = not oben  # sonst sieht man die Maschinen nicht
 	if local_player:
