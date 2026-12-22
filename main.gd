@@ -3581,7 +3581,7 @@ func _build_camp() -> void:
 	_mesh(_cyl(0.0, 4.0, 4.5, 6), o + Vector3(0, 2.25, 0), Color(0.95, 0.75, 0.3), st)
 	_mesh(_cyl(0.0, 4.05, 1.2, 6), o + Vector3(0, 3.9, 0), Color(0.9, 0.35, 0.25), st)
 	_mesh(_sphere(0.9), o + Vector3(2.5, 0.8, -2), Color(0.5, 0.35, 0.2), st)
-	_dress(st, "Rucksack", [], "res://models/stationen2.glb")  # Update 90: Ausrüster-Zelt (art/stationen2.py)
+	_dress(st, "RucksackLaden", [], "res://models/handel.glb")  # Update 149: Riesen-Rucksack (art/handel.py)
 	_label("RUCKSACK-LADEN\n[E] größere Rucksäcke", o + Vector3(0, 6.5, 0), st, 80)
 	# Werkstatt (Holz-Magnet)
 	st = _station("garage", camp)
@@ -3597,7 +3597,7 @@ func _build_camp() -> void:
 	_box(Vector3(0.2, 3, 0.2), o + Vector3(-1.8, 1.5, 0), Color(0.5, 0.3, 0.15), st, false)
 	_box(Vector3(0.2, 3, 0.2), o + Vector3(1.8, 1.5, 0), Color(0.5, 0.3, 0.15), st, false)
 	_box(Vector3(4.4, 0.2, 2.4), o + Vector3(0, 3, 0), Color(0.95, 0.3, 0.3), st, false)
-	_dress(st, "Auktion")
+	_dress(st, "Auktion", [], "res://models/handel.glb")
 	_label("HOLZ-AUKTION\n[E] Holz versteigern", o + Vector3(0, 5, 0), st, 80)
 	# Gluecksrad
 	st = _station("rad", camp)
@@ -9113,7 +9113,7 @@ func _build_ship_pad(camp: Node3D) -> void:
 	for i in 4:
 		var a := TAU * i / 4.0
 		_glow(_mesh(_sphere(0.2), Vector3(cos(a) * 3.0, 0.4, sin(a) * 3.0), Color(1, 0.3, 0.3), st), Color(1, 0.2, 0.2), 2.0)
-	_dress(st, "Pad", [], "res://models/extra.glb")
+	_dress(st, "HafenPad", [], "res://models/handel.glb")
 	var l := _label("LUFTSCHIFF-LANDEPLATZ", Vector3(0, 3, 0), st, 70)
 	l.name = "lbl"
 	ship_node = Node3D.new()
@@ -20428,10 +20428,10 @@ func _build_band() -> void:
 	r.position = RADIO_POS
 	r.basis = Basis.looking_at(FIRE_POS - RADIO_POS, Vector3.UP)
 	add_child(r)
-	for pn in ["Stumpf", "Radio", "RadioBoxL", "RadioBoxR"]:  # art/band.py
+	for pn in ["Stumpf", "Radio", "RadioBoxL", "RadioBoxR"]:  # art/platz.py
 		var mi := MeshInstance3D.new()
-		mi.mesh = glb_mesh("res://models/band.glb", pn)
-		mi.position = glb_pos("res://models/band.glb", pn)
+		mi.mesh = glb_mesh("res://models/platz.glb", pn)
+		mi.position = glb_pos("res://models/platz.glb", pn)
 		r.add_child(mi)
 		band[pn] = mi
 	var note := _label("♪", Vector3(0, 2.0, 0), r, 64)
@@ -20839,7 +20839,7 @@ func _build_auftraege() -> void:
 	auf_board.basis = Basis.looking_at(FIRE_POS - AUF_POS, Vector3.UP)
 	add_child(auf_board)
 	var mi := MeshInstance3D.new()
-	mi.mesh = glb_mesh("res://models/auftraege.glb", "Brett")  # art/auftraege.py
+	mi.mesh = glb_mesh("res://models/platz.glb", "Brett")  # art/platz.py
 	auf_board.add_child(mi)
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()

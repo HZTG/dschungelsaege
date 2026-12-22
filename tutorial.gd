@@ -266,7 +266,7 @@ func bauen() -> void:
 	pult.name = "TippsPult"
 	main.add_child(pult)
 	var pm := MeshInstance3D.new()
-	pm.mesh = main.glb_mesh(GLB, "TbPult")
+	pm.mesh = main.glb_mesh("res://models/platz.glb", "TbPult")  # Update 149: art/platz.py
 	pult.add_child(pm)
 	var auf := Node3D.new()  # schräges Lesebrett
 	auf.position = Vector3(0, 1.12, 0)

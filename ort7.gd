@@ -5,6 +5,7 @@ extends Node
 ## Höchste je erreichte Zone steht in prog.orte7: nach einer neuen Saison bleiben die Orte stehen.
 
 const GLB := "res://models/orte7.glb"
+const HANDEL := "res://models/handel.glb"  # Update 149: art/handel.py
 const NAH := 45.0
 
 var main: Node
@@ -101,9 +102,9 @@ func errichten(feiern := true) -> void:
 
 # ---------------------------------------------------------------- Helfer für die Kinder
 
-func teil(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
+func teil(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null, glb := GLB) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh(GLB, mesh)
+	mi.mesh = main.glb_mesh(glb, mesh)
 	mi.position = pos
 	mi.rotation.y = ry
 	if mi.mesh.get_aabb().size.length() < 1.4:  # Kleinkram ohne Schatten, weit weg unsichtbar

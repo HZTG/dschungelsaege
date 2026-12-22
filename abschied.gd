@@ -34,8 +34,8 @@ func bauen() -> void:
 	truhe = Node3D.new()
 	truhe.name = "Erinnerungstruhe"
 	main.add_child(truhe)
-	cl.mi("Truhe", truhe)
-	deckel = cl.mi("TruheDeckel", truhe, main.glb_pos(cl.GLB, "TruheDeckel"))
+	cl.mi("Truhe", truhe, Vector3.ZERO, 0.0, cl.PLATZ)
+	deckel = cl.mi("TruheDeckel", truhe, main.glb_pos(cl.PLATZ, "TruheDeckel"), 0.0, cl.PLATZ)
 	_koerper(truhe, Vector3(1.2, 0.75, 0.8), Vector3(0, 0.38, 0))
 	if not headless:
 		licht = OmniLight3D.new()
