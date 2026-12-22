@@ -317,46 +317,51 @@ func karte(i: int) -> void:
 
 
 func fenster(o: Control) -> void:
+	var gs: Node = main.guistil
 	main.overlay_title.text = "MEIN BONSAI"
 	var d: Dictionary = alle().get(ich(), {})
 	if d.is_empty():
 		return
-	var c := _karte_in(o)
 	var durst: bool = str(d.giess) != fk.heute()
-	main._lbl(c, 24, main.INK).text = "%s  ·  %d %% gewachsen  ·  %d Mal gegossen" % [ARTEN[int(d.art)][0], int(wuchs(d) * 100.0), int(d.tage)]
-	var tx: Label = main._lbl(c, 18, main.INK)
-	tx.text = "Einmal am Tag gießen, dann wächst er. Vergessen macht nichts, er wartet auf dich."
-	tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tx.custom_minimum_size.x = 520
-	main._btn(c, "Gießen" if durst else "Heute schon gegossen", durst, func(): req_giessen.rpc_id(1, ich()))
-	c = _karte_in(o)
-	main._lbl(c, 22, main.INK).text = "Stamm biegen"
+	var kk: PanelContainer = gs.kachel(o, "pc_beet", Color(0.6, 0.85, 0.5), ARTEN[int(d.art)][0], "%d Mal gegossen. Vergessen macht nichts, er wartet." % int(d.tage), [["Gießen" if durst else "Heute schon", durst, func(): req_giessen.rpc_id(1, ich())]], "card_max" if durst else "card", -1, true)
+	gs.balken(gs.spalte(kk), wuchs(d), 1.0, "%d %% gewachsen" % int(wuchs(d) * 100.0))
+	var zwei: GridContainer = gs.raster(o)
+	var c: VBoxContainer = gs.blatt(zwei)
+	gs._label(c, "Stamm biegen", 21, main.guistil.INK, true)
 	for i in 3:
-		var r: HBoxContainer = _zeile(c, STELLEN[i])
-		main._btn(r, "<  links", int(d.bieg[i]) < 3, func(): req_form.rpc_id(1, "bieg", i, 1))
-		main._btn(r, "rechts  >", int(d.bieg[i]) > -3, func(): req_form.rpc_id(1, "bieg", i, -1))
+		var r: HBoxContainer = _zeile(c, STELLEN[i].capitalize())
+		_klein(r, "◀", int(d.bieg[i]) < 3, func(): req_form.rpc_id(1, "bieg", i, 1))
+		_klein(r, "▶", int(d.bieg[i]) > -3, func(): req_form.rpc_id(1, "bieg", i, -1))
 	var rd: HBoxContainer = _zeile(c, "Schale drehen")
-	main._btn(rd, "<", true, func(): req_form.rpc_id(1, "dreh", 0, 1))
-	main._btn(rd, ">", true, func(): req_form.rpc_id(1, "dreh", 0, -1))
-	c = _karte_in(o)
-	main._lbl(c, 22, main.INK).text = "Äste schneiden"
+	_klein(rd, "◀", true, func(): req_form.rpc_id(1, "dreh", 0, 1))
+	_klein(rd, "▶", true, func(): req_form.rpc_id(1, "dreh", 0, -1))
+	c = gs.blatt(zwei)
+	gs._label(c, "Äste: weniger oder mehr", 21, main.guistil.INK, true)
 	for i in 5:
 		var r2: HBoxContainer = _zeile(c, "Ast %d: %s" % [i + 1, ["kahl", "klein", "voll", "üppig"][int(d.ast[i])]])
-		main._btn(r2, "schneiden", int(d.ast[i]) > 0, func(): req_form.rpc_id(1, "ast", i, -1))
-		main._btn(r2, "wachsen lassen", int(d.ast[i]) < 3, func(): req_form.rpc_id(1, "ast", i, 1))
-	c = _karte_in(o)
-	main._lbl(c, 22, main.INK).text = "Sorte"
-	var g := _raster(c)
+		_klein(r2, "-", int(d.ast[i]) > 0, func(): req_form.rpc_id(1, "ast", i, -1))
+		_klein(r2, "+", int(d.ast[i]) < 3, func(): req_form.rpc_id(1, "ast", i, 1))
+	gs.leiste(o, "Sorte")
+	var g: GridContainer = gs.raster(o, 3)
 	for a in ARTEN.size():
 		var ok := frei_art(ich(), a)
-		main._btn(g, ARTEN[a][0] if ok else "%s (Blatt Zone %d)" % [ARTEN[a][0], int(ARTEN[a][3])], ok and a != int(d.art), func(): req_form.rpc_id(1, "art", 0, a))
-	main._lbl(c, 22, main.INK).text = "Schale"
-	g = _raster(c)
+		main._btn(g, ("✓ " + tr(ARTEN[a][0]) if a == int(d.art) else ARTEN[a][0]) if ok else "%s: Blatt aus Zone %d" % [ARTEN[a][0], int(ARTEN[a][3])], ok and a != int(d.art), func(): req_form.rpc_id(1, "art", 0, a))
+	gs.leiste(o, "Schale")
+	g = gs.raster(o, 3)
 	for a in SCHALEN.size():
 		var t: String = SCHALEN[a][0]
 		if a == SCHALE_MORGEN and not bool(d.get("morgen", false)):
-			t += " (%d Morgenrot-Holz)" % MORGEN_HOLZ
-		main._btn(g, t, a != int(d.schale), func(): req_form.rpc_id(1, "schale", 0, a))
+			t += ": %d Morgenrot-Holz" % MORGEN_HOLZ
+		main._btn(g, "✓ " + tr(t) if a == int(d.schale) else t, a != int(d.schale), func(): req_form.rpc_id(1, "schale", 0, a))
+	for b in o.find_children("*", "Button", true, false):
+		if b.get_parent() is GridContainer:
+			b.theme_type_variation = "SmallButton"
+			b.custom_minimum_size.y = 46
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+func _klein(r: Node, t: String, an: bool, cb: Callable) -> void:
+	main._btn(r, t, an, cb).custom_minimum_size = Vector2(58, 44)
 
 
 func _karte_in(o: Control) -> VBoxContainer:

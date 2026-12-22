@@ -185,15 +185,16 @@ func use(_t: Array) -> void:
 
 
 func fuellen() -> void:
-	kopf("RUHMESHALLE", "st_trophaeen")
+	kopf("RUHMESHALLE", "st_trophaeen", "Die besten Rekorde eures Teams.")
 	var ra: GridContainer = main.guistil.raster(main.overlay_body)
 	for k in KEYS:
 		var r := rekord(k)
 		var s := "Noch keiner. Wer ist der Erste?"
 		if float(r[0]) > 0.0:
-			s = "[b]%s[/b]  von %s" % [wert(k, float(r[0])), str(r[1]).replace("[", "(")]
-			for v in main.prog.get("ruhm", {}).get(k, {}).get("vor", []).slice(0, 2):
-				s += "\n[color=#6b4a1e]davor: %s (%s)[/color]" % [wert(k, float(v[0])), str(v[1]).replace("[", "(")]
+			s = "[b]%s[/b] von %s" % [wert(k, float(r[0])), str(r[1]).replace("[", "(")]
+			var vor: Array = main.prog.get("ruhm", {}).get(k, {}).get("vor", [])
+			if not vor.is_empty():
+				s += "\n[color=#6b4a1e]davor: %s (%s)[/color]" % [wert(k, float(vor[0][0])), str(vor[0][1]).replace("[", "(")]
 		main.guistil.kachel(ra, BILD[k], Color(1.0, 0.8, 0.35), NAMEN[k], s, [], "card" if float(r[0]) > 0.0 else "card_off")
 
 

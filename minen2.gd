@@ -18,7 +18,7 @@ const BRUNI_LINES := ["Erz ist wie Bart: je länger man wartet, desto schöner."
 	"Mein Ur-Ur-Opa hat diese Mine gegraben. Mit einem Löffel.", "Pass auf die Fledermäuse auf. Die klauen Münzen.",
 	"Hast du die Lore probiert? Ich hab sie gebaut. Bremsen sind überbewertet."]
 const FIETE_LINES := ["Moin! Das Meer gibt, das Meer nimmt. Meistens gibt es.", "Fisch vom Teich? Gib her, ich zahl doppelt!",
-	"Ich hab mal einen Goldfisch so gross wie ein Floss gefangen. Ehrlich.", "Hinter dem Wasserfall in der Mine glitzert was. Hab ich gehört."]
+	"Ich hab mal einen Goldfisch so groß wie ein Floß gefangen. Ehrlich.", "Hinter dem Wasserfall in der Mine glitzert was. Hab ich gehört."]
 const BRUNI_WANT := ["kupfer", "eisen", "gluterz", "kristall"]
 const FIETE_WANT := ["fisch", "kugelfisch", "fisch", "goldfisch"]
 
@@ -507,31 +507,22 @@ func preis(item: String, npc: String) -> float:
 
 
 func fill(npc: String) -> void:
+	var g: Node = main.guistil
+	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "ZWERG BRUNI" if npc == "bruni" else "FISCHER FIETE"
-	var top: HBoxContainer = main._row(main.overlay_body)
-	var ic := TextureRect.new()
-	ic.texture = load("res://icons/%s.png" % npc)
-	ic.custom_minimum_size = Vector2(96, 96)
-	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	top.add_child(ic)
 	var lines: Array = BRUNI_LINES if npc == "bruni" else FIETE_LINES
-	var sl: Label = main._lbl(top, 18, Color(0.95, 0.9, 0.75))
-	sl.text = "\"%s\"" % lines[line_i % lines.size()]
-	sl.autowrap_mode = TextServer.AUTOWRAP_WORD
-	sl.custom_minimum_size = Vector2(520, 0)
-	main._lbl(main.overlay_body, 20, Color(1, 0.85, 0.4)).text = "Tauschen (%s)" % ("1,5-fach" if npc == "bruni" else "doppelter Preis")
+	g.kachel(body, npc, main.guistil.GOLD, "Zahlt das 1,5-Fache" if npc == "bruni" else "Zahlt den doppelten Preis", "\"%s\"" % lines[line_i % lines.size()], [], "card_max")
+	var ra: GridContainer = g.raster(body)
 	for it in _tausch_items(npc):
 		var have := int(main.my_inv.get(it, 0))
-		var r: HBoxContainer = main._row(main.overlay_body)
-		main._lbl(r, 17).text = "%s: %d" % [main.ITEMS[it].name, have]
-		main._btn(r, "1 verkaufen (+%s)" % main.fmt(preis(it, npc)), have > 0, func(): req_tausch.rpc_id(1, npc, it, false))
-		main._btn(r, "Alle", have > 1, func(): req_tausch.rpc_id(1, npc, it, true))
+		var item: String = it
+		g.kachel(ra, "item_" + item, main.guistil.GOLD, main.ITEMS[it].name, "Du hast [b]%d[/b]. Jedes bringt [b]%s Geld[/b]." % [have, main.fmt(preis(it, npc))],
+			[["1 verkaufen", true, func(): req_tausch.rpc_id(1, npc, item, false)]] + ([["Alle", true, func(): req_tausch.rpc_id(1, npc, item, true)]] if have > 1 else []) if have > 0 else [], "card" if have > 0 else "card_off")
 	var w := _wunsch(npc)
 	var done := int(main.prog.get("auftrag_tag", {}).get("%s/%s" % [main._pname(multiplayer.get_unique_id()), npc], -1)) == _day()
-	main._lbl(main.overlay_body, 20, Color(1, 0.85, 0.4)).text = "Wunsch des Tages"
-	var r2: HBoxContainer = main._row(main.overlay_body)
-	main._lbl(r2, 17).text = "Bring %d %s" % [int(w[1]), main.ITEMS[str(w[0])].name] + ("  (erledigt, morgen gibt es einen neuen)" if done else "")
-	main._btn(r2, "Abgeben (1 Juwel + Bonus)", not done and int(main.my_inv.get(str(w[0]), 0)) >= int(w[1]), func(): req_wunsch.rpc_id(1, npc))
+	g.leiste(body, "Wunsch des Tages")
+	g.kachel(body, "item_" + str(w[0]), main.guistil.GOLD, "Bring %d %s" % [int(w[1]), main.ITEMS[str(w[0])].name], "Erledigt! Morgen gibt es einen neuen." if done else "Dafür gibt es 1 Juwel und Extra-Geld.\n" + g.kosten({str(w[0]): int(w[1])}),
+		[] if done else [["Abgeben", int(main.my_inv.get(str(w[0]), 0)) >= int(w[1]), func(): req_wunsch.rpc_id(1, npc)]], "card_off" if done else "card", -1, true)
 
 
 @rpc("any_peer", "call_local", "reliable")

@@ -800,8 +800,8 @@ func _karte() -> void:
 			s += "\nJetzt: [b]%s[/b] (%d von %d)." % [TEILE[n], n + 1, TEILE.size()]
 			var fehlt := _fehlt_text()
 			s += ("\nEs fehlen: " + fehlt) if fehlt != "" and float(bw().bau) <= 0.0 else "\nDie Arbeiter bauen gerade."
-			s += "\n[color=#6b4a1e][E] liefert getragene Stämme, dann Stämme aus dem Holzlager und Holzkohle. Übrige Stämme sägt der Brettbock zu Brettern.[/color]"
-		s += "\nJeder Abschnitt: +1 %% Holzwert für immer, ganzer Turm +15 %%. Jetzt: [b]+%d %%[/b]" % int(round((geld_mult() / (park.geld_mult() if park else 1.0) - 1.0) * 100.0))
+			s += "\n[color=#6b4a1e][E] liefert Holz vom Rücken und aus dem Lager.[/color]"
+		s += "\nHolzwert für immer: jetzt [b]+%d %%[/b], ganzer Turm +15 %%" % int(round((geld_mult() / (park.geld_mult() if park else 1.0) - 1.0) * 100.0))
 		wo = TAFEL + Vector3(-2.0, 2.2, 0)
 	elif oben() and _schaut(FERNROHR + Vector3(0, 1.3, 0), 3.0, 0.8):
 		s = "[b]Fernrohr[/b]  ·  5x näher\n[E] durchschauen, weggehen beendet."
