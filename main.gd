@@ -423,6 +423,7 @@ var guistil: Node  # Update 107: guistil.gd (Holz-Stil für die alten Fenster, F
 var minikarte: Node  # Update 107: minikarte.gd (kleine Karte unten rechts)
 var laster: Node  # Update 106: laster.gd (Holzlaster zum Selberfahren)
 var rangtafel: Node  # Update 106: rangtafel.gd (Ranglisten-Tafel + Pokal-Regal im Camp)
+var wurf: Node  # wurf.gd (Stämme werfen mit [Q])
 var haende: Node  # Update 106: haende.gd (Ego-Hände: Essen, Kaufen, Bauen, Tragen)
 var schmiede2: Node  # Update 106: amboss.gd (Schmieden mit den Händen: Esse, Amboss im Takt, Wasser, Schleifstein)
 var industrie: Node  # C-Liste: industrie.gd (Fabrik-Kette und Sägemühle sichtbar in der Welt)
@@ -734,7 +735,8 @@ func _setup_input() -> void:
 	_add_keys("tut_skip", [KEY_F1])
 	_add_keys("mount", [KEY_H])
 	_add_keys("haken", [KEY_G])
-	_add_keys("ab_wirbel", [KEY_Q])
+	_add_keys("stamm", [KEY_Q])  # Stamm werfen (wurf.gd)
+	_add_keys("ab_wirbel", [KEY_Z])  # liegt auf deutschen Tastaturen auf [Y]
 	_add_keys("ab_abprall", [KEY_R])
 	_add_keys("ab_sog", [KEY_F])
 	_add_keys("werfen", [KEY_X])
@@ -799,6 +801,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_overlay("inventar")
 	elif _hotbar_input(event):
 		pass
+	elif event.is_action_pressed("stamm"):
+		wurf.taste()
 	elif _ability_input(event):
 		pass
 	elif event.is_action_pressed("tagebuch"):
@@ -1475,6 +1479,10 @@ func _build_world() -> void:
 	haende.name = "Haende"
 	haende.main = self
 	add_child(haende)
+	wurf = preload("res://wurf.gd").new()
+	wurf.name = "Wurf"
+	wurf.main = self
+	add_child(wurf)
 	schmiede2 = preload("res://amboss.gd").new()
 	schmiede2.name = "Schmiede2"
 	schmiede2.main = self
@@ -5382,6 +5390,7 @@ func _update_goal() -> void:
 			"Tipp: Der Lehmofen brennt Kohle schneller. Lehm stechen gibt Ziegel, und Ziegel bauen den Ofen aus.",
 			"Tipp: 3 Holzkohle in die Glut-Esse: 10 Minuten gehärtete Klingen, +15 % Schaden fürs ganze Team.",
 			"Tipp: Riesenbäume (Boss, Mega-Baum) fällt man nicht allein. Zu zweit hackt ihr dreimal so schnell!",
+			"Tipp: [Q] wirft einen Stamm aus dem Rucksack nach vorn, halten wirft mehrere. Freunde können sie aufheben!",
 			"Tipp: [X] wirft die Axt, sie bleibt im Stamm stecken. Nochmal [X]: sie fliegt zurück und trifft unterwegs noch mehr Bäume!",
 			"Tipp: Die Zwei-Mann-Säge zieht man abwechselnd: einer zieht, dann der andere. Zu zweit viel schneller als allein.",
 			"Tipp: Die Kettensäge wird stumpf und durstig. Wenn sie langsamer wird: [E] Kette schärfen, Öl rein, Sprit aus Harz oder Holzkohle.",
@@ -5939,6 +5948,8 @@ func _local_auto(delta: float) -> void:
 		for id in drops:
 			var d: Dictionary = drops[id]
 			var dd: float = d.node.global_position.distance_to(pp)
+			if d.has("von") and wurf.meiner(d, dd):  # selbst geworfen: liegen lassen
+				continue
 			if dd < magnet_r():
 				if d.type == "holz" and (carry.get(me, 0) >= bag_cap() or (holz2 and holz2.schiebe_ich())):  # Update 92: Holz kommt in die Schubkarre
 					continue
@@ -9808,14 +9819,16 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["juwelen", "Juwelen umstecken"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["juwelen", "Juwelen umstecken"]]
 var rebinding := ""
 var einst_tab := 0        # offener Reiter in den Einstellungen
 
 
 func _event_name(ev: InputEvent) -> String:
 	if ev is InputEventKey:
-		return OS.get_keycode_string(ev.physical_keycode)
+		if DisplayServer.get_name() == "headless":
+			return OS.get_keycode_string(ev.physical_keycode)
+		return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(ev.physical_keycode))  # wie es auf der Taste steht (Y und Z)
 	if ev is InputEventMouseButton:
 		return {MOUSE_BUTTON_LEFT: "Linksklick", MOUSE_BUTTON_RIGHT: "Rechtsklick", MOUSE_BUTTON_MIDDLE: "Mausrad-Klick"}.get(ev.button_index, "Maus %d" % ev.button_index)
 	return "?"
@@ -9831,6 +9844,11 @@ func _bind_text(action: String) -> String:
 
 ## Gespeicherte Tastenbelegung anwenden ("k:<code>" Taste, "m:<knopf>" Maus)
 func _apply_bindings() -> void:
+	if cfg.keys.get("ab_wirbel", "") == "k:%d" % KEY_Q:  # früher Standard, [Q] wirft jetzt Stämme
+		cfg.keys.erase("ab_wirbel")
+	for neu in [["stamm", KEY_Q], ["ab_wirbel", KEY_Z]]:  # die Taste hat der Spieler schon anders belegt: seine Wahl gilt
+		if not cfg.keys.has(neu[0]) and "k:%d" % neu[1] in cfg.keys.values():
+			InputMap.action_erase_events(neu[0])
 	for action in cfg.keys:
 		if not InputMap.has_action(action):
 			continue
@@ -9847,6 +9865,8 @@ func _apply_bindings() -> void:
 		InputMap.action_erase_events(action)
 		InputMap.action_add_event(action, ev)
 	_add_pad_events()  # Controller-Knoepfe nicht durch die Tastatur-Belegung verlieren
+	for k in ab_slots:
+		ab_slots[k].key.text = _bind_text(k)
 
 
 func _input(event: InputEvent) -> void:
@@ -10237,7 +10257,7 @@ func _selftest() -> void:
 		if kapi_lvl() != 1 or bag_cap(1) != cap0 + KAPI_BAG[1]:
 			fails.append("kapi")
 		prog.kapi = 0
-		unlocked_zone = 8  # v25: Wirbelwind faellt Baeume um dich herum
+		unlocked_zone = 8  # Wirkung testen, gelernt wird erst ab Zone 18  # v25: Wirbelwind faellt Baeume um dich herum
 		prog.ab_wirbel = 1
 		var wp := tree_pos(_trees_near(_polar(1, 0.9, 0.5), 20.0)[0])
 		me.position = wp + Vector3(1.2, 0.5, 0)
@@ -10378,6 +10398,7 @@ func _selftest() -> void:
 		if welt6:  # Update 115: Kisten, Ritzen, Wind/Waschen, Spitzhacke, Baustellen
 			welt6.selbsttest(fails)
 		if industrie:  # C-Liste: Fabrik-Zustände, Band-Stau, Gestelle, Mühle; Werkbank-Rezepte
+			fails.append_array(wurf.selbsttest())
 			fails.append_array(industrie.selbsttest())
 			fails.append_array(werkbank2.selbsttest())
 		if stoerer and totems and spiel:  # C7: Störenfriede, Totems, Glücksrad/Würfel/Auktion
@@ -11435,6 +11456,16 @@ func _shot() -> void:
 		local_player.position = _polar(zarg, -PI / 2, 0.0) + Vector3(0, 1, 6)
 		local_player.pitch = 0.12
 		local_player.yaw = 0.0
+	if "--wurf" in args and local_player:  # Kontrollbilder: Enten-Sockel und geworfene Stämme
+		var sk: Node3D = leben.sockel
+		prog["enten"] = range(10) if "--alle" in args else [0, 4, 7]
+		_set_carry_list(1, [[1, 10.0], [2, 10.0, 2], [3, 10.0], [1, 10.0, 3], [2, 10.0], [3, 10.0], [1, 10.0], [2, 10.0]])
+		shot_posen.append(["ente", func(): _pose(sk.global_transform * Vector3(0, 0.1, -2.6), sk.global_position, -0.3)])
+		shot_posen.append(["ente_weit", func(): _pose(sk.global_transform * Vector3(1.5, 0.1, -7.0), sk.global_position, -0.15)])
+		shot_posen.append(["wurf", func():
+			_pose(Vector3(-43, 0.1, 313), Vector3(-43, 0, 290), -0.2)
+			for i in 8:  # das Bild kommt nach 1,2 s: Stämme liegen und fliegen
+				get_tree().create_timer(0.27 * i).timeout.connect(wurf._werfen)])
 	if "--buehne" in args and local_player and dorf:  # Kontrollbild: Band-Halbkreis, Ronny macht Pause (lehnt sich zurueck)
 		unlocked_zone = maxi(unlocked_zone, dorf.FINE_ZONE)
 		prog["band_aus"] = [] if "--alle_spielen" in args else ["ronny"]  # Figuren-Baukasten: Ronny auch beim Spielen prüfen
@@ -14202,7 +14233,7 @@ func _parrot_tick(delta: float) -> void:
 		var bd := 25.0
 		var pp := _flat(pl.global_position)
 		for id in drops:
-			if drops[id].type != "holz":
+			if drops[id].type != "holz" or int(drops[id].get("von", 0)) == peer:
 				continue
 			var d := _flat(drops[id].node.global_position).distance_to(pp)
 			if d > 3.0 and d < bd:
@@ -17526,11 +17557,11 @@ func _near_lichtung(p: Vector3, r: float) -> bool:
 	return p.distance_to(lichtung_pos(z)) < r
 
 
-# ---------------------------------------------------------------- v25: Faehigkeiten (spaeter im Spiel, ab Zone 6)
+# ---------------------------------------------------------------- v25: Faehigkeiten (erst spät im Spiel, ab Zone 15; Taste aus _bind_text)
 const ABILITIES := {
-	"ab_wirbel": {"name": "Wirbelwind", "zone": 9, "cd": 25.0, "key": "Q", "desc": "Alle Bäume bis 5 m um dich herum bekommen 3x Schaden"},
-	"ab_abprall": {"name": "Abprall-Axt", "zone": 10, "cd": 18.0, "key": "R", "desc": "Die Axt springt von Baum zu Baum: bis zu 6 Bäume, je 2x Schaden"},
-	"ab_sog": {"name": "Holz-Sog", "zone": 12, "cd": 40.0, "key": "F", "desc": "Saugt alles Holz und alle Sachen bis 30 m in deinen Rucksack"},
+	"ab_wirbel": {"name": "Wirbelwind", "zone": 18, "cd": 25.0, "desc": "Alle Bäume bis 5 m um dich herum bekommen 3x Schaden"},
+	"ab_abprall": {"name": "Abprall-Axt", "zone": 20, "cd": 18.0, "desc": "Die Axt springt von Baum zu Baum: bis zu 6 Bäume, je 2x Schaden"},
+	"ab_sog": {"name": "Holz-Sog", "zone": 15, "cd": 40.0, "desc": "Saugt alles Holz und alle Sachen bis 30 m in deinen Rucksack"},
 }
 var ab_cd := {}        # lokal: Faehigkeit -> Ende der Abklingzeit (msec)
 var ab_srv_cd := {}    # Host: "peer:faehigkeit" -> Ende (msec)
@@ -17546,11 +17577,11 @@ func _fill_abilities() -> void:
 	for k in ABILITIES:
 		var a: Dictionary = ABILITIES[k]
 		if has_gear(k):
-			guistil.kachel(overlay_body, k, guistil.GOLD, a.name, "Gelernt! Taste [b][%s][/b], alle %d Sekunden." % [a.key, int(a.cd)], [], "card_max")
+			guistil.kachel(overlay_body, k, guistil.GOLD, a.name, "Gelernt! Taste [b][%s][/b], alle %d Sekunden." % [_bind_text(k), int(a.cd)], [], "card_max")
 		elif unlocked_zone < int(a.zone):
 			guistil.kachel(overlay_body, k, guistil.GOLD, a.name, "Ab Zone %d" % int(a.zone), [], "card_off")
 		else:
-			_shop_row(a.name + "  [%s]" % a.key, a.desc, ability_price(k), k)
+			_shop_row(a.name + "  [%s]" % _bind_text(k), a.desc, ability_price(k), k)
 
 
 func _ability_input(event: InputEvent) -> bool:
@@ -17698,7 +17729,7 @@ func _build_ability_bar() -> void:
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pc.add_child(ic)
 		var key := _lbl(pc, 15, Color(0.6, 1.0, 1.0))
-		key.text = ABILITIES[k].key
+		key.text = _bind_text(k)
 		key.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		key.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		var cd := _lbl(pc, 24)
@@ -17706,7 +17737,7 @@ func _build_ability_bar() -> void:
 		cd.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		cd.add_theme_constant_override("outline_size", 8)
 		cd.add_theme_color_override("font_outline_color", Color(0.1, 0.05, 0.02))
-		ab_slots[k] = {"panel": pc, "icon": ic, "cd": cd}
+		ab_slots[k] = {"panel": pc, "icon": ic, "cd": cd, "key": key}
 
 
 func _update_ability_bar() -> void:
