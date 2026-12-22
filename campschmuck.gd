@@ -24,7 +24,7 @@ const DINGE := {
 }
 const MODELL := {"Karre": "Schubkarre"}   # "Schubkarre" heißt in campcheck.gd die fahrbare: diese hier wird mitgeprüft
 const HOCH := {"Brennholz": 1.4, "Kisten": 1.0, "Faesser": 1.1, "Handkarren": 1.0, "Karre": 0.7, "Heu": 0.9, "Huehnerstall": 1.8, "Saegebock": 0.9, "Trog": 0.5, "Bretter": 0.6, "Bank": 0.5, "Beet": 0.5, "Kuebel": 0.8, "Werkzeugkiste": 0.6}
-const FAHNEN := [[15.9, 45.0], [15.9, 135.0], [15.9, -135.0], [15.9, -45.0], [30.6, 14.0], [30.6, 166.0], [30.6, -14.0], [30.6, -166.0], [80.0, 60.0], [80.0, 120.0]]   # Abstand, Winkel
+const FAHNEN := [[15.9, 45.0], [15.9, 135.0], [15.9, -135.0], [15.9, -45.0], [30.6, 14.0], [30.6, 166.0], [30.6, -14.0], [30.6, -166.0], [70.3, 60.0], [70.3, 120.0]]   # Abstand, Winkel
 const HUHN_N := 7
 const LAMPEN := ["Window", "Fenster", "WindowLight", "LampGlow", "Laternenlicht", "LaternenLicht", "Lichterkette", "Bulb"]
 const TAG_E := 0.5
@@ -71,6 +71,14 @@ func bauen() -> void:
 	for f in FAHNEN:
 		_fahne(f)
 	_kollision()
+	if "--u109check" in OS.get_cmdline_user_args():  # die Prüfung (campcheck.gd, ohne Bild) braucht jedes Ding für sich
+		for s in stellen:
+			var mi := MeshInstance3D.new()
+			mi.name = "Deko_%s_%s" % [s[0], s[1]]
+			mi.mesh = main.glb_mesh(GLB, MODELL.get(s[0], s[0]))
+			main.add_child(mi)
+			mi.global_transform = s[2]
+		return
 	if headless:
 		return
 	matt = StandardMaterial3D.new()
@@ -221,17 +229,9 @@ func _backen(teile: Array, glatt := false, tausch := {}) -> ArrayMesh:
 
 
 func _dinge_bauen() -> void:
-	var einzeln: bool = "--u109check" in OS.get_cmdline_user_args()  # dort prüft campcheck.gd jedes Ding für sich
 	var je := {}
 	for s in stellen:
 		var me: Mesh = main.glb_mesh(GLB, MODELL.get(s[0], s[0]))
-		if einzeln:
-			var mi := MeshInstance3D.new()
-			mi.name = "Deko_%s_%s" % [s[0], s[1]]
-			mi.mesh = me
-			main.add_child(mi)
-			mi.global_transform = s[2]
-			continue
 		var o: Vector3 = (s[2] as Transform3D).origin
 		var q := "%s_%d" % [LP.viertel_bei(o), int(Vector2(o.x - LP.MITTE.x, o.z - LP.MITTE.z).length() > 40.0)]
 		if not je.has(q):
