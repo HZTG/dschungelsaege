@@ -172,6 +172,12 @@ func _los(i: int, laden: bool) -> void:
 	main._pick_slot(i)
 	main.cfg.welt = i
 	main._save_settings()
+	if main.menues and not main.menues.headless:  # erst das Ladebild zeigen: das erste Bild der Welt dauert am längsten
+		if is_instance_valid(main.menues.lade_ebene):
+			return  # doppelt getippt
+		main.menues.ladebild()
+		await get_tree().process_frame
+		await get_tree().process_frame
 	main._host(laden)
 
 

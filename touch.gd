@@ -130,8 +130,6 @@ func _spiel() -> Array:
 		l.append(_k("axtwurf", "ru", Vector2(-352, -152), 38, "Axtwurf", "ab_abprall", {"act": "werfen"}))
 	if m.has_gear("haken"):
 		l.append(_k("haken", "ru", Vector2(-342, -54), 36, "Haken", "st_haken", {"act": "haken"}))
-	if m.umzug and m.umzug.ziel != "":
-		l.append(_k("umziehen", "ru", Vector2(-290, -300), 38, "Umziehen", "kn_umziehen", {"act": "umzug"}))
 	if m.funktionen and m.funktionen.gitarre.frei:
 		var i := 0
 		for a in ["C", "G", "Am", "F", "Dm", "Em"]:
@@ -176,7 +174,7 @@ func _sonder() -> Array:
 	var m = main
 	var lp = m.local_player
 	var ich: int = m._my_id()
-	var ruhe := {"weg": ["axtwurf", "haken", "helfer", "umziehen", "stamm", "waffe"]}
+	var ruhe := {"weg": ["axtwurf", "haken", "helfer", "stamm", "waffe"]}
 	var l := []
 	if m.fish_state != "":
 		return [{"statt": "axt", "text": "Ziehen", "bild": "item_fisch", "hell": m.fish_state == "bite"}, ruhe]
@@ -185,7 +183,7 @@ func _sonder() -> Array:
 	if m.wz2 and m.wz2.saegt >= 0:
 		return [{"statt": "axt", "text": "Sägen", "bild": "wz_zms", "maus": MOUSE_BUTTON_LEFT}, {"statt": "benutzen", "text": "Loslassen", "tu": m.wz2.stop}, ruhe]
 	if m.bauwerk and m.bauwerk.park.schnitzt:
-		return [{"statt": "axt", "text": "Säge", "bild": "", "act": "chop"}, {"statt": "waffe", "text": "Messer", "bild": "", "act": "shoot"}, {"weg": ["axtwurf", "haken", "helfer", "umziehen", "stamm"]}]
+		return [{"statt": "axt", "text": "Säge", "bild": "", "act": "chop"}, {"statt": "waffe", "text": "Messer", "bild": "", "act": "shoot"}, {"weg": ["axtwurf", "haken", "helfer", "stamm"]}]
 	if m.schleichen.haelt(ich):
 		if lp.mob:
 			return [{"statt": "axt", "text": "Werfen", "bild": "affe", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
@@ -280,14 +278,12 @@ func _mehr_brett(n: int) -> Rect2:
 
 
 func _bauen() -> Array:
-	var zieht: bool = main.moving_station != ""
-	var l := [_axt("Abstellen" if zieht else "Bauen", "hammer", {"maus": MOUSE_BUTTON_LEFT}),
-		_k("weg", "ru", Vector2(-248, -176), 44, "Abbrechen" if zieht else "Abreißen", "kn_weg", {"maus": MOUSE_BUTTON_RIGHT}),
+	var l := [_axt("Bauen", "hammer", {"maus": MOUSE_BUTTON_LEFT}),
+		_k("weg", "ru", Vector2(-248, -176), 44, "Abreißen", "kn_weg", {"maus": MOUSE_BUTTON_RIGHT}),
 		_k("drehen", "ru", Vector2(-76, -250), 44, "Umdrehen", "kn_drehen", {"taste": KEY_R}),
 		_k("springen", "ru", Vector2(-240, -62), 42, "Springen", "kn_springen", {"act": "jump"})]
-	if not zieht:
-		l.append_array([_k("vor", "mu", Vector2(-60, -58), 42, "◀", "", {"maus": MOUSE_BUTTON_WHEEL_UP}), _k("nach", "mu", Vector2(60, -58), 42, "▶", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN}),
-			_k("haus", "ru", Vector2(-190, -286), 42, "Umziehen", "kn_umziehen", {"taste": KEY_G}), _k("fertig", "ro", Vector2(-62, 56), 42, "Fertig", "kn_fertig", {"act": "build"})])
+	l.append_array([_k("vor", "mu", Vector2(-60, -58), 42, "◀", "", {"maus": MOUSE_BUTTON_WHEEL_UP}), _k("nach", "mu", Vector2(60, -58), 42, "▶", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN}),
+		_k("fertig", "ro", Vector2(-62, 56), 42, "Fertig", "kn_fertig", {"act": "build"})])
 	return l
 
 

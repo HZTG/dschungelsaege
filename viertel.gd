@@ -2,7 +2,7 @@ extends Node
 ## Update 109 "Welt/Camp größer, lebendiger, schöner" (Adrian: das Camp ist zu eng).
 ## Holzfäller-Viertel: eine gerodete Lichtung süd-südwestlich vom Lagerfeuer, mit Zaun, Tor, zwei Blockhütten,
 ## Holzstapeln, Sägebock, Hackklotz, Werkzeugständer, Wäscheleine mit Holzfäller-Hemden und einem freien Bauplatz
-## in der Mitte: dorthin kann man Stationen umziehen (umzug.gd). Der Weg vom Camp führt durchs Westtor/Südtor her.
+## in der Mitte. Der Weg vom Camp führt durchs Westtor/Südtor her.
 ## Dazu im ganzen Camp: Laternen an den Wegen (MultiMesh, Kerzen flackern, nachts leuchten die nächsten),
 ## Glühwürmchen in der Nacht (ein GPU-Partikel-Schwarm). Alles low-poly mit Kanten und Pixel-Textur (main._mat).
 

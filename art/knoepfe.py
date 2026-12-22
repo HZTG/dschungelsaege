@@ -35,7 +35,6 @@ b["kn_benutzen"] = hand
 b["kn_schleichen"] = schuh(-0.32, -0.25, 0.12) + schuh(0.32, 0.3, -0.12)
 b["kn_lupe"] = [bogen(0, math.tau * 0.999, 0.52, 0.1, GOLD), cyl(0.45, 0.08, (0, 0.02, 0), GLAS, 20, rot=(math.pi / 2, 0, 0)), box((0.22, 0.22, 0.75), (0.68, 0, -0.68), HOLZ, 0.05, rot=(0, -math.pi / 4, 0)), box((0.07, 0.1, 0.3), (-0.16, -0.05, 0.14), CREME, 0.02, rot=(0, math.pi / 4, 0))]
 b["kn_mehr"] = [box((0.5, 0.22, 0.5), (x, 0, z), m, 0.06) for x, z, m in ((-0.3, 0.3, GOLD), (0.3, 0.3, GRUEN), (-0.3, -0.3, ROT), (0.3, -0.3, GLAS))]
-b["kn_umziehen"] = [pfeil(i * math.pi / 2, GOLD, 0.42, 1.05, 0.13, 0.32) for i in range(4)] + [box((0.46, 0.34, 0.34), (0, 0, -0.08), HOLZ, 0.03), prism([(-0.34, 0.08), (0.34, 0.08), (0, 0.38)], 0.44, m=ROT, bevel=0.03, plane='XZ')]
 b["kn_drehen"] = [bogen(0.5, 5.4, 0.62, 0.14, GOLD), prism([(0.18, 0.12), (0.98, 0.1), (0.62, 0.72)], 0.32, m=GOLD, bevel=0.03, plane='XZ')]
 b["kn_weg"] = [box((0.3, 0.26, 1.5), (0, 0.02 * s, 0), ROT, 0.05, rot=(0, s * math.pi / 4, 0)) for s in (1, -1)]
 b["kn_fertig"] = [prism([(-0.75, 0.05), (-0.5, 0.3), (-0.2, 0.0), (0.5, 0.7), (0.75, 0.45), (-0.2, -0.5)], 0.28, m=GRUEN, bevel=0.04, plane='XZ')]
