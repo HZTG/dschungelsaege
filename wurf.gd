@@ -58,7 +58,7 @@ func req_stamm(weg: Vector3) -> void:
 		return
 	srv_ms[s] = now
 	weg.y = 0.0
-	var ziel := _ziel(p, weg.limit_length(WEIT_MAX))
+	var ziel := _ziel(p, weg.limit_length(WEIT_MAX).rotated(Vector3.UP, randf_range(-0.14, 0.14)))  # etwas gestreut, sonst liegen alle ineinander
 	if ziel == Vector3.INF:
 		main._tell(s, "Hier ist kein Platz zum Werfen.")
 		return
