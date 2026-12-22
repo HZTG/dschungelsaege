@@ -256,7 +256,9 @@ func _signatur() -> String:
 	var s := seite + wer + str(blatt)
 	match seite:
 		"":
-			s += main._clock() + main.fmt(main.money) + _pause_text(kurier_bis) + _pause_text(heim_bis)
+			s += str(main.raten.moeglich()) + main._clock() + main.fmt(main.money) + _pause_text(kurier_bis) + _pause_text(heim_bis)
+		"besser":
+			s += main.fmt(main.money) + str(main.raten.liste.slice(0, BESSER_ZEILEN).map(func(e): return e.id))
 		"helfer":
 			for i in main.prog.get("hw", []).size():
 				var h: Dictionary = main.prog.hw[i]
@@ -299,6 +301,8 @@ func fuellen() -> void:
 	match seite:
 		"fotos":
 			_fotos(b)
+		"besser":
+			_besser(b)
 		"helfer":
 			_helfer(b)
 		"preise":
@@ -398,6 +402,8 @@ func _start(v: VBoxContainer) -> void:
 	m.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var gl := _text(geld, main.fmt(main.money), 28, INK, true, false)
 	gl.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var geht: int = main.raten.moeglich()
+	_knopf(v, ("Verbessern: %d Sachen gehen jetzt!" % geht) if geht > 1 else ("Verbessern: 1 Sache geht jetzt!" if geht == 1 else "Was kann ich verbessern?"), true, gehe.bind("besser"), geht > 0)
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 12)
@@ -472,7 +478,39 @@ func _kopf(v: VBoxContainer) -> void:
 		for a in APPS:
 			if a[0] == seite:
 				name = a[1]
+		if seite == "besser":
+			name = "Verbessern"
 	_text(_schild(h, 0), name, 36, INK, true)
+
+
+# ---------------------------------------------------------------- Verbessern (raten.gd rechnet)
+
+const BESSER_ZEILEN := 7
+
+func _besser(b: VBoxContainer) -> void:
+	if main.raten.liste.is_empty():
+		_text(b, "Alles gekauft! In der nächsten Zone geht es weiter.", 30, INK, true)
+		return
+	_text(b, "Goldene kannst du jetzt bezahlen:", 24)
+	for e in main.raten.liste.slice(0, BESSER_ZEILEN):
+		var p := PanelContainer.new()
+		p.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card_max" if e.geht else "card"))
+		b.add_child(p)
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 12)
+		p.add_child(h)
+		var i := _bild(h, e.icon, 46)
+		i.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 0)
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		h.add_child(v)
+		_text(v, e.name, 25, INK, true, false)
+		_text(v, "%s · %s" % [tr(e.text), tr(e.ort)], 19, INK, false, false)
+		var g := _text(h, main.fmt(e.preis), 27, GRUEN if e.geht else INK, true, false)
+		g.autowrap_mode = TextServer.AUTOWRAP_OFF
+		g.size_flags_horizontal = Control.SIZE_SHRINK_END
+		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 
 
 # ---------------------------------------------------------------- Fotos
@@ -1133,7 +1171,7 @@ func selbsttest() -> Array:
 	main._workers_tick(0.0)
 	umschalten()
 	await get_tree().process_frame
-	for a in APPS.slice(0, 6):
+	for a in APPS.slice(0, 6) + [["besser"]]:
 		gehe(a[0])
 		if flaeche.get_child_count() == 0 or main.overlay_kind != "holztafel":
 			f.append("seite " + a[0])

@@ -453,13 +453,14 @@ func _quests() -> void:
 			if not m.wz2.hat(k) and m.unlocked_zone >= m.wz2.ab_zone(k) and m.money >= m.wz2.preis(k) * 0.6:
 				liste.append(["wz_spitzhacke" if k == "spitz" else "wz_zms", "Neues Werkzeug: %s" % ("Spitzhacke" if k == "spitz" else "Zwei-Mann-Säge"), "An der Werkzeug-Wand bei der Schmiede", clampf(m.money / m.wz2.preis(k), 0.0, 1.0), m.wz2.wand_pos(), "Werkzeug", false])
 				break
-	if m.schmiede2 and m.schmiede2.sperre("tool") == "" and m.money >= m.tool_price():  # Schleifen / Veredeln / neue Axt
-		liste.append([m._shop_icon("tool"), "Axt: %s" % m.tool_kauf_name(), "Genug Geld! Am Amboss in der Schmiede", 1.0, m.station_pos.get("schmiede", Vector3.INF), "Amboss", false])
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig():  # Update 88: Kettensaege selbst bauen
 		var nt: Dictionary = m.sbau.naechstes()
 		var n_ein: int = 4 - m.sbau.TEILE.filter(func(d): return not m.sbau.hat(d.k)).size()
 		liste.append(["st_saegebau", "Kettensäge bauen (%d / 4)" % n_ein, ("Nächstes Teil: %s" % nt.n) if not nt.is_empty() else "Am Seil ziehen und anwerfen!", n_ein / 4.0, m.sbau.POS, "Säge-Werkbank", m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE])
-	liste = liste.slice(0, 2 if m.mobile else 3)
+	liste = liste.slice(0, 1 if m.mobile else 2)
+	var rat: Array = m.raten.karte()  # Update 155: immer dabei, was man verbessern kann oder worauf man spart
+	if not rat.is_empty():
+		liste.insert(liste.size() if not rat[6] else (1 if not liste.is_empty() and liste[0][6] else 0), rat)
 	ziel = Vector3.INF
 	ziel_name = ""
 	if m.tutor and not m.tutor.fertig() and m.tut_fee and m.tut_fee.visible:  # im Tutorial zeigt der Kompass auf Lumi, ihr Satz steht auf ihrer Tafel
@@ -682,6 +683,12 @@ func _leiste_draw() -> void:
 		var unten := Vector2(x - 4, 78)
 		leiste.draw_string_outline(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, 6, Color(0, 0, 0, 0.9))
 		leiste.draw_string(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, GOLD if neu else Color(1, 0.96, 0.85))
+		var geht: int = main.raten.moeglich() if i == 0 else 0
+		if geht > 0:  # so viele Verbesserungen kann man gerade bezahlen
+			var mitte := feld.position + Vector2(feld.size.x - 9, feld.size.y - 10)
+			leiste.draw_circle(mitte, 13.0, Color(0.13, 0.07, 0.03))
+			leiste.draw_circle(mitte, 11.0, Color(0.24, 0.6, 0.2))
+			leiste.draw_string(f, mitte + Vector2(-13, 5), str(mini(geht, 99)), HORIZONTAL_ALIGNMENT_CENTER, 26, 14, Color.WHITE)
 
 
 # ---------------------------------------------------------------- Uhr

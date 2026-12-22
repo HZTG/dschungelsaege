@@ -90,7 +90,7 @@ func _naechstes() -> void:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	main.ui_root.add_child(p)
 	p.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	p.offset_top = 84.0
+	p.offset_top = 84.0 + (main.tutor.platz_alt if main.tutor else 0.0)
 	await get_tree().process_frame
 	if not is_instance_valid(p):
 		_naechstes()
