@@ -798,7 +798,7 @@ func _lehr_tick(delta: float) -> void:
 			blick = wb
 			pose = "werk"
 		"pult":
-			stand = pult.global_transform * Vector3(1.25, 0, -0.5)
+			stand = pult.global_transform * Vector3(-1.25, 0, -0.5)
 			var ab: float = main._flat(p).distance_to(main._flat(stand))
 			blick = p if ab < 7.0 else pult.global_position
 			if ab < 7.0 and not l_gewunken:  # winkt einmal, wenn man kommt
