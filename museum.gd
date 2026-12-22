@@ -357,7 +357,7 @@ func _ziel() -> String:
 		var wp: Vector3 = node.global_transform * (slots[k].pos as Vector3)
 		if fk.schaut(wp, 3.2, 0.93):
 			var lp = main.local_player
-			var dd: float = (-lp.cam.global_transform.basis.z).dot((wp - lp.cam.global_position).normalized())
+			var dd: float = main.interact.blick(wp, self)
 			if dd > bd:
 				bd = dd
 				best = k

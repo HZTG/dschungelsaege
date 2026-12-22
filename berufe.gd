@@ -161,6 +161,9 @@ func wertung(n: Node3D, platz: AABB, alle: Array, baeume := true) -> float:
 
 
 func _platz(n: Node3D, platz: AABB, mitte: Vector3, radien: Array) -> void:
+	if main.lager_platz(n, platz):  # Update 132: fester Platz im Lagerplan
+		belegt.append(n.global_transform * platz)
+		return
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
 	var wahl := [n.global_position, n.rotation.y]

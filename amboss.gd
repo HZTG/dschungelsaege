@@ -79,6 +79,10 @@ var ziel := ""                # angeschaut: "tool" / "weapon" / ""
 var still := false            # Host: Kauf kommt vom Amboss, keine alte Ego-Szene
 var alt_pos := Vector3.ZERO
 var voll := 0.0               # so lange glüht es schon ganz
+var kurz_t := 0.0             # Schleifen / Veredeln: so lange läuft die kleine Szene am Stein noch
+var kurz_axt: MeshInstance3D
+var kurz_text := ""
+const KURZ := 2.6
 
 
 func aktiv() -> bool:
@@ -254,9 +258,9 @@ func sperre(k: String) -> String:
 		if main.unlocked_zone < int(main.WEAPONS[main.weapon_level].zone):
 			return "%s ab Zone %d." % [main.WEAPONS[main.weapon_level].name, int(main.WEAPONS[main.weapon_level].zone)]
 		return ""
-	if main.tool_level >= main.up_cap():
-		return "Für diese Zone fertig. Die nächste Zone bringt 5 neue Stufen."
-	if main.tool_level + 1 >= main.sbau.STUFE and not main.sbau.fertig():
+	if main.tool_ziel(main.tool_level) > main.up_cap():
+		return "Für diese Zone fertig. In der nächsten Zone geht es weiter."
+	if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
 		return "Die Kettensäge baust du an der Säge-Werkbank in der Handwerker-Gasse."
 	return ""
 
@@ -264,28 +268,21 @@ func sperre(k: String) -> String:
 func name_von(k: String) -> String:
 	if k == "weapon":
 		return str(main.WEAPONS[mini(main.weapon_level, main.WEAPONS.size() - 1)].name)
-	return "%s Stufe %d" % [main.TOOL_TIERS[main.tool_tier()].name, main.tool_level + 2]
-
-
-func _schaut(wo: Vector3) -> bool:
-	var lp = main.local_player
-	if st == null or lp == null or lp.cam == null or main.overlay_kind != "" or main.build_mode:
-		return false
-	var z: Vector3 = st.global_transform * wo
-	if main._flat(lp.global_position).distance_to(main._flat(z)) > REICH:
-		return false
-	var co: Vector3 = lp.cam.global_position
-	return (-lp.cam.global_transform.basis.z).dot((z - co).normalized()) > BLICK
+	return main.tool_kauf_name()
 
 
 func target(_pos: Vector3) -> Array:
 	return ["amboss", ziel] if ziel != "" and phase == "" else []
 
 
+func grund(t: Array) -> String:
+	return sperre(t[1])
+
+
 func prompt(t: Array) -> String:
 	if sperre(t[1]) != "":
 		return ""
-	return "[E] Axt schmieden" if t[1] == "tool" else "[E] %s schmieden" % name_von("weapon")
+	return {"Schleifen": "[E] Axt schleifen", "Veredeln": "[E] Axt veredeln"}.get(main.tool_schritt(main.tool_level), "[E] Neue Axt schmieden") if t[1] == "tool" else "[E] %s schmieden" % name_von("weapon")
 
 
 func use(t: Array) -> void:
@@ -301,7 +298,9 @@ func _karte() -> void:
 	var lock := sperre(k)
 	var txt := ""
 	if k == "tool":
-		txt = "[b]Amboss[/b]  ·  Axt schmieden\n%s  ->  [b]Stufe %d[/b]\nSchaden %s -> %s" % [main.tool_name().get_slice("\"", 0).strip_edges(), main.tool_level + 2, main.fmt(main.tool_dmg()), main.fmt(main.tool_dmg() * 1.24)]
+		var neu: bool = main.tool_schritt(main.tool_level) == "Neue Axt"
+		txt = "[b]Amboss[/b]  ·  %s\n%s  ->  [b]%s[/b]\nSchaden %s -> %s%s" % ["Neue Axt schmieden" if neu else "Axt verbessern", main.tool_name().get_slice("\"", 0).strip_edges(), main.tool_kauf_name(),
+			main.fmt(main.tool_dmg()), main.fmt(main.tool_dmg_naechst()), "  und schneller!" if neu else ""]
 	else:
 		var w: Dictionary = main.WEAPONS[mini(main.weapon_level, main.WEAPONS.size() - 1)]
 		txt = "[b]Esse[/b]  ·  neue Waffe schmieden\n[b]%s[/b]: gegen Affen, %d m, Rechtsklick" % [w.name, int(w.range)]
@@ -309,7 +308,10 @@ func _karte() -> void:
 		txt += "\n[color=#9a3b1e]%s[/color]" % lock
 	else:
 		txt += "\n[b][color=%s]%s Geld[/color][/b]" % ["#2f7a1f" if main.money >= p else "#9a3b1e", main.fmt(p)]
-		txt += "\n[color=#6b4a1e]Glut -> Amboss im Takt -> Wasser -> Schleifstein[/color]"
+		if k == "weapon" or main.tool_schritt(main.tool_level) == "Neue Axt":
+			txt += "\n[color=#6b4a1e]Glut -> Amboss im Takt -> Wasser -> Schleifstein[/color]"
+		else:
+			txt += "\n[color=#6b4a1e]Kurz am Schleifstein. Danach: %s[/color]" % ("Veredeln" if main.tool_schritt(main.tool_level) == "Schleifen" else "neue Axt")
 	var wo := P_AMBOSS + Vector3(-0.9, 0.6, 0) if k == "tool" else P_GLUT + Vector3(0, 0.8, 0.9)
 	s.fremd = [st.global_transform * wo, main.icon_tex(main._shop_icon(k)), txt]
 
@@ -333,8 +335,8 @@ func starten(k: String) -> void:
 	if main.overlay_kind != "":
 		main.open_overlay("")
 	var nah: bool = main._flat(main.local_player.global_position).distance_to(main._flat(st.global_position)) < 14.0
-	if headless or main.mobile or not nah or not main.cfg.get("hand_anim", true):
-		main.req_buy.rpc_id(1, k)  # ohne Szene (Handy, Fenster von weit weg, Hand-Animation aus)
+	if headless or main.mobile or not nah or not main.cfg.get("hand_anim", true) or (k == "tool" and main.tool_schritt(main.tool_level) != "Neue Axt"):
+		main.req_buy.rpc_id(1, k)  # ohne Szene (Handy, Fenster von weit weg, Hand-Animation aus); Schleifen/Veredeln nur kurz am Stein
 		return
 	art = k
 	treffer = []
@@ -488,6 +490,8 @@ func _process(delta: float) -> void:
 	if stein_dreh > 0.0:
 		stein_dreh -= delta
 		stein_mi.rotation.x -= delta * 14.0
+	if kurz_t > 0.0:
+		_kurz_tick(delta)
 	if phase != "":
 		if not frei:
 			_tick(delta)
@@ -498,10 +502,9 @@ func _process(delta: float) -> void:
 	ziel = ""
 	if headless or main.local_player == null:
 		return
-	if _schaut(P_AMBOSS):
-		ziel = "tool"
-	elif _schaut(P_GLUT):
-		ziel = "weapon"
+	var b: int = main.interact.bester([[st.global_transform * P_AMBOSS, REICH, BLICK], [st.global_transform * P_GLUT, REICH, BLICK]], self)
+	if b >= 0:
+		ziel = ["tool", "weapon"][b]
 	if ziel != "":
 		_karte()
 
@@ -647,7 +650,7 @@ func _fertig_text() -> void:
 	var w: Vector3 = st.global_transform * (item.position + Vector3(0, 0.75, 0))
 	if ergebnis.is_empty() or bool(ergebnis.ok):
 		var g := guete(wertung())
-		var neu: String = "%s Stufe %d" % [main.TOOL_TIERS[main.tool_tier()].name, main.tool_level + 1] if art == "tool" else str(main.WEAPONS[maxi(0, main.weapon_level - 1)].name)
+		var neu: String = "NEU: %s" % main.TOOL_TIERS[main.tool_tier()].name if art == "tool" else str(main.WEAPONS[maxi(0, main.weapon_level - 1)].name)
 		main.float_text(w, neu + (("\n" + Q_TEXT[g]) if g > 0 else ""), Color(1, 0.85, 0.3), 56)
 		main.play_sfx("perfekt", null, -2.0, 1.0)
 		main.confetti_at(w)
@@ -682,6 +685,45 @@ func _fx_lokal(was: String, q := 1.0) -> void:
 			funken.restart()
 			main.play_sfx("klack", gt * P_STEIN, -12.0, randf_range(1.9, 2.3))
 			stein_dreh = 0.4
+
+
+# ================================================================ Schleifen / Veredeln: kurz am Schleifstein
+
+## Host -> alle: die Axt fährt ein paar Sekunden über den Schleifstein, Funken sprühen, dann steht der neue Schaden darüber.
+## Die grosse Schmiede-Szene (Esse, Amboss, Wasser) gibt es nur für eine neue Axt.
+@rpc("authority", "call_local", "reliable")
+func kurz(von: int, text: String, alt: float, neu: float) -> void:
+	if von == main._my_id():
+		main.notify_local("%s  Schaden %s -> %s" % [text, main.fmt(alt), main.fmt(neu)])
+	if headless or st == null:
+		return
+	if kurz_axt == null:
+		kurz_axt = MeshInstance3D.new()
+		st.add_child(kurz_axt)
+	kurz_axt.mesh = main.glb_mesh("res://models/werkzeug.glb", "Tool%d" % main.tool_m(main.tool_tier()))
+	kurz_axt.visible = true
+	kurz_t = KURZ
+	kurz_text = "%s\nSchaden %s -> %s" % [text, main.fmt(alt), main.fmt(neu)]
+	main.play_sfx("buy", st.global_transform * P_STEIN, -4.0, 1.2)
+
+
+func _kurz_tick(delta: float) -> void:
+	var t := KURZ - kurz_t
+	kurz_t -= delta
+	stein_dreh = 0.3
+	var k := P_STEIN + Vector3(0, STEIN_R + 0.02, 0)
+	var ys := Vector3(1.0, 0.3, 0.2).normalized()  # Stiel schräg nach oben, Schneide unten auf dem Stein
+	var sl := sin(t * 6.0) * 0.12
+	kurz_axt.transform = Transform3D(_basis_aus(ys, Vector3.UP), k - ys * (0.6 + sl) + Vector3(0, 0.25, 0))
+	if fposmod(t, 0.15) < delta and kurz_t > 0.6:
+		_fx_lokal("schleif")
+	if t < 1.7 and t + delta >= 1.7:  # zum Schluss glänzt sie
+		var w: Vector3 = st.global_transform * (P_STEIN + Vector3(0, 1.3, 0))
+		main.float_text(w, kurz_text, Color(1, 0.88, 0.4), 44)
+		main.play_sfx("perfekt", w, -6.0, 1.2)
+		main.confetti_at(w)
+	if kurz_t <= 0.0:
+		kurz_axt.visible = false
 
 
 # ================================================================ Netzwerk
@@ -735,7 +777,7 @@ func ergebnis_an(ok: bool, text: String) -> void:
 
 # ================================================================ Stufen-Ringe am Stiel (alle Figuren)
 
-## Messing-Ringe am Axt-Stiel: einer pro Stufe in dieser Werkzeug-Art (1-5). Sägen und Waffen haben keine.
+## Messing-Ringe am Axt-Stiel: neu 1, geschliffen 2, veredelt 3. Sägen und Waffen haben keine.
 func _ringe(n: Node3D, zahl: int) -> void:
 	for c in n.get_children():
 		c.queue_free()
@@ -758,7 +800,7 @@ func _ringe(n: Node3D, zahl: int) -> void:
 
 func _ring_zahl() -> int:
 	var td: Dictionary = main.TOOL_TIERS[main.tool_tier()]
-	return 0 if td.get("saw", false) or td.get("blade", false) else main.tool_level % 5 + 1
+	return 0 if td.get("saw", false) or td.get("blade", false) else (main.tool_level % 5 + 1) / 2 + 1
 
 
 func _ringe_pruefen(delta: float) -> void:
