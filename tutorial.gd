@@ -1,6 +1,6 @@
 extends Node
 ## Update 108 "Tutorial ohne Textwand" (Adrian: "Tutorial muss besser werden und darf keine Textwand sein").
-## - Lumi fliegt zum Ziel und sagt EINEN kurzen Satz in einer Sprechblase an ihr (statt des großen Kastens).
+## - Lumi fliegt zum Ziel und sagt EINEN kurzen Satz auf ihrer festen Sprechtafel oben in der Mitte.
 ## - Nur das aktuelle Ziel bekommt einen leuchtenden Pfeil darüber, dazu eine Leuchtspur am Boden.
 ## - Der Lehrling (junger Holzfäller, art/tutorial.py) macht die ersten Schritte in der Welt vor: hacken, tragen, verkaufen,
 ##   zeigt auf Stationen, werkelt an der Werkbank. Nach dem Tutorial steht er am Tipps-Pult.
@@ -170,13 +170,17 @@ var ziel := Vector3.INF
 var ziel_baum := -1
 var ziel_t := 0.0
 var spur_t := 0.0
-var talk_t := 0.0          # nach dem Tutorial: Sprechblase so lange
+var talk_t := 0.0          # nach dem Tutorial: Sprechtafel so lange
 # ---- Welt
 var pfeil: MeshInstance3D
-var blase: Sprite3D
-var blase_vp: SubViewport
-var blase_text: RichTextLabel
-var blase_fuss: Label
+const RAND := Color(0.45, 0.28, 0.12)
+var tafel: PanelContainer
+var tafel_sb: StyleBoxFlat
+var tafel_bild: TextureRect
+var tafel_text: RichTextLabel
+var tafel_fuss: Label
+var neu_t := 0.0           # so lange leuchtet der Rand nach einem neuen Satz
+var platz_alt := 0.0       # um so viel sind Meldungen und Baum-Leiste gerade nach unten geschoben
 var pult: Node3D
 var deckel: MeshInstance3D
 var platz_t := 0.0
@@ -283,7 +287,7 @@ func reden() -> bool:
 func sagen(txt: String) -> void:
 	if not fertig():
 		return
-	_blase_setzen(txt, "")
+	_sagen(txt, "")
 	talk_t = 10.0
 	main.play_sfx("coin", null, -10.0, 2.2)
 
@@ -336,7 +340,6 @@ func bauen() -> void:
 	body.add_child(cs)
 	pult.add_child(body)
 	_lehr_bauen()
-	_blase_bauen()
 	_platz()
 
 
@@ -367,90 +370,101 @@ func _lehr_bauen() -> void:
 	lehr.position = main.SPAWN + Vector3(2.5, -1, 1)
 
 
-func _blase_bauen() -> void:
-	blase_vp = SubViewport.new()
-	blase_vp.size = Vector2i(560, 300)
-	blase_vp.transparent_bg = true
-	blase_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	add_child(blase_vp)
-	var root := Control.new()
-	root.size = Vector2(560, 300)
-	blase_vp.add_child(root)
-	var vb := VBoxContainer.new()
-	vb.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	vb.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	vb.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	vb.add_theme_constant_override("separation", 0)
-	root.add_child(vb)
-	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.99, 0.95, 0.83)
-	sb.border_color = Color(0.45, 0.28, 0.12)
-	sb.set_border_width_all(5)
-	sb.set_corner_radius_all(22)
-	sb.content_margin_left = 22
-	sb.content_margin_right = 22
-	sb.content_margin_top = 14
-	sb.content_margin_bottom = 12
-	pc.add_theme_stylebox_override("panel", sb)
-	vb.add_child(pc)
+## Lumis feste Sprechtafel oben in der Mitte unter dem Kompass (bis Update 153 eine Blase, die mit ihr durchs Bild flog)
+func _tafel_bauen() -> void:
+	tafel = PanelContainer.new()
+	tafel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tafel_sb = StyleBoxFlat.new()
+	tafel_sb.bg_color = Color(0.99, 0.95, 0.83, 0.97)
+	tafel_sb.border_color = RAND
+	tafel_sb.set_border_width_all(4)
+	tafel_sb.set_corner_radius_all(18)
+	tafel_sb.set_content_margin_all(10)
+	tafel_sb.content_margin_right = 18
+	tafel_sb.shadow_color = Color(0, 0, 0, 0.35)
+	tafel_sb.shadow_size = 6
+	tafel.add_theme_stylebox_override("panel", tafel_sb)
+	tafel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	tafel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	tafel.custom_minimum_size.x = 620
+	tafel.visible = false
+	var quer := HBoxContainer.new()
+	quer.add_theme_constant_override("separation", 12)
+	tafel.add_child(quer)
+	tafel_bild = TextureRect.new()
+	var bild: Texture2D = main.icon_tex("fee")
+	if bild:  # im Symbol ist Lumi klein mit viel Rand
+		var nah := AtlasTexture.new()
+		nah.atlas = bild
+		nah.region = Rect2(bild.get_image().get_used_rect())
+		tafel_bild.texture = nah
+	tafel_bild.custom_minimum_size = Vector2(72, 72)
+	tafel_bild.pivot_offset = Vector2(36, 36)
+	tafel_bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tafel_bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tafel_bild.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	quer.add_child(tafel_bild)
 	var inner := VBoxContainer.new()
-	inner.add_theme_constant_override("separation", 2)
-	pc.add_child(inner)
-	blase_text = RichTextLabel.new()
-	blase_text.bbcode_enabled = true
-	blase_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _tut_bbcode übersetzt schon
-	blase_text.fit_content = true
-	blase_text.scroll_active = false
-	blase_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	blase_text.custom_minimum_size = Vector2(440, 0)
-	blase_text.add_theme_font_size_override("normal_font_size", 30)
-	blase_text.add_theme_font_size_override("bold_font_size", 30)
-	blase_text.add_theme_color_override("default_color", main.INK)
+	inner.add_theme_constant_override("separation", 0)
+	inner.alignment = BoxContainer.ALIGNMENT_CENTER
+	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	quer.add_child(inner)
+	tafel_text = RichTextLabel.new()
+	tafel_text.bbcode_enabled = true
+	tafel_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _tut_bbcode übersetzt schon
+	tafel_text.fit_content = true
+	tafel_text.scroll_active = false
+	tafel_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING  # sonst rutschen beim Tippen ganze Wörter in die nächste Zeile
+	tafel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tafel_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tafel_text.add_theme_font_size_override("normal_font_size", 25)
+	tafel_text.add_theme_font_size_override("bold_font_size", 25)
+	tafel_text.add_theme_color_override("default_color", main.INK)
 	if main.font_bold:
-		blase_text.add_theme_font_override("normal_font", main.font_bold)
-		blase_text.add_theme_font_override("bold_font", main.font_bold)
-	inner.add_child(blase_text)
-	blase_fuss = Label.new()
-	blase_fuss.add_theme_font_size_override("font_size", 17)
-	blase_fuss.add_theme_color_override("font_color", Color(0.5, 0.38, 0.22))
-	blase_fuss.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	inner.add_child(blase_fuss)
-	var tail := Control.new()  # Zipfel der Sprechblase, zeigt auf Lumi
-	tail.custom_minimum_size = Vector2(40, 26)
-	tail.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	vb.add_child(tail)
-	var poly := Polygon2D.new()
-	poly.polygon = PackedVector2Array([Vector2(2, -6), Vector2(38, -6), Vector2(20, 26)])
-	poly.color = Color(0.45, 0.28, 0.12)
-	tail.add_child(poly)
-	var poly2 := Polygon2D.new()
-	poly2.polygon = PackedVector2Array([Vector2(9, -7), Vector2(31, -7), Vector2(20, 16)])
-	poly2.color = sb.bg_color
-	tail.add_child(poly2)
-	blase = Sprite3D.new()
-	blase.texture = blase_vp.get_texture()
-	blase.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	blase.fixed_size = true
-	blase.pixel_size = 0.0016 if main.mobile else 0.00095  # am Handy sonst zu klein zum Lesen
-	blase.offset = Vector2(0, 150)
-	blase.no_depth_test = true
-	blase.shaded = false
-	blase.render_priority = 10
-	blase.visible = false
-	main.add_child(blase)
+		tafel_text.add_theme_font_override("normal_font", main.font_bold)
+		tafel_text.add_theme_font_override("bold_font", main.font_bold)
+	inner.add_child(tafel_text)
+	tafel_fuss = Label.new()
+	tafel_fuss.add_theme_font_size_override("font_size", 16)
+	tafel_fuss.add_theme_color_override("font_color", Color(0.42, 0.29, 0.15))
+	tafel_fuss.add_theme_constant_override("outline_size", 0)
+	tafel_fuss.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	inner.add_child(tafel_fuss)
+	main.ui_root.add_child(tafel)
 
 
-func _blase_setzen(txt: String, fuss: String) -> void:
-	if blase_text == null:
+func _sagen(txt: String, fuss: String) -> void:
+	if tafel == null:
 		return
-	blase_text.text = main._tut_bbcode(txt)
-	blase_text.visible_ratio = 0.0
-	blase_fuss.text = fuss
-	blase_fuss.visible = fuss != ""
-	if blase:
-		blase.scale = Vector3.ONE * 0.6
-		blase.create_tween().tween_property(blase, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tafel_text.text = main._tut_bbcode(txt)
+	tafel_text.visible_ratio = 0.0
+	tafel_fuss.text = fuss
+	tafel_fuss.visible = fuss != ""
+	neu_t = 2.5
+
+
+## Tippt den Satz, lässt den Rand bei einem neuen Satz golden leuchten und schiebt die anderen Anzeigen oben darunter
+func _tafel_tick(delta: float) -> void:
+	if tafel.visible:
+		neu_t = maxf(0.0, neu_t - delta)
+		var puls := absf(sin(neu_t * 5.0)) if neu_t > 0.0 else 0.0
+		tafel_sb.border_color = RAND.lerp(Color(1.0, 0.74, 0.1), puls)
+		tafel_bild.scale = Vector2.ONE * (1.0 + 0.12 * puls)
+		if tafel_text.visible_ratio < 1.0:
+			tafel_text.visible_characters += maxi(1, int(delta * 40.0))
+			if tafel_text.visible_characters >= tafel_text.get_total_character_count():
+				tafel_text.visible_ratio = 1.0
+	var oben: float = main.compass.offset_bottom + 9.0 if main.compass else 58.0
+	tafel.offset_top = oben
+	tafel.offset_bottom = oben + tafel.get_combined_minimum_size().y
+	var platz := tafel.size.y + 8.0 if tafel.visible else 0.0
+	if platz == platz_alt:
+		return
+	for c in [main.hud2.ring if main.hud2 else null, main.zonen.titel if main.zonen else null, main.waechter.hud if main.waechter else null]:
+		if c:
+			c.offset_top += platz - platz_alt
+			c.offset_bottom += platz - platz_alt
+	platz_alt = platz
 
 
 ## Freier Platz am Lagerfeuer, Lesefläche zum Feuer (nichts darf ineinander stecken)
@@ -514,6 +528,8 @@ func _process(delta: float) -> void:
 	if not main.in_game or lp == null:
 		_alles_weg()
 		return
+	if tafel == null:
+		_tafel_bauen()
 	if not migriert:
 		_migrieren()
 	if main.tut_fee == null:
@@ -526,20 +542,14 @@ func _process(delta: float) -> void:
 	else:
 		_schritt_tick(delta)
 	_lehr_tick(delta)
-	if blase:
-		blase.global_position = main.tut_fee.global_position + Vector3(0, 0.75, 0)
-		if blase.visible and blase_text.visible_ratio < 1.0:
-			blase_text.visible_characters += maxi(1, int(delta * 40.0))
-			if blase_text.visible_characters >= blase_text.get_total_character_count():
-				blase_text.visible_ratio = 1.0
-		blase_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if blase.visible else SubViewport.UPDATE_DISABLED
+	_tafel_tick(delta)
 
 
 func _alles_weg() -> void:
 	if pfeil:
 		pfeil.visible = false
-	if blase:
-		blase.visible = false
+	if tafel:
+		tafel.visible = false
 	if lehr:
 		lehr.visible = false
 	if main.tut_crumbs:
@@ -564,13 +574,13 @@ func _schritt_tick(delta: float) -> void:
 		ab_yaw = main.local_player.yaw
 		ab_ort = main.local_player.global_position
 		ab_oben = bool(main.cfg.oben)
-		_blase_setzen(d[1], "Lumi  %d/%d   ·   [F4] überspringen" % [i + 1, n()])
+		_sagen(d[1], "Lumi  %d/%d   ·   [F4] überspringen" % [i + 1, n()])
 		main.play_sfx("coin", null, -10.0, 2.2)
 	if main.overlay_kind == "" or bed != "pause":
 		step_t += delta
 	var pause := bed == "pause"
 	main.tut_fee.visible = true
-	blase.visible = main.overlay_kind == "" and (not pause or step_t < 8.0)
+	tafel.visible = main.overlay_kind == "" and (not pause or step_t < 8.0)
 	ziel_t -= delta
 	if ziel_t <= 0.0:
 		ziel_t = 0.25
@@ -592,12 +602,12 @@ func _bau_tick(delta: float) -> void:
 		shown = -2
 		bau_satz = satz
 		step_t = 0.0
-		_blase_setzen(satz, "Lumi  %d/%d   ·   [F4] überspringen" % [schritt() + 1, n()])
+		_sagen(satz, "Lumi  %d/%d   ·   [F4] überspringen" % [schritt() + 1, n()])
 		main.play_sfx("coin", null, -10.0, 2.2)
 	step_t += delta
 	var arm: bool = main.money < main.baustellen.preis(bau_k) and not main.baustellen.offen().has(bau_k)
 	main.tut_fee.visible = true
-	blase.visible = main.overlay_kind == "" and (not arm or step_t < 12.0)
+	tafel.visible = main.overlay_kind == ""
 	ziel = Vector3.INF if arm else main.baustellen.tafel_ort(bau_k)
 	_lumi_fliegen(delta, false)
 	_spur(delta)
@@ -792,7 +802,7 @@ func _fertig_tick(delta: float) -> void:
 	ziel = Vector3.INF
 	_fee_hin(_ruheplatz(Time.get_ticks_msec() * 0.001), delta, 2.0)
 	talk_t -= delta
-	blase.visible = talk_t > 0.0 and main.overlay_kind == ""
+	tafel.visible = talk_t > 0.0 and main.overlay_kind == ""
 
 
 # ================================================================ Lehrling

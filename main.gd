@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 152  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 153  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -4818,7 +4818,7 @@ func _toasts_tick() -> void:
 	if toast_box == null:
 		return
 	toast_box.visible = in_game
-	toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y  # offenes Fenster: über den Fensterrand
+	toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y + (tutor.platz_alt if tutor else 0.0)  # offenes Fenster: über den Fensterrand
 	var now := Time.get_ticks_msec()
 	var lebt := 0
 	for c in toast_box.get_children():
@@ -10636,8 +10636,8 @@ func _selftest() -> void:
 			fails.append("u109 " + str(f109))
 		fails.append_array(ausbau.selbsttest())
 		var bl := Rect2(100, 100, 200, 100)
-		if hud2._neben_blase(Vector2(200, 150), Vector2(80, 20), bl) != Vector2(200, 218) or hud2._neben_blase(Vector2(500, 150), Vector2(80, 20), bl) != Vector2(500, 150):
-			fails.append("hinweis auf der sprechblase")
+		if hud2._neben_tafel(Vector2(200, 150), Vector2(80, 20), bl) != Vector2(200, 218) or hud2._neben_tafel(Vector2(500, 150), Vector2(80, 20), bl) != Vector2(500, 150):
+			fails.append("hinweis auf lumis tafel")
 		if namen_frei([[100.0, 40.0], [120.0, 40.0], [160.0, 40.0]]) != [0, 2] or not is_equal_approx(ui_faktor(Vector2(3840, 2160)), 2.0):
 			fails.append("anzeige")
 		var gl: String = guistil.selbsttest()
