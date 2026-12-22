@@ -76,7 +76,7 @@ func fels_pos(k: Vector2i) -> Vector3:
 		return Vector3.INF
 	var p := Vector3((k.x + 0.2 + 0.6 * float(h % 89) / 89.0) * ZELLE, 0, (k.y + 0.2 + 0.6 * float(h % 67) / 67.0) * ZELLE)
 	var z: int = main.zone_at(p)
-	if z <= 0 or z > main.MAX_ZONE or main._meadow(p) or main._on_trail(p, 3.5) or main._flat(p).distance_to(main._flat(main.CENTER)) < 60.0:
+	if z <= 0 or z > main.MAX_ZONE or main._meadow(p) or main._on_trail(p, 3.5) or main._flat(p).distance_to(main._flat(main.CENTER)) < 60.0 or (main.draussen and main.draussen.spaet.frei_halten(p, 2.0)):
 		return Vector3.INF
 	if main.in_hain(p + (main.HAIN_POS - p).limit_length(4.0)) or main.lplan.flaeche(p, "", 2.0) != "":  # Update 132: nicht im Hain-Zaun, nicht auf Bauplätzen
 		return Vector3.INF
