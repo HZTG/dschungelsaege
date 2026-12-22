@@ -9736,7 +9736,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -9811,6 +9811,20 @@ func _save_settings() -> void:
 	cf.save(SETTINGS_PATH)
 
 
+## EXCLUSIVE, weil das einfache Vollbild unter Windows am Rand einen grauen Strich stehen lässt
+func _vollbild_setzen(voll: bool) -> void:
+	var war := DisplayServer.window_get_mode()
+	if voll:
+		if war != DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+	elif war in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		var platz := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+		var groesse := Vector2i(Vector2(platz.size) * 0.8)
+		DisplayServer.window_set_size(groesse)
+		DisplayServer.window_set_position(platz.position + (platz.size - groesse) / 2)
+
+
 func _apply_settings() -> void:
 	var v: float = clampf(float(cfg.vol), 0.0, 100.0) / 100.0
 	AudioServer.set_bus_mute(0, v <= 0.001)
@@ -9819,9 +9833,8 @@ func _apply_settings() -> void:
 	var headless := DisplayServer.get_name() == "headless"
 	if not headless:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if cfg.vsync else DisplayServer.VSYNC_DISABLED)
-		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if cfg.full else DisplayServer.WINDOW_MODE_WINDOWED
-		if not OS.has_feature("mobile") and DisplayServer.window_get_mode() != want and not (want == DisplayServer.WINDOW_MODE_WINDOWED and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED):
-			DisplayServer.window_set_mode(want)
+		if not OS.has_feature("mobile") and OS.get_cmdline_user_args().is_empty():  # Testläufe behalten ihre feste Fenstergröße
+			_vollbild_setzen(bool(cfg.vollbild))
 	vis_r = clampf(float(cfg.view), 60.0, 300.0)
 	for key in chunk_vis:
 		for mmi in chunk_vis[key].inst:
@@ -10157,7 +10170,7 @@ func _fill_settings() -> void:
 			_settings_option(g, "Bilder pro Sekunde", fps_names, maxi(0, FPS_CHOICES.find(int(cfg.fps))), func(i: int): _set_cfg("fps", FPS_CHOICES[i]))
 			if not mobile:
 				_settings_check(g, "Ruhiges Bild (VSync)", "vsync")
-				_settings_check(g, "Vollbild", "full")
+				_settings_check(g, "Vollbild", "vollbild")
 			guistil.hinweis(overlay_body, "Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite auf 100 m.")
 		1:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
