@@ -8,7 +8,7 @@ first_scan_filesystem: begin: Project initialization steps: 5
 	first_scan_filesystem: step 4: Initializing plugins...
 	first_scan_filesystem: step 5: Starting file scan...
 first_scan_filesystem: end
-update_scripts_classes: begin: Registering global classes... steps: 137
+update_scripts_classes: begin: Registering global classes... steps: 138
 	update_scripts_classes: step 0: 
 	update_scripts_classes: step 1: 
 	update_scripts_classes: step 2: 
@@ -146,6 +146,7 @@ update_scripts_classes: begin: Registering global classes... steps: 137
 	update_scripts_classes: step 134: 
 	update_scripts_classes: step 135: 
 	update_scripts_classes: step 136: 
+	update_scripts_classes: step 137: 
 update_scripts_classes: end
 _update_scan_actions: begin: Scanning actions... steps: 457
 	_update_scan_actions: step 0: preview_holzfaeller.png
@@ -606,7 +607,7 @@ _update_scan_actions: begin: Scanning actions... steps: 457
 	_update_scan_actions: step 455: tab_on.png
 	_update_scan_actions: step 456: icon.png
 _update_scan_actions: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 137
+update_script_paths_documentation: begin: Updating scripts documentation steps: 138
 	update_script_paths_documentation: step 0: abschied.gd
 	update_script_paths_documentation: step 1: aexte.gd
 	update_script_paths_documentation: step 2: affen.gd
@@ -715,35 +716,36 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 105: spiel.gd
 	update_script_paths_documentation: step 106: sprache.gd
 	update_script_paths_documentation: step 107: stammkunden.gd
-	update_script_paths_documentation: step 108: stationen.gd
-	update_script_paths_documentation: step 109: stoerer.gd
-	update_script_paths_documentation: step 110: talentbaum.gd
-	update_script_paths_documentation: step 111: taverne.gd
-	update_script_paths_documentation: step 112: tiere.gd
-	update_script_paths_documentation: step 113: totems.gd
-	update_script_paths_documentation: step 114: tutorial.gd
-	update_script_paths_documentation: step 115: ui_seele.gd
-	update_script_paths_documentation: step 116: ui_werte.gd
-	update_script_paths_documentation: step 117: umzug.gd
-	update_script_paths_documentation: step 118: upgfenster.gd
-	update_script_paths_documentation: step 119: viertel.gd
-	update_script_paths_documentation: step 120: waechter.gd
-	update_script_paths_documentation: step 121: wegweiser.gd
-	update_script_paths_documentation: step 122: welt2.gd
-	update_script_paths_documentation: step 123: welt3.gd
-	update_script_paths_documentation: step 124: welt6.gd
-	update_script_paths_documentation: step 125: werkbank2.gd
-	update_script_paths_documentation: step 126: werkstatt.gd
-	update_script_paths_documentation: step 127: werkzeuge2.gd
-	update_script_paths_documentation: step 128: wettbewerb.gd
-	update_script_paths_documentation: step 129: wetterhaus.gd
-	update_script_paths_documentation: step 130: wetterwette.gd
-	update_script_paths_documentation: step 131: wiesen.gd
-	update_script_paths_documentation: step 132: zeitung.gd
-	update_script_paths_documentation: step 133: zonen.gd
-	update_script_paths_documentation: step 134: zonenleute.gd
-	update_script_paths_documentation: step 135: zonentexte.gd
-	update_script_paths_documentation: step 136: zunft.gd
+	update_script_paths_documentation: step 108: startmenu.gd
+	update_script_paths_documentation: step 109: stationen.gd
+	update_script_paths_documentation: step 110: stoerer.gd
+	update_script_paths_documentation: step 111: talentbaum.gd
+	update_script_paths_documentation: step 112: taverne.gd
+	update_script_paths_documentation: step 113: tiere.gd
+	update_script_paths_documentation: step 114: totems.gd
+	update_script_paths_documentation: step 115: tutorial.gd
+	update_script_paths_documentation: step 116: ui_seele.gd
+	update_script_paths_documentation: step 117: ui_werte.gd
+	update_script_paths_documentation: step 118: umzug.gd
+	update_script_paths_documentation: step 119: upgfenster.gd
+	update_script_paths_documentation: step 120: viertel.gd
+	update_script_paths_documentation: step 121: waechter.gd
+	update_script_paths_documentation: step 122: wegweiser.gd
+	update_script_paths_documentation: step 123: welt2.gd
+	update_script_paths_documentation: step 124: welt3.gd
+	update_script_paths_documentation: step 125: welt6.gd
+	update_script_paths_documentation: step 126: werkbank2.gd
+	update_script_paths_documentation: step 127: werkstatt.gd
+	update_script_paths_documentation: step 128: werkzeuge2.gd
+	update_script_paths_documentation: step 129: wettbewerb.gd
+	update_script_paths_documentation: step 130: wetterhaus.gd
+	update_script_paths_documentation: step 131: wetterwette.gd
+	update_script_paths_documentation: step 132: wiesen.gd
+	update_script_paths_documentation: step 133: zeitung.gd
+	update_script_paths_documentation: step 134: zonen.gd
+	update_script_paths_documentation: step 135: zonenleute.gd
+	update_script_paths_documentation: step 136: zonentexte.gd
+	update_script_paths_documentation: step 137: zunft.gd
 update_script_paths_documentation: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
