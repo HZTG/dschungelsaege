@@ -653,7 +653,9 @@ var lan_out: PacketPeerUDP
 var lan_in: PacketPeerUDP
 var lan_acc := 0.0
 var lan_games := {}
+var einladen: Node
 var upnp_status := ""
+var internet_ip := ""     # vom Router, leer wenn Freunde von außen nicht herein können
 var upnp_thread: Thread
 var upnp_obj: UPNP
 var join_token := 0
@@ -701,8 +703,7 @@ func _ready() -> void:
 		if arg == "--host":
 			_host(false)
 		elif arg.begins_with("--join="):
-			ip_edit.text = arg.trim_prefix("--join=")
-			_join()
+			einladen.beitreten(arg.trim_prefix("--join="))
 		elif arg == "--selftest":
 			cfg.tut = 99
 			_selftest.call_deferred()
@@ -4406,26 +4407,6 @@ func _animate_menu(delta: float) -> void:
 	menu_cam.v_offset = sin(t * 0.33) * 0.06
 
 
-func _recent_hosts() -> Array:
-	var cf := ConfigFile.new()
-	if not FileAccess.file_exists("user://zuletzt.cfg") or cf.load("user://zuletzt.cfg") != OK:
-		return []
-	var a = cf.get_value("join", "codes", [])
-	return a.slice(0, 3) if typeof(a) == TYPE_ARRAY else []
-
-
-func _remember_host(code: String) -> void:
-	code = code.strip_edges().to_upper()
-	if code == "" or code == "127.0.0.1":
-		return
-	var a := _recent_hosts()
-	a.erase(code)
-	a.push_front(code)
-	var cf := ConfigFile.new()
-	cf.set_value("join", "codes", a.slice(0, 3))
-	cf.save("user://zuletzt.cfg")
-
-
 func _lbl(parent: Node, size := 19, color := Color.WHITE) -> Label:
 	var l := Label.new()
 	l.add_theme_font_size_override("font_size", size)
@@ -4755,6 +4736,9 @@ func _build_ui() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_bg.add_child(shade)
+	einladen = preload("res://einladen.gd").new()
+	einladen.main = self
+	add_child(einladen)
 	startmenu = preload("res://startmenu.gd").new()  # Update 139
 	startmenu.name = "StartMenu"
 	startmenu.main = self
@@ -6273,15 +6257,6 @@ func code_to_ip(code: String) -> String:
 	return "%d.%d.%d.%d" % [(n >> 24) & 255, (n >> 16) & 255, (n >> 8) & 255, n & 255]
 
 
-func host_codes() -> PackedStringArray:
-	var out := PackedStringArray()
-	if upnp_status.begins_with("Internet-IP"):
-		out.append("Internet: " + ip_to_code(upnp_status.get_slice(": ", 1).get_slice(" ", 0)))
-	for ip in _local_ips():
-		out.append(("Radmin: " if ip.begins_with("26.") else "WLAN: ") + ip_to_code(ip))
-	return out
-
-
 func _local_ips() -> PackedStringArray:
 	var out := PackedStringArray()
 	for a in IP.get_local_addresses():
@@ -6301,7 +6276,7 @@ func _lan_tick(delta: float) -> void:
 			lan_out = PacketPeerUDP.new()
 			lan_out.set_broadcast_enabled(true)
 			lan_out.set_dest_address("255.255.255.255", LAN_PORT)
-		lan_out.put_packet(JSON.stringify({"g": "dschungelsaege", "n": my_name, "p": players_node.get_child_count(), "v": VERSION}).to_utf8_buffer())
+		lan_out.put_packet(JSON.stringify({"g": "dschungelsaege", "n": my_name, "p": players_node.get_child_count(), "v": VERSION, "c": einladen.mein_code()}).to_utf8_buffer())
 	if lan_in == null or in_game or not menu.visible:
 		return
 	while lan_in.get_available_packet_count() > 0:
@@ -6309,21 +6284,11 @@ func _lan_tick(delta: float) -> void:
 		var ip := lan_in.get_packet_ip()
 		var d = JSON.parse_string(pkt.get_string_from_utf8())
 		if typeof(d) == TYPE_DICTIONARY and d.get("g", "") == "dschungelsaege":
-			lan_games[ip] = [str(d.get("n", "?")).left(20), int(d.get("p", 1)), Time.get_ticks_msec()]
+			lan_games[ip] = [str(d.get("n", "?")).left(20), int(d.get("p", 1)), str(d.get("c", "")).left(8), int(d.get("v", 0)), Time.get_ticks_msec()]
 	for ip in lan_games.keys():
-		if Time.get_ticks_msec() - int(lan_games[ip][2]) > 4000:
+		if Time.get_ticks_msec() - int(lan_games[ip][4]) > 4000:
 			lan_games.erase(ip)
-	for c in lan_box.get_children():
-		c.queue_free()
-	if lan_games.is_empty():
-		_lbl(lan_box, 15, Color(0.8, 0.85, 0.75)).text = "Keine gefunden. Code vom Host oben eingeben."
-	for ip in lan_games:
-		var b := Button.new()
-		b.text = "Beitreten: Spiel von %s  (%d Spieler)" % [lan_games[ip][0], lan_games[ip][1]]
-		b.pressed.connect(func():
-			ip_edit.text = ip
-			_join())
-		lan_box.add_child(b)
+	einladen.pruefen()
 
 
 func _host(load_save: bool) -> void:
@@ -6350,63 +6315,53 @@ func _host(load_save: bool) -> void:
 	stationen.migrieren.call_deferred()
 	foerder.start_host.call_deferred()
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
-	upnp_status = "Router: versuche Port %d zu öffnen..." % PORT
+	upnp_status = "sucht"
+	internet_ip = ""
 	upnp_thread = Thread.new()
 	upnp_thread.start(_upnp_work)
 
 
 func _upnp_work() -> void:
 	var u := UPNP.new()
-	var msg := ""
-	var ok := false
+	var ip := ""
 	if u.discover(2000, 2, "InternetGatewayDevice") == UPNP.UPNP_RESULT_SUCCESS and u.get_gateway() and u.get_gateway().is_valid_gateway():
 		if u.add_port_mapping(PORT, PORT, "Dschungelsaege", "UDP") == UPNP.UPNP_RESULT_SUCCESS:
-			msg = "Internet-IP für Freunde: %s  (Router-Port automatisch geöffnet)" % u.query_external_address()
-			ok = true
-		else:
-			msg = "Router hat die Port-Freigabe abgelehnt. Freunde von woanders: alle Radmin VPN nutzen."
-	else:
-		msg = "Router-Port nicht automatisch geöffnet. Freunde von woanders: alle Radmin VPN nutzen."
-	_upnp_done.call_deferred(msg, u if ok else null)
+			ip = u.query_external_address()
+	_upnp_done.call_deferred(ip, u if ip != "" else null)
 
 
-func _upnp_done(msg: String, u: UPNP) -> void:
+func _upnp_done(ip: String, u: UPNP) -> void:
 	if upnp_thread:
 		upnp_thread.wait_to_finish()
 		upnp_thread = null
-	upnp_status = msg
 	upnp_obj = u
-	if in_game:
-		notify_local(msg)
+	internet_ip = ip if einladen.oeffentlich(ip) else ""
+	upnp_status = "internet" if internet_ip != "" else "wlan"
+	if in_game and einladen.mein_code() != "":
+		if internet_ip != "":
+			notify_local("Freunde können zu dir kommen. Dein Code: " + einladen.mein_code())
+		else:
+			notify_local("Freunde in deinem WLAN können zu dir kommen. Dein Code: " + einladen.mein_code())
 
 
-func _join() -> void:
-	var addr := ip_edit.text.strip_edges()
-	if not addr.contains("."):
-		addr = code_to_ip(addr)
-		if addr == "":
-			menu_status.text = "Den Code gibt es nicht. Er sieht so aus: ABC-DEFG"
-			return
+func _join(addr: String) -> bool:
 	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_client(addr, PORT)
-	if err != OK:
-		menu_status.text = "Ungültige Adresse."
-		return
+	if peer.create_client(addr, PORT) != OK:
+		return false
 	multiplayer.multiplayer_peer = peer
-	menu_status.text = "Verbinde mit %s ..." % addr
 	join_token += 1
 	get_tree().create_timer(10.0).timeout.connect(_join_timeout.bind(join_token))
+	return true
 
 
 func _join_timeout(token: int) -> void:
 	if token != join_token or in_game:
 		return
-	_show_menu("Keine Verbindung zum Host. Prüfe: 1) Stimmt der Code (steht beim Host links unten)? 2) Hat der Host bei der Windows-Firewall auf Zulassen geklickt? 3) Seid ihr nicht im selben WLAN, nutzt alle Radmin VPN.")
+	_show_menu("Ich konnte deinen Freund nicht erreichen. Prüft das: Läuft seine Welt gerade? Stimmt der Code? Hat er bei der Frage der Windows-Firewall auf Zulassen geklickt?")
 
 
 func _on_connected() -> void:
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
-	_remember_host(ip_edit.text)
 	_start_game()
 	_spawn_player(1)
 
@@ -10702,7 +10657,7 @@ func _selftest() -> void:
 		fails.append_array(hallen.selbsttest())
 		fails.append_array(kreise.selbsttest())
 		fails.append_array(baustellen.selbsttest())
-		fails.append_array(komfort.selbsttest())
+		fails.append_array(einladen.selbsttest())
 		fails.append_array(trupp.selbsttest())
 		if mobile:
 			fails.append_array(await touch.selbsttest())
