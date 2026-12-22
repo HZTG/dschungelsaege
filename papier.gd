@@ -312,7 +312,7 @@ func use(tt: Array) -> void:
 
 
 func fuellen() -> void:
-	kopf("KARTOGRAF KUNO")
+	kopf("KARTOGRAF KUNO", "item_karte")
 	absatz("Kuno zeichnet verborgene Orte auf eure [b]Weltkarte[/b] (Taste M).  Papier da: [b]%d Blatt[/b]" % blatt() + ("\n[b]Er zeichnet gerade ...[/b]" if not d().get("malt", {}).is_empty() else ""))
 	var ra: GridContainer = main.guistil.raster(main.overlay_body)
 	for a in KARTEN:
