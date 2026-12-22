@@ -1,6 +1,6 @@
 extends Node
 ## Update 106 Rangliste als Holztafel im Camp + Pokal-Regal (ersetzt den Ranglisten-Reiter im Inventar).
-## Tafel: eingeschnitzte Namen, Spalten Gefälltes Holz / Geld / Größter Baum, Platz 1-3 mit Medaillen-Nägeln,
+## Tafel (Update 147: Papier-Zeilen statt Schnitzschrift, eigene Zeile gold): Spalten Gefälltes Holz / Geld / Größter Baum, Platz 1-3 mit Medaillen-Nägeln,
 ## unten die Team-Rekorde. Regal: ein Pokal je geschafftem Erfolg (main.ERFOLGE, main.prog.erf), leere Plätze haben nur das Schild.
 ## Daten: main.stats (Name -> {holz, geld, baeume, gross ...}), alle 3 s vom Host verteilt. "gross" = Höhe des größten
 ## gefällten Baums in Metern (baum() aus main._damage_tree). Modell: art/rangtafel.py.
@@ -12,7 +12,7 @@ const PLATZ := AABB(Vector3(-5.4, 0.1, -1.8), Vector3(9.9, 4.2, 2.3))  # Tafel +
 const TAFEL := Vector3(-2.1, 0, 0)
 const REGAL := Vector3(2.75, 0, -0.1)
 const ZEILEN := 6
-const SPALTEN := [2.05, -0.45, -1.5, -2.3]  # x (Tafel, von vorne gesehen links = +x): Name, Holz, Geld, Baum
+const SPALTEN := [2.03, 0.02, -0.97, -1.92]  # x (Tafel, von vorne gesehen links = +x): Name, Holz, Geld, Baum
 ## Erfolg -> [Pokal-Art, Metall]
 const POKAL := {
 	"baum1": ["Cup", "Bronze"], "baum100": ["Baum", "Bronze"], "baum1k": ["Baum", "Silber"], "baum10k": ["Baum", "Gold"],
@@ -21,11 +21,17 @@ const POKAL := {
 	"licht5": ["Krone", "Silber"], "seiten": ["Krone", "Gold"], "helfer20": ["Axt", "Bronze"], "basis3": ["Blatt", "Silber"],
 	"team": ["Cup", "Gold"], "kapi": ["Axt", "Gold"],
 }
-const SCHNITZ := Color(0.27, 0.15, 0.06)
+const TINTE := Color(0.17, 0.08, 0.02)
+const ZEILE := 0.28        # Höhe einer Zeile in m
+const OBEN := 2.43         # Mitte der ersten Zeile
 
 var node: Node3D
 var zeilen: Array = []   # je Zeile [Name, Holz, Geld, Baum] als Label3D
+var streifen: Array = []   # je Zeile das Papier dahinter
 var rekorde: Label3D
+var rek_texte: Array = []
+var rek_i := 0
+var rek_t := 0.0
 var pokale := {}         # Erfolg -> Node3D (Pokal)
 var sig := ""
 var acc := 0.0
@@ -68,22 +74,30 @@ func bauen() -> void:
 		cs.shape = bx
 		cs.position = b[1]
 		body.add_child(cs)
-	_schild("RANGLISTE", t, Vector3(0, 3.06, -0.1), 34)
-	var kopf := ["Holzfäller", "Gefälltes Holz", "Geld", "Größter Baum"]
+	bauen_schrift(t, r)
+	_platz()
+	auffrischen()
+
+
+func bauen_schrift(t: Node3D, r: Node3D) -> void:
+	_schild("RANGLISTE", t, Vector3(0, 3.06, -0.125), 0.33, true)
+	var kopf := ["Holzfäller", "Holz", "Geld", "Größter Baum"]
+	_papier(t, Vector3(4.8, 0.22, 0.02), Vector3(0, 2.7, -0.075), _farbe(Color(0.45, 0.27, 0.12)))
 	for k in 4:
-		var l := _schild(kopf[k], t, Vector3(SPALTEN[k], 2.83, -0.1), 15)
+		var l := _schild(kopf[k], t, Vector3(SPALTEN[k], 2.7, -0.095), 0.15, true)
 		if k == 0:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for i in ZEILEN:
+		streifen.append(_papier(t, Vector3(4.8, ZEILE, 0.02), Vector3(0, OBEN - i * ZEILE, -0.075), _hell(i)))
 		var z := []
 		for k in 4:
-			var l := _schild("", t, Vector3(SPALTEN[k], 2.5 - i * 0.32, -0.1), 22 if i < 3 else 19)
+			var l := _schild("", t, Vector3(SPALTEN[k], OBEN - i * ZEILE, -0.095), 0.2)
 			if k == 0:
 				l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			z.append(l)
 		zeilen.append(z)
-	rekorde = _schild("", t, Vector3(0, 0.82, -0.1), 13)
-	_schild("POKALE", r, Vector3(0, 2.34, -0.37), 22)
+	rekorde = _schild("", t, Vector3(0, 0.8, -0.095), 0.15, true)
+	_schild("POKALE", r, Vector3(0, 2.34, -0.365), 0.24, true)
 	var i := 0
 	for e in main.ERFOLGE:
 		var x := 1.15 - (i % 6) * 0.46  # von vorne gesehen von links nach rechts, oberstes Fach zuerst
@@ -96,11 +110,10 @@ func bauen() -> void:
 		p.visible = false
 		r.add_child(p)
 		pokale[e[0]] = p
-		var s := _schild(str(e[1]), r, Vector3(x, y - 0.05, -0.275), 8)  # Schild vorne an der Brett-Kante
-		s.pixel_size = 0.003
+		_papier(r, Vector3(0.44, 0.09, 0.012), Vector3(x, y - 0.05, -0.263), main.schrift.papier())
+		var s := _schild(str(e[1]), r, Vector3(x, y - 0.05, -0.274), 0.075)  # Schild vorne an der Brett-Kante
+		s.pixel_size = minf(s.pixel_size, 0.41 / maxf(1.0, s.font.get_string_size(tr(str(e[1])), HORIZONTAL_ALIGNMENT_LEFT, -1, s.font_size).x)) if s.font else s.pixel_size
 		i += 1
-	_platz()
-	auffrischen()
 
 
 func _teil(teil: String, pos: Vector3) -> Node3D:
@@ -111,15 +124,48 @@ func _teil(teil: String, pos: Vector3) -> Node3D:
 	return mi
 
 
-## Eingeschnitzte Schrift: dunkles Holz, kein Rand, dicht vor dem Brett
-func _schild(text: String, parent: Node3D, pos: Vector3, size: int) -> Label3D:
+func _papier(parent: Node3D, gr: Vector3, pos: Vector3, mat: Material) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = gr
+	mi.mesh = b
+	mi.material_override = mat
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+## Papier in einer anderen Farbe
+func _farbe(c: Color) -> StandardMaterial3D:
+	var m: StandardMaterial3D = main.schrift.papier().duplicate()
+	m.albedo_color = c
+	m.emission = c
+	return m
+
+
+var _hell_mat := {}
+
+## Zeilen abwechselnd hell und etwas dunkler, die eigene Zeile gold
+func _hell(i: int, ich := false) -> Material:
+	var k := 2 if ich else i % 2
+	if not _hell_mat.has(k):
+		_hell_mat[k] = [main.schrift.papier(), _farbe(Color(0.8, 0.66, 0.44)), _farbe(Color(1.0, 0.76, 0.25))][k]
+	return _hell_mat[k]
+
+
+## Schrift mit h Metern Zeilenhöhe: dunkel auf Papier oder hell mit dunklem Rand auf Holz
+func _schild(text: String, parent: Node3D, pos: Vector3, h: float, hell := false) -> Label3D:
 	var l := Label3D.new()
+	l.set_meta("schrift_frei", true)
+	l.set_meta("schrift_bogen", true)
 	l.font = main.font_bold
 	l.text = text
-	l.font_size = size
-	l.pixel_size = 0.0055
-	l.modulate = SCHNITZ
-	l.outline_size = 0
+	l.font_size = 96
+	l.pixel_size = h / 96.0
+	l.modulate = Color(1.0, 0.95, 0.8) if hell else TINTE
+	l.outline_size = 20 if hell else 0
+	l.outline_modulate = Color(0.13, 0.07, 0.03)
 	l.position = pos
 	l.rotation.y = PI
 	l.double_sided = false
@@ -133,6 +179,7 @@ func auffrischen() -> void:
 	var names := reihe()
 	for i in ZEILEN:
 		var z: Array = zeilen[i]
+		(streifen[i] as MeshInstance3D).material_override = _hell(i, i < names.size() and str(names[i]) == main._pname(main._my_id()))
 		if i >= names.size():
 			for l in z:
 				l.text = ""
@@ -145,15 +192,20 @@ func auffrischen() -> void:
 		z[2].text = main.fmt(float(st.get("geld", 0.0)))
 		z[3].text = ("%d m" % roundi(float(st.get("gross", 0.0)))) if float(st.get("gross", 0.0)) > 0.0 else "-"
 	var rk: Dictionary = main.prog.get("rek", {})
-	var rt := ""
+	rek_texte = []
 	for k in main.RECORDS:
 		if rk.has(k):
 			var v: Array = rk[k]
-			rt += "%s: %s (%s)     " % [main.RECORDS[k], main.fmt(float(v[0])) if k == "verkauf" else str(int(v[0])), v[1]]
-	rekorde.text = ("Rekorde:  " + rt.strip_edges()) if rt != "" else ""
+			rek_texte.append("%s: %s (%s)" % [tr(main.RECORDS[k]), main.fmt(float(v[0])) if k == "verkauf" else str(int(v[0])), v[1]])
+	_rekord_zeigen()
 	var done: Array = main.prog.get("erf", [])
 	for e in pokale:
 		(pokale[e] as Node3D).visible = e in done
+
+
+## Unten steht immer ein Rekord, groß genug zum Lesen, alle paar Sekunden der nächste
+func _rekord_zeigen() -> void:
+	rekorde.text = "" if rek_texte.is_empty() else tr("Rekord:  ") + rek_texte[rek_i % rek_texte.size()]
 
 
 ## Freier Platz am Camp-Rand, Vorderseite zur Camp-Mitte (nichts darf ineinander stecken)
@@ -189,6 +241,11 @@ func _process(delta: float) -> void:
 	if (platziert == 0 and platz_t > 5.5) or (platziert == 1 and platz_t > 9.0):  # nach Bäumen, Holzhof und Deko
 		platziert += 1
 		_platz()
+	rek_t += delta
+	if rek_t > 5.0 and rekorde:
+		rek_t = 0.0
+		rek_i += 1
+		_rekord_zeigen()
 	acc -= delta
 	if acc <= 0.0:
 		acc = 1.0
@@ -218,8 +275,8 @@ func _karte() -> void:
 	var s := "[b]Pokal-Regal[/b]  %d von %d Pokalen\nJeder Erfolg stellt einen Pokal hierher." % [done.size(), main.ERFOLGE.size()]
 	var n := 0
 	for e in main.ERFOLGE:
-		if not e[0] in done and n < 3:
-			s += "\n[color=#6b4a1e]Fehlt: [b]%s[/b] - %s[/color]" % [e[1], e[2]]
+		if not e[0] in done and n < 2:
+			s += "\n[color=#6b4a1e]Fehlt: [b]%s[/b]: %s[/color]" % [e[1], e[2]]
 			n += 1
 	st.fremd = [node.global_transform * (REGAL + Vector3(1.8, 1.4, 0)), main.icon_tex("st_truhe"), s]
 

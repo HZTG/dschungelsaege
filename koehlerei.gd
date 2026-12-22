@@ -10,6 +10,7 @@ extends Node
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
+const Rauch := preload("res://rauch.gd")
 const GLB := "res://models/handwerk.glb"
 const PLATZ := AABB(Vector3(-4.7, 0.1, -3.4), Vector3(9.2, 3.1, 6.3))
 const MEILER := Vector3(-2.4, 0.03, 0.4)
@@ -157,35 +158,9 @@ func _teil(nm: String, pos: Vector3) -> Node3D:
 	return mi
 
 
-## Rauch: graue, weiche Kugeln steigen auf (kein Feuer, nur Rauch)
+## Rauch: graue, weiche Ballen steigen auf (kein Feuer, nur Rauch)
 func _rauch(pos: Vector3, radius: float, amount: int) -> CPUParticles3D:
-	var e := CPUParticles3D.new()
-	e.amount = amount
-	e.lifetime = 4.0
-	var sm := SphereMesh.new()
-	sm.radius = 0.25
-	sm.height = 0.5
-	sm.radial_segments = 6
-	sm.rings = 3
-	e.mesh = sm
-	var mt := StandardMaterial3D.new()
-	mt.albedo_color = Color(0.75, 0.75, 0.75, 0.55)
-	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	e.material_override = mt
-	e.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
-	e.emission_sphere_radius = radius
-	e.direction = Vector3.UP
-	e.spread = 15.0
-	e.gravity = Vector3(0.25, 0.6, 0)
-	e.initial_velocity_min = 0.3
-	e.initial_velocity_max = 0.8
-	e.scale_amount_min = 0.6
-	e.scale_amount_max = 1.6
-	e.scale_amount_curve = Curve.new()
-	e.scale_amount_curve.add_point(Vector2(0, 0.5))
-	e.scale_amount_curve.add_point(Vector2(1, 1.6))
-	e.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var e: CPUParticles3D = Rauch.neu(Color(0.8, 0.8, 0.78, 0.65), amount, 4.0, 0.9 + radius * 0.4, 0.8, radius)
 	e.position = pos
 	e.emitting = false
 	node.add_child(e)
@@ -228,7 +203,7 @@ func _process(delta: float) -> void:
 	var pm := fortschritt(d.m, meiler_dauer())
 	rauch_m.emitting = ms == "brennt" and erde_k > 0.6
 	if rauch_m.emitting:  # dicker weißer Rauch, am Ende dünn und bläulich = fertig
-		(rauch_m.material_override as StandardMaterial3D).albedo_color = Color(0.82, 0.82, 0.8, 0.6).lerp(Color(0.55, 0.65, 0.85, 0.3), smoothstep(0.7, 1.0, pm))
+		rauch_m.color = Color(0.82, 0.82, 0.8, 0.6).lerp(Color(0.55, 0.65, 0.85, 0.3), smoothstep(0.7, 1.0, pm))
 	var os: String = d.o.s
 	rauch_o.emitting = os != "leer" and os != "fertig_kohle" and os != "fertig_ziegel"
 	glut.visible = rauch_o.emitting

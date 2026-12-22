@@ -47,10 +47,9 @@ def waschbaer_kopf(f):
         h.append(huelle([Vector((s_ * 0.19, 0.1, H)), Vector((s_ * 0.19, 0.12, H - 0.14)), Vector((s_ * 0.22, -0.05, H - 0.02)),
                          Vector((s_ * 0.22, -0.04, H - 0.15)), Vector((s_ * 0.37, 0.02, H - 0.11)), Vector((s_ * 0.32, 0.07, H - 0.03)),
                          Vector((s_ * 0.3, -0.01, H - 0.18))], FURL))  # Backen-Puschel
-        h.append(auf(k, s_ * 0.1, H + 0.04, (0.18, 0.02, 0.1), FURD, rot=-0.25 * s_))  # Maske
-        h.append(auf(k, s_ * 0.095, H + 0.05, (0.07, 0.024, 0.06), pm("EyeWhite"), tiefe=-0.004))
-        h.append(auf(k, s_ * 0.085, H + 0.045, (0.04, 0.03, 0.045), pm("Pupil"), tiefe=-0.008))
-        h.append(auf(k, s_ * 0.1, H + 0.13, (0.11, 0.03, 0.03), FURL, rot=0.2 * s_))  # helle Brauen
+        maske = scheibe(k, s_ * 0.11, H + 0.045, 0.2, 0.15, FURD, rot=0.3 * s_)  # Maske, fällt nach außen ab
+        h += [maske, *auge(maske, s_ * 0.1, H + 0.05, 0.1, 0.115, -0.01 * s_)]
+        h.append(auf(k, s_ * 0.105, H + 0.15, (0.09, 0.03, 0.028), FURL, rot=0.25 * s_))  # helle Brauen, freundlich
         ex, ez = s_ * 0.165, H + 0.27  # runde Ohren, leicht nach außen gekippt
         ohr = [Vector((ex + 0.09 * math.cos(w), -0.03 + d, ez + 0.09 * math.sin(w))) for w in [i * math.pi / 4 for i in range(8)]
                for d in (-0.035, 0.03) if math.sin(w) > -0.75]

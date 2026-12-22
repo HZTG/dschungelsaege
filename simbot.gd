@@ -130,7 +130,14 @@ func _suchen() -> void:
 		print("SIMBOT keine Bäume mehr in Zone %d" % z)
 		warte = 60.0
 		return
+	# wie ein Mensch: unter den 60 lagernächsten Bäumen den, der gerade am nächsten steht (sonst springt er quer übers Camp)
 	ziel = l[k]
+	var best := INF
+	for n in range(k, mini(k + 60, l.size())):
+		var d: float = letzter_ort.distance_squared_to(main.tree_pos(l[n]))
+		if d < best and main.t_state[l[n]] == 0 and not main._tz_locked(l[n]):
+			best = d
+			ziel = l[n]
 	ziel_pos = main.tree_pos(ziel)
 	var weg: Vector3 = letzter_ort - ziel_pos
 	var stand: Vector3 = ziel_pos + (weg.normalized() if weg.length() > 0.1 else Vector3.BACK) * (main.tree_r(ziel) + 1.0)
@@ -195,6 +202,10 @@ func _verkaufen() -> void:
 func _kaufen() -> void:
 	_aexte()
 	_helfer_jobs()
+	for z in main.funktionen.wunder.WUNDER:  # der Weg zur Landmarke zählt mit 60 s
+		if main.funktionen.wunder.wecken(z):
+			print("SIMBOT WUNDER %d wach nach %.2f Std" % [z, uhr / 3600.0])
+			warte += 60.0
 	for st in ["kraft", "haendler", "tragen"]:
 		while main.pstat_free(1) > 0 and main.ps(1, st) < 30:
 			main.req_stat(st)

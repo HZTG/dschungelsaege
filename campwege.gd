@@ -7,7 +7,7 @@ var main: Node
 var headless := false
 const LP := preload("res://lagerplan.gd")
 const PLATZ_R := LP.PLATZ_R
-## [Aufschrift nach innen, Aufschrift nach außen, Richtung in Grad, Abstand, Farbe]
+## [Aufschrift nach innen, Aufschrift nach außen, Richtung in Grad, Abstand, Farbe, (Quergasse: Versatz nach Süden)]
 const TORE := [
 	["Handwerk & Spaß", "Lagerfeuer", 0.0, PLATZ_R + 2.0, Color(0.95, 0.6, 0.25)],
 	["Helfer-Hof", "Lagerfeuer", 90.0, PLATZ_R + 2.0, Color(0.45, 0.85, 0.42)],
@@ -16,6 +16,10 @@ const TORE := [
 	["Zur Fabrik", "Camp", 0.0, LP.TOR_R, Color(0.95, 0.6, 0.25)],
 	["Holzfäller-Viertel", "Camp", 90.0, LP.TOR_R, Color(0.45, 0.85, 0.42)],
 	["Ewiger Hain", "Camp", 180.0, LP.TOR_R, Color(0.35, 0.62, 0.95)],
+	["Handwerk", "Lagerfeuer", 0.0, 5.5, Color(0.95, 0.6, 0.25), LP.GASSE_Z],  # Update 147: Eingänge der Quergassen
+	["Handel", "Lagerfeuer", 180.0, 5.5, Color(0.35, 0.62, 0.95), LP.GASSE_Z],
+	["Spaß", "Lagerfeuer", 0.0, 5.5, Color(0.7, 0.48, 0.92), -LP.GASSE_Z],
+	["Wohnen", "Lagerfeuer", 180.0, 5.5, Color(0.92, 0.42, 0.35), -LP.GASSE_Z],
 ]                       # im Norden steht das Expeditions-Tor
 var mehr := {}          # Update 109: Name -> Weltpunkt, weitere Ziele (viertel.gd)
 var wege: Array = []    # [von, bis, Abstand der Laternen von der Straßenmitte] (viertel.gd stellt Laternen daneben)
@@ -73,17 +77,6 @@ func _bauen() -> void:
 	root.name = "CampPlatz"
 	main.add_child(root)
 	nodes.append(root)
-	# Pflaster-Platz: zwei Ringe, aussen dunkler
-	var aussen := MeshInstance3D.new()
-	aussen.mesh = main._cyl(PLATZ_R + 0.6, PLATZ_R + 0.6, 0.04, 48)
-	aussen.material_override = _mat(Color(0.36, 0.29, 0.21))
-	aussen.position = mitte + Vector3(0, 0.02, 0)  # oben 0.04
-	root.add_child(aussen)
-	var platz := MeshInstance3D.new()
-	platz.mesh = main._cyl(PLATZ_R, PLATZ_R, 0.04, 48)
-	platz.material_override = _mat(Color(0.5, 0.43, 0.34))
-	platz.position = mitte + Vector3(0, 0.045, 0)  # Update 109: oben 0.065, deutlich über dem Ring (kein Flimmern)
-	root.add_child(platz)
 	for t in TORE:
 		_tor(root, mitte, t)
 	var glas := StandardMaterial3D.new()
@@ -120,13 +113,13 @@ func _bauen() -> void:
 func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
 	var a := deg_to_rad(float(v[2]))
 	var dir := Vector3(cos(a), 0, sin(a))
-	var halb := LP.STR_B * 0.5 + 0.5
+	var halb: float = 3.2 if v.size() > 5 else LP.STR_B * 0.5 + 0.5
 	var t := Node3D.new()
 	root.add_child(t)
-	t.global_position = mitte + dir * float(v[3])
+	t.global_position = mitte + dir * float(v[3]) + Vector3(0, 0, v[5] if v.size() > 5 else 0.0)
 	t.rotation.y = atan2(dir.x, dir.z)  # lokales +Z zeigt nach aussen
 	var holz := _mat(Color(0.45, 0.28, 0.14))
-	var hell := _mat(Color(0.72, 0.52, 0.3))
+	var hell: Material = main.schrift.papier()
 	var farbe := _mat(v[4])
 	for sx in [-halb, halb]:
 		_teil(t, Vector3(0.42, 5.2, 0.42), Vector3(sx, 2.6, 0), holz)
@@ -141,9 +134,9 @@ func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
 		l.font = main.font_bold
 		l.font_size = 96
 		l.pixel_size = 0.0056 if l.text.length() < 16 else 0.0048
-		l.outline_size = 14
-		l.outline_modulate = Color(0.17, 0.08, 0.03)
-		l.modulate = Color(1.0, 0.92, 0.72)
+		l.set_meta("schrift_frei", true)
+		l.outline_size = 0
+		l.modulate = Color(0.2, 0.1, 0.03)
 		l.position = Vector3(0, 4.3, 0.1 * seite)
 		l.rotation.y = 0.0 if seite > 0 else PI
 		t.add_child(l)

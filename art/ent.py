@@ -94,7 +94,7 @@ t += [cyl(0.12, 0.5, (0, -0.68, 3.75), GOLD, 6), box((0.18, 0.18, 0.6), (0, -0.6
       box((1.6, 0.5, 0.25), (0, 1.25, 0.12), STONE, 0.04), box((1.0, 1.6, 0.04), (0, 1.0, 0.92), CAPE)]  # Stufe + Teppich
 out.append(join(t, "Thron"))
 # Koenig: dicker alter Affe, sitzend (Ursprung = Sitzflaeche), Umhang mit Hermelin, Bananen-Zepter, Goldzahn
-from figur_kit import auf, glied, huelle, knolle, kugel, loft_z
+from figur_kit import auf, auge, glied, huelle, knolle, kugel, loft_z
 from mathutils import Vector
 # Figuren-Baukasten: facettierter dicker Bauch, Umhang als Schale, Kopf-Oberkante bleibt bei 1.75 (Krone in main.gd)
 bauch = loft_z([(0.1, 0.36, 0.3, 0.3, 0.0), (0.35, 0.46, 0.42, 0.34, 0.02), (0.65, 0.47, 0.42, 0.34, 0.02), (0.9, 0.4, 0.33, 0.3, 0.0),
@@ -112,8 +112,8 @@ kg += [auf(erm, -0.42 + i * 0.17, 1.02, (0.05, 0.02, 0.07), ERMD) for i in range
 kg += [auf(schnauze, 0, 1.22, (0.22, 0.02, 0.035), BLACK), auf(schnauze, 0.06, 1.205, (0.05, 0.025, 0.05), GOLD, tiefe=-0.004),
        kugel((0, 0.47, 1.3), 0.04, FURD, 1.4, 0.7, 0.8)]
 for s in (-1, 1):
-    kg += [auf(gesicht, 0.13 * s, 1.5, (0.12, 0.02, 0.09), WHITE), auf(gesicht, 0.12 * s, 1.49, (0.06, 0.026, 0.06), BLACK, tiefe=-0.002),
-           auf(kopf, 0.14 * s, 1.6, (0.16, 0.035, 0.045), ERM, rot=-0.25 * s, tiefe=-0.004),  # buschige weiße Brauen
+    kg += [*auge(gesicht, 0.13 * s, 1.49, 0.14, 0.155, -0.014 * s, WHITE, BLACK),
+           auf(kopf, 0.14 * s, 1.625, (0.16, 0.035, 0.045), ERM, rot=0.12 * s, tiefe=-0.004),  # buschige weiße Brauen
            kugel((0.34 * s, 0.05, 1.48), 0.11, SKIN, 0.45, 0.75, 1.0),
            glied([(0.42 * s, 0.05, 0.98), (0.55 * s, 0.15, 0.7), (0.55 * s, 0.38, 0.42)], [0.13, 0.11, 0.1], FUR), kugel((0.55 * s, 0.42, 0.36), 0.11, SKIN),
            glied([(0.25 * s, 0.1, 0.15), (0.25 * s, 0.5, 0.12), (0.25 * s, 0.62, -0.05)], [0.15, 0.12, 0.1], FURD),

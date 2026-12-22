@@ -10,7 +10,7 @@ M = os.path.join(os.path.dirname(__file__), "..", "models")
 WL = mat("WoodLight", (0.74, 0.52, 0.31)); WD = mat("WoodDark", (0.46, 0.29, 0.16)); WM = mat("WoodMid", (0.6, 0.4, 0.23))
 ROOF = mat("RoofGreen", (0.32, 0.6, 0.3)); ROOF2 = mat("RoofGreenDark", (0.24, 0.45, 0.22))
 IRON = mat("IronDark", (0.3, 0.3, 0.33), 0.6, 0.5); STEEL = mat("Stahl", (0.78, 0.8, 0.84), 0.8, 0.3)
-ERDE = mat("Erde", (0.42, 0.3, 0.2)); ERDE2 = mat("ErdeDunkel", (0.3, 0.21, 0.14)); ASCHE = mat("Asche", (0.32, 0.31, 0.3))
+ERDE = mat("Erde", (0.42, 0.3, 0.2)); ERDE2 = mat("ErdeDunkel", (0.3, 0.21, 0.14)); ASCHE = mat("Asche", (0.5, 0.48, 0.45))
 LEHM = mat("Lehm", (0.72, 0.45, 0.28)); LEHM2 = mat("LehmNass", (0.55, 0.34, 0.22)); STEIN = mat("Stein", (0.55, 0.55, 0.52))
 ZIEGEL = mat("Ziegel", (0.7, 0.3, 0.2)); KOHLE = mat("Kohle", (0.1, 0.1, 0.11), 0.2, 0.6)
 GLUT = mat("Glut", (1.0, 0.45, 0.12), emit=(1.0, 0.4, 0.1)); PAPER = mat("Papier", (0.93, 0.86, 0.68))
@@ -25,7 +25,18 @@ def stamm(l, loc, rot, rr=0.13):
 
 
 r = []
-r.append(box((9.0, 6.4, 0.04), (0, 0.2, 0.02), ERDE, taper=(1.0, 1.0)))
+def fleck(rx, ry, z, m, zack):  # unregelmäßiger, runder Boden statt einer eckigen Platte
+    p = []
+    for i in range(26):
+        a = i * math.tau / 26
+        q = (abs(math.cos(a)) ** 4 + abs(math.sin(a)) ** 4) ** -0.25  # zwischen Kreis und Rechteck: alles steht noch drauf
+        w = q * (0.97 + zack * math.sin(i * 2.3) * math.cos(i * 5.1))
+        p.append((math.cos(a) * rx * w, 0.2 + math.sin(a) * ry * w))
+    return prism(p, 0.03, (0, 0, z), m, plane="XY")
+
+
+r.append(fleck(4.3, 3.05, 0.015, mat("ErdePlatz", (0.85, 0.64, 0.42)), 0.06))
+r.append(fleck(3.7, 2.5, 0.027, mat("ErdePlatzDunkel", (0.76, 0.58, 0.4)), 0.09))
 # ---- Meiler-Platz links: Aschering + Steinkranz
 MX, MY = -2.4, -0.4
 r.append(cyl(2.0, 0.03, (MX, MY, 0.05), ASCHE, 14))

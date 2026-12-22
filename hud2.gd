@@ -283,13 +283,11 @@ func _quests() -> void:
 	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
 	var liste := []  # [icon, titel, unter, wert 0..1 oder -1, ziel, zielname, wichtig]
 	# Update 87 (Testlauf: Tutorial geht unter): Lumis aktueller Schritt steht ganz oben, der Kompass zeigt auf Lumi
-	var ts := int(m.cfg.get("tut", 0))
-	if ts < m.TUT.size():
-		var txt: String = str(m.TUT[ts][0]).split(".  ")[0].split("!  ")[0]
-		if txt.length() > 70:
-			txt = txt.substr(0, 67) + "..."
+	if m.tutor and not m.tutor.fertig():
+		var ts: int = m.tutor.schritt()
+		var txt: String = tr(m.tutor.SCHRITTE[ts][1])
 		var lp: Vector3 = m.tut_fee.global_position if m.tut_fee and m.tut_fee.visible else Vector3.INF
-		liste.append(["fee", "Lumi: Schritt %d von %d" % [ts + 1, m.TUT.size()], txt, float(ts) / m.TUT.size(), lp, "Lumi", true])
+		liste.append(["fee", "Lumi: Schritt %d von %d" % [ts + 1, m.tutor.n()], txt, float(ts) / m.tutor.n(), lp, "Lumi", true])
 	if int(m.carry.get(me, 0)) >= m.bag_cap():
 		var abg := _abgabe(pp)
 		liste.append(["st_muehle", "Rucksack voll!", "Bring das Holz zur Mühle oder zu einem Laster", -1.0, abg, "Abgabe", true])
@@ -507,10 +505,12 @@ func _pill_tick() -> void:
 		ort = cam.unproject_position(wo) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) - Vector2(0, pill.size.y * 0.5 + 6.0)
 		if absf(ort.x - mitte.x) < pill.size.x * 0.5 + 16.0 and absf(ort.y - mitte.y) < pill.size.y * 0.5 + 22.0:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
+	if str(it.ziel[0]) == "lumi" and m.tutor and m.tutor.blase and m.tutor.blase.visible and cam:  # unter Lumi, ihre Sprechblase bleibt frei
+		ort = cam.unproject_position(m.tut_fee.global_position - Vector3(0, 0.55, 0)) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) + Vector2(0, pill.size.y * 0.5 + 8.0)
 	if it.ziel.size() > 1 and str(it.ziel[1]) == "ritzen":
 		ort = Vector2(mitte.x, bild.y - 150.0)  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
 	var karte: Control = m.stationen.karte if m.stationen else null
-	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size)):
+	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size * karte.scale)):
 		ort.y = karte.position.y - pill.size.y * 0.5 - 10.0  # nicht hinter die Info-Karte
 	var rand := pill.size * 0.5 + Vector2(16, 16)
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
@@ -543,6 +543,16 @@ var namen_acc := 0.0
 var namen_an := {}
 
 
+## Update 147: in den Hallen steht der Name am Balken, der schwebende wäre doppelt
+func _in_halle(l: Node) -> bool:
+	if not l.has_meta("halle"):
+		var p := l.get_parent()
+		while p.get_parent() != main and p.get_parent() != null:
+			p = p.get_parent()
+		l.set_meta("halle", main.hallen.BUCHT.has(str(p.name).trim_prefix("station_")))
+	return l.get_meta("halle")
+
+
 func _blick_namen(delta: float) -> void:
 	var cam := main.get_viewport().get_camera_3d()
 	if cam == null:
@@ -555,7 +565,7 @@ func _blick_namen(delta: float) -> void:
 		var kand := []
 		for l in get_tree().get_nodes_in_group("wname"):
 			var lb := l as Label3D
-			if lb == null or not lb.is_visible_in_tree():
+			if lb == null or lb.has_meta("doppelt") or _in_halle(lb) or not lb.is_visible_in_tree():
 				continue
 			var v: Vector3 = lb.global_position - cp
 			var d := v.length()

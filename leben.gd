@@ -30,7 +30,8 @@ const ENTEN_N := 10
 var enten: Array = []      # Node3D je Ente
 var enten_local := {}      # lokal schon eingesammelt (bis der Host bestaetigt)
 var ente_quak := 0.0
-var ente_statue: Node3D
+var sockel: Node3D         # entensockel.gd: Stand der Suche im Camp
+var sockel_n := 0
 
 # ---- Gnom Gustav
 var gnom: Node3D
@@ -393,23 +394,17 @@ func _make_enten() -> void:
 		n.rotation.y = i * 1.7
 		add_child(n)
 		enten.append(n)
-	ente_statue = _ente_node()
-	ente_statue.position = main.LP.ort("Ente")
-	ente_statue.scale = Vector3.ONE * 6.0
-	var gold := StandardMaterial3D.new()
-	gold.albedo_color = Color(1.0, 0.8, 0.25)
-	gold.metallic = 0.9
-	gold.roughness = 0.25
-	gold.emission_enabled = true
-	gold.emission = Color(0.5, 0.35, 0.05)
-	ente_statue.get_child(0).material_override = gold
-	ente_statue.visible = false
-	add_child(ente_statue)
+	sockel = preload("res://entensockel.gd").new()
+	sockel.main = main
+	add_child(sockel)
+	sockel.bauen()
 
 
 func _enten_tick(delta: float, pp: Vector3) -> void:
 	var found := enten_found()
-	ente_statue.visible = found.size() >= ENTEN_N
+	if found.size() != sockel_n:
+		sockel_n = found.size()
+		sockel.zeigen(sockel_n)
 	ente_quak -= delta
 	var t := Time.get_ticks_msec() * 0.001
 	for i in ENTEN_N:
@@ -443,9 +438,9 @@ func req_ente(i: int) -> void:
 	if have.size() >= ENTEN_N:
 		main.money += bonus * 5.0
 		main.play_fanfare.rpc()
-		main._send_team(0, "QUAAAK! %s hat die letzte Gummi-Ente gefunden! Alle 10! Im Camp steht jetzt eine goldene Riesen-Ente. +%s" % [main._pname(s), main.fmt(bonus * 6.0)])
+		main._send_team(0, "QUAAAK! %s hat die letzte Gummi-Ente gefunden! Alle 10! Die goldene Ente sitzt jetzt auf dem Sockel am Lagerfeuer. +%s" % [main._pname(s), main.fmt(bonus * 6.0)])
 	else:
-		main._send_team(0, "Quak! %s hat eine Gummi-Ente gefunden (%d / %d). +%s" % [main._pname(s), have.size(), ENTEN_N, main.fmt(bonus)])
+		main._send_team(0, "Quak! %s hat eine Gummi-Ente gefunden (%d / %d). Sie sitzt jetzt am Lagerfeuer. +%s" % [main._pname(s), have.size(), ENTEN_N, main.fmt(bonus)])
 
 
 # ---------------------------------------------------------------- Gnom Gustav
@@ -669,7 +664,7 @@ func coin_rain(pos: Vector3, amount: float) -> void:
 	for k in 6:
 		get_tree().create_timer(0.08 * k).timeout.connect(func(): main.play_sfx("coin", pos, -2.0, 1.0 + k * 0.12))
 	if amount > 0.0:
-		main.float_text(pos + Vector3(0, 1.5, 0), "MUENZREGEN +" + main.fmt(amount), Color(1, 0.85, 0.2), 80)
+		main.float_text(pos + Vector3(0, 1.5, 0), "MÜNZREGEN +" + main.fmt(amount), Color(1, 0.85, 0.2), 80)
 
 
 func _unhandled_input(event: InputEvent) -> void:

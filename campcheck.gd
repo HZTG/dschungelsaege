@@ -13,7 +13,7 @@ const ZFIGHT := 0.012      # flache Platten mit weniger Höhenunterschied flimme
 const ZELLE := 6.0
 const PRUEF_LAYER := 1 << 19
 ## Bewegliche Figuren und absichtlich Verschachteltes (Teil von Pfad oder Mesh-Name)
-const ERLAUBT := ["Laub", "Eichhoernchen", "QuadMesh", "kunden:", "helfer:", "Players", "Frosch", "Pfau", "Worker", "Helfer", "Kunde", "affe:", "Affe", "Monkey", "Tier", "Papagei", "Huhn", "Ente", "Schubkarre"]
+const ERLAUBT := ["Hallenbau", "Laub", "Eichhoernchen", "QuadMesh", "kunden:", "helfer:", "Players", "Frosch", "Pfau", "Worker", "Helfer", "Kunde", "affe:", "Affe", "Monkey", "Tier", "Papagei", "Huhn", "Ente", "Schubkarre"]
 
 
 static func pruef(main: Node) -> Array:
