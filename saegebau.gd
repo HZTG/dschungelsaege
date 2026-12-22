@@ -8,7 +8,6 @@ extends Node
 var main: Node
 var headless := false
 
-const Rauch := preload("res://rauch.gd")
 const GLB := "res://models/saegebau.glb"  # art/saegebau.py
 const LP := preload("res://lagerplan.gd")
 const POS := Vector3(LP.PLAN.SaegeBank[0], 0, LP.PLAN.SaegeBank[1])
@@ -111,7 +110,7 @@ func bauen() -> void:
 	sm.mesh = main.glb_mesh(GLB, "Seil")
 	seil.add_child(sm)
 	seil.scale = Vector3(1, 1, 0.01)
-	rauch = Rauch.neu(Color(0.55, 0.55, 0.58, 0.7), 18, 1.4, 0.8, 1.0, 0.08)
+	rauch = main._fire_emitter(Color(0.55, 0.55, 0.58, 0.55), 18, 1.4, 0.35, 0.8, 8.0)
 	rauch.position = Vector3(-0.7, 1.3, 0)
 	rauch.emitting = false
 	root.add_child(rauch)

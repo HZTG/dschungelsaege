@@ -1,247 +1,83 @@
-# Baumteile für den MultiMesh-Wald. Farbe = Schattierung, die Zonenfarbe kommt pro Exemplar dazu (shaders/rinde + laub).
-# Stämme: Höhe 1 (z -0.5..0.5), Radius 1 unten, 0.78 oben, Wurzeln höchstens bis 1.4. Der Treffer-Zylinder hat genau Radius 1.
-# Kronen: Ursprung = Stammspitze, Radius ungefähr 1. Tannen-Formen: Höhe 1 (z -0.5..0.5), Radius 1.
-# Je Baum höchstens etwa 470 Dreiecke (wie vorher). Welche Zone was bekommt: main.BAUM
-import sys, os
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# Baumteile fuer den MultiMesh-Wald (weiss + Vertex-Farben als Schattierung, Zonenfarbe kommt pro Instanz dazu).
+# Normmasse: Trunk Hoehe 1 (z -0.5..0.5), unten r=1, oben r=0.78. Ball: ~r 1 um 0. Cone: r 1 unten, Hoehe 1 (z -0.5..0.5).
+# v15: kantig statt rund, Facetten-Schattierung, Rindenleisten, gezackte Kiefern-Etagen.
+import sys, os, random, math
+sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
-from netz import *
+import bmesh
 reset()
 random.seed(15)
 W = mat("White", (1, 1, 1))
-D = os.path.dirname(os.path.abspath(__file__))
-out = []
+D = os.path.dirname(__file__)
 
 
-def hell(v, w=0.0): return (min(v * (1 + w), 1), v, max(v * (1 - w), 0), 1)
-def rinde(p):  # Stamm: am Boden und unter der Krone etwas dunkler
-    return hell(0.72 + 0.28 * min(1.0, (p.z + 0.5) * 9) - 0.12 * max(0.0, (p.z - 0.3) * 5))
+def shade(o, fn):
+    """Faerbt jede Flaeche: fn(face_center, normal) -> Helligkeit oder (r,g,b)."""
+    me = o.data
+    ca = me.color_attributes.new("Col", 'BYTE_COLOR', 'CORNER')
+    for p in me.polygons:
+        v = fn(p.center, p.normal)
+        c = (v, v, v) if isinstance(v, float) else v
+        for li in p.loop_indices:
+            ca.data[li].color = (min(c[0], 1), min(c[1], 1), min(c[2], 1), 1)
+    me.color_attributes.active_color = ca
 
 
-def stamm(name, profil, n, wurzel=0, tief=0.0, dreh=0.0, unrund=0.03, extra=None):
-    """profil: [(z, radius, wurzel_anteil)]. wurzel = jede k-te Kante läuft als Wurzel aus"""
-    z = Netz(); ringe = []
-    un = [random.uniform(1 - unrund, 1 + unrund) for _ in range(n)]
-    for (h, r, w) in profil:
-        ringe.append(z.ring((0, 0, h), lambda i: r * un[i] * (1 + (w if wurzel and i % wurzel == 0 else -tief * w)), n, dreh * (h + 0.5)))
-    z.loft(ringe, rinde)
-    if extra: extra(z)
-    out.append(z.obj(name, W))
+def jitter(o, amt):
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    for v in bm.verts:
+        v.co += Vector((random.uniform(-amt, amt), random.uniform(-amt, amt), random.uniform(-amt, amt)))
+    bm.to_mesh(o.data); bm.free()
 
 
-STD = [(-0.5, 1.0, 0.36), (-0.475, 0.98, 0.22), (-0.43, 0.95, 0.08), (-0.34, 0.93, 0.0), (0.1, 0.86, 0.0), (0.5, 0.78, 0.0)]
-stamm("StammWurzel", STD, 10, 2, 0.35, 0.25)
-stamm("StammBrett", [(-0.5, 1.0, 0.42), (-0.46, 0.96, 0.34), (-0.41, 0.93, 0.2), (-0.34, 0.9, 0.07), (-0.26, 0.88, 0.0), (0.5, 0.78, 0.0)], 12, 3, 0.4, 0.1)
-# Bambus: Knoten als Wulst
-p = []
+# --- Stamm: 7 Kanten, leicht verdreht, Rindenleisten, Wurzelanlaeufe
+t = [cyl(1.0, 1.0, (0, 0, 0), W, 7, r2=0.78)]
 for k in range(7):
-    h = -0.5 + k / 7; r = 1.0 - 0.22 * k / 7
-    p += [(h, r * 1.06, 0), (h + 0.012, r * 0.93, 0)]
-stamm("StammBambus", p + [(0.5, 0.78, 0)], 7, unrund=0.0)
-# Palme / Baumfarn: übereinander gesteckte Kragen
-p = []
-for k in range(6):
-    h = -0.5 + (k / 6) ** 1.15; r = 1.0 - 0.22 * k / 6
-    p += [(h, r * 0.84, 0), (h + 0.136 - 0.003 * k, r * 1.04, 0)]
-stamm("StammPalme", p[:-1] + [(0.5, 0.78, 0)], 8, unrund=0.05)
+    a = k * math.tau / 7 + 0.22
+    t.append(box((0.16, 0.12, 0.92), (math.cos(a) * 0.9, math.sin(a) * 0.9, -0.02), W, rot=(0, 0, a), taper=(0.75, 0.7)))
+for k in range(5):
+    a = k * math.tau / 5 + 0.3
+    t.append(box((0.55, 0.38, 0.12), (math.cos(a) * 0.88, math.sin(a) * 0.88, -0.46), W, rot=(0, 0, a), taper=(0.35, 0.55)))
+trunk = join(t, "Trunk")
+shade(trunk, lambda c, n: (lambda b: (b * 0.86, b * 0.98, b * 0.72) if c.z < -0.38 else b)(
+    0.58 + 0.42 * (c.z + 0.5) * (0.82 + 0.18 * abs(math.sin(math.atan2(c.y, c.x) * 3.5)))))
 
+# --- Kugelkrone: kantige Blaetterbueschel, unten dunkel, oben hell, ein paar Lichtflecken
+b = []
+cl = [(0, 0, 0.05, 0.7), (0.52, 0.08, -0.08, 0.5), (-0.5, 0.12, -0.02, 0.52), (0.06, 0.52, 0.0, 0.5),
+      (0.0, -0.52, -0.06, 0.5), (0.1, 0.02, 0.5, 0.48), (0.38, -0.32, 0.32, 0.36), (-0.32, 0.36, 0.3, 0.38),
+      (-0.36, -0.36, -0.28, 0.4), (0.36, 0.38, -0.3, 0.38), (-0.12, -0.2, -0.5, 0.42)]
+for (x, y, z, r) in cl:
+    o = ico(r, (x, y, z), W, 0 if r < 0.45 else 1, (1, 1, 0.82))
+    jitter(o, r * 0.12)
+    o.rotation_euler = (random.random() * 3, random.random() * 3, random.random() * 3)
+    b.append(o)
+ball = join(b, "Ball")
+def leaf_shade(c, n):
+    v = 0.55 + 0.35 * min(max((c.z + 0.6) / 1.2, 0), 1) + 0.12 * max(n.z, 0) + random.uniform(-0.06, 0.06)
+    return (v * 1.02, v, v * 0.9) if random.random() < 0.12 else v
+shade(ball, leaf_shade)
 
-def stelzen(z):
-    for k in range(8):
-        a = k / 8 * TAU + random.uniform(-0.15, 0.15); g = random.uniform(1.18, 1.38); h = random.uniform(-0.36, -0.29)
-        def P(t): return Vector((math.cos(a) * (0.6 + (g - 0.6) * t ** 0.8), math.sin(a) * (0.6 + (g - 0.6) * t ** 0.8), h - (h + 0.5) * t ** 1.9))
-        z.rohr([P(0), P(0.55), P(1)], [0.17, 0.15, 0.1], 3, lambda p: hell(0.62 + 0.9 * (p.z + 0.5)), False)
-stamm("StammStelz", [(-0.42, 0.5, 0), (-0.36, 0.8, 0), (-0.26, 0.86, 0), (0.1, 0.84, 0), (0.5, 0.78, 0)], 8, unrund=0.06, extra=stelzen)
+# --- Kegelkrone: 4 gezackte Etagen (Sternform), Unterseiten dunkel
+c = []
+for (z0, z1, r) in [(-0.5, -0.05, 1.0), (-0.24, 0.18, 0.8), (0.0, 0.36, 0.58), (0.22, 0.5, 0.36)]:
+    me = bpy.data.meshes.new("tier"); o = bpy.data.objects.new("tier", me); bpy.context.scene.collection.objects.link(o)
+    bm = bmesh.new(); n = 10; ring = []
+    for i in range(n):
+        a = i * math.tau / n + z0
+        rr = r * (1.0 if i % 2 == 0 else 0.68)
+        ring.append(bm.verts.new((math.cos(a) * rr, math.sin(a) * rr, z0 - (0.05 if i % 2 == 0 else 0.0))))
+    tip = bm.verts.new((0, 0, z1)); bot = bm.verts.new((0, 0, z0 + 0.06))
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((ring[i], ring[j], tip)); bm.faces.new((ring[j], ring[i], bot))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free(); o.data.materials.append(W)
+    c.append(o)
+cone = join(c, "Cone")
+shade(cone, lambda c, n: 0.45 if n.z < -0.2 else 0.62 + 0.38 * (c.z + 0.5) + random.uniform(-0.05, 0.05))
 
-
-def liane(z):
-    pts = []
-    for i in range(12):
-        t = i / 11; a = 0.6 + t * TAU * 1.35
-        r = (1.12 - 0.2 * t) + 0.02
-        pts.append((math.cos(a) * r, math.sin(a) * r, -0.5 + t * 0.98))
-    for a, b in zip(pts, pts[1:]):
-        a, b = Vector(a), Vector(b); o = Vector((0, 0, 0.011)); aus = Vector((a.x, a.y, 0)).normalized() * 0.09
-        z.viereck(a - o, b - o, b + aus, a + aus, (0.62, 0.8, 0.45, 1)); z.viereck(a + aus, b + aus, b + o, a + o, (0.8, 1.0, 0.55, 1))
-stamm("StammKnorrig", [(-0.5, 1.0, 0.4), (-0.46, 0.97, 0.22), (-0.38, 0.9, 0.08), (-0.2, 0.98, -0.1), (0.05, 0.84, 0.1), (0.28, 0.92, -0.08), (0.5, 0.78, 0)], 10, 2, 0.4, 1.5, 0.08, liane)
-
-
-def scherben(z):
-    for k in range(5):
-        a = k / 5 * TAU + 0.3; l = random.uniform(0.07, 0.17); r = random.uniform(0.24, 0.34)
-        m = Vector((math.cos(a) * 0.95, math.sin(a) * 0.95, -0.5)); s = m + Vector((math.cos(a) * 0.3, math.sin(a) * 0.3, l))
-        z.loft([z.ring(m, r, 5), z.ring(m.lerp(s, 0.72), r * 0.85, 5), z.ring(s, 0.03, 5)], lambda p: hell(random.uniform(0.75, 1.0), -0.05), False)
-stamm("StammKristall", [(-0.5, 1.0, 0), (-0.12, 0.95, 0), (-0.09, 0.84, 0), (0.24, 0.86, 0), (0.27, 0.74, 0), (0.5, 0.78, 0)], 6, unrund=0.05, extra=scherben)
-stamm("StammPilz", [(-0.5, 1.12, 0), (-0.46, 1.22, 0), (-0.38, 1.04, 0), (-0.2, 0.84, 0), (0.18, 0.76, 0), (0.2, 1.05, 0), (0.235, 0.78, 0), (0.5, 0.78, 0)], 9, unrund=0.03)
-
-
-def stummel(z):
-    for (a, h, l, d) in [(0.5, -0.12, 1.1, 0.03), (2.7, 0.08, 1.4, 0.05), (4.6, 0.24, 1.2, 0.05), (5.6, -0.24, 0.6, 0.02)]:
-        m = Vector((math.cos(a) * 0.7, math.sin(a) * 0.7, h)); s = m + Vector((math.cos(a) * l, math.sin(a) * l, d))
-        z.loft([z.ring(m, 0.26, 4, achse=(math.cos(a), math.sin(a), 0.0)), z.ring(s, 0.1, 4, achse=(math.cos(a), math.sin(a), 0.0))], hell(0.8))
-stamm("StammKahl", STD, 10, 2, 0.35, 0.5, 0.06, stummel)
-
-
-# ---------------------------------------------------------------- Kronen
-def laubfarbe(n, m):
-    v = 0.5 + 0.3 * min(max((m.z + 0.5) / 1.1, 0), 1) + 0.2 * max(n.z, 0) - 0.08 * max(-n.z, 0) + random.uniform(-0.05, 0.05)
-    return hell(min(v, 1.0), 0.04 if v > 0.7 else -0.04)
-
-
-def rand_blaetter(z, klumpen, je, lang, breit, haengt=0.5, lo=0.55):
-    """Blattspitzen stehen aus den Klumpen: der Umriss wird blättrig statt kugelig"""
-    for (x, y, h, r) in klumpen:
-        for _ in range(je):
-            a = random.random() * TAU; e = random.uniform(-0.45, 0.6)
-            d = Vector((math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e)))
-            p = Vector((x, y, h)) + Vector((d.x, d.y, d.z * 0.8)) * r * 0.86
-            v = lo + 0.38 * min(max((p.z + 0.5) / 1.1, 0), 1) + random.uniform(-0.04, 0.08)
-            z.blatt(p, d + Vector((0, 0, 0.1)), lang * random.uniform(0.7, 1.2), breit, hell(v, 0.05), 0.2, haengt, 0 if breit < 0.05 else 1)
-
-
-def krone(name, klumpen, je=5, lang=0.3, breit=0.15, platt=0.82, haengt=0.5, extra=None):
-    z = Netz()
-    for (x, y, h, r) in klumpen: z.klump((x, y, h), r, laubfarbe, platt)
-    rand_blaetter(z, klumpen, je, lang, breit, haengt)
-    if extra: extra(z)
-    out.append(z.obj(name, W))
-
-
-RUND = [(0, 0, 0.32, 0.62), (0.56, 0.1, 0.0, 0.46), (-0.5, 0.22, 0.05, 0.48), (0.05, 0.58, -0.02, 0.44), (-0.05, -0.56, 0.02, 0.48), (0.4, -0.36, 0.34, 0.36), (-0.34, -0.3, -0.26, 0.36)]
-krone("KroneRund", RUND, 6)
-BREIT = [(0, 0, 0.2, 0.5), (0.66, 0.12, 0.1, 0.4), (-0.6, 0.3, 0.14, 0.4), (0.12, 0.68, 0.04, 0.38), (-0.1, -0.66, 0.1, 0.42), (0.55, -0.5, 0.0, 0.34), (-0.62, -0.42, -0.02, 0.34)]
-
-
-def aeste(z, ziele, col=(0.42, 0.34, 0.26, 1), dick=0.11):
-    for (x, y, h) in ziele:
-        z.rohr([(0, 0, -0.32), (x * 0.45, y * 0.45, h * 0.3 - 0.12), (x, y, h)], [dick * 1.4, dick, dick * 0.5], 4, col, False)
-krone("KroneBreit", BREIT, 3, 0.3, 0.16, 0.42, 0.7, lambda z: aeste(z, [(k[0], k[1], k[2]) for k in BREIT[1:5]]))
-
-
-def straehnen(n, lmin, lmax, breite, rmax=0.95):
-    def f(z):
-        for i in range(n):
-            a = i * 2.399; r = rmax * math.sqrt((i + 0.5) / n); l = random.uniform(lmin, lmax)
-            p = Vector((math.cos(a) * r, math.sin(a) * r, 0.05 - 0.15 * r)); q = Vector((-math.sin(a), math.cos(a), 0)) * breite
-            m = p + Vector((random.uniform(-0.04, 0.04), random.uniform(-0.04, 0.04), -l * 0.6)); s = p + Vector((0, 0, -l))
-            v = random.uniform(0.62, 0.86)
-            z.viereck(p - q, p + q, m + q * 0.8, m - q * 0.8, hell(v)); z.tri(m - q * 0.8, m + q * 0.8, s, hell(v * 0.86))
-    return f
-krone("KroneMoos", RUND[:6], 3, 0.26, 0.14, 0.72, 0.8, straehnen(26, 0.5, 1.15, 0.055))
-krone("KroneLiane", BREIT, 2, 0.3, 0.17, 0.42, 0.7, straehnen(18, 0.6, 1.5, 0.035))
-krone("KroneWolke", [(0, 0, 0.3, 0.66), (0.6, 0.1, 0.05, 0.5), (-0.58, 0.16, 0.1, 0.5), (0.05, 0.6, 0.06, 0.46), (-0.02, -0.6, 0.06, 0.5), (0.36, -0.3, 0.52, 0.38), (-0.3, 0.26, 0.56, 0.36), (0.5, 0.55, -0.1, 0.3), (-0.55, -0.5, -0.08, 0.32), (0.55, -0.55, -0.06, 0.3)], 0, platt=0.72)
-krone("KroneSaeule", [(0, 0, -0.42, 0.62), (0.22, 0.2, -0.1, 0.56), (-0.22, 0.02, 0.18, 0.54), (0.12, -0.16, 0.5, 0.48), (-0.05, 0.12, 0.82, 0.38), (0.02, 0, 1.12, 0.26)], 7, 0.26, 0.11, 1.15, -0.5)
-
-# Bambus: überhängende Rispen aus schmalen Blättern
-z = Netz()
-for i in range(15):
-    a = i * 2.399; st = random.uniform(0.35, 1.25); l = random.uniform(0.7, 1.1)
-    d = Vector((math.cos(a) * math.cos(st), math.sin(a) * math.cos(st), math.sin(st)))
-    p0 = Vector((0, 0, -0.25 + 0.4 * (i / 15))); p1 = p0 + d * l * 0.55; p2 = p1 + (d + Vector((0, 0, -0.75))).normalized() * l * 0.5
-    for q, r in ((p0, p1), (p1, p2)):
-        o = Vector((-d.y, d.x, 0)).normalized() * 0.012
-        z.tri(q - o, q + o, r, (0.5, 0.6, 0.35, 1))
-    for q, k in ((p1, 3), (p1.lerp(p2, 0.55), 3), (p2, 2)):
-        for j in range(k):
-            b = a + random.uniform(-1.2, 1.2)
-            z.blatt(q, (math.cos(b), math.sin(b), random.uniform(-0.5, 0.25)), random.uniform(0.34, 0.5), 0.085, hell(random.uniform(0.62, 0.98), 0.06), 0.25, 0.7, 0)
-out.append(z.obj("KroneBambus", W))
-
-
-def wedel(z, a, steig, lang, breit, teile, haengt, col, zacken, z0=0.0):
-    """gebogener Wedel; zacken = gefiederter Rand (Farn), sonst glattes breites Blatt (Banane)"""
-    d = Vector((math.cos(a) * math.cos(steig), math.sin(a) * math.cos(steig), math.sin(steig))); quer = Vector((-math.sin(a), math.cos(a), 0))
-    m = Vector((0, 0, z0)); alt = None
-    for i in range(teile + 1):
-        t = i / teile
-        b = breit * (math.sin(min(1.0, t * 1.5 + 0.12) * math.pi / 2) if t < 0.6 else (1 - t) / 0.4 * 0.95)
-        ab = Vector((0, 0, -b * (0.35 if zacken else 0.55)))
-        l, r = m + quer * b + ab, m - quer * b + ab
-        v = col * (0.72 + 0.28 * (1 - t)) + random.uniform(-0.04, 0.04)
-        if alt:
-            am, al, ar = alt
-            if zacken:
-                rueck = (am - m) * 0.55
-                z.tri(am, m, l + rueck * 0.2, hell(v, 0.04)); z.tri(am, l + rueck * 0.2, al * 0.35 + am * 0.65, hell(v * 0.93, 0.04))
-                z.tri(am, r + rueck * 0.2, m, hell(v * 0.84)); z.tri(am, ar * 0.35 + am * 0.65, r + rueck * 0.2, hell(v * 0.78))
-            else:
-                z.viereck(am, m, l, al, hell(v, 0.05)); z.viereck(am, ar, r, m, hell(v * 0.84, 0.02))
-        alt = (m, l, r)
-        d = (d + Vector((0, 0, -haengt / teile))).normalized()
-        m = m + d * lang / teile
-z = Netz()
-for i in range(12): wedel(z, i * 2.399, 1.0 - 0.75 * (i / 12), random.uniform(1.15, 1.4), 0.2, 5, 1.5, 0.95 - 0.25 * (i / 12), True)
-for i in range(5): z.blatt((0, 0, -0.02), (math.cos(i * 1.26), math.sin(i * 1.26), 2.2), 0.4, 0.07, (0.75, 0.9, 0.4, 1), 0.2, -0.6, 1)
-out.append(z.obj("KroneFarn", W))
-z = Netz()
-for i in range(9): wedel(z, i * 2.399, 1.2 - 0.95 * (i / 9), random.uniform(1.15, 1.45), 0.27, 5, 1.25, 0.98 - 0.22 * (i / 9), False)
-for k in range(7):  # Staude mit Bananen, unten die lila Blüte
-    a = k * 1.8; z.klump((0.3 + math.cos(a) * 0.1, math.sin(a) * 0.1, -0.2 - k * 0.055), 0.085, (1.0, 0.95, 0.35, 1), 0.7) if k < 4 else None
-z.klump((0.3, 0, -0.52), 0.09, (0.7, 0.18, 0.5, 1), 1.5)
-out.append(z.obj("KroneBanane", W))
-
-
-def etagen(name, liste, n, spitze=None):
-    z = Netz()
-    for (z0, z1, r) in liste:
-        dr = random.random() * TAU; dx, dy = random.uniform(-0.04, 0.04), random.uniform(-0.04, 0.04); g = [random.uniform(0.86, 1.08) for _ in range(n)]
-        aussen = []; innen = []
-        for i in range(n):
-            a = i / n * TAU + dr
-            aussen.append(Vector((math.cos(a) * r * g[i] + dx, math.sin(a) * r * g[i] + dy, z0 - 0.055 * g[i])))
-            b = a + math.pi / n
-            innen.append(Vector((math.cos(b) * r * 0.62 + dx, math.sin(b) * r * 0.62 + dy, z0 + 0.018)))
-        top = Vector((dx * 0.5, dy * 0.5, z1)); unten = Vector((dx, dy, z0 + 0.05))
-        for i in range(n):
-            j = (i + 1) % n; v = 0.62 + 0.34 * (z0 + 0.5) + random.uniform(-0.05, 0.05)
-            z.tri(aussen[i], innen[i], top, hell(v, 0.05)); z.tri(innen[i], aussen[j], top, hell(v * 0.88))
-            z.tri(innen[i], aussen[i], unten, hell(0.42)); z.tri(aussen[j], innen[i], unten, hell(0.38))
-    if spitze: spitze(z)
-    out.append(z.obj(name, W))
-etagen("KroneTanne", [(-0.5, -0.16, 1.0), (-0.32, 0.02, 0.86), (-0.14, 0.2, 0.7), (0.04, 0.36, 0.52), (0.22, 0.5, 0.34)], 9)
-
-
-def stern_spitze(z):
-    for i in range(5):
-        a = i / 5 * TAU
-        for s in (0.03, -0.03):
-            z.tri((0, 0, 0.545), (math.cos(a) * 0.2, 0, 0.545 + math.sin(a) * 0.07), (math.cos(a + 0.63) * 0.08, s, 0.545 + math.sin(a + 0.63) * 0.028), (1, 0.95, 0.6, 0))
-            z.tri((0, 0, 0.545), (math.cos(a) * 0.2, 0, 0.545 + math.sin(a) * 0.07), (math.cos(a - 0.63) * 0.08, s, 0.545 + math.sin(a - 0.63) * 0.028), (1, 0.95, 0.6, 0))
-etagen("KroneStern", [(-0.5, -0.1, 0.8), (-0.26, 0.14, 0.66), (-0.02, 0.36, 0.5), (0.22, 0.52, 0.32)], 9, stern_spitze)
-
-# Kahl: verkohlte Äste mit kleinen Büscheln an den Enden
-z = Netz(); enden = []
-for i in range(6):
-    a = i * 2.399; h = 0.35 + 0.75 * (i % 3) / 2; r = random.uniform(0.65, 1.0)
-    m = Vector((math.cos(a) * r * 0.5, math.sin(a) * r * 0.5, h * 0.45)); e = Vector((math.cos(a + 0.4) * r, math.sin(a + 0.4) * r, h))
-    z.rohr([(0, 0, -0.3), m, e], [0.14, 0.09, 0.025], 3, (0.3, 0.24, 0.22, 1), False)
-    s = m + Vector((math.cos(a - 0.9) * 0.4, math.sin(a - 0.9) * 0.4, 0.42)); z.rohr([m, s], [0.07, 0.02], 3, (0.3, 0.24, 0.22, 1), False)
-    enden += [(e, 0.24), (s, 0.16)]
-for (e, r) in enden[::2]: z.klump(e, r, laubfarbe, 0.6)
-rand_blaetter(z, [(e.x, e.y, e.z, r) for e, r in enden[::2]], 3, 0.18, 0.08, 0.2)
-out.append(z.obj("KroneKahl", W))
-
-# Kristall: Strahlen aus Prismen
-z = Netz()
-for i in range(12):
-    a = i * 2.399; st = 1.45 - 1.25 * (i / 12); l = random.uniform(0.75, 1.15) * (1.25 if i < 3 else 1.0); r = 0.17 * l
-    d = Vector((math.cos(a) * math.cos(st), math.sin(a) * math.cos(st), math.sin(st)))
-    m = Vector((0, 0, -0.1))
-    z.loft([z.ring(m, r * 0.5, 5, achse=d), z.ring(m + d * l * 0.7, r, 5, achse=d), z.ring(m + d * l, 0.01, 5, achse=d)],
-           lambda p: hell(random.uniform(0.62, 1.0), random.uniform(-0.1, 0.06)), False)
-out.append(z.obj("KroneKristall", W))
-
-# Pilz: Kuppel mit Tupfen, unten leuchtende Lamellen
-z = Netz(); n = 11
-prof = [(1.0, -0.12), (1.04, 0.02), (0.88, 0.24), (0.55, 0.42), (0.12, 0.5)]
-z.loft([z.ring((0, 0, h), r, n) for r, h in prof], lambda p: hell(0.62 + 0.38 * (p.z + 0.12) / 0.6 + random.uniform(-0.03, 0.03)))
-z.loft([z.ring((0, 0, h), r, n) for r, h in [(0.2, -0.02), (0.62, 0.02), (1.0, -0.12)]], lambda p: (0.75, 0.85, 1.0, 0) if random.random() < 0.5 else (0.45, 0.5, 0.7, 0), False)
-for i in range(9):
-    a = i * 2.399; r = 0.28 + 0.6 * (i / 9); h = 0.47 - 0.42 * r ** 2.4
-    m = Vector((math.cos(a) * r, math.sin(a) * r, h + 0.03)); nn = Vector((math.cos(a) * r * 1.1, math.sin(a) * r * 1.1, 1.0 - r * 0.45))
-    ri = z.ring(m, random.uniform(0.07, 0.13), 5, achse=nn)
-    for k in range(1, 4): z.tri(ri[0], ri[k], ri[k + 1], (0.9, 1.0, 1.0, 0))
-out.append(z.obj("KronePilz", W))
-
-raus(os.path.join(D, "..", "models", "baeume.glb"), out)
+bpy.ops.object.select_all(action='SELECT')
+bpy.ops.export_scene.gltf(filepath=os.path.join(D, "..", "models", "baeume.glb"), export_format='GLB', use_selection=True,
+                          export_apply=True, export_yup=True, export_vertex_color='ACTIVE')
 print("OK")

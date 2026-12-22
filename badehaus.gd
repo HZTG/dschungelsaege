@@ -4,7 +4,6 @@ extends "res://ort7.gd"
 ## Danach "Blitzsauber": +10 % Lauf-Tempo (kalt 3 Minuten, warm 6, mit Harz-Seife aus der Harz-Küche doppelt so lang).
 ## Der Dreck selbst liegt weiter in spiel6.gd (dreck, set_dreck), hier kommt nur das Fällen dazu.
 
-const Rauch := preload("res://rauch.gd")
 const DUSCHE := Vector3(-1.2, 0.2, 0.35)
 const BRAUSE := Vector3(-1.2, 1.95, 0.27)
 const WANNE := Vector3(1.3, 0.92, 0.2)
@@ -45,9 +44,7 @@ func _ort() -> void:
 		seifen.append(teil("HarzSeife", Vector3(1.12 + (i % 3) * 0.26, 0.74 + (i / 3) * 0.1, 1.28)))
 	wasser = partikel(BRAUSE, Color(0.6, 0.85, 1.0, 0.8), 60, 0.6, Vector3(0, -3.0, 0), 0.16, 0.04, 6.0)
 	dampf = partikel(BRAUSE + Vector3(0, -1.2, 0), Color(1, 1, 1, 0.22), 22, 2.0, Vector3(0, 0.6, 0), 0.6, 0.24)
-	Rauch.rauchen(dampf, Color(1, 1, 1, 0.4), 0.7)
 	rauch = partikel(Vector3(-1.95, 4.1, 1.1), Color(0.75, 0.75, 0.78, 0.5), 12, 2.6, Vector3(0.1, 0.7, 0), 0.08, 0.2)
-	Rauch.rauchen(rauch, Color(0.72, 0.72, 0.75, 0.6), 0.7)
 	fk.kollision(node, [[Vector3(5.0, 0.16, 3.6), Vector3(0, 0.08, 0)], [Vector3(4.8, 2.5, 0.3), Vector3(0, 1.4, 1.65)], [Vector3(0.3, 2.5, 2.3), Vector3(-2.35, 1.4, 0.55)],
 		[Vector3(0.2, 1.4, 2.4), Vector3(0.12, 0.85, 0.3)], [Vector3(1.8, 0.9, 1.8), Vector3(1.3, 0.55, 0.2)], [Vector3(0.7, 1.4, 0.7), Vector3(-1.95, 0.8, 1.1)],
 		[Vector3(0.24, 2.6, 0.24), Vector3(-2.35, 1.4, -1.55)], [Vector3(0.24, 2.6, 0.24), Vector3(0.15, 1.4, -1.55)], [Vector3(0.24, 2.6, 0.24), Vector3(2.35, 1.4, -1.55)]])

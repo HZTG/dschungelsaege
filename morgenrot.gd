@@ -139,10 +139,12 @@ func _bauen(i: int) -> void:
 	var n := Node3D.new()
 	main.add_child(n)
 	n.global_position = main.tree_pos(i)
-	for t in main.tree_teile(i):
-		var x: Transform3D = t[1]
+	for m in 3:
+		var x: Transform3D = (main.chunk_vis[key][m] as MultiMesh).get_instance_transform(main.t_slot[i])
+		if x.basis.get_scale().x < 0.01:
+			continue  # diese Kronen-Form hat der Baum nicht
 		var mi := MeshInstance3D.new()
-		mi.mesh = main.baum_mesh[t[0]]
+		mi.mesh = [main.trunk_mesh, main.ball_mesh, main.cone_mesh][m]
 		mi.material_override = glut
 		mi.set_meta("eigen", true)  # Update 129: nicht mit Zwillingen teilen (das Material pulsiert)
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

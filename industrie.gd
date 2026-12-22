@@ -17,7 +17,6 @@ extends Node
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
-const Rauch := preload("res://rauch.gd")
 const GLB := "res://models/industrie.glb"
 
 # ---------------------------------------------------------------- Fabrik
@@ -53,7 +52,7 @@ var wagen_stamm: Node3D
 var arm: Node3D
 var lampen := {}
 var t_arm := 0.0
-var rauch: CPUParticles3D
+var rauch_t := 0.0
 var alt_moebel := -1
 var ziel: Array = []
 var ziel_frame := -10                     # target() läuft nur, wenn nichts davor in der [E]-Kette greift
@@ -236,12 +235,10 @@ func fab_anim(delta: float) -> void:
 	else:
 		arm.rotation.x = lerpf(arm.rotation.x, 0.5, delta * 3.0)
 	# Ofen raucht
-	if rauch == null and DisplayServer.get_name() != "headless":
-		rauch = Rauch.neu(Color(0.62, 0.61, 0.6, 0.65), 14, 3.6, 1.3, 1.2, 0.12)
-		rauch.position = main.fab_machines[2].position + Vector3(0.9, 5.4, -0.6)
-		main.fab_root.add_child(rauch)
-	if rauch:
-		rauch.emitting = zustaende[2] == 1
+	rauch_t -= delta
+	if zustaende[2] == 1 and rauch_t <= 0.0:
+		rauch_t = 0.9
+		main.chips(main.fab_root.global_transform * (main.fab_machines[2].position + Vector3(0.9, 5.4, -0.6)), Color(0.55, 0.55, 0.58), 3)
 	# Verkaufskiste: Münzen springen, wenn Möbel verkauft wurden
 	var mb := int(buf.get("moebel", 0))
 	if alt_moebel >= 0 and mb < alt_moebel and main.fab_lvl[4] > 0:

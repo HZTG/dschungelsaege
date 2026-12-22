@@ -1,7 +1,7 @@
 extends Node
 ## Update 132 Blumenwiesen: bunte Wiesen dort, wo eine Zone in die nächste übergeht (Margeriten, Tulpen, Lavendel).
 ## Billig gezeichnet: je Block und Blumenart ein MultiMesh mit einem gemeinsamen Material, kein Schatten, nur bis 75 m.
-## Modelle, Material und Wind kommen vom Unterholz (unterholz.gd). Gebaut wird in kleinen Häppchen (höchstens 2 ms je Bild).
+## Der Wind steckt im Shader (shaders/wiese.gdshader). Gebaut wird in kleinen Häppchen (höchstens 2 ms je Bild).
 ## Die Hecke an der gesperrten Grenze bleibt frei. Öffnet sich eine Zone, blüht es auch dort.
 
 var main: Node
@@ -18,6 +18,8 @@ const BUDGET_US := 2000        # höchstens so lange je Bild bauen
 ## Farben je Blumenart, die Zone mischt sie durch
 const FARBEN := [[Color(1, 1, 0.97), Color(1.0, 0.86, 0.3), Color(0.97, 0.42, 0.34)], [Color(0.95, 0.3, 0.32), Color(1.0, 0.62, 0.72), Color(1.0, 0.75, 0.25)], [Color(0.66, 0.5, 0.95), Color(0.45, 0.55, 0.98), Color(0.9, 0.5, 0.85)]]
 
+var meshes: Array = []
+var stoff: ShaderMaterial
 var bloecke := {}              # Block -> [MultiMeshInstance3D]
 var tick := 0.0
 var arbeit := {}               # Block in Arbeit (_anfang)
@@ -178,14 +180,53 @@ func _belegt(p: Vector3, weg: Array) -> bool:
 
 
 func _fertig(st: Array) -> Array:
+	if meshes.is_empty():
+		_meshes_bauen()
 	var out := []
 	for a in 3:
-		if st[a][0].is_empty():
+		var n: int = st[a][0].size()
+		if n == 0:
 			continue
-		var mi: MultiMeshInstance3D = main.unterholz.feld(main.glb_mesh("res://models/unterholz.glb", ["Margerite", "Mohn", "Lupine"][a]), st[a][0], st[a][1], SICHT)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true  # ohne eigene Farben liefert der einfache Renderer 0 statt der Vertex-Farbe
+		mm.use_custom_data = true
+		mm.mesh = meshes[a]
+		mm.instance_count = n
+		for i in n:
+			mm.set_instance_transform(i, st[a][0][i])
+			mm.set_instance_color(i, Color.WHITE)
+			mm.set_instance_custom_data(i, st[a][1][i])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		mi.material_override = stoff
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.visibility_range_end = SICHT
+		mi.visibility_range_end_margin = 10.0
 		main.plants_root.add_child(mi)
 		out.append(mi)
 	return out
+
+
+## Halme, Blüten und Mitte in eine Fläche legen: Vertex-Farbe, Blüten mit Alpha 0 (der Shader setzt die Büschel-Farbe ein)
+func _meshes_bauen() -> void:
+	stoff = ShaderMaterial.new()
+	stoff.shader = preload("res://shaders/wiese.gdshader")
+	for a in 3:
+		var m: Mesh = main.glb_mesh("res://models/natur.glb", "Wiese%d" % a)
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for si in m.get_surface_count():
+			var nm: String = m.surface_get_material(si).resource_name
+			var c := Color(0, 0, 0, 0) if nm == "Bluete" else (Color(1.0, 0.8, 0.2) if nm.begins_with("BlueteMitte") else Color(0.36, 0.58, 0.22))
+			var arr := m.surface_get_arrays(si)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var ix = arr[Mesh.ARRAY_INDEX]
+			for i in (ix if ix != null and ix.size() > 0 else range(vs.size())):
+				st.set_color(c)
+				st.set_normal(Vector3.UP)
+				st.add_vertex(vs[i])
+		meshes.append(st.commit())
 
 
 func selbsttest() -> Array:

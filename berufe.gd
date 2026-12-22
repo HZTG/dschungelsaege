@@ -12,7 +12,6 @@ extends Node
 var main: Node
 var erk: Node
 var headless := DisplayServer.get_name() == "headless"
-const Rauch := preload("res://rauch.gd")
 const GLB := "res://models/berufe.glb"
 const ORDNUNG := ["faeller", "traeger", "saeger", "pflanzer", "koehler", "spaeher", ""]
 const INFO := {
@@ -40,7 +39,8 @@ const REICH := 5.5
 var bschule: Node3D
 var meiler: Node3D
 var setzlinge: Array = []
-var rauch: CPUParticles3D
+var rauch: Array = []        # [mesh, mat, alter]
+var rauch_t := 0.0
 var platz_t := 0.0
 var platziert := 0
 var acc := 0.0
@@ -70,9 +70,17 @@ func bauen() -> void:
 	meiler = _gruppe("Kohlenmeiler", [["Meiler", Vector3.ZERO], ["KohleKorb", KORB], ["Holzstoss", HOLZSTOSS]])
 	_koerper(meiler, [[Vector3(0, 0.7, 0), Vector3(2.4, 1.4, 2.4)], [KORB + Vector3(0, 0.25, 0), Vector3(0.8, 0.5, 0.8)], [HOLZSTOSS + Vector3(0, 0.3, 0), Vector3(1.2, 0.6, 1.3)]])
 	if not headless:
-		rauch = Rauch.neu(Color(0.78, 0.76, 0.74, 0.6), 12, 3.5, 1.1, 0.8, 0.25)
-		rauch.position.y = 1.5
-		meiler.add_child(rauch)
+		for i in 6:
+			var mi := MeshInstance3D.new()
+			mi.mesh = main.glb_mesh(GLB, "Rauch")
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color(0.78, 0.76, 0.74, 0.0)
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mi.material_override = m
+			mi.visible = false
+			meiler.add_child(mi)
+			rauch.append([mi, m, 99.0])
 	erk = preload("res://erkundung.gd").new()
 	erk.name = "Erkundung"
 	erk.main = main
@@ -623,8 +631,7 @@ func _process(delta: float) -> void:
 	if (platziert == 0 and platz_t > 0.5) or (platziert == 1 and platz_t > 9.0):  # nach allen anderen Orten
 		platziert += 1
 		_platz_alle()
-	if rauch:
-		rauch.emitting = int(main.prog.get("meiler", {}).get("p", 0)) > 0 and _nah(meiler, 80.0)
+	_rauch(delta)
 	acc -= delta
 	if acc <= 0.0:
 		acc = 0.5
@@ -654,6 +661,31 @@ func _beet_zeigen() -> void:
 		mi.mesh = main.glb_mesh(GLB, "EdelSetzling" if ed else "Setzling")
 		var f := clampf((jetzt - float(e.t)) / (WACHS_EDEL if ed else WACHS), 0.0, 1.0)
 		mi.scale = Vector3.ONE * lerpf(0.25, 1.15, f)
+
+
+func _rauch(delta: float) -> void:
+	if rauch.is_empty() or meiler == null:
+		return
+	var an := int(main.prog.get("meiler", {}).get("p", 0)) > 0 and _nah(meiler, 80.0)
+	rauch_t -= delta
+	if an and rauch_t <= 0.0:
+		rauch_t = 0.7
+		for r in rauch:
+			if float(r[2]) >= 3.5:
+				r[2] = 0.0
+				(r[0] as Node3D).visible = true
+				break
+	for r in rauch:
+		if float(r[2]) >= 3.5:
+			continue
+		r[2] = float(r[2]) + delta
+		var a: float = float(r[2]) / 3.5
+		var mi: MeshInstance3D = r[0]
+		mi.position = Vector3(sin(a * 4.0) * 0.3, 1.5 + a * 3.0, a * 0.6)
+		mi.scale = Vector3.ONE * (0.6 + a * 1.6)
+		(r[1] as StandardMaterial3D).albedo_color.a = 0.55 * (1.0 - a)
+		if a >= 1.0:
+			mi.visible = false
 
 
 func _schaut(pos: Vector3, reich: float, dot: float) -> bool:
