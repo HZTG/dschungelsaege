@@ -42,6 +42,9 @@ func lernen(d: Dictionary) -> void:
 		var teile := _teile(k)
 		if teile.size() == 1:
 			voll[teile[0]] = str(d[k]).replace("%%", "%")
+			var kurz := teile[0].strip_edges()
+			if kurz != teile[0] and not d.has(kurz):
+				voll[kurz] = voll[teile[0]].strip_edges()
 			continue
 		var laengstes := ""
 		for t in teile:
@@ -142,6 +145,11 @@ func _suchen(s: String, tiefe: int) -> String:
 				var e := englisch(mit, tiefe + 1)
 				teile[i] = e.left(-1) if satz and i < teile.size() - 1 and e.ends_with(tr_[0]) else e
 			return tr_.join(teile)
+	var i := s.rfind(" ")  # bekannter Anfang: "Holzaxt geschliffen" -> "Wooden Axe" + "sharpened"
+	while i > 3:
+		if voll.has(s.left(i)):
+			return voll[s.left(i)] + " " + englisch(s.substr(i + 1), tiefe + 1)
+		i = s.rfind(" ", i - 1)
 	return s
 
 
@@ -151,9 +159,9 @@ func selbsttest() -> String:
 	t.voll = {}
 	t.muster = {}
 	t.merken = {}
-	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go."})
+	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", " kalt": " cold", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go."})
 	for p in [["Zone 4 frei", "Zone 4 open"], ["[E] Bambus fällen", "[E] Chop Bamboo"], ["Bambus hat 5 % mehr", "Bamboo has 5 % more"], ["BAMBUS", "BAMBOO"],
-			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"]]:
+			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["Bambus kalt", "Bamboo cold"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"]]:
 		if t.englisch(p[0]) != p[1]:
 			return "%s -> %s" % [p[0], t.englisch(p[0])]
 	return ""

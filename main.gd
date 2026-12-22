@@ -9842,6 +9842,8 @@ func _load_settings() -> void:
 				cfg[k] = v
 	elif OS.get_locale_language() != "de":  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
 		cfg.sprache = 1
+	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
+		cfg.sprache = 1
 	SPRACHE.setzen(int(cfg.sprache))
 	_apply_settings()
 	_apply_bindings()
