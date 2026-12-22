@@ -373,7 +373,7 @@ func _beginnen(p: float, fein: float) -> void:
 		ego_saege = _mi("Kettensaege", Vector3(0.28, -0.32, -0.6), ego)
 		ego_messer = _mi("Messer", Vector3(-0.25, -0.3, -0.5), ego)
 	ego.visible = true
-	main.notify_local("SCHNITZEN: Linksklick = Kettensäge (schnell, grob). Rechtsklick = Messer (langsam, fein, schöner). Weggehen = Pause.")
+	main.notify_local("SCHNITZEN: [Säge] halten geht schnell. [Messer] halten ist langsam, wird aber schöner. Weggehen = Pause." if main.mobile else "SCHNITZEN: Linksklick = Kettensäge (schnell, grob). Rechtsklick = Messer (langsam, fein, schöner). Weggehen = Pause.")
 
 
 func _ende(pause: bool) -> void:
@@ -397,7 +397,7 @@ func _schnitzen(delta: float) -> void:
 		_ende(true)
 		return
 	lp.view_pivot.visible = false
-	var frei: bool = main.overlay_kind == "" and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var frei: bool = main.overlay_kind == "" and main.steuert()
 	var saege := frei and Input.is_action_pressed("chop")
 	var messer := frei and not saege and Input.is_action_pressed("shoot")
 	var t := anim_t
@@ -549,6 +549,8 @@ func _karte() -> void:
 	if schnitzt:
 		var q := roundf(40.0 + 60.0 * (fein_lokal / maxf(p_lokal, 0.01)))
 		s = "[b]Schnitzen[/b]  ·  %d %%\nQualität jetzt: [b]%s[/b] (%d)\nLinksklick Kettensäge: schnell, grob. Rechtsklick Messer: langsam, fein." % [int(p_lokal * 100.0), "★".repeat(sterne(q)), int(q)]
+		if main.mobile:
+			s = s.get_slice("\nLinksklick", 0)  # die Knöpfe heißen Säge und Messer
 		wo = BOCK + DREH + Vector3(0.9, 1.8, 0)
 	elif m >= 0:
 		s = "[b]Vorlage: %s[/b]\n[E] wählt dieses Motiv. Gewählt: %s" % [NAMEN[MOTIVE[m]], NAMEN[wahl]]

@@ -118,6 +118,7 @@ func station_bauen(st: String, deko: Node3D, lv: int) -> void:
 	for i in 4:
 		if lv >= i + 2:
 			_mi(main.glb_mesh(GLB, TEILE[st][i][0]), deko, Vector3(PLATZ_X[i], 0, 0)).name = "Teil%d" % (i + 2)
+			_mi(main.glb_mesh("res://models/baustelle.glb", "An_%s%d" % [st, i + 2]), deko, Vector3.ZERO).name = "Anbau%d" % (i + 2)  # Update 149: Dach, Stockwerk, Turm, Krone
 	if lv >= 2 and not headless:
 		var li := OmniLight3D.new()  # die Ecke leuchtet warm (wie vorher die Laterne)
 		li.light_color = Color(1, 0.75, 0.4)

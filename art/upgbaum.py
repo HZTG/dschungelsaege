@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
 from lib import _finish
 import bmesh
+import wohn_kit as wk
 reset()
 random.seed(131)
 D = os.path.dirname(__file__)
@@ -18,6 +19,7 @@ UP = Vector((0, 0, 1))
 RINDE = mat("Rinde", (0.52, 0.36, 0.22)); RINDE2 = mat("RindeHell", (0.64, 0.47, 0.3))
 WURZEL = mat("RindeWurzel", (0.46, 0.32, 0.2)); MOOS = mat("Moos", (0.34, 0.52, 0.2))
 LAUB = mat("Blatt", (0.32, 0.62, 0.27)); LAUB2 = mat("BlattHell", (0.5, 0.76, 0.32)); LAUB3 = mat("BlattMagie", (0.32, 0.68, 0.54))
+LTIEF = mat("BlattTief", (0.2, 0.46, 0.22)); LHELL = mat("BlattSonne", (0.62, 0.84, 0.38))
 FUNKE = mat("GlowFunke", (1.0, 0.95, 0.6), emit=(1.0, 0.85, 0.35))
 PILZ = mat("PilzGlow", (0.45, 0.95, 0.9), emit=(0.2, 0.8, 0.75)); PSTIEL = mat("PilzStiel", (0.9, 0.88, 0.78))
 
@@ -64,13 +66,14 @@ def tube(pts, radii, m, n=7, jit=0.0, phase=0.0):
 
 
 def knubbel(r, loc, m, scale=(1, 1, 1), jit=0.05):
-    """Laubbausch: kantige, leicht verbeulte Kugel"""
-    o = ico(r, loc, m, 1, scale)
-    bm = bmesh.new(); bm.from_mesh(o.data)
-    for v in bm.verts:
-        v.co += (v.co - Vector(loc)) * random.uniform(-jit, jit)
-    bm.to_mesh(o.data); bm.free()
-    return o
+    """Laubbausch (Update 149): runder, unten dunkel und oben hell, mit einzelnen Blättern. Moos und kleine Büschel bleiben einfach"""
+    for _ in range(12 if jit else 0): random.uniform(-jit, jit)  # Zufallsfolge wie früher: Äste und Anker bleiben, wo sie waren
+    rk = random.Random(int(r * 971 + loc[0] * 77 + loc[2] * 13))
+    if m not in (LAUB, LAUB2, LAUB3) or r < 0.3:
+        return wk.busch(loc, r, m, scale, 1, 0.06, rk)
+    o = wk.busch(loc, r, (LTIEF, m, LAUB2 if m is not LAUB2 else LHELL), scale, 2, 0.06, rk)
+    b = wk.laubblaetter(loc, r * 0.98, m, 8, r * 0.42, scale, rk)
+    return join([o, b], "k", loc)
 
 
 def bez(p0, p1, p2, p3, t):
@@ -152,12 +155,12 @@ def ast(name, theta, h, L, n, steil=0.0):
     rad = lambda t: r0 - (r0 - 0.05) * t ** 0.8
     o = [tube(pts, [rad(i / (N - 1)) for i in range(N)], RINDE, 7, 0.08, random.uniform(0, 1))]
     anker = []
-    t0 = 0.36 if n > 2 else 0.55  # kurze Äste: nicht direkt am Stamm (Frucht stäke im Stamm)
-    ts = [t0 + (0.9 - t0) * (j / (n - 1) if n > 1 else 0.5) for j in range(n)]
+    t0 = 0.55 if n < 3 else (0.36 if n < 5 else (0.46 if steil > 0.3 else 0.34))  # kurze Äste: nicht direkt am Stamm (Frucht stäke im Stamm)
+    ts = [t0 + ((0.93 if n > 4 else 0.9) - t0) * (j / (n - 1) if n > 1 else 0.5) for j in range(n)]
     for j, t in enumerate(ts):
         p = bez(p0, p1, p2, p3, t)
         sd = 1 if j % 2 == 0 else -1
-        a = p + seite * sd * (0.07 + 0.4 * steil) - UP * rad(t) * 0.85
+        a = p + seite * sd * (0.07 + 0.4 * steil + (0.07 if n > 4 else 0.0)) - UP * rad(t) * 0.85
         o.append(cyl(0.045, 0.12, a + UP * 0.03, RINDE2, 6))  # kleiner Knubbel, an dem der Stiel hängt
         anker.append((round(a.x, 3), round(a.z, 3), round(-a.y, 3)))
     for j in range(n + 1):  # Zweiglein mit Laub OBEN auf dem Ast, zwischen den Hänge-Punkten
@@ -169,9 +172,9 @@ def ast(name, theta, h, L, n, steil=0.0):
         else:
             p = bez(p0, p1, p2, p3, t)
             sd = -1 if seite.y > 0 else 1  # Laub hinter den Ast, die Früchte bleiben vorne frei
-            q = p + seite * sd * 0.22 + UP * 0.38
+            q = p + seite * sd * 0.22 + UP * (0.28 if n > 4 else 0.38)
             o.append(tube([p, (p + q) / 2 + UP * 0.05, q], [rad(t) * 0.45, 0.04, 0.025], RINDE2, 5))
-        r = 0.45 if j == n else random.uniform(0.2, 0.25)
+        r = (0.31 if n > 4 else 0.45) if j == n else random.uniform(0.2, 0.25) * (0.85 if n > 4 else 1.0)
         o.append(knubbel(r, q + UP * r * 0.5, random.choice((LAUB, LAUB2, LAUB3)), (1.1, 1.1, 0.85)))
         if j == n or random.random() < 0.5:
             o.append(ico(0.04, q + UP * r * 0.2 + seite * r * 0.9, FUNKE, 1))
@@ -180,8 +183,9 @@ def ast(name, theta, h, L, n, steil=0.0):
 
 out = [STAMM, KRONE]
 # Upgrade-Baum: 7 Gruppen (main.UPG_CATS), Anzahl Upgrades je Gruppe wie main.UPGRADES. Unten lang zur Seite, oben kurz nach vorn.
-UPG = [(172, 1.8, 2.5, 5, 0.0), (8, 1.8, 2.5, 5, 0.0), (152, 2.95, 2.2, 3, 0.1), (28, 2.95, 2.35, 4, 0.1),
-       (132, 3.95, 1.9, 3, 0.2), (48, 3.95, 1.9, 3, 0.2), (90, 4.7, 1.3, 2, 0.4)]
+# Update 149: jede Gruppe hat genau fünf Upgrades (Prüfung unten: Früchte berühren sich nicht)
+UPG = [(172, 1.75, 2.5, 5, 0.0), (8, 1.75, 2.5, 5, 0.0), (156, 3.05, 2.35, 5, 0.12), (24, 3.05, 2.35, 5, 0.12),
+       (138, 4.3, 2.3, 5, 0.2), (42, 4.3, 2.3, 5, 0.2), (90, 4.95, 2.2, 5, 0.32)]
 anker_upg = []
 for g, (th, h, L, n, st) in enumerate(UPG):
     o, a = ast("UpgAst%d" % g, th, h, L, n, st)
@@ -246,7 +250,7 @@ for gruppe in (out[:2 + len(UPG)], out[:2] + out[2 + len(UPG):5 + len(UPG)]):
 
 # ---- Prüfung: steckt eine hängende Frucht (längster Stiel, größte Stufe wie in meinbaum.gd) in Holz oder Laub?
 from mathutils.bvhtree import BVHTree
-STIEL = (0.12, 0.26); GROSS = 1.3
+STIEL = (0.12, 0.34); GROSS = 1.3
 def pruefen(holz, anker, wo):
     bvs = []
     for o in holz:
@@ -262,3 +266,12 @@ def pruefen(holz, anker, wo):
                         print("PRUEF %s Ast %d Nr %d q %.2f in %s: %.2f m" % (wo, g, j, q, nm, hit[3] - r))
 pruefen(out[:2 + len(UPG)], anker_upg, "upg")
 pruefen(out[:2] + out[2 + len(UPG):5 + len(UPG)], anker_tal, "tal")
+
+def paare(anker, wo):  # zwei Früchte (größte Stufe) dürfen sich nicht berühren
+    alle = [(g, j, Vector((x, -z, y - STIEL[j % 2] - 0.25 * GROSS))) for g, a in enumerate(anker) for j, (x, y, z) in enumerate(a)]
+    for i, a in enumerate(alle):
+        for b in alle[i + 1:]:
+            if (a[2] - b[2]).length < 0.17 * GROSS * 2 + 0.03:
+                print("PAAR %s %s %s %.2f m" % (wo, a[:2], b[:2], (a[2] - b[2]).length))
+paare(anker_upg, "upg")
+paare(anker_tal, "tal")

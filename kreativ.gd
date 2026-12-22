@@ -72,8 +72,11 @@ func fuellen(ob: Node) -> void:
 			a[t] = true
 		main.prog["affen"] = a)
 	_k(r, "Fähigkeiten", func():
-		for a in ["ab_wirbel", "ab_abprall", "ab_sog", "kapi", "gleiter", "haken"]:
-			main.prog[a] = maxi(1, int(main.prog.get(a, 0))))
+		for a in ["kapi", "gleiter", "haken"]:
+			main.prog[a] = maxi(1, int(main.prog.get(a, 0)))
+		for a in main.ABILITIES:  # nochmal drücken: alle eine Stufe höher
+			main.prog[a] = mini(main.faehig.MAX_STUFE, int(main.prog.get(a, 0)) + 1))
+	_k(r, "Alles gebaut", func(): main.baustellen.alles_bauen())
 	_k(r, "Stationen ganz voll", func(): main.ausbau.voll())
 	_k(r, "Nächste Camp-Stufe", func():
 		if main.base_level < main.BASE_LEVELS.size():

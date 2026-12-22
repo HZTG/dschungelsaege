@@ -35,7 +35,7 @@ func _process(delta: float) -> void:
 		return
 	if aus_umzug and not main.build_mode:
 		aus_umzug = false
-	if main.build_mode or main.overlay_kind != "" or main.mobile:
+	if main.build_mode or main.overlay_kind != "":
 		_ring(0.0)
 		halt = 0.0
 		ziel = ""
@@ -45,7 +45,7 @@ func _process(delta: float) -> void:
 		acc = 0.15
 		var t: Array = main.interact.ziel
 		ziel = str(t[0]) if not t.is_empty() and kann(str(t[0])) else ""
-	if ziel != "" and Input.is_action_pressed("umzug") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if ziel != "" and Input.is_action_pressed("umzug") and main.steuert():
 		halt += delta
 		_ring(halt / HALTEN)
 		if halt >= HALTEN:
@@ -57,7 +57,7 @@ func _process(delta: float) -> void:
 
 ## Unten an der Prompt-Zeile: wie man umzieht
 func prompt(s: String) -> String:
-	if ziel == "" or main.build_mode or main.mobile:
+	if ziel == "" or main.build_mode:
 		return s
 	return (s + "     " if s != "" else "") + ("[U] halten: umziehen" if halt <= 0.0 else "umziehen ...")
 
@@ -73,7 +73,7 @@ func starten(k: String) -> void:
 	aus_umzug = true
 	_sammeln(k)
 	main.play_sfx("klack", main.station_pos[k], -4.0, 0.8)
-	main.notify_local("%s umziehen: Linksklick = hier abstellen, [R] drehen, Rechtsklick = abbrechen" % main.BUILDINGS[k].name)
+	main.notify_local(("%s umziehen: schau, wo es hin soll, dann [Abstellen]" if main.mobile else "%s umziehen: Linksklick = hier abstellen, [R] drehen, Rechtsklick = abbrechen") % main.BUILDINGS[k].name)
 
 
 ## Nach Abstellen oder Abbrechen: zurück aus dem Bau-Modus, wenn der Umzug ihn gestartet hat

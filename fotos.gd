@@ -45,6 +45,7 @@ var sig := ""
 var oben := false            # Kamera hoch
 var oben_t := 0.0
 var war_ego := false
+var war_oben := false  # Handy: vorher Ansicht von oben
 var motiv := ""
 var motiv_name := ""
 var motiv_t := 0.0
@@ -103,6 +104,9 @@ func _hoch(an: bool) -> void:
 	oben = an
 	oben_t = 0.0
 	if an:
+		war_oben = lp.mob
+		if war_oben:
+			lp.sicht_oben(false)
 		war_ego = lp.first_person
 		if not lp.first_person:
 			lp.toggle_view()
@@ -122,6 +126,8 @@ func _hoch(an: bool) -> void:
 			look_layer.visible = false
 		if lp.first_person != war_ego:
 			lp.toggle_view()
+		if war_oben:
+			lp.sicht_oben(true)
 
 
 ## Sucher (Ich-Sicht) oder eigene Kamera um die Figur herum
@@ -258,11 +264,11 @@ func _input(event: InputEvent) -> void:
 					_pose_melden(pose_nr)
 			_:
 				weg = modus > 0 and event.physical_keycode in [KEY_V, KEY_F, KEY_G, KEY_H, KEY_X, KEY_B, KEY_TAB, KEY_2, KEY_3, KEY_4, KEY_5]
-	elif event is InputEventMouseMotion and modus > 0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseMotion and modus > 0 and main.steuert():
 		var e: float = 0.003 * float(main.cfg.sens)
 		f_yaw -= event.relative.x * e
 		f_pitch = clampf(f_pitch - event.relative.y * e, -1.2, 0.5 if modus == 1 else 0.3)
-	elif event is InputEventMouseButton and event.pressed and modus > 0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseButton and event.pressed and modus > 0 and main.steuert():
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
 				f_abst = maxf(f_abst * 0.9, 1.8 if modus == 1 else 0.95)

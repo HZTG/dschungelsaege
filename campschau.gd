@@ -9,6 +9,8 @@ const LP := preload("res://lagerplan.gd")
 static func posen(main: Node, teil: String) -> void:
 	var sp: Array = main.shot_posen
 	main.funktionen.orte_alle = true
+	if "--ausbauvoll" in OS.get_cmdline_user_args():
+		main.get_tree().create_timer(8.0).timeout.connect(main.ausbau.voll)
 	var c: Vector3 = main._flat(main.CENTER)
 	var flug := Camera3D.new()
 	flug.fov = 60.0
@@ -33,6 +35,9 @@ static func posen(main: Node, teil: String) -> void:
 			for x in [-55.0, -30.0, 9.0, 30.0]:
 				for gz in [-LP.GASSE_Z, LP.GASSE_Z]:
 					pose.call("gasse%d_%d" % [x, gz], c + Vector3(x, 1.7, gz), c + Vector3(x + 20.0, 1.8, gz))
+		return
+	if teil == "wild":  # Update 149: Sternwarte bei Nacht und im Fenster, Tempel, alle Bau-Stufen vom Aussichtsturm
+		preload("res://wildschau.gd").posen(main, luft)
 		return
 	if teil == "figuren":
 		for k in [5]:
@@ -67,6 +72,36 @@ static func posen(main: Node, teil: String) -> void:
 				main.day_time = 0.5
 				var b := Basis(Vector3.UP, LP.dreh(v[1]))
 				luft.call(LP.ort(v[1]) + b * (v[2] as Vector3), LP.ort(v[1]) + b * (v[3] as Vector3))])
+		var h: Node3D = main.halle  # Update 149: alle drei Spiele aus der Sicht dessen, der davorsteht
+		var vor := func(o: Vector3, hin: Vector3):
+			main.day_time = 0.5
+			luft.call(h.wpos(o), h.wpos(hin))
+		var am := Vector3(h.SLOT_X[1], 0, h.SLOT_Z)
+		sp.append(["bandit_vorn", func():
+			vor.call(am + Vector3(0, 1.75, -1.7), am + Vector3(0, 1.4, 0))])
+		sp.append(["bandit_dreht", func():
+			h.slot_spin(1, [2, 2, 2], 1, 3000.0, "3x Melone! x12", true)
+			h.spins[1].t = 0.18
+			vor.call(am + Vector3(0.3, 1.7, -1.5), am + Vector3(-0.1, 1.35, 0))])
+		sp.append(["bandit_gewinn", func():
+			vor.call(am + Vector3(0, 1.75, -1.6), am + Vector3(0, 1.3, 0))])
+		sp.append(["halle_gewinne", func():
+			vor.call(Vector3(0.75, 1.8, 2.6), Vector3(0.75, 2.0, 5.6))])
+		sp.append(["huetchen_ruhe", func():
+			vor.call(h.HUT_POS + Vector3(0, 1.75, -1.9), h.HUT_POS + Vector3(0, 1.25, 0.1))])
+		sp.append(["huetchen_mischt", func():
+			h.hut_shuffle(1)
+			h.hut_t = 0.4
+			vor.call(h.HUT_POS + Vector3(0, 1.75, -1.9), h.HUT_POS + Vector3(0, 1.25, 0.1))])
+		sp.append(["huetchen_zeigt", func():
+			h.hut_reveal(1, 0, 2, 0.0)
+			h.hut_t = 1.2
+			vor.call(h.HUT_POS + Vector3(0, 1.75, -1.9), h.HUT_POS + Vector3(0, 1.25, 0.1))])
+		sp.append(["karte_ruhe", func():
+			vor.call(h.HL_POS + Vector3(0, 1.75, -1.9), h.HL_POS + Vector3(0, 1.3, 0.1))])
+		sp.append(["karte_spiel", func():
+			h.hl_state(1, {"active": true, "card": 12, "bet": 250.0, "mult": 2.6, "streak": 2, "msg": "Richtig! 2 in Folge\nGewinn  650"})
+			vor.call(h.HL_POS + Vector3(0, 1.75, -1.9), h.HL_POS + Vector3(0, 1.3, 0.1))])
 		sp.append(["konzert", func():
 			main.day_time = 0.5
 			luft.call(main.FIRE_POS + Vector3(-4.5, 3.4, -2.5), main.FIRE_POS + Vector3(8, 1.8, 0))])
@@ -80,6 +115,41 @@ static func posen(main: Node, teil: String) -> void:
 			var b := Basis(Vector3.UP, LP.dreh(k))
 			var weit := maxf(6.5, maxf(float(e[3]), float(e[4])) * 0.95 + 3.5)
 			luft.call(LP.ort(k) + b * Vector3(-weit * 0.5, 2.6 + weit * 0.16, -weit * 0.95 - float(e[4]) * 0.2), LP.ort(k) + Vector3(0, 1.5, 0))])
+	if teil == "wohnen":
+		_wohnen(main, luft)
+
+
+## Update 149: vier Häuser in allen Baustufen, Baumhaus rundum und bei Nacht, Kapi-Stall voll ausgebaut
+static func _wohnen(main: Node, luft: Callable) -> void:
+	var sp: Array = main.shot_posen
+	var bild := func(nm: String, ort: String, p: Vector3, zu: Vector3, zeit := 0.5):
+		sp.append([nm, func():
+			main.day_time = zeit
+			var t := Transform3D(Basis(Vector3.UP, LP.dreh(ort)), LP.ort(ort))
+			luft.call(t * p, t * zu)])
+	bild.call("w_baumhaus", "Gaertnerei", Vector3(6.5, 4.5, -14.0), Vector3(3.2, 6.8, 0))
+	bild.call("w_baumhaus_deck", "Gaertnerei", Vector3(0.0, 9.6, -7.0), Vector3(3.6, 7.6, 0.6))
+	bild.call("w_baumhaus_unten", "Gaertnerei", Vector3(1.0, 1.7, -8.0), Vector3(4.0, 4.0, 0))
+	bild.call("w_baumhaus_nacht", "Gaertnerei", Vector3(-1.5, 5.5, -13.0), Vector3(1.6, 5.8, 0), 0.95)
+	bild.call("w_gewaechshaus", "Gaertnerei", Vector3(-6.0, 3.0, -10.5), Vector3(-3.0, 1.8, 0))
+	for st in 4:
+		sp.append(["w_stufe%d" % st, func():
+			var alle := {}
+			for n in [str(main.local_player.player_name), "Lina", "Ole", "Mia"]:
+				alle[n] = {"st": st, "holz": 40.0, "m": {"bett": 1, "ofen": 1, "axtwand": 1, "trophaeen": 1} if st == 3 else {}}
+			main.prog["haus"] = alle
+			main.prog["forst"] = {str(main.local_player.player_name): {"z": true, "b": [[0, 0.0, 0.0], [1, 0.0, 0.0], [2, 0.0, 0.0], [3, 0.0, 0.0], [4, 0.0, 0.0], [5, 0.0, 0.0]]}}
+			main.prog["kapistall"] = {"stufe": st + 1}
+			main.prog["kapi"] = 3
+			main.day_time = 0.5
+			luft.call(LP.ort("Grundstueck0") + Vector3(5, 13, -2), Vector3(-27, 0, 236))])
+		for i in ([] if st == 0 else range(4)):
+			bild.call("w_haus%d_%d" % [i, st], "Grundstueck%d" % i, Vector3(-6.5 if i % 2 else 1.5, 3.4, -9.0), Vector3(-2.6, 1.7, 0))
+	bild.call("w_forst", "Grundstueck0", Vector3(4.5, 4.0, -11.0), Vector3(2.6, 1.6, 0))
+	for i in 4:
+		bild.call("w_innen%d" % i, "Grundstueck%d" % i, Vector3(-2.6, 1.7, -1.3), Vector3(-3.2, 1.2, 2.5))
+	bild.call("w_garten_innen", "Gaertnerei", Vector3(-3.0, 1.7, -3.0), Vector3(-3.0, 1.0, 1.0))
+	bild.call("w_kapistall", "KapiStall", Vector3(-3.5, 3.4, -9.5), Vector3(0, 1.4, 0))
 
 
 static func zahl(main: Node) -> void:

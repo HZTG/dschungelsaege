@@ -223,6 +223,7 @@ func fuellen() -> void:
 		"schmiede":
 			eintraege.append(_werkzeug())
 			eintraege.append(_ausbau("schmiede"))
+			eintraege.append_array(_kraefte(main.unlocked_zone + 3))
 			mehr_text = "Schleifstein, Äxte, Runen, Waffen"
 		"rucksack":
 			eintraege.append(_stufe("bag", "au_beutel", "Rucksack", main.bag_level, main.up_cap(), "Platz für Stämme", str(main.bag_cap()), str(main.bag_cap() + 2), main.bag_price()))
@@ -703,15 +704,9 @@ func _upgrade(k: String) -> Dictionary:
 		"kaufen": func(): main.req_upg.rpc_id(1, k)}
 
 
-## Wirbelwind, Abprall-Axt, Holz-Sog: einmal lernen
-func _kraefte() -> Array:
-	return main.ABILITIES.keys().map(func(k):
-		var a: Dictionary = main.ABILITIES[k]
-		var p: float = main.ability_price(k)
-		var hat: bool = main.has_gear(k)
-		return {"id": k, "icon": k, "farbe": Color(0.1, 0.24, 0.4), "name": a.name, "stufe": int(hat), "max": 1, "effekt": a.desc, "kosten": [_geld(p)], "knopf": "LERNEN",
-			"lock": "MAX" if hat else ("Ab Zone %d" % int(a.zone) if main.unlocked_zone < int(a.zone) else ""), "kann": main.money >= p, "fehlt": _fehlt(p),
-			"kaufen": func(): main.req_buy.rpc_id(1, k)})
+## Fähigkeiten: lernen und bis Stufe 5 verbessern (faehig.gd). bis: nur die, die in den nächsten Zonen dran sind
+func _kraefte(bis := 99) -> Array:
+	return main.ABILITIES.keys().filter(func(k): return int(main.ABILITIES[k].zone) <= bis).map(main.faehig.eintrag)
 
 
 func _ausbau(st: String) -> Dictionary:
