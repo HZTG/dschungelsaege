@@ -326,7 +326,7 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 	while waechst:
 		waechst = false
 		for d in flach:
-			if absf(d[1] - bestes) < 0.006 and rect.grow(0.004).intersects(d[0], true) and not rect.grow(0.001).encloses(d[0]):  # 1 mm Luft, sonst endet die Schleife durch Rundung nie
+			if absf(d[1] - bestes) < 0.006 and rect.grow(0.004).intersects(d[0], true) and not rect.grow(0.001).encloses(d[0]):  # mit Spiel: sonst dreht die Schleife durch Rundung ewig
 				rect = rect.merge(d[0])
 				waechst = true
 	var zone := AABB(Vector3(rect.position.x, rect.position.y, bestes + 0.012), Vector3(rect.size.x, rect.size.y, 0.25 - bestes))
