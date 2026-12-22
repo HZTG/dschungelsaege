@@ -253,7 +253,7 @@ const BUILDINGS := {
 	"schmiede": {"name": "Schmiede"},
 	"rucksack": {"name": "Rucksack-Laden"},
 	"muehle": {"name": "Sägemühle"},
-	"garage": {"name": "Werkstatt"},
+	"garage": {"name": "Garage"},
 	"auktion": {"name": "Holz-Auktion"},
 	"rad": {"name": "Glücksrad"},
 	"huette": {"name": "Helfer-Markt"},
@@ -3578,7 +3578,7 @@ func _build_camp() -> void:
 	var mag := _mesh(_cyl(0.45, 0.45, 0.4, 14), o + Vector3(0, 5.6, -0.6), Color(0.9, 0.2, 0.2), st)  # haengt am Kran
 	mag.rotation.x = PI / 2
 	_dress(st, "Werkstatt", [mag], "res://models/stationen2.glb")  # Update 90: Halle mit Rolltor
-	_label("WERKSTATT\n[E] Holz-Magnet", o + Vector3(0, 7, 3), st, 80)
+	_label("GARAGE\n[E] Holz-Magnet", o + Vector3(0, 7, 3), st, 80)
 	# Auktion
 	st = _station("auktion", camp)
 	_box(Vector3(4, 1.2, 2), o + Vector3(0, 0.6, 0), Color(0.7, 0.45, 0.25), st)
@@ -5049,7 +5049,7 @@ func _fill_schmiede() -> void:
 
 
 func _fill_garage() -> void:
-	overlay_title.text = "WERKSTATT"
+	overlay_title.text = "GARAGE"
 	if magnet_level >= 10:
 		guistil.kachel(overlay_body, "st_werkstatt", guistil.GOLD, "Holz-Magnet", "Voll ausgebaut!", [], "card_max")
 	elif not _cap_note("Holz-Magnet", magnet_level):

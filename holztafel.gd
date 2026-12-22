@@ -301,7 +301,7 @@ func fuellen() -> void:
 		"lernen":
 			_gross_bild(b, "ht_lehrer", 260)
 			_text(b, "Der Affen-Lehrer kommt ...", 34, INK, true)
-			_text(b, "Bei ihm lernst du überall. Nur Axt und Rucksack gibt es in der Werkstatt.", 24)
+			_text(b, "Bei ihm lernst du überall. Nur Axt und Rucksack verbesserst du im Camp.", 24)
 		"heim":
 			_heim(b)
 

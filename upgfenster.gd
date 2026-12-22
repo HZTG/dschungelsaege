@@ -284,7 +284,7 @@ func _kopf() -> HBoxContainer:
 	match art:
 		"upgbaum":
 			titel = "Mein Upgrade-Baum" if not unterwegs else "Beim Affen-Lehrer"
-			unter = "Jeder Kauf lässt einen Juwel an deinem Ast wachsen" if not unterwegs else "Axt und Rucksack gibt es nur in der Werkstatt."
+			unter = "Jeder Kauf lässt einen Juwel an deinem Ast wachsen" if not unterwegs else "Axt und Rucksack verbesserst du nur im Camp."
 			icon = "st_erfinder"
 		"altar":
 			titel = "Ur-Altar  ·  Talente"

@@ -1319,7 +1319,7 @@ func toggle_ride() -> void:
 
 func fire_hook() -> void:
 	if not main.has_gear("haken"):
-		main.notify_local("Den Enterhaken gibt es in der Werkstatt (ab Zone 4).")
+		main.notify_local("Den Enterhaken gibt es in der Garage (ab Zone 4).")
 		return
 	if hook_cd > 0.0 or hook_t > 0.0:
 		return
