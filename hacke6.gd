@@ -323,7 +323,7 @@ func bank_pos() -> Vector3:
 
 
 func target(pos: Vector3) -> Array:
-	if bank and w.schaut(bank.global_position + Vector3(0, 1.0, 0), 3.5, 0.6):
+	if bank and w.schaut(bank.global_position + Vector3(0, 1.0, 0), 3.5, 0.7):
 		return ["w6", "hacke"]
 	return []
 

@@ -319,7 +319,7 @@ func fuellen() -> void:
 	var a := ausgabe()
 	if a.is_empty():
 		return
-	kopf("DSCHUNGEL-ZEITUNG")
+	kopf("DSCHUNGEL-ZEITUNG", "auftrag")
 	absatz("[center][font_size=30][b]%s[/b][/font_size]\n[color=#6b4a1e]Ausgabe %d  ·  Spieltag %d[/color][/center]\n%s" % [str(a.art[0][0]).replace("[", "("), int(a.nr), int(a.tag), str(a.art[0][1]).replace("[", "(")], 19)
 	var tx := _bild(int(a.get("foto", 0)))
 	if tx:

@@ -17,6 +17,7 @@ var kreuz: Control
 var fake_aim: bool = "--u89aim" in OS.get_cmdline_user_args()
 var pill: HBoxContainer
 var pill_lbl: Label
+var pill_taste: Control
 var uhr: Control
 var acc := 0.0
 var t0 := 0.0
@@ -146,15 +147,15 @@ func _bau() -> void:
 	m.aim_label.add_theme_font_size_override("font_size", 17)
 	# [E] als Taste neben dem Fadenkreuz
 	pill = HBoxContainer.new()
-	pill.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	pill.offset_left = 44
-	pill.offset_top = -18
-	pill.offset_right = 520
-	pill.offset_bottom = 18
 	pill.add_theme_constant_override("separation", 8)
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var grund_sb := StyleBoxFlat.new()  # dunkler Grund: über Laub und Brettern gut lesbar
+	grund_sb.bg_color = Color(0.09, 0.06, 0.04, 0.72)
+	grund_sb.set_corner_radius_all(9)
+	pill.draw.connect(func(): pill.draw_style_box(grund_sb, Rect2(Vector2.ZERO, pill.size).grow_individual(9, 5, 9, 5)))
 	root.add_child(pill)
 	var kp := PanelContainer.new()
+	pill_taste = kp
 	var ks := StyleBoxFlat.new()
 	ks.bg_color = Color(0.96, 0.93, 0.86)
 	ks.set_corner_radius_all(6)
@@ -168,7 +169,7 @@ func _bau() -> void:
 	kp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pill.add_child(kp)
 	var kl: Label = m._lbl(kp, 20, Color(0.18, 0.11, 0.05))
-	kl.text = "E"
+	kl.text = "Benutzen" if m.mobile else "E"
 	kl.add_theme_font_override("font", m.font_bold)
 	kl.add_theme_constant_override("outline_size", 0)
 	pill_lbl = m._lbl(pill, 19, Color(1, 0.96, 0.85))
@@ -176,7 +177,6 @@ func _bau() -> void:
 	pill_lbl.add_theme_constant_override("outline_size", 7)
 	pill_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pill_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pill_lbl.custom_minimum_size.x = 330
 	pill.visible = false
 
 
@@ -265,14 +265,14 @@ func _buffs_draw() -> void:
 			buffs.draw_texture_rect(tex, Rect2(c - Vector2(11, 11), Vector2(22, 22)), false)
 		else:
 			var nm: String = str(BUFF_NAME.get(e[0], m.funktionen.buff_name(e[0]) if m.funktionen else e[0]))
-			buffs.draw_string(m.font_bold, c + Vector2(-6, 6), nm.left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+			buffs.draw_string(m.font_bold, c + Vector2(-6, 6), tr(nm).left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 		if int(buff_neu.get(e[0], 0)) > now:
 			neu = str(BUFF_NAME.get(e[0], m.funktionen.buff_name(e[0]) if m.funktionen else e[0]))
 		x += 38.0
 	if neu != "":
-		buffs.draw_string(m.font_bold, Vector2(x, 24), neu + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 	if not extra.is_empty():
-		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 14), ", ".join(extra), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.75, 0.85, 1.0))
+		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 14), tr(", ".join(extra)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.75, 0.85, 1.0))
 
 
 # ---------------------------------------------------------------- Aufgaben
@@ -437,7 +437,7 @@ func _ring_tick() -> void:
 
 ## Fadenkreuz: vier kurze Striche mit Luecke und Punkt, dunkel umrandet. Zielt man auf etwas, wird es golden und enger.
 func _kreuz_draw() -> void:
-	var ziel: bool = not main.aim_info.is_empty()
+	var ziel: bool = not main.aim_info.is_empty() or (main.interact.geht and main.prompt_label.text != "")
 	var gap := 3.0 if ziel else 4.5
 	var ln := 5.0
 	var col := Color(1.0, 0.85, 0.4) if ziel else Color(1, 1, 1, 0.92)
@@ -480,16 +480,40 @@ func _ring_draw() -> void:
 		ring.draw_rect(Rect2(bar.position - Vector2(2, 2), bar.size + Vector2(4, 4)), Color(1, 1, 1, 0.25 + 0.2 * sin(t0 * 6.0)), false, 2.0)
 
 
+## Der Hinweis hängt als Taste mit Text über dem Ding in der Welt (interact.gd). Grau ohne Taste = geht gerade nicht, mit Grund.
 func _pill_tick() -> void:
 	var m = main
 	var p: String = m.prompt_label.text
-	if m.build_mode or not p.begins_with("[E]"):
+	var it: Node = m.interact
+	if m.build_mode or p == "" or it.ziel.is_empty() or not (it.geht or it.text != ""):
 		pill.visible = false
 		m.prompt_label.visible = true
 		return
 	pill.visible = true
 	m.prompt_label.visible = false
-	pill_lbl.text = p.substr(3).strip_edges()
+	pill_taste.visible = p.begins_with("[E]")
+	var t := p.trim_prefix("[E]").strip_edges()
+	if t != pill_lbl.text:
+		pill_lbl.text = t
+		pill_lbl.custom_minimum_size.x = minf(330.0, m.font_bold.get_string_size(tr(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 14.0)
+	pill_lbl.modulate = Color.WHITE if it.geht else Color(0.78, 0.78, 0.76)
+	pill.reset_size()
+	var bild: Vector2 = root.size
+	var mitte := bild * 0.5
+	var wo: Vector3 = it.oben()
+	var cam: Camera3D = m.local_player.cam if m.local_player else null
+	var ort := mitte + Vector2(44.0 + pill.size.x * 0.5, 0)  # Ziel ohne Ort: neben dem Fadenkreuz
+	if wo != Vector3.INF and cam and not cam.is_position_behind(wo):
+		ort = cam.unproject_position(wo) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) - Vector2(0, pill.size.y * 0.5 + 6.0)
+		if absf(ort.x - mitte.x) < pill.size.x * 0.5 + 16.0 and absf(ort.y - mitte.y) < pill.size.y * 0.5 + 22.0:
+			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
+	if it.ziel.size() > 1 and str(it.ziel[1]) == "ritzen":
+		ort = Vector2(mitte.x, bild.y - 150.0)  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
+	var karte: Control = m.stationen.karte if m.stationen else null
+	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size)):
+		ort.y = karte.position.y - pill.size.y * 0.5 - 10.0  # nicht hinter die Info-Karte
+	var rand := pill.size * 0.5 + Vector2(16, 16)
+	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
 
 
 # ---------------------------------------------------------------- Uhr

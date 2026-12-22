@@ -322,7 +322,7 @@ func bauen() -> void:
 		a.add_child(km)
 		var arm := MeshInstance3D.new()
 		arm.mesh = main.glb_mesh(GLB, "ArbeiterArm")
-		arm.position = Vector3(0.33, 1.38, 0)
+		arm.position = main.glb_pos(GLB, "ArbeiterArm")  # Figuren-Baukasten: Schulter aus dem Modell
 		a.add_child(arm)
 		arbeiter.append({"n": a, "k": km, "arm": arm, "t": k * 0.37})
 	if not headless:
@@ -698,7 +698,7 @@ func _schaut(wo: Vector3, reich: float, genau := 0.85) -> bool:
 	var ziel: Vector3 = node.global_transform * wo
 	if lp.global_position.distance_to(ziel) > reich:
 		return false
-	return (-lp.cam.global_basis.z).dot((ziel - lp.cam.global_position).normalized()) > genau
+	return main.interact.blick(ziel, self) > genau
 
 
 func oben() -> bool:

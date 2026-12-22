@@ -142,11 +142,23 @@ func fenster(art: String, o: Control) -> void:
 func target(pos: Vector3) -> Array:
 	if main.overlay_kind != "" or main.build_mode:
 		return []
-	for m in module:
+	var best := []
+	var bw := INF
+	var punkte: Array = []
+	for m in module:  # was man am genauesten ansieht, nicht das erste in der Liste
+		main.interact.gemerkt.clear()
 		var t: Array = m.target(pos)
-		if not t.is_empty():
-			return ["fk", m.name] + t
-	return []
+		if t.is_empty():
+			continue
+		var w := 0.0  # ohne Blick-Test: gilt immer (läuft gerade)
+		for g in main.interact.gemerkt:
+			w = g[1] if g == main.interact.gemerkt[0] else minf(w, g[1])
+		if w < bw:
+			bw = w
+			best = ["fk", m.name] + t
+			punkte = main.interact.gemerkt.duplicate()
+	main.interact.gemerkt = punkte
+	return best
 
 
 func prompt(t: Array) -> String:
@@ -273,9 +285,7 @@ func schaut(ziel: Vector3, reich: float, genau := 0.82) -> bool:
 		return false
 	if main._flat(lp.global_position).distance_to(main._flat(ziel)) > reich or absf(lp.global_position.y - ziel.y) > 4.5:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	return fw.dot((ziel - co).normalized()) > genau
+	return main.interact.blick(ziel, self) > genau
 
 
 func karte(wp: Vector3, icon: String, text: String) -> void:

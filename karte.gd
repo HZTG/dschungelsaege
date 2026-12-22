@@ -262,6 +262,7 @@ func _eingabe(ev: InputEvent) -> void:
 
 
 func _text(t: String, p: Vector2, gr: int, c: Color, mitte := true) -> void:
+	t = tr(t)
 	var f: Font = main.font_bold
 	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x if mitte else 0.0
 	blatt.draw_string_outline(f, p - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, 4, Color(PAPIER, 0.85))

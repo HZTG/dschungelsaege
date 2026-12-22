@@ -225,7 +225,7 @@ func _malen() -> void:
 	var nw := f2.get_string_size("N", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	karte.draw_string(f2, nq + Vector2(-nw * 0.5, 4.5), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.95, 0.85))
 	# Hinweis darunter
-	var t := "[M] Karte"
+	var t := tr("[M] Karte")
 	var tw := f2.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	karte.draw_string_outline(f2, Vector2(c.x - tw * 0.5, s + 16), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, DUNKEL)
 	karte.draw_string(f2, Vector2(c.x - tw * 0.5, s + 16), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.9, 0.65))

@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 134  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 137  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -409,6 +409,7 @@ var welt2: Node  # Update 66: welt2.gd (Schoenere Welt)
 var menues: Node  # Update 65: menues.gd (Menues mit Gefuehl)
 var finale: Node3D  # Update 61: finale.gd (Mega-Baum wehrt sich, Endflug, Denkmal, Laternen)
 var aexte: Node  # Update 60: aexte.gd (Axt-Sammlung, Schmieden im Takt, Axt-Wand)
+var interact: Node  # interact.gd: Zielen, Umriss, Hinweis und Grund für [E]
 var beute: Node  # Update 115: beute.gd (eigene Äxte als Beute, Axt-Ständer)
 var werkstatt: Node3D  # Update 59: werkstatt.gd (freies Bauen, Haengematte, Zelt, Puzzle-Truhen)
 var seele: Node  # Update 56: ui_seele.gd (Ranken, Gluehwuermchen, wackelnde Knoepfe)
@@ -655,6 +656,7 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	SPRACHE.weg()
 	if upnp_thread and upnp_thread.is_started():
 		upnp_thread.wait_to_finish()
 	if upnp_obj:
@@ -1206,6 +1208,10 @@ func _build_world() -> void:
 	fireflies.position = SPAWN + Vector3(0, 1.5, 0)
 	fireflies.emitting = false
 	add_child(fireflies)
+	interact = preload("res://interact.gd").new()  # vor den Modulen: sie fragen interact.blick()
+	interact.name = "Interact"
+	interact.main = self
+	add_child(interact)
 	leben = preload("res://leben.gd").new()
 	leben.name = "Leben"
 	leben.main = self
@@ -3733,6 +3739,10 @@ func _build_plants() -> void:
 			var sm := m.surface_get_material(si) as StandardMaterial3D
 			if sm and sm.resource_name.begins_with("Tint"):
 				sm.vertex_color_use_as_albedo = true
+			if sm and m == plant_defs[0][0]:  # Büsche haben keine Kollision: steht die Kamera drin, sieht man durch
+				sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
+				sm.distance_fade_min_distance = 1.0
+				sm.distance_fade_max_distance = 2.6
 	plants_root = Node3D.new()
 	add_child(plants_root)
 
@@ -4407,7 +4417,7 @@ func _build_ui() -> void:
 	overlay_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	overlay_scroll.add_child(overlay_body)
 	var foot := _lbl(ov, 16, Color(0.85, 0.85, 0.78))
-	foot.text = "Schliessen:  Esc  oder  E"
+	foot.text = "Schließen:  Esc  oder  E"
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	overlay.visible = false
 
@@ -4795,6 +4805,8 @@ func _fill_overlay() -> void:
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
 	overlay_title.text = parts[0].strip_edges()
 	overlay_money.visible = overlay_kind not in ["einstellungen", "inventar"]
+	if overlay_money.get_parent() is PanelContainer:  # sein Schild mit (guistil.gd)
+		overlay_money.get_parent().visible = overlay_money.visible
 	overlay_money_lbl.text = fmt(money)
 	var ic: String = OVERLAY_ICONS.get(overlay_kind, "st_" + overlay_kind)
 	overlay_icon.texture = icon_tex(ic)
@@ -5312,7 +5324,7 @@ func _update_hud() -> void:
 		prompt_label.text = build_hint()
 	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
 		ziel_takt = ZIEL_TAKT
-		var neu: String = _interact_prompt() if overlay_kind == "" else ""
+		var neu: String = interact.hinweis() if overlay_kind == "" else ""
 		if umzug and overlay_kind == "":
 			neu = umzug.prompt(neu)
 		if neu != prompt_label.text:
@@ -5393,6 +5405,8 @@ func _update_goal() -> void:
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
+			"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.",
+			"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
 			"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
 			"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",
@@ -5567,22 +5581,22 @@ func has_buff(b: String) -> bool:
 func _update_daylight() -> void:
 	var sun_h := -cos(day_time * TAU)
 	var day := clampf(sun_h * 2.0 + 0.5, 0.0, 1.0)
-	sun.rotation = Vector3(-lerpf(0.25, 1.2, maxf(sun_h, 0.0)), 0.6 + day_time * TAU, 0)
-	sun.light_energy = lerpf(0.15, 1.1, day)
+	sun.rotation = Vector3(-lerpf(0.25, 1.2, absf(sun_h)), 0.6 + day_time * TAU, 0)
+	sun.light_energy = lerpf(0.55, 1.1, day)  # Update 136: Mondlicht, nachts sieht man Wege und Häuser
 	sun.light_color = Color(0.6, 0.7, 1.0).lerp(Color(1, 0.9, 0.74), day)  # Update 130 Grafik-Mix: warme Sonne
 	var dusk := clampf(1.0 - absf(sun_h) * 4.0, 0.0, 1.0)  # Sonnenauf- und -untergang
-	sky_res.sky_top_color = Color(0.03, 0.04, 0.14).lerp(Color(0.22, 0.5, 0.95), day)
-	sky_res.sky_horizon_color = Color(0.12, 0.1, 0.28).lerp(Color(0.72, 0.86, 1.0), day).lerp(Color(1.0, 0.55, 0.3), dusk * 0.8)
+	sky_res.sky_top_color = Color(0.05, 0.08, 0.24).lerp(Color(0.22, 0.5, 0.95), day)
+	sky_res.sky_horizon_color = Color(0.18, 0.2, 0.44).lerp(Color(0.72, 0.86, 1.0), day).lerp(Color(1.0, 0.55, 0.3), dusk * 0.8)
 	sun.light_color = sun.light_color.lerp(Color(1, 0.6, 0.35), dusk * 0.7)
 	sky_res.ground_horizon_color = sky_res.sky_horizon_color
 	sky_res.ground_bottom_color = Color(0.16, 0.22, 0.12)  # Update 130: von unten kommt wenig Licht, Unterseiten dunkler
-	env_res.ambient_light_energy = lerpf(0.25, 0.6, day)
+	env_res.ambient_light_energy = lerpf(1.1, 0.6, day)
 	sky_res.sky_cover_modulate = Color(1, 1, 1, clampf(1.0 - day * 1.6, 0.0, 1.0))
 	if fireflies:
 		fireflies.emitting = day < 0.35 and in_game
 		if local_player and is_instance_valid(local_player):
 			fireflies.global_position = local_player.global_position
-	env_res.fog_light_color = Color(0.06, 0.07, 0.16).lerp(Color(0.8, 0.8, 0.74), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)  # Update 130: warmer leichter Dunst
+	env_res.fog_light_color = Color(0.1, 0.13, 0.28).lerp(Color(0.8, 0.8, 0.74), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)  # Update 130: warmer leichter Dunst
 	welt2.licht(day)  # Update 66: tiefe Zonen heller, Nebel, Finsternis, Vollmond
 	zonen.licht(day)  # Update 127: Stimmung der spaeten Zonen
 	_event_visuals()
@@ -5604,30 +5618,10 @@ func _update_daylight() -> void:
 func _interact_target() -> Array:
 	if local_player == null or not is_instance_valid(local_player):
 		return []
-	var pp := _flat(local_player.global_position)
-	if dorf and dorf.modus != "":
-		return ["dorf", "takt"]
-	if tutor and tutor.will_e():  # Update 108: Lumi wartet auf [E] (Pause / Info-Satz)
-		return ["lumi"]
-	var blick: Array = _blick_target()  # Update 112: was im Fadenkreuz liegt, gewinnt (Adrian: "immer was anderes im Weg")
-	if not blick.is_empty():
-		return blick
-	var tb108: Array = tutor.target(local_player.global_position) if tutor else []  # Update 108: Tipps-Buch am Pult
-	if not tb108.is_empty():
-		return tb108
-	var ht: Array = laster.target(local_player.global_position) if laster else []  # Update 106: Holzlaster fahren
-	if not ht.is_empty():
-		return ht
-	var bf120: Array = berufe.target(local_player.global_position) if berufe else []  # Update 120: Expeditions-Tor, Logbuch
-	if not bf120.is_empty():
-		return bf120
-	ht = hmarkt.trage_target(local_player.global_position) if hmarkt else []  # Update 96: Helfer tragen
-	if not ht.is_empty():
-		return ht
-	var h2: Array = holz2.target(local_player.global_position) if holz2 else []  # Update 92: Schubkarre, Turm, Riesenstamm
-	if not h2.is_empty():
-		return h2
-	h2 = stationen.target(local_player.global_position) if stationen else []  # Update 95: Upgrade-Bretter (nur wenn man hinschaut)
+	if interact and not interact.kette:
+		return interact.suche()  # Orte, Vorrang und Blickrichtung: interact.gd
+	# Rückfall für Module mit eigenem target(), die noch nicht in _blick_module() stehen
+	var h2: Array = stationen.target(local_player.global_position) if stationen else []  # Update 95: Upgrade-Bretter (nur wenn man hinschaut)
 	if not h2.is_empty():
 		return h2
 	h2 = regal.target(local_player.global_position) if regal else []  # Update 104: Rohstoff-Regal
@@ -5683,137 +5677,15 @@ func _interact_target() -> Array:
 	h2 = tbaum.target(local_player.global_position) if tbaum else []  # Update 100: Talent-Baum
 	if not h2.is_empty():
 		return h2
-	var dt: Array = dorf.target(local_player.global_position) if dorf else []  # Update 73
-	if not dt.is_empty():
-		return dt
-	var mt: Array = hmarkt.target(local_player.global_position) if hmarkt else []  # Update 77
-	if not mt.is_empty():
-		return mt
-	mt = schrank.target(local_player.global_position) if schrank else []
-	if not mt.is_empty():
-		return mt
-	mt = sbau.target(local_player.global_position) if sbau else []
-	if not mt.is_empty():
-		return mt
-	mt = kunden.target(local_player.global_position) if kunden else []
-	if not mt.is_empty():
-		return mt
-	mt = welt3.target(local_player.global_position) if welt3 else []
-	if not mt.is_empty():
-		return mt
-	mt = wz2.target(local_player.global_position) if wz2 else []
-	if not mt.is_empty():
-		return mt
-	var bt: Array = begegnung.target(local_player.global_position) if begegnung else []
-	if not bt.is_empty():
-		return bt
-	if sloth and pp.distance_to(_flat(sloth.global_position)) < 4.5:
-		return ["fritz"]
-	var it := _insel_target(pp)  # Update 43
-	if not it.is_empty():
-		return it
-	it = waechter.target(local_player.global_position)  # Update 72
-	if not it.is_empty():
-		return it
-	it = feste.target(local_player.global_position)  # Update 68
-	if not it.is_empty():
-		return it
-	it = minen2.target(local_player.global_position)  # Update 67
-	if not it.is_empty():
-		return it
-	it = _mine_target(pp)  # Update 44
-	if not it.is_empty():
-		return it
-	for k in station_pos:
-		if k != "erfinder" and pp.distance_to(_flat(station_pos[k])) < 7.5:  # Update 95: Erfinder-Werkstatt ist weg, Upgrades hängen an den Stationen
-			return [k]
-	for id in pieces:
-		var pt := int(pieces[id].type)
-		var pd := pp.distance_to(_flat(pieces[id].pos))
-		if (pt == RACK_T and pd < 4.5) or (pt == BIG_RACK_T and pd < 6.5):
-			return ["truhe"]
-		if pt == BEET_T and pd < 3.2:
-			return ["beet", id]
-		if pt == AUSGUCK_T and pd < 3.5 and local_player.global_position.y < 3.0:
-			return ["ausguck", id]
-		if pt == GLOCKE_T and pd < 2.8:
-			return ["glocke", id]
-		if pt == BRIEF_T and pd < 2.2:
-			return ["brief", id]
-	var wt: Array = werkstatt.target(local_player.global_position) if werkstatt else []
-	if not wt.is_empty():
-		return wt
-	var gt: Array = geschichten.target(local_player.global_position) if geschichten else []
-	if not gt.is_empty():
-		return gt
-	var tt: Array = tiere.target(local_player.global_position) if tiere else []
-	if not tt.is_empty():
-		return tt
-	var ft: Array = finale.target(local_player.global_position) if finale else []
-	if not ft.is_empty():
-		return ft
-	for c in cats:
-		if is_instance_valid(c.node) and pp.distance_to(_flat(c.node.global_position)) < 2.2 and local_player.pitch < -0.45 \
-				and Vector2(-sin(local_player.yaw), -cos(local_player.yaw)).dot(Vector2(c.node.global_position.x - pp.x, c.node.global_position.z - pp.z).normalized()) > 0.8:
-			return ["katze", c]  # nur wenn du runter zur Katze schaust, sonst blockiert sie [E]
-	for z in range(2, unlocked_zone + 1):
-		for sp in _truck_spots(z):
-			if pp.distance_to(_flat(sp)) < 7.0:
-				return ["portal"]
-	if pp.distance_to(_flat(KOENIG_POS)) < 8.0:
-		return ["koenig"]
-	if pp.distance_to(_flat(RADIO_POS)) < 2.6:
-		return ["radio"]
-	if pp.distance_to(_flat(drum_p)) < 2.6:
-		return ["bandpause"]
-	if pp.distance_to(_flat(AUF_POS)) < 3.0:
-		return ["auftraege"]
-	if pp.distance_to(_flat(FLAG_POS)) < 2.6:
-		return ["wappen"]
-	for i in TEMPLES.size():
-		if pp.distance_to(_flat(TEMPLES[i])) < 8.0:
-			return ["tempel", i]
-	if unlocked_zone < MAX_ZONE and absf(_dist_c(pp) - ZR[unlocked_zone]) < 6.0:
-		return ["weg"]
-	if pp.distance_to(FAB_POS) < FAB_HALF + 3.0:
-		return ["fabrik"]
-	if not hain_open and absf(pp.x - HAIN_POS.x) < HAIN_HALF + 4.0 and absf(pp.z - HAIN_POS.z) < HAIN_HALF + 4.0:
-		return ["hain"]
-	if pp.distance_to(_flat(GEHEIM_POS)) < 6.5:
-		return ["geheim"]
-	for z in range(2, unlocked_zone + 1):
-		if pp.distance_to(_flat(lichtung_pos(z))) < 5.5:
-			return ["lichtung", z]
-	it = halle.target(pp) if halle else []
-	if not it.is_empty():
-		return it
-	it = leben.target(pp) if leben else []
-	if not it.is_empty():
-		return it
-	it = handwerk.target(pp) if handwerk else []  # Update 113: Kettensäge pflegen (nur wenn nötig)
-	if not it.is_empty():
-		return it
-	it = holz2.ritz_target(local_player.global_position) if holz2 else []  # Update 92: Namen ritzen (ganz zuletzt)
-	if not it.is_empty():
-		return it
-	it = freunde.target(pp) if freunde else []  # Update 63: Geschenke-Baum, Freunde rausziehen/schubsen
-	if it.is_empty() and lumi_near():  # Update 75: sonst ist nichts da -> mit Lumi reden
-		return ["lumi"]
-	return it
+	return []
 
 
 const ZIEL_TAKT := 0.08
 var affen_bild := 0
 var ziel_takt := 0.0
-var ziel_jetzt: Array = []     # was die Anzeige gerade zeigt; [E] nimmt genau das
-var ziel_zeit := -1.0
-var ziel_ort := Vector3.ZERO
 
 func _interact_prompt() -> String:
 	var t := _interact_target()
-	ziel_jetzt = t
-	ziel_zeit = Time.get_ticks_msec() / 1000.0
-	ziel_ort = local_player.global_position if local_player else Vector3.ZERO
 	if t.is_empty():
 		return ""
 	match t[0]:
@@ -5983,11 +5855,9 @@ func _interact_prompt() -> String:
 
 
 func _interact() -> void:
-	var t := _interact_target()
-	if not ziel_jetzt.is_empty() and Time.get_ticks_msec() / 1000.0 - ziel_zeit < 0.2 and ziel_jetzt != t and local_player and local_player.global_position.distance_to(ziel_ort) < 0.4:
-		t = ziel_jetzt  # Update 129: [E] nimmt, was angezeigt wurde, nicht was im selben Moment knapp anders gewinnt
-	if t.is_empty():
+	if interact.gesperrt():  # kein Ziel (Druck wird kurz gemerkt) oder der Grund steht jetzt als Meldung da
 		return
+	var t: Array = interact.ziel  # genau das, was angezeigt wird
 	match t[0]:
 		"teich":
 			if fish_state == "":
@@ -6519,6 +6389,12 @@ func sync_team(data: Array, msg: String) -> void:
 	var zone: int = clampi(int(data[4]), 1, MAX_ZONE)
 	var zone_changed := zone != built_zone
 	unlocked_zone = zone
+	if zone > int(cfg.look_zone):
+		for l in guistil.LOOKS.LOOKS:
+			if l.ab > int(cfg.look_zone) and l.ab <= zone:
+				toast_queue.append(tr("Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik.") % tr(l.name))
+		cfg.look_zone = zone
+		_save_settings()
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
 		for i in t_pos.size():
 			if (t_zone[i] == 0 or t_zone[i] > MAX_ZONE) and t_state[i] == 0:
@@ -9825,7 +9701,8 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0, "rune_ord": []}
+var cfg := {"look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0, "rune_ord": []}
+const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
 var pixel_rect: ColorRect
@@ -9839,6 +9716,12 @@ func _load_settings() -> void:
 			var v = cf.get_value("einstellungen", k, cfg[k])
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
 				cfg[k] = v
+	elif OS.get_locale_language() != "de":  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
+		cfg.sprache = 1
+	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
+		cfg.sprache = 1
+	SPRACHE.setzen(int(cfg.sprache))
+	guistil.setze_look(int(cfg.look))
 	_apply_settings()
 	_apply_bindings()
 
@@ -10086,6 +9969,17 @@ func _fill_settings() -> void:
 	g.name = "Grafik"
 	g.add_theme_constant_override("separation", 10)
 	tabs.add_child(g)
+	_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
+		_set_cfg("sprache", i)
+		SPRACHE.setzen(i))
+	var weit: int = maxi(int(cfg.look_zone), unlocked_zone if in_game else 1)  # im Hauptmenü zählt die weiteste je erreichte Zone
+	_settings_option(g, "Fenster-Look", guistil.look_namen(weit), int(cfg.look), func(i: int):
+		cfg.look_zone = weit
+		if weit >= int(guistil.LOOKS.LOOKS[i].ab):
+			_set_cfg("look", i)
+			guistil.setze_look(i)
+		else:
+			open_overlay("einstellungen"))  # gesperrt: Auswahl springt zurück
 	_settings_option(g, "Grafik-Qualitaet", QUALITY_NAMES, int(cfg.quality), func(i: int): _set_cfg("quality", i))
 	_settings_option(g, "Pixel-Look", PIXEL_NAMES, int(cfg.pixel), func(i: int): _set_cfg("pixel", i))
 	_settings_slider(g, "Sichtweite (Bäume)", "view", 60, 300, 10, " m")
@@ -10098,7 +9992,7 @@ func _fill_settings() -> void:
 	_settings_check(g, "Vollbild", "full")
 	_lbl(g, 14, Color(0.8, 0.85, 0.75)).text = "Tipp: Ruckelt es, stell Qualität auf Mittel und die Sichtweite auf 100 m."
 	var a := VBoxContainer.new()
-	a.name = "Ton"
+	a.name = "Klang"
 	a.add_theme_constant_override("separation", 10)
 	tabs.add_child(a)
 	_settings_slider(a, "Gesamt-Lautstaerke", "vol", 0, 100, 1, " %")
@@ -10541,6 +10435,7 @@ func _selftest() -> void:
 			fails.append_array(affen.selbsttest())
 			fails.append_array(kurs.selbsttest())
 		if handwerk:  # Update 113: Köhlerei, Riesenbäume, Kettensäge, Axt zurückrufen, Zunft, Zwei-Mann-Säge
+			interact.selftest(fails)
 			await handwerk.selftest(fails)
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
 		if tutor:  # Update 108: Tutorial ohne Textwand
@@ -10614,6 +10509,12 @@ func _selftest() -> void:
 		if not f109.is_empty():
 			fails.append("u109 " + str(f109))
 		fails.append_array(ausbau.selbsttest())
+		var gl: String = guistil.selbsttest()
+		if gl != "":
+			fails.append(gl)
+		var sp: String = SPRACHE.new().selbsttest()
+		if sp != "":
+			fails.append("sprache " + sp)
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
@@ -11447,6 +11348,70 @@ func _selftest112(fails: Array) -> void:
 		fails.append("u112 %s" % str(f))
 
 
+## Figuren-Baukasten: Prüfreihe der Figuren (wie art/figuren_lineup.py, aber mit den Kacheln und dem Mix aus dem Spiel).
+## [glb, Teile, Skala, Zusatzteile {Name: [Ort, Drehung]}]. Der Spieler steht als Kopie da (eigene Kamera, Spiel-Kacheln).
+const FIG_REIHE := [
+	["holzfaeller", ["LegL", "LegR", "Torso", "ArmL", "ArmR", "Head"], 1.0, {}],
+	["tutorial", ["LehrBeinL", "LehrBeinR", "LehrRumpf", "LehrArmL", "LehrArmR", "LehrKopf"], 1.0, {}],
+	["kunden", ["Kunde0"], 1.0, {}], ["kunden", ["Kunde1"], 1.0, {}], ["kunden", ["Kunde2"], 1.0, {}],
+	["kunden", ["Kunde3"], 1.0, {}], ["kunden", ["Kunde4"], 1.0, {}], ["kunden", ["Kunde5"], 1.0, {}],
+	["dorf", ["Baeckerin"], 1.0, {}], ["dorf", ["Lampenopa"], 1.0, {}],
+	["campleben", ["SkMara", "SkMaraArm"], 1.0, {}], ["campleben", ["SkBruno", "SkBrunoArm"], 1.0, {}],
+	["campleben", ["SkLotte", "SkLotteArm"], 1.0, {}],
+	["dorf", ["Waschbaer", "WArm"], 1.0, {"Kontrabass": [Vector3(0.3, 0, -0.44), Vector3(0.1, 0, 0.32)]}],
+	["fee", ["Fee", "FeeFluegelL", "FeeFluegelR"], 1.0, {}],
+	["papagei", ["Papagei", "PWingL", "PWingR"], 0.6, {}],
+	["helfer", ["Helfer0", "Arm0", "Gesicht0_froh"], 1.0, {}], ["helfer", ["Helfer2", "Arm2", "Gesicht2_froh"], 1.0, {}],
+	["faultier", ["FineKoerper", "FineKopf", "FineArmL", "FineArmR"], 1.0, {}], ["natur", ["Zone3", "Zone3Arm"], 1.0, {}],
+	["affe", ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"], 1.0, {}],
+]
+var fig_reihe: Node3D
+
+
+func _figuren_reihe(abst: float, pitch: float, fokus := -1.0) -> void:
+	day_time = 0.42
+	var start := Vector3(-11.0, 150.0, 300.0)  # hoch über dem Camp: freie Bühne, nichts verdeckt die Reihe
+	if fig_reihe == null:
+		fig_reihe = Node3D.new()
+		add_child(fig_reihe)
+		var boden := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(40, 0.2, 14)
+		boden.mesh = bm
+		boden.material_override = _mat(Color(0.55, 0.62, 0.4))
+		boden.position = start + Vector3(10, -0.1, 0)
+		fig_reihe.add_child(boden)
+		for i in FIG_REIHE.size():
+			var e: Array = FIG_REIHE[i]
+			var g := "res://models/%s.glb" % e[0]
+			var n := Node3D.new()
+			fig_reihe.add_child(n)
+			n.position = start + Vector3(i * 1.3, 0, 0)
+			n.rotation.y = PI  # Gesicht (-Z) zur Kamera (+Z)
+			n.scale = Vector3.ONE * float(e[2])
+			for pn in e[1]:
+				var mi := MeshInstance3D.new()
+				mi.mesh = glb_mesh(g, pn)
+				mi.position = glb_pos(g, pn)
+				n.add_child(mi)
+			for pn in e[3]:
+				var mi := MeshInstance3D.new()
+				mi.mesh = glb_mesh(g, pn)
+				mi.position = e[3][pn][0]
+				mi.rotation = e[3][pn][1]
+				n.add_child(mi)
+	var mitte := start + Vector3((FIG_REIHE.size() - 1) * 1.3 * 0.5 if fokus < 0.0 else fokus * 1.3, 0, 0)
+	var cam := fig_reihe.get_node_or_null("Kamera") as Camera3D
+	if cam == null:  # eigene Kamera: der Spieler bleibt unten im Camp
+		cam = Camera3D.new()
+		cam.name = "Kamera"
+		cam.fov = 50.0
+		fig_reihe.add_child(cam)
+	cam.position = mitte + Vector3(0, 1.3 + abst * 0.12, abst)
+	cam.rotation = Vector3(pitch, 0, 0)
+	cam.make_current()
+
+
 func _pose(p: Vector3, z: Vector3, pitch: float) -> void:
 	local_player.position = p
 	var d := z - p
@@ -11553,7 +11518,7 @@ func _shot() -> void:
 		local_player.yaw = 0.0
 	if "--buehne" in args and local_player and dorf:  # Kontrollbild: Band-Halbkreis, Ronny macht Pause (lehnt sich zurueck)
 		unlocked_zone = maxi(unlocked_zone, dorf.FINE_ZONE)
-		prog["band_aus"] = ["ronny"]
+		prog["band_aus"] = [] if "--alle_spielen" in args else ["ronny"]  # Figuren-Baukasten: Ronny auch beim Spielen prüfen
 		var bx: Transform3D = dorf.anker_xf()
 		shot_posen.append(["buehne", func(): _pose(bx * Vector3(-1.5, 2.2, 0), bx * Vector3(5.7, 1.0, 0), -0.12)])
 		shot_posen.append(["buehne_seite", func(): _pose(bx * Vector3(1.0, 3.0, 6.5), bx * Vector3(5.5, 0.8, -1.0), -0.3)])
@@ -11784,6 +11749,10 @@ func _shot() -> void:
 		await affen.check()
 	if "--u114" in args and local_player and campleben:  # Update 114: Kontrollbilder Camp-Leben
 		campleben.posen(shot_posen)
+	if "--figuren" in args and local_player:  # Figuren-Baukasten: alle Baukasten-Figuren nebeneinander, Spielgröße und Spiel-Kacheln
+		shot_posen.append(["figuren", func(): _figuren_reihe(13.0, -0.12)])
+		shot_posen.append(["figuren_nah", func(): _figuren_reihe(4.5, -0.15, 1.5)])
+		shot_posen.append(["figuren_ronny", func(): _figuren_reihe(4.0, -0.15, 13.5)])
 	if "--u114check" in args and campleben:
 		await get_tree().create_timer(12.0).timeout
 		for z in campleben.pruef():
@@ -12114,6 +12083,18 @@ func _shot() -> void:
 			haende.frei_t = -1.0
 			haende.anim = ""
 			carry[_my_id()] = 6])
+	if "--looks" in args and local_player:  # Kontrollbilder Fenster-Looks
+		for i in guistil.LOOKS.LOOKS.size():
+			shot_posen.append(["look%d_ein" % i, func():
+				cfg.look = i
+				guistil.setze_look(i)
+				open_overlay("einstellungen")])
+			shot_posen.append(["look%d_fab" % i, func(): open_overlay("fabrik")])
+	for ar in args:  # Überarbeitung Camp: Kontrollbilder je Viertel (campschau.gd)
+		if ar.begins_with("--campschau=") and local_player:
+			preload("res://campschau.gd").posen(self, ar.get_slice("=", 1))
+	if "--campzahl" in args:
+		shot_posen.append(["campzahl", func(): preload("res://campschau.gd").zahl(self)])
 	if "--lagerbild" in args and local_player and schilder:  # Update 132: Kontrollbilder neues Camp
 		schilder.posen(shot_posen)
 	if "--u111check" in args and schmiede2:
@@ -12121,6 +12102,14 @@ func _shot() -> void:
 		for z in schmiede2.pruef():
 			print("U111CHECK ", z)
 		print("U111CHECK fertig schmiede ", station_pos.schmiede)
+	if "--hochbild" in args and local_player:  # Kontrollbilder Zielen (interact.gd)
+		preload("res://interact.gd").posen(self)
+	if "--zielbild" in args and local_player:
+		preload("res://interact.gd").posen_ziel(self)
+	if "--zielsonde" in args:  # Zielen und [E]: gewinnt, was man anschaut? (campcheck.gd)
+		await get_tree().create_timer(17.0).timeout
+		await preload("res://campcheck.gd").ziele(self)
+		get_tree().quit()
 	if "--u109check" in args:  # Update 109: alle Camp-Dinge paarweise (campcheck.gd)
 		if "--ausbauvoll" in args:
 			ausbau.voll()
@@ -14303,7 +14292,7 @@ func _parrot_visuals(delta: float) -> void:
 		if not parrots.has(peer):
 			var n := Node3D.new()
 			add_child(n)
-			n.scale = Vector3.ONE * 1.05
+			n.scale = Vector3.ONE * 0.6  # Figuren-Baukasten: Schulter-Papagei ca. 0.35 m Körper statt 0.8 m, sitzt auf der Schulter (1.24)
 			var body := MeshInstance3D.new()
 			body.mesh = glb_mesh("res://models/papagei.glb", "Papagei")  # art/papagei.py
 			n.add_child(body)
@@ -14327,7 +14316,7 @@ func _parrot_visuals(delta: float) -> void:
 		var pa: Dictionary = parrots[peer]
 		var n: Node3D = pa.node
 		var yaw: float = pl.yaw
-		var shoulder: Vector3 = pl.global_position + Vector3(0, 1.42, 0) + Vector3(cos(yaw), 0, -sin(yaw)) * 0.32 + Vector3(sin(yaw), 0, cos(yaw)) * 0.06
+		var shoulder: Vector3 = pl.global_position + Vector3(0, 1.24, 0) + Vector3(cos(yaw), 0, -sin(yaw)) * 0.32 + Vector3(sin(yaw), 0, cos(yaw)) * 0.06
 		var target := shoulder
 		var flying := false
 		if pa.fly_to != Vector3.INF:
@@ -16202,7 +16191,7 @@ func _tut_build() -> void:
 	# die Fee in der Welt
 	tut_fee = Node3D.new()
 	add_child(tut_fee)
-	tut_fee.scale = Vector3.ONE * 2.2
+	# Figuren-Baukasten: Lumi ist echt klein (0.6 m, art/fee.py), Skala 1 wie alle Figuren
 	var body := MeshInstance3D.new()
 	body.mesh = glb_mesh("res://models/fee.glb", "Fee")  # art/fee.py
 	tut_fee.add_child(body)
@@ -16210,7 +16199,7 @@ func _tut_build() -> void:
 	for nmw in ["FeeFluegelL", "FeeFluegelR"]:
 		var w := MeshInstance3D.new()
 		w.mesh = glb_mesh("res://models/fee.glb", nmw)
-		w.position = Vector3(0, 0.26, 0.08)
+		w.position = glb_pos("res://models/fee.glb", nmw)
 		var wm := StandardMaterial3D.new()
 		wm.albedo_color = Color(0.5, 1.0, 0.9, 0.7)
 		wm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -16271,7 +16260,7 @@ func _tut_build() -> void:
 func _tut_bbcode(t: String) -> String:
 	var re := RegEx.new()
 	re.compile("\\[([^\\]]+)\\]")
-	return re.sub(t, "[bgcolor=#f2b821][b] $1 [/b][/bgcolor]", true)
+	return re.sub(tr(t), "[bgcolor=#f2b821][b] $1 [/b][/bgcolor]", true)
 
 
 func _tut_hide() -> void:
@@ -18442,6 +18431,7 @@ func _compass_x(ang: float, yaw: float, w: float) -> float:
 
 
 func _compass_text(x: float, y: float, t: String, col: Color, sz: int) -> void:
+	t = tr(t)
 	var tw := font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 	compass.draw_string_outline(font_bold, Vector2(x - tw * 0.5, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 4, Color(0, 0, 0, 0.8))
 	compass.draw_string(font_bold, Vector2(x - tw * 0.5, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
@@ -18490,7 +18480,7 @@ func _draw_compass() -> void:
 	if waechter and me.x < CAVE_X - 200.0 and me.x > waechter.EXP_POS.x + 500.0:
 		var wid: int = waechter._waechter_id()
 		if wid >= 0:
-			marks.append([specials[wid].pos, "Waechter", Color(0.4, 1.0, 0.8)])  # Update 72
+			marks.append([specials[wid].pos, "Wächter", Color(0.4, 1.0, 0.8)])  # Update 72
 	for p in players_node.get_children():
 		if p != local_player:
 			marks.append([p.global_position, p.player_name, Color(0.5, 0.8, 1)])
@@ -22051,21 +22041,6 @@ func _clear_floss() -> void:
 		set_tree_states.rpc(ids, 2)
 
 
-func _insel_target(pp: Vector3) -> Array:
-	if pp.distance_to(_flat(FLOSS_POS)) < 4.5:
-		return ["floss", 0]
-	if pp.z > -340.0:
-		return []
-	if pp.distance_to(_flat(DOCK_END)) < 3.5:
-		return ["floss", 1]
-	var y := local_player.global_position.y
-	if pp.distance_to(_flat(TURM_POS)) < 3.8 and y < 4.0:
-		return ["turm"]
-	if pp.distance_to(_flat(seil_top())) < 4.5 and y > BERG_TOP - 3.0:
-		return ["seilbahn"]
-	return []
-
-
 func _insel_use(t: Array) -> void:
 	match t[0]:
 		"floss":
@@ -22661,19 +22636,6 @@ func _bat_swarm() -> void:
 			bats.erase(b)
 			b.node.queue_free())
 	notify_local("Iiieeek!  Nur Fledermäuse...")
-
-
-func _mine_target(pp: Vector3) -> Array:
-	if pp.distance_to(_flat(mine_door())) < 4.0:
-		return ["mine"]
-	var k := cave_of(local_player.global_position)
-	if k < 0:
-		return []
-	if pp.distance_to(_flat(korb_pos(k))) < 3.5:
-		return ["mine"]
-	if k == 1 and pp.distance_to(_flat(amboss_pos())) < 3.2:
-		return ["zwerge"]
-	return []
 
 
 func mine_go(k: int) -> void:
@@ -23531,79 +23493,8 @@ func _perf_schluessel(m: StandardMaterial3D) -> String:
 	return "|".join(t)
 
 
-## Update 112: Fadenkreuz zuerst. Der Strahl aus der Kamera trifft ein Ding; das Modul, dem das Ding gehört
-## (es hält den Knoten oder einen Elternknoten in einer Variable), darf als Erstes sein Ziel nennen.
-var blick_cache := {}  # Collider-ID -> Modul (oder null)
-
+## Update 112: Module mit target()/prompt()/use(), interact.gd fragt sie der Reihe nach
 func _blick_module() -> Array:
 	return [beute, tutor, laster, berufe, hmarkt, holz2, stationen, regal, holzhof, affen, koehlerei, campleben, schmiede2,
 		welt6, industrie, totems, spiel, haus, forst, funktionen, draussen, bauwerk, meinbaum, werkbank2, tbaum, dorf,
 		schrank, sbau, kunden, welt3, wz2, begegnung, waechter, feste, minen2, werkstatt, geschichten, tiere, finale]
-
-
-func _blick_target() -> Array:
-	if local_player.cam == null or local_player.get("mob"):
-		return []
-	var hit: Dictionary = local_player._aim(5.0)
-	if hit.is_empty() or not is_instance_valid(hit.collider) or hit.collider.has_meta("tree_index"):
-		return []
-	var c: Node = hit.collider
-	var id := c.get_instance_id()
-	if not blick_cache.has(id):
-		blick_cache[id] = _blick_besitzer(c)
-	var m = blick_cache[id]
-	if m == null or not is_instance_valid(m) or not m.has_method("target"):
-		return []
-	var t: Array = m.target(local_player.global_position)
-	if t.is_empty() and m == haus and forst:
-		t = forst.target(local_player.global_position)
-	return t
-
-
-func _blick_besitzer(c: Node) -> Object:
-	# Das Modul mit dem engsten Knoten gewinnt (ein Modul, das nur einen großen Eltern-Knoten hält, zählt weniger)
-	var best: Object = null
-	var best_d := 6
-	for m in _blick_module():
-		if m == null:
-			continue
-		for pr in m.get_property_list():
-			if not (pr.usage & PROPERTY_USAGE_SCRIPT_VARIABLE):
-				continue
-			var d := _blick_abstand(m.get(pr.name), c)
-			if d < best_d:
-				best_d = d
-				best = m
-	return best
-
-
-func _blick_node(v) -> bool:
-	return typeof(v) == TYPE_OBJECT and is_instance_valid(v) and v is Node
-
-
-## Wie viele Eltern-Schritte von c bis zum gehaltenen Knoten (0 = c selbst), 99 = hält ihn nicht
-func _blick_abstand(v, c: Node) -> int:
-	var kand: Array = []
-	if _blick_node(v):
-		kand.append(v)
-	elif v is Array:
-		for e in (v as Array).slice(0, 64):
-			if _blick_node(e):
-				kand.append(e)
-			elif e is Dictionary:
-				for w in (e as Dictionary).values():
-					if _blick_node(w):
-						kand.append(w)
-	var best := 99
-	for n in kand:
-		if n == self or not is_instance_valid(n):
-			continue
-		var x: Node = c
-		var d := 0
-		while x != null and x != self and d < best:
-			if x == n:
-				best = d
-				break
-			x = x.get_parent()
-			d += 1
-	return best

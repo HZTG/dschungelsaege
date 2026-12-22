@@ -292,3 +292,72 @@ static func _name(main: Node, t: Dictionary) -> String:
 
 static func _p(v: Vector3) -> String:
 	return "(%.1f, %.1f, %.1f)" % [v.x, v.y, v.z]
+
+
+## Ziel-Sonde (--zielsonde): stellt den Spieler an viele Punkte im Camp, dreht ihn und fragt, was [E] nehmen würde.
+## Zählt, wie oft das Ding im Fadenkreuz gewinnt und ob Ziele unabhängig von der Blickrichtung gewinnen.
+static func ziele(main: Node) -> Dictionary:
+	var lp = main.local_player
+	var mitte := Vector3.ZERO
+	for k in main.station_pos:
+		mitte += main._flat(main.station_pos[k])
+	mitte /= maxf(main.station_pos.size(), 1)
+	var r := 0.0
+	for k in main.station_pos:
+		r = maxf(r, main._flat(main.station_pos[k]).distance_to(mitte))
+	r = minf(r + 6.0, 50.0)
+	var s := {"posen": 0, "strahl_trifft": 0, "davon_baum": 0, "mit_ziel": 0, "im_fadenkreuz": 0, "fadenkreuz_gewinnt": 0, "ohne_text": 0, "orte": 0, "blind": 0}
+	var gewinner := {}
+	var blinde := {}
+	var stumm := {}
+	var kosten := 0
+	var x := -r
+	while x <= r:
+		var z := -r
+		while z <= r:
+			var hier := {}
+			s.orte += 1
+			for a in 6:
+				lp.global_position = mitte + Vector3(x, 1.0, z)
+				lp.velocity = Vector3.ZERO
+				lp.yaw = a * TAU / 6.0
+				lp.pitch = -0.25
+				for i in 3:
+					await main.get_tree().process_frame
+				s.posen += 1
+				var hit: Dictionary = lp._aim(5.0)
+				if not hit.is_empty():
+					s.strahl_trifft += 1
+					if is_instance_valid(hit.collider) and hit.collider.has_meta("tree_index"):
+						s.davon_baum += 1
+				var t0 := Time.get_ticks_usec()
+				var t: Array = main._interact_target()
+				kosten += Time.get_ticks_usec() - t0
+				main.interact.zaehlen = true
+				main.interact.suche()
+				main.interact.zaehlen = false
+				if main.interact.kreuz_da:
+					s.im_fadenkreuz += 1
+				if t.is_empty():
+					continue
+				s.mit_ziel += 1
+				if main.interact.im_kreuz:
+					s.fadenkreuz_gewinnt += 1
+				var key := str(t.filter(func(v): return not v is Object))
+				gewinner[str(t[0])] = int(gewinner.get(str(t[0]), 0)) + 1
+				hier[key] = int(hier.get(key, 0)) + 1
+				if main.interact.hinweis() == "":
+					s.ohne_text += 1
+					stumm[key] = int(stumm.get(key, 0)) + 1
+			for k in hier:
+				if hier[k] >= 5:  # in (fast) jeder Richtung dasselbe Ziel = Blickrichtung egal
+					s.blind += 1
+					blinde[k] = int(blinde.get(k, 0)) + 1
+			z += 4.0
+		x += 4.0
+	s["us_je_suche"] = kosten / maxi(s.posen, 1)
+	print("ZIELSONDE ", s)
+	print("ZIELSONDE gewinner ", gewinner)
+	print("ZIELSONDE blind ", blinde)
+	print("ZIELSONDE ohne Text ", stumm)
+	return s

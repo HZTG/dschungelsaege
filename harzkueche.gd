@@ -269,7 +269,7 @@ func use(_t: Array) -> void:
 
 
 func fuellen() -> void:
-	kopf("HARZ-KÜCHE")
+	kopf("HARZ-KÜCHE", "item_harz")
 	var harz := int(main.my_inv.get("harz", 0)) + int(main.prog.get("regal", {}).get("harz", 0))
 	absatz("Harz tropft beim Fällen aus den Bäumen. Rosa nimmt es aus deinem Rucksack oder aus dem Rohstoff-Regal.  Harz da: [b]%d[/b]" % harz)
 	var ra: GridContainer = main.guistil.raster(main.overlay_body)

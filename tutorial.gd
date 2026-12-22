@@ -919,9 +919,7 @@ func _schaut(reich: float) -> bool:
 	var z: Vector3 = pult.global_position + Vector3(0, 1.15, 0)
 	if main._flat(lp.global_position).distance_to(main._flat(z)) > reich:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	return fw.dot((z - co).normalized()) > 0.8
+	return main.interact.blick(z, self) > 0.8
 
 
 func target(_pos: Vector3) -> Array:
