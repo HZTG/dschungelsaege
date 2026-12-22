@@ -5,6 +5,7 @@ config_version=5
 config/name="Dschungelsaege"
 run/main_scene="res://boot.tscn"
 run/max_fps=120
+config/quit_on_go_back=false
 config/icon="res://icon.png"
 config/features=PackedStringArray("4.4")
 
@@ -16,6 +17,7 @@ general/text_to_speech=true
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/vsync/vsync_mode=0
+window/handheld/orientation=4
 
 [physics]
 common/physics_ticks_per_second=120

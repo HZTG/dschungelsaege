@@ -1,5 +1,5 @@
 extends Node
-## Update 71: Handy-Version. Kurze Runden (5 Minuten, Baum-Ziel passt sich an), Serien-Bonus,
+## Update 71: Kurze Runden fürs Handy, freiwillig (5 Minuten, Baum-Ziel passt sich an), Serien-Bonus,
 ## Runden-Anzeige oben. Nur wer am Handy spielt meldet sich an, der PC merkt davon nichts.
 
 var main: Node
@@ -35,7 +35,7 @@ func _process(_delta: float) -> void:
 		return
 	if multiplayer.multiplayer_peer and multiplayer.is_server():
 		_host_tick()
-	if main.mobile and main.in_game:
+	if main.mobile and main.in_game and main.cfg.runden:  # Update 151: nur noch, wer mag (Einstellungen)
 		if not angemeldet and main.multiplayer.multiplayer_peer:
 			angemeldet = true
 			req_start.rpc_id(1)
@@ -155,7 +155,7 @@ func stand(d: Dictionary) -> void:
 
 
 func _hud_bauen() -> void:
-	if main.mob_ui == null:
+	if main.touch == null:
 		return
 	hud = PanelContainer.new()
 	var sb := StyleBoxFlat.new()
@@ -193,7 +193,7 @@ func _hud_bauen() -> void:
 	hud_bar.add_theme_stylebox_override("fill", fill)
 	hud_bar.add_theme_stylebox_override("background", bg)
 	v.add_child(hud_bar)
-	main.mob_ui.add_child(hud)
+	main.touch.add_child(hud)
 
 
 func _hud_tick() -> void:

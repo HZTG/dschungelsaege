@@ -1,1 +1,1 @@
-[{"name":"halle","bild":true,"minuten":25,"args":"--host --port=7002 --shot --lowq --campschau=spass2 --wait=1 --posen=bandit_vorn,huetchen_ruhe,huetchen_zeigt,karte_ruhe,karte_spiel"},{"name":"axt","bild":true,"minuten":25,"args":"--host --port=7003 --shot --lowq --neu118 --wait=1 --posen=axtstaender"},{"name":"nah","bild":true,"minuten":25,"args":"--host --port=7004 --shot --lowq --campschau=handwerk --wait=1 --posen=h_axtstaender"}]
+[{"name":"bild","bild":true,"minuten":20,"args":"--host --port=7000 --mobile --shot --handybild --lowq --wait=1"}]
