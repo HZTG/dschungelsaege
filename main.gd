@@ -663,6 +663,11 @@ var join_token := 0
 func _ready() -> void:
 	print("Dschungelsäge Version ", VERSION)
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
+	SPRACHE.finger = mobile
+	if mobile:
+		Engine.physics_ticks_per_second = 60
+		if not OS.has_feature("mobile"):
+			Input.emulate_touch_from_mouse = true  # Handy-Ansicht am PC ausprobieren
 	_setup_input()
 	get_tree().node_added.connect(_on_node_added)
 	for k in BUILDINGS:
@@ -717,6 +722,15 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Zurück-Geste am Handy = Esc
+		for an in [true, false]:
+			var t := InputEventKey.new()
+			t.physical_keycode = KEY_ESCAPE
+			t.keycode = KEY_ESCAPE
+			t.pressed = an
+			Input.parse_input_event(t)
+	if what == NOTIFICATION_APPLICATION_PAUSED and in_game and multiplayer.is_server():
+		save_game()  # Handy: App weggewischt oder Anruf, danach kommt vielleicht nichts mehr
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		if in_game and multiplayer.is_server():
 			save_game()
@@ -778,6 +792,9 @@ func _setup_input() -> void:
 			mb.button_index = pair[1]
 			InputMap.action_add_event(pair[0], mb)
 	_add_pad_events()
+	if mobile:
+		for a in ["chop", "shoot", "ping"]:
+			InputMap.action_erase_events(a)  # Tippen macht eine Maus nach: sonst hackt jeder Wisch (touch.gd hat eigene Knöpfe)
 
 
 func _add_keys(action: String, keys: Array) -> void:
@@ -2380,11 +2397,9 @@ func _build_trees() -> void:
 	leaf_shader = ShaderMaterial.new()
 	leaf_shader.shader = load("res://shaders/laub.gdshader")
 	leaf_shader.set_shader_parameter("laube", _ebenen("res://textures/laube.png"))
-	leaf_shader.set_shader_parameter("mob_fade", mobile)
 	bark_shader = ShaderMaterial.new()  # Rinde je Holzart, Jahresringe, Kerben (shaders/rinde.gdshader)
 	bark_shader.shader = load("res://shaders/rinde.gdshader")
 	bark_shader.set_shader_parameter("rinden", _ebenen("res://textures/rinden.png"))
-	bark_shader.set_shader_parameter("mob_fade", mobile)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7777
 	var gaps := FastNoiseLite.new()
@@ -4536,7 +4551,7 @@ func _build_ui() -> void:
 	crosshair.text = "+"
 	crosshair.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	if mobile:
-		_build_mobile_ui.call_deferred()
+		_touch_bauen.call_deferred()
 
 	# Fenster fuer Inventar und Gebaeude
 	overlay_layer = Control.new()  # v17: eigene Ebene mit Abdunklung, damit das HUD dahinter nicht ablenkt
@@ -4630,7 +4645,7 @@ func _build_ui() -> void:
 	overlay_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	overlay_scroll.add_child(overlay_body)
 	var foot := _lbl(ov, 16, Color(0.85, 0.85, 0.78))
-	foot.text = "Schließen:  Esc  oder  E"
+	foot.text = "Schließen:  Zurück" if mobile else "Schließen:  Esc  oder  E"
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	overlay.visible = false
 
@@ -4737,8 +4752,7 @@ func _toasts_tick() -> void:
 	if toast_box == null:
 		return
 	toast_box.visible = in_game
-	if not mobile:
-		toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y  # offenes Fenster: über den Fensterrand
+	toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y  # offenes Fenster: über den Fensterrand
 	var now := Time.get_ticks_msec()
 	var lebt := 0
 	for c in toast_box.get_children():
@@ -4781,7 +4795,7 @@ func open_overlay(kind: String) -> void:
 	if guistil:  # Update 107: Holz-Stil fürs alte Fenster-Blatt
 		guistil.fenster(kind)
 	if karte:  # Update 88: grosse Weltkarte statt Seitenblatt
-		var gross: bool = kind == "weltkarte" and not mobile
+		var gross: bool = kind == "weltkarte"
 		karte.zeigen(gross)
 		if gross:
 			overlay.visible = false
@@ -5266,8 +5280,6 @@ func _process(delta: float) -> void:
 	_posten_tick(delta)
 	_squirrels_tick(delta)
 	_erf_tick(delta)
-	if mobile:
-		_mob_tick()
 	if compass and in_game:
 		compass.queue_redraw()
 	_heat_tick(delta)
@@ -5377,7 +5389,7 @@ func _update_hud() -> void:
 			info = _clock()
 	info_label.text = info
 	win_label.visible = won
-	aim_label.text = (aim_text.replace("[E]", "[Benutzen]") if mobile else aim_text) if not build_mode else ""
+	aim_label.text = aim_text if not build_mode else ""
 	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
 	_toasts_tick()
 	var fgr := 19 if build_mode else 26
@@ -5635,10 +5647,7 @@ func _update_goal() -> void:
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
 		if mobile:  # Update 71: Handy-Tipps
-			tips = ["Tipp: Oben läuft deine Runde: Schaffst du das Baum-Ziel in 5 Minuten, gibt es Geld. Jede Runde in Folge gibt mehr!",
-				"Tipp: Einfach zum Baum laufen, das Hacken geht von allein. Mit [Benutzen] redest du mit Leuten und öffnest Sachen.",
-				"Tipp: Am Handy arbeiten deine Helfer auch weiter, wenn das Spiel zu ist (halbe Rate).",
-				"Tipp: 5 Runden in Folge geschafft? Dann gibt es ein Juwel obendrauf!"] + tips.filter(func(x): return not ("[" in x or "F1" in x or "Maus" in x or "Esc" in x))
+			tips = touch.TIPPS + tips.filter(func(x): return not ("F1" in x or "F3" in x or "Maus" in x or "Esc" in x or "Taste" in x or "Klick" in x or "klick" in x))
 		# Update 84 (Adrian: unuebersichtlich): wechselnde Tipps nur kurz einmal pro Minute statt dauernd
 		tip = tips[int(Time.get_ticks_msec() / 60000) % tips.size()] if int(Time.get_ticks_msec() / 1000) % 60 < 8 else ""
 	goal_tip.text = tip
@@ -7293,7 +7302,7 @@ func buy_fx(kind: String) -> void:
 ## Update 39: kurze Ego-Szene mit Haenden (craft3d.gd) beim Schmieden, Waffen-Kauf, Runen und Schaerfen
 @rpc("authority", "call_local", "reliable")
 func craft_anim(model: String, text: String, style: String) -> void:
-	if DisplayServer.get_name() == "headless" or mobile or not cfg.get("hand_anim", true):
+	if DisplayServer.get_name() == "headless" or von_oben() or not cfg.get("hand_anim", true):
 		return
 	var c = load("res://craft3d.gd").new()
 	c.setup(self, model, text, style)
@@ -7839,8 +7848,6 @@ var update_laeuft := false
 ## im Menue wird wie bisher sofort geladen; im Spiel wird alle 5 Minuten nachgeschaut und im Esc-Menue
 ## steht dann "Jetzt updaten". Der Knopf speichert, laedt und startet das Spiel neu.
 func _check_update(sofort := true) -> void:
-	if mobile:
-		return  # Handy-APK hat eigene Texturen, das PC-Update passt nicht
 	var http := HTTPRequest.new()
 	add_child(http)
 	http.timeout = 8.0
@@ -7888,7 +7895,7 @@ func _do_update() -> void:
 	var dl := HTTPRequest.new()
 	add_child(dl)
 	dl.download_file = "user://update.tmp"
-	dl.timeout = 120.0
+	dl.timeout = 900.0 if mobile else 120.0
 	if dl.request(update_url) != OK:
 		dl.queue_free()
 		update_laeuft = false
@@ -7900,6 +7907,12 @@ func _do_update() -> void:
 		update_laeuft = false
 		return
 	Engine.set_meta("menu_msg", "Update %d ist drin!" % latest)
+	if OS.has_feature("mobile"):  # die Datei ist gerade in Benutzung: boot.gd setzt sie beim nächsten Start ein
+		_store_text("user://update_pending.txt", str(latest))
+		_upd_status("Update %d ist geladen. Das Spiel geht jetzt zu, öffne es einfach noch einmal." % latest)
+		await get_tree().create_timer(4.0).timeout
+		get_tree().quit()
+		return
 	var dir := ProjectSettings.globalize_path("user://")
 	DirAccess.remove_absolute(dir + "update.pck")
 	if DirAccess.rename_absolute(dir + "update.tmp", dir + "update.pck") == OK:
@@ -8571,7 +8584,7 @@ func _avail_pieces() -> Array:
 
 
 func _build_input(event: InputEvent) -> bool:
-	if not build_mode or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if not build_mode or not steuert() or (mobile and event is InputEventMouse and event.device != touch.GERAET):  # am Handy bauen nur die Knöpfe, nicht jedes Tippen
 		return false
 	if event is InputEventMouseButton and event.pressed:
 		var avail := _avail_pieces()
@@ -8695,6 +8708,7 @@ var fab_active := false
 var fab_view := {}                   # was die Clients sehen
 var fab_root: Node3D
 var fab_fence: Node3D
+var fab_dach: Node3D
 var fab_kraft: Node3D  # Wasserrad oder Dampfmaschine
 var fab_machines := []               # Knoten je Maschine
 var fab_belts := []                  # [Startpunkt, Endpunkt, Stueck-Knoten[]]
@@ -8799,8 +8813,7 @@ func _build_fab() -> void:
 	for w in [[Vector3(24.6, 7.2, 0.2), Vector3(0.5, 3.6, 8.81)], [Vector3(0.2, 7.2, 12.6), Vector3(12.81, 3.6, 2.5)]]:  # Grafik: Wellblech-Rueck- und Ostwand
 		_box(w[0], w[1], Color(0.6, 0.64, 0.68), fab_root)
 	_dress(fab_root, "Halle", [], "res://models/fabrik.glb")
-	if not mobile:  # Grafik: Dach mit Oberlichtern (am Handy von oben weg, sonst sieht man die Maschinen nicht)
-		_part(fab_root, glb_mesh("res://models/fabrik.glb", "HalleDach"), null, Vector3.ZERO)
+	fab_dach = _part(fab_root, glb_mesh("res://models/fabrik.glb", "HalleDach"), null, Vector3.ZERO)
 	fab_fence = Node3D.new()
 	fab_root.add_child(fab_fence)
 	var h := FAB_HALF + 1.0
@@ -9727,7 +9740,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": []}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -9737,12 +9750,16 @@ var outline_mi: MeshInstance3D
 
 func _einstellungen_lesen() -> void:
 	var cf := ConfigFile.new()
+	if mobile:  # Start-Werte fürs Handy, danach gilt, was man selbst einstellt
+		cfg.merge({"quality": 1, "view": 100.0, "fps": 60, "kompass": 0.9}, true)
 	if cf.load(SETTINGS_PATH) == OK:
 		for k in cfg:
 			var v = cf.get_value("einstellungen", k, cfg[k])
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
 				cfg[k] = v
-		if not cf.has_section_key("einstellungen", "hud_rel") and not is_equal_approx(float(cfg.hud), 1.0):
+		if mobile and not cf.has_section_key("einstellungen", "oben"):  # alte Handy-Version: ihre Größen passen nicht mehr
+			cfg.merge({"quality": 1, "view": 100.0, "fps": 60, "kompass": 0.9, "hud": 1.0, "menu": 1.0}, true)
+		elif not cf.has_section_key("einstellungen", "hud_rel") and not is_equal_approx(float(cfg.hud), 1.0):
 			cfg.hud = clampf(float(cfg.hud) / ui_faktor(Vector2(get_window().size)), 0.7, 1.6)  # vor Update 139 selbst größer gestellt: bleibt gleich groß
 	elif OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
 		cfg.sprache = 1
@@ -9793,6 +9810,8 @@ func _apply_settings() -> void:
 	var ps := _pixel_size()
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 	vp.scaling_3d_scale = (1.0 / ps) if ps > 1 else (0.75 if q == 0 else 1.0)
+	if mobile and ps == 1:  # Handys haben mehr Bildpunkte, als man sieht: weniger rechnen, die Anzeige bleibt scharf
+		vp.scaling_3d_scale = [0.5, 0.65, 0.8, 1.0][q]
 	vp.msaa_3d = Viewport.MSAA_4X if q == 3 and ps == 1 else Viewport.MSAA_DISABLED
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q == 2 and ps == 1 else Viewport.SCREEN_SPACE_AA_DISABLED
 	if pixel_rect:
@@ -9813,17 +9832,22 @@ func _apply_settings() -> void:
 		compass.offset_right = 310.0 * ks
 		compass.offset_bottom = 10.0 + 30.0 * ks
 	if local_player and is_instance_valid(local_player) and local_player.cam:
-		local_player.cam.fov = float(cfg.fov)
+		local_player.cam.fov = float(cfg.fov) if not local_player.mob else local_player.MOB_FOV
 
 
 ## Anzeige wächst mit dem Fenster: gebaut für 1920x1080, auf 4K doppelt so groß, im kleinen Fenster kleiner statt übereinander
 func _ui_groesse() -> void:
 	var w := Vector2(get_window().size)
-	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6) * ui_faktor(w)
+	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6) * (ui_faktor_handy(w) if mobile else ui_faktor(w))
 
 
 static func ui_faktor(w: Vector2) -> float:
 	return clampf(minf(w.x / 1920.0, w.y / 1080.0), 0.6, 3.0)
+
+
+## Handy: kleiner Bildschirm nah am Auge, alles muss für Finger groß genug sein
+static func ui_faktor_handy(w: Vector2) -> float:
+	return maxf(0.4, minf(w.x / 1150.0, w.y / 690.0))
 
 
 func _setup_pixel_look() -> void:
@@ -10052,9 +10076,6 @@ func _input(event: InputEvent) -> void:
 			lumi_talk()
 			get_viewport().set_input_as_handled()
 			return
-	if mobile and _mob_input(event):
-		get_viewport().set_input_as_handled()
-		return
 	if rebinding == "":
 		return
 	var code := ""
@@ -10098,18 +10119,21 @@ func _fill_settings() -> void:
 			for f in FPS_CHOICES:
 				fps_names.append("Ohne Grenze" if f == 0 else "%d FPS" % f)
 			_settings_option(g, "Bilder pro Sekunde", fps_names, maxi(0, FPS_CHOICES.find(int(cfg.fps))), func(i: int): _set_cfg("fps", FPS_CHOICES[i]))
-			_settings_check(g, "Ruhiges Bild (VSync)", "vsync")
-			_settings_check(g, "Vollbild", "full")
+			if not mobile:
+				_settings_check(g, "Ruhiges Bild (VSync)", "vsync")
+				_settings_check(g, "Vollbild", "full")
 			guistil.hinweis(overlay_body, "Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite auf 100 m.")
 		1:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
 			_settings_slider(g, "Effekte (Hacken, Münzen)", "sfx", 0, 100, 1, " %")
 		2:
-			_settings_slider(g, "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
+			_settings_slider(g, "Blick-Tempo beim Wischen" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
 			_settings_check(g, "Kamera wackelt beim Hacken", "shake")
 			_settings_check(g, "Kurze Filme beim Bauen", "filme")
+			if mobile:
+				_settings_check(g, "Kurze Runden mit Baum-Ziel", "runden")
 			if komfort:
-				_settings_slider(g, "Kamera-Abstand (Mausrad)", "zoom", komfort.ZOOM_MIN, komfort.ZOOM_MAX, 0.5, " m")
+				_settings_slider(g, "Kamera-Abstand" if mobile else "Kamera-Abstand (Mausrad)", "zoom", komfort.ZOOM_MIN, komfort.ZOOM_MAX, 0.5, " m")
 		3:
 			_look_wahl(g)
 			_settings_slider(g, "Größe: Fenster", "menu", 0.7, 1.5, 0.05, "x")
@@ -10122,7 +10146,10 @@ func _fill_settings() -> void:
 			if komfort:
 				komfort.settings_tab(g)  # Update 70
 		5:
-			_tasten_liste(g)
+			if mobile:
+				guistil.absatz(g, "\n".join(touch.HILFE.map(func(h): return "[b]%s[/b]: %s" % [tr(h[0]), tr(h[1])])))
+			else:
+				_tasten_liste(g)
 	_invite_row(overlay_body)
 	var r := GridContainer.new()
 	r.columns = 3
@@ -10135,13 +10162,12 @@ func _fill_settings() -> void:
 			_btn(r, "Speichern", true, func():
 				save_game()
 				notify_local("Gespeichert!"))
-		if not mobile:  # Update 88: Update-Knopf im Spiel
-			if update_neu > VERSION:
-				_btn(r, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
-			else:
-				_btn(r, "Update suchen", true, func():
-					notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
-					_check_update(false))
+		if update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
+			_btn(r, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
+		else:
+			_btn(r, "Update suchen", true, func():
+				notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
+				_check_update(false))
 		_btn(r, "Zum Hauptmenü", true, func(): _show_menu("Zurück im Hauptmenü."))
 	else:
 		_btn(r, "Fertig", true, func(): open_overlay(""))
@@ -10620,6 +10646,8 @@ func _selftest() -> void:
 		fails.append_array(baustellen.selbsttest())
 		fails.append_array(komfort.selbsttest())
 		fails.append_array(trupp.selbsttest())
+		if mobile:
+			fails.append_array(await touch.selbsttest())
 		fails.append_array(await faehig.selbsttest())  # Update 149: Fähigkeiten mit Stufen, neue Upgrades
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			fails.append_array(upgf.selbsttest())
@@ -12817,10 +12845,8 @@ func _shot() -> void:
 			local_player.spring.spring_length = float(ar.substr(10))
 			local_player.spring.collision_mask = 0
 			local_player.pitch = -0.25
-	if "--joy" in args and mobile:
-		joy_idx = 99
-		joy_center = Vector2(190, 530)
-		_joy_move(Vector2(250, 490))
+	if "--handybild" in args and mobile:
+		touch.posen()
 	if "--team" in args and local_player:
 		my_inv = {"kokos": 3, "melone": 1, "joint": 2, "goldpilz": 1}
 		open_overlay("team")
@@ -17587,7 +17613,7 @@ const ABILITIES := preload("res://faehig.gd").LISTE
 
 func _ability_input(event: InputEvent) -> bool:
 	if event.is_action_pressed("werfen"):  # Update 36
-		if overlay_kind == "" and (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or mobile):
+		if overlay_kind == "" and steuert():
 			_throw_input()
 		return true
 	for k in ABILITIES:
@@ -18105,145 +18131,42 @@ func _add_pad_events() -> void:
 			InputMap.action_add_event(a, ev)
 
 
-# ---------------------------------------------------------------- Handy-Version: Joystick + grosse Knoepfe
+# ---------------------------------------------------------------- Handy (Update 151: Knöpfe, Joystick und Wischen in touch.gd)
 
 var mobile := false
-var joy_vec := Vector2.ZERO
-var joy_idx := -1            # welcher Finger den Joystick haelt (-1 = keiner)
-var joy_center := Vector2.ZERO
-var joy_pos := Vector2.ZERO
-var mob_ui: Control
-var mob_ride_btn: Button
-const JOY_R := 90.0
+var touch: Control
 
 
-func _build_mobile_ui() -> void:
-	crosshair.visible = false
-	toast_box.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)  # rechts sind die Knoepfe
-	toast_box.offset_left = 18
-	toast_box.offset_right = 420
-	toast_box.offset_top = 285
-	toast_box.offset_bottom = 400
-	toast_box.alignment = BoxContainer.ALIGNMENT_BEGIN
-	if compass:
-		compass.visible = false
-	mob_ui = Control.new()
-	mob_ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mob_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	mob_ui.draw.connect(_draw_joy)
-	ui_root.add_child(mob_ui)
-	ui_root.move_child(mob_ui, overlay_layer.get_index())  # Fenster liegen ueber den Knoepfen
-	var col := VBoxContainer.new()
-	col.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	col.offset_left = -190
-	col.offset_top = -470
-	col.offset_right = -24
-	col.offset_bottom = -110
-	col.add_theme_constant_override("separation", 12)
-	col.alignment = BoxContainer.ALIGNMENT_END
-	mob_ui.add_child(col)
-	mob_ride_btn = _mob_btn(col, "Reiten", func():
-		if local_player:
-			local_player.toggle_ride())
-	_mob_btn(col, "Tasche", func(): open_overlay("" if overlay_kind == "inventar" else "inventar"))
-	_mob_btn(col, "Karte", func(): open_overlay("" if overlay_kind == "weltkarte" else "weltkarte"))
-	_mob_btn(col, "Benutzen", func():
-		if overlay_kind != "":
-			open_overlay("")
-		else:
-			_interact())
-	var jump := _mob_btn(col, "Springen", Callable())
-	jump.button_down.connect(func(): Input.action_press("jump"))
-	jump.button_up.connect(func(): Input.action_release("jump"))
-	var menu := Button.new()
-	menu.text = "Menue"
-	menu.custom_minimum_size = Vector2(120, 64)
-	menu.add_theme_font_size_override("font_size", 24)
-	menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	menu.offset_left = -150
-	menu.offset_top = 46
-	menu.offset_right = -24
-	menu.offset_bottom = 110
-	menu.pressed.connect(func(): open_overlay("" if overlay_kind == "einstellungen" else "einstellungen"))
-	mob_ui.add_child(menu)
+func _touch_bauen() -> void:
+	var ebene := CanvasLayer.new()
+	ebene.name = "TouchEbene"
+	ebene.layer = 90
+	touch = preload("res://touch.gd").new()
+	touch.main = self
+	touch.theme = ui_root.theme
+	ebene.add_child(touch)
+	get_tree().root.add_child(ebene)  # nach dem Spiel im Baum: bekommt jeden Finger zuerst
+	tree_exiting.connect(ebene.queue_free)
 
 
-func _mob_btn(parent: Control, text: String, cb: Callable) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(166, 66)
-	b.add_theme_font_size_override("font_size", 26)
-	b.focus_mode = Control.FOCUS_NONE
-	if cb.is_valid():
-		b.pressed.connect(cb)
-	parent.add_child(b)
-	return b
+## Steuert man gerade die Figur? Am PC ist dann der Mauszeiger gefangen, am Handy ist kein Fenster offen
+func steuert() -> bool:
+	return (in_game and overlay_kind == "") if mobile else Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
-## Linke Bildschirmhaelfte: wo der Daumen hinkommt, entsteht der Joystick.
-func _mob_input(e: InputEvent) -> bool:
-	if not in_game:
-		return false
-	var real_touch := OS.has_feature("mobile")
-	var idx := -1
-	var pos := Vector2.ZERO
-	var pressed := false
-	if e is InputEventScreenTouch:
-		idx = e.index
-		pos = e.position
-		pressed = e.pressed
-	elif e is InputEventScreenDrag:
-		if e.index == joy_idx:
-			_joy_move(e.position)
-			return true
-		return false
-	elif not real_touch and e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
-		idx = 0
-		pos = e.position
-		pressed = e.pressed
-	elif not real_touch and e is InputEventMouseMotion and joy_idx == 0:
-		_joy_move(e.position)
-		return true
-	else:
-		return false
-	if not pressed and idx == joy_idx:
-		joy_idx = -1
-		joy_vec = Vector2.ZERO
-		mob_ui.queue_redraw()
-		return true
-	var vp := get_viewport().get_visible_rect().size
-	if pressed and joy_idx < 0 and overlay_kind == "" and pos.x < vp.x * 0.33 and pos.y > vp.y * 0.3:
-		joy_idx = idx
-		joy_center = pos
-		_joy_move(pos)
-		return true
-	return false
+func von_oben() -> bool:
+	return mobile and bool(cfg.oben)
 
 
-func _joy_move(p: Vector2) -> void:
-	var d := (p - joy_center).limit_length(JOY_R)
-	joy_pos = joy_center + d
-	joy_vec = d / JOY_R
-	mob_ui.queue_redraw()
-
-
-func _draw_joy() -> void:
-	if overlay_kind != "":
-		return
-	var vp := mob_ui.size
-	var c := joy_center if joy_idx >= 0 else Vector2(190, vp.y - 190)
-	var k := joy_pos if joy_idx >= 0 else c
-	mob_ui.draw_circle(c, JOY_R + 14, Color(0.1, 0.07, 0.03, 0.45))
-	mob_ui.draw_arc(c, JOY_R + 14, 0, TAU, 48, Color(0.75, 0.55, 0.3, 0.8), 4.0)
-	mob_ui.draw_circle(k, 44, Color(1, 0.82, 0.35, 0.85))
-	mob_ui.draw_arc(k, 44, 0, TAU, 32, Color(0.35, 0.22, 0.08), 3.0)
-
-
-func _mob_tick() -> void:
-	if mob_ride_btn:
-		mob_ride_btn.visible = has_gear("kapi")
-	if mob_ui:
-		mob_ui.visible = in_game
+## Handy: zwischen der normalen Ansicht und der von oben wechseln
+func sicht_oben(oben: bool) -> void:
+	_set_cfg("oben", oben)
+	leaf_shader.set_shader_parameter("mob_fade", oben)  # Bäume über der Figur werden durchsichtig
+	bark_shader.set_shader_parameter("mob_fade", oben)
+	if fab_dach:
+		fab_dach.visible = not oben  # sonst sieht man die Maschinen nicht
+	if local_player:
+		local_player.sicht_oben(oben)
 
 
 # ---------------------------------------------------------------- v33 Faellen mit Gefuehl

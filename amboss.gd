@@ -336,7 +336,7 @@ func starten(k: String) -> void:
 	if main.overlay_kind != "":
 		main.open_overlay("")
 	var nah: bool = main._flat(main.local_player.global_position).distance_to(main._flat(st.global_position)) < 14.0
-	if headless or main.mobile or not nah or not main.cfg.get("hand_anim", true) or (k == "tool" and main.tool_schritt(main.tool_level) != "Neue Axt"):
+	if headless or main.von_oben() or not nah or not main.cfg.get("hand_anim", true) or (k == "tool" and main.tool_schritt(main.tool_level) != "Neue Axt"):
 		main.req_buy.rpc_id(1, k)  # ohne Szene (Handy, Fenster von weit weg, Hand-Animation aus); Schleifen/Veredeln nur kurz am Stein
 		return
 	art = k
