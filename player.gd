@@ -976,6 +976,8 @@ func _local_move(delta: float) -> void:
 		speed *= main.tiere.speed_mult(player_name)  # Update 62: Kapi-Begleiter
 	if main.funktionen and is_local():
 		speed *= main.funktionen.speed_mult(riding)  # Update 125: Bananen-Limo, Wirts-Spezial, satter Kapi
+	if is_local():
+		speed *= main.faehig.tempo(self)  # Update 149: Rückenwind
 	if main.welt3 and is_local():
 		speed *= main.welt3.speed_mult()  # Update 91: Schlamm bremst
 	if main.holz2 and is_local():
@@ -1186,7 +1188,7 @@ func _local_chop(delta: float) -> void:
 		# v33: Klick genau im Takt (kurz nachdem die Axt wieder bereit ist) = perfekter Schlag
 		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and (key.begins_with("t") or key.begins_with("f"))
 		perfect_n = perfect_n + 1 if perfect else 0
-		var dmg: float = main.tool_dmg_fuer(peer_id) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (3.0 if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
+		var dmg: float = main.tool_dmg_fuer(peer_id) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (main.crit_mult() if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
 		main.hit_fx(hit.position, crit, dmg, info.color, perfect_n if perfect else 0)
 		if key.begins_with("t") and not crit and not perfect and not mob and not _saw() and info.r >= 0.9 and randf() < STUCK_CHANCE:
 			stuck = true
@@ -1269,6 +1271,7 @@ func _place_weak(info: Dictionary) -> void:
 	weak_base = 2.0 if big else 1.0
 	weak_ms = Time.get_ticks_msec()
 	_scale_weak()
+	main.faehig.zielauge(weak)
 	weak.visible = true
 
 
