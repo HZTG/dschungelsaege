@@ -5,7 +5,8 @@ shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled;
 
 uniform sampler2DArray rinden : source_color, filter_nearest_mipmap, repeat_enable;
-uniform bool mob_fade = false; // Handy: Bäume nah an der Kamera ausblenden, damit man die Figur sieht
+uniform int mob_fade = 0;      // Handy: 2 = Ansicht von oben: Stämme enden über der Figur (wie laub.gdshader)
+const float MOB_WEIT = 15.0;
 uniform float tag = 1.0;       // 0 Nacht .. 1 Tag
 
 const float KACHEL = 4.0;      // Meter je Kachel (64 Pixel)
@@ -55,8 +56,13 @@ void vertex() {
 }
 
 void fragment() {
-	if (mob_fade && clamp((length(VERTEX) - 6.0) / 5.0, 0.0, 1.0) < hash(floor(FRAGCOORD.xy))) {
-		discard;
+	if (mob_fade == 2) {
+		vec3 wo = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 fig = INV_VIEW_MATRIX[3].xyz - INV_VIEW_MATRIX[2].xyz * MOB_WEIT;
+		float frei = 1.0 - clamp((distance(wo.xz, fig.xz) - 11.0) / 4.0, 0.0, 1.0);
+		if (clamp((wo.y - fig.y - 1.6) / 2.0, 0.0, 1.0) * frei > hash(floor(FRAGCOORD.xy))) {
+			discard;
+		}
 	}
 	int art = int(round(cust.r * 16.0));
 	float q = length(lpos.xz);
