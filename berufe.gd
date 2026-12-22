@@ -14,6 +14,7 @@ var erk: Node
 var headless := DisplayServer.get_name() == "headless"
 const Rauch := preload("res://rauch.gd")
 const GLB := "res://models/berufe.glb"
+const NEU := {"Baumschule": "res://models/helferhof.glb", "Meiler": "res://models/werkviertel.glb"}  # Update 149: neue Häuser
 const ORDNUNG := ["faeller", "traeger", "saeger", "pflanzer", "koehler", "spaeher", ""]
 const INFO := {
 	"faeller": {"name": "Fäller", "ort": "im Wald", "text": "Fällt Bäume rund um seine Fahne und bringt die Stämme weg. Das gibt Geld."},
@@ -88,7 +89,7 @@ func _gruppe(name: String, teile: Array) -> Node3D:
 	main.add_child(n)
 	for t in teile:
 		var mi := MeshInstance3D.new()
-		mi.mesh = main.glb_mesh(GLB, t[0])
+		mi.mesh = main.glb_mesh(NEU.get(t[0], GLB), t[0])
 		mi.position = t[1]
 		n.add_child(mi)
 	return n

@@ -35,7 +35,10 @@ func _init() -> void:
 
 
 func _ort() -> void:
-	teil("Wetterstation")
+	var haus := teil("WindFahne")
+	haus.mesh = main.glb_mesh("res://models/abenteuer.glb", "Wetterstation")  # Update 149: art/abenteuer.py
+	haus.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	haus.visibility_range_end = 0.0
 	dreh = teil("WetterDreh", Vector3(0, 0.56, -0.42))
 	dreh.scale = Vector3.ONE * 0.92
 	becher = teil("WindBecher", Vector3(-2.15, 4.02, 0.4))

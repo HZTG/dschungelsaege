@@ -443,6 +443,7 @@ const BLATT := [1.0, 1.0, 1.12, 1.24, 1.24, 1.36]
 var mst: Node3D                           # Mühlen-Station
 var haube: Node3D
 var rad2: MeshInstance3D
+var riesenblatt: MeshInstance3D
 var lager2: Node3D
 var stapel_nodes: Array = []
 var stapel := 0
@@ -463,6 +464,10 @@ func _muehle_bauen() -> void:
 		rad2.mesh = main.water_wheel.mesh
 		rad2.position = main.water_wheel.position + Vector3(2.3, 0, 0)
 		mst.add_child(rad2)
+	riesenblatt = MeshInstance3D.new()  # Update 149: Wahrzeichen über dem Eingang
+	riesenblatt.mesh = main.glb_mesh("res://models/saegewerk.glb", "Riesenblatt")
+	riesenblatt.position = main.glb_pos("res://models/saegewerk.glb", "Riesenblatt")
+	mst.add_child(riesenblatt)
 	var sp := Node3D.new()
 	sp.position = STAPEL
 	mst.add_child(sp)
@@ -508,6 +513,7 @@ func _muehle_tick(delta: float) -> void:
 			_stapel_zeigen()
 	if headless or main.local_player == null or main.local_player.global_position.distance_to(mst.global_position) > 70.0:
 		return
+	riesenblatt.rotate_z(-delta * (3.0 if main.saw_busy > 0.0 else 0.9))
 	var busy: bool = main.saw_busy > 0.0
 	if busy and main.water_wheel:
 		main.water_wheel.rotate_x(-delta * 1.8)  # dreht zusammen mit main.gd dann dreimal so schnell

@@ -157,7 +157,7 @@ func bauen() -> void:
 	tafel = Node3D.new()
 	tafel.name = "RitzTafel"
 	main.add_child(tafel)
-	w.modell("RitzTafel", tafel, Vector3.ZERO, AABB(Vector3(-1.9, 0, -0.2), Vector3(3.8, 3.1, 0.4)))
+	w.modell("RitzTafel", tafel, Vector3.ZERO, AABB(Vector3(-1.9, 0, -0.2), Vector3(3.8, 3.1, 0.4)), w.PLATZ_GLB)
 	kopf = w.schild("RITZ-SAMMLUNG", Vector3(0, 2.72, -0.15), tafel, 30)
 	for i in PLAKETTEN:
 		var x := -1.32 + (i % 4) * 0.88
