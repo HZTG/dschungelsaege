@@ -14589,7 +14589,7 @@ const UPGRADES := {
 	"magnetplus": [1, "Super-Magnet", "+0.6 m Magnet-Reichweite", "t_magnet", 10, 2500.0, 2.0, 2, []],
 	"preis": [2, "Feiner Schliff", "+6 % Holzpreis", "st_muehle", 30, 150.0, 1.5, 1, []],
 	"nachtschicht": [2, "Nachtzuschlag", "+10 % Nacht-Bonus", "t_offline", 10, 2000.0, 1.9, 1, ["preis", 3]],
-	"zinsen": [2, "Holz-Bank", "Jede Minute 0.2 % Zinsen", "st_truhe", 10, 50000.0, 2.5, 3, ["preis", 8]],
+	"zinsen": [2, "Holz-Bank", "Jede Minute 0.2 % Zinsen, mit Obergrenze", "st_truhe", 10, 50000.0, 2.5, 3, ["preis", 8]],
 	"laufen": [3, "Flinke Stiefel", "+4 % Laufgeschwindigkeit", "item_stiefel", 12, 300.0, 1.9, 1, []],
 	"sprung": [3, "Sprungfedern", "+6 % Sprunghöhe", "t_zone", 8, 800.0, 2.0, 1, ["laufen", 2]],
 	"doppelsprung": [3, "Doppelsprung", "In der Luft nochmal springen", "t_zone", 1, 6000.0, 1.0, 2, ["sprung", 3]],
@@ -14759,7 +14759,7 @@ func lucky_fx(pos: Vector3) -> void:
 	play_sfx("crit", pos, 0.0, 1.4)
 
 
-## Host: Holz-Bank zahlt jede Minute Zinsen (gedeckelt, damit es nicht explodiert)
+## Host: Holz-Bank zahlt jede Minute Zinsen. Deckel: höchstens so viel wie 150 Stämme je Stufe, sonst bringt die Bank mehr als das Fällen (Prüf-Spieler: 15 K gegen 5 K pro Minute)
 func _interest_tick(delta: float) -> void:
 	if u("zinsen") <= 0:
 		return
@@ -14767,7 +14767,7 @@ func _interest_tick(delta: float) -> void:
 	if interest_acc > 0.0:
 		return
 	interest_acc = 60.0
-	var z := minf(money * 0.002 * u("zinsen"), zone_value(unlocked_zone) * 2000.0 * u("zinsen"))
+	var z := minf(money * 0.002 * u("zinsen"), zone_value(unlocked_zone) * 150.0 * u("zinsen"))
 	if z > 0.0:
 		money += z
 		_send_team(0, "Holz-Bank: +%s Zinsen" % fmt(z))
