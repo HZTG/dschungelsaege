@@ -1,5 +1,5 @@
 extends Node
-## Update 146 Schrift in der Welt (Adrian: "man erkennt ja nirgendwo schrift ordentlich"): jedes feste Schild bekommt
+## Update 147 Schrift in der Welt (Adrian: "man erkennt ja nirgendwo schrift ordentlich"): jedes feste Schild bekommt
 ## ein helles Papier-Feld hinter dunkler Schrift und wird so groß, wie sein Brett es zulässt. Helle Schrift bekommt einen dunklen Rand.
 ## Läuft von allein für jedes Label3D, das nicht zur Kamera dreht. Ausnahme: l.set_meta("schrift_frei", true)
 

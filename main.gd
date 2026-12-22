@@ -436,7 +436,7 @@ var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an de
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
-var schrift: Node  # Update 146: schrift.gd (lesbare Schilder)
+var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
@@ -1405,7 +1405,7 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
-	schrift = preload("res://schrift.gd").new()  # Update 146: Schrift in der Welt lesbar
+	schrift = preload("res://schrift.gd").new()  # Update 147: Schrift in der Welt lesbar
 	schrift.main = self
 	add_child(schrift)
 	schilder = preload("res://schilder.gd").new()  # Update 132
@@ -1805,7 +1805,7 @@ func zone_at(p: Vector3) -> int:
 ## (Holzwerte, Preise, Belohnungen) mit demselben Faktor kleiner, pro Zone x0.33. Das Verhältnis Preis zu Einkommen
 ## bleibt in jeder Zone genau wie vorher, nur die Zahlen bleiben klein (Werkzeug in Zone 25 ~3 Mio statt ~10^17).
 ## Geld in der Tasche wird beim Zonenwechsel nicht kleiner: das ist der kleine Schub einer neuen Zone.
-## Update 146: ab Zone 9 nur noch x0.49. Mit 0.33 war ein Stamm in Zone 25 fast nichts mehr wert (Prüf-Spieler: Zone 10
+## Update 147: ab Zone 9 nur noch x0.49. Mit 0.33 war ein Stamm in Zone 25 fast nichts mehr wert (Prüf-Spieler: Zone 10
 ## 10 K pro Minute, Zone 25 nur 90). Jetzt bleibt Holz gleich viel wert und das Einkommen wächst langsam weiter.
 const GELD_S := 0.33
 const GELD_SPAET := 0.49
@@ -4414,7 +4414,7 @@ func _build_ui() -> void:
 	overlay = PanelContainer.new()
 	overlay.custom_minimum_size = Vector2(640, 0)
 	oc.add_child(overlay)
-	oc.sort_children.connect(func():  # Update 146: jeder neue Aufbau setzte das Fenster kurz auf klein zurück, es sprang zwischen klein und groß
+	oc.sort_children.connect(func():  # Update 147: jeder neue Aufbau setzte das Fenster kurz auf klein zurück, es sprang zwischen klein und groß
 		if guistil:
 			overlay.scale = Vector2.ONE * guistil.groesse())
 	var ov := VBoxContainer.new()
@@ -9696,7 +9696,7 @@ func _settings_slider(parent: Node, text: String, k: String, lo: float, hi: floa
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var show := func(x: float): val.text = ("%d" % int(x) if step >= 1.0 else "%.2f" % x) + suffix
 	show.call(s.value)
-	if k in ["menu", "hud"]:  # Update 146: das Fenster wächst selbst mit, darum gilt der Wert erst beim Loslassen
+	if k in ["menu", "hud"]:  # Update 147: das Fenster wächst selbst mit, darum gilt der Wert erst beim Loslassen
 		var zieht := [false]
 		s.drag_started.connect(func(): zieht[0] = true)
 		s.drag_ended.connect(func(_neu: bool):
@@ -12037,7 +12037,7 @@ func _shot() -> void:
 		await get_tree().create_timer(17.0).timeout
 		await preload("res://campcheck.gd").ziele(self)
 		get_tree().quit()
-	if "--schriftcheck" in args and schrift:  # Update 146: alle Schilder als Bilderbogen
+	if "--schriftcheck" in args and schrift:  # Update 147: alle Schilder als Bilderbogen
 		await get_tree().create_timer(17.0).timeout
 		await schrift.bogen()
 		get_tree().quit()
@@ -14102,7 +14102,7 @@ func show_banner(title: String, sub: String) -> void:
 	var l := _lbl(v, 18)
 	l.text = sub
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Update 146: Banner fängt keinen Mausklick ab
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Update 147: Banner fängt keinen Mausklick ab
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(pc)
 	pc.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -20375,7 +20375,7 @@ func _goldaffe_mat() -> StandardMaterial3D:
 func _monkey_hat(head: Node3D) -> Node3D:
 	var hat := Node3D.new()
 	hat.position = Vector3(0, 0.52, 0.02)
-	hat.scale = Vector3.ONE * 1.18  # Affenkopf ist seit Update 146 größer
+	hat.scale = Vector3.ONE * 1.18  # Affenkopf ist seit Update 147 größer
 	hat.rotation.z = 0.2
 	head.add_child(hat)
 	var red := Color(0.78, 0.12, 0.1)

@@ -67,7 +67,7 @@ func _mesh(breit: float, hoch: float, unten: float, dach: float) -> ArrayMesh:
 	var m := ArrayMesh.new()
 	dunkel.set_material(main._mat(Color(0.4, 0.25, 0.13)))
 	dunkel.commit(m)
-	hell.set_material(main.schrift.papier())  # Update 146: helles Feld, dunkle Schrift
+	hell.set_material(main.schrift.papier())  # Update 147: helles Feld, dunkle Schrift
 	hell.commit(m)
 	return m
 

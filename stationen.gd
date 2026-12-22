@@ -676,7 +676,7 @@ func _karte_zeigen() -> void:
 	if cam.is_position_behind(wp):
 		karte.visible = false
 		return
-	# Update 146 (Adrian: "verdeckt ja immer gleich alles"): erst nach kurzem Hinschauen, klein, am rechten Rand
+	# Update 147 (Adrian: "verdeckt ja immer gleich alles"): erst nach kurzem Hinschauen, klein, am rechten Rand
 	var jetzt := Time.get_ticks_msec()
 	if jetzt - karte_zuletzt > 250:
 		karte_seit = jetzt

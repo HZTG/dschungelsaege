@@ -1,6 +1,6 @@
 extends Node
 ## Update 106 Rangliste als Holztafel im Camp + Pokal-Regal (ersetzt den Ranglisten-Reiter im Inventar).
-## Tafel (Update 146: Papier-Zeilen statt Schnitzschrift, eigene Zeile gold): Spalten Gefälltes Holz / Geld / Größter Baum, Platz 1-3 mit Medaillen-Nägeln,
+## Tafel (Update 147: Papier-Zeilen statt Schnitzschrift, eigene Zeile gold): Spalten Gefälltes Holz / Geld / Größter Baum, Platz 1-3 mit Medaillen-Nägeln,
 ## unten die Team-Rekorde. Regal: ein Pokal je geschafftem Erfolg (main.ERFOLGE, main.prog.erf), leere Plätze haben nur das Schild.
 ## Daten: main.stats (Name -> {holz, geld, baeume, gross ...}), alle 3 s vom Host verteilt. "gross" = Höhe des größten
 ## gefällten Baums in Metern (baum() aus main._damage_tree). Modell: art/rangtafel.py.
