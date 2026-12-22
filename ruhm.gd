@@ -185,7 +185,7 @@ func use(_t: Array) -> void:
 
 
 func fuellen() -> void:
-	kopf("RUHMESHALLE")
+	kopf("RUHMESHALLE", "st_trophaeen")
 	var ra: GridContainer = main.guistil.raster(main.overlay_body)
 	for k in KEYS:
 		var r := rekord(k)
