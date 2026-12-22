@@ -129,7 +129,7 @@ func req_einsatz(tool: String, ziel: Vector3, affe: int) -> void:
 ## Host: Affe erschrickt. Gibt true zurück, wenn er reagiert hat.
 func verscheuchen(i: int, von: Vector3, art: String) -> bool:
 	var m: Dictionary = main.monkeys[i]
-	if m.state == "ko" or m.state == "sleep":
+	if m.state in ["ko", "sleep", "griff"]:
 		return false
 	if m.hold:
 		m.hold = false
@@ -565,7 +565,7 @@ func wechseln() -> void:
 func _eingabe(delta: float) -> void:
 	cd_lokal = maxf(0.0, cd_lokal - delta)
 	var lp = main.local_player
-	if hand == "" or lp == null or cd_lokal > 0.0 or main.build_mode or main.overlay_kind != "" or not hat(hand):
+	if hand == "" or lp == null or cd_lokal > 0.0 or main.build_mode or main.overlay_kind != "" or not hat(hand) or main.schleichen.haelt(lp.peer_id):
 		return
 	if not (Input.is_action_pressed("shoot") or (main.hotbar.waffe_dran() and Input.is_action_pressed("chop"))) or not lp._playing():
 		return
@@ -676,7 +676,7 @@ func _ego(delta: float) -> void:
 	if rechts and zeigt == "" and main.weapon_level > 0:
 		zeigt = "wurf"
 		ego_w = main.weapon_level - 1
-	ego.visible = lp.first_person and (zeigt != "") and main.overlay_kind == ""
+	ego.visible = lp.first_person and (zeigt != "") and main.overlay_kind == "" and not main.schleichen.haelt(lp.peer_id)
 	if not ego.visible:
 		return
 	var tt: Dictionary = ego_teile

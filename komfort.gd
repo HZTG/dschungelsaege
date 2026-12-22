@@ -210,7 +210,7 @@ func _hilfe() -> void:
 	hilfe.visible = true
 	if Engine.get_process_frames() % 30 != 0:
 		return
-	var acts := [["move_forward", "Laufen"], ["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["interact", "Benutzen"], ["inventory", "Rucksack"],
+	var acts := [["move_forward", "Laufen"], ["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["interact", "Benutzen"], ["inventory", "Rucksack"],
 		["weltkarte", "Karte"], ["lupe", "Zoom"], ["team", "Team"], ["build", "Bauen"], ["view", "Ansicht"], ["hud_weg", "Anzeigen aus"]]
 	if main.build_mode:
 		acts = [["chop", "Bauteil setzen"], ["build", "Bauen beenden"], ["interact", "Benutzen"]]
