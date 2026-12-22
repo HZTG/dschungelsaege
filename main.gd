@@ -1942,8 +1942,10 @@ const GELD_SPAET := 0.49
 const SPAET_AB := 9
 
 
-func geld_s() -> float:
-	return pow(GELD_S, clampi(unlocked_zone - 2, 0, SPAET_AB - 2)) * pow(GELD_SPAET, maxi(0, unlocked_zone - SPAET_AB))
+func geld_s(z := 0) -> float:  # 0 = beste offene Zone
+	if z <= 0:
+		z = unlocked_zone
+	return pow(GELD_S, clampi(z - 2, 0, SPAET_AB - 2)) * pow(GELD_SPAET, maxi(0, z - SPAET_AB))
 
 
 func zq(z: int) -> float:
@@ -1956,6 +1958,12 @@ func zone_value(z: int) -> float:
 
 func zone_price(z: int) -> float:
 	return 8000.0 * pow(10.0, zq(mini(z, SPAET_AB)) - 2.0) * pow(2.7, maxi(0, z - SPAET_AB)) * pow(0.9, tal("zone")) * geld_s()  # v29 + Update 35 (Adrian: "zu leicht in neue Zonen"): jede Zone ~2,5x mehr Staemme als die davor
+
+
+## Update 151: was zone_price(z) kostet, wenn Zone z gerade aufgeht. Damit bleibt der Preis stehen: sonst wurde alles, was man
+## liegen ließ, mit jeder neuen Zone billiger und war am Ende geschenkt ("<0.01").
+func zone_preis_fest(z: int) -> float:
+	return zone_price(z) / geld_s() * geld_s(z)
 
 
 ## Update 117: Zonen mit Wächter kosten kein Geld mehr. Der gefallene Wächter (und das Level) öffnet die Hecke.
@@ -6369,6 +6377,8 @@ func _on_peer_connected(id: int) -> void:
 		funktionen.gitarre.an_neuen(id)
 	if laster:
 		laster.an_neuen(id)  # Update 106
+	if trupp:
+		trupp.an_neuen(id)
 	_send_team(id, "")
 	_send_forest(id)
 	var broken := PackedInt32Array()
@@ -14457,6 +14467,9 @@ func show_banner(title: String, sub: String) -> void:
 	ui_root.add_child(pc)
 	pc.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	pc.position.y = -160
+	if toast_box:  # die kurze Meldung liegt an derselben Stelle: sie macht dem Banner Platz
+		for c in toast_box.get_children():
+			c.set_meta("t", mini(int(c.get_meta("t")), Time.get_ticks_msec() - 4200))
 	var tw := create_tween()
 	tw.tween_property(pc, "position:y", 84.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(2.8)
@@ -14910,7 +14923,7 @@ const UPGRADES := {
 	"rabatt": [6, "Feilscher", "Upgrades hier 2 % billiger", "st_auktion", 10, 5000.0, 2.3, 1, ["xp", 2]],
 	"angel": [6, "Angel-Ruhe", "Fische beißen eher, und du hast 0.2 s mehr Zeit", "u_angel", 5, 900.0, 1.9, 1, []],
 	"setzling": [6, "Setzling", "+3 % Chance: ein gefällter Baum wächst gleich nach", "u_setzling", 8, 4000.0, 2.1, 2, []],
-	"kopf": [6, "Schneller Kopf", "Fähigkeiten laden 4 % schneller", "u_kopf", 8, 4.0e6, 1.9, 9, []],
+	"kopf": [6, "Schneller Kopf", "Fähigkeiten laden 4 % schneller", "u_kopf", 8, 4.0e6, 1.9, 12, []],
 }
 const MILESTONES := [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e18, 1e20]
 var upg_tab := 0
@@ -14923,9 +14936,16 @@ func u(k: String) -> int:
 	return int(prog.get("upg", {}).get(k, 0))
 
 
+const UPG_BODEN := 0.1
+
+
 func upg_price(k: String) -> float:
 	var d: Array = UPGRADES[k]
-	return float(d[5]) * pow(float(d[6]), u(k)) * (1.0 - 0.02 * u("rabatt")) * geld_s()
+	var boden := 0.0
+	if stationen:  # Update 151: nie billiger als ein Zehntel vom Zonen-Preis der Stations-Stufe, die dafür nötig ist
+		var st := clampi(maxi(floori(u(k) * float(stationen.MAX_STUFE) / int(d[4])) + 1, stationen.noetig(k)), 1, stationen.MAX_STUFE)
+		boden = zone_preis_fest(stationen.ST_ZONE[st]) * UPG_BODEN
+	return maxf(float(d[5]) * pow(float(d[6]), u(k)) * geld_s(), boden) * (1.0 - 0.02 * u("rabatt"))
 
 
 ## "" = kaufbar (wenn Geld reicht), sonst der Grund warum gesperrt
@@ -14938,7 +14958,7 @@ func upg_lock(k: String) -> String:
 		if stationen.stufe(st) < stationen.noetig(k):
 			return "Ab %s %s" % [BUILDINGS[st].name, "★".repeat(stationen.noetig(k))]
 		return "%s ausbauen" % BUILDINGS[st].name
-	if not stationen and unlocked_zone < int(d[7]):
+	if (not stationen or k == "kopf") and unlocked_zone < int(d[7]):  # Schneller Kopf: erst, wenn es Fähigkeiten gibt
 		return "Ab Zone %d" % int(d[7])
 	var req: Array = d[8]
 	if not req.is_empty() and u(req[0]) < int(req[1]):

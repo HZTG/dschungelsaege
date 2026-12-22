@@ -129,6 +129,14 @@ func _fertig(wer: int) -> void:
 	band.rpc(wer, Vector3.ZERO, 0.0, false)
 
 
+## Host: wer später dazukommt, sieht die Bänder an den markierten Bäumen auch
+func an_neuen(id: int) -> void:
+	for wer in marken:
+		var z := _ziel(marken[wer])
+		if not z.is_empty():
+			band.rpc_id(id, wer, z[0], z[1], true)
+
+
 ## Rot-weißes Band um den Stamm mit flatternden Enden
 @rpc("authority", "call_local", "reliable")
 func band(wer: int, ort: Vector3, r: float, an: bool) -> void:
