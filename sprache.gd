@@ -49,9 +49,14 @@ static func weg() -> void:
 ## Handy: Taste oder Maus am PC -> Knopf oder Geste auf dem Bildschirm [deutsches Muster, neu, englisches Muster, neu].
 ## Von oben nach unten, das Genaueste zuerst. Was in [Mehr] liegt, heißt "[Mehr > Rucksack]". fingertext.gd prüft, ob eine Taste übrig bleibt.
 const KNOPF := [
+	["", "", "(?i)left[- ]click (?:picks|to pick) a song", "[Use] lets you pick a song"],
+	["", "", "(?i)left[- ]click(?=: (?:choose|pick) a song)", "[Use]"],
+	["", "", "mouse wheel button", "helper button"],
+	["Mit Linksklick suchst", "Mit [Benutzen] suchst", "(?i)with (?:a )?left[- ]click(?= you pick)", "With [Use]"],
+	["mit WASD", "mit dem Joystick", "with WASD", "with the joystick"],
 	["\\s*\\[Tab\\] zu\\b", " ", "\\s*\\[Tab\\] (?:to close|close|closes)\\b", " "],
 	["Schließen:?  (?:\\[E\\]|Esc  oder  E)", "Schließen", "(Close|Shut):?  (?:\\[E\\]|Esc  or  E)", "$1"],
-	["\\[F4\\] überspringen", "Überspringen: unter [Mehr]", "\\[F4\\] skip", "Skip: under [More]"],
+	["\\[F4\\] überspringen", "Überspringen: unter [Mehr]", "\\[F4\\] skip(?!s)", "Skip: under [More]"],
 	[" \\(oder Leertaste\\)", "", " \\(or (?:the )?(?:space ?bar|Space)\\)", ""],
 	["\\[Leertaste\\] überspringen|\\[Leertaste\\] oder \\[Esc\\]", "[Weiter]", "\\[Space\\] (?:to )?skip|\\[Space\\] or \\[Esc\\]", "[Next]"],
 	["Linksklick(?= = hier abstellen)", "[Abstellen]", "(?i)left[- ]click(?= = (?:place|put|set))", "[Put down]"],
@@ -85,7 +90,7 @@ const KNOPF := [
 	["Linksklick: benutzen\\. Nochmal \\[2\\]: wechseln", "[Waffe] benutzt sie. Noch mal antippen wechselt", "(?i)Left[- ]click: use\\. \\[2\\] again: switch", "[Weapon] uses it. Tap again to switch"],
 	["Taste N: in die Hand", "[Mehr > Affen-Sache]: in die Hand", "Key N: take in hand", "[More > Monkey item]: take in hand"],
 	["Taste N\\b|\\[N\\]", "[Mehr > Affen-Sache]", "Key N\\b|\\[N\\]", "[More > Monkey item]"],
-	["dann Linksklick: Lied aussuchen|Mit Linksklick suchst du ein Lied aus", "dann [Benutzen]: Lied aussuchen", "then left[- ]click: pick a song|(?i)left[- ]click (?:picks|to pick) a song", "then [Use]: pick a song"],
+	["Linksklick(?=: Lied aussuchen)", "[Benutzen]", "then left[- ]click: pick a song|(?i)left[- ]click (?:picks|to pick) a song", "then [Use]: pick a song"],
 	["(Dm, Em\\.) Linksklick hört auf", "$1 [Benutzen] hört auf", "(Dm, Em\\.) Left[- ]click stops", "$1 [Use] stops"],
 	["Der erste Klick zündet an, jeder weitere ist ein Zug", "[Benutzen] zündet an, jedes weitere Mal ist ein Zug", "The first click lights it, every further click is a puff", "[Use] lights it, every further press is a puff"],
 	["Nochmal klicken: ein Zug", "Noch mal [Benutzen]: ein Zug", "Click again: one puff", "[Use] again: one puff"],
@@ -118,7 +123,7 @@ const KNOPF := [
 	["Klick mit dem Mausrad auf einen Baum oder einen Wächter", "Schau einen Baum oder einen Wächter an und drück den Helfer-Knopf rechts", "Click a tree or a guardian with the mouse wheel", "Look at a tree or a guardian and press the helper button on the right"],
 	["Noch ein Klick schickt sie zurück", "Noch mal drücken schickt sie zurück", "Another click sends them back", "Pressing it again sends them back"],
 	["\\[Mausrad-Klick\\]", "[Helfer]", "\\[(?:Mouse wheel click|Middle click)\\]", "[Helper]"],
-	["(?i)Mausrad-Klick", "Helfer-Knopf", "(?i)mouse wheel (?:click|button)|wheel click|middle click", "helper button"],
+	["(?i)Mausrad-Klick", "Helfer-Knopf", "(?i)mouse wheel (?:click|button)|wheel click|middle click", "[Helper]"],
 	["Pausenmenü \\(Esc\\)|Esc-Menü", "[Menü]", "(?i)pause menu \\(Esc\\)|Esc menu", "[Menu]"],
 	["Esc drücken und", "[Menü] drücken und", "Press Esc and", "Press [Menu] and"],
 	["Esc drücken:", "[Menü] drücken:", "Press Esc:", "Press [Menu]:"],
@@ -145,7 +150,7 @@ const KNOPF := [
 	["Klick: Blasebalg drücken", "Antippen: Blasebalg drücken", "Click: pump", "Tap: pump"],
 	["Klick auf eine Taste und drück dann die neue", "Tipp auf einen Eintrag", "", ""],
 	["Klick(?= auf| 3x| unten)", "Tipp", "\\bClick(?= (?:on |STRIKE|HIT|a |the |\\[|below))", "Tap"],
-	["Klick(?= die Sterne)", "Tipp", "library with one click|library has some with 1 click", "library with one tap"],
+	["Klick(?= die Sterne)", "Tipp", "with (?:one|1) click", "with one tap"],
 	["Klick = weiter", "Antippen = weiter", "Click = next", "Tap = next"],
 	["mit einem Klick", "mit einem Fingertipp", "", ""],
 	["(?i)\\bNochmal klicken", "Noch mal antippen", "Click again", "Tap again"],
@@ -159,17 +164,17 @@ const KNOPF := [
 	["WASD fahren, Leertaste hupen", "Joystick fahren, [Springen] hupen", "(?i)WASD (?:to )?drive, Space (?:to )?honk", "Joystick drives, [Jump] honks"],
 	["Taste: \\[b\\](?:\\[H\\]|\\[%s\\]|%s)\\[/b\\]", "Knopf: [b]%s[/b]", "Key: \\[b\\]%s\\[/b\\]", "Button: [b]%s[/b]"],
 	["\\[Linksklick\\]", "[Axt]", "(?i)\\[Left[- ]click\\]", "[Axe]"],
-	["Linksklick halten", "Axt-Knopf halten", "(?i)(hold|release) the left mouse button", "$1 the axe button"],
-	["Linksklick", "Axt-Knopf", "(?i)left[- ]click", "axe button"],
+	["Linksklick halten", "Axt-Knopf halten", "(?i)(hold|release) the left mouse button", "$1 [Axe]"],
+	["Linksklick", "Axt-Knopf", "(?i)left[- ]click", "[Axe]"],
 	["\\[Rechtsklick\\]", "[Waffe]", "(?i)\\[Right[- ]click\\]", "[Weapon]"],
-	["Rechtsklick", "Waffen-Knopf", "(?i)right[- ]click", "weapon button"],
+	["Rechtsklick", "Waffen-Knopf", "(?i)right[- ]click", "[Weapon]"],
 	["\\[Leertaste\\]", "[Springen]", "\\[Space\\]", "[Jump]"],
-	["Leertaste", "Springen-Knopf", "\\bSpace\\b", "jump button"],
+	["Leertaste", "Springen-Knopf", "\\bSpace\\b(?! (?:-?\\d|%d|per))", "[Jump]"],
 	["\\[E\\]", "[Benutzen]", "\\[E\\]", "[Use]"],
 	["\\[Q\\]", "[Stamm]", "\\[Q\\]", "[Trunk]"],
 	["\\[X\\]", "[Axtwurf]", "\\[X\\]", "[Axe throw]"],
 	["\\[M\\]", "[Karte]", "\\[M\\]", "[Map]"],
-	["WASD", "Joystick", "WASD", "joystick"],
+	["WASD", "Joystick", "WASD", "the joystick"],
 	["\\[[ZY]\\]", "[Tafel]", "\\[[ZY]\\]", "[Tablet]"],
 	["\\[H\\]", "[Mehr > Reiten]", "\\[H\\]", "[More > Ride]"],
 	["\\[G\\]", "[Haken]", "\\[G\\]", "[Hook]"],
@@ -307,6 +312,7 @@ func _get_message(src: StringName, _ctx: StringName) -> StringName:
 
 func englisch(s: String, tiefe := 0) -> String:
 	if voll.has(s):
+		merken[voll[s]] = voll[s]
 		return voll[s]
 	if merken.has(s):
 		return merken[s]
@@ -316,6 +322,7 @@ func englisch(s: String, tiefe := 0) -> String:
 	if merken.size() > SPEICHER:
 		merken.clear()
 	merken[s] = e
+	merken[e] = e  # Englisches nicht noch einmal übersetzen, wenn es in einem zusammengesetzten Text steckt
 	return e
 
 

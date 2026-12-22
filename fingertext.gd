@@ -4,7 +4,7 @@ extends RefCounted
 ## godot --headless --path . --script res://fingertext_lauf.gd
 
 const SPRACHE := preload("res://sprache.gd")
-const VERDACHT := "\\[(?:[A-Z0-9^ß]|F\\d+|Tab|Esc|Strg|Ctrl|Alt|Shift|Space|Enter|\\d-\\d)\\]|(?i:klick|\\bclick|\\bTasten?\\b|\\bkeys?\\b|\\bMaus|mouse|scroll wheel|Leertaste|WASD|umschalttaste|pfeiltaste|arrow key|tastatur|keyboard)|\\b(?:Esc|Strg|Ctrl|Shift|Tab|Space|Alt|F\\d{1,2})\\b|\\bA ?/ ?D\\b|[Dd]rück(?:t|e)? [A-Z0-9]\\b|[Pp]ress [A-Z0-9]\\b"
+const VERDACHT := "\\[(?:[A-Z0-9^ß]|F\\d+|Tab|Esc|Strg|Ctrl|Alt|Shift|Space|Enter|\\d-\\d)\\]|(?i:klick|\\bclick|\\bTasten?\\b|\\bkeys?\\b|\\bMaus|mouse|scroll wheel|Leertaste|WASD|umschalttaste|pfeiltaste|arrow key|tastatur|keyboard)|\\b(?:Esc|Strg|Ctrl|Shift|Tab|Space(?! (?:%d|per))|Alt|F\\d{1,2})\\b|\\bA ?/ ?D\\b|[Dd]rück(?:t|e)? [A-Z0-9]\\b|[Pp]ress [A-Z0-9]\\b"
 
 
 ## Hier ist das Wort richtig: das Katzen-Märchen, der Knopf "Klick!", die Firewall beim Freund am PC, der Kreativ-Modus (nur am PC)
