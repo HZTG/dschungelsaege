@@ -62,7 +62,7 @@ func lantern_pos(z: int) -> Vector3:
 
 
 func clear_spots() -> Array:
-	var a := [[DENKMAL_POS, 4.0]]
+	var a := [[DENKMAL_POS, 6.0]]
 	for z in range(1, main.MAX_ZONE + 1):
 		a.append([lantern_pos(z), 1.6])
 	return a
@@ -86,10 +86,10 @@ func _build_denkmal() -> void:
 	denkmal.rotation.y = LP.dreh("Denkmal")  # Tafel (Blender-Front = lokal -Z) zeigt zur Nordstraße
 	add_child(denkmal)
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh(GLB, "Denkmal")
+	mi.mesh = main.glb_mesh("res://models/abenteuer.glb", "Denkmal")  # Update 149: art/abenteuer.py
 	denkmal.add_child(mi)
 	denk_lbl = Label3D.new()
-	denk_lbl.position = Vector3(0, 1.1, -1.31)
+	denk_lbl.position = Vector3(0, 1.1, -1.4)
 	denk_lbl.rotation.y = PI
 	denk_lbl.font_size = 22  # passt so auf die Steintafel
 	denk_lbl.pixel_size = 0.006

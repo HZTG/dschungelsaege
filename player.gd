@@ -548,6 +548,8 @@ func _schlag_bild(delta: float, saege: bool) -> void:
 
 var schlag_rest := 0.0
 var hackte := false
+var schleicht := false       # [Strg]: geduckt und leise (schleichen.gd)
+var hock := 0.0              # 0 steht, 1 geduckt
 
 
 ## Mausrad-Klick: markiert, wo man hinzielt, fuer alle
@@ -606,13 +608,14 @@ func _physics_process(delta: float) -> void:
 		return
 	squash_t = max(0.0, squash_t - delta)
 	if is_local():
+		schleicht = main.schleichen.will(self)
 		_local_move(delta)
 		_local_chop(delta)
 		_local_shoot(delta)
 		send_timer -= delta
 		if send_timer <= 0.0:
 			send_timer = 0.05
-			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding))
+			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht))
 	else:
 		if position.distance_to(target_pos) > 15.0:
 			position = target_pos  # nach Lag nicht ewig hinterherrutschen
@@ -697,7 +700,7 @@ func _update_visuals(delta: float) -> void:
 		model.position.y = ride_y + absf(sin(walk_t)) * (0.16 if riding else 0.08)  # huepfen (auf Kapi: galoppieren)
 		if is_local() and not riding and not gliding and is_on_floor() and signf(sin(walk_t)) != step_s:
 			step_s = signf(sin(walk_t))
-			main.footstep(global_position, moved)
+			main.footstep(global_position, moved if not schleicht else -24.0)  # Tempo macht die Lautstärke: auf Zehenspitzen fast nichts
 	else:
 		leg_l.rotation.x = lerpf(leg_l.rotation.x, 0.0, k)
 		leg_r.rotation.x = lerpf(leg_r.rotation.x, 0.0, k)
@@ -786,6 +789,9 @@ func _update_visuals(delta: float) -> void:
 			var mat: Material = main.guete.mat(zs[i] if i < zs.size() and zs[i] > 0 else main.unlocked_zone, main.guete.q_von(peer_id, i))  # Update 121: Güte
 			if back_logs[i].material_override != mat:
 				back_logs[i].material_override = mat
+	hock = move_toward(hock, 1.0 if schleicht else 0.0, delta * 5.5)
+	if hock > 0.0:
+		main.schleichen.hocke(self, moved)
 	if ruck_t > 0.0:  # Update C: der neue Stamm drückt den Stapel kurz zusammen
 		ruck_t = maxf(0.0, ruck_t - delta * 5.0)
 		for l in back_logs:
@@ -794,7 +800,7 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.fotos.pose_anwenden(self)  # Update 132
 	if has_meta("holztafel"):
 		main.holztafel.arm(self)
-	var sy := 0.3 if squash_t > 0.0 else 1.0
+	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
 
 
@@ -842,7 +848,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
-	var busy: bool = moved > 0.5 or chopping or riding or gliding or emote_t > 0.0 or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
+	var busy: bool = moved > 0.5 or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
 	if cheer_t > 0.0:
 		cheer_t -= delta
 		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
@@ -963,7 +969,7 @@ func _local_move(delta: float) -> void:
 			yaw = lerp_angle(yaw, atan2(-dir.x, -dir.z), minf(1.0, delta * 12.0))
 	else:
 		dir = dir.normalized()
-	var speed := SPRINT if Input.is_action_pressed("sprint") else WALK
+	var speed := SPRINT if Input.is_action_pressed("sprint") and not schleicht else WALK
 	if main.has_buff("speed"):
 		speed *= 1.6  # Kokosnuss
 	if riding:
@@ -979,6 +985,7 @@ func _local_move(delta: float) -> void:
 		speed *= main.welt3.speed_mult()  # Update 91: Schlamm bremst
 	if main.holz2 and is_local():
 		speed *= main.holz2.speed_mult()  # Update 92: Schubkarre / Riesenstamm
+	speed *= main.schleichen.speed_mult(self)
 	velocity.x = dir.x * speed + push.x
 	velocity.z = dir.z * speed + push.z
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
@@ -1011,6 +1018,7 @@ func _local_move(delta: float) -> void:
 		velocity.y = 3.2  # Update 59: Leiter hochklettern
 		air_jump = false
 	hook_cd = maxf(0.0, hook_cd - delta)
+	pivot.position.y = (1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0) - 0.55 * smoothstep(0.0, 1.0, hock)
 	move_and_slide()
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
@@ -1057,6 +1065,8 @@ const KLICK_MS := 300
 
 ## Taste gehalten oder vor Kurzem angetippt (und noch nicht verbraucht)
 func _gedrueckt(a: String) -> bool:
+	if main.schleichen.haelt(peer_id):  # Linksklick schleudert gerade einen Affen
+		return false
 	return Input.is_action_pressed(a) or Time.get_ticks_msec() - int(klick.get(a, -9999)) < KLICK_MS
 
 
@@ -1123,7 +1133,7 @@ func _local_chop(delta: float) -> void:
 		return
 	elif c.has_meta("monkey_index"):
 		_hide_weak()
-		main.aim_text = ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
+		main.aim_text = "" if schleicht else ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
 		if chopping and chop_timer <= 0.0 and hit.position.distance_to(global_position) < 6.0:
 			chop_timer = main.tool_cd()
 			var excal: bool = main.prog.get("excal", false)
@@ -1321,6 +1331,7 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 		return  # niemand darf fremde Figuren bewegen
 	riding = fx & 1 != 0
 	gliding = fx & 2 != 0
+	schleicht = fx & 4 != 0
 	target_pos = p
 	target_yaw = y
 	chopping = chop

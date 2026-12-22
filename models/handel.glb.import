@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cywx0pgm77ch0"
-path="res://.godot/imported/hallen.glb-8f4fc4560f774cec7c6122eb6b682c7f.scn"
+uid="uid://q23xxmbueb38"
+path="res://.godot/imported/handel.glb-e55323ebd72dc0aa7e19e1c1fe4c32a3.scn"
 
 [deps]
 
-source_file="res://models/hallen.glb"
-dest_files=["res://.godot/imported/hallen.glb-8f4fc4560f774cec7c6122eb6b682c7f.scn"]
+source_file="res://models/handel.glb"
+dest_files=["res://.godot/imported/handel.glb-e55323ebd72dc0aa7e19e1c1fe4c32a3.scn"]
 
 [params]
 

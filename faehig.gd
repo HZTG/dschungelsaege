@@ -113,7 +113,7 @@ func eintrag(k: String) -> Dictionary:
 	var lock := "MAX" if lv >= MAX_STUFE else ("Ab Zone %d" % zone_fuer(k, lv + 1) if main.unlocked_zone < zone_fuer(k, lv + 1) else "")
 	return {"id": k, "icon": k, "farbe": Color(0.35, 0.62, 0.85), "name": a.name, "stufe": lv, "max": MAX_STUFE, "cap": maxi(lv, grenze(k)),
 		"effekt": "%s\nTaste [%s]" % [main.tr(a.desc), main._bind_text(k)], "vorher": werte(k, lv), "nachher": werte(k, mini(lv + 1, MAX_STUFE)),
-		"kosten": [main.upgf._geld(p)], "knopf": "LERNEN" if lv == 0 else "VERBESSERN", "lock": lock, "kann": main.money >= p, "fehlt": main.upgf._fehlt(p),
+		"kosten": [main.upgf._geld(p)], "knopf": "LERNEN" if lv == 0 else "VERBESSERN", "lock": lock, "kann": main.money >= p, "preis": main.fmt(p), "fehlt": main.upgf._fehlt(p),
 		"kaufen": func(): main.req_buy.rpc_id(1, k)}
 
 
@@ -499,6 +499,7 @@ func _erdwelle(von: Vector3, vorne: Vector3, r: float) -> void:
 # ---------------------------------------------------------------- Holzfäller-Wut
 
 var glut: StandardMaterial3D
+var ich_dampf: Array = []  # nur in der Ich-Sicht zu sehen
 
 
 func _wut(p: Node3D, dauer: float) -> void:
@@ -518,7 +519,7 @@ func _wut(p: Node3D, dauer: float) -> void:
 		weg.append(_dampf(p.head, Vector3(s * 0.42, 0.28, 0), Vector3(s, 0.45, 0), 0.24, dauer))
 		if p.is_local() and p.cam:  # Ich-Sicht: Dampf links und rechts am Bildrand
 			var d := _dampf(p.cam, Vector3(s * 1.15, -0.1, -1.6), Vector3(s * 0.5, 1.0, -0.2), 0.16, dauer)
-			d.visible = p.first_person
+			ich_dampf.append(d)
 			weg.append(d)
 	var li := OmniLight3D.new()
 	li.light_color = ORANGE
@@ -563,13 +564,14 @@ func _riese(von: Vector3, ort: Vector3, dick: float) -> void:
 	her = her.normalized() if her.length() > 0.1 else Vector3.BACK
 	var gr := clampf(1.7 + dick * 0.9, 2.0, 4.5)
 	var ax := _modell("RiesenAxt", Vector3.ZERO, 1.0)
-	# Modell: Schneide nach +X, Stiel nach -Y. Schneide zeigt nach unten in den Stamm, der Stiel ragt zum Spieler hoch.
-	var schneide := (Vector3.DOWN * 0.93 - her * 0.36).normalized()
-	var stiel := (her * 0.93 - Vector3.UP * -0.36).normalized()
+	# Modell: Schneide nach +X, Stiel nach -Y. Der Stiel ragt quer zur Blickrichtung hoch: man sieht die ganze Axt, und sie trifft keinen Spieler.
+	var links := her.cross(Vector3.UP)
+	var schneide := (Vector3.DOWN * 0.75 - links * 0.5 - her * 0.3).normalized()
+	var stiel := links * 0.75 + Vector3.UP * 0.66
 	stiel = (stiel - schneide * stiel.dot(schneide)).normalized()
-	var ruhe := Basis(schneide, -stiel, schneide.cross(-stiel)).scaled(Vector3.ONE * gr)
-	var platz := ort + her * dick * 0.75 + Vector3(0, 0.55, 0)
-	var achse := her.cross(Vector3.UP).normalized()
+	var achse := schneide.cross(stiel)
+	var ruhe := Basis(schneide, -stiel, -achse).scaled(Vector3.ONE * gr)
+	var platz := ort + her * dick * 0.8 + links * 0.35 * gr + Vector3(0, 0.6 * gr, 0)
 	var bild := func(t: float) -> void:
 		var k := t * t
 		ax.transform = Transform3D(ruhe.rotated(achse, (1.0 - k) * -4.2), platz + Vector3(0, (1.0 - k) * 26.0, 0) + her * (1.0 - k) * 5.0)
@@ -678,13 +680,13 @@ func setzling_fx(idx: int) -> void:
 	if headless or idx < 0 or idx >= main.t_pos.size() or main.local_player == null or main.local_player.global_position.distance_to(main.tree_pos(idx)) > 60.0:
 		return
 	var ort: Vector3 = main.tree_pos(idx)
-	var gr: float = 1.0 + main.tree_r(idx)
+	var gr: float = clampf(0.6 + main.tree_r(idx) * 0.3, 0.7, 1.3)
 	var m := _modell("Spross", ort + Vector3(0, 0.35, 0), 0.05)
 	main.play_sfx("funkeln", ort, 0.0, 1.2)
 	main.float_text(ort + Vector3(0, 2.4, 0), "Er wächst nach!", Color(0.6, 1.0, 0.45), 64)
 	var tw := m.create_tween()
 	tw.tween_property(m, "scale", Vector3.ONE * gr, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(m, "scale", Vector3(gr * 1.7, gr * 3.0, gr * 1.7), WACHSZEIT - 0.9)
+	tw.tween_property(m, "scale", Vector3(gr * 1.7, gr * 2.2, gr * 1.7), WACHSZEIT - 0.9)
 	tw.parallel().tween_property(m, "rotation:y", 2.0, WACHSZEIT - 0.9)
 	tw.tween_interval(0.25)
 	tw.tween_callback(func():
@@ -759,6 +761,7 @@ func zielauge(weak: Node3D) -> void:
 		var m: StandardMaterial3D = main._mat(GOLD).duplicate()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.no_depth_test = true
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA  # sonst übermalt ihn der Stamm
 		m.render_priority = 10
 		kranz.material_override = m
 		kranz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -799,7 +802,11 @@ func _leiste_bauen() -> void:
 		main.ui_root.move_child(bar, main.overlay_layer.get_index())  # Fenster liegen darüber
 	for k in LISTE:
 		var pc := PanelContainer.new()
-		pc.add_theme_stylebox_override("panel", main.hud_sb(4))
+		var sb: StyleBoxFlat = main.hud_sb(2)
+		sb.bg_color = Color(0.2, 0.15, 0.09, 0.72)
+		sb.content_margin_left = 2
+		sb.content_margin_right = 2
+		pc.add_theme_stylebox_override("panel", sb)
 		pc.custom_minimum_size = Vector2(SLOT, SLOT)
 		pc.pivot_offset = Vector2(SLOT, SLOT) * 0.5
 		pc.mouse_filter = Control.MOUSE_FILTER_STOP if main.mobile else Control.MOUSE_FILTER_IGNORE
@@ -864,6 +871,9 @@ func _process(delta: float) -> void:
 		_leiste_bauen()
 	_leiste()
 	_wind_bild(main.local_player)
+	ich_dampf = ich_dampf.filter(func(d): return is_instance_valid(d))
+	for d in ich_dampf:
+		d.visible = main.local_player.first_person
 	if kranz and is_instance_valid(kranz) and kranz.is_visible_in_tree():
 		kranz.rotate_object_local(Vector3.BACK, delta * 1.6)
 
@@ -924,21 +934,21 @@ func selbsttest() -> Array:
 	for k in ["ab_wirbel", "ab_abprall", "ab_stampf", "ab_riese"]:
 		main.prog[k] = 1
 		main.t_state[i] = 0
-		main.t_hp[i] = 1e12
+		main.t_hp[i] = 1e6
 		srv_ms.clear()
 		req(k, Vector3.RIGHT if k == "ab_stampf" else Vector3.LEFT, "t%d" % i)
 		await get_tree().create_timer(1.6).timeout
-		var weg: float = 1e12 - main.t_hp[i]
+		var weg: float = 1e6 - main.t_hp[i]
 		if (k == "ab_stampf") != (weg < 0.5):  # Stampfer nach hinten trifft nicht
 			f.append("wirkung %s %.1f" % [k, weg])
 	srv_ms.clear()
-	main.t_hp[i] = 1e12
+	main.t_hp[i] = 1e6
 	req("ab_stampf", Vector3.LEFT, "")
 	req("ab_stampf", Vector3.LEFT, "")  # zweites Mal: lädt noch
 	await get_tree().create_timer(1.6).timeout
 	var soll: float = main.tool_dmg_fuer(1) * kraft("ab_stampf", 1)
-	if absf(1e12 - main.t_hp[i] - soll) > soll * 0.5 + 1.0:
-		f.append("stampfer %.1f statt %.1f" % [1e12 - main.t_hp[i], soll])
+	if absf(1e6 - main.t_hp[i] - soll) > soll * 0.5 + 1.0:
+		f.append("stampfer %.1f statt %.1f" % [1e6 - main.t_hp[i], soll])
 	main.t_hp[i] = main.tree_max_hp(i)
 	srv_ms.clear()
 	req("ab_riese", Vector3.LEFT, "t999999999")
@@ -947,13 +957,13 @@ func selbsttest() -> Array:
 		f.append("riese ohne ziel")
 	var sid: int = main._spawn_random_special("gold", bp + Vector3(12, 0, 0))
 	if main.specials.has(sid):
-		main.specials[sid].hp = 1e12
+		main.specials[sid].hp = 1e6
 		var sp: Vector3 = main.specials[sid].pos
 		me.position = sp + Vector3(float(main.specials[sid].r) + 2.0, 0.5, 0)
 		srv_ms.clear()
 		req("ab_riese", Vector3.LEFT, "s%d" % sid)
 		await get_tree().create_timer(FALLZEIT + 0.3).timeout
-		if not main.specials.has(sid) or float(main.specials[sid].hp) >= 1e12:
+		if not main.specials.has(sid) or float(main.specials[sid].hp) >= 1e6:
 			f.append("riese am goldbaum")
 		if main.specials.has(sid):
 			main.specials[sid].hp = main.specials[sid].max
@@ -1046,13 +1056,21 @@ func posen() -> void:
 		main.upgf.wahl["schmiede"] = "ab_riese"
 		main.open_overlay("schmiede")
 		await get_tree().create_timer(1.0).timeout])
-	var c: Vector3 = main._polar(12, 1.2, 0.4)
-	for w in 40:  # Platz mit Bäumen davor suchen
-		var q: Vector3 = main._polar(10 + w % 6, 0.2 + w * 0.15, 0.4)
-		if not main._tree_near(q, 2.5) and main._trees_near(q, 12.0).size() > main._trees_near(c, 12.0).size():
+	var c: Vector3 = main._polar(4, 1.2, 0.4)
+	for w in 60:  # Platz mit Bäumen davor suchen
+		var q: Vector3 = main._polar(3 + w % 3, 0.2 + w * 0.1, 0.4)
+		if not main._tree_near(q, 4.5) and main._trees_near(q, 11.0).size() > main._trees_near(c, 11.0).size():
 			c = q
-	var wald := func(k: String, warte: float, dritte: bool) -> void:
+	# alter = so alt ist der Effekt auf dem Bild. main._shot wartet nach der Pose noch 1,2 s; ab dem Auslösen läuft die Zeit langsam.
+	var spaeter := func(alter: float, los: Callable) -> void:
+		get_tree().create_timer(maxf(1.2 - alter, 0.01)).timeout.connect(func():
+			los.call()
+			Engine.time_scale = 0.08)
+	var wald := func(k: String, alter: float, dritte: bool) -> void:
+		Engine.time_scale = 1.0
 		main.open_overlay("")
+		main.prog.upg = voll
+		main.tool_level = 12
 		var nah: Array = main._trees_near(c, 14.0).filter(func(t): return main._flat(c).distance_to(main.tree_pos(t)) > 5.0)
 		nah.sort_custom(func(a, b): return c.distance_to(main.tree_pos(a)) < c.distance_to(main.tree_pos(b)))
 		main._pose(main._flat(c) + Vector3(0, 0.3, 0), main.tree_pos(nah[0]) if not nah.is_empty() else c + Vector3.FORWARD, -0.12)
@@ -1061,16 +1079,17 @@ func posen() -> void:
 		await get_tree().create_timer(1.2).timeout
 		bereit_ms.clear()
 		srv_ms.clear()
-		req(k, _vorne(lp), "t%d" % nah[0] if not nah.is_empty() else "")
 		bereit_ms["ab_sog"] = Time.get_ticks_msec() + 23000
-		await get_tree().create_timer(warte).timeout
-	for e in [["stampf0", "ab_stampf", 0.3, true], ["stampf1", "ab_stampf", 0.85, true], ["stampf_ich", "ab_stampf", 0.9, false], ["riese0", "ab_riese", 0.6, true], ["riese1", "ab_riese", 1.1, true], ["riese_ich", "ab_riese", 1.3, false],
-			["wirbel", "ab_wirbel", 0.15, true], ["abprall", "ab_abprall", 0.3, true], ["wut_ich", "ab_wut", 1.0, false], ["wut", "ab_wut", 1.0, true]]:
+		spaeter.call(alter, func(): req(k, _vorne(lp), "t%d" % nah[0] if not nah.is_empty() else ""))
+	for e in [["stampf0", "ab_stampf", SPRUNG + 0.2, true], ["stampf1", "ab_stampf", SPRUNG + 0.45, true], ["stampf_ich", "ab_stampf", SPRUNG + 0.4, false], ["riese0", "ab_riese", FALLZEIT * 0.75, true], ["riese1", "ab_riese", FALLZEIT + 0.3, true],
+			["riese_ich", "ab_riese", FALLZEIT + 0.3, false], ["wirbel", "ab_wirbel", 0.12, true], ["abprall", "ab_abprall", 0.22, true], ["wut_ich", "ab_wut", 1.0, false], ["wut", "ab_wut", 1.0, true]]:
 		main.shot_posen.append(["k_" + e[0], wald.bind(e[1], e[2], e[3])])
 	main.shot_posen.append(["k_wut_vorn", func():
+		Engine.time_scale = 1.0
 		lp.ansicht_weiter()
 		await get_tree().create_timer(0.8).timeout])
 	main.shot_posen.append(["k_treue", func():
+		Engine.time_scale = 1.0
 		main._pose(main._flat(main.SPAWN) + Vector3(0, 0.3, 0), main.FIRE_POS, -0.05)
 		lp.toggle_view()
 		await get_tree().create_timer(0.8).timeout
@@ -1078,15 +1097,16 @@ func posen() -> void:
 		await get_tree().create_timer(0.7).timeout])
 	main.shot_posen.append(["k_rinde", func():
 		var q: Vector3 = lp.global_position + _vorne(lp) * 4.0
-		rinde_fx(1, q + Vector3(0, 1, 0), 1234.0)
-		await get_tree().create_timer(0.35).timeout])
+		spaeter.call(0.35, func(): rinde_fx(1, q + Vector3(0, 1, 0), 1234.0))])
 	main.shot_posen.append(["k_setzling", func():
 		var i: int = main._trees_near(c, 14.0)[0]
-		main._pose(main.tree_pos(i) + Vector3(4.5, 0.3, 0), main.tree_pos(i), -0.15)
+		main.open_overlay("")
+		Engine.time_scale = 1.0
+		main._pose(main.tree_pos(i) + Vector3(5.5, 0.3, 0), main.tree_pos(i), -0.1)
 		main.fell_tree(i, Vector3.LEFT)
 		await get_tree().create_timer(2.0).timeout
 		setzling_fx(i)
-		await get_tree().create_timer(2.5).timeout])
+		await get_tree().create_timer(1.8).timeout])
 	main.shot_posen.append(["k_tisch", func():
 		var n: Node3D = main.stationen.tische["huette"].node
 		main._pose(n.global_transform * Vector3(0.2, 0.2, -2.0), n.global_position, -0.35)

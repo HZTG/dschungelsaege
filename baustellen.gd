@@ -340,6 +340,8 @@ func _process(delta: float) -> void:
 	else:
 		for k in offen():
 			offen()[k][0] = maxf(0.0, float(offen()[k][0]) - delta)
+	if not headless:
+		_meister(delta)
 	if alle and offen().is_empty() and stellen.is_empty() and filme.is_empty():
 		return
 	acc -= delta
@@ -399,6 +401,24 @@ func _abgleich() -> void:
 		if not stellen.has(k):
 			stellen[k] = _neu(k, soll[k])
 	_bock()
+
+
+## Der Baumeister wartet vor seiner Hütte und klopft an seinem Hammer, solange er auf keiner Baustelle steht
+var meister := {}
+func _meister(delta: float) -> void:
+	var hut: Node3D = main.stationen.hut
+	if hut == null:
+		return
+	if meister.is_empty():
+		var s := {"leute": [], "n": hut}
+		_arbeiter(s, "holz", Vector3(-1.5, 0, -3.3), 0.25, 3)
+		meister = s.leute[0]
+	meister.n.visible = offen().is_empty()
+	if not meister.n.visible or not hut.is_visible_in_tree():
+		return
+	meister.phase += delta * 2.0
+	(meister.arm_r as Node3D).rotation.x = 1.0 + sin(meister.phase) * 0.18
+	(meister.kopf as Node3D).rotation.y = sin(meister.phase * 0.35) * 0.45
 
 
 ## Sägebock mit Kasse: hier verkauft man, bis die Sägemühle steht
