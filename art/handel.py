@@ -6,14 +6,14 @@ from rund_kit import *
 import bau_kit as bk
 reset()
 D = os.path.dirname(os.path.abspath(__file__))
-WL = mat("WoodLight", (0.78, 0.56, 0.33)); WM = mat("WoodMid", (0.62, 0.41, 0.23)); WD = mat("WoodDark", (0.4, 0.25, 0.14))
-RINDE = mat("BarkLog", (0.47, 0.31, 0.19)); STIRN = mat("StirnholzEnd", (0.9, 0.72, 0.45))
+WL = mat("WoodLight", (0.78, 0.56, 0.33)); WM = mat("WoodMid", (0.62, 0.41, 0.23)); WD = mat("WoodDark", (0.52, 0.35, 0.21))
+RINDE = mat("BarkLog", (0.62, 0.43, 0.28)); STIRN = mat("StirnholzEnd", (0.9, 0.72, 0.45))
 STEIN = mat("StoneLight", (0.72, 0.69, 0.62)); STEIND = mat("StoneDark", (0.46, 0.45, 0.45)); LEHM = mat("LehmOfen", (0.85, 0.58, 0.36)); LEHMD = mat("LehmDunkel", (0.66, 0.4, 0.24))
 EISEN = mat("IronDark", (0.27, 0.27, 0.31), 0.4, 0.5); GOLD = mat("GoldKnauf", (1.0, 0.76, 0.24), 0.4, 0.4); KUPFER = mat("KupferRohr", (0.85, 0.47, 0.27), 0.4, 0.45)
 PAPIER = mat("Papier", (0.96, 0.9, 0.74)); TINTE = mat("Tinte", (0.17, 0.14, 0.13))
 CREME = mat("StoffCreme", (0.98, 0.92, 0.76)); ROT = mat("StoffRot", (0.86, 0.23, 0.18)); ORANGE = mat("StoffOrange", (0.96, 0.52, 0.14)); GELB = mat("StoffGelb", (1.0, 0.79, 0.22))
 GRUEN = mat("StoffGruen", (0.3, 0.64, 0.32)); BLAU = mat("StoffBlau", (0.2, 0.47, 0.8)); LILA = mat("StoffLila", (0.55, 0.31, 0.68)); TUERKIS = mat("StoffTuerkis", (0.13, 0.65, 0.64)); PINK = mat("StoffPink", (0.93, 0.42, 0.56))
-LEDER = mat("Leder", (0.5, 0.28, 0.14)); LEDERH = mat("LederHell", (0.72, 0.43, 0.2)); DUNKEL = mat("Innen", (0.24, 0.16, 0.12))
+LEDER = mat("Leder", (0.64, 0.4, 0.22)); LEDERH = mat("LederHell", (0.72, 0.43, 0.2)); DUNKEL = mat("Innen", (0.24, 0.16, 0.12))
 LICHT = mat("Laternenlicht", (1.0, 0.8, 0.42), emit=(1.0, 0.66, 0.28)); GLUT = mat("Glut", (1.0, 0.45, 0.1), emit=(1.0, 0.36, 0.05))
 LAUB = mat("LeafGreen", (0.36, 0.64, 0.26)); LAUBD = mat("LeafDark", (0.22, 0.46, 0.22)); SEIL = mat("Strick", (0.82, 0.68, 0.44))
 BUNT = [ROT, GELB, TUERKIS, ORANGE, BLAU, PINK]
@@ -37,7 +37,7 @@ X, Y = W / 2, T / 2
 BUCHT = [(-8.9, 3.0, (ORANGE, CREME)), (-4.2, 4.0, (GRUEN, GELB)), (1.5, 5.0, (ROT, CREME)), (7.8, 5.2, (BLAU, CREME))]
 STOFF_WAND = [ORANGE, GRUEN, ROT, BLAU]
 HOEHE = [3.4, 3.0, 4.4, 3.5]
-FLIESE = mat("StoneFliese", (0.8, 0.66, 0.5)); FLIESE2 = mat("StoneFlieseRot", (0.7, 0.44, 0.32))
+FLIESE = mat("StoneFliese", (0.92, 0.8, 0.64)); FLIESE2 = mat("StoneFlieseRot", (0.84, 0.6, 0.46))
 r = [box((W, T, 0.07), (0, 0, 0.035), STEIND)]
 for i in range(15):
     for k in range(4):
@@ -95,7 +95,7 @@ fertig(r, "Markthalle")
 
 # ================================================================ Rucksack-Laden: ein Riesen-Rucksack, durch die Vordertasche geht man hinein
 # Boden x -3.3..3.3, y -2.8..2.8 (Kollision und Ausbau-Platz bleiben), Theke wie bisher bei (0.3, 0.6)
-SACK = mat("StoffSack", (0.9, 0.42, 0.13)); SACKD = mat("StoffSackDunkel", (0.72, 0.29, 0.09)); FUTTER = mat("StoffFutter", (0.96, 0.8, 0.5))
+SACK = mat("StoffSack", (0.97, 0.56, 0.2)); SACKD = mat("StoffSackDunkel", (0.82, 0.42, 0.14)); FUTTER = mat("StoffFutter", (0.96, 0.8, 0.5))
 s = [drehkoerper(0, 0, [(3.3, 0.0), (3.3, 0.22)], WM, 20, oben=WL, eck=6, tief=0.85)]
 def sackring(z, f, vor=0.0):
     pts = [(-1.55, 2.4), (-2.45, 2.3), (-2.95, 1.75), (-3.05, 0.6), (-3.05, -0.8), (-2.85, -2.0), (-2.2, -2.5), (-0.8, -2.62), (0.8, -2.62), (2.2, -2.5), (2.85, -2.0), (3.05, -0.8), (3.05, 0.6), (2.95, 1.75), (2.45, 2.3), (1.55, 2.4)]

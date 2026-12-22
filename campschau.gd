@@ -56,11 +56,6 @@ static func posen(main: Node, teil: String) -> void:
 			flug.look_at_from_position(n.global_transform * Vector3(2.0, 2.2, -5.0), n.position + Vector3(0, 0.9, 0))
 			flug.current = true])
 		return
-	if teil == "handel":  # TEMP149
-		for q in [["x_markt", Vector3(-52.8, 6.5, 260.0), Vector3(-52.8, 3.5, 280.0)], ["x_rucksack", Vector3(-25.0, 3.0, 266.0), Vector3(-25, 3, 280.0)], ["x_floh", LP.ort("Flohmarkt") + Basis(Vector3.UP, LP.dreh("Flohmarkt")) * Vector3(1.0, 2.0, -5.0), LP.ort("Flohmarkt") + Vector3(0, 1, 0)]]:  # TEMP149
-			sp.append([q[0], func():  # TEMP149
-				main.day_time = 0.5  # TEMP149
-				luft.call(q[1], q[2])])  # TEMP149
 	for k in LP.PLAN:
 		var e: Array = LP.PLAN[k]
 		if e[6] != teil or (str(k)[-1] in ["1", "2", "3"]):

@@ -6,12 +6,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from rund_kit import *
 reset()
 D = os.path.dirname(os.path.abspath(__file__))
-WL = mat("WoodLight", (0.78, 0.56, 0.33)); WM = mat("WoodMid", (0.62, 0.41, 0.23)); WD = mat("WoodDark", (0.4, 0.25, 0.14)); RINDE = mat("BarkLog", (0.47, 0.31, 0.19)); STIRN = mat("StirnholzEnd", (0.9, 0.72, 0.45))
+WL = mat("WoodLight", (0.78, 0.56, 0.33)); WM = mat("WoodMid", (0.62, 0.41, 0.23)); WD = mat("WoodDark", (0.52, 0.35, 0.21)); RINDE = mat("BarkLog", (0.62, 0.43, 0.28)); STIRN = mat("StirnholzEnd", (0.9, 0.72, 0.45))
 STEIN = mat("StoneLight", (0.72, 0.69, 0.62)); STEIND = mat("StoneDark", (0.46, 0.45, 0.45)); EISEN = mat("IronDark", (0.27, 0.27, 0.31)); GOLD = mat("GoldKnauf", (1.0, 0.76, 0.24)); KUPFER = mat("KupferRohr", (0.85, 0.47, 0.27))
 PAPIER = mat("Papier", (0.96, 0.9, 0.74)); PAPIERD = mat("PapierRand", (0.82, 0.68, 0.44)); TINTE = mat("Tinte", (0.17, 0.14, 0.13)); WEISS = mat("Weiss", (0.97, 0.96, 0.92))
 ROT = mat("StoffRot", (0.86, 0.23, 0.18)); ORANGE = mat("StoffOrange", (0.96, 0.52, 0.14)); GELB = mat("StoffGelb", (1.0, 0.79, 0.22)); CREME = mat("StoffCreme", (0.98, 0.92, 0.76)); GRUEN = mat("StoffGruen", (0.3, 0.64, 0.32)); BLAU = mat("StoffBlau", (0.2, 0.47, 0.8)); LILA = mat("StoffLila", (0.55, 0.31, 0.68)); TUERKIS = mat("StoffTuerkis", (0.13, 0.65, 0.64)); PINK = mat("StoffPink", (0.93, 0.42, 0.56))
 HBLAU = mat("WoodBlau", (0.2, 0.44, 0.72)); HBLAUD = mat("WoodBlauDunkel", (0.13, 0.3, 0.52)); HLILA = mat("WoodNacht", (0.3, 0.25, 0.56)); HLILAD = mat("WoodNachtDunkel", (0.2, 0.16, 0.4)); HROT = mat("WoodRot", (0.8, 0.24, 0.18))
-LAUB = mat("LeafGreen", (0.36, 0.64, 0.26)); LAUBD = mat("LeafDark", (0.22, 0.46, 0.22)); LICHT = mat("Laternenlicht", (1.0, 0.8, 0.42), emit=(1.0, 0.66, 0.28)); LEDER = mat("Leder", (0.5, 0.28, 0.14)); SEIL = mat("Strick", (0.82, 0.68, 0.44))
+LAUB = mat("LeafGreen", (0.36, 0.64, 0.26)); LAUBD = mat("LeafDark", (0.22, 0.46, 0.22)); LICHT = mat("Laternenlicht", (1.0, 0.8, 0.42), emit=(1.0, 0.66, 0.28)); LEDER = mat("Leder", (0.64, 0.4, 0.22)); SEIL = mat("Strick", (0.82, 0.68, 0.44))
 FLACH = (pi / 2, 0, 0)
 P = {}
 

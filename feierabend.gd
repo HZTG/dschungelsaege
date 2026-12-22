@@ -43,7 +43,7 @@ func bauen() -> void:
 	tafel_txt.width = 290
 	tafel_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tafel_txt.position = Vector3(0, 1.25, -0.29)  # Blender y 0.25 -> Godot z -0.25, knapp davor
-	tafel_txt.rotation = Vector3(0.12, PI, 0)  # so schräg wie die Tafel, sonst steckt die obere Hälfte im Holz
+	tafel_txt.rotation = Vector3(-0.12, PI, 0)  # so schräg wie die Tafel (oben nach hinten), sonst steckt die halbe Schrift im Holz
 	tafel.add_child(tafel_txt)
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
