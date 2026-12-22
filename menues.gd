@@ -211,6 +211,9 @@ func figur(parent: Node) -> void:
 
 # ---------------------------------------------------------------- Ladebild
 
+const LADE_RUHIG := 6        # so viele flüssige Bilder hintereinander, dann ist die Welt da
+const LADE_MAX_MS := 2500
+
 func ladebild() -> void:
 	if headless:
 		return
@@ -240,7 +243,13 @@ func ladebild() -> void:
 	var l: Label = main._lbl(v, 20, Color(1, 0.95, 0.85))
 	l.text = "Tipp: " + LADE_TIPPS[k]
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Update 152: nur so lange, wie die ersten Bilder wirklich stocken (vorher immer 2,3 Sekunden)
+	var ab := Time.get_ticks_msec()
+	var ruhig := 0
+	while ruhig < LADE_RUHIG and Time.get_ticks_msec() - ab < LADE_MAX_MS:
+		var t0 := Time.get_ticks_msec()
+		await get_tree().process_frame
+		ruhig = ruhig + 1 if Time.get_ticks_msec() - t0 < 50 else 0
 	var tw := bg.create_tween()
-	tw.tween_interval(1.6)
-	tw.tween_property(bg, "modulate:a", 0.0, 0.7)
+	tw.tween_property(bg, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(cl.queue_free)
