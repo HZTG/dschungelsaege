@@ -30,6 +30,7 @@ var arm_r: Node3D
 var leg_l: Node3D
 var leg_r: Node3D
 var tool_pivot: Node3D
+var vtool: Node3D            # Werkzeug in der Ich-Sicht (hotbar.gd blendet es aus)
 var tools: Array = []       # ein Modell pro Werkzeug-Stufe (art/werkzeuge.py)
 var weapon_pivot: Node3D
 var weapons: Array = []
@@ -315,7 +316,7 @@ func _ready() -> void:
 		sleeve.position = Vector3(0.02, -0.05, 0.25)
 		sleeve.material_override = shirt_mat
 		view_pivot.add_child(sleeve)
-		var vtool := Node3D.new()
+		vtool = Node3D.new()
 		vtool.position = Vector3(0, 0, 0)
 		vtool.scale = Vector3.ONE * 0.6
 		view_pivot.add_child(vtool)
@@ -599,7 +600,7 @@ func _update_visuals(delta: float) -> void:
 		_apply_skin(0)
 	var ttl: String = main.title_of(player_name)
 	name_label.text = "Lv %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
-	crown.visible = main.stats.size() > 1 and main.top_name() == player_name
+	crown.visible = main.stats.size() > 1 and main.top_name() == player_name and not (is_local() and first_person)
 	crown.rotation.y += delta
 	var tier: int = main.tool_tier()
 	var has_saw: bool = main.TOOL_TIERS[tier].get("saw", false)
@@ -907,6 +908,9 @@ func _local_move(delta: float) -> void:
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
 		return
+	if main.kreativ.flug and ride_t < 0.0:
+		main.kreativ.fliege(self, delta)
+		return
 	if ride_t >= 0.0:  # Update 43: Floss / Seilbahn faehrt dich
 		ride_t = minf(1.0, ride_t + delta / ride_dur)
 		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
@@ -1035,6 +1039,8 @@ func _local_chop(delta: float) -> void:
 	if main.schmiede2 and main.schmiede2.aktiv():  # Update 106: Linksklick ist der Hammer
 		chopping = false
 	if main.bauwerk and main.bauwerk.park.schnitzt:  # C-Liste: beim Schnitzen ist Linksklick die Kettensäge
+		chopping = false
+	if main.hotbar.wahl != 0:  # Waffe oder Sache in der Hand: Linksklick benutzt sie
 		chopping = false
 	var clicked := (klick_neu or Input.is_action_just_pressed("chop")) and chopping
 	klick_neu = false
@@ -1258,9 +1264,10 @@ func _local_shoot(delta: float) -> void:
 	var w: int = main.weapon_level - 1  # beste gekaufte Waffe
 	if w < 0 or shoot_timer > 0.0 or squash_t > 0.0 or not _playing() or main.build_mode:
 		return
-	if not _gedrueckt("shoot"):
+	if not _gedrueckt("shoot") and not (main.hotbar.waffe_dran() and _gedrueckt("chop")):
 		return
 	klick.erase("shoot")
+	klick.erase("chop")
 	shoot_timer = float(main.WEAPONS[w].cd)
 	var rng: float = main.WEAPONS[w].range
 	var hit := _aim(rng)

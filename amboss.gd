@@ -928,6 +928,27 @@ func pruef() -> Array:
 				continue
 			out.append("%s <- %s %s" % [k, str(mi.get_path()).right(70), str((mi as Node3D).global_position) if mi is Node3D else ""])
 		n.queue_free()
+	for k in KAM:  # freie Sicht: Strahlen von der Kamera zum Ding, gegen alle Modelle (_treffer lässt große und die Spielfigur aus)
+		var auge: Vector3 = st.global_transform * KAM[k][0]
+		var hin: Vector3 = st.global_transform * KAM[k][1]
+		var quer: Vector3 = (hin - auge).cross(Vector3.UP).normalized() * 0.3
+		for mi in alle:
+			if not mi.is_visible_in_tree() or mi.mesh == null or (szene and szene.is_ancestor_of(mi)):
+				continue
+			var inv: Transform3D = mi.global_transform.affine_inverse()
+			if not mi.get_aabb().intersects_segment(inv * auge, inv * hin):
+				continue
+			var ecken: PackedVector3Array = mi.mesh.get_faces()
+			for q in [-1.0, 0.0, 1.0]:
+				var nah := INF
+				var ende: Vector3 = inv * auge.lerp(hin + quer * q, 0.75)
+				for e in range(0, ecken.size(), 3):
+					var tr_p = Geometry3D.segment_intersects_triangle(inv * auge, ende, ecken[e], ecken[e + 1], ecken[e + 2])
+					if tr_p != null:
+						nah = minf(nah, auge.distance_to(mi.global_transform * tr_p))
+				if nah < INF:
+					out.append("sicht_%s verdeckt nach %.2f m <- %s" % [k, nah, str(mi.get_path()).right(60)])
+					break
 	var d: Node3D = st.get_node_or_null("StDeko")
 	if d:
 		out.append("info deko lokal %s dreh %.2f" % [d.position, d.rotation.y])

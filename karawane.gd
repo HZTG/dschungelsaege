@@ -204,14 +204,7 @@ func bauen() -> void:
 
 
 func _ware_zeigen(mi: MeshInstance3D, w: String) -> void:
-	mi.scale = Vector3.ONE * 1.6
-	if w in main.MINE_ITEM_MESH:
-		mi.mesh = main.glb_mesh("res://models/minen.glb", main.MINE_ITEM_MESH[w])
-		mi.material_override = null
-		mi.scale = Vector3.ONE * 2.2
-	else:
-		mi.mesh = main.item_mesh
-		mi.material_override = main.item_mats.get(w)
+	main.item_modell(mi, w, 0.8)
 
 
 # ---------------------------------------------------------------- Ablauf (jeder Client für sich, aus Spieltag + Uhrzeit)

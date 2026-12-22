@@ -567,7 +567,7 @@ func _eingabe(delta: float) -> void:
 	var lp = main.local_player
 	if hand == "" or lp == null or cd_lokal > 0.0 or main.build_mode or main.overlay_kind != "" or not hat(hand):
 		return
-	if not Input.is_action_pressed("shoot") or not lp._playing():
+	if not (Input.is_action_pressed("shoot") or (main.hotbar.waffe_dran() and Input.is_action_pressed("chop"))) or not lp._playing():
 		return
 	cd_lokal = float(WZ[hand].cd)
 	var ziel := Vector3.ZERO
@@ -672,6 +672,10 @@ func _ego(delta: float) -> void:
 	var zeigt := hand if art == "" or art == "wurf" else art
 	if art == "wurf":
 		zeigt = "wurf"
+	var rechts: bool = main.hotbar.waffe_dran()  # aus der Leiste gewählt: liegt vorn in der rechten Hand
+	if rechts and zeigt == "" and main.weapon_level > 0:
+		zeigt = "wurf"
+		ego_w = main.weapon_level - 1
 	ego.visible = lp.first_person and (zeigt != "") and main.overlay_kind == ""
 	if not ego.visible:
 		return
@@ -684,8 +688,8 @@ func _ego(delta: float) -> void:
 	tt.waffe.visible = zeigt == "wurf"
 	var a := ego_t
 	var k := minf(1.0, delta * 12.0)
-	ego.position = ego.position.lerp(Vector3(-0.36, -0.4, -0.7), k)
-	ego.rotation = ego.rotation.lerp(Vector3(0.1, -0.3, 0), k)
+	ego.position = ego.position.lerp(Vector3(0.36 if rechts else -0.36, -0.4, -0.7), k)
+	ego.rotation = ego.rotation.lerp(Vector3(0.1, 0.3 if rechts else -0.3, 0), k)
 	match zeigt:
 		"topf":
 			tt.topf.position = Vector3(0, -0.05, 0)
