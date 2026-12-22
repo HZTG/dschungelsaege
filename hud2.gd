@@ -283,13 +283,11 @@ func _quests() -> void:
 	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
 	var liste := []  # [icon, titel, unter, wert 0..1 oder -1, ziel, zielname, wichtig]
 	# Update 87 (Testlauf: Tutorial geht unter): Lumis aktueller Schritt steht ganz oben, der Kompass zeigt auf Lumi
-	var ts := int(m.cfg.get("tut", 0))
-	if ts < m.TUT.size():
-		var txt: String = str(m.TUT[ts][0]).split(".  ")[0].split("!  ")[0]
-		if txt.length() > 70:
-			txt = txt.substr(0, 67) + "..."
+	if m.tutor and not m.tutor.fertig():
+		var ts: int = m.tutor.schritt()
+		var txt: String = tr(m.tutor.SCHRITTE[ts][1])
 		var lp: Vector3 = m.tut_fee.global_position if m.tut_fee and m.tut_fee.visible else Vector3.INF
-		liste.append(["fee", "Lumi: Schritt %d von %d" % [ts + 1, m.TUT.size()], txt, float(ts) / m.TUT.size(), lp, "Lumi", true])
+		liste.append(["fee", "Lumi: Schritt %d von %d" % [ts + 1, m.tutor.n()], txt, float(ts) / m.tutor.n(), lp, "Lumi", true])
 	if int(m.carry.get(me, 0)) >= m.bag_cap():
 		var abg := _abgabe(pp)
 		liste.append(["st_muehle", "Rucksack voll!", "Bring das Holz zur Mühle oder zu einem Laster", -1.0, abg, "Abgabe", true])
