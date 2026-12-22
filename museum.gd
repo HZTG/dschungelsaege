@@ -153,26 +153,23 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "Museum"
 	main.add_child(node)
-	var holz := Color(0.55, 0.36, 0.2)
 	fk.teil(node, "museum", "Museum", Vector3.ZERO)  # Boden, Wände, Säulen, Kuppel: art/museum.py
 	innen = Node3D.new()  # alles, was auf dem Boden steht
 	innen.position.y = 0.06
 	node.add_child(innen)
-	fk.schild(node, "MUSEUM", Vector3(0, 3.88, -5.02), 64, Color(0.3, 0.2, 0.1))
+	fk.schild(node, "MUSEUM", Vector3(0, 3.92, -5.13), 64, Color(0.3, 0.2, 0.1))
 	# Vitrinen links (Fossilien) und rechts (Fundstücke), Glas oben drauf
 	for seite in [-1, 1]:
-		var x: float = 4.6 * seite
-		fk.kiste(innen, Vector3(1.2, 0.9, 6.0), Vector3(x, 0.45, 0.2), holz)
-		var g = fk.kiste(innen, Vector3(1.1, 0.7, 5.9), Vector3(x, 1.25, 0.2), Color.WHITE)
+		var wo := Vector3(4.6 * seite, 0, 0.2)
+		fk.teil(innen, "museum", "Vitrine", wo)
+		var g = fk.teil(innen, "museum", "VitrineGlas", wo)
 		g.material_override = fk.glas()
 		g.name = "Glas"
-		fk.kiste(innen, Vector3(1.2, 0.06, 6.0), Vector3(x, 1.63, 0.2), holz)  # Rahmen oben
-	fk.kiste(node, Vector3(7.6, 0.08, 0.4), Vector3(0, 0.94, 4.5), holz)  # Holz-Regale an der Rückwand
-	fk.kiste(node, Vector3(7.6, 0.08, 0.4), Vector3(0, 2.14, 4.5), holz)
-	fk.kiste(innen, Vector3(1.6, 1.0, 0.7), Vector3(0, 0.5, 3.2), holz)  # Pult des Kurators
-	fk.schild(node, "FOSSILIEN & STEINE", Vector3(-5.69, 2.75, 0.2), 30, Color(0.3, 0.2, 0.1), PI / 2)
-	fk.schild(node, "FUNDSTÜCKE", Vector3(5.69, 2.75, 0.2), 30, Color(0.3, 0.2, 0.1), -PI / 2)
-	fk.schild(node, "SELTENE HÖLZER", Vector3(0, 3.5, 4.69), 34, Color(0.3, 0.2, 0.1), PI)
+	fk.teil(node, "museum", "MuseumRegal", Vector3(0, 0, 4.48))  # Holz-Regale an der Rückwand
+	fk.teil(innen, "museum", "MuseumPult", Vector3(0, 0, 3.2))  # Pult des Kurators
+	fk.schild(node, "FOSSILIEN & STEINE", Vector3(-5.64, 2.75, 0.2), 30, Color(0.3, 0.2, 0.1), PI / 2)
+	fk.schild(node, "FUNDSTÜCKE", Vector3(5.64, 2.75, 0.2), 30, Color(0.3, 0.2, 0.1), -PI / 2)
+	fk.schild(node, "SELTENE HÖLZER", Vector3(0, 3.5, 4.63), 34, Color(0.3, 0.2, 0.1), PI)
 	fk.kollision(node, [[Vector3(12.0, 4.2, 0.3), Vector3(0, 2.1, 4.85)], [Vector3(0.3, 4.2, 9.7), Vector3(-5.85, 2.1, -0.15)],
 		[Vector3(0.3, 4.2, 9.7), Vector3(5.85, 2.1, -0.15)], [Vector3(1.2, 1.6, 6.0), Vector3(-4.6, 0.8, 0.2)], [Vector3(1.2, 1.6, 6.0), Vector3(4.6, 0.8, 0.2)],
 		[Vector3(1.6, 1.0, 0.7), Vector3(0, 0.5, 3.2)], [Vector3(0.64, 3.6, 0.64), Vector3(-4.5, 1.8, -4.6)], [Vector3(0.64, 3.6, 0.64), Vector3(-2.2, 1.8, -4.6)],

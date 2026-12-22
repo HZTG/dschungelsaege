@@ -3652,7 +3652,7 @@ func _build_camp() -> void:
 	st = _station("trophaeen", camp)
 	_box(Vector3(6, 0.8, 2.2), Vector3(0, 0.4, 0), Color(0.45, 0.3, 0.2), st)
 	_box(Vector3(6, 0.25, 2.4), Vector3(0, 0.9, 0), Color(1, 0.8, 0.25), st, false)
-	_dress(st, "Trophaeen")
+	_dress(st, "Trophaeen", [], "res://models/spassviertel.glb")
 	trophy_root = Node3D.new()
 	st.add_child(trophy_root)
 	var trl := _label("TROPHÄEN", o + Vector3(0, 4.2, 0), st, 80)

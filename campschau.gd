@@ -1,6 +1,6 @@
 extends RefCounted
 ## Kontrollbilder Camp (--campschau=TEIL): jedes Gebäude schräg von vorn, Straßen, Platz, Abend und Nacht.
-## Teile: ein Viertel aus lagerplan.gd (handwerk, helfer, handel, wohnen, spass, abenteuer), "wege", "nacht", "figuren".
+## Teile: ein Viertel aus lagerplan.gd (handwerk, helfer, handel, wohnen, spass, abenteuer), "wege", "nacht", "figuren", "spass2" (Spaß-Viertel innen, hinten und aus der Nähe).
 ## Mit --campzahl: Meshes, Materialien, Lichter und Zeichen-Aufrufe zählen.
 
 const LP := preload("res://lagerplan.gd")
@@ -55,6 +55,21 @@ static func posen(main: Node, teil: String) -> void:
 			var n: Node3D = mu.da[13].n
 			flug.look_at_from_position(n.global_transform * Vector3(2.0, 2.2, -5.0), n.position + Vector3(0, 0.9, 0))
 			flug.current = true])
+		return
+	if teil == "spass2":
+		for v in [["halle_innen", "Halle", Vector3(0, 2.2, -5.4), Vector3(0, 1.8, 6)], ["halle_ecke", "Halle", Vector3(-2, 2.4, 3.5), Vector3(5, 1.6, -0.5)], ["halle_hinten", "Halle", Vector3(9, 5, 19), Vector3(0, 3, 0)],
+			["taverne_garten", "Taverne", Vector3(1.0, 2.6, -8.2), Vector3(-1.2, 1.4, -1)], ["taverne_krug", "Taverne", Vector3(6, 3, -10), Vector3(1, 3.5, 0)],
+			["museum_innen", "Museum", Vector3(0, 2.4, -4.2), Vector3(0, 1.6, 4)], ["museum_vitrine", "Museum", Vector3(0.8, 2.2, 1.0), Vector3(-4.6, 1.0, 0)],
+			["ruhm_nah", "Ruhmeshalle", Vector3(-1.5, 2.6, -6), Vector3(0, 2.4, 1)], ["park_nah", "SkulpturenPark", Vector3(0, 5.5, -6.5), Vector3(0, 0.8, 1)],
+			["duell_nah", "DuellPlatz", Vector3(2.5, 2.6, -5.5), Vector3(0, 1.6, 1)], ["brunnen_nah", "Wunschbrunnen", Vector3(-2, 2.4, -4), Vector3(0, 1.9, 0)],
+			["wette_nah", "WetterWette", Vector3(0, 2, -5), Vector3(0, 2, 0)], ["teich_nah", "teich", Vector3(-3.5, 3.2, 8.5), Vector3(0, 0.8, 0)]]:
+			sp.append([v[0], func():
+				main.day_time = 0.5
+				var b := Basis(Vector3.UP, LP.dreh(v[1]))
+				luft.call(LP.ort(v[1]) + b * (v[2] as Vector3), LP.ort(v[1]) + b * (v[3] as Vector3))])
+		sp.append(["konzert", func():
+			main.day_time = 0.5
+			luft.call(main.FIRE_POS + Vector3(-4.5, 3.4, -2.5), main.FIRE_POS + Vector3(8, 1.8, 0))])
 		return
 	for k in LP.PLAN:
 		var e: Array = LP.PLAN[k]

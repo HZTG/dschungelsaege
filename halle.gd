@@ -95,6 +95,7 @@ func _collision() -> void:
 		[Vector3(4.8, 1.2, 0.3), Vector3(-5.6, 0.6, -6)], [Vector3(4.8, 1.2, 0.3), Vector3(5.6, 0.6, -6)],
 		[Vector3(0.7, 5.3, 0.6), Vector3(-3.1, 2.65, -6.05)], [Vector3(0.7, 5.3, 0.6), Vector3(3.1, 2.65, -6.05)],
 		[Vector3(1.7, 7.4, 1.7), Vector3(-7.75, 3.7, -5.9)], [Vector3(1.7, 7.4, 1.7), Vector3(7.75, 3.7, -5.9)],  # Ecktürme
+		[Vector3(1.4, 6.0, 1.4), Vector3(-7.65, 3.0, 5.65)], [Vector3(1.4, 6.0, 1.4), Vector3(7.65, 3.0, 5.65)],
 		[Vector3(17.4, 0.4, 13.8), Vector3(0, 5.2, -0.4)], [Vector3(2.6, 1.1, 1.5), HUT_POS + Vector3(0, 0.55, 0)],
 		[Vector3(2.6, 1.1, 1.5), HL_POS + Vector3(0, 0.55, 0)]]
 	for x in SLOT_X:
@@ -116,17 +117,10 @@ func _mi(mesh_name: String, pos: Vector3, parent: Node3D = null, file := GLB) ->
 	return mi
 
 
-## Dunkles Brett an zwei Stangen von der Decke (Update 147: die Schrift schwebte frei in der Luft)
+## Rundes Brett an zwei Seilen von der Decke (Update 147: die Schrift schwebte frei in der Luft)
 func _haengeschild(text: String, c: Color, pos: Vector3) -> void:
-	_label(text, 40, c, pos)
-	for b in [[Vector3(2.3, 0.44, 0.06), Vector3(0, 0, 0.05)], [Vector3(0.05, 1.8, 0.05), Vector3(-0.9, 1.1, 0.05)], [Vector3(0.05, 1.8, 0.05), Vector3(0.9, 1.1, 0.05)]]:
-		var bm := BoxMesh.new()
-		bm.size = b[0]
-		bm.material = main._mat(Color(0.2, 0.11, 0.06))
-		var mi := MeshInstance3D.new()
-		mi.mesh = bm
-		mi.position = pos + b[1]
-		hall.add_child(mi)
+	_label(text, 40, c, pos + Vector3(0, 0, -0.02))
+	_mi("HaengeSchild", pos + Vector3(0, 0, 0.05))
 
 
 func _label(text: String, size: int, c: Color, pos: Vector3, parent: Node3D = null) -> Label3D:
@@ -173,7 +167,7 @@ func _build() -> void:
 	jack_lbl = _label("JACKPOT", 70, Color(1, 0.85, 0.25), Vector3(-3.2, 3.75, 5.5))
 	for i in SLOT_X.size():
 		var x: float = SLOT_X[i]
-		_mi("Automat", Vector3(x, 0, SLOT_Z))
+		_mi("Automat%d" % i, Vector3(x, 0, SLOT_Z))
 		levers.append(_mi("Hebel", Vector3(x + 0.72, 1.15, SLOT_Z)))
 		var rs := []
 		for r in 3:
@@ -186,7 +180,7 @@ func _build() -> void:
 			hall.add_child(sp)
 			rs.append(sp)
 		reels3d.append(rs)
-		_label("HOLZ-BANDIT", 24, Color(1, 0.95, 0.6), Vector3(x, 2.18, SLOT_Z - 0.42))
+		_label("HOLZ-BANDIT", 24, Color(1, 0.95, 0.6), Vector3(x, 2.18, SLOT_Z - 0.44))
 	# Affen-Huetchenspiel: Tisch, drei Kokosschalen, goldene Nuss, Affe als Croupier mit Fliege
 	_mi("Spieltisch", HUT_POS)
 	for i in 3:
@@ -209,24 +203,12 @@ func _build() -> void:
 	hall.add_child(dealer)
 	for pn in ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"]:  # art/affe.py
 		_mi(pn, main.glb_pos("res://models/affe.glb", pn), dealer, "res://models/affe.glb")
-	var fl := MeshInstance3D.new()  # Fliege
-	var fb := BoxMesh.new()
-	fb.size = Vector3(0.36, 0.14, 0.06)
-	fl.mesh = fb
-	fl.material_override = main._mat(Color(0.85, 0.1, 0.12))
-	fl.position = Vector3(0, 1.08, -0.3)
-	dealer.add_child(fl)
+	_mi("Fliege", Vector3(0, 1.08, -0.3), dealer)
 	_haengeschild("Affen-Hütchen", Color(1, 0.8, 0.4), HUT_POS + Vector3(0, 2.6, 0.9))
 	# Hoch oder Tief: Tisch, grosse Spielkarte, Papagei als Kartengeber
 	_mi("Spieltisch", HL_POS)
-	var card := MeshInstance3D.new()
-	var cq := BoxMesh.new()
-	cq.size = Vector3(0.6, 0.85, 0.03)
-	card.mesh = cq
-	card.material_override = main._mat(Color(0.97, 0.95, 0.9))
-	card.position = HL_POS + Vector3(0, 1.55, 0.2)
+	var card := _mi("Spielkarte", HL_POS + Vector3(0, 1.55, 0.2))
 	card.rotation.x = -0.15
-	hall.add_child(card)
 	card_lbl = _label("?", 120, Color(0.75, 0.1, 0.1), Vector3(0, 0, -0.03), card)
 	card_lbl.outline_size = 0
 	parrot = Node3D.new()

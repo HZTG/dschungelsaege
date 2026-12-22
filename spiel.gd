@@ -100,7 +100,7 @@ func _rad_bauen() -> void:
 	if headless:
 		return
 	main._hide_meshes(st, [])
-	_mi("RadGestell", st)
+	_mi("RadGestell", st, Vector3.ZERO, "res://models/spassviertel.glb")
 	_mi("RadScheibe", scheibe)
 	for k in FELDER.size():
 		var piv := Node3D.new()

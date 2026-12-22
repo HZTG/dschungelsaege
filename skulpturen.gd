@@ -9,6 +9,7 @@ extends Node
 var main: Node
 var bw: Node
 var headless := DisplayServer.get_name() == "headless"
+const VIERTEL := "res://models/spassviertel.glb"  # art/spassviertel.py
 const GLB := "res://models/bauwerk.glb"
 const MOTIVE := ["Baer", "Affe", "Totem", "Holzfaeller", "Pilz", "Tukan"]
 const NAMEN := {"Baer": "Bär", "Affe": "Affe", "Totem": "Totem", "Holzfaeller": "Holzfäller", "Pilz": "Pilz", "Tukan": "Tukan"}
@@ -209,19 +210,19 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "SkulpturenPark"
 	main.add_child(node)
-	var bock := _mi("Schnitzbock", BOCK, node)
+	var bock := _mi("Schnitzbock", BOCK, node, VIERTEL)
 	teller = Node3D.new()
 	teller.position = DREH
 	bock.add_child(teller)
 	rohling = _mi("Rohling", Vector3.ZERO, teller)
 	figur_bock = _mi("Baer", Vector3.ZERO, teller)
-	var vl := _mi("Vorlagen", VORLAGEN, node)
+	var vl := _mi("Vorlagen", VORLAGEN, node, VIERTEL)
 	for i in MOTIVE.size():
 		var m := _mi(MOTIVE[i], Vector3(-1.35 + i * 0.54, 1.04, 0), vl)
 		m.scale = Vector3.ONE * 0.22
 		m.rotation.y = PI  # schaut nach vorn (zum Betrachter)
 		minis.append(m)
-	_mi("ParkSchild", SCHILD, node)
+	_mi("ParkSchild", SCHILD, node, VIERTEL)
 	var sch := Label3D.new()
 	sch.font = main.font_bold
 	sch.text = "SKULPTUREN-PARK"
@@ -238,7 +239,7 @@ func bauen() -> void:
 	vt.position = VORLAGEN + Vector3(0, 1.75, 0.13)  # vor dem Kopfbrett (Vorderseite bei z 0.145)
 	node.add_child(vt)
 	for i in SOCKEL.size():
-		var so := _mi("Sockel", SOCKEL[i], node)
+		var so := _mi("Sockel", SOCKEL[i], node, VIERTEL)
 		so.rotation.y = PI if SOCKEL[i].z < 0 else 0.0
 		var fg := _mi("Baer", SOCKEL[i] + Vector3(0, 0.75, 0), node)
 		fg.rotation.y = so.rotation.y
@@ -254,7 +255,7 @@ func bauen() -> void:
 		l.rotation.y = PI
 		so.add_child(l)
 		schilder.append(l)
-	var bank := _mi("Parkbank", Vector3(6.6, 0, GANG_Z), node)
+	var bank := _mi("Parkbank", Vector3(6.6, 0, GANG_Z), node, VIERTEL)
 	bank.rotation.y = PI / 2
 	var body := StaticBody3D.new()
 	node.add_child(body)
@@ -285,9 +286,9 @@ func bauen() -> void:
 		besucher.append({"n": n, "k": km, "blase": bl, "i": k * 3, "halt": 0.0, "t": float(k), "pos": SCHILD + Vector3(0, 0, -1.5 - k * 2.0)})
 
 
-func _mi(name: String, pos: Vector3, parent: Node3D) -> MeshInstance3D:
+func _mi(name: String, pos: Vector3, parent: Node3D, glb := GLB) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh(GLB, name)
+	mi.mesh = main.glb_mesh(glb, name)
 	mi.position = pos
 	parent.add_child(mi)
 	return mi
