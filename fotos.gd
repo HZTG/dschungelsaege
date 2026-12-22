@@ -620,7 +620,7 @@ func _process(delta: float) -> void:
 			var nm: String = MOTIV_NAME.get(motiv, "Dschungel")
 			var such := "%s   ·   Look: %s\n" % [MODI[modus], LOOKS[look]]
 			if modus == 0:
-				such += "Motiv: %s%s\n[P] auslösen   [1] Freie Kamera   [R] Look   [Esc] weg" % [nm, (" (%s)" % motiv_name) if motiv_name != "" else ""]
+				such += "Motiv: %s%s\n[P] auslösen   [1] Freie Kamera   [R] Look   [Esc] weg" % [nm, (" (%s)" % tr(motiv_name)) if motiv_name != "" else ""]
 			elif modus == 1:
 				such += "Pose: %s\n[P] Klick!   [Q][E] Pose   [R] Look   [1] Selfie\nMaus drehen   Mausrad näher   [W][S] hoch, runter" % POSEN[pose_nr][0]
 			else:

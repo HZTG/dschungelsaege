@@ -312,6 +312,7 @@ func _get_message(src: StringName, _ctx: StringName) -> StringName:
 
 func englisch(s: String, tiefe := 0) -> String:
 	if voll.has(s):
+		merken[voll[s]] = voll[s]
 		return voll[s]
 	if merken.has(s):
 		return merken[s]
@@ -321,6 +322,7 @@ func englisch(s: String, tiefe := 0) -> String:
 	if merken.size() > SPEICHER:
 		merken.clear()
 	merken[s] = e
+	merken[e] = e  # Englisches nicht noch einmal übersetzen, wenn es in einem zusammengesetzten Text steckt
 	return e
 
 
