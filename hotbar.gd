@@ -37,6 +37,12 @@ func bauen() -> void:
 	main.ui_root.add_child(bar)
 
 
+## Handy: so groß, wie zwischen Joystick und Knöpfen Platz ist
+func anpassen() -> void:
+	bar.pivot_offset = Vector2(FELDER * BREIT * 0.5, HOCH)
+	bar.scale = Vector2.ONE * clampf((main.ui_root.size.x - 770.0) / (FELDER * BREIT), 0.85, 1.25)
+
+
 # ---------------------------------------------------------------- Belegung
 
 func item(platz: int) -> String:
@@ -308,8 +314,9 @@ func _malen() -> void:
 		var bild := _bild(i)
 		if bild:
 			bar.draw_texture_rect(bild, Rect2(r.get_center() - Vector2(20, 18), Vector2(40, 40)), false, Color.WHITE if voll else Color(0.25, 0.22, 0.2, 0.55))
-		bar.draw_string_outline(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.1, 0.05, 0.02))
-		bar.draw_string(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.9, 0.55))
+		if not main.mobile:  # am Handy tippt man das Feld an
+			bar.draw_string_outline(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.1, 0.05, 0.02))
+			bar.draw_string(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.9, 0.55))
 		if i >= ERSTE and voll and main.rauchen.brennt(main._my_id()) == item(i):  # brennt: so viel ist noch übrig
 			var br: float = (r.size.x - 14.0) * main.rauchen.rest(main._my_id())
 			bar.draw_rect(Rect2(r.position.x + 7, r.position.y + 21, r.size.x - 14, 4), Color(0.1, 0.05, 0.02, 0.7))
@@ -325,9 +332,11 @@ func _malen() -> void:
 		var a := clampf(float(name_bis - jetzt) / 400.0, 0.0, 1.0)
 		var k := item_dran()
 		var zeile: String = tr(main.tool_name()) if wahl == 0 else (tr(_waffen_name()) if wahl == 1 else "%s: %s" % [tr(main.ITEMS[k].name), tr(str(main.ITEMS[k].use))] if k != "" else "")
-		if wahl > 0 and zeile != "":
+		if wahl > 0 and zeile != "" and not main.mobile:
 			zeile += "   " + tr("(Linksklick)")
 		var pos := Vector2(-150, -14)
+		if main.mobile and main.faehig.slots.keys().any(func(s): return main.faehig.stufe(s) > 0):
+			pos.y -= (main.faehig.FINGER + 12.0) / bar.scale.y  # über den Fähigkeiten
 		bar.draw_string_outline(f, pos, zeile, HORIZONTAL_ALIGNMENT_CENTER, FELDER * BREIT + 300, 18, 8, Color(0.08, 0.04, 0.02, a))
 		bar.draw_string(f, pos, zeile, HORIZONTAL_ALIGNMENT_CENTER, FELDER * BREIT + 300, 18, Color(1, 0.96, 0.85, a))
 

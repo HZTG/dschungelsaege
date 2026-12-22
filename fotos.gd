@@ -625,6 +625,8 @@ func _process(delta: float) -> void:
 				such += "Pose: %s\n[P] Klick!   [Q][E] Pose   [R] Look   [1] Selfie\nMaus drehen   Mausrad näher   [W][S] hoch, runter" % POSEN[pose_nr][0]
 			else:
 				such += "Bitte lächeln!\n[P] Klick!   [R] Look   [1] Sucher\nMaus drehen   Mausrad näher"
+			if main.mobile:  # nur die ersten zwei Zeilen: was die Knöpfe tun, steht auf den Knöpfen
+				such = "\n".join(such.split("\n").slice(0, 2))
 			sucher_txt.text = such
 		if frei():
 			f_hoch = clampf(f_hoch + (Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")) * delta * 1.6, -0.9, 2.5 if modus == 1 else 0.6)
