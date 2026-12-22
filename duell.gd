@@ -319,14 +319,14 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "DuellPlatz"
 	main.add_child(node)
-	fk.teil(node, GLB, "DuellTor", Vector3(0, 0, TOR_Z))
+	fk.teil(node, "spassviertel", "DuellTor", Vector3(0, 0, TOR_Z))
 	pendel = fk.teil(node, GLB, "DuellPendel", Vector3(0, 3.18, TOR_Z))
 	schild = fk.schild(node, "", Vector3(0, 3.3, TOR_Z - 0.2), 30, Color(0.3, 0.17, 0.07))
 	for i in 2:
 		var b := Node3D.new()
 		b.position = Vector3(X[i], 0, 0)
 		node.add_child(b)
-		fk.teil(b, GLB, "DuellBock", Vector3.ZERO)
+		fk.teil(b, "spassviertel", "DuellBock", Vector3.ZERO)
 		var s := {"bock": b, "zug": 1.0, "zug_t": 9.0}
 		var lang: MeshInstance3D = fk.rolle(b, STAMM_R, 1.5, Vector3(SCHNITT - 0.775, STAMM_Y, 0), Color.WHITE, 9, Vector3(0, 0, PI / 2))
 		s["kern"] = fk.rolle(b, STAMM_R - 0.004, 0.05, Vector3(SCHNITT, STAMM_Y, 0), Color.WHITE, 9, Vector3(0, 0, PI / 2))
@@ -341,7 +341,7 @@ func bauen() -> void:
 		b.add_child(s.axt)
 		fk.teil(s.axt, "aexte", "SAxt4", Vector3.ZERO, PI)
 		s["marke"] = fk.teil(node, GLB, "DuellMarke", Vector3(1.62 * signf(X[i]), 0.45, TOR_Z))
-		s["name"] = fk.schild(node, "", Vector3(1.62 * signf(X[i]), 3.08, TOR_Z - 0.05), 26, Color(1, 0.94, 0.8))
+		s["name"] = fk.schild(node, "", Vector3(1.62 * signf(X[i]), 3.08, TOR_Z - 0.07), 26, Color(1, 0.94, 0.8))
 		seiten.append(s)
 	fk.teil(node, GLB, "Trommel", Vector3(0, 0, 0.35))
 	affe = Figuren.bauen(main, node, "affe", Vector3(0, 0, 0.95), 0.0)

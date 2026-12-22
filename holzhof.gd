@@ -131,7 +131,7 @@ func bauen() -> void:
 	node.name = "Holzhof"
 	main.add_child(node)
 	var m := MeshInstance3D.new()
-	m.mesh = main.glb_mesh(GLB, "Hof")
+	m.mesh = main.glb_mesh("res://models/handel.glb", "Holzhof")  # Update 149: art/handel.py
 	node.add_child(m)
 	blatt = _teil("HofBlatt", SAEGE)
 	zeiger = _teil("HofZeiger", ZIFFER + Vector3(0, 0, -0.03))

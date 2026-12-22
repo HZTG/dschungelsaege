@@ -174,9 +174,9 @@ func bauen() -> void:
 		w.position = sp
 		w.rotation.y = atan2(sp.x, sp.z)  # Vorderseite (-Z) zur Platz-Mitte
 		node.add_child(w)
-		var g: MeshInstance3D = d.teil("StandGestell", w)
-		var dach: MeshInstance3D = d.teil("StandDach", w, Vector3(0, 2.45, 0.3))
-		d.teil("StandKisten", w, Vector3(0, 0, 0.3))
+		var g: MeshInstance3D = main.funktionen.teil(w, "handel", "StandGestell%d" % i, Vector3.ZERO)  # Update 149: jeder Stand sieht anders aus
+		var dach: MeshInstance3D = main.funktionen.teil(w, "handel", "StandDach%d" % i, Vector3(0, 2.45, 0.3))
+		main.funktionen.teil(w, "handel", "StandKisten%d" % i, Vector3(0, 0, 0.3))
 		stand_nodes.append([g, dach, w])
 		if i < 3:
 			var ware := MeshInstance3D.new()
