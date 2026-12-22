@@ -555,7 +555,7 @@ func _blick_namen(delta: float) -> void:
 		var kand := []
 		for l in get_tree().get_nodes_in_group("wname"):
 			var lb := l as Label3D
-			if lb == null or not lb.is_visible_in_tree():
+			if lb == null or lb.has_meta("doppelt") or not lb.is_visible_in_tree():
 				continue
 			var v: Vector3 = lb.global_position - cp
 			var d := v.length()

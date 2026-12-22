@@ -1,12 +1,17 @@
 extends Node
-## Update 132 Holzschilder (Adrian: "man soll richtig verstehen was was ist"): vor jedem Gebäude ein Schild auf zwei Pfosten mit
-## seinem Namen und einem Wimpel in der Farbe des Viertels, an den Straßen-Kreuzungen acht große Tafeln: Viertel und was dort steht.
+## Update 132 Holzschilder (Adrian: "man soll richtig verstehen was was ist"), Update 147 aufgeräumt ("Schilderwald"):
+## jeder Ort hat genau EINEN Namen. Steht er schon groß am Gebäude, gibt es keinen Wegweiser. Sonst steht davor ein kleiner Pfahl
+## mit hellem Brett und einem Streifen in der Farbe des Viertels. An den Straßen-Kreuzungen acht große Tafeln: Viertel und was dort steht.
 ## Plätze: lagerplan.gd (SCHILDER, VIERTEL_SCHILDER). Zieht eine Station um, zieht ihr Schild mit. Alles in drei MultiMeshes.
 
 var main: Node
 const LP := preload("res://lagerplan.gd")
-const B := 2.3             # Brett eines Gebäude-Schilds
+const B := 1.6             # Brett eines Gebäude-Schilds
+const BH := 0.4            # seine Höhe
+const BY := 1.0            # seine Unterkante
 const TB := 4.6            # Brett einer Viertel-Tafel
+## Orte, an denen der Name schon am Ding selbst steht (Liste aus --schriftcheck)
+const EIGENER_NAME := []
 var headless := DisplayServer.get_name() == "headless"
 var klein: MultiMeshInstance3D
 var gross: MultiMeshInstance3D
@@ -18,8 +23,12 @@ var koerper: StaticBody3D
 func bauen() -> void:
 	koerper = StaticBody3D.new()
 	main.add_child(koerper)
+	for k in main.station_nodes:  # der schwebende Name über der Station stand auch schon auf dem Schild
+		for l in main.station_nodes[k].get_children():
+			if l is Label3D and l.is_in_group("wname") and l.font_size >= 60 and k != "truhe":
+				l.set_meta("doppelt", true)
 	if not headless:
-		klein = _mm("Schilder", _mesh(B, 0.72, 1.75, 0.0))
+		klein = _mm("Schilder", _pfahl())
 		gross = _mm("Viertel-Tafeln", _mesh(TB, 2.7, 1.0, 0.24))
 		var w := BoxMesh.new()
 		w.size = Vector3(1, 1, 1)
@@ -72,6 +81,21 @@ func _mesh(breit: float, hoch: float, unten: float, dach: float) -> ArrayMesh:
 	return m
 
 
+## Update 147 (Adrian: "nicht gequetscht, übersichtlich"): ein Pfahl mit kleinem Brett statt eines Tors auf zwei Pfosten
+func _pfahl() -> ArrayMesh:
+	var dunkel := SurfaceTool.new()
+	var hell := SurfaceTool.new()
+	_quader(dunkel, Vector3(0.13, BY + BH + 0.1, 0.1), Vector3(0, (BY + BH + 0.1) * 0.5, 0))
+	_quader(dunkel, Vector3(B + 0.07, BH + 0.07, 0.11), Vector3(0, BY + BH * 0.5, 0))
+	_quader(hell, Vector3(B, BH, 0.13), Vector3(0, BY + BH * 0.5, 0))
+	var m := ArrayMesh.new()
+	dunkel.set_material(main._mat(Color(0.4, 0.25, 0.13)))
+	dunkel.commit(m)
+	hell.set_material(main.schrift.papier())
+	hell.commit(m)
+	return m
+
+
 func _quader(st: SurfaceTool, groesse: Vector3, pos: Vector3) -> void:
 	var b := BoxMesh.new()
 	b.size = groesse
@@ -84,17 +108,19 @@ func setzen() -> void:
 	var xw := []
 	var fw := []
 	for k in LP.SCHILDER:
+		if k in EIGENER_NAME:
+			continue
 		var e: Array = LP.SCHILDER[k]
 		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(float(e[2]))), Vector3(e[0], 0, e[1]))
 		if main.station_pos.has(k):  # folgt seiner Station
 			var plan := Transform3D(Basis(Vector3.UP, LP.dreh(k)), LP.station(k))
 			t = Transform3D(Basis(Vector3.UP, main.station_rot[k]), main._flat(main.station_pos[k])) * plan.affine_inverse() * t
 		xk.append(t)
-		xw.append(t * Transform3D(Basis.from_scale(Vector3(0.62, 0.34, 0.03)), Vector3(B * 0.5 + 0.28, 2.62, 0.1)))
+		xw.append(t * Transform3D(Basis.from_scale(Vector3(B + 0.07, 0.09, 0.15)), Vector3(0, BY + BH + 0.045, 0)))
 		fw.append(LP.VIERTEL[LP.PLAN[k][6]][1])
 		if not headless:
 			var zu: int = main.funktionen.noch_zu(k) if main.funktionen else 0  # Bauplatz noch leer: sagen, ab wann
-			_text(k, str(LP.PLAN[k][5]).to_upper() + ("\nAB ZONE %d" % zu if zu > 0 else ""), t, Vector3(0, 2.11, 0), 0.05, B - 0.3, 34.0, 0.28 if zu > 0 else 0.0)
+			_text(k, str(LP.PLAN[k][5]) + ("\nab Zone %d" % zu if zu > 0 else ""), t, Vector3(0, BY + BH * 0.5, 0), 0.072, B - 0.16, 30.0, 0.18 if zu > 0 else 0.27)
 	var xg := []
 	for i in LP.VIERTEL_SCHILDER.size():
 		var e: Array = LP.VIERTEL_SCHILDER[i]
