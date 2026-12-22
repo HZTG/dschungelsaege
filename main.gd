@@ -448,6 +448,7 @@ var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner,
 var boden_mat: ShaderMaterial
 var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
 var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
+var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?)
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
@@ -1489,6 +1490,9 @@ func _build_world() -> void:
 	hallen = preload("res://hallen.gd").new()  # Update 147: Werkstatt, Holzlager, Markthalle
 	hallen.main = self
 	add_child(hallen)
+	raten = preload("res://raten.gd").new()
+	raten.main = self
+	add_child(raten)
 	kreise = preload("res://kreise.gd").new()  # Update 147: Abgabe-Kreise am Boden
 	kreise.main = self
 	add_child(kreise)
@@ -7679,14 +7683,20 @@ func _monkey_step(i: int, dt: float) -> void:
 					_server_spawn_drop(m.pos, "holz", m.stolen, m.get("stolen_zone", 0))
 				m.state = "wander"
 				m.cd = 8.0 if kg_gunst() > 0 else 5.0  # ohne Tribut klauen sie oefter
+	var bb := _zone_band(m.zone)
+	var mq := _dist_c(m.pos)
+	m.heim = maxf(0.0, m.get("heim", 0.0) - dt)
+	var heimweg: bool = m.heim > 0.0 and (mq < bb.x or mq > bb.y)  # weit geworfen (schleichen.gd): läuft zurück
+	if heimweg:
+		speed = 11.0
+		m.target = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x + 2.0, bb.y - 2.0)) + Vector3(0, m.pos.y, 0)
 	var to: Vector3 = m.target - m.pos
 	if to.length() > 0.05:
 		var alt: Vector3 = m.pos
 		m.pos = lplan.affe(m, speed * dt, dt)
 		to = m.pos - alt  # schaut dahin, wo er wirklich läuft
-	var bb := _zone_band(m.zone)
-	var mq := _dist_c(m.pos)
-	if mq < bb.x or mq > bb.y:
+	mq = _dist_c(m.pos)
+	if not heimweg and (mq < bb.x or mq > bb.y):
 		m.pos = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x, bb.y)) + Vector3(0, m.pos.y, 0)
 	m.node.position = m.pos
 	m.held.visible = m.hold
@@ -10682,6 +10692,7 @@ func _selftest() -> void:
 		if not f153.is_empty():
 			fails.append("netze " + str(f153))
 		fails.append_array(kreise.selbsttest())
+		fails.append_array(raten.selbsttest())
 		fails.append_array(baustellen.selbsttest())
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(trupp.selbsttest())
