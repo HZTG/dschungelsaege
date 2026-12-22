@@ -6,7 +6,7 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/feste.glb"  # art/feste.py
-const FEST := Vector3(40, 0, 310)  # Festplatz suedoestlich vom Camp (zwischen Hafen und Fabrik)
+const FEST := Vector3(65, 0, 335)  # Festplatz suedoestlich vom Camp (hinter dem Rundweg)
 const WURF_N := 5
 const RINGE := [[0.08, 50], [0.2, 30], [0.34, 20], [0.48, 10], [0.62, 5]]
 const FIGUREN := ["Ente", "Affe", "Baer", "Pilz"]
@@ -331,7 +331,7 @@ func show(n: int) -> void:
 		return
 	main.notify_local("FEUERWERK!")
 	for i in n:
-		var p: Vector3 = main.CENTER + Vector3(randf_range(-30, 30), 0, randf_range(-30, 30))
+		var p: Vector3 = main.CENTER + Vector3(randf_range(-50, 50), 0, randf_range(-50, 50))
 		get_tree().create_timer(0.35 * i + randf() * 0.3).timeout.connect(func(): main._firework_launch(p))
 
 

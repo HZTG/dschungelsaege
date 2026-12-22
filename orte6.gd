@@ -124,12 +124,9 @@ func _zettel() -> void:
 
 
 func _naechstes(pos: Vector3) -> String:
-	for k in dinge:
-		var n: Node3D = dinge[k]
-		var hoch := 1.0 if k != "brett" else 1.5
-		if w.schaut(n.global_position + Vector3(0, hoch, 0), 3.2 if k != "karte" else 3.6, 0.55):
-			return k
-	return ""
+	var ks := dinge.keys()
+	var i: int = main.interact.bester(ks.map(func(k): return [dinge[k].global_position + Vector3(0, 1.0 if k != "brett" else 1.5, 0), 3.2 if k != "karte" else 3.6, 0.7]))
+	return ks[i] if i >= 0 else ""
 
 
 func target(pos: Vector3) -> Array:

@@ -172,7 +172,7 @@ func _malen() -> void:
 			rr += 4.0
 	# Camp: Platz und Wege
 	var fp: Vector2 = auf.call(m.FIRE_POS)
-	var pr: float = 9.5 * sc
+	var pr: float = m.campwege.PLATZ_R * sc
 	if fp.distance_to(c) + pr < rin:
 		karte.draw_circle(fp, pr, Color(0.55, 0.47, 0.36))
 		karte.draw_circle(fp, maxf(2.0, sc * 1.2), Color(1, 0.55, 0.15))
@@ -185,7 +185,7 @@ func _malen() -> void:
 				var q1: Vector2 = auf.call(von.lerp(bis, float(j) / n))
 				var q2: Vector2 = auf.call(von.lerp(bis, float(j + 1) / n))
 				if q1.distance_to(c) < rin and q2.distance_to(c) < rin:
-					karte.draw_line(q1, q2, WEG, maxf(2.0, sc * 1.6))
+					karte.draw_line(q1, q2, WEG, maxf(2.0, sc * float(st[2])))
 	# Stationen als kleine Medaillons
 	var ir := clampf(s * 0.05, 7.0, 12.0)
 	for k in m.station_pos:
@@ -225,7 +225,7 @@ func _malen() -> void:
 	var nw := f2.get_string_size("N", HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 	karte.draw_string(f2, nq + Vector2(-nw * 0.5, 4.5), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.95, 0.85))
 	# Hinweis darunter
-	var t := "[M] Karte"
+	var t := tr("[M] Karte")
 	var tw := f2.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 	karte.draw_string_outline(f2, Vector2(c.x - tw * 0.5, s + 16), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, DUNKEL)
 	karte.draw_string(f2, Vector2(c.x - tw * 0.5, s + 16), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.9, 0.65))

@@ -9,7 +9,8 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/saegebau.glb"  # art/saegebau.py
-const POS := Vector3(-28, 0, 262)  # Handwerker-Gasse, zwischen Werkbank und Erfinder am Waldrand
+const LP := preload("res://lagerplan.gd")
+const POS := Vector3(LP.PLAN.SaegeBank[0], 0, LP.PLAN.SaegeBank[1])
 const REICH := 2.8
 const STUFE := 35       # erste tool_level der Kettensaege (tool_tier 7 = 35 / 5)
 const AB := 30          # Teile gibt es ab der Mond-Sichelaxt
@@ -78,8 +79,7 @@ func bauen() -> void:
 	root.name = "SaegeBank"
 	main.add_child(root)
 	root.position = Vector3(POS.x, main._ground_y(POS, 0.0), POS.z)
-	var zu: Vector3 = main._flat(main.SPAWN - POS)
-	root.rotation.y = atan2(zu.x, zu.z) + PI  # Front (-Z) zum Lagerfeuer
+	root.rotation.y = LP.dreh("SaegeBank")
 	var bank := MeshInstance3D.new()
 	bank.mesh = main.glb_mesh(GLB, "Bank")
 	root.add_child(bank)
@@ -166,11 +166,11 @@ func prompt(_t: Array) -> String:
 	if fertig():
 		return "Säge-Werkbank: deine Kettensäge läuft!"
 	if int(main.tool_level) < AB:
-		return "Säge-Werkbank: Teile gibt es ab der Mond-Sichelaxt (Schmiede Stufe %d)" % (AB + 1)
+		return "Säge-Werkbank: Teile gibt es ab der Mond-Sichelaxt"
 	var d := naechstes()
 	if d.is_empty():
-		if int(main.tool_level) < STUFE - 1:
-			return "Alle Teile drin! Anwerfen geht ab Schmiede-Stufe %d" % STUFE
+		if main.tool_ziel(int(main.tool_level)) < STUFE:  # erst Schleifen und Veredeln der Mond-Sichelaxt
+			return "Alle Teile drin! Anwerfen geht, wenn die Mond-Sichelaxt veredelt ist"
 		return "[E] Am Seil ziehen und anwerfen! (%d / %d)" % [int(stand().get("zug", 0)), ZUEGE]
 	return "[E] %s einbauen: %s, %s Geld" % [d.n, kosten_text(d.cost), main.fmt(preis())]
 
@@ -243,10 +243,10 @@ func req_zug() -> void:
 	var s: int = main._sender()
 	if not _nah(s):
 		return
-	if int(main.tool_level) < STUFE - 1:
-		main._tell(s, "Anwerfen geht erst ab Schmiede-Stufe %d." % STUFE)
+	if main.tool_ziel(int(main.tool_level)) < STUFE:
+		main._tell(s, "Anwerfen geht erst, wenn die Mond-Sichelaxt am Amboss veredelt ist.")
 		return
-	if int(main.tool_level) >= main.up_cap():
+	if STUFE > main.up_cap():
 		main._tell(s, "Das Werkzeug ist für diese Zone voll. In der nächsten Zone springt die Säge an!")
 		return
 	var st := stand()

@@ -1055,3 +1055,102 @@ func ort_von(art: String) -> Array:
 	return []
 
 
+
+
+# ---------------------------------------------------------------- Kontrollbilder: --zonenbilder oder --zonenbilder=2,7,16 (--nacht: nachts, --regenbild: im Regen)
+
+## Zwei feste Blicke je Zone (hängen nur von Karte und Bäumen ab): auf dem Waldweg und zwischen den Stämmen
+func bild_pose(z: int, art: String) -> Array:
+	if art == "weg":
+		for k in main.TRAILS:
+			var r: float = main.ZR[z - 1] * 0.6
+			while r < main.ZR[z] * 1.5 and main._dist_c(_weg_punkt(k, r)) < lerpf(main.ZR[z - 1], main.ZR[z], 0.3):
+				r += 1.0
+			var a := _weg_punkt(k, r)
+			if main.zone_at(a) == z and not main._meadow(a) and not main._meadow(_weg_punkt(k, r + 14.0)):
+				return [a, _weg_punkt(k, r + 14.0)]
+		return []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = z * 77
+	var best := []
+	var bw := -1.0
+	for n in 500:
+		var p: Vector3 = main._polar(z, rng.randf() * TAU, rng.randf_range(0.3, 0.7))
+		if main._meadow(p) or main._on_trail(p, 8.0) or not _frei_pfosten(p):
+			continue
+		var nah := []
+		var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+		for dx in range(-1, 2):
+			for dz in range(-1, 2):
+				for i in main.chunk_trees.get(k0 + Vector2i(dx, dz), PackedInt32Array()):
+					if main.tree_pos(i).distance_to(p) < 22.0:
+						nah.append(i)
+		if nah.size() < 12 or nah.any(func(i): return main.tree_pos(i).distance_to(p) < main.tree_r(i) + 1.6):
+			continue
+		for w8 in 8:
+			var d := Vector3(cos(w8 * TAU / 8.0), 0, sin(w8 * TAU / 8.0))
+			var weit := 22.0
+			for i in nah:
+				var v: Vector3 = main.tree_pos(i) - p
+				var l := v.dot(d)
+				if l > 0.0 and (v - d * l).length() < main.tree_r(i) + 0.8:
+					weit = minf(weit, l)
+			if weit < 16.0 and weit > bw:  # am Ende der Sicht steht ein Baum
+				bw = weit
+				best = [p, p + d * 10.0]
+	return best
+
+
+## alles rund um p sofort bauen und die Zonen-Stimmung ohne Übergang setzen
+func sofort(p: Vector3) -> void:
+	main.build_all_near(p)
+	var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
+	for dx in range(-3, 4):
+		for dz in range(-3, 4):
+			var k := k0 + Vector2i(dx, dz)
+			if not main.plant_vis.has(k):
+				main._plant_chunk(k)
+			if not bloecke.has(k):
+				bloecke[k] = _bau_block(k)
+
+
+func posen() -> void:
+	for a in OS.get_cmdline_user_args():
+		if not a.begins_with("--zonenbilder"):
+			continue
+		var zl: Array = Array(a.substr(14).split(",")).map(func(x): return int(x)) if a.contains("=") else range(1, 26)
+		for z in zl:
+			for art in ["weg", "wald"]:
+				var b := bild_pose(z, art)
+				if b.is_empty():
+					print("ZONENBILD keine Stelle ", z, " ", art)
+					continue
+				main.shot_posen.append(["z%02d_%s" % [z, art], _bild.bind(b)])
+
+
+func _bild(b: Array) -> void:
+	var args := OS.get_cmdline_user_args()
+	main.unlocked_zone = 25
+	main.day_time = 0.97 if "--nacht" in args else 0.45
+	main.draussen.klima.force = "regen" if "--regenbild" in args else "trocken"
+	main.world_event = "regen" if "--regenbild" in args else ""
+	main.event_left = 999.0
+	main._pose(b[0] + Vector3(0, 0.1, 0), b[1], 0.07)
+	sofort(b[0])
+	for i in 12:
+		zone_jetzt = main.zone_at(b[0])
+		w = 1.0
+		var st: Array = STIMMUNG.get(zone_jetzt, [])
+		if st.is_empty():
+			w = 0.0
+		else:
+			s_fog = st[1]
+			s_extra = st[2]
+			s_amb = st[3]
+			s_sun = st[4]
+		if titel:
+			titel.visible = false
+		main.welt2.deep = smoothstep(16.0, 23.0, float(zone_jetzt))
+		await get_tree().process_frame
+	print("ZAEHL z%02d draws=%d prims=%d objekte=%d" % [zone_jetzt, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])

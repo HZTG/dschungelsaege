@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 			get_tree().create_timer(0.1).timeout.connect(_fokus)
 	var p: Node = main.local_player
 	if p and is_instance_valid(p) and p.spring and not p.mob and not p.first_person:
-		p.spring.spring_length = lerpf(p.spring.spring_length, float(cfg("zoom", 5.0)), minf(1.0, delta * 10.0))
+		p.spring.spring_length = minf(lerpf(p.spring.spring_length, float(cfg("zoom", 5.0)), minf(1.0, delta * 10.0)), p.arm_max())
 	_lupe(p, delta)
 
 

@@ -376,7 +376,7 @@ func _naechste(pos: Vector3, r: float) -> int:
 
 func target(pos: Vector3) -> Array:
 	var id := _naechste(pos, 2.4)
-	return [] if id < 0 else ["w6", "kisten", id]
+	return [] if id < 0 or not w.schaut(liegend[id].pos + Vector3(0, 0.5, 0), 2.4, 0.8) else ["w6", "kisten", id]
 
 
 func prompt(t: Array) -> String:
