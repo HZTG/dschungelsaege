@@ -10,7 +10,7 @@ const GLB := "res://models/rauchzeug.glb"      # art/rauchzeug.py
 const SORTE := {
 	"zigarette": {"n": 8, "lang": 0.2, "dick": 0.018, "m": "Zig", "farbe": Color(0.86, 0.88, 0.92, 0.5), "gr": 0.2, "tempo": 2.1, "streu": 7.0},
 	"joint": {"n": 6, "lang": 0.22, "dick": 0.029, "m": "Joint", "farbe": Color(0.68, 0.9, 0.52, 0.66), "gr": 0.5, "tempo": 1.5, "streu": 20.0},
-	"zigarre": {"n": 12, "lang": 0.25, "dick": 0.036, "m": "Zigarre", "farbe": Color(0.93, 0.9, 0.86, 0.6), "gr": 0.36, "tempo": 1.1, "streu": 13.0},
+	"zigarre": {"n": 12, "lang": 0.25, "dick": 0.036, "m": "Zigarre", "farbe": Color(0.93, 0.9, 0.86, 0.42), "gr": 0.26, "tempo": 1.1, "streu": 13.0},
 }
 const REST := 0.16          # so viel vom Rumpf bleibt am Stummel
 const ZUG_MIN := 0.6        # Host: kürzester Zug (s), so lange braucht die Hand zum Mund
@@ -294,13 +294,32 @@ func _feuerzeug(an: Node) -> Dictionary:
 	mi.scale = Vector3.ONE * (0.1 / ab.size.y)
 	mi.position = -ab.get_center() * mi.scale - Vector3(0, 0.05, 0)  # Oberkante im Ursprung
 	n.add_child(mi)
-	var fl := Rauch.flammen(7, 0.075, 0.003)
-	fl.lifetime = 0.3
-	fl.local_coords = true
-	fl.emitting = false
+	var fl := Node3D.new()
+	fl.visible = false
 	n.add_child(fl)
+	for i in 2:  # außen orange, innen hell
+		var k := SphereMesh.new()
+		k.radius = 0.013 - i * 0.006
+		k.height = 0.06 - i * 0.026
+		k.radial_segments = 6
+		k.rings = 3
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = Color(1.0, 0.95, 0.6) if i == 1 else Color(1.0, 0.52, 0.08, 0.8)
+		if i == 0:
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		var f := _teil(fl, "")
+		f.mesh = k
+		f.material_override = m
+		f.position.y = 0.026 - i * 0.008
 	n.visible = false
 	return {"n": n, "fl": fl}
+
+
+func _flackern(fl: Node3D, t: float) -> void:
+	fl.visible = t > 0.42 and t < 1.15
+	fl.scale = Vector3(1.0, 0.95 + 0.2 * sin(t * 47.0), 1.0)
+	fl.rotation.z = 0.16 * sin(t * 31.0)
 
 
 func _sorte(d: Dictionary, k: String) -> void:
@@ -333,10 +352,10 @@ func _stange_setzen(s: Dictionary, k: String, l: float, heiss: float, asche: flo
 	s.asche.visible = heiss > 0.0
 	var r: float = c.dick * (lerpf(0.68, 1.0, l / c.lang) if k == "joint" else 1.0)  # der Joint wird nach hinten dünner
 	s.glut.position.z = spitz
-	s.glut.scale = Vector3.ONE * r
+	s.glut.scale = Vector3.ONE * r * (1.0 + 0.05 * heiss)
 	s.asche.position.z = spitz
 	s.asche.scale = Vector3(r, r, r * (0.7 + asche * 1.5))
-	s.gm.emission_energy_multiplier = heiss
+	s.gm.emission_energy_multiplier = 0.3 + 0.3 * heiss  # mehr brennt im Bild nur weiß aus
 	s.gm.albedo_color = Color(0.75, 0.2, 0.06).lerp(Color(1, 0.62, 0.2), clampf(heiss / 5.0, 0.0, 1.0))
 
 
@@ -584,7 +603,7 @@ func _figur(d: Dictionary, w: float, heiss: float, in_hand: bool, sichtbar: bool
 		p.arm_l.quaternion = Quaternion.IDENTITY.slerp(Quaternion(Vector3.DOWN, (spitz + Vector3(0, -0.12, 0) - p.arm_l.position).normalized()), l)
 		d.feuer.n.position = (p.arm_l.transform * Vector3(0, -0.6, -0.05)).lerp(spitz + Vector3(0, -0.045, 0), smoothstep(0.6, 1.0, l))
 		d.feuer.n.visible = l > 0.02
-		d.feuer.fl.emitting = d.t > 0.42 and d.t < 1.15
+		_flackern(d.feuer.fl, d.t)
 		if l <= 0.0:
 			p.arm_l.rotation = Vector3(0, 0, -0.15)
 
@@ -631,10 +650,10 @@ func _ego(d: Dictionary, w: float, heiss: float, delta: float) -> void:
 		l = smoothstep(0.08, 0.4, d.t) * (1.0 - smoothstep(1.1, 1.45, d.t))
 	ego.l.visible = l > 0.01
 	ego.feuer.n.visible = l > 0.01
-	ego.feuer.fl.emitting = l > 0.5 and d.t > 0.42 and d.t < 1.15
+	_flackern(ego.feuer.fl, d.t)
 	if l > 0.01:
 		var spitz: Vector3 = ego.s.n.transform * Vector3(0, 0, ego.s.glut.position.z)
-		var f: Vector3 = Vector3(-0.3, -0.55, -0.45).lerp(spitz + Vector3(-0.004, -0.03, 0), l)
+		var f: Vector3 = Vector3(-0.3, -0.55, -0.45).lerp(spitz + Vector3(-0.026, -0.012, 0.004), l)
 		ego.feuer.n.position = f
 		ego.l.position = f + Vector3(-0.045, -0.075, 0.07)
 		ego.l.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.5, -0.45, 0.9)), true)

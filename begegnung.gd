@@ -123,7 +123,7 @@ func _line(kind: String, pl: Node3D) -> String:
 
 func _start(pl: Node3D) -> void:
 	var cs := _candidates(pl.global_position)
-	if cs.is_empty():
+	if cs.is_empty() or pl.schleicht:  # wer schleicht, wird nicht angesprochen
 		next_t = 12.0  # niemand da, bald nochmal schauen
 		return
 	cur = cs[randi() % cs.size()]

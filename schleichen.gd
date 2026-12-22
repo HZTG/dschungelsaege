@@ -525,6 +525,8 @@ func _griff(i: int, ph: String, peer: int) -> Dictionary:
 		griffe[i] = {"boden": main.monkeys[i].pos.y, "winkel": 0.0, "lieg": 0.0, "ruf": 1.8, "staub": 0.0, "nach": Vector3.ZERO, "von": Vector3.ZERO, "dauer": 1.0, "kraft": 0.0, "busch": false, "letzt": Vector3.INF, "yaw": main.monkeys[i].node.rotation.y}
 		main.monkeys[i].node.collision_layer = 0  # beim Werfen nicht im Weg
 	var g: Dictionary = griffe[i]
+	if main.begegnung.cur.get("node") == main.monkeys[i].node:  # wollte gerade noch ein High Five
+		main.begegnung._end()
 	if ph == "schwung":
 		var p = main._player(peer)
 		if p:
@@ -620,7 +622,7 @@ func _process(delta: float) -> void:
 	for b in blasen:
 		var l: Label3D = b[0]
 		if l.visible:
-			if ms > b[1]:
+			if ms > b[1] and not halt:
 				l.visible = false
 			elif b[2] != null and is_instance_valid(b[2]):
 				l.global_position = b[2].global_position + Vector3(0, 2.0, 0)
@@ -767,14 +769,18 @@ func _sternchen(g: Dictionary, m: Dictionary) -> void:
 # ---------------------------------------------------------------- Der Spieler, der festhält
 
 func _halter(delta: float) -> void:
-	for p in main.players_node.get_children():
-		if p.has_meta("griff_ms") and Time.get_ticks_msec() - int(p.get_meta("griff_ms")) < 380:  # flinke Hand in die Tasche
-			var u: float = (Time.get_ticks_msec() - int(p.get_meta("griff_ms"))) / 380.0
-			p.arm_l.rotation.x = 1.4 * sin(u * PI)
-	if griffe.is_empty():
-		_ego_weg()
-		return
 	var mich := false
+	for p in main.players_node.get_children():
+		if p.has_meta("griff_ms") and (halt or Time.get_ticks_msec() - int(p.get_meta("griff_ms")) < 380):  # flinke Hand in die Tasche
+			var u: float = 0.5 if halt else (Time.get_ticks_msec() - int(p.get_meta("griff_ms"))) / 380.0
+			p.arm_l.rotation.x = 1.4 * sin(u * PI)
+			if p == main.local_player and main.haende._ego() != null:
+				mich = true
+				_ego_griff(p, sin(u * PI))
+	if griffe.is_empty():
+		if not mich:
+			_ego_weg()
+		return
 	for i in griffe:
 		var g: Dictionary = griffe[i]
 		var p = main._player(g.peer)
@@ -798,10 +804,23 @@ func _halter(delta: float) -> void:
 		_ego_weg()
 
 
-## Gibt den Ort der Faust zurück
-func _ego(p: Node, g: Dictionary, delta: float) -> Vector3:
+func _ego_bauen(p: Node) -> void:
 	if ego.is_empty() or not is_instance_valid(ego.r) or ego.r.get_parent() != p.cam:
 		ego = {"r": main.haende.neue_hand(true, p.cam), "l": main.haende.neue_hand(true, p.cam), "pos": Vector3(0.3, -0.6, -0.4)}
+
+
+## In die Taschen greifen: linke Hand schnellt vor und zurück, u 0..1
+func _ego_griff(p: Node, u: float) -> void:
+	_ego_bauen(p)
+	ego.r.visible = false
+	ego.l.visible = true
+	ego.l.position = Vector3(-0.3, -0.5, -0.3).lerp(Vector3(-0.06, -0.17, -0.72), u)
+	ego.l.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.15, -0.3, 0.2)), true)
+
+
+## Gibt den Ort der Faust zurück
+func _ego(p: Node, g: Dictionary, delta: float) -> Vector3:
+	_ego_bauen(p)
 	var ziel := Vector3(0.24, -0.27, -0.45)
 	var ruck: float = sin(g.t * 11.0) * 0.012 * (0.4 + g.lieg)
 	if g.ph == "schwung":  # die Fäuste gehen mit dem Affen im Kreis
@@ -819,7 +838,7 @@ func _ego(p: Node, g: Dictionary, delta: float) -> Vector3:
 
 
 func _ego_weg() -> void:
-	if ego.is_empty() or not is_instance_valid(ego.r) or not ego.r.visible:
+	if ego.is_empty() or not is_instance_valid(ego.r) or not (ego.r.visible or ego.l.visible):
 		return
 	ego.r.visible = false
 	ego.l.visible = false
@@ -993,6 +1012,7 @@ func posen() -> void:
 		for i in griffe.keys():
 			ende_fx(i)
 		blick_ziel = 0.0
+		lp.remove_meta("griff_ms")
 		var m: Dictionary = ma.monkeys[0]
 		var bb: Vector2 = ma._zone_band(m.zone)
 		var platz: Vector3 = ma._flat(ma._at_q(PI * 0.5, bb.x + 3.0)) + Vector3(0, 0.3, 0)

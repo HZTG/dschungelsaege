@@ -7,11 +7,11 @@ from lib import *
 reset()
 D = os.path.dirname(__file__)
 VOR = (-math.pi / 2, 0, 0)  # Zylinder zeigt nach vorn
-PAPIER = mat("PaperZig", (0.97, 0.95, 0.9)); NAHT = mat("PaperNaht", (0.86, 0.82, 0.74)); FILTER = mat("FilterKorn", (0.93, 0.62, 0.28)); RING = mat("FilterRing", (0.98, 0.8, 0.35))
+PAPIER = mat("PaperZig", (0.97, 0.95, 0.9), emit=(0.11, 0.105, 0.095)); NAHT = mat("PaperNaht", (0.86, 0.82, 0.74)); FILTER = mat("FilterKorn", (0.93, 0.62, 0.28)); RING = mat("FilterRing", (0.98, 0.8, 0.35))
 PAPPE = mat("CardTip", (0.86, 0.76, 0.56)); GRUEN = mat("CardStreifen", (0.35, 0.62, 0.28))
 BLATT = mat("ZigarreBlatt", (0.44, 0.26, 0.13)); BLATTD = mat("ZigarreDunkel", (0.33, 0.18, 0.09)); BINDE = mat("ZigarreBinde", (0.78, 0.12, 0.14)); GOLD = mat("GoldBinde", (1.0, 0.78, 0.25), 0.7, 0.35)
 GLUT = mat("GlutRot", (1.0, 0.36, 0.06), emit=(1.0, 0.3, 0.04)); ASCHE = mat("AscheGrau", (0.62, 0.61, 0.6)); ASCHED = mat("AscheDunkel", (0.4, 0.39, 0.39))
-STERN = mat("SternGelb", (1.0, 0.86, 0.25), emit=(1.0, 0.75, 0.15)); RAUCH = mat("GlowRauch", (0.95, 0.95, 0.96))
+STERN = mat("SternGelb", (1.0, 0.86, 0.25), emit=(0.3, 0.17, 0.0)); RAUCH = mat("GlowRauch", (0.95, 0.95, 0.96))
 
 
 def rohr(r, von, bis, m, n=10, r2=None):
