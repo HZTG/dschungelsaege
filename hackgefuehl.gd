@@ -341,7 +341,7 @@ func laub(pos: Vector3, c: Color, radius: float) -> void:
 
 const W_N := 24
 const W_DAUER := 0.55
-const W_TEILE := 6
+const W_TEILE := 2          # Stamm und Krone (main.tree_teile)
 var w_baum := PackedInt32Array()
 var w_t := PackedFloat32Array()
 var w_kraft := PackedFloat32Array()
@@ -372,10 +372,9 @@ func federn(i: int) -> void:
 		if w_baum[s] >= 0:
 			_stellen(s, w_neig[s])
 	main._set_tree_visual(i)
-	var teile: Array = main.chunk_vis[key]
-	var j: int = main.t_slot[i]
-	for k in mini(teile.size() - 1, W_TEILE):
-		w_basis[s * W_TEILE + k] = (teile[k] as MultiMesh).get_instance_transform(j)
+	var teile: Array = main.tree_teile(i)
+	for k in W_TEILE:
+		w_basis[s * W_TEILE + k] = teile[k][1]
 	w_baum[s] = i
 	w_t[s] = 0.0
 	var weg := _weg(i)
@@ -420,13 +419,13 @@ func _stellen(s: int, winkel: float) -> void:
 	var key: Vector2i = main._chunk_of(i)
 	if not main.chunk_vis.has(key):
 		return
-	var teile: Array = main.chunk_vis[key]
-	var j: int = main.t_slot[i]
+	var ck: Dictionary = main.chunk_vis[key]
+	var form: Array = main._baum(i)
 	var p: Vector3 = main.tree_pos(i)
 	var b := Basis(w_achse[s], winkel)
-	for k in mini(teile.size() - 1, W_TEILE):
+	for k in W_TEILE:
 		var x := w_basis[s * W_TEILE + k]
-		(teile[k] as MultiMesh).set_instance_transform(j, Transform3D(b * x.basis, p + b * (x.origin - p)))
+		(ck.mm[form[k * 2]] as MultiMesh).set_instance_transform(ck.platz[i][k], Transform3D(b * x.basis, p + b * (x.origin - p)))
 
 
 # ================================================================ Der Baum fällt
@@ -466,26 +465,20 @@ func faellen(i: int, dir: Vector3) -> void:
 	var h: float = main.tree_h(i)
 	var sh := minf(0.9, h * 0.12)  # Stumpfhöhe wie in main._tree_xf
 	var angel := tp + dir * r * 0.95 + Vector3(0, sh, 0)
-	var teile: Array = main.chunk_vis[key]
-	var bilder: Array = teile[teile.size() - 1]
-	var j: int = main.t_slot[i]
-	for k in maxi(teile.size() - 1, e.teile.size()):
+	var teile: Array = main.tree_teile(i)
+	for k in W_TEILE:
 		if k >= e.teile.size():
 			e.teile.append(_teil_neu(e.n))
 		var mi: MultiMeshInstance3D = e.teile[k]
-		var x: Transform3D = (teile[k] as MultiMesh).get_instance_transform(j) if k < teile.size() - 1 else Transform3D(Basis().scaled(Vector3.ONE * 0.001), tp)
-		mi.visible = x.basis.x.length() > 0.02
-		if not mi.visible:
-			continue
-		var quelle: MultiMesh = teile[k]
-		mi.multimesh.mesh = quelle.mesh
+		var x: Transform3D = teile[k][1]
+		var cd: Color = teile[k][3]
+		if k == 0:
+			cd.b = 1.0  # Kerbe ganz durch
+		mi.multimesh.mesh = main.baum_mesh[teile[k][0]]
 		mi.multimesh.set_instance_transform(0, Transform3D(x.basis, x.origin - angel))
-		mi.multimesh.set_instance_color(0, quelle.get_instance_color(j))
-		if quelle.use_custom_data:
-			var cd := quelle.get_instance_custom_data(j)
-			cd.b = 1.0
-			mi.multimesh.set_instance_custom_data(0, cd)
-		mi.material_override = _fall_mat(e, bilder[k].material_override, x, sh)
+		mi.multimesh.set_instance_color(0, teile[k][2])
+		mi.multimesh.set_instance_custom_data(0, cd)
+		mi.material_override = _fall_mat(e, main.bark_shader if k == 0 else main.leaf_shader, x, sh)
 	var cols: Array = main._tree_colors(i)
 	e.scheibe.scale = Vector3(r * 0.93, 1.0, r * 0.93)
 	e.scheibe.position = tp + Vector3(0, sh + 0.01, 0) - angel
@@ -563,9 +556,10 @@ func _fall_mat(e: Dictionary, quelle: Material, x: Transform3D, sh: float) -> Ma
 		m.set_shader_parameter("faellt", true)
 		m.set_shader_parameter("ruhe", x)
 		m.set_shader_parameter("schnitt", sh)
-		var tint = quelle.get_shader_parameter("tint")  # Jahreszeit
-		if tint != null:
-			m.set_shader_parameter("tint", tint)
+		for name in ["tint", "tag"]:  # Jahreszeit, Tageslicht
+			var wert = quelle.get_shader_parameter(name)
+			if wert != null:
+				m.set_shader_parameter(name, wert)
 	return m
 
 

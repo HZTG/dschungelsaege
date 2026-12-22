@@ -104,17 +104,59 @@ for (ang, z) in ((1.3, 2.4), (1.5, 1.9), (5.2, 3.1)):
 rl += [box((1.8, 0.1, 0.6), (0, 3.75, 4.1), WL, 0.02)]
 out["Riesenlager"] = join(rl, "Riesenlager")
 
-# Taverne: Fachwerkhaus mit Bierkrug-Schild, Faessern und Bank
-t = [box((8.0, 6.0, 0.4), (0, 0, 0.2), ST, 0.04), box((7.4, 5.4, 3.4), (0, 0, 2.1), WL, 0.04)]
-for x in (-3.7, -1.85, 0, 1.85, 3.7):
-    t.append(box((0.22, 0.1, 3.4), (x, 2.72, 2.1), WD))
-t += [box((7.4, 0.1, 0.22), (0, 2.72, 2.1), WD), box((7.4, 0.1, 0.22), (0, 2.72, 3.7), WD)]
-t += [box((8.4, 6.4, 2.4), (0, 0, 5.0), ROOF, 0.05, taper=(0.15, 1.0)), box((1.6, 0.2, 2.4), (0, 2.75, 1.4), WD, 0.03),
-      box((1.4, 0.1, 1.0), (-2.6, 2.75, 2.5), mat("Window", (1.0, 0.85, 0.5), emit=(0.6, 0.4, 0.1))), box((1.4, 0.1, 1.0), (2.6, 2.75, 2.5), mat("Window", (1.0, 0.85, 0.5), emit=(0.6, 0.4, 0.1)))]
-t += [cyl(0.5, 0.9, (3.3, -2.0, 5.4), ST, 8), box((0.12, 1.2, 0.12), (1.6, 3.3, 3.6), WD), cyl(0.45, 0.7, (1.6, 3.85, 3.0), BEER, 8), cyl(0.5, 0.25, (1.6, 3.85, 3.45), FOAM, 8)]
-for (x, y) in ((-3.6, 3.3), (-2.8, 3.5), (3.6, 3.3)):
-    t += [cyl(0.45, 1.0, (x, y, 0.9), WM, 10), cyl(0.47, 0.08, (x, y, 0.65), MET, 10), cyl(0.47, 0.08, (x, y, 1.15), MET, 10)]
-t += [box((2.4, 0.5, 0.1), (-0.3, 4.0, 0.75), WL), box((0.15, 0.4, 0.5), (-1.3, 4.0, 0.45), WD), box((0.15, 0.4, 0.5), (0.7, 4.0, 0.45), WD)]
+# Taverne: schmales Wirtshaus mit Steinsockel, vorkragendem Fachwerk-Stock, hohem Strohdach (Giebel nach vorn),
+# dickem Schornstein, Gaube und großem Krug am Ausleger. Grundfläche wie bisher 8 x 6.
+from bau_kit import *
+PUTZ = mat("Putz", (1.0, 0.93, 0.77)); STROH = mat("Thatch", (1.0, 0.8, 0.42)); STROHD = mat("ThatchDark", (0.84, 0.6, 0.28))
+FEN = mat("Window", (1.0, 0.85, 0.5), emit=(0.6, 0.4, 0.1)); LADEN = mat("WoodGreen", (0.2, 0.45, 0.36)); STD = mat("StoneDark", (0.58, 0.55, 0.52)); STH = mat("StoneHell", (0.78, 0.74, 0.68))
+t = [box((8.0, 6.0, 0.4), (0, 0, 0.2), STD, 0.06), box((7.0, 5.0, 2.5), (0, 0, 1.6), STH, 0.06)]
+rnd = random.Random(4)
+for k in range(26):  # einzelne vorstehende Feldsteine
+    x = rnd.uniform(-3.3, 3.3); z = rnd.uniform(0.7, 2.5)
+    if abs(x) > 1.0:
+        t.append(box((rnd.uniform(0.4, 0.75), 0.16, rnd.uniform(0.25, 0.38)), (x, 2.5, z), STD if k % 3 else STH, 0.05))
+    y = rnd.uniform(-2.2, 2.2)
+    t.append(box((0.16, rnd.uniform(0.4, 0.75), rnd.uniform(0.25, 0.38)), ((-1) ** k * 3.5, y, rnd.uniform(0.7, 2.5)), STD if k % 3 else STH, 0.05))
+for x in (-3.4, -1.7, 0.0, 1.7, 3.4):  # Balkenköpfe tragen den Stock
+    t.append(box((0.28, 6.0, 0.28), (x, 0, 2.85), WD, 0.04))
+t += [box((7.6, 5.6, 2.1), (0, 0, 4.0), PUTZ, 0.03)]
+PROF = [(4.3, 4.5), (3.0, 5.95), (1.35, 7.9), (0.0, 9.1)]
+t += stell(dach(6.7, PROF, STROH, STROHD, WD, 0.34, 0.8, 5), (0, 0, 0), pi / 2)
+for y in (-1, 1):
+    t += stell([giebel(PROF, 0, PUTZ, 0.2, 4.9, 0.4)], (0, y * 2.66, 0), pi / 2)
+for s in (-1, 1):  # Fachwerk vorn und hinten
+    y = s * 2.84
+    t += [box((7.7, 0.16, 0.26), (0, y, 3.05), WD, 0.02), box((7.0, 0.16, 0.26), (0, y, 5.0), WD, 0.02), box((4.2, 0.16, 0.2), (0, y, 6.4), WD, 0.02), box((0.22, 0.16, 3.4), (0, y, 6.8), WD, 0.02)]
+    for x in (-3.7, -2.0, 2.0, 3.7, -0.9, 0.9):
+        t.append(box((0.24, 0.16, 2.0), (x, y, 4.0), WD, 0.02))
+    for q in (-1, 1):
+        t += [box((0.18, 0.14, 1.9), (q * 2.85, y, 4.0), WD, rot=(0, q * 0.7, 0)), box((0.18, 0.14, 1.7), (q * 1.1, y, 5.7), WD, rot=(0, -q * 0.6, 0))]
+    for yy in (-2.7, -0.9, 0.9, 2.7):
+        t.append(box((0.16, 0.24, 2.0), (s * 3.84, yy, 4.0), WD, 0.02))
+    t += [box((0.16, 5.7, 0.24), (s * 3.84, 0, 3.05), WD, 0.02), box((0.14, 0.18, 2.2), (s * 3.84, 1.8, 4.0), WD, rot=(0.7, 0, 0))]
+    t += stell(fenster(0.9, 1.0, WD, FEN), (s * 3.86, 0, 4.05), -s * pi / 2)
+for x in (-1.45, 1.45):
+    t += stell(fenster(0.78, 1.1, WD, FEN, None, LEAF, RED), (x, 2.84, 4.1))
+t += stell(fenster(0.9, 0.9, WD, FEN), (0, 2.88, 5.75))
+for x in (-2.3, 2.3):  # unten breite Schankfenster mit Läden
+    t += stell(fenster(1.1, 1.05, WD, FEN, LADEN), (x, 2.56, 1.75))
+# Tür mit Rundbogen und Vordach
+t += [box((1.5, 0.16, 1.9), (0, 2.55, 1.3), WD, 0.03), bogen(0.0, 0.75, 0.16, (0, 2.55, 2.2), WD), bogen(0.74, 1.05, 0.3, (0, 2.56, 2.2), STD),
+      box((0.3, 0.3, 1.9), (-0.9, 2.56, 1.3), STD, 0.04), box((0.3, 0.3, 1.9), (0.9, 2.56, 1.3), STD, 0.04), ico(0.08, (0.45, 2.68, 1.35), GLOW),
+      box((2.2, 0.9, 0.2), (0, 3.0, 0.3), STH, 0.05)]
+for x in (-0.35, 0.0, 0.35):
+    t.append(box((0.05, 0.03, 2.4), (x, 2.64, 1.5), WM))
+t += laterne(-1.35, 2.6, 2.05, MET, GLOW, 0.4) + laterne(1.35, 2.6, 2.05, MET, GLOW, 0.4)
+# Schornstein außen an der Seite, von unten bis über den First
+t += schornstein(3.55, -1.4, 0.3, 9.6, 1.05, STH, STD)
+# Krug am Ausleger
+t += [box((0.16, 1.7, 0.16), (2.9, 3.5, 4.75), WD, 0.02), box((0.12, 1.1, 0.12), (2.9, 3.25, 4.35), WD, rot=(0.75, 0, 0)),
+      cyl(0.03, 0.4, (2.9, 4.0, 4.5), MET, 4), cyl(0.42, 0.85, (2.9, 4.0, 3.85), BEER, 10, r2=0.36), cyl(0.44, 0.1, (2.9, 4.0, 3.55), WD, 10), cyl(0.41, 0.1, (2.9, 4.0, 4.1), WD, 10),
+      ico(0.24, (2.75, 4.0, 4.36), FOAM), ico(0.26, (3.05, 4.05, 4.36), FOAM), ico(0.2, (2.9, 3.85, 4.42), FOAM),
+      box((0.1, 0.1, 0.5), (3.52, 4.0, 3.85), WD, 0.02), box((0.24, 0.1, 0.1), (3.4, 4.0, 4.07), WD), box((0.24, 0.1, 0.1), (3.4, 4.0, 3.62), WD)]
+for (x, y, z) in ((-3.6, 3.35, 0.0), (-2.75, 3.5, 0.0), (-3.2, 3.4, 0.86)):  # Fässer gestapelt
+    t += [cyl(0.4, 0.42, (x, y, z + 0.21), WM, 10, r2=0.45), cyl(0.45, 0.42, (x, y, z + 0.63), WM, 10, r2=0.4), cyl(0.445, 0.07, (x, y, z + 0.2), MET, 10), cyl(0.445, 0.07, (x, y, z + 0.66), MET, 10)]
+t += [box((1.7, 0.45, 0.1), (2.7, 3.5, 0.6), WL, 0.02), box((0.12, 0.4, 0.55), (2.05, 3.5, 0.3), WD), box((0.12, 0.4, 0.55), (3.35, 3.5, 0.3), WD), box((1.7, 0.08, 0.4), (2.7, 3.28, 0.95), WL, 0.02, rot=(0.12, 0, 0))]
 out["Taverne"] = join(t, "Taverne")
 
 export(os.path.join(M, "basis.glb"), list(out.values()))
