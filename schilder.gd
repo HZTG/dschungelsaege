@@ -67,7 +67,7 @@ func _mesh(breit: float, hoch: float, unten: float, dach: float) -> ArrayMesh:
 	var m := ArrayMesh.new()
 	dunkel.set_material(main._mat(Color(0.4, 0.25, 0.13)))
 	dunkel.commit(m)
-	hell.set_material(main._mat(Color(0.8, 0.62, 0.38)))
+	hell.set_material(main._mat(Color(0.52, 0.34, 0.19)))
 	hell.commit(m)
 	return m
 
@@ -108,7 +108,7 @@ func setzen() -> void:
 			var n := _namen(e[0])
 			var halb := ceili(n.size() / 2.0)
 			for sp in 2:
-				_text("v%d_%d" % [i, sp], "\n".join(n.slice(sp * halb, (sp + 1) * halb)), t, Vector3(0.85 - 1.7 * sp, 1.98, 0), 0.05, 1.55, 34.0, 0.19)
+				_text("v%d_%d" % [i, sp], "\n".join(n.slice(sp * halb, (sp + 1) * halb)), t, Vector3(0.85 - 1.7 * sp, 1.98, 0), 0.05, 1.55, 34.0, minf(0.19, 1.6 / halb))
 	_kollision(xk, xg)
 	if headless:
 		return
@@ -147,8 +147,9 @@ func _text(k: String, s: String, t: Transform3D, pos: Vector3, vor: float, breit
 			var l := Label3D.new()
 			l.font = main.font_bold
 			l.font_size = 64
-			l.outline_size = 0
-			l.modulate = Color(0.2, 0.1, 0.03)
+			l.outline_size = 14
+			l.outline_modulate = Color(0.17, 0.08, 0.03)
+			l.modulate = Color(1.0, 0.92, 0.72)  # hell mit dunklem Rand: auch nachts lesbar
 			l.text = s
 			l.line_spacing = -8.0
 			var w := 1.0
