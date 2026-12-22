@@ -15,6 +15,19 @@ var karawane: Node
 var spaet: Node
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: In der Schmiede lernst du Fähigkeiten und verbesserst sie bis Stufe 5.",
+	"Tipp: Erdstampfer [^]: hochspringen, aufstampfen, und eine Welle aus Erde trifft alle Bäume vor dir.",
+	"Tipp: Holzfäller-Wut [0]: ein paar Sekunden lang hackst du viel schneller.",
+	"Tipp: Riesen-Axt [ß]: Zeig auf einen dicken Baum oder Wächter, dann fällt eine riesige Axt vom Himmel.",
+	"Tipp: Mit Rückenwind läufst du auf Straßen und Trampelpfaden schneller.",
+	"Tipp: Mit dem Setzling-Upgrade wächst manchmal ein gefällter Baum gleich wieder nach.",
+	"Tipp: Markiere einen Baum oder Wächter mit dem Mausrad-Klick, dann kommen deine Helfer und hacken mit.",
+	"Tipp: In Zone 8 steht ein Riesenstumpf mit Treppe. Oben wartet ein Boot, damit rutschst du die Holzrinne hinunter.",
+	"Tipp: Schnarcht in Zone 11 ein Hügel? Klopf dreimal an. Und bring eine Banane mit!",
+	"Tipp: Dem alten Sägewerk in Zone 14 fehlen drei Teile. Sie liegen in der Nähe im Laub. Läuft es wieder, bringt dein Holz dort 25 % mehr.",
+	"Tipp: Der graue Baum in Zone 17 mag Höflichkeit. Klopf dreimal an, dann lässt er dich hinein.",
+	"Tipp: Blas in Zone 20 in das große Horn und schau nach oben. Dann setz dich schnell hin.",
+	"Tipp: Die Hügel in Zone 23 schlafen am Tag. Komm nachts wieder und spring über die Blätter bis zum Stern.",
 	"Tipp: Zünd dir eine an und klick für jeden Zug. Gedrückt halten macht eine dicke Wolke, die Zigarre kann sogar Ringe!",
 	"Tipp: Halt [Strg] und schleich dich von hinten an einen Affen. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten und loslassen: Er fliegt!",
 	"Tipp: Schau nachts beim Baumhaus vorbei: Dann leuchten die runden Fenster und die Laternen.",

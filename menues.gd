@@ -9,7 +9,7 @@ var headless := false
 const HOLD_S := 0.6
 ## Fenster-Ton je Station (leichte Einfaerbung des Holzrahmens)
 const STIL := {
-	"schmiede": Color(1.0, 0.86, 0.78), "teich": Color(0.82, 0.93, 1.0), "halle": Color(1.0, 0.85, 1.0), "altar": Color(0.9, 0.92, 0.95),
+	"schmiede": Color(1.0, 0.86, 0.78), "teich": Color(0.82, 0.93, 1.0), "altar": Color(0.9, 0.92, 0.95),
 	"tierhaus": Color(1.0, 0.95, 0.82), "sterne": Color(0.78, 0.82, 1.0), "opa": Color(1.0, 0.9, 0.78), "geheim": Color(0.88, 1.0, 0.86),
 	"erfinder": Color(0.86, 0.95, 1.0), "fabrik": Color(0.92, 0.92, 0.92), "aexte": Color(1.0, 0.88, 0.8), "rucksack": Color(0.95, 1.0, 0.88),
 	"denkmal": Color(1.0, 0.95, 0.8), "einstellungen": Color(0.92, 0.95, 1.0),

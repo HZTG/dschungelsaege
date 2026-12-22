@@ -1,6 +1,8 @@
 extends Node3D
 ## Update 55 Gluecks-Halle (Adrian: "mehr glueckspiel vieleicht ne glueckspiel halle mit automaten usw"):
 ## 4 Holz-Bandit-Automaten mit Team-Jackpot, Affen-Huetchenspiel (Kokosschalen) und Hoch oder Tief beim Papagei.
+## Update 149 (Adrian: "beim holz bandit will ich den hebel drücken können und auf der maschine den einsatz einstellen kein hud dafür"):
+## alles wird direkt am Automaten und am Tisch gespielt, es gibt kein Fenster. Was [E] tut, bestimmt das Teil, das man anschaut (teil_key).
 ## Alles wird beim Host entschieden (das Geld ist Team-Geld). main.gd legt den Knoten als "Halle" auf jedem Rechner an.
 
 var main: Node
@@ -30,35 +32,60 @@ const KARTE := ["", "", "2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", 
 
 var hall: Node3D
 # lokal / Anzeige
-var tab := 0
-var slot_k := 0
-var bet_lvl := 0
-var slot_msg := ""
-var slot_res := [5, 5, 5]
-var spins := {}            # Automat -> {t, res, peer, win, msg}
-var reels3d: Array = []    # je Automat [Sprite3D x3]
+const KNOPF_POS := Vector3(0.3, 1.1, -0.585)     # erster Knopf am Automaten, die anderen je 0,3 weiter rechts
+const HEBEL_POS := Vector3(-0.72, 1.15, 0)
+const CHIP_POS := Vector3(0.34, 1.1, -0.55)      # Einsatz-Chips vorn auf beiden Tischen
+const STAPEL_POS := Vector3(0, 1.1, -0.18)
+const PFEIL_X := 0.66
+const MISCHEN := 3.6       # Sekunden: zeigen, tauschen, wirbeln
+const SCHALE_X := 0.7
+const REIF_V := 13.0       # Bilder pro Sekunde auf den Walzen
+var lvl := [0, 0, 0, 0, 0, 0]   # Einsatz-Stufe: vier Automaten, Hütchen, Hoch oder Tief (sehen alle)
+var spins := {}            # Automat -> {t, res, peer, win, msg, von}
+var walzen: Array = []     # je Automat [Material x3]
+var walz_pos: Array = []   # je Automat [Bild oben in der Mitte x3]
 var levers: Array = []
-var ui_reels: Array = []   # TextureRect x3 im Fenster
+var glanz: StandardMaterial3D   # leuchtet auf dem gewählten Knopf
+var knoepfe: Array = []    # je Automat [MeshInstance3D x3]
+var einsatz_lbl: Array = []
+var schild_lbl: Array = []
+var schild_bis := [0.0, 0.0, 0.0, 0.0]   # so lange blinkt das Ergebnis auf dem Schild
+var schild_gut := [false, false, false, false]
 var jack_lbl: Label3D
 var bulbs: Array = []
 var bulb_mats: Array = []
 var shells: Array = []
 var nut: MeshInstance3D
-var hut_t := 0.0           # > 0: Schalen werden gemischt
+var chips := {1: [], 2: []}
+var tafeln := {}           # Tisch -> Label3D
+var hut_wer := 0           # wer gerade spielt (0 = frei)
 var hut_phase := ""        # "", "mischen", "waehlen", "zeigen"
 var hut_msg := ""
-var hut_reveal_t := 0.0
+var hut_t := 0.0
+var hut_plan: Array = []   # [von, bis, Schale a, Schale b]
+var hut_auf := {}          # Schale -> ab wann sie hochgeht (Phase "zeigen")
 var dealer: Node3D
+var dealer_arme: Array = []
 var dealer_cheer := 0.0
 var parrot: Node3D
+var parrot_hops := 0.0
+var card: Node3D
 var card_lbl: Label3D
+var card_dreh := 0.0
+var deck: MeshInstance3D
+var pfeile: Array = []
+var geld: Node3D           # wachsender Münzhaufen beim Papagei
+var hl_wer := 0
 var hl_local := {}
 var hl_msg := ""
 var anim_t := 0.0
+var text_acc := 0.0
 # Host
 var busy := {}
 var hut := {}
 var hl := {}
+var tick_acc := 0.0
+var hut_sperre := 0        # ms: solange werden noch die Schalen gezeigt
 
 
 func _ready() -> void:
@@ -168,23 +195,25 @@ func _build() -> void:
 	for i in SLOT_X.size():
 		var x: float = SLOT_X[i]
 		_mi("Automat%d" % i, Vector3(x, 0, SLOT_Z))
-		levers.append(_mi("Hebel", Vector3(x + 0.72, 1.15, SLOT_Z)))
+		levers.append(_mi("Hebel", Vector3(x, 0, SLOT_Z) + HEBEL_POS))
 		var rs := []
 		for r in 3:
-			var sp := Sprite3D.new()
-			sp.texture = main.icon_tex(SYM_ICON[5])
-			sp.pixel_size = 0.26 / maxf(1.0, sp.texture.get_width()) if sp.texture else 0.002
-			sp.position = Vector3(x + (r - 1) * 0.3, 1.55, SLOT_Z - 0.41)
-			sp.rotation.y = PI
-			sp.shaded = false
-			hall.add_child(sp)
-			rs.append(sp)
-		reels3d.append(rs)
-		_label("HOLZ-BANDIT", 24, Color(1, 0.95, 0.6), Vector3(x, 2.18, SLOT_Z - 0.44))
+			rs.append(_walze(Vector3(x + (1 - r) * 0.3, 1.55, SLOT_Z - 0.405)))
+		walzen.append(rs)
+		walz_pos.append([5.0, 5.0, 5.0])
+		for r in 3:
+			_walze_stellen(i, r, 5.0)
+		var kn := []
+		for b in 3:
+			kn.append(_mi("Knopf%d" % b, Vector3(x, 0, SLOT_Z) + KNOPF_POS - Vector3(b * 0.3, 0, 0)))
+		knoepfe.append(kn)
+		schild_lbl.append(_anzeige("HOLZ-BANDIT", 0.6, 0.2, Color(1, 0.95, 0.6), Vector3(x, 2.18, SLOT_Z - 0.44)))
+		einsatz_lbl.append(_anzeige("", 0.8, 0.2, Color(1, 0.85, 0.3), Vector3(x, 0.76, SLOT_Z - 0.545)))
+	_gewinn_tafel()
 	# Affen-Huetchenspiel: Tisch, drei Kokosschalen, goldene Nuss, Affe als Croupier mit Fliege
 	_mi("Spieltisch", HUT_POS)
 	for i in 3:
-		shells.append(_mi("Schale", HUT_POS + Vector3((i - 1) * 0.7, 1.1, 0)))
+		shells.append(_mi("Schale", HUT_POS + Vector3((i - 1) * SCHALE_X, 1.1, 0)))
 	nut = MeshInstance3D.new()
 	var ns := SphereMesh.new()
 	ns.radius = 0.09
@@ -202,12 +231,14 @@ func _build() -> void:
 	dealer.scale = Vector3.ONE * 1.1
 	hall.add_child(dealer)
 	for pn in ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"]:  # art/affe.py
-		_mi(pn, main.glb_pos("res://models/affe.glb", pn), dealer, "res://models/affe.glb")
+		var teil := _mi(pn, main.glb_pos("res://models/affe.glb", pn), dealer, "res://models/affe.glb")
+		if pn.begins_with("AffeArm"):
+			dealer_arme.append(teil)
 	_mi("Fliege", Vector3(0, 1.08, -0.3), dealer)
 	_haengeschild("Affen-Hütchen", Color(1, 0.8, 0.4), HUT_POS + Vector3(0, 2.6, 0.9))
 	# Hoch oder Tief: Tisch, grosse Spielkarte, Papagei als Kartengeber
 	_mi("Spieltisch", HL_POS)
-	var card := _mi("Spielkarte", HL_POS + Vector3(0, 1.55, 0.2))
+	card = _mi("Spielkarte", HL_POS + Vector3(0, 1.55, 0.2))
 	card.rotation.x = -0.15
 	card_lbl = _label("?", 120, Color(0.75, 0.1, 0.1), Vector3(0, 0, -0.03), card)
 	card_lbl.outline_size = 0
@@ -218,6 +249,37 @@ func _build() -> void:
 	hall.add_child(parrot)
 	_mi("Papagei", Vector3.ZERO, parrot, "res://models/papagei.glb")  # art/papagei.py
 	_haengeschild("Hoch oder Tief", Color(0.5, 0.9, 1.0), HL_POS + Vector3(0, 2.6, 0.6))
+	deck = _mi("KartenStapel", HL_POS + STAPEL_POS)
+	for i in 2:
+		pfeile.append(_mi(["PfeilHoch", "PfeilTief"][i], HL_POS + Vector3(PFEIL_X * (1 - 2 * i), 1.1, 0.05)))
+	var messing := StandardMaterial3D.new()
+	messing.albedo_color = Color(0.85, 0.6, 0.18)
+	glanz = StandardMaterial3D.new()
+	glanz.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glanz.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glanz.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	glanz.albedo_color = Color(1, 0.95, 0.6, 0.4)
+	geld = Node3D.new()
+	geld.position = HL_POS + Vector3(0, 1.1, -0.5)
+	hall.add_child(geld)
+	for t in [[1, HUT_POS, 0.85, 0.36], [2, HL_POS, -0.88, 0.82]]:  # zuletzt: so hoch steht die Tafel auf ihrer Stange, damit nichts davor ist
+		for i in 3:
+			chips[t[0]].append(_mi("Chips%d" % i, t[1] + CHIP_POS - Vector3(i * 0.34, 0, 0)))
+		var tt := _mi("TischTafel", t[1] + Vector3(t[2], 1.1 + t[3], 0.42))
+		tt.scale = Vector3.ONE * 0.85
+		tt.rotation.x = 0.12
+		var stange := MeshInstance3D.new()
+		var zy := CylinderMesh.new()
+		zy.top_radius = 0.035
+		zy.bottom_radius = 0.05
+		zy.height = t[3] + 0.12
+		zy.radial_segments = 8
+		stange.mesh = zy
+		stange.material_override = messing
+		stange.position = t[1] + Vector3(t[2], 1.1 + zy.height * 0.5, 0.45)
+		hall.add_child(stange)
+		tafeln[t[0]] = _anzeige("", 0.84, 0.28, Color(1, 0.93, 0.7), Vector3(0, 0.25, -0.05), tt)
+	_tische_zeigen()
 	for d in [[Vector3(-3.5, 4.2, 0), Color(1.0, 0.45, 0.8)], [Vector3(3.5, 4.2, 0), Color(0.4, 0.8, 1.0)]]:
 		var l := OmniLight3D.new()
 		l.position = d[0]
@@ -225,6 +287,111 @@ func _build() -> void:
 		l.light_energy = 1.6
 		l.omni_range = 10.0
 		hall.add_child(l)
+
+
+## Feste Fläche mit Schrift, die sich ändert: passt sich immer selbst in w x h ein
+func _anzeige(text: String, w: float, h: float, c: Color, pos: Vector3, parent: Node3D = null) -> Label3D:
+	var l := _label("", 96, c, pos, parent)
+	l.set_meta("schrift_frei", true)
+	l.set_meta("feld", Vector2(w, h))
+	l.outline_size = 14
+	_schreibe(l, text)
+	return l
+
+
+func _schreibe(l: Label3D, text: String) -> void:
+	if l.text == text and l.has_meta("da"):
+		return
+	l.set_meta("da", true)
+	l.text = text
+	var f: Font = l.font if l.font else ThemeDB.fallback_font
+	var gr := f.get_multiline_string_size(tr(text), HORIZONTAL_ALIGNMENT_CENTER, -1, 96)
+	var feld: Vector2 = l.get_meta("feld")
+	l.pixel_size = minf(feld.x / maxf(gr.x, 1.0), feld.y / maxf(gr.y, 1.0))
+
+
+static var _streifen: ImageTexture
+static var _schatten: GradientTexture2D
+
+## Alle sechs Bilder untereinander, so rollen sie wirklich an der Scheibe vorbei
+func _streifen_bild() -> ImageTexture:
+	if _streifen:
+		return _streifen
+	var im := Image.create(96, 96 * SYM_ICON.size(), true, Image.FORMAT_RGBA8)
+	im.fill(Color(0.98, 0.93, 0.8))
+	for i in SYM_ICON.size():
+		im.fill_rect(Rect2i(0, i * 96, 96, 2), Color(0.8, 0.7, 0.5))
+		var t: Texture2D = main.icon_tex(SYM_ICON[i])
+		if t == null:
+			continue
+		var b := t.get_image()
+		if b.is_compressed():
+			b.decompress()
+		b.convert(Image.FORMAT_RGBA8)
+		b.resize(80, 80, Image.INTERPOLATE_LANCZOS)
+		im.blend_rect(b, Rect2i(0, 0, 80, 80), Vector2i(8, i * 96 + 8))
+	im.generate_mipmaps()
+	_streifen = ImageTexture.create_from_image(im)
+	return _streifen
+
+
+func _walze(pos: Vector3) -> StandardMaterial3D:
+	var q := QuadMesh.new()
+	q.size = Vector2(0.28, 0.6)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = _streifen_bild()
+	m.uv1_scale = Vector3(1, 0.6 / (0.28 * SYM_ICON.size()), 1)
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = m
+	mi.position = pos
+	mi.rotation.y = PI
+	hall.add_child(mi)
+	if _schatten == null:  # oben und unten dunkel, das wirkt rund
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.3, 0.7, 1.0])
+		g.colors = PackedColorArray([Color(0.1, 0.05, 0.02, 0.9), Color(0.1, 0.05, 0.02, 0.0), Color(0.1, 0.05, 0.02, 0.0), Color(0.1, 0.05, 0.02, 0.9)])
+		_schatten = GradientTexture2D.new()
+		_schatten.gradient = g
+		_schatten.width = 4
+		_schatten.height = 64
+		_schatten.fill_to = Vector2(0, 1)
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.albedo_texture = _schatten
+	var s := MeshInstance3D.new()
+	s.mesh = q
+	s.material_override = sm
+	s.position = pos - Vector3(0, 0, 0.006)
+	s.rotation.y = PI
+	hall.add_child(s)
+	return m
+
+
+## Bild p (auch Zwischenwerte) steht in der Mitte der Scheibe
+func _walze_stellen(k: int, r: int, p: float) -> void:
+	walz_pos[k][r] = p
+	var m: StandardMaterial3D = walzen[k][r]
+	m.uv1_offset.y = fposmod((p + 0.5) / SYM_ICON.size(), 1.0) - m.uv1_scale.y * 0.5
+
+
+func _gewinn_tafel() -> void:
+	var gt := _mi("GewinnTafel", Vector3(0.75, 2.0, 5.66))
+	_anzeige("GEWINNE", 0.75, 0.24, Color(1, 0.85, 0.3), Vector3(0, 1.08, -0.09), gt)
+	for k in 6:
+		var i := 5 - k  # oben der Jackpot
+		var y := 0.76 - k * 0.345
+		for r in 3:
+			var sp := Sprite3D.new()
+			sp.texture = main.icon_tex(SYM_ICON[i])
+			sp.pixel_size = 0.21 / maxf(1.0, sp.texture.get_width()) if sp.texture else 0.002
+			sp.position = Vector3(0.5 - r * 0.22, y, -0.1)
+			sp.rotation.y = PI
+			sp.shaded = false
+			gt.add_child(sp)
+		_anzeige("JACKPOT" if i == 5 else "x%d" % int(PAY3[i]), 0.42, 0.2, Color(0.35, 0.12, 0.05), Vector3(-0.34, y, -0.1), gt).outline_size = 0
 
 
 func _make_sounds() -> void:
@@ -248,7 +415,11 @@ func _make_sounds() -> void:
 # ---------------------------------------------------------------- Laufen (nur Bild)
 
 func _process(delta: float) -> void:
-	if headless or not main.in_game:
+	if not main.in_game:
+		return
+	if multiplayer.multiplayer_peer and multiplayer.is_server():
+		_host_tick(delta)
+	if headless:
 		return
 	var pl: Node3D = main.local_player
 	if pl == null or not is_instance_valid(pl) or pl.global_position.distance_to(POS) > 90.0:
@@ -257,74 +428,201 @@ func _process(delta: float) -> void:
 	var on := int(anim_t * 3.0) % 2
 	bulb_mats[on].albedo_color = Color(1.0, 0.85, 0.35)
 	bulb_mats[1 - on].albedo_color = Color(0.35, 0.22, 0.12)
-	jack_lbl.text = "JACKPOT\n%s + 100x Einsatz" % main.fmt(jackpot())
 	jack_lbl.modulate = Color(1, 0.85, 0.25).lerp(Color(1, 1, 0.7), 0.5 + 0.5 * sin(anim_t * 4.0))
+	text_acc -= delta
+	if text_acc <= 0.0:
+		text_acc = 0.15
+		_texte()
 	for k in spins.keys():
 		_spin_tick(k, delta)
+	for k in knoepfe.size():
+		for b in 3:
+			var tief := 0.045 if b == lvl[k] else 0.0  # der gewählte Knopf bleibt gedrückt
+			knoepfe[k][b].position.y = move_toward(knoepfe[k][b].position.y, KNOPF_POS.y - tief, delta * 0.5)
+			knoepfe[k][b].material_overlay = glanz if b == lvl[k] else null
 	_hut_tick(delta)
+	_hl_tick(delta)
 	var cheer := dealer_cheer > 0.0
 	dealer.position.y = absf(sin(anim_t * (14.0 if cheer else 2.0))) * (0.35 if cheer else 0.04)
 	dealer_cheer = maxf(0.0, dealer_cheer - delta)
-	parrot.rotation.z = sin(anim_t * 1.7) * 0.12
+
+
+## Alles, was geschrieben steht: Jackpot, Einsatz an den Automaten, Ergebnis, Tafeln auf den Tischen
+func _texte() -> void:
+	jack_lbl.text = "JACKPOT\n%s + 100x Einsatz" % main.fmt(jackpot())
+	for k in schild_lbl.size():
+		_schreibe(einsatz_lbl[k], "Einsatz  %s" % main.fmt(bet(lvl[k])))
+		var l: Label3D = schild_lbl[k]
+		if schild_bis[k] > 0.0 and anim_t > schild_bis[k]:
+			schild_bis[k] = 0.0
+			_schreibe(l, "HOLZ-BANDIT")
+			l.modulate = Color(1, 0.95, 0.6)
+		elif schild_bis[k] > 0.0 and schild_gut[k]:
+			l.modulate = Color(1, 0.95, 0.5) if int(anim_t * 6.0) % 2 == 0 else Color(0.5, 1.0, 0.5)
+	_schreibe(tafeln[1], hut_msg if hut_msg != "" else "Wo ist die Nuss?\nEinsatz  %s" % main.fmt(bet(lvl[4])))
+	_schreibe(tafeln[2], hl_msg if hl_msg != "" else "Höher oder tiefer?\nEinsatz  %s" % main.fmt(bet(lvl[5])))
 
 
 func _spin_tick(k: int, delta: float) -> void:
 	var s: Dictionary = spins[k]
 	s.t += delta
-	var mine: bool = int(s.peer) == main._my_id()
-	var shown := []
 	for r in 3:
 		var stop := 0.6 + 0.5 * r
-		var sym: int = int(s.res[r]) if s.t >= stop else (int(s.t * 14.0) + r * 2 + k) % SYM_ICON.size()
-		shown.append(sym)
-		reels3d[k][r].texture = main.icon_tex(SYM_ICON[sym])
-		if s.t >= stop and not s.get("stop%d" % r, false):
-			s["stop%d" % r] = true
-			main.play_sfx("ratter", wpos(Vector3(SLOT_X[k], 1.5, SLOT_Z)), -2.0, 0.8 + 0.1 * r)
-	levers[k].rotation.x = -0.9 * clampf(1.0 - absf(s.t - 0.2) * 4.0, 0.0, 1.0)
-	if mine and tab == 0 and ui_reels.size() == 3 and is_instance_valid(ui_reels[0]):
-		for r in 3:
-			ui_reels[r].texture = main.icon_tex(SYM_ICON[shown[r]])
-	if s.t >= SPIN_SECS:
-		spins.erase(k)
-		if mine:
-			slot_res = s.res
-			slot_msg = s.msg
-			if s.get("gut", true):  # Update 89: nur bei echtem Plus klingelt es
-				main.play_sfx("klingel", null, -2.0, 1.0)
-				main.play_sfx("coin", null, -4.0, 1.2)
-			else:
-				main.play_sfx("pop", null, -2.0, 0.6)
-			if main.overlay_kind == "halle":
-				main._fill_overlay()
+		var ziel := float(s.res[r])
+		if s.t < stop:
+			var weg := floorf(REIF_V * stop / 6.0) * 6.0 + fposmod(float(s.von[r]) - ziel, 6.0)
+			var f: float = s.t / stop
+			_walze_stellen(k, r, ziel + weg * (1.0 - f))
+		else:
+			_walze_stellen(k, r, ziel - 0.16 * sin(PI * minf(1.0, (s.t - stop) / 0.16)))  # kleiner Ruck beim Anhalten
+			if not s.get("stop%d" % r, false):
+				s["stop%d" % r] = true
+				main.play_sfx("ratter", wpos(Vector3(SLOT_X[k], 1.5, SLOT_Z)), -2.0, 0.8 + 0.1 * r)
+	levers[k].rotation.x = -1.35 * (smoothstep(0.0, 0.22, s.t) - smoothstep(0.3, 0.75, s.t))
+	if s.t < SPIN_SECS:
+		return
+	spins.erase(k)
+	levers[k].rotation.x = 0.0
+	for r in 3:
+		_walze_stellen(k, r, float(s.res[r]))
+	schild_bis[k] = anim_t + (6.0 if s.gut else 3.0)
+	schild_gut[k] = s.gut
+	schild_lbl[k].modulate = Color(1, 0.6, 0.45)
+	_schreibe(schild_lbl[k], s.msg)
+	var ort := wpos(Vector3(SLOT_X[k], 1.0, SLOT_Z - 0.6))
+	if s.gut:  # Update 89: nur bei echtem Plus klingelt es
+		main.play_sfx("klingel", ort, 0.0, 1.0)
+		main.play_sfx("coin", ort, -2.0, 1.2)
+	else:
+		main.play_sfx("pop", ort, -2.0, 0.6)
+	if s.win > 0.0:
+		_muenzen(k, 14 if s.gut else 4)
+
+
+## Münzen klimpern in die Schale unten am Automaten
+func _muenzen(k: int, n: int) -> void:
+	for i in n:
+		var m := _mi("HallenMuenze", Vector3(SLOT_X[k], 0.44, SLOT_Z - 0.42))
+		m.visible = false
+		var ziel := Vector3(SLOT_X[k] + randf_range(-0.19, 0.19), 0.275 + 0.026 * (i / 4), SLOT_Z - 0.6 + randf_range(-0.03, 0.03))
+		var tw := m.create_tween()
+		tw.tween_interval(i * 0.07)
+		tw.tween_callback(m.show)
+		tw.tween_property(m, "position", ziel, 0.28).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		tw.parallel().tween_property(m, "rotation", Vector3(TAU, randf() * TAU, 0), 0.28)
+		tw.tween_interval(4.0)
+		tw.tween_property(m, "scale", Vector3.ONE * 0.01, 0.2)
+		tw.tween_callback(m.queue_free)
+
+
+func _schale_ort(x: float, y := 0.0, z := 0.0) -> Vector3:
+	return HUT_POS + Vector3(x * SCHALE_X, 1.1 + y, z)
 
 
 func _hut_tick(delta: float) -> void:
-	if hut_t > 0.0:
-		hut_t -= delta
-		for i in 3:
-			var ph := anim_t * 9.0 + i * TAU / 3.0
-			shells[i].position = HUT_POS + Vector3((i - 1) * 0.7 * cos(ph * 0.5) + sin(ph) * 0.2, 1.1, sin(ph * 0.5) * 0.3)
-		if int(hut_t * 8.0) != int((hut_t + delta) * 8.0):
-			main.play_sfx("ratter", wpos(HUT_POS), -10.0, 0.5)
-		if hut_t <= 0.0:
-			for i in 3:
-				shells[i].position = HUT_POS + Vector3((i - 1) * 0.7, 1.1, 0)
-			if hut_phase == "mischen":
+	var arm := 0.0
+	if hut_phase != "":
+		hut_t += delta
+	match hut_phase:
+		"mischen":
+			arm = 1.2
+			_hut_mischen()
+			if int(hut_t * 8.0) != int((hut_t - delta) * 8.0) and hut_t > 1.0:
+				main.play_sfx("ratter", wpos(HUT_POS), -10.0, 0.5)
+			if hut_t >= MISCHEN:
 				hut_phase = "waehlen"
-				hut_msg = "Unter welcher Schale ist die goldene Nuss?"
-				if main.overlay_kind == "halle":
-					main._fill_overlay()
-	if hut_reveal_t > 0.0:
-		hut_reveal_t -= delta
-		if hut_reveal_t <= 0.0:
-			nut.visible = false
+				hut_msg = "Unter welcher\nSchale ist sie?"
+		"waehlen":
+			var z := _ziel_teil(1)
 			for i in 3:
-				shells[i].create_tween().tween_property(shells[i], "position:y", 1.1, 0.25)
+				var hoch: float = 0.07 if hut_wer == main._my_id() and z == 20 + i else 0.0
+				shells[i].position = _schale_ort(i - 1, move_toward(shells[i].position.y - HUT_POS.y - 1.1, hoch, delta * 0.6))
+		"zeigen":
+			for i in 3:
+				var h := 0.0
+				if hut_auf.has(i):
+					h = 0.42 * (smoothstep(hut_auf[i], hut_auf[i] + 0.25, hut_t) - smoothstep(3.0, 3.3, hut_t))
+				shells[i].position = _schale_ort(i - 1, h)
+			if hut_t > 3.3:
+				hut_phase = ""
+				hut_msg = ""
+				hut_wer = 0
+				nut.visible = false
+				_tische_zeigen()
+	for i in dealer_arme.size():
+		var a: Node3D = dealer_arme[i]
+		a.rotation.x = lerpf(a.rotation.x, arm + (0.35 * sin(hut_t * 11.0 + i * PI) if arm > 0.0 else 0.0), minf(1.0, delta * 9.0))
 
 
-# ---------------------------------------------------------------- Ansprechen (main._interact_target)
+## Erst zeigt der Affe die Nuss, dann tauscht er immer schneller, zum Schluss wirbelt es so, dass keiner mehr mitkommt
+func _hut_mischen() -> void:
+	var platz := [0.0, 1.0, 2.0]
+	var tiefe := [0.0, 0.0, 0.0]
+	for sw in hut_plan:
+		if hut_t < sw[0]:
+			break
+		var f := smoothstep(sw[0], sw[1], hut_t)
+		var a: float = platz[sw[2]]
+		var b: float = platz[sw[3]]
+		platz[sw[2]] = lerpf(a, b, f)
+		platz[sw[3]] = lerpf(b, a, f)
+		tiefe[sw[2]] = 0.27 * sin(PI * f)
+		tiefe[sw[3]] = -0.27 * sin(PI * f)
+	var wirbel := smoothstep(2.6, 2.75, hut_t) - smoothstep(MISCHEN - 0.2, MISCHEN, hut_t)
+	for i in 3:
+		var x: float = lerpf(platz[i], i, smoothstep(2.6, MISCHEN, hut_t)) - 1.0
+		var ph := hut_t * 21.0 + i * TAU / 3.0
+		shells[i].position = _schale_ort(lerpf(x, cos(ph) * 0.95, wirbel), 0.0, lerpf(tiefe[i], sin(ph) * 0.27, wirbel))
+	var auf := smoothstep(0.1, 0.35, hut_t) - smoothstep(0.75, 0.95, hut_t)
+	shells[1].position.y += 0.42 * auf
+	nut.visible = hut_t < 0.95
+	nut.position = _schale_ort(0, 0.08)
 
+
+func _hl_tick(delta: float) -> void:
+	parrot_hops = maxf(0.0, parrot_hops - delta)
+	parrot.position.y = HL_POS.y + 1.1 + absf(sin(anim_t * 12.0)) * 0.16 * minf(1.0, parrot_hops * 2.0)
+	parrot.rotation.z = sin(anim_t * 1.7) * 0.12
+	if card_dreh > 0.0:  # die Karte dreht sich um, auf halbem Weg wechselt das Bild
+		var vor := card_dreh
+		card_dreh = maxf(0.0, card_dreh - delta * 2.6)
+		if vor > 0.5 and card_dreh <= 0.5:
+			_karte_malen()
+		card.rotation.y = sin(card_dreh * PI) * PI * 0.5
+	if pfeile[0].visible:
+		var z := _ziel_teil(2)
+		for i in 2:
+			pfeile[i].scale = pfeile[i].scale.lerp(Vector3.ONE * (1.12 if z == 10 + i else 1.0), minf(1.0, delta * 12.0))
+
+
+func _karte_malen() -> void:
+	var c := int(hl_local.get("card", 0))
+	card_lbl.text = KARTE[c] if c > 1 else "?"
+	card_lbl.modulate = Color(0.75, 0.1, 0.1) if c % 2 == 0 else Color(0.1, 0.1, 0.12)
+
+
+## Welche Teile auf den Tischen liegen: vor dem Spiel Chips und Stapel, im Spiel Pfeile und der Gewinn
+func _tische_zeigen() -> void:
+	var an: bool = hl_local.get("active", false)
+	for i in 3:
+		chips[1][i].visible = hut_phase == "" or i == lvl[4]
+		chips[2][i].visible = not an
+		for t in 2:
+			chips[t + 1][i].position.z = (HUT_POS if t == 0 else HL_POS).z + CHIP_POS.z + (0.14 if i == lvl[4 + t] else 0.0)  # der gewählte Stapel ist zum Affen geschoben
+	for p in pfeile:
+		p.visible = an
+	for c in geld.get_children():
+		c.free()
+	if an:
+		var n := clampi(3 + int(float(hl_local.mult) * 4.0), 3, 36)
+		for i in n:
+			var m := _mi("HallenMuenze", Vector3([0.0, 0.17, -0.17][i % 3], 0.014 + 0.028 * (i / 3), 0.0), geld)
+			m.rotation.y = i * 1.3
+
+
+# ---------------------------------------------------------------- Ansprechen
+
+## Rückfall, wenn man nur davor steht und nichts Bestimmtes anschaut (main._interact_target)
 func target(pp: Vector3) -> Array:
 	if hall == null or main._flat(pp).distance_to(POS) > 12.0:
 		return []
@@ -339,115 +637,160 @@ func target(pp: Vector3) -> Array:
 	return []
 
 
+## Alle anfassbaren Teile gerade jetzt: [Nummer, Ort in der Halle]. 0 = Hebel / Mischen / Karte ziehen, 1..3 = Einsatz,
+## 10, 11, 12 = höher, tiefer, Geld nehmen, 20..22 = Schalen, 99 = nur zuschauen
+func teile(spiel: int, k := 0) -> Array:
+	if spiel == 0:
+		var o := Vector3(SLOT_X[k], 0, SLOT_Z)
+		var l := [[0, o + HEBEL_POS + Vector3(0, 0.45, 0)], [0, o + Vector3(0, 1.6, -0.4)]]
+		for b in 3:
+			l.append([b + 1, o + KNOPF_POS - Vector3(b * 0.3, 0, 0)])
+		return l
+	var tisch := HUT_POS if spiel == 1 else HL_POS
+	if spiel == 1 and hut_phase != "":
+		if hut_phase != "waehlen" or hut_wer != main._my_id():
+			return [[99, tisch]]
+		return range(3).map(func(i): return [20 + i, tisch + Vector3((i - 1) * SCHALE_X, 1.25, 0)])
+	if spiel == 2 and hl_local.get("active", false):
+		if hl_wer != main._my_id():
+			return [[99, tisch]]
+		return [[10, tisch + Vector3(PFEIL_X, 1.55, 0.05)], [11, tisch + Vector3(-PFEIL_X, 1.55, 0.05)], [12, tisch + Vector3(0, 1.15, -0.5)]]
+	var l := [[0, tisch + Vector3(0, 1.6, 1.0)], [0, tisch + Vector3(0, 1.2, 0)]] if spiel == 1 else [[0, tisch + STAPEL_POS + Vector3(0, 0.2, 0)], [0, tisch + Vector3(0, 1.6, 0.2)]]
+	for b in 3:
+		l.append([b + 1, tisch + CHIP_POS + Vector3(-b * 0.34, 0.08, 0)])
+	return l
+
+
+## Das Teil, das der Blick am genauesten trifft
+static func naechstes(von: Vector3, fw: Vector3, punkte: Array) -> int:
+	var best := 99
+	var bw := -2.0
+	for p in punkte:
+		var w := fw.dot((p[1] - von).normalized())
+		if w > bw:
+			bw = w
+			best = p[0]
+	return best
+
+
+func teil_key(spiel: int, k: int) -> Array:
+	var inv := hall.global_transform.affine_inverse()
+	return ["halle", spiel, k, naechstes(inv * main.interact.auge(), inv.basis * main.interact.richtung(), teile(spiel, k))]
+
+
+func _ziel_teil(spiel: int) -> int:
+	var z: Array = main.interact.ziel
+	return int(z[3]) if z.size() > 3 and str(z[0]) == "halle" and int(z[1]) == spiel else -1
+
+
+## Für den goldenen Umriss (interact.gd)
+func teil_node(t: Array) -> Node3D:
+	if headless or t.size() < 4:
+		return null
+	var n := int(t[3])
+	if int(t[1]) == 0:
+		return levers[t[2]] if n == 0 else knoepfe[t[2]][n - 1]
+	if n >= 1 and n <= 3:
+		return chips[int(t[1])][n - 1]
+	match n:
+		0: return dealer if int(t[1]) == 1 else deck
+		10, 11: return pfeile[n - 10]
+		12: return geld
+		20, 21, 22: return shells[n - 20]
+	return null
+
+
 func prompt(t: Array) -> String:
-	return ["[E] Holz-Bandit spielen", "[E] Affen-Hütchenspiel", "[E] Hoch oder Tief"][int(t[1])]
+	var spiel := int(t[1])
+	if t.size() < 4:
+		return ["Schau den Hebel oder einen Knopf an", "Schau den Affen oder die Chips an", "Schau die Karten oder die Chips an"][spiel]
+	var n := int(t[3])
+	var i := int(t[2]) if spiel == 0 else 3 + spiel
+	if spiel == 0 and spins.has(i):
+		return "Die Walzen drehen sich ..."
+	if n >= 1 and n <= 3:
+		return "%s %s: %s" % ["Eingestellt: Einsatz" if lvl[i] == n - 1 else "[E] Einsatz", ["klein", "mittel", "groß"][n - 1], main.fmt(bet(n - 1))]
+	match n:
+		0:
+			if main.money < bet(lvl[i]):
+				return "Zu wenig Geld für den Einsatz: %s" % main.fmt(bet(lvl[i]))
+			return ["[E] Hebel ziehen: %s", "[E] Mischen lassen: %s", "[E] Karte ziehen: %s"][spiel] % main.fmt(bet(lvl[i]))
+		10:
+			return "[E] Die nächste Karte ist höher" if int(hl_local.card) < 14 else "Höher als A geht nicht"
+		11:
+			return "[E] Die nächste Karte ist tiefer" if int(hl_local.card) > 2 else "Tiefer als 2 geht nicht"
+		12:
+			return "[E] Geld nehmen: %s" % main.fmt(float(hl_local.bet) * float(hl_local.mult)) if int(hl_local.streak) > 0 else "Rate erst einmal, dann kannst du Geld nehmen"
+		20, 21, 22:
+			return "[E] Diese Schale aufdecken"
+	if spiel == 1 and hut_wer == main._my_id():
+		return "Gut aufpassen ..."
+	return "%s spielt gerade. Schau zu!" % main._pname(hut_wer if spiel == 1 else hl_wer)
 
 
 func use(t: Array) -> void:
-	tab = int(t[1])
-	if tab == 0:
-		slot_k = int(t[2])
-	main.open_overlay("halle")
-
-
-# ---------------------------------------------------------------- Fenster
-
-func fill() -> void:
-	var g: Node = main.guistil
-	ui_reels = []
-	main.overlay_title.text = "GLÜCKS-HALLE"
-	var body: VBoxContainer = main.overlay_body
-	g.reiter(body, ["Holz-Bandit", "Affen-Hütchen", "Hoch oder Tief"], tab, func(i: int):
-		tab = i
-		main._fill_overlay())
-	match tab:
+	if t.size() < 4 or not prompt(t).begins_with("[E]"):
+		return
+	var spiel := int(t[1])
+	var n := int(t[3])
+	var i := int(t[2]) if spiel == 0 else 3 + spiel
+	if main.haende:
+		main.haende.greifen("hebel" if spiel == 0 and n == 0 else "knopf")
+	if n >= 1 and n <= 3:
+		setze_einsatz.rpc(i, n - 1)
+		return
+	match n:
 		0:
-			_fill_slot(body)
-		1:
-			_fill_hut(body)
-		2:
-			_fill_hl(body)
-	g.leiste(body, "Einsatz wählen")
-	g.reiter(body, range(3).map(func(i): return "%s  %s" % [BET_NAME[i], main.fmt(bet(i))]), bet_lvl, func(i: int):
-		bet_lvl = i
-		main._fill_overlay())
-	if tab == 0:
-		g.leiste(body, "Das kannst du gewinnen")
-		var ra: GridContainer = g.raster(body, 3)
-		for i in 5:
-			g.kachel(ra, SYM_ICON[i], main.guistil.GOLD, "x%d" % int(PAY3[i]), "3 x %s" % SYM_NAME[i], []).custom_minimum_size.x = 225
-		g.kachel(ra, "item_juwel", main.guistil.GOLD, "JACKPOT", main.fmt(jackpot() + 100.0 * bet(bet_lvl)), [], "card_max").custom_minimum_size.x = 225
-	g.hinweis(body, "Meistens gewinnt die Halle.")
+			if spiel == 0:
+				req_slot.rpc_id(1, i, lvl[i])
+			elif spiel == 1:
+				req_hut_start.rpc_id(1, lvl[4])
+			else:
+				req_hl_start.rpc_id(1, lvl[5])
+		10, 11:
+			req_hl_guess.rpc_id(1, n == 10)
+		12:
+			req_hl_cash.rpc_id(1)
+		20, 21, 22:
+			req_hut_pick.rpc_id(1, n - 20)
 
 
-func _fill_slot(body: VBoxContainer) -> void:
-	var g: Node = main.guistil
-	var c: VBoxContainer = g.blatt(body)
-	var rr := HBoxContainer.new()
-	rr.alignment = BoxContainer.ALIGNMENT_CENTER
-	rr.add_theme_constant_override("separation", 40)
-	c.add_child(rr)
-	for r in 3:
-		var tx := TextureRect.new()
-		tx.texture = main.icon_tex(SYM_ICON[int(slot_res[r])])
-		tx.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tx.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tx.custom_minimum_size = Vector2(96, 96)
-		tx.set_meta("med", true)
-		rr.add_child(tx)
-		ui_reels.append(tx)
-	g._label(c, slot_msg if slot_msg != "" else "Drei gleiche Bilder gewinnen!", 22, main.guistil.INK, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var b: Button = g.knopf(c, "Hebel ziehen", not spins.has(slot_k), func():
-		slot_msg = ""
-		req_slot.rpc_id(1, slot_k, bet_lvl), bet(bet_lvl))
-	b.custom_minimum_size = Vector2(300, 60)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-
-
-func _fill_hut(body: VBoxContainer) -> void:
-	var g: Node = main.guistil
-	var c: VBoxContainer = g.blatt(body)
-	g._label(c, hut_msg if hut_msg != "" else "Wo ist die goldene Nuss?", 22, main.guistil.INK, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	g.absatz(c, "[center]Der Affe mischt drei Schalen. Richtig geraten: [b]%s-mal[/b] dein Einsatz.[/center]" % ("%.1f" % HUT_PAY).replace(".", ","))
-	var row: HBoxContainer = main._row(c)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	if hut_phase == "waehlen":
-		for i in 3:
-			g.knopf(row, ["Links", "Mitte", "Rechts"][i], true, func():
-				hut_phase = "zeigen"
-				req_hut_pick.rpc_id(1, i)).custom_minimum_size = Vector2(180, 60)
-	else:
-		g.knopf(row, "Mischen", hut_phase == "" and hut_t <= 0.0, func():
-			hut_msg = ""
-			req_hut_start.rpc_id(1, bet_lvl), bet(bet_lvl)).custom_minimum_size = Vector2(300, 60)
-
-
-func _fill_hl(body: VBoxContainer) -> void:
-	var g: Node = main.guistil
-	var c: VBoxContainer = g.blatt(body)
-	var an: bool = hl_local.get("active", false)
-	if hl_msg != "" or not an:
-		g._label(c, hl_msg if hl_msg != "" else "Ist die nächste Karte höher oder tiefer?", 22, main.guistil.INK, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	if an:
-		var cd := int(hl_local.card)
-		g._label(c, "Karte: %s" % KARTE[cd], 40, main.guistil.INK, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		g.absatz(c, "[center]Gewinn jetzt: [color=#2f7a1f][b]%s Geld[/b][/color][/center]" % main.fmt(float(hl_local.bet) * float(hl_local.mult)), 20)
-		c.add_child(row)
-		g.knopf(row, "Höher", cd < 14, func(): req_hl_guess.rpc_id(1, true)).custom_minimum_size = Vector2(170, 60)
-		g.knopf(row, "Tiefer", cd > 2, func(): req_hl_guess.rpc_id(1, false)).custom_minimum_size = Vector2(170, 60)
-		g.knopf(row, "Geld nehmen", int(hl_local.streak) > 0, func(): req_hl_cash.rpc_id(1)).custom_minimum_size = Vector2(170, 60)
-	else:
-		g.absatz(c, "[center]Jeder Treffer macht den Gewinn größer. Falsch geraten: alles weg![/center]")
-		c.add_child(row)
-		g.knopf(row, "Karte ziehen", true, func():
-			hl_msg = ""
-			req_hl_start.rpc_id(1, bet_lvl), bet(bet_lvl)).custom_minimum_size = Vector2(300, 60)
+## Der Einsatz steht am Automaten oder Tisch, also sehen ihn alle
+@rpc("any_peer", "call_local", "reliable")
+func setze_einsatz(i: int, l: int) -> void:
+	if i < 0 or i >= lvl.size():
+		return
+	lvl[i] = clampi(l, 0, 2)
+	if headless:
+		return
+	main.play_sfx("pop", wpos(Vector3(SLOT_X[i], 1.1, SLOT_Z) if i < 4 else (HUT_POS if i == 4 else HL_POS)), -6.0, 1.2 + 0.15 * lvl[i])
+	text_acc = 0.0
+	if i >= 4:
+		_tische_zeigen()
 
 
 # ---------------------------------------------------------------- Host
+
+const LANGE_WEG := 90.0    # Sekunden ohne Entscheidung, dann ist der Tisch wieder frei
+
+## Geht jemand mitten im Spiel weg, bekommt er sein Geld, und der Tisch ist wieder frei
+func _host_tick(delta: float) -> void:
+	tick_acc += delta
+	if tick_acc < 1.0:
+		return
+	tick_acc = 0.0
+	for s in hut.keys():
+		hut[s].t += 1.0
+		if hut[s].t > LANGE_WEG or not _near(s, HUT_POS, 7.0):
+			var b: float = hut[s].bet
+			hut.erase(s)
+			_pay(s, b, false)
+			hut_ende.rpc()
+	for s in hl.keys():
+		hl[s].t = float(hl[s].get("t", 0.0)) + 1.0
+		if hl[s].t > LANGE_WEG or not _near(s, HL_POS, 7.0):
+			hl_cash_for(s)
+
 
 func _near(peer: int, local: Vector3, r: float) -> bool:
 	var p: Node3D = main._player(peer)
@@ -524,8 +867,11 @@ func req_slot(k: int, lvl: int) -> void:
 func slot_spin(k: int, res: Array, peer: int, win: float, msg: String, gut: bool = true) -> void:
 	if headless:
 		return
-	var txt := msg if win <= 0.0 else "%s  +%s" % [msg, main.fmt(win)]
-	spins[k] = {"t": 0.0, "res": res, "peer": peer, "win": win, "msg": txt, "gut": gut}
+	var txt := msg if win <= 0.0 else "%s\n+%s" % [msg, main.fmt(win)]
+	spins[k] = {"t": 0.0, "res": res, "peer": peer, "win": win, "msg": txt, "gut": gut, "von": walz_pos[k].duplicate()}
+	schild_bis[k] = 0.0
+	schild_lbl[k].modulate = Color(1, 0.95, 0.6)
+	_schreibe(schild_lbl[k], "Viel Glück!")
 	main.play_sfx("ratter", wpos(Vector3(SLOT_X[k], 1.5, SLOT_Z)), 0.0, 0.6)
 
 
@@ -534,12 +880,12 @@ func req_hut_start(lvl: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
-	if hut.has(s) or not _near(s, HUT_POS - Vector3(0, 0, 1.2), 3.5):
+	if not hut.is_empty() or hut_sperre > Time.get_ticks_msec() or not _near(s, HUT_POS - Vector3(0, 0, 1.2), 3.5):
 		return
 	var b := bet(lvl)
 	if not _pay(s, b, true):
 		return
-	hut[s] = b
+	hut[s] = {"bet": b, "t": 0.0}
 	hut_shuffle.rpc(s)
 
 
@@ -547,13 +893,19 @@ func req_hut_start(lvl: int) -> void:
 func hut_shuffle(peer: int) -> void:
 	if headless:
 		return
-	hut_t = 1.8
-	nut.visible = false
-	if peer == main._my_id():
-		hut_phase = "mischen"
-		hut_msg = "Der Affe mischt... gut aufpassen!"
-		if main.overlay_kind == "halle":
-			main._fill_overlay()
+	hut_wer = peer
+	hut_phase = "mischen"
+	hut_t = 0.0
+	hut_msg = "Pass gut auf\ndie Nuss auf!"
+	hut_plan = []
+	var t := 1.0
+	var d := 0.42
+	while t + d < 2.6:
+		var a := randi() % 3
+		hut_plan.append([t, t + d, a, (a + 1 + randi() % 2) % 3])
+		t += d
+		d *= 0.82
+	_tische_zeigen()
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -563,8 +915,9 @@ func req_hut_pick(i: int) -> void:
 	var s: int = main._sender()
 	if not hut.has(s):
 		return
-	var b: float = hut[s]
+	var b: float = hut[s].bet
 	hut.erase(s)
+	hut_sperre = Time.get_ticks_msec() + 3400
 	var win := randf() < 1.0 / 3.0
 	var ball := i if win else (i + 1 + randi() % 2) % 3
 	if win:
@@ -576,25 +929,34 @@ func req_hut_pick(i: int) -> void:
 func hut_reveal(peer: int, pick: int, ball: int, won: float) -> void:
 	if headless:
 		return
-	nut.position = HUT_POS + Vector3((ball - 1) * 0.7, 1.18, 0)
+	hut_phase = "zeigen"
+	hut_t = 0.0
+	hut_auf = {pick: 0.0}
+	if ball != pick:
+		hut_auf[ball] = 0.9  # erst deine Schale, dann die richtige
+	nut.position = _schale_ort(ball - 1, 0.08)
 	nut.visible = true
-	for i in [pick, ball]:
-		shells[i].create_tween().tween_property(shells[i], "position:y", 1.55, 0.25).set_trans(Tween.TRANS_BACK)
-	hut_reveal_t = 2.5
-	dealer_cheer = 0.0 if won > 0.0 else 1.2  # der Affe freut sich, wenn du verlierst
-	if peer == main._my_id():
-		hut_phase = ""
-		hut_msg = "Richtig! +%s" % main.fmt(won) if won > 0.0 else "Daneben! Der Affe kichert."
-		main.play_sfx("klingel" if won > 0.0 else "pop", null, -2.0, 1.0 if won > 0.0 else 0.6)
-		if main.overlay_kind == "halle":
-			main._fill_overlay()
+	dealer_cheer = 0.0 if won > 0.0 else 1.6  # der Affe freut sich, wenn du verlierst
+	hut_msg = "Richtig!\n+%s" % main.fmt(won) if won > 0.0 else "Daneben!\nDer Affe kichert."
+	main.play_sfx("klingel" if won > 0.0 else "pop", wpos(HUT_POS), 0.0, 1.0 if won > 0.0 else 0.6)
 
 
+@rpc("authority", "call_local", "reliable")
+func hut_ende() -> void:
+	hut_phase = ""
+	hut_wer = 0
+	hut_msg = ""
+	if headless:
+		return
+	nut.visible = false
+	for i in 3:
+		shells[i].position = _schale_ort(i - 1)
+	_tische_zeigen()
+
+
+## Alle sehen die Karte, nur wer spielt, darf raten
 func _hl_send(peer: int, d: Dictionary) -> void:
-	if peer == main._my_id():
-		hl_state(d)
-	else:
-		hl_state.rpc_id(peer, d)
+	hl_state.rpc(peer, d)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -602,13 +964,13 @@ func req_hl_start(lvl: int) -> void:
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
-	if hl.has(s) or not _near(s, HL_POS - Vector3(0, 0, 1.2), 3.5):
+	if not hl.is_empty() or not _near(s, HL_POS - Vector3(0, 0, 1.2), 3.5):
 		return
 	var b := bet(lvl)
 	if not _pay(s, b, true):
 		return
-	hl[s] = {"bet": b, "card": randi_range(2, 14), "mult": 1.0, "streak": 0}
-	_hl_send(s, hl[s].merged({"active": true, "msg": "Deine Karte. Höher oder tiefer?"}))
+	hl[s] = {"bet": b, "card": randi_range(2, 14), "mult": 1.0, "streak": 0, "t": 0.0}
+	_hl_send(s, hl[s].merged({"active": true, "msg": "Höher oder\ntiefer?"}))
 
 
 ## Chance, dass die naechste Karte (ohne Gleichstand) hoeher bzw. tiefer ist
@@ -627,13 +989,14 @@ func req_hl_guess(up: bool) -> void:
 	var p := hl_chance(int(st.card), up)
 	if p <= 0.0:
 		return
+	st.t = 0.0
 	var c2 := randi_range(2, 14)
 	if c2 == int(st.card):
-		_hl_send(s, st.merged({"active": true, "msg": "Gleich! (%s) Nochmal raten." % KARTE[c2]}))
+		_hl_send(s, st.merged({"active": true, "msg": "Gleich!\nRate nochmal."}))
 		return
 	if (c2 > int(st.card)) != up:
 		hl.erase(s)
-		_hl_send(s, st.merged({"active": false, "card": c2, "msg": "%s! Leider falsch, Einsatz weg." % KARTE[c2]}))
+		_hl_send(s, st.merged({"active": false, "card": c2, "msg": "Leider falsch,\nalles weg!"}))
 		return
 	st.card = c2
 	st.mult = float(st.mult) * HL_EDGE / p
@@ -641,7 +1004,7 @@ func req_hl_guess(up: bool) -> void:
 	if float(st.mult) >= HL_MAX:
 		hl_cash_for(s)
 		return
-	_hl_send(s, st.merged({"active": true, "msg": "%s! Richtig, %d in Folge." % [KARTE[c2], int(st.streak)]}))
+	_hl_send(s, st.merged({"active": true, "msg": "Richtig! %d in Folge\nGewinn  %s" % [int(st.streak), main.fmt(float(st.bet) * float(st.mult))]}))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -657,19 +1020,64 @@ func hl_cash_for(s: int) -> void:
 	hl.erase(s)
 	var win := float(st.bet) * float(st.mult)
 	_pay(s, win, false)
-	_hl_send(s, st.merged({"active": false, "msg": "Kasse gemacht: +%s" % main.fmt(win), "won": win}))
+	_hl_send(s, st.merged({"active": false, "msg": "Kasse gemacht!\n+%s" % main.fmt(win), "won": win}))
 	if int(st.streak) >= 5:
 		main._send_team(0, "%s hat bei Hoch oder Tief %d richtig geraten: +%s!" % [main._pname(s), int(st.streak), main.fmt(win)])
 
 
 @rpc("authority", "call_local", "reliable")
-func hl_state(d: Dictionary) -> void:
+func hl_state(peer: int, d: Dictionary) -> void:
+	hl_wer = peer
+	hl_local = d
 	if headless:
 		return
-	hl_local = d
 	hl_msg = String(d.get("msg", ""))
-	card_lbl.text = KARTE[int(d.get("card", 2))]
-	card_lbl.modulate = Color(0.75, 0.1, 0.1) if int(d.get("card", 2)) % 2 == 0 else Color(0.1, 0.1, 0.12)
-	main.play_sfx("klingel" if float(d.get("won", 0.0)) > 0.0 else "pop", wpos(HL_POS), -4.0, 1.0)
-	if main.overlay_kind == "halle":
-		main._fill_overlay()
+	text_acc = 0.0
+	card_dreh = 1.0
+	var gut: bool = float(d.get("won", 0.0)) > 0.0
+	parrot_hops = 1.6 if gut or int(d.get("streak", 0)) > 0 and d.get("active", false) else 0.0
+	main.play_sfx("klingel" if gut else "pop", wpos(HL_POS), -4.0, 1.0)
+	_tische_zeigen()
+	if not d.get("active", false):
+		get_tree().create_timer(5.0).timeout.connect(func():
+			if hl_local == d:  # Tisch wieder frei: Einsatz steht auf der Tafel, Karte liegt verdeckt
+				hl_local = {}
+				hl_msg = ""
+				card_dreh = 1.0)
+
+
+# ---------------------------------------------------------------- Prüfen (--selftest)
+
+func selbsttest() -> Array:
+	var f := []
+	for spiel in 3:  # jedes Teil ist vom Stehplatz aus einzeln zu treffen
+		for p in teile(spiel, 1):
+			var auge := Vector3(SLOT_X[1], 1.75, SLOT_Z - 1.3) if spiel == 0 else (HUT_POS if spiel == 1 else HL_POS) + Vector3(0, 1.75, -1.5)
+			if naechstes(auge, (p[1] - auge).normalized(), teile(spiel, 1)) != p[0]:
+				f.append("halle teil %d/%d" % [spiel, p[0]])
+	var p1: Node3D = main._player(1)
+	var alt := p1.global_position
+	main.money = 100000.0
+	setze_einsatz(4, 2)
+	p1.global_position = wpos(HUT_POS - Vector3(0, 0, 1.4)) + Vector3(0, 0.3, 0)
+	var g: float = main.money
+	var b := bet(2)
+	req_hut_start(lvl[4])
+	req_hut_start(lvl[4])  # doppelt gedrückt kostet nur einmal
+	if absf(g - main.money - b) > 0.01 or not hut.has(1):
+		f.append("halle hut-start")
+	req_hut_pick(0)
+	if not hut.is_empty() or (absf(g - main.money - b) > 0.01 and absf(main.money - (g - b + b * HUT_PAY)) > 0.01):
+		f.append("halle hut-pick %f" % (g - main.money))
+	hut_sperre = 0
+	g = main.money
+	b = bet(0)
+	req_hut_start(0)
+	p1.global_position = alt + Vector3(200, 0, 0)
+	tick_acc = 1.0
+	_host_tick(0.1)  # weggelaufen: Einsatz zurück, Tisch frei
+	if not hut.is_empty() or absf(g - main.money) > 0.01:
+		f.append("halle weggelaufen %f" % (g - main.money))
+	p1.global_position = alt
+	setze_einsatz(4, 0)
+	return f

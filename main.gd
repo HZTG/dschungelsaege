@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 148  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 149  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -5021,9 +5021,6 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "ort7":  # neue Camp-Orte (ort7.gd): Fenster füllt der Ort selbst
 		funktionen.ort_auf.fuellen()
 		return
-	if overlay_kind == "halle":
-		halle.fill()
-		return
 	if overlay_kind == "karten":
 		gh.fill()
 		return
@@ -5456,7 +5453,7 @@ func _update_goal() -> void:
 			"Tipp: Das Camp hat Viertel: Handwerk, Handel, Wohnen, Spaß, Helfer-Hof und Abenteuer. Die großen Tafeln an der Ringgasse sagen, was wo steht.",
 			"Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Keine Zeit? Sie wartet im Rucksack, bis du sie ziehst.",
 			"Tipp: Nach einer neuen Axt-Stufe zeigt der erste Schlag, wie viel stärker du geworden bist (Probeschlag).",
-			"Tipp: Südlich vom Camp steht die Glücks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Hütchen, Hoch oder Tief.",
+			"Tipp: In der Glücks-Halle spielst du direkt am Tisch: Knopf anschauen und Einsatz drücken, dann den Hebel ziehen.",
 			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
 			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
 			"Tipp: Neben dem Ur-Altar steht der Talent-Baum. Jedes goldene Sägeblatt ist ein Punkt: schau eine Knospe an und lern mit [E]. Gelernte Talente werden goldene Früchte, und der Baum wächst mit.",
@@ -11081,6 +11078,7 @@ func _selftest() -> void:
 		begegnung.req_begegnung("highfive", "Test")
 		if money <= mb2:
 			hf.append("highfive")
+		hf.append_array(halle.selbsttest())
 		if not hf.is_empty():
 			fails.append("halle %s" % str(hf))
 		# Update 59: Werkstatt (stapeln, Deko-Shop, Haengematte, Zelt, Puzzle-Truhe)
@@ -12616,15 +12614,6 @@ func _shot() -> void:
 				local_player.pitch = 0.15
 				build_all_near(local_player.position)
 				break
-	for ar in args:  # Update 55: Kontrollbild Gluecks-Halle-Fenster (--u55halle=Reiter)
-		if ar.begins_with("--u55halle=") and local_player:
-			money = 25000.0
-			halle.tab = int(ar.substr(11))
-			halle.hl_local = {"active": true, "card": 12, "bet": 250.0, "mult": 2.6, "streak": 2}
-			halle.hl_msg = "D! Richtig, 2 in Folge."
-			halle.slot_msg = "3x Melone! x12  +3.000"
-			halle.slot_res = [2, 2, 2]
-			open_overlay("halle")
 	if "--u60" in args and local_player:  # Update 60: Kontrollbild Axt-Sammlung
 		prog["aexte"] = {"0": 1.4, "2": 1.2, "3": 1.0, "4": 1.0, "7": 1.2, "9": 1.0, "12": 1.0, "17": 1.0, "19": 1.0}
 		prog["axt_eq"] = {local_player.player_name: 19}
@@ -15067,7 +15056,6 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"beute": "Nimm deine beste Axt in die Hand.",
 	"denkmal": "Hier steht jede Crew, die den Mega-Baum gefällt hat.",
 	"tierhaus": "Ein Tier begleitet dich und hilft dir.",
-	"halle": "Glücksspiel: Setz nur, was du übrig hast!",
 	"opa": "Opa erzählt, und er hat Arbeit für euch.",
 	"bild": "Ein altes Bild. Es verrät, wo ein Schatz liegt.",
 	"sterne": "Klick die Sterne der Reihe nach an: 1, 2, 3 ...",
@@ -22410,7 +22398,7 @@ func _posten_tick(delta: float) -> void:
 ## Jede Station wird angesteuert ([E]-Ziel, Text, Benutzen), jedes Fenster geoeffnet und jeder Knopf darin einmal gedrueckt.
 ## Fehler landen als SCRIPT ERROR im Log, dazu schreibt der Durchlauf SWEEP-Zeilen.
 const SWEEP_FENSTER := ["aexte", "beute", "altar", "auftraege", "denkmal", "einstellungen", "erfinder", "fabrik", "fritz", "garage", "geheim",
-	"halle", "huette", "inventar", "karten", "look", "muehle", "opa", "rucksack", "schmiede", "schreinerei", "sterne", "tagebuch",
+	"huette", "inventar", "karten", "look", "muehle", "opa", "rucksack", "schmiede", "schreinerei", "sterne", "tagebuch",
 	"team", "tierhaus", "wappen", "weltkarte", "werkbank", "zwerge", "auktion", "rad", "truhe", "portal", "trophaeen", "hafen", "teich", "brief"]
 
 

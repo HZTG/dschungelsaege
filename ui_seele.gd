@@ -12,7 +12,7 @@ var leaves: CPUParticles2D
 var banner: Control
 var t := 0.0
 
-const GOLD := ["altar", "halle", "trophaeen", "tempel", "koenig", "auktion", "rad", "ende"]
+const GOLD := ["altar", "trophaeen", "tempel", "koenig", "auktion", "rad", "ende"]
 const GREEN := ["huette", "hain", "teich", "geheim", "helfer", "team", "auftraege", "fritz", "werkbank", "schreinerei"]
 const VINE_SCALE := 0.7
 

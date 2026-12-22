@@ -134,7 +134,6 @@ static func liste(m: Node) -> Array:
 		m.aexte.forge_id = 3)])
 	for i in 3:
 		l.append(["geheim%d" % i, auf.call("geheim", func(): m.geheim_tab = i)])
-		l.append(["halle%d" % i, auf.call("halle", func(): m.halle.tab = i)])
 	for i in 4:
 		l.append(["fritz%d" % i, auf.call("fritz", func(): m.fritz_tab = i)])
 		l.append(["team%d" % i, auf.call("team", func(): m.freunde.tab = i)])
