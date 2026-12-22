@@ -5403,6 +5403,7 @@ func _update_goal() -> void:
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
+			"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.",
 			"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
 			"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
@@ -6386,6 +6387,12 @@ func sync_team(data: Array, msg: String) -> void:
 	var zone: int = clampi(int(data[4]), 1, MAX_ZONE)
 	var zone_changed := zone != built_zone
 	unlocked_zone = zone
+	if zone > int(cfg.look_zone):
+		for l in guistil.LOOKS.LOOKS:
+			if l.ab > int(cfg.look_zone) and l.ab <= zone:
+				toast_queue.append(tr("Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik.") % tr(l.name))
+		cfg.look_zone = zone
+		_save_settings()
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
 		for i in t_pos.size():
 			if (t_zone[i] == 0 or t_zone[i] > MAX_ZONE) and t_state[i] == 0:
@@ -9692,7 +9699,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0, "rune_ord": []}
+var cfg := {"look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0, "rune_ord": []}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -9712,6 +9719,7 @@ func _load_settings() -> void:
 	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
 		cfg.sprache = 1
 	SPRACHE.setzen(int(cfg.sprache))
+	guistil.setze_look(int(cfg.look))
 	_apply_settings()
 	_apply_bindings()
 
@@ -9962,6 +9970,14 @@ func _fill_settings() -> void:
 	_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
 		_set_cfg("sprache", i)
 		SPRACHE.setzen(i))
+	var weit: int = maxi(int(cfg.look_zone), unlocked_zone if in_game else 1)  # im Hauptmenü zählt die weiteste je erreichte Zone
+	_settings_option(g, "Fenster-Look", guistil.look_namen(weit), int(cfg.look), func(i: int):
+		cfg.look_zone = weit
+		if weit >= int(guistil.LOOKS.LOOKS[i].ab):
+			_set_cfg("look", i)
+			guistil.setze_look(i)
+		else:
+			open_overlay("einstellungen"))  # gesperrt: Auswahl springt zurück
 	_settings_option(g, "Grafik-Qualitaet", QUALITY_NAMES, int(cfg.quality), func(i: int): _set_cfg("quality", i))
 	_settings_option(g, "Pixel-Look", PIXEL_NAMES, int(cfg.pixel), func(i: int): _set_cfg("pixel", i))
 	_settings_slider(g, "Sichtweite (Bäume)", "view", 60, 300, 10, " m")
@@ -10491,6 +10507,9 @@ func _selftest() -> void:
 		if not f109.is_empty():
 			fails.append("u109 " + str(f109))
 		fails.append_array(ausbau.selbsttest())
+		var gl: String = guistil.selbsttest()
+		if gl != "":
+			fails.append(gl)
 		var sp: String = SPRACHE.new().selbsttest()
 		if sp != "":
 			fails.append("sprache " + sp)
@@ -12062,6 +12081,13 @@ func _shot() -> void:
 			haende.frei_t = -1.0
 			haende.anim = ""
 			carry[_my_id()] = 6])
+	if "--looks" in args and local_player:  # Kontrollbilder Fenster-Looks
+		for i in guistil.LOOKS.LOOKS.size():
+			shot_posen.append(["look%d_ein" % i, func():
+				cfg.look = i
+				guistil.setze_look(i)
+				open_overlay("einstellungen")])
+			shot_posen.append(["look%d_fab" % i, func(): open_overlay("fabrik")])
 	if "--lagerbild" in args and local_player and schilder:  # Update 132: Kontrollbilder neues Camp
 		schilder.posen(shot_posen)
 	if "--u111check" in args and schmiede2:

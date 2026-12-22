@@ -17,6 +17,10 @@ const BREITE := 760.0          # alte Fenster werden breiter (Adrian: "größer"
 
 var theme: Theme
 var _brett: StyleBoxTexture
+const LOOKS := preload("res://looks.gd")
+var look := 0
+var _plakette: StyleBoxFlat
+var _knoepfe := {}  # normal/hover/pressed -> StyleBoxFlat, die Farben kommen aus dem Look
 var umgebaut := false
 var kopf_med: Control          # Medaillon um overlay_icon
 
@@ -60,7 +64,8 @@ func _umbauen() -> void:
 		m.overlay_icon.set_offset(s, -15)
 	m.overlay_icon.custom_minimum_size = Vector2.ZERO
 	var ban: PanelContainer = m.overlay_title.get_parent()
-	ban.add_theme_stylebox_override("panel", schild(Color(0.26, 0.14, 0.06), GOLD, 22, 8))
+	_plakette = schild(LOOKS.LOOKS[look].plakette, LOOKS.LOOKS[look].rand, 22, 8)
+	ban.add_theme_stylebox_override("panel", _plakette)
 	m.overlay_title.add_theme_font_size_override("font_size", 34)
 	m.overlay_title.add_theme_constant_override("outline_size", 8)
 	m.overlay_title.add_theme_color_override("font_outline_color", DUNKEL)
@@ -80,53 +85,13 @@ func _umbauen() -> void:
 	m.overlay_help.custom_minimum_size.x = BREITE - 80.0
 
 
-## Holzbrett: Bretter mit Fugen und Maserung, dicker Rahmen mit heller Kante, abgeschrägte Ecken, Messing-Nieten
+## Fenster-Blatt im gewählten Look (looks.gd); alle Fenster teilen sich dieses eine
 func brett() -> StyleBoxTexture:
 	if _brett:
 		return _brett
-	const R := 10   # Rahmenbreite (Pixel vor dem Hochskalieren)
-	const N := 56   # R + 36 (drei Bretter, kachelt sauber) + R
-	var img := Image.create(N, N, false, Image.FORMAT_RGBA8)
-	var holz := [Color(0.34, 0.21, 0.11), Color(0.3, 0.18, 0.09), Color(0.36, 0.23, 0.12)]
-	for y in N:
-		for x in N:
-			var yy := posmod(y - R, 36)
-			var xx := posmod(x - R, 36)
-			var brett_nr := yy / 12
-			var c: Color = holz[brett_nr]
-			var h := (xx * 7 + yy * 13 + brett_nr * 5) % 17
-			if h < 2:
-				c = c.darkened(0.12)  # Maserung
-			elif h == 9:
-				c = c.lightened(0.05)
-			if yy % 12 == 0:
-				c = Color(0.16, 0.09, 0.04)  # Fuge
-			var rand := mini(mini(x, y), mini(N - 1 - x, N - 1 - y))
-			if rand < R:
-				c = Color(0.27, 0.15, 0.07) if (x + y) % 9 != 0 else Color(0.23, 0.13, 0.06)
-				if rand < 2:
-					c = DUNKEL
-				elif rand == 2:
-					c = Color(0.55, 0.36, 0.18)  # helle Kante außen
-				elif rand == R - 1:
-					c = Color(0.12, 0.06, 0.02)  # Schatten zum Brett hin
-			# abgeschrägte Ecken (Kanten statt rund)
-			var ex := mini(x, N - 1 - x)
-			var ey := mini(y, N - 1 - y)
-			if ex + ey < 5:
-				c = Color(0, 0, 0, 0)
-			elif ex + ey < 7:
-				c = DUNKEL
-			img.set_pixel(x, y, c)
-	for p in [Vector2i(5, 5), Vector2i(N - 6, 5), Vector2i(5, N - 6), Vector2i(N - 6, N - 6)]:  # Messing-Nieten
-		for d in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)]:
-			img.set_pixelv(p + d, Color(0.95, 0.76, 0.32))
-		img.set_pixelv(p + Vector2i(-1, -1), Color(1, 0.95, 0.7))
-		img.set_pixelv(p + Vector2i(1, 0), Color(0.35, 0.22, 0.06))
-		img.set_pixelv(p + Vector2i(0, 1), Color(0.35, 0.22, 0.06))
-	img.resize(N * 2, N * 2, Image.INTERPOLATE_NEAREST)  # grobe Pixel wie die Welt-Texturen
+	const R := LOOKS.R
 	var sb := StyleBoxTexture.new()
-	sb.texture = ImageTexture.create_from_image(img)
+	sb.texture = LOOKS.blatt(look)
 	sb.set_texture_margin_all(R * 2)
 	sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
@@ -240,7 +205,44 @@ func stil_theme() -> Theme:
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			th.set_color(c, typ, Color(1, 0.95, 0.85))
 	theme = th
+	_knoepfe = {"normal": n, "hover": h, "pressed": p}
+	_faerben()
 	return th
+
+
+## Look wechseln: tauscht nur Bild und Farben, offene Fenster ändern sich sofort mit
+func setze_look(i: int) -> void:
+	look = clampi(i, 0, LOOKS.LOOKS.size() - 1)
+	if _brett:
+		_brett.texture = LOOKS.blatt(look)
+	_faerben()
+
+
+func _faerben() -> void:
+	var l: Dictionary = LOOKS.LOOKS[look]
+	if _plakette:
+		_plakette.bg_color = l.plakette
+		_plakette.border_color = l.rand
+	for k in _knoepfe:
+		_knoepfe[k].bg_color = {"normal": l.knopf, "hover": l.knopf.lightened(0.25), "pressed": l.knopf.darkened(0.15)}[k]
+		_knoepfe[k].border_color = l.sockel
+
+
+## Namen für die Einstellungen; gesperrte sagen, ab wann es sie gibt
+func look_namen(zone: int) -> Array:
+	return LOOKS.LOOKS.map(func(l): return l.name if zone >= int(l.ab) else "%s (ab Zone %d)" % [l.name, l.ab])
+
+
+func selbsttest() -> String:
+	var war := look
+	var bilder := {}
+	for i in LOOKS.LOOKS.size():
+		setze_look(i)
+		bilder[hash(LOOKS.blatt(i).get_image().get_data())] = true
+	setze_look(99)
+	var oben := look
+	setze_look(war)
+	return "" if bilder.size() == LOOKS.LOOKS.size() and oben == LOOKS.LOOKS.size() - 1 and look_namen(1)[1].contains("3") and look_namen(3)[1] == "Bambus" else "Looks %d %d" % [bilder.size(), oben]
 
 
 # ================================================================ Formen

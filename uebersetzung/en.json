@@ -3701,7 +3701,7 @@
 "Steckt fest!": "Stuck!",
 "Steg": "Walkway",
 "Steht am Tor. VERKAUFEN macht Geld, EINLAGERN füllt das Holzlager.": "Stands at the gate. SELL makes money, STORE fills the wood store.",
-"Stein": "Rock",
+"Stein": "Stone",
 "Stein anklicken und in eine andere Fassung ziehen   ·   [K] / [Esc] fertig": "Click a stone and drag it into another socket   ·   [K] / [Esc] done",
 "Steinbaum": "Stone Tree",
 "Steinbäume knacken, Erz +50 %": "Crack stone trees, ore +50 %",
@@ -5198,5 +5198,10 @@
 "Schon alles gezeichnet.": "Everything drawn already.",
 "Nebeltag": "Foggy day",
 "Deinen Namen in die Rinde ritzen (Holzgeld x2)": "Carve your name into the bark (wood money x2)",
-"St.": "Lv."
+"St.": "Lv.",
+"Fenster-Look": "Window look",
+"Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik.": "New window look: %s! Settings, Graphics tab.",
+"Dschungel-Tempel": "Jungle Temple",
+"%s (ab Zone %d)": "%s (from zone %d)",
+"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.": "Tip: In the settings under Graphics there are window looks. Bamboo from zone 3, later Stone, Jungle Temple and Gold."
 }
