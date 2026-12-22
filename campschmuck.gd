@@ -381,12 +381,6 @@ func _ketten() -> void:
 			var f := float(i) / n
 			var p: Vector3 = (q[0] as Vector3).lerp(q[1], f) - Vector3(0, 4.0 * f * (1.0 - f) * float(q[2]), 0)
 			kabel.append_from(bm, 0, Transform3D(Basis.looking_at(p - alt) * Basis.from_scale(Vector3(0.025, 0.025, alt.distance_to(p))), (p + alt) * 0.5))
-			var pm := MeshInstance3D.new()
-			pm.name = "Kettenprobe_%d_%d_von_%d" % [paare.find(q), i, n]
-			pm.mesh = BoxMesh.new()
-			(pm.mesh as BoxMesh).size = Vector3(0.15, 0.2, alt.distance_to(p))
-			main.add_child(pm)
-			pm.global_transform = Transform3D(Basis.looking_at(p - alt), (p + alt) * 0.5 - Vector3(0, 0.08, 0))
 			if i < n:
 				birnen.append_from(km, 0, Transform3D(Basis(), p - Vector3(0, 0.12, 0)))
 			alt = p
