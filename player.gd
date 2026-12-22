@@ -297,7 +297,7 @@ func _ready() -> void:
 		cam.fov = float(main.cfg.fov)
 		spring.add_child(cam)
 		if main.mobile:
-			sicht_oben.call_deferred(main.von_oben())
+			main.sicht_oben.call_deferred(main.von_oben())  # auch Bäume und Fabrikdach durchsichtig
 		name_label.visible = false
 		# Ego-Werkzeug: haengt an der Kamera, unten rechts im Bild
 		view_pivot = Node3D.new()
@@ -423,7 +423,7 @@ func sicht_oben(an: bool) -> void:
 	cam.fov = MOB_FOV if an else float(main.cfg.fov)
 	for m in [main.leaf_shader, main.bark_shader]:  # von oben ist der Wald über der Figur offen
 		m.set_shader_parameter("mob_fade", 2 if an else int(main.mobile))
-	main.env_res.fog_enabled = not an  # von oben läge der Dunst wie Milch über allem
+	main.env_res.fog_light_energy = 0.4 if an else 1.0  # von oben läge der Dunst wie Milch über allem
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if an else Vector3(pitch, yaw, 0)
 
 
