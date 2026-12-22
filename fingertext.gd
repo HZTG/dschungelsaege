@@ -37,6 +37,21 @@ static func reste() -> Array:
 	for k in d:
 		if not "chlüssel" in k and not k in NUR_PC and not RICHTIG.any(func(w): return k.begins_with(w)) and code.contains(k.c_escape().replace("\\'", "'")):  # Schlüssel heißt auch "key"; was im Code fehlt, sieht niemand
 			_pruefe(str(d[k]).c_escape(), true, "en.json", re, da, aus)
+	# jeder genannte Knopf muss auf dem Bildschirm auch so heißen, in beiden Sprachen
+	var touch := FileAccess.get_file_as_string("res://touch.gd")
+	var name_re := RegEx.create_from_string("\\[([^\\]]+)\\]")
+	var englisch := []
+	for zeile in SPRACHE.KNOPF:
+		for m in name_re.search_all(zeile[1]):
+			var nm := m.get_string(1).trim_prefix("Mehr > ")
+			englisch.append(str(d.get(nm, nm)))
+			if not nm in ["b", "/b", "+", "-"] and not touch.contains("\"%s\"" % nm) and not touch.contains("◀ " + nm):
+				aus.append("Knopf fehlt in touch.gd: " + nm)
+	for zeile in SPRACHE.KNOPF:
+		for m in name_re.search_all(zeile[3]):
+			var nm := m.get_string(1).trim_prefix("More > ")
+			if not nm in englisch and not nm in ["b", "/b", "+", "-", "Pose"]:
+				aus.append("Knopf heißt auf Englisch anders: " + nm)
 	return aus
 
 

@@ -399,6 +399,7 @@ func _blase_bauen() -> void:
 	pc.add_child(inner)
 	blase_text = RichTextLabel.new()
 	blase_text.bbcode_enabled = true
+	blase_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _tut_bbcode übersetzt schon
 	blase_text.fit_content = true
 	blase_text.scroll_active = false
 	blase_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -431,7 +432,7 @@ func _blase_bauen() -> void:
 	blase.texture = blase_vp.get_texture()
 	blase.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	blase.fixed_size = true
-	blase.pixel_size = 0.00095
+	blase.pixel_size = 0.0016 if main.mobile else 0.00095  # am Handy sonst zu klein zum Lesen
 	blase.offset = Vector2(0, 150)
 	blase.no_depth_test = true
 	blase.shaded = false
@@ -1178,9 +1179,15 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 		_lbl(vb, kapitel[mini(k, kapitel.size() - 1)], 22, Color(0.55, 0.4, 0.2))
 	_linie(vb)
 	for tp in s.tipps:
-		_lbl(vb, str(tp[0]).replace("[", "").replace("]", ""), 30, Color(0.2, 0.42, 0.18), true)
+		var kopf: String = tr(str(tp[0]))  # erst übersetzen, dann die Klammern weg
+		if main.mobile:
+			kopf = kopf.get_slice(" [", 0)  # der Knopf steht im Text darunter
+		var kl := _lbl(vb, "", 30, Color(0.2, 0.42, 0.18), true)
+		kl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		kl.text = kopf.replace("[", "").replace("]", "")
 		var r := RichTextLabel.new()
 		r.bbcode_enabled = true
+		r.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _tut_bbcode übersetzt schon
 		r.fit_content = true
 		r.scroll_active = false
 		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
