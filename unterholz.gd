@@ -159,7 +159,8 @@ func _zone(dc: float) -> int:
 
 
 ## Pflanzen eines 40-m-Blocks bauen (main._plant_chunk). Alles, was nur vom Block abhängt, wird einmal vorher geprüft.
-func block(key: Vector2i) -> Array:
+func block(key: Vector2i, schritt := 0) -> Array:  # schritt: so viele Mikrosekunden pro Bild, 0 = alles sofort
+	var ende := Time.get_ticks_usec() + schritt
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key) + 555
 	var ch: float = main.CHUNK
@@ -192,6 +193,9 @@ func block(key: Vector2i) -> Array:
 			var platt: bool = e[0] == "Gras" or e[0] == "Streu"
 			var mal: float = e[5] if wiese else 1.0
 			for k in int(ch * ch * float(e[1]) * mal) + 1:
+				if schritt > 0 and Time.get_ticks_usec() > ende:
+					await main.get_tree().process_frame
+					ende = Time.get_ticks_usec() + schritt
 				var pos := Vector3((key.x + rng.randf()) * ch, 0, (key.y + rng.randf()) * ch)
 				var sc := rng.randf_range(e[3].x, e[3].y)
 				var dreh := rng.randf() * TAU
@@ -214,6 +218,9 @@ func block(key: Vector2i) -> Array:
 				teile[modell][1].append(c)
 	var out := []
 	for modell in teile:
+		if schritt > 0 and Time.get_ticks_usec() > ende:
+			await main.get_tree().process_frame
+			ende = Time.get_ticks_usec() + schritt
 		var t: Array = teile[modell]
 		var mi := feld(main.glb_mesh(GLB, modell), t[0], t[1], t[2])
 		main.plants_root.add_child(mi)
@@ -221,18 +228,14 @@ func block(key: Vector2i) -> Array:
 	return out
 
 
-## Sind die Landmarken rund um den Block schon bekannt? Rechnet je Aufruf höchstens drei aus (sonst ruckelt es)
+## Sind die Landmarken rund um den Block schon bekannt? Rechnet je Aufruf höchstens 2,5 ms daran (sonst ruckelt es)
 func bereit(key: Vector2i) -> bool:
-	var neu := 0
+	var ende := Time.get_ticks_usec() + 2500
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
 			var k := key + Vector2i(dx, dz)
-			if main.zonen.kennt(k):
-				continue
-			if neu >= 1:  # einer pro Bild (main._block_bauen fragt jedes Bild)
+			if not main.zonen.kennt(k) and not main.zonen.vorrechnen(k, ende):  # im nächsten Bild weiter (main._block_bauen fragt jedes Bild)
 				return false
-			main.zonen.site(k)
-			neu += 1
 	return true
 
 

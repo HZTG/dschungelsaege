@@ -306,6 +306,8 @@ var _tc_m: Array = []
 var _tc_b: Array[AABB] = []
 var _tc_c: PackedVector3Array = PackedVector3Array()
 var _tc_frame := -1
+var _tc_g := {}            # Raster-Feld -> Nummern: sonst geht jede Probe-Stelle alle 2500 Modelle durch
+const TC_FELD := 16.0
 
 
 func _treffer_boxen(n: Node3D, alle: Array) -> void:
@@ -314,6 +316,7 @@ func _treffer_boxen(n: Node3D, alle: Array) -> void:
 	_tc_m = []
 	_tc_b = []
 	_tc_c = PackedVector3Array()
+	_tc_g = {}
 	for mi in alle:
 		if not is_instance_valid(mi) or not mi.is_inside_tree():
 			continue
@@ -327,6 +330,7 @@ func _treffer_boxen(n: Node3D, alle: Array) -> void:
 		_tc_m.append(mi)
 		_tc_b.append(b)
 		_tc_c.append(b.get_center())
+		_tc_g.get_or_add(Vector2i(floori(_tc_c[-1].x / TC_FELD), floori(_tc_c[-1].z / TC_FELD)), []).append(_tc_c.size() - 1)
 
 
 func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
@@ -336,7 +340,11 @@ func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 	if not is_same(alle, _tc_src) or _tc_n != n or Engine.get_process_frames() != _tc_frame:
 		_tc_frame = Engine.get_process_frames()
 		_treffer_boxen(n, alle)
-	for i in _tc_m.size():
+	var nah := []  # Kisten sind höchstens 8 m groß: die Mitte liegt in diesen Feldern
+	for fx in range(floori((welt.position.x - 4.0) / TC_FELD), floori((welt.end.x + 4.0) / TC_FELD) + 1):
+		for fz in range(floori((welt.position.z - 4.0) / TC_FELD), floori((welt.end.z + 4.0) / TC_FELD) + 1):
+			nah.append_array(_tc_g.get(Vector2i(fx, fz), []))
+	for i in nah:
 		if _tc_c[i].distance_squared_to(np) > 900.0:  # zuerst der billige Abstand (die meisten sind weit weg)
 			continue
 		if _tc_b[i].intersects(welt) and is_instance_valid(_tc_m[i]):

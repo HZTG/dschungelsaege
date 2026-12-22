@@ -103,12 +103,18 @@ func bauen() -> void:
 
 func platzieren() -> void:
 	cl.platz(kasten, KASTEN_BOX, main._flat(main.FIRE_POS), [11.5, 12.5, 14.0, 16.0], main._flat(main.FIRE_POS))
+	await main.get_tree().process_frame  # jede Suche dauert: ein Pilz pro Bild
+	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	var mitten := alle.map(func(mi): return mi.global_transform * mi.get_aabb().get_center())
 	for k in pilze.size():
+		await main.get_tree().process_frame
 		var a := k * TAU / PILZ_N + 0.35
 		var n: Node3D = pilze[k]
 		var war: bool = n.visible
 		n.visible = true  # unsichtbar zählt _treffer nicht: zum Suchen kurz zeigen
-		cl.platz(n, PILZ_BOX, main._flat(main.CENTER) + Vector3(cos(a), 0, sin(a)) * PILZ_R, [0.0, 1.5, 3.0, 4.5], main.CENTER)
+		var m: Vector3 = main._flat(main.CENTER) + Vector3(cos(a), 0, sin(a)) * PILZ_R
+		var nah := range(alle.size()).filter(func(i): return m.distance_to(mitten[i]) < 40.0).map(func(i): return alle[i])
+		cl.platz(n, PILZ_BOX, m, [0.0, 1.5, 3.0, 4.5], main.CENTER, nah)
 		n.visible = war
 
 

@@ -33,15 +33,26 @@ var platz_t := 0.0
 var platziert := 0
 
 
+var platz_nr := 0
+var sucht := false
+
+
 func _process(delta: float) -> void:
 	if main == null or not main.in_game or platziert >= 2:
 		return
 	platz_t += delta
-	if platz_t > [6.0, 10.0][platziert]:  # nach Bäumen, Holzhof und Deko nochmal freie Plätze suchen
-		platziert += 1
-		for t in teile:
-			if t.has_method("platzieren"):
-				t.platzieren()
+	if sucht:
+		return
+	if platz_t > [6.0, 10.0][platziert] + platz_nr * 0.2:  # nach Bäumen, Holzhof und Deko nochmal freie Plätze suchen, ein Teil nach dem anderen (sonst steht das Bild)
+		if platz_nr < teile.size():
+			if teile[platz_nr].has_method("platzieren"):
+				sucht = true
+				await teile[platz_nr].platzieren()
+				sucht = false
+			platz_nr += 1
+		else:
+			platziert += 1
+			platz_nr = 0
 
 
 func teil(nm: String) -> Node:
@@ -102,22 +113,27 @@ func schaut(wo: Vector3, reich: float, genau := 0.82) -> bool:
 
 
 ## Freier Platz für einen Knoten: Ring um mitte absuchen, Vorderseite zum Camp (nichts darf ineinander stecken)
-func platz(n: Node3D, box: AABB, mitte: Vector3, radien: Array, zu: Vector3) -> void:
+func platz(n: Node3D, box: AABB, mitte: Vector3, radien: Array, zu: Vector3, alle: Array = []) -> void:
 	if main.lager_platz(n, box):  # Update 132: fester Platz im Lagerplan
 		return
-	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
+	if alle.is_empty():
+		alle = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
 	var wahl := n.position
 	var dw := n.rotation.y
 	for r in radien:
 		for w in 24:
+			if float(r) * 2.0 + w * 0.01 >= best:  # weiter draußen kann es nicht besser werden
+				break
 			var ang := w * TAU / 24.0
 			var p: Vector3 = mitte + Vector3(cos(ang), 0, sin(ang)) * float(r)
 			p.y = 0.0
 			n.position = p
 			var d: Vector3 = Vector3(zu.x, 0, zu.z) - p
 			n.rotation.y = atan2(-d.x, -d.z) if d.length() > 1.0 else 0.0
-			var s: float = main.lplan.strafe(n, box) + main.stationen._treffer(n, alle, box).size() * 1000.0 + float(r) * 2.0 + w * 0.01
+			var s: float = main.lplan.strafe(n, box) + float(r) * 2.0 + w * 0.01
+			if s < best:
+				s += main.stationen._treffer(n, alle, box).size() * 1000.0
 			if s < best:
 				best = s
 				wahl = p
