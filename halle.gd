@@ -313,12 +313,6 @@ func _schreibe(l: Label3D, text: String) -> void:
 static var _streifen: ImageTexture
 static var _schatten: GradientTexture2D
 
-
-## Statische Bilder überleben sonst die Grafik: beim Beenden gab das kaputten Speicher
-func _exit_tree() -> void:
-	_streifen = null
-	_schatten = null
-
 ## Alle sechs Bilder untereinander, so rollen sie wirklich an der Scheibe vorbei
 func _streifen_bild() -> ImageTexture:
 	if _streifen:
