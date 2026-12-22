@@ -1,1 +1,1 @@
-[{"name":"menue","bild":true,"minuten":25,"args":"--shot --menuebild --wait=6"},{"name":"start","bild":true,"minuten":40,"args":"--host --port=7000 --shot --startbild --wait=17"}]
+[{"name":"menue","bild":true,"minuten":25,"args":"--shot --menuebild --wait=6"},{"name":"start","bild":true,"minuten":45,"args":"--host --port=7000 --shot --startbild --wait=17"},{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"}]
