@@ -60,6 +60,7 @@ var nahe: Array[Teil] = []
 var nah_nr := 0
 var stoff_nr := 0
 var pause := 3.0
+var opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"  # rechnet Licht ohne Umwandlung der Farben (alte Grafikkarten)
 var baut := false
 var aus := "--ohne-netze" in OS.get_cmdline_user_args() or DisplayServer.get_name() == "headless"
 
@@ -185,8 +186,8 @@ func _shader(a: String) -> Shader:
 
 ## Farbe und Leuchten eines Materials als Bildpunkte 3 bis 6
 func _stand(m: StandardMaterial3D) -> Array:
-	var e := m.emission.srgb_to_linear() * m.emission_energy_multiplier if m.emission_enabled else Color.BLACK
-	var a := m.albedo_color.srgb_to_linear()
+	var e := (m.emission if opengl else m.emission.srgb_to_linear()) * m.emission_energy_multiplier if m.emission_enabled else Color.BLACK
+	var a := m.albedo_color if opengl else m.albedo_color.srgb_to_linear()
 	return [Color(a.r, a.g, a.b, schicht_zu.get(m.albedo_texture, 0)), Color(m.roughness, m.metallic, m.metallic_specular, 0),
 		Color(e.r, e.g, e.b, 1.0 if m.vertex_color_use_as_albedo else 0.0), Color(m.uv1_scale.x, m.uv1_scale.y, m.uv1_scale.z, 0)]
 
