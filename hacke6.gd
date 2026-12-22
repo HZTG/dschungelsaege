@@ -78,6 +78,8 @@ func fels_pos(k: Vector2i) -> Vector3:
 	var z: int = main.zone_at(p)
 	if z <= 0 or z > main.MAX_ZONE or main._meadow(p) or main._on_trail(p, 3.5) or main._flat(p).distance_to(main._flat(main.CENTER)) < 60.0:
 		return Vector3.INF
+	if main.in_hain(p + (main.HAIN_POS - p).limit_length(4.0)) or main.lplan.flaeche(p, "", 2.0) != "":  # Update 132: nicht im Hain-Zaun, nicht auf Bauplätzen
+		return Vector3.INF
 	var key := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))  # nicht in einem Stamm (auch gefällte zählen)
 	for dx in [-1, 0, 1]:
 		for dz in [-1, 0, 1]:
@@ -303,7 +305,6 @@ func bauen() -> void:
 	main.add_child(bank)
 	w.modell("ErzBank", bank, Vector3.ZERO, AABB(Vector3(-1.3, 0, -0.7), Vector3(2.6, 1.0, 1.4)))
 	rad = w.modell("ErzBankRad", bank, Vector3(0.7, 1.55, 0))
-	w.schild("ERZ-BANK", Vector3(0, 2.35, 0.5), bank, 26)
 	_platz()
 
 
@@ -321,7 +322,7 @@ func bank_pos() -> Vector3:
 
 
 func target(pos: Vector3) -> Array:
-	if bank and w.schaut(bank.global_position + Vector3(0, 1.0, 0), 3.5, 0.6):
+	if bank and w.schaut(bank.global_position + Vector3(0, 1.0, 0), 3.5, 0.7):
 		return ["w6", "hacke"]
 	return []
 
@@ -383,7 +384,9 @@ func eintraege() -> Array:
 		var kann: bool = main.money >= p and hat_erz
 		out.append({"id": "h_" + k, "icon": u.icon, "name": u.name, "stufe": s, "max": int(u.max), "effekt": "%s pro Stufe" % u.txt,
 			"farbe": Color(0.85, 0.6, 0.35), "lock": lock, "kann": kann, "preis": "%d %s + %s" % [int(ek[1]), main.ITEMS[ek[0]].name, main.fmt(p)],
-			"fehlt": "" if kann else ("fehlt %s" % main.ITEMS[ek[0]].name if not hat_erz else "fehlen %s" % main.fmt(p - main.money)),
+			"vorher": main.upgf._jetzt_danach(u.txt, s)[0], "nachher": main.upgf._jetzt_danach(u.txt, s)[1],
+			"kosten": [[main.icon_tex("item_" + str(ek[0])), "%d %s" % [int(ek[1]), main.ITEMS[ek[0]].name], hat_erz], [main.upgf.MUENZE, main.fmt(p), main.money >= p]],
+			"fehlt": "" if kann else ("Es fehlt %s" % main.ITEMS[ek[0]].name if not hat_erz else "Es fehlen %s Geld" % main.fmt(p - main.money)),
 			"kaufen": func(): req_upg.rpc_id(1, k)})
 	return out
 
@@ -417,9 +420,7 @@ func req_upg(k: String) -> void:
 func upg_fx(_k: String) -> void:
 	if headless or bank == null:
 		return
-	main.chips(bank.global_position + Vector3(-0.7, 1.4, 0), Color(1, 0.7, 0.3), 16)
-	main.play_sfx("klopf", bank.global_position, 0.0, 0.8)
-	main.play_sfx("pling", bank.global_position, -4.0, 1.2)
+	main.chips(bank.global_position + Vector3(-0.7, 1.4, 0), Color(1, 0.7, 0.3), 16)  # das neue Werkzeug am Brett zeigt ausbau.gd
 
 
 func selbsttest(fails: Array) -> void:

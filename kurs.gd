@@ -74,7 +74,7 @@ func bauen() -> void:
 		cs.shape = bx
 		cs.position = b[1]
 		body.add_child(cs)
-	var t := _kreide("HOLZ-KURS", Vector3(0, 3.15, -0.11), 44, Color(0.3, 0.16, 0.06))
+	var t := _kreide("HOLZPREISE", Vector3(0, 3.15, -0.11), 44, Color(0.3, 0.16, 0.06))
 	t.outline_size = 0
 	ausrufer = ausrufer_bauen(node, Vector3(2.45, 0, -0.7), 0.35)
 	if not headless:
@@ -86,9 +86,9 @@ func bauen() -> void:
 		kurven.material_override = kreide_mat
 		node.add_child(kurven)
 		for i in SORTEN:
-			var l := _kreide("", Vector3(-0.75, 2.5 - i * 0.3, VORN - 0.01), 19, KREIDE[i])  # rechts neben den Kurven (lokal -x = rechts für den Betrachter)
+			var l := _kreide("", Vector3(-0.75, 2.5 - i * 0.3, VORN - 0.01), 25, KREIDE[i])  # rechts neben den Kurven (lokal -x = rechts für den Betrachter)
 			zeilen.append(l)
-		titel_angebot = _kreide("", Vector3(0, 1.05, VORN - 0.01), 22, Color(1.0, 0.88, 0.4))
+		titel_angebot = _kreide("", Vector3(0, 1.05, VORN - 0.01), 32, Color(1.0, 0.88, 0.4))
 		ring = MeshInstance3D.new()
 		ring.material_override = kreide_mat
 		node.add_child(ring)
@@ -121,7 +121,7 @@ func ausrufer_bauen(parent: Node3D, pos: Vector3, ry := 0.0) -> Dictionary:
 	n.add_child(k)
 	var arm := MeshInstance3D.new()
 	arm.mesh = main.glb_mesh(GLB, "AusruferArm")
-	arm.position = Vector3(0.33, 1.38, 0)
+	arm.position = main.glb_pos(GLB, "AusruferArm")  # Figuren-Baukasten: Schulter aus dem Modell
 	n.add_child(arm)
 	var blase := Label3D.new()
 	blase.font = main.font_bold
@@ -218,6 +218,8 @@ func _platz() -> void:
 ## Gemeinsame Platzsuche (auch für den Affen-Stand): Ringe um c, Vorderseite (-Z) zur Camp-Mitte, lieber auf der Camp-Seite.
 ## meiden: [[Punkt, Radius]] Stellen, die frei bleiben sollen (z. B. vor einem Tor)
 func platz_suchen(n: Node3D, platz: AABB, c: Vector3, ringe: Array, frei_von: Node3D, frei_platz: AABB, meiden := []) -> void:
+	if main.lager_platz(n, platz):  # Update 132: fester Platz im Lagerplan
+		return
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
 	var wahl := c
@@ -230,7 +232,7 @@ func platz_suchen(n: Node3D, platz: AABB, c: Vector3, ringe: Array, frei_von: No
 			n.position = p
 			var zu: Vector3 = Vector3(main.CENTER.x, 0, main.CENTER.z) - p
 			n.rotation.y = atan2(-zu.x, -zu.z) if zu.length() > 1.0 else 0.0
-			var s: float = main.stationen._treffer(n, alle, platz).size() * 1000.0 + p.distance_to(c) + p.distance_to(Vector3(main.CENTER.x, 0, main.CENTER.z)) * 0.6
+			var s: float = main.lplan.strafe(n, platz) + main.stationen._treffer(n, alle, platz).size() * 1000.0 + p.distance_to(c) + p.distance_to(Vector3(main.CENTER.x, 0, main.CENTER.z)) * 0.6
 			for md in meiden:
 				if main._flat(p).distance_to(main._flat(md[0])) < float(md[1]):
 					s += 500.0

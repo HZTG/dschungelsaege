@@ -36,13 +36,15 @@ func besucht(id: String) -> bool:
 
 
 func _camp_post(k: int) -> Vector3:
-	var r: float = main.ZR[0] + 5.0
+	var r: float = main.ZR[0] + 9.0  # Update 132: hinter dem Rundweg
 	var a: float = main.trail_angle(k, r)
-	return main.CENTER + Vector3(cos(a), 0, sin(a)) * r + Vector3(-sin(a), 0, cos(a)) * 3.2
+	var p: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
+	var quer := Vector3(-sin(a), 0, cos(a)) * 3.2
+	return p - quer if main.in_hain(p + quer + (main.HAIN_POS - p - quer).limit_length(3.0)) else p + quer  # nicht im Hain-Zaun
 
 
 func frei_halten(p: Vector3) -> bool:
-	if main._eucl_c(p) > main.ZR[0] + 12.0:
+	if main._eucl_c(p) > main.ZR[0] + 16.0:
 		return false
 	for k in main.TRAILS:
 		if main._flat(p).distance_to(main._flat(_camp_post(k))) < 3.6:  # Arme sind 1,5 m lang
@@ -168,9 +170,9 @@ func _process(delta: float) -> void:
 func _karte(p: Dictionary) -> void:
 	var t := "[b]Wegweiser %s[/b]\n" % p.name.replace("\n", " · ")
 	if p.arme.is_empty():
-		t += "Noch keine Ziele. Lauf zu Außenposten in späteren Zonen, dann zeigt er dorthin."
+		t += "Noch keine Ziele. Lauf zu einem Außenposten."
 	else:
-		t += "Schau auf einen Arm und drück [E]: die Seilbahn bringt dich hin."
+		t += "Arm anschauen, [E]: die Seilbahn bringt dich hin."
 	main.stationen.fremd = [p.pos + Vector3(0, 3.8, 0), main.icon_tex("st_portal"), t]
 
 
@@ -211,12 +213,10 @@ func target(pos: Vector3) -> Array:
 		var lp = main.local_player
 		if lp == null or lp.cam == null or main.overlay_kind != "":
 			return []
-		var co: Vector3 = lp.cam.global_position
-		var fw: Vector3 = -lp.cam.global_transform.basis.z
 		for a in p.arme.size():
 			var arm: Dictionary = p.arme[a]
 			var pt: Vector3 = p.pos + Vector3(0, arm.h, 0) + arm.dir * 0.8
-			var dt := fw.dot((pt - co).normalized())
+			var dt: float = main.interact.blick(pt, self)
 			if dt > best_dot:
 				best_dot = dt
 				best = a

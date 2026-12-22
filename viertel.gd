@@ -8,8 +8,8 @@ extends Node
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
-const WINKEL := 1.955      # Richtung vom Camp-Mittelpunkt (atan2(z, x)): süd-südwest
-const ABST := 46.0
+const WINKEL := PI / 2      # Richtung vom Camp-Mittelpunkt (atan2(z, x)): Update 132 vor dem Südtor
+const ABST := 91.0
 const HX := 15.0           # halbe Breite (lokal x)
 const HZ := 12.0           # halbe Tiefe (lokal z, +z zeigt vom Camp weg)
 const TOR_B := 3.0         # halbe Torbreite
@@ -21,6 +21,8 @@ var node: Node3D
 var mitte := Vector3.ZERO
 var baeume := PackedInt32Array()
 var gerodet := false
+var weg_stand := 0
+var weg_baeume := PackedInt32Array()
 var laternen_fest: Array = []   # Transform3D (Welt) der Laternen im Viertel
 var laternen_weg: Array = []    # an den Camp-Wegen (folgen den Wegen)
 var lat_mm: MultiMeshInstance3D
@@ -493,7 +495,7 @@ func _laternen_setzen() -> void:
 func laternen_neu() -> void:
 	laternen_weg.clear()
 	var cw = main.campwege
-	if cw == null or cw.astar == null:
+	if cw == null:
 		_laternen_setzen()
 		return
 	var seite := 1.0
@@ -506,26 +508,25 @@ func laternen_neu() -> void:
 		var dir := (b - a) / len
 		var quer := Vector3(-dir.z, 0, dir.x)
 		var t := 3.0
-		while t < len - 1.5:
+		while t < len - 0.5:
 			seite = -seite
-			var p: Vector3 = a + dir * t + quer * 1.45 * seite
-			if _lat_ok(p, cw):
-				laternen_weg.append(Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), p))
+			for i in 32:  # steht dort etwas, rückt die Laterne bis 4 m weiter in die nächste Lücke, notfalls auf die andere Seite
+				var weg := float((i % 16 + 1) / 2) * 0.5 * (1.0 if i % 2 == 0 else -1.0)
+				var p: Vector3 = a + dir * clampf(t + weg, 1.0, len - 0.5) + quer * float(s[2]) * (seite if i < 16 else -seite)
+				if _lat_ok(p, cw):
+					laternen_weg.append(Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), p))
+					break
 			t += LAT_ABST
 	_laternen_setzen()
 
 
 func _lat_ok(p: Vector3, cw) -> bool:
-	var c: Vector2i = cw._zelle(p)
-	if not cw.astar.is_in_boundsv(c) or cw.astar.is_point_solid(c):
+	if main.LP.auf_strasse(p, 0.4) or main.lplan.flaeche(p, "", 0.7) != "" or main.lplan.schild_nah(p, 2.2) or main.lplan.deko_nah(p, 0.6) or main.LP.flaeche_frei(p) >= 0 or main.LP.davor(p):  # Update 132
 		return false
-	if p.distance_to(main._flat(main.FIRE_POS)) < cw.PLATZ_R + 2.0 or drin(p, -1.0):
+	if p.distance_to(main._flat(main.FIRE_POS)) < cw.PLATZ_R + 3.5 or drin(p, -1.0):
 		return false
-	for s in cw.wege:  # nicht auf einen anderen Weg
-		if Geometry3D.get_closest_point_to_segment(p, s[0], s[1]).distance_to(p) < 1.25:
-			return false
 	for l in laternen_weg + laternen_fest:
-		if (l as Transform3D).origin.distance_to(p) < 4.5:
+		if (l as Transform3D).origin.distance_to(p) < 6.0:
 			return false
 	return true
 
@@ -535,14 +536,14 @@ func _lat_ok(p: Vector3, cw) -> bool:
 func _schwarm() -> void:
 	schwarm = GPUParticles3D.new()
 	schwarm.name = "Gluehwuermchen"
-	schwarm.amount = 220
+	schwarm.amount = 420
 	schwarm.lifetime = 7.0
 	schwarm.preprocess = 7.0
-	schwarm.visibility_aabb = AABB(Vector3(-60, -2, -60), Vector3(120, 8, 120))
+	schwarm.visibility_aabb = AABB(Vector3(-105, -2, -105), Vector3(210, 8, 210))
 	schwarm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var pm := ParticleProcessMaterial.new()
 	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	pm.emission_box_extents = Vector3(48, 1.2, 48)
+	pm.emission_box_extents = Vector3(90, 1.2, 90)
 	pm.gravity = Vector3.ZERO
 	pm.initial_velocity_min = 0.1
 	pm.initial_velocity_max = 0.4
@@ -576,7 +577,7 @@ func _schwarm() -> void:
 	schwarm.draw_pass_1 = q
 	schwarm.emitting = false
 	main.add_child(schwarm)
-	schwarm.global_position = (main.CENTER + mitte) * 0.5 + Vector3(0, 1.6, 0)
+	schwarm.global_position = main.CENTER + Vector3(0, 1.6, 14)
 
 
 # ---------------------------------------------------------------- Takt
@@ -603,35 +604,49 @@ func _roden() -> void:
 			if dx < fh + 2.0 and dz < fh + 2.0 and (absf(dx - fh) < main.tree_r(i) + 0.6 or absf(dz - fh) < main.tree_r(i) + 0.6):
 				baeume.append(i)
 		gerodet = true
+	var stand := _weg_stand()
+	if stand != weg_stand:
+		weg_stand = stand
+		weg_baeume = _weg_baeume()
 	var neu := PackedInt32Array()
-	for i in baeume:
-		if main.t_state[i] == 0:
-			neu.append(i)
-	# --u109check: nach einer neuen Saison wuchsen Bäume auf die Camp-Wege und in die eigenen Bäume (Mein Baum)
-	var cw = main.campwege
-	if cw:
-		for w in cw.wege:
-			var n := maxi(1, ceili((w[0] as Vector3).distance_to(w[1]) / 1.5))
-			for f in n + 1:
-				_baeume_bei((w[0] as Vector3).lerp(w[1], float(f) / n), 0.9, neu)
-	if main.meinbaum:
-		for t in main.meinbaum.baeume:
-			_baeume_bei((t.node as Node3D).global_position, 2.0, neu)
-	if main.hschule and is_instance_valid(main.hschule.node):  # Übungsring (folgt dem Helfer-Markt)
-		_baeume_bei(main.hschule.node.global_position, 3.8, neu)
+	for l: PackedInt32Array in [baeume, weg_baeume]:
+		for i in l:
+			if main.t_state[i] == 0:
+				neu.append(i)
 	if not neu.is_empty():
 		main.set_tree_states(neu, 2)  # jeder Rechner rodet für sich (gleiches Ergebnis), auch nach einer neuen Saison
 
 
-## stehende Waldbäume, die bis auf r an p heranreichen, an ids anhängen
-func _baeume_bei(p: Vector3, r: float, ids: PackedInt32Array) -> void:
-	var key := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
-	var q := Vector2(p.x, p.z)
-	for dx in [-1, 0, 1]:
-		for dz in [-1, 0, 1]:
-			for i in main.chunk_trees.get(key + Vector2i(dx, dz), PackedInt32Array()):
-				if main.t_state[i] == 0 and q.distance_to(main.t_pos[i]) < r + main.tree_r(i) and not i in ids:
-					ids.append(i)
+## ändert sich nur, wenn Wege oder eigene Bäume dazukommen
+func _weg_stand() -> int:
+	var l := [main.campwege.wege.size() if main.campwege else 0, main.t_pos.size()]
+	if main.meinbaum:
+		for t in main.meinbaum.baeume:
+			l.append((t.node as Node3D).global_position)
+	return hash(l)
+
+
+## --u109check: Waldbäume auf den Camp-Wegen und in den eigenen Bäumen (Mein Baum), sie wachsen jede Saison nach.
+## Einmal suchen und merken: die Suche alle 5 s dauerte 0.7 s.
+func _weg_baeume() -> PackedInt32Array:
+	var strecken := []  # [von, bis, Abstand]
+	if main.campwege:
+		for w in main.campwege.wege:
+			strecken.append([Vector2(w[0].x, w[0].z), Vector2(w[1].x, w[1].z), 0.9])
+	if main.meinbaum:
+		for t in main.meinbaum.baeume:
+			var p: Vector3 = (t.node as Node3D).global_position
+			strecken.append([Vector2(p.x, p.z), Vector2(p.x, p.z), 3.8])  # Update 132: der Zauberbaum ist breit (Äste bis 3.7 m)
+	var ids := {}
+	for s in strecken:
+		var r := Rect2(s[0], Vector2.ZERO).expand(s[1]).grow(s[2] + 6.0)
+		for cx in range(floori(r.position.x / main.CHUNK), floori(r.end.x / main.CHUNK) + 1):
+			for cz in range(floori(r.position.y / main.CHUNK), floori(r.end.y / main.CHUNK) + 1):
+				for i in main.chunk_trees.get(Vector2i(cx, cz), PackedInt32Array()):
+					var q: Vector2 = main.t_pos[i]
+					if q.distance_to(Geometry2D.get_closest_point_to_segment(q, s[0], s[1])) < s[2] + main.tree_r(i):
+						ids[i] = true
+	return PackedInt32Array(ids.keys())
 
 
 func _process(delta: float) -> void:
@@ -645,9 +660,11 @@ func _process(delta: float) -> void:
 	if acc <= 0.0:
 		acc = 0.5
 		var cw = main.campwege
-		if cw and cw.key != wege_key and cw.astar != null:
+		if cw and cw.key != wege_key:
 			wege_key = cw.key
 			laternen_neu()
+			if main.campschmuck:
+				main.campschmuck.licht_neu()
 		_nacht()
 	if headless:
 		return

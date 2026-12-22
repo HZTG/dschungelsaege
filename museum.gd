@@ -153,25 +153,12 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "Museum"
 	main.add_child(node)
-	var stein := Color(0.78, 0.74, 0.66)
-	var dunkel := Color(0.55, 0.5, 0.44)
 	var holz := Color(0.55, 0.36, 0.2)
-	var dach := Color(0.62, 0.28, 0.2)
-	fk.kiste(node, Vector3(11.4, 0.06, 9.7), Vector3(0, 0.03, -0.15), dunkel)  # Boden zwischen den Wänden
+	fk.teil(node, "museum", "Museum", Vector3.ZERO)  # Boden, Wände, Säulen, Kuppel: art/museum.py
 	innen = Node3D.new()  # alles, was auf dem Boden steht
 	innen.position.y = 0.06
 	node.add_child(innen)
-	fk.kiste(node, Vector3(12.0, 4.2, 0.3), Vector3(0, 2.1, 4.85), stein)  # Rückwand
-	fk.kiste(node, Vector3(0.3, 4.2, 9.7), Vector3(-5.85, 2.1, -0.15), stein)
-	fk.kiste(node, Vector3(0.3, 4.2, 9.7), Vector3(5.85, 2.1, -0.15), stein)
-	for x in [-4.5, -2.2, 2.2, 4.5]:  # Säulen vorn, Eingang in der Mitte
-		fk.rolle(node, 0.32, 3.38, Vector3(x, 1.87, -4.6), stein, 8)
-		fk.kiste(node, Vector3(0.8, 0.12, 0.8), Vector3(x, 0.12, -4.6), dunkel)
-	fk.kiste(node, Vector3(11.4, 0.64, 0.8), Vector3(0, 3.88, -4.6), dunkel)  # Balken über den Säulen
-	fk.kiste(node, Vector3(12.8, 0.36, 10.8), Vector3(0, 4.38, -0.2), dach)
-	fk.kiste(node, Vector3(10.8, 0.5, 8.8), Vector3(0, 4.81, -0.2), dach)
-	fk.kiste(node, Vector3(8.0, 0.45, 6.4), Vector3(0, 5.285, -0.2), dach)
-	fk.schild(node, "MUSEUM", Vector3(0, 3.88, -5.01), 64, Color(0.3, 0.2, 0.1))
+	fk.schild(node, "MUSEUM", Vector3(0, 3.88, -5.02), 64, Color(0.3, 0.2, 0.1))
 	# Vitrinen links (Fossilien) und rechts (Fundstücke), Glas oben drauf
 	for seite in [-1, 1]:
 		var x: float = 4.6 * seite
@@ -223,7 +210,7 @@ func _slots() -> void:
 		var bark: Color = main.ZONES[zone].get("bark", Color(0.5, 0.35, 0.2))
 		var scheibe = fk.rolle(st, 0.42, 0.14, Vector3.ZERO, bark, 9, Vector3(PI / 2, 0, 0))
 		fk.rolle(st, 0.32, 0.02, Vector3(0, 0, -0.085), bark.lightened(0.35), 9, Vector3(PI / 2, 0, 0))  # helles Kernholz vorn
-		var l = fk.schild(node, "???", p + Vector3(0, -0.55, -0.18), 16, Color(0.3, 0.2, 0.1))
+		var l = fk.schild(node, "???", p + Vector3(0, -0.55, -0.18), 24, Color(0.3, 0.2, 0.1))
 		slots[hz[i]] = {"n": st, "mesh": scheibe, "schild": l, "pos": p, "holz": true}
 
 
@@ -240,7 +227,7 @@ func _slot(k: String, p: Vector3, ry: float) -> void:
 		mi = fk.teil(st, md[0], md[1], Vector3(0, 0.02, 0), randf() * TAU, float(md[2]) * 0.5)
 	# Schild vorn an der Vitrine, zum Gang hin
 	var aussen := Vector3(0.61 * (-1.0 if p.x > 0 else 1.0), -0.5, 0)
-	var l = fk.schild(innen, "???", p + aussen, 14, Color(0.95, 0.88, 0.7), ry)
+	var l = fk.schild(innen, "???", p + aussen, 24, Color(0.95, 0.88, 0.7), ry)
 	l.modulate = Color(0.95, 0.88, 0.7)
 	slots[k] = {"n": st, "mesh": mi, "schild": l, "pos": p}
 
@@ -357,7 +344,7 @@ func _ziel() -> String:
 		var wp: Vector3 = node.global_transform * (slots[k].pos as Vector3)
 		if fk.schaut(wp, 3.2, 0.93):
 			var lp = main.local_player
-			var dd: float = (-lp.cam.global_transform.basis.z).dot((wp - lp.cam.global_position).normalized())
+			var dd: float = main.interact.blick(wp, self)
 			if dd > bd:
 				bd = dd
 				best = k

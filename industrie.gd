@@ -17,6 +17,7 @@ extends Node
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
+const Rauch := preload("res://rauch.gd")
 const GLB := "res://models/industrie.glb"
 
 # ---------------------------------------------------------------- Fabrik
@@ -52,7 +53,7 @@ var wagen_stamm: Node3D
 var arm: Node3D
 var lampen := {}
 var t_arm := 0.0
-var rauch_t := 0.0
+var rauch: CPUParticles3D
 var alt_moebel := -1
 var ziel: Array = []
 var ziel_frame := -10                     # target() läuft nur, wenn nichts davor in der [E]-Kette greift
@@ -235,10 +236,12 @@ func fab_anim(delta: float) -> void:
 	else:
 		arm.rotation.x = lerpf(arm.rotation.x, 0.5, delta * 3.0)
 	# Ofen raucht
-	rauch_t -= delta
-	if zustaende[2] == 1 and rauch_t <= 0.0:
-		rauch_t = 0.9
-		main.chips(main.fab_root.global_transform * (main.fab_machines[2].position + Vector3(0.9, 5.4, -0.6)), Color(0.55, 0.55, 0.58), 3)
+	if rauch == null and DisplayServer.get_name() != "headless":
+		rauch = Rauch.neu(Color(0.62, 0.61, 0.6, 0.65), 14, 3.6, 1.3, 1.2, 0.12)
+		rauch.position = main.fab_machines[2].position + Vector3(0.9, 5.4, -0.6)
+		main.fab_root.add_child(rauch)
+	if rauch:
+		rauch.emitting = zustaende[2] == 1
 	# Verkaufskiste: Münzen springen, wenn Möbel verkauft wurden
 	var mb := int(buf.get("moebel", 0))
 	if alt_moebel >= 0 and mb < alt_moebel and main.fab_lvl[4] > 0:
@@ -314,15 +317,13 @@ func target(pos: Vector3) -> Array:
 		return []
 	if main._flat(pos).distance_to(main.FAB_POS) > main.FAB_HALF + 3.0:
 		return []
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
 	var best := BLICK
 	var a := _anker()
 	for k in a:
 		var wp: Vector3 = a[k]
 		if main._flat(wp).distance_to(main._flat(pos)) > REICH:
 			continue
-		var d := fw.dot((wp - co).normalized())
+		var d: float = main.interact.blick(wp, self)
 		if d > best:
 			best = d
 			ziel = ["ind", k]
@@ -334,6 +335,11 @@ func _kauf(k: String) -> Array:
 	if k.begins_with("h"):
 		return ["fhelf%d" % i, main.fab_helper_price(i)]
 	return ["masch%d" % i, main.machine_price(i)]
+
+
+func grund(t: Array) -> String:
+	var k: String = t[1]
+	return "%s: zu wenig Geld (%s / %s)" % ["Helfer" if k.begins_with("h") else str(main.MACHINES[int(k.substr(1))].name), main.fmt(main.money), main.fmt(float(_kauf(k)[1]))]
 
 
 func prompt(t: Array) -> String:

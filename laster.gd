@@ -138,6 +138,10 @@ func _hupe_wav() -> AudioStreamWAV:
 func _platz() -> void:
 	if bewegt or fahrer != 0:
 		return
+	if main.lager_platz(node, PLATZ):  # Update 132: fester Platz im Lagerplan
+		ziel_pos = node.position
+		ziel_ry = node.rotation.y
+		return
 	var hof: Node3D = main.holzhof.node if main.holzhof else null
 	var c: Vector3 = hof.global_position if hof else main.station_pos.get("muehle", main.CENTER)
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
@@ -370,7 +374,7 @@ func _karte() -> void:
 	var st = main.stationen
 	if st == null:
 		return
-	var s := "[b]Holzlaster[/b]  Ladung: [b]%d / %d[/b] Stämme\n" % [menge, KAP]
+	var s := "[b]Holzlaster[/b]  ·  Ladung: [b]%d / %d[/b] Stämme\n" % [menge, KAP]
 	s += "Vorne einsteigen, hinten Holz aus dem Rucksack aufladen.\nIm Holzhof anhalten: der Laster lädt von selbst ab."
 	if fahrer != 0:
 		s += "\n[color=#6b4a1e]Am Steuer: [b]%s[/b][/color]" % main._pname(fahrer)

@@ -7,7 +7,8 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/freunde.glb"  # art/freunde.py
-const BAUM_POS := Vector3(-31, 0, 252)
+const LP := preload("res://lagerplan.gd")
+const BAUM_POS := Vector3(LP.PLAN.GeschenkeBaum[0], 0, LP.PLAN.GeschenkeBaum[1])
 const STUCK_MS := 15000          # so lange nicht bewegt = festgesteckt
 const TABS := ["Emotes & Geschenke", "Handeln", "Zuschauen", "Statistik"]
 const STAT_NAMES := {"baeume": "Bäume gefällt", "holz": "Holz verkauft", "geld": "Geld verdient", "boss": "Boss-Treffer",
@@ -422,15 +423,9 @@ func use(t: Array) -> void:
 
 ## Zeichnet die Reiter. true = ein neuer Reiter hat das Fenster gefuellt (dann nicht die alte Seite zeichnen)
 func fill_tabs() -> bool:
-	var r: HBoxContainer = main._row(main.overlay_body)
-	for i in TABS.size():
-		var b: Button = main._btn(r, TABS[i] + (" (%d)" % offers.size() if i == 1 and not offers.is_empty() else ""), true, func():
-			tab = i
-			main._fill_overlay())
-		b.theme_type_variation = "TabButton"  # Feinschliff: aktiver Reiter leuchtet statt grau zu wirken
-		b.toggle_mode = true
-		b.button_pressed = i == tab
-		b.custom_minimum_size.y = 44
+	main.guistil.reiter(main.overlay_body, range(TABS.size()).map(func(i): return TABS[i] + (" (%d)" % offers.size() if i == 1 and not offers.is_empty() else "")), tab, func(i: int):
+		tab = i
+		main._fill_overlay())
 	match tab:
 		1:
 			_fill_handel()
@@ -452,44 +447,41 @@ func _friends() -> Array:
 
 
 func _fill_handel() -> void:
-	main.overlay_title.text = "TEAM      Handeln"
+	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	for id in offers.keys():
 		var o: Dictionary = offers[id]
-		var c: PanelContainer = main._card(body)
-		var v := VBoxContainer.new()
-		c.add_child(v)
-		main._lbl(v, 18, Color(0.3, 0.18, 0.08)).text = "%s bietet %d %s  -  will dafür %d %s" % [o.from, o.gn, main.ITEMS[o.gi].name, o.wn, main.ITEMS[o.wi].name]
-		var r: HBoxContainer = main._row(v)
 		var oid: int = id
-		main._btn(r, "Annehmen", int(main.my_inv.get(o.wi, 0)) >= int(o.wn), func():
-			req_trade_answer.rpc_id(1, oid, true)
-			offers.erase(oid)
-			main._fill_overlay())
-		main._btn(r, "Ablehnen", true, func():
-			req_trade_answer.rpc_id(1, oid, false)
-			offers.erase(oid)
-			main._fill_overlay())
+		g.kachel(body, "item_" + str(o.gi), main.guistil.GOLD, "Angebot von %s" % g.roh(str(o.from)), "Du bekommst [b]%d %s[/b]\nDu gibst: %s" % [o.gn, main.ITEMS[o.gi].name, g.kosten({o.wi: int(o.wn)})],
+			[["Annehmen", int(main.my_inv.get(o.wi, 0)) >= int(o.wn), func():
+				req_trade_answer.rpc_id(1, oid, true)
+				offers.erase(oid)
+				main._fill_overlay()], ["Ablehnen", true, func():
+				req_trade_answer.rpc_id(1, oid, false)
+				offers.erase(oid)
+				main._fill_overlay()]], "card_max", -1, true)
 	var fr := _friends()
 	if fr.is_empty():
-		main._lbl(body, 17, Color(0.85, 0.8, 0.65)).text = "Zum Handeln braucht es einen Freund im Spiel."
+		g.kachel(body, "helfer0", Color(0.6, 0.85, 0.5), "Noch keiner da", "Zum Tauschen muss ein Freund im Spiel sein.", [], "card_off")
 		return
-	main._lbl(body, 20, Color(1, 0.85, 0.3)).text = "Neues Angebot"
-	var r1: HBoxContainer = main._row(body)
-	main._lbl(r1, 17).text = "An:"
+	g.leiste(body, "Mit wem willst du tauschen?")
+	var r1: GridContainer = g.raster(body, 4)
 	for p in fr:
 		var pid := int(str(p.name))
 		if trade_to == 0:
 			trade_to = pid
-		main._btn(r1, p.player_name, pid != trade_to, func():
+		var b: Button = main._btn(r1, p.player_name, true, func():
 			trade_to = pid
 			main._fill_overlay())
+		b.theme_type_variation = "TabButton"
+		b.toggle_mode = true
+		b.button_pressed = pid == trade_to
 	var mine := []
 	for k in main.my_inv:
 		if int(main.my_inv[k]) > 0 and main.ITEMS.has(k):
 			mine.append(k)
 	if mine.is_empty():
-		main._lbl(body, 16, Color(0.85, 0.8, 0.65)).text = "Dein Rucksack ist leer. Nichts zum Tauschen."
+		g.kachel(body, "st_rucksack", main.guistil.GOLD, "Dein Rucksack ist leer", "Du hast nichts zum Tauschen.", [], "card_off")
 		return
 	give_i = clampi(give_i, 0, mine.size() - 1)
 	var all: Array = main.ITEMS.keys()
@@ -497,79 +489,69 @@ func _fill_handel() -> void:
 	var gi: String = mine[give_i]
 	give_n = clampi(give_n, 1, int(main.my_inv[gi]))
 	var wi: String = all[want_i]
-	_pick_row(body, "Ich gebe:", "%d x %s" % [give_n, main.ITEMS[gi].name], func(d: int):
+	var v: VBoxContainer = g.blatt(body)
+	_pick_row(v, "Ich gebe:", "%d x %s" % [give_n, main.ITEMS[gi].name], func(d: int):
 		give_i = wrapi(give_i + d, 0, mine.size())
 		give_n = 1, func(d: int): give_n = clampi(give_n + d, 1, int(main.my_inv[gi])))
-	_pick_row(body, "Ich will:", "%d x %s" % [want_n, main.ITEMS[wi].name], func(d: int): want_i = wrapi(want_i + d, 0, all.size()), func(d: int): want_n = clampi(want_n + d, 1, 99))
-	main._btn(body, "Angebot schicken an %s" % main._pname(trade_to), true, func():
+	_pick_row(v, "Ich will:", "%d x %s" % [want_n, main.ITEMS[wi].name], func(d: int): want_i = wrapi(want_i + d, 0, all.size()), func(d: int): want_n = clampi(want_n + d, 1, 99))
+	g.knopf(v, "Angebot schicken an %s" % main._pname(trade_to), true, func():
 		req_trade.rpc_id(1, trade_to, gi, give_n, wi, want_n))
 
 
 func _pick_row(body: Node, label: String, val: String, item_cb: Callable, n_cb: Callable) -> void:
 	var r: HBoxContainer = main._row(body)
-	var l: Label = main._lbl(r, 17)
-	l.text = label
-	l.custom_minimum_size.x = 90
-	main._btn(r, "<", true, func():
-		item_cb.call(-1)
-		main._fill_overlay())
-	var vl: Label = main._lbl(r, 18, Color(1, 0.9, 0.5))
-	vl.text = val
-	vl.custom_minimum_size.x = 230
-	vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	main._btn(r, ">", true, func():
-		item_cb.call(1)
-		main._fill_overlay())
-	main._btn(r, "-1", true, func():
-		n_cb.call(-1)
-		main._fill_overlay())
-	main._btn(r, "+1", true, func():
-		n_cb.call(1)
-		main._fill_overlay())
+	var l: Label = main.guistil._label(r, label, 19, main.guistil.INK, true)
+	l.custom_minimum_size.x = 100
+	for z in [["<", item_cb, -1], [val], [">", item_cb, 1], ["-1", n_cb, -1], ["+1", n_cb, 1]]:
+		if z.size() == 1:
+			var vl: Label = main.guistil._label(r, z[0], 19, main.guistil.INK, true)
+			vl.custom_minimum_size.x = 230
+			vl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			continue
+		main._btn(r, z[0], true, func():
+			z[1].call(z[2])
+			main._fill_overlay()).custom_minimum_size = Vector2(56, 48)
 
 
 func _fill_zuschauen() -> void:
-	main.overlay_title.text = "TEAM      Zuschauen"
+	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	var fr := _friends()
 	if fr.is_empty():
-		main._lbl(body, 17, Color(0.85, 0.8, 0.65)).text = "Noch keiner da, dem du zuschauen kannst."
+		g.kachel(body, "helfer0", Color(0.6, 0.85, 0.5), "Noch keiner da", "Zum Zuschauen muss ein Freund im Spiel sein.", [], "card_off")
 		return
-	main._lbl(body, 17).text = "Die Kamera fliegt hinter deinen Freund. Mit [Leertaste] oder [Esc] bist du wieder bei dir.\nSteckt jemand fest? Dann kannst du ihn hier zu dir rausziehen."
 	for p in fr:
 		var pid := int(str(p.name))
-		var c: PanelContainer = main._card(body)
-		var r: HBoxContainer = main._row(c)
-		var nl: Label = main._lbl(r, 19, Color(0.3, 0.18, 0.08))
-		nl.text = "%s   (Zone %d)" % [p.player_name, main.zone_at(p.global_position)]
-		nl.custom_minimum_size.x = 260
-		main._btn(r, "Zuschauen", true, func(): start_spec(pid))
-		main._btn(r, "Zu mir rausziehen", true, func(): req_pull.rpc_id(1, pid))
+		g.kachel(body, "helfer0", Color(0.6, 0.85, 0.5), g.roh(p.player_name), "Ist gerade in Zone %d." % main.zone_at(p.global_position), [["Zuschauen", true, func(): start_spec(pid)], ["Zu mir holen", true, func(): req_pull.rpc_id(1, pid)]], "card", -1, true)
+	g.hinweis(body, "Zurück geht es mit [Leertaste] oder [Esc].")
+	g.hinweis(body, "Steckt jemand fest? Dann hol ihn zu dir.")
 
 
 func _fill_statistik() -> void:
-	main.overlay_title.text = "TEAM      Statistik"
+	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	var st: Dictionary = main.stats
 	if st.is_empty():
-		main._lbl(body, 17, Color(0.85, 0.8, 0.65)).text = "Noch keine Zahlen. Fällt ein paar Bäume!"
+		g.kachel(body, "f_messen", main.guistil.GOLD, "Noch keine Zahlen", "Fällt ein paar Bäume!", [], "card_off")
 		return
 	var names: Array = st.keys()
 	var grid := GridContainer.new()
 	grid.columns = names.size() + 1
-	grid.add_theme_constant_override("h_separation", 26)
-	grid.add_theme_constant_override("v_separation", 6)
-	body.add_child(grid)
-	main._lbl(grid, 17, Color(1, 0.85, 0.3)).text = ""
+	grid.add_theme_constant_override("h_separation", 30)
+	grid.add_theme_constant_override("v_separation", 8)
+	g.blatt(body).add_child(grid)
+	g._label(grid, "", 19, main.guistil.INK)
 	for n in names:
-		main._lbl(grid, 18, Color(1, 0.85, 0.3)).text = str(n)
+		g._label(grid, str(n), 19, main.guistil.INK, true)
 	for k in STAT_NAMES:
-		main._lbl(grid, 16).text = STAT_NAMES[k]
+		var name_: Label = g._label(grid, STAT_NAMES[k], 17, main.guistil.INK)
+		name_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var best := -1.0
 		for n in names:
 			best = maxf(best, float(st[n].get(k, 0)))
 		for n in names:
 			var v := float(st[n].get(k, 0))
-			var l: Label = main._lbl(grid, 16, Color(1, 0.9, 0.4) if v > 0.0 and v >= best and names.size() > 1 else Color(0.95, 0.95, 0.9))
-			l.text = (main.fmt(v) if k == "geld" else str(int(v))) + (" ★" if v > 0.0 and v >= best and names.size() > 1 else "")
-	main._lbl(body, 14, Color(0.8, 0.8, 0.8)).text = "★ = Bester im Team. Zahlen zählen über alle Saisons."
+			var top := v > 0.0 and v >= best and names.size() > 1
+			g._label(grid, (main.fmt(v) if k == "geld" else str(int(v))) + (" ★" if top else ""), 18, main.guistil.GRUEN if top else main.guistil.INK, top)
+	g.hinweis(body, "★ = der Beste im Team. Gezählt wird über alle Saisons.")

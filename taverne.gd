@@ -215,7 +215,7 @@ func bauen() -> void:
 		fk.teil(d, "werkstatt", "Fass", Vector3.ZERO, 0.0, 0.42)
 		fk.teil(d, "fruechte", DRINKS[i].frucht, Vector3(0, 0.42, 0), 0.4, 0.32)
 		drinks_n.append(d)
-		var l = fk.schild(innen, DRINKS[i].name.to_upper(), TRESEN + Vector3(-1.2 + i * 1.2, 0.7, -0.41), 15, Color(0.95, 0.88, 0.7))
+		var l = fk.schild(innen, DRINKS[i].name.to_upper(), TRESEN + Vector3(-1.2 + i * 1.2, 0.7, -0.41), 24, Color(0.95, 0.88, 0.7))
 		l.modulate = Color(0.95, 0.88, 0.7)
 	fk.schild(innen, "TAVERNE ZUM DICKEN STAMM", Vector3(0, 0.62, -8.88), 26, Color(0.3, 0.18, 0.08))
 	fk.kiste(innen, Vector3(4.6, 0.5, 0.12), Vector3(0, 0.62, -8.8), hell)  # Schild-Brett am Eingang
@@ -241,7 +241,7 @@ func bauen() -> void:
 		licht.visible = false
 		innen.add_child(licht)
 		lichter.append([licht, gl])
-	fk.kollision(node, [[Vector3(8.3, 6.2, 7.55), Vector3(0, 3.1, 3.425)], [Vector3(3.6, 1.2, 0.8), TRESEN + Vector3(0, 0.6, 0)],
+	fk.kollision(node, [[Vector3(8.0, 7.6, 7.2), Vector3(0, 3.8, 3.6)], [Vector3(3.6, 1.2, 0.8), TRESEN + Vector3(0, 0.6, 0)],
 		[Vector3(2.0, 0.24, 1.6), BUEHNE + Vector3(0, 0.12, 0)], [Vector3(0.3, 1.1, 0.3), TISCHE[0] + Vector3(0, 0.55, 0)],
 		[Vector3(0.3, 1.1, 0.3), TISCHE[1] + Vector3(0, 0.55, 0)], [Vector3(0.3, 1.1, 0.3), TISCHE[2] + Vector3(0, 0.55, 0)]])
 	wirt = _figur("kunden", "Kunde5", WIRT, 0.0)
@@ -335,15 +335,14 @@ func _process(delta: float) -> void:
 func _ziel() -> Array:
 	if node == null:
 		return []
-	for i in drinks_n.size():
-		if fk.schaut((drinks_n[i] as Node3D).global_position + Vector3(0, 0.2, 0), 3.2, 0.96):
-			return ["drink", i]
+	var dr: int = main.interact.bester(drinks_n.map(func(n): return [n.global_position + Vector3(0, 0.2, 0), 3.2, 0.96]))
+	if dr >= 0:
+		return ["drink", dr]
 	if fk.schaut(node.global_transform * (WIRT + Vector3(0, 1.3, 0)), 3.6, 0.9):
 		return ["wirt"]
-	for g in gaeste:
-		if int(g.i) < 3 and (g.n as Node3D).visible and fk.schaut((g.n as Node3D).global_position + Vector3(0, 1.1, 0), 3.0, 0.93):
-			return ["gast", int(g.i)]
-	return []
+	var da := gaeste.filter(func(g): return int(g.i) < 3 and (g.n as Node3D).visible)
+	var ga: int = main.interact.bester(da.map(func(g): return [g.n.global_position + Vector3(0, 1.1, 0), 3.0, 0.93]))
+	return ["gast", int(da[ga].i)] if ga >= 0 else []
 
 
 func auftrag_von(gast: int) -> Dictionary:

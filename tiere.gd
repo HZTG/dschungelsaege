@@ -8,14 +8,15 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/tiere.glb"  # art/tiere.py
-const HAUS_POS := Vector3(28, 0, 250)
-const EULE_POS := Vector3(26.2, 0, 252.4)   # Pfahl neben dem Tierhaus
-const ANT_A := Vector3(29.2, 0, 252.2)
-const ANT_B := Vector3(33.5, 0, 255.5)
+const LP := preload("res://lagerplan.gd")
+const HAUS_POS := Vector3(LP.PLAN.Tierhaus[0], 0, LP.PLAN.Tierhaus[1])
+const EULE_POS := Vector3(-43.75, 0, 262.6)   # Pfahl zwischen Tierhaus und Gärtnerei
+const ANT_A := Vector3(-13.6, 0, 214.6)
+const ANT_B := Vector3(-13.2, 0, 219.8)
 const FROG_N := 5
 const GLAS_MAX := 12
 const GLAS_R := 8.6           # Glaeser im Kreis ums Lagerfeuer
-const SCHWARM := [Vector3(-34, 0, 292), Vector3(36, 0, 296), Vector3(-8, 0, 228)]
+const SCHWARM := [Vector3(-62, 0, 328), Vector3(74, 0, 236), Vector3(-66, 0, 216)]
 const ARTEN := {
 	"katze": {"name": "Katze", "info": "Spürnase: +2 % Geld beim Verkaufen je Stufe", "futter": "melone"},
 	"kapi": {"name": "Kapi", "info": "Gemütlich: +2 % schneller laufen je Stufe", "futter": "banane"},
@@ -23,7 +24,7 @@ const ARTEN := {
 }
 const STUFE_F := [0, 3, 8, 15, 25]   # Futter-Zahl fuer Stufe 1..5
 const TIERFREUND := {"katze": "Camp-Katze streicheln", "pfau": "Pfau Rad schlagen lassen", "frosch": "Frosch kitzeln",
-	"eule": "Eule grüssen", "ameisen": "Ameisen-Strasse anschauen", "begleiter": "Eigenen Begleiter streicheln"}
+	"eule": "Eule grüßen", "ameisen": "Ameisen-Straße anschauen", "begleiter": "Eigenen Begleiter streicheln"}
 const PET_CD := 30000
 const LAUNE_GUT := 60.0     # Update 114: ab hier gute Laune (+2 % Geld), unter 25 trottet er traurig hinterher
 const LAUNE_BONUS := 0.02
@@ -54,7 +55,7 @@ func _ready() -> void:
 	var haus := MeshInstance3D.new()
 	haus.mesh = main.glb_mesh(GLB, "Tierhaus")
 	haus.position = HAUS_POS
-	haus.rotation.y = _face_camp(HAUS_POS)
+	haus.rotation.y = LP.dreh("Tierhaus")
 	add_child(haus)
 	var lbl: Label3D = main._label("TIERHAUS\n[E] Begleiter", Vector3(0, 3.1, 0), haus, 70)
 	lbl.modulate = Color(1, 0.9, 0.6)
@@ -211,7 +212,7 @@ func req_pet() -> void:
 	pet_last[s] = now
 	b[who]["g"] = minf(100.0, float(b[who].get("g", 0.0)) + 6.0)
 	main.sync_prog.rpc(main.prog)
-	happy_fx.rpc(s, "+Glueck")
+	happy_fx.rpc(s, "+Glück")
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -242,7 +243,7 @@ func _tier(s: int, id: String) -> void:
 		main._send_team(0, "%s ist jetzt TIERFREUND! Alle Tiere kennen dich (+3 %% Geld für immer)." % who)
 		main.notify.rpc_id(s, "TIERFREUND! +3 % Geld")
 	else:
-		main._tell(s, "Tierfreund: %d von %d Tieren begrüsst." % [l.size(), TIERFREUND.size()])
+		main._tell(s, "Tierfreund: %d von %d Tieren begrüßt." % [l.size(), TIERFREUND.size()])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -665,11 +666,11 @@ func prompt(t: Array) -> String:
 		"pfau":
 			return "[E] Dem Pfau ein Kompliment machen"
 		"eule":
-			return "[E] Eule grüssen"
+			return "[E] Eule grüßen"
 		"frosch":
 			return "[E] Frosch kitzeln"
 		"ameisen":
-			return "[E] Ameisen-Strasse anschauen"
+			return "[E] Ameisen-Straße anschauen"
 		"glas":
 			return "[E] Glühwürmchen ins Glas locken (%d/%d)" % [int(main.prog.get("glaeser", 0)), GLAS_MAX]
 	return ""
@@ -707,64 +708,55 @@ func on_cat_pet() -> void:
 # ---------------------------------------------------------------- Fenster
 
 func fill() -> void:
+	var gs: Node = main.guistil
 	main.overlay_title.text = "TIERHAUS"
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main.local_player.player_name if main.local_player else ""
 	var e := entry(me)
 	if not e.is_empty():
-		var c: PanelContainer = main._card(body)
-		var v := VBoxContainer.new()
-		c.add_child(v)
 		var art: String = str(e.a)
 		var st := stufe(e)
-		main._lbl(v, 24, Color(1, 0.85, 0.4)).text = "%s  (%s)   Freundschaft Stufe %d/5" % [str(e.n), ARTEN[art].name, st]
-		main._lbl(v, 17).text = "%s  ->  jetzt %s" % [ARTEN[art].info, _effect_text(art, me)]
 		var g := float(e.get("g", 0.0))
-		var gl: Label = main._lbl(v, 16, Color(1, 0.6, 0.7) if g < 25.0 else Color(0.8, 1, 0.7))
-		gl.text = "Laune: %s (%d / 100)%s" % [laune_wort(g), int(g), "   traurig: Fähigkeit nur halb so stark!" if g < 25.0 else ("   froh: +2 %% Geld!" if g >= LAUNE_GUT else "   ab 60: froh = +2 %% Geld")]
-		var pb := ProgressBar.new()
-		pb.max_value = 100.0
-		pb.value = g
-		pb.show_percentage = false
-		pb.custom_minimum_size = Vector2(420, 14)
-		v.add_child(pb)
+		var c: PanelContainer = gs.kachel(body, "tierhaus" if main.icon_tex("tierhaus") else "st_tierhaus", Color(0.95, 0.75, 0.5), "%s  (%s)" % [str(e.n), ARTEN[art].name], "Hilft dir: [b]%s[/b]" % _effect_text(art, me), [], "card_max")
+		var v: VBoxContainer = gs.spalte(c)
+		gs.balken(v, g, 100.0, "Laune: %s" % laune_wort(g), Color(0.9, 0.4, 0.3) if g < 25.0 else Color(0.45, 0.72, 0.25))
 		if st < 5:
-			main._lbl(v, 15, Color(0.85, 0.85, 0.85)).text = "Nächste Stufe nach %d mal Füttern (Lieblingsessen zählt doppelt: %s)." % [STUFE_F[st] - int(e.get("f", 0)), ARTEN[art].futter.capitalize()]
+			gs.balken(v, int(e.get("f", 0)) - (STUFE_F[st - 1] if st > 0 else 0), STUFE_F[st] - (STUFE_F[st - 1] if st > 0 else 0), "Freundschaft: Stufe %d / 5" % st, Color(0.95, 0.68, 0.22))
+		else:
+			gs._label(v, "Beste Freunde! Stufe 5 / 5", 18, main.guistil.GRUEN, true)
+		gs.absatz(v, "Traurig: hilft nur halb so gut." if g < 25.0 else ("Glücklich: dazu +2 % Geld!" if g >= LAUNE_GUT else "Ab 60 Laune gibt es +2 % Geld dazu."))
 		var r: HBoxContainer = main._row(v)
 		for it in ["banane", "kokos", "melone"]:
 			var have := int(main.my_inv.get(it, 0))
-			main._btn(r, "Füttern: %s (%d)%s" % [it.capitalize(), have, " <3" if ARTEN[art].futter == it else ""], have > 0, func():
-				req_futter.rpc_id(1, it))
-		main._lbl(v, 14, Color(0.8, 0.8, 0.8)).text = "Tipp: Streicheln ([E] beim Begleiter) macht auch glücklich. Nachts leuchtet dein Begleiter wie eine kleine Laterne."
-	main._lbl(body, 19, Color(1, 0.9, 0.6)).text = "Begleiter aussuchen" if e.is_empty() else "Anderen Begleiter nehmen (Freundschaft fängt neu an)"
+			var b: Button = gs.knopf(r, "%s (%d)" % [main.ITEMS[it].name, have], have > 0, func(): req_futter.rpc_id(1, it))
+			b.icon = main.icon_tex("item_" + it)
+			b.add_theme_constant_override("icon_max_width", 30)
+			b.theme_type_variation = "AnKnopf" if ARTEN[art].futter == it else ""
+		gs.absatz(v, "Füttern: Das grüne Essen mag er am liebsten, es zählt doppelt.", 16)
+	gs.leiste(body, "Such dir einen Begleiter aus" if e.is_empty() else "Anderer Begleiter: die Freundschaft fängt neu an")
 	var nm_edit := LineEdit.new()
-	nm_edit.placeholder_text = "Name für deinen Begleiter"
+	nm_edit.placeholder_text = "Wie soll er heißen?"
 	nm_edit.max_length = 14
 	nm_edit.text = str(e.get("n", ""))
-	nm_edit.custom_minimum_size = Vector2(300, 0)
+	nm_edit.custom_minimum_size = Vector2(300, 46)
 	body.add_child(nm_edit)
-	var row: HBoxContainer = main._row(body)
-	for art in ARTEN:
-		var c2: PanelContainer = main._card(row)
-		var v2 := VBoxContainer.new()
-		c2.add_child(v2)
-		main._lbl(v2, 21, Color(1, 0.85, 0.4)).text = ARTEN[art].name
-		var il: Label = main._lbl(v2, 15)
-		il.text = "%s\nLieblingsessen: %s" % [ARTEN[art].info, ARTEN[art].futter.capitalize()]
-		il.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		il.custom_minimum_size = Vector2(210, 0)
+	var row: GridContainer = gs.raster(body, 3)
+	for a in ARTEN:
+		var art: String = a
 		var mine: bool = str(e.get("a", "")) == art
-		main._btn(v2, "Umbenennen" if mine else "Nehmen", true, func():
-			req_begl.rpc_id(1, art, nm_edit.text))
+		var c2: PanelContainer = gs.kachel(row, "", main.guistil.GOLD, ARTEN[art].name, "%s\nMag am liebsten: [b]%s[/b]" % [ARTEN[art].info, main.ITEMS[ARTEN[art].futter].name if main.ITEMS.has(ARTEN[art].futter) else ARTEN[art].futter.capitalize()], [["Umbenennen" if mine else "Nehmen", true, func():
+			req_begl.rpc_id(1, art, nm_edit.text)]], "card_max" if mine else "card")
+		c2.custom_minimum_size.x = 250
 	var tf: Array = main.prog.get("tierf", {}).get(me, [])
-	var tl: Label = main._lbl(body, 17, Color(0.8, 1, 0.7))
-	var parts := []
+	gs.leiste(body, "Tierfreund  %d / %d  ·  alles geschafft: +3 %% Geld für immer" % [tf.size(), TIERFREUND.size()])
+	var liste := GridContainer.new()
+	liste.columns = 3
+	liste.add_theme_constant_override("h_separation", 24)
+	gs.blatt(body).add_child(liste)
 	for k in TIERFREUND:
-		parts.append(("✓ " if k in tf else "○ ") + TIERFREUND[k])
-	tl.text = "TIERFREUND (%d/%d, belohnt mit +3 %% Geld für immer):\n%s" % [tf.size(), TIERFREUND.size(), "   ".join(parts)]
-	tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tl.custom_minimum_size = Vector2(760, 0)
-	main._lbl(body, 16, Color(0.85, 1, 0.5)).text = "Glühwürmchen im Glas: %d / %d am Lagerfeuer. Nachts in den leuchtenden Schwärmen um das Camp fangen (nachts +1 %% Geld je Glas)." % [int(main.prog.get("glaeser", 0)), GLAS_MAX]
+		gs._label(liste, ("✓ " if k in tf else "○ ") + TIERFREUND[k], 17, main.guistil.GRUEN if k in tf else main.guistil.INK)
+	var gl: PanelContainer = gs.kachel(body, "item_glaterne", Color(0.8, 1.0, 0.5), "Glühwürmchen im Glas", "Fang sie nachts rund ums Camp. Jedes Glas: nachts +1 % Geld.", [])
+	gs.balken(gs.spalte(gl), int(main.prog.get("glaeser", 0)), GLAS_MAX, "%d / %d" % [int(main.prog.get("glaeser", 0)), GLAS_MAX])
 
 
 func _effect_text(art: String, name: String) -> String:

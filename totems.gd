@@ -325,12 +325,10 @@ func _schauen() -> void:
 		var n: Node3D = nodes[i].n
 		if main._flat(lp.global_position).distance_to(pos[i]) > 6.5:
 			continue
-		var co: Vector3 = lp.cam.global_position
-		var fw: Vector3 = -lp.cam.global_transform.basis.z
 		var schale: Vector3 = n.global_transform * Vector3(0, 0.6, -1.15)
 		var stamm: Vector3 = n.global_transform * Vector3(0, 1.2 + stufe(i) * 0.4, 0)
-		var ds := fw.dot((schale - co).normalized())
-		var dt := fw.dot((stamm - co).normalized())
+		var ds: float = main.interact.blick(schale, self)
+		var dt: float = main.interact.blick(stamm, self)
 		if stufe(i) > 0 and ds > 0.94 and ds > dt:
 			ziel = [i, "opfer"]
 		elif dt > 0.8:
@@ -377,7 +375,7 @@ func _karte(i: int) -> void:
 		s += "\nUmkreis %d m  ·  Ladung [b]%d %%[/b]" % [int(radius(i)), int(ladung(i))]
 		if ladung(i) <= 0.0:
 			s += "\n[color=#a0401e]Leer! Opfergaben in die Schale legen.[/color]"
-	s += "\n[color=#6b4a1e]Stamm anschauen: schnitzen. Schale anschauen: opfern.[/color]"
+	s += "\n[color=#6b4a1e]Am Stamm schnitzen, in die Schale opfern.[/color]"
 	main.stationen.fremd = [(nodes[i].n as Node3D).global_transform * Vector3(1.6, 2.2, 0), main.icon_tex("item_banane"), s]
 
 
@@ -407,8 +405,7 @@ func totem_fx(i: int, art: String) -> void:
 			if art.begins_with("opfer_"):
 				var it: String = art.substr(6)
 				var mi := MeshInstance3D.new()
-				mi.mesh = main.item_mesh
-				mi.material_override = main.item_mats.get(it)
+				main.item_modell(mi, it, 0.6)
 				main.add_child(mi)
 				var von: Vector3 = n.global_transform * Vector3(0, 1.4, -2.6)
 				var bis: Vector3 = n.global_transform * Vector3(0, 0.75, -1.15)

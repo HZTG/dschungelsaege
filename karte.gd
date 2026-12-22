@@ -79,13 +79,17 @@ func _bilder_frisch() -> void:
 			bilder.append(b)
 	elif bild_sig == main.unlocked_zone and jetzt - bild_t < 90.0 and bilder[1].mitte.distance_to(ich) < NAH_R * 0.4:
 		return
+	var welt_alt: bool = bild_sig == main.unlocked_zone  # die ganze Welt ändert sich nur mit einer neuen Zone
 	bild_t = jetzt
 	bild_sig = main.unlocked_zone
 	bilder[1].mitte = ich
 	_grundrisse()
-	for b in bilder:
+	for b in [bilder[1], bilder[2], bilder[0]]:  # eins pro Bild, das nötigste zuerst: kein langer Hänger
+		if b.art == "welt" and welt_alt:
+			continue
 		b.leinwand.queue_redraw()
 		b.vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await get_tree().process_frame
 
 
 ## Echte Gebäude von oben: jedes stehende Teil (Hütte, Stand, Zaun, Kiste) als Grundriss in seiner eigenen Farbe
@@ -144,9 +148,30 @@ func _bild_malen(c: Control, b: Dictionary) -> void:
 	var camp := PackedVector2Array()
 	for q in 180:
 		camp.append(zu.call(m._at_q(TAU * q / 180.0, float(m.ZR[0]))))
-	c.draw_colored_polygon(camp, Color(0.68, 0.55, 0.36))
+	c.draw_colored_polygon(camp, Color(0.72, 0.74, 0.48))
 	camp.append(camp[0])
 	c.draw_polyline(camp, Color(TINTE, 0.5), maxf(2.0, 0.4 * k))
+	# Update 132: vier Viertel leicht gefärbt, Grundstücke, Straßen und der Platz am Lagerfeuer
+	for v in ["handwerk", "handel", "wohnen", "spass"]:
+		var vw := deg_to_rad(float(m.LP.VIERTEL[v][2]))
+		var teil := PackedVector2Array([zu.call(m.CENTER)])
+		for q in 13:
+			var vq: float = vw + (q / 12.0 - 0.5) * PI * 0.5
+			teil.append(zu.call(m.CENTER + Vector3(cos(vq), 0, sin(vq)) * float(m.ZR[0])))
+		c.draw_colored_polygon(teil, Color(m.LP.VIERTEL[v][1], 0.22))
+	for g in m.LP.PLAN:
+		var e: Array = m.LP.PLAN[g]
+		if e[6] == "mitte":
+			continue
+		var gp := PackedVector2Array()
+		for ec in [Vector3(-0.5, 0, -0.5), Vector3(0.5, 0, -0.5), Vector3(0.5, 0, 0.5), Vector3(-0.5, 0, 0.5)]:
+			gp.append(zu.call(m.LP.ort(g) + Basis(Vector3.UP, m.LP.dreh(g)) * (ec * Vector3(float(e[3]) + 1.0, 0, float(e[4]) + 1.0))))
+		c.draw_colored_polygon(gp, Color(0.78, 0.66, 0.44))
+	for breit in [[1.2, Color(0.45, 0.3, 0.15)], [0.0, Color(0.82, 0.68, 0.45)]]:
+		for l in m.LP.linien():
+			c.draw_line(zu.call(l[0]), zu.call(l[1]), breit[1], maxf(1.5, (float(l[2]) + float(breit[0])) * k))
+			c.draw_circle(zu.call(l[1]), maxf(0.8, (float(l[2]) + float(breit[0])) * 0.5 * k), breit[1])
+		c.draw_circle(zu.call(m.CENTER), (m.LP.PLATZ_R + float(breit[0]) * 0.5) * k, breit[1])
 	# Lava am Vulkan
 	for lp in m.lava_pools:
 		c.draw_circle(zu.call(lp[0]), float(lp[1]) * k, Color(0.95, 0.4, 0.1))
@@ -161,49 +186,104 @@ func _bild_malen(c: Control, b: Dictionary) -> void:
 			rr += 3.0 if art != "welt" else 8.0
 		c.draw_polyline(line, Color(0.45, 0.3, 0.15), maxf(3.0, 3.4 * k))
 		c.draw_polyline(line, Color(0.8, 0.66, 0.42), maxf(1.5, 2.2 * k))
-	# Bäume: jeder einzelne, nah als Krone mit Licht und Schatten
-	var lo: Vector2 = mitte - Vector2.ONE * float(b.rad)
-	var hi: Vector2 = mitte + Vector2.ONE * float(b.rad)
-	for i in m.t_pos.size():
-		if m.t_state[i] != 0:
-			continue
-		var tp: Vector2 = m.t_pos[i]
-		if tp.x < lo.x or tp.y < lo.y or tp.x > hi.x or tp.y > hi.y:
-			continue
-		var z: int = m.t_zone[i]
+	_baeume_malen(c, b, k, mitte, halb)
+	_gebaeude_malen(c, art, k, mitte, halb)
+
+
+## Update 146: ein Stapel je Bild. Vorher war jeder Baum ein eigenes Grafik-Objekt, bei 230.000 Bäumen
+## lief die Grafikkarte über ("Element limit reached") und das Spiel schloss sich.
+func _baeume_malen(c: Control, b: Dictionary, k: float, mitte: Vector2, halb: Vector2) -> void:
+	var m = main
+	var farben := PackedColorArray()   # je Zone: Krone, winziger Punkt
+	for z in 256:
 		var leaf: Color = m.ZONES[z].leaf if z >= 1 and z <= m.MAX_ZONE else Color(0.3, 0.5, 0.3)
 		var frei: bool = z <= m.unlocked_zone
-		var q: Vector2 = (tp - mitte) * k + halb
+		farben.append(leaf if frei else leaf.lerp(PAPIER, 0.5))
+		farben.append(leaf.darkened(0.45 if frei else 0.15).lerp(PAPIER, 0.0 if frei else 0.55))
+	var rad: float = float(b.rad)
+	var schritt := 2 if b.art == "welt" else 1  # auf der ganzen Welt sind es Pünktchen, jeder zweite reicht
+	var gross := PackedFloat32Array()
+	var klein := PackedFloat32Array()
+	for i in range(0, m.t_pos.size(), schritt):
+		if m.t_state[i] != 0:
+			continue
+		var d: Vector2 = m.t_pos[i] - mitte
+		if absf(d.x) > rad or absf(d.y) > rad:
+			continue
+		var q := d * k + halb
 		var r: float = m.tree_r(i) * 2.2 * k
+		var z: int = m.t_zone[i]
 		if r >= 2.5:
-			if not frei:
-				leaf = leaf.lerp(PAPIER, 0.5)
-			c.draw_circle(q + Vector2(r, r) * 0.3, r, Color(0.1, 0.08, 0.04, 0.3))
-			c.draw_circle(q, r, leaf.darkened(0.4))
-			c.draw_circle(q - Vector2(r, r) * 0.22, r * 0.6, leaf.darkened(0.1))
-			c.draw_circle(q - Vector2(r, r) * 0.38, r * 0.25, leaf.lightened(0.15))
+			var f := farben[z * 2]
+			var g := r * 2.6
+			gross.append_array([g, 0.0, 0.0, q.x, 0.0, g, 0.0, q.y, f.r, f.g, f.b, 1.0])
 		else:
-			var g := maxf(1.5, r)
-			c.draw_rect(Rect2(q - Vector2(g, g) * 0.5, Vector2(g, g)), leaf.darkened(0.45 if frei else 0.15).lerp(PAPIER, 0.0 if frei else 0.55))
-	# Gebäude von oben: Schatten, dann Dach in der echten Farbe mit Tinten-Rand
+			var f := farben[z * 2 + 1]
+			var g := maxf(1.5, r) * schritt
+			klein.append_array([g, 0.0, 0.0, q.x, 0.0, g, 0.0, q.y, f.r, f.g, f.b, 1.0])
+	b["mm"] = []  # festhalten, bis das Bild gemalt ist
+	for e in [[klein, null], [gross, _kronen_bild()]]:
+		var n: int = e[0].size() / 12
+		if n == 0:
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_2D
+		mm.use_colors = true
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE
+		mm.mesh = quad
+		mm.instance_count = n
+		mm.buffer = e[0]
+		b.mm.append(mm)
+		c.draw_multimesh(mm, e[1])
+
+
+var _krone: ImageTexture
+
+## Eine Baumkrone von oben mit Schatten und Licht (Grautöne, die Farbe kommt vom Baum)
+func _kronen_bild() -> ImageTexture:
+	if _krone:
+		return _krone
+	const N := 32
+	var im := Image.create(N, N, false, Image.FORMAT_RGBA8)
+	for x in N:
+		for y in N:
+			var p := (Vector2(x + 0.5, N - y - 0.5) / N - Vector2(0.5, 0.5)) * 2.6  # Einheit = Kronen-Radius, QuadMesh steht im Bild auf dem Kopf
+			var f := Color(0, 0, 0, 0)
+			if p.distance_to(Vector2(0.3, 0.3)) < 1.0: f = Color(0.05, 0.05, 0.05, 0.3)
+			if p.length() < 1.0: f = Color(0.6, 0.6, 0.6)
+			if p.distance_to(Vector2(-0.22, -0.22)) < 0.6: f = Color(0.88, 0.88, 0.88)
+			if p.distance_to(Vector2(-0.38, -0.38)) < 0.25: f = Color.WHITE
+			im.set_pixel(x, y, f)
+	_krone = ImageTexture.create_from_image(im)
+	return _krone
+
+
+## Gebäude von oben: Schatten, Tinten-Rand, Dach in der echten Farbe, alles in einem Netz
+func _gebaeude_malen(c: Control, art: String, k: float, mitte: Vector2, halb: Vector2) -> void:
+	var ecken := PackedVector2Array()
+	var farbe := PackedColorArray()
+	var idx := PackedInt32Array()
+	var blatt_r := Rect2(Vector2.ZERO, Vector2(BILD_N, BILD_N))
 	for f in fuss:
 		var pp := PackedVector2Array()
 		var drin := false
 		for w in f[0]:
 			var v: Vector2 = (w - mitte) * k + halb
 			pp.append(v)
-			drin = drin or Rect2(Vector2.ZERO, Vector2(BILD_N, BILD_N)).has_point(v)
+			drin = drin or blatt_r.has_point(v)
 		if not drin or absf((pp[1] - pp[0]).cross(pp[3] - pp[0])) < 3.0:
 			continue
-		var sch := PackedVector2Array()
-		var off := Vector2(1, 1) * clampf(float(f[2]) * 0.25 * k, 1.0, 10.0)
-		for v in pp:
-			sch.append(v + off)
-		c.draw_colored_polygon(sch, Color(0.1, 0.07, 0.03, 0.35))
-		c.draw_colored_polygon(pp, Color(f[1]).darkened(0.1))
-		if art != "welt":
-			pp.append(pp[0])
-			c.draw_polyline(pp, Color(TINTE, 0.7), 1.0)
+		var off := Vector2.ONE * clampf(float(f[2]) * 0.25 * k, 1.0, 10.0)
+		var mi := (pp[0] + pp[2]) * 0.5
+		for lage in ([0, 2] if art == "welt" else [0, 1, 2]):
+			var n := ecken.size()
+			for v in pp:
+				ecken.append(v + off if lage == 0 else (v + (v - mi).normalized() * 1.4 if lage == 1 else v))
+				farbe.append([Color(0.1, 0.07, 0.03, 0.35), Color(TINTE, 0.8), Color(f[1], 1.0).darkened(0.1)][lage])
+			idx.append_array([n, n + 1, n + 2, n, n + 2, n + 3])
+	if not idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(c.get_canvas_item(), idx, ecken, farbe)
 
 
 func _zu_mir() -> void:
@@ -241,6 +321,7 @@ func _eingabe(ev: InputEvent) -> void:
 
 
 func _text(t: String, p: Vector2, gr: int, c: Color, mitte := true) -> void:
+	t = tr(t)
 	var f: Font = main.font_bold
 	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x if mitte else 0.0
 	blatt.draw_string_outline(f, p - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, 4, Color(PAPIER, 0.85))
@@ -374,6 +455,14 @@ func _malen() -> void:
 			_zeichen("baum", q, SPEZIAL[ty])
 			if zoom >= 4.0:
 				_schild({"gold": "Goldbaum", "boss": "Boss-Baum", "waechter": "Wächter", "mega": "MEGA-BAUM"}[ty], q + Vector2(0, -13), 13, TINTE)
+	for k in m.funktionen.papier.marken():  # Karten vom Kartografen: rotes Kreuz
+		var q := _s(k[0])
+		for i in 2:
+			for f in [[TINTE, 8.0], [Color(0.85, 0.15, 0.1), 4.5]]:
+				var v := Vector2(9, 9 if i == 0 else -9)
+				blatt.draw_line(q - v, q + v, f[0], f[1])
+		if zoom >= 1.5:
+			_schild(k[1], q + Vector2(0, -16), 14, Color(0.6, 0.1, 0.05))
 	_zeichen("baum", _s(m.mega_pos()), Color(1, 0.35, 0.25), 1.6)
 	# Camp: Stationen mit Namen, sobald sie Platz haben (Namen weichen einander aus)
 	if zoom >= 10.0:
@@ -382,11 +471,20 @@ func _malen() -> void:
 			blatt.draw_circle(q, 4.0, TINTE)
 			blatt.draw_circle(q, 2.8, Color(1, 0.9, 0.55))
 			_schild(str(m.BUILDINGS.get(k, {"name": k}).name), q + Vector2(0, -7), 13 if zoom < 16.0 else 15, TINTE)
+		for g in m.LP.PLAN:  # Update 132: auch die Gebäude, die keine Station sind
+			var e: Array = m.LP.PLAN[g]
+			if not m.station_pos.has(g) and e[6] != "mitte" and m.funktionen.noch_zu(g) == 0 and (float(e[3]) * float(e[4]) > 20.0 or zoom >= 16.0):
+				_schild(str(e[5]), _s(m.LP.ort(g)), 12, TINTE)
 		_zeichen("feuer", _s(m.FIRE_POS), Color(1, 0.55, 0.1))
 		_schild("Lagerfeuer", _s(m.FIRE_POS) + Vector2(0, 22), 13, TINTE)
 	else:
 		_zeichen("feuer", _s(m.CENTER), Color(1, 0.6, 0.15), 1.3)
 		_schild("Camp", _s(m.CENTER) + Vector2(0, -16), 16, TINTE)
+		if zoom >= 5.0:
+			for v in m.LP.VIERTEL:
+				if v != "mitte":
+					var vw := deg_to_rad(float(m.LP.VIERTEL[v][2]))
+					_schild(str(m.LP.VIERTEL[v][0]), _s(m.CENTER + Vector3(cos(vw), 0, sin(vw)) * 50.0), 14, TINTE)
 	_kompass(Vector2(sz.x - 70, 110))
 	_massstab(Vector2(40, sz.y - 70), sc)
 	# Spieler

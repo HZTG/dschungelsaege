@@ -1,31 +1,30 @@
 extends Node
-## Update 120 Helfer-Berufe (C-Liste): jeder Helfer kann einen Beruf lernen. Man trägt ihn ([E] am Helfer) zur
-## Berufs-Tafel neben dem Helfer-Markt, schaut eine Plakette an und drückt [E]. Man sieht den Beruf an Hut und
-## Werkzeug auf dem Rücken, und jeder Beruf hat seinen eigenen Arbeitsort:
-##   Fäller -> nur im Wald, Träger -> Stämme sammeln + Edelholz vom Regal zum Holzhof, Säger -> Werkplatz (helfer2.gd),
-##   Pflanzer -> Baumschule (Samen -> Edel-Setzling -> Edelholz), Köhler-Gehilfe -> Kohlenmeiler (Holzkohle ins Regal),
-##   Späher -> Ausguck am Expeditions-Tor (Erkundungen schneller und ergiebiger).
-## Helfer bleiben Nebenbonus: das Helfer-Geld (main.helper_income) ändert sich durch Berufe nicht.
-## Erkundung (Expeditions-Tor, Logbuch): erkundung.gd, hängt hier dran (berufe.erk).
+## Update 120 Helfer-Berufe (C-Liste). Helfer-Plan (Shabti-Prinzip): WO man einen Helfer absetzt, DAS ist sein Beruf.
+## Die Berufs-Tafel ist weg. Jeder Arbeitsort hat sichtbare Sitze (helfersitze.gd), man sieht den Beruf an Hut und
+## Werkzeug auf dem Rücken:
+##   Fäller -> im Wald abgesetzt, Träger -> am Rohstoff-Regal (Stämme sammeln + Edelholz zum Holzhof), Säger -> Sägebock
+##   (helfer2.gd), Pflanzer -> Baumschule (Samen -> Edel-Setzling -> Edelholz, normaler Setzling -> ein gefällter Baum
+##   wächst sofort nach), Köhler-Gehilfe -> Kohlenmeiler (Holzkohle ins Regal), Späher -> Ausguck (Erkundungen schneller).
+## Geld bringen nur echte Stämme (Fäller, Träger). Erkundung (Expeditions-Tor, Logbuch): erkundung.gd (berufe.erk).
 ## Daten: prog.hw[i].beruf, prog.bschule [6 x {t, e}], prog.meiler {p}, prog.bf_platz {ort: [x, z, ry]}.
 ## Zustände (workers[k].state): 20-24 Träger, 30-32 Pflanzer, 35-37 Köhler, 38-39 Späher, 40-45 Erkundung.
 
 var main: Node
 var erk: Node
 var headless := DisplayServer.get_name() == "headless"
+const Rauch := preload("res://rauch.gd")
 const GLB := "res://models/berufe.glb"
 const ORDNUNG := ["faeller", "traeger", "saeger", "pflanzer", "koehler", "spaeher", ""]
 const INFO := {
-	"faeller": {"name": "Fäller", "ort": "im Wald", "text": "Fällt nur noch im Wald (oder am Arbeitsposten), nie am Werkplatz."},
-	"traeger": {"name": "Träger", "ort": "Regal und Holzhof", "text": "Sammelt Stämme vom Boden und trägt Edelholz aus dem Rohstoff-Regal zum Holzhof: das gibt Geld."},
-	"saeger": {"name": "Säger", "ort": "Werkplatz", "text": "Sägt immer am Werkplatz neben dem Helfer-Markt Bretter."},
-	"pflanzer": {"name": "Pflanzer", "ort": "Baumschule", "text": "Pflegt die Baumschule. Mit Samen aus dem Regal wachsen Edel-Setzlinge, daraus wird Edelholz."},
-	"koehler": {"name": "Köhler-Gehilfe", "ort": "Kohlenmeiler", "text": "Hält den Kohlenmeiler in Gang. Die Holzkohle landet im Rohstoff-Regal."},
-	"spaeher": {"name": "Späher", "ort": "Ausguck am Expeditions-Tor", "text": "Sitzt auf dem Ausguck: Erkundungen dauern kürzer und bringen mehr mit. Auf Erkundung findet er Karten-Schnipsel."},
-	"": {"name": "Ohne Beruf", "ort": "überall", "text": "Macht wieder alles ein bisschen: fällen, sägen, sammeln."},
+	"faeller": {"name": "Fäller", "ort": "im Wald", "text": "Fällt Bäume rund um seine Fahne und bringt die Stämme weg. Das gibt Geld."},
+	"traeger": {"name": "Träger", "ort": "am Rohstoff-Regal", "text": "Sammelt liegende Stämme und bringt Edelholz zum Holzhof."},
+	"saeger": {"name": "Säger", "ort": "am Sägebock", "text": "Sägt Bretter und stapelt sie."},
+	"pflanzer": {"name": "Pflanzer", "ort": "an der Baumschule", "text": "Pflanzt und gießt. Aus Samen wird Edelholz, sonst wächst ein gefällter Baum nach."},
+	"koehler": {"name": "Köhler", "ort": "am Kohlenmeiler", "text": "Hält den Meiler in Gang. Die Holzkohle kommt ins Rohstoff-Regal."},
+	"spaeher": {"name": "Späher", "ort": "auf dem Ausguck", "text": "Schaut in den Dschungel: Erkundungen gehen schneller."},
+	"": {"name": "Ohne Arbeit", "ort": "am Feuer", "text": "Wartet am Feuer, bis du ihn an einen Arbeitsort trägst."},
 }
 const JOBS := ["traeger", "pflanzer", "koehler", "spaeher"]  # Berufe mit eigener Zustandsmaschine
-const TAFEL_PLATZ := AABB(Vector3(-2.7, 0.1, -1.4), Vector3(5.4, 3.3, 2.0))
 const BS_PLATZ := AABB(Vector3(-2.6, 0.05, -1.7), Vector3(5.2, 1.6, 3.4))
 const MEILER_PLATZ := AABB(Vector3(-2.0, 0.05, -2.3), Vector3(5.6, 2.0, 4.0))
 const SLOTS := [Vector3(-1.1, 0.38, -0.36), Vector3(0, 0.38, -0.36), Vector3(1.1, 0.38, -0.36), Vector3(-1.1, 0.38, 0.36), Vector3(0, 0.38, 0.36), Vector3(1.1, 0.38, 0.36)]
@@ -38,12 +37,10 @@ const HOLZSTOSS := Vector3(2.2, 0, -1.2)
 const AUSGUCK_H := 3.0
 const REICH := 5.5
 
-var tafel: Node3D
 var bschule: Node3D
 var meiler: Node3D
 var setzlinge: Array = []
-var rauch: Array = []        # [mesh, mat, alter]
-var rauch_t := 0.0
+var rauch: CPUParticles3D
 var platz_t := 0.0
 var platziert := 0
 var acc := 0.0
@@ -61,26 +58,6 @@ func name_von(b: String) -> String:
 # ================================================================ Bauen + Platz (nichts darf ineinander stecken)
 
 func bauen() -> void:
-	tafel = _gruppe("BerufsTafel", [["Tafel", Vector3.ZERO]])
-	var kopf := _schild(tafel, "BERUFE", Vector3(0, 2.48, -0.14), 40)
-	kopf.modulate = Color(0.3, 0.16, 0.06)
-	for i in ORDNUNG.size():
-		var b: String = ORDNUNG[i]
-		var x := -2.04 + i * 0.68
-		_schild(tafel, name_von(b).replace("-", "-\n") if b == "koehler" else name_von(b), Vector3(x, 1.0, -0.15), 15)
-		if b != "":
-			var h := MeshInstance3D.new()
-			h.mesh = main.glb_mesh(GLB, "Hut_" + b)
-			h.position = Vector3(x, 1.86, -0.17)
-			h.scale = Vector3.ONE * 0.55
-			tafel.add_child(h)
-			var r := MeshInstance3D.new()
-			r.mesh = main.glb_mesh(GLB, "Ruecken_" + b)
-			r.position = Vector3(x, 1.42, -0.12)
-			r.rotation.y = PI  # Werkzeug zeigt nach vorn aus der Plakette
-			r.scale = Vector3.ONE * 0.36
-			tafel.add_child(r)
-	_koerper(tafel, [[Vector3(-2.45, 1.5, 0), Vector3(0.25, 3.0, 0.25)], [Vector3(2.45, 1.5, 0), Vector3(0.25, 3.0, 0.25)], [Vector3(0, 1.75, 0), Vector3(4.8, 1.9, 0.14)]])
 	bschule = _gruppe("Baumschule", [["Baumschule", Vector3.ZERO]])
 	_koerper(bschule, [[Vector3(0, 0.22, 0), Vector3(3.5, 0.44, 1.6)], [Vector3(2.2, 0.4, -0.3), Vector3(0.66, 0.8, 0.66)]])
 	setzlinge.clear()
@@ -93,17 +70,9 @@ func bauen() -> void:
 	meiler = _gruppe("Kohlenmeiler", [["Meiler", Vector3.ZERO], ["KohleKorb", KORB], ["Holzstoss", HOLZSTOSS]])
 	_koerper(meiler, [[Vector3(0, 0.7, 0), Vector3(2.4, 1.4, 2.4)], [KORB + Vector3(0, 0.25, 0), Vector3(0.8, 0.5, 0.8)], [HOLZSTOSS + Vector3(0, 0.3, 0), Vector3(1.2, 0.6, 1.3)]])
 	if not headless:
-		for i in 6:
-			var mi := MeshInstance3D.new()
-			mi.mesh = main.glb_mesh(GLB, "Rauch")
-			var m := StandardMaterial3D.new()
-			m.albedo_color = Color(0.78, 0.76, 0.74, 0.0)
-			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			mi.material_override = m
-			mi.visible = false
-			meiler.add_child(mi)
-			rauch.append([mi, m, 99.0])
+		rauch = Rauch.neu(Color(0.78, 0.76, 0.74, 0.6), 12, 3.5, 1.1, 0.8, 0.25)
+		rauch.position.y = 1.5
+		meiler.add_child(rauch)
 	erk = preload("res://erkundung.gd").new()
 	erk.name = "Erkundung"
 	erk.main = main
@@ -157,13 +126,12 @@ func _platz_alle() -> void:
 	var mitte: Vector3 = hu.global_position if hu else main.SPAWN
 	erk.platz()  # zuerst das Tor am Camp-Rand, dann die Orte um den Helfer-Markt
 	belegt.append(erk.node.global_transform * erk.PLATZ)
-	_platz(tafel, TAFEL_PLATZ, mitte, [7.0, 9.0, 11.5, 14.0, 17.0])
 	_platz(bschule, BS_PLATZ, mitte, [10.0, 13.0, 16.0, 20.0, 24.0])
 	main.lager_suche(meiler, MEILER_PLATZ, main.CENTER, [22.0, 25.0, 28.0, 31.0, 35.0, 39.0], belegt)  # Update 113: ins Holz-Viertel
 	belegt.append(meiler.global_transform * MEILER_PLATZ)
 	if multiplayer.is_server():  # Clients nehmen die Plätze vom Host
 		var d := {}
-		for n in [tafel, bschule, meiler, erk.node]:
+		for n in [bschule, meiler, erk.node]:
 			d[str(n.name)] = [n.global_position.x, n.global_position.z, n.rotation.y]
 		main.prog.bf_platz = d
 
@@ -185,6 +153,9 @@ func wertung(n: Node3D, platz: AABB, alle: Array, baeume := true) -> float:
 
 
 func _platz(n: Node3D, platz: AABB, mitte: Vector3, radien: Array) -> void:
+	if main.lager_platz(n, platz):  # Update 132: fester Platz im Lagerplan
+		belegt.append(n.global_transform * platz)
+		return
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
 	var wahl := [n.global_position, n.rotation.y]
@@ -221,7 +192,7 @@ func pruef() -> Array:
 			if v.node == z or v.node.is_ancestor_of(z):
 				return true
 		return false
-	for p in [[tafel, TAFEL_PLATZ], [bschule, BS_PLATZ], [meiler, MEILER_PLATZ], [erk.node, erk.PLATZ]]:
+	for p in [[bschule, BS_PLATZ], [meiler, MEILER_PLATZ], [erk.node, erk.PLATZ]]:
 		for z in main.stationen._treffer(p[0], alle, p[1]):
 			if not helfer.call(z):
 				out.append([p[0].name, z])
@@ -230,47 +201,36 @@ func pruef() -> Array:
 			var tp: Vector3 = main.tree_pos(i)
 			if welt.grow(main.tree_r(i)).has_point(Vector3(tp.x, welt.position.y + 0.5, tp.z)):
 				out.append([p[0].name, "baum %d" % i])
-	var nodes := [tafel, bschule, meiler, erk.node]
+	var nodes := [bschule, meiler, erk.node]
 	for i in nodes.size():
 		for j in range(i + 1, nodes.size()):
 			var ni: Node3D = nodes[i]
 			var nj: Node3D = nodes[j]
-			if (ni.global_transform * [TAFEL_PLATZ, BS_PLATZ, MEILER_PLATZ, erk.PLATZ][i]).intersects(nj.global_transform * [TAFEL_PLATZ, BS_PLATZ, MEILER_PLATZ, erk.PLATZ][j]):
+			if (ni.global_transform * [BS_PLATZ, MEILER_PLATZ, erk.PLATZ][i]).intersects(nj.global_transform * [BS_PLATZ, MEILER_PLATZ, erk.PLATZ][j]):
 				out.append([ni.name, nj.name])
 	return out
 
 
-# ================================================================ Beruf lernen (Tafel, Host)
+# ================================================================ Beruf durch Absetzen (Host, aus helfermarkt._absetzen)
 
-@rpc("any_peer", "call_local", "reliable")
-func req_beruf(k: int, b: String) -> void:
-	if not multiplayer.is_server() or not INFO.has(b):
-		return
-	var s: int = main._sender()
+## Helfer k bekommt den Beruf b (Sitz am Arbeitsort). "" = keine Arbeit. Fäller bekommen ihren Posten in helfermarkt.
+func setzen(k: int, b: String) -> void:
 	var hw: Array = main.prog.get("hw", [])
-	if k < 0 or k >= hw.size() or int(main.hmarkt.traeger.get(k, -1)) != s:
+	if k < 0 or k >= hw.size() or not INFO.has(b):
 		return
 	var h: Dictionary = hw[k]
 	if b == "":
 		h.erase("beruf")
 	else:
 		h.beruf = b
-	if b != "faeller" and b != "":
+	if b != "faeller":
 		h.erase("post")  # eigener Arbeitsort statt Posten im Wald
-	if str(h.task) == "sammeln":
-		h.task = "faellen"
-	main.hmarkt.traeger_sync.rpc(k, 0)
+	h.task = "faellen"
 	if k < main.workers.size():
-		var w: Dictionary = main.workers[k]
-		w.pos = main._flat(tafel.global_transform * Vector3(0, 0, -1.8))
-		w.state = 0
-		w.t = 0.0
+		main.workers[k].state = 0
+		main.workers[k].t = 0.0
 	main.sync_prog.rpc(main.prog)
 	beruf_fx.rpc(k)
-	if b == "":
-		main._send_team(0, "%s hat keinen Beruf mehr und macht wieder ein bisschen von allem." % h.n)
-	else:
-		main._send_team(0, "%s ist jetzt %s! Arbeitsort: %s." % [h.n, name_von(b), INFO[b].ort])
 
 
 @rpc("authority", "call_local", "reliable")
@@ -290,9 +250,7 @@ func tick(k: int, w: Dictionary, hw: Dictionary, delta: float) -> bool:
 		return true
 	var b := beruf(hw)
 	var st := int(w.state)
-	if b == "saeger" or b == "faeller":
-		if st == 0 and main.helfer2:  # helfer2 zählt w.zyk hoch: Säger immer, Fäller nie am Werkplatz (außer Nachtschicht)
-			w.zyk = main.helfer2.JEDE_N - 1 if b == "saeger" else 0
+	if b == "saeger" or b == "faeller":  # Sägebock (helfer2.gd) und Wald-Posten (main) machen das selbst
 		return false
 	if not JOBS.has(b):
 		if st >= 20 and st <= 39:
@@ -460,8 +418,8 @@ func pflanz_arbeit(s: int, wer: String) -> String:
 			main.prog.regal = r
 			main._send_team(0, "%s hat einen Edel-Setzling geerntet: 1 Edelholz liegt im Rohstoff-Regal." % wer)
 			was = "edel"
-		else:
-			was = "verpflanzt"  # ab in den Wald
+		else:  # ab in den Wald: der nächste gefällte Baum wächst sofort nach
+			was = "verpflanzt" if main.baum_nachpflanzen(bschule.global_position) else "kein-platz"
 		b[s] = {}
 	elif not e.has("t"):
 		var edel: bool = int(main.prog.get("regal", {}).get("samen", 0)) > 0
@@ -659,13 +617,14 @@ func _ausruesten(v: Dictionary, n: Node3D, b: String) -> void:
 # ================================================================ Takt: Beet, Rauch, Karten, Plätze
 
 func _process(delta: float) -> void:
-	if main == null or not main.in_game or tafel == null:
+	if main == null or not main.in_game or bschule == null:
 		return
 	platz_t += delta
 	if (platziert == 0 and platz_t > 0.5) or (platziert == 1 and platz_t > 9.0):  # nach allen anderen Orten
 		platziert += 1
 		_platz_alle()
-	_rauch(delta)
+	if rauch:
+		rauch.emitting = int(main.prog.get("meiler", {}).get("p", 0)) > 0 and _nah(meiler, 80.0)
 	acc -= delta
 	if acc <= 0.0:
 		acc = 0.5
@@ -673,7 +632,7 @@ func _process(delta: float) -> void:
 		if not multiplayer.is_server():
 			var pl = main.prog.get("bf_platz")
 			if typeof(pl) == TYPE_DICTIONARY:
-				for n in [tafel, bschule, meiler, erk.node]:
+				for n in [bschule, meiler, erk.node]:
 					var p = pl.get(str(n.name))
 					if typeof(p) == TYPE_ARRAY and p.size() == 3:
 						n.global_position = Vector3(float(p[0]), 0.0, float(p[1]))
@@ -697,84 +656,20 @@ func _beet_zeigen() -> void:
 		mi.scale = Vector3.ONE * lerpf(0.25, 1.15, f)
 
 
-func _rauch(delta: float) -> void:
-	if rauch.is_empty() or meiler == null:
-		return
-	var an := int(main.prog.get("meiler", {}).get("p", 0)) > 0 and _nah(meiler, 80.0)
-	rauch_t -= delta
-	if an and rauch_t <= 0.0:
-		rauch_t = 0.7
-		for r in rauch:
-			if float(r[2]) >= 3.5:
-				r[2] = 0.0
-				(r[0] as Node3D).visible = true
-				break
-	for r in rauch:
-		if float(r[2]) >= 3.5:
-			continue
-		r[2] = float(r[2]) + delta
-		var a: float = float(r[2]) / 3.5
-		var mi: MeshInstance3D = r[0]
-		mi.position = Vector3(sin(a * 4.0) * 0.3, 1.5 + a * 3.0, a * 0.6)
-		mi.scale = Vector3.ONE * (0.6 + a * 1.6)
-		(r[1] as StandardMaterial3D).albedo_color.a = 0.55 * (1.0 - a)
-		if a >= 1.0:
-			mi.visible = false
-
-
 func _schaut(pos: Vector3, reich: float, dot: float) -> bool:
 	return main.helfer2 != null and main.helfer2._schaut(pos, reich, dot)
 
 
-## Welche Plakette schaue ich an? (-1 = keine)
-func plakette() -> int:
-	var lp = main.local_player
-	if lp == null or lp.cam == null or tafel == null or main.build_mode:
-		return -1
-	if main._flat(lp.global_position).distance_to(main._flat(tafel.global_position)) > REICH:
-		return -1
-	var best := -1
-	var bd := 0.985
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	for i in ORDNUNG.size():
-		var p: Vector3 = tafel.global_transform * Vector3(-2.04 + i * 0.68, 1.55, -0.1)
-		var d := fw.dot((p - co).normalized())
-		if d > bd:
-			bd = d
-			best = i
-	return best
-
-
 func target(pos: Vector3) -> Array:
-	var i := plakette() if main.hmarkt.trage_ich() else -1  # ohne getragenen Helfer nur die Karte (Helfer davor bleiben greifbar)
-	if i >= 0:
-		return ["beruf", "tafel", i]
 	return erk.target(pos)
 
 
 func prompt(t: Array) -> String:
-	if t[1] != "tafel":
-		return erk.prompt(t)
-	var k: int = main.hmarkt._mein_helfer()
-	var hw: Array = main.prog.get("hw", [])
-	if k < 0 or k >= hw.size():
-		return ""
-	var b: String = ORDNUNG[int(t[2])]
-	if beruf(hw[k]) == b:
-		return "%s ist schon %s" % [hw[k].n, name_von(b)]
-	return "[E] %s lernt: %s" % [hw[k].n, name_von(b)] if b != "" else "[E] %s: Beruf ablegen" % hw[k].n
+	return erk.prompt(t)
 
 
 func use(t: Array) -> void:
-	if t[1] != "tafel":
-		erk.use(t)
-		return
-	var k: int = main.hmarkt._mein_helfer()
-	if k < 0:
-		main.play_sfx("klack", null, -10.0, 0.7)
-		return
-	req_beruf.rpc_id(1, k, ORDNUNG[int(t[2])])
+	erk.use(t)
 
 
 func _wer(b: String) -> String:
@@ -787,14 +682,6 @@ func _wer(b: String) -> String:
 
 func _karte() -> void:
 	var st = main.stationen
-	var i := plakette()
-	if i >= 0:
-		var b: String = ORDNUNG[i]
-		var s := "[b]%s[/b]  (Arbeitsort: %s)\n%s\nHat diesen Beruf: [b]%s[/b]" % [name_von(b), INFO[b].ort, INFO[b].text, _wer(b)]
-		if main.hmarkt._mein_helfer() < 0:
-			s += "\n[color=#6b4a1e]Trag einen Helfer her ([E] am Helfer) und drück hier [E].[/color]"
-		st.fremd = [tafel.global_transform * Vector3(-2.04 + i * 0.68, 2.2, -0.4), main.icon_tex("st_huette"), s]
-		return
 	var jetzt := Time.get_unix_time_from_system()
 	if _schaut(bschule.global_position + Vector3(0, 0.5, 0), 6.0, 0.9):
 		var nw := 0
@@ -817,30 +704,25 @@ func _karte() -> void:
 
 func selbsttest() -> Array:
 	var f := []
-	if tafel == null or bschule == null or meiler == null or erk.node == null:
+	if bschule == null or meiler == null or erk.node == null:
 		return ["orte"]
-	for nm in ["Tafel", "Hut_faeller", "Ruecken_spaeher", "Baumschule", "EdelSetzling", "Meiler", "Ausguck", "Tor", "Steg", "Logbuch", "Buendel", "Rucksack", "FundEcke"]:
+	for nm in ["Hut_faeller", "Ruecken_spaeher", "Baumschule", "EdelSetzling", "Meiler", "Ausguck", "Tor", "Steg", "Logbuch", "Buendel", "Rucksack", "FundEcke"]:
 		if not main._glb_cache.get(GLB, {}).has(nm):
 			f.append("modell %s" % nm)
 	var hw_alt: Array = main.prog.hw.duplicate(true)
 	var regal_alt: Dictionary = main.prog.get("regal", {}).duplicate(true)
 	var geld_alt: float = main.money
 	main._hw_ensure(3)
-	# Beruf an der Tafel: nur der getragene Helfer, Posten fällt weg
+	# Beruf durch Absetzen: der Posten im Wald fällt weg
 	main.prog.hw[0].post = [1.0, 2.0]
-	main.hmarkt.traeger[0] = 1
-	req_beruf(0, "pflanzer")
-	if beruf(main.prog.hw[0]) != "pflanzer" or main.prog.hw[0].has("post") or main.hmarkt.traeger.has(0):
-		f.append("lernen %s" % beruf(main.prog.hw[0]))
-	req_beruf(1, "koehler")  # nicht getragen: darf nicht
-	if beruf(main.prog.hw[1]) != "":
-		f.append("lernen-ohne-tragen")
-	# Helfer-Geld bleibt gleich (Berufe sind Nebenbonus)
-	var inc0: float = main.helper_income()
+	setzen(0, "pflanzer")
+	if beruf(main.prog.hw[0]) != "pflanzer" or main.prog.hw[0].has("post") or main.hw_job(main.prog.hw[0]) != "pflanzer":
+		f.append("setzen %s" % beruf(main.prog.hw[0]))
+	setzen(1, "")
+	if main.hw_job(main.prog.hw[1]) != "":
+		f.append("ohne-arbeit %s" % main.hw_job(main.prog.hw[1]))
 	main.prog.hw[1].beruf = "koehler"
 	main.prog.hw[2].beruf = "spaeher"
-	if absf(main.helper_income() - inc0) > 0.0001:
-		f.append("geld %s %s" % [main.fmt(inc0), main.fmt(main.helper_income())])
 	# Baumschule: ohne Samen normaler Setzling, mit Samen Edel-Setzling -> Edelholz
 	main.prog.regal = {"samen": 1}
 	main.prog.bschule = []
@@ -893,7 +775,7 @@ func selbsttest() -> Array:
 			break
 	if int(ws.state) != 39:
 		f.append("spaeher %d" % int(ws.state))
-	# Nachts ruhen Berufe wie alle (außer Nachtschicht)
+	# Nachts ruhen alle Helfer am Feuer
 	main.day_time = 0.9
 	tick(0, ws, hs, 0.1)
 	if int(ws.state) != 5:
@@ -920,17 +802,16 @@ func posen(shot_posen: Array) -> void:
 		main.workers[k].pos = pos
 		main.workers[k].yaw = yaw
 		main.workers[k].t = 0.0
-	shot_posen.append(["berufstafel", func():
+	shot_posen.append(["helfer_sitze", func():
 		main.day_time = 0.5
 		main.prog.crew_v = 1  # Crew aus prog.hw (sonst gibt es im frischen Spielstand keine Helfer)
 		main._hw_ensure(6)
 		for k in 6:
 			main.prog.hw[k].k = k
 		await main.get_tree().create_timer(1.0).timeout
-		for k in 6:
-			setze.call(k, ORDNUNG[k], 24, main._flat(tafel.global_transform * Vector3(-2.0 + k * 0.8, 0, -2.2)), tafel.rotation.y + PI)
-		await main.get_tree().create_timer(0.8).timeout
-		main._pose(tafel.global_transform * Vector3(0, 0.5, -6.5), tafel.global_transform * Vector3(0, 1.4, 0), -0.08)])
+		setze.call(0, "saeger", 0, main._flat(main.helfer2.node.global_position))
+		await main.get_tree().create_timer(2.0).timeout
+		main._pose(main.helfer2.node.global_transform * Vector3(1.2, 0.5, -6.0), main.helfer2.node.global_transform * Vector3(1.2, 0.6, 0), -0.1)])
 	shot_posen.append(["baumschule", func():
 		var b := []
 		var jetzt := Time.get_unix_time_from_system()
@@ -954,5 +835,5 @@ func check() -> void:
 	await main.get_tree().create_timer(12.0).timeout
 	for z in pruef():
 		print("U120CHECK ", z[0], " <- ", z[1].get_path() if z[1] is Node else str(z[1]), " ", z[1].global_position if z[1] is Node3D else "", " ", z[1].get_child(0).shape if z[1] is StaticBody3D and z[1].get_child_count() > 0 else "", " ", (z[1].get_child(0).shape as BoxShape3D).size if z[1] is StaticBody3D and z[1].get_child_count() > 0 and z[1].get_child(0).shape is BoxShape3D else "")
-	print("U120CHECK tafel ", tafel.global_position, " schule ", bschule.global_position, " meiler ", meiler.global_position, " tor ", erk.node.global_position, " markt ", main.station_nodes.huette.global_position)
+	print("U120CHECK schule ", bschule.global_position, " meiler ", meiler.global_position, " tor ", erk.node.global_position, " markt ", main.station_nodes.huette.global_position)
 	print("U120CHECK done")

@@ -157,7 +157,7 @@ func bauen() -> void:
 		var bp: Vector3 = BEETE[i]
 		fk.kiste(node, Vector3(1.7, 0.3, 1.3), bp + Vector3(0, 0.15, 0), holz)
 		var e = fk.kiste(node, Vector3(1.5, 0.02, 1.1), bp + Vector3(0, 0.31, 0), erde)
-		var l = fk.schild(node, str(main.ITEMS[ARTEN[i]].name).to_upper(), bp + Vector3(0, 0.15, -0.66), 13, Color(0.95, 0.88, 0.7))
+		var l = fk.schild(node, str(main.ITEMS[ARTEN[i]].name).to_upper(), bp + Vector3(0, 0.15, -0.66), 24, Color(0.95, 0.88, 0.7))
 		l.modulate = Color(0.95, 0.88, 0.7)
 		var pn := Node3D.new()
 		pn.position = bp + Vector3(0, 0.32, 0)
@@ -179,11 +179,7 @@ func bauen() -> void:
 
 func _baumhaus(holz: Color, hell: Color) -> void:
 	var rinde := Color(0.42, 0.28, 0.16)
-	var laub := Color(0.25, 0.55, 0.22)
-	fk.rolle(node, 0.8, 10.0, STAMM + Vector3(0, 5.0, 0), rinde, 8)
-	fk.kiste(node, Vector3(4.2, 2.0, 4.2), STAMM + Vector3(0, 11.0, -0.4), laub, Vector3(0, 0.3, 0))
-	fk.kiste(node, Vector3(3.0, 1.6, 3.0), STAMM + Vector3(-0.5, 12.6, 0.2), laub.darkened(0.1), Vector3(0, 0.9, 0))
-	fk.kiste(node, Vector3(2.6, 1.4, 2.6), STAMM + Vector3(1.2, 10.3, -1.6), laub.lightened(0.08), Vector3(0, 0.55, 0))
+	fk.teil(node, "wunder", "BaumhausBaum", STAMM).material_override = main.zonen.blick_stoff  # art/wunder.py
 	fk.kiste(node, Vector3(6.0, 0.25, 5.0), Vector3(3.5, 6.5, 0), holz)  # Plattform
 	for sp in [Vector3(0.8, 0, -2.2), Vector3(6.2, 0, -2.2), Vector3(0.8, 0, 2.2), Vector3(6.2, 0, 2.2)]:  # Stelzen
 		fk.rolle(node, 0.15, 6.375, sp + Vector3(0, 3.1875, 0), rinde, 6)
@@ -308,10 +304,8 @@ func _ziel() -> Array:
 		return []
 	if fk.schaut(node.global_transform * (LEITER + Vector3(0, 1.5, 0)), 2.8, 0.75):
 		return ["hoch"]
-	for i in BEETE.size():
-		if fk.schaut(node.global_transform * (BEETE[i] + Vector3(0, 0.4, 0)), 2.6, 0.93):
-			return ["beet", i]
-	return []
+	var b: int = main.interact.bester(BEETE.map(func(p): return [node.global_transform * (p + Vector3(0, 0.4, 0)), 2.6, 0.93]))
+	return ["beet", b] if b >= 0 else []
 
 
 func target(_pos: Vector3) -> Array:

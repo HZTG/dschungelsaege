@@ -313,7 +313,7 @@ func bauen() -> void:
 	tafel = _schild("", TAFEL + Vector3(0, 1.72, -0.11), 19, Color(0.25, 0.14, 0.05))
 	tafel.width = 560
 	tafel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_schild("AUSSICHTSTURM", TAFEL + Vector3(0, 2.62, -0.18), 30, Color(0.3, 0.16, 0.06)).outline_size = 0
+	_schild("AUSSICHTSTURM", TAFEL + Vector3(0, 2.62, -0.18), 40, Color(0.3, 0.16, 0.06)).outline_size = 0
 	for k in 3:
 		var a := Node3D.new()
 		node.add_child(a)
@@ -322,7 +322,7 @@ func bauen() -> void:
 		a.add_child(km)
 		var arm := MeshInstance3D.new()
 		arm.mesh = main.glb_mesh(GLB, "ArbeiterArm")
-		arm.position = Vector3(0.33, 1.38, 0)
+		arm.position = main.glb_pos(GLB, "ArbeiterArm")  # Figuren-Baukasten: Schulter aus dem Modell
 		a.add_child(arm)
 		arbeiter.append({"n": a, "k": km, "arm": arm, "t": k * 0.37})
 	if not headless:
@@ -463,6 +463,8 @@ func roden() -> void:
 ## Sucht auf Ringen um die Camp-Mitte den Platz, an dem nichts steckt (Vorbild holzhof._platz / stationen._treffer).
 ## ideal: Wunsch-Abstand zur Mitte. frei: [[Node3D, AABB], ...] die nicht überlappt werden dürfen
 func suche(n: Node3D, platz: AABB, ringe: Array, ideal: float, frei: Array) -> void:
+	if main.lager_platz(n, platz, true):  # Update 132: fester Platz im Lagerplan
+		return
 	var c := Vector3(main.CENTER.x, 0, main.CENTER.z)
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
@@ -475,7 +477,7 @@ func suche(n: Node3D, platz: AABB, ringe: Array, ideal: float, frei: Array) -> v
 			n.position = p
 			var zu: Vector3 = c - p
 			n.rotation.y = atan2(-zu.x, -zu.z)
-			var s: float = main.stationen._treffer(n, alle, platz).size() * 1000.0 + baeume(n, platz).size() * 15.0 + absf(float(abst) - ideal) * 3.0 + main.lager_strafe(n)
+			var s: float = main.lplan.strafe(n, platz) + main.stationen._treffer(n, alle, platz).size() * 1000.0 + baeume(n, platz).size() * 15.0 + absf(float(abst) - ideal) * 3.0 + main.lager_strafe(n)
 			for f in frei:
 				if f[0] != n and (f[0] as Node3D).is_inside_tree() and ((f[0] as Node3D).global_transform * (f[1] as AABB)).intersects(n.global_transform * platz):
 					s += 1000.0
@@ -696,7 +698,7 @@ func _schaut(wo: Vector3, reich: float, genau := 0.85) -> bool:
 	var ziel: Vector3 = node.global_transform * wo
 	if lp.global_position.distance_to(ziel) > reich:
 		return false
-	return (-lp.cam.global_basis.z).dot((ziel - lp.cam.global_position).normalized()) > genau
+	return main.interact.blick(ziel, self) > genau
 
 
 func oben() -> bool:
@@ -798,8 +800,8 @@ func _karte() -> void:
 			s += "\nJetzt: [b]%s[/b] (%d von %d)." % [TEILE[n], n + 1, TEILE.size()]
 			var fehlt := _fehlt_text()
 			s += ("\nEs fehlen: " + fehlt) if fehlt != "" and float(bw().bau) <= 0.0 else "\nDie Arbeiter bauen gerade."
-			s += "\n[color=#6b4a1e][E] liefert getragene Stämme, dann Stämme aus dem Holzlager und Holzkohle. Übrige Stämme sägt der Brettbock zu Brettern.[/color]"
-		s += "\nJeder Abschnitt: +1 %% Holzwert für immer, ganzer Turm +15 %%. Jetzt: [b]+%d %%[/b]" % int(round((geld_mult() / (park.geld_mult() if park else 1.0) - 1.0) * 100.0))
+			s += "\n[color=#6b4a1e][E] liefert Holz vom Rücken und aus dem Lager.[/color]"
+		s += "\nHolzwert für immer: jetzt [b]+%d %%[/b], ganzer Turm +15 %%" % int(round((geld_mult() / (park.geld_mult() if park else 1.0) - 1.0) * 100.0))
 		wo = TAFEL + Vector3(-2.0, 2.2, 0)
 	elif oben() and _schaut(FERNROHR + Vector3(0, 1.3, 0), 3.0, 0.8):
 		s = "[b]Fernrohr[/b]  ·  5x näher\n[E] durchschauen, weggehen beendet."

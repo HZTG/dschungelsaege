@@ -12,7 +12,7 @@ var headless := false
 const GLB := "res://models/waechter.glb"  # art/waechter.py
 const AB_ZONE := 3              # Zone 2 bleibt frei (Tutorial)
 const ATTACK_S := 11.0
-const TOR_POS := Vector3(-40, 0, 226)  # eigene kleine Lichtung nordwestlich vom Camp
+const TOR_POS := Vector3(-31, 0, 181)  # eigene kleine Lichtung nordwestlich vom Camp (lagerplan.gd "Waechter")
 const EXP_POS := Vector3(-3000, 0, 0)   # weit weg von der Karte, eigener Boden
 const EXP_R := 70.0
 const EXP_SEK := 900.0
@@ -29,7 +29,7 @@ const KARTEN := {
 	"gold": {"n": "Goldader", "t": "+1 Goldene Frucht\nfür jeden am Ende", "c": Color(1.0, 0.75, 0.2)},
 }
 const EXP_NOETIG := 5           # so viele Waechter muessen gefallen sein
-const STEIN_POS := Vector3(-44, 0, 232)
+const STEIN_POS := Vector3(-35, 0, 187)
 
 var atk_acc := 0.0
 var atk_n := 0
@@ -220,7 +220,7 @@ func on_fell(s: Dictionary, who: String) -> void:
 		schild_fx.rpc(false)
 	if main.bauwerk and main.bauwerk.wett:
 		main.bauwerk.wett.team_add("waechter", 1.0)
-	var txt := "Der WAECHTER von Zone %d ist gefallen! Letzter Schlag: %s. +%s Geld!" % [nz, who, main.fmt(g)]
+	var txt := "Der WÄCHTER von Zone %d ist gefallen! Letzter Schlag: %s. +%s Geld!" % [nz, who, main.fmt(g)]
 	if anzahl() == EXP_NOETIG:
 		txt += "  Das EXPEDITIONS-TOR im Camp leuchtet!"
 	if main.lvl_fehlt(nz) > 0:

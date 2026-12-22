@@ -6,10 +6,12 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/look.glb"  # art/look.py
-const HUETE := ["Zylinder", "Cowboyhut", "Piratenhut", "Kochmuetze", "Bananenhut", "Pilzhut", "Wikingerhelm", "Strohhut", "Propellermuetze", "Partyhut", "Blumenkranz"]
-const HAND := [["Lederhandschuhe", Color(0.55, 0.35, 0.18), 1], ["Arbeitshandschuhe", Color(0.95, 0.8, 0.2), 5], ["Faeustlinge", Color(0.85, 0.2, 0.2), 9], ["Goldhandschuhe", Color(1.0, 0.78, 0.25), 18]]
-const GURT := [["Braun", Color(0.38, 0.2, 0.08)], ["Rot", Color(0.75, 0.15, 0.12)], ["Blau", Color(0.2, 0.35, 0.75)], ["Gruen", Color(0.2, 0.55, 0.25)], ["Schwarz", Color(0.08, 0.08, 0.1)]]
-const GANG := ["Normal", "Stolz", "Huepfend", "Schleichend", "Watschelnd"]
+const KOPF := 1.28  # wie KOPF in art/figur_kit.py: Hüte und Bärte wachsen mit dem Kopf
+const KOPF_TIEF := 0.21  # Hals unter dem Kopf-Gelenk (H - KOPF_AN)
+const HUETE := ["Zylinder", "Cowboyhut", "Piratenhut", "Kochmütze", "Bananenhut", "Pilzhut", "Wikingerhelm", "Strohhut", "Propellermütze", "Partyhut", "Blumenkranz"]
+const HAND := [["Lederhandschuhe", Color(0.55, 0.35, 0.18), 1], ["Arbeitshandschuhe", Color(0.95, 0.8, 0.2), 5], ["Fäustlinge", Color(0.85, 0.2, 0.2), 9], ["Goldhandschuhe", Color(1.0, 0.78, 0.25), 18]]
+const GURT := [["Braun", Color(0.38, 0.2, 0.08)], ["Rot", Color(0.75, 0.15, 0.12)], ["Blau", Color(0.2, 0.35, 0.75)], ["Grün", Color(0.2, 0.55, 0.25)], ["Schwarz", Color(0.08, 0.08, 0.1)]]
+const GANG := ["Normal", "Stolz", "Hüpfend", "Schleichend", "Watschelnd"]
 const BART_MIN := [60, 180, 360]  # Minuten Spielzeit bis Bartstufe 1/2/3
 const TATTOOS := {
 	"Herz": ["..........", ".XX...XX..", "XXXX.XXXX.", "XXXXXXXXX.", "XXXXXXXXX.", ".XXXXXXX..", "..XXXXX...", "...XXX....", "....X.....", ".........."],
@@ -105,7 +107,8 @@ func _apply(p: Node) -> void:
 	if hut >= 0 and hut < HUETE.size():
 		var h := MeshInstance3D.new()
 		h.mesh = main.glb_mesh(GLB, "Hut%d" % hut)
-		h.position = Vector3(0, 0.2, 0)
+		h.position = Vector3(0, (0.2 + KOPF_TIEF) * KOPF - KOPF_TIEF, 0)
+		h.scale = Vector3.ONE * KOPF
 		p.head.add_child(h)
 		nodes.append(h)
 	var bs := bart_stufe(who)
@@ -115,6 +118,8 @@ func _apply(p: Node) -> void:
 		for si in bm.mesh.get_surface_count():
 			if (bm.mesh.surface_get_material(si) as Material).resource_name == "Beard":
 				bm.set_surface_override_material(si, p.beard_mat)
+		bm.position = Vector3(0, -0.1, -0.03)  # ab der Bartspitze, reicht höchstens bis zum Knie
+		bm.scale = Vector3(1.1, 0.62, 1.1)
 		p.head.add_child(bm)
 		nodes.append(bm)
 	var hd := int(d.get("hand", -1))
@@ -130,6 +135,7 @@ func _apply(p: Node) -> void:
 			g.mesh = main.glb_mesh(GLB, "Handschuh")
 			g.material_override = gm
 			g.position = Vector3(0, -0.52, -0.01)
+			g.scale = Vector3.ONE * 1.17  # Hände sind seit Update 146 kräftiger
 			arm.add_child(g)
 			nodes.append(g)
 	var tat := str(d.get("tat", ""))
@@ -146,7 +152,7 @@ func _apply(p: Node) -> void:
 			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 			m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 			q.material_override = m
-			q.position = Vector3(side * 0.0835, -0.4, 0)
+			q.position = Vector3(side * 0.095, -0.4, 0)
 			q.rotation.y = side * PI / 2
 			arm.add_child(q)
 			nodes.append(q)
@@ -246,7 +252,7 @@ func gang(p: Node, moved: float, delta: float) -> void:
 		p.head.rotation.x = 0.35
 
 
-## main._hotbar_input: lokaler Spieler isst
+## hotbar.nutzen: lokaler Spieler isst
 func essen(item: String) -> void:
 	var p: Node = main.local_player
 	if p == null or headless:
@@ -312,57 +318,68 @@ func _muenzen(delta: float) -> void:
 # ---------------------------------------------------------------- Fenster "Mein Look"
 
 func fill() -> void:
+	var g: Node = main.guistil
 	main.overlay_title.text = "MEIN LOOK"
+	var body: VBoxContainer = main.overlay_body
 	var me: String = main._pname(multiplayer.get_unique_id())
 	var d := data(me)
+	g.reiter(body, ["Hüte", "Handschuhe", "Tattoo & Gürtel", "Gangart", "Bart"], tab, func(i: int):
+		tab = i
+		main._fill_overlay())
 	if main.menues and not (main.schrank and main.schrank.aktiv):  # am Kleiderschrank sieht man die echte Figur
-		main.menues.figur(main.overlay_body)
-	var tabs: HBoxContainer = main._row(main.overlay_body)
-	for i in 5:
-		var nm: String = ["Huete", "Handschuhe", "Tattoos & Gürtel", "Gangart", "Bart"][i]
-		main._btn(tabs, ("» %s «" % nm) if tab == i else nm, true, func():
-			tab = i
-			main.open_overlay("look"))
+		main.menues.figur(g.blatt(body))
 	match tab:
 		0:
 			var n := 0
 			for i in HUETE.size():
 				n += 1 if hut_frei(i) else 0
-			main._lbl(main.overlay_body, 17, Color(1, 0.85, 0.4)).text = "Hut-Sammlung: %d / %d  (alle 2 Zonen ein neuer, nach der ersten Saison alle)" % [n, HUETE.size()]
-			var r: HBoxContainer = main._row(main.overlay_body)
-			main._btn(r, "Wollmuetze", int(d.get("hut", -1)) != -1, func(): req_look.rpc_id(1, "hut", -1))
+			var ra: GridContainer = g.raster(body, 4)
+			_wahl(ra, "Wollmütze", true, int(d.get("hut", -1)) == -1, func(): req_look.rpc_id(1, "hut", -1))
 			for i in HUETE.size():
-				if i % 6 == 5:
-					r = main._row(main.overlay_body)
-				var b: Button = main._btn(r, HUETE[i] if hut_frei(i) else "? (Zone %d)" % (1 + 2 * i), hut_frei(i) and int(d.get("hut", -1)) != i, func(): req_look.rpc_id(1, "hut", i))
-				if hut_frei(i):
-					b.icon = load("res://icons/hut_%d.png" % i)
-					b.expand_icon = false
+				_wahl(ra, HUETE[i] if hut_frei(i) else "Ab Zone %d" % (1 + 2 * i), hut_frei(i), int(d.get("hut", -1)) == i, func(): req_look.rpc_id(1, "hut", i), "hut_%d" % i)
+			if n < HUETE.size():
+				g.hinweis(body, "%d von %d Hüten. Alle 2 Zonen gibt es einen neuen." % [n, HUETE.size()])
 		1:
-			var r: HBoxContainer = main._row(main.overlay_body)
-			main._btn(r, "Keine", int(d.get("hand", -1)) != -1, func(): req_look.rpc_id(1, "hand", -1))
+			var ra: GridContainer = g.raster(body, 4)
+			_wahl(ra, "Keine", true, int(d.get("hand", -1)) == -1, func(): req_look.rpc_id(1, "hand", -1))
 			for i in HAND.size():
-				main._btn(r, HAND[i][0] if hand_frei(i) else "? (Zone %d)" % int(HAND[i][2]), hand_frei(i) and int(d.get("hand", -1)) != i, func(): req_look.rpc_id(1, "hand", i))
+				_wahl(ra, HAND[i][0] if hand_frei(i) else "Ab Zone %d" % int(HAND[i][2]), hand_frei(i), int(d.get("hand", -1)) == i, func(): req_look.rpc_id(1, "hand", i))
 		2:
-			var r: HBoxContainer = main._row(main.overlay_body)
-			main._btn(r, "Kein Tattoo", str(d.get("tat", "")) != "", func(): req_look.rpc_id(1, "tat", ""))
+			g.leiste(body, "Tattoo")
+			var ra: GridContainer = g.raster(body, 4)
+			_wahl(ra, "Kein Tattoo", true, str(d.get("tat", "")) == "", func(): req_look.rpc_id(1, "tat", ""))
 			for k in TATTOOS:
-				main._btn(r, k, str(d.get("tat", "")) != k, func(): req_look.rpc_id(1, "tat", k))
-			main._lbl(main.overlay_body, 17, Color(1, 0.85, 0.4)).text = "Gürtel und Hosenträger"
-			var r2: HBoxContainer = main._row(main.overlay_body)
+				_wahl(ra, k, true, str(d.get("tat", "")) == k, func(): req_look.rpc_id(1, "tat", k))
+			g.leiste(body, "Gürtel und Hosenträger")
+			var rg: GridContainer = g.raster(body, 4)
 			for i in GURT.size():
-				main._btn(r2, GURT[i][0], int(d.get("gurt", 0)) != i, func(): req_look.rpc_id(1, "gurt", i))
+				_wahl(rg, GURT[i][0], true, int(d.get("gurt", 0)) == i, func(): req_look.rpc_id(1, "gurt", i))
 		3:
-			var r: HBoxContainer = main._row(main.overlay_body)
+			var ra: GridContainer = g.raster(body, 4)
 			for i in GANG.size():
-				main._btn(r, GANG[i], int(d.get("gang", 0)) != i, func(): req_look.rpc_id(1, "gang", i))
-			main._lbl(main.overlay_body, 16).text = "Tipp: Die Jubel-Pose findest du bei den Emotes."
+				_wahl(ra, GANG[i], true, int(d.get("gang", 0)) == i, func(): req_look.rpc_id(1, "gang", i))
+			g.hinweis(body, "So läuft deine Figur.")
 		4:
 			var m := int(main.prog.get("bart", {}).get(me, 0))
 			var s := bart_stufe(me)
-			var nxt := "Bart voll ausgewachsen!" if s >= BART_MIN.size() else "nächste Stufe in %d Min Spielzeit" % (BART_MIN[s] - m)
-			main._lbl(main.overlay_body, 18).text = "Dein Bart wächst, während du spielst. Stufe %d von 3, %s." % [s, nxt]
-			main._btn(main.overlay_body, "Rasieren (Bart wieder kurz)", m > 0, func(): req_look.rpc_id(1, "rasur", 0))
+			g.kachel(body, "opa", main.guistil.GOLD, "Bart: Stufe %d von 3" % s, "Voll ausgewachsen!" if s >= BART_MIN.size() else "Er wächst beim Spielen. Nächste Stufe in %d Minuten." % (BART_MIN[s] - m), [["Rasieren", m > 0, func(): req_look.rpc_id(1, "rasur", 0)]], "card", -1, true)
+
+
+## Ein Kleidungsstück zum Anklicken; was du anhast, leuchtet golden
+
+
+func _wahl(parent: Node, text: String, frei: bool, an: bool, cb: Callable, bild := "") -> void:
+	var b: Button = main._btn(parent, ("✓ " if an else "") + tr(text), frei, cb)
+	b.theme_type_variation = "AnKnopf" if an else ""
+	b.custom_minimum_size = Vector2(168, 104 if bild != "" else 52)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override("font_size", 17)
+	if bild != "" and frei:
+		b.icon = main.icon_tex(bild)
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 
 
 @rpc("any_peer", "call_local", "reliable")

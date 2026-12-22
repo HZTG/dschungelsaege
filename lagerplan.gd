@@ -1,0 +1,641 @@
+extends RefCounted
+## Update 132 Lagerplan (Adrian: "alles so eng", "unübersichtlich", "man soll richtig verstehen was was ist", "nimm dir mehr Platz").
+## EINE Tabelle für alles, was im Camp steht: Lagerfeuer-Platz in der Mitte, vier Hauptstraßen zu vier Toren, zwei Quergassen,
+## vier Viertel (Handwerk Südost, Handel Südwest, Wohnen Nordwest, Spaß Nordost), dazu Helfer-Hof (Südstraße) und Abenteuer (Nordstraße).
+## Update 147 (Adrian: "alles durcheinander", "nicht so viele kleine Stationen"): alles steht rechtwinklig in geraden Reihen an der
+## Ost-/Weststraße und an zwei Quergassen; kleine Stationen teilen sich große Hallen (HALLEN, hallen.gd).
+## - Module mit festem Platz: const LP := preload("res://lagerplan.gd"), dann LP.PLAN.<Name>.
+## - Module mit Platzsuche: main.lager_platz(node, PLATZ) (Knoten-Name = Name im Plan). Kennt der Plan den Namen nicht, läuft die alte Suche.
+## - Neue Gebäude über main.lager_suche / funktionen.platz bekommen zuerst einen freien Bauplatz aus FREI.
+## Vorderseite ist immer lokal -Z. Winkel in Grad. Breite/Tiefe = Grundfläche samt Ausbau-Deko.
+
+const MITTE := Vector3(0, 0, 270)
+const PLATZ_R := 16.0     # Pflasterplatz ums Lagerfeuer
+const STR_B := 7.0        # Hauptstraßen
+const GASSE_Z := 34.0     # Update 147: zwei gerade Gassen quer durchs Camp (nördlich und südlich der Mitte)
+const GASSE_B := 5.0
+const TOR_R := 70.0       # Außentore; gleich main.ZR[0]
+const RUND_R := 74.0      # Rundweg außen ums Camp, verbindet die Tore mit den Trampelpfaden
+const RUND_B := 4.0
+const AUSSEN_R := 80.0    # so weit laufen die Straßen vor dem Tor weiter
+const VERSION := 3        # prog.lager_v: Spielstände mit altem Camp werden einmal umgebaut
+
+const VIERTEL := {
+	"handwerk": ["HANDWERK", Color(0.95, 0.6, 0.25), 45.0],
+	"handel": ["HANDEL", Color(0.35, 0.62, 0.95), 135.0],
+	"wohnen": ["WOHNEN", Color(0.92, 0.42, 0.35), -135.0],
+	"spass": ["SPASS & FEIERABEND", Color(0.7, 0.48, 0.92), -45.0],
+	"helfer": ["HELFER-HOF", Color(0.45, 0.85, 0.42), 90.0],
+	"abenteuer": ["ABENTEUER", Color(0.3, 0.8, 0.7), -90.0],
+	"mitte": ["LAGERFEUER-PLATZ", Color(0.95, 0.85, 0.55), 0.0],
+}
+
+## Name: [x, z, Drehung, Breite, Tiefe, Schild, Viertel]
+const PLAN := {
+	# Lagerfeuer-Platz
+	"RitzTafel": [10.4, 278.4, 51.0, 4.4, 1.6, "Ritz-Tafel", "mitte"],
+	"Schaukasten": [7.7, 281.0, 35.0, 2.0, 1.2, "Falter-Kasten", "mitte"],
+	"TippsPult": [5.5, 282.2, 24.0, 1.5, 2.4, "Tipps", "mitte"],
+	"Aufgaben": [-3.7, 282.9, -16.0, 3.0, 2.4, "Aufgaben", "mitte"],
+	"TeamBrett": [-7.1, 281.4, -32.0, 3.0, 1.0, "Team-Brett", "mitte"],
+	"Kartentisch": [-10.0, 279.0, -48.0, 2.9, 2.9, "Karte", "mitte"],
+	"Lesepult": [-11.6, 276.7, -60.0, 1.2, 1.2, "Logbuch", "mitte"],
+	"Post": [-12.7, 274.4, -71.0, 2.0, 1.5, "Post", "mitte"],
+	"Kreidetafel": [10.3, 261.4, 130.0, 1.6, 1.1, "Feierabend", "mitte"],
+	"Erinnerungstruhe": [-3.5, 278.6, -22.0, 1.4, 1.0, "Truhe", "mitte"],
+	"Radio": [13.1, 273.0, 77.0, 2.2, 2.2, "Radio", "mitte"],
+	"Ente": [6.1, 276.6, 43.0, 1.5, 1.5, "Ente", "mitte"],
+	# Handwerk
+	"schmiede": [52.4, 280.1, 0.0, 11.8, 7.2, "Schmiede", "handwerk"],
+	"WerkzeugWand": [42.7, 278.3, 0.0, 3.0, 1.0, "Werkzeug-Wand", "handwerk"],
+	"werkbank": [24.3, 279.0, 0.0, 7.0, 2.4, "Werkbank", "handwerk"],
+	"SaegeBank": [34.4, 279.0, 0.0, 3.2, 2.4, "Kettensägen-Bank", "handwerk"],
+	"truhe": [8.2, 297.0, 180.0, 4.4, 2.4, "Holzlager", "handwerk"],
+	"RohstoffRegal": [14.0, 297.4, 180.0, 4.7, 1.5, "Rohstoffe", "handwerk"],
+	"ErzBank": [38.6, 278.8, 0.0, 2.8, 2.0, "Erz-Bank", "handwerk"],
+	"AxtStaender": [30.3, 278.4, 0.0, 2.6, 1.2, "Axt-Ständer", "handwerk"],
+	"schreinerei": [55.9, 296.9, 180.0, 6.8, 5.2, "Schreinerei", "handwerk"],
+	"muehle": [38.1, 293.3, 180.0, 26.2, 12.4, "Sägemühle", "handwerk"],
+	"Windrad": [57.0, 286.0, 0.0, 1.8, 1.8, "Windrad", "handwerk"],
+	"garage": [15.9, 313.6, 0.0, 11.8, 9.8, "Garage", "handwerk"],
+	"erfinder": [27.3, 312.3, 0.0, 8.4, 7.2, "Baumeister", "handwerk"],
+	"Koehlerplatz": [37.4, 311.9, 0.0, 9.2, 6.4, "Köhlerei", "handwerk"],
+	"Kohlenmeiler": [46.1, 310.7, 0.0, 5.6, 4.0, "Kohlenmeiler", "handwerk"],
+	"HolzTurm": [60.9, 277.8, 0.0, 2.6, 2.6, "Wackel-Turm", "handwerk"],
+	"KarrenStand": [20.1, 297.0, 180.0, 5.2, 2.4, "Schubkarren", "handwerk"],
+	# Helfer-Hof
+	"huette": [5.8, 311.1, 90.0, 6.2, 2.0, "Helfer-Markt", "helfer"],
+	"HelferWerkplatz": [6.3, 318.1, 90.0, 4.9, 3.0, "Helfer-Werkplatz", "helfer"],
+	"Baumschule": [-6.5, 321.6, -90.0, 5.2, 3.4, "Baumschule", "helfer"],
+	"BerufsTafel": [-5.8, 310.7, -90.0, 5.4, 2.0, "Berufe", "helfer"],
+	"ZunftTafel": [-5.8, 316.2, -90.0, 3.2, 1.9, "Zünfte", "helfer"],
+	# Handel
+	"Holzhof": [-35.7, 280.0, 0.0, 8.8, 7.0, "Holzhof", "handel"],
+	"rucksack": [-24.9, 279.4, 0.0, 10.2, 5.8, "Rucksack-Laden", "handel"],
+	"auktion": [-51.3, 279.3, 0.0, 5.0, 3.0, "Holz-Auktion", "handel"],
+	"Karawane": [-18.0, 293.8, 180.0, 14.0, 11.5, "Karawanen-Markt", "handel"],
+	"Brot": [-61.7, 278.8, 0.0, 3.0, 2.0, "Bertas Brot", "handel"],
+	"HolzKurs": [-45.0, 278.8, 0.0, 5.2, 2.0, "Holzpreise", "handel"],
+	"AffenStand": [-57.0, 279.6, 0.0, 4.0, 3.6, "Affen-Stand", "handel"],
+	"Laster": [-28.2, 295.1, 180.0, 3.4, 8.8, "Holz-Laster", "handel"],
+	"hafen": [-24.0, 312.2, 0.0, 7.0, 7.0, "Luftschiff", "handel"],
+	"Waschbach": [-50.6, 297.9, 180.0, 9.6, 3.3, "Waschbach", "handel"],
+	# Wohnen
+	"Grundstueck0": [-17.0, 245.2, 0.0, 12.0, 9.4, "Haus 1", "wohnen"],
+	"MeinBaum0": [-27.9, 243.6, 0.0, 6.8, 6.2, "Mein Baum 1", "wohnen"],
+	"Grundstueck1": [-38.8, 245.2, 0.0, 12.0, 9.4, "Haus 2", "wohnen"],
+	"MeinBaum1": [-49.7, 243.6, 0.0, 6.8, 6.2, "Mein Baum 2", "wohnen"],
+	"Grundstueck2": [-15.2, 226.6, 180.0, 12.0, 9.4, "Haus 3", "wohnen"],
+	"MeinBaum2": [-25.8, 228.2, 180.0, 6.8, 6.2, "Mein Baum 3", "wohnen"],
+	"Grundstueck3": [-36.4, 226.6, 180.0, 12.0, 9.4, "Haus 4", "wohnen"],
+	"MeinBaum3": [-47.0, 228.2, 180.0, 6.8, 6.2, "Mein Baum 4", "wohnen"],
+	"Gaertnerei": [-36.5, 258.9, 180.0, 13.2, 9.2, "Gärtnerei", "wohnen"],
+	"KapiStall": [-24.2, 259.3, 180.0, 8.8, 8.4, "Kapi-Stall", "wohnen"],
+	"Kleiderschrank": [-51.9, 262.9, 180.0, 2.3, 1.2, "Kleiderschrank", "wohnen"],
+	"Tierhaus": [-46.9, 261.0, 180.0, 5.0, 5.0, "Tierhaus", "wohnen"],
+	"GeschenkeBaum": [-7.0, 249.3, -90.0, 4.4, 4.4, "Geschenke-Baum", "wohnen"],
+	# Spaß & Feierabend
+	"rad": [58.4, 241.5, 0.0, 3.0, 2.0, "Glücksrad", "spass"],
+	"Rangtafel": [24.8, 262.4, 180.0, 9.9, 2.3, "Rangliste", "spass"],
+	"trophaeen": [35.7, 262.2, 180.0, 9.0, 2.6, "Trophäen", "spass"],
+	"SkulpturenPark": [23.5, 227.3, 180.0, 13.8, 8.0, "Skulpturen-Park", "spass"],
+	"WochenWettbewerb": [47.3, 261.7, 180.0, 11.2, 3.6, "Wettbewerb", "spass"],
+	"teich": [36.3, 226.6, 180.0, 9.4, 9.4, "Angelteich", "spass"],
+	"Halle": [20.8, 247.5, 0.0, 17.6, 14.0, "Glücks-Halle", "spass"],
+	"Taverne": [36.3, 249.0, 0.0, 10.4, 17.0, "Taverne", "spass"],
+	"FotoWand": [11.8, 229.6, 180.0, 5.2, 3.4, "Foto-Wand", "spass"],
+	"Museum": [49.3, 246.6, 0.0, 12.6, 12.2, "Museum", "spass"],
+	# Abenteuer
+	"portal": [6.0, 228.7, 90.0, 5.2, 2.4, "Teleporter", "abenteuer"],
+	"altar": [9.5, 220.4, 90.0, 9.0, 9.4, "Ur-Altar", "abenteuer"],
+	"Abschiedstafel": [5.3, 212.9, 90.0, 3.6, 1.0, "Abschiedstafel", "abenteuer"],
+	"ExpeditionsTor": [0.0, 201.4, -180.0, 9.4, 11.8, "Expedition", "abenteuer"],
+	"Waechter": [-32.0, 184.0, -180.0, 12.0, 9.0, "Wächter-Tor", "abenteuer"],
+	"Sternwarte": [-17.5, 184.0, -90.0, 4.0, 4.0, "Sternwarte", "abenteuer"],
+	"Denkmal": [-9.0, 190.0, -90.0, 4.0, 4.0, "Denkmal", "abenteuer"],
+	"AussichtsTurm": [23.0, 182.0, 90.0, 17.6, 13.2, "Aussichtsturm", "abenteuer"],
+	# Update 134: Natur und Spaß
+	"NaturEcke": [-59.4, 261.7, 180.0, 10.2, 3.6, "Natur-Ecke", "wohnen"],
+	"DuellPlatz": [7.4, 248.4, 90.0, 7.2, 5.2, "Holzfäller-Duell", "spass"],
+	"Flohmarkt": [-7.1, 291.6, -90.0, 6.3, 4.6, "Affen-Flohmarkt", "handel"],
+	"WetterWette": [44.9, 229.6, 180.0, 5.4, 3.4, "Wetter-Wette", "spass"],
+	"Wunschbrunnen": [6.9, 241.9, 90.0, 3.4, 4.2, "Wunschbrunnen", "spass"],
+	"MessTafel": [64.8, 277.6, 0.0, 2.6, 2.1, "Mess-Tafel", "handwerk"],
+	# neue Orte (ort7.gd), stehen erst ab ihrer Zone
+	"Ruhmeshalle": [59.0, 260.6, 180.0, 9.2, 5.9, "Ruhmeshalle", "spass"],
+	"Papiermuehle": [7.3, 326.9, 90.0, 8.7, 5.0, "Papiermühle", "handwerk"],
+	"Wetterstation": [-6.3, 214.6, -90.0, 6.9, 3.0, "Wetterstation", "abenteuer"],
+	"Zeitung": [-34.2, 297.4, 180.0, 5.6, 4.3, "Zeitung", "handel"],
+	"Badehaus": [-41.4, 297.1, 180.0, 5.8, 4.8, "Badehaus", "handel"],
+	"Harzkueche": [-6.9, 328.5, -90.0, 5.4, 4.2, "Harz-Küche", "handwerk"],
+	"WunderGarten": [-15.0, 312.2, 0.0, 8.0, 7.0, "Wunder-Garten", "handel"],
+	"Leuchtturm": [-31.3, 311.4, 0.0, 4.6, 5.5, "Leuchtturm", "handel"],
+}
+## Große Hallen (hallen.gd): die Stationen darin stehen in PLAN, jede hat ihre eigene Bucht. [x, z, Drehung, Breite, Tiefe, Schild, Viertel]
+const HALLEN := {
+	"Werkstatthalle": [32.5, 279.7, 0.0, 25.4, 6.4, "WERKSTATT", "handwerk"],
+	"Lagerhalle": [14.3, 296.5, 180.0, 18.7, 6.0, "HOLZLAGER", "handwerk"],
+	"Markthalle": [-52.8, 279.7, 0.0, 22.8, 6.4, "MARKTHALLE", "handel"],
+}
+## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
+const FREI := [
+	[-39.1, 312.2, 0.0, 8.0, 7.0],
+	[-47.6, 311.2, 0.0, 6.0, 5.0],
+	[-7.3, 242.6, -90.0, 6.0, 5.0],
+]
+## Holzschild je Gebäude: [x, z, Drehung], aus demselben Werkzeug (frei von Gebäuden und Straßen)
+const SCHILDER := {
+	"schmiede": [58.7, 275.6, 0.0],
+	"muehle": [24.6, 300.4, 180.0],
+	"garage": [22.2, 307.8, 0.0],
+	"Gaertnerei": [-43.5, 264.4, 180.0],
+	"Denkmal": [-5.7, 192.4, -90.0],
+	"schreinerei": [52.1, 300.4, 180.0],
+	"HelferWerkplatz": [3.9, 315.3, 90.0],
+	"Baumschule": [-3.9, 324.6, -90.0],
+	"Karawane": [-25.4, 300.4, 180.0],
+	"Laster": [-30.3, 300.4, 180.0],
+	"hafen": [-20.1, 307.8, 0.0],
+	"Waschbach": [-55.8, 300.4, 180.0],
+	"Kleiderschrank": [-53.4, 264.4, 180.0],
+	"Tierhaus": [-49.8, 264.4, 180.0],
+	"GeschenkeBaum": [-3.9, 246.7, -90.0],
+	"rad": [60.3, 239.6, 0.0],
+	"teich": [31.2, 232.2, 180.0],
+	"portal": [3.9, 225.7, 90.0],
+	"altar": [3.9, 215.5, 90.0],
+	"Waechter": [-38.4, 189.8, -180.0],
+	"Sternwarte": [-14.2, 186.4, -90.0],
+	"NaturEcke": [-64.9, 264.4, 180.0],
+}
+
+## Mitte der Grundfläche im Raum der Station (die Modelle stehen nicht mittig auf ihrem Ursprung)
+const VERSATZ := {"muehle": Vector2(-0.5, 1.28), "schmiede": Vector2(1.04, -0.25), "rucksack": Vector2(1.73, 0), "garage": Vector2(1.4, 2.53),
+	"werkbank": Vector2(1.35, 0), "huette": Vector2(1.35, -0.1), "trophaeen": Vector2(1.35, 0), "altar": Vector2(0, 0.25), "schreinerei": Vector2(0, -0.2)}
+## Anhängsel einer Station: steht sie nicht mehr am Plan-Platz (umgezogen), sucht das Anhängsel wieder selbst
+const ANHANG := {"RohstoffRegal": "truhe", "KarrenStand": "truhe", "HolzTurm": "muehle", "WerkzeugWand": "schmiede"}
+const FREI_AB := 9.0      # kleiner (m²) = Kleinkram, der verbraucht keinen Bauplatz
+
+var main: Node
+var vergeben := {}        # Name -> Nummer in FREI
+var deko: Array = []      # [Mitte, Radius]: feste Dinge aus campschmuck.gd, dort wächst nichts und steht niemand
+
+
+func _init(m: Node) -> void:
+	main = m
+
+
+# ---------------------------------------------------------------- Plätze
+
+static func ort(name: String) -> Vector3:
+	return Vector3(PLAN[name][0], 0, PLAN[name][1])
+
+
+static func dreh(name: String) -> float:
+	return deg_to_rad(float(PLAN[name][2]))
+
+
+## Ursprung einer Station: Mitte der Grundfläche minus Versatz
+static func station(k: String) -> Vector3:
+	var v: Vector2 = VERSATZ.get(k, Vector2.ZERO)
+	return ort(k) - Basis(Vector3.UP, dreh(k)) * Vector3(v.x, 0, v.y)
+
+
+func am_platz(k: String) -> bool:
+	return main.station_pos.has(k) and main._flat(main.station_pos[k]).distance_to(station(k)) < 1.0
+
+
+## Kamera-Punkt vor einer Station (Kontrollbilder)
+func vor(p: Vector3, weit: float) -> Vector3:
+	for k in main.station_pos:
+		if main._flat(main.station_pos[k]).distance_to(main._flat(p)) < 0.5:
+			return main.st_ort(k, Vector3(0, 0.5, -weit))
+	return p + main._flat(MITTE - p).normalized() * weit + Vector3(0, 0.5, 0)
+
+
+## Knoten auf seinen Plan-Platz stellen (Mitte von platz = Mitte der Fläche). false = kein Platz im Plan, selbst suchen.
+## neu_ok: Unbekanntes (neue Gebäude) darf einen freien Bauplatz nehmen.
+func hin(n: Node3D, platz: AABB, neu_ok := false) -> bool:
+	var nm := str(n.name)
+	var e: Array = []
+	if PLAN.has(nm):
+		if ANHANG.has(nm) and not am_platz(ANHANG[nm]):
+			return false
+		e = PLAN[nm]
+	elif neu_ok:
+		var i := _bauplatz(nm, platz)
+		if i >= 0:
+			e = FREI[i]
+	if e.is_empty():
+		return false
+	var b := Basis(Vector3.UP, deg_to_rad(float(e[2])))
+	var m := platz.get_center()
+	n.position = Vector3(e[0], 0, e[1]) - b * Vector3(m.x, 0, m.z)
+	n.rotation = Vector3(0, deg_to_rad(float(e[2])), 0)
+	if main.funktionen and n.is_inside_tree() and main.multiplayer.has_multiplayer_peer() and main.multiplayer.is_server():
+		main.funktionen._roden(n, platz)
+	return true
+
+
+## kleinster freier Bauplatz, auf den es passt (-1 = keiner). Gleiche Reihenfolge = gleicher Platz auf allen Rechnern.
+func _bauplatz(nm: String, platz: AABB) -> int:
+	if vergeben.has(nm):
+		return vergeben[nm]
+	var g := platz.size
+	if g.x * g.z < FREI_AB:
+		return -1
+	var best := -1
+	for i in FREI.size():
+		var f: Array = FREI[i]
+		if i in vergeben.values() or g.x > float(f[3]) + 0.4 or g.z > float(f[4]) + 0.4:
+			continue
+		var besetzt := false
+		for k in main.station_pos:  # dorthin umgezogene Station
+			besetzt = besetzt or main._flat(main.station_pos[k]).distance_to(Vector3(f[0], 0, f[1])) < 8.0
+		if not besetzt and (best < 0 or f[3] * f[4] < FREI[best][3] * FREI[best][4]):
+			best = i
+	if best >= 0:
+		vergeben[nm] = best
+	return best
+
+
+## Strafpunkte für die alten Platz-Suchen: nicht auf Straßen und nicht auf fremde Plan-Flächen
+func strafe(n: Node3D, platz: AABB) -> float:
+	var s := 0.0
+	var xf := n.global_transform
+	for q in [platz.get_center(), platz.get_endpoint(0), platz.get_endpoint(1), platz.get_endpoint(4), platz.get_endpoint(5)]:
+		var w: Vector3 = xf * q
+		if auf_strasse(w):
+			s += 400.0
+		if flaeche(w, str(n.name)) != "":
+			s += 400.0
+	return s
+
+
+## Name der Plan-Fläche, in der p liegt ("" = frei)
+func flaeche(p: Vector3, ausser := "", rand := 0.0) -> String:
+	for k in PLAN:
+		if k != ausser and _drin(PLAN[k], p, rand):
+			return k
+	if ausser == "":
+		for k in HALLEN:
+			if _drin(HALLEN[k], p, rand):
+				return k
+	return ""
+
+
+static func _drin(e: Array, p: Vector3, rand: float) -> bool:
+	var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
+	return absf(l.x) < float(e[3]) * 0.5 + rand and absf(l.y) < float(e[4]) * 0.5 + rand
+
+
+## Liegt p auf einer Straße oder dem Platz? (rand > 0 = auch knapp daneben)
+static func auf_strasse(p: Vector3, rand := 0.0) -> bool:
+	var x := p.x - MITTE.x
+	var z := p.z - MITTE.z
+	var r := Vector2(x, z).length()
+	if r > AUSSEN_R:
+		return false
+	if r < PLATZ_R + rand or absf(x) < STR_B * 0.5 + rand or absf(z) < STR_B * 0.5 + rand:
+		return true
+	return absf(r - RUND_R) < RUND_B * 0.5 + rand or (r < RUND_R and absf(absf(z) - GASSE_Z) < GASSE_B * 0.5 + rand)
+
+
+## Freie Wiese im Camp: weder Straße noch Grundfläche noch der Weg vor einer Tür
+func gruen(p: Vector3) -> bool:
+	return not auf_strasse(p, 0.6) and flaeche(p, "", 1.2) == "" and flaeche_frei(p) < 0 and not deko_nah(p, 0.4)
+
+
+func deko_nah(p: Vector3, r: float) -> bool:
+	for d in deko:
+		if Vector2(p.x - d[0].x, p.z - d[0].z).length() < float(d[1]) + r:
+			return true
+	return kreis_nah(p, 2.0 + r)
+
+
+## Abgabe-Kreise (kreise.gd) vor ihren Orten bleiben frei: kein Gras, keine Laterne auf der Schrift
+static func kreis_nah(p: Vector3, r: float) -> bool:
+	for k in ["muehle", "Holzhof", "truhe", "auktion", "hafen"]:
+		var tief := float(PLAN[k][4]) * 0.5 + 2.2 + (1.3 if k in ["truhe", "auktion"] else 0.0)
+		var m := ort(k) + Basis(Vector3.UP, dreh(k)) * Vector3(0, 0, -tief)
+		if Vector2(p.x - m.x, p.z - m.z).length() < r:
+			return true
+	return false
+
+
+## Steht p vor einem Ort, also zwischen ihm und dem, der von der Straße draufschaut? Dort verdeckt eine Laterne Tür, Tafel oder Schild.
+static func davor(p: Vector3) -> bool:
+	for k in PLAN:
+		var e: Array = PLAN[k]
+		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
+		var vorn := -float(e[4]) * 0.5 - l.y
+		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < maxf(5.0, tuerweg(e)):
+			return true
+	return false
+
+
+static func flaeche_frei(p: Vector3) -> int:
+	for i in FREI.size():
+		if _drin(FREI[i], p, 0.0):
+			return i
+	return -1
+
+
+static func schild_nah(p: Vector3, r: float) -> bool:
+	for k in SCHILDER:
+		if Vector2(p.x - float(SCHILDER[k][0]), p.z - float(SCHILDER[k][1])).length() < r:
+			return true
+	return false
+
+
+## Fußweg vom Südtor zu einem Ort im Camp, immer auf der Straße: Südstraße, dann die Gasse oder Ost-/Weststraße, die am nächsten liegt
+static func strassenweg(ziel: Vector3) -> Array:
+	var x := ziel.x - MITTE.x
+	var z := ziel.z - MITTE.z
+	var out := [MITTE + Vector3(0, 0, TOR_R - 2.0)]
+	if absf(x) < 11.0 and z > PLATZ_R:  # liegt an der Südstraße
+		out.append(MITTE + Vector3(0, 0, z))
+		return out
+	var quer := 0.0
+	for g in [GASSE_Z, -GASSE_Z]:
+		if absf(z - g) < absf(z - quer):
+			quer = g
+	var seite := 1.0 if x >= 0.0 else -1.0
+	if quer <= 0.0:  # am Lagerfeuer vorbei
+		out.append(MITTE + Vector3(0, 0, PLATZ_R))
+		out.append(MITTE + Vector3(seite * 10.0, 0, 10.0))
+		out.append(MITTE + Vector3(seite * PLATZ_R, 0, 0))
+	if quer < 0.0:
+		out.append(MITTE + Vector3(seite * 10.0, 0, -10.0))
+		out.append(MITTE + Vector3(0, 0, -PLATZ_R))
+	if quer != 0.0:
+		out.append(MITTE + Vector3(0, 0, quer))
+	out.append(MITTE + Vector3(x, 0, quer))
+	return out
+
+
+## Viertel eines Punkts im Camp (nach Richtung)
+static func viertel_bei(p: Vector3) -> String:
+	var x := p.x - MITTE.x
+	var z := p.z - MITTE.z
+	return ("handwerk" if x >= 0.0 else "handel") if z >= 0.0 else ("spass" if x >= 0.0 else "wohnen")
+
+
+## Straßen als Linien [von, bis, Breite] (Karte, Minikarte, Laternen)
+static func linien() -> Array:
+	var out := []
+	for a in [0.0, 90.0, 180.0, -90.0]:
+		var d := Vector3(cos(deg_to_rad(a)), 0, sin(deg_to_rad(a)))
+		out.append([MITTE + d * PLATZ_R, MITTE + d * AUSSEN_R, STR_B])
+	for z in [-GASSE_Z, GASSE_Z]:
+		var x := sqrt(RUND_R * RUND_R - GASSE_Z * GASSE_Z)
+		out.append([MITTE + Vector3(-x, 0, z), MITTE + Vector3(0, 0, z), GASSE_B])
+		out.append([MITTE + Vector3(0, 0, z), MITTE + Vector3(x, 0, z), GASSE_B])
+	var alt := Vector3.INF
+	for k in 49:
+		var a := k * TAU / 48.0
+		var p: Vector3 = MITTE + Vector3(cos(a), 0, sin(a)) * RUND_R
+		if alt != Vector3.INF:
+			out.append([alt, p, RUND_B])
+		alt = p
+	return out
+
+
+## Boden-Maske für den GROUND_SHADER, zwei Pixel je Meter: R = Straße, G = Hausboden und Türweg (beide als weiches Abstandsfeld:
+## 0.5 = Kante, +-RAMPE Meter), B = Belag (Viertel), A = festgetretenes Gras rund ums Haus.
+const MASKE_M := 168.0
+const MASKE_N := 336
+const RAMPE := 1.6
+const TUERWEG_B := 1.1     # halbe Breite des Trampelwegs von der Haustür zur Straße
+const TUERWEG_MAX := 11.0
+const BELAG := {"handwerk": 0.9, "helfer": 0.5, "handel": 0.5, "wohnen": 0.1, "spass": 0.1, "abenteuer": 0.1}  # 0.9 Sägespäne, 0.5 Kies, 0.1 Erde
+
+
+## Abstand zur nächsten Straßenkante in Metern, innen negativ
+static func strasse_abst(p: Vector3) -> float:
+	var x := p.x - MITTE.x
+	var z := p.z - MITTE.z
+	var r := Vector2(x, z).length()
+	var d := r - PLATZ_R
+	d = minf(d, maxf(minf(absf(x), absf(z)) - STR_B * 0.5, r - AUSSEN_R))
+	d = minf(d, absf(r - RUND_R) - RUND_B * 0.5)
+	return minf(d, maxf(absf(absf(z) - GASSE_Z) - GASSE_B * 0.5, r - RUND_R))
+
+
+## Länge des Wegs von der Vorderkante bis zur Straße (0 = keine Straße davor)
+static func tuerweg(e: Array) -> float:
+	var b := Basis(Vector3.UP, deg_to_rad(float(e[2])))
+	var l := 0.0
+	while l < TUERWEG_MAX:
+		if strasse_abst(Vector3(e[0], 0, e[1]) + b * Vector3(0, 0, -float(e[4]) * 0.5 - l)) < 0.0:
+			return l
+		l += 0.5
+	return 0.0
+
+
+static func maske() -> ImageTexture:
+	var img := Image.create(MASKE_N, MASKE_N, false, Image.FORMAT_RGBA8)
+	var s := MASKE_N / MASKE_M
+	for px in MASKE_N:
+		for pz in MASKE_N:
+			var w := MITTE + Vector3((px + 0.5) / s - MASKE_M * 0.5, 0, (pz + 0.5) / s - MASKE_M * 0.5)
+			img.set_pixel(px, pz, Color(clampf(0.5 - strasse_abst(w) / (2.0 * RAMPE), 0.0, 1.0), 0, 0.1, 0))
+	for k in PLAN:
+		var e: Array = PLAN[k]
+		if e[6] == "mitte":
+			continue
+		var weg := tuerweg(e)
+		var rad := (Vector2(e[3], e[4]).length() * 0.5 + 3.0 + weg)
+		var c := Vector2(float(e[0]) - MITTE.x, float(e[1]) - MITTE.z)
+		var ry := deg_to_rad(float(e[2]))
+		var haus := Vector2(e[3], e[4]) * 0.5 - Vector2.ONE * 0.5
+		for px in range(maxi(0, floori((c.x - rad + MASKE_M * 0.5) * s)), mini(MASKE_N, ceili((c.x + rad + MASKE_M * 0.5) * s))):
+			for pz in range(maxi(0, floori((c.y - rad + MASKE_M * 0.5) * s)), mini(MASKE_N, ceili((c.y + rad + MASKE_M * 0.5) * s))):
+				var l := (Vector2(px + 0.5, pz + 0.5) / s - Vector2.ONE * MASKE_M * 0.5 - c).rotated(ry)
+				var q := l.abs() - haus
+				var d := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - 0.5  # gerundetes Rechteck
+				if weg > 0.0 and l.y < 0.0:
+					d = minf(d, maxf(absf(l.x) - TUERWEG_B, -l.y - float(e[4]) * 0.5 - weg - 1.0))
+				var alt := img.get_pixel(px, pz)
+				var g := clampf(0.5 - d / (2.0 * RAMPE), 0.0, 1.0)
+				var tritt := clampf(1.0 - d / 3.0, 0.0, 1.0)
+				img.set_pixel(px, pz, Color(alt.r, maxf(alt.g, g), BELAG[e[6]] if g > alt.g else alt.b, maxf(alt.a, tritt)))
+	return ImageTexture.create_from_image(img)
+
+
+# ---------------------------------------------------------------- Laufen: Affen und Störenfriede gehen um Wände herum
+
+const FUEHLER := 1.3
+const UM_WINKEL := [0.0, 0.6, 1.2, 1.85, 2.5]
+const UM_MAX := 5.0       # so lange (s) sucht einer den Weg außen herum, dann nimmt er ein anderes Ziel
+
+
+## Ein Schritt Richtung ziel. Steht dort etwas Festes (Haus, Zaun, Stamm), geht es an der Wand entlang.
+## d merkt sich die Seite ("um": 1/-1/0), wie lange schon ("um_t") und ob es keinen Weg gibt ("fest").
+## Kosten: ein Strahl je Schritt, solange der Weg frei ist, kein Suchen über alle Gebäude.
+func schritt(d: Dictionary, von: Vector3, ziel: Vector3, weit: float, dt: float) -> Vector3:
+	var to := Vector3(ziel.x - von.x, 0, ziel.z - von.z)
+	var l := to.length()
+	d["fest"] = false
+	if l < 0.05:
+		return von
+	var dir := to / l
+	var seite: float = d.get("um", 0.0)
+	if not _wand(von, dir, minf(FUEHLER, l)):
+		var ruhe: float = float(d.get("um_t", 0.0)) - dt * 0.5  # klingt langsam ab: Pendeln in einer Nische zählt weiter
+		d["um_t"] = maxf(0.0, ruhe)
+		if ruhe <= 0.0:
+			d["um"] = 0.0
+		return von + dir * minf(weit, l)
+	d["um_t"] = float(d.get("um_t", 0.0)) + dt
+	if float(d["um_t"]) > UM_MAX:
+		d["fest"] = true
+		d["um_t"] = 0.0
+		d["um"] = 0.0
+		return von
+	if seite == 0.0:  # die Seite nehmen, die zuerst frei ist
+		seite = 1.0
+		for w in [0.6, 1.2, 1.85]:
+			if not _wand(von, dir.rotated(Vector3.UP, w), FUEHLER):
+				break
+			if not _wand(von, dir.rotated(Vector3.UP, -w), FUEHLER):
+				seite = -1.0
+				break
+		d["um"] = seite
+	for s in [seite, -seite]:
+		for w in UM_WINKEL.slice(1):
+			var v := dir.rotated(Vector3.UP, w * s)
+			if not _wand(von, v, FUEHLER):
+				d["um"] = s
+				return von + v * weit
+	d["fest"] = true
+	return von
+
+
+## Affe auf dem Weg zu seinem Ziel. Weit weg von allen Spielern läuft er einfach geradeaus (dort sieht ihn keiner,
+## und Kollisionen von Bäumen gibt es nur in Spielernähe).
+func affe(m: Dictionary, weit: float, dt: float) -> Vector3:
+	m.nah_t = float(m.get("nah_t", 0.0)) - dt
+	if float(m.nah_t) <= 0.0:
+		m.nah_t = 1.0
+		m.nah = false
+		for pl in main.players_node.get_children():
+			m.nah = m.nah or main._flat(pl.global_position).distance_to(m.pos) < 100.0
+	if not m.nah:
+		return m.pos + (m.target - m.pos).limit_length(weit)
+	var p := schritt(m, m.pos, m.target, weit, dt)
+	if m.fest:  # kommt nicht hin: anderes Ziel, Verfolgung aufgeben
+		m.timer = 0.0
+		if m.state == "chase":
+			m.state = "wander"
+			m.cd = 6.0
+	return p
+
+
+func _wand(von: Vector3, dir: Vector3, weit: float) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(von + Vector3(0, 0.6, 0), von + Vector3(0, 0.6, 0) + dir * weit, 1)
+	var h: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
+	return not h.is_empty() and h.collider is StaticBody3D
+
+
+# ---------------------------------------------------------------- Alte Spielstände
+
+## Camp von vor Update 132: gemerkte Plätze verwerfen, Selbstgebautes auf Straßen und Bauplätzen zurückgeben (Holz und Geld).
+## Gibt true zurück, wenn umgebaut wurde.
+func umbau(data: Dictionary) -> bool:
+	var p = data.get("prog")
+	if typeof(p) != TYPE_DICTIONARY or int(p.get("lager_v", 1)) >= VERSION:
+		return false
+	data.erase("stations")
+	for k in ["fk_platz", "bf_platz", "h2_platz", "ritz"]:  # ritz: Baum-Nummern, der Wald ist neu gewachsen
+		p.erase(k)
+	var tr = p.get("trampel")  # ausgetretene Felder, die jetzt im Camp liegen
+	if typeof(tr) == TYPE_DICTIONARY:
+		for k in tr.keys():
+			var xz: PackedStringArray = str(k).split(",")
+			if xz.size() == 2 and Vector2(float(xz[0]) * 5.0 - MITTE.x, float(xz[1]) * 5.0 - MITTE.z).length() < TOR_R + 4.0:
+				tr.erase(k)
+	return true
+
+
+## Bauteile, die auf einer Straße oder einer Plan-Fläche stehen: abbauen, Holz und Geld zurück. Gibt die Anzahl zurück.
+func bauteile_raeumen() -> int:
+	var weg := []
+	for id in main.pieces:
+		var pc: Dictionary = main.pieces[id]
+		var r: float = float(main.PIECES[pc.type].r) * 0.5
+		if auf_strasse(pc.pos, r) or flaeche(pc.pos, "", r) != "":
+			weg.append(id)
+	for id in weg:
+		var t: int = main.pieces[id].type
+		main.wood_store += int(main.PIECES[t].cost)
+		main.money += float(main.PIECES[t].get("geld", 0.0)) * main.geld_s()
+		main.pieces[id].node.queue_free()
+		main.pieces.erase(id)
+	return weg.size()
+
+
+## Nach dem Laden eines alten Camps: Bauteile abräumen, Helfer-Posten vor die Tore, Bescheid sagen
+func nach_umbau() -> void:
+	var n := bauteile_raeumen()
+	var hws = main.prog.get("hw", [])
+	if typeof(hws) == TYPE_ARRAY:
+		for hw in hws:
+			var po = hw.get("post") if typeof(hw) == TYPE_DICTIONARY else null
+			if typeof(po) == TYPE_ARRAY and po.size() >= 2:
+				var v := Vector2(float(po[0]) - MITTE.x, float(po[1]) - MITTE.z)
+				if v.length() < TOR_R + 2.0:
+					v = (v.normalized() if v.length() > 1.0 else Vector2.DOWN) * 88.0
+					po[0] = v.x + MITTE.x
+					po[1] = v.y + MITTE.z
+	main.notify_local("Das Camp ist neu und viel größer! Alles hat jetzt seinen Platz an einer Straße.%s" % (" %d Bauteile standen im Weg: Holz und Geld sind zurück." % n if n > 0 else ""))
+
+
+# ---------------------------------------------------------------- Prüfen (--selftest)
+
+func selbsttest() -> Array:
+	var f := []
+	for a in PLAN:
+		var ea: Array = PLAN[a]
+		var ecken := [Vector3.ZERO]
+		for sx in [-0.5, 0.5]:
+			for sz in [-0.5, 0.5]:
+				ecken.append(Vector3(sx * ea[3], 0, sz * ea[4]))
+		for q in ecken:
+			var w := ort(a) + Basis(Vector3.UP, dreh(a)) * (q as Vector3)
+			if flaeche(w, a) != "":
+				f.append("plan %s auf %s" % [a, flaeche(w, a)])
+			if ea[6] != "mitte" and a != "ExpeditionsTor" and auf_strasse(w):
+				f.append("plan %s auf der straße" % a)
+	for e in FREI:
+		if flaeche(Vector3(e[0], 0, e[1])) != "" or auf_strasse(Vector3(e[0], 0, e[1])):
+			f.append("bauplatz belegt %s" % str(e))
+	var alt := {"stations": {"rad": [-9, 256, 0.0]}, "prog": {"fk_platz": {"Museum": [1, 2, 0.0, 113]}, "trampel": {"0,54": 3, "100,100": 2}}}
+	if not umbau(alt) or alt.has("stations") or alt.prog.has("fk_platz") or alt.prog.trampel.size() != 1:
+		f.append("umbau %s" % str(alt))
+	if umbau({"stations": {}, "prog": {"lager_v": float(VERSION)}}) or umbau({}):
+		f.append("umbau neu")
+	# Affe hinter einer Wand: muss außen herum ans Ziel, nie durch die Kiste
+	var wand := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(10, 3, 4)
+	cs.shape = bs
+	wand.add_child(cs)
+	main.add_child(wand)
+	var c := Vector3(0, 0, 3000)  # leerer Boden weit draußen
+	wand.global_position = c + Vector3(0, 1.5, 0)
+	await main.get_tree().physics_frame
+	await main.get_tree().physics_frame
+	for start in [Vector3(0.3, 0, -6), Vector3(-4, 0, -5), Vector3(4.6, 0, -4)]:
+		var d := {}  # wie ein Affe, der immer dasselbe Ziel will
+		var p: Vector3 = c + start
+		var ziel := c + Vector3(0.0, 0, 6)
+		var drin := false
+		for i in 400:
+			p = schritt(d, p, ziel, 0.15, 0.05)
+			drin = drin or (absf(p.x - c.x) < 5.0 and absf(p.z - c.z) < 2.0)
+		if drin or p.distance_to(ziel) > 1.0:
+			f.append("affe wand drin %s rest %.1f" % [drin, p.distance_to(ziel)])
+	wand.queue_free()
+	return f

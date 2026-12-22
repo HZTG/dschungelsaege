@@ -85,6 +85,8 @@ func ankunft(s: int, n: int, geld: float, quelle: String, von: Vector3) -> float
 	h.wege[quelle] = [int(w[0]) + n, float(w[1]) + bezahlt]
 	dirty = true
 	ankunft_fx.rpc(von, mini(n, 6), bezahlt, rein)
+	if quelle == "helfer":
+		main.helfer_geld += bezahlt
 	return bezahlt
 
 
@@ -148,8 +150,8 @@ func bauen() -> void:
 		cs.position = b[1]
 		body.add_child(cs)
 	_schild("HOLZHOF", Vector3(0, 2.82, -3.34), 40, Color(0.3, 0.16, 0.06))
-	_schild("VERKAUFEN", HEBEL + Vector3(-0.45, 0.42, -0.25), 14, Color(0.25, 0.55, 0.25)).outline_size = 6
-	_schild("EINLAGERN", HEBEL + Vector3(0.45, 0.42, -0.25), 14, Color(0.22, 0.4, 0.7)).outline_size = 6
+	_schild("VERKAUFEN", HEBEL + Vector3(-0.45, 0.42, -0.25), 24, Color(0.25, 0.55, 0.25)).outline_size = 6
+	_schild("EINLAGERN", HEBEL + Vector3(0.45, 0.42, -0.25), 24, Color(0.22, 0.4, 0.7)).outline_size = 6
 	tafel = _schild("", Vector3(-2.7, 1.78, -1.42), 20, Color(0.25, 0.14, 0.05))
 	tafel.width = 420
 	tafel.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -194,6 +196,8 @@ func _schild(text: String, pos: Vector3, size: int, col: Color, ry := PI) -> Lab
 
 ## Freier Platz neben der Sägemühle, Tor zur Camp-Mitte (nichts darf ineinander stecken)
 func _platz() -> void:
+	if main.lager_platz(node, PLATZ):  # Update 132: fester Platz im Lagerplan
+		return
 	var c: Vector3 = main.station_pos.get("muehle", main.CENTER)
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
@@ -279,9 +283,7 @@ func _schaut(reich: float, wo: Vector3) -> bool:
 	var ziel: Vector3 = node.global_transform * wo
 	if main._flat(lp.global_position).distance_to(main._flat(ziel)) > reich:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	return fw.dot((ziel - co).normalized()) > 0.82
+	return main.interact.blick(ziel, self) > 0.82
 
 
 func target(_pos: Vector3) -> Array:
@@ -321,11 +323,11 @@ func _karte() -> void:
 		return
 	var s := "[b]Holzhof[/b]  ·  hier kommt alles Holz an\nHebel: "
 	if lager_an():
-		s += "[b]EINLAGERN[/b] – Stämme gehen ins Holzlager (%d / %d), Riesenstämme werden verkauft" % [main.wood_store, main.wood_cap()]
+		s += "[b]EINLAGERN[/b], Holz geht ins Lager (%d / %d)" % [main.wood_store, main.wood_cap()]
 	else:
-		s += "[b]VERKAUFEN[/b] – Holz wird zu Geld"
-	s += "\nVielfalt-Bonus: [b]+%d %%[/b] (%d Wege in 5 Min.). Jeder weitere Weg +5 %%, bis +30 %%." % [int(round((vielfalt_mult() - 1.0) * 100.0)), vielfalt()]
-	s += "\n[color=#6b4a1e]Wege: Rucksack, Laster, Schubkarre, Fließband, Wackel-Turm, Riesenstamm, Helfer[/color]"
+		s += "[b]VERKAUFEN[/b], Holz wird zu Geld"
+	s += "\nVielfalt-Bonus: [b]+%d %%[/b] (%d Wege in 5 Min.)" % [int(round((vielfalt_mult() - 1.0) * 100.0)), vielfalt()]
+	s += "\n[color=#6b4a1e]Jeder neue Weg gibt +5 %, bis +30 %: Rucksack, Laster, Karre, Fließband, Turm, Helfer.[/color]"
 	st.fremd = [node.global_transform * Vector3(-4.6, 2.2, -1.3), main.icon_tex("st_truhe"), s]
 
 

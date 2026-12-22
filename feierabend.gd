@@ -36,14 +36,14 @@ func bauen() -> void:
 	cl.mi("Kreidetafel", tafel)
 	tafel_txt = Label3D.new()
 	tafel_txt.font = main.font_bold
-	tafel_txt.font_size = 22
+	tafel_txt.font_size = 26
 	tafel_txt.pixel_size = 0.004
 	tafel_txt.modulate = Color(0.95, 0.95, 0.9)
 	tafel_txt.outline_size = 0
 	tafel_txt.width = 290
 	tafel_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tafel_txt.position = Vector3(0, 1.25, -0.28)  # Blender y 0.25 -> Godot z -0.25, knapp davor
-	tafel_txt.rotation = Vector3(-0.12, PI, 0)
+	tafel_txt.position = Vector3(0, 1.25, -0.29)  # Blender y 0.25 -> Godot z -0.25, knapp davor
+	tafel_txt.rotation = Vector3(0.12, PI, 0)  # so schräg wie die Tafel, sonst steckt die obere Hälfte im Holz
 	tafel.add_child(tafel_txt)
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
@@ -108,7 +108,7 @@ func _process(delta: float) -> void:
 		sig = s
 		_tafel()
 	if cl.schaut(tafel.global_position + Vector3(0, 1.3, 0), 6.0):
-		main.stationen.fremd = [tafel.global_position + Vector3(0, 2.3, 0), main.icon_tex("item_seite"), "[b]Feierabend-Tafel[/b]\nAbends an die 4 Plätze am Feuer setzen ([E]).\nWer nachts 30 s am Feuer sitzt: [b]+3 %[/b] Geld am nächsten Tag fürs Team, mit Stockbrot oder Marshmallow +1 % mehr (bis +15 %)."]
+		main.stationen.fremd = [tafel.global_position + Vector3(0, 2.3, 0), main.icon_tex("item_seite"), "[b]Feierabend-Tafel[/b]\nSetz dich nachts 30 s ans Feuer ([E]).\nMorgen fürs Team: [b]+3 %[/b] Geld pro Spieler.\nMit Stockbrot oder Marshmallow +1 % mehr."]
 
 
 func _host(delta: float) -> void:
@@ -292,7 +292,7 @@ func target(pos: Vector3) -> Array:
 	if not abends():
 		return []
 	for k in 4:
-		if main._flat(pos).distance_to(sitz_pos(k)) < 1.0 and not k in sitz.values():
+		if main._flat(pos).distance_to(sitz_pos(k)) < 1.8 and cl.schaut(sitz_pos(k) + Vector3(0, 0.4, 0), 1.8, 0.7) and not k in sitz.values():
 			return ["sitzen", k]
 	return []
 

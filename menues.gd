@@ -26,7 +26,6 @@ const LADE_TIPPS := [
 ]
 const LADE_BILD := ["st_muehle", "st_gbaum", "st_tierhaus", "opa", "st_denkmal", "st_halle", "affenkoenig", "st_schmiede"]
 
-var last_inv := {}
 
 
 func _ready() -> void:
@@ -62,7 +61,7 @@ func _axt_cursor() -> void:
 
 ## ui_seele.appear ruft das bei jedem neuen Fenster auf
 func stil(kind: String) -> void:
-	if main.overlay:
+	if main.overlay and not main.guistil:  # im Holz-Stil sehen alle Fenster gleich aus
 		main.overlay.self_modulate = STIL.get(kind, Color.WHITE)
 
 
@@ -121,22 +120,6 @@ func konfetti() -> void:
 	main.overlay_layer.add_child(p)
 	p.emitting = true
 	get_tree().create_timer(1.6).timeout.connect(p.queue_free)
-
-
-## main.set_inv: was mehr geworden ist, huepft in der Leiste
-func inv_changed(items: Dictionary) -> void:
-	if headless:
-		last_inv = items.duplicate()
-		return
-	for i in main.hotbar_slots.size():
-		var it: String = main.HOTBAR[i]
-		if int(items.get(it, 0)) > int(last_inv.get(it, 0)) and not last_inv.is_empty():
-			var pc: Control = main.hotbar_slots[i].panel
-			pc.pivot_offset = pc.size / 2.0
-			var tw := pc.create_tween()
-			tw.tween_property(pc, "position:y", pc.position.y - 14.0, 0.12).set_ease(Tween.EASE_OUT)
-			tw.tween_property(pc, "position:y", pc.position.y, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	last_inv = items.duplicate()
 
 
 # ---------------------------------------------------------------- 3D-Vorschau
@@ -199,18 +182,18 @@ func schmiede_vorschau() -> void:
 	var r: HBoxContainer = main._row(card)
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	var now: int = main.tool_tier()
-	var nxt: int = mini((main.tool_level + 1) / 5, main.TOOL_TIERS.size() - 1)
+	var nxt: int = mini(main.tool_ziel(main.tool_level) / 5, main.TOOL_TIERS.size() - 1)
 	var g := "res://models/werkzeug.glb"
 	var v1 := VBoxContainer.new()
 	r.add_child(v1)
 	preview(v1, mesh_root(main.glb_mesh(g, "Tool%d" % main.tool_m(now)), 2.2), Vector2(170, 150), 4.2, 0.3, 0.0)
 	main._lbl(v1, 15, Color(0.3, 0.18, 0.08)).text = "Jetzt: %s" % main.TOOL_TIERS[now].name
 	var ar: Label = main._lbl(r, 34, Color(0.18, 0.48, 0.12))
-	ar.text = "  ->  "
+	ar.text = "  →  "
 	var v2 := VBoxContainer.new()
 	r.add_child(v2)
 	preview(v2, mesh_root(main.glb_mesh(g, "Tool%d" % main.tool_m(nxt)), 2.2), Vector2(170, 150), 4.2, 0.3, 0.0)
-	main._lbl(v2, 15, Color(0.18, 0.48, 0.12)).text = ("Neu: %s!" % main.TOOL_TIERS[nxt].name) if nxt != now else "Gleiche Axt, schärfer"
+	main._lbl(v2, 15, Color(0.18, 0.48, 0.12)).text = ("Neu: %s!" % main.TOOL_TIERS[nxt].name) if nxt != now else ("Gleiche Axt, geschliffen" if main.tool_schritt(main.tool_level) == "Schleifen" else "Gleiche Axt, veredelt")
 
 
 ## Pausenmenue: deine Figur dreht sich
@@ -219,9 +202,10 @@ func figur(parent: Node) -> void:
 		return
 	var copy: Node3D = main.local_player.model.duplicate()
 	copy.transform = Transform3D.IDENTITY
+	copy.visible = true  # in der Ich-Sicht ist die eigene Figur aus
 	var root := Node3D.new()
 	root.add_child(copy)
-	var c := preview(parent, root, Vector2(180, 180), 4.0, 1.5, 1.0)
+	var c := preview(parent, root, Vector2(260, 180), 4.0, 1.5, 1.0)
 	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 

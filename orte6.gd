@@ -36,7 +36,7 @@ func bauen() -> void:
 	kipp.position = Vector3(0, 1.24, 0)
 	kipp.rotation.x = 1.2
 	dinge.pult.add_child(kipp)
-	pult_lbl = w.schild("", Vector3.ZERO, kipp, 14)
+	pult_lbl = w.schild("", Vector3(0, 0, -0.06), kipp, 14)
 	w.modell("Kartentisch", dinge.karte, Vector3.ZERO, AABB(Vector3(-1.35, 0, -1.35), Vector3(2.7, 1.05, 2.7)))
 	w.schild("WELTKARTE", Vector3(0, 0.96, -1.37), dinge.karte, 22)
 	for i in 6:
@@ -124,12 +124,9 @@ func _zettel() -> void:
 
 
 func _naechstes(pos: Vector3) -> String:
-	for k in dinge:
-		var n: Node3D = dinge[k]
-		var hoch := 1.0 if k != "brett" else 1.5
-		if w.schaut(n.global_position + Vector3(0, hoch, 0), 3.2 if k != "karte" else 3.6, 0.55):
-			return k
-	return ""
+	var ks := dinge.keys()
+	var i: int = main.interact.bester(ks.map(func(k): return [dinge[k].global_position + Vector3(0, 1.0 if k != "brett" else 1.5, 0), 3.2 if k != "karte" else 3.6, 0.7]))
+	return ks[i] if i >= 0 else ""
 
 
 func target(pos: Vector3) -> Array:

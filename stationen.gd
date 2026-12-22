@@ -3,7 +3,7 @@ extends Node
 ## überarbeiten vieleicht ne hütte mit den stationen zum upgraden"). Am alten Erfinder-Platz steht die Baumeister-Hütte:
 ## drinnen ein Modelltisch pro Station mit einer kleinen Nachbildung der Station. Vorne am Tisch hängen ihre Upgrades als
 ## Plaketten, das Namensschild baut die Station aus (Holz + Geld). Hinschauen zeigt eine Holzkarte am Ding, [E] kauft.
-## Jede Stufe baut draußen an der echten Station sichtbar etwas an (Laterne, Wimpel, Schuppen, Kronen-Pfosten),
+## Jede Stufe baut draußen an der echten Station sichtbar etwas an (eigene Teile je Station, siehe ausbau.gd),
 ## und das Modell auf dem Tisch wächst mit. Daten: prog.st_lvl {station: 1..5}.
 ## Modelle: art/stationen.py -> models/stationen.glb, art/baumeister.py -> models/baumeister.glb.
 
@@ -24,10 +24,10 @@ var ziel: Array = []   # aktuell angeschaut: ["st", "upg", key] / ["st", "ausbau
 var karte: PanelContainer
 var karte_txt: RichTextLabel
 var karte_icon: TextureRect
+var karte_roh := ""
 var fremd: Array = []  # [Weltpunkt, Icon, Text]: Karte für andere Dinge (Talent-Baum), wenn hier nichts angeschaut wird
 var scharf_k := ""     # teurer Kauf: zweites [E] innerhalb kurzer Zeit
 var scharf_t := 0.0
-var bau_t := {}        # station -> Geruest-Restzeit
 var platz_t := 0.0     # Sekunden seit Spielstart; bei 0.1 s und 3 s wird geprüft
 var platziert := 0     # nach dem Weltbau nochmal freie Seiten suchen (manche Deko entsteht erst nach den Tischen)
 
@@ -112,7 +112,8 @@ func _nachziehen() -> void:
 # ================================================================ Welt
 
 const PLATZ := AABB(Vector3(-5.0, 0.1, -2.6), Vector3(7.7, 3.4, 3.5))  # Standard-Platz für _treffer (Helfer-Schule nutzt eigenen)
-const DEKO_PLATZ := AABB(Vector3(-3.4, 0.1, -1.2), Vector3(5.6, 3.7, 2.4))  # Laterne, Wimpel, Schuppen, Kronen-Pfosten neben der Station
+const ARBEIT := [AABB(Vector3(2.2, 0.1, -1.0), Vector3(2.2, 2.5, 1.4)), AABB(Vector3(1.6, 0.1, 1.9), Vector3(3.3, 2.5, 2.4)), AABB(Vector3(-6.3, 0.1, 0.3), Vector3(2.2, 2.5, 1.5))]
+const DEKO_PLATZ := AABB(Vector3(-3.4, 0.1, -1.2), Vector3(5.6, 3.7, 2.4))  # Ausbau-Wand und die Teile der Stufen 2-5 neben der Station
 const HUT_PLATZ := AABB(Vector3(-3.9, 0.1, -3.7), Vector3(7.8, 4.6, 7.0))
 const BM_GLB := "res://models/baumeister.glb"
 ## Tisch-Plätze in der Hütte (Eingang bei -Z): hinten drei, links und rechts je zwei, alle schauen zur Mitte
@@ -240,6 +241,11 @@ func _huette_bauen() -> void:
 		hut.add_child(li)
 
 
+## Arbeitsplätze einer Station (in ihrem eigenen Raum), die frei bleiben müssen: Esse, Amboss mit Wassereimer, Schleifstein
+func _arbeit(sn: Node3D) -> Array:
+	return ARBEIT if sn == main.station_nodes.get("schmiede") else []
+
+
 ## Adrian: nichts soll ineinander buggen. Die Ausbau-Teile kommen an die Seite der Station, wo nichts anderes steht.
 func _platz_waehlen(sn: Node3D, n: Node3D, alle: Array, platz := PLATZ) -> void:
 	var box := _aabb(sn)
@@ -258,6 +264,11 @@ func _platz_waehlen(sn: Node3D, n: Node3D, alle: Array, platz := PLATZ) -> void:
 		n.position = k[0]
 		n.rotation.y = k[1]
 		var treffer := _treffer(n, alle, platz).size()
+		for a in _arbeit(sn):  # sonst steht die Wand mitten im Amboss und vor der Kamera der Schmiede-Szene
+			if (n.transform * platz).intersects(a):
+				treffer += 10
+		if main.LP.auf_strasse(n.global_position, 0.8):  # Update 132: Ausbau-Deko nicht auf die Straße
+			treffer += 3
 		if treffer < best:
 			best = treffer
 			wahl = k
@@ -276,14 +287,25 @@ func neu_platzieren() -> void:
 
 ## Was steckt im Platz? Feste Körper (Häuser, Hecken, Podeste) genau über die Physik,
 ## kleine Deko ohne Kollision über ihre Box.
-func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
-	var out := []
-	var welt: AABB = n.global_transform * platz
-	var np: Vector3 = n.global_position
+## Update 131 (Ruckler nach dem Laden): eine Platz-Suche prüft bis zu ~150 Kandidaten gegen ~2800 Meshes.
+## Die Welt-Boxen der anderen Meshes ändern sich während einer Suche nicht (nur n bewegt sich),
+## darum einmal pro Suche (gleiche Liste, gleicher Knoten) ausrechnen statt bei jedem Kandidaten.
+var _tc_src: Array = []
+var _tc_n: Node3D = null
+var _tc_m: Array = []
+var _tc_b: Array[AABB] = []
+var _tc_c: PackedVector3Array = PackedVector3Array()
+var _tc_frame := -1
+
+
+func _treffer_boxen(n: Node3D, alle: Array) -> void:
+	_tc_src = alle
+	_tc_n = n
+	_tc_m = []
+	_tc_b = []
+	_tc_c = PackedVector3Array()
 	for mi in alle:
 		if not is_instance_valid(mi) or not mi.is_inside_tree():
-			continue
-		if mi.global_position.distance_squared_to(np) > 900.0:  # Update 129: zuerst der billige Abstand (die meisten sind weit weg), das sparte Sekunden beim Start
 			continue
 		if not mi.is_visible_in_tree() or mi.mesh == null or n.is_ancestor_of(mi):
 			continue
@@ -292,8 +314,23 @@ func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 		var b: AABB = mi.global_transform * mi.get_aabb()
 		if b.size.y < 0.15 or b.size.length() > 8.0:  # Boden, Wege; Grosses prueft die Physik
 			continue
-		if b.intersects(welt):
-			out.append(mi)
+		_tc_m.append(mi)
+		_tc_b.append(b)
+		_tc_c.append(b.get_center())
+
+
+func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
+	var out := []
+	var welt: AABB = n.global_transform * platz
+	var np: Vector3 = n.global_position
+	if not is_same(alle, _tc_src) or _tc_n != n or Engine.get_process_frames() != _tc_frame:
+		_tc_frame = Engine.get_process_frames()
+		_treffer_boxen(n, alle)
+	for i in _tc_m.size():
+		if _tc_c[i].distance_squared_to(np) > 900.0:  # zuerst der billige Abstand (die meisten sind weit weg)
+			continue
+		if _tc_b[i].intersects(welt) and is_instance_valid(_tc_m[i]):
+			out.append(_tc_m[i])
 	if hut and n != hut and hut.is_inside_tree() and (hut.global_transform * HUT_PLATZ).intersects(welt):
 		out.append(hut)  # Vorplatz der Baumeister-Hütte bleibt frei
 	var hh = main.holzhof.node if main.holzhof else null
@@ -362,7 +399,7 @@ func _mini_bauen(st: String) -> void:
 	var teile := []
 	var box := AABB()
 	for mi in sn.find_children("*", "MeshInstance3D", true, false):
-		if mi.mesh == null or not mi.is_visible_in_tree() or str(mi.name) == "Geruest" or mi.mesh == schild_mesh:
+		if mi.mesh == null or not mi.is_visible_in_tree() or mi.mesh == schild_mesh:
 			continue
 		var t: Transform3D = inv * mi.global_transform
 		var b: AABB = t * mi.get_aabb()
@@ -416,32 +453,10 @@ func _deko(st: String, lv: int) -> void:
 		return
 	deko.set_meta("lv", lv)
 	for c in deko.get_children():
-		if str(c.name) != "Geruest":
+		if str(c.name) != "Wand":
 			deko.remove_child(c)
 			c.queue_free()
-	var teile := [["StLaterne", 2, Vector3(1.8, 0, 0), 0.0, GLB], ["StWimpel", 3, Vector3(0.7, 0, 0.2), 0.0, GLB],
-		["StAnbau", 4, Vector3(-1.05, 0, 0), 0.0, GLB], ["StKronenPfosten", 5, Vector3(-2.75, 0, 0), 0.0, BM_GLB]]
-	for t in teile:
-		if lv < int(t[1]):
-			continue
-		var mi := MeshInstance3D.new()
-		mi.mesh = main.glb_mesh(t[4], t[0])
-		mi.position = t[2]
-		mi.rotation.y = t[3]
-		deko.add_child(mi)
-		if t[0] == "StKronenPfosten":
-			var g := MeshInstance3D.new()
-			g.mesh = main.glb_mesh(GLB, "StGold")
-			g.scale = Vector3.ONE * 0.45
-			g.position = t[2] + Vector3(0.6, 1.98, 0)
-			deko.add_child(g)
-		if t[0] == "StLaterne" and not headless:
-			var li := OmniLight3D.new()
-			li.light_color = Color(1, 0.75, 0.4)
-			li.omni_range = 5.0
-			li.light_energy = 0.9
-			li.position = t[2] + Vector3(0, 1.7, -0.42)
-			deko.add_child(li)
+	main.ausbau.station_bauen(st, deko, lv)  # ausbau.gd: eigene Teile je Station
 	_mini_bauen(st)
 
 
@@ -460,13 +475,6 @@ func _process(delta: float) -> void:
 		if s != sig:
 			sig = s
 			auffrischen()
-	for st in bau_t.keys():
-		bau_t[st] -= delta
-		if bau_t[st] <= 0.0:
-			var g = tische[st].deko.get_node_or_null("Geruest")
-			if g:
-				g.queue_free()
-			bau_t.erase(st)
 	_karte_zeigen()
 
 
@@ -486,8 +494,6 @@ func target(pos: Vector3) -> Array:
 	if cam == null or main.overlay_kind != "" or main.build_mode:
 		ziel = []
 		return []
-	var co: Vector3 = cam.global_position
-	var fw: Vector3 = -cam.global_transform.basis.z
 	var best := BLICK
 	var t: Array = []
 	for st in tische:
@@ -500,7 +506,7 @@ func target(pos: Vector3) -> Array:
 		for pk in punkte:
 			if main._flat(pos).distance_to(main._flat(pk[0])) > REICH:
 				continue
-			var d := fw.dot((pk[0] - co).normalized())
+			var d: float = main.interact.blick(pk[0], self)
 			if d > best:
 				best = d
 				t = pk[1]
@@ -508,8 +514,12 @@ func target(pos: Vector3) -> Array:
 	if not t.is_empty():  # Update 105 (Adrian: "anstatt in der bauhütte ... direkt am Baum"): hier wird nichts mehr gekauft
 		var st2: String = main.stationen.station_von(t[2]) if str(t[1]) == "upg" else str(t[2])
 		hut_fremd = [(tische[st2].node as Node3D).global_transform * Vector3(0.9, 1.2, 0), main.icon_tex("st_" + st2),
-			"[b]%s[/b]  %s\nDas ist das Modell der Station. Upgrades kaufst du jetzt an [b]deinem eigenen Baum[/b] (Kompass: Mein Baum), ausbauen kannst du direkt an der Station oder am Baum." % [main.BUILDINGS[st2].name, "★".repeat(stufe(st2))]]
+			"[b]%s[/b]  %s\nEin Modell der echten Station.\nUpgrades gibt es an [b]deinem Baum[/b] (Kompass: Mein Baum)." % [main.BUILDINGS[st2].name, "★".repeat(stufe(st2))]]
 	return []
+
+
+func grund(t: Array) -> String:
+	return main.upg_lock(t[2]) if str(t[1]) == "upg" else ausbau_lock(t[2])
 
 
 func prompt(t: Array) -> String:
@@ -557,34 +567,67 @@ func _plakette_wackeln(k: String) -> void:
 			tw.tween_property(p, "rotation:z", 0.0, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
+const KARTE_WARTEN := 350  # ms hinschauen, bis die Karte kommt
+const KARTE_GR := 0.78
+var karte_seit := 0
+var karte_zuletzt := 0
+const KARTE_HALT := 300  # ms: so lange bleibt eine Karte ohne neue Meldung stehen
+var gemerkt: Array = []
+var gemerkt_ms := 0
+
+
 func _karte_bauen() -> void:
 	if headless or main.ui_root == null or not main.ui_root.is_inside_tree():
 		return
-	karte = PanelContainer.new()
-	karte.add_theme_stylebox_override("panel", main.ui_sb("card", Vector4(30, 30, 30, 30), Vector4(16, 14, 16, 12)))
+	var g = main.guistil
+	if g == null:
+		return
+	if not g.umgebaut:
+		g._umbauen()  # Schrift und Farben kommen aus dem Fenster-Stil
+	karte = PanelContainer.new()  # gleiche Kachel wie in den Fenstern
+	karte.add_theme_stylebox_override("panel", g.kachel_sb("card"))
 	karte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	karte.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # glatte Schrift bei jeder Größe
 	karte.visible = false
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	karte.add_child(h)
-	karte_icon = TextureRect.new()
-	karte_icon.custom_minimum_size = Vector2(56, 56)
-	karte_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	karte_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	karte_icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	h.add_child(karte_icon)
-	karte_txt = RichTextLabel.new()
-	karte_txt.bbcode_enabled = true
-	karte_txt.fit_content = true
-	karte_txt.scroll_active = false
-	karte_txt.custom_minimum_size = Vector2(270, 0)
-	karte_txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	karte_txt.add_theme_color_override("default_color", Color(0.22, 0.13, 0.06))
-	karte_txt.add_theme_font_size_override("normal_font_size", 16)
-	karte_txt.add_theme_font_size_override("bold_font_size", 20)
-	h.add_child(karte_txt)
+	var med: Control = g.medaillon("", g.GOLD, 52)
+	med.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	karte_icon = med.get_child(0)
+	h.add_child(med)
+	karte_txt = g.absatz(h, "", 17)
+	karte_txt.custom_minimum_size = Vector2(290, 0)
+	karte_txt.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _karte_setzen übersetzt vorher
+	karte_txt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	karte_txt.add_theme_font_override("normal_font", g.schrift)
+	karte_txt.add_theme_font_override("bold_font", g.schrift_fett)
+	g.anpassen()  # Schrift scharf auch vor dem ersten Fenster
 	main.ui_root.add_child(karte)
+
+
+## Lange Karten verlieren zuerst ihre braunen Tipp-Zeilen: sie sollen nicht das halbe Bild verdecken
+static func _kurz(s: String) -> String:
+	var z := s.split("\n", false)
+	if z.size() <= 4:
+		return s
+	return "\n".join(Array(z).filter(func(x): return not x.begins_with("[color=#6b4a1e]")))
+
+
+## Erster fetter Text = Name, groß. Nur neu setzen, wenn sich etwas ändert (wird jeden Bild gerufen)
+func _karte_setzen(bild: Texture2D, s: String) -> void:
+	s = tr(s)
+	if s == karte_roh and karte_icon.texture == bild:
+		return
+	karte_roh = s
+	s = _kurz(s)
+	karte_icon.texture = bild
+	var e := s.find("[/b]")
+	var rest := s.substr(e + 4)
+	if rest.begins_with("  ·  "):
+		rest = "\n" + rest.substr(5)
+	karte_txt.text = "[font_size=21][b]" + s.substr(3, e - 3) + "[/b][/font_size]" + rest if s.begins_with("[b]") and e > 0 else s
 
 
 ## Pyramiden-Prinzip: die Infos stehen neben dem Ding, das man anschaut
@@ -597,21 +640,33 @@ func _karte_zeigen() -> void:
 	var t: Array = ziel if main.overlay_kind == "" else []
 	if t.is_empty() and fremd.is_empty() and not hut_fremd.is_empty() and main.overlay_kind == "":
 		fremd = hut_fremd
+	# Manche Dinge melden ihre Karte nur alle paar Bilder, der Talent-Baum leert das Feld aber in jedem:
+	# kurz festhalten, sonst flackert die Karte (Schnitzerin Lotte)
+	if main.overlay_kind != "" or not t.is_empty():
+		gemerkt = []
+	elif not fremd.is_empty():
+		gemerkt = fremd
+		gemerkt_ms = Time.get_ticks_msec()
+	elif Time.get_ticks_msec() - gemerkt_ms < KARTE_HALT:
+		fremd = gemerkt
+	if t.is_empty() and not fremd.is_empty() and main.interact and not main.interact.ziel.is_empty():
+		var o: Vector3 = main.interact.oben()
+		if o != Vector3.INF and main._flat(o).distance_to(main._flat(fremd[0])) > 2.6:
+			fremd = []  # die Karte gehört zum Nachbarn, [E] meint etwas anderes
+			gemerkt = []
 	if cam == null or (t.is_empty() and fremd.is_empty()) or main.local_player == null:
 		karte.visible = false
 		return
 	var wp: Vector3
 	if t.is_empty():
 		wp = fremd[0]
-		karte_icon.texture = fremd[1]
-		karte_txt.text = fremd[2]
+		_karte_setzen(fremd[1], fremd[2])
 	elif str(t[1]) == "upg":
 		var k: String = t[2]
 		var st := station_von(k)
 		wp = (tische[st].node as Node3D).global_transform * Vector3(0.9, 0.9, 0)  # neben den Tisch, deckt keine Plakette zu
 		var d: Array = main.UPGRADES[k]
 		var lock: String = main.upg_lock(k)
-		karte_icon.texture = main.icon_tex(d[3])
 		var s := "[b]%s[/b]\n%s\nStufe [b]%d[/b] von %d" % [d[1], d[2], main.u(k), cap(k)]  # Update 101: nur eine Zahl
 		if cap(k) < int(d[4]):
 			s += "\n[color=#6b4a1e]Mehr Sterne an der Station: mehr Stufen.[/color]"
@@ -622,35 +677,41 @@ func _karte_zeigen() -> void:
 		else:
 			var p: float = main.upg_price(k)
 			s += "\n[b][color=%s]%s Geld[/color][/b]" % ["#2f7a1f" if main.money >= p else "#9a3b1e", main.fmt(p)]
-		karte_txt.text = s
+		_karte_setzen(main.icon_tex(d[3]), s)
 	else:
 		var st: String = t[2]
 		wp = (tische[st].node as Node3D).global_transform * Vector3(0.9, 1.2, 0)
-		karte_icon.texture = main.icon_tex("st_" + st)
 		var lv := stufe(st)
 		var s := "[b]%s[/b]  %s\n" % [main.BUILDINGS[st].name, "★".repeat(lv) + "☆".repeat(MAX_STUFE - lv)]
 		var why := ausbau_lock(st)
 		if lv >= MAX_STUFE:
 			s += "[color=#2f7a1f][b]Voll ausgebaut![/b][/color]"
 		else:
-			s += "Nächste Stufe: die Upgrades hier gehen weiter, und draußen wächst die echte Station.\n"
+			s += "Nächste Stufe: mehr Upgrades, und die Station wächst.%s\n" % ("  Dazu 1 Platz mehr in der Helfer-Crew." if st == "huette" else "")
 			var h: int = ST_HOLZ[lv + 1]
 			var p := ausbau_preis(st)
 			s += "[b][color=%s]%d Holz[/color][/b] aus dem Lager  +  [b][color=%s]%s Geld[/color][/b]" % [
 				"#2f7a1f" if main.wood_store >= h else "#9a3b1e", h, "#2f7a1f" if main.money >= p else "#9a3b1e", main.fmt(p)]
 			if why != "":
 				s += "\n[color=#9a3b1e]%s[/color]" % why
-		karte_txt.text = s
+		_karte_setzen(main.icon_tex("st_" + st), s)
 	if cam.is_position_behind(wp):
 		karte.visible = false
 		return
-	karte.visible = true
+	# Update 147 (Adrian: "verdeckt ja immer gleich alles"): erst nach kurzem Hinschauen, klein, am rechten Rand
+	var jetzt := Time.get_ticks_msec()
+	if jetzt - karte_zuletzt > 250:
+		karte_seit = jetzt
+	karte_zuletzt = jetzt
+	karte.visible = jetzt - karte_seit > KARTE_WARTEN
+	if not karte.visible:
+		return
+	karte.modulate.a = clampf((jetzt - karte_seit - KARTE_WARTEN) / 180.0, 0.0, 1.0)
 	karte.reset_size()
-	# Adrian: Karte schwamm beim Umschauen mit dem Ding mit -> jetzt fest rechts neben dem Fadenkreuz, gut lesbar
-	var mitte: Vector2 = main.ui_root.size * 0.5
-	var soll := Vector2(mitte.x + 60.0, mitte.y - karte.size.y * 0.5).clamp(Vector2(8, 60), main.ui_root.size - karte.size - Vector2(8, 120))
-	karte.position = soll if not karte.has_meta("pos_ok") else karte.position.lerp(soll, 0.35)
-	karte.set_meta("pos_ok", true)
+	var bild: Vector2 = main.ui_root.size
+	karte.scale = Vector2.ONE * KARTE_GR * main.menu_s() * maxf(1.0, bild.y / 720.0)  # auf jedem Bildschirm gleich gut lesbar
+	var gr: Vector2 = karte.size * karte.scale
+	karte.position = Vector2(bild.x - gr.x - 16.0, bild.y * 0.48 - gr.y * 0.5).clamp(Vector2(8, 60), bild - gr - Vector2(8, 120)).round()  # ganze Pixel, sonst flimmert die Schrift
 
 
 # ================================================================ Host: Station ausbauen
@@ -690,25 +751,10 @@ func ausbau_fx(st: String, n: int) -> void:
 	sig = ""
 	if not tische.has(st) or headless:
 		return
-	var d: Node3D = tische[st].deko
-	var g := MeshInstance3D.new()
-	g.name = "Geruest"
-	g.mesh = main.glb_mesh(GLB, "Geruest")
-	g.position = Vector3(0, 0, 0)
-	d.add_child(g)
-	bau_t[st] = 2.6
-	var pos: Vector3 = d.global_transform * Vector3(0, 1.6, 0)
+	auffrischen()
+	main.ausbau.station_show(st, n)
 	var tp: Vector3 = (tische[st].node as Node3D).global_transform * Vector3(0, 1.2, 0)
 	main.chips(tp, Color(0.75, 0.55, 0.3), 10)  # auf dem Modelltisch staubt es auch
-	for i in 6:  # Hämmern, Späne, dann Fanfare
-		get_tree().create_timer(0.3 * i).timeout.connect(func():
-			main.play_sfx("chop", pos, -4.0, randf_range(1.3, 1.6))
-			main.chips(pos + Vector3(randf_range(-1, 1), randf_range(0, 1), 0), Color(0.75, 0.55, 0.3), 8))
-	get_tree().create_timer(2.0).timeout.connect(func():
-		main.play_sfx("fanfare", tp, -4.0, 1.0)
-		main.confetti_at(tp + Vector3(0, 0.4, 0))
-		main.confetti_at(pos + Vector3(0, 1.2, 0))
-		main.float_text(tp + Vector3(0, 0.8, 0), "%s  %s" % [main.BUILDINGS[st].name, "★".repeat(n)], Color(1, 0.85, 0.3), 60))
 
 
 ## Prüf-Hilfe (--u95check / --u99check): welche fremden Modelle stecken in den Ausbau-Teilen oder in der Hütte? (Adrian: nichts soll ineinander buggen)

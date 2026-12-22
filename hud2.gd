@@ -17,22 +17,38 @@ var kreuz: Control
 var fake_aim: bool = "--u89aim" in OS.get_cmdline_user_args()
 var pill: HBoxContainer
 var pill_lbl: Label
+var pill_taste: Control
 var uhr: Control
+var leiste: Control        # unten links: was man mit welcher Taste aufmacht
 var acc := 0.0
 var t0 := 0.0
 var last_money := -1.0
 var einnahmen: Array = []   # [sek, betrag]
 var buff_total := {}        # buff -> ms Gesamtdauer (beim ersten Sehen gemerkt)
 var buff_neu := {}          # buff -> ms bis wann der Name daneben steht
+var karte: PanelContainer   # Erklär-Kärtchen unter der Maus
+var maus_frei := false      # [Alt] gehalten: Mauszeiger da, zum Drüberfahren
 var ziel := Vector3.INF     # Kompass-Ziel der obersten Aufgabe
 var ziel_name := ""
 
 const BUFF_ICON := {"speed": "item_kokos", "power": "item_melone", "monkey": "item_banane", "sell": "item_grillfisch", "pilz": "item_pilz",
-	"gold": "item_gold", "torte": "torte", "brot": "brot", "geschichte": "opa", "karte": "item_juwel", "pfau": "tier_pfau", "duett": "faultier"}
+	"gold": "item_gold", "torte": "torte", "brot": "brot", "geschichte": "opa", "karte": "item_juwel", "scharf": "item_messer", "zig": "item_zigarette", "joint": "item_joint", "zigarre": "item_zigarre", "ausgeruht": "item_hocker", "nickerchen": "wk_haengematte",
+	"pilzring": "fee", "tee": "item_trank_flink", "laune": "radio", "pfau": "tier_pfau", "duett": "faultier"}
 const BUFF_NAME := {"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft",
 	"zig": "Zigaretten-Kraft", "joint": "Joint-Glück", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen",
 	"pfau": "Pfauen-Glück", "geschichte": "Opas Geschichte", "pilzring": "Feenkraft", "torte": "Geburtstagstorte", "brot": "Bertas Brot",
-	"tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung", "gold": "Doppeltes Geld"}
+	"tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung", "gold": "Doppeltes Geld", "scharf": "Scharfe Axt"}
+## Was der Effekt wirklich macht (Zahlen: main.req_chop, sell_mult, player._local_move, werkstatt.REST, dorf.BUFF)
+const BUFF_TEXT := {"speed": "Du läufst 60 % schneller.", "power": "Deine Schläge sind doppelt so stark.", "monkey": "Affen klauen dir kein Holz.", "sell": "Dein Holz bringt 30 % mehr Geld.",
+	"pilz": "Jeder gefällte Baum gibt 1 Stamm mehr.", "gold": "Alle im Team bekommen doppeltes Geld.", "zig": "Deine Schläge sind 30 % stärker.", "joint": "Schwachstellen am Baum sind riesig. Essen wirkt doppelt so lange.",
+	"zigarre": "Dein Holz bringt 50 % mehr Geld.", "ausgeruht": "Deine Schläge sind 10 % stärker.", "nickerchen": "Deine Schläge sind 15 % stärker.", "scharf": "Deine Schläge sind 25 % stärker, und das Holz wird schöner.",
+	"pfau": "Deine Schläge sind 5 % stärker.", "geschichte": "Deine Schläge sind 5 % stärker.", "pilzring": "Deine Schläge sind 5 % stärker.", "torte": "Deine Schläge sind 10 % stärker.", "brot": "Deine Schläge sind 6 % stärker.",
+	"tee": "Deine Schläge sind 8 % stärker.", "laune": "Deine Schläge sind 8 % stärker.", "duett": "Deine Schläge sind 10 % stärker.", "karte": "Deine Schläge sind 15 % stärker.",
+	"kapisatt": "Dein Kapi läuft schneller, wenn du auf ihm reitest.", "fackel": "Deine Fackel aus Harz brennt."}
+## [Taste (Aktion), Bild, Name]: Adrian "man soll so icons haben, dass man weiß, dass das Handy existiert"
+const LEISTE := [["holztafel", "ht_tafel", "Holztafel"], ["inventory", "f_rucksack", "Rucksack"], ["weltkarte", "ht_karte", "Karte"], ["aufgaben", "f_buch", "Aufgaben"], ["photo", "ht_foto", "Foto"]]
+const LEISTE_TEXT := ["Deine Tafel aus Holz: Helfer, Preise, Affen-Kurier, Weg nach Hause und mehr.", "Alles, was du dabei hast.", "Der ganze Dschungel von oben.", "Was gerade zu tun ist.", "Mit der alten Kamera Fotos machen."]
+const LEISTE_B := 66.0
 const GRUEN := Color(0.62, 0.95, 0.45)
 const GOLD := Color(1, 0.84, 0.35)
 
@@ -63,6 +79,10 @@ func _process(delta: float) -> void:
 		buffs.queue_redraw()
 	if uhr:
 		uhr.queue_redraw()
+	_erklaeren()
+	if leiste:
+		leiste.visible = not main.build_mode
+		leiste.queue_redraw()
 	if ring:
 		_ring_tick()
 	if pill:
@@ -125,6 +145,15 @@ func _bau() -> void:
 	m.info_label.add_theme_font_size_override("font_size", 15)
 	if m.mobile:
 		return
+	leiste = Control.new()
+	leiste.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	leiste.offset_left = 14
+	leiste.offset_right = 14 + LEISTE_B * LEISTE.size()
+	leiste.offset_top = -92
+	leiste.offset_bottom = -10
+	leiste.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	leiste.draw.connect(_leiste_draw)
+	root.add_child(leiste)
 	# Update 89 (Adrian: Leiste nicht am Fadenkreuz): Baum-Leiste oben unter dem Kompass
 	ring = Control.new()
 	ring.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -146,15 +175,15 @@ func _bau() -> void:
 	m.aim_label.add_theme_font_size_override("font_size", 17)
 	# [E] als Taste neben dem Fadenkreuz
 	pill = HBoxContainer.new()
-	pill.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	pill.offset_left = 44
-	pill.offset_top = -18
-	pill.offset_right = 520
-	pill.offset_bottom = 18
 	pill.add_theme_constant_override("separation", 8)
 	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var grund_sb := StyleBoxFlat.new()  # dunkler Grund: über Laub und Brettern gut lesbar
+	grund_sb.bg_color = Color(0.09, 0.06, 0.04, 0.72)
+	grund_sb.set_corner_radius_all(9)
+	pill.draw.connect(func(): pill.draw_style_box(grund_sb, Rect2(Vector2.ZERO, pill.size).grow_individual(9, 5, 9, 5)))
 	root.add_child(pill)
 	var kp := PanelContainer.new()
+	pill_taste = kp
 	var ks := StyleBoxFlat.new()
 	ks.bg_color = Color(0.96, 0.93, 0.86)
 	ks.set_corner_radius_all(6)
@@ -168,7 +197,7 @@ func _bau() -> void:
 	kp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pill.add_child(kp)
 	var kl: Label = m._lbl(kp, 20, Color(0.18, 0.11, 0.05))
-	kl.text = "E"
+	kl.text = "Benutzen" if m.mobile else "E"
 	kl.add_theme_font_override("font", m.font_bold)
 	kl.add_theme_constant_override("outline_size", 0)
 	pill_lbl = m._lbl(pill, 19, Color(1, 0.96, 0.85))
@@ -176,7 +205,6 @@ func _bau() -> void:
 	pill_lbl.add_theme_constant_override("outline_size", 7)
 	pill_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pill_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	pill_lbl.custom_minimum_size.x = 330
 	pill.visible = false
 
 
@@ -264,15 +292,100 @@ func _buffs_draw() -> void:
 		if tex:
 			buffs.draw_texture_rect(tex, Rect2(c - Vector2(11, 11), Vector2(22, 22)), false)
 		else:
-			var nm: String = str(BUFF_NAME.get(e[0], m.funktionen.buff_name(e[0]) if m.funktionen else e[0]))
-			buffs.draw_string(m.font_bold, c + Vector2(-6, 6), nm.left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
+			var nm: String = buff_name(e[0])
+			buffs.draw_string(m.font_bold, c + Vector2(-6, 6), tr(nm).left(1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
 		if int(buff_neu.get(e[0], 0)) > now:
-			neu = str(BUFF_NAME.get(e[0], m.funktionen.buff_name(e[0]) if m.funktionen else e[0]))
+			neu = buff_name(e[0])
 		x += 38.0
+	if neu == "" and not a.is_empty():
+		buffs.draw_string(m.font_med, Vector2(x, 23), tr("[Alt] halten: was ist das?"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.7))
 	if neu != "":
-		buffs.draw_string(m.font_bold, Vector2(x, 24), neu + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
+		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
 	if not extra.is_empty():
-		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 14), ", ".join(extra), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.75, 0.85, 1.0))
+		buffs.draw_string(m.font_med, Vector2(2, (38.0 if not a.is_empty() else 0.0) + 14), tr(", ".join(extra)), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.75, 0.85, 1.0))
+
+
+func buff_name(b: String) -> String:
+	return str(BUFF_NAME.get(b, main.funktionen.buff_name(b) if main.funktionen else b))
+
+
+func buff_text(b: String) -> String:
+	if BUFF_TEXT.has(b):
+		return tr(BUFF_TEXT[b])
+	var t := []
+	var fu: Node = main.funktionen
+	if fu.BUFF_DMG.has(b):
+		t.append(tr("Deine Schläge sind %d %% stärker.") % roundi((float(fu.BUFF_DMG[b]) - 1.0) * 100.0))
+	if fu.BUFF_TEMPO.has(b):
+		t.append(tr("Du läufst %d %% schneller.") % roundi((float(fu.BUFF_TEMPO[b]) - 1.0) * 100.0))
+	return " ".join(t)
+
+
+func _rest(b: String) -> String:
+	var s := int(main.double_until) if b == "gold" else int((int(main.my_buffs.get(b, 0)) - Time.get_ticks_msec()) / 1000.0)
+	return "%d:%02d" % [maxi(s, 0) / 60, maxi(s, 0) % 60]
+
+
+## [Titel, Text] von dem, was unter der Maus liegt: Effekte, Leiste, Symbole unten links, Fähigkeiten
+func _unter_maus() -> Array:
+	var p := buffs.get_local_mouse_position()
+	var a := _aktive_buffs()
+	for i in a.size():
+		if p.distance_to(Vector2(17.0 + i * 38.0, 18)) < 19.0:
+			var b: String = a[i][0]
+			return [tr(buff_name(b)), buff_text(b) + "\n" + tr("Noch %s Minuten") % _rest(b)]
+	if main.is_night() and Rect2(0, 38.0 if not a.is_empty() else 0.0, 200, 20).has_point(p):
+		return [tr("Nachtschicht"), tr("Nachts bringt alles 50 % mehr Geld.")]
+	var hb: Node = main.hotbar
+	if hb.bar.is_visible_in_tree():
+		var q: Vector2 = hb.bar.get_local_mouse_position()
+		for i in hb.FELDER:
+			if hb.feld(i).has_point(q):
+				return hb.erklaeren(i)
+	if leiste and leiste.is_visible_in_tree():
+		var q := leiste.get_local_mouse_position()
+		for i in LEISTE.size():
+			if Rect2(i * LEISTE_B, 6, LEISTE_B - 8, 56).has_point(q):
+				return [LEISTE[i][2], LEISTE_TEXT[i]]
+	for k in main.ab_slots:
+		var pc: Control = main.ab_slots[k].panel
+		if pc.is_visible_in_tree() and Rect2(Vector2.ZERO, pc.size).has_point(pc.get_local_mouse_position()):
+			return [main.ABILITIES[k].name, main.ABILITIES[k].desc]
+	return []
+
+
+## Maus drüber = Kärtchen. Im Spiel ist der Zeiger weg: [Alt] halten holt ihn her
+func _erklaeren() -> void:
+	if main.mobile:
+		return
+	var alt: bool = Input.is_action_pressed("namen") and main.overlay_kind == "" and not main.build_mode and get_window().has_focus()
+	if alt and not maus_frei and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		maus_frei = true
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif maus_frei and not alt:
+		maus_frei = false
+		if main.overlay_kind == "":
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var was := _unter_maus() if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE else []
+	if karte == null:
+		karte = PanelContainer.new()
+		karte.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card"))
+		karte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		karte.z_index = 200
+		main.ui_root.add_child(karte)
+		var t: RichTextLabel = main.guistil.absatz(karte, "")
+		t.custom_minimum_size = Vector2(300, 0)
+	karte.visible = not was.is_empty()
+	if was.is_empty():
+		return
+	var tx: RichTextLabel = karte.get_child(0)
+	var neu := "[b]%s[/b]\n%s" % [tr(str(was[0])), tr(str(was[1]))]
+	if tx.text != neu:
+		tx.text = neu
+		karte.reset_size()
+	var feld: Vector2 = main.ui_root.size
+	var pos: Vector2 = main.ui_root.get_local_mouse_position() + Vector2(18, 22)
+	karte.position = Vector2(clampf(pos.x, 8, feld.x - karte.size.x - 8), pos.y if pos.y + karte.size.y < feld.y - 8 else pos.y - karte.size.y - 40)
 
 
 # ---------------------------------------------------------------- Aufgaben
@@ -283,13 +396,11 @@ func _quests() -> void:
 	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
 	var liste := []  # [icon, titel, unter, wert 0..1 oder -1, ziel, zielname, wichtig]
 	# Update 87 (Testlauf: Tutorial geht unter): Lumis aktueller Schritt steht ganz oben, der Kompass zeigt auf Lumi
-	var ts := int(m.cfg.get("tut", 0))
-	if ts < m.TUT.size():
-		var txt: String = str(m.TUT[ts][0]).split(".  ")[0].split("!  ")[0]
-		if txt.length() > 70:
-			txt = txt.substr(0, 67) + "..."
+	if m.tutor and not m.tutor.fertig():
+		var ts: int = m.tutor.schritt()
+		var txt: String = tr(m.tutor.SCHRITTE[ts][1])
 		var lp: Vector3 = m.tut_fee.global_position if m.tut_fee and m.tut_fee.visible else Vector3.INF
-		liste.append(["fee", "Lumi: Schritt %d von %d" % [ts + 1, m.TUT.size()], txt, float(ts) / m.TUT.size(), lp, "Lumi", true])
+		liste.append(["fee", "Lumi: Schritt %d von %d" % [ts + 1, m.tutor.n()], txt, float(ts) / m.tutor.n(), lp, "Lumi", true])
 	if int(m.carry.get(me, 0)) >= m.bag_cap():
 		var abg := _abgabe(pp)
 		liste.append(["st_muehle", "Rucksack voll!", "Bring das Holz zur Mühle oder zu einem Laster", -1.0, abg, "Abgabe", true])
@@ -319,16 +430,18 @@ func _quests() -> void:
 	if m.dorf and m.dorf.brief_da():
 		liste.append(["st_post", "Post ist da!", "Im Briefkasten im Camp liegt ein Brief", -1.0, m.dorf.POST_POS, "Brief", false])
 	elif m.hmarkt and (m.prog.get("hw", []) as Array).is_empty() and m.unlocked_zone >= 2:
-		liste.append(["st_huette", "Stell einen Helfer ein", "Am Helfer-Markt warten Bewerber", -1.0, m.station_pos.get("huette", Vector3.INF), "Helfer", false])
+		liste.append(["st_huette", "Stell einen Helfer ein", "Am Lagerfeuer warten Bewerber an der Bank", -1.0, m.hmarkt.bank_pos(), "Helfer", false])
 	if m.wz2:  # Update 86: neues Werkzeug an der Werkzeug-Wand bei der Schmiede
 		for k in ["spitz", "zms"]:
 			if not m.wz2.hat(k) and m.unlocked_zone >= m.wz2.ab_zone(k) and m.money >= m.wz2.preis(k) * 0.6:
 				liste.append(["wz_spitzhacke" if k == "spitz" else "wz_zms", "Neues Werkzeug: %s" % ("Spitzhacke" if k == "spitz" else "Zwei-Mann-Säge"), "An der Werkzeug-Wand bei der Schmiede", clampf(m.money / m.wz2.preis(k), 0.0, 1.0), m.wz2.wand_pos(), "Werkzeug", false])
 				break
+	if m.schmiede2 and m.schmiede2.sperre("tool") == "" and m.money >= m.tool_price():  # Schleifen / Veredeln / neue Axt
+		liste.append([m._shop_icon("tool"), "Axt: %s" % m.tool_kauf_name(), "Genug Geld! Am Amboss in der Schmiede", 1.0, m.station_pos.get("schmiede", Vector3.INF), "Amboss", false])
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig():  # Update 88: Kettensaege selbst bauen
 		var nt: Dictionary = m.sbau.naechstes()
 		var n_ein: int = 4 - m.sbau.TEILE.filter(func(d): return not m.sbau.hat(d.k)).size()
-		liste.append(["st_saegebau", "Kettensäge bauen (%d / 4)" % n_ein, ("Nächstes Teil: %s" % nt.n) if not nt.is_empty() else "Am Seil ziehen und anwerfen!", n_ein / 4.0, m.sbau.POS, "Säge-Werkbank", int(m.tool_level) >= m.sbau.STUFE - 1])
+		liste.append(["st_saegebau", "Kettensäge bauen (%d / 4)" % n_ein, ("Nächstes Teil: %s" % nt.n) if not nt.is_empty() else "Am Seil ziehen und anwerfen!", n_ein / 4.0, m.sbau.POS, "Säge-Werkbank", m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE])
 	liste = liste.slice(0, 3)
 	ziel = Vector3.INF
 	ziel_name = ""
@@ -435,7 +548,7 @@ func _ring_tick() -> void:
 
 ## Fadenkreuz: vier kurze Striche mit Luecke und Punkt, dunkel umrandet. Zielt man auf etwas, wird es golden und enger.
 func _kreuz_draw() -> void:
-	var ziel: bool = not main.aim_info.is_empty()
+	var ziel: bool = not main.aim_info.is_empty() or (main.interact.geht and main.prompt_label.text != "")
 	var gap := 3.0 if ziel else 4.5
 	var ln := 5.0
 	var col := Color(1.0, 0.85, 0.4) if ziel else Color(1, 1, 1, 0.92)
@@ -478,16 +591,67 @@ func _ring_draw() -> void:
 		ring.draw_rect(Rect2(bar.position - Vector2(2, 2), bar.size + Vector2(4, 4)), Color(1, 1, 1, 0.25 + 0.2 * sin(t0 * 6.0)), false, 2.0)
 
 
+## Der Hinweis hängt als Taste mit Text über dem Ding in der Welt (interact.gd). Grau ohne Taste = geht gerade nicht, mit Grund.
 func _pill_tick() -> void:
 	var m = main
 	var p: String = m.prompt_label.text
-	if m.build_mode or not p.begins_with("[E]"):
+	var it: Node = m.interact
+	if m.build_mode or p == "" or it.ziel.is_empty() or not (it.geht or it.text != ""):
 		pill.visible = false
 		m.prompt_label.visible = true
 		return
 	pill.visible = true
 	m.prompt_label.visible = false
-	pill_lbl.text = p.substr(3).strip_edges()
+	pill_taste.visible = p.begins_with("[E]")
+	var t := p.trim_prefix("[E]").strip_edges()
+	if t != pill_lbl.text:
+		pill_lbl.text = t
+		pill_lbl.custom_minimum_size.x = minf(330.0, m.font_bold.get_string_size(tr(t), HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x + 14.0)
+	pill_lbl.modulate = Color.WHITE if it.geht else Color(0.78, 0.78, 0.76)
+	pill.reset_size()
+	var bild: Vector2 = root.size
+	var mitte := bild * 0.5
+	var wo: Vector3 = it.oben()
+	var cam: Camera3D = m.local_player.cam if m.local_player else null
+	var ort := mitte + Vector2(44.0 + pill.size.x * 0.5, 0)  # Ziel ohne Ort: neben dem Fadenkreuz
+	if wo != Vector3.INF and cam and not cam.is_position_behind(wo):
+		ort = cam.unproject_position(wo) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) - Vector2(0, pill.size.y * 0.5 + 6.0)
+		if absf(ort.x - mitte.x) < pill.size.x * 0.5 + 16.0 and absf(ort.y - mitte.y) < pill.size.y * 0.5 + 22.0:
+			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
+	if str(it.ziel[0]) == "lumi" and m.tutor and m.tutor.blase and m.tutor.blase.visible and cam:  # unter Lumi, ihre Sprechblase bleibt frei
+		ort = cam.unproject_position(m.tut_fee.global_position - Vector3(0, 0.55, 0)) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) + Vector2(0, pill.size.y * 0.5 + 8.0)
+	if it.ziel.size() > 1 and str(it.ziel[1]) == "ritzen":
+		ort = Vector2(mitte.x, bild.y - 150.0)  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
+	var karte: Control = m.stationen.karte if m.stationen else null
+	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size * karte.scale)):
+		ort.y = karte.position.y - pill.size.y * 0.5 - 10.0  # nicht hinter die Info-Karte
+	var rand := pill.size * 0.5 + Vector2(16, 16)
+	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
+
+
+# ---------------------------------------------------------------- Symbole mit Taste unten links
+
+func _leiste_draw() -> void:
+	var f: Font = main.font_bold
+	for i in LEISTE.size():
+		var e: Array = LEISTE[i]
+		var neu: bool = i == 0 and not main.cfg.tafel_auf  # die Holztafel hüpft und leuchtet, bis man sie einmal offen hatte
+		var x := i * LEISTE_B
+		var hopp := absf(sin(t0 * 3.2)) * 6.0 if neu else 0.0
+		var feld := Rect2(x, 6 - hopp, LEISTE_B - 8, 56)
+		leiste.draw_style_box(main.guistil.leiste_sb(neu), feld)
+		var bild: Texture2D = main.icon_tex(e[1])
+		if bild:
+			leiste.draw_texture_rect(bild, Rect2(feld.position + Vector2(8, 7), Vector2(43, 43)), false)
+		var taste: String = main._bind_text(e[0]).get_slice(" / ", 0)
+		var gr := 15 if taste.length() < 4 else 12
+		var tb := f.get_string_size(taste, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 11.0
+		var kappe := Rect2(feld.position + Vector2(-4, -5), Vector2(maxf(tb, 21.0), 20))
+		leiste.draw_style_box(main.guistil.taste_sb(), kappe)
+		leiste.draw_string(f, Vector2(kappe.position.x, kappe.position.y + 14), taste, HORIZONTAL_ALIGNMENT_CENTER, kappe.size.x, gr, Color(0.18, 0.11, 0.05))
+		var unten := Vector2(x - 4, 78)
+		leiste.draw_string_outline(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, 6, Color(0, 0, 0, 0.9))
+		leiste.draw_string(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, GOLD if neu else Color(1, 0.96, 0.85))
 
 
 # ---------------------------------------------------------------- Uhr
@@ -517,6 +681,16 @@ var namen_acc := 0.0
 var namen_an := {}
 
 
+## Update 147: in den Hallen steht der Name am Balken, der schwebende wäre doppelt
+func _in_halle(l: Node) -> bool:
+	if not l.has_meta("halle"):
+		var p := l.get_parent()
+		while p.get_parent() != main and p.get_parent() != null:
+			p = p.get_parent()
+		l.set_meta("halle", main.hallen.BUCHT.has(str(p.name).trim_prefix("station_")))
+	return l.get_meta("halle")
+
+
 func _blick_namen(delta: float) -> void:
 	var cam := main.get_viewport().get_camera_3d()
 	if cam == null:
@@ -529,7 +703,7 @@ func _blick_namen(delta: float) -> void:
 		var kand := []
 		for l in get_tree().get_nodes_in_group("wname"):
 			var lb := l as Label3D
-			if lb == null or not lb.is_visible_in_tree():
+			if lb == null or lb.has_meta("doppelt") or _in_halle(lb) or not lb.is_visible_in_tree():
 				continue
 			var v: Vector3 = lb.global_position - cp
 			var d := v.length()

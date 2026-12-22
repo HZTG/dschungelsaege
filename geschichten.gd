@@ -7,7 +7,8 @@ var main: Node
 var headless := false
 
 const GLB := "res://models/geschichten.glb"  # art/geschichten.py
-const WARTE_POS := Vector3(-30, 0, 288)
+const LP := preload("res://lagerplan.gd")
+const WARTE_POS := Vector3(LP.PLAN.Sternwarte[0], 0, LP.PLAN.Sternwarte[1])
 const BILD_ZONES := [2, 3, 4, 5, 6, 7, 8, 9]
 const BILD_ICON := ["tool0", "affe", "affenkoenig", "ent", "fee", "item_kokos", "x_altar", "st_kapi"]
 const BILD_TEXT := [
@@ -20,18 +21,18 @@ const BILD_TEXT := [
 	"Ein Steinkreis. In der Mitte schwebt ein goldenes Blatt über allem.",
 	"Ein dickes, gemütliches Tier trägt die Menschen nach Hause. Alle schlafen.",
 ]
-const DIRS := [[Vector3(0, 0, -1), "Norden"], [Vector3(1, 0, 0), "Osten"], [Vector3(0, 0, 1), "Sueden"], [Vector3(-1, 0, 0), "Westen"]]
+const DIRS := [[Vector3(0, 0, -1), "Norden"], [Vector3(1, 0, 0), "Osten"], [Vector3(0, 0, 1), "Süden"], [Vector3(-1, 0, 0), "Westen"]]
 const SCHATZ_M := 18.0
 const KAPITEL := [
 	[1, "Kapitel 1: Die erste Axt", "Vor langer Zeit kam ein Holzfäller in den Dschungel. Er hatte nur eine stumpfe Axt und einen riesigen Bart. Die Affen lachten ihn aus. Aber er fällte Baum um Baum, baute ein Feuer und dann ein Lager. So fing alles an: genau hier, wo wir jetzt sitzen."],
-	[5, "Kapitel 2: Der Affen-König", "Je tiefer er kam, desto frecher wurden die Affen. Sie hatten einen König, der auf einem Berg aus Bananen sass. Der Holzfäller brachte ihm Geschenke, und der König lachte so laut, dass Kokosnüsse von den Palmen fielen. Seitdem sind sie Freunde. Meistens."],
+	[5, "Kapitel 2: Der Affen-König", "Je tiefer er kam, desto frecher wurden die Affen. Sie hatten einen König, der auf einem Berg aus Bananen saß. Der Holzfäller brachte ihm Geschenke, und der König lachte so laut, dass Kokosnüsse von den Palmen fielen. Seitdem sind sie Freunde. Meistens."],
 	[10, "Kapitel 3: Der wandernde Baum", "Eines Nachts hörte er Schritte. Ein Baum lief durch den Wald! Der alte Ent bewacht die Mitte des Dschungels. Er ist nicht böse, nur sehr, sehr müde. Wer ihn fällt, bekommt seinen Segen, sagt man."],
 	[15, "Kapitel 4: Das goldene Blatt", "Hinter dem Vulkan fand er Ruinen und einen Altar aus Stein. Darüber schwebte ein goldenes Blatt. Wer den Dschungel einmal ganz fällt, darf es berühren, und alles fängt von vorne an. Nur stärker. Das nennen wir eine neue Saison."],
 	[20, "Kapitel 5: Der Mega-Baum", "Ganz im Norden steht der Mega-Baum. Seine Krone kratzt am Himmel. Er wehrt sich mit Wurzeln und Nüssen, aber er ist nicht gemein: Er will nur sehen, ob ihr zusammenhaltet. Ich hab ihn nie geschafft. Vielleicht schafft ihr es. Dann steht euer Name auf dem Denkmal."],
 ]
 const TALES := [
 	"Einmal hat Bongo so laut getrommelt, dass alle Kokosnüsse im Camp gleichzeitig runterfielen. Fritz hat drei Tage lang nur Kokos gegessen.",
-	"Weisst du, warum Gnom Gustav kichert? Er hat mal einem Affen die Banane geklaut. Seitdem jagen sie sich. Seit 40 Jahren.",
+	"Weißt du, warum Gnom Gustav kichert? Er hat mal einem Affen die Banane geklaut. Seitdem jagen sie sich. Seit 40 Jahren.",
 	"Die Gummi-Enten sind nicht von hier. Die kamen mit einem Sturm. Wer alle findet, hört sie nachts singen. Behauptet Fritz.",
 	"Mein erster Baum hat drei Tage gebraucht. Mit einer Löffel-Axt! Heute macht ihr das mit einem Schlag. Pah.",
 	"Die Glühwürmchen erzählen sich Geschichten durch Blinken. Wenn du lange genug hinschaust, verstehst du eine.",
@@ -51,11 +52,11 @@ const STERNBILDER := [
 	{"name": "Der Mega-Baum", "p": [[0.5, 0.9], [0.5, 0.6], [0.3, 0.45], [0.5, 0.15], [0.7, 0.45], [0.5, 0.6]]},
 ]
 const QUEST_BASE := 20
-const BADGES := [["anfang", "Erste Schritte", "Zone 2 erreicht"], ["kapitel", "Geschichten-Hoerer", "Alle 5 Kapitel gehört"],
-	["bilder", "Hoehlenforscher", "Alle 8 Höhlenmalereien gefunden"], ["schatz", "Schatzjaeger", "Alle 8 Schätze ausgegraben"],
+const BADGES := [["anfang", "Erste Schritte", "Zone 2 erreicht"], ["kapitel", "Geschichten-Hörer", "Alle 5 Kapitel gehört"],
+	["bilder", "Höhlenforscher", "Alle 8 Höhlenmalereien gefunden"], ["schatz", "Schatzjäger", "Alle 8 Schätze ausgegraben"],
 	["sterne", "Sternkundler", "Alle 6 Sternbilder nachgezeichnet"], ["quest", "Auftrags-Held", "10 Aufträge von Opa geschafft"],
-	["puzzle", "Raetsel-Meister", "Alle 8 Puzzle-Truhen geöffnet"], ["aexte", "Axt-Sammler", "10 Sammler-Äxte"],
-	["tier", "Tierfreund", "Alle Tiere begrüsst"], ["mega", "Mega-Faeller", "Den Mega-Baum gefällt"]]
+	["puzzle", "Rätsel-Meister", "Alle 8 Puzzle-Truhen geöffnet"], ["aexte", "Axt-Sammler", "10 Sammler-Äxte"],
+	["tier", "Tierfreund", "Alle Tiere begrüßt"], ["mega", "Mega-Fäller", "Den Mega-Baum gefällt"]]
 
 var opa: Node3D
 var opa_lbl: Label3D
@@ -87,7 +88,7 @@ func _ready() -> void:
 	var w := MeshInstance3D.new()
 	w.mesh = main.glb_mesh(GLB, "Sternwarte")
 	w.position = WARTE_POS
-	w.rotation.y = _face_camp(WARTE_POS)
+	w.rotation.y = LP.dreh("Sternwarte")
 	add_child(w)
 	fern = MeshInstance3D.new()
 	fern.mesh = main.glb_mesh(GLB, "Fernrohr")
@@ -440,109 +441,92 @@ func use(t: Array) -> void:
 # ---------------------------------------------------------------- Fenster
 
 func fill_opa() -> void:
+	var g: Node = main.guistil
 	main.overlay_title.text = "OPA EWALD"
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main.local_player.player_name if main.local_player else ""
-	var tabs := ["Kapitel", "Auftrag", "Abzeichen", "Lagerfeuer"]
-	var r: HBoxContainer = main._row(body)
-	for i in tabs.size():
-		var tb: Button = main._btn(r, tabs[i], true, func():
-			opa_tab = i
-			main._fill_overlay())
-		tb.theme_type_variation = "TabButton"
-		tb.toggle_mode = true
-		tb.button_pressed = i == opa_tab
-		tb.custom_minimum_size.y = 44
+	g.reiter(body, ["Kapitel", "Auftrag", "Abzeichen", "Lagerfeuer"], opa_tab, func(i: int):
+		opa_tab = i
+		main._fill_overlay())
 	match opa_tab:
 		0:
 			var read: Array = _list("kapitel", me)
 			for i in KAPITEL.size():
-				var c: PanelContainer = main._card(body)
-				var v := VBoxContainer.new()
-				c.add_child(v)
 				var open: bool = main.unlocked_zone >= int(KAPITEL[i][0])
-				main._lbl(v, 20, Color(0.35, 0.2, 0.08) if open else Color(0.5, 0.45, 0.4)).text = KAPITEL[i][1] + ("  ✓" if i in read else "")
-				var tl: Label = main._lbl(v, 16, Color(0.25, 0.15, 0.08))
-				tl.text = KAPITEL[i][2] if open else "Opa: \"Das erzähl ich dir, wenn ihr Zone %d erreicht habt.\"" % int(KAPITEL[i][0])
-				tl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				tl.custom_minimum_size = Vector2(760, 0)
+				g.kachel(body, "f_buch", main.guistil.GOLD, KAPITEL[i][1] + ("  ✓" if i in read else ""), KAPITEL[i][2] if open else "Opa erzählt es dir ab Zone %d." % int(KAPITEL[i][0]), [], "card" if open else "card_off")
 				if open and not i in read:
 					req_kapitel.rpc_id(1, i)
 		1:
 			var q := quest()
 			var z := int(q.z)
-			main._lbl(body, 20, Color(1, 0.85, 0.4)).text = "Opas Auftrag: Fällt %d Bäume in Zone %d (%s)" % [quest_need(z), z, main.ZONES[z].name if z < main.ZONES.size() else ""]
-			var pb := ProgressBar.new()
-			pb.max_value = quest_need(z)
-			pb.value = int(q.n)
-			pb.custom_minimum_size = Vector2(600, 22)
-			body.add_child(pb)
-			main._lbl(body, 17).text = "%d / %d gefällt. Belohnung: %s Geld.  Geschafft bisher: %d Aufträge." % [int(q.n), quest_need(z), main.fmt(main.zone_value(z) * 60.0 * main.mill_mult()), int(main.prog.get("quests_done", 0))]
-			main._lbl(body, 15, Color(0.85, 0.85, 0.85)).text = "Alle Bäume vom ganzen Team zählen. Danach gibt Opa einen Auftrag für die nächste Zone."
+			var k: PanelContainer = g.kachel(body, "tool0", main.guistil.GOLD, "Fällt %d Bäume in Zone %d" % [quest_need(z), z], main.ZONES[z].name if z < main.ZONES.size() else "", [])
+			g.balken(g.spalte(k), int(q.n), quest_need(z), "%d / %d" % [int(q.n), quest_need(z)])
+			var ra: GridContainer = g.raster(body)
+			g.kachel(ra, "item_gold", main.guistil.GOLD, "Belohnung", "[b]%s Geld[/b]" % main.fmt(main.zone_value(z) * 60.0 * main.mill_mult()), [])
+			g.kachel(ra, "auftrag", main.guistil.GOLD, "%d Aufträge geschafft" % int(main.prog.get("quests_done", 0)), "Danach geht es in der nächsten Zone weiter.", [])
+			g.hinweis(body, "Die Bäume vom ganzen Team zählen mit.")
 		2:
-			var g := GridContainer.new()
-			g.columns = 2
-			g.add_theme_constant_override("h_separation", 30)
-			body.add_child(g)
 			var n := 0
+			var ra: GridContainer = g.raster(body)
 			for b in BADGES:
 				var has := badge_has(b[0], me)
 				n += 1 if has else 0
-				var l: Label = main._lbl(g, 17, Color(1, 0.85, 0.3) if has else Color(0.6, 0.55, 0.5))
-				l.text = ("★ " if has else "☆ ") + "%s  -  %s" % [b[1], b[2]]
-			main._lbl(body, 17, Color(0.8, 1, 0.7)).text = "%d von %d Abzeichen" % [n, BADGES.size()]
-			main._lbl(body, 15, Color(0.85, 0.85, 0.85)).text = "Höhlenmalereien %d/8  ·  Schätze %d/8  ·  Sternbilder %d/6" % [main.prog.get("bilder", []).size(), main.prog.get("schaetze", []).size(), main.prog.get("sternbilder", []).size()]
+				g.kachel(ra, "f_stern", main.guistil.GOLD, b[1], b[2], [], "card_max" if has else "card_off")
+			main.overlay_title.text = "ABZEICHEN  %d / %d" % [n, BADGES.size()]
+			g.hinweis(body, "Höhlenmalereien %d/8  ·  Schätze %d/8  ·  Sternbilder %d/6" % [main.prog.get("bilder", []).size(), main.prog.get("schaetze", []).size(), main.prog.get("sternbilder", []).size()])
 		3:
 			if not main.is_night():
-				main._lbl(body, 18).text = "Opa: \"Geschichten gibt's erst, wenn es dunkel ist und das Feuer knistert.\""
+				g.kachel(body, "opa", main.guistil.GOLD, "Komm heute Nacht wieder", "Geschichten gibt es, wenn es dunkel ist und das Feuer knistert.", [], "card_off")
 				return
-			var tl2: Label = main._lbl(body, 20, Color(1, 0.9, 0.6))
-			tl2.text = "\"" + TALES[tale_i] + "\""
-			tl2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			tl2.custom_minimum_size = Vector2(760, 0)
-			var r2: HBoxContainer = main._row(body)
-			main._btn(r2, "Danke, Opa! (+5 % Schaden, 5 Min)", not main.has_buff("geschichte"), func():
+			var v: VBoxContainer = g.blatt(body)
+			g.absatz(v, "\"" + TALES[tale_i] + "\"", 20)
+			var r2: HBoxContainer = main._row(v)
+			g.knopf(r2, "Danke, Opa!", not main.has_buff("geschichte"), func():
 				req_tale.rpc_id(1)
 				main.open_overlay(""))
-			main._btn(r2, "Noch eine!", true, func():
+			g.knopf(r2, "Noch eine!", true, func():
 				tale_i = (tale_i + 1) % TALES.size()
 				main._fill_overlay())
+			g.hinweis(body, "Bedank dich, dann hast du 5 Minuten lang +5 % Schaden.")
 
 
 func fill_bild() -> void:
+	var g: Node = main.guistil
 	var k: int = int(main.get_meta("bild_k", 0))
-	main.overlay_title.text = "HOEHLENMALEREI %d/8" % (k + 1)
+	main.overlay_title.text = "HÖHLENBILD  %d / 8" % (k + 1)
 	var body: VBoxContainer = main.overlay_body
+	var v: VBoxContainer = g.blatt(body)
 	var tr := TextureRect.new()
 	tr.texture = _ocker(BILD_ICON[k])
-	tr.custom_minimum_size = Vector2(180, 180)
+	tr.custom_minimum_size = Vector2(200, 200)
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	body.add_child(tr)
-	var l: Label = main._lbl(body, 19, Color(1, 0.9, 0.6))
-	l.text = BILD_TEXT[k]
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(700, 0)
+	v.add_child(tr)
+	g.absatz(v, BILD_TEXT[k], 19)
 	var dug: bool = k in main.prog.get("schaetze", [])
-	main._lbl(body, 18, Color(0.8, 1, 0.7)).text = "Darunter eingeritzt: \"%d Schritte nach %s. Grab beim X.\"%s" % [int(SCHATZ_M), DIRS[k % 4][1], "  (schon ausgegraben)" if dug else ""]
+	g.kachel(body, "item_karte", main.guistil.GOLD, "Schon ausgegraben" if dug else "%d Schritte nach %s" % [int(SCHATZ_M), DIRS[k % 4][1]], "Den Schatz habt ihr schon." if dug else "Geh von hier los und grab beim X.", [], "card_off" if dug else "card_max")
 
 
 func fill_sterne() -> void:
-	main.overlay_title.text = "STERNWARTE"
+	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	var found: Array = main.prog.get("sternbilder", [])
+	main.overlay_title.text = "STERNWARTE  %d / %d" % [found.size(), STERNBILDER.size()]
 	var i := -1
 	for k in STERNBILDER.size():
 		if not k in found:
 			i = k
 			break
 	if i < 0:
-		main._lbl(body, 20, Color(1, 0.9, 0.5)).text = "Alle 6 Sternbilder gefunden! Du bist ein echter Sternkundler."
+		g.kachel(body, "f_stern", main.guistil.GOLD, "Alle 6 Sternbilder gefunden!", "Du kennst den ganzen Himmel.", [], "card_max")
 		return
 	var sb: Dictionary = STERNBILDER[i]
-	main._lbl(body, 18).text = "Verbinde die hellen Sterne der Reihe nach: \"%s\"  (%d/%d gefunden)" % [sb.name, found.size(), STERNBILDER.size()]
+	g.leiste(body, "Sternbild: %s" % sb.name)
+	var v: VBoxContainer = g.blatt(body)
 	var sky := Control.new()
 	sky.custom_minimum_size = Vector2(620, 340)
-	body.add_child(sky)
+	sky.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(sky)
 	if star_bg.is_empty():
 		for k in 70:
 			star_bg.append(Vector3(randf(), randf(), randf_range(0.6, 1.8)))
@@ -561,7 +545,8 @@ func fill_sterne() -> void:
 		b.flat = true
 		b.add_theme_font_size_override("font_size", 28)
 		var done: bool = k < star_sel.size()
-		b.add_theme_color_override("font_color", Color(1, 0.85, 0.3) if done else Color(0.9, 0.95, 1.0))
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(c, Color(1, 0.85, 0.3) if done else Color(0.9, 0.95, 1.0))
 		b.position = Vector2(pts[k][0] * 620 - 18, pts[k][1] * 340 - 22)
 		b.size = Vector2(36, 44)
 		var kk := k
@@ -577,4 +562,4 @@ func fill_sterne() -> void:
 				main.play_sfx("klack", null, -6.0)
 			main._fill_overlay())
 		sky.add_child(b)
-	main._lbl(body, 15, Color(0.8, 0.8, 0.9)).text = "Tipp: Fang bei dem Stern an, wo das Bild beginnt. Falscher Stern = nochmal von vorn."
+	g.hinweis(body, "Falscher Stern? Dann fängst du wieder bei 1 an.")

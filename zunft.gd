@@ -152,8 +152,8 @@ func bauen() -> void:
 		em.rotation.y = PI
 		em.scale = Vector3.ONE * 3.5
 		node.add_child(em)
-		var l := _lbl("", Vector3(x, 1.4, -0.1), 13, Color(0.25, 0.14, 0.05))
-		l.width = 150
+		var l := _lbl("", Vector3(x, 1.4, -0.1), 18, Color(0.25, 0.14, 0.05))
+		l.width = 125
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD
 		schilder.append(l)
 	_platz()
@@ -175,6 +175,8 @@ func _lbl(t: String, pos: Vector3, size: int, col: Color) -> Label3D:
 
 ## Platz im Camp nahe dem Lagerfeuer, Vorderseite zur Camp-Mitte
 func _platz() -> void:
+	if main.lager_platz(node, PLATZ):  # Update 132: fester Platz im Lagerplan
+		return
 	var c: Vector3 = main.CENTER
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
@@ -319,12 +321,13 @@ func _karte() -> void:
 		var a := aufgabe(k, lv)
 		var p := float(d.get("p", {}).get(k, 0.0)) if heute else 0.0
 		var ok := heute and bool(d.get("ok", {}).get(k, false))
+		var je := 3 if k == "angler" else 1  # ein Fisch zählt 3 Punkte (siehe aufgabe)
 		var nxt := ""
 		var sti := stufe(lv)
 		if sti < STUFEN.size() - 1:
-			nxt = "  (%s ab Stufe %d)" % [STUFEN[sti + 1][1], int(STUFEN[sti + 1][0])]
-		s += "[b]%s[/b]: %s %d%s\n   Heute: %s  %s\n" % [rolle_name(k), stufe_name(lv), lv, nxt, a[1], "[b]geschafft[/b]" if ok else "%d / %d" % [int(p), int(a[0])]]
-	s += "[color=#6b4a1e]Lehrling, Geselle, Meister, Altmeister, Legende. Das Abzeichen am Hemd zeigt deine beste Rolle.[/color]"
+			nxt = "  (%s ab %d)" % [STUFEN[sti + 1][1], int(STUFEN[sti + 1][0])]
+		s += "[b]%s[/b]: %s %d%s\n   Heute: %s  %s\n" % [rolle_name(k), stufe_name(lv), lv, nxt, a[1], "[b]geschafft[/b]" if ok else "%d / %d" % [int(p) / je, int(a[0]) / je]]
+	s += "[color=#6b4a1e]Das Abzeichen am Hemd zeigt deine beste Rolle.[/color]"
 	st.fremd = [node.global_transform * Vector3(1.7, 2.0, 0), main.icon_tex("tool2"), s]
 
 

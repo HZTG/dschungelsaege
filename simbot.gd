@@ -4,7 +4,10 @@ extends Node
 ## Stämme ein, läuft zum nächsten Verkaufspunkt (Laufzeit = Weg / Tempo), verkauft über main.req_sell, stellt Helfer
 ## ein, kauft Werkzeug, Rucksack, Mühle, Upgrades, Stations-Ausbau und Zonen, fällt Wächter und verteilt Werte-Punkte.
 ## Er druckt jede Spielstunde eine Zeile "SIMBOT" und bei jeder neuen Zone "SIMBOT ZONE".
-## Nicht drin: Früchte/Buffs essen, Minispiele, Fabrik, Schubkarre, Expeditionen, Prestige (Grenzen der Messung).
+## Helfer (Helfer-Plan): stellt so viele ein, wie Plätze da sind, setzt 3 als Fäller in den Wald (aktuelle Zone),
+## 1 an den Sägebock, schickt 1 auf Erkundung, 1 wird Träger. "SIMBOT HELFER" zeigt das Helfer-Geld getrennt
+## (main.helfer_geld) und seinen Anteil an allem, was in der Stunde reinkam (Verkauf + sonst).
+## Nicht drin: Früchte/Buffs essen, Minispiele, Fabrik, Schubkarre, Prestige (Grenzen der Messung).
 
 var main: Node
 var stunden := 10.0
@@ -23,8 +26,11 @@ var lager_noetig := 0
 var std_naechste := 3600.0
 var geld_alt := 0.0
 var verkauf_std := 0.0
+var lager_dran := false
 var sonst_std := 0.0
+var spruenge := {}  # Betrag (gerundet) -> wie oft: zeigt, welche Quelle das meiste bringt
 var zone_alt := 1
+var helfer_alt := 0.0
 var waechter_id := -1
 var letzter_ort := Vector3.ZERO
 const KRIT := 0.3       # so oft trifft ein guter Spieler den leuchtenden Ring
@@ -80,6 +86,8 @@ func _buchen() -> void:
 	var d: float = main.money - geld_alt
 	if d > 0.0:
 		sonst_std += d
+		var kl := snappedf(d, pow(10.0, floorf(log(d) / log(10.0))) * 0.5)
+		spruenge[kl] = spruenge.get(kl, 0) + 1
 	geld_alt = main.money
 
 
@@ -126,7 +134,14 @@ func _suchen() -> void:
 		print("SIMBOT keine Bäume mehr in Zone %d" % z)
 		warte = 60.0
 		return
+	# wie ein Mensch: unter den 60 lagernächsten Bäumen den, der gerade am nächsten steht (sonst springt er quer übers Camp)
 	ziel = l[k]
+	var best := INF
+	for n in range(k, mini(k + 60, l.size())):
+		var d: float = letzter_ort.distance_squared_to(main.tree_pos(l[n]))
+		if d < best and main.t_state[l[n]] == 0 and not main._tz_locked(l[n]):
+			best = d
+			ziel = l[n]
 	ziel_pos = main.tree_pos(ziel)
 	var weg: Vector3 = letzter_ort - ziel_pos
 	var stand: Vector3 = ziel_pos + (weg.normalized() if weg.length() > 0.1 else Vector3.BACK) * (main.tree_r(ziel) + 1.0)
@@ -174,7 +189,8 @@ func _verkaufen() -> void:
 			best = main._flat(p)
 	warte = bd / _tempo() + 4.0
 	_spieler().global_position = best + Vector3(0, 1, 0)
-	if lager_noetig > 0:  # für den Stations-Ausbau: diese Ladung ins Holzlager
+	lager_dran = not lager_dran
+	if lager_noetig > 0 and lager_dran:  # für den Stations-Ausbau: jede zweite Ladung ins Holzlager, den Rest verkauft er
 		main.wood_store += int(main.carry.get(1, 0))
 		lager_noetig -= int(main.carry.get(1, 0))
 		main._set_carry_list(1, [])
@@ -190,6 +206,11 @@ func _verkaufen() -> void:
 
 func _kaufen() -> void:
 	_aexte()
+	_helfer_jobs()
+	for z in main.funktionen.wunder.WUNDER:  # der Weg zur Landmarke zählt mit 60 s
+		if main.funktionen.wunder.wecken(z):
+			print("SIMBOT WUNDER %d wach nach %.2f Std" % [z, uhr / 3600.0])
+			warte += 60.0
 	for st in ["kraft", "haendler", "tragen"]:
 		while main.pstat_free(1) > 0 and main.ps(1, st) < 30:
 			main.req_stat(st)
@@ -211,8 +232,8 @@ func _kaufen() -> void:
 func _optionen() -> Array:
 	var o: Array = []
 	var cap: int = main.up_cap()
-	if main.tool_level < cap:
-		if main.tool_level + 1 >= main.sbau.STUFE and not main.sbau.fertig():
+	if main.tool_ziel(main.tool_level) <= cap:  # Schleifen / Veredeln / neue Axt: der ganze Sprung muss passen
+		if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
 			var s: Dictionary = main.prog.get("saege", {})
 			s["an"] = true  # Kettensäge zusammenbauen (die Teile-Suche zählt hier nicht als Zeit)
 			main.prog["saege"] = s
@@ -243,8 +264,38 @@ func _optionen() -> Array:
 				o.append([main.stationen.ausbau_preis(st), func(): main.stationen.req_ausbau(st)])
 	var hm = main.hmarkt
 	if hm and hm.crew().size() < hm.plaetze() and not main.prog.get("bew", []).is_empty():
-		o.append([hm.preis(main.prog.bew[0]), func(): hm.req_hire(0)])
+		o.append([hm.preis(main.prog.bew[0]), func():
+			hm.req_hire(0)
+			hm.traeger.clear()  # der Prüf-Spieler setzt ihn gleich ab (_helfer_jobs)
+			_helfer_jobs()])
 	return o
+
+
+## Helfer verteilen wie ein Spieler: 0-2 Fäller in der aktuellen Zone, 3 Säger, 4 Erkundung, 5 Träger
+func _helfer_jobs() -> void:
+	var hw: Array = main.prog.get("hw", [])
+	var z := _zone()
+	var l := _liste(z)
+	for k in hw.size():
+		var h: Dictionary = hw[k]
+		if h.has("exp"):
+			continue
+		if k <= 2:
+			var post: Vector3 = main._hw_post(h)
+			var leer: bool = post != Vector3.INF and main._worker_find_tree_r(post, main.POST_R) < 0  # Ecke leer gefällt: weitertragen
+			if (post == Vector3.INF or leer or main.zone_at(post) != z) and l.size() > 0:
+				var j := l.size() - 1 - k * 25
+				while j > 0 and (main.t_state[l[j]] != 0 or main._worker_find_tree_r(main.tree_pos(l[j]), main.POST_R) < 0):
+					j -= 7  # von außen nach innen: die nächste Ecke mit stehenden Bäumen
+				main.req_hw_post(k, main.tree_pos(l[maxi(0, j)]))  # weit weg vom Spieler, der von innen anfängt
+		elif k == 3 and main.hw_job(h) != "saeger":
+			main.berufe.setzen(k, "saeger")
+		elif k == 4 and k < main.workers.size():
+			main.hmarkt.traeger[k] = 1
+			main.berufe.erk.req_los(k)
+			main.hmarkt.traeger.erase(k)
+		elif k == 5 and main.hw_job(h) != "traeger":
+			main.berufe.setzen(k, "traeger")
 
 
 func _waechter(delta: float) -> void:
@@ -284,8 +335,20 @@ func _bericht() -> void:
 		uhr / 3600.0, main.unlocked_zone, int(main.prog.get("lvl", 0)), main.fmt(main.money), main.tool_level,
 		main.TOOL_TIERS[main.tool_tier()].name, main.bag_cap(1), main.mill_level, main.hmarkt.crew().size() if main.hmarkt else 0,
 		schlaege_liste.size(), sch, main.fmt(verkauf_std / 60.0), main.fmt(sonst_std / 60.0)])
+	var hg: float = main.helfer_geld - helfer_alt  # Helfer-Geld dieser Stunde, getrennt gemessen (steckt auch in sonst)
+	helfer_alt = main.helfer_geld
+	var jobs := []
+	for h in main.prog.get("hw", []):
+		jobs.append("%s L%d" % [main.hw_job(h) if not h.has("exp") else "erkundung", main.hw_lvl(h)])
+	print("SIMBOT HELFER h=%.0f zone=%d crew=%d helfer/min=%s verkauf/min=%s sonst/min=%s anteil=%.1f%% %s" % [uhr / 3600.0, main.unlocked_zone,
+		main.hmarkt.crew().size() if main.hmarkt else 0, main.fmt(hg / 60.0), main.fmt(verkauf_std / 60.0), main.fmt(sonst_std / 60.0), 100.0 * hg / maxf(1.0, verkauf_std + sonst_std), str(jobs)])
+	_helfer_jobs()
 	schlaege_liste.clear()
 	verkauf_std = 0.0
+	var top := spruenge.keys()
+	top.sort_custom(func(a, b): return a * spruenge[a] > b * spruenge[b])
+	print("SIMBOT SONST h=%.0f %s" % [uhr / 3600.0, ", ".join(top.slice(0, 6).map(func(x): return "%dx %s" % [spruenge[x], main.fmt(x)]))])
+	spruenge = {}
 	sonst_std = 0.0
 
 

@@ -94,20 +94,30 @@ t += [cyl(0.12, 0.5, (0, -0.68, 3.75), GOLD, 6), box((0.18, 0.18, 0.6), (0, -0.6
       box((1.6, 0.5, 0.25), (0, 1.25, 0.12), STONE, 0.04), box((1.0, 1.6, 0.04), (0, 1.0, 0.92), CAPE)]  # Stufe + Teppich
 out.append(join(t, "Thron"))
 # Koenig: dicker alter Affe, sitzend (Ursprung = Sitzflaeche), Umhang mit Hermelin, Bananen-Zepter, Goldzahn
-kg = [box((0.9, 0.7, 0.85), (0, 0, 0.5), FUR, 0.1, taper=(0.85, 0.85)), box((0.6, 0.08, 0.6), (0, 0.35, 0.45), SKIN, 0.05),
-      box((1.1, 0.3, 1.1), (0, -0.35, 0.55), CAPE, 0.05, taper=(0.75, 1)), box((1.15, 0.8, 0.22), (0, -0.05, 1.0), ERM, 0.08)]
-for i in range(6):
-    kg.append(box((0.06, 0.04, 0.08), (-0.45 + i * 0.18, 0.36, 1.02), ERMD))
-kg += [box((0.7, 0.62, 0.6), (0, 0.05, 1.45), FUR, 0.1),
-       box((0.5, 0.14, 0.36), (0, 0.34, 1.38), SKIN, 0.05), box((0.34, 0.14, 0.18), (0, 0.42, 1.24), SKIN, 0.04),
-       box((0.26, 0.04, 0.04), (0, 0.5, 1.2), BLACK), box((0.06, 0.03, 0.06), (0.06, 0.5, 1.18), GOLD),
-       box((0.5, 0.2, 0.22), (0, 0.38, 1.06), ERM, 0.06)]  # weisser Opa-Bart
+from figur_kit import auf, auge, glied, huelle, knolle, kugel, loft_z
+from mathutils import Vector
+# Figuren-Baukasten: facettierter dicker Bauch, Umhang als Schale, Kopf-Oberkante bleibt bei 1.75 (Krone in main.gd)
+bauch = loft_z([(0.1, 0.36, 0.3, 0.3, 0.0), (0.35, 0.46, 0.42, 0.34, 0.02), (0.65, 0.47, 0.42, 0.34, 0.02), (0.9, 0.4, 0.33, 0.3, 0.0),
+                (1.08, 0.26, 0.22, 0.22, 0.0)], FUR, 10)
+kopf = knolle((0, 0.05, 1.45), 0.33, 0.31, 0.3, FUR, 10, 5)
+gesicht = kugel((0, 0.27, 1.42), 0.22, SKIN, 1.2, 0.45, 0.85)
+schnauze = kugel((0, 0.36, 1.25), 0.16, SKIN, 1.25, 0.65, 0.7)
+kg = [bauch, kopf, gesicht, schnauze, kugel((0, 0.36, 0.48), 0.28, SKIN, 1.0, 0.3, 1.15),
+      loft_z([(0.15, 0.53, 0.25, 0.42, -0.02), (0.6, 0.5, 0.2, 0.4, -0.02), (1.0, 0.45, 0.15, 0.36, -0.02)], CAPE, 10, bogen=(math.pi + 0.15, 2 * math.pi - 0.15)),
+      loft_z([(0.92, 0.5, 0.43, 0.4, 0.0), (1.02, 0.52, 0.44, 0.42, 0.0), (1.12, 0.36, 0.3, 0.3, 0.0)], ERM, 10),
+      huelle([Vector((a * 0.22, 0.32, 1.17)) for a in (-1, 1)] + [Vector((a * 0.14, 0.42, 1.08)) for a in (-1, 1)]
+             + [Vector((0, 0.46, 0.96)), Vector((0, 0.3, 1.0))], ERM)]  # weißer Opa-Bart
+erm = kg[6]
+kg += [auf(erm, -0.42 + i * 0.17, 1.02, (0.05, 0.02, 0.07), ERMD) for i in range(6)]
+kg += [auf(schnauze, 0, 1.22, (0.22, 0.02, 0.035), BLACK), auf(schnauze, 0.06, 1.205, (0.05, 0.025, 0.05), GOLD, tiefe=-0.004),
+       kugel((0, 0.47, 1.3), 0.04, FURD, 1.4, 0.7, 0.8)]
 for s in (-1, 1):
-    kg += [box((0.13, 0.04, 0.1), (0.15 * s, 0.42, 1.5), WHITE), box((0.06, 0.03, 0.07), (0.15 * s, 0.44, 1.49), BLACK),
-           box((0.16, 0.04, 0.05), (0.15 * s, 0.42, 1.6), ERM, rot=(0, 0.25 * s, 0)),
-           box((0.1, 0.2, 0.22), (0.4 * s, 0.05, 1.48), SKIN, 0.03),
-           box((0.2, 0.2, 0.5), (0.52 * s, 0.15, 0.6), FUR, 0.05, rot=(-0.6, 0, 0)), box((0.2, 0.22, 0.18), (0.55 * s, 0.4, 0.35), SKIN, 0.04),
-           box((0.22, 0.4, 0.2), (0.25 * s, 0.4, 0.12), FURD, 0.05), box((0.24, 0.3, 0.12), (0.25 * s, 0.65, -0.1), SKIN, 0.04)]
+    kg += [*auge(gesicht, 0.13 * s, 1.49, 0.14, 0.155, -0.014 * s, WHITE, BLACK),
+           auf(kopf, 0.14 * s, 1.625, (0.16, 0.035, 0.045), ERM, rot=0.12 * s, tiefe=-0.004),  # buschige weiße Brauen
+           kugel((0.34 * s, 0.05, 1.48), 0.11, SKIN, 0.45, 0.75, 1.0),
+           glied([(0.42 * s, 0.05, 0.98), (0.55 * s, 0.15, 0.7), (0.55 * s, 0.38, 0.42)], [0.13, 0.11, 0.1], FUR), kugel((0.55 * s, 0.42, 0.36), 0.11, SKIN),
+           glied([(0.25 * s, 0.1, 0.15), (0.25 * s, 0.5, 0.12), (0.25 * s, 0.62, -0.05)], [0.15, 0.12, 0.1], FURD),
+           huelle([Vector((0.25 * s + a * 0.12, y, z)) for a in (-1, 1) for (y, z) in ((0.5, -0.08), (0.52, -0.16), (0.82, -0.16), (0.8, -0.1))], SKIN)]
 kg += [cyl(0.05, 1.1, (0.62, 0.48, 0.75), GOLD, 6, rot=(0.15, 0.25, 0)), box((0.2, 0.2, 0.36), (0.66, 0.55, 1.35), BAN, 0.06, rot=(0, 0.35, 0)), ico(0.08, (0.6, 0.47, 1.12), RUBY, 1)]
 out.append(join(kg, "Koenig"))
 # Krone separat (wippt beim Lachen)
