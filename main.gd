@@ -6553,7 +6553,7 @@ func sync_team(data: Array, msg: String) -> void:
 	if zone > int(cfg.look_zone):
 		for l in guistil.LOOKS.LOOKS:
 			if l.ab > int(cfg.look_zone) and l.ab <= zone:
-				toast_queue.append(tr("Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik.") % tr(l.name))
+				toast_queue.append(tr("Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik." % l.name))
 		cfg.look_zone = zone
 		_save_settings()
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
