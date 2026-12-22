@@ -32,8 +32,10 @@ uniform vec2 camp;
 uniform vec2 fab;
 uniform vec2 hain;
 uniform float camp_r = 67.0;
-uniform sampler2D lager : filter_linear, repeat_disable;  // Update 132: Straßen (R) und Vorplätze (G) aus lagerplan.gd
+uniform sampler2D lager : filter_linear, repeat_disable;  // aus lagerplan.gd: Straße (R), Hausboden (G), Belag (B), Trittgras (A)
 uniform float lager_m = 168.0;
+uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  // Lichtflecken der Laternen (campschmuck.gd)
+uniform float nacht = 0.0;
 uniform float zr[26];
 uniform vec3 ztint[27];  // Grasfarbe je Zone (linear)
 uniform vec4 zpatch[27];  // Grafik: Flecken je Zone (Nadeln, Laub, Asche, Bluetenblaetter ...), a = Anteil
@@ -41,6 +43,11 @@ uniform vec3 grass_a : source_color = vec3(0.24, 0.52, 0.17);
 uniform vec3 grass_b : source_color = vec3(0.42, 0.68, 0.24);
 uniform vec3 dirt_a : source_color = vec3(0.4, 0.29, 0.17);
 uniform vec3 dirt_b : source_color = vec3(0.52, 0.4, 0.25);
+uniform vec3 weg_a : source_color = vec3(0.53, 0.41, 0.26);  // Camp-Wege: heller Sand statt roter Erde
+uniform vec3 weg_b : source_color = vec3(0.68, 0.55, 0.37);
+uniform vec3 stein_c : source_color = vec3(0.62, 0.59, 0.53);
+uniform vec3 kies : source_color = vec3(0.62, 0.6, 0.55);
+uniform vec3 spaene : source_color = vec3(0.85, 0.68, 0.4);
 varying vec2 wp;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -74,10 +81,10 @@ void fragment() {
 	col *= 1.0 + step(0.93, sp) * 0.16 - step(sp, 0.05) * 0.12;
 	col = mix(col, vec3(1.0, 0.92, 0.5), step(0.9965, hash(floor(pp * 8.0) + 5.1)) * 0.8);
 	float d = length(pp - camp);
-	vec2 lm = texture(lager, (pp - camp) / lager_m + 0.5 + (noise(pp * 0.9) - 0.5) * 0.006).rg * step(d, lager_m * 0.5);
-	float hof = lm.g * (0.35 + 0.65 * noise(pp * 0.3));
-	float dirt = lm.r;
-	float path = smoothstep(2.8, 1.4, abs(pp.y - camp.y) + noise(pp * 0.6) * 0.8) * step(abs(pp.x - camp.x), 81.0) * step(camp_r, d);
+	// Camp: weiche Felder aus der Maske, Kante leicht gewellt statt zerrissen
+	vec4 lm = texture(lager, (pp - camp) / lager_m + 0.5) * step(d, lager_m * 0.5);
+	float welle = (noise(pp * 0.55) - 0.5) * 0.34 + (noise(pp * 1.7 + 4.0) - 0.5) * 0.16;
+	float path = smoothstep(2.8, 1.4, abs(pp.y - camp.y) + noise(pp * 0.6) * 0.8) * step(abs(pp.x - camp.x), 81.0) * step(lager_m * 0.5, d);
 	float fa = smoothstep(16.0, 12.0, length(pp - fab));
 	float ha = smoothstep(15.0, 11.0, max(abs(pp.x - hain.x), abs(pp.y - hain.y))) * 0.35;
 	// Update 49: Trampelpfade bis zum Rand (gleiche Formel wie trail_angle in main.gd) und Farbe je Zone
@@ -103,11 +110,55 @@ void fragment() {
 		float pn = noise(pp * 0.13 + 31.0) * 0.65 + noise(pp * 0.7 + 7.0) * 0.35;
 		col = mix(col, pa.rgb * (0.85 + 0.3 * n), step(1.0 - pa.a, pn) * zf);
 	}
-	dirt = clamp(max(max(dirt, max(path, trail) * 0.9), max(max(fa * 0.85, ha), hof * 0.8)), 0.0, 1.0);
+	float dirt = clamp(max(max(path, trail) * 0.9, max(fa * 0.85, ha)), 0.0, 1.0);
 	dirt = step(0.45 + (hash(floor(pp * 3.0) + 3.1) - 0.5) * 0.18, dirt);  // harte, leicht gepixelte Kante
 	col = mix(col, mix(dirt_a, dirt_b, floor(noise(pp * 0.45) * 3.0 + hash(floor(pp * 2.0) + 7.7) * 0.5) / 3.0), dirt);
+	if (lm.r + lm.g + lm.a > 0.02) {
+		float korn = hash(floor(pp * 8.0) + 9.2);
+		float str = lm.r + welle;
+		float hof = lm.g + welle * 0.7;
+		// festgetretenes, helleres Gras um Häuser und an Wegrändern
+		float tritt = max(lm.a * 0.55, smoothstep(0.12, 0.5, max(str, hof)));
+		col = mix(col, dot(col, vec3(0.3, 0.6, 0.1)) * vec3(1.32, 1.12, 0.5), tritt * 0.6);
+		// Belag: Erde, Kies, Sägespäne
+		vec3 erde = mix(weg_a, weg_b, floor((noise(pp * 0.5) * 0.7 + noise(pp * 2.1) * 0.3) * 4.0 + korn * 0.5) / 4.0);
+		float bl = texelFetch(lager, ivec2(((pp - camp) / lager_m + 0.5) * vec2(textureSize(lager, 0))), 0).b;
+		vec3 boden = erde * 0.86;
+		if (bl > 0.7) { boden = mix(erde, spaene, 0.35 + 0.4 * step(0.45, noise(pp * 1.4)) * step(0.3, korn)); }
+		else if (bl > 0.3) { boden = mix(erde, kies * (0.82 + 0.3 * hash(floor(pp * 4.0))), step(0.35, hash(floor(pp * 4.0) + 2.2))); }
+		// Steinplatten: Hauptstraßen in versetzten Reihen (zum Rand hin lückig), der Platz in Ringen ums Feuer
+		vec2 rel = pp - camp;
+		bool platz = d < 16.6;
+		vec2 sq = abs(rel.x) > abs(rel.y) ? rel.yx : rel;  // x = quer zur Straße, y = entlang
+		vec2 stein = vec2(1.05, 0.8);
+		if (platz) {
+			float ring = floor(d / 0.9);
+			float n_st = max(8.0, floor(ring * 5.0));
+			sq = vec2((ang / 6.2831853 + 0.5) * n_st, d);
+			stein = vec2(1.0, 0.9);
+		}
+		float reihe = floor(sq.y / stein.y);
+		vec2 zq = vec2(sq.x / stein.x + (platz ? 0.0 : hash(vec2(reihe, 3.0)) * 0.7), sq.y / stein.y);
+		vec2 zi2 = floor(zq);
+		vec2 zf2 = fract(zq);
+		float nah = 1.0 - smoothstep(0.06, 0.3, length(fwidth(wp)));  // weit weg keine Fugen: flimmert nicht
+		float fuge = mix(0.8, step(0.09, zf2.x) * step(zf2.x, 0.95) * step(0.12, zf2.y), nah);
+		float pflaster = platz ? step(3.4, d) * step(hash(zi2 + 11.0), 0.965)
+			: step(d, 80.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.5, 3.3) * step(hash(zi2 + 11.0), 0.9);
+		vec3 platte = stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)) * (0.95 + 0.1 * korn);
+		platte *= mix(1.0, zf2.y > 0.86 ? 0.84 : (zf2.y < 0.26 ? 1.1 : 1.0), nah);
+		if (platz && (reihe == 4.0 || reihe == 9.0 || reihe == 17.0)) { platte *= vec3(0.98, 0.76, 0.62); }  // rötliche Zierringe
+		if (platz) { erde *= mix(0.55, 1.0, smoothstep(1.6, 4.5, d + noise(pp * 1.5))); }  // Ruß am Feuer
+		vec3 weg = mix(erde, mix(erde * 0.68, platte, fuge), pflaster);
+		weg *= 1.0 - 0.12 * smoothstep(0.75, 0.5, str);  // zum Rand etwas dunkler
+		// Kante: Grasbüschel laufen über einen halben Meter in den Weg aus
+		float franse = (korn - 0.5) * 0.2 + (hash(floor(vec2(pp.x * 8.0, pp.y * 3.0))) - 0.5) * 0.1;
+		col = mix(col, boden, step(0.5, hof + franse));
+		col = mix(col, weg, step(0.5, str + franse));
+	}
 	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
 	ALBEDO = col;
+	if (nacht > 0.01 && d < lager_m * 0.5) { EMISSION = col * vec3(1.0, 0.6, 0.27) * texture(licht, (wq - camp) / lager_m + 0.5).r * nacht; }
 	ROUGHNESS = 1.0;
 }
 """
@@ -380,6 +431,8 @@ var funktionen: Node  # Update 125: funktionen.gd (Museum, Taverne & Dorf, Gärt
 var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewerb.gd) und .park (skulpturen.gd)
 var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
+var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
+var boden_mat: ShaderMaterial
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
@@ -1426,6 +1479,10 @@ func _build_world() -> void:
 	viertel.name = "Viertel"
 	viertel.main = self
 	add_child(viertel)
+	campschmuck = preload("res://campschmuck.gd").new()
+	campschmuck.name = "Campschmuck"
+	campschmuck.main = self
+	add_child(campschmuck)
 	umzug = preload("res://umzug.gd").new()
 	umzug.name = "Umzug"
 	umzug.main = self
@@ -1522,6 +1579,7 @@ func _build_world() -> void:
 	gsh.code = GROUND_SHADER
 	var gmat := ShaderMaterial.new()
 	gmat.shader = gsh
+	boden_mat = gmat
 	gmat.set_shader_parameter("camp", Vector2(CENTER.x, CENTER.z))
 	gmat.set_shader_parameter("fab", Vector2(FAB_POS.x, FAB_POS.z))
 	gmat.set_shader_parameter("hain", Vector2(HAIN_POS.x, HAIN_POS.z))
@@ -1582,6 +1640,7 @@ func _build_world() -> void:
 	bauwerk.bauen()  # C-Liste
 	viertel.bauen()
 	schilder.bauen()  # Update 132
+	campschmuck.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -5497,6 +5556,7 @@ func _update_daylight() -> void:
 	env_res.fog_light_color = Color(0.1, 0.13, 0.28).lerp(Color(0.8, 0.8, 0.74), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)  # Update 130: warmer leichter Dunst
 	welt2.licht(day)  # Update 66: tiefe Zonen heller, Nebel, Finsternis, Vollmond
 	zonen.licht(day)  # Update 127: Stimmung der spaeten Zonen
+	campschmuck.licht(day)
 	_event_visuals()
 	var flicker := 1.0 + sin(Time.get_ticks_msec() * 0.013) * 0.08 + sin(Time.get_ticks_msec() * 0.031) * 0.05
 	for l in fire_lights:
@@ -10397,7 +10457,7 @@ func _selftest() -> void:
 			fails.append_array(bauwerk.selbsttest())
 		# Update 109: Holzfäller-Viertel (gerodet, Platz für Stationen) + Umzug mit Platz-Prüfung
 		viertel._roden()
-		var f109: Array = viertel.pruef()
+		var f109: Array = viertel.pruef() + campschmuck.pruef()
 		var vz: Vector3 = viertel.node.global_transform * Vector3(-3.5, 0, -4.0)
 		umzug._sammeln("rad")
 		if umzug.frei("rad", vz, 0.0) != "" or can_move_station("rad", vz) != "":
@@ -12007,6 +12067,11 @@ func _shot() -> void:
 				guistil.setze_look(i)
 				open_overlay("einstellungen")])
 			shot_posen.append(["look%d_fab" % i, func(): open_overlay("fabrik")])
+	for ar in args:  # Überarbeitung Camp: Kontrollbilder je Viertel (campschau.gd)
+		if ar.begins_with("--campschau=") and local_player:
+			preload("res://campschau.gd").posen(self, ar.get_slice("=", 1))
+	if "--campzahl" in args:
+		shot_posen.append(["campzahl", func(): preload("res://campschau.gd").zahl(self)])
 	if "--lagerbild" in args and local_player and schilder:  # Update 132: Kontrollbilder neues Camp
 		schilder.posen(shot_posen)
 	if "--u111check" in args and schmiede2:
