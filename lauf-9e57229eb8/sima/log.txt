@@ -1,0 +1,85 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 138
+Bäume: 235533  ms: 4761
+Welt gebaut in 6680 ms
+WARNING: Adding 'LegL' as child to '@Node3D@7141' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@7142' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@7143' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@7144' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@7145' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@7140' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@7193' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@7194' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@7195' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@7196' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@7197' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@7192' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SIMBOT start geld=0 zone=1
+SIMBOT axt=Gewöhnlich z1 +1
+SIMBOT h=1 zone=1 lvl=2 geld=1.65 K werkzeug=3 Holzaxt rucksack=19 muehle=3 helfer=2 baeume=254 schlaege/baum=7.7 verkauf/min=408 sonst/min=187
+SIMBOT HELFER h=1 zone=1 crew=2 helfer/min=7.3 verkauf/min=408 sonst/min=187 anteil=1.2% ["faeller L4", "faeller L4"]
+SIMBOT ZONE 2 nach 1.15 Std (lvl 2, werkzeug 3 Holzaxt, rucksack 23)
+SIMBOT 1.55 Std: Wächter vor Zone 3 gefällt
+SIMBOT 1.6 Std: neue Axt in der Hand: Selten Kiefern-Beil der Schärfe Zone 2
+SIMBOT ZONE 3 nach 1.60 Std (lvl 3, werkzeug 6 Stahlaxt, rucksack 25)
+SIMBOT 1.9 Std: neue Axt in der Hand: Selten Kiefern-Beil der Schärfe Zone 3
+SIMBOT axt=Selten z3 +1
+SIMBOT h=2 zone=3 lvl=4 geld=1.06 K werkzeug=6 Stahlaxt rucksack=29 muehle=7 helfer=3 baeume=230 schlaege/baum=7.6 verkauf/min=288 sonst/min=113
+SIMBOT HELFER h=2 zone=3 crew=3 helfer/min=18 verkauf/min=288 sonst/min=113 anteil=4.5% ["faeller L5", "faeller L5", "faeller L3"]
+SIMBOT 2.1 Std: neue Axt in der Hand: Episch Harz-Hacker des Dominos Zone 3
+SIMBOT 2.55 Std: Wächter vor Zone 4 gefällt
+SIMBOT ZONE 4 nach 2.60 Std (lvl 5, werkzeug 6 Stahlaxt, rucksack 39)
+SIMBOT 2.7 Std: neue Axt in der Hand: Gut Bart-Berta der Schärfe Zone 4
+SIMBOT axt=Gut z4 +5
+SIMBOT h=3 zone=4 lvl=6 geld=680 werkzeug=11 Bartaxt rucksack=43 muehle=11 helfer=3 baeume=336 schlaege/baum=4.9 verkauf/min=927 sonst/min=293
+SIMBOT HELFER h=3 zone=4 crew=3 helfer/min=44 verkauf/min=927 sonst/min=293 anteil=3.6% ["faeller L6", "faeller L7", "faeller L5"]
+SIMBOT 3.27 Std: Wächter vor Zone 5 gefällt
+SIMBOT ZONE 5 nach 3.33 Std (lvl 7, werkzeug 11 Bartaxt, rucksack 45)
+SIMBOT 3.4 Std: neue Axt in der Hand: Gewöhnlich Kupfer-Beil der Schärfe Zone 5
+SIMBOT 3.6 Std: neue Axt in der Hand: Gut Kristall-Sichel der Schärfe Zone 5
+SIMBOT axt=Gut z5 +4
+SIMBOT h=4 zone=5 lvl=9 geld=1.25 K werkzeug=13 Bartaxt rucksack=59 muehle=14 helfer=3 baeume=377 schlaege/baum=4.3 verkauf/min=1.37 K sonst/min=139
+SIMBOT HELFER h=4 zone=5 crew=3 helfer/min=60 verkauf/min=1.37 K sonst/min=139 anteil=3.9% ["faeller L7", "faeller L8", "faeller L6"]
+SIMBOT 4.08 Std: Wächter vor Zone 6 gefällt
+SIMBOT ZONE 6 nach 4.16 Std (lvl 9, werkzeug 13 Bartaxt, rucksack 59)
+SIMBOT 4.3 Std: neue Axt in der Hand: Gewöhnlich Kupfer-Beil des Dominos Zone 6
+SIMBOT 4.6 Std: neue Axt in der Hand: Gewöhnlich Obsidian-Spalter des Harzes Zone 6
+SIMBOT 4.9 Std: neue Axt in der Hand: Selten Obsidian-Spalter des Dominos Zone 6
+SIMBOT 4.93 Std: Wächter vor Zone 7 gefällt
+SIMBOT ZONE 7 nach 4.96 Std (lvl 11, werkzeug 16 Kristallaxt, rucksack 65)
+SIMBOT axt=Selten z6 +2
+SIMBOT h=5 zone=7 lvl=11 geld=32.3 K werkzeug=16 Kristallaxt rucksack=65 muehle=16 helfer=3 baeume=318 schlaege/baum=5.5 verkauf/min=975 sonst/min=200
+SIMBOT HELFER h=5 zone=7 crew=3 helfer/min=34 verkauf/min=975 sonst/min=200 anteil=2.9% ["faeller L8", "faeller L8", "faeller L7"]
+SIMBOT 5.0 Std: neue Axt in der Hand: Gewöhnlich Kiefern-Beil der Schärfe Zone 7
+SIMBOT 5.68 Std: Wächter vor Zone 8 gefällt
+SIMBOT ZONE 8 nach 5.78 Std (lvl 13, werkzeug 21 Lava-Axt, rucksack 71)
+SIMBOT axt=Gewöhnlich z7 +5
+SIMBOT h=6 zone=8 lvl=13 geld=216 K werkzeug=23 Lava-Axt rucksack=75 muehle=24 helfer=4 baeume=394 schlaege/baum=4.0 verkauf/min=3.14 K sonst/min=1.81 K
+SIMBOT HELFER h=6 zone=8 crew=4 helfer/min=21 verkauf/min=3.14 K sonst/min=1.81 K anteil=0.4% ["faeller L9", "faeller L9", "faeller L7", "saeger L7"]
+SIMBOT 6.1 Std: neue Axt in der Hand: Selten Bernstein-Sichel der Funken Zone 8
+SIMBOT 6.3 Std: neue Axt in der Hand: Gut Obsidian-Spalter der Funken Zone 8
+SIMBOT 6.60 Std: Wächter vor Zone 9 gefällt
+SIMBOT ZONE 9 nach 6.66 Std (lvl 15, werkzeug 23 Lava-Axt, rucksack 77)
+SIMBOT 6.7 Std: neue Axt in der Hand: Selten Kiefern-Beil des Dominos Zone 9
+SIMBOT axt=Selten z9 +5
+SIMBOT h=7 zone=9 lvl=15 geld=575 K werkzeug=26 Wikinger-Donneraxt rucksack=81 muehle=27 helfer=4 baeume=402 schlaege/baum=3.6 verkauf/min=2.08 K sonst/min=4.84 K
+SIMBOT HELFER h=7 zone=9 crew=4 helfer/min=18 verkauf/min=2.08 K sonst/min=4.84 K anteil=0.3% ["faeller L9", "faeller L9", "faeller L8", "saeger L10"]
+SIMBOT ende nach 7.0 Std
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+FERTIG code=0 sekunden=1020
