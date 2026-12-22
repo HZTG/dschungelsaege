@@ -431,7 +431,6 @@ func selbsttest() -> Array:
 func posen() -> void:
 	var probe := func():
 		main.day_time = 0.4
-		print("GARTENDBG ", node, " ", node.global_transform, " ", node.visible, " pl ", main.local_player.position, " roden ", fk.baeume_auf(node, PLATZ).size(), " uhr ", uhr)
 		main.prog["wunder"] = {"n": {"20": 700}, "w": {"14": 1, "15": 1, "16": 1, "17": 1, "18": 1, "19": 1, "22": 1, "23": 1}}
 		sig = "-"
 	if not fk.orte_alle:  # wie im Spiel: Zone 14 geht auf, der Garten wächst aus dem Boden
