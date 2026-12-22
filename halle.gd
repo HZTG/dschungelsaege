@@ -262,7 +262,7 @@ func _build() -> void:
 	geld = Node3D.new()
 	geld.position = HL_POS + Vector3(0, 1.1, -0.5)
 	hall.add_child(geld)
-	for t in [[1, HUT_POS, 0.85, 0.36], [2, HL_POS, -0.88, 0.82]]:  # zuletzt: so hoch steht die Tafel auf ihrer Stange, damit nichts davor ist
+	for t in [[1, HUT_POS, 0.88, 0.82], [2, HL_POS, -0.88, 0.82]]:  # zuletzt: so hoch steht die Tafel auf ihrer Stange, damit nichts davor ist
 		for i in 3:
 			chips[t[0]].append(_mi("Chips%d" % i, t[1] + CHIP_POS - Vector3(i * 0.34, 0, 0)))
 		var tt := _mi("TischTafel", t[1] + Vector3(t[2], 1.1 + t[3], 0.42))
