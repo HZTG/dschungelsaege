@@ -139,6 +139,8 @@ func _anfang(key: Vector2i) -> Dictionary:
 		orte.append([fk.zonenleute.ort(z).p, 1.6])
 		if z >= main.draussen.posten.AB_ZONE:
 			orte.append([main.draussen.posten.spot(z).pos, main.draussen.posten.FREI_R])
+	for k in fk.musikanten.orte():
+		orte.append([fk.musikanten.pos(int(k)), 3.6])
 	for o in orte:
 		if mitte.distance_to(o[0]) < float(o[1]) + ch:
 			job.weg.append([Vector2(o[0].x, o[0].z), o[1]])
@@ -209,7 +211,7 @@ func selbsttest() -> Array:
 		for a in 3:
 			n += st[a][0].size()
 			for x in st[a][0]:
-				if main._tree_near(x.origin, 0.2) or main._on_trail(x.origin, 2.0) or main.draussen.frei_halten(x.origin) or fk.zonenleute.frei_halten(x.origin):
+				if main._tree_near(x.origin, 0.2) or main._on_trail(x.origin, 2.0) or main.draussen.frei_halten(x.origin) or fk.zonenleute.frei_halten(x.origin) or fk.musikanten.frei_halten(x.origin):
 					f.append("wiese im weg")
 	print("WIESEN %d Büschel in %d Blöcken, %.1f ms je Block, Vorarbeit höchstens %.1f ms" % [n, k, us / 1000.0 / k, vor / 1000.0])
 	if n < 300:

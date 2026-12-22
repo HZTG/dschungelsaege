@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 137  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 138  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -33,8 +33,10 @@ uniform vec2 camp;
 uniform vec2 fab;
 uniform vec2 hain;
 uniform float camp_r = 67.0;
-uniform sampler2D lager : filter_linear, repeat_disable;  // Update 132: Straßen (R) und Vorplätze (G) aus lagerplan.gd
+uniform sampler2D lager : filter_linear, repeat_disable;  // aus lagerplan.gd: Straße (R), Hausboden (G), Belag (B), Trittgras (A)
 uniform float lager_m = 168.0;
+uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  // Lichtflecken der Laternen (campschmuck.gd)
+uniform float nacht = 0.0;
 uniform float zr[26];
 uniform vec3 ztint[27];  // Grasfarbe je Zone (linear)
 uniform vec4 zpatch[27];  // Grafik: Flecken je Zone (Nadeln, Laub, Asche, Bluetenblaetter ...), a = Anteil
@@ -42,6 +44,11 @@ uniform vec3 grass_a : source_color = vec3(0.24, 0.52, 0.17);
 uniform vec3 grass_b : source_color = vec3(0.42, 0.68, 0.24);
 uniform vec3 dirt_a : source_color = vec3(0.4, 0.29, 0.17);
 uniform vec3 dirt_b : source_color = vec3(0.52, 0.4, 0.25);
+uniform vec3 weg_a : source_color = vec3(0.53, 0.41, 0.26);  // Camp-Wege: heller Sand statt roter Erde
+uniform vec3 weg_b : source_color = vec3(0.68, 0.55, 0.37);
+uniform vec3 stein_c : source_color = vec3(0.62, 0.59, 0.53);
+uniform vec3 kies : source_color = vec3(0.62, 0.6, 0.55);
+uniform vec3 spaene : source_color = vec3(0.85, 0.68, 0.4);
 varying vec2 wp;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -75,10 +82,10 @@ void fragment() {
 	col *= 1.0 + step(0.93, sp) * 0.16 - step(sp, 0.05) * 0.12;
 	col = mix(col, vec3(1.0, 0.92, 0.5), step(0.9965, hash(floor(pp * 8.0) + 5.1)) * 0.8);
 	float d = length(pp - camp);
-	vec2 lm = texture(lager, (pp - camp) / lager_m + 0.5 + (noise(pp * 0.9) - 0.5) * 0.006).rg * step(d, lager_m * 0.5);
-	float hof = lm.g * (0.35 + 0.65 * noise(pp * 0.3));
-	float dirt = lm.r;
-	float path = smoothstep(2.8, 1.4, abs(pp.y - camp.y) + noise(pp * 0.6) * 0.8) * step(abs(pp.x - camp.x), 81.0) * step(camp_r, d);
+	// Camp: weiche Felder aus der Maske, Kante leicht gewellt statt zerrissen
+	vec4 lm = texture(lager, (pp - camp) / lager_m + 0.5) * step(d, lager_m * 0.5);
+	float welle = (noise(pp * 0.55) - 0.5) * 0.34 + (noise(pp * 1.7 + 4.0) - 0.5) * 0.16;
+	float path = smoothstep(2.8, 1.4, abs(pp.y - camp.y) + noise(pp * 0.6) * 0.8) * step(abs(pp.x - camp.x), 81.0) * step(lager_m * 0.5, d);
 	float fa = smoothstep(16.0, 12.0, length(pp - fab));
 	float ha = smoothstep(15.0, 11.0, max(abs(pp.x - hain.x), abs(pp.y - hain.y))) * 0.35;
 	// Update 49: Trampelpfade bis zum Rand (gleiche Formel wie trail_angle in main.gd) und Farbe je Zone
@@ -104,12 +111,56 @@ void fragment() {
 		float pn = noise(pp * 0.13 + 31.0) * 0.65 + noise(pp * 0.7 + 7.0) * 0.35;
 		col = mix(col, pa.rgb * (0.85 + 0.3 * n), step(1.0 - pa.a, pn) * zf);
 	}
-	dirt = clamp(max(max(dirt, max(path, trail) * 0.9), max(max(fa * 0.85, ha), hof * 0.8)), 0.0, 1.0);
+	float dirt = clamp(max(max(path, trail) * 0.9, max(fa * 0.85, ha)), 0.0, 1.0);
 	dirt = step(0.45 + (hash(floor(pp * 3.0) + 3.1) - 0.5) * 0.18, dirt);  // harte, leicht gepixelte Kante
 	col = mix(col, mix(dirt_a, dirt_b, floor(noise(pp * 0.45) * 3.0 + hash(floor(pp * 2.0) + 7.7) * 0.5) / 3.0), dirt);
+	if (lm.r + lm.g + lm.a > 0.02) {
+		float korn = hash(floor(pp * 8.0) + 9.2);
+		float str = lm.r + welle;
+		float hof = lm.g + welle * 0.7;
+		// festgetretenes, helleres Gras um Häuser und an Wegrändern
+		float tritt = max(lm.a * 0.55, smoothstep(0.12, 0.5, max(str, hof)));
+		col = mix(col, dot(col, vec3(0.3, 0.6, 0.1)) * vec3(1.32, 1.12, 0.5), tritt * 0.6);
+		// Belag: Erde, Kies, Sägespäne
+		vec3 erde = mix(weg_a, weg_b, floor((noise(pp * 0.5) * 0.7 + noise(pp * 2.1) * 0.3) * 4.0 + korn * 0.5) / 4.0);
+		float bl = texelFetch(lager, ivec2(((pp - camp) / lager_m + 0.5) * vec2(textureSize(lager, 0))), 0).b;
+		vec3 boden = erde * 0.86;
+		if (bl > 0.7) { boden = mix(erde, spaene, 0.35 + 0.4 * step(0.45, noise(pp * 1.4)) * step(0.3, korn)); }
+		else if (bl > 0.3) { boden = mix(erde, kies * (0.82 + 0.3 * hash(floor(pp * 4.0))), step(0.35, hash(floor(pp * 4.0) + 2.2))); }
+		// Steinplatten: Hauptstraßen in versetzten Reihen (zum Rand hin lückig), der Platz in Ringen ums Feuer
+		vec2 rel = pp - camp;
+		bool platz = d < 16.6;
+		vec2 sq = abs(rel.x) > abs(rel.y) ? rel.yx : rel;  // x = quer zur Straße, y = entlang
+		vec2 stein = vec2(1.05, 0.8);
+		if (platz) {
+			float ring = floor(d / 0.9);
+			float n_st = max(8.0, floor(ring * 5.0));
+			sq = vec2((ang / 6.2831853 + 0.5) * n_st, d);
+			stein = vec2(1.0, 0.9);
+		}
+		float reihe = floor(sq.y / stein.y);
+		vec2 zq = vec2(sq.x / stein.x + (platz ? 0.0 : hash(vec2(reihe, 3.0)) * 0.7), sq.y / stein.y);
+		vec2 zi2 = floor(zq);
+		vec2 zf2 = fract(zq);
+		float nah = 1.0 - smoothstep(0.06, 0.3, length(fwidth(wp)));  // weit weg keine Fugen: flimmert nicht
+		float fuge = mix(0.8, step(0.09, zf2.x) * step(zf2.x, 0.95) * step(0.12, zf2.y), nah);
+		float pflaster = platz ? step(3.4, d) * step(hash(zi2 + 11.0), 0.965)
+			: step(d, 80.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.5, 3.3) * step(hash(zi2 + 11.0), 0.9);
+		vec3 platte = stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)) * (0.95 + 0.1 * korn);
+		platte *= mix(1.0, zf2.y > 0.86 ? 0.84 : (zf2.y < 0.26 ? 1.1 : 1.0), nah);
+		if (platz && (reihe == 4.0 || reihe == 9.0 || reihe == 17.0)) { platte *= vec3(0.98, 0.76, 0.62); }  // rötliche Zierringe
+		if (platz) { erde *= mix(0.55, 1.0, smoothstep(1.6, 4.5, d + noise(pp * 1.5))); }  // Ruß am Feuer
+		vec3 weg = mix(erde, mix(erde * 0.68, platte, fuge), pflaster);
+		weg *= 1.0 - 0.12 * smoothstep(0.75, 0.5, str);  // zum Rand etwas dunkler
+		// Kante: Grasbüschel laufen über einen halben Meter in den Weg aus
+		float franse = (korn - 0.5) * 0.2 + (hash(floor(vec2(pp.x * 8.0, pp.y * 3.0))) - 0.5) * 0.1;
+		col = mix(col, boden, step(0.5, hof + franse));
+		col = mix(col, weg, step(0.5, str + franse));
+	}
 	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
 	ALBEDO = col;
 	EMISSION = col * 0.05;  // Boden bleibt unter den Kronen lesbar
+	if (nacht > 0.01 && d < lager_m * 0.5) { EMISSION += col * vec3(1.0, 0.6, 0.27) * texture(licht, (wq - camp) / lager_m + 0.5).r * nacht; }
 	ROUGHNESS = 1.0;
 }
 """
@@ -382,6 +433,8 @@ var funktionen: Node  # Update 125: funktionen.gd (Museum, Taverne & Dorf, Gärt
 var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewerb.gd) und .park (skulpturen.gd)
 var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
+var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
+var boden_mat: ShaderMaterial
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
@@ -519,8 +572,7 @@ var menu: Control
 var menu_status: Label
 var name_edit: LineEdit
 var ip_edit: LineEdit
-var load_btn: Button
-var slot_pick: OptionButton
+var startmenu: Node  # startmenu.gd
 var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
@@ -610,6 +662,7 @@ func _ready() -> void:
 	add_child(seele)
 	seele.setup()
 	_load_settings()
+	get_window().size_changed.connect(_ui_groesse)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
@@ -636,7 +689,7 @@ func _ready() -> void:
 				print("LANLIST ", lan_games.size(), " ", lan_games.keys())
 				get_tree().quit())
 		elif arg == "--shot":
-			if not "--tut" in args:
+			if not "--tut" in args and not "--startbild" in args:
 				cfg.tut = 99  # Screenshots ohne Tutorial-Kasten (nicht gespeichert)
 			_shot.call_deferred()
 
@@ -1420,6 +1473,10 @@ func _build_world() -> void:
 	viertel.name = "Viertel"
 	viertel.main = self
 	add_child(viertel)
+	campschmuck = preload("res://campschmuck.gd").new()
+	campschmuck.name = "Campschmuck"
+	campschmuck.main = self
+	add_child(campschmuck)
 	umzug = preload("res://umzug.gd").new()
 	umzug.name = "Umzug"
 	umzug.main = self
@@ -1516,6 +1573,7 @@ func _build_world() -> void:
 	gsh.code = GROUND_SHADER
 	var gmat := ShaderMaterial.new()
 	gmat.shader = gsh
+	boden_mat = gmat
 	gmat.set_shader_parameter("camp", Vector2(CENTER.x, CENTER.z))
 	gmat.set_shader_parameter("fab", Vector2(FAB_POS.x, FAB_POS.z))
 	gmat.set_shader_parameter("hain", Vector2(HAIN_POS.x, HAIN_POS.z))
@@ -1576,6 +1634,7 @@ func _build_world() -> void:
 	bauwerk.bauen()  # C-Liste
 	viertel.bauen()
 	schilder.bauen()  # Update 132
+	campschmuck.bauen()
 	for i in TEMPLES.size():
 		_build_temple(i, TEMPLES[i])
 	_build_hain()
@@ -2429,6 +2488,7 @@ func wobble_tree(i: int) -> void:
 func _stream_chunks(delta: float) -> void:
 	chunk_acc -= delta
 	if chunk_acc > 0.0:
+		_block_bauen()
 		return
 	chunk_acc = 0.15
 	var cam := get_viewport().get_camera_3d()
@@ -2444,8 +2504,9 @@ func _stream_chunks(delta: float) -> void:
 				if d < vis_r + CHUNK:
 					todo.append([d, k])
 	todo.sort_custom(func(a, b): return a[0] < b[0])
-	for n in mini(todo.size(), 4):
-		_build_chunk(todo[n][1])
+	block_todo = todo
+	pflanz_todo = []
+	_drop_far_chunks(cp)
 	# Update 49: Pflanzen in der Naehe bauen, weit entfernte Bloecke wieder wegwerfen (riesige Karte)
 	if unterholz == null:
 		return
@@ -2460,11 +2521,28 @@ func _stream_chunks(delta: float) -> void:
 			if d < PLANT_R and _dist_c(Vector3((k.x + 0.5) * CHUNK, 0, (k.y + 0.5) * CHUNK)) < ZR[MAX_ZONE] + CHUNK:
 				ptodo.append([d, k])
 	ptodo.sort_custom(func(a, b): return a[0] < b[0])
-	for n in mini(ptodo.size(), 3):
-		if not unterholz.bereit(ptodo[n][1]):  # erst die Landmarken ringsum suchen, auf mehrere Takte verteilt
-			break
-		_plant_chunk(ptodo[n][1])
-	_drop_far_chunks(cp)
+	pflanz_todo = ptodo
+
+
+var block_todo := []
+var pflanz_todo := []
+
+## Pro Bild nur etwa 3 Millisekunden Wald bauen: vorher kamen bis zu 7 auf einmal, das ruckelte beim Laufen
+func _block_bauen() -> void:
+	var ende := Time.get_ticks_usec() + 3000
+	while Time.get_ticks_usec() < ende:
+		if not block_todo.is_empty():
+			var k: Vector2i = block_todo.pop_front()[1]
+			if not chunk_vis.has(k):
+				_build_chunk(k)
+		elif not pflanz_todo.is_empty():
+			if not unterholz.bereit(pflanz_todo[0][1]):  # erst die Landmarken ringsum suchen, im nächsten Bild weiter
+				return
+			var k: Vector2i = pflanz_todo.pop_front()[1]
+			if not plant_vis.has(k):
+				_plant_chunk(k)
+		else:
+			return
 
 
 const PLANT_R := 130.0
@@ -4395,9 +4473,9 @@ func _build_ui() -> void:
 	var shade := TextureRect.new()
 	var gt := GradientTexture2D.new()
 	var gg := Gradient.new()
-	gg.set_color(0, Color(0.03, 0.1, 0.05, 0.92))
-	gg.set_color(1, Color(0.03, 0.1, 0.05, 0.0))
-	gg.add_point(0.45, Color(0.03, 0.1, 0.05, 0.75))
+	gg.set_color(0, Color(0.05, 0.05, 0.03, 0.78))
+	gg.set_color(1, Color(0.05, 0.05, 0.03, 0.0))
+	gg.add_point(0.3, Color(0.05, 0.05, 0.03, 0.5))
 	gt.gradient = gg
 	gt.fill_to = Vector2(1, 0)
 	shade.texture = gt
@@ -4405,138 +4483,17 @@ func _build_ui() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_bg.add_child(shade)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	margin.offset_right = 560
-	for side in ["margin_left", "margin_top", "margin_bottom"]:
-		margin.add_theme_constant_override(side, 36)
-	menu_bg.add_child(margin)
-	var outer := VBoxContainer.new()
-	outer.add_theme_constant_override("separation", 10)
-	margin.add_child(outer)
-	var title := _lbl(outer, 64, Color(1, 0.8, 0.22))
-	title.text = "DSCHUNGELSÄGE"
-	title.add_theme_font_override("font", font_bold)
-	title.add_theme_constant_override("outline_size", 14)
-	title.add_theme_color_override("font_outline_color", Color(0.25, 0.12, 0.02))
-	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
-	title.add_theme_constant_override("shadow_offset_y", 5)
-	var sub := _lbl(outer, 18, Color(0.85, 1, 0.8))
-	sub.text = "Fällt den ganzen Dschungel. Bis zum Mega-Baum.      Version %d" % VERSION
-	var tabs := TabContainer.new()
-	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	outer.add_child(tabs)
-	var box := VBoxContainer.new()
-	box.name = "  Spielen  "
-	box.add_theme_constant_override("separation", 8)
-	tabs.add_child(box)
-	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "DEIN HOLZFÄLLER"
-	var who := HBoxContainer.new()
-	who.add_theme_constant_override("separation", 8)
-	box.add_child(who)
-	name_edit = LineEdit.new()
-	name_edit.placeholder_text = "Dein Name"
-	var saved_name: String = cfg.get("name", "")  # Name bleibt ueber Neustarts erhalten (einstellungen.cfg)
-	name_edit.text = Engine.get_meta("last_name", saved_name if saved_name != "" else "Holzfaeller%d" % (randi() % 100))
-	name_edit.max_length = 20
-	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	who.add_child(name_edit)
-	skin_pick = OptionButton.new()
-	for sk in SKINS:
-		skin_pick.add_item(sk.name)
-	skin_pick.selected = Engine.get_meta("last_skin", int(cfg.get("skin", 0)))
-	skin_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	who.add_child(skin_pick)
-	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "SELBST HOSTEN (DEIN PC IST DER SERVER)"
-	slot_pick = OptionButton.new()
-	for i in 3:
-		slot_pick.add_item(_slot_text(i))
-	slot_pick.selected = int(Engine.get_meta("slot", 0))
-	_pick_slot(slot_pick.selected)
-	slot_pick.item_selected.connect(_pick_slot)
-	box.add_child(slot_pick)
-	var hrow := HBoxContainer.new()
-	hrow.add_theme_constant_override("separation", 8)
-	box.add_child(hrow)
-	load_btn = Button.new()
-	load_btn.text = "Weiterspielen"
-	load_btn.pressed.connect(func(): _host(true))
-	load_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hrow.add_child(load_btn)
-	var host_btn := Button.new()
-	host_btn.text = "Neue Welt"
-	host_btn.pressed.connect(func(): _host(false))
-	host_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hrow.add_child(host_btn)
-	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "BEI FREUNDEN MITSPIELEN"
-	var jrow := HBoxContainer.new()
-	jrow.add_theme_constant_override("separation", 8)
-	box.add_child(jrow)
-	ip_edit = LineEdit.new()
-	ip_edit.placeholder_text = "Code vom Host (z. B. KQ3-7XBA) oder IP"
-	ip_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ip_edit.text_submitted.connect(func(_t): _join())
-	jrow.add_child(ip_edit)
-	var join_btn := Button.new()
-	join_btn.text = "Beitreten"
-	join_btn.pressed.connect(_join)
-	jrow.add_child(join_btn)
-	var recent: Array = _recent_hosts()
-	if not recent.is_empty():
-		var rrow := HBoxContainer.new()
-		box.add_child(rrow)
-		_lbl(rrow, 14, Color(0.8, 0.85, 0.75)).text = "Zuletzt: "
-		for code in recent:
-			var rb := Button.new()
-			rb.text = code
-			rb.theme_type_variation = "SmallButton"
-			rb.pressed.connect(func():
-				ip_edit.text = code
-				_join())
-			rrow.add_child(rb)
-	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "SPIELE IN DEINEM WLAN"
-	lan_box = VBoxContainer.new()
-	box.add_child(lan_box)
-	_lbl(lan_box, 15, Color(0.8, 0.85, 0.75)).text = "Suche..."
+	startmenu = preload("res://startmenu.gd").new()  # Update 139
+	startmenu.name = "StartMenu"
+	startmenu.main = self
+	add_child(startmenu)
+	startmenu.bauen(menu_bg)
+	for sl in hotbar_slots + ab_slots.values():
+		sl.panel.visible = false  # erst im Spiel (_update_hotbar)
 	lan_in = PacketPeerUDP.new()
 	if lan_in.bind(LAN_PORT, "0.0.0.0") != OK:
 		lan_in = null  # Port belegt (z. B. zweites Spiel auf demselben PC): dann ohne Liste
-	menu_status = _lbl(box, 16, Color(1, 0.6, 0.4))
-	menu_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	menu_status.custom_minimum_size = Vector2(460, 0)
-	menu_status.text = Engine.get_meta("menu_msg", "")
-	var help := VBoxContainer.new()
-	help.name = "  Steuerung  "
-	tabs.add_child(help)
-	var ht := _lbl(help, 17)
-	ht.text = "WASD  laufen\nShift  rennen\nLeertaste  springen\nLinksklick  hacken (auf den leuchtenden Ring = kritisch!)\nRechtsklick  Waffe gegen Affen\nN  Affen-Sachen wechseln (Topf, Spritze, Köder)\nE  Gebäude benutzen, Upgrades kaufen\nTab  Inventar und Rangliste\nB  Bau-Modus (Mausrad, R drehen, G Gebäude verschieben)\nV  Ego-Sicht\nP  Foto-Modus\nMausrad-Klick  Pingen\nF5  speichern     F2  Beitritts-Code kopieren\nEsc  Menü und Einstellungen"
-	var brow := HBoxContainer.new()
-	brow.add_theme_constant_override("separation", 8)
-	outer.add_child(brow)
-	var set_btn := Button.new()
-	set_btn.text = "Einstellungen"
-	set_btn.theme_type_variation = "GhostButton"
-	set_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	set_btn.pressed.connect(func(): open_overlay("einstellungen"))
-	brow.add_child(set_btn)
-	var quit_btn := Button.new()
-	quit_btn.text = "Beenden"
-	quit_btn.theme_type_variation = "GhostButton"
-	quit_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	quit_btn.pressed.connect(func(): get_tree().quit())
-	brow.add_child(quit_btn)
-	load_btn.disabled = not FileAccess.file_exists(save_path)
 	_build_menu_scene()
-	skin_pick.item_selected.connect(func(i: int):
-		cfg.skin = i
-		_save_settings()
-		if is_instance_valid(menu_dummy):
-			menu_dummy._apply_skin(i))
-	name_edit.text_changed.connect(func(t: String):
-		cfg.name = t.strip_edges()
-		_save_settings()
-		if is_instance_valid(menu_dummy):
-			menu_dummy.player_name = t)
 	if not Engine.has_meta("update_checked") and OS.get_cmdline_user_args().is_empty():
 		Engine.set_meta("update_checked", true)
 		_check_update.call_deferred()
@@ -4553,21 +4510,9 @@ func _slot_path(i: int) -> String:
 	return SAVE_PATH if i == 0 else "user://spielstand%d.json" % (i + 1)
 
 
-func _slot_text(i: int) -> String:
-	var path := _slot_path(i)
-	if not FileAccess.file_exists(path):
-		return "Welt %d  (leer)" % (i + 1)
-	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if typeof(d) != TYPE_DICTIONARY:
-		return "Welt %d" % (i + 1)
-	return "Welt %d  (Zone %d, %s Geld)" % [i + 1, int(d.get("zone", 1)), fmt(float(d.get("money", 0)))]
-
-
 func _pick_slot(i: int) -> void:
 	save_path = _slot_path(i)
 	Engine.set_meta("slot", i)
-	if load_btn:
-		load_btn.disabled = not FileAccess.file_exists(save_path)
 
 
 func _set_game_ui(on: bool) -> void:
@@ -5169,7 +5114,6 @@ func _process(delta: float) -> void:
 		_mob_tick()
 	if compass and in_game:
 		compass.queue_redraw()
-	_tut_tick(delta)
 	_heat_tick(delta)
 	_lan_tick(delta)
 	_stream_chunks(delta)
@@ -5367,6 +5311,7 @@ func _update_goal() -> void:
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
+			"Tipp: Im Hauptmenü unter Welten kannst du drei verschiedene Welten spielen.",
 			"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.",
 			"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
@@ -5565,6 +5510,7 @@ func _update_daylight() -> void:
 	for m in [bark_shader, leaf_shader, unterholz.stoff, zonen.blick_stoff]:
 		m.set_shader_parameter("tag", day)
 	Rauch.licht(day)
+	campschmuck.licht(day)
 	_event_visuals()
 	var flicker := 1.0 + sin(Time.get_ticks_msec() * 0.013) * 0.08 + sin(Time.get_ticks_msec() * 0.031) * 0.05
 	for l in fire_lights:
@@ -6194,6 +6140,7 @@ func _start_game() -> void:
 	if my_name == "":
 		my_name = "Holzfaeller"
 	in_game = true
+	day_time = 0.3  # jede Runde beginnt morgens (das Menü steht auf Abend)
 	my_skin = skin_pick.selected
 	if lan_in:
 		lan_in.close()
@@ -9658,7 +9605,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0, "rune_ord": []}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0, "rune_ord": []}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -9673,6 +9620,8 @@ func _load_settings() -> void:
 			var v = cf.get_value("einstellungen", k, cfg[k])
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
 				cfg[k] = v
+		if not cf.has_section_key("einstellungen", "hud_rel") and not is_equal_approx(float(cfg.hud), 1.0):
+			cfg.hud = clampf(float(cfg.hud) / ui_faktor(Vector2(get_window().size)), 0.7, 1.6)  # vor Update 139 selbst größer gestellt: bleibt gleich groß
 	elif OS.get_locale_language() != "de":  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
 		cfg.sprache = 1
 	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
@@ -9728,7 +9677,7 @@ func _apply_settings() -> void:
 		outline_mi.visible = ps > 1
 	if plants_root:
 		plants_root.visible = q > 0
-	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6)
+	_ui_groesse()
 	if overlay:
 		overlay.scale = Vector2.ONE * menu_s()
 	if compass:  # Adrian 18:21: Kompass-Leiste größer und einstellbar
@@ -9738,6 +9687,16 @@ func _apply_settings() -> void:
 		compass.offset_bottom = 10.0 + 30.0 * ks
 	if local_player and is_instance_valid(local_player) and local_player.cam:
 		local_player.cam.fov = float(cfg.fov)
+
+
+## Anzeige wächst mit dem Fenster: gebaut für 1920x1080, auf 4K doppelt so groß, im kleinen Fenster kleiner statt übereinander
+func _ui_groesse() -> void:
+	var w := Vector2(get_window().size)
+	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6) * ui_faktor(w)
+
+
+static func ui_faktor(w: Vector2) -> float:
+	return clampf(minf(w.x / 1920.0, w.y / 1080.0), 0.6, 3.0)
 
 
 func _setup_pixel_look() -> void:
@@ -10443,7 +10402,7 @@ func _selftest() -> void:
 			fails.append_array(bauwerk.selbsttest())
 		# Update 109: Holzfäller-Viertel (gerodet, Platz für Stationen) + Umzug mit Platz-Prüfung
 		viertel._roden()
-		var f109: Array = viertel.pruef()
+		var f109: Array = viertel.pruef() + campschmuck.pruef()
 		var vz: Vector3 = viertel.node.global_transform * Vector3(-3.5, 0, -4.0)
 		umzug._sammeln("rad")
 		if umzug.frei("rad", vz, 0.0) != "" or can_move_station("rad", vz) != "":
@@ -10466,6 +10425,8 @@ func _selftest() -> void:
 		if not f109.is_empty():
 			fails.append("u109 " + str(f109))
 		fails.append_array(ausbau.selbsttest())
+		if namen_frei([[100.0, 40.0], [120.0, 40.0], [160.0, 40.0]]) != [0, 2] or not is_equal_approx(ui_faktor(Vector2(3840, 2160)), 2.0):
+			fails.append("anzeige")
 		var gl: String = guistil.selbsttest()
 		if gl != "":
 			fails.append(gl)
@@ -11381,6 +11342,8 @@ func _pose(p: Vector3, z: Vector3, pitch: float) -> void:
 func _shot() -> void:
 	var args := OS.get_cmdline_user_args()
 	await get_tree().create_timer(0.5).timeout
+	if "--menuebild" in args and not in_game:
+		startmenu.posen()
 	if "--lowq" in args and sun:  # Prüfbilder: ohne Schatten geht das Rendern viel schneller
 		sun.shadow_enabled = false
 	if "--nohud" in args:  # Kinder ausblenden: spaeter erzeugte Effekte (Rausch) bleiben sichtbar
@@ -11776,6 +11739,8 @@ func _shot() -> void:
 					print("U106CHECK slot %d in %s" % [i, mi.get_path()])
 		print("U106CHECK platz ", helfer2.node.global_position, " markt ", station_nodes.huette.global_position, " bank ", hmarkt.bank.global_position)
 		print("U106CHECK done")
+	if "--startbild" in args and local_player and tutor:
+		tutor.start_posen()
 	if "--u108tut" in args and local_player and tutor:  # Update 108: Kontrollbilder Tutorial
 		for p108 in tutor.posen():
 			shot_posen.append(p108)
@@ -12049,6 +12014,11 @@ func _shot() -> void:
 				guistil.setze_look(i)
 				open_overlay("einstellungen")])
 			shot_posen.append(["look%d_fab" % i, func(): open_overlay("fabrik")])
+	for ar in args:  # Überarbeitung Camp: Kontrollbilder je Viertel (campschau.gd)
+		if ar.begins_with("--campschau=") and local_player:
+			preload("res://campschau.gd").posen(self, ar.get_slice("=", 1))
+	if "--campzahl" in args:
+		shot_posen.append(["campzahl", func(): preload("res://campschau.gd").zahl(self)])
 	if "--lagerbild" in args and local_player and schilder:  # Update 132: Kontrollbilder neues Camp
 		schilder.posen(shot_posen)
 	if "--u111check" in args and schmiede2:
@@ -13380,7 +13350,6 @@ func _shot() -> void:
 		dorf.m_noten[2][2] = 2
 		dorf.m_combo = 2
 		dorf._fb("PERFEKT!")
-		lumi_talk_t = 0.0
 		await get_tree().process_frame
 		await get_tree().process_frame
 	await get_tree().create_timer(0.15).timeout
@@ -15964,38 +15933,10 @@ func _workers_visual(delta: float) -> void:
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
 
-## [Text (Tasten in [ ] werden als Tastenkappe gezeigt), Ziel ("baum", Station oder ""), Bedingung]
-const TUT := [
-	["Hallo, ich bin Lumi!  Komm mit, ich zeig dir den Wald.  Hau den Baum, über dem ich fliege, mit [Linksklick] um.  Der leuchtende Ring am Stamm macht dreifachen Schaden!", "baum", "felled"],
-	["Klasse!  Lauf über die Stämme, dann landen sie in deinem Rucksack.", "", "carry"],
-	["Folge meinen Lichtern zum Sägewerk.  Lauf hinein oder in den Holzhof daneben, dann wird das Holz verkauft.", "muehle", "sold"],
-	["Geld!  In der Schmiede schmiedest du deine Axt schneller und stärker.  Geh hin und drück [E].  Neue Äxte findest du auch beim Fällen, sie hängen dann am Axt-Ständer neben der Schmiede.", "schmiede", "tool"],
-	["Stämme kannst du im Holzlager aufheben.  Drück dort [E].  Mit Holz baust du später deine Basis mit [B].", "truhe", "store"],
-	["Früchte isst du mit [1] bis [5].  Schau jetzt in deinen Rucksack mit [Tab]: alles steckt in Fächern, Maus drüber zeigt, was es ist.", "", "inv"],
-	["Am Lagerfeuer sitzen Bewerber auf einer Bank.  Jeder hat eine Eigenschaft: flink, stark, fleißig oder Träumer.  Schau einen an und stell ihn mit [E] ein: dann sitzt er auf deiner Schulter.  Wo du ihn absetzt, arbeitet er: im Wald fällt er Bäume, am Sägebock sägt er, an der Baumschule pflanzt er.  Jeder Arbeitsort hat Holzpflöcke als Sitze.  Wie es einem Helfer geht, siehst du an seinem Gesicht, [Alt] halten zeigt alle Namen.  Helfer sind ein kleiner Bonus: das meiste Holz machst du selbst.", "", "wait"],
-	["Rechts oben stehen immer deine nächsten Aufgaben, der grüne Pfeil im Kompass zeigt dir den Weg.  Der Dschungel ist riesig: 25 Zonen!  Die braunen Trampelpfade führen vom Camp bis ganz nach außen.  Mit [M] siehst du die Karte.", "", "wait"],
-	["Auf den Wiesen stehen bunte Sprungpilze: drauflaufen und hoch fliegen!  Und psst... irgendwo sind 10 Gummi-Enten versteckt.  Hör aufs Quaken!", "", "wait"],
-	["Die Leute hier sind gesprächig: Helfer, Affen, Fritz und die Katzen sprechen dich manchmal an.  Steht [E] in der Sprechblase, mach mit: High Five, Geschenke, Schnick-Schnack-Schnuck!  Und im Nordosten vom Camp, im Spaß-Viertel, wartet die Glücks-Halle mit Automaten!", "", "wait"],
-	["Das Camp ist ein kleines Dorf:  Bäckerin Berta verkauft Brot (mehr Schaden), im gelben Briefkasten liegt jeden Tag Post, und Waschbär Ronny spielt Kontrabass in Fritz' Band.  Wenn die Band spielt, leuchtet vorne an der Bühne ein Platz: draufstellen, [E] und mit [Linksklick] mitspielen!", "", "wait"],
-	["Das Camp hat vier Viertel: Handwerk, Handel, Wohnen und Spaß.  Große Holztafeln an der Ringgasse zeigen, was wo steht.  Im Wohnviertel an der Weststraße steht dein Kleiderschrank.  Drück dort [E]: Hut, Handschuhe, Tattoo, Gangart und Bart, du siehst dich dabei von vorn.  Später hängen an der Werkzeug-Wand bei der Schmiede die Spitzhacke und die Zwei-Mann-Säge.", "", "wait"],
-	["Beim Holzlager steht am Karren-Stand deine Schubkarre: [E] und schieben, Stämme hüpfen von selbst rein, an der Mühle auskippen.  Neben der Mühle wackelt der Turm: jeder Stamm drauf gibt mehr Geld, aber er kann umkippen!  Und mit [E] an einem Baum ritzt du deinen Namen in die Rinde.", "", "wait"],
-	["Alle Upgrades gibt es in der Baumeister-Hütte (Kompass: Baumeister).  Für jede Station steht dort ein Modelltisch mit einer kleinen Nachbildung.  Schau eine Plakette vorne am Tisch an: daneben erscheint, was sie kann und was sie kostet.  [E] kauft.  Am Namensschild baust du die Station aus: mehr Sterne, höhere Upgrades, und draußen wächst die echte Station mit.  Jedes Upgrade lässt an deinem eigenen Baum (Kompass: Mein Baum) einen Kristall wachsen.", "", "wait"],
-	["Später baust du mit [B] Fließbänder: vom Waldweg zur Mühle oder zur Lagerhalle.  Vorne kommt ein Einwurf-Trichter dran.  Rucksack oder Schubkarre reinkippen, dann fahren die Stämme von allein.  Deine Helfer nutzen die Trichter auch!", "", "wait"],
-	["Bauen mit [B]: Du hast den Hammer in der Hand.  Zeig auf eine Plattform oder Wand, dann baust du oben weiter.  Bau dir ein eigenes Zelt und drück dort [E]!", "", "wait"],
-	["Du bist bereit!  Ganz im Norden, hinter Zone 25, ganz weit weg, steht der Mega-Baum (Kompass: Mega). Das ist euer Ziel.  Danach bringt euch ein Floß zu neuen Inseln.  Viel Spaß und pass auf die Affen auf!", "", "wait"],
-]
 var tut_flags := {}
-var tut_ui: Control
-var tut_text: RichTextLabel
-var tut_dots: Label
 var tut_fee: Node3D
 var tut_wings: Array = []
 var tut_crumbs: Array = []
-var tut_wait := 0.0
-var tut_shown := -1
-var tut_next: Label
-var tut_skip_lbl: Label
-var lumi_talk_t := 0.0  # nach dem Tutorial: so lange zeigt Lumi ihre Sprechblase
 
 
 ## Update 75: Lumi in der Welt ansprechen ([E] in ihrer Naehe)
@@ -16013,24 +15954,8 @@ func _lumi_im_blick() -> bool:
 	return to.length() < 14.0 and (-cam.global_basis.z).dot(to.normalized()) > 0.985
 
 
-func _tut_pop() -> void:
-	tut_ui.scale = Vector2(0.85, 0.85)
-	tut_ui.modulate = Color(1.4, 1.4, 1.2)
-	var tw := tut_ui.create_tween().set_parallel(true)
-	tw.tween_property(tut_ui, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(tut_ui, "modulate", Color.WHITE, 0.4)
-
-
 func lumi_talk() -> void:
 	if tutor and tutor.reden():  # Update 108
-		return
-	var step := int(cfg.get("tut", 0))
-	if step < TUT.size():
-		if TUT[step][2] == "wait" and tut_text.visible_ratio >= 1.0:
-			tut_flags["weiter"] = true
-		else:
-			tut_text.visible_ratio = 1.0
-			_tut_pop()
 		return
 	var lines := [goal_label.text.replace("ZIEL: ", "Dein Ziel: ") if goal_label else "", finale.progress_text(),
 		"Tipp: Bäckerin Berta und Mitspielen mit der Band geben dir mehr Schaden. Alles stapelt sich!",
@@ -16044,105 +15969,10 @@ func lumi_talk() -> void:
 func lumi_say(txt: String) -> void:
 	if tutor:  # Update 108: Sprechblase an Lumi statt Kasten
 		tutor.sagen(txt)
-		return
-	if tut_text == null or int(cfg.get("tut", 0)) < TUT.size():
-		return
-	tut_text.text = _tut_bbcode(txt)
-	tut_skip_lbl.visible = false  # nach dem Tutorial gibt es nichts zu ueberspringen
-	tut_text.visible_characters = 0
-	tut_dots.text = ""
-	tut_next.text = ""
-	lumi_talk_t = 10.0
-	tut_ui.visible = true
-	_tut_pop()
-	play_sfx("coin", null, -10.0, 2.2)
 
 
+## Lumi und ihre Leuchtpunkte (tutorial.gd steuert sie)
 func _tut_build() -> void:
-	tut_ui = HBoxContainer.new()  # Update 75 (Adrian: "Tutorial bekommt man kaum mit"): gross, unten mittig, springt auf
-	tut_ui.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	tut_ui.offset_left = -520
-	tut_ui.offset_top = -340
-	tut_ui.offset_right = 520
-	tut_ui.offset_bottom = -120
-	tut_ui.pivot_offset = Vector2(520, 220)
-	tut_ui.add_theme_constant_override("separation", 0)
-	tut_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui_root.add_child(tut_ui)
-	# rundes Portrait
-	var face := PanelContainer.new()
-	var fsb := StyleBoxFlat.new()
-	fsb.bg_color = Color(0.2, 0.45, 0.3)
-	fsb.border_color = Color(1, 0.85, 0.35)
-	fsb.set_border_width_all(5)
-	fsb.set_corner_radius_all(60)
-	face.add_theme_stylebox_override("panel", fsb)
-	face.custom_minimum_size = Vector2(150, 150)
-	face.size_flags_vertical = Control.SIZE_SHRINK_END
-	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var tr := TextureRect.new()
-	tr.texture = load("res://icons/fee.png")
-	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	face.add_child(tr)
-	tut_ui.add_child(face)
-	# Sprechblase mit Spitze zum Portrait
-	var tail := Label.new()
-	tail.text = "◀"
-	tail.add_theme_font_size_override("font_size", 34)
-	tail.add_theme_color_override("font_color", Color(1, 0.97, 0.88))
-	tail.add_theme_color_override("font_outline_color", Color(0.35, 0.2, 0.08))
-	tail.add_theme_constant_override("outline_size", 8)
-	tail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	tail.position.x = 6
-	tut_ui.add_child(tail)
-	var bub := PanelContainer.new()
-	var bsb := StyleBoxFlat.new()
-	bsb.bg_color = Color(1, 0.97, 0.88)
-	bsb.border_color = Color(0.35, 0.2, 0.08)
-	bsb.set_border_width_all(4)
-	bsb.set_corner_radius_all(18)
-	bsb.shadow_color = Color(0, 0, 0, 0.35)
-	bsb.shadow_size = 6
-	bsb.shadow_offset = Vector2(0, 4)
-	bsb.set_content_margin_all(16)
-	bub.add_theme_stylebox_override("panel", bsb)
-	bub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	bub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bub.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tut_ui.add_child(bub)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 6)
-	bub.add_child(vb)
-	var head := HBoxContainer.new()
-	vb.add_child(head)
-	var nm := _lbl(head, 18, Color(0.2, 0.55, 0.25))
-	nm.text = "Lumi"
-	nm.add_theme_font_override("font", font_bold)
-	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tut_dots = _lbl(head, 18, Color(0.75, 0.55, 0.15))
-	tut_text = RichTextLabel.new()
-	tut_text.bbcode_enabled = true
-	tut_text.fit_content = true
-	tut_text.scroll_active = false
-	tut_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tut_text.add_theme_font_size_override("normal_font_size", 24)
-	tut_text.add_theme_font_size_override("bold_font_size", 24)
-	tut_text.add_theme_color_override("default_color", INK)
-	if font_bold:
-		tut_text.add_theme_font_override("bold_font", font_bold)
-	tut_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vb.add_child(tut_text)
-	var foot := HBoxContainer.new()
-	vb.add_child(foot)
-	tut_next = _lbl(foot, 18, Color(0.2, 0.5, 0.2))
-	tut_next.add_theme_font_override("font", font_bold)
-	tut_next.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var skip := _lbl(foot, 14, Color(0.45, 0.35, 0.25))
-	tut_skip_lbl = skip
-	skip.text = "[F1] Tutorial überspringen"
-	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	# die Fee in der Welt
 	tut_fee = Node3D.new()
 	add_child(tut_fee)
 	# Figuren-Baukasten: Lumi ist echt klein (0.6 m, art/fee.py), Skala 1 wie alle Figuren
@@ -16217,155 +16047,11 @@ func _tut_bbcode(t: String) -> String:
 	return re.sub(tr(t), "[bgcolor=#f2b821][b] $1 [/b][/bgcolor]", true)
 
 
-func _tut_hide() -> void:
-	if tut_ui:
-		tut_ui.visible = false
-		tut_fee.visible = false
-		for c in tut_crumbs:
-			c.visible = false
-
-
 func _ground_y(p: Vector3, fallback: float) -> float:
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 6, 0), p + Vector3(0, -8, 0))
 	q.collision_mask = 1
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return hit.position.y if hit else fallback
-
-
-func _tut_tick(delta: float) -> void:
-	if tutor:  # Update 108: tutorial.gd macht alles selbst
-		return
-	var step := int(cfg.get("tut", 0))
-	if not in_game or local_player == null:
-		_tut_hide()
-		return
-	if tut_ui == null:
-		_tut_build()
-	if step >= TUT.size():
-		_lumi_idle(delta)
-		return
-	var d: Array = TUT[step]
-	tut_ui.visible = overlay_kind == ""
-	tut_fee.visible = true
-	if tut_shown != step:
-		tut_shown = step
-		tut_text.text = _tut_bbcode(d[0])
-		tut_text.visible_ratio = 0.0
-		var dots := ""
-		for i in TUT.size():
-			dots += "●" if i <= step else "○"
-		tut_dots.text = dots
-		tut_next.text = "[E] bei Lumi: Weiter" if d[2] == "wait" else "Lumi zeigt dir den Weg"
-		tut_flags.erase("weiter")
-		_tut_pop()
-		play_sfx("coin", null, -10.0, 2.2)
-	if tut_text.visible_ratio < 1.0:
-		tut_text.visible_characters = tut_text.visible_characters + maxi(1, int(delta * 45.0)) if tut_text.visible_characters >= 0 else 1
-		if tut_text.visible_characters >= tut_text.get_total_character_count():
-			tut_text.visible_ratio = 1.0
-	# Ziel suchen
-	var target := Vector3.INF
-	var hover_h := 3.0
-	if d[1] == "baum":
-		var near := _worker_find_tree(local_player.global_position)
-		if near >= 0:
-			target = tree_pos(near)
-			hover_h = clampf(tree_h(near) * 0.45, 2.0, 5.0)
-	elif d[1] != "" and station_pos.has(d[1]):
-		target = station_pos[d[1]]
-		hover_h = 4.5
-	var p := local_player.global_position
-	var fwd := -local_player.global_basis.z
-	var want: Vector3
-	var t := Time.get_ticks_msec() * 0.001
-	if target == Vector3.INF:
-		want = p + fwd * 2.2 + local_player.global_basis.x * -1.0 + Vector3(0, 2.0, 0)
-	else:
-		var flat := Vector3(target.x - p.x, 0, target.z - p.z)
-		var dist := flat.length()
-		if dist > 8.0:
-			# fliegt voraus, bleibt aber immer im Bild (nie zwischen Kamera und Spieler)
-			var dir := flat.normalized()
-			var cam := get_viewport().get_camera_3d()
-			var cf := Vector3(-cam.global_basis.z.x, 0, -cam.global_basis.z.z).normalized() if cam else dir
-			var cr := Vector3(cf.z, 0, -cf.x) * -1.0
-			if dir.dot(cf) > 0.5:
-				want = p + dir * 6.0 + Vector3(0, 2.4, 0)
-			else:
-				want = p + cf * 4.5 + cr * signf(dir.dot(cr) + 0.001) * 3.0 + Vector3(0, 2.6, 0)
-		else:
-			want = target + Vector3(cos(t * 1.5) * 1.6, hover_h, sin(t * 1.5) * 1.6)
-		# Leuchtpunkte zum Ziel
-		for i in tut_crumbs.size():
-			var c: MeshInstance3D = tut_crumbs[i]
-			var k := 2.0 + i * 2.5
-			c.visible = dist > 4.0 and k < dist - 2.0
-			if c.visible:
-				var cp := p + flat.normalized() * k
-				cp.y = _ground_y(cp, p.y - 1.0) + 0.06
-				c.position = cp
-				var pulse := 0.75 + 0.35 * sin(t * 6.0 - i * 0.7)
-				c.scale = Vector3(pulse, 1, pulse)
-	if target == Vector3.INF:
-		for c in tut_crumbs:
-			c.visible = false
-	want.y += sin(t * 3.0) * 0.18
-	var old := tut_fee.global_position
-	if old.distance_to(want) > 40.0:
-		tut_fee.global_position = want
-	else:
-		tut_fee.global_position = old.lerp(want, 1.0 - exp(-3.0 * delta))
-	var look := target if target != Vector3.INF and old.distance_to(want) < 1.0 else p + Vector3(0, 1.5, 0)
-	var lf := Vector3(look.x, tut_fee.global_position.y, look.z)
-	if lf.distance_to(tut_fee.global_position) > 0.2:
-		tut_fee.look_at(lf, Vector3.UP)
-	var flap := sin(t * 28.0) * 0.6
-	tut_wings[0].rotation.y = -0.3 - flap
-	tut_wings[1].rotation.y = 0.3 + flap
-	var me := _my_id()
-	var done := false
-	match d[2]:
-		"felled":
-			done = tut_flags.get("felled", false)
-		"carry":
-			done = int(carry.get(me, 0)) > 0 or tut_flags.get("sold", false)
-		"sold":
-			done = tut_flags.get("sold", false)
-		"tool":
-			done = tool_level >= 1
-		"store":
-			done = wood_store > 0
-		"inv":
-			done = overlay_kind == "inventar" or overlay_kind == "rucksack3d"  # Update 104
-		"wait":  # Update 75: wartet auf [E] bei Lumi (nach 60 s geht es von allein weiter)
-			tut_wait += delta
-			done = tut_flags.get("weiter", false) or tut_wait > 60.0
-	if done:
-		cfg.tut = step + 1
-		_save_settings()
-		play_sfx("coin", null, -4.0, 1.5)
-
-
-## Nach dem Tutorial schwebt Lumi am Lagerfeuer. [E] bei ihr: Ziel oder Tipp.
-func _lumi_idle(delta: float) -> void:
-	for c in tut_crumbs:
-		c.visible = false
-	tut_fee.visible = true
-	var t := Time.get_ticks_msec() * 0.001
-	var want := FIRE_POS + Vector3(-3.5 + cos(t * 0.6) * 1.0, 2.6 + sin(t * 2.5) * 0.2, 8.0 + sin(t * 0.6) * 1.0)
-	tut_fee.global_position = tut_fee.global_position.lerp(want, 1.0 - exp(-2.0 * delta)) if tut_fee.global_position.distance_to(want) < 40.0 else want
-	var lf := Vector3(local_player.global_position.x, tut_fee.global_position.y, local_player.global_position.z)
-	if lf.distance_to(tut_fee.global_position) > 0.2:
-		tut_fee.look_at(lf, Vector3.UP)
-	var flap := sin(t * 28.0) * 0.6
-	tut_wings[0].rotation.y = -0.3 - flap
-	tut_wings[1].rotation.y = 0.3 + flap
-	lumi_talk_t -= delta
-	tut_ui.visible = lumi_talk_t > 0.0 and overlay_kind == ""
-	if tut_text.visible_ratio < 1.0 and tut_ui.visible:
-		tut_text.visible_characters += maxi(1, int(delta * 45.0))
-		if tut_text.visible_characters >= tut_text.get_total_character_count():
-			tut_text.visible_ratio = 1.0
 
 
 # ---------------------------------------------------------------- v18: Fritz & Musik
@@ -18391,6 +18077,15 @@ func _compass_text(x: float, y: float, t: String, col: Color, sz: int) -> void:
 	compass.draw_string(font_bold, Vector2(x - tw * 0.5, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
 
 
+## Welche Namen passen nebeneinander? liste = [[Mitte, Breite], ...], das Wichtigste zuerst; gibt die Nummern zurück
+static func namen_frei(liste: Array) -> Array:
+	var da := []
+	for i in liste.size():
+		if da.all(func(j): return absf(liste[i][0] - liste[j][0]) > (liste[i][1] + liste[j][1]) * 0.5 + 10.0):
+			da.append(i)
+	return da
+
+
 func _draw_compass() -> void:
 	if local_player == null:
 		return
@@ -18440,6 +18135,7 @@ func _draw_compass() -> void:
 			marks.append([p.global_position, p.player_name, Color(0.5, 0.8, 1)])
 	if hud2 and hud2.ziel != Vector3.INF:  # Update 84: Ziel der obersten Aufgabe, immer mit Namen
 		marks.append([hud2.ziel, "▼ " + hud2.ziel_name, Color(0.5, 1.0, 0.4), true])
+	var namen := []  # [Wichtigkeit, x, Text, Farbe, Größe]
 	for m in marks:
 		var d: Vector3 = m[0] - me
 		if Vector2(d.x, d.z).length() < 6.0:
@@ -18448,11 +18144,15 @@ func _draw_compass() -> void:
 		if x >= 0.0:
 			var mc: Color = m[2]
 			compass.draw_circle(Vector2(x, 4 * k), 3.0 * k, Color(mc, 0.75))  # Update 73: dezenter, Name nur wenn man fast hinschaut
+			var mitte := absf(x - w * 0.5)
 			if m.size() > 3:
 				compass.draw_circle(Vector2(x, h * 0.5), 6.0 * k, Color(mc, 0.9))
-				_compass_text(x, h + 15.0 * k, m[1], mc, int(14 * k))
-			elif absf(x - w * 0.5) < w * 0.18:
-				_compass_text(x, h + 15.0 * k, m[1], Color(mc, 0.85), int(12 * k))
+				namen.append([-1.0, x, m[1], mc, int(14 * k)])
+			elif mitte < w * 0.18:
+				namen.append([mitte, x, m[1], Color(mc, 0.85), int(12 * k)])
+	namen.sort_custom(func(p, q): return p[0] < q[0])
+	for i in namen_frei(namen.map(func(n): return [n[1], font_bold.get_string_size(tr(n[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, n[4]).x])):
+		_compass_text(namen[i][1], h + 15.0 * k, namen[i][2], namen[i][3], namen[i][4])
 	compass.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 5 * k), Color.WHITE, 2.0 * k)
 
 
