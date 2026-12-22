@@ -10,9 +10,9 @@ reset()
 R = random.Random(149)
 sin, cos, pi, tau = math.sin, math.cos, math.pi, math.tau
 RINDE = mat("Rinde", (0.5, 0.34, 0.21)); RINDE2 = mat("RindeHell", (0.62, 0.45, 0.28)); WURZEL = mat("RindeWurzel", (0.42, 0.28, 0.17))
-WL = mat("WoodLight", (0.8, 0.58, 0.34)); WM = mat("WoodMid", (0.62, 0.42, 0.24)); WD = mat("WoodDark", (0.4, 0.25, 0.14))
+WL = mat("StielHell", (0.8, 0.58, 0.34)); WM = mat("StielMittel", (0.62, 0.42, 0.24)); WD = mat("StielDunkel", (0.4, 0.25, 0.14))
 SEIL = mat("Rope", (0.84, 0.71, 0.48)); EISEN = mat("Eisen", (0.27, 0.28, 0.31), 0.6, 0.45); MESSING = mat("Messing", (0.9, 0.66, 0.26), 0.8, 0.3)
-L1 = mat("LaubTief", (0.17, 0.42, 0.2)); L2 = mat("Laub", (0.29, 0.6, 0.24)); L3 = mat("LaubHell", (0.52, 0.77, 0.28))
+L1 = mat("LaubTief", (0.24, 0.53, 0.25)); L2 = mat("Laub", (0.38, 0.74, 0.3)); L3 = mat("LaubHell", (0.66, 0.9, 0.36))
 MOOS = mat("Moos", (0.42, 0.6, 0.22)); LICHT = mat("Window", (1.0, 0.78, 0.36), 0, 0.5, emit=(1.0, 0.62, 0.2)); GLUT = mat("LampGlow", (1.0, 0.82, 0.42), 0, 0.5, emit=(1.0, 0.65, 0.2))
 STEIN = mat("Stein", (0.62, 0.61, 0.57)); STEIN2 = mat("SteinDunkel", (0.47, 0.47, 0.47)); WEISS = mat("BlueteWeiss", (0.98, 0.95, 0.86))
 ROSA = mat("BlueteRosa", (0.96, 0.46, 0.58)); GELB = mat("BlueteGelb", (1.0, 0.78, 0.2)); BLAU = mat("StoffBlau", (0.2, 0.47, 0.72)); ROT = mat("StoffRot", (0.84, 0.25, 0.2))
@@ -97,7 +97,7 @@ for y in (1.9, 0.1, -1.7, -3.6):
 HX, HY = 3.5, -2.55  # Hütte
 W0 = [1.62, 1.72, 1.7, 1.55]
 def schief(z): return (0.06 * (z - TOP), 0.05 * (z - TOP))
-HWAND = mat("HolzTuerkis", (0.25, 0.62, 0.6)); HWAND2 = mat("HolzTuerkisHell", (0.36, 0.72, 0.68)); DA = mat("DachKupferrot", (0.86, 0.36, 0.17)); DA2 = mat("DachRotDunkel", (0.7, 0.24, 0.13)); DA3 = mat("DachOrange", (0.95, 0.52, 0.22))
+HWAND = mat("StielTuerkis", (0.25, 0.62, 0.6)); HWAND2 = mat("StielTuerkisHell", (0.36, 0.72, 0.68)); DA = mat("DachKupferrot", (0.86, 0.36, 0.17)); DA2 = mat("DachRotDunkel", (0.7, 0.24, 0.13)); DA3 = mat("DachOrange", (0.95, 0.52, 0.22))
 for i in range(22):  # senkrechte krumme Bretter rundum
     a0, a1 = i / 22 * tau + 0.01, (i + 1) / 22 * tau - 0.01
     ringe = []
@@ -199,7 +199,7 @@ s += [ico(0.06, (x, 0, -5.66), SEIL, 1) for x in (-0.42, 0.42)]
 out["BhSchaukel"] = join(s, "BhSchaukel")
 
 # ================================================================ Gewächshaus der Gärtnerei: x -5.96..-0.04, y -3.5..3.5
-GR = mat("WoodMint", (0.55, 0.85, 0.72)); GR2 = mat("WoodWeiss", (0.93, 0.95, 0.88)); SOCK = mat("Ziegelrot", (0.8, 0.43, 0.3)); SOCK2 = mat("ZiegelHell", (0.9, 0.56, 0.4))
+GR = mat("StielMint", (0.55, 0.85, 0.72)); GR2 = mat("StielWeiss", (0.93, 0.95, 0.88)); SOCK = mat("Ziegelrot", (0.8, 0.43, 0.3)); SOCK2 = mat("ZiegelHell", (0.9, 0.56, 0.4))
 GX, GB, GY = -3.0, 2.92, 3.44
 PR = [(1.0, 0.6), (1.0, 1.75), (0.95, 2.35), (0.8, 2.95), (0.55, 3.4), (0.26, 3.7), (0.0, 4.15)]  # Zwiebel-Giebel
 punkt = lambda i, s, y: Vector((GX + s * PR[i][0] * GB, y, PR[i][1]))
@@ -277,7 +277,7 @@ for nm, m_ in (("GwErde", mat("Erde", (0.42, 0.27, 0.16))), ("GwErdeNass", mat("
     out[nm] = join(er, nm)
 
 # ================================================================ Kapi-Stall (kapistall.gd): Gehege 8 x 6, Tor x -1..1
-FELL = mat("Fell", (0.68, 0.45, 0.26)); FELL2 = mat("FellHell", (0.84, 0.63, 0.4)); NASE = mat("FellNase", (0.36, 0.22, 0.14)); KO = mat("WoodKoralle", (0.9, 0.44, 0.33)); KO2 = mat("WoodKoralleHell", (0.96, 0.58, 0.44))
+FELL = mat("Fell", (0.68, 0.45, 0.26)); FELL2 = mat("FellHell", (0.84, 0.63, 0.4)); NASE = mat("FellNase", (0.36, 0.22, 0.14)); KO = mat("StielKoralle", (0.9, 0.44, 0.33)); KO2 = mat("StielKoralleHell", (0.96, 0.58, 0.44))
 def oval_ring(x, y, z, rx, rz, n=14, e=3.0):
     f_ = lambda c: math.copysign(abs(c) ** (2 / e), c)
     return [(x + f_(cos(k_ / n * tau)) * rx, y, z + f_(sin(k_ / n * tau)) * rz) for k_ in range(n)]
@@ -347,7 +347,7 @@ for x, y, h_ in ((-1.02, -0.55, 0.9), (-0.92, -0.66, 1.15), (-1.1, -0.42, 0.75))
 out["KsTeich"] = join(te, "KsTeich")
 
 # ================================================================ Tierhaus: rundes Fass-Haus mit Katzenohren und großer Pfote
-V1 = mat("DachLila", (0.5, 0.33, 0.7)); V2 = mat("DachLilaHell", (0.62, 0.45, 0.82)); V3 = mat("DachLilaTief", (0.4, 0.25, 0.58)); PU = mat("WoodCreme", (0.96, 0.84, 0.62)); PU2 = mat("WoodCremeDunkel", (0.87, 0.7, 0.46))
+V1 = mat("DachLila", (0.5, 0.33, 0.7)); V2 = mat("DachLilaHell", (0.62, 0.45, 0.82)); V3 = mat("DachLilaTief", (0.4, 0.25, 0.58)); PU = mat("StielCreme", (0.96, 0.84, 0.62)); PU2 = mat("StielCremeDunkel", (0.87, 0.7, 0.46))
 t = [dreh([(1.35, 0), (1.35, 0.1), (1.25, 0.16)], 14, STEIN, (0, 0, 0), 1, 1)]
 for i in range(20):
     a0, a1 = i / 20 * tau + 0.012, (i + 1) / 20 * tau - 0.012
@@ -368,7 +368,7 @@ t += [dreh([(0.2, 0), (0.26, 0.05), (0.2, 0.13), (0.16, 0.08)], 10, BLAU, (0.85,
 out["Tierhaus"] = join(t, "Tierhaus")
 
 # ================================================================ Natur-Ecke: Mondtor-Laube mit geschwungenem Dach über der Bonsai-Bank
-JA = mat("HolzZinnober", (0.84, 0.3, 0.17)); JA2 = mat("HolzZinnoberTief", (0.62, 0.19, 0.12)); T1 = mat("DachTuerkis", (0.18, 0.52, 0.5)); T2 = mat("DachTuerkisHell", (0.28, 0.64, 0.58)); T3 = mat("DachTuerkisTief", (0.12, 0.4, 0.42)); WAND = mat("Putz", (0.95, 0.88, 0.7))
+JA = mat("StielZinnober", (0.84, 0.3, 0.17)); JA2 = mat("StielZinnoberTief", (0.62, 0.19, 0.12)); T1 = mat("DachTuerkis", (0.18, 0.52, 0.5)); T2 = mat("DachTuerkisHell", (0.28, 0.64, 0.58)); T3 = mat("DachTuerkisTief", (0.12, 0.4, 0.42)); WAND = mat("Putz", (0.95, 0.88, 0.7))
 n = [oval(2.68, 0.55, 0.1, (0, 0, 0), WL, 20, 6)]
 n[-1].rotation_euler = (pi / 2, 0, 0); n[-1].location = (0, 0, 0.77)  # Bank, Oberkante 0.82 wie bisher
 n += [prism([(-2.6, 0.55), (2.6, 0.55), (2.5, 0.72), (-2.5, 0.72)], 0.07, (0, 0.42, 0), JA, plane="XZ"), box((5.0, 0.7, 0.06), (0, -0.02, 0.24), WM, 0.02)]

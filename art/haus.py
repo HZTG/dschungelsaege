@@ -18,7 +18,7 @@ IRON = mat("IronDark", (0.3, 0.3, 0.33), 0.6, 0.5); STONE = mat("Stein", (0.55, 
 WOOL = mat("Wolle", (0.9, 0.86, 0.74)); GLASS = mat("Fenster", (0.55, 0.75, 0.85), 0.2, 0.2); CHALK = mat("Kreide", (0.95, 0.95, 0.9))
 GOLD = mat("Gold", (1.0, 0.78, 0.25), 0.8, 0.3); SILVER = mat("Silber", (0.78, 0.8, 0.84), 0.8, 0.3)
 GLUT = mat("Glut", (1.0, 0.45, 0.1), emit=(1.0, 0.4, 0.05))
-SOIL = mat("Erde", (0.36, 0.24, 0.14)); SOILW = mat("ErdeNass", (0.22, 0.14, 0.08)); LEAF = mat("Leaf", (0.3, 0.6, 0.25))
+SOIL = mat("Erde", (0.55, 0.37, 0.23)); SOILW = mat("ErdeNass", (0.33, 0.21, 0.13)); LEAF = mat("Leaf", (0.3, 0.6, 0.25))
 LEAF2 = mat("LeafDark", (0.2, 0.45, 0.18)); LEAFG = mat("LeafGold", (0.75, 0.72, 0.22)); WATER = mat("Wasser", (0.3, 0.55, 0.75), 0.1, 0.2)
 out = []
 
@@ -72,12 +72,14 @@ for x in (-0.9, 0.9):
 out.append(join(st, "HausStapel"))
 
 # ---------------------------------------------------------------- Forst
-def beet(name, m):
-    p = [box((1.6, 1.6, 0.1), (0, 0, 0.05), m, 0.03)]
-    for (sx, sy, x, y) in ((1.8, 0.1, 0, -0.85), (1.8, 0.1, 0, 0.85), (0.1, 1.6, -0.85, 0), (0.1, 1.6, 0.85, 0)):
-        p.append(box((sx, sy, 0.16), (x, y, 0.08), WD, 0.01))
-    for i in range(5):
-        p.append(ico(0.07, (-0.5 + i * 0.27, 0.35 * (1 if i % 2 else -1), 0.1), m, 1, (1, 1, 0.5)))
+def beet(name, m):  # Rahmen aus Rundhölzern mit gekreuzten Enden, vier Furchen
+    p = [box((1.62, 1.62, 0.1), (0, 0, 0.05), m)]
+    for s in (-1, 1):
+        p += [rohr([(-0.92, s * 0.82, 0.09), (0, s * 0.84, 0.1), (0.92, s * 0.82, 0.09)], [0.085, 0.075, 0.085], BARK, 6), rohr([(s * 0.82, -0.92, 0.11), (s * 0.84, 0, 0.1), (s * 0.82, 0.92, 0.11)], [0.08, 0.075, 0.08], WM, 6)]
+        p += [cyl(0.06, 1.86, (0, s * 0.82, 0.09), LOG, 6, rot=(0, math.pi / 2, 0)), cyl(0.055, 1.86, (s * 0.82, 0, 0.11), LOG, 6, rot=(math.pi / 2, 0, 0))]
+    for i in range(4):
+        x = -0.54 + i * 0.36
+        p.append(rohr([(x, -0.72, 0.08), (x + 0.03, 0, 0.1), (x, 0.72, 0.08)], [0.08, 0.11, 0.08], m, 5))
     return join(p, name)
 out.append(beet("ForstBeet", SOIL))
 out.append(beet("ForstBeetNass", SOILW))

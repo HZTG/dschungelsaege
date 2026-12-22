@@ -252,6 +252,7 @@ func bauen() -> void:
 			for k in STAPEL_MAX:
 				var lm := MeshInstance3D.new()
 				lm.mesh = main.log_mesh
+				lm.material_override = main.log_mat_z(0)  # sonst sind die Stämme weiß
 				lm.rotation = Vector3(0, 0, PI / 2)
 				lm.scale = Vector3(0.75, 1.05, 0.75)
 				var reihe := k / 4

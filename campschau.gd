@@ -88,12 +88,16 @@ static func _wohnen(main: Node, luft: Callable) -> void:
 			for n in [str(main.local_player.player_name), "Lina", "Ole", "Mia"]:
 				alle[n] = {"st": st, "holz": 40.0, "m": {"bett": 1, "ofen": 1, "axtwand": 1, "trophaeen": 1} if st == 3 else {}}
 			main.prog["haus"] = alle
+			main.prog["forst"] = {str(main.local_player.player_name): {"z": true, "b": [[0, 0.0, 0.0], [1, 0.0, 0.0], [2, 0.0, 0.0], [3, 0.0, 0.0], [4, 0.0, 0.0], [5, 0.0, 0.0]]}}
 			main.prog["kapistall"] = {"stufe": st + 1}
 			main.prog["kapi"] = 3
 			main.day_time = 0.5
 			luft.call(LP.ort("Grundstueck0") + Vector3(5, 13, -2), Vector3(-27, 0, 236))])
 		for i in ([] if st == 0 else range(4)):
 			bild.call("w_haus%d_%d" % [i, st], "Grundstueck%d" % i, Vector3(-6.5 if i % 2 else 1.5, 3.4, -9.0), Vector3(-2.6, 1.7, 0))
+	bild.call("w_forst", "Grundstueck0", Vector3(4.5, 4.0, -11.0), Vector3(2.6, 1.6, 0))
+	bild.call("w_innen", "Grundstueck1", Vector3(-2.6, 1.7, -1.3), Vector3(-3.2, 1.2, 2.5))
+	bild.call("w_garten_innen", "Gaertnerei", Vector3(-3.0, 1.7, -3.0), Vector3(-3.0, 1.0, 1.0))
 	bild.call("w_kapistall", "KapiStall", Vector3(-3.5, 3.4, -9.5), Vector3(0, 1.4, 0))
 
 

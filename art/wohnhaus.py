@@ -9,12 +9,12 @@ from wohn_kit import *
 reset()
 R = random.Random(21)
 sin, cos, pi, tau = math.sin, math.cos, math.pi, math.tau
-WL = mat("WoodLight", (0.8, 0.58, 0.34)); WM = mat("WoodMid", (0.62, 0.42, 0.24)); WD = mat("WoodDark", (0.42, 0.27, 0.15)); RINDE = mat("Rinde", (0.52, 0.36, 0.22)); STIRN = mat("Stirnholz", (0.9, 0.72, 0.46))
-STEIN = mat("Stein", (0.64, 0.62, 0.57)); STEIN2 = mat("SteinDunkel", (0.49, 0.48, 0.47)); EISEN = mat("Eisen", (0.28, 0.28, 0.31), 0.6, 0.45); WEISS = mat("WoodWeiss", (0.96, 0.93, 0.84))
+WL = mat("StielHell", (0.8, 0.58, 0.34)); WM = mat("StielMittel", (0.62, 0.42, 0.24)); WD = mat("StielDunkel", (0.42, 0.27, 0.15)); RINDE = mat("Rinde", (0.52, 0.36, 0.22)); STIRN = mat("Stirnholz", (0.9, 0.72, 0.46))
+STEIN = mat("Stein", (0.64, 0.62, 0.57)); STEIN2 = mat("SteinDunkel", (0.49, 0.48, 0.47)); EISEN = mat("Eisen", (0.28, 0.28, 0.31), 0.6, 0.45); WEISS = mat("StielWeiss", (0.96, 0.93, 0.84))
 LICHT = mat("Window", (1.0, 0.8, 0.42), 0, 0.5, emit=(1.0, 0.62, 0.2)); GLUT = mat("LampGlow", (1.0, 0.82, 0.42), 0, 0.5, emit=(1.0, 0.65, 0.2)); SEIL = mat("Rope", (0.84, 0.71, 0.48))
 SAND = mat("ErdePlatz", (0.85, 0.66, 0.44)); LAUB = mat("Laub", (0.3, 0.6, 0.25)); LAUB2 = mat("LaubHell", (0.52, 0.76, 0.3)); GRAS = mat("Gras", (0.4, 0.68, 0.25)); GRAS2 = mat("GrasHell", (0.55, 0.78, 0.32)); GRAS3 = mat("GrasTief", (0.29, 0.55, 0.22))
 ROSA = mat("BlueteRosa", (0.97, 0.48, 0.6)); GELB = mat("BlueteGelb", (1.0, 0.8, 0.22)); BWEISS = mat("BlueteWeiss", (0.98, 0.96, 0.88)); CREME = mat("ZeltCreme", (0.97, 0.9, 0.72)); GOLD = mat("Gold", (1.0, 0.78, 0.25), 0.8, 0.3)
-def satz(n, wand, wand2, dach, dach2, dach3, zelt): return dict(w=mat("Wood" + n, wand), w2=mat("WoodHell" + n, wand2), d=[mat("Dach" + n, dach), mat("DachHell" + n, dach2), mat("DachTief" + n, dach3)], z=mat("Zelt" + n, zelt))
+def satz(n, wand, wand2, dach, dach2, dach3, zelt): return dict(w=mat("Stiel" + n, wand), w2=mat("StielHell" + n, wand2), d=[mat("Dach" + n, dach), mat("DachHell" + n, dach2), mat("DachTief" + n, dach3)], z=mat("Zelt" + n, zelt))
 S = [satz("Gelb", (0.97, 0.74, 0.27), (1.0, 0.82, 0.42), (0.84, 0.33, 0.2), (0.93, 0.45, 0.26), (0.68, 0.22, 0.15), (0.97, 0.68, 0.18)),
      satz("Blau", (0.32, 0.6, 0.86), (0.45, 0.7, 0.92), (0.2, 0.29, 0.5), (0.28, 0.39, 0.62), (0.15, 0.21, 0.4), (0.26, 0.54, 0.86)),
      satz("Rot", (0.85, 0.42, 0.27), (0.92, 0.53, 0.35), (0.4, 0.68, 0.25), (0.55, 0.78, 0.32), (0.29, 0.55, 0.22), (0.4, 0.66, 0.3)),
