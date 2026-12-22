@@ -457,7 +457,7 @@ func bauen() -> void:
 	node.name = "AffenStand"
 	main.add_child(node)
 	var m := MeshInstance3D.new()
-	m.mesh = main.glb_mesh(GLB, "AffenStand")
+	m.mesh = main.glb_mesh("res://models/handel.glb", "AffenStand")  # Update 149: art/handel.py
 	node.add_child(m)
 	var body := StaticBody3D.new()
 	node.add_child(body)
@@ -476,7 +476,7 @@ func bauen() -> void:
 	schild.pixel_size = 0.0045
 	schild.modulate = Color(0.35, 0.16, 0.06)
 	schild.outline_size = 0
-	schild.position = Vector3(0, 3.0, 0.395)  # knapp vor dem Schildbrett (Vorderseite bei z 0.415)
+	schild.position = Vector3(0, 2.35, -0.39)  # hängt unter der Riesen-Banane
 	schild.rotation.y = PI
 	node.add_child(schild)
 	for t in REIHE:

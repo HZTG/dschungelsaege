@@ -8,6 +8,7 @@ extends Node
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/campleben.glb"
+const PLATZ := "res://models/platz.glb"  # Update 149: Kreidetafel, Schaukasten, Truhe (art/platz.py)
 const TEILE := {"Stammkunden": "res://stammkunden.gd", "Feierabend": "res://feierabend.gd", "Nachtleben": "res://nachtleben.gd", "Abschied": "res://abschied.gd"}
 
 var teile: Array = []
@@ -51,9 +52,9 @@ func mesh(nm: String) -> Mesh:
 	return main.glb_mesh(GLB, nm)
 
 
-func mi(nm: String, parent: Node, pos := Vector3.ZERO, ry := 0.0) -> MeshInstance3D:
+func mi(nm: String, parent: Node, pos := Vector3.ZERO, ry := 0.0, glb := GLB) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
-	m.mesh = mesh(nm)
+	m.mesh = main.glb_mesh(glb, nm)
 	m.position = pos
 	m.rotation.y = ry
 	parent.add_child(m)

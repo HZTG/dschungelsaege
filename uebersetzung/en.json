@@ -3989,6 +3989,7 @@
 "RITZ-SAMMLUNG": "CARVING COLLECTION",
 "ROHSTOFFE": "MATERIALS",
 "ROLLE %s: Stufe %d!  %s": "ROLE %s: Level %d!  %s",
+"RUCKSACK-LADEN": "BACKPACK SHOP",
 "RUCKSACK-LADEN\n[E] größere Rucksäcke": "BACKPACK SHOP\n[E] bigger backpacks",
 "RUHMESHALLE": "HALL OF FAME",
 "RUHMESHALLE: %s hält jetzt den Rekord \"%s\" mit %s! Preisgeld: +%s": "HALL OF FAME: %s now holds the record \"%s\" with %s! Prize money: +%s",
@@ -6263,5 +6264,6 @@
 "Rauchen": "Smoking",
 "Zigarette, Joint oder Zigarre unten in der Leiste wählen. Der erste Klick zündet an, jeder weitere ist ein Zug. Gedrückt halten macht eine dicke Wolke.": "Pick a cigarette, joint or cigar in the bar at the bottom. The first click lights it, every further click is a puff. Holding makes a thick cloud.",
 "Schleichen [Strg]": "Sneaking [Ctrl]",
-"Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen.": "Hold [Ctrl] and sneak up on a monkey. [E] picks its pockets, holding [E] grabs it by the tail. Then hold the left mouse button to swing it and let go to throw."
+"Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen.": "Hold [Ctrl] and sneak up on a monkey. [E] picks its pockets, holding [E] grabs it by the tail. Then hold the left mouse button to swing it and let go to throw.",
+"Tipp: Der Riesen-Rucksack neben dem Holzhof ist der Rucksack-Laden: Geh einfach durch die Vordertasche hinein!": "Tip: The giant backpack next to the lumber yard is the backpack shop: just walk in through its front pocket!"
 }

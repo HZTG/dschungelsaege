@@ -223,11 +223,10 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "Flohmarkt"
 	main.add_child(node)
-	fk.teil(node, GLB, "FlohStand", STAND)
-	fk.teil(node, GLB, "KramRegal", REGAL)
+	fk.teil(node, "handel", "FlohStand", STAND)  # Update 149: art/handel.py
+	fk.teil(node, "handel", "KramRegal", REGAL)
 	fk.schild(node, "KRAM-REGAL", REGAL + Vector3(0, 2.53, -0.16), 30, Color(0.3, 0.17, 0.07))
-	fk.kiste(node, Vector3(1.7, 0.34, 0.06), STAND + Vector3(0, 0.22, -0.72), Color(0.72, 0.52, 0.32))
-	fk.schild(node, "AFFEN-FLOHMARKT", STAND + Vector3(0, 0.22, -0.755), 32, Color(0.3, 0.17, 0.07))
+	fk.schild(node, "AFFEN-FLOHMARKT", STAND + Vector3(0, 0.24, -0.76), 32, Color(0.3, 0.17, 0.07))
 	for i in 3:
 		var a := Figuren.bauen(main, node, "affe", STAND + Vector3(0.95 - i * 0.95, 0, 0.62 if i != 1 else 0.56), 0.0, 0, ["Hut_saeger", "Hut_pflanzer", ""][i])
 		a["blase"] = fk.blase(a.n, 2.0)

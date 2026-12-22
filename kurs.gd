@@ -63,7 +63,7 @@ func bauen() -> void:
 	node.name = "HolzKurs"
 	main.add_child(node)
 	var m := MeshInstance3D.new()
-	m.mesh = main.glb_mesh(GLB, "KursTafel")
+	m.mesh = main.glb_mesh("res://models/handel.glb", "KursTafel")  # Update 149: art/handel.py
 	node.add_child(m)
 	var body := StaticBody3D.new()
 	node.add_child(body)
