@@ -1,0 +1,1 @@
+[{"name":"hw","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --campschau=handwerk --wait=2"},{"name":"u109","bild":true,"minuten":25,"args":"--host --port=7000 --shot --u109check --u111check --u95check --wait=1"}]
