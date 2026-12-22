@@ -1115,7 +1115,7 @@ func _local_chop(delta: float) -> void:
 	_scale_weak()
 	if stuck:  # v33: Axt steckt fest, nur ein frischer Klick reisst sie raus (zaehlt als kritischer Treffer)
 		chopping = false
-		main.aim_text = "Die Axt steckt fest!  Klick, um sie rauszureissen"
+		main.aim_text = "Die Axt steckt fest!  Klick, um sie rauszureißen"
 		if not clicked:
 			return
 		stuck = false

@@ -251,10 +251,11 @@ func fuellen() -> void:
 	pass
 
 
-func kopf(text: String, bild: String) -> void:
+func kopf(text: String, bild: String, satz := "") -> void:
 	main.overlay_title.text = text
 	main.overlay_icon.texture = main.icon_tex(bild)
 	main.overlay_icon.visible = true
+	main.overlay_help.text = satz
 
 
 func absatz(text: String, gr := 17) -> RichTextLabel:
