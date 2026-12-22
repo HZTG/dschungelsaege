@@ -1,5 +1,6 @@
 # Begleiter-Papagei "Paco": Koerper + 2 Fluegel (Ursprung = Schulter, zum Flattern). Blender: z oben, Gesicht +Y.
 import sys, os, math
+import bpy
 sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
 reset()
@@ -24,7 +25,18 @@ for s in (-1, 1):
     b += [auf(gesicht, s * 0.045, 0.44, (0.03, 0.02, 0.04), BLACK, tiefe=-0.002),
           glied([(s * 0.05, 0.0, 0.08), (s * 0.05, 0.04, 0.02)], 0.018, FOOT, 5),
           glied([(s * 0.05, 0.03, 0.02), (s * 0.05, 0.09, 0.015)], 0.012, FOOT, 4)]
+# Rosi auf der Bühne (bandspiel.gd): Körper ohne Unterschnabel, der Unterschnabel klappt beim Singen auf (Ursprung = Gelenk)
+rosi = []
+for o in b:
+    c = o.copy()
+    c.data = o.data.copy()
+    bpy.context.scene.collection.objects.link(c)
+    rosi.append(c)
+schnabel = rosi.pop(4)
 body = join(b, "Papagei")
+rosi_k = join(rosi, "RosiKoerper")
+rosi_s = join([schnabel, huelle([Vector((a * 0.018, 0.125, 0.363)) for a in (-1, 1)] + [Vector((0, 0.165, 0.348)), Vector((0, 0.13, 0.35))], mat("Zunge", (0.85, 0.35, 0.35)))],
+              "RosiSchnabel", origin=(0, 0.115, 0.365))
 wings = []
 for s, nm in ((-1, "PWingL"), (1, "PWingR")):
     w = [huelle([Vector((s * 0.11 + s * d, y, z)) for d in (0, 0.03) for (y, z) in ((0.06, 0.29), (-0.08, 0.27), (-0.08, 0.02), (-0.02, -0.06), (0.05, 0.1))], BLU),
