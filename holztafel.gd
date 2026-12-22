@@ -491,7 +491,7 @@ func _besser(b: VBoxContainer) -> void:
 	if main.raten.liste.is_empty():
 		_text(b, "Alles gekauft! In der nächsten Zone geht es weiter.", 30, INK, true)
 		return
-	_text(b, "Grün kannst du jetzt bezahlen:", 24)
+	_text(b, "Goldene kannst du jetzt bezahlen:", 24)
 	for e in main.raten.liste.slice(0, BESSER_ZEILEN):
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card_max" if e.geht else "card"))
@@ -569,6 +569,8 @@ func _tut_gerade(i: int) -> String:
 		return "Sitzt auf einer Schulter"
 	if i < main.worker_vis.size() and int(main.worker_vis[i].state) == 4 and main.hw_job(h) not in ["pause", ""]:
 		return "Schläft am Feuer" if main.is_night() else "Ruht sich am Feuer aus"
+	if i < main.worker_vis.size() and int(main.worker_vis[i].state) == 6:
+		return "Sammelt dein Holz ein"
 	return main.hw_job_text(h)
 
 

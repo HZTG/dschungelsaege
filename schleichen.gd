@@ -949,7 +949,10 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[1]):
 		"halten":
-			return "[Werfen] schleudert ihn, nochmal drücken wirft. Je länger, desto weiter!" if main.von_oben() else "[Schleudern] lange halten: bis 100 Meter weit, loslassen: werfen   [E] Laufen lassen" if main.mobile else "Linksklick lange halten: bis 100 Meter weit, loslassen: werfen   [E] Laufen lassen"
+			var i := affe_von(main.local_player.peer_id)
+			if i >= 0 and griffe[i].ph == "schwung":
+				return "[Werfen] nochmal drücken: werfen!" if main.von_oben() else "Loslassen: werfen!"
+			return "[Werfen] schleudert ihn: bis 100 m weit" if main.von_oben() else "[Schleudern] lange halten: bis 100 m weit   [E] Laufen lassen" if main.mobile else "Linksklick lange halten: bis 100 m weit   [E] Laufen lassen"
 		"job":
 			return "[E] Am Schwanz ziehen?"
 	if main.monkeys[t[2]].hold:

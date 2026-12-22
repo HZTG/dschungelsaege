@@ -58,6 +58,7 @@ const BUCH := [
 	 ["Das Camp wächst", "Am Anfang steht fast nur das Lagerfeuer. An jeder Bautafel lässt du mit [E] ein Gebäude bauen. Hämmer mit [E] mit, dann ist es schneller fertig. In jeder neuen Zone kommen Bauplätze dazu."],
 	 ["Was soll ich verbessern?", "Rechts steht immer, was du als Nächstes verbessern kannst. Reicht das Geld, führen dich goldene Pfeile im Camp hin. Die ganze Liste steht auf der Holztafel."],
 	 ["Neue Ansichten [V] und [F1]", "[V] wechselt die Ansicht: durch deine Augen oder von hinten. [F1] blendet alle Anzeigen aus und wieder ein."],
+	 ["Helfer holen dein Holz", "Lass gefälltes Holz einfach liegen. Nach ein paar Sekunden kommen deine freien Helfer, sammeln es ein und verkaufen es für den halben Preis. Selbst tragen bringt mehr. Nachts schlafen sie."],
 	 ["Helfer rufen [Mausrad-Klick]", "Klick mit dem Mausrad auf einen Baum oder einen Wächter. Um den Stamm liegt dann ein rot-weißes Band, und deine freien Helfer hacken mit. Noch ein Klick schickt sie zurück."],
 	 ["Fähigkeiten", "In späteren Zonen lernst du sie in der Schmiede und verbesserst sie dort bis Stufe 5. Unten siehst du, welche Taste welche auslöst."],
 	 ["Rauchen", "Zigarette, Joint oder Zigarre unten in der Leiste wählen. Der erste Klick zündet an, jeder weitere ist ein Zug. Gedrückt halten macht eine dicke Wolke."],

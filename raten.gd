@@ -70,7 +70,8 @@ func _werkzeug() -> void:
 	if pos == Vector3.INF:
 		return
 	if main.schmiede2.sperre("tool") == "":
-		_dazu("tool%d" % main.tool_level, main._shop_icon("tool"), main.tool_kauf_name(), "Schaden %s auf %s" % [main.fmt(main.tool_dmg()), main.fmt(main.tool_dmg_naechst())], main.tool_price(), "Schmiede", pos, WICHTIG.tool)
+		var axt: String = main.tool_kauf_name()
+		_dazu("tool%d" % main.tool_level, main._shop_icon("tool"), axt if ":" in axt else "Axt: %s" % axt, "Schaden %s auf %s" % [main.fmt(main.tool_dmg()), main.fmt(main.tool_dmg_naechst())], main.tool_price(), "Schmiede", pos, WICHTIG.tool)
 	if main.schmiede2.sperre("weapon") == "":
 		_dazu("weapon%d" % main.weapon_level, main._shop_icon("weapon"), main.schmiede2.name_von("weapon"), "Neue Waffe", float(main.WEAPONS[main.weapon_level].price) * main.geld_s(), "Schmiede", pos, WICHTIG.weapon)
 
@@ -96,7 +97,7 @@ func _stationen() -> void:
 			continue
 		var n: int = main.stationen.stufe(st) + 1
 		var holz: int = main.stationen.ST_HOLZ[n]
-		_dazu("ausbau_%s%d" % [st, n], "st_" + st, "%s ausbauen" % main.BUILDINGS[st].name, "Braucht %d Holz im Lager" % holz, main.stationen.ausbau_preis(st), "Baumeister-Hütte", pos, WICHTIG.ausbau, main.wood_store >= holz)
+		_dazu("ausbau_%s%d" % [st, n], "st_werkstatt" if st == "garage" else "st_" + st, "%s ausbauen" % main.BUILDINGS[st].name, "Braucht %d Holz im Lager" % holz, main.stationen.ausbau_preis(st), "Baumeister-Hütte", pos, WICHTIG.ausbau, main.wood_store >= holz)
 
 
 func _plaetze() -> void:

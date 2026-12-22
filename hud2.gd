@@ -460,7 +460,7 @@ func _quests() -> void:
 	liste = liste.slice(0, 1 if m.mobile else 2)
 	var rat: Array = m.raten.karte()  # Update 155: immer dabei, was man verbessern kann oder worauf man spart
 	if not rat.is_empty():
-		liste.append(rat)
+		liste.insert(liste.size() if not rat[6] else (1 if not liste.is_empty() and liste[0][6] else 0), rat)
 	ziel = Vector3.INF
 	ziel_name = ""
 	if m.tutor and not m.tutor.fertig() and m.tut_fee and m.tut_fee.visible:  # im Tutorial zeigt der Kompass auf Lumi, ihr Satz steht auf ihrer Tafel
@@ -685,7 +685,7 @@ func _leiste_draw() -> void:
 		leiste.draw_string(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, GOLD if neu else Color(1, 0.96, 0.85))
 		var geht: int = main.raten.moeglich() if i == 0 else 0
 		if geht > 0:  # so viele Verbesserungen kann man gerade bezahlen
-			var mitte := feld.position + Vector2(feld.size.x - 5, 5)
+			var mitte := feld.position + Vector2(feld.size.x - 9, feld.size.y - 10)
 			leiste.draw_circle(mitte, 13.0, Color(0.13, 0.07, 0.03))
 			leiste.draw_circle(mitte, 11.0, Color(0.24, 0.6, 0.2))
 			leiste.draw_string(f, mitte + Vector2(-13, 5), str(mini(geht, 99)), HORIZONTAL_ALIGNMENT_CENTER, 26, 14, Color.WHITE)
