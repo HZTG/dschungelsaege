@@ -600,6 +600,23 @@ func _ring_draw() -> void:
 		ring.draw_rect(Rect2(bar.position - Vector2(2, 2), bar.size + Vector2(4, 4)), Color(1, 1, 1, 0.25 + 0.2 * sin(t0 * 6.0)), false, 2.0)
 
 
+## Wo Lumis Sprechblase auf dem Bildschirm steht (Sprite3D mit fester Größe, unten in der Mitte aufgehängt)
+func _blasen_feld(cam: Camera3D, bild: Vector2) -> Rect2:
+	var b: Sprite3D = main.tutor.blase
+	if cam.is_position_behind(b.global_position):
+		return Rect2()
+	var gr := Vector2(main.tutor.blase_vp.size) * b.pixel_size * b.scale.x * bild.y / (2.0 * tan(deg_to_rad(cam.fov) * 0.5))
+	var unten := cam.unproject_position(b.global_position) * (bild / Vector2(cam.get_viewport().get_visible_rect().size))
+	return Rect2(unten - Vector2(gr.x * 0.5, gr.y), gr)
+
+
+## Mitte der Pille, notfalls unter die Blase geschoben
+static func _neben_blase(ort: Vector2, gr: Vector2, blase: Rect2) -> Vector2:
+	if blase.has_area() and blase.grow(6.0).intersects(Rect2(ort - gr * 0.5, gr)):
+		return Vector2(ort.x, blase.end.y + gr.y * 0.5 + 8.0)
+	return ort
+
+
 ## Der Hinweis hängt als Taste mit Text über dem Ding in der Welt (interact.gd). Grau ohne Taste = geht gerade nicht, mit Grund.
 func _pill_tick() -> void:
 	var m = main
@@ -629,6 +646,8 @@ func _pill_tick() -> void:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
 	if str(it.ziel[0]) == "lumi" and m.tutor and m.tutor.blase and m.tutor.blase.visible and cam:  # unter Lumi, ihre Sprechblase bleibt frei
 		ort = cam.unproject_position(m.tut_fee.global_position - Vector3(0, 0.55, 0)) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) + Vector2(0, pill.size.y * 0.5 + 8.0)
+	elif cam and m.tutor and m.tutor.blase and m.tutor.blase.visible:  # Update 153: auch über anderen Dingen nie auf Lumis Sprechblase
+		ort = _neben_blase(ort, pill.size, _blasen_feld(cam, bild))
 	if it.ziel.size() > 1 and str(it.ziel[1]) == "ritzen":
 		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
 	var karte: Control = m.stationen.karte if m.stationen else null

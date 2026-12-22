@@ -10652,6 +10652,9 @@ func _selftest() -> void:
 		if not f109.is_empty():
 			fails.append("u109 " + str(f109))
 		fails.append_array(ausbau.selbsttest())
+		var bl := Rect2(100, 100, 200, 100)
+		if hud2._neben_blase(Vector2(200, 150), Vector2(80, 20), bl) != Vector2(200, 218) or hud2._neben_blase(Vector2(500, 150), Vector2(80, 20), bl) != Vector2(500, 150):
+			fails.append("hinweis auf der sprechblase")
 		if namen_frei([[100.0, 40.0], [120.0, 40.0], [160.0, 40.0]]) != [0, 2] or not is_equal_approx(ui_faktor(Vector2(3840, 2160)), 2.0):
 			fails.append("anzeige")
 		var gl: String = guistil.selbsttest()
