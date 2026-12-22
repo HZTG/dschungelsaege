@@ -17,6 +17,7 @@ static var offen_zeigen := "--englisch" in OS.get_cmdline_user_args()  # Kontrol
 var voll := {}      # ganzer Text -> Englisch
 var muster := {}    # Anfang (3 Zeichen, "" = beginnt mit Platzhalter) -> [[RegEx, englische Teile, längstes festes Stück]]
 var merken := {}
+var fertig := {}     # schon übersetzte Texte: ein Label mit tr(...) fragt noch einmal
 var platz_re := RegEx.create_from_string("%[-+0-9.]*[sdfx%]")
 var tag_re := RegEx.create_from_string("\\[/?(?:b|i|u|bgcolor|center|color|img|font_size|right|url)\\b[^\\]]*\\]")
 var zahl_re := RegEx.create_from_string("(?s)^([-+x×~]?[0-9][0-9.,]*(?: [KMBTx](?= ))?[x×%]? +)(.+)$")
@@ -53,17 +54,17 @@ const KNOPF := [
 	["\\[F4\\] überspringen", "Überspringen: unter [Mehr]", "\\[F4\\] skip", "Skip: under [More]"],
 	[" \\(oder Leertaste\\)", "", " \\(or (?:the )?(?:space ?bar|Space)\\)", ""],
 	["\\[Leertaste\\] überspringen|\\[Leertaste\\] oder \\[Esc\\]", "[Weiter]", "\\[Space\\] (?:to )?skip|\\[Space\\] or \\[Esc\\]", "[Next]"],
-	["Linksklick(?= = hier abstellen)", "[Abstellen]", "(?i)left[- ]click(?= = (?:place|put|set))", "[Place]"],
-	["Linksklick stellt ab", "[Abstellen] stellt ab", "(?i)left[- ]click (?:puts|places|sets)", "[Place] puts"],
-	["\\[Linksklick\\](?= abstellen)", "[Abstellen]", "\\[Left click\\](?= (?:place|put|set))", "[Place]"],
+	["Linksklick(?= = hier abstellen)", "[Abstellen]", "(?i)left[- ]click(?= = (?:place|put|set))", "[Put down]"],
+	["Linksklick stellt ab", "[Abstellen] stellt ab", "(?i)left[- ]click (?:puts|places|sets)", "[Put down] puts"],
+	["\\[Linksklick\\](?= abstellen)", "[Abstellen]", "\\[Left click\\](?= (?:place|put|set))", "[Put down]"],
 	["(?:\\[Rechtsklick\\]|Rechtsklick)( =)? abbrechen|Rechtsklick bricht ab", "[Abbrechen] bricht ab", "(?i)(?:\\[right click\\]|right[- ]click)( =)? cancels?", "[Cancel] stops it"],
 	["\\[Mausrad\\] Teil wählen", "[◀] [▶] Teil wählen", "\\[Mouse wheel\\] (?:pick|choose) part", "[◀] [▶] pick part"],
 	["\\[Linksklick\\] bauen", "[Bauen] bauen", "\\[Left click\\] build", "[Build] build"],
-	["\\[Rechtsklick\\] abreißen", "[Abreißen] weg damit", "\\[Right click\\] tear down", "[Tear down] remove"],
+	["\\[Rechtsklick\\] abreißen", "[Abreißen] weg damit", "\\[Right click\\] tear down", "[Remove] take down"],
 	["(?:, Taste|\\[G\\]) ?Gebäude verschieben", "[Umziehen] Gebäude verschieben", "\\[G\\] move building", "[Move] move building"],
-	["\\[B\\] (fertig|beendet)", "[Fertig] $1", "\\[B\\] (?:to )?(done|end|finish)", "[Done] to $1"],
+	["\\[B\\] (fertig|beendet)", "[Fertig] Bauen beenden", "\\[B\\] (?:to )?(done|end|finish)", "[Done] stop building"],
 	["(Bau-Cursor auf ein Gebäude und drücke) \\[G\\]", "$1 [Umziehen]", "(?i)(building and press) \\[G\\]", "$1 [Move]"],
-	["im Bau-Modus \\[B\\] mit Rechtsklick", "im Bau-Modus [Mehr > Bauen] mit [Abreißen]", "(?i)(build mode) \\[B\\] with right[- ]click", "$1 [More > Build] with [Tear down]"],
+	["im Bau-Modus \\[B\\] mit Rechtsklick", "im Bau-Modus [Mehr > Bauen] mit [Abreißen]", "(?i)(build mode) \\[B\\] with right[- ]click", "$1 [More > Build] with [Remove]"],
 	["(?:Rechtsklick bricht|Waffen-Knopf bricht) ab", "[Abbrechen] bricht ab", "", ""],
 	["das Ende anklicken", "das Ende zeigen und [Bauen] drücken", "now click the end", "now point at the end and press [Build]"],
 	["Anfang klicken, Ende klicken", "Auf den Anfang zeigen, [Bauen], auf das Ende zeigen, [Bauen]", "(?i)click the start, click the end", "point at the start, [Build], point at the end, [Build]"],
@@ -116,7 +117,7 @@ const KNOPF := [
 	["Schau einen Helfer an und drück \\[Z\\]", "Schau einen Helfer an und drück [Tafel]", "", ""],
 	["Klick mit dem Mausrad auf einen Baum oder einen Wächter", "Schau einen Baum oder einen Wächter an und drück den Helfer-Knopf rechts", "Click a tree or a guardian with the mouse wheel", "Look at a tree or a guardian and press the helper button on the right"],
 	["Noch ein Klick schickt sie zurück", "Noch mal drücken schickt sie zurück", "Another click sends them back", "Pressing it again sends them back"],
-	["\\[Mausrad-Klick\\]", "[Helfer]", "\\[(?:Mouse wheel click|Middle click)\\]", "[Helpers]"],
+	["\\[Mausrad-Klick\\]", "[Helfer]", "\\[(?:Mouse wheel click|Middle click)\\]", "[Helper]"],
 	["(?i)Mausrad-Klick", "Helfer-Knopf", "(?i)mouse wheel (?:click|button)|wheel click|middle click", "helper button"],
 	["Pausenmenü \\(Esc\\)|Esc-Menü", "[Menü]", "(?i)pause menu \\(Esc\\)|Esc menu", "[Menu]"],
 	["Esc drücken und", "[Menü] drücken und", "Press Esc and", "Press [Menu] and"],
@@ -165,7 +166,7 @@ const KNOPF := [
 	["\\[Leertaste\\]", "[Springen]", "\\[Space\\]", "[Jump]"],
 	["Leertaste", "Springen-Knopf", "\\bSpace\\b", "jump button"],
 	["\\[E\\]", "[Benutzen]", "\\[E\\]", "[Use]"],
-	["\\[Q\\]", "[Stamm]", "\\[Q\\]", "[Log]"],
+	["\\[Q\\]", "[Stamm]", "\\[Q\\]", "[Trunk]"],
 	["\\[X\\]", "[Axtwurf]", "\\[X\\]", "[Axe throw]"],
 	["\\[M\\]", "[Karte]", "\\[M\\]", "[Map]"],
 	["WASD", "Joystick", "WASD", "joystick"],
@@ -292,8 +293,16 @@ static func _fest(s: String) -> String:
 
 
 func _get_message(src: StringName, _ctx: StringName) -> StringName:
-	var s := String(src) if nur_finger else englisch(String(src))
-	return StringName(fuer_finger(s, not nur_finger) if finger else s)
+	var roh := String(src)
+	var s := roh if nur_finger else englisch(roh)
+	if finger:
+		s = fuer_finger(s, not nur_finger)
+	if s != roh:
+		if fertig.size() > SPEICHER:
+			fertig.clear()
+		fertig[s] = true
+		fertig[s.to_upper()] = true
+	return StringName(s)
 
 
 func englisch(s: String, tiefe := 0) -> String:
@@ -301,7 +310,7 @@ func englisch(s: String, tiefe := 0) -> String:
 		return voll[s]
 	if merken.has(s):
 		return merken[s]
-	if tiefe > 6 or wort_re.search(s) == null:
+	if tiefe > 6 or fertig.has(s) or wort_re.search(s) == null:
 		return s
 	var e := _suchen(s, tiefe)
 	if merken.size() > SPEICHER:

@@ -4,7 +4,7 @@ extends Node
 ## Abgekürzt wird nur das Warten: weite Wege springt die Figur, Geld und die nächste Zone kommen, wenn Lumi darauf wartet.
 
 const ZEIT := 700.0        # Sekunden, dann gilt der Lauf als hängen geblieben
-const SCHRITT_ZEIT := 45.0
+const SCHRITT_ZEIT := 45.0   # bei einem Bild pro Sekunde (Bilder ohne Grafikkarte) zu knapp, dort nur einzelne Schritte mit --ab=NUMMER prüfen
 
 var main: Node
 var t := 0.0
@@ -35,6 +35,8 @@ func _ready() -> void:
 		if t - ab > SCHRITT_ZEIT * (3.0 if tu.bau_k != "" else 1.0):
 			fehler.append("Schritt %d (%s %s) geht nicht: Ziel %s, Hinweis '%s', Lage %s" % [i + 1, d[3], tu.bau_k, tu.ziel, main.interact.text, main.touch.lage()])
 			tu.setze(i + 1)
+		if bed_ohne_karre(str(d[3])):
+			await _tipp("benutzen")  # Schubkarre abstellen, sonst ist der Knopf vergeben
 		if main.overlay_kind != "" and not (d[3] in ["tool"]):
 			await _tipp("zurueck")
 		elif tu.bau_k != "":
@@ -53,6 +55,10 @@ func _ready() -> void:
 		await _bild("buch%d" % (i + 1))
 	print("TUTLAUF OK in %d s" % t if fehler.is_empty() else "TUTLAUF FAIL " + str(fehler))
 	get_tree().quit(0 if fehler.is_empty() else 1)
+
+
+func bed_ohne_karre(bed: String) -> bool:
+	return bed != "karre" and main.holz2 != null and main.holz2.schiebe_ich()
 
 
 func _process(delta: float) -> void:
@@ -92,7 +98,10 @@ func _tu(bed: String, zk: String) -> void:
 				await _hacken(tu.ziel_baum)
 		"carry", "sold", "store", "nah", "hebel":
 			if bed in ["sold", "store"] and int(main.carry.get(main._my_id(), 0)) == 0:  # wieder Holz holen
-				await _tu("felled" if tu.ziel_pos("stamm") == Vector3.INF else "carry", "baum")
+				if tu.ziel_pos("stamm") == Vector3.INF:
+					await _hacken(main._worker_find_tree(main.SPAWN))
+				else:
+					await _tu("carry", "stamm")
 				return
 			var z: Vector3 = tu.ziel_pos("stamm" if bed == "carry" else zk)
 			if z == Vector3.INF:
@@ -102,6 +111,8 @@ func _tu(bed: String, zk: String) -> void:
 			await _vor(1.2)
 			await _warte(1.0)
 		"karre", "upgbaum":
+			if bed == "upgbaum" and DisplayServer.get_name() == "headless":  # meinbaum.gd sucht ohne Bild nicht nach dem Blick
+				main.open_overlay("upgbaum")
 			await _benutzen(tu.ziel)
 		"tool":
 			main.money = maxf(main.money, main.tool_price() * 2.0)
@@ -237,7 +248,7 @@ func _benutzen(z: Vector3) -> void:
 		await _warte(0.3)
 		return
 	var i: int = main.tutor.schritt()
-	for abstand in [2.4, 3.4, 1.6]:
+	for abstand in [2.4, 3.4, 1.6, 5.0, 6.5]:
 		for w in 6:
 			_hin(z, abstand, w * TAU / 6.0)
 			await _warte(0.35)

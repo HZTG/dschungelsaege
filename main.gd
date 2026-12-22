@@ -10686,11 +10686,14 @@ func _selftest() -> void:
 			var gm107: int = minikarte.gemalt
 			for f107 in 20:
 				await get_tree().process_frame
-			if minikarte.karte == null or not minikarte.karte.visible or minikarte.gemalt <= gm107:
+			if mobile:  # am Handy gibt es keine Minikarte
+				if minikarte.karte != null:
+					fails.append("minikarte am Handy")
+			elif minikarte.karte == null or not minikarte.karte.visible or minikarte.gemalt <= gm107:
 				fails.append("minikarte %s %d" % [str(minikarte.an()), minikarte.gemalt])
 			open_overlay("schreinerei")
 			await get_tree().process_frame
-			if minikarte.karte.visible:
+			if minikarte.karte and minikarte.karte.visible:
 				fails.append("minikarte im fenster")
 			open_overlay("")
 			print("U107 fenster+fabrik+minikarte geprueft, gemalt=%d" % minikarte.gemalt)
