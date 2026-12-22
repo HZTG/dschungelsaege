@@ -5329,6 +5329,8 @@ func _update_goal() -> void:
 			"Tipp: Halte [Alt], dann siehst du die Namen aller Helfer. Wie es ihnen geht, siehst du an ihrem Gesicht.",
 			"Tipp: Jeder Arbeitsort hat Holzpflöcke als Sitze. Ein Fähnchen heißt: besetzt. Gute Laune macht Helfer schneller!",
 			"Tipp: Die Crew ist voll? Bau den Helfer-Markt in der Baumeister-Hütte aus. Entlassen: Helfer zur Bank am Feuer tragen und [E].",
+			"Tipp: Jede Axt hat drei Schritte: Schleifen, Veredeln, dann die neue Axt. Der Schaden springt jedes Mal deutlich hoch.",
+			"Tipp: Bau eine Station aus und bleib kurz stehen: die Teile fliegen vor deinen Augen an ihren Platz.",
 			"Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Was wäre in den anderen gewesen?",
 			"Tipp: Nach einer neuen Axt-Stufe zeigt der erste Schlag, wie viel stärker du geworden bist (Probeschlag).",
 			"Tipp: Südlich vom Camp steht die Glücks-Halle: Holz-Bandit mit Team-Jackpot, Affen-Hütchen, Hoch oder Tief.",
