@@ -112,7 +112,8 @@ func bauen_schrift(t: Node3D, r: Node3D) -> void:
 		pokale[e[0]] = p
 		_papier(r, Vector3(0.44, 0.09, 0.012), Vector3(x, y - 0.05, -0.263), main.schrift.papier())
 		var s := _schild(str(e[1]), r, Vector3(x, y - 0.05, -0.274), 0.075)  # Schild vorne an der Brett-Kante
-		s.pixel_size = minf(s.pixel_size, 0.41 / maxf(1.0, s.font.get_string_size(tr(str(e[1])), HORIZONTAL_ALIGNMENT_LEFT, -1, s.font_size).x)) if s.font else s.pixel_size
+		var f: Font = s.font if s.font else ThemeDB.fallback_font  # main.font_bold gibt es hier noch nicht
+		s.pixel_size = minf(s.pixel_size, 0.41 / maxf(1.0, f.get_string_size(tr(str(e[1])), HORIZONTAL_ALIGNMENT_LEFT, -1, s.font_size).x))
 		i += 1
 
 
@@ -158,7 +159,6 @@ func _hell(i: int, ich := false) -> Material:
 func _schild(text: String, parent: Node3D, pos: Vector3, h: float, hell := false) -> Label3D:
 	var l := Label3D.new()
 	l.set_meta("schrift_frei", true)
-	l.set_meta("schrift_bogen", true)
 	l.font = main.font_bold
 	l.text = text
 	l.font_size = 96

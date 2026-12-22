@@ -5,7 +5,7 @@ extends Node
 const GOLD := Color(1, 0.85, 0.4)
 const LEISE := Color(0.86, 0.88, 0.78)
 const TASTEN := [["WASD", "laufen"], ["Shift", "rennen"], ["Leertaste", "springen"], ["Linksklick", "hacken"], ["Rechtsklick", "Waffe gegen Affen"], ["E", "benutzen, kaufen"],
-	["Tab", "Rucksack"], ["M", "Karte"], ["B", "bauen"], ["V", "Ego-Sicht"], ["P", "Fotos"], ["N", "Affen-Sachen wechseln"], ["F2", "Beitritts-Code kopieren"], ["Esc", "Menü und Einstellungen"]]
+	["Q", "Stamm werfen"], ["Tab", "Rucksack"], ["M", "Karte"], ["B", "bauen"], ["V", "Ego-Sicht"], ["P", "Fotos"], ["Z", "Holztafel"], ["N", "Affen-Sachen wechseln"], ["F2", "Beitritts-Code kopieren"], ["Esc", "Menü und Einstellungen"]]
 
 var main: Node
 var seite := ""
@@ -262,7 +262,7 @@ func _tasten(v: VBoxContainer) -> void:
 		kappe.add_theme_stylebox_override("panel", sb)
 		kappe.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		g.add_child(kappe)
-		main.guistil._label(kappe, t[0], 17, main.guistil.INK, true)
+		main.guistil._label(kappe, t[0] if t[0] != "Z" else main._bind_text("holztafel"), 17, main.guistil.INK, true)
 		var l: Label = main._lbl(g, 18, Color(1, 0.96, 0.86))
 		l.text = t[1]
 		l.custom_minimum_size = Vector2(160, 0)

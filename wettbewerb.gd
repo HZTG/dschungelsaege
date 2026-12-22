@@ -264,11 +264,17 @@ func bauen() -> void:
 		m.metallic = 0.85
 		m.roughness = 0.3
 		mats.append(m)
-	tafel = _label("", BRETT + Vector3(0, 1.78, -0.12), 18, Color(0.22, 0.12, 0.04))
+	tafel = _label("", BRETT + Vector3(0, 1.72, -0.17), 26, Color(0.2, 0.1, 0.03))
 	tafel.width = 600
+	tafel.set_meta("schrift_frei", true)  # eigener großer Bogen Papier über die ganze Tafel
+	var bogen := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(2.9, 1.85, 0.03)
+	bm.material = main.schrift.papier()
+	bogen.mesh = bm
+	bogen.position = BRETT + Vector3(0, 1.72, -0.14)
+	node.add_child(bogen)
 	tafel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tafel.outline_size = 6  # heller Rand: Schrift bleibt auf dem gemalten Holz lesbar
-	tafel.outline_modulate = Color(0.95, 0.86, 0.66)
 	_label("WOCHEN-WETTBEWERB", BRETT + Vector3(0, 3.0, -0.15), 30, Color(0.3, 0.16, 0.06))
 	_label("POKALE", REGAL + Vector3(0, 2.5, -0.1), 28, Color(0.3, 0.16, 0.06))
 	for i in 3:

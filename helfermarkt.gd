@@ -462,6 +462,12 @@ func trage_use(tg: Array) -> void:
 		req_heben.rpc_id(1, int(tg[2]))
 
 
+## Host: trägt der Helfer gerade Holz, fällt es runter, nichts geht verloren
+func ladung_ablegen(w: Dictionary) -> void:
+	if int(w.state) == 3 or int(w.state) == 7:
+		main._server_spawn_drop(w.pos + Vector3(0, 0.5, 0), "holz", float(w.get("val", 10.0)), int(w.get("lz", 1)))
+
+
 @rpc("any_peer", "call_local", "reliable")
 func req_heben(i: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= main.workers.size() or traeger.has(i):
@@ -473,8 +479,7 @@ func req_heben(i: int) -> void:
 	if p == null or traeger.values().has(s) or main._flat(p.global_position).distance_to(main._flat(main.workers[i].pos)) > 4.0:
 		return
 	var w: Dictionary = main.workers[i]
-	if int(w.state) == 3 or int(w.state) == 7:  # trägt gerade Holz: das fällt runter, nichts geht verloren
-		main._server_spawn_drop(w.pos + Vector3(0, 0.5, 0), "holz", float(w.get("val", 10.0)), int(w.get("lz", 1)))
+	ladung_ablegen(w)
 	w.state = 8
 	traeger_sync.rpc(i, s)
 	main._send_team(0, "")

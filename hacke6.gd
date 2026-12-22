@@ -305,7 +305,6 @@ func bauen() -> void:
 	main.add_child(bank)
 	w.modell("ErzBank", bank, Vector3.ZERO, AABB(Vector3(-1.3, 0, -0.7), Vector3(2.6, 1.0, 1.4)))
 	rad = w.modell("ErzBankRad", bank, Vector3(0.7, 1.55, 0))
-	w.schild("ERZ-BANK", Vector3(0, 2.35, 0.5), bank, 26)
 	_platz()
 
 

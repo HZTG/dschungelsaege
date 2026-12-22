@@ -152,8 +152,8 @@ func bauen() -> void:
 		em.rotation.y = PI
 		em.scale = Vector3.ONE * 3.5
 		node.add_child(em)
-		var l := _lbl("", Vector3(x, 1.4, -0.1), 13, Color(0.25, 0.14, 0.05))
-		l.width = 150
+		var l := _lbl("", Vector3(x, 1.4, -0.1), 18, Color(0.25, 0.14, 0.05))
+		l.width = 125
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD
 		schilder.append(l)
 	_platz()
