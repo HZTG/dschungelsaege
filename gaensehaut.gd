@@ -1,7 +1,7 @@
 extends Node
 ## Update 81 "Fortschritt mit Gaensehaut" (Adrian: "progression soll sich besonderer anfuehlen",
 ## "upgrades sollen sich besser anfuehlen ... glücksgefühle ... aber nicht zu schnell vorran"):
-## - grosses Banner bei jedem Upgrade mit Vorher -> Nachher
+## - Banner bei besonderen Momenten (Zone, Meister, jede 5. Stufe), normale Stufen nur eine kleine Zeile (Update 146)
 ## - Probeschlag: der erste Schlag nach einer neuen Axt-Stufe zeigt alt gegen neu
 ## - Zonen-Tor-Zeremonie: Fanfare, Feuerwerk, neue Holzart und ihr Wert
 ## - Gluecks-Karten bei jedem 5. Upgrade-Level und jeder neuen Zone: 3 verdeckte Karten, eine ziehen,
@@ -37,6 +37,8 @@ func _ready() -> void:
 func banner(titel: String, unter: String, zeile: String, farbe: Color, icon: String, ton := "buy") -> void:
 	if headless:
 		return
+	if queue.size() >= 3:  # nie eine lange Schlange alter Meldungen
+		queue.pop_front()
 	queue.append([titel, unter, zeile, farbe, icon, ton])
 	if not busy:
 		_naechstes()
@@ -47,44 +49,48 @@ func _naechstes() -> void:
 		busy = false
 		return
 	busy = true
+	while main.overlay_kind != "":  # Update 146 (Adrian: "im Weg, wenn man was drücken will"): nie über einem offenen Fenster
+		await get_tree().create_timer(0.3).timeout
 	var d: Array = queue.pop_front()
 	var p := PanelContainer.new()
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.22, 0.12, 0.05, 0.95)
 	sb.border_color = d[3]
-	sb.set_border_width_all(5)
-	sb.set_corner_radius_all(16)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(12)
 	sb.shadow_color = Color(0, 0, 0, 0.5)
-	sb.shadow_size = 12
-	sb.content_margin_left = 28
-	sb.content_margin_right = 28
-	sb.content_margin_top = 14
-	sb.content_margin_bottom = 16
+	sb.shadow_size = 6
+	sb.content_margin_left = 16
+	sb.content_margin_right = 18
+	sb.content_margin_top = 7
+	sb.content_margin_bottom = 8
 	p.add_theme_stylebox_override("panel", sb)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", 18)
+	r.add_theme_constant_override("separation", 12)
 	p.add_child(r)
 	if str(d[4]) != "":
 		var ic := TextureRect.new()
 		ic.texture = main.icon_tex(d[4])
-		ic.custom_minimum_size = Vector2(84, 84)
+		ic.custom_minimum_size = Vector2(48, 48)
 		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		r.add_child(ic)
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.add_child(v)
-	var t: Label = main._lbl(v, 40, d[3])
+	var t: Label = main._lbl(v, 25, d[3])
 	t.text = d[0]
 	t.add_theme_font_override("font", main.font_bold)
 	if str(d[1]) != "":
-		main._lbl(v, 24, Color(1, 0.95, 0.85)).text = d[1]
+		main._lbl(v, 17, Color(1, 0.95, 0.85)).text = d[1]
 	if str(d[2]) != "":
-		main._lbl(v, 24, Color(0.55, 1, 0.5)).text = d[2]
+		main._lbl(v, 17, Color(0.55, 1, 0.5)).text = d[2]
+	for c in p.find_children("*", "Control", true, false):  # sonst fängt das Banner den Mausklick ab
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	main.ui_root.add_child(p)
 	p.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	p.offset_top = 150.0
+	p.offset_top = 84.0
 	await get_tree().process_frame
 	if not is_instance_valid(p):
 		_naechstes()
@@ -95,11 +101,11 @@ func _naechstes() -> void:
 	p.scale = Vector2(0.2, 0.2)
 	main.play_sfx(d[5], null, 0.0)
 	var tw := p.create_tween()
-	tw.tween_property(p, "scale", Vector2(1.12, 1.12), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(p, "scale", Vector2(1.05, 1.05), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(p, "scale", Vector2.ONE, 0.12)
 	tw.tween_property(p, "modulate", Color(1.4, 1.3, 1.0), 0.12)
 	tw.tween_property(p, "modulate", Color.WHITE, 0.25)
-	tw.tween_interval(2.3)
+	tw.tween_interval(1.8)
 	tw.tween_property(p, "modulate:a", 0.0, 0.35)
 	tw.parallel().tween_property(p, "position:y", p.position.y - 30.0, 0.35)
 	tw.tween_callback(func():
@@ -133,14 +139,21 @@ func upg_moment(k: String, lvl: int) -> void:
 	var z := zahl(str(d[2]))
 	var zeile := "Insgesamt: %s  →  %s" % [gesamt(z, lvl - 1), gesamt(z, lvl)] if not z.is_empty() else str(d[2])
 	var meilen := lvl % 5 == 0 or lvl >= int(d[4])
-	banner("%s  Stufe %d!" % [d[1], lvl] if lvl < int(d[4]) else "%s  MEISTER!" % d[1], "Meilenstein! Jeder darf eine Glückskarte ziehen." if meilen and lvl % 5 == 0 else "", zeile,
-		Color(1, 0.8, 0.25) if meilen else Color(0.6, 0.95, 0.55), str(d[3]), "perfekt" if meilen else "buy")
+	if not meilen:  # normale Stufe: nur Ton, die kleine Zeile kommt schon als Team-Meldung
+		main.play_sfx("buy", null, 0.0)
+		return
+	banner("%s  Stufe %d!" % [d[1], lvl] if lvl < int(d[4]) else "%s  MEISTER!" % d[1], "Meilenstein! Jeder darf eine Glückskarte ziehen." if lvl % 5 == 0 else "", zeile,
+		Color(1, 0.8, 0.25), str(d[3]), "perfekt")
 
 
 @rpc("authority", "call_local", "reliable")
 func probe(alt: float, name: String, stufe: int) -> void:
 	probe_alt = alt
-	banner("NEU: %s!" % name if stufe % 5 == 1 else "%s  Stufe %d" % [name, stufe], "Probier sie gleich aus!", "Schaden %s  →  %s" % [main.fmt(alt), main.fmt(main.tool_dmg())], Color(1, 0.75, 0.3), "tool%d" % main.tool_m(main.tool_tier()), "perfekt")
+	if stufe % 5 != 1:  # der Probeschlag zeigt alt gegen neu, ein Banner gibt es nur für eine neue Axt
+		main.play_sfx("perfekt", null, 0.0)
+		main.notify_local("%s  Stufe %d:  Schaden %s  →  %s" % [name, stufe, main.fmt(alt), main.fmt(main.tool_dmg())])
+		return
+	banner("NEU: %s!" % name, "Probier sie gleich aus!", "Schaden %s  →  %s" % [main.fmt(alt), main.fmt(main.tool_dmg())], Color(1, 0.75, 0.3), "tool%d" % main.tool_m(main.tool_tier()), "perfekt")
 
 
 ## aus main.hit_fx: der erste Schlag nach dem Kauf

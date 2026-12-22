@@ -436,6 +436,7 @@ var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an de
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
+var schrift: Node  # Update 146: schrift.gd (lesbare Schilder)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
@@ -1404,6 +1405,9 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
+	schrift = preload("res://schrift.gd").new()  # Update 146: Schrift in der Welt lesbar
+	schrift.main = self
+	add_child(schrift)
 	schilder = preload("res://schilder.gd").new()  # Update 132
 	schilder.main = self
 	add_child(schilder)
@@ -4669,6 +4673,8 @@ func _on_node_added(n: Node) -> void:
 		n.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		if seele:
 			seele.juice(n)
+	elif n is Label3D and schrift:
+		schrift.neu(n)
 
 
 func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:
@@ -9685,6 +9691,17 @@ func _settings_slider(parent: Node, text: String, k: String, lo: float, hi: floa
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var show := func(x: float): val.text = ("%d" % int(x) if step >= 1.0 else "%.2f" % x) + suffix
 	show.call(s.value)
+	if k in ["menu", "hud"]:  # Update 146: das Fenster wächst selbst mit, darum gilt der Wert erst beim Loslassen
+		var zieht := [false]
+		s.drag_started.connect(func(): zieht[0] = true)
+		s.drag_ended.connect(func(_neu: bool):
+			zieht[0] = false
+			_set_cfg(k, s.value))
+		s.value_changed.connect(func(x: float):
+			show.call(x)
+			if not zieht[0]:  # Mausrad oder Pfeiltasten
+				_set_cfg(k, x))
+		return
 	s.value_changed.connect(func(x: float):
 		show.call(x)
 		_set_cfg(k, x))
@@ -12015,6 +12032,10 @@ func _shot() -> void:
 		await get_tree().create_timer(17.0).timeout
 		await preload("res://campcheck.gd").ziele(self)
 		get_tree().quit()
+	if "--schriftcheck" in args and schrift:  # Update 146: alle Schilder als Bilderbogen
+		await get_tree().create_timer(17.0).timeout
+		await schrift.bogen()
+		get_tree().quit()
 	if "--u109check" in args:  # Update 109: alle Camp-Dinge paarweise (campcheck.gd)
 		if "--ausbauvoll" in args:
 			ausbau.voll()
@@ -14055,7 +14076,7 @@ func show_banner(title: String, sub: String) -> void:
 		notify_local(title + "  " + sub)
 		return
 	var warte := maxi(0, banner_bis - Time.get_ticks_msec())
-	banner_bis = Time.get_ticks_msec() + warte + 5200  # Update 87: Banner nacheinander, Meldungen warten solange
+	banner_bis = Time.get_ticks_msec() + warte + 3800  # Update 87: Banner nacheinander, Meldungen warten solange
 	if warte > 0:
 		await get_tree().create_timer(warte / 1000.0).timeout
 	var pc := PanelContainer.new()
@@ -14064,24 +14085,26 @@ func show_banner(title: String, sub: String) -> void:
 	bsb.border_color = Color(1, 0.78, 0.25)
 	bsb.border_width_bottom = 4
 	bsb.set_corner_radius_all(14)
-	bsb.content_margin_left = 34
-	bsb.content_margin_right = 34
+	bsb.content_margin_left = 22
+	bsb.content_margin_right = 22
 	pc.add_theme_stylebox_override("panel", bsb)
 	var v := VBoxContainer.new()
 	pc.add_child(v)
-	var t := _lbl(v, 40, Color(1, 0.8, 0.2))
+	var t := _lbl(v, 28, Color(1, 0.8, 0.2))
 	t.text = title
 	t.add_theme_font_override("font", font_bold)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var l := _lbl(v, 18)
 	l.text = sub
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Update 146: Banner fängt keinen Mausklick ab
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(pc)
 	pc.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	pc.position.y = -160
 	var tw := create_tween()
-	tw.tween_property(pc, "position:y", 130.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(4.0)
+	tw.tween_property(pc, "position:y", 84.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(2.8)
 	tw.tween_property(pc, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(pc.queue_free)
 
