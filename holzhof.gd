@@ -196,6 +196,8 @@ func _schild(text: String, pos: Vector3, size: int, col: Color, ry := PI) -> Lab
 
 ## Freier Platz neben der Sägemühle, Tor zur Camp-Mitte (nichts darf ineinander stecken)
 func _platz() -> void:
+	if main.lager_platz(node, PLATZ):  # Update 132: fester Platz im Lagerplan
+		return
 	var c: Vector3 = main.station_pos.get("muehle", main.CENTER)
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9

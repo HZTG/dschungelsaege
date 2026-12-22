@@ -58,9 +58,13 @@ func dunst() -> float:
 
 # ---------------------------------------------------------------- Host
 
-func _wuerfeln(tag: int) -> String:
+func gewichte(tag: int) -> Array:  # Prozent je ARTEN, die Wetterstation zeigt die Regen-Chance
 	var regenzeit: bool = (tag / main.draussen.klima.TAGE_PRO) % 2 == 1 if main.draussen else false
-	var g := [20, 42, 22, 16] if regenzeit else [42, 14, 20, 24]
+	return [20, 42, 22, 16] if regenzeit else [42, 14, 20, 24]
+
+
+func _wuerfeln(tag: int) -> String:
+	var g := gewichte(tag)
 	var r := randi() % 100
 	for i in 4:
 		r -= g[i]

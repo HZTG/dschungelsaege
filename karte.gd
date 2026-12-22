@@ -144,9 +144,30 @@ func _bild_malen(c: Control, b: Dictionary) -> void:
 	var camp := PackedVector2Array()
 	for q in 180:
 		camp.append(zu.call(m._at_q(TAU * q / 180.0, float(m.ZR[0]))))
-	c.draw_colored_polygon(camp, Color(0.68, 0.55, 0.36))
+	c.draw_colored_polygon(camp, Color(0.72, 0.74, 0.48))
 	camp.append(camp[0])
 	c.draw_polyline(camp, Color(TINTE, 0.5), maxf(2.0, 0.4 * k))
+	# Update 132: vier Viertel leicht gefärbt, Grundstücke, Straßen und der Platz am Lagerfeuer
+	for v in ["handwerk", "handel", "wohnen", "spass"]:
+		var vw := deg_to_rad(float(m.LP.VIERTEL[v][2]))
+		var teil := PackedVector2Array([zu.call(m.CENTER)])
+		for q in 13:
+			var vq: float = vw + (q / 12.0 - 0.5) * PI * 0.5
+			teil.append(zu.call(m.CENTER + Vector3(cos(vq), 0, sin(vq)) * float(m.ZR[0])))
+		c.draw_colored_polygon(teil, Color(m.LP.VIERTEL[v][1], 0.22))
+	for g in m.LP.PLAN:
+		var e: Array = m.LP.PLAN[g]
+		if e[6] == "mitte":
+			continue
+		var gp := PackedVector2Array()
+		for ec in [Vector3(-0.5, 0, -0.5), Vector3(0.5, 0, -0.5), Vector3(0.5, 0, 0.5), Vector3(-0.5, 0, 0.5)]:
+			gp.append(zu.call(m.LP.ort(g) + Basis(Vector3.UP, m.LP.dreh(g)) * (ec * Vector3(float(e[3]) + 1.0, 0, float(e[4]) + 1.0))))
+		c.draw_colored_polygon(gp, Color(0.78, 0.66, 0.44))
+	for breit in [[1.2, Color(0.45, 0.3, 0.15)], [0.0, Color(0.82, 0.68, 0.45)]]:
+		for l in m.LP.linien():
+			c.draw_line(zu.call(l[0]), zu.call(l[1]), breit[1], maxf(1.5, (float(l[2]) + float(breit[0])) * k))
+			c.draw_circle(zu.call(l[1]), maxf(0.8, (float(l[2]) + float(breit[0])) * 0.5 * k), breit[1])
+		c.draw_circle(zu.call(m.CENTER), (m.LP.PLATZ_R + float(breit[0]) * 0.5) * k, breit[1])
 	# Lava am Vulkan
 	for lp in m.lava_pools:
 		c.draw_circle(zu.call(lp[0]), float(lp[1]) * k, Color(0.95, 0.4, 0.1))
@@ -374,6 +395,14 @@ func _malen() -> void:
 			_zeichen("baum", q, SPEZIAL[ty])
 			if zoom >= 4.0:
 				_schild({"gold": "Goldbaum", "boss": "Boss-Baum", "waechter": "Wächter", "mega": "MEGA-BAUM"}[ty], q + Vector2(0, -13), 13, TINTE)
+	for k in m.funktionen.papier.marken():  # Karten vom Kartografen: rotes Kreuz
+		var q := _s(k[0])
+		for i in 2:
+			for f in [[TINTE, 8.0], [Color(0.85, 0.15, 0.1), 4.5]]:
+				var v := Vector2(9, 9 if i == 0 else -9)
+				blatt.draw_line(q - v, q + v, f[0], f[1])
+		if zoom >= 1.5:
+			_schild(k[1], q + Vector2(0, -16), 14, Color(0.6, 0.1, 0.05))
 	_zeichen("baum", _s(m.mega_pos()), Color(1, 0.35, 0.25), 1.6)
 	# Camp: Stationen mit Namen, sobald sie Platz haben (Namen weichen einander aus)
 	if zoom >= 10.0:
@@ -382,11 +411,20 @@ func _malen() -> void:
 			blatt.draw_circle(q, 4.0, TINTE)
 			blatt.draw_circle(q, 2.8, Color(1, 0.9, 0.55))
 			_schild(str(m.BUILDINGS.get(k, {"name": k}).name), q + Vector2(0, -7), 13 if zoom < 16.0 else 15, TINTE)
+		for g in m.LP.PLAN:  # Update 132: auch die Gebäude, die keine Station sind
+			var e: Array = m.LP.PLAN[g]
+			if not m.station_pos.has(g) and e[6] != "mitte" and m.funktionen.noch_zu(g) == 0 and (float(e[3]) * float(e[4]) > 20.0 or zoom >= 16.0):
+				_schild(str(e[5]), _s(m.LP.ort(g)), 12, TINTE)
 		_zeichen("feuer", _s(m.FIRE_POS), Color(1, 0.55, 0.1))
 		_schild("Lagerfeuer", _s(m.FIRE_POS) + Vector2(0, 22), 13, TINTE)
 	else:
 		_zeichen("feuer", _s(m.CENTER), Color(1, 0.6, 0.15), 1.3)
 		_schild("Camp", _s(m.CENTER) + Vector2(0, -16), 16, TINTE)
+		if zoom >= 5.0:
+			for v in m.LP.VIERTEL:
+				if v != "mitte":
+					var vw := deg_to_rad(float(m.LP.VIERTEL[v][2]))
+					_schild(str(m.LP.VIERTEL[v][0]), _s(m.CENTER + Vector3(cos(vw), 0, sin(vw)) * 50.0), 14, TINTE)
 	_kompass(Vector2(sz.x - 70, 110))
 	_massstab(Vector2(40, sz.y - 70), sc)
 	# Spieler
