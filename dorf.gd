@@ -645,7 +645,7 @@ func _spot_tick(delta: float) -> void:
 		spot_disc.scale = Vector3(sc, 1, sc)
 	# die ersten Male zeigt Lumi den Platz, wenn man in die Naehe der Buehne kommt (einmal pro Spielstart)
 	spielzeit += delta
-	if an and spot.visible and not war_an and spielzeit > 40.0 and int(main.cfg.get("tut", 0)) >= main.TUT.size() and main.local_player and main.local_player.global_position.distance_to(spot_pos()) < 14.0:
+	if an and spot.visible and not war_an and spielzeit > 40.0 and main.tutor and main.tutor.fertig() and main.local_player and main.local_player.global_position.distance_to(spot_pos()) < 14.0:
 		var n := int(main.cfg.get("mitspiel_hinweis", 0))
 		if n < 3:
 			war_an = true
@@ -1030,16 +1030,17 @@ func req_band(k: String, was: String) -> void:
 
 ## Buehnen-Plan im Fritz-Fenster: wer spielt, wer wo steht
 func fill_buehne(parent: Node) -> void:
+	var g: Node = main.guistil
 	var r := reihe()
-	main._lbl(parent, 17, Color(1, 0.9, 0.62)).text = "Bühne: von links nach rechts (vom Feuer aus gesehen). Pause = Musiker setzt aus.  Tipp: Musiker anschauen und [E] drücken."
+	g.hinweis(parent, "So steht die Band, von links nach rechts. Mit den Pfeilen tauschst du die Plätze.")
 	for i in r.size():
 		var k: String = r[i]
 		var c: PanelContainer = main._card(parent, "card" if spielt(k) else "card_off")
 		var row: HBoxContainer = main._row(c)
-		var l: Label = main._lbl(row, 18, main.INK)
-		l.text = "%d.  %s" % [i + 1, NAMEN[k]] + ("   (ab Zone 4)" if k == "fine" and main.unlocked_zone < FINE_ZONE else "")
+		var l: Label = g._label(row, "%d.  %s" % [i + 1, NAMEN[k]] + ("   (ab Zone 4)" if k == "fine" and main.unlocked_zone < FINE_ZONE else ""), 19, main.guistil.INK, true)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		main._btn(row, "◀", i > 0, func(): req_band.rpc_id(1, k, "links")).custom_minimum_size = Vector2(50, 44)
-		main._btn(row, "▶", i < r.size() - 1, func(): req_band.rpc_id(1, k, "rechts")).custom_minimum_size = Vector2(50, 44)
+		main._btn(row, "◀", i > 0, func(): req_band.rpc_id(1, k, "links")).custom_minimum_size = Vector2(56, 44)
+		main._btn(row, "▶", i < r.size() - 1, func(): req_band.rpc_id(1, k, "rechts")).custom_minimum_size = Vector2(56, 44)
 		var b: Button = main._btn(row, "Spielt" if spielt(k) else "Pause", k != "fritz", func(): req_band.rpc_id(1, k, "an_aus"))
-		b.custom_minimum_size = Vector2(110, 44)
+		b.theme_type_variation = "AnKnopf" if spielt(k) else "AusKnopf"
+		b.custom_minimum_size = Vector2(120, 44)

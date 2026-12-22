@@ -228,6 +228,7 @@ const FREI_AB := 9.0      # kleiner (m²) = Kleinkram, der verbraucht keinen Bau
 
 var main: Node
 var vergeben := {}        # Name -> Nummer in FREI
+var deko: Array = []      # [Mitte, Radius]: feste Dinge aus campschmuck.gd, dort wächst nichts und steht niemand
 
 
 func _init(m: Node) -> void:
@@ -351,7 +352,14 @@ static func auf_strasse(p: Vector3, rand := 0.0) -> bool:
 
 ## Freie Wiese im Camp: weder Straße noch Grundfläche noch der Weg vor einer Tür
 func gruen(p: Vector3) -> bool:
-	return not auf_strasse(p, 0.6) and flaeche(p, "", 1.2) == "" and flaeche_frei(p) < 0
+	return not auf_strasse(p, 0.6) and flaeche(p, "", 1.2) == "" and flaeche_frei(p) < 0 and not deko_nah(p, 0.4)
+
+
+func deko_nah(p: Vector3, r: float) -> bool:
+	for d in deko:
+		if Vector2(p.x - d[0].x, p.z - d[0].z).length() < float(d[1]) + r:
+			return true
+	return false
 
 
 static func flaeche_frei(p: Vector3) -> int:
@@ -410,31 +418,68 @@ static func linien() -> Array:
 	return out
 
 
-## Boden-Maske für den GROUND_SHADER: R = Straße, G = Vorplatz und Grundfläche. MASKE_M Meter Kante, zwei Pixel je Meter.
+## Boden-Maske für den GROUND_SHADER, zwei Pixel je Meter: R = Straße, G = Hausboden und Türweg (beide als weiches Abstandsfeld:
+## 0.5 = Kante, +-RAMPE Meter), B = Belag (Viertel), A = festgetretenes Gras rund ums Haus.
 const MASKE_M := 168.0
 const MASKE_N := 336
+const RAMPE := 1.6
+const TUERWEG_B := 1.1     # halbe Breite des Trampelwegs von der Haustür zur Straße
+const TUERWEG_MAX := 11.0
+const BELAG := {"handwerk": 0.9, "helfer": 0.5, "handel": 0.5, "wohnen": 0.1, "spass": 0.1, "abenteuer": 0.1}  # 0.9 Sägespäne, 0.5 Kies, 0.1 Erde
+
+
+## Abstand zur nächsten Straßenkante in Metern, innen negativ
+static func strasse_abst(p: Vector3) -> float:
+	var x := p.x - MITTE.x
+	var z := p.z - MITTE.z
+	var r := Vector2(x, z).length()
+	var d := r - PLATZ_R
+	d = minf(d, maxf(minf(absf(x), absf(z)) - STR_B * 0.5, r - AUSSEN_R))
+	d = minf(d, minf(absf(r - RING_R) - RING_B * 0.5, absf(r - RUND_R) - RUND_B * 0.5))
+	var a := rad_to_deg(atan2(z, x))
+	if a > GASSE_A[0] and a < GASSE_A[1]:
+		d = minf(d, absf(r - GASSE_R) - GASSE_B * 0.5)
+	return d
+
+
+## Länge des Wegs von der Vorderkante bis zur Straße (0 = keine Straße davor)
+static func tuerweg(e: Array) -> float:
+	var b := Basis(Vector3.UP, deg_to_rad(float(e[2])))
+	var l := 0.0
+	while l < TUERWEG_MAX:
+		if strasse_abst(Vector3(e[0], 0, e[1]) + b * Vector3(0, 0, -float(e[4]) * 0.5 - l)) < 0.0:
+			return l
+		l += 0.5
+	return 0.0
 
 
 static func maske() -> ImageTexture:
-	var img := Image.create(MASKE_N, MASKE_N, false, Image.FORMAT_RG8)
+	var img := Image.create(MASKE_N, MASKE_N, false, Image.FORMAT_RGBA8)
 	var s := MASKE_N / MASKE_M
+	for px in MASKE_N:
+		for pz in MASKE_N:
+			var w := MITTE + Vector3((px + 0.5) / s - MASKE_M * 0.5, 0, (pz + 0.5) / s - MASKE_M * 0.5)
+			img.set_pixel(px, pz, Color(clampf(0.5 - strasse_abst(w) / (2.0 * RAMPE), 0.0, 1.0), 0, 0.1, 0))
 	for k in PLAN:
 		var e: Array = PLAN[k]
 		if e[6] == "mitte":
 			continue
-		var rad := (Vector2(e[3], e[4]).length() * 0.5 + 4.0)
+		var weg := tuerweg(e)
+		var rad := (Vector2(e[3], e[4]).length() * 0.5 + 3.0 + weg)
 		var c := Vector2(float(e[0]) - MITTE.x, float(e[1]) - MITTE.z)
 		var ry := deg_to_rad(float(e[2]))
+		var haus := Vector2(e[3], e[4]) * 0.5 - Vector2.ONE * 0.5
 		for px in range(maxi(0, floori((c.x - rad + MASKE_M * 0.5) * s)), mini(MASKE_N, ceili((c.x + rad + MASKE_M * 0.5) * s))):
 			for pz in range(maxi(0, floori((c.y - rad + MASKE_M * 0.5) * s)), mini(MASKE_N, ceili((c.y + rad + MASKE_M * 0.5) * s))):
 				var l := (Vector2(px + 0.5, pz + 0.5) / s - Vector2.ONE * MASKE_M * 0.5 - c).rotated(ry)
-				if absf(l.x) < float(e[3]) * 0.5 + 0.5 and l.y < float(e[4]) * 0.5 + 0.5 and l.y > -float(e[4]) * 0.5 - 3.5:
-					img.set_pixel(px, pz, Color(0, 1, 0))
-	for px in MASKE_N:
-		for pz in MASKE_N:
-			var w := MITTE + Vector3((px + 0.5) / s - MASKE_M * 0.5, 0, (pz + 0.5) / s - MASKE_M * 0.5)
-			if auf_strasse(w):
-				img.set_pixel(px, pz, Color(1, img.get_pixel(px, pz).g, 0))
+				var q := l.abs() - haus
+				var d := Vector2(maxf(q.x, 0.0), maxf(q.y, 0.0)).length() + minf(maxf(q.x, q.y), 0.0) - 0.5  # gerundetes Rechteck
+				if weg > 0.0 and l.y < 0.0:
+					d = minf(d, maxf(absf(l.x) - TUERWEG_B, -l.y - float(e[4]) * 0.5 - weg - 1.0))
+				var alt := img.get_pixel(px, pz)
+				var g := clampf(0.5 - d / (2.0 * RAMPE), 0.0, 1.0)
+				var tritt := clampf(1.0 - d / 3.0, 0.0, 1.0)
+				img.set_pixel(px, pz, Color(alt.r, maxf(alt.g, g), BELAG[e[6]] if g > alt.g else alt.b, maxf(alt.a, tritt)))
 	return ImageTexture.create_from_image(img)
 
 
