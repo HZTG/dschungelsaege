@@ -497,6 +497,10 @@ func selbsttest() -> Array:
 	var warte := func(s: float): await get_tree().create_timer(s).timeout
 	main.open_overlay("")
 	main.sicht_oben(false)
+	var fenster: Window = main.get_window()
+	if fenster.size.x < 600:  # ohne Bildschirm ist das Fenster nur 64 Punkte groß, da liegt alles übereinander
+		fenster.size = Vector2i(1200, 540)
+		main._ui_groesse()
 	await warte.call(0.3)
 	if lage() != "spiel":
 		return ["touch: Lage %s statt spiel" % lage()]

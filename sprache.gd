@@ -333,8 +333,6 @@ func _suchen(s: String, tiefe: int) -> String:
 		return s.left(i) + englisch(kern, tiefe + 1) + s.substr(i + kern.length())
 	if s.length() > 2 and s.count("\"") == 2 and s[0] == "\"" and s.ends_with("\""):  # wörtliche Rede
 		return "\"%s\"" % englisch(s.substr(1, s.length() - 2), tiefe + 1)
-	if s.begins_with("(") and s.find(")") == s.length() - 1:  # "(Kiefer)"
-		return "(%s)" % englisch(s.substr(1, s.length() - 2), tiefe + 1)
 	var zeilen := s.contains("\n")
 	for a in [s.left(3), ""]:
 		for m in muster.get(a, []):
@@ -351,6 +349,8 @@ func _suchen(s: String, tiefe: int) -> String:
 						w = "s"  # deutsche Mehrzahl-Endung: "Geschenk%s" -> "gift%s"
 					aus += englisch(w, tiefe + 1) + m[1][i]
 				return aus
+	if s.begins_with("(") and s.find(")") == s.length() - 1:  # "(Kiefer)"
+		return "(%s)" % englisch(s.substr(1, s.length() - 2), tiefe + 1)
 	if zeilen:
 		return "\n".join(Array(s.split("\n")).map(func(z): return englisch(z, tiefe + 1)))
 	var tags := tag_re.search_all(s)
