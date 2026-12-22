@@ -163,7 +163,7 @@ const SCHILDER := {
 	"KapiStall": [-29.0, 264.4, 180.0],
 	"Kleiderschrank": [-53.4, 264.4, 180.0],
 	"Tierhaus": [-49.8, 264.4, 180.0],
-	"GeschenkeBaum": [-3.9, 251.9, -90.0],
+	"GeschenkeBaum": [-3.9, 246.7, -90.0],
 	"rad": [60.3, 239.6, 0.0],
 	"SkulpturenPark": [16.2, 232.2, 180.0],
 	"WochenWettbewerb": [41.3, 264.4, 180.0],

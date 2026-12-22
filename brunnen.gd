@@ -158,7 +158,7 @@ func bauen() -> void:
 	eimer = fk.teil(node, GLB, "Eimer", Vector3(0, 0.3, 0))
 	seil = fk.kiste(node, Vector3(0.03, 1.0, 0.03), Vector3(0, 1.3, 0), Color(0.78, 0.65, 0.42))
 	frosch = fk.teil(node, "zonen", "UferFrosch", Vector3(0.72, 0.91, -0.72), -0.5, 1.0)
-	fk.schild(node, "WUNSCHBRUNNEN", Vector3(0, 2.62, -0.53), 26, Color(0.98, 0.9, 0.7))
+	fk.schild(node, "WUNSCHBRUNNEN", Vector3(0, 2.62, -0.55), 30, Color(0.3, 0.18, 0.08))
 	fk.kollision(node, [[Vector3(2.3, 0.95, 2.3), Vector3(0, 0.47, 0)], [Vector3(0.25, 3.0, 0.3), Vector3(-1.06, 1.5, 0)], [Vector3(0.25, 3.0, 0.3), Vector3(1.06, 1.5, 0)]])
 	_eimer(0.0)
 	fk.verstecken(self)

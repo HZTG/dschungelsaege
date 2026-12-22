@@ -91,7 +91,7 @@ func _build_denkmal() -> void:
 	denk_lbl = Label3D.new()
 	denk_lbl.position = Vector3(0, 1.1, -1.31)
 	denk_lbl.rotation.y = PI
-	denk_lbl.font_size = 34
+	denk_lbl.font_size = 22  # passt so auf die Steintafel
 	denk_lbl.pixel_size = 0.006
 	denk_lbl.modulate = Color(1, 0.85, 0.4)
 	denk_lbl.outline_size = 6
