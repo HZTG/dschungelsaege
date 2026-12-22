@@ -722,7 +722,12 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Zurück-Geste am Handy = Esc
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not in_game:  # im Hauptmenü: erst die offene Tafel zu, dann das Spiel
+		if startmenu and startmenu.seite != "":
+			startmenu.zeig("")
+		else:
+			get_tree().quit()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Zurück-Geste am Handy = Esc
 		for an in [true, false]:
 			var t := InputEventKey.new()
 			t.physical_keycode = KEY_ESCAPE
@@ -863,7 +868,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_overlay("")
 		elif build_mode:
 			toggle_build()
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			if not mobile:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		else:
 			open_overlay("einstellungen")
 		get_viewport().set_input_as_handled()
@@ -2113,6 +2119,9 @@ func _rebuild_zone_stuff(uz: int) -> void:
 			_label("HOLZLASTER\nHolz hier abgeben", p + Vector3(0, 6, 0), truck_holder, 70)
 
 
+const HECKE_BLOCK := 12  # Stücke zu 6 m
+
+
 func _build_wall(r: float, color: Color, parent: Node) -> void:
 	# Update 50: die Mauer folgt dem krummen Zonenrand (r = Zonen-Abstand)
 	var n := int(TAU * r / 6.0)
@@ -2155,10 +2164,7 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 				var o: Color = sm.albedo_color
 				sm.albedo_color = o.lerp(Color(color.r, color.g, color.b) * (o.v / maxf(color.v, 0.05)), 0.55)
 				hm.surface_set_material(si, sm)
-		var vm := MultiMesh.new()
-		vm.transform_format = MultiMesh.TRANSFORM_3D
-		vm.mesh = hm
-		vars.append(vm)
+		vars.append(hm)
 	if vars.is_empty():
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
@@ -2166,7 +2172,7 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(mmi)
 		return
-	var lists := [[], [], []]
+	var stuecke := {}  # [Block, Variante] -> Lagen: in Blöcken, sonst zeichnet die Karte immer den ganzen Ring (6 Millionen Dreiecke, auch hinter dem Rücken)
 	for i in n:
 		var p0: Vector3 = pts[i]
 		var p1: Vector3 = pts[i + 1]
@@ -2174,14 +2180,19 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		var seg := p0.distance_to(p1) + 0.6
 		var mid := (p0 + p1) * 0.5
 		mid.y = -0.25
-		lists[i % vars.size()].append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
-	for v in vars.size():
-		vars[v].instance_count = lists[v].size()
-		for k in lists[v].size():
-			vars[v].set_instance_transform(k, lists[v][k])
+		stuecke.get_or_add([i / HECKE_BLOCK, i % vars.size()], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
+	for b in stuecke:
+		var vm := MultiMesh.new()
+		vm.transform_format = MultiMesh.TRANSFORM_3D
+		vm.mesh = vars[b[1]]
+		vm.instance_count = stuecke[b].size()
+		for k in stuecke[b].size():
+			vm.set_instance_transform(k, stuecke[b][k])
 		var vi := MultiMeshInstance3D.new()
-		vi.multimesh = vars[v]
+		vi.multimesh = vm
 		vi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mobile:
+			vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
 		parent.add_child(vi)
 
 
@@ -7909,9 +7920,13 @@ func _do_update() -> void:
 	Engine.set_meta("menu_msg", "Update %d ist drin!" % latest)
 	if OS.has_feature("mobile"):  # die Datei ist gerade in Benutzung: boot.gd setzt sie beim nächsten Start ein
 		_store_text("user://update_pending.txt", str(latest))
+		if in_game:  # das Laden dauert am Handy Minuten: wer inzwischen spielt, wird nicht rausgeworfen
+			_upd_status("Update %d ist geladen. Beim nächsten Start ist es drin." % latest)
+			return
 		_upd_status("Update %d ist geladen. Das Spiel geht jetzt zu, öffne es einfach noch einmal." % latest)
 		await get_tree().create_timer(4.0).timeout
-		get_tree().quit()
+		if not in_game:
+			get_tree().quit()
 		return
 	var dir := ProjectSettings.globalize_path("user://")
 	DirAccess.remove_absolute(dir + "update.pck")
@@ -9796,6 +9811,10 @@ func _apply_settings() -> void:
 	for key in chunk_vis:
 		for mmi in chunk_vis[key].inst:
 			mmi.visibility_range_end = vis_r
+	if mobile and wall_holder:
+		for h in wall_holder.get_children():
+			if h is MultiMeshInstance3D:
+				h.visibility_range_end = vis_r + 40.0
 	var q: int = clampi(int(cfg.quality), 0, 3)
 	if sun:
 		sun.shadow_enabled = q > 0
@@ -10072,7 +10091,7 @@ func _input(event: InputEvent) -> void:
 		maus_ms = Time.get_ticks_msec()
 	if event is InputEventMouseButton and event.pressed:
 		last_click_ms = Time.get_ticks_msec()
-		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and (dorf == null or dorf.modus == "") and _lumi_im_blick():  # Update 75: auf Lumi klicken
+		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and (not mobile or event.device == touch.GERAET) and (dorf == null or dorf.modus == "") and _lumi_im_blick():  # Update 75: auf Lumi klicken
 			lumi_talk()
 			get_viewport().set_input_as_handled()
 			return
@@ -10139,7 +10158,7 @@ func _fill_settings() -> void:
 			_settings_slider(g, "Größe: Fenster", "menu", 0.7, 1.5, 0.05, "x")
 			_settings_slider(g, "Größe: Anzeigen und Schrift", "hud", 0.7, 1.6, 0.05, "x")
 			_settings_slider(g, "Größe: Kompass", "kompass", 0.8, 2.0, 0.05, "x")
-			if minikarte:
+			if minikarte and not mobile:  # am Handy sind dort die Knöpfe
 				minikarte.einstellungen(g)  # Update 107
 			_settings_check(g, "FPS oben rechts anzeigen", "show_fps")
 		4:
@@ -10179,6 +10198,9 @@ func _fill_settings() -> void:
 
 
 func _selftest() -> void:
+	get_tree().create_timer(600.0).timeout.connect(func():  # ein Skript-Fehler bricht den Test ab: nicht ewig hängen
+		print("SELFTEST FAIL abgebrochen, siehe SCRIPT ERROR oben")
+		get_tree().quit(1))
 	await get_tree().create_timer(2.0).timeout
 	var fails := []
 	if welt6:
@@ -10680,11 +10702,14 @@ func _selftest() -> void:
 			var gm107: int = minikarte.gemalt
 			for f107 in 20:
 				await get_tree().process_frame
-			if minikarte.karte == null or not minikarte.karte.visible or minikarte.gemalt <= gm107:
+			if mobile:  # am Handy gibt es keine Minikarte
+				if minikarte.karte != null:
+					fails.append("minikarte am Handy")
+			elif minikarte.karte == null or not minikarte.karte.visible or minikarte.gemalt <= gm107:
 				fails.append("minikarte %s %d" % [str(minikarte.an()), minikarte.gemalt])
 			open_overlay("schreinerei")
 			await get_tree().process_frame
-			if minikarte.karte.visible:
+			if minikarte.karte and minikarte.karte.visible:
 				fails.append("minikarte im fenster")
 			open_overlay("")
 			print("U107 fenster+fabrik+minikarte geprueft, gemalt=%d" % minikarte.gemalt)
@@ -18147,6 +18172,32 @@ func _touch_bauen() -> void:
 	ebene.add_child(touch)
 	get_tree().root.add_child(ebene)  # nach dem Spiel im Baum: bekommt jeden Finger zuerst
 	tree_exiting.connect(ebene.queue_free)
+	var uhr := Timer.new()  # dreht man das Handy um, wechselt die Kamera-Aussparung die Seite, ohne dass sich die Größe ändert
+	uhr.wait_time = 1.0
+	uhr.autostart = true
+	uhr.timeout.connect(_sicherer_rand)
+	touch.add_child(uhr)
+	_sicherer_rand()
+
+
+## Knöpfe und Anzeigen bleiben von Kamera-Loch und runden Ecken weg
+func _sicherer_rand() -> void:
+	if not OS.has_feature("mobile"):
+		return
+	var frei := DisplayServer.get_display_safe_area()
+	var ganz := Vector2(get_window().size)
+	if not frei.has_area():
+		return
+	rand_setzen(Vector2(frei.position).max(Vector2.ZERO), (ganz - Vector2(frei.end)).max(Vector2.ZERO))
+
+
+func rand_setzen(lo: Vector2, ru: Vector2) -> void:
+	var f: float = get_window().content_scale_factor
+	for c: Control in [ui_root, touch]:
+		c.offset_left = lo.x / f
+		c.offset_top = lo.y / f
+		c.offset_right = -ru.x / f
+		c.offset_bottom = -ru.y / f
 
 
 ## Steuert man gerade die Figur? Am PC ist dann der Mauszeiger gefangen, am Handy ist kein Fenster offen
