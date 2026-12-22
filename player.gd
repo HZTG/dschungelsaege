@@ -417,6 +417,8 @@ func sicht_oben(an: bool) -> void:
 	while first_person or vorne:
 		toggle_view()
 	mob = an
+	if main.touch:
+		main.touch.halle_ich = false  # in der Glücks-Halle gleich neu entscheiden
 	spring.position.x = 0.0 if an else 0.9
 	spring.spring_length = MOB_DIST if an else 5.0
 	spring.collision_mask = 0 if an else 1  # Bäume sollen die Kamera von oben nicht wegdrücken
