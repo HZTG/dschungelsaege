@@ -36,6 +36,9 @@ static func posen(main: Node, teil: String) -> void:
 				for gz in [-LP.GASSE_Z, LP.GASSE_Z]:
 					pose.call("gasse%d_%d" % [x, gz], c + Vector3(x, 1.7, gz), c + Vector3(x + 20.0, 1.8, gz))
 		return
+	if teil == "wild":  # Update 149: Sternwarte bei Nacht und im Fenster, Tempel, alle Bau-Stufen vom Aussichtsturm
+		preload("res://wildschau.gd").posen(main, luft)
+		return
 	if teil == "figuren":
 		for k in [5]:
 			sp.append(["helfer%d" % k, func():
