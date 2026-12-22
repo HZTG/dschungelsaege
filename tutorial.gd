@@ -117,6 +117,7 @@ const BUCH := [
 	 ["Goldener Umriss", "Was golden leuchtet, benutzt [E]. So siehst du vorher, was passiert."],
 	 ["Fenster-Looks", "Einstellungen, Reiter Grafik: Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold."],
 	 ["Englisch", "In den Einstellungen stellst du die Sprache um. Jeder Mitspieler hat seine eigene."],
+	 ["Neue Fenster", "Preise, Knöpfe und Reiter sehen jetzt überall gleich aus. Bücher haben vorne ein Verzeichnis zum Anklicken."],
 	 ["Anzeige", "Alles passt sich deinem Bildschirm an. Zu klein oder zu groß? Einstellungen, Reiter Grafik."]],
 ]
 const PRO_SEITE := 3
