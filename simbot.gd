@@ -26,6 +26,7 @@ var lager_noetig := 0
 var std_naechste := 3600.0
 var geld_alt := 0.0
 var verkauf_std := 0.0
+var lager_dran := false
 var sonst_std := 0.0
 var spruenge := {}  # Betrag (gerundet) -> wie oft: zeigt, welche Quelle das meiste bringt
 var zone_alt := 1
@@ -188,7 +189,8 @@ func _verkaufen() -> void:
 			best = main._flat(p)
 	warte = bd / _tempo() + 4.0
 	_spieler().global_position = best + Vector3(0, 1, 0)
-	if lager_noetig > 0:  # für den Stations-Ausbau: diese Ladung ins Holzlager
+	lager_dran = not lager_dran
+	if lager_noetig > 0 and lager_dran:  # für den Stations-Ausbau: jede zweite Ladung ins Holzlager, den Rest verkauft er
 		main.wood_store += int(main.carry.get(1, 0))
 		lager_noetig -= int(main.carry.get(1, 0))
 		main._set_carry_list(1, [])
