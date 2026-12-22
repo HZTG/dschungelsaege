@@ -277,23 +277,31 @@ func use(_t: Array) -> void:
 
 
 func fill() -> void:
-	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	var me: int = main._my_id()
 	main.overlay_title.text = "WUNSCHBRUNNEN"
-	var rest: int = maxi(0, WURF_MAX - fk.heute_n(me, "brunnen"))
+	main._lbl(body, 19, Color(1, 0.9, 0.6)).text = "Wirf eine Münze hinein und schau auf die drei Walzen im Brunnen."
+	var rest: float = WURF_MAX - fk.heute_n(me, "brunnen")
 	var p := preis(me)
-	var kn := []
-	if rest > 0:
-		kn = [["Es dreht sich ..." if dreht else "Münze werfen", not dreht, func(): req_wurf.rpc_id(1)] + ([p] if p > 0.0 else [])]
-	g.kachel(body, "x_lichtung", Color(0.5, 0.75, 1.0), letzte if letzte != "" else ("Der erste Wurf ist frei!" if p <= 0.0 else "Noch ein Wunsch?"), "Noch %d Würfe heute." % rest if rest > 0 else "Morgen darfst du wieder werfen.", kn, "card_max" if letzte != "" else "card", -1, true)
-	g.leiste(body, "Dreimal das gleiche Bild")
-	var ra: GridContainer = g.raster(body)
+	var b: Button = main._btn(body, "Die Walzen drehen sich ..." if dreht else ("Morgen wieder" if rest <= 0 else "MÜNZE WERFEN (%s)" % ("gratis" if p <= 0.0 else main.fmt(p))), not dreht and rest > 0 and main.money >= p, func(): req_wurf.rpc_id(1))
+	b.custom_minimum_size = Vector2(420, 64)
+	if letzte != "":
+		main._lbl(main._card(body, "card_max"), 20, main.INK).text = letzte
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 10)
+	g.add_theme_constant_override("v_separation", 8)
+	body.add_child(g)
 	for i in BILDER.size():
+		var k: PanelContainer = main._card(g)
+		k.custom_minimum_size = Vector2(290, 0)
+		var r: HBoxContainer = main._row(k)
 		var d: Array = DREI[BILDER[i]]
-		g.kachel(ra, "item_" + str(d[0]) if main.icon_tex("item_" + str(d[0])) else "st_gbaum", main.guistil.GOLD, "3 x %s" % BILD_NAME[i], "Du bekommst [b]%d x %s[/b]" % [d[1], main.ITEMS[d[0]].name], [])
+		fk.bild(r, "item_" + str(d[0]) if main.icon_tex("item_" + str(d[0])) else "st_gbaum", 48)
+		main._lbl(r, 17, main.INK).text = "Dreimal %s:\n%d × %s" % [BILD_NAME[i], d[1], main.ITEMS[d[0]].name]
 	var br: Dictionary = main.prog.get("brunnen", {})
-	g.hinweis(body, "Zwei gleiche Bilder: 1 Stück davon. Kein gleiches: der Frosch lacht." + ("\nDrillinge bisher: %d, zuletzt %s." % [int(br.drilling[0]), br.drilling[1]] if int(br.get("drilling", [0, ""])[0]) > 0 else ""))
+	main._lbl(body, 16, Color(0.9, 0.86, 0.75)).text = "Zwei gleiche: 1 Stück. Nichts gleich: der Frosch lacht.\nNoch %d Würfe heute, der erste ist frei.%s" % [maxi(0, rest),
+		"\nDrillinge bisher: %d, zuletzt %s." % [int(br.drilling[0]), br.drilling[1]] if int(br.get("drilling", [0, ""])[0]) > 0 else ""]
 
 
 # ---------------------------------------------------------------- Prüfen

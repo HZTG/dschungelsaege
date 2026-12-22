@@ -374,8 +374,10 @@ func use(tg: Array) -> void:
 
 ## Kopf im Fenster des Helfer-Markts
 func fill_kopf(body: Control) -> void:
-	var k: PanelContainer = main.guistil.kachel(body, "helfer0", Color(0.6, 0.85, 0.5), "Deine Crew", "Mehr Plätze: Helfer-Markt in der Baumeister-Hütte ausbauen." if plaetze() < MAX_PLAETZE else "Alle Plätze gebaut!", [], "card_max")
-	main.guistil.balken(main.guistil.spalte(k), crew().size(), plaetze(), "%d / %d Plätze" % [crew().size(), plaetze()])
+	var k: Label = main._lbl(body, 18, Color(1, 0.85, 0.3))
+	k.text = "Crew %d / %d Plätze" % [crew().size(), plaetze()]
+	if plaetze() < MAX_PLAETZE:
+		main._lbl(body, 15, Color(0.8, 0.85, 0.75)).text = "Mehr Plätze: den Helfer-Markt in der Baumeister-Hütte ausbauen (bis %d)." % MAX_PLAETZE
 
 
 # ================================================================ Update 96: Helfer tragen (Adrian: "man soll die helfer tragen können")

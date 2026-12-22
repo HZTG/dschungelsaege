@@ -319,9 +319,8 @@ func fuellen() -> void:
 	var a := ausgabe()
 	if a.is_empty():
 		return
-	var g: Node = main.guistil
-	kopf("DSCHUNGEL-ZEITUNG", "auftrag", "Ausgabe %d  ·  Spieltag %d" % [int(a.nr), int(a.tag)])
-	absatz("[center][font_size=28][b]%s[/b][/font_size]\n%s[/center]" % [str(a.art[0][0]).replace("[", "("), str(a.art[0][1]).replace("[", "(")], 19)
+	kopf("DSCHUNGEL-ZEITUNG", "auftrag")
+	absatz("[center][font_size=30][b]%s[/b][/font_size]\n[color=#6b4a1e]Ausgabe %d  ·  Spieltag %d[/color][/center]\n%s" % [str(a.art[0][0]).replace("[", "("), int(a.nr), int(a.tag), str(a.art[0][1]).replace("[", "(")], 19)
 	var tx := _bild(int(a.get("foto", 0)))
 	if tx:
 		var tr := TextureRect.new()
@@ -330,15 +329,15 @@ func fuellen() -> void:
 		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		main.overlay_body.add_child(tr)
-		g.hinweis(main.overlay_body, "Foto des Tages: von %s" % str(a.von)).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		main._lbl(main.overlay_body, 15, Color(1, 0.93, 0.78)).text = "Foto des Tages: von %s" % str(a.von)
 	for i in range(1, a.art.size()):
 		absatz("[b]%s[/b]\n%s" % [str(a.art[i][0]).replace("[", "("), str(a.art[i][1]).replace("[", "(")])
-	var ra: GridContainer = g.raster(main.overlay_body)
-	g.kachel(ra, "tool0", g.GOLD, "%s Bäume gefällt" % main.fmt(float(a.baeume)), "seit der letzten Ausgabe", [])
-	g.kachel(ra, "st_holzlager", g.GOLD, "%s Stämme geliefert" % main.fmt(float(a.holz)), "seit der letzten Ausgabe", [])
-	g.kachel(ra, "wetter_sonne", Color(0.5, 0.75, 1.0), "Wetter", str(a.wetter) + (" Danach erwartet: %s." % str(a.ereignis) if str(a.get("ereignis", "")) != "" else ""), [])
+	var s := "[b]Zahlen[/b]\nSeit der letzten Ausgabe: %s Bäume gefällt, %s Stämme geliefert.\n\n[b]Wetter[/b]\n%s" % [main.fmt(float(a.baeume)), main.fmt(float(a.holz)), str(a.wetter)]
+	if str(a.get("ereignis", "")) != "":
+		s += " Danach erwartet: %s." % str(a.ereignis)
 	if not a.get("tipps", []).is_empty():
-		g.kachel(ra, "item_karte", g.GOLD, "Kunos Tipp", "Auf der Weltkarte markiert: %s." % ", ".join(a.tipps), [])
+		s += "\n\n[b]Kunos Tipp[/b]\nAuf der Weltkarte markiert: %s." % ", ".join(a.tipps)
+	absatz(s)
 
 
 func selbsttest() -> Array:

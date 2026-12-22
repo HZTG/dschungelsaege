@@ -112,7 +112,8 @@ const BUCH := [
 	 ["Morgenrot-Bäume", "Bei Sonnenaufgang glühen ganz wenige Bäume rot. Fäll sie schnell, sie geben Morgenrot-Holz."],
 	 ["Fotomodus [P]", "[1] wechselt zu freier Kamera und Selfie, [Q] und [E] ändern die Pose, [R] den Look. Alle Bilder kleben im roten Buch."],
 	 ["Leute in den Zonen", "In jeder Zone wartet jemand am Trampelpfad mit einer kleinen Geschichte."]],
-	[["Drei Welten", "Im Hauptmenü unter Welten liegen drei Spielstände. Weiterspielen öffnet immer die letzte Welt."],
+	[["Camp-Leben", "Gepflasterte Straßen führen zum Lagerfeuer. Die großen Tafeln an den Straßen zeigen die 10 nächsten Orte."],
+	 ["Drei Welten", "Im Hauptmenü unter Welten liegen drei Spielstände. Weiterspielen öffnet immer die letzte Welt."],
 	 ["Goldener Umriss", "Was golden leuchtet, benutzt [E]. So siehst du vorher, was passiert."],
 	 ["Fenster-Looks", "Einstellungen, Reiter Grafik: Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold."],
 	 ["Englisch", "In den Einstellungen stellst du die Sprache um. Jeder Mitspieler hat seine eigene."],
@@ -1007,7 +1008,6 @@ func _vp() -> SubViewport:
 	var v := SubViewport.new()
 	v.size = Vector2i(600, 800)
 	v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	v.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR  # sonst Striche an den Buchstaben
 	add_child(v)
 	return v
 
@@ -1082,7 +1082,7 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 			vb.add_child(h)
 			var a := _lbl(h, "%d.  %s" % [k + 1, KAPITEL[mini(k, KAPITEL.size() - 1)]], 28, main.INK, true)
 			a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_lbl(h, "Seite %d" % (int(kap_seite[k]) + 1), 22, Color(0.5, 0.38, 0.22)).autowrap_mode = TextServer.AUTOWRAP_OFF  # sonst ein Buchstabe pro Zeile
+			_lbl(h, "Seite %d" % (int(kap_seite[k]) + 1), 22, Color(0.5, 0.38, 0.22))
 		_lbl(vb, "", 10, Color.BLACK)
 		_lbl(vb, "Blättern: A / D, Mausrad\noder die Knöpfe unten.", 22, Color(0.3, 0.45, 0.25), false, true)
 		return
@@ -1103,7 +1103,7 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 		r.add_theme_font_size_override("bold_font_size", 25)
 		r.add_theme_color_override("default_color", main.INK)
 		if main.font_bold:
-			r.add_theme_font_override("bold_font", main.guistil.fett())
+			r.add_theme_font_override("bold_font", main.font_bold)
 		r.text = main._tut_bbcode(str(tp[1]))
 		vb.add_child(r)
 
@@ -1117,7 +1117,7 @@ func _lbl(parent: Node, txt: String, size: int, col: Color, fett := false, mitte
 	l.add_theme_color_override("font_color", col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if fett and main.font_bold:
-		l.add_theme_font_override("font", main.guistil.fett())
+		l.add_theme_font_override("font", main.font_bold)
 	parent.add_child(l)
 	return l
 
@@ -1133,7 +1133,14 @@ func _leiste_bauen() -> void:
 	layer = CanvasLayer.new()
 	layer.layer = 20
 	main.add_child(layer)
-	var box: HBoxContainer = main.guistil.fuss(layer)
+	var box := HBoxContainer.new()
+	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	box.position.y -= 20
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_theme_constant_override("separation", 8)
+	layer.add_child(box)
 	var b0: Button = main._btn(box, "<  Zurück", true, func(): blaettern(-1))
 	b0.custom_minimum_size = Vector2(130, 46)
 	for k in KURZ.size():
@@ -1143,7 +1150,7 @@ func _leiste_bauen() -> void:
 		b.set_meta("kap", k)
 	var b1: Button = main._btn(box, "Weiter  >", true, func(): blaettern(1))
 	b1.custom_minimum_size = Vector2(130, 46)
-	var b2: Button = main._btn(box, "Schließen  [E]", true, func(): main.open_overlay(""))
+	var b2: Button = main._btn(box, "Zu  [E]", true, func(): main.open_overlay(""))
 	b2.custom_minimum_size = Vector2(100, 46)
 
 
@@ -1199,7 +1206,7 @@ func _buch_tick() -> void:
 			k = int(seiten[s].kap)
 		elif spread * 2 < seiten.size() and seiten[spread * 2].has("kap"):
 			k = int(seiten[spread * 2].kap)
-		for b in layer.get_child(0).get_child(0).get_children():
+		for b in layer.get_child(0).get_children():
 			if b.has_meta("kap"):
 				(b as Button).visible = kap_seite.has(int(b.get_meta("kap")))
 				(b as Button).modulate = Color(1.25, 1.15, 0.7) if int(b.get_meta("kap")) == k else Color.WHITE

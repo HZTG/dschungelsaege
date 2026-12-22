@@ -170,9 +170,9 @@ func _process(delta: float) -> void:
 func _karte(p: Dictionary) -> void:
 	var t := "[b]Wegweiser %s[/b]\n" % p.name.replace("\n", " · ")
 	if p.arme.is_empty():
-		t += "Noch keine Ziele. Lauf zu einem Außenposten."
+		t += "Noch keine Ziele. Lauf zu Außenposten in späteren Zonen, dann zeigt er dorthin."
 	else:
-		t += "Arm anschauen, [E]: die Seilbahn bringt dich hin."
+		t += "Schau auf einen Arm und drück [E]: die Seilbahn bringt dich hin."
 	main.stationen.fremd = [p.pos + Vector3(0, 3.8, 0), main.icon_tex("st_portal"), t]
 
 

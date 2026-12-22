@@ -327,37 +327,46 @@ func use(_t: Array) -> void:
 var einsatz := ""
 
 func fill() -> void:
-	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	var d := daten()
 	main.overlay_title.text = "WETTER-WETTE"
-	var ro: GridContainer = g.raster(body)
-	g.kachel(ro, "wetter_" + str(d.get("frosch", "")), Color(0.6, 0.85, 0.5), "Der Frosch sagt", "Morgen: [b]%s[/b]" % NAME.get(str(d.get("frosch", "")), "Quak?"), [])
-	g.kachel(ro, "wetter_" + str(d.get("baro", "")), Color(0.5, 0.75, 1.0), "Das Barometer sagt", "Morgen: [b]%s[/b]" % NAME.get(str(d.get("baro", "")), "?"), [])
-	g.hinweis(body, "Beide irren sich manchmal. Heute ist: %s." % NAME.get(heute(), "?"))
+	main._lbl(body, 20, Color(1, 0.9, 0.6)).text = "Heute: %s. Wie wird das Wetter morgen?" % NAME.get(heute(), "?")
+	var c: PanelContainer = main._card(body)
+	var l: Label = main._lbl(c, 18, main.INK)
+	l.text = "Der Frosch sagt: %s.\nDas Barometer sagt: %s.\nBeide irren sich manchmal." % [NAME.get(str(d.get("frosch", "")), "Quak?"), NAME.get(str(d.get("baro", "")), "?")]
 	var mein: Array = d.get("wetten", {}).get(fk.ich(), ["", ""])
-	g.leiste(body, "1. Was setzt du?")
-	var wahl := [""]
-	for f in FRUECHTE:
-		if main.hat(main._my_id(), f) > 0 or mein[1] == f or einsatz == f:
-			wahl.append(f)
-	g.reiter(body, wahl.map(func(f): return "Nichts" if f == "" else "1 " + str(main.ITEMS[f].name)), wahl.find(einsatz), func(i: int):
-		einsatz = wahl[i]
-		main._fill_overlay())
-	g.hinweis(body, "Richtig geraten: %s" % ("1 Banane" if einsatz == "" else "3 Früchte und %s Geld" % main.fmt(fk.preis(3.0))))
-	g.leiste(body, "2. Wie wird das Wetter morgen?")
-	var ra: GridContainer = g.raster(body)
+	var er: HBoxContainer = main._row(body)
+	main._lbl(er, 18).text = "Einsatz:"
+	for f in [""] + FRUECHTE:
+		var nm: String = "ohne" if f == "" else "1 " + main.ITEMS[f].name
+		var ff: String = f
+		main._btn(er, "» %s «" % nm if einsatz == f else nm, f == "" or main.hat(main._my_id(), f) > 0 or mein[1] == f, func():
+			einsatz = ff
+			main._fill_overlay())
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 12)
+	g.add_theme_constant_override("v_separation", 12)
+	body.add_child(g)
 	for a in ARTEN:
+		var k: PanelContainer = main._card(g, "card_max" if mein[0] == a else "card")
+		k.custom_minimum_size = Vector2(290, 0)
+		var r: HBoxContainer = main._row(k)
+		fk.bild(r, "wetter_" + a, 72)
+		var v := VBoxContainer.new()
+		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		r.add_child(v)
+		main._lbl(v, 22, main.INK).text = NAME[a]
 		var art: String = a
-		var meins: bool = mein[0] == a
-		g.kachel(ra, "wetter_" + a, main.guistil.GOLD, NAME[a], "", [["Dein Tipp" if meins and mein[1] == einsatz else "Darauf tippen", not meins or mein[1] != einsatz, func(): req_tipp.rpc_id(1, art, einsatz)]], "card_max" if meins else "card")
-	var txt := []
+		main._btn(v, "Dein Tipp" if mein[0] == a and mein[1] == einsatz else "Darauf tippen", mein[0] != a or mein[1] != einsatz, func(): req_tipp.rpc_id(1, art, einsatz))
+	var txt := ""
 	for nm in d.get("wetten", {}):
-		txt.append("%s tippt %s." % [nm, NAME[d.wetten[nm][0]]])
-	if not txt.is_empty():
-		g.hinweis(body, "  ".join(txt))
+		txt += "%s tippt %s.  " % [nm, NAME[d.wetten[nm][0]]]
+	if txt != "":
+		main._lbl(body, 17, Color(1, 0.92, 0.75)).text = txt
 	var best: Array = d.get("best", [0, ""])
-	g.hinweis(body, "Heute noch %d Preise  ·  Deine Serie: %d  ·  Beste Serie: %s" % [maxi(0, PREIS_MAX - fk.heute_n(main._my_id(), "wetter")), int(d.get("serie", {}).get(fk.ich(), 0)), "%d (%s)" % [int(best[0]), best[1]] if int(best[0]) > 0 else "noch keine"])
+	main._lbl(body, 16, Color(0.9, 0.86, 0.75)).text = "Richtig mit Einsatz: 3 Früchte und %s. Ohne Einsatz: 1 Banane. Preise: noch %d heute.\nDeine Serie: %d   Beste Serie: %s" % [
+		main.fmt(fk.preis(3.0)), maxi(0, PREIS_MAX - fk.heute_n(main._my_id(), "wetter")), int(d.get("serie", {}).get(fk.ich(), 0)), "%d (%s)" % [int(best[0]), best[1]] if int(best[0]) > 0 else "noch keine"]
 
 
 # ---------------------------------------------------------------- Prüfen

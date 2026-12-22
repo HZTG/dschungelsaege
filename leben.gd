@@ -669,7 +669,7 @@ func coin_rain(pos: Vector3, amount: float) -> void:
 	for k in 6:
 		get_tree().create_timer(0.08 * k).timeout.connect(func(): main.play_sfx("coin", pos, -2.0, 1.0 + k * 0.12))
 	if amount > 0.0:
-		main.float_text(pos + Vector3(0, 1.5, 0), "MÜNZREGEN +" + main.fmt(amount), Color(1, 0.85, 0.2), 80)
+		main.float_text(pos + Vector3(0, 1.5, 0), "MUENZREGEN +" + main.fmt(amount), Color(1, 0.85, 0.2), 80)
 
 
 func _unhandled_input(event: InputEvent) -> void:

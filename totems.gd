@@ -375,7 +375,7 @@ func _karte(i: int) -> void:
 		s += "\nUmkreis %d m  ·  Ladung [b]%d %%[/b]" % [int(radius(i)), int(ladung(i))]
 		if ladung(i) <= 0.0:
 			s += "\n[color=#a0401e]Leer! Opfergaben in die Schale legen.[/color]"
-	s += "\n[color=#6b4a1e]Am Stamm schnitzen, in die Schale opfern.[/color]"
+	s += "\n[color=#6b4a1e]Stamm anschauen: schnitzen. Schale anschauen: opfern.[/color]"
 	main.stationen.fremd = [(nodes[i].n as Node3D).global_transform * Vector3(1.6, 2.2, 0), main.icon_tex("item_banane"), s]
 
 

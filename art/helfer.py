@@ -167,19 +167,29 @@ helper(4, b, (0.17, 0.03, 1.48), [glied([(0.14, 0.03, 1.5), (0.2, 0.05, 1.3)], 0
        aug=[(x, 0.065 * sc, z + 0.69 * sc, 0.045 * sc, 0.05 * sc) for z, x, sc, t in BANDE],
        mund=[(x, z + 0.585 * sc, 0.1 * sc) for z, x, sc, t in BANDE], lid=RD)
 
-# 5 Specht-Trupp: großer Specht mit roter Haube (Schnabel = Arm, pickt)
-PB = mat("PeckerBlack", (0.15, 0.15, 0.18))
-b = [knolle((0, 0, 0.55), 0.27, 0.25, 0.4, PB, 10, 6, ryb=0.27), knolle((0, 0.05, 1.0), 0.21, 0.21, 0.21, PB, 10, 5),
-     huelle([Vector((a * 0.06, y, z)) for a in (-1, 1) for (y, z) in ((0.12, 1.17), (-0.05, 1.22), (-0.25, 1.12), (-0.2, 1.05))] + [Vector((0, -0.34, 1.02))], RED),
-     huelle([Vector((a * 0.12, -0.2, 0.35)) for a in (-1, 1)] + [Vector((a * 0.06, -0.48, 0.05)) for a in (-1, 1)] + [Vector((0, -0.28, 0.42)), Vector((0, -0.44, 0.0))], PB)]
-b.append(kugel((0, 0.19, 0.55), 0.19, mat("PeckerBauch", (0.86, 0.84, 0.78)), 0.95, 0.4, 1.4))
+# 5 Specht-Trupp: Grünspecht. Vorgebeugter schlanker Körper, langer Stützschwanz, rote Haube, Meißelschnabel (= Arm, pickt)
+PG = mat("FederGruen", (0.36, 0.58, 0.2)); PGD = mat("FederGruenDark", (0.2, 0.36, 0.14)); PC = mat("FederBauch", (0.93, 0.88, 0.66))
+PB = mat("PeckerBlack", (0.13, 0.13, 0.15)); PR = mat("FederRot", (0.9, 0.14, 0.1)); PF = mat("KralleGrau", (0.42, 0.4, 0.38))
+b = [loft_pfad([((0, -0.32, 0.3), 0.08, 0.07), ((0, -0.2, 0.42), 0.19, 0.17), ((0, -0.06, 0.62), 0.25, 0.23), ((0, 0.08, 0.82), 0.22, 0.2), ((0, 0.16, 0.98), 0.14, 0.13)], PG, 9),
+     loft_pfad([((0, -0.13, 0.36), 0.08, 0.08), ((0, 0.02, 0.5), 0.17, 0.15), ((0, 0.13, 0.7), 0.17, 0.14), ((0, 0.2, 0.88), 0.11, 0.1)], PC, 8),
+     kugel((0, 0.2, 1.12), 0.19, PG, 0.95, 1.1, 0.95)]
+kp = b[2]
+b += [huelle([Vector((a * 0.1, y, z)) for a in (-1, 1) for (y, z) in ((0.32, 1.24), (0.12, 1.29), (0.0, 1.14))] + [Vector((0, 0.26, 1.34)), Vector((0, 0.04, 1.4)), Vector((0, -0.3, 1.36)), Vector((0, -0.1, 1.14))], PR)]  # Haube, nach hinten gekämmt
 for s in (-1, 1):
-    b += [huelle([Vector((0.26 * s, 0.1, 0.8)), Vector((0.29 * s, -0.1, 0.78)), Vector((0.24 * s, -0.25, 0.35)), Vector((0.2 * s, 0.05, 0.45)),
-                  Vector((0.3 * s, -0.05, 0.6))], PB),
-          auf(b[1], 0.15 * s, 0.97, (0.08, 0.02, 0.04), WHITE, rot=0.3 * s),
-          huelle([Vector((0.08 * s + a * 0.03, 0.0 + y, z)) for a in (-1, 1) for y in (-0.05, 0.22) for z in (0.0, 0.04)], mat("Feet", (0.9, 0.6, 0.2)))]
-helper(5, b, (0, 0.2, 0.95), [huelle([Vector((a * 0.05, 0.18, 0.95 + c)) for a in (-1, 1) for c in (-0.04, 0.04)] + [Vector((0, 0.5, 0.95))], mat("Beak", (0.95, 0.75, 0.25)))],
-       aug=[(0, 0.105, 1.05, 0.08, 0.09)], mund=[], lid=PB)
+    b += [huelle([Vector((s * x, y, z)) for (x, y, z) in ((0.12, 0.36, 1.1), (0.17, 0.3, 1.12), (0.18, 0.16, 1.06), (0.12, 0.36, 1.03), (0.17, 0.22, 0.98), (0.1, 0.2, 1.02))], PB),   # schwarze Maske
+          huelle([Vector((s * x, y, z)) for (x, y, z) in ((0.11, 0.35, 1.03), (0.17, 0.26, 1.0), (0.16, 0.16, 0.92), (0.1, 0.33, 0.96), (0.1, 0.2, 0.9))], PR)]                          # roter Bartstreif
+    # Flügel liegt am Körper, Spitze läuft nach hinten unten, mit hellen Querbändern
+    b.append(huelle([Vector((s * x, y, z)) for (x, y, z) in ((0.2, 0.12, 0.9), (0.27, -0.02, 0.82), (0.29, 0.02, 0.62), (0.25, -0.12, 0.46), (0.14, -0.4, 0.24), (0.2, -0.2, 0.7), (0.12, -0.36, 0.3))], PGD))
+    for k, (y, z) in enumerate(((-0.02, 0.62), (-0.11, 0.51), (-0.2, 0.42))):
+        b.append(box((0.03, 0.035, 0.17 - k * 0.03), (s * (0.272 - k * 0.026), y, z), PC, rot=(-0.55, 0, 0)))
+    b += [glied([(0.11 * s, -0.02, 0.4), (0.13 * s, 0.08, 0.22), (0.13 * s, 0.02, 0.05)], [0.055, 0.035, 0.03], PF, 6)]
+    for w in (-0.5, 0.0, 0.5):  # Zehen
+        b.append(glied([(0.13 * s, 0.02, 0.035), (0.13 * s + math.sin(w) * 0.17, 0.02 + math.cos(w) * 0.17, 0.02)], [0.028, 0.014], PF, 5))
+    b.append(glied([(0.13 * s, 0.02, 0.035), (0.13 * s, -0.12, 0.02)], [0.028, 0.014], PF, 5))
+for x in (-0.07, 0.0, 0.07):  # steifer Keilschwanz, stützt hinten ab
+    b.append(huelle([Vector((x + a * 0.045, y, z)) for a in (-1, 1) for (y, z) in ((-0.24, 0.36), (-0.28, 0.42))] + [Vector((x * 1.9, -0.62 + abs(x) * 1.2, 0.03)), Vector((x * 1.4, -0.52 + abs(x), 0.07))], PB if x else PGD))
+helper(5, b, (0, 0.33, 1.1), [huelle([Vector((a * 0.065, 0.32, 1.1 + c)) for a in (-1, 1) for c in (-0.055, 0.055)] + [Vector((a * 0.022, 0.72, 1.1 + c)) for a in (-1, 1) for c in (-0.02, 0.01)], mat("Beak", (0.62, 0.55, 0.42)))],
+       aug=[(0, 0.105, 1.15, 0.075, 0.085)], mund=[], lid=PG)
 
 # 6 Holz-Golem: kantiger Baumriese mit Moos und Glutaugen
 b = [loft_z([(0.75, 0.5, 0.36, 0.36, 0.0), (1.1, 0.58, 0.42, 0.4, 0.02), (1.45, 0.62, 0.44, 0.42, 0.0), (1.62, 0.45, 0.36, 0.34, 0.0)], BARK, 7),

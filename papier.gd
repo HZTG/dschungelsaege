@@ -312,15 +312,14 @@ func use(tt: Array) -> void:
 
 
 func fuellen() -> void:
-	kopf("KARTOGRAF KUNO", "item_karte", "Kuno zeichnet geheime Orte auf eure Weltkarte.")
-	var malt: bool = not d().get("malt", {}).is_empty()
-	main.guistil.kachel(main.overlay_body, "auftrag", Color(0.95, 0.75, 0.45), "Er zeichnet gerade ..." if malt else "Ihr habt %d Blatt Papier" % blatt(), "Papier macht die Papiermühle.", [], "card_max")
+	kopf("KARTOGRAF KUNO", "item_karte")
+	absatz("Kuno zeichnet verborgene Orte auf eure [b]Weltkarte[/b] (Taste M).  Papier da: [b]%d Blatt[/b]" % blatt() + ("\n[b]Er zeichnet gerade ...[/b]" if not d().get("malt", {}).is_empty() else ""))
 	var ra: GridContainer = main.guistil.raster(main.overlay_body)
 	for a in KARTEN:
 		var k: Array = KARTEN[a]
 		var gibt: bool = a == "riese" or not finden(a).is_empty()  # Riesen gibt es immer (und die Suche ist lang)
-		main.guistil.kachel(ra, k[3], Color(0.95, 0.75, 0.45), k[0], str(k[2]) if gibt else "Schon alles gezeichnet.",
-			[["Zeichnen: %d Blatt" % k[1], blatt() >= int(k[1]) and not malt, func(): req_karte.rpc_id(1, a)]] if gibt else [], "card" if gibt else "card_off")
+		main.guistil.kachel(ra, k[3], Color(0.95, 0.75, 0.45), k[0], str(k[2]) + ("" if gibt else "\n[b]Schon alles gezeichnet.[/b]"),
+			[["%d Papier" % k[1], gibt and blatt() >= int(k[1]) and d().get("malt", {}).is_empty(), func(): req_karte.rpc_id(1, a)]], "card" if gibt else "card_off")
 
 
 func selbsttest() -> Array:

@@ -6,7 +6,7 @@ extends Translation
 ## Selbst gemalte Schrift (draw_string) muss tr(...) aufrufen.
 
 const DATEI := "res://uebersetzung/en.json"
-const TRENNER := ["[E] ", " – ", "▼ ", "▲ ", "★ ", "✓ ", "○ ", "• ", "« ", " »", "  ·  ", " · ", "   ", "  ", ": ", ". ", "! ", "? ", ", ", " + "]
+const TRENNER := ["▼ ", " – ", "★ ", "« ", " »", "  ·  ", " · ", "   ", "  ", ": ", ". ", "! ", "? ", ", ", " + "]
 const SPEICHER := 6000
 
 static var an: Translation = null
@@ -17,7 +17,7 @@ var muster := {}    # Anfang (3 Zeichen, "" = beginnt mit Platzhalter) -> [[RegE
 var merken := {}
 var platz_re := RegEx.create_from_string("%[-+0-9.]*[sdfx%]")
 var tag_re := RegEx.create_from_string("\\[/?(?:b|i|u|bgcolor|center|color|img|font_size|right|url)\\b[^\\]]*\\]")
-var zahl_re := RegEx.create_from_string("(?s)^([-+x×~]?[0-9][0-9.,]*(?: [KMBTx](?= ))?[x×%]? +)(.+)$")
+var zahl_re := RegEx.create_from_string("(?s)^([-+x×~]?[0-9][0-9.,]*(?: [KMBT](?= ))?[x×%]? +)(.+)$")
 var wort_re := RegEx.create_from_string("[A-Za-zÄÖÜäöüß]{2}")
 
 
@@ -136,14 +136,10 @@ func _suchen(s: String, tiefe: int) -> String:
 	if kern != s and kern != "":
 		var i := s.find(kern)
 		return s.left(i) + englisch(kern, tiefe + 1) + s.substr(i + kern.length())
-	if s.length() > 2 and s.count("\"") == 2 and s[0] == "\"" and s.ends_with("\""):  # wörtliche Rede
-		return "\"%s\"" % englisch(s.substr(1, s.length() - 2), tiefe + 1)
 	var zeilen := s.contains("\n")
 	for a in [s.left(3), ""]:
 		for m in muster.get(a, []):
 			if not s.contains(m[2]) or (zeilen and not m[4]):  # "%s von %s" darf nicht über mehrere Zeilen greifen
-				continue
-			if m[3] < 12 and (s.contains("·  ") or s.contains("[/")):  # "%s Geld" darf keine ganze Karte schlucken
 				continue
 			var t: RegExMatch = m[0].search(s)
 			if t:
@@ -192,9 +188,9 @@ func selbsttest() -> String:
 	t.voll = {}
 	t.muster = {}
 	t.merken = {}
-	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", " kalt": " cold", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go.", "%s Geld": "%s money", "kostet %s Geld": "costs %s money", "[b]Weiter[/b] %d mal\nKalt": "[b]Go on[/b] %d times\nCold"})
+	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", " kalt": " cold", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go.", "[b]Weiter[/b] %d mal\nKalt": "[b]Go on[/b] %d times\nCold"})
 	for p in [["Zone 4 frei", "Zone 4 open"], ["[E] Bambus fällen", "[E] Chop Bamboo"], ["Bambus hat 5 % mehr", "Bamboo has 5 % more"], ["BAMBUS", "BAMBOO"],
-			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["[b]Weiter[/b] %d mal\nBambus".replace("%d", "3"), "[b]Go on[/b] 3 times\nBamboo"], ["Bambus kalt", "Bamboo cold"], ["Bambus fällen", "Chop Bamboo"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"], ["[b]Bambus[/b]  ·  kostet 3 Geld", "[b]Bamboo[/b]  ·  costs 3 money"]]:
+			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["[b]Weiter[/b] %d mal\nBambus".replace("%d", "3"), "[b]Go on[/b] 3 times\nBamboo"], ["Bambus kalt", "Bamboo cold"], ["Bambus fällen", "Chop Bamboo"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"]]:
 		if t.englisch(p[0]) != p[1]:
 			return "%s -> %s" % [p[0], t.englisch(p[0])]
 	return ""

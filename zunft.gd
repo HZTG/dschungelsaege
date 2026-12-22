@@ -321,13 +321,12 @@ func _karte() -> void:
 		var a := aufgabe(k, lv)
 		var p := float(d.get("p", {}).get(k, 0.0)) if heute else 0.0
 		var ok := heute and bool(d.get("ok", {}).get(k, false))
-		var je := 3 if k == "angler" else 1  # ein Fisch zählt 3 Punkte (siehe aufgabe)
 		var nxt := ""
 		var sti := stufe(lv)
 		if sti < STUFEN.size() - 1:
-			nxt = "  (%s ab %d)" % [STUFEN[sti + 1][1], int(STUFEN[sti + 1][0])]
-		s += "[b]%s[/b]: %s %d%s\n   Heute: %s  %s\n" % [rolle_name(k), stufe_name(lv), lv, nxt, a[1], "[b]geschafft[/b]" if ok else "%d / %d" % [int(p) / je, int(a[0]) / je]]
-	s += "[color=#6b4a1e]Das Abzeichen am Hemd zeigt deine beste Rolle.[/color]"
+			nxt = "  (%s ab Stufe %d)" % [STUFEN[sti + 1][1], int(STUFEN[sti + 1][0])]
+		s += "[b]%s[/b]: %s %d%s\n   Heute: %s  %s\n" % [rolle_name(k), stufe_name(lv), lv, nxt, a[1], "[b]geschafft[/b]" if ok else "%d / %d" % [int(p), int(a[0])]]
+	s += "[color=#6b4a1e]Lehrling, Geselle, Meister, Altmeister, Legende. Das Abzeichen am Hemd zeigt deine beste Rolle.[/color]"
 	st.fremd = [node.global_transform * Vector3(1.7, 2.0, 0), main.icon_tex("tool2"), s]
 
 

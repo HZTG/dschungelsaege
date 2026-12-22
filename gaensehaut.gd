@@ -244,58 +244,46 @@ func offen() -> bool:
 
 
 func fill() -> void:
-	var g: Node = main.guistil
 	main.overlay_title.text = "GLÜCKSKARTEN"
 	var body: VBoxContainer = main.overlay_body
 	if karten.is_empty():
-		g.kachel(body, "f_karten", main.guistil.GOLD, "Gerade keine Karten da", "Schau später wieder vorbei.", [], "card_off")
+		main._lbl(body, 20).text = "Gerade liegen keine Karten bereit."
 		return
-	if gezogen >= 0:
-		g.leiste(body, "Glückwunsch! Das lag auf dem Tisch")
+	main._lbl(body, 20, Color(1, 0.9, 0.6)).text = "Zieh eine Karte!  Danach siehst du, was in den anderen gewesen wäre." if gezogen < 0 else "Glückwunsch!"
 	var r := HBoxContainer.new()
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.add_theme_constant_override("separation", 24)
 	body.add_child(r)
 	for i in 3:
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(210, 280)
-		r.add_child(b)
+		b.custom_minimum_size = Vector2(200, 270)
+		b.add_theme_font_size_override("font_size", 20)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		b.expand_icon = true
 		var k: String = str(karten[i])
-		var mein := i == gezogen
-		var sb: StyleBoxFlat = g.kachel_sb("card_max" if mein else ("card_off" if gezogen >= 0 else "card"))
-		if mein:
-			sb.border_color = Color(1.0, 0.75, 0.15)
-			sb.set_border_width_all(7)
-		for st in ["normal", "hover", "pressed", "disabled"]:
-			b.add_theme_stylebox_override(st, sb)
-		var v := VBoxContainer.new()
-		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
-		v.alignment = BoxContainer.ALIGNMENT_CENTER
-		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		b.add_child(v)
-		if KARTEN.has(k):
-			var c: Dictionary = KARTEN[k]
-			var med: Control = g.medaillon(c.icon, main.guistil.GOLD, 110)
-			med.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			v.add_child(med)
-			for z in [[c.name, 20, true], [c.text, 17, false]]:
-				var l: Label = g._label(v, z[0], z[1], main.guistil.INK, z[2])
-				l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			b.disabled = not mein
-		else:
-			var med: Control = g.medaillon("f_karten", main.guistil.GOLD, 130)
-			med.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-			v.add_child(med)
-			g._label(v, "?" if k == "?" else "...", 46, main.guistil.INK, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			b.disabled = k != "?"
+		if k == "?":
+			b.text = "\n\n\n\n?"
+			b.add_theme_font_size_override("font_size", 46)
 			var ii := i
 			b.pressed.connect(func():
 				karten[ii] = "…"
 				req_karte.rpc_id(1, ii))
+		elif KARTEN.has(k):
+			var c: Dictionary = KARTEN[k]
+			b.icon = main.icon_tex(c.icon)
+			b.text = "%s\n%s" % [c.name, c.text]
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.disabled = i != gezogen
+			if i == gezogen:
+				b.modulate = Color(1.15, 1.05, 0.8)
+		else:
+			b.text = "…"
+			b.disabled = true
+		r.add_child(b)
 		if gezogen >= 0 and k != "?":  # umdrehen
-			b.pivot_offset = Vector2(105, 140)
+			b.pivot_offset = Vector2(100, 135)
 			b.scale = Vector2(0.0, 1.0)
 			var tw := b.create_tween()
-			tw.tween_interval(0.15 * i + (0.0 if mein else 0.4))
-			tw.tween_property(b, "scale", Vector2(1.08 if mein else 1.0, 1.0), 0.18).set_trans(Tween.TRANS_BACK)
+			tw.tween_interval(0.15 * i + (0.0 if i == gezogen else 0.4))
+			tw.tween_property(b, "scale", Vector2(1.08 if i == gezogen else 1.0, 1.0), 0.18).set_trans(Tween.TRANS_BACK)

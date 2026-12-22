@@ -93,7 +93,8 @@ func _collision() -> void:
 	hall.add_child(sb)
 	var boxes := [[Vector3(16, 5, 0.4), Vector3(0, 2.5, 6)], [Vector3(0.4, 5, 12), Vector3(-8, 2.5, 0)], [Vector3(0.4, 5, 12), Vector3(8, 2.5, 0)],
 		[Vector3(4.8, 1.2, 0.3), Vector3(-5.6, 0.6, -6)], [Vector3(4.8, 1.2, 0.3), Vector3(5.6, 0.6, -6)],
-		[Vector3(0.5, 5.3, 0.5), Vector3(-3.2, 2.65, -6)], [Vector3(0.5, 5.3, 0.5), Vector3(3.2, 2.65, -6)],
+		[Vector3(0.7, 5.3, 0.6), Vector3(-3.1, 2.65, -6.05)], [Vector3(0.7, 5.3, 0.6), Vector3(3.1, 2.65, -6.05)],
+		[Vector3(1.7, 7.4, 1.7), Vector3(-7.75, 3.7, -5.9)], [Vector3(1.7, 7.4, 1.7), Vector3(7.75, 3.7, -5.9)],  # Ecktürme
 		[Vector3(17.4, 0.4, 13.8), Vector3(0, 5.2, -0.4)], [Vector3(2.6, 1.1, 1.5), HUT_POS + Vector3(0, 0.55, 0)],
 		[Vector3(2.6, 1.1, 1.5), HL_POS + Vector3(0, 0.55, 0)]]
 	for x in SLOT_X:
@@ -357,13 +358,22 @@ func use(t: Array) -> void:
 # ---------------------------------------------------------------- Fenster
 
 func fill() -> void:
-	var g: Node = main.guistil
 	ui_reels = []
 	main.overlay_title.text = "GLÜCKS-HALLE"
 	var body: VBoxContainer = main.overlay_body
-	g.reiter(body, ["Holz-Bandit", "Affen-Hütchen", "Hoch oder Tief"], tab, func(i: int):
-		tab = i
-		main._fill_overlay())
+	var tr: HBoxContainer = main._row(body)
+	for i in 3:
+		var n: String = ["Holz-Bandit", "Affen-Hütchen", "Hoch oder Tief"][i]
+		main._btn(tr, "» %s «" % n if tab == i else n, true, func():
+			tab = i
+			main._fill_overlay())
+	main._lbl(body, 17, Color(1, 0.9, 0.6)).text = "Team-Geld: %s     Jackpot: %s + 100x Einsatz" % [main.fmt(main.money), main.fmt(jackpot())]
+	var br: HBoxContainer = main._row(body)
+	main._lbl(br, 18).text = "Einsatz:"
+	for i in 3:
+		main._btn(br, ("» %s %s «" if bet_lvl == i else "%s %s") % [BET_NAME[i], main.fmt(bet(i))], true, func():
+			bet_lvl = i
+			main._fill_overlay())
 	match tab:
 		0:
 			_fill_slot(body)
@@ -371,25 +381,15 @@ func fill() -> void:
 			_fill_hut(body)
 		2:
 			_fill_hl(body)
-	g.leiste(body, "Einsatz wählen")
-	g.reiter(body, range(3).map(func(i): return "%s  %s" % [BET_NAME[i], main.fmt(bet(i))]), bet_lvl, func(i: int):
-		bet_lvl = i
-		main._fill_overlay())
-	if tab == 0:
-		g.leiste(body, "Das kannst du gewinnen")
-		var ra: GridContainer = g.raster(body, 3)
-		for i in 5:
-			g.kachel(ra, SYM_ICON[i], main.guistil.GOLD, "x%d" % int(PAY3[i]), "3 x %s" % SYM_NAME[i], []).custom_minimum_size.x = 225
-		g.kachel(ra, "item_juwel", main.guistil.GOLD, "JACKPOT", main.fmt(jackpot() + 100.0 * bet(bet_lvl)), [], "card_max").custom_minimum_size.x = 225
-	g.hinweis(body, "Meistens gewinnt die Halle.")
+	main._lbl(body, 15, Color(0.85, 0.8, 0.7)).text = "Glücksspiel: im Schnitt gewinnt die Halle. Spiel nur mit Geld, das übrig ist!"
 
 
 func _fill_slot(body: VBoxContainer) -> void:
-	var g: Node = main.guistil
-	var c: VBoxContainer = g.blatt(body)
+	main._lbl(body, 18).text = "Automat %d. Drei gleiche gewinnen, zwei gleiche geben etwas zurück. Drei Juwelen = JACKPOT!" % (slot_k + 1)
+	var c: PanelContainer = main._card(body)
 	var rr := HBoxContainer.new()
 	rr.alignment = BoxContainer.ALIGNMENT_CENTER
-	rr.add_theme_constant_override("separation", 40)
+	rr.add_theme_constant_override("separation", 24)
 	c.add_child(rr)
 	for r in 3:
 		var tx := TextureRect.new()
@@ -397,58 +397,53 @@ func _fill_slot(body: VBoxContainer) -> void:
 		tx.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		tx.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		tx.custom_minimum_size = Vector2(96, 96)
-		tx.set_meta("med", true)
 		rr.add_child(tx)
 		ui_reels.append(tx)
-	g._label(c, slot_msg if slot_msg != "" else "Drei gleiche Bilder gewinnen!", 22, main.guistil.INK, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var b: Button = g.knopf(c, "Hebel ziehen", not spins.has(slot_k), func():
+	if slot_msg != "":
+		main._lbl(body, 24, Color(1, 0.85, 0.3)).text = slot_msg
+	var row: HBoxContainer = main._row(body)
+	var free := not spins.has(slot_k)
+	main._btn(row, "HEBEL ZIEHEN (%s)" % main.fmt(bet(bet_lvl)), free and main.money >= bet(bet_lvl), func():
 		slot_msg = ""
-		req_slot.rpc_id(1, slot_k, bet_lvl), bet(bet_lvl))
-	b.custom_minimum_size = Vector2(300, 60)
-	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		req_slot.rpc_id(1, slot_k, bet_lvl))
+	var t := "Gewinne:  "
+	for i in 5:
+		t += "3x %s = x%d   " % [SYM_NAME[i], int(PAY3[i])]
+	main._lbl(body, 15, Color(0.8, 0.95, 1.0)).text = t
 
 
 func _fill_hut(body: VBoxContainer) -> void:
-	var g: Node = main.guistil
-	var c: VBoxContainer = g.blatt(body)
-	g._label(c, hut_msg if hut_msg != "" else "Wo ist die goldene Nuss?", 22, main.guistil.INK, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	g.absatz(c, "[center]Der Affe mischt drei Schalen. Richtig geraten: [b]%s-mal[/b] dein Einsatz.[/center]" % ("%.1f" % HUT_PAY).replace(".", ","))
-	var row: HBoxContainer = main._row(c)
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	main._lbl(body, 18).text = "Der Affe versteckt eine goldene Nuss unter einer von drei Kokosschalen und mischt. Richtig geraten = %.1fx Einsatz." % HUT_PAY
+	if hut_msg != "":
+		main._lbl(body, 22, Color(1, 0.85, 0.3)).text = hut_msg
+	var row: HBoxContainer = main._row(body)
 	if hut_phase == "waehlen":
 		for i in 3:
-			g.knopf(row, ["Links", "Mitte", "Rechts"][i], true, func():
+			main._btn(row, ["Linke Schale", "Mittlere Schale", "Rechte Schale"][i], true, func():
 				hut_phase = "zeigen"
-				req_hut_pick.rpc_id(1, i)).custom_minimum_size = Vector2(180, 60)
+				req_hut_pick.rpc_id(1, i))
 	else:
-		g.knopf(row, "Mischen", hut_phase == "" and hut_t <= 0.0, func():
+		main._btn(row, "MISCHEN! (%s)" % main.fmt(bet(bet_lvl)), hut_phase == "" and hut_t <= 0.0 and main.money >= bet(bet_lvl), func():
 			hut_msg = ""
-			req_hut_start.rpc_id(1, bet_lvl), bet(bet_lvl)).custom_minimum_size = Vector2(300, 60)
+			req_hut_start.rpc_id(1, bet_lvl))
 
 
 func _fill_hl(body: VBoxContainer) -> void:
-	var g: Node = main.guistil
-	var c: VBoxContainer = g.blatt(body)
-	var an: bool = hl_local.get("active", false)
-	if hl_msg != "" or not an:
-		g._label(c, hl_msg if hl_msg != "" else "Ist die nächste Karte höher oder tiefer?", 22, main.guistil.INK, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
-	if an:
+	main._lbl(body, 18).text = "Ist die nächste Karte höher oder tiefer? Jeder Treffer erhöht den Gewinn. Aufhören, bevor es schiefgeht!"
+	if hl_msg != "":
+		main._lbl(body, 22, Color(1, 0.85, 0.3)).text = hl_msg
+	if hl_local.get("active", false):
 		var cd := int(hl_local.card)
-		g._label(c, "Karte: %s" % KARTE[cd], 40, main.guistil.INK, true).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		g.absatz(c, "[center]Gewinn jetzt: [color=#2f7a1f][b]%s Geld[/b][/color][/center]" % main.fmt(float(hl_local.bet) * float(hl_local.mult)), 20)
-		c.add_child(row)
-		g.knopf(row, "Höher", cd < 14, func(): req_hl_guess.rpc_id(1, true)).custom_minimum_size = Vector2(170, 60)
-		g.knopf(row, "Tiefer", cd > 2, func(): req_hl_guess.rpc_id(1, false)).custom_minimum_size = Vector2(170, 60)
-		g.knopf(row, "Geld nehmen", int(hl_local.streak) > 0, func(): req_hl_cash.rpc_id(1)).custom_minimum_size = Vector2(170, 60)
+		main._lbl(body, 36, Color(1, 1, 1)).text = "Karte: %s     Gewinn jetzt: %s (x%.2f)" % [KARTE[cd], main.fmt(float(hl_local.bet) * float(hl_local.mult)), float(hl_local.mult)]
+		var row: HBoxContainer = main._row(body)
+		main._btn(row, "HÖHER", cd < 14, func(): req_hl_guess.rpc_id(1, true))
+		main._btn(row, "TIEFER", cd > 2, func(): req_hl_guess.rpc_id(1, false))
+		main._btn(row, "Kasse machen", int(hl_local.streak) > 0, func(): req_hl_cash.rpc_id(1))
 	else:
-		g.absatz(c, "[center]Jeder Treffer macht den Gewinn größer. Falsch geraten: alles weg![/center]")
-		c.add_child(row)
-		g.knopf(row, "Karte ziehen", true, func():
+		var row: HBoxContainer = main._row(body)
+		main._btn(row, "KARTE ZIEHEN (%s)" % main.fmt(bet(bet_lvl)), main.money >= bet(bet_lvl), func():
 			hl_msg = ""
-			req_hl_start.rpc_id(1, bet_lvl), bet(bet_lvl)).custom_minimum_size = Vector2(300, 60)
+			req_hl_start.rpc_id(1, bet_lvl))
 
 
 # ---------------------------------------------------------------- Host

@@ -490,14 +490,18 @@ func use(t: Array) -> void:
 
 
 func fill() -> void:
-	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "STAMM-REKORDE"
-	g.kachel(body, "f_messen", main.guistil.GOLD, "So geht's", "1. Such einen Stamm mit roten Bändern.\n2. Drück [E] an einem Ende.\n3. Lauf hinüber und drück [E] am anderen Ende.\nHeute gibt es noch [b]%d-mal[/b] Geld." % maxi(0, PREIS_MAX - fk.heute_n(main._my_id(), "messen")), [], "card_max")
-	var ra: GridContainer = g.raster(body)
+	main._lbl(body, 18, Color(1, 0.9, 0.6)).text = "Nach dem Fällen bleibt manchmal ein Stamm mit roten Bändern liegen.\n[E] an einem Ende, hinüberlaufen, [E] am anderen Ende. Geld gibt es noch %d-mal heute." % maxi(0, PREIS_MAX - fk.heute_n(main._my_id(), "messen"))
 	for z in range(1, mini(main.unlocked_zone, main.MAX_ZONE) + 1):
 		var e: Array = daten().get(str(z), [])
-		g.kachel(ra, "", main.guistil.GOLD, main.ZONES[z].wood, "Noch nicht gemessen" if e.is_empty() else "Lang: [b]%s[/b] (%s)\nUmfang: [b]%s[/b] (%s)" % [meter(int(e[0])), g.roh(str(e[1])), meter(int(e[2])), g.roh(str(e[3]))], [], "card_off" if e.is_empty() else "card")
+		var r: HBoxContainer = main._row(main._card(body))
+		var n: Label = main._lbl(r, 18, main.INK)
+		n.text = main.ZONES[z].wood
+		n.custom_minimum_size = Vector2(170, 0)
+		var t: Label = main._lbl(r, 17, main.INK)
+		t.text = "noch nicht gemessen" if e.is_empty() else "%s lang (%s)\n%s Umfang (%s)" % [meter(int(e[0])), e[1], meter(int(e[2])), e[3]]
+		t.custom_minimum_size = Vector2(300, 0)
 
 
 # ---------------------------------------------------------------- Prüfen

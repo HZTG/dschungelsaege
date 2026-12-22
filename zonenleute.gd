@@ -458,23 +458,29 @@ func _aufgabe(z: int, i: int) -> String:
 
 
 func fenster(o: Control) -> void:
-	var g: Node = main.guistil
 	var z := fenster_z
 	if z < 1 or z >= LEUTE.size():
 		return
 	main.overlay_title.text = str(LEUTE[z].n).to_upper()
-	var c: VBoxContainer = g.blatt(o, "card_max")
-	g.absatz(c, "\"%s\"" % (LEUTE[z].dank if fertig(z) else schritt(z)[2]), 20)
+	var c := VBoxContainer.new()
+	c.add_theme_constant_override("separation", 8)
+	main._card(o).add_child(c)
+	var l: Label = main._lbl(c, 22, main.INK)
+	l.text = "\"%s\"" % (LEUTE[z].dank if fertig(z) else schritt(z)[2])
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 520
 	if not fertig(z):
 		_tun(c, z)
-	g.leiste(o, "Aufgaben in Zone %d" % z)
-	c = g.blatt(o)
+	c = VBoxContainer.new()
+	main._card(o).add_child(c)
+	main._lbl(c, 22, main.INK).text = "Die Geschichte von Zone %d" % z
 	for i in LEUTE[z].s.size():
 		var nr := int(daten(z)[0])
-		var zl: Label = g._label(c, ("✓ " if i < nr else "%d. " % (i + 1)) + (_aufgabe(z, i) if i <= nr else "???"), 19, main.guistil.INK if i == nr else (main.guistil.GRUEN if i < nr else Color(0.5, 0.42, 0.32)), i == nr)
+		var zl: Label = main._lbl(c, 19, main.INK if i == nr else (Color(0.2, 0.45, 0.16) if i < nr else Color(0.5, 0.42, 0.32)))
+		zl.text = ("Geschafft: " if i < nr else "%d. " % (i + 1)) + (_aufgabe(z, i) if i <= nr else "...")
 		zl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		zl.custom_minimum_size.x = 520
-	g.kachel(o, "item_glaterne" if fertig(z) else "item_harz", main.guistil.GOLD, "Geschafft!" if fertig(z) else "Belohnung am Ende", "Die Laterne hier brennt jetzt für immer." if fertig(z) else "Geld und 2 Baumharz", [])
+	main._lbl(c, 17, Color(0.4, 0.3, 0.18)).text = "Die Laterne hier brennt jetzt für immer." if fertig(z) else "Zum Schluss gibt es ein kleines Dankeschön: Geld und 2 Baumharz"
 
 
 ## Was kann man jetzt drücken?

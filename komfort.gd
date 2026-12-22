@@ -234,8 +234,13 @@ func gespeichert() -> void:
 	tw.tween_property(save_lbl, "modulate:a", 0.0, 0.6)
 
 
-func settings_tab(k: Node) -> void:
-	main._settings_option(k, "Farben für Farbenblinde", FARB, int(cfg("farb", 0)), func(i: int): main._set_cfg("farb", i))
+func settings_tab(tabs: TabContainer) -> void:
+	var k := VBoxContainer.new()
+	k.name = "Komfort"
+	k.add_theme_constant_override("separation", 10)
+	tabs.add_child(k)
+	main._settings_option(k, "Farbfilter (Farbblind)", FARB, int(cfg("farb", 0)), func(i: int): main._set_cfg("farb", i))
 	main._settings_check(k, "Meldungen vorlesen", "tts")
-	main._settings_check(k, "Tasten-Hilfe zeigen (F1)", "hilfe")
-	main.guistil.absatz(k, "Schrift zu klein? Unter [b]Anzeige[/b] kannst du alles größer machen.")
+	main._settings_check(k, "Tastenhilfe (F1)", "hilfe")
+	main._settings_slider(k, "Kamera-Abstand (Mausrad)", "zoom", ZOOM_MIN, ZOOM_MAX, 0.5, " m")
+	main._lbl(k, 14, Color(0.8, 0.85, 0.75)).text = "Schrift zu klein? Unter Steuerung \"Menü-Grösse\" hochstellen. Das Spiel speichert alle 30 Sekunden."

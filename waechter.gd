@@ -220,7 +220,7 @@ func on_fell(s: Dictionary, who: String) -> void:
 		schild_fx.rpc(false)
 	if main.bauwerk and main.bauwerk.wett:
 		main.bauwerk.wett.team_add("waechter", 1.0)
-	var txt := "Der WÄCHTER von Zone %d ist gefallen! Letzter Schlag: %s. +%s Geld!" % [nz, who, main.fmt(g)]
+	var txt := "Der WAECHTER von Zone %d ist gefallen! Letzter Schlag: %s. +%s Geld!" % [nz, who, main.fmt(g)]
 	if anzahl() == EXP_NOETIG:
 		txt += "  Das EXPEDITIONS-TOR im Camp leuchtet!"
 	if main.lvl_fehlt(nz) > 0:

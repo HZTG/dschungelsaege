@@ -518,7 +518,7 @@ func laternen_neu() -> void:
 
 
 func _lat_ok(p: Vector3, cw) -> bool:
-	if main.LP.auf_strasse(p, 0.4) or main.lplan.flaeche(p, "", 0.7) != "" or main.lplan.schild_nah(p, 2.2) or main.LP.flaeche_frei(p) >= 0:  # Update 132
+	if main.LP.auf_strasse(p, 0.4) or main.lplan.flaeche(p, "", 0.7) != "" or main.lplan.schild_nah(p, 2.2) or main.lplan.deko_nah(p, 0.6) or main.LP.flaeche_frei(p) >= 0:  # Update 132
 		return false
 	if p.distance_to(main._flat(main.FIRE_POS)) < cw.PLATZ_R + 3.5 or drin(p, -1.0):
 		return false
@@ -660,6 +660,8 @@ func _process(delta: float) -> void:
 		if cw and cw.key != wege_key:
 			wege_key = cw.key
 			laternen_neu()
+			if main.campschmuck:
+				main.campschmuck.licht_neu()
 		_nacht()
 	if headless:
 		return

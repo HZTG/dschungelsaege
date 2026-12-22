@@ -12,11 +12,11 @@ const STEPS := {
 }
 const TITLE := {"zigarette": "ZIGARETTE DREHEN", "joint": "JOINT BAUEN", "zigarre": "ZIGARRE ROLLEN"}
 const HELP := {
-	"grind": ["Zerbröseln", "Maus gedrückt halten und in der Drehschale im Kreis drehen."],
+	"grind": ["Zerbroeseln", "Maus gedrückt halten und in der Drehschale im Kreis drehen."],
 	"paper": ["Papes nehmen", "Klick auf das Papes-Heftchen."],
 	"filter": ["Filter einlegen", "Den Filter mit der Maus ans linke Ende vom Paper ziehen."],
 	"tip": ["Filter drehen", "Maus gedrückt halten und um die Pappe kreisen, bis sie aufgerollt ist."],
-	"fill": ["Füllen", "Maus gedrückt halten und gleichmäßig über das Paper streichen."],
+	"fill": ["Fuellen", "Maus gedrückt halten und gleichmässig über das Paper streichen."],
 	"roll": ["Drehen", "Maus gedrückt halten und im Takt hoch und runter wackeln."],
 	"lick": ["Anlecken", "Klick, wenn der Zeiger im grünen Bereich ist."],
 	"stack": ["Blätter stapeln", "Klick 3x auf den Blätterstapel links."],
@@ -356,7 +356,7 @@ func _draw_ui(c: Vector2) -> void:  # nur Texte und Anzeigen ueber der 3D-Ansich
 	if step() in ["grind", "tip", "wrap", "fill", "roll"]:
 		_bar(c + Vector2(-150, 255), 300.0, prog)
 	if step() == "stack":
-		_text(bowl() + Vector2(0, 140), "Tabakblätter", 20, Color(1, 0.9, 0.7))
+		_text(bowl() + Vector2(0, 140), "Tabakblaetter", 20, Color(1, 0.9, 0.7))
 	if finished:
 		_draw_result(c + Vector2(0, -40))
 	if flash > 0.0:
@@ -397,7 +397,7 @@ func _draw_bowl() -> void:
 	if recipe == "zigarre":  # Blaetterstapel statt Schale
 		for k in 3 - leaves:
 			_leaf(b + Vector2(k * 6, -k * 8), 1.4, Color(0.5, 0.32, 0.15).lightened(k * 0.06), 0.3 * k)
-		_text(b + Vector2(0, 140), "Tabakblätter", 20, Color(1, 0.9, 0.7))
+		_text(b + Vector2(0, 140), "Tabakblaetter", 20, Color(1, 0.9, 0.7))
 		return
 	draw_circle(b + Vector2(6, 10), 112.0, Color(0, 0, 0, 0.35))
 	draw_circle(b, 108.0, Color(0.6, 0.6, 0.65))  # Drehschale aus Metall

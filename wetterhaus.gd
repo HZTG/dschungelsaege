@@ -234,19 +234,18 @@ func use(_t: Array) -> void:
 
 
 func fuellen() -> void:
-	kopf("WETTERSTATION", "wetter_sonne", "So wird das Wetter, und das bringt es dir.")
+	kopf("WETTERSTATION", "wetter_sonne")
 	var g: Node = main.guistil
 	var kl := _klima()
 	var ra: GridContainer = g.raster(main.overlay_body)
 	var r := regen_in(0.0)
-	g.kachel(ra, "wetter_regen" if r else "wetter_sonne", Color(0.5, 0.75, 1.0) if r else Color(1.0, 0.8, 0.35), "Jetzt: %s" % ("Regen" if r else "trocken"), kurz(), [], "card_max")
-	var rest := "Noch 1 Spieltag." if int(kl.rest_tage()) == 1 else "Noch %d Spieltage." % kl.rest_tage()
-	g.kachel(ra, "pc_beet", Color(0.6, 0.85, 0.5), "Regenzeit" if kl.regenzeit() else "Trockenzeit", ("Bäume wachsen schneller nach.\nNasses Holz bringt 15 % weniger: ab in den Holzhof!" if kl.regenzeit() else "2 Stämme mehr im Rucksack.\n10 % mehr Geld für Holz.") + "\n" + rest, [])
+	var w := wechsel_in()
+	g.kachel(ra, "st_teich" if r else "t_gold", Color(0.5, 0.75, 1.0) if r else Color(1.0, 0.8, 0.35), "Jetzt: %s" % ("Regen" if r else "trocken"), kurz(), [])
+	g.kachel(ra, "pc_beet", Color(0.6, 0.85, 0.5), "Regenzeit" if kl.regenzeit() else "Trockenzeit", ("Bäume wachsen schneller nach. Nasses Holz bringt unterwegs 15 % weniger: ab in den Holzhof!" if kl.regenzeit() else "Holz ist leicht: 2 Stämme mehr im Rucksack und 10 % mehr Geld.") + ("\nNoch 1 Spieltag." if int(kl.rest_tage()) == 1 else "\nNoch %d Spieltage." % kl.rest_tage()), [])
 	var bis := ereignis_in()
 	var k := str(main.prog.get("wetterstation", {}).get("k", ""))
 	g.kachel(ra, "rune_blitz", Color(1.0, 0.6, 0.4), "Nächstes: %s" % ereignis_name(), ("In etwa %s.\n" % min_text(maxi(1, int(ceil(bis / 60.0)))) if bis > 0.0 else "Gleich!\n") + str(TIPP.get(k, "")), [])
-	g.kachel(ra, "wetter_wind", Color(0.8, 0.8, 0.9), "Windböen", "Bäume fallen schneller.\nDas Windrad gibt +25 %.", [])
-	g.hinweis(main.overlay_body, "Die Glocke läutet, kurz bevor etwas passiert.")
+	g.kachel(ra, "tier_pfau", Color(0.8, 0.8, 0.9), "Wind", "Böen kommen alle 1 bis 2 Minuten: Bäume fallen dann schneller und das Windrad gibt +25 %.\nDie Glocke läutet kurz vor jedem Ereignis.", [])
 
 
 func selbsttest() -> Array:

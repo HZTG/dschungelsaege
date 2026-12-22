@@ -406,44 +406,46 @@ func req_verbessern(id: int, score: float) -> void:
 # ---------------------------------------------------------------- Fenster "beute" (Meine Äxte)
 
 func fill() -> void:
+	main.overlay_title.text = "MEINE ÄXTE"
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main.local_player.player_name if main.local_player else ""
 	var liste: Array = aexte_von(me)
-	main.overlay_title.text = "MEINE ÄXTE  %d / %d" % [liste.size(), MAX_AEXTE]
 	if takt_id >= 0 and not finde(me, takt_id).is_empty():
 		_fill_takt(body, finde(me, takt_id))
 		return
 	takt_id = -1
 	var eq := axt(me)
+	main._lbl(body, 17, Color(1, 0.9, 0.6)).text = "%d von %d Plätzen  ·  Axt-Splitter: %d  ·  In der Hand: %s" % [liste.size(), MAX_AEXTE, int(main.my_inv.get("splitter", 0)), name_von(eq) if not eq.is_empty() else "-"]
 	var sortiert := liste.duplicate()
 	sortiert.sort_custom(func(x, y): return wert(x) > wert(y))
 	if tab_wahl < 0 or finde(me, tab_wahl).is_empty():
 		tab_wahl = int(eq.get("id", -1))
-	if liste.is_empty():
-		main.guistil.kachel(body, "tool0", main.guistil.GOLD, "Noch keine Axt gefunden", "Beim Bäumefällen fällt manchmal eine heraus.", [], "card_off")
-		return
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 14)
 	body.add_child(hb)
-	var grid: GridContainer = main.guistil.raster(hb, 3)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	hb.add_child(grid)
 	for a in sortiert:
-		var an := int(a.id) == tab_wahl
-		var inhand := int(a.id) == int(eq.get("id", -1))
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(124, 112)
-		b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		b.custom_minimum_size = Vector2(118, 96)
 		b.icon = main.icon_tex("sa_%d" % int(a.m))
 		b.expand_icon = true
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		b.text = "In der Hand" if inhand else SELTEN[int(a.s)].n
-		b.add_theme_font_size_override("font_size", 16)
-		var sb: StyleBoxFlat = main.guistil.kachel_sb("card_max" if an else "card")
-		sb.border_color = SELTEN[int(a.s)].c.darkened(0.25)
-		sb.set_border_width_all(6 if an else 4)
-		sb.set_content_margin_all(8)
-		for st in ["normal", "hover", "pressed"]:
-			b.add_theme_stylebox_override(st, sb)
+		b.text = ("✋ " if int(a.id) == int(eq.get("id", -1)) else "") + SELTEN[int(a.s)].n
+		b.add_theme_color_override("font_color", SELTEN[int(a.s)].c)
+		b.add_theme_font_size_override("font_size", 14)
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.12, 0.08, 0.05, 0.9) if int(a.id) != tab_wahl else Color(0.3, 0.2, 0.1, 0.95)
+		sb.border_color = SELTEN[int(a.s)].c
+		sb.set_border_width_all(3 if int(a.id) == tab_wahl else 2)
+		sb.set_corner_radius_all(6)
+		b.add_theme_stylebox_override("normal", sb)
+		b.add_theme_stylebox_override("hover", sb)
+		b.add_theme_stylebox_override("pressed", sb)
 		var aid := int(a.id)
 		b.pressed.connect(func():
 			tab_wahl = aid
@@ -455,49 +457,53 @@ func fill() -> void:
 
 
 func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
-	var g: Node = main.guistil
-	var v: VBoxContainer = g.blatt(parent)
-	v.custom_minimum_size.x = 400
-	g._label(v, name_von(a), 23, SELTEN[int(a.s)].c.darkened(0.45), true)
+	var c: PanelContainer = main._card(parent)
+	c.custom_minimum_size = Vector2(340, 0)
+	var v := VBoxContainer.new()
+	c.add_child(v)
+	var ink := Color(0.3, 0.18, 0.08)
+	var t: Label = main._lbl(v, 21, SELTEN[int(a.s)].c.darkened(0.35))
+	t.add_theme_constant_override("outline_size", 0)
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.text = name_von(a)
+	var info: Label = main._lbl(v, 16, ink)
+	info.add_theme_constant_override("outline_size", 0)
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var ar := art(a)
+	var zeilen := ["%s %s aus Zone %d  ·  Schmiede +%d / %d" % [SELTEN[int(a.s)].n, ar.n, int(a.z), int(a.st), MAX_ST],
+		"Schaden pro Schlag: %s  (%s)" % [main.fmt(axt_dmg(a)), ar.info]]
+	if not eq.is_empty() and int(eq.id) != int(a.id):
+		var dif := axt_dmg(a) / maxf(1.0, axt_dmg(eq)) - 1.0
+		zeilen.append("%+d %% Schaden gegenüber deiner Axt" % int(round(dif * 100.0)))
+	for k in a.get("t", {}):
+		zeilen.append("• " + trait_text(k, float(a.t[k])))
+	var bz := int(main.unlocked_zone)
+	zeilen.append("Ein Baum aus Zone %d braucht etwa %d Schläge." % [bz, int(ceil(main.zone_hp(bz) / maxf(1.0, axt_dmg(a) * main.tool_faktor(main.tool_level) * main.perm_dmg_mult())))])
+	info.text = "\n".join(zeilen)
 	var aid := int(a.id)
 	var ist_eq := not eq.is_empty() and int(eq.id) == aid
-	var z := "%s aus Zone %d, Stufe %d / %d\nSchaden: [b]%s[/b]" % [ar.n, int(a.z), int(a.st), MAX_ST, main.fmt(axt_dmg(a))]
-	if not eq.is_empty() and not ist_eq:
-		var dif := int(round((axt_dmg(a) / maxf(1.0, axt_dmg(eq)) - 1.0) * 100.0))
-		z += "  [color=%s][b](%+d %%)[/b][/color]" % ["#2f7a1f" if dif >= 0 else "#9a3b1e", dif]
-	for k in a.get("t", {}):
-		z += "\n• " + trait_text(k, float(a.t[k]))
-	var bz := int(main.unlocked_zone)
-	z += "\nBaum in Zone %d: etwa %d Schläge" % [bz, int(ceil(main.zone_hp(bz) / maxf(1.0, axt_dmg(a) * main.tool_faktor(main.tool_level) * main.perm_dmg_mult())))]
-	g.absatz(v, z)
-	g.knopf(v, "In der Hand" if ist_eq else "In die Hand", not ist_eq, func(): req_ausruesten.rpc_id(1, aid))
-	var da := int(main.my_inv.get("splitter", 0))
-	g.absatz(v, "Du hast [b]%d Axt-Splitter[/b]." % da)
-	if int(a.st) < MAX_ST:
-		var vp := verbessern_preis(a)
-		g.knopf(v, "Stärker machen: %d Splitter" % int(vp[1]) if int(vp[1]) > 0 else "Stärker machen", da >= int(vp[1]), func():
+	main._btn(v, "In der Hand" if ist_eq else "In die Hand nehmen", not ist_eq, func(): req_ausruesten.rpc_id(1, aid))
+	var vp := verbessern_preis(a)
+	main._btn(v, "Verbessern im Takt (+1): %s, %d Splitter" % [main.fmt(float(vp[0])), int(vp[1])] if int(a.st) < MAX_ST else "Voll verbessert",
+		int(a.st) < MAX_ST and main.money >= float(vp[0]) and int(main.my_inv.get("splitter", 0)) >= int(vp[1]), func():
 			takt_id = aid
 			takt_hits = []
 			takt_t = 0.0
-			main._fill_overlay(), float(vp[0]))
+			main._fill_overlay())
 	var up := umschmieden_preis(a)
-	g.knopf(v, "Neu auswürfeln: %d Splitter" % int(up[1]), da >= int(up[1]), func(): req_umschmieden.rpc_id(1, aid), float(up[0]))
-	g.knopf(v, "Zerlegen: +%d Splitter" % (int(SELTEN[int(a.s)].spl) + int(a.st)), not ist_eq, func(): req_zerlegen.rpc_id(1, aid)).theme_type_variation = "GhostButton"
-	for b in v.get_children():
-		if b is Button:
-			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main._btn(v, "Umschmieden (neue Eigenschaften): %s, %d Splitter" % [main.fmt(float(up[0])), int(up[1])],
+		main.money >= float(up[0]) and int(main.my_inv.get("splitter", 0)) >= int(up[1]), func(): req_umschmieden.rpc_id(1, aid))
+	main._btn(v, "Zerlegen: +%d Axt-Splitter" % (int(SELTEN[int(a.s)].spl) + int(a.st)), not ist_eq, func(): req_zerlegen.rpc_id(1, aid))
 
 
 const TAKT_HITS := 5
 
 
 func _fill_takt(body: VBoxContainer, a: Dictionary) -> void:
-	main.guistil.kachel(body, "sa_%d" % int(a.m), main.guistil.GOLD, "Schlag %d von %d" % [takt_hits.size() + 1, TAKT_HITS], "Klick auf SCHLAG (oder Leertaste), wenn der Strich im [color=#2f7a1f][b]grünen Feld[/b][/color] ist.\nSehr gut im Takt: nur halb so viele Splitter.", [])
-	var v: VBoxContainer = main.guistil.blatt(body)
+	main._lbl(body, 20, Color(1, 0.85, 0.5)).text = "%s verbessern: Schlag %d von %d" % [name_von(a), takt_hits.size() + 1, TAKT_HITS]
+	main._lbl(body, 16).text = "Klick auf SCHLAG (oder Leertaste), wenn der Hammer im grünen Feld ist. Sehr gut im Takt = halbe Splitter."
 	takt_bar = Control.new()
 	takt_bar.custom_minimum_size = Vector2(620, 46)
-	takt_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var bg := ColorRect.new()
 	bg.color = Color(0.2, 0.12, 0.06)
 	bg.size = Vector2(620, 46)
@@ -509,12 +515,14 @@ func _fill_takt(body: VBoxContainer, a: Dictionary) -> void:
 	takt_nadel.color = Color(1, 0.85, 0.3)
 	takt_nadel.size = Vector2(10, 46)
 	takt_bar.add_child(takt_nadel)
-	v.add_child(takt_bar)
-	main.guistil.treffer(v, takt_hits, TAKT_HITS)
-	main.guistil.knopf(v, "SCHLAG!", true, takt_schlag).custom_minimum_size = Vector2(300, 60)
-	main.guistil.knopf(v, "Abbrechen", true, func():
+	body.add_child(takt_bar)
+	var hr: HBoxContainer = main._row(body)
+	for h in takt_hits:
+		main._lbl(hr, 22, Color(0.5, 1, 0.5) if h >= 0.85 else (Color(1, 0.9, 0.4) if h >= 0.6 else Color(1, 0.5, 0.4))).text = "★" if h >= 0.85 else ("●" if h >= 0.6 else "○")
+	main._btn(body, "SCHLAG!", true, takt_schlag)
+	main._btn(body, "Abbrechen", true, func():
 		takt_id = -1
-		main._fill_overlay()).theme_type_variation = "GhostButton"
+		main._fill_overlay())
 	_takt_layout()
 
 

@@ -374,7 +374,7 @@ func _karte() -> void:
 	var st = main.stationen
 	if st == null:
 		return
-	var s := "[b]Holzlaster[/b]  ·  Ladung: [b]%d / %d[/b] Stämme\n" % [menge, KAP]
+	var s := "[b]Holzlaster[/b]  Ladung: [b]%d / %d[/b] Stämme\n" % [menge, KAP]
 	s += "Vorne einsteigen, hinten Holz aus dem Rucksack aufladen.\nIm Holzhof anhalten: der Laster lädt von selbst ab."
 	if fahrer != 0:
 		s += "\n[color=#6b4a1e]Am Steuer: [b]%s[/b][/color]" % main._pname(fahrer)

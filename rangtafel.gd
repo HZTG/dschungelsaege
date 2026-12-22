@@ -218,8 +218,8 @@ func _karte() -> void:
 	var s := "[b]Pokal-Regal[/b]  %d von %d Pokalen\nJeder Erfolg stellt einen Pokal hierher." % [done.size(), main.ERFOLGE.size()]
 	var n := 0
 	for e in main.ERFOLGE:
-		if not e[0] in done and n < 2:
-			s += "\n[color=#6b4a1e]Fehlt: [b]%s[/b]: %s[/color]" % [e[1], e[2]]
+		if not e[0] in done and n < 3:
+			s += "\n[color=#6b4a1e]Fehlt: [b]%s[/b] - %s[/color]" % [e[1], e[2]]
 			n += 1
 	st.fremd = [node.global_transform * (REGAL + Vector3(1.8, 1.4, 0)), main.icon_tex("st_truhe"), s]
 

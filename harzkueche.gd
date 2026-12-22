@@ -6,6 +6,7 @@ extends "res://ort7.gd"
 ## - Harz-Seife: 2 Stück ins Badehaus, Sauber-Bonus hält doppelt so lang (badehaus.gd)
 ## Daten: main.prog.harzkueche {topf: {k, fertig}, seife}
 
+const Rauch := preload("res://rauch.gd")
 const KESSEL := Vector3(0.55, 0.92, -0.05)
 const KOCH_SEK := 16.0
 const RUEHR_SEK := 1.5
@@ -61,6 +62,7 @@ func _ort() -> void:
 		i += 1
 	mensch("Helfer7", Vector3(0.55, 0.12, 1.05))
 	dampf = partikel(KESSEL + Vector3(0, 0.2, 0), Color(1.0, 0.95, 0.85, 0.28), 16, 2.2, Vector3(0, 0.6, 0), 0.3, 0.16)
+	Rauch.rauchen(dampf, Color(1.0, 0.95, 0.85, 0.45), 0.6)
 	feuer = OmniLight3D.new()
 	feuer.light_color = Color(1, 0.6, 0.25)
 	feuer.omni_range = 5.0
@@ -269,16 +271,16 @@ func use(_t: Array) -> void:
 
 
 func fuellen() -> void:
-	kopf("HARZ-KÜCHE", "item_harz", "Rosa kocht aus Harz nützliche Sachen.")
+	kopf("HARZ-KÜCHE", "item_harz")
 	var harz := int(main.my_inv.get("harz", 0)) + int(main.prog.get("regal", {}).get("harz", 0))
-	main.guistil.kachel(main.overlay_body, "item_harz", Color(1.0, 0.7, 0.3), "Ihr habt %d Harz" % harz if topf().is_empty() else "Der Topf ist gerade voll", "Harz tropft beim Fällen aus den Bäumen. Auch das Regal zählt mit.", [], "card_max")
+	absatz("Harz tropft beim Fällen aus den Bäumen. Rosa nimmt es aus deinem Rucksack oder aus dem Rohstoff-Regal.  Harz da: [b]%d[/b]" % harz)
 	var ra: GridContainer = main.guistil.raster(main.overlay_body)
 	for k in REZEPTE:
 		var r: Array = REZEPTE[k]
 		var ok := topf().is_empty()
 		for z in r[1]:
 			ok = ok and int(main.my_inv.get(z, 0)) + int(main.prog.get("regal", {}).get(z, 0)) >= int(r[1][z])
-		main.guistil.kachel(ra, r[4], Color(1.0, 0.7, 0.3), r[0], "%s\nBraucht: [b]%s[/b]" % [r[2], zutaten(k)], [["Kochen", ok, func():
+		main.guistil.kachel(ra, r[4], Color(1.0, 0.7, 0.3), r[0], "%s\n[b]%s[/b]" % [r[2], zutaten(k)], [["Kochen", ok, func():
 			req_kochen.rpc_id(1, k)
 			main.open_overlay("")]], "card" if ok else "card_off")
 
