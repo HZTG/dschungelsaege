@@ -220,9 +220,28 @@ func _neu_an(cam: Camera3D) -> void:
 
 # ---------------------------------------------------------------- Ablauf
 
+var axt_vorher := false   # Axt in der Hand war zu sehen, bevor eine Szene ihre eigene Kamera nahm
+var fremd := false
+
+
+## Szenen mit eigener Kamera (Schmiede, Ausbau, Film) haben eigene Hände: die normale Hand mit Axt gehört dann weg
+func _fremde_kamera() -> void:
+	var lp = main.local_player
+	if lp == null or not is_instance_valid(lp) or not lp.is_inside_tree():
+		return
+	var jetzt: bool = not lp.cam.current
+	if jetzt and not fremd:
+		axt_vorher = lp.view_pivot.visible
+	if jetzt:
+		lp.view_pivot.visible = false
+	elif fremd:
+		lp.view_pivot.visible = axt_vorher and lp.first_person
+	fremd = jetzt
+
 func _process(delta: float) -> void:
 	if headless or main == null or not main.in_game:
 		return
+	_fremde_kamera()
 	var cam := _ego()
 	if cam == null:
 		if rig and is_instance_valid(rig):

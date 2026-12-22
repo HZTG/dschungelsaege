@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 152  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 153  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -690,7 +690,7 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(func(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
-	multiplayer.server_disconnected.connect(func(): _show_menu(Engine.get_meta("kick_msg", "Dein Freund hat das Spiel beendet.")))
+	multiplayer.server_disconnected.connect(func(): _show_menu("Dein Freund hat das Spiel beendet." if Time.get_ticks_msec() - beigetreten > 20000 else "Du bist gleich wieder rausgeflogen. Wahrscheinlich habt ihr verschiedene Versionen. Startet beide das Spiel neu, dann passt es."))
 	get_tree().auto_accept_quit = false
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
@@ -4818,7 +4818,7 @@ func _toasts_tick() -> void:
 	if toast_box == null:
 		return
 	toast_box.visible = in_game
-	toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y  # offenes Fenster: über den Fensterrand
+	toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y + (tutor.platz_alt if tutor else 0.0)  # offenes Fenster: über den Fensterrand
 	var now := Time.get_ticks_msec()
 	var lebt := 0
 	for c in toast_box.get_children():
@@ -6369,7 +6369,11 @@ func _join_timeout(token: int) -> void:
 	_show_menu("Ich konnte deinen Freund nicht erreichen. Prüft das: Läuft seine Welt gerade? Stimmt der Code? Hat er bei der Frage der Windows-Firewall auf Zulassen geklickt?")
 
 
+var beigetreten := 0
+
+
 func _on_connected() -> void:
+	beigetreten = Time.get_ticks_msec()
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
 	_start_game()
 	_spawn_player(1)
@@ -6510,9 +6514,16 @@ func req_hello(v: int, pname: String) -> void:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if v != VERSION:
-		kicked.rpc_id(id, "Du hast Version %d, der Host Version %d. Startet beide das Spiel neu, dann updatet es sich." % [v, VERSION])
-		get_tree().create_timer(0.5).timeout.connect(func():
-			if multiplayer.multiplayer_peer:
+		var wer := pname.strip_edges().left(20)
+		if v < VERSION:
+			kicked.rpc_id(id, "Du hast noch Version %d, dein Freund hat schon Version %d. Mach das Spiel ganz zu und starte es neu, dann lädt es das Update." % [v, VERSION])
+			notify_local("%s kann nicht rein: noch Version %d, du hast Version %d. Das Spiel dort neu starten!" % [wer, v, VERSION])
+		else:
+			kicked.rpc_id(id, "Dein Freund hat noch Version %d, du hast schon Version %d. Das Spiel dort muss neu gestartet werden, dann passt es." % [VERSION, v])
+			notify_local("%s kann nicht rein: schon Version %d, du hast noch Version %d. Starte dein Spiel neu!" % [wer, v, VERSION])
+		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
+		get_tree().create_timer(15.0).timeout.connect(func():
+			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
 				multiplayer.multiplayer_peer.disconnect_peer(id))
 		return
 	_restore_inv(id, pname.left(20))
@@ -6520,7 +6531,7 @@ func req_hello(v: int, pname: String) -> void:
 
 @rpc("authority", "reliable")
 func kicked(msg: String) -> void:
-	Engine.set_meta("kick_msg", msg)
+	_show_menu.call_deferred(msg)
 
 
 func _send_team(to: int, msg: String) -> void:
@@ -10628,8 +10639,8 @@ func _selftest() -> void:
 			fails.append("u109 " + str(f109))
 		fails.append_array(ausbau.selbsttest())
 		var bl := Rect2(100, 100, 200, 100)
-		if hud2._neben_blase(Vector2(200, 150), Vector2(80, 20), bl) != Vector2(200, 218) or hud2._neben_blase(Vector2(500, 150), Vector2(80, 20), bl) != Vector2(500, 150):
-			fails.append("hinweis auf der sprechblase")
+		if hud2._neben_tafel(Vector2(200, 150), Vector2(80, 20), bl) != Vector2(200, 218) or hud2._neben_tafel(Vector2(500, 150), Vector2(80, 20), bl) != Vector2(500, 150):
+			fails.append("hinweis auf lumis tafel")
 		if namen_frei([[100.0, 40.0], [120.0, 40.0], [160.0, 40.0]]) != [0, 2] or not is_equal_approx(ui_faktor(Vector2(3840, 2160)), 2.0):
 			fails.append("anzeige")
 		var gl: String = guistil.selbsttest()

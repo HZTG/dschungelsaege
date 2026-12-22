@@ -418,12 +418,6 @@ func _quests() -> void:
 	var me: int = m._my_id()
 	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
 	var liste := []  # [icon, titel, unter, wert 0..1 oder -1, ziel, zielname, wichtig]
-	# Update 87 (Testlauf: Tutorial geht unter): Lumis aktueller Schritt steht ganz oben, der Kompass zeigt auf Lumi
-	if m.tutor and not m.tutor.fertig():
-		var ts: int = m.tutor.schritt()
-		var txt: String = tr(m.tutor.bau_satz if m.tutor.bau_k != "" and m.tutor.bau_satz != "" else m.tutor.schritte[ts][1])  # muss das Haus erst gebaut werden, sagt die Karte das auch
-		var lp: Vector3 = m.tut_fee.global_position if m.tut_fee and m.tut_fee.visible else Vector3.INF
-		liste.append(["fee", "Lumi: Schritt %d von %d" % [ts + 1, m.tutor.n()], txt, float(ts) / m.tutor.n(), lp, "Lumi", true])
 	if int(m.carry.get(me, 0)) >= m.bag_cap():
 		var abg := _abgabe(pp)
 		liste.append(["st_muehle", "Rucksack voll!", "Bring das Holz zur Mühle oder zu einem Laster", -1.0, abg, "Abgabe", true])
@@ -468,7 +462,11 @@ func _quests() -> void:
 	liste = liste.slice(0, 2 if m.mobile else 3)
 	ziel = Vector3.INF
 	ziel_name = ""
-	for e in liste:
+	if m.tutor and not m.tutor.fertig() and m.tut_fee and m.tut_fee.visible:  # im Tutorial zeigt der Kompass auf Lumi, ihr Satz steht auf ihrer Tafel
+		ziel = m.tut_fee.global_position
+		ziel_name = "Lumi"
+		liste = liste.slice(0, 1)  # am Anfang nur ein Ziel daneben
+	for e in (liste if ziel == Vector3.INF else []):
 		if e[4] != Vector3.INF:
 			ziel = e[4]
 			ziel_name = e[5]
@@ -616,20 +614,10 @@ func _ring_draw() -> void:
 		ring.draw_rect(Rect2(bar.position - Vector2(2, 2), bar.size + Vector2(4, 4)), Color(1, 1, 1, 0.25 + 0.2 * sin(t0 * 6.0)), false, 2.0)
 
 
-## Wo Lumis Sprechblase auf dem Bildschirm steht (Sprite3D mit fester Größe, unten in der Mitte aufgehängt)
-func _blasen_feld(cam: Camera3D, bild: Vector2) -> Rect2:
-	var b: Sprite3D = main.tutor.blase
-	if cam.is_position_behind(b.global_position):
-		return Rect2()
-	var gr := Vector2(main.tutor.blase_vp.size) * b.pixel_size * b.scale.x * bild.y / (2.0 * tan(deg_to_rad(cam.fov) * 0.5))
-	var unten := cam.unproject_position(b.global_position) * (bild / Vector2(cam.get_viewport().get_visible_rect().size))
-	return Rect2(unten - Vector2(gr.x * 0.5, gr.y), gr)
-
-
-## Mitte der Pille, notfalls unter die Blase geschoben
-static func _neben_blase(ort: Vector2, gr: Vector2, blase: Rect2) -> Vector2:
-	if blase.has_area() and blase.grow(6.0).intersects(Rect2(ort - gr * 0.5, gr)):
-		return Vector2(ort.x, blase.end.y + gr.y * 0.5 + 8.0)
+## Mitte der Pille, notfalls unter Lumis Tafel geschoben
+static func _neben_tafel(ort: Vector2, gr: Vector2, tafel: Rect2) -> Vector2:
+	if tafel.has_area() and tafel.grow(6.0).intersects(Rect2(ort - gr * 0.5, gr)):
+		return Vector2(ort.x, tafel.end.y + gr.y * 0.5 + 8.0)
 	return ort
 
 
@@ -660,16 +648,14 @@ func _pill_tick() -> void:
 		ort = cam.unproject_position(wo) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) - Vector2(0, pill.size.y * 0.5 + 6.0)
 		if absf(ort.x - mitte.x) < pill.size.x * 0.5 + 16.0 and absf(ort.y - mitte.y) < pill.size.y * 0.5 + 22.0:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
-	if str(it.ziel[0]) == "lumi" and m.tutor and m.tutor.blase and m.tutor.blase.visible and cam:  # unter Lumi, ihre Sprechblase bleibt frei
-		ort = cam.unproject_position(m.tut_fee.global_position - Vector3(0, 0.55, 0)) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) + Vector2(0, pill.size.y * 0.5 + 8.0)
-	elif cam and m.tutor and m.tutor.blase and m.tutor.blase.visible:  # Update 153: auch über anderen Dingen nie auf Lumis Sprechblase
-		ort = _neben_blase(ort, pill.size, _blasen_feld(cam, bild))
 	if it.ziel.size() > 1 and str(it.ziel[1]) == "ritzen":
 		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
 	var karte: Control = m.stationen.karte if m.stationen else null
 	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size * karte.scale)):
 		ort.y = karte.position.y - pill.size.y * 0.5 - 10.0  # nicht hinter die Info-Karte
 	var rand := pill.size * 0.5 + Vector2(16, 16)
+	if m.tutor and m.tutor.tafel and m.tutor.tafel.visible:
+		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(m.tutor.tafel.global_position - root.global_position, m.tutor.tafel.size))
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
 
 
