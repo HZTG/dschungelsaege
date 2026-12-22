@@ -356,7 +356,8 @@ func starten(k: String) -> void:
 	welt_hammer.visible = false
 	cam.current = true
 	main.local_player.model.visible = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not main.mobile:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if tipp == null:
 		tipp = Label.new()
 		tipp.add_theme_font_size_override("font_size", 22)
@@ -393,6 +394,8 @@ func _phase(p: String) -> void:
 		return
 	tipp.text = {"esse": "Klick: Blasebalg drücken, bis es glüht", "amboss": "Klick, wenn der Glut-Ring ganz klein ist!", "eimer": "Abschrecken ...",
 		"stein": "Schleifen ...", "zeigen": ""}.get(p, "")
+	if main.mobile and p in ["esse", "amboss"]:
+		tipp.text = "Tipp schnell, bis es glüht" if p == "esse" else "Tipp, wenn der Glut-Ring ganz klein ist!"
 	balg.visible = p == "esse"
 	ring.visible = p == "amboss"
 	hammer.visible = p == "amboss"

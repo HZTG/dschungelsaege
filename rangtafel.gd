@@ -205,6 +205,7 @@ func auffrischen() -> void:
 
 ## Unten steht immer ein Rekord, groß genug zum Lesen, alle paar Sekunden der nächste
 func _rekord_zeigen() -> void:
+	rekorde.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # ist schon übersetzt, dahinter stehen Namen
 	rekorde.text = "" if rek_texte.is_empty() else tr("Rekord:  ") + rek_texte[rek_i % rek_texte.size()]
 
 

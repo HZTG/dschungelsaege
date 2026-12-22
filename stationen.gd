@@ -71,7 +71,7 @@ func upgs(st: String) -> Array:
 
 func ausbau_preis(st: String) -> float:
 	var n := stufe(st) + 1
-	return main.zone_price(ST_ZONE[n]) * 0.5 if n <= MAX_STUFE else 0.0
+	return main.zone_preis_fest(ST_ZONE[n]) * 0.5 if n <= MAX_STUFE else 0.0
 
 
 ## "" = kann ausgebaut werden, sonst der Grund
@@ -306,6 +306,8 @@ var _tc_m: Array = []
 var _tc_b: Array[AABB] = []
 var _tc_c: PackedVector3Array = PackedVector3Array()
 var _tc_frame := -1
+var _tc_g := {}            # Raster-Feld -> Nummern: sonst geht jede Probe-Stelle alle 2500 Modelle durch
+const TC_FELD := 16.0
 
 
 func _treffer_boxen(n: Node3D, alle: Array) -> void:
@@ -314,6 +316,7 @@ func _treffer_boxen(n: Node3D, alle: Array) -> void:
 	_tc_m = []
 	_tc_b = []
 	_tc_c = PackedVector3Array()
+	_tc_g = {}
 	for mi in alle:
 		if not is_instance_valid(mi) or not mi.is_inside_tree():
 			continue
@@ -327,6 +330,7 @@ func _treffer_boxen(n: Node3D, alle: Array) -> void:
 		_tc_m.append(mi)
 		_tc_b.append(b)
 		_tc_c.append(b.get_center())
+		_tc_g.get_or_add(Vector2i(floori(_tc_c[-1].x / TC_FELD), floori(_tc_c[-1].z / TC_FELD)), []).append(_tc_c.size() - 1)
 
 
 func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
@@ -336,7 +340,11 @@ func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 	if not is_same(alle, _tc_src) or _tc_n != n or Engine.get_process_frames() != _tc_frame:
 		_tc_frame = Engine.get_process_frames()
 		_treffer_boxen(n, alle)
-	for i in _tc_m.size():
+	var nah := []  # Kisten sind höchstens 8 m groß: die Mitte liegt in diesen Feldern
+	for fx in range(floori((welt.position.x - 4.0) / TC_FELD), floori((welt.end.x + 4.0) / TC_FELD) + 1):
+		for fz in range(floori((welt.position.z - 4.0) / TC_FELD), floori((welt.end.z + 4.0) / TC_FELD) + 1):
+			nah.append_array(_tc_g.get(Vector2i(fx, fz), []))
+	for i in nah:
 		if _tc_c[i].distance_squared_to(np) > 900.0:  # zuerst der billige Abstand (die meisten sind weit weg)
 			continue
 		if _tc_b[i].intersects(welt) and is_instance_valid(_tc_m[i]):
@@ -350,11 +358,11 @@ func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 		var d: Node3D = tische[st].deko
 		if d != n and d.is_inside_tree() and (d.global_transform * DEKO_PLATZ).intersects(welt):
 			out.append(d)
-	if main.umzug:  # Update 113: grosse Stationen (Teich, Landeplatz) fängt der Mesh-Test oben nicht, ihr Grundriss ist belegt
+	if main.station_nodes:  # Update 113: grosse Stationen (Teich, Landeplatz) fängt der Mesh-Test oben nicht, ihr Grundriss ist belegt
 		for k in main.station_nodes:
 			var sn: Node3D = main.station_nodes[k]
 			if sn != n and is_instance_valid(sn) and sn.is_inside_tree() and not sn.is_ancestor_of(n) and not n.is_ancestor_of(sn) \
-					and sn.global_position.distance_to(n.global_position) < 30.0 and (sn.global_transform * main.umzug._box(k)).intersects(welt):
+					and sn.global_position.distance_to(n.global_position) < 30.0 and (sn.global_transform * _grundriss(k)).intersects(welt):
 				out.append(sn)
 	var space: PhysicsDirectSpaceState3D = n.get_world_3d().direct_space_state if n.is_inside_tree() else null
 	if space == null:
@@ -373,6 +381,13 @@ func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 		if co and not (co is CharacterBody3D) and not out.has(co):
 			out.append(co)
 	return out
+
+
+var grundriss := {}  # Station -> Kiste um alle ihre Modelle (lokal), Stationen stehen fest
+func _grundriss(k: String) -> AABB:
+	if not grundriss.has(k):
+		grundriss[k] = _aabb(main.station_nodes[k])
+	return grundriss[k]
 
 
 func _aabb(sn: Node3D) -> AABB:

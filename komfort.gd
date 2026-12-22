@@ -316,5 +316,6 @@ func gespeichert() -> void:
 func settings_tab(k: Node) -> void:
 	main._settings_option(k, "Farben für Farbenblinde", FARB, int(cfg("farb", 0)), func(i: int): main._set_cfg("farb", i))
 	main._settings_check(k, "Meldungen vorlesen", "tts")
-	main._settings_check(k, "Tasten-Hilfe zeigen (F3)", "hilfe")
+	if not main.mobile:
+		main._settings_check(k, "Tasten-Hilfe zeigen (F3)", "hilfe")
 	main.guistil.absatz(k, "Schrift zu klein? Unter [b]Anzeige[/b] kannst du alles größer machen.")

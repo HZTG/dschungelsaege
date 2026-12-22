@@ -187,6 +187,8 @@ func fx(was: String, d: Array) -> void:
 			t = 0.0
 			if zust in ["kommt", "heim"]:
 				sitze = {}
+				if sp.fahrt_z == z:
+					main.local_player.ride_t = 1.0  # Flug vorbei: absteigen, auch wenn die eigene Uhr nachgeht (sonst schleppt er einen mit weg)
 				_von()
 			if zust in ["wartet", "flug"]:
 				ton("sz_wal", welt(LANDE), 6.0, 0.7)

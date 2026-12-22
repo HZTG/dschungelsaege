@@ -131,7 +131,7 @@ func zu_bei(p: Vector3, rand := 0.3) -> bool:
 
 
 func preis(k: String) -> float:
-	return maxf(20.0, snappedf(main.zone_price(BAU[k][1]) * float(BAU[k][2]), 10.0))
+	return maxf(20.0, snappedf(main.zone_preis_fest(BAU[k][1]) * float(BAU[k][2]), 10.0))
 
 
 func dauer(k: String) -> float:
@@ -375,8 +375,9 @@ func _wiese() -> void:
 	if headless or alle:
 		return
 	var ohne: Array = name_zu.keys().filter(func(nm): return not steht(name_zu[nm]) and main.unlocked_zone < int(BAU[name_zu[nm]][1]))
+	var plan: Dictionary = LP.PLAN.duplicate(true)
 	wiese_aufgaben.append(WorkerThreadPool.add_task(func():
-		var bild: Image = LP.maske_bild(ohne)
+		var bild: Image = LP.maske_bild(ohne, plan)
 		(func(): main.boden_mat.set_shader_parameter("lager", ImageTexture.create_from_image(bild))).call_deferred()))
 
 
@@ -408,6 +409,12 @@ func _abgleich() -> void:
 	for k in soll:
 		if not stellen.has(k):
 			stellen[k] = _neu(k, soll[k])
+	if not main.film.an:  # steht schon, aber ohne eigenes fertig_fx (Kreativ-Modus beim Mitspieler): aufdecken
+		for k in versteckt.keys():
+			if steht(k) and not filme.any(func(e): return e[0] == k):
+				_flaechen()
+				_aufdecken(k)
+				main.schilder.setzen()
 	_bock()
 
 

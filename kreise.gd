@@ -55,7 +55,7 @@ var pf_t := 0.0
 var hinweis_ab := 0
 
 
-## Alle Kreise in der Nähe von p. Wird jede halbe Sekunde neu gebaut: Stationen können umziehen, Zonen gehen auf.
+## Alle Kreise in der Nähe von p. Wird jede halbe Sekunde neu gebaut: Zonen gehen auf.
 func orte(p: Vector3) -> Array:
 	var out := []
 	var hat_holz := func() -> bool: return main.carry.get(main._my_id(), 0) > 0

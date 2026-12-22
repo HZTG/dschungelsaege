@@ -2,7 +2,7 @@ extends Node
 ## Update 109 "Welt/Camp größer, lebendiger, schöner" (Adrian: das Camp ist zu eng).
 ## Holzfäller-Viertel: eine gerodete Lichtung süd-südwestlich vom Lagerfeuer, mit Zaun, Tor, zwei Blockhütten,
 ## Holzstapeln, Sägebock, Hackklotz, Werkzeugständer, Wäscheleine mit Holzfäller-Hemden und einem freien Bauplatz
-## in der Mitte: dorthin kann man Stationen umziehen (umzug.gd). Der Weg vom Camp führt durchs Westtor/Südtor her.
+## in der Mitte. Der Weg vom Camp führt durchs Westtor/Südtor her.
 ## Dazu im ganzen Camp: Laternen an den Wegen (MultiMesh, Kerzen flackern, nachts leuchten die nächsten),
 ## Glühwürmchen in der Nacht (ein GPU-Partikel-Schwarm). Alles low-poly mit Kanten und Pixel-Textur (main._mat).
 
@@ -449,7 +449,7 @@ func _schild_bauplatz() -> void:
 	var mi := _instanz(_verschmelzen(t), "BauplatzSchild")
 	mi.position = Vector3(-5.0, 0, -HZ + 3.2)
 	var l := Label3D.new()
-	l.text = "BAUPLATZ\nStation ansehen, [U] halten"
+	l.text = "BAUPLATZ\nHier ist viel Platz zum Bauen"
 	l.font = main.font_bold
 	l.font_size = 30
 	l.pixel_size = 0.0035
