@@ -530,7 +530,7 @@ func selbsttest() -> Array:
 		if Input.is_action_pressed(a):
 			f.append("touch: %s bleibt hängen" % a)
 	# jeder Knopf öffnet, Zurück schließt
-	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Juwelen", "juwel"]]:
+	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Juwelen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis
 		if paar[0].begins_with("m_"):
 			mehr = true
 		var p := _finde(paar[0])
