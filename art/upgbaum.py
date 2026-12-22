@@ -174,7 +174,7 @@ def ast(name, theta, h, L, n, steil=0.0):
             sd = -1 if seite.y > 0 else 1  # Laub hinter den Ast, die Früchte bleiben vorne frei
             q = p + seite * sd * 0.22 + UP * (0.28 if n > 4 else 0.38)
             o.append(tube([p, (p + q) / 2 + UP * 0.05, q], [rad(t) * 0.45, 0.04, 0.025], RINDE2, 5))
-        r = (0.36 if n > 4 else 0.45) if j == n else random.uniform(0.2, 0.25) * (0.85 if n > 4 else 1.0)
+        r = (0.31 if n > 4 else 0.45) if j == n else random.uniform(0.2, 0.25) * (0.85 if n > 4 else 1.0)
         o.append(knubbel(r, q + UP * r * 0.5, random.choice((LAUB, LAUB2, LAUB3)), (1.1, 1.1, 0.85)))
         if j == n or random.random() < 0.5:
             o.append(ico(0.04, q + UP * r * 0.2 + seite * r * 0.9, FUNKE, 1))
