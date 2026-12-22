@@ -8,7 +8,7 @@ first_scan_filesystem: begin: Project initialization steps: 5
 	first_scan_filesystem: step 4: Initializing plugins...
 	first_scan_filesystem: step 5: Starting file scan...
 first_scan_filesystem: end
-update_scripts_classes: begin: Registering global classes... steps: 157
+update_scripts_classes: begin: Registering global classes... steps: 163
 	update_scripts_classes: step 0: 
 	update_scripts_classes: step 1: 
 	update_scripts_classes: step 2: 
@@ -166,8 +166,14 @@ update_scripts_classes: begin: Registering global classes... steps: 157
 	update_scripts_classes: step 154: 
 	update_scripts_classes: step 155: 
 	update_scripts_classes: step 156: 
+	update_scripts_classes: step 157: 
+	update_scripts_classes: step 158: 
+	update_scripts_classes: step 159: 
+	update_scripts_classes: step 160: 
+	update_scripts_classes: step 161: 
+	update_scripts_classes: step 162: 
 update_scripts_classes: end
-_update_scan_actions: begin: Scanning actions... steps: 517
+_update_scan_actions: begin: Scanning actions... steps: 527
 	_update_scan_actions: step 0: preview_holzfaeller.png
 	_update_scan_actions: step 1: Fredoka-Bold.ttf
 	_update_scan_actions: step 2: Fredoka-Medium.ttf
@@ -416,277 +422,287 @@ _update_scan_actions: begin: Scanning actions... steps: 517
 	_update_scan_actions: step 245: st_schmiede.png
 	_update_scan_actions: step 246: st_schrank.png
 	_update_scan_actions: step 247: st_schreinerei.png
-	_update_scan_actions: step 248: st_teich.png
-	_update_scan_actions: step 249: st_tierhaus.png
-	_update_scan_actions: step 250: st_trophaeen.png
-	_update_scan_actions: step 251: st_truhe.png
-	_update_scan_actions: step 252: st_werkbank.png
-	_update_scan_actions: step 253: st_werkstatt.png
-	_update_scan_actions: step 254: tier_pfau.png
-	_update_scan_actions: step 255: tool0.png
-	_update_scan_actions: step 256: tool1.png
-	_update_scan_actions: step 257: tool2.png
-	_update_scan_actions: step 258: tool3.png
-	_update_scan_actions: step 259: tool4.png
-	_update_scan_actions: step 260: tool5.png
-	_update_scan_actions: step 261: tool6.png
-	_update_scan_actions: step 262: tool7.png
-	_update_scan_actions: step 263: tool8.png
-	_update_scan_actions: step 264: tool9.png
-	_update_scan_actions: step 265: tool10.png
-	_update_scan_actions: step 266: tool11.png
-	_update_scan_actions: step 267: tool12.png
-	_update_scan_actions: step 268: tool13.png
-	_update_scan_actions: step 269: tool14.png
-	_update_scan_actions: step 270: torte.png
-	_update_scan_actions: step 271: tukan.png
-	_update_scan_actions: step 272: t_gold.png
-	_update_scan_actions: step 273: t_krit.png
-	_update_scan_actions: step 274: t_magnet.png
-	_update_scan_actions: step 275: t_offline.png
-	_update_scan_actions: step 276: t_start.png
-	_update_scan_actions: step 277: t_zone.png
-	_update_scan_actions: step 278: ur_blatt.png
-	_update_scan_actions: step 279: waschbaer.png
-	_update_scan_actions: step 280: wetter_nebel.png
-	_update_scan_actions: step 281: wetter_regen.png
-	_update_scan_actions: step 282: wetter_sonne.png
-	_update_scan_actions: step 283: wetter_wind.png
-	_update_scan_actions: step 284: wk_axtwand.png
-	_update_scan_actions: step 285: wk_blumenampel.png
-	_update_scan_actions: step 286: wk_fass.png
-	_update_scan_actions: step 287: wk_flamingo.png
-	_update_scan_actions: step 288: wk_gartenzwerg.png
-	_update_scan_actions: step 289: wk_glaterne.png
-	_update_scan_actions: step 290: wk_haengematte.png
-	_update_scan_actions: step 291: wk_hammer.png
-	_update_scan_actions: step 292: wk_keller.png
-	_update_scan_actions: step 293: wk_kiste.png
-	_update_scan_actions: step 294: wk_leiter.png
-	_update_scan_actions: step 295: wk_plattform.png
-	_update_scan_actions: step 296: wk_puzzletruhe.png
-	_update_scan_actions: step 297: wk_staffelei.png
-	_update_scan_actions: step 298: wk_steg.png
-	_update_scan_actions: step 299: wk_teppich.png
-	_update_scan_actions: step 300: wk_totem.png
-	_update_scan_actions: step 301: wk_treppe.png
-	_update_scan_actions: step 302: wk_windspiel.png
-	_update_scan_actions: step 303: wk_zelt.png
-	_update_scan_actions: step 304: wurfbeil.png
-	_update_scan_actions: step 305: wu_14.png
-	_update_scan_actions: step 306: wu_15.png
-	_update_scan_actions: step 307: wu_16.png
-	_update_scan_actions: step 308: wu_17.png
-	_update_scan_actions: step 309: wu_18.png
-	_update_scan_actions: step 310: wu_19.png
-	_update_scan_actions: step 311: wu_20.png
-	_update_scan_actions: step 312: wu_21.png
-	_update_scan_actions: step 313: wu_22.png
-	_update_scan_actions: step 314: wu_23.png
-	_update_scan_actions: step 315: wu_24.png
-	_update_scan_actions: step 316: wu_25.png
-	_update_scan_actions: step 317: wz_spitzhacke.png
-	_update_scan_actions: step 318: wz_steinbaum.png
-	_update_scan_actions: step 319: wz_zms.png
-	_update_scan_actions: step 320: x_altar.png
-	_update_scan_actions: step 321: x_lichtung.png
-	_update_scan_actions: step 322: x_pad.png
-	_update_scan_actions: step 323: x_schiff.png
-	_update_scan_actions: step 324: x_tempel.png
-	_update_scan_actions: step 325: x_waechter.png
-	_update_scan_actions: step 326: zwerge.png
-	_update_scan_actions: step 327: aexte.glb
-	_update_scan_actions: step 328: affe.glb
-	_update_scan_actions: step 329: affenabwehr.glb
-	_update_scan_actions: step 330: altar.glb
-	_update_scan_actions: step 331: auftraege.glb
-	_update_scan_actions: step 332: ausbau.glb
-	_update_scan_actions: step 333: baeume.glb
-	_update_scan_actions: step 334: band2.glb
-	_update_scan_actions: step 335: band.glb
-	_update_scan_actions: step 336: basis.glb
-	_update_scan_actions: step 337: baumeister.glb
-	_update_scan_actions: step 338: baustelle.glb
-	_update_scan_actions: step 339: bauwerk.glb
-	_update_scan_actions: step 340: berufe.glb
-	_update_scan_actions: step 341: blickfang.glb
-	_update_scan_actions: step 342: camp2.glb
-	_update_scan_actions: step 343: camp.glb
-	_update_scan_actions: step 344: campdeko.glb
-	_update_scan_actions: step 345: campleben.glb
-	_update_scan_actions: step 346: dorf.glb
-	_update_scan_actions: step 347: draussen.glb
-	_update_scan_actions: step 348: drehtisch.glb
-	_update_scan_actions: step 349: ent.glb
-	_update_scan_actions: step 350: ente.glb
-	_update_scan_actions: step 351: erfinder.glb
-	_update_scan_actions: step 352: extra.glb
-	_update_scan_actions: step 353: fabrik.glb
-	_update_scan_actions: step 354: faultier.glb
-	_update_scan_actions: step 355: fee.glb
-	_update_scan_actions: step 356: feste.glb
-	_update_scan_actions: step 357: feuerwerk.glb
-	_update_scan_actions: step 358: finale.glb
-	_update_scan_actions: step 359: foerder.glb
-	_update_scan_actions: step 360: fotokamera.glb
-	_update_scan_actions: step 361: freunde.glb
-	_update_scan_actions: step 362: fruechte.glb
-	_update_scan_actions: step 363: fuehlen.glb
-	_update_scan_actions: step 364: geheim.glb
-	_update_scan_actions: step 365: geschichten.glb
-	_update_scan_actions: step 366: halle.glb
-	_update_scan_actions: step 367: hallen.glb
-	_update_scan_actions: step 368: handwerk.glb
-	_update_scan_actions: step 369: haus.glb
-	_update_scan_actions: step 370: hecke.glb
-	_update_scan_actions: step 371: helfer2.glb
-	_update_scan_actions: step 372: helfer.glb
-	_update_scan_actions: step 373: helferdorf.glb
-	_update_scan_actions: step 374: helferhof.glb
-	_update_scan_actions: step 375: helferschule.glb
-	_update_scan_actions: step 376: holz2.glb
-	_update_scan_actions: step 377: holzfaeller.glb
-	_update_scan_actions: step 378: holzhof.glb
-	_update_scan_actions: step 379: holzlager.glb
-	_update_scan_actions: step 380: holztafel.glb
-	_update_scan_actions: step 381: industrie.glb
-	_update_scan_actions: step 382: inseln.glb
-	_update_scan_actions: step 383: items.glb
-	_update_scan_actions: step 384: kleiderschrank.glb
-	_update_scan_actions: step 385: koenig.glb
-	_update_scan_actions: step 386: kunden.glb
-	_update_scan_actions: step 387: laster.glb
-	_update_scan_actions: step 388: look.glb
-	_update_scan_actions: step 389: minen2.glb
-	_update_scan_actions: step 390: minen.glb
-	_update_scan_actions: step 391: moebel.glb
-	_update_scan_actions: step 392: museum.glb
-	_update_scan_actions: step 393: natur.glb
-	_update_scan_actions: step 394: orte7.glb
-	_update_scan_actions: step 395: papagei.glb
-	_update_scan_actions: step 396: pflanzen.glb
-	_update_scan_actions: step 397: rangtafel.glb
-	_update_scan_actions: step 398: regal.glb
-	_update_scan_actions: step 399: rucksack3d.glb
-	_update_scan_actions: step 400: runen.glb
-	_update_scan_actions: step 401: runenjuwel.glb
-	_update_scan_actions: step 402: saegebau.glb
-	_update_scan_actions: step 403: saegewerk.glb
-	_update_scan_actions: step 404: spass.glb
-	_update_scan_actions: step 405: spezial.glb
-	_update_scan_actions: step 406: spiel.glb
-	_update_scan_actions: step 407: stationen2.glb
-	_update_scan_actions: step 408: stationen.glb
-	_update_scan_actions: step 409: stoerer.glb
-	_update_scan_actions: step 410: talentbaum.glb
-	_update_scan_actions: step 411: teich.glb
-	_update_scan_actions: step 412: tiere.glb
-	_update_scan_actions: step 413: totems.glb
-	_update_scan_actions: step 414: transport.glb
-	_update_scan_actions: step 415: tutorial.glb
-	_update_scan_actions: step 416: unterholz.glb
-	_update_scan_actions: step 417: upgbaum.glb
-	_update_scan_actions: step 418: vulkan.glb
-	_update_scan_actions: step 419: waechter.glb
-	_update_scan_actions: step 420: waffen2.glb
-	_update_scan_actions: step 421: welt3.glb
-	_update_scan_actions: step 422: welt6.glb
-	_update_scan_actions: step 423: welt.glb
-	_update_scan_actions: step 424: werkbank2.glb
-	_update_scan_actions: step 425: werkhallen.glb
-	_update_scan_actions: step 426: werkstatt.glb
-	_update_scan_actions: step 427: werkviertel.glb
-	_update_scan_actions: step 428: werkzeug.glb
-	_update_scan_actions: step 429: werkzeuge2.glb
-	_update_scan_actions: step 430: wunder.glb
-	_update_scan_actions: step 431: zonen.glb
-	_update_scan_actions: step 432: z01.ogg
-	_update_scan_actions: step 433: z02.ogg
-	_update_scan_actions: step 434: z03.ogg
-	_update_scan_actions: step 435: z04.ogg
-	_update_scan_actions: step 436: z05.ogg
-	_update_scan_actions: step 437: z06.ogg
-	_update_scan_actions: step 438: z07.ogg
-	_update_scan_actions: step 439: z08.ogg
-	_update_scan_actions: step 440: z09.ogg
-	_update_scan_actions: step 441: z10.ogg
-	_update_scan_actions: step 442: z11.ogg
-	_update_scan_actions: step 443: z12.ogg
-	_update_scan_actions: step 444: z13.ogg
-	_update_scan_actions: step 445: z14.ogg
-	_update_scan_actions: step 446: z15.ogg
-	_update_scan_actions: step 447: z16.ogg
-	_update_scan_actions: step 448: z17.ogg
-	_update_scan_actions: step 449: z18.ogg
-	_update_scan_actions: step 450: z19.ogg
-	_update_scan_actions: step 451: z20.ogg
-	_update_scan_actions: step 452: z21.ogg
-	_update_scan_actions: step 453: z22.ogg
-	_update_scan_actions: step 454: z23.ogg
-	_update_scan_actions: step 455: z24.ogg
-	_update_scan_actions: step 456: z25.ogg
-	_update_scan_actions: step 457: blatt.png
-	_update_scan_actions: step 458: fell.png
-	_update_scan_actions: step 459: flamme.png
-	_update_scan_actions: step 460: halme.png
-	_update_scan_actions: step 461: kristall.png
-	_update_scan_actions: step 462: laub.png
-	_update_scan_actions: step 463: laube.png
-	_update_scan_actions: step 464: mix_blatt.png
-	_update_scan_actions: step 465: mix_dach.png
-	_update_scan_actions: step 466: mix_erde.png
-	_update_scan_actions: step 467: mix_fell.png
-	_update_scan_actions: step 468: mix_grund.png
-	_update_scan_actions: step 469: mix_haar.png
-	_update_scan_actions: step 470: mix_haut.png
-	_update_scan_actions: step 471: mix_holz_glatt.png
-	_update_scan_actions: step 472: mix_leder.png
-	_update_scan_actions: step 473: mix_metall.png
-	_update_scan_actions: step 474: mix_papier.png
-	_update_scan_actions: step 475: mix_planken.png
-	_update_scan_actions: step 476: mix_rinde.png
-	_update_scan_actions: step 477: mix_stein.png
-	_update_scan_actions: step 478: mix_stoff.png
-	_update_scan_actions: step 479: mix_stroh.png
-	_update_scan_actions: step 480: planken.png
-	_update_scan_actions: step 481: puff.png
-	_update_scan_actions: step 482: rinde.png
-	_update_scan_actions: step 483: rinden.png
-	_update_scan_actions: step 484: rinde_boss.png
-	_update_scan_actions: step 485: rinde_gold.png
-	_update_scan_actions: step 486: schindeln.png
-	_update_scan_actions: step 487: stein.png
-	_update_scan_actions: step 488: stroh.png
-	_update_scan_actions: step 489: bag.png
-	_update_scan_actions: step 490: banner.png
-	_update_scan_actions: step 491: banner_gold.png
-	_update_scan_actions: step 492: banner_green.png
-	_update_scan_actions: step 493: bar.png
-	_update_scan_actions: step 494: blatt.png
-	_update_scan_actions: step 495: btn.png
-	_update_scan_actions: step 496: btn_green.png
-	_update_scan_actions: step 497: btn_hover.png
-	_update_scan_actions: step 498: btn_off.png
-	_update_scan_actions: step 499: btn_press.png
-	_update_scan_actions: step 500: card.png
-	_update_scan_actions: step 501: card_max.png
-	_update_scan_actions: step 502: card_off.png
-	_update_scan_actions: step 503: close.png
-	_update_scan_actions: step 504: coin.png
-	_update_scan_actions: step 505: fill_blue.png
-	_update_scan_actions: step 506: fill_gold.png
-	_update_scan_actions: step 507: fill_green.png
-	_update_scan_actions: step 508: fill_wood.png
-	_update_scan_actions: step 509: gluehwurm.png
-	_update_scan_actions: step 510: hud.png
-	_update_scan_actions: step 511: panel.png
-	_update_scan_actions: step 512: ranke.png
-	_update_scan_actions: step 513: shield.png
-	_update_scan_actions: step 514: tab.png
-	_update_scan_actions: step 515: tab_on.png
-	_update_scan_actions: step 516: icon.png
+	_update_scan_actions: step 248: st_sternwarte.png
+	_update_scan_actions: step 249: st_teich.png
+	_update_scan_actions: step 250: st_tierhaus.png
+	_update_scan_actions: step 251: st_trophaeen.png
+	_update_scan_actions: step 252: st_truhe.png
+	_update_scan_actions: step 253: st_werkbank.png
+	_update_scan_actions: step 254: st_werkstatt.png
+	_update_scan_actions: step 255: tier_pfau.png
+	_update_scan_actions: step 256: tool0.png
+	_update_scan_actions: step 257: tool1.png
+	_update_scan_actions: step 258: tool2.png
+	_update_scan_actions: step 259: tool3.png
+	_update_scan_actions: step 260: tool4.png
+	_update_scan_actions: step 261: tool5.png
+	_update_scan_actions: step 262: tool6.png
+	_update_scan_actions: step 263: tool7.png
+	_update_scan_actions: step 264: tool8.png
+	_update_scan_actions: step 265: tool9.png
+	_update_scan_actions: step 266: tool10.png
+	_update_scan_actions: step 267: tool11.png
+	_update_scan_actions: step 268: tool12.png
+	_update_scan_actions: step 269: tool13.png
+	_update_scan_actions: step 270: tool14.png
+	_update_scan_actions: step 271: torte.png
+	_update_scan_actions: step 272: tukan.png
+	_update_scan_actions: step 273: t_gold.png
+	_update_scan_actions: step 274: t_krit.png
+	_update_scan_actions: step 275: t_magnet.png
+	_update_scan_actions: step 276: t_offline.png
+	_update_scan_actions: step 277: t_start.png
+	_update_scan_actions: step 278: t_zone.png
+	_update_scan_actions: step 279: ur_blatt.png
+	_update_scan_actions: step 280: waschbaer.png
+	_update_scan_actions: step 281: wetter_nebel.png
+	_update_scan_actions: step 282: wetter_regen.png
+	_update_scan_actions: step 283: wetter_sonne.png
+	_update_scan_actions: step 284: wetter_wind.png
+	_update_scan_actions: step 285: wk_axtwand.png
+	_update_scan_actions: step 286: wk_blumenampel.png
+	_update_scan_actions: step 287: wk_fass.png
+	_update_scan_actions: step 288: wk_flamingo.png
+	_update_scan_actions: step 289: wk_gartenzwerg.png
+	_update_scan_actions: step 290: wk_glaterne.png
+	_update_scan_actions: step 291: wk_haengematte.png
+	_update_scan_actions: step 292: wk_hammer.png
+	_update_scan_actions: step 293: wk_keller.png
+	_update_scan_actions: step 294: wk_kiste.png
+	_update_scan_actions: step 295: wk_leiter.png
+	_update_scan_actions: step 296: wk_plattform.png
+	_update_scan_actions: step 297: wk_puzzletruhe.png
+	_update_scan_actions: step 298: wk_staffelei.png
+	_update_scan_actions: step 299: wk_steg.png
+	_update_scan_actions: step 300: wk_teppich.png
+	_update_scan_actions: step 301: wk_totem.png
+	_update_scan_actions: step 302: wk_treppe.png
+	_update_scan_actions: step 303: wk_windspiel.png
+	_update_scan_actions: step 304: wk_zelt.png
+	_update_scan_actions: step 305: wurfbeil.png
+	_update_scan_actions: step 306: wu_14.png
+	_update_scan_actions: step 307: wu_15.png
+	_update_scan_actions: step 308: wu_16.png
+	_update_scan_actions: step 309: wu_17.png
+	_update_scan_actions: step 310: wu_18.png
+	_update_scan_actions: step 311: wu_19.png
+	_update_scan_actions: step 312: wu_20.png
+	_update_scan_actions: step 313: wu_21.png
+	_update_scan_actions: step 314: wu_22.png
+	_update_scan_actions: step 315: wu_23.png
+	_update_scan_actions: step 316: wu_24.png
+	_update_scan_actions: step 317: wu_25.png
+	_update_scan_actions: step 318: wz_spitzhacke.png
+	_update_scan_actions: step 319: wz_steinbaum.png
+	_update_scan_actions: step 320: wz_zms.png
+	_update_scan_actions: step 321: x_altar.png
+	_update_scan_actions: step 322: x_lichtung.png
+	_update_scan_actions: step 323: x_pad.png
+	_update_scan_actions: step 324: x_schiff.png
+	_update_scan_actions: step 325: x_tempel.png
+	_update_scan_actions: step 326: x_waechter.png
+	_update_scan_actions: step 327: zwerge.png
+	_update_scan_actions: step 328: abenteuer.glb
+	_update_scan_actions: step 329: aexte.glb
+	_update_scan_actions: step 330: affe.glb
+	_update_scan_actions: step 331: affenabwehr.glb
+	_update_scan_actions: step 332: altar.glb
+	_update_scan_actions: step 333: auftraege.glb
+	_update_scan_actions: step 334: ausbau.glb
+	_update_scan_actions: step 335: baeume.glb
+	_update_scan_actions: step 336: band2.glb
+	_update_scan_actions: step 337: band.glb
+	_update_scan_actions: step 338: basis.glb
+	_update_scan_actions: step 339: baumeister.glb
+	_update_scan_actions: step 340: baustelle.glb
+	_update_scan_actions: step 341: bauwerk.glb
+	_update_scan_actions: step 342: berufe.glb
+	_update_scan_actions: step 343: blickfang.glb
+	_update_scan_actions: step 344: camp2.glb
+	_update_scan_actions: step 345: camp.glb
+	_update_scan_actions: step 346: campdeko.glb
+	_update_scan_actions: step 347: campleben.glb
+	_update_scan_actions: step 348: dorf.glb
+	_update_scan_actions: step 349: draussen.glb
+	_update_scan_actions: step 350: drehtisch.glb
+	_update_scan_actions: step 351: ent.glb
+	_update_scan_actions: step 352: ente.glb
+	_update_scan_actions: step 353: erfinder.glb
+	_update_scan_actions: step 354: extra.glb
+	_update_scan_actions: step 355: fabrik.glb
+	_update_scan_actions: step 356: faultier.glb
+	_update_scan_actions: step 357: fee.glb
+	_update_scan_actions: step 358: feste.glb
+	_update_scan_actions: step 359: feuerwerk.glb
+	_update_scan_actions: step 360: finale.glb
+	_update_scan_actions: step 361: foerder.glb
+	_update_scan_actions: step 362: fotokamera.glb
+	_update_scan_actions: step 363: freunde.glb
+	_update_scan_actions: step 364: fruechte.glb
+	_update_scan_actions: step 365: fuehlen.glb
+	_update_scan_actions: step 366: geheim.glb
+	_update_scan_actions: step 367: geschichten.glb
+	_update_scan_actions: step 368: halle.glb
+	_update_scan_actions: step 369: hallen.glb
+	_update_scan_actions: step 370: handel.glb
+	_update_scan_actions: step 371: handwerk.glb
+	_update_scan_actions: step 372: haus.glb
+	_update_scan_actions: step 373: hecke.glb
+	_update_scan_actions: step 374: helfer2.glb
+	_update_scan_actions: step 375: helfer.glb
+	_update_scan_actions: step 376: helferdorf.glb
+	_update_scan_actions: step 377: helferhof.glb
+	_update_scan_actions: step 378: helferschule.glb
+	_update_scan_actions: step 379: holz2.glb
+	_update_scan_actions: step 380: holzfaeller.glb
+	_update_scan_actions: step 381: holzhof.glb
+	_update_scan_actions: step 382: holzlager.glb
+	_update_scan_actions: step 383: holztafel.glb
+	_update_scan_actions: step 384: industrie.glb
+	_update_scan_actions: step 385: inseln.glb
+	_update_scan_actions: step 386: items.glb
+	_update_scan_actions: step 387: kleiderschrank.glb
+	_update_scan_actions: step 388: koenig.glb
+	_update_scan_actions: step 389: kunden.glb
+	_update_scan_actions: step 390: laster.glb
+	_update_scan_actions: step 391: look.glb
+	_update_scan_actions: step 392: minen2.glb
+	_update_scan_actions: step 393: minen.glb
+	_update_scan_actions: step 394: moebel.glb
+	_update_scan_actions: step 395: museum.glb
+	_update_scan_actions: step 396: natur.glb
+	_update_scan_actions: step 397: orte7.glb
+	_update_scan_actions: step 398: papagei.glb
+	_update_scan_actions: step 399: pflanzen.glb
+	_update_scan_actions: step 400: platz.glb
+	_update_scan_actions: step 401: rangtafel.glb
+	_update_scan_actions: step 402: rauchzeug.glb
+	_update_scan_actions: step 403: regal.glb
+	_update_scan_actions: step 404: rucksack3d.glb
+	_update_scan_actions: step 405: runen.glb
+	_update_scan_actions: step 406: runenjuwel.glb
+	_update_scan_actions: step 407: saegebau.glb
+	_update_scan_actions: step 408: saegewerk.glb
+	_update_scan_actions: step 409: spass.glb
+	_update_scan_actions: step 410: spassviertel.glb
+	_update_scan_actions: step 411: spezial.glb
+	_update_scan_actions: step 412: spiel.glb
+	_update_scan_actions: step 413: stationen2.glb
+	_update_scan_actions: step 414: stationen.glb
+	_update_scan_actions: step 415: stoerer.glb
+	_update_scan_actions: step 416: talentbaum.glb
+	_update_scan_actions: step 417: teich.glb
+	_update_scan_actions: step 418: tempel.glb
+	_update_scan_actions: step 419: tiere.glb
+	_update_scan_actions: step 420: totems.glb
+	_update_scan_actions: step 421: transport.glb
+	_update_scan_actions: step 422: turm.glb
+	_update_scan_actions: step 423: tutorial.glb
+	_update_scan_actions: step 424: unterholz.glb
+	_update_scan_actions: step 425: upgbaum.glb
+	_update_scan_actions: step 426: vulkan.glb
+	_update_scan_actions: step 427: waechter.glb
+	_update_scan_actions: step 428: waffen2.glb
+	_update_scan_actions: step 429: welt3.glb
+	_update_scan_actions: step 430: welt6.glb
+	_update_scan_actions: step 431: welt.glb
+	_update_scan_actions: step 432: werkbank2.glb
+	_update_scan_actions: step 433: werkhallen.glb
+	_update_scan_actions: step 434: werkstatt.glb
+	_update_scan_actions: step 435: werkviertel.glb
+	_update_scan_actions: step 436: werkzeug.glb
+	_update_scan_actions: step 437: werkzeuge2.glb
+	_update_scan_actions: step 438: wohnen.glb
+	_update_scan_actions: step 439: wohnhaus.glb
+	_update_scan_actions: step 440: wunder.glb
+	_update_scan_actions: step 441: zonen.glb
+	_update_scan_actions: step 442: z01.ogg
+	_update_scan_actions: step 443: z02.ogg
+	_update_scan_actions: step 444: z03.ogg
+	_update_scan_actions: step 445: z04.ogg
+	_update_scan_actions: step 446: z05.ogg
+	_update_scan_actions: step 447: z06.ogg
+	_update_scan_actions: step 448: z07.ogg
+	_update_scan_actions: step 449: z08.ogg
+	_update_scan_actions: step 450: z09.ogg
+	_update_scan_actions: step 451: z10.ogg
+	_update_scan_actions: step 452: z11.ogg
+	_update_scan_actions: step 453: z12.ogg
+	_update_scan_actions: step 454: z13.ogg
+	_update_scan_actions: step 455: z14.ogg
+	_update_scan_actions: step 456: z15.ogg
+	_update_scan_actions: step 457: z16.ogg
+	_update_scan_actions: step 458: z17.ogg
+	_update_scan_actions: step 459: z18.ogg
+	_update_scan_actions: step 460: z19.ogg
+	_update_scan_actions: step 461: z20.ogg
+	_update_scan_actions: step 462: z21.ogg
+	_update_scan_actions: step 463: z22.ogg
+	_update_scan_actions: step 464: z23.ogg
+	_update_scan_actions: step 465: z24.ogg
+	_update_scan_actions: step 466: z25.ogg
+	_update_scan_actions: step 467: blatt.png
+	_update_scan_actions: step 468: fell.png
+	_update_scan_actions: step 469: flamme.png
+	_update_scan_actions: step 470: halme.png
+	_update_scan_actions: step 471: kristall.png
+	_update_scan_actions: step 472: laub.png
+	_update_scan_actions: step 473: laube.png
+	_update_scan_actions: step 474: mix_blatt.png
+	_update_scan_actions: step 475: mix_dach.png
+	_update_scan_actions: step 476: mix_erde.png
+	_update_scan_actions: step 477: mix_fell.png
+	_update_scan_actions: step 478: mix_grund.png
+	_update_scan_actions: step 479: mix_haar.png
+	_update_scan_actions: step 480: mix_haut.png
+	_update_scan_actions: step 481: mix_holz_glatt.png
+	_update_scan_actions: step 482: mix_leder.png
+	_update_scan_actions: step 483: mix_metall.png
+	_update_scan_actions: step 484: mix_papier.png
+	_update_scan_actions: step 485: mix_planken.png
+	_update_scan_actions: step 486: mix_rinde.png
+	_update_scan_actions: step 487: mix_stein.png
+	_update_scan_actions: step 488: mix_stoff.png
+	_update_scan_actions: step 489: mix_stroh.png
+	_update_scan_actions: step 490: planken.png
+	_update_scan_actions: step 491: puff.png
+	_update_scan_actions: step 492: rinde.png
+	_update_scan_actions: step 493: rinden.png
+	_update_scan_actions: step 494: rinde_boss.png
+	_update_scan_actions: step 495: rinde_gold.png
+	_update_scan_actions: step 496: schindeln.png
+	_update_scan_actions: step 497: stein.png
+	_update_scan_actions: step 498: stroh.png
+	_update_scan_actions: step 499: bag.png
+	_update_scan_actions: step 500: banner.png
+	_update_scan_actions: step 501: banner_gold.png
+	_update_scan_actions: step 502: banner_green.png
+	_update_scan_actions: step 503: bar.png
+	_update_scan_actions: step 504: blatt.png
+	_update_scan_actions: step 505: btn.png
+	_update_scan_actions: step 506: btn_green.png
+	_update_scan_actions: step 507: btn_hover.png
+	_update_scan_actions: step 508: btn_off.png
+	_update_scan_actions: step 509: btn_press.png
+	_update_scan_actions: step 510: card.png
+	_update_scan_actions: step 511: card_max.png
+	_update_scan_actions: step 512: card_off.png
+	_update_scan_actions: step 513: close.png
+	_update_scan_actions: step 514: coin.png
+	_update_scan_actions: step 515: fill_blue.png
+	_update_scan_actions: step 516: fill_gold.png
+	_update_scan_actions: step 517: fill_green.png
+	_update_scan_actions: step 518: fill_wood.png
+	_update_scan_actions: step 519: gluehwurm.png
+	_update_scan_actions: step 520: hud.png
+	_update_scan_actions: step 521: panel.png
+	_update_scan_actions: step 522: ranke.png
+	_update_scan_actions: step 523: shield.png
+	_update_scan_actions: step 524: tab.png
+	_update_scan_actions: step 525: tab_on.png
+	_update_scan_actions: step 526: icon.png
 _update_scan_actions: end
-reimport: begin: (Re)Importing Assets steps: 15
+reimport: begin: (Re)Importing Assets steps: 32
 	reimport: step 0: Preparing files to reimport...
 	reimport: step 1: Preparing files to reimport...
 	reimport: step 2: Preparing files to reimport...
@@ -702,19 +718,42 @@ reimport: begin: (Re)Importing Assets steps: 15
 	reimport: step 12: Preparing files to reimport...
 	reimport: step 13: Preparing files to reimport...
 	reimport: step 14: Preparing files to reimport...
+	reimport: step 15: Preparing files to reimport...
+	reimport: step 16: Preparing files to reimport...
+	reimport: step 17: Preparing files to reimport...
+	reimport: step 18: Preparing files to reimport...
+	reimport: step 19: Preparing files to reimport...
+	reimport: step 20: Preparing files to reimport...
+	reimport: step 21: Preparing files to reimport...
+	reimport: step 22: Preparing files to reimport...
+	reimport: step 23: Preparing files to reimport...
+	reimport: step 24: Preparing files to reimport...
+	reimport: step 25: Preparing files to reimport...
+	reimport: step 26: Preparing files to reimport...
+	reimport: step 27: Preparing files to reimport...
+	reimport: step 28: Preparing files to reimport...
+	reimport: step 29: Preparing files to reimport...
+	reimport: step 30: Preparing files to reimport...
+	reimport: step 31: Preparing files to reimport...
 	reimport: step 0: Executing pre-reimport operations...
 preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
 	preload_reimporting_scene: step 0: Analyzing scene [empty]
 	preload_reimporting_scene: step 1: Preparation done.
 preload_reimporting_scene: end
-	reimport: step 0: st2_rucksack.png
-	reimport: step 2: st2_werkstatt.png
-	reimport: step 3: st_erfinder.png
-	reimport: step 4: st_huette.png
-	reimport: step 5: st_muehle.png
-	reimport: step 6: st_schreinerei.png
-	reimport: step 7: st_werkstatt.png
-	reimport: step 8: baumeister.glb
+	reimport: step 0: x_tempel.png
+	reimport: step 2: ur_blatt.png
+	reimport: step 3: st_trophaeen.png
+	reimport: step 4: st_tierhaus.png
+	reimport: step 5: st_teich.png
+	reimport: step 6: st_sternwarte.png
+	reimport: step 7: st_schrank.png
+	reimport: step 8: st_portal.png
+	reimport: step 9: st_halle.png
+	reimport: step 10: st_gbaum.png
+	reimport: step 11: st_denkmal.png
+	reimport: step 12: pc_taverne.png
+	reimport: step 13: automat.png
+	reimport: step 14: wohnhaus.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -722,7 +761,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 9: baustelle.glb
+	reimport: step 15: wohnen.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -730,7 +769,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 10: helferhof.glb
+	reimport: step 16: upgbaum.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -738,7 +777,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 11: saegewerk.glb
+	reimport: step 17: turm.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -746,7 +785,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 12: stationen2.glb
+	reimport: step 18: tiere.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -754,7 +793,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 13: werkhallen.glb
+	reimport: step 19: tempel.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -762,7 +801,7 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 14: werkviertel.glb
+	reimport: step 20: teich.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -770,9 +809,97 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 15: Finalizing Asset Import...
+	reimport: step 21: spassviertel.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 22: rauchzeug.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 23: platz.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 24: museum.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 25: kleiderschrank.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 26: haus.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 27: handel.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 28: halle.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 29: freunde.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 30: altar.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 31: abenteuer.glb
+import: begin: Import Scene steps: 104
+	import: step 0: Importing Scene...
+	import: step 2: Running Custom Script...
+	import: step 104: Saving...
+ERROR: Parameter "t" is null.
+   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
+import: end
+	reimport: step 32: Finalizing Asset Import...
 reimport: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 157
+update_script_paths_documentation: begin: Updating scripts documentation steps: 163
 	update_script_paths_documentation: step 0: abschied.gd
 	update_script_paths_documentation: step 1: aexte.gd
 	update_script_paths_documentation: step 2: affen.gd
@@ -881,57 +1008,63 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 105: posten.gd
 	update_script_paths_documentation: step 106: rangtafel.gd
 	update_script_paths_documentation: step 107: rauch.gd
-	update_script_paths_documentation: step 108: regal.gd
-	update_script_paths_documentation: step 109: ritz6.gd
-	update_script_paths_documentation: step 110: roll3d.gd
-	update_script_paths_documentation: step 111: roll.gd
-	update_script_paths_documentation: step 112: rucksack3d.gd
-	update_script_paths_documentation: step 113: ruhm.gd
-	update_script_paths_documentation: step 114: saegebau.gd
-	update_script_paths_documentation: step 115: schilder.gd
-	update_script_paths_documentation: step 116: schrift.gd
-	update_script_paths_documentation: step 117: simbot.gd
-	update_script_paths_documentation: step 118: skulpturen.gd
-	update_script_paths_documentation: step 119: spiel6.gd
-	update_script_paths_documentation: step 120: spiel.gd
-	update_script_paths_documentation: step 121: sprache.gd
-	update_script_paths_documentation: step 122: stammkunden.gd
-	update_script_paths_documentation: step 123: startmenu.gd
-	update_script_paths_documentation: step 124: stationen.gd
-	update_script_paths_documentation: step 125: stoerer.gd
-	update_script_paths_documentation: step 126: talentbaum.gd
-	update_script_paths_documentation: step 127: taverne.gd
-	update_script_paths_documentation: step 128: tiere.gd
-	update_script_paths_documentation: step 129: totems.gd
-	update_script_paths_documentation: step 130: trupp.gd
-	update_script_paths_documentation: step 131: tutorial.gd
-	update_script_paths_documentation: step 132: ui_seele.gd
-	update_script_paths_documentation: step 133: ui_werte.gd
-	update_script_paths_documentation: step 134: umzug.gd
-	update_script_paths_documentation: step 135: unterholz.gd
-	update_script_paths_documentation: step 136: upgfenster.gd
-	update_script_paths_documentation: step 137: viertel.gd
-	update_script_paths_documentation: step 138: waechter.gd
-	update_script_paths_documentation: step 139: wegweiser.gd
-	update_script_paths_documentation: step 140: welt2.gd
-	update_script_paths_documentation: step 141: welt3.gd
-	update_script_paths_documentation: step 142: welt6.gd
-	update_script_paths_documentation: step 143: werkbank2.gd
-	update_script_paths_documentation: step 144: werkstatt.gd
-	update_script_paths_documentation: step 145: werkzeuge2.gd
-	update_script_paths_documentation: step 146: wettbewerb.gd
-	update_script_paths_documentation: step 147: wetterhaus.gd
-	update_script_paths_documentation: step 148: wetterwette.gd
-	update_script_paths_documentation: step 149: wiesen.gd
-	update_script_paths_documentation: step 150: wunder.gd
-	update_script_paths_documentation: step 151: wurf.gd
-	update_script_paths_documentation: step 152: zeitung.gd
-	update_script_paths_documentation: step 153: zonen.gd
-	update_script_paths_documentation: step 154: zonenleute.gd
-	update_script_paths_documentation: step 155: zonentexte.gd
-	update_script_paths_documentation: step 156: zunft.gd
+	update_script_paths_documentation: step 108: rauchen.gd
+	update_script_paths_documentation: step 109: regal.gd
+	update_script_paths_documentation: step 110: ritz6.gd
+	update_script_paths_documentation: step 111: roll3d.gd
+	update_script_paths_documentation: step 112: roll.gd
+	update_script_paths_documentation: step 113: rucksack3d.gd
+	update_script_paths_documentation: step 114: ruhm.gd
+	update_script_paths_documentation: step 115: saegebau.gd
+	update_script_paths_documentation: step 116: schilder.gd
+	update_script_paths_documentation: step 117: schleichen.gd
+	update_script_paths_documentation: step 118: schrift.gd
+	update_script_paths_documentation: step 119: simbot.gd
+	update_script_paths_documentation: step 120: skulpturen.gd
+	update_script_paths_documentation: step 121: spiel6.gd
+	update_script_paths_documentation: step 122: spiel.gd
+	update_script_paths_documentation: step 123: sprache.gd
+	update_script_paths_documentation: step 124: stammkunden.gd
+	update_script_paths_documentation: step 125: startmenu.gd
+	update_script_paths_documentation: step 126: stationen.gd
+	update_script_paths_documentation: step 127: sternhimmel.gd
+	update_script_paths_documentation: step 128: sternwarte.gd
+	update_script_paths_documentation: step 129: stoerer.gd
+	update_script_paths_documentation: step 130: talentbaum.gd
+	update_script_paths_documentation: step 131: taverne.gd
+	update_script_paths_documentation: step 132: tempel.gd
+	update_script_paths_documentation: step 133: tiere.gd
+	update_script_paths_documentation: step 134: totems.gd
+	update_script_paths_documentation: step 135: trupp.gd
+	update_script_paths_documentation: step 136: tutorial.gd
+	update_script_paths_documentation: step 137: ui_seele.gd
+	update_script_paths_documentation: step 138: ui_werte.gd
+	update_script_paths_documentation: step 139: umzug.gd
+	update_script_paths_documentation: step 140: unterholz.gd
+	update_script_paths_documentation: step 141: upgfenster.gd
+	update_script_paths_documentation: step 142: viertel.gd
+	update_script_paths_documentation: step 143: waechter.gd
+	update_script_paths_documentation: step 144: wegweiser.gd
+	update_script_paths_documentation: step 145: welt2.gd
+	update_script_paths_documentation: step 146: welt3.gd
+	update_script_paths_documentation: step 147: welt6.gd
+	update_script_paths_documentation: step 148: werkbank2.gd
+	update_script_paths_documentation: step 149: werkstatt.gd
+	update_script_paths_documentation: step 150: werkzeuge2.gd
+	update_script_paths_documentation: step 151: wettbewerb.gd
+	update_script_paths_documentation: step 152: wetterhaus.gd
+	update_script_paths_documentation: step 153: wetterwette.gd
+	update_script_paths_documentation: step 154: wiesen.gd
+	update_script_paths_documentation: step 155: wildschau.gd
+	update_script_paths_documentation: step 156: wunder.gd
+	update_script_paths_documentation: step 157: wurf.gd
+	update_script_paths_documentation: step 158: zeitung.gd
+	update_script_paths_documentation: step 159: zonen.gd
+	update_script_paths_documentation: step 160: zonenleute.gd
+	update_script_paths_documentation: step 161: zonentexte.gd
+	update_script_paths_documentation: step 162: zunft.gd
 update_script_paths_documentation: end
-reimport: begin: (Re)Importing Assets steps: 15
+reimport: begin: (Re)Importing Assets steps: 32
 	reimport: step 0: Executing post-reimport operations...
 reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
