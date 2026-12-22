@@ -2,6 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
+const Rauch := preload("res://rauch.gd")
 const VERSION := 137  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
@@ -27,7 +28,7 @@ const BODY_R := 22.0        # so nah bekommen Baeume eine Kollision
 const MAX_DROPS := 500
 const GROUND_SHADER := """
 shader_type spatial;
-render_mode diffuse_toon, specular_disabled;
+render_mode diffuse_lambert_wrap, specular_disabled;
 uniform vec2 camp;
 uniform vec2 fab;
 uniform vec2 hain;
@@ -108,6 +109,7 @@ void fragment() {
 	col = mix(col, mix(dirt_a, dirt_b, floor(noise(pp * 0.45) * 3.0 + hash(floor(pp * 2.0) + 7.7) * 0.5) / 3.0), dirt);
 	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
 	ALBEDO = col;
+	EMISSION = col * 0.05;  // Boden bleibt unter den Kronen lesbar
 	ROUGHNESS = 1.0;
 }
 """
@@ -155,35 +157,35 @@ const SIZE_WOOD := [1, 2, 3]
 # Zonen: Gebiet, Holzart, Rinde, Blaetter, Kronenform
 const ZONES := [
 	{},
-	{"name": "Bambus-Lichtung", "wood": "Bambus", "bark": Color(0.62, 0.8, 0.32), "leaf": Color(0.45, 0.85, 0.3), "crown": "tuft"},
-	{"name": "Kiefernhain", "wood": "Kiefer", "bark": Color(0.5, 0.33, 0.2), "leaf": Color(0.18, 0.52, 0.3), "crown": "cone"},
-	{"name": "Farn-Senke", "wood": "Baumfarn", "bark": Color(0.42, 0.36, 0.22), "leaf": Color(0.3, 0.7, 0.25), "crown": "tuft"},
-	{"name": "Gummiwald", "wood": "Gummibaum", "bark": Color(0.58, 0.52, 0.44), "leaf": Color(0.3, 0.72, 0.25), "crown": "ball"},
-	{"name": "Bananen-Hain", "wood": "Bananenholz", "bark": Color(0.55, 0.5, 0.3), "leaf": Color(0.55, 0.85, 0.2), "crown": "tuft"},
-	{"name": "Teak-Tal", "wood": "Teak", "bark": Color(0.62, 0.42, 0.22), "leaf": Color(0.45, 0.72, 0.2), "crown": "ball"},
-	{"name": "Nebelwald", "wood": "Nebelholz", "bark": Color(0.5, 0.5, 0.56), "leaf": Color(0.45, 0.68, 0.62), "crown": "ball"},
-	{"name": "Orchideen-Hang", "wood": "Orchideenholz", "bark": Color(0.45, 0.35, 0.3), "leaf": Color(0.9, 0.45, 0.75), "crown": "ball"},
-	{"name": "Mahagoni-Schlucht", "wood": "Mahagoni", "bark": Color(0.58, 0.22, 0.15), "leaf": Color(0.28, 0.62, 0.2), "crown": "flat"},
-	{"name": "Mangrovensumpf", "wood": "Mangrove", "bark": Color(0.38, 0.32, 0.2), "leaf": Color(0.25, 0.52, 0.28), "crown": "flat"},
-	{"name": "Lianen-Dickicht", "wood": "Lianenholz", "bark": Color(0.35, 0.4, 0.22), "leaf": Color(0.18, 0.6, 0.22), "crown": "flat"},
-	{"name": "Ebenholz-Hoehen", "wood": "Ebenholz", "bark": Color(0.16, 0.13, 0.13), "leaf": Color(0.2, 0.48, 0.28), "crown": "cone"},
-	{"name": "Bambus-Schlucht", "wood": "Schluchtbambus", "bark": Color(0.55, 0.68, 0.3), "leaf": Color(0.4, 0.75, 0.3), "crown": "tuft"},  # Update 127 (war Wasserfall-Klippen)
-	{"name": "Herbst-Ahornwald", "wood": "Ahorn", "bark": Color(0.5, 0.38, 0.28), "leaf": Color(0.95, 0.42, 0.12), "crown": "ball"},
-	{"name": "Mangroven-Ufer", "wood": "Ufermangrove", "bark": Color(0.42, 0.36, 0.24), "leaf": Color(0.22, 0.5, 0.3), "crown": "flat"},  # Update 127 (war Eisenholz-Wald)
-	{"name": "Vulkanhang", "wood": "Glutholz", "bark": Color(0.26, 0.12, 0.1), "leaf": Color(0.98, 0.45, 0.15), "crown": "ball"},
-	{"name": "Aschewald", "wood": "Aschholz", "bark": Color(0.3, 0.28, 0.28), "leaf": Color(0.55, 0.55, 0.5), "crown": "cone"},
-	{"name": "Kristallgrotte", "wood": "Kristallholz", "bark": Color(0.5, 0.72, 0.92), "leaf": Color(0.55, 0.88, 1.0), "crown": "cone"},
-	{"name": "Leuchtpilz-Wald", "wood": "Mondholz", "bark": Color(0.35, 0.38, 0.6), "leaf": Color(0.45, 0.55, 0.95), "crown": "ball"},
-	{"name": "Wolkenwald", "wood": "Wolkenholz", "bark": Color(0.5, 0.55, 0.46), "leaf": Color(0.78, 0.88, 0.82), "crown": "ball"},  # Update 127: moosiger Nebelwald
-	{"name": "Kirschbluetengarten", "wood": "Kirschholz", "bark": Color(0.45, 0.25, 0.22), "leaf": Color(1.0, 0.7, 0.82), "crown": "flat"},
-	{"name": "Goldener Hain", "wood": "Goldholz", "bark": Color(0.82, 0.62, 0.2), "leaf": Color(1.0, 0.82, 0.25), "crown": "flat"},
-	{"name": "Sternenwald", "wood": "Sternholz", "bark": Color(0.18, 0.2, 0.32), "leaf": Color(0.3, 0.35, 0.85), "crown": "cone"},
-	{"name": "Kristall-Hain", "wood": "Prismenholz", "bark": Color(0.72, 0.8, 0.95), "leaf": Color(0.6, 0.95, 0.7), "crown": "cone"},  # Update 127 (war Regenbogen-Wald)
-	{"name": "Uralt-Grenze", "wood": "Uraltholz", "bark": Color(0.42, 0.26, 0.42), "leaf": Color(0.62, 0.36, 0.88), "crown": "ball"},
+	{"name": "Bambus-Lichtung", "wood": "Bambus", "bark": Color(0.62, 0.8, 0.32), "leaf": Color(0.45, 0.85, 0.3)},
+	{"name": "Kiefernhain", "wood": "Kiefer", "bark": Color(0.5, 0.33, 0.2), "leaf": Color(0.18, 0.52, 0.3)},
+	{"name": "Farn-Senke", "wood": "Baumfarn", "bark": Color(0.42, 0.36, 0.22), "leaf": Color(0.3, 0.7, 0.25)},
+	{"name": "Gummiwald", "wood": "Gummibaum", "bark": Color(0.58, 0.52, 0.44), "leaf": Color(0.3, 0.72, 0.25)},
+	{"name": "Bananen-Hain", "wood": "Bananenholz", "bark": Color(0.55, 0.5, 0.3), "leaf": Color(0.55, 0.85, 0.2)},
+	{"name": "Teak-Tal", "wood": "Teak", "bark": Color(0.62, 0.42, 0.22), "leaf": Color(0.45, 0.72, 0.2)},
+	{"name": "Nebelwald", "wood": "Nebelholz", "bark": Color(0.5, 0.5, 0.56), "leaf": Color(0.45, 0.68, 0.62)},
+	{"name": "Orchideen-Hang", "wood": "Orchideenholz", "bark": Color(0.45, 0.35, 0.3), "leaf": Color(0.9, 0.45, 0.75)},
+	{"name": "Mahagoni-Schlucht", "wood": "Mahagoni", "bark": Color(0.58, 0.22, 0.15), "leaf": Color(0.28, 0.62, 0.2)},
+	{"name": "Mangrovensumpf", "wood": "Mangrove", "bark": Color(0.38, 0.32, 0.2), "leaf": Color(0.25, 0.52, 0.28)},
+	{"name": "Lianen-Dickicht", "wood": "Lianenholz", "bark": Color(0.35, 0.4, 0.22), "leaf": Color(0.18, 0.6, 0.22)},
+	{"name": "Ebenholz-Hoehen", "wood": "Ebenholz", "bark": Color(0.2, 0.15, 0.17), "leaf": Color(0.16, 0.42, 0.26)},
+	{"name": "Bambus-Schlucht", "wood": "Schluchtbambus", "bark": Color(0.55, 0.68, 0.3), "leaf": Color(0.4, 0.75, 0.3)},  # Update 127 (war Wasserfall-Klippen)
+	{"name": "Herbst-Ahornwald", "wood": "Ahorn", "bark": Color(0.5, 0.38, 0.28), "leaf": Color(0.95, 0.42, 0.12)},
+	{"name": "Mangroven-Ufer", "wood": "Ufermangrove", "bark": Color(0.42, 0.36, 0.24), "leaf": Color(0.22, 0.5, 0.3)},  # Update 127 (war Eisenholz-Wald)
+	{"name": "Vulkanhang", "wood": "Glutholz", "bark": Color(0.26, 0.12, 0.1), "leaf": Color(0.98, 0.45, 0.15)},
+	{"name": "Aschewald", "wood": "Aschholz", "bark": Color(0.3, 0.28, 0.28), "leaf": Color(0.55, 0.55, 0.5)},
+	{"name": "Kristallgrotte", "wood": "Kristallholz", "bark": Color(0.5, 0.72, 0.92), "leaf": Color(0.55, 0.88, 1.0)},
+	{"name": "Leuchtpilz-Wald", "wood": "Mondholz", "bark": Color(0.35, 0.38, 0.6), "leaf": Color(0.45, 0.55, 0.95)},
+	{"name": "Wolkenwald", "wood": "Wolkenholz", "bark": Color(0.5, 0.55, 0.46), "leaf": Color(0.78, 0.88, 0.82)},  # Update 127: moosiger Nebelwald
+	{"name": "Kirschbluetengarten", "wood": "Kirschholz", "bark": Color(0.45, 0.25, 0.22), "leaf": Color(1.0, 0.7, 0.82)},
+	{"name": "Goldener Hain", "wood": "Goldholz", "bark": Color(0.82, 0.62, 0.2), "leaf": Color(1.0, 0.82, 0.25)},
+	{"name": "Sternenwald", "wood": "Sternholz", "bark": Color(0.18, 0.2, 0.32), "leaf": Color(0.3, 0.35, 0.85)},
+	{"name": "Kristall-Hain", "wood": "Prismenholz", "bark": Color(0.72, 0.8, 0.95), "leaf": Color(0.6, 0.95, 0.7)},  # Update 127 (war Regenbogen-Wald)
+	{"name": "Uralt-Grenze", "wood": "Uraltholz", "bark": Color(0.42, 0.26, 0.42), "leaf": Color(0.62, 0.36, 0.88)},
 	# Update 43: Insel-Baeume hinter dem Mega-Baum (t_zone MAX_ZONE+1..+3, Wert waechst mit eurer besten Zone mit)
-	{"name": "Riesenpilz-Wald", "wood": "Riesenpilz", "bark": Color(0.95, 0.8, 0.6), "leaf": Color(0.85, 0.2, 0.16), "crown": "flat"},
-	{"name": "Versteinerter Wald", "wood": "Steinholz", "bark": Color(0.7, 0.62, 0.5), "leaf": Color(0.72, 0.68, 0.58), "crown": "ball"},
-	{"name": "Schnee-Berg", "wood": "Schneetanne", "bark": Color(0.32, 0.22, 0.16), "leaf": Color(0.86, 0.93, 0.96), "crown": "cone"},
+	{"name": "Riesenpilz-Wald", "wood": "Riesenpilz", "bark": Color(0.95, 0.8, 0.6), "leaf": Color(0.85, 0.2, 0.16)},
+	{"name": "Versteinerter Wald", "wood": "Steinholz", "bark": Color(0.7, 0.62, 0.5), "leaf": Color(0.72, 0.68, 0.58)},
+	{"name": "Schnee-Berg", "wood": "Schneetanne", "bark": Color(0.32, 0.22, 0.16), "leaf": Color(0.86, 0.93, 0.96)},
 ]
 # Bossbaeume: kein Kampf, nur riesig viel Leben. Heilen sich, wenn keiner haut.
 const BOSSES := [
@@ -333,7 +335,7 @@ var Player = preload("res://player.gd")
 var vis_r := 150.0          # so weit werden Baeume gezeichnet (Einstellungen)
 var save_path := SAVE_PATH
 var plants_root: Node3D
-var plant_defs := []                 # Update 49: [Mesh, Dichte, Farben, Groesse, Hoehe, Sichtweite, Wiesen-Faktor]
+var unterholz: RefCounted            # unterholz.gd: Pflanzen je Zone
 var plant_vis := {}                  # Vector2i -> [MultiMeshInstance3D]
 var was_night := false
 var fireflies: CPUParticles3D
@@ -450,21 +452,14 @@ var t_size := PackedByteArray()
 var t_rot := PackedFloat32Array()
 var t_hp := PackedFloat32Array()
 var t_state := PackedByteArray()     # 0 steht, 1 Stumpf, 2 weg (Platz fuer Bossbaum)
-var t_slot := PackedInt32Array()     # Platz im MultiMesh seines Blocks
 var chunk_trees := {}                # Vector2i -> PackedInt32Array
-var chunk_vis := {}                  # Vector2i -> [trunk_mm, ball_mm, cone_mm]
+var chunk_vis := {}                  # Vector2i -> {mm: {Form: MultiMesh}, platz: {Baum: [Stamm-Platz, Kronen-Platz]}, inst: [Instanzen]}
 var tree_bodies := {}                # Index -> StaticBody3D (nur in Spielernaehe)
 var body_acc := 0.0
 var chunk_acc := 0.0
-var bark_mat: StandardMaterial3D
-var vc_mat: StandardMaterial3D
-var leaf_mat: StandardMaterial3D
 var wind_now := 1.0
-var leaf_cone: ShaderMaterial  # wie leaf_shader, ohne Blueten (Nadelbaeume)
-var leaf_shader: ShaderMaterial  # Update 57: Kronen im Wind (shaders/laub.gdshader); leaf_mat bleibt fuer fallende Kronen
-var trunk_mesh: Mesh
-var ball_mesh: Mesh
-var cone_mesh: Mesh
+var leaf_shader: ShaderMaterial  # Update 57: Kronen im Wind (shaders/laub.gdshader)
+var baum_mesh := {}                  # Form-Name -> Mesh (art/baeume.py)
 var tree_shapes := {}                # "r,h" -> CylinderShape3D
 var specials := {}                   # id -> Gold-, Boss- oder Mega-Baum
 var next_special := 1
@@ -497,7 +492,6 @@ var item_mats := {}
 var players_node: Node3D
 var sun: DirectionalLight3D
 var env_res: Environment
-var fire_flames: Array = []
 var sawdust_pile: MeshInstance3D
 var foot_pool: Array = []  # v30 Fussspuren (Decals, reihum wiederverwendet)
 var foot_i := 0
@@ -2120,31 +2114,38 @@ func _tree_mat(tex: String, scale: float) -> StandardMaterial3D:
 	return m
 
 
+## Kachel-Streifen (art/baum_texturen.py) in Ebenen schneiden: ein Material für alle Rinden, eins für alles Laub
+func _ebenen(pfad: String) -> Texture2DArray:
+	var im: Image = (load(pfad) as Texture2D).get_image()
+	if im == null:  # ohne Bildschirm gibt es keine Bilddaten
+		return null
+	if im.is_compressed():
+		im.decompress()
+	im.convert(Image.FORMAT_RGBA8)
+	var s := im.get_height()
+	var lagen: Array[Image] = []
+	for k in im.get_width() / s:
+		var t := im.get_region(Rect2i(k * s, 0, s, s))
+		t.generate_mipmaps()
+		lagen.append(t)
+	var arr := Texture2DArray.new()
+	arr.create_from_images(lagen)
+	return arr
+
+
 func _build_trees() -> void:
 	var t_start := Time.get_ticks_msec()
-	trunk_mesh = glb_mesh("res://models/baeume.glb", "Trunk")  # Blender: art/baeume.py
-	ball_mesh = glb_mesh("res://models/baeume.glb", "Ball")
-	cone_mesh = glb_mesh("res://models/baeume.glb", "Cone")
-	bark_mat = _mat(Color(0.55, 0.36, 0.22))
-	vc_mat = _tree_mat("res://textures/rinde.png", 0.5)  # art/texturen.py
-	leaf_mat = _tree_mat("res://textures/laub.png", 0.35)
-	if mobile:  # Handy von oben: Kronen/Staemme direkt vor der Kamera durchsichtig
-		for m in [vc_mat, leaf_mat]:
-			m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-			m.distance_fade_min_distance = 6.0
-			m.distance_fade_max_distance = 11.0
+	for z in BAUM.size():
+		for k in [0, 2]:
+			baum_mesh[BAUM[z][k]] = glb_mesh("res://models/baeume.glb", BAUM[z][k])  # Blender: art/baeume.py
 	leaf_shader = ShaderMaterial.new()
 	leaf_shader.shader = load("res://shaders/laub.gdshader")
-	leaf_shader.set_shader_parameter("tex", load("res://textures/laub.png"))
-	leaf_shader.set_shader_parameter("scale", 0.35)
+	leaf_shader.set_shader_parameter("laube", _ebenen("res://textures/laube.png"))
 	leaf_shader.set_shader_parameter("mob_fade", mobile)
-	leaf_cone = leaf_shader.duplicate()
-	leaf_cone.set_shader_parameter("bluete", false)
-	bark_shader = ShaderMaterial.new()  # v21: Rinde je Holzart, Jahresringe, Kerben (shaders/rinde.gdshader)
+	bark_shader = ShaderMaterial.new()  # Rinde je Holzart, Jahresringe, Kerben (shaders/rinde.gdshader)
 	bark_shader.shader = load("res://shaders/rinde.gdshader")
+	bark_shader.set_shader_parameter("rinden", _ebenen("res://textures/rinden.png"))
 	bark_shader.set_shader_parameter("mob_fade", mobile)
-	for k in [["t_furche", "rinde"], ["t_schuppe", "rinde_gold"], ["t_knorrig", "rinde_boss"], ["t_kristall", "kristall"]]:
-		bark_shader.set_shader_parameter(k[0], load("res://textures/%s.png" % k[1]))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7777
 	var gaps := FastNoiseLite.new()
@@ -2194,7 +2195,6 @@ func _add_tree(p: Vector3, z: int, s: int, rot: float) -> void:
 	var key := Vector2i(floori(p.x / CHUNK), floori(p.z / CHUNK))
 	if not chunk_trees.has(key):
 		chunk_trees[key] = PackedInt32Array()
-	t_slot.append(chunk_trees[key].size())
 	chunk_trees[key].append(i)
 	t_hp.append(tree_max_hp(i))
 
@@ -2287,98 +2287,142 @@ func _tree_colors(i: int) -> Array:
 	return [bark, leaf]
 
 
-## Setzt die drei Teile (Stamm, Kugel-Krone, Kegel-Krone) eines Baums im MultiMesh
-## v21: Rindenart je Zone (0 Furchen, 1 Bambus, 2 Schuppen, 3 Flecken, 4 knorrig, 5 Kristall, 6 Birke, 7 Glut)
-const BARK_KIND := [0, 1, 2, 3, 3, 3, 0, 3, 0, 0, 4, 4, 2, 1, 0, 4, 7, 4, 5, 6, 6, 6, 2, 5, 5, 4, 3, 4, 2]  # Update 127: 13 Bambus, 15 knorrig, 24 Kristall
-const WET_ZONES := [3, 7, 10, 11, 13, 15, 20]  # Moos und Naesse auf der Rinde
+## Überarbeitung Zonen: jede Zone hat ihre eigene Baum-Form. Je Zone: [Stamm, Rinden-Ebene, Krone, Laub-Ebene, Moos, Leuchten, Blüten, Blüten-Farbton]
+## Ebenen = Reihenfolge RINDEN / LAUBE in art/baum_texturen.py
+const BAUM := [
+	["StammBambus", 1, "KroneBambus", 2, 0.0, 0.0, 0.0, 0.0],     # 0 Ewiger Hain
+	["StammBambus", 1, "KroneBambus", 2, 0.0, 0.0, 0.0, 0.0],     # 1 Bambus
+	["StammWurzel", 2, "KroneTanne", 1, 0.0, 0.0, 0.0, 0.0],      # 2 Kiefer
+	["StammPalme", 3, "KroneFarn", 2, 0.55, 0.0, 0.0, 0.0],       # 3 Baumfarn
+	["StammBrett", 4, "KroneRund", 0, 0.0, 0.0, 0.0, 0.0],        # 4 Gummibaum: Brettwurzeln, fleckige Haut
+	["StammPalme", 3, "KroneBanane", 2, 0.0, 0.0, 0.0, 0.0],      # 5 Banane
+	["StammWurzel", 0, "KroneRund", 0, 0.0, 0.0, 0.0, 0.0],       # 6 Teak
+	["StammBrett", 5, "KroneMoos", 4, 0.9, 0.0, 0.0, 0.0],        # 7 Nebelholz: hängendes Moos
+	["StammKnorrig", 0, "KroneRund", 3, 0.3, 0.0, 1.0, 0.93],     # 8 Orchideenholz
+	["StammBrett", 0, "KroneBreit", 0, 0.0, 0.0, 0.0, 0.0],       # 9 Mahagoni: Schirmkrone
+	["StammStelz", 5, "KroneLiane", 0, 0.7, 0.0, 0.0, 0.0],       # 10 Mangrove: Stelzwurzeln
+	["StammKnorrig", 5, "KroneLiane", 0, 0.9, 0.0, 0.0, 0.0],     # 11 Lianen
+	["StammKahl", 0, "KroneSaeule", 0, 0.0, 0.0, 0.0, 0.0],       # 12 Ebenholz: schlanke Säulen
+	["StammBambus", 1, "KroneBambus", 2, 0.35, 0.0, 0.0, 0.0],    # 13 Schluchtbambus
+	["StammWurzel", 8, "KroneRund", 0, 0.0, 0.0, 0.0, 0.0],       # 14 Ahorn
+	["StammStelz", 4, "KroneBreit", 0, 0.4, 0.0, 0.0, 0.0],       # 15 Ufermangrove
+	["StammKahl", 6, "KroneKahl", 0, 0.0, 0.5, 0.0, 0.0],         # 16 Glutholz
+	["StammKahl", 9, "KroneKahl", 5, 0.0, 0.0, 0.0, 0.0],         # 17 Aschholz
+	["StammKristall", 7, "KroneKristall", 6, 0.0, 0.5, 0.0, 0.0], # 18 Kristallholz
+	["StammPilz", 12, "KronePilz", 5, 0.0, 1.0, 0.0, 0.0],        # 19 Mondholz: Riesenpilze
+	["StammWurzel", 8, "KroneWolke", 5, 0.85, 0.0, 0.0, 0.0],     # 20 Wolkenholz
+	["StammKnorrig", 0, "KroneBreit", 3, 0.0, 0.0, 1.0, 0.97],    # 21 Kirsche
+	["StammWurzel", 10, "KroneBreit", 0, 0.0, 0.0, 0.0, 0.0],     # 22 Goldholz
+	["StammWurzel", 11, "KroneStern", 7, 0.0, 1.0, 0.0, 0.0],     # 23 Sternholz
+	["StammKristall", 7, "KroneKristall", 6, 0.0, 0.35, 0.0, 0.0], # 24 Prismenholz
+	["StammKnorrig", 5, "KroneMoos", 0, 0.35, 0.0, 0.0, 0.0],     # 25 Uraltholz
+	["StammPilz", 12, "KronePilz", 5, 0.0, 0.25, 0.0, 0.0],       # 26 Insel: Riesenpilz
+	["StammWurzel", 4, "KroneRund", 5, 0.0, 0.0, 0.0, 0.0],       # 27 Insel: Steinholz
+	["StammWurzel", 2, "KroneTanne", 1, 0.0, 0.0, 0.0, 0.0],      # 28 Insel: Schneetanne
+]
+const RAND_BAUM := [[], ["StammWurzel", 0, "KroneRund", 0, 0.0, 0.0, 0.0, 0.0], ["StammWurzel", 2, "KroneTanne", 1, 0.0, 0.0, 0.0, 0.0]]
+## Kronen-Maß: [Breite mal cr, Höhe (> 0 mal cr, < 0 mal Baumhöhe), Lage als Anteil der Baumhöhe]
+const KRONE := {"KroneBambus": [0.95, 1.0, 0.97], "KroneFarn": [1.25, 1.1, 1.0], "KroneBanane": [1.2, 1.15, 0.99], "KroneRund": [1.05, 0.9, 1.0],
+	"KroneBreit": [1.3, 1.0, 1.0], "KroneMoos": [1.1, 0.95, 1.0], "KroneLiane": [1.25, 0.95, 1.0], "KroneWolke": [1.12, 0.9, 1.0],
+	"KroneSaeule": [0.85, -0.3, 0.84], "KroneTanne": [0.95, -0.78, 0.7], "KroneStern": [0.95, -0.78, 0.7], "KroneKahl": [1.05, 1.0, 1.0],
+	"KroneKristall": [1.0, 1.15, 0.99], "KronePilz": [1.25, 1.2, 0.98]}
 var bark_shader: ShaderMaterial
 
 
-func _tree_xf(i: int, mms: Array, j: int) -> void:
+func _baum(i: int) -> Array:
+	var ek := _edge_kind(i)
+	return RAND_BAUM[ek] if ek > 0 else BAUM[t_zone[i]]
+
+
+## Die sichtbaren Teile eines Baums: [[Form, Lage, Farbe, Zusatz-Werte für den Shader] Stamm, (gleich) Krone]. Stumpf und Lücke haben keine Krone.
+func tree_teile(i: int) -> Array:
+	var b := _baum(i)
 	var r := tree_r(i)
 	var h := tree_h(i)
 	var p := tree_pos(i)
 	var rot := Basis(Vector3.UP, t_rot[i])
-	var zero := Transform3D(Basis().scaled(Vector3.ONE * 0.001), p)
 	var cols := _tree_colors(i)
-	var shape: String = ["", "ball", "cone"][_edge_kind(i)] if _edge_kind(i) > 0 else ZONES[maxi(t_zone[i], 1)].crown
-	var xt := zero
-	var xb := zero
-	var xc := zero
-	if t_state[i] == 0:
-		xt = Transform3D(rot.scaled(Vector3(r, h, r)), p + Vector3(0, h / 2.0, 0))
-		var cr := r * 3.2 + 1.2
-		match shape:
-			"tuft":
-				xb = Transform3D(rot.scaled(Vector3(cr * 0.55, cr * 0.75, cr * 0.55)), p + Vector3(0, h, 0))
-			"flat":
-				xb = Transform3D(rot.scaled(Vector3(cr * 1.3, cr * 0.45, cr * 1.3)), p + Vector3(0, h, 0))
-			"cone":
-				xc = Transform3D(rot.scaled(Vector3(cr * 0.85, h * 0.75, cr * 0.85)), p + Vector3(0, h * 0.72, 0))
-			_:
-				xb = Transform3D(rot.scaled(Vector3(cr, cr * 0.85, cr)), p + Vector3(0, h, 0))
-	elif t_state[i] == 1:
+	if t_state[i] > 1:
+		return []
+	if t_state[i] == 1:
 		var sh := minf(0.9, h * 0.12)
-		xt = Transform3D(rot.scaled(Vector3(r, sh, r)), p + Vector3(0, sh / 2.0, 0))
-	mms[0].set_instance_transform(j, xt)
-	mms[0].set_instance_color(j, cols[0])
-	var z := maxi(t_zone[i], 0)
-	var dmg := 0.0 if t_state[i] != 0 else clampf(1.0 - t_hp[i] / maxf(1.0, tree_max_hp(i)), 0.0, 1.0)
-	mms[0].set_instance_custom_data(j, Color([BARK_KIND[z], 0, 2][_edge_kind(i)] / 8.0, 1.0 if t_state[i] == 1 else 0.0, dmg, 1.0 if z in WET_ZONES else 0.0))
-	mms[1].set_instance_transform(j, xb)
-	mms[1].set_instance_color(j, cols[1])
-	mms[2].set_instance_transform(j, xc)
-	mms[2].set_instance_color(j, cols[1])
+		return [[b[0], Transform3D(rot * Basis.from_scale(Vector3(r, sh, r)), p + Vector3(0, sh / 2.0, 0)), cols[0], Color(b[1] / 16.0, 1.0, 0.0, 0.0)]]
+	var cr := r * 3.2 + 1.2
+	var k: Array = KRONE[b[2]]
+	var hoch: float = cr * k[1] if k[1] > 0.0 else -h * k[1]
+	var dmg := clampf(1.0 - t_hp[i] / maxf(1.0, tree_max_hp(i)), 0.0, 1.0)
+	return [[b[0], Transform3D(rot * Basis.from_scale(Vector3(r, h, r)), p + Vector3(0, h / 2.0, 0)), cols[0], Color(b[1] / 16.0, 0.0, dmg, b[4])],
+		[b[2], Transform3D(rot * Basis.from_scale(Vector3(cr * k[0], hoch, cr * k[0])), p + Vector3(0, h * k[2], 0)), cols[1], Color(b[3] / 8.0, b[5], b[6], b[7])]]
 
+
+func _tree_xf(i: int, ck: Dictionary) -> void:
+	var teile := tree_teile(i)
+	var b := _baum(i)
+	for k in 2:
+		var mm: MultiMesh = ck.mm[b[k * 2]]
+		var j: int = ck.platz[i][k]
+		if k >= teile.size():
+			mm.set_instance_transform(j, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), tree_pos(i)))
+			continue
+		mm.set_instance_transform(j, teile[k][1])
+		mm.set_instance_color(j, teile[k][2])
+		mm.set_instance_custom_data(j, teile[k][3])
 
 func _build_chunk(key: Vector2i) -> void:
 	var ids: PackedInt32Array = chunk_trees[key]
-	var mms := []
-	for m in [trunk_mesh, ball_mesh, cone_mesh]:
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.use_custom_data = m == trunk_mesh
-		mm.mesh = m
-		mm.instance_count = ids.size()
-		mms.append(mm)
-	for j in ids.size():
-		_tree_xf(ids[j], mms, j)
-	var mmis := []
-	for mm in mms:
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.material_override = bark_shader if mm == mms[0] else (leaf_cone if mm == mms[2] else leaf_shader)
+	var n := {}  # Form -> Anzahl: nur die Formen, die hier wirklich stehen
+	var platz := {}
+	for i in ids:
+		var b := _baum(i)
+		platz[i] = [n.get(b[0], 0), n.get(b[2], 0)]
+		n[b[0]] = platz[i][0] + 1
+		n[b[2]] = platz[i][1] + 1
+	var ck := {"mm": {}, "platz": platz, "inst": []}
+	for form in n:
+		var mmi := _baum_mmi(form, n[form])
 		mmi.visibility_range_end = vis_r
 		mmi.visibility_range_end_margin = 15.0
 		add_child(mmi)
-		mmis.append(mmi)
-	chunk_vis[key] = mms + [mmis]  # [trunk_mm, ball_mm, cone_mm, [Instanzen]]
+		ck.mm[form] = mmi.multimesh
+		ck.inst.append(mmi)
+	for i in ids:
+		_tree_xf(i, ck)
+	chunk_vis[key] = ck
 
+
+func _baum_mmi(form: String, n: int) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.use_custom_data = true
+	mm.mesh = baum_mesh[form]
+	mm.instance_count = n
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = bark_shader if form.begins_with("Stamm") else leaf_shader
+	return mmi
 
 func _set_tree_visual(i: int) -> void:
 	var key := _chunk_of(i)
 	if chunk_vis.has(key):
-		_tree_xf(i, chunk_vis[key], t_slot[i])
-
+		_tree_xf(i, chunk_vis[key])
 
 ## Baum wackelt kurz, wenn man draufhaut
 func wobble_tree(i: int) -> void:
 	var key := _chunk_of(i)
 	if not chunk_vis.has(key) or t_state[i] != 0:
 		return
-	var mms: Array = chunk_vis[key]
-	var j := t_slot[i]
-	var base := [mms[0].get_instance_transform(j), mms[1].get_instance_transform(j), mms[2].get_instance_transform(j)]
+	var ck: Dictionary = chunk_vis[key]
+	var teile := tree_teile(i)
 	var p := tree_pos(i)
 	var tw := create_tween()
 	tw.tween_method(func(v: float):
 		if t_state[i] != 0:
 			return
 		var b := Basis(Vector3(1, 0, 0.3).normalized(), sin(v * PI * 3.0) * 0.05 * (1.0 - v))
-		for k in 3:
-			var x: Transform3D = base[k]
-			mms[k].set_instance_transform(j, Transform3D(b * x.basis, p + b * (x.origin - p))), 0.0, 1.0, 0.35)
+		for k in 2:
+			var x: Transform3D = teile[k][1]
+			(ck.mm[teile[k][0]] as MultiMesh).set_instance_transform(ck.platz[i][k], Transform3D(b * x.basis, p + b * (x.origin - p))), 0.0, 1.0, 0.35)
 
 
 ## Baut die Bloecke in Sichtweite nach und nach (damit der Start schnell geht)
@@ -2403,7 +2447,7 @@ func _stream_chunks(delta: float) -> void:
 	for n in mini(todo.size(), 4):
 		_build_chunk(todo[n][1])
 	# Update 49: Pflanzen in der Naehe bauen, weit entfernte Bloecke wieder wegwerfen (riesige Karte)
-	if plant_defs.is_empty():
+	if unterholz == null:
 		return
 	var prad := int(ceil(PLANT_R / CHUNK))
 	var ptodo := []
@@ -2430,7 +2474,7 @@ func _drop_far_chunks(cp: Vector3) -> void:
 		if Vector2((k.x + 0.5) * CHUNK - cp.x, (k.y + 0.5) * CHUNK - cp.z).length() > vis_r + CHUNK * 3.0:
 			far.append(k)
 	for k in far:
-		for mmi in chunk_vis[k][3]:
+		for mmi in chunk_vis[k].inst:
 			mmi.queue_free()
 		chunk_vis.erase(k)
 	far.clear()
@@ -3621,29 +3665,13 @@ func _campfire(pos: Vector3, parent: Node) -> void:
 		l.rotation = Vector3(PI / 2, i * PI / 4, 0)
 		l.position.y = 0.2
 		f.add_child(l)
-	var flame := MeshInstance3D.new()
-	flame.mesh = _cyl(0.0, 0.5, 1.2, 8)
-	var fm := StandardMaterial3D.new()
-	fm.albedo_color = Color(1, 0.5, 0.1)
-	fm.emission_enabled = true
-	fm.emission = Color(1, 0.45, 0.05)
-	fm.emission_energy_multiplier = 3.0
-	flame.material_override = fm
-	flame.position.y = 0.8
-	f.add_child(flame)
-	flame.scale = Vector3(0.8, 0.7, 0.8)
-	fire_flames.append(flame)
 	if DisplayServer.get_name() != "headless":  # v30: echte Flammen, Funken und Rauch
-		f.add_child(_fire_emitter(Color(1, 0.55, 0.1), 28, 0.75, 0.28, 2.6, 25.0))
-		f.add_child(_fire_emitter(Color(1, 0.85, 0.3), 14, 1.6, 0.05, 4.5, 35.0))
-		var smoke := _fire_emitter(Color(0.78, 0.76, 0.74), 8, 3.0, 0.4, 1.2, 12.0)
-		smoke.position.y = 1.6
-		var sm: StandardMaterial3D = smoke.material_override
-		sm.emission_enabled = false
-		sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		sm.albedo_color.a = 0.22
-		smoke.scale_amount_curve.set_point_value(0, 0.5)
-		smoke.scale_amount_curve.set_point_value(1, 1.6)
+		var zungen := Rauch.flammen(14, 1.15, 0.26)
+		zungen.position.y = 0.3
+		f.add_child(zungen)
+		f.add_child(_fire_emitter(Color(1, 0.7, 0.25), 10, 1.6, 0.022, 2.2, 35.0))
+		var smoke := Rauch.neu(Color(0.72, 0.7, 0.68, 0.4), 12, 3.4, 1.0, 1.1, 0.15)
+		smoke.position.y = 1.5
 		f.add_child(smoke)
 	var light := OmniLight3D.new()
 	light.light_color = Color(1, 0.6, 0.25)
@@ -3716,84 +3744,15 @@ func _fire_emitter(c: Color, amount: int, life: float, sz: float, up: float, spr
 	return e
 
 
-## Bueschel, Farne, Blumen, Pilze und Steine (alles MultiMesh, in Bloecken)
+## Unterholz je Zone (unterholz.gd): alles MultiMesh, in Blöcken, gebaut erst wenn man in die Nähe kommt
 func _build_plants() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 555
-	# Update 39: echte Modelle aus art/pflanzen.py; "Tint"-Teile werden pro Exemplar eingefaerbt
-	var pf := "res://models/pflanzen.glb"
-	# Update 49: Pflanzen werden pro Block erst gebaut, wenn man in die Naehe kommt (riesige Karte)
-	# Dichte = so viele pro Quadratmeter wie frueher auf der kleinen Karte
-	plant_defs = [
-		[glb_mesh(pf, "Busch"), 0.0212, [Color(0.3, 0.62, 0.25), Color(0.4, 0.7, 0.28), Color(0.25, 0.5, 0.22)], Vector2(0.8, 1.7), 0.0, 85.0, 1.0],
-		[glb_mesh(pf, "Farn"), 0.0212, [Color(0.4, 0.75, 0.25), Color(0.55, 0.82, 0.3)], Vector2(0.9, 1.6), 0.0, 85.0, 1.0],
-		[glb_mesh(pf, "Blume"), 0.0135, [Color(1, 0.45, 0.65), Color(1, 0.9, 0.35), Color(0.72, 0.55, 1), Color(1, 1, 1), Color(1, 0.55, 0.3)], Vector2(0.9, 1.5), 0.0, 85.0, 4.0],
-		[glb_mesh(pf, "Pilz"), 0.0048, [Color(0.95, 0.22, 0.2), Color(0.92, 0.6, 0.3), Color(0.75, 0.45, 0.85)], Vector2(0.8, 1.8), 0.0, 85.0, 1.0],
-		[glb_mesh(pf, "Stein"), 0.0029, [Color.WHITE], Vector2(0.6, 2.0), -0.1, 85.0, 1.0],
-		[glb_mesh(pf, "Gras"), 0.0674, [Color(0.45, 0.75, 0.3), Color(0.55, 0.82, 0.32), Color(0.38, 0.66, 0.26)], Vector2(0.8, 1.6), 0.0, 55.0, 2.0],
-		# Grafik: dichter Buschsaum am Camp-Rand (d[7] = nur bis zu diesem Zonen-Abstand, nicht in Baeume)
-		[glb_mesh(pf, "Busch"), 0.03, [Color(0.3, 0.6, 0.24), Color(0.36, 0.66, 0.26), Color(0.26, 0.5, 0.2)], Vector2(1.3, 2.4), 0.0, 85.0, 1.0, ZR[0] + EDGE_BAND],
-	]
-	for m in [glb_mesh(pf, "Busch"), glb_mesh(pf, "Farn"), glb_mesh(pf, "Blume"), glb_mesh(pf, "Pilz"), glb_mesh(pf, "Gras")]:
-		for si in m.get_surface_count():
-			var sm := m.surface_get_material(si) as StandardMaterial3D
-			if sm and sm.resource_name.begins_with("Tint"):
-				sm.vertex_color_use_as_albedo = true
-			if sm and m == plant_defs[0][0]:  # Büsche haben keine Kollision: steht die Kamera drin, sieht man durch
-				sm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER
-				sm.distance_fade_min_distance = 1.0
-				sm.distance_fade_max_distance = 2.6
+	unterholz = preload("res://unterholz.gd").new(self)
 	plants_root = Node3D.new()
 	add_child(plants_root)
 
 
-## Update 49: Pflanzen eines Blocks (immer gleich, weil der Zufall vom Block abhaengt). Auf Wiesen mehr Blumen und Gras.
 func _plant_chunk(key: Vector2i) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash(key) + 555
-	var mmis := []
-	var r_in: float = ZR[0] + 1.0
-	var r_out: float = ZR[MAX_ZONE] - 2.0
-	for d in plant_defs:
-		var want: float = CHUNK * CHUNK * float(d[1])
-		var xs := []
-		var cs := []
-		var tries := int(want * float(d[6])) + 1
-		for k in tries:
-			var pos := Vector3((key.x + rng.randf()) * CHUNK, 0, (key.y + rng.randf()) * CHUNK)
-			var sc := rng.randf_range(d[3].x, d[3].y)
-			var rot := rng.randf() * TAU
-			var hy := rng.randf_range(0.8, 1.2)
-			var c: Color = d[2][rng.randi() % d[2].size()].darkened(rng.randf() * 0.15)
-			var keep := rng.randf()
-			var dc := _dist_c(pos)
-			if (dc < r_in and (d[5] > 60.0 or not lplan.gruen(pos))) or dc > r_out or (d.size() > 7 and (dc > float(d[7]) or _tree_near(pos, sc * 0.9))):
-				continue
-			# Wiese: mehr Blumen und Gras (Faktor d[6]), im Wald normal viele
-			if keep * float(d[6]) > (float(d[6]) if _meadow(pos) else 1.0):
-				continue
-			if pos.distance_to(FAB_POS) < FAB_HALF + 1.5 or (absf(pos.z - CENTER.z) < 2.4 and absf(pos.x) < 82.0) or pos.distance_to(GEHEIM_POS) < 5.5 or _near_lichtung(pos, 6.0) or _on_trail(pos, 1.6) or pos.distance_to(feste.FEST) < 15.0 or lplan.flaeche(pos, "", 1.0) != "" or (draussen and draussen.frei_halten(pos)) or (funktionen and funktionen.frei_halten(pos)):
-				continue
-			xs.append(Transform3D(Basis(Vector3.UP, rot).scaled(Vector3(sc, sc * hy, sc)), pos + Vector3(0, float(d[4]) * sc, 0)))
-			cs.append(c)
-		if xs.is_empty():
-			continue
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		mm.mesh = d[0]
-		mm.instance_count = xs.size()
-		for i in xs.size():
-			mm.set_instance_transform(i, xs[i])
-			mm.set_instance_color(i, cs[i])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mmi.visibility_range_end = d[5]
-		mmi.visibility_range_end_margin = 10.0
-		plants_root.add_child(mmi)
-		mmis.append(mmi)
-	plant_vis[key] = mmis
+	plant_vis[key] = unterholz.block(key)
 
 
 func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
@@ -5599,14 +5558,14 @@ func _update_daylight() -> void:
 	env_res.fog_light_color = Color(0.1, 0.13, 0.28).lerp(Color(0.8, 0.8, 0.74), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)  # Update 130: warmer leichter Dunst
 	welt2.licht(day)  # Update 66: tiefe Zonen heller, Nebel, Finsternis, Vollmond
 	zonen.licht(day)  # Update 127: Stimmung der spaeten Zonen
+	for m in [bark_shader, leaf_shader, unterholz.stoff, zonen.blick_stoff]:
+		m.set_shader_parameter("tag", day)
+	Rauch.licht(day)
 	_event_visuals()
 	var flicker := 1.0 + sin(Time.get_ticks_msec() * 0.013) * 0.08 + sin(Time.get_ticks_msec() * 0.031) * 0.05
 	for l in fire_lights:
 		if is_instance_valid(l):
 			l.light_energy = lerpf(4.0, 1.0, day) * flicker
-	for fl in fire_flames:
-		if is_instance_valid(fl):
-			fl.scale = Vector3(0.8, 0.7 * flicker * flicker, 0.8)
 	if is_night() != was_night:
 		was_night = is_night()
 		for l in get_tree().get_nodes_in_group("night_lights"):
@@ -6679,24 +6638,18 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 		float_text(tp + Vector3(0, h * 0.7, 0), ["TIMBER!", "BAUM FAELLT!", "ACHTUNG!", "TIMBEEER!"][randi() % 4], Color(1, 0.75, 0.25), 72)
 		play_sfx("creak", tp + Vector3(0, h * 0.5, 0), -4.0, randf_range(0.85, 1.15))
 	var cols := _tree_colors(idx)
-	var faller := Node3D.new()  # fallende Kopie, der echte Baum ist jetzt ein Stumpf
+	var faller := Node3D.new()  # fallende Kopie in derselben Form, der echte Baum ist jetzt ein Stumpf
 	faller.position = tp
 	add_child(faller)
-	var tr := MeshInstance3D.new()
-	tr.mesh = trunk_mesh
-	tr.material_override = vc_mat.duplicate()
-	tr.material_override.albedo_color = cols[0]
-	tr.scale = Vector3(r, h, r)
-	tr.position.y = h / 2.0
-	faller.add_child(tr)
-	var cr := MeshInstance3D.new()
-	cr.mesh = ball_mesh
-	cr.material_override = leaf_mat.duplicate()
-	cr.material_override.albedo_color = cols[1]
-	var c := r * 3.2 + 1.2
-	cr.scale = Vector3(c, c * 0.8, c)
-	cr.position.y = h
-	faller.add_child(cr)
+	t_state[idx] = 0
+	var teile := tree_teile(idx)
+	t_state[idx] = 1
+	for t in teile:
+		var mmi := _baum_mmi(t[0], 1)
+		mmi.multimesh.set_instance_transform(0, Transform3D(t[1].basis, t[1].origin - tp))
+		mmi.multimesh.set_instance_color(0, t[2])
+		mmi.multimesh.set_instance_custom_data(0, t[3])
+		faller.add_child(mmi)
 	var axis := Vector3.UP.cross(dir).normalized()
 	if axis.length() < 0.5:
 		axis = Vector3.RIGHT
@@ -9746,7 +9699,7 @@ func _apply_settings() -> void:
 			DisplayServer.window_set_mode(want)
 	vis_r = clampf(float(cfg.view), 60.0, 300.0)
 	for key in chunk_vis:
-		for mmi in chunk_vis[key][3]:
+		for mmi in chunk_vis[key].inst:
 			mmi.visibility_range_end = vis_r
 	var q: int = clampi(int(cfg.quality), 0, 3)
 	if sun:
@@ -13826,7 +13779,6 @@ var event_acc := 420.0
 var event_fx_acc := 0.0
 var rain: CPUParticles3D
 var event_flash := 0.0
-var rain_mode := ""
 
 
 func _event_tick(delta: float) -> void:
@@ -13926,22 +13878,27 @@ func lightning(pos: Vector3) -> void:
 func _event_visuals() -> void:
 	if rain == null:
 		rain = CPUParticles3D.new()
-		rain.amount = 500
-		rain.lifetime = 1.2
+		rain.amount = 700
+		rain.lifetime = 0.95
 		rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-		rain.emission_box_extents = Vector3(18, 1, 18)
-		rain.direction = Vector3.DOWN
-		rain.spread = 4.0
-		rain.initial_velocity_min = 18.0
-		rain.initial_velocity_max = 22.0
-		rain.gravity = Vector3(0, -10, 0)
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.03, 0.5, 0.03)
-		rain.mesh = bm
+		rain.emission_box_extents = Vector3(16, 3, 16)
+		rain.direction = Vector3(0.06, -1, 0.03)
+		rain.spread = 1.0
+		rain.initial_velocity_min = 17.0
+		rain.initial_velocity_max = 21.0
+		rain.gravity = Vector3(0, -4, 0)
+		var qm := QuadMesh.new()  # dünne Fäden, zur Kamera gedreht, nah an der Kamera ausgeblendet
+		qm.size = Vector2(0.014, 0.75)
+		rain.mesh = qm
+		rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		var rm := StandardMaterial3D.new()
 		rm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		rm.albedo_color = Color(0.7, 0.8, 1.0, 0.55)
+		rm.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+		rm.albedo_color = Color(0.72, 0.82, 0.94, 0.34)
 		rm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		rm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+		rm.distance_fade_min_distance = 0.8
+		rm.distance_fade_max_distance = 3.0
 		rain.material_override = rm
 		rain.emitting = false
 		add_child(rain)
@@ -13949,15 +13906,11 @@ func _event_visuals() -> void:
 	rain.emitting = on
 	if on and local_player and is_instance_valid(local_player):
 		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
-	if on and rain_mode != world_event:
-		rain_mode = world_event  # nur beim Wechsel umstellen: amount/lifetime setzen startet die Partikel neu
-		(rain.material_override as StandardMaterial3D).albedo_color = Color(0.75, 0.82, 1.0, 0.7)
 	_goldregen_visuals(in_game and world_event == "goldregen")
 	if leaf_shader:  # Update 57: Sturm schuettelt die Kronen, langsam ueberblenden
 		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0)  # Update 91: Boeen
 		wind_now = move_toward(wind_now, wt, get_process_delta_time() * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
-		leaf_cone.set_shader_parameter("wind", wind_now)
 	if world_event == "regen" or (world_event == "" and draussen and draussen.klima.regnet()):
 		sun.light_energy *= 0.6
 	if world_event == "gewitter":
@@ -19260,7 +19213,7 @@ func _camp_extras(mill: Node3D) -> void:
 	k.position = Vector3(9.9, 0, -3.3)
 	k.scale = Vector3.ONE * 1.4
 	mill.add_child(k)
-	camp_kettle_smoke = _fire_emitter(Color(1, 1, 1, 0.25), 10, 2.2, 0.16, 0.6, 12.0)
+	camp_kettle_smoke = Rauch.neu(Color(0.95, 0.95, 0.95, 0.4), 8, 2.0, 0.4, 0.5, 0.04)
 	camp_kettle_smoke.position = Vector3(9.9, 0.95, -3.0)
 	mill.add_child(camp_kettle_smoke)
 	_camp_signs.call_deferred()
@@ -19270,7 +19223,7 @@ func _camp_extras(mill: Node3D) -> void:
 func _camp_signs() -> void:  # Update 132: die Namensschilder stehen jetzt an der Straße (schilder.gd), hier bleibt nur der Rauch
 	var st: Node3D = station_nodes.get("schmiede")
 	if st:  # Rauch aus dem Schornstein
-		var smoke := _fire_emitter(Color(0.85, 0.85, 0.85, 0.22), 14, 4.0, 0.45, 0.9, 14.0)
+		var smoke := Rauch.neu(Color(0.7, 0.69, 0.68, 0.6), 14, 4.5, 1.5, 0.9, 0.12)
 		smoke.position = Vector3(-3, 6.6, -1.5)
 		st.add_child(smoke)
 
@@ -20373,9 +20326,8 @@ func _build_vulkan() -> void:
 	vulkan.add_child(body)
 	if DisplayServer.get_name() == "headless":
 		return
-	vulkan_smoke = _fire_emitter(Color(0.35, 0.33, 0.32, 0.5), 40, 9.0, 4.5, 3.5, 16.0)
+	vulkan_smoke = Rauch.neu(Color(0.38, 0.34, 0.33, 0.8), 34, 9.0, 13.0, 3.6, 3.0)
 	vulkan_smoke.position = Vector3(0, 39.0, 0)
-	vulkan_smoke.emission_sphere_radius = 4.0
 	vulkan.add_child(vulkan_smoke)
 	var glow := OmniLight3D.new()
 	glow.light_color = Color(1.0, 0.5, 0.2)
@@ -20463,7 +20415,7 @@ func lava_bomb(target: Vector3) -> void:
 	add_child(b)
 	var start := VULKAN_POS + Vector3(0, VULKAN_TOP + 1.0, 0)
 	b.global_position = start
-	var trail := _fire_emitter(Color(0.3, 0.28, 0.27, 0.6), 24, 1.6, 0.9, 0.4, 10.0)
+	var trail := Rauch.neu(Color(0.34, 0.31, 0.3, 0.8), 24, 1.6, 2.2, 0.5, 0.3)
 	b.add_child(trail)
 	var peak := 25.0 + randf() * 20.0
 	var tw := b.create_tween()
@@ -21660,16 +21612,14 @@ func tukan_fx(peer: int, msg: String) -> void:
 
 func _jz_tick(delta: float) -> void:
 	var jz := jahreszeit()
-	if jz != jz_shown and leaf_mat:
+	if jz != jz_shown and leaf_shader:
 		if jz_shown >= 0 and in_game:
 			notify_local("Die Jahreszeit wechselt: jetzt ist %s! Bonus: %s" % [JZ_NAMES[jz], JZ_BONUS[jz]])
 			if multiplayer.multiplayer_peer and multiplayer.is_server():
 				_ensure_auftraege()
 		jz_shown = jz
 		var tint: Color = JZ_TINT[jz] * (draussen.klima.blatt() if draussen else Color.WHITE)  # Update 122: Trockenzeit gelber
-		leaf_mat.albedo_color = tint
 		leaf_shader.set_shader_parameter("tint", tint)
-		leaf_cone.set_shader_parameter("tint", tint)
 	if not in_game or local_player == null or DisplayServer.get_name() == "headless":
 		return
 	if world_event != last_event_seen:  # nach dem Gewitter kommt der Regenbogen
@@ -22560,10 +22510,7 @@ func _build_wasserfall(p: Vector3) -> void:
 	mist.initial_velocity_min = 0.8
 	mist.initial_velocity_max = 1.8
 	mist.gravity = Vector3(0, -0.6, 0)
-	var bm := BoxMesh.new()
-	bm.size = Vector3.ONE * 0.15
-	mist.mesh = bm
-	mist.material_override = _mat(Color(0.85, 0.95, 1.0))
+	Rauch.rauchen(mist, Color(0.9, 0.97, 1.0, 0.55), 0.9)
 	mist.position = p + face * 1.4 + Vector3(0, 0.3, 0)
 	add_child(mist)
 
