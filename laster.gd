@@ -7,7 +7,7 @@ extends Node
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
-const GLB := "res://models/laster.glb"
+const GLB := "res://models/handel.glb"  # Update 149: art/handel.py
 const PLATZ := AABB(Vector3(-1.7, 0.1, -4.4), Vector3(3.4, 3.7, 8.8))
 const KAP := 40                 # Stämme auf der Ladefläche
 const V_VOR := 16.0
@@ -63,6 +63,8 @@ func bauen() -> void:
 	main.add_child(node)
 	var m := MeshInstance3D.new()
 	m.mesh = main.glb_mesh(GLB, "Laster")
+	var park: Node3D = main._part(main, main.glb_mesh(GLB, "LasterPlatz"), null, main.LP.ort("Laster"))  # Parkplatz bleibt stehen, wenn der Laster fährt
+	park.rotation.y = main.LP.dreh("Laster")
 	node.add_child(m)
 	for p in RAEDER:
 		var r := MeshInstance3D.new()

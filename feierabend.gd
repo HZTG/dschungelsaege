@@ -33,7 +33,7 @@ func bauen() -> void:
 	tafel.name = "Kreidetafel"
 	main.add_child(tafel)
 	tafel.position = main._flat(main.FIRE_POS) + Vector3(-4.5, 0, 2.0)
-	cl.mi("Kreidetafel", tafel)
+	cl.mi("Kreidetafel", tafel, Vector3.ZERO, 0.0, cl.PLATZ)
 	tafel_txt = Label3D.new()
 	tafel_txt.font = main.font_bold
 	tafel_txt.font_size = 26

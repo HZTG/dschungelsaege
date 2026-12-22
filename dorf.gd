@@ -254,7 +254,7 @@ func _dorf() -> void:
 	st.position = BROT_POS
 	st.rotation.y = LP.dreh("Brot")
 	main.add_child(st)
-	_part(st, "Brotstand", Vector3.ZERO)
+	main._part(st, main.glb_mesh("res://models/handel.glb", "Brotstand"), null, Vector3.ZERO)  # Update 149: art/handel.py
 	berta = _part(st, "Baeckerin", Vector3(0, 0, 0.85), PI)
 	berta.rotation.y = 0.0
 	for k in 5:
@@ -265,7 +265,7 @@ func _dorf() -> void:
 	bf.position = POST_POS
 	_schau(bf, main.FIRE_POS)
 	main.add_child(bf)
-	_part(bf, "Briefkasten", Vector3.ZERO)
+	main._part(bf, main.glb_mesh("res://models/platz.glb", "Briefkasten"), null, Vector3.ZERO)  # Update 149: art/platz.py
 	post_tukan = main._label("✉", Vector3(0, 2.2, 0), bf, 64)
 	post_tukan.modulate = Color(1, 0.9, 0.4)
 	opa = Node3D.new()
