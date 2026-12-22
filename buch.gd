@@ -120,7 +120,7 @@ func text(seite: Control, s: String, r: Rect2, groesse: int, col := Color(0.25, 
 	if mitte:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if fett:
-		l.add_theme_font_override("font", main.font_bold)
+		l.add_theme_font_override("font", main.guistil.fett())
 	l.custom_minimum_size.x = r.size.x  # erst Umbruch, dann Text, sonst wird die Zeile endlos
 	l.text = s
 	l.position = r.position

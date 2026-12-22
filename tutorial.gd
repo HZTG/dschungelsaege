@@ -1104,7 +1104,7 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 		r.add_theme_font_size_override("bold_font_size", 25)
 		r.add_theme_color_override("default_color", main.INK)
 		if main.font_bold:
-			r.add_theme_font_override("bold_font", main.font_bold)
+			r.add_theme_font_override("bold_font", main.guistil.fett())
 		r.text = main._tut_bbcode(str(tp[1]))
 		vb.add_child(r)
 
@@ -1118,7 +1118,7 @@ func _lbl(parent: Node, txt: String, size: int, col: Color, fett := false, mitte
 	l.add_theme_color_override("font_color", col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if fett and main.font_bold:
-		l.add_theme_font_override("font", main.font_bold)
+		l.add_theme_font_override("font", main.guistil.fett())
 	parent.add_child(l)
 	return l
 

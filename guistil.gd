@@ -105,6 +105,13 @@ func _scharf(f: Font) -> Font:
 	return ff.duplicate() if ff else f
 
 
+## Fette Schrift der Fenster, auch für die Bücher
+func fett() -> Font:
+	if not umgebaut:
+		_umbauen()
+	return schrift_fett
+
+
 ## Wie groß das Fenster gezeichnet wird: auf jedem Bildschirm gleich groß im Bild (wie upgfenster.gd), nie breiter als der Schirm
 func groesse() -> float:
 	var m = main
