@@ -15,8 +15,8 @@ const UGLB := "res://models/upgbaum.glb"
 const PLAETZE := 4
 const PLATZ := AABB(Vector3(-3.8, 0.1, -2.6), Vector3(7.6, 10.2, 5.6))  # Update 132: Zauberbaum bei voller Größe (x1.25) + Schild
 ## Aufhänge-Punkte je Gruppe (main.UPG_CATS) und Upgrade (Reihenfolge wie main.UPGRADES), Ausgabe von art/upgbaum.py
-const ANKER_UPG := [[Vector3(-0.777, 1.94, -0.082), Vector3(-1.165, 2.042, 0.004), Vector3(-1.507, 2.146, -0.185), Vector3(-1.872, 2.274, -0.095), Vector3(-2.173, 2.443, -0.279)], [Vector3(0.946, 1.94, 0.056), Vector3(1.296, 2.042, -0.134), Vector3(1.676, 2.146, -0.046), Vector3(2.002, 2.274, -0.233), Vector3(2.342, 2.443, -0.14)], [Vector3(-0.657, 3.167, -0.278), Vector3(-1.335, 3.397, -0.39), Vector3(-1.755, 3.71, -0.862)], [Vector3(0.737, 3.155, -0.109), Vector3(1.046, 3.31, -0.522), Vector3(1.545, 3.479, -0.539), Vector3(1.806, 3.708, -0.926)], [Vector3(-0.417, 4.219, -0.35), Vector3(-1.018, 4.484, -0.569), Vector3(-1.138, 4.823, -1.151)], [Vector3(0.46, 4.219, -0.149), Vector3(0.615, 4.484, -0.77), Vector3(1.181, 4.823, -0.95)], [Vector3(0.176, 5.317, -0.438), Vector3(-0.284, 5.801, -0.904)]]
-const STIEL := [0.12, 0.26]  # abwechselnd kurz / lang, damit Nachbarn nicht aneinander stoßen (art/upgbaum.py prüft das)
+const ANKER_UPG := [[Vector3(-0.71, 1.874, -0.147), Vector3(-1.152, 1.986, 0.074), Vector3(-1.507, 2.101, -0.259), Vector3(-1.922, 2.243, -0.035), Vector3(-2.228, 2.439, -0.36)], [Vector3(0.904, 1.874, 0.13), Vector3(1.268, 1.986, -0.204), Vector3(1.702, 2.101, 0.018), Vector3(2.038, 2.243, -0.312), Vector3(2.422, 2.439, -0.083)], [Vector3(-0.666, 3.234, -0.3), Vector3(-1.17, 3.37, -0.112), Vector3(-1.359, 3.506, -0.608), Vector3(-1.838, 3.667, -0.41), Vector3(-1.984, 3.877, -0.886)], [Vector3(0.73, 3.234, 0.044), Vector3(0.928, 3.37, -0.456), Vector3(1.423, 3.506, -0.265), Vector3(1.596, 3.667, -0.753), Vector3(2.048, 3.877, -0.543)], [Vector3(-0.489, 4.524, -0.406), Vector3(-1.063, 4.676, -0.33), Vector3(-1.041, 4.826, -0.903), Vector3(-1.595, 4.999, -0.809), Vector3(-1.539, 5.219, -1.351)], [Vector3(0.621, 4.524, -0.079), Vector3(0.606, 4.676, -0.657), Vector3(1.174, 4.826, -0.576), Vector3(1.138, 4.999, -1.136), Vector3(1.671, 5.219, -1.024)], [Vector3(0.238, 5.377, -0.71), Vector3(-0.298, 5.513, -0.993), Vector3(0.238, 5.655, -1.267), Vector3(-0.298, 5.816, -1.527), Vector3(0.238, 6.008, -1.769)]]
+const STIEL := [0.12, 0.34]  # abwechselnd kurz / lang, damit Nachbarn nicht aneinander stoßen (art/upgbaum.py prüft das)
 const FARBE := [Color(0.95, 0.35, 0.25), Color(0.35, 0.85, 0.4), Color(1.0, 0.75, 0.2), Color(0.35, 0.7, 1.0),
 	Color(0.85, 0.45, 1.0), Color(1.0, 0.55, 0.8), Color(0.95, 0.95, 0.85)]  # je main.UPG_CATS
 const MAX_KRIST := 7
@@ -173,7 +173,7 @@ func _ast_fuellen(t: Dictionary, a: Node3D, g: int, _n: int, stufen: Dictionary,
 		if int(main.UPGRADES[k][0]) == g:
 			keys.append(k)
 	var anker: Array = ANKER_UPG[g]
-	for j in mini(keys.size(), anker.size()):  # shortcut: neue Upgrades brauchen einen Anker in art/upgbaum.py, sonst fehlen sie am Baum
+	for j in mini(keys.size(), anker.size()):  # shortcut: fünf Anker je Ast, mehr Upgrades brauchen neue aus art/upgbaum.py (geprüft in faehig.selbsttest)
 		var k: String = keys[j]
 		var lv := int(stufen.get(k, 0))
 		var sitz := Node3D.new()  # pendelt am Aufhänge-Punkt
