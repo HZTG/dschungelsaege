@@ -14,7 +14,7 @@ WL = mat("WoodLight", (0.88, 0.66, 0.4)); WM = mat("WoodMid", (0.7, 0.48, 0.28))
 CREME = mat("WoodCreme", (0.98, 0.91, 0.74)); STEIN = mat("SteinHell", (0.66, 0.65, 0.64)); STEIND = mat("SteinTief", (0.46, 0.46, 0.5)); PAPER = mat("Papier", (0.97, 0.92, 0.77))
 IRON = mat("IronDark", (0.32, 0.32, 0.36), 0.5, 0.5); STAHL = mat("StahlHell", (0.8, 0.84, 0.88), 0.4, 0.4); SCHWARZ = mat("GummiSchwarz", (0.2, 0.2, 0.22)); KUPFER = mat("KupferHell", (0.95, 0.55, 0.32), 0.3, 0.45)
 ROT = mat("LackRot", (0.92, 0.25, 0.17)); GELB = mat("LackGelb", (1.0, 0.78, 0.16)); BLAU = mat("LackBlau", (0.2, 0.48, 0.85)); GRUEN = mat("LackGruen", (0.38, 0.72, 0.3)); WEISS = mat("LackWeiss", (0.98, 0.97, 0.92)); MESS = mat("MessingHell", (0.98, 0.76, 0.3), 0.4, 0.4)
-LICHT = mat("LampGlow", (1.0, 0.85, 0.5), emit=(1.0, 0.7, 0.3)); FEN = mat("GlasWarm", (1.0, 0.9, 0.6), emit=(0.45, 0.33, 0.12)); GLUT = mat("Glut", (1.0, 0.45, 0.1), emit=(1.0, 0.36, 0.06)); KOHLE = mat("Kohle", (0.17, 0.17, 0.2))
+LICHT = mat("LampGlow", (1.0, 0.85, 0.5), emit=(1.0, 0.7, 0.3)); FEN = mat("GlasWarm", (1.0, 0.9, 0.6), emit=(0.45, 0.33, 0.12)); GLUT = mat("Glut", (1.0, 0.38, 0.06), emit=(0.42, 0.11, 0.01)); KOHLE = mat("Kohle", (0.17, 0.17, 0.2))
 GRAS = mat("GrasGruen", (0.42, 0.72, 0.27)); GRAS2 = mat("GrasHell", (0.56, 0.82, 0.32))
 BER = mat("BernsteinDach", (1.0, 0.6, 0.12))
 out = []
@@ -258,7 +258,7 @@ for i in range(7):
 N(b, "Papiermuehle")
 
 # ================================================================ Harz-Küche (4.8 x 3.4): runde Bernstein-Kuppel, Harz tropft vom Rand, obenauf ein Riesen-Tropfen
-BER2 = mat("BernsteinHell", (1.0, 0.74, 0.25)); HARZ = mat("HarzGlow", (1.0, 0.56, 0.1), emit=(0.3, 0.12, 0.01)); WAB = mat("WoodHonig", (0.98, 0.72, 0.34)); WAB2 = mat("WoodHonigTief", (0.85, 0.52, 0.22))
+BER2 = mat("BernsteinHell", (1.0, 0.74, 0.25)); HARZ = mat("HarzGlow", (1.0, 0.56, 0.1), emit=(0.12, 0.05, 0.0)); WAB = mat("WoodHonig", (0.98, 0.72, 0.34)); WAB2 = mat("WoodHonigTief", (0.85, 0.52, 0.22))
 b = [schale([rund(2.55, 0.0, 20, 0.7, 3), rund(2.5, 0.12, 20, 0.7, 3)], STEIN)]
 b += bretter(-2.2, 2.2, -1.52, 0.12, 2.6, [WAB, WAB2, WAB], 0.5, dick=0.2)
 for x in (-2.2, 2.2):
@@ -273,7 +273,7 @@ for i, (x, y, z) in enumerate(rund(2.62, 2.5, 20, sy, 2.2)):  # Tropfen am Rand,
         continue
     l = 0.18 + rnd.random() * 0.3
     b += [cyl(0.05, l, (x * 0.99, y * 0.99, z - l / 2), HARZ, 6, r2=0.09), ico(0.11, (x * 0.99, y * 0.99, z - l), HARZ, 1, (1, 1, 1.25))]
-b += [schale([rund(0.18, 3.95, 12), rund(0.52, 4.2, 12), rund(0.62, 4.5, 12), rund(0.5, 4.85, 12), rund(0.26, 5.2, 12), rund(0.03, 5.6, 12)], HARZ), prism([(-0.05, -0.2), (0.16, 0.0), (0.05, 0.28), (-0.14, 0.05)], 0.06, (0.18, 0.58, 4.5), WEISS, plane="XZ")]
+b += [schale([rund(0.18, 3.95, 12), rund(0.52, 4.2, 12), rund(0.62, 4.5, 12), rund(0.5, 4.85, 12), rund(0.26, 5.2, 12), rund(0.03, 5.6, 12)], HARZ)]
 b += [cyl(0.2, 1.3, (-1.7, -0.7, 3.8), KUPFER, 8), cyl(0.32, 0.3, (-1.7, -0.7, 4.6), KUPFER, 8, r2=0.06), cyl(0.25, 0.1, (-1.7, -0.7, 4.2), IRON, 8)]
 for i in range(9):
     a = i * tau / 9

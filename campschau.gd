@@ -56,6 +56,18 @@ static func posen(main: Node, teil: String) -> void:
 			flug.look_at_from_position(n.global_transform * Vector3(2.0, 2.2, -5.0), n.position + Vector3(0, 0.9, 0))
 			flug.current = true])
 		return
+	if teil == "werknah":
+		for q in [["garage", -16.0], ["muehle", -15.0], ["windrad", -13.0], ["erfinder", -9.5], ["koehlerplatz", -8.0], ["harzkueche", -7.5], ["werkbank", -22.0], ["truhe", -24.0]]:
+			sp.append(["n_" + q[0], func():
+				main.day_time = 0.5
+				var kk: String = q[0]
+				for x in LP.PLAN:
+					if str(x).to_lower() == q[0]:
+						kk = x
+				var b := Basis(Vector3.UP, LP.dreh(kk))
+				var hoch := 7.0 if q[0] in ["windrad", "werkbank", "truhe"] else 3.2
+				luft.call(LP.ort(kk) + b * Vector3(-2.5, hoch, q[1]), LP.ort(kk) + Vector3(0, 3.0, 0))])
+		return
 	for k in LP.PLAN:
 		var e: Array = LP.PLAN[k]
 		if e[6] != teil or (str(k)[-1] in ["1", "2", "3"]):
