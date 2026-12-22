@@ -213,12 +213,10 @@ func target(pos: Vector3) -> Array:
 		var lp = main.local_player
 		if lp == null or lp.cam == null or main.overlay_kind != "":
 			return []
-		var co: Vector3 = lp.cam.global_position
-		var fw: Vector3 = -lp.cam.global_transform.basis.z
 		for a in p.arme.size():
 			var arm: Dictionary = p.arme[a]
 			var pt: Vector3 = p.pos + Vector3(0, arm.h, 0) + arm.dir * 0.8
-			var dt := fw.dot((pt - co).normalized())
+			var dt: float = main.interact.blick(pt, self)
 			if dt > best_dot:
 				best_dot = dt
 				best = a

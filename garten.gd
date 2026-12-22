@@ -308,10 +308,8 @@ func _ziel() -> Array:
 		return []
 	if fk.schaut(node.global_transform * (LEITER + Vector3(0, 1.5, 0)), 2.8, 0.75):
 		return ["hoch"]
-	for i in BEETE.size():
-		if fk.schaut(node.global_transform * (BEETE[i] + Vector3(0, 0.4, 0)), 2.6, 0.93):
-			return ["beet", i]
-	return []
+	var b: int = main.interact.bester(BEETE.map(func(p): return [node.global_transform * (p + Vector3(0, 0.4, 0)), 2.6, 0.93]))
+	return ["beet", b] if b >= 0 else []
 
 
 func target(_pos: Vector3) -> Array:

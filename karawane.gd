@@ -323,9 +323,9 @@ func _karte() -> void:
 func target(pos: Vector3) -> Array:
 	if node == null or not offen() or main._flat(pos).distance_to(main._flat(node.global_position)) > 10.0:
 		return []
-	for i in waren_nodes.size():
-		if waren_nodes[i].visible and d.schaut(waren_nodes[i].global_position, 3.4, 0.85):
-			return ["c3", self, "kauf", i]
+	var i: int = main.interact.bester(waren_nodes.map(func(n): return [n.global_position, 3.4 if n.visible else -1.0, 0.85]))
+	if i >= 0:
+		return ["c3", self, "kauf", i]
 	if balken and d.schaut(balken.global_position, 3.6, 0.8):
 		return ["c3", self, "ankauf"]
 	return []
