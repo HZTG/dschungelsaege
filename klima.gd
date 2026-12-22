@@ -36,7 +36,19 @@ func tage() -> int:
 func zeit() -> String:
 	if force != "":
 		return force
-	return "regen" if (tage() / TAGE_PRO) % 2 == 1 else "trocken"
+	return zeit_bei(tage())
+
+
+func zeit_bei(tag: int) -> String:
+	return "regen" if (tag / TAGE_PRO) % 2 == 1 else "trocken"
+
+
+## Regnet es am Spieltag "tag" zur Tageszeit "dz"? (auch für die Vorhersage der Wetterstation)
+func regen_bei(tag: int, dz: float) -> bool:
+	var w: String = main.funktionen.wetterwette.heute() if main.funktionen and main.funktionen.wetterwette else ""
+	if w != "":  # Tages-Wetter der Wetter-Wette, morgen ist noch ein Geheimnis
+		return tag == tage() and w == "regen" and fmod(dz * 3.0 + tag * 0.37, 1.0) < 0.6
+	return zeit_bei(tag) == "regen" and fmod(dz * 3.0 + tag * 0.37, 1.0) < 0.6
 
 
 func regenzeit() -> bool:

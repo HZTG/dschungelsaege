@@ -122,6 +122,14 @@ const PLAN := {
 	"WetterWette": [48.2, 247.6, 114.9, 5.4, 3.4, "Wetter-Wette", "spass"],
 	"Wunschbrunnen": [18.0, 262.9, -158.6, 3.4, 4.2, "Wunschbrunnen", "spass"],
 	"MessTafel": [5.3, 289.0, 105.6, 2.6, 2.1, "Mess-Tafel", "handwerk"],
+	# neue Orte (ort7.gd), stehen erst ab ihrer Zone
+	"Ruhmeshalle": [14.4, 203.7, -12.2, 9.2, 5.9, "Ruhmeshalle", "spass"],
+	"Papiermuehle": [32.0, 312.0, 37.3, 8.7, 5.0, "Papiermühle", "handwerk"],
+	"Wetterstation": [-7.9, 230.7, -168.7, 6.9, 3.0, "Wetterstation", "abenteuer"],
+	"Zeitung": [-15.4, 281.1, -54.1, 5.6, 4.3, "Zeitung", "handel"],
+	"Badehaus": [-20.3, 290.9, 135.9, 5.8, 4.8, "Badehaus", "handel"],
+	"Harzkueche": [27.8, 280.4, -110.5, 5.4, 4.2, "Harz-Küche", "handwerk"],
+	"Leuchtturm": [-37.3, 287.0, -65.5, 4.6, 5.5, "Leuchtturm", "handel"],
 }
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
@@ -191,6 +199,13 @@ const SCHILDER := {
 	"WetterWette": [44.9, 246.9, 114.9],
 	"Wunschbrunnen": [20.2, 265.4, -158.6],
 	"MessTafel": [4.6, 286.4, 105.6],
+	"Ruhmeshalle": [20.2, 204.9, -12.2],
+	"Papiermuehle": [32.8, 306.9, 37.3],
+	"Wetterstation": [-12.0, 233.9, -168.7],
+	"Zeitung": [-10.6, 282.6, -54.1],
+	"Badehaus": [-23.4, 287.9, 135.9],
+	"Harzkueche": [26.3, 284.2, -110.5],
+	"Leuchtturm": [-35.7, 290.3, -65.5],
 }
 ## große Viertel-Schilder an den Ring-Kreuzungen: [Viertel, x, z, Drehung]
 const VIERTEL_SCHILDER := [
