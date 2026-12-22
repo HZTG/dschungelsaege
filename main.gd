@@ -200,6 +200,7 @@ func _ground_mild(c: Color) -> Color:
 
 
 const HAIN_POS := Vector3(-92, 0, 270)   # Ewiger Hain: waechst immer wieder nach
+const WELT149 := "res://models/welt149.glb"  # art/welt149.py: Bauteile, Zäune, Fabrik-Kleinteile, Boss-Schmuck
 const HAIN_HALF := 13.0
 const HAIN_PRICE := 25000.0
 const SIZE_R := [0.75, 1.0, 1.4]     # klein, mittel, dick
@@ -1631,15 +1632,19 @@ func _build_world() -> void:
 	var size: float = ext * 2.0 + 80.0
 	var ground := StaticBody3D.new()
 	ground.position = CENTER + Vector3(0, -1, 0)
-	var gcs := CollisionShape3D.new()
-	var gbs := BoxShape3D.new()
-	gbs.size = Vector3(size, 2, size)
-	gcs.shape = gbs
-	ground.add_child(gcs)
 	var gmi := MeshInstance3D.new()
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(size, size)
-	gmi.mesh = pm
+	gmi.mesh = _boden_mesh(size)
+	# Kollision: drei Klötze, das Meer hinter der Mauer bleibt frei (reinfallen = der Fischer hilft)
+	var meer_z := MEER_Z - CENTER.z
+	for kl in [[Vector3(size, 2, size / 2.0 - meer_z), Vector3(0, 0, (size / 2.0 + meer_z) / 2.0)],
+			[Vector3(size / 2.0 - MEER_X, 2, size / 2.0 + meer_z), Vector3((size / 2.0 + MEER_X) / 2.0, 0, (meer_z - size / 2.0) / 2.0)],
+			[Vector3(size / 2.0 - MEER_X, 2, size / 2.0 + meer_z), Vector3(-(size / 2.0 + MEER_X) / 2.0, 0, (meer_z - size / 2.0) / 2.0)]]:
+		var gcs := CollisionShape3D.new()
+		var gbs := BoxShape3D.new()
+		gbs.size = kl[0]
+		gcs.shape = gbs
+		gcs.position = kl[1]
+		ground.add_child(gcs)
 	gmi.position.y = 1
 	var gsh := Shader.new()
 	gsh.code = GROUND_SHADER
@@ -1737,6 +1742,45 @@ func _build_world() -> void:
 # ---------------------------------------------------------------- Zonen
 
 const MEGA_HP := 2.0e12  # Update 39: richtiges Finale
+
+
+const MEER_X := 480.0   # halbe Breite vom Meer um die Inseln
+const MEER_Z := -1232.0  # südlich davon trägt der Boden
+
+
+## Hier liegt Wasser statt Waldboden (hinter der Mauer im Norden)
+func im_meer(p: Vector3) -> bool:
+	return p.z < -1000.0 and absf(p.x) < MEER_X and _dist_c(p) > ZR[MAX_ZONE] + 2.0
+
+
+## Bodenfläche mit einer Bucht im Norden: hinter der Mauer liegt das Meer mit den Inseln
+func _boden_mesh(size: float) -> ArrayMesh:
+	var h := size / 2.0
+	var rand := PackedVector2Array([Vector2(-h, -h), Vector2(-MEER_X, -h)])
+	for k in 61:
+		var p := _at_q(-PI / 2.0 + lerpf(-0.42, 0.42, k / 60.0), ZR[MAX_ZONE] + 2.0) - CENTER
+		if absf(p.x) < MEER_X:
+			if rand.size() == 2:
+				rand.append(Vector2(-MEER_X, p.z))
+			rand.append(Vector2(p.x, p.z))
+	rand.append(Vector2(MEER_X, rand[rand.size() - 1].y))
+	rand.append_array([Vector2(MEER_X, -h), Vector2(h, -h), Vector2(h, h), Vector2(-h, h)])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	st.set_tangent(Plane(1, 0, 0, 1))
+	var idx := Geometry2D.triangulate_polygon(rand)
+	for t in range(0, idx.size(), 3):
+		var a := rand[idx[t]]
+		var b := rand[idx[t + 1]]
+		var c := rand[idx[t + 2]]
+		if (b - a).cross(c - a) < 0.0:  # Oberseite nach oben
+			var tausch := b
+			b = c
+			c = tausch
+		for q in [a, b, c]:
+			st.add_vertex(Vector3(q.x, 0, q.y))
+	return st.commit()
 
 
 func mega_pos() -> Vector3:
@@ -2117,7 +2161,34 @@ func _build_hain() -> void:
 	for side in [[Vector3(0, 0, -h), Vector3(h * 2 - 0.4, 1.4, 0.4)], [Vector3(0, 0, h), Vector3(h * 2 - 0.4, 1.4, 0.4)],  # Update 109: Ecken nicht doppelt
 			[Vector3(-h, 0, 0), Vector3(0.4, 1.4, h * 2)], [Vector3(h, 0, 0), Vector3(0.4, 1.4, h * 2)]]:
 		_box(side[1], HAIN_POS + side[0] + Vector3(0, 0.7, 0), Color(0.55, 0.35, 0.2), hain_fence)
+	_hide_meshes(hain_fence, [])  # nur noch Kollision
+	_zaun_reihe("ZaunHain", HAIN_POS, h, hain_fence)
 	_label("Wächst immer wieder nach", HAIN_POS + Vector3(h + 1, 4, 0), hain_fence, 80)
+
+
+## Zaun rund um ein Quadrat (halbe Kante h) aus 2-m-Stücken in einem MultiMesh; ohne = Seite, die offen bleibt (0 vorn, 1 rechts, 2 hinten, 3 links)
+func _zaun_reihe(stueck: String, mitte: Vector3, h: float, parent: Node, ohne := -1) -> void:
+	var n := roundi(h)
+	var xf: Array[Transform3D] = []
+	for s in 4:
+		if s == ohne:
+			continue
+		var b := Basis(Vector3.UP, -PI / 2.0 * s)
+		for k in n:
+			xf.append(Transform3D(b * Basis.from_scale(Vector3(h / n, 1, 1)), mitte + b * Vector3(-h + (k + 0.5) * 2.0 * h / n, 0, -h)))
+	_multi(glb_mesh(WELT149, stueck), xf, parent)
+
+
+func _multi(mesh: Mesh, xf: Array[Transform3D], parent: Node) -> void:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xf.size()
+	for i in xf.size():
+		mm.set_instance_transform(i, xf[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	parent.add_child(mi)
 
 
 # ---------------------------------------------------------------- Wald (zehntausende Baeume, in Bloecken)
@@ -2815,6 +2886,9 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		glanz.material_override = gm
 		glanz.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		pivot.add_child(glanz)
+		var schmuck: String = {"boss": "Boss%d" % clampi(boss, 0, 4), "waechter": "Waechter", "nebelriese": "Nebelriese"}.get(type, "")
+		if schmuck != "":  # jeder Boss hat sein eigenes Gesicht
+			_part(pivot, glb_mesh(WELT149, schmuck), null, Vector3.ZERO)
 		if type != "boss":
 			var gl := OmniLight3D.new()
 			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0), "nebel": Color(0.5, 0.7, 1.0), "nebelriese": Color(0.45, 0.65, 1.0), "knoten": Color(0.45, 1.0, 0.55), "waechter": Color(0.4, 1.0, 0.8)}.get(type, Color(0.7, 0.4, 1.0))
@@ -8096,9 +8170,9 @@ func _build_piece(type: int, n: Node3D, collide: bool) -> void:
 			axe.rotation.z = -0.5
 			parts.append(axe)
 			parts.append(_box(Vector3(0.5, 0.35, 0.08), Vector3(0.95, 2.7, 0), gold, n, false))
-			for p in parts:
-				if p is MeshInstance3D:
-					_glow(p, Color(1, 0.7, 0.1), 0.8)
+	if type != 8:  # die Klötze oben sind nur noch die Kollision
+		_hide_meshes(n, [])
+		_part(n, glb_mesh(WELT149, "P%d" % type), null, Vector3.ZERO)
 
 
 func _new_piece_node(type: int, pos: Vector3, rot: float, collide: bool) -> Node3D:
@@ -8604,6 +8678,7 @@ var fab_active := false
 var fab_view := {}                   # was die Clients sehen
 var fab_root: Node3D
 var fab_fence: Node3D
+var fab_kraft: Node3D  # Wasserrad oder Dampfmaschine
 var fab_machines := []               # Knoten je Maschine
 var fab_belts := []                  # [Startpunkt, Endpunkt, Stueck-Knoten[]]
 var fab_spin := []                   # drehende Teile
@@ -8714,6 +8789,8 @@ func _build_fab() -> void:
 	var h := FAB_HALF + 1.0
 	for side in [[Vector3(-0.1, 0, -h), Vector3(h * 2 - 0.2, 1.4, 0.4)], [Vector3(-0.1, 0, h), Vector3(h * 2 - 0.2, 1.4, 0.4)], [Vector3(h, 0, 0), Vector3(0.4, 1.4, h * 2)]]:  # Update 109
 		_box(side[1], side[0] + Vector3(0, 0.7, 0), Color(0.45, 0.45, 0.5), fab_fence)
+	_hide_meshes(fab_fence, [])
+	_zaun_reihe("ZaunFabrik", Vector3(-0.1, 0, 0), h, fab_fence, 3)
 	_label("FABRIK-GELÄNDE\n[E] kaufen (ab Zone %d)" % FAB_ZONE, Vector3(-h - 1, 4, 0), fab_fence, 80)
 	_label("FABRIK", Vector3(0.5, 8.6, -3.5), fab_root, 140)
 	# Maschinen in einer Reihe, links rein, rechts raus
@@ -8738,8 +8815,12 @@ func _build_fab() -> void:
 			[Vector3(1.5, 0, 0), Vector3(4.5, 0, 0)], [Vector3(7.5, 0, 0), Vector3(9.8, 0, 0)], [Vector3(-4.8, 0, 6.2), Vector3(-1.0, 0, 1.4)]]:
 		var a: Vector3 = pair[0]
 		var b: Vector3 = pair[1]
-		var belt := _box(Vector3(1.0, 0.25, a.distance_to(b)), (a + b) / 2.0 + Vector3(0, 0.55, 0), Color(0.15, 0.15, 0.18), fab_root, false)
-		belt.rotation.y = atan2(b.x - a.x, b.z - a.z)
+		var stk := roundi(a.distance_to(b))
+		var bb := Basis(Vector3.UP, atan2(b.x - a.x, b.z - a.z)) * Basis.from_scale(Vector3(1, 1, a.distance_to(b) / stk))
+		var xf: Array[Transform3D] = []
+		for k in stk:
+			xf.append(Transform3D(bb, a.lerp(b, (k + 0.5) / stk)))
+		_multi(glb_mesh(WELT149, "Band"), xf, fab_root)
 		var items := []
 		for k in 4:
 			var it := _box(Vector3(0.5, 0.25, 0.6), Vector3.ZERO, Color(0.75, 0.52, 0.3), fab_root, false)
@@ -8754,27 +8835,26 @@ func _machine_visual(i: int, n: Node3D) -> void:
 	for c in n.get_children():
 		c.queue_free()
 	if fab_lvl[i] <= 0:
-		_box(Vector3(3, 0.15, 3), Vector3(0, 0.1, 0), Color(0.75, 0.7, 0.4), n, false)
+		_part(n, glb_mesh(WELT149, "Bauplatz"), null, Vector3.ZERO)
 		_label("BAUPLATZ\n%s" % MACHINES[i].name, Vector3(0, 2.2, 0), n, 56)
 		return
 	var lv: int = fab_lvl[i]
 	match i:
 		0:  # Bandsaege
 			_box(Vector3(3, 1.4, 2.2), Vector3(0, 0.7, 0), Color(0.85, 0.55, 0.2), n)
-			var blade := _mesh(_cyl(1.0, 1.0, 0.08, 20), Vector3(0, 1.9, 0), Color(0.85, 0.85, 0.9), n)
+			var blade := _part(n, glb_mesh("res://models/fabrik.glb", "M0Blatt"), null, Vector3(0, 1.9, 0))
 			blade.rotation.x = PI / 2
 			blade.set_meta("spin", Vector3(0, 0, 14))
 			_dress(n, "M0", [blade], "res://models/fabrik.glb")
 		1:  # Recycler
 			_box(Vector3(2.4, 1.6, 2.4), Vector3(0, 0.8, 0), Color(0.3, 0.65, 0.35), n)
-			var drum := _mesh(_cyl(0.7, 0.7, 2.6, 14), Vector3(0, 2.0, 0), Color(0.6, 0.6, 0.65), n)
+			var drum := _part(n, glb_mesh("res://models/fabrik.glb", "M1Trommel"), null, Vector3(0, 2.0, 0))
 			drum.rotation.z = PI / 2
 			drum.set_meta("spin", Vector3(5, 0, 0))
 			_dress(n, "M1", [drum], "res://models/fabrik.glb")
 		2:  # Ofen
 			_box(Vector3(3, 2.4, 2.6), Vector3(0, 1.2, 0), Color(0.65, 0.3, 0.22), n)
-			var fire := _mesh(_sphere(0.55), Vector3(0, 1.0, 1.25), Color(1, 0.5, 0.1), n)
-			_glow(fire, Color(1, 0.4, 0.05), 4.0)
+			var fire := _part(n, glb_mesh("res://models/fabrik.glb", "M2Feuer"), null, Vector3(0, 0.75, 1.42))
 			_box(Vector3(0.7, 3, 0.7), Vector3(0.9, 3.6, -0.6), Color(0.35, 0.3, 0.3), n)
 			_dress(n, "M2", [fire], "res://models/fabrik.glb")
 		3:  # Schreinerei
@@ -8786,11 +8866,10 @@ func _machine_visual(i: int, n: Node3D) -> void:
 			_dress(n, "M3", [], "res://models/fabrik.glb")
 		4:  # Verkaufskiste
 			_box(Vector3(2.4, 1.6, 2.4), Vector3(0, 0.8, 0), Color(0.6, 0.42, 0.22), n)
-			var coin := _mesh(_cyl(0.5, 0.5, 0.15, 16), Vector3(0, 1.75, 0), Color(1, 0.85, 0.2), n)
-			_glow(coin, Color(1, 0.8, 0.1), 1.5)
+			var coin := _part(n, glb_mesh("res://models/fabrik.glb", "M4Muenze"), null, Vector3(0, 2.08, 0))
+			coin.rotation.x = PI / 2
 			_dress(n, "M4", [coin], "res://models/fabrik.glb")
-	for s in mini(lv, 5):  # Sterne zeigen die Stufe
-		_glow(_mesh(_sphere(0.14), Vector3(-0.5 + s * 0.25, 3.2 if i != 2 else 5.4, 0), Color(1, 0.85, 0.2), n), Color(1, 0.8, 0.1), 2.0)
+	_part(n, glb_mesh(WELT149, "Sterne%d" % clampi(lv, 1, 5)), null, Vector3([1.0, 1.0, 1.0, 1.7, 0.0][i], 0, -1.75))  # Tafel zeigt die Stufe
 	if fab_helper[i]:
 		var hp := _make_helper([0, 1, 4, 2, 6][i])
 		hp.position = Vector3(-1.8, 0, 1.4)
@@ -8815,26 +8894,20 @@ func _update_fab_visuals() -> void:
 		for c in m.get_children():
 			if c.has_meta("spin"):
 				fab_spin.append(c)
-	if fab_root.has_node("power"):
-		fab_root.get_node("power").queue_free()
+	if fab_kraft and is_instance_valid(fab_kraft):  # über die Variable: ein neuer "power"-Knoten hieß sonst anders und der alte blieb stehen
+		fab_kraft.queue_free()
+	fab_kraft = null
 	if fab_power > 0:
 		var p := Node3D.new()
-		p.name = "power"
+		fab_kraft = p
 		p.position = Vector3(-8, 0, -8)
 		fab_root.add_child(p)
-		if fab_power == 1:
-			var wh := _mesh(_cyl(2.0, 2.0, 0.6, 16), Vector3(0, 2.2, 0), Color(0.55, 0.38, 0.2), p)
-			wh.rotation.z = PI / 2
-			wh.set_meta("spin", Vector3(2, 0, 0))
-			_mesh(_cyl(1.5, 1.5, 0.2, 20), Vector3(0, 0.1, 0), Color(0.3, 0.6, 1.0), p)
-			_label("WASSERRAD", Vector3(0, 5, 0), p, 56)
-		else:
-			_mesh(_cyl(1.2, 1.2, 3.5, 16), Vector3(0, 1.4, 0), Color(0.25, 0.25, 0.3), p).rotation.z = PI / 2
-			_box(Vector3(0.6, 3.5, 0.6), Vector3(1.2, 3.2, 0), Color(0.3, 0.25, 0.25), p)
-			var fly := _mesh(_cyl(1.0, 1.0, 0.3, 16), Vector3(-1.8, 1.4, 0), Color(0.7, 0.2, 0.2), p)
-			fly.rotation.z = PI / 2
-			fly.set_meta("spin", Vector3(6, 0, 0))
-			_label("DAMPFMASCHINE", Vector3(0, 5.5, 0), p, 56)
+		var rad: bool = fab_power == 1
+		_part(p, glb_mesh(WELT149, "KraftRad" if rad else "KraftDampf"), null, Vector3.ZERO)
+		var dreh := _part(p, glb_mesh(WELT149, "KraftRadDreh" if rad else "KraftDampfDreh"), null, Vector3(0, 2.2, 0) if rad else Vector3(-1.75, 1.5, 0))
+		dreh.rotation.z = PI / 2
+		dreh.set_meta("spin", Vector3(2 if rad else 6, 0, 0))
+		_label("WASSERRAD" if rad else "DAMPFMASCHINE", Vector3(0, 5.5, 0), p, 56)
 		for c in p.get_children():
 			if c.has_meta("spin"):
 				fab_spin.append(c)
@@ -12226,6 +12299,8 @@ func _shot() -> void:
 	for ar in args:  # Überarbeitung Camp: Kontrollbilder je Viertel (campschau.gd)
 		if ar.begins_with("--campschau=") and local_player:
 			preload("res://campschau.gd").posen(self, ar.get_slice("=", 1))
+		if ar.begins_with("--weltschau=") and local_player:
+			preload("res://weltschau.gd").posen(self, ar.get_slice("=", 1))
 		elif ar == "--camp0":
 			baustellen.posen(shot_posen)
 	if "--tafelbild" in args and local_player:
@@ -14112,11 +14187,12 @@ func _event_visuals() -> void:
 		rain.material_override = rm
 		rain.emitting = false
 		add_child(rain)
-	var on: bool = in_game and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet()))  # Update 122: Regenzeit
+	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0  # unter Tage regnet es nicht
+	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet()))  # Update 122: Regenzeit
 	rain.emitting = on
 	if on and local_player and is_instance_valid(local_player):
 		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
-	_goldregen_visuals(in_game and world_event == "goldregen")
+	_goldregen_visuals(in_game and draus and world_event == "goldregen")
 	if leaf_shader:  # Update 57: Sturm schuettelt die Kronen, langsam ueberblenden
 		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0)  # Update 91: Boeen
 		wind_now = move_toward(wind_now, wt, get_process_delta_time() * 0.6)
@@ -17437,7 +17513,7 @@ func _build_lichtungen() -> void:
 		n.rotation.y = z * 1.3
 		add_child(n)
 		var mi := MeshInstance3D.new()
-		mi.mesh = glb_mesh("res://models/welt.glb", "Steinkreis")  # art/welt.py
+		mi.mesh = glb_mesh(WELT149, "Steinkreis")
 		mi.visibility_range_end = 90.0
 		n.add_child(mi)
 		var l := OmniLight3D.new()
@@ -21190,17 +21266,22 @@ func _insel_trees(rng: RandomNumberGenerator) -> void:
 			rr += g
 
 
-func _insel_mat(isl: Dictionary) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = isl.col
-	if isl.tex != "":
-		m.albedo_texture = load("res://textures/%s.png" % isl.tex)
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3.ONE * 0.25
-	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
-	return m
+func _insel_mat(isl: Dictionary) -> Material:
+	if isl.tex == "":  # Schnee
+		var m := _mat(isl.col)
+		m.uv1_world_triplanar = true
+		return m
+	var bm: ShaderMaterial = boden_mat.duplicate()  # gleicher Boden wie im Wald, eigene Farbe
+	var hell: Color = (isl.col as Color).srgb_to_linear()
+	var fleck: Color = (isl.col as Color).lerp(Color(0.8, 0.7, 0.42), 0.45).srgb_to_linear()
+	var t := PackedVector3Array()
+	var f := PackedColorArray()
+	for z in MAX_ZONE + 2:
+		t.append(Vector3(hell.r, hell.g, hell.b))
+		f.append(Color(fleck.r, fleck.g, fleck.b, 0.3))
+	bm.set_shader_parameter("ztint", t)
+	bm.set_shader_parameter("zpatch", f)
+	return bm
 
 
 func _insel_part(mesh_name: String, pos: Vector3, rot := 0.0, sc := 1.0, solid := false) -> MeshInstance3D:
@@ -21232,15 +21313,15 @@ func _build_inseln() -> void:
 	# Meer mit Wellen + Meeresboden (wer reinfaellt, wird rausgefischt)
 	insel_water = MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(560, 340)
-	pm.subdivide_width = 70
-	pm.subdivide_depth = 42
+	pm.size = Vector2(MEER_X * 2.0, 1100)
+	pm.subdivide_width = 80
+	pm.subdivide_depth = 90
 	insel_water.mesh = pm
-	insel_water.position = Vector3(0, -0.45, -470 + INSEL_DZ)
+	insel_water.position = Vector3(0, -0.45, -1540)
 	insel_water.material_override = water_mat(0.12)
 	insel_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(insel_water)
-	_solid_box(Vector3(560, 2, 340), Transform3D(Basis(), Vector3(0, -9, -470 + INSEL_DZ)))
+	_solid_box(Vector3(MEER_X * 2.0, 2, 1100), Transform3D(Basis(), Vector3(0, -9, -1540)))
 	# Floss-Rampe am Mega-Baum
 	var fr := _insel_part("Floss", FLOSS_POS + Vector3(0, 0.25, 0), 0.0)
 	for k in 3:
@@ -21346,6 +21427,10 @@ func _seil_at(a: Vector3, b: Vector3, t: float) -> Vector3:
 	return a.lerp(b, t) - Vector3(0, 2.2 * sin(PI * t), 0)
 
 
+func _strecke(a: Vector3, b: Vector3) -> Transform3D:
+	return Transform3D(Basis.looking_at(b - a, Vector3.UP), (a + b) * 0.5)
+
+
 ## Haengebruecke vom Dorf zur Insel k: Bretter im flachen Bogen, Pfosten, Seil-Gelaender, unsichtbare Seitenwaende
 func _build_bruecke(k: int) -> void:
 	var a: Vector3 = INSELN[0].pos
@@ -21369,6 +21454,8 @@ func _build_bruecke(k: int) -> void:
 	mmi.multimesh = mm
 	add_child(mmi)
 	var steps := int(blen / 1.5)
+	var seil := func(i: int, sgn: float) -> Vector3:  # hängt zwischen den Pfosten (alle vier Schritte) durch
+		return deck.call(float(i) / steps) + bas.x * sgn * 0.95 + Vector3(0, 1.22 - 0.42 * sin(PI * (i % 4) / float(clampi(steps - i / 4 * 4, 1, 4))), 0)
 	for i in steps:
 		var ta := float(i) / steps
 		var tb := float(i + 1) / steps
@@ -21384,7 +21471,7 @@ func _build_bruecke(k: int) -> void:
 			bm.size = Vector3(0.06, 0.06, da.distance_to(db) + 0.04)
 			rope.mesh = bm
 			rope.material_override = _mat(Color(0.78, 0.66, 0.42))
-			rope.transform = Transform3D(seg, mid + seg.x * sgn * 0.88 + Vector3(0, 1.05 - 0.25 * sin(PI * fmod(ta * 4.0, 1.0)), 0))
+			rope.transform = _strecke(seil.call(i, sgn), seil.call(i + 1, sgn))
 			add_child(rope)
 		if i % 4 == 0 or i == steps - 1:
 			for sgn in [-1.0, 1.0]:
@@ -21726,13 +21813,13 @@ func _build_cave(k: int, rng: RandomNumberGenerator) -> void:
 		_mine_part("Stuetze", lp, -a + PI / 2)
 		var l := OmniLight3D.new()
 		l.light_color = e.light
-		l.light_energy = 3.2
+		l.light_energy = 5.0
 		l.omni_range = 18.0
 		l.position = lp + Vector3(0, 4.0, 0)
 		add_child(l)
 	var mid := OmniLight3D.new()
 	mid.light_color = e.light
-	mid.light_energy = 1.2
+	mid.light_energy = 2.4
 	mid.omni_range = 26.0
 	mid.position = c + Vector3(0, 9.0, 0)
 	add_child(mid)
@@ -21775,6 +21862,12 @@ func _build_cave(k: int, rng: RandomNumberGenerator) -> void:
 		var ap := amboss_pos()
 		_mine_part("Zwergenamboss", ap, 0.0, 1.0, true)
 		_mine_part("Esse", ap + Vector3(-4.5, 0, -2.0), 0.4, 1.0, true)
+		var glut := OmniLight3D.new()
+		glut.light_color = Color(1.0, 0.55, 0.2)
+		glut.light_energy = 3.0
+		glut.omni_range = 11.0
+		glut.position = ap + Vector3(-4.0, 2.1, -1.0)
+		add_child(glut)
 		_mine_part("Zwergenstatue", ap + Vector3(4.5, 0, -2.5), -0.4, 1.6, true)
 		for j in 4:
 			var a := PI + TAU * j / 4.0 + 0.4
@@ -21908,9 +22001,11 @@ func _build_wasserfall(p: Vector3) -> void:
 	cm.bottom_radius = 3.2
 	cm.height = 0.1
 	pool.mesh = cm
-	pool.material_override = water_mat(0.02)
+	pool.material_override = water_mat(0.0)
 	pool.position = p + face * 2.4 + Vector3(0, 0.05, 0)
 	add_child(pool)
+	var fels := _part(self, glb_mesh(WELT149, "FallFels"), null, p)
+	fels.basis = Basis.looking_at(face, Vector3.UP)
 	if DisplayServer.get_name() == "headless":
 		return
 	var mist := CPUParticles3D.new()
@@ -21944,9 +22039,9 @@ func _build_lava(p: Vector3, r: float) -> void:
 	mi.material_override = m
 	mi.position = p + Vector3(0, 0.04, 0)
 	add_child(mi)
-	for j in 8:
-		var a := TAU * j / 8.0
-		_mine_part("Stalagmit", p + Vector3(cos(a), 0, sin(a)) * (r + 0.5), a, 0.35)
+	var rand := _part(self, glb_mesh(WELT149, "LavaRand"), null, p)
+	rand.scale = Vector3(r, r * 0.7, r)
+	rand.rotation.y = p.x
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.45, 0.15)
 	l.light_energy = 3.0
@@ -22188,7 +22283,9 @@ func _mine_tick(delta: float) -> void:
 	var k := cave_of(local_player.global_position)
 	if k >= 0:  # unter Tage: kein Himmelslicht
 		sun.light_energy = 0.0
-		env_res.ambient_light_energy = 0.22 + (0.15 if zw_lvl("helm") > 0 else 0.0)
+		env_res.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR  # Farbe der Etage statt Nachthimmel, sonst ist alles schwarz
+		env_res.ambient_light_color = Color(0.72, 0.68, 0.7).lerp(ETAGEN[k].light, 0.25)
+		env_res.ambient_light_energy = 1.5 + (0.3 if zw_lvl("helm") > 0 else 0.0)
 		env_res.fog_light_color = Color(0.04, 0.035, 0.03)
 		for lp in lava_pools:  # gluehender Fels: zu heiss zum Draufstellen, schiebt dich sanft raus
 			var d: Vector3 = _flat(local_player.global_position) - _flat(lp[0])
@@ -22197,6 +22294,8 @@ func _mine_tick(delta: float) -> void:
 				if Engine.get_process_frames() % 40 == 0:
 					notify_local("Autsch, heiß!  Da lieber nicht drauf.")
 	if k != cave_was:
+		if k < 0:
+			env_res.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 		cave_was = k
 	var t := Time.get_ticks_msec() * 0.001
 	for b in bats:
@@ -22214,22 +22313,43 @@ func _mine_tick(delta: float) -> void:
 
 const FALL_SHADER := """
 shader_type spatial;
-render_mode cull_disabled;
+render_mode cull_disabled, depth_draw_opaque;
+float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void fragment() {
-	vec2 q = floor(vec2(UV.x * 10.0, UV.y * 30.0 - TIME * 14.0));
-	float n = fract(sin(dot(q, vec2(12.9898, 78.233))) * 43758.5453);
-	ALBEDO = mix(vec3(0.35, 0.65, 0.85), vec3(0.9, 0.97, 1.0), step(0.7, n));
-	ALPHA = 0.85;
-	EMISSION = ALBEDO * 0.25;
+	// Pixel 1/8 m: Strähnen, die verschieden schnell fallen, ausgefranster Rand, Gischt unten
+	vec2 q = floor(vec2(UV.x * 27.0, UV.y * 88.0));
+	float str = h(vec2(q.x, 3.0));
+	float fall = floor(UV.y * 22.0 - TIME * (5.0 + 3.0 * str) + str * 9.0);
+	float n = h(vec2(q.x, fall));
+	vec3 col = mix(vec3(0.16, 0.42, 0.62), vec3(0.36, 0.68, 0.84), str);
+	col = mix(col, vec3(0.9, 0.97, 1.0), step(0.74, n));
+	col = mix(col, vec3(0.95, 0.99, 1.0), smoothstep(0.86, 1.0, UV.y + (n - 0.5) * 0.12));
+	float rand = min(UV.x, 1.0 - UV.x) * 27.0;
+	if (rand < 1.0 + 2.5 * h(vec2(floor(UV.y * 14.0 - TIME * 4.0), step(0.5, UV.x)))) discard;
+	ALBEDO = col;
+	ROUGHNESS = 0.4;
+	EMISSION = col * 0.12;
 }
 """
 const LAVA_SHADER := """
 shader_type spatial;
 render_mode unshaded;
+varying vec3 wp;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n2(vec2 p) {
+	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y);
+}
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
-	vec2 q = floor(UV * 18.0);
-	float n = sin(q.x * 0.9 + TIME * 1.3) * sin(q.y * 0.8 - TIME * 0.9);
-	ALBEDO = mix(vec3(0.9, 0.25, 0.03), vec3(1.0, 0.8, 0.2), 0.5 + 0.5 * n);
+	// dunkle Kruste mit glühenden Rissen, langsam fließend, 8 Pixel pro Meter
+	vec2 q = floor(wp.xz * 8.0) / 8.0;
+	vec2 w = vec2(n2(q * 0.9 + TIME * 0.05), n2(q * 0.9 + 7.0 - TIME * 0.04));
+	float riss = abs(n2(q * 1.5 + w * 2.2 + TIME * 0.06) - 0.5) * 2.0;
+	float st = floor(riss * 6.0 + h(q) * 0.5) / 6.0;
+	vec3 col = mix(vec3(1.0, 0.78, 0.22), vec3(0.95, 0.33, 0.05), smoothstep(0.0, 0.35, st));
+	col = mix(col, vec3(0.3, 0.07, 0.04), smoothstep(0.35, 0.75, st));
+	ALBEDO = col * (0.92 + 0.08 * sin(TIME * 1.7 + q.x));
 }
 """
 
@@ -22263,63 +22383,16 @@ func _geheim_deko() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	var r := geheim_root
-	var velvet := _mat(Color(0.45, 0.16, 0.55))
-	var velvet2 := _mat(Color(0.36, 0.12, 0.45))
-	for b in [[Vector3(0.75, 0.42, 2.3), Vector3(2.95, 0.21, -1.1), velvet], [Vector3(0.25, 0.75, 2.3), Vector3(3.25, 0.6, -1.1), velvet2],
-			[Vector3(0.75, 0.6, 0.22), Vector3(2.95, 0.3, -2.3), velvet2], [Vector3(0.75, 0.6, 0.22), Vector3(2.95, 0.3, 0.1), velvet2]]:
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = b[0]
-		mi.mesh = bm
-		mi.position = b[1]
-		mi.material_override = b[2]
-		r.add_child(mi)
-	for k in 2:  # Kissen
-		var c := MeshInstance3D.new()
-		var cb := BoxMesh.new()
-		cb.size = Vector3(0.18, 0.42, 0.5)
-		c.mesh = cb
-		c.position = Vector3(3.05, 0.66, -1.75 + k * 1.3)
-		c.rotation.z = 0.25
-		c.material_override = _mat([Color(1.0, 0.75, 0.2), Color(0.3, 0.85, 0.75)][k])
-		r.add_child(c)
-	var rug := MeshInstance3D.new()  # runder Teppich
-	var rm := CylinderMesh.new()
-	rm.top_radius = 1.4
-	rm.bottom_radius = 1.4
-	rm.height = 0.03
-	rm.radial_segments = 16
-	rug.mesh = rm
-	rug.position = Vector3(0.6, 0.02, -1.0)
-	rug.material_override = _mat(Color(0.9, 0.45, 0.2))
-	r.add_child(rug)
-	var rug2 := MeshInstance3D.new()
-	var rm2 := CylinderMesh.new()
-	rm2.top_radius = 0.85
-	rm2.bottom_radius = 0.85
-	rm2.height = 0.04
-	rm2.radial_segments = 16
-	rug2.mesh = rm2
-	rug2.position = Vector3(0.6, 0.03, -1.0)
-	rug2.material_override = _mat(Color(0.25, 0.65, 0.6))
-	r.add_child(rug2)
-	# Lavalampe auf einem Hocker
-	var stool := MeshInstance3D.new()
-	var sm := CylinderMesh.new()
-	sm.top_radius = 0.22
-	sm.bottom_radius = 0.22
-	sm.height = 0.55
-	stool.mesh = sm
-	stool.position = Vector3(3.0, 0.27, 0.6)
-	stool.material_override = _mat(Color(0.4, 0.26, 0.15))
-	r.add_child(stool)
+	_part(r, glb_mesh(WELT149, "Sofa"), null, Vector3(2.92, 0.3, -1.1))
+	_part(r, glb_mesh(WELT149, "Teppich"), null, Vector3(0.6, 0.3, -0.6))
+	_part(r, glb_mesh(WELT149, "Hocker"), null, Vector3(3.0, 0.3, 0.75))
 	var glass := MeshInstance3D.new()
 	var gm := CylinderMesh.new()
 	gm.top_radius = 0.07
 	gm.bottom_radius = 0.13
 	gm.height = 0.55
 	glass.mesh = gm
-	glass.position = Vector3(3.0, 0.83, 0.6)
+	glass.position = Vector3(3.0, 1.14, 0.75)
 	var gmat := StandardMaterial3D.new()
 	gmat.albedo_color = Color(1.0, 0.35, 0.6, 0.45)
 	gmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -22346,25 +22419,10 @@ func _geheim_deko() -> void:
 	ll.light_color = Color(1.0, 0.45, 0.4)
 	ll.light_energy = 1.2
 	ll.omni_range = 3.0
-	ll.position = Vector3(2.9, 1.1, 0.4)
+	ll.position = Vector3(2.7, 1.4, 0.6)
 	r.add_child(ll)
 	# Discokugel unter der Decke
-	var ball := MeshInstance3D.new()
-	var bsph := SphereMesh.new()
-	bsph.radius = 0.24
-	bsph.height = 0.48
-	bsph.radial_segments = 10
-	bsph.rings = 6
-	ball.mesh = bsph
-	var dmat := StandardMaterial3D.new()
-	dmat.albedo_color = Color(0.85, 0.88, 0.95)
-	dmat.metallic = 1.0
-	dmat.roughness = 0.08
-	dmat.emission_enabled = true
-	dmat.emission = Color(0.3, 0.3, 0.4)
-	ball.material_override = dmat
-	ball.position = Vector3(0.6, 2.55, -1.0)
-	r.add_child(ball)
+	var ball := _part(r, glb_mesh(WELT149, "Discokugel"), null, Vector3(0.6, 2.5, -1.0))
 	var dl := OmniLight3D.new()
 	dl.light_energy = 1.6
 	dl.omni_range = 4.5
@@ -22436,7 +22494,7 @@ func _geheim_deko_tick() -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var bl: Array = geheim_deko.blobs
 	for k in bl.size():
-		bl[k].position = Vector3(3.0 + sin(t * 0.7 + k) * 0.03, 0.68 + 0.3 * (0.5 + 0.5 * sin(t * (0.35 + 0.13 * k) + k * 2.0)), 0.6)
+		bl[k].position = Vector3(3.0 + sin(t * 0.7 + k) * 0.03, 0.99 + 0.3 * (0.5 + 0.5 * sin(t * (0.35 + 0.13 * k) + k * 2.0)), 0.75)
 	geheim_deko.ball.rotation.y = t * 0.8
 	geheim_deko.disco.light_color = Color.from_hsv(fmod(t * 0.15, 1.0), 0.8, 1.0)
 	geheim_deko.disco.position = Vector3(0.6 + cos(t * 1.7) * 0.6, 2.2, -1.0 + sin(t * 1.7) * 0.6)
@@ -22657,22 +22715,8 @@ func _posten_tick(delta: float) -> void:
 			continue
 		var n := Node3D.new()
 		n.position = want[k]
-		var pole := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.05
-		cm.bottom_radius = 0.07
-		cm.height = 2.6
-		pole.mesh = cm
-		pole.position.y = 1.3
-		pole.material_override = _mat(Color(0.45, 0.3, 0.16))
-		n.add_child(pole)
-		var flag := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.9, 0.55, 0.03)
-		flag.mesh = bm
-		flag.position = Vector3(0.47, 2.25, 0)
-		flag.material_override = _mat(HELPERS[clampi(_worker_kinds()[k] if k < _worker_kinds().size() else 0, 0, HELPERS.size() - 1)].color)
-		n.add_child(flag)
+		_part(n, glb_mesh(WELT149, "PostenMast"), null, Vector3.ZERO)
+		_part(n, glb_mesh(WELT149, "PostenTuch"), _mat(HELPERS[clampi(_worker_kinds()[k] if k < _worker_kinds().size() else 0, 0, HELPERS.size() - 1)].color), Vector3.ZERO)
 		var lb := Label3D.new()
 		lb.name = "L"
 		lb.text = "Fäller: %s" % hw[k].n
