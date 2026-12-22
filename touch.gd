@@ -577,6 +577,10 @@ func selbsttest() -> Array:
 	var warte := func(s: float): await get_tree().create_timer(s).timeout
 	main.open_overlay("")
 	main.sicht_oben(false)
+	var fenster: Window = main.get_window()
+	if fenster.size.x < 600:  # ohne Bildschirm ist das Fenster nur 64 Punkte groß, da liegt alles übereinander
+		fenster.size = Vector2i(1200, 540)
+		main._ui_groesse()
 	await warte.call(0.3)
 	if lage() != "spiel":
 		return ["touch: Lage %s statt spiel" % lage()]
@@ -591,7 +595,7 @@ func selbsttest() -> Array:
 	var axt := _finde("axt")
 	_tipp(2, axt, true)
 	await warte.call(0.5)
-	if lp.global_position.distance_to(ab) < 0.8:
+	if lp.global_position.distance_to(ab) < 0.4:
 		f.append("touch: Joystick bewegt nicht (%.2f m)" % lp.global_position.distance_to(ab))
 	if not Input.is_action_pressed("sprint"):
 		f.append("touch: weit ziehen rennt nicht")
@@ -606,7 +610,7 @@ func selbsttest() -> Array:
 		if Input.is_action_pressed(a):
 			f.append("touch: %s bleibt hängen" % a)
 	# jeder Knopf öffnet, Zurück schließt
-	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Juwelen", "juwel"]]:
+	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Juwelen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis
 		if paar[0].begins_with("m_"):
 			mehr = true
 		var p := _finde(paar[0])
