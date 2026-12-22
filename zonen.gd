@@ -1316,7 +1316,13 @@ func posen() -> void:
 	if "--feuerbild" in OS.get_cmdline_user_args():
 		main.shot_posen.append(["feuer", _bild.bind([main.FIRE_POS + Vector3(3.6, 0, 3.0), main.FIRE_POS])])
 		var vd: Vector3 = main._flat(main.CENTER - main.VULKAN_POS).normalized()
-		main.shot_posen.append(["vulkan", _bild.bind([main.VULKAN_POS + vd * (main.VULKAN_R + 6.0), main.VULKAN_POS + Vector3(0, 22, 0)])])
+		main.shot_posen.append(["vulkan", func():  # von oben: eigene Kamera, am Boden verdecken ihn die Bäume
+			_bild([main.VULKAN_POS + vd * (main.VULKAN_R + 6.0), main.VULKAN_POS])
+			var cam := Camera3D.new()
+			main.add_child(cam)
+			cam.far = 900.0
+			cam.look_at_from_position(main.VULKAN_POS + vd * 95.0 + Vector3(0, 78, 0), main.VULKAN_POS + Vector3(0, 66, 0))
+			cam.make_current()])
 	for a in OS.get_cmdline_user_args():
 		if not a.begins_with("--zonenbilder"):
 			continue

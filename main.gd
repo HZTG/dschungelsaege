@@ -20322,6 +20322,12 @@ func _build_vulkan() -> void:
 	add_child(vulkan)
 	var mi := MeshInstance3D.new()
 	mi.mesh = glb_mesh("res://models/vulkan.glb", "Vulkan")  # art/vulkan.py
+	for i in mi.mesh.get_surface_count() if mi.mesh else 0:
+		var glut := mi.mesh.surface_get_material(i) as StandardMaterial3D
+		if glut and glut.emission_enabled:  # sonst überstrahlen die Lava-Rinnen zu Weiß
+			glut.albedo_color = Color(0.55, 0.14, 0.03)
+			glut.emission = Color(1.0, 0.3, 0.04)
+			glut.emission_energy_multiplier = 1.8
 	vulkan.add_child(mi)
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
