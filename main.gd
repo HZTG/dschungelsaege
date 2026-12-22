@@ -711,6 +711,14 @@ func _ready() -> void:
 			var tl: Node = load("res://tutlauf.gd").new()
 			tl.main = self
 			add_child(tl)
+		elif arg == "--baumliste":  # Update 152: release.sh legt die fertige Baumliste ins Spiel
+			_baumliste_schreiben()
+			get_tree().quit()
+		elif arg == "--baumcheck":  # fertige Liste gegen frisch gerechnete
+			var alt := [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state]
+			_baumliste_lesen()
+			print("BAUMCHECK ", "OK" if alt == [t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base, t_hp, t_state] else "FAIL")
+			get_tree().quit()
 		elif arg == "--liedcheck":  # Update 149: alle Lieder der Bibliothek durch den Satz, Noten je Musiker
 			preload("res://bandspiel.gd").liedcheck()
 			get_tree().quit()
@@ -2423,6 +2431,46 @@ func _build_trees() -> void:
 	bark_shader = ShaderMaterial.new()  # Rinde je Holzart, Jahresringe, Kerben (shaders/rinde.gdshader)
 	bark_shader.shader = load("res://shaders/rinde.gdshader")
 	bark_shader.set_shader_parameter("rinden", _ebenen("res://textures/rinden.png"))
+	if not OS.has_feature("template") or not _baumliste_lesen():  # beim Entwickeln immer frisch rechnen
+		_baeume_rechnen()
+	print("Bäume: ", t_pos.size(), "  ms: ", Time.get_ticks_msec() - t_start)
+
+
+## Die 235 000 Baumplätze sind bei jedem gleich. Das Ausrechnen dauert Sekunden (am Handy noch viel länger),
+## deshalb liegt die fertige Liste im Spiel: werkzeug release.sh schreibt sie bei jedem Update neu (--baumliste).
+const BAUMLISTE := "res://baeume.bin"
+
+func _baumliste_schreiben() -> void:
+	var f := FileAccess.open_compressed(BAUMLISTE, FileAccess.WRITE, FileAccess.COMPRESSION_ZSTD)
+	f.store_var([VERSION, t_pos, t_zone, t_size, t_rot, chunk_trees, trees_base])
+	print("BAUMLISTE geschrieben ", t_pos.size())
+
+
+func _baumliste_lesen() -> bool:
+	if not FileAccess.file_exists(BAUMLISTE):
+		return false
+	var f := FileAccess.open_compressed(BAUMLISTE, FileAccess.READ, FileAccess.COMPRESSION_ZSTD)
+	var d: Variant = f.get_var() if f else null
+	if not d is Array or d.size() != 7 or d[0] != VERSION:
+		return false
+	t_pos = d[1]
+	t_zone = d[2]
+	t_size = d[3]
+	t_rot = d[4]
+	chunk_trees = d[5]
+	trees_base = d[6]
+	t_state.resize(t_pos.size())
+	t_hp.resize(t_pos.size())
+	var hp := PackedFloat32Array()  # je Zone und Größe, wie tree_max_hp
+	for z in MAX_ZONE + INSELN.size():
+		for s in 3:
+			hp.append(zone_hp(unlocked_zone if z == 0 or z > MAX_ZONE else z) * SIZE_HP[s])
+	for i in t_pos.size():
+		t_hp[i] = hp[t_zone[i] * 3 + t_size[i]]
+	return true
+
+
+func _baeume_rechnen() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7777
 	var gaps := FastNoiseLite.new()
@@ -2459,7 +2507,6 @@ func _build_trees() -> void:
 		x += 2.6
 	trees_base = t_pos.size()
 	_insel_trees(rng)
-	print("Bäume: ", t_pos.size(), "  ms: ", Time.get_ticks_msec() - t_start)
 
 
 func _add_tree(p: Vector3, z: int, s: int, rot: float) -> void:
