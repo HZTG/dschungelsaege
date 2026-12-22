@@ -128,6 +128,11 @@ func _spiel() -> Array:
 		for a in ["C", "G", "Am", "F", "Dm", "Em"]:
 			l.append(_k("akkord%d" % i, "mu", Vector2(-225 + i * 90, -150), 38, a, "", {"act": "item%d" % (i + 1)}))
 			i += 1
+	l = _mit_sonder(l)
+	return _mehr() + l if mehr else l
+
+
+func _mit_sonder(l: Array) -> Array:
 	for s in _sonder():
 		if s.has("weg"):
 			l = l.filter(func(b): return not b.id in s.weg)
@@ -135,7 +140,7 @@ func _spiel() -> Array:
 			l = l.map(func(b): return _tauschen(b, s))
 		else:
 			l.append(s)
-	return _mehr() + l if mehr else l
+	return l
 
 
 func _tauschen(b: Dictionary, s: Dictionary) -> Dictionary:
@@ -153,7 +158,7 @@ func _tauschen(b: Dictionary, s: Dictionary) -> Dictionary:
 func _reihe(was: Array) -> Array:
 	var l := []
 	for i in was.size():
-		l.append(_k(was[i][0], "mu", Vector2((i - (was.size() - 1) * 0.5) * 96.0, -150), 42, was[i][1], "", was[i][2]))
+		l.append(_k(was[i][0], "mu", Vector2((i - (was.size() - 1) * 0.5) * 96.0, -240), 42, was[i][1], "", was[i][2]))
 	return l
 
 
@@ -197,7 +202,7 @@ func _sonder() -> Array:
 		if not l.is_empty():
 			return l + [ruhe]
 	if lp.riding:
-		l.append_array([{"weg": ["schleichen"]}, _k("absteigen", "lu", Vector2(52, -330), 34, "Absteigen", "st_kapi", {"act": "mount"})])
+		l.append({"statt": "schleichen", "id": "absteigen", "text": "Absteigen", "bild": "st_kapi", "act": "mount"})
 	if m.affen and m.affen.hand != "":
 		l.append({"statt": "waffe", "bild": "af_" + m.affen.hand})
 	var k: String = m.hotbar.item_dran()
