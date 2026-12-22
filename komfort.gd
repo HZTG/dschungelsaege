@@ -61,7 +61,7 @@ func _process(delta: float) -> void:
 			get_tree().create_timer(0.1).timeout.connect(_fokus)
 	var p: Node = main.local_player
 	if p and is_instance_valid(p) and p.spring and not p.mob and not p.first_person:
-		p.spring.spring_length = lerpf(p.spring.spring_length, float(cfg("zoom", 5.0)), minf(1.0, delta * 10.0))
+		p.spring.spring_length = minf(lerpf(p.spring.spring_length, float(cfg("zoom", 5.0)), minf(1.0, delta * 10.0)), p.arm_max())
 	_lupe(p, delta)
 
 
@@ -234,13 +234,8 @@ func gespeichert() -> void:
 	tw.tween_property(save_lbl, "modulate:a", 0.0, 0.6)
 
 
-func settings_tab(tabs: TabContainer) -> void:
-	var k := VBoxContainer.new()
-	k.name = "Komfort"
-	k.add_theme_constant_override("separation", 10)
-	tabs.add_child(k)
-	main._settings_option(k, "Farbfilter (Farbblind)", FARB, int(cfg("farb", 0)), func(i: int): main._set_cfg("farb", i))
+func settings_tab(k: Node) -> void:
+	main._settings_option(k, "Farben für Farbenblinde", FARB, int(cfg("farb", 0)), func(i: int): main._set_cfg("farb", i))
 	main._settings_check(k, "Meldungen vorlesen", "tts")
-	main._settings_check(k, "Tastenhilfe (F1)", "hilfe")
-	main._settings_slider(k, "Kamera-Abstand (Mausrad)", "zoom", ZOOM_MIN, ZOOM_MAX, 0.5, " m")
-	main._lbl(k, 14, Color(0.8, 0.85, 0.75)).text = "Schrift zu klein? Unter Steuerung \"Menü-Grösse\" hochstellen. Das Spiel speichert alle 30 Sekunden."
+	main._settings_check(k, "Tasten-Hilfe zeigen (F1)", "hilfe")
+	main.guistil.absatz(k, "Schrift zu klein? Unter [b]Anzeige[/b] kannst du alles größer machen.")

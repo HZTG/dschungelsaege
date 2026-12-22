@@ -283,9 +283,7 @@ func _schaut(reich: float, wo: Vector3) -> bool:
 	var ziel: Vector3 = node.global_transform * wo
 	if main._flat(lp.global_position).distance_to(main._flat(ziel)) > reich:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	return fw.dot((ziel - co).normalized()) > 0.82
+	return main.interact.blick(ziel, self) > 0.82
 
 
 func target(_pos: Vector3) -> Array:
@@ -325,11 +323,11 @@ func _karte() -> void:
 		return
 	var s := "[b]Holzhof[/b]  ·  hier kommt alles Holz an\nHebel: "
 	if lager_an():
-		s += "[b]EINLAGERN[/b] – Stämme gehen ins Holzlager (%d / %d), Riesenstämme werden verkauft" % [main.wood_store, main.wood_cap()]
+		s += "[b]EINLAGERN[/b], Holz geht ins Lager (%d / %d)" % [main.wood_store, main.wood_cap()]
 	else:
-		s += "[b]VERKAUFEN[/b] – Holz wird zu Geld"
-	s += "\nVielfalt-Bonus: [b]+%d %%[/b] (%d Wege in 5 Min.). Jeder weitere Weg +5 %%, bis +30 %%." % [int(round((vielfalt_mult() - 1.0) * 100.0)), vielfalt()]
-	s += "\n[color=#6b4a1e]Wege: Rucksack, Laster, Schubkarre, Fließband, Wackel-Turm, Riesenstamm, Helfer[/color]"
+		s += "[b]VERKAUFEN[/b], Holz wird zu Geld"
+	s += "\nVielfalt-Bonus: [b]+%d %%[/b] (%d Wege in 5 Min.)" % [int(round((vielfalt_mult() - 1.0) * 100.0)), vielfalt()]
+	s += "\n[color=#6b4a1e]Jeder neue Weg gibt +5 %, bis +30 %: Rucksack, Laster, Karre, Fließband, Turm, Helfer.[/color]"
 	st.fremd = [node.global_transform * Vector3(-4.6, 2.2, -1.3), main.icon_tex("st_truhe"), s]
 
 

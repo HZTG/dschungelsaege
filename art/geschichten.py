@@ -17,21 +17,23 @@ DIRT = mat("Erde", (0.42, 0.3, 0.18)); XW = mat("XHolz", (0.75, 0.25, 0.15)); WD
 BRASS = mat("Messing", (0.85, 0.65, 0.3), 0.9, 0.3); DOME = mat("Kuppel", (0.25, 0.3, 0.55)); STAR = mat("Sternchen", (1.0, 0.9, 0.5), emit=(1.0, 0.85, 0.4))
 
 # ---- Opa Ewald auf Baumstamm
-o = [cyl(0.32, 1.6, (0, 0, 0.32), LOG, 10, rot=(0, math.pi / 2, 0)), cyl(0.3, 0.02, (0.81, 0, 0.32), RING, 10, rot=(0, math.pi / 2, 0)),
-     cyl(0.3, 0.02, (-0.81, 0, 0.32), RING, 10, rot=(0, math.pi / 2, 0))]
-o += [box((0.62, 0.42, 0.7), (0, 0, 1.0), SHIRT, 0.05, taper=(0.9, 0.9)), box((0.64, 0.44, 0.08), (0, 0, 0.82), SHIRT2),
-      box((0.64, 0.44, 0.08), (0, 0, 1.08), SHIRT2), box((0.66, 0.46, 0.12), (0, 0, 0.7), BOOT)]
-for sx in (-1, 1):
-    o += [box((0.22, 0.6, 0.22), (sx * 0.16, 0.3, 0.62), PANTS, 0.03), box((0.2, 0.22, 0.5), (sx * 0.16, 0.58, 0.3), PANTS, 0.03),
-          box((0.24, 0.32, 0.16), (sx * 0.16, 0.66, 0.08), BOOT, 0.03), box((0.18, 0.18, 0.55), (sx * 0.4, 0.12, 0.98), SHIRT, 0.03, rot=(0.7, 0, 0)),
-          ico(0.09, (sx * 0.4, 0.36, 0.82), SKIN, 1)]
-o += [ico(0.24, (0, 0.02, 1.58), SKIN, 2, (1.0, 0.95, 1.05)), ico(0.24, (0, 0.14, 1.36), BEARD, 2, (1.1, 0.8, 1.35)),
-      box((0.3, 0.1, 0.06), (0, 0.22, 1.55), BEARD, rot=(0, 0, 0)), ico(0.045, (0, 0.25, 1.6), SKIN, 1),
-      ico(0.03, (-0.08, 0.21, 1.66), BLK, 1), ico(0.03, (0.08, 0.21, 1.66), BLK, 1),
-      box((0.1, 0.02, 0.025), (-0.08, 0.22, 1.71), BEARD), box((0.1, 0.02, 0.025), (0.08, 0.22, 1.71), BEARD),
-      cyl(0.36, 0.05, (0, 0, 1.78), HAT, 12), cyl(0.2, 0.22, (0, 0, 1.9), HAT, 10, r2=0.17), cyl(0.205, 0.05, (0, 0, 1.84), BOOT, 10),
-      cyl(0.025, 0.2, (0.08, 0.34, 1.48), PIPE, 6, rot=(math.pi / 2, 0, 0)), cyl(0.045, 0.09, (0.08, 0.45, 1.52), PIPE, 8),
-      cyl(0.035, 0.01, (0.08, 0.45, 1.57), EMB, 8)]
+from figur_kit import *
+from mathutils import Vector
+# Figuren-Baukasten: alter Holzfäller, sitzt, Unterarme auf den Knien, weißer Rauschebart, Pfeife
+f = Figur(1.0, schulter=0.31, brust=0.32, taille=0.31, huefte=0.28, bauch=0.05, ruecken=0.05, arm=1.0)
+beine(f, PANTS, BOOT, sitzend=True)
+rumpf(f, SHIRT, PANTS, guertel=BOOT)
+f.add("Torso", *traeger(f, SHIRT2, 0.14, 0.64, 1.24, 0.06))
+arme(f, SHIRT, SKIN, "gekrempelt")
+for s in (-1, 1):
+    zeige(f.t["ArmL" if s < 0 else "ArmR"], f.schulter(s), (0.25 * s, 0.42, 0.66))
+kopf(f, SKIN, haar=BEARD, haarstil="glatze", bart=BEARD, bart2=pm("HairGrau"), bartstil="voll", blick="freundlich", mund="keiner", alt=True, nase=1.15)
+f.add("Head", *hut(0.36, 0.22, 0.2, HAT, band=BOOT, z0=H + 0.17, oben=0.85))
+f.add("Head", glied([(0.07, 0.24, H - 0.12), (0.09, 0.4, H - 0.15)], 0.02, PIPE, 6), cyl(0.045, 0.09, (0.09, 0.43, H - 0.1), PIPE, 8),
+      cyl(0.035, 0.01, (0.09, 0.43, H - 0.055), EMB, 8))
+o = f.fertig(einzeln="Opa_")
+o = [o, cyl(0.27, 1.6, (0, -0.06, 0.27), LOG, 10, rot=(0, math.pi / 2, 0)), cyl(0.25, 0.02, (0.81, -0.06, 0.27), RING, 10, rot=(0, math.pi / 2, 0)),
+     cyl(0.25, 0.02, (-0.81, -0.06, 0.27), RING, 10, rot=(0, math.pi / 2, 0))]
 opa = join(o, "Opa")
 
 # ---- Malfels: Felsbrocken mit glatter, heller Bildflaeche vorne (das Bild legt Godot als Sprite3D drauf)

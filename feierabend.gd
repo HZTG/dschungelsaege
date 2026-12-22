@@ -108,7 +108,7 @@ func _process(delta: float) -> void:
 		sig = s
 		_tafel()
 	if cl.schaut(tafel.global_position + Vector3(0, 1.3, 0), 6.0):
-		main.stationen.fremd = [tafel.global_position + Vector3(0, 2.3, 0), main.icon_tex("item_seite"), "[b]Feierabend-Tafel[/b]\nAbends an die 4 Plätze am Feuer setzen ([E]).\nWer nachts 30 s am Feuer sitzt: [b]+3 %[/b] Geld am nächsten Tag fürs Team, mit Stockbrot oder Marshmallow +1 % mehr (bis +15 %)."]
+		main.stationen.fremd = [tafel.global_position + Vector3(0, 2.3, 0), main.icon_tex("item_seite"), "[b]Feierabend-Tafel[/b]\nSetz dich nachts 30 s ans Feuer ([E]).\nMorgen fürs Team: [b]+3 %[/b] Geld pro Spieler.\nMit Stockbrot oder Marshmallow +1 % mehr."]
 
 
 func _host(delta: float) -> void:
@@ -292,7 +292,7 @@ func target(pos: Vector3) -> Array:
 	if not abends():
 		return []
 	for k in 4:
-		if main._flat(pos).distance_to(sitz_pos(k)) < 1.0 and not k in sitz.values():
+		if main._flat(pos).distance_to(sitz_pos(k)) < 1.8 and cl.schaut(sitz_pos(k) + Vector3(0, 0.4, 0), 1.8, 0.7) and not k in sitz.values():
 			return ["sitzen", k]
 	return []
 

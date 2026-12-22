@@ -322,7 +322,7 @@ func req_zelt(id: int) -> void:
 				return
 		owners[str(id)] = who
 		main._send_team(0, "%s hat jetzt ein eigenes Zelt!" % who)
-		zelt_visuals.rpc()
+		main.sync_prog.rpc(main.prog)
 	elif cur == who:
 		req_rest("nickerchen")
 	else:
@@ -358,20 +358,21 @@ static func _turn(st: Array, i: int) -> void:
 
 
 func fill() -> void:
+	var g: Node = main.guistil
 	var z := puz_open
 	var st: Array = puz_state.get(z, [0, 0, 0])
 	main.overlay_title.text = "PUZZLE-TRUHE"
 	var body: VBoxContainer = main.overlay_body
-	main._lbl(body, 18).text = "Bring alle drei Runen-Räder auf dasselbe Zeichen.\nAchtung: Jedes Rad dreht seinen rechten Nachbarn mit (das letzte dreht das erste)."
-	var row: HBoxContainer = main._row(body)
+	var row: GridContainer = g.raster(body, 3)
 	for k in 3:
-		var c: PanelContainer = main._card(row)
-		var v := VBoxContainer.new()
-		c.add_child(v)
-		var l: Label = main._lbl(v, 30, SYM_COL[int(st[k])])
-		l.text = SYMBOLE[int(st[k])]
+		var v: VBoxContainer = g.blatt(row)
+		var med: Control = g.medaillon(["wetter_sonne", "t_offline", "f_stern", "au_blatt"][int(st[k])], SYM_COL[int(st[k])], 120)
+		med.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		v.add_child(med)
+		var l: Label = g._label(v, SYMBOLE[int(st[k])], 24, SYM_COL[int(st[k])].darkened(0.45), true)
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.custom_minimum_size = Vector2(150, 0)
+		l.custom_minimum_size = Vector2(180, 0)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		main._btn(v, "Rad %d drehen" % (k + 1), true, func():
 			_turn(puz_state[z], k)
 			main.play_sfx("klack", null, -6.0, 0.8 + 0.15 * k)
@@ -380,9 +381,10 @@ func fill() -> void:
 				main.open_overlay("")
 			else:
 				main._fill_overlay())
+	g.hinweis(body, "Achtung: Jedes Rad dreht das Rad rechts daneben mit. Rad 3 dreht Rad 1.")
 	main._btn(body, "Von vorn anfangen", true, func():
 		puz_state[z] = _puz_start(z)
-		main._fill_overlay())
+		main._fill_overlay()).theme_type_variation = "GhostButton"
 
 
 static func _solved(st: Array) -> bool:

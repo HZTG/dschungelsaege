@@ -196,13 +196,15 @@ func _schaut() -> bool:
 		return false
 	if main._flat(lp.global_position).distance_to(main._flat(node.global_position)) > REICH:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	return fw.dot((node.global_position + Vector3(0, 1.2, 0) - co).normalized()) > 0.8
+	return main.interact.blick(node.global_position + Vector3(0, 1.2, 0), self) > 0.8
 
 
 func target(_pos: Vector3) -> Array:
 	return ["regal"] if _schaut() else []
+
+
+func grund(_t: Array) -> String:
+	return "Rohstoff-Regal: du hast gerade keine Rohstoffe dabei"
 
 
 func prompt(_t: Array) -> String:
@@ -253,7 +255,7 @@ func _karte() -> void:
 	var st = main.stationen
 	if st == null:
 		return
-	var s := "[b]Rohstoff-Regal[/b] (gehört dem ganzen Team)\nAmboss, Zwergen-Schmiede, Roll-Tisch und Kessel nehmen von hier, was dir fehlt."
+	var s := "[b]Rohstoff-Regal[/b]  ·  für das ganze Team\nAlle Werkstätten nehmen von hier, was dir fehlt."
 	var any := false
 	for k in SORTEN + FUND:
 		if menge(k) > 0 and main.ITEMS.has(k):

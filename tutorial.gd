@@ -12,7 +12,7 @@ extends Node
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/tutorial.glb"
-const ALT_N := 17                 # so viele Schritte hatte das alte Tutorial (TUT in main.gd)
+const ALT_N := 17                 # so viele Schritte hatte das alte Tutorial
 const FERTIG := 999
 const PAUSE := 150.0              # Sekunden frei spielen zwischen den Kapiteln
 const PULT_PLATZ := AABB(Vector3(-0.75, 0.1, -1.7), Vector3(1.5, 2.1, 2.4))  # Pult + Leseplatz vorne (-Z)
@@ -112,6 +112,15 @@ const BUCH := [
 	 ["Morgenrot-Bäume", "Bei Sonnenaufgang glühen ganz wenige Bäume rot. Fäll sie schnell, sie geben Morgenrot-Holz."],
 	 ["Fotomodus [P]", "[1] wechselt zu freier Kamera und Selfie, [Q] und [E] ändern die Pose, [R] den Look. Alle Bilder kleben im roten Buch."],
 	 ["Leute in den Zonen", "In jeder Zone wartet jemand am Trampelpfad mit einer kleinen Geschichte."]],
+	[["Camp-Leben", "Gepflasterte Straßen führen zum Lagerfeuer. Die großen Tafeln an den Straßen zeigen die 10 nächsten Orte."],
+	 ["Drei Welten", "Im Hauptmenü unter Welten liegen drei Spielstände. Weiterspielen öffnet immer die letzte Welt."],
+	 ["Goldener Umriss", "Was golden leuchtet, benutzt [E]. So siehst du vorher, was passiert."],
+	 ["Fenster-Looks", "Einstellungen, Reiter Grafik: Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold."],
+	 ["Englisch", "In den Einstellungen stellst du die Sprache um. Jeder Mitspieler hat seine eigene."],
+	 ["Satteres Hacken", "Die Kerbe wächst da, wo du stehst. Knackt der Baum und neigt sich, fällt er gleich."],
+	 ["Neue Wälder", "Jede Zone hat eigene Bäume, eigenes Licht und etwas Besonderes zum Entdecken. Schau dich um!"],
+	 ["Neue Fenster", "Preise, Knöpfe und Reiter sehen jetzt überall gleich aus. Bücher haben vorne ein Verzeichnis zum Anklicken."],
+	 ["Anzeige", "Alles passt sich deinem Bildschirm an. Zu klein oder zu groß? Einstellungen, Reiter Grafik."]],
 ]
 const PRO_SEITE := 3
 
@@ -462,9 +471,8 @@ func _process(delta: float) -> void:
 		return
 	if not migriert:
 		_migrieren()
-	if main.tut_ui == null:
+	if main.tut_fee == null:
 		main._tut_build()
-	main.tut_ui.visible = false  # der alte große Kasten bleibt zu
 	_pult_tick(delta)
 	if aktiv:
 		_buch_tick()
@@ -919,9 +927,7 @@ func _schaut(reich: float) -> bool:
 	var z: Vector3 = pult.global_position + Vector3(0, 1.15, 0)
 	if main._flat(lp.global_position).distance_to(main._flat(z)) > reich:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	return fw.dot((z - co).normalized()) > 0.8
+	return main.interact.blick(z, self) > 0.8
 
 
 func target(_pos: Vector3) -> Array:
@@ -949,11 +955,6 @@ func _seiten() -> void:
 	seiten = [{"inhalt": true}]
 	kap_seite = {}
 	var kaps: Array = BUCH.duplicate()
-	var neu := []
-	for i in range(ALT_N, main.TUT.size()):  # später dazugekommene Tipps (andere Updates hängen sie an TUT an)
-		neu.append(["Tipp", str(main.TUT[i][0])])
-	if not neu.is_empty():
-		kaps.append(neu)
 	for k in kaps.size():
 		kap_seite[k] = seiten.size()
 		var tipps: Array = kaps[k]
@@ -1010,6 +1011,7 @@ func _vp() -> SubViewport:
 	var v := SubViewport.new()
 	v.size = Vector2i(600, 800)
 	v.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	v.canvas_item_default_texture_filter = Viewport.DEFAULT_CANVAS_ITEM_TEXTURE_FILTER_LINEAR  # sonst Striche an den Buchstaben
 	add_child(v)
 	return v
 
@@ -1084,7 +1086,7 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 			vb.add_child(h)
 			var a := _lbl(h, "%d.  %s" % [k + 1, KAPITEL[mini(k, KAPITEL.size() - 1)]], 28, main.INK, true)
 			a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_lbl(h, "Seite %d" % (int(kap_seite[k]) + 1), 22, Color(0.5, 0.38, 0.22))
+			_lbl(h, "Seite %d" % (int(kap_seite[k]) + 1), 22, Color(0.5, 0.38, 0.22)).autowrap_mode = TextServer.AUTOWRAP_OFF  # sonst ein Buchstabe pro Zeile
 		_lbl(vb, "", 10, Color.BLACK)
 		_lbl(vb, "Blättern: A / D, Mausrad\noder die Knöpfe unten.", 22, Color(0.3, 0.45, 0.25), false, true)
 		return
@@ -1105,7 +1107,7 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 		r.add_theme_font_size_override("bold_font_size", 25)
 		r.add_theme_color_override("default_color", main.INK)
 		if main.font_bold:
-			r.add_theme_font_override("bold_font", main.font_bold)
+			r.add_theme_font_override("bold_font", main.guistil.fett())
 		r.text = main._tut_bbcode(str(tp[1]))
 		vb.add_child(r)
 
@@ -1119,7 +1121,7 @@ func _lbl(parent: Node, txt: String, size: int, col: Color, fett := false, mitte
 	l.add_theme_color_override("font_color", col)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if fett and main.font_bold:
-		l.add_theme_font_override("font", main.font_bold)
+		l.add_theme_font_override("font", main.guistil.fett())
 	parent.add_child(l)
 	return l
 
@@ -1135,14 +1137,7 @@ func _leiste_bauen() -> void:
 	layer = CanvasLayer.new()
 	layer.layer = 20
 	main.add_child(layer)
-	var box := HBoxContainer.new()
-	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	box.position.y -= 20
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_theme_constant_override("separation", 8)
-	layer.add_child(box)
+	var box: HBoxContainer = main.guistil.fuss(layer)
 	var b0: Button = main._btn(box, "<  Zurück", true, func(): blaettern(-1))
 	b0.custom_minimum_size = Vector2(130, 46)
 	for k in KURZ.size():
@@ -1152,7 +1147,7 @@ func _leiste_bauen() -> void:
 		b.set_meta("kap", k)
 	var b1: Button = main._btn(box, "Weiter  >", true, func(): blaettern(1))
 	b1.custom_minimum_size = Vector2(130, 46)
-	var b2: Button = main._btn(box, "Zu  [E]", true, func(): main.open_overlay(""))
+	var b2: Button = main._btn(box, "Schließen  [E]", true, func(): main.open_overlay(""))
 	b2.custom_minimum_size = Vector2(100, 46)
 
 
@@ -1208,7 +1203,7 @@ func _buch_tick() -> void:
 			k = int(seiten[s].kap)
 		elif spread * 2 < seiten.size() and seiten[spread * 2].has("kap"):
 			k = int(seiten[spread * 2].kap)
-		for b in layer.get_child(0).get_children():
+		for b in layer.get_child(0).get_child(0).get_children():
 			if b.has_meta("kap"):
 				(b as Button).visible = kap_seite.has(int(b.get_meta("kap")))
 				(b as Button).modulate = Color(1.25, 1.15, 0.7) if int(b.get_meta("kap")) == k else Color.WHITE
@@ -1358,3 +1353,18 @@ func posen() -> Array:
 		springe(1)
 		await get_tree().create_timer(0.8).timeout])
 	return out
+
+
+## Kontrollbilder der ersten Minuten (--startbild): so wie ein neuer Spieler steht und schaut, Schritt für Schritt
+func start_posen() -> void:
+	main.get_window().size = Vector2i(1920, 1080)
+	main.shot_posen.append(["start_00", func(): await get_tree().create_timer(3.0).timeout])
+	for i in n():
+		main.shot_posen.append(["start_%02d" % (i + 1), func():
+			setze(i)
+			await get_tree().create_timer(0.5).timeout
+			var z := ziel_pos(str(SCHRITTE[i][2]))
+			if z != Vector3.INF:
+				var weg: Vector3 = main._flat(main.FIRE_POS - z).normalized() * 9.0
+				main._pose(main._flat(z) + weg + Vector3(0, 0.5, 0), z + Vector3(0, 1.5, 0), -0.05)
+			await get_tree().create_timer(3.0).timeout])

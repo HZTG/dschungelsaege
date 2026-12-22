@@ -6,7 +6,7 @@ extends Node
 var main: Node
 const LP := preload("res://lagerplan.gd")
 const B := 2.3             # Brett eines Gebäude-Schilds
-const TB := 3.6            # Brett einer Viertel-Tafel
+const TB := 4.6            # Brett einer Viertel-Tafel
 var headless := DisplayServer.get_name() == "headless"
 var klein: MultiMeshInstance3D
 var gross: MultiMeshInstance3D
@@ -105,10 +105,10 @@ func setzen() -> void:
 			fw.append((LP.VIERTEL[e[0]][1] as Color).lightened(0.25))
 		if not headless:
 			_text("v%d" % i, LP.VIERTEL[e[0]][0], t, Vector3(0, 3.25, 0), 0.075, TB - 0.5, 70.0)
-			var n := _namen(e[0])
+			var n := _namen(e[0], t.origin)
 			var halb := ceili(n.size() / 2.0)
 			for sp in 2:
-				_text("v%d_%d" % [i, sp], "\n".join(n.slice(sp * halb, (sp + 1) * halb)), t, Vector3(0.85 - 1.7 * sp, 1.98, 0), 0.05, 1.55, 34.0, minf(0.19, 1.6 / halb))
+				_text("v%d_%d" % [i, sp], "\n".join(n.slice(sp * halb, (sp + 1) * halb)), t, Vector3(1.08 - 2.16 * sp, 1.96, 0), 0.05, 2.02, 45.0, 0.27)
 	_kollision(xk, xg)
 	if headless:
 		return
@@ -123,14 +123,20 @@ func setzen() -> void:
 			p[0].set_meta("xfs", p[1])
 
 
-## Was steht im Viertel? (für die große Tafel)
-static func _namen(v: String) -> Array:
-	var out := []
+const TAFEL_N := 10         # so viele Namen passen groß genug auf eine Tafel
+const TAFEL_AB := 6.0      # m²: Kleinkram hat sein eigenes Schild
+
+
+## Was steht im Viertel? Die nächsten Orte an dieser Tafel, die andere Tafel des Viertels zeigt den Rest
+static func _namen(v: String, von: Vector3) -> Array:
+	var alle := []
 	for k in LP.PLAN:
-		if LP.PLAN[k][6] != v or str(k).begins_with("MeinBaum") or (str(k).begins_with("Grundstueck") and k != "Grundstueck0"):
+		var e: Array = LP.PLAN[k]
+		if e[6] != v or float(e[3]) * float(e[4]) < TAFEL_AB or str(k).begins_with("MeinBaum") or (str(k).begins_with("Grundstueck") and k != "Grundstueck0"):
 			continue
-		out.append("Häuser" if k == "Grundstueck0" else LP.PLAN[k][5])
-	return out
+		alle.append(["Häuser" if k == "Grundstueck0" else e[5], LP.ort(k).distance_squared_to(von)])
+	alle.sort_custom(func(a, b): return a[1] < b[1])
+	return alle.slice(0, TAFEL_N).map(func(a): return a[0])
 
 
 ## Schrift auf beiden Seiten vom Brett, passt sich der Breite an. hoch = feste Zeilenhöhe in Metern (0 = eine Zeile, so groß wie es passt)
@@ -153,7 +159,7 @@ func _text(k: String, s: String, t: Transform3D, pos: Vector3, vor: float, breit
 			l.text = s
 			l.line_spacing = -8.0
 			var w := 1.0
-			for zeile in s.split("\n"):
+			for zeile in tr(s).split("\n"):
 				w = maxf(w, main.font_bold.get_string_size(zeile, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x)
 			l.pixel_size = minf(breit / w, (hoch if hoch > 0.0 else 0.42) / 64.0)
 			l.visibility_range_end = weit

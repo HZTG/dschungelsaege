@@ -17,6 +17,7 @@ const FINE_ZONE := 4
 const BROT_POS := Vector3(LP.PLAN.Brot[0], 0, LP.PLAN.Brot[1])
 const POST_POS := Vector3(LP.PLAN.Post[0], 0, LP.PLAN.Post[1])
 const LAMPEN := [Vector3(-13.9, 0, 264.9), Vector3(-8.5, 0, 257.9), Vector3(7.4, 0, 257.2), Vector3(13.9, 0, 264.9), Vector3(3.6, 0, 284.4)]  # am Rand vom Platz
+const FINE_ARM := 0.77  # waagrechter Abstand Schulter -> Schlegelkopf (art/faultier.py)
 const MARKT := [Vector3(-11, 0, 6), Vector3(11, 0, 6), Vector3(0, 0, -13)]  # relativ zum Festplatz
 const WAREN := [["tee", "WareTee", "Nachtmarkt-Tee: +8 % Schaden, 5 Min", 3.0], ["staub", "WareStaub", "Sternstaub: 1 Tempel-Juwel", 40.0], ["kiste", "WareKiste", "Wunder-Kiste: Überraschung!", 10.0]]
 const BUFF := {"brot": 1.06, "tee": 1.08, "laune": 1.08, "duett": 1.1, "karte": 1.15}  # karte: Glueckskarte (gaensehaut.gd)
@@ -218,9 +219,8 @@ func _band() -> void:
 	_part(ronny, "Waschbaer", Vector3.ZERO)
 	ronny_arm = _part(ronny, "WArm", main.glb_pos(GLB, "WArm"))
 	bass_n = Node3D.new()
-	bass_n.position = Vector3(0.1, 0, -0.38)
-	bass_n.scale = Vector3.ONE * 1.15
-	bass_n.rotation = Vector3(0.12, 0, -0.18)
+	bass_n.position = Vector3(0.3, 0, -0.44)  # Figuren-Baukasten: echte Größe (1.9 m), Lage wie BASS_ORT/BASS_ROT in art/dorf.py
+	bass_n.rotation = Vector3(0.1, 0, 0.32)
 	ronny.add_child(bass_n)
 	_part(bass_n, "Kontrabass", Vector3.ZERO)
 	main._label("Ronny", Vector3(0, 2.6, 0), ronny, 30).visibility_range_end = 25.0
@@ -234,29 +234,16 @@ func _band() -> void:
 	fine_fz.scale = Vector3.ONE * 1.05
 	fine_fz.position = Vector3(0, 0.15, 0.1)
 	fine.add_child(fine_fz)
-	for pn in ["FritzKoerper", "FritzKopf", "FritzArm"]:
+	for pn in ["FineKoerper", "FineKopf", "FineArmL", "FineArmR"]:  # Figuren-Baukasten: eigene Figur, Schlegel in den Händen
 		var mm := MeshInstance3D.new()
 		mm.mesh = main.glb_mesh("res://models/faultier.glb", pn)
 		mm.position = main.glb_pos("res://models/faultier.glb", pn)
 		mm.name = pn
-		_hell(mm)
 		fine_fz.add_child(mm)
-	for k in 2:
-		schlegel.append(_part(fine, "Schlegel", Vector3(-0.3 + 0.6 * k, 0.8, -0.75)))
+		if pn.begins_with("FineArm"):
+			schlegel.append(mm)
 	main._label("Cousine Fine", Vector3(0, 2.4, 0), fine, 30).visibility_range_end = 25.0
 	_pool(fine, pl_mar)
-
-
-## Fine ist heller und rosiger als Fritz
-func _hell(mi: MeshInstance3D) -> void:
-	if mi.mesh == null:
-		return
-	for i in mi.mesh.get_surface_count():
-		var m = mi.mesh.surface_get_material(i)
-		if m is StandardMaterial3D:
-			var d: StandardMaterial3D = m.duplicate()
-			d.albedo_color = d.albedo_color * Color(1.25, 1.1, 1.05)
-			mi.set_surface_override_material(i, d)
 
 
 # ---------------------------------------------------------------- Dorf: Baeckerin, Post, Laternen-Opa
@@ -313,7 +300,7 @@ func _markt() -> void:
 		n.visible = false
 		main.add_child(n)
 		_part(n, "Marktstand", Vector3.ZERO)
-		_part(n, "Waschbaer", Vector3(0, 0, 0.75), PI).rotation.y = 0.0
+		_part(n, "WaschbaerStand", Vector3(0, 0, 0.75), PI).rotation.y = 0.0
 		var w: Array = WAREN[k]
 		for j in 4:
 			_part(n, str(w[1]), Vector3(-0.55 + j * 0.37, 0.9, -0.05), randf_range(-0.5, 0.5))
@@ -349,18 +336,22 @@ func _process(delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var spielt: bool = main.juke != null and main.juke.playing
 	arm_hit = maxf(0.0, arm_hit - delta)
-	ronny_arm.rotation.x = -0.9 if arm_hit > 0.08 else (-0.2 if arm_hit > 0.0 else -0.5)
+	ronny_arm.rotation.x = 0.14 if arm_hit > 0.08 else (-0.05 if arm_hit > 0.0 else 0.0)  # Arm liegt schon an den Saiten, nur kurz zupfen
 	var r_an: bool = spielt and spielt("ronny")
 	ronny.get_child(0).position.y = absf(sin(t * PI * 1000.0 / maxf(150.0, main.juke.beat_ms))) * 0.05 if r_an else 0.0
-	bass_n.rotation.z = -0.18 + (sin(t * 3.0) * 0.04 if r_an else 0.0)
+	bass_n.rotation.z = 0.32 + (sin(t * 3.0) * 0.02 if r_an else 0.0)
 	_buehne_tick()
 	_buehne_anim(delta)
 	if fine.visible:
 		for k in 2:
 			mal_hit[k] = maxf(0.0, mal_hit[k] - delta)
-			var sg: MeshInstance3D = schlegel[k]
-			sg.position = sg.position.lerp(Vector3(mal_x[k] + (0.08 if k == 1 else -0.08), 0.8 if mal_hit[k] > 0.07 else 1.05, -0.75), minf(1.0, delta * 25.0))
-		fine_fz.get_node("FritzKopf").rotation.z = sin(t * (4.0 if spielt and spielt("fine") else 1.2)) * 0.2
+			# Arm dreht um die Schulter: Gieren führt den Schlegelkopf zur Platte, Nicken hebt ihn zwischen den Schlägen
+			var arm: MeshInstance3D = schlegel[k]
+			var dx: float = (mal_x[k] + (0.08 if k == 1 else -0.08)) / fine_fz.scale.x - (0.2 if k == 1 else -0.2)
+			var gier: float = -asin(clampf(dx / FINE_ARM, -0.8, 0.8))
+			var ziel := Vector3(0.0 if mal_hit[k] > 0.07 else 0.28, gier, 0.0)
+			arm.rotation = arm.rotation.lerp(ziel, minf(1.0, delta * 25.0))
+		fine_fz.get_node("FineKopf").rotation.z = sin(t * (4.0 if spielt and spielt("fine") else 1.2)) * 0.2
 	berta.rotation.y = sin(t * 0.7) * 0.3
 	post_tukan.visible = brief_da()
 	post_tukan.position.y = 2.2 + sin(t * 3.0) * 0.12
@@ -654,7 +645,7 @@ func _spot_tick(delta: float) -> void:
 		spot_disc.scale = Vector3(sc, 1, sc)
 	# die ersten Male zeigt Lumi den Platz, wenn man in die Naehe der Buehne kommt (einmal pro Spielstart)
 	spielzeit += delta
-	if an and spot.visible and not war_an and spielzeit > 40.0 and int(main.cfg.get("tut", 0)) >= main.TUT.size() and main.local_player and main.local_player.global_position.distance_to(spot_pos()) < 14.0:
+	if an and spot.visible and not war_an and spielzeit > 40.0 and main.tutor and main.tutor.fertig() and main.local_player and main.local_player.global_position.distance_to(spot_pos()) < 14.0:
 		var n := int(main.cfg.get("mitspiel_hinweis", 0))
 		if n < 3:
 			war_an = true
@@ -796,11 +787,11 @@ func _lane_draw() -> void:
 		lane.draw_circle(Vector2(x, y), 15.0, c)
 		lane.draw_circle(Vector2(x - 4, y - 5), 4.0, Color(1, 1, 1, 0.5))
 	var f := lane.get_theme_default_font()
-	lane.draw_string(f, Vector2(0, h - 14.0), "Linksklick, wenn die Note die Linie trifft", HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color(1, 0.92, 0.75))
+	lane.draw_string(f, Vector2(0, h - 14.0), tr("Linksklick, wenn die Note die Linie trifft"), HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color(1, 0.92, 0.75))
 	if m_fb_t > 0.0:
 		var fc := Color(1, 0.85, 0.3) if m_fb.begins_with("PERFEKT") else (Color(0.6, 1, 0.6) if m_fb == "Gut!" else Color(1, 0.5, 0.4))
 		fc.a = minf(1.0, m_fb_t * 3.0)
-		lane.draw_string(f, Vector2(0, hit_y - 40.0 - (0.6 - m_fb_t) * 40.0), m_fb, HORIZONTAL_ALIGNMENT_CENTER, w, 34, fc)
+		lane.draw_string(f, Vector2(0, hit_y - 40.0 - (0.6 - m_fb_t) * 40.0), tr(m_fb), HORIZONTAL_ALIGNMENT_CENTER, w, 34, fc)
 
 
 func _ende() -> void:
@@ -833,7 +824,7 @@ const NAMEN := {"fine": "Cousine Fine (Marimba)", "bongo": "Affe Bongo (Trommeln
 	"tiki": "Tukan Tiki (Flöte)", "quaki": "Frosch Quaki (Rasseln)", "rosi": "Papagei Rosi (Gesang)"}
 const KURZ := {"fine": "Fine", "bongo": "Bongo", "fritz": "Fritz", "ronny": "Ronny", "tiki": "Tiki", "quaki": "Quaki", "rosi": "Rosi"}
 ## halbe Breite der Figur mit Instrument (aus den glb-Boxen) und Podest-Radius, in Metern
-const FUSS := {"fritz": [1.4, 1.1], "fine": [1.25, 1.1], "bongo": [0.62, 0.85], "ronny": [0.6, 0.8], "tiki": [0.36, 0.7], "quaki": [0.6, 0.7], "rosi": [0.36, 0.65]}
+const FUSS := {"fritz": [1.4, 1.1], "fine": [1.25, 1.1], "bongo": [0.62, 0.85], "ronny": [0.75, 0.95], "tiki": [0.36, 0.7], "quaki": [0.6, 0.7], "rosi": [0.36, 0.65]}
 const B_R := 5.7       # Radius des Halbkreises um das Feuer (weiter raus steht die Zunft-Tafel, weiter rein die Sitzstaemme)
 const B_LUECKE := 0.35  # Luft zwischen zwei Nachbarn
 const B_REICH := 5.5    # so nah muss man fuer [E] an einem Musiker sein
@@ -1039,16 +1030,17 @@ func req_band(k: String, was: String) -> void:
 
 ## Buehnen-Plan im Fritz-Fenster: wer spielt, wer wo steht
 func fill_buehne(parent: Node) -> void:
+	var g: Node = main.guistil
 	var r := reihe()
-	main._lbl(parent, 17, Color(1, 0.9, 0.62)).text = "Bühne: von links nach rechts (vom Feuer aus gesehen). Pause = Musiker setzt aus.  Tipp: Musiker anschauen und [E] drücken."
+	g.hinweis(parent, "So steht die Band, von links nach rechts. Mit den Pfeilen tauschst du die Plätze.")
 	for i in r.size():
 		var k: String = r[i]
 		var c: PanelContainer = main._card(parent, "card" if spielt(k) else "card_off")
 		var row: HBoxContainer = main._row(c)
-		var l: Label = main._lbl(row, 18, main.INK)
-		l.text = "%d.  %s" % [i + 1, NAMEN[k]] + ("   (ab Zone 4)" if k == "fine" and main.unlocked_zone < FINE_ZONE else "")
+		var l: Label = g._label(row, "%d.  %s" % [i + 1, NAMEN[k]] + ("   (ab Zone 4)" if k == "fine" and main.unlocked_zone < FINE_ZONE else ""), 19, main.guistil.INK, true)
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		main._btn(row, "◀", i > 0, func(): req_band.rpc_id(1, k, "links")).custom_minimum_size = Vector2(50, 44)
-		main._btn(row, "▶", i < r.size() - 1, func(): req_band.rpc_id(1, k, "rechts")).custom_minimum_size = Vector2(50, 44)
+		main._btn(row, "◀", i > 0, func(): req_band.rpc_id(1, k, "links")).custom_minimum_size = Vector2(56, 44)
+		main._btn(row, "▶", i < r.size() - 1, func(): req_band.rpc_id(1, k, "rechts")).custom_minimum_size = Vector2(56, 44)
 		var b: Button = main._btn(row, "Spielt" if spielt(k) else "Pause", k != "fritz", func(): req_band.rpc_id(1, k, "an_aus"))
-		b.custom_minimum_size = Vector2(110, 44)
+		b.theme_type_variation = "AnKnopf" if spielt(k) else "AusKnopf"
+		b.custom_minimum_size = Vector2(120, 44)
