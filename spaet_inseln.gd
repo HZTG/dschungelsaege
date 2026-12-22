@@ -7,8 +7,8 @@ const HOEHEN := [0.6, 3.0, 5.2, 7.4, 9.6, 11.9]
 const ART := ["Insel0", "Insel1", "Insel0", "Insel1", "Insel0", "Insel2"]
 const RADIUS := [1.9, 1.55, 1.9, 1.55, 1.9, 2.5]
 const DICK := [1.5, 1.25, 1.5, 1.25, 1.5, 1.9]
-const TAGS := 0.72
-const RING := 8.4
+const TAGS := 0.85
+const RING := 7.2
 const SPRUNG := 13.0
 const STERN := Vector3(1.15, 2.0, 0)
 
@@ -38,8 +38,10 @@ func bauen() -> void:
 		var ins := teil(ART[i], Vector3.ZERO, 0.0, n)
 		ins.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 		rohr(RADIUS[i] * 0.94, DICK[i], Vector3(0, -DICK[i], 0), n)
-		var g := Vector3(0, -0.24, -RADIUS[i] * 1.03)
+		var g := Vector3(0, -0.4, -RADIUS[i] * 0.99)
 		var e := {"n": n, "schlaf": teil("InselSchlaf", g, 0.0, n), "wach": teil("InselWach", g, 0.0, n), "blatt": null}
+		e.schlaf.scale = Vector3.ONE * 1.35
+		e.wach.scale = Vector3.ONE * 1.35
 		if i < 5:
 			e.blatt = teil("InselBlatt", Vector3(0.3, 0, 0.2), 0.0, n)
 		inseln.append(e)
@@ -71,6 +73,8 @@ func physik(_delta: float) -> void:
 		var alt := n.global_transform
 		n.position = platz(i, auf)
 		mitnehmen(alt, n.global_transform, AABB(Vector3(-RADIUS[i], -0.25, -RADIUS[i]), Vector3(RADIUS[i] * 2.0, 1.2, RADIUS[i] * 2.0)))
+		if not main.is_night() and auf > 0.0 and n.position.y - DICK[i] < 2.6 and lp and hier(lp.global_position).y < n.position.y - 0.5:
+			platz_da(main._flat(n.position), RADIUS[i] + 0.5, RADIUS[i] + 0.5)
 		if inseln[i].blatt and lp and auf > 0.5 and lp.velocity.y <= 0.5 and uhr - letzter > 0.4:
 			var l: Vector3 = inseln[i].blatt.global_transform.affine_inverse() * lp.global_position
 			if Vector2(l.x, l.z).length() < 0.95 and l.y > -0.3 and l.y < 0.65:
@@ -152,8 +156,15 @@ func bilder() -> Array:
 		["", 0.5, P(-10, 17.5, 0.2), Vector3(0, 1.0, 0), 0.02, _hoehe.bind(0.0)],
 		["_nah", 0.5, P(30, 13.2, 0.2), P(30, RING, 0.7), -0.15, _hoehe.bind(0.0)],
 		["_n", 0.95, P(-10, 18.5, 0.2), Vector3(0, 6.0, 0), 0.27, _hoehe.bind(1.0)],
-		["_stern", 0.95, P(330, 13.0, 12.6), P(340, RING, 13.0), -0.08, _hoehe.bind(1.0)],
+		["_stern", 0.95, Vector3.ZERO, Vector3.ZERO, 0.0, _oben, 1],
 	]
+
+
+func _oben() -> void:
+	_hoehe(1.0)
+	await get_tree().create_timer(0.3).timeout
+	var o := platz(5, 1.0)
+	main._pose(welt(o * Vector3(1.25, 1, 1.25) + Vector3(0, 0.4, 0)), welt(o + Vector3(0, 1.0, 0)), 0.1)
 
 
 func _hoehe(k: float) -> void:

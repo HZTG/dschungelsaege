@@ -2,9 +2,9 @@ extends "res://spaet_ding.gd"
 ## Update 149, Zone 20: der Holzwal. Er kreist singend über dem Nebel. Das Horn auf dem Podest ruft ihn herunter, dann wartet er,
 ## bis alle sitzen (acht Plätze), und dreht mit euch eine Runde über den Baumkronen. Host führt den Ablauf (stand), die Bahn ist überall gleich.
 
-const KREIS_R := 40.0
-const HOCH := 44.0
-const KREIS := 105.0       # Sekunden je Runde oben
+const KREIS_R := 11.0      # genau über der Lichtung, sonst verdecken ihn die Kronen
+const HOCH := 42.0
+const KREIS := 60.0       # Sekunden je Runde oben
 const KOMMT := 14.0
 const WARTET := 20.0
 const FLUG := 44.0
@@ -24,6 +24,7 @@ var fl: Node3D
 var fr: Node3D
 var schw: Node3D
 var gesang := 6.0
+var bauch: CollisionShape3D
 
 
 func _kreis(b: float) -> Vector3:
@@ -128,7 +129,7 @@ func bauen() -> void:
 	schw = teil("WalSchwanz", Vector3(0, 0.65, 6.0), 0.0, w)
 	for m in [fl, fr, schw]:
 		m.visibility_range_end = 420.0
-	kiste(Vector3(4.2, 3.6, 10.5), Vector3(0, -0.2, -0.6), w)
+	bauch = kiste(Vector3(4.2, 3.6, 10.5), Vector3(0, -0.2, -0.6), w)
 	licht(Vector3(0, 3.4, -5.0), Color(1.0, 0.82, 0.5), 14.0, 2.6, false, w)
 	licht(Vector3(0, 0.0, 3.5), Color(0.5, 0.85, 1.0), 12.0, 1.8, false, w)
 	licht(Vector3(0, 3.0, 3.4), Color(1.0, 0.78, 0.45), 10.0, 2.2)
@@ -136,6 +137,9 @@ func bauen() -> void:
 
 func physik(_delta: float) -> void:
 	w.transform = _lage(zust, t)
+	bauch.disabled = zust != "wartet"
+	if zust == "kommt" and t > KOMMT * 0.55:
+		platz_da(Vector3.ZERO, 3.2, 7.0)
 
 
 func nah(delta: float) -> void:
@@ -248,13 +252,16 @@ func selbsttest() -> Array:
 func bilder() -> Array:
 	return [
 		["", 0.45, P(20, 11.5, 0.2), Vector3(0, 2.2, 0), 0.05, _stell.bind("wartet", 3.0)],
-		["_oben", 0.45, P(-10, 11.0, 0.2), Vector3(0, 1.0, 0), 0.75, _stell.bind("kommt", 4.0)],
+		["_oben", 0.45, P(-10, 11.0, 0.2), Vector3(0, 1.0, 0), 1.15, _stell.bind("kreis", 1.0)],
 		["_flug", 0.45, Vector3.ZERO, Vector3.ZERO, 0.0, _mitflug, 1],
 		["_n", 0.0, P(-30, 11.5, 0.2), Vector3(0, 2.2, 0), 0.05, _stell.bind("wartet", 3.0)],
 	]
 
 
 func _stell(zu: String, tt: float) -> void:
+	sitze = {}
+	main.local_player.ride_t = -1.0
+	sp.fahrt_z = 0
 	bahn = 4.0
 	zust = zu
 	_von()
@@ -263,5 +270,7 @@ func _stell(zu: String, tt: float) -> void:
 
 func _mitflug() -> void:
 	_stell("flug", FLUG * 0.42)
-	var x := xf() * _lage(zust, t + 0.4)
-	main._pose(x * Vector3(-5.0, 3.6, 7.5), x * Vector3(2.0, 0.0, -8.0), -0.25)
+	sitze = {main._my_id(): 4}
+	sp.losfahren(z, 60.0)
+	main.local_player.yaw = (xf() * _lage(zust, t + 1.2)).basis.get_euler().y
+	main.local_player.pitch = -0.2

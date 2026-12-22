@@ -467,6 +467,8 @@ func _malen() -> void:
 		var q := _s(k[0])
 		if k[3]:
 			var g: float = 30.0 if zoom < 3.0 else 44.0
+			blatt.draw_circle(q, g * 0.56, TINTE)
+			blatt.draw_circle(q, g * 0.5, Color(0.97, 0.92, 0.76))
 			blatt.draw_texture_rect(m.icon_tex("sz_%d" % k[2]), Rect2(q - Vector2(g, g) * 0.5, Vector2(g, g)), false)
 			if zoom >= 2.0:
 				_schild(tr(k[1]), q + Vector2(0, -g * 0.5 - 4), 14, TINTE)

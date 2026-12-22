@@ -437,7 +437,7 @@ for k in range(len(HS) - 1):
         j = (i + 1) % S
         if not offen(i, k):
             n.viereck(aus[k][i], aus[k][j], aus[k + 1][j], aus[k + 1][i], hell((GRAU, GRAU2, hell(GRAU, 1.15))[i % 3], 1.0 + .07 * math.sin(k * 1.9 + i)))
-            n.viereck(inn[k][j], inn[k][i], inn[k + 1][i], inn[k + 1][j], hell(INNEN if (i + k) % 2 else INNEN2, random.uniform(.88, 1.1)))
+            n.viereck(inn[k][j], inn[k][i], inn[k + 1][i], inn[k + 1][j], hell(INNEN if i % 3 else INNEN2, random.uniform(.94, 1.06) * (1 + .05 * math.sin(k * 2.3 + i))))
             for (e, m_) in ((i, i - 1), (j, j)):
                 if offen(m_, k): n.viereck(aus[k][e], inn[k][e], inn[k + 1][e], aus[k + 1][e], HELLH)
         else:
@@ -602,13 +602,14 @@ for i in range(18):
 fertig(n, "WalPlatz")
 
 # ================================================================ Zone 23: Schlafende Inseln (spaet_inseln.gd). Ursprung = Gras-Oberkante
-NACHT = lin('3f7f86'); NACHT2 = lin('58a89a'); FELS = lin('6a6a94'); FELS2 = lin('4d4d78'); STERN = glut(lin('ffe38a')); BLAU = glut(lin('8fb8ff'))
+NACHT = lin('4fc4a4'); NACHT2 = lin('8bf0bf'); FELS = lin('a79bea'); FELS2 = lin('8478cf'); STERN = glut(lin('ffe38a')); BLAU = glut(lin('8fb8ff'))
 for v, (r_, tief) in enumerate(((1.9, 1.5), (1.55, 1.25), (2.5, 1.9))):
     n = neu(230 + v)
-    k = 11; f = [random.uniform(.88, 1.1) for _ in range(k)]
+    k = 11; f = [random.uniform(.88, 1.1) for _ in range(k)]; f[2] = f[3] = 1.0   # vorn glatt: da sitzt das Gesicht
     def rg(z, m): return [Vector((math.cos(i / k * TAU) * r_ * m * f[i], math.sin(i / k * TAU) * r_ * m * f[i], z)) for i in range(k)]
-    n.loft([rg(-tief, .12), rg(-tief * .72, .42), rg(-tief * .4, .72), rg(-.22, .98)], lambda p: hell(FELS if random.random() > .4 else FELS2, random.uniform(.88, 1.12)), False, True)
+    n.loft([rg(-tief, .12), rg(-tief * .82, .45), rg(-tief * .6, .82), rg(-.22, .98)], lambda p: hell(FELS if random.random() > .4 else FELS2, random.uniform(.88, 1.12)), False, True)
     n.loft([rg(-.24, 1.03), rg(-.08, 1.06), rg(0, .97)], lambda p: hell(NACHT if random.random() > .4 else NACHT2, random.uniform(.9, 1.1)))
+    n.rohr(rg(-.2, 1.05) + [rg(-.2, 1.05)[0]], [.045] * (k + 1), 4, BLAU, False)      # leuchtender Rand: nachts sieht man jede Stufe
     for i in range(7):
         a = random.random() * TAU; n.blatt((math.cos(a) * r_ * .85, math.sin(a) * r_ * .85, 0), (math.cos(a), math.sin(a), .9), .5, .13, NACHT2, .2, .7, 1)
     for i in range(4 + v): a = random.random() * TAU; g = random.uniform(.2, .8) * r_; n.klump((math.cos(a) * r_ * .8, math.sin(a) * r_ * .8, -tief * random.uniform(.25, .5)), .1, BLAU, 1.5, .1)
@@ -636,12 +637,15 @@ for i in range(20): n.klump(P(i * 18, 12.6 + .5 * math.sin(i * 2.1), .1), random
 for i in range(8): a = P(i * 45 + 20, 12.0); n.klump(a + HOCH * .1, .1, BLAU, 1.6, .1); n.blatt(a, (.3, .2, 1), .7, .16, NACHT2, .2, .5, 1); n.blatt(a, (-.4, .1, 1), .6, .16, NACHT, .2, .5, 1)
 fertig(n, "InselPlatz")
 n = neu(239)                             # Schlafgesicht vorn an jeder Insel (nachts wach): zwei Lider, Mund
-for sg in (-1, 1): n.rohr([(sg * .5, 0, .06), (sg * .33, .06, -.04), (sg * .16, 0, .06)], [.04] * 3, 4, CREME, False)
-n.kugel((0, 0, -.24), .09, 7, 3, DUNKEL)
+for sg in (-1, 1): n.rohr([(sg * .5, 0, .06), (sg * .33, .06, -.05), (sg * .16, 0, .06)], [.045] * 3, 4, DUNKEL, False)
+n.kugel((0, -.02, -.2), .08, 7, 3, DUNKEL)
+ROT = lin('e0483c'); n.rohr([(-.42, -.1, .3), (.42, -.1, .3)], [.1, .1], 6, CREME)                       # Zipfelmütze
+for i, (a, b_, r1, r2) in enumerate((((0, -.12, .3), (.02, -.14, .6), .4, .3), ((.02, -.14, .6), (.18, -.12, .85), .3, .19), ((.18, -.12, .85), (.48, -.05, .82), .19, .08))): stange(n, a, b_, r1, ROT if i % 2 == 0 else CREME, 8, r2)
+n.kugel((.55, -.03, .74), .12, 7, 4, CREME)
 fertig(n, "InselSchlaf")
 n = neu(240)
 for sg in (-1, 1): n.kugel((sg * .33, 0, .02), .13, 8, 4, CREME); n.klump((sg * .33, .11, .02), .07, DUNKEL, 1, .03)
-n.rohr([(-.14, .02, -.2), (0, .06, -.27), (.14, .02, -.2)], [.035] * 3, 4, CREME, False)
+n.rohr([(-.14, .02, -.18), (0, .06, -.26), (.14, .02, -.18)], [.035] * 3, 4, DUNKEL, False)
 fertig(n, "InselWach")
 
 print("Dreiecke gesamt", sum(len(o.data.polygons) for o in out.values()))

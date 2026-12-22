@@ -125,9 +125,12 @@ func _felder_bauen() -> void:
 		var o := ort(z)
 		if o.is_empty():
 			continue
-		var kreise := [[o.p, float(DINGE[z][2]) + 1.0], [o.weg.lerp(o.p, 0.45), 2.6]]
+		var kreise := [[o.p, float(DINGE[z][2]) + (4.0 if z >= 20 else 1.5)], [o.weg.lerp(o.p, 0.45), 2.6]]
 		for i in 4:
 			kreise.append([o.weg.lerp(o.p, 0.12 + 0.12 * i), 2.6])
+		if z == 11:  # Trude ist breit: auf ihrem Spaziergang steht kein Stamm im Weg
+			for i in range(0, int(dinge[z].ende()), 3):
+				kreise.append([dinge[z].bei_m(i), 3.5])
 		for c in kreise:
 			var n := ceili(c[1] / 8.0)
 			for dx in range(-n, n + 1):
@@ -221,6 +224,7 @@ func _entdecken() -> void:
 		if not s.has("e"):
 			s["e"] = {}
 		s.e[str(z)] = 1
+		main.sync_prog.rpc(main.prog)
 		var m: float = ENTDECKT * main.zone_value(z) * main.mill_mult()
 		main.money += m
 		main._send_team(0, "%s hat etwas entdeckt: %s! +%s Geld" % [p.player_name, tr(DINGE[z][1]), main.fmt(m)])
@@ -276,7 +280,7 @@ func _schild(z: int) -> void:
 		vor = -vor  # die Vorderseite schaut Richtung Camp: von dort kommt man
 	var n := Node3D.new()
 	main.add_child(n)
-	n.global_position = o.weg + zu * 3.0 + vor * 2.4
+	n.global_position = o.weg + zu * 3.3 + vor * (-4.6 if z == 11 else 2.4)  # Trude biegt Richtung Camp ab
 	n.rotation.y = atan2(-vor.x, -vor.z)
 	var mi: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, 0.0, n)
 	if (n.global_basis.x).dot(zu) < 0.0:

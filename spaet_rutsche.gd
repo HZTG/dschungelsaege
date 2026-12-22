@@ -110,6 +110,8 @@ func nah(delta: float) -> void:
 		sp.sitzen(main._player(s))
 		if s == main._my_id():
 			main.local_player.yaw += wrapf(b.n.rotation.y - alt, -PI, PI)
+		else:
+			main._player(s).global_position = welt(boot_bei(b.t) - Vector3(0, 0.42, 0))
 		if fmod(b.t * 24.0, 1.0) < delta * 24.0 / SEK:
 			main.chips(b.n.global_position + Vector3(0, 0.3, 0), Color(0.8, 0.95, 1.0), 6)
 			ton("platsch", b.n.global_position, -14.0, randf_range(1.2, 1.5))
@@ -184,13 +186,11 @@ func bilder() -> Array:
 		["", 0.45, P(-18, 19.5, 0.2), Vector3(0, 6.0, 0), 0.13, sp.treppe.bind(z, 3.9, HOCH, 0.0, 440.0)],
 		["_teich", 0.5, Vector3(-9.0, 0.2, -14.5), Vector3(-7.0, 3.0, 0), 0.08],
 		["_oben", 0.5, P(80, 2.4, 9.6), P(150, 6.0, 8.0), -0.25],
-		["_fahrt", 0.45, P(0, 14.0, 5.0), P(-60, 7.0, 5.0), -0.1, _probefahrt],
+		["_fahrt", 0.45, Vector3.ZERO, Vector3.ZERO, 0.0, _probefahrt, 1],
 		["_n", 0.0, P(-18, 19.5, 0.2), Vector3(0, 6.0, 0), 0.13],
 	]
 
 
 func _probefahrt() -> void:
-	boote[77] = {"n": null, "t": 0.0}
-	for s in [0.38, 0.62]:
-		var b := teil("Boot")
-		b.transform = _lage(s)
+	fx("los", [main._my_id()])
+	await get_tree().create_timer(5.5).timeout

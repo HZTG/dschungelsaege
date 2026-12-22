@@ -258,6 +258,16 @@ func mitnehmen(alt: Transform3D, neu: Transform3D, box: AABB) -> bool:
 	return true
 
 
+## Etwas Großes senkt sich hier herab: wer darunter steht, wird sanft zur Seite geschoben (Rechteck, lokal)
+func platz_da(m: Vector3, halb_x: float, halb_z: float) -> void:
+	var lp = main.local_player
+	if lp == null or lp.ride_t >= 0.0:
+		return
+	var l := hier(lp.global_position) - m
+	if absf(l.x) < halb_x and absf(l.z) < halb_z and l.y < 3.0:
+		lp.push = xf().basis * Vector3(signf(l.x + 0.01) * 7.0, 0, 0)
+
+
 func ton(name: String, p: Vector3, laut := 0.0, hoch := 1.0) -> void:
 	if not headless:
 		main.play_sfx(name, p, laut, hoch)

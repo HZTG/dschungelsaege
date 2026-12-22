@@ -305,7 +305,7 @@ func selbsttest() -> Array:
 	pause = 0.0
 	s = 0.0
 	ri = 1.0
-	for i in 1500:
+	for i in 600:
 		lauf(0.1)
 	if s < 20.0 or not is_finite(ry):
 		f.append("spaet trude läuft nicht %.1f" % s)
@@ -321,7 +321,7 @@ func bilder() -> Array:
 		["", 0.45, Vector3(1.5, 0.2, -8.5), Vector3(0, 1.4, 0), -0.02],
 		["_wach", 0.45, Vector3(3.2, 0.2, -8.0), Vector3(0, 1.4, 0), 0.0, _auf],
 		["_weg", 0.42, Vector3.ZERO, Vector3.ZERO, -0.05, _am_weg, 1],
-		["_n", 0.0, Vector3(3.2, 0.2, -8.0), Vector3(0, 1.4, 0), 0.0],
+		["_n", 0.0, Vector3(3.2, 0.2, -8.0), Vector3(0, 1.4, 0), 0.0, _auf],
 	]
 
 
