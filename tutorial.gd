@@ -66,6 +66,7 @@ const BUCH := [
 	 ["Essen", "Früchte isst du mit [1] bis [5]. Brot von Bäckerin Berta gibt mehr Schaden."],
 	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. [F1] überspringt das Tutorial."]],
 	[["Rucksack [Tab]", "Alles steckt in Fächern. Maus drüber zeigt, was es ist. Linksklick benutzt, Rechtsklick verkauft."],
+	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack gibt es nur in der Werkstatt."],
 	 ["Holzlager", "[E] hebt Stämme auf. Daneben steht das Rohstoff-Regal: [E] räumt Harz, Erze und Juwelen fürs Team ein."],
 	 ["Schubkarre", "Am Karren-Stand beim Holzlager. [E] schieben, Stämme hüpfen rein, an der Mühle auskippen. Nicht zu schnell drehen!"],
 	 ["Holzhof", "Hinter der Mühle kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
