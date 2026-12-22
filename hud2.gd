@@ -33,18 +33,18 @@ var ziel_name := ""
 
 const BUFF_ICON := {"speed": "item_kokos", "power": "item_melone", "monkey": "item_banane", "sell": "item_grillfisch", "pilz": "item_pilz",
 	"gold": "item_gold", "torte": "torte", "brot": "brot", "geschichte": "opa", "karte": "item_juwel", "scharf": "item_messer", "zig": "item_zigarette", "joint": "item_joint", "zigarre": "item_zigarre", "ausgeruht": "item_hocker", "nickerchen": "wk_haengematte",
-	"pilzring": "fee", "tee": "item_trank_flink", "laune": "radio", "pfau": "tier_pfau", "duett": "faultier"}
+	"pilzring": "fee", "tee": "item_trank_flink", "laune": "radio", "pfau": "tier_pfau", "duett": "faultier", "wut": "ab_wut"}
 const BUFF_NAME := {"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft",
 	"zig": "Zigaretten-Kraft", "joint": "Joint-Glück", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen",
 	"pfau": "Pfauen-Glück", "geschichte": "Opas Geschichte", "pilzring": "Feenkraft", "torte": "Geburtstagstorte", "brot": "Bertas Brot",
-	"tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung", "gold": "Doppeltes Geld", "scharf": "Scharfe Axt"}
+	"tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung", "gold": "Doppeltes Geld", "scharf": "Scharfe Axt", "wut": "Holzfäller-Wut"}
 ## Was der Effekt wirklich macht (Zahlen: main.req_chop, sell_mult, player._local_move, werkstatt.REST, dorf.BUFF)
 const BUFF_TEXT := {"speed": "Du läufst 60 % schneller.", "power": "Deine Schläge sind doppelt so stark.", "monkey": "Affen klauen dir kein Holz.", "sell": "Dein Holz bringt 30 % mehr Geld.",
 	"pilz": "Jeder gefällte Baum gibt 1 Stamm mehr.", "gold": "Alle im Team bekommen doppeltes Geld.", "zig": "Deine Schläge sind 30 % stärker.", "joint": "Schwachstellen am Baum sind riesig. Essen wirkt doppelt so lange.",
 	"zigarre": "Dein Holz bringt 50 % mehr Geld.", "ausgeruht": "Deine Schläge sind 10 % stärker.", "nickerchen": "Deine Schläge sind 15 % stärker.", "scharf": "Deine Schläge sind 25 % stärker, und das Holz wird schöner.",
 	"pfau": "Deine Schläge sind 5 % stärker.", "geschichte": "Deine Schläge sind 5 % stärker.", "pilzring": "Deine Schläge sind 5 % stärker.", "torte": "Deine Schläge sind 10 % stärker.", "brot": "Deine Schläge sind 6 % stärker.",
 	"tee": "Deine Schläge sind 8 % stärker.", "laune": "Deine Schläge sind 8 % stärker.", "duett": "Deine Schläge sind 10 % stärker.", "karte": "Deine Schläge sind 15 % stärker.",
-	"kapisatt": "Dein Kapi läuft schneller, wenn du auf ihm reitest.", "fackel": "Deine Fackel aus Harz brennt."}
+	"kapisatt": "Dein Kapi läuft schneller, wenn du auf ihm reitest.", "fackel": "Deine Fackel aus Harz brennt.", "wut": "Du hackst doppelt so schnell."}
 ## [Taste (Aktion), Bild, Name]: Adrian "man soll so icons haben, dass man weiß, dass das Handy existiert"
 const LEISTE := [["holztafel", "ht_tafel", "Holztafel"], ["inventory", "f_rucksack", "Rucksack"], ["weltkarte", "ht_karte", "Karte"], ["aufgaben", "f_buch", "Aufgaben"], ["photo", "ht_foto", "Foto"]]
 const LEISTE_TEXT := ["Deine Tafel aus Holz: Helfer, Preise, Affen-Kurier, Weg nach Hause und mehr.", "Alles, was du dabei hast.", "Der ganze Dschungel von oben.", "Was gerade zu tun ist.", "Mit der alten Kamera Fotos machen."]
@@ -347,10 +347,10 @@ func _unter_maus() -> Array:
 		for i in LEISTE.size():
 			if Rect2(i * LEISTE_B, 6, LEISTE_B - 8, 56).has_point(q):
 				return [LEISTE[i][2], LEISTE_TEXT[i]]
-	for k in main.ab_slots:
-		var pc: Control = main.ab_slots[k].panel
+	for k in main.faehig.slots:
+		var pc: Control = main.faehig.slots[k].panel
 		if pc.is_visible_in_tree() and Rect2(Vector2.ZERO, pc.size).has_point(pc.get_local_mouse_position()):
-			return [main.ABILITIES[k].name, main.ABILITIES[k].desc]
+			return [main.ABILITIES[k].name, main.tr(main.ABILITIES[k].desc) + "\n" + main.tr(main.faehig.werte(k, main.faehig.stufe(k)))]
 	return []
 
 
