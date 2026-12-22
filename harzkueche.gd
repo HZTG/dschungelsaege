@@ -49,7 +49,7 @@ func rest() -> float:
 
 
 func _ort() -> void:
-	teil("HarzKueche")
+	teil("HarzKueche").mesh = main.glb_mesh("res://models/werkviertel.glb", "HarzKueche")  # Update 149
 	schild("HARZ-KÜCHE", Vector3(0, 2.5, -1.665), 38)
 	sud = teil("HarzSud", KESSEL + Vector3(0, 0.06, 0))
 	loeffel = teil("KochLoeffel", KESSEL)

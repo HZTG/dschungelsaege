@@ -553,12 +553,8 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "FotoWand"
 	main.add_child(node)
-	var holz := Color(0.55, 0.36, 0.2)
-	fk.kiste(node, Vector3(4.6, 2.4, 0.12), Vector3(0, 1.75, 0), Color(0.72, 0.55, 0.36))  # Kork-Wand
-	fk.rolle(node, 0.1, 2.95, Vector3(-2.4, 1.475, 0.12), holz, 6)
-	fk.rolle(node, 0.1, 2.95, Vector3(2.4, 1.475, 0.12), holz, 6)
-	fk.kiste(node, Vector3(5.2, 0.12, 0.7), Vector3(0, 3.01, 0.05), Color(0.62, 0.28, 0.2))  # Dächlein
-	fk.schild(node, "FOTO-WAND", Vector3(0, 3.24, -0.2), 40, Color(0.3, 0.18, 0.08))
+	fk.teil(node, "spassviertel", "FotoWand", Vector3.ZERO)  # art/spassviertel.py
+	fk.schild(node, "FOTO-WAND", Vector3(0, 3.24, -0.13), 40, Color(0.3, 0.18, 0.08))
 	for i in PLAETZE:
 		var p := Vector3(-1.65 + (i % 4) * 1.1, 2.33 - (i / 4) * 0.72, -0.07)
 		var papier = fk.kiste(node, Vector3(0.98, 0.6, 0.01), p, Color(0.95, 0.93, 0.86))
@@ -575,7 +571,7 @@ func bauen() -> void:
 		node.add_child(q)
 		var l = fk.schild(node, "", p + Vector3(0, -0.255, -0.012), 11, Color(0.25, 0.18, 0.1))
 		rahmen.append({"quad": q, "mat": mat, "schild": l, "pos": p, "papier": papier})
-	fk.kollision(node, [[Vector3(4.6, 2.4, 0.12), Vector3(0, 1.75, 0)], [Vector3(0.2, 2.95, 0.2), Vector3(-2.4, 1.475, 0.12)], [Vector3(0.2, 2.95, 0.2), Vector3(2.4, 1.475, 0.12)]])
+	fk.kollision(node, [[Vector3(4.6, 2.4, 0.12), Vector3(0, 1.75, 0)], [Vector3(0.36, 2.95, 0.3), Vector3(-2.45, 1.475, 0)], [Vector3(0.36, 2.95, 0.3), Vector3(2.45, 1.475, 0)]])
 	gross = TextureRect.new()
 	gross.set_anchors_preset(Control.PRESET_FULL_RECT)
 	gross.offset_left = 120
