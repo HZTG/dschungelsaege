@@ -15,13 +15,13 @@ WOOD = mat("Wood", (0.5, 0.33, 0.18)); WOODD = mat("WoodDark", (0.3, 0.19, 0.1))
 RUST = mat("Rost", (0.5, 0.3, 0.2), 0.5, 0.7); DARK = mat("Dunkel", (0.02, 0.02, 0.03)); FELS = mat("Fels", (0.42, 0.4, 0.4))
 FELSD = mat("FelsDunkel", (0.26, 0.24, 0.25)); ERDE = mat("Erde", (0.3, 0.24, 0.2)); GRAS = mat("Gras", (0.36, 0.55, 0.25))
 COPPER = mat("Kupfer", (0.9, 0.5, 0.25), 0.7, 0.35); IRON = mat("Eisen", (0.6, 0.55, 0.55), 0.6, 0.4); IRONR = mat("EisenRot", (0.62, 0.3, 0.22))
-GLUT = mat("Glut", (1.0, 0.45, 0.1), emit=(1.0, 0.35, 0.05)); KRIST = mat("Kristall", (0.45, 0.9, 1.0), 0.1, 0.1, emit=(0.2, 0.7, 0.9))
+GLUT = mat("Glut", (1.0, 0.36, 0.05), emit=(1.0, 0.35, 0.05)); KRIST = mat("Kristall", (0.45, 0.9, 1.0), 0.1, 0.1, emit=(0.2, 0.7, 0.9))
 AMBER = mat("Bernstein", (1.0, 0.65, 0.15), 0.0, 0.15, emit=(0.4, 0.2, 0.0)); GOLD = mat("Gold", (1.0, 0.78, 0.25), 0.9, 0.3)
 LAMP = mat("Lamp", (1.0, 0.8, 0.4), emit=(1.0, 0.7, 0.3)); BONE = mat("Bone", (0.88, 0.84, 0.72)); BONED = mat("BoneDark", (0.15, 0.12, 0.12))
-RUNE = mat("Rune", (0.4, 0.9, 1.0), emit=(0.2, 0.8, 1.0)); STATUE = mat("Statue", (0.55, 0.54, 0.5)); BEARD = mat("StatueBart", (0.5, 0.48, 0.44))
+RUNE = mat("Rune", (0.1, 0.72, 0.85), emit=(0.2, 0.8, 1.0)); STATUE = mat("Statue", (0.55, 0.54, 0.5)); BEARD = mat("StatueBart", (0.5, 0.48, 0.44))
 BAT = mat("Fledermaus", (0.18, 0.14, 0.16)); BATW = mat("Flughaut", (0.3, 0.22, 0.25)); EYER = mat("Augen", (1.0, 0.3, 0.2), emit=(1.0, 0.2, 0.1))
 KOHLE = mat("Kohle", (0.12, 0.11, 0.11))
-for nm, k in (("Glut", 0.45), ("Kristall", 0.22), ("Bernstein", 0.3), ("Lamp", 0.4), ("Rune", 0.5), ("Augen", 0.8)):  # Runde 149: vorher alles weiß überstrahlt
+for nm, k in (("Glut", 0.22), ("Kristall", 0.08), ("Bernstein", 0.3), ("Lamp", 0.4), ("Rune", 0.2), ("Augen", 0.8)):  # Runde 149: vorher alles weiß überstrahlt
     MATS[nm].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = k
 BARK = mat("Rinde", (0.42, 0.28, 0.17)); BARKH = mat("Stirnholz", (0.8, 0.6, 0.38)); SEIL = mat("Seil", (0.78, 0.66, 0.42)); GELB = mat("Schildgelb", (0.95, 0.74, 0.2))
 FELSH = mat("FelsHell", (0.55, 0.52, 0.5)); MOOS = mat("Moos", (0.38, 0.55, 0.26)); KRISTL = mat("KristallLila", (0.72, 0.5, 1.0), emit=(0.4, 0.2, 0.7))

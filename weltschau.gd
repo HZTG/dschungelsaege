@@ -29,6 +29,7 @@ static func posen(main: Node, teil: String) -> void:
 			await main.get_tree().create_timer(2.0).timeout
 			blick.call(p, z)])
 	main.draussen.klima.force = "trocken"
+	main.world_event = ""
 	match teil:
 		"wald":
 			_wald(main, bild)

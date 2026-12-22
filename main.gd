@@ -17559,7 +17559,7 @@ func _build_lichtungen() -> void:
 		n.rotation.y = z * 1.3
 		add_child(n)
 		var mi := MeshInstance3D.new()
-		mi.mesh = glb_mesh("res://models/welt.glb", "Steinkreis")  # art/welt.py
+		mi.mesh = glb_mesh(WELT149, "Steinkreis")
 		mi.visibility_range_end = 90.0
 		n.add_child(mi)
 		var l := OmniLight3D.new()
@@ -21859,13 +21859,13 @@ func _build_cave(k: int, rng: RandomNumberGenerator) -> void:
 		_mine_part("Stuetze", lp, -a + PI / 2)
 		var l := OmniLight3D.new()
 		l.light_color = e.light
-		l.light_energy = 3.2
+		l.light_energy = 5.0
 		l.omni_range = 18.0
 		l.position = lp + Vector3(0, 4.0, 0)
 		add_child(l)
 	var mid := OmniLight3D.new()
 	mid.light_color = e.light
-	mid.light_energy = 1.2
+	mid.light_energy = 2.4
 	mid.omni_range = 26.0
 	mid.position = c + Vector3(0, 9.0, 0)
 	add_child(mid)
@@ -22047,7 +22047,7 @@ func _build_wasserfall(p: Vector3) -> void:
 	cm.bottom_radius = 3.2
 	cm.height = 0.1
 	pool.mesh = cm
-	pool.material_override = water_mat(0.02)
+	pool.material_override = water_mat(0.0)
 	pool.position = p + face * 2.4 + Vector3(0, 0.05, 0)
 	add_child(pool)
 	var fels := _part(self, glb_mesh(WELT149, "FallFels"), null, p)
@@ -22329,7 +22329,9 @@ func _mine_tick(delta: float) -> void:
 	var k := cave_of(local_player.global_position)
 	if k >= 0:  # unter Tage: kein Himmelslicht
 		sun.light_energy = 0.0
-		env_res.ambient_light_energy = 0.55 + (0.15 if zw_lvl("helm") > 0 else 0.0)
+		env_res.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR  # Farbe der Etage statt Nachthimmel, sonst ist alles schwarz
+		env_res.ambient_light_color = Color(0.62, 0.58, 0.62).lerp(ETAGEN[k].light, 0.45)
+		env_res.ambient_light_energy = 0.7 + (0.2 if zw_lvl("helm") > 0 else 0.0)
 		env_res.fog_light_color = Color(0.04, 0.035, 0.03)
 		for lp in lava_pools:  # gluehender Fels: zu heiss zum Draufstellen, schiebt dich sanft raus
 			var d: Vector3 = _flat(local_player.global_position) - _flat(lp[0])
@@ -22338,6 +22340,8 @@ func _mine_tick(delta: float) -> void:
 				if Engine.get_process_frames() % 40 == 0:
 					notify_local("Autsch, heiß!  Da lieber nicht drauf.")
 	if k != cave_was:
+		if k < 0:
+			env_res.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 		cave_was = k
 	var t := Time.get_ticks_msec() * 0.001
 	for b in bats:

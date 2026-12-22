@@ -201,7 +201,7 @@ func _bau_grotte(k: int) -> void:
 		var a := TAU * j / 7.0
 		main._mine_part("Kristallader", c + Vector3(cos(a), 0, sin(a)) * 9.0, a, 0.6)
 	var pool: MeshInstance3D = main._mesh(main._cyl(2.6, 2.6, 0.1, 20), c + Vector3(3.5, 0.03, 1.0), Color(0.2, 0.6, 0.8), main)
-	pool.material_override = main.water_mat(0.02, false)
+	pool.material_override = main.water_mat(0.0)
 	for col in [Color(0.5, 0.9, 1.0), Color(0.9, 0.6, 1.0)]:
 		var l := OmniLight3D.new()
 		l.light_color = col

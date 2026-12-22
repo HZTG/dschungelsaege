@@ -166,8 +166,9 @@ func _process(delta: float) -> void:
 		return
 	nass_k = move_toward(nass_k, 1.0 if regnet() else (0.6 if regenzeit() else 0.0), 0.25 / 40.0)
 	pegel = move_toward(pegel, PEGEL[z], 0.25 / 60.0)
-	for m in main._water_mats.values():
-		(m as ShaderMaterial).set_shader_parameter("pegel", pegel)
+	for w in main._water_mats:
+		if not w.begins_with("0.00"):  # Becken, Brunnen und Höhlen bleiben immer gleich voll
+			(main._water_mats[w] as ShaderMaterial).set_shader_parameter("pegel", pegel)
 	var lp = main.local_player
 	if lp == null or not is_instance_valid(lp):
 		return

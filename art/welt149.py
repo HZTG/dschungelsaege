@@ -25,9 +25,9 @@ LA = mat("Laub", (0.3, 0.62, 0.27)); LA2 = mat("Laub2", (0.42, 0.72, 0.3)); EI =
 AU = mat("Gold", (1.0, 0.76, 0.2), 0.75, 0.3); AU2 = mat("GoldTief", (0.86, 0.58, 0.12), 0.75, 0.35); KU = mat("Kupfer", (0.85, 0.48, 0.28), 0.7, 0.35)
 WA = mat("Water", (0.3, 0.65, 0.95)); RT = mat("StoffRot", (0.86, 0.25, 0.2)); GE = mat("StoffGelb", (0.98, 0.78, 0.25)); BL = mat("StoffBlau", (0.25, 0.55, 0.8)); WS = mat("StoffWeiss", (0.95, 0.92, 0.84))
 TU = mat("StoffGruen", (0.24, 0.66, 0.34)); LI = mat("StoffLila", (0.52, 0.22, 0.64)); LI2 = mat("StoffLilaTief", (0.4, 0.15, 0.5)); TK = mat("StoffTuerkis", (0.25, 0.72, 0.66))
-FL = glueh("Flamme", (1.0, 0.5, 0.1), 0.9); FL2 = glueh("FlammeHell", (1.0, 0.82, 0.3), 1.0); GL = glueh("GlutFeuer", (1.0, 0.42, 0.1), 0.6); LT = glueh("Licht", (1.0, 0.82, 0.45), 0.5)
+FL = glueh("Flamme", (1.0, 0.42, 0.06), 0.3); FL2 = glueh("FlammeHell", (1.0, 0.76, 0.2), 0.3); GL = glueh("GlutFeuer", (1.0, 0.36, 0.05), 0.25); LT = glueh("Licht", (1.0, 0.82, 0.45), 0.5)
 FE = mat("Fels", (0.45, 0.42, 0.42)); FE2 = mat("FelsDunkel", (0.33, 0.3, 0.32)); SA = mat("Sand", (0.83, 0.7, 0.46)); GU = mat("Gummi", (0.2, 0.2, 0.23)); GA = mat("Gefahr", (0.96, 0.78, 0.16))
-GLS = mat("Glas", (0.6, 0.85, 0.92)); W = mat("White", (1, 1, 1)); KRI = glueh("Kristall", (0.4, 0.75, 1.0), 0.25); RUN = glueh("Rune", (0.4, 1.0, 0.75), 0.6); NB = glueh("KristallNebel", (0.6, 0.7, 1.0), 0.3)
+GLS = mat("Glas", (0.6, 0.85, 0.92)); W = mat("White", (1, 1, 1)); KRI = glueh("Kristall", (0.35, 0.72, 1.0), 0.1); RUN = glueh("Rune", (0.15, 0.85, 0.6), 0.2); NB = glueh("KristallNebel", (0.55, 0.62, 1.0), 0.1)
 KO = mat("KokosHaar", (0.45, 0.29, 0.17)); BA = mat("BananeGelb", (1.0, 0.85, 0.2)); BAR = mat("Bart", (0.86, 0.84, 0.76)); PI = mat("PilzRot", (0.86, 0.22, 0.17))
 out = {}
 
@@ -103,6 +103,7 @@ def pfosten2(h=3.3):
 p = pfosten2()
 for i in range(5):
     p.append(stange((-2, 0, 0.3 + i * 0.6), (2, 0, 0.3 + i * 0.6), 0.3 - 0.012 * (i % 2), (RI2, RI, RI2, RI, RI2)[i], 9))
+p.append(box((3.9, 0.3, 2.7), (0, 0, 1.4), DK))  # Lehm zwischen den Stämmen, sonst schaut man durch
 for x, z in ((-1.1, 1.2), (0.7, 2.4), (1.2, 0.62)):  # Moos in den Fugen
     p += [ico(0.16, (x, s * 0.24, z), MO, 1, (1.7, 0.4, 0.6)) for s in (-1, 1)]
 keep(p, "P1")
@@ -114,6 +115,7 @@ p.append(stange((-2, 0, 2.62), (2, 0, 2.62), 0.38, RI2, 9))
 for x in (-1.5, 1.5):
     for z in (1.45, 1.96):
         p.append(stange((x - 0.5, 0, z), (x + 0.5, 0, z), 0.26, RI if z < 1.5 else RI2, 9))
+p += [box((3.9, 0.3, 1.0), (0, 0, 0.65), DK), box((3.9, 0.3, 0.3), (0, 0, 2.3), DK)] + [box((0.95, 0.3, 1.1), (x, 0, 1.7), DK) for x in (-1.5, 1.5)]
 p += [box((2.2, 0.5, 0.12), (0, 0, 1.2), H3, 0.02), box((2.2, 0.46, 0.12), (0, 0, 2.24), H3, 0.02), box((0.1, 0.12, 1.0), (0, 0, 1.72), H3), box((2.0, 0.1, 0.09), (0, 0, 1.72), H3)]
 for x in (-1.03, 1.03):
     p.append(box((0.12, 0.46, 1.0), (x, 0, 1.72), H3, 0.02))
@@ -431,6 +433,11 @@ keep(p, "PostenTuch")
 def rund(a, r, z): return (sin(a) * r, cos(a) * r, z)  # a = 0 ist vorn
 
 
+def ast(a, r_, z, m):
+    """Ast vom Stamm zu einem hängenden Büschel bei (a, r_, z)"""
+    return [stange(rund(a, 2.4, z), rund(a, r_ * 0.75, z + 1.7), 0.42, m, 7, 0.3), stange(rund(a, r_ * 0.72, z + 1.65), rund(a, r_ + 0.05, z + 2.2), 0.3, m, 7, 0.2), stange(rund(a, r_, z + 2.2), rund(a, r_, z), 0.12, m, 6)]
+
+
 p = []  # Opa Eiche: Bart, Brille, Pfeife, Schnurrbart
 for k in range(9):
     a = -0.62 + k * 0.155
@@ -442,13 +449,18 @@ for s in (-1, 1):
         a0, a1 = i * pi / 5, (i + 1) * pi / 5
         p.append(stange((s * 1.05 + cos(a0) * 0.95, 4.05, 8.85 + sin(a0) * 0.95), (s * 1.05 + cos(a1) * 0.95, 4.05, 8.85 + sin(a1) * 0.95), 0.11, AU, 5))
 p += [stange((0.9, 3.7, 7.0), (2.3, 5.2, 6.6), 0.13, DK, 7), cyl(0.42, 0.95, (2.4, 5.3, 6.9), RI2, 9, r2=0.5), cyl(0.4, 0.1, (2.4, 5.3, 7.36), GL, 9)]
-p += [ico(0.5, rund(a, 9 + (k % 3), 14.0 + (k % 4) * 0.7), RI2, 1, (0.8, 0.8, 1.2)) for k, a in enumerate([i * 0.9 for i in range(7)])]  # Eicheln
+for k in range(6):
+    a = k * pi / 3 + 0.5
+    p += ast(a, 5.6, 13.0, RI)
+    for w in (0, 2.1, 4.2):
+        x, y, z = rund(a, 5.6, 12.5 - 0.25 * (w > 3)); x += cos(w) * 0.55; y += sin(w) * 0.55
+        p += [ico(0.5, (x, y, z), H3, 1, (0.85, 0.85, 1.3)), cyl(0.5, 0.35, (x, y, z + 0.45), DK, 8, r2=0.3)]  # Eicheln
 keep(p, "Boss0")
 p = []  # Bananen-Riese: Stauden rund um die Krone, Bananenblätter-Schopf, Schärpe
 for k in range(6):
     a = k * pi / 3 + 0.5
     c = Vector(rund(a, 6.0, 13.2))
-    p.append(stange(c + Vector((0, 0, 5.0)), c, 0.2, RI2, 6))
+    p += ast(a, 6.0, 13.2, RI)
     for i in range(9):
         w = i * 2 * pi / 5
         z = -(i // 5) * 1.1
@@ -465,7 +477,7 @@ for s, z in ((-1, 12.6), (0, 13.6), (1, 12.6)):
     p.append(ico(0.5, tuple(b + d * 0.12), KO, 1))
 for k in range(12):
     a = k * 2.4
-    p.append(ico(0.75, rund(a, 3.6 + (k % 3) * 2.2, 14.4 + (k % 2) * 0.8), KO, 1))
+    p.append(ico(0.75, rund(a, 2.95 + (k % 3) * 0.25, 13.2 + (k % 4) * 0.75), KO, 1))
 p += [ico(0.8, rund(a, 6.0, 0.5), KO, 1) for a in (0.5, 0.75, 0.62, -0.6, -0.8)]
 keep(p, "Boss2")
 p = []  # Kristall-Koloss: Schulterkristalle und Krone
@@ -538,6 +550,42 @@ for k in range(6):  # Schollen in der Glut
 keep(p, "LavaRand")
 p = [cyl(0.3, 0.2, (0, 0, 0.13), W, 8, r2=0.19), cyl(0.02, 0.42, (0, 0, -0.18), W, 8, r2=0.3)]
 keep(p, "Edelstein")
+
+# ---------------------------------------------------------------- Geheime Lichtung: behauene Findlinge mit Runen, zwei Torbögen, Altar mit Kristallblüte
+LK = glueh("KristallGruen", (0.2, 0.85, 0.6), 0.12)
+p = []
+for i in range(9):  # Trittplatten im Kreis, dazwischen wächst der Waldboden
+    a = i * 2 * pi / 9
+    for r_ in (1.55, 2.65):
+        p.append(cyl(rnd.uniform(0.36, 0.52), 0.1, (cos(a + r_) * r_, sin(a + r_) * r_, 0.03), (S1, S3)[i % 2], 7, rot=(0, 0, rnd.random()), bevel=0.03))
+steine = []
+for i in range(8):
+    a = i * pi / 4
+    h_ = (2.9, 2.9, 2.0, 2.5, 2.9, 2.9, 2.3, 1.8)[i]
+    x, y = cos(a) * 4.0, sin(a) * 4.0
+    g = [box((1.05, 0.62, h_), (0, 0, h_ / 2 - 0.05), (S1, S2)[i % 2], 0.16, 2, taper=(0.72, 0.8)), brocken(0.42, (0.5, 0.25, 0.1), S2), brocken(0.32, (-0.5, -0.2, 0.08), S3), ico(0.34, (-0.1, 0.05, h_ - 0.08), MO, 1, (1.2, 0.8, 0.35)), ico(0.3, (0.3, -0.25, 0.3), MO, 1, (1, 0.6, 0.8))]
+    for s in (-1, 1):  # Rune innen und außen eingelassen
+        yy = s * 0.29
+        g += [box((0.07, 0.05, 0.62), (0, yy, h_ * 0.55), RUN), box((0.07, 0.05, 0.34), (0.11, yy, h_ * 0.55 + (0.16 if i % 2 else -0.12)), RUN, rot=(0, 0.8, 0)), box((0.07, 0.05, 0.34), (-0.11, yy, h_ * 0.55 + (0.16 if i % 3 else -0.12)), RUN, rot=(0, -0.8, 0))]
+    p += stell(g, (x, y, 0), a + pi / 2)
+for i in (0, 4):  # Decksteine über je zwei hohen Steinen
+    a = (i + 0.5) * pi / 4
+    p += stell([box((4.0, 0.8, 0.5), (0, 0, 3.02), S3, 0.14, 2), ico(0.4, (0.8, 0.1, 3.28), MO, 1, (1.6, 0.9, 0.3)), ico(0.3, (-1.0, -0.1, 3.27), MO, 1, (1.4, 0.9, 0.3))], (cos(a) * 3.7, sin(a) * 3.7, 0), a + pi / 2)
+p += [cyl(1.0, 0.24, (0, 0, 0.12), S2, 9, bevel=0.04), cyl(0.62, 0.5, (0, 0, 0.46), S1, 8, r2=0.5), cyl(0.85, 0.2, (0, 0, 0.78), S3, 9, r2=0.95, bevel=0.03), cyl(0.72, 0.06, (0, 0, 0.88), MO, 9)]
+for k in range(7):
+    a = k * 2 * pi / 6
+    d = Vector((0, 0, 1)) if k == 6 else Vector((cos(a) * 0.55, sin(a) * 0.55, 1)).normalized()
+    L = 1.15 if k == 6 else 0.62 + 0.12 * (k % 2)
+    c = Vector((cos(a) * 0.16, sin(a) * 0.16, 0.85)) if k < 6 else Vector((0, 0, 0.85))
+    p += [stange(c, c + d * L * 0.7, 0.1, LK, 6, 0.16), stange(c + d * L * 0.7, c + d * L, 0.16, LK, 6, 0.01)]
+for i in range(30):  # Farn und Blumen
+    a, r_ = rnd.uniform(0, 2 * pi), rnd.uniform(1.9, 4.7)
+    x, y = cos(a) * r_, sin(a) * r_
+    if i % 3 == 0:
+        p += [box((0.12, 0.5, 0.03), (x + cos(w) * 0.2, y + sin(w) * 0.2, 0.2), LA if w < 3 else LA2, rot=(0.6, 0, w - pi / 2), taper=(1, 1)) for w in (0.3, 1.6, 2.8, 4.1, 5.2)]
+    else:
+        p += [stange((x, y, 0), (x, y, 0.34), 0.02, LA, 4), ico(0.1, (x, y, 0.37), (RT, GE, WS, LI)[i % 4], 1, (1, 1, 0.6)), ico(0.045, (x, y, 0.42), AU, 0)]
+keep(p, "Steinkreis")
 
 export(os.path.join(D, "..", "models", "welt149.glb"))
 if "--bild" in sys.argv:  # Vorschau: python art/welt149.py --bild ZIEL NAME...

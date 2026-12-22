@@ -308,7 +308,8 @@ func _ready() -> void:
 		cam.add_child(view_pivot)
 		var hand: MeshInstance3D = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
 		hand.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.12, 0.0, -PI / 2.0)), false)
-		hand.position = Vector3(0.035, -0.015, 0.06)
+		hand.scale *= 1.3  # der Griff mit Wicklung ist dick, die Finger sollen herumreichen
+		hand.position = Vector3(0.035, -0.02, 0.085)
 		hand.visible = true
 		vtool = Node3D.new()
 		vtool.position = Vector3(0, 0, 0)

@@ -611,6 +611,19 @@ func selbsttest() -> Array:
 	if stapel != st0:
 		f.append("industrie muehle sofort")
 	stapel = st0
+	# Runde 149: nach dem Ausbau darf vom Wasserrad nichts stehen bleiben; Meer hinter der Mauer, Mega-Baum auf Land
+	var kraft: int = main.fab_power
+	var kinder: Array = []
+	for st in [1, 2, 1, 2]:
+		main.fab_power = st
+		main._update_fab_visuals()
+		kinder.append(main.fab_root.get_children().filter(func(c): return not c.is_queued_for_deletion() and c.position == Vector3(-8, 0, -8)).size())
+	main.fab_power = kraft
+	main._update_fab_visuals()
+	if kinder != [1, 1, 1, 1]:
+		f.append("fabrik kraft doppelt %s" % str(kinder))
+	if not main.im_meer(main.SEA_A) or main.im_meer(main.mega_pos()) or main.im_meer(main.CENTER):
+		f.append("meer liegt falsch")
 	print("INDUSTRIE selbsttest ", "ok" if f.is_empty() else str(f))
 	return f
 
