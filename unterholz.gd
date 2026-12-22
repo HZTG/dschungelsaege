@@ -229,7 +229,7 @@ func bereit(key: Vector2i) -> bool:
 			var k := key + Vector2i(dx, dz)
 			if main.zonen.kennt(k):
 				continue
-			if neu >= 3:
+			if neu >= 1:  # einer pro Bild (main._block_bauen fragt jedes Bild)
 				return false
 			main.zonen.site(k)
 			neu += 1

@@ -12,7 +12,7 @@ extends Node
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/tutorial.glb"
-const ALT_N := 17                 # so viele Schritte hatte das alte Tutorial (TUT in main.gd)
+const ALT_N := 17                 # so viele Schritte hatte das alte Tutorial
 const FERTIG := 999
 const PAUSE := 150.0              # Sekunden frei spielen zwischen den Kapiteln
 const PULT_PLATZ := AABB(Vector3(-0.75, 0.1, -1.7), Vector3(1.5, 2.1, 2.4))  # Pult + Leseplatz vorne (-Z)
@@ -112,6 +112,12 @@ const BUCH := [
 	 ["Morgenrot-Bäume", "Bei Sonnenaufgang glühen ganz wenige Bäume rot. Fäll sie schnell, sie geben Morgenrot-Holz."],
 	 ["Fotomodus [P]", "[1] wechselt zu freier Kamera und Selfie, [Q] und [E] ändern die Pose, [R] den Look. Alle Bilder kleben im roten Buch."],
 	 ["Leute in den Zonen", "In jeder Zone wartet jemand am Trampelpfad mit einer kleinen Geschichte."]],
+	[["Camp-Leben", "Gepflasterte Straßen führen zum Lagerfeuer. Die großen Tafeln an den Straßen zeigen die 10 nächsten Orte."],
+	 ["Drei Welten", "Im Hauptmenü unter Welten liegen drei Spielstände. Weiterspielen öffnet immer die letzte Welt."],
+	 ["Goldener Umriss", "Was golden leuchtet, benutzt [E]. So siehst du vorher, was passiert."],
+	 ["Fenster-Looks", "Einstellungen, Reiter Grafik: Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold."],
+	 ["Englisch", "In den Einstellungen stellst du die Sprache um. Jeder Mitspieler hat seine eigene."],
+	 ["Anzeige", "Alles passt sich deinem Bildschirm an. Zu klein oder zu groß? Einstellungen, Reiter Grafik."]],
 ]
 const PRO_SEITE := 3
 
@@ -462,9 +468,8 @@ func _process(delta: float) -> void:
 		return
 	if not migriert:
 		_migrieren()
-	if main.tut_ui == null:
+	if main.tut_fee == null:
 		main._tut_build()
-	main.tut_ui.visible = false  # der alte große Kasten bleibt zu
 	_pult_tick(delta)
 	if aktiv:
 		_buch_tick()
@@ -947,11 +952,6 @@ func _seiten() -> void:
 	seiten = [{"inhalt": true}]
 	kap_seite = {}
 	var kaps: Array = BUCH.duplicate()
-	var neu := []
-	for i in range(ALT_N, main.TUT.size()):  # später dazugekommene Tipps (andere Updates hängen sie an TUT an)
-		neu.append(["Tipp", str(main.TUT[i][0])])
-	if not neu.is_empty():
-		kaps.append(neu)
 	for k in kaps.size():
 		kap_seite[k] = seiten.size()
 		var tipps: Array = kaps[k]
@@ -1356,3 +1356,18 @@ func posen() -> Array:
 		springe(1)
 		await get_tree().create_timer(0.8).timeout])
 	return out
+
+
+## Kontrollbilder der ersten Minuten (--startbild): so wie ein neuer Spieler steht und schaut, Schritt für Schritt
+func start_posen() -> void:
+	main.get_window().size = Vector2i(1920, 1080)
+	main.shot_posen.append(["start_00", func(): await get_tree().create_timer(3.0).timeout])
+	for i in n():
+		main.shot_posen.append(["start_%02d" % (i + 1), func():
+			setze(i)
+			await get_tree().create_timer(0.5).timeout
+			var z := ziel_pos(str(SCHRITTE[i][2]))
+			if z != Vector3.INF:
+				var weg: Vector3 = main._flat(main.FIRE_POS - z).normalized() * 9.0
+				main._pose(main._flat(z) + weg + Vector3(0, 0.5, 0), z + Vector3(0, 1.5, 0), -0.05)
+			await get_tree().create_timer(3.0).timeout])
