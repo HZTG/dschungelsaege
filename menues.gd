@@ -214,10 +214,12 @@ func figur(parent: Node) -> void:
 const LADE_RUHIG := 6        # so viele flüssige Bilder hintereinander, dann ist die Welt da
 const LADE_MAX_MS := 2500
 
+var lade_ebene: CanvasLayer
 func ladebild() -> void:
-	if headless:
+	if headless or is_instance_valid(lade_ebene):
 		return
 	var cl := CanvasLayer.new()
+	lade_ebene = cl
 	cl.layer = 90
 	add_child(cl)
 	var bg := ColorRect.new()
