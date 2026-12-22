@@ -409,6 +409,17 @@ func _knopf_bei(p: Vector2) -> Dictionary:
 				return b
 		elif b.p.distance_to(p) <= b.r + 8.0:
 			return b
+	return _pille_bei(p)
+
+
+## Der Hinweis "Benutzen ..." über dem Ding sieht aus wie ein Knopf (Adrian: "Kann ich nicht drücken"), also ist er auch einer
+func _pille_bei(p: Vector2) -> Dictionary:
+	var pille: Control = main.hud2.pill if main.hud2 else null
+	if letzte_lage != "spiel" or mehr or pille == null or not pille.is_visible_in_tree() or not pille.get_global_rect().grow(14.0).has_point(p + position):
+		return {}
+	for b in knoepfe:
+		if b.id == "benutzen":
+			return b.merged({"blick": true})  # wischen dreht trotzdem den Blick
 	return {}
 
 
@@ -811,6 +822,18 @@ func selbsttest() -> Array:
 	for a in ["chop", "sprint", "move_forward"]:
 		if Input.is_action_pressed(a):
 			f.append("touch: %s bleibt hängen" % a)
+	# der Hinweis über dem Ding ist selbst ein Knopf, unsichtbar nicht
+	var pille: Control = main.hud2.pill
+	var war_da := pille.visible
+	knoepfe = _liste("spiel")
+	pille.visible = true
+	var auf_pille := pille.get_global_rect().get_center() - position
+	if _pille_bei(auf_pille).get("id", "") != "benutzen":
+		f.append("touch: Hinweis über dem Ding lässt sich nicht antippen")
+	pille.visible = false
+	if not _pille_bei(auf_pille).is_empty():
+		f.append("touch: unsichtbarer Hinweis fängt den Finger")
+	pille.visible = war_da
 	# Joystick bei Handys mit Kamera-Loch (unsere Fläche fängt dann nicht bei 0 an), nach dem Mitwandern und wenn der Daumen schon lag
 	var platz := position
 	position = Vector2(90, 0)
