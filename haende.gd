@@ -7,10 +7,8 @@ extends Node
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const HANDS := "res://models/drehtisch.glb"
-const FRUCHT := "res://models/fruechte.glb"
 const FOTO := "res://models/fotokamera.glb"
 const HS := 0.17  # Hand-Modelle auf echte Größe
-const FRUCHT_MESH := {"kokos": "Kokos", "melone": "Melone", "banane": "Banane", "gold": "GoldFrucht", "grillfisch": "Grillfisch"}
 const ESS_DAUER := 1.15
 const KAUF_DAUER := 1.5
 const WURF_DAUER := 0.32
@@ -159,7 +157,7 @@ func _ego() -> Camera3D:
 
 # ---------------------------------------------------------------- Auslöser
 
-## aus look.essen (Hotbar 1-4, Rucksack): Frucht zum Mund führen und zweimal abbeißen
+## aus look.essen (hotbar.gd, Rucksack): Frucht zum Mund führen und zweimal abbeißen
 func essen(item: String) -> void:
 	if headless:
 		return
@@ -168,9 +166,8 @@ func essen(item: String) -> void:
 		return
 	if rig == null or rig.get_parent() != cam:
 		_neu_an(cam)
-	frucht.mesh = main.glb_mesh(FRUCHT, FRUCHT_MESH[item]) if FRUCHT_MESH.has(item) else main._sphere(0.3)
+	frucht.mesh = main.glb_mesh("res://models/items.glb", item)
 	farbe = main.ITEMS[item].color if main.ITEMS.has(item) else Color(0.8, 0.5, 0.3)
-	frucht.material_override = null if FRUCHT_MESH.has(item) else main._mat(farbe)
 	anim = "essen"
 	at = 0.0
 	bissen = 0
@@ -324,7 +321,7 @@ func _essen(t: float) -> void:
 		main.play_sfx("biss", null, -6.0, randf_range(1.1, 1.4))
 		main.chips(rig.global_transform * Vector3(-0.02, -0.18, -0.3), farbe, 4)
 	frucht.visible = rest > 0.05
-	frucht.position = p + Vector3(0.02, 0.05, -0.06)
+	frucht.position = p + Vector3(0.02, 0.0, -0.06)
 	frucht.basis = Basis.from_euler(Vector3(0.4, 0.6, 0)).scaled(Vector3.ONE * 0.13 * rest)
 
 

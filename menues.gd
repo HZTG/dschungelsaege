@@ -26,7 +26,6 @@ const LADE_TIPPS := [
 ]
 const LADE_BILD := ["st_muehle", "st_gbaum", "st_tierhaus", "opa", "st_denkmal", "st_halle", "affenkoenig", "st_schmiede"]
 
-var last_inv := {}
 
 
 func _ready() -> void:
@@ -121,22 +120,6 @@ func konfetti() -> void:
 	main.overlay_layer.add_child(p)
 	p.emitting = true
 	get_tree().create_timer(1.6).timeout.connect(p.queue_free)
-
-
-## main.set_inv: was mehr geworden ist, huepft in der Leiste
-func inv_changed(items: Dictionary) -> void:
-	if headless:
-		last_inv = items.duplicate()
-		return
-	for i in main.hotbar_slots.size():
-		var it: String = main.HOTBAR[i]
-		if int(items.get(it, 0)) > int(last_inv.get(it, 0)) and not last_inv.is_empty():
-			var pc: Control = main.hotbar_slots[i].panel
-			pc.pivot_offset = pc.size / 2.0
-			var tw := pc.create_tween()
-			tw.tween_property(pc, "position:y", pc.position.y - 14.0, 0.12).set_ease(Tween.EASE_OUT)
-			tw.tween_property(pc, "position:y", pc.position.y, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	last_inv = items.duplicate()
 
 
 # ---------------------------------------------------------------- 3D-Vorschau

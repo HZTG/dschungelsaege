@@ -161,6 +161,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			if main.local_player and main.local_player.first_person:
+				main.hotbar.rad(-1 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1)
+				return
 			var z: float = float(cfg("zoom", 5.0)) + (-0.5 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.5)
 			main.cfg["zoom"] = clampf(z, ZOOM_MIN, ZOOM_MAX)
 
