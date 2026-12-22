@@ -65,6 +65,36 @@ static func posen(main: Node, teil: String) -> void:
 			var b := Basis(Vector3.UP, LP.dreh(k))
 			var weit := maxf(6.5, maxf(float(e[3]), float(e[4])) * 0.95 + 3.5)
 			luft.call(LP.ort(k) + b * Vector3(-weit * 0.5, 2.6 + weit * 0.16, -weit * 0.95 - float(e[4]) * 0.2), LP.ort(k) + Vector3(0, 1.5, 0))])
+	if teil == "wohnen":
+		_wohnen(main, luft)
+
+
+## Update 149: vier Häuser in allen Baustufen, Baumhaus rundum und bei Nacht, Kapi-Stall voll ausgebaut
+static func _wohnen(main: Node, luft: Callable) -> void:
+	var sp: Array = main.shot_posen
+	var bild := func(nm: String, ort: String, p: Vector3, zu: Vector3, zeit := 0.5):
+		sp.append([nm, func():
+			main.day_time = zeit
+			var t := Transform3D(Basis(Vector3.UP, LP.dreh(ort)), LP.ort(ort))
+			luft.call(t * p, t * zu)])
+	bild.call("w_baumhaus", "Gaertnerei", Vector3(6.5, 4.5, -14.0), Vector3(3.2, 6.8, 0))
+	bild.call("w_baumhaus_deck", "Gaertnerei", Vector3(0.0, 9.6, -7.0), Vector3(3.6, 7.6, 0.6))
+	bild.call("w_baumhaus_unten", "Gaertnerei", Vector3(1.0, 1.7, -8.0), Vector3(4.0, 4.0, 0))
+	bild.call("w_baumhaus_nacht", "Gaertnerei", Vector3(-1.5, 5.5, -13.0), Vector3(1.6, 5.8, 0), 0.95)
+	bild.call("w_gewaechshaus", "Gaertnerei", Vector3(-6.0, 3.0, -10.5), Vector3(-3.0, 1.8, 0))
+	for st in 4:
+		sp.append(["w_stufe%d" % st, func():
+			var alle := {}
+			for n in [str(main.local_player.player_name), "Lina", "Ole", "Mia"]:
+				alle[n] = {"st": st, "holz": 40.0, "m": {"bett": 1, "ofen": 1, "axtwand": 1, "trophaeen": 1} if st == 3 else {}}
+			main.prog["haus"] = alle
+			main.prog["kapistall"] = {"stufe": st + 1}
+			main.prog["kapi"] = 3
+			main.day_time = 0.5
+			luft.call(LP.ort("Grundstueck0") + Vector3(5, 13, -2), Vector3(-27, 0, 236))])
+		for i in ([] if st == 0 else range(4)):
+			bild.call("w_haus%d_%d" % [i, st], "Grundstueck%d" % i, Vector3(-6.5 if i % 2 else 1.5, 3.4, -9.0), Vector3(-2.6, 1.7, 0))
+	bild.call("w_kapistall", "KapiStall", Vector3(-3.5, 3.4, -9.5), Vector3(0, 1.4, 0))
 
 
 static func zahl(main: Node) -> void:
