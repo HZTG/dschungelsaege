@@ -44,7 +44,8 @@ func _lage(t: float) -> Transform3D:
 func bauen() -> void:
 	teil("Rutsche")
 	var w := teil("RutscheWasser")
-	w.material_override = main.water_mat(0.02)
+	w.material_override = main.water_mat(0.02).duplicate()  # eigene Kopie: sonst sinkt das Wasser in der Trockenzeit unter den Boden (klima.gd)
+	w.material_override.set_shader_parameter("pegel", 0.0)
 	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	boot = teil("Boot")
 	boot.transform = _lage(0.0)

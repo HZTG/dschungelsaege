@@ -293,6 +293,18 @@ b += [box((1.5, 0.7, 0.08), (-1.4, 0.55, 0.9), WL, 0.03)] + [cyl(0.06, 0.74, (-1
 b += [box((1.9, 0.1, 0.52), (0, 1.58, 2.5), WAB2, 0.07), box((1.58, 0.04, 0.32), (0, 1.635, 2.5), PAPER)]
 N(b, "HarzKueche")
 
+# ---------------------------------------------------------------- Axt-Ständer (beute.gd hängt die Äxte an die Stangen)
+b = []
+for sx in (-1, 1):
+    b += stamm(2.05, 0.13, (sx * 1.15, 0, 1.02), BARK, STIRN, (0, sx * 0.05, 0), 8, RING)
+    b += stamm(0.3, 0.3, (sx * 1.17, 0, 0.15), BARK, STIRN, (0, 0, 0), 9, RING)
+    b += [cyl(0.155, 0.12, (sx * 1.15, 0, 1.42), ROT, 8), cyl(0.15, 0.07, (sx * 1.15, 0, 1.25), GELB, 8)]
+    b += [cyl(0.055, 0.62, (sx * 1.02, 0, 0.5), WM, 6, (0, sx * 0.6, 0))]
+for z in (1.85, 0.95):
+    b += stamm(2.75, 0.095, (0, 0, z), WM, STIRN, (0, pi / 2, 0), 8)
+    b += [cyl(0.03, 0.34, (-0.9 + i * 0.6 + d, 0, z + 0.02), MESS, 6, (pi / 2, 0, 0)) for i in range(4) for d in (-0.09, 0.09)]
+N(b, "AxtStaenderHolz")
+
 for o in out:
     print(o.name, dreiecke(o), "Dreiecke", len(o.data.materials), "Stoffe")
 if VORSCHAU:
