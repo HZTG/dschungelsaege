@@ -1076,7 +1076,7 @@ func bild_pose(z: int, art: String) -> Array:
 	var bw := -1.0
 	for n in 500:
 		var p: Vector3 = main._polar(z, rng.randf() * TAU, rng.randf_range(0.3, 0.7))
-		if main._meadow(p) or main._on_trail(p, 8.0) or not _frei_pfosten(p):
+		if main._meadow(p) or main._on_trail(p, 8.0) or not _frei_pfosten(p) or main._truck_spots(z).any(func(q): return q.distance_to(p) < 26.0):
 			continue
 		var nah := []
 		var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
@@ -1136,6 +1136,7 @@ func _bild(b: Array) -> void:
 	main.world_event = "regen" if "--regenbild" in args else ""
 	main.event_left = 999.0
 	main._pose(b[0] + Vector3(0, 0.1, 0), b[1], 0.07)
+	main.ui_root.visible = false
 	sofort(b[0])
 	for i in 12:
 		zone_jetzt = main.zone_at(b[0])
