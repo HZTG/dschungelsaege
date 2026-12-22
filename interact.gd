@@ -697,6 +697,9 @@ func _umriss() -> void:
 
 func _vorbilder() -> Array:
 	var n = ziel_spot.get("node")
+	if ziel.size() > 2 and str(ziel[0]) == "fk" and str(ziel[2]) in ["brunnen", "platz", "stand", "brett", "tafel"]:  # ganze Stände der Spaß-Ecke
+		var fm := main.funktionen.get_node_or_null(str(ziel[1])) as Node
+		n = fm.get("node") if fm else null
 	var out: Array = []
 	if n != null and is_instance_valid(n):
 		out = _modelle(n)
@@ -913,9 +916,16 @@ static func posen_ziel(m: Node) -> void:
 		"wetterwette": func(): return m.funktionen.wetterwette.node.global_transform * Vector3(0, 1.5, -0.1),
 		"messtafel": func(): return m.funktionen.messen.node.global_transform * Vector3(0.1, 1.5, 0),
 	}
+	var nur := ""  # --zielnur=duell,brunnen
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--zielnur="):
+			nur = a.trim_prefix("--zielnur=")
 	for nm in orte:
+		if nur != "" and not nm in nur.split(","):
+			continue
 		for ego in [false, true]:
 			m.shot_posen.append(["ziel_%s_%s" % [nm, "ego" if ego else "drit"], func():
+				m.day_time = 0.5
 				var z: Vector3 = orte[nm].call()
 				var best := Vector3.ZERO
 				var frei := -1.0
