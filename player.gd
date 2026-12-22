@@ -67,7 +67,7 @@ var walk_t := 0.0
 var squash_t := 0.0
 var push := Vector3.ZERO  # Update 61: Wurzelwelle vom Mega-Baum schubst weg
 const MOB_PITCH := -1.1   # Handy: Kamera schraeg von oben
-const MOB_DIST := 17.0   # auch in laub.gdshader und rinde.gdshader (MOB_WEIT)
+const MOB_DIST := 15.0   # auch in laub.gdshader und rinde.gdshader (MOB_WEIT)
 const MOB_FOV := 46.0
 const MOB_REACH := 2.6
 var mob := false
@@ -423,6 +423,7 @@ func sicht_oben(an: bool) -> void:
 	cam.fov = MOB_FOV if an else float(main.cfg.fov)
 	for m in [main.leaf_shader, main.bark_shader]:  # von oben ist der Wald über der Figur offen
 		m.set_shader_parameter("mob_fade", 2 if an else int(main.mobile))
+	main.env_res.fog_enabled = not an  # von oben läge der Dunst wie Milch über allem
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if an else Vector3(pitch, yaw, 0)
 
 

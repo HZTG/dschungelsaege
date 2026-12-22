@@ -12,7 +12,7 @@ uniform float tag = 1.0;
 uniform int mob_fade = 0;       // Handy: 1 = Laub direkt vor der Kamera durchsichtig, 2 = Ansicht von oben: über der Figur ist der Wald offen
 
 const float KACHEL = 4.0;
-const float MOB_WEIT = 17.0;
+const float MOB_WEIT = 15.0;
 
 uniform bool faellt = false;  // Überarbeitung C: kippender Baum, Muster hängt an der Krone (ruhe = Lage beim Stehen)
 uniform mat4 ruhe;

@@ -205,11 +205,12 @@ func _anzeigen(wo: String) -> void:
 	m.hotbar.bar.modulate.a = float(spiel)
 	if m.faehig.bar:
 		m.faehig.bar.modulate.a = float(spiel)
-	var halb := minf(310.0 * clampf(float(m.cfg.get("kompass", 0.9)), 0.8, 2.0), size.x * 0.5 - 50.0 - 4.0 * REIHE - 48.0)  # neben der Knopf-Reihe
+	var halb := minf(310.0 * clampf(float(m.cfg.get("kompass", 0.9)), 0.8, 2.0), size.x * 0.5 - 50.0 - 4.0 * REIHE - 60.0)  # neben der Knopf-Reihe
 	if m.compass.offset_right != halb:
 		m.compass.offset_left = -halb
 		m.compass.offset_right = halb
 	m.hotbar.anpassen()
+	m.aim_label.offset_top = 70.0 if m.local_player and m.local_player.mob else 26.0  # von oben steht in der Mitte die Figur
 
 
 # ================================================================ Finger
@@ -531,7 +532,7 @@ func posen() -> void:
 	var bi: int = baeume[0] if not baeume.is_empty() else m._trees_near(wald, 80.0)[0]
 	var am_baum: Vector3 = m.tree_pos(bi) + Vector3(0, 0.6, m.tree_r(bi) + 1.4)
 	# am Weg im Camp: vor der Mühle
-	var am_weg: Vector3 = m.station_pos.muehle + Vector3(0, 0.6, 11)
+	var am_weg: Vector3 = m.station_pos.muehle + Vector3(4, 0.6, 8.5)
 	for o in [["", false], ["_oben", true]]:
 		sp.append(["hb_weg" + o[0], hin.bind(am_weg, 0.5, o[1])])
 		sp.append(["hb_baum" + o[0], hin.bind(am_baum, 0.0, o[1])])

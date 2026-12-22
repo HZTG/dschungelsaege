@@ -10101,7 +10101,7 @@ func _input(event: InputEvent) -> void:
 
 func _fill_settings() -> void:
 	overlay_title.text = "EINSTELLUNGEN"
-	var namen := ["Grafik", "Klang", "Maus", "Anzeige", "Komfort", "Tasten"]
+	var namen := ["Grafik", "Klang", "Steuerung" if mobile else "Maus", "Anzeige", "Komfort", "Hilfe" if mobile else "Tasten"]
 	guistil.reiter(overlay_body, namen, einst_tab, func(i: int):
 		einst_tab = i
 		rebinding = ""
@@ -10683,11 +10683,11 @@ func _selftest() -> void:
 			var gm107: int = minikarte.gemalt
 			for f107 in 20:
 				await get_tree().process_frame
-			if minikarte.karte == null or not minikarte.karte.visible or minikarte.gemalt <= gm107:
+			if not mobile and (minikarte.karte == null or not minikarte.karte.visible or minikarte.gemalt <= gm107):  # am Handy gibt es keine Minikarte
 				fails.append("minikarte %s %d" % [str(minikarte.an()), minikarte.gemalt])
 			open_overlay("schreinerei")
 			await get_tree().process_frame
-			if minikarte.karte.visible:
+			if not mobile and minikarte.karte.visible:
 				fails.append("minikarte im fenster")
 			open_overlay("")
 			print("U107 fenster+fabrik+minikarte geprueft, gemalt=%d" % minikarte.gemalt)

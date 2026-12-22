@@ -164,8 +164,8 @@ func _bau() -> void:
 	ring.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	ring.offset_left = -130
 	ring.offset_right = 130
-	ring.offset_top = 58
-	ring.offset_bottom = 90
+	ring.offset_top = 144 if m.mobile else 58  # Handy: unter den Meldungen
+	ring.offset_bottom = ring.offset_top + 32
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.draw.connect(_ring_draw)
 	root.add_child(ring)
@@ -469,6 +469,8 @@ func _karte(e: Array) -> Control:
 	var m = main
 	var pc := PanelContainer.new()
 	var sb: StyleBoxFlat = m.hud_sb(8)
+	if m.mobile:
+		sb.bg_color.a = 0.75
 	if e[6]:
 		sb.border_width_left = 4
 		sb.border_color = GOLD

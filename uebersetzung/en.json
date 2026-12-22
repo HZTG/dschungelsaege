@@ -6500,5 +6500,7 @@
 "Update %d ist geladen. Das Spiel geht jetzt zu, öffne es einfach noch einmal.": "Update %d is loaded. The game closes now, just open it again.",
 "Umdrehen": "Turn",
 "Holz im Lager: %s": "Wood in store: %s",
-"%s verschieben": "Move %s"
+"%s verschieben": "Move %s",
+"Sucher": "Viewfinder",
+"Dach": "Roof"
 }
