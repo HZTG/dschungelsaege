@@ -97,7 +97,7 @@ func _stationen() -> void:
 			continue
 		var n: int = main.stationen.stufe(st) + 1
 		var holz: int = main.stationen.ST_HOLZ[n]
-		_dazu("ausbau_%s%d" % [st, n], "st_" + st, "%s ausbauen" % main.BUILDINGS[st].name, "Braucht %d Holz im Lager" % holz, main.stationen.ausbau_preis(st), "Baumeister-Hütte", pos, WICHTIG.ausbau, main.wood_store >= holz)
+		_dazu("ausbau_%s%d" % [st, n], "st_werkstatt" if st == "garage" else "st_" + st, "%s ausbauen" % main.BUILDINGS[st].name, "Braucht %d Holz im Lager" % holz, main.stationen.ausbau_preis(st), "Baumeister-Hütte", pos, WICHTIG.ausbau, main.wood_store >= holz)
 
 
 func _plaetze() -> void:
