@@ -1,0 +1,42 @@
+shader_type spatial;
+// Update 153 (netze.gd): zeichnet viele verschmolzene Teile wie ihr StandardMaterial3D (Triplanar im Raum des Teils, Vertex-Farbe).
+// netze.gd setzt die render_mode-Zeile je Material-Art ein.
+render_mode blend_mix, depth_draw_opaque, cull_disabled, diffuse_lambert_wrap, specular_disabled;
+
+uniform highp sampler2D daten : filter_nearest, repeat_disable; // je Fläche eine Zeile: 0-2 Netz -> Teil, 3 Farbe+Kachel, 4 Rauheit/Metall/Glanz/an, 5 Leuchten+Vertexfarbe, 6 Kachelgröße
+uniform sampler2DArray kacheln : source_color, filter_nearest, repeat_enable;
+
+varying vec3 stelle;
+varying vec3 gewicht;
+varying flat vec4 farbe;
+varying flat vec4 stoff;
+varying flat vec4 licht;
+
+void vertex() {
+	int z = int(CUSTOM0.x + 0.5);
+	stoff = texelFetch(daten, ivec2(4, z), 0);
+	farbe = texelFetch(daten, ivec2(3, z), 0);
+	licht = texelFetch(daten, ivec2(5, z), 0);
+	vec4 r0 = texelFetch(daten, ivec2(0, z), 0);
+	vec4 r1 = texelFetch(daten, ivec2(1, z), 0);
+	vec4 r2 = texelFetch(daten, ivec2(2, z), 0);
+	vec4 p = vec4(VERTEX, 1.0);
+	stelle = vec3(dot(r0, p), dot(r1, p), dot(r2, p)) * texelFetch(daten, ivec2(6, z), 0).xyz * vec3(1.0, -1.0, 1.0);
+	mat3 lage = inverse(mat3(r0.xyz, r1.xyz, r2.xyz)); // Zeilen als Spalten: gleich die Transponierte
+	gewicht = abs(normalize(lage * NORMAL));
+	gewicht /= dot(gewicht, vec3(1.0));
+	if (stoff.a < 0.5) {
+		VERTEX = vec3(0.0); // versteckt: alle Ecken auf einem Punkt
+	}
+}
+
+void fragment() {
+	vec3 t = texture(kacheln, vec3(stelle.xy, farbe.a)).rgb * gewicht.z;
+	t += texture(kacheln, vec3(stelle.xz, farbe.a)).rgb * gewicht.y;
+	t += texture(kacheln, vec3(stelle.zy * vec2(-1.0, 1.0), farbe.a)).rgb * gewicht.x;
+	ALBEDO = farbe.rgb * t * mix(vec3(1.0), COLOR.rgb, licht.a);
+	ROUGHNESS = stoff.r;
+	METALLIC = stoff.g;
+	SPECULAR = stoff.b;
+	EMISSION = licht.rgb;
+}
