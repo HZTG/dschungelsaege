@@ -397,7 +397,7 @@ func _schnitzen(delta: float) -> void:
 		_ende(true)
 		return
 	lp.view_pivot.visible = false
-	var frei: bool = main.overlay_kind == "" and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var frei: bool = main.overlay_kind == "" and main.steuert()
 	var saege := frei and Input.is_action_pressed("chop")
 	var messer := frei and not saege and Input.is_action_pressed("shoot")
 	var t := anim_t

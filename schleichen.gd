@@ -97,12 +97,10 @@ func _affenton(rate: int, lang: float, von: float, rauf: float, triller: float) 
 
 # ---------------------------------------------------------------- Schleichen (player.gd)
 
-## Will der eigene Spieler gerade schleichen? Handy: Joystick nur wenig gedrückt
+## Will der eigene Spieler gerade schleichen?
 func will(p: Node) -> bool:
 	if p.riding or p.gliding or p.ride_t >= 0.0 or p.squash_t > 0.0 or main.kreativ.flug or not (p._playing() or duck):
 		return false
-	if p.mob:
-		return main.joy_vec.length() > 0.12 and main.joy_vec.length() < 0.55
 	return Input.is_action_pressed("schleichen") or duck
 
 
@@ -930,7 +928,7 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[1]):
 		"halten":
-			return "[E] Affen werfen" if main.mobile else "Linksklick halten: herumschleudern, loslassen: werfen   [E] Laufen lassen"
+			return "[E] Affen werfen" if main.von_oben() else "Linksklick halten: herumschleudern, loslassen: werfen   [E] Laufen lassen"
 		"job":
 			return "[E] Am Schwanz ziehen?"
 	if main.monkeys[t[2]].hold:
@@ -941,7 +939,7 @@ func prompt(t: Array) -> String:
 func use(t: Array) -> void:
 	match str(t[1]):
 		"halten":
-			if main.mobile:
+			if main.von_oben():
 				req_schwung.rpc_id(1)
 				get_tree().create_timer(1.0).timeout.connect(func(): req_werfen.rpc_id(1, main.local_player.yaw))
 			else:

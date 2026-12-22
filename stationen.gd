@@ -71,7 +71,7 @@ func upgs(st: String) -> Array:
 
 func ausbau_preis(st: String) -> float:
 	var n := stufe(st) + 1
-	return main.zone_price(ST_ZONE[n]) * 0.5 if n <= MAX_STUFE else 0.0
+	return main.zone_preis_fest(ST_ZONE[n]) * 0.5 if n <= MAX_STUFE else 0.0
 
 
 ## "" = kann ausgebaut werden, sonst der Grund

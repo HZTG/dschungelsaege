@@ -69,7 +69,7 @@ func grenze(k: String) -> int:
 
 func preis(k: String) -> float:
 	var lv := mini(stufe(k) + 1, MAX_STUFE)
-	return main.zone_price(zone_fuer(k, lv)) * (1.5 + 0.5 * lv)
+	return main.zone_preis_fest(zone_fuer(k, lv)) * (0.75 + 0.25 * lv)
 
 
 func ladezeit(k: String, lv := 0) -> float:
@@ -257,8 +257,10 @@ func req(k: String, vorne: Vector3, ziel: String) -> void:
 		"ab_sog":
 			for id in main.drops.keys():
 				if main.drops.has(id) and main._flat(main.drops[id].node.global_position).distance_to(main._flat(pp)) < r:
-					pts.append(main.drops[id].node.global_position)
+					var wo: Vector3 = main.drops[id].node.global_position
 					main._server_take(s, id)
+					if not main.drops.has(id):  # Rucksack voll: bleibt liegen, zählt nicht
+						pts.append(wo)
 		"ab_stampf":
 			vorne.y = 0.0
 			vorne = vorne.normalized() if vorne.length() > 0.1 else _vorne(p)
@@ -783,6 +785,7 @@ func atem_fx() -> void:
 
 const SLOT := 46.0
 const LUECKE := 4.0
+const FINGER := 60.0  # Feld am Handy
 
 
 func _leiste_bauen() -> void:
@@ -807,7 +810,7 @@ func _leiste_bauen() -> void:
 		sb.content_margin_left = 2
 		sb.content_margin_right = 2
 		pc.add_theme_stylebox_override("panel", sb)
-		pc.custom_minimum_size = Vector2(SLOT, SLOT)
+		pc.custom_minimum_size = Vector2.ONE * (FINGER if main.mobile else SLOT)
 		pc.pivot_offset = Vector2(SLOT, SLOT) * 0.5
 		pc.mouse_filter = Control.MOUSE_FILTER_STOP if main.mobile else Control.MOUSE_FILTER_IGNORE
 		pc.gui_input.connect(func(e: InputEvent):
@@ -838,7 +841,7 @@ func _leiste_bauen() -> void:
 ## Tasten-Namen auf den Feldern (auch nach dem Umbelegen, main._apply_bindings)
 func tasten() -> void:
 	for k in slots:
-		slots[k].key.text = main._bind_text(k)
+		slots[k].key.text = "" if main.mobile else main._bind_text(k)
 
 
 ## so viele Felder passen zwischen Hotbar und Minikarte nebeneinander, der Rest kommt darüber
@@ -855,6 +858,13 @@ func _leiste() -> void:
 	if not bar.visible:
 		return
 	bar.columns = spalten()
+	if main.mobile:  # rechts sind die Knöpfe: Fähigkeiten in der Mitte über der Leiste
+		var breite: float = mini(slots.keys().filter(func(k): return stufe(k) > 0).size(), 6) * (FINGER + LUECKE)
+		bar.columns = 6
+		bar.offset_left = -breite * 0.5
+		bar.offset_right = bar.offset_left
+		bar.offset_bottom = -main.hotbar.HOCH - 20
+		bar.offset_top = bar.offset_bottom
 	for k in slots:
 		var sl: Dictionary = slots[k]
 		sl.panel.visible = stufe(k) > 0

@@ -99,7 +99,7 @@ func _hud_schalten() -> void:
 
 ## Fenster und Menüs bleiben bedienbar: sobald eines offen ist, sind die Anzeigen da
 func _hud_weg() -> void:
-	var weg: bool = hud_aus and main.in_game and main.overlay_kind == "" and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	var weg: bool = hud_aus and main.in_game and main.overlay_kind == "" and main.steuert()
 	if weg:
 		main.ui_root.visible = false
 	elif hud_versteckt and not main.film.an:
@@ -107,7 +107,7 @@ func _hud_weg() -> void:
 	var lp = main.local_player
 	if lp and is_instance_valid(lp) and lp.view_pivot:
 		if main.hud2 and main.hud2.kreuz:
-			main.hud2.kreuz.visible = not lp.vorne  # von vorne läge das Fadenkreuz auf dem eigenen Gesicht
+			main.hud2.kreuz.visible = not lp.vorne and not lp.mob  # von vorne läge das Fadenkreuz auf dem eigenen Gesicht
 		if weg or hud_versteckt:  # auch die Hände
 			lp.view_pivot.visible = lp.first_person and not weg
 			if main.haende.rig and weg:
@@ -145,7 +145,7 @@ var lupe_f := 4.0
 
 func lupe_an() -> bool:
 	var fo := get_viewport().gui_get_focus_owner()
-	return Input.is_action_pressed("lupe") and main.overlay_kind == "" and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not (fo is LineEdit or fo is TextEdit)
+	return Input.is_action_pressed("lupe") and main.overlay_kind == "" and main.steuert() and not (fo is LineEdit or fo is TextEdit)
 
 
 func _lupe(p: Node, delta: float) -> void:
@@ -231,7 +231,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F3:
 		main._set_cfg("hilfe", not bool(cfg("hilfe", false)))
 		get_viewport().set_input_as_handled()
-	if event is InputEventMouseButton and event.pressed and not main.build_mode and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseButton and event.pressed and not main.build_mode and main.steuert():
 		if (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN) and lupe_an():
 			lupe_f = clampf(lupe_f * (1.2 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.83), 2.0, 12.0)
 			get_viewport().set_input_as_handled()

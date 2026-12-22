@@ -189,7 +189,7 @@ static func verb(k: String) -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if wahl < ERSTE or main == null or not main.in_game or main.build_mode or main.overlay_kind != "" or main.local_player == null:
 		return
-	if event.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and main.local_player._playing():
+	if event.is_action_pressed("chop") and main.steuert() and main.local_player._playing():
 		benutzen()
 
 
