@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 152  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 154  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -448,6 +448,7 @@ var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner,
 var boden_mat: ShaderMaterial
 var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
 var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
+var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?)
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
@@ -588,12 +589,12 @@ var menu_status: Label
 var name_edit: LineEdit
 var ip_edit: LineEdit
 var startmenu: Node  # startmenu.gd
+var einladen: Node   # einladen.gd
 var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
 var menu_dummy: Node3D
 var skin_pick: OptionButton
-var lan_box: VBoxContainer
 var stats_panel: Control
 var money_label: Label
 var bag_lbl: Label
@@ -655,6 +656,7 @@ var lan_in: PacketPeerUDP
 var lan_acc := 0.0
 var lan_games := {}
 var upnp_status := ""
+var internet_ip := ""     # vom Router, leer wenn Freunde von außen nicht herein können
 var upnp_thread: Thread
 var upnp_obj: UPNP
 var join_token := 0
@@ -689,8 +691,8 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
-	multiplayer.connection_failed.connect(func(): _show_menu("Verbindung fehlgeschlagen. Stimmt der Code? Ist der Host online?"))
-	multiplayer.server_disconnected.connect(func(): _show_menu(Engine.get_meta("kick_msg", "Der Host hat das Spiel beendet.")))
+	multiplayer.connection_failed.connect(func(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
+	multiplayer.server_disconnected.connect(func(): _show_menu("Dein Freund hat das Spiel beendet." if Time.get_ticks_msec() - beigetreten > 20000 else "Du bist gleich wieder rausgeflogen. Wahrscheinlich habt ihr verschiedene Versionen. Startet beide das Spiel neu, dann passt es."))
 	get_tree().auto_accept_quit = false
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
@@ -702,8 +704,7 @@ func _ready() -> void:
 		if arg == "--host":
 			_host(false)
 		elif arg.begins_with("--join="):
-			ip_edit.text = arg.trim_prefix("--join=")
-			_join()
+			einladen.beitreten(arg.trim_prefix("--join="))
 		elif arg == "--selftest":
 			cfg.tut = 99
 			_selftest.call_deferred()
@@ -886,9 +887,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_overlay("einstellungen")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("copy_ip") and multiplayer.is_server():
-		var codes := "   ".join(host_codes())
-		DisplayServer.clipboard_set(codes)
-		notify_local("Code kopiert: " + codes)
+		code_kopieren()
 	elif event.is_action_pressed("save"):
 		if multiplayer.is_server():
 			save_game()
@@ -1491,6 +1490,9 @@ func _build_world() -> void:
 	hallen = preload("res://hallen.gd").new()  # Update 147: Werkstatt, Holzlager, Markthalle
 	hallen.main = self
 	add_child(hallen)
+	raten = preload("res://raten.gd").new()
+	raten.main = self
+	add_child(raten)
 	kreise = preload("res://kreise.gd").new()  # Update 147: Abgabe-Kreise am Boden
 	kreise.main = self
 	add_child(kreise)
@@ -4411,26 +4413,6 @@ func _animate_menu(delta: float) -> void:
 	menu_cam.v_offset = sin(t * 0.33) * 0.06
 
 
-func _recent_hosts() -> Array:
-	var cf := ConfigFile.new()
-	if not FileAccess.file_exists("user://zuletzt.cfg") or cf.load("user://zuletzt.cfg") != OK:
-		return []
-	var a = cf.get_value("join", "codes", [])
-	return a.slice(0, 3) if typeof(a) == TYPE_ARRAY else []
-
-
-func _remember_host(code: String) -> void:
-	code = code.strip_edges().to_upper()
-	if code == "" or code == "127.0.0.1":
-		return
-	var a := _recent_hosts()
-	a.erase(code)
-	a.push_front(code)
-	var cf := ConfigFile.new()
-	cf.set_value("join", "codes", a.slice(0, 3))
-	cf.save("user://zuletzt.cfg")
-
-
 func _lbl(parent: Node, size := 19, color := Color.WHITE) -> Label:
 	var l := Label.new()
 	l.add_theme_font_size_override("font_size", size)
@@ -4760,6 +4742,10 @@ func _build_ui() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_bg.add_child(shade)
+	einladen = preload("res://einladen.gd").new()
+	einladen.name = "Einladen"
+	einladen.main = self
+	add_child(einladen)
 	startmenu = preload("res://startmenu.gd").new()  # Update 139
 	startmenu.name = "StartMenu"
 	startmenu.main = self
@@ -4841,7 +4827,7 @@ func _toasts_tick() -> void:
 	if toast_box == null:
 		return
 	toast_box.visible = in_game
-	toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y  # offenes Fenster: über den Fensterrand
+	toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y + (tutor.platz_alt if tutor else 0.0)  # offenes Fenster: über den Fensterrand
 	var now := Time.get_ticks_msec()
 	var lebt := 0
 	for c in toast_box.get_children():
@@ -4859,8 +4845,10 @@ func _toasts_tick() -> void:
 		_toast_show(toast_queue.pop_front())
 
 
-func _show_menu(msg: String) -> void:
+## gewollt: selbst aufs Hauptmenü getippt; sonst zeigt die Freunde-Tafel den Grund groß
+func _show_menu(msg: String, gewollt := false) -> void:
 	print("Menü: ", msg)
+	Engine.set_meta("menu_freunde", not gewollt and not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()))
 	if in_game and multiplayer.multiplayer_peer and multiplayer.is_server():
 		save_game()
 	in_game = false
@@ -5726,7 +5714,7 @@ func _update_goal() -> void:
 			"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld.",
 			"Tipp: Im Pausenmenü (Esc) unter \"Mein Look\" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.",
 			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
-			"Tipp: F3 zeigt alle Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht: Ich, von hinten, von vorne. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
+			"Tipp: F3 zeigt alle Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht: durch deine Augen oder von hinten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
 			"Tipp: Ab Zone 3 bewacht ein WÄCHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
 			"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten.",
 			"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
@@ -6278,13 +6266,13 @@ func code_to_ip(code: String) -> String:
 	return "%d.%d.%d.%d" % [(n >> 24) & 255, (n >> 16) & 255, (n >> 8) & 255, n & 255]
 
 
-func host_codes() -> PackedStringArray:
-	var out := PackedStringArray()
-	if upnp_status.begins_with("Internet-IP"):
-		out.append("Internet: " + ip_to_code(upnp_status.get_slice(": ", 1).get_slice(" ", 0)))
-	for ip in _local_ips():
-		out.append(("Radmin: " if ip.begins_with("26.") else "WLAN: ") + ip_to_code(ip))
-	return out
+func code_kopieren() -> void:
+	var code: String = einladen.mein_code()
+	if code == "":
+		notify_local("Code wird geholt ...")
+		return
+	DisplayServer.clipboard_set(code)
+	notify_local("Code kopiert: " + code)
 
 
 func _local_ips() -> PackedStringArray:
@@ -6306,7 +6294,7 @@ func _lan_tick(delta: float) -> void:
 			lan_out = PacketPeerUDP.new()
 			lan_out.set_broadcast_enabled(true)
 			lan_out.set_dest_address("255.255.255.255", LAN_PORT)
-		lan_out.put_packet(JSON.stringify({"g": "dschungelsaege", "n": my_name, "p": players_node.get_child_count(), "v": VERSION}).to_utf8_buffer())
+		lan_out.put_packet(JSON.stringify({"g": "dschungelsaege", "n": my_name, "p": players_node.get_child_count(), "v": VERSION, "c": einladen.mein_code()}).to_utf8_buffer())
 	if lan_in == null or in_game or not menu.visible:
 		return
 	while lan_in.get_available_packet_count() > 0:
@@ -6314,21 +6302,11 @@ func _lan_tick(delta: float) -> void:
 		var ip := lan_in.get_packet_ip()
 		var d = JSON.parse_string(pkt.get_string_from_utf8())
 		if typeof(d) == TYPE_DICTIONARY and d.get("g", "") == "dschungelsaege":
-			lan_games[ip] = [str(d.get("n", "?")).left(20), int(d.get("p", 1)), Time.get_ticks_msec()]
+			lan_games[ip] = [str(d.get("n", "?")).left(20), int(d.get("p", 1)), str(d.get("c", "")).left(8), int(d.get("v", 0)), Time.get_ticks_msec()]
 	for ip in lan_games.keys():
-		if Time.get_ticks_msec() - int(lan_games[ip][2]) > 4000:
+		if Time.get_ticks_msec() - int(lan_games[ip][4]) > 4000:
 			lan_games.erase(ip)
-	for c in lan_box.get_children():
-		c.queue_free()
-	if lan_games.is_empty():
-		_lbl(lan_box, 15, Color(0.8, 0.85, 0.75)).text = "Keine gefunden. Code vom Host oben eingeben."
-	for ip in lan_games:
-		var b := Button.new()
-		b.text = "Beitreten: Spiel von %s  (%d Spieler)" % [lan_games[ip][0], lan_games[ip][1]]
-		b.pressed.connect(func():
-			ip_edit.text = ip
-			_join())
-		lan_box.add_child(b)
+	einladen.pruefen()
 
 
 func _host(load_save: bool) -> void:
@@ -6355,63 +6333,57 @@ func _host(load_save: bool) -> void:
 	stationen.migrieren.call_deferred()
 	foerder.start_host.call_deferred()
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
-	upnp_status = "Router: versuche Port %d zu öffnen..." % PORT
+	upnp_status = "sucht"
+	internet_ip = ""
 	upnp_thread = Thread.new()
 	upnp_thread.start(_upnp_work)
 
 
 func _upnp_work() -> void:
 	var u := UPNP.new()
-	var msg := ""
-	var ok := false
+	var ip := ""
 	if u.discover(2000, 2, "InternetGatewayDevice") == UPNP.UPNP_RESULT_SUCCESS and u.get_gateway() and u.get_gateway().is_valid_gateway():
 		if u.add_port_mapping(PORT, PORT, "Dschungelsaege", "UDP") == UPNP.UPNP_RESULT_SUCCESS:
-			msg = "Internet-IP für Freunde: %s  (Router-Port automatisch geöffnet)" % u.query_external_address()
-			ok = true
-		else:
-			msg = "Router hat die Port-Freigabe abgelehnt. Freunde von woanders: alle Radmin VPN nutzen."
-	else:
-		msg = "Router-Port nicht automatisch geöffnet. Freunde von woanders: alle Radmin VPN nutzen."
-	_upnp_done.call_deferred(msg, u if ok else null)
+			ip = u.query_external_address()
+	_upnp_done.call_deferred(ip, u if ip != "" else null)
 
 
-func _upnp_done(msg: String, u: UPNP) -> void:
+func _upnp_done(ip: String, u: UPNP) -> void:
 	if upnp_thread:
 		upnp_thread.wait_to_finish()
 		upnp_thread = null
-	upnp_status = msg
 	upnp_obj = u
-	if in_game:
-		notify_local(msg)
+	internet_ip = ip if einladen.oeffentlich(ip) else ""
+	upnp_status = "internet" if internet_ip != "" else "wlan"
+	if in_game and einladen.mein_code() != "":
+		if internet_ip != "":
+			notify_local("Freunde können zu dir kommen. Dein Code: " + einladen.mein_code())
+		else:
+			notify_local("Freunde im selben WLAN oder in deinem Radmin-Netz können zu dir kommen. Dein Code: " + einladen.mein_code())
 
 
-func _join() -> void:
-	var addr := ip_edit.text.strip_edges()
-	if not addr.contains("."):
-		addr = code_to_ip(addr)
-		if addr == "":
-			menu_status.text = "Den Code gibt es nicht. Er sieht so aus: ABC-DEFG"
-			return
+func _join(addr: String) -> bool:
 	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_client(addr, PORT)
-	if err != OK:
-		menu_status.text = "Ungültige Adresse."
-		return
+	if peer.create_client(addr, PORT) != OK:
+		return false
 	multiplayer.multiplayer_peer = peer
-	menu_status.text = "Verbinde mit %s ..." % addr
 	join_token += 1
 	get_tree().create_timer(10.0).timeout.connect(_join_timeout.bind(join_token))
+	return true
 
 
 func _join_timeout(token: int) -> void:
 	if token != join_token or in_game:
 		return
-	_show_menu("Keine Verbindung zum Host. Prüfe: 1) Stimmt der Code (steht beim Host links unten)? 2) Hat der Host bei der Windows-Firewall auf Zulassen geklickt? 3) Seid ihr nicht im selben WLAN, nutzt alle Radmin VPN.")
+	_show_menu("Ich konnte deinen Freund nicht erreichen. Prüft das: Läuft seine Welt gerade? Stimmt der Code? Hat er bei der Frage der Windows-Firewall auf Zulassen geklickt?")
+
+
+var beigetreten := 0
 
 
 func _on_connected() -> void:
+	beigetreten = Time.get_ticks_msec()
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
-	_remember_host(ip_edit.text)
 	_start_game()
 	_spawn_player(1)
 
@@ -6551,9 +6523,16 @@ func req_hello(v: int, pname: String) -> void:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if v != VERSION:
-		kicked.rpc_id(id, "Du hast Version %d, der Host Version %d. Startet beide das Spiel neu, dann updatet es sich." % [v, VERSION])
-		get_tree().create_timer(0.5).timeout.connect(func():
-			if multiplayer.multiplayer_peer:
+		var wer := pname.strip_edges().left(20)
+		if v < VERSION:
+			kicked.rpc_id(id, "Du hast noch Version %d, dein Freund hat schon Version %d. Mach das Spiel ganz zu und starte es neu, dann lädt es das Update." % [v, VERSION])
+			notify_local("%s kann nicht rein: noch Version %d, du hast Version %d. Das Spiel dort neu starten!" % [wer, v, VERSION])
+		else:
+			kicked.rpc_id(id, "Dein Freund hat noch Version %d, du hast schon Version %d. Das Spiel dort muss neu gestartet werden, dann passt es." % [VERSION, v])
+			notify_local("%s kann nicht rein: schon Version %d, du hast noch Version %d. Starte dein Spiel neu!" % [wer, v, VERSION])
+		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
+		get_tree().create_timer(15.0).timeout.connect(func():
+			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
 				multiplayer.multiplayer_peer.disconnect_peer(id))
 		return
 	_restore_inv(id, pname.left(20))
@@ -6561,7 +6540,7 @@ func req_hello(v: int, pname: String) -> void:
 
 @rpc("authority", "reliable")
 func kicked(msg: String) -> void:
-	Engine.set_meta("kick_msg", msg)
+	_show_menu.call_deferred(msg)
 
 
 func _send_team(to: int, msg: String) -> void:
@@ -7704,14 +7683,20 @@ func _monkey_step(i: int, dt: float) -> void:
 					_server_spawn_drop(m.pos, "holz", m.stolen, m.get("stolen_zone", 0))
 				m.state = "wander"
 				m.cd = 8.0 if kg_gunst() > 0 else 5.0  # ohne Tribut klauen sie oefter
+	var bb := _zone_band(m.zone)
+	var mq := _dist_c(m.pos)
+	m.heim = maxf(0.0, m.get("heim", 0.0) - dt)
+	var heimweg: bool = m.heim > 0.0 and (mq < bb.x or mq > bb.y)  # weit geworfen (schleichen.gd): läuft zurück
+	if heimweg:
+		speed = 11.0
+		m.target = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x + 2.0, bb.y - 2.0)) + Vector3(0, m.pos.y, 0)
 	var to: Vector3 = m.target - m.pos
 	if to.length() > 0.05:
 		var alt: Vector3 = m.pos
 		m.pos = lplan.affe(m, speed * dt, dt)
 		to = m.pos - alt  # schaut dahin, wo er wirklich läuft
-	var bb := _zone_band(m.zone)
-	var mq := _dist_c(m.pos)
-	if mq < bb.x or mq > bb.y:
+	mq = _dist_c(m.pos)
+	if not heimweg and (mq < bb.x or mq > bb.y):
 		m.pos = _at_q(atan2(m.pos.z - CENTER.z, m.pos.x - CENTER.x), clampf(mq, bb.x, bb.y)) + Vector3(0, m.pos.y, 0)
 	m.node.position = m.pos
 	m.held.visible = m.hold
@@ -8569,8 +8554,8 @@ func _build_tick() -> void:
 	if cam == null:
 		return
 	var c := get_viewport().get_visible_rect().size / 2.0
-	var o: Vector3 = local_player.blick().origin if local_player.vorne else cam.project_ray_origin(c)
-	var d: Vector3 = -local_player.blick().basis.z if local_player.vorne else cam.project_ray_normal(c)
+	var o: Vector3 = cam.project_ray_origin(c)
+	var d: Vector3 = cam.project_ray_normal(c)
 	var pp := _flat(local_player.global_position)
 	var p := pp + _flat(d).normalized() * 8.0
 	if d.y < -0.05:
@@ -9741,7 +9726,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -9816,6 +9801,20 @@ func _save_settings() -> void:
 	cf.save(SETTINGS_PATH)
 
 
+## EXCLUSIVE, weil das einfache Vollbild unter Windows am Rand einen grauen Strich stehen lässt
+func _vollbild_setzen(voll: bool) -> void:
+	var war := DisplayServer.window_get_mode()
+	if voll:
+		if war != DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+	elif war in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		var platz := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+		var groesse := Vector2i(Vector2(platz.size) * 0.8)
+		DisplayServer.window_set_size(groesse)
+		DisplayServer.window_set_position(platz.position + (platz.size - groesse) / 2)
+
+
 func _apply_settings() -> void:
 	var v: float = clampf(float(cfg.vol), 0.0, 100.0) / 100.0
 	AudioServer.set_bus_mute(0, v <= 0.001)
@@ -9824,9 +9823,8 @@ func _apply_settings() -> void:
 	var headless := DisplayServer.get_name() == "headless"
 	if not headless:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if cfg.vsync else DisplayServer.VSYNC_DISABLED)
-		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if cfg.full else DisplayServer.WINDOW_MODE_WINDOWED
-		if not OS.has_feature("mobile") and DisplayServer.window_get_mode() != want and not (want == DisplayServer.WINDOW_MODE_WINDOWED and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED):
-			DisplayServer.window_set_mode(want)
+		if not OS.has_feature("mobile") and OS.get_cmdline_user_args().is_empty():  # Testläufe behalten ihre feste Fenstergröße
+			_vollbild_setzen(bool(cfg.vollbild))
 	vis_r = clampf(float(cfg.view), 60.0, 300.0)
 	for key in chunk_vis:
 		for mmi in chunk_vis[key].inst:
@@ -10048,10 +10046,8 @@ func _settings_check(parent: Node, text: String, k: String) -> void:
 func _invite_row(parent: Node) -> void:
 	if not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()):
 		return
-	var codes := host_codes()
-	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", "   ".join(codes) + ("\n" + upnp_status if upnp_status != "" else ""), [["Code kopieren", not codes.is_empty(), func():
-		DisplayServer.clipboard_set(codes[0].get_slice(": ", 1))
-		notify_local("Code kopiert: " + codes[0].get_slice(": ", 1))]], "card", -1, true)
+	var code: String = einladen.mein_code()
+	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", "Dein Code: %s\nSchick ihn deinen Freunden." % code if code != "" else "Code wird geholt ...", [["Code kopieren", code != "", code_kopieren]], "card", -1, true)
 
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
@@ -10162,7 +10158,7 @@ func _fill_settings() -> void:
 			_settings_option(g, "Bilder pro Sekunde", fps_names, maxi(0, FPS_CHOICES.find(int(cfg.fps))), func(i: int): _set_cfg("fps", FPS_CHOICES[i]))
 			if not mobile:
 				_settings_check(g, "Ruhiges Bild (VSync)", "vsync")
-				_settings_check(g, "Vollbild", "full")
+				_settings_check(g, "Vollbild", "vollbild")
 			guistil.hinweis(overlay_body, "Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite auf 100 m.")
 		1:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
@@ -10209,7 +10205,7 @@ func _fill_settings() -> void:
 			_btn(r, "Update suchen", true, func():
 				notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
 				_check_update(false))
-		_btn(r, "Zum Hauptmenü", true, func(): _show_menu("Zurück im Hauptmenü."))
+		_btn(r, "Zum Hauptmenü", true, func(): _show_menu("Zurück im Hauptmenü.", true))
 	else:
 		_btn(r, "Fertig", true, func(): open_overlay(""))
 	_btn(r, "Spiel beenden", true, func(): _notification(NOTIFICATION_WM_CLOSE_REQUEST))
@@ -10657,6 +10653,9 @@ func _selftest() -> void:
 		if not f109.is_empty():
 			fails.append("u109 " + str(f109))
 		fails.append_array(ausbau.selbsttest())
+		var bl := Rect2(100, 100, 200, 100)
+		if hud2._neben_tafel(Vector2(200, 150), Vector2(80, 20), bl) != Vector2(200, 218) or hud2._neben_tafel(Vector2(500, 150), Vector2(80, 20), bl) != Vector2(500, 150):
+			fails.append("hinweis auf lumis tafel")
 		if namen_frei([[100.0, 40.0], [120.0, 40.0], [160.0, 40.0]]) != [0, 2] or not is_equal_approx(ui_faktor(Vector2(3840, 2160)), 2.0):
 			fails.append("anzeige")
 		var gl: String = guistil.selbsttest()
@@ -10693,8 +10692,9 @@ func _selftest() -> void:
 		if not f153.is_empty():
 			fails.append("netze " + str(f153))
 		fails.append_array(kreise.selbsttest())
+		fails.append_array(raten.selbsttest())
 		fails.append_array(baustellen.selbsttest())
-		fails.append_array(komfort.selbsttest())
+		fails.append_array(einladen.selbsttest())
 		fails.append_array(trupp.selbsttest())
 		if mobile:
 			fails.append_array(await touch.selbsttest())
@@ -14433,7 +14433,7 @@ func show_banner(title: String, sub: String) -> void:
 		for c in toast_box.get_children():
 			c.set_meta("t", mini(int(c.get_meta("t")), Time.get_ticks_msec() - 4200))
 	var tw := create_tween()
-	tw.tween_property(pc, "position:y", 84.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(pc, "position:y", 84.0 + (tutor.platz_alt if tutor else 0.0), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_interval(2.8)
 	tw.tween_property(pc, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(pc.queue_free)

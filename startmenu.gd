@@ -5,7 +5,7 @@ extends Node
 const GOLD := Color(1, 0.85, 0.4)
 const LEISE := Color(0.86, 0.88, 0.78)
 const TASTEN := [["WASD", "laufen"], ["Shift", "rennen"], ["Leertaste", "springen"], ["Linksklick", "hacken"], ["Rechtsklick", "Waffe gegen Affen"], ["E", "benutzen, kaufen"],
-	["Q", "Stamm werfen"], ["Tab", "Rucksack"], ["M", "Karte"], ["B", "bauen"], ["V", "Ego-Sicht"], ["P", "Fotos"], ["Z", "Holztafel"], ["N", "Affen-Sachen wechseln"], ["F2", "Beitritts-Code kopieren"], ["Esc", "Menü und Einstellungen"]]
+	["Q", "Stamm werfen"], ["Tab", "Rucksack"], ["M", "Karte"], ["B", "bauen"], ["V", "Ego-Sicht"], ["P", "Fotos"], ["Z", "Holztafel"], ["N", "Affen-Sachen wechseln"], ["F2", "deinen Code kopieren"], ["Esc", "Menü und Einstellungen"]]
 
 const TOUCH := preload("res://touch.gd")
 
@@ -19,6 +19,16 @@ var knoepfe := {}       # Name -> Button
 var weiter: Button
 var weiter_text: Label
 var skin_lbl: Label
+var stand_karte: PanelContainer   # Freunde-Tafel
+var stand_text: Label
+var stopp: Button
+var eingabe: VBoxContainer
+var freunde_titel: Label
+var freunde_rolle: ScrollContainer
+var freunde_liste: VBoxContainer
+var eigen: HBoxContainer
+var eigen_code: Label
+var eigen_hilfe: Label
 var sicher := -1        # Welt, bei der "Neu anfangen" schon einmal gedrückt wurde
 
 
@@ -101,6 +111,11 @@ func bauen(bg: Control) -> void:
 	_figur(bg, stil)
 	m._pick_slot(_beste_welt())
 	_weiter_neu()
+	if Engine.get_meta("menu_freunde", false):  # Beitreten hat nicht geklappt oder der Freund ist weg
+		Engine.remove_meta("menu_freunde")
+		_stand(m.menu_status.text, false)
+		m.menu_status.text = ""
+		zeig("freunde")
 
 
 func _knopf(parent: Node, text: String, gr: int, hoch: int, cb: Callable) -> Button:
@@ -125,6 +140,10 @@ func zeig(s: String) -> void:
 	tafel_titel.text = {"welten": "Deine Welten", "freunde": "Mit Freunden spielen", "tasten": "Steuerung"}[s]
 	if s == "welten":
 		_welten()
+	if s == "freunde":
+		_freunde_neu()
+		if main.ip_edit.text == "" and not main.mobile:  # am Handy würde das Lesen eine Warnung zeigen
+			main.ip_edit.text = _code_aus(DisplayServer.clipboard_get(), false)
 	_passen.call_deferred()
 	tafel.pivot_offset = Vector2(0, 60)
 	tafel.scale = Vector2(0.94, 0.94)
@@ -218,41 +237,149 @@ func _welten() -> void:
 
 func _freunde(v: VBoxContainer) -> void:
 	var m = main
-	var a: Label = m._lbl(v, 19, LEISE)
-	a.text = "Dein Freund startet seine Welt. Links unten im Spiel steht sein Code, den tippst du hier ein."
-	a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	a.custom_minimum_size = Vector2(590, 0)
+	# Fortschritt beim Beitreten, danach der Grund, falls es nicht geklappt hat
+	stand_karte = PanelContainer.new()
+	stand_karte.add_theme_stylebox_override("panel", m.guistil.kachel_sb("card"))
+	stand_karte.visible = false
+	v.add_child(stand_karte)
+	var sr := HBoxContainer.new()
+	sr.add_theme_constant_override("separation", 12)
+	stand_karte.add_child(sr)
+	stand_text = m.guistil._label(sr, "", 22, m.guistil.INK, true)
+	stand_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	stand_text.custom_minimum_size = Vector2(340, 0)
+	stand_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	stand_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stopp = _knopf(sr, "Abbrechen", 22, 58, func():
+		m.einladen.abbrechen()
+		_stand("", false))
+	stopp.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	# Code eintippen
+	eingabe = VBoxContainer.new()
+	eingabe.add_theme_constant_override("separation", 10)
+	v.add_child(eingabe)
+	_satz(eingabe, "Tipp den Code von deinem Freund ein:", 20)
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 10)
-	v.add_child(r)
+	eingabe.add_child(r)
 	m.ip_edit = LineEdit.new()
-	m.ip_edit.placeholder_text = "Code, zum Beispiel KQ3-7XBA"
+	m.ip_edit.placeholder_text = "z. B. KQ3-7XBA"
+	m.ip_edit.text = Engine.get_meta("freundcode", "")
 	m.ip_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	m.ip_edit.custom_minimum_size = Vector2(0, 58)
-	m.ip_edit.add_theme_font_size_override("font_size", 24)
-	m.ip_edit.text_submitted.connect(func(_t): m._join())
+	m.ip_edit.custom_minimum_size = Vector2(0, 64)
+	m.ip_edit.add_theme_font_size_override("font_size", 28)
+	m.ip_edit.text_submitted.connect(func(_t): _beitreten(m.ip_edit.text))
 	r.add_child(m.ip_edit)
-	_knopf(r, "Beitreten", 22, 58, m._join)
-	var zuletzt: Array = m._recent_hosts()
-	if not zuletzt.is_empty():
-		var z := HBoxContainer.new()
-		z.add_theme_constant_override("separation", 8)
-		v.add_child(z)
-		m._lbl(z, 18, LEISE).text = "Zuletzt: "
-		for code in zuletzt:
-			var b := _knopf(z, code, 17, 42, func():
-				m.ip_edit.text = code
-				m._join())
-			b.theme_type_variation = "GhostButton"
-	m._lbl(v, 21, GOLD).text = "Spiele in deinem WLAN"
-	m.lan_box = VBoxContainer.new()
-	m.lan_box.add_theme_constant_override("separation", 8)
-	v.add_child(m.lan_box)
-	m._lbl(m.lan_box, 17, LEISE).text = "Suche..."
-	var b2: Label = m._lbl(v, 17, LEISE)
-	b2.text = "Willst du einladen? Starte einfach deine Welt und gib deinen Code weiter ([F2] kopiert ihn)."
-	b2.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b2.custom_minimum_size = Vector2(590, 0)
+	_knopf(r, "Einfügen", 18, 64, func(): m.ip_edit.text = _code_aus(DisplayServer.clipboard_get(), true)).theme_type_variation = "GhostButton"
+	_knopf(r, "Beitreten", 26, 64, func(): _beitreten(m.ip_edit.text))
+	# Freunde
+	freunde_titel = m._lbl(eingabe, 24, GOLD)
+	freunde_titel.text = "Deine Freunde"
+	freunde_rolle = ScrollContainer.new()
+	freunde_rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	eingabe.add_child(freunde_rolle)
+	freunde_liste = VBoxContainer.new()
+	freunde_liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	freunde_liste.add_theme_constant_override("separation", 8)
+	freunde_rolle.add_child(freunde_liste)
+	# eigener Code, sobald es einen gibt
+	eigen = HBoxContainer.new()
+	eigen.add_theme_constant_override("separation", 14)
+	eingabe.add_child(eigen)
+	m._lbl(eigen, 24, GOLD).text = "Dein Code"
+	eigen_code = m._lbl(eigen, 40, Color.WHITE)
+	eigen_code.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	eigen_code.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var kop := _knopf(eigen, "Kopieren", 22, 58, func(): pass)
+	kop.pressed.connect(func():
+		DisplayServer.clipboard_set(eigen_code.text)
+		kop.text = "Kopiert!"
+		await get_tree().create_timer(1.5).timeout
+		kop.text = "Kopieren")
+	eigen_hilfe = _satz(eingabe, "", 18)
+	m.einladen.stand.connect(_stand)
+	m.einladen.freunde_neu.connect(func(): if seite == "freunde": _freunde_neu())
+
+
+func _satz(parent: Node, text: String, gr: int) -> Label:
+	var l: Label = main._lbl(parent, gr, LEISE)
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(590, 0)
+	return l
+
+
+## Findet einen Code auch mitten in einer Nachricht. alles: sonst den Text selbst nehmen
+static func _code_aus(text: String, alles: bool) -> String:
+	var t := RegEx.create_from_string("\\b[A-Z0-9]{3}-[A-Z0-9]{4}\\b").search(text.to_upper())
+	return t.get_string() if t else (text.strip_edges().left(40) if alles else "")
+
+
+## " kq3 7xba " -> "KQ3-7XBA"; Adressen mit Punkt bleiben, wie sie sind
+static func _code_ordnen(text: String) -> String:
+	var c := text.to_upper().replace(" ", "").strip_edges()
+	return c.left(3) + "-" + c.right(4) if c.length() == 7 and not "-" in c and not "." in c else c
+
+
+func _beitreten(text: String) -> void:
+	var code := _code_ordnen(text)
+	if code == "":
+		_stand("Tipp zuerst den Code von deinem Freund ein.", false)
+		return
+	Engine.set_meta("freundcode", main.ip_edit.text)  # nach einem Fehler baut sich das Menü neu auf
+	main.einladen.beitreten(code)
+
+
+## Beim Verbinden bleibt nur Text und Abbrechen, ein Fehler steht über dem Code-Feld
+func _stand(text: String, laeuft: bool) -> void:
+	stand_karte.visible = text != ""
+	stand_text.text = text
+	stopp.visible = laeuft
+	eingabe.visible = not laeuft
+	_eigener_code()
+	_passen()
+
+
+func _freunde_neu(alle: Array = main.einladen.freunde()) -> void:
+	for c in freunde_liste.get_children():
+		freunde_liste.remove_child(c)
+		c.queue_free()
+	for f in alle:
+		var k := PanelContainer.new()
+		k.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card"))
+		freunde_liste.add_child(k)
+		var r := HBoxContainer.new()
+		r.add_theme_constant_override("separation", 10)
+		k.add_child(r)
+		var n := VBoxContainer.new()
+		n.add_theme_constant_override("separation", -2)
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		n.alignment = BoxContainer.ALIGNMENT_CENTER
+		r.add_child(n)
+		var nl: Label = main.guistil._label(n, str(f.name), 22, main.guistil.INK, true)
+		nl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		nl.clip_text = true
+		nl.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		if f.an:
+			main.guistil._label(n, "● spielt gerade (%d Spieler)" % int(f.spieler), 17, main.guistil.GRUEN, true)
+		_knopf(r, "Beitreten", 22, 54, func(): _beitreten(f.code)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var weg := _knopf(r, "x", 18, 54, func(): main.einladen.vergessen(f.code))
+		weg.theme_type_variation = "GhostButton"
+		weg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	freunde_titel.visible = not alle.is_empty()
+	freunde_rolle.visible = not alle.is_empty()
+	freunde_rolle.custom_minimum_size.y = minf(freunde_liste.get_combined_minimum_size().y, 190.0 if main.mobile else 360.0)
+	_eigener_code()
+	_passen()
+
+
+func _eigener_code() -> void:
+	var code: String = main.einladen.mein_code()
+	var platz: bool = not (main.mobile and stand_karte.visible)  # Handy: Meldung und Einladen passen nicht zusammen aufs Bild
+	eigen.visible = platz and code != ""
+	eigen_hilfe.visible = platz
+	eigen_code.text = code
+	eigen_hilfe.text = "Schick ihn deinen Freunden." if code != "" else "Willst du einladen? Starte deine Welt, dein Code steht dann links unten im Spiel."
 
 
 func _tasten(v: VBoxContainer) -> void:
@@ -354,11 +481,21 @@ func posen() -> void:
 		main.shot_posen.append(["handy_menue", func(): zeig("")])
 		for s in seiten:
 			main.shot_posen.append(["handy_menue_" + s, func(): zeig(s)])
+		_freunde_posen("handy_menue_freunde")
 		return
 	main.get_window().size = Vector2i(1920, 1080)
 	main.shot_posen.append(["menue_start", func(): zeig("")])
 	for s in seiten:
 		main.shot_posen.append(["menue_" + s, func(): zeig(s)])
+	_freunde_posen("menue_freunde")
 	main.shot_posen.append(["menue_klein", func():
 		main.get_window().size = Vector2i(1280, 720)
 		zeig("welten")])
+
+
+func _freunde_posen(vorn: String) -> void:
+	main.shot_posen.append([vorn + "_drei", func():
+		zeig("freunde")
+		_freunde_neu([{"code": "KQ3-7XBA", "name": "Lena", "an": true, "spieler": 2, "version": 0}, {"code": "KQ3-7XBB", "name": "Tom", "an": true, "spieler": 1, "version": 0}, {"code": "KQ3-7XBC", "name": "Holzfäller42", "an": false, "spieler": 0, "version": 0}])])
+	main.shot_posen.append([vorn + "_laeuft", func(): _stand("Suche deinen Freund ...", true)])
+	main.shot_posen.append([vorn + "_fehler", func(): _stand("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?", false)])

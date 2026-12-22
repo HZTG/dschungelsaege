@@ -60,7 +60,7 @@ func req_markieren(wild: bool, id: int) -> void:
 		main._tell(wer, "Stell am Lagerfeuer Helfer ein, dann kommen sie zu markierten Bäumen." if main.prog.get("hw", []).is_empty() else "Deine Helfer sind müde oder unterwegs. Versuch es gleich noch mal.")
 		return
 	marken[wer] = m
-	band.rpc(wer, z[0], z[1], true)
+	band.rpc(wer, wild, id, true)
 	main._tell(wer, "1 Helfer kommt und hackt mit!" if frei == 1 else "%d Helfer kommen und hacken mit!" % frei)
 
 
@@ -103,7 +103,10 @@ func _heim(w: Dictionary) -> bool:
 
 
 func _process(delta: float) -> void:
-	if main == null or not main.in_game or marken.is_empty() or not multiplayer.is_server():
+	if main == null or not main.in_game:
+		return
+	_baender_folgen()
+	if marken.is_empty() or not multiplayer.is_server():
 		return
 	for wer in marken.keys():
 		var m: Dictionary = marken[wer]
@@ -126,30 +129,41 @@ func _process(delta: float) -> void:
 
 func _fertig(wer: int) -> void:
 	marken.erase(wer)
-	band.rpc(wer, Vector3.ZERO, 0.0, false)
+	band.rpc(wer, false, -1, false)
 
 
 ## Host: wer später dazukommt, sieht die Bänder an den markierten Bäumen auch
 func an_neuen(id: int) -> void:
 	for wer in marken:
-		var z := _ziel(marken[wer])
-		if not z.is_empty():
-			band.rpc_id(id, wer, z[0], z[1], true)
+		band.rpc_id(id, wer, marken[wer].wild, int(marken[wer].id), true)
+
+
+@rpc("authority", "call_local", "reliable")
+func band(wer: int, wild: bool, id: int, an: bool) -> void:
+	if baender.has(wer) and is_instance_valid(baender[wer].node):
+		baender[wer].node.queue_free()
+	baender.erase(wer)
+	if an:
+		baender[wer] = {"wild": wild, "id": id, "node": null}
+
+
+## Jeder schaut selbst nach seinem Baum: das Band geht mit, wenn der Baum sich bewegt, und ist weg, sobald er weg ist
+func _baender_folgen() -> void:
+	for wer in baender:
+		var b: Dictionary = baender[wer]
+		var z := _ziel(b)
+		if not z.is_empty() and b.node == null:
+			b.node = _band_bauen(float(z[1]))
+		if b.node:
+			b.node.visible = not z.is_empty()
+			if not z.is_empty():
+				b.node.global_position = z[0] + Vector3(0, 1.75, 0)
 
 
 ## Rot-weißes Band um den Stamm mit flatternden Enden
-@rpc("authority", "call_local", "reliable")
-func band(wer: int, ort: Vector3, r: float, an: bool) -> void:
-	if headless:
-		return
-	if baender.has(wer) and is_instance_valid(baender[wer]):
-		baender[wer].queue_free()
-	baender.erase(wer)
-	if not an:
-		return
+func _band_bauen(r: float) -> Node3D:
 	var n := Node3D.new()
 	main.add_child(n)
-	n.global_position = ort + Vector3(0, 1.75, 0)
 	for i in 12:
 		var a := i * TAU / 12.0
 		_stueck(n, Vector3(TAU * (r + 0.1) / 12.0 * 1.06, 0.2, 0.04), Vector3(sin(a), 0, cos(a)) * (r + 0.1), Vector3(0, a, 0), i)
@@ -164,7 +178,7 @@ func band(wer: int, ort: Vector3, r: float, an: bool) -> void:
 		tw.tween_property(ende, "rotation:x", 0.0, 0.5).set_trans(Tween.TRANS_SINE)
 	n.scale = Vector3(1.6, 1.6, 1.6)
 	n.create_tween().tween_property(n, "scale", Vector3.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	baender[wer] = n
+	return n
 
 
 func _stueck(p: Node3D, gr: Vector3, pos: Vector3, rot: Vector3, i: int) -> void:
@@ -206,6 +220,15 @@ func selbsttest() -> Array:
 		tick(0, w, main.prog.hw[0], 0.1)
 		if w.has("trupp"):
 			f.append("trupp: Helfer geht nicht zurück")
+	main.t_state[idx] = 0  # Band am Baum, der ohne Bescheid verschwindet
+	band(99, false, idx, true)
+	_baender_folgen()
+	var da: bool = baender[99].node != null and baender[99].node.visible
+	main.t_state[idx] = 1
+	_baender_folgen()
+	if not da or baender[99].node.visible:
+		f.append("trupp: Band bleibt ohne Baum hängen")
+	band(99, false, -1, false)
 	marken.clear()
 	lp.global_position = war[0]
 	main.prog.hw = war[1]

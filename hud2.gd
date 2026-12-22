@@ -20,6 +20,7 @@ var pill_lbl: Label
 var pill_taste: Control
 var uhr: Control
 var leiste: Control        # unten links: was man mit welcher Taste aufmacht
+var code_lbl: Label
 var acc := 0.0
 var t0 := 0.0
 var last_money := -1.0
@@ -72,6 +73,7 @@ func _process(delta: float) -> void:
 	acc += delta
 	if acc > 0.4:
 		acc = 0.0
+		_code_zeile()
 		_quests()
 	var malen: bool = not main.mobile or Engine.get_process_frames() % 4 == 0  # Handy: nicht jedes Bild neu malen
 	if logs and malen:
@@ -161,6 +163,13 @@ func _bau() -> void:
 	leiste.draw.connect(_leiste_draw)
 	leiste.modulate.a = 0.0 if m.mobile else 1.0  # am Handy gibt es dafür Knöpfe (touch.gd)
 	root.add_child(leiste)
+	code_lbl = m._lbl(root, 18, Color(1, 0.96, 0.85))
+	code_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	code_lbl.add_theme_constant_override("outline_size", 7)
+	code_lbl.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	code_lbl.offset_left = 18
+	code_lbl.offset_top = -34 if m.mobile else -126  # Handy: unter dem Joystick, PC: über der Leiste
+	code_lbl.offset_bottom = code_lbl.offset_top + 26
 	# Update 89 (Adrian: Leiste nicht am Fadenkreuz): Baum-Leiste oben unter dem Kompass
 	ring = Control.new()
 	ring.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -213,6 +222,13 @@ func _bau() -> void:
 	pill_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pill_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pill.visible = false
+
+
+## Der Gastgeber sieht unten links seinen Code zum Einladen, Gäste sehen nichts
+func _code_zeile() -> void:
+	code_lbl.visible = multiplayer.is_server()
+	var code: String = main.einladen.mein_code() if code_lbl.visible else ""
+	code_lbl.text = "Dein Code: %s  ·  [F2] kopiert ihn" % code if code != "" else "Code wird geholt ..."
 
 
 # ---------------------------------------------------------------- Geld pro Minute
@@ -402,12 +418,6 @@ func _quests() -> void:
 	var me: int = m._my_id()
 	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
 	var liste := []  # [icon, titel, unter, wert 0..1 oder -1, ziel, zielname, wichtig]
-	# Update 87 (Testlauf: Tutorial geht unter): Lumis aktueller Schritt steht ganz oben, der Kompass zeigt auf Lumi
-	if m.tutor and not m.tutor.fertig():
-		var ts: int = m.tutor.schritt()
-		var txt: String = tr(m.tutor.bau_satz if m.tutor.bau_k != "" and m.tutor.bau_satz != "" else m.tutor.schritte[ts][1])  # muss das Haus erst gebaut werden, sagt die Karte das auch
-		var lp: Vector3 = m.tut_fee.global_position if m.tut_fee and m.tut_fee.visible else Vector3.INF
-		liste.append(["fee", "Lumi: Schritt %d von %d" % [ts + 1, m.tutor.n()], txt, float(ts) / m.tutor.n(), lp, "Lumi", true])
 	if int(m.carry.get(me, 0)) >= m.bag_cap():
 		var abg := _abgabe(pp)
 		liste.append(["st_muehle", "Rucksack voll!", "Bring das Holz zur Mühle oder zu einem Laster", -1.0, abg, "Abgabe", true])
@@ -443,16 +453,21 @@ func _quests() -> void:
 			if not m.wz2.hat(k) and m.unlocked_zone >= m.wz2.ab_zone(k) and m.money >= m.wz2.preis(k) * 0.6:
 				liste.append(["wz_spitzhacke" if k == "spitz" else "wz_zms", "Neues Werkzeug: %s" % ("Spitzhacke" if k == "spitz" else "Zwei-Mann-Säge"), "An der Werkzeug-Wand bei der Schmiede", clampf(m.money / m.wz2.preis(k), 0.0, 1.0), m.wz2.wand_pos(), "Werkzeug", false])
 				break
-	if m.schmiede2 and m.schmiede2.sperre("tool") == "" and m.money >= m.tool_price():  # Schleifen / Veredeln / neue Axt
-		liste.append([m._shop_icon("tool"), "Axt: %s" % m.tool_kauf_name(), "Genug Geld! Am Amboss in der Schmiede", 1.0, m.station_pos.get("schmiede", Vector3.INF), "Amboss", false])
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig():  # Update 88: Kettensaege selbst bauen
 		var nt: Dictionary = m.sbau.naechstes()
 		var n_ein: int = 4 - m.sbau.TEILE.filter(func(d): return not m.sbau.hat(d.k)).size()
 		liste.append(["st_saegebau", "Kettensäge bauen (%d / 4)" % n_ein, ("Nächstes Teil: %s" % nt.n) if not nt.is_empty() else "Am Seil ziehen und anwerfen!", n_ein / 4.0, m.sbau.POS, "Säge-Werkbank", m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE])
-	liste = liste.slice(0, 2 if m.mobile else 3)
+	liste = liste.slice(0, 1 if m.mobile else 2)
+	var rat: Array = m.raten.karte()  # Update 155: immer dabei, was man verbessern kann oder worauf man spart
+	if not rat.is_empty():
+		liste.insert(liste.size() if not rat[6] else (1 if not liste.is_empty() and liste[0][6] else 0), rat)
 	ziel = Vector3.INF
 	ziel_name = ""
-	for e in liste:
+	if m.tutor and not m.tutor.fertig() and m.tut_fee and m.tut_fee.visible:  # im Tutorial zeigt der Kompass auf Lumi, ihr Satz steht auf ihrer Tafel
+		ziel = m.tut_fee.global_position
+		ziel_name = "Lumi"
+		liste = liste.slice(0, 1)  # am Anfang nur ein Ziel daneben
+	for e in (liste if ziel == Vector3.INF else []):
 		if e[4] != Vector3.INF:
 			ziel = e[4]
 			ziel_name = e[5]
@@ -600,6 +615,13 @@ func _ring_draw() -> void:
 		ring.draw_rect(Rect2(bar.position - Vector2(2, 2), bar.size + Vector2(4, 4)), Color(1, 1, 1, 0.25 + 0.2 * sin(t0 * 6.0)), false, 2.0)
 
 
+## Mitte der Pille, notfalls unter Lumis Tafel geschoben
+static func _neben_tafel(ort: Vector2, gr: Vector2, tafel: Rect2) -> Vector2:
+	if tafel.has_area() and tafel.grow(6.0).intersects(Rect2(ort - gr * 0.5, gr)):
+		return Vector2(ort.x, tafel.end.y + gr.y * 0.5 + 8.0)
+	return ort
+
+
 ## Der Hinweis hängt als Taste mit Text über dem Ding in der Welt (interact.gd). Grau ohne Taste = geht gerade nicht, mit Grund.
 func _pill_tick() -> void:
 	var m = main
@@ -627,14 +649,14 @@ func _pill_tick() -> void:
 		ort = cam.unproject_position(wo) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) - Vector2(0, pill.size.y * 0.5 + 6.0)
 		if absf(ort.x - mitte.x) < pill.size.x * 0.5 + 16.0 and absf(ort.y - mitte.y) < pill.size.y * 0.5 + 22.0:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
-	if str(it.ziel[0]) == "lumi" and m.tutor and m.tutor.blase and m.tutor.blase.visible and cam:  # unter Lumi, ihre Sprechblase bleibt frei
-		ort = cam.unproject_position(m.tut_fee.global_position - Vector3(0, 0.55, 0)) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) + Vector2(0, pill.size.y * 0.5 + 8.0)
 	if it.ziel.size() > 1 and str(it.ziel[1]) == "ritzen":
 		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
 	var karte: Control = m.stationen.karte if m.stationen else null
 	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size * karte.scale)):
 		ort.y = karte.position.y - pill.size.y * 0.5 - 10.0  # nicht hinter die Info-Karte
 	var rand := pill.size * 0.5 + Vector2(16, 16)
+	if m.tutor and m.tutor.tafel and m.tutor.tafel.visible:
+		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(m.tutor.tafel.global_position - root.global_position, m.tutor.tafel.size))
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
 
 
@@ -661,6 +683,12 @@ func _leiste_draw() -> void:
 		var unten := Vector2(x - 4, 78)
 		leiste.draw_string_outline(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, 6, Color(0, 0, 0, 0.9))
 		leiste.draw_string(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, GOLD if neu else Color(1, 0.96, 0.85))
+		var geht: int = main.raten.moeglich() if i == 0 else 0
+		if geht > 0:  # so viele Verbesserungen kann man gerade bezahlen
+			var mitte := feld.position + Vector2(feld.size.x - 9, feld.size.y - 10)
+			leiste.draw_circle(mitte, 13.0, Color(0.13, 0.07, 0.03))
+			leiste.draw_circle(mitte, 11.0, Color(0.24, 0.6, 0.2))
+			leiste.draw_string(f, mitte + Vector2(-13, 5), str(mini(geht, 99)), HORIZONTAL_ALIGNMENT_CENTER, 26, 14, Color.WHITE)
 
 
 # ---------------------------------------------------------------- Uhr
