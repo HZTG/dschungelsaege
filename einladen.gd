@@ -151,6 +151,9 @@ func _netz_beitreten(c: String) -> void:
 	if ich != suche:
 		return
 	if not online.has(c):
+		if netz.log_an and Time.get_ticks_msec() < 300000:   # Koop-Prüfung: der andere Rechner startet vielleicht später
+			_netz_beitreten(c)
+			return
 		stand.emit("Dein Freund spielt gerade nicht, oder der Code stimmt nicht.", false)
 		return
 	var d: Dictionary = online[c]
