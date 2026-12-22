@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://bpaqej5vnsybc"
-path="res://.godot/imported/schreinerei.glb-235871ff6bcf0862745f9bedf8082538.scn"
+uid="uid://dqv3qdi4f4uto"
+path="res://.godot/imported/helferhof.glb-d042282ae00a7a7f66b196ed6cf6ba01.scn"
 
 [deps]
 
-source_file="res://models/schreinerei.glb"
-dest_files=["res://.godot/imported/schreinerei.glb-235871ff6bcf0862745f9bedf8082538.scn"]
+source_file="res://models/helferhof.glb"
+dest_files=["res://.godot/imported/helferhof.glb-d042282ae00a7a7f66b196ed6cf6ba01.scn"]
 
 [params]
 

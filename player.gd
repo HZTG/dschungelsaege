@@ -74,6 +74,7 @@ var emote_t := 0.0      # v27: Emote-Animation laeuft noch
 var emote_kind := ""
 var skin := -1
 var first_person := false
+var vorne := false  # dritte Ansicht: die Kamera schaut die Figur von vorne an
 var lamp: OmniLight3D
 var crown: Node3D
 var shirt_mat: StandardMaterial3D
@@ -418,9 +419,33 @@ func _apply_skin(i: int) -> void:
 	beard2_mat.albedo_color = bc.lightened(0.18)
 
 
+## Taste [V]: Ich-Sicht, von hinten, von vorne
+func ansicht_weiter() -> void:
+	if mob:
+		return
+	if first_person or vorne or multiplayer.get_unique_id() in [main.laster.fahrer, main.laster.beifahrer]:  # im Laster gibt es nur die weite Kamera
+		toggle_view()
+		return
+	vorne = true
+	spring.rotation.y = PI
+	spring.position.x = 0.0
+
+
+## Auge und Blick der Figur. Von vorne gesehen zählt nicht die Kamera, sondern wohin die Figur schaut.
+func blick() -> Transform3D:
+	return pivot.global_transform if vorne else cam.global_transform
+
+
+func arm() -> float:
+	return 0.0 if vorne else spring.spring_length
+
+
 func toggle_view() -> void:
 	if mob:
 		return
+	if vorne:  # von vorne geht es in die Ich-Sicht
+		vorne = false
+		spring.rotation.y = 0.0
 	first_person = not first_person
 	spring.spring_length = 0.0 if first_person else 5.0
 	spring.position.x = 0.0 if first_person else 0.9
@@ -433,7 +458,8 @@ func toggle_view() -> void:
 ## (sonst liegt sie im Boden oder mitten im Gras und zeigt abgeschnittene Dinge)
 const KAM_BODEN := 0.55
 func arm_max() -> float:
-	return (pivot.position.y - KAM_BODEN) / sin(pitch) if pitch > 0.05 else 99.0
+	var hoch := -pitch if vorne else pitch
+	return (pivot.position.y - KAM_BODEN) / sin(hoch) if hoch > 0.05 else 99.0
 
 
 func squash() -> void:
@@ -526,8 +552,8 @@ var hackte := false
 
 ## Mausrad-Klick: markiert, wo man hinzielt, fuer alle
 func _ping() -> void:
-	var from := cam.global_position
-	var q := PhysicsRayQueryParameters3D.create(from, from - cam.global_basis.z * 400.0)
+	var from := blick().origin
+	var q := PhysicsRayQueryParameters3D.create(from, from - blick().basis.z * 400.0)
 	q.exclude = [get_rid()]
 	q.collision_mask = 1 | 2
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
@@ -543,6 +569,10 @@ func _ping() -> void:
 		elif c.has_meta("monkey_index"):
 			text = "Affe!"
 	main.req_ping.rpc(hit.position, text)
+	if is_instance_valid(c) and c.has_meta("special_id"):
+		main.trupp.req_markieren.rpc_id(1, true, int(c.get_meta("special_id")))
+	elif is_instance_valid(c) and c.has_meta("tree_index"):
+		main.trupp.req_markieren.rpc_id(1, false, int(c.get_meta("tree_index")))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -561,7 +591,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed("view"):
-		toggle_view()
+		ansicht_weiter()
 	elif event.is_action_pressed("mount"):
 		toggle_ride()
 	elif event.is_action_pressed("haken") and _playing():
@@ -994,12 +1024,14 @@ func _playing() -> bool:
 		return false  # Update 106: steht am Amboss
 	if main.funktionen and main.funktionen.fotos.frei():
 		return false  # Update 132: freie Foto-Kamera
+	if main.film and main.film.an:
+		return false  # Update 149: Filmszene
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or has_meta("reel") or (mob and main.overlay_kind == "" and not main.build_mode)
 
 
 func _aim(length: float) -> Dictionary:
-	var from := cam.global_position
-	var to := from - cam.global_basis.z * (spring.spring_length + length)
+	var from := blick().origin
+	var to := from - blick().basis.z * (arm() + length)
 	if mob:  # Handy: Strahl aus der Brust nach vorne statt aus der Kamera
 		from = global_position + Vector3(0, 1.0, 0)
 		to = from + Basis(Vector3.UP, yaw) * Vector3(0, 0, -minf(length, MOB_REACH))
@@ -1175,7 +1207,7 @@ func _weak_rand(info: Dictionary) -> float:
 
 ## Abstand zum Kombo-Punkt: vom Treffer oder vom Blickstrahl (der Stamm ist oben dünner und hat Wurzeln, der Körper nicht)
 func _weak_ab(treffer: Vector3) -> float:
-	var von := cam.global_position
+	var von := blick().origin
 	return minf(treffer.distance_to(weak_pos), Geometry3D.get_closest_point_to_segment(weak_pos, von, von + (treffer - von) * 1.5).distance_to(weak_pos)) if not mob else treffer.distance_to(weak_pos)
 
 
@@ -1272,7 +1304,7 @@ func _local_shoot(delta: float) -> void:
 	var rng: float = main.WEAPONS[w].range
 	var hit := _aim(rng)
 	var from := global_position + Vector3(0, 1.3, 0)
-	var to := cam.global_position - cam.global_basis.z * (spring.spring_length + rng)
+	var to := blick().origin - blick().basis.z * (arm() + rng)
 	if not hit.is_empty():
 		to = hit.position
 		if is_instance_valid(hit.collider) and hit.collider.has_meta("monkey_index"):

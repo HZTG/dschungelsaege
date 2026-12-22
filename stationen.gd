@@ -116,6 +116,7 @@ const ARBEIT := [AABB(Vector3(2.2, 0.1, -1.0), Vector3(2.2, 2.5, 1.4)), AABB(Vec
 const DEKO_PLATZ := AABB(Vector3(-3.4, 0.1, -1.2), Vector3(5.6, 3.7, 2.4))  # Ausbau-Wand und die Teile der Stufen 2-5 neben der Station
 const HUT_PLATZ := AABB(Vector3(-3.9, 0.1, -3.7), Vector3(7.8, 4.6, 7.0))
 const BM_GLB := "res://models/baumeister.glb"
+const HAUS_GLB := "res://models/werkviertel.glb"  # Update 149: art/werkviertel.py
 ## Tisch-Plätze in der Hütte (Eingang bei -Z): hinten drei, links und rechts je zwei, alle schauen zur Mitte
 const TISCH_PLATZ := [[Vector3(-2.2, 0, 2.2), 0.0], [Vector3(0, 0, 2.2), 0.0], [Vector3(2.2, 0, 2.2), 0.0],
 	[Vector3(-2.85, 0, 0.5), -PI / 2], [Vector3(-2.85, 0, -1.3), -PI / 2], [Vector3(2.85, 0, 0.5), PI / 2], [Vector3(2.85, 0, -1.3), PI / 2]]
@@ -208,8 +209,13 @@ func _huette_bauen() -> void:
 		alt.visible = false
 	hut.visible = true
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh(BM_GLB, "BaumHuette")
+	mi.mesh = main.glb_mesh(HAUS_GLB, "BaumHuette")
 	hut.add_child(mi)
+	var last := MeshInstance3D.new()  # Bretter am Kran, pendeln (main._camp2_tick)
+	last.mesh = main.glb_mesh(HAUS_GLB, "KranLast")
+	last.position = Vector3(-2.75, 7.1, -3.3)
+	last.add_to_group("camp_sway")
+	hut.add_child(last)
 	var body := StaticBody3D.new()
 	for w in [[Vector3(7.4, 2.9, 0.3), Vector3(0, 1.45, 3.0)], [Vector3(0.3, 2.9, 5.6), Vector3(-3.6, 1.45, 0.3)],
 			[Vector3(0.3, 2.9, 5.6), Vector3(3.6, 1.45, 0.3)], [Vector3(0.3, 2.9, 0.3), Vector3(-1.2, 1.45, -3.0)],
@@ -734,8 +740,14 @@ func req_ausbau(st: String) -> void:
 	if main.money < p:
 		main._tell(s, "Zu wenig Geld: %s gebraucht." % main.fmt(p))
 		return
+	if main.baustellen.offen().has("st:" + st):
+		main._tell(s, "Daran baut der Baumeister gerade.")
+		return
 	main.wood_store -= h
 	main.money -= p
+	if not main.baustellen.alle:  # Update 149: der Baumeister baut es mit Gerüst, fertig wird es in baustellen._fertigstellen
+		main.baustellen.beginnen("st:" + st, main.baustellen.dauer_ausbau(n), main._pname(s))
+		return
 	migrieren()
 	main.prog.st_lvl[st] = n
 	main._fill_racks()

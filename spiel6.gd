@@ -75,6 +75,8 @@ func bauen() -> void:
 	main.add_child(windrad)
 	w.modell("Windrad", windrad, Vector3.ZERO, AABB(Vector3(-0.7, 0, -0.7), Vector3(1.4, 6.6, 1.4)))
 	rotor = w.modell("WindradRotor", windrad, Vector3(0, 6.7, -0.75))
+	windrad.get_child(0).mesh = main.glb_mesh("res://models/werkviertel.glb", "Windrad")  # Update 149: art/werkviertel.py
+	rotor.mesh = main.glb_mesh("res://models/werkviertel.glb", "WindradRotor")
 	bach = Node3D.new()
 	bach.name = "Waschbach"
 	main.add_child(bach)

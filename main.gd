@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 147  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 148  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -444,6 +444,9 @@ var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
 var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
+var film: Node            # film.gd
+var trupp: Node           # trupp.gd
+var baustellen: Node      # baustellen.gd
 var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var guete: Node  # Update 121: guete.gd (Holz-Qualität rissig/normal/schön/prächtig)
@@ -733,7 +736,8 @@ func _setup_input() -> void:
 	_add_keys("inventory", [KEY_TAB, KEY_I])
 	_add_keys("build", [KEY_B])
 	_add_keys("photo", [KEY_P])
-	_add_keys("tut_skip", [KEY_F1])
+	_add_keys("tut_skip", [KEY_F4])
+	_add_keys("hud_weg", [KEY_F1])  # wie in Minecraft: alle Anzeigen aus und an (komfort.gd)
 	_add_keys("mount", [KEY_H])
 	_add_keys("haken", [KEY_G])
 	_add_keys("stamm", [KEY_Q])  # Stamm werfen (wurf.gd)
@@ -1387,6 +1391,10 @@ func _build_world() -> void:
 	kreativ.name = "Kreativ"
 	kreativ.main = self
 	add_child(kreativ)
+	trupp = preload("res://trupp.gd").new()  # Update 149: Helfer kommen zu markierten Bäumen
+	trupp.name = "Trupp"
+	trupp.main = self
+	add_child(trupp)
 	holztafel = preload("res://holztafel.gd").new()
 	holztafel.name = "Holztafel"
 	holztafel.main = self
@@ -1521,6 +1529,14 @@ func _build_world() -> void:
 	campschmuck.name = "Campschmuck"
 	campschmuck.main = self
 	add_child(campschmuck)
+	film = preload("res://film.gd").new()  # Update 149: kurze Szene, wenn etwas fertig gebaut ist
+	film.name = "Film"
+	film.main = self
+	add_child(film)
+	baustellen = preload("res://baustellen.gd").new()  # Update 149: das Camp wächst
+	baustellen.name = "Baustellen"
+	baustellen.main = self
+	add_child(baustellen)
 	umzug = preload("res://umzug.gd").new()
 	umzug.name = "Umzug"
 	umzug.main = self
@@ -2959,6 +2975,17 @@ func req_chop_special(id: int, crit: bool) -> void:
 	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * waechter.lauf_mult(sender, crit) * waechter.schild_mult(s.type)
 	if handwerk:
 		dmg *= handwerk.riese_mult(id, str(s.type), sender, now)  # Update 113: Riesenbäume allein langsam, zu zweit 3x
+	_damage_special(sender, id, dmg)
+
+
+## Host: Schaden an Wächter, Boss, Goldbaum ... (Axt, Fähigkeiten, Helfer aus trupp.gd). Fällt er, gibt es hier die Belohnung.
+func _damage_special(sender: int, id: int, dmg: float) -> void:
+	var p := _player(sender)
+	if p == null or not specials.has(id) or specials[id].hp <= 0.0:
+		return
+	var s: Dictionary = specials[id]
+	var now := Time.get_ticks_msec()
+	s.last = now
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "mega":
 		finale.on_mega_hit(sender)  # Update 61
@@ -3589,7 +3616,7 @@ func _build_camp() -> void:
 	_box(Vector3(5, 3, 0.1), o + Vector3(0, 1.5, -1.02), Color(0.3, 0.35, 0.45), st, false)
 	var mag := _mesh(_cyl(0.45, 0.45, 0.4, 14), o + Vector3(0, 5.6, -0.6), Color(0.9, 0.2, 0.2), st)  # haengt am Kran
 	mag.rotation.x = PI / 2
-	_dress(st, "Werkstatt", [mag], "res://models/stationen2.glb")  # Update 90: Halle mit Rolltor
+	_dress(st, "Garage", [mag], "res://models/werkviertel.glb")  # Update 149: Tonnendach (art/werkviertel.py)
 	_label("GARAGE\n[E] Holz-Magnet", o + Vector3(0, 7, 3), st, 80)
 	# Auktion
 	st = _station("auktion", camp)
@@ -3615,8 +3642,7 @@ func _build_camp() -> void:
 	# Helfer-Markt (frueher Helfer-Huette)
 	st = _station("huette", camp)  # Update 77: die Huette ist jetzt der Helfer-Markt (Stand + Bewerber, hmarkt)
 	_box(Vector3(1.8, 1.0, 1.0), o + Vector3(0, 0.5, 0), Color(0.5, 0.33, 0.18), st)
-	_dress(st, "Marktstand", [], "res://models/dorf.glb")
-	st.get_child(st.get_child_count() - 1).scale = Vector3(1.8, 1.8, 1.8)  # Update 84: groesser, man soll ihn finden
+	_dress(st, "HelferMarkt", [], "res://models/helferhof.glb")  # Update 149: Stand unter der Riesen-Mütze (art/helferhof.py)
 	_label("HELFER-MARKT", o + Vector3(0, 4.6, 0), st, 60)
 	helper_root = Node3D.new()
 	st.add_child(helper_root)
@@ -5514,7 +5540,7 @@ func _update_goal() -> void:
 			"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld.",
 			"Tipp: Im Pausenmenü (Esc) unter \"Mein Look\" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.",
 			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
-			"Tipp: F1 zeigt alle Tasten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
+			"Tipp: F3 zeigt alle Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht: Ich, von hinten, von vorne. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
 			"Tipp: Ab Zone 3 bewacht ein WÄCHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
 			"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten.",
 			"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
@@ -5798,6 +5824,8 @@ func _interact_prompt() -> String:
 			return draussen.prompt(t)
 		"bw":
 			return bauwerk.prompt(t)
+		"bst":
+			return baustellen.prompt(t)
 		"meinbaum":
 			return meinbaum.prompt(t)
 		"hwt":
@@ -5953,6 +5981,8 @@ func _interact() -> void:
 			draussen.use(t)
 		"bw":
 			bauwerk.use(t)
+		"bst":
+			baustellen.use(t)
 		"meinbaum":
 			meinbaum.use(t)
 		"hwt":
@@ -8396,8 +8426,8 @@ func _build_tick() -> void:
 	if cam == null:
 		return
 	var c := get_viewport().get_visible_rect().size / 2.0
-	var o := cam.project_ray_origin(c)
-	var d := cam.project_ray_normal(c)
+	var o: Vector3 = local_player.blick().origin if local_player.vorne else cam.project_ray_origin(c)
+	var d: Vector3 = -local_player.blick().basis.z if local_player.vorne else cam.project_ray_normal(c)
 	var pp := _flat(local_player.global_position)
 	var p := pp + _flat(d).normalized() * 8.0
 	if d.y < -0.05:
@@ -9591,7 +9621,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": []}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": []}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -9854,7 +9884,7 @@ func _invite_row(parent: Node) -> void:
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
-	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
+	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["juwelen", "Juwelen umstecken"], ["holztafel", "Holztafel"]]
 var rebinding := ""
 var einst_tab := 0        # offener Reiter in den Einstellungen
@@ -9969,6 +9999,7 @@ func _fill_settings() -> void:
 		2:
 			_settings_slider(g, "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
 			_settings_check(g, "Kamera wackelt beim Hacken", "shake")
+			_settings_check(g, "Kurze Filme beim Bauen", "filme")
 			if komfort:
 				_settings_slider(g, "Kamera-Abstand (Mausrad)", "zoom", komfort.ZOOM_MIN, komfort.ZOOM_MAX, 0.5, " m")
 		3:
@@ -10487,6 +10518,9 @@ func _selftest() -> void:
 			fails.append("lagerplan " + str(f132))
 		fails.append_array(hallen.selbsttest())
 		fails.append_array(kreise.selbsttest())
+		fails.append_array(baustellen.selbsttest())
+		fails.append_array(komfort.selbsttest())
+		fails.append_array(trupp.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			fails.append_array(upgf.selbsttest())
 			for ort in upgf.ORTE:
@@ -12167,6 +12201,8 @@ func _shot() -> void:
 	for ar in args:  # Überarbeitung Camp: Kontrollbilder je Viertel (campschau.gd)
 		if ar.begins_with("--campschau=") and local_player:
 			preload("res://campschau.gd").posen(self, ar.get_slice("=", 1))
+		elif ar == "--camp0":
+			baustellen.posen(shot_posen)
 	if "--tafelbild" in args and local_player:
 		holztafel.posen()
 	if "--campzahl" in args:
@@ -15437,6 +15473,7 @@ func _build_price_board(st: Node3D) -> void:
 	_box(Vector3(7.5, 0.3, 0.3), Vector3(0, 5.5, 0), wood, bd, false)
 	_box(Vector3(7.5, 0.3, 0.3), Vector3(0, 1.05, 0), wood, bd, false)
 	_box(Vector3(7.5, 0.12, 0.45), Vector3(0, 5.72, 0), Color(0.85, 0.25, 0.2), bd, false)  # Daechlein
+	_dress(bd, "PreisTafel", [], "res://models/saegewerk.glb")  # Update 149: Rundholz-Rahmen statt Klötze
 	price_title = Label3D.new()
 	price_title.font = font_bold
 	price_title.font_size = 64
@@ -15692,6 +15729,8 @@ func _workers_tick(delta: float) -> void:
 		var w: Dictionary = workers[k]
 		var hw: Dictionary = prog.hw[k]
 		w.kind = kinds[k]
+		if trupp.tick(k, w, hw, delta):  # Update 149: hackt an einem markierten Baum mit
+			continue
 		if holztafel.helfer_tick(k, w, hw, delta):  # von der Holztafel gerufen
 			continue
 		if int(w.state) == 8:  # wird getragen
@@ -16432,7 +16471,7 @@ var schrein_tab := 0
 
 func _build_schreinerei(camp: Node3D) -> void:
 	var st := _station("schreinerei", camp)
-	_dress(st, "Schreinerei", [], "res://models/schreinerei.glb")  # art/schreinerei.py
+	_dress(st, "Schreinerei", [], "res://models/werkviertel.glb")  # art/werkviertel.py
 	var col := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
@@ -22021,7 +22060,7 @@ func _make_bat(c: Vector3, a: float, r: float, sp: float) -> Dictionary:
 func _bat_swarm() -> void:
 	if local_player == null:
 		return
-	var fwd: Vector3 = -local_player.cam.global_basis.z if local_player.cam else Vector3.FORWARD
+	var fwd: Vector3 = -local_player.blick().basis.z if local_player.cam else Vector3.FORWARD
 	fwd = Vector3(fwd.x, 0, fwd.z).normalized()
 	var start: Vector3 = local_player.global_position + fwd * 14.0 + Vector3(0, 3.0, 0)
 	var end: Vector3 = local_player.global_position - fwd * 10.0 + Vector3(0, 2.2, 0)

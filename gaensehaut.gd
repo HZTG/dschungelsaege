@@ -279,7 +279,7 @@ func fill() -> void:
 		g.leiste(body, "Glückwunsch! Das lag auf dem Tisch")
 	else:
 		var n: int = int(main.my_inv.get("glueck", 0))
-		g.leiste(body, "Zieh eine Karte. Schließen: sie wartet im Rucksack%s" % (" (%d Stück)" % n if n > 1 else ""))
+		g.leiste(body, "Keine Zeit? Schließen, die Karte wartet im Rucksack%s" % (" (%d Stück)" % n if n > 1 else ""))
 	var r := HBoxContainer.new()
 	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	r.add_theme_constant_override("separation", 24)

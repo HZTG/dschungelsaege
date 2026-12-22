@@ -661,7 +661,7 @@ func posen() -> void:
 		await get_tree().create_timer(0.6).timeout])
 	ma.shot_posen.append(["stamm_guete", func():
 		var lp = ma.local_player
-		var fw: Vector3 = ma._flat(-lp.cam.global_basis.z).normalized()
+		var fw: Vector3 = ma._flat(-lp.blick().basis.z).normalized()
 		for q in 4:
 			var mi := MeshInstance3D.new()
 			mi.mesh = ma.log_mesh

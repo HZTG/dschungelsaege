@@ -971,8 +971,8 @@ func _blick_musiker() -> String:
 	var lp = main.local_player
 	if lp == null or lp.cam == null or main.overlay_kind != "" or main.band_pause():
 		return ""
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
+	var co: Vector3 = lp.blick().origin
+	var fw: Vector3 = -lp.blick().basis.z
 	var best := ""
 	var best_d := 0.93  # etwa 21 Grad um die Blickrichtung
 	for k in b_y:
