@@ -1,1 +1,1 @@
-[{"name":"de","bild":true,"minuten":9,"args":"--host --shot --lowq --fensterbild=buch_tipps,buch_blaetter,buch_fotos,aexte0 --wait=8 --port=7001"},{"name":"self","bild":false,"minuten":9,"args":"--host --port=7003 --selftest"}]
+[{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"},{"name":"menue","bild":true,"minuten":25,"args":"--shot --menuebild --wait=6"},{"name":"fenster","bild":true,"minuten":60,"args":"--host --port=7000 --shot --lowq --fensterbild --wait=17"}]

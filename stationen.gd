@@ -613,6 +613,10 @@ func _karte_zeigen() -> void:
 	var t: Array = ziel if main.overlay_kind == "" else []
 	if t.is_empty() and fremd.is_empty() and not hut_fremd.is_empty() and main.overlay_kind == "":
 		fremd = hut_fremd
+	if t.is_empty() and not fremd.is_empty() and main.interact and not main.interact.ziel.is_empty():
+		var o: Vector3 = main.interact.oben()
+		if o != Vector3.INF and main._flat(o).distance_to(main._flat(fremd[0])) > 2.6:
+			fremd = []  # die Karte gehört zum Nachbarn, [E] meint etwas anderes
 	if cam == null or (t.is_empty() and fremd.is_empty()) or main.local_player == null:
 		karte.visible = false
 		return
