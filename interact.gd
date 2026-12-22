@@ -396,6 +396,8 @@ func _zustand(pos: Vector3) -> Array:
 		for r in main.holz2.riesen.values():
 			if r.tr.has(me):
 				return main.holz2.target(pos)
+	if main.schleichen.haelt(me):
+		return ["affe_e", "halten"]
 	if main.feste.wurf_aktiv:
 		return ["fest", "wurf"]
 	if main.funktionen and main.funktionen.duell and main.funktionen.duell.phase == "lauf" and main.funktionen.duell.meine_seite() >= 0:
