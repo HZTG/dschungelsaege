@@ -140,40 +140,88 @@ parts.append(join([box((0.34, 0.6, 0.34), (0, 0, 0.5), LAM, 0.05), box((0.16, 0.
 def far(n, c): return mat(n + "%02x%02x%02x" % tuple(int(v * 255) for v in c), c)
 HAUT = [(0.95, 0.78, 0.62), (0.86, 0.64, 0.46), (0.66, 0.46, 0.32), (0.45, 0.3, 0.2)]
 W = (0.92, 0.9, 0.84)
+from figur_kit import *
+from figur_kit import _schaedel
+from mathutils import Vector
+FRAUEN = {3, 5, 7, 8, 11, 13, 14, 19, 21, 24}
+MIENEN = [("freundlich", "laecheln"), ("stolz", "stolz"), ("schlau", "schief"), ("freundlich", "grinsen")]
+
+
+def zone_hut(hut, C, nr):
+    """Kopfbedeckungen als Lofts und Hüllen (Oberkopf bei H + 0.24)."""
+    if hut == "stroh":
+        return hut_(0.36, 0.2, 0.18, C, oben=0.85)
+    if hut == "kappe":
+        return [loft_z([(H + 0.14, 0.25, 0.25, 0.25, -0.01), (H + 0.24, 0.24, 0.23, 0.24, -0.02), (H + 0.29, 0.14, 0.13, 0.14, -0.02)], C, 10),
+                huelle([Vector((a * w, y, z)) for a in (-1, 1) for (w, y) in ((0.17, 0.18), (0.14, 0.36)) for z in (H + 0.14, H + 0.165)], C)]
+    if hut == "muetze":
+        return muetze(C, C, far("Stoff", W))
+    if hut == "tuch":
+        return [loft_z([(H + 0.12, 0.242, 0.232, 0.245, 0.0), (H + 0.2, 0.228, 0.218, 0.238, -0.01), (H + 0.265, 0.13, 0.12, 0.14, -0.02)], C, 12),
+                kugel((0, -0.24, H + 0.1), 0.06, C, 1.2, 0.8, 0.9)]
+    if hut == "zylinder":
+        return hut_(0.3, 0.17, 0.34, C, band=far("Stoff", (0.8, 0.2, 0.2)), oben=1.08)
+    if hut == "spitz":
+        return [loft_z([(H + 0.17, 0.33, 0.33, 0.33, 0.0), (H + 0.2, 0.32, 0.32, 0.32, 0.0)], C, 10),
+                loft_z([(H + 0.18, 0.21, 0.21, 0.21, 0.0), (H + 0.45, 0.11, 0.11, 0.11, -0.04), (H + 0.68, 0.015, 0.015, 0.015, -0.1)], C, 8)]
+    if hut == "helm":
+        return [loft_z([(H + 0.15, 0.27, 0.27, 0.27, 0.0), (H + 0.28, 0.26, 0.25, 0.26, -0.01), (H + 0.38, 0.17, 0.16, 0.17, -0.01)], C, 10),
+                loft_z([(H + 0.14, 0.3, 0.3, 0.3, 0.0), (H + 0.17, 0.3, 0.3, 0.3, 0.0)], C, 10),
+                cyl(0.06, 0.06, (0, 0.28, H + 0.25), mat("Lampenglas", (1.0, 0.85, 0.45)), 8, rot=(math.pi / 2, 0, 0))]
+    if hut == "kapuze":  # Kapuze: Hülle um Hinterkopf und Seiten, Gesicht frei, Zipfel hinten
+        pts = [p for p in (Vector((v.x * 1.18, v.y * 1.15 - 0.02, v.z + 0.02)) for v in _schaedel(1.0, H - 0.25, 1.0)) if p.y < 0.12]
+        return [huelle(pts + [Vector((0, -0.2, H + 0.34)), Vector((0, -0.28, H - 0.3))], C)]
+    if hut == "blume":
+        return [kugel((0.12 + 0.05 * math.cos(w), 0.08, H + 0.22 + 0.05 * math.sin(w)), 0.035, C, 1, 0.5, 1) for w in (0, 1.26, 2.51, 3.77, 5.03)] + [
+            kugel((0.12, 0.1, H + 0.22), 0.025, far("Stoff", (1.0, 0.85, 0.3)))]
+    if hut == "krone":
+        o = [loft_z([(H + 0.17, 0.2, 0.2, 0.2, 0.0), (H + 0.26, 0.2, 0.2, 0.2, 0.0)], C, 10)]
+        for w in (0.4, 1.65, 2.9, 4.15, 5.4):
+            c = Vector((0.18 * math.cos(w), 0.18 * math.sin(w), H + 0.26))
+            o.append(huelle([c + Vector((0.04 * math.sin(w), -0.04 * math.cos(w), 0)), c - Vector((0.04 * math.sin(w), -0.04 * math.cos(w), 0)), c + Vector((0, 0, 0.1))], C))
+        return o
+    return []
+
+
+hut_ = hut
+
+
 def zone_figur(nr, haut, hemd, hose, hut, hutc, haar=None, extra=(), g=1.0, breit=1.0):
-    H = far("Haut", HAUT[haut]); S = far("Stoff", hemd); J = far("Hose", hose); C = far("Hut", hutc); r = []
-    B = lambda s, l, m, **k: box((s[0] * (breit if abs(l[0]) < 0.2 else 1), s[1], s[2] * g), (l[0] * breit, l[1], l[2] * g), m, **k)
-    rock = "rock" in extra
-    for s in (-1, 1):
-        r += [B((0.17, 0.2, 0.5), (0.11 * s, 0, 0.3), J), box((0.2, 0.28, 0.12), (0.11 * s * breit, 0.04, 0.06), BOOT)]
-    if rock: r.append(cyl(0.38 * breit, 0.45 * g, (0, 0, 0.4 * g), S, 8, r2=0.22 * breit))
-    r += [B((0.46, 0.3, 0.5), (0, 0, 0.78), S, bevel=0.04), B((0.48, 0.32, 0.08), (0, 0, 0.56), J), box((0.13, 0.15, 0.42 * g), (-0.3 * breit, 0, 0.8 * g), S, rot=(0, 0.12, 0)), box((0.12, 0.12, 0.12), (-0.32 * breit, 0, 0.55 * g), H)]
-    z = 1.24 * g
-    r += [box((0.36, 0.32, 0.34), (0, 0, z), H, 0.05), box((0.08, 0.06, 0.08), (0, 0.18, z - 0.04), H)] + [box((0.05, 0.02, 0.06), (0.08 * s, 0.165, z + 0.03), BLK) for s in (-1, 1)]
+    """Zonen-Person auf dem Figuren-Baukasten; g = Größe, breit = Statur. Arm (rechts) eigenes Teil mit Ursprung Schulter."""
+    Hm = far("Haut", HAUT[haut]); S = far("Stoff", hemd); J = far("Hose", hose); C = far("Hut", hutc)
     HA = far("Haar", haar) if haar else None
-    if HA: r += [box((0.39, 0.12, 0.3), (0, -0.13, z + 0.04), HA, 0.02), box((0.39, 0.35, 0.08), (0, 0, z + 0.17), HA, 0.02)]
-    t = z + 0.2
-    if hut == "stroh": r += [cyl(0.36, 0.04, (0, 0, t - 0.02), C, 10), cyl(0.2, 0.18, (0, 0, t + 0.08), C, 8, r2=0.16)]
-    elif hut == "kappe": r += [box((0.38, 0.36, 0.13), (0, 0, t), C, 0.04), box((0.3, 0.2, 0.03), (0, 0.24, t - 0.05), C)]
-    elif hut == "muetze": r += [box((0.4, 0.38, 0.12), (0, 0, t - 0.02), C, 0.03), cyl(0.19, 0.18, (0, 0, t + 0.12), C, 8, r2=0.05), ico(0.07, (0, 0, t + 0.24), far("Stoff", W))]
-    elif hut == "tuch": r += [box((0.4, 0.37, 0.13), (0, 0, t - 0.03), C, 0.03), box((0.12, 0.1, 0.14), (0, -0.21, t - 0.12), C)]
-    elif hut == "zylinder": r += [cyl(0.3, 0.03, (0, 0, t - 0.02), C, 10), cyl(0.17, 0.34, (0, 0, t + 0.16), C, 8, r2=0.19), cyl(0.185, 0.06, (0, 0, t + 0.04), far("Stoff", (0.8, 0.2, 0.2)), 8)]
-    elif hut == "spitz": r += [cyl(0.32, 0.04, (0, 0, t - 0.02), C, 9), cyl(0.2, 0.5, (0, -0.03, t + 0.22), C, 7, r2=0.02, rot=(0.12, 0, 0))]
-    elif hut == "helm": r += [ico(0.23, (0, 0, t - 0.04), C, 2, (1, 1, 0.75)), box((0.1, 0.06, 0.1), (0, 0.22, t + 0.03), mat("Lampenglas", (1.0, 0.85, 0.45)))]
-    elif hut == "kapuze": r += [box((0.44, 0.34, 0.42), (0, -0.06, z + 0.04), C, 0.05), box((0.3, 0.1, 0.14), (0, -0.18, z + 0.22), C)]
-    elif hut == "blume": r += [ico(0.07, (0.05 + 0.13 * math.cos(a), 0.05 + 0.13 * math.sin(a), t + 0.02), C) for a in (0, 1.57, 3.14, 4.71)]
-    elif hut == "krone": r += [cyl(0.2, 0.1, (0, 0, t + 0.03), C, 8)] + [cyl(0.05, 0.12, (0.17 * math.cos(a), 0.17 * math.sin(a), t + 0.13), C, 4, r2=0.0) for a in (0.4, 1.65, 2.9, 4.15, 5.4)]
-    if "bart" in extra: r += [box((0.34, 0.1, 0.26), (0, 0.17, z - 0.17), HA or far("Haar", W), 0.03, taper=(1.0, 1.0)), box((0.2, 0.08, 0.14), (0, 0.17, z - 0.34), HA or far("Haar", W))]
-    if "schnauz" in extra: r.append(box((0.24, 0.05, 0.05), (0, 0.185, z - 0.1), HA or BLK))
-    if "zopf" in extra: r += [box((0.1, 0.1, 0.4), (0.17 * s, -0.12, z - 0.24), HA) for s in (-1, 1)]
-    if "brille" in extra: r += [box((0.3, 0.02, 0.03), (0, 0.175, z + 0.04), BLK)] + [box((0.1, 0.02, 0.09), (0.08 * s, 0.18, z + 0.02), mat("Glas", (0.75, 0.88, 0.95))) for s in (-1, 1)]
-    if "schal" in extra: r += [box((0.44, 0.38, 0.1), (0, 0, 1.05 * g), far("Tuch", hutc), 0.02), box((0.12, 0.05, 0.3), (0.12, 0.18, 0.92 * g), far("Tuch", hutc))]
-    if "schuerze" in extra: r.append(box((0.38 * breit, 0.04, 0.6 * g), (0, 0.165, 0.66 * g), far("Schuerze", W)))
-    if "latz" in extra: r.append(box((0.36 * breit, 0.05, 0.32 * g), (0, 0.15, 0.78 * g), J))
-    if "rucksack" in extra: r += [box((0.38, 0.22, 0.46), (0, -0.26, 0.84 * g), far("Leder", (0.5, 0.33, 0.18)), 0.04), cyl(0.09, 0.44, (0, -0.26, 1.12 * g), far("Decke", hutc), 7, rot=(0, math.pi / 2, 0))]
-    if "umhang" in extra: r.append(box((0.6, 0.05, 0.95 * g), (0, -0.2, 0.62 * g), far("Tuch", hutc), rot=(-0.08, 0, 0)))
-    parts.append(join(r, "Zone%d" % nr))
-    parts.append(join([box((0.13, 0.15, 0.42 * g), (0.3 * breit, 0, 0.8 * g), S, rot=(0, -0.12, 0)), box((0.12, 0.12, 0.12), (0.32 * breit, 0, 0.55 * g), H)], "Zone%dArm" % nr, origin=(0.29 * breit, 0, 1.0 * g)))
+    frau = nr in FRAUEN
+    rock = S if "rock" in extra else None
+    b = breit
+    f = Figur(0.82 * g, schulter=(0.28 if frau else 0.32) * b, brust=(0.29 if frau else 0.33) * b, taille=(0.24 if frau else 0.29) * b,
+              huefte=(0.28 if frau else 0.27) * b, busen=0.05 if frau else 0.0, bauch=0.05 if b > 1.15 else 0.0, arm=0.95 * b ** 0.5)
+    beine(f, J, kurz=Hm if rock else None)
+    rumpf(f, S, J, rock=rock)
+    arme(f, S, Hm, "gekrempelt" if nr % 2 else "lang")
+    blick, mund = MIENEN[nr % 4]
+    bedeckt = hut in ("muetze", "helm", "kapuze", "tuch", "kappe")
+    stil = "zopf" if "zopf" in extra else ("muetze" if bedeckt else ("lang" if frau else "kurz"))
+    bart = "voll" if "bart" in extra and g >= 1.05 else ("kurz" if "bart" in extra else ("schnauzer" if "schnauz" in extra else None))
+    kopf(f, Hm, haar=HA, haarstil=stil, bart=HA or far("Haar", W), bartstil=bart, blick=blick, mund="keiner" if bart == "voll" else mund,
+         frau=frau, wangen=frau, alt=haar == GRAU, jung=0.6 if nr in (3, 18) else 0.0)
+    f.add("Head", *zone_hut(hut, C, nr))
+    if "brille" in extra:
+        f.add("Head", *brille(mat("Glas", (0.75, 0.88, 0.95)), BLK, f.kopf_obj))
+    if "schal" in extra:
+        T = far("Tuch", hutc)
+        f.add("Torso", loft_z([(1.18, 0.2, 0.19, 0.17, 0.0), (1.3, 0.18, 0.17, 0.15, 0.0)], T, 10),
+              keil((0.1, 0.04, 0.3), (0.1, 0.2, 1.06), T, (0.9, 1.0)))
+    if "schuerze" in extra:
+        f.add("Torso", schale(f, far("Schuerze", W), 0.4 if rock else 0.5, 1.08, 0.025, bogen=VORN, n=6))
+    if "latz" in extra:
+        f.add("Torso", schale(f, J, 0.6, 1.0, 0.02, bogen=VORN, n=6), *traeger(f, J, 0.13, 0.96, 1.24, 0.06))
+    if "rucksack" in extra:
+        f.add("Torso", loft_z([(0.75, 0.2, 0.08, 0.14, -0.3), (1.0, 0.22, 0.09, 0.16, -0.31), (1.2, 0.18, 0.08, 0.13, -0.3)], far("Leder", (0.5, 0.33, 0.18)), 8),
+              loft_pfad([((-0.22, -0.3, 1.27), 0.08, 0.08), ((0.22, -0.3, 1.27), 0.08, 0.08)], far("Decke", hutc), 7))
+    if "umhang" in extra:
+        f.add("Torso", loft_z(rumpf_bei(f, 0.3, 1.26, 0.05), far("Tuch", hutc), 10, bogen=(math.pi + 0.25, 2 * math.pi - 0.25)))
+    t = f.fertig({"Torso": "Zone%d" % nr, "ArmR": "Zone%dArm" % nr})
+    parts.extend([t["Torso"], t["ArmR"]])
 
 BR = (0.42, 0.25, 0.12); GRAU = (0.78, 0.78, 0.76); SW = (0.12, 0.1, 0.1); ROTH = (0.75, 0.32, 0.12); BLO = (0.9, 0.75, 0.4)
 F = [

@@ -23,7 +23,7 @@ const SCHRITTE := [
 	[0, "Hallo, ich bin Lumi! Hau diesen Baum mit [Linksklick] um.", "baum", "felled", "hacken"],
 	[0, "Super! Lauf über die Stämme, dann trägst du sie.", "stamm", "carry", "tragen"],
 	[0, "Bring das Holz zur Sägemühle. Folge meinem Pfeil!", "muehle", "sold", "verkaufen"],
-	[0, "Geld! In der Schmiede machst du deine Axt mit [E] schneller.", "schmiede", "tool", "zeigen"],
+	[0, "Geld! Am Amboss in der Schmiede schleifst du die Axt mit [E].", "schmiede", "tool", "zeigen"],
 	[0, "Klasse! Hack in Ruhe weiter, ich melde mich wieder.", "", "pause", "hacken"],
 	[1, "Schau mal in deinen Rucksack: drück [Tab].", "", "inv", "folgen"],
 	[1, "Im Holzlager hebst du Stämme auf. Drück dort [E].", "truhe", "store", "zeigen"],
@@ -55,7 +55,7 @@ const BUCH := [
 	[["Bäume fällen", "[Linksklick] hackt. Der leuchtende Ring am Stamm macht dreifachen Schaden."],
 	 ["Holz tragen", "Lauf über die Stämme, dann landen sie in deinem Rucksack."],
 	 ["Verkaufen", "Lauf in die Sägemühle oder in den Holzhof dahinter. Das Holz wird zu Geld."],
-	 ["Bessere Axt", "In der Schmiede mit [E]. Schneller und etwas stärker hacken."],
+	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst Schleifen, dann Veredeln, dann schmiedest du eine neue Axt. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller."],
 	 ["Holzfäller-Level", "Jeder Baum gibt Erfahrung. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone."],
 	 ["Äxte als Beute", "Gewöhnlich, Gut, Selten, Episch, Legendär. Aus Bäumen, Bossen, Wächtern, Truhen und alle 5 Level."],
 	 ["Axt-Ständer", "Neben der Schmiede. [E]: Axt in die Hand, im Takt verbessern, umschmieden oder zu Splittern zerlegen."],
@@ -93,10 +93,20 @@ const BUCH := [
 	[["Sprungpilze", "Bunte Pilze auf den Wiesen: drauflaufen und hoch fliegen!"],
 	 ["Gummi-Enten", "Zehn sind versteckt. Hör aufs Quaken!"],
 	 ["Band", "Spielt Fritz' Band, leuchtet vorne ein Platz: [E] und mit [Linksklick] mitspielen."],
-	 ["Kleiderschrank", "Im Viertel Markt & Feierabend, östlich vom Lagerfeuer. Hut, Handschuhe, Tattoo, Gangart und Bart."],
+	 ["Kleiderschrank", "Im Wohnviertel an der Weststraße. Hut, Handschuhe, Tattoo, Gangart und Bart."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
 	 ["Glücks-Halle", "Südlich vom Camp warten die Automaten."],
-	 ["Namen ritzen", "[E] an einem Baum ritzt deinen Namen in die Rinde."]],
+	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink, die Wetterstation zeigt Regen und Ereignisse vorher."],
+	 ["Papier und Zeitung", "Ab Zone 5 und 6. Holz wird Papier, Papier wird Karten mit roten Kreuzen und eure eigene Zeitung."],
+	 ["Harz und Leuchtturm", "Ab Zone 7 und 9. Harz wird Fackel, Seife, Leim. Nachts zeigt der Leuchtturm den Heimweg."],
+	 ["Ruhmeshalle", "Ab Zone 11. Eure Rekorde als Figuren. Wer einen bricht, wird berühmt."],
+	 ["Namen ritzen", "[E] an einem Baum ritzt deinen Namen in die Rinde."],
+	 ["Stamm messen", "Ab Zone 2. Stamm mit roten Bändern: [E] an einem Ende, rüberlaufen, [E] am anderen. Rekorde an der Mess-Tafel."],
+	 ["Musikanten", "In jeder Zone einer, neben einem Trampelpfad. Kurz zuhören füllt das Liederbuch."],
+	 ["Wetter-Wette", "Ab Zone 3. Tipp mit einer Frucht aufs Wetter von morgen. Richtig: 3 Früchte zurück."],
+	 ["Holzfäller-Duell", "Ab Zone 4. Sägen oder hacken im Takt der Trommel, gegen Hannes oder einen Freund. Kostet nichts."],
+	 ["Affen-Flohmarkt", "Ab Zone 6. Jeden Tag neue Sachen. Eine Banane macht es halb so teuer. 12 Stücke fürs Kram-Regal."],
+	 ["Wunschbrunnen", "Ab Zone 8. Münze rein, die Walzen drehen. Der erste Wurf am Tag ist frei, höchstens 5."]],
 	[["Bonsai", "Auf der Bonsai-Bank im Camp steht eine Schale für dich. Einmal am Tag gießen, dann wächst er. Biegen und Schneiden geht immer."],
 	 ["Blätter-Album", "Beim Fällen segelt manchmal ein Blatt herunter. Das grüne Buch an der Bonsai-Bank sammelt sie."],
 	 ["Morgenrot-Bäume", "Bei Sonnenaufgang glühen ganz wenige Bäume rot. Fäll sie schnell, sie geben Morgenrot-Holz."],
@@ -391,6 +401,8 @@ func _blase_setzen(txt: String, fuss: String) -> void:
 
 ## Freier Platz am Lagerfeuer, Lesefläche zum Feuer (nichts darf ineinander stecken)
 func _platz() -> void:
+	if main.lager_platz(pult, PULT_PLATZ):  # Update 132: fester Platz im Lagerplan
+		return
 	var c: Vector3 = main.FIRE_POS
 	c.y = 0
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
@@ -735,7 +747,7 @@ func _lehr_tick(delta: float) -> void:
 			pose = "trag"
 		"verkaufen":
 			var m: Vector3 = main.station_pos.muehle
-			var vorn: Vector3 = m + main._flat(main.CENTER - m).normalized() * 3.8
+			var vorn: Vector3 = main._flat(main.st_ort("muehle", Vector3(0, 0, -5.0)))
 			if l_sub == 0:
 				stand = vorn
 				blick = m
@@ -766,7 +778,7 @@ func _lehr_tick(delta: float) -> void:
 				stand = folge
 		"werkeln":
 			var wb: Vector3 = main.station_pos.get("werkbank", p)
-			stand = wb + main._flat(main.CENTER - wb).normalized() * 1.6
+			stand = main._flat(main.st_ort("werkbank", Vector3(0, 0, -1.6)))
 			blick = wb
 			pose = "werk"
 		"pult":
@@ -907,9 +919,7 @@ func _schaut(reich: float) -> bool:
 	var z: Vector3 = pult.global_position + Vector3(0, 1.15, 0)
 	if main._flat(lp.global_position).distance_to(main._flat(z)) > reich:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	return fw.dot((z - co).normalized()) > 0.8
+	return main.interact.blick(z, self) > 0.8
 
 
 func target(_pos: Vector3) -> Array:
@@ -1315,7 +1325,7 @@ func posen() -> Array:
 	out.append(["tut_pfeil", func():
 		setze(2)
 		var m: Vector3 = main.station_pos.muehle
-		var p: Vector3 = m + main._flat(main.CENTER - m).normalized() * 24.0 + Vector3(4, 0.5, 0)
+		var p: Vector3 = main.st_ort("muehle", Vector3(4, 0.5, -22.0))
 		main._pose(p, m + Vector3(0, 2.0, 0), -0.12)
 		await get_tree().create_timer(3.0).timeout])
 	out.append(["tut_lehrling", func():

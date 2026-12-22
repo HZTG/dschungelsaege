@@ -368,6 +368,7 @@ func _herb() -> Color:
 
 
 func _text(pos: Vector2, s: String, sz: int, col: Color) -> void:
+	s = tr(s)
 	var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz).x
 	var p := pos - Vector2(w * 0.5, 0)
 	draw_string_outline(font, p, s, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, 8, Color(0.08, 0.03, 0.1))

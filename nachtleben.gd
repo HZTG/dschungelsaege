@@ -31,7 +31,7 @@ func bauen() -> void:
 	kasten = Node3D.new()
 	kasten.name = "Schaukasten"
 	main.add_child(kasten)
-	kasten.position = main._flat(main.FIRE_POS) + Vector3(11, 0, 4)
+	kasten.position = main.LP.ort("Schaukasten")
 	cl.mi("Schaukasten", kasten)
 	var glas: MeshInstance3D = cl.mi("SchaukastenGlas", kasten)
 	var gm := StandardMaterial3D.new()
@@ -269,7 +269,7 @@ func target(pos: Vector3) -> Array:
 			return ["falter", si]
 	var gp: Array = main.prog.get("nacht", {}).get("gepflueckt", [])
 	for k in pilze.size():
-		if not k in gp and main._flat(pos).distance_to(main._flat(pilze[k].global_position)) < 1.8:
+		if not k in gp and cl.schaut(pilze[k].global_position + Vector3(0, 0.3, 0), 2.4, 0.8):
 			return ["pilz", k]
 	return []
 

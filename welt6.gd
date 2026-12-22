@@ -123,12 +123,13 @@ func schaut(wp: Vector3, reich: float, genau := 0.85) -> bool:
 		return false
 	if main._flat(lp.global_position).distance_to(main._flat(wp)) > reich:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	return (-lp.cam.global_transform.basis.z).dot((wp - co).normalized()) > genau
+	return main.interact.blick(wp, self) > genau
 
 
 ## Freien Platz suchen (nichts darf ineinander stecken): Ringe um mitte, Vorderseite (-Z) zeigt zu zu
 func platz(n: Node3D, aabb: AABB, mitte: Vector3, radien: Array, zu: Vector3) -> void:
+	if main.lager_platz(n, aabb):  # Update 132: fester Platz im Lagerplan
+		return
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
 	var wahl := n.position
@@ -141,7 +142,7 @@ func platz(n: Node3D, aabb: AABB, mitte: Vector3, radien: Array, zu: Vector3) ->
 			n.position = p
 			var v: Vector3 = Vector3(zu.x, 0, zu.z) - p
 			n.rotation.y = atan2(v.x, v.z) + PI if v.length() > 0.5 else 0.0
-			var s: float = main.stationen._treffer(n, alle, aabb).size() * 1000.0 + p.distance_to(mitte) + (500.0 if main._tree_near(p, aabb.size.x * 0.6) else 0.0)
+			var s: float = main.lplan.strafe(n, aabb) + main.stationen._treffer(n, alle, aabb).size() * 1000.0 + p.distance_to(mitte) + (500.0 if main._tree_near(p, aabb.size.x * 0.6) else 0.0)
 			if s < best:
 				best = s
 				wahl = p
