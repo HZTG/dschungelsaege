@@ -1,0 +1,538 @@
+extends Node
+## Update 153 "weniger Zeichen-Aufrufe": Was im Camp fest steht, wird je 24-m-Feld zu wenigen Netzen verschmolzen
+## (vorher ein Aufruf pro Material jedes Teils, ~1300 im Bild plus Schatten). Für das Spiel ist das unsichtbar: die echten
+## Knoten bleiben, wie sie sind (visible, layers, mesh ...), nur der RenderingServer zeichnet statt ihrer das große Netz.
+## Jede Fläche eines Teils hat eine Zeile in einer kleinen Daten-Textur: Lage, Farbe, Kachel, Leuchten, an/aus. Verstecken
+## (Baustelle, Film, Ausbau), Umfärben und Loslassen ändert nur diese Zeile, das Netz selbst bleibt.
+## Bewegt oder verändert sich ein Teil, zeichnet es wieder selbst, bis es zur Ruhe kommt.
+
+const FELD := 24.0
+const UMKREIS := 140.0     # nur das Camp, im Wald steht zu wenig beieinander
+const MIN_FLAECHEN := 6    # weniger lohnt kein eigenes Netz
+const SCHRITT_US := 2000   # so lange darf das Verschmelzen pro Bild rechnen
+const RUHE := 4.0          # so lange muss ein Teil still stehen
+const PRO_BILD := 6        # so viele Teile pro Bild auf Bewegung prüfen, dazu PRO_BILD_NAH von denen, die man gut sieht
+const PRO_BILD_NAH := 12
+const NAH := 25.0
+const ECKEN_MAX := 16000   # größere Flächen teilen: sonst ruckelt das Hochladen
+const ZAPPEL := 4          # so oft losgelassen: bleibt für immer selbst
+const SPALTEN := 7         # Bildpunkte je Zeile der Daten-Textur
+const KACHELN := ["grund", "haut", "haar", "holz_glatt", "rinde", "dach", "stroh", "planken", "stein", "blatt", "fell", "leder", "metall", "stoff", "erde", "papier"]
+
+## Ein Teil (MeshInstance3D) in einem Netz
+class Teil:
+	var mi: MeshInstance3D
+	var netz: Netz
+	var zeilen: Array = []      # [Zeile, Material]
+	var xf: Transform3D
+	var mesh: Mesh
+	var mat: Material
+	var an := true
+	var lose := false
+	var nah := false
+	var ruhe := 0.0
+	var gezappelt := 0
+
+class Netz:
+	var inst: RID
+	var mesh: ArrayMesh
+	var bild: Image
+	var tex: ImageTexture
+	var an := 0                 # Teile, die gerade zu sehen sind
+
+var main: Node
+var netze: Array[Netz] = []
+var teile: Array[Teil] = []
+var teil_zu := {}            # Knoten-Nummer -> Teil
+var stoffe := {}             # Material -> {stand, nutzer: [[Teil, Zeile]], folge (Bilder hintereinander geändert), kraft (Leuchten)}
+var stoff_liste: Array = []
+var leuchtende: Array = []
+var kandidaten := {}         # Knoten-Nummer -> [Knoten, Lage, Mesh, seit wann]
+var geaendert: Array[Teil] = []
+var neu := {}                # Netze, deren Daten-Textur aufzufrischen ist
+var schicht_zu := {}         # Kachel-Textur -> Ebene
+var kachel_tex: Texture2DArray
+var flach_zu := {}           # Modell -> Netz mit einer Fläche (MultiMesh)
+var vielfach_zu := {}        # MultiMeshInstance3D-Nummer -> Modell, das schon flach ist
+var shader_zu := {}          # Material-Art -> Shader
+var pruef_nr := 0
+var nahe: Array[Teil] = []
+var nah_nr := 0
+var stoff_nr := 0
+var pause := 3.0
+var opengl := RenderingServer.get_current_rendering_method() == "gl_compatibility"  # rechnet Licht ohne Umwandlung der Farben (alte Grafikkarten)
+var baut := false
+var aus := "--ohne-netze" in OS.get_cmdline_user_args() or DisplayServer.get_name() == "headless"
+
+
+func _process(delta: float) -> void:
+	if not teile.is_empty():
+		_pruefen()
+	if aus or baut or main == null or not main.in_game or main.perf_laeuft:
+		return
+	pause -= delta
+	if pause <= 0.0:
+		pause = 5.0
+		_runde()
+
+
+func _exit_tree() -> void:
+	for n in netze:
+		RenderingServer.free_rid(n.inst)
+	netze.clear()
+
+
+# ---------------------------------------------------------------- Suchen und Verschmelzen
+
+## Neue feste Teile suchen, was seit RUHE Sekunden still steht, kommt ins Netz seines Felds
+func _runde() -> void:
+	baut = true
+	var ende := Time.get_ticks_usec() + _schritt()
+	var gruppen := {}
+	var jetzt := Time.get_ticks_msec() / 1000.0
+	var st: Array = main.get_children()
+	st.erase(main.players_node)
+	while not st.is_empty():
+		if Time.get_ticks_usec() > ende:
+			await get_tree().process_frame
+			ende = Time.get_ticks_usec() + _schritt()
+		var x = st.pop_back()
+		if is_instance_valid(x) and x is MultiMeshInstance3D and x.is_inside_tree():
+			_vielfach(x)
+			continue
+		if not is_instance_valid(x) or x is CanvasLayer or x is Control or x is Skeleton3D or x.has_meta("baustelle"):
+			continue
+		st.append_array(x.get_children())
+		var id: int = x.get_instance_id()
+		if not x is MeshInstance3D or not x.has_meta("perf") or teil_zu.has(id):
+			continue
+		if not _fest(x):
+			kandidaten.erase(id)
+			continue
+		var k = kandidaten.get(id)
+		if k == null or k[0] != x.global_transform or k[1] != x.mesh:
+			kandidaten[id] = [x.global_transform, x.mesh, jetzt]
+		elif jetzt - k[2] >= RUHE:
+			var m: Vector3 = x.global_transform * x.get_aabb().get_center()
+			gruppen.get_or_add([floori(m.x / FELD), floori(m.z / FELD), x.cast_shadow, x.visibility_range_end, x.visibility_range_end_margin], []).append(x)
+	for g in gruppen:
+		await verschmelzen(gruppen[g], true)
+	baut = false
+
+
+func _fest(mi: MeshInstance3D) -> bool:
+	if mi.mesh == null or mi.skin != null or mi.layers != 1 or mi.get_script() != null or not _unberuehrt(mi) or mi.visibility_range_begin > 0.0:
+		return false
+	if mi.cast_shadow > GeometryInstance3D.SHADOW_CASTING_SETTING_ON or mi.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED:
+		return false
+	if main._flat(mi.global_position).distance_to(main._flat(main.CENTER)) > UMKREIS or absf(mi.global_basis.determinant()) < 0.000001:
+		return false
+	if mi.mesh is ArrayMesh and mi.mesh.get_blend_shape_count() > 0:
+		return false
+	for s in mi.mesh.get_surface_count():
+		if art(mi.get_active_material(s)) == "" or (mi.mesh is ArrayMesh and mi.mesh.surface_get_primitive_type(s) != Mesh.PRIMITIVE_TRIANGLES):
+			return false
+	return mi.mesh.get_surface_count() > 0
+
+
+func _unberuehrt(mi: MeshInstance3D) -> bool:
+	return mi.material_overlay == null and mi.transparency == 0.0 and mi.extra_cull_margin == 0.0
+
+
+## Shader-Art eines Materials ("" = passt nicht ins Netz: durchsichtig, eigener Shader, Bild nach UV ...)
+func art(ma: Material) -> String:
+	var m := ma as StandardMaterial3D
+	if m == null or m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED or m.shading_mode != BaseMaterial3D.SHADING_MODE_PER_PIXEL \
+			or m.next_pass != null or m.billboard_mode != BaseMaterial3D.BILLBOARD_DISABLED or m.render_priority != 0 or m.no_depth_test or m.grow \
+			or m.normal_enabled or m.rim_enabled or m.ao_enabled or m.clearcoat_enabled or m.backlight_enabled or m.subsurf_scatter_enabled \
+			or m.vertex_color_is_srgb or m.uv1_world_triplanar or m.metallic_texture or m.roughness_texture or m.emission_texture \
+			or m.distance_fade_mode != BaseMaterial3D.DISTANCE_FADE_DISABLED or m.proximity_fade_enabled or m.heightmap_enabled or m.anisotropy_enabled \
+			or m.refraction_enabled or m.detail_enabled or m.disable_receive_shadows or m.blend_mode != BaseMaterial3D.BLEND_MODE_MIX or m.depth_draw_mode != BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY:
+		return ""
+	if m.albedo_texture:
+		_kacheln()
+		if not schicht_zu.has(m.albedo_texture) or not m.uv1_triplanar or m.uv1_triplanar_sharpness != 1.0 or m.texture_filter != BaseMaterial3D.TEXTURE_FILTER_NEAREST:
+			return ""
+	return "cull_%s, diffuse_%s, specular_%s" % [["back", "front", "disabled"][m.cull_mode], ["burley", "lambert", "lambert_wrap", "toon"][m.diffuse_mode], ["schlick_ggx", "toon", "disabled"][m.specular_mode]]
+
+
+func _kacheln() -> void:
+	if kachel_tex:
+		return
+	var bilder: Array[Image] = [Image.create(32, 32, false, Image.FORMAT_RGBA8)]
+	bilder[0].fill(Color.WHITE)
+	for k in KACHELN:
+		var t: Texture2D = load("res://textures/mix_%s.png" % k)
+		var b := t.get_image()
+		if b.is_compressed():
+			b.decompress()
+		b.convert(Image.FORMAT_RGBA8)
+		if b.get_size() != Vector2i(32, 32):
+			continue
+		b.clear_mipmaps()
+		schicht_zu[t] = bilder.size()
+		bilder.append(b)
+	kachel_tex = Texture2DArray.new()
+	kachel_tex.create_from_images(bilder)
+
+
+func _shader(a: String) -> Shader:
+	if not shader_zu.has(a):
+		var s := Shader.new()
+		s.code = (load("res://shaders/netz.gdshader") as Shader).code.replace("cull_disabled, diffuse_lambert_wrap, specular_disabled", a)
+		shader_zu[a] = s
+	return shader_zu[a]
+
+
+## Farbe und Leuchten eines Materials als Bildpunkte 3 bis 6
+func _stand(m: StandardMaterial3D) -> Array:
+	var e := (m.emission if opengl else m.emission.srgb_to_linear()) * m.emission_energy_multiplier if m.emission_enabled else Color.BLACK
+	var a := m.albedo_color if opengl else m.albedo_color.srgb_to_linear()
+	return [Color(a.r, a.g, a.b, schicht_zu.get(m.albedo_texture, 0)), Color(m.roughness, m.metallic, m.metallic_specular, 0),
+		Color(e.r, e.g, e.b, 1.0 if m.vertex_color_use_as_albedo else 0.0), Color(m.uv1_scale.x, m.uv1_scale.y, m.uv1_scale.z, 0)]
+
+
+func _schritt() -> int:
+	return maxi(SCHRITT_US, int(get_process_delta_time() * 100000.0))  # läuft es ohnehin langsam: ein Zehntel des Bildes
+
+
+## Teile zu einem Netz verschmelzen (verteilt: über mehrere Bilder)
+func verschmelzen(mis: Array, verteilt := false) -> Netz:
+	var n := 0
+	for mi in mis:
+		n += mi.mesh.get_surface_count() if is_instance_valid(mi) and mi.mesh else 0
+	if n < MIN_FLAECHEN:
+		return null
+	var ende := Time.get_ticks_usec() + _schritt()
+	var netz := Netz.new()
+	netz.bild = Image.create(SPALTEN, n, false, Image.FORMAT_RGBAF)
+	var mitte: Vector3 = main._flat(mis[0].global_position)
+	var flaechen := {}  # Art -> [Ecken, Normalen, Farben, Zeilen, Nummern]
+	var neue: Array[Teil] = []
+	var zeile := 0
+	for mi in mis:
+		if not is_instance_valid(mi) or not mi.is_inside_tree() or not _fest(mi) or zeile + mi.mesh.get_surface_count() > n:
+			continue
+		var t := Teil.new()
+		t.mi = mi
+		t.netz = netz
+		t.xf = mi.global_transform
+		t.mesh = mi.mesh
+		t.mat = mi.material_override
+		var xf := Transform3D(t.xf.basis, t.xf.origin - mitte)
+		for s in t.mesh.get_surface_count():
+			if verteilt and Time.get_ticks_usec() > ende:
+				await get_tree().process_frame
+				ende = Time.get_ticks_usec() + _schritt()
+			var ma: StandardMaterial3D = mi.get_active_material(s) if is_instance_valid(mi) and mi.mesh == t.mesh else null
+			if ma == null:
+				break
+			_flaeche(netz, flaechen, t.mesh, s, art(ma), xf, zeile)
+			t.zeilen.append([zeile, ma])
+			zeile += 1
+		if t.zeilen.size() == t.mesh.get_surface_count():
+			neue.append(t)
+	for a in flaechen:
+		if verteilt:
+			await get_tree().process_frame
+		_netz_flaeche(netz, a, flaechen[a])
+	neue.assign(neue.filter(func(t): return is_instance_valid(t.mi) and t.mi.is_inside_tree()))
+	if neue.is_empty():
+		return null
+	netz.inst = RenderingServer.instance_create2(netz.mesh.get_rid(), main.get_world_3d().scenario)
+	RenderingServer.instance_set_transform(netz.inst, Transform3D(Basis(), mitte))
+	var vor: MeshInstance3D = neue[0].mi
+	RenderingServer.instance_geometry_set_cast_shadows_setting(netz.inst, vor.cast_shadow as int)
+	if vor.visibility_range_end > 0.0:
+		RenderingServer.instance_geometry_set_visibility_range(netz.inst, 0.0, vor.visibility_range_end, 0.0, vor.visibility_range_end_margin, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
+	RenderingServer.instance_set_visible(netz.inst, false)
+	netze.append(netz)
+	for t in neue:
+		_aufnehmen(t)
+	_auffrischen()
+	return netz
+
+
+## Fläche s eines Modells anhängen
+func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int) -> void:
+	var arr := mesh.surface_get_arrays(s)
+	while flaechen.has(a) and flaechen[a][0].size() > ECKEN_MAX:
+		a += "|"
+	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array()])
+	var ab: int = f[0].size()
+	var ecken: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	f[0].append_array(xf * ecken)
+	f[1].append_array(Transform3D(xf.basis.inverse().transposed(), Vector3.ZERO) * (arr[Mesh.ARRAY_NORMAL] as PackedVector3Array))
+	var farben := PackedColorArray()
+	if arr[Mesh.ARRAY_COLOR] != null:
+		farben = arr[Mesh.ARRAY_COLOR]
+	if farben.size() != ecken.size():
+		farben.resize(ecken.size())
+		farben.fill(Color.WHITE)
+	f[2].append_array(farben)
+	var nr := PackedFloat32Array()
+	nr.resize(ecken.size())
+	nr.fill(zeile)
+	f[3].append_array(nr)
+	var idx := PackedInt32Array()
+	if arr[Mesh.ARRAY_INDEX] != null:
+		idx = arr[Mesh.ARRAY_INDEX]
+	if idx.is_empty():
+		idx = PackedInt32Array(range(ecken.size()))
+	if xf.basis.determinant() < 0.0:
+		idx.reverse()  # gespiegelt: Vorderseite bleibt vorn
+	for i in idx.size():
+		idx[i] += ab
+	f[4].append_array(idx)
+	var inv := xf.affine_inverse()
+	for r in 3:
+		netz.bild.set_pixel(r, zeile, Color(inv.basis.x[r], inv.basis.y[r], inv.basis.z[r], inv.origin[r]))
+
+
+func _netz_flaeche(netz: Netz, a: String, f: Array) -> void:
+	_kacheln()
+	if netz.tex == null:
+		netz.tex = ImageTexture.create_from_image(netz.bild)
+		netz.mesh = ArrayMesh.new()
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = f[0]
+	arr[Mesh.ARRAY_NORMAL] = f[1]
+	arr[Mesh.ARRAY_COLOR] = f[2]
+	arr[Mesh.ARRAY_CUSTOM0] = f[3]
+	arr[Mesh.ARRAY_INDEX] = f[4]
+	netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	var sm := ShaderMaterial.new()
+	sm.shader = _shader(a.rstrip("|"))
+	sm.set_shader_parameter("daten", netz.tex)
+	sm.set_shader_parameter("kacheln", kachel_tex)
+	netz.mesh.surface_set_material(netz.mesh.get_surface_count() - 1, sm)
+
+
+## Hecken und andere MultiMeshes aus vielen Materialien: dasselbe Modell mit einer Fläche (auch nur im RenderingServer)
+func _vielfach(mmi: MultiMeshInstance3D) -> void:
+	var mesh: Mesh = mmi.multimesh.mesh if mmi.multimesh else null
+	if mesh == null or mmi.material_override != null or mesh.get_surface_count() < 3 or vielfach_zu.get(mmi.get_instance_id()) == mesh:
+		return
+	if not flach_zu.has(mesh):
+		flach_zu[mesh] = null
+		for s in mesh.get_surface_count():
+			if art(mesh.surface_get_material(s)) == "":
+				return
+		var netz := Netz.new()
+		netz.bild = Image.create(SPALTEN, mesh.get_surface_count(), false, Image.FORMAT_RGBAF)
+		var t := Teil.new()  # nur für die Farben: ohne Knoten, immer an
+		t.netz = netz
+		var flaechen := {}
+		for s in mesh.get_surface_count():
+			_flaeche(netz, flaechen, mesh, s, art(mesh.surface_get_material(s)), Transform3D(), s)
+			_nutzen(t, [s, mesh.surface_get_material(s)])
+			_zeile(t, [s, mesh.surface_get_material(s)])
+		for a in flaechen:
+			_netz_flaeche(netz, a, flaechen[a])
+		flach_zu[mesh] = netz
+	if flach_zu[mesh]:
+		vielfach_zu[mmi.get_instance_id()] = mesh
+		RenderingServer.multimesh_set_mesh(mmi.multimesh.get_rid(), flach_zu[mesh].mesh.get_rid())
+
+
+func _nutzen(t: Teil, z: Array) -> void:
+	var ma: StandardMaterial3D = z[1]
+	if not stoffe.has(ma):
+		stoffe[ma] = {"stand": _stand(ma), "nutzer": [], "folge": 0, "kraft": ma.emission_energy_multiplier}
+		stoff_liste.append(ma)
+		if ma.emission_enabled:
+			leuchtende.append(ma)
+	stoffe[ma].nutzer.append([t, z[0]])
+
+
+func _aufnehmen(t: Teil) -> void:
+	var id := t.mi.get_instance_id()
+	kandidaten.erase(id)
+	teile.append(t)
+	teil_zu[id] = t
+	for z in t.zeilen:
+		_nutzen(t, z)
+	t.an = false
+	t.mi.visibility_changed.connect(_melden.bind(t))
+	t.mi.tree_exiting.connect(_melden.bind(t))
+	_selbst(t, false)
+	_melden(t)
+
+
+func _melden(t: Teil) -> void:
+	geaendert.append(t)
+
+
+## Zeichnet das Teil sich selbst (ja) oder das Netz (nein)? Nur im RenderingServer, die Eigenschaften des Knotens bleiben.
+func _selbst(t: Teil, ja: bool) -> void:
+	if not is_instance_valid(t.mi):
+		return
+	RenderingServer.instance_set_layer_mask(t.mi.get_instance(), t.mi.layers if ja else 0)
+	RenderingServer.instance_geometry_set_cast_shadows_setting(t.mi.get_instance(), (t.mi.cast_shadow if ja else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF) as int)
+
+
+## Geänderte Zeilen schreiben, geänderte Texturen auffrischen
+func _auffrischen() -> void:
+	if not geaendert.is_empty():
+		for t in geaendert:
+			var an: bool = not t.lose and is_instance_valid(t.mi) and t.mi.is_inside_tree() and t.mi.is_visible_in_tree()
+			if an == t.an:
+				continue
+			t.an = an
+			t.netz.an += 1 if an else -1
+			neu[t.netz] = true
+			for z in t.zeilen:
+				_zeile(t, z)
+			RenderingServer.instance_set_visible(t.netz.inst, t.netz.an > 0)
+		geaendert.clear()
+	for n in neu:
+		n.tex.update(n.bild)
+	neu.clear()
+
+
+func _zeile(t: Teil, z: Array) -> void:
+	var s: Array = stoffe[z[1]].stand
+	t.netz.bild.set_pixel(3, z[0], s[0])
+	t.netz.bild.set_pixel(4, z[0], Color(s[1].r, s[1].g, s[1].b, 1.0 if t.an else 0.0))
+	t.netz.bild.set_pixel(5, z[0], s[2])
+	t.netz.bild.set_pixel(6, z[0], s[3])
+
+
+# ---------------------------------------------------------------- Aufpassen
+
+func _pruefen(alle := false) -> void:
+	var kam := get_viewport().get_camera_3d()
+	var hier := kam.global_position if kam else Vector3.ZERO
+	for i in (teile.size() if alle else mini(PRO_BILD, teile.size())):
+		pruef_nr = (pruef_nr + 1) % teile.size()
+		var t := teile[pruef_nr]
+		_teil_pruefen(t)
+		if not t.nah and t.xf.origin.distance_to(hier) < NAH:
+			t.nah = true
+			nahe.append(t)
+	for i in mini(PRO_BILD_NAH, nahe.size()):
+		nah_nr = (nah_nr + 1) % nahe.size()
+		var t := nahe[nah_nr]
+		_teil_pruefen(t)
+		if t.xf.origin.distance_to(hier) > NAH + 5.0:
+			t.nah = false
+			nahe[nah_nr] = nahe[-1]
+			nahe.pop_back()
+			if nahe.is_empty():
+				break
+	for m in leuchtende:  # Fenster und Laternen: in jedem Bild, sonst ruckelt das Angehen
+		if m.emission_energy_multiplier != stoffe[m].kraft:
+			_stoff_pruefen(m)
+		else:
+			stoffe[m].folge = 0
+	for i in (stoff_liste.size() if alle else mini(2, stoff_liste.size())):
+		stoff_nr = (stoff_nr + 1) % stoff_liste.size()
+		_stoff_pruefen(stoff_liste[stoff_nr])
+	_auffrischen()
+
+
+func _teil_pruefen(t: Teil) -> void:
+	if not is_instance_valid(t.mi):
+		if t.an:
+			geaendert.append(t)
+		return
+	if t.gezappelt > ZAPPEL or not t.mi.is_inside_tree():
+		return
+	var gleich: bool = t.mi.global_transform == t.xf and t.mi.mesh == t.mesh and t.mi.material_override == t.mat and _unberuehrt(t.mi)
+	if gleich and t.mat == null:
+		for s in t.zeilen.size():
+			gleich = gleich and t.mi.get_active_material(s) == t.zeilen[s][1]
+	if not gleich:
+		t.ruhe = Time.get_ticks_msec() / 1000.0
+		if not t.lose:
+			_loslassen(t)
+	elif t.lose and Time.get_ticks_msec() / 1000.0 - t.ruhe > RUHE:
+		t.lose = false
+		_selbst(t, false)
+		geaendert.append(t)
+
+
+func _loslassen(t: Teil) -> void:
+	t.lose = true
+	t.gezappelt += 1
+	_selbst(t, true)
+	geaendert.append(t)
+
+
+func _stoff_pruefen(m: StandardMaterial3D) -> void:
+	var s: Dictionary = stoffe[m]
+	var jetzt := _stand(m)
+	if jetzt == s.stand:
+		return
+	s.stand = jetzt
+	s.kraft = m.emission_energy_multiplier
+	s.folge += 1
+	var weg: bool = art(m) == "" or s.folge > 30  # flackert in jedem Bild: dann lieber selbst zeichnen
+	for u in s.nutzer:
+		if weg and is_instance_valid(u[0].mi) and not u[0].lose:
+			u[0].gezappelt = ZAPPEL
+			_loslassen(u[0])
+		elif u[0].an:
+			_zeile(u[0], [u[1], m])
+			neu[u[0].netz] = true
+
+
+# ---------------------------------------------------------------- Selbsttest
+
+## Verschmelzen, verstecken, zeigen, bewegen, zurückstellen, umfärben, löschen
+func selbsttest() -> Array:
+	var f := []
+	var wurzel := Node3D.new()
+	wurzel.position = main.SPAWN + Vector3(0, 60, 0)
+	main.add_child(wurzel)
+	var mis := []
+	var rot: StandardMaterial3D = main._mat(Color(1, 0, 0))
+	for i in 8:
+		var mi := MeshInstance3D.new()
+		mi.mesh = BoxMesh.new()
+		mi.material_override = rot if i < 4 else main._mat(Color(0, 0, 1))
+		mi.position = Vector3(i * 1.5, 0, 0)
+		mi.rotation.y = i
+		wurzel.add_child(mi)
+		mis.append(mi)
+	var n: Netz = await verschmelzen(mis)
+	if n == null or n.an != 8 or n.mesh.get_surface_count() != 1 or n.mesh.surface_get_array_len(0) != 8 * 24:
+		return ["netz"]
+	var an := func(i: int) -> bool: return n.bild.get_pixel(4, i).a > 0.5
+	wurzel.visible = false
+	_auffrischen()
+	if n.an != 0 or an.call(3):
+		f.append("verstecken")
+	wurzel.visible = true
+	mis[2].visible = false
+	_auffrischen()
+	if n.an != 7 or an.call(2) or not an.call(3) or mis[3].layers != 1:
+		f.append("zeigen")
+	mis[3].position.y = 2.0
+	_pruefen(true)
+	var t: Teil = teil_zu[mis[3].get_instance_id()]
+	if n.an != 6 or an.call(3) or not t.lose:
+		f.append("bewegen")
+	mis[3].position.y = 0.0
+	t.ruhe = -100.0
+	_pruefen(true)
+	if n.an != 7 or not an.call(3) or t.lose:
+		f.append("zurueck")
+	rot.albedo_color = Color(0, 1, 0)
+	_pruefen(true)
+	if n.bild.get_pixel(3, 0).g < 0.9 or n.bild.get_pixel(3, 6).g > 0.1:
+		f.append("umfaerben")
+	mis[5].free()
+	_pruefen(true)
+	if n.an != 6 or an.call(5):
+		f.append("loeschen")
+	wurzel.free()
+	_pruefen(true)
+	if n.an != 0:
+		f.append("weg")
+	var glas: StandardMaterial3D = main._mat(Color(1, 1, 1, 0.5))
+	glas.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if art(glas) != "" or art(rot) == "" or art(ShaderMaterial.new()) != "":
+		f.append("art")
+	return f
