@@ -12,6 +12,7 @@ const HS := 0.17  # Hand-Modelle auf echte Größe
 const FRUCHT_MESH := {"kokos": "Kokos", "melone": "Melone", "banane": "Banane", "gold": "GoldFrucht", "grillfisch": "Grillfisch"}
 const ESS_DAUER := 1.15
 const KAUF_DAUER := 1.5
+const WURF_DAUER := 0.32
 
 var rig: Node3D            # hängt an der Kamera des eigenen Spielers
 var l_griff: MeshInstance3D
@@ -22,7 +23,7 @@ var muenzen: Array = []
 var paket: MeshInstance3D
 var nagel: MeshInstance3D
 var riemen: MeshInstance3D
-var anim := ""             # "essen" / "kaufen" / ""
+var anim := ""             # "essen" / "kaufen" / "wurf" / ""
 var at := 0.0
 var bissen := 0
 var klang := 0             # wie viele Münzen schon geklimpert haben
@@ -151,6 +152,17 @@ func kauf(_kind: String) -> void:
 	klang = 0
 
 
+## aus wurf.gd: linke Hand schleudert einen Stamm nach vorn
+func wurf() -> void:
+	var cam := _ego()
+	if headless or cam == null or anim in ["essen", "kaufen"]:
+		return
+	if rig == null or rig.get_parent() != cam:
+		_neu_an(cam)
+	anim = "wurf"
+	at = 0.0
+
+
 func _neu_an(cam: Camera3D) -> void:
 	if rig and is_instance_valid(rig):
 		rig.queue_free()
@@ -192,6 +204,12 @@ func _process(delta: float) -> void:
 		"kaufen":
 			_kaufen(at)
 			if at >= KAUF_DAUER and frei_t < 0.0:
+				anim = ""
+			return
+		"wurf":
+			var vor := smoothstep(0.0, 0.14, at) * (1.0 - smoothstep(0.18, WURF_DAUER, at))
+			_zeige(l_offen, Vector3(-0.34, -0.42, -0.4).lerp(Vector3(-0.12, -0.16, -0.72), vor), hand_basis(Basis.from_euler(Vector3(0.3 + vor * 0.7, 0.0, PI)), true))
+			if at >= WURF_DAUER:
 				anim = ""
 			return
 	if lp.hammer_t > 0.0:
