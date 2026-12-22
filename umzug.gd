@@ -73,7 +73,7 @@ func starten(k: String) -> void:
 	aus_umzug = true
 	_sammeln(k)
 	main.play_sfx("klack", main.station_pos[k], -4.0, 0.8)
-	main.notify_local("%s umziehen: Linksklick = hier abstellen, [R] drehen, Rechtsklick = abbrechen" % main.BUILDINGS[k].name)
+	main.notify_local(("%s umziehen: schau, wo es hin soll, dann [Abstellen]" if main.mobile else "%s umziehen: Linksklick = hier abstellen, [R] drehen, Rechtsklick = abbrechen") % main.BUILDINGS[k].name)
 
 
 ## Nach Abstellen oder Abbrechen: zurück aus dem Bau-Modus, wenn der Umzug ihn gestartet hat
