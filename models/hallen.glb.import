@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://ylacffuph8ug"
-path="res://.godot/imported/abenteuer.glb-b7c1fbd6f4f1e1117e9639a2d8c12ce1.scn"
+uid="uid://cywx0pgm77ch0"
+path="res://.godot/imported/hallen.glb-8f4fc4560f774cec7c6122eb6b682c7f.scn"
 
 [deps]
 
-source_file="res://models/abenteuer.glb"
-dest_files=["res://.godot/imported/abenteuer.glb-b7c1fbd6f4f1e1117e9639a2d8c12ce1.scn"]
+source_file="res://models/hallen.glb"
+dest_files=["res://.godot/imported/hallen.glb-8f4fc4560f774cec7c6122eb6b682c7f.scn"]
 
 [params]
 

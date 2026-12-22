@@ -5,7 +5,6 @@ extends Node
 ## Höchste je erreichte Zone steht in prog.orte7: nach einer neuen Saison bleiben die Orte stehen.
 
 const GLB := "res://models/orte7.glb"
-const HANDEL := "res://models/handel.glb"  # Update 149: art/handel.py
 const NAH := 45.0
 
 var main: Node
@@ -92,9 +91,7 @@ func errichten(feiern := true) -> void:
 	saison = int(main.season)
 	main.lager_platz(node, PLATZ)
 	main.schilder.setzen()  # "ab Zone" weg
-	if war_zu and feiern and not headless and main.baustellen.zu(str(name)):  # Update 149: erst ist es ein Bauplatz
-		main.show_banner("NEUER BAUPLATZ: " + titel.to_upper(), "Der Baumeister kann es jetzt bauen.")
-	elif war_zu and feiern and not headless:  # im Spiel freigeschaltet: wächst aus dem Boden
+	if war_zu and feiern and not headless:  # im Spiel freigeschaltet: wächst aus dem Boden
 		node.scale = Vector3.ONE * 0.05
 		var tw := create_tween()
 		tw.tween_property(node, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -104,9 +101,9 @@ func errichten(feiern := true) -> void:
 
 # ---------------------------------------------------------------- Helfer für die Kinder
 
-func teil(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null, glb := GLB) -> MeshInstance3D:
+func teil(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh(glb, mesh)
+	mi.mesh = main.glb_mesh(GLB, mesh)
 	mi.position = pos
 	mi.rotation.y = ry
 	if mi.mesh.get_aabb().size.length() < 1.4:  # Kleinkram ohne Schatten, weit weg unsichtbar

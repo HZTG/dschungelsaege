@@ -467,15 +467,13 @@ func _malen() -> void:
 	# Camp: Stationen mit Namen, sobald sie Platz haben (Namen weichen einander aus)
 	if zoom >= 10.0:
 		for k in m.station_pos:
-			if m.baustellen.zu(k):
-				continue
 			var q := _s(m.station_pos[k])
 			blatt.draw_circle(q, 4.0, TINTE)
 			blatt.draw_circle(q, 2.8, Color(1, 0.9, 0.55))
 			_schild(str(m.BUILDINGS.get(k, {"name": k}).name), q + Vector2(0, -7), 13 if zoom < 16.0 else 15, TINTE)
 		for g in m.LP.PLAN:  # Update 132: auch die Gebäude, die keine Station sind
 			var e: Array = m.LP.PLAN[g]
-			if not m.station_pos.has(g) and e[6] != "mitte" and not m.baustellen.zu(g) and m.funktionen.noch_zu(g) == 0 and (float(e[3]) * float(e[4]) > 20.0 or zoom >= 16.0):
+			if not m.station_pos.has(g) and e[6] != "mitte" and m.funktionen.noch_zu(g) == 0 and (float(e[3]) * float(e[4]) > 20.0 or zoom >= 16.0):
 				_schild(str(e[5]), _s(m.LP.ort(g)), 12, TINTE)
 		_zeichen("feuer", _s(m.FIRE_POS), Color(1, 0.55, 0.1))
 		_schild("Lagerfeuer", _s(m.FIRE_POS) + Vector2(0, 22), 13, TINTE)

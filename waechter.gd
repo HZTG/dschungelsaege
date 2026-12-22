@@ -53,13 +53,12 @@ func _ready() -> void:
 	if headless:
 		return
 	var tor := MeshInstance3D.new()
-	tor.mesh = main.glb_mesh("res://models/abenteuer.glb", "WaechterTor")  # Update 149: art/abenteuer.py
+	tor.mesh = main.glb_mesh(GLB, "ExpTor")
 	tor.position = TOR_POS
 	tor.rotation.y = PI  # schaut zum Camp
 	main.add_child(tor)
 	tor_nebel = MeshInstance3D.new()
-	tor_nebel.mesh = main.glb_mesh("res://models/abenteuer.glb", "WaechterNebel")
-	tor_nebel.material_override = main.wirbel_mat(Color(0.12, 0.3, 0.4), Color(0.3, 0.7, 0.82), Color(0.85, 1.0, 1.0), Vector2(0, 2.6), 3.2)
+	tor_nebel.mesh = main.glb_mesh(GLB, "ExpNebel")
 	tor_nebel.position = TOR_POS
 	tor_nebel.rotation.y = PI
 	tor_nebel.visible = false

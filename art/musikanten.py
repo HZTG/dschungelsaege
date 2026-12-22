@@ -161,32 +161,8 @@ def spielen(nr):
     return laenge, noten
 
 
-def melodie(nr):
-    """[ms, Note, Dauer in ms, ...] der Melodie: danach bewegen sich die Figuren (musikanten.gd)"""
-    inst, bpm, grund, leiter, takt, akk, a1, a2, b = LIEDER[nr]
-    t, aus = 0.0, []
-    for q in " ".join([a1, a2, b, a2]).split():
-        if q != "|":
-            m, d = ton(q, grund, leiter)
-            if m is not None:
-                aus += [round(t * 60000 / bpm), m, round(d * 60000 / bpm)]
-            t += d
-    return aus
-
-
-def noten_schreiben():
-    with open(os.path.join(OUT, "noten.gd"), "w", encoding="utf-8") as f:
-        f.write("## Erzeugt von art/musikanten.py: Melodie je Zone als [ms, MIDI-Note, Dauer in ms, ...]\nconst NOTEN := {\n")
-        for nr in LIEDER:
-            f.write("\t%d: %s,\n" % (nr, melodie(nr)))
-        f.write("}\n")
-
-
-if __name__ == "__main__":  # "noten" schreibt nur die Notenliste neu, ohne die Aufnahmen anzufassen
+if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    noten_schreiben()
-    if sys.argv[1:] == ["noten"]:
-        sys.exit()
     for nr in ([int(a) for a in sys.argv[1:]] or LIEDER):
         l, n = spielen(nr)
         print(nr, LIEDER[nr][0], "%.1f s" % l, len(n), "Töne")

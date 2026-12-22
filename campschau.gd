@@ -1,6 +1,6 @@
 extends RefCounted
 ## Kontrollbilder Camp (--campschau=TEIL): jedes Gebäude schräg von vorn, Straßen, Platz, Abend und Nacht.
-## Teile: ein Viertel aus lagerplan.gd (handwerk, helfer, handel, wohnen, spass, abenteuer), "wege", "nacht", "figuren", "spass2" (Spaß-Viertel innen, hinten und aus der Nähe).
+## Teile: ein Viertel aus lagerplan.gd (handwerk, helfer, handel, wohnen, spass, abenteuer), "wege", "nacht", "figuren".
 ## Mit --campzahl: Meshes, Materialien, Lichter und Zeichen-Aufrufe zählen.
 
 const LP := preload("res://lagerplan.gd")
@@ -9,8 +9,6 @@ const LP := preload("res://lagerplan.gd")
 static func posen(main: Node, teil: String) -> void:
 	var sp: Array = main.shot_posen
 	main.funktionen.orte_alle = true
-	if "--ausbauvoll" in OS.get_cmdline_user_args():
-		main.get_tree().create_timer(8.0).timeout.connect(main.ausbau.voll)
 	var c: Vector3 = main._flat(main.CENTER)
 	var flug := Camera3D.new()
 	flug.fov = 60.0
@@ -36,9 +34,6 @@ static func posen(main: Node, teil: String) -> void:
 				for gz in [-LP.GASSE_Z, LP.GASSE_Z]:
 					pose.call("gasse%d_%d" % [x, gz], c + Vector3(x, 1.7, gz), c + Vector3(x + 20.0, 1.8, gz))
 		return
-	if teil == "wild":  # Update 149: Sternwarte bei Nacht und im Fenster, Tempel, alle Bau-Stufen vom Aussichtsturm
-		preload("res://wildschau.gd").posen(main, luft)
-		return
 	if teil == "figuren":
 		for k in [5]:
 			sp.append(["helfer%d" % k, func():
@@ -61,21 +56,6 @@ static func posen(main: Node, teil: String) -> void:
 			flug.look_at_from_position(n.global_transform * Vector3(2.0, 2.2, -5.0), n.position + Vector3(0, 0.9, 0))
 			flug.current = true])
 		return
-	if teil == "spass2":
-		for v in [["halle_innen", "Halle", Vector3(0, 2.2, -5.4), Vector3(0, 1.8, 6)], ["halle_ecke", "Halle", Vector3(-2, 2.4, 3.5), Vector3(5, 1.6, -0.5)], ["halle_hinten", "Halle", Vector3(9, 5, 19), Vector3(0, 3, 0)],
-			["taverne_garten", "Taverne", Vector3(0.6, 2.2, -7.6), Vector3(-1.2, 1.4, -1)], ["taverne_krug", "Taverne", Vector3(6, 3, -10), Vector3(1, 3.5, 0)],
-			["museum_innen", "Museum", Vector3(0, 2.4, -4.2), Vector3(0, 1.6, 4)], ["museum_vitrine", "Museum", Vector3(0.8, 2.2, 1.0), Vector3(-4.6, 1.0, 0)],
-			["halle_wuerfel", "Halle", Vector3(-1.0, 2.0, -4.6), Vector3(-4.4, 1.9, -0.8)], ["ruhm_nah", "Ruhmeshalle", Vector3(-1.5, 2.6, -6), Vector3(0, 2.4, 1)], ["park_nah", "SkulpturenPark", Vector3(0, 5.5, -6.5), Vector3(0, 0.8, 1)],
-			["duell_nah", "DuellPlatz", Vector3(2.5, 2.6, -5.5), Vector3(0, 1.6, 1)], ["brunnen_nah", "Wunschbrunnen", Vector3(-2, 2.4, -4), Vector3(0, 1.9, 0)],
-			["wette_nah", "WetterWette", Vector3(0, 2, -5), Vector3(0, 2, 0)], ["teich_nah", "teich", Vector3(-3.5, 3.2, 8.5), Vector3(0, 0.8, 0)]]:
-			sp.append([v[0], func():
-				main.day_time = 0.5
-				var b := Basis(Vector3.UP, LP.dreh(v[1]))
-				luft.call(LP.ort(v[1]) + b * (v[2] as Vector3), LP.ort(v[1]) + b * (v[3] as Vector3))])
-		sp.append(["konzert", func():
-			main.day_time = 0.5
-			luft.call(main.FIRE_POS + Vector3(-4.5, 3.4, -2.5), main.FIRE_POS + Vector3(8, 1.8, 0))])
-		return
 	for k in LP.PLAN:
 		var e: Array = LP.PLAN[k]
 		if e[6] != teil or (str(k)[-1] in ["1", "2", "3"]):
@@ -85,41 +65,6 @@ static func posen(main: Node, teil: String) -> void:
 			var b := Basis(Vector3.UP, LP.dreh(k))
 			var weit := maxf(6.5, maxf(float(e[3]), float(e[4])) * 0.95 + 3.5)
 			luft.call(LP.ort(k) + b * Vector3(-weit * 0.5, 2.6 + weit * 0.16, -weit * 0.95 - float(e[4]) * 0.2), LP.ort(k) + Vector3(0, 1.5, 0))])
-	if teil == "wohnen":
-		_wohnen(main, luft)
-
-
-## Update 149: vier Häuser in allen Baustufen, Baumhaus rundum und bei Nacht, Kapi-Stall voll ausgebaut
-static func _wohnen(main: Node, luft: Callable) -> void:
-	var sp: Array = main.shot_posen
-	var bild := func(nm: String, ort: String, p: Vector3, zu: Vector3, zeit := 0.5):
-		sp.append([nm, func():
-			main.day_time = zeit
-			var t := Transform3D(Basis(Vector3.UP, LP.dreh(ort)), LP.ort(ort))
-			luft.call(t * p, t * zu)])
-	bild.call("w_baumhaus", "Gaertnerei", Vector3(6.5, 4.5, -14.0), Vector3(3.2, 6.8, 0))
-	bild.call("w_baumhaus_deck", "Gaertnerei", Vector3(0.0, 9.6, -7.0), Vector3(3.6, 7.6, 0.6))
-	bild.call("w_baumhaus_unten", "Gaertnerei", Vector3(1.0, 1.7, -8.0), Vector3(4.0, 4.0, 0))
-	bild.call("w_baumhaus_nacht", "Gaertnerei", Vector3(-1.5, 5.5, -13.0), Vector3(1.6, 5.8, 0), 0.95)
-	bild.call("w_gewaechshaus", "Gaertnerei", Vector3(-6.0, 3.0, -10.5), Vector3(-3.0, 1.8, 0))
-	for st in 4:
-		sp.append(["w_stufe%d" % st, func():
-			var alle := {}
-			for n in [str(main.local_player.player_name), "Lina", "Ole", "Mia"]:
-				alle[n] = {"st": st, "holz": 40.0, "m": {"bett": 1, "ofen": 1, "axtwand": 1, "trophaeen": 1} if st == 3 else {}}
-			main.prog["haus"] = alle
-			main.prog["forst"] = {str(main.local_player.player_name): {"z": true, "b": [[0, 0.0, 0.0], [1, 0.0, 0.0], [2, 0.0, 0.0], [3, 0.0, 0.0], [4, 0.0, 0.0], [5, 0.0, 0.0]]}}
-			main.prog["kapistall"] = {"stufe": st + 1}
-			main.prog["kapi"] = 3
-			main.day_time = 0.5
-			luft.call(LP.ort("Grundstueck0") + Vector3(5, 13, -2), Vector3(-27, 0, 236))])
-		for i in ([] if st == 0 else range(4)):
-			bild.call("w_haus%d_%d" % [i, st], "Grundstueck%d" % i, Vector3(-6.5 if i % 2 else 1.5, 3.4, -9.0), Vector3(-2.6, 1.7, 0))
-	bild.call("w_forst", "Grundstueck0", Vector3(4.5, 4.0, -11.0), Vector3(2.6, 1.6, 0))
-	for i in 4:
-		bild.call("w_innen%d" % i, "Grundstueck%d" % i, Vector3(-2.6, 1.7, -1.3), Vector3(-3.2, 1.2, 2.5))
-	bild.call("w_garten_innen", "Gaertnerei", Vector3(-3.0, 1.7, -3.0), Vector3(-3.0, 1.0, 1.0))
-	bild.call("w_kapistall", "KapiStall", Vector3(-3.5, 3.4, -9.5), Vector3(0, 1.4, 0))
 
 
 static func zahl(main: Node) -> void:

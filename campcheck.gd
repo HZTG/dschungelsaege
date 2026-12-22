@@ -157,7 +157,7 @@ static func _paar(main: Node, a: Dictionary, b: Dictionary) -> Dictionary:
 		if absf(wa.end.y - wb.end.y) >= ZFIGHT or not _xz(wa, wb, 0.05):
 			return {}
 		var ov := Vector2(minf(wa.end.x, wb.end.x) - maxf(wa.position.x, wb.position.x), minf(wa.end.z, wb.end.z) - maxf(wa.position.z, wb.position.z))
-		if ov.x * ov.y < 0.01 or minf(ov.x, ov.y) < 0.05:
+		if ov.x * ov.y < 0.01:
 			return {}  # winzig (Mini-Modelle auf den Tischen), sieht keiner
 		var ma: Material = a.mi.material_override
 		if ma and ma == b.mi.material_override and ma is BaseMaterial3D and (ma as BaseMaterial3D).uv1_world_triplanar:

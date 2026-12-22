@@ -97,7 +97,7 @@ func bauen() -> void:
 	_huehner_bauen()
 	rauch = main.Rauch.neu(Color(0.78, 0.76, 0.74, 0.6), 12, 3.8, 1.0, 1.0, 0.15)
 	main.add_child(rauch)
-	rauch.position = LP.ort("Taverne") + Basis(Vector3.UP, LP.dreh("Taverne")) * Vector3(3.8, 10.6, 5.4)  # Mitte vom krummen Schornstein
+	rauch.position = LP.ort("Taverne") + Basis(Vector3.UP, LP.dreh("Taverne")) * Vector3(0, 10.0, 0)
 	licht_neu()
 
 

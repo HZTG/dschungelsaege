@@ -120,9 +120,6 @@ func bauen() -> void:
 	node.name = "HelferWerkplatz"
 	main.add_child(node)
 	_teil("Saegebock", Vector3.ZERO)
-	var dach := MeshInstance3D.new()  # Update 149: Sonnensegel mit Riesen-Säge
-	dach.mesh = main.glb_mesh("res://models/helferhof.glb", "WerkplatzSegel")
-	node.add_child(dach)
 	saege = _teil("Bogensaege", Vector3(0.25, 1.06, 0))
 	_teil("Stapelbett", STAPEL_POS)
 	_teil("Laterne", LATERNE_POS)

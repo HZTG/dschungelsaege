@@ -35,7 +35,7 @@ func _init() -> void:
 
 
 func _ort() -> void:
-	teil("Badehaus", Vector3.ZERO, 0.0, null, HANDEL)
+	teil("Badehaus")
 	schild("BADEHAUS", Vector3(0, 2.62, -1.765), 44)
 	vorhang = teil("BadVorhang", Vector3(-2.25, 2.2, -0.92))
 	vorhang.scale.x = 0.3

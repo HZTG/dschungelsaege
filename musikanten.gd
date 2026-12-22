@@ -1,14 +1,12 @@
 extends Node
 ## Musikant pro Zone: in jeder freigeschalteten Zone steht neben einem Trampelpfad eine eigene Figur auf einem Baumscheiben-Podest
 ## und spielt ihre eigene kleine Melodie (musikanten/zNN.ogg aus art/musikanten.py, sauber gestimmt, wird nie verstimmt abgespielt).
-## - Arme, Bogen, Schlegel und Balg machen genau die Töne der Aufnahme mit (Update 149, Hand-Listen wie bei der Band).
+## - Arme, Bogen, Schlegel und Balg gehen genau im Takt der Aufnahme mit.
 ## - Wer eine Weile zuhört, bekommt das Lied ins Liederbuch (Team). [E] öffnet das Liederbuch.
 ## - Eine Münze in den Hut (einmal am Tag je Musikant): Verbeugung und 3 Minuten "Ohrwurm" (etwas schneller laufen).
 ## Der Host sucht die Plätze (main.prog.musiker {"z": [x, z, Drehung]}), Lieder stehen in main.prog.lieder [z, ...]
 
 const Figuren := preload("res://figuren.gd")
-const SATZ := preload("res://bandsatz.gd")
-const NOTEN := preload("res://musikanten/noten.gd").NOTEN  # die Melodie jeder Aufnahme, Ton für Ton
 var main: Node
 var fk: Node
 var node: Node3D = null         # kein Ort im Camp: funktionen.gd überspringt die Platz-Suche
@@ -171,7 +169,7 @@ func _bauen(z: int) -> void:
 		fk.teil(n, GLB, "IPodest", Vector3(0, 0, 0))
 		h = 0.19
 	var f := Figuren.bauen(main, n, L[1], Vector3(0, h, 0), 0.0, L[2], L[3])
-	var d := {"n": n, "f": f, "teile": [], "l": Vector3.ZERO, "r": Vector3.ZERO, "pause": 0.4, "nick": 0.0, "ruf": 0.0, "bogen": null, "haende": _haende(z)}
+	var d := {"n": n, "f": f, "teile": [], "l": Vector3.ZERO, "r": Vector3.ZERO, "pause": 0.4, "nick": 0.0, "ruf": 0.0, "bogen": null}
 	fk.teil(n, GLB, "IHut", HUT_POS, 0.4)
 	var c: Vector3 = BRUST[L[1]]
 	match L[0]:
@@ -258,11 +256,10 @@ func _process(delta: float) -> void:
 func _ton(z: int, ab: float, delta: float) -> void:
 	var d: Dictionary = da[z]
 	var ton: AudioStreamPlayer3D = d.ton
-	var still: bool = ab > HOER + 6.0 or fk.gitarre.spielt_nah((da[z].n as Node3D).position, 40.0)  # Update 149: hört zu, wenn ein Spieler Gitarre spielt
 	if ton.playing:
-		d["blende"] = move_toward(float(d.get("blende", 0.0)), 0.0 if still else 1.0, delta * 1.2)  # kommt und geht weich
+		d["blende"] = move_toward(float(d.get("blende", 0.0)), 1.0 if ab <= HOER + 6.0 else 0.0, delta * 1.2)  # kommt und geht weich
 		ton.volume_db = linear_to_db(maxf(0.0001, float(main.cfg.sfx) / 100.0 * float(d.blende))) - 1.0
-		if still:
+		if ab > HOER + 6.0:
 			if float(d.blende) <= 0.0:
 				ton.stop()
 		elif ab < 8.0 and not z in lieder():
@@ -273,7 +270,7 @@ func _ton(z: int, ab: float, delta: float) -> void:
 				req_lied.rpc_id(1, z)
 		return
 	d.pause = float(d.pause) - delta
-	if ab < HOER and float(d.pause) <= 0.0 and not still:
+	if ab < HOER and float(d.pause) <= 0.0:
 		_spielen(z, 0.0)
 
 
@@ -285,25 +282,7 @@ func spielt_nah(pp: Vector3) -> bool:
 	return false
 
 
-## Zwei Hände mit ihren Tönen: Schlegel wechseln sich ab, sonst führt die rechte alles und w ist Tonhöhe 0..127 plus AUF im Wechsel
-func _haende(z: int) -> Array:
-	var h := [SATZ.Hand.new(), SATZ.Hand.new()]
-	var nt: Array = NOTEN[z]
-	var zwei: bool = LEUTE[z][0] in ["marimba", "trommel"]
-	var tief := 127
-	var hoch := 0
-	for i in range(1, nt.size(), 3):
-		tief = mini(tief, nt[i])
-		hoch = maxi(hoch, nt[i])
-	for i in nt.size() / 3:
-		var lage := (int(nt[i * 3 + 1]) - tief) * 127 / maxi(1, hoch - tief)
-		h[i % 2 if zwei else 1].dazu(nt[i * 3], lage | (SATZ.AUF if i % 2 == 1 else 0), nt[i * 3 + 2])
-	return h
-
-
 func _spielen(z: int, ab_s: float) -> void:
-	for h in da[z].haende:
-		h.i = 0
 	da[z].pause = PAUSE_S
 	da[z]["blende"] = 0.0
 	(da[z].ton as AudioStreamPlayer3D).volume_db = -60.0
@@ -339,74 +318,56 @@ func _bild(z: int, ab: float, delta: float) -> void:
 	if f.art in ["holz", "affe"]:
 		(f.kopf as Node3D).rotation.z = sin(b * PI * 0.5 + 0.6) * 0.1 * laut
 	var c: Vector3 = BRUST[f.art]
-	var ms := int((d.ton as AudioStreamPlayer3D).get_playback_position() * 1000.0) if an else -99999
-	for h in d.haende:
-		h.lauf(ms)
-	var re: SATZ.Hand = d.haende[1]
-	var lage := (re.wert(64) & 127) / 127.0               # Tonhöhe im Lied: 0 tiefster, 1 höchster Ton
-	d["lage"] = lerpf(float(d.get("lage", 0.5)), lage, minf(1.0, delta * 16.0))
-	lage = d.lage
-	var ton := 1.0 if an and re.klingt() else 0.0
-	var stoss := exp(-re.seit / 90.0) if an else 0.0      # kurz nach jedem Ton
-	var strich := re.strich() if an else 0.5
+	var s2 := sin(b * PI * 2.0)
 	var l := c
 	var r := c
 	match L[0]:
-		"banjo":  # links greift: hohe Töne näher am Bauch, rechts zupft jeden Ton
+		"banjo":
 			var hals := Vector3(-0.93, 0.37, 0)
-			l = c + hals * (0.54 - 0.24 * lage) + Vector3(0.08, 0, -0.04)
-			r = c + Vector3(0.12, -0.13 + 0.22 * strich, -0.1)
-		"floete":  # Finger wandern mit der Tonhöhe, bei langen Tönen macht er sich lang
+			l = c + hals * (0.42 + 0.09 * sin(floorf(b * 0.5) * 2.4)) + Vector3(0.08, 0, -0.04)
+			r = c + Vector3(0.12, -0.02 + 0.11 * s2 * laut, -0.1)
+		"floete":
 			var ri := Vector3(0, -0.52, -0.85)
-			l = MUND[f.art] + ri * (0.2 + 0.04 * lage)
-			r = MUND[f.art] + ri * (0.4 + 0.05 * (1.0 - lage) + 0.012 * stoss)
-			k.position.y = k.position.y * 0.4 + 0.05 * ton * lage
-		"marimba", "trommel":  # tiefe Töne links, hohe rechts, der Schlegel trifft genau mit dem Ton
+			l = MUND[f.art] + ri * (0.22 + 0.015 * sin(b * 9.0) * laut)
+			r = MUND[f.art] + ri * (0.42 + 0.015 * sin(b * 7.0) * laut)
+		"marimba", "trommel":
 			var mitte := Vector3(0, 0.66, -0.95) if f.art in ["holz", "affe"] else Vector3(0, 0.62, -0.95)
-			var breit := 0.42 if L[0] == "marimba" else 0.15
-			var zi := []
-			for q in 2:
-				var h: SATZ.Hand = d.haende[q]
-				var x := ((h.naechster(64) if h.bis < 300 or h.seit > 130 else h.wert(64)) & 127) / 127.0 * 2.0 - 1.0
-				var mx: float = lerpf(float(d.get("mx%d" % q, 0.0)), x, minf(1.0, delta * 18.0))
-				d["mx%d" % q] = mx
-				zi.append(mitte + Vector3(mx * breit + (0.1 if q == 1 else -0.1), 0.03 + (0.42 * h.hoehe(140) if an else 0.12), 0))
-			l = zi[0]
-			r = zi[1]
+			var breit := 0.34 if L[0] == "marimba" else 0.15
+			var hl := absf(cos(b * PI))          # schlägt abwechselnd auf jedem halben Schlag auf
+			var hr := absf(sin(b * PI))
+			l = mitte + Vector3(-breit + 0.14 * sin(floorf(b) * 1.9), 0.42 * hl * laut + 0.03, 0)
+			r = mitte + Vector3(breit + 0.14 * sin(floorf(b + 0.5) * 2.7), 0.42 * hr * laut + 0.03, 0)
 		"bass":
-			l = Vector3(-0.24, 1.52 - 0.3 * lage, -0.72)
-			r = Vector3(-0.17 + 0.16 * strich, 0.86, -0.72)
-		"akkordeon":  # der Balg wechselt mit jedem Ton die Richtung
-			d["zug"] = lerpf(float(d.get("zug", 0.235)), 0.155 + 0.17 * strich if an else 0.235, minf(1.0, delta * 5.0))
-			var zug: float = d.zug
+			l = Vector3(-0.24, 1.38 + 0.12 * sin(floorf(b * 0.5) * 2.1), -0.72)
+			r = Vector3(-0.1 + 0.08 * s2 * laut, 0.86, -0.72)
+		"akkordeon":
+			var zug := 0.235 + 0.09 * sin(b * PI * 0.5) * maxf(laut, 0.3)
 			(d.teile[0] as Node3D).position = c + Vector3(-zug, 0.0, 0)
 			(d.teile[1] as Node3D).position = c + Vector3(zug, 0.0, 0)
 			(d.teile[2] as Node3D).scale.x = (zug - 0.02) / 0.293
 			l = c + Vector3(-zug - 0.05, 0, 0.02)
-			r = c + Vector3(zug + 0.05, 0.12 * (lage - 0.5) - 0.02 * stoss, 0.02)
+			r = c + Vector3(zug + 0.05, 0.05 * s2 * laut, 0.02)
 		"horn":
 			l = MUND.holz + Vector3(-0.05, -0.24, -0.36)
 			r = MUND.holz + Vector3(0.05, -0.36, -0.52)
-			k.position.y = k.position.y * 0.3 + 0.03 * ton * lage
-		"geige":  # Bogen: ab, auf, ab ... so lange, wie der Ton dauert
+			k.position.y *= 0.3
+		"geige":
 			var g := _geige(f.art)
 			var hals := Vector3(-0.48, 0.05, -0.87)
 			var u := Vector3(-0.87, -0.12, 0.48).normalized()
-			var weg := clampf(re.seit / maxf(120.0, re.d[re.i - 1]), 0.0, 1.0) if an and re.i > 0 else 0.5
-			var zieht := (weg * 2.0 - 1.0) * (-1.0 if re.wert() & SATZ.AUF else 1.0)
-			d["bo"] = lerpf(float(d.get("bo", 0.0)), 0.14 * zieht, minf(1.0, delta * 25.0))
+			var strich := 0.14 * sin(b * PI) * laut
 			var kreuz := g + hals * 0.24 + Vector3(0, 0.11, 0)
 			var bo: Node3D = d.bogen
 			var ob := Vector3.UP.slide(u).normalized()
 			bo.basis = Basis(u.cross(ob), u, ob) * 1.1
-			bo.position = kreuz - u * (0.2 + float(d.bo)) + ob * 0.02
-			l = g + hals * (0.47 - 0.06 * lage)
+			bo.position = kreuz - u * (0.2 + strich) + ob * 0.02
+			l = g + hals * (0.44 + 0.01 * sin(b * 11.0))
 			r = bo.position - u * 0.13
 	_arm(f, "arm_l", l)
 	_arm(f, "arm_r", r)
 	if f.art == "tukan":  # kleine Flügel: weiter ausholen
-		(f.arm_l as Node3D).rotation.z -= 0.3 * (d.haende[0] as SATZ.Hand).hoehe(140) * laut
-		(f.arm_r as Node3D).rotation.z += 0.3 * re.hoehe(140) * laut
+		(f.arm_l as Node3D).rotation.z -= 0.3 * absf(s2) * laut
+		(f.arm_r as Node3D).rotation.z += 0.3 * absf(s2) * laut
 	var bl: Label3D = d.blase
 	d.ruf = float(d.ruf) - delta
 	if ab < 6.0 and float(d.ruf) < -25.0:

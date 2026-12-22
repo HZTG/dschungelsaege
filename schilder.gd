@@ -84,11 +84,6 @@ func setzen() -> void:
 	var xw := []
 	var fw := []
 	for k in LP.SCHILDER:
-		if main.baustellen and main.baustellen.zu(k):  # Update 149: noch nicht gebaut, dort steht die Bautafel
-			for l in texte.get(k, []):
-				l.queue_free()
-			texte.erase(k)
-			continue
 		var e: Array = LP.SCHILDER[k]
 		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(float(e[2]))), Vector3(e[0], 0, e[1]))
 		if main.station_pos.has(k):  # folgt seiner Station

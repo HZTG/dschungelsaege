@@ -189,8 +189,6 @@ func _malen() -> void:
 	# Stationen als kleine Medaillons
 	var ir := clampf(s * 0.05, 7.0, 12.0)
 	for k in m.station_pos:
-		if m.baustellen.zu(k):
-			continue
 		var q: Vector2 = auf.call(m.station_pos[k])
 		if q.distance_to(c) > rin - ir:
 			continue

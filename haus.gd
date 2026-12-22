@@ -6,12 +6,11 @@ extends Node
 ##   Die Axt-Wand zeigt eure gesammelten Äxte, das Trophäen-Brett Pokale für jeden Boss/Spezialbaum, den du gefällt hast.
 ## - Komfort = Haus-Stufe + Möbel: +1 % Geld beim Verkaufen je Komfort-Punkt (ausgeschlafen, max. +7 %).
 ## Rechts neben dem Haus liegt der eigene Forst (forst.gd), er hängt an denselben Grundstücken.
-## Daten: main.prog.haus {Name: {st: 0..3, holz: Punkte, m: {bett: 1, ...}}}. Modelle: art/wohnhaus.py (Häuser), art/haus.py (Möbel, Forst).
+## Daten: main.prog.haus {Name: {st: 0..3, holz: Punkte, m: {bett: 1, ...}}}. Modell: art/haus.py -> models/haus.glb.
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/haus.glb"
-const HGLB := "res://models/wohnhaus.glb"  # Update 149: vier Formen und Farben, je Grundstück eine (art/wohnhaus.py)
 const PLAETZE := 4
 const STRASSE_W := 3.1         # Wohnstraße im Westen des Camps (Winkel um die Camp-Mitte)
 const STRASSE_SCHRITT := 0.33   # etwa eine Grundstücksbreite auf 39 m
@@ -205,11 +204,6 @@ func _welt(i: int, lokal: Vector3) -> Vector3:
 	return (grund[i].node as Node3D).global_transform * lokal
 
 
-## Haus-Teil in der Form dieses Grundstücks (i = 0..3)
-func haus_mesh(mesh: String, i: int) -> Mesh:
-	return main.glb_mesh(HGLB, "%s%d" % [mesh, i % 4])
-
-
 func _mi(parent: Node3D, mesh: String, pos: Vector3, ry := 0.0) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(GLB, mesh)
@@ -228,13 +222,10 @@ func bauen() -> void:
 		haus.position = HAUS_POS
 		n.add_child(haus)
 		_mi(n, "HausStapel", STAPEL_POS)
-		var sb := MeshInstance3D.new()
-		sb.mesh = haus_mesh("HausSchild", i)
-		sb.position = SCHILD_POS
-		n.add_child(sb)
+		_mi(n, "HausSchild", SCHILD_POS)
 		var l := Label3D.new()
 		l.font = main.font_bold
-		l.font_size = 38
+		l.font_size = 30
 		l.pixel_size = 0.0045
 		l.modulate = Color(0.25, 0.14, 0.05)
 		l.outline_size = 0
@@ -252,7 +243,6 @@ func bauen() -> void:
 			for k in STAPEL_MAX:
 				var lm := MeshInstance3D.new()
 				lm.mesh = main.log_mesh
-				lm.material_override = main.log_mat_z(0)  # sonst sind die Stämme weiß
 				lm.rotation = Vector3(0, 0, PI / 2)
 				lm.scale = Vector3(0.75, 1.05, 0.75)
 				var reihe := k / 4
@@ -332,9 +322,7 @@ func auffrischen() -> void:
 			for c in haus.get_children():
 				if not (c is StaticBody3D):
 					c.queue_free()
-			var hm := MeshInstance3D.new()
-			hm.mesh = haus_mesh(MESH[st], i)
-			haus.add_child(hm)
+			var hm := _mi(haus, MESH[st], Vector3.ZERO)
 			hm.name = "Haus"
 			_waende(g.body, st)
 			if g.get("plopp", "") == "haus":

@@ -32,7 +32,7 @@ func bauen() -> void:
 	kasten.name = "Schaukasten"
 	main.add_child(kasten)
 	kasten.position = main.LP.ort("Schaukasten")
-	cl.mi("Schaukasten", kasten, Vector3.ZERO, 0.0, cl.PLATZ)
+	cl.mi("Schaukasten", kasten)
 	var glas: MeshInstance3D = cl.mi("SchaukastenGlas", kasten)
 	var gm := StandardMaterial3D.new()
 	gm.albedo_color = Color(0.75, 0.9, 1.0, 0.22)

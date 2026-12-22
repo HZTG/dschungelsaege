@@ -38,7 +38,7 @@ func brennt() -> bool:
 
 
 func _ort() -> void:
-	teil("Leuchtturm", Vector3.ZERO, 0.0, null, HANDEL)
+	teil("Leuchtturm")
 	schild("LEUCHTTURM", Vector3(0, 3.05, -1.63), 30, Color(1, 0.93, 0.78))
 	kopf_n = teil("TurmLampe", LAMPE)
 	linse = StandardMaterial3D.new()

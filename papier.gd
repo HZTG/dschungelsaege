@@ -58,7 +58,7 @@ func leim() -> bool:
 
 
 func _ort() -> void:
-	teil("Papiermuehle").mesh = main.glb_mesh("res://models/werkviertel.glb", "Papiermuehle")  # Update 149
+	teil("Papiermuehle")
 	schild("PAPIERMÜHLE", Vector3(2.2, 2.62, -1.925), 36)
 	schild("KARTOGRAF", Vector3(-2.35, 2.62, -1.925), 36)
 	for i in 3:

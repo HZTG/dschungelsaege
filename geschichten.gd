@@ -1,14 +1,13 @@
 extends Node3D
 ## Update 64 Geschichten & Geheimnisse: Opa Ewald am Lagerfeuer (Kapitel der Dschungel-Sage, Zonen-Auftraege, nachts
 ## Lagerfeuer-Geschichten, Abzeichen), 8 Hoehlenmalereien mit Schatz-Hinweisen und vergrabenen Schaetzen,
-## Sternwarte mit Sternbildern zum Nachzeichnen (sternwarte.gd). main.gd legt den Knoten als "Geschichten" auf jedem Rechner an.
+## Sternwarte mit Sternbildern zum Nachzeichnen. main.gd legt den Knoten als "Geschichten" auf jedem Rechner an.
 
 var main: Node
 var headless := false
 
 const GLB := "res://models/geschichten.glb"  # art/geschichten.py
 const LP := preload("res://lagerplan.gd")
-const Sternwarte := preload("res://sternwarte.gd")
 const WARTE_POS := Vector3(LP.PLAN.Sternwarte[0], 0, LP.PLAN.Sternwarte[1])
 const BILD_ZONES := [2, 3, 4, 5, 6, 7, 8, 9]
 const BILD_ICON := ["tool0", "affe", "affenkoenig", "ent", "fee", "item_kokos", "x_altar", "st_kapi"]
@@ -63,19 +62,16 @@ var opa: Node3D
 var opa_lbl: Label3D
 var marks := {}       # Schatz-X Knoten je k
 var bild_tex := {}
-var warte: Node3D     # sternwarte.gd (Update 149)
+var fern: MeshInstance3D
 var opa_tab := 0
 var tale_i := 0
 var star_sel: Array = []  # lokal: geklickte Punkte im aktuellen Sternbild
+var star_bg: Array = []
 
 
 func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
 	_collision()
-	warte = Sternwarte.new()
-	warte.name = "Sternwarte"
-	warte.main = main
-	add_child(warte)
 	if headless:
 		return
 	opa = Node3D.new()
@@ -89,6 +85,17 @@ func _ready() -> void:
 	opa.add_child(om)
 	opa_lbl = main._label("Opa Ewald\n[E] Geschichten", Vector3(0, 2.5, 0), opa, 38)
 	opa_lbl.modulate = Color(1, 0.9, 0.6)
+	var w := MeshInstance3D.new()
+	w.mesh = main.glb_mesh(GLB, "Sternwarte")
+	w.position = WARTE_POS
+	w.rotation.y = LP.dreh("Sternwarte")
+	add_child(w)
+	fern = MeshInstance3D.new()
+	fern.mesh = main.glb_mesh(GLB, "Fernrohr")
+	fern.position = Vector3(0, 2.7, 0.3)
+	w.add_child(fern)
+	var wl: Label3D = main._label("STERNWARTE\n[E] nachts Sterne gucken", Vector3(0, 5.2, 0), w, 64)
+	wl.modulate = Color(0.7, 0.8, 1.0)
 	for k in BILD_ZONES.size():
 		_build_bild(k)
 		var x := MeshInstance3D.new()
@@ -119,7 +126,7 @@ func schatz_pos(k: int) -> Vector3:
 
 
 func clear_spots() -> Array:
-	var a := [[WARTE_POS, 7.0], [opa_pos(), 1.5]]
+	var a := [[WARTE_POS, 4.5], [opa_pos(), 1.5]]
 	for k in BILD_ZONES.size():
 		a.append([bild_pos(k), 2.8])
 		a.append([schatz_pos(k), 1.8])
@@ -129,6 +136,21 @@ func clear_spots() -> Array:
 func _collision() -> void:
 	var sb := StaticBody3D.new()
 	add_child(sb)
+	for pos in [WARTE_POS]:
+		for sx in [-1, 1]:
+			for sz in [-1, 1]:
+				var cs := CollisionShape3D.new()
+				var bs := BoxShape3D.new()
+				bs.size = Vector3(0.3, 2.6, 0.3)
+				cs.shape = bs
+				cs.position = pos + Vector3(sx * 1.45, 1.3, sz * 1.45)
+				sb.add_child(cs)
+	var top := CollisionShape3D.new()
+	var tb := BoxShape3D.new()
+	tb.size = Vector3(3.2, 0.2, 3.2)
+	top.shape = tb
+	top.position = WARTE_POS + Vector3(0, 2.6, 0)
+	sb.add_child(top)
 	for k in BILD_ZONES.size():
 		var cs := CollisionShape3D.new()
 		var sp := SphereShape3D.new()
@@ -354,6 +376,8 @@ func _process(_delta: float) -> void:
 	if headless or not main.in_game:
 		return
 	var t := Time.get_ticks_msec() * 0.001
+	if fern:
+		fern.rotation.y = sin(t * 0.2) * 0.8
 	if opa and opa.get_child_count() > 0:
 		opa.get_child(0).rotation.x = sin(t * 0.9) * 0.02  # atmet / wippt
 
@@ -401,7 +425,8 @@ func use(t: Array) -> void:
 		"warte":
 			if main.is_night():
 				star_sel.clear()
-				warte.durchschauen()
+				star_bg.clear()
+				main.open_overlay("sterne")
 			else:
 				main.notify_local("Am Tag sieht man keine Sterne. Komm nachts wieder!")
 		"bild":
@@ -483,4 +508,58 @@ func fill_bild() -> void:
 
 
 func fill_sterne() -> void:
-	warte.fuellen(STERNBILDER, star_sel)
+	var g: Node = main.guistil
+	var body: VBoxContainer = main.overlay_body
+	var found: Array = main.prog.get("sternbilder", [])
+	main.overlay_title.text = "STERNWARTE  %d / %d" % [found.size(), STERNBILDER.size()]
+	var i := -1
+	for k in STERNBILDER.size():
+		if not k in found:
+			i = k
+			break
+	if i < 0:
+		g.kachel(body, "f_stern", main.guistil.GOLD, "Alle 6 Sternbilder gefunden!", "Du kennst den ganzen Himmel.", [], "card_max")
+		return
+	var sb: Dictionary = STERNBILDER[i]
+	g.leiste(body, "Sternbild: %s" % sb.name)
+	var v: VBoxContainer = g.blatt(body)
+	var sky := Control.new()
+	sky.custom_minimum_size = Vector2(620, 340)
+	sky.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(sky)
+	if star_bg.is_empty():
+		for k in 70:
+			star_bg.append(Vector3(randf(), randf(), randf_range(0.6, 1.8)))
+	var pts: Array = sb.p
+	sky.draw.connect(func():
+		sky.draw_rect(Rect2(Vector2.ZERO, sky.size), Color(0.04, 0.05, 0.15))
+		for s in star_bg:
+			sky.draw_circle(Vector2(s.x * sky.size.x, s.y * sky.size.y), s.z, Color(1, 1, 1, 0.5))
+		for k in range(1, star_sel.size()):
+			var a: Array = pts[star_sel[k - 1]]
+			var b: Array = pts[star_sel[k]]
+			sky.draw_line(Vector2(a[0], a[1]) * sky.size, Vector2(b[0], b[1]) * sky.size, Color(1, 0.85, 0.4), 3.0))
+	for k in pts.size():
+		var b := Button.new()
+		b.text = "★%d" % (k + 1)
+		b.flat = true
+		b.add_theme_font_size_override("font_size", 28)
+		var done: bool = k < star_sel.size()
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			b.add_theme_color_override(c, Color(1, 0.85, 0.3) if done else Color(0.9, 0.95, 1.0))
+		b.position = Vector2(pts[k][0] * 620 - 18, pts[k][1] * 340 - 22)
+		b.size = Vector2(36, 44)
+		var kk := k
+		b.pressed.connect(func():
+			if kk == star_sel.size():
+				star_sel.append(kk)
+				main.play_sfx("ping", null, -6.0, 0.8 + 0.1 * kk)
+				if star_sel.size() >= pts.size():
+					req_stern.rpc_id(1, i)
+					star_sel.clear()
+			elif kk != star_sel.size() - 1:
+				star_sel.clear()
+				main.play_sfx("klack", null, -6.0)
+			main._fill_overlay())
+		sky.add_child(b)
+	g.hinweis(body, "Falscher Stern? Dann fängst du wieder bei 1 an.")

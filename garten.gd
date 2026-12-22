@@ -1,5 +1,5 @@
 extends Node
-## Update 125 Gärtnerei & Baumhaus: ein Gewächshaus mit Hochbeeten und daneben ein Baumhaus auf Stelzen.
+## Update 125 Gärtnerei & Baumhaus: ein eingezäunter Garten mit Hochbeeten und daneben ein Baumhaus auf Stelzen.
 ## Gärtnerei: 6 Hochbeete (Bananen, Kokos, Melonen). [E] pflanzen, [E] gießen (schneller), [E] ernten.
 ##   Die Pflanzen wachsen sichtbar: Keimling, Busch, Busch mit Früchten. Gärtnerin Rosi gießt mit ihrer Kanne.
 ## Baumhaus: [E] an der Leiter klettert hoch. Oben: Fernrohr ([E] Rundblick mit Zoom) und Hängematte
@@ -10,7 +10,7 @@ var main: Node
 var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 
-const PLATZ := AABB(Vector3(-6.3, 0.1, -4.6), Vector3(13.2, 15.4, 9.2))
+const PLATZ := AABB(Vector3(-6.3, 0.1, -4.6), Vector3(13.2, 12.0, 9.2))
 const BEETE := [Vector3(-4.4, 0, -2.2), Vector3(-1.6, 0, -2.2), Vector3(-4.4, 0, 0.0), Vector3(-1.6, 0, 0.0), Vector3(-4.4, 0, 2.2), Vector3(-1.6, 0, 2.2)]
 const ARTEN := ["banane", "banane", "kokos", "kokos", "melone", "melone"]
 const FRUCHT := {"banane": "Banane", "kokos": "Kokos", "melone": "Melone"}
@@ -23,10 +23,6 @@ const FERNROHR := Vector3(5.8, 6.625, -1.5)
 const MATTE := Vector3(3.5, 6.625, -0.2)
 const MATTE_SEK := 720.0
 const STAMM := Vector3(3.5, 0, 3.4)
-const GLB := "wohnen"  # art/wohnen.py
-const LATERNEN := [Vector3(1.95, 8.6, 0.85), Vector3(5.3, 8.6, 0.85), Vector3(1.3, 6.36, -1.5), Vector3(5.7, 6.36, -1.5)]
-const SCHAUKEL := Vector3(4.7, 6.36, -0.3)
-const AUFZUG := Vector3(5.55, 8.74, -3.05)
 
 var node: Node3D
 var pflanzen: Array = []     # je Beet {n, busch, keim, fruechte: [], erde}
@@ -36,9 +32,6 @@ var rosi_warte := 2.0
 var fernrohr_an := false
 var fov_alt := 70.0
 var klettern := false
-var wippt: Array = []        # [Teil, Achse, Ausschlag, Tempo]: Laternen und Schaukel
-var eimer: Node3D
-var eimer_seil: Node3D
 var platz_t := 0.0
 var platziert := 0
 var tick := 0.0
@@ -151,15 +144,21 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "Gaertnerei"
 	main.add_child(node)
-	# Update 149: Gewächshaus mit Sonnenblume (art/wohnen.py), Mauer und Glas halten den Spieler auf, vorn die Tür
-	fk.teil(node, GLB, "GwHaus", Vector3.ZERO)
-	fk.teil(node, GLB, "GwGlas", Vector3.ZERO).material_override = fk.glas()
-	fk.schild(node, "GÄRTNEREI", Vector3(-3.0, 2.78, -3.67), 78, Color(0.3, 0.18, 0.08))
+	var holz := Color(0.55, 0.36, 0.2)
+	var hell := Color(0.7, 0.5, 0.3)
+	var erde := Color(0.32, 0.2, 0.12)
+	# Zaun (Bretterwand), vorn ein Eingang
+	fk.kiste(node, Vector3(6.0, 0.6, 0.08), Vector3(-3.0, 0.3, 3.5), hell)
+	fk.kiste(node, Vector3(0.08, 0.6, 6.92), Vector3(-5.96, 0.3, 0), hell)
+	fk.kiste(node, Vector3(2.4, 0.6, 0.08), Vector3(-4.8, 0.3, -3.5), hell)
+	fk.kiste(node, Vector3(2.4, 0.6, 0.08), Vector3(-1.2, 0.3, -3.5), hell)
+	fk.schild(node, "GÄRTNEREI", Vector3(-4.8, 0.32, -3.55), 26, Color(0.3, 0.18, 0.08))
 	for i in BEETE.size():
 		var bp: Vector3 = BEETE[i]
-		fk.teil(node, GLB, "GwBeet", bp)
-		var e = fk.teil(node, GLB, "GwErde", bp)
-		fk.schild(node, str(main.ITEMS[ARTEN[i]].name).to_upper(), bp + Vector3(0, 0.34, -0.8), 38, Color(0.3, 0.18, 0.08))
+		fk.kiste(node, Vector3(1.7, 0.3, 1.3), bp + Vector3(0, 0.15, 0), holz)
+		var e = fk.kiste(node, Vector3(1.5, 0.02, 1.1), bp + Vector3(0, 0.31, 0), erde)
+		var l = fk.schild(node, str(main.ITEMS[ARTEN[i]].name).to_upper(), bp + Vector3(0, 0.15, -0.66), 24, Color(0.95, 0.88, 0.7))
+		l.modulate = Color(0.95, 0.88, 0.7)
 		var pn := Node3D.new()
 		pn.position = bp + Vector3(0, 0.32, 0)
 		node.add_child(pn)
@@ -170,40 +169,37 @@ func bauen() -> void:
 			var w := float(k) * TAU / 3.0 + 0.5
 			fr.append(fk.teil(pn, "fruechte", FRUCHT[ARTEN[i]], Vector3(cos(w) * 0.42, 0.55, sin(w) * 0.38), w, 0.3))
 		pflanzen.append({"n": pn, "keim": keim, "busch": busch, "fruechte": fr, "erde": e})
-	fk.kollision(node, [[Vector3(6.0, 2.4, 0.08), Vector3(-3.0, 1.2, 3.5)], [Vector3(0.08, 2.4, 6.92), Vector3(-5.96, 1.2, 0)], [Vector3(0.08, 2.4, 6.92), Vector3(-0.04, 1.2, 0)],
-		[Vector3(2.4, 2.4, 0.08), Vector3(-4.8, 1.2, -3.5)], [Vector3(2.4, 2.4, 0.08), Vector3(-1.2, 1.2, -3.5)]])
+	fk.kollision(node, [[Vector3(6.0, 0.6, 0.08), Vector3(-3.0, 0.3, 3.5)], [Vector3(0.08, 0.6, 6.92), Vector3(-5.96, 0.3, 0)],
+		[Vector3(2.4, 0.6, 0.08), Vector3(-4.8, 0.3, -3.5)], [Vector3(2.4, 0.6, 0.08), Vector3(-1.2, 0.3, -3.5)]])
 	rosi = _figur("helfer", "Helfer7", Vector3(-3.0, 0, -1.1))
 	fk.teil(rosi.n, "camp2", "Kanne", Vector3(0.42, 0.55, -0.1), 0.0, 0.6)
-	_baumhaus()
+	_baumhaus(holz, hell)
 	_platz()
 
 
-## Update 149: echtes Baumhaus aus art/wohnen.py. Die Kollision passt zu Plattform, Seil-Geländer, Hütte, Stamm und Stelzen dort.
-func _baumhaus() -> void:
-	for k in ["BhStamm", "BhKrone", "BhHuette"]:
-		fk.teil(node, GLB, k, Vector3.ZERO)
-	fk.teil(node, GLB, "BhLeiter", LEITER)
-	fk.teil(node, GLB, "BhFernrohr", FERNROHR)
-	fk.teil(node, GLB, "BhMatte", MATTE)
-	for p in LATERNEN:
-		wippt.append([fk.teil(node, GLB, "BhLaterne", p), "z", 0.07, 1.3])
-	wippt.append([fk.teil(node, GLB, "BhSchaukel", SCHAUKEL), "x", 0.13, 1.15])
-	eimer = fk.teil(node, GLB, "BhEimer", AUFZUG)
-	eimer_seil = fk.teil(node, GLB, "BhSeil", AUFZUG)
-	_aufzug(0.0)
-	fk.schild(node, "BAUMHAUS", Vector3(4.25, 6.18, -2.69), 80, Color(0.3, 0.18, 0.08))
-	fk.kollision(node, [[Vector3(6.0, 0.25, 5.0), Vector3(3.5, 6.5, 0)], [Vector3(6.0, 0.25, 1.8), Vector3(3.5, 6.5, 3.4)], [Vector3(1.6, 10.0, 1.6), STAMM + Vector3(0, 5.0, 0)],
-		[Vector3(3.3, 3.0, 2.2), Vector3(3.5, 8.1, 2.55)], [Vector3(2.2, 3.0, 3.3), Vector3(3.5, 8.1, 2.55)],
+func _baumhaus(holz: Color, hell: Color) -> void:
+	var rinde := Color(0.42, 0.28, 0.16)
+	fk.teil(node, "wunder", "BaumhausBaum", STAMM).material_override = main.zonen.blick_stoff  # art/wunder.py
+	fk.kiste(node, Vector3(6.0, 0.25, 5.0), Vector3(3.5, 6.5, 0), holz)  # Plattform
+	for sp in [Vector3(0.8, 0, -2.2), Vector3(6.2, 0, -2.2), Vector3(0.8, 0, 2.2), Vector3(6.2, 0, 2.2)]:  # Stelzen
+		fk.rolle(node, 0.15, 6.375, sp + Vector3(0, 3.1875, 0), rinde, 6)
+	fk.kiste(node, Vector3(1.0, 0.9, 0.08), Vector3(1.0, 7.075, -2.46), hell)  # Geländer, Lücke für die Leiter
+	fk.kiste(node, Vector3(4.0, 0.9, 0.08), Vector3(4.5, 7.075, -2.46), hell)
+	fk.kiste(node, Vector3(0.08, 0.9, 4.92), Vector3(0.54, 7.075, 0.04), hell)
+	fk.kiste(node, Vector3(0.08, 0.9, 4.92), Vector3(6.46, 7.075, 0.04), hell)
+	fk.kiste(node, Vector3(6.0, 0.2, 2.0), Vector3(3.5, 9.0, 1.5), Color(0.62, 0.28, 0.2))  # Dach über der Hängematte
+	fk.rolle(node, 0.08, 2.275, Vector3(0.9, 7.7625, 0.6), holz, 6)
+	fk.rolle(node, 0.08, 2.275, Vector3(6.1, 7.7625, 0.6), holz, 6)
+	var lt = fk.teil(node, "werkstatt", "Leiter", LEITER, 0.0)
+	lt.scale = Vector3(1.0, 2.2, 1.0)
+	fk.teil(node, "geschichten", "Fernrohr", FERNROHR, 0.0)
+	fk.teil(node, "werkstatt", "Haengematte", MATTE, 0.0)
+	fk.schild(node, "BAUMHAUS", Vector3(3.5, 6.5, -2.51), 30, Color(0.3, 0.18, 0.08))
+	fk.kollision(node, [[Vector3(6.0, 0.25, 5.0), Vector3(3.5, 6.5, 0)], [Vector3(1.6, 10.0, 1.6), STAMM + Vector3(0, 5.0, 0)],
 		[Vector3(1.0, 0.9, 0.08), Vector3(1.0, 7.075, -2.46)], [Vector3(4.0, 0.9, 0.08), Vector3(4.5, 7.075, -2.46)],
-		[Vector3(0.08, 0.9, 6.7), Vector3(0.54, 7.075, 0.93)], [Vector3(0.08, 0.9, 6.7), Vector3(6.46, 7.075, 0.93)], [Vector3(6.0, 0.9, 0.08), Vector3(3.5, 7.075, 4.26)],
+		[Vector3(0.08, 0.9, 4.92), Vector3(0.54, 7.075, 0.04)], [Vector3(0.08, 0.9, 4.92), Vector3(6.46, 7.075, 0.04)],
 		[Vector3(0.3, 6.4, 0.3), Vector3(0.8, 3.2, -2.2)], [Vector3(0.3, 6.4, 0.3), Vector3(6.2, 3.2, -2.2)],
 		[Vector3(0.3, 6.4, 0.3), Vector3(0.8, 3.2, 2.2)], [Vector3(0.3, 6.4, 0.3), Vector3(6.2, 3.2, 2.2)]])
-
-
-## Der Eimer fährt langsam rauf und runter, oben und unten macht er kurz Pause
-func _aufzug(t: float) -> void:
-	eimer.position.y = lerpf(0.8, 7.7, smoothstep(-0.7, 0.7, sin(t * 0.4 - PI / 2)))
-	eimer_seil.scale.y = AUFZUG.y - eimer.position.y
 
 
 func _figur(glb: String, mesh: String, pos: Vector3) -> Dictionary:
@@ -243,10 +239,6 @@ func _process(delta: float) -> void:
 		tick = 0.25
 		_wachsen()
 	_rosi(delta)
-	var t := Time.get_ticks_msec() * 0.001
-	for i in wippt.size():
-		(wippt[i][0] as Node3D).rotation[wippt[i][1]] = sin(t * float(wippt[i][3]) + i) * float(wippt[i][2])
-	_aufzug(t)
 	var z := _ziel()
 	if not z.is_empty():
 		_karte(z)
@@ -268,7 +260,7 @@ func _wachsen() -> void:
 			var reif: float = clampf((st - 0.65) / 0.35, 0.0, 1.0)
 			fr.scale = Vector3.ONE * lerpf(0.1, 0.3, reif)
 			fr.position.y = 0.55 * busch.scale.y / 0.75
-		(pf.erde as MeshInstance3D).mesh = main.glb_mesh("res://models/%s.glb" % GLB, "GwErdeNass" if gegossen(i) and st < 1.0 else "GwErde")
+		(pf.erde as MeshInstance3D).material_override = fk.mat(Color(0.22, 0.13, 0.08) if gegossen(i) and st < 1.0 else Color(0.32, 0.2, 0.12))
 		if st >= 1.0:  # reif: Früchte wippen
 			busch.rotation.z = sin(Time.get_ticks_msec() * 0.003 + i) * 0.04
 
@@ -462,6 +454,6 @@ func posen() -> void:
 		var b := beete()
 		for i in b.size():  # alle Wachstums-Stufen nebeneinander
 			b[i] = {"start": jetzt() - WACHS * [0.1, 0.45, 0.8, 1.0, 0.0, 0.6][i], "gegossen": i == 2}
-		ma._pose(n.global_transform * Vector3(-3.0, 0.5, -3.0), n.global_transform * Vector3(-3.0, 0.3, 0.0), -0.3)])
+		ma._pose(n.global_transform * Vector3(-3.0, 0.5, -7.0), n.global_transform * Vector3(-3.0, 0.3, 0.0), -0.3)])
 	ma.shot_posen.append(["baumhaus", func(): ma._pose(n.global_transform * Vector3(3.5, 0.5, -11.0), n.global_transform * Vector3(3.5, 6.5, 0.0), 0.15)])
 	ma.shot_posen.append(["baumhaus_oben", func(): ma._pose(n.global_transform * Vector3(1.6, 6.7, -1.9), n.global_transform * Vector3(5.0, 7.0, 0.5), -0.15)])

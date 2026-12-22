@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://q23xxmbueb38"
-path="res://.godot/imported/handel.glb-e55323ebd72dc0aa7e19e1c1fe4c32a3.scn"
+uid="uid://bpaqej5vnsybc"
+path="res://.godot/imported/schreinerei.glb-235871ff6bcf0862745f9bedf8082538.scn"
 
 [deps]
 
-source_file="res://models/handel.glb"
-dest_files=["res://.godot/imported/handel.glb-e55323ebd72dc0aa7e19e1c1fe4c32a3.scn"]
+source_file="res://models/schreinerei.glb"
+dest_files=["res://.godot/imported/schreinerei.glb-235871ff6bcf0862745f9bedf8082538.scn"]
 
 [params]
 

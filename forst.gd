@@ -661,7 +661,7 @@ func posen() -> void:
 		await get_tree().create_timer(0.6).timeout])
 	ma.shot_posen.append(["stamm_guete", func():
 		var lp = ma.local_player
-		var fw: Vector3 = ma._flat(-lp.blick().basis.z).normalized()
+		var fw: Vector3 = ma._flat(-lp.cam.global_basis.z).normalized()
 		for q in 4:
 			var mi := MeshInstance3D.new()
 			mi.mesh = ma.log_mesh
@@ -677,12 +677,9 @@ func check_innen() -> void:
 	var mb := func(mesh: String, pos: Vector3, sk := 1.0, ry := 0.0) -> AABB:
 		var m: Mesh = main.glb_mesh(GLB, mesh)
 		return Transform3D(Basis(Vector3.UP, ry).scaled(Vector3.ONE * sk), pos) * m.get_aabb()
-	var hb: AABB = main.haus.haus_mesh("HausBlock", 0).get_aabb()  # Update 149: vier Formen, zusammen die größte Hülle
-	for k in range(1, 4):
-		hb = hb.merge(main.haus.haus_mesh("HausBlock", k).get_aabb())
-	teile.append(["haus", AABB(main.haus.HAUS_POS + hb.position, hb.size)])
+	teile.append(["haus", mb.call("HausBlock", main.haus.HAUS_POS)])
 	teile.append(["stapel", mb.call("HausStapel", main.haus.STAPEL_POS)])
-	teile.append(["schild", AABB(main.haus.SCHILD_POS + main.haus.haus_mesh("HausSchild", 0).get_aabb().position, main.haus.haus_mesh("HausSchild", 0).get_aabb().size)])
+	teile.append(["schild", mb.call("HausSchild", main.haus.SCHILD_POS)])
 	teile.append(["fass", mb.call("ForstFass", FASS)])
 	teile.append(["kanne", mb.call("ForstKanne", KANNE)])
 	for b in BEETE.size():

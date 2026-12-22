@@ -40,7 +40,7 @@ func bauen() -> void:
 		piv.add_child(t)
 		tueren.append([piv, k[1]])
 	main._box(Vector3(2.1, 2.8, 0.9), Vector3(0, 1.4, 0), Color.WHITE, root).get_child(1).visible = false
-	main._label("KLEIDERSCHRANK", Vector3(0, 4.35, 0), root, 44)
+	main._label("KLEIDERSCHRANK", Vector3(0, 3.6, 0), root, 44)
 	cam = Camera3D.new()
 	cam.fov = 50.0
 	main.add_child(cam)

@@ -225,8 +225,6 @@ func _process(delta: float) -> void:
 	rig.visible = true
 	for c in rig.get_children():
 		(c as Node3D).visible = false
-	if main.funktionen and main.funktionen.gitarre.ich_an:  # beide Hände sind an der Gitarre
-		return
 	if frei_t >= 0.0:
 		at = frei_t
 	elif anim != "":

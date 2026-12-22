@@ -314,6 +314,7 @@ func auf_fx(id: int, peer: int, beute: Array) -> void:
 	for b in beute:
 		var anz := 1
 		var mesh: Mesh
+		var mat: Material = null
 		if b[0] == "geld":
 			anz = 6 + r * 3
 			mesh = main.glb_mesh(w.GLB, "Muenze")
@@ -321,12 +322,12 @@ func auf_fx(id: int, peer: int, beute: Array) -> void:
 			mesh = main.glb_mesh(w.GLB, "Schluessel")
 		else:
 			anz = mini(int(b[1]), 3)
-			var probe := MeshInstance3D.new()
-			main.item_modell(probe, str(b[0]), 1.0)
-			mesh = probe.mesh
-			probe.free()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.22, 0.22, 0.22)
+			mesh = bm
+			mat = main._mat(main.ITEMS[b[0]].color if main.ITEMS.has(b[0]) else Color.WHITE)
 		for j in anz:
-			_flug(mesh, start, ziel, k * 0.07 + 0.3, 2.0 if b[0] == "schluessel" else 1.6)
+			_flug(mesh, mat, start, ziel, k * 0.07 + 0.3, 2.0 if b[0] == "schluessel" else 1.6)
 			k += 1
 		var txt: String = main.fmt(float(b[1])) if b[0] == "geld" else ("Schlüssel!" if b[0] == "schluessel" else "+%d %s" % [int(b[1]), main.ITEMS[b[0]].name if main.ITEMS.has(b[0]) else b[0]])
 		var col: Color = Color(1, 0.85, 0.3) if b[0] == "geld" else FARBEN[r].lightened(0.3)
@@ -335,9 +336,11 @@ func auf_fx(id: int, peer: int, beute: Array) -> void:
 
 
 ## Ein Stück Beute fliegt im Bogen aus der Kiste zum Öffner
-func _flug(mesh: Mesh, a: Vector3, b: Vector3, verz: float, sk: float) -> void:
+func _flug(mesh: Mesh, mat: Material, a: Vector3, b: Vector3, verz: float, sk: float) -> void:
 	var m := MeshInstance3D.new()
 	m.mesh = mesh
+	if mat:
+		m.material_override = mat
 	m.scale = Vector3.ONE * sk
 	m.visible = false
 	main.add_child(m)

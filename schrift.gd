@@ -267,7 +267,7 @@ func _papier(g: Dictionary, feld: Rect2, z: float) -> void:
 		g.eltern.add_child(g.papier)
 	g.papier.transform = Transform3D(g.basis, g.null_pos + g.basis * Vector3(feld.get_center().x, feld.get_center().y, z))
 	var r := clampf(feld.size.y * 0.035, 0.004, 0.02)
-	g.papier.get_child(0).transform = Transform3D(Basis.from_scale(Vector3(feld.size.x, feld.size.y, 0.018)), Vector3(0, 0, -0.012))  # weit genug dahinter, sonst flimmern liegende Zettel
+	g.papier.get_child(0).transform = Transform3D(Basis.from_scale(Vector3(feld.size.x, feld.size.y, 0.018)), Vector3.ZERO)
 	g.papier.get_child(1).transform = Transform3D(Basis.from_scale(Vector3(feld.size.x - r * 2.0, feld.size.y - r * 2.0, 0.026)), Vector3.ZERO)
 
 

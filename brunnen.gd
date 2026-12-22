@@ -149,7 +149,7 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "Wunschbrunnen"
 	main.add_child(node)
-	fk.teil(node, "spassviertel", "Brunnen", Vector3.ZERO)
+	fk.teil(node, GLB, "Brunnen", Vector3.ZERO)
 	for i in 3:
 		var w: MeshInstance3D = fk.teil(node, GLB, "Walze", Vector3(-0.58 + i * 0.58, WALZE_H, 0))
 		w.rotation.x = winkel([0, 4, 5][i])
@@ -158,7 +158,7 @@ func bauen() -> void:
 	eimer = fk.teil(node, GLB, "Eimer", Vector3(0, 0.3, 0))
 	seil = fk.kiste(node, Vector3(0.03, 1.0, 0.03), Vector3(0, 1.3, 0), Color(0.78, 0.65, 0.42))
 	frosch = fk.teil(node, "zonen", "UferFrosch", Vector3(0.72, 0.91, -0.72), -0.5, 1.0)
-	fk.schild(node, "WUNSCHBRUNNEN", Vector3(0, 2.62, -0.59), 30, Color(0.3, 0.18, 0.08))
+	fk.schild(node, "WUNSCHBRUNNEN", Vector3(0, 2.62, -0.55), 30, Color(0.3, 0.18, 0.08))
 	fk.kollision(node, [[Vector3(2.3, 0.95, 2.3), Vector3(0, 0.47, 0)], [Vector3(0.25, 3.0, 0.3), Vector3(-1.06, 1.5, 0)], [Vector3(0.25, 3.0, 0.3), Vector3(1.06, 1.5, 0)]])
 	_eimer(0.0)
 	fk.verstecken(self)

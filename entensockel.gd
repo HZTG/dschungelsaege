@@ -15,7 +15,7 @@ func bauen() -> void:
 	name = "EntenSockel"
 	position = main.LP.ort("Ente")
 	rotation.y = main.LP.dreh("Ente")
-	main._part(self, main.glb_mesh("res://models/platz.glb", "EntenSockel"), null, Vector3.ZERO)
+	main._part(self, main.glb_mesh("res://models/ente.glb", "EntenSockel"), null, Vector3.ZERO)
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	var bx := BoxShape3D.new()

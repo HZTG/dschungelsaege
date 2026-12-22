@@ -558,9 +558,14 @@ func bauen() -> void:
 	staender = Node3D.new()
 	staender.name = "AxtStaender"
 	main.add_child(staender)
-	var holz := MeshInstance3D.new()  # art/werkviertel.py
-	holz.mesh = main.glb_mesh("res://models/werkviertel.glb", "AxtStaenderHolz")
-	staender.add_child(holz)
+	var holz := StandardMaterial3D.new()
+	holz.albedo_color = Color(0.45, 0.28, 0.14)
+	main.pixelize_mat(holz, 0.5)
+	for x in [-1.15, 1.15]:
+		_klotz(Vector3(0.16, 2.0, 0.16), Vector3(x, 1.0, 0), holz)
+		_klotz(Vector3(0.5, 0.12, 0.7), Vector3(x, 0.06, 0), holz)
+	_klotz(Vector3(2.5, 0.14, 0.14), Vector3(0, 1.85, 0), holz)
+	_klotz(Vector3(2.5, 0.14, 0.14), Vector3(0, 0.95, 0), holz)
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
@@ -572,6 +577,16 @@ func bauen() -> void:
 	var lbl: Label3D = main._label("Axt-Ständer", Vector3(0, 2.35, 0), staender, 30)
 	lbl.add_to_group("wname")
 	get_tree().create_timer(15.0).timeout.connect(_platz)
+
+
+func _klotz(size: Vector3, pos: Vector3, m: Material) -> void:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = size
+	mi.mesh = bm
+	mi.material_override = m
+	mi.position = pos
+	staender.add_child(mi)
 
 
 func _platz() -> void:

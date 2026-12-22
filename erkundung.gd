@@ -11,7 +11,6 @@ var main: Node
 var bf: Node  # berufe.gd
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/berufe.glb"
-const GLB_A := "res://models/abenteuer.glb"  # Update 149: Tor, Logbuch und Ausguck neu (art/abenteuer.py)
 const PLATZ := AABB(Vector3(-4.5, 0.05, -2.5), Vector3(9.4, 5.0, 11.8))
 const DAUER := 420.0
 const SPAEHER_TEMPO := 0.8
@@ -39,7 +38,7 @@ func bauen() -> void:
 	main.add_child(node)
 	for t in [["Tor", Vector3.ZERO], ["Steg", Vector3.ZERO], ["Logbuch", LOG_POS]]:
 		var mi := MeshInstance3D.new()
-		mi.mesh = main.glb_mesh(GLB if t[0] == "Steg" else GLB_A, t[0])
+		mi.mesh = main.glb_mesh(GLB, t[0])
 		mi.position = t[1]
 		node.add_child(mi)
 	ausguck = Node3D.new()
@@ -47,7 +46,7 @@ func bauen() -> void:
 	ausguck.position = AUSGUCK_POS
 	node.add_child(ausguck)
 	var am := MeshInstance3D.new()
-	am.mesh = main.glb_mesh(GLB_A, "Ausguck")
+	am.mesh = main.glb_mesh(GLB, "Ausguck")
 	ausguck.add_child(am)
 	bf._schild(node, "ERKUNDUNG", Vector3(0, 2.55, -0.11), 34)
 	bf._schild(node, "LOGBUCH", LOG_POS + Vector3(0, 2.33, -0.11), 28)

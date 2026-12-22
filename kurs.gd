@@ -63,7 +63,7 @@ func bauen() -> void:
 	node.name = "HolzKurs"
 	main.add_child(node)
 	var m := MeshInstance3D.new()
-	m.mesh = main.glb_mesh("res://models/handel.glb", "KursTafel")  # Update 149: art/handel.py
+	m.mesh = main.glb_mesh(GLB, "KursTafel")
 	node.add_child(m)
 	var body := StaticBody3D.new()
 	node.add_child(body)
@@ -364,7 +364,7 @@ func _schaut() -> bool:
 	var ziel: Vector3 = node.global_transform * Vector3(0, 1.9, 0)
 	if main._flat(lp.global_position).distance_to(main._flat(ziel)) > 10.0:
 		return false
-	return (-lp.blick().basis.z).dot((ziel - lp.blick().origin).normalized()) > 0.85
+	return (-lp.cam.global_transform.basis.z).dot((ziel - lp.cam.global_position).normalized()) > 0.85
 
 
 func _karte() -> void:

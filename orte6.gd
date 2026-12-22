@@ -31,20 +31,20 @@ func bauen() -> void:
 		n.name = {"pult": "Lesepult", "karte": "Kartentisch", "brett": "TeamBrett"}[k]
 		main.add_child(n)
 		dinge[k] = n
-	w.modell("Lesepult", dinge.pult, Vector3.ZERO, AABB(Vector3(-0.35, 0, -0.3), Vector3(0.7, 1.2, 0.6)), w.PLATZ_GLB)
+	w.modell("Lesepult", dinge.pult, Vector3.ZERO, AABB(Vector3(-0.35, 0, -0.3), Vector3(0.7, 1.2, 0.6)))
 	var kipp := Node3D.new()  # Schrift liegt auf der aufgeschlagenen Seite
 	kipp.position = Vector3(0, 1.24, 0)
 	kipp.rotation.x = 1.2
 	dinge.pult.add_child(kipp)
 	pult_lbl = w.schild("", Vector3(0, 0, -0.06), kipp, 14)
-	w.modell("Kartentisch", dinge.karte, Vector3.ZERO, AABB(Vector3(-1.35, 0, -1.35), Vector3(2.7, 1.05, 2.7)), w.PLATZ_GLB)
+	w.modell("Kartentisch", dinge.karte, Vector3.ZERO, AABB(Vector3(-1.35, 0, -1.35), Vector3(2.7, 1.05, 2.7)))
 	w.schild("WELTKARTE", Vector3(0, 0.96, -1.37), dinge.karte, 22)
 	for i in 6:
 		var p = w.modell("KartenPin", dinge.karte)
 		p.material_override = main._mat(PIN_FARBEN[i])
 		p.visible = false
 		pins.append(p)
-	w.modell("TeamBrett", dinge.brett, Vector3.ZERO, AABB(Vector3(-1.4, 0, -0.2), Vector3(2.8, 2.5, 0.4)), w.PLATZ_GLB)
+	w.modell("TeamBrett", dinge.brett, Vector3.ZERO, AABB(Vector3(-1.4, 0, -0.2), Vector3(2.8, 2.5, 0.4)))
 	w.schild("UNSER TEAM", Vector3(0, 2.25, -0.12), dinge.brett, 30)
 	for i in 4:
 		var l = w.schild("", Vector3(-0.93 + i * 0.62, 1.6, -0.1), dinge.brett, 18)

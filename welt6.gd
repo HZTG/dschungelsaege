@@ -12,7 +12,6 @@ extends Node
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/welt6.glb"
-const PLATZ_GLB := "res://models/platz.glb"  # Update 149: art/platz.py
 
 var kisten: Node
 var ritz: Node
@@ -153,9 +152,9 @@ func platz(n: Node3D, aabb: AABB, mitte: Vector3, radien: Array, zu: Vector3) ->
 
 
 ## Welt-Modell aus welt6.glb (mit Kollision als Kiste, wenn box.size > 0)
-func modell(name: String, parent: Node, pos := Vector3.ZERO, box := AABB(), glb := GLB) -> MeshInstance3D:
+func modell(name: String, parent: Node, pos := Vector3.ZERO, box := AABB()) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh(glb, name)
+	mi.mesh = main.glb_mesh(GLB, name)
 	mi.position = pos
 	parent.add_child(mi)
 	if box.size != Vector3.ZERO:

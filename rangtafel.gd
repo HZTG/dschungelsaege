@@ -62,8 +62,8 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "Rangtafel"
 	main.add_child(node)
-	var t := _teil("RangTafel", TAFEL)
-	var r := _teil("RangRegal", REGAL)
+	var t := _teil("Tafel", TAFEL)
+	var r := _teil("Regal", REGAL)
 	var body := StaticBody3D.new()
 	node.add_child(body)
 	for b in [[Vector3(0.3, 3.9, 0.3), TAFEL + Vector3(-2.68, 1.95, 0)], [Vector3(0.3, 3.9, 0.3), TAFEL + Vector3(2.68, 1.95, 0)],
@@ -97,7 +97,7 @@ func bauen_schrift(t: Node3D, r: Node3D) -> void:
 			z.append(l)
 		zeilen.append(z)
 	rekorde = _schild("", t, Vector3(0, 0.8, -0.095), 0.15, true)
-	_schild("POKALE", r, Vector3(0, 2.34, -0.37), 0.24, true)
+	_schild("POKALE", r, Vector3(0, 2.34, -0.365), 0.24, true)
 	var i := 0
 	for e in main.ERFOLGE:
 		var x := 1.15 - (i % 6) * 0.46  # von vorne gesehen von links nach rechts, oberstes Fach zuerst
@@ -119,7 +119,7 @@ func bauen_schrift(t: Node3D, r: Node3D) -> void:
 
 func _teil(teil: String, pos: Vector3) -> Node3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh("res://models/spassviertel.glb", teil)
+	mi.mesh = main.glb_mesh(GLB, teil)
 	mi.position = pos
 	node.add_child(mi)
 	return mi

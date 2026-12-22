@@ -33,7 +33,7 @@ func bauen() -> void:
 	tafel.name = "Kreidetafel"
 	main.add_child(tafel)
 	tafel.position = main._flat(main.FIRE_POS) + Vector3(-4.5, 0, 2.0)
-	cl.mi("Kreidetafel", tafel, Vector3.ZERO, 0.0, cl.PLATZ)
+	cl.mi("Kreidetafel", tafel)
 	tafel_txt = Label3D.new()
 	tafel_txt.font = main.font_bold
 	tafel_txt.font_size = 26
@@ -43,7 +43,7 @@ func bauen() -> void:
 	tafel_txt.width = 290
 	tafel_txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tafel_txt.position = Vector3(0, 1.25, -0.29)  # Blender y 0.25 -> Godot z -0.25, knapp davor
-	tafel_txt.rotation = Vector3(-0.12, PI, 0)  # so schräg wie die Tafel (oben nach hinten), sonst steckt die halbe Schrift im Holz
+	tafel_txt.rotation = Vector3(0.12, PI, 0)  # so schräg wie die Tafel, sonst steckt die obere Hälfte im Holz
 	tafel.add_child(tafel_txt)
 	var body := StaticBody3D.new()
 	var cs := CollisionShape3D.new()

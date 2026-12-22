@@ -64,7 +64,7 @@ func ausgabe() -> Dictionary:
 
 
 func _ort() -> void:
-	teil("ZeitungsHaus", Vector3.ZERO, 0.0, null, HANDEL)
+	teil("ZeitungsHaus")
 	schild("DSCHUNGEL-ZEITUNG", Vector3(0, 3.2, -1.465), 44)
 	laterne(Vector3(0, 2.6, -0.6))
 	platte = teil("PressPlatte", PLATTE)

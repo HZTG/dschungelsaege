@@ -21,9 +21,6 @@ const TRESEN := Vector3(-2.4, 0, -1.6)
 const WIRT := Vector3(-2.4, 0, -0.75)
 const TISCHE := [Vector3(1.6, 0, -3.0), Vector3(-1.4, 0, -5.4), Vector3(2.4, 0, -6.6)]
 const BUEHNE := Vector3(-3.6, 0, -7.0)
-const GLB := "spassviertel"                 # art/spassviertel.py
-const RIESENKRUG := Vector3(3.0, 0, -1.05)  # steht rechts neben der Tür
-const TOR := Vector3(0, 0, -8.95)
 const NAMEN := ["Horst", "Hilde", "Pablo", "Greta", "Kalle", "Mia", "Udo", "Lotte"]
 const FIGUREN := [["kunden", "Kunde0"], ["helfer", "Helfer1"], ["kunden", "Kunde1"], ["helfer", "Helfer4"], ["kunden", "Kunde3"], ["helfer", "Helfer6"], ["kunden", "Kunde4"], ["helfer", "Helfer2"]]
 const BRING := {"banane": [2, 5], "kokos": [2, 4], "melone": [1, 3], "harz": [3, 6], "pilz": [2, 4], "fisch": [1, 3]}
@@ -126,7 +123,7 @@ func trinken_fx(s: int, i: int) -> void:
 	var p = main._player(s)
 	var von: Vector3 = (drinks_n[i] as Node3D).global_position
 	if p:
-		var krug = fk.teil(main, GLB, "TavKrug", von, 0.0, 1.4)
+		var krug = fk.rolle(main, 0.12, 0.22, von, Color(0.6, 0.4, 0.22), 7)
 		var ziel: Vector3 = p.global_position + Vector3(0, 1.6, 0)
 		var tw: Tween = krug.create_tween()
 		tw.tween_method(func(t: float): krug.global_position = von.lerp(ziel, t) + Vector3(0, sin(t * PI) * 0.8, 0), 0.0, 1.0, 0.5)
@@ -202,15 +199,15 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "Taverne"
 	main.add_child(node)
-	var haus := Node3D.new()  # art/spassviertel.py: krummes Haus mit Riesen-Bierkrug davor
-	node.add_child(haus)
-	fk.teil(haus, GLB, "Taverne", Vector3(0, 0, 4.0))
-	fk.teil(haus, GLB, "TavRiesenkrug", RIESENKRUG)
-	fk.teil(node, GLB, "TavBoden", Vector3(0, 0, -4.65))  # Dielen vom Biergarten
+	var holz := Color(0.55, 0.36, 0.2)
+	var hell := Color(0.72, 0.52, 0.32)
+	fk.teil(node, "basis", "Taverne", Vector3(0, 0, 4.0))
+	fk.kiste(node, Vector3(10.0, 0.06, 8.5), Vector3(0, 0.03, -4.65), Color(0.5, 0.34, 0.2))  # Dielen vom Biergarten
 	innen = Node3D.new()  # alles, was auf den Dielen steht
 	innen.position.y = 0.06
 	node.add_child(innen)
-	fk.teil(innen, GLB, "TavTheke", TRESEN)
+	fk.kiste(innen, Vector3(3.6, 1.1, 0.8), TRESEN + Vector3(0, 0.55, 0), holz)
+	fk.kiste(innen, Vector3(3.8, 0.08, 1.0), TRESEN + Vector3(0, 1.14, 0), hell)
 	for i in DRINKS.size():
 		var d := Node3D.new()
 		d.position = TRESEN + Vector3(-1.2 + i * 1.2, 1.18, -0.1)
@@ -218,17 +215,24 @@ func bauen() -> void:
 		fk.teil(d, "werkstatt", "Fass", Vector3.ZERO, 0.0, 0.42)
 		fk.teil(d, "fruechte", DRINKS[i].frucht, Vector3(0, 0.42, 0), 0.4, 0.32)
 		drinks_n.append(d)
-		var l = fk.schild(innen, DRINKS[i].name.to_upper(), TRESEN + Vector3(-1.2 + i * 1.2, 0.7, -0.47), 24, Color(0.95, 0.88, 0.7))
+		var l = fk.schild(innen, DRINKS[i].name.to_upper(), TRESEN + Vector3(-1.2 + i * 1.2, 0.7, -0.41), 24, Color(0.95, 0.88, 0.7))
 		l.modulate = Color(0.95, 0.88, 0.7)
-	fk.teil(innen, GLB, "TavTor", TOR)  # Bogen über dem Eingang
-	fk.schild(innen, "TAVERNE ZUM DICKEN STAMM", TOR + Vector3(0, 2.74, -0.1), 40, Color(0.3, 0.18, 0.08))
-	for tp in TISCHE:  # Fass-Tische mit Krügen
-		fk.teil(innen, GLB, "TavTisch", tp, tp.x)
-	fk.teil(innen, GLB, "TavBuehne", BUEHNE)
+	fk.schild(innen, "TAVERNE ZUM DICKEN STAMM", Vector3(0, 0.62, -8.88), 26, Color(0.3, 0.18, 0.08))
+	fk.kiste(innen, Vector3(4.6, 0.5, 0.12), Vector3(0, 0.62, -8.8), hell)  # Schild-Brett am Eingang
+	fk.rolle(innen, 0.08, 0.9, Vector3(-2.0, 0.45, -8.65), holz, 6)
+	fk.rolle(innen, 0.08, 0.9, Vector3(2.0, 0.45, -8.65), holz, 6)
+	for tp in TISCHE:  # Stehtische
+		fk.rolle(innen, 0.1, 0.99, tp + Vector3(0, 0.545, 0), holz, 6)
+		fk.rolle(innen, 0.58, 0.07, tp + Vector3(0, 1.075, 0), hell, 8)
+		fk.rolle(innen, 0.32, 0.05, tp + Vector3(0, 0.025, 0), holz, 6)
+		fk.rolle(innen, 0.07, 0.16, tp + Vector3(0.18, 1.19, 0.1), Color(0.6, 0.4, 0.22), 6)  # Krüge
+		fk.rolle(innen, 0.07, 0.16, tp + Vector3(-0.2, 1.19, -0.12), Color(0.6, 0.4, 0.22), 6)
+	fk.kiste(innen, Vector3(2.0, 0.24, 1.6), BUEHNE + Vector3(0, 0.12, 0), holz)  # kleine Bühne
 	fk.teil(innen, "band", "Bongos", BUEHNE + Vector3(0.1, 0.24, 0.4), 0.0, 0.8)
 	musiker = _figur("helfer", "Helfer5", BUEHNE + Vector3(0, 0.24, -0.35), PI)
 	for lp in [Vector3(-4.6, 0, -8.6), Vector3(4.6, 0, -8.6), Vector3(4.6, 0, -1.0)]:  # Lampen-Pfosten
-		fk.teil(innen, GLB, "TavLampe", lp)
+		fk.rolle(innen, 0.08, 2.6, lp + Vector3(0, 1.3, 0), holz, 6)
+		var gl = fk.kiste(innen, Vector3(0.3, 0.36, 0.3), lp + Vector3(0, 2.78, 0), Color(1.0, 0.85, 0.45))
 		var licht := OmniLight3D.new()
 		licht.position = lp + Vector3(0, 2.6, 0)
 		licht.light_color = Color(1.0, 0.75, 0.4)
@@ -236,13 +240,12 @@ func bauen() -> void:
 		licht.light_energy = 1.4
 		licht.visible = false
 		innen.add_child(licht)
-		lichter.append(licht)
-	fk.kollision(node, [[Vector3(8.0, 7.6, 6.8), Vector3(0, 3.8, 3.9)], [Vector3(2.5, 5.0, 2.5), RIESENKRUG + Vector3(0, 2.5, 0)],
-		[Vector3(0.7, 1.0, 0.7), TOR + Vector3(-2.45, 0.5, 0)], [Vector3(0.7, 1.0, 0.7), TOR + Vector3(2.45, 0.5, 0)], [Vector3(3.6, 1.2, 0.8), TRESEN + Vector3(0, 0.6, 0)],
+		lichter.append([licht, gl])
+	fk.kollision(node, [[Vector3(8.0, 7.6, 7.2), Vector3(0, 3.8, 3.6)], [Vector3(3.6, 1.2, 0.8), TRESEN + Vector3(0, 0.6, 0)],
 		[Vector3(2.0, 0.24, 1.6), BUEHNE + Vector3(0, 0.12, 0)], [Vector3(0.3, 1.1, 0.3), TISCHE[0] + Vector3(0, 0.55, 0)],
 		[Vector3(0.3, 1.1, 0.3), TISCHE[1] + Vector3(0, 0.55, 0)], [Vector3(0.3, 1.1, 0.3), TISCHE[2] + Vector3(0, 0.55, 0)]])
 	wirt = _figur("kunden", "Kunde5", WIRT, 0.0)
-	fk.teil(wirt.n, GLB, "TavKrug", Vector3(0.38, 0.88, -0.1))  # Krug in der Hand
+	fk.rolle(wirt.n, 0.1, 0.18, Vector3(0.38, 0.95, -0.1), Color(0.6, 0.4, 0.22), 6)  # Krug in der Hand
 	for i in 8:  # je Tisch 2 bis 3 Gäste im Kreis
 		var tp: Vector3 = TISCHE[i % 3]
 		var w: float = float(i / 3) * 2.1 + float(i % 3) * 0.7 + 0.4
@@ -300,7 +303,7 @@ func _process(delta: float) -> void:
 	for g in gaeste:
 		(g.n as Node3D).visible = int(g.i) < da
 	for l in lichter:
-		(l as OmniLight3D).visible = abends
+		(l[0] as OmniLight3D).visible = abends
 	musiker.n.visible = abends
 	# Musik: abends, wenn man in der Nähe ist
 	if abends and fk.nah(node, 26.0):

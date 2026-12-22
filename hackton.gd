@@ -224,6 +224,4 @@ func _musik_nah() -> bool:
 	var pp: Vector3 = main.local_player.global_position
 	if main._band_near() and main.juke and (main.juke.playing or main.juke.radio_file != ""):
 		return true
-	if main.funktionen != null and main.funktionen.gitarre.spielt_nah(pp, 45.0):
-		return true
 	return main.funktionen != null and main.funktionen.musikanten != null and main.funktionen.musikanten.spielt_nah(pp)

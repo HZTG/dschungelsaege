@@ -23,36 +23,7 @@ STONE2 = mat("VersteinertRing", (0.46, 0.43, 0.4)); SNOW = mat("Snow", (0.95, 0.
 TOP = mat("InselTop", (0.45, 0.7, 0.3)); SAND = mat("Sand", (0.9, 0.8, 0.55)); CLIFF = mat("Klippe", (0.55, 0.5, 0.44))
 SPORE = mat("Sporen", (0.55, 0.3, 0.75)); SPOREG = mat("SporenGlow", (0.7, 1.0, 0.6), emit=(0.5, 1.0, 0.4))
 AMMO = mat("Ammonit", (0.72, 0.6, 0.42)); ICE = mat("Eis", (0.65, 0.88, 1.0), 0.1, 0.15, emit=(0.15, 0.35, 0.5))
-for nm, k in (("Lamp", 0.4), ("PilzPunkt", 0.35), ("SporenGlow", 0.4), ("Eis", 0.35)):  # Runde 149: vorher weiß überstrahlt
-    MATS[nm].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = k
-THATCH2 = mat("Stroh2", (0.7, 0.55, 0.27)); BLATT = mat("Palmblatt", (0.32, 0.62, 0.26)); TUCH = mat("StoffTuerkis", (0.2, 0.68, 0.64)); STEIN = mat("Stein", (0.6, 0.58, 0.55))
-rn = random.Random(149)
 out = {}
-
-
-def rund(a, b, r1, m, n=8, r2=None):
-    a, b = Vector(a), Vector(b); d = b - a
-    o = cyl(r1, d.length, (0, 0, 0), m, n, r2=r2)
-    o.data.transform(d.to_track_quat('Z', 'Y').to_matrix().to_4x4()); o.location = (a + b) / 2
-    return o
-
-
-def strohdach(b, z0, z1, reihen=5):
-    """Strohdach aus Lagen, jede steht unten über, Büschel oben"""
-    o = []
-    for i in range(reihen):
-        t0, t1 = i / reihen, (i + 1) / reihen
-        o.append(cyl(b * (1 - t0) + 0.14, (z1 - z0) / reihen + 0.1, (0, 0, z0 + (z1 - z0) * (t0 + t1) / 2), THATCH2 if i % 2 else THATCH, 8, rot=(0, 0, math.pi / 8), r2=max(0.12, b * (1 - t1))))
-    for k in range(26):  # Halme hängen über den Rand
-        a = k * math.tau / 26
-        o.append(box((0.16, 0.05, rn.uniform(0.25, 0.45)), (math.cos(a) * (b + 0.06), math.sin(a) * (b + 0.06), z0 - 0.08), THATCH2 if k % 2 else THATCH, rot=(0, 0, a + math.pi / 2)))
-    return o + [cyl(0.2, 0.4, (0, 0, z1 + 0.12), THATCH2, 7, r2=0.32), cyl(0.24, 0.08, (0, 0, z1 + 0.05), ROPE, 7)]
-
-
-def lampe(x, y, z):
-    return [cyl(0.12, 0.24, (x, y, z), LAMP, 7), cyl(0.18, 0.1, (x, y, z + 0.17), METAL, 7, r2=0.05), cyl(0.15, 0.05, (x, y, z - 0.14), METAL, 7), box((0.02, 0.02, 0.24), (x, y, z + 0.3), METAL)]
-
-
 
 
 def keep(o):
@@ -118,7 +89,7 @@ keep(join(s, "Steg"))
 h = []
 for x in (-1.8, 1.8):
     for y in (-1.8, 1.8):
-        h += [rund((x * 1.12, y * 1.12, -0.6), (x, y, 2.1), 0.17, LOG, 8, 0.14), rund((x, y, 2.1), (x, y, 4.5), 0.13, LOG, 8), cyl(0.2, 0.1, (x, y, 1.95), ROPE, 8)]
+        h.append(cyl(0.13, 2.4, (x, y, 1.0), LOG, 7))
 h.append(box((4.4, 4.4, 0.22), (0, 0, 2.1), WOOD, 0.03))
 for side in range(4):
     for k in range(9):
@@ -140,24 +111,19 @@ for side in range(4):
                 h.append(box((0.42, 0.12, hh), (t, -1.95, 2.2 + hh / 2), WOOD if k % 2 else WOODD, 0.02))
         else:
             h.append(box((0.12, 0.42, hh), (-1.95, t, 2.2 + hh / 2), WOOD if k % 2 else WOODD, 0.02))
-h += strohdach(3.35, 4.25, 6.7)
-h += [rund((-2.0, s * 1.8, 0.4), (2.0, s * 1.8, 1.9), 0.07, WOODD, 6) for s in (-1, 1)] + [rund((s * 1.8, 2.0, 0.4), (s * 1.8, -2.0, 1.9), 0.07, WOODD, 6) for s in (-1, 1)]
-h += [box((0.5, 0.06, 1.7), (-0.25, 2.06, 3.05), STRIPE, 0.0, rot=(0, 0.04, 0)), box((0.36, 0.06, 1.65), (0.28, 2.06, 3.08), CLOTH, 0.0)]  # Türvorhang
-h += [box((0.09, 1.2, 0.8), (s * 2.03, 0, 3.4), TUCH, 0.02) for s in (-1, 1)] + [box((0.13, 1.4, 0.1), (s * 2.05, 0, z), WOOD, 0.02) for s in (-1, 1) for z in (2.95, 3.85)]
-h += [box((1.0, 0.1, 0.12), (0, -2.02, z), WOODD, 0.02) for z in (3.05, 3.75)]
-for k in range(5):  # Bündel und Muschelkette unter dem Dach
-    h.append(ico(0.09, (-1.0 + k * 0.5, 2.35, 4.15 - 0.12 * math.sin(k * math.pi / 4)), (STRIPE, CLOTH, TUCH)[k % 3], 1))
+h.append(cyl(3.6, 2.4, (0, 0, 5.4), THATCH, 4, rot=(0, 0, math.pi / 4), r2=0.15))
+h.append(box((0.35, 0.35, 0.5), (0, 0, 6.75), THATCH, 0.05))
 for k in range(6):
     h.append(box((0.9, 0.08, 0.08), (0, 2.6 + k * 0.05, 0.3 + k * 0.36), WOODD))
 h += [box((0.08, 0.1, 2.3), (-0.45, 2.75, 1.1), WOOD, 0.0, rot=(-0.25, 0, 0)), box((0.08, 0.1, 2.3), (0.45, 2.75, 1.1), WOOD, 0.0, rot=(-0.25, 0, 0)),
-      ] + lampe(1.2, 2.25, 3.6)
+      box((0.22, 0.22, 0.28), (1.2, 2.1, 3.6), LAMP, 0.03)]
 keep(join(h, "Pfahlhaus"))
 
 # Aussichtsturm: vier Pfosten, Kreuzstreben, Plattform mit Gelaender, Dach, Leiter, Fahne
 t = []
 for x in (-1.6, 1.6):
     for y in (-1.6, 1.6):
-        t += [rund((x * 1.25, y * 1.25, -0.2), (x, y, 10.0), 0.22, LOG, 8, 0.17), rund((x, y, 10.0), (x, y, 12.3), 0.15, LOG, 8), cyl(0.4, 0.3, (x * 1.24, y * 1.24, 0.1), STEIN, 8), cyl(0.24, 0.12, (x * 1.12, y * 1.12, 5.0), ROPE, 8)]
+        t.append(box((0.3, 0.3, 12.2), (x, y, 6.1), LOG, 0.03))
 for zz in (2.5, 6.0):
     for (a, b, rx, ry) in ((0, -1.6, 0, 0), (0, 1.6, 0, 0)):
         t.append(box((4.4, 0.14, 0.16), (a, b, zz), WOODD, 0.0, rot=(0, 0.75, 0)))
@@ -171,11 +137,11 @@ for (sx, sy, w, d) in ((0, 2.2, 4.6, 0.1), (0, -2.2, 4.6, 0.1), (2.2, 0, 0.1, 4.
             t.append(box((0.1, 0.1, 1.0), (sx, -2.0 + k, 10.6), WOOD))
         else:
             t.append(box((0.1, 0.1, 1.0), (-2.0 + k, sy, 10.6), WOOD))
-t += strohdach(3.0, 12.1, 14.2) + lampe(0.0, 0.0, 12.0)
+t.append(cyl(3.7, 1.8, (0, 0, 13.1), THATCH, 4, rot=(0, 0, math.pi / 4), r2=0.12))
 for k in range(26):
     t.append(box((0.9, 0.08, 0.08), (0, 1.95, 0.4 + k * 0.38), WOODD))
 t += [box((0.1, 0.1, 10.2), (-0.45, 1.95, 5.1), WOOD), box((0.1, 0.1, 10.2), (0.45, 1.95, 5.1), WOOD),
-      cyl(0.06, 2.2, (0, 0, 15.2), WOODD, 6), ico(0.12, (0, 0, 16.35), ROPE, 1)] + [box((0.26, 0.04, 0.62 - k * 0.12), (0.17 + k * 0.25, 0.05 * math.sin(k * 1.5), 15.95), STRIPE if k % 2 == 0 else CLOTH, rot=(0, 0, 0.12 * math.cos(k * 1.5))) for k in range(5)]
+      cyl(0.05, 2.0, (1.6, -1.6, 15.0), WOODD, 6), box((0.9, 0.03, 0.55), (2.05, -1.6, 15.6), STRIPE)]
 keep(join(t, "Turm"))
 
 # Haengebruecke: eine Planke und ein Pfosten (werden in Godot im Bogen gereiht)
@@ -227,18 +193,9 @@ for p in berg.data.polygons: p.use_smooth = False
 keep(join([berg, box((5.0, 5.0, 0.3), (0, 0, 13.25), WOOD, 0.03)], "Berg"))
 
 # Seilbahn: Station (zwei Pfosten, Querbalken, Rad) + Rolle mit Griff
-ss = [box((3.4, 3.0, 0.16), (0, 0.2, 0.04), WOOD, 0.02)] + [box((0.4, 2.9, 0.05), (-1.45 + k * 0.48, 0.2, 0.13), WOODD if k % 2 else WOOD, 0.01) for k in range(7)]
-for x in (-1.2, 1.2):  # A-Böcke, Umlenkrad mit Speichen, kleines Strohdach, Kisten
-    ss += [rund((x * 1.1, -0.9, 0), (x, 0, 4.4), 0.16, LOG, 8, 0.13), rund((x * 1.1, 0.9, 0), (x, 0, 4.4), 0.16, LOG, 8, 0.13), rund((x * 1.07, -0.6, 1.4), (x * 1.07, 0.6, 1.4), 0.08, WOODD, 6), cyl(0.2, 0.16, (x, 0, 4.2), ROPE, 8)]
-ss += [rund((-1.75, 0, 4.4), (1.75, 0, 4.4), 0.17, LOG, 8)]
-for k in range(12):
-    a = k * math.pi / 6
-    ss.append(box((0.36, 0.14, 0.12), (math.cos(a) * 0.62, 0.3, 4.3 + math.sin(a) * 0.62), METAL, 0.02, rot=(0, -a + math.pi / 2, 0)))
-ss += [box((1.2, 0.08, 0.08), (0, 0.3, 4.3), STRIPE, rot=(0, k * math.pi / 3, 0)) for k in range(3)] + [cyl(0.14, 0.5, (0, 0.2, 4.3), WOODD, 8, rot=(math.pi / 2, 0, 0))]
-for s_ in (-1, 1):
-    ss += [box((3.9, 0.95, 0.12), (0, s_ * 0.42, 5.12), THATCH if s_ > 0 else THATCH2, 0.03, rot=(-s_ * 0.6, 0, 0)), rund((s_ * 1.3, 0, 4.4), (s_ * 1.3, 0, 5.3), 0.09, LOG, 6)]
-ss += [box((4.0, 0.24, 0.14), (0, 0, 5.42), THATCH2, 0.03), box((0.62, 0.62, 0.55), (1.95, -0.5, 0.35), WOODD, 0.04), box((0.68, 0.68, 0.08), (1.95, -0.5, 0.62), WOOD, 0.02), cyl(0.26, 0.55, (1.9, 0.5, 0.35), LOG, 9)] + lampe(-1.75, 0.05, 3.95)
-keep(join(ss, "Seilstation"))
+keep(join([box((0.3, 0.3, 4.4), (-1.2, 0, 2.2), LOG, 0.03), box((0.3, 0.3, 4.4), (1.2, 0, 2.2), LOG, 0.03),
+           box((3.0, 0.35, 0.35), (0, 0, 4.3), WOODD, 0.03), cyl(0.6, 0.15, (0, 0.25, 4.3), METAL, 12, rot=(math.pi / 2, 0, 0)),
+           cyl(0.12, 0.3, (0, 0.25, 4.3), WOODD, 8, rot=(math.pi / 2, 0, 0)), box((0.6, 0.6, 0.6), (1.6, 0, 0.3), WOODD, 0.04)], "Seilstation"))
 keep(join([cyl(0.22, 0.12, (0, 0, 0), METAL, 10, rot=(math.pi / 2, 0, 0)), box((0.08, 0.08, 0.9), (0, 0, -0.5), METAL),
            box((0.7, 0.1, 0.1), (0, 0, -0.95), WOODD, 0.02)], "Rolle", origin=(0, 0, 0)))
 

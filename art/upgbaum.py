@@ -9,7 +9,6 @@ sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
 from lib import _finish
 import bmesh
-import wohn_kit as wk
 reset()
 random.seed(131)
 D = os.path.dirname(__file__)
@@ -19,7 +18,6 @@ UP = Vector((0, 0, 1))
 RINDE = mat("Rinde", (0.52, 0.36, 0.22)); RINDE2 = mat("RindeHell", (0.64, 0.47, 0.3))
 WURZEL = mat("RindeWurzel", (0.46, 0.32, 0.2)); MOOS = mat("Moos", (0.34, 0.52, 0.2))
 LAUB = mat("Blatt", (0.32, 0.62, 0.27)); LAUB2 = mat("BlattHell", (0.5, 0.76, 0.32)); LAUB3 = mat("BlattMagie", (0.32, 0.68, 0.54))
-LTIEF = mat("BlattTief", (0.2, 0.46, 0.22)); LHELL = mat("BlattSonne", (0.62, 0.84, 0.38))
 FUNKE = mat("GlowFunke", (1.0, 0.95, 0.6), emit=(1.0, 0.85, 0.35))
 PILZ = mat("PilzGlow", (0.45, 0.95, 0.9), emit=(0.2, 0.8, 0.75)); PSTIEL = mat("PilzStiel", (0.9, 0.88, 0.78))
 
@@ -66,14 +64,13 @@ def tube(pts, radii, m, n=7, jit=0.0, phase=0.0):
 
 
 def knubbel(r, loc, m, scale=(1, 1, 1), jit=0.05):
-    """Laubbausch (Update 149): runder, unten dunkel und oben hell, mit einzelnen Blättern. Moos und kleine Büschel bleiben einfach"""
-    for _ in range(12 if jit else 0): random.uniform(-jit, jit)  # Zufallsfolge wie früher: Äste und Anker bleiben, wo sie waren
-    rk = random.Random(int(r * 971 + loc[0] * 77 + loc[2] * 13))
-    if m not in (LAUB, LAUB2, LAUB3) or r < 0.3:
-        return wk.busch(loc, r, m, scale, 1, 0.06, rk)
-    o = wk.busch(loc, r, (LTIEF, m, LAUB2 if m is not LAUB2 else LHELL), scale, 2, 0.06, rk)
-    b = wk.laubblaetter(loc, r * 0.98, m, 8, r * 0.42, scale, rk)
-    return join([o, b], "k", loc)
+    """Laubbausch: kantige, leicht verbeulte Kugel"""
+    o = ico(r, loc, m, 1, scale)
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    for v in bm.verts:
+        v.co += (v.co - Vector(loc)) * random.uniform(-jit, jit)
+    bm.to_mesh(o.data); bm.free()
+    return o
 
 
 def bez(p0, p1, p2, p3, t):
