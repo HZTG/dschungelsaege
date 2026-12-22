@@ -588,6 +588,7 @@ func _kreuz_draw() -> void:
 
 func _ring_draw() -> void:
 	var m = main
+	ring.position.y = 144.0 if m.mobile or m.toast_box.get_child_count() > 0 else 58.0  # unter den Meldungen
 	var inf: Dictionary = m.aim_info
 	if inf.is_empty():
 		return

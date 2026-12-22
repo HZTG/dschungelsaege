@@ -6238,7 +6238,7 @@
 "Die Helfer gehen zurück an die Arbeit.": "The helpers go back to work.",
 "Ins Nebeltal trauen sich die Helfer nicht.": "The helpers don't dare enter the Misty Valley.",
 "Stell am Lagerfeuer Helfer ein, dann kommen sie zu markierten Bäumen.": "Hire helpers at the campfire and they will come to marked trees.",
-"Deine Helfer sind müde oder unterwegs. Versuch es gleich noch mal.": "Your helpers are tired or away. Try again in a moment.",
+"Deine Helfer sind auf Erkundung. Sie kommen, sobald sie zurück sind.": "Your helpers are out exploring. They will come as soon as they are back.",
 "1 Helfer kommt und hackt mit!": "1 helper is coming to chop along!",
 "%d Helfer kommen und hacken mit!": "%d helpers are coming to chop along!",
 "Helfer rufen [Mausrad-Klick]": "Call helpers [Mouse wheel click]",
@@ -6586,5 +6586,18 @@
 "Deine Helfer kommen und sammeln das Holz vom Boden ein.": "Your helpers are coming to collect the wood from the ground.",
 "Sammelt dein Holz ein": "Collecting your wood",
 "Helfer holen dein Holz": "Helpers fetch your wood",
-"Lass gefälltes Holz einfach liegen. Nach ein paar Sekunden kommen deine freien Helfer, sammeln es ein und verkaufen es für den halben Preis. Selbst tragen bringt mehr. Nachts schlafen sie.": "Just leave felled wood on the ground. After a few seconds your free helpers come, collect it and sell it for half the price. Carrying it yourself pays more. At night they sleep."
+"Lass gefälltes Holz einfach liegen. Nach ein paar Sekunden kommen deine freien Helfer, sammeln es ein und verkaufen es für den halben Preis. Selbst tragen bringt mehr. Nachts schlafen sie.": "Just leave felled wood on the ground. After a few seconds your free helpers come, collect it and sell it for half the price. Carrying it yourself pays more. At night they sleep.",
+"Ich öffne deine Welt für deine Freunde ...": "Opening your world for your friends ...",
+"Bringt Holz weg": "Taking wood away",
+"Hackt am markierten Baum": "Chopping the marked tree",
+"Dein Freund spielt gerade nicht, oder der Code stimmt nicht.": "Your friend isn't playing right now, or the code is wrong.",
+"Ihr habt verschiedene Versionen. Startet beide das Spiel neu, dann passt es.": "You have different versions. Both restart the game, then it works.",
+"Gefunden! Ich gehe zu %s ...": "Found! Going to %s ...",
+"Ich finde keinen Weg zu deinem Freund. Probiert es gleich noch einmal.": "I can't find a way to your friend. Try again in a moment.",
+"Mit diesem Code geht es über das Internet. Mach unten den Schalter an, dann klappt es.": "This code works over the internet. Turn on the switch below, then it works.",
+"Über das Internet: an": "Over the internet: on",
+"Über das Internet: aus": "Over the internet: off",
+"Zum Ausprobieren: Ihr müsst es beide anhaben. Fremde Server verbinden euch und sehen dabei eure Internet-Adresse.": "Just a trial: you both need it on. Outside servers connect you and see your internet address.",
+"Klappt es nicht? Macht beide diesen Schalter an.": "Not working? Both of you turn on this switch.",
+"Starte deine Welt und schick deinem Freund den Code.": "Start your world and send the code to your friend."
 }

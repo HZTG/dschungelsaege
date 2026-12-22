@@ -28,6 +28,9 @@ var freunde_rolle: ScrollContainer
 var freunde_liste: VBoxContainer
 var eigen: HBoxContainer
 var eigen_code: Label
+var netz_zeile: HBoxContainer
+var netz_hilfe: Label
+var netz_knopf: Button
 var eigen_hilfe: Label
 var sicher := -1        # Welt, bei der "Neu anfangen" schon einmal gedrückt wurde
 
@@ -142,6 +145,7 @@ func zeig(s: String) -> void:
 		_welten()
 	if s == "freunde":
 		_freunde_neu()
+		main.einladen.nachsehen()
 		if main.ip_edit.text == "" and not main.mobile:  # am Handy würde das Lesen eine Warnung zeigen
 			main.ip_edit.text = _code_aus(DisplayServer.clipboard_get(), false)
 	_passen.call_deferred()
@@ -297,6 +301,17 @@ func _freunde(v: VBoxContainer) -> void:
 		await get_tree().create_timer(1.5).timeout
 		kop.text = "Kopieren")
 	eigen_hilfe = _satz(eingabe, "", 18)
+	netz_zeile = HBoxContainer.new()
+	netz_zeile.add_theme_constant_override("separation", 14)
+	eingabe.add_child(netz_zeile)
+	netz_hilfe = _satz(netz_zeile, "", 18)
+	netz_hilfe.custom_minimum_size = Vector2(340, 0)
+	netz_hilfe.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	netz_knopf = _knopf(netz_zeile, "", 20, 58, func():
+		m.einladen.internet(m.einladen.netz == null)
+		_freunde_neu()
+		m.einladen.nachsehen())
+	netz_knopf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	m.einladen.stand.connect(_stand)
 	m.einladen.freunde_neu.connect(func(): if seite == "freunde": _freunde_neu())
 
@@ -311,7 +326,7 @@ func _satz(parent: Node, text: String, gr: int) -> Label:
 
 ## Findet einen Code auch mitten in einer Nachricht. alles: sonst den Text selbst nehmen
 static func _code_aus(text: String, alles: bool) -> String:
-	var t := RegEx.create_from_string("\\b[A-Z0-9]{3}-[A-Z0-9]{4}\\b").search(text.to_upper())
+	var t := RegEx.create_from_string("\\b[A-Z0-9]{3}-[A-Z0-9]{3,4}\\b").search(text.to_upper())
 	return t.get_string() if t else (text.strip_edges().left(40) if alles else "")
 
 
@@ -379,7 +394,11 @@ func _eigener_code() -> void:
 	eigen.visible = platz and code != ""
 	eigen_hilfe.visible = platz
 	eigen_code.text = code
-	eigen_hilfe.text = "Schick ihn deinen Freunden." if code != "" else "Willst du einladen? Starte deine Welt, dein Code steht dann links unten im Spiel."
+	var an: bool = main.einladen.netz != null
+	netz_zeile.visible = platz
+	netz_knopf.text = "Über das Internet: an" if an else "Über das Internet: aus"
+	netz_hilfe.text = "Zum Ausprobieren: Ihr müsst es beide anhaben. Fremde Server verbinden euch und sehen dabei eure Internet-Adresse." if an else "Klappt es nicht? Macht beide diesen Schalter an."
+	eigen_hilfe.text = ("Starte deine Welt und schick deinem Freund den Code." if main.einladen.netz else "Schick ihn deinen Freunden.") if code != "" else "Willst du einladen? Starte deine Welt, dein Code steht dann links unten im Spiel."
 
 
 func _tasten(v: VBoxContainer) -> void:
@@ -497,5 +516,8 @@ func _freunde_posen(vorn: String) -> void:
 	main.shot_posen.append([vorn + "_drei", func():
 		zeig("freunde")
 		_freunde_neu([{"code": "KQ3-7XBA", "name": "Lena", "an": true, "spieler": 2, "version": 0}, {"code": "KQ3-7XBB", "name": "Tom", "an": true, "spieler": 1, "version": 0}, {"code": "KQ3-7XBC", "name": "Holzfäller42", "an": false, "spieler": 0, "version": 0}])])
+	main.shot_posen.append([vorn + "_netz", func():
+		main.einladen.internet(true)
+		_freunde_neu([])])
 	main.shot_posen.append([vorn + "_laeuft", func(): _stand("Suche deinen Freund ...", true)])
 	main.shot_posen.append([vorn + "_fehler", func(): _stand("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?", false)])

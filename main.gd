@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 155  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 156  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -6314,13 +6314,24 @@ func _lan_tick(delta: float) -> void:
 	einladen.pruefen()
 
 
+var oeffnet := false
+
+
 func _host(load_save: bool) -> void:
+	if einladen.netz:  # dauert bis zu 3 Sekunden, ein zweiter Klick darf keine zweite Welt öffnen
+		if oeffnet:
+			return
+		oeffnet = true
+		menu_status.text = "Ich öffne deine Welt für deine Freunde ..."
+		await einladen.netz.vorbereiten(PORT)
+		oeffnet = false
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(PORT, 24)
 	if err != OK:
 		menu_status.text = "Konnte nicht hosten (läuft das Spiel schon? Port %d belegt?)" % PORT
 		return
 	multiplayer.multiplayer_peer = peer
+	einladen.anbieten(peer)
 	prog = _prog_default()
 	Engine.remove_meta("saved_inv")  # Rucksäcke aus der vorher gespielten Welt
 	if load_save:
@@ -6361,15 +6372,15 @@ func _upnp_done(ip: String, u: UPNP) -> void:
 	internet_ip = ip if einladen.oeffentlich(ip) else ""
 	upnp_status = "internet" if internet_ip != "" else "wlan"
 	if in_game and einladen.mein_code() != "":
-		if internet_ip != "":
+		if internet_ip != "" or einladen.netz:
 			notify_local("Freunde können zu dir kommen. Dein Code: " + einladen.mein_code())
 		else:
 			notify_local("Freunde im selben WLAN oder in deinem Radmin-Netz können zu dir kommen. Dein Code: " + einladen.mein_code())
 
 
-func _join(addr: String) -> bool:
+func _join(addr: String, port := PORT, eigen := 0) -> bool:
 	var peer := ENetMultiplayerPeer.new()
-	if peer.create_client(addr, PORT) != OK:
+	if peer.create_client(addr, port, 0, 0, 0, eigen) != OK:
 		return false
 	multiplayer.multiplayer_peer = peer
 	join_token += 1
@@ -19108,7 +19119,8 @@ func _hw_label(i: int, kind: int) -> String:
 	var hw: Array = prog.get("hw", [])
 	if i >= hw.size():
 		return "%s\n%s" % [helfer_name(i * 5 + kind), HELPERS[kind].name]
-	return "%s\nLevel %d · %s\n%s" % [hw[i].n, hw_lvl(hw[i]), HW_TRAITS.get(str(hw[i].get("tr", "")), {"name": "?"}).name, hw_job_text(hw[i])]  # Laune steht im Gesicht
+	var tut: String = {6: "Sammelt dein Holz ein", 7: "Bringt Holz weg", 9: "Hackt am markierten Baum"}.get(int(worker_vis[i].get("state", 0)) if i < worker_vis.size() else 0, "")
+	return "%s\nLevel %d · %s\n%s" % [hw[i].n, hw_lvl(hw[i]), HW_TRAITS.get(str(hw[i].get("tr", "")), {"name": "?"}).name, tut if tut != "" else hw_job_text(hw[i])]  # Laune steht im Gesicht
 
 
 ## Kurzer Text für die Arbeit eines Helfers (Schild, Crew-Fenster)
