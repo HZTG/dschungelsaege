@@ -1133,9 +1133,9 @@ func selbsttest() -> Array:
 	if not ("ab_sog" in main.upgf._kraefte().map(func(e): return e.id)):
 		f.append("kraefte")
 	lehrer_t = -1.0
-	for u in [Vector2(1920, 1080), Vector2(1280, 720), Vector2(1024, 768)]:
-		if minf(u.y * 0.92 * 1.5, u.y - 12.0) / GR.y * GR.y > u.y:
-			f.append("groesse")
+	await get_tree().create_timer(0.6).timeout
+	if not Rect2(Vector2.ZERO, main.ui_root.size).encloses(Rect2(wurzel.position, GR * wurzel.scale)):
+		f.append("ragt raus %s" % wurzel.position)
 	umschalten()
 	if main.overlay_kind != "":
 		f.append("zu")

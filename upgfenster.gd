@@ -709,7 +709,7 @@ func _kraefte() -> Array:
 		var a: Dictionary = main.ABILITIES[k]
 		var p: float = main.ability_price(k)
 		var hat: bool = main.has_gear(k)
-		return {"id": k, "icon": k, "farbe": Color(0.3, 0.42, 0.55), "name": a.name, "stufe": int(hat), "max": 1, "effekt": a.desc, "kosten": [_geld(p)], "knopf": "LERNEN",
+		return {"id": k, "icon": k, "farbe": Color(0.1, 0.24, 0.4), "name": a.name, "stufe": int(hat), "max": 1, "effekt": a.desc, "kosten": [_geld(p)], "knopf": "LERNEN",
 			"lock": "MAX" if hat else ("Ab Zone %d" % int(a.zone) if main.unlocked_zone < int(a.zone) else ""), "kann": main.money >= p, "fehlt": _fehlt(p),
 			"kaufen": func(): main.req_buy.rpc_id(1, k)})
 
