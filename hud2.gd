@@ -20,6 +20,7 @@ var pill_lbl: Label
 var pill_taste: Control
 var uhr: Control
 var leiste: Control        # unten links: was man mit welcher Taste aufmacht
+var code_lbl: Label
 var acc := 0.0
 var t0 := 0.0
 var last_money := -1.0
@@ -72,6 +73,7 @@ func _process(delta: float) -> void:
 	acc += delta
 	if acc > 0.4:
 		acc = 0.0
+		_code_zeile()
 		_quests()
 	var malen: bool = not main.mobile or Engine.get_process_frames() % 4 == 0  # Handy: nicht jedes Bild neu malen
 	if logs and malen:
@@ -161,6 +163,13 @@ func _bau() -> void:
 	leiste.draw.connect(_leiste_draw)
 	leiste.modulate.a = 0.0 if m.mobile else 1.0  # am Handy gibt es dafür Knöpfe (touch.gd)
 	root.add_child(leiste)
+	code_lbl = m._lbl(root, 18, Color(1, 0.96, 0.85))
+	code_lbl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	code_lbl.add_theme_constant_override("outline_size", 7)
+	code_lbl.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	code_lbl.offset_left = 18
+	code_lbl.offset_top = -34 if m.mobile else -126  # Handy: unter dem Joystick, PC: über der Leiste
+	code_lbl.offset_bottom = code_lbl.offset_top + 26
 	# Update 89 (Adrian: Leiste nicht am Fadenkreuz): Baum-Leiste oben unter dem Kompass
 	ring = Control.new()
 	ring.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -213,6 +222,13 @@ func _bau() -> void:
 	pill_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	pill_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pill.visible = false
+
+
+## Der Gastgeber sieht unten links seinen Code zum Einladen, Gäste sehen nichts
+func _code_zeile() -> void:
+	code_lbl.visible = multiplayer.is_server()
+	var code: String = main.einladen.mein_code() if code_lbl.visible else ""
+	code_lbl.text = "Dein Code: %s  ·  [F2] kopiert ihn" % code if code != "" else "Code wird geholt ..."
 
 
 # ---------------------------------------------------------------- Geld pro Minute
