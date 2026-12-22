@@ -133,7 +133,7 @@ func bauen() -> void:
 	node.name = "ZunftTafel"
 	main.add_child(node)
 	var m := MeshInstance3D.new()
-	m.mesh = main.glb_mesh(GLB, "ZunftTafel")
+	m.mesh = main.glb_mesh("res://models/helferhof.glb", "ZunftTafel")  # Update 149: art/helferhof.py
 	node.add_child(m)
 	var body := StaticBody3D.new()
 	node.add_child(body)
