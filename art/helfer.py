@@ -218,11 +218,11 @@ helper(7, b, (0, 0, 1.05), [box((0.06, 0.06, 0.25), (0, 0, 0.95), METD), cyl(0.2
 
 # Dieb-Affe (Gegner) mit Banditenmaske
 da = join(monkey(arme=2) + [kugel((0.08, -0.27, 1.14), 0.05, MASK), keil((0.06, 0.03, 0.16), (0.12, -0.29, 1.06), MASK, (0.6, 0.6), rot=(0.3, 0, 0.4))], "DiebAffe")
-maske = [auf(da, 0.085 * s, 1.13, (0.17, 0.02, 0.1), MASK, rot=-0.15 * s) for s in (-1, 1)]
+maske = [scheibe(da, 0.09 * s, 1.13, 0.17, 0.15, MASK) for s in (-1, 1)]
 da = join([da] + maske + [auf(da, 0, 0.95, (0.14, 0.02, 0.025), MUND)], "DiebAffe")
 cx, ex, ez, ew, eh = AFFE_AUG[0]
-parts["DiebAffe"] = join([da] + [o for s in (-1, 1) for o in (auf(da, ex * s, ez, (ew, 0.02, eh * 0.8), WHITE), auf(da, ex * s, ez, (ew * 0.5, 0.026, eh * 0.5), BLACK, tiefe=-0.002))]
-                         + [auf(da, ex * s, ez + eh * 0.6, (ew * 1.2, 0.02, 0.025), BRAUE, rot=-0.45 * s, tiefe=-0.012) for s in (-1, 1)], "DiebAffe")
+parts["DiebAffe"] = join([da] + augen(da, cx, ex, ez, ew, eh, WHITE, BLACK)
+                         + [auf(da, ex * s, ez + eh * 0.85, (ew * 1.1, 0.02, 0.022), BRAUE, rot=(-0.4 if s > 0 else 0.0), tiefe=-0.012) for s in (-1, 1)], "DiebAffe")
 
 export(os.path.join(D, "..", "models", "helfer.glb"))
 for k in range(8):

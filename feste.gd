@@ -9,7 +9,7 @@ const GLB := "res://models/feste.glb"  # art/feste.py
 const FEST := Vector3(65, 0, 335)  # Festplatz suedoestlich vom Camp (hinter dem Rundweg)
 const WURF_N := 5
 const RINGE := [[0.08, 50], [0.2, 30], [0.34, 20], [0.48, 10], [0.62, 5]]
-const FIGUREN := ["Ente", "Affe", "Baer", "Pilz"]
+const FIGUREN := ["Ente", "Affe", "Bär", "Pilz"]
 const FIG_MAX := 12
 const ANGEBOTE := [["juwel", 1, 45.0], ["goldfisch", 1, 12.0], ["trank_kraft", 1, 8.0], ["trank_glueck", 1, 8.0], ["feuerwerk", 3, 3.0],
 	["bernstein", 2, 14.0], ["gold", 1, 30.0], ["kristall", 2, 16.0], ["show", 1, 20.0]]
@@ -430,7 +430,7 @@ func prompt(t: Array) -> String:
 		"bank":
 			return "[E] Holzfigur schnitzen"
 		"feier":
-			return {"advent": "[E] Adventskalender: heutiges Türchen", "weihnachten": "[E] Geschenk unterm Baum", "halloween": "[E] Süsses oder Saures!",
+			return {"advent": "[E] Adventskalender: heutiges Türchen", "weihnachten": "[E] Geschenk unterm Baum", "halloween": "[E] Süßes oder Saures!",
 				"geburtstag": "[E] Ein Stück Geburtstagstorte", "silvester": "[E] Rakete für alle zünden"}.get(feiertag(), "")
 	return ""
 
@@ -477,7 +477,7 @@ func req_feier(k: String) -> void:
 		"halloween":
 			if randf() < 0.65:
 				main._give(s, "banane", 5)
-				main._tell(s, "SUESSES! 5 Bananen.")
+				main._tell(s, "SÜSSES! 5 Bananen.")
 			else:
 				main._tell(s, "SAURES! Buh! Ein Geist klaut dir... nichts. Glück gehabt!")
 		"geburtstag":
@@ -498,27 +498,23 @@ func dmg_mult(peer: int) -> float:
 # ---------------------------------------------------------------- Haendler-Fenster
 
 func fill_haendler() -> void:
-	main.overlay_title.text = "HAENDLER MO"
+	var g: Node = main.guistil
+	main.overlay_title.text = "HÄNDLER MO"
 	var hd: Dictionary = main.prog.get("haendler", {})
 	if hd.is_empty():
-		main._lbl(main.overlay_body, 18).text = "Mo ist schon weitergezogen."
+		g.kachel(main.overlay_body, "haendler", main.guistil.GOLD, "Mo ist weitergezogen", "Er kommt bald wieder vorbei.", [], "card_off")
 		return
-	var top: HBoxContainer = main._row(main.overlay_body)
-	var ic := TextureRect.new()
-	ic.texture = load("res://icons/haendler.png")
-	ic.custom_minimum_size = Vector2(96, 96)
-	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	top.add_child(ic)
-	var left := int(float(hd.t) - Time.get_unix_time_from_system())
-	main._lbl(top, 18, Color(0.95, 0.9, 0.75)).text = "\"Nur heute, nur hier, nur für dich, mein Freund!\"\nIch ziehe in %d:%02d weiter." % [maxi(0, left) / 60, maxi(0, left) % 60]
+	var left := maxi(0, int(float(hd.t) - Time.get_unix_time_from_system()))
+	g.kachel(main.overlay_body, "haendler", main.guistil.GOLD, "Noch %d:%02d Minuten" % [left / 60, left % 60], "\"Nur heute, nur hier, nur für dich, mein Freund!\"", [], "card_max")
 	var me: String = main._pname(multiplayer.get_unique_id())
 	for i in hd.o:
 		var o: Array = ANGEBOTE[int(i)]
-		var r: HBoxContainer = main._row(main.overlay_body)
-		var nm: String = "Riesen-Feuerwerk für alle" if o[0] == "show" else "%d x %s" % [int(o[1]), main.ITEMS[o[0]].name]
-		main._lbl(r, 18).text = nm
 		var bought: bool = me in hd.get("k", {}).get(str(i), [])
-		main._btn(r, "Gekauft" if bought else "Kaufen (%s)" % main.fmt(preis(int(i))), not bought and main.money >= preis(int(i)), func(): req_kauf.rpc_id(1, int(i)))
+		var show: bool = o[0] == "show"
+		var it: Dictionary = main.ITEMS.get(o[0], {})
+		var was := "Für alle am Himmel!" if show else (str(it.use) if str(it.use) != "" else "Einzeln verkauft: %s Geld" % main.fmt(main.item_value(o[0])))
+		g.kachel(main.overlay_body, "item_feuerwerk" if show else "item_" + str(o[0]), main.guistil.GOLD, "Riesen-Feuerwerk" if show else "%d x %s" % [int(o[1]), it.name], was,
+			[] if bought else [["Kaufen", true, func(): req_kauf.rpc_id(1, int(i)), preis(int(i))]], "card_off" if bought else "card", -1, true)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -658,36 +654,40 @@ func sch_preis() -> float:
 
 
 func fill_schnitzen() -> void:
+	var g: Node = main.guistil
+	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "SCHNITZBANK"
 	var l: Array = main.prog.get("figuren", [])
-	main._lbl(main.overlay_body, 17, Color(0.9, 0.85, 0.7)).text = "Schnitz eine Figur fürs Regal. Jeder Stern gibt dem ganzen Team +0,4 %% Geld (max. %d Figuren, alte machen Platz)." % FIG_MAX
 	if sch_fig < 0:
-		var r: HBoxContainer = main._row(main.overlay_body)
+		g.leiste(body, "Such dir eine Figur aus")
+		var ra: GridContainer = g.raster(body)
 		for i in FIGUREN.size():
-			main._btn(r, "%s\n(%s)" % [FIGUREN[i], main.fmt(sch_preis())], main.money >= sch_preis(), func():
+			g.kachel(ra, ["item_ente", "affe", "ent", "item_pilz"][i], main.guistil.GOLD, FIGUREN[i], "3 Schnitte. Jeder Treffer = 1 Stern.", [["Schnitzen", true, func():
 				sch_fig = i
 				sch_cut = 0
 				sch_hits = 0
 				sch_zone = Vector2(randf_range(0.2, 0.62), 0.0)
 				sch_zone.y = sch_zone.x + 0.16
-				main.open_overlay("schnitzen"))
-		var tx := ""
+				main._fill_overlay(), sch_preis()]])
+		g.leiste(body, "Im Regal  %d / %d" % [l.size(), FIG_MAX])
+		var tx := []
 		for e in l:
-			tx += "%s %s (%s)   " % [FIGUREN[int(e[0])], "★".repeat(int(e[1])) if int(e[1]) > 0 else "-", str(e[2])]
-		main._lbl(main.overlay_body, 16).text = "Im Regal: " + (tx if tx != "" else "noch nichts")
+			tx.append("[b]%s[/b] %s (%s)" % [FIGUREN[int(e[0])], "★".repeat(int(e[1])) if int(e[1]) > 0 else "ohne Stern", g.roh(str(e[2]))])
+		g.absatz(g.blatt(body), "\n".join(tx) if not tx.is_empty() else "Noch leer. Ist das Regal voll, macht die älteste Figur Platz.")
 		var hs: Dictionary = main.prog.get("axtwurf", {})
 		if not hs.is_empty():
 			var ks := hs.keys()
 			ks.sort_custom(func(a, b): return int(hs[a]) > int(hs[b]))
-			var ht := "Axtwurf-Bestenliste: "
+			var ht := []
 			for k in ks.slice(0, 3):
-				ht += "%s %d   " % [k, int(hs[k])]
-			main._lbl(main.overlay_body, 16, Color(1, 0.85, 0.4)).text = ht
+				ht.append("%s [b]%d[/b]" % [g.roh(str(k)), int(hs[k])])
+			g.kachel(body, "wurfbeil", main.guistil.GOLD, "Beste Axtwerfer", "   ".join(ht), [])
 		return
-	main._lbl(main.overlay_body, 20, Color(1, 0.85, 0.4)).text = "%s schnitzen: Schnitt %d von 3 (Treffer: %d)" % [FIGUREN[sch_fig], sch_cut + 1, sch_hits]
+	g.kachel(body, ["item_ente", "affe", "ent", "item_pilz"][sch_fig], main.guistil.GOLD, "%s: Schnitt %d von 3" % [FIGUREN[sch_fig], sch_cut + 1], "Klick, wenn der Strich im [color=#2f7a1f][b]grünen Feld[/b][/color] ist.  Treffer: [b]%d[/b]" % sch_hits, [])
+	var v: VBoxContainer = g.blatt(body)
 	var box := Control.new()
-	box.custom_minimum_size = Vector2(600, 40)
-	main.overlay_body.add_child(box)
+	box.custom_minimum_size = Vector2(620, 46)
+	v.add_child(box)
 	var bg := ColorRect.new()
 	bg.color = Color(0.25, 0.17, 0.1)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -702,7 +702,7 @@ func fill_schnitzen() -> void:
 	sch_bar.color = Color(1, 0.95, 0.8)
 	sch_bar.anchor_bottom = 1.0
 	box.add_child(sch_bar)
-	main._btn(main.overlay_body, "SCHNITZEN!", true, func():
+	g.knopf(v, "SCHNITZEN!", true, func():
 		var x := sch_bar.anchor_left + 0.01
 		if x >= sch_zone.x and x <= sch_zone.y:
 			sch_hits += 1
@@ -715,7 +715,7 @@ func fill_schnitzen() -> void:
 		if sch_cut >= 3:
 			req_figur.rpc_id(1, sch_fig, sch_hits)
 			sch_fig = -1
-		main.open_overlay("schnitzen"))
+		main._fill_overlay()).custom_minimum_size = Vector2(300, 60)
 
 
 @rpc("any_peer", "call_local", "reliable")

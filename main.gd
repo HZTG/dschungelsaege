@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 138  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 146  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -219,7 +219,7 @@ const ZONES := [
 	{"name": "Mahagoni-Schlucht", "wood": "Mahagoni", "bark": Color(0.58, 0.22, 0.15), "leaf": Color(0.28, 0.62, 0.2)},
 	{"name": "Mangrovensumpf", "wood": "Mangrove", "bark": Color(0.38, 0.32, 0.2), "leaf": Color(0.25, 0.52, 0.28)},
 	{"name": "Lianen-Dickicht", "wood": "Lianenholz", "bark": Color(0.35, 0.4, 0.22), "leaf": Color(0.18, 0.6, 0.22)},
-	{"name": "Ebenholz-Hoehen", "wood": "Ebenholz", "bark": Color(0.2, 0.15, 0.17), "leaf": Color(0.16, 0.42, 0.26)},
+	{"name": "Ebenholz-Höhen", "wood": "Ebenholz", "bark": Color(0.2, 0.15, 0.17), "leaf": Color(0.16, 0.42, 0.26)},
 	{"name": "Bambus-Schlucht", "wood": "Schluchtbambus", "bark": Color(0.55, 0.68, 0.3), "leaf": Color(0.4, 0.75, 0.3)},  # Update 127 (war Wasserfall-Klippen)
 	{"name": "Herbst-Ahornwald", "wood": "Ahorn", "bark": Color(0.5, 0.38, 0.28), "leaf": Color(0.95, 0.42, 0.12)},
 	{"name": "Mangroven-Ufer", "wood": "Ufermangrove", "bark": Color(0.42, 0.36, 0.24), "leaf": Color(0.22, 0.5, 0.3)},  # Update 127 (war Eisenholz-Wald)
@@ -228,7 +228,7 @@ const ZONES := [
 	{"name": "Kristallgrotte", "wood": "Kristallholz", "bark": Color(0.5, 0.72, 0.92), "leaf": Color(0.55, 0.88, 1.0)},
 	{"name": "Leuchtpilz-Wald", "wood": "Mondholz", "bark": Color(0.35, 0.38, 0.6), "leaf": Color(0.45, 0.55, 0.95)},
 	{"name": "Wolkenwald", "wood": "Wolkenholz", "bark": Color(0.5, 0.55, 0.46), "leaf": Color(0.78, 0.88, 0.82)},  # Update 127: moosiger Nebelwald
-	{"name": "Kirschbluetengarten", "wood": "Kirschholz", "bark": Color(0.45, 0.25, 0.22), "leaf": Color(1.0, 0.7, 0.82)},
+	{"name": "Kirschblütengarten", "wood": "Kirschholz", "bark": Color(0.45, 0.25, 0.22), "leaf": Color(1.0, 0.7, 0.82)},
 	{"name": "Goldener Hain", "wood": "Goldholz", "bark": Color(0.82, 0.62, 0.2), "leaf": Color(1.0, 0.82, 0.25)},
 	{"name": "Sternenwald", "wood": "Sternholz", "bark": Color(0.18, 0.2, 0.32), "leaf": Color(0.3, 0.35, 0.85)},
 	{"name": "Kristall-Hain", "wood": "Prismenholz", "bark": Color(0.72, 0.8, 0.95), "leaf": Color(0.6, 0.95, 0.7)},  # Update 127 (war Regenbogen-Wald)
@@ -288,7 +288,7 @@ const TOOL_TIERS := [  # Update 84 (Adrian: "warum hab ich schon wieder so schne
 	# erst sieben Aexte, die erste Kettensaege kommt um Zone 12 als grosser Moment. "m" = Modell Tool<m> in art/werkzeuge.py
 	{"name": "Holzaxt", "cd": 0.45, "m": 0}, {"name": "Stahlaxt", "cd": 0.4, "m": 1}, {"name": "Bartaxt", "cd": 0.36, "m": 2},
 	{"name": "Kristallaxt", "cd": 0.3, "m": 5}, {"name": "Lava-Axt", "cd": 0.25, "m": 7}, {"name": "Wikinger-Donneraxt", "cd": 0.21, "m": 9},
-	{"name": "Mond-Sichelaxt", "cd": 0.18, "m": 12}, {"name": "Kettensaege", "cd": 0.14, "saw": true, "m": 3}, {"name": "Turbo-Saege", "cd": 0.12, "saw": true, "m": 4},
+	{"name": "Mond-Sichelaxt", "cd": 0.18, "m": 12}, {"name": "Kettensäge", "cd": 0.14, "saw": true, "m": 3}, {"name": "Turbo-Säge", "cd": 0.12, "saw": true, "m": 4},
 	{"name": "Laser-Saege", "cd": 0.1, "saw": true, "m": 6}, {"name": "Quanten-Saege", "cd": 0.09, "saw": true, "m": 8}, {"name": "Plasma-Saege", "cd": 0.08, "saw": true, "m": 10},
 	{"name": "Donner-Saege", "cd": 0.07, "saw": true, "m": 11}, {"name": "Sternen-Saege", "cd": 0.06, "saw": true, "m": 13}, {"name": "Ur-Klinge", "cd": 0.05, "blade": true, "m": 14},
 ]
@@ -324,9 +324,9 @@ const ITEMS := {
 	"holzkiste": {"name": "Holzkiste", "color": Color(0.76, 0.54, 0.32), "sell": 64, "use": ""},
 	"leiter": {"name": "Leiter", "color": Color(0.6, 0.4, 0.22), "sell": 72, "use": ""},
 	"fass": {"name": "Fass", "color": Color(0.6, 0.4, 0.22), "sell": 80, "use": ""},
-	"glaterne": {"name": "Gluehwuermchen-Laterne", "color": Color(0.8, 1.0, 0.4), "sell": 140, "use": ""},
-	"haengematte": {"name": "Haengematte", "color": Color(0.85, 0.2, 0.2), "sell": 290, "use": ""},
-	"tabak": {"name": "Tabakblaetter", "color": Color(0.62, 0.42, 0.18), "sell": 40, "use": ""},
+	"glaterne": {"name": "Glühwürmchen-Laterne", "color": Color(0.8, 1.0, 0.4), "sell": 140, "use": ""},
+	"haengematte": {"name": "Hängematte", "color": Color(0.85, 0.2, 0.2), "sell": 290, "use": ""},
+	"tabak": {"name": "Tabakblätter", "color": Color(0.62, 0.42, 0.18), "sell": 40, "use": ""},
 	"gras": {"name": "Gras-Knospen", "color": Color(0.45, 0.7, 0.3), "sell": 120, "use": ""},
 	"zigarette": {"name": "Zigarette", "color": Color(0.97, 0.96, 0.92), "sell": 90, "use": "+30 % Hack-Schaden (5 min)"},
 	"joint": {"name": "Joint", "color": Color(0.9, 0.85, 0.7), "sell": 350, "use": "Riesige Schwachstellen + Fressflash (6 min)"},
@@ -373,7 +373,7 @@ const SKINS := [
 	{"name": "Grünes Karohemd", "a": Color(0.2, 0.65, 0.25), "b": Color(0.05, 0.2, 0.05), "hat": Color(1, 0.65, 0.1)},
 	{"name": "Gelb-Schwarz", "a": Color(1, 0.85, 0.15), "b": Color(0.1, 0.1, 0.1), "hat": Color(0.1, 0.1, 0.1)},
 	{"name": "Rosa Bonbon", "a": Color(1, 0.55, 0.75), "b": Color(0.6, 0.2, 0.4), "hat": Color(1, 1, 1)},
-	{"name": "Holzfaeller-Profi", "a": Color(0.6, 0.38, 0.15), "b": Color(0.9, 0.7, 0.25), "hat": Color(1, 0.8, 0.1)},
+	{"name": "Holzfäller-Profi", "a": Color(0.6, 0.38, 0.15), "b": Color(0.9, 0.7, 0.25), "hat": Color(1, 0.8, 0.1)},
 	# v31: neue Looks mit eigener Bartfarbe
 	{"name": "Rotbart", "a": Color(0.15, 0.35, 0.2), "b": Color(0.05, 0.12, 0.06), "hat": Color(0.2, 0.2, 0.22), "beard": Color(0.75, 0.25, 0.08)},
 	{"name": "Waldschrat", "a": Color(0.45, 0.4, 0.35), "b": Color(0.2, 0.17, 0.14), "hat": Color(0.35, 0.25, 0.15), "beard": Color(0.78, 0.78, 0.76)},
@@ -436,6 +436,9 @@ var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an de
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
+var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
+var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
+var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
@@ -588,6 +591,7 @@ var hud: Label
 var info_label: Label
 var msg_label: Label
 var toast_box: VBoxContainer
+const TOAST_Y := 66.0  # unter den Namen am Kompass
 var aim_label: Label
 var msg_panel: PanelContainer
 var shown_money := 0.0
@@ -633,7 +637,7 @@ var autosave_acc := 0.0
 var stats_acc := 0.0
 var fruit_acc := 0.0
 var pickup_acc := 0.0
-var sell_acc := 0.0
+
 var lan_out: PacketPeerUDP
 var lan_in: PacketPeerUDP
 var lan_acc := 0.0
@@ -896,6 +900,15 @@ func tool_name() -> String:
 
 
 ## " geschliffen" / " veredelt" / "" (frisch geschmiedet)
+## Update 145: ist das Wunder der Zone z wach? (wunder.gd)
+func wunder_wach(z: int) -> bool:
+	return funktionen != null and funktionen.wunder != null and funktionen.wunder.wach(z)
+
+
+func sprung_wunder() -> float:
+	return 1.15 if wunder_wach(19) else 1.0
+
+
 func tool_stand() -> String:
 	return ["", " geschliffen", " veredelt"][(tool_level % 5 + 1) / 2]
 
@@ -985,10 +998,15 @@ func tool_cd_fuer(peer: int) -> float:
 	return TOOL_TIERS[tool_tier()].cd * beute.cd_mult(peer) * (1.0 - 0.025 * u("tempo")) * (1.0 - 0.05 * rune_lvl("wind")) * (waechter.lauf_cd(peer) if waechter else 1.0)
 
 
+## Update 145: ab Stufe 36 (Zone 12) steigt der Preis langsamer, sonst läuft er dem Einkommen davon
+func stufe_teuer(f: float, l: int) -> float:
+	return pow(f, mini(l, 36)) * pow(1.36, maxi(0, l - 36))
+
+
 func tool_price() -> float:
 	var p := 0.0
 	for l in range(tool_level, tool_ziel(tool_level)):
-		p += 90.0 * pow(1.62, l)  # Update 39 Bremse  # v17: Start langsamer, spaeter guenstiger
+		p += 90.0 * stufe_teuer(1.62, l)  # Update 39 Bremse  # v17: Start langsamer, spaeter guenstiger
 	return p * TOOL_AUFSCHLAG * geld_s()
 
 
@@ -997,11 +1015,11 @@ func bag_cap_at(lvl: int) -> int:
 
 
 func bag_cap(peer := 0) -> int:
-	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen") + KAPI_BAG[kapi_lvl()] + (draussen.klima.extra_platz() if draussen else 0)
+	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen") + KAPI_BAG[kapi_lvl()] + (4 if wunder_wach(15) else 0) + (draussen.klima.extra_platz() if draussen else 0)
 
 
 func bag_price() -> float:
-	return 70.0 * pow(1.55, bag_level) * geld_s()
+	return 70.0 * stufe_teuer(1.55, bag_level) * geld_s()
 
 
 func mill_mult() -> float:
@@ -1022,7 +1040,7 @@ func up_cap() -> int:
 
 
 func mill_price() -> float:
-	return 140.0 * pow(1.6, mill_level) * geld_s()
+	return 140.0 * stufe_teuer(1.6, mill_level) * geld_s()
 
 
 func money_mult() -> float:
@@ -1389,6 +1407,15 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
+	schrift = preload("res://schrift.gd").new()  # Update 147: Schrift in der Welt lesbar
+	schrift.main = self
+	add_child(schrift)
+	hallen = preload("res://hallen.gd").new()  # Update 147: Werkstatt, Holzlager, Markthalle
+	hallen.main = self
+	add_child(hallen)
+	kreise = preload("res://kreise.gd").new()  # Update 147: Abgabe-Kreise am Boden
+	kreise.main = self
+	add_child(kreise)
 	schilder = preload("res://schilder.gd").new()  # Update 132
 	schilder.main = self
 	add_child(schilder)
@@ -1639,6 +1666,7 @@ func _build_world() -> void:
 	draussen.bauen()  # Update 122
 	bauwerk.bauen()  # C-Liste
 	viertel.bauen()
+	hallen.bauen()
 	schilder.bauen()  # Update 132
 	campschmuck.bauen()
 	for i in TEMPLES.size():
@@ -1709,7 +1737,7 @@ const LAGER_PLAN := {
 	"WochenWettbewerb": "markt", "SkulpturenPark": "markt", "AussichtsTurm": "natur",
 	"Museum": "markt", "Taverne": "markt", "AxtStaender": "holz",
 	"Flohmarkt": "markt", "Wunschbrunnen": "natur", "WetterWette": "natur", "DuellPlatz": "holz", "MessTafel": "holz",
-	"Badehaus": "handel", "Harzkueche": "holz", "Papiermuehle": "holz", "Zeitung": "handel", "Ruhmeshalle": "markt", "Wetterstation": "natur", "Leuchtturm": "handel",
+	"Badehaus": "handel", "Harzkueche": "holz", "Papiermuehle": "holz", "Zeitung": "handel", "Ruhmeshalle": "markt", "WunderGarten": "handel", "Wetterstation": "natur", "Leuchtturm": "handel",
 }
 
 
@@ -1786,11 +1814,15 @@ func zone_at(p: Vector3) -> int:
 ## (Holzwerte, Preise, Belohnungen) mit demselben Faktor kleiner, pro Zone x0.33. Das Verhältnis Preis zu Einkommen
 ## bleibt in jeder Zone genau wie vorher, nur die Zahlen bleiben klein (Werkzeug in Zone 25 ~3 Mio statt ~10^17).
 ## Geld in der Tasche wird beim Zonenwechsel nicht kleiner: das ist der kleine Schub einer neuen Zone.
+## Update 147: ab Zone 9 nur noch x0.49. Mit 0.33 war ein Stamm in Zone 25 fast nichts mehr wert (Prüf-Spieler: Zone 10
+## 10 K pro Minute, Zone 25 nur 90). Jetzt bleibt Holz gleich viel wert und das Einkommen wächst langsam weiter.
 const GELD_S := 0.33
+const GELD_SPAET := 0.49
+const SPAET_AB := 9
 
 
 func geld_s() -> float:
-	return 1.0 if unlocked_zone <= 2 else pow(GELD_S, unlocked_zone - 2)
+	return pow(GELD_S, clampi(unlocked_zone - 2, 0, SPAET_AB - 2)) * pow(GELD_SPAET, maxi(0, unlocked_zone - SPAET_AB))
 
 
 func zq(z: int) -> float:
@@ -1802,7 +1834,7 @@ func zone_value(z: int) -> float:
 
 
 func zone_price(z: int) -> float:
-	return 8000.0 * pow(10.0, zq(z) - 2.0) * pow(0.9, tal("zone")) * geld_s()  # v29 + Update 35 (Adrian: "zu leicht in neue Zonen"): jede Zone ~2,5x mehr Staemme als die davor
+	return 8000.0 * pow(10.0, zq(mini(z, SPAET_AB)) - 2.0) * pow(2.7, maxi(0, z - SPAET_AB)) * pow(0.9, tal("zone")) * geld_s()  # v29 + Update 35 (Adrian: "zu leicht in neue Zonen"): jede Zone ~2,5x mehr Staemme als die davor
 
 
 ## Update 117: Zonen mit Wächter kosten kein Geld mehr. Der gefallene Wächter (und das Level) öffnet die Hecke.
@@ -2029,7 +2061,7 @@ func _build_hain() -> void:
 	for side in [[Vector3(0, 0, -h), Vector3(h * 2 - 0.4, 1.4, 0.4)], [Vector3(0, 0, h), Vector3(h * 2 - 0.4, 1.4, 0.4)],  # Update 109: Ecken nicht doppelt
 			[Vector3(-h, 0, 0), Vector3(0.4, 1.4, h * 2)], [Vector3(h, 0, 0), Vector3(0.4, 1.4, h * 2)]]:
 		_box(side[1], HAIN_POS + side[0] + Vector3(0, 0.7, 0), Color(0.55, 0.35, 0.2), hain_fence)
-	_label("EWIGER HAIN\nwächst immer wieder nach   [E]", HAIN_POS + Vector3(h + 1, 4, 0), hain_fence, 80)
+	_label("Wächst immer wieder nach", HAIN_POS + Vector3(h + 1, 4, 0), hain_fence, 80)
 
 
 # ---------------------------------------------------------------- Wald (zehntausende Baeume, in Bloecken)
@@ -2113,6 +2145,7 @@ func mix_mesh(me: Mesh) -> void:
 	for si in am.get_surface_count():
 		flaechen.append([am.surface_get_primitive_type(si), am.surface_get_arrays(si), am.surface_get_material(si), am.surface_get_name(si)])
 	am.clear_surfaces()
+	am.shadow_mesh = null  # das importierte Schatten-Netz ist gepackt und passt nicht mehr: gab große schwarze Löcher (nur Forward+)
 	for f in flaechen:
 		var arr: Array = f[1]
 		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -2669,7 +2702,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	elif type == "waechter":  # Update 72
 		bark = Color(0.42, 0.45, 0.5)
 		leaf = Color(0.3, 0.55, 0.45)
-		name = "WAECHTER DER ZONE %d  (wehrt sich!)" % (zone_at(pos) + 1)
+		name = "WÄCHTER DER ZONE %d  (wehrt sich!)" % (zone_at(pos) + 1)
 	elif type == "nebel":
 		bark = Color(0.55, 0.6, 0.95)
 		leaf = Color(0.5, 0.8, 1.0)
@@ -3069,7 +3102,7 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 	elif type == "ent":
 		notify.rpc("Ein WALD-ENT stapft durch Zone %d! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl)." % z)
 	elif type == "waechter":
-		notify.rpc("Ein uralter WAECHTER-BAUM bewacht den Weg in Zone %d! Erst wenn er fällt, geht es weiter (Kompass: Wächter)." % (z + 1))
+		notify.rpc("Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone %d! Erst wenn er fällt, geht es weiter (Kompass: Wächter)." % (z + 1))
 	elif type == "juwel":
 		notify.rpc("Ein JUWELENBAUM ist in Zone %d aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!" % z)
 	else:
@@ -4275,8 +4308,8 @@ func _build_ui() -> void:
 	toast_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	toast_box.offset_left = -280
 	toast_box.offset_right = 280
-	toast_box.offset_top = 46
-	toast_box.offset_bottom = 120
+	toast_box.offset_top = TOAST_Y
+	toast_box.offset_bottom = TOAST_Y + 74
 	toast_box.alignment = BoxContainer.ALIGNMENT_BEGIN
 	toast_box.add_theme_constant_override("separation", 6)
 	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -4299,7 +4332,7 @@ func _build_ui() -> void:
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	win_label = _lbl(ui_root, 46, Color(1, 0.85, 0.2))
-	win_label.text = "IHR HABT DEN MEGA-BAUM GEFAELLT!"
+	win_label.text = "IHR HABT DEN MEGA-BAUM GEFÄLLT!"
 	win_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	win_label.offset_top = 90
 	win_label.offset_left = -480
@@ -4390,6 +4423,9 @@ func _build_ui() -> void:
 	overlay = PanelContainer.new()
 	overlay.custom_minimum_size = Vector2(640, 0)
 	oc.add_child(overlay)
+	oc.sort_children.connect(func():  # Update 147: jeder neue Aufbau setzte das Fenster kurz auf klein zurück, es sprang zwischen klein und groß
+		if guistil:
+			overlay.scale = Vector2.ONE * guistil.groesse())
 	var ov := VBoxContainer.new()
 	ov.add_theme_constant_override("separation", 8)
 	overlay.add_child(ov)
@@ -4550,6 +4586,8 @@ func _toasts_tick() -> void:
 	if toast_box == null:
 		return
 	toast_box.visible = in_game
+	if not mobile:
+		toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y  # offenes Fenster: über den Fensterrand
 	var now := Time.get_ticks_msec()
 	var lebt := 0
 	for c in toast_box.get_children():
@@ -4607,11 +4645,12 @@ func open_overlay(kind: String) -> void:
 	if kind != "" and was == "" and kind != "juwel" and kind != "rucksack3d" and kind != "tippbuch" and not (upgf and upgf.hat(kind)):  # Fenster schwingt wie ein Schild herein
 		play_sfx("pop", null, -6.0, 0.8)
 		overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)  # Update 86: schiebt sich von rechts herein
-		overlay.scale = Vector2.ONE * 0.94 * menu_s()
+		var gr: float = guistil.groesse() if guistil else menu_s()
+		overlay.scale = Vector2.ONE * 0.94 * gr
 		overlay.rotation = 0.0
 		overlay.modulate.a = 0.0
 		var tw := create_tween().set_parallel()
-		tw.tween_property(overlay, "scale", Vector2.ONE * menu_s(), 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(overlay, "scale", Vector2.ONE * gr, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(overlay, "modulate:a", 1.0, 0.15)
 	overlay_layer.move_to_front()
 	if kind != "" and was == "" and station_pos.has(kind) and local_player and not (schrank and schrank.aktiv):
@@ -4646,6 +4685,8 @@ func _on_node_added(n: Node) -> void:
 		n.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
 		if seele:
 			seele.juice(n)
+	elif n is Label3D and schrift:
+		schrift.neu(n)
 
 
 func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:
@@ -4699,11 +4740,14 @@ func _fill_overlay() -> void:
 	if overlay_money.get_parent() is PanelContainer:  # sein Schild mit (guistil.gd)
 		overlay_money.get_parent().visible = overlay_money.visible
 	overlay_money_lbl.text = fmt(money)
-	var ic: String = OVERLAY_ICONS.get(overlay_kind, "st_" + overlay_kind)
-	overlay_icon.texture = icon_tex(ic)
-	overlay_icon.visible = overlay_icon.texture != null
-	overlay_help.text = OVERLAY_HELP.get(overlay_kind, "")
+	if overlay_kind != "ort7":  # die Orte setzen Bild und Satz selbst (ort7.gd kopf)
+		var ic: String = OVERLAY_ICONS.get(overlay_kind, "st_" + overlay_kind)
+		overlay_icon.texture = icon_tex(ic)
+		overlay_icon.visible = overlay_icon.texture != null
+		overlay_help.text = OVERLAY_HELP.get(overlay_kind, "")
 	overlay_help.visible = overlay_help.text != ""
+	if guistil:
+		guistil.glaetten(overlay_body)
 	_parch_text(overlay_body, false)
 	_fit_overlay.call_deferred()
 
@@ -4719,7 +4763,11 @@ func _parch_text(n: Node, on_card: bool) -> void:
 
 func _fit_overlay() -> void:
 	var ms := overlay_body.get_combined_minimum_size()
-	overlay_scroll.custom_minimum_size = Vector2(ms.x + 12.0, minf(ms.y, get_viewport().get_visible_rect().size.y / menu_s() - 200.0))
+	var g: float = guistil.anpassen() if guistil else menu_s()
+	var rest: float = overlay.get_combined_minimum_size().y - overlay_scroll.get_combined_minimum_size().y  # Kopf, Hilfe-Satz, Rahmen
+	overlay_scroll.custom_minimum_size = Vector2(ms.x + 24.0, minf(ms.y, (ui_root.size.y - 24.0) / g - rest))
+	if absf(overlay.scale.x - g) > 0.01 and overlay.modulate.a > 0.99:  # Bildschirm-Größe hat sich geändert
+		overlay.scale = Vector2.ONE * g
 	overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)
 
 
@@ -4737,30 +4785,17 @@ func show_ende(who: String) -> void:
 
 
 func _fill_ende() -> void:
-	overlay_title.text = "DAS ENDE"
-	var t := _lbl(overlay_body, 30, Color(1, 0.85, 0.3))
-	t.text = "Der Mega-Baum ist gefallen!"
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var b := _lbl(overlay_body, 18)
-	b.text = "Letzter Schlag: %s\nSaison %d  ·  %s Geld in dieser Saison verdient\n%d Bosse besiegt  ·  %d Einträge im Sammelbuch" % [ende_who if ende_who != "" else "ihr alle", season + 1, fmt(season_earned), trophies.size(), prog.get("book", {}).size()]
-	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var c := _lbl(overlay_body, 17, Color(0.8, 0.95, 0.7))
-	c.text = "Jetzt beginnt eine neue Runde: Am Ur-Altar startet ihr neu\nund bekommt %d Ur-Klingen (+10 %% Geld je Klinge, für immer)." % blades_now()
-	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	overlay_title.text = "GESCHAFFT!"
+	guistil.kachel(overlay_body, "f_pokal", guistil.GOLD, "Der Mega-Baum ist gefallen!", "Letzter Schlag: [b]%s[/b]" % (guistil.roh(ende_who) if ende_who != "" else "ihr alle"), [], "card_max")
+	var ra: GridContainer = guistil.raster(overlay_body)
+	guistil.kachel(ra, "item_gold", guistil.GOLD, "Saison %d" % season, "%s Geld verdient" % fmt(season_earned), [])
+	guistil.kachel(ra, "st_trophaeen", guistil.GOLD, "%d Bosse besiegt" % trophies.size(), "%d Einträge im Sammelbuch" % prog.get("book", {}).size(), [])
 	var fe: Dictionary = finale.last_entry()  # Update 61: Sterne dieser Saison
 	if not fe.is_empty():
-		var sl := _lbl(overlay_body, 34, Color(1, 0.85, 0.3))
-		sl.text = finale.star_text(int(fe.get("st", 1)))
-		sl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var sk := _lbl(overlay_body, 15, Color(0.85, 0.85, 0.85))
-		sk.text = "Sterne: gefällt · alle haben mitgehauen · unter 5 Stunden.  Euer Name steht jetzt auf dem Denkmal im Camp."
-		sk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var r := _row(overlay_body)
-	r.alignment = BoxContainer.ALIGNMENT_CENTER
-	_btn(r, "Neue Runde starten", true, func():
+		guistil.kachel(overlay_body, "f_stern", guistil.GOLD, "Eure Sterne: " + finale.star_text(int(fe.get("st", 1))), "Je ein Stern: gefällt · alle haben mitgehauen · unter 5 Stunden.\nEuer Name steht jetzt auf dem Denkmal im Camp.", [])
+	guistil.kachel(overlay_body, "ur_blatt", guistil.GOLD, "Neue Runde: +%d goldene Sägeblätter" % blades_now(), "Jedes Blatt bringt +10 % Geld, für immer.", [["Neu starten", true, func():
 		req_prestige.rpc_id(1)
-		open_overlay(""))
-	_btn(r, "Noch ein bisschen bleiben", true, func(): open_overlay(""))
+		open_overlay("")], ["Noch bleiben", true, func(): open_overlay("")]], "card_max", -1, true)
 
 
 func _fill_overlay_inner() -> void:
@@ -4872,13 +4907,9 @@ func _fill_overlay_inner() -> void:
 		minen2.fill(overlay_kind)
 		return
 	if overlay_kind == "tagebuch":
-		var tr := _row(overlay_body)
-		_btn(tr, "» Legende «" if tb_tab == 0 else "Legende", true, func():
-			tb_tab = 0
-			open_overlay("tagebuch"))
-		_btn(tr, "» Erfolge «" if tb_tab == 1 else "Erfolge", true, func():
-			tb_tab = 1
-			open_overlay("tagebuch"))
+		guistil.reiter(overlay_body, ["Legende", "Erfolge"], tb_tab, func(i: int):
+			tb_tab = i
+			_fill_overlay())
 		if tb_tab == 1:
 			_fill_erfolge()
 		else:
@@ -4891,133 +4922,138 @@ func _fill_overlay_inner() -> void:
 		_fill_team()
 		return
 	var b: Dictionary = BUILDINGS.get(overlay_kind, {"name": "Weg"})
-	overlay_title.text = b.name.to_upper() + "      Team-Geld: " + fmt(money)
+	overlay_title.text = b.name.to_upper()
 	match overlay_kind:
 		"truhe":
-			overlay_title.text = "TEAM-TRUHE      %s Holz" % fmt(wood_store)
-			var n: int = carry.get(_my_id(), 0)
-			var r := _row(overlay_body)
-			var l := _lbl(r, 17)
-			l.text = "Rucksack einlagern: %d Holz
-Holz in der Truhe braucht ihr zum Bauen ([B]) und an der Werkbank." % n
-			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_btn(r, "Einlagern", n > 0, func(): req_store.rpc_id(1))
-			_lbl(overlay_body, 15, Color(0.8, 0.85, 0.75)).text = "1 Stamm = 1 Holz, egal aus welcher Zone. Verkaufen bringt Geld, Einlagern bringt Bau-Holz."
+			_fill_truhe()
 		"werkbank":
-			overlay_title.text = "WERKBANK      Truhe: %s Holz   Geld: %s" % [fmt(wood_store), fmt(money)]
-			_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Basis-Stufe: %s  (+%d%% Geld, Bauplatz %d m)" % [BASE_LEVELS[base_level - 1].name, int(base_bonus() * 100.0 + 0.5), int(BASE_LEVELS[base_level - 1].radius)]
-			if base_level < BASE_LEVELS.size():
-				var nb: Dictionary = BASE_LEVELS[base_level]
-				var r := _row(overlay_body)
-				var l := _lbl(r, 17)
-				l.text = "Ausbauen zur %s
-%d Holz + %s Geld: +%d%% Geld, %d m Bauplatz, neue Bauteile" % [nb.name, nb.wood, fmt(nb.money * geld_s()), int(nb.bonus * 100), int(nb.radius)]
-				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				_btn(r, "Ausbauen", wood_store >= nb.wood and money >= nb.money * geld_s(), func(): req_buy.rpc_id(1, "basis"))
-			_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Basteln  (Holz im Lager: %d)" % wood_store
-			for item in CRAFTS:
-				var r := _row(_card(overlay_body))
-				var ic := TextureRect.new()
-				ic.texture = icon_tex("item_" + item)
-				ic.custom_minimum_size = Vector2(44, 44)
-				ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-				ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				r.add_child(ic)
-				var l := _lbl(r, 17, Color(0.3, 0.18, 0.08))
-				l.text = "%s\n%s" % [ITEMS[item].name, ITEMS[item].use]
-				l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-				_btn(r, "Basteln\n%d Holz" % CRAFTS[item], wood_store >= CRAFTS[item], func(): req_craft.rpc_id(1, item))
+			_fill_werkbank()
 		"portal":
-			overlay_title.text = "TELEPORTER"
-			var r := _row(overlay_body)
-			_btn(r, "Camp", true, func(): teleport_to(st_ort("portal", Vector3(0, 0, -3))))
-			if hain_open:
-				_btn(r, "Ewiger Hain", true, func(): teleport_to(HAIN_POS + Vector3(HAIN_HALF + 3.0, 0, 0)))
-			if fab_open:
-				_btn(r, "Fabrik", true, func(): teleport_to(FAB_POS + Vector3(-15, 0, 0)))
-			if inseln_open():
-				_btn(r, "Inseln", true, func(): teleport_to(DOCK_END + Vector3(0, 0, -2)))
-			if unlocked_zone >= int(ETAGEN[0].zone):
-				_btn(r, "Mine", true, func(): teleport_to(mine_door() + mine_dir() * 2.0))
-			var grid := GridContainer.new()
-			grid.columns = 5
-			overlay_body.add_child(grid)
-			for z in range(2, unlocked_zone + 1):
-				var sp: Vector3 = _truck_spots(z)[0]
-				_btn(grid, "Zone %d\n%s" % [z, ZONES[z].name], true, func(): teleport_to(sp + Vector3(4.5, 0, 0)))
-			if unlocked_zone < 2:
-				_lbl(overlay_body, 16, Color(0.8, 0.85, 0.75)).text = "Ab Zone 2 steht in jeder Zone ein Holzlaster. Von dort kannst du hin und her reisen."
+			_fill_portal()
 		"schmiede":
-			if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88
-				var kc := _card(overlay_body, "card_max")
-				kc.custom_minimum_size = Vector2(560, 0)
-				var kl := _lbl(kc, 18, INK)
-				kl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-				kl.text = "Die nächste Stufe ist die KETTENSÄGE.\nDie kauft man nicht: Bau sie an der Säge-Werkbank im Viertel Handwerk & Wohnen aus Motor, Schwert, Kette und Harz-Sprit zusammen und wirf sie an!"
-			elif not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
-				_shop_row("Werkzeug: " + tool_name(), "Nächster Schritt: %s.  Schaden %s -> %s" % [tool_kauf_name(), fmt(tool_dmg()), fmt(tool_dmg_naechst())], tool_price(), "tool")
-				menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
-			var sr := _row(_card(overlay_body))
-			var sl := _lbl(sr, 17, Color(0.3, 0.18, 0.08))
-			sl.text = "Schleifstein\n+25 %% Schaden für 5 Minuten%s" % ("  (noch scharf!)" if has_buff("scharf") else "")
-			sl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_btn(sr, "Schärfen\n%s" % fmt(sharpen_cost()), money >= sharpen_cost(), func(): req_sharpen.rpc_id(1))
-			var ar := _row(_card(overlay_body))  # Update 60
-			var al := _lbl(ar, 17, Color(0.3, 0.18, 0.08))
-			al.text = "Axt-Sammlung: %d von %d Äxten\nSelbst schmieden im Takt, in die Hand nehmen, gravieren" % [aexte.owned().size(), aexte.SAMMEL.size()]
-			al.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			_btn(ar, "Öffnen", true, func(): open_overlay("aexte"))
-			_fill_runen()
-			for i in WEAPONS.size():
-				var w: Dictionary = WEAPONS[i]
-				if weapon_level > i:
-					_lbl(overlay_body, 17, Color(0.7, 1, 0.7)).text = "%s: gekauft (Rechtsklick auf Affen)" % w.name
-				elif weapon_level == i and unlocked_zone < int(w.zone):
-					_lbl(overlay_body, 17, Color(0.8, 0.8, 0.8)).text = "%s: ab Zone %d" % [w.name, int(w.zone)]
-				elif weapon_level == i:
-					_shop_row(w.name, "Gegen Affen, Reichweite %d m, Rechtsklick." % int(w.range), w.price * geld_s(), "weapon")
-			_fill_abilities()
+			_fill_schmiede()
 		"rucksack":
 			if not _cap_note("Rucksack", bag_level):
 				_shop_row("Rucksack Stufe %d / %d" % [bag_level + 1, up_cap()], "Platz %d -> %d Holz" % [bag_cap(), bag_cap() + 2], bag_price(), "bag")
 		"muehle":
-			if not _cap_note("Muehle", mill_level):
-				_shop_row("Mühle Stufe %d / %d" % [mill_level + 1, up_cap()], "Holzpreis x%.2f -> x%.2f" % [mill_mult(), mill_mult_at(mill_level + 1)], mill_price(), "mill")
+			if not _cap_note("Sägemühle", mill_level):
+				_shop_row("Sägemühle Stufe %d / %d" % [mill_level + 1, up_cap()], "Holzpreis x%.2f -> x%.2f" % [mill_mult(), mill_mult_at(mill_level + 1)], mill_price(), "mill")
 			if unlocked_zone >= 2:
 				_fill_market(overlay_body)
 		"hafen":
-			if ship.is_empty():
-				_lbl(overlay_body, 17).text = "Gerade ist kein Luftschiff da. Es kommt alle 10 Minuten und kauft eine Holzart zum dreifachen Preis."
-			else:
-				_lbl(overlay_body, 18, Color(1, 0.85, 0.3)).text = "Auftrag: %d x %s (Zone %d)
-Geliefert: %d   Restzeit: %d s
-Bring Holz dieser Art einfach hierher, es wird automatisch geliefert.
-Auftrag geschafft = Extra-Bonus + goldene Frucht!" % [int(ship.want), ZONES[int(ship.zone)].wood, int(ship.zone), int(ship.got), int(ship.left)]
+			_fill_hafen()
 		"garage":
-			if magnet_level < 10 and magnet_level >= up_cap():
-				_cap_note("Holz-Magnet", magnet_level)
-			elif magnet_level >= 10:
-				_lbl(overlay_body, 17).text = "Holz-Magnet ist voll ausgebaut!"
-			else:
-				_shop_row("Holz-Magnet Stufe %d" % (magnet_level + 1), "Holz fliegt zu dir: Reichweite %d m -> %d m" % [int(magnet_r()), int(magnet_r() + 1.6)], magnet_price(), "magnet")
-			if papagei_lvl() >= PARROT_MAX:
-				_lbl(overlay_body, 17).text = "Papagei Paco ist voll ausgebildet!"
-			else:
-				_shop_row("Papagei Paco Stufe %d" % (papagei_lvl() + 1), "Fliegt los und holt Holz bis 25 m weit: alle %.1f s -> %.1f s" % [parrot_interval(papagei_lvl()), parrot_interval(papagei_lvl() + 1)] if papagei_lvl() > 0 else "Ein Papagei für jeden im Team! Holt alle %.1f s Holz bis 25 m weit" % parrot_interval(1), papagei_price(), "papagei")
-			_fill_transport()
-			_lbl(overlay_body, 15, Color(0.8, 0.85, 0.75)).text = "Holzlaster stehen in jeder freigeschalteten Zone von selbst bereit."
+			_fill_garage()
 		"huette":
 			hmarkt.fill_kopf(overlay_body)
 			_fill_helfer_team()
 		"weg":
 			if unlocked_zone < MAX_ZONE:
 				var nz := unlocked_zone + 1
-				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s, %s Geld pro Stamm (jetzt %s). Dickere Bäume!" % [ZONES[nz].wood, fmt(zone_value(nz)), fmt(zone_value(unlocked_zone))], zone_kosten(nz), "zone")
+				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s. Geld pro Stamm %s -> %s" % [ZONES[nz].wood, fmt(zone_value(unlocked_zone)), fmt(zone_value(nz))], zone_kosten(nz), "zone")
 		"hain":
 			if unlocked_zone < 4:
-				_lbl(overlay_body, 17).text = "Den Ewigen Hain kann man ab Zone 4 freischalten."
+				guistil.kachel(overlay_body, "st_huette", guistil.GOLD, "Ewiger Hain", "Ab Zone 4", [], "card_off")
 			else:
-				_shop_row("Ewigen Hain freischalten", "Bambus, der nach 40 Sekunden nachwächst. Holz ist 60%% so viel wert wie in deiner besten Zone.", HAIN_PRICE * geld_s(), "hain")
+				_shop_row("Ewigen Hain freischalten", "Bambus wächst hier nach 40 Sekunden nach.", HAIN_PRICE * geld_s(), "hain")
+
+
+func _fill_truhe() -> void:
+	overlay_title.text = "TEAM-TRUHE"
+	var n: int = carry.get(_my_id(), 0)
+	guistil.kachel(overlay_body, "st_holzlager", guistil.GOLD, "%s Holz in der Truhe" % fmt(wood_store), "Damit baut ihr: im Bau-Modus [B] und an der Werkbank.", [], "card_max")
+	guistil.kachel(overlay_body, "st_rucksack", guistil.GOLD, "%d Holz im Rucksack" % n, "Jeder Stamm zählt 1, egal aus welcher Zone.", [["Einlagern", n > 0, func(): req_store.rpc_id(1)]], "card" if n > 0 else "card_off", -1, true)
+
+
+func _fill_werkbank() -> void:
+	overlay_title.text = "WERKBANK"
+	var b: Dictionary = BASE_LEVELS[base_level - 1]
+	if base_level < BASE_LEVELS.size():
+		var nb: Dictionary = BASE_LEVELS[base_level]
+		var holz: bool = wood_store >= int(nb.wood)
+		guistil.kachel(overlay_body, "au_werkbank%d" % clampi(base_level + 1, 2, 5), guistil.GOLD, "Basis: %s" % nb.name,
+			"Geld-Bonus %d %% → [color=#2f7a1f][b]%d %%[/b][/color]\nBauplatz %d m → [color=#2f7a1f][b]%d m[/b][/color]\nDazu [color=%s][b]%d Holz[/b][/color] aus der Truhe" % [int(base_bonus() * 100.0 + 0.5), int(nb.bonus * 100), int(b.radius), int(nb.radius), "#2f7a1f" if holz else "#9a3b1e", nb.wood],
+			[["Ausbauen", holz, func(): req_buy.rpc_id(1, "basis"), nb.money * geld_s()]], "card", base_level, true)
+	else:
+		guistil.kachel(overlay_body, "au_werkbank5", guistil.GOLD, "Basis: %s" % b.name, "Fertig ausgebaut: +%d %% Geld" % int(base_bonus() * 100.0 + 0.5), [], "card_max", base_level)
+	guistil.leiste(overlay_body, "Basteln  ·  %d Holz in der Truhe" % wood_store)
+	var ra: GridContainer = guistil.raster(overlay_body)
+	for it in CRAFTS:
+		var item: String = it
+		var geht: bool = wood_store >= int(CRAFTS[item])
+		guistil.kachel(ra, "item_" + item, guistil.GOLD, ITEMS[item].name, ITEMS[item].use, [["Basteln  %d Holz" % CRAFTS[item], geht, func(): req_craft.rpc_id(1, item)]], "card" if geht else "card_off")
+
+
+func _fill_portal() -> void:
+	overlay_title.text = "TELEPORTER"
+	guistil.leiste(overlay_body, "Orte")
+	var r: GridContainer = guistil.raster(overlay_body, 5)
+	_btn(r, "Camp", true, func(): teleport_to(st_ort("portal", Vector3(0, 0, -3))))
+	if hain_open:
+		_btn(r, "Ewiger Hain", true, func(): teleport_to(HAIN_POS + Vector3(HAIN_HALF + 3.0, 0, 0)))
+	if fab_open:
+		_btn(r, "Fabrik", true, func(): teleport_to(FAB_POS + Vector3(-15, 0, 0)))
+	if inseln_open():
+		_btn(r, "Inseln", true, func(): teleport_to(DOCK_END + Vector3(0, 0, -2)))
+	if unlocked_zone >= int(ETAGEN[0].zone):
+		_btn(r, "Mine", true, func(): teleport_to(mine_door() + mine_dir() * 2.0))
+	guistil.leiste(overlay_body, "Zonen")
+	if unlocked_zone < 2:
+		guistil.kachel(overlay_body, "tool0", guistil.GOLD, "Noch keine andere Zone offen", "Ab Zone 2 kannst du hin und her springen.", [], "card_off")
+	var grid: GridContainer = guistil.raster(overlay_body, 5)
+	for z in range(unlocked_zone, 1, -1):  # die neueste zuerst
+		var sp: Vector3 = _truck_spots(z)[0]
+		_btn(grid, "Zone %d\n%s" % [z, ZONES[z].name], true, func(): teleport_to(sp + Vector3(4.5, 0, 0)))
+
+
+func _fill_schmiede() -> void:
+	overlay_title.text = "SCHMIEDE"
+	if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88
+		guistil.kachel(overlay_body, "wz_zms", guistil.GOLD, "Als Nächstes: die KETTENSÄGE", "Die kauft man nicht, die baut man! Alle Teile kommen an die Säge-Werkbank im Viertel Handwerk & Wohnen.", [], "card_max")
+	elif not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
+		_shop_row(tool_kauf_name(), "Schaden %s -> %s" % [fmt(tool_dmg()), fmt(tool_dmg_naechst())], tool_price(), "tool")
+		menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
+	guistil.kachel(overlay_body, "zwerge", guistil.GOLD, "Schleifstein", "+25 % Schaden für 5 Minuten" + ("\n[color=#2f7a1f][b]Noch scharf![/b][/color]" if has_buff("scharf") else ""), [["Schärfen", true, func(): req_sharpen.rpc_id(1), sharpen_cost()]], "card", -1, true)
+	guistil.kachel(overlay_body, "tool8", guistil.GOLD, "Axt-Sammlung  %d / %d" % [aexte.owned().size(), aexte.SAMMEL.size()], "Äxte selbst schmieden und in die Hand nehmen.", [["Ansehen", true, func(): open_overlay("aexte")]], "card", -1, true)
+	_fill_runen()
+	guistil.leiste(overlay_body, "Waffen gegen Affen (Rechtsklick)")
+	for i in WEAPONS.size():
+		var w: Dictionary = WEAPONS[i]
+		if weapon_level == i and unlocked_zone >= int(w.zone):
+			_shop_row(w.name, "Schaden %d, trifft bis %d m weit" % [int(w.dmg), int(w.range)], w.price * geld_s(), "weapon")
+		elif weapon_level == i:
+			guistil.kachel(overlay_body, str(w.model).to_lower(), guistil.GOLD, w.name, "Ab Zone %d" % int(w.zone), [], "card_off")
+		elif weapon_level == i + 1:
+			guistil.kachel(overlay_body, str(w.model).to_lower(), guistil.GOLD, w.name, "Gehört dir. Rechtsklick auf einen Affen!", [], "card_max")
+	_fill_abilities()
+
+
+func _fill_garage() -> void:
+	overlay_title.text = "WERKSTATT"
+	if magnet_level >= 10:
+		guistil.kachel(overlay_body, "st_werkstatt", guistil.GOLD, "Holz-Magnet", "Voll ausgebaut!", [], "card_max")
+	elif not _cap_note("Holz-Magnet", magnet_level):
+		_shop_row("Holz-Magnet Stufe %d" % (magnet_level + 1), "Zieht Holz zu dir: %d m -> %d m" % [int(magnet_r()), int(magnet_r() + 1.6)], magnet_price(), "magnet")
+	if papagei_lvl() >= PARROT_MAX:
+		guistil.kachel(overlay_body, "papagei", guistil.GOLD, "Papagei Paco", "Voll ausgebildet!", [], "card_max")
+	elif papagei_lvl() > 0:
+		_shop_row("Papagei Paco Stufe %d" % (papagei_lvl() + 1), "Holt Holz, alle %.1f s -> %.1f s" % [parrot_interval(papagei_lvl()), parrot_interval(papagei_lvl() + 1)], papagei_price(), "papagei")
+	else:
+		_shop_row("Papagei Paco", "Holt alle %.1f s Holz für dich, bis 25 m weit." % parrot_interval(1), papagei_price(), "papagei")
+	_fill_transport()
+
+
+func _fill_hafen() -> void:
+	overlay_title.text = "LUFTSCHIFF-LANDEPLATZ"
+	if ship.is_empty():
+		guistil.kachel(overlay_body, "x_schiff", Color(0.5, 0.75, 1.0), "Gerade ist kein Luftschiff da", "Es kommt alle 10 Minuten und zahlt den [b]dreifachen Preis[/b] für eine Holzart.", [], "card_off")
+		return
+	var rest := int(ship.left)
+	var k: PanelContainer = guistil.kachel(overlay_body, "x_schiff", Color(0.5, 0.75, 1.0), "%d x %s" % [int(ship.want), ZONES[int(ship.zone)].wood], "Aus Zone %d. Komm mit dem Holz her, es wird von selbst geladen." % int(ship.zone), [], "card_max")
+	guistil.balken(guistil.spalte(k), float(ship.got), float(ship.want), "%d / %d" % [int(ship.got), int(ship.want)])
+	var ra: GridContainer = guistil.raster(overlay_body)
+	guistil.kachel(ra, "item_gold", guistil.GOLD, "Dreifacher Preis", "Alles geliefert: Extra-Geld und eine goldene Frucht!", [])
+	guistil.kachel(ra, "f_messen", guistil.GOLD, "Noch %d:%02d Minuten" % [rest / 60, rest % 60], "Dann fliegt es wieder ab.", [])
 
 
 func _shop_icon(kind: String) -> String:
@@ -5029,46 +5065,29 @@ func _shop_icon(kind: String) -> String:
 		return kind
 	if kind.begins_with("ab_"):
 		return kind
-	return {"kapi": "st_kapi", "gleiter": "st_gleiter", "haken": "st_haken", "papagei": "papagei", "bag": "st_rucksack", "mill": "st_muehle", "magnet": "st_werkstatt", "zone": "tool0", "hain": "st_huette", "fabrik": "fab_m0"}.get(kind, "")
+	return {"kapi": "st_kapi", "gleiter": "st_gleiter", "haken": "st_haken", "papagei": "papagei", "bag": "st_rucksack", "mill": "st_muehle", "magnet": "st_werkstatt", "zone": "tool0", "dorf": "st_huette", "hain": "st_huette", "fabrik": "fab_m0"}.get(kind, "")
 
 
 func _shop_row(what: String, desc: String, price: float, kind: String) -> void:
 	var can := money >= price
-	var card := _card(overlay_body, "card" if can else "card_off")
-	var r := _row(card)
-	if icon_tex(_shop_icon(kind)):
-		r.add_child(guistil.medaillon(_shop_icon(kind), Color(1.0, 0.8, 0.35), 78))  # Update 107: Achteck-Medaillon
-	# Update 39 (Adrian: Menues ueberarbeiten): Name gross, Wirkung klein, neuer Wert gruen (Vorher -> Nachher)
-	var tx := RichTextLabel.new()
-	tx.bbcode_enabled = true
-	tx.fit_content = true
-	tx.scroll_active = false
-	tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	tx.custom_minimum_size = Vector2(330, 0)
-	tx.add_theme_color_override("default_color", INK)
-	tx.add_theme_font_size_override("normal_font_size", 15)
-	tx.add_theme_font_size_override("bold_font_size", 20)
-	var d := desc.replace("[", "(").replace("]", ")")
-	var arrow := d.find("->")
-	if arrow >= 0:
-		var tail := d.substr(arrow + 2)
-		var cut := tail.find(".")
-		var newv := tail if cut < 0 else tail.substr(0, cut)
-		d = d.substr(0, arrow) + "[color=#2f7a1f][b] -> " + newv.strip_edges() + "[/b][/color]" + ("" if cut < 0 else tail.substr(cut))
-	tx.text = "[b]%s[/b]\n%s" % [what.replace("[", "(").replace("]", ")"), d]
+	var t: String = guistil.roh(desc).replace("->", "→")
+	var pfeil := t.find("→")  # Update 39: der neue Wert grün und fett
+	if pfeil >= 0:
+		var ende := t.find(".", pfeil)
+		while ende >= 0 and ende + 1 < t.length() and t[ende + 1] != " ":  # der Punkt in "x4.26" ist kein Satzende
+			ende = t.find(".", ende + 1)
+		if ende < 0:
+			ende = t.length()
+		t = t.left(pfeil) + "→ [color=#2f7a1f][b]" + t.substr(pfeil + 1, ende - pfeil - 1).strip_edges() + "[/b][/color]" + t.substr(ende)
 	if not can:
-		tx.text += "\n[color=#9a3b1e]Es fehlen noch %s[/color]" % fmt(price - money)
-	r.add_child(tx)
+		t += "\n[color=#9a3b1e]Es fehlen noch %s Geld[/color]" % fmt(price - money)
 	var kauf := func():
 		ausbau.bestellen(kind)
 		req_buy.rpc_id(1, kind)
 	var teuer := can and price >= money * 0.5 and price > 1000.0  # Update 65: Teures gedrueckt halten
-	var b := _btn(r, ("Halten\n%s" if teuer else "Kaufen\n%s") % fmt(price), can, (func(): pass) if teuer else kauf)
+	var k: PanelContainer = guistil.kachel(overlay_body, _shop_icon(kind), guistil.GOLD, what, t, [["Halten" if teuer else "Kaufen", can, (func(): pass) if teuer else kauf, price]], "card" if can else "card_off", -1, true)
 	if teuer and menues:
-		menues.hold(b, kauf)
-	b.custom_minimum_size = Vector2(150, 58)
-	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		menues.hold(k.find_children("*", "Button", true, false)[0], kauf)
 
 
 func _process(delta: float) -> void:
@@ -5189,7 +5208,7 @@ func _update_hud() -> void:
 		bonus.append("DOPPELTES GELD!")
 	for b in my_buffs:
 		if has_buff(b):
-			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glueck", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glueck", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte", "brot": "Berthas Brot", "tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung"}.get(b, b))
+			bonus.append({"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": "Bananen-Schutz", "sell": "Grillfisch-Bonus", "pilz": "Pilz-Kraft", "zig": "Zigaretten-Kraft", "joint": "Joint-Glück", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen", "pfau": "Pfauen-Glück", "geschichte": "Opas Geschichte", "pilzring": "Pilzring-Feenkraft", "torte": "Geburtstagstorte", "brot": "Berthas Brot", "tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung"}.get(b, b))
 	if not bonus.is_empty():
 		t = ", ".join(bonus)
 	hud.text = t
@@ -5200,6 +5219,10 @@ func _update_hud() -> void:
 		info += "   ·   %d Spieler" % players_node.get_child_count()
 	if cfg.show_fps:
 		info += "   ·   %d FPS" % Engine.get_frames_per_second()
+	if compass and compass.visible:  # neben dem Kompass zu eng: nur die Uhr
+		var platz := info_label.get_global_rect().end.x - compass.get_global_rect().end.x - 12.0
+		if info_label.get_theme_font("font").get_string_size(info, HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
+			info = _clock()
 	info_label.text = info
 	win_label.visible = won
 	aim_label.text = (aim_text.replace("[E]", "[Benutzen]") if mobile else aim_text) if not build_mode else ""
@@ -5241,13 +5264,13 @@ func _update_goal() -> void:
 	for h in helpers:
 		hsum += int(h)
 	if carry.get(_my_id(), 0) >= bag_cap():
-		tip = "Rucksack voll! Bring das Holz zur Sägemühle oder zu einem Laster."
+		tip = "Rucksack voll! Folge den Pfeilen am Boden zum grünen Kreis."
 	elif money >= tool_price() and tool_level < 3:
 		tip = "Tipp: Am Amboss in der Schmiede kannst du deine Axt schleifen!"
 	elif hsum == 0 and hmarkt and not prog.get("bew", []).is_empty() and money >= hmarkt.preis(prog.bew[0]):
 		tip = "Tipp: Am Lagerfeuer sitzen Bewerber auf der Bank. Geh hin und stell einen mit [E] ein."
 	elif money >= bag_price() and bag_level < 2:
-		tip = "Tipp: Grösserer Rucksack im Rucksack-Laden!"
+		tip = "Tipp: Größerer Rucksack im Rucksack-Laden!"
 	elif not ship.is_empty():
 		tip = "Das Luftschiff kauft %s zum dreifachen Preis! Bring es zum Landeplatz." % ZONES[int(ship.zone)].wood
 	elif unlocked_zone < MAX_ZONE and money >= zone_kosten(unlocked_zone + 1) and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1):
@@ -5348,6 +5371,7 @@ func _update_goal() -> void:
 			"Tipp: In der Dschungel-Zeitung (ab Zone 6) steht, was ihr wirklich erlebt habt. Lesen gibt 8 Minuten +5 % Schaden.",
 			"Tipp: In der Harz-Küche (ab Zone 7) kochst du Fackeln, Seife, Leim und Bonbons. Umrühren macht den Kessel schneller.",
 			"Tipp: Der Leuchtturm (ab Zone 9) brennt mit Harz. Bist du nachts draußen, zeigt sein Strahl auf dich: ihm entlang geht es heim.",
+			"Tipp: In den Zonen 14 bis 25 schlafen zwölf Wunder. Fäll dort Bäume, dann weck sie am besonderen Ort der Zone.",
 			"Tipp: In der Ruhmeshalle (ab Zone 11) stehen eure Rekorde. Wer einen bricht, ist 10 Minuten berühmt: +8 % Schaden.",
 			"Tipp: Am Camp-Rand baut das ganze Team den Aussichtsturm. [E] an der Bautafel liefert Stämme und Holzkohle. Jeder fertige Abschnitt gibt für immer +1 % Holzwert.",
 			"Tipp: Ist die Plattform des Aussichtsturms fertig, kletterst du mit [E] hoch. Oben steht ein Fernrohr mit weitem Ausblick.",
@@ -5434,7 +5458,7 @@ func _update_goal() -> void:
 			"Tipp: Im Pausenmenü (Esc) unter \"Mein Look\" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.",
 			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
 			"Tipp: F1 zeigt alle Tasten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
-			"Tipp: Ab Zone 3 bewacht ein WAECHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
+			"Tipp: Ab Zone 3 bewacht ein WÄCHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
 			"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten.",
 			"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
 			"Tipp: Jede Zone hat jetzt ihre eigenen Bäume, ihr eigenes Licht und etwas Besonderes zum Entdecken, zum Beispiel ein Steingesicht im Lianen-Dickicht.",
@@ -5904,7 +5928,7 @@ func spin_cost() -> float:
 	return maxf(50.0, floorf(money * 0.1))
 
 
-## Holz einsammeln und verkaufen passiert automatisch, wenn man in der Naehe ist.
+## Holz einsammeln passiert automatisch, wenn man in der Nähe ist. Verkaufen und Abgeben: kreise.gd.
 func _local_auto(delta: float) -> void:
 	if local_player == null or not is_instance_valid(local_player):
 		return
@@ -5923,19 +5947,6 @@ func _local_auto(delta: float) -> void:
 					continue
 				pickup_acc = 0.05
 				req_pickup.rpc_id(1, id)
-				break
-	sell_acc -= delta
-	if sell_acc <= 0.0 and carry.get(me, 0) > 0 and fab_open and fab_lvl[0] > 0 and _flat(pp).distance_to(FAB_POS + Vector3(-11, 0, 0)) < 5.0:
-		sell_acc = 0.8
-		req_fab_deposit.rpc_id(1)
-	if sell_acc <= 0.0 and carry.get(me, 0) > 0 and not ship.is_empty() and _flat(pp).distance_to(_flat(station_pos.hafen)) < 8.0:
-		sell_acc = 0.8
-		req_ship_deliver.rpc_id(1)
-	if sell_acc <= 0.0 and carry.get(me, 0) > 0:
-		for p in sell_points():
-			if _flat(pp).distance_to(_flat(p)) < 9.0:
-				sell_acc = 0.6
-				req_sell.rpc_id(1)
 				break
 
 
@@ -6373,13 +6384,13 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 		return
 	last_hit[sender] = now
 	guete.schlag("t%d" % idx, perfect)  # Update 121: Takt zählt für die Holz-Güte
-	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * beute.schlag_mult(sender, t_size[idx] == 2) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT if perfect else 1.0)
+	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * beute.schlag_mult(sender, t_size[idx] == 2) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT + (0.25 if wunder_wach(18) else 0.0) if perfect else 1.0)
 	if handwerk:
 		dmg *= handwerk.saege_mult(sender)  # Update 113: stumpfe Kette, kein Öl, kein Sprit = langsamer
 	dmg *= welt6.wind_dmg() if welt6 else 1.0  # Update 115: Böen lassen Bäume schneller fallen
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
-	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz")):  # v33: Harz tropft raus
+	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz") + (1.0 if wunder_wach(16) else 0.0)):  # v33: Harz tropft raus
 		var out := (_flat(p.global_position) - tree_pos(idx)).normalized()
 		_server_spawn_drop(tree_pos(idx) + out * (tree_r(idx) + 0.7), "harz", 0)
 
@@ -6415,7 +6426,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 	# Update 74 (Adrian: "Domino zu stark"): Domino ist jetzt eine Faehigkeit zum Aufleveln.
 	# Ohne Upgrade keine Kette; jede Stufe reisst dickere Baeume und eine Stufe laengere Kette mit.
-	var dl := u("domino") + int(beute.trait_von(_pname(chopper), "domino"))  # Update 115: Domino-Axt
+	var dl := u("domino") + (1 if wunder_wach(21) else 0) + int(beute.trait_von(_pname(chopper), "domino"))  # Update 115: Domino-Axt
 	if dl <= 0 or depth >= mini(dl, 6) or not in_game:
 		return
 	var tp := tree_pos(idx)
@@ -6437,6 +6448,7 @@ func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 		_stat(chopper, "baeume", 1)
 		geschichten.on_fell(t_zone[j])
 		prog_event("baeume", 1.0)
+		funktionen.wunder.baum(int(t_zone[j]))
 		fell_tree.rpc(j, dir)
 		_after_fall(j, dir, chopper, depth + 1)
 	if hit.size() > 0:
@@ -6478,6 +6490,8 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 	if randf() < 0.04 * u("doppelt"):
 		n += 1
 	if randf() < 0.03 * ps(chopper, "glueck"):
+		n += 1
+	if wunder_wach(17) and randf() < 1.0 / 12.0:
 		n += 1
 	if _srv_buff(chopper, "pilz"):  # v24 Pilz-Kraft
 		n += 1
@@ -6568,7 +6582,9 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 		tut_flags["felled"] = true
 	var tp := tree_pos(idx)
 	if t_size[idx] == 2 and local_player and local_player.global_position.distance_to(tp) < 30.0:  # Ruf nur bei den dicken
-		float_text(tp + Vector3(0, minf(tree_h(idx) * 0.7, 5.0), 0), ["TIMBER!", "BAUM FAELLT!", "ACHTUNG!", "TIMBEEER!"][randi() % 4], Color(1, 0.75, 0.25), 72)
+		float_text(tp + Vector3(0, minf(tree_h(idx) * 0.7, 5.0), 0), ["TIMBER!", "BAUM FÄLLT!", "ACHTUNG!", "TIMBEEER!"][randi() % 4], Color(1, 0.75, 0.25), 72)
+	if is_giant(idx) and local_player and local_player.global_position.distance_to(tp) < 35.0:
+		_slowmo_cam()
 
 
 @rpc("authority", "call_local", "reliable")
@@ -6965,7 +6981,7 @@ func req_buy(kind: String) -> void:
 				_tell(sender, "Der Rucksack ist für diese Zone voll. Die nächste Zone gibt 5 neue Stufen!")
 				return
 			price = bag_price()
-			what = "einen grösseren Rucksack"
+			what = "einen größeren Rucksack"
 		"mill":
 			if mill_level >= up_cap():
 				_tell(sender, "Die Mühle ist für diese Zone voll. Die nächste Zone gibt 5 neue Stufen!")
@@ -6979,7 +6995,7 @@ func req_buy(kind: String) -> void:
 				_tell(sender, "Zone %d braucht Holzfäller-Level %d. Fällt weiter Bäume!" % [unlocked_zone + 1, lvl_fuer_zone(unlocked_zone + 1)])
 				return
 			if waechter.blockiert(unlocked_zone + 1):  # Update 72
-				_tell(sender, "Erst den WAECHTER-BAUM am Weg nach Norden fällen! (Kompass: Wächter)")
+				_tell(sender, "Erst den WÄCHTER-BAUM am Weg nach Norden fällen! (Kompass: Wächter)")
 				return
 			price = zone_kosten(unlocked_zone + 1)
 			what = "den Weg in Zone %d (%s)" % [unlocked_zone + 1, ZONES[unlocked_zone + 1].name]
@@ -7753,7 +7769,7 @@ const PIECES := [
 	{"name": "Bank", "cost": 4, "lvl": 1, "r": 1.2},
 	{"name": "Tisch", "cost": 5, "lvl": 1, "r": 1.0},
 	{"name": "Fackel", "cost": 5, "lvl": 1, "r": 0.4},
-	{"name": "Blumenkuebel", "cost": 3, "lvl": 1, "r": 0.6},
+	{"name": "Blumenkübel", "m": "Blumenkuebel", "cost": 3, "lvl": 1, "r": 0.6},
 	{"name": "Steinwand", "cost": 15, "lvl": 2, "r": 2.0},
 	{"name": "Wachturm", "cost": 40, "lvl": 2, "r": 2.0},
 	{"name": "Fahne", "cost": 12, "lvl": 2, "r": 0.5},
@@ -7763,10 +7779,10 @@ const PIECES := [
 	{"name": "Holzlager", "cost": 8, "lvl": 1, "r": 2.0},
 	# v20: Blender-Modelle (art/basis.py, art/schreinerei.py)
 	{"name": "Laterne", "cost": 4, "lvl": 1, "r": 0.5, "m": "Laterne"},
-	{"name": "Gemuesebeet", "cost": 12, "lvl": 1, "r": 1.6, "m": "Beet", "info": "[E] ernten: alle 4 Minuten Obst"},
+	{"name": "Gemüsebeet", "cost": 12, "lvl": 1, "r": 1.6, "m": "Beet", "info": "[E] ernten: alle 4 Minuten Obst"},
 	{"name": "Ausguck", "cost": 50, "lvl": 2, "r": 2.0, "m": "Ausguck", "info": "[E] hochklettern"},
 	{"name": "Aquarium", "cost": 30, "lvl": 2, "r": 1.3, "m": "Aquarium"},
-	{"name": "Bruecke", "cost": 15, "lvl": 2, "r": 3.0, "m": "Bruecke"},
+	{"name": "Brücke", "cost": 15, "lvl": 2, "r": 3.0, "m": "Bruecke"},
 	{"name": "Stuhl", "cost": 3, "lvl": 1, "r": 0.6, "m": "Stuhl", "f": "moebel"},
 	{"name": "Schrank", "cost": 6, "lvl": 1, "r": 0.8, "m": "Schrank", "f": "moebel"},
 	{"name": "Schaukelpferd", "cost": 8, "lvl": 2, "r": 0.9, "m": "Pferd", "f": "moebel"},
@@ -7775,21 +7791,21 @@ const PIECES := [
 	{"name": "Taverne", "cost": 300, "lvl": 4, "r": 4.6, "m": "Taverne", "info": "+5 % Geld fürs Team"},
 	# Update 34 "Groesseres Camp" (art/camp2.py)
 	{"name": "Tor", "cost": 6, "lvl": 1, "r": 2.0, "m": "Tor", "f": "camp2", "info": "Geht von allein auf, wenn jemand kommt"},
-	{"name": "Waescheleine", "cost": 3, "lvl": 1, "r": 1.6, "m": "Leine", "f": "camp2"},
+	{"name": "Wäscheleine", "cost": 3, "lvl": 1, "r": 1.6, "m": "Leine", "f": "camp2"},
 	{"name": "Lichterkette", "cost": 4, "lvl": 1, "r": 1.6, "m": "Kette", "f": "camp2", "info": "Leuchtet nachts bunt"},
 	{"name": "Werkzeugwand", "cost": 5, "lvl": 1, "r": 1.4, "m": "Werkzeugwand", "f": "camp2"},
 	{"name": "Essensglocke", "cost": 8, "lvl": 1, "r": 1.0, "m": "Glockengestell", "f": "camp2", "info": "[E] läuten: ruft alle ins Camp"},
 	{"name": "Briefkasten", "cost": 4, "lvl": 1, "r": 0.6, "m": "Briefkasten", "f": "camp2", "info": "[E] Post lesen"},
 	{"name": "Baumhaus-Etage", "cost": 30, "lvl": 2, "r": 2.4, "m": "Etage", "f": "camp2", "info": "Plattform mit Treppe, man kann hoch"},
-	{"name": "Zaehler-Schild", "cost": 5, "lvl": 1, "r": 1.3, "m": "Zaehler", "f": "camp2", "info": "Zeigt, was euer Team geschafft hat"},
+	{"name": "Zähler-Schild", "cost": 5, "lvl": 1, "r": 1.3, "m": "Zaehler", "f": "camp2", "info": "Zeigt, was euer Team geschafft hat"},
 	{"name": "Kerbenpfosten", "cost": 2, "lvl": 1, "r": 0.5, "m": "Pfosten", "f": "camp2", "info": "Eine Kerbe pro 100 Bäume"},
 	{"name": "Katzenkorb", "cost": 6, "lvl": 1, "r": 0.8, "m": "Korb", "f": "camp2", "info": "Mit Camp-Katze. [E] streicheln"},
 	# Update 59 "Werkstatt & freies Bauen" (art/werkstatt.py, Logik in werkstatt.gd). "geld" = Deko-Shop, kostet Geld statt Holz
 	{"name": "Treppe", "cost": 10, "lvl": 1, "r": 2.0, "m": "Treppe", "f": "werkstatt", "info": "Hoch auf Wände und Plattformen"},
 	{"name": "Steg", "cost": 8, "lvl": 1, "r": 2.0, "m": "Steg", "f": "werkstatt", "info": "Holzsteg auf Pfählen, auch übers Wasser"},
 	{"name": "Plattform", "cost": 20, "lvl": 1, "r": 2.0, "m": "Plattform", "f": "werkstatt", "info": "Zweiter Stock! Leiter vorne, oben weiterbauen"},
-	{"name": "Gluehwuermchen-Laterne", "cost": 6, "lvl": 1, "r": 0.6, "m": "GLaterne", "f": "werkstatt", "info": "Nachts schwirren Glühwürmchen drum herum"},
-	{"name": "Haengematte", "cost": 12, "lvl": 1, "r": 1.8, "m": "Haengematte", "f": "werkstatt", "info": "[E] ausruhen: +10 % Schaden (3 min)"},
+	{"name": "Glühwürmchen-Laterne", "cost": 6, "lvl": 1, "r": 0.6, "m": "GLaterne", "f": "werkstatt", "info": "Nachts schwirren Glühwürmchen drum herum"},
+	{"name": "Hängematte", "cost": 12, "lvl": 1, "r": 1.8, "m": "Haengematte", "f": "werkstatt", "info": "[E] ausruhen: +10 % Schaden (3 min)"},
 	{"name": "Zelt", "cost": 15, "lvl": 1, "r": 1.6, "m": "Zelt", "f": "werkstatt", "info": "[E] wird DEIN Zelt. Nickerchen: +15 % Schaden (6 min)"},
 	{"name": "Vorratskeller", "cost": 40, "lvl": 2, "r": 1.6, "m": "Keller", "f": "werkstatt", "info": "Obst-Boni halten 50 % länger"},
 	{"name": "Fass", "cost": 4, "lvl": 1, "r": 0.5, "m": "Fass", "f": "werkstatt"},
@@ -7828,11 +7844,11 @@ const RACK_T := 15        # Bauteil-Index des Holzlagers
 const RACK_CAP := 30      # Staemme pro gebautem Holzlager
 const MAIN_RACK_CAP := 40 # das Holzlager im Lager
 const BASE_LEVELS := [
-	{"name": "Huette", "radius": 70.0, "bonus": 0.0, "wood": 0, "money": 0.0},
+	{"name": "Hütte", "radius": 70.0, "bonus": 0.0, "wood": 0, "money": 0.0},
 	{"name": "Festung", "radius": 90.0, "bonus": 0.10, "wood": 150, "money": 20000.0},
 	{"name": "Baumhaus-Stadt", "radius": 115.0, "bonus": 0.25, "wood": 600, "money": 2000000.0},
 	{"name": "Dschungel-Dorf", "radius": 145.0, "bonus": 0.40, "wood": 2000, "money": 2.0e8},
-	{"name": "Holzfaeller-Metropole", "radius": 180.0, "bonus": 0.60, "wood": 6000, "money": 2.0e10},
+	{"name": "Holzfäller-Metropole", "radius": 180.0, "bonus": 0.60, "wood": 6000, "money": 2.0e10},
 ]
 const CRAFTS := {"keil": 4, "sandale": 4, "scheuche": 6, "messer": 5, "klompen": 8, "kiepe": 12, "hocker": 10}  # Update 103 + C-Liste Handwerk 2 (werkbank2.gd)
 const MAX_PIECES := 1000
@@ -8035,7 +8051,7 @@ func can_place(type: int, p: Vector3) -> String:
 		return "Da ist die Straße"
 	var fl := lplan.flaeche(p, "", 0.0) if p.y < 2.5 else ""
 	if fl != "":
-		return "Der Platz gehört zu: " + str(LP.PLAN[fl][5])
+		return "Der Platz gehört zu: " + str(LP.PLAN.get(fl, LP.HALLEN.get(fl))[5])
 	if p.y < 6.0 and _tree_near(p, PIECES[type].r * 0.8):
 		return "Da steht ein Baum"
 	if pieces.size() >= MAX_PIECES:
@@ -8453,7 +8469,7 @@ func build_hint() -> String:
 		return "%s verschieben   [Linksklick] abstellen   [R] drehen   [Rechtsklick] abbrechen" % BUILDINGS[moving_station].name
 	var avail := _avail_pieces()
 	var t: int = avail[clampi(build_sel, 0, avail.size() - 1)]
-	return "BAUEN  ·  Holz im Lager: %s\n[Mausrad] Teil wählen   [R] drehen   [Linksklick] bauen   [Rechtsklick] abreissen   [G] Gebäude verschieben   [B] fertig" % fmt(wood_store) if t >= 0 else ""
+	return "BAUEN  ·  Holz im Lager: %s\n[Mausrad] Teil wählen   [R] drehen   [Linksklick] bauen   [Rechtsklick] abreißen   [G] Gebäude verschieben   [B] fertig" % fmt(wood_store) if t >= 0 else ""
 
 
 func teleport_to(p: Vector3) -> void:
@@ -8475,7 +8491,7 @@ const FAB_HALF := 13.0
 const FAB_PRICE := 15000.0
 const FAB_ZONE := 4
 const MACHINES := [
-	{"key": "saege", "name": "Bandsaege", "desc": "1 Stamm -> 2 Bretter + Sägespäne", "rate": 1.0, "price": 4000.0},
+	{"key": "saege", "name": "Bandsäge", "desc": "1 Stamm -> 2 Bretter + Sägespäne", "rate": 1.0, "price": 4000.0},
 	{"key": "recycler", "name": "Recycler", "desc": "3 Sägespäne -> 1 Pellet (Ofen-Brennstoff)", "rate": 1.2, "price": 3000.0},
 	{"key": "ofen", "name": "Trocken-Ofen", "desc": "Brett -> Trockenbrett (x1.35 Wert). Ohne Pellets nur 25 % Tempo", "rate": 1.6, "price": 7000.0},
 	{"key": "schreiner", "name": "Schreinerei", "desc": "3 Trockenbretter -> 1 Möbelstück (x1.8 Wert)", "rate": 0.45, "price": 15000.0},
@@ -8569,7 +8585,7 @@ func _market_tick(delta: float) -> void:
 		if market[z] > market[best]:
 			best = z
 	if market[best] > 1.25:
-		notify.rpc("Holzmarkt: %s ist gerade heiss begehrt (x%.2f)!" % [ZONES[best].wood, market[best]])
+		notify.rpc("Holzmarkt: %s ist gerade heiß begehrt (x%.2f)!" % [ZONES[best].wood, market[best]])
 
 
 @rpc("authority", "call_local", "reliable")
@@ -8912,7 +8928,7 @@ func fab_buy(kind: String) -> Array:
 	if not fab_open:
 		return []
 	if kind == "lager":
-		return [lager_price(), "ein grösseres Lagerhaus"]
+		return [lager_price(), "ein größeres Lagerhaus"]
 	if kind == "strom":
 		return [POWER[fab_power + 1].price * geld_s(), POWER[fab_power + 1].name] if fab_power + 1 < POWER.size() else []
 	if kind.begins_with("masch"):
@@ -8945,26 +8961,32 @@ func _fill_fab() -> void:
 
 
 func _fill_market(parent: Node) -> void:
-	_lbl(parent, 20, Color(1, 0.85, 0.3)).text = "Holzmarkt (Preise ändern sich jede Minute)"
-	for z in range(1, unlocked_zone + 1):
-		var r := _row(parent)
-		var l := _lbl(r, 15)
-		l.custom_minimum_size = Vector2(170, 0)
+	guistil.leiste(parent, "Holzmarkt")
+	guistil.hinweis(parent, "Die Preise ändern sich jede Minute. Grün: jetzt verkaufen!")
+	var gitter: GridContainer = guistil.raster(parent)
+	for z in range(unlocked_zone, 0, -1):
+		var karte_ := _card(gitter)
+		karte_.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var r := _row(karte_)
+		var l := _lbl(r, 17, INK)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.text = ZONES[z].wood
 		var chart := HBoxContainer.new()
 		chart.add_theme_constant_override("separation", 2)
-		chart.custom_minimum_size = Vector2(16 * 13, 30)
+		chart.custom_minimum_size = Vector2(0, 30)
 		r.add_child(chart)
 		var hist: Array = market_hist[z] if z < market_hist.size() else [1.0]
-		for v in hist:
+		for v in hist.slice(-8):
 			var bar := ColorRect.new()
-			bar.color = Color(0.4, 0.9, 0.4) if v >= 1.0 else Color(1, 0.5, 0.4)
-			bar.custom_minimum_size = Vector2(11, 30.0 * clampf((v - 0.5) / 1.1, 0.08, 1.0))
+			bar.color = guistil.GRUEN if v >= 1.0 else guistil.ROT
+			bar.custom_minimum_size = Vector2(8, 30.0 * clampf((v - 0.5) / 1.1, 0.08, 1.0))
 			bar.size_flags_vertical = Control.SIZE_SHRINK_END
 			chart.add_child(bar)
 		var f := market_f(z)
-		var trend := "" if hist.size() < 2 else ("  steigt" if hist[-1] > hist[-2] else "  fällt")
-		var lv := _lbl(r, 16, Color(0.5, 1, 0.5) if f >= 1.0 else Color(1, 0.6, 0.5))
+		var trend := "" if hist.size() < 2 else (" ▲" if hist[-1] > hist[-2] else " ▼")
+		var lv := _lbl(r, 22, guistil.GRUEN if f >= 1.0 else guistil.ROT)
+		lv.custom_minimum_size.x = 86
+		lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		lv.text = "x%.2f%s" % [f, trend]
 
 
@@ -9092,7 +9114,7 @@ const TALENTS := {
 	"start": {"name": "Startkapital", "desc": "Mehr Startgeld in jeder Saison", "max": 10},
 	"rucksack": {"name": "Riesen-Rucksack", "desc": "+5 Plätze im Rucksack", "max": 10},
 	"krit": {"name": "Adlerauge", "desc": "Kritische Treffer +0.5x stärker", "max": 6},
-	"gold": {"name": "Goldglueck", "desc": "Goldbäume kommen 30 % öfter", "max": 8},
+	"gold": {"name": "Goldglück", "desc": "Goldbäume kommen 30 % öfter", "max": 8},
 	"magnet": {"name": "Start-Magnet", "desc": "Holz-Magnet startet eine Stufe höher", "max": 5},
 	"zone": {"name": "Wegkenner", "desc": "Zonen-Wege 10 % billiger", "max": 5},
 	"offline": {"name": "Zähe Helfer", "desc": "Helfer werden 10 % langsamer müde", "max": 5},  # Helfer-Plan: kein Offline-Geld mehr
@@ -9127,7 +9149,7 @@ func blades_now() -> int:
 
 
 func crit_mult() -> float:
-	return 3.0 + 0.5 * tal("krit") + 0.25 * u("kritkraft")
+	return 3.0 + 0.5 * tal("krit") + 0.25 * u("kritkraft") + (0.4 if wunder_wach(24) else 0.0)
 
 
 func start_money() -> float:
@@ -9380,62 +9402,27 @@ var altar_tab := 0
 
 ## Update 56: Altar-Fenster mit zwei Reitern (vorher alles auf einer Seite, der Baum war abgeschnitten)
 func _fill_altar() -> void:
-	overlay_title.text = "UR-ALTAR  ·  Saison %d" % season
-	_lbl(overlay_body, 18, Color(0.35, 0.22, 0.08)).text = "Talente lernst du jetzt draußen am Talent-Baum neben dem Altar (%d Punkte frei)." % talent_points()  # Update 100
-	var hero := _card(overlay_body, "card_max")
-	var hr := HBoxContainer.new()
-	hr.add_theme_constant_override("separation", 22)
-	hero.add_child(hr)
-	var spin := TextureRect.new()  # das goldene Blatt dreht sich im Fenster
-	spin.texture = icon_tex("ur_blatt")
-	spin.custom_minimum_size = Vector2(110, 110)
-	spin.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	spin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	spin.pivot_offset = Vector2(55, 55)
-	hr.add_child(spin)
-	spin.create_tween().set_loops().tween_property(spin, "rotation", TAU, 6.0).from(0.0)
-	var hv := VBoxContainer.new()
-	hv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hr.add_child(hv)
-	_lbl(hv, 32, Color(0.45, 0.28, 0.05)).text = "%d goldene Sägeblätter" % blades
-	_lbl(hv, 19, Color(0.3, 0.2, 0.1)).text = "+%d %% Geld für immer   ·   %d Talentpunkte frei" % [blades * 10, talent_points()]
+	overlay_title.text = "SAISON %d" % season
 	var now := blades_now()
+	var ra: GridContainer = guistil.raster(overlay_body)
+	guistil.kachel(ra, "ur_blatt", guistil.GOLD, "%d goldene Sägeblätter" % blades, "Ihr habt [b]+%d %%[/b] Geld für immer." % (blades * 10), [], "card_max")
+	guistil.kachel(ra, "tool3", guistil.GOLD, "%d Talentpunkte frei" % talent_points(), "Lernen: am Talent-Baum neben dem Altar.", [])
 	var base := int(floor(sqrt(season_earned / 50000.0)))
 	var next_at := pow(float(base + 1), 2.0) * 50000.0
 	var prev_at := pow(float(base), 2.0) * 50000.0
-	var pc := _card(overlay_body)
+	guistil.leiste(overlay_body, "Neue Saison")
 	var pv := VBoxContainer.new()
-	pc.add_child(pv)
-	_lbl(pv, 20, Color(0.3, 0.2, 0.1)).text = "Diese Saison verdient: %s   →   jetzt %d neue Blätter" % [fmt(season_earned), now]
-	var bar := ProgressBar.new()
-	bar.min_value = prev_at
-	bar.max_value = next_at
-	bar.value = season_earned
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0, 22)
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(1, 0.75, 0.2)
-	fill.set_corner_radius_all(8)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.25, 0.15, 0.05, 0.5)
-	bg.set_corner_radius_all(8)
-	bar.add_theme_stylebox_override("fill", fill)
-	bar.add_theme_stylebox_override("background", bg)
-	pv.add_child(bar)
-	_lbl(pv, 16, Color(0.4, 0.3, 0.2)).text = "Nächstes Blatt bei %s verdient. Mega-Baum gefällt = +25 Blätter." % fmt(next_at)
-	var two := _row(overlay_body)
-	for side in 2:
-		var c := _card(two, "card" if side == 0 else "card_off")
-		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var v := VBoxContainer.new()
-		c.add_child(v)
-		_lbl(v, 20, Color(0.15, 0.45, 0.15) if side == 0 else Color(0.6, 0.15, 0.1)).text = "Bleibt für immer" if side == 0 else "Fängt neu an"
-		_lbl(v, 16, Color(0.3, 0.2, 0.1)).text = "Basis, Truhe, Trophäen,\nTalente und alle Sägeblätter" if side == 0 else "Geld, Werkzeuge, Zonen,\nHelfer und Maschinen"
+	pv.add_theme_constant_override("separation", 8)
+	_card(overlay_body).add_child(pv)
+	_lbl(pv, 22, INK).text = "Ihr bekommt jetzt %d neue Blätter" % now
+	guistil.balken(pv, season_earned - prev_at, next_at - prev_at, "", Color(1, 0.75, 0.2))
+	guistil.absatz(pv, "Nächstes Blatt bei [b]%s[/b] verdientem Geld (jetzt %s). Mega-Baum gefällt: +25 Blätter." % [fmt(next_at), fmt(season_earned)])
+	var two: GridContainer = guistil.raster(overlay_body)
+	guistil.kachel(two, "st_truhe", Color(0.55, 0.8, 0.4), "Das bleibt", "Basis, Truhe, Trophäen, Talente, Blätter", [])
+	guistil.kachel(two, "tool0", Color(0.9, 0.5, 0.35), "Das fängt neu an", "Geld, Werkzeug, Zonen, Helfer, Maschinen", [], "card_off")
 	var can := won and now > 0
-	var r := _row(overlay_body)
-	r.alignment = BoxContainer.ALIGNMENT_CENTER
 	var confirm := prestige_confirm > Time.get_ticks_msec()
-	var b := _btn(r, "Wirklich? Nochmal klicken!" if confirm else "NEUE SAISON STARTEN  (+%d Blätter)" % now, can, func():
+	var b: Button = guistil.knopf(overlay_body, "Wirklich? Nochmal klicken!" if confirm else "NEUE SAISON STARTEN  (+%d Blätter)" % now, can, func():
 		if prestige_confirm > Time.get_ticks_msec():
 			prestige_confirm = 0
 			req_prestige.rpc_id(1)
@@ -9443,14 +9430,10 @@ func _fill_altar() -> void:
 		else:
 			prestige_confirm = Time.get_ticks_msec() + 4000
 			_fill_overlay())
-	b.custom_minimum_size = Vector2(380, 54)
-	if can:
-		b.pivot_offset = Vector2(190, 27)
-		var tw := b.create_tween().set_loops()
-		tw.tween_property(b, "scale", Vector2(1.04, 1.04), 0.5).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(b, "scale", Vector2.ONE, 0.5).set_trans(Tween.TRANS_SINE)
-	else:
-		_lbl(overlay_body, 16, Color(1, 0.85, 0.6)).text = "Neue Saison gibt es erst, wenn ihr den Mega-Baum gefällt habt." if not won else "Verdien erst etwas Geld in dieser Saison."
+	b.custom_minimum_size = Vector2(420, 58)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if not can:
+		guistil.hinweis(overlay_body, "Geht erst, wenn ihr den Mega-Baum gefällt habt." if not won else "Verdient erst etwas Geld in dieser Saison.").horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 ## Talentbaum als echter Baum: Stamm unten, drei Aeste, runde Knoten mit Icons und Fortschrittsring
@@ -9634,8 +9617,10 @@ func _apply_settings() -> void:
 	if plants_root:
 		plants_root.visible = q > 0
 	_ui_groesse()
-	if overlay:
-		overlay.scale = Vector2.ONE * menu_s()
+	if overlay and guistil:
+		overlay.scale = Vector2.ONE * guistil.groesse()
+		if overlay_kind != "":
+			_fit_overlay.call_deferred()  # sonst ragt ein größeres Fenster aus dem Bild
 	if compass:  # Adrian 18:21: Kompass-Leiste größer und einstellbar
 		var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
 		compass.offset_left = -310.0 * ks
@@ -9693,73 +9678,139 @@ func _set_cfg(k: String, v) -> void:
 
 
 func _settings_slider(parent: Node, text: String, k: String, lo: float, hi: float, step: float, suffix := "") -> void:
-	var r := _row(parent)
-	var l := _lbl(r, 18)
-	l.custom_minimum_size = Vector2(250, 0)
-	l.text = text
+	var r := _settings_zeile(parent, text)
 	var s := HSlider.new()
 	s.min_value = lo
 	s.max_value = hi
 	s.step = step
 	s.value = float(cfg[k])
-	s.custom_minimum_size = Vector2(330, 28)
+	s.custom_minimum_size = Vector2(290, 30)
 	s.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	r.add_child(s)
-	var val := _lbl(r, 18, Color(1, 0.85, 0.3))
-	val.custom_minimum_size = Vector2(90, 0)
+	var val := _lbl(r, 18, INK)
+	val.custom_minimum_size = Vector2(84, 0)
+	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var show := func(x: float): val.text = ("%d" % int(x) if step >= 1.0 else "%.2f" % x) + suffix
 	show.call(s.value)
+	if k in ["menu", "hud"]:  # Update 147: das Fenster wächst selbst mit, darum gilt der Wert erst beim Loslassen
+		var zieht := [false]
+		s.drag_started.connect(func(): zieht[0] = true)
+		s.drag_ended.connect(func(_neu: bool):
+			zieht[0] = false
+			_set_cfg(k, s.value))
+		s.value_changed.connect(func(x: float):
+			show.call(x)
+			if not zieht[0]:  # Mausrad oder Pfeiltasten
+				_set_cfg(k, x))
+		return
 	s.value_changed.connect(func(x: float):
 		show.call(x)
 		_set_cfg(k, x))
 
 
-func _settings_option(parent: Node, text: String, items: Array, current: int, cb: Callable) -> void:
+## Eine Zeile Einstellungen: links worum es geht, rechts kommt der Regler dazu
+func _settings_zeile(parent: Node, text: String) -> HBoxContainer:
 	var r := _row(parent)
-	var l := _lbl(r, 18)
-	l.custom_minimum_size = Vector2(250, 0)
+	r.custom_minimum_size.y = 46
+	var l := _lbl(r, 18, INK)
 	l.text = text
+	l.custom_minimum_size.x = 280
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return r
+
+
+## Die fünf Fenster-Looks als Bilder zum Anklicken
+func _look_wahl(parent: Node) -> void:
+	var weit: int = maxi(int(cfg.look_zone), unlocked_zone if in_game else 1)  # im Hauptmenü zählt die weiteste je erreichte Zone
+	var r := _row(parent)
+	r.alignment = BoxContainer.ALIGNMENT_CENTER
+	for i in guistil.LOOKS.LOOKS.size():
+		var l: Dictionary = guistil.LOOKS.LOOKS[i]
+		var offen: bool = weit >= int(l.ab)
+		var v := VBoxContainer.new()
+		r.add_child(v)
+		var b := TextureButton.new()
+		b.texture_normal = guistil.LOOKS.blatt(i)
+		b.ignore_texture_size = true
+		b.stretch_mode = TextureButton.STRETCH_SCALE
+		b.custom_minimum_size = Vector2(118, 74)
+		b.disabled = not offen
+		b.modulate = Color.WHITE if offen else Color(0.45, 0.42, 0.4)
+		b.pressed.connect(func():
+			cfg.look_zone = weit
+			_set_cfg("look", i)
+			guistil.setze_look(i)
+			_fill_overlay())
+		v.add_child(b)
+		var t := _lbl(v, 16, INK if offen else Color(0.45, 0.35, 0.25))
+		t.text = (l.name if offen else "ab Zone %d" % int(l.ab)) if int(cfg.look) != i else "✓ " + tr(l.name)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _tasten_liste(parent: Node) -> void:
+	guistil.absatz(parent, "Klick auf eine Taste und drück dann die neue. [b]Esc[/b] bricht ab.")
+	var kg := GridContainer.new()
+	kg.columns = 4
+	kg.add_theme_constant_override("h_separation", 14)
+	kg.add_theme_constant_override("v_separation", 6)
+	parent.add_child(kg)
+	for pair in BIND_NAMES:
+		var l := _lbl(kg, 17, INK)
+		l.text = pair[1]
+		l.custom_minimum_size = Vector2(150, 0)
+		var act: String = pair[0]
+		var b := _btn(kg, "Drück jetzt ..." if rebinding == act else _bind_text(act), true, func():
+			rebinding = act
+			_fill_overlay())
+		b.theme_type_variation = "SmallButton"
+		b.custom_minimum_size = Vector2(170, 40)
+
+
+func _settings_option(parent: Node, text: String, items: Array, current: int, cb: Callable) -> void:
+	var r := _settings_zeile(parent, text)
 	var o := OptionButton.new()
 	for it in items:
 		o.add_item(str(it))
 	o.selected = current
-	o.custom_minimum_size = Vector2(330, 0)
+	o.custom_minimum_size = Vector2(384, 0)
+	o.add_theme_font_size_override("font_size", 18)
 	o.item_selected.connect(cb)
 	r.add_child(o)
 
 
 func _settings_check(parent: Node, text: String, k: String) -> void:
-	var r := _row(parent)
-	var l := _lbl(r, 18)
-	l.custom_minimum_size = Vector2(250, 0)
-	l.text = text
-	var c := CheckButton.new()
-	c.button_pressed = bool(cfg[k])
-	c.toggled.connect(func(on: bool): _set_cfg(k, on))
-	r.add_child(c)
+	var r := _settings_zeile(parent, text)
+	var b := Button.new()
+	b.toggle_mode = true
+	b.custom_minimum_size = Vector2(110, 0)
+	var zeig := func(on: bool):
+		b.text = "An" if on else "Aus"
+		b.theme_type_variation = "AnKnopf" if on else "AusKnopf"
+	b.button_pressed = bool(cfg[k])
+	zeig.call(b.button_pressed)
+	b.toggled.connect(func(on: bool):
+		zeig.call(on)
+		play_sfx("pop", null, -8.0, 1.3)
+		_set_cfg(k, on))
+	r.add_child(b)
 
 
 ## "Freunde einladen" mit Beitritts-Code (statt dauernd unten links im Bild)
 func _invite_row(parent: Node) -> void:
 	if not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()):
 		return
-	var r := _row(parent)
-	var l := _lbl(r, 18, Color(1, 0.85, 0.3))
-	l.text = "Freunde einladen:  %s" % "   ".join(host_codes())
-	_btn(r, "Code kopieren", true, func():
-		var hc := host_codes()
-		if not hc.is_empty():
-			DisplayServer.clipboard_set(hc[0].get_slice(": ", 1))
-			notify_local("Code kopiert: " + hc[0].get_slice(": ", 1)))
-	if upnp_status != "":
-		_lbl(parent, 13, Color(0.8, 0.85, 0.75)).text = upnp_status
+	var codes := host_codes()
+	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", "   ".join(codes) + ("\n" + upnp_status if upnp_status != "" else ""), [["Code kopieren", not codes.is_empty(), func():
+		DisplayServer.clipboard_set(codes[0].get_slice(": ", 1))
+		notify_local("Code kopiert: " + codes[0].get_slice(": ", 1))]], "card", -1, true)
 
 
-const BIND_NAMES := [["move_forward", "Vorwaerts"], ["move_back", "Rueckwaerts"], ["move_left", "Links"], ["move_right", "Rechts"],
+const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["juwelen", "Juwelen umstecken"]]
 var rebinding := ""
+var einst_tab := 0        # offener Reiter in den Einstellungen
 
 
 func _event_name(ev: InputEvent) -> String:
@@ -9773,7 +9824,8 @@ func _event_name(ev: InputEvent) -> String:
 func _bind_text(action: String) -> String:
 	var names := []
 	for ev in InputMap.action_get_events(action):
-		names.append(_event_name(ev))
+		if _event_name(ev) != "?":  # Controller-Knöpfe haben hier keinen Namen
+			names.append(_event_name(ev))
 	return " / ".join(names) if not names.is_empty() else "-"
 
 
@@ -9831,95 +9883,78 @@ func _input(event: InputEvent) -> void:
 
 func _fill_settings() -> void:
 	overlay_title.text = "EINSTELLUNGEN"
-	if in_game and menues:
-		pass  # Update 87: kein grosses Figurenbild mehr oben in den Einstellungen (Platz fuer das Wesentliche)
-		_lbl(overlay_body, 17, Color(1, 0.85, 0.4)).text = "Dein Look (Hüte, Handschuhe, Tattoos, Gangart, Bart): am Kleiderschrank im Viertel Markt & Feierabend (Osten vom Lagerfeuer)."  # Update 86
-	var tabs := TabContainer.new()
-	tabs.custom_minimum_size = Vector2(760, 380)
-	overlay_body.add_child(tabs)
+	var namen := ["Grafik", "Klang", "Maus", "Anzeige", "Komfort", "Tasten"]
+	guistil.reiter(overlay_body, namen, einst_tab, func(i: int):
+		einst_tab = i
+		rebinding = ""
+		_fill_overlay())
 	var g := VBoxContainer.new()
-	g.name = "Grafik"
 	g.add_theme_constant_override("separation", 10)
-	tabs.add_child(g)
-	_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
-		_set_cfg("sprache", i)
-		SPRACHE.setzen(i))
-	var weit: int = maxi(int(cfg.look_zone), unlocked_zone if in_game else 1)  # im Hauptmenü zählt die weiteste je erreichte Zone
-	_settings_option(g, "Fenster-Look", guistil.look_namen(weit), int(cfg.look), func(i: int):
-		cfg.look_zone = weit
-		if weit >= int(guistil.LOOKS.LOOKS[i].ab):
-			_set_cfg("look", i)
-			guistil.setze_look(i)
-		else:
-			open_overlay("einstellungen"))  # gesperrt: Auswahl springt zurück
-	_settings_option(g, "Grafik-Qualitaet", QUALITY_NAMES, int(cfg.quality), func(i: int): _set_cfg("quality", i))
-	_settings_option(g, "Pixel-Look", PIXEL_NAMES, int(cfg.pixel), func(i: int): _set_cfg("pixel", i))
-	_settings_slider(g, "Sichtweite (Bäume)", "view", 60, 300, 10, " m")
-	_settings_slider(g, "Sichtfeld (FOV)", "fov", 60, 100, 1, " Grad")
-	var fps_names := []
-	for f in FPS_CHOICES:
-		fps_names.append("Unbegrenzt" if f == 0 else "%d FPS" % f)
-	_settings_option(g, "FPS-Grenze", fps_names, maxi(0, FPS_CHOICES.find(int(cfg.fps))), func(i: int): _set_cfg("fps", FPS_CHOICES[i]))
-	_settings_check(g, "VSync (kein Bildreissen)", "vsync")
-	_settings_check(g, "Vollbild", "full")
-	_lbl(g, 14, Color(0.8, 0.85, 0.75)).text = "Tipp: Ruckelt es, stell Qualität auf Mittel und die Sichtweite auf 100 m."
-	var a := VBoxContainer.new()
-	a.name = "Klang"
-	a.add_theme_constant_override("separation", 10)
-	tabs.add_child(a)
-	_settings_slider(a, "Gesamt-Lautstaerke", "vol", 0, 100, 1, " %")
-	_settings_slider(a, "Effekte (Hacken, Münzen...)", "sfx", 0, 100, 1, " %")
-	var s := VBoxContainer.new()
-	s.name = "Steuerung"
-	s.add_theme_constant_override("separation", 10)
-	tabs.add_child(s)
-	_settings_slider(s, "Maus-Empfindlichkeit", "sens", 0.2, 3.0, 0.05, "x")
-	_settings_check(s, "Kamera-Wackeln", "shake")
-	_settings_slider(s, "Alles (HUD + Schrift)", "hud", 0.7, 1.6, 0.05, "x")
-	_settings_slider(s, "Fenster-Größe (Menüs)", "menu", 0.7, 1.5, 0.05, "x")
-	_settings_slider(s, "Kompass-Größe", "kompass", 0.8, 2.0, 0.05, "x")
-	if minikarte:
-		minikarte.einstellungen(s)  # Update 107
-	_settings_check(s, "FPS oben rechts anzeigen", "show_fps")
-	if komfort:
-		komfort.settings_tab(tabs)  # Update 70
-	var kt := ScrollContainer.new()
-	kt.name = "Tasten"
-	tabs.add_child(kt)
-	var kg := GridContainer.new()
-	kg.columns = 2
-	kg.add_theme_constant_override("h_separation", 24)
-	kg.add_theme_constant_override("v_separation", 6)
-	kt.add_child(kg)
-	for pair in BIND_NAMES:
-		var l := _lbl(kg, 17)
-		l.text = pair[1]
-		l.custom_minimum_size = Vector2(220, 0)
-		var act: String = pair[0]
-		var b := _btn(kg, "Taste drücken..." if rebinding == act else _bind_text(act), true, func():
-			rebinding = act
-			open_overlay("einstellungen"))
-		b.custom_minimum_size = Vector2(300, 0)
-	_lbl(kg, 13, Color(0.8, 0.85, 0.75)).text = "Klick auf eine Taste, dann neue Taste drücken (Esc = abbrechen)."
+	_card(overlay_body).add_child(g)
+	match einst_tab:
+		0:
+			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
+				_set_cfg("sprache", i)
+				SPRACHE.setzen(i))
+			_settings_option(g, "Grafik-Qualität", QUALITY_NAMES, int(cfg.quality), func(i: int): _set_cfg("quality", i))
+			_settings_slider(g, "Sichtweite (Bäume)", "view", 60, 300, 10, " m")
+			_settings_slider(g, "Sichtfeld", "fov", 60, 100, 1, " Grad")
+			_settings_option(g, "Pixel-Look", PIXEL_NAMES, int(cfg.pixel), func(i: int): _set_cfg("pixel", i))
+			var fps_names := []
+			for f in FPS_CHOICES:
+				fps_names.append("Ohne Grenze" if f == 0 else "%d FPS" % f)
+			_settings_option(g, "Bilder pro Sekunde", fps_names, maxi(0, FPS_CHOICES.find(int(cfg.fps))), func(i: int): _set_cfg("fps", FPS_CHOICES[i]))
+			_settings_check(g, "Ruhiges Bild (VSync)", "vsync")
+			_settings_check(g, "Vollbild", "full")
+			guistil.hinweis(overlay_body, "Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite auf 100 m.")
+		1:
+			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
+			_settings_slider(g, "Effekte (Hacken, Münzen)", "sfx", 0, 100, 1, " %")
+		2:
+			_settings_slider(g, "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
+			_settings_check(g, "Kamera wackelt beim Hacken", "shake")
+			if komfort:
+				_settings_slider(g, "Kamera-Abstand (Mausrad)", "zoom", komfort.ZOOM_MIN, komfort.ZOOM_MAX, 0.5, " m")
+		3:
+			_look_wahl(g)
+			_settings_slider(g, "Größe: Fenster", "menu", 0.7, 1.5, 0.05, "x")
+			_settings_slider(g, "Größe: Anzeigen und Schrift", "hud", 0.7, 1.6, 0.05, "x")
+			_settings_slider(g, "Größe: Kompass", "kompass", 0.8, 2.0, 0.05, "x")
+			if minikarte:
+				minikarte.einstellungen(g)  # Update 107
+			_settings_check(g, "FPS oben rechts anzeigen", "show_fps")
+		4:
+			if komfort:
+				komfort.settings_tab(g)  # Update 70
+		5:
+			_tasten_liste(g)
 	_invite_row(overlay_body)
-	var r := _row(overlay_body)
+	var r := GridContainer.new()
+	r.columns = 3
+	r.add_theme_constant_override("h_separation", 10)
+	r.add_theme_constant_override("v_separation", 10)
+	overlay_body.add_child(r)
 	if in_game:
 		_btn(r, "Weiterspielen", true, func(): open_overlay(""))
 		if multiplayer.is_server():
 			_btn(r, "Speichern", true, func():
 				save_game()
 				notify_local("Gespeichert!"))
-		_btn(r, "Zum Hauptmenü", true, func(): _show_menu("Zurück im Hauptmenü."))
 		if not mobile:  # Update 88: Update-Knopf im Spiel
 			if update_neu > VERSION:
-				_btn(r, "Jetzt updaten (Version %d)" % update_neu, not update_laeuft, func(): _do_update())
+				_btn(r, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
 			else:
-				_btn(r, "Nach Update suchen", true, func():
+				_btn(r, "Update suchen", true, func():
 					notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
 					_check_update(false))
+		_btn(r, "Zum Hauptmenü", true, func(): _show_menu("Zurück im Hauptmenü."))
 	else:
 		_btn(r, "Fertig", true, func(): open_overlay(""))
 	_btn(r, "Spiel beenden", true, func(): _notification(NOTIFICATION_WM_CLOSE_REQUEST))
+	for b in r.get_children():
+		(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		if (b as Button).text in ["Zum Hauptmenü", "Spiel beenden"]:
+			(b as Button).theme_type_variation = "GhostButton"
 
 
 func _selftest() -> void:
@@ -10253,7 +10288,7 @@ func _selftest() -> void:
 		req_store()
 		if wood_store != 30:
 			fails.append("truhe")
-		var bp := Vector3(-55, 0, 306)  # Update 132: freie Wiese im Handels-Viertel
+		var bp := Vector3(-43, 0, 311)  # freie Wiese im Handels-Viertel
 		req_place(1, bp, 0.0)
 		if pieces.size() != 1 or wood_store != 24:
 			fails.append("bauen:" + can_place(1, bp))
@@ -10393,6 +10428,8 @@ func _selftest() -> void:
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
+		fails.append_array(hallen.selbsttest())
+		fails.append_array(kreise.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			fails.append_array(upgf.selbsttest())
 			for ort in upgf.ORTE:
@@ -11599,6 +11636,8 @@ func _shot() -> void:
 			await get_tree().create_timer(0.4).timeout
 			open_overlay("altar")
 			await get_tree().create_timer(0.8).timeout])
+	if Array(args).any(func(x): return x.begins_with("--fensterbild")) and local_player:  # Kontrollbilder: jedes Fenster einmal
+		load("res://fensterbild.gd").posen(self, args)
 	if "--upgbild" in args and local_player:  # Kontrollbilder Upgrade-Fenster
 		upgf.posen()
 	if "--ausbaubild" in args and local_player:  # Kontrollbilder Ausbau-Show
@@ -11995,6 +12034,10 @@ func _shot() -> void:
 	if "--zielsonde" in args:  # Zielen und [E]: gewinnt, was man anschaut? (campcheck.gd)
 		await get_tree().create_timer(17.0).timeout
 		await preload("res://campcheck.gd").ziele(self)
+		get_tree().quit()
+	if "--schriftcheck" in args and schrift:  # Update 147: alle Schilder als Bilderbogen
+		await get_tree().create_timer(17.0).timeout
+		await schrift.bogen()
 		get_tree().quit()
 	if "--u109check" in args:  # Update 109: alle Camp-Dinge paarweise (campcheck.gd)
 		if "--ausbauvoll" in args:
@@ -13327,6 +13370,10 @@ func _shot() -> void:
 			await get_tree().create_timer(float(a.split("=")[1])).timeout
 	if handwerk:
 		await handwerk.shot(args)  # Update 113: --u113 Kontrollbilder, --u113check
+	for ap in args:  # --posen=wunder,ruhm: nur diese Bilder
+		if ap.begins_with("--posen="):
+			var nur_p := Array(ap.get_slice("=", 1).split(","))
+			shot_posen = shot_posen.filter(func(po): return nur_p.any(func(x): return str(po[0]).begins_with(x)))
 	for po in shot_posen:  # Update 99b: mehrere Kontrollbilder in einem Lauf (die Welt lädt nur einmal)
 		await (po[1] as Callable).call()
 		await get_tree().create_timer(1.2).timeout
@@ -13595,6 +13642,11 @@ func req_claim_quest(i: int) -> void:
 const COMBO_STEP := 0.005
 
 
+## bis hierhin wächst der Combo-Schaden
+func combo_max() -> int:
+	return 50 + 10 * u("combo") + (20 if wunder_wach(20) else 0)
+
+
 func _combo_hit(peer: int, now: int) -> float:
 	var c: Array = combo.get(peer, [0, 0])
 	c[0] = (int(c[0]) + 1) if now - int(c[1]) < 2500 else 1
@@ -13606,7 +13658,7 @@ func _combo_hit(peer: int, now: int) -> float:
 			show_combo(int(c[0]))
 		else:
 			show_combo.rpc_id(peer, int(c[0]))
-	return 1.0 + minf(int(c[0]), 50 + 10 * u("combo")) * COMBO_STEP  # v33: halb so stark, max +25 %
+	return 1.0 + minf(int(c[0]), combo_max()) * COMBO_STEP  # v33: halb so stark, max +25 %
 
 
 @rpc("authority", "unreliable")
@@ -13614,7 +13666,7 @@ func show_combo(n: int) -> void:
 	my_combo = n
 	my_combo_t = 2.5
 	if combo_label:
-		combo_label.text = "COMBO x%d\n+%d%% Schaden" % [n, int(minf(n, 50 + 10 * u("combo")) * COMBO_STEP * 100.0)]
+		combo_label.text = "COMBO x%d\n+%d%% Schaden" % [n, int(minf(n, combo_max()) * COMBO_STEP * 100.0)]
 		combo_label.visible = true
 		combo_label.pivot_offset = Vector2(0.0, combo_label.size.y * 0.5)
 		combo_label.modulate = hg.KOMBO_FARBE[clampi(n / 15, 0, 3)]
@@ -13649,46 +13701,44 @@ func _fill_prog(parent: Node, part := "") -> void:
 
 
 func _fill_quests(parent: Node) -> void:
-	_lbl(parent, 20, Color(1, 0.85, 0.3)).text = "Tagesaufgaben   (Serie: %d Tage)" % int(prog.get("streak", 0))
+	guistil.leiste(parent, "Tagesaufgaben  ·  %d Tage am Stück" % int(prog.get("streak", 0)))
 	var qs: Array = prog.get("quests", [])
+	if qs.is_empty():
+		guistil.kachel(parent, "auftrag", guistil.GOLD, "Heute alles geschafft", "Morgen gibt es neue Aufgaben.", [])
+	const BILD := {"baeume": "tool0", "holz": "st_holzlager", "affen": "affe", "geld": "item_gold", "special": "st_gbaum"}
 	for i in qs.size():
 		var q: Dictionary = qs[i]
-		var r := _row(parent)
-		var l := _lbl(r, 16)
-		l.text = "%s   %s / %s" % [quest_text(q), fmt(q.have) if q.type == "geld" else str(int(q.have)), fmt(q.goal) if q.type == "geld" else str(int(q.goal))]
-		l.custom_minimum_size = Vector2(330, 0)
-		var bar := ProgressBar.new()
-		bar.max_value = q.goal
-		bar.value = q.have
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(120, 16)
-		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		r.add_child(bar)
-		if q.claimed:
-			_lbl(r, 15, Color(0.6, 1, 0.6)).text = "abgeholt"
-		else:
-			var idx := i
-			var b := _btn(r, "Abholen %s" % fmt(float(q.reward)), q.have >= q.goal, func(): req_claim_quest.rpc_id(1, idx))
-			b.theme_type_variation = "SmallButton"
+		var fertig: bool = q.have >= q.goal
+		var stand := "%s / %s" % [fmt(q.have) if q.type == "geld" else str(int(q.have)), fmt(q.goal) if q.type == "geld" else str(int(q.goal))]
+		var k: PanelContainer = guistil.kachel(parent, BILD.get(q.type, "auftrag"), guistil.GOLD, quest_text(q), "Belohnung: [b]%s Geld[/b]" % fmt(float(q.reward)),
+			[["Schon abgeholt" if q.claimed else "Abholen", fertig and not q.claimed, func(): req_claim_quest.rpc_id(1, i)]], "card_max" if fertig and not q.claimed else ("card_off" if q.claimed else "card"), -1, true)
+		guistil.balken(guistil.spalte(k), float(q.have), float(q.goal), stand)
 
 
 func _fill_book(parent: Node) -> void:
 	var entries := book_entries()
-	_lbl(parent, 20, Color(1, 0.85, 0.3)).text = "Sammelbuch  %d / %d   (+%d%% Geld für immer)" % [prog.get("book", {}).size(), entries.size(), prog.get("book", {}).size() * 2]
+	var n: int = prog.get("book", {}).size()
+	var kopf: PanelContainer = guistil.kachel(parent, "f_buch", guistil.GOLD, "%d von %d gefunden" % [n, entries.size()], "Jeder Fund bringt +2 %% Geld für immer. Jetzt: [b]+%d %%[/b]" % (n * 2), [])
+	guistil.balken(guistil.spalte(kopf), n, entries.size())
+	var papier_ := _card(parent)
 	var grid := GridContainer.new()
-	grid.columns = 12
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 4)
-	parent.add_child(grid)
+	grid.columns = 11
+	grid.add_theme_constant_override("h_separation", 6)
+	grid.add_theme_constant_override("v_separation", 6)
+	papier_.add_child(grid)
 	for e in entries:
 		var found: bool = prog.get("book", {}).has(e[0])
 		var cell := PanelContainer.new()
 		var st := StyleBoxFlat.new()
-		st.bg_color = Color(1, 0.85, 0.35, 0.35) if found else Color(0, 0, 0, 0.35)
-		st.set_corner_radius_all(6)
+		st.bg_color = Color(1, 0.8, 0.3) if found else Color(0.5, 0.4, 0.28, 0.3)
+		st.border_color = Color(0.36, 0.22, 0.1, 1.0 if found else 0.35)
+		st.set_border_width_all(2)
+		st.set_corner_radius_all(8)
+		st.corner_detail = 1
+		st.set_content_margin_all(4)
 		cell.add_theme_stylebox_override("panel", st)
-		cell.custom_minimum_size = Vector2(40, 40)
-		cell.tooltip_text = e[1] if found else "???"
+		cell.custom_minimum_size = Vector2(53, 53)
+		cell.tooltip_text = e[1] if found else "Noch nicht gefunden"
 		grid.add_child(cell)
 		var tex := icon_tex(e[2]) if e[2] != "" else null
 		if found and tex:
@@ -13696,12 +13746,13 @@ func _fill_book(parent: Node) -> void:
 			tr.texture = tex
 			tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			tr.custom_minimum_size = Vector2(36, 36)
+			tr.set_meta("med", true)
 			cell.add_child(tr)
 		else:
-			var l := _lbl(cell, 18, Color(1, 0.95, 0.8) if found else Color(0.6, 0.6, 0.6))
+			var l := _lbl(cell, 20, INK if found else Color(0.36, 0.25, 0.14, 0.5))
 			l.text = e[1].left(2) if found else "?"
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	guistil.hinweis(parent, "Maus auf ein Bild: so heißt der Fund.")
 
 
 # ---------------------------------------------------------------- Welt-Ereignisse (alle 6-10 Minuten)
@@ -14028,7 +14079,7 @@ func show_banner(title: String, sub: String) -> void:
 		notify_local(title + "  " + sub)
 		return
 	var warte := maxi(0, banner_bis - Time.get_ticks_msec())
-	banner_bis = Time.get_ticks_msec() + warte + 5200  # Update 87: Banner nacheinander, Meldungen warten solange
+	banner_bis = Time.get_ticks_msec() + warte + 3800  # Update 87: Banner nacheinander, Meldungen warten solange
 	if warte > 0:
 		await get_tree().create_timer(warte / 1000.0).timeout
 	var pc := PanelContainer.new()
@@ -14037,24 +14088,26 @@ func show_banner(title: String, sub: String) -> void:
 	bsb.border_color = Color(1, 0.78, 0.25)
 	bsb.border_width_bottom = 4
 	bsb.set_corner_radius_all(14)
-	bsb.content_margin_left = 34
-	bsb.content_margin_right = 34
+	bsb.content_margin_left = 22
+	bsb.content_margin_right = 22
 	pc.add_theme_stylebox_override("panel", bsb)
 	var v := VBoxContainer.new()
 	pc.add_child(v)
-	var t := _lbl(v, 40, Color(1, 0.8, 0.2))
+	var t := _lbl(v, 28, Color(1, 0.8, 0.2))
 	t.text = title
 	t.add_theme_font_override("font", font_bold)
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var l := _lbl(v, 18)
 	l.text = sub
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Update 147: Banner fängt keinen Mausklick ab
+	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(pc)
 	pc.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	pc.position.y = -160
 	var tw := create_tween()
-	tw.tween_property(pc, "position:y", 130.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(4.0)
+	tw.tween_property(pc, "position:y", 84.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(2.8)
 	tw.tween_property(pc, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(pc.queue_free)
 
@@ -14115,7 +14168,7 @@ func move_special(id: int, pos: Vector3) -> void:
 # ---------------------------------------------------------------- Version 11: Begleiter-Papagei "Paco"
 
 const PARROT_MAX := 6
-const PARROT_TALK := ["Kraaa! Holz! Holz!", "Paco will Kekse!", "Fleissig, fleissig!", "Kraaa! Reich werden!", "Achtung, Affe!", "Noch ein Baum! Noch einer!",
+const PARROT_TALK := ["Kraaa! Holz! Holz!", "Paco will Kekse!", "Fleißig, fleißig!", "Kraaa! Reich werden!", "Achtung, Affe!", "Noch ein Baum! Noch einer!",
 	"Paco ist der Beste!", "Domino! Domino!", "Krraa... Säge laut!", "Gold glänzt! Kraa!"]
 var parrots := {}      # peer -> {node, wl, wr, label, fly_to, t, talk}
 var parrot_acc := 3.0
@@ -14270,34 +14323,28 @@ func _build_teich(camp: Node3D) -> void:
 
 func _fill_teich() -> void:
 	overlay_title.text = "ANGELTEICH"
-	_lbl(overlay_body, 17).text = "Wirf die Angel aus und warte. Wenn es beisst: SCHNELL ziehen!\nBarsch, Kugelfisch, ganz selten ein Goldfisch... oder ein alter Stiefel. Nachts beissen Goldfische doppelt so oft."
-	if fish_msg != "":
-		_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = fish_msg
-	var b: Button
 	match fish_state:
 		"":
-			b = _btn(overlay_body, "Angel auswerfen", true, func():
+			guistil.kachel(overlay_body, "item_fisch", Color(0.5, 0.75, 1.0), fish_msg if fish_msg != "" else "Wirf die Angel aus", "Warte, bis es beißt. Dann schnell ziehen!", [["Auswerfen", true, func():
 				fish_state = "wait"
 				fish_t = randf_range(1.5, 4.5)
 				fish_msg = ""
-				_fill_overlay())
+				_fill_overlay()]], "card", -1, true)
 		"wait":
-			_lbl(overlay_body, 22, Color(0.7, 0.85, 1.0)).text = "~ ~ ~  Warte auf einen Biss...  ~ ~ ~"
-			b = _btn(overlay_body, "Ziehen", true, func():
+			guistil.kachel(overlay_body, "item_fisch", Color(0.5, 0.75, 1.0), "Pssst ... noch warten", "Zieh erst, wenn es beißt.", [["Ziehen", true, func():
 				fish_state = ""
-				fish_msg = "Zu früh gezogen! Der Fisch ist weg."
-				_fill_overlay())
+				fish_msg = "Zu früh! Der Fisch ist weg."
+				_fill_overlay()]], "card", -1, true)
 		"bite":
-			_lbl(overlay_body, 30, Color(1, 0.4, 0.3)).text = "!!! ES BEISST !!!"
-			b = _btn(overlay_body, "JETZT ZIEHEN!", true, func():
+			guistil.kachel(overlay_body, "item_fisch", Color(1.0, 0.5, 0.35), "ES BEISST!", "Schnell!", [["JETZT ZIEHEN!", true, func():
 				fish_state = ""
 				fish_msg = ""
 				req_fish.rpc_id(1)
-				_fill_overlay())
-	b.custom_minimum_size = Vector2(320, 70)
-	b.icon = icon_tex("item_fisch")
-	b.expand_icon = true
-	b.add_theme_constant_override("icon_max_width", 48)
+				_fill_overlay()]], "card_max", -1, true)
+	guistil.leiste(overlay_body, "Was beißt hier?")
+	var ra: GridContainer = guistil.raster(overlay_body)
+	for f in [["fisch", "Am Lagerfeuer grillen"], ["kugelfisch", "Selten"], ["goldfisch", "Sehr selten. Nachts beißt er doppelt so oft"], ["stiefel", "Tja, Pech"]]:
+		guistil.kachel(ra, "item_" + f[0], Color(0.5, 0.75, 1.0), ITEMS[f[0]].name, "%s\nBringt [b]%s[/b]" % [f[1], fmt(item_value(f[0]))], [])
 
 
 ## v15: Angeln direkt in der Welt - Rute in der Hand, Pose auf dem Wasser, bei "!" klicken
@@ -14479,10 +14526,10 @@ const UPGRADES := {
 	"tempo": [0, "Schneller Schwung", "2.5 % schneller hacken", "tool2", 10, 400.0, 2.2, 1, ["schaerfe", 2]],
 	"kritkraft": [0, "Wucht-Treffer", "Kritische Treffer +0.25x", "t_krit", 12, 1500.0, 2.0, 1, ["schaerfe", 4]],
 	"combo": [0, "Combo-Meister", "Combo geht 5 % höher", "tool5", 10, 5000.0, 2.1, 2, ["tempo", 2]],
-	"domino": [0, "Domino-Kraft", "Fallende Bäume reissen andere mit: jede Stufe dickere Bäume und ein Glied mehr", "tool6", 8, 2500.0, 2.6, 1, ["schaerfe", 3]],
+	"domino": [0, "Domino-Kraft", "Fallende Bäume reißen andere mit: jede Stufe dickere Bäume und ein Glied mehr", "tool6", 8, 2500.0, 2.6, 1, ["schaerfe", 3]],
 	"taschen": [1, "Extra-Taschen", "+2 Plätze im Rucksack", "st_rucksack", 20, 120.0, 1.6, 1, []],
 	"doppelt": [1, "Doppel-Stamm", "+4 % Chance auf einen Extra-Stamm", "tool0", 15, 900.0, 1.9, 1, ["taschen", 2]],
-	"glueck": [1, "Gluecks-Buendel", "+1 % Chance: Stamm ist 10x wert", "t_gold", 15, 3000.0, 2.0, 1, ["doppelt", 2]],
+	"glueck": [1, "Glücks-Bündel", "+1 % Chance: Stamm ist 10x wert", "t_gold", 15, 3000.0, 2.0, 1, ["doppelt", 2]],
 	"goldnase": [1, "Goldnase", "+0.5 % Chance: Baum spuckt Münzregen (20x Holzwert)", "t_gold", 10, 15000.0, 2.1, 3, ["glueck", 2]],
 	"magnetplus": [1, "Super-Magnet", "+0.6 m Magnet-Reichweite", "t_magnet", 10, 2500.0, 2.0, 2, []],
 	"preis": [2, "Feiner Schliff", "+6 % Holzpreis", "st_muehle", 30, 150.0, 1.5, 1, []],
@@ -14498,7 +14545,7 @@ const UPGRADES := {
 	"affenfreund": [5, "Affenfreund", "Affen klauen 6 % seltener", "affe", 10, 4000.0, 2.0, 2, []],
 	"laune": [5, "Gute Laune", "Helfer werden 4 % langsamer müde", "helfer0", 5, 2000.0, 2.0, 1, []],  # Update 106: statt "Antreiber"
 	"papagei": [5, "Flinker Paco", "Papagei fliegt 0.3 s öfter", "papagei", 8, 20000.0, 2.3, 2, []],
-	"xp": [6, "Lernfaehig", "+10 % Holzfäller-XP", "st_trophaeen", 15, 600.0, 1.8, 1, []],
+	"xp": [6, "Lernfähig", "+10 % Holzfäller-XP", "st_trophaeen", 15, 600.0, 1.8, 1, []],
 	"rabatt": [6, "Feilscher", "Upgrades hier 2 % billiger", "st_auktion", 10, 5000.0, 2.3, 1, ["xp", 2]],
 }
 const MILESTONES := [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e18, 1e20]
@@ -14559,84 +14606,31 @@ func req_upg(k: String) -> void:
 
 
 func _fill_upgrades() -> void:
-	overlay_title.text = "ERFINDER-WERKSTATT      Team-Geld: " + fmt(money)
-	var tabs := _row(overlay_body)
+	overlay_title.text = "ERFINDER"
+	var namen := []
 	for i in UPG_CATS.size():
-		var n := 0
 		var can := 0
 		for k in UPGRADES:
-			if int(UPGRADES[k][0]) == i:
-				n += u(k)
-				can += 1 if upg_lock(k) == "" and money >= upg_price(k) else 0
-		var tb := _btn(tabs, UPG_CATS[i] + ("  (%d)" % can if can > 0 else ""), true, func():
-			upg_tab = i
-			_fill_overlay())
-		tb.custom_minimum_size = Vector2(0, 46)
-		tb.theme_type_variation = "TabButton"
-		if i == upg_tab:
-			tb.add_theme_stylebox_override("normal", ui_sb("tab_on", Vector4(18, 9, 18, 15), Vector4(18, 6, 18, 14)))
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	overlay_body.add_child(grid)
+			can += 1 if int(UPGRADES[k][0]) == i and upg_lock(k) == "" and money >= upg_price(k) else 0
+		namen.append(str(UPG_CATS[i]) + ("  %d" % can if can > 0 else ""))
+	guistil.reiter(overlay_body, namen, upg_tab, func(i: int):
+		upg_tab = i
+		_fill_overlay())
+	var grid: GridContainer = guistil.raster(overlay_body)
 	for k in UPGRADES:
 		var d: Array = UPGRADES[k]
 		if int(d[0]) != upg_tab:
 			continue
 		var lock := upg_lock(k)
-		var card := _card(grid, "card_max" if lock == "MAX" else ("card" if lock == "" else "card_off"))
-		card.custom_minimum_size = Vector2(290, 0)
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		if lock == "" and money >= upg_price(k):  # kaufbare Karten glimmen golden
-			var tw := card.create_tween().set_loops()
-			tw.tween_property(card, "self_modulate", Color(1.12, 1.08, 0.9), 0.7)
-			tw.tween_property(card, "self_modulate", Color.WHITE, 0.7)
-		var v := VBoxContainer.new()
-		card.add_child(v)
-		var top := _row(v)
-		var ic := TextureRect.new()
-		ic.texture = icon_tex(d[3])
-		ic.custom_minimum_size = Vector2(52, 52)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		top.add_child(ic)
-		var tl := _lbl(top, 17, INK)
-		tl.add_theme_font_override("font", font_bold)
-		tl.add_theme_constant_override("outline_size", 0)
-		tl.text = "%s\nStufe %d / %d" % [d[1], u(k), int(d[4])]
-		var dl := _lbl(v, 14, INK.lightened(0.15))
-		dl.add_theme_constant_override("outline_size", 0)
-		dl.text = str(d[2]) + " pro Stufe"
-		dl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # Feinschliff: lange Texte machen die Karte nicht breiter als den Bildschirm
-		dl.custom_minimum_size.x = 260
-		var pips := ProgressBar.new()  # Fortschritt bis Max
-		pips.custom_minimum_size = Vector2(0, 10)
-		pips.show_percentage = false
-		pips.max_value = int(d[4])
-		pips.value = u(k)
-		var pf := StyleBoxFlat.new()
-		pf.bg_color = Color(1, 0.75, 0.25)
-		pf.set_corner_radius_all(4)
-		var pb := StyleBoxFlat.new()
-		pb.bg_color = Color(0, 0, 0, 0.45)
-		pb.set_corner_radius_all(4)
-		pips.add_theme_stylebox_override("fill", pf)
-		pips.add_theme_stylebox_override("background", pb)
-		v.add_child(pips)
+		var jd: Array = upgf._jetzt_danach(d[2], u(k))
+		var txt := "%s\n" % d[2]
 		if lock == "":
-			var b := _btn(v, "Kaufen  %s" % fmt(upg_price(k)), money >= upg_price(k), func(): req_upg.rpc_id(1, k))
-			b.custom_minimum_size = Vector2(0, 36)
+			txt += "%s → [color=#2f7a1f][b]%s[/b][/color]" % [jd[0], jd[1]]
+		elif lock == "MAX":
+			txt += "[color=#2f7a1f][b]Fertig ausgebaut: %s[/b][/color]" % jd[0]
 		else:
-			var ll := _lbl(v, 15, Color(0.2, 0.45, 0.1) if lock == "MAX" else Color(0.6, 0.22, 0.1))
-			ll.text = ("Gesperrt: " if lock != "MAX" else "") + lock
-			ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			ll.custom_minimum_size = Vector2(260, 36)
-			ll.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var total := 0
-	for k in UPGRADES:
-		total += u(k)
-	_lbl(overlay_body, 14, Color(0.8, 0.85, 0.75)).text = "Upgrades gekauft: %d.  Sie gelten fürs ganze Team und starten bei einer Neuen Saison wieder bei 0." % total
+			txt += "[color=#9a3b1e]%s[/color]" % lock
+		guistil.kachel(grid, d[3], guistil.GOLD, d[1], txt, [["Kaufen", true, func(): req_upg.rpc_id(1, k), upg_price(k)]] if lock == "" else [], "card_max" if lock == "MAX" else ("card" if lock == "" else "card_off"), u(k))
 
 
 ## Update 115: Holzfäller-Level 1 bis 50 (Team, intern prog.lvl 0..49). XP = gefällte Bäume. Jede Zone braucht ein Level.
@@ -14644,7 +14638,8 @@ const MAX_LVL := 50
 
 
 func xp_need(lv: int) -> float:
-	return roundf(120.0 * pow(1.12, lv))  # Update 115: 1 XP je gefälltem Baum (auch Domino); Level 18 ~6700 Bäume
+	# Update 145: ab Level 21 nur noch +2,5 % je Level, sonst dauerte Zone 18 elf Stunden und Zone 25 war nicht zu erreichen
+	return roundf(120.0 * pow(1.12, mini(lv, 20)) * pow(1.025, maxi(0, lv - 20)))  # 1 XP je gefälltem Baum (auch Domino)
 
 
 ## Angezeigtes Level, das Zone z braucht (Zone 2 ab Level 2, Zone 25 ab Level 48)
@@ -14705,7 +14700,7 @@ func level_fx(lv: int, text: String) -> void:
 
 @rpc("authority", "call_local", "unreliable")
 func lucky_fx(pos: Vector3) -> void:
-	float_text(pos + Vector3(0, 2, 0), "GLUECKS-BUENDEL x10!", Color(1, 0.85, 0.2), 90)
+	float_text(pos + Vector3(0, 2, 0), "GLÜCKS-BÜNDEL x10!", Color(1, 0.85, 0.2), 90)
 	play_sfx("crit", pos, 0.0, 1.4)
 
 
@@ -14726,35 +14721,64 @@ func _interest_tick(delta: float) -> void:
 # ---------------------------------------------------------------- Version 14: Pixel-Art-UI-Set (art/ui.py -> res://ui/)
 
 const INK := Color(0.28, 0.16, 0.06)   # dunkle Tinte auf Pergament
-const OVERLAY_HELP := {
-	"schmiede": "Hier machst du deine Axt besser. Bessere Axt = mehr Schaden pro Schlag.",
-	"rucksack": "Hier kaufst du einen grösseren Rucksack. Dann trägst du mehr Holz auf einmal.",
-	"muehle": "Bring Holz her und verkaufe es. Upgrades machen jedes Holz mehr wert.",
-	"garage": "Werkzeuge fürs Sammeln: Magnet zieht Holz zu dir, Fahrzeuge bringen dich schneller herum.",
-	"auktion": "Biete Holz an. Wer am meisten bietet, kauft es. Manchmal gibt es viel mehr Geld als normal.",
-	"rad": "Dreh das Rad für einen zufälligen Preis. Kostet etwas Geld.",
-	"huette": "Deine Crew und das Helfer-Dorf. Bewerber sitzen auf der Bank am Lagerfeuer.",
-	"truhe": "Lege Holz ab, damit du weiter hacken kannst. Du kannst es später verkaufen.",
-	"werkbank": "Tipp: Schau einfach auf die Sachen an der Werkbank, dann kannst du sie mit [E] bauen.",
-	"portal": "Spring zu einer Zone, die ihr schon freigeschaltet habt.",
-	"trophaeen": "Deine Trophäen von besonderen Bäumen.",
-	"hafen": "Das Luftschiff kauft Holz aus allen Zonen zu besonderen Preisen.",
-	"altar": "Neue Saison = Neustart mit goldenen Sägeblättern. Jedes Blatt: +10 % Geld und 1 Punkt für den Talent-Baum neben dem Altar.",
-	"teich": "Angeln: warte bis der Fisch beisst, dann klicken.",
-	"erfinder": "Dauerhafte Upgrades fürs ganze Team. Oben Kategorien wählen, dann auf Kaufen.",
-	"fabrik": "Die Fabrik macht aus Holz wertvollere Sachen. Holz in den Trichter, Ware kommt hinten raus.",
-	"schreinerei": "Bau Möbel aus dem Holz im Holzlager. Verkaufen bringt mehr als rohes Holz, Aufträge von Kunden noch viel mehr.",
-	"weltkarte": "Hier siehst du alle Zonen, das Camp, Tempel und wo deine Freunde gerade sind.",
-	"team": "Winke deinen Freunden zu oder schenke ihnen etwas aus deinem Rucksack.",
-	"tagebuch": "Legende: seltene Seiten beim Bäumefällen, jede +1 % Geld für immer. Erfolge: jeder bringt einmal Geld.",
-	"geheim": "Pssst. Pflanzen in Töpfe setzen, giessen, ernten. Dann am Drehtisch selbst drehen und rauchen für lange Boosts.",
-	"fritz": "Wünsch dir ein Lied! Fritz spielt es für alle. Solange Musik läuft: +10 % Geld fürs ganze Team.",
-	"inventar": "",
-	"einstellungen": "",
+const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
+	"schmiede": "Bessere Axt = mehr Schaden bei jedem Schlag.",
+	"rucksack": "Größerer Rucksack = mehr Holz auf einmal.",
+	"muehle": "Hier wird dein Holz zu Geld.",
+	"garage": "Helfer beim Sammeln und schnelle Wege.",
+	"weg": "Schalte die nächste Zone frei.",
+	"hain": "Ein kleiner Wald, der schnell nachwächst.",
+	"huette": "Deine Helfer arbeiten für dich mit.",
+	"truhe": "Holz lagern. Das braucht ihr zum Bauen.",
+	"werkbank": "Mach das Camp größer und bastle Sachen.",
+	"portal": "Klick auf einen Ort. Du bist sofort da.",
+	"hafen": "Das Luftschiff zahlt mehr als die Sägemühle.",
+	"altar": "Fangt neu an und werdet für immer reicher.",
+	"teich": "Auswerfen, warten, schnell ziehen!",
+	"erfinder": "Diese Upgrades gelten fürs ganze Team.",
+	"fabrik": "Holz rein, wertvolle Ware raus.",
+	"schreinerei": "Aus Holz werden Möbel. Die bringen mehr Geld.",
+	"weltkarte": "Hier siehst du alle Zonen und deine Freunde.",
+	"team": "Winken, schenken, tauschen und zuschauen.",
+	"tagebuch": "Jede Seite: +1 % Geld für immer. Jeder Erfolg: einmal Geld.",
+	"geheim": "Pssst! Pflanzen, ernten, mischen: lange Boosts.",
+	"fritz": "Fritz spielt dein Lied für alle. Dabei gibt es +10 % Geld.",
+	"brief": "Jeden Tag kommt ein neuer Brief.",
+	"ende": "Ihr habt es geschafft!",
+	"koenig": "Mach ihm Geschenke, dann klauen seine Affen weniger.",
+	"wappen": "Die Fahne im Camp zeigt es allen.",
+	"auftraege": "Bring die Sachen her und kassiere.",
+	"mine": "Unten gibt es Erze für die Zwergen-Schmiede.",
+	"zwerge": "Erze aus der Mine machen dich für immer stärker.",
+	"karten": "Zieh eine Karte. Eine Belohnung ist dir sicher!",
+	"puzzle": "Alle drei Räder müssen das gleiche Zeichen zeigen.",
+	"aexte": "Jede Axt an der Wand: +1 % Schaden fürs Team.",
+	"beute": "Nimm deine beste Axt in die Hand.",
+	"denkmal": "Hier steht jede Crew, die den Mega-Baum gefällt hat.",
+	"tierhaus": "Ein Tier begleitet dich und hilft dir.",
+	"halle": "Glücksspiel: Setz nur, was du übrig hast!",
+	"opa": "Opa erzählt, und er hat Arbeit für euch.",
+	"bild": "Ein altes Bild. Es verrät, wo ein Schatz liegt.",
+	"sterne": "Klick die Sterne der Reihe nach an: 1, 2, 3 ...",
+	"look": "Zieh dich an, wie du magst.",
+	"haendler": "Nur kurz da! Danach zieht er weiter.",
+	"schnitzen": "Jeder Stern bringt dem Team +0,4 % Geld.",
+	"bruni": "Sie kauft Erze zum besseren Preis.",
+	"fiete": "Er zahlt den doppelten Preis für Fische.",
+	"bonsai": "Jeden Tag gießen, dann wächst er.",
+	"zonenquest": "Hilf den Leuten im Wald, dann gibt es ein Dankeschön.",
+	"fk_WetterWette": "Rate das Wetter von morgen.",
+	"fk_Wunschbrunnen": "Drei gleiche Bilder = großer Gewinn.",
+	"fk_Duell": "Drück [E] genau auf die Trommel. Wer zuerst durch ist, gewinnt!",
+	"fk_Flohmarkt": "Morgen liegt hier etwas anderes.",
+	"fk_Musikanten": "Hör den Musikern im Wald zu, dann stehen ihre Lieder hier.",
+	"fk_Messen": "Miss gefällte Bäume und halte den Rekord.",
 }
-const OVERLAY_ICONS := {"bonsai": "pc_beet", "zonenquest": "helfer0", "tagebuch": "item_seite", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
-	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "st_truhe", "einstellungen": "st_werkbank", "erfinder": "st_erfinder",
-	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "st_holzlager"}
+const OVERLAY_ICONS := {"bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
+	"brief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
+	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "f_stern", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
+	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
@@ -15036,15 +15060,9 @@ const INV_TABS := ["Rucksack", "Werte", "Aufgaben", "Sammelbuch"]  # Update 106:
 
 func _fill_inventar() -> void:
 	overlay_title.text = INV_TABS[inv_tab].to_upper()
-	var tabs := _row(overlay_body)
-	for i in INV_TABS.size():
-		var tb := _btn(tabs, INV_TABS[i], true, func():
-			inv_tab = i
-			_fill_overlay())
-		tb.custom_minimum_size = Vector2(150, 46)
-		tb.theme_type_variation = "TabButton"
-		if i == inv_tab:
-			tb.add_theme_stylebox_override("normal", ui_sb("tab_on", Vector4(18, 9, 18, 15), Vector4(18, 6, 18, 14)))
+	guistil.reiter(overlay_body, INV_TABS, inv_tab, func(i: int):
+		inv_tab = i
+		_fill_overlay())
 	match inv_tab:
 		0:
 			uiw.fill_rucksack()
@@ -15054,9 +15072,6 @@ func _fill_inventar() -> void:
 			_fill_prog(overlay_body, "aufgaben")
 		3:
 			_fill_prog(overlay_body, "buch")
-		4:
-			_fill_rangliste()
-	_lbl(overlay_body, 14, Color(0.85, 0.8, 0.65)).text = "[Tab] Inventar   [1-5] Essen"
 
 
 func _fill_rucksack() -> void:
@@ -15287,7 +15302,7 @@ func _axe_xp(n: float) -> void:
 
 
 func sharpen_cost() -> float:
-	return maxf(25.0, floorf(90.0 * pow(1.62, tool_level) * geld_s() * 0.04))
+	return maxf(25.0, floorf(90.0 * stufe_teuer(1.62, tool_level) * geld_s() * 0.04))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -15932,6 +15947,7 @@ func lumi_talk() -> void:
 	var lines := [goal_label.text.replace("ZIEL: ", "Dein Ziel: ") if goal_label else "", finale.progress_text(),
 		"Tipp: Bäckerin Berta und Mitspielen mit der Band geben dir mehr Schaden. Alles stapelt sich!",
 		"Tipp: Im Rucksack [Tab] unten bei \"Liste & Verkauf\" kannst du Wertsachen in Mengen verkaufen.",
+		"Tipp: Auf der Rangliste im Camp ist deine Zeile gold.",
 		"Tipp: Domino-Kraft hängt in der Baumeister-Hütte am Tisch der Schmiede. Jede Stufe reißt mehr Bäume mit.",
 		"Du machst das super! Ich fliege hier am Lagerfeuer rum, wenn du mich brauchst."]
 	lumi_say(str(lines[randi() % lines.size()]))
@@ -16167,104 +16183,77 @@ func _song_done() -> void:
 
 func _fill_fritz() -> void:
 	overlay_title.text = "FAULTIER FRITZ"
-	var now := _card(overlay_body)
-	var nr := _row(now)
-	var nl := _lbl(nr, 19, Color(0.3, 0.18, 0.08))
-	nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if band_pause():
-		nl.text = "Die Band macht Pause. Ruhe im Camp.\nWünsche bleiben in der Liste, bis sie wieder spielt."
-	elif juke.playing and juke.auto:
-		nl.text = "Fritz spielt für sich:  %s\nWünsch dir unten ein Lied, dann gibt es +10 %% Geld!" % juke.title
+	var pause := band_pause()
+	var titel := "Fritz zupft vor sich hin"
+	var txt := "Wünsch dir unten ein Lied!"
+	if pause:
+		titel = "Die Band macht Pause"
+		txt = "Deine Wünsche warten in der Liste."
 	elif juke.playing:
-		nl.text = "Jetzt läuft:  %s\nWunsch von %s  ·  %d Sekunden" % [juke.title, song_by, juke.length_s()]
-		_btn(nr, "Ueberspringen", true, func(): req_skip_song.rpc_id(1))
-	else:
-		nl.text = "Fritz zupft gerade nur vor sich hin.\nWünsch dir unten ein Lied!"
-	_btn(nr, "Band spielen lassen" if band_pause() else "Band stoppen", true, func(): req_band_pause.rpc_id(1))
-	_btn(nr, "Mitspielen!", juke.playing and not band_pause(), func():  # Update 78: Notenbahn, Linksklick im Takt
-		open_overlay("")
-		dorf.starte())
+		titel = "Jetzt läuft: %s" % juke.title
+		txt = "Wünsch dir ein Lied, dann gibt es +10 % Geld." if juke.auto else "Wunsch von %s. [b]+10 %% Geld[/b] fürs ganze Team!" % guistil.roh(song_by)
+	var kn := [["Band an" if pause else "Band aus", true, func(): req_band_pause.rpc_id(1)]]
+	if juke.playing and not pause:
+		kn.push_front(["Mitspielen!", true, func():  # Update 78: Notenbahn, Linksklick im Takt
+			open_overlay("")
+			dorf.starte()])
+		if not juke.auto:
+			kn.append(["Nächstes Lied", true, func(): req_skip_song.rpc_id(1)])
+	guistil.kachel(overlay_body, "faultier", Color(0.6, 0.85, 0.5), titel, txt, kn, "card_max" if juke.playing and not pause else "card", -1, true)
 	if not queue_view.is_empty():
-		var q := _lbl(overlay_body, 17, Color(1, 0.9, 0.62))
 		var parts := []
 		for i in queue_view.size():
 			parts.append("%d. %s (%s)" % [i + 1, queue_view[i][0], queue_view[i][1]])
-		q.text = "Als Nächstes:  " + "   ".join(parts)
-		q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		q.custom_minimum_size = Vector2(700, 0)
-	var tabs := _row(overlay_body)
-	for i in 4:
-		var tb := _btn(tabs, ["Fritz' Lieder", "Deine Lieder", "Bibliothek", "Bühne"][i], true, func():
-			fritz_tab = i
-			if i == 2 and juke.lib_state in ["", "fehler"]:
-				juke.fetch_library()
-			_fill_overlay())
-		tb.theme_type_variation = "TabButton"
-		tb.toggle_mode = true
-		tb.button_pressed = fritz_tab == i
-		tb.custom_minimum_size = Vector2(170, 44)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 8)
+		guistil.hinweis(overlay_body, "Als Nächstes:  " + "   ".join(parts))
+	guistil.reiter(overlay_body, ["Fritz' Lieder", "Deine Lieder", "Bibliothek", "Bühne"], fritz_tab, func(i: int):
+		fritz_tab = i
+		if i == 2 and juke.lib_state in ["", "fehler"]:
+			juke.fetch_library()
+		_fill_overlay())
 	match fritz_tab:
 		3:
 			dorf.fill_buehne(overlay_body)  # Update 75: wer spielt, wer wo steht
 		0:
-			overlay_body.add_child(grid)
+			var grid: GridContainer = guistil.raster(overlay_body)
 			for sd in juke.SONGS:
 				var d: Dictionary = sd
-				_song_card(grid, d.t, "Fritz kann es auswendig", "Wuenschen", func(): wish_song(d.t, juke.text_notes(d.n, d.bpm)))
+				_song_card(grid, d.t, "Fritz kann es auswendig", "Wünschen", func(): wish_song(d.t, juke.text_notes(d.n, d.bpm)))
 		1:
+			guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Eigene Musik", "Zieh eine Datei ins Spielfenster.\n[b].mid[/b] spielt Fritz, [b].mp3[/b] und [b].ogg[/b] spielt das Radio.",
+				[["Ordner öffnen", true, func(): OS.shell_open(ProjectSettings.globalize_path(juke.DIR))]], "card", -1, true)
 			var own: Array = juke.own_songs()
-			var hint := _card(overlay_body)
-			var hr := _row(hint)
-			var hl := _lbl(hr, 17, Color(0.3, 0.18, 0.08))
-			hl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			hl.text = "Zieh Musik einfach ins Spielfenster:\n.mid = Fritz spielt es   ·   .mp3/.ogg = Radio"
-			_btn(hr, "Ordner öffnen", true, func(): OS.shell_open(ProjectSettings.globalize_path(juke.DIR)))
 			if own.is_empty():
-				_lbl(overlay_body, 17, Color(0.85, 0.85, 0.78)).text = "Noch keine eigenen Lieder. Tipp: In der Bibliothek gibt es welche mit 1 Klick."
-			overlay_body.add_child(grid)
+				guistil.hinweis(overlay_body, "Noch keine eigenen Lieder. In der Bibliothek gibt es welche mit einem Klick.")
+			var grid: GridContainer = guistil.raster(overlay_body)
 			for o in own:
 				var path: String = o[1]
 				var t: String = o[0]
-				_song_card(grid, t, "Deine Datei", "Wuenschen", func(): wish_song(t, juke.load_file(path)))
+				_song_card(grid, t, "Deine Datei", "Wünschen", func(): wish_song(t, juke.load_file(path)))
 			var radio: Array = juke.radio_files()
 			if not radio.is_empty():
-				var rh := _row(overlay_body)
-				var rl := _lbl(rh, 20, Color(1, 0.85, 0.3))
-				rl.text = "Radio  (%s)" % ("läuft: " + juke.radio_file if juke.radio_file != "" else "aus")
-				rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				guistil.leiste(overlay_body, "Radio für alle")
 				if juke.radio_file != "":
-					_btn(rh, "Radio aus", true, func(): req_radio.rpc_id(1, ""))
-				var rg := GridContainer.new()
-				rg.columns = 2
-				rg.add_theme_constant_override("h_separation", 10)
-				rg.add_theme_constant_override("v_separation", 8)
-				overlay_body.add_child(rg)
+					guistil.kachel(overlay_body, "radio", guistil.GOLD, "Es läuft: " + juke.radio_file.get_basename(), "", [["Radio aus", true, func(): req_radio.rpc_id(1, "")]], "card_max", -1, true)
+				var rg: GridContainer = guistil.raster(overlay_body)
 				for f in radio:
 					var fn: String = f
-					_song_card(rg, fn.get_basename().replace("_", " "), "Radio für alle (wird an Freunde geschickt)", "Abspielen", func(): radio_send(fn))
+					_song_card(rg, fn.get_basename().replace("_", " "), "Alle hören mit", "Abspielen", func(): radio_send(fn))
 		2:
 			if juke.lib_state == "laedt" or juke.lib_state == "":
-				_lbl(overlay_body, 18, Color(1, 0.9, 0.62)).text = "Bibliothek wird geladen ..."
+				guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Bibliothek wird geladen ...", "", [])
 				if juke.lib_state == "":
 					juke.fetch_library()
 			elif juke.lib_state == "fehler":
-				var er := _row(overlay_body)
-				_lbl(er, 18, Color(1, 0.6, 0.5)).text = "Bibliothek nicht erreichbar (kein Internet?)."
-				_btn(er, "Nochmal", true, func(): juke.fetch_library())
+				guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Bibliothek nicht erreichbar", "Hast du Internet?", [["Nochmal", true, func(): juke.fetch_library()]], "card_off", -1, true)
 			else:
-				_lbl(overlay_body, 16, Color(0.85, 0.85, 0.78)).text = "Alles frei verwendbare Lieder (gemeinfrei). Einmal laden, dann für immer in \"Deine Lieder\"."
-				overlay_body.add_child(grid)
+				guistil.hinweis(overlay_body, "Einmal laden, dann steht das Lied für immer bei \"Deine Lieder\".")
+				var grid: GridContainer = guistil.raster(overlay_body)
 				for e in juke.lib:
 					var ent: Dictionary = e
-					var have: bool = juke.has_file(str(ent.get("f", "")))
 					var sub: String = str(ent.get("k", ""))
-					if have:
+					if juke.has_file(str(ent.get("f", ""))):
 						var fp: String = juke.DIR + str(ent.f).get_file()
-						_song_card(grid, str(ent.t), sub, "Wuenschen", func(): wish_song(str(ent.t), juke.load_file(fp)))
+						_song_card(grid, str(ent.t), sub, "Wünschen", func(): wish_song(str(ent.t), juke.load_file(fp)))
 					else:
 						_song_card(grid, str(ent.t), sub, "Laden", func():
 							juke.download(ent)
@@ -16272,13 +16261,7 @@ func _fill_fritz() -> void:
 
 
 func _song_card(parent: Node, title: String, sub: String, btn: String, cb: Callable) -> void:
-	var c := _card(parent)
-	c.custom_minimum_size = Vector2(380, 0)
-	var r := _row(c)
-	var l := _lbl(r, 17, Color(0.3, 0.18, 0.08))
-	l.text = "♪ %s\n%s" % [title, sub]
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_btn(r, btn, true, cb).custom_minimum_size = Vector2(120, 0)
+	guistil.kachel(parent, "radio" if btn == "Abspielen" else "band", guistil.GOLD, title, guistil.roh(sub), [[btn, true, cb]])
 
 
 ## Update 41: Radio fuer alle. Wer ein Lied startet, schickt die Datei an den Host, der Host an alle,
@@ -16347,7 +16330,7 @@ func radio_upload(f: String) -> void:
 func _radio_queue(peer: int, f: String) -> void:
 	var b := FileAccess.get_file_as_bytes(juke.DIR + f)
 	if b.is_empty() or b.size() > RADIO_MAX_BYTES:
-		notify_local("Das Lied ist zu gross (höchstens 20 MB).")
+		notify_local("Das Lied ist zu groß (höchstens 20 MB).")
 		return
 	var total := ceili(float(b.size()) / RADIO_CHUNK)
 	for i in total:
@@ -16606,52 +16589,28 @@ func _use_map(peer: int) -> void:
 
 
 func _fill_schreinerei() -> void:
-	overlay_title.text = "SCHREINEREI  Stufe %d" % schrein_lvl()
-	var top := _row(overlay_body)
-	var wl := _lbl(top, 20, Color(1, 0.85, 0.3))
-	wl.text = "Holz im Lager: %d" % wood_store
-	wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for i in 2:
-		var tb := _btn(top, ["Möbel bauen", "Auftraege"][i], true, func():
-			schrein_tab = i
-			_fill_overlay())
-		tb.theme_type_variation = "TabButton"
-		tb.toggle_mode = true
-		tb.button_pressed = schrein_tab == i
-		tb.custom_minimum_size = Vector2(190, 44)
+	overlay_title.text = "SCHREINEREI"
+	guistil.reiter(overlay_body, ["Möbel bauen", "Aufträge"], schrein_tab, func(i: int):
+		schrein_tab = i
+		_fill_overlay())
 	if schrein_tab == 0:
-		var grid := GridContainer.new()
-		grid.columns = 2
-		grid.add_theme_constant_override("h_separation", 10)
-		grid.add_theme_constant_override("v_separation", 8)
-		overlay_body.add_child(grid)
+		guistil.leiste(overlay_body, "Holz im Lager: %d" % wood_store)
+		var grid: GridContainer = guistil.raster(overlay_body)
 		for it in MOEBEL:
 			var item: String = it
-			var locked: bool = MOEBEL[item][1] > schrein_lvl()
-			var c := _card(grid, "card_off" if locked else "card")
-			c.custom_minimum_size = Vector2(390, 0)
-			var r := _row(c)
-			_item_icon(r, item, 52)
-			var l := _lbl(r, 16, Color(0.3, 0.18, 0.08))
-			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			if locked:
-				l.text = "%s\nab Schreinerei Stufe %d" % [ITEMS[item].name, MOEBEL[item][1]]
-			else:
-				l.text = "%s   %d Holz\nWert %s%s" % [ITEMS[item].name, MOEBEL[item][0], fmt(item_value(item)), ("\n" + ITEMS[item].use) if ITEMS[item].use != "" else ""]
-				_btn(r, "Bauen", wood_store >= MOEBEL[item][0], func(): req_moebel.rpc_id(1, item)).custom_minimum_size = Vector2(100, 0)
+			var n: int = MOEBEL[item][0]
+			if MOEBEL[item][1] > schrein_lvl():
+				guistil.kachel(grid, "item_" + item, guistil.GOLD, ITEMS[item].name, "Ab Schreinerei Stufe %d" % MOEBEL[item][1], [], "card_off")
+				continue
+			guistil.kachel(grid, "item_" + item, guistil.GOLD, ITEMS[item].name, (str(ITEMS[item].use) + "\n" if ITEMS[item].use != "" else "") + "Verkauf: [b]%s Geld[/b]" % fmt(item_value(item)),
+				[["Bauen  %d Holz" % n, wood_store >= n, func(): req_moebel.rpc_id(1, item)]])
 		if schrein_lvl() < SCHREIN_MAX:
-			var up := _card(overlay_body)
-			var ur := _row(up)
-			var ul := _lbl(ur, 17, Color(0.3, 0.18, 0.08))
-			ul.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			ul.text = "Werkstatt ausbauen auf Stufe %d\nNeue Möbel und grössere Aufträge" % (schrein_lvl() + 1)
-			_btn(ur, "Ausbauen\n%s" % fmt(schrein_price()), money >= schrein_price(), func(): req_schrein_up.rpc_id(1))
-		var hint := _lbl(overlay_body, 15, Color(0.85, 0.85, 0.78))
-		hint.text = "Möbel landen im Rucksack. Verkaufen kannst du sie im Rucksack-Menü (Tab), mehr Geld gibt es für Aufträge."
+			guistil.kachel(overlay_body, "st_schreinerei", guistil.GOLD, "Schreinerei auf Stufe %d" % (schrein_lvl() + 1), "Neue Möbel und größere Aufträge.", [["Ausbauen", true, func(): req_schrein_up.rpc_id(1), schrein_price()]], "card", schrein_lvl(), true)
+		guistil.hinweis(overlay_body, "Fertige Möbel landen im Rucksack. Aufträge zahlen mehr als der Verkauf.")
 		return
 	var orders: Array = prog.get("orders", [])
 	if orders.is_empty():
-		_lbl(overlay_body, 18, Color(1, 0.9, 0.62)).text = "Gleich kommen neue Aufträge ..."
+		guistil.kachel(overlay_body, "auftrag", guistil.GOLD, "Gleich kommen neue Aufträge ...", "", [])
 		if multiplayer.is_server():
 			_ensure_orders()
 			sync_prog.rpc(prog)
@@ -16659,26 +16618,12 @@ func _fill_schreinerei() -> void:
 	for oi in orders.size():
 		var o: Dictionary = orders[oi]
 		var k: int = int(o.k)
-		var c := _card(overlay_body, "card")
-		var r := _row(c)
-		_item_icon(r, o.i, 60)
-		var v := VBoxContainer.new()
-		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		r.add_child(v)
-		var head := _lbl(v, 19, Color(0.3, 0.18, 0.08))
-		head.text = ("GROSSAUFTRAG  " if o.get("big", false) else "") + "%s  (Stammkunde Stufe %d)" % [KUNDEN[k].n, kunde_lvl(k)]
-		if font_bold:
-			head.add_theme_font_override("font", font_bold)
 		var have := int(my_inv.get(o.i, 0))
-		_lbl(v, 16, Color(0.35, 0.22, 0.1)).text = "Will: %d x %s   (geliefert %d, du hast %d)" % [int(o.n), ITEMS[o.i].name, int(o.got), have]
-		var bar := ProgressBar.new()
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0, 16)
-		bar.max_value = float(o.n)
-		bar.value = float(o.got)
-		v.add_child(bar)
-		_btn(r, "Liefern\n+%s" % fmt(order_reward(o)), have > 0, func(): req_deliver.rpc_id(1, oi)).custom_minimum_size = Vector2(150, 0)
-	_lbl(overlay_body, 15, Color(0.85, 0.85, 0.78)).text = "Alle können bei einem Auftrag mitliefern. Jeder erfüllte Auftrag macht den Kunden treuer (+10 % pro Stammkunden-Stufe)."
+		var card: PanelContainer = guistil.kachel(overlay_body, "item_" + str(o.i), guistil.GOLD, "%d x %s" % [int(o.n), ITEMS[o.i].name],
+			("[b]Großauftrag[/b] von " if o.get("big", false) else "Für ") + "%s. Du hast %d.\nLohn: [b]%s Geld[/b]" % [KUNDEN[k].n, have, fmt(order_reward(o))],
+			[["Liefern", have > 0, func(): req_deliver.rpc_id(1, oi)]], "card_max" if o.get("big", false) else "card", -1, true)
+		guistil.balken(guistil.spalte(card), float(o.got), float(o.n), "%d / %d" % [int(o.got), int(o.n)])
+	guistil.hinweis(overlay_body, "Alle dürfen mitliefern. Treue Kunden zahlen jedes Mal 10 % mehr.")
 
 
 func _item_icon(parent: Node, item: String, sz := 44) -> void:
@@ -16967,7 +16912,7 @@ func _geheim_tick(delta: float) -> void:
 
 ## Host: Psst-Hinweis, sobald GEHEIM_ZONE offen ist
 func _geheim_hint() -> void:
-	_send_team(0, "Psst... im Teak-Tal steht eine verdächtige Hütte mit lila Licht. Niemand weiss, was da drin wächst.")
+	_send_team(0, "Psst... im Teak-Tal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.")
 	pass  # Update 87: kein Ping mit Spielernamen mehr fuer den Huetten-Hinweis (wirkte wie ein Fremder)
 
 
@@ -17054,19 +16999,10 @@ func _close_roll() -> void:
 
 
 func _fill_geheim() -> void:
-	overlay_title.text = "GEHEIME HUETTE      Team-Geld: " + fmt(money)
-	var top := _row(overlay_body)
-	var wl := _lbl(top, 19, Color(0.85, 0.65, 1.0))
-	wl.text = "Dabei: %d Tabak, %d Gras" % [int(my_inv.get("tabak", 0)), int(my_inv.get("gras", 0))]
-	wl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for i in 3:
-		var tb := _btn(top, ["Pflanzen", "Drehtisch", "Hexenkessel"][i], true, func():
-			geheim_tab = i
-			_fill_overlay())
-		tb.theme_type_variation = "TabButton"
-		tb.toggle_mode = true
-		tb.button_pressed = geheim_tab == i
-		tb.custom_minimum_size = Vector2(170, 44)
+	overlay_title.text = "GEHEIME HÜTTE"
+	guistil.reiter(overlay_body, ["Pflanzen", "Drehtisch", "Hexenkessel"], geheim_tab, func(i: int):
+		geheim_tab = i
+		_fill_overlay())
 	if geheim_tab == 0:
 		_fill_pots()
 	elif geheim_tab == 1:
@@ -17076,83 +17012,42 @@ func _fill_geheim() -> void:
 
 
 func _fill_pots() -> void:
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 8)
-	overlay_body.add_child(grid)
+	var grid: GridContainer = guistil.raster(overlay_body)
 	var ps := pots()
 	for i in ps.size():
 		var pi: int = i
 		var p: Dictionary = ps[i]
-		var c := _card(grid, "card")
-		c.custom_minimum_size = Vector2(262, 0)
-		var v := VBoxContainer.new()
-		c.add_child(v)
-		var r := _row(v)
-		var ic := TextureRect.new()
-		ic.texture = icon_tex("item_%spflanze" % p.s if p.s != "" else "st_geheim")
-		ic.custom_minimum_size = Vector2(54, 54)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.modulate = Color.WHITE if p.s != "" else Color(1, 1, 1, 0.4)
-		r.add_child(ic)
-		var l := _lbl(r, 16, Color(0.3, 0.18, 0.08))
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if p.s == "":
-			l.text = "Topf %d\nleer" % (i + 1)
+			var kn := []
 			for k in PLANT:
 				var kk: String = k
-				_btn(v, "%s pflanzen  %s" % [PLANT[k].name, fmt(seed_price(k))], money >= seed_price(k), func(): req_pot.rpc_id(1, pi, "plant", kk))
+				kn.append([PLANT[k].name, true, func(): req_pot.rpc_id(1, pi, "plant", kk), seed_price(k)])
+			guistil.kachel(grid, "st_geheim", Color(0.75, 0.6, 0.9), "Topf %d ist leer" % (i + 1), "Was willst du pflanzen?", kn)
 			continue
 		var k := pot_prog(p)
 		var left := int(ceil((1.0 - k) * PLANT[p.s].grow * (0.6 if p.w else 1.0)))
-		l.text = "%s\n%s" % [PLANT[p.s].name, "ERNTEREIF!" if k >= 1.0 else "noch %d:%02d%s" % [left / 60, left % 60, "  (gegossen)" if p.w else ""]]
-		var bar := ProgressBar.new()
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0, 14)
-		bar.max_value = 1.0
-		bar.value = k
-		v.add_child(bar)
-		if k >= 1.0:
-			_btn(v, "Ernten (%d x)" % PLANT[p.s].yield, true, func(): req_pot.rpc_id(1, pi, "harvest", ""))
-		else:
-			_btn(v, "Giessen (40 % schneller)" if not p.w else "Wächst unter Lila-Licht...", not p.w, func(): req_pot.rpc_id(1, pi, "water", ""))
+		var reif := k >= 1.0
+		var c: PanelContainer = guistil.kachel(grid, "item_%spflanze" % p.s, Color(0.75, 0.6, 0.9), PLANT[p.s].name, "[b]Reif![/b]" if reif else "Noch %d:%02d Minuten%s" % [left / 60, left % 60, ", gegossen" if p.w else ""], [], "card_max" if reif else "card")
+		guistil.balken(guistil.spalte(c), k, 1.0)
+		if reif:
+			guistil.knopf(guistil.spalte(c), "Ernten  (%d x)" % PLANT[p.s].yield, true, func(): req_pot.rpc_id(1, pi, "harvest", ""))
+		elif not p.w:
+			guistil.knopf(guistil.spalte(c), "Gießen: 40 % schneller", true, func(): req_pot.rpc_id(1, pi, "water", ""))
 	if ps.size() < POT_MAX:
-		var up := _card(overlay_body)
-		var ur := _row(up)
-		var ul := _lbl(ur, 17, Color(0.3, 0.18, 0.08))
-		ul.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ul.text = "Noch ein Topf unter die Lampen (%d / %d)" % [ps.size(), POT_MAX]
-		_btn(ur, "Kaufen\n%s" % fmt(pot_price()), money >= pot_price(), func(): req_pot.rpc_id(1, -1, "buy", ""))
-	_lbl(overlay_body, 15, Color(0.85, 0.85, 0.78)).text = "Pflanzen wachsen auch, wenn keiner da ist. Ernte landet im Rucksack, dann am Drehtisch selbst drehen."
+		guistil.kachel(overlay_body, "st_geheim", Color(0.75, 0.6, 0.9), "Noch ein Topf  (%d / %d)" % [ps.size(), POT_MAX], "Mehr Töpfe, mehr Ernte.", [["Kaufen", true, func(): req_pot.rpc_id(1, -1, "buy", ""), pot_price()]], "card", -1, true)
 
 
 func _fill_drehtisch() -> void:
-	var info := {
-		"zigarette": ["1 Tabak", "+30 % Hack-Schaden für 5 Minuten"],
-		"joint": ["1 Gras + 1 Tabak", "Schwachstellen riesig (viel mehr KRITISCH), Fressflash: Essen wirkt doppelt. 6 Minuten"],
-		"zigarre": ["3 Tabak", "Holz verkaufen bringt +50 % für 7 Minuten. Sehr vornehm."],
-	}
+	var info := {"zigarette": "+30 % Schaden, 5 Minuten", "joint": "Schwachstellen riesig, Essen wirkt doppelt, 6 Minuten", "zigarre": "Holz bringt +50 % Geld, 7 Minuten"}
 	for it in RAUCH:
 		var item: String = it
-		var can := true
-		for k in RAUCH[item].need:
-			can = can and int(my_inv.get(k, 0)) >= int(RAUCH[item].need[k])
-		var c := _card(overlay_body, "card" if can else "card_off")
-		var r := _row(c)
-		_item_icon(r, item, 60)
-		var l := _lbl(r, 16, Color(0.3, 0.18, 0.08))
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 380
-		l.text = "%s   (braucht %s)\n%s" % [ITEMS[item].name, info[item][0], info[item][1]]
-		_btn(r, "Drehen", can, func(): _geheim_roll(item)).custom_minimum_size = Vector2(110, 0)
 		var have := int(my_inv.get(item, 0))
-		_btn(r, "Rauchen\n(%d da)" % have, have > 0, func():
-			req_item.rpc_id(1, item, "use")
-			open_overlay("")).custom_minimum_size = Vector2(110, 0)
-	_lbl(overlay_body, 15, Color(0.85, 0.85, 0.78)).text = "Gut gedreht = mehr Stück: 2 Sterne +1, 3 Sterne +2. Rauchen geht auch im Rucksack (Tab)."
+		var can: bool = guistil.reicht(RAUCH[item].need)
+		guistil.kachel(overlay_body, "item_" + item, Color(0.75, 0.6, 0.9), ITEMS[item].name, "%s\n%s" % [info[item], guistil.kosten(RAUCH[item].need)],
+			[["Drehen", can, func(): _geheim_roll(item)], ["Rauchen  (%d)" % have, have > 0, func():
+				req_item.rpc_id(1, item, "use")
+				open_overlay("")]], "card" if can or have > 0 else "card_off", -1, true)
+	guistil.hinweis(overlay_body, "Gut gedreht gibt mehr: 2 Sterne +1 Stück, 3 Sterne +2.")
 
 
 # ---------------------------------------------------------------- v34 Hexenkessel: Traenke mit langer Wirkung + Riesen-Rakete
@@ -17183,28 +17078,14 @@ func req_mix(item: String) -> void:
 func _fill_kessel() -> void:
 	for it in MIX:
 		var item: String = it
-		var need: Dictionary = MIX[item].need
-		var can := true
-		var parts := []
-		for k in need:
-			can = can and int(my_inv.get(k, 0)) >= int(need[k])
-			parts.append("%d %s" % [int(need[k]), ITEMS[k].name])
-		var c := _card(overlay_body, "card" if can else "card_off")
-		var r := _row(c)
-		_item_icon(r, item, 60)
-		var l := _lbl(r, 16, Color(0.3, 0.18, 0.08))
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 380
-		l.text = "%s   (braucht %s)\n%s" % [ITEMS[item].name, ", ".join(parts), ITEMS[item].use]
-		_btn(r, "Mischen", can, func():
-			req_mix.rpc_id(1, item)
-			play_sfx("pluck", null, -4.0, 0.5)).custom_minimum_size = Vector2(110, 0)
+		var can: bool = guistil.reicht(MIX[item].need)
 		var have := int(my_inv.get(item, 0))
-		_btn(r, ("Zuenden" if item == "feuerwerk" else "Trinken") + "\n(%d da)" % have, have > 0, func():
-			req_item.rpc_id(1, item, "use")
-			open_overlay("")).custom_minimum_size = Vector2(110, 0)
-	_lbl(overlay_body, 15, Color(0.85, 0.85, 0.78)).text = "Tränke wirken viel länger als Obst. Raketen am besten draussen zünden, nachts sieht es am besten aus."
+		guistil.kachel(overlay_body, "item_" + item, Color(0.75, 0.6, 0.9), ITEMS[item].name, "%s\n%s" % [ITEMS[item].use, guistil.kosten(MIX[item].need)],
+			[["Mischen", can, func():
+				req_mix.rpc_id(1, item)
+				play_sfx("pluck", null, -4.0, 0.5)], [("Zünden  (%d)" if item == "feuerwerk" else "Trinken  (%d)") % have, have > 0, func():
+				req_item.rpc_id(1, item, "use")
+				open_overlay("")]], "card" if can or have > 0 else "card_off", -1, true)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -17529,7 +17410,7 @@ const KAPI_MAX := 3
 const KAPI_SPEED := [1.0, 1.55, 1.85, 2.2]
 const KAPI_BAG := [0, 3, 6, 10]
 const TRANSPORT_ZONE := {"kapi": 2, "gleiter": 4, "haken": 6}
-const TRANSPORT_NAME := {"kapi": "Reittier Kapi", "gleiter": "Blaetter-Gleiter", "haken": "Enterhaken"}
+const TRANSPORT_NAME := {"kapi": "Reittier Kapi", "gleiter": "Blätter-Gleiter", "haken": "Enterhaken"}
 
 
 func kapi_lvl() -> int:
@@ -17554,18 +17435,17 @@ func _transport_can(k: String) -> bool:
 
 func _fill_transport() -> void:
 	var desc := {
-		"kapi": "Ein Riesen-Wasserschwein für jeden im Team. [H] aufsteigen: %d %% schneller, Satteltaschen +%d Holz" % [int((KAPI_SPEED[mini(kapi_lvl() + 1, KAPI_MAX)] - 1.0) * 100.0), KAPI_BAG[mini(kapi_lvl() + 1, KAPI_MAX)]],
-		"gleiter": "Im Fallen [Leertaste] halten und durch die Luft segeln. Am besten vom Ausguck oder nach dem Enterhaken!",
-		"haken": "[G] Haken auf einen Baum oder Felsen werfen und dich hinziehen lassen (40 m)",
+		"kapi": "Dein Riesen-Wasserschwein. [H]: aufsteigen. %d %% schneller, +%d Holz" % [int((KAPI_SPEED[mini(kapi_lvl() + 1, KAPI_MAX)] - 1.0) * 100.0), KAPI_BAG[mini(kapi_lvl() + 1, KAPI_MAX)]],
+		"gleiter": "Im Fallen [Leertaste] halten und segeln.",
+		"haken": "[G]: an Bäume und Felsen ziehen, bis 40 m weit.",
 	}
 	for k in ["kapi", "gleiter", "haken"]:
 		if unlocked_zone < int(TRANSPORT_ZONE[k]):
-			_lbl(overlay_body, 16, Color(0.8, 0.75, 0.7)).text = "%s: ab Zone %d" % [TRANSPORT_NAME[k], TRANSPORT_ZONE[k]]
+			guistil.kachel(overlay_body, _shop_icon(k), guistil.GOLD, TRANSPORT_NAME[k], "Ab Zone %d" % TRANSPORT_ZONE[k], [], "card_off")
 		elif _transport_can(k):
-			var nm: String = TRANSPORT_NAME[k] + (" Stufe %d" % (kapi_lvl() + 1) if k == "kapi" else "")
-			_shop_row(nm, desc[k], transport_price(k), k)
+			_shop_row(TRANSPORT_NAME[k] + (" Stufe %d" % (kapi_lvl() + 1) if k == "kapi" else ""), desc[k], transport_price(k), k)
 		else:
-			_lbl(overlay_body, 16, Color(0.7, 1.0, 0.6)).text = "%s: hast du schon!  (%s)" % [TRANSPORT_NAME[k], {"kapi": "[H]", "gleiter": "Leertaste im Fallen", "haken": "[G]"}[k]]
+			guistil.kachel(overlay_body, _shop_icon(k), guistil.GOLD, TRANSPORT_NAME[k], "Gehört dir. Taste: [b]%s[/b]" % {"kapi": "[H]", "gleiter": "Leertaste im Fallen", "haken": "[G]"}[k], [], "card_max")
 
 
 # ---------------------------------------------------------------- v24: Welt (geheime Lichtungen, Regen, Pilze)
@@ -17662,14 +17542,13 @@ func ability_price(k: String) -> float:
 
 
 func _fill_abilities() -> void:
-	var head := _lbl(overlay_body, 20, Color(1, 0.85, 0.3))
-	head.text = "FAEHIGKEITEN (fürs ganze Team, Taste drücken zum Benutzen)"
+	guistil.leiste(overlay_body, "Fähigkeiten fürs ganze Team")
 	for k in ABILITIES:
 		var a: Dictionary = ABILITIES[k]
 		if has_gear(k):
-			_lbl(overlay_body, 17, Color(0.7, 1, 0.7)).text = "%s: gelernt! Taste [%s]  (Abklingzeit %d s)" % [a.name, a.key, int(a.cd)]
+			guistil.kachel(overlay_body, k, guistil.GOLD, a.name, "Gelernt! Taste [b][%s][/b], alle %d Sekunden." % [a.key, int(a.cd)], [], "card_max")
 		elif unlocked_zone < int(a.zone):
-			_lbl(overlay_body, 17, Color(0.8, 0.8, 0.8)).text = "%s: ab Zone %d" % [a.name, int(a.zone)]
+			guistil.kachel(overlay_body, k, guistil.GOLD, a.name, "Ab Zone %d" % int(a.zone), [], "card_off")
 		else:
 			_shop_row(a.name + "  [%s]" % a.key, a.desc, ability_price(k), k)
 
@@ -17841,14 +17720,14 @@ func _update_ability_bar() -> void:
 
 # ---------------------------------------------------------------- v26: Story & Ereignisse (Tagebuch, Holzkisten, Meteorit)
 const TAGEBUCH := [
-	"Tag 1. Ich bin Bartholomaeus. Mein Bart ist länger als mein Arm. Heute habe ich im Dschungel einen Baum gesehen, der bis in die Wolken wächst. Den will ich fällen.",
+	"Tag 1. Ich bin Bartholomäus. Mein Bart ist länger als mein Arm. Heute habe ich im Dschungel einen Baum gesehen, der bis in die Wolken wächst. Den will ich fällen.",
 	"Tag 9. Der Riesenbaum ist weit weg. Dazwischen: Bambus, Kiefern und Affen. Die Affen klauen mein Holz. Ich habe ihnen Bananen gegeben. Sie klauen trotzdem.",
-	"Tag 23. Ich habe ein Faultier getroffen. Es heisst Fritz und spielt Musik. Er sagt, der Riesenbaum war einmal ein ganz normaler Samen. Ein sehr ehrgeiziger Samen.",
+	"Tag 23. Ich habe ein Faultier getroffen. Es heißt Fritz und spielt Musik. Er sagt, der Riesenbaum war einmal ein ganz normaler Samen. Ein sehr ehrgeiziger Samen.",
 	"Tag 40. Meine Axt war stumpf. Ich habe sie an einem Stein geschliffen. Der Stein war ein Tempel. Die Leute im Tempel waren nicht begeistert.",
 	"Tag 58. Die Bäume hier haben Rinde wie Schuppen. Und sie sind zäh. Ich glaube, sie halten mich für einen Witz.",
 	"Tag 77. Nach dem Regen wachsen Pilze. Einer war aus Gold. Ich habe ihn gegessen. Danach habe ich drei Tage lang Geld gezählt, das ich gar nicht hatte.",
 	"Tag 95. In einer Lichtung steht ein Steinkreis. Die Steine summen. Wer dort steht, wird ein bisschen reicher. Ich habe dort geschlafen. Hat nicht geholfen.",
-	"Tag 120. Ich habe ein Wasserschwein gezähmt. Es heisst Kapi. Es ist schneller als ich und kluger. Es ist jetzt der Chef.",
+	"Tag 120. Ich habe ein Wasserschwein gezähmt. Es heißt Kapi. Es ist schneller als ich und kluger. Es ist jetzt der Chef.",
 	"Tag 150. Am Vulkanhang glüht das Holz. Ich habe mir den Bart angesengt. Kapi hat gelacht. Wasserschweine können lachen. Wusste ich auch nicht.",
 	"Tag 199. Die Kristallbäume klingen wie Glocken, wenn man sie haut. Ich habe ein Lied gespielt. Fritz war eifersüchtig.",
 	"Tag 250. Ich sehe den Riesenbaum jetzt jeden Tag. Er sieht mich auch. Ich schwöre, er hat mir zugezwinkert.",
@@ -17875,15 +17754,11 @@ func page_fx(n: int) -> void:
 
 func _fill_tagebuch() -> void:
 	var b: Array = prog.get("buch", [])
-	overlay_title.text = "TAGEBUCH  %d / %d      Team-Geld: %s" % [b.size(), TAGEBUCH.size(), fmt(money)]
-	var intro := _lbl(overlay_body, 18, Color(1, 0.9, 0.62))
-	intro.text = "Die Legende vom Ur-Holzfäller Bartholomaeus"
-	for i in TAGEBUCH.size():
-		var c := _card(overlay_body, "card" if i < b.size() else "card_off")
-		var l := _lbl(c, 17, Color(0.3, 0.18, 0.08))
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size.x = 760
-		l.text = TAGEBUCH[i] if i < b.size() else "Seite %d: ???   (noch nicht gefunden)" % (i + 1)
+	overlay_title.text = "LEGENDE  %d / %d" % [b.size(), TAGEBUCH.size()]
+	for i in b.size():
+		guistil.kachel(overlay_body, "item_seite", guistil.GOLD, "", TAGEBUCH[i], [])
+	if b.size() < TAGEBUCH.size():
+		guistil.kachel(overlay_body, "item_seite", guistil.GOLD, "%d Seiten fehlen noch" % (TAGEBUCH.size() - b.size()), "Beim Bäumefällen fällt manchmal eine herunter.", [], "card_off")
 
 
 ## Host: Holzkiste aufmachen. Kleine Ueberraschung, manchmal eine grosse.
@@ -17966,12 +17841,12 @@ const ERFOLGE := [
 	["baum100", "Hundert Stämme", "100 Bäume gefällt."],
 	["baum1k", "Kahlschlag", "1.000 Bäume gefällt."],
 	["baum10k", "Waldfresser", "10.000 Bäume gefällt."],
-	["boss1", "Riesentoeter", "Einen Bossbaum gefällt."],
+	["boss1", "Riesentöter", "Einen Bossbaum gefällt."],
 	["zone3", "Weiter rein", "Zone 4 freigeschaltet."],
 	["zone6", "Tief im Dschungel", "Zone 9 freigeschaltet."],
 	["zone10", "Wo noch keiner war", "Zone 15 freigeschaltet."],
-	["mio", "Millionaer", "1 Mio Geld verdient."],
-	["mrd", "Milliardaer", "1 Mrd Geld verdient."],
+	["mio", "Millionär", "1 Mio Geld verdient."],
+	["mrd", "Milliardär", "1 Mrd Geld verdient."],
 	["blatt", "Neuanfang", "Erstes goldenes Sägeblatt (Prestige)."],
 	["buch10", "Sammler", "10 Einträge im Sammelbuch."],
 	["licht5", "Entdecker", "5 geheime Lichtungen gefunden."],
@@ -18217,39 +18092,33 @@ func _draw_map(mv: Control) -> void:
 # ---- Team-Fenster (Taste T): Emotes + Geschenke
 
 func _fill_team() -> void:
-	overlay_title.text = "TEAM      Emotes und Geschenke"
+	overlay_title.text = "TEAM"
 	if freunde.fill_tabs():  # Update 63: Reiter Handeln, Zuschauen, Statistik
 		return
-	_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Emotes  (alle sehen eine Sprechblase über dir)"
-	var r := _row(overlay_body)
+	guistil.leiste(overlay_body, "Allen etwas zeigen")
+	var r: GridContainer = guistil.raster(overlay_body, 5)
 	for i in EMOTES.size():
-		if i == 6:
-			r = _row(overlay_body)  # zweite Reihe: Tanzen
 		_btn(r, EMOTES[i][0], true, func():
 			req_emote.rpc_id(1, i)
-			open_overlay(""))
-	_lbl(overlay_body, 20, Color(1, 0.85, 0.3)).text = "Geschenke  (wird verpackt und liegt dann unterm Geschenke-Baum im Camp)"
+			open_overlay("")).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	guistil.leiste(overlay_body, "Etwas schenken")
 	var any := false
 	for p in players_node.get_children():
 		if p == local_player:
 			continue
 		any = true
-		var c := _card(overlay_body)
-		var row := _row(c)
-		var nl := _lbl(row, 19, Color(0.3, 0.18, 0.08))
-		nl.text = p.player_name
-		nl.custom_minimum_size.x = 150
-		var n := 0
+		var kn := []
 		var pid := int(str(p.name))
 		for k in my_inv:
-			if int(my_inv[k]) > 0 and ITEMS.has(k) and n < 5:
-				n += 1
+			if int(my_inv[k]) > 0 and ITEMS.has(k) and kn.size() < 5:
 				var item: String = k
-				_btn(row, "%s (%d)" % [ITEMS[k].name, int(my_inv[k])], true, func(): req_gift.rpc_id(1, pid, item))
-		if n == 0:
-			_lbl(row, 16, Color(0.4, 0.3, 0.2)).text = "Du hast nichts zum Verschenken."
+				kn.append(["%s (%d)" % [ITEMS[k].name, int(my_inv[k])], true, func(): req_gift.rpc_id(1, pid, item)])
+		var c: PanelContainer = guistil.kachel(overlay_body, "helfer0", Color(0.6, 0.85, 0.5), guistil.roh(p.player_name), "Liegt dann verpackt unter dem Geschenke-Baum im Camp." if not kn.is_empty() else "Dein Rucksack ist leer. Du hast nichts zum Schenken.", [])
+		var kr: GridContainer = guistil.raster(guistil.spalte(c), 3)
+		for q in kn:
+			guistil.knopf(kr, q[0], q[1], q[2])
 	if not any:
-		_lbl(overlay_body, 16, Color(0.85, 0.8, 0.65)).text = "Noch keiner da. Lade Freunde ein: Code steht im Esc-Menü."
+		guistil.kachel(overlay_body, "helfer0", Color(0.6, 0.85, 0.5), "Noch keiner da", "Lade Freunde ein! Der Code steht im Esc-Menü.", [], "card_off")
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -18312,23 +18181,14 @@ func req_gift(to: int, item: String) -> void:
 
 func _fill_erfolge() -> void:
 	var done: Array = prog.get("erf", [])
-	overlay_title.text = "ERFOLGE  %d / %d      Team-Geld: %s" % [done.size(), ERFOLGE.size(), fmt(money)]
-	_lbl(overlay_body, 16, Color(0.85, 0.8, 0.65)).text = "Jeder Erfolg gibt einmal einen Batzen Geld."
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 10)
-	overlay_body.add_child(grid)
-	for e in ERFOLGE:
-		var got: bool = e[0] in done
-		var c := _card(grid, "card" if got else "card_off")
-		c.custom_minimum_size = Vector2(250, 0)
-		var v := VBoxContainer.new()
-		c.add_child(v)
-		_lbl(v, 18, Color(0.45, 0.25, 0.05) if got else Color(0.4, 0.35, 0.3)).text = ("✓ " if got else "") + e[1]
-		var d := _lbl(v, 14, Color(0.3, 0.2, 0.1))
-		d.text = e[2]
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	overlay_title.text = "ERFOLGE  %d / %d" % [done.size(), ERFOLGE.size()]
+	var grid: GridContainer = guistil.raster(overlay_body, 3)
+	for nur in [true, false]:  # geschaffte zuerst
+		for e in ERFOLGE:
+			var got: bool = e[0] in done
+			if got == nur:
+				var c: PanelContainer = guistil.kachel(grid, "", guistil.GOLD, ("✓ " if got else "") + e[1], e[2], [], "card_max" if got else "card_off")
+				c.custom_minimum_size.x = 270
 
 
 # ---- Controller (Xbox-Belegung, geht auch mit PlayStation)
@@ -19079,8 +18939,8 @@ func bell_fx(id: int, who: String) -> void:
 
 const LETTERS := [
 	["Fritz", "Lieber Holzfäller,\nich habe ein neues Lied gelernt. Naja, fast. Komm vorbei und wünsch dir was!\nIhr habt schon %s Bäume gefällt. Das hört man bis zu meinem Ast.\nDein Fritz"],
-	["Lumi", "Hallo du!\nIch flieg jeden Tag über euer Camp. Es wird immer grösser!\n%s Bäume, ich hab mitgezählt. Hau den leuchtenden Ring, dann geht es schneller.\nLumi"],
-	["Die Affen", "AN DIE HOLZ-LEUTE.\nWIR HABEN EUCH BEOBACHTET. %s BAEUME?! RESPEKT.\nWIR KLAUEN TROTZDEM WEITER.\nGez. Bruno und die Bande"],
+	["Lumi", "Hallo du!\nIch flieg jeden Tag über euer Camp. Es wird immer größer!\n%s Bäume, ich hab mitgezählt. Hau den leuchtenden Ring, dann geht es schneller.\nLumi"],
+	["Die Affen", "AN DIE HOLZ-LEUTE.\nWIR HABEN EUCH BEOBACHTET. %s BÄUME?! RESPEKT.\nWIR KLAUEN TROTZDEM WEITER.\nGez. Bruno und die Bande"],
 	["Das Sägewerk", "Rechnung Nr. 4711\nGesägte Bäume bisher: %s\nZu zahlen: nichts. Weitermachen.\nMit freundlichen Sägespänen"],
 	["Paco", "SQUAAAK! Paco hier.\n%s Bäume! Paco will Kekse.\nPaco hat das Wort KEKS gelernt. KEKS. KEKS.\nPaco"],
 	["Oma Holzfäller", "Mein lieber Schatz,\nzieh dich warm an im Dschungel. Und iss genug Melonen!\n%s Bäume sagt man mir. Ich bin so stolz.\nDeine Oma"],
@@ -19090,18 +18950,14 @@ const LETTERS := [
 func _fill_brief() -> void:
 	var day := int(Time.get_unix_time_from_system() / 86400.0)
 	var l: Array = LETTERS[day % LETTERS.size()]
-	overlay_title.text = "POST VON: " + String(l[0]).to_upper()
-	var c := _card(overlay_body)
-	var lb := _lbl(c, 21, Color(0.3, 0.18, 0.08))
-	lb.text = String(l[1]) % fmt(_team_trees())
-	lb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lb.custom_minimum_size = Vector2(520, 0)
-	_lbl(overlay_body, 16, Color(0.85, 0.8, 0.65)).text = "Morgen kommt ein neuer Brief."
+	overlay_title.text = "POST"
+	guistil.kachel(overlay_body, "f_brief", guistil.GOLD, "Von: " + String(l[0]), "[font_size=21]%s[/font_size]" % (String(l[1]) % fmt(_team_trees())), [])
+	guistil.hinweis(overlay_body, "Morgen bringt der Tukan einen neuen Brief.")
 
 
 # ---- Camp-Katze: schlaeft im Korb, streunt herum, laesst sich streicheln
 
-const CAT_NAMES := ["Mieze", "Kruemel", "Tiger", "Spaene", "Brummi", "Muffin"]
+const CAT_NAMES := ["Mieze", "Krümel", "Tiger", "Späne", "Brummi", "Muffin"]
 
 
 func _spawn_cat(korb: Node3D) -> void:
@@ -19502,40 +19358,24 @@ func _dorf_free(sp: Vector3, taken: Array) -> bool:
 func _fill_helfer_team() -> void:
 	if dorf_lvl() < DORF.size():
 		var d: Dictionary = DORF[dorf_lvl()]
-		_shop_row("Helfer-Dorf: %s" % d.name, "%s. Gute Laune = schnellere Helfer." % d.desc, dorf_price(), "dorf")
+		_shop_row("Helfer-Dorf: %s" % d.name, "%s. Gute Laune macht Helfer schneller." % d.desc, dorf_price(), "dorf")
 	else:
-		_lbl(overlay_body, 17).text = "Das Helfer-Dorf ist fertig. Alle wohnen in Häuschen!"
+		guistil.kachel(overlay_body, "st_huette", guistil.GOLD, "Das Helfer-Dorf ist fertig", "Alle wohnen in Häuschen!", [], "card_max")
 	var hw: Array = prog.get("hw", [])
 	if hw.is_empty():
-		_lbl(overlay_body, 17).text = "Noch keine Helfer. Am Lagerfeuer sitzen Bewerber auf der Bank: hingehen und [E] drücken."
+		guistil.kachel(overlay_body, "f_sprechen", guistil.GOLD, "Noch keine Helfer", "Am Lagerfeuer sitzen Bewerber auf der Bank. Geh hin und drück [E].", [], "card_off")
 		return
-	_lbl(overlay_body, 15, Color(0.8, 0.85, 0.75)).text = "So gibst du Arbeit: [E] am Helfer nimmt ihn auf die Schulter. Setz ihn an einem Arbeitsort ab (Sägebock, Baumschule, Meiler, Ausguck, Regal) oder im Wald. Nachts schlafen alle am Feuer. Entlassen: zur Bank am Feuer tragen und [E]."
+	guistil.leiste(overlay_body, "Deine Helfer")
+	var ra: GridContainer = guistil.raster(overlay_body)
 	for k in mini(hw.size(), WORKER_MAX):
 		var h: Dictionary = hw[k]
-		var card := _card(overlay_body)
-		card.custom_minimum_size = Vector2(620, 0)
-		var r := _row(card)
-		var ic := TextureRect.new()
-		ic.texture = icon_tex("helfer%d" % clampi(int(h.get("k", 0)), 0, HELPERS.size() - 1))
-		ic.custom_minimum_size = Vector2(52, 52)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		r.add_child(ic)
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		r.add_child(info)
-		_lbl(info, 19, INK).text = "%s  ·  Level %d / %d" % [h.n, hw_lvl(h), HW_LVL_MAX]
 		var trd: Dictionary = HW_TRAITS.get(str(h.get("tr", "")), {"name": "?", "desc": ""})
-		_lbl(info, 15, INK).text = "%s: %s" % [trd.name, trd.desc]
 		var job := hw_job_text(h)
-		_lbl(info, 15, Color(0.55, 0.3, 0.1) if job == "Noch keine Arbeit" else INK).text = "Arbeit: " + job
-		var bar := ProgressBar.new()
-		bar.max_value = 100.0
-		bar.value = float(h.mood)
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0, 14)
-		_bar_fill(bar, "fill_green" if float(h.mood) >= 40.0 else "fill_gold")
-		info.add_child(bar)
+		var c: PanelContainer = guistil.kachel(ra, "helfer%d" % clampi(int(h.get("k", 0)), 0, HELPERS.size() - 1), Color(0.6, 0.85, 0.5), "%s  ·  Level %d / %d" % [h.n, hw_lvl(h), HW_LVL_MAX],
+			"Arbeit: %s\n%s: %s" % [("[color=#9a3b1e][b]%s[/b][/color]" if job == "Noch keine Arbeit" else "[b]%s[/b]") % job, trd.name, trd.desc], [])
+		guistil.balken(guistil.spalte(c), float(h.mood), 100.0, "Laune", Color(0.45, 0.72, 0.25) if float(h.mood) >= 40.0 else Color(0.95, 0.68, 0.22))
+	guistil.hinweis(overlay_body, "Arbeit geben: Helfer mit [E] hochheben, zum Arbeitsort tragen, mit [E] absetzen.")
+	guistil.hinweis(overlay_body, "Entlassen: zur Bank am Lagerfeuer tragen und [E] drücken.")
 
 
 ## Werte-Tab: Rollen-Karten (leveln von selbst)
@@ -19852,38 +19692,24 @@ func _shot_clear(i: int, cf: Vector3) -> bool:
 
 ## Overlay Schmiede: Runen-Amboss
 func _fill_runen() -> void:
-	var head := _lbl(overlay_body, 20, Color(1, 0.85, 0.3))
+	guistil.leiste(overlay_body, "Runen fürs Werkzeug")
 	if unlocked_zone < RUNE_ZONE:
-		head.text = "RUNEN-AMBOSS: Verzauberungen fürs Werkzeug ab Zone %d" % RUNE_ZONE
+		guistil.kachel(overlay_body, "rune_blitz", guistil.GOLD, "Runen-Amboss", "Ab Zone %d" % RUNE_ZONE, [], "card_off")
 		return
-	head.text = "RUNEN-AMBOSS (fürs ganze Team, braucht Harz und Juwelen)"
-	var my: Dictionary = my_inv
+	var ra: GridContainer = guistil.raster(overlay_body)
 	for k in RUNES:
-		var r: Dictionary = RUNES[k]
-		var l := rune_lvl(k)
-		var card := _card(overlay_body, "card_max" if l >= RUNE_MAX else ("card" if money >= rune_price(k) else "card_off"))
-		card.custom_minimum_size = Vector2(620, 0)
-		var row := _row(card)
-		var ic := TextureRect.new()
-		ic.texture = icon_tex("rune_" + k)
-		ic.custom_minimum_size = Vector2(52, 52)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		row.add_child(ic)
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(info)
-		_lbl(info, 20, INK).text = "%s  Stufe %d / %d" % [r.name, l, RUNE_MAX]
-		var d := _lbl(info, 15, INK)
-		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if l >= RUNE_MAX:
-			d.text = rune_text(k, l) + ".  Voll geschmiedet!"
-			continue
-		d.text = "Jetzt: %s\nNächste Stufe: %s\nKostet %s + %d Harz%s  (du hast %d Harz, %d Juwelen)" % [rune_text(k, l) if l > 0 else "nichts", rune_text(k, l + 1), fmt(rune_price(k)), RUNE_HARZ[l], (" + %d Juwelen" % RUNE_JUWEL[l]) if RUNE_JUWEL[l] > 0 else "", int(my.get("harz", 0)), int(my.get("juwel", 0))]
-		var ok: bool = money >= rune_price(k) and int(my.get("harz", 0)) >= RUNE_HARZ[l] and int(my.get("juwel", 0)) >= RUNE_JUWEL[l]
 		var kk: String = k
-		var b := _btn(row, "Schmieden", ok, func(): req_rune.rpc_id(1, kk))
-		b.custom_minimum_size = Vector2(120, 50)
+		var l := rune_lvl(k)
+		if l >= RUNE_MAX:
+			guistil.kachel(ra, "rune_" + k, guistil.GOLD, RUNES[k].name, "[b]%s[/b]\nVoll geschmiedet!" % rune_text(k, l), [], "card_max", l)
+			continue
+		var need := {"harz": RUNE_HARZ[l]}
+		if RUNE_JUWEL[l] > 0:
+			need["juwel"] = RUNE_JUWEL[l]
+		var t := "[color=#2f7a1f][b]%s[/b][/color]\n%s" % [rune_text(k, l + 1), guistil.kosten(need)]
+		if l > 0:
+			t = "Jetzt: %s\n" % rune_text(k, l) + t
+		guistil.kachel(ra, "rune_" + k, guistil.GOLD, RUNES[k].name, t, [["Schmieden", guistil.reicht(need), func(): req_rune.rpc_id(1, kk), rune_price(k)]], "card", l)
 
 
 ## Runen-Amboss als Deko neben der Schmiede (Teil der Station, wandert beim Verschieben mit)
@@ -20117,11 +19943,7 @@ func lava_bomb(target: Vector3) -> void:
 func _cap_note(what: String, lvl: int) -> bool:
 	if lvl < up_cap():
 		return false
-	var card := _card(overlay_body, "card_max")
-	card.custom_minimum_size = Vector2(620, 0)
-	var l := _lbl(card, 18, INK)
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.text = "%s: alle %d Stufen dieser Zone geschafft!\nIn der nächsten Zone gibt es 5 neue Stufen." % [what, up_cap()] if unlocked_zone < MAX_ZONE else "%s ist voll ausgebaut!" % what
+	guistil.kachel(overlay_body, "", guistil.GOLD, what, "Voll für diese Zone. In der nächsten Zone gibt es 5 neue Stufen." if unlocked_zone < MAX_ZONE else "Voll ausgebaut!", [], "card_max")
 	return true
 
 
@@ -20412,54 +20234,23 @@ func monkey_fx(i: int, kind: String) -> void:
 func _fill_koenig() -> void:
 	overlay_title.text = "AFFEN-KÖNIG"
 	var g := kg_gunst()
-	var top := _card(overlay_body)
-	var tr := _row(top)
-	var ic := TextureRect.new()
-	ic.texture = icon_tex("affenkoenig")
-	ic.custom_minimum_size = Vector2(96, 96)
-	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	tr.add_child(ic)
-	var tx := RichTextLabel.new()
-	tx.bbcode_enabled = true
-	tx.fit_content = true
-	tx.scroll_active = false
-	tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tx.custom_minimum_size = Vector2(560, 0)
-	tx.add_theme_color_override("default_color", INK)
-	tx.add_theme_font_size_override("normal_font_size", 16)
-	tx.add_theme_font_size_override("bold_font_size", 24)
 	var mood: String = ["Er ist beleidigt. Seine Affen klauen öfter!", "Er brummt.", "Er nickt.", "Er lächelt.", "Er lacht laut.", "Er liebt euch! Affen bringen Geschenke."][g]
-	tx.text = "[b]Gunst  [color=#c98a00]%s[/color][color=#9a8a70]%s[/color][/b]\n%s\nAffen lassen euch zu %d %% in Ruhe.%s" % ["★".repeat(g), "☆".repeat(KG_MAX - g), mood, g * 15, "\nOhne Tribut sinkt die Gunst alle 30 Minuten um 1." if g > 0 else ""]
-	tr.add_child(tx)
-	_lbl(overlay_body, 20, Color(1, 0.85, 0.4)).text = "TRIBUT  (Gunst +1)"
-	var tb := _card(overlay_body, "card" if g < KG_MAX else "card_off")
-	var r := _row(tb)
-	var nb := int(my_inv.get("banane", 0))
-	_btn(r, "%d Bananen geben\n(du hast %d)" % [KG_BANANEN, nb], g < KG_MAX and nb >= KG_BANANEN, func(): req_tribut.rpc_id(1, "banane")).custom_minimum_size = Vector2(250, 64)
-	_btn(r, "Gold-Tribut\n%s" % fmt(kg_gold_price()), g < KG_MAX and money >= kg_gold_price(), func(): req_tribut.rpc_id(1, "geld")).custom_minimum_size = Vector2(250, 64)
-	_lbl(overlay_body, 20, Color(1, 0.85, 0.4)).text = "HANDEL"
+	guistil.kachel(overlay_body, "affenkoenig", guistil.GOLD, "Gunst  %s%s" % ["★".repeat(g), "☆".repeat(KG_MAX - g)], "%s\nAffen lassen euch zu [b]%d %%[/b] in Ruhe.%s" % [mood, g * 15, "\nOhne Tribut geht alle 30 Minuten 1 Stern weg." if g > 0 else ""], [], "card_max" if g > 0 else "card")
+	guistil.leiste(overlay_body, "Tribut: 1 Stern mehr")
+	var ra: GridContainer = guistil.raster(overlay_body)
+	var stil := "card" if g < KG_MAX else "card_off"
+	guistil.kachel(ra, "item_banane", guistil.GOLD, "Bananen", guistil.kosten({"banane": KG_BANANEN}), [["Geben", g < KG_MAX and guistil.reicht({"banane": KG_BANANEN}), func(): req_tribut.rpc_id(1, "banane")]], stil)
+	guistil.kachel(ra, "item_gold", guistil.GOLD, "Gold", "Er mag alles, was glänzt.", [["Geben", g < KG_MAX, func(): req_tribut.rpc_id(1, "geld"), kg_gold_price()]], stil)
+	guistil.leiste(overlay_body, "Tauschen")
+	var rt: GridContainer = guistil.raster(overlay_body)
 	for i in KG_TRADES.size():
 		var t: Dictionary = KG_TRADES[i]
-		var have := int(my_inv.get(t.give, 0))
-		var open := g >= int(t.gunst)
-		var card := _card(overlay_body, "card" if open and have >= int(t.n) else "card_off")
-		var row := _row(card)
-		for k in [t.give, t.get]:
-			var ti := TextureRect.new()
-			ti.texture = icon_tex("item_" + k)
-			ti.custom_minimum_size = Vector2(56, 56)
-			ti.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			ti.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			row.add_child(ti)
-			if k == t.give:
-				_lbl(row, 26, INK).text = "→"
-		var l := _lbl(row, 17, INK)
-		l.text = "%d %s  gegen  %d %s\n%s" % [t.n, ITEMS[t.give].name, t.m, ITEMS[t.get].name, ("du hast %d" % have) if open else ("ab Gunst %d" % int(t.gunst))]
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.custom_minimum_size = Vector2(330, 0)
-		var b := _btn(row, "Tauschen", open and have >= int(t.n), func(): req_trade.rpc_id(1, i))
-		b.custom_minimum_size = Vector2(150, 56)
+		var name_ := "%d %s" % [t.m, ITEMS[t.get].name]
+		if g < int(t.gunst):
+			guistil.kachel(rt, "item_" + t.get, guistil.GOLD, name_, "Ab %d Sternen Gunst" % int(t.gunst) if int(t.gunst) > 1 else "Ab 1 Stern Gunst", [], "card_off")
+			continue
+		var preis := {t.give: int(t.n)}
+		guistil.kachel(rt, "item_" + t.get, guistil.GOLD, name_, guistil.kosten(preis), [["Tauschen", guistil.reicht(preis), func(): req_trade.rpc_id(1, i)]])
 
 
 # ---- Wald-Ent
@@ -20581,7 +20372,8 @@ func _goldaffe_mat() -> StandardMaterial3D:
 ## Rote Holzfaeller-Muetze mit Bommel, sitzt auf dem Affenkopf (unsichtbar, bis er eine klaut)
 func _monkey_hat(head: Node3D) -> Node3D:
 	var hat := Node3D.new()
-	hat.position = Vector3(0, 0.44, 0.02)
+	hat.position = Vector3(0, 0.52, 0.02)
+	hat.scale = Vector3.ONE * 1.18  # Affenkopf ist seit Update 147 größer
 	hat.rotation.z = 0.2
 	head.add_child(hat)
 	var red := Color(0.78, 0.12, 0.1)
@@ -20962,30 +20754,30 @@ func _band2_anim(delta: float, t: float, music: bool) -> void:
 func _fill_wappen() -> void:
 	overlay_title.text = "TEAM-WAPPEN"
 	var w: Array = prog.get("wappen", [0, 0])
-	_lbl(overlay_body, 18).text = "Sucht euch Farbe und Zeichen aus. Die Fahne im Camp zeigt es allen."
-	_lbl(overlay_body, 20, Color(1, 0.85, 0.4)).text = "FARBE"
-	var cr := _row(overlay_body)
+	guistil.leiste(overlay_body, "Farbe")
+	var cr := _row(_card(overlay_body))
 	for i in WAPPEN_FARBEN.size():
 		var b := Button.new()
-		b.custom_minimum_size = Vector2(64, 64)
+		b.custom_minimum_size = Vector2(70, 70)
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = WAPPEN_FARBEN[i]
-		sb.set_corner_radius_all(8)
-		sb.set_border_width_all(5 if int(w[0]) == i else 2)
-		sb.border_color = Color(1, 0.9, 0.4) if int(w[0]) == i else Color(0.2, 0.12, 0.05)
+		sb.set_corner_radius_all(12)
+		sb.corner_detail = 1
+		sb.set_border_width_all(7 if int(w[0]) == i else 3)
+		sb.border_color = Color(1, 0.75, 0.15) if int(w[0]) == i else Color(0.2, 0.12, 0.05)
 		for st in ["normal", "hover", "pressed", "focus"]:
 			b.add_theme_stylebox_override(st, sb)
 		b.pressed.connect(func(): req_wappen.rpc_id(1, i, int(w[1])))
 		cr.add_child(b)
-	_lbl(overlay_body, 20, Color(1, 0.85, 0.4)).text = "ZEICHEN"
-	var zr := _row(overlay_body)
+	guistil.leiste(overlay_body, "Zeichen")
+	var zr: GridContainer = guistil.raster(overlay_body, 8)
 	for i in WAPPEN_ZEICHEN.size():
-		var c := _card(zr, "card" if int(w[1]) == i else "card_off")
+		var c := _card(zr, "card_max" if int(w[1]) == i else "card")
 		var tb := TextureButton.new()
 		tb.texture_normal = icon_tex(WAPPEN_ZEICHEN[i])
 		tb.ignore_texture_size = true
 		tb.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		tb.custom_minimum_size = Vector2(64, 64)
+		tb.custom_minimum_size = Vector2(52, 58)
 		tb.pressed.connect(func(): req_wappen.rpc_id(1, int(w[0]), i))
 		c.add_child(tb)
 
@@ -21195,53 +20987,39 @@ func _pfad_add(pts: float) -> void:
 
 func _fill_auftraege() -> void:
 	var jz := jahreszeit()
-	overlay_title.text = "AUFTRAGSBRETT"
-	var head := _card(overlay_body)
-	var hl := _lbl(head, 17, INK)
-	var left := JZ_SECS - int(Time.get_unix_time_from_system()) % JZ_SECS
-	hl.text = "Jetzt ist %s  (noch %d h %02d min)\nBonus: %s" % [JZ_NAMES[jz], left / 3600, (left % 3600) / 60, JZ_BONUS[jz]]
-	# Jahreszeiten-Pfad
-	var pf: Dictionary = prog.get("pfad", {"p": 0.0, "got": 0})
-	_lbl(overlay_body, 20, Color(1, 0.85, 0.4)).text = "%s-PFAD  (%d Punkte)" % [JZ_NAMES[jz].to_upper(), int(pf.p)]
-	var pr := _row(overlay_body)
-	for k in PFAD.size():
-		var c := _card(pr, "card" if k < int(pf.got) else "card_off")
-		var tr := TextureRect.new()
-		tr.texture = icon_tex("item_" + PFAD[k][0]) if PFAD[k][0] != "geld" else icon_tex("st_truhe")
-		tr.custom_minimum_size = Vector2(40, 40)
-		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		tr.modulate = Color.WHITE if k < int(pf.got) else Color(0.6, 0.6, 0.6, 0.8)
-		c.add_child(tr)
-	_lbl(overlay_body, 14, Color(0.85, 0.82, 0.7)).text = "Punkte: Baum 1, Auftrag 10, Fisch 2, Affe 3, Spezialbaum 15. Alle %d Punkte eine Belohnung." % int(PFAD_STEP)
-	# Stempelkarte + Grossauftrag
-	var sr := _row(overlay_body)
-	var sc := _card(sr)
-	var st := int(prog.get("stempel", 0))
-	_lbl(sc, 17, INK).text = "Stempelkarte  " + "●".repeat(st) + "○".repeat(STEMPEL_MAX - st) + "\nVoll = Geld, Kiste und Juwel"
-	var gc := _card(sr)
-	var g: Dictionary = prog.get("gross", {"n": 1, "have": 0, "done": false})
-	_lbl(gc, 17, INK).text = ("Grossauftrag: geschafft! Morgen kommt ein neuer." if bool(g.done) else "Grossauftrag (ganzes Team): %d / %d Stämme verkaufen" % [mini(int(g.have), int(g.n)), int(g.n)])
-	# Auftraege
-	_lbl(overlay_body, 20, Color(1, 0.85, 0.4)).text = "LIEFERUNGEN"
+	overlay_title.text = "AUFTRÄGE"
+	guistil.leiste(overlay_body, "Lieferungen")
 	var auf: Array = prog.get("auf", [])
 	for i in auf.size():
 		var a: Dictionary = auf[i]
-		var card := _card(overlay_body)
-		var r := _row(card)
-		var ic := TextureRect.new()
-		ic.texture = icon_tex("tool0" if a.k == "holz" else "item_" + str(a.i))
-		ic.custom_minimum_size = Vector2(56, 56)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		r.add_child(ic)
-		var l := _lbl(r, 17, INK)
-		l.custom_minimum_size = Vector2(420, 0)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var has_txt := ("im Rucksack: %d Stämme (Zone prüfen)" % int(carry.get(_my_id(), 0))) if a.k == "holz" else ("du hast %d" % int(my_inv.get(a.i, 0)))
-		l.text = "%s\nSchon da: %d / %d   ·   Lohn: %s + 1 Stempel\n%s" % [auftrag_text(a), int(a.have), int(a.n), fmt(auftrag_lohn(a)), has_txt]
-		var b := _btn(r, "Abgeben", true, func(): req_auftrag.rpc_id(1, i))
-		b.custom_minimum_size = Vector2(150, 56)
+		var da := int(carry.get(_my_id(), 0)) if a.k == "holz" else int(my_inv.get(a.i, 0))
+		var c: PanelContainer = guistil.kachel(overlay_body, "st_holzlager" if a.k == "holz" else "item_" + str(a.i), guistil.GOLD, auftrag_text(a), "Lohn: [b]%s Geld[/b] + 1 Stempel\n%s" % [fmt(auftrag_lohn(a)), ("Im Rucksack: %d Holz" if a.k == "holz" else "Du hast %d") % da],
+			[["Abgeben", da > 0, func(): req_auftrag.rpc_id(1, i)]], "card", -1, true)
+		guistil.balken(guistil.spalte(c), float(a.have), float(a.n), "%d / %d" % [int(a.have), int(a.n)])
+	var ra: GridContainer = guistil.raster(overlay_body)
+	var st := int(prog.get("stempel", 0))
+	guistil.kachel(ra, "auftrag", guistil.GOLD, "Stempelkarte", "[b]%s%s[/b]\nVoll gibt es Geld, Kiste und Juwel." % ["●".repeat(st), "○".repeat(STEMPEL_MAX - st)], [])
+	var g: Dictionary = prog.get("gross", {"n": 1, "have": 0, "done": false})
+	var gk: PanelContainer = guistil.kachel(ra, "helfer0", guistil.GOLD, "Großauftrag fürs Team", "Geschafft! Morgen kommt ein neuer." if bool(g.done) else "Verkauft zusammen so viele Stämme:", [], "card_max" if bool(g.done) else "card")
+	if not bool(g.done):
+		guistil.balken(guistil.spalte(gk), float(g.have), float(g.n), "%d / %d" % [mini(int(g.have), int(g.n)), int(g.n)])
+	# Jahreszeiten-Pfad
+	var left := JZ_SECS - int(Time.get_unix_time_from_system()) % JZ_SECS
+	var pf: Dictionary = prog.get("pfad", {"p": 0.0, "got": 0})
+	var got := int(pf.got)
+	guistil.leiste(overlay_body, "%s  ·  noch %d h %02d min" % [JZ_NAMES[jz], left / 3600, (left % 3600) / 60])
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	_card(overlay_body).add_child(v)
+	guistil.absatz(v, "Jetzt gilt: [b]%s[/b]" % JZ_BONUS[jz])
+	var pr := _row(v)
+	for k in PFAD.size():
+		var tr: Control = guistil.medaillon("item_" + PFAD[k][0] if PFAD[k][0] != "geld" else "st_truhe", guistil.GOLD, 60)
+		tr.modulate = Color.WHITE if k < got else Color(0.75, 0.72, 0.68, 0.6)
+		pr.add_child(tr)
+	if got < PFAD.size():
+		guistil.balken(v, float(pf.p) - got * PFAD_STEP, PFAD_STEP, "%d / %d Punkte" % [int(pf.p) - got * int(PFAD_STEP), int(PFAD_STEP)], Color(0.95, 0.68, 0.22))
+	guistil.absatz(v, "Baum 1  ·  Fisch 2  ·  Affe 3  ·  Auftrag 10  ·  Spezialbaum 15 Punkte", 16)
 
 
 # ---- Tukan-Bote: fliegt mit dem Brief zum Spieler
@@ -22288,59 +22066,28 @@ func req_mine_book(k: int) -> void:
 func _fill_mine() -> void:
 	overlay_title.text = "MINE"
 	var here := cave_of(local_player.global_position) if local_player else -1
-	_lbl(overlay_body, 16, Color(0.9, 0.85, 0.7)).text = "Mit dem Förderkorb nach unten. Erzadern mit der Axt abbauen, die Erze bringst du zur Zwergen-Schmiede (Etage 2)."
 	for k in ETAGEN.size():
 		var e: Dictionary = ETAGEN[k]
 		var open := unlocked_zone >= int(e.zone)
-		var card := _card(overlay_body, "card" if open else "card_off")
-		var row := _row(card)
-		for it in [e.ores[0], e.ores2[0] if int(e.ores2[1]) > 0 else e.rare]:
-			var ti := TextureRect.new()
-			ti.texture = icon_tex("item_" + str(it))
-			ti.custom_minimum_size = Vector2(52, 52)
-			ti.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			ti.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			row.add_child(ti)
-		var l := _lbl(row, 17, INK)
-		l.text = "Etage %d: %s\n%s" % [k + 1, e.name, ("Erze: %s, selten %s" % [ITEMS[e.ores[0]].name, ITEMS[e.rare].name]) if open else "ab Zone %d" % int(e.zone)]
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.custom_minimum_size = Vector2(380, 0)
-		var b := _btn(row, "Hier bist du" if here == k else "Runterfahren", open and here != k, func(): mine_go(k))
-		b.custom_minimum_size = Vector2(170, 56)
+		var erze: String = ITEMS[e.ores[0]].name + (", " + str(ITEMS[e.ores2[0]].name) if int(e.ores2[1]) > 0 else "")
+		guistil.kachel(overlay_body, "item_" + str(e.ores[0]), Color(0.7, 0.75, 0.85), "Etage %d: %s" % [k + 1, e.name], "Hier gibt es: [b]%s[/b]\nSelten: [b]%s[/b]" % [erze, ITEMS[e.rare].name] if open else "Ab Zone %d" % int(e.zone),
+			[["Hier bist du" if here == k else "Runterfahren", here != k, func(): mine_go(k)]] if open else [], "card_max" if here == k else ("card" if open else "card_off"), -1, true)
 	if here >= 0:
-		_btn(_row(overlay_body), "Nach oben zum Wald", true, func(): mine_go(-1)).custom_minimum_size = Vector2(260, 56)
+		guistil.knopf(overlay_body, "Nach oben in den Wald", true, func(): mine_go(-1))
 
 
 func _fill_zwerge() -> void:
 	overlay_title.text = "ZWERGEN-SCHMIEDE"
-	_lbl(overlay_body, 16, Color(0.9, 0.85, 0.7)).text = "Die Esse ist kalt, aber der alte Amboss tut noch. Erze aus der Mine machen dich dauerhaft stärker."
 	for key in ZW:
 		var z: Dictionary = ZW[key]
 		var lvl := zw_lvl(key)
 		var mx: int = z.cost.size()
-		var done := lvl >= mx
-		var cost: Dictionary = {} if done else z.cost[lvl]
-		var can := not done
-		for it in cost:
-			if int(my_inv.get(it, 0)) < int(cost[it]):
-				can = false
-		var card := _card(overlay_body, "card" if can or done else "card_off")
-		var row := _row(card)
-		var ic := TextureRect.new()
-		ic.texture = icon_tex(z.icon)
-		ic.custom_minimum_size = Vector2(60, 60)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		row.add_child(ic)
-		var l := _lbl(row, 17, INK)
-		var ct := ""
-		for it in cost:
-			ct += "%s%d %s (hast %d)" % ["" if ct == "" else ",  ", int(cost[it]), ITEMS[it].name, int(my_inv.get(it, 0))]
-		l.text = "%s  %s\n%s\n%s" % [z.name, ("Stufe %d / %d" % [lvl, mx]) if mx > 1 else ("fertig" if done else ""), str(z.txt).replace("%%", "%"), "Alles geschmiedet!" if done else "Kostet: " + ct]
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.custom_minimum_size = Vector2(420, 0)
-		var b := _btn(row, "Fertig" if done else "Schmieden", can, func(): req_zwerge.rpc_id(1, key))
-		b.custom_minimum_size = Vector2(150, 56)
+		var txt := str(z.txt).replace("%%", "%")
+		if lvl >= mx:
+			guistil.kachel(overlay_body, z.icon, Color(0.7, 0.75, 0.85), z.name, txt + "\n[color=#2f7a1f][b]Fertig geschmiedet![/b][/color]", [], "card_max", lvl if mx > 1 else -1)
+			continue
+		var can: bool = guistil.reicht(z.cost[lvl])
+		guistil.kachel(overlay_body, z.icon, Color(0.7, 0.75, 0.85), "%s  %s" % [z.name, "Stufe %d / %d" % [lvl + 1, mx]] if mx > 1 else z.name, txt + "\n" + guistil.kosten(z.cost[lvl]), [["Schmieden", can, func(): req_zwerge.rpc_id(1, key)]], "card" if can else "card_off", lvl if mx > 1 else -1, true)
 
 
 @rpc("any_peer", "call_local", "reliable")

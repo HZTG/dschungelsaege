@@ -23,7 +23,7 @@ f.add("Torso", auf(f.rumpf_obj, -0.15, 1.02, (0.13, 0.025, 0.12), SHIRT2), auf(f
 for s in (-1, 1):  # Clips der Hosenträger
     f.add("Torso", auf(f.rumpf_obj, s * 0.15, 0.66, (0.09, 0.03, 0.05), GOLD, tiefe=-0.004))
 arme(f, SHIRT, SKIN, "gekrempelt")
-kopf(f, SKIN, haar=BEARD, haarstil="muetze", bart=BEARD, bart2=BEARD2, bartstil="voll", blick="hart", mund="keiner", kinn=1.15)
+kopf(f, SKIN, haar=BEARD, haarstil="muetze", bart=BEARD, bart2=BEARD2, bartstil="voll", blick="gerade", mund="keiner", kinn=1.15)
 f.add("Head", *muetze(HAT, WOOL, WOOL))
 parts = f.fertig()
 out = os.path.join(os.path.dirname(__file__), "..", "models", "holzfaeller.glb")

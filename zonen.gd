@@ -625,6 +625,10 @@ func _bau_block(key: Vector2i) -> Node3D:
 		n.add_child(o)
 		o.global_position = s[0]
 		o.rotation.y = s[2]
+		var oz: int = main.zone_at(s[0])
+		if oz >= 14:  # hier schläft ein Wunder (wunder.gd)
+			o.set_meta("zone", oz)
+			o.add_to_group("landmarke")
 		call("_ort_" + str(s[1]), o)
 	return n
 
@@ -1120,7 +1124,7 @@ func selbsttest() -> Array:
 	# einmal wirklich bauen (auch ohne Bild): jede Landschaft, ein Tor, Bewegung
 	for art in GESICHT.values() + BLICK.keys():
 		var o := ort_von(art) if art is String else ort_von("blick", art)
-		if o.is_empty():
+		if o.is_empty() or (not art is String and _besetzt(o[0])):  # da steht zufällig schon etwas, das ist erlaubt
 			continue
 		var bn := _bau_block(Vector2i(floori(o[0].x / CELL), floori(o[0].z / CELL)))
 		if bn == null or bn.get_child_count() < 1:
