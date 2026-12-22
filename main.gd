@@ -5567,22 +5567,22 @@ func has_buff(b: String) -> bool:
 func _update_daylight() -> void:
 	var sun_h := -cos(day_time * TAU)
 	var day := clampf(sun_h * 2.0 + 0.5, 0.0, 1.0)
-	sun.rotation = Vector3(-lerpf(0.25, 1.2, maxf(sun_h, 0.0)), 0.6 + day_time * TAU, 0)
-	sun.light_energy = lerpf(0.15, 1.1, day)
+	sun.rotation = Vector3(-lerpf(0.25, 1.2, absf(sun_h)), 0.6 + day_time * TAU, 0)
+	sun.light_energy = lerpf(0.55, 1.1, day)  # Update 136: Mondlicht, nachts sieht man Wege und Häuser
 	sun.light_color = Color(0.6, 0.7, 1.0).lerp(Color(1, 0.9, 0.74), day)  # Update 130 Grafik-Mix: warme Sonne
 	var dusk := clampf(1.0 - absf(sun_h) * 4.0, 0.0, 1.0)  # Sonnenauf- und -untergang
-	sky_res.sky_top_color = Color(0.03, 0.04, 0.14).lerp(Color(0.22, 0.5, 0.95), day)
-	sky_res.sky_horizon_color = Color(0.12, 0.1, 0.28).lerp(Color(0.72, 0.86, 1.0), day).lerp(Color(1.0, 0.55, 0.3), dusk * 0.8)
+	sky_res.sky_top_color = Color(0.05, 0.08, 0.24).lerp(Color(0.22, 0.5, 0.95), day)
+	sky_res.sky_horizon_color = Color(0.18, 0.2, 0.44).lerp(Color(0.72, 0.86, 1.0), day).lerp(Color(1.0, 0.55, 0.3), dusk * 0.8)
 	sun.light_color = sun.light_color.lerp(Color(1, 0.6, 0.35), dusk * 0.7)
 	sky_res.ground_horizon_color = sky_res.sky_horizon_color
 	sky_res.ground_bottom_color = Color(0.16, 0.22, 0.12)  # Update 130: von unten kommt wenig Licht, Unterseiten dunkler
-	env_res.ambient_light_energy = lerpf(0.25, 0.6, day)
+	env_res.ambient_light_energy = lerpf(1.1, 0.6, day)
 	sky_res.sky_cover_modulate = Color(1, 1, 1, clampf(1.0 - day * 1.6, 0.0, 1.0))
 	if fireflies:
 		fireflies.emitting = day < 0.35 and in_game
 		if local_player and is_instance_valid(local_player):
 			fireflies.global_position = local_player.global_position
-	env_res.fog_light_color = Color(0.06, 0.07, 0.16).lerp(Color(0.8, 0.8, 0.74), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)  # Update 130: warmer leichter Dunst
+	env_res.fog_light_color = Color(0.1, 0.13, 0.28).lerp(Color(0.8, 0.8, 0.74), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)  # Update 130: warmer leichter Dunst
 	welt2.licht(day)  # Update 66: tiefe Zonen heller, Nebel, Finsternis, Vollmond
 	zonen.licht(day)  # Update 127: Stimmung der spaeten Zonen
 	_event_visuals()
