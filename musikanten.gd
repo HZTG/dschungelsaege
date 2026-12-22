@@ -453,30 +453,30 @@ func use(t: Array) -> void:
 
 
 func fill() -> void:
+	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "LIEDERBUCH  %d / 25" % lieder().size()
 	var L: Array = LEUTE[fenster_z]
-	var r: HBoxContainer = main._row(main._card(body, "card_max"))
-	var l: Label = main._lbl(r, 20, main.INK)
-	l.text = "%s\n\"%s\"" % [L[4], L[5]]
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var z := fenster_z
-	main._btn(r, "Zugabe!", da.has(z), func():
-		if da.has(z):
-			_spielen(z, 0.0))
-	var p: float = fk.preis(MUENZE)
 	var frei: bool = fk.heute_frei(main._my_id(), "hut%d" % z, 1)
-	main._btn(r, "Münze in den Hut\n%s" % main.fmt(p) if frei else "Hut klimpert\nbis morgen", frei and main.money >= p, func(): req_muenze.rpc_id(1, z))
-	main._lbl(body, 17, Color(1, 0.9, 0.6)).text = "Münze: 3 Minuten Ohrwurm, damit läufst du etwas schneller.\nHör einem Musikanten kurz zu, dann steht sein Lied im Buch."
-	var g := GridContainer.new()
-	g.columns = 2
-	g.add_theme_constant_override("h_separation", 10)
-	body.add_child(g)
+	var kn := [["Nochmal spielen", da.has(z), func():
+		if da.has(z):
+			_spielen(z, 0.0)]]
+	if frei:
+		kn.append(["Münze geben", true, func(): req_muenze.rpc_id(1, z), fk.preis(MUENZE)])
+	g.kachel(body, "f_sprechen", main.guistil.GOLD, L[4], "Spielt: \"%s\"\n%s" % [L[5], "Eine Münze, und du läufst 3 Minuten schneller." if frei else "Danke für die Münze! Morgen wieder."], kn, "card_max", -1, true)
+	g.leiste(body, "Diese Lieder kennst du")
+	var ra: GridContainer = g.raster(body)
 	for i in range(1, 26):
-		var k: HBoxContainer = main._row(main._card(g))
-		var t: Label = main._lbl(k, 16, main.INK)
-		t.custom_minimum_size = Vector2(250, 0)
-		t.text = "%d. %s\n%s" % [i, LEUTE[i][5], LEUTE[i][4]] if i in lieder() else ("%d. noch nicht gehört\n%s" % [i, main.ZONES[i].name] if i <= main.unlocked_zone else "%d. ...\nZone noch zu" % i)
+		if i in lieder():
+			g.kachel(ra, "", main.guistil.GOLD, "%d. %s" % [i, LEUTE[i][5]], "von %s" % LEUTE[i][4], [])
+	var fehlt := []
+	for i in range(1, mini(main.unlocked_zone, 25) + 1):
+		if not i in lieder():
+			fehlt.append(str(main.ZONES[i].name))
+	if not fehlt.is_empty():
+		g.leiste(body, "Hier spielt noch jemand für dich")
+		g.absatz(g.blatt(body), ", ".join(fehlt))
 
 
 # ---------------------------------------------------------------- Prüfen

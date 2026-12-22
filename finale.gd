@@ -213,7 +213,7 @@ func mega_attack(kind: String, spots: Array) -> void:
 		main._shake_near(s.pos, 0.6, 60.0)
 		_start_welle(s)
 	else:
-		main.notify_local("MEGA-NUESSE fallen! Weg von den Schatten!")
+		main.notify_local("MEGA-NÜSSE fallen! Weg von den Schatten!")
 		main.play_sfx("creak", s.pos + Vector3(0, 25, 0), 2.0, 0.7)
 		for p in spots:
 			_drop_nuss(p)
@@ -533,19 +533,18 @@ func target(pos: Vector3) -> Array:
 
 
 func fill() -> void:
+	var g: Node = main.guistil
 	main.overlay_title.text = "DENKMAL"
 	var body: VBoxContainer = main.overlay_body
 	var d: Array = main.prog.get("denkmal", [])
-	var t: Label = main._lbl(body, 18, Color(1, 0.9, 0.6))
-	t.text = "Hier steht jede Truppe, die den Mega-Baum gefällt hat." if not d.is_empty() else "Noch leer. Wer den Mega-Baum ganz im Norden fällt, kommt hier drauf.\nDie Laternen am Weg zeigen euch, wie weit ihr schon seid (%d von %d leuchten)." % [mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE]
+	if d.is_empty():
+		var k: PanelContainer = g.kachel(body, "st_denkmal", main.guistil.GOLD, "Noch leer", "Fällt den Mega-Baum ganz im Norden, dann steht euer Name hier.", [], "card_off")
+		g.balken(g.spalte(k), mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE, "Zone %d / %d" % [mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE])
 	for i in range(d.size() - 1, -1, -1):
 		var e: Dictionary = d[i]
-		var c: PanelContainer = main._card(body)
-		var v := VBoxContainer.new()
-		c.add_child(v)
-		main._lbl(v, 22, Color(1, 0.85, 0.3)).text = "Saison %d   %s" % [int(e.get("s", 1)), star_text(int(e.get("st", 1)))]
-		main._lbl(v, 17).text = "%s\nLetzter Schlag: %s  ·  %.1f Stunden" % [str(e.get("n", "")), str(e.get("w", "")), float(e.get("h", 0.0))]
-	main._lbl(body, 15, Color(0.8, 0.8, 0.8)).text = "Sterne: Mega-Baum gefällt · alle Mitspieler haben ihn mindestens einmal getroffen · Saison unter 5 Stunden"
+		g.kachel(body, "f_pokal", main.guistil.GOLD, "Saison %d   %s" % [int(e.get("s", 1)), star_text(int(e.get("st", 1)))],
+			"[b]%s[/b]\nLetzter Schlag: %s\nGeschafft in %s Stunden" % [g.roh(str(e.get("n", ""))), g.roh(str(e.get("w", ""))), ("%.1f" % float(e.get("h", 0.0))).replace(".", ",")], [], "card_max" if i == d.size() - 1 else "card")
+	g.kachel(body, "f_stern", main.guistil.GOLD, "So gibt es Sterne", "1. Mega-Baum gefällt\n2. Alle haben mitgehauen\n3. In unter 5 Stunden geschafft", [])
 
 
 ## Fuer die Karte [M]: wie weit bis zum Ende

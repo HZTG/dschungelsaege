@@ -24,7 +24,7 @@ const SAMMEL := [
 	{"n": "Goldener Bart", "src": "drop", "p": {"geld": 0.12}},
 	{"n": "Lava-Schnitter", "src": "drop", "p": {"dmg": 0.18}},
 	{"n": "Dschungel-Zahn", "src": "drop", "p": {"krit": 0.7}},
-	{"n": "Raetsel-Beil", "src": "puzzle", "p": {"dmg": 0.06, "geld": 0.08}},
+	{"n": "Rätsel-Beil", "src": "puzzle", "p": {"dmg": 0.06, "geld": 0.08}},
 	{"n": "Ent-Spalter", "src": "ent", "p": {"dmg": 0.25}},
 	{"n": "Ur-Axt", "src": "saison", "p": {"dmg": 0.2, "krit": 0.5}},
 	{"n": "Weltenbaum-Axt", "src": "mega", "p": {"dmg": 0.3, "geld": 0.2}},
@@ -40,7 +40,6 @@ var forge_hits: Array = []
 var forge_bar: Control
 var forge_needle: ColorRect
 var forge_zone: ColorRect
-var forge_lbl: Label
 var wall_nodes: Array = []    # Axt-Waende (Node3D), Aexte haengen dran
 
 
@@ -257,16 +256,15 @@ func _fill_wall(n: Node3D) -> void:
 # ---------------------------------------------------------------- Fenster "aexte"
 
 func fill() -> void:
-	main.overlay_title.text = "AXT-SAMMLUNG"
+	main.overlay_title.text = "ÄXTE  %d / %d" % [owned().size(), SAMMEL.size()]
 	var body: VBoxContainer = main.overlay_body
-	var tr: HBoxContainer = main._row(body)
-	for i in 2:
-		main._btn(tr, ("» %s «" if tab == i else "%s") % ["Sammlung", "Schmieden im Takt"][i], true, func():
-			tab = i
-			forge_id = -1
-			main._fill_overlay())
-	main._btn(tr, "Meine Äxte (Beute)", true, func(): main.open_overlay("beute"))  # Update 115
-	main._lbl(body, 17, Color(1, 0.9, 0.6)).text = "%d von %d Äxten an der Wand: +%d %% Schaden fürs ganze Team." % [owned().size(), SAMMEL.size(), owned().size()]
+	main.guistil.reiter(body, ["Sammlung", "Schmieden", "Meine Äxte"], tab, func(i: int):
+		forge_id = -1
+		if i == 2:  # Update 115: Beute-Äxte haben ihr eigenes Fenster
+			main.open_overlay("beute")
+			return
+		tab = i
+		main._fill_overlay())
 	if tab == 0:
 		_fill_sammlung(body)
 	else:
@@ -276,81 +274,52 @@ func fill() -> void:
 func _fill_sammlung(body: VBoxContainer) -> void:
 	var me: String = main.local_player.player_name if main.local_player else ""
 	var mine := eq_of(me)
-	var grid := GridContainer.new()
-	grid.columns = 4
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	body.add_child(grid)
-	for id in SAMMEL.size():
-		var got := has(id)
-		var c: PanelContainer = main._card(grid, "card" if got else "card_off")
-		c.custom_minimum_size = Vector2(230, 0)
-		var v := VBoxContainer.new()
-		c.add_child(v)
-		var ic := TextureRect.new()
-		ic.texture = main.icon_tex("sa_%d" % id)
-		ic.custom_minimum_size = Vector2(64, 64)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.modulate = Color.WHITE if got else Color(0, 0, 0, 0.55)
-		v.add_child(ic)
-		var ink := Color(0.3, 0.18, 0.08)
-		var l: Label = main._lbl(v, 16, ink)
-		l.add_theme_constant_override("outline_size", 0)
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var grav: String = main.prog.get("axt_grav", {}).get(str(id), "")
-		if got:
-			l.text = "%s%s\n%s\n%s" % [SAMMEL[id].n, ("  \"%s\"" % grav) if grav != "" else "", Q_NAME.get(quality(id), "Normal"), perk_text(id, quality(id))]
-			if id == mine:
-				main._btn(v, "In der Hand  (ablegen)", true, func(): req_equip.rpc_id(1, -1))
-			else:
-				main._btn(v, "In die Hand nehmen", true, func(): req_equip.rpc_id(1, id))
+	var grid: GridContainer = main.guistil.raster(body)
+	for zeig_eigene in [true, false]:  # erst die Äxte, die ihr habt
+		for id in SAMMEL.size():
+			if has(id) != zeig_eigene:
+				continue
+			if not zeig_eigene:
+				main.guistil.kachel(grid, "sa_%d" % id, main.guistil.GOLD, SAMMEL[id].n, "Selbst schmieden:\n" + main.guistil.kosten(SAMMEL[id].cost) if SAMMEL[id].src == "schmied" else SRC_TEXT.get(SAMMEL[id].src, ""), [], "card_off")
+				continue
+			var grav: String = main.prog.get("axt_grav", {}).get(str(id), "")
+			var kn := ["In der Hand: ablegen", true, func(): req_equip.rpc_id(1, -1)] if id == mine else ["In die Hand", true, func(): req_equip.rpc_id(1, id)]
+			var c: PanelContainer = main.guistil.kachel(grid, "sa_%d" % id, main.guistil.GOLD, SAMMEL[id].n, "%s: [b]%s[/b]" % [Q_NAME.get(quality(id), "Normal"), perk_text(id, quality(id))], [kn], "card_max" if id == mine else "card")
 			var le := LineEdit.new()
-			le.placeholder_text = "Gravur ..."
+			le.placeholder_text = "Name eingravieren"
 			le.text = grav
 			le.max_length = 18
 			le.text_submitted.connect(func(t: String): req_gravur.rpc_id(1, id, t))
-			v.add_child(le)
-		else:
-			l.text = "%s\n%s" % [SAMMEL[id].n, ("Schmieden: " + cost_text(SAMMEL[id].cost)) if SAMMEL[id].src == "schmied" else SRC_TEXT.get(SAMMEL[id].src, "")]
+			main.guistil.spalte(c).add_child(le)
 
 
 func _fill_schmieden(body: VBoxContainer) -> void:
 	if forge_id >= 0:
 		_fill_forge(body)
 		return
-	main._lbl(body, 17).text = "Wähle eine Axt. Dann schlägst du %d mal im Takt auf den Amboss: je genauer, desto besser wird sie (bis Meisterhaft)." % FORGE_HITS
-	var my_inv: Dictionary = main.my_inv
+	main.guistil.hinweis(body, "Wähle eine Axt und schlag %d-mal im Takt. Gute Schläge machen sie stärker." % FORGE_HITS)
+	var grid: GridContainer = main.guistil.raster(body)
 	for id in SAMMEL.size():
 		if SAMMEL[id].src != "schmied":
 			continue
-		var r: HBoxContainer = main._row(main._card(body))
-		var ic := TextureRect.new()
-		ic.texture = main.icon_tex("sa_%d" % id)
-		ic.custom_minimum_size = Vector2(48, 48)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		r.add_child(ic)
-		var l: Label = main._lbl(r, 16, Color(0.3, 0.18, 0.08))
-		l.add_theme_constant_override("outline_size", 0)
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var st: String = ("schon da: " + Q_NAME.get(quality(id), "Normal")) if has(id) else "neu"
-		l.text = "%s  (%s)\n%s\nMaterial: %s" % [SAMMEL[id].n, st, perk_text(id), cost_text(SAMMEL[id].cost)]
-		var ok := true
-		for k in SAMMEL[id].cost:
-			ok = ok and int(my_inv.get(k, 0)) >= int(SAMMEL[id].cost[k])
-		main._btn(r, "Schmieden!" if ok else "Material fehlt", ok and quality(id) < 1.4, func():
+		var ok: bool = main.guistil.reicht(SAMMEL[id].cost)
+		var fertig := quality(id) >= 1.4
+		var t := "[b]%s[/b]\n" % perk_text(id)
+		if has(id):
+			t += "Du hast sie: %s\n" % Q_NAME.get(quality(id), "Normal")
+		main.guistil.kachel(grid, "sa_%d" % id, main.guistil.GOLD, SAMMEL[id].n, t + ("" if fertig else main.guistil.kosten(SAMMEL[id].cost)), [] if fertig else [["Schmieden", ok, func():
 			forge_id = id
 			forge_hits = []
 			forge_t = 0.0
-			main._fill_overlay())
+			main._fill_overlay()]], "card_max" if fertig else ("card" if ok else "card_off"))
 
 
 func _fill_forge(body: VBoxContainer) -> void:
-	main._lbl(body, 20, Color(1, 0.85, 0.5)).text = "%s schmieden: Schlag %d von %d" % [SAMMEL[forge_id].n, forge_hits.size() + 1, FORGE_HITS]
-	main._lbl(body, 16).text = "Klick auf SCHLAG (oder Leertaste), wenn der Hammer im grünen Feld ist!"
+	main.guistil.kachel(body, "sa_%d" % forge_id, main.guistil.GOLD, "%s: Schlag %d von %d" % [SAMMEL[forge_id].n, forge_hits.size() + 1, FORGE_HITS], "Klick auf SCHLAG (oder Leertaste), wenn der Strich im [color=#2f7a1f][b]grünen Feld[/b][/color] ist.", [])
+	var v: VBoxContainer = main.guistil.blatt(body)
 	forge_bar = Control.new()
 	forge_bar.custom_minimum_size = Vector2(620, 46)
+	forge_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var bg := ColorRect.new()
 	bg.color = Color(0.2, 0.12, 0.06)
 	bg.size = Vector2(620, 46)
@@ -362,12 +331,9 @@ func _fill_forge(body: VBoxContainer) -> void:
 	forge_needle.color = Color(1, 0.85, 0.3)
 	forge_needle.size = Vector2(10, 46)
 	forge_bar.add_child(forge_needle)
-	body.add_child(forge_bar)
-	var hr: HBoxContainer = main._row(body)
-	for h in forge_hits:
-		main._lbl(hr, 22, Color(0.5, 1, 0.5) if h >= 0.85 else (Color(1, 0.9, 0.4) if h >= 0.6 else Color(1, 0.5, 0.4))).text = "★" if h >= 0.85 else ("●" if h >= 0.6 else "○")
-	forge_lbl = main._lbl(body, 16)
-	main._btn(body, "SCHLAG!", true, strike)
+	v.add_child(forge_bar)
+	main.guistil.treffer(v, forge_hits, FORGE_HITS)
+	main.guistil.knopf(v, "SCHLAG!", true, strike).custom_minimum_size = Vector2(300, 60)
 	_forge_layout()
 
 

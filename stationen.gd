@@ -24,6 +24,7 @@ var ziel: Array = []   # aktuell angeschaut: ["st", "upg", key] / ["st", "ausbau
 var karte: PanelContainer
 var karte_txt: RichTextLabel
 var karte_icon: TextureRect
+var karte_roh := ""
 var fremd: Array = []  # [Weltpunkt, Icon, Text]: Karte für andere Dinge (Talent-Baum), wenn hier nichts angeschaut wird
 var scharf_k := ""     # teurer Kauf: zweites [E] innerhalb kurzer Zeit
 var scharf_t := 0.0
@@ -504,7 +505,7 @@ func target(pos: Vector3) -> Array:
 	if not t.is_empty():  # Update 105 (Adrian: "anstatt in der bauhütte ... direkt am Baum"): hier wird nichts mehr gekauft
 		var st2: String = main.stationen.station_von(t[2]) if str(t[1]) == "upg" else str(t[2])
 		hut_fremd = [(tische[st2].node as Node3D).global_transform * Vector3(0.9, 1.2, 0), main.icon_tex("st_" + st2),
-			"[b]%s[/b]  %s\nDas ist das Modell der Station. Upgrades kaufst du jetzt an [b]deinem eigenen Baum[/b] (Kompass: Mein Baum), ausbauen kannst du direkt an der Station oder am Baum." % [main.BUILDINGS[st2].name, "★".repeat(stufe(st2))]]
+			"[b]%s[/b]  %s\nEin Modell der echten Station.\nUpgrades gibt es an [b]deinem Baum[/b] (Kompass: Mein Baum)." % [main.BUILDINGS[st2].name, "★".repeat(stufe(st2))]]
 	return []
 
 
@@ -560,31 +561,46 @@ func _plakette_wackeln(k: String) -> void:
 func _karte_bauen() -> void:
 	if headless or main.ui_root == null or not main.ui_root.is_inside_tree():
 		return
-	karte = PanelContainer.new()
-	karte.add_theme_stylebox_override("panel", main.ui_sb("card", Vector4(30, 30, 30, 30), Vector4(16, 14, 16, 12)))
+	var g = main.guistil
+	if g == null:
+		return
+	if not g.umgebaut:
+		g._umbauen()  # Schrift und Farben kommen aus dem Fenster-Stil
+	karte = PanelContainer.new()  # gleiche Kachel wie in den Fenstern
+	karte.add_theme_stylebox_override("panel", g.kachel_sb("card"))
 	karte.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	karte.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # glatte Schrift bei jeder Größe
 	karte.visible = false
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
+	h.add_theme_constant_override("separation", 14)
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	karte.add_child(h)
-	karte_icon = TextureRect.new()
-	karte_icon.custom_minimum_size = Vector2(56, 56)
-	karte_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	karte_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	karte_icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	h.add_child(karte_icon)
-	karte_txt = RichTextLabel.new()
-	karte_txt.bbcode_enabled = true
-	karte_txt.fit_content = true
-	karte_txt.scroll_active = false
-	karte_txt.custom_minimum_size = Vector2(270, 0)
-	karte_txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	karte_txt.add_theme_color_override("default_color", Color(0.22, 0.13, 0.06))
-	karte_txt.add_theme_font_size_override("normal_font_size", 16)
-	karte_txt.add_theme_font_size_override("bold_font_size", 20)
-	h.add_child(karte_txt)
+	var med: Control = g.medaillon("", g.GOLD, 76)
+	med.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	karte_icon = med.get_child(0)
+	h.add_child(med)
+	karte_txt = g.absatz(h, "", 17)
+	karte_txt.custom_minimum_size = Vector2(290, 0)
+	karte_txt.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _karte_setzen übersetzt vorher
+	karte_txt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	karte_txt.add_theme_font_override("normal_font", g.schrift)
+	karte_txt.add_theme_font_override("bold_font", g.schrift_fett)
+	g.anpassen()  # Schrift scharf auch vor dem ersten Fenster
 	main.ui_root.add_child(karte)
+
+
+## Erster fetter Text = Name, groß. Nur neu setzen, wenn sich etwas ändert (wird jeden Bild gerufen)
+func _karte_setzen(bild: Texture2D, s: String) -> void:
+	s = tr(s)
+	if s == karte_roh and karte_icon.texture == bild:
+		return
+	karte_roh = s
+	karte_icon.texture = bild
+	var e := s.find("[/b]")
+	var rest := s.substr(e + 4)
+	if rest.begins_with("  ·  "):
+		rest = "\n" + rest.substr(5)
+	karte_txt.text = "[font_size=23][b]" + s.substr(3, e - 3) + "[/b][/font_size]" + rest if s.begins_with("[b]") and e > 0 else s
 
 
 ## Pyramiden-Prinzip: die Infos stehen neben dem Ding, das man anschaut
@@ -603,15 +619,13 @@ func _karte_zeigen() -> void:
 	var wp: Vector3
 	if t.is_empty():
 		wp = fremd[0]
-		karte_icon.texture = fremd[1]
-		karte_txt.text = fremd[2]
+		_karte_setzen(fremd[1], fremd[2])
 	elif str(t[1]) == "upg":
 		var k: String = t[2]
 		var st := station_von(k)
 		wp = (tische[st].node as Node3D).global_transform * Vector3(0.9, 0.9, 0)  # neben den Tisch, deckt keine Plakette zu
 		var d: Array = main.UPGRADES[k]
 		var lock: String = main.upg_lock(k)
-		karte_icon.texture = main.icon_tex(d[3])
 		var s := "[b]%s[/b]\n%s\nStufe [b]%d[/b] von %d" % [d[1], d[2], main.u(k), cap(k)]  # Update 101: nur eine Zahl
 		if cap(k) < int(d[4]):
 			s += "\n[color=#6b4a1e]Mehr Sterne an der Station: mehr Stufen.[/color]"
@@ -622,25 +636,24 @@ func _karte_zeigen() -> void:
 		else:
 			var p: float = main.upg_price(k)
 			s += "\n[b][color=%s]%s Geld[/color][/b]" % ["#2f7a1f" if main.money >= p else "#9a3b1e", main.fmt(p)]
-		karte_txt.text = s
+		_karte_setzen(main.icon_tex(d[3]), s)
 	else:
 		var st: String = t[2]
 		wp = (tische[st].node as Node3D).global_transform * Vector3(0.9, 1.2, 0)
-		karte_icon.texture = main.icon_tex("st_" + st)
 		var lv := stufe(st)
 		var s := "[b]%s[/b]  %s\n" % [main.BUILDINGS[st].name, "★".repeat(lv) + "☆".repeat(MAX_STUFE - lv)]
 		var why := ausbau_lock(st)
 		if lv >= MAX_STUFE:
 			s += "[color=#2f7a1f][b]Voll ausgebaut![/b][/color]"
 		else:
-			s += "Nächste Stufe: die Upgrades hier gehen weiter, und draußen wächst die echte Station.%s\n" % ("  Dazu 1 Platz mehr in der Helfer-Crew." if st == "huette" else "")
+			s += "Nächste Stufe: mehr Upgrades, und die Station wächst.%s\n" % ("  Dazu 1 Platz mehr in der Helfer-Crew." if st == "huette" else "")
 			var h: int = ST_HOLZ[lv + 1]
 			var p := ausbau_preis(st)
 			s += "[b][color=%s]%d Holz[/color][/b] aus dem Lager  +  [b][color=%s]%s Geld[/color][/b]" % [
 				"#2f7a1f" if main.wood_store >= h else "#9a3b1e", h, "#2f7a1f" if main.money >= p else "#9a3b1e", main.fmt(p)]
 			if why != "":
 				s += "\n[color=#9a3b1e]%s[/color]" % why
-		karte_txt.text = s
+		_karte_setzen(main.icon_tex("st_" + st), s)
 	if cam.is_position_behind(wp):
 		karte.visible = false
 		return
@@ -648,8 +661,10 @@ func _karte_zeigen() -> void:
 	karte.reset_size()
 	# Adrian: Karte schwamm beim Umschauen mit dem Ding mit -> jetzt fest rechts neben dem Fadenkreuz, gut lesbar
 	var mitte: Vector2 = main.ui_root.size * 0.5
-	var soll := Vector2(mitte.x + 60.0, mitte.y - karte.size.y * 0.5).clamp(Vector2(8, 60), main.ui_root.size - karte.size - Vector2(8, 120))
-	karte.position = soll if not karte.has_meta("pos_ok") else karte.position.lerp(soll, 0.35)
+	karte.scale = Vector2.ONE * main.menu_s() * maxf(1.0, main.ui_root.size.y / 720.0)  # auf jedem Bildschirm gleich gut lesbar
+	var gr: Vector2 = karte.size * karte.scale
+	var soll := Vector2(mitte.x + 60.0, mitte.y - gr.y * 0.5).clamp(Vector2(8, 60), main.ui_root.size - gr - Vector2(8, 120))
+	karte.position = (soll if not karte.has_meta("pos_ok") else karte.position.lerp(soll, 0.35)).round()  # ganze Pixel, sonst flimmert die Schrift
 	karte.set_meta("pos_ok", true)
 
 

@@ -92,7 +92,7 @@ func _process(delta: float) -> void:
 
 ## Neues Fenster: Banner-Farbe waehlen, Inhalt nacheinander hereinploppen lassen
 func appear(kind: String) -> void:
-	if banner:
+	if banner and not main.guistil:  # im Holz-Stil bleibt die Plakette
 		var bn := "banner_gold" if kind in GOLD else ("banner_green" if kind in GREEN else "banner")
 		banner.add_theme_stylebox_override("panel", main.ui_sb(bn, Vector4(36, 6, 36, 12), Vector4(44, 4, 44, 14)))
 	var i := 0
