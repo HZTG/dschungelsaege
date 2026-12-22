@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 148
-Bäume: 235352  ms: 3483
-Welt gebaut in 5387 ms
+Bäume: 235352  ms: 3342
+Welt gebaut in 5429 ms
 WARNING: Adding 'LegL' as child to '@Node3D@7142' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@7143' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -31,8 +31,8 @@ money after sell=114.0
 SPAET Trude: 160 m Weg, engste Stelle 2.7 m ([(363.6681, 0.0, 416.5628), 9.0])
 SPAET Wal: tiefster Punkt über dem Wald 33.6 m, bis 68 m weit
 SPAETZONEN z8 frei 25.0, z11 frei 25.0, z14 frei 25.0, z17 frei 25.0, z20 frei 25.0, z23 frei 25.0 Fehler: []
-ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 137, 23: 67, 22: 79, 21: 64, "nebel": 42, "pilze": 27, 18: 33, 17: 34, 16: 36, 14: 31, 12: 35, 11: 29, "schlucht": 7, "mangrove": 15, 10: 22, 9: 20, 8: 11, 7: 8, 6: 6, 5: 4, 4: 3, 2: 1, 3: 2, 1: 1 } ms 4919
-KLANG erzeugt in 246 ms
+ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 137, 23: 67, 22: 79, 21: 64, "nebel": 42, "pilze": 27, 18: 33, 17: 34, 16: 36, 14: 31, 12: 35, 11: 29, "schlucht": 7, "mangrove": 15, 10: 22, 9: 20, 8: 11, 7: 8, 6: 6, 5: 4, 4: 3, 2: 1, 3: 2, 1: 1 } ms 4820
+KLANG erzeugt in 208 ms
 KLANG hk_holz_0_0    0.30 s  spitze 0.57  rms -22.7 dB
 KLANG hk_holz_0_1    0.30 s  spitze 0.50  rms -23.7 dB
 KLANG hk_holz_0_2    0.30 s  spitze 0.52  rms -24.9 dB
@@ -86,7 +86,7 @@ SELFTEST welt6 geprüft (6 Teile)
 INDUSTRIE selbsttest ok
 WERKBANK2 selbsttest ok
 MORGENROT 274 von 235352 Bäumen an Tag 3, in 24 Zonen
-WIESEN 5369 Büschel in 24 Blöcken, 14.6 ms je Block, Vorarbeit höchstens 1.7 ms
+WIESEN 5369 Büschel in 24 Blöcken, 13.1 ms je Block, Vorarbeit höchstens 1.8 ms
 ZONENLEUTE Platzsuche 1 ms je Zone
 MUSIKANTEN 25 von 25 Plätzen gefunden
 MESSEN Platz nach 2 Bäumen
@@ -96,69 +96,49 @@ ERROR: Decompression failed.
    at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
 U125 SELBSTTEST 23 Module, Fehler: []
 FAEHIG selbsttest []
-U107 fenster+fabrik+minikarte geprueft, gemalt=333
+U107 fenster+fabrik+minikarte geprueft, gemalt=343
 fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +248.375160000287 { "Bretter": 20, "Geld": 248.37516 }
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
 WARNING: incorrect header check
      at: decompress_dynamic (core/io/compression.cpp:323)
 ERROR: Decompression failed.
    at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
-ERROR: Condition "!success" is true.
-   at: _ref (core/variant/array.cpp:61)
 NEBELTAL selbsttest ok, Stufen 5 Äxte 10
-SELFTEST OK [] id=1 players=1 money=1.02 Mio tool=0 trees=235352 alive=233378 drops=232 specials=2
-double free or corruption (!prev)
-FERTIG code=134 sekunden=166
+SELFTEST OK [] id=1 players=1 money=1.03 Mio tool=0 trees=235352 alive=233380 drops=336 specials=2
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 4 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+ERROR: 18 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 34 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+FERTIG code=0 sekunden=164
