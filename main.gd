@@ -722,7 +722,12 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Zurück-Geste am Handy = Esc
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not in_game:  # im Hauptmenü: erst die offene Tafel zu, dann das Spiel
+		if startmenu and startmenu.seite != "":
+			startmenu.zeig("")
+		else:
+			get_tree().quit()
+	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:  # Zurück-Geste am Handy = Esc
 		for an in [true, false]:
 			var t := InputEventKey.new()
 			t.physical_keycode = KEY_ESCAPE
@@ -863,7 +868,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_overlay("")
 		elif build_mode:
 			toggle_build()
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			if not mobile:
+				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		else:
 			open_overlay("einstellungen")
 		get_viewport().set_input_as_handled()
@@ -7909,9 +7915,13 @@ func _do_update() -> void:
 	Engine.set_meta("menu_msg", "Update %d ist drin!" % latest)
 	if OS.has_feature("mobile"):  # die Datei ist gerade in Benutzung: boot.gd setzt sie beim nächsten Start ein
 		_store_text("user://update_pending.txt", str(latest))
+		if in_game:  # das Laden dauert am Handy Minuten: wer inzwischen spielt, wird nicht rausgeworfen
+			_upd_status("Update %d ist geladen. Beim nächsten Start ist es drin." % latest)
+			return
 		_upd_status("Update %d ist geladen. Das Spiel geht jetzt zu, öffne es einfach noch einmal." % latest)
 		await get_tree().create_timer(4.0).timeout
-		get_tree().quit()
+		if not in_game:
+			get_tree().quit()
 		return
 	var dir := ProjectSettings.globalize_path("user://")
 	DirAccess.remove_absolute(dir + "update.pck")
@@ -10072,7 +10082,7 @@ func _input(event: InputEvent) -> void:
 		maus_ms = Time.get_ticks_msec()
 	if event is InputEventMouseButton and event.pressed:
 		last_click_ms = Time.get_ticks_msec()
-		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and (dorf == null or dorf.modus == "") and _lumi_im_blick():  # Update 75: auf Lumi klicken
+		if event.button_index == MOUSE_BUTTON_LEFT and overlay_kind == "" and (not mobile or event.device == touch.GERAET) and (dorf == null or dorf.modus == "") and _lumi_im_blick():  # Update 75: auf Lumi klicken
 			lumi_talk()
 			get_viewport().set_input_as_handled()
 			return
@@ -10139,7 +10149,7 @@ func _fill_settings() -> void:
 			_settings_slider(g, "Größe: Fenster", "menu", 0.7, 1.5, 0.05, "x")
 			_settings_slider(g, "Größe: Anzeigen und Schrift", "hud", 0.7, 1.6, 0.05, "x")
 			_settings_slider(g, "Größe: Kompass", "kompass", 0.8, 2.0, 0.05, "x")
-			if minikarte:
+			if minikarte and not mobile:  # am Handy sind dort die Knöpfe
 				minikarte.einstellungen(g)  # Update 107
 			_settings_check(g, "FPS oben rechts anzeigen", "show_fps")
 		4:
@@ -10179,6 +10189,9 @@ func _fill_settings() -> void:
 
 
 func _selftest() -> void:
+	get_tree().create_timer(600.0).timeout.connect(func():  # ein Skript-Fehler bricht den Test ab: nicht ewig hängen
+		print("SELFTEST FAIL abgebrochen, siehe SCRIPT ERROR oben")
+		get_tree().quit(1))
 	await get_tree().create_timer(2.0).timeout
 	var fails := []
 	if welt6:
@@ -10680,11 +10693,14 @@ func _selftest() -> void:
 			var gm107: int = minikarte.gemalt
 			for f107 in 20:
 				await get_tree().process_frame
-			if minikarte.karte == null or not minikarte.karte.visible or minikarte.gemalt <= gm107:
+			if mobile:  # am Handy gibt es keine Minikarte
+				if minikarte.karte != null:
+					fails.append("minikarte am Handy")
+			elif minikarte.karte == null or not minikarte.karte.visible or minikarte.gemalt <= gm107:
 				fails.append("minikarte %s %d" % [str(minikarte.an()), minikarte.gemalt])
 			open_overlay("schreinerei")
 			await get_tree().process_frame
-			if minikarte.karte.visible:
+			if minikarte.karte and minikarte.karte.visible:
 				fails.append("minikarte im fenster")
 			open_overlay("")
 			print("U107 fenster+fabrik+minikarte geprueft, gemalt=%d" % minikarte.gemalt)
@@ -18147,6 +18163,32 @@ func _touch_bauen() -> void:
 	ebene.add_child(touch)
 	get_tree().root.add_child(ebene)  # nach dem Spiel im Baum: bekommt jeden Finger zuerst
 	tree_exiting.connect(ebene.queue_free)
+	var uhr := Timer.new()  # dreht man das Handy um, wechselt die Kamera-Aussparung die Seite, ohne dass sich die Größe ändert
+	uhr.wait_time = 1.0
+	uhr.autostart = true
+	uhr.timeout.connect(_sicherer_rand)
+	touch.add_child(uhr)
+	_sicherer_rand()
+
+
+## Knöpfe und Anzeigen bleiben von Kamera-Loch und runden Ecken weg
+func _sicherer_rand() -> void:
+	if not OS.has_feature("mobile"):
+		return
+	var frei := DisplayServer.get_display_safe_area()
+	var ganz := Vector2(get_window().size)
+	if not frei.has_area():
+		return
+	rand_setzen(Vector2(frei.position).max(Vector2.ZERO), (ganz - Vector2(frei.end)).max(Vector2.ZERO))
+
+
+func rand_setzen(lo: Vector2, ru: Vector2) -> void:
+	var f: float = get_window().content_scale_factor
+	for c: Control in [ui_root, touch]:
+		c.offset_left = lo.x / f
+		c.offset_top = lo.y / f
+		c.offset_right = -ru.x / f
+		c.offset_bottom = -ru.y / f
 
 
 ## Steuert man gerade die Figur? Am PC ist dann der Mauszeiger gefangen, am Handy ist kein Fenster offen
