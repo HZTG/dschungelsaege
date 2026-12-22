@@ -287,8 +287,10 @@ func _figur(bg: Control, stil: Theme) -> void:
 	m._lbl(v, 24, GOLD).text = "Dein Holzfäller"
 	m.name_edit = LineEdit.new()
 	m.name_edit.placeholder_text = "Dein Name"
-	var alt: String = m.cfg.get("name", "")  # Name bleibt über Neustarts erhalten (einstellungen.cfg)
-	m.name_edit.text = Engine.get_meta("last_name", alt if alt != "" else "Holzfäller%d" % (randi() % 100))
+	if str(m.cfg.name).strip_edges() == "":  # einmal würfeln und behalten: am Namen hängen Haus, Äxte und Rucksack
+		m.cfg.name = "Holzfäller%d" % (randi() % 100)
+		m._save_settings()
+	m.name_edit.text = m.cfg.name
 	m.name_edit.max_length = 20
 	m.name_edit.custom_minimum_size = Vector2(380, 52)
 	m.name_edit.add_theme_font_size_override("font_size", 23)
