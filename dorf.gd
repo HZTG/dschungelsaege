@@ -787,11 +787,11 @@ func _lane_draw() -> void:
 		lane.draw_circle(Vector2(x, y), 15.0, c)
 		lane.draw_circle(Vector2(x - 4, y - 5), 4.0, Color(1, 1, 1, 0.5))
 	var f := lane.get_theme_default_font()
-	lane.draw_string(f, Vector2(0, h - 14.0), "Linksklick, wenn die Note die Linie trifft", HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color(1, 0.92, 0.75))
+	lane.draw_string(f, Vector2(0, h - 14.0), tr("Linksklick, wenn die Note die Linie trifft"), HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color(1, 0.92, 0.75))
 	if m_fb_t > 0.0:
 		var fc := Color(1, 0.85, 0.3) if m_fb.begins_with("PERFEKT") else (Color(0.6, 1, 0.6) if m_fb == "Gut!" else Color(1, 0.5, 0.4))
 		fc.a = minf(1.0, m_fb_t * 3.0)
-		lane.draw_string(f, Vector2(0, hit_y - 40.0 - (0.6 - m_fb_t) * 40.0), m_fb, HORIZONTAL_ALIGNMENT_CENTER, w, 34, fc)
+		lane.draw_string(f, Vector2(0, hit_y - 40.0 - (0.6 - m_fb_t) * 40.0), tr(m_fb), HORIZONTAL_ALIGNMENT_CENTER, w, 34, fc)
 
 
 func _ende() -> void:
