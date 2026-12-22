@@ -55,6 +55,10 @@ var party_confetti: CPUParticles3D
 func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
 	_make_sounds()
+	sockel = preload("res://entensockel.gd").new()
+	sockel.main = main
+	add_child(sockel)
+	sockel.bauen()
 	if headless:
 		return
 	_make_butterflies()
@@ -394,10 +398,6 @@ func _make_enten() -> void:
 		n.rotation.y = i * 1.7
 		add_child(n)
 		enten.append(n)
-	sockel = preload("res://entensockel.gd").new()
-	sockel.main = main
-	add_child(sockel)
-	sockel.bauen()
 
 
 func _enten_tick(delta: float, pp: Vector3) -> void:
