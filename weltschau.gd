@@ -28,6 +28,7 @@ static func posen(main: Node, teil: String) -> void:
 			blick.call(p, z)
 			await main.get_tree().create_timer(2.0).timeout
 			blick.call(p, z)])
+	main.draussen.klima.force = "trocken"
 	match teil:
 		"wald":
 			_wald(main, bild)
@@ -87,7 +88,7 @@ static func _fabrik(main: Node, bild: Callable) -> void:
 		main.sync_fab({"open": true, "lvl": [3, 2, 5, 1, 2], "helper": [true, false, true, false, true], "power": kraft, "lager": 0})
 		main.fab_view.active = true
 		main.fab_view.buf = {"in": 9, "brett": 30, "spaene": 6, "pellet": 4, "trocken": 60, "moebel": 20}
-	bild.call("fab_ganz", f + Vector3(-13, 5, -15), f + Vector3(0, 3, 0), voll.bind(1))
+	bild.call("fab_ganz", f + Vector3(-9, 5, -13), f + Vector3(1, 2, 0), voll.bind(1))
 	bild.call("fab_wasserrad", f + Vector3(-11, 2.8, -14), f + Vector3(-8, 1.8, -8), voll.bind(1))
 	bild.call("fab_dampf", f + Vector3(-11, 2.8, -14), f + Vector3(-8, 1.8, -8), voll.bind(2))
 	for i in 5:
@@ -175,6 +176,7 @@ static func _baeume(main: Node, bild: Callable) -> void:
 		bild.call("baum%02d_%s" % [i, arten[i]], p + v.rotated(Vector3.UP, 0.35) * weit + Vector3(0, g.y * 0.4 + 1.0, 0), p + Vector3(0, g.y * 0.55, 0), func():
 			_roden(main, p, 24.0)
 			_roden(main, p + v * 18.0, 18.0)
+			_roden(main, p + v * 40.0, 16.0)
 			main._make_special(9000 + i, arten[i], maxi(0, i - 7), p, 100.0, 100.0))
 	var mg: Vector3 = main.mega_pos()
 	bild.call("mega", mg + _heim(main, mg) * 75.0 + Vector3(0, 16, 0), mg + Vector3(0, 26, 0))

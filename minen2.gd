@@ -156,7 +156,7 @@ func _bau_bahn(k: int) -> void:
 		rails.set_instance_transform(i * 2, Transform3D(b * Basis.from_scale(Vector3(1, 1, len + 0.05)), mid + side * 0.45))
 		rails.set_instance_transform(i * 2 + 1, Transform3D(b * Basis.from_scale(Vector3(1, 1, len + 0.05)), mid - side * 0.45))
 		sl.set_instance_transform(i, Transform3D(b, mid - Vector3(0, 0.08, 0)))
-		if i % 10 == 0:
+		if i % 10 == 0 and not main.lava_pools.any(func(lp): return main._flat(p0).distance_to(main._flat(lp[0])) < float(lp[1]) + 0.9):  # kein Bock in der Lava
 			var g := Vector3(p0.x, main.cave_center(k).y, p0.z)
 			var bock := _part("Bahnbock", g, atan2(-side.x, -side.z) + PI / 2)
 			bock.scale = Vector3(1, (p0.y - 0.15) / 3.5, 1)
@@ -170,12 +170,11 @@ func _bau_bahn(k: int) -> void:
 	var gems: Array = []
 	if not headless:
 		for i in GEMS:
-			var g: MeshInstance3D = main._mesh(main._sphere(0.28), lore_pos((i + 0.5) / GEMS, k) + Vector3(0, 1.3, 0), main.ITEMS[main.ETAGEN[k].ores[0]].color, main)
+			var g: MeshInstance3D = main._mesh(main.glb_mesh(main.WELT149, "Edelstein"), lore_pos((i + 0.5) / GEMS, k) + Vector3(0, 1.3, 0), main.ITEMS[main.ETAGEN[k].ores[0]].color, main)
 			var gm := g.material_override as StandardMaterial3D
 			gm.emission_enabled = true
 			gm.emission = gm.albedo_color
-			gm.emission_energy_multiplier = 0.7
-			g.scale = Vector3(1, 1.5, 1)
+			gm.emission_energy_multiplier = 0.25
 			gems.append(g)
 	lore_gems.append(gems)
 

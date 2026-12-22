@@ -205,7 +205,7 @@ func _pfuetzen(pp: Vector3) -> void:
 					if i >= pfuetzen.size():
 						break
 					var p := Vector3((k.x + float((h >> (4 + j * 6)) % 64) / 64.0) * 16.0, 0.03, (k.y + float((h >> (10 + j * 6)) % 64) / 64.0) * 16.0)
-					if main._eucl_c(p) < main.ZR[0] + 3.0 or main.zone_at(p) <= 0 or d.frei_halten(p) or p.z < -150.0:
+					if main._eucl_c(p) < main.ZR[0] + 3.0 or main.zone_at(p) <= 0 or d.frei_halten(p) or p.z < -150.0 or p.x > main.CAVE_X - 200.0:  # nicht in den Höhlen
 						continue
 					var mi: MeshInstance3D = pfuetzen[i]
 					var gr := (0.7 + float(h % 11) / 10.0) * nass_k
