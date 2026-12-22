@@ -761,6 +761,8 @@ func _update_visuals(delta: float) -> void:
 			l.scale.y = (1.0 + 0.16 * sin(ruck_t * PI))
 	if has_meta("foto_pose") and main.funktionen:
 		main.funktionen.fotos.pose_anwenden(self)  # Update 132
+	if has_meta("holztafel"):
+		main.holztafel.arm(self)
 	var sy := 0.3 if squash_t > 0.0 else 1.0
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
 
