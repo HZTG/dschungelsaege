@@ -383,7 +383,7 @@ func _freunde_neu(alle: Array = main.einladen.freunde()) -> void:
 		weg.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	freunde_titel.visible = not alle.is_empty()
 	freunde_rolle.visible = not alle.is_empty()
-	freunde_rolle.custom_minimum_size.y = minf(freunde_liste.get_combined_minimum_size().y, 190.0 if main.mobile else 360.0)
+	freunde_rolle.custom_minimum_size.y = minf(freunde_liste.get_combined_minimum_size().y, (90.0 if main.einladen.netz else 150.0) if main.mobile else 360.0)
 	_eigener_code()
 	_passen()
 
@@ -518,6 +518,6 @@ func _freunde_posen(vorn: String) -> void:
 		_freunde_neu([{"code": "KQ3-7XBA", "name": "Lena", "an": true, "spieler": 2, "version": 0}, {"code": "KQ3-7XBB", "name": "Tom", "an": true, "spieler": 1, "version": 0}, {"code": "KQ3-7XBC", "name": "Holzfäller42", "an": false, "spieler": 0, "version": 0}])])
 	main.shot_posen.append([vorn + "_netz", func():
 		main.einladen.internet(true)
-		_freunde_neu([])])
+		_freunde_neu([{"code": "KQ3-7XB", "name": "Lena", "an": true, "spieler": 2, "version": 0}, {"code": "KQ3-7XC", "name": "Tom", "an": false, "spieler": 0, "version": 0}])])
 	main.shot_posen.append([vorn + "_laeuft", func(): _stand("Suche deinen Freund ...", true)])
 	main.shot_posen.append([vorn + "_fehler", func(): _stand("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?", false)])
