@@ -224,8 +224,7 @@ func _slot(k: String, p: Vector3, ry: float) -> void:
 		mi = fk.teil(st, md[0], md[1], Vector3(0, 0.02, 0), randf() * TAU, float(md[2]) * 0.5)
 	# Schild vorn an der Vitrine, zum Gang hin
 	var aussen := Vector3(0.61 * (-1.0 if p.x > 0 else 1.0), -0.5, 0)
-	var l = fk.schild(innen, "???", p + aussen, 24, Color(0.95, 0.88, 0.7), ry)
-	l.modulate = Color(0.95, 0.88, 0.7)
+	var l = fk.schild(innen, "???", p + aussen, 24, Color(0.3, 0.2, 0.1), ry)
 	slots[k] = {"n": st, "mesh": mi, "schild": l, "pos": p}
 
 

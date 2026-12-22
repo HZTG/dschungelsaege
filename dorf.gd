@@ -594,7 +594,7 @@ func _spot_bauen() -> void:
 	(anker if anker else main).add_child(spot)  # zieht mit der Buehne um
 	spot.global_position = spot_pos() + Vector3(0, 0.08, 0)  # Update 109: Scheibe über dem Pflaster (oben 0.065)
 	spot_disc = MeshInstance3D.new()
-	spot_disc.mesh = main._cyl(0.75, 0.75, 0.06, 24)
+	spot_disc.mesh = main._cyl(0.75, 0.75, 0.1, 24)  # oben 0.13: über den Band-Podesten (0.12), sonst flimmert es
 	var mt := StandardMaterial3D.new()
 	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
