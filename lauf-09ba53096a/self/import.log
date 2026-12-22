@@ -8,7 +8,7 @@ first_scan_filesystem: begin: Project initialization steps: 5
 	first_scan_filesystem: step 4: Initializing plugins...
 	first_scan_filesystem: step 5: Starting file scan...
 first_scan_filesystem: end
-update_scripts_classes: begin: Registering global classes... steps: 136
+update_scripts_classes: begin: Registering global classes... steps: 137
 	update_scripts_classes: step 0: 
 	update_scripts_classes: step 1: 
 	update_scripts_classes: step 2: 
@@ -145,6 +145,7 @@ update_scripts_classes: begin: Registering global classes... steps: 136
 	update_scripts_classes: step 133: 
 	update_scripts_classes: step 134: 
 	update_scripts_classes: step 135: 
+	update_scripts_classes: step 136: 
 update_scripts_classes: end
 _update_scan_actions: begin: Scanning actions... steps: 477
 	_update_scan_actions: step 0: preview_holzfaeller.png
@@ -651,9 +652,9 @@ reimport: begin: (Re)Importing Assets steps: 22
 	reimport: step 0: Executing pre-reimport operations...
 	reimport: step 0: item_schnipsel.png
 	reimport: step 1: item_scheuche.png
-	reimport: step 2: item_sandale.png
 	reimport: step 3: item_samen.png
 	reimport: step 4: item_messer.png
+	reimport: step 5: item_klompen.png
 	reimport: step 6: item_kiepe.png
 	reimport: step 7: item_keil.png
 	reimport: step 8: item_hocker.png
@@ -672,7 +673,7 @@ reimport: begin: (Re)Importing Assets steps: 22
 	reimport: step 21: f_brief.png
 	reimport: step 22: Finalizing Asset Import...
 reimport: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 136
+update_script_paths_documentation: begin: Updating scripts documentation steps: 137
 	update_script_paths_documentation: step 0: abschied.gd
 	update_script_paths_documentation: step 1: aexte.gd
 	update_script_paths_documentation: step 2: affen.gd
@@ -780,35 +781,36 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 104: spiel.gd
 	update_script_paths_documentation: step 105: sprache.gd
 	update_script_paths_documentation: step 106: stammkunden.gd
-	update_script_paths_documentation: step 107: stationen.gd
-	update_script_paths_documentation: step 108: stoerer.gd
-	update_script_paths_documentation: step 109: talentbaum.gd
-	update_script_paths_documentation: step 110: taverne.gd
-	update_script_paths_documentation: step 111: tiere.gd
-	update_script_paths_documentation: step 112: totems.gd
-	update_script_paths_documentation: step 113: tutorial.gd
-	update_script_paths_documentation: step 114: ui_seele.gd
-	update_script_paths_documentation: step 115: ui_werte.gd
-	update_script_paths_documentation: step 116: umzug.gd
-	update_script_paths_documentation: step 117: upgfenster.gd
-	update_script_paths_documentation: step 118: viertel.gd
-	update_script_paths_documentation: step 119: waechter.gd
-	update_script_paths_documentation: step 120: wegweiser.gd
-	update_script_paths_documentation: step 121: welt2.gd
-	update_script_paths_documentation: step 122: welt3.gd
-	update_script_paths_documentation: step 123: welt6.gd
-	update_script_paths_documentation: step 124: werkbank2.gd
-	update_script_paths_documentation: step 125: werkstatt.gd
-	update_script_paths_documentation: step 126: werkzeuge2.gd
-	update_script_paths_documentation: step 127: wettbewerb.gd
-	update_script_paths_documentation: step 128: wetterhaus.gd
-	update_script_paths_documentation: step 129: wetterwette.gd
-	update_script_paths_documentation: step 130: wiesen.gd
-	update_script_paths_documentation: step 131: zeitung.gd
-	update_script_paths_documentation: step 132: zonen.gd
-	update_script_paths_documentation: step 133: zonenleute.gd
-	update_script_paths_documentation: step 134: zonentexte.gd
-	update_script_paths_documentation: step 135: zunft.gd
+	update_script_paths_documentation: step 107: startmenu.gd
+	update_script_paths_documentation: step 108: stationen.gd
+	update_script_paths_documentation: step 109: stoerer.gd
+	update_script_paths_documentation: step 110: talentbaum.gd
+	update_script_paths_documentation: step 111: taverne.gd
+	update_script_paths_documentation: step 112: tiere.gd
+	update_script_paths_documentation: step 113: totems.gd
+	update_script_paths_documentation: step 114: tutorial.gd
+	update_script_paths_documentation: step 115: ui_seele.gd
+	update_script_paths_documentation: step 116: ui_werte.gd
+	update_script_paths_documentation: step 117: umzug.gd
+	update_script_paths_documentation: step 118: upgfenster.gd
+	update_script_paths_documentation: step 119: viertel.gd
+	update_script_paths_documentation: step 120: waechter.gd
+	update_script_paths_documentation: step 121: wegweiser.gd
+	update_script_paths_documentation: step 122: welt2.gd
+	update_script_paths_documentation: step 123: welt3.gd
+	update_script_paths_documentation: step 124: welt6.gd
+	update_script_paths_documentation: step 125: werkbank2.gd
+	update_script_paths_documentation: step 126: werkstatt.gd
+	update_script_paths_documentation: step 127: werkzeuge2.gd
+	update_script_paths_documentation: step 128: wettbewerb.gd
+	update_script_paths_documentation: step 129: wetterhaus.gd
+	update_script_paths_documentation: step 130: wetterwette.gd
+	update_script_paths_documentation: step 131: wiesen.gd
+	update_script_paths_documentation: step 132: zeitung.gd
+	update_script_paths_documentation: step 133: zonen.gd
+	update_script_paths_documentation: step 134: zonenleute.gd
+	update_script_paths_documentation: step 135: zonentexte.gd
+	update_script_paths_documentation: step 136: zunft.gd
 update_script_paths_documentation: end
 reimport: begin: (Re)Importing Assets steps: 22
 	reimport: step 0: Executing post-reimport operations...
