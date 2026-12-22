@@ -2444,6 +2444,7 @@ func wobble_tree(i: int) -> void:
 func _stream_chunks(delta: float) -> void:
 	chunk_acc -= delta
 	if chunk_acc > 0.0:
+		_block_bauen()
 		return
 	chunk_acc = 0.15
 	var cam := get_viewport().get_camera_3d()
@@ -2459,8 +2460,9 @@ func _stream_chunks(delta: float) -> void:
 				if d < vis_r + CHUNK:
 					todo.append([d, k])
 	todo.sort_custom(func(a, b): return a[0] < b[0])
-	for n in mini(todo.size(), 4):
-		_build_chunk(todo[n][1])
+	block_todo = todo
+	pflanz_todo = []
+	_drop_far_chunks(cp)
 	# Update 49: Pflanzen in der Naehe bauen, weit entfernte Bloecke wieder wegwerfen (riesige Karte)
 	if plant_defs.is_empty():
 		return
@@ -2469,15 +2471,35 @@ func _stream_chunks(delta: float) -> void:
 	for dx in range(-prad, prad + 1):
 		for dz in range(-prad, prad + 1):
 			var k := c + Vector2i(dx, dz)
-			if plant_vis.has(k):
+			if plant_vis.has(k) or k == pflanz_key:
 				continue
 			var d := Vector2((k.x + 0.5) * CHUNK - cp.x, (k.y + 0.5) * CHUNK - cp.z).length()
 			if d < PLANT_R and _dist_c(Vector3((k.x + 0.5) * CHUNK, 0, (k.y + 0.5) * CHUNK)) < ZR[MAX_ZONE] + CHUNK:
 				ptodo.append([d, k])
 	ptodo.sort_custom(func(a, b): return a[0] < b[0])
-	for n in mini(ptodo.size(), 3):
-		_plant_chunk(ptodo[n][1])
-	_drop_far_chunks(cp)
+	pflanz_todo = ptodo
+
+
+var block_todo := []
+var pflanz_todo := []
+
+## Pro Bild nur etwa 3 Millisekunden Wald bauen: vorher kamen bis zu 7 auf einmal, das ruckelte beim Laufen
+func _block_bauen() -> void:
+	bau_ende = Time.get_ticks_usec() + 3000
+	while Time.get_ticks_usec() < bau_ende:
+		if not block_todo.is_empty():
+			var k: Vector2i = block_todo.pop_front()[1]
+			if not chunk_vis.has(k):
+				_build_chunk(k)
+		elif pflanz_key != null:
+			pflanz_weiter.emit()
+		elif not pflanz_todo.is_empty():
+			var k: Vector2i = pflanz_todo.pop_front()[1]
+			if not plant_vis.has(k):
+				pflanz_key = k
+				_plant_chunk(k, true)
+		else:
+			return
 
 
 const PLANT_R := 130.0
@@ -3807,7 +3829,12 @@ func _build_plants() -> void:
 
 
 ## Update 49: Pflanzen eines Blocks (immer gleich, weil der Zufall vom Block abhaengt). Auf Wiesen mehr Blumen und Gras.
-func _plant_chunk(key: Vector2i) -> void:
+signal pflanz_weiter
+var pflanz_key = null  # dieser Block ist gerade halb fertig
+var bau_ende := 0
+
+## stueck: hört nach bau_ende auf und macht im nächsten Bild weiter (ein ganzer Block dauert 20 ms)
+func _plant_chunk(key: Vector2i, stueck := false) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key) + 555
 	var mmis := []
@@ -3819,6 +3846,8 @@ func _plant_chunk(key: Vector2i) -> void:
 		var cs := []
 		var tries := int(want * float(d[6])) + 1
 		for k in tries:
+			if stueck and k % 8 == 0 and Time.get_ticks_usec() > bau_ende:
+				await pflanz_weiter
 			var pos := Vector3((key.x + rng.randf()) * CHUNK, 0, (key.y + rng.randf()) * CHUNK)
 			var sc := rng.randf_range(d[3].x, d[3].y)
 			var rot := rng.randf() * TAU
@@ -3853,6 +3882,8 @@ func _plant_chunk(key: Vector2i) -> void:
 		plants_root.add_child(mmi)
 		mmis.append(mmi)
 	plant_vis[key] = mmis
+	if stueck:
+		pflanz_key = null
 
 
 func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
@@ -5330,6 +5361,7 @@ func _update_goal() -> void:
 			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
 			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
 			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
+			"Tipp: Im Hauptmenü unter Welten kannst du drei verschiedene Welten spielen.",
 			"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.",
 			"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",

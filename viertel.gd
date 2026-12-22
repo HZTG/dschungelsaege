@@ -21,6 +21,8 @@ var node: Node3D
 var mitte := Vector3.ZERO
 var baeume := PackedInt32Array()
 var gerodet := false
+var weg_stand := 0
+var weg_baeume := PackedInt32Array()
 var laternen_fest: Array = []   # Transform3D (Welt) der Laternen im Viertel
 var laternen_weg: Array = []    # an den Camp-Wegen (folgen den Wegen)
 var lat_mm: MultiMeshInstance3D
@@ -599,33 +601,49 @@ func _roden() -> void:
 			if dx < fh + 2.0 and dz < fh + 2.0 and (absf(dx - fh) < main.tree_r(i) + 0.6 or absf(dz - fh) < main.tree_r(i) + 0.6):
 				baeume.append(i)
 		gerodet = true
+	var stand := _weg_stand()
+	if stand != weg_stand:
+		weg_stand = stand
+		weg_baeume = _weg_baeume()
 	var neu := PackedInt32Array()
-	for i in baeume:
-		if main.t_state[i] == 0:
-			neu.append(i)
-	# --u109check: nach einer neuen Saison wuchsen Bäume auf die Camp-Wege und in die eigenen Bäume (Mein Baum)
-	var cw = main.campwege
-	if cw:
-		for w in cw.wege:
-			var n := maxi(1, ceili((w[0] as Vector3).distance_to(w[1]) / 1.5))
-			for f in n + 1:
-				_baeume_bei((w[0] as Vector3).lerp(w[1], float(f) / n), 0.9, neu)
-	if main.meinbaum:
-		for t in main.meinbaum.baeume:
-			_baeume_bei((t.node as Node3D).global_position, 3.8, neu)  # Update 132: der Zauberbaum ist breit (Äste bis 3.7 m)
+	for l: PackedInt32Array in [baeume, weg_baeume]:
+		for i in l:
+			if main.t_state[i] == 0:
+				neu.append(i)
 	if not neu.is_empty():
 		main.set_tree_states(neu, 2)  # jeder Rechner rodet für sich (gleiches Ergebnis), auch nach einer neuen Saison
 
 
-## stehende Waldbäume, die bis auf r an p heranreichen, an ids anhängen
-func _baeume_bei(p: Vector3, r: float, ids: PackedInt32Array) -> void:
-	var key := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
-	var q := Vector2(p.x, p.z)
-	for dx in [-1, 0, 1]:
-		for dz in [-1, 0, 1]:
-			for i in main.chunk_trees.get(key + Vector2i(dx, dz), PackedInt32Array()):
-				if main.t_state[i] == 0 and q.distance_to(main.t_pos[i]) < r + main.tree_r(i) and not i in ids:
-					ids.append(i)
+## ändert sich nur, wenn Wege oder eigene Bäume dazukommen
+func _weg_stand() -> int:
+	var l := [main.campwege.wege.size() if main.campwege else 0, main.t_pos.size()]
+	if main.meinbaum:
+		for t in main.meinbaum.baeume:
+			l.append((t.node as Node3D).global_position)
+	return hash(l)
+
+
+## --u109check: Waldbäume auf den Camp-Wegen und in den eigenen Bäumen (Mein Baum), sie wachsen jede Saison nach.
+## Einmal suchen und merken: die Suche alle 5 s dauerte 0.7 s.
+func _weg_baeume() -> PackedInt32Array:
+	var strecken := []  # [von, bis, Abstand]
+	if main.campwege:
+		for w in main.campwege.wege:
+			strecken.append([Vector2(w[0].x, w[0].z), Vector2(w[1].x, w[1].z), 0.9])
+	if main.meinbaum:
+		for t in main.meinbaum.baeume:
+			var p: Vector3 = (t.node as Node3D).global_position
+			strecken.append([Vector2(p.x, p.z), Vector2(p.x, p.z), 3.8])  # Update 132: der Zauberbaum ist breit (Äste bis 3.7 m)
+	var ids := {}
+	for s in strecken:
+		var r := Rect2(s[0], Vector2.ZERO).expand(s[1]).grow(s[2] + 6.0)
+		for cx in range(floori(r.position.x / main.CHUNK), floori(r.end.x / main.CHUNK) + 1):
+			for cz in range(floori(r.position.y / main.CHUNK), floori(r.end.y / main.CHUNK) + 1):
+				for i in main.chunk_trees.get(Vector2i(cx, cz), PackedInt32Array()):
+					var q: Vector2 = main.t_pos[i]
+					if q.distance_to(Geometry2D.get_closest_point_to_segment(q, s[0], s[1])) < s[2] + main.tree_r(i):
+						ids[i] = true
+	return PackedInt32Array(ids.keys())
 
 
 func _process(delta: float) -> void:
