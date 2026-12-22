@@ -11,7 +11,10 @@ const UMKREIS := 140.0     # nur das Camp, im Wald steht zu wenig beieinander
 const MIN_FLAECHEN := 6    # weniger lohnt kein eigenes Netz
 const SCHRITT_US := 2000   # so lange darf das Verschmelzen pro Bild rechnen
 const RUHE := 4.0          # so lange muss ein Teil still stehen
-const PRO_BILD := 50       # so viele Teile pro Bild auf Bewegung prüfen
+const PRO_BILD := 6        # so viele Teile pro Bild auf Bewegung prüfen, dazu PRO_BILD_NAH von denen, die man gut sieht
+const PRO_BILD_NAH := 12
+const NAH := 25.0
+const ECKEN_MAX := 16000   # größere Flächen teilen: sonst ruckelt das Hochladen
 const ZAPPEL := 4          # so oft losgelassen: bleibt für immer selbst
 const SPALTEN := 7         # Bildpunkte je Zeile der Daten-Textur
 const KACHELN := ["grund", "haut", "haar", "holz_glatt", "rinde", "dach", "stroh", "planken", "stein", "blatt", "fell", "leder", "metall", "stoff", "erde", "papier"]
@@ -26,6 +29,7 @@ class Teil:
 	var mat: Material
 	var an := true
 	var lose := false
+	var nah := false
 	var ruhe := 0.0
 	var gezappelt := 0
 
@@ -52,6 +56,8 @@ var flach_zu := {}           # Modell -> Netz mit einer Fläche (MultiMesh)
 var vielfach_zu := {}        # MultiMeshInstance3D-Nummer -> Modell, das schon flach ist
 var shader_zu := {}          # Material-Art -> Shader
 var pruef_nr := 0
+var nahe: Array[Teil] = []
+var nah_nr := 0
 var stoff_nr := 0
 var pause := 3.0
 var baut := false
@@ -249,6 +255,8 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 ## Fläche s eines Modells anhängen
 func _flaeche(netz: Netz, flaechen: Dictionary, mesh: Mesh, s: int, a: String, xf: Transform3D, zeile: int) -> void:
 	var arr := mesh.surface_get_arrays(s)
+	while flaechen.has(a) and flaechen[a][0].size() > ECKEN_MAX:
+		a += "|"
 	var f: Array = flaechen.get_or_add(a, [PackedVector3Array(), PackedVector3Array(), PackedColorArray(), PackedFloat32Array(), PackedInt32Array()])
 	var ab: int = f[0].size()
 	var ecken: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -294,7 +302,7 @@ func _netz_flaeche(netz: Netz, a: String, f: Array) -> void:
 	arr[Mesh.ARRAY_INDEX] = f[4]
 	netz.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_R_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	var sm := ShaderMaterial.new()
-	sm.shader = _shader(a)
+	sm.shader = _shader(a.rstrip("|"))
 	sm.set_shader_parameter("daten", netz.tex)
 	sm.set_shader_parameter("kacheln", kachel_tex)
 	netz.mesh.surface_set_material(netz.mesh.get_surface_count() - 1, sm)
@@ -393,15 +401,31 @@ func _zeile(t: Teil, z: Array) -> void:
 # ---------------------------------------------------------------- Aufpassen
 
 func _pruefen(alle := false) -> void:
+	var kam := get_viewport().get_camera_3d()
+	var hier := kam.global_position if kam else Vector3.ZERO
 	for i in (teile.size() if alle else mini(PRO_BILD, teile.size())):
 		pruef_nr = (pruef_nr + 1) % teile.size()
-		_teil_pruefen(teile[pruef_nr])
+		var t := teile[pruef_nr]
+		_teil_pruefen(t)
+		if not t.nah and t.xf.origin.distance_to(hier) < NAH:
+			t.nah = true
+			nahe.append(t)
+	for i in mini(PRO_BILD_NAH, nahe.size()):
+		nah_nr = (nah_nr + 1) % nahe.size()
+		var t := nahe[nah_nr]
+		_teil_pruefen(t)
+		if t.xf.origin.distance_to(hier) > NAH + 5.0:
+			t.nah = false
+			nahe[nah_nr] = nahe[-1]
+			nahe.pop_back()
+			if nahe.is_empty():
+				break
 	for m in leuchtende:  # Fenster und Laternen: in jedem Bild, sonst ruckelt das Angehen
 		if m.emission_energy_multiplier != stoffe[m].kraft:
 			_stoff_pruefen(m)
 		else:
 			stoffe[m].folge = 0
-	for i in (stoff_liste.size() if alle else mini(5, stoff_liste.size())):
+	for i in (stoff_liste.size() if alle else mini(2, stoff_liste.size())):
 		stoff_nr = (stoff_nr + 1) % stoff_liste.size()
 		_stoff_pruefen(stoff_liste[stoff_nr])
 	_auffrischen()
