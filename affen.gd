@@ -471,7 +471,7 @@ func bauen() -> void:
 		body.add_child(cs)
 	var schild := Label3D.new()
 	schild.font = main.font_bold
-	schild.text = "AFFEN-SCHRECK"
+	schild.text = "AFFEN-ABWEHR"
 	schild.font_size = 36
 	schild.pixel_size = 0.0045
 	schild.modulate = Color(0.35, 0.16, 0.06)

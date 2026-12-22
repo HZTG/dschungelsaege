@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 146  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 147  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -253,7 +253,7 @@ const BUILDINGS := {
 	"schmiede": {"name": "Schmiede"},
 	"rucksack": {"name": "Rucksack-Laden"},
 	"muehle": {"name": "Sägemühle"},
-	"garage": {"name": "Werkstatt"},
+	"garage": {"name": "Garage"},
 	"auktion": {"name": "Holz-Auktion"},
 	"rad": {"name": "Glücksrad"},
 	"huette": {"name": "Helfer-Markt"},
@@ -403,6 +403,7 @@ var gh: Node  # Update 81: gaensehaut.gd (Upgrade-Banner, Probeschlag, Zonen-Zer
 var foerder: Node  # Update 93: foerder.gd (Fließbänder, Einwurf-Trichter, Lagerhalle, Helfer-Schubkarren)
 var hschule: Node  # helferschule.gd: nur noch die Ausrüstung je Helfer-Level (Halstuch)
 var tbaum: Node  # Update 100: talentbaum.gd (echter Talent-Baum neben dem Ur-Altar)
+var holztafel: Node  # holztafel.gd (Taste Z: das "Handy" aus Holz mit Helfern, Preisen, Kurier, Heimweg ...)
 var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack, Sachen am Gürtel)
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
 var ausbau: Node  # ausbau.gd: neue Teile fallen an die Station, kurzer Kamera-Blick
@@ -745,6 +746,7 @@ func _setup_input() -> void:
 	_add_keys("lupe", [KEY_C])  # Update 88: Zoom halten
 	_add_keys("team", [KEY_T])
 	_add_keys("juwelen", [KEY_K])  # Update 101
+	_add_keys("holztafel", [KEY_Y])  # Ort der Taste: auf deutschen Tastaturen steht dort Z
 	_add_keys("werte", [KEY_O])  # Update 112: eigene Werte direkt (Adrian: neue Tasten für Werte usw.)
 	_add_keys("aufgaben", [KEY_L])  # Update 112: Aufgaben direkt (L war vorher nur ein Hinweis auf die Rangtafel)
 	_add_keys("namen", [KEY_ALT])  # Update 106: Namen der Helfer zeigen (halten); N ist Affen-Werkzeug-Wechsel
@@ -813,6 +815,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		open_overlay("" if overlay_kind == "team" else "team")
 	elif event.is_action_pressed("juwelen") and juwelen:
 		juwelen.umschalten()
+	elif event.is_action_pressed("holztafel") and holztafel:
+		holztafel.umschalten()
 	elif event.is_action_pressed("interact"):
 		if overlay_kind != "":
 			open_overlay("")
@@ -1387,6 +1391,10 @@ func _build_world() -> void:
 	tbaum.name = "TalentBaum"
 	tbaum.main = self
 	add_child(tbaum)
+	holztafel = preload("res://holztafel.gd").new()
+	holztafel.name = "Holztafel"
+	holztafel.main = self
+	add_child(holztafel)
 	rucksack3d = preload("res://rucksack3d.gd").new()
 	rucksack3d.name = "Rucksack3D"
 	rucksack3d.main = self
@@ -3570,7 +3578,7 @@ func _build_camp() -> void:
 	var mag := _mesh(_cyl(0.45, 0.45, 0.4, 14), o + Vector3(0, 5.6, -0.6), Color(0.9, 0.2, 0.2), st)  # haengt am Kran
 	mag.rotation.x = PI / 2
 	_dress(st, "Werkstatt", [mag], "res://models/stationen2.glb")  # Update 90: Halle mit Rolltor
-	_label("WERKSTATT\n[E] Holz-Magnet", o + Vector3(0, 7, 3), st, 80)
+	_label("GARAGE\n[E] Holz-Magnet", o + Vector3(0, 7, 3), st, 80)
 	# Auktion
 	st = _station("auktion", camp)
 	_box(Vector3(4, 1.2, 2), o + Vector3(0, 0.6, 0), Color(0.7, 0.45, 0.25), st)
@@ -4627,6 +4635,10 @@ func _show_menu(msg: String) -> void:
 
 
 ## Inventar- oder Gebaeudefenster oeffnen ("" schliesst)
+## Diese Arten zeigen kein Fenster-Blatt, ihr Modul malt selbst (Axt, Rucksack, Buch vor den Augen, Holztafel)
+const OHNE_BLATT := ["juwel", "rucksack3d", "tippbuch", "holztafel"]
+
+
 func open_overlay(kind: String) -> void:
 	var was := overlay_kind
 	overlay_kind = kind
@@ -4640,7 +4652,7 @@ func open_overlay(kind: String) -> void:
 		if gross:
 			overlay.visible = false
 			overlay_layer.visible = false
-	if kind == "juwel" or kind == "rucksack3d" or kind == "tippbuch":  # Update 101/104/108: nur die Axt / der Rucksack vor den Augen, kein Blatt
+	if kind in OHNE_BLATT:  # Update 101/104/108: nur die Axt / der Rucksack vor den Augen, kein Blatt
 		overlay.visible = false
 		overlay_layer.visible = false
 	if upgf:  # Update 105: Upgrade-Orte bekommen das Fenster neben dem Ding statt des Blatts
@@ -4650,7 +4662,7 @@ func open_overlay(kind: String) -> void:
 			overlay.visible = false
 			overlay_layer.visible = false
 			upgf.oeffnen(kind, upgf.anker_fuer(kind))
-	if kind != "" and was == "" and kind != "juwel" and kind != "rucksack3d" and kind != "tippbuch" and not (upgf and upgf.hat(kind)):  # Fenster schwingt wie ein Schild herein
+	if kind != "" and was == "" and not kind in OHNE_BLATT and not (upgf and upgf.hat(kind)):  # Fenster schwingt wie ein Schild herein
 		play_sfx("pop", null, -6.0, 0.8)
 		overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)  # Update 86: schiebt sich von rechts herein
 		var gr: float = guistil.groesse() if guistil else menu_s()
@@ -4740,7 +4752,7 @@ func _fill_overlay() -> void:
 	_fill_overlay_inner()
 	if overlay_scroll and scroll_y > 0:
 		(func(): overlay_scroll.scroll_vertical = scroll_y).call_deferred()  # beim Auffrischen nicht nach oben springen
-	if overlay_kind == "" or overlay_kind == "juwel" or overlay_kind == "rucksack3d" or overlay_kind == "tippbuch" or (upgf and upgf.hat(overlay_kind)):
+	if overlay_kind == "" or overlay_kind in OHNE_BLATT or (upgf and upgf.hat(overlay_kind)):
 		return
 	var parts := overlay_title.text.split("      ", false)  # "TITEL      Team-Geld: X" -> Banner + Muenz-Anzeige
 	overlay_title.text = parts[0].strip_edges()
@@ -4810,7 +4822,7 @@ func _fill_overlay_inner() -> void:
 	for c in overlay_body.get_children():
 		overlay_body.remove_child(c)  # sofort raus, sonst zaehlt die alte Groesse beim Anpassen mit
 		c.queue_free()
-	if overlay_kind == "" or overlay_kind == "juwel" or overlay_kind == "rucksack3d" or overlay_kind == "tippbuch":
+	if overlay_kind == "" or overlay_kind in OHNE_BLATT:
 		return
 	if upgf and upgf.hat(overlay_kind):  # Update 105
 		upgf.fuellen()
@@ -5037,7 +5049,7 @@ func _fill_schmiede() -> void:
 
 
 func _fill_garage() -> void:
-	overlay_title.text = "WERKSTATT"
+	overlay_title.text = "GARAGE"
 	if magnet_level >= 10:
 		guistil.kachel(overlay_body, "st_werkstatt", guistil.GOLD, "Holz-Magnet", "Voll ausgebaut!", [], "card_max")
 	elif not _cap_note("Holz-Magnet", magnet_level):
@@ -5330,6 +5342,7 @@ func _update_goal() -> void:
 			"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.",
 			"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
+			"Tipp: [Z] holt die Holztafel raus: Preise, Helfer rufen, Affen-Kurier fürs Holz und der Heimweg. Damit musst du weniger rennen.",
 			"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
 			"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",
 			"Tipp: Äxte gibt es in fünf Seltenheiten: Gewöhnlich, Gut, Selten, Episch und Legendär. Jede hat eigene Eigenschaften wie Funken, Wucht oder Glück.",
@@ -6941,6 +6954,13 @@ func req_sell() -> void:
 	for l in carry_list.get(sender, []):
 		raw += float(l[1]) * market_f(int(l[0]))
 	var earned: float = holzhof.ankunft(sender, n, raw * sell_mult(sender) * (draussen.preis_mult(quelle, p.global_position) if draussen else 1.0), quelle, p.global_position)  # Update 105, 122: nasses Holz
+	verkauf_buchen(sender, earned, "%s hat %d Holz verkauft: +%s Geld")
+	saw_fx.rpc(mini(n, 8))
+
+
+## Host: das ganze Holz im Rucksack ist für earned verkauft (Holzhof, Laster, Außenposten, Affen-Kurier). satz: Name, Stämme, Geld
+func verkauf_buchen(sender: int, earned: float, satz: String) -> void:
+	var n: int = carry_list.get(sender, []).size()
 	_stat(sender, "geld", earned)  # Update 63: Statistik
 	money += earned
 	_record("verkauf", earned, sender)
@@ -6958,8 +6978,7 @@ func req_sell() -> void:
 		sold_fx(earned)
 	else:
 		sold_fx.rpc_id(sender, earned)
-	_send_team(0, "%s hat %d Holz verkauft: +%s Geld" % [p.player_name, n, fmt(earned)])
-	saw_fx.rpc(mini(n, 8))
+	_send_team(0, satz % [_pname(sender), n, fmt(earned)])
 
 
 ## Alle Verkaufs-Boni eines Spielers (Muehle, Talente, Buffs, Axt, Begleiter). Auch fuer Schubkarre/Turm/Riesenstamm (Update 92).
@@ -9572,7 +9591,7 @@ func _load_settings() -> void:
 				cfg[k] = v
 		if not cf.has_section_key("einstellungen", "hud_rel") and not is_equal_approx(float(cfg.hud), 1.0):
 			cfg.hud = clampf(float(cfg.hud) / ui_faktor(Vector2(get_window().size)), 0.7, 1.6)  # vor Update 139 selbst größer gestellt: bleibt gleich groß
-	elif OS.get_locale_language() != "de":  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
+	elif OS.get_locale_language() != "de" and not "--schriftcheck" in OS.get_cmdline_user_args():  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
 		cfg.sprache = 1
 	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
 		cfg.sprache = 1
@@ -9819,7 +9838,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ego-Sicht"], ["ping", "Pingen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["juwelen", "Juwelen umstecken"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["juwelen", "Juwelen umstecken"], ["holztafel", "Holztafel"]]
 var rebinding := ""
 var einst_tab := 0        # offener Reiter in den Einstellungen
 
@@ -9846,7 +9865,7 @@ func _bind_text(action: String) -> String:
 func _apply_bindings() -> void:
 	if cfg.keys.get("ab_wirbel", "") == "k:%d" % KEY_Q:  # früher Standard, [Q] wirft jetzt Stämme
 		cfg.keys.erase("ab_wirbel")
-	for neu in [["stamm", KEY_Q], ["ab_wirbel", KEY_Z]]:  # die Taste hat der Spieler schon anders belegt: seine Wahl gilt
+	for neu in [["stamm", KEY_Q], ["ab_wirbel", KEY_Z], ["holztafel", KEY_Y]]:  # die Taste hat der Spieler schon anders belegt: seine Wahl gilt
 		if not cfg.keys.has(neu[0]) and "k:%d" % neu[1] in cfg.keys.values():
 			InputMap.action_erase_events(neu[0])
 	for action in cfg.keys:
@@ -10872,6 +10891,9 @@ func _selftest() -> void:
 		prog.bew = bew106
 		if not h6.is_empty():
 			fails.append("helfer106 %s" % str(h6))
+		var htafel: Array = await holztafel.selbsttest()
+		if not htafel.is_empty():
+			fails.append("holztafel %s" % str(htafel))
 		var h120: Array = berufe.selbsttest()  # Update 120: Berufe, Baumschule, Meiler, Träger, Späher, Erkundung, Logbuch
 		if not h120.is_empty():
 			fails.append("berufe120 %s" % str(h120))
@@ -12049,6 +12071,8 @@ func _shot() -> void:
 	for ar in args:  # Überarbeitung Camp: Kontrollbilder je Viertel (campschau.gd)
 		if ar.begins_with("--campschau=") and local_player:
 			preload("res://campschau.gd").posen(self, ar.get_slice("=", 1))
+	if "--tafelbild" in args and local_player:
+		holztafel.posen()
 	if "--campzahl" in args:
 		shot_posen.append(["campzahl", func(): preload("res://campschau.gd").zahl(self)])
 	if "--lagerbild" in args and local_player and schilder:  # Update 132: Kontrollbilder neues Camp
@@ -12067,6 +12091,7 @@ func _shot() -> void:
 		await preload("res://campcheck.gd").ziele(self)
 		get_tree().quit()
 	if "--schriftcheck" in args and schrift:  # Update 147: alle Schilder als Bilderbogen
+		get_viewport().disable_3d = true  # sonst dauern die 17 s Spielzeit ohne Grafikkarte über 10 Minuten
 		await get_tree().create_timer(17.0).timeout
 		await schrift.bogen()
 		get_tree().quit()
@@ -15575,7 +15600,7 @@ func _make_rack(n: Node3D, collide: bool) -> void:
 	lb.font = font_bold
 	lb.font_size = 44
 	lb.outline_size = 10
-	lb.position = Vector3(0, 3.3, 0)
+	lb.position = Vector3(0, 2.45, 0)  # unter dem Brett der Lagerhalle, sonst verdeckt es den Stand
 	n.add_child(lb)
 
 
@@ -15724,6 +15749,8 @@ func _workers_tick(delta: float) -> void:
 		var w: Dictionary = workers[k]
 		var hw: Dictionary = prog.hw[k]
 		w.kind = kinds[k]
+		if holztafel.helfer_tick(k, w, hw, delta):  # von der Holztafel gerufen
+			continue
 		if int(w.state) == 8:  # wird getragen
 			if not hmarkt.traeger.has(k):
 				w.state = 0
@@ -15925,7 +15952,7 @@ func _workers_visual(delta: float) -> void:
 		if n.rotation.x != 0.0:
 			n.rotation.x = 0.0
 		var k := clampf(delta * 8.0, 0.0, 1.0)
-		n.global_position = n.global_position.lerp(v.pos, k)
+		n.global_position = n.global_position.lerp(v.pos, k if n.global_position.distance_to(v.pos) < 15.0 else 1.0)
 		var blick_yaw: float = v.yaw
 		if hmarkt and hmarkt.blick_i == vi and local_player and int(v.state) in [0, 1, 3, 5, 6, 7, 10, 12]:  # angeschaut: dreht sich zum Spieler
 			var zu_sp: Vector3 = _flat(local_player.global_position) - _flat(n.global_position)
@@ -18227,7 +18254,7 @@ func _fill_erfolge() -> void:
 func _add_pad_events() -> void:
 	var buttons := {"jump": JOY_BUTTON_A, "interact": JOY_BUTTON_X, "inventory": JOY_BUTTON_Y, "view": JOY_BUTTON_RIGHT_STICK,
 		"sprint": JOY_BUTTON_LEFT_STICK, "mount": JOY_BUTTON_DPAD_DOWN, "haken": JOY_BUTTON_DPAD_UP, "weltkarte": JOY_BUTTON_DPAD_LEFT,
-		"team": JOY_BUTTON_DPAD_RIGHT, "ab_wirbel": JOY_BUTTON_LEFT_SHOULDER, "ab_abprall": JOY_BUTTON_RIGHT_SHOULDER, "ab_sog": JOY_BUTTON_B, "build": JOY_BUTTON_BACK}
+		"team": JOY_BUTTON_DPAD_RIGHT, "ab_wirbel": JOY_BUTTON_LEFT_SHOULDER, "ab_abprall": JOY_BUTTON_RIGHT_SHOULDER, "ab_sog": JOY_BUTTON_B, "build": JOY_BUTTON_BACK, "holztafel": JOY_BUTTON_TOUCHPAD}
 	for a in buttons:
 		var ev := InputEventJoypadButton.new()
 		ev.button_index = buttons[a]

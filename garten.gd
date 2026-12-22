@@ -157,7 +157,7 @@ func bauen() -> void:
 		var bp: Vector3 = BEETE[i]
 		fk.kiste(node, Vector3(1.7, 0.3, 1.3), bp + Vector3(0, 0.15, 0), holz)
 		var e = fk.kiste(node, Vector3(1.5, 0.02, 1.1), bp + Vector3(0, 0.31, 0), erde)
-		var l = fk.schild(node, str(main.ITEMS[ARTEN[i]].name).to_upper(), bp + Vector3(0, 0.15, -0.66), 13, Color(0.95, 0.88, 0.7))
+		var l = fk.schild(node, str(main.ITEMS[ARTEN[i]].name).to_upper(), bp + Vector3(0, 0.15, -0.66), 24, Color(0.95, 0.88, 0.7))
 		l.modulate = Color(0.95, 0.88, 0.7)
 		var pn := Node3D.new()
 		pn.position = bp + Vector3(0, 0.32, 0)

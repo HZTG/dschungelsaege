@@ -536,7 +536,7 @@ func bauen() -> void:
 	fk.rolle(node, 0.1, 2.95, Vector3(-2.4, 1.475, 0.12), holz, 6)
 	fk.rolle(node, 0.1, 2.95, Vector3(2.4, 1.475, 0.12), holz, 6)
 	fk.kiste(node, Vector3(5.2, 0.12, 0.7), Vector3(0, 3.01, 0.05), Color(0.62, 0.28, 0.2))  # Dächlein
-	fk.schild(node, "FOTO-WAND", Vector3(0, 2.84, -0.075), 28, Color(0.3, 0.18, 0.08))
+	fk.schild(node, "FOTO-WAND", Vector3(0, 3.24, -0.2), 40, Color(0.3, 0.18, 0.08))
 	for i in PLAETZE:
 		var p := Vector3(-1.65 + (i % 4) * 1.1, 2.33 - (i / 4) * 0.72, -0.07)
 		var papier = fk.kiste(node, Vector3(0.98, 0.6, 0.01), p, Color(0.95, 0.93, 0.86))
