@@ -734,7 +734,6 @@ preload_reimporting_scene: end
 	reimport: step 9: z10.ogg
 	reimport: step 10: z11.ogg
 	reimport: step 11: z12.ogg
-	reimport: step 12: z25.ogg
 	reimport: step 13: z24.ogg
 	reimport: step 14: z23.ogg
 	reimport: step 15: z22.ogg
@@ -744,6 +743,7 @@ preload_reimporting_scene: end
 	reimport: step 19: z18.ogg
 	reimport: step 20: z17.ogg
 	reimport: step 21: z16.ogg
+	reimport: step 22: z15.ogg
 	reimport: step 23: z14.ogg
 	reimport: step 24: z13.ogg
 	reimport: step 25: z01.ogg
@@ -781,6 +781,7 @@ preload_reimporting_scene: end
 	reimport: step 57: kram_gartenzwerg.png
 	reimport: step 58: kram_flaschenpost.png
 	reimport: step 59: helfer7.png
+	reimport: step 60: kram_rollschuh.png
 	reimport: step 61: kram_taucherhelm.png
 	reimport: step 62: kram_teekanne.png
 	reimport: step 63: opa.png
@@ -788,8 +789,11 @@ preload_reimporting_scene: end
 	reimport: step 65: waschbaer.png
 	reimport: step 66: wetter_nebel.png
 	reimport: step 67: wetter_regen.png
+	reimport: step 68: wetter_sonne.png
 	reimport: step 69: wetter_wind.png
+	reimport: step 70: au_schmiede4.png
 	reimport: step 71: au_schmiede3.png
+	reimport: step 72: au_schmiede2.png
 	reimport: step 73: au_rucksack5.png
 	reimport: step 74: au_rucksack4.png
 	reimport: step 75: au_rucksack3.png
