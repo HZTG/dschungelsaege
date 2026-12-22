@@ -771,7 +771,6 @@ reimport: begin: (Re)Importing Assets steps: 9
 	reimport: step 5: kn_schleichen.png
 	reimport: step 6: kn_springen.png
 	reimport: step 7: kn_weg.png
-	reimport: step 8: kn_zurueck.png
 	reimport: step 9: Finalizing Asset Import...
 reimport: end
 update_script_paths_documentation: begin: Updating scripts documentation steps: 182
