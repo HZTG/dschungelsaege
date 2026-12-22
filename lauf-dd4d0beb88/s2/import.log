@@ -8,7 +8,7 @@ first_scan_filesystem: begin: Project initialization steps: 5
 	first_scan_filesystem: step 4: Initializing plugins...
 	first_scan_filesystem: step 5: Starting file scan...
 first_scan_filesystem: end
-update_scripts_classes: begin: Registering global classes... steps: 139
+update_scripts_classes: begin: Registering global classes... steps: 135
 	update_scripts_classes: step 0: 
 	update_scripts_classes: step 1: 
 	update_scripts_classes: step 2: 
@@ -144,10 +144,6 @@ update_scripts_classes: begin: Registering global classes... steps: 139
 	update_scripts_classes: step 132: 
 	update_scripts_classes: step 133: 
 	update_scripts_classes: step 134: 
-	update_scripts_classes: step 135: 
-	update_scripts_classes: step 136: 
-	update_scripts_classes: step 137: 
-	update_scripts_classes: step 138: 
 update_scripts_classes: end
 _update_scan_actions: begin: Scanning actions... steps: 455
 	_update_scan_actions: step 0: preview_holzfaeller.png
@@ -606,303 +602,6 @@ _update_scan_actions: begin: Scanning actions... steps: 455
 	_update_scan_actions: step 453: tab_on.png
 	_update_scan_actions: step 454: icon.png
 _update_scan_actions: end
-reimport: begin: (Re)Importing Assets steps: 72
-	reimport: step 0: Preparing files to reimport...
-	reimport: step 1: Preparing files to reimport...
-	reimport: step 2: Preparing files to reimport...
-	reimport: step 3: Preparing files to reimport...
-	reimport: step 4: Preparing files to reimport...
-	reimport: step 5: Preparing files to reimport...
-	reimport: step 6: Preparing files to reimport...
-	reimport: step 7: Preparing files to reimport...
-	reimport: step 8: Preparing files to reimport...
-	reimport: step 9: Preparing files to reimport...
-	reimport: step 10: Preparing files to reimport...
-	reimport: step 11: Preparing files to reimport...
-	reimport: step 12: Preparing files to reimport...
-	reimport: step 13: Preparing files to reimport...
-	reimport: step 14: Preparing files to reimport...
-	reimport: step 15: Preparing files to reimport...
-	reimport: step 16: Preparing files to reimport...
-	reimport: step 17: Preparing files to reimport...
-	reimport: step 18: Preparing files to reimport...
-	reimport: step 19: Preparing files to reimport...
-	reimport: step 20: Preparing files to reimport...
-	reimport: step 21: Preparing files to reimport...
-	reimport: step 22: Preparing files to reimport...
-	reimport: step 23: Preparing files to reimport...
-	reimport: step 24: Preparing files to reimport...
-	reimport: step 25: Preparing files to reimport...
-	reimport: step 26: Preparing files to reimport...
-	reimport: step 27: Preparing files to reimport...
-	reimport: step 28: Preparing files to reimport...
-	reimport: step 29: Preparing files to reimport...
-	reimport: step 30: Preparing files to reimport...
-	reimport: step 31: Preparing files to reimport...
-	reimport: step 32: Preparing files to reimport...
-	reimport: step 33: Preparing files to reimport...
-	reimport: step 34: Preparing files to reimport...
-	reimport: step 35: Preparing files to reimport...
-	reimport: step 36: Preparing files to reimport...
-	reimport: step 37: Preparing files to reimport...
-	reimport: step 38: Preparing files to reimport...
-	reimport: step 39: Preparing files to reimport...
-	reimport: step 40: Preparing files to reimport...
-	reimport: step 41: Preparing files to reimport...
-	reimport: step 42: Preparing files to reimport...
-	reimport: step 43: Preparing files to reimport...
-	reimport: step 44: Preparing files to reimport...
-	reimport: step 45: Preparing files to reimport...
-	reimport: step 46: Preparing files to reimport...
-	reimport: step 47: Preparing files to reimport...
-	reimport: step 48: Preparing files to reimport...
-	reimport: step 49: Preparing files to reimport...
-	reimport: step 50: Preparing files to reimport...
-	reimport: step 51: Preparing files to reimport...
-	reimport: step 52: Preparing files to reimport...
-	reimport: step 53: Preparing files to reimport...
-	reimport: step 54: Preparing files to reimport...
-	reimport: step 55: Preparing files to reimport...
-	reimport: step 56: Preparing files to reimport...
-	reimport: step 57: Preparing files to reimport...
-	reimport: step 58: Preparing files to reimport...
-	reimport: step 59: Preparing files to reimport...
-	reimport: step 60: Preparing files to reimport...
-	reimport: step 61: Preparing files to reimport...
-	reimport: step 62: Preparing files to reimport...
-	reimport: step 63: Preparing files to reimport...
-	reimport: step 64: Preparing files to reimport...
-	reimport: step 65: Preparing files to reimport...
-	reimport: step 66: Preparing files to reimport...
-	reimport: step 67: Preparing files to reimport...
-	reimport: step 68: Preparing files to reimport...
-	reimport: step 69: Preparing files to reimport...
-	reimport: step 70: Preparing files to reimport...
-	reimport: step 71: Preparing files to reimport...
-	reimport: step 0: Executing pre-reimport operations...
-preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
-	preload_reimporting_scene: step 0: Analyzing scene [empty]
-	preload_reimporting_scene: step 1: Preparation done.
-preload_reimporting_scene: end
-	reimport: step 0: au_trophaeen2.png
-	reimport: step 1: au_trophaeen3.png
-	reimport: step 3: au_trophaeen5.png
-	reimport: step 4: au_werkbank2.png
-	reimport: step 5: au_werkbank3.png
-	reimport: step 6: au_werkbank4.png
-	reimport: step 7: au_werkbank5.png
-	reimport: step 8: bruni.png
-	reimport: step 9: faultier.png
-	reimport: step 10: fee.png
-	reimport: step 11: fiete.png
-	reimport: step 12: haendler.png
-	reimport: step 13: helfer0.png
-	reimport: step 14: helfer1.png
-	reimport: step 15: helfer2.png
-	reimport: step 16: helfer3.png
-	reimport: step 17: helfer4.png
-	reimport: step 18: helfer5.png
-	reimport: step 19: helfer6.png
-	reimport: step 21: item_morgenholz.png
-	reimport: step 22: opa.png
-	reimport: step 23: papagei.png
-	reimport: step 24: waschbaer.png
-	reimport: step 25: preview_holzfaeller.png
-	reimport: step 26: affe.png
-	reimport: step 27: affenkoenig.png
-	reimport: step 28: au_beutel.png
-	reimport: step 29: au_blatt.png
-	reimport: step 30: au_garage2.png
-	reimport: step 31: au_garage3.png
-	reimport: step 32: au_garage4.png
-	reimport: step 33: au_garage5.png
-	reimport: step 34: au_huette2.png
-	reimport: step 35: au_huette3.png
-	reimport: step 36: au_huette4.png
-	reimport: step 37: au_huette5.png
-	reimport: step 38: au_schmiede5.png
-	reimport: step 39: au_schmiede4.png
-	reimport: step 40: au_schmiede3.png
-	reimport: step 41: au_schmiede2.png
-	reimport: step 42: au_rucksack5.png
-	reimport: step 43: au_rucksack4.png
-	reimport: step 44: au_rucksack3.png
-	reimport: step 45: au_rucksack2.png
-	reimport: step 46: au_muehle5.png
-	reimport: step 47: au_muehle4.png
-	reimport: step 48: au_muehle3.png
-	reimport: step 49: au_muehle2.png
-	reimport: step 50: au_magnet.png
-	reimport: step 51: helfer.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 52: holzfaeller.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 53: koenig.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 54: kunden.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 55: minen2.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 56: natur.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 57: orte7.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 58: papagei.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 59: tutorial.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 60: upgbaum.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 61: geschichten.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 62: feste.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 63: fee.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 64: faultier.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 65: draussen.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 66: dorf.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 67: campleben.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 68: bauwerk.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 69: ausbau.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 70: affenabwehr.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 71: affe.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 72: Finalizing Asset Import...
-reimport: end
 update_script_paths_documentation: begin: Updating scripts documentation steps: 139
 	update_script_paths_documentation: step 0: abschied.gd
 	update_script_paths_documentation: step 1: aexte.gd
@@ -943,110 +642,103 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 36: geschichten.gd
 	update_script_paths_documentation: step 37: guete.gd
 	update_script_paths_documentation: step 38: guistil.gd
-	update_script_paths_documentation: step 39: hackbilder.gd
-	update_script_paths_documentation: step 40: hacke6.gd
-	update_script_paths_documentation: step 41: hackgefuehl.gd
-	update_script_paths_documentation: step 42: hackklang.gd
-	update_script_paths_documentation: step 43: hackton.gd
-	update_script_paths_documentation: step 44: haende.gd
-	update_script_paths_documentation: step 45: halle.gd
-	update_script_paths_documentation: step 46: handwerk.gd
-	update_script_paths_documentation: step 47: handy.gd
-	update_script_paths_documentation: step 48: harzkueche.gd
-	update_script_paths_documentation: step 49: haus.gd
-	update_script_paths_documentation: step 50: helfer2.gd
-	update_script_paths_documentation: step 51: helfermarkt.gd
-	update_script_paths_documentation: step 52: helferschule.gd
-	update_script_paths_documentation: step 53: helfersitze.gd
-	update_script_paths_documentation: step 54: holz2.gd
-	update_script_paths_documentation: step 55: holzhof.gd
-	update_script_paths_documentation: step 56: hud2.gd
-	update_script_paths_documentation: step 57: industrie.gd
-	update_script_paths_documentation: step 58: interact.gd
-	update_script_paths_documentation: step 59: jukebox.gd
-	update_script_paths_documentation: step 60: juwelen.gd
-	update_script_paths_documentation: step 61: kapistall.gd
-	update_script_paths_documentation: step 62: karawane.gd
-	update_script_paths_documentation: step 63: karte.gd
-	update_script_paths_documentation: step 64: kisten6.gd
-	update_script_paths_documentation: step 65: klang.gd
-	update_script_paths_documentation: step 66: kleiderschrank.gd
-	update_script_paths_documentation: step 67: klima.gd
-	update_script_paths_documentation: step 68: koehlerei.gd
-	update_script_paths_documentation: step 69: komfort.gd
-	update_script_paths_documentation: step 70: kunden.gd
-	update_script_paths_documentation: step 71: kurs.gd
-	update_script_paths_documentation: step 72: lagerplan.gd
-	update_script_paths_documentation: step 73: laster.gd
-	update_script_paths_documentation: step 74: leben.gd
-	update_script_paths_documentation: step 75: leuchtturm.gd
-	update_script_paths_documentation: step 76: look.gd
-	update_script_paths_documentation: step 77: looks.gd
-	update_script_paths_documentation: step 78: main.gd
-	update_script_paths_documentation: step 79: meinbaum.gd
-	update_script_paths_documentation: step 80: menues.gd
-	update_script_paths_documentation: step 81: messen.gd
-	update_script_paths_documentation: step 82: minen2.gd
-	update_script_paths_documentation: step 83: minikarte.gd
-	update_script_paths_documentation: step 84: morgenrot.gd
-	update_script_paths_documentation: step 85: museum.gd
-	update_script_paths_documentation: step 86: musikanten.gd
-	update_script_paths_documentation: step 87: nachtleben.gd
-	update_script_paths_documentation: step 88: natur.gd
-	update_script_paths_documentation: step 89: ort7.gd
-	update_script_paths_documentation: step 90: orte6.gd
-	update_script_paths_documentation: step 91: papier.gd
-	update_script_paths_documentation: step 92: player.gd
-	update_script_paths_documentation: step 93: polaroid.gd
-	update_script_paths_documentation: step 94: posten.gd
-	update_script_paths_documentation: step 95: rangtafel.gd
-	update_script_paths_documentation: step 96: regal.gd
-	update_script_paths_documentation: step 97: ritz6.gd
-	update_script_paths_documentation: step 98: roll3d.gd
-	update_script_paths_documentation: step 99: roll.gd
-	update_script_paths_documentation: step 100: rucksack3d.gd
-	update_script_paths_documentation: step 101: ruhm.gd
-	update_script_paths_documentation: step 102: saegebau.gd
-	update_script_paths_documentation: step 103: schilder.gd
-	update_script_paths_documentation: step 104: simbot.gd
-	update_script_paths_documentation: step 105: skulpturen.gd
-	update_script_paths_documentation: step 106: spiel6.gd
-	update_script_paths_documentation: step 107: spiel.gd
-	update_script_paths_documentation: step 108: sprache.gd
-	update_script_paths_documentation: step 109: stammkunden.gd
-	update_script_paths_documentation: step 110: stationen.gd
-	update_script_paths_documentation: step 111: stoerer.gd
-	update_script_paths_documentation: step 112: talentbaum.gd
-	update_script_paths_documentation: step 113: taverne.gd
-	update_script_paths_documentation: step 114: tiere.gd
-	update_script_paths_documentation: step 115: totems.gd
-	update_script_paths_documentation: step 116: tutorial.gd
-	update_script_paths_documentation: step 117: ui_seele.gd
-	update_script_paths_documentation: step 118: ui_werte.gd
-	update_script_paths_documentation: step 119: umzug.gd
-	update_script_paths_documentation: step 120: upgfenster.gd
-	update_script_paths_documentation: step 121: viertel.gd
-	update_script_paths_documentation: step 122: waechter.gd
-	update_script_paths_documentation: step 123: wegweiser.gd
-	update_script_paths_documentation: step 124: welt2.gd
-	update_script_paths_documentation: step 125: welt3.gd
-	update_script_paths_documentation: step 126: welt6.gd
-	update_script_paths_documentation: step 127: werkbank2.gd
-	update_script_paths_documentation: step 128: werkstatt.gd
-	update_script_paths_documentation: step 129: werkzeuge2.gd
-	update_script_paths_documentation: step 130: wettbewerb.gd
-	update_script_paths_documentation: step 131: wetterhaus.gd
-	update_script_paths_documentation: step 132: wetterwette.gd
-	update_script_paths_documentation: step 133: wiesen.gd
-	update_script_paths_documentation: step 134: zeitung.gd
-	update_script_paths_documentation: step 135: zonen.gd
-	update_script_paths_documentation: step 136: zonenleute.gd
-	update_script_paths_documentation: step 137: zonentexte.gd
-	update_script_paths_documentation: step 138: zunft.gd
+	update_script_paths_documentation: step 39: hacke6.gd
+	update_script_paths_documentation: step 40: haende.gd
+	update_script_paths_documentation: step 41: halle.gd
+	update_script_paths_documentation: step 42: handwerk.gd
+	update_script_paths_documentation: step 43: handy.gd
+	update_script_paths_documentation: step 44: harzkueche.gd
+	update_script_paths_documentation: step 45: haus.gd
+	update_script_paths_documentation: step 46: helfer2.gd
+	update_script_paths_documentation: step 47: helfermarkt.gd
+	update_script_paths_documentation: step 48: helferschule.gd
+	update_script_paths_documentation: step 49: helfersitze.gd
+	update_script_paths_documentation: step 50: holz2.gd
+	update_script_paths_documentation: step 51: holzhof.gd
+	update_script_paths_documentation: step 52: hud2.gd
+	update_script_paths_documentation: step 53: industrie.gd
+	update_script_paths_documentation: step 54: interact.gd
+	update_script_paths_documentation: step 55: jukebox.gd
+	update_script_paths_documentation: step 56: juwelen.gd
+	update_script_paths_documentation: step 57: kapistall.gd
+	update_script_paths_documentation: step 58: karawane.gd
+	update_script_paths_documentation: step 59: karte.gd
+	update_script_paths_documentation: step 60: kisten6.gd
+	update_script_paths_documentation: step 61: klang.gd
+	update_script_paths_documentation: step 62: kleiderschrank.gd
+	update_script_paths_documentation: step 63: klima.gd
+	update_script_paths_documentation: step 64: koehlerei.gd
+	update_script_paths_documentation: step 65: komfort.gd
+	update_script_paths_documentation: step 66: kunden.gd
+	update_script_paths_documentation: step 67: kurs.gd
+	update_script_paths_documentation: step 68: lagerplan.gd
+	update_script_paths_documentation: step 69: laster.gd
+	update_script_paths_documentation: step 70: leben.gd
+	update_script_paths_documentation: step 71: leuchtturm.gd
+	update_script_paths_documentation: step 72: look.gd
+	update_script_paths_documentation: step 73: looks.gd
+	update_script_paths_documentation: step 74: main.gd
+	update_script_paths_documentation: step 75: meinbaum.gd
+	update_script_paths_documentation: step 76: menues.gd
+	update_script_paths_documentation: step 77: messen.gd
+	update_script_paths_documentation: step 78: minen2.gd
+	update_script_paths_documentation: step 79: minikarte.gd
+	update_script_paths_documentation: step 80: morgenrot.gd
+	update_script_paths_documentation: step 81: museum.gd
+	update_script_paths_documentation: step 82: musikanten.gd
+	update_script_paths_documentation: step 83: nachtleben.gd
+	update_script_paths_documentation: step 84: natur.gd
+	update_script_paths_documentation: step 85: ort7.gd
+	update_script_paths_documentation: step 86: orte6.gd
+	update_script_paths_documentation: step 87: papier.gd
+	update_script_paths_documentation: step 88: player.gd
+	update_script_paths_documentation: step 89: polaroid.gd
+	update_script_paths_documentation: step 90: posten.gd
+	update_script_paths_documentation: step 91: rangtafel.gd
+	update_script_paths_documentation: step 92: regal.gd
+	update_script_paths_documentation: step 93: ritz6.gd
+	update_script_paths_documentation: step 94: roll3d.gd
+	update_script_paths_documentation: step 95: roll.gd
+	update_script_paths_documentation: step 96: rucksack3d.gd
+	update_script_paths_documentation: step 97: ruhm.gd
+	update_script_paths_documentation: step 98: saegebau.gd
+	update_script_paths_documentation: step 99: schilder.gd
+	update_script_paths_documentation: step 100: simbot.gd
+	update_script_paths_documentation: step 101: skulpturen.gd
+	update_script_paths_documentation: step 102: spiel6.gd
+	update_script_paths_documentation: step 103: spiel.gd
+	update_script_paths_documentation: step 104: sprache.gd
+	update_script_paths_documentation: step 105: stammkunden.gd
+	update_script_paths_documentation: step 106: stationen.gd
+	update_script_paths_documentation: step 107: stoerer.gd
+	update_script_paths_documentation: step 108: talentbaum.gd
+	update_script_paths_documentation: step 109: taverne.gd
+	update_script_paths_documentation: step 110: tiere.gd
+	update_script_paths_documentation: step 111: totems.gd
+	update_script_paths_documentation: step 112: tutorial.gd
+	update_script_paths_documentation: step 113: ui_seele.gd
+	update_script_paths_documentation: step 114: ui_werte.gd
+	update_script_paths_documentation: step 115: umzug.gd
+	update_script_paths_documentation: step 116: upgfenster.gd
+	update_script_paths_documentation: step 117: viertel.gd
+	update_script_paths_documentation: step 118: waechter.gd
+	update_script_paths_documentation: step 119: wegweiser.gd
+	update_script_paths_documentation: step 120: welt2.gd
+	update_script_paths_documentation: step 121: welt3.gd
+	update_script_paths_documentation: step 122: welt6.gd
+	update_script_paths_documentation: step 123: werkbank2.gd
+	update_script_paths_documentation: step 124: werkstatt.gd
+	update_script_paths_documentation: step 125: werkzeuge2.gd
+	update_script_paths_documentation: step 126: wettbewerb.gd
+	update_script_paths_documentation: step 127: wetterhaus.gd
+	update_script_paths_documentation: step 128: wetterwette.gd
+	update_script_paths_documentation: step 129: wiesen.gd
+	update_script_paths_documentation: step 130: zeitung.gd
+	update_script_paths_documentation: step 131: zonen.gd
+	update_script_paths_documentation: step 132: zonenleute.gd
+	update_script_paths_documentation: step 133: zonentexte.gd
+	update_script_paths_documentation: step 134: zunft.gd
 update_script_paths_documentation: end
-reimport: begin: (Re)Importing Assets steps: 72
-	reimport: step 0: Executing post-reimport operations...
-reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
 loading_editor_layout: end
