@@ -118,8 +118,8 @@ func _apply(p: Node) -> void:
 		for si in bm.mesh.get_surface_count():
 			if (bm.mesh.surface_get_material(si) as Material).resource_name == "Beard":
 				bm.set_surface_override_material(si, p.beard_mat)
-		bm.position.y = KOPF_TIEF * (KOPF - 1.0)
-		bm.scale = Vector3.ONE * KOPF
+		bm.position = Vector3(0, -0.1, -0.03)  # ab der Bartspitze, reicht höchstens bis zum Knie
+		bm.scale = Vector3(1.1, 0.62, 1.1)
 		p.head.add_child(bm)
 		nodes.append(bm)
 	var hd := int(d.get("hand", -1))
@@ -135,6 +135,7 @@ func _apply(p: Node) -> void:
 			g.mesh = main.glb_mesh(GLB, "Handschuh")
 			g.material_override = gm
 			g.position = Vector3(0, -0.52, -0.01)
+			g.scale = Vector3.ONE * 1.17  # Hände sind seit Update 146 kräftiger
 			arm.add_child(g)
 			nodes.append(g)
 	var tat := str(d.get("tat", ""))
@@ -151,7 +152,7 @@ func _apply(p: Node) -> void:
 			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 			m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
 			q.material_override = m
-			q.position = Vector3(side * 0.0835, -0.4, 0)
+			q.position = Vector3(side * 0.095, -0.4, 0)
 			q.rotation.y = side * PI / 2
 			arm.add_child(q)
 			nodes.append(q)

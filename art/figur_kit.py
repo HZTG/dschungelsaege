@@ -584,7 +584,8 @@ def baerte(f, m, m2, stil, breit=1.0):
             o.append(loft_pfad([(Vector((0, 0.24, H - 0.45)), 0.07, 0.06), (Vector((0, 0.27, H - 0.62)), 0.055, 0.05),
                                 (Vector((0, 0.27, H - 0.8)), 0.04, 0.035), (Vector((0, 0.26, H - 0.9)), 0.02, 0.02)], m2, 6))
         o += _schnauzer(m2 if stil == "voll" else m, 1.0)
-        o.append(auf(f.kopf_obj, 0, H - 0.14, (0.07, 0.03, 0.02), pm("Mouth"), tiefe=-0.02))
+        o.append(auf(f.kopf_obj, 0, H - 0.148, (0.08, 0.03, 0.034), pm("Mouth"), tiefe=-0.03))  # lacht im Bart
+        o.append(auf(f.kopf_obj, 0, H - 0.139, (0.06, 0.03, 0.014), pm("Tooth"), tiefe=-0.034))
     elif stil in ("schnauzer", "zwirbel"):
         o += _schnauzer(m, 0.85, zwirbel=stil == "zwirbel")
     elif stil == "kinn":
@@ -636,9 +637,11 @@ def brille(m_glas, m_rand, kopfobj, breit=1.0):
     o = []
     for s in (-1, 1):
         x, z = 0.1 * s * breit, H + 0.045
-        for i in range(10):
-            a = 2 * math.pi * i / 10
-            o.append(auf(kopfobj, x + 0.068 * math.cos(a), z + 0.078 * math.sin(a), (0.048, 0.022, 0.017), m_rand, rot=-a - math.pi / 2, tiefe=-0.022))
+        b = auf(kopfobj, x, z, (0.1, 0.02, 0.1), m_rand, tiefe=-0.02)
+        mw = b.matrix_world.copy()
+        bpy.data.objects.remove(b, do_unlink=True)
+        ring = [mw @ Vector((0.07 * math.cos(w), 0, 0.078 * math.sin(w))) for w in [2 * math.pi * i / 12 for i in range(13)]]
+        o += [glied(ring[i:i + 2], 0.011, m_rand, 5) for i in range(12)]
         o.append(auf(kopfobj, x + 0.03, z + 0.035, (0.012, 0.01, 0.04), m_glas, rot=0.5, tiefe=-0.03))
     o.append(auf(kopfobj, 0, H + 0.06, (0.06, 0.022, 0.016), m_rand, tiefe=-0.026))
     return o
