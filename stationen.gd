@@ -350,11 +350,11 @@ func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 		var d: Node3D = tische[st].deko
 		if d != n and d.is_inside_tree() and (d.global_transform * DEKO_PLATZ).intersects(welt):
 			out.append(d)
-	if main.umzug:  # Update 113: grosse Stationen (Teich, Landeplatz) fängt der Mesh-Test oben nicht, ihr Grundriss ist belegt
+	if main.station_nodes:  # Update 113: grosse Stationen (Teich, Landeplatz) fängt der Mesh-Test oben nicht, ihr Grundriss ist belegt
 		for k in main.station_nodes:
 			var sn: Node3D = main.station_nodes[k]
 			if sn != n and is_instance_valid(sn) and sn.is_inside_tree() and not sn.is_ancestor_of(n) and not n.is_ancestor_of(sn) \
-					and sn.global_position.distance_to(n.global_position) < 30.0 and (sn.global_transform * main.umzug._box(k)).intersects(welt):
+					and sn.global_position.distance_to(n.global_position) < 30.0 and (sn.global_transform * _grundriss(k)).intersects(welt):
 				out.append(sn)
 	var space: PhysicsDirectSpaceState3D = n.get_world_3d().direct_space_state if n.is_inside_tree() else null
 	if space == null:
@@ -373,6 +373,13 @@ func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 		if co and not (co is CharacterBody3D) and not out.has(co):
 			out.append(co)
 	return out
+
+
+var grundriss := {}  # Station -> Kiste um alle ihre Modelle (lokal), Stationen stehen fest
+func _grundriss(k: String) -> AABB:
+	if not grundriss.has(k):
+		grundriss[k] = _aabb(main.station_nodes[k])
+	return grundriss[k]
 
 
 func _aabb(sn: Node3D) -> AABB:

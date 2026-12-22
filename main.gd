@@ -453,7 +453,6 @@ var film: Node            # film.gd
 var trupp: Node           # trupp.gd
 var faehig: Node          # Update 149: faehig.gd (Fähigkeiten mit Stufen, Wirkung der neuen Upgrades)
 var baustellen: Node      # baustellen.gd
-var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var guete: Node  # Update 121: guete.gd (Holz-Qualität rissig/normal/schön/prächtig)
 var haus: Node  # Update 121: haus.gd (eigenes Holzfäller-Haus pro Spieler am Camp-Rand)
@@ -1599,10 +1598,6 @@ func _build_world() -> void:
 	baustellen.name = "Baustellen"
 	baustellen.main = self
 	add_child(baustellen)
-	umzug = preload("res://umzug.gd").new()
-	umzug.name = "Umzug"
-	umzug.main = self
-	add_child(umzug)
 	for a114 in OS.get_cmdline_user_args():
 		if a114.begins_with("--simbot="):  # Update 114: Prüf-Spieler im Zeitraffer (simbot.gd)
 			var sb: Node = preload("res://simbot.gd").new()
@@ -3721,7 +3716,7 @@ func _truck(p: Vector3, parent: Node) -> void:
 	parent.add_child(body)
 
 
-## Ein Gebaeude im Camp: eigener Knoten, damit man es im Bau-Modus verschieben kann
+## Ein Gebaeude im Camp: eigener Knoten
 func _station(k: String, parent: Node3D) -> Node3D:
 	var n := Node3D.new()
 	n.name = "station_" + k
@@ -5480,8 +5475,6 @@ func _update_hud(delta: float) -> void:
 		ziel_takt = ZIEL_TAKT
 		var ruhe: bool = overlay_kind != "" or (schmiede2 and schmiede2.aktiv())  # beim Schmieden stört kein Hinweis
 		var neu: String = "" if ruhe else interact.hinweis()
-		if umzug and not ruhe:
-			neu = umzug.prompt(neu)
 		if neu != prompt_label.text:
 			prompt_label.text = neu
 
@@ -5582,8 +5575,6 @@ func _update_goal() -> void:
 			"Tipp: Holz hat Güte: rissig, normal, schön, prächtig. Scharfe Axt, Schläge im Takt und alte Bäume geben schöneres Holz, das mehr bringt.",
 			"Tipp: In deinem Forst neben dem Haus pflanzt du Setzlinge. Sie wachsen nur, wenn die Erde nass ist: Kanne am Wasserfass füllen und gießen!",
 			"Tipp: Ein Prachtbaum aus dem eigenen Forst gibt das beste Holz. Ein Zaun lässt die Bäume 50 % schneller wachsen.",
-			"Tipp: Stationen kannst du selbst umstellen: Station ansehen und [U] gedrückt halten. Grün = passt, Linksklick stellt ab, [R] dreht.",
-			"Tipp: Willst du eine Station umziehen? Vor dem Südtor liegt das Holzfäller-Viertel mit viel Platz. Nachts leuchten dort die Laternen.",
 			"Tipp: Im Holzhof neben der Sägemühle kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm ...), gibt es bis +30 % Vielfalt-Bonus.",
 			"Tipp: Ab Zone 13 hat jede Zone ihr eigenes Gesicht: Bambus-Schlucht mit Hängebrücken, Mangroven-Ufer, Leuchtpilz-Wald, Wolkenwald und Kristall-Hain.",
 			"Psst... im Leuchtpilz-Wald federn die blauen Sprungpilze dich hoch, bis auf die Riesenpilze. Im Wolkenwald zeigen Glühwürmchen den Weg.",
@@ -6437,7 +6428,6 @@ func _on_peer_connected(id: int) -> void:
 		if ore_state[oi] != 0:
 			broken.append(oi)
 	sync_ores.rpc_id(id, broken)
-	sync_stations.rpc_id(id, _stations_data())
 	sync_fab.rpc_id(id, _fab_data())
 	sync_market.rpc_id(id, market, market_hist)
 	sync_ship.rpc_id(id, ship)
@@ -7810,7 +7800,7 @@ func save_game() -> void:
 		"zone": unlocked_zone, "magnet": magnet_level, "hain": hain_open, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
 		"helpers": helpers, "time": Time.get_unix_time_from_system(), "trees": t_pos.size(),
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
-		"wood": wood_store, "base": base_level, "trophies": trophies, "stations": _stations_data(), "pieces": _pieces_data(),
+		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "market": market,
 		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog}
 	var tmp := save_path + ".tmp"  # erst Zwischendatei, dann umbenennen: Spielstand geht nie kaputt
@@ -7851,12 +7841,6 @@ func load_game() -> void:
 				prog[k] = data.prog[k]
 	if old_map:
 		_migrate_zones_49()
-	if typeof(data.get("stations")) == TYPE_DICTIONARY:
-		var sd: Dictionary = data.stations
-		# Update 87: die Schreinerei zieht in die Handwerker-Gasse, wenn sie noch am alten Standard-Platz stand
-		if sd.has("schreinerei") and typeof(sd.schreinerei) == TYPE_ARRAY and sd.schreinerei.size() >= 2 and int(sd.schreinerei[0]) == 29 and int(sd.schreinerei[1]) == 263:
-			sd.erase("schreinerei")
-		sync_stations(sd)
 	if typeof(data.get("pieces")) == TYPE_ARRAY:
 		sync_pieces(data.pieces)
 	if umgebaut:
@@ -8141,7 +8125,6 @@ var build_ghost: Node3D
 var build_ghost_key := ""
 var build_pos := Vector3.ZERO
 var build_ok := false
-var moving_station := ""
 var ghost_mats := []
 
 
@@ -8330,19 +8313,6 @@ func can_place(type: int, p: Vector3) -> String:
 	return ""
 
 
-func can_move_station(k: String, p: Vector3) -> String:
-	if not station_pos.has(k):
-		return "?"
-	if _dist_c(p) > BASE_LEVELS[base_level - 1].radius and not (viertel and viertel.drin(p)):  # Update 109: oder im Holzfäller-Viertel
-		return "Gebäude müssen im Camp bleiben"
-	for o in station_pos:
-		if o != k and _flat(p).distance_to(_flat(station_pos[o])) < 8.0:
-			return "Zu nah an " + BUILDINGS[o].name
-	if _tree_near(p, 4.0):
-		return "Da steht ein Baum"
-	return ""
-
-
 @rpc("any_peer", "call_local", "reliable")
 func req_place(type: int, pos: Vector3, rot: float) -> void:
 	if not multiplayer.is_server():
@@ -8424,57 +8394,6 @@ func _pieces_data() -> Array:
 		var p: Dictionary = pieces[id]
 		out.append([id, p.type, p.pos.x, p.pos.z, p.rot, snappedf(p.pos.y, 0.01)])
 	return out
-
-
-@rpc("any_peer", "call_local", "reliable")
-func req_move_station(k: String, pos: Vector3, rot: float) -> void:
-	if not multiplayer.is_server():
-		return
-	var why := can_move_station(k, pos)
-	if why != "":
-		_tell(_sender(), why)
-		return
-	set_station.rpc(k, Vector3(roundf(pos.x), 0, roundf(pos.z)), snappedf(rot, PI / 4.0))
-
-
-@rpc("authority", "call_local", "reliable")
-func set_station(k: String, pos: Vector3, rot: float) -> void:
-	if not station_pos.has(k):
-		return
-	station_pos[k] = pos
-	station_rot[k] = rot
-	var n: Node3D = station_nodes.get(k)
-	if n:
-		var tw := create_tween()  # kleiner Hops beim Umstellen
-		n.position = pos + Vector3(0, 2, 0)
-		n.rotation.y = rot
-		tw.tween_property(n, "position", pos, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		chips(pos + Vector3(0, 0.5, 0), Color(0.6, 0.5, 0.35), 18)
-		play_sfx("fall", pos, -10.0, 1.8)
-	if umzug:
-		umzug.nachziehen(k)  # Update 109: Wege, Deko, Holzhof, Regal ... ziehen mit
-
-
-@rpc("authority", "call_local", "reliable")
-func sync_stations(d: Dictionary) -> void:
-	for k in d:
-		if station_pos.has(k) and typeof(d[k]) == TYPE_ARRAY and d[k].size() >= 3:
-			station_pos[k] = Vector3(float(d[k][0]), 0, float(d[k][1]))
-			station_rot[k] = float(d[k][2])
-			if station_nodes.has(k):
-				station_nodes[k].position = station_pos[k]
-				station_nodes[k].rotation.y = station_rot[k]
-	if stationen:
-		stationen.neu_platzieren.call_deferred()  # Update 95: Brett sucht nach dem Umstellen wieder eine freie Seite
-	if umzug and in_game:
-		umzug.nachziehen("")  # Update 109: Holzhof, Regal, eigene Bäume, Wege folgen den geladenen Plätzen
-
-
-func _stations_data() -> Dictionary:
-	var d := {}
-	for k in station_pos:
-		d[k] = [station_pos[k].x, station_pos[k].z, station_rot.get(k, 0.0)]
-	return d
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -8560,7 +8479,6 @@ func _update_base_visuals() -> void:
 
 func toggle_build() -> void:
 	build_mode = not build_mode
-	moving_station = ""
 	if foerder and not build_mode:
 		foerder.bau_ende()
 	if build_mode:
@@ -8590,15 +8508,7 @@ func _set_ghost(key: String) -> void:
 	build_ghost_key = key
 	if key == "":
 		return
-	if key.begins_with("st:") and umzug:
-		build_ghost = umzug.geist(key.substr(3))  # Update 109: echte Form der Station
-	elif key.begins_with("st:"):
-		build_ghost = Node3D.new()
-		_box(Vector3(7, 0.3, 7), Vector3(0, 0.15, 0), Color.WHITE, build_ghost, false)
-		_box(Vector3(0.6, 2.5, 0.6), Vector3(0, 1.25, 0), Color.WHITE, build_ghost, false)
-		_box(Vector3(0.5, 0.5, 2.0), Vector3(0, 0.6, -2.5), Color.WHITE, build_ghost, false)  # Pfeil nach vorne
-	else:
-		build_ghost = _new_piece_node(int(key), Vector3.ZERO, 0.0, false)
+	build_ghost = _new_piece_node(int(key), Vector3.ZERO, 0.0, false)
 	for l in build_ghost.find_children("*", "Light3D", true, false):
 		l.queue_free()
 	add_child(build_ghost)
@@ -8636,25 +8546,19 @@ func _build_tick() -> void:
 	p = werkstatt.stack(o, d, p) if werkstatt else p  # Update 59: auf Boeden, Waenden, Plattformen weiterbauen
 	build_pos = p
 	var why := ""
-	if moving_station != "":
-		_set_ghost("st:" + moving_station)
-		why = can_move_station(moving_station, p)
-		if why == "" and umzug:
-			why = umzug.frei(moving_station, p, build_rot)
+	var avail := _avail_pieces()
+	build_sel = clampi(build_sel, 0, avail.size() - 1)
+	_set_ghost(str(avail[build_sel]))
+	if foerder and foerder.ist_band(avail[build_sel]):  # Update 93: Fließband ziehen
+		why = foerder.bau_tick(p)
 	else:
-		var avail := _avail_pieces()
-		build_sel = clampi(build_sel, 0, avail.size() - 1)
-		_set_ghost(str(avail[build_sel]))
-		if foerder and foerder.ist_band(avail[build_sel]):  # Update 93: Fließband ziehen
-			why = foerder.bau_tick(p)
-		else:
-			if foerder:
-				foerder.bau_ende()
-			why = can_place(avail[build_sel], p)
-		if why == "" and wood_store < int(PIECES[avail[build_sel]].cost):
-			why = "Zu wenig Holz in der Truhe"
-		if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)) * geld_s():
-			why = "Zu wenig Geld (Deko-Shop)"
+		if foerder:
+			foerder.bau_ende()
+		why = can_place(avail[build_sel], p)
+	if why == "" and wood_store < int(PIECES[avail[build_sel]].cost):
+		why = "Zu wenig Holz in der Truhe"
+	if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)) * geld_s():
+		why = "Zu wenig Geld (Deko-Shop)"
 	build_ok = why == ""
 	build_ghost.position = p
 	build_ghost.rotation.y = build_rot
@@ -8685,12 +8589,6 @@ func _build_input(event: InputEvent) -> bool:
 			MOUSE_BUTTON_LEFT:
 				if not build_ok:
 					play_sfx("pop", null, -4.0, 0.5)
-				elif moving_station != "":
-					req_move_station.rpc_id(1, moving_station, build_pos, build_rot)
-					moving_station = ""
-					build_rot = 0.0
-					if umzug:
-						umzug.fertig()
 				elif foerder and foerder.ist_band(avail[build_sel]):
 					foerder.bau_klick(build_pos)
 				else:
@@ -8699,11 +8597,6 @@ func _build_input(event: InputEvent) -> bool:
 					play_sfx("klack", build_pos, -2.0, randf_range(0.9, 1.1))
 				return true
 			MOUSE_BUTTON_RIGHT:
-				if moving_station != "":
-					moving_station = ""
-					if umzug:
-						umzug.fertig()
-					return true
 				if foerder and foerder.bau_abbruch():
 					return true
 				var hit: Dictionary = local_player._aim(14.0)
@@ -8718,35 +8611,15 @@ func _build_input(event: InputEvent) -> bool:
 		if event.physical_keycode == KEY_R:
 			build_rot = fmod(build_rot + PI / 4.0, TAU)
 			return true
-		if event.physical_keycode == KEY_G:
-			if moving_station != "":
-				moving_station = ""
-			else:
-				var best := ""
-				var bd := 7.0
-				for k in station_pos:
-					var dd := build_pos.distance_to(_flat(station_pos[k]))
-					if dd < bd:
-						bd = dd
-						best = k
-				if best == "":
-					notify_local("Schau ein Gebäude an und tipp auf [Umziehen]." if mobile else "Zeig mit dem Bau-Cursor auf ein Gebäude und drücke [G].")
-				else:
-					moving_station = best
-					build_rot = station_rot.get(best, 0.0)
-					notify_local(("%s umziehen: schau, wo es hin soll, dann [Abstellen]" if mobile else "%s verschieben: Linksklick = hier abstellen, [R] drehen, Rechtsklick = abbrechen") % BUILDINGS[best].name)
-			return true
 	return false
 
 
 func build_hint() -> String:
 	if mobile:  # was die Knöpfe tun, steht auf den Knöpfen
-		return "%s verschieben" % BUILDINGS[moving_station].name if moving_station != "" else "Holz im Lager: %s" % fmt(wood_store)
-	if moving_station != "":
-		return "%s verschieben   [Linksklick] abstellen   [R] drehen   [Rechtsklick] abbrechen" % BUILDINGS[moving_station].name
+		return "Holz im Lager: %s" % fmt(wood_store)
 	var avail := _avail_pieces()
 	var t: int = avail[clampi(build_sel, 0, avail.size() - 1)]
-	return "BAUEN  ·  Holz im Lager: %s\n[Mausrad] Teil wählen   [R] drehen   [Linksklick] bauen   [Rechtsklick] abreißen   [G] Gebäude verschieben   [B] fertig" % fmt(wood_store) if t >= 0 else ""
+	return "BAUEN  ·  Holz im Lager: %s\n[Mausrad] Teil wählen   [R] drehen   [Linksklick] bauen   [Rechtsklick] abreißen   [B] fertig" % fmt(wood_store) if t >= 0 else ""
 
 
 func teleport_to(p: Vector3) -> void:
@@ -10585,7 +10458,7 @@ func _selftest() -> void:
 		unlocked_zone = uz0
 		req_skip_song()
 		await get_tree().create_timer(3.5).timeout
-		# Version 7: Truhe, Bauen, Werkbank, Gebaeude verschieben, Basis-Stufe
+		# Version 7: Truhe, Bauen, Werkbank, Basis-Stufe
 		var l30 := []
 		for k in 30:
 			l30.append([2, 1.0])
@@ -10701,27 +10574,10 @@ func _selftest() -> void:
 			fails.append_array(funktionen.selbsttest())
 		if bauwerk:  # C-Liste: Turm (liefern, Säge, Abschnitte, Bonus), Wochen-Wettbewerb (Siegerehrung, solo), Skulpturen (schnitzen, ersetzen)
 			fails.append_array(bauwerk.selbsttest())
-		# Update 109: Holzfäller-Viertel (gerodet, Platz für Stationen) + Umzug mit Platz-Prüfung
+		# Update 109: Holzfäller-Viertel (gerodet)
 		viertel._roden()
 		var f109: Array = viertel.pruef() + campschmuck.pruef()
-		var vz: Vector3 = viertel.node.global_transform * Vector3(-3.5, 0, -4.0)
-		umzug._sammeln("rad")
-		if umzug.frei("rad", vz, 0.0) != "" or can_move_station("rad", vz) != "":
-			f109.append("frei " + umzug.frei("rad", vz, 0.0) + can_move_station("rad", vz))
-		if umzug.frei("rad", station_pos.schmiede, 0.0) == "" or umzug.frei("rad", FIRE_POS, 0.0) == "":
-			f109.append("blockt nicht")
-		var g109: Node3D = umzug.geist("schmiede")
-		if g109.get_child_count() < 2:
-			f109.append("geist")
-		g109.free()
-		var rad109: Vector3 = station_pos.rad
-		req_move_station("rad", vz, 0.0)
-		if station_pos.rad != Vector3(roundf(vz.x), 0, roundf(vz.z)):
-			f109.append("umzug " + str(station_pos.rad))
-		req_move_station("rad", rad109, 0.0)
-		if station_pos.rad.distance_to(rad109) > 0.8 or lplan.am_platz("rad") == false:
-			f109.append("zurück")
-		if campwege.mehr.get(viertel.NAME, Vector3.INF) == Vector3.INF or not umzug.kann("schmiede") or umzug.kann("teich"):
+		if campwege.mehr.get(viertel.NAME, Vector3.INF) == Vector3.INF:
 			f109.append("ziele")
 		if not f109.is_empty():
 			fails.append("u109 " + str(f109))
@@ -10794,10 +10650,6 @@ func _selftest() -> void:
 		if base_level != 2:
 			fails.append("basis")
 		req_place(10, bp, PI / 2.0)
-		var new_rad := Vector3(17, 0, 207)
-		req_move_station("rad", new_rad, PI)
-		if station_pos.rad != new_rad:
-			fails.append("verschieben:" + can_move_station("rad", new_rad))
 		# Version 8: Fabrik, Markt, Luftschiff
 		money = 1e6
 		fab_apply("fabrik")
@@ -11914,23 +11766,6 @@ func _shot() -> void:
 			day_time = 0.4
 			var wp: Vector3 = campwege._weiser_pos(_flat(FIRE_POS), Vector3(-1, 0, 0))
 			_pose(wp + Vector3(2.5, 0.5, -2.5), wp + Vector3(0, 1.6, 0), 0.0)])
-		shot_posen.append(["umzug", func():
-			day_time = 0.4
-			var rp: Vector3 = _flat(station_pos.rad)
-			_pose(rp + Vector3(3.0, 0.5, 9.0), rp + Vector3(1.0, 0, 3.0), -0.45)
-			await get_tree().create_timer(0.3).timeout
-			umzug.starten("rad")
-			await get_tree().create_timer(0.6).timeout])
-		shot_posen.append(["umzug_rot", func():
-			var sp: Vector3 = _flat(station_pos.schmiede)
-			_pose(sp + Vector3(9.0, 0.5, 5.0), sp + Vector3(0, 0, 0), -0.4)
-			await get_tree().create_timer(0.6).timeout
-			print("U109POSE umzug_rot ", build_ok, " ", aim_text)])
-		shot_posen.append(["umzug_viertel", func():
-			_pose(vn.global_transform * Vector3(0, 0.5, -4.0), vn.global_transform * Vector3(0, 0, 2.0), -0.45)
-			await get_tree().create_timer(0.6).timeout
-			print("U109POSE umzug_viertel ", build_ok, " ", aim_text, " lokal ", vn.global_transform.affine_inverse() * build_pos)
-			umzug.fertig()])
 	if "--u105" in args and local_player and holzhof and holzhof.node:  # Update 105: Kontrollbilder Holzhof
 		var hn: Node3D = holzhof.node
 		shot_posen.append(["hof", func():
@@ -12471,28 +12306,6 @@ func _shot() -> void:
 			print("U109CHECK ", z)
 		print("U109CHECK ende ", z109.size() - 1, " Treffer, ohne Weg: ", campwege.ohne_weg)
 		print("U109CHECK laternen an Wegen ", viertel.laternen_weg.size(), " am Platz ", campwege.platz_laternen().size())
-		for k109 in ["rad", "auktion"]:  # Umzug ins Holzfäller-Viertel: passt alles noch (Wege, Deko, Holzhof ...)?
-			umzug._sammeln(k109)
-			var ziel109 := Vector3.INF
-			for lz in [-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0]:  # erster freier Platz im Viertel (wie ein Spieler ihn sucht)
-				for lx in ([-3.0, -1.0] if k109 == "rad" else [7.0, 5.0, 3.0, 1.0, -1.0, -3.0]):
-					var q109: Vector3 = viertel.node.global_transform * Vector3(lx, 0, lz)
-					if ziel109 == Vector3.INF and umzug.frei(k109, q109, viertel.node.rotation.y + PI) == "" and can_move_station(k109, q109) == "":
-						ziel109 = q109
-			print("U109CHECK umzug ", k109, " nach ", ziel109, " frei=", ziel109 != Vector3.INF)
-			if ziel109 == Vector3.INF:
-				continue
-			req_move_station(k109, ziel109, viertel.node.rotation.y + PI)
-			if k109 == "rad":
-				await get_tree().create_timer(1.5).timeout
-		await get_tree().create_timer(1.5).timeout
-		campwege._bauen()
-		viertel.laternen_neu()
-		viertel._roden()
-		var u109: Array = await preload("res://campcheck.gd").pruef(self)
-		for z in u109:
-			print("U109CHECK nach-umzug ", z)
-		print("U109CHECK umzug-ende ", u109.size() - 1, " Treffer, ohne Weg: ", campwege.ohne_weg, ", rad ", station_pos.rad, " auktion ", station_pos.auktion)
 		get_tree().quit()
 	if "--u104check" in args and regal:
 		await get_tree().create_timer(8.0).timeout
@@ -17041,7 +16854,7 @@ func _build_bar_tick() -> void:
 		build_bar.offset_right = 560
 		build_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ui_root.add_child(build_bar)
-	var show := build_mode and moving_station == "" and overlay_kind == ""
+	var show := build_mode and overlay_kind == ""
 	build_bar.visible = show
 	if not show:
 		return
