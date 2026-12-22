@@ -240,6 +240,20 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+## Anruf, Zurück-Geste, andere App: das Loslassen kommt dann nie an
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_APPLICATION_FOCUS_OUT or was == NOTIFICATION_APPLICATION_PAUSED or was == NOTIFICATION_WM_GO_BACK_REQUEST:
+		if main and is_inside_tree():
+			loslassen()
+			maus_weg = false
+
+
+## Verbindung weg oder zurück ins Menü: sonst läuft die Figur im nächsten Spiel von allein los
+func _exit_tree() -> void:
+	for a in InputMap.get_actions():
+		Input.action_release(a)
+
+
 ## Fenster geht auf, Film startet ...: nichts darf gedrückt hängen bleiben
 func loslassen() -> void:
 	for f in finger.values():
@@ -282,18 +296,18 @@ func eingabe(e: InputEvent) -> bool:
 			return true  # beim Umschauen darf die nachgemachte Maus nicht auch noch drehen oder knipsen
 		if e is InputEventMouseButton:
 			if e.pressed:
-				maus_weg = not _knopf_bei(e.position).is_empty() or _joy_feld(e.position)
+				maus_weg = not _knopf_bei(e.position - position).is_empty() or _joy_feld(e.position - position)
 				return maus_weg
 			var war := maus_weg
 			maus_weg = false
 			return war
 		return maus_weg
 	if e is InputEventScreenTouch:
-		return _an(e.index, e.position) if e.pressed else _aus(e.index)
+		return _an(e.index, e.position - position) if e.pressed else _aus(e.index)
 	if e is InputEventScreenDrag and finger.has(e.index):
 		var f: Dictionary = finger[e.index]
 		if f.art == "joy":
-			joy_ort = e.position
+			joy_ort = e.position - position
 			_joy_setzen((e.position - joy_mitte) / JOY_R)
 		elif f.art == "blick" or f.b.has("blick"):
 			_blick(e.relative)
@@ -649,6 +663,34 @@ func selbsttest() -> Array:
 			var soll: String = paar[1] if id == paar[0] else "spiel"
 			if lage() != soll:
 				f.append("touch: nach %s ist die Lage %s" % [id, lage()])
+	# beim Bauen: der zweite Finger setzt nichts, der Bauen-Knopf schon
+	main.toggle_build()
+	await warte.call(0.3)
+	for paar in [[TIPP, false], [GERAET, true]]:
+		var e := InputEventMouseButton.new()
+		e.device = paar[0]
+		e.button_index = MOUSE_BUTTON_WHEEL_UP
+		e.pressed = true
+		if main._build_input(e) != paar[1]:
+			f.append("touch: Bauen hört auf Gerät %d falsch" % paar[0])
+	main.toggle_build()
+	await warte.call(0.3)
+	# Rand für das Kamera-Loch: Knöpfe rücken mit und treffen noch. Anruf: nichts bleibt gedrückt
+	main.rand_setzen(Vector2(60, 0), Vector2(40, 0))
+	await warte.call(0.3)
+	_tipp(0, _finde("axt") + position, true)
+	await warte.call(0.2)
+	if position.x < 1.0 or not Input.is_action_pressed("chop"):
+		f.append("touch: Axt mit Rand nicht getroffen (%.0f)" % position.x)
+	_tipp(1, position + size * Vector2(0.12, 0.75), true)
+	_wisch(1, position + size * Vector2(0.12, 0.75), Vector2(0, -JOY_R * 1.5))
+	notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	await warte.call(0.2)
+	for a in ["chop", "sprint", "move_forward"]:
+		if Input.is_action_pressed(a):
+			f.append("touch: %s hängt nach Anruf" % a)
+	main.rand_setzen(Vector2.ZERO, Vector2.ZERO)
+	await warte.call(0.2)
 	# Ansicht von oben und zurück
 	for an in [true, false]:
 		main.sicht_oben(an)
