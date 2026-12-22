@@ -1,7 +1,7 @@
 extends Node
 ## Update 81 "Fortschritt mit Gaensehaut" (Adrian: "progression soll sich besonderer anfuehlen",
 ## "upgrades sollen sich besser anfuehlen ... glücksgefühle ... aber nicht zu schnell vorran"):
-## - Banner bei besonderen Momenten (Zone, Meister, jede 5. Stufe), normale Stufen nur eine kleine Zeile (Update 146)
+## - Banner bei besonderen Momenten (Zone, Meister, jede 5. Stufe), normale Stufen nur eine kleine Zeile (Update 147)
 ## - Probeschlag: der erste Schlag nach einer neuen Axt-Stufe zeigt alt gegen neu
 ## - Zonen-Tor-Zeremonie: Fanfare, Feuerwerk, neue Holzart und ihr Wert
 ## - Gluecks-Karten bei jedem 5. Upgrade-Level und jeder neuen Zone: 3 verdeckte Karten, eine ziehen,
@@ -49,7 +49,7 @@ func _naechstes() -> void:
 		busy = false
 		return
 	busy = true
-	while main.overlay_kind != "":  # Update 146 (Adrian: "im Weg, wenn man was drücken will"): nie über einem offenen Fenster
+	while main.overlay_kind != "":  # Update 147 (Adrian: "im Weg, wenn man was drücken will"): nie über einem offenen Fenster
 		await get_tree().create_timer(0.3).timeout
 	var d: Array = queue.pop_front()
 	var p := PanelContainer.new()

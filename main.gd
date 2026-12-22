@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 144  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 146  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -436,7 +436,9 @@ var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an de
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
-var schrift: Node  # Update 146: schrift.gd (lesbare Schilder)
+var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
+var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
+var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
@@ -1405,9 +1407,15 @@ func _build_world() -> void:
 	holzhof.name = "HolzhofLogik"
 	holzhof.main = self
 	add_child(holzhof)
-	schrift = preload("res://schrift.gd").new()  # Update 146: Schrift in der Welt lesbar
+	schrift = preload("res://schrift.gd").new()  # Update 147: Schrift in der Welt lesbar
 	schrift.main = self
 	add_child(schrift)
+	hallen = preload("res://hallen.gd").new()  # Update 147: Werkstatt, Holzlager, Markthalle
+	hallen.main = self
+	add_child(hallen)
+	kreise = preload("res://kreise.gd").new()  # Update 147: Abgabe-Kreise am Boden
+	kreise.main = self
+	add_child(kreise)
 	schilder = preload("res://schilder.gd").new()  # Update 132
 	schilder.main = self
 	add_child(schilder)
@@ -1658,6 +1666,7 @@ func _build_world() -> void:
 	draussen.bauen()  # Update 122
 	bauwerk.bauen()  # C-Liste
 	viertel.bauen()
+	hallen.bauen()
 	schilder.bauen()  # Update 132
 	campschmuck.bauen()
 	for i in TEMPLES.size():
@@ -1805,7 +1814,7 @@ func zone_at(p: Vector3) -> int:
 ## (Holzwerte, Preise, Belohnungen) mit demselben Faktor kleiner, pro Zone x0.33. Das Verhältnis Preis zu Einkommen
 ## bleibt in jeder Zone genau wie vorher, nur die Zahlen bleiben klein (Werkzeug in Zone 25 ~3 Mio statt ~10^17).
 ## Geld in der Tasche wird beim Zonenwechsel nicht kleiner: das ist der kleine Schub einer neuen Zone.
-## Update 146: ab Zone 9 nur noch x0.49. Mit 0.33 war ein Stamm in Zone 25 fast nichts mehr wert (Prüf-Spieler: Zone 10
+## Update 147: ab Zone 9 nur noch x0.49. Mit 0.33 war ein Stamm in Zone 25 fast nichts mehr wert (Prüf-Spieler: Zone 10
 ## 10 K pro Minute, Zone 25 nur 90). Jetzt bleibt Holz gleich viel wert und das Einkommen wächst langsam weiter.
 const GELD_S := 0.33
 const GELD_SPAET := 0.49
@@ -2052,7 +2061,7 @@ func _build_hain() -> void:
 	for side in [[Vector3(0, 0, -h), Vector3(h * 2 - 0.4, 1.4, 0.4)], [Vector3(0, 0, h), Vector3(h * 2 - 0.4, 1.4, 0.4)],  # Update 109: Ecken nicht doppelt
 			[Vector3(-h, 0, 0), Vector3(0.4, 1.4, h * 2)], [Vector3(h, 0, 0), Vector3(0.4, 1.4, h * 2)]]:
 		_box(side[1], HAIN_POS + side[0] + Vector3(0, 0.7, 0), Color(0.55, 0.35, 0.2), hain_fence)
-	_label("EWIGER HAIN\nwächst immer wieder nach   [E]", HAIN_POS + Vector3(h + 1, 4, 0), hain_fence, 80)
+	_label("Wächst immer wieder nach", HAIN_POS + Vector3(h + 1, 4, 0), hain_fence, 80)
 
 
 # ---------------------------------------------------------------- Wald (zehntausende Baeume, in Bloecken)
@@ -4414,6 +4423,9 @@ func _build_ui() -> void:
 	overlay = PanelContainer.new()
 	overlay.custom_minimum_size = Vector2(640, 0)
 	oc.add_child(overlay)
+	oc.sort_children.connect(func():  # Update 147: jeder neue Aufbau setzte das Fenster kurz auf klein zurück, es sprang zwischen klein und groß
+		if guistil:
+			overlay.scale = Vector2.ONE * guistil.groesse())
 	var ov := VBoxContainer.new()
 	ov.add_theme_constant_override("separation", 8)
 	overlay.add_child(ov)
@@ -5252,7 +5264,7 @@ func _update_goal() -> void:
 	for h in helpers:
 		hsum += int(h)
 	if carry.get(_my_id(), 0) >= bag_cap():
-		tip = "Rucksack voll! Bring das Holz zur Sägemühle oder zu einem Laster."
+		tip = "Rucksack voll! Folge den Pfeilen am Boden zum grünen Kreis."
 	elif money >= tool_price() and tool_level < 3:
 		tip = "Tipp: Am Amboss in der Schmiede kannst du deine Axt schleifen!"
 	elif hsum == 0 and hmarkt and not prog.get("bew", []).is_empty() and money >= hmarkt.preis(prog.bew[0]):
@@ -5916,7 +5928,7 @@ func spin_cost() -> float:
 	return maxf(50.0, floorf(money * 0.1))
 
 
-## Holz einsammeln und verkaufen passiert automatisch, wenn man in der Naehe ist.
+## Holz einsammeln passiert automatisch, wenn man in der Nähe ist. Verkaufen und Abgeben: kreise.gd.
 func _local_auto(delta: float) -> void:
 	if local_player == null or not is_instance_valid(local_player):
 		return
@@ -5935,19 +5947,6 @@ func _local_auto(delta: float) -> void:
 					continue
 				pickup_acc = 0.05
 				req_pickup.rpc_id(1, id)
-				break
-	sell_acc -= delta
-	if sell_acc <= 0.0 and carry.get(me, 0) > 0 and fab_open and fab_lvl[0] > 0 and _flat(pp).distance_to(FAB_POS + Vector3(-11, 0, 0)) < 5.0:
-		sell_acc = 0.8
-		req_fab_deposit.rpc_id(1)
-	if sell_acc <= 0.0 and carry.get(me, 0) > 0 and not ship.is_empty() and _flat(pp).distance_to(_flat(station_pos.hafen)) < 8.0:
-		sell_acc = 0.8
-		req_ship_deliver.rpc_id(1)
-	if sell_acc <= 0.0 and carry.get(me, 0) > 0:
-		for p in sell_points():
-			if _flat(pp).distance_to(_flat(p)) < 9.0:
-				sell_acc = 0.6
-				req_sell.rpc_id(1)
 				break
 
 
@@ -8052,7 +8051,7 @@ func can_place(type: int, p: Vector3) -> String:
 		return "Da ist die Straße"
 	var fl := lplan.flaeche(p, "", 0.0) if p.y < 2.5 else ""
 	if fl != "":
-		return "Der Platz gehört zu: " + str(LP.PLAN[fl][5])
+		return "Der Platz gehört zu: " + str(LP.PLAN.get(fl, LP.HALLEN.get(fl))[5])
 	if p.y < 6.0 and _tree_near(p, PIECES[type].r * 0.8):
 		return "Da steht ein Baum"
 	if pieces.size() >= MAX_PIECES:
@@ -9620,6 +9619,8 @@ func _apply_settings() -> void:
 	_ui_groesse()
 	if overlay and guistil:
 		overlay.scale = Vector2.ONE * guistil.groesse()
+		if overlay_kind != "":
+			_fit_overlay.call_deferred()  # sonst ragt ein größeres Fenster aus dem Bild
 	if compass:  # Adrian 18:21: Kompass-Leiste größer und einstellbar
 		var ks := clampf(float(cfg.get("kompass", 1.3)), 0.8, 2.0)
 		compass.offset_left = -310.0 * ks
@@ -9691,7 +9692,7 @@ func _settings_slider(parent: Node, text: String, k: String, lo: float, hi: floa
 	val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var show := func(x: float): val.text = ("%d" % int(x) if step >= 1.0 else "%.2f" % x) + suffix
 	show.call(s.value)
-	if k in ["menu", "hud"]:  # Update 146: das Fenster wächst selbst mit, darum gilt der Wert erst beim Loslassen
+	if k in ["menu", "hud"]:  # Update 147: das Fenster wächst selbst mit, darum gilt der Wert erst beim Loslassen
 		var zieht := [false]
 		s.drag_started.connect(func(): zieht[0] = true)
 		s.drag_ended.connect(func(_neu: bool):
@@ -10427,6 +10428,8 @@ func _selftest() -> void:
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
+		fails.append_array(hallen.selbsttest())
+		fails.append_array(kreise.selbsttest())
 		if ui_root and local_player:  # Update 105: jedes Upgrade-Fenster baut sich ohne Fehler auf
 			fails.append_array(upgf.selbsttest())
 			for ort in upgf.ORTE:
@@ -12032,7 +12035,7 @@ func _shot() -> void:
 		await get_tree().create_timer(17.0).timeout
 		await preload("res://campcheck.gd").ziele(self)
 		get_tree().quit()
-	if "--schriftcheck" in args and schrift:  # Update 146: alle Schilder als Bilderbogen
+	if "--schriftcheck" in args and schrift:  # Update 147: alle Schilder als Bilderbogen
 		await get_tree().create_timer(17.0).timeout
 		await schrift.bogen()
 		get_tree().quit()
@@ -14097,7 +14100,7 @@ func show_banner(title: String, sub: String) -> void:
 	var l := _lbl(v, 18)
 	l.text = sub
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Update 146: Banner fängt keinen Mausklick ab
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Update 147: Banner fängt keinen Mausklick ab
 	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui_root.add_child(pc)
 	pc.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -15944,6 +15947,7 @@ func lumi_talk() -> void:
 	var lines := [goal_label.text.replace("ZIEL: ", "Dein Ziel: ") if goal_label else "", finale.progress_text(),
 		"Tipp: Bäckerin Berta und Mitspielen mit der Band geben dir mehr Schaden. Alles stapelt sich!",
 		"Tipp: Im Rucksack [Tab] unten bei \"Liste & Verkauf\" kannst du Wertsachen in Mengen verkaufen.",
+		"Tipp: Auf der Rangliste im Camp ist deine Zeile gold.",
 		"Tipp: Domino-Kraft hängt in der Baumeister-Hütte am Tisch der Schmiede. Jede Stufe reißt mehr Bäume mit.",
 		"Du machst das super! Ich fliege hier am Lagerfeuer rum, wenn du mich brauchst."]
 	lumi_say(str(lines[randi() % lines.size()]))
@@ -20369,7 +20373,7 @@ func _goldaffe_mat() -> StandardMaterial3D:
 func _monkey_hat(head: Node3D) -> Node3D:
 	var hat := Node3D.new()
 	hat.position = Vector3(0, 0.52, 0.02)
-	hat.scale = Vector3.ONE * 1.18  # Affenkopf ist seit Update 146 größer
+	hat.scale = Vector3.ONE * 1.18  # Affenkopf ist seit Update 147 größer
 	hat.rotation.z = 0.2
 	head.add_child(hat)
 	var red := Color(0.78, 0.12, 0.1)

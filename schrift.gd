@@ -1,5 +1,5 @@
 extends Node
-## Update 146 Schrift in der Welt (Adrian: "man erkennt ja nirgendwo schrift ordentlich"): jedes feste Schild bekommt
+## Update 147 Schrift in der Welt (Adrian: "man erkennt ja nirgendwo schrift ordentlich"): jedes feste Schild bekommt
 ## ein helles Papier-Feld hinter dunkler Schrift und wird so groß, wie sein Brett es zulässt. Helle Schrift bekommt einen dunklen Rand.
 ## Läuft von allein für jedes Label3D, das nicht zur Kamera dreht. Ausnahme: l.set_meta("schrift_frei", true)
 
@@ -60,7 +60,7 @@ func pruefen(von: Vector3, alle := false) -> void:
 		var l: Label3D = w.get_ref()
 		if l == null or not l.is_inside_tree() or not _meins(l):
 			continue
-		if not alle and (l.global_position.distance_to(von) > NAH or l.text == "" or Time.get_ticks_usec() - zeit > 3000):
+		if not alle and (l.global_position.distance_to(von) > NAH or l.text == "" or not l.is_visible_in_tree() or Time.get_ticks_usec() - zeit > 3000):
 			rest.append(w)
 			continue
 		_aufnehmen(l)
@@ -286,51 +286,78 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 
 # ---------------------------------------------------------------- Prüfen (--schriftcheck, mit Bild)
 
-## Alle Schriften einpassen, auflisten und als Bögen fotografieren (snap_schrift_00.png ...)
+## Alle Schriften einpassen, auflisten und als Bögen fotografieren (snap_schrift_00.png ...). --teil=2/6: nur ein Sechstel, für parallele Läufe
 func bogen() -> void:
+	var teil := [1, 1]
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--teil="):
+			teil = Array(a.get_slice("=", 1).split("/")).map(func(x): return int(x))
 	for i in 6:
 		pruefen(Vector3.ZERO, true)
 		await get_tree().process_frame
+	get_tree().paused = true  # Spiel und Hauptbild stehen: nur noch das kleine Prüfbild wird gerechnet
+	get_viewport().disable_3d = true
+	main.ui_root.visible = false
+	if main.local_player:
+		main.local_player.visible = false
+	const GR := Vector2i(400, 225)
+	var sv := SubViewport.new()
+	sv.size = GR
+	sv.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	main.add_child(sv)
 	var kam := Camera3D.new()
 	kam.fov = 50.0
-	main.add_child(kam)
+	kam.far = 40.0
+	sv.add_child(kam)
 	kam.current = true
-	main.ui_root.visible = false
-	const GR := Vector2i(400, 225)
+	var gruppe := {}  # Label -> seine Gruppe
+	for g in gruppen:
+		for e in g.alle:
+			gruppe[e.l] = g
 	var bild: Image
 	var n := 0
-	var ziele := gruppen.map(func(g): return [g.alle[0].l, g])
-	for l in main.find_children("*", "Label3D", true, false):  # auch die eigenen Tafeln
-		if l.has_meta("schrift_bogen"):
-			ziele.append([l, {}])
-	for z in ziele:
-		var l: Label3D = z[0]
-		if not is_instance_valid(l) or not l.is_visible_in_tree() or l.text == "":
+	var fotos := []  # [Mitte, Richtung, Umkreis, Nummer]
+	for l in main.find_children("*", "Label3D", true, false):
+		if l.text.strip_edges() == "" or l.get_viewport() != get_viewport():
 			continue
-		var g: Dictionary = z[1]
-		var a := l.global_transform * l.get_aabb()
-		var hoch := l.font_size * l.pixel_size * l.global_basis.get_scale().y
-		print("SCHRIFT %d %s \"%s\" zeile=%.1fcm k=%.2f brett=%s hell=%s" % [n, l.get_parent().name, l.text.replace("\n", "/").left(40), hoch * 100.0, g.get("k", 1.0),
-			"%.2fx%.2f" % [g.brett.rect.size.x, g.brett.rect.size.y] if not g.is_empty() and not g.brett.is_empty() else "-", g.get("hell", "")])
-		var weit := clampf(a.size.length() * 1.5, 0.9, 7.0)
-		kam.global_position = a.get_center() + l.global_basis.z.normalized() * weit + l.global_basis.x.normalized() * weit * 0.2
-		kam.look_at(a.get_center())
-		if main.local_player:
-			main.local_player.global_position = a.get_center() + Vector3(0, 0.3, 6)
-			main.local_player.visible = false
-		for i in 3:
-			await get_tree().process_frame
+		var g: Dictionary = gruppe.get(l, {})
+		var a: AABB = l.global_transform * l.get_aabb()
+		var m := a.get_center()
+		var zeile := "\"%s\" bei=%s pos=%.0f,%.1f,%.0f zeile=%.0fcm k=%.2f brett=%s art=%s" % [l.text.replace("\n", "/").left(60), str(main.get_path_to(l)).left(50), m.x, m.y, m.z,
+			l.font_size * l.pixel_size * l.global_basis.get_scale().y * 100.0, g.get("k", 1.0),
+			"%.2fx%.2f" % [g.brett.rect.size.x, g.brett.rect.size.y] if not g.is_empty() and not g.brett.is_empty() else "-",
+			"kamera" if l.billboard else ("eigen" if g.is_empty() else ("hell" if g.hell else "papier"))]
+		if not l.is_visible_in_tree():
+			if teil[0] == 1:
+				print("SCHRIFT versteckt ", zeile)
+			continue
+		if posmod(hash(Vector3i((m * 2.0).round())), teil[1]) != teil[0] - 1 and teil[1] > 1:
+			continue
+		var zu: Vector3 = Vector3(0, 0, 1) if l.billboard else l.global_basis.z.normalized()
+		var alt := fotos.filter(func(f): return f[0].distance_to(m) < f[2] and f[1].dot(zu) > 0.95)
+		if not alt.is_empty():
+			print("SCHRIFT mit %d %s" % [alt[0][3], zeile])
+			continue
+		print("SCHRIFT %d %s" % [n, zeile])
+		var weit := clampf(a.size.length() * 1.5, 0.9, 9.0)
+		fotos.append([m, zu, weit * 0.3, n])
+		var auge: Vector3 = m + zu * weit + zu.cross(Vector3.UP) * weit * 0.2
+		kam.look_at_from_position(auge, m, Vector3.UP if absf(zu.y) < 0.9 else -l.global_basis.y if zu.y < 0.0 else l.global_basis.y)
+		sv.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
-		var im := get_viewport().get_texture().get_image()
+		var im := sv.get_texture().get_image()
 		im.convert(Image.FORMAT_RGB8)
-		im.resize(GR.x, GR.y)
 		if bild == null:
 			bild = Image.create(GR.x * 4, GR.y * 4, false, Image.FORMAT_RGB8)
 		bild.blit_rect(im, Rect2i(Vector2i.ZERO, GR), Vector2i(n % 4, (n / 4) % 4) * GR)
 		n += 1
 		if n % 16 == 0:
-			bild.save_png("user://snap_schrift_%02d.png" % (n / 16 - 1))
+			_bogen_sichern(bild, teil[0], n / 16 - 1)
 			bild = null
 	if bild:
-		bild.save_png("user://snap_schrift_%02d.png" % (n / 16))
+		_bogen_sichern(bild, teil[0], n / 16)
 	print("SCHRIFT fertig ", n)
+
+
+func _bogen_sichern(bild: Image, teil: int, nr: int) -> void:
+	bild.save_png("user://snap_schrift_%d_%02d.png" % [teil, nr])

@@ -505,10 +505,12 @@ func _pill_tick() -> void:
 		ort = cam.unproject_position(wo) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) - Vector2(0, pill.size.y * 0.5 + 6.0)
 		if absf(ort.x - mitte.x) < pill.size.x * 0.5 + 16.0 and absf(ort.y - mitte.y) < pill.size.y * 0.5 + 22.0:
 			ort.y = mitte.y - pill.size.y * 0.5 - 22.0  # Fadenkreuz bleibt frei
+	if str(it.ziel[0]) == "lumi" and m.tutor and m.tutor.blase and m.tutor.blase.visible and cam:  # unter Lumi, ihre Sprechblase bleibt frei
+		ort = cam.unproject_position(m.tut_fee.global_position - Vector3(0, 0.55, 0)) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) + Vector2(0, pill.size.y * 0.5 + 8.0)
 	if it.ziel.size() > 1 and str(it.ziel[1]) == "ritzen":
 		ort = Vector2(mitte.x, bild.y - 150.0)  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
 	var karte: Control = m.stationen.karte if m.stationen else null
-	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size)):
+	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size * karte.scale)):
 		ort.y = karte.position.y - pill.size.y * 0.5 - 10.0  # nicht hinter die Info-Karte
 	var rand := pill.size * 0.5 + Vector2(16, 16)
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
@@ -541,6 +543,16 @@ var namen_acc := 0.0
 var namen_an := {}
 
 
+## Update 147: in den Hallen steht der Name am Balken, der schwebende wäre doppelt
+func _in_halle(l: Node) -> bool:
+	if not l.has_meta("halle"):
+		var p := l.get_parent()
+		while p.get_parent() != main and p.get_parent() != null:
+			p = p.get_parent()
+		l.set_meta("halle", main.hallen.BUCHT.has(str(p.name).trim_prefix("station_")))
+	return l.get_meta("halle")
+
+
 func _blick_namen(delta: float) -> void:
 	var cam := main.get_viewport().get_camera_3d()
 	if cam == null:
@@ -553,7 +565,7 @@ func _blick_namen(delta: float) -> void:
 		var kand := []
 		for l in get_tree().get_nodes_in_group("wname"):
 			var lb := l as Label3D
-			if lb == null or not lb.is_visible_in_tree():
+			if lb == null or lb.has_meta("doppelt") or _in_halle(lb) or not lb.is_visible_in_tree():
 				continue
 			var v: Vector3 = lb.global_position - cp
 			var d := v.length()
