@@ -65,7 +65,7 @@ func req_markieren(wild: bool, id: int) -> void:
 
 
 func _kann(k: int, w: Dictionary, hw: Dictionary) -> bool:
-	return not int(w.state) in BESCHAEFTIGT and not main.hmarkt.traeger.has(k) and not hw.get("tired", false) and float(hw.mood) >= 15.0 and not hw.has("erk")
+	return not int(w.state) in BESCHAEFTIGT and not main.hmarkt.traeger.has(k) and not hw.get("tired", false) and float(hw.mood) >= 15.0 and not hw.has("exp")
 
 
 ## Host, aus main._workers_tick. true = der Helfer ist hier beschäftigt
