@@ -143,8 +143,6 @@ func _bau() -> void:
 	m.info_label.offset_right = -66
 	m.info_label.offset_top = 22
 	m.info_label.add_theme_font_size_override("font_size", 15)
-	if m.mobile:
-		return
 	leiste = Control.new()
 	leiste.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	leiste.offset_left = 14
@@ -153,6 +151,7 @@ func _bau() -> void:
 	leiste.offset_bottom = -10
 	leiste.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	leiste.draw.connect(_leiste_draw)
+	leiste.modulate.a = 0.0 if m.mobile else 1.0  # am Handy gibt es dafür Knöpfe (touch.gd)
 	root.add_child(leiste)
 	# Update 89 (Adrian: Leiste nicht am Fadenkreuz): Baum-Leiste oben unter dem Kompass
 	ring = Control.new()
@@ -359,7 +358,7 @@ func _erklaeren() -> void:
 	if main.mobile:
 		return
 	var alt: bool = Input.is_action_pressed("namen") and main.overlay_kind == "" and not main.build_mode and get_window().has_focus()
-	if alt and not maus_frei and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if alt and not maus_frei and main.steuert():
 		maus_frei = true
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif maus_frei and not alt:

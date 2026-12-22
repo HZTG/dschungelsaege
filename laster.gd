@@ -256,8 +256,6 @@ func faehrt_mich(p, delta: float) -> bool:
 
 func _fahren(p, delta: float) -> void:
 	var inp := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if p.mob and main.joy_vec.length() > 0.12:
-		inp = main.joy_vec
 	if not p._playing():
 		inp = Vector2.ZERO
 	var gas := -inp.y

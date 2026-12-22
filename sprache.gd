@@ -10,6 +10,8 @@ const TRENNER := ["[E] ", " – ", "▼ ", "▲ ", "★ ", "✓ ", "○ ", "• 
 const SPEICHER := 6000
 
 static var an: Translation = null
+static var finger := false   # Handy: "[E]" und "Linksklick" heißen wie die Knöpfe auf dem Bildschirm (touch.gd)
+static var nur_finger := false
 static var offen_zeigen := "--englisch" in OS.get_cmdline_user_args()  # Kontrolle: was noch fehlt
 
 var voll := {}      # ganzer Text -> Englisch
@@ -27,9 +29,11 @@ static func setzen(i: int) -> void:
 		TranslationServer.remove_translation(an)
 		an = null
 	TranslationServer.set_locale("de")  # ohne echten Wechsel meldet Godot den fertigen Schildern nichts (englischer Rechner)
-	if i == 1:
+	if i == 1 or finger:
+		nur_finger = i != 1
+		TranslationServer.set_locale("en" if nur_finger else "de")
 		an = new()
-		an.locale = "en"
+		an.locale = "de" if nur_finger else "en"
 		TranslationServer.add_translation(an)
 	TranslationServer.set_locale("en" if i == 1 else "de")
 
@@ -41,7 +45,37 @@ static func weg() -> void:
 		an = null
 
 
+## Handy: Taste am PC -> Knopf auf dem Bildschirm [Muster, deutsch, englisch]. Von oben nach unten, das Genaueste zuerst
+const KNOPF := [["\\[Mausrad-Klick\\]|\\[Mouse wheel click\\]", "[Helfer]", "[Helpers]"], ["(?i)Mausrad-Klick|mouse wheel click|wheel click", "Helfer-Knopf", "helper button"],
+	["\\[Linksklick\\]|\\[Left[- ]click\\]", "[Axt]", "[Axe]"], ["Linksklick", "Axt-Knopf", ""], ["(?i)left[- ]click", "", "axe button"],
+	["\\[Rechtsklick\\]|\\[Right[- ]click\\]", "[Waffe]", "[Weapon]"], ["Rechtsklick", "Waffen-Knopf", ""], ["(?i)right[- ]click", "", "weapon button"],
+	["\\[Leertaste\\]|\\[Space\\]", "[Springen]", "[Jump]"], ["Leertaste", "Springen-Knopf", ""], ["\\bSpace\\b", "", "jump button"],
+	["WASD", "Joystick", "joystick"], ["(Taste|Key) N\\b|\\[N\\]", "[Affen-Sache]", "[Monkey item]"],
+	["\\[E\\]", "[Benutzen]", "[Use]"], ["\\[Q\\]", "[Stamm]", "[Log]"], ["\\[X\\]", "[Axtwurf]", "[Axe throw]"], ["\\[M\\]", "[Karte]", "[Map]"],
+	["\\[Z\\]|\\[Y\\]", "[Tafel]", "[Tablet]"], ["\\[Tab\\]", "[Rucksack]", "[Backpack]"], ["\\[V\\]", "[Ansicht]", "[View]"], ["\\[P\\]", "[Kamera]", "[Camera]"],
+	["\\[K\\]", "[Juwelen]", "[Jewels]"], ["\\[B\\]", "[Bauen]", "[Build]"], ["\\[H\\]", "[Reiten]", "[Ride]"], ["\\[G\\]", "[Haken]", "[Hook]"],
+	["\\[O\\]", "[Werte]", "[Stats]"], ["\\[L\\]", "[Aufgaben]", "[Tasks]"], ["\\[J\\]", "[Tagebuch]", "[Diary]"], ["\\[T\\]", "[Team]", "[Team]"],
+	["\\[C\\]", "[Lupe]", "[Zoom]"], ["\\[U\\]", "[Umziehen]", "[Move]"], ["\\[(Strg|Ctrl)\\]", "[Schleichen]", "[Sneak]"], ["\\[Alt\\]", "[Namen]", "[Names]"],
+	["\\[F4\\]", "[Überspringen]", "[Skip]"], ["\\[F2\\]", "[Code]", "[Code]"], ["\\[R\\]", "[Drehen]", "[Turn]"], ["\\bEsc\\b", "Zurück", "Back"]]
+static var knopf_re: Array = []
+static var knopf_da := RegEx.create_from_string("(?i)\\[|klick|click|WASD|Leertaste|Space|Esc|Taste|Key")
+
+
+static func fuer_finger(s: String, englisch: bool) -> String:
+	if knopf_da.search(s) == null:
+		return s
+	if knopf_re.is_empty():
+		knopf_re = KNOPF.map(func(k): return RegEx.create_from_string(k[0]))
+	for i in KNOPF.size():
+		var neu: String = KNOPF[i][2 if englisch else 1]
+		if neu != "":
+			s = knopf_re[i].sub(s, neu, true)
+	return s
+
+
 func _init() -> void:
+	if nur_finger:
+		return
 	var d = JSON.parse_string(FileAccess.get_file_as_string(DATEI))
 	if d is Dictionary:
 		lernen(d)
@@ -117,7 +151,8 @@ static func _fest(s: String) -> String:
 
 
 func _get_message(src: StringName, _ctx: StringName) -> StringName:
-	return StringName(englisch(String(src)))
+	var s := String(src) if nur_finger else englisch(String(src))
+	return StringName(fuer_finger(s, not nur_finger) if finger else s)
 
 
 func englisch(s: String, tiefe := 0) -> String:

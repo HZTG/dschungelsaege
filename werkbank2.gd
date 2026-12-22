@@ -235,7 +235,7 @@ func use(t: Array) -> void:
 
 ## Ich-Sicht-Basteln: Hände an der Bank, das Stück entsteht unter dem Hammer (craft3d.gd, Stil "schnitzen")
 func _ego(it: String) -> bool:
-	if headless or main.mobile or not main.cfg.get("hand_anim", true) or not STUECKE.has(it):
+	if headless or main.von_oben() or not main.cfg.get("hand_anim", true) or not STUECKE.has(it):
 		return false
 	var c = load("res://craft3d.gd").new()
 	c.datei = GLB
