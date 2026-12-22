@@ -2,7 +2,7 @@ extends Node3D
 ## Dschungelsaege: Hauptszene. Welt, Menues, Netzwerk, Wirtschaft und Spielstand.
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
-const VERSION := 134  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 135  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -4407,7 +4407,7 @@ func _build_ui() -> void:
 	overlay_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	overlay_scroll.add_child(overlay_body)
 	var foot := _lbl(ov, 16, Color(0.85, 0.85, 0.78))
-	foot.text = "Schliessen:  Esc  oder  E"
+	foot.text = "Schließen:  Esc  oder  E"
 	foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	overlay.visible = false
 

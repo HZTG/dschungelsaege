@@ -10,12 +10,14 @@ const TRENNER := ["\n", "  ·  ", " · ", "   ", "  ", ": ", ". ", "! ", "? ", "
 const SPEICHER := 6000
 
 static var an: Translation = null
+static var offen_zeigen := "--englisch" in OS.get_cmdline_user_args()  # Kontrolle: was noch fehlt
 
 var voll := {}      # ganzer Text -> Englisch
 var muster := {}    # Anfang (3 Zeichen, "" = beginnt mit Platzhalter) -> [[RegEx, englische Teile, längstes festes Stück]]
 var merken := {}
 var platz_re := RegEx.create_from_string("%[-+0-9.]*[sdfx%]")
 var tag_re := RegEx.create_from_string("\\[/?(?:b|i|u|center|color|img|font_size|right|url)\\b[^\\]]*\\]")
+var zahl_re := RegEx.create_from_string("(?s)^([-+x×~]?[0-9][0-9.,]*(?: [KMBT](?= ))?[x×%]? +)(.+)$")
 var wort_re := RegEx.create_from_string("[A-Za-zÄÖÜäöüß]{2}")
 
 
@@ -24,6 +26,7 @@ static func setzen(i: int) -> void:
 	if an:
 		TranslationServer.remove_translation(an)
 		an = null
+	TranslationServer.set_locale("de")  # ohne echten Wechsel meldet Godot den fertigen Schildern nichts (englischer Rechner)
 	if i == 1:
 		an = new()
 		an.locale = "en"
@@ -145,11 +148,16 @@ func _suchen(s: String, tiefe: int) -> String:
 				var e := englisch(mit, tiefe + 1)
 				teile[i] = e.left(-1) if satz and i < teile.size() - 1 and e.ends_with(tr_[0]) else e
 			return tr_.join(teile)
+	var z := zahl_re.search(s)  # "3 Baumharz", "4.21 K Stämme"
+	if z:
+		return z.get_string(1) + englisch(z.get_string(2), tiefe + 1)
 	var i := s.rfind(" ")  # bekannter Anfang: "Holzaxt geschliffen" -> "Wooden Axe" + "sharpened"
 	while i > 3:
 		if voll.has(s.left(i)):
 			return voll[s.left(i)] + " " + englisch(s.substr(i + 1), tiefe + 1)
 		i = s.rfind(" ", i - 1)
+	if offen_zeigen:
+		print("OFFEN ", s.c_escape())
 	return s
 
 
@@ -161,7 +169,7 @@ func selbsttest() -> String:
 	t.merken = {}
 	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", " kalt": " cold", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go."})
 	for p in [["Zone 4 frei", "Zone 4 open"], ["[E] Bambus fällen", "[E] Chop Bamboo"], ["Bambus hat 5 % mehr", "Bamboo has 5 % more"], ["BAMBUS", "BAMBOO"],
-			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["Bambus kalt", "Bamboo cold"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"]]:
+			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["Bambus kalt", "Bamboo cold"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"]]:
 		if t.englisch(p[0]) != p[1]:
 			return "%s -> %s" % [p[0], t.englisch(p[0])]
 	return ""

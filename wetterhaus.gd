@@ -234,7 +234,7 @@ func use(_t: Array) -> void:
 
 
 func fuellen() -> void:
-	kopf("WETTERSTATION")
+	kopf("WETTERSTATION", "wetter_sonne")
 	var g: Node = main.guistil
 	var kl := _klima()
 	var ra: GridContainer = g.raster(main.overlay_body)
