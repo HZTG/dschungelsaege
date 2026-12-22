@@ -13,6 +13,7 @@ const GOLD := Color(1.0, 0.8, 0.35)
 const CREME := Color(1.0, 0.95, 0.82)
 const GRUEN := Color(0.2, 0.5, 0.13)
 const ROT := Color(0.62, 0.22, 0.1)
+const MUENZE := preload("res://ui/coin.png")
 const BREITE := 760.0          # alte Fenster werden breiter (Adrian: "größer")
 
 var theme: Theme
@@ -23,6 +24,8 @@ var _plakette: StyleBoxFlat
 var _knoepfe := {}  # normal/hover/pressed -> StyleBoxFlat, die Farben kommen aus dem Look
 var umgebaut := false
 var kopf_med: Control          # Medaillon um overlay_icon
+var schrift: Font              # eigene Kopien der Schrift: gestochen scharf, auch wenn das Fenster groß gezogen ist
+var schrift_fett: Font
 
 
 # ================================================================ Fenster-Rahmen
@@ -41,7 +44,13 @@ func _umbauen() -> void:
 	var m = main
 	var ov: PanelContainer = m.overlay
 	ov.add_theme_stylebox_override("panel", brett())
-	ov.theme = stil_theme()
+	schrift = _scharf(m.font_med)
+	schrift_fett = _scharf(m.font_bold)
+	var th := stil_theme().duplicate() as Theme
+	th.default_font = schrift
+	for typ in ["Button", "SmallButton", "GhostButton", "TabButton", "AnKnopf", "AusKnopf"]:
+		th.set_font("font", typ, schrift_fett)
+	ov.theme = th
 	ov.custom_minimum_size.x = BREITE
 	ov.set_meta("guistil", true)
 	# Kopf: Icon in ein Achteck-Medaillon, Titel auf eine Holz-Plakette, Geld auf ein Schild
@@ -66,6 +75,8 @@ func _umbauen() -> void:
 	var ban: PanelContainer = m.overlay_title.get_parent()
 	_plakette = schild(LOOKS.LOOKS[look].plakette, LOOKS.LOOKS[look].rand, 22, 8)
 	ban.add_theme_stylebox_override("panel", _plakette)
+	m.overlay_title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # sonst Striche neben den Ziffern
+	m.overlay_title.add_theme_font_override("font", schrift_fett)
 	m.overlay_title.add_theme_font_size_override("font_size", 34)
 	m.overlay_title.add_theme_constant_override("outline_size", 8)
 	m.overlay_title.add_theme_color_override("font_outline_color", DUNKEL)
@@ -77,12 +88,99 @@ func _umbauen() -> void:
 	head.add_child(geld)
 	head.move_child(geld, gi)
 	m.overlay_money.reparent(geld, false)
+	m.overlay_money_lbl.add_theme_font_override("font", schrift_fett)
 	# Hilfe-Satz als dunkles Band mit goldenem Strich (ein Satz: "Was mache ich hier?")
 	var hb := schild(Color(0.1, 0.05, 0.02, 0.5), GOLD, 14, 8)
 	hb.set_border_width_all(0)
 	hb.border_width_left = 5
 	m.overlay_help.add_theme_stylebox_override("normal", hb)
 	m.overlay_help.custom_minimum_size.x = BREITE - 80.0
+	m.overlay_help.add_theme_font_size_override("font_size", 18)
+	ov.resized.connect(func(): ov.pivot_offset = Vector2(ov.size.x, ov.size.y * 0.5))
+	m.ui_root.resized.connect(func(): if m.overlay_kind != "": m._fit_overlay.call_deferred())
+
+
+func _scharf(f: Font) -> Font:
+	var ff := f as FontFile
+	return ff.duplicate() if ff else f
+
+
+## Fette Schrift der Fenster, auch für die Bücher
+func fett() -> Font:
+	if not umgebaut:
+		_umbauen()
+	return schrift_fett
+
+
+## Wie groß das Fenster gezeichnet wird: auf jedem Bildschirm gleich groß im Bild (wie upgfenster.gd), nie breiter als der Schirm
+func groesse() -> float:
+	var m = main
+	var g: float = m.menu_s() * maxf(1.0, m.ui_root.size.y / 720.0)
+	return clampf(minf(g, (m.ui_root.size.x - 36.0) / maxf(m.overlay.get_combined_minimum_size().x, BREITE)), 0.35, 6.0)
+
+
+## Größe und Schrift-Schärfe ans Bild anpassen (main._fit_overlay)
+func anpassen() -> float:
+	_titel_einpassen()
+	var g := groesse()
+	var fein := ceilf(g * main.get_window().content_scale_factor * 2.0) * 0.5
+	for f in [schrift, schrift_fett]:
+		if f is FontFile and f.oversampling != fein:
+			f.oversampling = fein
+	return g
+
+
+## Lange Titel (vor allem auf Englisch) werden kleiner statt das Fenster breiter zu machen
+func _titel_einpassen() -> void:
+	var l: Label = main.overlay_title
+	var b: float = main.font_bold.get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+	l.add_theme_font_size_override("font_size", clampi(int(34.0 * 400.0 / maxf(b, 1.0)), 22, 34))
+
+
+## Nach jedem Füllen: macht aus allen Fenstern eine Familie. Keine Schrift unter 16, scharfe Schrift, Bilder auf Papier im Medaillon.
+func glaetten(n: Node, papier := false, glatt := -1) -> void:
+	if glatt < 0:
+		var g: float = groesse() * main.get_window().content_scale_factor * 2.0
+		glatt = CanvasItem.TEXTURE_FILTER_PARENT_NODE if is_equal_approx(g, roundf(g)) else CanvasItem.TEXTURE_FILTER_LINEAR  # krumme Größe: Schrift weichzeichnen, sonst fransen die Buchstaben aus
+	for c in n.get_children():
+		var p := papier or c.has_meta("parch")
+		if c is Label or c is RichTextLabel:
+			c.texture_filter = glatt
+		if c is Label or c is Button or c is LineEdit:
+			if c.get_theme_font_size("font_size") < 16:
+				c.add_theme_font_size_override("font_size", 16)
+			if c.has_theme_font_override("font") and c.get_theme_font("font") == main.font_bold:
+				c.add_theme_font_override("font", schrift_fett)
+		elif c is RichTextLabel:
+			c.add_theme_font_override("bold_font", schrift_fett)
+		elif c is TextureRect and p and not c.has_meta("med") and c.texture and c.texture.resource_path.begins_with("res://icons/") and c.custom_minimum_size.x >= 40.0 and c.custom_minimum_size.x <= 110.0:
+			_rahmen(c)
+		glaetten(c, p, glatt)
+
+
+## Ein schon eingesetztes Bild in ein Medaillon stecken (der Knoten bleibt derselbe)
+func _rahmen(t: TextureRect) -> void:
+	var gr := int(maxf(56.0, t.custom_minimum_size.x * 1.25))
+	var m := _med_rahmen(GOLD, gr)
+	var eltern := t.get_parent()
+	var platz := t.get_index()
+	m.size_flags_horizontal = t.size_flags_horizontal
+	m.modulate.a = 1.0 if t.modulate.a > 0.9 else 0.8
+	t.reparent(m, false)
+	eltern.add_child(m)
+	eltern.move_child(m, platz)
+	_einpassen(t, gr)
+
+
+func _einpassen(t: TextureRect, gr: int) -> void:
+	t.set_meta("med", true)
+	t.custom_minimum_size = Vector2.ZERO
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var rand := gr * 0.14
+	t.offset_left = rand
+	t.offset_top = rand
+	t.offset_right = -rand
+	t.offset_bottom = -rand
 
 
 ## Fenster-Blatt im gewählten Look (looks.gd); alle Fenster teilen sich dieses eine
@@ -177,7 +275,7 @@ func stil_theme() -> Theme:
 		th.set_font("font", typ, main.font_bold)
 	th.set_type_variation("SmallButton", "Button")
 	th.set_font_size("font_size", "Button", 20)
-	th.set_font_size("font_size", "SmallButton", 15)
+	th.set_font_size("font_size", "SmallButton", 17)
 	# Zweitrangige Knöpfe (Schließen-X): dunkles Holz mit Goldrand, rot beim Drüberfahren
 	th.set_type_variation("GhostButton", "Button")
 	var gn: StyleBoxFlat = knopf.call(Color(0.22, 0.12, 0.05), Color(0.85, 0.65, 0.25), 6)
@@ -204,6 +302,36 @@ func stil_theme() -> Theme:
 			th.set_stylebox(s, typ, StyleBoxEmpty.new())
 		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
 			th.set_color(c, typ, Color(1, 0.95, 0.85))
+	for an in [["AnKnopf", Color(0.55, 0.8, 0.32), Color(0.1, 0.22, 0.04)], ["AusKnopf", Color(0.72, 0.66, 0.57), Color(0.3, 0.22, 0.14)]]:  # Schalter: grün = an, grau = aus
+		th.set_type_variation(an[0], "Button")
+		for s in ["normal", "hover", "pressed", "hover_pressed"]:
+			th.set_stylebox(s, an[0], knopf.call(an[1] if s != "hover" else an[1].lightened(0.2), Color(0.3, 0.18, 0.08), 6))
+		for c in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			th.set_color(c, an[0], an[2])
+	# Regler: dicke Holzrinne, goldener Griff-Streifen links; Auswahl-Listen: helles Papier statt Knopf-Gold
+	var rinne := func(bg: Color) -> StyleBoxFlat:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = bg
+		sb.border_color = Color(0.25, 0.14, 0.06)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(5)
+		sb.corner_detail = 1
+		sb.content_margin_top = 6
+		sb.content_margin_bottom = 6
+		return sb
+	th.set_stylebox("slider", "HSlider", rinne.call(Color(0.62, 0.5, 0.36)))
+	th.set_stylebox("grabber_area", "HSlider", rinne.call(Color(0.95, 0.68, 0.22)))
+	th.set_stylebox("grabber_area_highlight", "HSlider", rinne.call(Color(1.0, 0.78, 0.35)))
+	# Rollbalken: breit und golden, damit man sieht, dass es unten weitergeht
+	for s in ["grabber", "grabber_highlight", "grabber_pressed", "scroll"]:
+		var rb: StyleBoxFlat = rinne.call(Color(0.95, 0.68, 0.22) if s == "grabber" else (Color(0.16, 0.08, 0.03) if s == "scroll" else Color(1.0, 0.84, 0.4)))
+		rb.content_margin_left = 7
+		rb.content_margin_right = 7
+		th.set_stylebox(s, "VScrollBar", rb)
+	for s in ["normal", "hover", "pressed", "hover_pressed"]:
+		var ob: StyleBoxFlat = knopf.call(Color(1.0, 0.97, 0.88) if s == "normal" else Color(1.0, 0.9, 0.62), Color(0.36, 0.22, 0.1), 5)
+		ob.content_margin_right = 40
+		th.set_stylebox(s, "OptionButton", ob)
 	theme = th
 	_knoepfe = {"normal": n, "hover": h, "pressed": p}
 	_faerben()
@@ -242,6 +370,12 @@ func selbsttest() -> String:
 	setze_look(99)
 	var oben := look
 	setze_look(war)
+	for k in main.OVERLAY_HELP:  # jedes Fenster braucht ein Bild und einen kurzen Satz; upgfenster.gd hat eigene
+		if main.icon_tex(main.OVERLAY_ICONS.get(k, "st_" + k)) == null or str(main.OVERLAY_HELP[k]).length() > 70:
+			return "Fenster %s ohne Bild oder Satz zu lang" % k
+	for k in main.ITEMS:
+		if main.icon_tex("item_" + k) == null:
+			return "Bild fehlt: item_%s" % k
 	return "" if bilder.size() == LOOKS.LOOKS.size() and oben == LOOKS.LOOKS.size() - 1 and look_namen(1)[1].contains("3") and look_namen(3)[1] == "Bambus" else "Looks %d %d" % [bilder.size(), oben]
 
 
@@ -284,13 +418,8 @@ func medaillon(icon: String, farbe := GOLD, gr := 72, stufe := -1) -> Control:
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tr.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var rand := gr * 0.17
-	tr.offset_left = rand
-	tr.offset_top = rand
-	tr.offset_right = -rand
-	tr.offset_bottom = -rand
 	m.add_child(tr)
+	_einpassen(tr, gr)
 	if stufe >= 0:
 		var b := Control.new()
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -302,7 +431,7 @@ func medaillon(icon: String, farbe := GOLD, gr := 72, stufe := -1) -> Control:
 			var i := PackedVector2Array([Vector2(3, 3), Vector2(27, 3), Vector2(27, 14), Vector2(15, 22), Vector2(3, 14)])
 			b.draw_colored_polygon(i, Color(0.62, 0.2, 0.1) if stufe == 0 else GOLD.darkened(0.1))
 			var t := str(stufe)
-			var f: Font = main.font_bold
+			var f: Font = schrift_fett if schrift_fett else main.font_bold
 			var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
 			b.draw_string(f, Vector2(15 - w * 0.5, 16), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, CREME if stufe == 0 else INK))
 		m.add_child(b)
@@ -316,13 +445,14 @@ func _label(parent: Node, text: String, gr: int, col: Color, fett := false) -> L
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_constant_override("outline_size", 0)
 	if fett:
-		l.add_theme_font_override("font", main.font_bold)
+		l.add_theme_font_override("font", schrift_fett if schrift_fett else main.font_bold)
 	parent.add_child(l)
 	return l
 
 
-## Kachel: Medaillon | Name, Zeilen (BBCode) | Knöpfe darunter.  knoepfe = [[text, aktiv, Callable], ...]
-func kachel(parent: Node, icon: String, farbe: Color, titel: String, text: String, knoepfe: Array, style := "card", stufe := -1) -> PanelContainer:
+## Kachel: Medaillon | Name, Zeilen (BBCode) | Knöpfe.  knoepfe = [[text, aktiv, Callable, Preis (oder nichts)], ...]
+## Knöpfe stehen in halben Kacheln (raster) unten, in ganzen (breit) rechts.
+func kachel(parent: Node, icon: String, farbe: Color, titel: String, text: String, knoepfe: Array, style := "card", stufe := -1, breit := false) -> PanelContainer:
 	var k := PanelContainer.new()
 	k.add_theme_stylebox_override("panel", kachel_sb(style))
 	k.custom_minimum_size = Vector2(340, 0)
@@ -332,33 +462,174 @@ func kachel(parent: Node, icon: String, farbe: Color, titel: String, text: Strin
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 12)
 	k.add_child(h)
-	h.add_child(medaillon(icon, farbe, 76, stufe))
+	if icon != "":
+		var med := medaillon(icon, farbe, 76, stufe)
+		h.add_child(med)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
-	_label(v, titel, 21, INK, true)
+	k.set_meta("spalte", v)
+	if titel != "":
+		var t := _label(v, titel, 21, INK, true)
+		t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if text != "":
-		var tx := RichTextLabel.new()
-		tx.bbcode_enabled = true
-		tx.fit_content = true
-		tx.scroll_active = false
-		tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tx.custom_minimum_size = Vector2(220, 0)
-		tx.add_theme_color_override("default_color", INK)
-		tx.add_theme_font_size_override("normal_font_size", 16)
-		tx.add_theme_font_size_override("bold_font_size", 17)
-		tx.text = text
-		v.add_child(tx)
+		absatz(v, text)
 	if not knoepfe.is_empty():
-		var r := HBoxContainer.new()
+		var r: BoxContainer = VBoxContainer.new() if breit else HBoxContainer.new()
 		r.add_theme_constant_override("separation", 8)
-		v.add_child(r)
+		r.alignment = BoxContainer.ALIGNMENT_CENTER
+		(h if breit else v).add_child(r)
 		for kn in knoepfe:
-			var b: Button = main._btn(r, kn[0], kn[1], kn[2])
-			b.custom_minimum_size = Vector2(0, 48)
+			var b := knopf(r, kn[0], kn[1], kn[2], kn[3] if kn.size() > 3 else -1.0)
+			b.custom_minimum_size.x = 170.0 if breit else 0.0
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return k
+
+
+## Leeres Blatt Papier für alles, was keine Kachel ist
+func blatt(parent: Node, style := "card") -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	var k: PanelContainer = main._card(parent, style)
+	k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	k.add_child(v)
+	return v
+
+
+## Schläge im Takt als Punkte: Stern = perfekt, voll = gut, leer = daneben oder noch offen
+func treffer(parent: Node, hits: Array, voll: int) -> void:
+	var t := ""
+	for h in hits:
+		t += "[color=#c98a00]★[/color] " if h >= 0.85 else ("[color=#2f7a1f]●[/color] " if h >= 0.6 else "[color=#9a3b1e]●[/color] ")
+	absatz(parent, "[center]%s%s[/center]" % [t, "○ ".repeat(voll - hits.size())], 28)
+
+
+## Die Text-Spalte einer Kachel (für Balken und Extras darunter)
+func spalte(k: PanelContainer) -> VBoxContainer:
+	return k.get_meta("spalte")
+
+
+## Fremder Text (Spielernamen, Dateinamen) ohne BBCode-Klammern
+static func roh(t: String) -> String:
+	return t.replace("[", "(").replace("]", ")")
+
+
+## Was etwas kostet, als Text: grün = hast du, rot = fehlt noch
+func kosten(c: Dictionary) -> String:
+	var t := []
+	for k in c:
+		var da := int(main.my_inv.get(k, 0))
+		t.append("[color=%s][b]%d %s[/b][/color] (du hast %d)" % ["#2f7a1f" if da >= int(c[k]) else "#9a3b1e", int(c[k]), main.ITEMS[k].name, da])
+	return "\n".join(t)
+
+
+func reicht(c: Dictionary) -> bool:
+	for k in c:
+		if int(main.my_inv.get(k, 0)) < int(c[k]):
+			return false
+	return true
+
+
+## Fließtext auf Papier
+func absatz(parent: Node, text: String, gr := 17) -> RichTextLabel:
+	var tx := RichTextLabel.new()
+	tx.bbcode_enabled = true
+	tx.fit_content = true
+	tx.scroll_active = false
+	tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tx.custom_minimum_size = Vector2(200, 0)
+	tx.add_theme_color_override("default_color", INK)
+	tx.add_theme_font_size_override("normal_font_size", gr)
+	tx.add_theme_font_size_override("bold_font_size", gr + 1)
+	tx.text = text
+	parent.add_child(tx)
+	return tx
+
+
+## Knopf, in allen Fenstern gleich. Mit Preis: Münze davor; ist er zu teuer, geht der Knopf aus und die Zahl wird rot
+func knopf(parent: Node, text: String, aktiv: bool, cb: Callable, preis := -1.0) -> Button:
+	var reicht: bool = preis < 0.0 or main.money >= preis
+	var b: Button = main._btn(parent, text if preis < 0.0 else "%s  %s" % [text, main.fmt(preis)], aktiv and reicht, cb)
+	b.custom_minimum_size = Vector2(130, 48)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if preis >= 0.0:
+		b.icon = MUENZE
+		b.expand_icon = false
+		b.add_theme_constant_override("icon_max_width", 26)
+		b.add_theme_constant_override("h_separation", 6)
+		if not reicht:
+			b.add_theme_color_override("font_disabled_color", Color(1.0, 0.72, 0.6))
+			b.tooltip_text = "Es fehlen noch %s Geld" % main.fmt(preis - main.money)
+	return b
+
+
+## Reiter-Zeile, in allen Fenstern gleich: der offene leuchtet golden
+func reiter(parent: Node, namen: Array, offen: int, cb: Callable) -> void:
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 6)
+	parent.add_child(r)
+	for i in namen.size():
+		var b: Button = main._btn(r, str(namen[i]), true, cb.bind(i))
+		b.theme_type_variation = "TabButton"
+		b.toggle_mode = true
+		b.button_pressed = i == offen
+		b.custom_minimum_size = Vector2(0, 46)
+		b.add_theme_font_size_override("font_size", 18)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+## Knopf-Leiste unten am Bildschirm für die Bücher (Blättern, Kapitel, Schließen)
+func fuss(ebene: CanvasLayer) -> HBoxContainer:
+	if not umgebaut:
+		_umbauen()
+	var p := PanelContainer.new()
+	p.theme = main.overlay.theme
+	p.add_theme_stylebox_override("panel", schild(LOOKS.LOOKS[look].plakette, LOOKS.LOOKS[look].rand, 22, 8))
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	p.position.y -= 14
+	ebene.add_child(p)
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	p.add_child(box)
+	return box
+
+
+## Kleiner Satz direkt auf dem Holz (Tipp, Zählerstand)
+func hinweis(parent: Node, text: String) -> Label:
+	var l := _label(parent, text, 16, Color(1, 0.93, 0.78))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 300
+	return l
+
+
+## Fortschritts-Balken in Holzrahmen, wert/voll steht daneben (leer = nur der Balken)
+func balken(parent: Node, wert: float, voll: float, text := "", farbe := Color(0.45, 0.72, 0.25)) -> void:
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 10)
+	parent.add_child(r)
+	var b := ProgressBar.new()
+	b.max_value = maxf(voll, 0.001)
+	b.value = wert
+	b.show_percentage = false
+	b.custom_minimum_size = Vector2(120, 18)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for s in [["background", Color(0.3, 0.2, 0.1, 0.45)], ["fill", farbe]]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = s[1]
+		sb.border_color = Color(0.25, 0.14, 0.06)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(5)
+		sb.corner_detail = 1
+		b.add_theme_stylebox_override(s[0], sb)
+	r.add_child(b)
+	if text != "":
+		_label(r, text, 17, INK, true)
 
 
 ## Zwei-Spalten-Raster für Kacheln
@@ -381,7 +652,7 @@ func leiste(parent: Node, text: String) -> void:
 	p.add_theme_stylebox_override("panel", sb)
 	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	parent.add_child(p)
-	_label(p, text.to_upper(), 17, Color(1, 0.86, 0.5), true)
+	_label(p, tr(text).to_upper(), 17, Color(1, 0.86, 0.5), true).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # Großbuchstaben erst nach dem Übersetzen
 
 
 # ================================================================ Fabrik-Fenster
@@ -426,11 +697,11 @@ func fabrik() -> void:
 	leiste(body, "Ausbau")
 	var g2 := raster(body)
 	kachel(g2, "fab_trichter", Color(0.7, 0.55, 0.35), "Lagerhaus", "Platz je Ware: %d [b][color=#2f7a1f]→ %d[/color][/b]" % [m.lager_cap(), m.lager_cap() * 2],
-		[["Ausbauen  %s" % m.fmt(m.lager_price()), m.money >= m.lager_price(), func(): m.req_buy.rpc_id(1, "lager")]], "card", m.fab_lager + 1)
+		[["Ausbauen", true, func(): m.req_buy.rpc_id(1, "lager"), m.lager_price()]], "card", m.fab_lager + 1)
 	if m.fab_power + 1 < m.POWER.size():
 		var np: Dictionary = m.POWER[m.fab_power + 1]
-		kachel(g2, "fab_m2", Color(0.45, 0.65, 0.9), "Strom: " + str(np.name), "Alle Maschinen [b][color=#2f7a1f]x%.1f[/color][/b] schneller\n(jetzt: %s)" % [np.mult, m.POWER[m.fab_power].name],
-			[["Kaufen  %s" % m.fmt(np.price * m.geld_s()), m.money >= np.price * m.geld_s(), func(): m.req_buy.rpc_id(1, "strom")]], "card")
+		kachel(g2, "fab_m2", Color(0.45, 0.65, 0.9), "Strom: " + str(np.name), "Alle Maschinen [b][color=#2f7a1f]x%s[/color][/b] schneller\nJetzt: %s" % [str(np.mult).replace(".", ","), m.POWER[m.fab_power].name],
+			[["Kaufen", true, func(): m.req_buy.rpc_id(1, "strom"), np.price * m.geld_s()]], "card")
 	else:
 		kachel(g2, "fab_m2", Color(0.45, 0.65, 0.9), "Strom: " + str(m.POWER[m.fab_power].name), "Voll ausgebaut!", [], "card_max")
 
@@ -443,15 +714,15 @@ func _maschine(g: Node, i: int) -> void:
 	var kurz: String = FAB_KURZ[i] if i < FAB_KURZ.size() else str(mc.desc)
 	if lv == 0:
 		kachel(g, "fab_m%d" % i, FAB_FARBE[i], str(mc.name), kurz + "\n[color=#9a3b1e]noch nicht gebaut[/color]",
-			[["Bauen  %s" % m.fmt(preis), m.money >= preis, func(): m.req_buy.rpc_id(1, "masch%d" % i)]], "card_off", 0)
+			[["Bauen", true, func(): m.req_buy.rpc_id(1, "masch%d" % i), preis]], "card_off", 0)
 		return
-	var t := "%s\nTempo [b]%.1f/s[/b]" % [kurz, m.machine_speed(i)]
+	var t := "%s\nTempo [b]%s/s[/b]" % [kurz, ("%.1f" % m.machine_speed(i)).replace(".", ",")]
 	if m.fab_helper[i]:
 		t += "  ·  [color=#2f7a1f]Helfer da[/color]"
-	var kn := [["Verbessern  %s" % m.fmt(preis), m.money >= preis, func(): m.req_buy.rpc_id(1, "masch%d" % i)]]
+	var kn := [["Verbessern", true, func(): m.req_buy.rpc_id(1, "masch%d" % i), preis]]
 	if not m.fab_helper[i]:
 		var hp: float = m.fab_helper_price(i)
-		kn.append(["Helfer  %s" % m.fmt(hp), m.money >= hp, func(): m.req_buy.rpc_id(1, "fhelf%d" % i)])
+		kn.append(["Helfer", true, func(): m.req_buy.rpc_id(1, "fhelf%d" % i), hp])
 	kachel(g, "fab_m%d" % i, FAB_FARBE[i], str(mc.name), t, kn, "card", lv)
 
 
@@ -483,9 +754,9 @@ func _kette(body: Node, buf: Dictionary) -> void:
 		var md := medaillon(gl[0], gl[4], 60)
 		md.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		v.add_child(md)
-		var n := _label(v, str(gl[1]), 14, INK, true)
+		var n := _label(v, str(gl[1]), 17, INK, true)
 		n.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var z := _label(v, ("%d/%d" % [gl[2], gl[3]]) if gl[2] >= 0 else "Geld", 15, ROT if gl[2] >= gl[3] and gl[3] > 0 else INK)
+		var z := _label(v, ("%d/%d" % [gl[2], gl[3]]) if gl[2] >= 0 else "Geld", 16, ROT if gl[2] >= gl[3] and gl[3] > 0 else INK)
 		z.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var neben := _label(body, "Nebenbei: %d Späne, %d Pellets (heizen den Ofen)" % [int(buf.get("spaene", 0)), int(buf.get("pellet", 0))], 15, Color(1, 0.9, 0.7))
+	var neben := _label(body, "Nebenbei: %d Späne, %d Pellets (heizen den Ofen)" % [int(buf.get("spaene", 0)), int(buf.get("pellet", 0))], 17, Color(1, 0.9, 0.7))
 	neben.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
