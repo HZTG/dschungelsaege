@@ -264,6 +264,7 @@ func _ort() -> void:
 	mi.mesh = main.glb_mesh(GLB_W, "WunderGarten")
 	mi.material_override = main.zonen.blick_stoff
 	node.add_child(mi)
+	fk.teil(node, "handel", "WunderTor", Vector3.ZERO)  # Update 149: Blütenbogen am Eingang (art/handel.py)
 	stein = StandardMaterial3D.new()
 	stein.albedo_color = Color(0.5, 0.5, 0.52)
 	var boxen := [[Vector3(0.7, 3.0, 0.7), Vector3(0, 1.5, 2.95)]]

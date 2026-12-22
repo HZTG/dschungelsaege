@@ -80,7 +80,7 @@ func bauen() -> void:
 	bach = Node3D.new()
 	bach.name = "Waschbach"
 	main.add_child(bach)
-	w.modell("Waschbach", bach)
+	w.modell("Waschbach", bach, Vector3.ZERO, AABB(), "res://models/handel.glb")
 	_platz()
 	for i in SPUR_N:
 		var m := MeshInstance3D.new()

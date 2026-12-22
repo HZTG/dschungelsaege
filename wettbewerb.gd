@@ -10,6 +10,7 @@ extends Node
 var main: Node
 var bw: Node
 var headless := DisplayServer.get_name() == "headless"
+const VIERTEL := "res://models/spassviertel.glb"  # art/spassviertel.py
 const GLB := "res://models/bauwerk.glb"
 const AUFGABEN := [
 	{"k": "holz", "name": "Meiste Stämme", "text": "Wer liefert die meisten Stämme ab?", "einheit": "Stämme", "max": false},
@@ -255,9 +256,9 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "WochenWettbewerb"
 	main.add_child(node)
-	_mi("WettBrett", BRETT, node)
-	var po := _mi("Podest", PODEST, node)
-	_mi("PokalRegal", REGAL, node)
+	_mi("WettBrett", BRETT, node, VIERTEL)
+	var po := _mi("Podest", PODEST, node, VIERTEL)
+	_mi("PokalRegal", REGAL, node, VIERTEL)
 	for f in FARBE:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = f
@@ -300,9 +301,9 @@ func bauen() -> void:
 		bw._box(body, b[0], b[1])
 
 
-func _mi(name: String, pos: Vector3, parent: Node3D) -> MeshInstance3D:
+func _mi(name: String, pos: Vector3, parent: Node3D, glb := GLB) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh(GLB, name)
+	mi.mesh = main.glb_mesh(glb, name)
 	mi.position = pos
 	parent.add_child(mi)
 	return mi
