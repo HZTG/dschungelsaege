@@ -9,9 +9,10 @@ uniform sampler2DArray laube : source_color, filter_nearest_mipmap, repeat_enabl
 uniform vec4 tint : source_color = vec4(1.0);  // Jahreszeit
 uniform float wind = 1.0;       // 0 = windstill, >1 = Sturm
 uniform float tag = 1.0;
-uniform bool mob_fade = false;
+uniform int mob_fade = 0;       // Handy: 1 = Laub direkt vor der Kamera durchsichtig, 2 = Ansicht von oben: über der Figur ist der Wald offen
 
 const float KACHEL = 4.0;
+const float MOB_WEIT = 17.0;
 
 uniform bool faellt = false;  // Überarbeitung C: kippender Baum, Muster hängt an der Krone (ruhe = Lage beim Stehen)
 uniform mat4 ruhe;
@@ -41,8 +42,14 @@ void vertex() {
 }
 
 void fragment() {
-	if (mob_fade && clamp((length(VERTEX) - 6.0) / 5.0, 0.0, 1.0) < hash(floor(FRAGCOORD.xy))) {
+	if (mob_fade == 1 && clamp((length(VERTEX) - 1.5) / 2.0, 0.0, 1.0) < hash(floor(FRAGCOORD.xy))) {
 		discard;
+	}
+	if (mob_fade == 2) {
+		vec3 fig = INV_VIEW_MATRIX[3].xyz - INV_VIEW_MATRIX[2].xyz * MOB_WEIT;  // die Kamera schaut immer auf die Figur (player.MOB_DIST)
+		if (clamp((distance(wpos.xz, fig.xz) - 11.0) / 4.0, 0.0, 1.0) < hash(floor(FRAGCOORD.xy)) && wpos.y > fig.y - 0.6) {
+			discard;
+		}
 	}
 	vec3 n = normalize(wnrm) * (FRONT_FACING ? 1.0 : -1.0);
 	vec3 a = abs(n);
