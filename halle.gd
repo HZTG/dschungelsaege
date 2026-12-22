@@ -116,6 +116,19 @@ func _mi(mesh_name: String, pos: Vector3, parent: Node3D = null, file := GLB) ->
 	return mi
 
 
+## Dunkles Brett an zwei Stangen von der Decke (Update 147: die Schrift schwebte frei in der Luft)
+func _haengeschild(text: String, c: Color, pos: Vector3) -> void:
+	_label(text, 40, c, pos)
+	for b in [[Vector3(2.3, 0.44, 0.06), Vector3(0, 0, 0.05)], [Vector3(0.05, 1.8, 0.05), Vector3(-0.9, 1.1, 0.05)], [Vector3(0.05, 1.8, 0.05), Vector3(0.9, 1.1, 0.05)]]:
+		var bm := BoxMesh.new()
+		bm.size = b[0]
+		bm.material = main._mat(Color(0.2, 0.11, 0.06))
+		var mi := MeshInstance3D.new()
+		mi.mesh = bm
+		mi.position = pos + b[1]
+		hall.add_child(mi)
+
+
 func _label(text: String, size: int, c: Color, pos: Vector3, parent: Node3D = null) -> Label3D:
 	var l := Label3D.new()
 	l.text = text
@@ -203,7 +216,7 @@ func _build() -> void:
 	fl.material_override = main._mat(Color(0.85, 0.1, 0.12))
 	fl.position = Vector3(0, 1.08, -0.3)
 	dealer.add_child(fl)
-	_label("Affen-Hütchen", 40, Color(1, 0.8, 0.4), HUT_POS + Vector3(0, 2.6, 0.9))
+	_haengeschild("Affen-Hütchen", Color(1, 0.8, 0.4), HUT_POS + Vector3(0, 2.6, 0.9))
 	# Hoch oder Tief: Tisch, grosse Spielkarte, Papagei als Kartengeber
 	_mi("Spieltisch", HL_POS)
 	var card := MeshInstance3D.new()
@@ -222,7 +235,7 @@ func _build() -> void:
 	parrot.scale = Vector3.ONE * 1.0  # Figuren-Baukasten: Papagei in echter Größe wie überall
 	hall.add_child(parrot)
 	_mi("Papagei", Vector3.ZERO, parrot, "res://models/papagei.glb")  # art/papagei.py
-	_label("Hoch oder Tief", 40, Color(0.5, 0.9, 1.0), HL_POS + Vector3(0, 2.6, 0.6))
+	_haengeschild("Hoch oder Tief", Color(0.5, 0.9, 1.0), HL_POS + Vector3(0, 2.6, 0.6))
 	for d in [[Vector3(-3.5, 4.2, 0), Color(1.0, 0.45, 0.8)], [Vector3(3.5, 4.2, 0), Color(0.4, 0.8, 1.0)]]:
 		var l := OmniLight3D.new()
 		l.position = d[0]

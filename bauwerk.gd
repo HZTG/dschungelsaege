@@ -313,7 +313,7 @@ func bauen() -> void:
 	tafel = _schild("", TAFEL + Vector3(0, 1.72, -0.11), 19, Color(0.25, 0.14, 0.05))
 	tafel.width = 560
 	tafel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_schild("AUSSICHTSTURM", TAFEL + Vector3(0, 2.62, -0.18), 30, Color(0.3, 0.16, 0.06)).outline_size = 0
+	_schild("AUSSICHTSTURM", TAFEL + Vector3(0, 2.62, -0.18), 40, Color(0.3, 0.16, 0.06)).outline_size = 0
 	for k in 3:
 		var a := Node3D.new()
 		node.add_child(a)

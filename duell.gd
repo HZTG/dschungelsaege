@@ -321,7 +321,7 @@ func bauen() -> void:
 	main.add_child(node)
 	fk.teil(node, GLB, "DuellTor", Vector3(0, 0, TOR_Z))
 	pendel = fk.teil(node, GLB, "DuellPendel", Vector3(0, 3.18, TOR_Z))
-	schild = fk.schild(node, "", Vector3(0, 3.58, TOR_Z - 0.07), 30, Color(0.3, 0.17, 0.07))
+	schild = fk.schild(node, "", Vector3(0, 3.3, TOR_Z - 0.2), 30, Color(0.3, 0.17, 0.07))
 	for i in 2:
 		var b := Node3D.new()
 		b.position = Vector3(X[i], 0, 0)

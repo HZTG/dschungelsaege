@@ -7,6 +7,7 @@ var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const NAH := 45.0          # erst einpassen, wenn man in die Nähe kommt
 const GROESSER := 2.6      # so viel größer darf eine Schrift höchstens werden
+const KLEINER := 0.6         # kleiner nicht, dann lieber ein eigenes Schildchen
 const TINTE_MAX := 0.24    # Helligkeit der dunklen Schrift
 const SCHARF := 96         # Schriftgröße in Pixeln, damit nichts verwaschen ist
 var neu_da: Array = []
@@ -25,7 +26,7 @@ static func papier() -> StandardMaterial3D:
 		_papier_mat.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 		_papier_mat.emission_enabled = true  # auch im Schatten und nachts lesbar
 		_papier_mat.emission = Color(0.9, 0.78, 0.55)
-		_papier_mat.emission_energy_multiplier = 0.22
+		_papier_mat.emission_energy_multiplier = 0.45
 	return _papier_mat
 
 
@@ -41,6 +42,12 @@ static func rand_holz() -> StandardMaterial3D:
 func neu(l: Label3D) -> void:
 	if not headless:
 		neu_da.append(weakref(l))
+
+
+func _notification(was: int) -> void:
+	if was == NOTIFICATION_TRANSLATION_CHANGED:  # andere Sprache, andere Breite: alles neu einpassen
+		for g in gruppen:
+			g.neu = 2
 
 
 func _process(delta: float) -> void:
@@ -81,6 +88,8 @@ func _meins(l: Label3D) -> bool:
 
 func _aufnehmen(l: Label3D) -> void:
 	l.set_meta("schrift_frei", true)
+	if l.font == null:
+		l.font = main.font_bold
 	var hell := l.modulate.get_luminance() > 0.5
 	var b := {} if hell else _brett(l)
 	var e := {"l": l, "pos": l.position, "fs": l.font_size, "ps": l.pixel_size, "os": l.outline_size, "w": l.width, "ls": l.line_spacing, "txt": "\n"}
@@ -100,6 +109,9 @@ func _aufnehmen(l: Label3D) -> void:
 				g.alle.append(e)
 				_schaerfen(e, 1.0)
 				return
+	for g in gruppen:  # Nachbarn auf demselben Brett rücken zusammen
+		if g.eltern == l.get_parent():
+			g.neu = 2
 	gruppen.append({"eltern": l.get_parent(), "brett": b, "null_pos": l.position, "basis": l.basis, "alle": [e], "papier": null, "hell": hell, "k": 1.0})
 	_schaerfen(e, 1.0)
 
@@ -149,20 +161,56 @@ static func _kasten(e: Dictionary) -> Rect2:
 	return Rect2(Vector2(a.position.x, a.position.y) * f, Vector2(a.size.x, a.size.y) * f)
 
 
-func _einpassen(g: Dictionary) -> void:
-	if g.hell:
-		return
+## Alle Schriften einer Gruppe: [[[e, Versatz], ...], gemeinsamer Kasten], gemessen ab dem Punkt von
+static func _inhalt(g: Dictionary, von: Vector3) -> Array:
 	var inv: Basis = (g.basis as Basis).inverse()
 	var voll := []
 	var kasten := Rect2()
 	for e in g.alle:
 		if not is_instance_valid(e.l) or e.l.text.strip_edges() == "" or not e.l.visible:
 			continue
-		var v: Vector3 = inv * (e.pos - g.null_pos)
+		var v: Vector3 = inv * (e.pos - von)
 		var r := _kasten(e)
 		r.position += Vector2(v.x, v.y)
 		kasten = r if voll.is_empty() else kasten.merge(r)
 		voll.append([e, v])
+	return [voll, kasten]
+
+
+## Steht noch eine Schrift auf demselben Brett, bekommt jede nur ihre Seite davon
+func _teilen(g: Dictionary, b: Rect2, kasten: Rect2) -> Rect2:
+	for h in gruppen:
+		if h == g or h.eltern != g.eltern or not (h.basis as Basis).is_equal_approx(g.basis):
+			continue
+		var i := _inhalt(h, g.null_pos)
+		var o: Rect2 = i[1]
+		if i[0].is_empty() or absf(i[0][0][1].z) > 0.1 or not b.intersects(o):
+			continue
+		var rechts := o.position.x - kasten.end.x
+		var links := kasten.position.x - o.end.x
+		var oben := o.position.y - kasten.end.y
+		var unten := kasten.position.y - o.end.y
+		var weit := maxf(maxf(rechts, links), maxf(oben, unten))
+		if weit < 0.0:
+			continue
+		var luft := weit * 0.5 - 0.01
+		if weit == rechts:
+			b.size.x = minf(b.end.x, kasten.end.x + luft) - b.position.x
+		elif weit == links:
+			b = Rect2(maxf(b.position.x, kasten.position.x - luft), b.position.y, 0, b.size.y).expand(b.end)
+		elif weit == oben:
+			b.size.y = minf(b.end.y, kasten.end.y + luft) - b.position.y
+		else:
+			b = Rect2(b.position.x, maxf(b.position.y, kasten.position.y - luft), b.size.x, 0).expand(b.end)
+	return b
+
+
+func _einpassen(g: Dictionary) -> void:
+	if g.hell:
+		return
+	var inhalt := _inhalt(g, g.null_pos)
+	var voll: Array = inhalt[0]
+	var kasten: Rect2 = inhalt[1]
 	if voll.is_empty() or kasten.size.x < 0.001:
 		return
 	var zeile: float = voll[0][0].fs * voll[0][0].ps
@@ -170,14 +218,20 @@ func _einpassen(g: Dictionary) -> void:
 	var mitte := kasten.get_center()
 	var feld := kasten.grow_individual(zeile * 0.45, zeile * 0.2, zeile * 0.45, zeile * 0.2)
 	var z := -0.012
+	var b := Rect2()
 	if not g.brett.is_empty():
-		var b: Rect2 = g.brett.rect
+		b = _teilen(g, g.brett.rect, kasten)
+		k = minf(minf(b.size.x * 0.84 / kasten.size.x, b.size.y * 0.8 / kasten.size.y), GROESSER)
+	if k < KLEINER:  # Brett viel zu klein (Balken, Kante): eigenes Schildchen davor
+		k = 1.0
+	elif b.has_area():
 		z = g.brett.z
-		k = clampf(minf(b.size.x * 0.88 / kasten.size.x, b.size.y * 0.84 / kasten.size.y), 0.55, GROESSER)
 		var halb := kasten.size * k * 0.5
 		var innen := b.grow_individual(-halb.x - b.size.x * 0.05, -halb.y - b.size.y * 0.06, -halb.x - b.size.x * 0.05, -halb.y - b.size.y * 0.06)
 		mitte = Vector2(clampf(mitte.x, innen.position.x, maxf(innen.position.x, innen.end.x)), clampf(mitte.y, innen.position.y, maxf(innen.position.y, innen.end.y)))
 		if innen.size.x <= 0.0:
+			mitte.x = b.get_center().x
+		if absf(mitte.x - b.get_center().x) < b.size.x * 0.2:  # fast mittig: ganz mittig
 			mitte.x = b.get_center().x
 		if innen.size.y <= 0.0:
 			mitte.y = b.get_center().y
@@ -189,7 +243,7 @@ func _einpassen(g: Dictionary) -> void:
 		_schaerfen(e, k)
 		var o := Vector2(p[1].x, p[1].y) - kasten.get_center()
 		var neu_xy := mitte + o * k
-		e.l.position = g.null_pos + g.basis * Vector3(neu_xy.x, neu_xy.y, maxf(p[1].z, z + 0.022))
+		e.l.position = g.null_pos + g.basis * Vector3(neu_xy.x, neu_xy.y, z + 0.022)
 	_papier(g, feld, z)
 
 
@@ -231,6 +285,7 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 	var inv := l.global_transform.affine_inverse()
 	var a := l.get_aabb()
 	var m := Vector2(a.get_center().x, a.get_center().y) if l.text != "" else Vector2.ZERO
+	var text := Rect2(a.position.x, a.position.y, a.size.x, a.size.y)
 	var nah := AABB(Vector3(m.x - 0.02, m.y - 0.02, -0.3), Vector3(0.04, 0.04, 0.33))
 	var netze: Array = oben.find_children("*", "MeshInstance3D", true, false)
 	if oben is MeshInstance3D:
@@ -266,9 +321,17 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 	while waechst:
 		waechst = false
 		for d in flach:
-			if absf(d[1] - bestes) < 0.006 and rect.grow(0.004).intersects(d[0], true) and not rect.encloses(d[0]):
+			if absf(d[1] - bestes) < 0.006 and rect.grow(0.004).intersects(d[0], true) and not rect.grow(0.001).encloses(d[0]):  # 1 mm Luft, sonst endet die Schleife durch Rundung nie
 				rect = rect.merge(d[0])
 				waechst = true
+	var zone := AABB(Vector3(rect.position.x, rect.position.y, bestes + 0.012), Vector3(rect.size.x, rect.size.y, 0.25 - bestes))
+	for mi in netze:  # auch was weiter weg von der Mitte vor dem Brett hängt (Fotos, Balken)
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var t: Transform3D = inv * mi.global_transform
+		var ka: AABB = t * mi.mesh.get_aabb()
+		if ka.size.x < 1.5 and ka.size.y < 1.5 and ka.intersects(zone) and not ka.intersects(nah):
+			davor.append([Rect2(ka.position.x, ka.position.y, ka.size.x, ka.size.y), ka.end.z])
 	for d in davor:  # Leisten und Dächer vor dem Brett: Feld kürzen, nie durch die Mitte
 		var o: Rect2 = d[0]
 		if d[1] < bestes + 0.012 or not rect.intersects(o) or o.has_point(m):
@@ -278,7 +341,7 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 		if o.end.x < m.x: schnitte.append(Rect2(Vector2(o.end.x, rect.position.y), Vector2(rect.end.x - o.end.x, rect.size.y)))
 		if o.position.y > m.y: schnitte.append(Rect2(rect.position, Vector2(rect.size.x, o.position.y - rect.position.y)))
 		if o.end.y < m.y: schnitte.append(Rect2(Vector2(rect.position.x, o.end.y), Vector2(rect.size.x, rect.end.y - o.end.y)))
-		schnitte.sort_custom(func(x, y): return x.get_area() > y.get_area())
+		schnitte.sort_custom(func(x, y): return x.intersection(text).get_area() * 100.0 + x.get_area() > y.intersection(text).get_area() * 100.0 + y.get_area())  # die Schrift selbst zuletzt anschneiden
 		if not schnitte.is_empty():
 			rect = schnitte[0]
 	return {"rect": rect, "z": bestes} if rect.size.x > 0.03 and rect.size.y > 0.02 else {}
@@ -286,7 +349,7 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 
 # ---------------------------------------------------------------- Prüfen (--schriftcheck, mit Bild)
 
-## Alle Schriften einpassen, auflisten und als Bögen fotografieren (snap_schrift_00.png ...). --teil=2/6: nur ein Sechstel, für parallele Läufe
+## Alle Schriften einpassen, auflisten und als Bögen fotografieren (snap_schrift_TEIL_00.png ...). --teil=2/6: nur ein Sechstel, für parallele Läufe
 func bogen() -> void:
 	var teil := [1, 1]
 	for a in OS.get_cmdline_user_args():
@@ -327,7 +390,7 @@ func bogen() -> void:
 			l.font_size * l.pixel_size * l.global_basis.get_scale().y * 100.0, g.get("k", 1.0),
 			"%.2fx%.2f" % [g.brett.rect.size.x, g.brett.rect.size.y] if not g.is_empty() and not g.brett.is_empty() else "-",
 			"kamera" if l.billboard else ("eigen" if g.is_empty() else ("hell" if g.hell else "papier"))]
-		if not l.is_visible_in_tree():
+		if not l.is_visible_in_tree() or l.modulate.a < 0.05:  # auch die Namen, die erst beim Hinschauen kommen
 			if teil[0] == 1:
 				print("SCHRIFT versteckt ", zeile)
 			continue
