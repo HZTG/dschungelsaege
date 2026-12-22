@@ -734,8 +734,14 @@ func req_ausbau(st: String) -> void:
 	if main.money < p:
 		main._tell(s, "Zu wenig Geld: %s gebraucht." % main.fmt(p))
 		return
+	if main.baustellen.offen().has("st:" + st):
+		main._tell(s, "Daran baut der Baumeister gerade.")
+		return
 	main.wood_store -= h
 	main.money -= p
+	if not main.baustellen.alle:  # Update 149: der Baumeister baut es mit Gerüst, fertig wird es in baustellen._fertigstellen
+		main.baustellen.beginnen("st:" + st, main.baustellen.dauer_ausbau(n), main._pname(s))
+		return
 	migrieren()
 	main.prog.st_lvl[st] = n
 	main._fill_racks()

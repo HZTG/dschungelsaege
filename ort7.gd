@@ -91,7 +91,9 @@ func errichten(feiern := true) -> void:
 	saison = int(main.season)
 	main.lager_platz(node, PLATZ)
 	main.schilder.setzen()  # "ab Zone" weg
-	if war_zu and feiern and not headless:  # im Spiel freigeschaltet: wächst aus dem Boden
+	if war_zu and feiern and not headless and main.baustellen.zu(str(name)):  # Update 149: erst ist es ein Bauplatz
+		main.show_banner("NEUER BAUPLATZ: " + titel.to_upper(), "Der Baumeister kann es jetzt bauen.")
+	elif war_zu and feiern and not headless:  # im Spiel freigeschaltet: wächst aus dem Boden
 		node.scale = Vector3.ONE * 0.05
 		var tw := create_tween()
 		tw.tween_property(node, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

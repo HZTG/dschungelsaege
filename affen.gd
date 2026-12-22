@@ -574,13 +574,13 @@ func _eingabe(delta: float) -> void:
 	var affe := -1
 	if hand == "spritze":
 		var hit: Dictionary = lp._aim(SPRITZE_R)
-		ziel = lp.cam.global_position - lp.cam.global_basis.z * SPRITZE_R
+		ziel = lp.blick().origin - lp.blick().basis.z * SPRITZE_R
 		if not hit.is_empty():
 			ziel = hit.position
 			if is_instance_valid(hit.collider) and hit.collider.has_meta("monkey_index"):
 				affe = int(hit.collider.get_meta("monkey_index"))
 	elif hand == "koeder":
-		var vor: Vector3 = main._flat(-lp.cam.global_basis.z).normalized()
+		var vor: Vector3 = main._flat(-lp.blick().basis.z).normalized()
 		ziel = lp.global_position + vor * 3.0
 	ego_art = hand
 	ego_t = 0.0
@@ -889,7 +889,7 @@ func posen() -> void:
 		ma.shot_freeze = true
 		halten = true
 		await get_tree().create_timer(0.4).timeout
-		var fw: Vector3 = ma._flat(-lp.cam.global_basis.z).normalized()
+		var fw: Vector3 = ma._flat(-lp.blick().basis.z).normalized()
 		var rechts := fw.cross(Vector3.UP)
 		for k in 3:
 			var mk: Dictionary = ma.monkeys[k]

@@ -7,7 +7,7 @@ extends Node
 ## - Tipps-Buch auf einem Pult am Lagerfeuer: [E] hebt das Buch vor die Augen, blättern mit A/D, Mausrad oder Knöpfen.
 ## - Langsamer Start: nach jedem Kapitel eine Pause (frei spielen), dann meldet sich Lumi wieder ([E] bei ihr: sofort weiter).
 ## Fortschritt lokal in cfg.tut (Index in SCHRITTE). Altes Tutorial (17 Schritte) wird einmal umgerechnet (cfg.tutv = 2),
-## wer es fertig hatte, bleibt fertig. [F1] überspringt. Nur lokal (jeder Spieler hat sein eigenes Tutorial).
+## wer es fertig hatte, bleibt fertig. [F4] überspringt. Nur lokal (jeder Spieler hat sein eigenes Tutorial).
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
@@ -22,7 +22,7 @@ const KURZ := ["Start", "Lager", "Stärker", "Helfer", "Bauen", "Camp", "Natur",
 const SCHRITTE := [
 	[0, "Hallo, ich bin Lumi! Hau diesen Baum mit [Linksklick] um.", "baum", "felled", "hacken"],
 	[0, "Super! Lauf über die Stämme, dann trägst du sie.", "stamm", "carry", "tragen"],
-	[0, "Lauf mit dem Holz in den grünen Kreis an der Sägemühle!", "muehle", "sold", "verkaufen"],
+	[0, "Lauf mit dem Holz in den grünen Kreis am Sägebock!", "muehle", "sold", "verkaufen"],
 	[0, "Geld! Am Amboss in der Schmiede schleifst du die Axt mit [E].", "schmiede", "tool", "zeigen"],
 	[0, "Klasse! Hack in Ruhe weiter, ich melde mich wieder.", "", "pause", "hacken"],
 	[1, "Schau mal in deinen Rucksack: drück [Tab].", "", "inv", "folgen"],
@@ -65,7 +65,7 @@ const BUCH := [
 	 ["Preise", "Ab Zone 3 wird alles Geld kleiner: Preise, Holzwerte, Belohnungen. Erspartes ist in der neuen Zone mehr wert."],
 	 ["Team-Ziele", "Jede Woche 3 Ziele für alle zusammen, unten auf dem Wettbewerbs-Brett. Jedes gibt allen eine Axt-Truhe."],
 	 ["Essen", "Früchte isst du mit [1] bis [5]. Brot von Bäckerin Berta gibt mehr Schaden."],
-	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. [F1] überspringt das Tutorial."]],
+	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. [F4] überspringt das Tutorial."]],
 	[["Rucksack [Tab]", "Alles steckt in Fächern. Maus drüber zeigt, was es ist. Linksklick benutzt, Rechtsklick verkauft."],
 	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
 	 ["Holzlager", "[E] hebt Stämme auf. Daneben steht das Rohstoff-Regal: [E] räumt Harz, Erze und Juwelen fürs Team ein."],
@@ -131,6 +131,8 @@ const PRO_SEITE := 3
 # ---- Zustand
 var migriert := false
 var shown := -1
+var bau_k := ""            # Baustelle, auf die der Schritt wartet
+var bau_satz := ""
 var step_t := 0.0
 var weiter := false
 var ziel := Vector3.INF
@@ -510,13 +512,17 @@ func _schritt_tick(delta: float) -> void:
 	var i := schritt()
 	var d: Array = SCHRITTE[i]
 	var bed: String = d[3]
+	bau_k = main.baustellen.fehlt(str(d[2]))
+	if bau_k != "":  # Update 149: das Gebäude dafür muss erst gebaut werden
+		_bau_tick(delta)
+		return
 	if shown != i:
 		shown = i
 		step_t = 0.0
 		weiter = false
 		ziel_baum = -1
 		ziel_t = 0.0
-		_blase_setzen(d[1], "Lumi  %d/%d   ·   [F1] überspringen" % [i + 1, n()])
+		_blase_setzen(d[1], "Lumi  %d/%d   ·   [F4] überspringen" % [i + 1, n()])
 		main.play_sfx("coin", null, -10.0, 2.2)
 	if main.overlay_kind == "" or bed != "pause":
 		step_t += delta
@@ -535,6 +541,24 @@ func _schritt_tick(delta: float) -> void:
 		main.play_sfx("coin", null, -4.0, 1.5)
 		if main.tut_fee:
 			main.chips(main.tut_fee.global_position, Color(1, 0.95, 0.5), 10)
+
+
+## Der Schritt braucht ein Gebäude, das noch nicht steht: Lumi zeigt auf die Bautafel und sagt, wie es entsteht
+func _bau_tick(delta: float) -> void:
+	var satz: String = main.baustellen.tut_satz(bau_k)
+	if shown != -2 or satz != bau_satz:
+		shown = -2
+		bau_satz = satz
+		step_t = 0.0
+		_blase_setzen(satz, "Lumi  %d/%d   ·   [F4] überspringen" % [schritt() + 1, n()])
+		main.play_sfx("coin", null, -10.0, 2.2)
+	step_t += delta
+	var arm: bool = main.money < main.baustellen.preis(bau_k) and not main.baustellen.offen().has(bau_k)
+	main.tut_fee.visible = true
+	blase.visible = main.overlay_kind == "" and (not arm or step_t < 12.0)
+	ziel = Vector3.INF if arm else main.baustellen.tafel_ort(bau_k)
+	_lumi_fliegen(delta, false)
+	_spur(delta)
 
 
 func _erfuellt(bed: String, zk: String) -> bool:
