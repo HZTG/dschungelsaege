@@ -1,1 +1,1 @@
-[{"name":"self3","bild":false,"minuten":25,"args":"--host --port=7860 --selftest"},{"name":"check3","bild":false,"minuten":20,"args":"--host --port=7862 --shot --u109check --wait=1"},{"name":"ecke3","bild":true,"minuten":25,"args":"--host --shot --lowq --nohud --wait=20 --natur=natur_ecke,bonsai"}]
+[{"name":"sim1","bild":false,"minuten":140,"args":"--host --port=7000 --simbot=50"},{"name":"sim2","bild":false,"minuten":140,"args":"--host --port=7000 --simbot=50"}]

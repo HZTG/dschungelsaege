@@ -101,6 +101,8 @@ func _fund_ecke() -> void:
 
 ## Freier Platz neben dem Holzlager (nichts darf ineinander stecken)
 func _platz() -> void:
+	if main.lager_platz(node, PLATZ):  # Update 132: fester Platz im Lagerplan
+		return
 	var c: Vector3 = main.station_pos.get("truhe", main.CENTER)
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
@@ -114,7 +116,7 @@ func _platz() -> void:
 			node.position = p
 			var zu: Vector3 = Vector3(main.CENTER.x, 0, main.CENTER.z) - p
 			node.rotation.y = atan2(-zu.x, -zu.z) if zu.length() > 1.0 else 0.0
-			var s: float = main.stationen._treffer(node, alle, PLATZ).size() * 1000.0 + p.distance_to(c)
+			var s: float = main.lplan.strafe(node, PLATZ) + main.stationen._treffer(node, alle, PLATZ).size() * 1000.0 + p.distance_to(c)
 			for bx in _belegt():
 				if (node.global_transform * PLATZ).intersects(bx):
 					s += 1000.0
@@ -194,13 +196,15 @@ func _schaut() -> bool:
 		return false
 	if main._flat(lp.global_position).distance_to(main._flat(node.global_position)) > REICH:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	return fw.dot((node.global_position + Vector3(0, 1.2, 0) - co).normalized()) > 0.8
+	return main.interact.blick(node.global_position + Vector3(0, 1.2, 0), self) > 0.8
 
 
 func target(_pos: Vector3) -> Array:
 	return ["regal"] if _schaut() else []
+
+
+func grund(_t: Array) -> String:
+	return "Rohstoff-Regal: du hast gerade keine Rohstoffe dabei"
 
 
 func prompt(_t: Array) -> String:

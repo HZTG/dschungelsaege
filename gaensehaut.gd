@@ -140,7 +140,7 @@ func upg_moment(k: String, lvl: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func probe(alt: float, name: String, stufe: int) -> void:
 	probe_alt = alt
-	banner("%s  Stufe %d" % [name, stufe], "Probier sie gleich aus!", "Schaden %s  →  %s" % [main.fmt(alt), main.fmt(main.tool_dmg())], Color(1, 0.75, 0.3), "tool%d" % main.tool_m(main.tool_tier()), "perfekt")
+	banner("NEU: %s!" % name if stufe % 5 == 1 else "%s  Stufe %d" % [name, stufe], "Probier sie gleich aus!", "Schaden %s  →  %s" % [main.fmt(alt), main.fmt(main.tool_dmg())], Color(1, 0.75, 0.3), "tool%d" % main.tool_m(main.tool_tier()), "perfekt")
 
 
 ## aus main.hit_fx: der erste Schlag nach dem Kauf

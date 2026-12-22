@@ -85,6 +85,8 @@ func ankunft(s: int, n: int, geld: float, quelle: String, von: Vector3) -> float
 	h.wege[quelle] = [int(w[0]) + n, float(w[1]) + bezahlt]
 	dirty = true
 	ankunft_fx.rpc(von, mini(n, 6), bezahlt, rein)
+	if quelle == "helfer":
+		main.helfer_geld += bezahlt
 	return bezahlt
 
 
@@ -194,6 +196,8 @@ func _schild(text: String, pos: Vector3, size: int, col: Color, ry := PI) -> Lab
 
 ## Freier Platz neben der Sägemühle, Tor zur Camp-Mitte (nichts darf ineinander stecken)
 func _platz() -> void:
+	if main.lager_platz(node, PLATZ):  # Update 132: fester Platz im Lagerplan
+		return
 	var c: Vector3 = main.station_pos.get("muehle", main.CENTER)
 	var alle: Array = main.find_children("*", "MeshInstance3D", true, false)
 	var best := 1e9
@@ -279,9 +283,7 @@ func _schaut(reich: float, wo: Vector3) -> bool:
 	var ziel: Vector3 = node.global_transform * wo
 	if main._flat(lp.global_position).distance_to(main._flat(ziel)) > reich:
 		return false
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
-	return fw.dot((ziel - co).normalized()) > 0.82
+	return main.interact.blick(ziel, self) > 0.82
 
 
 func target(_pos: Vector3) -> Array:
