@@ -912,6 +912,18 @@ func selbsttest() -> Array:
 		if main.icon_tex(d[3]) == null or (not d[8].is_empty() and int(main.UPGRADES[d[8][0]][4]) < int(d[8][1])):
 			f.append("upgrade " + u)
 	# Zahlen: jede Stufe stärker, schneller und teurer, keine nach der letzten Zone
+	# Update 151: Warten macht nichts billiger als seinen festen Preis, auch nicht in der letzten Zone
+	for u in main.UPGRADES:
+		main.unlocked_zone = main.MAX_ZONE
+		if main.upg_price(u) < main.zone_preis_fest(1) * main.UPG_BODEN - 0.01:
+			f.append("upgrade geschenkt " + u)
+	for k in LISTE:
+		main.prog[k] = 0
+		main.unlocked_zone = 1
+		var frueh := preis(k)
+		main.unlocked_zone = main.MAX_ZONE
+		if absf(preis(k) / frueh - 1.0) > 0.001:
+			f.append("preis fällt " + k)
 	for k in LISTE:
 		if main.icon_tex(k) == null or not InputMap.has_action(k) or not main.BIND_NAMES.any(func(b): return b[0] == k):
 			f.append("fähigkeit " + k)
