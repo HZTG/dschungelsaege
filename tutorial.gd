@@ -22,13 +22,13 @@ const KURZ := ["Start", "Lager", "Stärker", "Helfer", "Bauen", "Camp", "Natur",
 const SCHRITTE := [
 	[0, "Hallo, ich bin Lumi! Hau diesen Baum mit [Linksklick] um.", "baum", "felled", "hacken"],
 	[0, "Super! Lauf über die Stämme, dann trägst du sie.", "stamm", "carry", "tragen"],
-	[0, "Bring das Holz zur Sägemühle. Folge meinem Pfeil!", "muehle", "sold", "verkaufen"],
+	[0, "Lauf mit dem Holz in den grünen Kreis an der Sägemühle!", "muehle", "sold", "verkaufen"],
 	[0, "Geld! Am Amboss in der Schmiede schleifst du die Axt mit [E].", "schmiede", "tool", "zeigen"],
 	[0, "Klasse! Hack in Ruhe weiter, ich melde mich wieder.", "", "pause", "hacken"],
 	[1, "Schau mal in deinen Rucksack: drück [Tab].", "", "inv", "folgen"],
-	[1, "Im Holzlager hebst du Stämme auf. Drück dort [E].", "truhe", "store", "zeigen"],
+	[1, "Im Holzlager hebst du Stämme auf. Lauf in den blauen Kreis!", "truhe", "store", "zeigen"],
 	[1, "Am Karren-Stand wartet deine Schubkarre. Schieb sie mit [E]!", "karre", "karre", "zeigen"],
-	[1, "Hinter der Mühle liegt der Holzhof. Hier kommt alles Holz an.", "holzhof", "nah", "zeigen"],
+	[1, "Das ist der Holzhof. Hier kommt alles Holz an.", "holzhof", "nah", "zeigen"],
 	[1, "Schau dir den Hebel an: Verkaufen oder Einlagern.", "hebel", "hebel", "zeigen"],
 	[1, "Liefer auf vielen Wegen, dann gibt es den Vielfalt-Bonus!", "holzhof", "zeit", "zeigen"],
 	[1, "Gut gemacht! Sammel erst mal Geld, bis gleich.", "", "pause", "hacken"],
@@ -54,7 +54,7 @@ const PFEIL_H := {"baum": -1.0, "stamm": 1.6, "hebel": 1.9, "karre": 3.0, "meinb
 const BUCH := [
 	[["Bäume fällen", "[Linksklick] hackt. Der leuchtende Ring am Stamm macht dreifachen Schaden."],
 	 ["Holz tragen", "Lauf über die Stämme, dann landen sie in deinem Rucksack."],
-	 ["Verkaufen", "Lauf in die Sägemühle oder in den Holzhof dahinter. Das Holz wird zu Geld."],
+	 ["Verkaufen", "Lauf mit dem Holz in einen grünen Kreis: an der Sägemühle, am Holzhof oder an einem Laster. Ist der Rucksack voll, zeigen Pfeile am Boden den Weg."],
 	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst Schleifen, dann Veredeln, dann schmiedest du eine neue Axt. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller."],
 	 ["Holzfäller-Level", "Jeder Baum gibt Erfahrung. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone."],
 	 ["Äxte als Beute", "Gewöhnlich, Gut, Selten, Episch, Legendär. Aus Bäumen, Bossen, Wächtern, Truhen und alle 5 Level."],
@@ -117,6 +117,7 @@ const BUCH := [
 	 ["Goldener Umriss", "Was golden leuchtet, benutzt [E]. So siehst du vorher, was passiert."],
 	 ["Fenster-Looks", "Einstellungen, Reiter Grafik: Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold."],
 	 ["Englisch", "In den Einstellungen stellst du die Sprache um. Jeder Mitspieler hat seine eigene."],
+	 ["Wunder wecken", "Ab Zone 14 schläft in jeder Zone ein Wunder. Fäll dort Bäume, dann weck es mit [E]. Jedes hilft euch für immer."],
 	 ["Schönere Häuser", "Papiermühle, Ruhmeshalle, Badehaus und Harz-Küche sind frisch gebaut. In der Ruhmeshalle stehen eure Rekorde."],
 	 ["Satteres Hacken", "Die Kerbe wächst da, wo du stehst. Knackt der Baum und neigt sich, fällt er gleich."],
 	 ["Neue Wälder", "Jede Zone hat eigene Bäume, eigenes Licht und etwas Besonderes zum Entdecken. Schau dich um!"],
@@ -611,6 +612,10 @@ func ziel_pos(k: String) -> Vector3:
 			return main.mega_pos()
 		"buch":
 			return pult.global_position
+		"muehle", "truhe":  # Update 147: der Pfeil zeigt genau auf den Kreis
+			for kr in main.kreise.liste:
+				if kr.id == k:
+					return kr.pos
 	return main.station_pos.get(k, Vector3.INF)
 
 

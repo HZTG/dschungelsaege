@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":15,"args":"--host --port=7000 --selftest"},{"name":"start","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --startbild --wait=17"}]
+[{"name":"lager","bild":true,"minuten":35,"args":"--host --port=7000 --shot --lowq --lagerbild --wait=17"},{"name":"wege","bild":false,"minuten":12,"args":"--host --port=7000 --shot --u127check --wait=1"},{"name":"camp","bild":false,"minuten":12,"args":"--host --port=7000 --shot --u114check --wait=1"}]

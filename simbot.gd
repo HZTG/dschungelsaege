@@ -202,6 +202,10 @@ func _verkaufen() -> void:
 func _kaufen() -> void:
 	_aexte()
 	_helfer_jobs()
+	for z in main.funktionen.wunder.WUNDER:  # der Weg zur Landmarke zählt mit 60 s
+		if main.funktionen.wunder.wecken(z):
+			print("SIMBOT WUNDER %d wach nach %.2f Std" % [z, uhr / 3600.0])
+			warte += 60.0
 	for st in ["kraft", "haendler", "tragen"]:
 		while main.pstat_free(1) > 0 and main.ps(1, st) < 30:
 			main.req_stat(st)

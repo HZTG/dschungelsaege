@@ -30,9 +30,9 @@ static func posen(main: Node, teil: String) -> void:
 			for w in [0, 90, 180, -90]:
 				var d := Vector3(cos(deg_to_rad(w)), 0, sin(deg_to_rad(w)))
 				pose.call("str%d" % w, c + d * 13.0 + Vector3(0, 1.7, 0), c + d * 45.0 + Vector3(0, 1.8, 0))
-			for w in [25, 60, 115, 150, -150, -115, -60, -25]:
-				var a := deg_to_rad(w)
-				pose.call("ring%d" % w, c + Vector3(cos(a), 0, sin(a)) * LP.RING_R + Vector3(0, 1.7, 0), c + Vector3(cos(a + 0.4), 0, sin(a + 0.4)) * (LP.RING_R + 4.0) + Vector3(0, 1.8, 0))
+			for x in [-55.0, -30.0, 9.0, 30.0]:
+				for gz in [-LP.GASSE_Z, LP.GASSE_Z]:
+					pose.call("gasse%d_%d" % [x, gz], c + Vector3(x, 1.7, gz), c + Vector3(x + 20.0, 1.8, gz))
 		return
 	if teil == "figuren":
 		for k in [5]:
