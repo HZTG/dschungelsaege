@@ -75,7 +75,6 @@ var emote_t := 0.0      # v27: Emote-Animation laeuft noch
 var emote_kind := ""
 var skin := -1
 var first_person := false
-var vorne := false  # dritte Ansicht: die Kamera schaut die Figur von vorne an
 var lamp: OmniLight3D
 var crown: Node3D
 var shirt_mat: StandardMaterial3D
@@ -414,7 +413,7 @@ func _apply_skin(i: int) -> void:
 ## Handy: Kamera schräg von oben (an) oder ganz normal wie am PC
 func sicht_oben(an: bool) -> void:
 	mob = false
-	while first_person or vorne:
+	if first_person:
 		toggle_view()
 	mob = an
 	if main.touch:
@@ -429,33 +428,15 @@ func sicht_oben(an: bool) -> void:
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if an else Vector3(pitch, yaw, 0)
 
 
-## Taste [V]: Ich-Sicht, von hinten, von vorne
-func ansicht_weiter() -> void:
-	if mob:
-		return
-	if first_person or vorne or multiplayer.get_unique_id() in [main.laster.fahrer, main.laster.beifahrer]:  # im Laster gibt es nur die weite Kamera
-		toggle_view()
-		return
-	vorne = true
-	spring.rotation.y = PI
-	spring.position.x = 0.0
-
-
-## Auge und Blick der Figur. Von vorne gesehen zählt nicht die Kamera, sondern wohin die Figur schaut.
+## Auge und Blick der Figur
 func blick() -> Transform3D:
-	return pivot.global_transform if vorne else cam.global_transform
+	return cam.global_transform
 
 
-func arm() -> float:
-	return 0.0 if vorne else spring.spring_length
-
-
+## Taste [V]: Ich-Sicht oder von hinten
 func toggle_view() -> void:
 	if mob:
 		return
-	if vorne:  # von vorne geht es in die Ich-Sicht
-		vorne = false
-		spring.rotation.y = 0.0
 	first_person = not first_person
 	spring.spring_length = 0.0 if first_person else 5.0
 	spring.position.x = 0.0 if first_person else 0.9
@@ -468,8 +449,7 @@ func toggle_view() -> void:
 ## (sonst liegt sie im Boden oder mitten im Gras und zeigt abgeschnittene Dinge)
 const KAM_BODEN := 0.55
 func arm_max() -> float:
-	var hoch := -pitch if vorne else pitch
-	return (pivot.position.y - KAM_BODEN) / sin(hoch) if hoch > 0.05 else 99.0
+	return (pivot.position.y - KAM_BODEN) / sin(pitch) if pitch > 0.05 else 99.0
 
 
 func squash() -> void:
@@ -603,7 +583,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed("view"):
-		ansicht_weiter()
+		toggle_view()
 	elif event.is_action_pressed("mount"):
 		toggle_ride()
 	elif event.is_action_pressed("haken") and _playing():
@@ -1051,7 +1031,7 @@ func _playing() -> bool:
 
 func _aim(length: float) -> Dictionary:
 	var from := blick().origin
-	var to := from - blick().basis.z * (arm() + length)
+	var to := from - blick().basis.z * (spring.spring_length + length)
 	if mob:  # Handy: Strahl aus der Brust nach vorne statt aus der Kamera
 		from = global_position + Vector3(0, 1.0, 0)
 		to = from + Basis(Vector3.UP, yaw) * Vector3(0, 0, -length)
@@ -1345,7 +1325,7 @@ func _local_shoot(delta: float) -> void:
 	var rng: float = main.WEAPONS[w].range
 	var hit := _aim(rng)
 	var from := global_position + Vector3(0, 1.3, 0)
-	var to := blick().origin - blick().basis.z * (arm() + rng)
+	var to := blick().origin - blick().basis.z * (spring.spring_length + rng)
 	if not hit.is_empty():
 		to = hit.position
 		if is_instance_valid(hit.collider) and hit.collider.has_meta("monkey_index"):
@@ -1371,6 +1351,9 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 	target_yaw = y
 	chopping = chop
 	player_name = pname.left(20)
+	if peer_id == 1 and main.einladen.ziel != "":  # der Host: kommt in die Freundesliste
+		main.einladen.merken(player_name, main.einladen.ziel)
+		main.einladen.ziel = ""
 	_apply_skin(sk)
 
 

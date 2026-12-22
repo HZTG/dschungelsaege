@@ -1,7 +1,7 @@
 extends Node
 ## Startet das Spiel. Liegt ein heruntergeladenes Update bereit, wird es vorher geladen.
 
-const BUILD_VERSION := 151  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
+const BUILD_VERSION := 152  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
 
 
 func _ready() -> void:
@@ -11,7 +11,43 @@ func _ready() -> void:
 	if ver > BUILD_VERSION and FileAccess.file_exists(pck):
 		if not ProjectSettings.load_resource_pack(pck, true):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))  # kaputtes Update: ohne starten
+	await _vollbild()
+	_startbild()
+	await get_tree().process_frame
+	await get_tree().process_frame  # erst wenn das Bild wirklich da ist: das Laden danach hält das Spiel an
 	get_tree().change_scene_to_file.call_deferred("res://main.tscn")
+
+
+## Am PC gleich im Vollbild starten, nicht erst als kleines Fenster (abschaltbar in den Einstellungen)
+func _vollbild() -> void:
+	if OS.has_feature("mobile") or DisplayServer.get_name() == "headless" or not OS.get_cmdline_user_args().is_empty():
+		return
+	var cf := ConfigFile.new()
+	cf.load("user://einstellungen.cfg")  # fehlt sie, gilt der Standard
+	var soll := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if cf.get_value("einstellungen", "vollbild", true) else DisplayServer.WINDOW_MODE_WINDOWED
+	if DisplayServer.window_get_mode() != soll:
+		DisplayServer.window_set_mode(soll)
+		await get_tree().process_frame
+
+
+## Steht, bis das Menü da ist (vorher blieb der Bildschirm so lange leer)
+func _startbild() -> void:
+	var bg := ColorRect.new()
+	bg.color = Color(0.1, 0.07, 0.04)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+	var hoch := get_viewport().get_visible_rect().size.y
+	for z in [["DSCHUNGELSÄGE", 0.1, Color(1, 0.85, 0.3), -0.1], ["Der Dschungel wächst ..." if OS.get_locale_language() == "de" else "The jungle is growing ...", 0.045, Color(1, 0.95, 0.85), 0.06]]:
+		var l := Label.new()
+		l.text = z[0]
+		l.add_theme_font_override("font", load("res://fonts/Fredoka-Bold.ttf"))
+		l.add_theme_font_size_override("font_size", int(hoch * z[1]))
+		l.add_theme_color_override("font_color", z[2])
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		l.set_anchors_preset(Control.PRESET_FULL_RECT)
+		l.offset_top = hoch * z[3] * 2.0
+		bg.add_child(l)
 
 
 ## Ein fertig geladenes Update, das im laufenden Spiel nicht ersetzt werden konnte

@@ -1,1 +1,1 @@
-[{"name":"tempo","bild":false,"minuten":80,"args":"--host --port=7000 --simbot=28"}]
+[{"name":"host","bild":false,"minuten":8,"args":"--host --port=7000 --netz --netzlog --code=K7WPX4"},{"name":"direkt","bild":false,"minuten":7,"args":"--port=7300 --netz --netzlog --join=K7W-PX4"},{"name":"relais","bild":false,"minuten":7,"args":"--port=7300 --netz --netzlog --nurrelais --join=k7wpx4"}]

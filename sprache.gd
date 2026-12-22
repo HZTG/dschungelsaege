@@ -59,16 +59,11 @@ const KNOPF := [
 	["\\[F4\\] überspringen", "Überspringen: unter [Mehr]", "\\[F4\\] skip(?!s)", "Skip: under [More]"],
 	[" \\(oder Leertaste\\)", "", " \\(or (?:the )?(?:space ?bar|Space)\\)", ""],
 	["\\[Leertaste\\] überspringen|\\[Leertaste\\] oder \\[Esc\\]", "[Weiter]", "\\[Space\\] (?:to )?skip|\\[Space\\] or \\[Esc\\]", "[Next]"],
-	["Linksklick(?= = hier abstellen)", "[Abstellen]", "(?i)left[- ]click(?= = (?:place|put|set))", "[Put down]"],
-	["Linksklick stellt ab", "[Abstellen] stellt ab", "(?i)left[- ]click (?:puts|places|sets)", "[Put down] puts"],
-	["\\[Linksklick\\](?= abstellen)", "[Abstellen]", "\\[Left click\\](?= (?:place|put|set))", "[Put down]"],
 	["(?:\\[Rechtsklick\\]|Rechtsklick)( =)? abbrechen|Rechtsklick bricht ab", "[Abbrechen] bricht ab", "(?i)(?:\\[right click\\]|right[- ]click)( =)? cancels?", "[Cancel] stops it"],
 	["\\[Mausrad\\] Teil wählen", "[◀] [▶] Teil wählen", "\\[Mouse wheel\\] (?:pick|choose) part", "[◀] [▶] pick part"],
 	["\\[Linksklick\\] bauen", "[Bauen] bauen", "\\[Left click\\] build", "[Build] build"],
 	["\\[Rechtsklick\\] abreißen", "[Abreißen] weg damit", "\\[Right click\\] tear down", "[Remove] take down"],
-	["(?:, Taste|\\[G\\]) ?Gebäude verschieben", "[Umziehen] Gebäude verschieben", "\\[G\\] move building", "[Move] move building"],
 	["\\[B\\] (fertig|beendet)", "[Fertig] Bauen beenden", "\\[B\\] (?:to )?(done|end|finish)", "[Done] stop building"],
-	["(Bau-Cursor auf ein Gebäude und drücke) \\[G\\]", "$1 [Umziehen]", "(?i)(building and press) \\[G\\]", "$1 [Move]"],
 	["im Bau-Modus \\[B\\] mit Rechtsklick", "im Bau-Modus [Mehr > Bauen] mit [Abreißen]", "(?i)(build mode) \\[B\\] with right[- ]click", "$1 [More > Build] with [Remove]"],
 	["(?:Rechtsklick bricht|Waffen-Knopf bricht) ab", "[Abbrechen] bricht ab", "", ""],
 	["das Ende anklicken", "das Ende zeigen und [Bauen] drücken", "now click the end", "now point at the end and press [Build]"],
@@ -178,8 +173,6 @@ const KNOPF := [
 	["\\[[ZY]\\]", "[Tafel]", "\\[[ZY]\\]", "[Tablet]"],
 	["\\[H\\]", "[Mehr > Reiten]", "\\[H\\]", "[More > Ride]"],
 	["\\[G\\]", "[Haken]", "\\[G\\]", "[Hook]"],
-	["\\[U\\] (?:gedrückt )?halten", "[Umziehen] halten", "(?i)hold \\[U\\]", "hold [Move]"],
-	["\\[U\\]", "[Umziehen]", "\\[U\\]", "[Move]"],
 	["Halte? \\[Strg\\]", "Drück [Schleichen]", "Hold \\[Ctrl\\]", "Press [Sneak]"],
 	["\\[Strg\\]", "[Schleichen]", "\\[Ctrl\\]", "[Sneak]"],
 	["\\[R\\]", "[Umdrehen]", "\\[R\\]", "[Turn]"],
@@ -349,6 +342,8 @@ func _suchen(s: String, tiefe: int) -> String:
 						w = "s"  # deutsche Mehrzahl-Endung: "Geschenk%s" -> "gift%s"
 					aus += englisch(w, tiefe + 1) + m[1][i]
 				return aus
+	if s.begins_with("(") and s.find(")") == s.length() - 1:  # "(Kiefer)"
+		return "(%s)" % englisch(s.substr(1, s.length() - 2), tiefe + 1)
 	if zeilen:
 		return "\n".join(Array(s.split("\n")).map(func(z): return englisch(z, tiefe + 1)))
 	var tags := tag_re.search_all(s)
@@ -389,7 +384,7 @@ func selbsttest() -> String:
 	t.merken = {}
 	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", " kalt": " cold", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go.", "%s Geld": "%s money", "kostet %s Geld": "costs %s money", "[b]Weiter[/b] %d mal\nKalt": "[b]Go on[/b] %d times\nCold", "  (%d / %d Punkte)": "  (%d / %d points)", "NEU: ": "NEW: ", "%s  ·  %d von %d wach": "%s  ·  %d of %d awake"})
 	for p in [["Zone 4 frei", "Zone 4 open"], ["[E] Bambus fällen", "[E] Chop Bamboo"], ["Bambus hat 5 % mehr", "Bamboo has 5 % more"], ["BAMBUS", "BAMBOO"],
-			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["[b]Weiter[/b] %d mal\nBambus".replace("%d", "3"), "[b]Go on[/b] 3 times\nBamboo"], ["Bambus kalt", "Bamboo cold"], ["Bambus fällen", "Chop Bamboo"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"], ["NEU: BAMBUS", "NEW: BAMBOO"], ["Bambus  ·  2 von 3 wach", "Bamboo  ·  2 of 3 awake"], ["[b]Bambus[/b]  ·  Weiter [b]3[/b]  (1 / 2 Punkte)", "[b]Bamboo[/b]  ·  Go on [b]3[/b]  (1 / 2 points)"], ["[b]Bambus[/b]  ·  kostet 3 Geld", "[b]Bamboo[/b]  ·  costs 3 money"]]:
+			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["[b]Weiter[/b] %d mal\nBambus".replace("%d", "3"), "[b]Go on[/b] 3 times\nBamboo"], ["Bambus kalt", "Bamboo cold"], ["Bambus fällen", "Chop Bamboo"], ["(Bambus)", "(Bamboo)"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"], ["NEU: BAMBUS", "NEW: BAMBOO"], ["Bambus  ·  2 von 3 wach", "Bamboo  ·  2 of 3 awake"], ["[b]Bambus[/b]  ·  Weiter [b]3[/b]  (1 / 2 Punkte)", "[b]Bamboo[/b]  ·  Go on [b]3[/b]  (1 / 2 points)"], ["[b]Bambus[/b]  ·  kostet 3 Geld", "[b]Bamboo[/b]  ·  costs 3 money"]]:
 		if t.englisch(p[0]) != p[1]:
 			return "%s -> %s" % [p[0], t.englisch(p[0])]
 	return ""

@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 151  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 152  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -453,7 +453,6 @@ var film: Node            # film.gd
 var trupp: Node           # trupp.gd
 var faehig: Node          # Update 149: faehig.gd (Fähigkeiten mit Stufen, Wirkung der neuen Upgrades)
 var baustellen: Node      # baustellen.gd
-var umzug: Node  # Update 109: umzug.gd (Station ansehen, [U] halten: umziehen)
 var werkbank2: Node  # Update 103: werkbank2.gd (Werkbank neu: Bastel-Stücke, Projekte, Basis-Schild in der Welt)
 var guete: Node  # Update 121: guete.gd (Holz-Qualität rissig/normal/schön/prächtig)
 var haus: Node  # Update 121: haus.gd (eigenes Holzfäller-Haus pro Spieler am Camp-Rand)
@@ -588,12 +587,12 @@ var menu_status: Label
 var name_edit: LineEdit
 var ip_edit: LineEdit
 var startmenu: Node  # startmenu.gd
+var einladen: Node   # einladen.gd
 var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
 var menu_dummy: Node3D
 var skin_pick: OptionButton
-var lan_box: VBoxContainer
 var stats_panel: Control
 var money_label: Label
 var bag_lbl: Label
@@ -655,6 +654,7 @@ var lan_in: PacketPeerUDP
 var lan_acc := 0.0
 var lan_games := {}
 var upnp_status := ""
+var internet_ip := ""     # vom Router, leer wenn Freunde von außen nicht herein können
 var upnp_thread: Thread
 var upnp_obj: UPNP
 var join_token := 0
@@ -689,8 +689,8 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
-	multiplayer.connection_failed.connect(func(): _show_menu("Verbindung fehlgeschlagen. Stimmt der Code? Ist der Host online?"))
-	multiplayer.server_disconnected.connect(func(): _show_menu(Engine.get_meta("kick_msg", "Der Host hat das Spiel beendet.")))
+	multiplayer.connection_failed.connect(func(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
+	multiplayer.server_disconnected.connect(func(): _show_menu(Engine.get_meta("kick_msg", "Dein Freund hat das Spiel beendet.")))
 	get_tree().auto_accept_quit = false
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
@@ -702,8 +702,7 @@ func _ready() -> void:
 		if arg == "--host":
 			_host(false)
 		elif arg.begins_with("--join="):
-			ip_edit.text = arg.trim_prefix("--join=")
-			_join()
+			einladen.beitreten(arg.trim_prefix("--join="))
 		elif arg == "--selftest":
 			cfg.tut = 99
 			_selftest.call_deferred()
@@ -886,9 +885,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_overlay("einstellungen")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("copy_ip") and multiplayer.is_server():
-		var codes := "   ".join(host_codes())
-		DisplayServer.clipboard_set(codes)
-		notify_local("Code kopiert: " + codes)
+		code_kopieren()
 	elif event.is_action_pressed("save"):
 		if multiplayer.is_server():
 			save_game()
@@ -1599,10 +1596,6 @@ func _build_world() -> void:
 	baustellen.name = "Baustellen"
 	baustellen.main = self
 	add_child(baustellen)
-	umzug = preload("res://umzug.gd").new()
-	umzug.name = "Umzug"
-	umzug.main = self
-	add_child(umzug)
 	for a114 in OS.get_cmdline_user_args():
 		if a114.begins_with("--simbot="):  # Update 114: Prüf-Spieler im Zeitraffer (simbot.gd)
 			var sb: Node = preload("res://simbot.gd").new()
@@ -2782,7 +2775,7 @@ var pflanz_todo := []
 ## Pro Bild nur etwa 3 Millisekunden Wald bauen: vorher kamen bis zu 7 auf einmal, das ruckelte beim Laufen
 func _block_bauen() -> void:
 	var ende := Time.get_ticks_usec() + 3000
-	while Time.get_ticks_usec() < ende:
+	while Time.get_ticks_usec() < ende and not pflanz_baut:
 		if not block_todo.is_empty():
 			var k: Vector2i = block_todo.pop_front()[1]
 			if not chunk_vis.has(k):
@@ -2792,7 +2785,8 @@ func _block_bauen() -> void:
 				return
 			var k: Vector2i = pflanz_todo.pop_front()[1]
 			if not plant_vis.has(k):
-				_plant_chunk(k)
+				_plant_langsam(k)
+				return
 		else:
 			return
 
@@ -3721,7 +3715,7 @@ func _truck(p: Vector3, parent: Node) -> void:
 	parent.add_child(body)
 
 
-## Ein Gebaeude im Camp: eigener Knoten, damit man es im Bau-Modus verschieben kann
+## Ein Gebaeude im Camp: eigener Knoten
 func _station(k: String, parent: Node3D) -> Node3D:
 	var n := Node3D.new()
 	n.name = "station_" + k
@@ -4075,7 +4069,24 @@ func _build_plants() -> void:
 
 
 func _plant_chunk(key: Vector2i) -> void:
-	plant_vis[key] = unterholz.block(key)
+	plant_vis[key] = await unterholz.block(key)
+
+
+var pflanz_baut := false
+var pflanz_stand := 0      # zählt funktionen.pflanzen_neu: was gerade wächst, ist dann veraltet
+
+
+## Ein Pflanzen-Block über mehrere Bilder verteilt (am Stück bis 40 ms)
+func _plant_langsam(key: Vector2i) -> void:
+	pflanz_baut = true
+	var stand := pflanz_stand
+	var neu: Array = await unterholz.block(key, 3000)
+	pflanz_baut = false
+	if stand != pflanz_stand or plant_vis.has(key):
+		for mi in neu:
+			mi.queue_free()
+		return
+	plant_vis[key] = neu
 
 
 func _part(parent: Node3D, mesh: Mesh, mat: Material, pos: Vector3) -> MeshInstance3D:
@@ -4391,26 +4402,6 @@ func _animate_menu(delta: float) -> void:
 	menu_dummy.model.position.y = absf(sin(t * 2.0)) * 0.05
 	menu_cam.h_offset = sin(t * 0.25) * 0.15
 	menu_cam.v_offset = sin(t * 0.33) * 0.06
-
-
-func _recent_hosts() -> Array:
-	var cf := ConfigFile.new()
-	if not FileAccess.file_exists("user://zuletzt.cfg") or cf.load("user://zuletzt.cfg") != OK:
-		return []
-	var a = cf.get_value("join", "codes", [])
-	return a.slice(0, 3) if typeof(a) == TYPE_ARRAY else []
-
-
-func _remember_host(code: String) -> void:
-	code = code.strip_edges().to_upper()
-	if code == "" or code == "127.0.0.1":
-		return
-	var a := _recent_hosts()
-	a.erase(code)
-	a.push_front(code)
-	var cf := ConfigFile.new()
-	cf.set_value("join", "codes", a.slice(0, 3))
-	cf.save("user://zuletzt.cfg")
 
 
 func _lbl(parent: Node, size := 19, color := Color.WHITE) -> Label:
@@ -4742,6 +4733,10 @@ func _build_ui() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_bg.add_child(shade)
+	einladen = preload("res://einladen.gd").new()
+	einladen.name = "Einladen"
+	einladen.main = self
+	add_child(einladen)
 	startmenu = preload("res://startmenu.gd").new()  # Update 139
 	startmenu.name = "StartMenu"
 	startmenu.main = self
@@ -4841,8 +4836,10 @@ func _toasts_tick() -> void:
 		_toast_show(toast_queue.pop_front())
 
 
-func _show_menu(msg: String) -> void:
+## gewollt: selbst aufs Hauptmenü getippt; sonst zeigt die Freunde-Tafel den Grund groß
+func _show_menu(msg: String, gewollt := false) -> void:
 	print("Menü: ", msg)
+	Engine.set_meta("menu_freunde", not gewollt and not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()))
 	if in_game and multiplayer.multiplayer_peer and multiplayer.is_server():
 		save_game()
 	in_game = false
@@ -5342,7 +5339,13 @@ func _process(delta: float) -> void:
 	day_time = fmod(day_time + delta / DAY_SECONDS, 1.0)
 	if in_game:
 		_workers_visual(get_process_delta_time())
-	_update_daylight()
+	licht_dt += delta
+	if licht_dt >= (0.25 if mobile else 0.1) or event_flash > 0.0 or absf(day_time - licht_tag) > 0.001:  # jede Änderung lässt den Himmel neu rechnen: nicht in jedem Bild
+		_update_daylight()
+		licht_dt = 0.0
+	_feuer_flackern()
+	if in_game and DisplayServer.get_name() != "headless" and OS.get_cmdline_user_args().is_empty():  # nicht bei Tests und Kontrollbildern
+		_auto_quali(delta, get_window().has_focus())
 	_parrot_visuals(delta)
 	_fish_tick(delta)
 	_geheim_tick(delta)
@@ -5480,8 +5483,6 @@ func _update_hud(delta: float) -> void:
 		ziel_takt = ZIEL_TAKT
 		var ruhe: bool = overlay_kind != "" or (schmiede2 and schmiede2.aktiv())  # beim Schmieden stört kein Hinweis
 		var neu: String = "" if ruhe else interact.hinweis()
-		if umzug and not ruhe:
-			neu = umzug.prompt(neu)
 		if neu != prompt_label.text:
 			prompt_label.text = neu
 
@@ -5582,8 +5583,6 @@ func _update_goal() -> void:
 			"Tipp: Holz hat Güte: rissig, normal, schön, prächtig. Scharfe Axt, Schläge im Takt und alte Bäume geben schöneres Holz, das mehr bringt.",
 			"Tipp: In deinem Forst neben dem Haus pflanzt du Setzlinge. Sie wachsen nur, wenn die Erde nass ist: Kanne am Wasserfass füllen und gießen!",
 			"Tipp: Ein Prachtbaum aus dem eigenen Forst gibt das beste Holz. Ein Zaun lässt die Bäume 50 % schneller wachsen.",
-			"Tipp: Stationen kannst du selbst umstellen: Station ansehen und [U] gedrückt halten. Grün = passt, Linksklick stellt ab, [R] dreht.",
-			"Tipp: Willst du eine Station umziehen? Vor dem Südtor liegt das Holzfäller-Viertel mit viel Platz. Nachts leuchten dort die Laternen.",
 			"Tipp: Im Holzhof neben der Sägemühle kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm ...), gibt es bis +30 % Vielfalt-Bonus.",
 			"Tipp: Ab Zone 13 hat jede Zone ihr eigenes Gesicht: Bambus-Schlucht mit Hängebrücken, Mangroven-Ufer, Leuchtpilz-Wald, Wolkenwald und Kristall-Hain.",
 			"Psst... im Leuchtpilz-Wald federn die blauen Sprungpilze dich hoch, bis auf die Riesenpilze. Im Wolkenwald zeigen Glühwürmchen den Weg.",
@@ -5706,7 +5705,7 @@ func _update_goal() -> void:
 			"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld.",
 			"Tipp: Im Pausenmenü (Esc) unter \"Mein Look\" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.",
 			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
-			"Tipp: F3 zeigt alle Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht: Ich, von hinten, von vorne. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
+			"Tipp: F3 zeigt alle Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht: durch deine Augen oder von hinten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
 			"Tipp: Ab Zone 3 bewacht ein WÄCHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
 			"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten.",
 			"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
@@ -5740,9 +5739,23 @@ func has_buff(b: String) -> bool:
 	return Time.get_ticks_msec() < int(my_buffs.get(b, 0))
 
 
+var licht_dt := 0.0        # Zeit seit dem letzten Licht-Schritt (auch welt2.licht und zonen.licht)
+var licht_tag := -1.0      # Tageszeit dabei
+var licht_hell := 0.0
+
+
+func _feuer_flackern() -> void:
+	var flicker := 1.0 + sin(Time.get_ticks_msec() * 0.013) * 0.08 + sin(Time.get_ticks_msec() * 0.031) * 0.05
+	for l in fire_lights:
+		if is_instance_valid(l):
+			l.light_energy = lerpf(4.0, 1.0, licht_hell) * flicker
+
+
 func _update_daylight() -> void:
+	licht_tag = day_time
 	var sun_h := -cos(day_time * TAU)
 	var day := clampf(sun_h * 2.0 + 0.5, 0.0, 1.0)
+	licht_hell = day
 	sun.rotation = Vector3(-lerpf(0.25, 1.2, absf(sun_h)), 0.6 + day_time * TAU, 0)
 	sun.light_energy = lerpf(0.55, 1.1, day)  # Update 136: Mondlicht, nachts sieht man Wege und Häuser
 	sun.light_color = Color(0.6, 0.7, 1.0).lerp(Color(1, 0.9, 0.74), day)  # Update 130 Grafik-Mix: warme Sonne
@@ -5766,10 +5779,6 @@ func _update_daylight() -> void:
 	Rauch.licht(day)
 	campschmuck.licht(day)
 	_event_visuals()
-	var flicker := 1.0 + sin(Time.get_ticks_msec() * 0.013) * 0.08 + sin(Time.get_ticks_msec() * 0.031) * 0.05
-	for l in fire_lights:
-		if is_instance_valid(l):
-			l.light_energy = lerpf(4.0, 1.0, day) * flicker
 	if is_night() != was_night:
 		was_night = is_night()
 		for l in get_tree().get_nodes_in_group("night_lights"):
@@ -6248,13 +6257,13 @@ func code_to_ip(code: String) -> String:
 	return "%d.%d.%d.%d" % [(n >> 24) & 255, (n >> 16) & 255, (n >> 8) & 255, n & 255]
 
 
-func host_codes() -> PackedStringArray:
-	var out := PackedStringArray()
-	if upnp_status.begins_with("Internet-IP"):
-		out.append("Internet: " + ip_to_code(upnp_status.get_slice(": ", 1).get_slice(" ", 0)))
-	for ip in _local_ips():
-		out.append(("Radmin: " if ip.begins_with("26.") else "WLAN: ") + ip_to_code(ip))
-	return out
+func code_kopieren() -> void:
+	var code: String = einladen.mein_code()
+	if code == "":
+		notify_local("Code wird geholt ...")
+		return
+	DisplayServer.clipboard_set(code)
+	notify_local("Code kopiert: " + code)
 
 
 func _local_ips() -> PackedStringArray:
@@ -6276,7 +6285,7 @@ func _lan_tick(delta: float) -> void:
 			lan_out = PacketPeerUDP.new()
 			lan_out.set_broadcast_enabled(true)
 			lan_out.set_dest_address("255.255.255.255", LAN_PORT)
-		lan_out.put_packet(JSON.stringify({"g": "dschungelsaege", "n": my_name, "p": players_node.get_child_count(), "v": VERSION}).to_utf8_buffer())
+		lan_out.put_packet(JSON.stringify({"g": "dschungelsaege", "n": my_name, "p": players_node.get_child_count(), "v": VERSION, "c": einladen.mein_code()}).to_utf8_buffer())
 	if lan_in == null or in_game or not menu.visible:
 		return
 	while lan_in.get_available_packet_count() > 0:
@@ -6284,30 +6293,23 @@ func _lan_tick(delta: float) -> void:
 		var ip := lan_in.get_packet_ip()
 		var d = JSON.parse_string(pkt.get_string_from_utf8())
 		if typeof(d) == TYPE_DICTIONARY and d.get("g", "") == "dschungelsaege":
-			lan_games[ip] = [str(d.get("n", "?")).left(20), int(d.get("p", 1)), Time.get_ticks_msec()]
+			lan_games[ip] = [str(d.get("n", "?")).left(20), int(d.get("p", 1)), str(d.get("c", "")).left(8), int(d.get("v", 0)), Time.get_ticks_msec()]
 	for ip in lan_games.keys():
-		if Time.get_ticks_msec() - int(lan_games[ip][2]) > 4000:
+		if Time.get_ticks_msec() - int(lan_games[ip][4]) > 4000:
 			lan_games.erase(ip)
-	for c in lan_box.get_children():
-		c.queue_free()
-	if lan_games.is_empty():
-		_lbl(lan_box, 15, Color(0.8, 0.85, 0.75)).text = "Keine gefunden. Code vom Host oben eingeben."
-	for ip in lan_games:
-		var b := Button.new()
-		b.text = "Beitreten: Spiel von %s  (%d Spieler)" % [lan_games[ip][0], lan_games[ip][1]]
-		b.pressed.connect(func():
-			ip_edit.text = ip
-			_join())
-		lan_box.add_child(b)
+	einladen.pruefen()
 
 
 func _host(load_save: bool) -> void:
+	if einladen.netz:
+		await einladen.netz.vorbereiten(PORT)
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(PORT, 24)
 	if err != OK:
 		menu_status.text = "Konnte nicht hosten (läuft das Spiel schon? Port %d belegt?)" % PORT
 		return
 	multiplayer.multiplayer_peer = peer
+	einladen.anbieten(peer)
 	prog = _prog_default()
 	Engine.remove_meta("saved_inv")  # Rucksäcke aus der vorher gespielten Welt
 	if load_save:
@@ -6325,63 +6327,58 @@ func _host(load_save: bool) -> void:
 	stationen.migrieren.call_deferred()
 	foerder.start_host.call_deferred()
 	get_tree().create_timer(4.0).timeout.connect(_prog_day_check)
-	upnp_status = "Router: versuche Port %d zu öffnen..." % PORT
+	upnp_status = "sucht"
+	internet_ip = ""
 	upnp_thread = Thread.new()
 	upnp_thread.start(_upnp_work)
 
 
 func _upnp_work() -> void:
 	var u := UPNP.new()
-	var msg := ""
-	var ok := false
+	var ip := ""
 	if u.discover(2000, 2, "InternetGatewayDevice") == UPNP.UPNP_RESULT_SUCCESS and u.get_gateway() and u.get_gateway().is_valid_gateway():
 		if u.add_port_mapping(PORT, PORT, "Dschungelsaege", "UDP") == UPNP.UPNP_RESULT_SUCCESS:
-			msg = "Internet-IP für Freunde: %s  (Router-Port automatisch geöffnet)" % u.query_external_address()
-			ok = true
-		else:
-			msg = "Router hat die Port-Freigabe abgelehnt. Freunde von woanders: alle Radmin VPN nutzen."
-	else:
-		msg = "Router-Port nicht automatisch geöffnet. Freunde von woanders: alle Radmin VPN nutzen."
-	_upnp_done.call_deferred(msg, u if ok else null)
+			ip = u.query_external_address()
+	_upnp_done.call_deferred(ip, u if ip != "" else null)
 
 
-func _upnp_done(msg: String, u: UPNP) -> void:
+func _upnp_done(ip: String, u: UPNP) -> void:
 	if upnp_thread:
 		upnp_thread.wait_to_finish()
 		upnp_thread = null
-	upnp_status = msg
 	upnp_obj = u
-	if in_game:
-		notify_local(msg)
+	internet_ip = ip if einladen.oeffentlich(ip) else ""
+	upnp_status = "internet" if internet_ip != "" else "wlan"
+	if in_game and einladen.mein_code() != "":
+		if internet_ip != "":
+			notify_local("Freunde können zu dir kommen. Dein Code: " + einladen.mein_code())
+		else:
+			notify_local("Freunde im selben WLAN oder in deinem Radmin-Netz können zu dir kommen. Dein Code: " + einladen.mein_code())
 
 
-func _join() -> void:
-	var addr := ip_edit.text.strip_edges()
-	if not addr.contains("."):
-		addr = code_to_ip(addr)
-		if addr == "":
-			menu_status.text = "Den Code gibt es nicht. Er sieht so aus: ABC-DEFG"
-			return
+func _join(addr: String, port := PORT, eigen := 0) -> bool:
 	var peer := ENetMultiplayerPeer.new()
-	var err := peer.create_client(addr, PORT)
-	if err != OK:
-		menu_status.text = "Ungültige Adresse."
-		return
+	if peer.create_client(addr, port, 0, 0, 0, eigen) != OK:
+		return false
 	multiplayer.multiplayer_peer = peer
-	menu_status.text = "Verbinde mit %s ..." % addr
 	join_token += 1
 	get_tree().create_timer(10.0).timeout.connect(_join_timeout.bind(join_token))
+	return true
 
 
 func _join_timeout(token: int) -> void:
 	if token != join_token or in_game:
 		return
-	_show_menu("Keine Verbindung zum Host. Prüfe: 1) Stimmt der Code (steht beim Host links unten)? 2) Hat der Host bei der Windows-Firewall auf Zulassen geklickt? 3) Seid ihr nicht im selben WLAN, nutzt alle Radmin VPN.")
+	_show_menu("Ich konnte deinen Freund nicht erreichen. Prüft das: Läuft seine Welt gerade? Stimmt der Code? Hat er bei der Frage der Windows-Firewall auf Zulassen geklickt?")
 
 
 func _on_connected() -> void:
+	if einladen.netz and einladen.netz.log_an:  # Koop-Prüfung: Zahlen nach 15 Sekunden Spiel
+		get_tree().create_timer(15.0).timeout.connect(func():
+			var p: ENetPacketPeer = multiplayer.multiplayer_peer.get_peer(1)
+			print("KOOP OK als %d, Spieler %d, Ping %d ms, Verlust %.3f" % [multiplayer.get_unique_id(), players_node.get_child_count(), p.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME), p.get_statistic(ENetPacketPeer.PEER_PACKET_LOSS) / 65536.0])
+			get_tree().quit())
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
-	_remember_host(ip_edit.text)
 	_start_game()
 	_spawn_player(1)
 
@@ -6437,7 +6434,6 @@ func _on_peer_connected(id: int) -> void:
 		if ore_state[oi] != 0:
 			broken.append(oi)
 	sync_ores.rpc_id(id, broken)
-	sync_stations.rpc_id(id, _stations_data())
 	sync_fab.rpc_id(id, _fab_data())
 	sync_market.rpc_id(id, market, market_hist)
 	sync_ship.rpc_id(id, ship)
@@ -6563,7 +6559,7 @@ func sync_team(data: Array, msg: String) -> void:
 	if zone > int(cfg.look_zone):
 		for l in guistil.LOOKS.LOOKS:
 			if l.ab > int(cfg.look_zone) and l.ab <= zone:
-				toast_queue.append(tr("Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik.") % tr(l.name))
+				toast_queue.append(tr("Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik." % l.name))
 		cfg.look_zone = zone
 		_save_settings()
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
@@ -7810,7 +7806,7 @@ func save_game() -> void:
 		"zone": unlocked_zone, "magnet": magnet_level, "hain": hain_open, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
 		"helpers": helpers, "time": Time.get_unix_time_from_system(), "trees": t_pos.size(),
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
-		"wood": wood_store, "base": base_level, "trophies": trophies, "stations": _stations_data(), "pieces": _pieces_data(),
+		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "market": market,
 		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog}
 	var tmp := save_path + ".tmp"  # erst Zwischendatei, dann umbenennen: Spielstand geht nie kaputt
@@ -7851,12 +7847,6 @@ func load_game() -> void:
 				prog[k] = data.prog[k]
 	if old_map:
 		_migrate_zones_49()
-	if typeof(data.get("stations")) == TYPE_DICTIONARY:
-		var sd: Dictionary = data.stations
-		# Update 87: die Schreinerei zieht in die Handwerker-Gasse, wenn sie noch am alten Standard-Platz stand
-		if sd.has("schreinerei") and typeof(sd.schreinerei) == TYPE_ARRAY and sd.schreinerei.size() >= 2 and int(sd.schreinerei[0]) == 29 and int(sd.schreinerei[1]) == 263:
-			sd.erase("schreinerei")
-		sync_stations(sd)
 	if typeof(data.get("pieces")) == TYPE_ARRAY:
 		sync_pieces(data.pieces)
 	if umgebaut:
@@ -8141,7 +8131,6 @@ var build_ghost: Node3D
 var build_ghost_key := ""
 var build_pos := Vector3.ZERO
 var build_ok := false
-var moving_station := ""
 var ghost_mats := []
 
 
@@ -8330,19 +8319,6 @@ func can_place(type: int, p: Vector3) -> String:
 	return ""
 
 
-func can_move_station(k: String, p: Vector3) -> String:
-	if not station_pos.has(k):
-		return "?"
-	if _dist_c(p) > BASE_LEVELS[base_level - 1].radius and not (viertel and viertel.drin(p)):  # Update 109: oder im Holzfäller-Viertel
-		return "Gebäude müssen im Camp bleiben"
-	for o in station_pos:
-		if o != k and _flat(p).distance_to(_flat(station_pos[o])) < 8.0:
-			return "Zu nah an " + BUILDINGS[o].name
-	if _tree_near(p, 4.0):
-		return "Da steht ein Baum"
-	return ""
-
-
 @rpc("any_peer", "call_local", "reliable")
 func req_place(type: int, pos: Vector3, rot: float) -> void:
 	if not multiplayer.is_server():
@@ -8424,57 +8400,6 @@ func _pieces_data() -> Array:
 		var p: Dictionary = pieces[id]
 		out.append([id, p.type, p.pos.x, p.pos.z, p.rot, snappedf(p.pos.y, 0.01)])
 	return out
-
-
-@rpc("any_peer", "call_local", "reliable")
-func req_move_station(k: String, pos: Vector3, rot: float) -> void:
-	if not multiplayer.is_server():
-		return
-	var why := can_move_station(k, pos)
-	if why != "":
-		_tell(_sender(), why)
-		return
-	set_station.rpc(k, Vector3(roundf(pos.x), 0, roundf(pos.z)), snappedf(rot, PI / 4.0))
-
-
-@rpc("authority", "call_local", "reliable")
-func set_station(k: String, pos: Vector3, rot: float) -> void:
-	if not station_pos.has(k):
-		return
-	station_pos[k] = pos
-	station_rot[k] = rot
-	var n: Node3D = station_nodes.get(k)
-	if n:
-		var tw := create_tween()  # kleiner Hops beim Umstellen
-		n.position = pos + Vector3(0, 2, 0)
-		n.rotation.y = rot
-		tw.tween_property(n, "position", pos, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-		chips(pos + Vector3(0, 0.5, 0), Color(0.6, 0.5, 0.35), 18)
-		play_sfx("fall", pos, -10.0, 1.8)
-	if umzug:
-		umzug.nachziehen(k)  # Update 109: Wege, Deko, Holzhof, Regal ... ziehen mit
-
-
-@rpc("authority", "call_local", "reliable")
-func sync_stations(d: Dictionary) -> void:
-	for k in d:
-		if station_pos.has(k) and typeof(d[k]) == TYPE_ARRAY and d[k].size() >= 3:
-			station_pos[k] = Vector3(float(d[k][0]), 0, float(d[k][1]))
-			station_rot[k] = float(d[k][2])
-			if station_nodes.has(k):
-				station_nodes[k].position = station_pos[k]
-				station_nodes[k].rotation.y = station_rot[k]
-	if stationen:
-		stationen.neu_platzieren.call_deferred()  # Update 95: Brett sucht nach dem Umstellen wieder eine freie Seite
-	if umzug and in_game:
-		umzug.nachziehen("")  # Update 109: Holzhof, Regal, eigene Bäume, Wege folgen den geladenen Plätzen
-
-
-func _stations_data() -> Dictionary:
-	var d := {}
-	for k in station_pos:
-		d[k] = [station_pos[k].x, station_pos[k].z, station_rot.get(k, 0.0)]
-	return d
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -8560,7 +8485,6 @@ func _update_base_visuals() -> void:
 
 func toggle_build() -> void:
 	build_mode = not build_mode
-	moving_station = ""
 	if foerder and not build_mode:
 		foerder.bau_ende()
 	if build_mode:
@@ -8590,15 +8514,7 @@ func _set_ghost(key: String) -> void:
 	build_ghost_key = key
 	if key == "":
 		return
-	if key.begins_with("st:") and umzug:
-		build_ghost = umzug.geist(key.substr(3))  # Update 109: echte Form der Station
-	elif key.begins_with("st:"):
-		build_ghost = Node3D.new()
-		_box(Vector3(7, 0.3, 7), Vector3(0, 0.15, 0), Color.WHITE, build_ghost, false)
-		_box(Vector3(0.6, 2.5, 0.6), Vector3(0, 1.25, 0), Color.WHITE, build_ghost, false)
-		_box(Vector3(0.5, 0.5, 2.0), Vector3(0, 0.6, -2.5), Color.WHITE, build_ghost, false)  # Pfeil nach vorne
-	else:
-		build_ghost = _new_piece_node(int(key), Vector3.ZERO, 0.0, false)
+	build_ghost = _new_piece_node(int(key), Vector3.ZERO, 0.0, false)
 	for l in build_ghost.find_children("*", "Light3D", true, false):
 		l.queue_free()
 	add_child(build_ghost)
@@ -8620,8 +8536,8 @@ func _build_tick() -> void:
 	if cam == null:
 		return
 	var c := get_viewport().get_visible_rect().size / 2.0
-	var o: Vector3 = local_player.blick().origin if local_player.vorne else cam.project_ray_origin(c)
-	var d: Vector3 = -local_player.blick().basis.z if local_player.vorne else cam.project_ray_normal(c)
+	var o: Vector3 = cam.project_ray_origin(c)
+	var d: Vector3 = cam.project_ray_normal(c)
 	var pp := _flat(local_player.global_position)
 	var p := pp + _flat(d).normalized() * 8.0
 	if d.y < -0.05:
@@ -8636,25 +8552,19 @@ func _build_tick() -> void:
 	p = werkstatt.stack(o, d, p) if werkstatt else p  # Update 59: auf Boeden, Waenden, Plattformen weiterbauen
 	build_pos = p
 	var why := ""
-	if moving_station != "":
-		_set_ghost("st:" + moving_station)
-		why = can_move_station(moving_station, p)
-		if why == "" and umzug:
-			why = umzug.frei(moving_station, p, build_rot)
+	var avail := _avail_pieces()
+	build_sel = clampi(build_sel, 0, avail.size() - 1)
+	_set_ghost(str(avail[build_sel]))
+	if foerder and foerder.ist_band(avail[build_sel]):  # Update 93: Fließband ziehen
+		why = foerder.bau_tick(p)
 	else:
-		var avail := _avail_pieces()
-		build_sel = clampi(build_sel, 0, avail.size() - 1)
-		_set_ghost(str(avail[build_sel]))
-		if foerder and foerder.ist_band(avail[build_sel]):  # Update 93: Fließband ziehen
-			why = foerder.bau_tick(p)
-		else:
-			if foerder:
-				foerder.bau_ende()
-			why = can_place(avail[build_sel], p)
-		if why == "" and wood_store < int(PIECES[avail[build_sel]].cost):
-			why = "Zu wenig Holz in der Truhe"
-		if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)) * geld_s():
-			why = "Zu wenig Geld (Deko-Shop)"
+		if foerder:
+			foerder.bau_ende()
+		why = can_place(avail[build_sel], p)
+	if why == "" and wood_store < int(PIECES[avail[build_sel]].cost):
+		why = "Zu wenig Holz in der Truhe"
+	if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)) * geld_s():
+		why = "Zu wenig Geld (Deko-Shop)"
 	build_ok = why == ""
 	build_ghost.position = p
 	build_ghost.rotation.y = build_rot
@@ -8685,12 +8595,6 @@ func _build_input(event: InputEvent) -> bool:
 			MOUSE_BUTTON_LEFT:
 				if not build_ok:
 					play_sfx("pop", null, -4.0, 0.5)
-				elif moving_station != "":
-					req_move_station.rpc_id(1, moving_station, build_pos, build_rot)
-					moving_station = ""
-					build_rot = 0.0
-					if umzug:
-						umzug.fertig()
 				elif foerder and foerder.ist_band(avail[build_sel]):
 					foerder.bau_klick(build_pos)
 				else:
@@ -8699,11 +8603,6 @@ func _build_input(event: InputEvent) -> bool:
 					play_sfx("klack", build_pos, -2.0, randf_range(0.9, 1.1))
 				return true
 			MOUSE_BUTTON_RIGHT:
-				if moving_station != "":
-					moving_station = ""
-					if umzug:
-						umzug.fertig()
-					return true
 				if foerder and foerder.bau_abbruch():
 					return true
 				var hit: Dictionary = local_player._aim(14.0)
@@ -8718,35 +8617,15 @@ func _build_input(event: InputEvent) -> bool:
 		if event.physical_keycode == KEY_R:
 			build_rot = fmod(build_rot + PI / 4.0, TAU)
 			return true
-		if event.physical_keycode == KEY_G:
-			if moving_station != "":
-				moving_station = ""
-			else:
-				var best := ""
-				var bd := 7.0
-				for k in station_pos:
-					var dd := build_pos.distance_to(_flat(station_pos[k]))
-					if dd < bd:
-						bd = dd
-						best = k
-				if best == "":
-					notify_local("Schau ein Gebäude an und tipp auf [Umziehen]." if mobile else "Zeig mit dem Bau-Cursor auf ein Gebäude und drücke [G].")
-				else:
-					moving_station = best
-					build_rot = station_rot.get(best, 0.0)
-					notify_local(("%s umziehen: schau, wo es hin soll, dann [Abstellen]" if mobile else "%s verschieben: Linksklick = hier abstellen, [R] drehen, Rechtsklick = abbrechen") % BUILDINGS[best].name)
-			return true
 	return false
 
 
 func build_hint() -> String:
 	if mobile:  # was die Knöpfe tun, steht auf den Knöpfen
-		return "%s verschieben" % BUILDINGS[moving_station].name if moving_station != "" else "Holz im Lager: %s" % fmt(wood_store)
-	if moving_station != "":
-		return "%s verschieben   [Linksklick] abstellen   [R] drehen   [Rechtsklick] abbrechen" % BUILDINGS[moving_station].name
+		return "Holz im Lager: %s" % fmt(wood_store)
 	var avail := _avail_pieces()
 	var t: int = avail[clampi(build_sel, 0, avail.size() - 1)]
-	return "BAUEN  ·  Holz im Lager: %s\n[Mausrad] Teil wählen   [R] drehen   [Linksklick] bauen   [Rechtsklick] abreißen   [G] Gebäude verschieben   [B] fertig" % fmt(wood_store) if t >= 0 else ""
+	return "BAUEN  ·  Holz im Lager: %s\n[Mausrad] Teil wählen   [R] drehen   [Linksklick] bauen   [Rechtsklick] abreißen   [B] fertig" % fmt(wood_store) if t >= 0 else ""
 
 
 func teleport_to(p: Vector3) -> void:
@@ -9829,7 +9708,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -9863,11 +9742,59 @@ func _load_settings() -> void:
 	_apply_bindings()
 
 
+var aq_t := -30.0          # nach dem Einsteigen erst einmal fertig laden lassen
+var aq_n := 0
+
+
+## Läuft das Spiel 10 s lang zu langsam, geht die Grafik eine Stufe runter. Wer selbst eine Stufe wählt, behält sie (cfg.auto_q).
+func _auto_quali(delta: float, aktiv: bool) -> void:
+	if not cfg.auto_q or int(cfg.quality) <= 0:
+		return
+	aq_t += delta
+	if aq_t < 0.0:
+		return
+	if not aktiv:  # im Hintergrund bremst das System selbst
+		aq_t = 0.0
+		aq_n = 0
+		return
+	aq_n += 1
+	if aq_t < 10.0:
+		return
+	var fps := aq_n / aq_t
+	var soll := 40.0 if mobile else 45.0
+	if int(cfg.fps) > 0:
+		soll = minf(soll, int(cfg.fps) * 0.8)
+	aq_t = 0.0
+	aq_n = 0
+	if fps >= soll:
+		return
+	aq_t = -5.0
+	_set_cfg("quality", int(cfg.quality) - 1)
+	if not cfg.auto_q_gesagt:
+		cfg.auto_q_gesagt = true
+		_save_settings()
+		notify_local("Das Spiel lief zu langsam. Die Grafik ist jetzt einfacher. Ändern kannst du das in den Einstellungen.")
+
+
 func _save_settings() -> void:
 	var cf := ConfigFile.new()
 	for k in cfg:
 		cf.set_value("einstellungen", k, cfg[k])
 	cf.save(SETTINGS_PATH)
+
+
+## EXCLUSIVE, weil das einfache Vollbild unter Windows am Rand einen grauen Strich stehen lässt
+func _vollbild_setzen(voll: bool) -> void:
+	var war := DisplayServer.window_get_mode()
+	if voll:
+		if war != DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
+	elif war in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		var platz := DisplayServer.screen_get_usable_rect(DisplayServer.window_get_current_screen())
+		var groesse := Vector2i(Vector2(platz.size) * 0.8)
+		DisplayServer.window_set_size(groesse)
+		DisplayServer.window_set_position(platz.position + (platz.size - groesse) / 2)
 
 
 func _apply_settings() -> void:
@@ -9878,9 +9805,8 @@ func _apply_settings() -> void:
 	var headless := DisplayServer.get_name() == "headless"
 	if not headless:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if cfg.vsync else DisplayServer.VSYNC_DISABLED)
-		var want := DisplayServer.WINDOW_MODE_FULLSCREEN if cfg.full else DisplayServer.WINDOW_MODE_WINDOWED
-		if not OS.has_feature("mobile") and DisplayServer.window_get_mode() != want and not (want == DisplayServer.WINDOW_MODE_WINDOWED and DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_MAXIMIZED):
-			DisplayServer.window_set_mode(want)
+		if not OS.has_feature("mobile") and OS.get_cmdline_user_args().is_empty():  # Testläufe behalten ihre feste Fenstergröße
+			_vollbild_setzen(bool(cfg.vollbild))
 	vis_r = clampf(float(cfg.view), 60.0, 300.0)
 	for key in chunk_vis:
 		for mmi in chunk_vis[key].inst:
@@ -9896,7 +9822,7 @@ func _apply_settings() -> void:
 		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 1 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	if env_res:
 		env_res.glow_enabled = q > (1 if mobile else 0)
-		env_res.ssao_enabled = q >= 2
+		env_res.ssao_enabled = q >= 2 and not mobile
 		env_res.volumetric_fog_enabled = q >= 2 and not mobile
 		env_res.sdfgi_enabled = false
 	var vp := get_viewport()
@@ -10102,10 +10028,8 @@ func _settings_check(parent: Node, text: String, k: String) -> void:
 func _invite_row(parent: Node) -> void:
 	if not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()):
 		return
-	var codes := host_codes()
-	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", "   ".join(codes) + ("\n" + upnp_status if upnp_status != "" else ""), [["Code kopieren", not codes.is_empty(), func():
-		DisplayServer.clipboard_set(codes[0].get_slice(": ", 1))
-		notify_local("Code kopiert: " + codes[0].get_slice(": ", 1))]], "card", -1, true)
+	var code: String = einladen.mein_code()
+	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", "Dein Code: %s\nSchick ihn deinen Freunden." % code if code != "" else "Code wird geholt ...", [["Code kopieren", code != "", code_kopieren]], "card", -1, true)
 
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
@@ -10204,7 +10128,9 @@ func _fill_settings() -> void:
 			_settings_option(g, "Sprache / Language", ["Deutsch", "English"], int(cfg.sprache), func(i: int):
 				_set_cfg("sprache", i)
 				SPRACHE.setzen(i))
-			_settings_option(g, "Grafik-Qualität", QUALITY_NAMES, int(cfg.quality), func(i: int): _set_cfg("quality", i))
+			_settings_option(g, "Grafik-Qualität", QUALITY_NAMES, int(cfg.quality), func(i: int):
+				cfg.auto_q = false  # wer selbst wählt, behält seine Wahl
+				_set_cfg("quality", i))
 			_settings_slider(g, "Sichtweite (Bäume)", "view", 60, 300, 10, " m")
 			_settings_slider(g, "Sichtfeld", "fov", 60, 100, 1, " Grad")
 			_settings_option(g, "Pixel-Look", PIXEL_NAMES, int(cfg.pixel), func(i: int): _set_cfg("pixel", i))
@@ -10214,7 +10140,7 @@ func _fill_settings() -> void:
 			_settings_option(g, "Bilder pro Sekunde", fps_names, maxi(0, FPS_CHOICES.find(int(cfg.fps))), func(i: int): _set_cfg("fps", FPS_CHOICES[i]))
 			if not mobile:
 				_settings_check(g, "Ruhiges Bild (VSync)", "vsync")
-				_settings_check(g, "Vollbild", "full")
+				_settings_check(g, "Vollbild", "vollbild")
 			guistil.hinweis(overlay_body, "Ruckelt es? Stell die Qualität auf Mittel und die Sichtweite auf 100 m.")
 		1:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
@@ -10261,7 +10187,7 @@ func _fill_settings() -> void:
 			_btn(r, "Update suchen", true, func():
 				notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
 				_check_update(false))
-		_btn(r, "Zum Hauptmenü", true, func(): _show_menu("Zurück im Hauptmenü."))
+		_btn(r, "Zum Hauptmenü", true, func(): _show_menu("Zurück im Hauptmenü.", true))
 	else:
 		_btn(r, "Fertig", true, func(): open_overlay(""))
 	_btn(r, "Spiel beenden", true, func(): _notification(NOTIFICATION_WM_CLOSE_REQUEST))
@@ -10585,7 +10511,7 @@ func _selftest() -> void:
 		unlocked_zone = uz0
 		req_skip_song()
 		await get_tree().create_timer(3.5).timeout
-		# Version 7: Truhe, Bauen, Werkbank, Gebaeude verschieben, Basis-Stufe
+		# Version 7: Truhe, Bauen, Werkbank, Basis-Stufe
 		var l30 := []
 		for k in 30:
 			l30.append([2, 1.0])
@@ -10701,36 +10627,40 @@ func _selftest() -> void:
 			fails.append_array(funktionen.selbsttest())
 		if bauwerk:  # C-Liste: Turm (liefern, Säge, Abschnitte, Bonus), Wochen-Wettbewerb (Siegerehrung, solo), Skulpturen (schnitzen, ersetzen)
 			fails.append_array(bauwerk.selbsttest())
-		# Update 109: Holzfäller-Viertel (gerodet, Platz für Stationen) + Umzug mit Platz-Prüfung
+		# Update 109: Holzfäller-Viertel (gerodet)
 		viertel._roden()
 		var f109: Array = viertel.pruef() + campschmuck.pruef()
-		var vz: Vector3 = viertel.node.global_transform * Vector3(-3.5, 0, -4.0)
-		umzug._sammeln("rad")
-		if umzug.frei("rad", vz, 0.0) != "" or can_move_station("rad", vz) != "":
-			f109.append("frei " + umzug.frei("rad", vz, 0.0) + can_move_station("rad", vz))
-		if umzug.frei("rad", station_pos.schmiede, 0.0) == "" or umzug.frei("rad", FIRE_POS, 0.0) == "":
-			f109.append("blockt nicht")
-		var g109: Node3D = umzug.geist("schmiede")
-		if g109.get_child_count() < 2:
-			f109.append("geist")
-		g109.free()
-		var rad109: Vector3 = station_pos.rad
-		req_move_station("rad", vz, 0.0)
-		if station_pos.rad != Vector3(roundf(vz.x), 0, roundf(vz.z)):
-			f109.append("umzug " + str(station_pos.rad))
-		req_move_station("rad", rad109, 0.0)
-		if station_pos.rad.distance_to(rad109) > 0.8 or lplan.am_platz("rad") == false:
-			f109.append("zurück")
-		if campwege.mehr.get(viertel.NAME, Vector3.INF) == Vector3.INF or not umzug.kann("schmiede") or umzug.kann("teich"):
+		if campwege.mehr.get(viertel.NAME, Vector3.INF) == Vector3.INF:
 			f109.append("ziele")
 		if not f109.is_empty():
 			fails.append("u109 " + str(f109))
 		fails.append_array(ausbau.selbsttest())
+		var bl := Rect2(100, 100, 200, 100)
+		if hud2._neben_blase(Vector2(200, 150), Vector2(80, 20), bl) != Vector2(200, 218) or hud2._neben_blase(Vector2(500, 150), Vector2(80, 20), bl) != Vector2(500, 150):
+			fails.append("hinweis auf der sprechblase")
 		if namen_frei([[100.0, 40.0], [120.0, 40.0], [160.0, 40.0]]) != [0, 2] or not is_equal_approx(ui_faktor(Vector2(3840, 2160)), 2.0):
 			fails.append("anzeige")
 		var gl: String = guistil.selbsttest()
 		if gl != "":
 			fails.append(gl)
+		var alt_cfg := cfg.duplicate()  # zu langsam: eine Stufe runter; schnell genug oder selbst gewählt: bleibt
+		cfg.merge({"quality": 2, "auto_q": true, "fps": 60}, true)
+		var stufen := []
+		for schritt in [1.0 / 60.0, 0.05, 0.05]:
+			cfg.auto_q = stufen.size() < 2
+			aq_t = 0.0
+			aq_n = 0
+			for bild in int(10.5 / schritt):
+				_auto_quali(schritt, true)
+				if int(cfg.quality) < (stufen.back() if stufen else 2):
+					break
+			stufen.append(int(cfg.quality))
+		cfg.merge(alt_cfg, true)
+		aq_t = -30.0
+		_apply_settings()
+		_save_settings()
+		if stufen != [2, 1, 1]:
+			fails.append("auto-grafik " + str(stufen))
 		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
 			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
@@ -10742,7 +10672,7 @@ func _selftest() -> void:
 		fails.append_array(hallen.selbsttest())
 		fails.append_array(kreise.selbsttest())
 		fails.append_array(baustellen.selbsttest())
-		fails.append_array(komfort.selbsttest())
+		fails.append_array(einladen.selbsttest())
 		fails.append_array(trupp.selbsttest())
 		if mobile:
 			fails.append_array(await touch.selbsttest())
@@ -10794,10 +10724,6 @@ func _selftest() -> void:
 		if base_level != 2:
 			fails.append("basis")
 		req_place(10, bp, PI / 2.0)
-		var new_rad := Vector3(17, 0, 207)
-		req_move_station("rad", new_rad, PI)
-		if station_pos.rad != new_rad:
-			fails.append("verschieben:" + can_move_station("rad", new_rad))
 		# Version 8: Fabrik, Markt, Luftschiff
 		money = 1e6
 		fab_apply("fabrik")
@@ -10842,7 +10768,7 @@ func _selftest() -> void:
 		load_game()
 		if absf(money - saved_money) > 0.5 or tool_level != 1 or t_state[idx] != 1:
 			fails.append("speichern")
-		if pieces.size() != 1 or station_pos.rad != Vector3(17, 0, 207) or base_level != 2:
+		if pieces.size() != 1 or base_level != 2:
 			fails.append("speichern-basis")
 		if fab_lvl[0] != 1 or not fab_open:
 			fails.append("speichern-fabrik")
@@ -11914,23 +11840,6 @@ func _shot() -> void:
 			day_time = 0.4
 			var wp: Vector3 = campwege._weiser_pos(_flat(FIRE_POS), Vector3(-1, 0, 0))
 			_pose(wp + Vector3(2.5, 0.5, -2.5), wp + Vector3(0, 1.6, 0), 0.0)])
-		shot_posen.append(["umzug", func():
-			day_time = 0.4
-			var rp: Vector3 = _flat(station_pos.rad)
-			_pose(rp + Vector3(3.0, 0.5, 9.0), rp + Vector3(1.0, 0, 3.0), -0.45)
-			await get_tree().create_timer(0.3).timeout
-			umzug.starten("rad")
-			await get_tree().create_timer(0.6).timeout])
-		shot_posen.append(["umzug_rot", func():
-			var sp: Vector3 = _flat(station_pos.schmiede)
-			_pose(sp + Vector3(9.0, 0.5, 5.0), sp + Vector3(0, 0, 0), -0.4)
-			await get_tree().create_timer(0.6).timeout
-			print("U109POSE umzug_rot ", build_ok, " ", aim_text)])
-		shot_posen.append(["umzug_viertel", func():
-			_pose(vn.global_transform * Vector3(0, 0.5, -4.0), vn.global_transform * Vector3(0, 0, 2.0), -0.45)
-			await get_tree().create_timer(0.6).timeout
-			print("U109POSE umzug_viertel ", build_ok, " ", aim_text, " lokal ", vn.global_transform.affine_inverse() * build_pos)
-			umzug.fertig()])
 	if "--u105" in args and local_player and holzhof and holzhof.node:  # Update 105: Kontrollbilder Holzhof
 		var hn: Node3D = holzhof.node
 		shot_posen.append(["hof", func():
@@ -12471,28 +12380,6 @@ func _shot() -> void:
 			print("U109CHECK ", z)
 		print("U109CHECK ende ", z109.size() - 1, " Treffer, ohne Weg: ", campwege.ohne_weg)
 		print("U109CHECK laternen an Wegen ", viertel.laternen_weg.size(), " am Platz ", campwege.platz_laternen().size())
-		for k109 in ["rad", "auktion"]:  # Umzug ins Holzfäller-Viertel: passt alles noch (Wege, Deko, Holzhof ...)?
-			umzug._sammeln(k109)
-			var ziel109 := Vector3.INF
-			for lz in [-6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0]:  # erster freier Platz im Viertel (wie ein Spieler ihn sucht)
-				for lx in ([-3.0, -1.0] if k109 == "rad" else [7.0, 5.0, 3.0, 1.0, -1.0, -3.0]):
-					var q109: Vector3 = viertel.node.global_transform * Vector3(lx, 0, lz)
-					if ziel109 == Vector3.INF and umzug.frei(k109, q109, viertel.node.rotation.y + PI) == "" and can_move_station(k109, q109) == "":
-						ziel109 = q109
-			print("U109CHECK umzug ", k109, " nach ", ziel109, " frei=", ziel109 != Vector3.INF)
-			if ziel109 == Vector3.INF:
-				continue
-			req_move_station(k109, ziel109, viertel.node.rotation.y + PI)
-			if k109 == "rad":
-				await get_tree().create_timer(1.5).timeout
-		await get_tree().create_timer(1.5).timeout
-		campwege._bauen()
-		viertel.laternen_neu()
-		viertel._roden()
-		var u109: Array = await preload("res://campcheck.gd").pruef(self)
-		for z in u109:
-			print("U109CHECK nach-umzug ", z)
-		print("U109CHECK umzug-ende ", u109.size() - 1, " Treffer, ohne Weg: ", campwege.ohne_weg, ", rad ", station_pos.rad, " auktion ", station_pos.auktion)
 		get_tree().quit()
 	if "--u104check" in args and regal:
 		await get_tree().create_timer(8.0).timeout
@@ -14320,7 +14207,7 @@ func _event_visuals() -> void:
 	_goldregen_visuals(in_game and draus and world_event == "goldregen")
 	if leaf_shader:  # Update 57: Sturm schuettelt die Kronen, langsam ueberblenden
 		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0)  # Update 91: Boeen
-		wind_now = move_toward(wind_now, wt, get_process_delta_time() * 0.6)
+		wind_now = move_toward(wind_now, wt, licht_dt * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
 	if world_event == "regen" or (world_event == "" and draussen and draussen.klima.regnet()):
 		sun.light_energy *= 0.6
@@ -14332,7 +14219,7 @@ func _event_visuals() -> void:
 		sky_res.ground_horizon_color = sky_res.sky_horizon_color
 		env_res.fog_light_color = env_res.fog_light_color.lerp(Color(0.25, 0.27, 0.32), 0.85)
 	if event_flash > 0.0:
-		event_flash = maxf(0.0, event_flash - get_process_delta_time() * 4.0)
+		event_flash = maxf(0.0, event_flash - licht_dt * 4.0)
 		env_res.ambient_light_energy += event_flash * 3.0
 
 
@@ -14474,7 +14361,7 @@ func _goldregen_visuals(on: bool) -> void:
 	if on and local_player and is_instance_valid(local_player):
 		gold_fx.global_position = local_player.global_position + Vector3(0, 10, 0)
 		gold_fx.get_node("Funken").position = Vector3(0, -7, 0)
-	gold_light = move_toward(gold_light, 1.0 if on else 0.0, get_process_delta_time() * 0.5)
+	gold_light = move_toward(gold_light, 1.0 if on else 0.0, licht_dt * 0.5)
 	if gold_light > 0.0:  # warmes goldenes Licht, langsam ein- und ausgeblendet
 		sun.light_color = sun.light_color.lerp(Color(1.0, 0.8, 0.45), 0.6 * gold_light)
 		env_res.ambient_light_color = env_res.ambient_light_color.lerp(Color(1.0, 0.85, 0.5), 0.35 * gold_light)
@@ -17041,7 +16928,7 @@ func _build_bar_tick() -> void:
 		build_bar.offset_right = 560
 		build_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		ui_root.add_child(build_bar)
-	var show := build_mode and moving_station == "" and overlay_kind == ""
+	var show := build_mode and overlay_kind == ""
 	build_bar.visible = show
 	if not show:
 		return
@@ -22527,17 +22414,23 @@ var perf_mats := {}         # Update 129: gleiche Materialien und Kisten-Formen 
 
 
 func perf_tune() -> void:
-	if not in_game and players_node == null:
+	if perf_laeuft or (not in_game and players_node == null):
 		return
+	perf_laeuft = true
+	var ende := Time.get_ticks_usec() + 1500
 	var weit := 0.65 if mobile else 1.0  # kleiner Bildschirm: Kleinkram verschwindet früher
 	for c in get_children():
-		if c == players_node or c is Camera3D:
+		if not is_instance_valid(c) or c == players_node or c is Camera3D:
 			continue
 		var st: Array = [c]
 		while not st.is_empty():
-			var x: Node = st.pop_back()
-			if x.has_meta("perf"):
+			if Time.get_ticks_usec() > ende:  # 9000 Knoten: über viele Bilder verteilt
+				await get_tree().process_frame
+				ende = Time.get_ticks_usec() + 1500
+			var alt = st.pop_back()
+			if not is_instance_valid(alt) or alt.has_meta("perf"):
 				continue
+			var x: Node = alt
 			if x is MeshInstance3D:
 				var mi := x as MeshInstance3D
 				mi.set_meta("perf", true)
@@ -22559,7 +22452,19 @@ func perf_tune() -> void:
 					li.distance_fade_begin = 18.0 if mobile else 30.0
 					li.distance_fade_length = 6.0 if mobile else 10.0
 					li.distance_fade_shadow = 20.0
+			elif x is Label3D or x is Sprite3D:
+				var s3 := x as GeometryInstance3D
+				s3.set_meta("perf", true)
+				s3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 3 Bildpunkten liest keiner
+					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * 300.0 * weit)
+			elif x is CPUParticles3D:
+				x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			st.append_array(x.get_children())
+	perf_laeuft = false
+
+
+var perf_laeuft := false
 
 
 ## Material und Kisten-Form mit Zwillingen teilen. Nur wenn sonst niemand darauf zeigt (kein Skript hält es fest,

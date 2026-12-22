@@ -16,6 +16,7 @@ general/text_to_speech=true
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/size/mode.template_release=4
 window/vsync/vsync_mode=0
 window/handheld/orientation=4
 
