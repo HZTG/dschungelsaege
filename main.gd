@@ -587,6 +587,7 @@ var menu_status: Label
 var name_edit: LineEdit
 var ip_edit: LineEdit
 var startmenu: Node  # startmenu.gd
+var einladen: Node   # einladen.gd
 var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
@@ -688,8 +689,8 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
-	multiplayer.connection_failed.connect(func(): _show_menu("Verbindung fehlgeschlagen. Stimmt der Code? Ist der Host online?"))
-	multiplayer.server_disconnected.connect(func(): _show_menu(Engine.get_meta("kick_msg", "Der Host hat das Spiel beendet.")))
+	multiplayer.connection_failed.connect(func(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
+	multiplayer.server_disconnected.connect(func(): _show_menu(Engine.get_meta("kick_msg", "Dein Freund hat das Spiel beendet.")))
 	get_tree().auto_accept_quit = false
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
@@ -885,9 +886,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			open_overlay("einstellungen")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("copy_ip") and multiplayer.is_server():
-		var codes := "   ".join(host_codes())
-		DisplayServer.clipboard_set(codes)
-		notify_local("Code kopiert: " + codes)
+		code_kopieren()
 	elif event.is_action_pressed("save"):
 		if multiplayer.is_server():
 			save_game()
@@ -4755,6 +4754,10 @@ func _build_ui() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_bg.add_child(shade)
+	einladen = preload("res://einladen.gd").new()
+	einladen.name = "Einladen"
+	einladen.main = self
+	add_child(einladen)
 	startmenu = preload("res://startmenu.gd").new()  # Update 139
 	startmenu.name = "StartMenu"
 	startmenu.main = self
@@ -4854,8 +4857,10 @@ func _toasts_tick() -> void:
 		_toast_show(toast_queue.pop_front())
 
 
-func _show_menu(msg: String) -> void:
+## gewollt: selbst aufs Hauptmenü getippt; sonst zeigt die Freunde-Tafel den Grund groß
+func _show_menu(msg: String, gewollt := false) -> void:
 	print("Menü: ", msg)
+	Engine.set_meta("menu_freunde", not gewollt and not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()))
 	if in_game and multiplayer.multiplayer_peer and multiplayer.is_server():
 		save_game()
 	in_game = false
@@ -6273,13 +6278,13 @@ func code_to_ip(code: String) -> String:
 	return "%d.%d.%d.%d" % [(n >> 24) & 255, (n >> 16) & 255, (n >> 8) & 255, n & 255]
 
 
-func host_codes() -> PackedStringArray:
-	var out := PackedStringArray()
-	if upnp_status.begins_with("Internet-IP"):
-		out.append("Internet: " + ip_to_code(upnp_status.get_slice(": ", 1).get_slice(" ", 0)))
-	for ip in _local_ips():
-		out.append(("Radmin: " if ip.begins_with("26.") else "WLAN: ") + ip_to_code(ip))
-	return out
+func code_kopieren() -> void:
+	var code: String = einladen.mein_code()
+	if code == "":
+		notify_local("Code wird geholt ...")
+		return
+	DisplayServer.clipboard_set(code)
+	notify_local("Code kopiert: " + code)
 
 
 func _local_ips() -> PackedStringArray:
@@ -6376,8 +6381,6 @@ func _upnp_done(msg: String, u: UPNP) -> void:
 		upnp_thread = null
 	upnp_status = msg
 	upnp_obj = u
-	if in_game:
-		notify_local(msg)
 
 
 func _join() -> void:
@@ -10056,10 +10059,8 @@ func _settings_check(parent: Node, text: String, k: String) -> void:
 func _invite_row(parent: Node) -> void:
 	if not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()):
 		return
-	var codes := host_codes()
-	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", "   ".join(codes) + ("\n" + upnp_status if upnp_status != "" else ""), [["Code kopieren", not codes.is_empty(), func():
-		DisplayServer.clipboard_set(codes[0].get_slice(": ", 1))
-		notify_local("Code kopiert: " + codes[0].get_slice(": ", 1))]], "card", -1, true)
+	var code: String = einladen.mein_code()
+	guistil.kachel(parent, "helfer0", Color(0.6, 0.85, 0.5), "Freunde einladen", "Dein Code: %s\nSchick ihn deinen Freunden." % code if code != "" else "Code wird geholt ...", [["Code kopieren", code != "", code_kopieren]], "card", -1, true)
 
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
@@ -10217,7 +10218,7 @@ func _fill_settings() -> void:
 			_btn(r, "Update suchen", true, func():
 				notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
 				_check_update(false))
-		_btn(r, "Zum Hauptmenü", true, func(): _show_menu("Zurück im Hauptmenü."))
+		_btn(r, "Zum Hauptmenü", true, func(): _show_menu("Zurück im Hauptmenü.", true))
 	else:
 		_btn(r, "Fertig", true, func(): open_overlay(""))
 	_btn(r, "Spiel beenden", true, func(): _notification(NOTIFICATION_WM_CLOSE_REQUEST))
