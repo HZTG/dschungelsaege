@@ -525,8 +525,7 @@ var menu: Control
 var menu_status: Label
 var name_edit: LineEdit
 var ip_edit: LineEdit
-var load_btn: Button
-var slot_pick: OptionButton
+var startmenu: Node  # startmenu.gd
 var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
@@ -616,6 +615,7 @@ func _ready() -> void:
 	add_child(seele)
 	seele.setup()
 	_load_settings()
+	get_window().size_changed.connect(_ui_groesse)
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
@@ -642,7 +642,7 @@ func _ready() -> void:
 				print("LANLIST ", lan_games.size(), " ", lan_games.keys())
 				get_tree().quit())
 		elif arg == "--shot":
-			if not "--tut" in args:
+			if not "--tut" in args and not "--startbild" in args:
 				cfg.tut = 99  # Screenshots ohne Tutorial-Kasten (nicht gespeichert)
 			_shot.call_deferred()
 
@@ -4433,9 +4433,9 @@ func _build_ui() -> void:
 	var shade := TextureRect.new()
 	var gt := GradientTexture2D.new()
 	var gg := Gradient.new()
-	gg.set_color(0, Color(0.03, 0.1, 0.05, 0.92))
-	gg.set_color(1, Color(0.03, 0.1, 0.05, 0.0))
-	gg.add_point(0.45, Color(0.03, 0.1, 0.05, 0.75))
+	gg.set_color(0, Color(0.05, 0.05, 0.03, 0.78))
+	gg.set_color(1, Color(0.05, 0.05, 0.03, 0.0))
+	gg.add_point(0.3, Color(0.05, 0.05, 0.03, 0.5))
 	gt.gradient = gg
 	gt.fill_to = Vector2(1, 0)
 	shade.texture = gt
@@ -4443,138 +4443,17 @@ func _build_ui() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu_bg.add_child(shade)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
-	margin.offset_right = 560
-	for side in ["margin_left", "margin_top", "margin_bottom"]:
-		margin.add_theme_constant_override(side, 36)
-	menu_bg.add_child(margin)
-	var outer := VBoxContainer.new()
-	outer.add_theme_constant_override("separation", 10)
-	margin.add_child(outer)
-	var title := _lbl(outer, 64, Color(1, 0.8, 0.22))
-	title.text = "DSCHUNGELSÄGE"
-	title.add_theme_font_override("font", font_bold)
-	title.add_theme_constant_override("outline_size", 14)
-	title.add_theme_color_override("font_outline_color", Color(0.25, 0.12, 0.02))
-	title.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
-	title.add_theme_constant_override("shadow_offset_y", 5)
-	var sub := _lbl(outer, 18, Color(0.85, 1, 0.8))
-	sub.text = "Fällt den ganzen Dschungel. Bis zum Mega-Baum.      Version %d" % VERSION
-	var tabs := TabContainer.new()
-	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	outer.add_child(tabs)
-	var box := VBoxContainer.new()
-	box.name = "  Spielen  "
-	box.add_theme_constant_override("separation", 8)
-	tabs.add_child(box)
-	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "DEIN HOLZFÄLLER"
-	var who := HBoxContainer.new()
-	who.add_theme_constant_override("separation", 8)
-	box.add_child(who)
-	name_edit = LineEdit.new()
-	name_edit.placeholder_text = "Dein Name"
-	var saved_name: String = cfg.get("name", "")  # Name bleibt ueber Neustarts erhalten (einstellungen.cfg)
-	name_edit.text = Engine.get_meta("last_name", saved_name if saved_name != "" else "Holzfaeller%d" % (randi() % 100))
-	name_edit.max_length = 20
-	name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	who.add_child(name_edit)
-	skin_pick = OptionButton.new()
-	for sk in SKINS:
-		skin_pick.add_item(sk.name)
-	skin_pick.selected = Engine.get_meta("last_skin", int(cfg.get("skin", 0)))
-	skin_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	who.add_child(skin_pick)
-	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "SELBST HOSTEN (DEIN PC IST DER SERVER)"
-	slot_pick = OptionButton.new()
-	for i in 3:
-		slot_pick.add_item(_slot_text(i))
-	slot_pick.selected = int(Engine.get_meta("slot", 0))
-	_pick_slot(slot_pick.selected)
-	slot_pick.item_selected.connect(_pick_slot)
-	box.add_child(slot_pick)
-	var hrow := HBoxContainer.new()
-	hrow.add_theme_constant_override("separation", 8)
-	box.add_child(hrow)
-	load_btn = Button.new()
-	load_btn.text = "Weiterspielen"
-	load_btn.pressed.connect(func(): _host(true))
-	load_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hrow.add_child(load_btn)
-	var host_btn := Button.new()
-	host_btn.text = "Neue Welt"
-	host_btn.pressed.connect(func(): _host(false))
-	host_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hrow.add_child(host_btn)
-	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "BEI FREUNDEN MITSPIELEN"
-	var jrow := HBoxContainer.new()
-	jrow.add_theme_constant_override("separation", 8)
-	box.add_child(jrow)
-	ip_edit = LineEdit.new()
-	ip_edit.placeholder_text = "Code vom Host (z. B. KQ3-7XBA) oder IP"
-	ip_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ip_edit.text_submitted.connect(func(_t): _join())
-	jrow.add_child(ip_edit)
-	var join_btn := Button.new()
-	join_btn.text = "Beitreten"
-	join_btn.pressed.connect(_join)
-	jrow.add_child(join_btn)
-	var recent: Array = _recent_hosts()
-	if not recent.is_empty():
-		var rrow := HBoxContainer.new()
-		box.add_child(rrow)
-		_lbl(rrow, 14, Color(0.8, 0.85, 0.75)).text = "Zuletzt: "
-		for code in recent:
-			var rb := Button.new()
-			rb.text = code
-			rb.theme_type_variation = "SmallButton"
-			rb.pressed.connect(func():
-				ip_edit.text = code
-				_join())
-			rrow.add_child(rb)
-	_lbl(box, 16, Color(1, 0.85, 0.3)).text = "SPIELE IN DEINEM WLAN"
-	lan_box = VBoxContainer.new()
-	box.add_child(lan_box)
-	_lbl(lan_box, 15, Color(0.8, 0.85, 0.75)).text = "Suche..."
+	startmenu = preload("res://startmenu.gd").new()  # Update 139
+	startmenu.name = "StartMenu"
+	startmenu.main = self
+	add_child(startmenu)
+	startmenu.bauen(menu_bg)
+	for sl in hotbar_slots + ab_slots.values():
+		sl.panel.visible = false  # erst im Spiel (_update_hotbar)
 	lan_in = PacketPeerUDP.new()
 	if lan_in.bind(LAN_PORT, "0.0.0.0") != OK:
 		lan_in = null  # Port belegt (z. B. zweites Spiel auf demselben PC): dann ohne Liste
-	menu_status = _lbl(box, 16, Color(1, 0.6, 0.4))
-	menu_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	menu_status.custom_minimum_size = Vector2(460, 0)
-	menu_status.text = Engine.get_meta("menu_msg", "")
-	var help := VBoxContainer.new()
-	help.name = "  Steuerung  "
-	tabs.add_child(help)
-	var ht := _lbl(help, 17)
-	ht.text = "WASD  laufen\nShift  rennen\nLeertaste  springen\nLinksklick  hacken (auf den leuchtenden Ring = kritisch!)\nRechtsklick  Waffe gegen Affen\nN  Affen-Sachen wechseln (Topf, Spritze, Köder)\nE  Gebäude benutzen, Upgrades kaufen\nTab  Inventar und Rangliste\nB  Bau-Modus (Mausrad, R drehen, G Gebäude verschieben)\nV  Ego-Sicht\nP  Foto-Modus\nMausrad-Klick  Pingen\nF5  speichern     F2  Beitritts-Code kopieren\nEsc  Menü und Einstellungen"
-	var brow := HBoxContainer.new()
-	brow.add_theme_constant_override("separation", 8)
-	outer.add_child(brow)
-	var set_btn := Button.new()
-	set_btn.text = "Einstellungen"
-	set_btn.theme_type_variation = "GhostButton"
-	set_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	set_btn.pressed.connect(func(): open_overlay("einstellungen"))
-	brow.add_child(set_btn)
-	var quit_btn := Button.new()
-	quit_btn.text = "Beenden"
-	quit_btn.theme_type_variation = "GhostButton"
-	quit_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	quit_btn.pressed.connect(func(): get_tree().quit())
-	brow.add_child(quit_btn)
-	load_btn.disabled = not FileAccess.file_exists(save_path)
 	_build_menu_scene()
-	skin_pick.item_selected.connect(func(i: int):
-		cfg.skin = i
-		_save_settings()
-		if is_instance_valid(menu_dummy):
-			menu_dummy._apply_skin(i))
-	name_edit.text_changed.connect(func(t: String):
-		cfg.name = t.strip_edges()
-		_save_settings()
-		if is_instance_valid(menu_dummy):
-			menu_dummy.player_name = t)
 	if not Engine.has_meta("update_checked") and OS.get_cmdline_user_args().is_empty():
 		Engine.set_meta("update_checked", true)
 		_check_update.call_deferred()
@@ -4591,21 +4470,9 @@ func _slot_path(i: int) -> String:
 	return SAVE_PATH if i == 0 else "user://spielstand%d.json" % (i + 1)
 
 
-func _slot_text(i: int) -> String:
-	var path := _slot_path(i)
-	if not FileAccess.file_exists(path):
-		return "Welt %d  (leer)" % (i + 1)
-	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if typeof(d) != TYPE_DICTIONARY:
-		return "Welt %d" % (i + 1)
-	return "Welt %d  (Zone %d, %s Geld)" % [i + 1, int(d.get("zone", 1)), fmt(float(d.get("money", 0)))]
-
-
 func _pick_slot(i: int) -> void:
 	save_path = _slot_path(i)
 	Engine.set_meta("slot", i)
-	if load_btn:
-		load_btn.disabled = not FileAccess.file_exists(save_path)
 
 
 func _set_game_ui(on: bool) -> void:
@@ -9701,7 +9568,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0, "rune_ord": []}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0, "rune_ord": []}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -9716,6 +9583,8 @@ func _load_settings() -> void:
 			var v = cf.get_value("einstellungen", k, cfg[k])
 			if typeof(v) == typeof(cfg[k]) or (typeof(v) in [TYPE_INT, TYPE_FLOAT] and typeof(cfg[k]) in [TYPE_INT, TYPE_FLOAT]):
 				cfg[k] = v
+		if not cf.has_section_key("einstellungen", "hud_rel") and not is_equal_approx(float(cfg.hud), 1.0):
+			cfg.hud = clampf(float(cfg.hud) / ui_faktor(Vector2(get_window().size)), 0.7, 1.6)  # vor Update 139 selbst größer gestellt: bleibt gleich groß
 	elif OS.get_locale_language() != "de":  # erstes Mal hier: Sprache vom Rechner; wer schon spielt, behält Deutsch
 		cfg.sprache = 1
 	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
@@ -9771,7 +9640,7 @@ func _apply_settings() -> void:
 		outline_mi.visible = ps > 1
 	if plants_root:
 		plants_root.visible = q > 0
-	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6)
+	_ui_groesse()
 	if overlay:
 		overlay.scale = Vector2.ONE * menu_s()
 	if compass:  # Adrian 18:21: Kompass-Leiste größer und einstellbar
@@ -9781,6 +9650,16 @@ func _apply_settings() -> void:
 		compass.offset_bottom = 10.0 + 30.0 * ks
 	if local_player and is_instance_valid(local_player) and local_player.cam:
 		local_player.cam.fov = float(cfg.fov)
+
+
+## Anzeige wächst mit dem Fenster: gebaut für 1920x1080, auf 4K doppelt so groß, im kleinen Fenster kleiner statt übereinander
+func _ui_groesse() -> void:
+	var w := Vector2(get_window().size)
+	get_window().content_scale_factor = clampf(float(cfg.hud), 0.7, 1.6) * ui_faktor(w)
+
+
+static func ui_faktor(w: Vector2) -> float:
+	return clampf(minf(w.x / 1920.0, w.y / 1080.0), 0.6, 3.0)
 
 
 func _setup_pixel_look() -> void:
@@ -10509,6 +10388,8 @@ func _selftest() -> void:
 		if not f109.is_empty():
 			fails.append("u109 " + str(f109))
 		fails.append_array(ausbau.selbsttest())
+		if namen_frei([[100.0, 40.0], [120.0, 40.0], [160.0, 40.0]]) != [0, 2] or not is_equal_approx(ui_faktor(Vector2(3840, 2160)), 2.0):
+			fails.append("anzeige")
 		var gl: String = guistil.selbsttest()
 		if gl != "":
 			fails.append(gl)
@@ -11424,6 +11305,8 @@ func _pose(p: Vector3, z: Vector3, pitch: float) -> void:
 func _shot() -> void:
 	var args := OS.get_cmdline_user_args()
 	await get_tree().create_timer(0.5).timeout
+	if "--menuebild" in args and not in_game:
+		startmenu.posen()
 	if "--lowq" in args and sun:  # Prüfbilder: ohne Schatten geht das Rendern viel schneller
 		sun.shadow_enabled = false
 	if "--nohud" in args:  # Kinder ausblenden: spaeter erzeugte Effekte (Rausch) bleiben sichtbar
@@ -11817,6 +11700,8 @@ func _shot() -> void:
 					print("U106CHECK slot %d in %s" % [i, mi.get_path()])
 		print("U106CHECK platz ", helfer2.node.global_position, " markt ", station_nodes.huette.global_position, " bank ", hmarkt.bank.global_position)
 		print("U106CHECK done")
+	if "--startbild" in args and local_player and tutor:
+		tutor.start_posen()
 	if "--u108tut" in args and local_player and tutor:  # Update 108: Kontrollbilder Tutorial
 		for p108 in tutor.posen():
 			shot_posen.append(p108)
@@ -18432,6 +18317,15 @@ func _compass_text(x: float, y: float, t: String, col: Color, sz: int) -> void:
 	compass.draw_string(font_bold, Vector2(x - tw * 0.5, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, sz, col)
 
 
+## Welche Namen passen nebeneinander? liste = [[Mitte, Breite], ...], das Wichtigste zuerst; gibt die Nummern zurück
+static func namen_frei(liste: Array) -> Array:
+	var da := []
+	for i in liste.size():
+		if da.all(func(j): return absf(liste[i][0] - liste[j][0]) > (liste[i][1] + liste[j][1]) * 0.5 + 10.0):
+			da.append(i)
+	return da
+
+
 func _draw_compass() -> void:
 	if local_player == null:
 		return
@@ -18481,6 +18375,7 @@ func _draw_compass() -> void:
 			marks.append([p.global_position, p.player_name, Color(0.5, 0.8, 1)])
 	if hud2 and hud2.ziel != Vector3.INF:  # Update 84: Ziel der obersten Aufgabe, immer mit Namen
 		marks.append([hud2.ziel, "▼ " + hud2.ziel_name, Color(0.5, 1.0, 0.4), true])
+	var namen := []  # [Wichtigkeit, x, Text, Farbe, Größe]
 	for m in marks:
 		var d: Vector3 = m[0] - me
 		if Vector2(d.x, d.z).length() < 6.0:
@@ -18489,11 +18384,15 @@ func _draw_compass() -> void:
 		if x >= 0.0:
 			var mc: Color = m[2]
 			compass.draw_circle(Vector2(x, 4 * k), 3.0 * k, Color(mc, 0.75))  # Update 73: dezenter, Name nur wenn man fast hinschaut
+			var mitte := absf(x - w * 0.5)
 			if m.size() > 3:
 				compass.draw_circle(Vector2(x, h * 0.5), 6.0 * k, Color(mc, 0.9))
-				_compass_text(x, h + 15.0 * k, m[1], mc, int(14 * k))
-			elif absf(x - w * 0.5) < w * 0.18:
-				_compass_text(x, h + 15.0 * k, m[1], Color(mc, 0.85), int(12 * k))
+				namen.append([-1.0, x, m[1], mc, int(14 * k)])
+			elif mitte < w * 0.18:
+				namen.append([mitte, x, m[1], Color(mc, 0.85), int(12 * k)])
+	namen.sort_custom(func(p, q): return p[0] < q[0])
+	for i in namen_frei(namen.map(func(n): return [n[1], font_bold.get_string_size(tr(n[2]), HORIZONTAL_ALIGNMENT_LEFT, -1, n[4]).x])):
+		_compass_text(namen[i][1], h + 15.0 * k, namen[i][2], namen[i][3], namen[i][4])
 	compass.draw_line(Vector2(w * 0.5, 0), Vector2(w * 0.5, 5 * k), Color.WHITE, 2.0 * k)
 
 
