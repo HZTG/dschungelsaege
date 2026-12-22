@@ -16,10 +16,11 @@ const MIN := 1.2           # kleinste Kantenlänge
 const KUGEL := 0.6         # Trefferkugel um die Zielpunkte der Module
 const KEGEL := PI / 7.2     # 25°
 const BLEIB := 0.15        # so viel besser muss ein neues Ziel sein
+const BLEIB_KREUZ := 0.012 # beide genau im Fadenkreuz: nur gegen Zittern, sonst klebt das Leuchten am Nachbarn
 const BLEIB_MS := 200
 const PUFFER_MS := 150     # [E] kurz bevor das Ziel erscheint zählt noch
 const VORRANG := 0.25
-const HUELLE := 0.035      # Dicke des Umrisses in m
+const HUELLE := 0.045      # Dicke des Umrisses in m
 const HUELLEN := 10
 const GOLD := Color(1.0, 0.74, 0.16)
 const GRAU := Color(0.62, 0.62, 0.6)
@@ -44,10 +45,14 @@ var an_ms := -9999         # wann und wo der Hinweis zuletzt berechnet wurde
 var an_ort := Vector3.INF
 var gemerkt: Array = []    # blick()-Punkte der laufenden Modul-Abfrage: [Punkt, Winkel]
 var merk_wer := {}         # Modul -> [Frame, Punkt, Winkel], für Module, die ihr Ziel in _process suchen
-var huellen: Array = []    # [MeshInstance3D, Vorbild]
+var huellen: Array = []    # [Hülle, Vorbild, Maske]
 var netze := {}            # Mesh -> Hüllen-Mesh
 var mat: ShaderMaterial
 var headless := DisplayServer.get_name() == "headless"
+
+
+func _init() -> void:
+	process_priority = 1000  # nach allen anderen: sonst hängt der Umriss ein Bild hinter Figuren her, die sich bewegen
 
 
 # ---------------------------------------------------------------- Anmelden
@@ -466,7 +471,7 @@ func suche() -> Array:
 			break
 	if not best.key.is_empty() and best.key != ziel:  # Hysterese: das alte Ziel bleibt, bis das neue deutlich besser ist
 		for k in kand:
-			if k.key == ziel and (k.w - best.w < BLEIB or Time.get_ticks_msec() - seit_ms < BLEIB_MS) and (k.spot.is_empty() or _frei(k.p, k.spot)):
+			if k.key == ziel and (k.w - best.w < BLEIB_KREUZ if best.kreuz else k.w - best.w < BLEIB or Time.get_ticks_msec() - seit_ms < BLEIB_MS) and (k.spot.is_empty() or _frei(k.p, k.spot)):
 				best = k
 				break
 	if best.key.is_empty():
@@ -753,22 +758,32 @@ func _huellen_setzen(vor: Array) -> void:
 	if mat == null:
 		mat = ShaderMaterial.new()
 		mat.shader = load("res://shaders/umriss.gdshader")
+		mat.render_priority = 127
+		var maske := ShaderMaterial.new()
+		maske.shader = load("res://shaders/umriss_maske.gdshader")
+		maske.render_priority = 126
 		for i in HUELLEN:
-			var h := MeshInstance3D.new()
-			h.material_override = mat
-			h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			h.top_level = true
-			h.set_meta("umriss", true)
-			h.set_meta("darf_rein", true)  # campcheck: liegt absichtlich um ein Modell
-			add_child(h)
-			huellen.append([h, null])
+			huellen.append([_huelle(mat), null, _huelle(maske)])
 	for i in HUELLEN:
 		var h: MeshInstance3D = huellen[i][0]
 		var v: MeshInstance3D = vor[i] if i < vor.size() else null
 		h.mesh = _netz(v) if v else null
 		huellen[i][1] = v
+		huellen[i][2].mesh = v.mesh if v else null
 		h.visible = h.mesh != null
+		huellen[i][2].visible = h.visible
 	_process(0.0)
+
+
+func _huelle(m: ShaderMaterial) -> MeshInstance3D:
+	var h := MeshInstance3D.new()
+	h.material_override = m
+	h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	h.top_level = true
+	h.set_meta("umriss", true)
+	h.set_meta("darf_rein", true)  # campcheck: liegt absichtlich um ein Modell
+	add_child(h)
+	return h
 
 
 func _netz(v: MeshInstance3D) -> Mesh:
@@ -785,15 +800,18 @@ func _netz(v: MeshInstance3D) -> Mesh:
 func _process(_d: float) -> void:
 	if huellen.is_empty():
 		return
-	var an: bool = not um_key.is_empty() and main.overlay_kind == "" and not main.build_mode
+	var an: bool = not um_key.is_empty() and main.overlay_kind == "" and not main.build_mode and not (main.schmiede2 and main.schmiede2.aktiv())
 	for h in huellen:
 		if h[1] == null:
 			continue
 		if not is_instance_valid(h[1]) or not an or not h[1].is_visible_in_tree():
 			h[0].visible = false
+			h[2].visible = false
 			continue
 		h[0].visible = true
+		h[2].visible = true
 		h[0].global_transform = h[1].global_transform
+		h[2].global_transform = h[1].global_transform
 
 
 # ---------------------------------------------------------------- Prüfung (--selftest)

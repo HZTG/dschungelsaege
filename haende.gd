@@ -8,6 +8,7 @@ var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const HANDS := "res://models/drehtisch.glb"
 const FRUCHT := "res://models/fruechte.glb"
+const FOTO := "res://models/fotokamera.glb"
 const HS := 0.17  # Hand-Modelle auf echte Größe
 const FRUCHT_MESH := {"kokos": "Kokos", "melone": "Melone", "banane": "Banane", "gold": "GoldFrucht", "grillfisch": "Grillfisch"}
 const ESS_DAUER := 1.15
@@ -28,6 +29,11 @@ var at := 0.0
 var bissen := 0
 var klang := 0             # wie viele Münzen schon geklimpert haben
 var farbe := Color.WHITE   # Krümel beim Abbeißen
+var foto: Node3D           # alte Kamera (art/fotokamera.py) beim Fotografieren
+var foto_teile := {}
+var foto_hoch := 0.0       # 0 unten, 1 vor dem Gesicht
+var foto_klick := 99.0     # Sekunden seit dem Auslösen
+var foto_weg := false      # genau im Bild: Kamera und Hände sind nicht mit drauf
 var trage := ""            # "riese" / "karre" / "rucksack" / ""
 var trage_acc := 0.0
 var bau_nach := 0.0        # Nagel-Hand bleibt kurz nach dem letzten Schlag
@@ -96,6 +102,39 @@ func _bauen(cam: Camera3D) -> void:
 	kopf.position.y = 0.035
 	kopf.visible = true
 	riemen = _klotz(Vector3(0.05, 0.5, 0.012), Color(0.4, 0.24, 0.1))
+	foto = foto_bauen(rig, foto_teile)
+
+
+## Die alte Kamera mit beweglichem Knopf, Kurbel und Birne (auch für die Figur, fotos.gd)
+func foto_bauen(parent: Node, teile := {}) -> Node3D:
+	var n := Node3D.new()
+	n.name = "FotoKamera"
+	parent.add_child(n)
+	for k in ["FotoKamera", "FotoAusloeser", "FotoKurbel", "FotoBirne"]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = main.glb_mesh(FOTO, k)
+		mi.position = main.glb_pos(FOTO, k)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.add_child(mi)
+		teile[k] = mi
+	return n
+
+
+## Kamera hochnehmen, halten, auslösen: Knopf runter, Birne blitzt, Kasten ruckt, danach dreht die Kurbel den Film weiter
+func _foto(delta: float, bob: float) -> void:
+	foto_klick += delta
+	var h := smoothstep(0.0, 1.0, foto_hoch)
+	var ruck := sin(clampf(foto_klick / 0.16, 0.0, 1.0) * PI)
+	foto.visible = true
+	foto.position = Vector3(0.02, lerpf(-0.95, -0.4, h) + bob * 0.4 + ruck * 0.012, -0.62 + ruck * 0.03)
+	foto.rotation = Vector3(lerpf(-0.7, 0.1, h) + ruck * 0.05, 0.1, 0.0)
+	(foto_teile.FotoAusloeser as Node3D).position.y = main.glb_pos(FOTO, "FotoAusloeser").y - 0.01 * ruck
+	(foto_teile.FotoKurbel as Node3D).rotation.x = -TAU * 2.0 * smoothstep(0.25, 0.85, foto_klick)
+	(foto_teile.FotoBirne as Node3D).scale = Vector3.ONE * (1.0 + 1.6 * (1.0 - smoothstep(0.0, 0.2, foto_klick)))
+	var kurbelt := smoothstep(0.15, 0.25, foto_klick) * (1.0 - smoothstep(0.85, 1.0, foto_klick))
+	var x := foto.transform
+	_zeige(l_griff, x * Vector3(-0.165, -0.03, 0.0), foto.basis * _faust(true, 0.0, -0.15, 0.0))
+	_zeige(r_griff, x * Vector3(0.165, -0.02 + sin(foto_klick * 21.0) * 0.03 * kurbelt, 0.0 + cos(foto_klick * 21.0) * 0.03 * kurbelt), foto.basis * _faust(false, 0.0, 0.15, 0.0))
 
 
 func _klotz(size: Vector3, c: Color, parent: Node = null) -> MeshInstance3D:
@@ -195,6 +234,21 @@ func _process(delta: float) -> void:
 		trage = _trage_zustand()
 	var lp = main.local_player
 	var bob: float = sin(lp.walk_t) * 0.015
+	var fo: Node = main.funktionen.fotos if main.funktionen else null
+	var foto_an: bool = fo != null and fo.oben and fo.modus == 0
+	foto_hoch = move_toward(foto_hoch, 1.0 if foto_an else 0.0, delta * 3.5)
+	if foto_hoch > 0.0:
+		lp.view_pivot.visible = false
+		foto_klick = minf(foto_klick, 50.0)
+		anim = ""
+		if not foto_weg:
+			_foto(delta, bob)
+		elif foto_hoch >= 1.0:
+			foto_klick = 0.0
+		return
+	if foto_klick < 90.0:  # Kamera ist unten: das Werkzeug kommt wieder in die Hand
+		foto_klick = 99.0
+		lp.view_pivot.visible = lp.first_person
 	match anim:
 		"essen":
 			_essen(at)

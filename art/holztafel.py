@@ -135,6 +135,13 @@ if "--ohnebild" not in sys.argv:
          cyl(0.46, 0.35, (0, 0.4, -0.02), MES, 14, rot=(math.pi / 2, 0, 0), bevel=0.03), cyl(0.36, 0.42, (0, 0.42, -0.02), GL, 14, rot=(math.pi / 2, 0, 0)),
          cyl(0.1, 0.44, (0.12, 0.43, 0.12), GLH, 8, rot=(math.pi / 2, 0, 0)), cyl(0.12, 0.16, (-0.6, 0, 0.62), mat("Rot", (0.85, 0.2, 0.15)), 8), box((0.26, 0.1, 0.2), (0.6, 0.3, 0.36), GLH, 0.03)]
     render_icon(os.path.join(I, "ht_foto.png"), [join(c, "Kamera")], 512, (-0.6, 1.6, 0.6))
+    # Die Tafel selbst (Symbol am Bildrand, hud2.gd): das Brett mit sechs dicken Kacheln
+    k6 = []
+    for i, c6 in enumerate([(0.3, 0.72, 0.68), (0.98, 0.66, 0.2), (0.4, 0.74, 0.25), (0.92, 0.32, 0.2), (0.93, 0.85, 0.62), (0.6, 0.42, 0.85)]):
+        x6, z6 = (1.13 if i % 2 == 0 else -1.13), OZ + 2.12 - (i // 2) * 2.12
+        k6 += [box((1.95, 0.5, 1.8), (x6, 0.3, z6), mat("Kachel%d" % i, c6), 0.12), box((0.8, 0.12, 0.7), (x6, 0.56, z6), KERN, 0.1)]
+    tb = next(o for o in out if o.name == "Tafel").copy(); bpy.context.scene.collection.objects.link(tb)
+    render_icon(os.path.join(I, "ht_tafel.png"), [tb, join(k6, "Kacheln")], 512, (-0.45, 1.6, 0.3))
     # Preise: Stamm-Scheibe mit Preisschild und Münzen
     p = stamm(0, 0, 0, 1.5, 0.42)
     def muenze(x, y, z): return [cyl(0.26, 0.09, (x, y, z), MES, 12, bevel=0.015), cyl(0.18, 0.1, (x, y, z), mat("MuenzeHell", (1.0, 0.87, 0.45)), 12)]

@@ -128,7 +128,7 @@ func _hilfe() -> void:
 		hilfe.anchor_top = 1.0
 		hilfe.anchor_bottom = 1.0
 		hilfe.offset_left = 12
-		hilfe.offset_top = -290
+		hilfe.offset_top = -385  # über den Symbolen unten links
 		hilfe.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hilfe_lbl = Label.new()
 		hilfe_lbl.add_theme_font_size_override("font_size", 14)

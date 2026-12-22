@@ -31,6 +31,8 @@ const POSEN := [["Locker", 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], ["Winken", 0.0, -
 	["Starke Arme", 1.35, -1.2, 1.35, 1.2, 0.0, 0.0, 0.0], ["Da lang!", 0.0, -0.1, 1.6, 0.2, 0.0, 0.0, 0.0], ["Hände in die Hüften", 0.35, -0.75, 0.35, 0.75, 0.0, 0.0, 0.0],
 	["Hinsetzen", 0.5, -0.2, 0.5, 0.2, -1.45, 0.0, -0.42], ["Tanzen", 2.4, -0.3, 0.6, 0.3, 0.0, 0.12, 0.0]]
 const SELFIE_POSE := 99
+const KAMERA_POSE := 98      # Figur hält die alte Kamera vors Gesicht (so sehen es die Freunde)
+const KAMERA_ORT := Vector3(0, 1.32, -0.52)
 const FREI_ZEIT := 180.0
 const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "": "Dschungel"}
 const SUCHER_ZEIT := 25.0
@@ -109,9 +111,11 @@ func _hoch(an: bool) -> void:
 		_sucher_bauen()
 		_look_setzen(look)
 		sucher.visible = true
+		_pose_melden(KAMERA_POSE)
 		main.play_sfx("klack", null, -8.0, 1.8)
 	else:
 		_modus_setzen(0)
+		_pose_melden(0)
 		if sucher:
 			sucher.visible = false
 		if look_layer:
@@ -147,7 +151,7 @@ func _modus_setzen(m: int) -> void:
 	else:
 		if fcam and fcam.current:
 			lp.cam.make_current()
-		_pose_melden(0)
+		_pose_melden(KAMERA_POSE)
 		if oben and not lp.first_person:
 			lp.toggle_view()
 
@@ -179,9 +183,16 @@ func _pose_melden(p: int) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func req_pose(p: int) -> void:
 	var pl: Node3D = main._player(main._sender() if multiplayer.get_remote_sender_id() != 0 else multiplayer.get_unique_id())
-	if pl == null or (p != SELFIE_POSE and (p < 0 or p >= POSEN.size())):
+	if pl == null or (not p in [SELFIE_POSE, KAMERA_POSE] and (p < 0 or p >= POSEN.size())):
 		return
 	pl.set_meta("foto_pose", p)
+	if not headless:
+		var ka: Node3D = pl.model.get_node_or_null("FotoKamera")
+		if ka == null and p == KAMERA_POSE:
+			ka = main.haende.foto_bauen(pl.model)
+			ka.position = KAMERA_ORT
+		if ka:
+			ka.visible = p == KAMERA_POSE
 	if p == 0:
 		pl.arm_l.rotation.z = 0.0
 		pl.arm_r.rotation.z = 0.0
@@ -196,6 +207,10 @@ func pose_anwenden(pl: Node3D) -> void:
 	if p == SELFIE_POSE:  # rechter Arm hält die Kamera, links ein Winken
 		pl.arm_r.rotation = Vector3(1.75, 0, 0.12)
 		pl.arm_l.rotation = Vector3(2.5 + sin(t * 7.0) * 0.12, 0, -0.35)
+		return
+	if p == KAMERA_POSE:
+		pl.arm_r.rotation = Vector3(1.75, 0, -0.35)
+		pl.arm_l.rotation = Vector3(1.75, 0, 0.35)
 		return
 	var w: Array = POSEN[p]
 	var wackel := sin(t * 8.0) * 0.22 if p in [1, 7] else 0.0
@@ -302,8 +317,8 @@ func _sucher_bauen() -> void:
 	sucher_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sucher_txt.anchor_left = 0.0
 	sucher_txt.anchor_right = 1.0
-	sucher_txt.anchor_top = 0.74
-	sucher_txt.anchor_bottom = 0.74
+	sucher_txt.anchor_top = 0.12  # oben: unten hält man die Kamera
+	sucher_txt.anchor_bottom = 0.12
 	sucher_txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sucher.add_child(sucher_txt)
 
@@ -317,10 +332,14 @@ func _ausloesen() -> void:
 	if frei() and m != "freund":  # die eigene Figur ist drauf (mit Freund im Bild zählt der Freund)
 		m = "selfie"
 	main.ui_root.visible = false
+	main.haende.foto_weg = true
+	if modus == 0 and main.haende.rig:
+		main.haende.rig.visible = false
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var img: Image = main.get_viewport().get_texture().get_image()
 	main.ui_root.visible = true
+	main.haende.foto_weg = false
 	knipst = false
 	if img == null or img.is_empty():  # ohne Bildschirm gibt es kein Bild
 		_hoch(false)
@@ -338,6 +357,9 @@ func _ausloesen() -> void:
 	main.notify_local("Klick! %s hängt an der Foto-Wand und klebt im Album. %s" % [MOTIV_NAME.get(m, "Foto"),
 		("Großes Bild: " + ProjectSettings.globalize_path(pfad)) if platz_da else "Der Ordner für große Bilder ist voll (%d Stück), dieses liegt nur im Spiel." % ORIGINALE_MAX])
 	if modus == 0:  # frei und Selfie: Kamera bleibt oben fürs nächste Bild
+		knipst = true
+		await get_tree().create_timer(1.0).timeout  # Blitz, Ruck und Kurbel sehen, dann die Kamera runter
+		knipst = false
 		_hoch(false)
 
 

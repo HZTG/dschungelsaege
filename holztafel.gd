@@ -70,7 +70,14 @@ func umschalten() -> void:
 		return
 	if main.local_player == null or heim_t > 0.0 or (main.funktionen and main.funktionen.fotos.oben) or (main.schmiede2 and main.schmiede2.aktiv()):
 		return
+	if not main.cfg.tafel_auf:
+		main._set_cfg("tafel_auf", true)
+	var z: Array = main.interact.ziel
 	main.open_overlay("holztafel")
+	if z.size() == 3 and z[0] == "hwt" and z[1] == "heben" and int(z[2]) < main.prog.get("hw", []).size():
+		wer = str(main.prog.hw[int(z[2])].n)  # du schaust einen Helfer an: gleich seine Befehle
+		gehe("helfer")
+		return
 	gehe("")
 
 
@@ -553,7 +560,7 @@ func _helfer(b: VBoxContainer) -> void:
 	if hw.is_empty():
 		_gross_bild(b, "helfer0", 240)
 		_text(b, "Du hast noch keine Helfer.", 32, INK, true)
-		_text(b, "Auf der Bank am Lagerfeuer warten Bewerber. Drück dort [E].", 25)
+		_text(b, "An der Bank am Lagerfeuer warten Bewerber. Drück dort [E].", 25)
 		return
 	for i in hw.size():
 		var h: Dictionary = hw[i]

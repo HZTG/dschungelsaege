@@ -19,6 +19,7 @@ var pill: HBoxContainer
 var pill_lbl: Label
 var pill_taste: Control
 var uhr: Control
+var leiste: Control        # unten links: was man mit welcher Taste aufmacht
 var acc := 0.0
 var t0 := 0.0
 var last_money := -1.0
@@ -34,6 +35,9 @@ const BUFF_NAME := {"speed": "Kokos-Tempo", "power": "Melonen-Kraft", "monkey": 
 	"zig": "Zigaretten-Kraft", "joint": "Joint-Glück", "zigarre": "Zigarren-Boss", "ausgeruht": "Ausgeruht", "nickerchen": "Nickerchen",
 	"pfau": "Pfauen-Glück", "geschichte": "Opas Geschichte", "pilzring": "Feenkraft", "torte": "Geburtstagstorte", "brot": "Bertas Brot",
 	"tee": "Nachtmarkt-Tee", "laune": "Lagerfeuer-Laune", "duett": "Mit der Band gespielt", "karte": "Glücks-Schwung", "gold": "Doppeltes Geld"}
+## [Taste (Aktion), Bild, Name]: Adrian "man soll so icons haben, dass man weiß, dass das Handy existiert"
+const LEISTE := [["holztafel", "ht_tafel", "Holztafel"], ["inventory", "f_rucksack", "Rucksack"], ["weltkarte", "ht_karte", "Karte"], ["aufgaben", "f_buch", "Aufgaben"], ["photo", "ht_foto", "Foto"]]
+const LEISTE_B := 66.0
 const GRUEN := Color(0.62, 0.95, 0.45)
 const GOLD := Color(1, 0.84, 0.35)
 
@@ -64,6 +68,9 @@ func _process(delta: float) -> void:
 		buffs.queue_redraw()
 	if uhr:
 		uhr.queue_redraw()
+	if leiste:
+		leiste.visible = not main.build_mode
+		leiste.queue_redraw()
 	if ring:
 		_ring_tick()
 	if pill:
@@ -126,6 +133,15 @@ func _bau() -> void:
 	m.info_label.add_theme_font_size_override("font_size", 15)
 	if m.mobile:
 		return
+	leiste = Control.new()
+	leiste.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	leiste.offset_left = 14
+	leiste.offset_right = 14 + LEISTE_B * LEISTE.size()
+	leiste.offset_top = -92
+	leiste.offset_bottom = -10
+	leiste.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	leiste.draw.connect(_leiste_draw)
+	root.add_child(leiste)
 	# Update 89 (Adrian: Leiste nicht am Fadenkreuz): Baum-Leiste oben unter dem Kompass
 	ring = Control.new()
 	ring.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
@@ -317,7 +333,7 @@ func _quests() -> void:
 	if m.dorf and m.dorf.brief_da():
 		liste.append(["st_post", "Post ist da!", "Im Briefkasten im Camp liegt ein Brief", -1.0, m.dorf.POST_POS, "Brief", false])
 	elif m.hmarkt and (m.prog.get("hw", []) as Array).is_empty() and m.unlocked_zone >= 2:
-		liste.append(["st_huette", "Stell einen Helfer ein", "Am Lagerfeuer sitzen Bewerber auf der Bank", -1.0, m.hmarkt.bank_pos(), "Helfer", false])
+		liste.append(["st_huette", "Stell einen Helfer ein", "Am Lagerfeuer warten Bewerber an der Bank", -1.0, m.hmarkt.bank_pos(), "Helfer", false])
 	if m.wz2:  # Update 86: neues Werkzeug an der Werkzeug-Wand bei der Schmiede
 		for k in ["spitz", "zms"]:
 			if not m.wz2.hat(k) and m.unlocked_zone >= m.wz2.ab_zone(k) and m.money >= m.wz2.preis(k) * 0.6:
@@ -514,6 +530,31 @@ func _pill_tick() -> void:
 		ort.y = karte.position.y - pill.size.y * 0.5 - 10.0  # nicht hinter die Info-Karte
 	var rand := pill.size * 0.5 + Vector2(16, 16)
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
+
+
+# ---------------------------------------------------------------- Symbole mit Taste unten links
+
+func _leiste_draw() -> void:
+	var f: Font = main.font_bold
+	for i in LEISTE.size():
+		var e: Array = LEISTE[i]
+		var neu: bool = i == 0 and not main.cfg.tafel_auf  # die Holztafel hüpft und leuchtet, bis man sie einmal offen hatte
+		var x := i * LEISTE_B
+		var hopp := absf(sin(t0 * 3.2)) * 6.0 if neu else 0.0
+		var feld := Rect2(x, 6 - hopp, LEISTE_B - 8, 56)
+		leiste.draw_style_box(main.guistil.leiste_sb(neu), feld)
+		var bild: Texture2D = main.icon_tex(e[1])
+		if bild:
+			leiste.draw_texture_rect(bild, Rect2(feld.position + Vector2(8, 7), Vector2(43, 43)), false)
+		var taste: String = main._bind_text(e[0]).get_slice(" / ", 0)
+		var gr := 15 if taste.length() < 4 else 12
+		var tb := f.get_string_size(taste, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x + 11.0
+		var kappe := Rect2(feld.position + Vector2(-4, -5), Vector2(maxf(tb, 21.0), 20))
+		leiste.draw_style_box(main.guistil.taste_sb(), kappe)
+		leiste.draw_string(f, Vector2(kappe.position.x, kappe.position.y + 14), taste, HORIZONTAL_ALIGNMENT_CENTER, kappe.size.x, gr, Color(0.18, 0.11, 0.05))
+		var unten := Vector2(x - 4, 78)
+		leiste.draw_string_outline(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, 6, Color(0, 0, 0, 0.9))
+		leiste.draw_string(f, unten, tr(e[2]), HORIZONTAL_ALIGNMENT_CENTER, LEISTE_B, 13, GOLD if neu else Color(1, 0.96, 0.85))
 
 
 # ---------------------------------------------------------------- Uhr

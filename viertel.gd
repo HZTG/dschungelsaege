@@ -510,20 +510,23 @@ func laternen_neu() -> void:
 		var t := 3.0
 		while t < len - 0.5:
 			seite = -seite
-			var p: Vector3 = a + dir * t + quer * float(s[2]) * seite
-			if _lat_ok(p, cw):
-				laternen_weg.append(Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), p))
+			for i in 32:  # steht dort etwas, rückt die Laterne bis 4 m weiter in die nächste Lücke, notfalls auf die andere Seite
+				var weg := float((i % 16 + 1) / 2) * 0.5 * (1.0 if i % 2 == 0 else -1.0)
+				var p: Vector3 = a + dir * clampf(t + weg, 1.0, len - 0.5) + quer * float(s[2]) * (seite if i < 16 else -seite)
+				if _lat_ok(p, cw):
+					laternen_weg.append(Transform3D(Basis(Vector3.UP, atan2(dir.x, dir.z)), p))
+					break
 			t += LAT_ABST
 	_laternen_setzen()
 
 
 func _lat_ok(p: Vector3, cw) -> bool:
-	if main.LP.auf_strasse(p, 0.4) or main.lplan.flaeche(p, "", 0.7) != "" or main.lplan.schild_nah(p, 2.2) or main.lplan.deko_nah(p, 0.6) or main.LP.flaeche_frei(p) >= 0:  # Update 132
+	if main.LP.auf_strasse(p, 0.4) or main.lplan.flaeche(p, "", 0.7) != "" or main.lplan.schild_nah(p, 2.2) or main.lplan.deko_nah(p, 0.6) or main.LP.flaeche_frei(p) >= 0 or main.LP.davor(p):  # Update 132
 		return false
 	if p.distance_to(main._flat(main.FIRE_POS)) < cw.PLATZ_R + 3.5 or drin(p, -1.0):
 		return false
 	for l in laternen_weg + laternen_fest:
-		if (l as Transform3D).origin.distance_to(p) < 4.5:
+		if (l as Transform3D).origin.distance_to(p) < 6.0:
 			return false
 	return true
 

@@ -1,6 +1,6 @@
 extends Node
 ## Update 77 Shabti-Prinzip, Helfer-Plan "Holz-Shabtis" (Adrian: "Helfer sind ein Nebenbonus, nie das Haupteinkommen"):
-## - Bewerber sitzen auf der Bewerber-Bank am Lagerfeuer (höchstens 3). Alle 2 Minuten kommt ein neuer über den Weg
+## - Bewerber stehen an der Bewerber-Bank am Lagerfeuer (höchstens 3). Alle 2 Minuten kommt ein neuer über den Weg
 ##   ins Camp gelaufen, wenn ein Platz frei ist. Keine Glocke, kein Neu-Würfeln.
 ## - [E] am Bewerber: eingestellt, und er sitzt gleich auf deiner Schulter.
 ## - Wo man ihn absetzt, das ist seine Arbeit: an einem Sitz eines Arbeitsorts (helfersitze.gd), im Wald (Fäller),
@@ -85,7 +85,7 @@ func _process(delta: float) -> void:
 			continue
 		fh.position = _sitz(i)
 		(figs[i][1] as Label3D).visible = nah or main.helfer2.zeig(f.global_position + Vector3(0, 1.6, 0))
-		f.position.y = absf(sin(t * 6.0 + i)) * 0.12 if nah else 0.0  # wer angeschaut wird, hüpft auf der Bank
+		f.position.y = absf(sin(t * 6.0 + i)) * 0.12 if nah else 0.0  # wer angeschaut wird, hüpft
 		f.rotation.y = sin(t * 5.0) * 0.4 if nah else sin(t * 0.5 + i * 2.0) * 0.15
 
 
@@ -212,7 +212,7 @@ func req_hire(i: int) -> void:
 		traeger_sync.rpc(k, s)
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "%s gehört jetzt zur Crew!%s%s" % [c.n, " Gold-Bewerber: schon Level 3!" if bool(c.get("gold", false)) else "",
-		" Er sitzt auf deiner Schulter: setz ihn an einem Arbeitsort oder im Wald ab." if auf else ""])
+		" Er sitzt auf deiner Schulter: Trag ihn in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume." if auf else ""])
 	main.buy_fx.rpc("helfer%d" % clampi(int(c.k), 0, ARTEN - 1))
 
 
@@ -286,9 +286,9 @@ func _bank_platz() -> void:
 	main.prog.bank_platz = [bank.global_position.x, bank.global_position.z, bank.rotation.y]
 
 
-## Sitzplatz i auf der Bank (lokal)
+## Platz i vor der Bank (lokal). Sie stehen: die Figuren haben keine Knie, sitzend steckten die Beine im Holz.
 func _sitz(i: int) -> Vector3:
-	return Vector3((float(i) - 1.0) * 0.8, 0.42, -0.05)
+	return Vector3((float(i) - 1.0) * 1.05, 0.0, -0.72)
 
 
 func _figuren() -> void:
@@ -307,7 +307,7 @@ func _figuren() -> void:
 			f.scale = Vector3.ONE * minf(1.0, 0.75 / maxf(0.1, (kp[0] as AABB).size.x))
 		fh.add_child(f)
 		var tr: Dictionary = main.HW_TRAITS.get(str(c.tr), {"name": "?", "desc": ""})
-		var lb: Label3D = main._label("%s%s · %s\n%s" % ["★ " if gold else "", c.n, tr.name, main.fmt(preis(c))], Vector3(0, 1.9, 0), fh, 40)
+		var lb: Label3D = main._label("%s%s\n%s\n%s" % ["★ " if gold else "", c.n, tr.name, main.fmt(preis(c))], Vector3(0, 1.95, 0), fh, 26)
 		lb.modulate = Color(1, 0.85, 0.3) if gold else Color(1, 1, 1)
 		lb.visibility_range_end = 16.0
 		var neu: bool = gebaut and (i >= alt_bew.size() or str(alt_bew[i]) != str(c))
@@ -439,7 +439,7 @@ func trage_prompt(tg: Array) -> String:
 	var hw: Array = main.prog.get("hw", [])
 	var name: String = str(hw[i].n) if i < hw.size() else "Helfer"
 	if tg[1] != "ab":
-		return "[E] %s auf die Schulter nehmen" % name
+		return "[E] %s hintragen     [Z] Arbeit geben" % name
 	var a := absetz_art(main.local_player.global_position, i)
 	match a[0]:
 		"entlassen":
@@ -452,7 +452,7 @@ func trage_prompt(tg: Array) -> String:
 			return "Hier ist kein Sitz mehr frei (%s)" % main.berufe.INFO[a[1]].ort
 		"wald":
 			return "[E] %s absetzen: Fäller in Zone %d" % [name, main.zone_at(main.local_player.global_position)]
-	return "[E] %s absetzen (hier gibt es keine Arbeit)" % name
+	return "[E] %s absetzen (hier gibt es keine Arbeit, trag ihn in den Wald)" % name
 
 
 func trage_use(tg: Array) -> void:

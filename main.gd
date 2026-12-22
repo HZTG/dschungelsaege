@@ -5257,8 +5257,9 @@ func _update_hud() -> void:
 		prompt_label.text = build_hint()
 	elif ziel_takt <= 0.0:  # Update 129: das Ziel 12x pro Sekunde suchen statt jedes Bild (war fast die Hälfte der Skript-Zeit)
 		ziel_takt = ZIEL_TAKT
-		var neu: String = interact.hinweis() if overlay_kind == "" else ""
-		if umzug and overlay_kind == "":
+		var ruhe: bool = overlay_kind != "" or (schmiede2 and schmiede2.aktiv())  # beim Schmieden stört kein Hinweis
+		var neu: String = "" if ruhe else interact.hinweis()
+		if umzug and not ruhe:
 			neu = umzug.prompt(neu)
 		if neu != prompt_label.text:
 			prompt_label.text = neu
@@ -5288,7 +5289,7 @@ func _update_goal() -> void:
 	elif money >= tool_price() and tool_level < 3:
 		tip = "Tipp: Am Amboss in der Schmiede kannst du deine Axt schleifen!"
 	elif hsum == 0 and hmarkt and not prog.get("bew", []).is_empty() and money >= hmarkt.preis(prog.bew[0]):
-		tip = "Tipp: Am Lagerfeuer sitzen Bewerber auf der Bank. Geh hin und stell einen mit [E] ein."
+		tip = "Tipp: Am Lagerfeuer warten Bewerber an der Bank. Geh hin und stell einen mit [E] ein."
 	elif money >= bag_price() and bag_level < 2:
 		tip = "Tipp: Größerer Rucksack im Rucksack-Laden!"
 	elif not ship.is_empty():
@@ -5306,7 +5307,9 @@ func _update_goal() -> void:
 			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hör aufs Quaken!" % (leben.enten_found().size() if leben else 0),
 			"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Baumeister-Hütte steht für jede Station ein Modelltisch. Schau eine Plakette an und drück [E].",
 			"Tipp: Trag einen Helfer in den Wald und setz ihn ab: dort fällt er Bäume und bringt die Stämme weg.",
-			"Tipp: Auf der Bank am Lagerfeuer sitzen bis zu 3 Bewerber. Alle 2 Minuten kommt ein neuer, wenn Platz ist.",
+			"Tipp: Schau einen Helfer an und drück [Z]: dann gibst du ihm auf der Holztafel eine Arbeit.",
+			"Tipp: Willst du ein Foto machen? Drück [P], dann holst du die alte Kamera raus.",
+			"Tipp: An der Bank am Lagerfeuer warten bis zu 3 Bewerber. Alle 2 Minuten kommt ein neuer, wenn Platz ist.",
 			"Tipp: Halte [Alt], dann siehst du die Namen aller Helfer. Wie es ihnen geht, siehst du an ihrem Gesicht.",
 			"Tipp: Jeder Arbeitsort hat Holzpflöcke als Sitze. Ein Fähnchen heißt: besetzt. Gute Laune macht Helfer schneller!",
 			"Tipp: Die Crew ist voll? Bau den Helfer-Markt in der Baumeister-Hütte aus. Entlassen: Helfer zur Bank am Feuer tragen und [E].",
@@ -9574,7 +9577,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "zoom": 5.0, "rune_ord": []}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "full": false, "sens": 1.0, "fov": 75.0, "shake": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "zoom": 5.0, "rune_ord": []}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -11765,7 +11768,7 @@ func _shot() -> void:
 				f106.rotation.y = atan2(zu106.x, zu106.z)
 				helfer2.gesicht(f106, k, helfer2.LAUNEN[k % 4])
 			_pose(wn.global_transform * Vector3(1.4, 0.6, 8.5), wn.global_transform * Vector3(1.4, 1.0, 4.0), -0.05)])
-		shot_posen.append(["bewerber_bank", func():  # Helfer-Plan: Bewerber sitzen auf der Bank am Lagerfeuer
+		shot_posen.append(["bewerber_bank", func():  # Helfer-Plan: Bewerber warten an der Bank am Lagerfeuer
 			prog.bew = [{"k": 3, "n": "Ole", "tr": "stark", "gold": false}, {"k": 4, "n": "Ronja", "tr": "flink", "gold": false}, {"k": 2, "n": "Kiki", "tr": "fleissig", "gold": true}]
 			await get_tree().create_timer(8.0).timeout  # neue Bewerber laufen erst ins Camp
 			var bk: Node3D = hmarkt.bank
@@ -12032,6 +12035,25 @@ func _shot() -> void:
 		for z in holzhof.pruef():
 			print("U105CHECK ", z.get_path(), " ", z.global_position)
 		print("U105CHECK platz ", holzhof.node.global_position, " muehle ", station_pos.muehle)
+	if "--u148" in args and local_player:  # Update 148: Umriss, Bewerber, Laternen, alte Kamera
+		shot_posen.append(["u148_bewerber", func():
+			var b148: Node3D = hmarkt.bank
+			_pose(b148.global_transform * Vector3(0, 0.3, -3.6), b148.global_transform * Vector3(0, 1.0, -0.7), -0.1)])
+		shot_posen.append(["u148_bewerber_rechts", func():
+			var b148: Node3D = hmarkt.bank
+			_pose(b148.global_transform * Vector3(0.6, 0.3, -3.4), b148.global_transform * Vector3(-1.05, 1.0, -0.7), -0.1)])
+		shot_posen.append(["u148_schmiede_rand", func():
+			var s148: Node3D = station_nodes.schmiede
+			_pose(s148.global_transform * Vector3(0, 0.3, -9.0), s148.global_transform * Vector3(0, 1.5, 0), -0.05)])
+		shot_posen.append(["u148_foto_ich", func():
+			_pose(FIRE_POS + Vector3(0, 0.3, 11), FIRE_POS + Vector3(0, 1.5, 0), 0.0)
+			funktionen.fotos._hoch(true)
+			await get_tree().create_timer(3.0).timeout])
+		shot_posen.append(["u148_foto_figur", func():
+			funktionen.fotos._modus_setzen(1)
+			funktionen.fotos._pose_melden(98)
+			funktionen.fotos.f_abst = 2.4
+			await get_tree().create_timer(2.0).timeout])
 	if "--u111" in args and local_player and schmiede2 and schmiede2.st:  # Update 106: Kontrollbilder Schmiede mit den Händen + Ego-Hände
 		var s106: Node3D = schmiede2.st
 		shot_posen.append(["schmiede_karte", func():
@@ -12040,6 +12062,8 @@ func _shot() -> void:
 		shot_posen.append(["schmiede_esse_karte", func(): _pose(s106.global_transform * Vector3(5.2, 0.5, -0.3), s106.global_transform * schmiede2.P_GLUT, -0.3)])
 		shot_posen.append(["amboss_esse", func():
 			local_player.position = s106.global_transform * Vector3(3.5, 0.5, 4.0)
+			unlocked_zone = 6  # die große Szene gibt es nur für eine neue Axt
+			tool_level = 3
 			schmiede2.pose("esse", 0.3)])
 		shot_posen.append(["amboss_schlag", func(): schmiede2.pose("amboss", schmiede2.ERSTER + schmiede2.TAKT + 0.03)])
 		shot_posen.append(["amboss_ausholen", func(): schmiede2.pose("amboss", schmiede2.ERSTER + schmiede2.TAKT * 1.75)])
@@ -12107,6 +12131,7 @@ func _shot() -> void:
 		for z in z109:
 			print("U109CHECK ", z)
 		print("U109CHECK ende ", z109.size() - 1, " Treffer, ohne Weg: ", campwege.ohne_weg)
+		print("U109CHECK laternen an Wegen ", viertel.laternen_weg.size(), " am Platz ", campwege.platz_laternen().size())
 		for k109 in ["rad", "auktion"]:  # Umzug ins Holzfäller-Viertel: passt alles noch (Wege, Deko, Holzhof ...)?
 			umzug._sammeln(k109)
 			var ziel109 := Vector3.INF
@@ -19421,7 +19446,7 @@ func _fill_helfer_team() -> void:
 		guistil.kachel(overlay_body, "st_huette", guistil.GOLD, "Das Helfer-Dorf ist fertig", "Alle wohnen in Häuschen!", [], "card_max")
 	var hw: Array = prog.get("hw", [])
 	if hw.is_empty():
-		guistil.kachel(overlay_body, "f_sprechen", guistil.GOLD, "Noch keine Helfer", "Am Lagerfeuer sitzen Bewerber auf der Bank. Geh hin und drück [E].", [], "card_off")
+		guistil.kachel(overlay_body, "f_sprechen", guistil.GOLD, "Noch keine Helfer", "Am Lagerfeuer warten Bewerber an der Bank. Geh hin und drück [E].", [], "card_off")
 		return
 	guistil.leiste(overlay_body, "Deine Helfer")
 	var ra: GridContainer = guistil.raster(overlay_body)

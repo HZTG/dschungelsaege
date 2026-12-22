@@ -112,6 +112,7 @@ func _nachziehen() -> void:
 # ================================================================ Welt
 
 const PLATZ := AABB(Vector3(-5.0, 0.1, -2.6), Vector3(7.7, 3.4, 3.5))  # Standard-Platz für _treffer (Helfer-Schule nutzt eigenen)
+const ARBEIT := [AABB(Vector3(2.2, 0.1, -1.0), Vector3(2.2, 2.5, 1.4)), AABB(Vector3(1.6, 0.1, 1.9), Vector3(3.3, 2.5, 2.4)), AABB(Vector3(-6.3, 0.1, 0.3), Vector3(2.2, 2.5, 1.5))]
 const DEKO_PLATZ := AABB(Vector3(-3.4, 0.1, -1.2), Vector3(5.6, 3.7, 2.4))  # Ausbau-Wand und die Teile der Stufen 2-5 neben der Station
 const HUT_PLATZ := AABB(Vector3(-3.9, 0.1, -3.7), Vector3(7.8, 4.6, 7.0))
 const BM_GLB := "res://models/baumeister.glb"
@@ -240,6 +241,11 @@ func _huette_bauen() -> void:
 		hut.add_child(li)
 
 
+## Arbeitsplätze einer Station (in ihrem eigenen Raum), die frei bleiben müssen: Esse, Amboss mit Wassereimer, Schleifstein
+func _arbeit(sn: Node3D) -> Array:
+	return ARBEIT if sn == main.station_nodes.get("schmiede") else []
+
+
 ## Adrian: nichts soll ineinander buggen. Die Ausbau-Teile kommen an die Seite der Station, wo nichts anderes steht.
 func _platz_waehlen(sn: Node3D, n: Node3D, alle: Array, platz := PLATZ) -> void:
 	var box := _aabb(sn)
@@ -258,6 +264,9 @@ func _platz_waehlen(sn: Node3D, n: Node3D, alle: Array, platz := PLATZ) -> void:
 		n.position = k[0]
 		n.rotation.y = k[1]
 		var treffer := _treffer(n, alle, platz).size()
+		for a in _arbeit(sn):  # sonst steht die Wand mitten im Amboss und vor der Kamera der Schmiede-Szene
+			if (n.transform * platz).intersects(a):
+				treffer += 10
 		if main.LP.auf_strasse(n.global_position, 0.8):  # Update 132: Ausbau-Deko nicht auf die Straße
 			treffer += 3
 		if treffer < best:
@@ -562,6 +571,9 @@ const KARTE_WARTEN := 350  # ms hinschauen, bis die Karte kommt
 const KARTE_GR := 0.78
 var karte_seit := 0
 var karte_zuletzt := 0
+const KARTE_HALT := 300  # ms: so lange bleibt eine Karte ohne neue Meldung stehen
+var gemerkt: Array = []
+var gemerkt_ms := 0
 
 
 func _karte_bauen() -> void:
@@ -628,10 +640,20 @@ func _karte_zeigen() -> void:
 	var t: Array = ziel if main.overlay_kind == "" else []
 	if t.is_empty() and fremd.is_empty() and not hut_fremd.is_empty() and main.overlay_kind == "":
 		fremd = hut_fremd
+	# Manche Dinge melden ihre Karte nur alle paar Bilder, der Talent-Baum leert das Feld aber in jedem:
+	# kurz festhalten, sonst flackert die Karte (Schnitzerin Lotte)
+	if main.overlay_kind != "" or not t.is_empty():
+		gemerkt = []
+	elif not fremd.is_empty():
+		gemerkt = fremd
+		gemerkt_ms = Time.get_ticks_msec()
+	elif Time.get_ticks_msec() - gemerkt_ms < KARTE_HALT:
+		fremd = gemerkt
 	if t.is_empty() and not fremd.is_empty() and main.interact and not main.interact.ziel.is_empty():
 		var o: Vector3 = main.interact.oben()
 		if o != Vector3.INF and main._flat(o).distance_to(main._flat(fremd[0])) > 2.6:
 			fremd = []  # die Karte gehört zum Nachbarn, [E] meint etwas anderes
+			gemerkt = []
 	if cam == null or (t.is_empty() and fremd.is_empty()) or main.local_player == null:
 		karte.visible = false
 		return
