@@ -861,7 +861,7 @@ func _leiste() -> void:
 		bar.columns = 6
 		bar.offset_left = -breite * 0.5
 		bar.offset_right = bar.offset_left
-		bar.offset_bottom = -main.hotbar.HOCH - 20
+		bar.offset_bottom = -main.hotbar.HOCH * main.hotbar.bar.scale.y - 20
 		bar.offset_top = bar.offset_bottom
 	for k in slots:
 		var sl: Dictionary = slots[k]

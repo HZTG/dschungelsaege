@@ -516,6 +516,8 @@ func _malen() -> void:
 			blatt.draw_circle(q, 7.0, Color(0.5, 0.8, 1))
 			_text(p.player_name, q + Vector2(10, 5), 14, Color(0.1, 0.25, 0.5), false)
 	# Kopf und Hilfe
-	blatt.draw_rect(Rect2(Vector2(14, 14), Vector2(sz.x - 28, 44)), Color(0.36, 0.24, 0.12, 0.92))
+	var links := 120.0 if m.mobile else 14.0  # Platz für den Zurück-Knopf
+	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0, 44)), Color(0.36, 0.24, 0.12, 0.92))
 	_text("WELTKARTE   ·   Zone %d / %d frei   ·   %s" % [m.unlocked_zone, m.MAX_ZONE, m.finale.progress_text()], Vector2(sz.x * 0.5, 44), 20, Color(1, 0.88, 0.55))
-	_text("Mausrad: zoomen     Ziehen: verschieben     Leertaste: zu dir     M oder Esc: zu", Vector2(sz.x * 0.5, sz.y - 26), 15, TINTE)
+	if not m.mobile:  # am Handy sagen es die Knöpfe
+		_text("Mausrad: zoomen     Ziehen: verschieben     Leertaste: zu dir     M oder Esc: zu", Vector2(sz.x * 0.5, sz.y - 26), 15, TINTE)

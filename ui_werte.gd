@@ -74,7 +74,7 @@ func fill_rucksack() -> void:
 		var val: float = main.item_value(key)
 		var t := ""
 		if it.use != "":
-			t = it.use + ("\nTaste [b]%d[/b]" % (hk + 1) if hk >= 0 else "")
+			t = it.use + ("\nTaste [b]%d[/b]" % (hk + 1) if hk >= 0 and not main.mobile else "")
 		elif key == "fisch":
 			t = "Am Lagerfeuer grillen" if not near_fire else "Hier kannst du ihn grillen"
 		var k: PanelContainer = g.kachel(grid, "item_" + key, main.guistil.GOLD, "%d x %s" % [n, it.name], t, [])

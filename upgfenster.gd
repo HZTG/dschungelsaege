@@ -167,7 +167,8 @@ func _folgen(delta: float) -> void:
 	var cam: Camera3D = main.get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var platz: Vector2 = main.ui_root.size - Vector2(40, 100)  # passt immer auf den Schirm (kleine Fenster, viele Kacheln)
+	var ecke := Vector2(116 if main.mobile else 16, 70)  # am Handy steht links oben der Zurück-Knopf
+	var platz: Vector2 = main.ui_root.size - Vector2(ecke.x + 24.0, 100)  # passt immer auf den Schirm (kleine Fenster, viele Kacheln)
 	var gr: float = main.menu_s() * main.ui_root.size.y / 720.0  # auf jedem Bildschirm gleich groß im Bild
 	var sk: float = clampf(minf(gr, minf(platz.x / maxf(panel.size.x, 1.0), platz.y / maxf(panel.size.y, 1.0))), 0.35, 6.0)
 	panel.scale = Vector2.ONE * sk * pop
@@ -182,7 +183,7 @@ func _folgen(delta: float) -> void:
 		panel.move_to_front()
 	var groesse: Vector2 = panel.size * sk
 	if pop >= 0.999 and panel.position != Vector2.ZERO:  # Adrian: Fenster steht still, sobald es aufgeklappt ist (sonst wandert es beim Klicken weg)
-		panel.position = panel.position.clamp(Vector2(16, 70), main.ui_root.size - groesse - Vector2(16, 20))
+		panel.position = panel.position.clamp(ecke, main.ui_root.size - groesse - Vector2(16, 20))
 		return
 	var ziel := Vector2(main.ui_root.size.x - groesse.x - 40.0, (main.ui_root.size.y - groesse.y) * 0.5)
 	if not cam.is_position_behind(anker):
@@ -190,7 +191,7 @@ func _folgen(delta: float) -> void:
 		ziel = Vector2(sp.x + 90.0, sp.y - groesse.y * 0.5)
 		if ziel.x + groesse.x > main.ui_root.size.x - 16.0:
 			ziel.x = sp.x - 90.0 - groesse.x
-	ziel = ziel.clamp(Vector2(16, 70), main.ui_root.size - groesse - Vector2(16, 20))
+	ziel = ziel.clamp(ecke, main.ui_root.size - groesse - Vector2(16, 20))
 	panel.position = panel.position.lerp(ziel, minf(1.0, delta * 10.0)) if panel.position != Vector2.ZERO else ziel
 
 
