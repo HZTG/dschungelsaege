@@ -231,7 +231,7 @@ func _in_hand(p: Node, k: String) -> void:
 	if p.view_pivot:
 		p.vtool.visible = p.tool_pivot.visible
 		var isst: bool = main.haende and main.haende.anim == "essen"
-		_modell(p.view_pivot, k if ist and not isst else "", Vector3(0, 0.05, -0.04), 0.26, Vector3(0.1, 0.6, 0))
+		_modell(p.view_pivot, k if ist and not isst else "", Vector3(0, 0.0, -0.05), 0.26, Vector3(0.1, 0.6, 0))
 
 
 func _modell(an: Node3D, k: String, pos: Vector3, gr: float, dreh: Vector3) -> void:
