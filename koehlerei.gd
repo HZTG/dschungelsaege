@@ -100,7 +100,7 @@ func bauen() -> void:
 	node.name = "Koehlerplatz"
 	main.add_child(node)
 	var m := MeshInstance3D.new()
-	m.mesh = main.glb_mesh(GLB, "Koehlerplatz")
+	m.mesh = main.glb_mesh("res://models/werkviertel.glb", "Koehlerplatz")  # Update 149: art/werkviertel.py
 	node.add_child(m)
 	stapel = _teil("MeilerStapel", MEILER)
 	erde = _teil("MeilerErde", MEILER)
@@ -139,7 +139,7 @@ func bauen() -> void:
 	node.add_child(schild)
 	if not headless:
 		rauch_m = _rauch(MEILER + Vector3(0, 1.6, 0), 1.0, 26)
-		rauch_o = _rauch(Vector3(2.7, 2.25, 1.6), 0.15, 12)
+		rauch_o = _rauch(Vector3(2.4, 3.4, 1.0), 0.15, 12)
 		rauch_e = _rauch(Vector3(0.2, 3.05, -1.2), 0.12, 8)
 		licht_o = OmniLight3D.new()
 		licht_o.light_color = Color(1.0, 0.55, 0.2)

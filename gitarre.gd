@@ -121,6 +121,8 @@ func geschenk(peer: int) -> void:
 	var p = main._player(peer)
 	if p and p.is_local():
 		main.hotbar.inventar(main.my_inv, {})
+		if main.hotbar.platz_von(ITEM) < 0:  # Leiste voll: das neue Stück kommt auf den letzten Platz
+			main.hotbar.legen(ITEM, main.hotbar.FELDER - 1)
 		main.notify_local("Fritz schenkt dir seine Gitarre! Nimm sie in der Leiste in die Hand, dann Linksklick: Lied aussuchen.")
 	if headless or p == null or stand == null:
 		return
@@ -242,7 +244,9 @@ func taste(event: InputEvent) -> bool:
 
 @rpc("any_peer", "call_local", "reliable")
 func akkord(i: int) -> void:
-	var s: int = main._sender()
+	var s := multiplayer.get_remote_sender_id()
+	if s == 0:
+		s = multiplayer.get_unique_id()
 	var p = main._player(s)
 	var jetzt := Time.get_ticks_msec()
 	if i < 0 or i >= AKKORDE.size() or p == null or not hat(p.player_name) or not in_der_hand(s) or spieler.has(s) or jetzt - int(letzte.get(-s, -999)) < 70:
@@ -499,7 +503,7 @@ func arme(p: Node) -> void:
 	g.visible = da
 	if not da:
 		return
-	var vorn: bool = in_der_hand(p.peer_id) and not p.gliding and not p.chopping and p.hammer_t <= 0.0 and not (p.is_local() and main.build_mode)
+	var vorn: bool = in_der_hand(p.peer_id) and not main.schleichen.haelt(p.peer_id) and not p.gliding and not p.chopping and p.hammer_t <= 0.0 and not (p.is_local() and main.build_mode)
 	if vorn != bool(p.get_meta("gitarre_vorn", false)):
 		p.set_meta("gitarre_vorn", vorn)
 		if not vorn:  # Arme wieder gerade, den Rest macht player.gd
@@ -539,7 +543,7 @@ func _arm(a: Node3D, ziel: Vector3) -> void:
 
 func in_ego() -> bool:
 	var lp = main.local_player
-	return lp != null and is_instance_valid(lp) and lp.first_person and lp.cam != null and lp.cam.current and meine() and in_der_hand(lp.peer_id) and lp.hammer_t <= 0.0 and not main.build_mode and not lp.gliding
+	return lp != null and is_instance_valid(lp) and lp.first_person and lp.cam != null and lp.cam.current and meine() and in_der_hand(lp.peer_id) and not main.schleichen.haelt(lp.peer_id) and lp.hammer_t <= 0.0 and not main.build_mode and not lp.gliding
 
 
 func _ich_bild() -> void:
@@ -721,7 +725,7 @@ func posen() -> void:
 		ma.overlay_layer.visible = true
 		ma.overlay.visible = true
 		await get_tree().create_timer(1.0).timeout])
-	for k in ["fine", "bongo", "tiki", "quaki", "rosi", "ronny", "pause"]:  # Band beim Spielen aus der Nähe, zuletzt zwei in der Pause
+	for k in ["ronny", "bongo", "pause"]:  # Band beim Spielen aus der Nähe, zuletzt zwei in der Pause
 		ma.shot_posen.append(["band_" + k, func():
 			ma.open_overlay("")
 			ma.hotbar.wahl = 0

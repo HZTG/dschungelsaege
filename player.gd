@@ -74,6 +74,7 @@ var emote_t := 0.0      # v27: Emote-Animation laeuft noch
 var emote_kind := ""
 var skin := -1
 var first_person := false
+var vorne := false  # dritte Ansicht: die Kamera schaut die Figur von vorne an
 var lamp: OmniLight3D
 var crown: Node3D
 var shirt_mat: StandardMaterial3D
@@ -418,9 +419,33 @@ func _apply_skin(i: int) -> void:
 	beard2_mat.albedo_color = bc.lightened(0.18)
 
 
+## Taste [V]: Ich-Sicht, von hinten, von vorne
+func ansicht_weiter() -> void:
+	if mob:
+		return
+	if first_person or vorne or multiplayer.get_unique_id() in [main.laster.fahrer, main.laster.beifahrer]:  # im Laster gibt es nur die weite Kamera
+		toggle_view()
+		return
+	vorne = true
+	spring.rotation.y = PI
+	spring.position.x = 0.0
+
+
+## Auge und Blick der Figur. Von vorne gesehen zählt nicht die Kamera, sondern wohin die Figur schaut.
+func blick() -> Transform3D:
+	return pivot.global_transform if vorne else cam.global_transform
+
+
+func arm() -> float:
+	return 0.0 if vorne else spring.spring_length
+
+
 func toggle_view() -> void:
 	if mob:
 		return
+	if vorne:  # von vorne geht es in die Ich-Sicht
+		vorne = false
+		spring.rotation.y = 0.0
 	first_person = not first_person
 	spring.spring_length = 0.0 if first_person else 5.0
 	spring.position.x = 0.0 if first_person else 0.9
@@ -433,7 +458,8 @@ func toggle_view() -> void:
 ## (sonst liegt sie im Boden oder mitten im Gras und zeigt abgeschnittene Dinge)
 const KAM_BODEN := 0.55
 func arm_max() -> float:
-	return (pivot.position.y - KAM_BODEN) / sin(pitch) if pitch > 0.05 else 99.0
+	var hoch := -pitch if vorne else pitch
+	return (pivot.position.y - KAM_BODEN) / sin(hoch) if hoch > 0.05 else 99.0
 
 
 func squash() -> void:
@@ -522,12 +548,14 @@ func _schlag_bild(delta: float, saege: bool) -> void:
 
 var schlag_rest := 0.0
 var hackte := false
+var schleicht := false       # [Strg]: geduckt und leise (schleichen.gd)
+var hock := 0.0              # 0 steht, 1 geduckt
 
 
 ## Mausrad-Klick: markiert, wo man hinzielt, fuer alle
 func _ping() -> void:
-	var from := cam.global_position
-	var q := PhysicsRayQueryParameters3D.create(from, from - cam.global_basis.z * 400.0)
+	var from := blick().origin
+	var q := PhysicsRayQueryParameters3D.create(from, from - blick().basis.z * 400.0)
 	q.exclude = [get_rid()]
 	q.collision_mask = 1 | 2
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
@@ -543,6 +571,10 @@ func _ping() -> void:
 		elif c.has_meta("monkey_index"):
 			text = "Affe!"
 	main.req_ping.rpc(hit.position, text)
+	if is_instance_valid(c) and c.has_meta("special_id"):
+		main.trupp.req_markieren.rpc_id(1, true, int(c.get_meta("special_id")))
+	elif is_instance_valid(c) and c.has_meta("tree_index"):
+		main.trupp.req_markieren.rpc_id(1, false, int(c.get_meta("tree_index")))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -561,7 +593,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event.is_action_pressed("view"):
-		toggle_view()
+		ansicht_weiter()
 	elif event.is_action_pressed("mount"):
 		toggle_ride()
 	elif event.is_action_pressed("haken") and _playing():
@@ -576,13 +608,14 @@ func _physics_process(delta: float) -> void:
 		return
 	squash_t = max(0.0, squash_t - delta)
 	if is_local():
+		schleicht = main.schleichen.will(self)
 		_local_move(delta)
 		_local_chop(delta)
 		_local_shoot(delta)
 		send_timer -= delta
 		if send_timer <= 0.0:
 			send_timer = 0.05
-			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding))
+			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht))
 	else:
 		if position.distance_to(target_pos) > 15.0:
 			position = target_pos  # nach Lag nicht ewig hinterherrutschen
@@ -667,7 +700,7 @@ func _update_visuals(delta: float) -> void:
 		model.position.y = ride_y + absf(sin(walk_t)) * (0.16 if riding else 0.08)  # huepfen (auf Kapi: galoppieren)
 		if is_local() and not riding and not gliding and is_on_floor() and signf(sin(walk_t)) != step_s:
 			step_s = signf(sin(walk_t))
-			main.footstep(global_position, moved)
+			main.footstep(global_position, moved if not schleicht else -24.0)  # Tempo macht die Lautstärke: auf Zehenspitzen fast nichts
 	else:
 		leg_l.rotation.x = lerpf(leg_l.rotation.x, 0.0, k)
 		leg_r.rotation.x = lerpf(leg_r.rotation.x, 0.0, k)
@@ -756,6 +789,9 @@ func _update_visuals(delta: float) -> void:
 			var mat: Material = main.guete.mat(zs[i] if i < zs.size() and zs[i] > 0 else main.unlocked_zone, main.guete.q_von(peer_id, i))  # Update 121: Güte
 			if back_logs[i].material_override != mat:
 				back_logs[i].material_override = mat
+	hock = move_toward(hock, 1.0 if schleicht else 0.0, delta * 5.5)
+	if hock > 0.0:
+		main.schleichen.hocke(self, moved)
 	if ruck_t > 0.0:  # Update C: der neue Stamm drückt den Stapel kurz zusammen
 		ruck_t = maxf(0.0, ruck_t - delta * 5.0)
 		for l in back_logs:
@@ -766,7 +802,7 @@ func _update_visuals(delta: float) -> void:
 		main.holztafel.arm(self)
 	if main.funktionen:
 		main.funktionen.gitarre.arme(self)  # Update 149: eigene Gitarre in der Hand oder auf dem Rücken
-	var sy := 0.3 if squash_t > 0.0 else 1.0
+	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
 
 
@@ -814,7 +850,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
-	var busy: bool = moved > 0.5 or chopping or riding or gliding or emote_t > 0.0 or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
+	var busy: bool = moved > 0.5 or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
 	if cheer_t > 0.0:
 		cheer_t -= delta
 		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
@@ -935,7 +971,7 @@ func _local_move(delta: float) -> void:
 			yaw = lerp_angle(yaw, atan2(-dir.x, -dir.z), minf(1.0, delta * 12.0))
 	else:
 		dir = dir.normalized()
-	var speed := SPRINT if Input.is_action_pressed("sprint") else WALK
+	var speed := SPRINT if Input.is_action_pressed("sprint") and not schleicht else WALK
 	if main.has_buff("speed"):
 		speed *= 1.6  # Kokosnuss
 	if riding:
@@ -949,6 +985,7 @@ func _local_move(delta: float) -> void:
 		speed *= main.welt3.speed_mult()  # Update 91: Schlamm bremst
 	if main.holz2 and is_local():
 		speed *= main.holz2.speed_mult()  # Update 92: Schubkarre / Riesenstamm
+	speed *= main.schleichen.speed_mult(self)
 	velocity.x = dir.x * speed + push.x
 	velocity.z = dir.z * speed + push.z
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
@@ -981,6 +1018,7 @@ func _local_move(delta: float) -> void:
 		velocity.y = 3.2  # Update 59: Leiter hochklettern
 		air_jump = false
 	hook_cd = maxf(0.0, hook_cd - delta)
+	pivot.position.y = (1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0) - 0.55 * smoothstep(0.0, 1.0, hock)
 	move_and_slide()
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
@@ -996,12 +1034,14 @@ func _playing() -> bool:
 		return false  # Update 106: steht am Amboss
 	if main.funktionen and main.funktionen.fotos.frei():
 		return false  # Update 132: freie Foto-Kamera
+	if main.film and main.film.an:
+		return false  # Update 149: Filmszene
 	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or has_meta("reel") or (mob and main.overlay_kind == "" and not main.build_mode)
 
 
 func _aim(length: float) -> Dictionary:
-	var from := cam.global_position
-	var to := from - cam.global_basis.z * (spring.spring_length + length)
+	var from := blick().origin
+	var to := from - blick().basis.z * (arm() + length)
 	if mob:  # Handy: Strahl aus der Brust nach vorne statt aus der Kamera
 		from = global_position + Vector3(0, 1.0, 0)
 		to = from + Basis(Vector3.UP, yaw) * Vector3(0, 0, -minf(length, MOB_REACH))
@@ -1025,6 +1065,8 @@ const KLICK_MS := 300
 
 ## Taste gehalten oder vor Kurzem angetippt (und noch nicht verbraucht)
 func _gedrueckt(a: String) -> bool:
+	if main.schleichen.haelt(peer_id):  # Linksklick schleudert gerade einen Affen
+		return false
 	return Input.is_action_pressed(a) or Time.get_ticks_msec() - int(klick.get(a, -9999)) < KLICK_MS
 
 
@@ -1091,7 +1133,7 @@ func _local_chop(delta: float) -> void:
 		return
 	elif c.has_meta("monkey_index"):
 		_hide_weak()
-		main.aim_text = ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
+		main.aim_text = "" if schleicht else ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
 		if chopping and chop_timer <= 0.0 and hit.position.distance_to(global_position) < 6.0:
 			chop_timer = main.tool_cd()
 			var excal: bool = main.prog.get("excal", false)
@@ -1177,7 +1219,7 @@ func _weak_rand(info: Dictionary) -> float:
 
 ## Abstand zum Kombo-Punkt: vom Treffer oder vom Blickstrahl (der Stamm ist oben dünner und hat Wurzeln, der Körper nicht)
 func _weak_ab(treffer: Vector3) -> float:
-	var von := cam.global_position
+	var von := blick().origin
 	return minf(treffer.distance_to(weak_pos), Geometry3D.get_closest_point_to_segment(weak_pos, von, von + (treffer - von) * 1.5).distance_to(weak_pos)) if not mob else treffer.distance_to(weak_pos)
 
 
@@ -1274,7 +1316,7 @@ func _local_shoot(delta: float) -> void:
 	var rng: float = main.WEAPONS[w].range
 	var hit := _aim(rng)
 	var from := global_position + Vector3(0, 1.3, 0)
-	var to := cam.global_position - cam.global_basis.z * (spring.spring_length + rng)
+	var to := blick().origin - blick().basis.z * (arm() + rng)
 	if not hit.is_empty():
 		to = hit.position
 		if is_instance_valid(hit.collider) and hit.collider.has_meta("monkey_index"):
@@ -1288,6 +1330,7 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 		return  # niemand darf fremde Figuren bewegen
 	riding = fx & 1 != 0
 	gliding = fx & 2 != 0
+	schleicht = fx & 4 != 0
 	target_pos = p
 	target_yaw = y
 	chopping = chop

@@ -353,7 +353,7 @@ func _karte() -> void:
 	ziel = -1
 	if lp == null or lp.cam == null or st == null or main.overlay_kind != "":
 		return
-	var co: Vector3 = lp.cam.global_position
+	var co: Vector3 = lp.blick().origin
 	var best := 0.95
 	for i in baeume.size():
 		var n: Node3D = baeume[i].node

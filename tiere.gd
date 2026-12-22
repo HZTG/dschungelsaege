@@ -53,11 +53,11 @@ func _ready() -> void:
 	if headless:
 		return
 	var haus := MeshInstance3D.new()
-	haus.mesh = main.glb_mesh(GLB, "Tierhaus")
+	haus.mesh = main.glb_mesh("res://models/wohnen.glb", "Tierhaus")  # Update 149, art/wohnen.py
 	haus.position = HAUS_POS
 	haus.rotation.y = LP.dreh("Tierhaus")
 	add_child(haus)
-	var lbl: Label3D = main._label("TIERHAUS\n[E] Begleiter", Vector3(0, 3.1, 0), haus, 70)
+	var lbl: Label3D = main._label("TIERHAUS\n[E] Begleiter", Vector3(0, 3.5, 0), haus, 70)
 	lbl.modulate = Color(1, 0.9, 0.6)
 	_build_eule()
 	_build_pfau()
