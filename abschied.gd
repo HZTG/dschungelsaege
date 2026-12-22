@@ -25,7 +25,9 @@ func bauen() -> void:
 	tafel = Node3D.new()
 	tafel.name = "Abschiedstafel"
 	main.add_child(tafel)
-	cl.mi("Abschiedstafel", tafel)
+	var am := MeshInstance3D.new()
+	am.mesh = main.glb_mesh("res://models/abenteuer.glb", "Abschiedstafel")  # Update 149: art/abenteuer.py
+	tafel.add_child(am)
 	_text("BLEIBT", Vector3(0.76, 2.38, -0.15), 30, Color(1, 1, 0.95))
 	_text("GEHT WEG", Vector3(-0.76, 2.38, -0.15), 30, Color(1, 1, 0.95))
 	_text("\n".join(BLEIBT), Vector3(0.76, 1.6, -0.14), 15, Color(0.15, 0.35, 0.12)).width = 300
