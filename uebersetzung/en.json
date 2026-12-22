@@ -58,7 +58,7 @@
 "Zone %d: [b]%d / %d Bäume[/b]": "Zone %d: [b]%d / %d trees[/b]",
 "Laternenbaum": "Lantern tree",
 "Sind alle zwölf wach, wächst hier jeden Tag eine Goldene Frucht für jeden.": "Once all twelve are awake, a golden fruit grows here every day for everyone.",
-"Wunder wecken": "Wake the wonders",
+"Wunder wecken": "Wake the wonder",
 "Ab Zone 14 schläft in jeder Zone ein Wunder. Fäll dort Bäume, dann weck es mit [E]. Jedes hilft euch für immer.": "From zone 14 on, a wonder sleeps in every zone. Fell trees there, then wake it with [E]. Each one helps you forever.",
 "Tipp: In den Zonen 14 bis 25 schlafen zwölf Wunder. Fäll dort Bäume, dann weck sie am besonderen Ort der Zone.": "Tip: Twelve wonders sleep in zones 14 to 25. Fell trees there, then wake them at the zone's special place.",
 "\n\n[b]Kunos Tipp[/b]\nAuf der Weltkarte markiert: %s.": "\n\n[b]Kuno's Tip[/b]\nMarked on the world map: %s.",
@@ -5951,5 +5951,9 @@
 "♪ MITSPIELEN ♪\n[E]": "♪ PLAY ALONG ♪\n[E]",
 "✓ %s streicheln": "✓ Pet %s",
 "✓ Camp-Katze streicheln": "✓ Pet the camp cat",
+"%s ab %d": "%s from %d",
+"Kunos Tipp": "Kuno's tip",
+"Nebeltag.": "Foggy day.",
+"Hacken-Stufe": "Chop level",
 "✓ Eigenen Begleiter streicheln": "✓ Pet your companion"
 }

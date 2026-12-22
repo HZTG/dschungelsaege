@@ -100,9 +100,10 @@ func req_wecken(z: int, pos: Vector3) -> void:
 	if p == null or not pos.is_finite() or main._flat(p.global_position).distance_to(main._flat(pos)) > WECK_WEG + 4.0 or not wecken(z):
 		return
 	main.sync_prog.rpc(main.prog)
+	wecken_fx.rpc(z, pos)
+	await get_tree().create_timer(5.0).timeout  # erst das Wunder feiern, dann die Axt
 	for pl in main.players_node.get_children():
 		main.beute.geben(pl.peer_id, main.beute.wurf(z, 2), pos, "wunder")
-	wecken_fx.rpc(z, pos)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -432,6 +433,11 @@ func posen() -> void:
 		main.day_time = 0.4
 		main.prog["wunder"] = {"n": {"20": 700}, "w": {"14": 1, "15": 1, "16": 1, "17": 1, "18": 1, "19": 1, "22": 1, "23": 1}}
 		sig = "-"
+	if not fk.orte_alle:  # wie im Spiel: Zone 14 geht auf, der Garten wächst aus dem Boden
+		main.shot_posen.append(["wunder_frei", func():
+			main.unlocked_zone = VON
+			await get_tree().create_timer(3.0).timeout
+			main._pose(welt(Vector3(0, 1.2, -7.5)), welt(Vector3(0, 1.5, 0)), 0.0)])
 	pose("wundergarten", Vector3(0, 1.2, -7.5), Vector3(0, 1.5, 0), 0.0, probe)
 	pose("wundergarten_nah", Vector3(-1.6, 0.9, -4.2), Vector3(0.6, 1.0, 1.5), 0.0, probe)
 	pose("wundergarten_nacht", Vector3(2.5, 0.8, -6.0), Vector3(0, 1.8, 1.0), 0.0, func():

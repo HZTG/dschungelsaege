@@ -198,7 +198,7 @@ const SCHILDER := {
 	"Flohmarkt": [-12.4, 308.9, -24.1],
 	"WetterWette": [44.9, 246.9, 114.9],
 	"Wunschbrunnen": [20.2, 265.4, -158.6],
-	"MessTafel": [4.6, 286.4, 105.6],
+	"MessTafel": [4.1, 286.7, 105.6],
 	"Ruhmeshalle": [20.2, 204.9, -12.2],
 	"Papiermuehle": [32.8, 306.9, 37.3],
 	"Wetterstation": [-12.0, 233.9, -168.7],

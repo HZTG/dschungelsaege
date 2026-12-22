@@ -375,7 +375,7 @@ func _opa_tick(t: float) -> void:
 	for k in lampen.size():
 		var l: OmniLight3D = lampen[k]
 		l.light_energy = lerpf(l.light_energy, (1.3 + sin(t * 7.0 + k) * 0.08) if k < an else 0.0, 0.08)
-	var ziel := BROT_POS + Vector3(2.2, 0, 1.8)
+	var ziel := BROT_POS + Vector3(1.0, 0, 3.2)  # neben dem Brotstand, nicht im Holzschild
 	if d >= 0.72 and d < 0.86:
 		var f := gang * LAMPEN.size()
 		var k := mini(int(f), LAMPEN.size() - 1)
