@@ -924,21 +924,21 @@ func selbsttest() -> Array:
 	for k in ["ab_wirbel", "ab_abprall", "ab_stampf", "ab_riese"]:
 		main.prog[k] = 1
 		main.t_state[i] = 0
-		main.t_hp[i] = 1e12
+		main.t_hp[i] = 1e6
 		srv_ms.clear()
 		req(k, Vector3.RIGHT if k == "ab_stampf" else Vector3.LEFT, "t%d" % i)
 		await get_tree().create_timer(1.6).timeout
-		var weg: float = 1e12 - main.t_hp[i]
+		var weg: float = 1e6 - main.t_hp[i]
 		if (k == "ab_stampf") != (weg < 0.5):  # Stampfer nach hinten trifft nicht
 			f.append("wirkung %s %.1f" % [k, weg])
 	srv_ms.clear()
-	main.t_hp[i] = 1e12
+	main.t_hp[i] = 1e6
 	req("ab_stampf", Vector3.LEFT, "")
 	req("ab_stampf", Vector3.LEFT, "")  # zweites Mal: lädt noch
 	await get_tree().create_timer(1.6).timeout
 	var soll: float = main.tool_dmg_fuer(1) * kraft("ab_stampf", 1)
-	if absf(1e12 - main.t_hp[i] - soll) > soll * 0.5 + 1.0:
-		f.append("stampfer %.1f statt %.1f" % [1e12 - main.t_hp[i], soll])
+	if absf(1e6 - main.t_hp[i] - soll) > soll * 0.5 + 1.0:
+		f.append("stampfer %.1f statt %.1f" % [1e6 - main.t_hp[i], soll])
 	main.t_hp[i] = main.tree_max_hp(i)
 	srv_ms.clear()
 	req("ab_riese", Vector3.LEFT, "t999999999")
@@ -947,13 +947,13 @@ func selbsttest() -> Array:
 		f.append("riese ohne ziel")
 	var sid: int = main._spawn_random_special("gold", bp + Vector3(12, 0, 0))
 	if main.specials.has(sid):
-		main.specials[sid].hp = 1e12
+		main.specials[sid].hp = 1e6
 		var sp: Vector3 = main.specials[sid].pos
 		me.position = sp + Vector3(float(main.specials[sid].r) + 2.0, 0.5, 0)
 		srv_ms.clear()
 		req("ab_riese", Vector3.LEFT, "s%d" % sid)
 		await get_tree().create_timer(FALLZEIT + 0.3).timeout
-		if not main.specials.has(sid) or float(main.specials[sid].hp) >= 1e12:
+		if not main.specials.has(sid) or float(main.specials[sid].hp) >= 1e6:
 			f.append("riese am goldbaum")
 		if main.specials.has(sid):
 			main.specials[sid].hp = main.specials[sid].max

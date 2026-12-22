@@ -13,6 +13,11 @@ var klima: Node
 var karawane: Node
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: Zünd dir eine an und klick für jeden Zug. Gedrückt halten macht eine dicke Wolke, die Zigarre kann sogar Ringe!",
+	"Tipp: Halt [Strg] und schleich dich von hinten an einen Affen. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten und loslassen: Er fliegt!",
+	"Tipp: Schau nachts beim Baumhaus vorbei: Dann leuchten die runden Fenster und die Laternen.",
+	"Tipp: Der Riesen-Rucksack neben dem Holzhof ist der Rucksack-Laden: Geh einfach durch die Vordertasche hinein!",
+	"Tipp: Die Wendeltreppe an der Sternwarte führt auf den Balkon. Nachts schaust du mit [E] durchs Fernrohr.",
 	"Tipp: In späteren Zonen stehen Bauplätze für Außenposten neben den Trampelpfaden. Ausgebaut kannst du dort verkaufen und Holz abladen.",
 	"Tipp: Ab Stufe 2 trägt ein Packesel das abgeladene Holz vom Außenposten zum Holzhof. Dort trocknet es, nasses Holz verliert dann nichts.",
 	"Tipp: Holz-Wegweiser an den Camp-Ausgängen und Außenposten merken sich, wo ihr wart. Schau auf einen Arm und drück [E]: die Seilbahn bringt dich hin.",

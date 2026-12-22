@@ -32,8 +32,8 @@ func _init() -> void:
 
 
 func _ort() -> void:
-	teil("Ruhmeshalle")
-	schild("RUHMESHALLE", Vector3(0, 3.84, -2.22), 50, Color(1, 0.9, 0.62))
+	fk.teil(node, "spassviertel", "Ruhmeshalle", Vector3.ZERO)  # art/spassviertel.py
+	schild("RUHMESHALLE", Vector3(0, 3.84, -2.24), 50, Color(1, 0.9, 0.62))
 	for i in KEYS.size():
 		var x := 3.0 - i * 1.2
 		figuren[KEYS[i]] = teil("Ruhm_" + KEYS[i], Vector3(x, 1.345, 1.45))
