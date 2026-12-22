@@ -571,6 +571,7 @@ func bauen() -> void:
 	staender.add_child(body)
 	var lbl: Label3D = main._label("Axt-Ständer", Vector3(0, 2.35, 0), staender, 30)
 	lbl.add_to_group("wname")
+	main.lager_platz.call_deferred(staender, PLATZ, true)  # sofort an seinen Platz in der Halle, nicht erst nach 15 s
 	get_tree().create_timer(15.0).timeout.connect(_platz)
 
 
