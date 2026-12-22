@@ -5,24 +5,29 @@ extends Node
 ## und um sie herum treibt Laub aus. Der ganze Baum wird mit jedem gelernten Punkt größer.
 ## Hinschauen zeigt die Holzkarte (wie in der Baumeister-Hütte), [E] lernt. Ersetzt das Talentbaum-Fenster am Altar.
 ## Daten: main.talents (wie bisher). Modelle: art/talentbaum.py -> models/talentbaum.glb.
+## Update 132: derselbe Zauberbaum wie die Upgrade-Bäume (art/upgbaum.py), drei geschwungene Äste mit je drei
+## Talenten: gelernt = goldene Leuchtfrucht, lernbar = Blüte, gesperrt = Knospe.
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
-const GLB := "res://models/talentbaum.glb"
-const PLATZ := AABB(Vector3(-4.2, 0.1, -4.0), Vector3(8.4, 8.5, 7.6))  # Baum bei voller Größe (x1.3) + Schild
+const GLB := "res://models/talentbaum.glb"  # Schild
+const UGLB := "res://models/upgbaum.glb"
+const PLATZ := AABB(Vector3(-3.6, 0.1, -3.6), Vector3(7.2, 9.9, 6.6))  # Update 132: Zauberbaum bei voller Größe (x1.2) + Schild
 const BLICK := 0.975
 const REICH := 6.5
-## Knoten im Baum (lokal, Schild und Betrachter bei -Z). Äste wie im alten Fenster: links Axt, Mitte Geld, rechts Rucksack.
+## Knoten im Baum (lokal, Schild und Betrachter bei -Z): Aufhänge-Punkte aus art/upgbaum.py (TbAst0..2, vom Stamm zur Spitze).
+## Äste wie im alten Fenster: links Axt, Mitte Geld, rechts Rucksack.
 const KNOTEN := {
-	"axt": Vector3(-1.35, 2.3, -0.35), "krit": Vector3(-2.2, 3.5, -0.25), "gold": Vector3(-2.7, 4.8, 0.05),
-	"start": Vector3(0.05, 3.75, -0.75), "helfer": Vector3(0.3, 4.85, -0.5), "offline": Vector3(-0.15, 5.85, -0.25),
-	"rucksack": Vector3(1.35, 2.3, -0.35), "magnet": Vector3(2.2, 3.5, -0.25), "zone": Vector3(2.7, 4.8, 0.05),
+	"axt": Vector3(-0.677, 2.243, -0.212), "krit": Vector3(-1.401, 2.49, -0.137), "gold": Vector3(-1.932, 2.816, -0.548),
+	"start": Vector3(0.187, 4.027, -0.331), "helfer": Vector3(-0.353, 4.395, -0.811), "offline": Vector3(0.187, 4.812, -1.243),
+	"rucksack": Vector3(0.866, 2.243, 0.039), "magnet": Vector3(1.455, 2.49, -0.388), "zone": Vector3(2.121, 2.816, -0.297),
 }
-const WURZEL := {"axt": Vector3(-0.3, 1.9, 0), "start": Vector3(0, 3.25, 0), "rucksack": Vector3(0.3, 1.9, 0)}
+const STIEL := {"axt": 0.12, "krit": 0.26, "gold": 0.12, "start": 0.12, "helfer": 0.26, "offline": 0.12, "rucksack": 0.12, "magnet": 0.26, "zone": 0.12}
 
 var node: Node3D
 var baum: Node3D         # alles, was mitwächst
-var knoten := {}         # talent -> {anker: Node3D, frucht: MeshInstance3D, krone: MeshInstance3D}
+var knoten := {}         # talent -> {anker: Node3D (pendelt), frucht: Node3D (Frucht / Blüte / Knospe)}
+var gold: StandardMaterial3D
 var schild: Label3D
 var sig := ""
 var acc := 0.0
@@ -45,28 +50,30 @@ func bauen() -> void:
 	main.add_child(node)
 	baum = Node3D.new()
 	node.add_child(baum)
-	var st := MeshInstance3D.new()
-	st.mesh = main.glb_mesh(GLB, "TalentStamm")
-	baum.add_child(st)
-	var top := MeshInstance3D.new()  # kleine Krone oben auf dem Stamm, damit er nie kahl aussieht
-	top.mesh = main.glb_mesh(GLB, "TalentKrone")
-	top.position = Vector3(0, 3.3, 0.35)
-	top.scale = Vector3.ONE * 0.8
-	baum.add_child(top)
+	for teil in ["UpgStamm", "UpgKrone", "TbAst0", "TbAst1", "TbAst2"]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = main.glb_mesh(UGLB, teil)
+		baum.add_child(mi)
+	gold = StandardMaterial3D.new()
+	gold.albedo_color = Color(1.0, 0.8, 0.3)
+	gold.metallic = 0.3
+	gold.roughness = 0.2
+	gold.emission_enabled = true
+	gold.emission = Color(1.0, 0.65, 0.15)
+	gold.emission_energy_multiplier = 0.6
 	for k in KNOTEN:
-		var von: Vector3 = WURZEL[k] if WURZEL.has(k) else KNOTEN[main.TALENT_REQ[k]]
-		var ast := MeshInstance3D.new()
-		ast.mesh = main.glb_mesh(GLB, "TalentAst")
-		ast.transform = _ast_tf(von, KNOTEN[k], 1.0 if WURZEL.has(k) else 0.75)
-		baum.add_child(ast)
 		var a := Node3D.new()
 		a.position = KNOTEN[k]
 		baum.add_child(a)
-		knoten[k] = {"anker": a, "frucht": null, "krone": null}
+		var st := MeshInstance3D.new()
+		st.mesh = main.glb_mesh(UGLB, "UpgStiel")
+		st.scale = Vector3(1, STIEL[k], 1)
+		a.add_child(st)
+		knoten[k] = {"anker": a, "frucht": null}
 	var body := StaticBody3D.new()  # nur der Stamm ist fest
 	var cs := CollisionShape3D.new()
 	var cyl := CylinderShape3D.new()
-	cyl.radius = 0.55
+	cyl.radius = 0.45
 	cyl.height = 3.2
 	cs.shape = cyl
 	cs.position = Vector3(0, 1.6, 0)
@@ -87,16 +94,6 @@ func bauen() -> void:
 	node.add_child(schild)
 	_platz()
 	auffrischen()
-
-
-## Ast von a nach b: Modell ist 1 m lang entlang +Y (Blender +Z)
-func _ast_tf(a: Vector3, b: Vector3, dick: float) -> Transform3D:
-	var y := b - a
-	var lang := y.length()
-	y = y / lang
-	var x := y.cross(Vector3.FORWARD if absf(y.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
-	var z := x.cross(y)
-	return Transform3D(Basis(x * dick, y * lang, z * dick), a)
 
 
 ## Adrian: nichts soll ineinander buggen. Freien Platz neben dem Ur-Altar suchen.
@@ -132,7 +129,7 @@ func _platz() -> void:
 
 func auffrischen() -> void:
 	var ges := punkte_gesamt()
-	baum.scale = Vector3.ONE * (0.95 + 0.35 * minf(1.0, float(ges) / 30.0))
+	baum.scale = Vector3.ONE * (1.0 + 0.2 * minf(1.0, float(ges) / 30.0))
 	schild.text = "TALENT-BAUM\n%d Punkte frei" % maxi(0, main.talent_points())
 	for k in knoten:
 		var kn: Dictionary = knoten[k]
@@ -140,30 +137,29 @@ func auffrischen() -> void:
 		var mx: int = int(main.TALENTS[k].max)
 		var offen: bool = main.talent_open(k)
 		var art := "frucht" if lv > 0 else "knospe"
+		var form := art if lv > 0 or not offen else "bluete"
 		var f = kn.frucht
-		if f == null or str(f.get_meta("art", "")) != art:
+		if f == null or str(f.get_meta("form", "")) != form:
 			if f:
 				f.queue_free()
-			f = MeshInstance3D.new()
-			f.mesh = main.glb_mesh(GLB, "TalentFrucht" if lv > 0 else "TalentKnospe")
+			f = Node3D.new()
+			f.position = Vector3(0, -float(STIEL[k]), 0)
+			f.rotation.y = float(f.get_instance_id() % 7)
 			f.set_meta("art", art)
+			f.set_meta("form", form)
+			var teile: Array = {"frucht": ["UpgKappe", "UpgFrucht"], "bluete": ["UpgBluete", "UpgKern"], "knospe": ["UpgKnospe", "UpgKnospeKern"]}[form]
+			for i in 2:
+				var mi := MeshInstance3D.new()
+				mi.mesh = main.glb_mesh(UGLB, teile[i])
+				if i == 1:
+					mi.material_override = gold
+				f.add_child(mi)
 			kn.anker.add_child(f)
 			kn.frucht = f
 		var frac := float(lv) / float(mx)
-		var ziel_s := (0.8 + 0.7 * frac) if lv > 0 else (0.95 if offen else 0.6)
+		var ziel_s := (0.85 + 0.45 * frac) if lv > 0 else (1.0 if offen else 0.85)
 		f.set_meta("s", ziel_s)
 		f.scale = Vector3.ONE * ziel_s
-		(f as MeshInstance3D).transparency = 0.0 if offen else 0.35
-		var kr = kn.krone
-		if lv > 0 and kr == null:
-			kr = MeshInstance3D.new()
-			kr.mesh = main.glb_mesh(GLB, "TalentKrone")
-			kr.position = Vector3(0, 0.15, 0.45)  # Laub hinter der Frucht, verdeckt sie nicht
-			kn.anker.add_child(kr)
-			kn.krone = kr
-		if kr:
-			kr.visible = lv > 0
-			kr.scale = Vector3.ONE * (0.45 + 0.55 * frac)
 
 
 func _process(delta: float) -> void:
@@ -183,14 +179,18 @@ func _process(delta: float) -> void:
 	if headless:
 		return
 	var t := Time.get_ticks_msec() / 1000.0
-	for k in knoten:  # was man sich leisten kann, pulsiert sanft
+	gold.emission_energy_multiplier = 0.5 + 0.3 * (0.5 + 0.5 * sin(t * 1.8))
+	var i := 0
+	for k in knoten:  # was man sich leisten kann, pulsiert sanft, alles pendelt am Stiel
+		i += 1
 		var f = knoten[k].frucht
 		if f == null:
 			continue
 		var s0: float = f.get_meta("s", 1.0)
 		var kann: bool = main.tal(k) < int(main.TALENTS[k].max) and main.talent_open(k) and main.talent_points() >= main.talent_cost(k)
-		f.scale = Vector3.ONE * s0 * (1.0 + (0.08 * sin(t * 4.0) if kann else 0.0))
-		f.rotation.y = sin(t * 0.8 + float(f.get_instance_id() % 7)) * 0.15
+		if f.scale.x < s0 * 1.2:  # nicht in die Kauf-Animation pfuschen
+			f.scale = Vector3.ONE * s0 * (1.0 + (0.08 * sin(t * 4.0) if kann else 0.0))
+		(knoten[k].anker as Node3D).rotation = Vector3(sin(t * 1.1 + i * 1.3) * 0.07, 0, sin(t * 1.4 + i * 0.9) * 0.09)
 	_karte()
 
 
@@ -204,18 +204,26 @@ func target(pos: Vector3) -> Array:
 	if main._flat(pos).distance_to(main._flat(node.global_position)) > REICH + 2.0:
 		ziel = []
 		return []
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
 	var best := BLICK
 	var t: Array = []
 	for k in knoten:
 		var p: Vector3 = (knoten[k].anker as Node3D).global_transform * Vector3(0, -0.3, 0)
-		var d := fw.dot((p - co).normalized())
+		var d: float = main.interact.blick(p, self)
 		if d > best:
 			best = d
 			t = ["tb", k]
 	ziel = t
 	return t
+
+
+func grund(t: Array) -> String:
+	var k: String = t[1]
+	var nm: String = main.TALENTS[k].name
+	if main.tal(k) >= int(main.TALENTS[k].max):
+		return "%s: schon ganz gelernt" % nm
+	if not main.talent_open(k):
+		return "%s: erst %s lernen" % [nm, main.TALENTS[main.TALENT_REQ[k]].name]
+	return "%s: zu wenig Klingen (%d/%d)" % [nm, main.talent_points(), main.talent_cost(k)]
 
 
 func prompt(t: Array) -> String:
@@ -244,6 +252,7 @@ func gelernt_fx(k: String, lv: int) -> void:
 	var a: Node3D = knoten[k].anker
 	var pos: Vector3 = a.global_position
 	main.play_sfx("pop", pos, -2.0, 0.9)
+	pos += Vector3(0, -0.4, 0)  # die Frucht hängt unter dem Aufhänge-Punkt
 	main.chips(pos + Vector3(0, 0.3, 0), Color(0.4, 0.75, 0.3), 14)  # Blätter
 	main.chips(pos, Color(1, 0.8, 0.3), 8)
 	main.confetti_at(pos + Vector3(0, 0.6, 0))

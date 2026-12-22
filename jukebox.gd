@@ -40,7 +40,7 @@ func setup(m: Node, at: Node3D) -> void:
 		p.unit_size = 12.0
 		p.max_db = 0.0  # nah dran nicht lauter als 0 dB (vorher bis +3 dB = Uebersteuern)
 		p.max_distance = 160.0
-		p.bus = _guitar_bus()
+		p.bus = band_bus()
 		p.position = Vector3(0, 1.2, 0)
 		at.add_child(p)
 		voices.append(p)
@@ -152,7 +152,11 @@ func _pluck(n: int) -> void:
 		return
 	var up := n >= ACC2  # Aufschlag: nur die hohen Saiten, leiser
 	var soft := n >= ACC
-	n = clampi(n % ACC, 36, 88)
+	n = n % ACC
+	while n < 36:  # ausserhalb des Gitarrenbereichs: um Oktaven verschieben (Klemmen gaebe einen falschen Ton)
+		n += 12
+	while n > 88:
+		n -= 12
 	var p: AudioStreamPlayer3D
 	if soft:
 		# Update 47: jede Saite hat eine eigene Stimme. Neuer Anschlag stoppt den alten Ton auf derselben Saite,
@@ -170,7 +174,7 @@ func _pluck(n: int) -> void:
 	var key := n + SOFT_KEY if soft else n
 	p.stream = _note_stream(key)
 	p.pitch_scale = tune[key]
-	p.volume_db = (-19.0 if up else (-15.0 if soft else -5.0)) + linear_to_db(float(main.cfg.sfx) / 100.0)
+	p.volume_db = (-14.0 if up else (-10.0 if soft else -5.0)) + linear_to_db(float(main.cfg.sfx) / 100.0)  # Akkorde lauter, Fritz ist der Star
 	p.play()
 
 
@@ -180,17 +184,24 @@ var _mel_i := 0
 var harmonized := false
 
 
-## Eigener Bus mit Begrenzer: auch viele Toene zusammen verzerren nicht
-func _guitar_bus() -> String:
-	if AudioServer.get_bus_index("Gitarre") < 0:
+## Ein Bus fuer die ganze Band (Gitarre, Bass, Trommeln, Floete, Gesang): Kompressor gleicht die Lautstaerke aus,
+## der Begrenzer dahinter verhindert Uebersteuern, wenn alle gleichzeitig spielen
+static func band_bus() -> String:
+	if AudioServer.get_bus_index("Band") < 0:
 		AudioServer.add_bus()
 		var i := AudioServer.bus_count - 1
-		AudioServer.set_bus_name(i, "Gitarre")
+		AudioServer.set_bus_name(i, "Band")
 		AudioServer.set_bus_send(i, "Master")
+		var comp := AudioEffectCompressor.new()
+		comp.threshold = -14.0
+		comp.ratio = 3.0
+		comp.attack_us = 8000.0
+		comp.release_ms = 180.0
+		AudioServer.add_bus_effect(i, comp)
 		var lim := AudioEffectHardLimiter.new()
-		lim.ceiling_db = -1.5
+		lim.ceiling_db = -1.0
 		AudioServer.add_bus_effect(i, lim)
-	return "Gitarre"
+	return "Band"
 
 
 ## Alle Gitarrentoene vorab im Hintergrund erzeugen (ein Ton dauert ~40 ms), damit beim Spielen nichts ruckelt
@@ -225,17 +236,75 @@ func _warm_tick() -> void:
 
 
 var beat_ms := 500  # Update 45: Schlaglaenge fuer die Band (Bongo, Rasseln)
+var bar_ms := 2000  # Taktlaenge: dieselbe Zahl fuer Akkorde, Bass und Trommeln (gemeinsame Uhr)
+var chords := PackedInt32Array()  # Akkord-Zeitleiste: [start_ms, Grundton 0..11] * n
+var _step := -1
+signal step(s: int)  # jedes Achtel, aus demselben "jetzt" wie die Gitarrentoene (Bass, Trommeln, Rassel haengen dran)
 
 
 func play(t: String, data: PackedInt32Array, is_auto := false) -> void:
 	title = t
-	beat_ms = maxi(150, _bar_ms(data) / 4)
+	bar_ms = _bar_ms(data)
+	beat_ms = maxi(150, bar_ms / 4)
 	harmonized = data.size() >= 12 and _mono(data)
 	notes = harmonize(data)
+	chords = chord_track(notes, bar_ms)
 	idx = 0
+	_step = -1
 	start_ms = Time.get_ticks_msec() + 300
 	playing = notes.size() >= 3
 	auto = is_auto and playing
+
+
+## Akkord-Zeitleiste aus den fertigen Noten: Grundton = tiefster Ton jedes Gitarren-Anschlags.
+## Mehrstimmige Lieder ohne Begleitung: tiefster Ton am Taktanfang. So haengt der Bass nicht mehr davon ab,
+## ob die Gitarre im selben Bild schon angeschlagen hat (vorher spielte er auf jedem Akkordwechsel den alten Grundton).
+static func chord_track(nt: PackedInt32Array, bar: int) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	var last_t := -1000
+	for i in nt.size() / 3:
+		var n: int = nt[i * 3]
+		var t: int = nt[i * 3 + 1]
+		if n >= ACC and n < ACC2:
+			if t - last_t > 60:  # erste Saite eines Anschlags = Grundton
+				out.append_array([t, (n - ACC) % 12])
+			last_t = t
+	if not out.is_empty() or nt.size() < 3:
+		return out
+	var end: int = nt[nt.size() - 2] + nt[nt.size() - 1]
+	var t0 := 0
+	var j0 := 0
+	while t0 < end:
+		var low := 999
+		while j0 < nt.size() / 3 and nt[j0 * 3 + 1] < t0 - 4000:
+			j0 += 1  # shortcut: Toene, die laenger als 4 s vor dem Takt beginnen, zaehlen nicht mehr (spart Zeit bei grossen MIDIs)
+		for i in range(j0, nt.size() / 3):
+			var s: int = nt[i * 3 + 1]
+			if s > t0 + bar / 4:
+				break
+			if s + nt[i * 3 + 2] > t0 and nt[i * 3] < low:
+				low = nt[i * 3]
+		if low < 999:
+			out.append_array([t0, low % 12])
+		t0 += bar
+	return out
+
+
+## Grundton des Akkords, der zur Lied-Zeit ms klingt (vor dem ersten Akkord: der erste)
+func chord_at(ms: int) -> int:
+	if chords.is_empty():
+		return 0
+	var r: int = chords[1]
+	for i in chords.size() / 2:
+		if chords[i * 2] > ms + 5:
+			break
+		r = chords[i * 2 + 1]
+	return r
+
+
+## Lied-Zeit eines Achtels auf der gemeinsamen Uhr
+func step_ms(s: int) -> int:
+	return s * bar_ms / 8
 
 
 # ---------------------------------------------------------------- v33: Begleitung mit echten Akkorden
@@ -308,7 +377,7 @@ static func _strum(out: PackedInt32Array, key: int, chord: Array, t: int, bar: i
 	var shape := [r, r + 7, r + 12, r + 12 + third, r + 19]
 	var e8 := bar / 8
 	for k in 8:
-		var t0 := t + k * e8
+		var t0 := t + k * bar / 8  # genau auf dem Achtel-Raster der Trommeln (step_ms), ohne Rundungs-Drift
 		if STRUM[k] == 1:
 			for i in shape.size():
 				out.append_array([ACC + shape[i], t0 + 12 * i, e8 * 2])
@@ -377,6 +446,10 @@ func _process(_delta: float) -> void:
 		if now - notes[idx * 3 + 1] < 250:  # verpasste Noten (Ruckler) nicht alle auf einmal spielen
 			_pluck(notes[idx * 3])
 		idx += 1
+	var s := now * 8 / bar_ms if now >= 0 else -1  # gemeinsame Uhr: Achtel im selben Bild wie die Gitarre
+	if s >= 0 and s != _step:
+		_step = s
+		step.emit(s)
 	if idx * 3 + 2 >= notes.size() and now > _length() + 1200:
 		playing = false
 		if auto:
@@ -649,7 +722,8 @@ func radio_play(f: String, offset := 0.0) -> bool:
 	if st == null:
 		return false
 	radio.stream = st
-	radio.volume_db = -2.0 + linear_to_db(maxf(0.01, float(main.cfg.vol) / 100.0))
+	radio.volume_db = -40.0
+	radio.create_tween().tween_property(radio, "volume_db", -2.0 + linear_to_db(maxf(0.01, float(main.cfg.vol) / 100.0)), 1.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	radio.play(offset if offset > 0.0 and offset < st.get_length() - 1.0 else 0.0)  # Update 41: spaet dazugekommen = mitten im Lied
 	radio_file = f.get_file()
 	return true

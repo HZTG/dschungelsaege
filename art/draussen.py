@@ -177,17 +177,17 @@ r = []
 r.append(box((2.4, 1.0, 0.1), (0, 0.2, 0.95), WL, 0.02))                   # Theke
 r.append(box((2.4, 0.08, 0.85), (0, 0.68, 0.48), WM, 0.02))               # Front-Brett
 for x in (-1.1, 1.1):
-    for y in (-0.3, 0.65):
-        r.append(box((0.12, 0.12, 2.5 if y < 0 else 2.2), (x, y, 1.25 if y < 0 else 1.1), WD, 0.02))
+    r.append(box((0.14, 0.14, 2.5), (x, -0.3, 1.25), WD, 0.02))  # Update 132: nur hinten Pfosten, vorn offen
+    r.append(box((0.1, 0.95, 0.1), (x, 0.08, 2.1), WD, 0.02, rot=(0.45, 0, 0)))  # Strebe trägt die Markise
+    r.append(box((0.12, 0.12, 0.9), (x, 0.62, 0.45), WD, 0.02))
 r.append(box((2.3, 0.08, 0.08), (0, -0.3, 2.45), WD))
-r.append(box((2.3, 0.08, 0.08), (0, 0.65, 2.15), WD))
 out.append(join(r, "StandGestell"))
 r = []
 n = 6
 for i in range(n):  # gestreifte Markise, Ursprung oben hinten
-    r.append(box((2.6 / n, 1.4, 0.05), (-1.3 + 2.6 / n * (i + 0.5), 0.6, -0.18), RED if i % 2 == 0 else CREAM, 0.0, rot=(-0.25, 0, 0)))
+    r.append(box((2.6 / n, 1.4, 0.05), (-1.3 + 2.6 / n * (i + 0.5), 0.6, -0.07), RED if i % 2 == 0 else CREAM, 0.0, rot=(-0.1, 0, 0)))
 for i in range(n):  # Zacken vorne
-    r.append(prism([(-1.3 + 2.6 / n * i, 0), (-1.3 + 2.6 / n * (i + 1), 0), (-1.3 + 2.6 / n * (i + 0.5), -0.2)], 0.04, (0, 1.3, -0.35), RED if i % 2 == 0 else CREAM, plane='XZ'))
+    r.append(prism([(-1.3 + 2.6 / n * i, 0), (-1.3 + 2.6 / n * (i + 1), 0), (-1.3 + 2.6 / n * (i + 0.5), -0.2)], 0.04, (0, 1.3, -0.14), RED if i % 2 == 0 else CREAM, plane='XZ'))
 out.append(join(r, "StandDach", (0, 0, 0)))
 r = []
 r.append(box((0.6, 0.5, 0.45), (-1.6, 0.1, 0.22), WM, 0.03))

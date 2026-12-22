@@ -21,18 +21,22 @@ PUMP = mat("Kuerbis", (0.95, 0.5, 0.1)); STEM = mat("Stiel", (0.3, 0.45, 0.15));
 CAKE = mat("Teig", (0.95, 0.85, 0.65)); CREAM = mat("Sahne", (1, 0.97, 0.95)); BERRY = mat("Beere", (0.85, 0.1, 0.25)); CHOC = mat("Schoko", (0.4, 0.22, 0.12))
 
 # ---- Haendler Mo: grosser Hut mit Feder, Weste, riesiger Rucksack voller Kram
-h = [box((0.56, 0.38, 0.75), (0, 0, 1.05), SHIRT, 0.05), box((0.58, 0.4, 0.6), (0, 0.01, 1.1), VEST, 0.04, taper=(0.95, 0.95)),
-     ico(0.05, (0, 0.21, 1.2), GOLD, 1), ico(0.05, (0, 0.21, 1.0), GOLD, 1)]
-for sx in (-1, 1):
-    h += [box((0.22, 0.26, 0.6), (sx * 0.14, 0, 0.35), PANTS, 0.03), box((0.24, 0.32, 0.14), (sx * 0.14, 0.04, 0.07), BOOT, 0.03),
-          box((0.16, 0.16, 0.6), (sx * 0.36, 0.02, 1.08), SHIRT, 0.03, rot=(0, sx * 0.15, 0)), ico(0.08, (sx * 0.4, 0.04, 0.75), SKIN, 1)]
-h += [ico(0.24, (0, 0.02, 1.68), SKIN, 2), box((0.3, 0.05, 0.06), (0, 0.22, 1.6), BEARD), ico(0.05, (0, 0.25, 1.68), SKIN, 1),
-      ico(0.03, (-0.08, 0.21, 1.76), BLK, 1), ico(0.03, (0.08, 0.21, 1.76), BLK, 1), box((0.1, 0.02, 0.03), (0.0, 0.23, 1.53), WHITE),
-      cyl(0.42, 0.05, (0, 0, 1.88), HAT, 14), cyl(0.22, 0.26, (0, 0, 2.02), HAT, 10, r2=0.18), cyl(0.225, 0.06, (0, 0, 1.94), GOLD, 10),
-      box((0.06, 0.5, 0.04), (0.2, -0.1, 2.2), FEATHER, rot=(0.6, 0.3, 0)),
-      box((0.75, 0.55, 1.1), (0, -0.48, 1.3), BAG, 0.06), cyl(0.18, 0.7, (0, -0.48, 1.95), C3, 8, rot=(0, math.pi / 2, 0)),
-      cyl(0.08, 0.9, (0.3, -0.7, 1.5), WDD, 6), ico(0.12, (-0.3, -0.75, 0.9), mat("Topf", (0.5, 0.5, 0.55), 0.7, 0.4), 1),
-      box((0.3, 0.05, 0.3), (-0.38, -0.5, 1.5), C1, rot=(0, 0, 0.3))]
+from figur_kit import *
+from mathutils import Vector
+# Figuren-Baukasten: schlanker, schlauer Wanderhändler, Weste mit Goldknöpfen, großer Hut mit Feder, Rucksack bis über den Kopf
+f = Figur(0.97, schulter=0.3, brust=0.31, taille=0.27, huefte=0.26, arm=0.95)
+beine(f, PANTS, BOOT)
+rumpf(f, SHIRT, PANTS)
+f.add("Torso", schale(f, VEST, 0.66, 1.24, 0.02, bogen=(math.pi / 2 + 0.3, 2.5 * math.pi - 0.3), n=12), *knoepfe(f, GOLD, (0.82, 0.98), x=0.11))
+arme(f, SHIRT, SKIN, "lang")
+kopf(f, SKIN, haar=BEARD, haarstil="kurz", bart=BEARD, bartstil="zwirbel", blick="schlau", mund="grinsen", nase=1.1)
+f.add("Head", *hut(0.42, 0.22, 0.26, HAT, band=GOLD, z0=H + 0.17, oben=0.85),
+      huelle([Vector((0.2, -0.0, H + 0.3)), Vector((0.22, 0.04, H + 0.32)), Vector((0.24, -0.35, H + 0.62)), Vector((0.21, -0.3, H + 0.6))], FEATHER))
+f.add("Torso", loft_z([(0.75, 0.32, 0.12, 0.2, -0.42), (1.2, 0.37, 0.15, 0.24, -0.44), (1.75, 0.34, 0.14, 0.22, -0.44), (1.9, 0.24, 0.1, 0.15, -0.43)], BAG, 8),
+      loft_pfad([((-0.36, -0.46, 1.98), 0.17, 0.17), ((0.36, -0.46, 1.98), 0.17, 0.17)], C3, 8),
+      cyl(0.06, 0.9, (0.3, -0.7, 1.5), WDD, 6), kugel((-0.3, -0.72, 0.9), 0.12, mat("Topf", (0.5, 0.5, 0.55), 0.7, 0.4)),
+      box((0.3, 0.05, 0.3), (-0.38, -0.5, 1.5), C1, rot=(0, 0, 0.3)), *traeger(f, BAG, 0.15, 0.85, 1.24, 0.06))
+h = [f.fertig(einzeln="Haendler_")]
 haendler = join(h, "Haendler")
 
 # ---- Karren mit bunter Markise

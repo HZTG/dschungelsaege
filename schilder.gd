@@ -1,0 +1,215 @@
+extends Node
+## Update 132 Holzschilder (Adrian: "man soll richtig verstehen was was ist"): vor jedem Gebäude ein Schild auf zwei Pfosten mit
+## seinem Namen und einem Wimpel in der Farbe des Viertels, an den Straßen-Kreuzungen acht große Tafeln: Viertel und was dort steht.
+## Plätze: lagerplan.gd (SCHILDER, VIERTEL_SCHILDER). Zieht eine Station um, zieht ihr Schild mit. Alles in drei MultiMeshes.
+
+var main: Node
+const LP := preload("res://lagerplan.gd")
+const B := 2.3             # Brett eines Gebäude-Schilds
+const TB := 3.6            # Brett einer Viertel-Tafel
+var headless := DisplayServer.get_name() == "headless"
+var klein: MultiMeshInstance3D
+var gross: MultiMeshInstance3D
+var wimpel: MultiMeshInstance3D
+var texte := {}            # Name -> [Label3D vorn, hinten]
+var koerper: StaticBody3D
+
+
+func bauen() -> void:
+	koerper = StaticBody3D.new()
+	main.add_child(koerper)
+	if not headless:
+		klein = _mm("Schilder", _mesh(B, 0.72, 1.75, 0.0))
+		gross = _mm("Viertel-Tafeln", _mesh(TB, 2.7, 1.0, 0.24))
+		var w := BoxMesh.new()
+		w.size = Vector3(1, 1, 1)
+		var wm := StandardMaterial3D.new()
+		wm.vertex_color_use_as_albedo = true
+		wm.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+		w.material = wm
+		wimpel = _mm("Schild-Wimpel", w, true)
+	setzen()
+
+
+## Die Schrift gibt es erst nach dem Aufbau der Oberfläche
+func _process(_delta: float) -> void:
+	if main.font_bold and klein:
+		setzen()
+	if main.font_bold or headless:
+		set_process(false)
+
+
+func _mm(nm: String, mesh: Mesh, farbig := false) -> MultiMeshInstance3D:
+	var mi := MultiMeshInstance3D.new()
+	mi.name = nm
+	mi.multimesh = MultiMesh.new()
+	mi.multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	mi.multimesh.use_colors = farbig
+	mi.multimesh.mesh = mesh
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if not farbig:
+		mi.set_meta("camp_mm_licht", true)  # --u109check prüft die Schilder einzeln
+	main.add_child(mi)
+	return mi
+
+
+## Zwei Pfosten, Brett mit Rahmenleisten, kleines Dach. unten = Unterkante vom Brett
+func _mesh(breit: float, hoch: float, unten: float, dach: float) -> ArrayMesh:
+	var dunkel := SurfaceTool.new()
+	var hell := SurfaceTool.new()
+	var h := unten + hoch
+	for sx in [-1.0, 1.0]:
+		_quader(dunkel, Vector3(0.16, h + 0.25, 0.16), Vector3(sx * (breit * 0.5 - 0.12), (h + 0.25) * 0.5, 0.1))
+	for y in [unten + 0.03, h - 0.03]:
+		_quader(dunkel, Vector3(breit + 0.1, 0.1, 0.12), Vector3(0, y, 0))
+	_quader(dunkel, Vector3(breit + 0.3, 0.1, 0.5 + dach), Vector3(0, h + 0.28, 0.05))
+	_quader(hell, Vector3(breit, hoch, 0.08), Vector3(0, unten + hoch * 0.5, 0))
+	var m := ArrayMesh.new()
+	dunkel.set_material(main._mat(Color(0.4, 0.25, 0.13)))
+	dunkel.commit(m)
+	hell.set_material(main._mat(Color(0.52, 0.34, 0.19)))
+	hell.commit(m)
+	return m
+
+
+func _quader(st: SurfaceTool, groesse: Vector3, pos: Vector3) -> void:
+	var b := BoxMesh.new()
+	b.size = groesse
+	st.append_from(b, 0, Transform3D(Basis(), pos))
+
+
+## Alle Schilder an ihren Platz (auch nach einem Umzug)
+func setzen() -> void:
+	var xk := []
+	var xw := []
+	var fw := []
+	for k in LP.SCHILDER:
+		var e: Array = LP.SCHILDER[k]
+		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(float(e[2]))), Vector3(e[0], 0, e[1]))
+		if main.station_pos.has(k):  # folgt seiner Station
+			var plan := Transform3D(Basis(Vector3.UP, LP.dreh(k)), LP.station(k))
+			t = Transform3D(Basis(Vector3.UP, main.station_rot[k]), main._flat(main.station_pos[k])) * plan.affine_inverse() * t
+		xk.append(t)
+		xw.append(t * Transform3D(Basis.from_scale(Vector3(0.62, 0.34, 0.03)), Vector3(B * 0.5 + 0.28, 2.62, 0.1)))
+		fw.append(LP.VIERTEL[LP.PLAN[k][6]][1])
+		if not headless:
+			var zu: int = main.funktionen.noch_zu(k) if main.funktionen else 0  # Bauplatz noch leer: sagen, ab wann
+			_text(k, str(LP.PLAN[k][5]).to_upper() + ("\nAB ZONE %d" % zu if zu > 0 else ""), t, Vector3(0, 2.11, 0), 0.05, B - 0.3, 34.0, 0.28 if zu > 0 else 0.0)
+	var xg := []
+	for i in LP.VIERTEL_SCHILDER.size():
+		var e: Array = LP.VIERTEL_SCHILDER[i]
+		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(float(e[3]))), Vector3(e[1], 0, e[2]))
+		xg.append(t)
+		for seite in [-0.045, 0.045]:  # farbiger Balken hinter dem Namen
+			xw.append(t * Transform3D(Basis.from_scale(Vector3(TB - 0.2, 0.6, 0.02)), Vector3(0, 3.25, seite)))
+			fw.append((LP.VIERTEL[e[0]][1] as Color).lightened(0.25))
+		if not headless:
+			_text("v%d" % i, LP.VIERTEL[e[0]][0], t, Vector3(0, 3.25, 0), 0.075, TB - 0.5, 70.0)
+			var n := _namen(e[0])
+			var halb := ceili(n.size() / 2.0)
+			for sp in 2:
+				_text("v%d_%d" % [i, sp], "\n".join(n.slice(sp * halb, (sp + 1) * halb)), t, Vector3(0.85 - 1.7 * sp, 1.98, 0), 0.05, 1.55, 34.0, minf(0.19, 1.6 / halb))
+	_kollision(xk, xg)
+	if headless:
+		return
+	for p in [[klein, xk], [gross, xg], [wimpel, xw]]:
+		var mm: MultiMesh = p[0].multimesh
+		mm.instance_count = p[1].size()
+		for i in p[1].size():
+			mm.set_instance_transform(i, p[1][i])
+			if p[0] == wimpel:
+				mm.set_instance_color(i, fw[i])
+		if p[0] != wimpel:
+			p[0].set_meta("xfs", p[1])
+
+
+## Was steht im Viertel? (für die große Tafel)
+static func _namen(v: String) -> Array:
+	var out := []
+	for k in LP.PLAN:
+		if LP.PLAN[k][6] != v or str(k).begins_with("MeinBaum") or (str(k).begins_with("Grundstueck") and k != "Grundstueck0"):
+			continue
+		out.append("Häuser" if k == "Grundstueck0" else LP.PLAN[k][5])
+	return out
+
+
+## Schrift auf beiden Seiten vom Brett, passt sich der Breite an. hoch = feste Zeilenhöhe in Metern (0 = eine Zeile, so groß wie es passt)
+func _text(k: String, s: String, t: Transform3D, pos: Vector3, vor: float, breit: float, weit: float, hoch := 0.0) -> void:
+	if main.font_bold == null:
+		return
+	if texte.has(k) and texte[k][0].text != s:
+		for l in texte[k]:
+			l.queue_free()
+		texte.erase(k)
+	if not texte.has(k):
+		texte[k] = []
+		for seite in 2:
+			var l := Label3D.new()
+			l.font = main.font_bold
+			l.font_size = 64
+			l.outline_size = 14
+			l.outline_modulate = Color(0.17, 0.08, 0.03)
+			l.modulate = Color(1.0, 0.92, 0.72)  # hell mit dunklem Rand: auch nachts lesbar
+			l.text = s
+			l.line_spacing = -8.0
+			var w := 1.0
+			for zeile in s.split("\n"):
+				w = maxf(w, main.font_bold.get_string_size(zeile, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x)
+			l.pixel_size = minf(breit / w, (hoch if hoch > 0.0 else 0.42) / 64.0)
+			l.visibility_range_end = weit
+			main.add_child(l)
+			texte[k].append(l)
+	for seite in 2:  # 0 = vorn (-Z), 1 = Rückseite
+		var x := pos
+		x.z = -vor if seite == 0 else vor
+		(texte[k][seite] as Label3D).global_transform = t * Transform3D(Basis(Vector3.UP, PI if seite == 0 else 0.0), x)
+
+
+func _kollision(xk: Array, xg: Array) -> void:
+	for c in koerper.get_children():
+		c.queue_free()
+	for p in [[xk, B], [xg, TB]]:
+		for t in p[0]:
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			bs.size = Vector3(p[1], 2.5, 0.25)
+			cs.shape = bs
+			cs.transform = (t as Transform3D) * Transform3D(Basis(), Vector3(0, 1.25, 0))
+			koerper.add_child(cs)
+
+
+## Kontrollbilder (--u132): Camp von oben, jede Straße, jedes Viertel, Tafeln
+func posen(sp: Array) -> void:
+	var c: Vector3 = main.CENTER
+	var flug := Camera3D.new()  # von oben: eigene Kamera, die Figur fiele herunter
+	flug.fov = 60.0
+	flug.far = 400.0
+	main.add_child(flug)
+	var luft := func(p: Vector3, z: Vector3) -> void:
+		main.local_player.position = Vector3(z.x, 0.5, z.z)
+		flug.look_at_from_position(p, z)
+		flug.current = true
+	sp.append(["oben_mitte", func(): luft.call(c + Vector3(0, 34, 30), c)])
+	for w in [45, 135, -135, -45]:
+		var d := Vector3(cos(deg_to_rad(w)), 0, sin(deg_to_rad(w)))
+		sp.append(["v%d" % w, func(): luft.call(c + d * 20.0 + Vector3(0, 26, 0), c + d * 46.0)])
+	sp.append(["boden", func():
+		main.local_player.cam.current = true
+		main._pose(c + Vector3(0, 0.5, 9), c, 0.0)])
+	for w in [0, 90, 180, -90]:
+		var d := Vector3(cos(deg_to_rad(w)), 0, sin(deg_to_rad(w)))
+		sp.append(["str%d" % w, func(): main._pose(c + d * 10.0 + Vector3(0, 0.5, 0), c + d * 40.0 + Vector3(0, 1.5, 0), 0.0)])
+		sp.append(["rein%d" % w, func(): main._pose(c + d * 74.0 + Vector3(0, 0.5, 0), c + d * 40.0 + Vector3(0, 1.5, 0), 0.0)])
+	for w in [25, 60, 115, 150, -150, -115, -60, -25]:
+		var a := deg_to_rad(w)
+		var p := c + Vector3(cos(a), 0, sin(a)) * LP.RING_R
+		sp.append(["ring%d" % w, func(): main._pose(p + Vector3(0, 0.5, 0), c + Vector3(cos(a + 0.35), 0, sin(a + 0.35)) * (LP.RING_R + 6.0) + Vector3(0, 1.5, 0), 0.0)])
+	sp.append(["tafel", func(): main._pose(c + Vector3(24.0, 0.5, 3.0), c + Vector3(30.6, 2.0, 6.0), 0.0)])
+	for k in ["Taverne", "schmiede", "Museum", "AffenStand", "auktion"]:
+		sp.append(["haus-" + k.to_lower(), func(): main._pose(LP.ort(k) + Basis(Vector3.UP, LP.dreh(k)) * Vector3(0, 0.5, -13), LP.ort(k) + Vector3(0, 2, 0), 0.0)])
+	for w in [25, 90]:  # nachts: leuchten die Laternen, sind die Schilder lesbar?
+		var a := deg_to_rad(w)
+		var r := LP.RING_R if w == 25 else 10.0
+		sp.append(["nacht%d" % w, func():
+			main.day_time = 0.95
+			main._pose(c + Vector3(cos(a), 0, sin(a)) * r + Vector3(0, 0.5, 0), c + Vector3(cos(a + (0.35 if w == 25 else 0.0)), 0, sin(a + (0.35 if w == 25 else 0.0))) * 40.0 + Vector3(0, 1.5, 0), 0.0)])

@@ -6,7 +6,8 @@ extends Node3D
 var main: Node
 var headless := false
 
-const POS := Vector3(-17, 0, 225)   # Zone 1, zwischen zwei Trampelpfaden suedlich vom Camp
+const LP := preload("res://lagerplan.gd")
+const POS := Vector3(LP.PLAN.Halle[0], 0, LP.PLAN.Halle[1])
 const GLB := "res://models/halle.glb"  # art/halle.py
 const SYM_ICON := ["item_banane", "item_kokos", "item_melone", "affe", "item_gold", "item_juwel"]
 const SYM_NAME := ["Banane", "Kokos", "Melone", "Affe", "Gold", "Juwel"]
@@ -64,8 +65,7 @@ func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
 	hall = Node3D.new()
 	hall.position = POS
-	var to_camp: Vector3 = (main.CENTER - POS).normalized()
-	hall.rotation.y = atan2(-to_camp.x, -to_camp.z)  # Front der Halle (lokal -Z) zeigt zum Camp
+	hall.rotation.y = LP.dreh("Halle")  # Front der Halle (lokal -Z) zeigt zum Camp
 	add_child(hall)
 	_collision()
 	if headless:
@@ -218,7 +218,7 @@ func _build() -> void:
 	parrot = Node3D.new()
 	parrot.position = HL_POS + Vector3(0.95, 1.1, 0.45)
 	parrot.rotation.y = PI
-	parrot.scale = Vector3.ONE * 1.5
+	parrot.scale = Vector3.ONE * 1.0  # Figuren-Baukasten: Papagei in echter Größe wie überall
 	hall.add_child(parrot)
 	_mi("Papagei", Vector3.ZERO, parrot, "res://models/papagei.glb")  # art/papagei.py
 	_label("Hoch oder Tief", 40, Color(0.5, 0.9, 1.0), HL_POS + Vector3(0, 2.6, 0.6))

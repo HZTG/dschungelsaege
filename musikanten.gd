@@ -91,6 +91,9 @@ func frei_halten(p: Vector3) -> bool:
 
 
 func _frei(p: Vector3, z: int) -> bool:
+	var o: Dictionary = main.funktionen.zonenleute.ort(z)  # nicht direkt neben der Geschichten-Figur der Zone und ihren Fundstellen
+	if p.distance_to(main._flat(o.p)) < 14.0 or o.d.any(func(d): return p.distance_to(main._flat(d)) < 4.0) or p.distance_to(main._flat(o.z)) < 4.0:
+		return false
 	return main.zone_at(p) == z and main.zonen.frei(p, 1.9, false, z, Vector2i(999999, 0)) and not (main.draussen and main.draussen.frei_halten(p))
 
 
@@ -196,8 +199,8 @@ func _bauen(z: int) -> void:
 	ton.unit_size = 7.0
 	ton.max_distance = HOER + 8.0
 	ton.position = Vector3(0, 1.2, -0.4)
-	if AudioServer.get_bus_index("Musik") >= 0:
-		ton.bus = "Musik"
+	if AudioServer.get_bus_index("Band") >= 0:
+		ton.bus = "Band"
 	n.add_child(ton)
 	d["blase"] = fk.blase(n, {"holz": 2.75, "affe": 2.4, "tukan": 1.8}[L[1]] + (0.35 if L[3] != "" else 0.0))
 	fk.kollision(n, [[Vector3(1.25, 1.9, 1.25), Vector3(0, 0.95, 0)], [Vector3(1.0, 0.9, 0.7), Vector3(0, 0.45, -0.95)]])
@@ -250,9 +253,11 @@ func _ton(z: int, ab: float, delta: float) -> void:
 	var d: Dictionary = da[z]
 	var ton: AudioStreamPlayer3D = d.ton
 	if ton.playing:
-		ton.volume_db = linear_to_db(maxf(0.0001, float(main.cfg.sfx) / 100.0)) - 1.0
+		d["blende"] = move_toward(float(d.get("blende", 0.0)), 1.0 if ab <= HOER + 6.0 else 0.0, delta * 1.2)  # kommt und geht weich
+		ton.volume_db = linear_to_db(maxf(0.0001, float(main.cfg.sfx) / 100.0 * float(d.blende))) - 1.0
 		if ab > HOER + 6.0:
-			ton.stop()
+			if float(d.blende) <= 0.0:
+				ton.stop()
 		elif ab < 8.0 and not z in lieder():
 			hoer_t = hoer_t + delta if hoer_z == z else 0.0
 			hoer_z = z
@@ -265,8 +270,18 @@ func _ton(z: int, ab: float, delta: float) -> void:
 		_spielen(z, 0.0)
 
 
+## für hackgefuehl.umgebung: spielt hier gerade jemand?
+func spielt_nah(pp: Vector3) -> bool:
+	for z in da:
+		if (da[z].ton as AudioStreamPlayer3D).playing and pp.distance_to((da[z].n as Node3D).position) < HOER:
+			return true
+	return false
+
+
 func _spielen(z: int, ab_s: float) -> void:
 	da[z].pause = PAUSE_S
+	da[z]["blende"] = 0.0
+	(da[z].ton as AudioStreamPlayer3D).volume_db = -60.0
 	(da[z].ton as AudioStreamPlayer3D).play(ab_s)
 
 
