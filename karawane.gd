@@ -190,9 +190,7 @@ func bauen() -> void:
 			for x in [-0.8, 0.8]:
 				schalen.append(d.teil("WaageSchale", balken, Vector3(x, 0, 0)))
 			var seil := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.03, 0.35, 0.03)
-			seil.mesh = bm
+			seil.mesh = main._cyl(0.02, 0.02, 0.35, 6)
 			seil.position = Vector3(0, 1.98, -0.35)
 			w.add_child(seil)
 			ankauf_schild = d.schild("", w, Vector3(0, 0.5, -0.74), 20, Color(1.0, 0.92, 0.75), PI)
