@@ -923,8 +923,8 @@ func _spiele_test() -> Array:
 		else:
 			var hoch: bool = int(h.hl_local.card) < 8
 			f.append_array(_frei_test("karten"))
-			h.hl_local.streak = 0
-			if not await _tippe("halle10" if hoch else "halle11") or (h.hl_local.get("active", false) and int(h.hl_local.streak) == 0):
+			var vor := str(h.hl_local)
+			if not await _tippe("halle10" if hoch else "halle11") or str(h.hl_local) == vor:
 				f.append("touch halle: Höher oder Tiefer geht nicht")
 		h.hl_cash_for(1)
 		h.hl.clear()
@@ -1007,6 +1007,8 @@ func _spiele_test() -> Array:
 	var a: Dictionary = m.monkeys[5]
 	var alt := {"state": a.state, "pos": a.pos, "hold": a.hold, "target": a.target, "cd": a.cd, "zone": a.zone}
 	s.griffe.clear()
+	var bb: Vector2 = m._zone_band(a.zone)
+	lp.global_position = m._flat(m._at_q(0.7, (bb.x + bb.y) * 0.5)) + Vector3(0, 0.3, 0)  # im Revier des Affen, sonst reißt er sich los
 	a.pos = m._flat(lp.global_position) + Vector3(0, 0, 1.5)
 	a.state = "wander"
 	a.hold = false
