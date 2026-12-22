@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 152  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 153  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -443,6 +443,7 @@ var funktionen: Node  # Update 125: funktionen.gd (Museum, Taverne & Dorf, Gärt
 var bauwerk: Node  # C-Liste: bauwerk.gd (Aussichtsturm), darin .wett (wettbewerb.gd) und .park (skulpturen.gd)
 var viertel: Node  # Update 109: viertel.gd (Holzfäller-Viertel, Laternen an den Wegen, Glühwürmchen)
 var lplan = LP.new(self)  # Update 132: lagerplan.gd (Plätze, Straßen, Wände umgehen)
+var netze: Node        # netze.gd (feste Camp-Teile zusammen zeichnen: viel weniger Zeichen-Aufrufe)
 var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner, Fahnen, Lichterketten, Lichtflecken nachts)
 var boden_mat: ShaderMaterial
 var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
@@ -690,7 +691,7 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
 	multiplayer.connection_failed.connect(func(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
-	multiplayer.server_disconnected.connect(func(): _show_menu(Engine.get_meta("kick_msg", "Dein Freund hat das Spiel beendet.")))
+	multiplayer.server_disconnected.connect(func(): _show_menu("Dein Freund hat das Spiel beendet." if Time.get_ticks_msec() - beigetreten > 20000 else "Du bist gleich wieder rausgeflogen. Wahrscheinlich habt ihr verschiedene Versionen. Startet beide das Spiel neu, dann passt es."))
 	get_tree().auto_accept_quit = false
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
@@ -1584,6 +1585,10 @@ func _build_world() -> void:
 	viertel.name = "Viertel"
 	viertel.main = self
 	add_child(viertel)
+	netze = preload("res://netze.gd").new()
+	netze.name = "Netze"
+	netze.main = self
+	add_child(netze)
 	campschmuck = preload("res://campschmuck.gd").new()
 	campschmuck.name = "Campschmuck"
 	campschmuck.main = self
@@ -4818,7 +4823,7 @@ func _toasts_tick() -> void:
 	if toast_box == null:
 		return
 	toast_box.visible = in_game
-	toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y  # offenes Fenster: über den Fensterrand
+	toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y + (tutor.platz_alt if tutor else 0.0)  # offenes Fenster: über den Fensterrand
 	var now := Time.get_ticks_msec()
 	var lebt := 0
 	for c in toast_box.get_children():
@@ -6301,15 +6306,12 @@ func _lan_tick(delta: float) -> void:
 
 
 func _host(load_save: bool) -> void:
-	if einladen.netz:
-		await einladen.netz.vorbereiten(PORT)
 	var peer := ENetMultiplayerPeer.new()
 	var err := peer.create_server(PORT, 24)
 	if err != OK:
 		menu_status.text = "Konnte nicht hosten (läuft das Spiel schon? Port %d belegt?)" % PORT
 		return
 	multiplayer.multiplayer_peer = peer
-	einladen.anbieten(peer)
 	prog = _prog_default()
 	Engine.remove_meta("saved_inv")  # Rucksäcke aus der vorher gespielten Welt
 	if load_save:
@@ -6356,9 +6358,9 @@ func _upnp_done(ip: String, u: UPNP) -> void:
 			notify_local("Freunde im selben WLAN oder in deinem Radmin-Netz können zu dir kommen. Dein Code: " + einladen.mein_code())
 
 
-func _join(addr: String, port := PORT, eigen := 0) -> bool:
+func _join(addr: String) -> bool:
 	var peer := ENetMultiplayerPeer.new()
-	if peer.create_client(addr, port, 0, 0, 0, eigen) != OK:
+	if peer.create_client(addr, PORT) != OK:
 		return false
 	multiplayer.multiplayer_peer = peer
 	join_token += 1
@@ -6372,12 +6374,11 @@ func _join_timeout(token: int) -> void:
 	_show_menu("Ich konnte deinen Freund nicht erreichen. Prüft das: Läuft seine Welt gerade? Stimmt der Code? Hat er bei der Frage der Windows-Firewall auf Zulassen geklickt?")
 
 
+var beigetreten := 0
+
+
 func _on_connected() -> void:
-	if einladen.netz and einladen.netz.log_an:  # Koop-Prüfung: Zahlen nach 15 Sekunden Spiel
-		get_tree().create_timer(15.0).timeout.connect(func():
-			var p: ENetPacketPeer = multiplayer.multiplayer_peer.get_peer(1)
-			print("KOOP OK als %d, Spieler %d, Ping %d ms, Verlust %.3f" % [multiplayer.get_unique_id(), players_node.get_child_count(), p.get_statistic(ENetPacketPeer.PEER_ROUND_TRIP_TIME), p.get_statistic(ENetPacketPeer.PEER_PACKET_LOSS) / 65536.0])
-			get_tree().quit())
+	beigetreten = Time.get_ticks_msec()
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
 	_start_game()
 	_spawn_player(1)
@@ -6518,9 +6519,16 @@ func req_hello(v: int, pname: String) -> void:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	if v != VERSION:
-		kicked.rpc_id(id, "Du hast Version %d, der Host Version %d. Startet beide das Spiel neu, dann updatet es sich." % [v, VERSION])
-		get_tree().create_timer(0.5).timeout.connect(func():
-			if multiplayer.multiplayer_peer:
+		var wer := pname.strip_edges().left(20)
+		if v < VERSION:
+			kicked.rpc_id(id, "Du hast noch Version %d, dein Freund hat schon Version %d. Mach das Spiel ganz zu und starte es neu, dann lädt es das Update." % [v, VERSION])
+			notify_local("%s kann nicht rein: noch Version %d, du hast Version %d. Das Spiel dort neu starten!" % [wer, v, VERSION])
+		else:
+			kicked.rpc_id(id, "Dein Freund hat noch Version %d, du hast schon Version %d. Das Spiel dort muss neu gestartet werden, dann passt es." % [VERSION, v])
+			notify_local("%s kann nicht rein: schon Version %d, du hast noch Version %d. Starte dein Spiel neu!" % [wer, v, VERSION])
+		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
+		get_tree().create_timer(15.0).timeout.connect(func():
+			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
 				multiplayer.multiplayer_peer.disconnect_peer(id))
 		return
 	_restore_inv(id, pname.left(20))
@@ -6528,7 +6536,7 @@ func req_hello(v: int, pname: String) -> void:
 
 @rpc("authority", "reliable")
 func kicked(msg: String) -> void:
-	Engine.set_meta("kick_msg", msg)
+	_show_menu.call_deferred(msg)
 
 
 func _send_team(to: int, msg: String) -> void:
@@ -10636,8 +10644,8 @@ func _selftest() -> void:
 			fails.append("u109 " + str(f109))
 		fails.append_array(ausbau.selbsttest())
 		var bl := Rect2(100, 100, 200, 100)
-		if hud2._neben_blase(Vector2(200, 150), Vector2(80, 20), bl) != Vector2(200, 218) or hud2._neben_blase(Vector2(500, 150), Vector2(80, 20), bl) != Vector2(500, 150):
-			fails.append("hinweis auf der sprechblase")
+		if hud2._neben_tafel(Vector2(200, 150), Vector2(80, 20), bl) != Vector2(200, 218) or hud2._neben_tafel(Vector2(500, 150), Vector2(80, 20), bl) != Vector2(500, 150):
+			fails.append("hinweis auf lumis tafel")
 		if namen_frei([[100.0, 40.0], [120.0, 40.0], [160.0, 40.0]]) != [0, 2] or not is_equal_approx(ui_faktor(Vector2(3840, 2160)), 2.0):
 			fails.append("anzeige")
 		var gl: String = guistil.selbsttest()
@@ -10670,6 +10678,9 @@ func _selftest() -> void:
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
 		fails.append_array(hallen.selbsttest())
+		var f153: Array = await netze.selbsttest()
+		if not f153.is_empty():
+			fails.append("netze " + str(f153))
 		fails.append_array(kreise.selbsttest())
 		fails.append_array(baustellen.selbsttest())
 		fails.append_array(einladen.selbsttest())
