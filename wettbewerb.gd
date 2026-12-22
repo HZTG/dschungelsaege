@@ -264,7 +264,7 @@ func bauen() -> void:
 		m.metallic = 0.85
 		m.roughness = 0.3
 		mats.append(m)
-	tafel = _label("", BRETT + Vector3(0, 1.72, -0.17), 22, Color(0.2, 0.1, 0.03))
+	tafel = _label("", BRETT + Vector3(0, 1.72, -0.17), 26, Color(0.2, 0.1, 0.03))
 	tafel.width = 600
 	tafel.set_meta("schrift_frei", true)  # eigener großer Bogen Papier über die ganze Tafel
 	tafel.set_meta("schrift_bogen", true)

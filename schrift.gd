@@ -38,6 +38,11 @@ static func rand_holz() -> StandardMaterial3D:
 	return _rand_mat
 
 
+func _ready() -> void:
+	for l in main.find_children("*", "Label3D", true, false):  # was schon vorher stand (Glücks-Halle, Denkmal)
+		neu(l)
+
+
 ## aus main._on_node_added
 func neu(l: Label3D) -> void:
 	if not headless:
@@ -65,6 +70,8 @@ func pruefen(von: Vector3, alle := false) -> void:
 	var zeit := Time.get_ticks_usec()
 	for w in neu_da:
 		var l: Label3D = w.get_ref()
+		if l and l.font == null:  # vor der Oberfläche gebaut, da gab es die Spielschrift noch nicht
+			l.font = main.font_bold
 		if l == null or not l.is_inside_tree() or not _meins(l):
 			continue
 		if not alle and (l.global_position.distance_to(von) > NAH or l.text == "" or not l.is_visible_in_tree() or Time.get_ticks_usec() - zeit > 3000):
@@ -88,8 +95,6 @@ func _meins(l: Label3D) -> bool:
 
 func _aufnehmen(l: Label3D) -> void:
 	l.set_meta("schrift_frei", true)
-	if l.font == null:
-		l.font = main.font_bold
 	var hell := l.modulate.get_luminance() > 0.5
 	var b := {} if hell else _brett(l)
 	var e := {"l": l, "pos": l.position, "fs": l.font_size, "ps": l.pixel_size, "os": l.outline_size, "w": l.width, "ls": l.line_spacing, "txt": "\n"}

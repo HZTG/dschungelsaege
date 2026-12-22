@@ -155,6 +155,7 @@ func _auktion_bauen() -> void:
 		nr.modulate = Color(0.1, 0.05, 0.02)
 		nr.outline_size = 0
 		nr.position = Vector3(0, 0.52, -0.02) / n.scale
+		nr.rotation.y = PI  # auf der weißen Seite, zum Auktionator (war spiegelverkehrt)
 		schild.add_child(nr)
 		bieter.append({"n": n, "schild": schild, "hoch": 0.0})
 	auktionator = Node3D.new()
