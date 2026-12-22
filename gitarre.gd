@@ -215,10 +215,10 @@ func klick() -> void:
 
 func fill() -> void:
 	main.overlay_title.text = "DEINE GITARRE"
-	main.guistil.kachel(main.overlay_body, "item_" + ITEM, main.guistil.GOLD, "Frei spielen", "Tasten [b]1[/b] bis [b]6[/b]: C, G, Am, F, Dm, Em. Linksklick hört auf.", [["Los!", true, func():
+	main.guistil.kachel(main.overlay_body, "item_" + ITEM, main.guistil.GOLD, "Frei spielen", "Sechs Knöpfe: C, G, Am, F, Dm, Em." if main.mobile else "Tasten [b]1[/b] bis [b]6[/b]: C, G, Am, F, Dm, Em. Linksklick hört auf.", [["Los!", true, func():
 		main.open_overlay("")
 		frei = true
-		main.notify_local("Frei spielen: Tasten 1 bis 6 sind Akkorde.")]], "card", -1, true)
+		main.notify_local("Frei spielen: Tipp auf die Akkorde." if main.mobile else "Frei spielen: Tasten 1 bis 6 sind Akkorde.")]], "card", -1, true)
 	main.lieder_liste("Spielen", spiele)
 
 

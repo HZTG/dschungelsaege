@@ -354,7 +354,7 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[1]):
 		"aus":
-			return "[E] Aussteigen" + ("   ·   WASD fahren, Leertaste hupen, im Holzhof anhalten = abladen" if fahrer == multiplayer.get_unique_id() else "")
+			return "[E] Aussteigen" + (("   ·   [Hupe], im Holzhof anhalten = abladen" if main.mobile else "   ·   WASD fahren, Leertaste hupen, im Holzhof anhalten = abladen") if fahrer == multiplayer.get_unique_id() else "")
 		"laden":
 			return "[E] Holz auf den Laster laden (%d / %d)" % [menge, KAP]
 	if fahrer == 0:
