@@ -1,3 +1,4 @@
 .godot/
 build/
 .claude/
+__pycache__/

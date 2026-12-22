@@ -121,7 +121,7 @@ func ausrufer_bauen(parent: Node3D, pos: Vector3, ry := 0.0) -> Dictionary:
 	n.add_child(k)
 	var arm := MeshInstance3D.new()
 	arm.mesh = main.glb_mesh(GLB, "AusruferArm")
-	arm.position = Vector3(0.33, 1.38, 0)
+	arm.position = main.glb_pos(GLB, "AusruferArm")  # Figuren-Baukasten: Schulter aus dem Modell
 	n.add_child(arm)
 	var blase := Label3D.new()
 	blase.font = main.font_bold
