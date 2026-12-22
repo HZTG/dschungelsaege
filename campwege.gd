@@ -141,8 +141,9 @@ func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
 		l.font = main.font_bold
 		l.font_size = 96
 		l.pixel_size = 0.0056 if l.text.length() < 16 else 0.0048
-		l.outline_size = 0
-		l.modulate = Color(0.24, 0.12, 0.04)
+		l.outline_size = 14
+		l.outline_modulate = Color(0.17, 0.08, 0.03)
+		l.modulate = Color(1.0, 0.92, 0.72)
 		l.position = Vector3(0, 4.3, 0.1 * seite)
 		l.rotation.y = 0.0 if seite > 0 else PI
 		t.add_child(l)
