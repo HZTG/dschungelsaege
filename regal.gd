@@ -255,7 +255,7 @@ func _karte() -> void:
 	var st = main.stationen
 	if st == null:
 		return
-	var s := "[b]Rohstoff-Regal[/b] (gehört dem ganzen Team)\nAmboss, Zwergen-Schmiede, Roll-Tisch und Kessel nehmen von hier, was dir fehlt."
+	var s := "[b]Rohstoff-Regal[/b]  ·  für das ganze Team\nAlle Werkstätten nehmen von hier, was dir fehlt."
 	var any := false
 	for k in SORTEN + FUND:
 		if menge(k) > 0 and main.ITEMS.has(k):

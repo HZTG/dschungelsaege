@@ -545,35 +545,28 @@ func use(t: Array) -> void:
 
 
 func fill() -> void:
+	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "HOLZFÄLLER-DUELL"
-	main._lbl(body, 19, Color(1, 0.9, 0.6)).text = "Schlag mit [E] genau auf die Trommel. Wer zuerst durch ist, gewinnt!"
-	var r: HBoxContainer = main._row(body)
-	for a in ARTEN:
-		var aa: String = a
-		var b: Button = main._btn(r, "» %s «" % ARTEN[a].name if wahl_art == a else ARTEN[a].name, true, func():
-			wahl_art = aa
-			main._fill_overlay())
-		b.custom_minimum_size = Vector2(200, 52)
-	main._lbl(body, 17, Color(0.95, 0.9, 0.8)).text = "Sägen: flotter Takt." if wahl_art == "saegen" else "Hacken: langsamer Takt, große Kerben."
+	var arten := ARTEN.keys()
+	g.reiter(body, arten.map(func(a): return ARTEN[a].name), arten.find(wahl_art), func(i: int):
+		wahl_art = arten[i]
+		main._fill_overlay())
+	g.hinweis(body, "Sägen: flotter Takt." if wahl_art == "saegen" else "Hacken: langsamer Takt, große Kerben.")
 	for i in 3:
-		var k: HBoxContainer = main._row(main._card(body))
-		var l: Label = main._lbl(k, 19, main.INK)
-		l.text = HANNES[i][0] + "\n" + ["Gähnt noch. Gut zum Üben.", "Ein fairer Gegner.", "Sehr schnell. Sehr zappelig."][i]
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var st: int = i
-		main._btn(k, "Los!", phase == "", func(): req_start.rpc_id(1, wahl_art, st))
-	var kf: HBoxContainer = main._row(main._card(body, "card_max"))
-	var lf: Label = main._lbl(kf, 19, main.INK)
-	lf.text = "Gegen einen Freund\nEr drückt am zweiten Bock [E]."
-	lf.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	main._btn(kf, "Rufen", phase == "" and main.players_node.get_child_count() > 1, func(): req_start.rpc_id(1, wahl_art, -1))
+		g.kachel(body, "helfer%d" % [2, 0, 5][i], [Color(0.6, 0.85, 0.5), main.guistil.GOLD, Color(0.95, 0.5, 0.35)][i], HANNES[i][0], ["Gähnt noch. Gut zum Üben.", "Ein fairer Gegner.", "Sehr schnell. Sehr zappelig."][i],
+			[["Los!", phase == "", func(): req_start.rpc_id(1, wahl_art, st)]], "card", -1, true)
+	var freund: bool = main.players_node.get_child_count() > 1
+	g.kachel(body, "f_sprechen", Color(0.5, 0.75, 1.0), "Gegen einen Freund", "Er drückt am zweiten Bock [E]." if freund else "Dafür muss ein Freund im Spiel sein.", [["Rufen", phase == "", func(): req_start.rpc_id(1, wahl_art, -1)]] if freund else [], "card" if freund else "card_off", -1, true)
 	var d := daten()
-	var txt := "Kostet nichts. Sieger: 2 Melonen und etwas Geld, noch %d-mal heute." % maxi(0, PREIS_MAX - fk.heute_n(main._my_id(), "duell"))
+	var ra: GridContainer = g.raster(body)
+	g.kachel(ra, "item_melone", main.guistil.GOLD, "Der Sieger bekommt", "2 Melonen und etwas Geld. Heute noch %d-mal." % maxi(0, PREIS_MAX - fk.heute_n(main._my_id(), "duell")), [])
+	var txt := "Deine Siege: [b]%d[/b]" % int(d.get("siege", {}).get(fk.ich(), 0))
 	for a in ARTEN:
 		if d.get("rek", {}).has(a):
-			txt += "\nRekord %s: %.1f s von %s" % [ARTEN[a].name, float(d.rek[a][0]), d.rek[a][1]]
-	main._lbl(body, 16, Color(0.9, 0.86, 0.75)).text = txt + "\nDeine Siege: %d" % int(d.get("siege", {}).get(fk.ich(), 0))
+			txt += "\nRekord %s: [b]%.1f s[/b] von %s" % [ARTEN[a].name, float(d.rek[a][0]), g.roh(str(d.rek[a][1]))]
+	g.kachel(ra, "f_pokal", main.guistil.GOLD, "Rekorde", txt, [])
 
 
 # ---------------------------------------------------------------- Prüfen
