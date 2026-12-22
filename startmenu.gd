@@ -517,6 +517,7 @@ func _freunde_posen(vorn: String) -> void:
 		zeig("freunde")
 		_freunde_neu([{"code": "KQ3-7XBA", "name": "Lena", "an": true, "spieler": 2, "version": 0}, {"code": "KQ3-7XBB", "name": "Tom", "an": true, "spieler": 1, "version": 0}, {"code": "KQ3-7XBC", "name": "Holzfäller42", "an": false, "spieler": 0, "version": 0}])])
 	main.shot_posen.append([vorn + "_netz", func():
+		zeig("freunde")
 		main.einladen.internet(true)
 		_freunde_neu([{"code": "KQ3-7XB", "name": "Lena", "an": true, "spieler": 2, "version": 0}, {"code": "KQ3-7XC", "name": "Tom", "an": false, "spieler": 0, "version": 0}])])
 	main.shot_posen.append([vorn + "_laeuft", func(): _stand("Suche deinen Freund ...", true)])
