@@ -707,6 +707,10 @@ func _ready() -> void:
 		elif arg == "--selftest":
 			cfg.tut = 99
 			_selftest.call_deferred()
+		elif arg == "--tutlauf":  # Update 151: Tutorial am Handy durchspielen
+			var tl: Node = load("res://tutlauf.gd").new()
+			tl.main = self
+			add_child(tl)
 		elif arg == "--liedcheck":  # Update 149: alle Lieder der Bibliothek durch den Satz, Noten je Musiker
 			preload("res://bandspiel.gd").liedcheck()
 			get_tree().quit()
@@ -5673,7 +5677,7 @@ func _update_goal() -> void:
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
 		if mobile:  # Update 71: Handy-Tipps
-			tips = touch.TIPPS + tips.filter(func(x): return not ("F1" in x or "F3" in x or "Maus" in x or "Esc" in x or "Taste" in x or "Klick" in x or "klick" in x))
+			tips = touch.TIPPS + tips.filter(func(x): return not "kleine Karte unten rechts" in x)  # Tasten übersetzt sprache.fuer_finger()
 		# Update 84 (Adrian: unuebersichtlich): wechselnde Tipps nur kurz einmal pro Minute statt dauernd
 		tip = tips[int(Time.get_ticks_msec() / 60000) % tips.size()] if int(Time.get_ticks_msec() / 1000) % 60 < 8 else ""
 	goal_tip.text = tip
@@ -10680,6 +10684,8 @@ func _selftest() -> void:
 		var gl: String = guistil.selbsttest()
 		if gl != "":
 			fails.append(gl)
+		for zeile in load("res://fingertext.gd").reste():  # Update 151: am Handy nennt kein Text eine Taste
+			fails.append("fingertext " + zeile)
 		var sp: String = SPRACHE.new().selbsttest()
 		if sp != "":
 			fails.append("sprache " + sp)
