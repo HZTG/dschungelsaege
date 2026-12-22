@@ -73,16 +73,18 @@ func _process(delta: float) -> void:
 	if acc > 0.4:
 		acc = 0.0
 		_quests()
-	if logs:
+	var malen: bool = not main.mobile or Engine.get_process_frames() % 4 == 0  # Handy: nicht jedes Bild neu malen
+	if logs and malen:
 		logs.queue_redraw()
-	if buffs:
+	if buffs and malen:
 		buffs.queue_redraw()
-	if uhr:
+	if uhr and malen:
 		uhr.queue_redraw()
 	_erklaeren()
 	if leiste:
 		leiste.visible = not main.build_mode
-		leiste.queue_redraw()
+		if not main.mobile:  # dort durchsichtig, siehe _bau()
+			leiste.queue_redraw()
 	if ring:
 		_ring_tick()
 	if pill:
@@ -143,6 +145,12 @@ func _bau() -> void:
 	m.info_label.offset_right = -66
 	m.info_label.offset_top = 22
 	m.info_label.add_theme_font_size_override("font_size", 15)
+	if m.mobile:  # oben rechts ist die Knopf-Reihe (touch.gd): Uhrzeit und Aufgaben rutschen darunter
+		uhr.modulate.a = 0.0
+		m.info_label.offset_right = -18
+		m.info_label.offset_top = 96
+		m.info_label.add_theme_font_size_override("font_size", 16)
+		quests.offset_top = 124
 	leiste = Control.new()
 	leiste.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	leiste.offset_left = 14
@@ -158,8 +166,8 @@ func _bau() -> void:
 	ring.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	ring.offset_left = -130
 	ring.offset_right = 130
-	ring.offset_top = 58
-	ring.offset_bottom = 90
+	ring.offset_top = 144 if m.mobile else 58  # Handy: unter den Meldungen
+	ring.offset_bottom = ring.offset_top + 32
 	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ring.draw.connect(_ring_draw)
 	root.add_child(ring)
@@ -296,7 +304,7 @@ func _buffs_draw() -> void:
 		if int(buff_neu.get(e[0], 0)) > now:
 			neu = buff_name(e[0])
 		x += 38.0
-	if neu == "" and not a.is_empty():
+	if neu == "" and not a.is_empty() and not m.mobile:
 		buffs.draw_string(m.font_med, Vector2(x, 23), tr("[Alt] halten: was ist das?"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.7))
 	if neu != "":
 		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
@@ -397,7 +405,7 @@ func _quests() -> void:
 	# Update 87 (Testlauf: Tutorial geht unter): Lumis aktueller Schritt steht ganz oben, der Kompass zeigt auf Lumi
 	if m.tutor and not m.tutor.fertig():
 		var ts: int = m.tutor.schritt()
-		var txt: String = tr(m.tutor.SCHRITTE[ts][1])
+		var txt: String = tr(m.tutor.schritte[ts][1])
 		var lp: Vector3 = m.tut_fee.global_position if m.tut_fee and m.tut_fee.visible else Vector3.INF
 		liste.append(["fee", "Lumi: Schritt %d von %d" % [ts + 1, m.tutor.n()], txt, float(ts) / m.tutor.n(), lp, "Lumi", true])
 	if int(m.carry.get(me, 0)) >= m.bag_cap():
@@ -441,7 +449,7 @@ func _quests() -> void:
 		var nt: Dictionary = m.sbau.naechstes()
 		var n_ein: int = 4 - m.sbau.TEILE.filter(func(d): return not m.sbau.hat(d.k)).size()
 		liste.append(["st_saegebau", "Kettensäge bauen (%d / 4)" % n_ein, ("Nächstes Teil: %s" % nt.n) if not nt.is_empty() else "Am Seil ziehen und anwerfen!", n_ein / 4.0, m.sbau.POS, "Säge-Werkbank", m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE])
-	liste = liste.slice(0, 3)
+	liste = liste.slice(0, 2 if m.mobile else 3)
 	ziel = Vector3.INF
 	ziel_name = ""
 	for e in liste:
@@ -463,6 +471,8 @@ func _karte(e: Array) -> Control:
 	var m = main
 	var pc := PanelContainer.new()
 	var sb: StyleBoxFlat = m.hud_sb(8)
+	if m.mobile:
+		sb.bg_color.a = 0.75
 	if e[6]:
 		sb.border_width_left = 4
 		sb.border_color = GOLD
@@ -484,10 +494,10 @@ func _karte(e: Array) -> Control:
 	v.add_theme_constant_override("separation", 1)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
-	var t: Label = m._lbl(v, 16, GOLD if e[6] else Color(1, 0.95, 0.85))
+	var t: Label = m._lbl(v, 18 if m.mobile else 16, GOLD if e[6] else Color(1, 0.95, 0.85))
 	t.text = e[1]
 	t.add_theme_font_override("font", m.font_bold)
-	var u: Label = m._lbl(v, 13, Color(0.85, 0.9, 0.8))
+	var u: Label = m._lbl(v, 15 if m.mobile else 13, Color(0.85, 0.9, 0.8))
 	u.text = e[2]
 	u.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	u.custom_minimum_size.x = 200
@@ -620,7 +630,7 @@ func _pill_tick() -> void:
 	if str(it.ziel[0]) == "lumi" and m.tutor and m.tutor.blase and m.tutor.blase.visible and cam:  # unter Lumi, ihre Sprechblase bleibt frei
 		ort = cam.unproject_position(m.tut_fee.global_position - Vector3(0, 0.55, 0)) * (bild / Vector2(cam.get_viewport().get_visible_rect().size)) + Vector2(0, pill.size.y * 0.5 + 8.0)
 	if it.ziel.size() > 1 and str(it.ziel[1]) == "ritzen":
-		ort = Vector2(mitte.x, bild.y - 150.0)  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
+		ort = Vector2(mitte.x, bild.y - (200.0 if m.mobile else 150.0))  # am Baum bleibt der Stamm frei, da sitzt der Kombo-Punkt
 	var karte: Control = m.stationen.karte if m.stationen else null
 	if karte and karte.is_visible_in_tree() and Rect2(ort - pill.size * 0.5, pill.size).grow(6.0).intersects(Rect2(karte.position, karte.size * karte.scale)):
 		ort.y = karte.position.y - pill.size.y * 0.5 - 10.0  # nicht hinter die Info-Karte
