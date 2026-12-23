@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"mob","bild":false,"minuten":25,"args":"--host --port=7001 --mobile --selftest"}]
+[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"mob","bild":false,"minuten":25,"args":"--host --port=7001 --mobile --selftest"},{"name":"uber","bild":true,"minuten":25,"args":"--host --shot --u109check --wait=1"}]
