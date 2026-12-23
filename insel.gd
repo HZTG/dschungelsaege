@@ -678,7 +678,7 @@ func target(_pos: Vector3) -> Array:
 		var t := _werft_ziel()
 		if t != "":
 			return ["c3", self, t]
-	if runde.pfahl.ziel():
+	if runde.chor.ziel():
 		return ["c3", self, "runden"]
 	return ort.ziel()
 
@@ -724,6 +724,7 @@ func use(t: Array) -> void:
 		"holz":
 			req_holz.rpc_id(1)
 		"runden":
+			runde.chor.req_singen.rpc_id(1)
 			main.open_overlay("ins_runden")
 		_:
 			ort.nutzen(t)
@@ -734,7 +735,7 @@ func use(t: Array) -> void:
 func fenster(kind: String, body: Node) -> void:
 	var g: Node = main.guistil
 	if kind == "ins_runden":  # Update 181
-		runde.pfahl.fenster(body)
+		runde.chor.fenster(body)
 		return
 	if kind == "ins_fiete":
 		ort.fenster(body)
