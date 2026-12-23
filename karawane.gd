@@ -174,9 +174,9 @@ func bauen() -> void:
 		w.position = sp
 		w.rotation.y = atan2(sp.x, sp.z)  # Vorderseite (-Z) zur Platz-Mitte
 		node.add_child(w)
-		var g: MeshInstance3D = d.teil("StandGestell", w)
-		var dach: MeshInstance3D = d.teil("StandDach", w, Vector3(0, 2.45, 0.3))
-		d.teil("StandKisten", w, Vector3(0, 0, 0.3))
+		var g: MeshInstance3D = main.funktionen.teil(w, "handel", "StandGestell%d" % i, Vector3.ZERO)  # Update 149: jeder Stand sieht anders aus
+		var dach: MeshInstance3D = main.funktionen.teil(w, "handel", "StandDach%d" % i, Vector3(0, 2.45, 0.3))
+		main.funktionen.teil(w, "handel", "StandKisten%d" % i, Vector3(0, 0, 0.3))
 		stand_nodes.append([g, dach, w])
 		if i < 3:
 			var ware := MeshInstance3D.new()
@@ -190,9 +190,7 @@ func bauen() -> void:
 			for x in [-0.8, 0.8]:
 				schalen.append(d.teil("WaageSchale", balken, Vector3(x, 0, 0)))
 			var seil := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.03, 0.35, 0.03)
-			seil.mesh = bm
+			seil.mesh = main._cyl(0.02, 0.02, 0.35, 6)
 			seil.position = Vector3(0, 1.98, -0.35)
 			w.add_child(seil)
 			ankauf_schild = d.schild("", w, Vector3(0, 0.5, -0.74), 20, Color(1.0, 0.92, 0.75), PI)
@@ -204,14 +202,7 @@ func bauen() -> void:
 
 
 func _ware_zeigen(mi: MeshInstance3D, w: String) -> void:
-	mi.scale = Vector3.ONE * 1.6
-	if w in main.MINE_ITEM_MESH:
-		mi.mesh = main.glb_mesh("res://models/minen.glb", main.MINE_ITEM_MESH[w])
-		mi.material_override = null
-		mi.scale = Vector3.ONE * 2.2
-	else:
-		mi.mesh = main.item_mesh
-		mi.material_override = main.item_mats.get(w)
+	main.item_modell(mi, w, 0.8)
 
 
 # ---------------------------------------------------------------- Ablauf (jeder Client für sich, aus Spieltag + Uhrzeit)

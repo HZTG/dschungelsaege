@@ -222,28 +222,50 @@ func kennt(key: Vector2i) -> bool:
 	return _site_cache.has(key)
 
 
+## site() stückweise bis zur Uhrzeit ende (Mikrosekunden): true, sobald das Ergebnis da ist. Am Stück dauert es bis 80 ms.
+func vorrechnen(key: Vector2i, ende: int) -> bool:
+	for d in [Vector2i.ZERO, Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, -1)]:
+		_roh(key + d, ende)
+		if not _roh_cache.has(key + d):
+			return false
+		if d == Vector2i.ZERO and _roh_cache[key].is_empty():
+			break
+	site(key)
+	return true
+
+
 const SPANNE := 14.5  # grösster Abstand eines Ort-Kreises (Rand) von der Ort-Mitte
 var _roh_cache := {}
+var _roh_halb := {}  # angefangene Suchen: Block -> [Zufall, nächster Versuch, Bäume ringsum]
 
 
-func _roh(key: Vector2i) -> Array:
+func _roh(key: Vector2i, ende := 0) -> Array:
 	if _roh_cache.has(key):
 		return _roh_cache[key]
 	var out := []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key * 17 + Vector2i(127, 9))
+	var ab := 0
 	var z0: int = main.zone_at(Vector3((key.x + 0.5) * CELL, 0, (key.y + 0.5) * CELL))
 	var wurf := z0 <= 14 or hash(key * 31 + Vector2i(5, 140)) % 1000 < BLICK_ANTEIL * 1000.0
 	if wurf or absi(z0 - 13) <= 1 or absi(z0 - 15) <= 1 or absi(z0 - 19) <= 1 or absi(z0 - 20) <= 1 or absi(z0 - 24) <= 1:
 		var felder := {}  # 4-m-Feld -> Bäume ringsum: enge Stellen schnell aussortieren
-		for dx in range(-1, 2):
+		if _roh_halb.has(key):
+			rng = _roh_halb[key][0]
+			ab = _roh_halb[key][1]
+			felder = _roh_halb[key][2]
+			_roh_halb.erase(key)
+		for dx in (range(-1, 2) if felder.is_empty() else []):
 			for dz in range(-1, 2):
 				for i in main.chunk_trees.get(key + Vector2i(dx, dz), PackedInt32Array()):
 					var f := Vector2i((main.t_pos[i] / 4.0).floor())
 					if not felder.has(f):
 						felder[f] = []
 					felder[f].append(i)
-		for versuch in (120 if z0 <= 12 else 24):  # ein paar Stellen im Block probieren, die erste freie gilt
+		for versuch in range(ab, 120 if z0 <= 12 else 24):  # ein paar Stellen im Block probieren, die erste freie gilt
+			if ende > 0 and Time.get_ticks_usec() > ende:
+				_roh_halb[key] = [rng, versuch, felder]
+				return []
 			var p := Vector3((key.x + rng.randf_range(0.1, 0.9)) * CELL, 0, (key.y + rng.randf_range(0.1, 0.9)) * CELL)
 			var rot := rng.randf() * TAU
 			var z: int = main.zone_at(p)
@@ -321,10 +343,15 @@ func kreise(art: String, p: Vector3, rot: float) -> Array:
 	return out
 
 
+const BAUM_MAX_R := 4.0  # kein Stamm ist dicker (mit Abstand)
+
+
 ## Ist der Kreis frei von Bäumen, Wegen und den anderen Welt-Sachen? wiese = ganz auf einer Wiese.
 ## ohne = Block, dessen Landmarke nicht zählt (die eigene).
 func frei(p: Vector3, r: float, wiese: bool, z: int, ohne: Vector2i) -> bool:
 	if main._on_trail(p, r + 1.5):
+		return false
+	if main.draussen and main.draussen.spaet.frei_halten(p, r):  # Update 149: Entdeckungen der späten Zonen
 		return false
 	if main._on_trail(p, r + 4.0) and main.zone_at(p) != main.zone_at(p + main._flat(main.CENTER - p).normalized() * 34.0):
 		return false  # Platz fürs Zonen-Tor am Weg kurz hinter der Grenze
@@ -335,15 +362,13 @@ func frei(p: Vector3, r: float, wiese: bool, z: int, ohne: Vector2i) -> bool:
 			var a := TAU * k / 8.0
 			if not main._meadow(p + Vector3(cos(a), 0, sin(a)) * r * 0.8):
 				return false
-	var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
 	var p2 := Vector2(p.x, p.z)
-	for dx in range(-1, 2):
-		for dz in range(-1, 2):
-			var ids = main.chunk_trees.get(k0 + Vector2i(dx, dz))
-			if ids == null:
-				continue
-			for i in ids:
-				if main.t_pos[i].distance_to(p2) < r + main.tree_r(i) + 0.4:
+	var weit := r + BAUM_MAX_R
+	for kx in range(floori((p.x - weit) / CELL), floori((p.x + weit) / CELL) + 1):  # nur Blöcke in Reichweite, erst der billige Abstand
+		for kz in range(floori((p.z - weit) / CELL), floori((p.z + weit) / CELL) + 1):
+			for i in main.chunk_trees.get(Vector2i(kx, kz), PackedInt32Array()):
+				var d2: float = main.t_pos[i].distance_squared_to(p2)
+				if d2 < weit * weit and sqrt(d2) < r + main.tree_r(i) + 0.4:
 					return false
 	for t in main.TEMPLES:
 		if p.distance_to(t) < r + 13.0:
@@ -432,6 +457,8 @@ func masse(key: Vector2i) -> Array:
 
 ## main._spawn_random_special: Besondere Bäume nicht mitten in eine Landmarke setzen
 func weg_vom_ort(p: Vector3, r: float) -> Vector3:
+	if main.draussen:  # Update 149
+		p = main.draussen.spaet.weg_davon(p, r)
 	var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
@@ -945,7 +972,7 @@ func _glueh_pfad(pp: Vector3, z: int) -> void:
 func licht(day: float) -> void:
 	if root == null:
 		return
-	licht_ziel(get_process_delta_time())
+	licht_ziel(main.licht_dt)
 	nebel = s_extra * w
 	if w <= 0.001:
 		if nebel_vol:

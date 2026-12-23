@@ -166,8 +166,9 @@ func _process(delta: float) -> void:
 		return
 	nass_k = move_toward(nass_k, 1.0 if regnet() else (0.6 if regenzeit() else 0.0), 0.25 / 40.0)
 	pegel = move_toward(pegel, PEGEL[z], 0.25 / 60.0)
-	for m in main._water_mats.values():
-		(m as ShaderMaterial).set_shader_parameter("pegel", pegel)
+	for w in main._water_mats:
+		if not w.begins_with("0.00"):  # Becken, Brunnen und Höhlen bleiben immer gleich voll
+			(main._water_mats[w] as ShaderMaterial).set_shader_parameter("pegel", pegel)
 	var lp = main.local_player
 	if lp == null or not is_instance_valid(lp):
 		return
@@ -205,7 +206,7 @@ func _pfuetzen(pp: Vector3) -> void:
 					if i >= pfuetzen.size():
 						break
 					var p := Vector3((k.x + float((h >> (4 + j * 6)) % 64) / 64.0) * 16.0, 0.03, (k.y + float((h >> (10 + j * 6)) % 64) / 64.0) * 16.0)
-					if main._eucl_c(p) < main.ZR[0] + 3.0 or main.zone_at(p) <= 0 or d.frei_halten(p) or p.z < -150.0:
+					if main._eucl_c(p) < main.ZR[0] + 3.0 or main.zone_at(p) <= 0 or d.frei_halten(p) or p.z < -150.0 or p.x > main.CAVE_X - 200.0:  # nicht in den Höhlen
 						continue
 					var mi: MeshInstance3D = pfuetzen[i]
 					var gr := (0.7 + float(h % 11) / 10.0) * nass_k

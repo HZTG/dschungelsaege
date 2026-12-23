@@ -85,13 +85,12 @@ func _bauen() -> void:
 	glas.emission = Color(1, 0.7, 0.3)
 	gluehen.append(glas)
 	var lmesh: Mesh = main.glb_mesh("res://models/werkstatt.glb", "GLaterne")
-	for i in 8:  # Laternen am Platzrand zwischen den Toren
-		var a := PI / 8 + i * PI / 4
+	for p in platz_laternen():  # Laternen am Platzrand zwischen den Toren
 		var lat := MeshInstance3D.new()
 		lat.mesh = lmesh
 		root.add_child(lat)
-		lat.global_position = mitte + Vector3(cos(a), 0, sin(a)) * (PLATZ_R + 0.9)
-		lat.rotation.y = -a + PI
+		lat.global_position = p
+		lat.rotation.y = -atan2(p.z - mitte.z, p.x - mitte.x) + PI
 		if lmesh:
 			for si in lmesh.get_surface_count():
 				var sm := lmesh.surface_get_material(si)
@@ -107,6 +106,22 @@ func _bauen() -> void:
 		l.global_position = mitte + Vector3(cos(a), 0, sin(a)) * (PLATZ_R - 3.0) + Vector3(0, 2.5, 0)
 		l.visible = false
 		lichter.append(l)
+
+
+## Plätze der Laternen am Lagerfeuer-Platz (auch für den Laternen-Opa, dorf.gd). Steht dort etwas, rückt sie ein Stück am Rand weiter.
+static func platz_laternen() -> Array:
+	var out := []
+	for i in 8:
+		for w in [0.0, 0.08, -0.08, 0.16, -0.16, 0.24, -0.24]:
+			var a: float = PI / 8 + i * PI / 4 + w
+			var p: Vector3 = LP.MITTE + Vector3(cos(a), 0, sin(a)) * (PLATZ_R + 0.9)
+			var frei := not LP.davor(p)
+			for k in LP.PLAN:
+				frei = frei and not LP._drin(LP.PLAN[k], p, 0.5)
+			if frei:
+				out.append(p)
+				break
+	return out
 
 
 ## Holztor über der ganzen Straße: zwei Pfosten, Querbalken, Schild mit gemaltem Namen und Wimpel in der Farbe des Viertels

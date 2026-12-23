@@ -145,6 +145,11 @@ const FREI := [
 ]
 ## Holzschild je Gebäude: [x, z, Drehung], aus demselben Werkzeug (frei von Gebäuden und Straßen)
 const SCHILDER := {
+	"schmiede": [58.7, 275.6, 0.0],
+	"muehle": [24.6, 300.4, 180.0],
+	"garage": [22.2, 307.8, 0.0],
+	"Gaertnerei": [-43.5, 264.4, 180.0],
+	"Denkmal": [-5.7, 192.4, -90.0],
 	"schreinerei": [52.1, 300.4, 180.0],
 	"HelferWerkplatz": [3.9, 315.3, 90.0],
 	"Baumschule": [-3.9, 324.6, -90.0],
@@ -318,6 +323,17 @@ static func kreis_nah(p: Vector3, r: float) -> bool:
 	return false
 
 
+## Steht p vor einem Ort, also zwischen ihm und dem, der von der Straße draufschaut? Dort verdeckt eine Laterne Tür, Tafel oder Schild.
+static func davor(p: Vector3) -> bool:
+	for k in PLAN:
+		var e: Array = PLAN[k]
+		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
+		var vorn := -float(e[4]) * 0.5 - l.y
+		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < maxf(5.0, tuerweg(e)):
+			return true
+	return false
+
+
 static func flaeche_frei(p: Vector3) -> int:
 	for i in FREI.size():
 		if _drin(FREI[i], p, 0.0):
@@ -418,15 +434,21 @@ static func tuerweg(e: Array) -> float:
 
 
 static func maske() -> ImageTexture:
+	return ImageTexture.create_from_image(maske_bild([]))
+
+
+## ohne: Plätze, die es noch nicht gibt (dort bleibt Wiese, baustellen.gd)
+## plan: im Hintergrund eine Kopie mitgeben, feste Listen sind in Godot 4.4 nicht fadensicher (Absturz)
+static func maske_bild(ohne: Array, plan: Dictionary = PLAN) -> Image:
 	var img := Image.create(MASKE_N, MASKE_N, false, Image.FORMAT_RGBA8)
 	var s := MASKE_N / MASKE_M
 	for px in MASKE_N:
 		for pz in MASKE_N:
 			var w := MITTE + Vector3((px + 0.5) / s - MASKE_M * 0.5, 0, (pz + 0.5) / s - MASKE_M * 0.5)
 			img.set_pixel(px, pz, Color(clampf(0.5 - strasse_abst(w) / (2.0 * RAMPE), 0.0, 1.0), 0, 0.1, 0))
-	for k in PLAN:
-		var e: Array = PLAN[k]
-		if e[6] == "mitte":
+	for k in plan:
+		var e: Array = plan[k]
+		if e[6] == "mitte" or k in ohne:
 			continue
 		var weg := tuerweg(e)
 		var rad := (Vector2(e[3], e[4]).length() * 0.5 + 3.0 + weg)
@@ -444,7 +466,7 @@ static func maske() -> ImageTexture:
 				var g := clampf(0.5 - d / (2.0 * RAMPE), 0.0, 1.0)
 				var tritt := clampf(1.0 - d / 3.0, 0.0, 1.0)
 				img.set_pixel(px, pz, Color(alt.r, maxf(alt.g, g), BELAG[e[6]] if g > alt.g else alt.b, maxf(alt.a, tritt)))
-	return ImageTexture.create_from_image(img)
+	return img
 
 
 # ---------------------------------------------------------------- Laufen: Affen und Störenfriede gehen um Wände herum

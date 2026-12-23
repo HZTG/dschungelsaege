@@ -9,7 +9,7 @@ var headless := false
 const HOLD_S := 0.6
 ## Fenster-Ton je Station (leichte Einfaerbung des Holzrahmens)
 const STIL := {
-	"schmiede": Color(1.0, 0.86, 0.78), "teich": Color(0.82, 0.93, 1.0), "halle": Color(1.0, 0.85, 1.0), "altar": Color(0.9, 0.92, 0.95),
+	"schmiede": Color(1.0, 0.86, 0.78), "teich": Color(0.82, 0.93, 1.0), "altar": Color(0.9, 0.92, 0.95),
 	"tierhaus": Color(1.0, 0.95, 0.82), "sterne": Color(0.78, 0.82, 1.0), "opa": Color(1.0, 0.9, 0.78), "geheim": Color(0.88, 1.0, 0.86),
 	"erfinder": Color(0.86, 0.95, 1.0), "fabrik": Color(0.92, 0.92, 0.92), "aexte": Color(1.0, 0.88, 0.8), "rucksack": Color(0.95, 1.0, 0.88),
 	"denkmal": Color(1.0, 0.95, 0.8), "einstellungen": Color(0.92, 0.95, 1.0),
@@ -26,7 +26,6 @@ const LADE_TIPPS := [
 ]
 const LADE_BILD := ["st_muehle", "st_gbaum", "st_tierhaus", "opa", "st_denkmal", "st_halle", "affenkoenig", "st_schmiede"]
 
-var last_inv := {}
 
 
 func _ready() -> void:
@@ -123,22 +122,6 @@ func konfetti() -> void:
 	get_tree().create_timer(1.6).timeout.connect(p.queue_free)
 
 
-## main.set_inv: was mehr geworden ist, huepft in der Leiste
-func inv_changed(items: Dictionary) -> void:
-	if headless:
-		last_inv = items.duplicate()
-		return
-	for i in main.hotbar_slots.size():
-		var it: String = main.HOTBAR[i]
-		if int(items.get(it, 0)) > int(last_inv.get(it, 0)) and not last_inv.is_empty():
-			var pc: Control = main.hotbar_slots[i].panel
-			pc.pivot_offset = pc.size / 2.0
-			var tw := pc.create_tween()
-			tw.tween_property(pc, "position:y", pc.position.y - 14.0, 0.12).set_ease(Tween.EASE_OUT)
-			tw.tween_property(pc, "position:y", pc.position.y, 0.35).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	last_inv = items.duplicate()
-
-
 # ---------------------------------------------------------------- 3D-Vorschau
 
 ## Kleines Fenster mit eigener Welt, in dem ein Modell sich langsam dreht
@@ -228,10 +211,15 @@ func figur(parent: Node) -> void:
 
 # ---------------------------------------------------------------- Ladebild
 
+const LADE_RUHIG := 6        # so viele flüssige Bilder hintereinander, dann ist die Welt da
+const LADE_MAX_MS := 2500
+
+var lade_ebene: CanvasLayer
 func ladebild() -> void:
-	if headless:
+	if headless or is_instance_valid(lade_ebene):
 		return
 	var cl := CanvasLayer.new()
+	lade_ebene = cl
 	cl.layer = 90
 	add_child(cl)
 	var bg := ColorRect.new()
@@ -257,7 +245,13 @@ func ladebild() -> void:
 	var l: Label = main._lbl(v, 20, Color(1, 0.95, 0.85))
 	l.text = "Tipp: " + LADE_TIPPS[k]
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Update 152: nur so lange, wie die ersten Bilder wirklich stocken (vorher immer 2,3 Sekunden)
+	var ab := Time.get_ticks_msec()
+	var ruhig := 0
+	while ruhig < LADE_RUHIG and Time.get_ticks_msec() - ab < LADE_MAX_MS:
+		var t0 := Time.get_ticks_msec()
+		await get_tree().process_frame
+		ruhig = ruhig + 1 if Time.get_ticks_msec() - t0 < 50 else 0
 	var tw := bg.create_tween()
-	tw.tween_interval(1.6)
-	tw.tween_property(bg, "modulate:a", 0.0, 0.7)
+	tw.tween_property(bg, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(cl.queue_free)
