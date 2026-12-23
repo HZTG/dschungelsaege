@@ -3,7 +3,7 @@ var m
 func w(t): await get_tree().create_timer(t).timeout
 func sag(x): print("ZWEI %s: %s" % ["host" if multiplayer.is_server() else "gast", x])
 func lage_(): return [m.funktionen.kasduell.phase, m.funktionen.kasduell.art, snappedf(m.funktionen.kasduell.zeit, 0.1), m.funktionen.kasduell.punkte, m.prog.get("kasi", {}), "tafel", m.funktionen.kasduell.node != null]
-func hin(p): m.local_player.global_position = p + Vector3(0, 0.3, 0); m.local_player.velocity = Vector3.ZERO
+func hin(p): m.local_player.global_position = p + Vector3(0 if multiplayer.is_server() else -2.0, 0.3, 0); m.local_player.velocity = Vector3.ZERO
 func bis(f: Callable, s: float) -> bool:
 	var t := 0.0
 	while t < s:
