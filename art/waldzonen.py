@@ -12,8 +12,8 @@ B = mat("BarkTor", (0.6, 0.6, 0.6)); BD = mat("BarkTorDunkel", (0.4, 0.4, 0.4));
 HIRN = mat("Stirnholz", (0.9, 0.72, 0.48)); PL = mat("WoodPlank", (0.62, 0.43, 0.25)); PD = mat("WoodDunkel", (0.42, 0.28, 0.16)); PH = mat("WoodHell", (0.76, 0.57, 0.35))
 EIS = mat("EisenTor", (0.34, 0.36, 0.4)); STR = mat("Strick", (0.8, 0.66, 0.42)); FE = mat("Fels", (0.56, 0.55, 0.5)); FD = mat("FelsDunkel", (0.42, 0.42, 0.4)); FH = mat("FelsHell", (0.68, 0.66, 0.58))
 MO = mat("Moss", (0.36, 0.56, 0.22)); W = mat("Water", (0.3, 0.6, 0.7)); HOHL = mat("BarkHohl", (0.24, 0.16, 0.1)); PILZ = mat("PilzHut", (0.86, 0.45, 0.22)); PILS = mat("PilzStiel", (0.92, 0.85, 0.7))
-MES = mat("Messing", (0.86, 0.64, 0.26)); GLAS = mat("GlasLinse", (0.6, 0.85, 0.95), emit=(0.35, 0.6, 0.7)); TU = mat("TuchRot", (0.8, 0.22, 0.17)); TW = mat("TuchWeiss", (0.95, 0.9, 0.78)); TB = mat("TuchBlau", (0.25, 0.42, 0.72)); TR = mat("TuchRosa", (0.95, 0.5, 0.68))
-LAMP = mat("LampenLicht", (1.0, 0.8, 0.4), emit=(1.0, 0.65, 0.2))
+MES = mat("Messing", (0.86, 0.64, 0.26)); GLAS = mat("GlasLinse", (0.6, 0.85, 0.95), emit=(0.05, 0.09, 0.1)); TU = mat("TuchRot", (0.8, 0.22, 0.17)); TW = mat("TuchWeiss", (0.95, 0.9, 0.78)); TB = mat("TuchBlau", (0.25, 0.42, 0.72)); TR = mat("TuchRosa", (0.95, 0.5, 0.68))
+LAMP = mat("LampenLicht", (1.0, 0.8, 0.4), emit=(.5, .28, .06))
 out = []
 R = random.uniform
 
@@ -164,7 +164,7 @@ for s in (-1, 1):
     t += [knolle((s * 3.7, 0.5, 1.7), 0.6, 0.35, 0.3, MO, 7, 4), knolle((s * 2.4, 0.3, 6.3), 0.7, 0.4, 0.28, MO, 7, 4)] + busch(s * 5.9, 0, 1.0)
 out.append(join(t, "TorWurzel"))
 PUNKTE = [(math.cos(a) * 3.55, 0.75, math.sin(a) * 7.0) for a in (0.28, 0.55, 0.85, 1.15, 1.45, 1.7, 2.0, 2.3, 2.62, 2.9)]
-BL1 = mat("Bluete", (1.0, 0.66, 0.8)); BL2 = mat("BlueteHell", (1.0, 0.86, 0.92)); GO = mat("GoldBlatt", (1.0, 0.78, 0.22), 0.6, 0.35); STE = mat("SternGlow", (1.0, 0.92, 0.55), emit=(1.0, 0.8, 0.3)); KR = mat("KristallTor", (0.6, 0.95, 1.0), emit=(0.25, 0.5, 0.65)); KR2 = mat("KristallTor2", (0.85, 0.65, 1.0), emit=(0.4, 0.25, 0.6)); RU = mat("RuneGlow", (0.75, 0.45, 1.0), emit=(0.6, 0.25, 1.0))
+BL1 = mat("Bluete", (1.0, 0.66, 0.8)); BL2 = mat("BlueteHell", (1.0, 0.86, 0.92)); GO = mat("GoldBlatt", (1.0, 0.78, 0.22), 0.6, 0.35); STE = mat("SternGlow", (1.0, 0.92, 0.55), emit=(.45, .3, .06)); KR = mat("KristallTor", (0.6, 0.95, 1.0), emit=(.05, .16, .2)); KR2 = mat("KristallTor2", (0.85, 0.65, 1.0), emit=(.12, .06, .2)); RU = mat("RuneGlow", (0.75, 0.45, 1.0), emit=(.28, .08, .5))
 def schmuck(z):
     t = []
     for i, (x, y, h) in enumerate(PUNKTE):
@@ -247,7 +247,7 @@ for i in range(17):
 out.append(join(t, "MegaWolken"))
 
 # ================================================================ Berühmte Riesen: jeder trägt etwas (Einheiten vom Gesicht in sturbaum.py)
-HA = mat("BartHaar", (.5, .3, .16)); BLU = mat("BlueteRiese", (1., .82, .9)); KRG = mat("KristallKrone", (.6, .95, 1.), emit=(.25, .5, .6)); GOL = mat("GoldRing", (.95, .72, .25), .7, .3)
+HA = mat("BartHaar", (.5, .3, .16)); BLU = mat("BlueteRiese", (1., .82, .9)); KRG = mat("KristallKrone", (.6, .95, 1.), emit=(.05, .16, .2)); GOL = mat("GoldRing", (.95, .72, .25), .7, .3)
 out.append(join([glied([(0, .24, -.17), (s * .3, .27, -.24), (s * .62, .2, -.12), (s * .8, .14, .12)], [.12, .13, .08, .03], HA, 6) for s in (-1, 1)], "RsBart"))
 t = [huelle([(0, .1, 1.05), (s * .55, .16, 1.36), (s * .6, .16, .78), (s * .5, .3, 1.05), (0, .24, 1.0)], TR) for s in (-1, 1)] + [knolle((0, .25, 1.03), .15, .13, .16, BLU, 7, 5)]
 t += [huelle([(s * .08, .12, .98), (s * .36, .16, .55), (s * .14, .16, .5), (s * .02, .2, .9)], TR) for s in (-1, 1)]

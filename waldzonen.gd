@@ -184,9 +184,9 @@ func schrift(an: Node3D, text: String, pos: Vector3, size: int, hinten := false,
 	l.text = text
 	l.font_size = size
 	l.pixel_size = 0.0072
-	l.outline_size = 8
-	l.modulate = Color(0.24, 0.13, 0.05)
-	l.outline_modulate = Color(0.95, 0.82, 0.58)
+	l.outline_size = 14
+	l.modulate = Color(1.0, 0.93, 0.74)
+	l.outline_modulate = Color(0.2, 0.1, 0.04)
 	l.double_sided = false
 	l.line_spacing = -4.0
 	if main.font_bold:
@@ -272,6 +272,9 @@ func _wetter_bauen() -> void:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.vertex_color_use_as_albedo = true
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_DITHER  # nichts klebt vor der Kamera
+	m.distance_fade_min_distance = 1.2
+	m.distance_fade_max_distance = 3.0
 	wetter.material_override = m
 	wetter.emitting = false
 	main.add_child(wetter)
@@ -459,7 +462,7 @@ const FERN_H := 68.0         # echte Höhe
 
 ## So hoch steht er im Bild (Höhe durch Abstand): am Camp deutlich über den Bäumen, wächst mit jedem Schritt
 func fern_hoehe(ab: float) -> float:
-	return FERN_H / FERN_AB * pow(FERN_AB / maxf(ab, FERN_AB), 0.36)
+	return FERN_H / FERN_AB * pow(FERN_AB / maxf(ab, FERN_AB), 0.2)
 
 
 func _fern_bewegen(delta: float, pp: Vector3) -> void:
@@ -495,7 +498,7 @@ func _fern_bewegen(delta: float, pp: Vector3) -> void:
 		for m in fern_mat:
 			m.set_shader_parameter("luft", luft)
 			m.set_shader_parameter("tag", main.licht_hell)
-			m.set_shader_parameter("dunst", lerpf(0.16, 0.62, smoothstep(300.0, 1450.0, d_)))
+			m.set_shader_parameter("dunst", lerpf(0.12, 0.5, smoothstep(300.0, 1450.0, d_)))
 	fern_mat[1].set_shader_parameter("blitz", blitz * 0.5)
 	fern_mat[2].set_shader_parameter("blitz", blitz)
 	fern.get_child(2).rotation.y = zeit * 0.01
@@ -733,6 +736,9 @@ func selbsttest() -> Array:
 			if x.origin.distance_to(main.finale.lantern_pos(z)) < 4.5:
 				f.append("wald laterne im tor %d,%d" % [z, k])
 	f.append_array(pruef_tore())
+	if not main.prog.get("wald", {}).has("b"):
+		main.prog["wald"] = {"b": riesen.suchen()}
+	riesen.setzen()
 	for z in riesen.LEUTE:
 		if not riesen.baum.has(z):
 			f.append("wald riese %d fehlt" % z)
@@ -761,7 +767,7 @@ func selbsttest() -> Array:
 	# Riese: wacht beim ersten Hieb auf, fällt genau einmal
 	if riesen.baum.has(4):
 		var i4: int = riesen.baum[4]
-		main.prog["wald"] = {}
+		main.prog["wald"] = {"b": alt.get("b", {})}
 		main.gross_f[i4] = riesen.GROSS
 		var pl: Array = riesen.plan(i4)
 		if pl.is_empty() or not riesen.ist(i4):
@@ -776,8 +782,8 @@ func selbsttest() -> Array:
 	main.prog["wald"] = alt
 	main.unlocked_zone = uz
 	main.money = geld
-	riesen.suchen()
-	if fern_hoehe(1400.0) < 0.17 or fern_hoehe(400.0) <= fern_hoehe(900.0):
+	riesen.setzen()
+	if fern_hoehe(1400.0) < 0.25 or fern_hoehe(400.0) <= fern_hoehe(900.0):
 		f.append("wald mega fern")
 	if lied_rechnen(1).size() < 22050 * 6:
 		f.append("wald lied")
@@ -806,11 +812,11 @@ func posen(was: String) -> void:
 			main._pose(p, z, neig)])
 	match was:
 		"tore":
-			for z in [2, 3, 5, 6, 21, 22, 23, 24, 25]:
+			for z in [2, 3, 5, 6, 21, 22, 23, 25]:
 				var x: Transform3D = tor.ort(z, 1)
-				bild.call("tor_%d" % z, x * Vector3(1.6, 0.3, -13.0 if z != 3 else -15.0), x * Vector3(0, 0, 0), 0.12, func(): main.build_all_near(x.origin))
+				bild.call("tor_%d" % z, main.zonen._weg_punkt(1, main._eucl_c(x.origin) - (14.0 if z in [3, 5, 6] else 11.0)) + Vector3(0, 0.3, 0), x * Vector3(0, 0, 0), 0.12, func(): main.build_all_near(x.origin))
 			var x6: Transform3D = tor.ort(2, 0)
-			bild.call("tor_zu", x6 * Vector3(2.0, 0.3, -12.0), x6 * Vector3(0, 0, 0), 0.1, func():
+			bild.call("tor_zu", main.zonen._weg_punkt(0, main._eucl_c(x6.origin) - 11.0), x6 * Vector3(0, 0, 0), 0.1, func():
 				main.unlocked_zone = 1
 				main.built_zone = -1
 				main._rebuild_zone_stuff(1)

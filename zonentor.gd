@@ -37,7 +37,7 @@ var takt := 0.0
 
 # ---------------------------------------------------------------- Plätze
 
-## Eingang in Zone z auf Waldweg k: genau auf der Zonengrenze, quer in der Hecke. Vorne (-Z) schaut zum Camp.
+## Eingang in Zone z auf Waldweg k: genau auf der Zonengrenze, quer zum Weg. Vorne (-Z) schaut zum Camp.
 func ort(z: int, k: int) -> Transform3D:
 	var key := Vector2i(z, k)
 	if not _orte.has(key):
@@ -60,11 +60,7 @@ func _suche(z: int, k: int) -> Transform3D:
 		else:
 			b = m
 	var p: Vector3 = main._flat(main.zonen._weg_punkt(k, b))
-	var w0 := atan2(p.z - main.CENTER.z, p.x - main.CENTER.x)
-	var t: Vector3 = main._flat(main._at_q(w0 + 0.012, main.ZR[z - 1]) - main._at_q(w0 - 0.012, main.ZR[z - 1])).normalized()
-	var vor := t.cross(Vector3.UP)
-	if vor.dot(main._flat(main.CENTER) - p) < 0.0:
-		vor = -vor
+	var vor: Vector3 = main._flat(main.zonen._weg_punkt(k, b - 7.0) - main.zonen._weg_punkt(k, b + 4.0)).normalized()  # dem Weg nach, der führt mitten durch
 	return Transform3D(Basis(Vector3.UP, atan2(-vor.x, -vor.z)), p)
 
 
@@ -133,11 +129,15 @@ func bauen(z: int, k: int) -> void:
 	var sch: MeshInstance3D = w.teil("TorSchild", n, z, Vector3(0, b.s[0], b.s[1]))
 	for hinten in [false, true]:  # hinten steht, wohin es zurück geht
 		var zz := z - 1 if hinten else z
-		w.schrift(sch, "ZONE %d" % zz, Vector3(0, 0.27, 0.13 if hinten else -0.13), 58, hinten)
-		w.schrift(sch, tr(str(main.ZONES[zz].name)).to_upper(), Vector3(0, -0.22, 0.13 if hinten else -0.13), 58, hinten, 4.1)
+		w.schrift(sch, "ZONE %d" % zz, Vector3(0, 0.28, 0.13 if hinten else -0.13), 62, hinten)
+		w.schrift(sch, tr(str(main.ZONES[zz].name)).to_upper(), Vector3(0, -0.24, 0.13 if hinten else -0.13), 62, hinten, 4.1)
 	var ta: MeshInstance3D = w.teil("RegelTafel", n, z, Vector3(b.t[0], 0, b.t[1]), 0.25)
-	w.schrift(ta, "HIER GILT", Vector3(0, 1.8, -0.15), 24, false)
-	var rl: Label3D = w.schrift(ta, w.regel_text(z), Vector3(0, 1.38, -0.15), 22, false)
+	ta.scale = Vector3.ONE * 1.3
+	var kopf: Label3D = w.schrift(ta, "HIER GILT", Vector3(0, 1.83, -0.15), 19, false)
+	var rl: Label3D = w.schrift(ta, w.regel_text(z), Vector3(0, 1.36, -0.15), 17, false)
+	for l in [kopf, rl]:  # Tinte auf Papier
+		l.modulate = Color(0.62, 0.2, 0.1) if l == kopf else Color(0.2, 0.12, 0.06)
+		l.outline_size = 0
 	rl.width = 1.62 / rl.pixel_size
 	rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var kisten := []
@@ -193,19 +193,21 @@ func moment(z: int) -> bool:
 	var x := ort(z, k)
 	var heim: Vector3 = x.basis * Vector3(0, 0, -1)
 	main.build_all_near(x.origin)
-	var hoch: float = w.wipfel(z) + 9.0
+	var hoch: float = w.wipfel(z) + 5.0
+	var rw: float = main._eucl_c(x.origin)
 	var mega: Vector3 = main._flat(main.mega_pos())
-	var ab: Vector3 = (mega - x.origin).normalized()
-	if ab.dot(heim) > 0.2:  # der Mega-Baum liegt hinter dem Camp: dann einfach geradeaus in die Zone schauen
-		ab = -heim
-	var nah := -13.0 if ART[z] == "TorBruecke" else -11.5
+	var dreh := (-heim).signed_angle_to((mega - x.origin).normalized(), Vector3.UP)  # Schwenk: erst der neue Wald, dann der Mega-Baum
+	var nah := 13.0 if ART[z] != "TorHolz" else 11.0
 	var weg := func(t: float) -> Array:
 		if t < SCHNITT:
 			var u := smoothstep(2.4, SCHNITT, t)
-			return [x * Vector3(1.3 * (1.0 - u), lerpf(2.0, 2.9, u), lerpf(nah - 0.25 * t, -1.6 if ART[z] != "TorStamm" else -6.4, u)), x * Vector3(0, lerpf(3.4, 3.0, u), lerpf(0.0, 14.0, u))]
+			var von: Vector3 = main.zonen._weg_punkt(k, rw - nah + 0.2 * t) + Vector3(0, 2.3, 0)
+			var bis: Vector3 = x * Vector3(0, 2.7, 1.5 if ART[z] != "TorStamm" else -1.0)
+			return [von.lerp(bis, u), x * Vector3(0, 3.5, 0) + (main.zonen._weg_punkt(k, rw + 16.0) - x.origin) * (0.1 + 0.9 * u) + Vector3(0, -0.6 * u, 0)]
 		var f := smoothstep(0.0, 1.0, (t - SCHNITT) / (FILM_S - SCHNITT))
-		var p: Vector3 = x.origin - ab * lerpf(16.0, 2.0, f) + Vector3(0, hoch + lerpf(1.0, 5.0, f), 0)
-		return [p, p + ab * 60.0 + Vector3(0, -13.0 + 7.0 * f, 0)]
+		var ab := (-heim).rotated(Vector3.UP, dreh * smoothstep(0.35, 1.0, f))
+		var p: Vector3 = x.origin - heim * lerpf(-8.0, 6.0, f) + Vector3(0, hoch + 4.0 * f, 0)
+		return [p, p + ab * 60.0 + Vector3(0, -11.0 + 13.0 * f, 0)]
 	var gemacht := {}
 	var einmal := func(was: String, t: float, ab_t: float) -> bool:
 		if t < ab_t or gemacht.has(was):

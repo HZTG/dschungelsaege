@@ -25,6 +25,8 @@ var node_z := 0
 var gesicht: Node3D
 var schmuck: MeshInstance3D  # am wachen Gesicht
 var takt := 0.0
+var such_t := 0.0
+var gesucht := false
 var uhr := 0.0
 
 
@@ -47,29 +49,55 @@ func ort(z: int) -> Vector3:
 	return main.tree_pos(baum[z]) if baum.has(z) else Vector3.INF
 
 
-## nach dem Rechnen der Bäume: ein dicker mit viel Platz, etwas neben dem Waldweg
-func suchen() -> void:
-	baum.clear()
-	main.gross_f.clear()
+## Host, einmal je geladene Welt: ein dicker Baum neben dem Weg, vom Weg aus gut zu sehen. Das Ergebnis geht über prog an alle.
+func suchen() -> Dictionary:
 	var beste := {}
 	for i in main.t_pos.size():
 		var z: int = main.t_zone[i]
-		if not LEUTE.has(z) or main.t_size[i] != 2:
+		if not LEUTE.has(z) or main.t_size[i] != 2 or main.t_state[i] != 0:
 			continue
 		var p: Vector3 = main.tree_pos(i)
 		var q: float = (main._dist_c(p) - main.ZR[z - 1]) / (main.ZR[z] - main.ZR[z - 1])
-		if q < 0.25 or q > 0.75 or not main._on_trail(p, 15.0) or main._on_trail(p, 6.5 + main.tree_r(i) * GROSS):
+		var r: float = main._base_r(z) * main.SIZE_R[2] * GROSS
+		if q < 0.2 or q > 0.8 or not main._on_trail(p, 13.0 + r) or main._on_trail(p, 5.0 + r):
 			continue
-		var platz := 9.0
-		for j in main._trees_near(p, 9.0):
+		var platz := 5.0
+		var weg := _zum_weg(p) * 14.0
+		var steht := 0
+		for j in main._trees_near(p, 16.0):
 			if j != i:
-				platz = minf(platz, main.tree_pos(j).distance_to(p) - main.tree_r(j) - main.tree_r(i) * GROSS)
-		if platz > float(beste.get(z, [0.35, -1])[0]) and not main.draussen.frei_halten(p):
-			beste[z] = [platz, i]
+				var t: Vector3 = main.tree_pos(j)
+				platz = minf(platz, t.distance_to(p) - main.tree_r(j) - r)
+				if t.distance_to(Geometry3D.get_closest_point_to_segment(t, p + weg * 0.2, p + weg)) < main.tree_r(j) + 1.3:
+					steht += 1
+		var gut := platz - 3.0 * steht
+		if platz > 0.2 and gut > float(beste.get(z, [-99.0, -1])[0]) and not main.draussen.frei_halten(p):
+			beste[z] = [gut, i]
+	var b := {}
 	for z in beste:
-		baum[z] = beste[z][1]
-		if not besiegt(z):
-			main.gross_f[baum[z]] = GROSS
+		b[str(z)] = beste[z][1]
+	return b
+
+
+## Alle: Auswahl aus prog übernehmen, die Bäume werden groß
+func setzen() -> void:
+	var b: Dictionary = main.prog.get("wald", {}).get("b", {})
+	var neu := {}
+	for k in b:
+		if LEUTE.has(int(k)) and int(b[k]) >= 0 and int(b[k]) < main.t_pos.size():
+			neu[int(k)] = int(b[k])
+	var gross := {}
+	for z in neu:
+		if not besiegt(z) or main.t_state[neu[z]] == 0 and main.stur.baum == neu[z]:
+			gross[neu[z]] = GROSS
+	if neu == baum and gross == main.gross_f:
+		return
+	var alle: Array = main.gross_f.keys() + gross.keys()
+	baum = neu
+	main.gross_f = gross
+	for i in alle:
+		main._remove_body(i)
+		main._set_tree_visual(i)
 
 
 # ---------------------------------------------------------------- Host
@@ -112,6 +140,19 @@ func gefallen(idx: int) -> void:
 # ---------------------------------------------------------------- Zeigen
 
 func _process(delta: float) -> void:
+	if not main.in_game:
+		gesucht = false
+		return
+	such_t -= delta
+	if such_t <= 0.0:
+		such_t = 1.0
+		if multiplayer.is_server() and not gesucht and not main.t_pos.is_empty():
+			gesucht = true
+			var d: Dictionary = main.prog.get("wald", {})
+			d["b"] = suchen()
+			main.prog["wald"] = d
+			main.sync_prog.rpc(main.prog)
+		setzen()
 	if headless or not main.in_game or main.local_player == null or not is_instance_valid(main.local_player):
 		return
 	uhr += delta
