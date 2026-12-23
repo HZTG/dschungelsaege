@@ -93,6 +93,7 @@ func _baeume_setzen() -> void:
 		frei.append([p, 4.6])
 	for p in RIESEN:
 		frei.append([p, 8.2])
+	frei.append_array(preload("res://rodeln.gd").frei() + preload("res://schneeball.gd").frei())  # Update 168
 	var versuche := 0
 	while baeume.size() < BAUM_N and versuche < 3000:
 		versuche += 1
@@ -222,7 +223,7 @@ func errichten() -> void:
 	rng.seed = 5
 	for k in 22:
 		var a := k * TAU / 22.0 + rng.randf_range(-0.08, 0.08)
-		if absf(wrapf(a - PI / 2.0, -PI, PI)) < 0.22 or absf(wrapf(a, -PI, PI)) < 0.2:   # Steg und Tauchplatz bleiben frei
+		if absf(wrapf(a - PI / 2.0, -PI, PI)) < 0.22 or absf(wrapf(a, -PI, PI)) < 0.2 or absf(wrapf(a + PI / 2.0, -PI, PI)) < 0.46:   # Steg, Tauchplatz und Rodelberg bleiben frei
 			continue
 		var w: MeshInstance3D = t.call(["Wehe1", "Wehe2", "SchneeStein"][k % 3], node, Vector3(cos(a), 0, sin(a)) * (R - rng.randf_range(2.6, 4.2)), rng.randf() * TAU, rng.randf_range(0.7, 1.15) * (1.4 if k % 3 == 2 else 1.0))
 		w.visibility_range_end = 180.0
