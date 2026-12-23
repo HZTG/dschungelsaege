@@ -9,7 +9,7 @@ const GLB := "res://models/mega_fern.glb"
 const NETZ := "MegaFern"
 const H := 172.0
 const AB := 300.0
-const WEG := 235.0
+const WEG := 262.0
 const ECHT := 320.0          # so weit ist der echte zu sehen
 const WEIT := 345.0
 const VOEGEL := 26
@@ -29,7 +29,7 @@ var schwarm: MultiMeshInstance3D
 func hoehe(ab: float, st := -1.0) -> float:
 	if st < 0.0:
 		st = maxf(stufe, 0.0)
-	return H / AB * pow(AB / maxf(ab, AB), lerpf(0.5, 0.3, clampf(st / 5.0, 0.0, 1.0)))
+	return H / AB * pow(AB / maxf(ab, AB), lerpf(0.2, 0.02, clampf(st / 5.0, 0.0, 1.0)))
 
 
 ## Netz mit dem Fern-Stoff, auch für Opas Film, damit überall derselbe Baum steht

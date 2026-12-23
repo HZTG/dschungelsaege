@@ -189,7 +189,7 @@ func probe() -> Array:
 
 
 func bilder() -> Array:
-	return [["", 0.42, Vector3(6.0, 0.2, -17.0), Vector3(0, 7.0, 0), 0.1], ["_oben", 0.9, Vector3(-1.4, OBEN + 0.1, -2.6), Vector3(0, OBEN + 1.4, 1.2), 0.0, func():
+	return [["", 0.42, Vector3(-4.0, 0.2, -13.0), Vector3(0, 7.0, 0), 0.25], ["_oben", 0.9, Vector3(-1.4, OBEN + 0.1, -2.6), Vector3(0, OBEN + 1.4, 1.2), 0.0, func():
 		sofort_fertig()
 		zeigen()
 		await get_tree().create_timer(2.5).timeout]]

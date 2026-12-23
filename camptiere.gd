@@ -294,7 +294,7 @@ func tapir_ort() -> Vector3:
 			var quer := Vector3(-sin(a), 0, cos(a))
 			for ab in [7.0, -7.0, 9.0, -9.0, 6.0, -6.0, 8.0, -8.0, 11.0, -11.0, 13.0, -13.0]:
 				var p: Vector3 = main._flat(main._at_q(a, q) + quer * ab)
-				if p.distance_to(figur) > 30.0 and zl._frei(p, 1.9, TAPIR_ZONE):
+				if p.distance_to(figur) > 30.0 and zl._frei(p, 1.9, TAPIR_ZONE) and not main._tree_near(p, 1.0, true):
 					_tapir_ort = p
 					return p
 	return _tapir_ort

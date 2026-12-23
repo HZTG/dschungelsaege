@@ -244,7 +244,7 @@ func _legende(s: Control) -> void:
 func _riese(s: Control) -> void:
 	var m: Node = main.draussen.megawelt
 	_kopf(s, "Der Mega-Baum")
-	var g := 300.0 + 36.0 * fk.kapitel.fertig()
+	var g: float = 300.0 + 36.0 * fk.kapitel.fertig()
 	var farbe := Color(0.62, 0.5, 0.4).lerp(Color.WHITE, 0.3 + 0.14 * m.herzen().size())
 	match m.baum_ist():
 		"faellen":

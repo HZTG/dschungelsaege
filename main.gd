@@ -8410,14 +8410,15 @@ func _new_piece_node(type: int, pos: Vector3, rot: float, collide: bool) -> Node
 	return n
 
 
-func _tree_near(p: Vector3, r: float) -> bool:
+## auch_gefaellte: auf jedem Rechner dieselbe Antwort, egal was schon liegt
+func _tree_near(p: Vector3, r: float, auch_gefaellte := false) -> bool:
 	var key := Vector2i(floori(p.x / CHUNK), floori(p.z / CHUNK))
 	var q := Vector2(p.x, p.z)
 	for dx in [-1, 0, 1]:
 		for dz in [-1, 0, 1]:
 			var ids: PackedInt32Array = chunk_trees.get(key + Vector2i(dx, dz), PackedInt32Array())
 			for i in ids:
-				if t_state[i] == 0 and q.distance_to(t_pos[i]) < r + tree_r(i):
+				if (auch_gefaellte or t_state[i] == 0) and q.distance_to(t_pos[i]) < r + tree_r(i):
 					return true
 	return false
 
