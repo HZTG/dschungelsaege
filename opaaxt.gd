@@ -206,7 +206,7 @@ func szene(peer: int, st: int) -> void:
 	var merk := {"n": 0}
 	var hin := func(t: float) -> Array:
 		var k := smoothstep(0.0, 8.0, t)
-		return [ort + zum.rotated(Vector3.UP, lerpf(0.75, -0.35, k)) * lerpf(4.6, 3.1, k) + Vector3(0, lerpf(1.2, 1.7, k), 0), ort + Vector3(0, lerpf(1.3, 1.75, smoothstep(1.5, 3.5, t)), 0)]
+		return [ort + zum.rotated(Vector3.UP, lerpf(1.5, 0.85, k)) * lerpf(4.6, 3.1, k) + Vector3(0, lerpf(1.2, 1.7, k), 0), ort + Vector3(0, lerpf(1.3, 1.75, smoothstep(1.5, 3.5, t)), 0)]
 	var tick := func(t: float) -> void:
 		var hoch := smoothstep(1.2, 3.0, t) * (1.0 - smoothstep(6.6, 7.6, t))
 		an._opa_arm(lerpf(0.5, 2.9, hoch) + (sin(t * 40.0) * 0.05 if t > 2.4 and t < 3.8 else 0.0), lerpf(-0.6, -2.9, hoch))
@@ -296,6 +296,7 @@ func bauen() -> void:
 			var s := MeshInstance3D.new()
 			s.mesh = main.glb_mesh("res://models/opasaxt.glb", "UebungsScheibe")
 			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			s.position = Vector3(x, BODEN + HOCH * k, 0)
 			node.add_child(s)
 			tu.s.append(s)
 		tu["a"] = MeshInstance3D.new()

@@ -526,6 +526,7 @@ func fill() -> void:
 			u.disabled = true
 			u.add_theme_color_override("icon_disabled_color", Color(0.12, 0.08, 0.05, 0.8))
 			u.add_theme_font_size_override("font_size", 16)
+			u.add_theme_color_override("font_disabled_color", Color(0.25, 0.17, 0.1))
 			u.add_theme_stylebox_override("disabled", main.guistil.kachel_sb("card_off"))
 			grid.add_child(u)
 	var w := finde(me, tab_wahl)

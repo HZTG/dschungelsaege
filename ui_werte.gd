@@ -122,10 +122,11 @@ func req_verkauf(item: String, n: int) -> void:
 	main.money += v
 	main._send_inv(s)
 	main._send_team(0, "%s hat %d x %s verkauft: +%s" % [main._pname(s), n, main.ITEMS[item].name, main.fmt(v)])
+	_viel(s, n)
 
 
 @rpc("any_peer", "call_local", "reliable")
-func req_alles() -> void:
+func req_alles(behalten := []) -> void:  # Update 162: was ein Schloss hat, bleibt liegen
 	if not multiplayer.is_server():
 		return
 	var s: int = main._sender()
@@ -133,7 +134,7 @@ func req_alles() -> void:
 	var sum := 0.0
 	var n := 0
 	for k in mine.keys():
-		if main.ITEMS.has(k) and main.ITEMS[k].use == "" and int(mine[k]) > 0:
+		if main.ITEMS.has(k) and int(mine[k]) > 0 and not k in behalten and (main.ITEMS[k].use == "" or not behalten.is_empty()):
 			sum += main.item_value(k) * int(mine[k])
 			n += int(mine[k])
 			mine[k] = 0
@@ -142,6 +143,12 @@ func req_alles() -> void:
 	main.money += sum
 	main._send_inv(s)
 	main._send_team(0, "%s verkauft %d Wertsachen auf einmal: +%s" % [main._pname(s), n, main.fmt(sum)])
+	_viel(s, n)
+
+
+func _viel(s: int, n: int) -> void:
+	if n >= 20 and main.funktionen:
+		main.funktionen.lustig.geben("sorge", main._pname(s))
 
 
 # ---------------------------------------------------------------- Werte

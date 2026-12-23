@@ -14,8 +14,8 @@ const N := 5
 const GLB := "res://models/tiefe.glb"
 const NAMEN := ["Pilzgarten", "Zahnrad-Halle", "Eiskammer", "Kristall-Dom", "Festsaal der Zwerge"]
 const TIPP := ["Zieh die Hebel so, wie die Bilder über dem Tor hängen.", "Stell die Weichen: erst zu den Kristallen, dann auf die goldene Platte.", "Leg Steine auf die Waage, bis der Zeiger auf dem grünen Pfeil steht."]
-const LICHT := [Color(0.62, 0.62, 0.9), Color(1.0, 0.78, 0.55), Color(0.62, 0.78, 0.95), Color(0.75, 0.6, 1.0), Color(1.0, 0.8, 0.55)]
-const HELL := [1.0, 1.05, 0.72, 1.0, 1.0]
+const LICHT := [Color(0.86, 0.84, 0.95), Color(1.0, 0.88, 0.74), Color(0.9, 0.95, 1.0), Color(0.9, 0.84, 1.0), Color(1.0, 0.89, 0.72)]
+const HELL := [1.5, 1.1, 0.95, 1.75, 1.15]
 const FUNDE := {
 	"loeffel": ["Brunis Grabe-Löffel", "Damit hat der Ur-Ur-Opa von Bruni die ganze Mine gegraben."], "helm": ["Kleiner Helm", "Innen steht: Bitte nicht als Suppenschüssel benutzen."],
 	"kamm": ["Goldener Bartkamm", "Da hängt noch ein Knoten drin."], "krug": ["Bierkrug mit Schaum", "Der Schaum ist seit hundert Jahren frisch."],
@@ -168,7 +168,7 @@ func _hin(i: int) -> void:
 	main.teleport_to(ort(i) + Vector3(0, 0, 9.6))
 	main.local_player.yaw = 0.0
 	var nr := _nummer(i)
-	main.show_banner(tr("KAMMER %d") % nr, NAMEN[int(plan(int(st().tag))[i].b)])
+	main.show_banner("KAMMER %d" % nr, NAMEN[int(plan(int(st().tag))[i].b)])
 	if i >= dran():
 		main.notify_local(TIPP[int(plan(int(st().tag))[i].r)])
 
@@ -385,9 +385,9 @@ func _bauen(i: int) -> void:
 		teile.hebel.append(_t("HebelStange", p + Vector3(0, 0.55, 0)))
 		_kasten(Vector3(1.0, 1.2, 0.9), p)
 		if int(pl.r) == 2:
-			_gewicht(int(pl.g[h]), p + Vector3(0, 2.2, 0.62), 0.55)
+			_gewicht(int(pl.g[h]), p + Vector3(0, 2.44, -0.4), 0.7)
 		else:
-			_t("ZeichenLos" if int(pl.r) == 1 and h == 3 else "Zeichen%d" % h, p + Vector3(0, 2.2, 0.5))
+			_t("ZeichenLos" if int(pl.r) == 1 and h == 3 else "Zeichen%d" % h, p + Vector3(0, 1.95, -0.28)).scale = Vector3.ONE * 0.92
 	teile["lampen"] = []
 	match int(pl.r):
 		0:
@@ -413,7 +413,7 @@ func _bauen(i: int) -> void:
 		var w: float = VERSTECK[int(pl.ort)]
 		teile["fund"] = _t("Zfund_" + id, Vector3(cos(w) * 9.2, 0, sin(w) * 9.2), -w - PI / 2 + 0.3)
 	if _nummer(i) > 0 and int(pl.r) != 0:
-		var lbl: Label3D = main._label(tr("KAMMER %d") % _nummer(i), TOR + Vector3(0, 6.0, 0.62), halle, 110)
+		var lbl: Label3D = main._label("KAMMER %d" % _nummer(i), TOR + Vector3(0, 6.0, 0.62), halle, 230)
 		lbl.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	auf = 1.0 if i < dran() else 0.0
 	_zeigen()
@@ -591,7 +591,7 @@ func _process(delta: float) -> void:
 	if teile.has("fahrt"):
 		_fahren(delta)
 	auf = move_toward(auf, 1.0 if hi < dran() else 0.0, delta * 0.45)
-	teile.tor.position.y = smoothstep(0.0, 0.7, auf) * 4.75
+	teile.tor.position.y = smoothstep(0.0, 0.7, auf) * -5.45  # versinkt im Boden
 	teile.lore.visible = auf > 0.3
 	teile.lore.position.z = lerpf(-14.6, -9.4, smoothstep(0.4, 1.0, auf))
 
@@ -635,7 +635,7 @@ func bauen() -> void:
 	regal.name = "ZwergenRegal"
 	main.add_child(regal)
 	regal.global_position = regal_ort()
-	regal.rotation.y = 0.55 + PI  # Vorderseite (Blender -Y) zu Bruni
+	regal.rotation.y = PI - 0.64  # Vorderseite (Blender -Y) zu Bruni
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(GLB, "FundRegal")
 	mi.rotation.y = PI
@@ -681,8 +681,8 @@ func kachel(body: Control) -> void:
 	var neu: bool = int(st().get("tag", -1)) != _tag()
 	var d := 0 if neu else dran()
 	var nr := int(st().get("tief", 0)) + (1 if d < N else 0)
-	var txt := tr("Kammer %d wartet. Heute sind es noch %d.") % [nr, N - d] if d < N else tr("Heute sind alle Kammern offen. Morgen graben die Zwerge tiefer.")
-	txt += "\n" + tr("Zwergensachen gefunden: %d von %d") % [(st().get("fund", []) as Array).size(), FUNDE.size()]
+	var txt := "Kammer %d wartet. Heute sind es noch %d." % [nr, N - d] if d < N else tr("Heute sind alle Kammern offen. Morgen graben die Zwerge tiefer.")
+	txt += "\n" + "Zwergensachen gefunden: %d von %d" % [(st().get("fund", []) as Array).size(), FUNDE.size()]
 	g.kachel(body, "zwerge", g.GOLD, "Die Tiefe", txt, [["Ganz nach unten", true, func(): req_rein.rpc_id(1)]], "card", -1, true)
 
 
@@ -720,7 +720,7 @@ func prompt(t: Array) -> String:
 		"fund":
 			return "[E] Aufheben"
 		"regal":
-			return tr("Zwergensachen: %d von %d. Die anderen liegen in der Tiefe.") % [(st().get("fund", []) as Array).size(), FUNDE.size()]
+			return "Zwergensachen: %d von %d. Die anderen liegen in der Tiefe." % [(st().get("fund", []) as Array).size(), FUNDE.size()]
 	return ""
 
 
@@ -840,7 +840,7 @@ func posen() -> void:
 			while dran() == i:
 				_loesen()
 			await warte.call(4.0)
-			main._pose(ort(i) + Vector3(1.0, 0.2, -3.0), ort(i) + Vector3(0, 1.4, -12.0), 0.0)
+			main._pose(ort(i) + Vector3(2.6, 0.2, -5.2), ort(i) + Vector3(0, 1.4, -12.0), 0.0)
 			await warte.call(1.0)])
 		sp.append(["tiefe_%d_fund" % i, func():
 			if teile.has("fund"):
@@ -855,5 +855,5 @@ func posen() -> void:
 		main.open_overlay("")
 		st().fund.append_array(["krone", "teddy", "krug", "stiefel"])
 		_zeigen()
-		main._pose(regal_ort() + Vector3(-2.2, 0.2, 3.6).rotated(Vector3.UP, 0.0), regal_ort() + Vector3(0, 1.4, 0), 0.0)
+		main._pose(regal_ort() + Vector3(-2.3, 0.2, 3.1), regal_ort() + Vector3(0, 1.4, 0), 0.0)
 		await warte.call(1.5)])
