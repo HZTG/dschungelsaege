@@ -75,7 +75,7 @@ func rufen(s: int, was: String) -> int:
 	var ort: Vector3 = main._flat(p.global_position)
 	var n := 0
 	if was == "mit":
-		if main.is_night():
+		if main.helfer_nacht():
 			main._tell(s, "Nachts haben die Helfer frei. Morgen früh kommen sie wieder mit.")
 			return 0
 		var frei := []
@@ -139,9 +139,9 @@ func tick(k: int, w: Dictionary, h: Dictionary, delta: float) -> bool:
 		return false
 	var m: Dictionary = mit[name]
 	var p = main._player(int(m.peer))
-	if p == null or main.is_night() or not main.trupp._kann(k, w, h):
+	if p == null or main.helfer_nacht() or not main.trupp._kann(k, w, h):
 		_heim(name)
-		if p and main.is_night():
+		if p and main.helfer_nacht():
 			main._tell(int(m.peer), "%s macht Feierabend. Gute Nacht!" % name)
 		return false
 	if m.art == "warte":
@@ -383,7 +383,7 @@ func visual(k: int, v: Dictionary, n: Node3D) -> void:
 		var g := n.get_node_or_null("BerufGear")
 		if g and g.get_child_count() > 0:
 			(g.get_child(0) as Node3D).visible = false
-	if matten.has(k) and int(v.state) == 4 and main.is_night():
+	if matten.has(k) and int(v.state) == 4 and main.helfer_nacht():
 		n.global_position = matten_ort(k) + Vector3(0, 0.32, 0)
 		n.rotation = Vector3(PI / 2.0, main._yaw_to(matten_ort(k), main._flat(main.FIRE_POS)), 0)
 
