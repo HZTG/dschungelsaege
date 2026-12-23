@@ -2793,7 +2793,10 @@ func tree_teile(i: int) -> Array:
 		return []
 	if t_state[i] == 1:
 		var sh := minf(0.9, h * 0.12)
-		return [[b[0], Transform3D(rot * Basis.from_scale(Vector3(r, sh, r)), p + Vector3(0, sh / 2.0, 0)), cols[0], Color(b[1] / 16.0, 1.0, 0.0, 0.0)]]
+		var rz: Array = draussen.neu.teile.ringe.zeichen(i) if draussen else []  # Update 168: was der Baum erlebt hat
+		if rz.is_empty():
+			rz = [0.0, 0.0]
+		return [[b[0], Transform3D(rot * Basis.from_scale(Vector3(r, sh, r)), p + Vector3(0, sh / 2.0, 0)), cols[0], Color(b[1] / 16.0, 1.0, rz[0] / 16.0, rz[1] / 16.0)]]
 	var cr := r * 3.2 + 1.2
 	var k: Array = KRONE[b[2]]
 	var hoch: float = cr * k[1] if k[1] > 0.0 else -h * k[1]
@@ -5195,6 +5198,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "eckbrief":  # Update 160: Karls Brief im alten Lager
 		draussen.ecken.fenster(overlay_body)
 		return
+	if overlay_kind.begins_with("wn_"):  # Update 168
+		draussen.neu.fenster(overlay_body)
+		return
 	if overlay_kind == "ende":
 		_fill_ende()
 		return
@@ -5851,6 +5857,7 @@ func _update_goal() -> void:
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
 			tips.append_array(draussen.ecken.TIPPS)  # Update 160
+			tips.append_array(draussen.neu.TIPPS)  # Update 168
 			tips.append_array(grossmomente.TIPPS)  # Update 165
 		tips.append_array(funktionen.affendorf.TIPPS)  # Update 163
 		tips.append_array(funktionen.spass_tipps())  # Update 169
@@ -12145,11 +12152,6 @@ func _shot() -> void:
 			funktionen.posen_affen(a_af.trim_prefix("--u163").trim_prefix("="))
 	if "--u125check" in args and funktionen:
 		await funktionen.check()
-	if "--b3" in " ".join(args) and local_player:
-		var b3: Node = load("res://b3bild.gd").new()
-		b3.m = self
-		add_child(b3)
-		b3.posen()
 	if "--winter" in args and local_player and draussen:  # Update 166
 		draussen.insel.posen()
 	for ar in args:  # Update 160: --wald=tore|film|ausguck|mega|riesen|rast|wetter
@@ -12158,6 +12160,9 @@ func _shot() -> void:
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
 		if a_eck.begins_with("--ecken") and local_player and draussen:
 			draussen.ecken.posen(a_eck.trim_prefix("--ecken").trim_prefix("=").split(",", false))
+	for a_neu in args:  # Update 168: --waldneu oder --waldneu=ringe,spur
+		if a_neu.begins_with("--waldneu") and local_player and draussen:
+			draussen.neu.posen(a_neu.trim_prefix("--waldneu").trim_prefix("=").split(",", false))
 	for a_mom in args:  # Update 165: --grossmomente oder --grossmomente=affe,winzig
 		if a_mom.begins_with("--grossmomente") and local_player and grossmomente:
 			grossmomente.posen(a_mom.trim_prefix("--grossmomente").trim_prefix("=").split(",", false))
@@ -15288,6 +15293,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fritz": "Fritz spielt dein Lied für alle. Dabei gibt es +10 % Geld.",
 	"brief": "Jeden Tag kommt ein neuer Brief.",
 	"eckbrief": "Karl war vor dir hier.",
+	"wn_ringe": "Das Holz merkt sich alles.", "wn_zettel": "Reisende haben ihre Wünsche hier aufgehängt.", "wn_fotos": "Finde die Stelle und mach dasselbe Bild noch einmal.",
 	"ende": "Ihr habt es geschafft!",
 	"koenig": "Mach ihm Geschenke, dann klauen seine Affen weniger.",
 	"wappen": "Die Fahne im Camp zeigt es allen.",
@@ -15327,7 +15333,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 }
 const OVERLAY_ICONS := {"fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
-	"brief": "f_brief", "eckbrief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
+	"brief": "f_brief", "eckbrief": "f_brief", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
 	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0"}
 var shot_freeze := false
@@ -21310,6 +21316,8 @@ func ride_done() -> void:
 		minen2.lore_done()  # Update 67
 	elif ride_kind == "spaet":
 		draussen.spaet.fahrt_ende()  # Update 149
+	elif ride_kind == "pilz":
+		draussen.neu.teile.pilze.fahrt_ende()  # Update 168
 	elif ride_kind == "seil":
 		play_sfx("pop", null, -4.0, 0.9)
 		if is_instance_valid(rolle):

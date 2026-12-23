@@ -165,6 +165,8 @@ func ereignis(s: int, art: String) -> void:
 		taverne.ereignis(s, art)
 	if zonenleute:
 		zonenleute.ereignis(s, art)
+	if main.draussen:
+		main.draussen.neu.ereignis(s, art)  # Update 168: Wünsche am Zettelbaum
 
 
 ## Host: ein Baum ist gefällt (main._damage_tree)
@@ -176,6 +178,7 @@ func on_fell(s: int, idx: int) -> void:
 	main.draussen.spaet.fund.gefaellt(s, idx)  # Update 165: Spechte und Goldkäfer
 	affentheater.tat("baeume", main._pname(s), 1.0)
 	main.draussen.wald.on_fell(s, idx)  # Update 160: Regel der Zone, berühmte Riesen
+	main.draussen.neu.on_fell(s, idx)  # Update 168
 	team.quatsch.baum(s, int(main.t_size[idx]))
 	teamtag.baum(s, int(main.t_zone[idx]))  # Update 169
 
@@ -227,7 +230,14 @@ func spass_zu() -> Array:
 
 
 func spass_tipps() -> Array:
-	return SPASS_TIPPS.filter(func(t): return get(t[0]).offen()).map(func(t): return t[1])
+	var t: Array = SPASS_TIPPS.filter(func(t): return get(t[0]).offen()).map(func(t): return t[1])
+	if tagesding._da():  # Update 168
+		t.append("Tipp: Jeden Tag steht irgendwo im Camp etwas Komisches. Radio Wald verrät dir, wo.")
+	if pakete.offen():
+		t.append("Tipp: Am Packtisch packst du ein Geschenk ein und stellst es einem Freund vor die Hütte.")
+	if int(main.unlocked_zone) >= 4:
+		t.append("Tipp: Am Kapitel-Pfahl kannst du zurückspulen und sehen, wie euer Camp gewachsen ist.")
+	return t
 
 
 ## Update 169: läuft gerade ein Spiel, bei dem [E] und Linksklick nur dorthin gehören? null = nein
