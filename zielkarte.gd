@@ -10,7 +10,9 @@ const DA := 7.0            # so nah gilt man als angekommen
 ## Lumis Schritte in kurz (Bedingung aus tutorial.SCHRITTE). Unbekannte heißen "Hör auf Lumi", dann steht ihr Satz darunter.
 const LUMI := {"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", "Sammle die Stämme ein"], "sold": ["st_muehle", "Verkauf das Holz"],
 	"tool": ["st_schmiede", "Mach deine Axt besser"], "store": ["st_holzlager", "Leg Holz ins Lager"], "karre": ["st_werkstatt", "Hol dir die Schubkarre"],
-	"inv": ["f_rucksack", "Schau in deinen Rucksack"], "upgbaum": ["t_krit", "Schau dir deinen Baum an"], "bauen": ["st_huette", "Probier das Bauen aus"]}
+	"inv": ["f_rucksack", "Schau in deinen Rucksack"], "upgbaum": ["t_krit", "Schau dir deinen Baum an"], "bauen": ["st_huette", "Probier das Bauen aus"],
+	"dick": ["tool0", "Fäll den dicken Baum"], "opa": ["opa", "Warte auf Opa"], "hebel": ["st_holzlager", "Stell den Hebel"], "nah": ["fee", "Schau dir das an"],
+	"juwel": ["item_juwel", "Setz das Juwel ein"], "zeit": ["fee", "Lumi erzählt was"]}
 
 var main: Node
 var ziel := {}             # naechstes(), für Kompass (hud2.ziel) und Pfeile am Boden (raten.weg_ziel)
@@ -92,7 +94,7 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 	return _z("faellen", "tool%d" % m.tool_m(m.tool_tier()), "Fäll Bäume in Zone %d" % z, was, hin, "Zone %d" % z)
 
 
-## Schritt der Einführung, leer in Lumis Pausen (dann gilt das normale Ziel)
+## Schritt der Einführung, oder Lumis Hinweis, der gerade läuft
 func _lumi(tut: Node) -> Dictionary:
 	var i: int = tut.schritt()
 	if i < 0 or i >= tut.schritte.size():
@@ -108,10 +110,8 @@ func _lumi(tut: Node) -> Dictionary:
 		if main.unlocked_zone >= int(bb.BAU[k][1]) and main.money >= bb.preis(k):
 			return _z("lumi_bau", "st_huette", tr("Bau: %s" % name), "Dein Geld reicht. Drück [E] an der Bautafel.", bb.tafel_ort(k), "Bautafel", true)
 		return {}  # noch zu arm: Bäume fällen, gespart wird für das Gebäude
-	if bed == "pause":
-		return {}
 	var kurz: Array = LUMI.get(bed, ["fee", "Hör auf Lumi"])
-	return _z("lumi%d" % i, kurz[0], kurz[1], tr("Lumi zeigt dir den Weg. Schritt %d von %d." % [i + 1, tut.n()]) if LUMI.has(bed) else str(s[1]), tut.ziel, "Lumi", true)
+	return _z("lumi%d" % i, kurz[0], kurz[1], tr("Lumi zeigt dir den Weg. Schritt %d von %d." % [i + 1, tut.basis]) if i < tut.basis else str(s[1]), tut.ziel, "Lumi", true)
 
 
 func _satz(t: String) -> String:
@@ -275,7 +275,7 @@ func selbsttest() -> Array:
 		m.money = c[2]
 		m.carry[me] = c[3]
 		m.won = c[4]
-		m.cfg.tut = c[5]
+		m.tutor.setze(c[5])
 		m.tool_level = c[6]
 		m.raten.rechnen()
 		var g := naechstes()
@@ -297,6 +297,7 @@ func selbsttest() -> Array:
 	m.prog.lvl = alt[2]
 	m.carry[me] = alt[3]
 	m.won = alt[4]
+	m.tutor.setze(999)
 	m.cfg.tut = alt[5]
 	m.tool_level = alt[6]
 	m.raten.rechnen()

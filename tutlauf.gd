@@ -15,14 +15,22 @@ func _ready() -> void:
 	var tu: Node = main.tutor
 	main.get_window().size = Vector2i(1200, 540)
 	await _warte(4.0)
-	tu.setze(0)
+	tu.von_vorn()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--ab="):  # erst ab diesem Schritt
 			tu.setze(int(a.substr(5)) - 1)
 	var lp = main.local_player
 	var ab := 0.0
 	var alt := ""
-	while not tu.fertig() and t < ZEIT:
+	while t < ZEIT:
+		if tu.fertig():  # Update 158: der nächste Hinweis kommt (tutorial.alles) oder es war der letzte
+			if tu._gesehen().size() >= tu.n() - tu.basis:
+				break
+			main.open_overlay("")
+			if main.build_mode:
+				main.toggle_build()
+			await _warte(0.3)
+			continue
 		var i: int = tu.schritt()
 		var d: Array = tu.schritte[i]
 		var hier := "%d%s" % [i, tu.bau_k]
@@ -93,7 +101,9 @@ func _tu(bed: String, zk: String) -> void:
 			await _tipp("sicht")
 			if not "--vonoben" in OS.get_cmdline_user_args():
 				await _tipp("sicht")
-		"felled":
+		"opa":  # stehen bleiben, die Szene mit Opa läuft
+			await _warte(1.0)
+		"felled", "dick":
 			if tu.ziel != Vector3.INF:
 				await _hacken(tu.ziel_baum)
 		"carry", "sold", "store", "nah", "hebel":
@@ -128,7 +138,7 @@ func _tu(bed: String, zk: String) -> void:
 		"bauen":
 			await _mehr("m_Bauen")
 			await _tipp("fertig")
-		"pause", "zeit":  # zu Lumi gehen und [Benutzen]
+		"zeit":  # zu Lumi gehen und [Benutzen]
 			await _benutzen(main.tut_fee.global_position)
 
 

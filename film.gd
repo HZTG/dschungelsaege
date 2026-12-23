@@ -6,7 +6,7 @@ extends Node
 var main: Node
 var an := false
 var t := 0.0
-var dauer := 6.4
+var dauer := DAUER
 var takt: Callable          # bekommt jede Bildzeit (Sekunden seit Anfang)
 var schluss: Callable
 var kam: Camera3D
@@ -17,6 +17,11 @@ var w0 := 0.0
 var schicht: CanvasLayer
 var balken: Array = []
 var karte: PanelContainer
+var titel_ab := TITEL_AB
+var fahrt: Callable         # Update 158: eigene Kamerafahrt (Sekunden) -> [Ort, Blickpunkt]; ohne sie der Bogen ums Gebäude
+var worte: Label            # Untertitel im unteren Balken
+var hinweis: Label
+const DAUER := 6.4
 const TITEL_AB := 4.1
 const BOGEN := 0.95
 
@@ -24,20 +29,41 @@ const BOGEN := 0.95
 func kann() -> bool:
 	var lp = main.local_player
 	return not main.baustellen.headless and bool(main.cfg.get("filme", true)) and not an and lp != null and is_instance_valid(lp) and lp.cam != null and lp.cam.current \
-			and main.overlay_kind == "" and not main.build_mode and not main.ausbau.schaut_gerade() and not main.schmiede2.aktiv()
+			and main.overlay_kind == "" and not main.anfang.aktiv() and not main.build_mode and not main.ausbau.schaut_gerade() and not main.schmiede2.aktiv()
 
 
 func starten(box: AABB, vorn: Vector3, titel: String, unter: String, tick: Callable, ende: Callable) -> void:
-	an = true
-	t = 0.0
-	takt = tick
-	schluss = ende
+	dauer = DAUER
+	titel_ab = TITEL_AB
+	fahrt = Callable()
 	mitte = box.get_center()
 	mitte.y = box.position.y + box.size.y * 0.45
 	var gr := maxf(maxf(box.size.x, box.size.z) * 0.62, box.size.y)
 	weit = clampf(gr * 1.25 + 4.5, 7.0, 26.0)
 	hoch = clampf(gr * 0.55 + 2.0, 3.0, 12.0)
 	w0 = _bester_winkel(vorn)
+	_los(titel, unter, tick, ende)
+
+
+## Update 158: freie Szene mit eigener Kamerafahrt (Anfang, Opas Axt, erste Kettensäge). titel "" = kein Schild
+func szene(sek: float, weg: Callable, titel: String, unter: String, ab: float, tick: Callable, ende: Callable) -> void:
+	dauer = sek
+	titel_ab = ab
+	fahrt = weg
+	_los(titel, unter, tick, ende)
+
+
+## Untertitel (nur solange eine Szene läuft)
+func sagen(txt: String) -> void:
+	if worte and worte.text != txt:
+		worte.text = txt
+
+
+func _los(titel: String, unter: String, tick: Callable, ende: Callable) -> void:
+	an = true
+	t = 0.0
+	takt = tick
+	schluss = ende
 	if kam == null:
 		kam = Camera3D.new()
 		kam.far = 400.0
@@ -78,6 +104,10 @@ func _ort(w: float) -> Vector3:
 
 
 func _kamera() -> void:
+	if fahrt.is_valid():
+		var o: Array = fahrt.call(t)
+		kam.look_at_from_position(o[0], o[1])
+		return
 	var f := smoothstep(0.0, 1.0, t / dauer)
 	var p := _ort(w0 + (f - 0.5) * BOGEN)
 	p = mitte + (p - mitte) * lerpf(1.12, 0.92, f)
@@ -99,13 +129,23 @@ func _process(delta: float) -> void:
 	balken[0].size.y = b
 	balken[1].position.y = h - b
 	balken[1].size.y = b
-	karte.visible = t > TITEL_AB
+	if fahrt.is_valid():
+		var hell := smoothstep(0.3, 0.8, t) * (1.0 - smoothstep(dauer - 0.6, dauer - 0.2, t))
+		worte.add_theme_font_size_override("font_size", maxi(18, int(h * 0.036)))
+		worte.position = Vector2(0, h * 0.895)
+		worte.size = Vector2(schicht.get_viewport().get_visible_rect().size.x, h * 0.105)
+		worte.modulate.a = hell
+		hinweis.add_theme_font_size_override("font_size", maxi(14, int(h * 0.022)))
+		hinweis.position = Vector2(0, 0)
+		hinweis.size = Vector2(worte.size.x - h * 0.03, h * 0.105)
+		hinweis.modulate.a = hell * 0.75
+	karte.visible = t > titel_ab and karte.has_meta("titel")
 	if karte.visible:
 		var br: Vector2 = schicht.get_viewport().get_visible_rect().size
 		var s := h / 720.0
 		karte.reset_size()
 		karte.pivot_offset = karte.size * 0.5
-		var auf := clampf((t - TITEL_AB) / 0.35, 0.0, 1.0)
+		var auf := clampf((t - titel_ab) / 0.35, 0.0, 1.0)
 		karte.scale = Vector2.ONE * s * (1.0 + 0.25 * sin(auf * PI)) * maxf(auf, 0.05)
 		karte.position = Vector2(br.x * 0.5, br.y * 0.76) - karte.size * 0.5
 	if t >= dauer:
@@ -118,6 +158,7 @@ func beenden() -> void:
 	an = false
 	schicht.queue_free()
 	schicht = null
+	worte = null
 	main.ui_root.visible = true
 	var lp = main.local_player
 	if lp and is_instance_valid(lp) and lp.cam:
@@ -143,7 +184,12 @@ func _oberflaeche(titel: String, unter: String) -> void:
 	karte = PanelContainer.new()
 	karte.add_theme_stylebox_override("panel", main.guistil.brett())
 	karte.visible = false
+	if titel != "":
+		karte.set_meta("titel", true)
 	schicht.add_child(karte)
+	worte = _zeile(HORIZONTAL_ALIGNMENT_CENTER, Color(1.0, 0.93, 0.72))
+	hinweis = _zeile(HORIZONTAL_ALIGNMENT_RIGHT, Color(0.85, 0.82, 0.75))
+	hinweis.text = "Tippen: weiter" if main.mobile else "[Leertaste] überspringen"
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	karte.add_child(v)
@@ -159,6 +205,18 @@ func _oberflaeche(titel: String, unter: String) -> void:
 		l.add_theme_color_override("font_outline_color", Color(0.14, 0.08, 0.04))
 		l.add_theme_constant_override("outline_size", 8)
 		v.add_child(l)
+
+
+func _zeile(wo: HorizontalAlignment, farbe: Color) -> Label:
+	var l := Label.new()
+	l.horizontal_alignment = wo
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", main.font_bold)
+	l.add_theme_color_override("font_color", farbe)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.modulate.a = 0.0
+	schicht.add_child(l)
+	return l
 
 
 ## Überspringen: jede Taste, jeder Klick
