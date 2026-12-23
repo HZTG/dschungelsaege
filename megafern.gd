@@ -20,6 +20,7 @@ var node: MeshInstance3D
 var mat: ShaderMaterial
 var stufe := -1.0            # Kapitel, weich nachgeführt
 var takt := 0
+var film := false            # Opas Film zeigt sein eigenes, näheres Bild (anfang.gd)
 var regung_t := -1.0
 var schwarm: MultiMeshInstance3D
 
@@ -49,7 +50,7 @@ func kapitel_stufe() -> float:
 
 
 func lauf(delta: float, da: bool) -> void:
-	if not da:
+	if not da or film:
 		if node:
 			node.visible = false
 		return
