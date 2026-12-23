@@ -194,6 +194,12 @@ func kunde_fx(o: Dictionary, ton: String) -> void:
 		main.open_overlay("ort7")
 
 
+## Wer dazukommt, sieht den Kunden auch, der gerade handelt
+func fuer_neue(id: int) -> void:
+	if not k.is_empty():
+		kunde_fx.rpc_id(id, k, "")
+
+
 @rpc("authority", "call_local", "reliable")
 func weg_fx(wie: String, satz: String, it: String) -> void:
 	if not multiplayer.is_server():

@@ -1,5 +1,5 @@
 extends Node
-## Handy-Messung (--mobile --host --shot --lowq --handymess): Zeichen-Aufrufe, Knoten, Skript-Zeit und Speicher an festen Orten,
+## Messung (--host --shot --lowq --handymess, am Handy mit --mobile, am PC ohne): Zeichen-Aufrufe, Knoten, Skript-Zeit und Speicher an festen Orten,
 ## damit man zwei Versionen vergleichen kann. "MESS" = Zahlen, "MESSBILD" = wer im Bild am meisten zeichnet, "MESSSKRIPT" = wer am meisten rechnet.
 
 const TAKTE := 12
@@ -22,6 +22,12 @@ func messen() -> void:
 		var b: Array = main.zonen.bild_pose(z, "weg")
 		if not b.is_empty():
 			await _ort("zone%d" % z, b[0] + Vector3(0, 0.1, 0), b[1])
+	var dr = main.get("draussen")
+	if dr and dr.get("insel"):
+		main.prog["inseln"] = true
+		dr.insel.daten().teil = 5
+		var m: Vector3 = preload("res://insel_ort.gd").M
+		await _ort("winterinsel", m + Vector3(5, 0.3, 30), m + Vector3(-2, 0, -20))
 	print("MESS ende hoechstens=%.0f MB" % (OS.get_static_memory_peak_usage() / 1048576.0))
 
 
@@ -39,10 +45,10 @@ func _ort(wo: String, p: Vector3, hin: Vector3) -> void:
 	main.world_event = ""
 	main._pose(p, hin, 0.0)
 	main.zonen.sofort(p)
-	for q in [1, 0]:
+	for q in ([1, 0] if main.mobile else [2]):
 		main.cfg.quality = q
 		main._apply_settings()
-		await _warte(20.0 if q == 1 else 2.0)
+		await _warte(20.0 if q > 0 else 2.0)
 		main._pose(p, hin, 0.0)
 		var ms := 0.0
 		var zeichnen := 0
@@ -97,10 +103,18 @@ func _wer_rechnet(wo: String) -> void:
 			n._process(0.016)
 		var k: String = (n.get_script() as Script).resource_path.get_file()
 		je[k] = int(je.get(k, 0)) + (Time.get_ticks_usec() - t) / 10
+	for n: Node in [main] + main.find_children("*", "", true, false):  # was 60-mal (Handy) oder 120-mal (PC) je Sekunde läuft
+		if n.get_script() == null or not n.is_physics_processing() or not n.has_method("_physics_process") or n == main.local_player:
+			continue
+		var t := Time.get_ticks_usec()
+		for i in 10:
+			n._physics_process(0.008)
+		var k: String = "P:" + (n.get_script() as Script).resource_path.get_file()
+		je[k] = int(je.get(k, 0)) + (Time.get_ticks_usec() - t) / 10
 	var summe := 0
 	for k in je:
 		summe += je[k]
-	print("MESSSKRIPT ", wo, " us=", summe, " ", _oben(je, 14))
+	print("MESSSKRIPT ", wo, " us=", summe, " ", _oben(je, 30))
 
 
 func _oben(je: Dictionary, n: int) -> String:

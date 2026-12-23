@@ -45,7 +45,8 @@ func ort_da() -> bool:
 ## Steht der Platz fest? Der Host sucht ihn beim ersten Mal
 func _finden() -> bool:
 	var fp: Dictionary = main.prog.get_or_add("fk_platz", {})
-	if fp.get(str(node.name), []).size() == 4:
+	var f: Array = fp.get(str(node.name), [])
+	if f.size() == 4 and not (multiplayer.is_server() and main.draussen.bahn.frei_halten(Vector3(f[0], 0, f[1]), radius)):  # Update 172: ältere Welten haben ihn vielleicht auf der Bahnstrecke
 		return true
 	if not multiplayer.is_server():
 		return false
