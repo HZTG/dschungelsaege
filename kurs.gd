@@ -52,7 +52,8 @@ func neues_angebot() -> void:
 	var n := int(main.prog.get("kurs", {}).get("n", 0)) + 1
 	main.prog["kurs"] = {"z": z, "n": n}
 	main.sync_prog.rpc(main.prog)
-	main.notify.rpc("Holz-Kurs: Tagesangebot heute %s, +%d %% beim Verkaufen!" % [main.ZONES[z].wood, int(BONUS * 100)])
+	if main.unlocked_zone >= 3:  # Update 178: mit einer Holzsorte gibt es nichts auszusuchen
+		main.notify.rpc("Holz-Kurs: Tagesangebot heute %s, +%d %% beim Verkaufen!" % [main.ZONES[z].wood, int(BONUS * 100)])
 	ruf_fx.rpc()
 
 

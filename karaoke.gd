@@ -812,6 +812,12 @@ func selbsttest() -> Array:
 	_reihum(1.0)
 	if zu_frueh != 0 or main.prog.spass169.da != ["schwein"]:
 		f.append("spass169 Reihenfolge %d %d" % [zu_frueh, main.prog.spass169.da.size()])
+	# Update 178: die Uhr läuft einfach schnell, nicht dreimal (konzert, bandtour, klangholz haben auch nr 0)
+	main.prog["spass169"] = {"da": [], "t": 0.0}
+	for x in [self, fk.konzert, fk.bandsuche, fk.klangholz, fk.bandtour, fk.bowling]:
+		x.ort_da()
+	if float(main.prog.spass169.t) > get_process_delta_time() * 1.5:
+		f.append("spass169 Uhr zählt mehrfach")
 	main.unlocked_zone = uz
 	main.prog["spass169"] = d0
 	return f

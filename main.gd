@@ -2071,8 +2071,11 @@ func zone_preis_fest(z: int) -> float:
 
 ## Update 117: Zonen mit Wächter kosten kein Geld mehr. Der gefallene Wächter (und das Level) öffnet die Hecke.
 ## zone_price bleibt als Maß für andere Preise (Stationen, Runen, Transport ...).
+const ERSTE_HECKE := 0.75  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern, nicht eine Stunde
+
+
 func zone_kosten(z: int) -> float:
-	return 0.0 if waechter and z >= waechter.AB_ZONE else zone_price(z)
+	return 0.0 if waechter and z >= waechter.AB_ZONE else zone_price(z) * (ERSTE_HECKE if z == 2 else 1.0)
 
 
 func zone_hp(z: int) -> float:
@@ -3406,7 +3409,8 @@ func _around(p: Vector3, r: float) -> Vector3:
 ## Host: Gold- und Bossbaeume erscheinen, Bosse heilen sich, wenn keiner haut
 func _specials_tick(delta: float) -> void:
 	gold_acc -= delta * (1.0 + 0.3 * tal("gold"))
-	boss_acc -= delta
+	if unlocked_zone >= 2:  # Update 178: am Anfang kann man mit Bossen und Juwelenbäumen noch nichts anfangen
+		boss_acc -= delta
 	heal_acc -= delta
 	var golds := 0
 	var bosses := 0
@@ -3421,7 +3425,8 @@ func _specials_tick(delta: float) -> void:
 		boss_acc = randf_range(900.0, 1200.0)
 		if bosses < 1:
 			_spawn_random_special("boss")
-	juwel_acc -= delta
+	if unlocked_zone >= 3:
+		juwel_acc -= delta
 	if juwel_acc <= 0.0:
 		juwel_acc = randf_range(500.0, 800.0)
 		var has_juwel := false
@@ -6849,6 +6854,8 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 		return
 	last_hit[sender] = now
 	guete.schlag("t%d" % idx, perfect)  # Update 121: Takt zählt für die Holz-Güte
+	if crit:
+		geschichten.auftrag("weich", 1)
 	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * beute.schlag_mult(sender, t_size[idx] == 2) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT + (0.25 if wunder_wach(18) else 0.0) if perfect else 1.0)
 	if handwerk:
 		dmg *= handwerk.saege_mult(sender)  # Update 113/158: gepflegt = schneller
@@ -6881,7 +6888,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 	rangtafel.baum(sender, tree_h(idx))  # Update 106: größter Baum auf der Ranglisten-Tafel
 	if bauwerk:
 		bauwerk.wett.baum(sender, idx)  # C-Liste: dickster / höchster Baum der Woche
-	geschichten.on_fell(t_zone[idx])  # Update 64: Opas Auftrag
+	geschichten.on_fell(t_zone[idx], t_size[idx] == 2)  # Update 64: Opas Auftrag
 	handy.on_fell(sender)  # Update 71
 	funktionen.on_fell(sender, idx)  # Update 132: Blätter-Album, Morgenrot-Holz, Zonen-Geschichten
 	prog_event("baeume", 1.0)
@@ -6896,7 +6903,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 func _umgerissen(j: int, dir: Vector3, chopper: int, depth: int) -> void:
 	t_state[j] = 1
 	_stat(chopper, "baeume", 1)
-	geschichten.on_fell(t_zone[j])
+	geschichten.on_fell(t_zone[j], t_size[j] == 2, true)
 	prog_event("baeume", 1.0)
 	funktionen.wunder.baum(int(t_zone[j]))
 	fell_tree.rpc(j, dir)
@@ -7547,7 +7554,9 @@ func req_buy(kind: String) -> void:
 		"tool": tool_level = tool_ziel(tool_level)
 		"bag": bag_level += 1
 		"mill": mill_level += 1
-		"zone": unlocked_zone += 1
+		"zone":
+			geschichten.auftrag("zone", 1)  # Update 178: Opas letzter Auftrag in Zone 1
+			unlocked_zone += 1
 		"magnet": magnet_level += 1
 		"papagei":
 			prog.papagei = papagei_lvl() + 1
@@ -7587,8 +7596,10 @@ func req_buy(kind: String) -> void:
 	elif kind == "weapon":
 		craft_anim.rpc_id(sender, str(WEAPONS[weapon_level - 1].model), "NEU: " + str(WEAPONS[weapon_level - 1].name), "schmieden")
 	if kind == "zone":
-		var tips := {2: "NEU: Holz-Auktion, Glücksrad, Holzmarkt und das Export-Luftschiff!", 3: "NEU: Ewiger Hain, die FABRIK (Weg nach Osten) und die erste Waffe in der Schmiede!", 5: "NEU: Am Ur-Altar könnt ihr eine neue Runde starten!",
-			4: "NEU: Die MINE südlich vom Camp ist offen (Kompass: Mine)! Erze abbauen und in der Zwergen-Schmiede verarbeiten.",
+		var neu: String = baustellen.neu_satz(unlocked_zone)  # Update 178: aus der echten Liste, nicht fest getippt
+		if neu != "":
+			notify.rpc(neu)
+		var tips := {FAB_ZONE: "NEU: Die Mine im Süden, die Fabrik im Osten und die erste Waffe in der Schmiede!",
 			7: "NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
 		if tips.has(unlocked_zone):
 			notify.rpc(tips[unlocked_zone])
@@ -8613,7 +8624,7 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 		return
 	var cost: int = PIECES[type].cost
 	if wood_store < cost:
-		_tell(sender, "Zu wenig Holz in der Holzlager! %s kostet %d Holz (ihr habt %d)." % [PIECES[type].name, cost, wood_store])
+		_tell(sender, "Zu wenig Holz im Holzlager! %s kostet %d Holz (ihr habt %d)." % [PIECES[type].name, cost, wood_store])
 		return
 	var geld: float = PIECES[type].get("geld", 0.0) * geld_s()  # Update 59: Deko-Shop
 	if money < geld:
@@ -8770,7 +8781,7 @@ func toggle_build() -> void:
 		foerder.bau_ende()
 	if build_mode:
 		open_overlay("")
-		notify_local("BAU-MODUS: Holz kommt aus der Holzlager. [B] beendet.")
+		notify_local("BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet.")
 	_set_ghost("")
 
 
@@ -9023,7 +9034,7 @@ func _market_tick(delta: float) -> void:
 	for z in range(1, unlocked_zone + 1):
 		if market[z] > market[best]:
 			best = z
-	if market[best] > 1.25:
+	if market[best] > 1.25 and unlocked_zone >= 3:  # Update 178: mit einer Holzsorte kann man nichts aussuchen
 		notify.rpc("Holzmarkt: %s ist gerade heiß begehrt (x%.2f)!" % [ZONES[best].wood, market[best]])
 
 
@@ -9429,7 +9440,7 @@ func _fill_market(parent: Node) -> void:
 # --- Export-Luftschiff
 
 func _ship_tick(delta: float) -> void:
-	if unlocked_zone < 2:
+	if not baustellen.steht("hafen"):  # Update 178: vorher landete es auf leerer Wiese
 		return
 	if ship.is_empty():
 		ship_acc -= delta
@@ -11484,11 +11495,12 @@ func _selftest() -> void:
 			fails.append("freunde %s" % str(fr2))
 		# Update 64: Geschichten & Geheimnisse
 		var gf := []
-		prog["quest"] = {"z": 1, "n": geschichten.quest_need(1) - 1}
+		prog["quest"] = {"z": unlocked_zone, "n": geschichten.quest_need({"z": unlocked_zone, "k": 0}) - 1, "k": 0}
 		var qd0 := int(prog.get("quests_done", 0))
-		geschichten.on_fell(1)
+		geschichten.on_fell(unlocked_zone)
 		if int(prog.get("quests_done", 0)) != qd0 + 1:
 			gf.append("auftrag")
+		gf.append_array(geschichten.selbsttest_auftrag())
 		geschichten.req_schatz(0)  # ohne Bild: darf nicht gehen
 		if 0 in prog.get("schaetze", []):
 			gf.append("schatz-ohne-bild")
@@ -14175,6 +14187,8 @@ func prog_event(kind: String, amount: float) -> void:
 	_auf_event(kind, amount)  # Update 42: Grossauftrag und Jahreszeiten-Pfad
 	if funktionen and kind != "baeume":
 		funktionen.affentheater.tat(kind, _pname(int(last_hit.keys().back()) if not last_hit.is_empty() else 1), amount)  # Update 163
+	if kind == "holz":
+		geschichten.auftrag("holz", int(amount))
 	if kind == "baeume":
 		changed = _add_xp(amount * (1.0 + 0.1 * u("xp")))  # Update 115: 1 XP je Baum, nicht mehr mal Zone
 	elif kind == "geld":
@@ -14231,6 +14245,7 @@ func _combo_hit(peer: int, now: int) -> float:
 	c[1] = now
 	combo[peer] = c
 	_record("combo", float(c[0]), peer)
+	geschichten.auftrag("combo", int(c[0]))
 	if int(c[0]) >= 5:
 		if peer == 1:
 			show_combo(int(c[0]))
@@ -14361,7 +14376,8 @@ func _event_tick(delta: float) -> void:
 	if world_event == "":
 		if grossmomente and grossmomente.belegt():  # Update 165: nie zwei Sachen auf einmal
 			return
-		event_acc -= delta
+		if unlocked_zone >= 2:  # Update 178: erst ankommen, dann Ereignisse
+			event_acc -= delta
 		if event_acc <= 0.0 and players_node.get_child_count() > 0:
 			event_acc = randf_range(360.0, 600.0)
 			var k: String = funktionen.wetterhaus.ziehen() if funktionen else EVENTS.keys()[randi() % EVENTS.size()]  # Wetterstation kennt es schon vorher
@@ -15141,6 +15157,8 @@ func upg_lock(k: String) -> String:
 		return "%s ausbauen" % BUILDINGS[st].name
 	if (not stationen or k == "kopf") and unlocked_zone < int(d[7]):  # Schneller Kopf: erst, wenn es Fähigkeiten gibt
 		return "Ab Zone %d" % int(d[7])
+	if k == "angel" and baustellen.zu("teich"):  # Update 178
+		return "Erst den Angelteich bauen"
 	var req: Array = d[8]
 	if not req.is_empty() and u(req[0]) < int(req[1]):
 		return "Braucht %s Stufe %d" % [UPGRADES[req[0]][1], int(req[1])]
