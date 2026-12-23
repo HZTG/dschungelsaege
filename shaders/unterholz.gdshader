@@ -4,6 +4,8 @@ shader_type spatial;
 render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 
 uniform float tag = 1.0;
+#include "res://shaders/holzwelt.gdshaderinc"
+uniform vec4 frei = vec4(0.0);  // Update 165: hier steht gerade ein großer Moment (xy = Mitte, z = Radius), das Gras macht Platz
 varying vec3 farbe;
 varying vec3 glanz;
 varying vec3 ln;
@@ -20,6 +22,9 @@ void vertex() {
 	h *= h * step(COLOR.a, 0.75);                     // Stein und Holz stehen still
 	VERTEX.x += sin(TIME * 1.5 + o.x * 0.3 + o.z * 0.22) * 0.12 * h;
 	VERTEX.z += cos(TIME * 1.1 + o.x * 0.21) * 0.07 * h;
+	if (distance(o.xz, frei.xy) < frei.z) {
+		VERTEX = vec3(0.0, -3.0, 0.0);
+	}
 	ln = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
@@ -29,7 +34,8 @@ void fragment() {
 	}
 	vec3 n = ln * (FRONT_FACING ? 1.0 : -1.0);
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(n, vec3(0.0, 1.0, 0.0), 0.6), 0.0)).xyz);  // weiches Licht von oben
-	ALBEDO = farbe;
-	BACKLIGHT = farbe * 0.3;
-	EMISSION = glanz * mix(2.2, 0.9, tag) + farbe * mix(0.03, 0.12, tag);
+	vec3 f = aus_holz(farbe, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, n);
+	ALBEDO = f;
+	BACKLIGHT = f * 0.3;
+	EMISSION = glanz * mix(2.2, 0.9, tag) + f * mix(0.03, 0.12, tag);
 }
