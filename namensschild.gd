@@ -19,7 +19,7 @@ var alt := ""
 static func farbe(peers: Array, peer: int) -> Color:
 	var reihe := peers.duplicate()
 	reihe.sort()
-	return FARBEN[maxi(reihe.find(peer), 0) % FARBEN.size()]
+	return FARBEN[posmod(reihe.find(peer) if peer in reihe else peer, FARBEN.size())]
 
 
 func _teil(dick: float, z: float) -> MeshInstance3D:
