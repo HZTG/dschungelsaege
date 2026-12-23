@@ -7,6 +7,10 @@ const Y := 74.0            # unter den Namen am Kompass
 const MAX_KLEIN := 3       # mehr kleine Zeilen warten nie
 const MAX_GROSS := 2
 const ALT_MS := 25000      # so alte Meldungen will keiner mehr lesen
+const OFT := 2             # so oft kommt derselbe Satz, dann ist Schluss (w_16)
+const OFT_MS := 600000     # erst wenn ihn zehn Minuten nichts mehr auslöst, darf er wieder
+const FRAGE_MS := 1500     # Antworten auf [E] oder in einem Fenster kommen immer
+const SATZ := 64           # längere Meldungen kommen Satz für Satz, dafür groß (w_1)
 const EIN := 0.18
 const AUS := 0.3
 const GOLD := Color(1, 0.8, 0.25)
@@ -25,11 +29,39 @@ var bild: TextureRect
 var titel: Label
 var text: Label
 var zeile: Label
+var oft := {}              # Satz -> [wie oft gezeigt, zuletzt ausgelöst]
+var e_ms := -99999
+var saetze := RegEx.create_from_string("(?<=[^0-9.][.!?])\\s+(?=[A-ZÄÖÜ+])")
 var ziffern := RegEx.create_from_string("[0-9][0-9.,]*[KMBTQ]?")
 
 
 func _lernt() -> bool:
 	return main != null and main.tutor != null and int(main.cfg.get("tut", 0)) < main.tutor.basis
+
+
+## w_16: Hat man diesen Satz jetzt wirklich oft genug gelesen?
+func genug(t: String) -> bool:
+	var ms := Time.get_ticks_msec()
+	var o: Array = oft.get(t, [0, ms])
+	if ms - int(o[1]) > OFT_MS:
+		o[0] = 0
+	o[1] = ms
+	oft[t] = o
+	if main.overlay_kind != "" or ms - e_ms < FRAGE_MS:
+		return false
+	o[0] += 1
+	return o[0] > OFT
+
+
+## w_1: lange Meldungen in kurze Stücke, jedes ganze Sätze
+func _teile(t: String) -> Array:
+	var teile := []
+	for satz in saetze.sub(t, "\n", true).split("\n", false):
+		if teile.is_empty() or teile[-1].length() + satz.length() >= SATZ:
+			teile.append(satz)
+		else:
+			teile[-1] += " " + satz
+	return teile if not teile.is_empty() else [t]
 
 
 func klein(t: String) -> void:
@@ -61,6 +93,7 @@ func zone(t: String, unter: String) -> void:
 ## Gleiche Meldungen werden eine: derselbe Text zählt hoch (x2), bei anderen Zahlen gilt die neueste
 func _dazu(d: Dictionary) -> void:
 	d.n = 1
+	d.teil = 0
 	d.ms = Time.get_ticks_msec()
 	d.key = ziffern.sub(d.titel + "|" + d.text, "#", true)
 	for alt in [jetzt] + schlange:
@@ -71,6 +104,7 @@ func _dazu(d: Dictionary) -> void:
 		alt.titel = d.titel
 		alt.text = d.text
 		alt.zeile = d.zeile
+		alt.teil = 0
 		if is_same(alt, jetzt) and karte:
 			_fuellen()
 			alter = minf(alter, EIN)
@@ -88,6 +122,10 @@ func frei() -> bool:
 	return jetzt.is_empty()
 
 
+func _satz() -> String:
+	return jetzt.get("stuecke", [jetzt.text])[jetzt.teil]
+
+
 ## Unterkante der Karte (für die Baum-Leiste darunter), 0 = nichts zu sehen
 func unten() -> float:
 	return karte.position.y + karte.size.y * karte.scale.y if karte and karte.visible else 0.0
@@ -96,7 +134,7 @@ func unten() -> float:
 func dauer() -> float:
 	if jetzt.is_empty():
 		return 0.0
-	var lang: int = jetzt.titel.length() + jetzt.text.length() + jetzt.zeile.length()
+	var lang: int = jetzt.titel.length() + _satz().length() + jetzt.zeile.length()
 	var s := clampf(1.5 + lang * 0.03, 2.0, 4.0)
 	return minf(s, 2.4) if not schlange.is_empty() else s
 
@@ -109,8 +147,14 @@ func _process(delta: float) -> void:
 		if karte:
 			karte.visible = false
 		return
+	if Input.is_action_pressed("interact"):
+		e_ms = Time.get_ticks_msec()
 	if not jetzt.is_empty():
 		alter += delta
+		if jetzt.art == "klein" and alter > dauer() and jetzt.teil + 1 < jetzt.stuecke.size():
+			jetzt.teil += 1
+			alter = EIN
+			_fuellen()
 		if alter > dauer() + AUS or (jetzt.art != "klein" and main.overlay_kind != ""):
 			jetzt = {}
 	if jetzt.is_empty():
@@ -173,13 +217,18 @@ func _bauen() -> void:
 	v.add_theme_constant_override("separation", 0)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	h.add_child(v)
-	titel = _zeile(v, 27, GOLD)
+	titel = _zeile(v, _gr(27), GOLD)
 	titel.add_theme_font_override("font", main.font_bold)
-	text = _zeile(v, 19, Color(1, 0.96, 0.88))
-	zeile = _zeile(v, 18, Color(0.6, 1.0, 0.5))
+	text = _zeile(v, _gr(22), Color(1, 0.96, 0.88))
+	zeile = _zeile(v, _gr(19), Color(0.6, 1.0, 0.5))
 	for c in [karte, h, bild, v]:
 		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	main.ui_root.add_child(karte)
+
+
+## Am Handy ist der Bildschirm klein: dort alles gut ein Viertel größer
+func _gr(gr: int) -> int:
+	return int(gr * 1.28) if main.mobile else gr
 
 
 func _zeile(v: Node, gr: int, farbe: Color) -> Label:
@@ -195,22 +244,23 @@ func _zeile(v: Node, gr: int, farbe: Color) -> Label:
 func _breite() -> float:
 	var h: Node = main.hud2
 	if h == null or h.quests == null:
-		return 560.0
+		return 640.0
 	var s: float = h.lesbar()
-	return clampf((main.ui_root.size.x - 2.0 * (h.quests.breite() * s + 28.0)) / s - 90.0, 300.0, 560.0)
+	return clampf((main.ui_root.size.x - 2.0 * (h.quests.breite() * s + 28.0)) / s - 90.0, 300.0, 640.0)
 
 
 func _fuellen() -> void:
 	var ort: bool = jetzt.art == "zone"
+	jetzt.stuecke = _teile(tr(jetzt.text)) if jetzt.art == "klein" else [tr(jetzt.text)]
 	sb.bg_color = Color(0.05, 0.06, 0.05, 0.0 if ort else 0.88)
 	sb.border_color = Color(jetzt.farbe, 0.0 if ort else 1.0)
 	bild.texture = main.icon_tex(jetzt.icon) if jetzt.icon != "" else null
 	bild.visible = bild.texture != null
-	titel.add_theme_font_size_override("font_size", 40 if ort else 27)
+	titel.add_theme_font_size_override("font_size", 40 if ort else _gr(27))
 	titel.add_theme_color_override("font_color", Color(1, 0.95, 0.8) if ort else jetzt.farbe)
-	for e in [[titel, jetzt.titel, 40 if ort else 27], [text, jetzt.text, 19], [zeile, jetzt.zeile, 18]]:
+	for e in [[titel, tr(jetzt.titel), 40 if ort else _gr(27)], [text, _satz(), _gr(22)], [zeile, tr(jetzt.zeile), _gr(19)]]:
 		var l: Label = e[0]
-		var t: String = tr(e[1])
+		var t: String = e[1]
 		if l == (titel if jetzt.titel != "" else text) and jetzt.n > 1:
 			t += "  x%d" % jetzt.n
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -239,6 +289,21 @@ func selbsttest() -> Array:
 	klein("Du hast 14 Stämme")
 	if schlange.size() != 2 or schlange[0].n != 2 or schlange[1].text != "Du hast 14 Stämme":
 		f.append("meldungen: gleiche werden nicht zusammengelegt %s" % [schlange])
+	var merk := [oft, e_ms, main.overlay_kind]
+	oft = {}
+	e_ms = -99999
+	main.overlay_kind = ""
+	if [genug("Hihi"), genug("Hihi"), genug("Hihi")] != [false, false, true]:
+		f.append("meldungen: derselbe Satz kommt öfter als zweimal")
+	e_ms = Time.get_ticks_msec()
+	if genug("Hihi"):
+		f.append("meldungen: Antwort auf [E] verschluckt")
+	oft = merk[0]
+	e_ms = merk[1]
+	main.overlay_kind = merk[2]
+	var stuecke := _teile("Puh, ist der schwer! Allein schleppst du ihn langsam. Mit einem Freund am anderen Ende geht es schneller und gibt mehr Geld.")
+	if stuecke.size() != 2 or _teile("Kurz. Und gut.") != ["Kurz. Und gut."]:
+		f.append("meldungen: Sätze falsch geteilt %s" % [stuecke])
 	for i in 9:
 		klein("Zeile " + "abcdefghi"[i])
 		gross("Tafel " + "abcdefghi"[i], "")

@@ -4901,6 +4901,8 @@ func _set_game_ui(on: bool) -> void:
 func notify_local(text: String) -> void:
 	if not messages.is_empty() and messages.back()[0] == text and Time.get_ticks_msec() - int(messages.back()[1]) < 4000:
 		return  # Update 65: ruhigere Anzeige, gleiche Meldung nicht doppelt
+	if meld.genug(text):
+		return
 	if komfort:
 		komfort.vorlesen(text)  # Update 70
 	messages.append([text, Time.get_ticks_msec()])
