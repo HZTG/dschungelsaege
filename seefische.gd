@@ -622,7 +622,7 @@ func posen() -> void:
 	foto("t179_regal_fenster", Vector3(0.4, 0, -4.0), Vector3(0, 1.3, 0), func():
 		see.call(viel, "tag 0 1")
 		get_tree().create_timer(0.8).timeout.connect(auf), -0.05)
-	for x in [["t179_see", Vector3(0.8, 2.2, -11.4), Vector3(1.6, 0.3, 0.0), "tag 1 1", -0.3], ["t179_schatten", Vector3(-3.9, 0.35, 0.75), Vector3(0.5, 0, 1.4), "nacht 1 3", -0.55], ["t179_rutsche", Vector3(-0.6, 0.1, -1.6), Vector3(4.6, 0.8, -0.8), "tag 0 2", -0.08], ["t179_fang", Vector3(-3.6, 0.35, 0.75), Vector3(1.0, 0, 2.0), "tag 0 1", -0.25]]:
+	for x in [["t179_see", Vector3(0.8, 2.2, -11.4), Vector3(1.6, 0.3, 0.0), "tag 1 1", -0.3], ["t179_schatten", Vector3(-3.9, 0.35, 0.75), Vector3(0.5, 0, 1.4), "nacht 1 3", -0.55], ["t179_steg", Vector3(-1.6, 0.35, 3.2), Vector3(-5.4, 0.2, 0.9), "tag 0 1", -0.2], ["t179_rutsche", Vector3(-0.6, 0.1, -1.6), Vector3(4.6, 0.8, -0.8), "tag 0 2", -0.08], ["t179_fang", Vector3(-3.6, 0.35, 0.75), Vector3(1.0, 0, 2.0), "tag 0 1", -0.25]]:
 		main.shot_posen.append([x[0], func():
 			var d := viel.duplicate(true)
 			if x[0] == "t179_fang":

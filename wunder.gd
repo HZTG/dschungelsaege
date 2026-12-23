@@ -117,7 +117,7 @@ func req_frucht() -> void:
 	fk.heute_plus(s, "wunder")
 	main._give(s, "gold", 1)
 	main.sync_prog.rpc(main.prog)
-	main._tell(s, "Du pflückst eine Goldene Frucht vom Laternenbaum. Morgen wächst eine neue!")
+	main._tell(s, "Du pflückst eine Goldene Frucht vom Laternenbaum. Nach der Nacht im Camp wächst eine neue!")
 
 
 # ---------------------------------------------------------------- In der Zone: Landmarke, Glühwürmchen, Wecken

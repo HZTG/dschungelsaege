@@ -63,7 +63,8 @@ func w_name(w: Array) -> String:
 
 func preis(w: Array) -> float:
 	var f: float = KRAM[w[1]][1] if w[0] == "kram" else NUTZ[w[1]]
-	return fk.preis(f) * (0.5 if bool(w[3]) else 1.0)
+	var p: float = fk.preis(f) * (0.5 if bool(w[3]) else 1.0)
+	return p if w[0] == "kram" else maxf(p, main.kauf_preis(w[1], 1, 0.0))
 
 
 # ---------------------------------------------------------------- Host

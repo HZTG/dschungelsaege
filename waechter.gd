@@ -318,10 +318,10 @@ func req_start() -> void:
 	if not multiplayer.is_server() or exp_ende > 0.0 or anzahl() < EXP_NOETIG:
 		return
 	var s: int = main._sender()
-	var tag := int(_now() / 86400.0)
+	var tag: int = main.echter_tag()
 	var heute: int = int(main.prog.get("exp_heute", 0)) if int(main.prog.get("exp_tag", -1)) == tag else 0
 	if heute >= 3:
-		main._tell(s, "Das Nebeltal ruht. Heute waren schon 3 Expeditionen. Morgen wieder!")
+		main._tell(s, "Das Nebeltal ruht. Heute waren schon 3 Expeditionen. Ab Mitternacht (echte Uhr) wieder!")
 		return
 	main.prog["exp_heute"] = heute + 1
 	main.prog["exp_tag"] = tag
