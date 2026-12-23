@@ -177,8 +177,10 @@ func suche(k: String, pp: Vector3) -> Dictionary:
 			var weg := [i, qr - 2.0, qr + 2.0]
 			if float(a.lang) > 0.0:
 				var halb: float = float(a.lang) * 0.5
-				weg = [i, maxf(float(main.ZR[0]) + 9.0, qr - halb), minf(qmax, qr + halb)]
-				if weg[2] - weg[1] < 45.0 or not _weg_frei(weg):
+				var breit: float = maxf(1.5, float(a.breit) * 0.55)
+				var hinten := _frei_bis(i, qr, maxf(float(main.ZR[0]) + 9.0, qr - halb), breit)
+				weg = [i, hinten, _frei_bis(i, qr, minf(qmax, hinten + float(a.lang)), breit)]
+				if weg[2] - weg[1] < float(a.lang) * 0.62:
 					continue
 			var wert := absf(weit - 45.0) + randf() * 8.0 + 2.5 * _im_kreis(p, r).size()
 			if wert < guete:
@@ -219,13 +221,14 @@ func _steht_was(p: Vector3, r: float) -> bool:
 	return main.get_world_3d().direct_space_state.intersect_shape(q, 32).any(func(h): return is_instance_valid(h.collider) and not h.collider.has_meta("tree_index") and not h.collider is CharacterBody3D)
 
 
-func _weg_frei(weg: Array) -> bool:
-	var q: float = weg[1]
-	while q < float(weg[2]):
-		if _steht_was(punkt(weg[0], q), 1.5):
-			return false
-		q += 4.0
-	return true
+## So weit kommt man auf dem Waldweg von q bis hin, ohne dass etwas Gebautes im Weg steht (sonst ein Stück davor)
+func _frei_bis(i: int, q: float, hin: float, r: float) -> float:
+	var s := signf(hin - q) * 3.0
+	while absf(hin - q) > 3.0:
+		if _steht_was(punkt(i, q + s), r):
+			return q - s * 0.5
+		q += s
+	return hin
 
 
 ## Weg in Schritten von einem Meter (alle rechnen dasselbe aus)
@@ -795,6 +798,8 @@ func selbsttest() -> Array:
 		f.append("grossmomente neben Ereignis")
 	main.world_event = ""
 	var pid: int = main._my_id()
+	var vorher := func() -> Array: return [main.local_player.gr, main.local_player.get_child(0).shape.height, main.local_player.view_pivot.scale, main.local_player.model.get_children().map(func(c): return c.visible)]
+	var normal: Array = vorher.call() if main.local_player else []
 	for k in ARTEN:
 		m.n = {}
 		m["letzt"] = ""
@@ -836,12 +841,10 @@ func selbsttest() -> Array:
 			f.append("grossmomente %s Lohn" % k)
 		beenden()
 		_baeume_her()
-		if main.local_player:
-			var lp = main.local_player
-			if lp.gr != 1.0 or lp.has_meta("grossmoment_affe") or lp.get_child(0).shape.height != 1.8 or lp.view_pivot.scale.x < 0.9 or form(pid) != "" or lp.arm_l.visible == false:
-				f.append("grossmomente %s nicht zurück" % k)
 		await get_tree().process_frame
 		await get_tree().process_frame
+		if main.local_player and (vorher.call() != normal or main.local_player.has_meta("grossmoment_affe") or form(pid) != ""):
+			f.append("grossmomente %s nicht zurück %s %s" % [k, vorher.call(), normal])
 		if laeuft() or ding != null or main.get_child_count() > kinder or main.t_state.count(2) != zu or not baeume.is_empty():
 			f.append("grossmomente %s räumt nicht auf (%d/%d Knoten, %d/%d Bäume, %d)" % [k, main.get_child_count(), kinder, main.t_state.count(2), zu, baeume.size()])
 	test_ort = Vector3.INF
@@ -916,12 +919,10 @@ func posen(nur: PackedStringArray) -> void:
 
 
 func _pose_baum(ab: float, h: float) -> Array:
-	var i := 0
-	var bo: Vector3 = ding.bund_ort(0)
-	for j in akt.st[0].size():
-		if ding.bund_ort(j).y < bo.y:
-			i = j
-			bo = ding.bund_ort(j)
+	var frei: Array = range(akt.st[0].size()).filter(func(j): return main.t_state[akt.st[0][j][0]] == 0 and not int(akt.st[1]) >> j & 1)
+	frei.sort_custom(func(a, b): return main._trees_near(ding.bund_ort(a), 5.0).size() < main._trees_near(ding.bund_ort(b), 5.0).size())
+	var i: int = frei[0]
+	var bo: Vector3 = ding.bund_ort(i)
 	var baum: Vector3 = main.tree_pos(akt.st[0][i][0])
 	var weg: Vector3 = main._flat(bo - baum).normalized().rotated(Vector3.UP, 0.7)
 	main.local_player.velocity = Vector3.ZERO
