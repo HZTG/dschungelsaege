@@ -238,8 +238,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Bäume: 222430  ms: 3007
-Welt gebaut in 10800 ms
+Bäume: 222430  ms: 2920
+Welt gebaut in 10676 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9724' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9725' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -349,7 +349,7 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-OFFEN AFA-CABV
+OFFEN AFA-CAEB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -360,19 +360,9 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-OFFEN Hilde
-OFFEN Frieda
-OFFEN Ede
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+OFFEN Knut
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -387,20 +377,21 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-OFFEN %s verhaut %d Affen.
-OFFEN sehen das anders.
-OFFEN Adrian verhaut 34 Affen.
-WERBUNG AB BILD 373
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-WERBUNG BIS BILD 524
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+WERBUNG AB BILD 282
+WERBUNG BIS BILD 448
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ----------------
 Done recording movie at path: /tmp/x.avi
-525 frames at 30 FPS (movie length: 00.0:00.0:17.0), recorded in 00.0:04.0:06.0 (6% of real-time speed).
-CPU time: 2.68 seconds (average: 5.11 ms/frame)
-GPU time: 170.71 seconds (average: 325.16 ms/frame)
+449 frames at 30 FPS (movie length: 00.0:00.0:14.0), recorded in 00.0:04.0:28.0 (5% of real-time speed).
+CPU time: 2.91 seconds (average: 6.48 ms/frame)
+GPU time: 181.68 seconds (average: 404.62 ms/frame)
 ----------------
 WARNING: 3 RIDs of type "CanvasItem" were leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
@@ -408,10 +399,10 @@ ERROR: 5 shaders of type SceneForwardClusteredShaderRD were never freed
    at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:898)
 ERROR: 26 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
 ERROR: 5 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
-ERROR: 67 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+ERROR: 65 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
 WARNING: 26 RIDs of type "UniformBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 77 RIDs of type "Texture" were leaked.
+WARNING: 75 RIDs of type "Texture" were leaked.
      at: finalize (servers/rendering/rendering_device.cpp:7130)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -425,4 +416,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=251
+FERTIG code=0 sekunden=277
