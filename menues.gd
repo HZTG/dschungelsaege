@@ -16,7 +16,7 @@ const STIL := {
 }
 const LADE_TIPPS := [
 	"Ein Baum fällt in die Richtung, in die du schaust. Pass auf deine Freunde auf!",
-	"Triff den Kritisch-Ring am Stamm für doppelten Schaden.",
+	"Triff die weiche Stelle in der Rinde. Das macht dreifachen Schaden.",
 	"Opa Ewald am Lagerfeuer kennt die ganze Dschungel-Sage.",
 	"Dein Begleiter leuchtet nachts wie eine kleine Laterne.",
 	"Unterm Geschenke-Baum liegt jeden Tag ein Tages-Geschenk.",

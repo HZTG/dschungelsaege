@@ -344,6 +344,7 @@ const ITEMS := {
 	"eisen": {"name": "Eisenerz", "color": Color(0.62, 0.4, 0.32), "sell": 300, "use": ""},
 	"gluterz": {"name": "Gluterz", "color": Color(1.0, 0.45, 0.1), "sell": 600, "use": ""},
 	"kristall": {"name": "Höhlen-Kristall", "color": Color(0.45, 0.9, 1.0), "sell": 1500, "use": ""},
+	"knubbel": {"name": "Knubbelnase", "color": Color(0.86, 0.5, 0.36), "sell": 900, "use": "Doppelt so stark hacken (3 min)"},  # Update 158: vom sturen Baum
 	"bernstein": {"name": "Bernstein", "color": Color(1.0, 0.65, 0.15), "sell": 1200, "use": ""},
 	"relikt": {"name": "Zwergen-Relikt", "color": Color(1.0, 0.78, 0.25), "sell": 4000, "use": ""},
 	"pilz": {"name": "Dschungel-Pilz", "color": Color(0.85, 0.15, 0.12), "sell": 25, "use": "+1 Stamm pro gefälltem Baum (2 min)"},
@@ -414,6 +415,8 @@ var ausbau: Node  # ausbau.gd: neue Teile fallen an die Station, kurzer Kamera-B
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var draussen: Node  # Update 122: draussen.gd (Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
+var hs: Node  # Update 158: hackspass.gd (weiche Stelle, Funde im Stamm, Meisterschlag, Stufen der Riesen)
+var stur: Node  # Update 158: sturbaum.gd (der sture Baum)
 var hg: Node  # Überarbeitung C: hackgefuehl.gd (Treffer, Baumfall, Sammeln, Klang-Schichten, Umgebung)
 var zonen: Node  # Update 127: zonen.gd (spaete Zonen mit eigenem Gesicht: Landschaften, Stimmung, Tore)
 var kurs: Node  # Update 110: kurs.gd (Holz-Kurs-Tafel, Tagesangebot, Ausrufer)
@@ -1528,6 +1531,14 @@ func _build_world() -> void:
 	hg.main = self
 	hg.name = "HackGefuehl"
 	add_child(hg)
+	hs = preload("res://hackspass.gd").new()  # Update 158
+	hs.main = self
+	hs.name = "HackSpass"
+	add_child(hs)
+	stur = preload("res://sturbaum.gd").new()
+	stur.main = self
+	stur.name = "SturBaum"
+	add_child(stur)
 	zonen = preload("res://zonen.gd").new()  # Update 127
 	zonen.name = "ZonenLogik"
 	zonen.main = self
@@ -3126,6 +3137,8 @@ func set_special_hp(id: int, hp: float) -> void:
 		return
 	var s: Dictionary = specials[id]
 	var hit: bool = hp < s.hp
+	if hit:
+		hs.riese(id, s.hp, hp)  # Update 158: unterwegs passiert etwas
 	s.hp = hp
 	_special_label(id)
 	if id == 0 and hit:
@@ -4255,7 +4268,7 @@ func _wood_style(alpha := 0.94) -> StyleBoxTexture:
 ## Kleines gerendertes Icon (res://icons, aus Blender) oder null
 ## Das echte Modell einer Sache (art/items.py): größte Kante gr Meter, steht auf seinem Nullpunkt
 func item_modell(mi: MeshInstance3D, item: String, gr: float) -> void:
-	mi.mesh = glb_mesh("res://models/items.glb", item) if item != "gitarre" else glb_mesh("res://models/gitarre.glb", "Gitarre")
+	mi.mesh = glb_mesh("res://models/items.glb", item) if not item in ["gitarre", "knubbel"] else (glb_mesh("res://models/gitarre.glb", "Gitarre") if item == "gitarre" else glb_mesh("res://models/sturbaum.glb", "Knubbelnase"))
 	mi.material_override = null
 	mi.scale = Vector3.ONE * gr
 
@@ -5513,7 +5526,7 @@ func _update_goal() -> void:
 	elif won and blades_now() >= 3:
 		tip = "Tipp: Am Ur-Altar gibt's %d goldene Sägeblätter für eine neue Saison." % blades_now()
 	else:  # Update 51: wechselnde Tipps, auch zu den neuen Sachen
-		var tips := ["Tipp: Auf den leuchtenden Punkt am Stamm hauen = KRITISCH x3!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
+		var tips := ["Tipp: Hau auf die helle, aufgeplatzte Stelle in der Rinde. Das zählt dreifach!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
 			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hör aufs Quaken!" % (leben.enten_found().size() if leben else 0),
 			"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Baumeister-Hütte steht für jede Station ein Modelltisch. Schau ihn an und drück [E], dann baut der Baumeister die Station größer.",
 			"Tipp: Trag einen Helfer in den Wald und setz ihn ab: dort fällt er Bäume und bringt die Stämme weg.",
@@ -5620,7 +5633,7 @@ func _update_goal() -> void:
 			"Tipp: [Q] wirft einen Stamm aus dem Rucksack nach vorn, halten wirft mehrere. Freunde können sie aufheben!",
 			"Tipp: [X] wirft die Axt, sie bleibt im Stamm stecken. Nochmal [X]: sie fliegt zurück und trifft unterwegs noch mehr Bäume!",
 			"Tipp: Die Zwei-Mann-Säge zieht man abwechselnd: einer zieht, dann der andere. Zu zweit viel schneller als allein.",
-			"Tipp: Die Kettensäge wird stumpf und durstig. Wenn sie langsamer wird: [E] Kette schärfen, Öl rein, Sprit aus Harz oder Holzkohle.",
+			"Tipp: Pfleg deine Kettensäge mit [E]: Kette schärfen, Öl und Sprit rein. Dann sägt sie bis zu 10 % schneller. Stumpf wird sie nie.",
 			"Tipp: Rollen sind eine Karriere: Lehrling, Geselle, Meister, Altmeister, Legende. An der Zunft-Tafel stehen deine Tagesaufgaben.",
 			"Tipp: Die kleine Karte unten rechts zeigt Wege, Stationen und deine Freunde. [M] macht sie groß, in den Einstellungen kannst du sie abschalten.",
 			"Tipp: Am Holzhof parkt ein Holzlaster. Hinten Holz aufladen, vorne einsteigen und mit WASD fahren. Im Holzhof anhalten, dann lädt er ab.",
@@ -6651,8 +6664,9 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	guete.schlag("t%d" % idx, perfect)  # Update 121: Takt zählt für die Holz-Güte
 	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * beute.schlag_mult(sender, t_size[idx] == 2) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT + (0.25 if wunder_wach(18) else 0.0) if perfect else 1.0)
 	if handwerk:
-		dmg *= handwerk.saege_mult(sender)  # Update 113: stumpfe Kette, kein Öl, kein Sprit = langsamer
+		dmg *= handwerk.saege_mult(sender)  # Update 113/158: gepflegt = schneller
 	dmg *= welt6.wind_dmg() if welt6 else 1.0  # Update 115: Böen lassen Bäume schneller fallen
+	dmg = hs.schlag(sender, idx, dmg, crit, perfect, int(combo[sender][0]))  # Update 158: weiche Stelle, Meisterschlag
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz") + (1.0 if wunder_wach(16) else 0.0)):  # v33: Harz tropft raus
@@ -6662,6 +6676,8 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 
 ## Schaden an einem Baum (Host). Faellt er, kippt er weg von origin.
 func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
+	if stur.stoppt(sender, idx, dmg):  # Update 158: der sture Baum weigert sich
+		return
 	t_hp[idx] = 0.0 if kreativ.ein_schlag else maxf(0.0, t_hp[idx] - dmg)
 	_axe_xp(1.0)
 	if t_hp[idx] > 0.0:
@@ -6687,11 +6703,24 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 	_after_fall(idx, dir, sender)
 
 
+func _umgerissen(j: int, dir: Vector3, chopper: int, depth: int) -> void:
+	t_state[j] = 1
+	_stat(chopper, "baeume", 1)
+	geschichten.on_fell(t_zone[j])
+	prog_event("baeume", 1.0)
+	funktionen.wunder.baum(int(t_zone[j]))
+	fell_tree.rpc(j, dir)
+	_after_fall(j, dir, chopper, depth)
+
+
 ## Domino: der fallende Baum reisst schwaechere Baeume auf seiner Fall-Linie mit um
 func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 	# Update 74 (Adrian: "Domino zu stark"): Domino ist jetzt eine Faehigkeit zum Aufleveln.
 	# Ohne Upgrade keine Kette; jede Stufe reisst dickere Baeume und eine Stufe laengere Kette mit.
 	var dl := u("domino") + (1 if wunder_wach(21) else 0) + int(beute.trait_von(_pname(chopper), "domino"))  # Update 115: Domino-Axt
+	if dl <= 0 and depth == 0 and in_game:  # Update 158: ein dicker nimmt auch so zwei junge mit, die nichts mehr umwerfen
+		for j in hs.mitreissen(idx, dir):
+			_umgerissen(j, dir, chopper, 99)
 	if dl <= 0 or depth >= mini(dl, 6) or not in_game:
 		return
 	var tp := tree_pos(idx)
@@ -6709,13 +6738,7 @@ func _domino(idx: int, dir: Vector3, chopper: int, depth: int) -> void:
 				if q.distance_to(Geometry3D.get_closest_point_to_segment(q, a, b)) < tree_r(j) + 0.35:
 					hit.append(j)
 	for j in hit:
-		t_state[j] = 1
-		_stat(chopper, "baeume", 1)
-		geschichten.on_fell(t_zone[j])
-		prog_event("baeume", 1.0)
-		funktionen.wunder.baum(int(t_zone[j]))
-		fell_tree.rpc(j, dir)
-		_after_fall(j, dir, chopper, depth + 1)
+		_umgerissen(j, dir, chopper, depth + 1)
 	if hit.size() > 0:
 		domino_count[chopper] = int(domino_count.get(chopper, 0)) + hit.size()
 		if depth == 0:
@@ -6749,7 +6772,7 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 	if holz2:
 		holz2.ritz_gefaellt(idx, chopper)
 		holz2.nach_fall(idx, dir, tree_value(idx))
-	if funktionen and depth == 0:
+	if funktionen and depth == 0 and idx != stur.baum:
 		funktionen.messen.nach_fall(idx, dir, chopper)  # ein Stamm zum Messen bleibt liegen
 	var n: int = SIZE_WOOD[t_size[idx]]
 	if randf() < 0.04 * u("doppelt"):
@@ -6843,6 +6866,8 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 		welt3.baum_faellt(idx)
 	if holz2:
 		holz2.baum_faellt(idx)
+	hs.baum_faellt(idx, dir)
+	stur.faellt(idx, dir)
 	_set_tree_visual(idx)
 	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
 		tut_flags["felled"] = true
@@ -6892,6 +6917,7 @@ func _send_forest(to: int) -> void:
 			dids.append(i)
 			dhp.append(t_hp[i])
 	sync_forest.rpc_id(to, ids, st, dids, dhp)
+	stur.sync_neu(to)
 	for id in specials:
 		var s: Dictionary = specials[id]
 		spawn_special.rpc_id(to, id, s.type, s.boss, s.pos, s.max, s.hp)
@@ -7131,7 +7157,7 @@ func req_item(item: String, action: String) -> void:
 				buffs[sender]["pilz"] = now + 120.0 * fz
 			"sporen":  # Update 43
 				buffs[sender]["pilz"] = maxf(float(buffs[sender].get("pilz", 0.0)), now + 240.0 * fz)
-			"eiskristall":
+			"eiskristall", "knubbel":
 				buffs[sender]["power"] = maxf(float(buffs[sender].get("power", 0.0)), now + 180.0 * fz)
 			"kiste":
 				_open_kiste(sender)
@@ -10630,6 +10656,8 @@ func _selftest() -> void:
 		if zonen:  # Update 127: spaete Zonen (Orte frei, Stimmung, Tore)
 			fails.append_array(zonen.selbsttest())
 		fails.append_array(hg.selbsttest())
+		fails.append_array(hs.selbsttest())
+		fails.append_array(await stur.selbsttest())
 		if affen and kurs:  # Update 110: Affen-Sachen (Kauf, Topf, Spritze, Köder, Treffer) und Holz-Kurs (Tagesangebot, ruhige Preise)
 			fails.append_array(affen.selbsttest())
 			fails.append_array(kurs.selbsttest())
@@ -11755,6 +11783,11 @@ func _shot() -> void:
 			hg.set_meta("bilder", preload("res://hackbilder.gd").new())
 			hg.get_meta("bilder").main = self
 			hg.get_meta("bilder").bauen(args)
+	for ar in args:  # Update 158: --sturbaum=ZONE  der sture Baum als Bilderfolgen, dazu Funde, weiche Stelle, Meisterschlag
+		if ar.begins_with("--sturbaum=") and local_player:
+			stur.set_meta("bilder", preload("res://hackbilder.gd").new())
+			stur.get_meta("bilder").main = self
+			stur.get_meta("bilder").stur_bauen(int(ar.substr(11)), args)
 	var zarg := 8
 	for ar in args:
 		if ar.begins_with("--zone="):
@@ -14887,7 +14920,7 @@ const UPGRADES := {
 	"goldfrucht": [4, "Goldene Ernte", "+20 % mehr Früchte aus Kronen", "t_gold", 10, 8000.0, 2.0, 2, ["fruchtzeit", 2]],
 	"ereignis": [4, "Wetter-Magie", "Welt-Ereignisse dauern 15 % länger", "st_portal", 8, 30000.0, 2.2, 2, []],
 	"atem": [4, "Langer Atem", "Combo hält 0.4 s länger", "u_atem", 5, 6000.0, 2.2, 2, []],
-	"ziel": [4, "Zielauge", "+5 % Schaden auf den leuchtenden Ring", "u_ziel", 6, 12000.0, 2.2, 2, []],
+	"ziel": [4, "Zielauge", "+5 % Schaden auf die weiche Stelle", "u_ziel", 6, 12000.0, 2.2, 2, []],
 	"affenfreund": [5, "Affenfreund", "Affen klauen 6 % seltener", "affe", 10, 4000.0, 2.0, 2, []],
 	"laune": [5, "Gute Laune", "Helfer werden 4 % langsamer müde", "helfer0", 5, 2000.0, 2.0, 1, []],  # Update 106: statt "Antreiber"
 	"papagei": [5, "Flinker Paco", "Papagei fliegt 0.3 s öfter", "papagei", 8, 20000.0, 2.3, 2, []],
@@ -15955,6 +15988,9 @@ func _workers_tick(delta: float) -> void:
 				if w.t >= WORKER_CHOP:
 					var idx: int = w.tree
 					var dir: Vector3 = (tp - _flat(w.pos)).normalized()
+					if stur.helfer(idx, w.pos):  # Update 158: der Baum weigert sich, der Helfer versucht es weiter
+						w.t = 0.0
+						continue
 					w.lz = clampi(int(t_zone[idx]), 1, MAX_ZONE)
 					t_state[idx] = 1
 					fell_tree.rpc(idx, dir)
@@ -18248,9 +18284,15 @@ func is_giant(_idx: int) -> bool:
 	return false
 
 
+## Dicke Bäume: erst ein Moment Stille, dann kracht es (hackgefuehl.STILLE steckt in der Zeit mit drin)
+const FALL_ZEIT := [1.0, 1.05, 1.4]
+
+
 ## Riesen fallen langsam an (Zeitlupe) und schlagen dann umso haerter auf
 func fall_time(idx: int) -> float:
-	return 1.7 if is_giant(idx) else 1.0
+	if idx == stur.baum:
+		return stur.FALL
+	return 1.7 if is_giant(idx) else FALL_ZEIT[t_size[idx]]
 
 
 func _slowmo_cam(hold := 1.0) -> void:
@@ -18310,8 +18352,11 @@ func _bird_meshes() -> Array:
 func _birds_fly(idx: int) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	vogel_weg(tree_pos(idx) + Vector3(0, tree_h(idx) + 0.5, 0))
+
+
+func vogel_weg(top: Vector3) -> void:
 	var ms := _bird_meshes()
-	var top := tree_pos(idx) + Vector3(0, tree_h(idx) + 0.5, 0)
 	play_sfx("bird", top, -2.0, randf_range(0.9, 1.2))
 	for k in randi_range(2, 4):
 		var b := Node3D.new()
@@ -18820,7 +18865,7 @@ func bell_fx(id: int, who: String) -> void:
 
 const LETTERS := [
 	["Fritz", "Lieber Holzfäller,\nich habe ein neues Lied gelernt. Naja, fast. Komm vorbei und wünsch dir was!\nIhr habt schon %s Bäume gefällt. Das hört man bis zu meinem Ast.\nDein Fritz"],
-	["Lumi", "Hallo du!\nIch flieg jeden Tag über euer Camp. Es wird immer größer!\n%s Bäume, ich hab mitgezählt. Hau den leuchtenden Ring, dann geht es schneller.\nLumi"],
+	["Lumi", "Hallo du!\nIch flieg jeden Tag über euer Camp. Es wird immer größer!\n%s Bäume, ich hab mitgezählt. Hau auf die weiche Stelle in der Rinde, dann geht es schneller.\nLumi"],
 	["Die Affen", "AN DIE HOLZ-LEUTE.\nWIR HABEN EUCH BEOBACHTET. %s BÄUME?! RESPEKT.\nWIR KLAUEN TROTZDEM WEITER.\nGez. Bruno und die Bande"],
 	["Das Sägewerk", "Rechnung Nr. 4711\nGesägte Bäume bisher: %s\nZu zahlen: nichts. Weitermachen.\nMit freundlichen Sägespänen"],
 	["Paco", "SQUAAAK! Paco hier.\n%s Bäume! Paco will Kekse.\nPaco hat das Wort KEKS gelernt. KEKS. KEKS.\nPaco"],
