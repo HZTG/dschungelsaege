@@ -219,7 +219,7 @@ func _tat_tex(k: String) -> ImageTexture:
 func gang(p: Node, moved: float, delta: float) -> void:
 	var d := data(p.player_name)
 	var g := int(d.get("gang", 0))
-	var ry: float = p.RIDE_Y if p.riding else 0.0
+	var ry: float = p.ritt_y() if p.riding else 0.0
 	var wt: float = p.walk_t
 	var lauf: bool = moved > 0.5 and not p.riding
 	match g if lauf else 0:
