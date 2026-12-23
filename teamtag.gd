@@ -504,7 +504,11 @@ func posen() -> void:
 			ma.prog.teamtag.z[0].append(1 + k % 6)
 		for k in 24:
 			ma.prog.teamtag.z[1].append(2 + k % 3)
-		ma._pose(wo(Vector3(-0.8, 0.8, -7.4)), wo(Vector3(-0.4, 1.0, 0)), -0.08)
+		var c := Camera3D.new()
+		ma.add_child(c)
+		c.global_position = wo(Vector3(-1.4, 2.5, -7.0))
+		c.look_at(wo(Vector3(0, 0.9, 0)))
+		c.make_current()
 		await get_tree().create_timer(4.5).timeout])
 	ma.shot_posen.append(["tt_richter", func():
 		ma.day_time = 0.7

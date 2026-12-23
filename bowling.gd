@@ -104,7 +104,7 @@ static func wurf_rechnen(x0: float, kraft: float, da: Array) -> Dictionary:
 			e[1] += e[2] / 120.0
 			e[2] *= 0.985
 			for i in 10:
-				if not liegt[i] and (fass_ort(i) - e[1]).length() < FASS_R * 1.3 and (e[2] as Vector2).length() > 2.6:
+				if not liegt[i] and (fass_ort(i) - e[1]).length() < FASS_R * 1.3 and (e[2] as Vector2).length() > 1.8:
 					var r: Vector2 = ((fass_ort(i) - e[1]).normalized() + (e[2] as Vector2).normalized() * 0.4).normalized()
 					liegt[i] = true
 					fall.append([i, t, r.x])
@@ -614,8 +614,12 @@ func posen() -> void:
 	var ma = main
 	ma.shot_posen.append(["bo_bahn", func():
 		ma.day_time = 0.5
-		if ma.has_node("KaKamera"):
-			ma.get_node("KaKamera").queue_free()
+		var c := Camera3D.new()
+		c.name = "BoKamera"
+		ma.add_child(c)
+		c.global_position = wo(Vector3(2.2, 3.4, -11.6))
+		c.look_at(wo(Vector3(-0.3, 0.3, 0.5)))
+		c.make_current()
 		ma._pose(wo(Vector3(-0.6, 0.6, -13.4)), wo(Vector3(0, 0.8, 0)), -0.12)
 		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["bo_ziel", func():
@@ -627,6 +631,9 @@ func posen() -> void:
 	ma.shot_posen.append(["bo_rollt", func():
 		ma.ui_root.visible = true
 		ma._pose(wo(Vector3(-0.9, 0.6, 0.2)), wo(Vector3(0.2, 0.6, 5)), -0.2)
+		var c: Camera3D = ma.get_node("BoKamera")
+		c.global_position = wo(Vector3(-1.1, 1.7, 1.6))
+		c.look_at(wo(Vector3(0.1, 0.4, 6.2)))
 		ziel = 0.12
 		_werfen(0.0)
 		while uhr < float(bahn.fall[0][1]) + 0.32:
