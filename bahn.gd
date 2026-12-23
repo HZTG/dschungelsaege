@@ -870,17 +870,6 @@ func selbsttest() -> Array:
 		for p in main._truck_spots(z):
 			if frei_halten(p, 5.0):
 				f.append("bahn: Laster im Weg %s" % p)
-	var tq: float = lerpf(main.ZR[1], main.ZR[2], 0.6)  # TEMP
-	var tp: Vector3 = main._at_q(main.trail_angle(0, tq), tq)
-	var tn := [0, 0]
-	for i in 3000:
-		var tw := randf() * TAU
-		var tt: Vector3 = tp + Vector3(cos(tw), 0, sin(tw)) * randf_range(8.0, 13.0)
-		if main.funktionen.zonenleute._frei(tt, 0.6, main.zone_at(tt)):
-			tn[0] += 1
-		elif frei_halten(tt):
-			tn[1] += 1
-	print("TEMPSCHWEIN ", tn, " ", tp)
 	for z in d.neu.FEST:  # die festen Plätze aus Update 168
 		if frei_halten(d.neu.FEST[z], 3.0):
 			f.append("bahn: Waldneu-Platz in Zone %d liegt auf der Strecke" % z)
