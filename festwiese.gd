@@ -1,5 +1,5 @@
 extends "res://neuort.gd"
-## Update 170 Festwiese an der Nordstraße: drei Camp-Tage lang steht hier der Zirkus (zirkus.gd), danach ist die Wiese leer,
+## Update 170 Festwiese an der Südstraße: drei Camp-Tage lang steht hier der Zirkus (zirkus.gd), danach ist die Wiese leer,
 ## dann kommt für einen Tag der Holzfäller-Wettkampf (wettkampf.gd). Die Tafel sagt immer, was heute ist und was als Nächstes kommt.
 ## Beide Spiele laufen mit einem Knopf ([E], Linksklick, großer Knopf am Handy). Springen bricht ab.
 ## Daten: main.prog.fest170 {t0: erster Tag, zb: {Nummer: [Güte, Name]}, w: {tag, p: {Name: [Punkte x3]}, fertig: [Name]}, siege: {Name: n}}
