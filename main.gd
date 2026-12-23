@@ -7608,8 +7608,7 @@ func _server_tick(delta: float) -> void:
 	monkey_acc += delta
 	while monkey_acc >= 0.05:
 		monkey_acc -= 0.05
-		for i in monkeys.size():
-			_monkey_step(i, 0.05)
+		_affen_schritt()
 	monkey_send_acc += delta
 	if monkey_send_acc >= 0.1:
 		monkey_send_acc = 0.0
@@ -7621,6 +7620,26 @@ func _server_tick(delta: float) -> void:
 		sync_monkeys.rpc(pos, st)
 		if Engine.get_process_frames() % 30 == 0:
 			sync_time.rpc(day_time)
+
+
+## Update 158: Affen, die weit weg von allen Spielern sind, denken nur jeden 5. Schritt (dafür 5-mal so lang).
+const AFFE_FERN := 60.0
+var affen_takt := 0
+
+
+func _affen_schritt() -> void:
+	affen_takt += 1
+	for i in monkeys.size():
+		var m: Dictionary = monkeys[i]
+		var dran := (affen_takt + i) % 5 == 0
+		if m.get("fern", false) and not dran:
+			continue
+		_monkey_step(i, 0.25 if m.get("fern", false) else 0.05)
+		if dran:
+			var fern := true
+			for pl in players_node.get_children():
+				fern = fern and _flat(pl.global_position).distance_squared_to(m.pos) > AFFE_FERN * AFFE_FERN
+			m["fern"] = fern
 
 
 func _monkey_step(i: int, dt: float) -> void:
@@ -15000,9 +15019,13 @@ func _fill_upgrades() -> void:
 const MAX_LVL := 50
 
 
+var xp_knick := 20
+var xp_spaet := 1.025
+
+
 func xp_need(lv: int) -> float:
 	# Update 145: ab Level 21 nur noch +2,5 % je Level, sonst dauerte Zone 18 elf Stunden und Zone 25 war nicht zu erreichen
-	return roundf(120.0 * pow(1.12, mini(lv, 20)) * pow(1.025, maxi(0, lv - 20)))  # 1 XP je gefälltem Baum (auch Domino)
+	return roundf(120.0 * pow(1.12, mini(lv, xp_knick)) * pow(xp_spaet, maxi(0, lv - xp_knick)))  # 1 XP je gefälltem Baum (auch Domino)
 
 
 ## Angezeigtes Level, das Zone z braucht (Zone 2 ab Level 2, Zone 25 ab Level 48)

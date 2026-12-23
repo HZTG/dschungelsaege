@@ -8,6 +8,9 @@ extends Node
 ## 1 an den Sägebock, schickt 1 auf Erkundung, 1 wird Träger. "SIMBOT HELFER" zeigt das Helfer-Geld getrennt
 ## (main.helfer_geld) und seinen Anteil an allem, was in der Stunde reinkam (Verkauf + sonst).
 ## Nicht drin: Früchte/Buffs essen, Minispiele, Fabrik, Schubkarre, Prestige (Grenzen der Messung).
+## Update 158: die Uhr hängt nicht mehr an der Bildrate (Rest-Zeit wird mitgenommen, höchstens SCHRITT Spielzeit je Bild),
+## er kauft auch Waffen, Fähigkeiten und Transport, fällt am Ende den Mega-Baum und druckt "SIMBOT NEU" (was ist neu?) und
+## je Zone die längste Strecke ohne etwas Neues ("SIMBOT LEER"). Der volle Weg läuft damit auf GitHub in einem Lauf.
 
 var main: Node
 var stunden := 10.0
@@ -17,7 +20,6 @@ var warte := 0.0
 var zustand := "suchen"
 var ziel := -1
 var ziel_pos := Vector3.ZERO
-var schlag_t := 0.0
 var schlaege := 0
 var schlaege_liste: Array = []
 var listen := {}      # Zone -> Array der Baum-Indizes, nah an der Mitte zuerst
@@ -34,51 +36,92 @@ var helfer_alt := 0.0
 var waechter_id := -1
 var letzter_ort := Vector3.ZERO
 const KRIT := 0.3       # so oft trifft ein guter Spieler den leuchtenden Ring
-const TIME_SCALE := 25.0
+const SCHRITT := 0.4     # so viel Spielzeit rechnet ein Bild
+const MAX_SCALE := 150.0
+var neu_t := 0.0          # wann zuletzt etwas Neues kam
+var neu_was := "Start"
+var leer := {}            # Zone -> [Minuten, davor, danach]
+var zonen_t := {}         # Zone -> Stunde
+var bilder := 0
 
 
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--simbot="):
 			stunden = float(a.substr(9))
+		if a.begins_with("--xpk="):
+			main.xp_knick = int(a.substr(6))
+		if a.begins_with("--xps="):
+			main.xp_spaet = float(a.substr(6))
 
 
 func _process(delta: float) -> void:
 	if not aktiv:
 		if main.in_game and main.local_player and not main.prog.is_empty():
 			aktiv = true
-			Engine.time_scale = TIME_SCALE
+			Engine.time_scale = 25.0
 			Engine.max_physics_steps_per_frame = 16
+			Engine.max_fps = 0
+			main.hud2.set_process(false)  # Anzeige braucht hier niemand
 			geld_alt = main.money
 			zone_alt = main.unlocked_zone
 			letzter_ort = main._flat(main.station_pos.muehle)
 			print("SIMBOT start geld=%s zone=%d" % [main.fmt(main.money), main.unlocked_zone])
 		return
 	uhr += delta
+	bilder += 1
+	Engine.time_scale = lerpf(Engine.time_scale, clampf(SCHRITT * Engine.time_scale / maxf(delta, 0.0001), 5.0, MAX_SCALE), 0.1)
 	_buchen()
 	if main.unlocked_zone != zone_alt:
 		zone_alt = main.unlocked_zone
+		zonen_t[zone_alt] = uhr / 3600.0
+		neu("Zone %d" % zone_alt)
 		print("SIMBOT ZONE %d nach %.2f Std (lvl %d, werkzeug %d %s, rucksack %d)" % [zone_alt, uhr / 3600.0, int(main.prog.get("lvl", 0)), main.tool_level, main.TOOL_TIERS[main.tool_tier()].name, main.bag_cap(1)])
 	if uhr >= std_naechste:
 		_bericht()
 		std_naechste += 3600.0
-	if uhr >= stunden * 3600.0:
-		print("SIMBOT ende nach %.1f Std" % (uhr / 3600.0))
-		Engine.time_scale = 1.0
-		get_tree().quit()
+	if uhr >= stunden * 3600.0 or main.won:
+		_ende()
 		return
-	if warte > 0.0:
-		warte -= delta
-		return
-	match zustand:
-		"suchen":
-			_suchen()
-		"hacken":
-			_hacken(delta)
-		"sammeln":
-			_sammeln()
-		"waechter":
-			_waechter(delta)
+	warte -= delta
+	for _n in 30:  # mehrere Schritte je Bild, die Zeit dazwischen geht nicht verloren
+		if warte > 0.0:
+			break
+		match zustand:
+			"suchen":
+				_suchen()
+			"hacken":
+				_hacken()
+			"sammeln":
+				_sammeln()
+			"waechter":
+				_waechter()
+
+
+## etwas Neues für den Spieler: merkt sich die längste Strecke ohne Neues in jeder Zone
+func neu(was: String) -> void:
+	var m := (uhr - neu_t) / 60.0
+	var z: int = main.unlocked_zone - (1 if was.begins_with("Zone ") else 0)
+	if m > float(leer.get(z, [0.0])[0]):
+		leer[z] = [m, neu_was, was]
+	print("SIMBOT NEU %.2f Std Zone %d: %s (nach %.0f min)" % [uhr / 3600.0, main.unlocked_zone, was, m])
+	neu_t = uhr
+	neu_was = was
+
+
+func _ende() -> void:
+	set_process(false)
+	if not main.won:
+		neu("Ende der Messung")
+	for z in leer:
+		print("SIMBOT LEER Zone %d: %.0f min zwischen %s und %s" % [z, leer[z][0], leer[z][1], leer[z][2]])
+	var weg := []
+	for z in zonen_t:
+		weg.append("z%d %.1f" % [z, zonen_t[z]])
+	print("SIMBOT WEG %s %s" % [", ".join(weg), "Mega-Baum %.1f" % (uhr / 3600.0) if main.won else ""])
+	print("SIMBOT ende nach %.1f Std (%d Bilder)" % [uhr / 3600.0, bilder])
+	Engine.time_scale = 1.0
+	get_tree().quit()
 
 
 ## Geld, das nicht vom Verkauf kommt (Helfer, Aufträge, Level-Geschenke ...)
@@ -121,6 +164,8 @@ func _liste(z: int) -> Array:
 
 
 func _suchen() -> void:
+	if waechter_id < 0 and main.unlocked_zone >= main.MAX_ZONE and main.specials.has(0) and not main.won:
+		waechter_id = 0  # der Mega-Baum
 	if waechter_id >= 0:
 		zustand = "waechter"
 		return
@@ -132,7 +177,7 @@ func _suchen() -> void:
 	zeiger[z] = k
 	if k >= l.size():
 		print("SIMBOT keine Bäume mehr in Zone %d" % z)
-		warte = 60.0
+		warte += 60.0
 		return
 	# wie ein Mensch: unter den 60 lagernächsten Bäumen den, der gerade am nächsten steht (sonst springt er quer übers Camp)
 	ziel = l[k]
@@ -145,25 +190,21 @@ func _suchen() -> void:
 	ziel_pos = main.tree_pos(ziel)
 	var weg: Vector3 = letzter_ort - ziel_pos
 	var stand: Vector3 = ziel_pos + (weg.normalized() if weg.length() > 0.1 else Vector3.BACK) * (main.tree_r(ziel) + 1.0)
-	warte = letzter_ort.distance_to(stand) / _tempo()
+	warte += letzter_ort.distance_to(stand) / _tempo()
 	_spieler().global_position = stand + Vector3(0, 1, 0)
 	letzter_ort = stand
 	schlaege = 0
-	schlag_t = 0.0
 	zustand = "hacken"
 
 
-func _hacken(delta: float) -> void:
+func _hacken() -> void:
 	_spieler().global_position = letzter_ort + Vector3(0, 1, 0)
 	if main.t_state[ziel] != 0:
 		schlaege_liste.append(schlaege)
-		warte = main.fall_time(ziel) + 2.0
+		warte += main.fall_time(ziel) + 2.0
 		zustand = "sammeln"
 		return
-	schlag_t -= delta
-	if schlag_t > 0.0:
-		return
-	schlag_t = main.tool_cd()
+	warte += main.tool_cd()
 	main.last_hit[1] = 0
 	main.req_chop(ziel, randf() < KRIT)
 	schlaege += 1
@@ -187,7 +228,7 @@ func _verkaufen() -> void:
 		if d < bd:
 			bd = d
 			best = main._flat(p)
-	warte = bd / _tempo() + 4.0
+	warte += bd / _tempo() + 4.0
 	_spieler().global_position = best + Vector3(0, 1, 0)
 	lager_dran = not lager_dran
 	if lager_noetig > 0 and lager_dran:  # für den Stations-Ausbau: jede zweite Ladung ins Holzlager, den Rest verkauft er
@@ -209,6 +250,7 @@ func _kaufen() -> void:
 	_helfer_jobs()
 	for z in main.funktionen.wunder.WUNDER:  # der Weg zur Landmarke zählt mit 60 s
 		if main.funktionen.wunder.wecken(z):
+			neu("Wunder %d" % z)
 			print("SIMBOT WUNDER %d wach nach %.2f Std" % [z, uhr / 3600.0])
 			warte += 60.0
 	for st in ["kraft", "haendler", "tragen"]:
@@ -238,7 +280,10 @@ func _optionen() -> Array:
 			s["an"] = true  # Kettensäge zusammenbauen (die Teile-Suche zählt hier nicht als Zeit)
 			main.prog["saege"] = s
 			print("SIMBOT %.1f Std: Kettensäge gebaut (ohne Teile-Suche)" % (uhr / 3600.0))
-		o.append([main.tool_price(), func(): main.req_buy("tool")])
+		o.append([main.tool_price(), func():
+			main.req_buy("tool")
+			if main.tool_level % 5 == 0:
+				neu(main.TOOL_TIERS[main.tool_tier()].name)])
 	if main.bag_level < cap:
 		o.append([main.bag_price(), func(): main.req_buy("bag")])
 	if main.mill_level < cap:
@@ -254,14 +299,34 @@ func _optionen() -> Array:
 			o.append([main.zone_kosten(nz), func(): main.req_buy("zone")])
 	for k in main.UPGRADES:
 		if main.upg_lock(k) == "":
-			o.append([main.upg_price(k), func(): main.req_upg(k)])
+			o.append([main.upg_price(k), func():
+				main.req_upg(k)
+				if main.u(k) == 1:
+					neu("Upgrade " + str(main.UPGRADES[k][1]))])
 	for st in main.stationen.KAT_ST:
 		if main.stationen.ausbau_lock(st) == "":
 			var h: int = main.stationen.ST_HOLZ[main.stationen.stufe(st) + 1]
 			if main.wood_store < h:
 				lager_noetig = maxi(lager_noetig, h - main.wood_store)
 			else:
-				o.append([main.stationen.ausbau_preis(st), func(): main.stationen.req_ausbau(st)])
+				o.append([main.stationen.ausbau_preis(st), func():
+					main.stationen.req_ausbau(st)
+					neu("Ausbau %s %d" % [st, main.stationen.stufe(st)])])
+	if main.weapon_level < main.WEAPONS.size() and main.unlocked_zone >= int(main.WEAPONS[main.weapon_level].zone):
+		var w: Dictionary = main.WEAPONS[main.weapon_level]
+		o.append([w.price * main.geld_s(), func():
+			main.req_buy("weapon")
+			neu("Waffe " + str(w.name))])
+	for k in main.faehig.LISTE:
+		if main.faehig.stufe(k) < main.faehig.grenze(k):
+			o.append([main.faehig.preis(k), func():
+				main.req_buy(k)
+				neu("Fähigkeit %s %d" % [main.faehig.LISTE[k].name, main.faehig.stufe(k)])])
+	for k in main.TRANSPORT_ZONE:
+		if main._transport_can(k):
+			o.append([main.transport_price(k), func():
+				main.req_buy(k)
+				neu("Transport " + str(k))])
 	var hm = main.hmarkt
 	if hm and hm.crew().size() < hm.plaetze() and not main.prog.get("bew", []).is_empty():
 		o.append([hm.preis(main.prog.bew[0]), func():
@@ -298,9 +363,10 @@ func _helfer_jobs() -> void:
 			main.berufe.setzen(k, "traeger")
 
 
-func _waechter(delta: float) -> void:
+func _waechter() -> void:
 	if waechter_id < 0 or not main.specials.has(waechter_id) or float(main.specials[waechter_id].hp) <= 0.0:
 		if waechter_id >= 0:
+			neu("Wächter")
 			print("SIMBOT %.2f Std: Wächter vor Zone %d gefällt" % [uhr / 3600.0, main.unlocked_zone + 1])
 		waechter_id = -1
 		zustand = "suchen"
@@ -312,14 +378,11 @@ func _waechter(delta: float) -> void:
 	var s: Dictionary = main.specials[ziel_id]
 	var stand: Vector3 = main._flat(s.pos) + Vector3(float(s.r) + 1.5, 0, 0)
 	if letzter_ort.distance_to(stand) > 3.0:
-		warte = letzter_ort.distance_to(stand) / _tempo()
+		warte += letzter_ort.distance_to(stand) / _tempo()
 		letzter_ort = stand
 		return
 	_spieler().global_position = stand + Vector3(0, 1, 0)
-	schlag_t -= delta
-	if schlag_t > 0.0:
-		return
-	schlag_t = main.tool_cd()
+	warte += main.tool_cd()
 	main.last_hit[1] = 0
 	main.req_chop_special(ziel_id, randf() < KRIT)
 
