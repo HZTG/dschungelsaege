@@ -98,7 +98,7 @@ func bauen() -> void:
 	wand.name = "BilderWand"
 	main.add_child(wand)
 	fk.teil(wand, "funde", "LeuteWand", Vector3.ZERO)
-	fk.schild(wand, "UNSERE LEUTE", Vector3(0, 3.32, 0.06), 56, Color(0.35, 0.16, 0.05))
+	_schrift(wand, "UNSERE LEUTE", Vector3(0, 3.32, 0.06), 56, Color(0.35, 0.16, 0.05))
 	fk.kollision(wand, [[Vector3(5.0, 3.8, 0.4), Vector3(0, 1.9, 0.25)]])
 	for i in BILDER:
 		var n := Node3D.new()
@@ -107,8 +107,8 @@ func bauen() -> void:
 		wand.add_child(n)
 		fk.teil(n, "funde", "LeuteRahmen", Vector3.ZERO)
 		var b := {"n": n, "wer": "", "sk": -1, "bueste": null}
-		b["name"] = fk.schild(n, "", Vector3(0, -0.43, -0.085), 24, Color(0.25, 0.13, 0.04))
-		b["zeile"] = fk.schild(n, "", Vector3(0, -0.54, -0.085), 14, Color(0.4, 0.24, 0.1))
+		b["name"] = _schrift(n, "", Vector3(0, -0.43, -0.085), 24, Color(0.25, 0.13, 0.04))
+		b["zeile"] = _schrift(n, "", Vector3(0, -0.54, -0.085), 14, Color(0.4, 0.24, 0.1))
 		b["wimpel"] = fk.teil(n, "funde", "LeuteWimpel", Vector3(0.36, 0.44, -0.09))
 		for l in [b.name, b.zeile]:
 			l.visibility_range_end = 18.0
@@ -124,17 +124,24 @@ func bauen() -> void:
 		var h := {"n": n, "wer": "-", "sk": -1, "frei": fk.teil(n, "funde", "FreundPlatz", Vector3(0, 0, -1.5)), "haus": Node3D.new()}
 		h.haus.visible = false
 		n.add_child(h.haus)
-		h["frei_text"] = fk.schild(h.frei, "Platz für\neinen Freund", Vector3(0, 1.05, -0.105), 24, Color(0.3, 0.16, 0.06))
+		h["frei_text"] = _schrift(h.frei, "Platz für\neinen Freund", Vector3(0, 1.05, -0.105), 24, Color(0.3, 0.16, 0.06))
 		fk.teil(h.haus, "funde", "FreundHuette", Vector3.ZERO)
 		h["tuer"] = fk.teil(h.haus, "funde", "FreundTuer", Vector3(0.46, 0.2, -1.25), PI)
 		h["licht"] = fk.teil(h.haus, "funde", "FreundLicht", Vector3.ZERO)
-		h["schild"] = fk.schild(h.haus, "", Vector3(0, 2.3, -1.465), 26, Color(0.25, 0.13, 0.04))
+		h["schild"] = _schrift(h.haus, "", Vector3(0, 2.3, -1.465), 26, Color(0.25, 0.13, 0.04))
 		h.schild.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		var k: StaticBody3D = fk.kollision(n, [[Vector3(3.0, 3.4, 2.9), Vector3(0, 1.7, 0)]])
 		h["form"] = k.get_child(0)
 		h.form.disabled = true
 		huetten.append(h)
 	_platz()
+
+
+## Schrift direkt auf dem Holz, ohne Zettel dahinter
+func _schrift(n: Node3D, text: String, pos: Vector3, gr: int, farbe: Color) -> Label3D:
+	var l: Label3D = fk.schild(n, text, pos, gr, farbe)
+	l.set_meta("schrift_frei", true)
+	return l
 
 
 func _platz() -> void:

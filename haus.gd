@@ -321,7 +321,7 @@ func moebel_platz(k: String, st: int) -> Array:
 		"andenken":
 			return [Vector3(inn - 0.04, f, -0.4), PI / 2]
 		"zaehl":
-			return [Vector3(-inn + 0.04, f, -0.95), -PI / 2]
+			return [Vector3(-inn + 0.04, f, -1.12), -PI / 2]
 		"tisch":
 			return [Vector3(0.12, f, inn - 0.55), 0.0]
 		"teppich":
