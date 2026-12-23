@@ -242,7 +242,7 @@ class Stille extends "res://grossmoment.gd":
 			n.set_meta("oben", 1.0 if int(st()[0]) >> i & 1 else 0.0)
 			sterne.append(n)
 		for i in 5:  # wer hier wohnt, schläft tief
-			var a := modell(EGLB, "KitzLiegt", Vector3.ZERO, i * 1.7) if i < 3 else fremd("transport", "Kapi")
+			var a := modell(EGLB, "KitzLiegt", Vector3.ZERO, i * 1.7) if i < 3 else fremd("tierhof", "KapiGanz")
 			a.global_position = sp.auf(sp.lang() * (0.15 + 0.17 * i), 1.9 if i % 2 else -1.9)
 			if i >= 3:
 				a.scale = Vector3(1, 0.62, 1)

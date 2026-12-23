@@ -61,12 +61,6 @@ func _ding(mesh: String, wo_: Vector3, eltern: Node3D) -> MeshInstance3D:
 
 
 func bauen() -> void:
-	var tq := Time.get_ticks_usec()
-	_bauen_m()
-	print('MESS spaet_riese ', Time.get_ticks_usec() - tq)
-
-
-func _bauen_m() -> void:
 	_ding("Tal", Vector3.ZERO, node)
 	huefte = Node3D.new()
 	node.add_child(huefte)

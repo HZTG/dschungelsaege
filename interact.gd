@@ -804,7 +804,7 @@ func _huelle(m: ShaderMaterial) -> MeshInstance3D:
 
 func _netz(v: MeshInstance3D) -> Mesh:
 	var g := v.global_basis.get_scale()
-	var dick := HUELLE / maxf(0.05, (g.x + g.y + g.z) / 3.0)
+	var dick := HUELLE / maxf(0.05, absf(g.x + g.y + g.z) / 3.0)   # gespiegelte Teile haben negatives Maß
 	var key := [v.mesh, snappedf(dick, 0.005)]
 	if not netze.has(key):
 		if netze.size() > 60:

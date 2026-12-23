@@ -105,13 +105,7 @@ func bauen() -> void:
 	spaet.bauen()
 	insel.bauen()
 	wald.bauen()
-	var tq := Time.get_ticks_usec()
 	bahn.bauen()
-	print('MESS bahn.bauen ', Time.get_ticks_usec() - tq)
-	tq = Time.get_ticks_usec()
-	for i in 220000:
-		bahn.frei_halten(Vector3(i % 700 - 350, 0, i % 611))
-	print('MESS 220000 frei_halten ', Time.get_ticks_usec() - tq)
 
 
 ## Bäume und Gras wachsen nicht auf Außenposten, Wegweisern und dem Karawanen-Platz

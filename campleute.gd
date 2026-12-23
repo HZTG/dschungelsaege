@@ -133,6 +133,8 @@ func hinweise() -> Array:
 			h.append("In der Zone %s spielt einer ganz allein Musik. Hört ihm doch mal zu." % main.ZONES[z].name)
 	if fk.camptiere.tapir_wartet():
 		h.append("Im Wald %s quiekt etwas unter einem Baumstamm. Ich hab ja Rücken, geht ihr!" % _richtung(fk.camptiere.tapir_ort()))
+	if fk.tierhof.nest_ort() != Vector3.INF:  # Update 170
+		h.append("Im Wald %s piept etwas in einem Nest. Ich komme da mit dem Rücken nicht runter." % _richtung(fk.tierhof.nest_ort()))
 	if main.unlocked_zone >= 5 and main.leben.enten_found().size() < main.leben.ENTEN_N:
 		h.append("Beim alten Tempel hat neulich etwas gequakt. Es war gelb und ganz aus Gummi.")
 	return h

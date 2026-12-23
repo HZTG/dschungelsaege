@@ -119,12 +119,6 @@ func _ding(mesh: String, p: Vector3, eltern: Node3D = null, ry := 0.0) -> MeshIn
 
 
 func bauen() -> void:
-	var tq := Time.get_ticks_usec()
-	_bauen_m()
-	print('MESS schildinsel ', Time.get_ticks_usec() - tq)
-
-
-func _bauen_m() -> void:
 	_ding("Panzer", Vector3.ZERO)
 	steg = _ding("Steg", Vector3.ZERO)
 	kopf = _ding("Kopf", Vector3(0, 0.4, -15.2))
