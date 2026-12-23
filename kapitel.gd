@@ -328,7 +328,7 @@ func gebaut(w: int, seite: int) -> void:
 		main.confetti_at(n.global_position + Vector3(0, 3, 0))
 		main.play_sfx("buy", n.global_position, 0.0))
 	if main.film.kann() and fk.nah(node, 60.0):
-		main.film.starten(AABB(n.global_position - Vector3(1.2, 0, 1.2), Vector3(2.4, 3.4, 2.4)), node.global_basis * Vector3(0, 0, -1), tr(WAHL[w][seite + 1][0]), WAHL[w][seite + 1][1], func(_t: float): pass, func(): pass)
+		main.film.starten(AABB(n.global_position - Vector3(0.7, 0, 0.7), Vector3(1.4, 2.6, 1.4)), node.global_basis * Vector3(0, 0, -1), tr(WAHL[w][seite + 1][0]), WAHL[w][seite + 1][1], func(_t: float): pass, func(): pass)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -618,13 +618,15 @@ func _wahl_kachel(r: Node, w: int, i: int) -> void:
 	elif w == IMMER:
 		txt += "\n" + tr("Diese Entscheidung gilt für immer.") if war == i else ""
 	var k: PanelContainer = g.kachel(r, "", g.GOLD, ("✓ " if war == i else "") + tr(e[0]), txt, kn, "card_max" if war == i else ("card" if war < 0 or w != IMMER else "card_off"))
-	var root := Node3D.new()
-	_stueck(root, w, i, Vector3.ZERO, 1.0)
-	root.rotation.y = PI + 0.35
+	var b := TextureRect.new()
+	b.texture = main.icon_tex("wahl_%d_%d" % [w, i])
+	b.custom_minimum_size = Vector2(300, 170)
+	b.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	b.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	b.set_meta("med", true)
 	var sp: VBoxContainer = g.spalte(k)
-	var svc: Control = main.menues.preview(sp, root, Vector2(300, 190), 8.2, 3.0, 1.9)
-	svc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	sp.move_child(svc, 0)
+	sp.add_child(b)
+	sp.move_child(b, 0)
 
 
 # ---------------------------------------------------------------- Prüfen

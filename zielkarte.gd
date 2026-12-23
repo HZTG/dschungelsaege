@@ -50,13 +50,13 @@ func naechstes() -> Dictionary:
 			return s
 	if int(m.carry.get(m._my_id(), 0)) >= m.bag_cap():
 		return _z("voll", "st_muehle", "Dein Rucksack ist voll", "Bring das Holz zu einem grünen Kreis und verkauf es.", m.hud2.abgabe(pp), "Abgabe", true)
+	var merk: Dictionary = m.funktionen.gepaeck.gemerkt()  # Update 162: was man sich selbst gemerkt hat, geht vor
+	if not merk.is_empty():
+		return merk
 	if m.kunden:
 		var kf: Dictionary = m.kunden.wartet_auf_mich()
 		if not kf.is_empty():
 			return _z("kunde", "st_schreinerei", "%s wartet auf dich" % m.KUNDEN[kf.k].n, "Gib das Möbel an der Schreinerei ab.", kf.n.global_position, "Kunde", true)
-	var merk: Dictionary = m.funktionen.gepaeck.gemerkt()  # Update 162: was man sich selbst gemerkt hat, geht vor
-	if not merk.is_empty():
-		return merk
 	var nz: int = m.unlocked_zone + 1
 	var ende: bool = m.unlocked_zone >= m.MAX_ZONE
 	var lf: int = 0 if ende else m.lvl_fehlt(nz)
@@ -117,7 +117,7 @@ func _lumi(tut: Node) -> Dictionary:
 			return _z("lumi_bau", "st_huette", tr("Bau: %s" % name), "Dein Geld reicht. Drück [E] an der Bautafel.", bb.tafel_ort(k), "Bautafel", true)
 		return {}  # noch zu arm: Bäume fällen, gespart wird für das Gebäude
 	var kurz: Array = LUMI.get(bed, ["fee", "Hör auf Lumi"])
-	return _z("lumi%d" % i, kurz[0], kurz[1], tr("Lumi zeigt dir den Weg. Schritt %d von %d." % [i + 1, tut.basis]) if i < tut.basis else str(s[1]), tut.ziel, "Lumi", true)
+	return _z("lumi%d" % i, kurz[0], kurz[1], tr("Lumi zeigt dir den Weg.\nSchritt %d von %d." % [i + 1, tut.basis]) if i < tut.basis else str(s[1]), tut.ziel, "Lumi", true)
 
 
 func _satz(t: String) -> String:
@@ -235,7 +235,7 @@ func tick() -> void:
 func _zeigen() -> void:
 	var m = main
 	kopf.text = tr(ziel.titel)
-	text.text = tr(ziel.text)
+	text.text = ziel.text if str(ziel.id).begins_with("kauf_") else tr(ziel.text)  # Kauf-Texte sind schon übersetzt
 	var wo := ""
 	if ziel.pos != Vector3.INF:
 		var weit: int = roundi(m._flat(m.local_player.global_position).distance_to(m._flat(ziel.pos))) if m.local_player else 0
