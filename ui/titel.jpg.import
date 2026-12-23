@@ -2,12 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c5infyef8wvr"
-valid=false
+uid="uid://03gnuovwhp1n"
+path="res://.godot/imported/titel.jpg-3990dfc5c8afd5b329aa79c66cded94e.ctex"
+metadata={
+"vram_texture": false
+}
 
 [deps]
 
 source_file="res://ui/titel.jpg"
+dest_files=["res://.godot/imported/titel.jpg-3990dfc5c8afd5b329aa79c66cded94e.ctex"]
 
 [params]
 
