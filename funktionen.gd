@@ -41,6 +41,7 @@ var flohmarkt: Node
 var musikanten: Node
 var messen: Node
 var gitarre: Node           # Update 149: eigene Gitarre der Spieler
+var campmitte: Node         # Update 159: Ableger, Such-Pfahl, Camp-Farben, Vorher und heute
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
@@ -60,7 +61,11 @@ func _ready() -> void:
 			["wetterwette", "res://wetterwette.gd", "WetterWette"], ["brunnen", "res://brunnen.gd", "Wunschbrunnen"], ["duell", "res://duell.gd", "Duell"],
 			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"], ["gitarre", "res://gitarre.gd", "Gitarre"],
 			["badehaus", "res://badehaus.gd", "Badehaus"], ["wetterhaus", "res://wetterhaus.gd", "Wetterstation"], ["papier", "res://papier.gd", "Papiermuehle"], ["zeitung", "res://zeitung.gd", "Zeitung"],
+<<<<<<< HEAD
 			["harzkueche", "res://harzkueche.gd", "Harzkueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["wunder", "res://wunder.gd", "WunderGarten"], ["polaroid", "res://polaroid.gd", "Polaroid"], ["mitspieler", "res://mitspieler.gd", "Mitspieler"]]:
+=======
+			["harzkueche", "res://harzkueche.gd", "Harzkueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["wunder", "res://wunder.gd", "WunderGarten"], ["polaroid", "res://polaroid.gd", "Polaroid"], ["campmitte", "res://campmitte.gd", "CampMitte"]]:
+>>>>>>> r159-camp1
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)

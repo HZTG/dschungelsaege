@@ -3,6 +3,8 @@ extends Node
 ## Am Anfang stehen nur das Lagerfeuer und ein Sägebock zum Verkaufen. Jedes Gebäude hat seinen festen, abgesteckten Platz (lagerplan.gd).
 ## [E] an der Bautafel bezahlt, dann steht ein Gerüst da und der Baumeister hämmert 1 bis 3 Minuten: das echte Gebäude wächst
 ## Stück für Stück von unten nach oben. Mithämmern ([E]) macht es schneller. Zum Schluss kommt eine kurze Filmszene (film.gd).
+## Update 159: auf der Bautafel dreht sich ein kleines Holzmodell genau von dem, was bestellt ist; ein Handwerker sägt die Balken zu,
+## einer trägt Bretter ans Gerüst, die anderen hämmern.
 ## Ausbauten der Stationen (stationen.req_ausbau) laufen genauso, danach ist die Station sichtbar größer (Anbauten: art/baustelle.py).
 ## Die Gebäude selbst gibt es immer (Module bleiben, wie sie sind); solange nicht gebaut ist, sind sie unsichtbar, ohne Kollision und ohne [E].
 ## Daten: prog.gebaut {Schlüssel: true}, prog.baustelle {Schlüssel: [Rest-Sekunden, Dauer, Bezahler]}. Der Gastgeber rechnet, rpc stand hält alle gleich.
@@ -20,9 +22,10 @@ const BAU := {
 	"werkstatt": ["Werkstatt", 1, 0.55, ["Werkstatthalle"], "Basteln, Äxte, Werkzeuge"],
 	"holzhof": ["Holzhof", 2, 0.15, ["Holzhof", "Laster"], "Alles Holz kommt hier an"],
 	"huette": ["Helfer-Markt", 2, 0.2, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
-	"platz": ["Tafeln am Lagerfeuer", 2, 0.06, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente"], "Team-Ziele, Logbuch und mehr"],
+	"platz": ["Tafeln am Lagerfeuer", 2, 0.06, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Logbuch und mehr"],
 	"altar": ["Ur-Altar", 2, 0.3, ["altar", "Abschiedstafel"], "Hier lernst du Talente"],
 	"fotowand": ["Foto-Wand", 2, 0.05, ["FotoWand"], "Deine Bilder für alle"],
+	"freunde": ["Freunde-Hütten", 2, 0.05, ["FreundeHuetten"], "Eine Hütte für jeden Freund"],
 	"schrank": ["Kleiderschrank", 2, 0.05, ["Kleiderschrank"], "Hüte, Bart und Kleidung"],
 	"badehaus": ["Badehaus", 2, 0.12, ["Badehaus"], "Sauber und flink"],
 	"markthalle": ["Markthalle", 3, 0.15, ["Markthalle"], "Auktion, Preise und Brot"],
@@ -673,8 +676,11 @@ func _neu(k: String, art: String) -> Dictionary:
 	s["leute"] = []
 	_arbeiter(s, "holz", Vector3(tl.x + 1.9, 0, -t * 0.5 - 0.25), PI, 3)
 	_arbeiter(s, "affe", Vector3(b * 0.5 + 0.15, 0, 0.0), PI / 2, 0)
-	if b > 14.0:
-		_arbeiter(s, "holz", Vector3(b * 0.22, 0, -t * 0.5 - 0.25), PI, 5)
+	if b > 9.0:
+		_saeger(s, Vector3(b * 0.5 - 1.7, 0, -t * 0.5 - 1.35))
+	if b > 7.0:
+		_traeger(s, tl.x + 4.4, b * 0.5 - (3.6 if b > 9.0 else 0.6), -t * 0.5 - 0.35)
+	_modell(s, tafel)
 	return s
 
 
@@ -753,6 +759,117 @@ func _geruest(s: Dictionary, b: float, t: float) -> void:
 		s.stock.append(st)
 	s["leiter"] = _teil(s.n, "Leiter", Vector3(b * 0.5 + 0.35, 0, t * 0.2), PI / 2)
 	s.leiter.rotation.z = 0.12
+
+
+## Handwerker am Sägebock: die Säge geht durch den Stamm, der für das Bestellte gebraucht wird
+func _saeger(s: Dictionary, pos: Vector3) -> void:
+	var o := Node3D.new()
+	o.position = pos
+	s.n.add_child(o)
+	for e in ["Saegeplatz", "Saege"]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = main.glb_mesh("res://models/funde.glb", e)
+		mi.visibility_range_end = NAH
+		o.add_child(mi)
+	var blatt: Node3D = o.get_child(1)
+	blatt.position = Vector3(0.12, 0.86, 0)
+	blatt.rotation.y = -PI / 2
+	_arbeiter(s, "holz", pos + Vector3(0.05, 0, 0.95), 0.0, 5)
+	var f: Dictionary = s.leute[-1]
+	f["rolle"] = "saege"
+	f["blatt"] = blatt
+	(f.arm_r as Node3D).get_child((f.arm_r as Node3D).get_child_count() - 1).visible = false  # hat die Säge in der Hand
+
+
+## Einer trägt Bretter vom Stapel zum Gerüst und geht leer zurück
+func _traeger(s: Dictionary, von: float, bis: float, z: float) -> void:
+	if bis - von < 2.0:
+		return
+	_arbeiter(s, "holz", Vector3(von, 0, z - 0.9), -PI / 2, 7)
+	var f: Dictionary = s.leute[-1]
+	f["rolle"] = "trag"
+	f["von"] = von
+	f["bis"] = bis
+	var last := MeshInstance3D.new()
+	last.mesh = main.glb_mesh("res://models/funde.glb", "Brettlast")
+	last.position = Vector3(-0.32, 1.22, 0.0)
+	(f.k as Node3D).add_child(last)
+	f["last"] = last
+	(f.arm_r as Node3D).get_child((f.arm_r as Node3D).get_child_count() - 1).visible = false
+
+
+## Kleines Holzmodell vom Bestellten auf der Bautafel (ein Netz, ein Material)
+const MODELL_GR := 1.5
+static var modell_stoff: StandardMaterial3D
+func _modell(s: Dictionary, tafel: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var inv: Transform3D = (s.puppe.n as Node3D).global_transform.affine_inverse()
+	for band in s.puppe.baender:
+		for mi in band.get_children():
+			for i in mi.mesh.get_surface_count():
+				st.append_from(mi.mesh, i, inv * mi.global_transform)
+	var netz: ArrayMesh = st.commit()
+	if netz == null or netz.get_surface_count() == 0:
+		return
+	if modell_stoff == null:
+		modell_stoff = StandardMaterial3D.new()
+		modell_stoff.albedo_color = Color(0.98, 0.76, 0.46)
+		modell_stoff.albedo_texture = load("res://textures/mix_holz_glatt.png")
+		modell_stoff.uv1_triplanar = true
+		modell_stoff.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		modell_stoff.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+		modell_stoff.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	var b := netz.get_aabb()
+	var g := MODELL_GR / maxf(b.size.x, maxf(b.size.y, b.size.z))
+	var dreh := Node3D.new()
+	dreh.position = Vector3(0, 2.62, 0)
+	tafel.add_child(dreh)
+	main.funktionen.rolle(dreh, 0.85, 0.08, Vector3(0, -0.04, 0), Color(0.5, 0.3, 0.17), 14)
+	main.funktionen.rolle(dreh, 0.1, 0.45, Vector3(0, -0.3, 0), Color(0.4, 0.24, 0.13), 6)
+	var mi := MeshInstance3D.new()
+	mi.mesh = netz
+	mi.material_override = modell_stoff
+	mi.scale = Vector3.ONE * g
+	mi.position = -Vector3(b.get_center().x, b.position.y, b.get_center().z) * g
+	mi.visibility_range_end = 60.0
+	dreh.add_child(mi)
+	s["modell"] = dreh
+
+
+## Sägen und Tragen, statt nur zu hämmern. true = erledigt
+func _handwerk(fg: Dictionary, delta: float, weit: float) -> bool:
+	var vor: float = fg.phase
+	match fg.get("rolle", ""):
+		"saege":
+			fg.phase = vor + delta * 5.0
+			var zug := sin(fg.phase)
+			(fg.blatt as Node3D).position.z = 0.1 + zug * 0.22
+			(fg.arm_r as Node3D).rotation.x = 1.05 - zug * 0.35
+			(fg.arm_l as Node3D).rotation.x = 0.9
+			(fg.k as Node3D).rotation.x = -0.12 - zug * 0.06
+			if int(vor / TAU) != int(fg.phase / TAU) and weit < 24.0:
+				var p: Vector3 = (fg.blatt as Node3D).global_position
+				main.chips(p, Color(0.95, 0.8, 0.5), 3)
+				main.play_sfx("klack", p, -16.0, 0.6)
+			return true
+		"trag":
+			var weg: float = fg.bis - fg.von
+			fg.phase = vor + delta * 1.1
+			var t := fmod(fg.phase, weg * 2.0)
+			var hin := t < weg
+			(fg.n as Node3D).position.x = fg.von + (t if hin else weg * 2.0 - t)
+			(fg.n as Node3D).rotation.y = -PI / 2 if hin else PI / 2
+			(fg.last as Node3D).visible = hin
+			var s := sin(fg.phase * 7.0)
+			(fg.arm_l as Node3D).rotation.x = 2.5 if hin else -s * 0.5
+			(fg.arm_r as Node3D).rotation.x = s * 0.5
+			(fg.k as Node3D).position.y = absf(s) * 0.04
+			if fg.has("bein_l"):
+				(fg.bein_l as Node3D).rotation.x = s * 0.55
+				(fg.bein_r as Node3D).rotation.x = -s * 0.55
+			return true
+	return false
 
 
 func _arbeiter(s: Dictionary, art: String, pos: Vector3, ry: float, skin: int) -> void:
@@ -926,7 +1043,11 @@ func _bau_bild(k: String, s: Dictionary, delta: float, f := -1.0) -> void:
 			s.stock[i].visible = true
 			s.stock[i].scale.y = 0.05
 			s.stock[i].create_tween().tween_property(s.stock[i], "scale:y", 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if s.has("modell"):
+		s.modell.rotation.y += delta * 0.5
 	for fg in s.leute:
+		if _handwerk(fg, delta, weit):
+			continue
 		var vor: float = fg.phase
 		fg.phase = vor + delta * 7.5
 		var schwung := sin(fg.phase)
