@@ -66,22 +66,44 @@ func heute_schon(z: int) -> bool:
 
 # ---------------------------------------------------------------- Weg und Bühne im Wald
 
+## Der Trampelpfad, der am nächsten am Rastlager vorbeiführt: [Pfad, Abstand vom Camp, Entfernung zum Lager]
+var _pfade := {}
+
+func pfad(z: int) -> Array:
+	if _pfade.has(z):
+		return _pfade[z]
+	var ziel: Vector3 = main._flat(main.draussen.posten.spot(z).pos)
+	var r0: float = main._eucl_c(ziel)
+	var best := [0, r0, 1e9]
+	for k in main.TRAILS:
+		for i in range(-40, 41):
+			var d := pfad_punkt(k, r0 + i * 2.0).distance_to(ziel)
+			if d < best[2]:
+				best = [k, r0 + i * 2.0, d]
+	_pfade[z] = best
+	return best
+
+
+func pfad_punkt(k: int, r: float) -> Vector3:
+	var a: float = main.trail_angle(k, r)
+	return main._flat(main.CENTER) + Vector3(cos(a), 0, sin(a)) * r
+
+
 ## Wo die Bühne am Rastlager steht: gegenüber auf der anderen Seite vom Pfad, dort, wo die wenigsten Bäume sind. +X zeigt zur Band
 var _orte := {}
 
 func buehnen_ort(z: int) -> Transform3D:
 	if _orte.has(z):
 		return _orte[z]
-	var sp: Dictionary = main.draussen.posten.spot(z)
-	var r0: float = main._eucl_c(sp.pos)
+	var rast: Vector3 = main._flat(main.draussen.posten.spot(z).pos)
+	var pf := pfad(z)
 	var best := Transform3D()
 	var bs := 1e9
-	for ab in [0.0, 4.0, -4.0, 8.0, -8.0, 12.0, -12.0, 17.0, -17.0, 22.0, -22.0]:
-		var r: float = r0 + ab
-		var a: float = main.trail_angle(sp.k, r)
-		var p: Vector3 = main._flat(main.CENTER) + Vector3(cos(a), 0, sin(a)) * r
-		var quer := Vector3(-sin(a), 0, cos(a))
-		if quer.dot(main._flat(sp.pos) - p) > 0.0:
+	for ab in [0.0, 4.0, -4.0, 8.0, -8.0, 12.0, -12.0, 16.0, -16.0]:
+		var p := pfad_punkt(pf[0], pf[1] + ab)
+		var t := (pfad_punkt(pf[0], pf[1] + ab + 1.0) - pfad_punkt(pf[0], pf[1] + ab - 1.0)).normalized()
+		var quer := Vector3(-t.z, 0, t.x)
+		if quer.dot(rast - p) > 0.0:
 			quer = -quer
 		var xf := Transform3D(Basis(Vector3.UP, atan2(-quer.z, quer.x)), p + quer * 0.8)
 		var probe := Node3D.new()
@@ -92,41 +114,50 @@ func buehnen_ort(z: int) -> Transform3D:
 		var mitte: Vector3 = xf * Vector3(3.0, 0, 0)
 		if mp != Vector3.INF and mp.distance_to(mitte) < 12.0 or mitte.distance_to(main._flat(fk.zonenleute.ort(z).p)) < 12.0:
 			s += 50.0
+		if (xf.affine_inverse() * rast).x > -7.0:
+			s += 100.0
 		if s < bs:
 			bs = s
 			best = xf
+			best_r = pf[1] + ab
 	_orte[z] = best
+	_ende[z] = best_r
 	return best
+
+
+var best_r := 0.0
+var _ende := {}               # Zone -> Abstand vom Camp, auf dem die Bühne am Pfad steht
 
 
 ## Südstraße, Südtor, Rundweg, Trampelpfad bis zur Bühne
 func weg_punkte(z: int) -> PackedVector3Array:
 	var c: Vector3 = main._flat(main.CENTER)
 	var h := heim().origin
-	var out := PackedVector3Array([h, h + Vector3(1.0, 0, 5.0), Vector3(c.x, 0, h.z + 11.0), c + Vector3(0, 0, LP.RUND_R - 4.0)])
-	var k: int = main.draussen.posten.spot(z).k
+	var out := PackedVector3Array([h, h + Vector3(-signf(h.x), 0, 5.0), Vector3(c.x, 0, h.z + 11.0), c + Vector3(0, 0, LP.RUND_R - 4.0)])
+	var bo := buehnen_ort(z)
+	var k: int = pfad(z)[0]
 	var ziel_a: float = main.trail_angle(k, LP.RUND_R + 4.0)
 	var d := wrapf(ziel_a - PI / 2.0, -PI, PI)
 	var n := maxi(2, ceili(absf(d) * LP.RUND_R / 6.0))
 	for i in range(1, n):
 		var a := PI / 2.0 + d * i / n
 		out.append(c + Vector3(cos(a), 0, sin(a)) * LP.RUND_R)
-	var bo := buehnen_ort(z)
-	var ende: float = main._eucl_c(bo.origin) - 11.5      # der Wagen hält kurz vor der Bühne am Wegrand
+	var ende: float = _ende[z]      # der Wagen hält kurz vor der Bühne am Wegrand
+	while pfad_punkt(k, ende).distance_to(bo.origin) < 10.5:
+		ende -= 0.5
 	var r := LP.RUND_R + 4.0
 	while r < ende:
-		var a: float = main.trail_angle(k, r)
-		out.append(c + Vector3(cos(a), 0, sin(a)) * r)
+		out.append(pfad_punkt(k, r))
 		r += 6.0
-	var ae: float = main.trail_angle(k, ende)
-	var quer: Vector3 = bo.basis.x
-	out.append(c + Vector3(cos(ae), 0, sin(ae)) * ende + quer * 1.7)
+	out.append(pfad_punkt(k, ende) + bo.basis.x * 1.7)
 	return out
 
 
 ## So steht der Wagen daheim: längs zur Südstraße, der Esel schaut zum Südtor
 func heim() -> Transform3D:
 	var b := Basis(Vector3.UP, node.rotation.y - PI / 2.0)
+	if b.z.z > 0.0:
+		b = b.rotated(Vector3.UP, PI)
 	return Transform3D(b, node.position + b.z)
 
 
@@ -319,7 +350,8 @@ func stand(ph: String, z: int, s: float, wer: Array) -> void:
 		strecke = PackedVector3Array()
 	_buehne_setzen(ph in ["hin", "spielt", "packen"] and ph != "")
 	if ph == "spielt" or war == "spielt":
-		fk.pflanzen_neu(buehnen_ort(z).origin)
+		for x in [0.0, 7.0]:
+			fk.pflanzen_neu(buehnen_ort(z) * Vector3(x, 0, 0))
 	if headless:
 		return
 	main.overlay_auffrischen()
@@ -530,7 +562,7 @@ func selbsttest() -> Array:
 		_messen()
 		var bo := buehnen_ort(z)
 		if strecke.size() < 10 or dauer > FAHRT_MAX or strecke[-1].distance_to(bo.origin) > 22.0 or main.zone_at(bo.origin) != z:
-			f.append("bandtour Weg %d: %d Punkte, %.0f s, Ende %.0f m vor der Bühne" % [z, strecke.size(), dauer, strecke[-1].distance_to(bo.origin)])
+			f.append("bandtour Weg %d: %d Punkte, %.0f s, Ende %.0f m vor der Bühne in Zone %d" % [z, strecke.size(), dauer, strecke[-1].distance_to(bo.origin), main.zone_at(bo.origin)] )
 		var alt := punkt(0.0)
 		for i in range(1, 101):
 			var p := punkt(i / 100.0)
@@ -539,7 +571,8 @@ func selbsttest() -> Array:
 				break
 			alt = p
 		var rast: Vector3 = bo.affine_inverse() * main._flat(main.draussen.posten.spot(z).pos)
-		if rast.x > -6.0:
+		print("BANDTOUR Zone %d: Pfad %s, Lager von der Bühne aus %s, %.0f s" % [z, str(pfad(z)), str(rast), dauer])
+		if rast.x > -6.0 or rast.length() > 34.0:
 			f.append("bandtour Bühne steht im Rastlager %d: %s" % [z, str(rast)])
 	strecke = PackedVector3Array()
 	var sicher = main.prog.get("bandtour")
@@ -571,8 +604,8 @@ func posen() -> void:
 		ma.day_time = 0.45
 		ma.open_overlay("")
 		var p: Vector3 = wagen.global_position
-		ma._pose(p + Vector3(5.5, 0.2, 1), p, 0.0)
-		kam.call(p + Vector3(6.2, 2.4, 3.4), p + Vector3(0, 1.1, 0.8))
+		ma._pose(p + Vector3(-5.5, 0.2, 1), p, 0.0)
+		kam.call(p + Vector3(-6.2, 2.4, 3.4), p + Vector3(0, 1.1, 0.8))
 		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["bt_fenster", func():
 		ma.unlocked_zone = maxi(ma.unlocked_zone, 12)
@@ -582,12 +615,19 @@ func posen() -> void:
 		ma.open_overlay("")
 		stand("laden", 5, 0.0, [])
 		stand("hin", 5, 0.0, [ich_id()])
-		seit = dauer * 0.12
-		await get_tree().create_timer(1.6).timeout
-		var x := wagen.global_transform
-		kam.call(x * Vector3(4.6, 2.6, -4.4), x * Vector3(0, 1.1, -0.8))
-		seit -= 0.05
-		await get_tree().create_timer(0.1).timeout])
+		seit = dauer * 0.45
+		var c := Camera3D.new()
+		c.name = "BtMit"
+		wagen.add_child(c)
+		c.position = Vector3(4.4, 2.5, -5.0)
+		c.look_at(wagen.global_transform * Vector3(0, 1.1, -0.6))
+		c.make_current()
+		await get_tree().create_timer(2.0).timeout])
+	ma.shot_posen.append(["bt_mitfahrer", func():
+		var c: Camera3D = wagen.get_node("BtMit")
+		c.position = Vector3(2.6, 2.3, 6.0)
+		c.look_at(wagen.global_transform * Vector3(0, 1.2, 0.8))
+		await get_tree().create_timer(0.5).timeout])
 	ma.shot_posen.append(["bt_auftritt", func():
 		sitze([])
 		seit = dauer - 0.3
