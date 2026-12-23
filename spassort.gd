@@ -13,6 +13,7 @@ const REIHE := [
 	["auftrag", 6, "Am Platz hängt ein roter Kasten mit geheimen Aufträgen. Psst!"],
 	["tauziehen", 7, "Am Angelteich liegt ein dickes Tau. Die Affen warten schon auf der anderen Seite."],
 	["fotowett", 8, "Am Südtor vom Platz hängt jetzt ein großer Rahmen. Wer macht das beste Foto der Woche?"],  # Update 168
+	["flagge", 9, "Am Fahnenmast stehen Farben. Dort könnt ihr eure eigene Flagge malen."],
 ]
 const PAUSE_S := 1200.0         # mindestens 20 Minuten Spielzeit zwischen zwei neuen Sachen
 const PAUSE_ERST := 240.0       # wer schon weit ist, bekommt die erste nach vier Minuten
