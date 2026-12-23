@@ -148,7 +148,7 @@ func schuetteln(s: int, i: int) -> void:
 		fk.heute_plus(s, "zucht%d" % i)
 		var g: String = GABEN[randi() % GABEN.size()]
 		main._give(s, g, 1)
-		main._tell(s, "Etwas fällt herunter: %s! Morgen hängt wieder etwas dran." % main.ITEMS[g].name)
+		main._tell(s, "Etwas fällt herunter: %s! Nach der Nacht im Camp hängt wieder etwas dran." % main.ITEMS[g].name)
 		main.sync_prog.rpc(main.prog)
 
 

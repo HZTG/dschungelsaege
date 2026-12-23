@@ -401,9 +401,8 @@ func runde(s: int, abstand := true, wurf := []) -> Array:
 			var g := e * (5.0 if a >= 100 else 2.0)
 			main.money += g
 			txt = "%s gewinnt %s!%s" % [main._pname(s), main.fmt(g), "  PASCH!" if a >= 100 else ""]
-		elif a == b:
-			main.money += e
-			txt = "Gleichstand. Einsatz zurück."
+		elif a == b:  # sonst gewinnt man auf Dauer immer (1,08 je Einsatz)
+			txt = "Gleichstand! Der geht an Willi: %s." % main.fmt(e)
 		else:
 			txt = "Willi gewinnt %s. Nochmal?" % main.fmt(e)
 	main._send_team(0, "")
@@ -478,7 +477,7 @@ func target(p: Vector3) -> Array:
 func prompt(_t: Array) -> String:
 	if gratis(multiplayer.get_unique_id(), "wuerfel"):
 		return "[E] Holzfäller-Würfel gegen Willi: heute GRATIS!"
-	return "[E] Holzfäller-Würfel gegen Willi (Einsatz %s, Sieg x2, Pasch x5)" % main.fmt(einsatz())
+	return "[E] Holzfäller-Würfel gegen Willi (Einsatz %s, Sieg x2, Pasch x5, Gleichstand für Willi)" % main.fmt(einsatz())
 
 
 func use(_t: Array) -> void:
@@ -527,8 +526,9 @@ func selbsttest() -> Array:
 	if absf(main.money - (10000.0 + e * 4.0)) > 0.01:
 		f.append("spiel wuerfel pasch %.0f" % main.money)
 	var m0: float = main.money
+	e = einsatz()
 	runde(1, false, [1, 2, 3, 3, 2, 1])
-	if absf(main.money - m0) > 0.01:
+	if absf(main.money - (m0 - e)) > 0.01:
 		f.append("spiel wuerfel gleich")
 	m0 = main.money
 	e = einsatz()
