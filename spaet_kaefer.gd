@@ -428,6 +428,12 @@ func selbsttest() -> Array:
 	var s := setze.bind(stand())
 	if zust != "rennt":
 		f.append("käfer los")
+	var lp0: Vector3 = main.local_player.global_position
+	main.local_player.global_position = wo() + Vector3(0, 2.0, 0)
+	main.local_player.force_update_transform()
+	if ritt_x().origin.y > 1.5:
+		f.append("käfer steht auf dem Reiter %.1f" % ritt_x().origin.y)
+	main.local_player.global_position = lp0
 	s.call()
 	gefallen = FALLEN  # im Test bleiben die Bäume stehen
 	var t := 0.0

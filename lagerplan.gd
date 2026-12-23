@@ -37,6 +37,7 @@ const PLAN := {
 	"Schaukasten": [6.1, 279.6, 32.5, 2.0, 1.2, "Falter-Kasten", "mitte"],
 	"TippsPult": [4.0, 280.5, 21.0, 1.5, 2.4, "Tipps", "mitte"],
 	"Aufgaben": [-3.9, 280.6, -20.0, 3.0, 2.4, "Aufgaben", "mitte"],
+	"RundenChor": [-7.6, 285.0, -90.0, 4.9, 1.8, "Runden-Chor", "mitte"],
 	"TeamBrett": [-7.5, 278.6, -41.0, 4.0, 1.0, "Team-Brett", "mitte"],
 	"Kartentisch": [-9.7, 275.2, -61.5, 2.9, 2.9, "Karte", "mitte"],
 	"Lesepult": [-11.2, 273.2, -74.0, 1.2, 1.2, "Tagebuch", "mitte"],
