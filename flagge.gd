@@ -311,7 +311,8 @@ func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "EIGENE FLAGGE"
-	var gr := clampi(int((main.ui_root.size.y - 390.0) / main.menu_s() / H), 16, 32)
+	var gr := clampi(int((main.ui_root.size.y / main.menu_s() - 470.0) / H), 13, 30)
+	var fr: GridContainer = g.raster(body, FARBEN.size())  # die Farben stehen über dem Bild, damit sie auch auf kleinen Bildschirmen zu sehen sind
 	var rahmen: PanelContainer = main._card(body)
 	rahmen.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	leinwand = Control.new()
@@ -322,7 +323,6 @@ func fill() -> void:
 	leinwand.draw.connect(_malen.bind(leinwand))
 	leinwand.gui_input.connect(_maus)
 	rahmen.add_child(leinwand)
-	var fr: GridContainer = g.raster(body, FARBEN.size())
 	fr.add_theme_constant_override("h_separation", 6)
 	fr.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	for i in FARBEN.size():
@@ -360,7 +360,6 @@ func fill() -> void:
 	g.knopf(kr, "Altes Wappen zeigen", hat(), func():
 		req_hissen.rpc_id(1, false)
 		main.open_overlay("wappen"))
-	g.hinweis(body, "Ihr könnt alle gleichzeitig malen.")
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -416,6 +415,7 @@ func posen() -> void:
 		await get_tree().create_timer(1.5).timeout])
 	ma.shot_posen.append(["fl_malen", func(): await fk.zeig_fenster(self, node.global_position)])
 	ma.shot_posen.append(["fl_turm", func():
-		ma.prog["turm"] = 8
-		ma._pose(LP.MITTE + Vector3(3.0, 0.4, 84.0), LP.MITTE + Vector3(0, 0, 70), 0.2)
+		ma.prog["bauwerk"] = {"stufe": 8}
+		await get_tree().create_timer(1.0).timeout
+		ma._pose(ma.bauwerk.fahne.global_position * Vector3(1, 0, 1) + Vector3(-4, 14.0, 24), ma.bauwerk.fahne.global_position, 0.25)
 		await get_tree().create_timer(1.2).timeout])

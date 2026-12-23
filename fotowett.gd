@@ -204,8 +204,8 @@ func bauen() -> void:
 	bild_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	quad.material_override = bild_mat
 	node.add_child(quad)
-	oben_ = fk.schild(node, "", Vector3(0, 1.25, -0.085), 27, Color(0.25, 0.14, 0.05))
-	unten = fk.schild(node, "", Vector3(0, 0.98, -0.085), 20, Color(0.42, 0.26, 0.1))
+	oben_ = fk.schild(node, "", Vector3(0, 1.27, -0.085), 40, Color(0.25, 0.14, 0.05))
+	unten = fk.schild(node, "", Vector3(0, 0.96, -0.085), 27, Color(0.42, 0.26, 0.1))
 	fk.kollision(node, [[Vector3(4.3, 3.7, 0.3), Vector3(0, 1.85, 0)]])
 	fk.verstecken(self)
 
