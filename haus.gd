@@ -711,9 +711,11 @@ func _karte(i: int, mein: bool) -> void:
 	else:
 		var k: String = ziel[2]
 		var hat: bool = (daten(name).get("m", {}) as Dictionary).has(k)
+		if not hat and not MOEBEL.has(k):
+			return
 		s = "[b]%s[/b]  ·  +1 Komfort\n" % ein().info(k)[0]
 		if hat and not MOEBEL.has(k):
-			s += tr(ein().satz(k))
+			s += ein().satz(k)
 		elif hat:
 			s += {"bett": "Gut geschlafen ist halb gefällt.", "ofen": "Knistert gemütlich. Nur zum Wärmen.", "axtwand": "Hier hängen eure gesammelten Äxte.", "trophaeen": "Ein Pokal für jeden Bossbaum und jeden besonderen Baum, den du fällst.",
 				"andenken": "Für je zwei Zonen kommt eine kleine Schnitzerei dazu.", "zaehl": "So viele Bäume hast du schon gefällt.", "tisch": "Hier wartet immer eine warme Tasse.", "teppich": "Weich und warm unter den Füßen."}[k]
@@ -733,6 +735,8 @@ func target(_pos: Vector3) -> Array:
 	var g: Dictionary = grund[ziel[1]]
 	var name: String = g.name
 	var hat: bool = ziel[0] == "moebel" and (daten(name).get("m", {}) as Dictionary).has(ziel[2])
+	if ziel[0] == "moebel" and not hat and not MOEBEL.has(ziel[2]):
+		return []  # gerade abgebaut, das Bild ist einen Moment alt
 	if hat and main.funktionen.hausbesuch.kann(ziel[2]):
 		return main.funktionen.hausbesuch.ziel(ziel[1], ziel[2])  # hinsetzen und Musik darf auch der Besuch
 	if name != str(main.local_player.player_name):
@@ -751,7 +755,7 @@ func prompt(t: Array) -> String:
 	var name := str(main.local_player.player_name)
 	match t[1]:
 		"um":
-			return tr("[E] Umstellen: %s") % tr(ein().info(t[2])[0])
+			return "[E] Umstellen: %s" % ein().info(t[2])[0]
 		"stapel":
 			return "[E] Holz abladen (%d Stämme)" % int(main.carry.get(main.local_player.peer_id, 0))
 		"haus":
