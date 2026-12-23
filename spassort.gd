@@ -34,6 +34,7 @@ const BAND := [
 ]
 const PAUSE_S := 1200.0         # mindestens 20 Minuten Spielzeit zwischen zwei neuen Sachen
 const PAUSE_ERST := 240.0       # wer schon weit ist, bekommt die erste nach vier Minuten
+const PAUSE_ANDERE := 420.0     # so viel Abstand zur anderen Reihe (neuort.gd)
 static var alle: bool = Array(OS.get_cmdline_user_args()).any(func(a): return a in ["--u109check", "--orte7", "--interakt"] or a.begins_with("--spass="))
 
 var main: Node
@@ -68,7 +69,7 @@ func richtung() -> String:
 func ort_da() -> bool:
 	if node == null or not main.in_game or main.prog.is_empty():
 		return false
-	if nr == 0 and multiplayer.is_server():
+	if self == fk.karaoke and multiplayer.is_server():  # Update 178: nur einer zählt (die Band-Module haben auch nr 0)
 		_reihum(get_process_delta_time())
 	if node.visible:
 		return true
@@ -83,6 +84,8 @@ func _reihum(delta: float) -> void:
 	var d: Dictionary = main.prog.get_or_add("spass169", {"da": [], "t": 0.0})
 	var da: Array = d.get_or_add("da", [])
 	d.t = float(d.get("t", 0.0)) + delta
+	if float(main.prog.get("r170", {}).get("t", INF)) < PAUSE_ANDERE:  # gerade kam etwas aus neuort.gd
+		return
 	if float(d.t) < (PAUSE_ERST if da.is_empty() and main.unlocked_zone >= 6 else PAUSE_S):
 		return
 	var wahl: Array = []

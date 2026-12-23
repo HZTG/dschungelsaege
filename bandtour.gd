@@ -207,7 +207,7 @@ func hindernis(z: int) -> String:
 	if z > int(main.unlocked_zone):
 		return "Zone %d ist noch zu." % z
 	if heute_schon(z):
-		return "Dort hat die Band heute schon gespielt. Morgen freuen sie sich wieder."
+		return "Dort hat die Band heute schon gespielt. Ab Mitternacht (echte Uhr) freuen sie sich wieder."
 	if main.prog.get("bandpause", false):
 		return "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder."
 	if fk.konzert.phase != "" or fk.karaoke.phase != "" or fk.campfest.laeuft():
@@ -435,7 +435,7 @@ func bauen() -> void:
 	for r in RAEDER:
 		raeder.append(fk.teil(wagen, "band7", "BandRad", r))
 	for q in [-1.0, 1.0]:
-		fk.schild(wagen, "Dschungel-Band", Vector3(q * 0.95, 2.16, -0.2), 30, Color(1, 0.93, 0.75), q * PI / 2.0).visibility_range_end = 35.0
+		fk.schild(wagen, "Dschungel-Band", Vector3(q * 1.0, 2.16, -0.2), 30, Color(1, 0.93, 0.75), q * PI / 2.0).visibility_range_end = 35.0
 	esel = main.draussen.karawane.tier("Esel", false) if main.draussen and main.draussen.karawane else Node3D.new()
 	esel.position = Vector3(0, 0, -3.05)
 	wagen.add_child(esel)

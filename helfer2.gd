@@ -24,7 +24,6 @@ var node: Node3D
 var saege: MeshInstance3D
 var bretter: Array = []
 var licht: OmniLight3D
-var stapel := 4
 var saegt := 0.0
 var platz_t := 0.0
 var platziert := 0
@@ -198,9 +197,43 @@ func _wp(lokal: Vector3) -> Vector3:
 	return main._flat(node.global_transform * lokal)
 
 
+## Bretter vom Säger (prog.bretter): jedes macht den nächsten Ausbau im Camp 1 % billiger, dann sind sie verbaut
+func stapel() -> int:
+	return clampi(int(main.prog.get("bretter", 0)), 0, STAPEL_MAX)
+
+
+func rabatt_satz() -> String:
+	return "\n" + main.tr("Mit %d Brettern vom Säger: %d %% billiger") % [stapel(), stapel()] if stapel() > 0 else ""
+
+
+func rabatt() -> float:
+	return 1.0 - 0.01 * stapel()
+
+
+## Host: ein Ausbau ist bezahlt, die Bretter wandern hinein
+func verbauen(s: int) -> void:
+	var n := stapel()
+	if n == 0:
+		return
+	main.prog["bretter"] = 0
+	main.sync_prog.rpc(main.prog)
+	verbaut_fx.rpc(n)
+	main._tell(s, "%d Bretter vom Säger sind mit verbaut. Das war %d %% billiger." % [n, n])
+
+
+@rpc("authority", "call_local", "reliable")
+func verbaut_fx(n: int) -> void:
+	if node == null:
+		return
+	_stapel_zeigen()
+	if DisplayServer.get_name() != "headless":
+		main.chips(_wp(STAPEL_POS) + Vector3(0, 0.6, 0), Color(0.85, 0.65, 0.4), 6 + n * 2)
+		main.play_sfx("klack", _wp(STAPEL_POS), 0.0, 0.8)
+
+
 func _stapel_zeigen() -> void:
 	for i in bretter.size():
-		(bretter[i] as Node3D).visible = i < stapel
+		(bretter[i] as Node3D).visible = i < stapel()
 
 
 ## Prüf-Hilfe (--u106check): steckt etwas Fremdes im Werkplatz oder im Zettel?
@@ -270,7 +303,10 @@ func tick(k: int, w: Dictionary, hw: Dictionary, delta: float) -> bool:
 			w.yaw = atan2(-zu2.x, -zu2.z)
 			w.t += delta
 			if w.t >= 0.8:
-				main._hw_work(k, hw)  # Bretter bringen kein Geld (Helfer-Plan), nur Erfahrung und einen wachsenden Stapel
+				main._hw_work(k, hw)  # Bretter bringen kein Geld (Helfer-Plan): sie verbilligen den nächsten Ausbau
+				if stapel() < STAPEL_MAX:
+					main.prog["bretter"] = stapel() + 1
+					main.sync_prog.rpc(main.prog)
 				w.state = 0
 				w.t = 0.0
 	return true
@@ -285,11 +321,9 @@ func visual(vi: int, v: Dictionary, n: Node3D, delta: float) -> void:
 	if float(v.ft) <= 0.0 and vi < hw.size():
 		v.ft = 1.0
 		gesicht(n, int(v.kind), laune(hw[vi]))
+		_stapel_zeigen()
 	var st := int(v.state)
 	if int(v.get("st_alt", -1)) == 13 and st != 13:
-		stapel += 1
-		if stapel > STAPEL_MAX:
-			stapel = 4  # Fuhre ist weg, der Stapel wächst wieder
 		_stapel_zeigen()
 	v.st_alt = st
 	var br: MeshInstance3D = v.get("brett")
