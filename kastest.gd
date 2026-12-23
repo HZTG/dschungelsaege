@@ -47,28 +47,31 @@ func go():
 	await bis(func(): return k.phase == "", 90)
 	await w(1)
 	sag(["nach dem Heimweg", lage_()])
-	for a in ["bowling", "kuerbisball"]:
+	for a in ["bowling", "duell"]:
 		await w(3)
 		if host: k._stand("da", a)
 		await w(2)
 		hin(k.VOR)
 		await w(2)
-		if host: k.req_antwort(true)
+		if host:
+			sag(["vor antwort", m._sender(), m.local_player.global_position, m._player(1).global_position, k.da(1, 12.0), k.phase])
+			k.req_antwort.rpc_id(1, true)
 		await w(2)
-		var o = b if a == "bowling" else f
-		hin(o.wo(Vector3(-2.2, 0, -7) if a == "bowling" else Vector3(-4.0, 0, 0)))
+		var o = b if a == "bowling" else m.funktionen.duell
+		hin(o.node.global_transform * (Vector3(-2.2, 0, -7) if a == "bowling" else Vector3(1.0, 0, -3)))
 		await w(2)
 		if a == "bowling": b.req_dazu.rpc_id(1)
-		else: f.req_dazu.rpc_id(1, 0 if host else 1)
+		elif host: o.req_start.rpc_id(1, "saegen", 0)
 		await w(3)
-		sag([a, o.phase, o.leute])
+		sag([a, o.phase, o.leute if a == "bowling" else o.namen])
 		var fertig := [false]
 		var t := 0.0
 		while t < 260 and k.phase == "lauf":
 			if a == "bowling" and b.mein_zug(): b.druck(true)
 			await w(0.4); t += 0.4
-			if a == "kuerbisball" and int(t * 10) % 300 < 4: sag([f.phase, f.tore_n, f.aff_ort.size(), f.leute])
-		sag([a, "fertig nach %.0f" % t, o.leute, lage_()])
+			if a == "duell" and host and o.phase == "": o.req_start.rpc_id(1, "saegen", 0)
+			if int(t * 10) % 200 < 4: sag([k.punkte, o.phase])
+		sag([a, "fertig nach %.0f" % t, o.leute if a == "bowling" else o.fort, lage_()])
 		await bis(func(): return k.phase == "", 100)
 	sag("ende")
 	await w(2 if not host else 5)
