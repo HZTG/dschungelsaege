@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 163  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 167  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -2793,7 +2793,10 @@ func tree_teile(i: int) -> Array:
 		return []
 	if t_state[i] == 1:
 		var sh := minf(0.9, h * 0.12)
-		return [[b[0], Transform3D(rot * Basis.from_scale(Vector3(r, sh, r)), p + Vector3(0, sh / 2.0, 0)), cols[0], Color(b[1] / 16.0, 1.0, 0.0, 0.0)]]
+		var rz: Array = draussen.neu.teile.ringe.zeichen(i) if draussen else []  # Update 168: was der Baum erlebt hat
+		if rz.is_empty():
+			rz = [0.0, 0.0]
+		return [[b[0], Transform3D(rot * Basis.from_scale(Vector3(r, sh, r)), p + Vector3(0, sh / 2.0, 0)), cols[0], Color(b[1] / 16.0, 1.0, rz[0] / 16.0, rz[1] / 16.0)]]
 	var cr := r * 3.2 + 1.2
 	var k: Array = KRONE[b[2]]
 	var hoch: float = cr * k[1] if k[1] > 0.0 else -h * k[1]
@@ -3132,11 +3135,6 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		var mouth := _mesh(_sphere(r * 0.22, 0.5), Vector3(0, -r * 0.45, -r * 0.05), Color(0.35, 0.1, 0.08), face)
 		mouth.scale = Vector3(1.4, 0.6, 1)
 		mouth.name = "mouth"
-		if type == "mega":  # w_7: er blinzelt und schaut einem nach
-			var leben_g: Node = preload("res://megagesicht.gd").new()
-			leben_g.main = self
-			leben_g.r = r
-			face.add_child(leben_g)
 	var body := StaticBody3D.new()
 	body.set_meta("special_id", id)
 	var cs := CollisionShape3D.new()
@@ -3816,8 +3814,6 @@ func ping_fx(peer: int, pos: Vector3, text: String) -> void:
 	if funktionen and peer != 0:
 		funktionen.team.quatsch.zeige(peer, pos)
 	marke(pos, text, _pname(peer) if peer != 0 else "")
-	if funktionen and peer == 0 and text.begins_with("SCHATZ"):
-		funktionen.wegvogel.zeig(pos)
 
 
 ## Schild mit Holzpfeil über einem Ort, 10 Sekunden lang (nur dieser Rechner)
@@ -4935,8 +4931,6 @@ func _set_game_ui(on: bool) -> void:
 func notify_local(text: String) -> void:
 	if not messages.is_empty() and messages.back()[0] == text and Time.get_ticks_msec() - int(messages.back()[1]) < 4000:
 		return  # Update 65: ruhigere Anzeige, gleiche Meldung nicht doppelt
-	if meld.genug(text):
-		return
 	if komfort:
 		komfort.vorlesen(text)  # Update 70
 	messages.append([text, Time.get_ticks_msec()])
@@ -5194,6 +5188,9 @@ func _fill_overlay_inner() -> void:
 		return
 	if overlay_kind == "eckbrief":  # Update 160: Karls Brief im alten Lager
 		draussen.ecken.fenster(overlay_body)
+		return
+	if overlay_kind.begins_with("wn_"):  # Update 168
+		draussen.neu.fenster(overlay_body)
 		return
 	if overlay_kind == "ende":
 		_fill_ende()
@@ -5622,7 +5619,8 @@ func _update_goal() -> void:
 			goal_bar.value = clampf(money / price, 0.0, 1.0) * 100.0
 	else:
 		var m: Dictionary = specials.get(0, {})
-		goal_label.text = ("GEWONNEN!  Neue Runde am Ur-Altar (+25 goldene Sägeblätter)" if won else "ZIEL: Den MEGA-BAUM fällen!  Er ragt über den ganzen Wald.")
+		var md := 0 if local_player == null else int(_flat(local_player.global_position).distance_to(_flat(mega_pos())))
+		goal_label.text = ("GEWONNEN!  Neue Runde am Ur-Altar (+25 goldene Sägeblätter)" if won else "ZIEL: Der MEGA-BAUM!  Ganz im Norden, noch %d m (Kompass: Mega)" % md)
 		goal_bar.value = (1.0 - m.hp / m.max) * 100.0 if not m.is_empty() else 100.0
 	var tip := ""
 	var hsum := 0
@@ -5851,6 +5849,7 @@ func _update_goal() -> void:
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
 			tips.append_array(draussen.ecken.TIPPS)  # Update 160
+			tips.append_array(draussen.neu.TIPPS)  # Update 168
 			tips.append_array(grossmomente.TIPPS)  # Update 165
 		tips.append_array(funktionen.affendorf.TIPPS)  # Update 163
 		tips.append_array(funktionen.spass_tipps())  # Update 169
@@ -5908,7 +5907,7 @@ func _update_daylight() -> void:
 	welt2.licht(day)  # Update 66: tiefe Zonen heller, Nebel, Finsternis, Vollmond
 	zonen.licht(day)  # Update 127: Stimmung der spaeten Zonen
 	draussen.wald.licht(day)  # Update 160: Sturm am Mega-Baum
-	for m in [bark_shader, leaf_shader, unterholz.stoff] + zonen.blick_stoffe:
+	for m in [bark_shader, leaf_shader, unterholz.stoff, zonen.blick_stoff]:
 		m.set_shader_parameter("tag", day)
 	Rauch.licht(day)
 	campschmuck.licht(day)
@@ -7854,7 +7853,7 @@ func _monkey_step(i: int, dt: float) -> void:
 				var best := 0
 				var best_d := 16.0
 				for pl in players_node.get_children():
-					if int(carry.get(pl.peer_id, 0)) <= 0 or _srv_buff(pl.peer_id, "monkey") or funktionen.affenbande.mag_ruhe(pl.peer_id) or not schleichen.sieht(m, pl) or (totems and totems.abwehr(pl.global_position)):  # C7: Abwehr-Totem
+					if int(carry.get(pl.peer_id, 0)) <= 0 or _srv_buff(pl.peer_id, "monkey") or not schleichen.sieht(m, pl) or (totems and totems.abwehr(pl.global_position)):  # C7: Abwehr-Totem
 						continue
 					var d: float = _flat(pl.global_position).distance_to(m.pos)
 					if d < best_d and zone_at(pl.global_position) == m.zone:
@@ -7868,7 +7867,7 @@ func _monkey_step(i: int, dt: float) -> void:
 		"chase":
 			speed = 6.0
 			var v := _player(m.victim)
-			if v == null or int(carry.get(m.victim, 0)) <= 0 or funktionen.affenbande.mag_ruhe(m.victim) or _flat(v.global_position).distance_to(m.pos) > 24.0:
+			if v == null or int(carry.get(m.victim, 0)) <= 0 or _flat(v.global_position).distance_to(m.pos) > 24.0:
 				m.state = "wander"
 				m.cd = 4.0
 			else:
@@ -10336,7 +10335,7 @@ func _fill_settings() -> void:
 			if minikarte and not mobile:  # am Handy sind dort die Knöpfe
 				minikarte.einstellungen(g)  # Update 107
 			_settings_check(g, "FPS oben rechts anzeigen", "show_fps")
-			_settings_check(g, "Ruhiger Modus: wenig Meldungen, und kein Affe klaut dir etwas", "ruhe")
+			_settings_check(g, "Ruhiger Modus: wenig Meldungen, keiner redet dazwischen", "ruhe")
 			if mobile:
 				_settings_option(g, "Updates von selbst laden", ["Nein, frag mich", "Ja, immer"], int(int(cfg.upd_handy) == 1), func(i: int): _set_cfg("upd_handy", 1 if i == 1 else 2))
 		4:
@@ -10774,6 +10773,7 @@ func _selftest() -> void:
 		fails.append_array(welten.selbsttest())  # Update 158: Sicherheits-Kopien, Weltnamen, Fehlerbericht, Pause
 		fails.append_array(absturz.selbsttest())
 		fails.append_array(await pause.selbsttest())
+		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(netzwelt.selbsttest())
 		if hmarkt and hmarkt._im_startweg(hmarkt.bank.global_position):
 			fails.append("Bewerber-Bank steht im Weg vom Start zum Feuer")
@@ -12152,6 +12152,9 @@ func _shot() -> void:
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
 		if a_eck.begins_with("--ecken") and local_player and draussen:
 			draussen.ecken.posen(a_eck.trim_prefix("--ecken").trim_prefix("=").split(",", false))
+	for a_neu in args:  # Update 168: --waldneu oder --waldneu=ringe,spur
+		if a_neu.begins_with("--waldneu") and local_player and draussen:
+			draussen.neu.posen(a_neu.trim_prefix("--waldneu").trim_prefix("=").split(",", false))
 	for a_mom in args:  # Update 165: --grossmomente oder --grossmomente=affe,winzig
 		if a_mom.begins_with("--grossmomente") and local_player and grossmomente:
 			grossmomente.posen(a_mom.trim_prefix("--grossmomente").trim_prefix("=").split(",", false))
@@ -15282,6 +15285,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fritz": "Fritz spielt dein Lied für alle. Dabei gibt es +10 % Geld.",
 	"brief": "Jeden Tag kommt ein neuer Brief.",
 	"eckbrief": "Karl war vor dir hier.",
+	"wn_ringe": "Das Holz merkt sich alles.", "wn_zettel": "Reisende haben ihre Wünsche hier aufgehängt.", "wn_fotos": "Finde die Stelle und mach dasselbe Bild noch einmal.",
 	"ende": "Ihr habt es geschafft!",
 	"koenig": "Mach ihm Geschenke, dann klauen seine Affen weniger.",
 	"wappen": "Die Fahne im Camp zeigt es allen.",
@@ -15316,10 +15320,12 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"ins_schiff": "Sucht euch Farbe und Figur aus. Alle sehen es sofort.",
 	"ins_fiete": "Hauke Frost zeigt dir, was es auf der Insel zu tun gibt.",
 	"kreativ": "Bauen und ausprobieren, ohne dass etwas verloren geht.",
+	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
+	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
-	"brief": "f_brief", "eckbrief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
+	"brief": "f_brief", "eckbrief": "f_brief", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
 	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0"}
 var shot_freeze := false
@@ -16892,7 +16898,7 @@ func _use_map(peer: int) -> void:
 		_give(peer, "karte", 1)
 		return
 	ping_fx.rpc_id(peer, 0, best, "SCHATZ: " + what)
-	_tell(peer, "Die Karte zeigt: %s. Folge dem bunten Vogel!" % what)
+	_tell(peer, "Die Karte zeigt: %s, %d m entfernt. Folge dem gelben Punkt!" % [what, int(pp.distance_to(best))])
 
 
 func _fill_schreinerei() -> void:
@@ -21304,6 +21310,8 @@ func ride_done() -> void:
 		minen2.lore_done()  # Update 67
 	elif ride_kind == "spaet":
 		draussen.spaet.fahrt_ende()  # Update 149
+	elif ride_kind == "pilz":
+		draussen.neu.teile.pilze.fahrt_ende()  # Update 168
 	elif ride_kind == "seil":
 		play_sfx("pop", null, -4.0, 0.9)
 		if is_instance_valid(rolle):

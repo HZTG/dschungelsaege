@@ -84,7 +84,6 @@ var headless := DisplayServer.get_name() == "headless"
 var tor: Node
 var ausguck: Node
 var riesen: Node
-var luecken: Node            # w_11: Gucklöcher zum Mega-Baum
 # Wetter
 var wetter: CPUParticles3D
 var wetter_z := -1
@@ -120,7 +119,7 @@ var stand := {}                      # peer -> {"n", "p", "t", "g", "gab"}
 
 
 func _ready() -> void:
-	for t in [["tor", "zonentor"], ["ausguck", "ausguck"], ["riesen", "riesen"], ["luecken", "luecken"]]:
+	for t in [["tor", "zonentor"], ["ausguck", "ausguck"], ["riesen", "riesen"]]:
 		var n: Node = load("res://%s.gd" % t[1]).new()
 		n.name = t[0].capitalize()
 		n.main = main
@@ -817,7 +816,6 @@ func selbsttest() -> Array:
 	for z in RAST:
 		if main.draussen.posten.stufe(z) < 1:
 			f.append("wald rastlager %d" % z)
-	f.append_array(luecken.selbsttest())
 	print("WALDZONEN Fehler: ", f, " Riesen: ", riesen.baum)
 	return f
 

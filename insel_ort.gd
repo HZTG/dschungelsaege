@@ -10,7 +10,6 @@ const LANDUNG := Vector3(0, 0.12, -1847)
 const SICHT := 210.0
 const TIEF := -8.0                       # Meeresboden (main._build_inseln)
 const FEUER := [Vector3(4.5, 0, 21), Vector3(-23, 0, -7), Vector3(21, 0, -13)]
-const Schnee := preload("res://insel_schnee.gd")
 const FEUER_KOST := 8
 const RIESEN := [Vector3(-1, 0, -29), Vector3(-32, 0, 9), Vector3(32, 0, 7)]
 const RIESEN_HIEBE := 12
@@ -77,9 +76,6 @@ var tanz_t := 0.0
 var bild_t := 0.0
 
 
-var land: Node3D                  # Hügel, kleine Hütten, Schatten und Spuren (insel_schnee.gd)
-
-
 func _ready() -> void:
 	_baeume_setzen()
 
@@ -88,7 +84,7 @@ func _ready() -> void:
 func _baeume_setzen() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1660
-	var frei := [[HUETTE, 6.5], [FIETE, 4.0], [REGAL, 4.5], [TEICH, 8.5], [SCHILD, 4.0], [Vector3(0, 0, 36), 7.0], [Vector3(0, 0, 28), 5.0], [Vector3(41, 0, -4), 6.0]] + Schnee.frei()
+	var frei := [[HUETTE, 6.5], [FIETE, 4.0], [REGAL, 4.5], [TEICH, 8.5], [SCHILD, 4.0], [Vector3(0, 0, 36), 7.0], [Vector3(0, 0, 28), 5.0], [Vector3(41, 0, -4), 6.0]]
 	for p in FEUER:
 		frei.append([p, 4.6])
 	for p in RIESEN:
@@ -171,21 +167,20 @@ func errichten() -> void:
 	node.position = M
 	insel.rohr(R, 4.0, Vector3(0, -4, 0), node)
 	insel.kiste(Vector3(2.6, 0.3, 13.0), Vector3(0, -0.05, 51.0), node)
-	land = Schnee.new()
-	land.ort = self
-	land.main = main
-	node.add_child(land)
-	land.errichten()
 	if headless:
 		return
 	var t: Callable = insel.teil
 	var boden: MeshInstance3D = t.call("Wehe1", node)
 	boden.mesh = _boden_mesh()
 	boden.scale = Vector3(R, 1, R)
+	var schnee: StandardMaterial3D = main._mat(Color(0.88, 0.96, 1.08)).duplicate()
+	schnee.albedo_texture = load("res://textures/mix_haut.png")   # feines Korn, die grobe Kachel flimmerte auf Weiß
+	schnee.uv1_triplanar = true
+	schnee.uv1_world_triplanar = true
 	for i in boden.mesh.get_surface_count():
 		var m := boden.mesh.surface_get_material(i)
 		if m and m.resource_name in ["InselTop", "Sand"]:
-			boden.set_surface_override_material(i, land.stoff_fuer_boden)
+			boden.set_surface_override_material(i, schnee)
 	_scheibe(TEICH, 6.6, Color(0.62, 0.85, 0.97), 0.03, 0.12)
 	for k in 9:   # getrampelter Pfad vom Steg zur Mitte
 		_scheibe(Vector3(sin(k * 1.7) * 0.7, 0, 42.0 - k * 4.2), 1.5 + 0.3 * (k % 2), Color(0.72, 0.8, 0.92), 0.015 + 0.002 * (k % 3), 0.9)
@@ -914,8 +909,6 @@ func selbsttest() -> Array:
 	var f := []
 	if baeume.size() != BAUM_N + 3:
 		f.append("winterinsel bäume %d" % baeume.size())
-	if land:
-		f.append_array(land.selbsttest())
 	for i in baeume.size():
 		for j in i:
 			if baeume[i].p.distance_to(baeume[j].p) < 5.0:
