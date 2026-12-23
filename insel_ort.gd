@@ -1,6 +1,6 @@
 extends Node
 ## Update 166: die Winterinsel. Schneetannen (der Schnee fällt dir auf den Kopf), Eisbäume (zerspringen), drei Riesentannen mit
-## Lichtern, Pinguine, die alles nachmachen, Fiete Frost (ein alter Freund von Opa) und drei Feuerstellen: je Feuer reicht ein Schlag
+## Lichtern, Pinguine, die alles nachmachen, Hauke Frost (ein alter Freund von Opa) und drei Feuerstellen: je Feuer reicht ein Schlag
 ## weniger. Eigenes Holz ("Scheite") für Feuer und Luftpumpe. Kleine Ziele der Reihe nach (ZIELE), sie stehen auf dem Schild am Steg.
 ## Gebaut wird erst bei der Ankunft (errichten) und danach wieder abgerissen (weg). Baum-Treffer zählt nur der Host.
 
@@ -10,6 +10,7 @@ const LANDUNG := Vector3(0, 0.12, -1847)
 const SICHT := 210.0
 const TIEF := -8.0                       # Meeresboden (main._build_inseln)
 const FEUER := [Vector3(4.5, 0, 21), Vector3(-23, 0, -7), Vector3(21, 0, -13)]
+const Schnee := preload("res://insel_schnee.gd")
 const FEUER_KOST := 8
 const RIESEN := [Vector3(-1, 0, -29), Vector3(-32, 0, 9), Vector3(32, 0, 7)]
 const RIESEN_HIEBE := 12
@@ -25,7 +26,7 @@ const NEU_S := 70.0                      # so schnell wächst ein Baum nach
 const PINGUINE := 8
 const LEINE := 5.0
 const ZIELE := [
-	["hallo", 1, "Sag Fiete Frost hallo", "Er steht vor seiner Hütte."],
+	["hallo", 1, "Sag Hauke Frost hallo", "Er steht vor seiner Hütte."],
 	["baum", 5, "Fäll 5 Bäume auf der Insel", "Schneetannen und Eisbäume zählen beide."],
 	["feuer", 1, "Bau eine Feuerstelle", "Du brauchst 8 Scheite von den Bäumen hier."],
 	["tanz", 1, "Tanz vor den Pinguinen", "Sie machen alles nach, was du tust."],
@@ -35,7 +36,7 @@ const ZIELE := [
 	["funde", 8, "Hol alle 8 Fundstücke", "Eine bessere Luftpumpe hilft dir beim Tauchen."],
 ]
 const FIETE_SAGT := [
-	"Na so was, Besuch! Ich bin Fiete Frost. Mit Opa Ewald habe ich früher Bäume gefällt. Er war immer brummig, ich hatte immer kalte Füße.",
+	"Na so was, Besuch! Ich bin Hauke Frost. Mit Opa Ewald habe ich früher Bäume gefällt. Er war immer brummig, ich hatte immer kalte Füße.",
 	"Die Bäume hier sind anders. Pass auf deinen Kopf auf! Und die Eisbäume gehen kaputt wie Omas Vase.",
 	"Holz hast du. Jetzt mach mal ein Feuer an. An warmen Händen klebt die Axt nicht fest.",
 	"Siehst du die Pinguine? Die machen alles nach. Tanz ihnen doch mal was vor!",
@@ -76,6 +77,9 @@ var tanz_t := 0.0
 var bild_t := 0.0
 
 
+var land: Node3D                  # Hügel, kleine Hütten, Schatten und Spuren (insel_schnee.gd)
+
+
 func _ready() -> void:
 	_baeume_setzen()
 
@@ -84,7 +88,7 @@ func _ready() -> void:
 func _baeume_setzen() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1660
-	var frei := [[HUETTE, 6.5], [FIETE, 4.0], [REGAL, 4.5], [TEICH, 8.5], [SCHILD, 4.0], [Vector3(0, 0, 36), 7.0], [Vector3(0, 0, 28), 5.0], [Vector3(41, 0, -4), 6.0]]
+	var frei := [[HUETTE, 6.5], [FIETE, 4.0], [REGAL, 4.5], [TEICH, 8.5], [SCHILD, 4.0], [Vector3(0, 0, 36), 7.0], [Vector3(0, 0, 28), 5.0], [Vector3(41, 0, -4), 6.0]] + Schnee.frei()
 	for p in FEUER:
 		frei.append([p, 4.6])
 	for p in RIESEN:
@@ -167,20 +171,21 @@ func errichten() -> void:
 	node.position = M
 	insel.rohr(R, 4.0, Vector3(0, -4, 0), node)
 	insel.kiste(Vector3(2.6, 0.3, 13.0), Vector3(0, -0.05, 51.0), node)
+	land = Schnee.new()
+	land.ort = self
+	land.main = main
+	node.add_child(land)
+	land.errichten()
 	if headless:
 		return
 	var t: Callable = insel.teil
 	var boden: MeshInstance3D = t.call("Wehe1", node)
 	boden.mesh = _boden_mesh()
 	boden.scale = Vector3(R, 1, R)
-	var schnee: StandardMaterial3D = main._mat(Color(0.88, 0.96, 1.08)).duplicate()
-	schnee.albedo_texture = load("res://textures/mix_haut.png")   # feines Korn, die grobe Kachel flimmerte auf Weiß
-	schnee.uv1_triplanar = true
-	schnee.uv1_world_triplanar = true
 	for i in boden.mesh.get_surface_count():
 		var m := boden.mesh.surface_get_material(i)
 		if m and m.resource_name in ["InselTop", "Sand"]:
-			boden.set_surface_override_material(i, schnee)
+			boden.set_surface_override_material(i, land.stoff_fuer_boden)
 	_scheibe(TEICH, 6.6, Color(0.62, 0.85, 0.97), 0.03, 0.12)
 	for k in 9:   # getrampelter Pfad vom Steg zur Mitte
 		_scheibe(Vector3(sin(k * 1.7) * 0.7, 0, 42.0 - k * 4.2), 1.5 + 0.3 * (k % 2), Color(0.72, 0.8, 0.92), 0.015 + 0.002 * (k % 3), 0.9)
@@ -837,7 +842,7 @@ func ziel() -> Array:
 func satz(t: Array) -> String:
 	match str(t[2]):
 		"fiete":
-			return "[E] Mit Fiete Frost reden"
+			return "[E] Mit Hauke Frost reden"
 		"feuer":
 			return "[E] Feuerstelle bauen (%d von %d Scheiten)" % [mini(int(st("scheit")), FEUER_KOST), FEUER_KOST]
 		"heim":
@@ -863,8 +868,8 @@ func nutzen(t: Array) -> void:
 func fenster(body: Node) -> void:
 	var g: Node = main.guistil
 	var z := int(st("ziel"))
-	main.overlay_title.text = "FIETE FROST"
-	g.kachel(body, "opa", Color(0.45, 0.7, 0.95), "Fiete, Opas alter Freund", FIETE_SAGT[clampi(z, 0, FIETE_SAGT.size() - 1)], [], "card_max")
+	main.overlay_title.text = "HAUKE FROST"
+	g.kachel(body, "opa", Color(0.45, 0.7, 0.95), "Hauke, Opas alter Freund", FIETE_SAGT[clampi(z, 0, FIETE_SAGT.size() - 1)], [], "card_max")
 	g.leiste(body, "Das könnt ihr hier machen")
 	for i in ZIELE.size():
 		g.kachel(body, "f_stern" if i < z else ["w_pinguin", "w_tanne", "w_feuer", "w_pinguin", "w_tanne", "w_truhe", "w_feuer", "w_truhe"][i], g.GOLD if i <= z else Color(0.6, 0.6, 0.6), ("✓ " if i < z else "") + tr(ZIELE[i][2]), (tr(ZIELE[i][3]) + _stand_text(i)) if i == z else "", [], "card_max" if i == z else ("card" if i < z else "card_off"))
@@ -881,7 +886,7 @@ func zielkarte() -> Dictionary:
 	match str(e[0]):
 		"hallo":
 			wo = M + FIETE
-			name = "Fiete"
+			name = "Hauke"
 		"tanz":
 			wo = M + TEICH
 			name = "Pinguine"
@@ -909,6 +914,8 @@ func selbsttest() -> Array:
 	var f := []
 	if baeume.size() != BAUM_N + 3:
 		f.append("winterinsel bäume %d" % baeume.size())
+	if land:
+		f.append_array(land.selbsttest())
 	for i in baeume.size():
 		for j in i:
 			if baeume[i].p.distance_to(baeume[j].p) < 5.0:

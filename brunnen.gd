@@ -64,7 +64,7 @@ func wurf(s: int, w := []) -> Array:
 		main._tell(s, "Der Brunnen ist müde. Morgen hört er wieder auf deine Wünsche.")
 		return []
 	if main.money < p:
-		main._tell(s, "Dafür braucht ihr %s in der Team-Kasse." % main.fmt(p))
+		main._tell(s, "Dafür braucht ihr %s Team-Geld." % main.fmt(p))
 		return []
 	if w.is_empty():
 		w = [randi() % 6, randi() % 6, randi() % 6]
@@ -107,7 +107,7 @@ func wurf_fx(peer: int, w: PackedByteArray, item: String, n: int, art: String, s
 		return
 	var txt: String = SPASS[clampi(spass, 0, SPASS.size() - 1)]
 	if art == "drei":
-		txt = "DREIMAL %s! %d × %s für %s." % [BILD_NAME[w[0]].to_upper(), n, main.ITEMS[item].name, main._pname(peer)]
+		txt = "DREIMAL %s! %d × %s für %s." % [BILD_NAME[w[0]].to_upper(), n, main.sache(item, n), main._pname(peer)]
 	elif art == "zwei":
 		txt = "Zwei gleiche: 1 × %s aus dem Eimer." % main.ITEMS[item].name
 	var start := []
@@ -291,7 +291,7 @@ func fill() -> void:
 	var ra: GridContainer = g.raster(body)
 	for i in BILDER.size():
 		var d: Array = DREI[BILDER[i]]
-		g.kachel(ra, "item_" + str(d[0]) if main.icon_tex("item_" + str(d[0])) else "st_gbaum", main.guistil.GOLD, "3 x %s" % BILD_NAME[i], "Du bekommst [b]%d x %s[/b]" % [d[1], main.ITEMS[d[0]].name], [])
+		g.kachel(ra, "item_" + str(d[0]) if main.icon_tex("item_" + str(d[0])) else "st_gbaum", main.guistil.GOLD, "3 x %s" % BILD_NAME[i], "Du bekommst [b]%d x %s[/b]" % [d[1], main.sache(d[0], int(d[1]))], [])
 	var br: Dictionary = main.prog.get("brunnen", {})
 	g.hinweis(body, "Zwei gleiche Bilder: 1 Stück davon. Kein gleiches: der Frosch lacht." + ("\nDrillinge bisher: %d, zuletzt %s." % [int(br.drilling[0]), br.drilling[1]] if int(br.get("drilling", [0, ""])[0]) > 0 else ""))
 

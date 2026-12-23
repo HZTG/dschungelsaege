@@ -434,10 +434,6 @@ func _schnitzen(delta: float) -> void:
 		req_fertig.rpc_id(1, minf(fein_lokal, 1.0))
 
 
-func qualitaet() -> float:
-	return roundf(40.0 + 60.0 * (fein_lokal if schnitzt else 0.0))
-
-
 ## Besucher schlendern durch den Gang, bleiben vor den Figuren stehen und staunen
 func _besucher(delta: float) -> void:
 	var figs: Array = main.prog.get("park", {}).get("figuren", [])
@@ -568,10 +564,6 @@ func _karte() -> void:
 				break
 	if s != "":
 		main.stationen.fremd = [node.global_transform * wo, main.icon_tex("st_werkbank"), s]
-
-
-func schnitzt_gerade() -> bool:
-	return schnitzt
 
 
 # ---------------------------------------------------------------- Prüfen
