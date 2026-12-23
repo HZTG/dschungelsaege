@@ -547,6 +547,7 @@ var tree_bodies := {}                # Index -> StaticBody3D (nur in Spielernaeh
 var body_acc := 0.0
 var chunk_acc := 0.0
 var wind_now := 1.0
+var gross_f := {}           # Update 160: berühmte Riesen (riesen.gd), Baum -> so viel größer
 var leaf_shader: ShaderMaterial  # Update 57: Kronen im Wind (shaders/laub.gdshader)
 var baum_mesh := {}                  # Form-Name -> Mesh (art/baeume.py)
 var tree_shapes := {}                # "r,h" -> CylinderShape3D
@@ -2113,7 +2114,7 @@ func _meadow(p: Vector3) -> bool:
 	var d := _dist_c(p)
 	if d < ZR[2]:
 		return false
-	var thr := 0.42 - 0.16 * clampf((d - ZR[2]) / (ZR[MAX_ZONE] - ZR[2]), 0.0, 1.0)
+	var thr := 0.42 - 0.16 * clampf((d - ZR[2]) / (ZR[MAX_ZONE] - ZR[2]), 0.0, 1.0) - 0.07 * smoothstep(ZR[12], ZR[18], d)  # Update 160: späte Zonen mehr Lichtungen und Ausblicke
 	return meadow_noise.get_noise_2d(p.x, p.z) > thr
 
 
@@ -2256,6 +2257,8 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		var mid := (p0 + p1) * 0.5
 		mid.y = -0.25
 		stuecke.get_or_add([i / HECKE_BLOCK, i % vars.size()], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
+	if draussen:  # Update 160: wo ein Waldweg durchgeht, steht ein Tor in der Lücke (zonentor.gd)
+		_hecke_luecken(stuecke, draussen.wald.tor.luecken(r))
 	for b in stuecke:
 		var vm := MultiMesh.new()
 		vm.transform_format = MultiMesh.TRANSFORM_3D
@@ -2269,6 +2272,34 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		if mobile:
 			vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
 		parent.add_child(vi)
+
+
+## Hecke an den Toren öffnen: Stücke im Weg fallen weg, je Seite füllt ein passend langes den Rest bis zum Tor
+const TOR_HALB := 4.6
+func _hecke_luecken(stuecke: Dictionary, tore: Array) -> void:
+	for p in tore:
+		var links := -TOR_HALB
+		var rechts := TOR_HALB
+		var quer := Vector3.ZERO
+		var wo: Array = []
+		for b in stuecke:
+			stuecke[b] = stuecke[b].filter(func(x: Transform3D):
+				if _flat(x.origin).distance_to(p) > TOR_HALB + 3.2:
+					return true
+				wo.append([b, x])
+				return false)
+		for e in wo:
+			var lx: Vector3 = (e[1] as Transform3D).basis.x
+			if quer == Vector3.ZERO:
+				quer = lx.normalized()
+			var s: float = _flat(e[1].origin - p).dot(quer)
+			links = minf(links, s - lx.length() * 3.0)
+			rechts = maxf(rechts, s + lx.length() * 3.0)
+		for sl in [[links, -TOR_HALB], [TOR_HALB, rechts]]:
+			var lang: float = sl[1] - sl[0]
+			if lang > 0.4 and not wo.is_empty():
+				var q: Vector3 = p + quer * (sl[0] + sl[1]) * 0.5
+				stuecke[wo[0][0]].append(Transform3D(Basis(Vector3.UP, atan2(-quer.z, quer.x)) * Basis.from_scale(Vector3(lang / 6.0, 1, 1)), Vector3(q.x, -0.25, q.z)))
 
 
 func _build_hain() -> void:
@@ -2583,7 +2614,7 @@ func _base_r(z: int) -> float:
 
 
 func tree_r(i: int) -> float:
-	return _base_r(_vis_z(i)) * SIZE_R[t_size[i]]
+	return _base_r(_vis_z(i)) * SIZE_R[t_size[i]] * float(gross_f.get(i, 1.0))
 
 
 func _vis_z(i: int) -> int:  # Update 43: Insel-Baeume: Pilze klein, Steinholz mittel, Tannen unter dem Berggipfel
@@ -2592,7 +2623,7 @@ func _vis_z(i: int) -> int:  # Update 43: Insel-Baeume: Pilze klein, Steinholz m
 
 func tree_h(i: int) -> float:
 	var z := maxi(_vis_z(i), 1)
-	var h := (6.5 + 0.9 * z) * (0.8 + 0.25 * t_size[i])
+	var h := (6.5 + 0.9 * z) * (0.8 + 0.25 * t_size[i]) * float(gross_f.get(i, 1.0))
 	var ek := _edge_kind(i)
 	if ek > 0:
 		return h * (0.8 if ek == 1 else 0.95)
@@ -5798,6 +5829,7 @@ func _update_daylight() -> void:
 	env_res.fog_light_color = Color(0.1, 0.13, 0.28).lerp(Color(0.8, 0.8, 0.74), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)  # Update 130: warmer leichter Dunst
 	welt2.licht(day)  # Update 66: tiefe Zonen heller, Nebel, Finsternis, Vollmond
 	zonen.licht(day)  # Update 127: Stimmung der spaeten Zonen
+	draussen.wald.licht(day)  # Update 160: Sturm am Mega-Baum
 	for m in [bark_shader, leaf_shader, unterholz.stoff, zonen.blick_stoff]:
 		m.set_shader_parameter("tag", day)
 	Rauch.licht(day)
@@ -6896,6 +6928,7 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 		holz2.baum_faellt(idx)
 	hs.baum_faellt(idx, dir)
 	stur.faellt(idx, dir)
+	draussen.wald.baum_faellt(idx)  # Update 160
 	_set_tree_visual(idx)
 	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
 		tut_flags["felled"] = true
@@ -12054,6 +12087,9 @@ func _shot() -> void:
 			funktionen.posen_spass(a_spass.trim_prefix("--spass=").split(","))
 	if "--u125check" in args and funktionen:
 		await funktionen.check()
+	for ar in args:  # Update 160: --wald=tore|film|ausguck|mega|riesen|rast|wetter
+		if ar.begins_with("--wald=") and local_player:
+			draussen.wald.posen(ar.substr(7))
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
 		if a_eck.begins_with("--ecken") and local_player and draussen:
 			draussen.ecken.posen(a_eck.trim_prefix("--ecken").trim_prefix("=").split(",", false))
@@ -12357,18 +12393,10 @@ func _shot() -> void:
 			shot_posen.append(["zone_" + art, func():
 				_pose(von, nach, -0.1)
 				await get_tree().create_timer(2.5).timeout])
-		shot_posen.append(["zone_tor", func():
-			unlocked_zone = maxi(unlocked_zone, 20)
-			var t127: Array = zonen.tor_ort(20, 0)
-			if not t127.is_empty():
-				var bt := Basis(Vector3.UP, float(t127[1]))
-				_pose(t127[0] + bt * Vector3(0, 0.5, -9.0), t127[0] + Vector3(0, 3.2, 0), 0.1)
-			await get_tree().create_timer(2.5).timeout])
 	if "--u127check" in args and zonen:
 		await get_tree().create_timer(10.0).timeout
 		var n127: Dictionary = zonen.zaehl_orte(true)
-		var t127: Array = zonen.pruef_tore(true)
-		print("U127CHECK orte ", n127, " tore gut/schlecht ", t127)
+		print("U127CHECK orte ", n127, " tore ", draussen.wald.pruef_tore())
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():
@@ -14353,7 +14381,7 @@ func _event_visuals() -> void:
 		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
 	_goldregen_visuals(in_game and draus and world_event == "goldregen")
 	if leaf_shader:  # Update 57: Sturm schuettelt die Kronen, langsam ueberblenden
-		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0)  # Update 91: Boeen
+		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0) + draussen.wald.wind - 1.0  # Update 91: Boeen, Update 160: Wind der Zone
 		wind_now = move_toward(wind_now, wt, licht_dt * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
 	if world_event == "regen" or (world_event == "" and draussen and draussen.klima.regnet()):
