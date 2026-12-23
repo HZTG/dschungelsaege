@@ -669,4 +669,8 @@ func posen() -> void:
 				ma.day_time += 0.0005
 			var la := herr_lage(ma.day_time + 0.0012)
 			ma._pose(la[0] + la[1] * 3.6 + la[1].cross(Vector3.UP) * 2.2, la[0] + Vector3(0, 0.8, 0), -0.12)
-			await get_tree().create_timer(0.9).timeout])
+			await get_tree().create_timer(0.9).timeout
+			if not herr.is_empty():
+				var v: Vector3 = herr.n.global_basis * Vector3.FORWARD
+				ma._pose(herr.n.position + v * 3.2 + v.cross(Vector3.UP) * 1.2, herr.n.position + Vector3(0, 0.9, 0), -0.1)
+				await get_tree().create_timer(0.1).timeout])
