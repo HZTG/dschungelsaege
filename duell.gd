@@ -187,6 +187,8 @@ func _ende(sieger: int, aufgegeben: bool) -> void:
 	main.prog["duell"] = d
 	main._send_team(0, txt)
 	ende_fx.rpc(sieger)
+	if not aufgegeben:
+		fk.pech.reinfall(int(peers[1 - sieger]))
 
 
 func _host_tick(delta: float) -> void:

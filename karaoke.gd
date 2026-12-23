@@ -787,18 +787,18 @@ func selbsttest() -> Array:
 			main.prog.erase(z[0])
 		else:
 			main.prog[z[0]] = z[1]
-	# die fünf Sachen kommen einzeln und nie vor ihrer Zone
-	var d0: Dictionary = main.prog.get("spass169", {"n": 0, "t": 0.0}).duplicate()
+	# die Sachen kommen einzeln und nie vor ihrer Zone
+	var d0: Dictionary = main.prog.get("spass169", {"da": [], "t": 0.0}).duplicate(true)
 	var uz: int = main.unlocked_zone
-	main.unlocked_zone = 2
-	main.prog["spass169"] = {"n": 0, "t": 99999.0}
+	main.unlocked_zone = 1
+	main.prog["spass169"] = {"da": [], "t": 99999.0}
 	_reihum(1.0)
-	var zu_frueh: int = main.prog.spass169.n
+	var zu_frueh: int = main.prog.spass169.da.size()
 	main.unlocked_zone = 9
 	_reihum(1.0)
 	_reihum(1.0)
-	if zu_frueh != 0 or int(main.prog.spass169.n) != 1:
-		f.append("spass169 Reihenfolge %d %d" % [zu_frueh, int(main.prog.spass169.n)])
+	if zu_frueh != 0 or main.prog.spass169.da != ["schwein"]:
+		f.append("spass169 Reihenfolge %d %d" % [zu_frueh, main.prog.spass169.da.size()])
 	main.unlocked_zone = uz
 	main.prog["spass169"] = d0
 	return f
