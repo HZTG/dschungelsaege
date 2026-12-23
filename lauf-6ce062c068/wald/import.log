@@ -1525,6 +1525,7 @@ preload_reimporting_scene: end
 	reimport: step 12: z09.ogg
 	reimport: step 13: z10.ogg
 	reimport: step 14: z11.ogg
+	reimport: step 15: z12.ogg
 	reimport: step 16: z15.ogg
 	reimport: step 17: z16.ogg
 	reimport: step 18: z17.ogg
@@ -1538,22 +1539,22 @@ preload_reimporting_scene: end
 	reimport: step 26: z25.ogg
 	reimport: step 27: Fredoka-Bold.ttf
 	reimport: step 28: Fredoka-Medium.ttf
-	reimport: step 29: z01.ogg
 	reimport: step 30: z02.ogg
 	reimport: step 31: z03.ogg
 	reimport: step 32: z04.ogg
 	reimport: step 33: z05.ogg
 	reimport: step 34: z06.ogg
+	reimport: step 35: z07.ogg
 	reimport: step 36: z08.ogg
 	reimport: step 37: z09.ogg
 	reimport: step 38: z10.ogg
-	reimport: step 39: z11.ogg
 	reimport: step 40: z12.ogg
 	reimport: step 41: z15.ogg
 	reimport: step 42: z16.ogg
 	reimport: step 43: z17.ogg
 	reimport: step 44: z18.ogg
 	reimport: step 45: z19.ogg
+	reimport: step 46: z20.ogg
 	reimport: step 47: z21.ogg
 	reimport: step 48: z22.ogg
 	reimport: step 49: z23.ogg
@@ -1562,6 +1563,8 @@ preload_reimporting_scene: end
 	reimport: step 52: z14.ogg
 	reimport: step 53: z13.ogg
 	reimport: step 54: tool10.png
+	reimport: step 55: tool9.png
+	reimport: step 56: tool8.png
 	reimport: step 57: tool7.png
 	reimport: step 58: tool6.png
 	reimport: step 59: tool5.png
@@ -1569,7 +1572,6 @@ preload_reimporting_scene: end
 	reimport: step 61: tool3.png
 	reimport: step 62: tool2.png
 	reimport: step 63: tool1.png
-	reimport: step 64: tool0.png
 	reimport: step 65: u_treue.png
 	reimport: step 66: u_trupp.png
 	reimport: step 67: u_wind.png
@@ -1602,14 +1604,18 @@ preload_reimporting_scene: end
 	reimport: step 94: t_zone.png
 	reimport: step 95: ur_blatt.png
 	reimport: step 96: u_angel.png
-	reimport: step 98: u_kopf.png
+	reimport: step 97: u_atem.png
 	reimport: step 99: u_rinde.png
+	reimport: step 100: u_setzling.png
 	reimport: step 101: st_denkmal.png
 	reimport: step 102: st_auktion.png
+	reimport: step 103: stammkanone.png
 	reimport: step 104: st2_werkstatt.png
 	reimport: step 105: st2_schmiede.png
 	reimport: step 106: st2_rucksack.png
 	reimport: step 107: speer.png
+	reimport: step 108: skelettzwerg.png
+	reimport: step 109: schleuder.png
 	reimport: step 110: sa_24.png
 	reimport: step 111: sa_23.png
 	reimport: step 112: sa_22.png
@@ -1617,6 +1623,7 @@ preload_reimporting_scene: end
 	reimport: step 114: sa_20.png
 	reimport: step 115: sa_19.png
 	reimport: step 116: sa_18.png
+	reimport: step 117: sa_17.png
 	reimport: step 118: sa_16.png
 	reimport: step 119: sa_15.png
 	reimport: step 120: sa_14.png
@@ -1624,6 +1631,7 @@ preload_reimporting_scene: end
 	reimport: step 122: sa_12.png
 	reimport: step 123: sa_11.png
 	reimport: step 124: sa_10.png
+	reimport: step 125: sa_9.png
 	reimport: step 126: sa_8.png
 	reimport: step 127: sa_7.png
 	reimport: step 128: sa_6.png
@@ -1640,6 +1648,7 @@ preload_reimporting_scene: end
 	reimport: step 139: st_werkbank.png
 	reimport: step 140: st_truhe.png
 	reimport: step 141: st_trophaeen.png
+	reimport: step 142: st_tierhaus.png
 	reimport: step 143: st_teich.png
 	reimport: step 144: st_sternwarte.png
 	reimport: step 145: st_schreinerei.png
@@ -1648,20 +1657,26 @@ preload_reimporting_scene: end
 	reimport: step 148: st_saegebau.png
 	reimport: step 149: st_rucksack.png
 	reimport: step 150: st_rad.png
+	reimport: step 151: st_portal.png
+	reimport: step 152: st_muehle.png
 	reimport: step 153: st_kapi.png
 	reimport: step 154: st_huette.png
+	reimport: step 155: st_holzlager.png
+	reimport: step 156: st_halle.png
 	reimport: step 157: st_haken.png
 	reimport: step 158: st_gleiter.png
 	reimport: step 159: st_geheim.png
 	reimport: step 160: st_gbaum.png
 	reimport: step 161: st_erfinder.png
 	reimport: step 162: bag.png
-	reimport: step 164: stein.png
+	reimport: step 163: stroh.png
 	reimport: step 165: schindeln.png
+	reimport: step 166: rinde_gold.png
 	reimport: step 167: rinde_boss.png
 	reimport: step 168: rinden.png
 	reimport: step 169: rinde.png
 	reimport: step 170: puff.png
+	reimport: step 171: planken.png
 	reimport: step 172: mix_stroh.png
 	reimport: step 173: mix_stoff.png
 	reimport: step 174: mix_stein.png
@@ -1669,14 +1684,18 @@ preload_reimporting_scene: end
 	reimport: step 176: mix_planken.png
 	reimport: step 177: mix_papier.png
 	reimport: step 178: mix_metall.png
+	reimport: step 179: mix_leder.png
 	reimport: step 180: mix_holz_glatt.png
 	reimport: step 181: mix_haut.png
+	reimport: step 182: mix_haar.png
+	reimport: step 183: mix_grund.png
 	reimport: step 184: mix_fell.png
 	reimport: step 185: mix_erde.png
 	reimport: step 186: mix_dach.png
 	reimport: step 187: mix_blatt.png
 	reimport: step 188: laube.png
 	reimport: step 189: icon.png
+	reimport: step 190: tab_on.png
 	reimport: step 191: tab.png
 	reimport: step 192: shield.png
 	reimport: step 193: ranke.png
@@ -1694,6 +1713,7 @@ preload_reimporting_scene: end
 	reimport: step 205: card.png
 	reimport: step 206: btn_press.png
 	reimport: step 207: btn_off.png
+	reimport: step 208: btn_hover.png
 	reimport: step 209: btn_green.png
 	reimport: step 210: btn.png
 	reimport: step 211: blatt.png
@@ -1708,7 +1728,6 @@ preload_reimporting_scene: end
 	reimport: step 220: wu_15.png
 	reimport: step 221: wu_14.png
 	reimport: step 222: wurfbeil.png
-	reimport: step 223: wk_zelt.png
 	reimport: step 224: wk_windspiel.png
 	reimport: step 225: wk_treppe.png
 	reimport: step 226: wk_totem.png
@@ -1729,16 +1748,20 @@ preload_reimporting_scene: end
 	reimport: step 241: wk_blumenampel.png
 	reimport: step 242: wk_axtwand.png
 	reimport: step 243: laub.png
+	reimport: step 244: kristall.png
+	reimport: step 245: halme.png
 	reimport: step 246: flamme.png
 	reimport: step 247: fell.png
 	reimport: step 248: camp_vorher.png
 	reimport: step 249: blatt.png
 	reimport: step 250: zwerge.png
 	reimport: step 251: x_waechter.png
-	reimport: step 252: x_tempel.png
 	reimport: step 253: x_schiff.png
+	reimport: step 254: x_pad.png
+	reimport: step 255: x_lichtung.png
 	reimport: step 256: x_altar.png
 	reimport: step 257: w_truhe.png
+	reimport: step 258: w_tanne.png
 	reimport: step 259: w_schiff.png
 	reimport: step 260: w_pinguin.png
 	reimport: step 261: w_feuer.png
@@ -1748,12 +1771,16 @@ preload_reimporting_scene: end
 	reimport: step 265: wu_25.png
 	reimport: step 266: wu_24.png
 	reimport: step 267: wu_23.png
+	reimport: step 268: wu_22.png
+	reimport: step 269: wu_21.png
 	reimport: step 270: wu_20.png
 	reimport: step 271: f_wappen.png
 	reimport: step 272: f_stern.png
 	reimport: step 273: f_sprechen.png
 	reimport: step 274: f_schnitzen.png
 	reimport: step 275: f_rucksack.png
+	reimport: step 276: f_pokal.png
+	reimport: step 277: f_messen.png
 	reimport: step 278: f_karten.png
 	reimport: step 279: f_hoehle.png
 	reimport: step 280: f_buch.png
@@ -1805,6 +1832,7 @@ preload_reimporting_scene: end
 	reimport: step 326: helfer0.png
 	reimport: step 327: harzspritze.png
 	reimport: step 328: hammer.png
+	reimport: step 329: haendler.png
 	reimport: step 330: f_zahnrad.png
 	reimport: step 331: au_rucksack2.png
 	reimport: step 332: au_muehle5.png
@@ -1817,6 +1845,7 @@ preload_reimporting_scene: end
 	reimport: step 339: au_huette3.png
 	reimport: step 340: au_huette2.png
 	reimport: step 341: au_garage5.png
+	reimport: step 342: au_garage4.png
 	reimport: step 343: au_garage3.png
 	reimport: step 344: au_garage2.png
 	reimport: step 345: au_blatt.png
@@ -1911,7 +1940,6 @@ preload_reimporting_scene: end
 	reimport: step 434: item_stuhl.png
 	reimport: step 435: pc_ausguck.png
 	reimport: step 436: pc_beet.png
-	reimport: step 437: pc_bruecke.png
 	reimport: step 438: pc_laterne.png
 	reimport: step 439: pc_riesenlager.png
 	reimport: step 440: pc_taverne.png
@@ -1945,14 +1973,18 @@ preload_reimporting_scene: end
 	reimport: step 468: mu_akkordeon.png
 	reimport: step 469: mu_banjo.png
 	reimport: step 470: mu_floete.png
+	reimport: step 471: mu_frosch.png
 	reimport: step 472: mu_geige.png
 	reimport: step 473: mu_trichter.png
 	reimport: step 474: mu_trommel.png
+	reimport: step 475: opa.png
 	reimport: step 476: papagei.png
 	reimport: step 477: pc_aquarium.png
 	reimport: step 478: item_goldfisch.png
+	reimport: step 479: item_goldpilz.png
 	reimport: step 480: item_gras.png
 	reimport: step 481: item_graspflanze.png
+	reimport: step 482: item_grillfisch.png
 	reimport: step 483: item_haengematte.png
 	reimport: step 484: item_harz.png
 	reimport: step 485: item_hocker.png
@@ -3165,10 +3197,6 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 146: netze.gd
 	update_script_paths_documentation: step 147: netzwelt.gd
 	update_script_paths_documentation: step 148: opaaxt.gd
-SCRIPT ERROR: Parse Error: Cannot infer the type of "luft" variable because the value doesn't have a set type.
-          at: GDScript::reload (res://opafotos.gd:173)
-ERROR: Failed to load script "res://opafotos.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 149: opafotos.gd
 	update_script_paths_documentation: step 150: ort7.gd
 	update_script_paths_documentation: step 151: orte6.gd
