@@ -133,7 +133,7 @@ func axt_dmg(a: Dictionary) -> float:
 		return main.zone_hp_roh(1) / ZIEL * 0.8
 	var roh: float = main.zone_hp_roh(int(a.z)) / ZIEL * (maxf(opa_kraft, 1.0 - 0.037 * (int(a.z) - 1)) if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
 		* (1.0 + 0.06 * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
-	return maxf(roh, _beste_gefundene(a) * float(art(a).cd)) if int(a.m) >= OPA_M else roh
+	return roh  # Prüfung: ohne w_13
 
 
 ## Schaden je Zeit einer Axt, mit allem, was sie beim Hacken schneller oder härter macht

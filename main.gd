@@ -13944,6 +13944,8 @@ func _shot() -> void:
 			return
 	if handwerk:
 		await handwerk.shot(args)  # Update 113: --u113 Kontrollbilder, --u113check
+	if "--pruefbild" in args:
+		load("res://pruefbild.gd").posen(self)
 	for ap in args:  # --posen=wunder,ruhm: nur diese Bilder
 		if ap.begins_with("--posen="):
 			var nur_p := Array(ap.get_slice("=", 1).split(","))

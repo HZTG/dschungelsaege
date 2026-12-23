@@ -57,6 +57,7 @@ func _process(delta: float) -> void:
 	if not aktiv:
 		if main.in_game and main.local_player and not main.prog.is_empty():
 			aktiv = true
+			_pruef()
 			Engine.time_scale = 25.0
 			Engine.max_physics_steps_per_frame = 16
 			Engine.max_fps = 0
@@ -447,3 +448,34 @@ func _aexte() -> void:
 	var p: Array = b.verbessern_preis(best)
 	if int(best.st) < b.MAX_ST and main.money >= float(p[0]) * 3.0 and int(main.inv.get(1, {}).get("splitter", 0)) >= int(p[1]):
 		b.req_verbessern(int(best.id), 0.7)
+
+
+func _pruef() -> void:
+	var po: Node = main.draussen.posten
+	for z in range(3, 26):
+		var p: Vector3 = main._flat(po.spot(z).pos)
+		var weg := 999.0
+		for r in range(0, 400, 1):
+			var da := false
+			for w in 32:
+				if main._on_trail(p + Vector3(cos(w * TAU / 32.0), 0, sin(w * TAU / 32.0)) * r, 0.5):
+					da = true
+					break
+			if da:
+				weg = r
+				break
+		print("PRUEF posten z%d zone_at=%d weg=%.0f camp=%.0f" % [z, main.zone_at(p), weg, p.distance_to(main._flat(main.CENTER))])
+	if "--runde2" in OS.get_cmdline_user_args():
+		main.unlocked_zone = 25
+		main.prog["lvl"] = 47
+		main.prog["wunder"] = {"n": {}, "w": {}}
+		for z in range(14, 26):
+			main.prog.wunder.w[str(z)] = 1
+		main.won = true
+		main.season_earned = 11000000.0
+		print("PRUEF blätter ", main.blades_now())
+		main.req_prestige()
+		for t in ["axt", "axt", "axt", "axt", "axt", "krit", "krit", "krit", "rucksack", "rucksack", "rucksack", "helfer", "helfer", "start", "start", "start"]:
+			main.talents[t] = int(main.talents.get(t, 0)) + 1
+		main.money = main.start_money()
+		print("PRUEF runde %d zone %d blades %d punkte %d money_mult %.2f" % [main.season, main.unlocked_zone, main.blades, main.talent_points(), main.money_mult()])
