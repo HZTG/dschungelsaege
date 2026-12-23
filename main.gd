@@ -10,6 +10,7 @@ var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
 const SAVE_PATH := "user://spielstand.json"
 const SPEICHER := preload("res://speicher.gd")  # Update 158
+const PROBE := preload("res://probe.gd")  # Update 167
 const AUTOSAVE_SECONDS := 30.0  # Update 70: hoechstens 30 s Fortschritt verlieren
 const DAY_SECONDS := 720.0
 
@@ -493,6 +494,7 @@ var schrank: Node  # Update 86: kleiderschrank.gd (Look im Camp statt Knopf in d
 var hmarkt: Node  # Update 77: helfermarkt.gd (Bewerber-Bank am Feuer, Crew, Tragen + Absetzen = Arbeit)
 var sitze: Node  # Helfer-Plan: helfersitze.gd (sichtbare Sitze an den Arbeitsorten)
 var dorf: Node  # Update 73: dorf.gd (Waschbaer-Bass, Baeckerin, Post, Laternen-Opa, Mitspielen (78), Buehne, Nachtmarkt)
+var probe: Node  # Update 167: probe.gd (Probe-Version bis Zone 5)
 var waechter: Node  # Update 72: waechter.gd (Waechter-Baeume, Expedition ins Nebeltal)
 var handy: Node  # Update 71: handy.gd (kurze Runden am Handy)
 var komfort: Node  # Update 70: komfort.gd (Farbfilter, Vorlesen, Zoom, Tastenhilfe, Controller)
@@ -1491,6 +1493,10 @@ func _build_world() -> void:
 	schleichen.name = "Schleichen"
 	schleichen.main = self
 	add_child(schleichen)
+	probe = PROBE.new()  # Update 167
+	probe.name = "Probe"
+	probe.main = self
+	add_child(probe)
 	kreativ = preload("res://kreativ.gd").new()
 	kreativ.name = "Kreativ"
 	kreativ.main = self
@@ -5612,7 +5618,7 @@ func _update_goal() -> void:
 		tip = "Tipp: Größerer Rucksack im Rucksack-Laden!"
 	elif not ship.is_empty():
 		tip = "Das Luftschiff kauft %s zum dreifachen Preis! Bring es zum Landeplatz." % ZONES[int(ship.zone)].wood
-	elif unlocked_zone < MAX_ZONE and money >= zone_kosten(unlocked_zone + 1) and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1):
+	elif unlocked_zone < MAX_ZONE and not probe.zu() and money >= zone_kosten(unlocked_zone + 1) and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1):
 		tip = "Der Weg ist frei! Geh zur Hecke und schlag sie auf ([E])."
 	elif unlocked_zone >= FAB_ZONE and not fab_open and money >= FAB_PRICE * geld_s():
 		tip = "Tipp: Kauf das Fabrik-Gelände! Der Weg nach Osten führt hin."
@@ -5986,6 +5992,8 @@ func _interact_prompt() -> String:
 				return "Zone %d braucht Holzfäller-Level %d (ihr seid Level %d). Fällt weiter Bäume!" % [wz, lvl_fuer_zone(wz), int(prog.get("lvl", 0)) + 1]
 			if waechter.blockiert(wz):
 				return "Erst den WÄCHTER-BAUM fällen (Kompass: Wächter), dann geht die Hecke auf"
+			if probe.zu():
+				return "[E] Das Tor zu Zone %d ansehen" % wz
 			if zone_kosten(wz) <= 0.0:
 				return "[E] Hecke aufschlagen: Zone %d (der Wächter ist gefallen)" % wz
 			if money < zone_kosten(wz):
@@ -6158,6 +6166,8 @@ func _interact() -> void:
 		"weg":  # Update 89 (Adrian: Knopf an der Hecke geht nicht): direkt an der Hecke freischlagen, kein Fenster
 			if unlocked_zone < MAX_ZONE and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1) and money >= zone_kosten(unlocked_zone + 1):
 				req_buy.rpc_id(1, "zone")
+				if probe.zu():
+					return
 				for i in 4:
 					chips(local_player.global_position + Vector3(0, 1.5, 0), ZONES[unlocked_zone + 1].leaf, 10)
 				play_sfx("chop", null, 0.0, 0.8)
@@ -6411,6 +6421,11 @@ var oeffnet := false
 
 
 func _host(load_save: bool) -> void:
+	var zu167: String = probe.sperre(save_path) if load_save else ""
+	if zu167 != "":
+		_show_menu(zu167)
+		return
+	probe.welt = probe.hier
 	if einladen.netz:  # dauert bis zu 3 Sekunden, ein zweiter Klick darf keine zweite Welt öffnen
 		if oeffnet:
 			return
@@ -6654,6 +6669,7 @@ func req_hello(v: int, pname: String) -> void:
 	pname = SPEICHER.spieler_name(pname)
 	netzwelt.gast_da(id, pname)
 	p.set_meta("drin", true)
+	probe.stand.rpc_id(id, probe.hier)  # Update 167
 	_restore_inv(id, pname)
 
 
@@ -7415,6 +7431,9 @@ func req_buy(kind: String) -> void:
 			if waechter.blockiert(unlocked_zone + 1):  # Update 72
 				_tell(sender, "Erst den WÄCHTER-BAUM am Weg nach Norden fällen! (Kompass: Wächter)")
 				return
+			if probe.zu():  # Update 167
+				probe.ende(sender)
+				return
 			price = zone_kosten(unlocked_zone + 1)
 			what = "den Weg in Zone %d (%s)" % [unlocked_zone + 1, ZONES[unlocked_zone + 1].name]
 		"magnet":
@@ -8123,6 +8142,8 @@ var update_laeuft := false
 ## im Menue wird wie bisher sofort geladen; im Spiel wird alle 5 Minuten nachgeschaut und im Esc-Menue
 ## steht dann "Jetzt updaten". Der Knopf speichert, laedt und startet das Spiel neu.
 func _check_update(sofort := true) -> void:
+	if PROBE.ist():  # Update 167: sonst würde aus der Probe das ganze Spiel
+		return
 	var http := HTTPRequest.new()
 	add_child(http)
 	http.timeout = 8.0
@@ -10413,7 +10434,7 @@ func _menue_knoepfe() -> void:
 			sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")  # in der Pause stehen auch die Meldungen still
 		if update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
 			_btn(r, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
-		else:
+		elif not PROBE.ist():
 			_btn(r, "Update suchen", true, func():
 				notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
 				_check_update(false))
@@ -11347,6 +11368,7 @@ func _selftest() -> void:
 		fails.append_array(rauchen.selbsttest())
 		fails.append_array(schleichen.selbsttest())
 		fails.append_array(kreativ.selbsttest())
+		fails.append_array(probe.selbsttest())  # Update 167
 		var htafel: Array = await holztafel.selbsttest()
 		if not htafel.is_empty():
 			fails.append("holztafel %s" % str(htafel))

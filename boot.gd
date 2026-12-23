@@ -6,9 +6,11 @@ const BUILD_VERSION := 158  # Spiel-Version, die in dieser .exe oder Handy-Datei
 
 func _ready() -> void:
 	var pck := "user://update.pck"
-	_finish_pending()
+	var probe: bool = preload("res://probe.gd").ist()  # Update 167: im selben Ordner liegt vielleicht das Update der ganzen Version
+	if not probe:
+		_finish_pending()
 	var ver := int(FileAccess.get_file_as_string("user://update_version.txt")) if FileAccess.file_exists("user://update_version.txt") else 0
-	if ver > BUILD_VERSION and FileAccess.file_exists(pck):
+	if not probe and ver > BUILD_VERSION and FileAccess.file_exists(pck):
 		if not ProjectSettings.load_resource_pack(pck, true):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))  # kaputtes Update: ohne starten
 	await _vollbild()

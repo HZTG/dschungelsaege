@@ -8642,5 +8642,20 @@
 "[E] Lore losschicken": "[E] Send the cart off",
 "[E] Hebel ziehen": "[E] Pull the lever",
 "[E] Aufheben": "[E] Pick up",
-"Zwergensachen: %d von %d. Die anderen liegen in der Tiefe.": "Dwarf things: %d of %d. The others lie in the Deep."
+"Zwergensachen: %d von %d. Die anderen liegen in der Tiefe.": "Dwarf things: %d of %d. The others lie in the Deep.",
+"Diese Welt ist schon in Zone %d. Die Probe geht bis Zone %d. In der ganzen Version kannst du sie weiterspielen.": "This world is already in zone %d. The demo goes up to zone %d. You can keep playing it in the full game.",
+"Diese Welt ist eine Probe. Sie geht bis Zone %d.": "This world is a demo. It goes up to zone %d.",
+"Dein Freund hat das ganze Spiel. Bei ihm darfst du überall mitspielen.": "Your friend has the full game. In their world you can play everywhere.",
+"Hier geht das ganze Spiel weiter. Eure Welt kommt einfach mit. In Zone 1 bis 5 könnt ihr weiterspielen.": "The full game goes on here. Your world simply comes along. You can keep playing in zones 1 to 5.",
+"HIER GEHT DAS ABENTEUER WEITER": "THE ADVENTURE GOES ON HERE",
+"Das ganze Spiel hat %d Zonen, und eure Welt kommt mit. In Zone 1 bis %d könnt ihr weiterspielen.": "The full game has %d zones, and your world comes along. You can keep playing in zones 1 to %d.",
+"HIER GEHT ES WEITER": "IT GOES ON HERE",
+"Im ganzen Spiel öffnet sich dieses Tor. Eure Welt kommt mit.": "In the full game this gate opens. Your world comes along.",
+"[E] Das Tor zu Zone %d ansehen": "[E] Look at the gate to zone %d",
+"Geh zum Tor von Zone %d": "Go to the gate of zone %d",
+"Dort wartet etwas Großes auf euch. Drück [E].": "Something big is waiting for you there. Press [E].",
+"Du hast die Probe geschafft. Spiel weiter, so lange du magst.": "You finished the demo. Keep playing as long as you like.",
+"Probe bis Zone %d  ·  Version %d": "Demo up to zone %d  ·  Version %d",
+"Du spielst die Probe mit Version %d. %s hat schon Version %d. Lade dir die neue Probe, dann passt es.": "You are playing the demo with version %d. %s already has version %d. Get the new demo, then it will work.",
+"%s spielt die Probe mit Version %d, du hast schon %d. %s braucht die neue Probe.": "%s is playing the demo with version %d, you already have %d. %s needs the new demo."
 }

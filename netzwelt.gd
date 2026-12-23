@@ -77,7 +77,7 @@ func _orte() -> Array:
 
 ## Rohe Bytes statt rpc: bei verschiedenen Versionen passen die rpc-Nummern nicht zusammen, das hier geht immer
 func _kennung(id: int) -> void:
-	(multiplayer as SceneMultiplayer).send_bytes((KENNUNG + JSON.stringify({"v": main.VERSION, "wer": "" if multiplayer.is_server() else KOPIE.ich()})).to_utf8_buffer(), id)
+	(multiplayer as SceneMultiplayer).send_bytes((KENNUNG + JSON.stringify({"v": main.VERSION, "p": int(main.probe.hier), "wer": "" if multiplayer.is_server() else KOPIE.ich()})).to_utf8_buffer(), id)
 
 
 func _post(id: int, b: PackedByteArray) -> void:
@@ -96,7 +96,7 @@ func _post(id: int, b: PackedByteArray) -> void:
 	elif id == 1 and host_v == 0:
 		host_v = v
 		if v != main.VERSION:
-			Engine.set_meta("netz_version", {"v": v, "code": code})
+			Engine.set_meta("netz_version", {"v": v, "code": code, "p": int(d.get("p", 0)) == 1 if KOPIE._zahl(d.get("p", 0)) else false})
 			main._show_menu.call_deferred("")
 
 
@@ -189,7 +189,7 @@ func _menue_da() -> void:
 		Engine.remove_meta("netz_version")
 		Engine.remove_meta("netz_wieder")
 		main.startmenu.zeig("freunde")
-		version_anders(int(d.v), str(d.code), _name_zu(str(d.code)))
+		version_anders(int(d.v), str(d.code), _name_zu(str(d.code)), bool(d.get("p", false)))
 	elif Engine.has_meta("netz_wieder"):
 		var w: Dictionary = Engine.get_meta("netz_wieder")
 		Engine.remove_meta("netz_wieder")
@@ -276,9 +276,12 @@ func _gast_takt(delta: float) -> void:
 # ---------------------------------------------------------------- Verschiedene Versionen
 
 ## v kommt vom Mitspieler, geladen wird aber nur über main._check_update/_do_update (feste Adresse, dieselbe Prüfung wie immer)
-func version_anders(v: int, ziel: String, name: String) -> void:
+func version_anders(v: int, ziel: String, name: String, probe := false) -> void:
 	wieder = {}
 	var wer := name if name != "" else "Dein Freund"
+	if (v < main.VERSION and probe) or (v > main.VERSION and main.probe.hier):  # Update 167: die Probe lädt keine Updates
+		_stand(("Du spielst die Probe mit Version %d. %s hat schon Version %d. Lade dir die neue Probe, dann passt es." % [main.VERSION, wer, v]) if v > main.VERSION else ("%s spielt die Probe mit Version %d, du hast schon %d. %s braucht die neue Probe." % [wer, v, main.VERSION, wer]), false)
+		return
 	if v < main.VERSION:
 		_stand("%s hat noch Version %d, du hast schon %d. %s muss im Spiel Esc drücken und dann auf Jetzt updaten." % [wer, v, main.VERSION, wer], false)
 		return
@@ -422,7 +425,7 @@ func tschuess(name: String) -> void:
 	_fertig_pruefen(true)
 	Engine.set_meta("netz_ende", true)
 	_sag("TSCHUESS von %s kopie=%s" % [tschuess_von, kopie_da])
-	main._show_menu.call_deferred(("%s hat aufgehört. Unter Welten kannst du selbst weiterspielen." if kopie_da else "%s hat aufgehört.") % tschuess_von, true)
+	main._show_menu.call_deferred(("%s hat aufgehört. Unter Welten kannst du selbst weiterspielen." if kopie_da and main.probe.darf(main.unlocked_zone) else "%s hat aufgehört.") % tschuess_von, true)
 
 
 ## Vor dem Verlassen (Menü oder Beenden). true = die Welt ist schon gespeichert

@@ -95,6 +95,8 @@ func bauen(bg: Control) -> void:
 	m.menu_status.text = Engine.get_meta("menu_msg", "")
 	var ver: Label = m._lbl(bg, 16, LEISE)
 	ver.text = "Version %d" % m.VERSION
+	if m.probe.hier:
+		ver.text = "Probe bis Zone %d  ·  Version %d" % [m.probe.ENDE, m.VERSION]
 	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	ver.offset_left = 58
 	ver.offset_top = -46
