@@ -137,6 +137,13 @@ func bauen() -> void:
 		m.bauen()
 
 
+## Host: jemand ist gerade beigetreten, laufende Spiele schicken ihm ihren Stand
+func an_neuen(id: int) -> void:
+	for m in module:
+		if m.has_method("fuer_neue"):
+			m.fuer_neue(id)
+
+
 # ---------------------------------------------------------------- Boni
 
 ## Team-Bonus aufs Geld (in main.base_bonus): Museum je vollständige Sammlung

@@ -188,6 +188,13 @@ func _ende(w: bool) -> void:
 
 # ---------------------------------------------------------------- Alle Rechner
 
+## Host: jemand kommt mitten im Spiel dazu
+func fuer_neue(id: int) -> void:
+	if phase in ["warte", "lauf"]:
+		stand.rpc_id(id, phase, leute, zug, false)
+
+
+
 @rpc("authority", "call_local", "reliable")
 func stand(ph: String, wer: Array, z: float, w: bool) -> void:
 	leute = wer

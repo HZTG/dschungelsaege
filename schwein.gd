@@ -134,6 +134,14 @@ func req_graben() -> void:
 			_gehen())
 
 
+## Wer dazukommt, sieht das Schweinchen auch
+func fuer_neue(id: int) -> void:
+	if not p.is_empty():
+		da_fx.rpc_id(id, p.pos)
+		if p.phase == "grab":
+			halt_fx.rpc_id(id, p.pos, true)
+
+
 # ---------------------------------------------------------------- Bild
 
 func _mi(nm: String, pos: Vector3, eltern: Node3D) -> MeshInstance3D:

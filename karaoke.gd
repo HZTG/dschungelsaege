@@ -300,6 +300,13 @@ func _urteil() -> void:
 
 # ---------------------------------------------------------------- Alle Rechner
 
+## Host: jemand kommt mitten im Spiel dazu
+func fuer_neue(id: int) -> void:
+	if phase == "singt":
+		stand.rpc_id(id, phase, lied_i, saenger, [])
+
+
+
 @rpc("authority", "call_local", "reliable")
 func stand(ph: String, i: int, wer: Array, nt: Array) -> void:
 	if i < 0 or i >= LIEDER.size():

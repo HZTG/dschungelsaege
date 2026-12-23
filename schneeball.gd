@@ -283,8 +283,15 @@ func _ende() -> void:
 
 # ---------------------------------------------------------------- Alle Rechner
 
+## Host: jemand kommt mitten im Spiel dazu
+func fuer_neue(id: int) -> void:
+	if not phase in ["", "ende"]:
+		stand.rpc_id(id, phase, leute, punkte_, mauer)
+
+
+
 @rpc("authority", "call_local", "reliable")
-func stand(ph: String, wer: Array, pu: Array) -> void:
+func stand(ph: String, wer: Array, pu: Array, ma := []) -> void:
 	phase = ph
 	leute = wer
 	punkte_ = pu.duplicate()
@@ -292,6 +299,8 @@ func stand(ph: String, wer: Array, pu: Array) -> void:
 	liegt = {}
 	if ph == "bau" or ph == "":
 		mauer = [[1, 1, 1, 1, 1], [1, 1, 1, 1, 1]]
+	if not ma.is_empty():
+		mauer = ma.duplicate(true)
 	if headless or node == null:
 		return
 	_mauer_zeigen()
