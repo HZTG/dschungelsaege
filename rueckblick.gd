@@ -244,7 +244,7 @@ func _seite(s: Control, i: int) -> void:
 		y += 326.0
 	for p in (e.leute as Array).slice(0, 4):
 		b.text(s, "%s: %s" % [p.n, titel_name(p.t[0]) if not p.t.is_empty() else tr(TROST[absi(str(p.n).hash()) % TROST.size()])], Rect2(40, y, 520, 34), 26, Color(0.45, 0.2, 0.08), true)
-		b.text(s, ", ".join(PackedStringArray((p.t as Array).map(satz))) if not p.t.is_empty() else "%d %s" % [int(p.z.get("baeume", 0)), tr("Bäume")], Rect2(40, y + 32, 520, 48), 19, braun)
+		b.text(s, ", ".join(PackedStringArray((p.t as Array).slice(0, 2).map(satz))) if not p.t.is_empty() else "%d %s" % [int(p.z.get("baeume", 0)), tr("Bäume")], Rect2(40, y + 32, 520, 48), 19, braun)
 		y += 84.0
 
 
