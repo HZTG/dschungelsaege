@@ -108,6 +108,11 @@ func bonus() -> float:
 	return b
 
 
+## Tagebuch-Seiten liegen nie im Rucksack: sie gelten als dabei, sobald eine gefunden ist
+func hat(s: int, k: String) -> bool:
+	return not main.prog.get("buch", []).is_empty() if k == "seite" else main.hat(s, k) > 0
+
+
 func gesamt() -> int:
 	var n := 0
 	for sm in SAMMLUNGEN:
@@ -120,7 +125,7 @@ func spendbar_lokal() -> Array:
 	var out := []
 	for sm in ["fossil", "fund"]:
 		for k in SAMMLUNGEN[sm].stuecke:
-			if not hat_stueck(k) and int(main.my_inv.get(k, 0)) + int(main.prog.get("regal", {}).get(k, 0)) > 0:
+			if not hat_stueck(k) and (k == "seite" and hat(0, k) or int(main.my_inv.get(k, 0)) + int(main.prog.get("regal", {}).get(k, 0)) > 0):
 				out.append(k)
 	return out
 
@@ -193,9 +198,10 @@ func req_spenden() -> void:
 	for sm in ["fossil", "fund"]:
 		var war_voll := voll(sm)
 		for k in SAMMLUNGEN[sm].stuecke:
-			if k in liste or main.hat(s, k) <= 0:
+			if k in liste or not hat(s, k):
 				continue
-			main.nimm(s, k, 1)
+			if k != "seite":
+				main.nimm(s, k, 1)
 			liste.append(k)
 			neu.append(k)
 			lohn += main.item_value(k) * LOHN

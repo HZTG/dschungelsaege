@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"},{"name":"mobil","bild":false,"minuten":20,"args":"--host --port=7000 --mobile --selftest"},{"name":"en","bild":false,"minuten":15,"args":"--host --port=7000 --englisch"}]
+[{"name":"halle","bild":true,"minuten":10,"args":"--host --port=7000 --shot --campschau=spass2 --wait=10"},{"name":"werk","bild":true,"minuten":10,"args":"--host --port=7000 --shot --u106 --posen=werkplatz --wait=10"},{"name":"self","bild":false,"minuten":20,"args":"--host --port=7000 --selftest --englisch"}]

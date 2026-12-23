@@ -765,11 +765,34 @@ func selbsttest() -> Array:
 				m.figur = {}
 				m.remove_meta("probe")
 	f.append_array(_geld_test())
+	f.append_array(_ziel_test())
 	for z in main.MAX_ZONE:  # Musikant und Geschichten-Figur einer Zone stehen getrennt
 		var mp: Vector3 = musikanten.pos(z + 1)
 		if mp != Vector3.INF and mp.distance_to(main._flat(zonenleute.ort(z + 1).p)) < 13.9:
 			f.append("musikant neben geschichte z%d" % (z + 1))
 	print("U125 SELBSTTEST %d Module, Fehler: %s" % [module.size(), str(f)])
+	return f
+
+
+## 100 Prozent müssen zu schaffen sein: Sammelbuch, Museum und Erfolge zeigen nur, was es im Spiel auch gibt
+func _ziel_test() -> Array:
+	var f := []
+	var war := [main.prog.book.duplicate(), main.inv.get(1, {}).duplicate(), main.prog.get("buch", []).duplicate()]
+	main.prog.book.erase("item_thron")
+	var mult: float = main.book_mult()
+	main._give(1, "thron", 1)
+	if not main.prog.book.has("item_thron") or absf(main.book_mult() - mult) > 0.0001:
+		f.append("Gebautes fehlt im Sammelbuch oder gibt Geld-Bonus")
+	main.prog["buch"] = [0]
+	if not museum.hat(1, "seite"):
+		f.append("Museum nimmt keine Tagebuch-Seite")
+	if main.book_entries().filter(func(e): return str(e[0]).begins_with("helfer")).size() != main.hmarkt.ARTEN:
+		f.append("Sammelbuch will Helfer, die es nicht gibt")
+	if main.MILESTONES[-1] > main.ERFOLG_REICH:
+		f.append("Meilensteine unerreichbar")
+	main.prog["book"] = war[0]
+	main.inv[1] = war[1]
+	main.prog["buch"] = war[2]
 	return f
 
 
