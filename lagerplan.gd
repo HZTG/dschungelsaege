@@ -39,7 +39,7 @@ const PLAN := {
 	"Aufgaben": [-3.9, 280.6, -20.0, 3.0, 2.4, "Aufgaben", "mitte"],
 	"TeamBrett": [-7.5, 278.6, -41.0, 4.0, 1.0, "Team-Brett", "mitte"],
 	"Kartentisch": [-9.7, 275.2, -61.5, 2.9, 2.9, "Karte", "mitte"],
-	"Lesepult": [-11.2, 273.2, -74.0, 1.2, 1.2, "Logbuch", "mitte"],
+	"Lesepult": [-11.2, 273.2, -74.0, 1.2, 1.2, "Tagebuch", "mitte"],
 	"Post": [-10.8, 265.7, -112.0, 2.0, 1.5, "Post", "mitte"],
 	"Kreidetafel": [8.1, 261.7, 136.0, 1.6, 1.1, "Feierabend", "mitte"],
 	"Erinnerungstruhe": [-4.8, 276.6, -36.0, 1.4, 1.0, "Truhe", "mitte"],
@@ -49,7 +49,7 @@ const PLAN := {
 	"GeheimKasten": [4.7, 256.1, 90.0, 1.4, 1.4, "Geheime Aufträge", "spass"],
 	"Bowling": [60.9, 256.8, 180.0, 6.4, 17.4, "Bowling", "spass"],
 	"TeamTag": [-6.3, 230.4, -90.0, 11.0, 4.0, "Blau gegen Rot", "abenteuer"],
-	"Klangwerkstatt": [5.3, 244.4, 90.0, 3.2, 2.2, "Klangwerkstatt", "spass"],  # Update 170: aus Holz wird Musik
+	"Klangwerkstatt": [5.3, 245.35, 90.0, 3.2, 2.2, "Klangwerkstatt", "spass"],  # Update 170: aus Holz wird Musik
 	"Bandwagen": [4.0, 291.9, 90.0, 6.6, 1.9, "Bandwagen", "handel"],
 	"Tauziehen": [35.1, 224.1, 180.0, 5.0, 2.4, "Tauziehen", "spass"],
 	"KuerbisPlatz": [21.0, 212.0, 180.0, 14.0, 9.6, "Kürbis-Fußball", "spass"],
@@ -154,10 +154,12 @@ const PLAN := {
 	"Farbtoepfe": [10.0, 264.2, 120.0, 2.6, 1.2, "Camp-Farben", "mitte"],
 	# Update 170
 	"Tierweide": [-62.7, 256.0, 180.0, 10.4, 9.0, "Tierweide", "wohnen"],
+	"TierKarre": [-67.4, 263.0, 90.0, 1.4, 3.6, "Struppis Karre", "wohnen"],  # Update 181
 	"Bienenwiese": [-64.2, 281.0, -90.0, 9.0, 6.4, "Bienenwiese", "handel"],
 	"Riesenkunst": [52.4, 233.2, 180.0, 11.0, 6.4, "Riesen-Skulpturen", "spass"],
 	"KleinerLaden": [-57.7, 292.9, 180.0, 6.0, 5.0, "Kleiner Laden", "handel"],
 	"Festwiese": [-20.5, 321.8, -90.0, 14.0, 16.0, "Festwiese", "spass"],
+	"KasiTafel": [-8.55, 244.1, 0.0, 4.4, 2.6, "Kasimirs Tafel", "spass"],  # Update 179
 	"Rivale": [10.4, 214.6, 90.0, 3.0, 3.0, "Kasimir von Span", "spass"],
 	"Biber": [31.0, 322.5, 90.0, 13.0, 16.0, "Bibersee", "spass"],
 	"FischRegal": [18.0, 318.5, 180.0, 5.4, 1.8, "Fisch-Regal", "spass"],
@@ -170,6 +172,15 @@ const HALLEN := {
 	"Werkstatthalle": [45.0, 292.3, 180.0, 25.4, 6.4, "WERKSTATT", "handwerk"],
 	"Lagerhalle": [36.2, 278.2, 0.0, 18.7, 6.0, "HOLZLAGER", "handwerk"],
 	"Markthalle": [-46.6, 278.4, 0.0, 22.8, 6.4, "MARKTHALLE", "handel"],
+}
+## Update 179: feste Bauplätze für Sachen aus Brettern (bretter.gd): [x, z, Drehung, Breite, Tiefe]. Kein Gebäude, darum nicht in PLAN.
+const BAU := {
+	"BauHochsitz": [21.5, 221.8, -90.0, 3.0, 5.0],
+	"BauGasseNord": [60.0, 234.5, 180.0, 3.2, 1.9],
+	"BauSuedOst": [5.7, 337.0, 90.0, 3.2, 1.9],
+	"BauSuedWest": [-5.7, 337.0, -90.0, 3.2, 1.9],
+	"BauOst": [66.0, 276.6, 0.0, 3.2, 1.9],
+	"BauGasse": [53.5, 304.6, 0.0, 3.2, 1.9],
 }
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
@@ -225,6 +236,22 @@ static func ort(name: String) -> Vector3:
 	return Vector3(PLAN[name][0], 0, PLAN[name][1])
 
 
+## "Viertel HANDWERK, in der Halle WERKSTATT." Für das Tipps-Buch: kein Ort mehr von Hand getippt, der nach einem Umbau nicht stimmt
+static func wo(name: String) -> String:
+	var e: Array = PLAN[name]
+	if e[6] == "mitte":
+		return TranslationServer.translate("Auf dem Platz am Lagerfeuer.")
+	var viertel: String = TranslationServer.translate(VIERTEL[e[6]][0])
+	for h in HALLEN:
+		if _drin(HALLEN[h], ort(name), 0.0):
+			return TranslationServer.translate("Viertel %s, in der Halle %s.") % [viertel, TranslationServer.translate(HALLEN[h][5])]
+	var nah := ""
+	for n in PLAN:  # der nächste große Nachbar im selben Viertel
+		if n != name and PLAN[n][6] == e[6] and PLAN[n][3] * PLAN[n][4] >= FREI_AB and (nah == "" or ort(n).distance_to(ort(name)) < ort(nah).distance_to(ort(name))):
+			nah = n
+	return TranslationServer.translate("Viertel %s, gleich neben: %s.") % [viertel, TranslationServer.translate(PLAN[nah][5])]
+
+
 static func dreh(name: String) -> float:
 	return deg_to_rad(float(PLAN[name][2]))
 
@@ -256,6 +283,8 @@ func hin(n: Node3D, platz: AABB, neu_ok := false) -> bool:
 		if ANHANG.has(nm) and not am_platz(ANHANG[nm]):
 			return false
 		e = PLAN[nm]
+	elif BAU.has(nm):
+		e = BAU[nm]
 	elif neu_ok:
 		var i := _bauplatz(nm, platz)
 		if i >= 0:
@@ -315,6 +344,9 @@ func flaeche(p: Vector3, ausser := "", rand := 0.0) -> String:
 		for k in HALLEN:
 			if _drin(HALLEN[k], p, rand):
 				return k
+	for k in BAU:
+		if k != ausser and _drin(BAU[k], p, rand):
+			return k
 	return ""
 
 
@@ -359,8 +391,7 @@ static func kreis_nah(p: Vector3, r: float) -> bool:
 
 ## Steht p vor einem Ort, also zwischen ihm und dem, der von der Straße draufschaut? Dort verdeckt eine Laterne Tür, Tafel oder Schild.
 static func davor(p: Vector3) -> bool:
-	for k in PLAN:
-		var e: Array = PLAN[k]
+	for e in PLAN.values() + BAU.values():
 		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
 		var vorn := -float(e[4]) * 0.5 - l.y
 		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < maxf(5.0, tuerweg(e)):

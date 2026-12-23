@@ -364,7 +364,7 @@ func _see_bauen() -> void:
 
 func _bahn(art: String) -> Vector3:
 	var i: int = ARTEN.keys().find(art)
-	var u := t()
+	var u := jetzt()   # Uhrzeit statt Laufzeit: so schwimmt er bei allen an derselben Stelle
 	var a: float = u * (0.16 + 0.025 * (i % 4)) * (1.0 if i % 2 == 0 else -1.0) + i * 2.4
 	var o: Vector3 = fk.biber.see_ort(a, 0.63 + 0.22 * sin(u * 0.31 + i * 1.7))
 	var b: Vector3 = fk.biber.SEE + Vector3(1.6, 0, 2.2)   # um die Burg herum

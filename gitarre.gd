@@ -59,7 +59,7 @@ func meine() -> bool:
 
 
 func preis() -> float:
-	return main.zone_price(2) * 0.5
+	return main.zone_preis_fest(2) * 0.5
 
 
 ## Host: Gitarre gehört jetzt diesem Spieler
@@ -610,6 +610,11 @@ func selbsttest() -> Array:
 	main.money = preis() * 0.5
 	if kaufen(1) or meine() or main.hotbar.menge(ITEM) != 0:
 		f.append("gitarre ohne Geld gekauft")
+	var uz: int = main.unlocked_zone
+	main.unlocked_zone = 8
+	if preis() < 100.0:  # Preis bleibt stehen, auch wenn spätere Zonen offen sind (Zone 8: vorher 1,2 Geld)
+		f.append("gitarre fast geschenkt: %s" % preis())
+	main.unlocked_zone = uz
 	var lied := SATZ.packen(main.juke.text_notes(main.juke.SONGS[0].n, 150.0))
 	main.hotbar.hand[1] = ITEM
 	if loslegen(1, "Test", lied) == "" or not spieler.is_empty():
