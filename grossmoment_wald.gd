@@ -444,7 +444,7 @@ class Regen extends "res://grossmoment.gd":
 				if not int(st()[0]) >> i & 1:
 					var o := kiste_ort(i)
 					if main.local_player.global_position.distance_to(o) < 30.0 or i == KISTEN - 1:
-						return [tr("Fischt die Kisten aus dem Wasser: %d von %d.") % [st()[1], KISTEN], o]
+						return [tr("Fischt die Kisten aus dem Wasser: %d von %d." % [st()[1], KISTEN]), o]
 		return ["Steig auf das Floß und fisch die Kisten aus dem Wasser.", floss.global_position]
 
 
@@ -660,5 +660,5 @@ class Baum extends "res://grossmoment.gd":
 		if z[0] == 3:
 			return ["", mitte()]
 		if z[0] == 2:
-			return [tr("Er hat etwas verloren. Heb %s auf.") % tr(NAMEN[z[2]]), _liegt(z[2])] if z[3] == 0 else ["Bring es dem Baum zurück.", sp.auf(z[1])]
+			return [tr("Er hat etwas verloren. Heb %s auf." % tr(NAMEN[z[2]])), _liegt(z[2])] if z[3] == 0 else ["Bring es dem Baum zurück.", sp.auf(z[1])]
 		return ["Geh mit dem Baum mit und hilf ihm beim Umzug.", sp.auf(z[1])]
