@@ -421,7 +421,7 @@ func target(_p: Vector3) -> Array:
 	if headless or node == null or not fk.nah(node, 12.0):
 		return []
 	if fk.schaut(welt(TAFEL + Vector3(0, 1.1, 0)), 3.4, 0.9):
-		return ["stapel" if stufe() < HOLZ.size() else "tafel", 0]
+		return ["stapel" if stufe() < HOLZ.size() else "biberbrett", 0]
 	if stufe() < HOLZ.size() and fk.schaut(welt(STAPEL + Vector3(0, 0.5, 0)), 3.4, 0.8):
 		return ["stapel", 0]
 	for b in tiere_:
@@ -437,7 +437,7 @@ func target(_p: Vector3) -> Array:
 func prompt(z: Array) -> String:
 	if z[0] == "biber":
 		return "[E] %s den Fisch schenken" % TF_NAME[z[1]] if hat_fisch() else "[E] %s streicheln" % TF_NAME[z[1]]
-	if z[0] == "tafel":
+	if z[0] == "biberbrett":
 		return "[E] Lesen, was sich die Biber wünschen"
 	if z[0] == "see":
 		return "[E] Mit dem Kescher fischen"
@@ -456,7 +456,7 @@ func fuellen() -> void:
 
 func use(z: Array) -> void:
 	match z[0]:
-		"tafel":
+		"biberbrett":
 			auf()
 		"biber" when hat_fisch():
 			fk.seefische.req_schenken.rpc_id(1, z[1])

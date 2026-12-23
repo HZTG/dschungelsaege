@@ -10842,7 +10842,7 @@
 "Oh, ein Gast! Der darf mitspielen.": "Oh, a guest! He may play with us.",
 "Danke! Wir zeigen ihm gleich die Burg.": "Thank you! We will show him the lodge.",
 "So einer hat uns noch gefehlt!": "Just the one we were missing!",
-"%d Gramm": "%d grams",
+"Gramm": "grams",
 "%s Kilo": "%s kilos",
 "%s hat einen neuen Fisch-Rekord: %s mit %s.": "%s has a new fish record: %s with %s.",
 "Entwischt!": "Got away!",
@@ -10865,5 +10865,6 @@
 "Dafür wünschen sie sich:": "For this they wish for:",
 "[E] %s den Fisch schenken": "[E] Give the fish to %s",
 "[E] Lesen, was sich die Biber wünschen": "[E] Read what the beavers wish for",
-"Bringt den Bibern ihre Wunsch-Fische. Dann bauen sie weiter.": "Bring the beavers the fish they wish for. Then they keep building."
+"Bringt den Bibern ihre Wunsch-Fische. Dann bauen sie weiter.": "Bring the beavers the fish they wish for. Then they keep building.",
+"kommt bald": "coming soon"
 }
