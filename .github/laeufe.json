@@ -1,0 +1,8 @@
+[
+{"name":"menude","bild":true,"minuten":15,"args":"--shot --menuebild --deutsch --wait=3"},
+{"name":"menuen","bild":true,"minuten":15,"args":"--shot --menuebild --englisch --wait=3"},
+{"name":"menuhde","bild":true,"minuten":15,"args":"--shot --menuebild --mobile --deutsch --wait=3"},
+{"name":"menuhen","bild":true,"minuten":15,"args":"--shot --menuebild --mobile --englisch --wait=3"},
+{"name":"anfang","bild":true,"minuten":45,"args":"--host --shot --lowq --camp0 --anfangbild --englisch --fenster=1600x900 --wait=5"},
+{"name":"fenen","bild":true,"minuten":45,"args":"--host --shot --lowq --fbklein --englisch --fensterbild=inventar,einstellungen,upgbaum,schmiede,rucksack,muehle,truhe,huette,werkbank,weltkarte,tagebuch,team,brett,quests,auftrag,wappen,brief,beute,tippbuch,buch,schrank --wait=5"}
+]
