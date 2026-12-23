@@ -87,9 +87,11 @@ class Gesicht extends "res://ecke.gd":
 		brauen = []
 		lider = []
 		for s in [-1.0, 1.0]:
-			augen.append(teil("GAuge", Vector3(0.62 * s, 3.2, -1.66)))
-			lider.append(teil("GLid", Vector3(0.62 * s, 3.2, -1.66)))
-			brauen.append(teil("GBraue", Vector3(0.62 * s, 3.62, -1.82)))
+			augen.append(teil("GAuge", Vector3(0.68 * s, 3.25, -1.8)))
+			lider.append(teil("GLid", Vector3(0.68 * s, 3.25, -1.8)))
+			brauen.append(teil("GBraue", Vector3(0.68 * s, 3.75, -1.98)))
+			for t in [augen[-1], lider[-1], brauen[-1]]:
+				t.scale = Vector3.ONE * 1.3
 		for m in ["GMundZu", "GMundBoese", "GMundAuf"]:
 			maul[m] = teil(m, Vector3(0, 1.85, -1.62))
 
@@ -107,9 +109,9 @@ class Gesicht extends "res://ecke.gd":
 			if l.z < 0.0 and l.length() < 25.0:
 				augen[i].rotation.y = lerp_angle(augen[i].rotation.y, clampf(atan2(-l.x, -l.z), -0.7, 0.7), minf(1.0, delta * 5.0))
 				augen[i].rotation.x = clampf(atan2(l.y, Vector2(l.x, l.z).length()), -0.5, 0.3)
-			lider[i].rotation.x = lerpf(lider[i].rotation.x, -1.35 if zu else 0.2 - 0.55 * wut, minf(1.0, delta * 18.0))
+			lider[i].rotation.x = lerpf(lider[i].rotation.x, -1.35 if zu else 0.75 - 0.95 * wut, minf(1.0, delta * 18.0))
 			brauen[i].rotation.z = s * lerpf(-0.12, 0.5, wut) + 0.04 * sin(uhr * 1.3)
-			brauen[i].position.y = 3.68 - 0.17 * wut
+			brauen[i].position.y = 3.86 - 0.26 * wut
 		maul.GMundAuf.visible = niest >= 0.0 or fmod(_b_t, 0.34) > 0.17
 		maul.GMundBoese.visible = not maul.GMundAuf.visible and wut > 0.4
 		maul.GMundZu.visible = not maul.GMundAuf.visible and wut <= 0.4
@@ -270,6 +272,7 @@ class Papagei extends "res://ecke.gd":
 		vogel = gelenk(AST)
 		modell("res://models/papagei.glb", "Papagei", Vector3.ZERO, 0.0, vogel)
 		fl = [modell("res://models/papagei.glb", "PWingL", Vector3.ZERO, 0.0, vogel), modell("res://models/papagei.glb", "PWingR", Vector3.ZERO, 0.0, vogel)]
+		vogel.scale = Vector3.ONE * 1.5
 		sp.d.schild("SAG WAS!", node, Vector3(-1.9, 1.72, -0.15), 44, Color(0.26, 0.14, 0.06), PI)
 
 	func nah(delta: float) -> void:

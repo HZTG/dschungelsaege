@@ -96,6 +96,7 @@ class Ameisen extends "res://ecke.gd":
 
 	func fx(_was: String, _d: Array) -> void:
 		dank = 0.0
+		wach = true
 		funken(VOR + Vector3(0, 0.2, 0), Color(0.95, 0.8, 0.5), 14)
 		ton("rassel", welt(VOR), -2.0, 1.6)
 		spaeter(2.6, func():
@@ -105,6 +106,7 @@ class Ameisen extends "res://ecke.gd":
 	func lauf(delta: float) -> void:
 		if node == null and dank >= 0.0:
 			dank = dank + delta if dank < 11.0 else -1.0
+		wach = dank >= 0.0
 
 	func target() -> Array:
 		return ["krume"] if dank < 0.0 and schaut(welt(Vector3(0, 0.7, -2.2)), 4.4, 0.65) else []

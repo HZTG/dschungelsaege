@@ -158,7 +158,7 @@ class Lager extends "res://ecke.gd":
 			var n := geschaelt()
 			if n >= BAHNEN:
 				return
-			var m: float = sp.SCHAELEN * main.zone_value(zone()) * main.mill_mult()
+			var m: float = sp.SCHAELEN * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()
 			main.money += m
 			main._send_team(0, "")
 			merke(tag * 10 + n + 1)
@@ -317,7 +317,7 @@ class Regenbogen extends "res://ecke.gd":
 		stoff.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		stoff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		stoff.cull_mode = BaseMaterial3D.CULL_DISABLED
-		stoff.albedo_color = Color(1, 1, 1, 0.45)
+		stoff.albedo_color = Color(1, 1, 1, 0.75)
 		m.material_override = stoff
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		m.visibility_range_end = 0.0

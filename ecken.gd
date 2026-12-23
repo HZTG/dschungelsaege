@@ -191,6 +191,14 @@ func aufstellen(saat: int) -> void:
 		dinge.append(n)
 		if arten[i] == "unbekannt":
 			n.spuren_legen()
+		_fernrohr_ziel(i)
+
+
+## Die Fernrohre auf den Ausgucken (waldzonen.gd) zeigen auch diese Orte
+func _fernrohr_ziel(i: int) -> void:
+	var wald = d.get("wald")
+	if wald and wald.get("ausguck"):
+		wald.ausguck.ziel("ecke%d" % i, "Da hinten steckt ein Geheimnis im Wald!", func(): return ort(i).p if stand_von(i) == 0 and int(ort(i).z) <= int(main.unlocked_zone) else Vector3.INF, func(_s): gesehen(i))
 
 
 func _abraeumen() -> void:
@@ -240,12 +248,11 @@ func fertig(i: int, s: int, nach := 1.6) -> void:
 		return
 	daten().f[str(i)] = 2
 	var art: String = dinge[i].art
-	var m: float = LOHN * main.zone_value(ort(i).z) * main.mill_mult()
+	var m: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()  # wie 8 Stämme von heute, auch wenn man zurückgeht
 	main.money += m
-	for o in [main, main.funktionen, main.funktionen.museum if main.funktionen else null]:  # Museum im Camp, sobald es Funde annimmt
-		if o and o.has_method("fund"):
-			o.fund("eck_" + art)
-			break
+	var mu: Node = main.funktionen.museum if main.funktionen else null
+	if mu and mu.has_method("fund"):  # Update 159: das Museum im Camp nimmt zu jeder Art ein Stück
+		mu.fund("eck_" + art, s, ort(i).p)
 	main.sync_prog.rpc(main.prog)
 	entdeckt_fx.rpc(art, main._pname(s), main.fmt(m), zahl_gefunden(), nach)
 
@@ -536,7 +543,8 @@ func use(t: Array) -> void:
 
 ## main._fill_overlay: Karls Brief
 func fenster(ob: Node) -> void:
-	main.guistil.kachel(ob, "f_brief", Color(0.95, 0.85, 0.6), brief[0], brief[1], [], "card_max")
+	main.overlay_title.text = "ALTER BRIEF"
+	main.guistil.kachel(ob, "f_brief", main.guistil.GOLD, brief[0], "[font_size=21]%s[/font_size]" % tr(brief[1]), [])
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -621,7 +629,7 @@ func _drin(p: Vector2) -> bool:
 
 
 ## --ecken oder --ecken=tuer,echo: Kontrollbilder
-const BLICK := {"schatz": [Vector3(2.6, 0, -4.4), Vector3(0, 1, 0)], "wasserfall": [Vector3(2.0, 0, -11.0), Vector3(0, 2, -4)], "tuer": [Vector3(2.6, 0, -9.5), Vector3(0, 3, 0)], "gesicht": [Vector3(1.6, 0, -8.0), Vector3(0, 3, 0)],
+const BLICK := {"schatz": [Vector3(2.6, 0, -4.4), Vector3(0, 1, 0)], "wasserfall": [Vector3(2.0, 0, -11.0), Vector3(0, 2, -4)], "tuer": [Vector3(2.6, 0, -9.5), Vector3(0, 3, 0)], "gesicht": [Vector3(1.6, 0, -6.0), Vector3(0, 3, 0)], "lager": [Vector3(1.4, 0, -6.4), Vector3(0.6, 0.6, 0)], "papagei": [Vector3(-1.0, 0, -5.5), Vector3(-0.6, 3, 0)], "tiere": [Vector3(0.4, 0, -3.6), Vector3(0, 0.6, 2)], "wanderer": [Vector3(0.6, 0, -4.6), Vector3(0.3, 1, 0)], "huegel": [Vector3(1.4, 0, -8.6), Vector3(0, 1.6, 0)],
 	"echo": [Vector3(0, 0, -7.5), Vector3(0, 2, 0)], "bruecke": [Vector3(0.6, 0, -11.0), Vector3(0, 3, 0)], "ameisen": [Vector3(0.4, 0, -7.2), Vector3(0, 0, -2)], "regenbogen": [Vector3(3.5, 0, -8.0), Vector3(0, 1, 3)]}
 
 func posen(nur: PackedStringArray) -> void:
@@ -668,6 +676,12 @@ func _bild(art: String, teil: String) -> void:
 		b = [Vector3(0, 0.1, -2.2), Vector3(0, 1, 1)]
 	elif art == "hohl" and teil != "":
 		b = [Vector3(0, 0.1, -4.8), Vector3(0, 1.5, 3)]
+	elif art == "echo" and teil != "":
+		b = [Vector3(1.6, 0, -3.4), Vector3(-3.4, 2, 0)]
+	elif art == "unbekannt" and teil != "":
+		b = [Vector3(0.6, 0, -4.6), Vector3(0, 3, 4)]
+	elif art == "kegel" and teil != "":
+		b = [Vector3(4.6, 0, -9.0), Vector3(-0.4, 1, -2)]
 	elif art == "seerosen" and teil != "":
 		b = [Vector3(1.0, 0, -9.0), Vector3(0, 0.6, 0)]
 	main._pose(n.welt(b[0]), n.welt(b[1]), -0.12)
