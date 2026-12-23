@@ -5,7 +5,8 @@ extends Node
 ##   Stämme, die nicht mehr als Holz gebraucht werden, sägt der Brettbock zu Brettern (1 Stamm -> 2 Bretter).
 ## - Ist alles da, bauen die Arbeiter auf dem Gerüst, der Kran hebt Bretter hoch, der Abschnitt wächst nach oben.
 ## - Fertig = Meilenstein-Feier (Feuerwerk, Konfetti, Fanfare) und für immer +1 % Holzwert, ganzer Turm +15 %.
-## - Ab der Plattform: [E] am Turm klettert hoch, oben gibt es ein Fernrohr mit weitem Ausblick.
+## - Update 159: schon ab dem 1. Stockwerk klettert man mit [E] hoch. Oben stehen über dem Wald die Fahnen aller besuchten Zonen;
+##   je höher der Turm, desto mehr davon sieht man. Auf der Plattform gibt es ein Fernrohr mit weitem Ausblick.
 ## Daten: main.prog.bauwerk {stufe, holz, brett, kohle, saege, bau, wer {name: beitrag}}. Modelle: art/bauwerk.py.
 ## Hier hängen auch der Wochen-Wettbewerb (wettbewerb.gd, .wett) und der Skulpturen-Park (skulpturen.gd, .park).
 
@@ -68,6 +69,10 @@ var rohr_pos := Vector3.ZERO
 var feier_t := 0.0
 var roden_acc := 0.0
 var rohr_zoom := false
+var fahnen: Node3D         # Zonen-Fahnen über dem Wald, nur für den, der oben steht
+var fahnen_nr := -1
+const FAHNEN_WEIT := 72.0  # so weit weg stehen die Fahnen, die Richtung stimmt (Eingang der Zone)
+const ZONEN_JE_STOCK := 3
 
 
 func _ready() -> void:
@@ -549,6 +554,7 @@ func _process(delta: float) -> void:
 	if headless:
 		return
 	_fernrohr(delta)
+	_ausblick(delta)
 	var lp = main.local_player
 	if lp == null or lp.global_position.distance_to(node.global_position) > 150.0:
 		return
@@ -691,6 +697,94 @@ func _kran_winkel(ziel: Vector3) -> float:
 	return atan2(-d.x, -d.z)
 
 
+# ---------------------------------------------------------------- Ausblick: Fahnen der besuchten Zonen
+
+## Boden, auf dem man oben steht (0 = noch nichts zum Hochklettern)
+func deck() -> float:
+	var n := stufe()
+	return DECK_Y if n >= 7 else (hoehe(n) if n >= 2 else 0.0)
+
+
+## So viele Zonen sieht man von der jetzigen Höhe
+func sicht() -> int:
+	var n := stufe()
+	return main.unlocked_zone if n >= 7 else mini(main.unlocked_zone, maxi(0, n - 1) * ZONEN_JE_STOCK)
+
+
+func _ausblick(delta: float) -> void:
+	var da := oben()
+	if not da:
+		if fahnen and fahnen.visible:
+			fahnen.visible = false
+		return
+	var n := sicht()
+	if fahnen == null or fahnen_nr != n * 100 + stufe():
+		_fahnen_bauen(n)
+	if not fahnen.visible:
+		fahnen.visible = true
+		for i in fahnen.get_child_count():  # eine nach der anderen steigt aus dem Wald
+			var f: Node3D = fahnen.get_child(i)
+			f.position.y = -45.0
+			var tw := f.create_tween()
+			tw.tween_interval(0.12 * i)
+			tw.tween_property(f, "position:y", float(f.get_meta("y")), 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var t := Time.get_ticks_msec() * 0.001
+	for i in fahnen.get_child_count():
+		(fahnen.get_child(i).get_child(1) as Node3D).rotation.y = sin(t * 1.6 + i) * 0.22
+
+
+func _fahnen_bauen(n: int) -> void:
+	if fahnen:
+		fahnen.queue_free()
+	fahnen_nr = n * 100 + stufe()
+	fahnen = Node3D.new()
+	fahnen.set_meta("baustelle", true)
+	fahnen.visible = false
+	main.add_child(fahnen)
+	fahnen.global_position = main._flat(node.global_position)
+	var winkel := []
+	for z in range(1, n + 1):
+		var tor: Array = main.zonen.tor_ort(z, z % 4) if main.zonen else []
+		var zu: Vector3 = main._flat((tor[0] if tor.size() > 0 else main.CENTER + Vector3(sin(z * 2.4), 0, cos(z * 2.4)) * 300.0) - node.global_position)
+		var w := atan2(zu.x, zu.z)
+		for versuch in 60:  # Fahnen dürfen sich nicht verdecken: ein kleines Stück zur Seite
+			if not winkel.any(func(a): return absf(wrapf(a - w, -PI, PI)) < 0.21):
+				break
+			w += 0.105 * (versuch + 1) * (1 if versuch % 2 else -1)
+		winkel.append(w)
+		var f := Node3D.new()
+		var y := maxf(deck(), 13.0) - 6.0 + (z % 3) * 1.8  # auf Augenhöhe, unter dem Dach zu sehen
+		f.position = Vector3(sin(w), 0, cos(w)) * FAHNEN_WEIT + Vector3(0, y, 0)
+		f.set_meta("y", y)
+		f.rotation.y = w  # Vorderseite (-Z) zum Turm
+		f.scale = Vector3.ONE * 1.25
+		fahnen.add_child(f)
+		for t in ["ZonenMast", "ZonenFahne"]:
+			var mi := MeshInstance3D.new()
+			mi.mesh = main.glb_mesh("res://models/funde.glb", t)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			f.add_child(mi)
+		var tuch: MeshInstance3D = f.get_child(1)
+		tuch.position = Vector3(0.3, 12.7, 0)
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color.from_hsv(fmod(z * 0.381 + 0.62, 1.0), 0.72, 0.95)  # Nachbarn sehen klar verschieden aus
+		m.disable_fog = true
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		tuch.material_override = m
+		for e in [[str(z), 3.5, -2.0, 130, 0.028], [str(main.ZONES[z].get("name", "")), 3.5, -7.4, 90, 0.017]]:
+			var l := Label3D.new()
+			l.font = main.font_bold
+			l.text = e[0]
+			l.font_size = e[3]
+			l.pixel_size = e[4]
+			l.outline_size = 26
+			l.modulate = Color(1, 0.97, 0.88)
+			l.outline_modulate = Color(0.22, 0.12, 0.05)
+			l.position = Vector3(float(e[1]), float(e[2]), -0.4)
+			l.rotation.y = PI
+			tuch.add_child(l)
+
+
 # ---------------------------------------------------------------- [E], Karte, Ausblick
 
 func _schaut(wo: Vector3, reich: float, genau := 0.85) -> bool:
@@ -705,10 +799,10 @@ func _schaut(wo: Vector3, reich: float, genau := 0.85) -> bool:
 
 func oben() -> bool:
 	var lp = main.local_player
-	if lp == null or node == null or not teile[6].visible:
+	if lp == null or node == null or deck() <= 0.0:
 		return false
 	var l: Vector3 = node.global_transform.affine_inverse() * lp.global_position
-	return l.y > PLATT_Y - 0.5 and absf(l.x) < 4.6 and absf(l.z) < 4.6
+	return l.y > deck() - 0.5 and absf(l.x) < 4.6 and absf(l.z) < 4.6
 
 
 func target(pos: Vector3) -> Array:
@@ -721,10 +815,10 @@ func target(pos: Vector3) -> Array:
 	if not wt.is_empty():
 		return wt
 	if oben():
-		return ["bw", "rohr"] if _schaut(FERNROHR + Vector3(0, 1.3, 0), 3.0, 0.8) else ["bw", "runter"]
+		return ["bw", "rohr"] if stufe() >= 7 and _schaut(FERNROHR + Vector3(0, 1.3, 0), 3.0, 0.8) else ["bw", "runter"]
 	if _schaut(TAFEL + Vector3(0, 1.7, 0), 4.5, 0.8) and not fertig():
 		return ["bw", "liefern"]
-	if stufe() >= 7 and _schaut(Vector3(0, 2.0, 0), 9.0, 0.6) and main._flat(pos).distance_to(main._flat(node.global_position)) < 7.0:
+	if stufe() >= 2 and _schaut(Vector3(0, 2.0, 0), 9.0, 0.6) and main._flat(pos).distance_to(main._flat(node.global_position)) < 7.0:
 		return ["bw", "hoch"]
 	return []
 
@@ -752,10 +846,13 @@ func use(t: Array) -> void:
 		"liefern":
 			req_liefern.rpc_id(1)
 		"hoch":
-			lp.position = node.global_transform * Vector3(0, DECK_Y + 0.3, 2.0)
+			lp.position = node.global_transform * Vector3(0, deck() + 0.3, 1.2)
 			lp.velocity = Vector3.ZERO
 			main.play_sfx("step_holz", null, 0.0, 1.0)
-			main.notify_local("Was für ein Ausblick! Am Fernrohr in der Ecke kannst du weit schauen.")
+			if sicht() < main.unlocked_zone:
+				main.notify_local("Du siehst die Fahnen von %d Zonen. Baut den Turm höher, dann werden es mehr." % sicht())
+			else:
+				main.notify_local("Was für ein Ausblick! Jede Fahne steht über einer Zone, die ihr schon kennt.")
 		"runter":
 			rohr_an = false
 			lp.position = node.global_transform * Vector3(0, 0.5, -5.0)
@@ -805,7 +902,7 @@ func _karte() -> void:
 			s += "\n[color=#6b4a1e][E] liefert Holz vom Rücken und aus dem Lager.[/color]"
 		s += "\nHolzwert für immer: jetzt [b]+%d %%[/b], ganzer Turm +15 %%" % int(round((geld_mult() / (park.geld_mult() if park else 1.0) - 1.0) * 100.0))
 		wo = TAFEL + Vector3(-2.0, 2.2, 0)
-	elif oben() and _schaut(FERNROHR + Vector3(0, 1.3, 0), 3.0, 0.8):
+	elif stufe() >= 7 and oben() and _schaut(FERNROHR + Vector3(0, 1.3, 0), 3.0, 0.8):
 		s = "[b]Fernrohr[/b]  ·  5x näher\n[E] durchschauen, weggehen beendet."
 		wo = FERNROHR + Vector3(0, 1.8, 0)
 	if s != "":
@@ -840,7 +937,15 @@ func selbsttest() -> Array:
 		_host_tick(SAEGE_ZEIT + 0.01)
 	if int(bw().brett) != 30 or float(bw().bau) <= 0.0:
 		f.append("bauwerk saege %d %.1f" % [int(bw().brett), float(bw().bau)])
+	bw().stufe = 1
+	if deck() != 0.0:
+		f.append("bauwerk deck 1")
+	bw().stufe = 3
+	if absf(deck() - hoehe(3)) > 0.001 or sicht() != mini(main.unlocked_zone, 6):
+		f.append("bauwerk sicht %d" % sicht())
 	bw().stufe = TEILE.size()
+	if sicht() != main.unlocked_zone:
+		f.append("bauwerk sicht oben")
 	if absf(geld_mult() / park.geld_mult() - 1.15) > 0.0001 or not liefern(1, false) == [0, 0]:
 		f.append("bauwerk fertig %.3f" % geld_mult())
 	f.append_array(wett.selbsttest())

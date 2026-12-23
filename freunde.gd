@@ -279,8 +279,7 @@ func req_schubs(to: int) -> void:
 	var b: Node3D = main._player(to)
 	if a == null or b == null or s == to or a.global_position.distance_to(b.global_position) > 3.0:
 		return
-	main._stat(s, "schubser", 1)
-	schubs_fx.rpc(to, a.global_position)
+	main.funktionen.team.quatsch.quatsch(s, "schubs", to)  # Update 161: prüft auch, ob der andere Streiche mag
 
 
 @rpc("authority", "call_local", "reliable")
@@ -355,11 +354,14 @@ func start_spec(pid: int) -> void:
 		add_child(spec_cam)
 	spec_cam.make_current()
 	main.open_overlay("")
+	main.funktionen.team.quatsch.req_schaue.rpc_id(1, pid)  # Update 161: die eigene Figur setzt sich hin
 	main.notify_local("Du schaust %s zu.  [Leertaste] oder [Esc] = zurück" % main._pname(pid))
 
 
 func stop_spec() -> void:
 	spec_pid = 0
+	if main.in_game and multiplayer.has_multiplayer_peer():
+		main.funktionen.team.quatsch.req_schaue.rpc_id(1, 0)
 	if main.local_player and main.local_player.cam:
 		main.local_player.cam.make_current()
 
@@ -372,9 +374,9 @@ func _spec_tick(delta: float) -> void:
 		stop_spec()
 		return
 	var yaw: float = p.yaw if "yaw" in p else 0.0
-	var goal: Vector3 = p.global_position + Basis(Vector3.UP, yaw) * Vector3(0, 3.2, 5.5)
+	var goal: Vector3 = p.global_position + Basis(Vector3.UP, yaw) * Vector3(0.75, 2.15, 2.5)  # Update 161: über die Schulter
 	spec_cam.global_position = spec_cam.global_position.lerp(goal, minf(1.0, delta * 4.0))
-	spec_cam.look_at(p.global_position + Vector3(0, 1.4, 0))
+	spec_cam.look_at(p.global_position + Basis(Vector3.UP, yaw) * Vector3(0.25, 1.5, -3.0))
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -405,7 +407,7 @@ func prompt(t: Array) -> String:
 		"raus":
 			return "[E] %s rausziehen!" % main._pname(int(t[2]))
 		"schubs":
-			return "[E] %s sanft schubsen" % main._pname(int(t[2]))
+			return "[E] Etwas mit %s machen" % main._pname(int(t[2]))
 	return ""
 
 
@@ -416,7 +418,7 @@ func use(t: Array) -> void:
 		"raus":
 			req_pull.rpc_id(1, int(t[2]))
 		"schubs":
-			req_schubs.rpc_id(1, int(t[2]))
+			main.funktionen.team.auf_freund(int(t[2]))
 
 
 # ---------------------------------------------------------------- Team-Fenster Reiter

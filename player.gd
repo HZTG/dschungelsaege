@@ -561,7 +561,7 @@ func _ping() -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit.is_empty():
 		return
-	var text := "Hier!"
+	var text := "Schau mal da!"
 	var c: Object = hit.collider
 	if is_instance_valid(c):
 		if c.has_meta("special_id"):
@@ -570,7 +570,7 @@ func _ping() -> void:
 			text = main.tree_info(c.get_meta("tree_index")).get("name", "Baum")
 		elif c.has_meta("monkey_index"):
 			text = "Affe!"
-	main.req_ping.rpc(hit.position, text)
+	main.req_ping.rpc_id(1, hit.position, text)
 	if is_instance_valid(c) and c.has_meta("special_id"):
 		main.trupp.req_markieren.rpc_id(1, true, int(c.get_meta("special_id")))
 	elif is_instance_valid(c) and c.has_meta("tree_index"):
@@ -804,6 +804,7 @@ func _update_visuals(delta: float) -> void:
 		main.holztafel.arm(self)
 	if main.funktionen:
 		main.funktionen.gitarre.arme(self)  # Update 149: eigene Gitarre in der Hand oder auf dem Rücken
+		main.funktionen.team.pose(self)  # Update 161: Handschlag, Tanz, Huckepack, Wippe
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr, min(1.0, delta * 15.0))
 	if gr < 1.0:
@@ -950,10 +951,13 @@ func _local_move(delta: float) -> void:
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
 		return
+	if main.funktionen and main.funktionen.team.haelt(self, delta):  # Update 161: Huckepack, Wippe, Flug in den Teich
+		return
 	if main.kreativ.flug and ride_t < 0.0:
 		main.kreativ.fliege(self, delta)
 		return
 	if ride_t >= 0.0:  # Update 43: Floss / Seilbahn faehrt dich
+		main.funktionen.team.paddeln()  # Update 161
 		ride_t = minf(1.0, ride_t + delta / ride_dur)
 		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
 		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn

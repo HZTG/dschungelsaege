@@ -85,9 +85,10 @@ func _meiden(z: int) -> Array:
 	return m
 
 
-func _suche(z: int) -> Dictionary:
-	var r: float = DINGE[z][2]
-	var meiden := _meiden(z)
+func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
+	if r <= 0.0:
+		r = DINGE[z][2]
+		meiden = _meiden(z)
 	var best := {}
 	for rand_ in [4.0, 1.5]:  # Abstand zur Hecke am Zonenrand
 		for dk in main.TRAILS:
@@ -132,13 +133,19 @@ func _felder_bauen() -> void:
 			for i in range(0, int(dinge[z].ende()), 3):
 				kreise.append([dinge[z].bei_m(i), 3.5])
 		for c in kreise:
-			var n := ceili(c[1] / 8.0)
-			for dx in range(-n, n + 1):
-				for dz in range(-n, n + 1):
-					var key := Vector2i(floori(c[0].x / 8.0) + dx, floori(c[0].z / 8.0) + dz)
-					if not _felder.has(key):
-						_felder[key] = []
-					_felder[key].append(c)
+			_feld_dazu(c)
+	for c in d.wald.kreise():  # Update 160: Eingänge und Ausgucke
+		_feld_dazu(c)
+
+
+func _feld_dazu(c: Array) -> void:
+	var n := ceili(c[1] / 8.0)
+	for dx in range(-n, n + 1):
+		for dz in range(-n, n + 1):
+			var key := Vector2i(floori(c[0].x / 8.0) + dx, floori(c[0].z / 8.0) + dz)
+			if not _felder.has(key):
+				_felder[key] = []
+			_felder[key].append(c)
 
 
 ## dazu die geheimen Orte (ecken.gd): so weichen ihnen alle aus, die hier schon fragen
@@ -162,7 +169,7 @@ func eigen_frei_halten(p: Vector3, r := 0.0) -> bool:
 
 ## [Mitte, Radius] aller Plätze (unterholz.gd)
 func kreise() -> Array:
-	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.ecken.kreise()
+	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + d.ecken.kreise()
 
 
 ## Besondere Bäume rücken aus dem Platz heraus (zonen.weg_vom_ort)

@@ -6,6 +6,7 @@ render_mode cull_disabled, diffuse_lambert_wrap, specular_disabled;
 uniform float tag = 1.0;
 #include "res://shaders/holzwelt.gdshaderinc"
 uniform vec4 frei = vec4(0.0);  // Update 165: hier steht gerade ein großer Moment (xy = Mitte, z = Radius), das Gras macht Platz
+uniform float wind = 1.0;
 varying vec3 farbe;
 varying vec3 glanz;
 varying vec3 ln;
@@ -20,8 +21,8 @@ void vertex() {
 	farbe *= 0.9 + 0.2 * hash(floor(o.xz * 3.0));
 	float h = clamp(VERTEX.y, 0.0, 1.6);
 	h *= h * step(COLOR.a, 0.75);                     // Stein und Holz stehen still
-	VERTEX.x += sin(TIME * 1.5 + o.x * 0.3 + o.z * 0.22) * 0.12 * h;
-	VERTEX.z += cos(TIME * 1.1 + o.x * 0.21) * 0.07 * h;
+	VERTEX.x += sin(TIME * 1.5 + o.x * 0.3 + o.z * 0.22) * 0.12 * h * wind;
+	VERTEX.z += cos(TIME * 1.1 + o.x * 0.21) * 0.07 * h * wind;
 	if (distance(o.xz, frei.xy) < frei.z) {
 		VERTEX = vec3(0.0, -3.0, 0.0);
 	}
