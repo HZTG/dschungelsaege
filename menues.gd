@@ -16,7 +16,7 @@ const STIL := {
 }
 const LADE_TIPPS := [
 	"Ein Baum fällt in die Richtung, in die du schaust. Pass auf deine Freunde auf!",
-	"Triff den Kritisch-Ring am Stamm für doppelten Schaden.",
+	"Triff die weiche Stelle in der Rinde. Das macht dreifachen Schaden.",
 	"Opa Ewald am Lagerfeuer kennt die ganze Dschungel-Sage.",
 	"Dein Begleiter leuchtet nachts wie eine kleine Laterne.",
 	"Unterm Geschenke-Baum liegt jeden Tag ein Tages-Geschenk.",
@@ -197,7 +197,7 @@ func schmiede_vorschau() -> void:
 
 
 ## Pausenmenue: deine Figur dreht sich
-func figur(parent: Node) -> void:
+func figur(parent: Node, ausschnitt := 4.0, hoehe := 1.0) -> void:
 	if headless or main.local_player == null or main.local_player.model == null:
 		return
 	var copy: Node3D = main.local_player.model.duplicate()
@@ -205,7 +205,7 @@ func figur(parent: Node) -> void:
 	copy.visible = true  # in der Ich-Sicht ist die eigene Figur aus
 	var root := Node3D.new()
 	root.add_child(copy)
-	var c := preview(parent, root, Vector2(260, 180), 4.0, 1.5, 1.0)
+	var c := preview(parent, root, Vector2(260, 180), ausschnitt, 1.5, hoehe)
 	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 
@@ -226,6 +226,7 @@ func ladebild() -> void:
 	bg.color = Color(0.1, 0.07, 0.04)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cl.add_child(bg)
+	var gr: float = maxf(1.0, get_viewport().get_visible_rect().size.y / 720.0)  # auf großen Bildschirmen größere Schrift
 	var v := VBoxContainer.new()
 	v.set_anchors_preset(Control.PRESET_CENTER)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -236,15 +237,25 @@ func ladebild() -> void:
 	var tr := TextureRect.new()
 	tr.texture = main.icon_tex(LADE_BILD[k % LADE_BILD.size()])
 	tr.custom_minimum_size = Vector2(220, 220)
+	var foto: Texture2D = main.welten.lade_bild() if main.welten and multiplayer.is_server() else null  # Update 158: eigenes Foto statt Bildchen
+	if foto:
+		tr.texture = foto
+		tr.custom_minimum_size = Vector2(16, 9) * roundf(get_viewport().get_visible_rect().size.y * 0.55 / 9.0)
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	v.add_child(tr)
-	var t: Label = main._lbl(v, 34, Color(1, 0.85, 0.3))
+	var t: Label = main._lbl(v, roundi(34 * gr), Color(1, 0.85, 0.3))
 	t.text = "DSCHUNGELSÄGE"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var l: Label = main._lbl(v, 20, Color(1, 0.95, 0.85))
+	var l: Label = main._lbl(v, roundi(20 * gr), Color(1, 0.95, 0.85))
 	l.text = "Tipp: " + LADE_TIPPS[k]
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var tag: String = main.funktionen.rueckkehr.lade_zeile() if main.funktionen else ""
+	if tag != "":  # Update 162: Tag 14, 326 Bäume
+		var tl: Label = main._lbl(v, 24, Color(1, 0.85, 0.3))
+		tl.text = tag
+		tl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Update 152: nur so lange, wie die ersten Bilder wirklich stocken (vorher immer 2,3 Sekunden)
 	var ab := Time.get_ticks_msec()
 	var ruhig := 0
@@ -252,6 +263,7 @@ func ladebild() -> void:
 		var t0 := Time.get_ticks_msec()
 		await get_tree().process_frame
 		ruhig = ruhig + 1 if Time.get_ticks_msec() - t0 < 50 else 0
+	Engine.set_meta("lade_ms", Time.get_ticks_msec() - ab)  # für die Ruckel-Messung (ruckel.gd)
 	var tw := bg.create_tween()
 	tw.tween_property(bg, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(cl.queue_free)

@@ -21,6 +21,8 @@ var fertig := {}     # schon übersetzte Texte: ein Label mit tr(...) fragt noch
 var platz_re := RegEx.create_from_string("%[-+0-9.]*[sdfx%]")
 var tag_re := RegEx.create_from_string("\\[/?(?:b|i|u|bgcolor|center|color|img|font_size|right|url)\\b[^\\]]*\\]")
 var zahl_re := RegEx.create_from_string("(?s)^([-+x×~]?[0-9][0-9.,]*(?: [KMBTx](?= ))?[x×%]? +)(.+)$")
+const MEHRZAHL := "logs|trees|minutes|points|seconds|sheets|days|shards|bricks|slots|times|routes|players|jewels|entries|photos|helpers|songs|trophies|hits|parts|jobs|bananas|steps|pages|leaves|notes|axes|items|blades|wonders|planks|badges|hats|upgrades|chests|levels|seats|stars|jars|nights|knots|strikes|guardians|monkeys|things|prizes|stones|pellets|zones|throws|scraps|saplings|rounds|pieces|metres"
+var eins_re := RegEx.create_from_string("(?<![0-9.,/\\-])(?<!Zone )(?<!Level )(1 (?:\\[/b\\])?(?:(?:more|new|free|golden|axe|talent|extra) )?)(%s)\\b" % MEHRZAHL)
 var wort_re := RegEx.create_from_string("[A-Za-zÄÖÜäöüß]{2}")
 
 
@@ -109,9 +111,10 @@ const KNOPF := [
 	[" Mit dem Mausrad zoomst du die Kamera\\.", " Wie weit die Kamera weg ist, stellst du in den Einstellungen ein.", " The mouse wheel zooms the camera\\.", " You set the camera distance in the settings."],
 	["Halte? \\[C\\](?: zum Ranzoomen)?\\. Mausrad dabei zoomt stärker oder schwächer", "Mit [Mehr > Lupe] zoomst du heran. Noch mal antippen macht sie wieder aus", "Hold \\[C\\] to zoom in\\. The mouse wheel zooms more or less", "[More > Zoom] zooms in. Tap it again to switch it off"],
 	["Mit \\[C\\] gedrückt halten zoomst du wie mit einem Fernglas\\. Mausrad ändert die Stärke", "Mit [Mehr > Lupe] zoomst du wie mit einem Fernglas. Noch mal antippen macht sie wieder aus", "Hold \\[C\\] to zoom like binoculars\\. The mouse wheel changes the strength", "[More > Zoom] works like binoculars. Tap it again to switch it off"],
-	["Mausrad: zoomen     Ziehen: verschieben     Leertaste: zu dir     M oder Esc: zu", "[+] und [-]: zoomen     Ziehen: verschieben     [Zu mir]: zu dir", "Mouse wheel: zoom     Drag: move     Space: to you     M or Esc: close", "[+] and [-]: zoom     Drag: move     [To me]: to you"],
+	["Mausrad: zoomen     Ziehen: verschieben     Klick auf ein Haus: Weg zeigen     Leertaste: zu dir     M oder Esc: zu", "[+] und [-]: zoomen     Ziehen: verschieben     Haus antippen: Weg zeigen     [Zu mir]: zu dir", "Mouse wheel: zoom     Drag: move     Click a building: show the way     Space: to you     M or Esc: close", "[+] and [-]: zoom     Drag: move     Tap a building: show the way     [To me]: to you"],
 	["Mausrad zoomt: erst", "Mit [+] und [-] zoomst du: erst", "The mouse wheel zooms: first", "[+] and [-] zoom: first"],
 	["Halte? \\[Alt\\](?=, dann siehst)", "Drück [Mehr > Namen]", "Hold \\[Alt\\](?= (?:to see|and you see))", "Press [More > Names]"],
+	["Halt \\[Alt\\] und zeig mit der Maus auf etwas\\. Dann steht da, was es ist\\.", "Tipp im Rucksack auf eine Sache. Dann steht da, wofür sie gut ist und woher sie kommt.", "Hold \\[Alt\\] and point at something with the mouse\\. Then you can read what it is\\.", "Tap a thing in the backpack. Then you can read what it is good for and where it comes from."],
 	["Halt \\[Alt\\] gedrückt und zeig mit der Maus auf ein Symbol: dann steht da, was es macht\\.", "Unter [Tafel] stehen Preise, Helfer, Kurier und der Heimweg.", "Hold \\[Alt\\] and point the mouse at a symbol to read what it does\\.", "[Tablet] shows prices, helpers, the courier and the way home."],
 	["Fernrohr: Maus bewegen zum Umschauen", "Fernrohr: Wisch zum Umschauen", "Telescope: move the mouse to look around", "Telescope: swipe to look around"],
 	["Schau einen Helfer an und drück \\[Z\\]", "Schau einen Helfer an und drück [Tafel]", "", ""],
@@ -319,6 +322,16 @@ func englisch(s: String, tiefe := 0) -> String:
 	return e
 
 
+## "1 players" -> "1 player"
+func _einzahl(s: String) -> String:
+	var m := eins_re.search(s)
+	if m == null:
+		return s
+	var w := m.get_string(2)
+	var eins: String = {"leaves": "leaf", "entries": "entry", "trophies": "trophy", "axes": "axe"}.get(w, w.left(-1))
+	return s.left(m.get_start(2)) + eins + _einzahl(s.substr(m.get_end(2)))
+
+
 func _suchen(s: String, tiefe: int) -> String:
 	var kern := s.strip_edges().lstrip("· -")
 	if kern != s and kern != "":
@@ -341,7 +354,7 @@ func _suchen(s: String, tiefe: int) -> String:
 					if w in ["e", "en", "n"] and wort_re.search(aus.right(2)):
 						w = "s"  # deutsche Mehrzahl-Endung: "Geschenk%s" -> "gift%s"
 					aus += englisch(w, tiefe + 1) + m[1][i]
-				return aus
+				return _einzahl(aus)
 	if s.begins_with("(") and s.find(")") == s.length() - 1:  # "(Kiefer)"
 		return "(%s)" % englisch(s.substr(1, s.length() - 2), tiefe + 1)
 	if zeilen:

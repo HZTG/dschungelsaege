@@ -49,7 +49,7 @@ func _ready() -> void:
 
 func lage() -> String:
 	var m = main
-	if not m.in_game or m.local_player == null or (m.film and m.film.an):
+	if not m.in_game or m.local_player == null or (m.film and m.film.an) or (m.anfang and m.anfang.aktiv()):
 		return ""
 	if m.overlay_kind != "":
 		return "karte" if m.karte and m.karte.offen else "fenster"
@@ -251,7 +251,7 @@ func _mehr() -> Array:
 	var m = main
 	var k := [["Rucksack", "f_rucksack", {"act": "inventory"}], ["Bauen", "hammer", {"act": "build"}], ["Kamera", "ht_foto", {"act": "photo"}],
 		["Ansicht", "t_krit", {"act": "view"}], ["Lupe", "kn_lupe", {"act": "lupe", "bleibt": true}], ["Namen", "f_sprechen", {"act": "namen", "bleibt": true}],
-		["Werte", "f_stern", {"act": "werte"}], ["Aufgaben", "auftrag", {"act": "aufgaben"}], ["Team", "helfer0", {"act": "team"}],
+		["Werte", "f_stern", {"act": "werte"}], ["Aufgaben", "auftrag", {"act": "aufgaben"}], ["Team", "helfer0", {"act": "team"}], ["Pfeifen", "f_sprechen", {"act": "pfeifen"}],
 		["Tagebuch", "f_buch", {"act": "tagebuch"}], ["Juwelen", "item_juwel", {"act": "juwelen"}]]
 	if m.has_gear("kapi"):
 		k.append(["Reiten", "st_kapi", {"act": "mount"}])

@@ -1,0 +1,295 @@
+extends Node
+## Update 158 Pause: wer allein spielt und das Esc-Fenster aufmacht, hält die Welt wirklich an. Mit Freunden läuft sie weiter.
+## Angehalten wird doppelt: get_tree().paused für alle Knoten und time_scale 0, weil sonst jeder create_timer() weiterliefe.
+## Dieser Knoten und das Fenster laufen weiter, dazu die Vermittlung und der LAN-Ruf: Freunde finden die Welt auch in der Pause.
+## Verbindungen nimmt Godot in der Pause an; kommt jemand, geht die Welt sofort weiter.
+## Auch hier: "Ich stecke fest" (setzt die Figur auf den nächsten Weg).
+
+const FENSTER := "einstellungen"
+const LP := preload("res://lagerplan.gd")
+
+var main: Node
+var an := false
+var erlaubt := OS.get_cmdline_user_args().is_empty()  # Testläufe sollen nie stehen bleiben
+var tempo := 1.0           # time_scale vor der Pause (Zeitlupe)
+var lan_ms := 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	multiplayer.peer_connected.connect(func(_id): setzen(false))
+	if "--pausetest" in OS.get_cmdline_user_args():  # Host hält an, ein zweites Spiel tritt bei
+		_beitritt_test()
+
+
+func _exit_tree() -> void:
+	setzen(false)
+
+
+func soll() -> bool:
+	return erlaubt and main.in_game and main.overlay_kind == FENSTER and allein() and not main.update_laeuft
+
+
+func allein() -> bool:
+	return multiplayer.has_multiplayer_peer() and multiplayer.is_server() and main.players_node.get_child_count() == 1
+
+
+func _process(_delta: float) -> void:
+	if an != soll():
+		setzen(not an)
+	if not an:
+		return
+	if Engine.time_scale != 0.0:  # eine Zeitlupe ging in der Pause zu Ende
+		tempo = Engine.time_scale
+		Engine.time_scale = 0.0
+	if Time.get_ticks_msec() - lan_ms > 1000:
+		lan_ms = Time.get_ticks_msec()
+		main._lan_tick(1.0)
+
+
+func setzen(ein: bool) -> void:
+	if ein == an:
+		return
+	an = ein
+	var modus := Node.PROCESS_MODE_ALWAYS if ein else Node.PROCESS_MODE_INHERIT
+	for n in [main.overlay_layer, main.einladen, main.menues]:
+		if is_instance_valid(n):
+			n.process_mode = modus
+	if ein:
+		tempo = Engine.time_scale
+		Engine.time_scale = 0.0
+	else:
+		Engine.time_scale = tempo
+	get_tree().paused = ein
+
+
+## main bekommt in der Pause keine Eingaben: Tasten belegen und Fenster zu geht deshalb hier durch
+func _input(event: InputEvent) -> void:
+	if an and main.rebinding != "":
+		main._input(event)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if an:
+		main._unhandled_input(event)
+
+
+# ---------------------------------------------------------------- Esc-Fenster (main._fill_settings)
+
+func fenster(body: Node) -> void:
+	if main.welten:
+		main.welten.knipsen()
+	var host: bool = multiplayer.has_multiplayer_peer() and multiplayer.is_server()
+	var g: VBoxContainer = main.guistil.blatt(body)
+	var oben := HBoxContainer.new()
+	oben.add_theme_constant_override("separation", 12)
+	g.add_child(oben)
+	var l: Label = main.guistil._label(oben, "Pause. Die Welt wartet auf dich." if allein() else "Die Welt läuft weiter, du spielst mit Freunden.", 20, main.guistil.INK, true)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	main._btn(oben, "Ich stecke fest", true, feststecken)
+	if not host or main.welten == null:
+		return
+	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 12)
+	g.add_child(r)
+	main.guistil._label(r, "Dein Camp heißt", 18, main.guistil.INK).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var e := LineEdit.new()
+	e.text = main.welten.welt_name()
+	e.max_length = main.welten.SPEICHER.NAME_LANG
+	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.98, 0.9)
+	sb.border_color = Color(0.36, 0.22, 0.1)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(8)
+	e.add_theme_stylebox_override("normal", sb)
+	for c in ["font_color", "caret_color"]:
+		e.add_theme_color_override(c, main.guistil.INK)
+	r.add_child(e)
+	var b: Button = main._btn(r, "Umbenennen", true, func(): pass)
+	var tun := func(_t := ""):
+		b.text = "Fertig!" if main.welten.benennen(e.text) else "Der Name fehlt"
+		e.text = main.welten.welt_name()
+	b.pressed.connect(tun)
+	e.text_submitted.connect(tun)
+
+
+# ---------------------------------------------------------------- Ich stecke fest
+
+func feststecken() -> void:
+	var lp = main.local_player
+	if lp == null:
+		return
+	main.open_overlay("")
+	setzen(false)
+	var me := multiplayer.get_unique_id()
+	if main.laster and me in [main.laster.fahrer, main.laster.beifahrer]:
+		main.laster.req_aussteigen.rpc_id(1)
+		await get_tree().create_timer(0.4).timeout  # erst sagt der Gastgeber, dass der Sitz frei ist
+	var ort := weg_bei(lp.global_position)
+	lp.ride_t = -1.0
+	main.ride_kind = ""
+	lp.hook_t = 0.0
+	lp.push = Vector3.ZERO
+	lp.stuck = false
+	lp.velocity = Vector3.ZERO
+	lp.global_position = ort
+	main.play_sfx("pop", null, 0.0, 0.8)
+	main.meld.sofort("Du stehst wieder auf dem Weg. " + _wie_weiter())
+
+
+## Dasselbe Ziel wie auf der Karte oben rechts
+func _wie_weiter() -> String:
+	var z: Dictionary = main.hud2.quests.naechstes()
+	return "Dein nächstes Ziel: %s." % main.tr(z.titel)
+
+
+## Nächster freier Punkt auf einer Straße oder einem Trampelpfad, immer in offenen Zonen. Aus der Mine, vom Wasser und von den Inseln: ins Camp.
+func weg_bei(p: Vector3) -> Vector3:
+	var r: float = main._eucl_c(p)
+	if p.y < -3.0 or p.y > 40.0 or main._dist_c(p) > main.ZR[main.MAX_ZONE]:
+		return main.SPAWN
+	var orte := []
+	for s in main.campwege.strecken:
+		var a := Vector3(s[0].x, 0, s[0].z)
+		var b := Vector3(s[1].x, 0, s[1].z)
+		var q := Geometry3D.get_closest_point_to_segment(main._flat(p), a, b)
+		orte.append(q)
+		for d in [4.0, -4.0, 9.0, -9.0]:
+			var q2: Vector3 = q + (b - a).normalized() * d
+			if Geometry3D.get_closest_point_to_segment(q2, a, b).distance_to(q2) < 0.1:
+				orte.append(q2)
+	for k in main.TRAILS:
+		for d in [0.0, 4.0, -4.0, 9.0, -9.0, 16.0, -16.0]:
+			var w: float = maxf(r + d, main.ZR[0] + 3.0)
+			var a: float = main.trail_angle(k, w)
+			orte.append(main.CENTER + Vector3(cos(a), 0, sin(a)) * w)
+	var flach: Vector3 = main._flat(p)
+	orte.sort_custom(func(x, y): return flach.distance_squared_to(x) < flach.distance_squared_to(y))
+	for q in orte:
+		if main._dist_c(q) < main.ZR[main.unlocked_zone] - 3.0 and _frei(q):
+			return q + Vector3(0, 0.6, 0)
+	return main.SPAWN
+
+
+## Platz für eine Figur und nichts darüber
+func _frei(q: Vector3) -> bool:
+	var raum: PhysicsDirectSpaceState3D = main.get_world_3d().direct_space_state
+	var ab := PhysicsRayQueryParameters3D.create(q + Vector3(0, 12, 0), q + Vector3(0, -2, 0))
+	ab.exclude = [main.local_player.get_rid()]
+	var t := raum.intersect_ray(ab)
+	if t.is_empty() or absf(t.position.y) > 0.8:
+		return false
+	var s := PhysicsShapeQueryParameters3D.new()
+	var k := CapsuleShape3D.new()
+	k.radius = 0.6
+	k.height = 1.9
+	s.shape = k
+	s.transform.origin = q + Vector3(0, t.position.y + 1.2, 0)
+	s.exclude = ab.exclude
+	return raum.intersect_shape(s, 1).is_empty()
+
+
+# ---------------------------------------------------------------- Prüfen (main --selftest, Host, allein)
+
+func selbsttest() -> Array:
+	var f := []
+	var lp = main.local_player
+	var ort: Vector3 = lp.global_position
+	erlaubt = true
+	main.open_overlay(FENSTER)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var t0: float = main.autosave_acc
+	var tag: float = main.day_time
+	var wecker := [false]
+	get_tree().create_timer(0.05).timeout.connect(func(): wecker[0] = true)
+	if not an or not get_tree().paused:
+		f.append("pause-an")
+	for i in 40:
+		await get_tree().process_frame
+	OS.delay_msec(80)
+	for i in 3:
+		await get_tree().process_frame
+	if wecker[0] or main.autosave_acc != t0 or main.day_time != tag:
+		f.append("pause-steht %s %s" % [wecker, main.autosave_acc - t0])
+	var gast: Node = main._spawn_player(99)  # jemand kommt dazu: läuft weiter, auch mit offenem Fenster
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if an or get_tree().paused or Engine.time_scale != 1.0:
+		f.append("pause-zu-zweit")
+	gast.free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not an:
+		f.append("pause-wieder-allein")
+	main.open_overlay("")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if an or get_tree().paused or Engine.time_scale != 1.0:
+		f.append("pause-aus")
+	erlaubt = OS.get_cmdline_user_args().is_empty()
+	# Ich stecke fest: von überall auf einen Weg in offenen Zonen
+	await get_tree().physics_frame
+	for p in [main.CENTER + Vector3(30, 0, 30), main.CENTER + Vector3(0, -200, 0), main._polar(1, 1.0, 0.5), main._polar(main.unlocked_zone, 2.3, 0.6), Vector3(9999, 0, 9999)]:
+		var w := weg_bei(p)
+		if main._dist_c(w) > main.ZR[main.unlocked_zone] or w.y > 1.5 or w.y < 0.0 or (w != main.SPAWN and not (main._on_trail(w, 3.0) or LP.auf_strasse(w, 0.5))):
+			f.append("feststecken %s -> %s" % [p, w])
+	lp.global_position = ort
+	return f
+
+
+## Kontrollbilder (--pausebild): in der Pause stehen auch die Wecker von main._shot, deshalb eigene Bilder
+func posen() -> void:
+	var tor := func(name_text: String, weit: float):
+		main.welten.benennen(name_text)
+		var lp = main.local_player
+		lp.position = main.CENTER + Vector3(0.8, 0.5, LP.TOR_R + weit)
+		lp.yaw = 0.0
+		lp.pitch = 0.12
+	main.shot_posen.append(["camp_name", tor.bind("Affenfels", 15.0)])
+	main.shot_posen.append(["camp_name_lang", tor.bind("Zum brummigen Waschbären", 15.0)])
+	main.shot_posen.append(["camp_name_weit", tor.bind("Adrians Holzcamp", 34.0)])
+	for gr in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
+		main.shot_posen.append(["zurueck", func():
+			main.ui_root.visible = true
+			main.get_window().size = gr
+			main.welten.bild_ms = -main.welten.BILD_ALLE_MS
+			erlaubt = true
+			main.einst_tab = -1
+			main.open_overlay(FENSTER)
+			for i in 40:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			main.get_viewport().get_texture().get_image().save_png("user://snap_pause_%d.png" % gr.y)
+			var b: Texture2D = main.welten.bild(main.save_path)
+			if b:
+				b.get_image().save_png("user://snap_weltbild.png")
+			erlaubt = false
+			main.open_overlay("")
+			await get_tree().process_frame
+			await get_tree().process_frame])
+	main.shot_posen.append(["feststecken", func():
+		main.local_player.global_position = main._polar(1, 1.0, 0.5)
+		feststecken()])
+	main.shot_posen.append(["ladebild", func():
+		main.menues.ladebild()
+		for i in 3:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		main.get_viewport().get_texture().get_image().save_png("user://snap_lade.png")
+		await get_tree().create_timer(3.0).timeout])
+
+
+func _beitritt_test() -> void:
+	await get_tree().create_timer(6.0).timeout
+	erlaubt = true
+	main.open_overlay(FENSTER)
+	for i in 5:
+		await get_tree().process_frame
+	print("PAUSETEST steht ", an, " ", get_tree().paused)
+	while an:
+		await get_tree().process_frame
+	print("PAUSETEST läuft wieder, Spieler ", main.players_node.get_child_count(), " Fenster ", main.overlay_kind)

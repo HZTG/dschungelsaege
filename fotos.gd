@@ -34,7 +34,7 @@ const SELFIE_POSE := 99
 const KAMERA_POSE := 98      # Figur hält die alte Kamera vors Gesicht (so sehen es die Freunde)
 const KAMERA_ORT := Vector3(0, 1.32, -0.52)
 const FREI_ZEIT := 180.0
-const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "": "Dschungel"}
+const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "gruppe": "Gruppenfoto", "": "Dschungel"}
 const SUCHER_ZEIT := 25.0
 
 var node: Node3D
@@ -359,6 +359,7 @@ func _ausloesen() -> void:
 	klein.resize(BREITE, HOEHE, Image.INTERPOLATE_BILINEAR)
 	var bytes: PackedByteArray = klein.save_jpg_to_buffer(0.8)
 	req_foto.rpc_id(1, bytes, m)
+	fk.tierbuch.foto(bytes)  # Update 163: ist ein Tier drauf, kommt es ins Tierbuch
 	blitz.rpc(lp.global_position + Vector3(0, 1.7, 0) if lp else Vector3.ZERO)
 	main.notify_local("Klick! %s hängt an der Foto-Wand und klebt im Album. %s" % [MOTIV_NAME.get(m, "Foto"),
 		("Großes Bild: " + ProjectSettings.globalize_path(pfad)) if platz_da else "Der Ordner für große Bilder ist voll (%d Stück), dieses liegt nur im Spiel." % ORIGINALE_MAX])
@@ -391,6 +392,7 @@ func _motiv_suchen() -> void:
 	if lp == null or lp.cam == null:
 		return
 	var k3: Camera3D = fcam if frei() else lp.cam
+	fk.tierbuch.suchen(k3, frei())  # Update 163
 	var co: Vector3 = k3.global_position
 	var fw: Vector3 = -k3.global_transform.basis.z
 	var im_bild := func(p: Vector3, r: float) -> bool:
@@ -462,11 +464,13 @@ func req_foto(bytes: PackedByteArray, m: String) -> void:
 	while al.size() > ALBUM_MAX:
 		raus.append(int(al.pop_front().id))
 	for r in raus:
-		if not (l + al).any(func(e): return int(e.id) == r):
+		if not (l + al).any(func(e): return int(e.id) == r) and not fk.team.rueck.braucht(r):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, r]))
 	fw["liste"] = l
 	fw["album"] = al
 	main.prog["fotowand"] = fw
+	if m == "gruppe":
+		fk.team.foto_fertig(s, id)  # Update 161: kommt auch ins Erinnerungsbuch
 	bild.rpc(id, bytes)
 	main.sync_prog.rpc(main.prog)
 	if m != "":
@@ -498,7 +502,7 @@ func bild(id: int, bytes: PackedByteArray) -> void:
 		return
 	bilder[id] = ImageTexture.create_from_image(img)
 	for alt_id in bilder.keys():  # Bilder, die nirgends mehr kleben, aus dem Speicher
-		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id):
+		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id) and not fk.team.rueck.braucht(alt_id):
 			bilder.erase(alt_id)
 	sig = ""
 	if album_offen:
@@ -513,7 +517,7 @@ var album_offen := false
 func album_oeffnen() -> void:
 	album_offen = true
 	var n := 1 + maxi(1, ceili(album().size() / 2.0))
-	fk.natur.buch.zeigen(fk.natur.EINBAND.foto, n, _album_seite, [["Neueste", 0], ["Älteste", n - 1]])
+	fk.natur.buch.zeigen(fk.natur.EINBAND.foto, n, _album_seite, [["Neueste", 0], ["Älteste", n - 1], ["Tierbuch", func(): fk.tierbuch.oeffnen()]])
 
 
 ## Seite 0 ist das Deckblatt, danach zwei Fotos je Seite, die neuesten zuerst
@@ -618,6 +622,9 @@ func _process(delta: float) -> void:
 			motiv_t = 0.2
 			_motiv_suchen()
 			var nm: String = MOTIV_NAME.get(motiv, "Dschungel")
+			if fk.tierbuch.im_sucher != "" and motiv != "freund":
+				nm = tr(fk.tierbuch.ARTEN[fk.tierbuch.im_sucher][0]) + ("" if fk.tierbuch.buch().has(fk.tierbuch.im_sucher) else tr(" (neu fürs Tierbuch!)"))
+				motiv_name = ""
 			var such := "%s   ·   Look: %s\n" % [MODI[modus], LOOKS[look]]
 			if modus == 0:
 				such += "Motiv: %s%s\n[P] auslösen   [1] Freie Kamera   [R] Look   [Esc] weg" % [nm, (" (%s)" % motiv_name) if motiv_name != "" else ""]

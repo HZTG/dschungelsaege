@@ -28,7 +28,14 @@ const ART := {
 }
 # Modell-Index (aexte.SAMMEL) -> Art. 12..16 erst ab Episch, 17..19 nur Legendär
 const M_ART := ["beil", "beil", "axt", "axt", "spalter", "spalter", "axt", "beil", "beil", "axt", "axt", "beil",
-	"spalter", "axt", "spalter", "axt", "beil", "spalter", "axt", "spalter"]
+	"spalter", "axt", "spalter", "axt", "beil", "spalter", "axt", "spalter", "axt", "axt", "spalter", "axt", "axt"]
+const OPA_M := 20              # Update 158/163: Opas Axt, Stufe 1 bis 5 = Modell 20 bis 24, kommt nur von Opa selbst, nie aus der Beute
+## Update 163: nur noch acht andere Äxte, jede gibt es einmal und jede kann etwas Eigenes (Modell -> Eigenschaft).
+## Findet man eine noch einmal, wird die eigene besser, oder es gibt Splitter. Äxte aus alten Welten bleiben, wie sie sind.
+const SONDER := {0: "flink", 4: "riese", 7: "harz", 8: "wucht", 10: "haendler", 13: "glueck", 14: "funken", 15: "domino"}
+const OPA_CD := 0.3            # Opas Axt hält man auch noch, wenn es Sägen gibt: seltener, dafür wuchtige Schläge
+var opa_kraft := 0.63          # Stellschraube fürs Tempo (--opakraft= im Prüf-Spieler): so stark ist Opas Axt neben den anderen ab Zone 11, in Zone 1 noch voll.
+                               # Sie wächst immer mit und ist deshalb sonst viel zu stark: mit 1.0 war Zone 25 nach 14 statt 23 Stunden offen.
 const TRAITS := {
 	"scharf": {"n": "Scharf", "a": "der Schärfe", "lo": 0.08, "hi": 0.2, "f": "+%d %% Schaden"},
 	"wucht": {"n": "Wucht", "a": "der Wucht", "lo": 0.2, "hi": 0.6, "f": "Kritische Treffer +%.1fx"},
@@ -39,7 +46,11 @@ const TRAITS := {
 	"harz": {"n": "Harz-Tropfer", "a": "des Harzes", "lo": 0.5, "hi": 1.5, "f": "+%d %% Harz"},
 	"glueck": {"n": "Glück", "a": "des Glücks", "lo": 0.2, "hi": 0.6, "f": "+%d %% Chance auf neue Äxte"},
 	"domino": {"n": "Domino", "a": "des Dominos", "lo": 1.0, "hi": 1.0, "f": "Fallende Bäume reißen einen mehr mit"},
+	"erz": {"n": "Fels-Brecher", "a": "", "lo": 1.0, "hi": 1.0, "f": "Erz in der Mine bricht doppelt so schnell"},  # ab hier nur Opas Axt (opaaxt.gd)
+	"blitz": {"n": "Donner", "a": "", "lo": 1.0, "hi": 1.0, "f": "Jeder 8. Schlag schickt einen Blitz in den nächsten Baum"},
+	"weich": {"n": "Spürnase", "a": "", "lo": 1.0, "hi": 1.0, "f": "Findet die weiche Stelle von selbst"},
 }
+const WUERFEL := ["scharf", "wucht", "funken", "flink", "riese", "haendler", "harz", "glueck", "domino"]  # alte Äxte beim Neu-Auswürfeln
 
 var schlaege := {}             # Host: peer -> Schlagzähler (Funken)
 var tab_wahl := -1             # Fenster: ausgewählte Axt-id
@@ -86,6 +97,16 @@ func modell(pname: String) -> int:
 	return int(a.m) if not a.is_empty() else -1
 
 
+## Hält der Spieler Opas Axt? Dann schwingt er sie auch dann noch, wenn das Team schon Sägen hat.
+func opa_hand(pname: String) -> bool:
+	return modell(pname) >= OPA_M
+
+
+## So viel seltener und dafür stärker schlägt Opas Axt als die Säge (Schaden je Sekunde bleibt gleich)
+func langsam(peer: int) -> float:
+	return maxf(1.0, OPA_CD / float(main.TOOL_TIERS[main.tool_tier()].cd)) if opa_hand(main._pname(peer)) else 1.0
+
+
 func trait_von(pname: String, k: String) -> float:
 	var a := axt(pname)
 	return float(a.get("t", {}).get(k, 0.0)) if not a.is_empty() else 0.0
@@ -99,17 +120,17 @@ func art(a: Dictionary) -> Dictionary:
 func axt_dmg(a: Dictionary) -> float:
 	if a.is_empty():
 		return main.zone_hp_roh(1) / ZIEL * 0.8
-	return main.zone_hp_roh(int(a.z)) / ZIEL * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
+	return main.zone_hp_roh(int(a.z)) / ZIEL * (maxf(opa_kraft, 1.0 - 0.037 * (int(a.z) - 1)) if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
 		* (1.0 + 0.06 * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
 
 
 func dmg(peer: int) -> float:
-	return axt_dmg(axt(main._pname(peer)))
+	return axt_dmg(axt(main._pname(peer))) * langsam(peer)
 
 
 func cd_mult(peer: int) -> float:
 	var a := axt(main._pname(peer))
-	return (float(art(a).cd) if not a.is_empty() else 1.0) * (1.0 - float(a.get("t", {}).get("flink", 0.0)))
+	return (float(art(a).cd) if not a.is_empty() else 1.0) * (1.0 - float(a.get("t", {}).get("flink", 0.0))) * langsam(peer)
 
 
 func krit_add(peer: int) -> float:
@@ -134,6 +155,10 @@ func schlag_mult(peer: int, dick: bool) -> float:
 
 
 func name_von(a: Dictionary) -> String:
+	if int(a.m) >= OPA_M:
+		return str(main.funktionen.opaaxt.ST[int(a.m) - OPA_M].n) + ("  +%d" % int(a.st) if int(a.st) > 0 else "")
+	if a.has("e"):  # Update 163: besondere Axt, der Name sagt schon alles
+		return str(main.aexte.SAMMEL[int(a.m)].n) + ("  +%d" % int(a.st) if int(a.st) > 0 else "")
 	var bester := ""
 	var bw := -1.0
 	for k in a.get("t", {}):
@@ -172,19 +197,19 @@ func wurf(z: int, s_min := 0, glueck := 0.0) -> Dictionary:
 		if r <= 0.0:
 			s = i
 			break
-	var pool := []
-	for m in M_ART.size():
-		if (m >= 17 and s < 4) or (m >= 12 and s < 3):
-			continue
-		pool.append(m)
-	var a := {"id": 0, "m": pool[randi() % pool.size()], "s": s, "z": clampi(z, 1, main.MAX_ZONE), "st": 0,
-		"w": snappedf(randf_range(0.92, 1.08), 0.01), "t": {}}
-	_eigenschaften(a)
+	return _sonder({"id": 0, "m": SONDER.keys()[randi() % SONDER.size()], "s": s, "z": clampi(z, 1, main.MAX_ZONE), "st": 0,
+		"w": snappedf(randf_range(0.92, 1.08), 0.01), "t": {}, "e": 1})
+
+
+## Update 163: die eine Sache, die diese Axt kann, je seltener der Fund, desto stärker
+func _sonder(a: Dictionary) -> Dictionary:
+	var k: String = SONDER[int(a.m)]
+	a["t"] = {k: snappedf(lerpf(TRAITS[k].lo, TRAITS[k].hi, 0.5 + 0.125 * int(a.s)), 0.01)}
 	return a
 
 
 func _eigenschaften(a: Dictionary) -> void:
-	var keys := TRAITS.keys()
+	var keys := WUERFEL.duplicate()
 	keys.shuffle()
 	var t := {}
 	for i in int(SELTEN[int(a.s)].t):
@@ -206,12 +231,17 @@ func geben(peer: int, a: Dictionary, pos: Vector3, quelle: String, still := fals
 		main.bauwerk.wett.team_add("axt", 1.0)  # Update 117: Wochen-Ziel "Äxte finden"
 	a["id"] = int(d.n)
 	d["n"] = int(d.n) + 1
+	if a.has("e"):  # Update 163: jede besondere Axt gibt es einmal, ein zweiter Fund macht sie besser
+		for alt in d.a:
+			if alt.has("e") and int(alt.m) == int(a.m):
+				_nochmal(peer, d, alt, a, pos, quelle, still)
+				return
 	var liste: Array = d.a
 	liste.append(a)
 	if liste.size() > MAX_AEXTE:
 		var schwach := -1
 		for i in liste.size():
-			if int(liste[i].id) != int(d.eq) and (schwach < 0 or wert(liste[i]) < wert(liste[schwach])):
+			if int(liste[i].id) != int(d.eq) and int(liste[i].m) < OPA_M and (schwach < 0 or wert(liste[i]) < wert(liste[schwach])):
 				schwach = i
 		var weg: Dictionary = liste[schwach]
 		liste.remove_at(schwach)
@@ -221,6 +251,20 @@ func geben(peer: int, a: Dictionary, pos: Vector3, quelle: String, still := fals
 	main._send_team(0, "")
 	if not still:
 		beute_fx.rpc(pn, a, pos, quelle)
+
+
+## Host: diese Axt hat man schon. Die bessere bleibt (am selben Platz, also auch in der Hand), die andere wird zu Splittern.
+func _nochmal(peer: int, d: Dictionary, alt: Dictionary, a: Dictionary, pos: Vector3, quelle: String, still: bool) -> void:
+	var besser := wert(a) > wert(alt)
+	main._give(peer, "splitter", int(SELTEN[int((alt if besser else a).s)].spl))
+	if besser:
+		a["id"] = int(alt.id)
+		(d.a as Array)[(d.a as Array).find(alt)] = a
+	elif not still:
+		main._tell(peer, "Deine %s ist schon stärker. Aus dem Fund werden Axt-Splitter." % name_von(alt))
+	main._send_team(0, "")
+	if besser and not still:
+		beute_fx.rpc(main._pname(peer), a, pos, quelle)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -272,6 +316,9 @@ func on_fell(sender: int, idx: int) -> void:
 	if not multiplayer.is_server() or main.t_zone[idx] <= 0:
 		return
 	var pn: String = main._pname(sender)
+	if main.anfang:
+		main.anfang.dick(sender, idx)  # Update 158: nach dem ersten dicken Baum kommt Opa
+		main.funktionen.opaaxt.gefaellt(sender, idx)
 	if randf() < CHANCE * (1.0 + trait_von(pn, "glueck")) * (1.5 if main.wunder_wach(25) else 1.0):
 		geben(sender, wurf(main.tree_zone(idx), 0, trait_von(pn, "glueck")), main.tree_pos(idx), "baum")
 
@@ -282,7 +329,19 @@ func on_special(kind: String, sender: int, pos: Vector3) -> void:
 	if s_min < 0:
 		return
 	var z: int = main.unlocked_zone  # Update 115: Wächter-Axt aus der eigenen Zone, sonst fallen die alten Bäume gleich mit 3 Schlägen
+	main.funktionen.opaaxt.riese(sender, kind)
 	geben(sender, wurf(z, s_min, trait_von(main._pname(sender), "glueck")), pos, kind)
+
+
+## Update 158: Opa verschenkt seine Axt, Stufe 1 (Stufe 2 bis 5: opaaxt.gd). Sie kommt nur gleich in die Hand, wenn sie nicht schwächer ist.
+func opas_axt(peer: int) -> void:
+	var pn: String = main._pname(peer)
+	var vorher := axt(pn)
+	geben(peer, {"id": 0, "m": OPA_M, "s": 2, "z": main.unlocked_zone, "st": 0, "w": 1.08, "t": {"riese": 0.4, "wucht": 0.4}}, Vector3.ZERO, "opa", true)
+	var neu: Dictionary = aexte_von(pn)[-1]
+	if vorher.is_empty() or wert(neu) >= wert(vorher):
+		daten(pn)["eq"] = int(neu.id)
+		main._send_team(0, "")
 
 
 ## Alle 5 Level: jeder Spieler bekommt eine Axt (ab Gut)
@@ -307,8 +366,9 @@ func _process(delta: float) -> void:
 		if starter_t <= 0.0:
 			starter_t = 2.0
 			for pl in main.players_node.get_children():
-				if aexte_von(pl.player_name).is_empty() and pl.player_name != "":
+				if pl.bekannt() and aexte_von(pl.player_name).is_empty() and pl.player_name != "":
 					var a := wurf(main.unlocked_zone, 0)
+					a.erase("e")
 					a["m"] = 2  # Bart-Berta: ausgewogene Axt
 					a["s"] = 0
 					a["w"] = 1.0
@@ -362,6 +422,9 @@ func req_zerlegen(id: int) -> void:
 	var a := finde(pn, id)
 	if a.is_empty() or int(d.eq) == id:
 		return
+	if int(a.m) >= OPA_M:
+		main._tell(s, "Opas Axt zerlegt man nicht. Er würde weinen.")
+		return
 	(d.a as Array).erase(a)
 	var n: int = int(SELTEN[int(a.s)].spl) + int(a.st)
 	main._give(s, "splitter", n)
@@ -375,7 +438,7 @@ func req_umschmieden(id: int) -> void:
 		return
 	var s: int = main._sender()
 	var a := finde(main._pname(s), id)
-	if a.is_empty() or not _bezahlen(s, umschmieden_preis(a)):
+	if a.is_empty() or a.has("e") or int(a.m) >= OPA_M or not _bezahlen(s, umschmieden_preis(a)):
 		return
 	_eigenschaften(a)
 	main._send_team(0, "")
@@ -411,7 +474,7 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main.local_player.player_name if main.local_player else ""
 	var liste: Array = aexte_von(me)
-	main.overlay_title.text = "MEINE ÄXTE  %d / %d" % [liste.size(), MAX_AEXTE]
+	main.overlay_title.text = "MEINE ÄXTE  %d / %d" % [liste.filter(func(x): return x.has("e")).size(), SONDER.size()]
 	if takt_id >= 0 and not finde(me, takt_id).is_empty():
 		_fill_takt(body, finde(me, takt_id))
 		return
@@ -451,6 +514,22 @@ func fill() -> void:
 			tab_wahl = aid
 			main._fill_overlay())
 		grid.add_child(b)
+	for m in SONDER:  # Update 163: was es noch zu finden gibt, nur als dunkler Umriss
+		if not liste.any(func(x): return x.has("e") and int(x.m) == m):
+			var u := Button.new()
+			u.custom_minimum_size = Vector2(124, 112)
+			u.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			u.icon = main.icon_tex("sa_%d" % m)
+			u.expand_icon = true
+			u.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			u.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			u.text = "Fehlt noch"
+			u.disabled = true
+			u.add_theme_color_override("icon_disabled_color", Color(0.12, 0.08, 0.05, 0.8))
+			u.add_theme_font_size_override("font_size", 16)
+			u.add_theme_color_override("font_disabled_color", Color(0.25, 0.17, 0.1))
+			u.add_theme_stylebox_override("disabled", main.guistil.kachel_sb("card_off"))
+			grid.add_child(u)
 	var w := finde(me, tab_wahl)
 	if not w.is_empty():
 		_karte(hb, w, eq)
@@ -483,9 +562,13 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 			takt_hits = []
 			takt_t = 0.0
 			main._fill_overlay(), float(vp[0]))
+	if a.has("e"):
+		g.absatz(v, "Findest du sie noch einmal, wird sie besser.")
 	var up := umschmieden_preis(a)
-	g.knopf(v, "Neu auswürfeln: %d Splitter" % int(up[1]), da >= int(up[1]), func(): req_umschmieden.rpc_id(1, aid), float(up[0]))
-	g.knopf(v, "Zerlegen: +%d Splitter" % (int(SELTEN[int(a.s)].spl) + int(a.st)), not ist_eq, func(): req_zerlegen.rpc_id(1, aid)).theme_type_variation = "GhostButton"
+	if not a.has("e") and int(a.m) < OPA_M:
+		g.knopf(v, "Neu auswürfeln: %d Splitter" % int(up[1]), da >= int(up[1]), func(): req_umschmieden.rpc_id(1, aid), float(up[0]))
+	if int(a.m) < OPA_M:
+		g.knopf(v, "Zerlegen: +%d Splitter" % (int(SELTEN[int(a.s)].spl) + int(a.st)), not ist_eq, func(): req_zerlegen.rpc_id(1, aid)).theme_type_variation = "GhostButton"
 	for b in v.get_children():
 		if b is Button:
 			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -632,7 +715,7 @@ func target(pos: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Meine Äxte (ausrüsten, verbessern, umschmieden, zerlegen)"
+	return "[E] Meine Äxte ansehen"
 
 
 func use(_t: Array) -> void:
@@ -662,8 +745,17 @@ func selbsttest(peer: int) -> String:
 		return "ausruesten"
 	for i in 50:
 		var r := wurf(5, 2)
-		if int(r.s) < 2 or (r.t as Dictionary).size() != int(SELTEN[int(r.s)].t):
+		if int(r.s) < 2 or (r.t as Dictionary).keys() != [SONDER[int(r.m)]]:
 			return "wurf"
+	var e1 := _sonder({"id": 0, "m": 4, "s": 1, "z": 2, "st": 0, "w": 1.0, "t": {}, "e": 1})
+	var e2 := _sonder({"id": 0, "m": 4, "s": 2, "z": 9, "st": 0, "w": 1.0, "t": {}, "e": 1})
+	geben(peer, e1, Vector3.ZERO, "test", true)
+	var viele := aexte_von(pn).size()
+	geben(peer, e2, Vector3.ZERO, "test", true)  # noch einmal gefunden: dieselbe Axt, jetzt besser
+	geben(peer, e1.duplicate(true), Vector3.ZERO, "test", true)
+	var riesen := aexte_von(pn).filter(func(x): return x.has("e") and int(x.m) == 4)
+	if aexte_von(pn).size() != viele or riesen.size() != 1 or int(riesen[0].z) < 9:
+		return "nochmal gefunden"
 	var m0: float = main.money
 	main.money = 1.0e12
 	main._give(peer, "splitter", 50)
@@ -671,7 +763,7 @@ func selbsttest(peer: int) -> String:
 	if int(finde(pn, id).st) != 1:
 		return "verbessern"
 	req_umschmieden(id)
-	var b := wurf(3, 0)
+	var b := {"id": 0, "m": 3, "s": 0, "z": 3, "st": 0, "w": 1.0, "t": {}}
 	geben(peer, b, Vector3.ZERO, "test", true)
 	var bid := int(aexte_von(pn)[-1].id)
 	req_zerlegen(bid)

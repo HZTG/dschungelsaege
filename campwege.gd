@@ -7,6 +7,7 @@ var main: Node
 var headless := false
 const LP := preload("res://lagerplan.gd")
 const PLATZ_R := LP.PLATZ_R
+const TRICHTER: Vector3 = preload("res://campmusik.gd").TRICHTER  # der große Liedertrichter steht am Platzrand
 ## [Aufschrift nach innen, Aufschrift nach außen, Richtung in Grad, Abstand, Farbe, (Quergasse: Versatz nach Süden)]
 const TORE := [
 	["Handwerk & Spaß", "Lagerfeuer", 0.0, PLATZ_R + 2.0, Color(0.95, 0.6, 0.25)],
@@ -30,6 +31,10 @@ var key := ""
 var lichter: Array = []
 var gluehen: Array = []
 var acc := 0.0
+var tor_holz: Array = []     # Update 159 Camp-Farben: Materialien der Pfosten
+var tor_wimpel: Array = []   # [Material, Farbe vom Viertel]
+const TORHOLZ := Color(0.45, 0.28, 0.14)
+const WAHRZEICHEN := {"Handwerk": "WzHandwerk", "Handel": "WzHandel", "Spaß": "WzSpass", "Wohnen": "WzWohnen"}  # oben auf den Gassen-Toren, von weitem zu sehen
 
 
 func _ready() -> void:
@@ -108,6 +113,14 @@ func _bauen() -> void:
 		lichter.append(l)
 
 
+## Update 159: Fahnen und Tore in der gewählten Farbe (durchsichtig = wie am Anfang)
+func streichen(fahne: Color, tor: Color) -> void:
+	for m in tor_holz:
+		m.albedo_color = tor if tor.a > 0.0 else TORHOLZ
+	for w in tor_wimpel:
+		w[0].albedo_color = fahne if fahne.a > 0.0 else w[1]
+
+
 ## Plätze der Laternen am Lagerfeuer-Platz (auch für den Laternen-Opa, dorf.gd). Steht dort etwas, rückt sie ein Stück am Rand weiter.
 static func platz_laternen() -> Array:
 	var out := []
@@ -115,7 +128,7 @@ static func platz_laternen() -> Array:
 		for w in [0.0, 0.08, -0.08, 0.16, -0.16, 0.24, -0.24]:
 			var a: float = PI / 8 + i * PI / 4 + w
 			var p: Vector3 = LP.MITTE + Vector3(cos(a), 0, sin(a)) * (PLATZ_R + 0.9)
-			var frei := not LP.davor(p)
+			var frei: bool = not LP.davor(p) and p.distance_to(LP.MITTE + TRICHTER) > 1.6
 			for k in LP.PLAN:
 				frei = frei and not LP._drin(LP.PLAN[k], p, 0.5)
 			if frei:
@@ -133,9 +146,18 @@ func _tor(root: Node3D, mitte: Vector3, v: Array) -> void:
 	root.add_child(t)
 	t.global_position = mitte + dir * float(v[3]) + Vector3(0, 0, v[5] if v.size() > 5 else 0.0)
 	t.rotation.y = atan2(dir.x, dir.z)  # lokales +Z zeigt nach aussen
-	var holz := _mat(Color(0.45, 0.28, 0.14))
+	var holz := _mat(TORHOLZ)
 	var hell: Material = main.schrift.papier()
 	var farbe := _mat(v[4])
+	tor_holz.append(holz)
+	tor_wimpel.append([farbe, v[4]])
+	if WAHRZEICHEN.has(v[0]):
+		var wz := MeshInstance3D.new()
+		wz.name = str(WAHRZEICHEN[v[0]])
+		wz.mesh = main.glb_mesh("res://models/camp159.glb", WAHRZEICHEN[v[0]])
+		wz.position = Vector3(0, 5.3, 0)
+		wz.scale = Vector3.ONE * 1.25
+		t.add_child(wz)
 	for sx in [-halb, halb]:
 		_teil(t, Vector3(0.42, 5.2, 0.42), Vector3(sx, 2.6, 0), holz)
 		_teil(t, Vector3(0.64, 0.3, 0.64), Vector3(sx, 0.15, 0), holz)

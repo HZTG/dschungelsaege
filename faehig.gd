@@ -53,18 +53,35 @@ func stufe(k: String) -> int:
 	return clampi(int(main.prog.get(k, 0)), 0, MAX_STUFE)
 
 
-## Zone, ab der Stufe lv gelernt werden kann (die letzte spätestens in Zone 25)
+## Update 158: Holzfäller-Level (wie angezeigt), ab dem jede Stufe gelernt werden kann. Die erste kommt mit ihrer Zone, die weiteren
+## mitten in den Zonen, wo es vorher bis zu einer Stunde lang nichts Neues gab. So bringt fast jedes späte Level etwas.
+const STUFEN_LVL := {
+	"ab_stampf": [22, 25, 27, 33, 40],
+	"ab_sog": [28, 29, 35, 36, 45],
+	"ab_wut": [30, 31, 39, 41, 47],
+	"ab_wirbel": [34, 37, 43, 44, 48],
+	"ab_abprall": [38, 41, 43, 46, 49],
+	"ab_riese": [42, 45, 47, 48, 49],
+}
+
+
+func lvl_fuer(k: String, lv: int) -> int:
+	return int(STUFEN_LVL[k][clampi(lv, 1, MAX_STUFE) - 1])
+
+
+## Zone, in der man dieses Level hat (Maß für den Preis)
 func zone_fuer(k: String, lv: int) -> int:
-	var z := float(LISTE[k].zone)
-	return roundi(z + (lv - 1) * minf(2.5, (main.MAX_ZONE - z) / float(MAX_STUFE - 1)))
+	return clampi(lvl_fuer(k, lv) / 2 + 1, int(LISTE[k].zone), main.MAX_ZONE)
 
 
-## höchste Stufe, die die Zone gerade erlaubt
+## höchste Stufe, die Zone und Level gerade erlauben
 func grenze(k: String) -> int:
+	if main.unlocked_zone < int(LISTE[k].zone):
+		return 0
 	var n := 0
-	while n < MAX_STUFE and zone_fuer(k, n + 1) <= main.unlocked_zone:
+	while n < MAX_STUFE and lvl_fuer(k, n + 1) <= int(main.prog.get("lvl", 0)) + 1:
 		n += 1
-	return n
+	return maxi(1, n)
 
 
 func preis(k: String) -> float:
@@ -110,7 +127,7 @@ func eintrag(k: String) -> Dictionary:
 	var a: Dictionary = LISTE[k]
 	var lv := stufe(k)
 	var p := preis(k)
-	var lock := "MAX" if lv >= MAX_STUFE else ("Ab Zone %d" % zone_fuer(k, lv + 1) if main.unlocked_zone < zone_fuer(k, lv + 1) else "")
+	var lock := "MAX" if lv >= MAX_STUFE else ("" if lv < grenze(k) else ("Ab Zone %d" % int(a.zone) if lv == 0 else "Ab Holzfäller-Level %d" % lvl_fuer(k, lv + 1)))
 	return {"id": k, "icon": k, "farbe": Color(0.35, 0.62, 0.85), "name": a.name, "stufe": lv, "max": MAX_STUFE, "cap": maxi(lv, grenze(k)),
 		"effekt": "%s\nTaste [%s]" % [main.tr(a.desc), main._bind_text(k)], "vorher": werte(k, lv), "nachher": werte(k, mini(lv + 1, MAX_STUFE)),
 		"kosten": [main.upgf._geld(p)], "knopf": "LERNEN" if lv == 0 else "VERBESSERN", "lock": lock, "kann": main.money >= p, "preis": main.fmt(p), "fehlt": main.upgf._fehlt(p),
@@ -121,7 +138,7 @@ func eintrag(k: String) -> Dictionary:
 
 ## Taste, Controller oder Tippen auf dem Handy
 func druecken(k: String) -> void:
-	if main.overlay_kind != "" or main.local_player == null or not main.local_player._playing():
+	if main.overlay_kind != "" or main.local_player == null or not main.local_player._playing() or main.local_player.auge_k < 1.0:  # Update 165: nicht als Affe oder winzig
 		return
 	if stufe(k) <= 0:
 		main.notify_local("%s kannst du in der Schmiede lernen (ab Zone %d)." % [LISTE[k].name, int(LISTE[k].zone)])
@@ -928,6 +945,7 @@ func selbsttest() -> Array:
 		if main.icon_tex(k) == null or not InputMap.has_action(k) or not main.BIND_NAMES.any(func(b): return b[0] == k):
 			f.append("fähigkeit " + k)
 		main.unlocked_zone = main.MAX_ZONE
+		main.prog["lvl"] = main.MAX_LVL - 1
 		var letzter := 0.0
 		for lv in range(1, MAX_STUFE + 1):
 			main.prog[k] = lv - 1
@@ -943,7 +961,7 @@ func selbsttest() -> Array:
 		if stufe(k) != MAX_STUFE or eintrag(k).lock != "MAX":
 			f.append("max " + k)
 		main.prog[k] = 1
-		main.unlocked_zone = zone_fuer(k, 2) - 1
+		main.prog["lvl"] = lvl_fuer(k, 2) - 2  # ein Level zu wenig
 		main.req_buy(k)
 		if stufe(k) != 1 or eintrag(k).lock == "":
 			f.append("zonen-sperre " + k)

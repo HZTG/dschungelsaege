@@ -26,6 +26,7 @@ const KISTE := Vector3(-2.6, 0, -2.2)
 const STAPEL := Vector3(-2.4, 0, 2.0)
 const ESEL := Vector3(0.2, 0, -2.0)
 const SCHILD := Vector3(-2.2, 1.3, -3.98)
+const RAST := Vector3(2.6, 0, -3.2)
 
 var _spots := {}
 var knoten := {}         # zone -> {node, stufe, teile{}, stapel[], esel, flamme, licht}
@@ -42,7 +43,7 @@ func daten(z: int) -> Dictionary:
 
 
 func stufe(z: int) -> int:
-	return int(daten(z).get("s", 0))
+	return maxi(int(daten(z).get("s", 0)), 1 if z in d.wald.RAST else 0)  # Update 160: auf halber Strecke steht das Lager schon
 
 
 ## Bauplatz der Zone z: neben einem Pfad, weit weg von Laster, Tempel, Lichtung & Co.
@@ -52,7 +53,7 @@ func spot(z: int) -> Dictionary:
 	var weg := []
 	weg.append_array(main._truck_spots(z))
 	weg.append_array(main.TEMPLES)
-	weg.append_array([main.lichtung_pos(z), main.GEHEIM_POS, main.KOENIG_POS, main.mega_pos(), main.FAB_POS, main.HAIN_POS])
+	weg.append_array([main.lichtung_pos(z), main.GEHEIM_POS, main.KOENIG_POS, preload("res://affendorf.gd").ORT, main.mega_pos(), main.FAB_POS, main.HAIN_POS])
 	var qm: float = (main.ZR[z - 1] + main.ZR[z]) * 0.5
 	var best := {}
 	var best_s := -1e9
@@ -136,6 +137,10 @@ func _aussehen() -> void:
 			d.teil("PostenZelt", n, ZELT).set_meta("neu", 1)
 			d.teil("PostenFeuer", n, FEUER)
 			kn.flamme = d.teil("PostenFlamme", n, FEUER)
+			if z in d.wald.RAST:  # Bank, Laterne und eine Fahne, die man von weitem sieht
+				d.wald.teil("RastEcke", n, z, RAST)
+				kn.fahne = d.wald.teil("RastFahne", n, z, RAST + Vector3(1.45, 5.7, 0.4))
+				d.wald.schrift(n, "RASTLAGER", KISTE + Vector3(0, 2.35, 0.36), 44)
 			d.teil("PostenKiste", n, KISTE).set_meta("neu", 1)
 			d.schild("VERKAUF", n, KISTE + Vector3(0, 1.58, 0.36), 26, Color(0.3, 0.16, 0.06), PI)
 			if not d.headless():
@@ -225,6 +230,8 @@ func _process(delta: float) -> void:
 		if kn.get("flamme") and is_instance_valid(kn.flamme):
 			kn.flamme.scale = Vector3(1, 0.85 + 0.25 * sin(flacker * 9.0 + z) * sin(flacker * 5.3), 1)
 			kn.flamme.rotation.y += delta * 1.5
+			if kn.get("fahne") and is_instance_valid(kn.fahne):
+				kn.fahne.rotation = Vector3(0, 0.6 + 0.35 * sin(flacker * 1.3), 0.06 * sin(flacker * 3.7))
 			if kn.get("licht") and is_instance_valid(kn.licht):
 				kn.licht.light_energy = 1.1 + 0.3 * sin(flacker * 11.0 + z)
 		if kn.esel and is_instance_valid(kn.esel) and kn.weg_t <= 0.0:
