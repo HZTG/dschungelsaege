@@ -22,7 +22,7 @@ func umschalten() -> void:
 	if main.overlay_kind != "" or main.local_player == null:
 		return
 	if main.rune_glow() == "":
-		main.notify_local("Noch keine Runen-Steine. Die gibt es am Runen-Amboss an der Schmiede.")
+		main.notify_local("Noch keine Runen. Die gibt es am Runen-Amboss in der Schmiede.")
 		return
 	aktiv = true
 	main.open_overlay("juwel")

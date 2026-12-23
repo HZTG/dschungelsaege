@@ -52,6 +52,7 @@ const ECKEN := {"eck_tuer": "kuckuck", "eck_gesicht": "gebiss", "eck_schatz": "k
 	"eck_seerosen": "flasche", "eck_tiere": "fuss"}
 const RUND := Vector3(0, 0, -0.7)      # Mitte der Sockel
 const RUND_R := 2.05
+const SCHILD_DREH := 0.62            # w_9: so weit drehen sich die Baumstümpfe zu dem, der davor steht (Bogenmaß)
 const FUND_CHANCE := 0.02              # je gefälltem Baum in der richtigen Zone
 const FUND_LOHN := 15.0
 
@@ -319,7 +320,7 @@ func _slots() -> void:
 		var bark: Color = main.ZONES[zone].get("bark", Color(0.5, 0.35, 0.2))
 		var scheibe = fk.rolle(st, 0.42, 0.14, Vector3.ZERO, bark, 9, Vector3(PI / 2, 0, 0))
 		fk.rolle(st, 0.32, 0.02, Vector3(0, 0, -0.085), bark.lightened(0.35), 9, Vector3(PI / 2, 0, 0))  # helles Kernholz vorn
-		var l = fk.schild(node, "???", p + Vector3(0, -0.55, -0.18), 24, Color(0.3, 0.2, 0.1))
+		var l = fk.schild(node, "???", p + Vector3(0, -0.55, -0.18), 32, Color(0.3, 0.2, 0.1))
 		slots[hz[i]] = {"n": st, "mesh": scheibe, "schild": l, "pos": p, "holz": true}
 
 
@@ -353,7 +354,11 @@ func _sockel(k: String, i: int) -> void:
 		l.visibility_range_end = 12.0
 		texte.append(l)
 	texte[0].width = 400
-	slots[k] = {"n": steh, "mesh": mi, "schild": texte[0], "witz": texte[1], "pos": st.position + Vector3(0, 0.9, 0), "fund": true}
+	for l in texte:  # vierfach fein gezeichnet bei gleicher Größe: vorher war die Schrift aus der Nähe matschig
+		l.font_size *= 4
+		l.width *= 4
+		l.pixel_size *= 0.25
+	slots[k] = {"n": steh, "mesh": mi, "schild": texte[0], "witz": texte[1], "pos": st.position + Vector3(0, 0.9, 0), "fund": true, "stumpf": st, "aussen": st.rotation.y, "gross": gross}
 
 
 func _slot(k: String, p: Vector3, ry: float) -> void:
@@ -369,7 +374,7 @@ func _slot(k: String, p: Vector3, ry: float) -> void:
 		mi = fk.teil(st, md[0], md[1], Vector3(0, 0.02, 0), randf() * TAU, float(md[2]) * 0.5)
 	# Schild vorn an der Vitrine, zum Gang hin
 	var aussen := Vector3(0.61 * (-1.0 if p.x > 0 else 1.0), -0.5, 0)
-	var l = fk.schild(innen, "???", p + aussen, 24, Color(0.3, 0.2, 0.1), ry)
+	var l = fk.schild(innen, "???", p + aussen, 32, Color(0.3, 0.2, 0.1), ry)
 	slots[k] = {"n": st, "mesh": mi, "schild": l, "pos": p}
 
 
@@ -442,6 +447,8 @@ func _process(delta: float) -> void:
 		var sl: Dictionary = slots[k]
 		if sl.has("fund"):  # Funde wippen hin und her, damit man sie von vorn sieht
 			(sl.n as Node3D).rotation.y = sin(t * 0.5 + sl.pos.x) * 0.45 if hat_fund(k) else 0.0
+			if not sl.gross:
+				_zum_gang(sl, delta)
 			continue
 		if not sl.get("holz", false) and hat_stueck(k):
 			(sl.n as Node3D).rotation.y = t * 0.4 + float(sl.pos.z)
@@ -456,6 +463,19 @@ func _process(delta: float) -> void:
 	elif fk.nah(node, 6.0) and karte_t <= 0.0 and kurator.ruf <= 0.0 and randf() < 0.01:
 		karte_t = 30.0
 		_sagen(kurator, "Willkommen im Museum! Bring mir Fundstücke, ich stelle sie aus.")
+
+
+## w_9: Das Schild am Stumpf schaut zu dir. Weiter weg steht es gerade zum Gang
+func _zum_gang(sl: Dictionary, delta: float) -> void:
+	var soll: float = roundf(float(sl.aussen) / (PI / 2.0)) * PI / 2.0
+	var lp: Node3D = main.local_player
+	var hin := Vector3.ZERO
+	if lp:
+		hin = node.to_local(lp.global_position) - sl.stumpf.position
+	if hin.length() < 7.0 and lp:
+		soll = atan2(-hin.x, -hin.z)
+	soll = float(sl.aussen) + clampf(wrapf(soll - float(sl.aussen), -PI, PI), -SCHILD_DREH, SCHILD_DREH)
+	sl.stumpf.rotation.y = lerp_angle(sl.stumpf.rotation.y, soll, minf(1.0, delta * 3.0))
 
 
 func _besucher(delta: float) -> void:

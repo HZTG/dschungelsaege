@@ -6,6 +6,7 @@ const WALK := 6.5
 const SPRINT := 10.5
 const JUMP := 5.5
 const GRAVITY := 16.0
+const SCHLEUDER := 40.0      # schneller trägt nichts im Spiel einen Spieler (m/s)
 const RIDE_Y := 0.72         # so viel hoeher sitzt man auf Kapi
 const GLIDE_FALL := 2.2      # m/s Sinken mit Gleiter
 const GLIDE_SPEED := 14.0
@@ -46,6 +47,9 @@ var _vm_yaw := 0.0           # Update 89: letzte Blickrichtung fuer das Nachschw
 var _vm_pitch := 0.0
 var _vm_sway := Vector2.ZERO
 var _vm_t := 0.0
+var _vm_ruhe := 0.0          # w_3: so lange gibt es schon nichts zu hacken (Sekunden)
+var _vm_tief := 0.0          # 0 = Werkzeug oben, 1 = unten aus dem Bild gesunken
+const VM_WARTEN := 2.0
 var view_tools: Array = []
 var chop_timer := 0.0
 var ready_at := 0           # v33: wann die Axt wieder bereit war (Takt fuer den perfekten Schlag)
@@ -276,12 +280,12 @@ func _ready() -> void:
 		spike.material_override = gold
 		spike.position = Vector3(cos(TAU * i / 5.0) * 0.2, 0.15, sin(TAU * i / 5.0) * 0.2)
 		crown.add_child(spike)
-	name_label = Label3D.new()
-	name_label.position.y = 2.65
-	name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	name_label.font_size = 40
-	name_label.outline_size = 8
-	add_child(name_label)
+	var schild: Node3D = preload("res://namensschild.gd").new()  # w_8: Holzschild in der Farbe des Spielers
+	schild.main = main
+	schild.peer_id = peer_id
+	schild.position.y = 2.85
+	add_child(schild)
+	name_label = schild.text
 
 	if is_local():
 		player_name = main.my_name
@@ -302,7 +306,7 @@ func _ready() -> void:
 		spring.add_child(cam)
 		if main.mobile:
 			main.sicht_oben.call_deferred(main.von_oben())  # auch Bäume und Fabrikdach durchsichtig
-		name_label.visible = false
+		schild.visible = false
 		# Ego-Werkzeug: haengt an der Kamera, unten rechts im Bild
 		view_pivot = Node3D.new()
 		view_pivot.position = Vector3(0.38, -0.42, -0.65)
@@ -350,15 +354,6 @@ func _sphere(r: float) -> SphereMesh:
 	sm.radial_segments = 16
 	sm.rings = 8
 	return sm
-
-
-func _cap(r: float, h: float) -> CapsuleMesh:
-	var cm := CapsuleMesh.new()
-	cm.radius = r
-	cm.height = h
-	cm.radial_segments = 12
-	cm.rings = 4
-	return cm
 
 
 func _shape(parent: Node3D, mesh: Mesh, pos: Vector3, m: Material) -> MeshInstance3D:
@@ -639,8 +634,7 @@ func _update_visuals(delta: float) -> void:
 			eng = true
 			break
 	var ttl: String = "" if eng else main.title_of(player_name)
-	name_label.layers = 1 << 19  # eigene Ebene: das Gruppenfoto blendet sie aus
-	name_label.text = "Lv %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
+	name_label.text = "Level %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
 	crown.visible = main.stats.size() > 1 and main.top_name() == player_name and not (is_local() and first_person)
 	crown.rotation.y += delta
 	var tier: int = main.tool_tier()
@@ -822,7 +816,18 @@ func _update_visuals(delta: float) -> void:
 
 ## v31: Pausen-Animationen, Kopf schaut zu Mitspielern, Jubel, Landestaub
 # Update 89: Ego-Hand weich animieren (Ausholen, Schlag, Zurueckfedern, Nachschwingen beim Umschauen)
+## w_3: Wer nur läuft oder schaut, soll den Wald sehen. Beim Hacken oder vor einem Baum ist das Werkzeug sofort oben.
+## Rein fürs Auge, der Schlag selbst rechnet woanders
+func _werkzeug_tief(delta: float, tut_was: bool) -> float:
+	var vor_was: bool = main.aim_text != "" and (main.aim_info.is_empty() or bool(main.aim_info.get("near", false)))
+	_vm_ruhe = 0.0 if tut_was or vor_was or main.build_mode else _vm_ruhe + delta
+	_vm_tief = move_toward(_vm_tief, 1.0 if _vm_ruhe > VM_WARTEN else 0.0, delta * (1.4 if _vm_ruhe > VM_WARTEN else 12.0))
+	return smoothstep(0.0, 1.0, _vm_tief)
+
+
 func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> void:
+	var tief_alt := smoothstep(0.0, 1.0, _vm_tief)
+	var tief := _werkzeug_tief(delta, chopping or stuck or hammer_t > 0.0 or absf(hub) > 0.03)
 	_vm_t += delta
 	var yaw: float = cam.global_rotation.y
 	var pitch: float = cam.global_rotation.x
@@ -859,7 +864,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	var jit: float = randf_range(-0.006, 0.006) if chopping and has_saw else 0.0  # Kettensaege vibriert
 	var g: float = minf(1.0, delta * 12.0)
 	view_pivot.position.x = lerpf(view_pivot.position.x, 0.38 + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
-	view_pivot.position.y = lerpf(view_pivot.position.y, -0.42 + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
+	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, -0.42 + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
 	view_pivot.position.z = -0.65 + aus * 0.06 - rein * 0.1
 
 func _idle_anim(delta: float, moved: float) -> void:
@@ -972,7 +977,7 @@ func _local_move(delta: float) -> void:
 		main.funktionen.team.paddeln()  # Update 161
 		ride_t = minf(1.0, ride_t + delta / ride_dur)
 		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
-		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
+		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else main.draussen.neu.teile.pilze.fahrt_pos(ride_t) if main.ride_kind == "pilz" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
 		velocity = Vector3.ZERO
 		pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 		if ride_t >= 1.0:
@@ -1023,7 +1028,7 @@ func _local_move(delta: float) -> void:
 			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.25 if riding else 1.0)
 	else:
 		velocity.y -= GRAVITY * delta
-		if air_jump and not riding and main.u("doppelsprung") > 0 and Input.is_action_just_pressed("jump") and _playing():  # Update 51
+		if air_jump and not riding and (main.u("doppelsprung") > 0 or main.draussen.spaet.fund.luftsprung()) and Input.is_action_just_pressed("jump") and _playing():  # Update 51
 			air_jump = false
 			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder()
 			main.play_sfx("pop", null, -6.0, 1.4)
@@ -1041,7 +1046,11 @@ func _local_move(delta: float) -> void:
 	pivot.position.y = ((1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0) - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
 	if auge_k < 1.0:
 		main.grossmomente.bewegen(self, dir)
+	var vorher := global_position
 	move_and_slide()
+	if get_platform_velocity().length() > SCHLEUDER:  # stand auf dem Kopf eines Freundes, der gerade weit weg gesprungen ist
+		global_position = vorher
+		velocity = Vector3.ZERO
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 	if position.y < -20.0:
@@ -1100,6 +1109,8 @@ func _axt_frei() -> bool:
 	if auge_k < 1.0:  # Update 165: Affenpfoten und Winzlinge halten keine Axt
 		return false
 	if main.build_mode or (main.dorf and main.dorf.modus != ""):  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
+		return false
+	if main.funktionen and main.funktionen.spiel():  # Update 169: Linksklick gehört dem Karaoke, dem Bowling oder dem Tau
 		return false
 	if main.wz2 and main.wz2.saegt >= 0:  # Update 86: beim Zwei-Mann-Saegen zaehlt Linksklick fuer den Takt
 		return false

@@ -617,7 +617,7 @@ func _riese_verkauf(id: int, wer: Array) -> void:
 			main.sold_fx.rpc_id(pid, earned)
 	main.saw_fx.rpc(8)
 	riese_weg.rpc(id, true)
-	main._send_team(0, "%s %s einen Riesenstamm zur Mühle gebracht: +%s%s" % [" und ".join(namen), "haben" if wer.size() >= 2 else "hat", main.fmt(earned), " (Teamwork-Bonus x1.25)" if wer.size() >= 2 else ""])
+	main._send_team(0, "%s %s einen Riesenstamm zur Sägemühle gebracht: +%s%s" % [" und ".join(namen), "haben" if wer.size() >= 2 else "hat", main.fmt(earned), " (Teamwork-Bonus x1.25)" if wer.size() >= 2 else ""])
 
 
 @rpc("any_peer", "call_local", "reliable")

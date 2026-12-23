@@ -199,7 +199,7 @@ func _host(_d: float) -> void:
 			for p in main.players_node.get_children():
 				var frucht: String = ["banane", "kokos", "melone"][randi() % 3]
 				main._give(p.peer_id, frucht, 2)
-				main._tell(p.peer_id, "Der Affe von der Schaukel schenkt dir 2 x %s." % main.ITEMS[frucht].name)
+				main._tell(p.peer_id, "Der Affe von der Schaukel schenkt dir 2 x %s." % main.sache(frucht, 2))
 		if gewaehlt(0) == 1:
 			laeuten.rpc()
 	tag_alt = tag
@@ -213,6 +213,9 @@ func _schaffen(k: int) -> void:
 	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
 	kapitel_ende.rpc(k)
 	fk.momente.merken("Kapitel %d geschafft" % (k + 1), 9.0)
+	get_tree().create_timer(16.0).timeout.connect(func():
+		if k < main.look.KAPITEL.size():  # Update 168: Erinnerungs-Stück für die Kleidung (look.gd)
+			main._send_team(0, "Das bleibt für immer dran: %s, dein Stück aus Kapitel %d. Ablegen kannst du es am Kleiderschrank." % [main.look.KAPITEL[k], k + 1]))
 	get_tree().create_timer(8.0).timeout.connect(func():
 		if fk.get("campfest"):
 			fk.campfest.feiern("Kapitel %d ist geschafft!" % (k + 1), true)
@@ -593,6 +596,7 @@ func use(t: Array) -> void:
 
 func fill() -> void:
 	kopf("KAPITEL", "Fünf Kapitel bis zum Mega-Baum. Nach jedem entscheidet ihr etwas fürs ganze Camp.")
+	fk.rueckspulen.knopf(main.overlay_body)  # Update 168
 	inhalt(main.overlay_body)
 
 
@@ -613,7 +617,7 @@ func inhalt(ob: Control) -> void:
 		var da: bool = k < fertig()
 		var dran: bool = k == fertig()
 		var von := 5 * k + 1
-		var txt := "Geschafft!" if da else ("Kommt später." if not dran else ("Fällt den Mega-Baum ganz im Norden." if k == 4 else "Fällt den großen Wächter vor Zone %d." % (5 * k + 6)))
+		var txt := "Geschafft!" if da else ("Kommt später." if not dran else ("Geht zum Mega-Baum ganz im Norden." if k == 4 else "Fällt den großen Wächter vor Zone %d." % (5 * k + 6)))
 		var ka: PanelContainer = g.kachel(ob, "f_pokal" if da else "f_buch", g.GOLD, "%d.  %s" % [k + 1, tr(NAMEN[k])], tr("Zone %d bis %d." % [von, von + 4]) + " " + tr(txt), [], "card_max" if da else ("card" if dran else "card_off"))
 		if dran:
 			var z := clampi(int(main.unlocked_zone) - von + 1, 0, 5)

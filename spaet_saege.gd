@@ -236,13 +236,17 @@ func prompt(t: Array) -> String:
 	var w := []
 	for i in 3:
 		if int(st()[i]) == 0:
-			var v: Vector3 = main._flat(funde()[i] - main.local_player.global_position)
-			w.append("%s (%d m %s)" % [tr(TEILE[i][1]), int(v.length()), tr(main.funktionen.zonenleute.HIMMEL[posmod(roundi(atan2(v.z, v.x) / (TAU / 8.0)), 8)])])
-	return tr("Hier fehlt etwas: %s") % ", ".join(w)
+			w.append(tr(TEILE[i][1]))
+	return tr("[E] Hier fehlt etwas: %s. Der Vogel weiß, wo.") % ", ".join(w)
 
 
 func use(t: Array) -> void:
-	if t[0] != "fehlt":
+	if t[0] == "fehlt":
+		for i in 3:
+			if int(st()[i]) == 0:
+				main.funktionen.wegvogel.zeig(funde()[i])
+				return
+	else:
 		sp.req.rpc_id(1, z, t[0], t[1] if t.size() > 1 else 0)
 
 

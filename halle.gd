@@ -27,7 +27,6 @@ const HL_POS := Vector3(4.5, 0, -1.6)
 const HL_EDGE := 0.95
 const HL_MAX := 50.0
 const BET_F := [0.01, 0.05, 0.1]
-const BET_NAME := ["Klein", "Mittel", "Gross"]
 const KARTE := ["", "", "2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", "K", "A"]
 
 var hall: Node3D
@@ -861,6 +860,8 @@ func req_slot(k: int, lvl: int) -> void:
 		main._send_team(0, "JACKPOT!!! %s knackt am Holz-Bandit %s!" % [main._pname(s), main.fmt(ev[0])])
 	if float(ev[0]) > 0.0:
 		_pay(s, float(ev[0]), false)
+	else:
+		main.funktionen.pech.reinfall(s)
 
 
 @rpc("authority", "call_local", "reliable")

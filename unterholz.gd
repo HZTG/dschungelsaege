@@ -253,10 +253,15 @@ func _kreise(key: Vector2i, mitte: Vector3, zonen: Dictionary) -> Array:
 			alle.append([main.draussen.posten.spot(z).pos, main.draussen.posten.FREI_R])
 	if main.draussen:  # Update 149
 		alle.append_array(main.draussen.spaet.kreise())
+		alle.append_array(main.draussen.bahn.nahe(mitte, 29.0))
 	var mu: Node = main.funktionen.musikanten if main.funktionen else null
 	if mu:
 		for z in mu.orte():
 			alle.append([mu.pos(int(z)), 2.65])
+	if main.funktionen:  # Update 168: Witze-Baum, Spiegel-Teich, Flaschen-Bach
+		for m in main.funktionen.module:
+			if m.get("wild") and m.node and m.node.visible:
+				alle.append([m.node.position, m.radius + 1.8])
 	for dx in range(-1, 2):  # Landmarken und Blickfänge
 		for dz in range(-1, 2):
 			var so: Array = main.zonen.site(key + Vector2i(dx, dz))

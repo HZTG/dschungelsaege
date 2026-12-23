@@ -31,76 +31,6 @@ func _vbox(parent: Node, sep := 4) -> VBoxContainer:
 
 # ---------------------------------------------------------------- Rucksack
 
-func wert_alle() -> Array:
-	var sum := 0.0
-	var n := 0
-	for key in main.ITEMS:
-		var c: int = main.my_inv.get(key, 0)
-		if c > 0 and main.ITEMS[key].use == "":
-			sum += main.item_value(key) * c
-			n += c
-	return [n, sum]
-
-
-func fill_rucksack() -> void:
-	var g: Node = main.guistil
-	var ob: Node = main.overlay_body
-	var me: int = main._my_id()
-	var c: int = main.carry.get(me, 0)
-	var wa := wert_alle()
-	var zwei: GridContainer = g.raster(ob)
-	var kh: PanelContainer = g.kachel(zwei, "st_holzlager", main.guistil.GOLD, "Holz", "Wert in der Sägemühle: [b]%s Geld[/b]" % main.fmt(float(main.carry_val.get(me, 0.0)) * main.mill_mult() * main.money_mult()), [])
-	g.balken(g.spalte(kh), c, main.bag_cap(), "%d / %d" % [c, main.bag_cap()], Color(0.95, 0.68, 0.22))
-	g.kachel(zwei, "item_juwel", main.guistil.GOLD, "%d Wertsachen" % int(wa[0]), "Zusammen: [b]%s Geld[/b]" % main.fmt(float(wa[1])), [["Alle verkaufen", true, func(): req_alles.rpc_id(1)]] if int(wa[0]) > 0 else [], "card_max" if int(wa[0]) > 0 else "card_off")
-	var keys := []
-	for nur_essen in [true, false]:  # erst was man benutzt, dann was man verkauft
-		for key in main.ITEMS:
-			if int(main.my_inv.get(key, 0)) > 0 and (main.ITEMS[key].use != "") == nur_essen:
-				keys.append(key)
-	if keys.is_empty():
-		g.kachel(ob, "item_banane", main.guistil.GOLD, "Sonst noch leer", "Früchte fallen aus Baumkronen. Fische gibt es am Angelteich.", [], "card_off")
-		return
-	var near_fire: bool = main.local_player != null and main.local_player.global_position.distance_to(main.FIRE_POS) < 8.0
-	var teil := -1
-	var grid: GridContainer
-	for key in keys:
-		var n: int = main.my_inv.get(key, 0)
-		var it: Dictionary = main.ITEMS[key]
-		if int(it.use == "") != teil:
-			teil = int(it.use == "")
-			g.leiste(ob, "Zum Verkaufen" if teil else "Zum Benutzen")
-			grid = g.raster(ob, 3)
-		var hk: int = main.hotbar.platz_von(key)
-		var val: float = main.item_value(key)
-		var t := ""
-		if it.use != "":
-			t = it.use + ("\nTaste [b]%d[/b]" % (hk + 1) if hk >= 0 and not main.mobile else "")
-		elif key == "fisch":
-			t = "Am Lagerfeuer grillen" if not near_fire else "Hier kannst du ihn grillen"
-		var k: PanelContainer = g.kachel(grid, "item_" + key, main.guistil.GOLD, "%d x %s" % [n, it.name], t, [])
-		k.custom_minimum_size.x = 300
-		var v: VBoxContainer = g.spalte(k)
-		var br := HBoxContainer.new()
-		br.add_theme_constant_override("separation", 8)
-		if it.use != "":
-			_klein(br, main.hotbar.verb(key), func(): main.hotbar.nutzen(key))
-		if key == "fisch" and near_fire:
-			_klein(br, "Grillen", func(): main.req_item.rpc_id(1, key, "cook"))
-		if br.get_child_count() > 0:
-			v.add_child(br)
-		else:
-			br.free()
-		g.absatz(v, "Verkaufen: je [b]%s[/b]" % main.fmt(val), 16)
-		var sr := HBoxContainer.new()
-		sr.add_theme_constant_override("separation", 6)
-		v.add_child(sr)
-		for m in [1, 10, -1]:
-			if (m == 10 and n < 11) or (m == -1 and n < 2):
-				continue
-			var cnt: int = n if m == -1 else m
-			_klein(sr, "Alle" if m == -1 else str(m), func(): req_verkauf.rpc_id(1, key, cnt))
-
-
 func _klein(parent: Node, text: String, cb: Callable) -> void:
 	var b: Button = main._btn(parent, text, true, cb)
 	b.theme_type_variation = "SmallButton"
@@ -121,7 +51,7 @@ func req_verkauf(item: String, n: int) -> void:
 	main.inv[s][item] = have - n
 	main.money += v
 	main._send_inv(s)
-	main._send_team(0, "%s hat %d x %s verkauft: +%s" % [main._pname(s), n, main.ITEMS[item].name, main.fmt(v)])
+	main._send_team(0, "%s hat %d x %s verkauft: +%s" % [main._pname(s), n, main.sache(item, n), main.fmt(v)])
 	_viel(s, n)
 
 

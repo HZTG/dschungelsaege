@@ -241,11 +241,28 @@ func ladebild() -> void:
 	if foto:
 		tr.texture = foto
 		tr.custom_minimum_size = Vector2(16, 9) * roundf(get_viewport().get_visible_rect().size.y * 0.55 / 9.0)
+	else:  # Update 167: Titelbild im ganzen Bild, die Schrift unten auf dunklem Streifen
+		tr.visible = false
+		var titel := TextureRect.new()
+		titel.texture = load("res://ui/titel.jpg")
+		titel.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		titel.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		titel.set_anchors_preset(Control.PRESET_FULL_RECT)
+		bg.add_child(titel)
+		var streifen := ColorRect.new()
+		streifen.color = Color(0.07, 0.05, 0.03, 0.72)
+		streifen.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		streifen.offset_top = -170.0 * gr
+		bg.add_child(streifen)
+		v.move_to_front()
+		v.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		v.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		v.offset_bottom = -22.0 * gr
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	v.add_child(tr)
 	var t: Label = main._lbl(v, roundi(34 * gr), Color(1, 0.85, 0.3))
-	t.text = "DSCHUNGELSÄGE"
+	t.text = "TREE'S A CROWD"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var l: Label = main._lbl(v, roundi(20 * gr), Color(1, 0.95, 0.85))
 	l.text = "Tipp: " + LADE_TIPPS[k]

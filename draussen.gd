@@ -22,11 +22,15 @@ var wald: Node
 var ecken: Node
 var grossmomente: Node
 var bahn: Node                 # Update 172: Waldbahn
+var neu: Node                  # Update 168: waldneu.gd (Jahresringe, Glühwürmchen, Pilze, Spur, Zettelbaum, Opas Fotos)
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
 	"Tipp: Ab Zone 9 stecken am Camp-Rand Pflöcke mit roten Bändern. Dort legt ihr mit eurem Holz Schienen für die Waldbahn.",
 	"Tipp: Wer im Zug Kohle schaufelt, macht ihn schneller. Wer pfeift, macht ihn lauter.",
 	"Tipp: Ihr könnt euer Holz auf den letzten Wagen der Waldbahn laden. Im Camp wird es von selbst verkauft.",
+	"Tipp: In den letzten Zonen gibt es große Orte im Wald. Fällt Bäume in der Zone, dann passiert dort etwas.",
+	"Tipp: Am Mega-Baum zeigt ein goldener Pfeil immer, was gerade dran ist.",
+	"Tipp: Manchmal steht am Wegrand ein alter Pfosten mit Schnitzereien. Schau ihn dir an!",
 	"Tipp: Nach dem Mega-Baum baut ihr in der Werft am Nordufer ein eigenes Schiff. Jeder Stamm und jeder Hammerschlag zählt.",
 	"Tipp: Auf der Winterinsel machen die Pinguine alles nach. Hack, hüpf oder tanz einfach vor ihnen.",
 	"Tipp: Du kannst deine Welt auf dein Handy oder deinen PC mitnehmen. Das geht im Hauptmenü bei den Welten.",
@@ -77,6 +81,7 @@ func _ready() -> void:
 	bahn = _teil("res://bahn.gd", "Bahn")
 	grossmomente = _teil("res://grossmomente.gd", "Grossmomente")
 	main.grossmomente = grossmomente
+	neu = _teil("res://waldneu.gd", "Waldneu")
 
 
 func _teil(pfad: String, n: String) -> Node:
@@ -105,7 +110,7 @@ func frei_halten(p: Vector3) -> bool:
 
 
 func target(pos: Vector3) -> Array:
-	for t in [grossmomente, karawane, posten, ww, spaet, insel, ecken, wald, bahn]:
+	for t in [grossmomente, karawane, posten, ww, spaet, insel, ecken, wald, bahn, neu]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -176,6 +181,7 @@ func selbsttest() -> Array:
 	f.append_array(wald.selbsttest())
 	f.append_array(ecken.selbsttest())
 	f.append_array(bahn.selbsttest())
+	f.append_array(neu.selbsttest())
 	main.prog = sicher
 	return f
 

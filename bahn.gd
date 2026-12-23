@@ -21,6 +21,7 @@ const BREMSE := 2.4
 const DAMPF_AFFE := 0.35        # so viel schafft der Affe allein
 const PAUSE := 20.0             # Halt am Bahnhof ohne Lokführer
 const RUF_M := 80.0             # so weit vor dem Bahnhof taucht ein gerufener leerer Zug auf
+const NAH_HALT := 0.05          # so genau hält der Zug
 const VORSPRUNG := 2.8          # Spitze der Lok vor ihrer Mitte
 const WAGEN := [0.0, 4.05, 7.95, 12.65]  # Lok, Tender, Personenwagen, Holzwagen: Abstand zur Lok
 ## Platz: [Wagen, Ort, was]. 0 Lokführer, 1 und 2 Heizer, 3 bis 6 Bank
@@ -95,6 +96,19 @@ func frei_halten(p: Vector3, r := 0.0) -> bool:
 				if Vector2(p.x - c[0].x, p.z - c[0].z).length() < float(c[1]) + r:
 					return true
 	return false
+
+
+## Nur die Kreise rund um p: es sind Hunderte, Wald-Blöcke sollen am Handy nicht alle durchgehen
+func nahe(p: Vector3, r: float) -> Array:
+	if _kreise.is_empty():
+		kreise()
+	var a := {}
+	var m := ceili(r / 8.0)
+	for x in range(-m, m + 1):
+		for z in range(-m, m + 1):
+			for c in _felder.get(Vector2i(floori(p.x / 8.0) + x, floori(p.z / 8.0) + z), []):
+				a[c[0]] = c
+	return a.values()
 
 
 # ---------------------------------------------------------------- Stand
@@ -403,7 +417,7 @@ func _halt() -> Array:
 		if ruf >= 0 and h[1] != ruf:
 			continue
 		var ab := fposmod(float(h[0]) - s, u)
-		if ab > 0.02 and ab < best[0]:
+		if ab >= NAH_HALT and ab < best[0]:
 			best = [ab, h[1]]
 	return best
 
@@ -434,7 +448,7 @@ func _fahren(delta: float) -> void:
 		soll = 0.0
 	soll = minf(soll, maxf(0.5, sqrt(2.0 * BREMSE * 0.8 * float(h[0]))))
 	v = move_toward(v, soll, (GAS if soll > v else (9.0 if weg_da else BREMSE * 1.6)) * delta)
-	if v * delta >= h[0]:
+	if h[0] <= maxf(v * delta, 0.0) + NAH_HALT:
 		s = fposmod(s + h[0], T.rund(n))
 		_angekommen(h[1])
 		return
@@ -543,7 +557,7 @@ func req_kohle() -> void:
 	if k < 0 or k > 2 or not _ruhe(wer, "kohle", 600):
 		return
 	dampf = minf(1.0, dampf + 0.14)
-	kohle_fx.rpc(dampf)
+	kohle_fx.rpc(dampf, k)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -646,9 +660,9 @@ func pfiff_fx() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func kohle_fx(dampf_: float) -> void:
+func kohle_fx(dampf_: float, platz: int) -> void:
 	dampf = dampf_
-	zug.kohle()
+	zug.kohle(platz)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -787,9 +801,13 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[2]):
 		"aus":
-			if mein_platz > 2:
-				return "[E] Aussteigen" + ("" if main.mobile else "   ·   Leertaste pfeifen")
-			return "[E] Aussteigen" + ("" if main.mobile else ("   ·   W fahren, S bremsen, Linksklick Kohle, Leertaste pfeifen" if mein_platz == 0 else "   ·   Linksklick Kohle schaufeln, Leertaste pfeifen")) + "   ·   " + tr("Dampf: %d %%" % roundi(dampf * 100.0))
+			var teile := ["[E] Aussteigen"]
+			if not main.mobile:
+				teile += ["W fahren, S bremsen"] if mein_platz == 0 else []
+				teile += ["Linksklick Kohle schaufeln"] if mein_platz <= 2 else []
+				teile += ["Leertaste pfeifen"]
+			teile += ["Dampf: %d %%" % roundi(dampf * 100.0)] if mein_platz <= 2 else []
+			return "   ·   ".join(teile.map(func(x): return tr(x)))
 		"holz":
 			return "[E] Holz für die Schienen hinlegen"
 		"lok":
@@ -935,21 +953,31 @@ func check() -> void:
 	main.unlocked_zone = 12
 	daten().teil = T.stuecke.size()
 	_abgleich()
+	await get_tree().create_timer(4.0).timeout
 	var treffer := {}
 	for stueck in T.stuecke:
 		var m: float = stueck.a
 		while m < stueck.b:
-			var x: Transform3D = T.auf_stueck(stueck, m)
-			main.local_player.global_position = x.origin + Vector3(0, 1, 0)
-			for i in 4:
-				await get_tree().process_frame
-			var box := x * AABB(Vector3(-1.1, 0.45, -6.0), Vector3(2.2, 2.6, 12.0))
-			for mi in main.find_children("*", "MeshInstance3D", true, false):
-				if mi.mesh and mi.is_visible_in_tree() and not zug.is_ancestor_of(mi) and not main.players_node.is_ancestor_of(mi) and mi.get_aabb().size.length() < 30.0:
-					var lok: Transform3D = x.affine_inverse() * mi.global_transform
-					if (lok * mi.get_aabb()).intersects(AABB(Vector3(-1.1, 0.45, -6.0), Vector3(2.2, 2.6, 12.0))) and box.intersects(mi.global_transform * mi.get_aabb()):
-						treffer[str(mi.get_path())] = [m, stueck.art, mi.global_position]
-			m += 12.0
+			var ort: Vector3 = T.auf_stueck(stueck, m).origin
+			main.local_player.global_position = ort + Vector3(0, 1, 0)
+			main.build_all_near(ort)
+			await get_tree().create_timer(1.5).timeout
+			var xe := []
+			for q in [-9.0, -6.0, -3.0, 0.0, 3.0, 6.0, 9.0]:
+				xe.append(T.auf_stueck(stueck, clampf(m + q, stueck.a, stueck.b)).affine_inverse())
+			var stapel: Array = [main]
+			while not stapel.is_empty():
+				var nd: Node = stapel.pop_back()
+				if nd == zug or nd == main.players_node or nd is CanvasLayer or nd is Control:
+					continue
+				stapel.append_array(nd.get_children())
+				if not nd is MeshInstance3D or nd.mesh == null or nd.global_position.distance_squared_to(ort) > 900.0 or not nd.is_visible_in_tree() or nd.get_aabb().size.length() * nd.global_basis.x.length() > 25.0:
+					continue
+				for x: Transform3D in xe:
+					if ((x * nd.global_transform) * nd.get_aabb()).intersects(AABB(Vector3(-1.05, 0.5, -1.2), Vector3(2.1, 2.7, 2.4))):
+						treffer[str(nd.get_path())] = [int(m), stueck.art, stueck.i, nd.global_position]
+						break
+			m += 20.0
 	for k in treffer:
 		print("BAHNCHECK ", k, " ", treffer[k])
 	print("BAHNCHECK fertig treffer=", treffer.size())
@@ -960,6 +988,7 @@ func posen() -> void:
 	var sp: Array = main.shot_posen
 	var los := func(teil: int, holz: int):
 		main.unlocked_zone = 12
+		main.cfg.filme = false
 		main.open_overlay("")
 		main.day_time = 0.5
 		daten().merge({"teil": teil, "holz": holz}, true)
@@ -971,14 +1000,14 @@ func posen() -> void:
 		los.call(1, 7)
 		var x: Transform3D = T.haupt(T.stuecke[1].a)
 		bild.call(x, Vector3(-0.8, 0.3, 7.0), x.affine_inverse() * (x * Vector3(1.4, 1.0, -6.0)), -0.08)
-		await get_tree().create_timer(2.0).timeout])
+		await get_tree().create_timer(9.0).timeout])
 	sp.append(["bahn_camp", func():
 		los.call(T.stuecke_bis(1), 0)
 		ladung_setzen(30)
 		s = float(T.halte(n)[-1][0])
 		warte = 9999.0
 		var x: Transform3D = T.bahnhof(0)
-		bild.call(x, Vector3(-9.0, 1.0, 8.0), Vector3(0, 1.2, 0), -0.08)
+		bild.call(x, Vector3(6.5, 0.6, -12.0), Vector3(0, 1.4, -2.0), -0.08)
 		await get_tree().create_timer(2.0).timeout])
 	sp.append(["bahn_fahrt", func():
 		los.call(T.stuecke.size(), 0)
@@ -1001,13 +1030,13 @@ func posen() -> void:
 		v = 0.0
 		dampf = 1.0
 		zug.stellen(0.0)
-		bild.call(T.lage(s, n), Vector3(-7.5, 0.6, -7.0), Vector3(0, 1.4, 3.0), -0.04)
+		bild.call(T.lage(s, n), Vector3(-3.2, 0.6, -8.5), Vector3(0, 1.6, 0.0), -0.04)
 		zug.rauch_an = true
 		await get_tree().create_timer(3.0).timeout])
 	sp.append(["bahn_zone10", func():
 		s = float(T.halte(n)[1][0])
 		main.day_time = 0.78
-		bild.call(T.bahnhof(2), Vector3(-8.0, 1.0, -12.0), Vector3(1.0, 1.2, -2.0), -0.06)
+		bild.call(T.bahnhof(2), Vector3(-3.6, 0.6, -13.0), Vector3(0.6, 1.4, -4.0), -0.06)
 		await get_tree().create_timer(3.0).timeout])
 
 
