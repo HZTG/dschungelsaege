@@ -15,6 +15,8 @@ const TEMPO := 1.5
 const BONUS := 5
 const TAUSCH := ["kokos", "melone", "banane", "kohle", "karte", "stuhl"]
 const TAUSCH_JE := 8
+const Orte := preload("res://runde_orte.gd")
+const Orte_Story := preload("res://runde_story.gd")
 const CHEFS := {"muehle": "Der Chef-Affe zählt das Geld", "schmiede": "Dieser Affe schärft Äxte. Glaubt er.", "holzlager": "Der Lager-Affe. Er isst das Holz.", "altar": "Der Affen-Weise", "werkstatt": "Er repariert alles. Kaputt."}
 
 var main: Node
@@ -29,6 +31,15 @@ var chefs: Array = []
 var rest := {}                 # Host: peer -> Stämme, die noch zum Tauschen fehlen
 var uhr := 0.0
 var k_ist := false
+var pfahl: Node                # runde_pfahl.gd: ein Kopf je Runde und die Andenken
+
+
+func _ready() -> void:
+	pfahl = preload("res://runde_pfahl.gd").new()
+	pfahl.name = "Pfahl"
+	pfahl.main = main
+	pfahl.runde = self
+	add_child(pfahl)
 
 
 func bauen() -> void:
@@ -38,7 +49,7 @@ func bauen() -> void:
 func d() -> Dictionary:
 	if not main.prog.get("runde") is Dictionary:
 		main.prog["runde"] = {}
-	main.prog.runde.merge({"plan": [], "an": [], "ge": [], "wild": 0})
+	main.prog.runde.merge({"plan": [], "an": [], "ge": [], "wild": 0, "nr": 0, "alt": {}, "andenken": []})
 	return main.prog.runde
 
 
@@ -110,9 +121,55 @@ func neu() -> void:
 	d().an = d().plan.duplicate()
 	d().plan = []
 	rest = {}
+	_wald_neu()
 	insel.sync()
 	if not d().an.is_empty():
 		main._send_team(0, "In dieser Runde gilt: %s." % ", ".join(d().an.map(func(k): return tr(REGELN[k][0]))))
+
+
+# ---------------------------------------------------------------- Update 181: jede Runde ein anderer Wald
+
+func andenken() -> Array:
+	var r = main.prog.get("runde")
+	return r.get("andenken", []) if r is Dictionary else []
+
+
+## Steht das in dieser Runde schon als gefunden im Wald?
+func hier_gefunden(art: String) -> bool:
+	var e: Node = main.draussen.ecken
+	return e.dinge.any(func(n): return n.art == art and e.stand_von(n.z) == 2)
+
+
+## Host, aus ecken.fertig: Großes und das Ende einer Geschichte bleiben für immer als Andenken
+func gefunden(art: String) -> void:
+	if Orte.ANDENKEN.has(art) and not art in d().andenken:
+		d().andenken.append(art)
+
+
+## Host: alles im Wald wird neu gemischt. Was gefunden wurde, steht am Runden-Pfahl. Eigene Zeichen bleiben auf der Karte
+func _wald_neu() -> void:
+	if main.season < 2:
+		return
+	var e: Node = main.draussen.ecken
+	d().alt[str(main.season - 1)] = {"n": e.zahl_gefunden(), "was": Orte.plan(main.season - 1).map(func(p): return p[0]).filter(func(a): return Orte.ANDENKEN.has(a) and hier_gefunden(a))}
+	main.prog["eck"] = {"s": randi() % 1000000000, "m": e.daten().m}
+	d().nr = main.season
+	var saison: int = main.season
+	await get_tree().create_timer(25.0).timeout
+	if main.in_game and main.season == saison:
+		main._send_team(0, "Der Wald hat sich verändert! Irgendwo steht etwas Großes, das es vorher nicht gab. Am Lagerfeuer steht der Runden-Pfahl, der weiß mehr.")
+
+
+## Host: ein alter Spielstand mitten in Runde 2 oder später. Nur die neuen Dinge kommen dazu
+func _nachholen() -> void:
+	var e: Node = main.draussen.ecken
+	var arten: PackedStringArray = e.mischen(int(e.daten().get("s", 0)), main.season)
+	for i in arten.size():
+		if Orte.NAMEN.has(arten[i]):
+			e.daten().f.erase(str(i))
+			e.daten().x.erase(str(i))
+	d().nr = main.season
+	insel.sync()
 
 
 ## finale.on_win: Mega-Baum gefällt
@@ -140,6 +197,8 @@ func _process(delta: float) -> void:
 	takt -= delta
 	if takt <= 0.0:
 		takt = 0.6
+		if multiplayer.is_server() and main.season >= 2 and int(d().nr) != main.season and e_bereit():
+			_nachholen()
 		if multiplayer.is_server() and an("affen"):
 			_affen_hacken()
 		if not headless:
@@ -153,6 +212,10 @@ func _process(delta: float) -> void:
 			c.l.rotation.x = -1.2 + sin(uhr * 9.0 + i) * 0.7
 			c.r.rotation.x = -1.2 - sin(uhr * 9.0 + i) * 0.7
 			c.n.position.y = absf(sin(uhr * 5.0 + i * 1.3)) * 0.18
+
+
+func e_bereit() -> bool:
+	return main.prog.get("eck", {}).has("s")
 
 
 func _aussehen() -> void:
@@ -375,6 +438,7 @@ func selbsttest() -> Array:
 	gewonnen()
 	if main.blades != bl + BONUS or d().ge != ["tausch"]:
 		f.append("runde bonus")
+	f.append_array(_selbsttest_wald())
 	main.season = 1
 	var t1 := tempo()
 	main.season = 2
@@ -402,6 +466,115 @@ func selbsttest() -> Array:
 	main.season = saison
 	main.blades = bl
 	main.inv = inv
+	return f
+
+
+func _selbsttest_wald() -> Array:
+	var f := []
+	var e: Node = main.draussen.ecken
+	var eck = main.prog.get("eck")
+	var zone: int = main.unlocked_zone
+	main.unlocked_zone = main.MAX_ZONE
+	var bisher := []
+	for r in range(1, 12):
+		var p := Orte.plan(r)
+		if (r == 1) != p.is_empty() or r > 1 and (p == bisher or p.size() < 6 or Orte.gross(r).any(func(a): return Orte.gross(r).count(a) > 1)):
+			f.append("runde plan %d" % r)
+		bisher = p
+		for saat in [1, 160, 999]:
+			var a: PackedStringArray = e.mischen(saat, r)
+			if a.size() != 50 or a.count("gold") != 1 or a.count("unbekannt") != 1 or a.count("regenbogen") != 2 or p.any(func(q): return a.count(q[0]) != 1):
+				f.append("runde mischen %d %d" % [r, saat])
+	if Orte.gross(2) + Orte.gross(3) + Orte.gross(4) != Orte.GROSS:
+		f.append("runde: in drei Runden kommt nicht alles dran")
+	main.season = 1
+	main.prog["eck"] = {"s": 160}
+	e.daten().m.append([1.0, 2.0, "herz", "Test"])
+	e.aufstellen(160)
+	e.daten().f["3"] = 2
+	main.season = 2
+	neu()
+	if int(d().alt["1"].n) != 1 or e.zahl_gefunden() != 0 or e.marken().size() != 1 or int(d().nr) != 2:
+		f.append("runde wald neu %s" % [d()])
+	for r in [2, 3, 4]:
+		main.season = r
+		e.aufstellen(int(main.prog.eck.s))
+		for n in e.dinge.filter(func(q): return Orte.NAMEN.has(q.art)):
+			if main.icon_tex("eck_" + n.art) == null:
+				f.append("runde bild " + n.art)
+			f.append_array(_probe(e, n))
+	if d().andenken.size() != Orte.ANDENKEN.size():
+		f.append("runde andenken %s" % [d().andenken])
+	e._abraeumen()
+	main.prog["eck"] = {"s": 5, "f": {}, "x": {}, "m": []}
+	d().nr = 0
+	var i: int = Array(e.mischen(5, 2)).find("uhr")
+	e.daten().f = {str(i): 2, "49": 2}
+	main.season = 2
+	_nachholen()
+	if e.stand_von(i) != 0 or e.stand_von(49) != 2 or int(d().nr) != 2:
+		f.append("runde alter spielstand")
+	f.append_array(pfahl.selbsttest())
+	main.unlocked_zone = zone
+	main.prog["eck"] = eck if eck != null else {}
+	d().nr = 0
+	d().alt = {}
+	d().andenken = []
+	e._abraeumen()
+	return f
+
+
+## Einen Ort bauen und durchspielen, wie es ein Spieler tun würde
+func _probe(e: Node, n: Node) -> Array:
+	var f := []
+	var lp: Node3D = main._player(1)
+	if lp == null:
+		return f
+	var ort: Vector3 = lp.global_position
+	lp.global_position = n.welt(Vector3(0, 0.2, -3.4))
+	e.errichten(n.z)
+	n.bild(0.1)
+	n.physik(0.1)
+	if n.node.get_child_count() < 3:
+		f.append("runde bau " + n.art)
+	if n.art in ["zapf4", "suppe4", "loch4"]:
+		for q in e.dinge:  # das Ende geht erst, wenn vorne alles gefunden ist
+			if q.art.left(-1) == n.art.left(-1) and q != n:
+				e.daten().f.erase(str(q.z))
+		n.ms = {}
+		n.bitte(1, "tipp", 0)
+		if n.x() != 0 or n._fehlt() < 0:
+			f.append("runde ende zu früh " + n.art)
+		for q in e.dinge:
+			if q.art.left(-1) == n.art.left(-1) and q != n:
+				e.daten().f[str(q.z)] = 2
+	var was: Array = {"uhr": ["zug", 3], "rad": ["kurbel", 4], "rakete": ["holz", 3], "theater": ["vorhang", 1], "klang": ["glocke", 1], "nuss": ["hebel", 3]}.get(n.art, ["tipp", 3])
+	if n.art == "klang":
+		lp.global_position = n.welt(Vector3(0, 9.3, -1.9))
+	for i in was[1]:
+		n.ms = {}
+		n.bitte(1, was[0], i)
+	if n.art == "rad":
+		if n.v <= 0.2:
+			f.append("runde rad dreht nicht")
+		lp.global_position = n.welt(Vector3(0, 9.6, 0))
+	for i in 80:
+		n.lauf(0.5)
+		n.bild(0.02)
+	if e.stand_von(n.z) != 2:
+		f.append("runde nicht gefunden " + n.art)
+	var inv: Dictionary = main.inv.get(1, {}).duplicate(true)
+	if Orte.ANDENKEN.has(n.art):  # am selben Tag gibt es nichts mehr
+		if n is Orte_Story:
+			n.ms = {}
+			n.bitte(1, "tipp", 0)
+		else:
+			n.geschenk(1, "kokos", 1, "")
+		if main.inv.get(1, {}) != inv:
+			f.append("runde zwei geschenke " + n.art)
+	n.zeigen()
+	e.abreissen(n.z)
+	lp.global_position = ort
 	return f
 
 
