@@ -111,8 +111,13 @@ func wer_ruft(wer: Node3D) -> bool:
 		for feld in ["kurator", "rosi", "figur", "wirt", "gast", "hannes"]:
 			var f = m.get(feld)
 			if f is Dictionary and f.has("n") and is_same(f.n, wer):
-				return float(f.get("ruf", 0.0)) > 0.0
+				return _redet(f)
 	return false
+
+
+## f = Figur eines Moduls: manche zählen "ruf" herunter, die anderen zeigen nur ihre Blase
+func _redet(f: Dictionary) -> bool:
+	return float(f.get("ruf", 0.0)) > 0.0 or (f.has("blase") and (f.blase as Label3D).visible)
 
 
 ## Wer steht gerade in der Nähe? Nur Leute, die einen Körper im Camp haben und selbst gerade nichts sagen.
@@ -124,7 +129,9 @@ func naechster(p: Vector3) -> Node3D:
 		for feld in ["kurator", "rosi", "figur", "wirt", "gast", "hannes"]:
 			var f = m.get(feld)
 			if f is Dictionary and f.has("n") and is_instance_valid(f.n):
-					if float(f.get("ruf", 0.0)) > 0.0:
+					if _redet(f):
+						if (f.n as Node3D).global_position.distance_to(p) > 14.0:
+							continue
 						return null  # er redet schon selbst, zwei Sprechblasen übereinander kann keiner lesen
 					leute.append(f.n)
 	if main.kunden:
