@@ -151,6 +151,11 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 				var quer := Vector3(-sin(a), 0, cos(a))
 				for seite in [1.0, -1.0]:
 					var p: Vector3 = weg + quer * seite * (r + ABSTAND)
+					var frei := 25.0
+					for m in meiden:
+						frei = minf(frei, main._flat(p).distance_to(main._flat(m[0])) - float(m[1]) - r)
+					if not best.is_empty() and frei <= float(best.frei):
+						continue  # vor der teuren Prüfung: besser wird er nicht mehr
 					var ok := true
 					for i in 12:
 						var rp := p + Vector3(cos(i * TAU / 12.0), 0, sin(i * TAU / 12.0)) * r
@@ -159,9 +164,6 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 							break
 					if not ok:
 						continue
-					var frei := 25.0
-					for m in meiden:
-						frei = minf(frei, main._flat(p).distance_to(main._flat(m[0])) - float(m[1]) - r)
 					if best.is_empty() or frei > float(best.frei):
 						var zu: Vector3 = -quer * seite
 						best = {"p": p, "ry": atan2(-zu.x, -zu.z), "weg": weg, "k": k, "seite": seite, "frei": frei}

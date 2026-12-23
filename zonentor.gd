@@ -50,13 +50,16 @@ func _suche(z: int, k: int) -> Transform3D:
 	var a := 0.0
 	var b := 0.0
 	var r: float = main.ZR[z - 1] * 0.6
-	while main.zone_at(main.zonen._weg_punkt(k, r)) < z:
-		r += 2.0
+	var grenze: float = main.ZR[z - 1]
+	var q: float = main._dist_c(main.zonen._weg_punkt(k, r))
+	while q < grenze:  # weit davor in großen Schritten: der Zonen-Abstand wächst höchstens 8-mal so schnell wie der Weg
+		r += 2.0 * maxf(1.0, floorf((grenze - q) / 16.0))
+		q = main._dist_c(main.zonen._weg_punkt(k, r))
 	a = r - 2.0
 	b = r
 	for i in 8:
 		var m := (a + b) * 0.5
-		if main.zone_at(main.zonen._weg_punkt(k, m)) < z:
+		if main._dist_c(main.zonen._weg_punkt(k, m)) < grenze:
 			a = m
 		else:
 			b = m
