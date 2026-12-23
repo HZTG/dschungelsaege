@@ -1461,6 +1461,7 @@ func _handy_bauen() -> void:
 	sb.set_border_width_all(6)
 	sb.set_corner_radius_all(10)
 	handy_blatt.add_theme_stylebox_override("panel", sb)
+	handy_blatt.theme = main.overlay.theme  # runde Schrift wie in den Fenstern
 	layer.add_child(handy_blatt)
 	var box: HBoxContainer = main.guistil.fuss(layer)
 	for k in [["<  Zurück", func(): blaettern(-1)], ["Inhalt", func(): blaettern(-spread)], ["Weiter  >", func(): blaettern(1)], ["Schließen  [E]", func(): main.open_overlay("")]]:
