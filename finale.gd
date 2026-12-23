@@ -473,8 +473,8 @@ func _build_credits() -> void:
 	credits.add_child(v)
 	var e := last_entry()
 	var lines := [
-		[54, Color(1, 0.85, 0.3), "DSCHUNGELSÄGE"],
-		[30, Color(1, 1, 1), "Saison %d geschafft!" % main.season],
+		[54, Color(1, 0.85, 0.3), "TREE'S A CROWD"],
+		[30, Color(1, 1, 1), "Runde %d geschafft!" % main.season],
 		[40, Color(1, 0.9, 0.4), star_text(int(e.get("st", 1)))],
 		[22, Color(0.85, 1, 0.8), "Letzter Schlag: %s" % (main.ende_who if main.ende_who != "" else "ihr alle")],
 		[26, Color(1, 0.85, 0.3), "Die Holzfäller"],
@@ -482,7 +482,7 @@ func _build_credits() -> void:
 		[26, Color(1, 0.85, 0.3), "Was ihr geschafft habt"],
 		[20, Color(1, 1, 1), "%s Geld verdient" % main.fmt(main.season_earned)],
 		[20, Color(1, 1, 1), "%d Bosse besiegt  ·  %d Einträge im Sammelbuch" % [main.trophies.size(), main.prog.get("book", {}).size()]],
-		[20, Color(1, 1, 1), "%d von %d Sammler-Äxten  ·  %.1f Stunden in dieser Saison" % [main.aexte.owned().size(), main.aexte.SAMMEL.size(), float(e.get("h", 0.0))]],
+		[20, Color(1, 1, 1), "%d von %d Sammler-Äxten  ·  %.1f Stunden in dieser Runde" % [main.aexte.owned().size(), main.aexte.SAMMEL.size(), float(e.get("h", 0.0))]],
 		[26, Color(1, 0.85, 0.3), "Mit dabei"],
 		[20, Color(1, 1, 1), "Fritz und seine Band  ·  die Affen und ihr König  ·  Gnom Gustav\nLumi die Fee  ·  alle Helfer  ·  die Katzen  ·  10 Gummi-Enten"],
 		[26, Color(1, 0.85, 0.3), "Sterne"],
@@ -550,7 +550,7 @@ func fill() -> void:
 		g.balken(g.spalte(k), mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE, "Zone %d / %d" % [mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE])
 	for i in range(d.size() - 1, -1, -1):
 		var e: Dictionary = d[i]
-		g.kachel(body, "f_pokal", main.guistil.GOLD, "Saison %d   %s" % [int(e.get("s", 1)), star_text(int(e.get("st", 1)))],
+		g.kachel(body, "f_pokal", main.guistil.GOLD, "Runde %d   %s" % [int(e.get("s", 1)), star_text(int(e.get("st", 1)))],
 			"[b]%s[/b]\n%s\nLetzter Schlag: %s\nGeschafft in %s Stunden" % [g.roh(str(e.get("n", ""))), tr("Der Mega-Baum steht noch. Oben wohnen die Tiere.") if e.get("e", "") == "stehen" else tr("Der Mega-Baum ist gefallen."), g.roh(str(e.get("w", ""))), ("%.1f" % float(e.get("h", 0.0))).replace(".", ",")], [], "card_max" if i == d.size() - 1 else "card")
 	g.kachel(body, "f_stern", main.guistil.GOLD, "So gibt es Sterne", "1. Mega-Baum geschafft\n2. Alle haben mitgehauen\n3. In unter 5 Stunden geschafft", [])
 
@@ -559,7 +559,7 @@ func fill() -> void:
 func progress_text() -> String:
 	var z: int = main.unlocked_zone
 	if main.won:
-		return "Mega-Baum geschafft! Neue Saison am Ur-Altar."
+		return "Mega-Baum geschafft! Neue Runde am Ur-Altar."
 	if z < main.MAX_ZONE:
 		return "Noch %d Zonen bis zum Mega-Baum  (%d %%)" % [main.MAX_ZONE - z, int(100.0 * z / main.MAX_ZONE)]
 	return "Der Mega-Baum wartet! Ihr habt %d %% geschafft." % int(100.0 - 100.0 * main.draussen.spaet.dinge[25]._rest())

@@ -1,5 +1,5 @@
 extends "res://ort7.gd"
-## Leuchtturm (ab Zone 9): brennt nachts mit Baumharz. Im Camp kreist der Lichtstrahl über den Wald.
+## Leuchtturm (ab Zone 9): brennt nachts mit Harz. Im Camp kreist der Lichtstrahl über den Wald.
 ## Wer nachts draußen ist, bekommt seinen eigenen Strahl: er legt sich vom Turm bis über deinen Kopf und zeigt den Heimweg.
 ## Läufst du im Licht Richtung Camp, bist du 15 % schneller (heim_mult, aus funktionen.speed_mult).
 ## [E] am Tank: 2 Harz = 2 Nächte. Daten: main.prog.turm {naechte}
@@ -110,7 +110,7 @@ func req_harz() -> void:
 		main._tell(s, "Der Tank ist voll: das Licht brennt noch %d Nächte." % naechte())
 		return
 	if main.hat(s, "harz") < HARZ:
-		main._tell(s, "Du brauchst %d Baumharz. Es tropft beim Fällen aus den Bäumen." % HARZ)
+		main._tell(s, "Du brauchst %d Harz. Es tropft beim Fällen aus den Bäumen." % HARZ)
 		return
 	main.nimm(s, "harz", HARZ)
 	main._send_inv(s)
@@ -133,7 +133,7 @@ func _host(_delta: float) -> void:
 	if letzt >= 0.0 and letzt < 0.25 and dz >= 0.25 and dz < 0.4 and naechte() > 0:  # die Nacht ist um
 		daten("turm")["naechte"] = naechte() - 1
 		if naechte() == 0:
-			main._send_team(0, "Der Leuchtturm hat kein Harz mehr. %d Baumharz bringen ihn wieder zum Leuchten." % HARZ)
+			main._send_team(0, "Der Leuchtturm hat kein Harz mehr. %d Harz bringen ihn wieder zum Leuchten." % HARZ)
 		else:
 			main.sync_prog.rpc(main.prog)
 	letzt = dz

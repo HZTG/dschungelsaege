@@ -145,8 +145,6 @@ func _tu(bed: String, zk: String) -> void:
 				await _kaufen()
 		"inv":
 			await _mehr("m_Rucksack")
-		"juwel":
-			await _mehr("m_Juwelen")
 		"bauen":
 			await _mehr("m_Bauen")
 			await _tipp("fertig")

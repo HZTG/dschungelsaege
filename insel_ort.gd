@@ -1,6 +1,6 @@
 extends Node
 ## Update 166: die Winterinsel. Schneetannen (der Schnee fällt dir auf den Kopf), Eisbäume (zerspringen), drei Riesentannen mit
-## Lichtern, Pinguine, die alles nachmachen, Fiete Frost (ein alter Freund von Opa) und drei Feuerstellen: je Feuer reicht ein Schlag
+## Lichtern, Pinguine, die alles nachmachen, Hauke Frost (ein alter Freund von Opa) und drei Feuerstellen: je Feuer reicht ein Schlag
 ## weniger. Eigenes Holz ("Scheite") für Feuer und Luftpumpe. Kleine Ziele der Reihe nach (ZIELE), sie stehen auf dem Schild am Steg.
 ## Gebaut wird erst bei der Ankunft (errichten) und danach wieder abgerissen (weg). Baum-Treffer zählt nur der Host.
 
@@ -25,7 +25,7 @@ const NEU_S := 70.0                      # so schnell wächst ein Baum nach
 const PINGUINE := 8
 const LEINE := 5.0
 const ZIELE := [
-	["hallo", 1, "Sag Fiete Frost hallo", "Er steht vor seiner Hütte."],
+	["hallo", 1, "Sag Hauke Frost hallo", "Er steht vor seiner Hütte."],
 	["baum", 5, "Fäll 5 Bäume auf der Insel", "Schneetannen und Eisbäume zählen beide."],
 	["feuer", 1, "Bau eine Feuerstelle", "Du brauchst 8 Scheite von den Bäumen hier."],
 	["tanz", 1, "Tanz vor den Pinguinen", "Sie machen alles nach, was du tust."],
@@ -35,7 +35,7 @@ const ZIELE := [
 	["funde", 8, "Hol alle 8 Fundstücke", "Eine bessere Luftpumpe hilft dir beim Tauchen."],
 ]
 const FIETE_SAGT := [
-	"Na so was, Besuch! Ich bin Fiete Frost. Mit Opa Ewald habe ich früher Bäume gefällt. Er war immer brummig, ich hatte immer kalte Füße.",
+	"Na so was, Besuch! Ich bin Hauke Frost. Mit Opa Ewald habe ich früher Bäume gefällt. Er war immer brummig, ich hatte immer kalte Füße.",
 	"Die Bäume hier sind anders. Pass auf deinen Kopf auf! Und die Eisbäume gehen kaputt wie Omas Vase.",
 	"Holz hast du. Jetzt mach mal ein Feuer an. An warmen Händen klebt die Axt nicht fest.",
 	"Siehst du die Pinguine? Die machen alles nach. Tanz ihnen doch mal was vor!",
@@ -837,7 +837,7 @@ func ziel() -> Array:
 func satz(t: Array) -> String:
 	match str(t[2]):
 		"fiete":
-			return "[E] Mit Fiete Frost reden"
+			return "[E] Mit Hauke Frost reden"
 		"feuer":
 			return "[E] Feuerstelle bauen (%d von %d Scheiten)" % [mini(int(st("scheit")), FEUER_KOST), FEUER_KOST]
 		"heim":
@@ -863,8 +863,8 @@ func nutzen(t: Array) -> void:
 func fenster(body: Node) -> void:
 	var g: Node = main.guistil
 	var z := int(st("ziel"))
-	main.overlay_title.text = "FIETE FROST"
-	g.kachel(body, "opa", Color(0.45, 0.7, 0.95), "Fiete, Opas alter Freund", FIETE_SAGT[clampi(z, 0, FIETE_SAGT.size() - 1)], [], "card_max")
+	main.overlay_title.text = "HAUKE FROST"
+	g.kachel(body, "opa", Color(0.45, 0.7, 0.95), "Hauke, Opas alter Freund", FIETE_SAGT[clampi(z, 0, FIETE_SAGT.size() - 1)], [], "card_max")
 	g.leiste(body, "Das könnt ihr hier machen")
 	for i in ZIELE.size():
 		g.kachel(body, "f_stern" if i < z else ["w_pinguin", "w_tanne", "w_feuer", "w_pinguin", "w_tanne", "w_truhe", "w_feuer", "w_truhe"][i], g.GOLD if i <= z else Color(0.6, 0.6, 0.6), ("✓ " if i < z else "") + tr(ZIELE[i][2]), (tr(ZIELE[i][3]) + _stand_text(i)) if i == z else "", [], "card_max" if i == z else ("card" if i < z else "card_off"))
@@ -881,7 +881,7 @@ func zielkarte() -> Dictionary:
 	match str(e[0]):
 		"hallo":
 			wo = M + FIETE
-			name = "Fiete"
+			name = "Hauke"
 		"tanz":
 			wo = M + TEICH
 			name = "Pinguine"

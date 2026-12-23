@@ -14,7 +14,7 @@ const CREME := Color(1.0, 0.95, 0.82)
 const GRUEN := Color(0.2, 0.5, 0.13)
 const ROT := Color(0.62, 0.22, 0.1)
 const MUENZE := preload("res://ui/coin.png")
-const BREITE := 760.0          # alte Fenster werden breiter (Adrian: "größer")
+const BREITE := 780.0          # alte Fenster werden breiter (Adrian: "größer")
 
 var theme: Theme
 var _brett: StyleBoxTexture
@@ -73,8 +73,7 @@ func _umbauen() -> void:
 		m.overlay_icon.set_offset(s, -15)
 	m.overlay_icon.custom_minimum_size = Vector2.ZERO
 	var ban: PanelContainer = m.overlay_title.get_parent()
-	_plakette = schild(LOOKS.LOOKS[look].plakette, LOOKS.LOOKS[look].rand, 22, 8)
-	ban.add_theme_stylebox_override("panel", _plakette)
+	ban.add_theme_stylebox_override("panel", plakette())
 	m.overlay_title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # sonst Striche neben den Ziffern
 	m.overlay_title.add_theme_font_override("font", schrift_fett)
 	m.overlay_title.add_theme_font_size_override("font_size", 34)
@@ -199,6 +198,13 @@ func brett() -> StyleBoxTexture:
 	sb.content_margin_bottom = 24
 	_brett = sb
 	return sb
+
+
+## Titel-Plakette, für alle Fenster dieselbe
+func plakette() -> StyleBoxFlat:
+	if _plakette == null:
+		_plakette = schild(LOOKS.LOOKS[look].plakette, LOOKS.LOOKS[look].rand, 22, 8)
+	return _plakette
 
 
 ## Schild/Plakette mit abgeschrägten Ecken
@@ -521,7 +527,7 @@ func kosten(c: Dictionary) -> String:
 	var t := []
 	for k in c:
 		var da := int(main.my_inv.get(k, 0))
-		t.append("[color=%s][b]%d %s[/b][/color] (du hast %d)" % ["#2f7a1f" if da >= int(c[k]) else "#9a3b1e", int(c[k]), main.ITEMS[k].name, da])
+		t.append("[color=%s][b]%d %s[/b][/color] (du hast %d)" % ["#2f7a1f" if da >= int(c[k]) else "#9a3b1e", int(c[k]), main.sache(k, int(c[k])), da])
 	return "\n".join(t)
 
 
