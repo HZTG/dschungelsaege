@@ -1,0 +1,1103 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+libspeechd.so.2: cannot open shared object file: No such file or directory
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:360)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+OpenGL API 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 22.1.2, 256 bits)
+libpulse.so.0: cannot open shared object file: No such file or directory
+libpulse.so.0: cannot open shared object file: No such file or directory
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ERROR: Condition "status < 0" is true. Returning: ERR_CANT_OPEN
+   at: init_output_device (drivers/alsa/audio_driver_alsa.cpp:90)
+WARNING: All audio drivers failed, falling back to the dummy driver.
+     at: initialize (servers/audio_server.cpp:246)
+
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+Dschungelsäge Version 157
+ERROR: shader type fog not supported in OpenGL renderer
+   at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
+Bäume: 235352  ms: 5161
+Welt gebaut in 9980 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8743' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8744' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8745' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8746' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8747' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8742' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 0 "ENTEN-SUCHE" bei=Leben/EntenSockel/@Label3D@15 pos=6,0.7,276 zeile=14cm k=1.00 brett=- art=eigen
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT mit 0 "0 / 10" bei=Leben/EntenSockel/@Label3D@16 pos=6,0.6,276 zeile=22cm k=1.00 brett=- art=eigen
+SCHRIFT mit 0 "Hör auf das Quaken!" bei=Leben/EntenSockel/@Label3D@17 pos=6,0.3,276 zeile=10cm k=1.00 brett=- art=eigen
+SCHRIFT 1 "GLÜCKS-HALLE" bei=Halle/@Node3D@59/@Label3D@80 pos=21,7.2,241 zeile=90cm k=1.00 brett=- art=hell
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT mit 1 "Holz-Bandit  ·  Affen-Hütchen  ·  Hoch oder Tief" bei=Halle/@Node3D@59/@Label3D@81 pos=21,6.2,241 zeile=28cm k=1.00 brett=- art=hell
+SCHRIFT 2 "JACKPOT" bei=Halle/@Node3D@59/@Label3D@108 pos=18,3.8,253 zeile=42cm k=1.00 brett=- art=hell
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 3 "HOLZ-BANDIT" bei=Halle/@Node3D@59/@Label3D@120 pos=14,2.2,252 zeile=9cm k=1.00 brett=- art=eigen
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 4 "HOLZ-BANDIT" bei=Halle/@Node3D@59/@Label3D@133 pos=16,2.2,252 zeile=9cm k=1.00 brett=- art=eigen
+SCHRIFT 5 "HOLZ-BANDIT" bei=Halle/@Node3D@59/@Label3D@146 pos=18,2.2,252 zeile=9cm k=1.00 brett=- art=eigen
+SCHRIFT 6 "HOLZ-BANDIT" bei=Halle/@Node3D@59/@Label3D@159 pos=19,2.2,252 zeile=9cm k=1.00 brett=- art=eigen
+SCHRIFT 7 "GEWINNE" bei=Halle/@Node3D@59/@MeshInstance3D@161/@Label3D@162 pos=22,3.1,253 zeile=16cm k=1.00 brett=- art=eigen
+SCHRIFT 8 "JACKPOT" bei=Halle/@Node3D@59/@MeshInstance3D@161/@Label3D@166 pos=21,2.8,253 zeile=10cm k=1.00 brett=- art=eigen
+SCHRIFT 9 "x60" bei=Halle/@Node3D@59/@MeshInstance3D@161/@Label3D@170 pos=21,2.4,253 zeile=15cm k=1.00 brett=- art=eigen
+SCHRIFT 10 "x25" bei=Halle/@Node3D@59/@MeshInstance3D@161/@Label3D@174 pos=21,2.1,253 zeile=15cm k=1.00 brett=- art=eigen
+SCHRIFT 11 "x12" bei=Halle/@Node3D@59/@MeshInstance3D@161/@Label3D@178 pos=21,1.7,253 zeile=15cm k=1.00 brett=- art=eigen
+SCHRIFT 12 "x8" bei=Halle/@Node3D@59/@MeshInstance3D@161/@Label3D@182 pos=21,1.4,253 zeile=15cm k=1.00 brett=- art=eigen
+SCHRIFT 13 "x5" bei=Halle/@Node3D@59/@MeshInstance3D@161/@Label3D@186 pos=21,1.0,253 zeile=15cm k=1.00 brett=- art=eigen
+SCHRIFT 14 "Affen-Hütchen" bei=Halle/@Node3D@59/@Label3D@201 pos=25,2.6,251 zeile=24cm k=1.00 brett=- art=hell
+SCHRIFT 15 "?" bei=Halle/@Node3D@59/@MeshInstance3D@204/@Label3D@205 pos=25,1.5,246 zeile=59cm k=0.81 brett=0.64x0.89 art=papier
+SCHRIFT 16 "Hoch oder Tief" bei=Halle/@Node3D@59/@Label3D@208 pos=25,2.6,246 zeile=24cm k=1.00 brett=- art=hell
+SCHRIFT 17 "HOLZFÄLLER-WÜRFEL" bei=Halle/@Node3D@59/@Label3D@5732 pos=17,2.6,246 zeile=19cm k=1.00 brett=- art=hell
+SCHRIFT versteckt "Axt-Ständer" bei=AxtStaender/@Label3D@231 pos=30,2.3,278 zeile=15cm k=1.00 brett=- art=kamera
+SCHRIFT 18 "DENKMAL/Noch kein Mega-Baum gefällt" bei=Finale/@Node3D@274/@Label3D@276 pos=-8,1.1,190 zeile=13cm k=1.00 brett=- art=hell
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 19 "TIERHAUS" bei=Tiere/@MeshInstance3D@335/@Label3D@336 pos=-47,3.5,261 zeile=30cm k=1.00 brett=- art=kamera
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 20 "GESCHENKE-BAUM" bei=Freunde/@MeshInstance3D@354/@Label3D@356 pos=-7,6.0,249 zeile=30cm k=1.00 brett=- art=kamera
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 21 "Opa Ewald" bei=Geschichten/@Node3D@401/@Label3D@403 pos=-3,2.5,268 zeile=19cm k=1.00 brett=- art=kamera
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT versteckt "♪ MITSPIELEN ♪" bei=BuehnenAnker/@Node3D@622/@Label3D@625 pos=3,3.1,272 zeile=22cm k=1.00 brett=- art=kamera
+SCHRIFT 22 "Fritz' Dschungel-Band" bei=BuehnenAnker/KonzertBogen/@Label3D@8795 pos=8,3.5,270 zeile=37cm k=1.36 brett=4.74x0.56 art=papier
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT versteckt "Ronny" bei=@Node3D@556/@Label3D@561 pos=9,2.6,274 zeile=15cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Cousine Fine" bei=@Node3D@566/@Label3D@569 pos=10,2.4,267 zeile=15cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Berthas Brot" bei=Brot/@Label3D@581 pos=-62,2.9,279 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT 23 "✉" bei=Post/@Label3D@583 pos=-13,2.2,274 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Tee" bei=@Node3D@595/@Label3D@602 pos=54,2.7,341 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Sternstaub" bei=@Node3D@604/@Label3D@611 pos=76,2.7,341 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Wunder-Kisten" bei=@Node3D@613/@Label3D@620 pos=65,2.7,322 zeile=17cm k=1.00 brett=- art=kamera
+SCHRIFT 24 "HOLZPREISE" bei=@Node3D@2613/station_muehle/@Node3D@2627/@Label3D@ pos=48,4.9,296 zeile=51cm k=1.00 brett=- art=hell
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 25 "Bambus" bei=@Node3D@2613/station_muehle/@Node3D@2627/@Label3D@ pos=46,4.4,296 zeile=36cm k=1.00 brett=- art=hell
+SCHRIFT 26 "6.6" bei=@Node3D@2613/station_muehle/@Node3D@2627/@Label3D@ pos=49,4.4,297 zeile=36cm k=1.00 brett=- art=hell
+SCHRIFT 27 "=" bei=@Node3D@2613/station_muehle/@Node3D@2627/@Label3D@ pos=50,4.4,297 zeile=36cm k=1.00 brett=- art=hell
+SCHRIFT versteckt "SÄGEWERK" bei=@Node3D@2613/station_muehle/@Label3D@2672 pos=38,8.6,295 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT 28 "SÄGEMÜHLE/★☆☆☆☆" bei=@Node3D@2613/station_muehle/StDeko/Wand/Schild pos=27,2.6,294 zeile=25cm k=1.20 brett=2.08x0.62 art=papier
+SCHRIFT versteckt "SCHMIEDE" bei=@Node3D@2613/station_schmiede/@Label3D@2697 pos=51,7.0,280 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT 29 "SCHMIEDE/★☆☆☆☆" bei=@Node3D@2613/station_schmiede/StDeko/Wand/Schild pos=49,2.6,284 zeile=25cm k=1.20 brett=2.08x0.62 art=papier
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT versteckt "RUCKSACK-LADEN" bei=@Node3D@2613/station_rucksack/@Label3D@2702 pos=-27,6.5,279 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT 30 "RUCKSACK-LADEN/★☆☆☆☆" bei=@Node3D@2613/station_rucksack/StDeko/Wand/Schild pos=-22,2.6,279 zeile=20cm k=0.97 brett=2.08x0.62 art=papier
+SCHRIFT 31 "RUCKSACK-LADEN" bei=@Node3D@2613/station_rucksack/@Label3D@6690 pos=-27,4.5,276 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT versteckt "GARAGE" bei=@Node3D@2613/station_garage/@Label3D@2709 pos=14,7.0,314 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT 32 "GARAGE/★☆☆☆☆" bei=@Node3D@2613/station_garage/StDeko/Wand/Schild pos=20,2.6,313 zeile=25cm k=1.20 brett=2.08x0.62 art=papier
+SCHRIFT versteckt "HOLZ-AUKTION" bei=@Node3D@2613/station_auktion/@Label3D@2717 pos=-51,5.0,279 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT 33 "1" bei=@Node3D@2613/station_auktion/@Node3D@5670/@Node3D@ pos=-52,1.3,275 zeile=19cm k=1.00 brett=- art=eigen
+SCHRIFT 34 "2" bei=@Node3D@2613/station_auktion/@Node3D@5681/@Node3D@ pos=-51,1.3,275 zeile=19cm k=1.00 brett=- art=eigen
+SCHRIFT 35 "3" bei=@Node3D@2613/station_auktion/@Node3D@5686/@Node3D@ pos=-52,1.3,274 zeile=19cm k=1.00 brett=- art=eigen
+SCHRIFT 36 "4" bei=@Node3D@2613/station_auktion/@Node3D@5693/@Node3D@ pos=-51,1.3,274 zeile=19cm k=1.00 brett=- art=eigen
+SCHRIFT versteckt "GLÜCKSRAD" bei=@Node3D@2613/station_rad/@Label3D@2735 pos=58,6.2,242 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT 37 "JACKPOT/x20" bei=@Node3D@2613/station_rad/@Node3D@5647/@Node3D@5650 pos=58,4.5,241 zeile=17cm k=1.00 brett=- art=hell
+SCHRIFT 38 "Niete" bei=@Node3D@2613/station_rad/@Node3D@5647/@Node3D@5652 pos=59,4.2,241 zeile=17cm k=1.00 brett=- art=hell
+SCHRIFT 39 "x2" bei=@Node3D@2613/station_rad/@Node3D@5647/@Node3D@5654 pos=59,3.6,241 zeile=30cm k=1.00 brett=- art=hell
+SCHRIFT 40 "Obst-/korb" bei=@Node3D@2613/station_rad/@Node3D@5647/@Node3D@5656 pos=59,3.0,241 zeile=17cm k=1.00 brett=- art=hell
+SCHRIFT 41 "Niete" bei=@Node3D@2613/station_rad/@Node3D@5647/@Node3D@5658 pos=58,2.8,241 zeile=17cm k=1.00 brett=- art=hell
+SCHRIFT 42 "x3" bei=@Node3D@2613/station_rad/@Node3D@5647/@Node3D@5660 pos=58,3.0,241 zeile=30cm k=1.00 brett=- art=hell
+SCHRIFT 43 "Gold-/frucht" bei=@Node3D@2613/station_rad/@Node3D@5647/@Node3D@5662 pos=58,3.6,241 zeile=17cm k=1.00 brett=- art=hell
+SCHRIFT 44 "Niete" bei=@Node3D@2613/station_rad/@Node3D@5647/@Node3D@5664 pos=58,4.2,241 zeile=17cm k=1.00 brett=- art=hell
+SCHRIFT versteckt "HELFER-MARKT" bei=@Node3D@2613/station_huette/@Label3D@2740 pos=6,4.6,312 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT 45 "HELFER-MARKT/★☆☆☆☆" bei=@Node3D@2613/station_huette/StDeko/Wand/Schild pos=5,2.6,310 zeile=24cm k=1.12 brett=2.08x0.62 art=papier
+SCHRIFT 46 "HOLZLAGER  0 / 40" bei=@Node3D@2613/station_truhe/rack_lbl pos=8,2.5,297 zeile=22cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "WERKBANK  (Basis: Hütte)/Schau auf die Bank" bei=@Node3D@2613/station_werkbank/lbl pos=23,4.6,279 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT 47 "BASIS" bei=@Node3D@2613/station_werkbank/@Node3D@4437/@Label3 pos=24,2.5,280 zeile=26cm k=1.10 brett=0.82x2.80 art=papier
+SCHRIFT 48 "WERKBANK/★☆☆☆☆" bei=@Node3D@2613/station_werkbank/StDeko/Wand/Schild pos=26,2.6,278 zeile=25cm k=1.20 brett=2.08x0.62 art=papier
+SCHRIFT versteckt "TELEPORTER" bei=@Node3D@2613/station_portal/@Label3D@2765 pos=6,5.6,229 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "TROPHÄEN/0 Boss-Bäume: +0% Geld" bei=@Node3D@2613/station_trophaeen/lbl pos=37,4.2,262 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT 49 "TROPHÄEN-REGAL/★☆☆☆☆" bei=@Node3D@2613/station_trophaeen/StDeko/Wand/Schild pos=33,2.6,263 zeile=20cm k=0.94 brett=2.08x0.62 art=papier
+SCHRIFT versteckt "LUFTSCHIFF-LANDEPLATZ" bei=@Node3D@2613/station_hafen/lbl pos=-24,3.0,312 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Faultier Fritz" bei=@Node3D@2613/@Node3D@2791/@Label3D@2792 pos=3,2.7,268 zeile=16cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "UR-ALTAR" bei=@Node3D@2613/station_altar/lbl pos=9,6.2,220 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ANGELTEICH" bei=@Node3D@2613/station_teich/lbl pos=36,3.2,227 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ERFINDER-WERKSTATT" bei=@Node3D@2613/station_erfinder/lbl pos=27,7.4,312 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT 50 "BAUMEISTER" bei=@Node3D@2613/station_erfinder/@Label3D@4449 pos=27,3.5,309 zeile=40cm k=1.05 brett=3.06x0.62 art=papier
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 51 "SCHMIEDE/★☆☆☆☆" bei=@Node3D@2613/station_erfinder/Tisch_schmiede/@Labe pos=25,1.0,314 zeile=6cm k=0.93 brett=0.60x0.18 art=papier
+SCHRIFT 52 "0/5" bei=@Node3D@2613/station_erfinder/Tisch_schmiede/@Node pos=26,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 53 "0/2" bei=@Node3D@2613/station_erfinder/Tisch_schmiede/@Node pos=25,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 54 "0/3" bei=@Node3D@2613/station_erfinder/Tisch_schmiede/@Node pos=25,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 55 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_schmiede/@Node pos=25,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 56 "0/2" bei=@Node3D@2613/station_erfinder/Tisch_schmiede/@Node pos=25,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 57 "RUCKSACK-LADEN/★☆☆☆☆" bei=@Node3D@2613/station_erfinder/Tisch_rucksack/@Labe pos=27,1.0,314 zeile=6cm k=0.91 brett=0.60x0.18 art=papier
+SCHRIFT 58 "0/4" bei=@Node3D@2613/station_erfinder/Tisch_rucksack/@Node pos=28,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 59 "0/3" bei=@Node3D@2613/station_erfinder/Tisch_rucksack/@Node pos=28,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 60 "0/3" bei=@Node3D@2613/station_erfinder/Tisch_rucksack/@Node pos=27,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 61 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_rucksack/@Node pos=27,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 62 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_rucksack/@Node pos=27,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 63 "SÄGEMÜHLE/★☆☆☆☆" bei=@Node3D@2613/station_erfinder/Tisch_muehle/@Label3 pos=30,1.0,314 zeile=6cm k=0.93 brett=0.60x0.18 art=papier
+SCHRIFT 64 "0/6" bei=@Node3D@2613/station_erfinder/Tisch_muehle/@Node3D pos=30,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 65 "0/2" bei=@Node3D@2613/station_erfinder/Tisch_muehle/@Node3D pos=30,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 66 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_muehle/@Node3D pos=30,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 67 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_muehle/@Node3D pos=29,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 68 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_muehle/@Node3D pos=29,0.4,314 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 69 "GARAGE/★☆☆☆☆" bei=@Node3D@2613/station_erfinder/Tisch_garage/@Label3 pos=25,1.0,313 zeile=6cm k=0.93 brett=0.60x0.18 art=papier
+SCHRIFT 70 "0/3" bei=@Node3D@2613/station_erfinder/Tisch_garage/@Node3D pos=25,0.4,313 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 71 "0/2" bei=@Node3D@2613/station_erfinder/Tisch_garage/@Node3D pos=25,0.4,313 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 72 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_garage/@Node3D pos=25,0.4,313 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 73 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_garage/@Node3D pos=25,0.4,313 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 74 "0/2" bei=@Node3D@2613/station_erfinder/Tisch_garage/@Node3D pos=25,0.4,312 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 75 "WERKBANK/★☆☆☆☆" bei=@Node3D@2613/station_erfinder/Tisch_werkbank/@Labe pos=25,1.0,311 zeile=6cm k=0.93 brett=0.60x0.18 art=papier
+SCHRIFT 76 "0/2" bei=@Node3D@2613/station_erfinder/Tisch_werkbank/@Node pos=25,0.4,312 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 77 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_werkbank/@Node pos=25,0.4,311 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 78 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_werkbank/@Node pos=25,0.4,311 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 79 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_werkbank/@Node pos=25,0.4,311 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 80 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_werkbank/@Node pos=25,0.4,310 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 81 "HELFER-MARKT/★☆☆☆☆" bei=@Node3D@2613/station_erfinder/Tisch_huette/@Label3 pos=30,1.0,313 zeile=6cm k=0.93 brett=0.60x0.18 art=papier
+SCHRIFT 82 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_huette/@Node3D pos=30,0.4,312 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 83 "0/1" bei=@Node3D@2613/station_erfinder/Tisch_huette/@Node3D pos=30,0.4,313 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 84 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_huette/@Node3D pos=30,0.4,313 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 85 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_huette/@Node3D pos=30,0.4,313 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 86 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_huette/@Node3D pos=30,0.4,313 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 87 "TROPHÄEN-REGAL/★☆☆☆☆" bei=@Node3D@2613/station_erfinder/Tisch_trophaeen/@Lab pos=30,1.0,311 zeile=6cm k=0.89 brett=0.60x0.18 art=papier
+SCHRIFT 88 "0/3" bei=@Node3D@2613/station_erfinder/Tisch_trophaeen/@Nod pos=30,0.4,310 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 89 "0/2" bei=@Node3D@2613/station_erfinder/Tisch_trophaeen/@Nod pos=30,0.4,311 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 90 "0/1" bei=@Node3D@2613/station_erfinder/Tisch_trophaeen/@Nod pos=30,0.4,311 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 91 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_trophaeen/@Nod pos=30,0.4,311 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT 92 "0/0" bei=@Node3D@2613/station_erfinder/Tisch_trophaeen/@Nod pos=30,0.4,312 zeile=8cm k=1.00 brett=- art=hell
+SCHRIFT versteckt "♪" bei=@Node3D@2808/@Label3D@2813 pos=13,2.0,273 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Radio" bei=@Node3D@2808/@Label3D@2814 pos=13,2.6,273 zeile=15cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Bongo" bei=@Node3D@2815/@Label3D@2825 pos=6,2.2,269 zeile=15cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Team-Wappen" bei=@Node3D@2826/@Label3D@2829 pos=5,7.0,286 zeile=15cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Tiki" bei=@Node3D@2830/@Label3D@2848 pos=6,2.1,272 zeile=15cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Quaki" bei=@Node3D@2834/@Label3D@2854 pos=8,2.1,271 zeile=15cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Rosi" bei=@Node3D@2838/@Label3D@2862 pos=4,2.7,274 zeile=15cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "AUFTRAGSBRETT" bei=@Node3D@2863/@Label3D@2867 pos=-4,3.6,283 zeile=20cm k=1.00 brett=- art=kamera
+SCHRIFT 93 "???" bei=@Node3D@2921/@Label3D@2944 pos=-191,3.9,427 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT 94 "CHILL" bei=@Node3D@2921/@Label3D@2997 pos=-189,2.2,430 zeile=45cm k=1.00 brett=- art=hell
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 95 "AFFEN-KÖNIG/☆☆☆☆☆" bei=@Node3D@3004/@Label3D@3011 pos=145,10.4,349 zeile=56cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ZU DEN INSELN" bei=@Label3D@3020 pos=16,3.6,-1206 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "DSCHUNGEL-DORF" bei=@Label3D@3024 pos=10,3.4,-1288 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "RIESENPILZ-WALD" bei=@Label3D@3028 pos=-59,4.2,-1354 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "VERSTEINERTER WALD" bei=@Label3D@3265 pos=0,4.2,-1383 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "SCHNEE-BERG" bei=@Label3D@3476 pos=61,4.2,-1357 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "MINE" bei=@Label3D@3830 pos=-36,5.6,507 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ETAGE 1: KUPFER-STOLLEN" bei=@Label3D@3843 pos=4000,9.5,17 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ETAGE 2: ZWERGEN-HALLEN" bei=@Label3D@3983 pos=4300,9.5,17 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ETAGE 3: LAVA- UND KRISTALLHÖHLE" bei=@Label3D@4149 pos=4600,9.5,17 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "GRUFT DER ZWERGE" bei=@Label3D@4260 pos=4600,7.4,-23 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "KLEIDERSCHRANK" bei=Kleiderschrank/@Label3D@4387 pos=-52,4.3,263 zeile=22cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "SÄGE-WERKBANK" bei=SaegeBank/@Label3D@4403 pos=34,3.3,280 zeile=22cm k=1.00 brett=- art=kamera
+SCHRIFT 96 "Karren-Stand" bei=@Node3D@4414/@Label3D@4415 pos=20,2.4,298 zeile=28cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "TALENT-BAUM/0 Punkte frei" bei=@Node3D@4679/@Label3D@4707 pos=15,1.1,236 zeile=15cm k=1.00 brett=- art=papier
+SCHRIFT 97 "ROHSTOFFE" bei=RohstoffRegal/@Label3D@4822 pos=15,2.1,298 zeile=18cm k=1.20 brett=1.34x0.28 art=papier
+SCHRIFT 98 "HOLZHOF" bei=Holzhof/@Label3D@4875 pos=-36,2.8,277 zeile=36cm k=1.97 brett=2.70x0.54 art=papier
+SCHRIFT 99 "VERKAUFEN" bei=Holzhof/@Label3D@4876 pos=-37,1.2,278 zeile=11cm k=1.00 brett=- art=papier
+SCHRIFT 100 "EINLAGERN" bei=Holzhof/@Label3D@4877 pos=-36,1.2,278 zeile=11cm k=1.00 brett=- art=papier
+SCHRIFT 101 "HOLZPREISE" bei=HolzKurs/@Label3D@5167 pos=-46,3.2,279 zeile=21cm k=1.05 brett=2.14x0.32 art=papier
+SCHRIFT 102 "AFFEN-ABWEHR" bei=AffenStand/@Label3D@5186 pos=-57,2.3,280 zeile=23cm k=1.44 brett=2.14x0.36 art=papier
+SCHRIFT 103 "KÖHLEREI" bei=Koehlerplatz/@Label3D@5217 pos=38,2.0,309 zeile=21cm k=1.29 brett=1.38x0.32 art=papier
+SCHRIFT 104 "ZUNFT" bei=ZunftTafel/@Label3D@5225 pos=-6,2.4,316 zeile=13cm k=1.00 brett=- art=hell
+SCHRIFT 105 "NACHT-SAMMLUNG" bei=Schaukasten/@Label3D@5242 pos=7,2.0,281 zeile=11cm k=0.82 brett=1.36x0.16 art=papier
+SCHRIFT versteckt "BLEIBT" bei=Abschiedstafel/@Label3D@5287 pos=1,2.3,-0 zeile=13cm k=1.00 brett=- art=hell
+SCHRIFT versteckt "GEHT WEG" bei=Abschiedstafel/@Label3D@5288 pos=-1,2.3,-0 zeile=13cm k=1.00 brett=- art=hell
+SCHRIFT versteckt "Goldene Sägeblätter (+10 % Geld je Blatt)/Basis, Holzlager, " bei=Abschiedstafel/@Label3D@5289 pos=1,1.4,-0 zeile=10cm k=1.00 brett=- art=eigen
+SCHRIFT versteckt "Geld (Start-Geld bleibt)/Werkzeug, Rucksack, Mühle/Zonen: zu" bei=Abschiedstafel/@Label3D@5290 pos=-1,1.4,-0 zeile=10cm k=1.00 brett=- art=eigen
+SCHRIFT 106 "RANGLISTE" bei=Rangtafel/@MeshInstance3D@5338/@Label3D@5345 pos=26,3.1,262 zeile=33cm k=1.00 brett=- art=eigen
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 107 "Holzfäller" bei=Rangtafel/@MeshInstance3D@5338/@Label3D@5347 pos=25,2.7,262 zeile=15cm k=1.00 brett=- art=eigen
+SCHRIFT mit 106 "Holz" bei=Rangtafel/@MeshInstance3D@5338/@Label3D@5348 pos=26,2.7,262 zeile=15cm k=1.00 brett=- art=eigen
+SCHRIFT 108 "Geld" bei=Rangtafel/@MeshInstance3D@5338/@Label3D@5349 pos=27,2.7,262 zeile=15cm k=1.00 brett=- art=eigen
+SCHRIFT 109 "Größter Baum" bei=Rangtafel/@MeshInstance3D@5338/@Label3D@5350 pos=28,2.7,262 zeile=15cm k=1.00 brett=- art=eigen
+SCHRIFT 110 "Noch niemand - fällt Bäume!" bei=Rangtafel/@MeshInstance3D@5338/@Label3D@5352 pos=26,2.4,262 zeile=20cm k=1.00 brett=- art=eigen
+SCHRIFT 111 "POKALE" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5382 pos=22,2.3,262 zeile=24cm k=1.00 brett=- art=eigen
+SCHRIFT 112 "Erster Baum" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5385 pos=20,1.5,262 zeile=7cm k=1.00 brett=- art=eigen
+SCHRIFT 113 "Hundert Stämme" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5388 pos=21,1.5,262 zeile=5cm k=1.00 brett=- art=eigen
+SCHRIFT 114 "Kahlschlag" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5391 pos=21,1.5,262 zeile=8cm k=1.00 brett=- art=eigen
+SCHRIFT 115 "Waldfresser" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5394 pos=22,1.5,262 zeile=7cm k=1.00 brett=- art=eigen
+SCHRIFT 116 "Riesentöter" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5397 pos=22,1.5,262 zeile=7cm k=1.00 brett=- art=eigen
+SCHRIFT 117 "Weiter rein" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5400 pos=23,1.5,262 zeile=8cm k=1.00 brett=- art=eigen
+SCHRIFT 118 "Tief im Dschungel" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5403 pos=20,0.8,262 zeile=5cm k=1.00 brett=- art=eigen
+SCHRIFT 119 "Wo noch keiner war" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5406 pos=21,0.8,262 zeile=4cm k=1.00 brett=- art=eigen
+SCHRIFT 120 "Millionär" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5409 pos=21,0.8,262 zeile=8cm k=1.00 brett=- art=eigen
+SCHRIFT 121 "Milliardär" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5412 pos=22,0.8,262 zeile=8cm k=1.00 brett=- art=eigen
+SCHRIFT 122 "Neuanfang" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5415 pos=22,0.8,262 zeile=8cm k=1.00 brett=- art=eigen
+SCHRIFT 123 "Sammler" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5418 pos=23,0.8,262 zeile=8cm k=1.00 brett=- art=eigen
+SCHRIFT 124 "Entdecker" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5421 pos=20,0.1,262 zeile=8cm k=1.00 brett=- art=eigen
+SCHRIFT 125 "Die ganze Legende" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5424 pos=21,0.1,262 zeile=5cm k=1.00 brett=- art=eigen
+SCHRIFT 126 "Chef vom Ganzen" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5427 pos=21,0.1,262 zeile=5cm k=1.00 brett=- art=eigen
+SCHRIFT 127 "Baumeister" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5430 pos=22,0.1,262 zeile=7cm k=1.00 brett=- art=eigen
+SCHRIFT 128 "Zusammen stark" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5433 pos=22,0.1,262 zeile=5cm k=1.00 brett=- art=eigen
+SCHRIFT 129 "Reiter" bei=Rangtafel/@MeshInstance3D@5339/@Label3D@5436 pos=23,0.1,262 zeile=8cm k=1.00 brett=- art=eigen
+SCHRIFT 130 "RITZ-SAMMLUNG" bei=RitzTafel/@Label3D@5490 pos=10,2.7,278 zeile=17cm k=1.25 brett=1.60x0.30 art=papier
+SCHRIFT 131 "WELTKARTE" bei=Kartentisch/@Label3D@5584 pos=-9,1.0,278 zeile=10cm k=1.05 brett=0.98x0.16 art=papier
+SCHRIFT 132 "UNSER TEAM" bei=TeamBrett/@Label3D@5594 pos=-7,2.3,281 zeile=21cm k=1.56 brett=2.01x0.32 art=papier
+SCHRIFT 133 "ERKUNDUNG" bei=ExpeditionsTor/@Label3D@5759 pos=0,2.5,205 zeile=26cm k=1.94 brett=2.14x0.40 art=papier
+SCHRIFT 134 "LOGBUCH" bei=ExpeditionsTor/@Label3D@5760 pos=4,2.3,206 zeile=16cm k=1.46 brett=1.15x0.25 art=papier
+SCHRIFT 135 "???" bei=Museum/@Node3D@5780/@Label3D@5805 pos=45,0.5,245 zeile=10cm k=0.93 brett=5.70x0.30 art=papier
+SCHRIFT 136 "???" bei=Museum/@Node3D@5780/@Label3D@5808 pos=45,0.5,246 zeile=10cm k=0.93 brett=5.70x0.30 art=papier
+SCHRIFT 137 "???" bei=Museum/@Node3D@5780/@Label3D@5811 pos=45,0.5,247 zeile=10cm k=0.93 brett=5.70x0.30 art=papier
+SCHRIFT 138 "???" bei=Museum/@Node3D@5780/@Label3D@5814 pos=45,0.5,248 zeile=10cm k=0.93 brett=5.70x0.30 art=papier
+SCHRIFT 139 "???" bei=Museum/@Node3D@5780/@Label3D@5817 pos=45,0.5,249 zeile=10cm k=0.93 brett=5.70x0.30 art=papier
+SCHRIFT 140 "???" bei=Museum/@Node3D@5780/@Label3D@5820 pos=45,0.5,250 zeile=10cm k=0.93 brett=5.70x0.30 art=papier
+SCHRIFT 141 "???" bei=Museum/@Node3D@5780/@Label3D@5823 pos=53,0.5,245 zeile=10cm k=0.97 brett=5.70x0.30 art=papier
+SCHRIFT 142 "???" bei=Museum/@Node3D@5780/@Label3D@5826 pos=53,0.5,247 zeile=10cm k=0.97 brett=5.70x0.30 art=papier
+SCHRIFT 143 "???" bei=Museum/@Node3D@5780/@Label3D@5829 pos=53,0.5,248 zeile=10cm k=0.97 brett=5.70x0.30 art=papier
+SCHRIFT 144 "???" bei=Museum/@Node3D@5780/@Label3D@5832 pos=53,0.5,249 zeile=10cm k=0.97 brett=5.70x0.30 art=papier
+SCHRIFT 145 "???" bei=Museum/@Node3D@5780/@Label3D@5836 pos=53,0.5,250 zeile=10cm k=0.97 brett=5.70x0.30 art=papier
+SCHRIFT 146 "MUSEUM" bei=Museum/@Label3D@5781 pos=49,3.9,242 zeile=38cm k=1.31 brett=4.54x0.58 art=papier
+SCHRIFT 147 "FOSSILIEN & STEINE" bei=Museum/@Label3D@5788 pos=44,2.8,248 zeile=33cm k=2.47 brett=3.64x0.60 art=papier
+SCHRIFT 148 "FUNDSTÜCKE" bei=Museum/@Label3D@5789 pos=55,2.8,248 zeile=35cm k=2.60 brett=3.64x0.60 art=papier
+SCHRIFT 149 "SELTENE HÖLZER" bei=Museum/@Label3D@5790 pos=49,3.5,252 zeile=39cm k=2.58 brett=3.94x0.60 art=papier
+SCHRIFT 150 "???" bei=Museum/@Label3D@5840 pos=46,0.9,252 zeile=11cm k=1.00 brett=- art=papier
+SCHRIFT 151 "???" bei=Museum/@Label3D@5844 pos=48,0.9,252 zeile=11cm k=1.00 brett=- art=papier
+SCHRIFT 152 "???" bei=Museum/@Label3D@5848 pos=50,0.9,252 zeile=11cm k=1.00 brett=- art=papier
+SCHRIFT 153 "???" bei=Museum/@Label3D@5852 pos=52,0.9,252 zeile=11cm k=1.00 brett=- art=papier
+SCHRIFT 154 "???" bei=Museum/@Label3D@5856 pos=46,2.1,252 zeile=11cm k=1.00 brett=- art=papier
+SCHRIFT 155 "???" bei=Museum/@Label3D@5860 pos=48,2.1,252 zeile=11cm k=1.00 brett=- art=papier
+SCHRIFT 156 "???" bei=Museum/@Label3D@5864 pos=50,2.1,252 zeile=11cm k=1.00 brett=- art=papier
+SCHRIFT 157 "???" bei=Museum/@Label3D@5868 pos=52,2.1,252 zeile=11cm k=1.00 brett=- art=papier
+SCHRIFT 158 "KOKOS-PUNSCH" bei=Taverne/@Node3D@5888/@Label3D@5893 pos=33,0.8,248 zeile=11cm k=1.00 brett=- art=hell
+SCHRIFT 159 "BANANEN-LIMO" bei=Taverne/@Node3D@5888/@Label3D@5897 pos=34,0.8,248 zeile=11cm k=1.00 brett=- art=hell
+SCHRIFT 160 "WIRTS-SPEZIAL" bei=Taverne/@Node3D@5888/@Label3D@5901 pos=35,0.8,248 zeile=11cm k=1.00 brett=- art=hell
+SCHRIFT 161 "TAVERNE ZUM DICKEN STAMM" bei=Taverne/@Node3D@5888/@Label3D@5903 pos=36,2.8,241 zeile=24cm k=1.34 brett=3.94x0.46 art=papier
+SCHRIFT 162 "GÄRTNEREI" bei=Gaertnerei/@Label3D@5958 pos=-33,2.8,263 zeile=34cm k=0.96 brett=2.70x0.51 art=papier
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 163 "BANANE" bei=Gaertnerei/@Label3D@5961 pos=-32,0.3,262 zeile=22cm k=1.29 brett=1.04x0.34 art=papier
+SCHRIFT 164 "BANANE" bei=Gaertnerei/@Label3D@5970 pos=-35,0.3,262 zeile=22cm k=1.29 brett=1.04x0.34 art=papier
+SCHRIFT 165 "KOKOSNUSS" bei=Gaertnerei/@Label3D@5979 pos=-32,0.3,260 zeile=16cm k=0.94 brett=1.04x0.34 art=papier
+SCHRIFT 166 "KOKOSNUSS" bei=Gaertnerei/@Label3D@5988 pos=-35,0.3,260 zeile=16cm k=0.94 brett=1.04x0.34 art=papier
+SCHRIFT 167 "MELONE" bei=Gaertnerei/@Label3D@5997 pos=-32,0.3,258 zeile=22cm k=1.28 brett=1.04x0.34 art=papier
+SCHRIFT 168 "MELONE" bei=Gaertnerei/@Label3D@6006 pos=-35,0.3,258 zeile=22cm k=1.28 brett=1.04x0.34 art=papier
+SCHRIFT 169 "BAUMHAUS" bei=Gaertnerei/@Label3D@6036 pos=-40,6.2,262 zeile=41cm k=1.13 brett=2.90x0.62 art=papier
+SCHRIFT 170 "KAPI-STALL" bei=KapiStall/@Label3D@6054 pos=-24,2.4,262 zeile=35cm k=1.19 brett=2.50x0.54 art=papier
+SCHRIFT 171 "KAPI-STALL" bei=KapiStall/@Label3D@6056 pos=-27,1.5,262 zeile=26cm k=1.28 brett=1.84x1.04 art=papier
+SCHRIFT mit 171 "AUSBAU" bei=KapiStall/@Label3D@6057 pos=-27,1.0,262 zeile=35cm k=1.28 brett=1.84x1.04 art=papier
+SCHRIFT 172 "FOTO-WAND" bei=FotoWand/@Label3D@6076 pos=12,3.2,229 zeile=26cm k=1.44 brett=2.96x0.39 art=papier
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 173 "BONSAI-BANK" bei=NaturEcke/@Label3D@6118 pos=-59,0.6,262 zeile=13cm k=1.00 brett=- art=hell
+SCHRIFT 174 "BLÄTTER" bei=NaturEcke/@Label3D@6121 pos=-56,0.6,262 zeile=16cm k=1.19 brett=0.80x0.26 art=papier
+SCHRIFT 175 "FOTOS" bei=NaturEcke/@Label3D@6124 pos=-63,0.6,262 zeile=17cm k=1.25 brett=0.80x0.26 art=papier
+SCHRIFT versteckt "HEUTE" bei=WetterWette/@Label3D@6155 pos=-1,-58.1,-0 zeile=13cm k=1.00 brett=- art=papier
+SCHRIFT versteckt "WETTER-WETTE" bei=WetterWette/@Label3D@6156 pos=0,-57.8,-0 zeile=12cm k=1.00 brett=- art=hell
+SCHRIFT versteckt "MORGEN?" bei=WetterWette/@Label3D@6157 pos=1,-58.5,-0 zeile=17cm k=1.00 brett=- art=hell
+SCHRIFT versteckt "WUNSCHBRUNNEN" bei=Wunschbrunnen/@Label3D@6170 pos=0,-57.4,-1 zeile=13cm k=1.00 brett=- art=papier
+SCHRIFT versteckt "KRAM-REGAL" bei=Flohmarkt/@Label3D@6229 pos=2,-57.5,0 zeile=13cm k=1.00 brett=- art=papier
+SCHRIFT versteckt "AFFEN-FLOHMARKT" bei=Flohmarkt/@Label3D@6230 pos=-1,-59.8,-1 zeile=14cm k=1.00 brett=- art=papier
+SCHRIFT versteckt "STAMM-REKORDE" bei=MessTafel/@Label3D@6277 pos=0,-58.0,-0 zeile=13cm k=1.00 brett=- art=hell
+SCHRIFT versteckt "10" bei=MessTafel/@Label3D@6282 pos=-1,-59.2,-0 zeile=12cm k=1.00 brett=- art=papier
+SCHRIFT versteckt "20" bei=MessTafel/@Label3D@6283 pos=-1,-58.4,-0 zeile=12cm k=1.00 brett=- art=papier
+SCHRIFT versteckt "30" bei=MessTafel/@Label3D@6284 pos=-1,-57.7,-0 zeile=12cm k=1.00 brett=- art=papier
+SCHRIFT versteckt "40" bei=MessTafel/@Label3D@6285 pos=-1,-56.9,-0 zeile=12cm k=1.00 brett=- art=papier
+SCHRIFT 176 "AUSSICHTSTURM" bei=AussichtsTurm/@Label3D@6451 pos=19,2.7,189 zeile=22cm k=1.12 brett=2.52x0.34 art=papier
+SCHRIFT 177 "WOCHEN-WETTBEWERB" bei=WochenWettbewerb/@Label3D@6509 pos=51,3.0,261 zeile=17cm k=1.28 brett=2.36x0.41 art=papier
+SCHRIFT 178 "POKALE" bei=WochenWettbewerb/@Label3D@6510 pos=43,2.5,261 zeile=22cm k=1.76 brett=1.69x0.34 art=papier
+SCHRIFT 179 "SKULPTUREN-PARK" bei=SkulpturenPark/@Label3D@6561 pos=24,2.8,231 zeile=26cm k=1.78 brett=2.73x0.44 art=papier
+SCHRIFT 180 "VORLAGEN" bei=SkulpturenPark/_Label3D_6561 pos=29,1.8,224 zeile=23cm k=2.37 brett=2.81x0.36 art=papier
+SCHRIFT 181 "HOLZFÄLLER-VIERTEL" bei=HolzfaellerViertel/@Label3D@6614 pos=0,2.8,349 zeile=36cm k=1.24 brett=4.40x0.75 art=papier
+SCHRIFT 182 "HOLZFÄLLER-VIERTEL" bei=HolzfaellerViertel/@Label3D@6615 pos=0,2.8,349 zeile=36cm k=1.24 brett=4.40x0.75 art=papier
+SCHRIFT 183 "BAUPLATZ/Hier ist viel Platz zum Bauen" bei=HolzfaellerViertel/@Label3D@6632 pos=-5,1.2,352 zeile=10cm k=0.92 brett=1.50x0.55 art=papier
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 184 "WERKSTATT" bei=Hallenbau_Werkstatthalle/@Label3D@6643 pos=32,5.8,277 zeile=95cm k=1.00 brett=- art=eigen
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 185 "WERKBANK" bei=Hallenbau_Werkstatthalle/@Label3D@6645 pos=24,3.4,277 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT mit 185 "Basteln und Camp ausbauen" bei=Hallenbau_Werkstatthalle/@Label3D@6646 pos=24,3.0,277 zeile=23cm k=1.00 brett=- art=eigen
+SCHRIFT 186 "ÄXTE" bei=Hallenbau_Werkstatthalle/@Label3D@6648 pos=30,3.4,277 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT mit 186 "Axt wechseln und verbessern" bei=Hallenbau_Werkstatthalle/@Label3D@6649 pos=30,3.0,277 zeile=21cm k=1.00 brett=- art=eigen
+SCHRIFT 187 "KETTENSÄGE" bei=Hallenbau_Werkstatthalle/@Label3D@6651 pos=34,3.4,277 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT mit 187 "Teile einbauen" bei=Hallenbau_Werkstatthalle/@Label3D@6652 pos=34,3.0,277 zeile=23cm k=1.00 brett=- art=eigen
+SCHRIFT 188 "SPITZHACKE" bei=Hallenbau_Werkstatthalle/@Label3D@6654 pos=39,3.4,277 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT mit 188 "Mit Erz verbessern" bei=Hallenbau_Werkstatthalle/@Label3D@6655 pos=39,3.0,277 zeile=23cm k=1.00 brett=- art=eigen
+SCHRIFT 189 "WERKZEUGE" bei=Hallenbau_Werkstatthalle/@Label3D@6657 pos=43,3.4,277 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT mit 189 "Neue Werkzeuge kaufen" bei=Hallenbau_Werkstatthalle/@Label3D@6658 pos=43,3.0,277 zeile=23cm k=1.00 brett=- art=eigen
+SCHRIFT 190 "HOLZLAGER" bei=Hallenbau_Lagerhalle/@Label3D@6663 pos=14,5.8,299 zeile=95cm k=1.00 brett=- art=eigen
+SCHRIFT 191 "HOLZLAGER" bei=Hallenbau_Lagerhalle/@Label3D@6665 pos=8,3.4,299 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT mit 191 "Holz zum Bauen ablegen" bei=Hallenbau_Lagerhalle/@Label3D@6666 pos=8,3.0,299 zeile=23cm k=1.00 brett=- art=eigen
+SCHRIFT mit 190 "ROHSTOFFE" bei=Hallenbau_Lagerhalle/@Label3D@6668 pos=14,3.4,299 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT 192 "Harz, Kohle und Erz ablegen" bei=Hallenbau_Lagerhalle/@Label3D@6669 pos=14,3.0,299 zeile=23cm k=1.00 brett=- art=eigen
+SCHRIFT 193 "SCHUBKARREN" bei=Hallenbau_Lagerhalle/@Label3D@6671 pos=20,3.4,299 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT mit 193 "Karre nehmen, mehr tragen" bei=Hallenbau_Lagerhalle/@Label3D@6672 pos=20,3.0,299 zeile=23cm k=1.00 brett=- art=eigen
+SCHRIFT 194 "MARKTHALLE" bei=Hallenbau_Markthalle/@Label3D@6677 pos=-53,5.8,276 zeile=95cm k=1.00 brett=- art=eigen
+SCHRIFT 195 "HOLZPREISE" bei=Hallenbau_Markthalle/@Label3D@6679 pos=-45,3.4,277 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT mit 195 "Welches Holz heute viel bringt" bei=Hallenbau_Markthalle/@Label3D@6680 pos=-45,3.0,277 zeile=23cm k=1.00 brett=- art=eigen
+SCHRIFT 196 "AUKTION" bei=Hallenbau_Markthalle/@Label3D@6682 pos=-51,3.4,277 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT mit 196 "Holz versteigern, mit Glück" bei=Hallenbau_Markthalle/@Label3D@6683 pos=-51,3.0,277 zeile=23cm k=1.00 brett=- art=eigen
+SCHRIFT 197 "AFFEN-ABWEHR" bei=Hallenbau_Markthalle/@Label3D@6685 pos=-57,3.4,277 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT mit 197 "Sachen gegen Affen kaufen" bei=Hallenbau_Markthalle/@Label3D@6686 pos=-57,3.0,277 zeile=23cm k=1.00 brett=- art=eigen
+SCHRIFT 198 "BÄCKEREI" bei=Hallenbau_Markthalle/@Label3D@6688 pos=-62,3.4,277 zeile=36cm k=1.00 brett=- art=eigen
+SCHRIFT mit 198 "Brot macht dich stärker" bei=Hallenbau_Markthalle/@Label3D@6689 pos=-62,3.0,277 zeile=23cm k=1.00 brett=- art=eigen
+SCHRIFT versteckt "TEMPEL" bei=Tempel/@Label3D@6801 pos=77,4.9,175 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "TEMPEL" bei=@Node3D@6802/@Label3D@6823 pos=-221,4.9,45 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "TEMPEL" bei=@Node3D@6824/@Label3D@6845 pos=316,4.9,515 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "TEMPEL" bei=@Node3D@6846/@Label3D@6867 pos=-354,4.9,779 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "TEMPEL" bei=@Node3D@6868/@Label3D@6889 pos=762,4.9,514 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "Wächst immer wieder nach" bei=@Node3D@6890/@Label3D@6904 pos=-77,4.0,270 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "FABRIK-GELÄNDE" bei=@Node3D@6905/@Node3D@6945/@Label3D@6956 pos=77,4.0,270 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "FABRIK" bei=@Node3D@6905/@Label3D@6957 pos=92,8.6,266 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "BAUPLATZ/Bandsäge" bei=@Node3D@6905/@Node3D@6958/@Label3D@7004 pos=86,2.2,270 zeile=28cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "BAUPLATZ/Recycler" bei=@Node3D@6905/@Node3D@6959/@Label3D@7006 pos=86,2.2,277 zeile=28cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "BAUPLATZ/Trocken-Ofen" bei=@Node3D@6905/@Node3D@6960/@Label3D@7008 pos=92,2.2,270 zeile=28cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "BAUPLATZ/Schreinerei" bei=@Node3D@6905/@Node3D@6961/@Label3D@7010 pos=98,2.2,270 zeile=28cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "BAUPLATZ/Verkaufskiste" bei=@Node3D@6905/@Node3D@6962/@Label3D@7012 pos=103,2.2,270 zeile=28cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "TRICHTER/Holz hier abwerfen" bei=@Node3D@6905/@Node3D@6963/@Label3D@6972 pos=81,4.6,270 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7162/@Node3D@7151/@Label3D@7160 pos=86,1.9,268 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7162/@Label3D@7167 pos=86,1.3,268 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7179/@Node3D@7168/@Label3D@7177 pos=-67,1.9,210 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7179/@Label3D@7184 pos=-66,1.3,210 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7196/@Node3D@7185/@Label3D@7194 pos=-31,1.9,356 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7196/@Label3D@7201 pos=-31,1.3,356 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7213/@Node3D@7202/@Label3D@7211 pos=-126,1.9,253 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7213/@Label3D@7218 pos=-125,1.3,253 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7230/@Node3D@7219/@Label3D@7228 pos=-6,1.9,388 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7230/@Label3D@7235 pos=-6,1.3,388 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7247/@Node3D@7236/@Label3D@7245 pos=73,1.9,359 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7247/@Label3D@7252 pos=74,1.3,359 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7264/@Node3D@7253/@Label3D@7262 pos=103,1.9,159 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7264/@Label3D@7269 pos=103,1.3,159 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7281/@Node3D@7270/@Label3D@7279 pos=109,1.9,158 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7281/@Label3D@7286 pos=109,1.3,158 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7298/@Node3D@7287/@Label3D@7296 pos=-29,1.9,130 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7298/@Label3D@7303 pos=-28,1.3,130 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7315/@Node3D@7304/@Label3D@7313 pos=126,1.9,95 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7315/@Label3D@7320 pos=126,1.3,95 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7332/@Node3D@7321/@Label3D@7330 pos=55,1.9,451 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7332/@Label3D@7337 pos=55,1.3,451 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7349/@Node3D@7338/@Label3D@7347 pos=-43,1.9,97 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7349/@Label3D@7354 pos=-42,1.3,97 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7366/@Node3D@7355/@Label3D@7364 pos=163,1.9,444 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7366/@Label3D@7371 pos=164,1.3,444 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7383/@Node3D@7372/@Label3D@7381 pos=4,1.9,58 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7383/@Label3D@7388 pos=4,1.3,58 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7400/@Node3D@7389/@Label3D@7398 pos=185,1.9,298 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7400/@Label3D@7405 pos=185,1.3,298 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7417/@Node3D@7406/@Label3D@7415 pos=-194,1.9,115 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7417/@Label3D@7422 pos=-194,1.3,115 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7434/@Node3D@7423/@Label3D@7432 pos=241,1.9,194 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7434/@Label3D@7439 pos=242,1.3,194 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7451/@Node3D@7440/@Label3D@7449 pos=209,1.9,311 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7451/@Label3D@7456 pos=209,1.3,311 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7468/@Node3D@7457/@Label3D@7466 pos=-327,1.9,172 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7468/@Label3D@7473 pos=-326,1.3,172 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7485/@Node3D@7474/@Label3D@7483 pos=26,1.9,-16 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7485/@Label3D@7490 pos=27,1.3,-16 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7502/@Node3D@7491/@Label3D@7500 pos=115,1.9,570 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7502/@Label3D@7507 pos=115,1.3,570 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7519/@Node3D@7508/@Label3D@7517 pos=297,1.9,418 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7519/@Label3D@7524 pos=298,1.3,418 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7536/@Node3D@7525/@Label3D@7534 pos=227,1.9,601 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7536/@Label3D@7541 pos=227,1.3,601 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7553/@Node3D@7542/@Label3D@7551 pos=-446,1.9,284 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7553/@Label3D@7558 pos=-446,1.3,284 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7570/@Node3D@7559/@Label3D@7568 pos=55,1.9,-122 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7570/@Label3D@7575 pos=55,1.3,-122 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7587/@Node3D@7576/@Label3D@7585 pos=229,1.9,647 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7587/@Label3D@7592 pos=229,1.3,647 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7604/@Node3D@7593/@Label3D@7602 pos=-39,1.9,694 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7604/@Label3D@7609 pos=-38,1.3,694 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7621/@Node3D@7610/@Label3D@7619 pos=-447,1.9,129 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7621/@Label3D@7626 pos=-446,1.3,129 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7638/@Node3D@7627/@Label3D@7636 pos=153,1.9,727 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7638/@Label3D@7643 pos=153,1.3,727 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7655/@Node3D@7644/@Label3D@7653 pos=-77,1.9,725 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7655/@Label3D@7660 pos=-77,1.3,725 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7672/@Node3D@7661/@Label3D@7670 pos=94,1.9,-230 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7672/@Label3D@7677 pos=94,1.3,-230 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7689/@Node3D@7678/@Label3D@7687 pos=134,1.9,-186 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7689/@Label3D@7694 pos=134,1.3,-186 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7706/@Node3D@7695/@Label3D@7704 pos=-18,1.9,762 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7706/@Label3D@7711 pos=-18,1.3,762 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7723/@Node3D@7712/@Label3D@7721 pos=-160,1.9,851 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7723/@Label3D@7728 pos=-159,1.3,851 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7740/@Node3D@7729/@Label3D@7738 pos=486,1.9,-140 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7740/@Label3D@7745 pos=486,1.3,-140 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7757/@Node3D@7746/@Label3D@7755 pos=37,1.9,807 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7757/@Label3D@7762 pos=38,1.3,807 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7774/@Node3D@7763/@Label3D@7772 pos=324,1.9,854 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7774/@Label3D@7779 pos=324,1.3,854 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7791/@Node3D@7780/@Label3D@7789 pos=561,1.9,614 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7791/@Label3D@7796 pos=562,1.3,614 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7808/@Node3D@7797/@Label3D@7806 pos=-71,1.9,-336 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7808/@Label3D@7813 pos=-71,1.3,-336 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7825/@Node3D@7814/@Label3D@7823 pos=502,1.9,284 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7825/@Label3D@7830 pos=502,1.3,284 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7842/@Node3D@7831/@Label3D@7840 pos=-673,1.9,436 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7842/@Label3D@7847 pos=-673,1.3,436 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7859/@Node3D@7848/@Label3D@7857 pos=-25,1.9,973 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7859/@Label3D@7864 pos=-25,1.3,973 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7876/@Node3D@7865/@Label3D@7874 pos=-538,1.9,-78 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7876/@Label3D@7881 pos=-537,1.3,-78 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7893/@Node3D@7882/@Label3D@7891 pos=680,1.9,-422 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7893/@Label3D@7898 pos=680,1.3,-422 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7910/@Node3D@7899/@Label3D@7908 pos=686,1.9,5 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7910/@Label3D@7915 pos=687,1.3,5 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7927/@Node3D@7916/@Label3D@7925 pos=316,1.9,1074 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7927/@Label3D@7932 pos=317,1.3,1074 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7944/@Node3D@7933/@Label3D@7942 pos=612,1.9,355 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7944/@Label3D@7949 pos=613,1.3,355 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7961/@Node3D@7950/@Label3D@7959 pos=-606,1.9,-92 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7961/@Label3D@7966 pos=-606,1.3,-92 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7978/@Node3D@7967/@Label3D@7976 pos=683,1.9,251 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7978/@Label3D@7983 pos=684,1.3,251 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@7995/@Node3D@7984/@Label3D@7993 pos=-697,1.9,-115 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@7995/@Label3D@8000 pos=-696,1.3,-115 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8012/@Node3D@8001/@Label3D@8010 pos=75,1.9,1142 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8012/@Label3D@8017 pos=75,1.3,1142 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8029/@Node3D@8018/@Label3D@8027 pos=-772,1.9,750 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8029/@Label3D@8034 pos=-771,1.3,750 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8046/@Node3D@8035/@Label3D@8044 pos=788,1.9,144 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8046/@Label3D@8051 pos=789,1.3,144 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8063/@Node3D@8052/@Label3D@8061 pos=814,1.9,-60 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8063/@Label3D@8068 pos=814,1.3,-60 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8080/@Node3D@8069/@Label3D@8078 pos=-423,1.9,1022 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8080/@Label3D@8085 pos=-422,1.3,1022 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8097/@Node3D@8086/@Label3D@8095 pos=-567,1.9,-552 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8097/@Label3D@8102 pos=-566,1.3,-552 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8114/@Node3D@8103/@Label3D@8112 pos=-132,1.9,-687 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8114/@Label3D@8119 pos=-132,1.3,-687 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8131/@Node3D@8120/@Label3D@8129 pos=-658,1.9,859 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8131/@Label3D@8136 pos=-657,1.3,859 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8148/@Node3D@8137/@Label3D@8146 pos=-323,1.9,-650 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8148/@Label3D@8153 pos=-323,1.3,-650 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8165/@Node3D@8154/@Label3D@8163 pos=-25,1.9,-791 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8165/@Label3D@8170 pos=-24,1.3,-791 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8182/@Node3D@8171/@Label3D@8180 pos=-323,1.9,-749 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8182/@Label3D@8187 pos=-323,1.3,-749 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8199/@Node3D@8188/@Label3D@8197 pos=51,1.9,1497 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8199/@Label3D@8204 pos=52,1.3,1497 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8216/@Node3D@8205/@Label3D@8214 pos=-1325,1.9,692 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8216/@Label3D@8221 pos=-1325,1.3,692 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8233/@Node3D@8222/@Label3D@8231 pos=502,1.9,1499 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8233/@Label3D@8238 pos=502,1.3,1499 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8250/@Node3D@8239/@Label3D@8248 pos=-284,1.9,-821 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8250/@Label3D@8255 pos=-284,1.3,-821 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8267/@Node3D@8256/@Label3D@8265 pos=1132,1.9,857 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8267/@Label3D@8272 pos=1132,1.3,857 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8284/@Node3D@8273/@Label3D@8282 pos=1082,1.9,-260 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8284/@Label3D@8289 pos=1082,1.3,-260 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8301/@Node3D@8290/@Label3D@8299 pos=-699,1.9,985 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8301/@Label3D@8306 pos=-699,1.3,985 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8318/@Node3D@8307/@Label3D@8316 pos=-1411,1.9,198 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8318/@Label3D@8323 pos=-1411,1.3,198 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8335/@Node3D@8324/@Label3D@8333 pos=-751,1.9,1019 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8335/@Label3D@8340 pos=-751,1.3,1019 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8352/@Node3D@8341/@Label3D@8350 pos=-233,1.9,-1053 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8352/@Label3D@8357 pos=-232,1.3,-1053 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8369/@Node3D@8358/@Label3D@8367 pos=-1018,1.9,-477 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8369/@Label3D@8374 pos=-1017,1.3,-477 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8386/@Node3D@8375/@Label3D@8384 pos=-971,1.9,-836 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8386/@Label3D@8391 pos=-971,1.3,-836 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8403/@Node3D@8392/@Label3D@8401 pos=-1570,1.9,330 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8403/@Label3D@8408 pos=-1570,1.3,330 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "* * *" bei=@StaticBody3D@8420/@Node3D@8409/@Label3D@8418 pos=-1027,1.9,-716 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "z Z z" bei=@StaticBody3D@8420/@Label3D@8425 pos=-1026,1.3,-716 zeile=26cm k=1.00 brett=- art=kamera
+SCHRIFT 199 "MEGA-BAUM/[||||||||||||||||||||]  2.00 Bio" bei=@Node3D@8426/@Label3D@8442 pos=0,76.0,-1177 zeile=32cm k=1.00 brett=- art=kamera
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@8446/@Label3D@8583 pos=98,7.0,290 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@8446/@Label3D@8584 pos=60,7.0,361 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@8446/@Label3D@8585 pos=-20,7.0,371 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@8446/@Label3D@8586 pos=-84,7.0,326 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@8446/@Label3D@8587 pos=-105,7.0,249 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@8446/@Label3D@8588 pos=-55,7.0,187 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@8446/@Label3D@8589 pos=20,7.0,170 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT versteckt "ZONE 2: KIEFERNHAIN" bei=@Node3D@8446/@Label3D@8590 pos=88,7.0,212 zeile=30cm k=1.00 brett=- art=kamera
+SCHRIFT 200 "Lv 1  Holzfäller69/« Grünschnabel »" bei=@CharacterBody3D@8740/@Label3D@8788 pos=2,2.7,275 zeile=20cm k=1.00 brett=- art=kamera
+SCHRIFT 201 "Schmiede" bei=@Label3D@8805 pos=59,1.2,276 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 202 "Schmiede" bei=@Label3D@8806 pos=59,1.2,276 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 203 "Sägemühle" bei=@Label3D@8807 pos=25,1.2,300 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 204 "Sägemühle" bei=@Label3D@8808 pos=25,1.2,300 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 205 "Garage" bei=@Label3D@8809 pos=22,1.2,308 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 206 "Garage" bei=@Label3D@8810 pos=22,1.2,308 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 207 "Gärtnerei" bei=@Label3D@8811 pos=-44,1.2,264 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 208 "Gärtnerei" bei=@Label3D@8812 pos=-44,1.2,264 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 209 "Denkmal" bei=@Label3D@8813 pos=-6,1.2,192 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 210 "Denkmal" bei=@Label3D@8814 pos=-6,1.2,192 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 211 "Schreinerei" bei=@Label3D@8815 pos=52,1.2,300 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 212 "Schreinerei" bei=@Label3D@8816 pos=52,1.2,300 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 213 "Helfer-Werkplatz" bei=@Label3D@8817 pos=4,1.2,315 zeile=18cm k=1.00 brett=- art=eigen
+SCHRIFT 214 "Helfer-Werkplatz" bei=@Label3D@8818 pos=4,1.2,315 zeile=18cm k=1.00 brett=- art=eigen
+SCHRIFT 215 "Baumschule" bei=@Label3D@8819 pos=-4,1.2,325 zeile=26cm k=1.00 brett=- art=eigen
+SCHRIFT 216 "Baumschule" bei=@Label3D@8820 pos=-4,1.2,325 zeile=26cm k=1.00 brett=- art=eigen
+SCHRIFT 217 "Karawanen-Markt" bei=@Label3D@8821 pos=-25,1.2,300 zeile=18cm k=1.00 brett=- art=eigen
+SCHRIFT 218 "Karawanen-Markt" bei=@Label3D@8822 pos=-25,1.2,300 zeile=18cm k=1.00 brett=- art=eigen
+SCHRIFT 219 "Holz-Laster" bei=@Label3D@8823 pos=-30,1.2,300 zeile=26cm k=1.00 brett=- art=eigen
+SCHRIFT 220 "Holz-Laster" bei=@Label3D@8824 pos=-30,1.2,300 zeile=26cm k=1.00 brett=- art=eigen
+SCHRIFT 221 "Luftschiff" bei=@Label3D@8825 pos=-20,1.2,308 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 222 "Luftschiff" bei=@Label3D@8826 pos=-20,1.2,308 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 223 "Waschbach" bei=@Label3D@8827 pos=-56,1.2,300 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 224 "Waschbach" bei=@Label3D@8828 pos=-56,1.2,300 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 225 "Kleiderschrank" bei=@Label3D@8829 pos=-53,1.2,264 zeile=21cm k=1.00 brett=- art=eigen
+SCHRIFT 226 "Kleiderschrank" bei=@Label3D@8830 pos=-53,1.2,264 zeile=21cm k=1.00 brett=- art=eigen
+SCHRIFT 227 "Tierhaus" bei=@Label3D@8831 pos=-50,1.2,264 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 228 "Tierhaus" bei=@Label3D@8832 pos=-50,1.2,264 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 229 "Geschenke-Baum" bei=@Label3D@8833 pos=-4,1.2,247 zeile=18cm k=1.00 brett=- art=eigen
+SCHRIFT 230 "Geschenke-Baum" bei=@Label3D@8834 pos=-4,1.2,247 zeile=18cm k=1.00 brett=- art=eigen
+SCHRIFT 231 "Glücksrad" bei=@Label3D@8835 pos=60,1.2,240 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 232 "Glücksrad" bei=@Label3D@8836 pos=60,1.2,240 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 233 "Angelteich" bei=@Label3D@8837 pos=31,1.2,232 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 234 "Angelteich" bei=@Label3D@8838 pos=31,1.2,232 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 235 "Teleporter" bei=@Label3D@8839 pos=4,1.2,226 zeile=27cm k=1.00 brett=- art=eigen
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SCHRIFT 236 "Teleporter" bei=@Label3D@8840 pos=4,1.2,226 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 237 "Ur-Altar" bei=@Label3D@8841 pos=4,1.2,216 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 238 "Ur-Altar" bei=@Label3D@8842 pos=4,1.2,216 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 239 "Wächter-Tor" bei=@Label3D@8843 pos=-38,1.2,190 zeile=25cm k=1.00 brett=- art=eigen
+SCHRIFT 240 "Wächter-Tor" bei=@Label3D@8844 pos=-38,1.2,190 zeile=25cm k=1.00 brett=- art=eigen
+SCHRIFT 241 "Sternwarte" bei=@Label3D@8845 pos=-14,1.2,186 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 242 "Sternwarte" bei=@Label3D@8846 pos=-14,1.2,186 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 243 "Natur-Ecke" bei=@Label3D@8847 pos=-65,1.2,264 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT 244 "Natur-Ecke" bei=@Label3D@8848 pos=-65,1.2,264 zeile=27cm k=1.00 brett=- art=eigen
+SCHRIFT fertig 245
+WARNING: 4 RIDs of type "CanvasItem" were leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
+ERROR: 45 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: Texture with GL ID of 140: leaked 3564 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 191: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 192: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 193: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 194: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 195: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 196: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 121: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 198: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 199: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 200: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 201: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 202: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 203: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 204: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 205: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 206: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 207: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 210: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 211: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 212: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 213: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 214: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 215: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 216: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 217: leaked 2796202 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 218: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 219: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 221: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 222: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 174: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 224: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 225: leaked 2097152 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 226: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 227: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 228: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 229: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 230: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 231: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 232: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 233: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 176: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 235: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 236: leaked 699050 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 237: leaked 524288 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~ImageTexture (scene/resources/image_texture.cpp:241)
+ERROR: 49 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvancedE' were leaked at exit.
+ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=117
