@@ -408,21 +408,21 @@ _update_scan_actions: begin: Scanning actions... steps: 697
 	_update_scan_actions: step 51: bumerang.png
 	_update_scan_actions: step 52: eck_ameisen.png
 	_update_scan_actions: step 53: eck_bruecke.png
-	_update_scan_actions: step 54: eck_echo.png
-	_update_scan_actions: step 55: eck_gesicht.png
-	_update_scan_actions: step 56: eck_gold.png
-	_update_scan_actions: step 57: eck_hohl.png
-	_update_scan_actions: step 58: eck_huegel.png
-	_update_scan_actions: step 59: eck_kegel.png
-	_update_scan_actions: step 60: eck_klang.png
-	_update_scan_actions: step 61: eck_lager.png
-	_update_scan_actions: step 62: eck_loch1.png
-	_update_scan_actions: step 63: eck_loch2.png
-	_update_scan_actions: step 64: eck_loch3.png
-	_update_scan_actions: step 65: eck_loch4.png
-	_update_scan_actions: step 66: eck_nuss.png
-	_update_scan_actions: step 67: eck_papagei.png
-	_update_scan_actions: step 68: eck_pfahl.png
+	_update_scan_actions: step 54: eck_chor.png
+	_update_scan_actions: step 55: eck_echo.png
+	_update_scan_actions: step 56: eck_gesicht.png
+	_update_scan_actions: step 57: eck_gold.png
+	_update_scan_actions: step 58: eck_hohl.png
+	_update_scan_actions: step 59: eck_huegel.png
+	_update_scan_actions: step 60: eck_kegel.png
+	_update_scan_actions: step 61: eck_klang.png
+	_update_scan_actions: step 62: eck_lager.png
+	_update_scan_actions: step 63: eck_loch1.png
+	_update_scan_actions: step 64: eck_loch2.png
+	_update_scan_actions: step 65: eck_loch3.png
+	_update_scan_actions: step 66: eck_loch4.png
+	_update_scan_actions: step 67: eck_nuss.png
+	_update_scan_actions: step 68: eck_papagei.png
 	_update_scan_actions: step 69: eck_rad.png
 	_update_scan_actions: step 70: eck_rakete.png
 	_update_scan_actions: step 71: eck_regenbogen.png
@@ -1052,20 +1052,18 @@ _update_scan_actions: begin: Scanning actions... steps: 697
 	_update_scan_actions: step 695: titel.jpg
 	_update_scan_actions: step 696: icon.png
 _update_scan_actions: end
-reimport: begin: (Re)Importing Assets steps: 4
+reimport: begin: (Re)Importing Assets steps: 3
 	reimport: step 0: Preparing files to reimport...
 	reimport: step 1: Preparing files to reimport...
 	reimport: step 2: Preparing files to reimport...
-	reimport: step 3: Preparing files to reimport...
 	reimport: step 0: Executing pre-reimport operations...
 preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
 	preload_reimporting_scene: step 0: Analyzing scene [empty]
 	preload_reimporting_scene: step 1: Preparation done.
 preload_reimporting_scene: end
-	reimport: step 0: eck_rad.png
-	reimport: step 1: eck_suppe3.png
-	reimport: step 2: eck_suppe4.png
-	reimport: step 3: runden.glb
+	reimport: step 0: eck_chor.png
+	reimport: step 1: eck_uhr.png
+	reimport: step 2: runden.glb
 import: begin: Import Scene steps: 104
 	import: step 0: Importing Scene...
 	import: step 2: Running Custom Script...
@@ -1073,9 +1071,9 @@ import: begin: Import Scene steps: 104
 ERROR: Parameter "t" is null.
    at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
 import: end
-	reimport: step 4: Finalizing Asset Import...
+	reimport: step 3: Finalizing Asset Import...
 reimport: end
-update_script_paths_documentation: begin: Updating scripts documentation steps: 343
+update_script_paths_documentation: begin: Updating scripts documentation steps: 344
 	update_script_paths_documentation: step 0: noten.gd
 	update_script_paths_documentation: step 1: abendfeuer.gd
 	update_script_paths_documentation: step 2: abschied.gd
@@ -1299,9 +1297,9 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 220: ruhm.gd
 	update_script_paths_documentation: step 221: runde.gd
 	update_script_paths_documentation: step 222: runde_basis.gd
-	update_script_paths_documentation: step 223: runde_gross.gd
-	update_script_paths_documentation: step 224: runde_orte.gd
-	update_script_paths_documentation: step 225: runde_pfahl.gd
+	update_script_paths_documentation: step 223: runde_chor.gd
+	update_script_paths_documentation: step 224: runde_gross.gd
+	update_script_paths_documentation: step 225: runde_orte.gd
 	update_script_paths_documentation: step 226: runde_story.gd
 	update_script_paths_documentation: step 227: saegebau.gd
 	update_script_paths_documentation: step 228: sammler.gd
@@ -1420,7 +1418,7 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 341: zucht.gd
 	update_script_paths_documentation: step 342: zunft.gd
 update_script_paths_documentation: end
-reimport: begin: (Re)Importing Assets steps: 4
+reimport: begin: (Re)Importing Assets steps: 3
 	reimport: step 0: Executing post-reimport operations...
 reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
