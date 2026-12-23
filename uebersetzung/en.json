@@ -8807,5 +8807,14 @@
 "[E] Lore losschicken": "[E] Send the cart off",
 "[E] Hebel ziehen": "[E] Pull the lever",
 "[E] Aufheben": "[E] Pick up",
-"Zwergensachen: %d von %d. Die anderen liegen in der Tiefe.": "Dwarf things: %d of %d. The others lie in the Deep."
+"Zwergensachen: %d von %d. Die anderen liegen in der Tiefe.": "Dwarf things: %d of %d. The others lie in the Deep.",
+"Abstoßen": "Push off",
+"Paddeln": "Paddle",
+"Absetzen": "Put down",
+"Auftauchen": "Swim up",
+"Was ist das?": "What is it?",
+"Helfer rufen": "Call helpers",
+"Tipp auf etwas: einen Baum, ein Haus, einen Affen oder ein Bild am Rand. Dann steht da, was es ist.": "Tap anything: a tree, a building, a monkey or a picture at the edge. Then you can read what it is.",
+"30 FPS, spart Akku": "30 FPS, saves battery",
+"Dein Code: %s": "Your code: %s"
 }

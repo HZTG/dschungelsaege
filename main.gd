@@ -10032,11 +10032,11 @@ func _apply_settings() -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if cfg.vsync else DisplayServer.VSYNC_DISABLED)
 		if not OS.has_feature("mobile") and OS.get_cmdline_user_args().is_empty():  # Testläufe behalten ihre feste Fenstergröße
 			_vollbild_setzen(bool(cfg.vollbild))
-	vis_r = clampf(float(cfg.view), 60.0, 300.0)
+	vis_r = clampf(float(cfg.view), 60.0, 300.0) * (0.75 if mobile and int(cfg.quality) <= 0 else 1.0)
 	for key in chunk_vis:
 		for mmi in chunk_vis[key].inst:
 			mmi.visibility_range_end = vis_r
-	if mobile and wall_holder:
+	if mobile and wall_holder:  # die Hecken
 		for h in wall_holder.get_children():
 			if h is MultiMeshInstance3D:
 				h.visibility_range_end = vis_r + 40.0
@@ -10065,6 +10065,8 @@ func _apply_settings() -> void:
 		outline_mi.visible = ps > 1
 	if plants_root:
 		plants_root.visible = q > 0
+	if mobile:
+		_perf_stufe(q)
 	_ui_groesse()
 	if overlay and guistil:
 		overlay.scale = Vector2.ONE * guistil.groesse()
@@ -10371,7 +10373,7 @@ func _fill_settings() -> void:
 			_settings_option(g, "Pixel-Look", PIXEL_NAMES, int(cfg.pixel), func(i: int): _set_cfg("pixel", i))
 			var fps_names := []
 			for f in FPS_CHOICES:
-				fps_names.append("Ohne Grenze" if f == 0 else "%d FPS" % f)
+				fps_names.append("Ohne Grenze" if f == 0 else ("30 FPS, spart Akku" if f == 30 and mobile else "%d FPS" % f))
 			_settings_option(g, "Bilder pro Sekunde", fps_names, maxi(0, FPS_CHOICES.find(int(cfg.fps))), func(i: int): _set_cfg("fps", FPS_CHOICES[i]))
 			if not mobile:
 				_settings_check(g, "Ruhiges Bild (VSync)", "vsync")
@@ -13134,6 +13136,11 @@ func _shot() -> void:
 			local_player.pitch = -0.25
 	if "--handybild" in args and mobile:
 		touch.posen()
+	if "--handymess" in args:
+		var hm: Node = load("res://handymess.gd").new()
+		hm.main = self
+		add_child(hm)
+		shot_posen.append(["mess", hm.messen])
 	if "--team" in args and local_player:
 		my_inv = {"kokos": 3, "melone": 1, "joint": 2, "goldpilz": 1}
 		open_overlay("team")
@@ -22693,6 +22700,9 @@ func _sweep_knoepfe(n: Node) -> Array:
 const PERF_KLEIN := 6.0     # bis zu dieser Größe (m) gilt ein Modell als klein
 const PERF_MITTEL := 3.0    # Update 129: darunter kein Schatten (vorher 1,2 m: 34 % aller Zeichen-Aufrufe waren Schatten)
 const PERF_WINZIG := 1.2
+const PERF_GROSS := 20.0    # Handy: auch Dächer und Wände hören irgendwann auf, nur Wahrzeichen nicht
+const PERF_SICHT_GROSS := 110.0
+const PERF_STUFE := [0.65, 1.0, 1.4, 1.8]  # Handy: Sichtweite je Grafik-Stufe
 const PERF_SICHT := 150.0   # kleine Modelle verschwinden ab hier (Nebel deckt das)
 const PERF_SICHT_MITTEL := 70.0
 const PERF_SICHT_WINZIG := 35.0
@@ -22722,6 +22732,8 @@ func perf_tune() -> void:
 			if x is MeshInstance3D:
 				var mi := x as MeshInstance3D
 				mi.set_meta("perf", true)
+				if mobile and mi.mesh and mi.visibility_range_end > PERF_SICHT * weit and mi.get_aabb().size.length() * mi.global_basis.get_scale().length() < PERF_KLEIN:
+					mi.visibility_range_end = PERF_SICHT * weit  # Module mit eigener, weiter PC-Sichtweite
 				if mi.mesh and mi.visibility_range_end <= 0.0:
 					var a := mi.get_aabb()
 					var sk: Vector3 = mi.global_transform.basis.get_scale().abs()
@@ -22731,6 +22743,11 @@ func perf_tune() -> void:
 						mi.visibility_range_end_margin = 8.0
 						if gr < PERF_MITTEL:
 							mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+					elif mobile and gr < PERF_GROSS:
+						mi.visibility_range_end = PERF_SICHT_GROSS  # Dächer, Wände, Zäune: dahinter steht am Handy schon der Wald im Dunst
+						mi.visibility_range_end_margin = 8.0
+				if mobile:
+					_perf_sicht(mi)
 				_perf_teilen(mi)
 			elif x is OmniLight3D or x is SpotLight3D:
 				var li := x as Light3D
@@ -22748,11 +22765,38 @@ func perf_tune() -> void:
 					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * 300.0 * weit)
 			elif x is CPUParticles3D:
 				x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if mobile and x.visibility_range_end <= 0.0 and not x.has_meta("perf"):
+					x.set_meta("perf", true)
+					x.visibility_range_end = clampf(20.0 + 12.0 * x.lifetime * x.initial_velocity_max, 30.0, 110.0)  # Rauch weiter als Funken
 			st.append_array(x.get_children())
 	perf_laeuft = false
 
 
 var perf_laeuft := false
+var perf_sichten := {}       # Handy: Knoten-Nummer -> Sichtweite auf Stufe Mittel
+var perf_q := -1
+
+
+## Handy: Sichtweite passend zur Grafik-Stufe
+func _perf_sicht(mi: GeometryInstance3D) -> void:
+	if mi.visibility_range_end > 0.0:
+		perf_sichten[mi.get_instance_id()] = mi.visibility_range_end
+		mi.visibility_range_end *= PERF_STUFE[clampi(int(cfg.quality), 0, 3)]
+
+
+func _perf_stufe(q: int) -> void:
+	if q == perf_q:
+		return
+	var mal: float = PERF_STUFE[q] / PERF_STUFE[perf_q] if perf_q >= 0 else 1.0
+	perf_q = q
+	for id in perf_sichten.keys():
+		var mi := instance_from_id(id) as GeometryInstance3D
+		if mi == null:
+			perf_sichten.erase(id)
+		elif mi.visibility_range_end > 0.0:  # manche Module schalten sie zwischendurch ab
+			mi.visibility_range_end = perf_sichten[id] * PERF_STUFE[q]
+	if netze and mal != 1.0:
+		netze.sicht_mal(mal)
 
 
 ## Material und Kisten-Form mit Zwillingen teilen. Nur wenn sonst niemand darauf zeigt (kein Skript hält es fest,
