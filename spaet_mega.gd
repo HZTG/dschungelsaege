@@ -465,6 +465,8 @@ func bot() -> float:
 func fx(was: String, d: Array) -> void:
 	match was:
 		"stufe":
+			if int(d[0]) == 4:
+				tier_st = mf().get("d", []).map(func(_x): return 0)
 			_stufe_fx(int(d[0]))
 		"hieb":
 			_lokal(int(d[0]), float(d[1]))
@@ -863,6 +865,8 @@ func _baum_da() -> void:
 			st.mesh = neu_
 		var gesicht: Node3D = main.specials[0].face
 		gesicht.position.y = 7.2 if friedlich() and anteil(0) + float(s() == 8) > 0.0 else 9.0  # unter dem Balkon hervor schauen
+	if s() == 4 and tier_st.size() != mf().d.size():  # später dazugekommen oder frisch geladen
+		tier_st = mf().d.map(func(x): return -1 if float(x) >= 1.0 else 0)
 	if node:
 		zeigen()
 
@@ -1250,7 +1254,7 @@ func selbsttest() -> Array:
 					break
 			if not faellt:
 				f.append("mega fällt nicht")
-			main.mega_geschafft("Test")
+			main._damage_special(1, 0, main.tool_dmg_fuer(1))
 		else:
 			for n in 200:
 				if s() == 8:
