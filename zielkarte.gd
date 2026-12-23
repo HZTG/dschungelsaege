@@ -245,8 +245,10 @@ func _zeigen() -> void:
 	var ruhig: bool = m.hud2.ruhe()
 	text.visible = not ruhig
 	heute.text = m.funktionen.rueckkehr.kurz()
-	heute.visible = heute.text != "" and not ruhig
-	spar_box.visible = not spar.is_empty()
+	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
+	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
+	heute.visible = heute.text != "" and not ruhig and not lernt
+	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "")
 	strich.visible = spar_box.visible
 	if not spar.is_empty():
 		spar_lbl.text = tr(("Danach sparst du für: %s" if str(ziel.id).begins_with("kauf_") else "Du sparst für: %s") % spar.name)

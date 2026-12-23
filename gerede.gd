@@ -12,6 +12,7 @@ var stimme: AudioStreamPlayer3D
 var rest := 0.0
 var warte := 12.0
 var zuletzt := ""
+var sprecher: Node3D
 
 
 func bauen() -> void:
@@ -66,6 +67,7 @@ func sagt(wer: Node3D, text: String, sek := 5.0, hoch := 3.05) -> void:
 	if headless or wer == null or not is_instance_valid(wer):
 		return
 	rest = sek
+	sprecher = wer
 	blase.text = text
 	blase.global_position = wer.global_position + Vector3(0, hoch, 0)
 	blase.visible = true
@@ -79,6 +81,8 @@ func _process(delta: float) -> void:
 	if headless or main == null or not main.in_game or blase == null:
 		return
 	if rest > 0.0:
+		if wer_ruft(sprecher):
+			rest = 0.0
 		rest -= delta
 		blase.modulate.a = clampf(rest * 2.0, 0.0, 1.0)
 		blase.outline_modulate.a = blase.modulate.a
@@ -101,6 +105,16 @@ func _process(delta: float) -> void:
 	sagt(wer, s, 3.0 + s.length() * 0.045)
 
 
+## Sagt er gerade selbst etwas (Begrüßung im Museum, am Stand)? Dann macht unsere Blase Platz.
+func wer_ruft(wer: Node3D) -> bool:
+	for m in fk.module:
+		for feld in ["kurator", "rosi", "figur", "wirt", "gast", "hannes"]:
+			var f = m.get(feld)
+			if f is Dictionary and f.has("n") and is_same(f.n, wer):
+				return float(f.get("ruf", 0.0)) > 0.0
+	return false
+
+
 ## Wer steht gerade in der Nähe? Nur Leute, die einen Körper im Camp haben und selbst gerade nichts sagen.
 func naechster(p: Vector3) -> Node3D:
 	var best: Node3D = null
@@ -109,8 +123,10 @@ func naechster(p: Vector3) -> Node3D:
 	for m in fk.module:
 		for feld in ["kurator", "rosi", "figur", "wirt", "gast", "hannes"]:
 			var f = m.get(feld)
-			if f is Dictionary and f.has("n") and is_instance_valid(f.n) and float(f.get("ruf", 0.0)) <= 0.0:
-				leute.append(f.n)
+			if f is Dictionary and f.has("n") and is_instance_valid(f.n):
+					if float(f.get("ruf", 0.0)) > 0.0:
+						return null  # er redet schon selbst, zwei Sprechblasen übereinander kann keiner lesen
+					leute.append(f.n)
 	if main.kunden:
 		for e in main.kunden.figs.values():
 			if is_instance_valid(e.n):

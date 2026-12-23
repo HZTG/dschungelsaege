@@ -88,7 +88,7 @@ func schneise() -> void:
 		var weg := _zum_weg(p) * 14.0
 		for j in main._trees_near(p + weg * 0.5, 14.0):
 			var t: Vector3 = main.tree_pos(j)
-			if j != baum[z] and main.t_state[j] == 0 and t.distance_to(Geometry3D.get_closest_point_to_segment(t, p + weg * 0.2, p + weg)) < main.tree_r(j) + 2.0:
+			if j != baum[z] and main.t_state[j] == 0 and t.distance_to(Geometry3D.get_closest_point_to_segment(t, p + weg * 0.2, p + weg)) < main.tree_r(j) + 3.6:  # breit genug, dass auch seine Tafel daneben frei steht
 				ids.append(j)
 	if not ids.is_empty():
 		main.set_tree_states.rpc(ids, 2)

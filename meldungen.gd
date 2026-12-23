@@ -11,6 +11,10 @@ const EIN := 0.18
 const AUS := 0.3
 const GOLD := Color(1, 0.8, 0.25)
 
+## Beim ersten Lernen spricht nur Lumi: diese Meldungen kommen erst nach den ersten Schritten (Adrian: "muss überlegen, was ich machen soll")
+const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGES-BONUS", "Holz-Kurs:", "NEU IM SAMMELBUCH", "GOLDBAUM", "Holzhof-Tor", "Freunde im selben WLAN", "Freunde können zu dir",
+	"Holz-Güte:", "[Tab] Inventar", "Fällt Bäume, bringt", "Ein Affe hat", "Eure Axt", "Geld verdient!"]
+
 var main: Node
 var schlange: Array = []   # [{art: klein|gross|zone, titel, text, zeile, farbe, icon, ton, n, ms, key}]
 var jetzt := {}            # was gerade zu sehen ist
@@ -24,7 +28,13 @@ var zeile: Label
 var ziffern := RegEx.create_from_string("[0-9][0-9.,]*[KMBTQ]?")
 
 
+func _lernt() -> bool:
+	return main != null and main.tutor != null and int(main.cfg.get("tut", 0)) < main.tutor.basis
+
+
 func klein(t: String) -> void:
+	if _lernt() and NEBENBEI.any(func(n): return n in t):
+		return
 	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
 
 
@@ -217,6 +227,12 @@ func selbsttest() -> Array:
 	var alt := [schlange, jetzt]
 	schlange = []
 	jetzt = {}
+	var tut: int = int(main.cfg.get("tut", 0))
+	main.cfg.tut = 0
+	klein("NEUER REKORD!  Test")
+	if not schlange.is_empty() and main.tutor:
+		f.append("meldungen: beim ersten Lernen redet noch jemand dazwischen")
+	main.cfg.tut = tut
 	klein("Affe klaut Holz")
 	klein("Affe klaut Holz")
 	klein("Du hast 3 Stämme")
