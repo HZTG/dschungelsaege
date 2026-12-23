@@ -16,6 +16,7 @@ const REACH := 4.5
 var peer_id := 1
 var main: Node
 var player_name := "Holzfaeller"
+var roh_name := ""         # wie er übers Netz kam
 
 var yaw := 0.0
 var pitch := -0.3
@@ -1384,13 +1385,17 @@ func _local_shoot(delta: float) -> void:
 func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: int) -> void:
 	if multiplayer.get_remote_sender_id() != peer_id:
 		return  # niemand darf fremde Figuren bewegen
+	if not p.is_finite() or not is_finite(y):
+		return
 	riding = fx & 1 != 0
 	gliding = fx & 2 != 0
 	schleicht = fx & 4 != 0
 	target_pos = p
 	target_yaw = y
 	chopping = chop
-	player_name = pname.left(20)
+	if pname != roh_name:  # nur bei Änderung ordnen, das hier kommt viele Male pro Sekunde
+		roh_name = pname
+		player_name = main.SPEICHER.spieler_name(pname)
 	if peer_id == 1 and main.einladen.ziel != "":  # der Host: kommt in die Freundesliste
 		main.einladen.merken(player_name, main.einladen.ziel)
 		main.einladen.ziel = ""

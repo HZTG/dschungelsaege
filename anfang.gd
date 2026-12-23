@@ -250,8 +250,21 @@ func _wuerfeln() -> void:
 	main.play_sfx("klack", null, -6.0, 1.2)
 
 
+## Zwei kommen in derselben Sekunde und suchen sich denselben Baum aus: der mit der größeren Nummer sucht neu.
+## (Beim Aussuchen standen die anderen noch am Startplatz.)
+func _ausweichen(ich: int) -> void:
+	var steh: Vector3 = main._flat(_vor(baum, 1.7))
+	for q in main.players_node.get_children():
+		if q != main.local_player and q.peer_id < ich and main._flat(q.global_position).distance_to(steh) < 6.0:
+			var neuer := erster_baum()
+			if neuer >= 0:
+				baum = neuer
+			return
+
+
 func _figur_auf() -> void:
 	phase = "figur"
+	_ausweichen(multiplayer.get_unique_id())
 	_hinstellen(true)
 	var u := _raus(baum)
 	var p: Vector3 = main.local_player.global_position
@@ -337,6 +350,7 @@ func _figur_zu() -> void:
 	werte.clear()
 	if main.local_player.mob == false and not main.mobile:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_ausweichen(multiplayer.get_unique_id())
 	_hinstellen()
 	phase = "film"
 	_film()
@@ -721,6 +735,15 @@ func selbsttest() -> Array:
 		var zum: Vector3 = main._flat(main.tree_pos(i) - lp.global_position)
 		if zum.length() > main.tree_r(i) + 2.5 or zum.normalized().dot(Vector3(-sin(lp.yaw), 0, -cos(lp.yaw))) < 0.8:
 			f.append("anfang: schaut nicht auf den Baum")
+		# zwei am selben Baum: nur der mit der größeren Nummer geht woanders hin
+		var q: Node3D = main._spawn_player(2)
+		q.global_position = _vor(i, 1.7)
+		_ausweichen(1)
+		var bleibt := baum == i
+		_ausweichen(3)
+		if not bleibt or baum == i or _vor(baum, 1.7).distance_to(_vor(i, 1.7)) < 6.0:
+			f.append("anfang: zwei am selben Baum %s %d %d" % [bleibt, i, baum])
+		q.free()
 		lp.global_position = p
 		baum = alt
 	for z in 5:
