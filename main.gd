@@ -12036,6 +12036,9 @@ func _shot() -> void:
 	for ar in args:  # Update 160: --wald=tore|film|ausguck|mega|riesen|rast|wetter
 		if ar.begins_with("--wald=") and local_player:
 			draussen.wald.posen(ar.substr(7))
+	for a_rd in args:  # Update 181: --runden oder --runden=uhr,camp
+		if a_rd.begins_with("--runden") and local_player and draussen:
+			draussen.insel.runde.chor.posen(a_rd.trim_prefix("--runden").trim_prefix("=").split(",", false))
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
 		if a_eck.begins_with("--ecken") and local_player and draussen:
 			draussen.ecken.posen(a_eck.trim_prefix("--ecken").trim_prefix("=").split(",", false))
@@ -15233,11 +15236,12 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_SpaetFenster": "Hier gibt es jeden Tag etwas Neues zu tun.",
 	"ins_schiff": "Sucht euch Farbe und Figur aus. Alle sehen es sofort.",
 	"ins_fiete": "Hauke Frost zeigt dir, was es auf der Insel zu tun gibt.",
+	"ins_runden": "Jede geschaffte Runde bekommt einen Kopf im Chor.",
 	"kreativ": "Bauen und ausprobieren, ohne dass etwas verloren geht.",
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -16252,6 +16256,8 @@ func _tut_bbcode(t: String) -> String:
 func _ground_y(p: Vector3, fallback: float) -> float:
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 6, 0), p + Vector3(0, -8, 0))
 	q.collision_mask = 1
+	if players_node:  # beim Weltbau noch leer
+		q.exclude = players_node.get_children().map(func(pl): return pl.get_rid())  # Figuren sind kein Boden, sonst hüpft der Goldkäfer auf seine Reiter
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return hit.position.y if hit else fallback
 
