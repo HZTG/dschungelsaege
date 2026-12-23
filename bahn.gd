@@ -873,6 +873,9 @@ func selbsttest() -> Array:
 	for z in d.neu.FEST:  # die festen Plätze aus Update 168
 		if frei_halten(d.neu.FEST[z], 3.0):
 			f.append("bahn: Waldneu-Platz in Zone %d liegt auf der Strecke" % z)
+	for i in d.verborgen.GANG:  # die verborgenen Orte aus Update 171
+		if frei_halten(d.verborgen.ort(i).p, float(d.verborgen.ORTE[i][3])):
+			f.append("bahn: verborgener Ort %d (Zone %d) liegt auf der Strecke, %s" % [i, d.verborgen.ort(i).z, d.verborgen.ort(i).p])
 	for i in main.t_pos.size():
 		if main.t_zone[i] >= 1 and main.t_zone[i] <= T.LAGER[-1] and frei_halten(main.tree_pos(i)):
 			f.append("bahn: Baum auf der Strecke %s" % main.tree_pos(i))
@@ -978,7 +981,7 @@ func check() -> void:
 					continue
 				for x: Transform3D in xe:
 					if ((x * nd.global_transform) * nd.get_aabb()).intersects(AABB(Vector3(-1.05, 0.5, -1.2), Vector3(2.1, 2.7, 2.4))):
-						treffer[str(nd.get_path())] = [int(m), stueck.art, stueck.i, nd.global_position]
+						treffer[str(nd.get_path())] = [int(m), stueck.art, stueck.i, nd.global_position, nd.mesh.resource_path, nd.mesh.resource_name, nd.mesh.get_aabb().size, nd.get_parent().get_parent().get_children().map(func(c): return "%s %s" % [c, c.get("position")])]
 						break
 			m += 20.0
 	for k in treffer:
