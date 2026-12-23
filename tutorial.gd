@@ -81,7 +81,7 @@ const BUCH := [
 	 ["Schleichen [Strg]", "Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen. Je länger du hältst, desto weiter fliegt er: bis zu 100 Meter!"],
 	 ["Eigene Gitarre", "Fritz' zweite Gitarre steht neben der Bühne: kaufen oder mit 3 gut gespielten Liedern freispielen. In der Leiste wählen, Linksklick: Lied aussuchen oder frei spielen. Laufen geht dabei auch."],
 	 ["Verkaufen", "Lauf mit dem Holz in einen grünen Kreis: an der Sägemühle, am Holzhof oder an einem Laster. Ist der Rucksack voll, zeigen Pfeile am Boden den Weg."],
-	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst Schleifen, dann Veredeln, dann schmiedest du eine neue Axt. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller."],
+	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst machst du die Axt besser, dann schmiedest du eine neue. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller. Der Übungsstamm daneben zeigt dir vorher, was es bringt."],
 	 ["Holzfäller-Level", "Jeder Baum gibt Erfahrung. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone."],
 	 ["Opas Axt", "Fäll deinen ersten dicken Baum. Dann kommt Opa und gibt dir seine alte Axt. Sie ist stark gegen dicke Bäume."],
 	 ["Die erste Kettensäge", "Bau sie an der Säge-Werkbank Teil für Teil zusammen und zieh dann am Seil. Pflegst du sie mit [E], sägt sie bis zu 10 % schneller. Stumpf wird sie nie."],
@@ -94,7 +94,9 @@ const BUCH := [
 	 ["Team-Ziele", "Jede Woche 3 Ziele für alle zusammen, unten auf dem Wettbewerbs-Brett. Jedes gibt allen eine Axt-Truhe."],
 	 ["Essen", "Früchte isst du mit [1] bis [5]. Brot von Bäckerin Berta gibt mehr Schaden."],
 	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. Am Anfang sage ich nur das Wichtigste, alles andere kommt, wenn du es brauchst. [F4] überspringt."]],
-	[["Rucksack [Tab]", "Alles steckt in Fächern. Maus drüber zeigt, was es ist. Linksklick benutzt, Rechtsklick verkauft."],
+	[["Rucksack [Tab]", "Neues hat einen roten Punkt. Oben kannst du suchen: Woher kommt Kohle? Das Ziel oben rechts bringt dich hin."],
+	 ["Alles erklärt", "Halt [Alt] und zeig mit der Maus auf etwas. Dann steht da, was es ist."],
+	 ["Buch [J]", "Ziele für heute, Kapitel, Erfolge und Bilder eurer besten Momente."],
 	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
 	 ["Holzlager", "[E] hebt Stämme auf. Daneben steht das Rohstoff-Regal: [E] räumt Harz, Erze und Juwelen fürs Team ein."],
 	 ["Schubkarre", "Am Karren-Stand beim Holzlager. [E] schieben, Stämme hüpfen rein, an der Mühle auskippen. Nicht zu schnell drehen!"],
@@ -124,6 +126,11 @@ const BUCH := [
 	 ["Gummi-Enten", "Zehn sind versteckt. Hör aufs Quaken!"],
 	 ["Band", "Spielt Fritz' Band, leuchtet vorne ein Platz: [E] und mit [Linksklick] mitspielen."],
 	 ["Kleiderschrank", "Im Wohnviertel an der Weststraße. Hier änderst du deinen Holzfäller jederzeit: Hut, Handschuhe, Tattoo, Gangart und Bart."],
+	 ["Musik machen", "Am Ständer neben der Band liegen sechs Instrumente. Such dir eins aus und spiel mit. Du kannst auch dein eigenes Lied aufnehmen. Spielst du gut, tanzt das ganze Camp."],
+	 ["Eure Lieder", "Der große Trichter neben der Band spielt eure Lieder ab. Du kannst dort auch einstellen, welches Lied beim Hacken läuft."],
+	 ["Abends am Feuer", "Jeden Abend sitzt ein anderer Gast am Feuer und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
+	 ["Tiere im Camp", "Gans Gerda bewacht das Holzlager. Schildkröte Moosi trägt einen Garten auf dem Panzer: Gieß ihn jeden Tag, dann wächst er. Und im Wald von Zone 2 braucht jemand Hilfe."],
+	 ["Lieblingsplatz", "Steh oft an derselben Stelle im Camp. Dann bekommst du dort deinen eigenen Stuhl."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
 	 ["Glücks-Halle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
 	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink, die Wetterstation zeigt Regen und Ereignisse vorher."],
@@ -480,6 +487,7 @@ func _tafel_bauen() -> void:
 	tafel_text.bbcode_enabled = true
 	tafel_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _tut_bbcode übersetzt schon
 	tafel_text.fit_content = true
+	tafel_text.custom_minimum_size.x = 508  # sonst rechnet der erste Moment mit Breite 0: haushohe leere Tafel
 	tafel_text.scroll_active = false
 	tafel_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING  # sonst rutschen beim Tippen ganze Wörter in die nächste Zeile
 	tafel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1562,6 +1570,8 @@ func _buch_zu() -> void:
 ## Selbsttest (main._selftest): gibt Fehler-Liste zurück
 func selbsttest() -> Array:
 	var f := []
+	if tafel_text and tafel_text.custom_minimum_size.x < 300.0:
+		f.append("Lumis Tafel hat keine feste Textbreite, sie wird haushoch")
 	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "inv", "karre", "hebel", "upgbaum", "juwel", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht"]
 	for i in n():
 		var d: Array = schritte[i]

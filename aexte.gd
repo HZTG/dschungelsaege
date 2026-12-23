@@ -62,7 +62,7 @@ func eq_of(pname: String) -> int:
 
 ## Update 115: in der Hand liegt die eigene Beute-Axt (beute.gd); Sammler-Äxte hängen nur noch an der Wand (+1 % Team)
 func hand_modell(pname: String) -> int:
-	if bool(main.TOOL_TIERS[main.tool_tier()].get("saw", false)):
+	if bool(main.TOOL_TIERS[main.tool_tier()].get("saw", false)) and not main.beute.opa_hand(pname):
 		return -1  # mit der Kettensäge hält man die Säge
 	var m: int = main.beute.modell(pname) if main.beute else -1
 	return m if m >= 0 else eq_of(pname)
@@ -212,7 +212,7 @@ func req_gravur(id: int, text: String) -> void:
 # ---------------------------------------------------------------- Aussehen
 
 func mesh(id: int) -> Mesh:
-	return main.glb_mesh(GLB, "SAxt%d" % id) if id < SAMMEL.size() else main.glb_mesh("res://models/anfang.glb", "OpasAxt")  # Update 158
+	return main.glb_mesh(GLB, "SAxt%d" % id) if id < SAMMEL.size() else main.glb_mesh("res://models/anfang.glb" if id == 20 else "res://models/opasaxt.glb", "OpasAxt" + ("" if id == 20 else str(id - 19)))  # Update 158/163
 
 
 func wall_piece(n: Node3D, collide: bool) -> void:

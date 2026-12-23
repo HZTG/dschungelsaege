@@ -14,6 +14,15 @@ const MAX_LINIE := 60
 const MAX_ALT := 3
 const MAX_ZONE := 25
 const WER := "user://netz_wer.txt"
+## So müssen die Angaben aussehen, mit denen das Spiel gleich beim Laden rechnet (_passt). Eine Zahl über 0 ist die Obergrenze,
+## [x] = beliebig viele wie x, [x, y] = genau diese zwei, {"*": x} = alle Werte wie x. Was fehlt, ist in Ordnung.
+const FORM := {
+	"insel": {"teil": 5, "holz": 0, "schlag": 0, "farbe": 5, "bug": 3, "wer": {"*": 0}, "da": 1, "ziel": 20, "baum": 0, "scheit": 0, "feuer": [1, 1, 1], "licht": [1, 1, 1], "tanz": 1, "hallo": 1, "funde": [20], "luft": 3},
+	"runde": {"plan": [""], "an": [""], "ge": [""], "wild": 1},
+	"affendorf": {"q": 3, "holz": 0, "baby": "", "hut": [0, "", 500], "quatsch": [7], "tat": {"*": {"*": 0}}},
+	"eigene_lieder": [{"t": "", "by": "", "i": 9, "n": [256]}], "hackmusik": {"*": ""}, "stuehle": {"*": [0, 0, 0]}, "gast": {"*": 0}, "moosi": {"n": 0},
+	"tapir": {"n": 0, "x": 0, "z": 0}, "begl": {"*": {"a": "", "g": 0, "f": 0, "n": "", "ue": {"*": 0}}}, "tierbuch": {"*": {"von": "", "n": 0}}, "klatsch": {"tag": 0, "alt": {}, "zeilen": [""]},
+}
 
 static var ordner := "user://kopien"
 static var _ich := ""
@@ -114,7 +123,17 @@ static func pruefen(text: String) -> Dictionary:
 	for k in ["helpers", "trophies", "pieces"]:
 		if not d.get(k) is Array:
 			return {}
-	return d
+	return d if _passt(d.prog, FORM) else {}
+
+
+static func _passt(v, m) -> bool:
+	if m is Dictionary:
+		return v is Dictionary and v.keys().all(func(k): return _passt(v[k], m["*"]) if m.has("*") else not m.has(k) or _passt(v[k], m[k]))
+	if m is Array:
+		return v is Array and (v.all(func(x): return _passt(x, m[0])) if m.size() == 1 else v.size() == m.size() and range(m.size()).all(func(i): return _passt(v[i], m[i])))
+	if m is String:
+		return v is String
+	return (v is float or v is int) and is_finite(float(v)) and (m == 0 or _zahl(v) and v <= m)
 
 
 ## Datei samt früheren Ständen und Bild weg
@@ -349,6 +368,11 @@ static func selbsttest() -> Array:
 			[packen(_probe({}, 1.0)), id, _sha(packen(_probe({}, 1.0)))], [bombe, id, _sha(bombe)]]:
 		if ablegen(x[0], x[1], x[2], []) != "schlecht":
 			f.append("Weltkopie: Müll angenommen")
+	if not _passt({"insel": {"feuer": [1.0, 0, 0], "neu": "x"}, "eigene_lieder": [], "affendorf": {"hut": [-1, "Tom", 4.0]}}, FORM):
+		f.append("Weltkopie: gute Welt abgelehnt")
+	for x in [{"insel": {"feuer": 5}}, {"insel": {"teil": 99}}, {"insel": {"licht": [1]}}, {"runde": []}, {"stuehle": {"Tom": [1]}}, {"eigene_lieder": [{"n": [60, 2e9, 1]}]}, {"begl": {"Tom": 5}}, {"moosi": {"n": NAN}}]:
+		if _passt(x, FORM):
+			f.append("Weltkopie: krumme Welt angenommen %s" % [x])
 	for d in _dateien():
 		DirAccess.remove_absolute("%s/%s" % [ordner, d])
 	DirAccess.remove_absolute(ordner)

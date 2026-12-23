@@ -143,9 +143,11 @@ N(s, "Schreinerei")
 
 # ================================================================ Köhlerplatz: Flaschenofen, Kupferhaube über der Esse; Meiler-Teile, Tür, Glut kommen aus handwerk.glb
 LEHM = mat("LehmZiegel", (0.95, 0.52, 0.32)); LEHM2 = mat("LehmZiegelTief", (0.78, 0.36, 0.22)); ASCHE = mat("AscheHell", (0.58, 0.55, 0.54)); ERDE = mat("ErdeTief", (0.5, 0.35, 0.24)); NASS = mat("LehmNass", (0.7, 0.45, 0.3))
-s = [schale([rund(4.3, 0.0, 26, 0.72, 2, 0, 0.2), rund(4.25, 0.03, 26, 0.72, 2, 0, 0.2)], mat("ErdePlatz", (0.88, 0.68, 0.46))), schale([rund(3.7, 0.02, 26, 0.68, 2, 0, 0.2), rund(3.65, 0.05, 26, 0.68, 2, 0, 0.2)], mat("ErdePlatzTief", (0.76, 0.58, 0.4)))]
+s = [schale([rund(4.3, 0.0, 26, 0.72, 2, 0, 0.2), rund(4.25, 0.03, 26, 0.72, 2, 0, 0.2)], mat("ErdePlatz", (0.97, 0.82, 0.58))), schale([rund(3.7, 0.02, 26, 0.68, 2, 0, 0.2), rund(3.65, 0.05, 26, 0.68, 2, 0, 0.2)], mat("ErdePlatzTief", (0.9, 0.72, 0.48)))]
 MX, MY = -2.4, -0.4
-s.append(cyl(2.0, 0.05, (MX, MY, 0.05), ASCHE, 16))
+s += [cyl(2.0, 0.05, (MX, MY, 0.05), mat("SandHell", (0.96, 0.9, 0.74)), 16), cyl(1.35, 0.02, (MX, MY, 0.085), ASCHE, 14)]  # Update 159: heller Sandkreis, nur in der Mitte Asche
+for (x, y) in ((-0.55, 3.0), (3.95, -2.6), (-3.9, -2.4)):  # drei hohe Laternen: abends ist der Platz warm und hell
+    s += [cyl(0.09, 2.7, (x, y, 1.35), WM, 7), box((0.7, 0.09, 0.09), (x + 0.22, y, 2.62), WM, 0.02), cyl(0.18, 0.12, (x, y, 0.06), STEIN, 8), cyl(0.2, 0.34, (x + 0.48, y, 2.3), LICHT, 8, r2=0.15), cyl(0.27, 0.14, (x + 0.48, y, 2.53), KUPFER, 8, r2=0.06)]
 for i in range(16):
     a = i * tau / 16
     s.append(ico(0.24, (MX + cos(a) * 2.05, MY + sin(a) * 2.05, 0.1), STEIN if i % 2 else STEIND, 1, (1.2, 1.0, 0.8)))

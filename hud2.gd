@@ -416,7 +416,12 @@ func _unter_maus() -> Array:
 		var pc: Control = main.faehig.slots[k].panel
 		if pc.is_visible_in_tree() and Rect2(Vector2.ZERO, pc.size).has_point(pc.get_local_mouse_position()):
 			return [main.ABILITIES[k].name, main.tr(main.ABILITIES[k].desc) + "\n" + main.tr(main.faehig.werte(k, main.faehig.stufe(k)))]
-	return []
+	return main.funktionen.erklaer.welt() if maus_frei and main.funktionen else []  # Update 162: auch Dinge in der Welt
+
+
+## Update 162 Ruhiger Modus: keine Zwischenrufe, nur das Wichtige
+func ruhe() -> bool:
+	return bool(main.cfg.get("ruhe", false))
 
 
 ## Maus drüber = Kärtchen. Im Spiel ist der Zeiger weg: [Alt] halten holt ihn her
@@ -589,6 +594,9 @@ func _pill_tick() -> void:
 	var rand := pill.size * 0.5 + Vector2(16, 16)
 	if m.tutor and m.tutor.tafel and m.tutor.tafel.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(m.tutor.tafel.global_position - root.global_position, m.tutor.tafel.size))
+	var meld: Control = m.meld.karte if m.meld else null
+	if meld and meld.visible:
+		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(meld.position, meld.size * meld.scale))
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
 
 
