@@ -309,7 +309,7 @@ func fill() -> void:
 		var ra: GridContainer = g.raster(body)
 		for z in h:
 			g.kachel(ra, bild(AB + z), main.ZONES[z].bark.lightened(0.25), titel(AB + z), WIE[z - 1], [["Nehmen", true, fk.campmusik.nehmen.bind(AB + z)]], "card_max")
-	g.leiste(body, "Neues Holz  ·  %d Holz in der Truhe" % main.wood_store)
+	g.leiste(body, "Neues Holz  ·  %d Holz im Holzlager" % main.wood_store)
 	var ra2: GridContainer = g.raster(body)
 	for z in range(1, mini(int(main.unlocked_zone), N) + 1):
 		if z in h:
