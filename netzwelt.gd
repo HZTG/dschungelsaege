@@ -200,6 +200,7 @@ func _menue_da() -> void:
 	elif Engine.has_meta("netz_ende"):
 		Engine.remove_meta("netz_ende")
 		main.startmenu.zeig("welten")
+		WAHL.nach_unten(main)
 	if wieder.is_empty():
 		WAHL.offene_frage(main)
 

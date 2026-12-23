@@ -55,6 +55,15 @@ static func zeilen(main: Node, v: VBoxContainer) -> void:
 		box.get_parent().custom_minimum_size.y = minf(box.get_combined_minimum_size().y, 230.0)
 
 
+## Handy: gleich zu den Welten mit Freunden rollen
+static func nach_unten(main: Node) -> void:
+	await main.get_tree().process_frame
+	await main.get_tree().process_frame
+	for c in main.startmenu.seiten.welten.get_children():
+		if c is ScrollContainer and main.mobile:
+			c.scroll_vertical = 9999
+
+
 static func spielen(main: Node, pfad: String) -> void:
 	main.save_path = pfad
 	if main.menues and not main.menues.headless:
@@ -158,10 +167,7 @@ static func posen(main: Node, vorn: String) -> void:
 		KOPIE.SPEICHER.schreiben(pfad.replace(".json", ".neu.json"), KOPIE._probe(meins, 990.0))
 		main.startmenu.zeig("welten")])
 	if main.mobile:
-		main.shot_posen.append([vorn + "_unten", func():
-			for c in main.startmenu.seiten.welten.get_children():
-				if c is ScrollContainer:
-					c.scroll_vertical = 9999])
+		main.shot_posen.append([vorn + "_unten", func(): nach_unten(main)])
 	main.shot_posen.append([vorn + "_frage", func(): offene_frage(main)])
 	main.shot_posen.append([vorn + "_wieder", func():
 		weg.call()
