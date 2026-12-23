@@ -205,7 +205,7 @@ func moment(z: int) -> bool:
 			var bis: Vector3 = x * Vector3(0, 2.7, 1.5 if ART[z] != "TorStamm" else -1.0)
 			return [von.lerp(bis, u), x * Vector3(0, 3.5, 0) + (main.zonen._weg_punkt(k, rw + 16.0) - x.origin) * (0.1 + 0.9 * u) + Vector3(0, -0.6 * u, 0)]
 		var f := smoothstep(0.0, 1.0, (t - SCHNITT) / (FILM_S - SCHNITT))
-		var ab := (-heim).rotated(Vector3.UP, dreh * smoothstep(0.35, 1.0, f))
+		var ab := (-heim).rotated(Vector3.UP, dreh * smoothstep(0.2, 0.75, f))
 		var p: Vector3 = x.origin - heim * lerpf(-8.0, 6.0, f) + Vector3(0, hoch + 4.0 * f, 0)
 		return [p, p + ab * 60.0 + Vector3(0, -11.0 + 13.0 * f, 0)]
 	var gemacht := {}

@@ -462,7 +462,7 @@ const FERN_H := 68.0         # echte Höhe
 
 ## So hoch steht er im Bild (Höhe durch Abstand): am Camp deutlich über den Bäumen, wächst mit jedem Schritt
 func fern_hoehe(ab: float) -> float:
-	return FERN_H / FERN_AB * pow(FERN_AB / maxf(ab, FERN_AB), 0.2)
+	return 0.6 * pow(FERN_AB / maxf(ab, FERN_AB), 0.32)  # etwas größer als echt, sonst verschwindet er hinter den Kronen
 
 
 func _fern_bewegen(delta: float, pp: Vector3) -> void:
@@ -801,6 +801,7 @@ func posen(was: String) -> void:
 	if not main.prog.get("wald", {}).has("b"):
 		main.prog["wald"] = {"b": riesen.suchen()}
 	riesen.setzen()
+	riesen.schneise()
 	var bild := func(name: String, p: Vector3, z: Vector3, neig: float, tun := Callable()) -> void:
 		main.shot_posen.append([name, func():
 			main.day_time = 0.42
@@ -825,7 +826,7 @@ func posen(was: String) -> void:
 				main._rebuild_zone_stuff(1)
 				await get_tree().create_timer(1.0).timeout)
 		"film":
-			for t in [1.0, 3.2, 5.0, 7.5, 10.0]:
+			for t in [1.0, 4.0, 6.2, 8.0, 9.6]:
 				main.shot_posen.append(["film_%d" % int(t * 10), func():
 					main.day_time = 0.42
 					main.unlocked_zone = 5
@@ -837,7 +838,7 @@ func posen(was: String) -> void:
 					main.film.t = t
 					main.film._process(0.001)
 					await get_tree().create_timer(1.5).timeout
-					main.film.set_process(true)])
+					main.film.set_process(t == 9.6)])
 		"ausguck":
 			for z in [2, 14]:
 				var x: Transform3D = ausguck.xf(z)
@@ -859,8 +860,8 @@ func posen(was: String) -> void:
 			bild.call("mega_camp", main.CENTER + Vector3(0, 0.2, 0) - (main.mega_pos() - main.CENTER).normalized() * 25.0, main.mega_pos(), 0.12)
 			for z in [6, 14, 22]:
 				var p: Vector3 = main._at_q(-PI / 2.0, main.ZR[z] - 2.0)
-				bild.call("mega_z%d" % z, p + Vector3(0, w_hoch(z), 0), main.mega_pos() + Vector3(0, w_hoch(z), 0), 0.05)
-			bild.call("mega_nah", main.mega_pos() + Vector3(20, 0.3, 230), main.mega_pos(), 0.12)
+				bild.call("mega_z%d" % z, p + Vector3(0, w_hoch(z), 0), main.mega_pos() + Vector3(0, w_hoch(z), 0), -0.02)
+			bild.call("mega_nah", main.mega_pos() + Vector3(20, 25.0, 230), main.mega_pos(), 0.12)
 			bild.call("mega_echt", main.mega_pos() + Vector3(10, 0.3, 110), main.mega_pos(), 0.2)
 		"riesen":
 			for z in riesen.baum:
@@ -885,4 +886,4 @@ func posen(was: String) -> void:
 
 
 func w_hoch(z: int) -> float:
-	return wipfel(z) + 3.0
+	return wipfel(z) + 9.0
