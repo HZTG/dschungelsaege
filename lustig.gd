@@ -221,7 +221,7 @@ func pruefen() -> Array:
 func inhalt(ob: Control) -> void:
 	var g: Node = main.guistil
 	var da: Array = main.prog.get("lustig", [])
-	g.leiste(ob, tr("Quatsch-Medaillen  %d / %d") % [da.size(), LISTE.size()])
+	g.leiste(ob, tr("Quatsch-Medaillen  %d / %d" % [da.size(), LISTE.size()]))
 	var r: GridContainer = g.raster(ob, 3)
 	for nur in [true, false]:
 		for e in LISTE:

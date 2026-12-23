@@ -247,7 +247,7 @@ func kapitel_ende(k: int) -> void:
 	fall_t = 0.0
 	if not main.film.kann():
 		return
-	main.film.starten(node.global_transform * AABB(Vector3(-2, 0, -1), Vector3(4, 4.6, 3.6)), node.global_basis * Vector3(0.25, 0, -1), tr("Kapitel %d: %s") % [k + 1, tr(NAMEN[k])],
+	main.film.starten(node.global_transform * AABB(Vector3(-2, 0, -1), Vector3(4, 4.6, 3.6)), node.global_basis * Vector3(0.25, 0, -1), tr("Kapitel %d: %s" % [k + 1, tr(NAMEN[k])]),
 		"Am Kapitel-Pfahl entscheidet ihr jetzt etwas fürs ganze Camp." if k < WAHL.size() else "Ihr habt alle fünf Kapitel geschafft.",
 		func(t: float): fall_t = maxf(0.0, t - 1.4), func(): pass)
 
@@ -590,10 +590,10 @@ func inhalt(ob: Control) -> void:
 		var dran: bool = k == fertig()
 		var von := 5 * k + 1
 		var txt := "Geschafft!" if da else ("Kommt später." if not dran else ("Fällt den Mega-Baum ganz im Norden." if k == 4 else "Fällt den großen Wächter vor Zone %d." % (5 * k + 6)))
-		var ka: PanelContainer = g.kachel(ob, "f_pokal" if da else "f_buch", g.GOLD, "%d.  %s" % [k + 1, tr(NAMEN[k])], tr("Zone %d bis %d.") % [von, von + 4] + " " + tr(txt), [], "card_max" if da else ("card" if dran else "card_off"))
+		var ka: PanelContainer = g.kachel(ob, "f_pokal" if da else "f_buch", g.GOLD, "%d.  %s" % [k + 1, tr(NAMEN[k])], tr("Zone %d bis %d." % [von, von + 4]) + " " + tr(txt), [], "card_max" if da else ("card" if dran else "card_off"))
 		if dran:
 			var z := clampi(int(main.unlocked_zone) - von + 1, 0, 5)
-			g.balken(g.spalte(ka), z, 5, tr("Zone %d von %d") % [z, 5])
+			g.balken(g.spalte(ka), z, 5, tr("Zone %d von %d" % [z, 5]))
 	g.leiste(ob, "Euer Ruhm")
 	var st := ruhm()
 	var naechster: int = RUHM_AB[mini(st, 4)]
