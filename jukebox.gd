@@ -330,7 +330,7 @@ func play(t: String, data: PackedInt32Array, is_auto := false, ab := 0) -> void:
 	title = t
 	daten = data
 	lied = {}
-	var viel := data.size() > VIEL
+	var viel := data.size() > VIEL and DisplayServer.get_name() != "headless"  # ohne Bild (Selbsttest, Server) gleich rechnen
 	start_ms = Time.get_ticks_msec() + (1200 if viel else 300) - ab
 	playing = data.size() >= 9
 	auto = is_auto and playing
