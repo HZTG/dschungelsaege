@@ -190,6 +190,11 @@ func _sonder() -> Array:
 		return [{"statt": "axt", "text": "Ziehen", "bild": "item_fisch", "hell": m.fish_state == "bite"}, ruhe]
 	if m.dorf and m.dorf.modus != "":
 		return [{"statt": "axt", "text": "Spielen", "bild": "item_gitarre", "maus": MOUSE_BUTTON_LEFT}, ruhe, {"weg": ["benutzen"]}]
+	if m.funktionen and m.funktionen.einrichten.hand != "":  # Update 182: Möbel hinstellen
+		var ein: Node = m.funktionen.einrichten
+		return [{"statt": "axt", "text": "Hinstellen", "bild": "kn_fertig", "tu": ein.hinstellen}, {"statt": "benutzen", "text": "Drehen", "bild": "kn_drehen", "tu": ein.drehen}, {"statt": "springen", "text": "Zurück", "bild": "kn_weg", "tu": ein.loslassen}, {"weg": ["schleichen"]}, ruhe]
+	if m.funktionen and not m.funktionen.hausbesuch.mein.is_empty():
+		return [{"statt": "benutzen", "text": "Winken"}, {"statt": "springen", "text": "Aufstehen"}, {"weg": ["axt", "schleichen"]}, ruhe]
 	if m.wz2 and m.wz2.saegt >= 0:
 		return [{"statt": "axt", "text": "Sägen", "bild": "wz_zms", "maus": MOUSE_BUTTON_LEFT}, {"statt": "benutzen", "text": "Loslassen", "tu": m.wz2.stop}, ruhe]
 	if m.bauwerk and m.bauwerk.park.schnitzt:
