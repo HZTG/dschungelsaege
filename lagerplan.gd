@@ -157,14 +157,14 @@ const FREI := [
 ]
 ## Holzschild je Gebäude: [x, z, Drehung], aus demselben Werkzeug (frei von Gebäuden und Straßen)
 const SCHILDER := {
-	"schmiede": [26.2, 274.3, 0.0],
+	"schmiede": [25.0, 274.2, 0.0],
 	"muehle": [4.6, 296.4, 180.0],
-	"garage": [22.7, 303.6, 0.0],
+	"garage": [20.9, 303.8, 0.0],
 	"Gaertnerei": [-37.5, 265.7, 180.0],
 	"Denkmal": [-5.7, 192.4, -90.0],
-	"schreinerei": [53.9, 274.3, 0.0],
+	"schreinerei": [52.4, 274.2, 0.0],
 	"HelferWerkplatz": [3.9, 311.3, 90.0],
-	"Baumschule": [-3.9, 320.6, -90.0],
+	"Baumschule": [-3.9, 319.0, -90.0],
 	"Karawane": [-25.2, 296.3, 180.0],
 	"Laster": [-29.7, 296.4, 180.0],
 	"hafen": [-19.2, 303.6, 0.0],
