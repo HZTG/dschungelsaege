@@ -127,6 +127,21 @@ func s() -> int:
 	return int(mf().get("s", 0))
 
 
+## Host schickt das alle 2 s, Gäste übernehmen es: so stimmt es auch für jeden, der mitten im Finale dazukommt
+func stand() -> Array:
+	return [n_tun, s(), traegt.keys(), tier_st] if bereit() or s() in [2, 4] else []
+
+
+func setze(a: Array) -> void:
+	n_tun = int(a[0])
+	if int(a[1]) != s():  # noch von der Stufe davor
+		return
+	traegt = {}
+	for p in a[2]:
+		traegt[int(p)] = true
+	tier_st = (a[3] as Array).duplicate()
+
+
 func ende() -> String:
 	return str(mf().get("e", ""))
 
@@ -466,6 +481,7 @@ func bot() -> float:
 func fx(was: String, d: Array) -> void:
 	match was:
 		"stufe":
+			traegt = {}
 			if int(d[0]) == 4:
 				tier_st = mf().get("d", []).map(func(_x): return 0)
 			_stufe_fx(int(d[0]))
@@ -976,9 +992,9 @@ func _pfeile() -> void:
 					orte.append(P(36.0 + 72.0 * i, 8.0, 5.2))
 		2:
 			for i in 4:
-				if anteil(i) < 1.0 and (anteil(i) > 0.0 or not traegt.is_empty()):
+				if anteil(i) < 1.0 and (anteil(i) > 0.0 or traegt.has(main._my_id())):
 					orte.append(P(KEIL_W[i], 7.0, 4.9))
-			if orte.size() < 4 and traegt.is_empty() and range(4).any(func(i): return anteil(i) <= 0.0):
+			if orte.size() < 4 and not traegt.has(main._my_id()) and range(4).any(func(i): return anteil(i) <= 0.0):
 				orte.append(KISTE + Vector3(0, 3.0, 0))
 		3:
 			if main.local_player.global_position.y - mitte().y < HOCH - 3.0:
@@ -1200,6 +1216,11 @@ func selbsttest() -> Array:
 				f.append("mega keil ohne holen")
 			lp.global_position = welt(KISTE)
 			bitte(1, "keil", 0)
+			var netz := stand()  # so kommt es bei jemandem an, der gerade dazukommt
+			traegt = {}
+			setze(netz)
+			if not traegt.has(1):
+				f.append("mega stand für neue")
 			lp.global_position = welt(P(KEIL_W[i], 6.5, 0.5))
 			bitte(1, "setzen", i)
 			for n in 4000:

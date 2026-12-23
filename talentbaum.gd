@@ -223,7 +223,7 @@ func grund(t: Array) -> String:
 		return "%s: schon ganz gelernt" % nm
 	if not main.talent_open(k):
 		return "%s: erst %s lernen" % [nm, main.TALENTS[main.TALENT_REQ[k]].name]
-	return "%s: zu wenig Klingen (%d/%d)" % [nm, main.talent_points(), main.talent_cost(k)]
+	return "%s: zu wenig goldene Sägeblätter (%d/%d)" % [nm, main.talent_points(), main.talent_cost(k)]
 
 
 func prompt(t: Array) -> String:
@@ -288,7 +288,7 @@ func _karte() -> void:
 		var frei: int = maxi(0, main.talent_points())
 		s += "\n[b][color=%s]%d goldene Punkte[/color][/b]  (%d frei)" % ["#2f7a1f" if frei >= c else "#9a3b1e", c, frei]
 		if main.blades == 0:
-			s += "\n[color=#6b4a1e]Goldene Punkte gibt es am Ur-Altar mit einer neuen Saison.[/color]"
+			s += "\n[color=#6b4a1e]Goldene Punkte gibt es am Ur-Altar mit einer neuen Runde.[/color]"
 	var wp: Vector3 = (knoten[k].anker as Node3D).global_transform * Vector3(0.6, 0, 0)
 	st.fremd = [wp, main.icon_tex(main.TALENT_ICON[k]), s]
 

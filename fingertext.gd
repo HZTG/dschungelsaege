@@ -13,6 +13,8 @@ const RICHTIG := ["eine Maus gebracht", "brought a mouse", "Klick! ", "Click! ",
 const OHNE := ["fingertext.gd", "meldungen.gd", "sprache.gd", "jukebox.gd", "gaensehaut.gd"]
 const NUR_PC := ["Ruckel-Messung starten (F9)", "Ruckel-Messung beenden (F9)", "Ruckel-Messung läuft. Spiel ganz normal weiter. F9 beendet sie.", "TASTEN  (F3 aus)\n", "Mausrad: Kamera-Zoom", "Mausrad: Bauteil wählen", "Maus %d", "Maus-Tempo", "Kamera-Abstand (Mausrad)", "Tasten", "Taste", "Maus", "Strg", "Klick auf eine Taste und drück dann die neue. [b]Esc[/b] bricht ab."]
 
+static var noten_re := RegEx.create_from_string("^([A-GR]#?\\d?(-[\\d.]+)? ?)+$")  # "F4 A4-2" sind Töne, keine Tasten
+
 
 static func reste() -> Array:
 	var aus := []
@@ -59,7 +61,8 @@ static func _pruefe(roh: String, englisch: bool, wo: String, re: RegEx, da: Dict
 	var s := roh.c_unescape()
 	if englisch:
 		s = s.replace("taste", "")
-	if re.search(s) == null or da.has(s) or s in NUR_PC or RICHTIG.any(func(w): return s.begins_with(w) or (w.length() > 8 and w in s)):
+	s = s.replace("|", "")  # Silben im Karaoke
+	if noten_re.search(s) or re.search(s) == null or da.has(s) or s in NUR_PC or RICHTIG.any(func(w): return s.begins_with(w) or (w.length() > 8 and w in s)):
 		return
 	da[s] = true
 	var neu: String = SPRACHE.fuer_finger(s, englisch)
