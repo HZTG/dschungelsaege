@@ -56,7 +56,7 @@ func bauen() -> void:
 	baum = _knoten("Ableger")
 	fk.teil(baum, GLB, "AblBeet", Vector3.ZERO)
 	baum_schild = fk.schild(baum, "", Vector3(0, 0.69, -1.66), 24, Color(0.25, 0.14, 0.05))
-	baum_schild.rotation.x = 0.3
+	baum_schild.rotation.x = -0.3  # wie die Tafel nach hinten geneigt, sonst steckt die zweite Zeile im Holz
 	baum_mi = MeshInstance3D.new()
 	baum_mi.name = "AblegerBaum"
 	baum.add_child(baum_mi)
@@ -521,6 +521,16 @@ func selbsttest() -> Array:
 		f.append("campfarben %s" % str(_farben()))
 	lp.global_position = ort
 	main.prog["campfarben"] = vor
+	for v in load("res://campwege.gd").TORE:  # kein Torpfosten steckt in einer Station (Klangwerkstatt im Spaß-Tor)
+		var dir := Vector2.from_angle(deg_to_rad(float(v[2])))
+		var fuss := Vector2(LP.MITTE.x, LP.MITTE.z + (float(v[5]) if v.size() > 5 else 0.0)) + dir * float(v[3])
+		var halb: float = 3.2 if v.size() > 5 else LP.STR_B * 0.5 + 0.5
+		for k in LP.PLAN:
+			var e: Array = LP.PLAN[k]
+			for sx in [-halb, halb]:
+				var d: Vector2 = (fuss + dir.orthogonal() * sx - Vector2(e[0], e[1])).rotated(deg_to_rad(float(e[2])))
+				if absf(d.x) < float(e[3]) * 0.5 + 0.21 and absf(d.y) < float(e[4]) * 0.5 + 0.21:
+					f.append("torpfosten %s steckt in %s" % [v[0], k])
 	if liste("handwerk").size() < 8:
 		f.append("suche handwerk %d" % liste("handwerk").size())
 	return f

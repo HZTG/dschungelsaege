@@ -49,7 +49,7 @@ const PLAN := {
 	"GeheimKasten": [4.7, 256.1, 90.0, 1.4, 1.4, "Geheime Aufträge", "spass"],
 	"Bowling": [60.9, 256.8, 180.0, 6.4, 17.4, "Bowling", "spass"],
 	"TeamTag": [-6.3, 230.4, -90.0, 11.0, 4.0, "Blau gegen Rot", "abenteuer"],
-	"Klangwerkstatt": [5.3, 244.4, 90.0, 3.2, 2.2, "Klangwerkstatt", "spass"],  # Update 170: aus Holz wird Musik
+	"Klangwerkstatt": [5.3, 245.35, 90.0, 3.2, 2.2, "Klangwerkstatt", "spass"],  # Update 170: aus Holz wird Musik
 	"Bandwagen": [4.0, 291.9, 90.0, 6.6, 1.9, "Bandwagen", "handel"],
 	"Tauziehen": [35.1, 224.1, 180.0, 5.0, 2.4, "Tauziehen", "spass"],
 	"KuerbisPlatz": [21.0, 212.0, 180.0, 14.0, 9.6, "Kürbis-Fußball", "spass"],
