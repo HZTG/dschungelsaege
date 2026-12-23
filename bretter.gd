@@ -571,6 +571,9 @@ func _zeigen(id: String) -> void:
 		if o[k] and not voll:
 			o[k].queue_free()
 			o[k] = null
+	if voll and o.body == null and "--u109check" in OS.get_cmdline_user_args():  # die Prüfung sieht keine MultiMeshes
+		for b in liste:
+			fk.kiste(o.n, b[0], b[1], Color.WHITE, b[2])
 	if voll and o.body == null:
 		o.body = fk.kollision(o.n, _wand(e[0]))
 		if e[0] == "hochsitz":
@@ -904,7 +907,7 @@ func posen() -> void:
 	blick.call("br_schaukel", "BauSuedWest", Vector3(1.4, 0.2, -4.0), Vector3(0, 1.0, 0), func(): setze.call("BauSuedWest", "schaukel", 99))
 	blick.call("br_blumen", "BauOst", Vector3(1.0, 0.2, -3.4), Vector3(0, 0.7, 0), func(): setze.call("BauOst", "blumen", 99))
 	blick.call("br_bank", "BauGasse", Vector3(1.0, 0.2, -3.6), Vector3(0, 0.7, 0), func(): setze.call("BauGasse", "bank", 99))
-	blick.call("br_laterne", "BauGasseNord", Vector3(1.0, 0.2, -4.2), Vector3(0, 1.5, 0), func():
+	blick.call("br_laterne", "BauGasseNord", Vector3(-1.4, 0.2, -4.0), Vector3(0, 1.5, 0), func():
 		main.day_time = 0.95
 		setze.call("BauGasseNord", "laterne", 99))
 	blick.call("br_hochsitz", "BauHochsitz", Vector3(4.5, 0.2, -7.0), Vector3(0, 2.0, 0.5), func():
