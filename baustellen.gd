@@ -1283,6 +1283,11 @@ func posen(sp: Array) -> void:
 	sp.append(["bau_tafel", func(): schau.call(tafel_ort("schmiede") + Vector3(-1.5, 2.2, -5.5), tafel_ort("schmiede") + Vector3(1.5, 1.2, 0))])
 	sp.append(["bau_bock", func(): schau.call(bock.global_transform * Vector3(-3, 3.5, -8), bock.global_position + Vector3(0, 1, 0))])
 	for e in [["schmiede", 0.55], ["lager", 0.8], ["muehle", 0.35]]:
+		sp.append(["bau_leute_" + e[0], func():  # Update 159: Säger, Träger, Holzmodell
+			main.prog.baustelle[e[0]] = [100.0 * (1.0 - e[1]), 100.0, "Adrian"]
+			await warte.call(2.5)
+			var g := _grund(e[0])
+			schau.call(g[0] * Vector3(g[1] * 0.5 - 4.5, 2.4, -g[2] * 0.5 - 6.5), g[0] * Vector3(g[1] * 0.5 - 2.5, 1.0, -g[2] * 0.5))])
 		sp.append(["bau_an_" + e[0], func():
 			main.prog.baustelle[e[0]] = [100.0 * (1.0 - e[1]), 100.0, "Adrian"]
 			await warte.call(2.5)

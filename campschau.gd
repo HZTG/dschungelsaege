@@ -172,10 +172,11 @@ static func _camp2(main: Node, luft: Callable, flug: Camera3D) -> void:
 	bild.call("c2_museum_halb", "Museum", Vector3(0.6, 2.3, -5.2), Vector3(0, 0.8, 0.5), funde.bind(false))
 	bild.call("c2_museum_voll", "Museum", Vector3(-3.6, 2.6, -3.9), Vector3(0.4, 0.7, 0), funde.bind(true))
 	bild.call("c2_museum_schild", "Museum", Vector3(0.3, 1.7, -4.9), Vector3(0.1, 0.9, -2.0))
-	bild.call("c2_wand", "BilderWand", Vector3(1.0, 2.0, -5.0), Vector3(0, 1.9, 0), main.funktionen.mitspieler.probe)
+	bild.call("c2_wand", "BilderWand", Vector3(0.2, 1.8, -3.3), Vector3(0, 2.0, 0), main.funktionen.mitspieler.probe)
 	bild.call("c2_huetten", "FreundeHuetten", Vector3(-3.0, 3.4, -11.0), Vector3(0, 1.4, 0))
 	bild.call("c2_huette_nah", "FreundeHuetten", Vector3(4.5, 1.8, -5.5), Vector3(5.4, 1.5, 0))
 	bild.call("c2_haus_a", "Grundstueck0", Vector3(-2.7, 1.9, -0.9), Vector3(-1.6, 1.1, 1.6), func():
+		main.unlocked_zone = 21
 		main.prog["haus"] = {str(main.local_player.player_name): {"st": 3, "holz": 50.0, "m": {"bett": 1, "ofen": 1, "axtwand": 1, "trophaeen": 1, "andenken": 1, "zaehl": 1, "tisch": 1, "teppich": 1}}})
 	bild.call("c2_haus_b", "Grundstueck0", Vector3(-1.4, 1.9, 1.9), Vector3(-4.6, 1.1, -0.4))
 	bild.call("c2_haus_c", "Grundstueck0", Vector3(-4.4, 1.9, 1.5), Vector3(-1.2, 1.0, -0.2))
@@ -183,6 +184,8 @@ static func _camp2(main: Node, luft: Callable, flug: Camera3D) -> void:
 		for w in 3:
 			sp.append(["c2_turm%d_%d" % [st, w], func():
 				var bw: Node = main.bauwerk
+				main.unlocked_zone = 12
+				main.local_player.scale = Vector3.ONE * 0.01  # nicht im eigenen Kopf stehen
 				main.prog["bauwerk"] = {"stufe": st, "holz": 40, "brett": 20, "kohle": 2, "saege": 0, "bau": 0.0, "wer": {}}
 				await main.get_tree().create_timer(1.0).timeout
 				main.local_player.position = bw.node.global_transform * Vector3(0, bw.deck() + 0.3, 0)

@@ -58,6 +58,7 @@ var besucher: Array = []   # [{n, ziel, warte, blick}]
 var holz_zone := {}        # Holzname -> Zone
 var sig := ""
 var schatten: Material
+var umriss: Material       # fehlender Fund: dunkle Form, die Umrisse verraten nur ein bisschen
 var platz_t := 0.0
 var platziert := 0
 var karte_t := 0.0
@@ -264,6 +265,9 @@ func bauen() -> void:
 	schatten.albedo_color = Color(0.1, 0.09, 0.08, 0.55)
 	schatten.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	schatten.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	umriss = StandardMaterial3D.new()
+	umriss.albedo_color = Color(0.13, 0.1, 0.12)
+	umriss.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_slots()
 	kurator = _figur("kunden", "Kunde2", KURATOR, 0.0)
 	for i in 4:
@@ -322,6 +326,7 @@ func _sockel(k: String, i: int) -> void:
 		var l: Label3D = fk.schild(st, "", Vector3(0, 0.3, -1.12) if gross else Vector3(0, 0.47, -0.5), t[1], Color(0.28, 0.14, 0.05))
 		l.rotation.x = -kipp
 		l.position += l.transform.basis * Vector3(0, t[0], 0.04)
+		l.set_meta("schrift_frei", true)
 		l.width = 170 if gross else 165
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.visibility_range_end = 12.0
@@ -375,7 +380,7 @@ func _auffrischen() -> void:
 		var mi: MeshInstance3D = sl.mesh
 		if sl.has("fund"):
 			var hab := hat_fund(k)
-			mi.material_override = null if hab else schatten
+			mi.material_override = null if hab else umriss
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if hab else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			(sl.schild as Label3D).text = str(FUNDE[k][0]) if hab else "???"
 			(sl.witz as Label3D).text = str(FUNDE[k][1]) if hab else "Liegt noch irgendwo im Wald, ab Zone %d." % int(FUNDE[k][2])
