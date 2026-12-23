@@ -90,7 +90,7 @@ func bauen() -> void:
 
 ## Bäume und Gras wachsen nicht auf Außenposten, Wegweisern und dem Karawanen-Platz
 func frei_halten(p: Vector3) -> bool:
-	return posten.frei_halten(p) or ww.frei_halten(p) or karawane.frei_halten(p) or spaet.frei_halten(p)
+	return posten.frei_halten(p) or ww.frei_halten(p) or karawane.frei_halten(p) or preload("res://affendorf.gd").frei(p) or spaet.frei_halten(p)
 
 
 func target(pos: Vector3) -> Array:

@@ -49,6 +49,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--simbot="):
 			stunden = float(a.substr(9))
+		elif a.begins_with("--opakraft="):  # Update 163: Tempo von Opas Axt ausprobieren
+			main.beute.opa_kraft = float(a.substr(11))
 
 
 func _process(delta: float) -> void:

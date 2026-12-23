@@ -34,7 +34,7 @@ const OPA_M := 20              # Update 158/163: Opas Axt, Stufe 1 bis 5 = Model
 ## Findet man eine noch einmal, wird die eigene besser, oder es gibt Splitter. Äxte aus alten Welten bleiben, wie sie sind.
 const SONDER := {0: "flink", 4: "riese", 7: "harz", 8: "wucht", 10: "haendler", 13: "glueck", 14: "funken", 15: "domino"}
 const OPA_CD := 0.3            # Opas Axt hält man auch noch, wenn es Sägen gibt: seltener, dafür wuchtige Schläge
-const OPA_KRAFT := 1.0         # Stellschraube fürs Tempo: so stark ist Opas Axt neben den anderen
+var opa_kraft := 1.0           # Stellschraube fürs Tempo: so stark ist Opas Axt neben den anderen (--opakraft= im Prüf-Spieler)
 const TRAITS := {
 	"scharf": {"n": "Scharf", "a": "der Schärfe", "lo": 0.08, "hi": 0.2, "f": "+%d %% Schaden"},
 	"wucht": {"n": "Wucht", "a": "der Wucht", "lo": 0.2, "hi": 0.6, "f": "Kritische Treffer +%.1fx"},
@@ -119,7 +119,7 @@ func art(a: Dictionary) -> Dictionary:
 func axt_dmg(a: Dictionary) -> float:
 	if a.is_empty():
 		return main.zone_hp_roh(1) / ZIEL * 0.8
-	return main.zone_hp_roh(int(a.z)) / ZIEL * (OPA_KRAFT if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
+	return main.zone_hp_roh(int(a.z)) / ZIEL * (opa_kraft if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
 		* (1.0 + 0.06 * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
 
 
