@@ -1523,7 +1523,7 @@ func bilder() -> Array:
 		["_tor", 0.45, Vector3(1.5, 0.6, -27.0), Vector3(0, 5.0, 0), 0.12, _stell.bind(1, 0, [1.0, 0.0, 0.0, 1.0, 0.0], "")],
 		["_hoehle", 0.45, P(12, 10.5, 0.4), P(195, 6.0, 4.0), 0.1, _stell.bind(1, 1, [0.4, 0.0, 1.0, 0.0, 0.0], "")],
 		["_winde", 0.45, P(52, 30.0, 0.4), P(40, 22.0, 2.0), 0.05, _stell.bind(2, 0, [0.0, 0.0, 0.0, 0.0], "")],
-		["_harz", 0.45, P(312, 8.8, 26.4), P(110, 6.0, 28.6), 0.08, _stell.bind(2, 0, [1.0, 0.4, 0.0, 0.0], "")],
+		["_harz", 0.45, P(50, 8.6, 26.4), P(200, 6.0, 29.5), 0.08, _stell.bind(2, 0, [1.0, 0.4, 0.0, 0.0], "")],
 		["_bernstein", 0.45, M.auf_weg(1, 0.03) + Vector3(0, 0.3, 0), M.auf_weg(1, 0.1) + Vector3(0, 1.0, 0), 0.05, _stell.bind(2, 1, [0.5, 0.0, 0.0], "")],
 		["_stadt", 0.45, P(0, 9.0, 52.4), P(170, 6.0, 56.0), 0.12, _stell.bind(3, 1, [1.0, 0.0, 0.0, 0.0], "")],
 		["_bruecke", 0.45, M.auf_weg(2, 0.005) + Vector3(0, 0.4, 0), M.auf_weg(2, 0.11) + Vector3(0, 1.0, 0), -0.05, _stell.bind(3, 0, [1.0, 0.3, 0.0, 0.0], "")],
@@ -1534,14 +1534,17 @@ func bilder() -> Array:
 		["_wahl", 0.45, Vector3(0, 0.6, -44.0), Vector3(0, 6.0, 0), 0.12, _stell.bind(6, 0, [], "")],
 		["_kerbe", 0.45, P(83, 34.0, 0.6), P(83, 15.0, 4.0), 0.12, _stell.bind(7, 0, [1.0, 0.6, 0.0], "faellen")],
 		["_saege", 0.45, P(258, 38.0, 0.6), P(266, 12.0, 4.0), 0.08, _stell.bind(7, 1, [0.6], "faellen")],
-		["_liegt", 0.42, P(68, 46.0, 0.6), P(80, 70.0, 6.0), 0.02, _stell.bind(8, 0, [], "faellen")],
+		["_liegt", 0.42, P(60, 52.0, 0.6), P(77, 100.0, 7.0), 0.02, _stell.bind(8, 0, [], "faellen")],
 		["_stumpf", 0.42, P(20, 34.0, 0.6), P(60, 14.0, 4.0), 0.05, _stell.bind(8, 0, [], "faellen")],
 		["_auf_stamm", 0.42, P(83, 60.0, 21.0), P(83, 150.0, 10.0), -0.08, _stell.bind(8, 0, [], "faellen")],
 		["_heim_krone", 0.42, P(240, 13.0, 118.4), P(200, 13.0, 119.5), -0.05, _stell.bind(8, 0, [], "stehen")],
 		["_heim_n", 0.95, Vector3(4.0, 0.6, -58.0), Vector3(0, 30.0, 0), 0.4, _stell.bind(8, 0, [], "stehen")],
-		["_weit", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(5, "", P(24, 235, 62), Vector3(0, 84, 0)), 0],
-		["_weit_heim", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "stehen", P(330, 150, 118), Vector3(0, 112, 0)), 0],
-		["_weit_liegt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "faellen", P(40, 130, 75), P(83, 70)), 0]]
+		["_weit", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(5, "", P(20, 146, 66), Vector3(0, 84, 0)), 0],
+		["_weit_heim", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "stehen", P(330, 140, 84), Vector3(0, 86, 0)), 0],
+		["_weit_liegt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "faellen", P(87, 215, 62), P(83, 60)), 0],
+		["_knarrt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(2.0), 0],
+		["_kippt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(9.3), 0],
+		["_bumst", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(10.6), 0]]
 
 
 ## Kontrollbild aus der Luft mit eigener Kamera
@@ -1549,14 +1552,31 @@ func _von_weitem(st: int, e: String, von: Vector3, hin: Vector3) -> void:
 	_stell(st, 0, [0.0, 0.0, 0.0], e)
 	var k := Camera3D.new()
 	k.far = 900.0
-	k.fov = 52.0
+	k.fov = 66.0
+	k.environment = main.env_res.duplicate()  # klare Luft wie im Film
+	k.environment.fog_density = 0.0009
 	main.add_child(k)
 	k.look_at_from_position(welt(von), welt(hin))
 	k.make_current()
-	main.env_res.fog_density = 0.0009
+
+
+## Kontrollbild: mitten im Fall, mit der Kamerafahrt vom Film
+func _faellt(z: float) -> void:
+	_von_weitem(7, "faellen", P(0, 100, 50), Vector3.ZERO)
+	main.prog.mf.s = 8
+	fall.roden()
+	main.fell_special(0, Vector3.ZERO)
+	var o: Array = fall._kamera(z)
+	get_viewport().get_camera_3d().look_at_from_position(o[0], o[1])
+	fall.t = z
+	fall._process(0.0)
+	fall.set_process(false)
 
 
 func _stell(st: int, p: int, d: Array, e: String, k := 3) -> void:
+	fall.set_process(true)
+	fall.t = -1.0
+	fall._weg()
 	setze_er(k, 0)
 	main.local_player.velocity = Vector3.ZERO
 	main.prog["mf"] = {"s": st, "p": p, "d": d, "e": e, "w": "Opa", "h": [0, 3]}
