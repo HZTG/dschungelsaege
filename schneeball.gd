@@ -235,10 +235,13 @@ func _pinguine_host(d: float) -> void:
 
 
 func _host(delta: float) -> void:
+	var vorher := leute.size()
 	leute = leute.filter(func(l): return main._player(l[0]) != null and im_ort(main._player(l[0]).global_position).length() < 24.0)
 	if leute.is_empty() or not insel.fahrt.is_empty():
 		stand.rpc("", [], [0, 0])
 		return
+	if leute.size() != vorher:
+		leute_fx.rpc(leute)
 	match phase:
 		"warte":
 			if uhr > warte:
@@ -288,6 +291,14 @@ func fuer_neue(id: int) -> void:
 	if not phase in ["", "ende"]:
 		stand.rpc_id(id, phase, leute, punkte_, mauer)
 
+
+
+## Jemand ist gegangen: ein Pinguin springt ein, bei allen
+@rpc("authority", "call_local", "reliable")
+func leute_fx(wer: Array) -> void:
+	leute = wer
+	if not headless and node != null and phase in ["bau", "kampf"]:
+		_pings_neu()
 
 
 @rpc("authority", "call_local", "reliable")
