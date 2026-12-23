@@ -155,6 +155,7 @@ func geheimnisse() -> Array:
 			a.append(main.lichtung_pos(z))
 	for id in teile:
 		a.append_array(teile[id].spuerbar())
+	a.append_array(d.verborgen.geheimnisse())
 	return a
 
 
