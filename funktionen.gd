@@ -788,8 +788,8 @@ func _ziel_test() -> Array:
 		f.append("Museum nimmt keine Tagebuch-Seite")
 	if main.book_entries().filter(func(e): return str(e[0]).begins_with("helfer")).size() != main.hmarkt.ARTEN:
 		f.append("Sammelbuch will Helfer, die es nicht gibt")
-	if main.MILESTONES[-1] > main.ERFOLG_REICH:
-		f.append("Meilensteine unerreichbar")
+	if main.ERFOLG_REICH > 7.0e6:  # so viel verdient der Prüf-Spieler bis zum Mega-Baum
+		f.append("Erfolg Holz-Baron ist zu weit weg")
 	main.prog["book"] = war[0]
 	main.inv[1] = war[1]
 	main.prog["buch"] = war[2]
@@ -808,7 +808,7 @@ func _geld_test() -> Array:
 		var fang := 0.0
 		for e in main.FISH_TABLE:
 			fang += float(e[1]) * (preis(e[2]) + main.verkauf_max(e[0]))
-		if fang > preis(10.0):  # rund 13 Fänge je Minute, Bäume bringen in derselben Zeit etwa 70 bis 150
+		if fang > preis(3.0):  # rund 10 Fänge je Minute. Prüf-Spieler mit Bäumen: 10 bis 40 je Minute in den ersten Stunden, später mehr
 			f.append("Angeln bringt zu viel: %.1f Stämme je Fang" % (fang / preis(1.0)))
 	var g := 0.0  # Willi: alle Würfe genau durchgerechnet
 	var n := {}
