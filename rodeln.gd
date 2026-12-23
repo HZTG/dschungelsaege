@@ -491,6 +491,7 @@ func _ich(nr_: int, delta: float) -> void:
 			return
 	lp.global_position = insel.ort.M + l.origin + SITZ
 	lp.velocity = Vector3.ZERO
+	lp.air_t = 0.0  # sonst staubt es braun wie bei einer Landung
 	var yaw: float = l.basis.get_euler().y
 	if phase == "fahrt":
 		lp.yaw += wrapf(yaw - zuletzt_yaw, -PI, PI)

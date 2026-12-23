@@ -417,5 +417,12 @@ func posen() -> void:
 	ma.shot_posen.append(["fl_turm", func():
 		ma.prog["bauwerk"] = {"stufe": 8}
 		await get_tree().create_timer(1.0).timeout
-		ma._pose(ma.bauwerk.fahne.global_position * Vector3(1, 0, 1) + Vector3(-4, 14.0, 24), ma.bauwerk.fahne.global_position, 0.25)
+		var fa: Vector3 = ma.bauwerk.fahne.global_position
+		ma._pose(fa * Vector3(1, 0, 1) + Vector3(-4, 1.0, 12), fa, 0.0)
+		var c := Camera3D.new()
+		ma.add_child(c)
+		c.global_position = fa + Vector3(3.5, 0.6, 7.0)
+		c.look_at(fa + Vector3(0.8, -0.8, 0))
+		c.make_current()
+		get_tree().create_timer(6.0).timeout.connect(c.queue_free)
 		await get_tree().create_timer(1.2).timeout])
