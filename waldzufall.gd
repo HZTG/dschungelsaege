@@ -263,11 +263,18 @@ func posen() -> void:
 		main.shot_posen.append(["zufall%d" % i, func():
 			main.day_time = 0.45
 			uhr = 999.0
+			main.unlocked_zone = maxi(main.unlocked_zone, 6)
 			main.local_player.global_position = o
 			var z := stelle(o, 7.4, 8.5, 2.0)
 			if z == Vector3.INF:
 				z = o + Vector3(7.5, 0, 0)
-			main._pose(o.lerp(z, 0.42) if i != 2 else o, z, -0.12)
-			var zu: Vector3 = o - z
+			var von := o
+			for w in 16:  # von dort knipsen, wo kein Baum im Bild steht
+				var d := Vector3(cos(w * TAU / 16.0), 0, sin(w * TAU / 16.0)) * (7.6 if i == 2 else 4.8)
+				if [0.45, 0.7, 1.0].all(func(u): return main._trees_near(z + d * u, 1.6).is_empty()):
+					von = z + d
+					break
+			main._pose(von, z, -0.12)
+			var zu: Vector3 = von - z
 			szene_fx(i, z, atan2(-zu.x, -zu.z))
 			await get_tree().create_timer([3.6, 6.4, 1.2, 8.0, 4.8][i]).timeout])

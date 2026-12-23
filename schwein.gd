@@ -297,6 +297,7 @@ func selbsttest() -> Array:
 
 func posen() -> void:
 	main.shot_posen.append(["schwein", func():
+		main.unlocked_zone = maxi(main.unlocked_zone, 6)
 		main.day_time = 0.45
 		var a: float = main.trail_angle(3, lerpf(main.ZR[1], main.ZR[2], 0.6))
 		var o: Vector3 = main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.6))

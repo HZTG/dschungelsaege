@@ -98,8 +98,8 @@ func abend_fx(i: int, zahl: int, d: Dictionary) -> void:
 	main.play_sfx("ei_mond", null, -16.0, 0.75)
 	main.film.szene(FAHRT, func(t: float) -> Array:
 		var w := w0 - 0.55 + t * 0.09
-		var r := 7.4 - t * 0.14
-		return [f + Vector3(sin(w) * r, 2.5 - t * 0.05, cos(w) * r), f + Vector3(0, 1.0, 0)],
+		var r := 5.6 - t * 0.1
+		return [f + Vector3(sin(w) * r, 3.3 - t * 0.05, cos(w) * r), f + Vector3(0, 1.0, 0)],
 		"", "", 99.0,
 		func(t: float):
 			if t > 0.6:

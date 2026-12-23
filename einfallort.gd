@@ -98,9 +98,16 @@ func _platz_frei(p: Vector3, r: float, z: int, meiden: Array) -> bool:
 	return meiden.all(func(m): return m[0] == Vector3.INF or main._flat(p).distance_to(main._flat(m[0])) > float(m[1]) + r + 1.0)
 
 
-## Kurz hinter einer Zonen-Grenze liegt am Weg oft ein Bach mit Brücke (zonentor.gd)
+## Am Eingang einer Zone läuft oft ein Bach unter dem Weg durch (zonentor.gd)
 func _am_tor(p: Vector3) -> bool:
-	return main._on_trail(p, 20.0) and main.zone_at(p) != main.zone_at(p + main._flat(main.CENTER - p).normalized() * 50.0)
+	var tor: Node = main.draussen.wald.tor
+	var z: int = main.zone_at(p)
+	for y in [z, z + 1]:
+		if tor.ART.has(y):
+			for k in main.TRAILS:
+				if tor.ort(y, k).origin.distance_squared_to(p) < 16.0 * 16.0:
+					return true
+	return false
 
 
 ## Freie Stelle am Boden rund um p (für wandernde Sachen), Vector3.INF = keine
