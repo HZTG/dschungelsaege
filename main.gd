@@ -830,6 +830,7 @@ func _setup_input() -> void:
 	_add_keys("weltkarte", [KEY_M])
 	_add_keys("lupe", [KEY_C])  # Update 88: Zoom halten
 	_add_keys("team", [KEY_T])
+	_add_keys("pfeifen", [KEY_U])  # Update 161: tippen = Pfiff, halten = Helfer rufen (quatsch.gd)
 	_add_keys("juwelen", [KEY_K])  # Update 101
 	_add_keys("holztafel", [KEY_Y])  # Ort der Taste: auf deutschen Tastaturen steht dort Z
 	_add_keys("werte", [KEY_O])  # Update 112: eigene Werte direkt (Adrian: neue Tasten für Werte usw.)
@@ -3224,6 +3225,8 @@ func fell_special(id: int, dir: Vector3) -> void:
 	play_sfx("hk_aechz_1", s.pos + Vector3(0, 4, 0), 4.0, 0.6, false, "Hacken")
 	_shake_near(s.pos, 0.5, 60.0)
 	var huge: bool = s.type in ["boss", "mega", "ent", "waechter", "nebelriese"]
+	if huge and funktionen:
+		funktionen.team.quatsch.freude(s.pos)  # Update 161: alle in der Nähe tanzen
 	if huge and local_player and local_player.global_position.distance_to(s.pos) < 60.0:
 		_slowmo_cam(2.4)
 	var tw := create_tween()
@@ -3265,6 +3268,7 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 	var s: Dictionary = specials[id]
 	var now := Time.get_ticks_msec()
 	s.last = now
+	dmg /= funktionen.team.quatsch.zaeh(str(s.type))  # Update 161: zu viert sind Riesen doppelt so zäh
 	s.hp = maxf(0.0, s.hp - dmg)
 	if s.type == "mega":
 		finale.on_mega_hit(sender)  # Update 61
@@ -3757,9 +3761,22 @@ func _hud_punch() -> void:
 
 # ---------------------------------------------------------------- Pingen (Mausrad-Klick)
 
-@rpc("any_peer", "call_local", "unreliable")
+## Update 161: der Host prüft (Tempo, Abstand), dann sehen alle den Pfeil und wie die Figur hinzeigt
+@rpc("any_peer", "call_local", "reliable")
 func req_ping(pos: Vector3, text: String) -> void:
-	var who := _pname(_sender())
+	if multiplayer.is_server() and funktionen.team.quatsch.ping_ok(_sender(), pos):
+		ping_fx.rpc(_sender(), pos, text.left(30))
+
+
+@rpc("authority", "call_local", "reliable")
+func ping_fx(peer: int, pos: Vector3, text: String) -> void:
+	if funktionen and peer != 0:
+		funktionen.team.quatsch.zeige(peer, pos)
+	marke(pos, text, _pname(peer) if peer != 0 else "")
+
+
+## Schild mit Holzpfeil über einem Ort, 10 Sekunden lang (nur dieser Rechner)
+func marke(pos: Vector3, text: String, who: String) -> void:
 	var l := Label3D.new()
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
@@ -3771,14 +3788,13 @@ func req_ping(pos: Vector3, text: String) -> void:
 	add_child(l)
 	l.global_position = pos + Vector3(0, 2.0, 0)
 	var dot := MeshInstance3D.new()
-	dot.mesh = _sphere(0.35)
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(1, 0.85, 0.1)
-	m.no_depth_test = true
-	dot.material_override = m
+	dot.mesh = glb_mesh("res://models/team.glb", "Pfeil")
 	l.add_child(dot)
-	dot.position.y = -0.8
+	dot.position.y = -1.75
+	var tw := dot.create_tween().set_loops()
+	tw.tween_property(dot, "position:y", -1.35, 0.45).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(dot, "position:y", -1.75, 0.45).set_trans(Tween.TRANS_SINE)
+	dot.create_tween().set_loops().tween_property(dot, "rotation:y", TAU, 3.0).from(0.0)
 	pings.append({"node": l, "text": text.left(30), "who": who, "until": Time.get_ticks_msec() + 10000})
 	if pings.size() > 12:
 		pings.pop_front().node.queue_free()
@@ -5777,6 +5793,7 @@ func _update_goal() -> void:
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
 			tips.append_array(draussen.ecken.TIPPS)  # Update 160
+		tips.append_array(preload("res://team.gd").TIPPS)  # Update 161
 		if mobile:  # Update 71: Handy-Tipps
 			tips = touch.TIPPS + tips.filter(func(x): return not "kleine Karte unten rechts" in x)  # Tasten übersetzt sprache.fuer_finger()
 		# Update 84 (Adrian: unuebersichtlich): wechselnde Tipps nur kurz einmal pro Minute statt dauernd
@@ -6483,6 +6500,7 @@ func _on_peer_connected(id: int) -> void:
 		play_song_z.rpc_id(id, juke.title, juke.SATZ.packen(juke.daten), song_by, juke.jetzt())
 	if funktionen:
 		funktionen.gitarre.an_neuen(id)
+		funktionen.team.an_neuen(id)  # Update 161
 	if laster:
 		laster.an_neuen(id)  # Update 106
 	if trupp:
@@ -6843,6 +6861,8 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 		n += 1
 	if _srv_buff(chopper, "pilz"):  # v24 Pilz-Kraft
 		n += 1
+	if funktionen:
+		n += funktionen.team.quatsch.stamm_mehr(chopper)  # Update 161: Zusammenbleiben lohnt sich
 	if randf() < 0.05 * rune_lvl("gier"):  # Update 36: Gier-Rune
 		n += 1
 	if t_zone[idx] > 0 and randf() < 0.012 * rune_lvl("schatz"):
@@ -10165,7 +10185,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["juwelen", "Juwelen umstecken"], ["holztafel", "Holztafel"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Juwelen umstecken"], ["holztafel", "Holztafel"]]
 var rebinding := ""
 var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
 
@@ -10332,14 +10352,22 @@ func _menue_knoepfe() -> void:
 			_btn(r, "Update suchen", true, func():
 				notify_local("Suche nach Updates... (du hast Version %d)" % VERSION)
 				_check_update(false))
-		_btn(r, "Zum Hauptmenü", true, func(): _show_menu("Zurück im Hauptmenü.", true))
+		_btn(r, "Zum Hauptmenü", true, func(): funktionen.team.rueck.vorher(func(): _show_menu("Zurück im Hauptmenü.", true)))
 	else:
 		_btn(r, "Fertig", true, func(): open_overlay(""))
-	_btn(r, "Spiel beenden", true, func(): _notification(NOTIFICATION_WM_CLOSE_REQUEST))
+	_btn(r, "Spiel beenden", true, func(): _spiel_aus())
 	for b in r.get_children():
 		(b as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		if (b as Button).text in ["Zum Hauptmenü", "Spiel beenden"]:
 			(b as Button).theme_type_variation = "GhostButton"
+
+
+func _spiel_aus() -> void:
+	var weg := func(): _notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	if in_game and funktionen:
+		funktionen.team.rueck.vorher(weg)  # Update 161: erst der Rückblick auf den Tag
+	else:
+		weg.call()
 
 
 func _selftest() -> void:
@@ -12402,6 +12430,8 @@ func _shot() -> void:
 		for z in holzhof.pruef():
 			print("U105CHECK ", z.get_path(), " ", z.global_position)
 		print("U105CHECK platz ", holzhof.node.global_position, " muehle ", station_pos.muehle)
+	if "--u161" in args and local_player:  # Update 161: Freundes-Platz, Streiche, Rückblick
+		funktionen.team.posen()
 	if "--u158hud" in args and local_player:  # Update 158: Ziel-Karte und Meldungen in jeder Lage
 		hud2.quests.posen(shot_posen)
 	if "--u148" in args and local_player:  # Update 148: Umriss, Bewerber, Laternen, alte Kamera
@@ -12955,7 +12985,7 @@ func _shot() -> void:
 		local_player.position = bp + Vector3(0, 1, 9)
 		local_player.yaw = 0.0
 		local_player.pitch = 0.35
-		req_ping(bp + Vector3(0, 6, 0), "BOSS!")
+		marke(bp + Vector3(0, 6, 0), "BOSS!", "")
 	if "--gold" in args and local_player:
 		local_player.position = SPAWN + Vector3(-6, 0.5, -22)
 		local_player.yaw = 0.35
@@ -15239,12 +15269,13 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_Musikanten": "Hör den Musikern im Wald zu, dann stehen ihre Lieder hier.",
 	"fk_Messen": "Miss gefällte Bäume und halte den Rekord.",
 	"fk_Gitarre": "Such dir ein Lied aus. Beim Spielen kannst du laufen.",
+	"fk_Team": "Zusammen macht alles mehr Spaß.",
 }
 const OVERLAY_ICONS := {"bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
-	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre"}
+	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer3"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
@@ -16012,6 +16043,8 @@ func _workers_tick(delta: float) -> void:
 			continue
 		if holztafel.helfer_tick(k, w, hw, delta):  # von der Holztafel gerufen
 			continue
+		if funktionen.team.helfer.tick(k, w, hw, delta):  # Update 161: Komm mit, Warte
+			continue
 		if int(w.state) == 8:  # wird getragen
 			if not hmarkt.traeger.has(k):
 				w.state = 0
@@ -16240,6 +16273,8 @@ func _workers_visual(delta: float) -> void:
 			helfer2.visual(vi, v, n, delta)  # Update 106: Name nur beim Hinschauen, Gesicht, Werkplatz
 		if berufe:
 			berufe.visual(vi, v, n, delta)  # Update 120: Hut + Werkzeug, Arbeitsorte, Erkundung
+		if funktionen:
+			funktionen.team.helfer.visual(vi, v, n)  # Update 161: geschenkter Hut, eigenes Bett
 
 
 # ---------------------------------------------------------------- v16: Tutorial mit Fee "Lumi" (lokal, Fortschritt in einstellungen.cfg)
@@ -16922,7 +16957,7 @@ func _use_map(peer: int) -> void:
 		_tell(peer, "Die Karte ist leer... gerade gibt es keinen Schatz. Probier es später!")
 		_give(peer, "karte", 1)
 		return
-	req_ping.rpc_id(peer, best, "SCHATZ: " + what)
+	ping_fx.rpc_id(peer, 0, best, "SCHATZ: " + what)
 	_tell(peer, "Die Karte zeigt: %s, %d m entfernt. Folge dem gelben Punkt!" % [what, int(pp.distance_to(best))])
 
 
@@ -17851,7 +17886,7 @@ func _open_kiste(sender: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func meteor_fx(pos: Vector3, dur := 2.2) -> void:
-	req_ping(pos + Vector3(0, 6, 0), "METEORIT!")
+	marke(pos + Vector3(0, 6, 0), "METEORIT!", "")
 	if DisplayServer.get_name() == "headless":
 		return
 	var rock := MeshInstance3D.new()
@@ -18183,6 +18218,8 @@ func _fill_team() -> void:
 			guistil.knopf(kr, q[0], q[1], q[2])
 	if not any:
 		guistil.kachel(overlay_body, "helfer0", Color(0.6, 0.85, 0.5), "Noch keiner da", "Lade Freunde ein! Der Code steht im Esc-Menü.", [], "card_off")
+	funktionen.team.quatsch.fuellen_schalter(overlay_body)
+	guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Für heute Schluss?", "Schaut euch an, was ihr heute geschafft habt.", [["Rückblick", true, func(): funktionen.team.rueck.req_rueckblick.rpc_id(1, false)]], "card", -1, true)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -19164,7 +19201,7 @@ func hw_xp_fuer(l: int) -> float:
 
 func hw_speed(hw: Dictionary) -> float:
 	var tr := {"flink": 1.3, "traeumer": 0.85}
-	return (1.0 + 0.05 * (hw_lvl(hw) - 1)) * (0.5 + 0.5 * float(hw.get("mood", 100.0)) / 100.0) * float(tr.get(str(hw.get("tr", "")), 1.0)) * (1.0 + 0.05 * mini(5, tal("helfer")))
+	return (1.0 + 0.05 * (hw_lvl(hw) - 1)) * (0.5 + 0.5 * float(hw.get("mood", 100.0)) / 100.0) * float(tr.get(str(hw.get("tr", "")), 1.0)) * (1.0 + 0.05 * mini(5, tal("helfer"))) * (funktionen.team.helfer.fleiss(hw) if funktionen else 1.0)
 
 
 ## Was macht der Helfer? "pause" (am Feuer), ein Beruf (Sitz an einem Arbeitsort), "faeller" (Posten im Wald) oder "" (noch keine Arbeit)
@@ -21370,7 +21407,7 @@ func _ride_start(kind: String, a: Vector3, b: Vector3, dur: float, sag: float) -
 		ride_off = Vector3(0.3, -0.22, 0.4)
 		ride_vis.visible = true
 		play_sfx("klack", a, -2.0, 0.5)
-		notify_local("Ihr paddelt los...")
+		funktionen.team.floss_los()  # Update 161: im Takt paddeln
 	else:
 		ride_vis = null
 		play_sfx("pop", null, -4.0, 0.6)
