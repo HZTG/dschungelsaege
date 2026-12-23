@@ -49,7 +49,7 @@ func _ready() -> void:
 
 func lage() -> String:
 	var m = main
-	if not m.in_game or m.local_player == null or (m.film and m.film.an):
+	if not m.in_game or m.local_player == null or (m.film and m.film.an) or (m.anfang and m.anfang.aktiv()):
 		return ""
 	if m.overlay_kind != "":
 		return "karte" if m.karte and m.karte.offen else "fenster"
