@@ -363,7 +363,7 @@ func _ausloesen() -> void:
 	fk.tierbuch.foto(bytes)  # Update 163: ist ein Tier drauf, kommt es ins Tierbuch
 	blitz.rpc(lp.global_position + Vector3(0, 1.7, 0) if lp else Vector3.ZERO)
 	main.notify_local("Klick! %s hängt an der Foto-Wand und klebt im Album. %s" % [MOTIV_NAME.get(m, "Foto"),
-		("Großes Bild: " + ProjectSettings.globalize_path(pfad)) if platz_da else "Der Ordner für große Bilder ist voll (%d Stück), dieses liegt nur im Spiel." % ORIGINALE_MAX])
+		("Großes Bild: " + pfad.get_file()) if platz_da else "Der Ordner für große Bilder ist voll (%d Stück), dieses liegt nur im Spiel." % ORIGINALE_MAX])
 	if modus == 0:  # frei und Selfie: Kamera bleibt oben fürs nächste Bild
 		knipst = true
 		await get_tree().create_timer(1.0).timeout  # Blitz, Ruck und Kurbel sehen, dann die Kamera runter

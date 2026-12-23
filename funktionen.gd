@@ -268,6 +268,10 @@ func spass_tipps() -> Array:
 	if int(main.unlocked_zone) >= 4:
 		t.append("Tipp: Am Kapitel-Pfahl kannst du zurückspulen und sehen, wie euer Camp gewachsen ist.")
 	t.append("Tipp: Folge dem bunten Vogel, er kennt den Weg.")  # Update 169
+	if rodeln and rodeln.offen():  # Update 170
+		t.append("Tipp: Beim Rodeln auf der Winterinsel sammelst du Glocken. [E] gibt Schwung, und Schneemännern weichst du besser aus.")
+	if schneeball and schneeball.offen():
+		t.append("Tipp: Bei der Schneeballschlacht baust du zuerst die Mauer hoch. Dahinter duckst du dich dann.")
 	t.append("Tipp: Im ruhigen Modus klaut dir kein Affe etwas. Du findest ihn in den Einstellungen.")
 	if main.mobile:
 		t.append("Tipp: Halte den Finger lange auf etwas, dann steht da, was es ist.")
