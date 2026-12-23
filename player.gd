@@ -1026,6 +1026,8 @@ func _playing() -> bool:
 		return false  # Update 132: freie Foto-Kamera
 	if main.film and main.film.an:
 		return false  # Update 149: Filmszene
+	if main.anfang and main.anfang.aktiv():
+		return false  # Update 158: der Holzfäller wird gerade gestaltet
 	return main.steuert() or has_meta("reel")
 
 
@@ -1093,6 +1095,9 @@ func _local_chop(delta: float) -> void:
 	chop_timer -= delta
 	if was > 0.0 and chop_timer <= 0.0:
 		ready_at = Time.get_ticks_msec()
+	if main.anfang and main.anfang.saegt:  # Update 158: Szene der ersten Kettensäge
+		chopping = true
+		return
 	chopping = _gedrueckt("chop") and main.steuert() and squash_t <= 0.0 and _axt_frei()
 	var clicked := (klick_neu or Input.is_action_just_pressed("chop")) and chopping
 	klick_neu = false
