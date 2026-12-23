@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 157
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 235352  ms: 2519
-Welt gebaut in 5589 ms
+Bäume: 235352  ms: 5168
+Welt gebaut in 9967 ms
 WARNING: Adding 'LegL' as child to '@Node3D@8743' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@8744' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -501,13 +501,13 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS start_ms=0 lade_ms=0 speicher=408 MB hoechstens=408 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS start_ms=0 lade_ms=0 speicher=409 MB hoechstens=409 MB
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -566,10 +566,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS camp_anfang q1 aufrufe=1818 dreiecke=572672 objekte=2507 knoten=11808 skript_ms=175.0 speicher=432 bildspeicher=233 texturen=142
-MESS camp_anfang q0 aufrufe=1315 dreiecke=483152 objekte=1805 knoten=11779 skript_ms=132.3 speicher=432 bildspeicher=233 texturen=142
-MESSBILD camp_anfang { "MeshInstance3D": 1028, "Label3D": 30, "Sprite3D": 19, "MultiMeshInstance3D": 17, "CPUParticles3D": 46 } Halle/@Node3D 104, DuellPlatz/@Node3D 61, MeinBaum0/@Node3D 58, Grundstueck0/@Node3D 52, BewerberBank/@Node3D 41, @Node3D@2613/@Node3D 41, Taverne/@Node3D 39, @CPUParticles3D 36, @MeshInstance3D 31, @Node3D@2815/@Node3D 27, MeinBaum3/@Node3D 26, MeinBaum2/@Node3D 26, CampPlatz/@MeshInstance3D 24, Geschichten/Sternwarte 24, Interact/@MeshInstance3D 23, Geschichten/@Node3D 22, BuehnenAnker/GitarrenStand 21, SkulpturenPark/@MeshInstance3D 21, ExpeditionsTor/@MeshInstance3D 20, @Node3D@2613/station_teich 20, CampPlatz/@Node3D 18, KapiStall/@MeshInstance3D 18, DuellPlatz/@MeshInstance3D 17, AussichtsTurm/@MeshInstance3D 17, @Node3D@2834/@Node3D 16
-MESSSKRIPT camp_anfang us=1997 main.gd 845, hud2.gd 132, schrift.gd 118, meinbaum.gd 94, wettbewerb.gd 47, dorf.gd 45, leben.gd 39, helfermarkt.gd 36, koehlerei.gd 28, jukebox.gd 27, tiere.gd 26, taverne.gd 25, talentbaum.gd 25, bauwerk.gd 23
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -620,6 +616,11 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS camp_anfang q1 aufrufe=759 dreiecke=699510 objekte=1301 knoten=11811 skript_ms=272.6 speicher=449 bildspeicher=273 texturen=146
+MESS camp_anfang q0 aufrufe=649 dreiecke=569253 objekte=1207 knoten=11836 skript_ms=243.5 speicher=449 bildspeicher=273 texturen=146
+MESSNETZ camp_anfang netze=157 teile=1609 lose=16
+MESSBILD camp_anfang { "MeshInstance3D": 286, "Label3D": 28, "Sprite3D": 19, "MultiMeshInstance3D": 17, "CPUParticles3D": 45 } BewerberBank/@Node3D 37, @CPUParticles3D 35, DuellPlatz/@Node3D 26, Halle/@Node3D 25, @Node3D@2613/@Node3D 24, Geschichten/@Node3D 22, @Node3D@2613/station_teich 20, @Node3D@2834/@Node3D 16, @Node3D@2815/@Node3D 16, @Node3D@2838/@Node3D 15, Taverne/@Node3D 15, @Node3D@6802/@MeshInstance3D 15, @Node3D@2830/@Node3D 13, Interact/@MeshInstance3D 13, Wunschbrunnen/@MeshInstance3D 9, @MeshInstance3D 9, CampPlatz/@Node3D 6, AussichtsTurm/@MeshInstance3D 5, Players/ 5, CampDeko_wohnen_ 4, CampDeko_spass_ 4, @MeshInstance3D@11710/@MeshInstance3D 4, Grundstueck0/@Node3D 4, DuellPlatz/@MeshInstance3D 3, @MeshInstance3D@11712/@MeshInstance3D 3
+MESSSKRIPT camp_anfang us=2479 main.gd 880, netze.gd 172, meinbaum.gd 149, raten.gd 81, hud2.gd 79, leben.gd 62, dorf.gd 61, wettbewerb.gd 50, helfermarkt.gd 50, kunden.gd 46, koehlerei.gd 36, taverne.gd 36, tiere.gd 34, talentbaum.gd 32
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -634,8 +635,13 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS camp_spaet q1 aufrufe=922 dreiecke=536345 objekte=1498 knoten=13491 skript_ms=258.9 speicher=470 bildspeicher=280 texturen=149
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS camp_spaet q0 aufrufe=807 dreiecke=405840 objekte=1360 knoten=13488 skript_ms=161.8 speicher=470 bildspeicher=280 texturen=148
+MESSNETZ camp_spaet netze=186 teile=1780 lose=51
+MESSBILD camp_spaet { "MeshInstance3D": 423, "MultiMeshInstance3D": 18, "Label3D": 39, "Sprite3D": 19, "CPUParticles3D": 45 } @Node3D@2613/@Node3D 37, BewerberBank/@Node3D 37, @CPUParticles3D 35, @Node3D@566/@Node3D 30, @Node3D@2815/@Node3D 27, DuellPlatz/@Node3D 26, @MeshInstance3D 26, Halle/@Node3D 25, Geschichten/@Node3D 22, @Node3D@2613/station_teich 20, @Node3D@2834/@Node3D 16, Taverne/@Node3D 15, @Node3D@2838/@Node3D 15, @Node3D@6802/@MeshInstance3D 15, Interact/@MeshInstance3D 13, @Node3D@2830/@Node3D 13, @Node3D@556/@MeshInstance3D 10, Wetterstation/@Label3D 9, Wunschbrunnen/@MeshInstance3D 9, @Node3D@2838/@MeshInstance3D 8, Wegweiser_p6/@MeshInstance3D 8, Wegweiser_p4/@MeshInstance3D 8, Wegweiser_p3/@MeshInstance3D 8, CampPlatz/@Node3D 6, AussichtsTurm/@MeshInstance3D 5
+MESSSKRIPT camp_spaet us=2832 main.gd 969, hud2.gd 191, meinbaum.gd 144, netze.gd 142, kreise.gd 107, raten.gd 92, leben.gd 64, dorf.gd 55, wettbewerb.gd 46, kunden.gd 46, helfermarkt.gd 45, koehlerei.gd 37, taverne.gd 36, posten.gd 31
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -650,12 +656,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS camp_spaet q1 aufrufe=1070 dreiecke=530429 objekte=1655 knoten=13431 skript_ms=315.9 speicher=462 bildspeicher=264 texturen=145
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS camp_spaet q0 aufrufe=972 dreiecke=400422 objekte=1555 knoten=13433 skript_ms=111.0 speicher=463 bildspeicher=266 texturen=145
-MESSBILD camp_spaet { "MeshInstance3D": 571, "MultiMeshInstance3D": 18, "Label3D": 40, "Sprite3D": 19, "CPUParticles3D": 45 } BewerberBank/@Node3D 41, @MeshInstance3D 41, @Node3D@2613/@Node3D 37, @CPUParticles3D 35, @Node3D@566/@Node3D 30, DuellPlatz/@Node3D 28, Halle/@Node3D 27, @Node3D@2815/@Node3D 27, Geschichten/Sternwarte 24, Interact/@MeshInstance3D 23, Geschichten/@Node3D 22, @Node3D@2613/station_teich 20, Wetterstation/@MeshInstance3D 19, @Node3D@2834/@Node3D 16, Taverne/@Node3D 15, @Node3D@2838/@Node3D 15, @Node3D@6802/@MeshInstance3D 15, Grundstueck0/@Node3D 14, MeinBaum3/@Node3D 13, @Node3D@2830/@Node3D 13, Finale/@Node3D 11, @Node3D@556/@MeshInstance3D 10, Wunschbrunnen/@MeshInstance3D 9, Wetterstation/@Label3D 9, @Node3D@2838/@MeshInstance3D 8
-MESSSKRIPT camp_spaet us=2180 main.gd 623, feste.gd 189, hud2.gd 188, schrift.gd 120, netze.gd 110, meinbaum.gd 88, raten.gd 65, kreise.gd 64, wettbewerb.gd 40, dorf.gd 36, leben.gd 35, helfermarkt.gd 33, kunden.gd 26, koehlerei.gd 25
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -682,7 +684,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS camp_mitte q1 aufrufe=829 dreiecke=441574 objekte=1421 knoten=13492 skript_ms=210.5 speicher=468 bildspeicher=276 texturen=148
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -693,13 +694,11 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS camp_mitte q1 aufrufe=883 dreiecke=467547 objekte=1299 knoten=13508 skript_ms=277.8 speicher=471 bildspeicher=280 texturen=149
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS camp_mitte q0 aufrufe=732 dreiecke=335952 objekte=1293 knoten=13494 skript_ms=116.3 speicher=468 bildspeicher=275 texturen=147
-MESSBILD camp_mitte { "Label3D": 108, "MeshInstance3D": 280, "Sprite3D": 18, "CPUParticles3D": 21, "MultiMeshInstance3D": 41 } @Node3D@2613/station_muehle 59, Taverne/@Node3D 39, Halle/@Node3D 34, Rangtafel/@MeshInstance3D 30, @Node3D@6905/@MultiMeshInstance3D 24, @Node3D@2613/station_schmiede 23, @Node3D@566/@Node3D 22, @Node3D@2613/@Node3D 21, @Node3D@2613/station_teich 20, @Node3D@2838/@Node3D 15, Ruhmeshalle/@Label3D 14, Ruhmeshalle/@MeshInstance3D 13, @MeshInstance3D 13, @Node3D@2815/@Node3D 12, @Node3D@3004/@MeshInstance3D 8, Windrad/@MeshInstance3D 7, @Node3D@11778/@MeshInstance3D 6, @Node3D@11802/@MeshInstance3D 6, @Node3D@2613/station_werkbank 5, Players/ 5, @Node3D@6905/@Node3D 5, @MeshInstance3D@13919/@MeshInstance3D 4, @CPUParticles3D 4, CampDeko_handwerk_ 4, @Node3D@12396/@MeshInstance3D 4
-MESSSKRIPT camp_mitte us=2575 main.gd 782, feste.gd 211, hud2.gd 181, schrift.gd 136, netze.gd 125, meinbaum.gd 115, kreise.gd 103, raten.gd 73, wettbewerb.gd 45, dorf.gd 42, leben.gd 37, helfermarkt.gd 35, kunden.gd 29, jukebox.gd 26
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -722,9 +721,12 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS camp_mitte q0 aufrufe=762 dreiecke=343962 objekte=1178 knoten=13508 skript_ms=167.5 speicher=471 bildspeicher=280 texturen=148
+MESSNETZ camp_mitte netze=187 teile=1783 lose=52
+MESSBILD camp_mitte { "Label3D": 107, "MeshInstance3D": 307, "Sprite3D": 18, "CPUParticles3D": 21, "MultiMeshInstance3D": 41 } @Node3D@2613/station_muehle 59, Taverne/@Node3D 39, @Node3D@2613/@Node3D 34, Halle/@Node3D 32, @Node3D@566/@Node3D 30, Rangtafel/@MeshInstance3D 30, @Node3D@2815/@Node3D 27, @Node3D@6905/@MultiMeshInstance3D 24, @Node3D@2613/station_schmiede 23, @Node3D@2613/station_teich 20, @MeshInstance3D 16, @Node3D@2838/@Node3D 15, Ruhmeshalle/@Label3D 14, @Node3D@556/@MeshInstance3D 10, @Node3D@3004/@MeshInstance3D 8, @Node3D@2838/@MeshInstance3D 8, Windrad/@MeshInstance3D 7, @Node3D@2815/@MeshInstance3D 5, @Node3D@6905/@Node3D 5, @Node3D@2613/station_werkbank 5, Players/ 5, @Node3D@556/@Node3D 5, CampDeko_handwerk_ 4, CampPlatz/@Node3D 4, @Node3D@12521/@MeshInstance3D 4
+MESSSKRIPT camp_mitte us=3140 main.gd 898, feste.gd 330, hud2.gd 176, meinbaum.gd 148, netze.gd 140, kreise.gd 121, raten.gd 104, leben.gd 68, dorf.gd 65, helfermarkt.gd 60, wettbewerb.gd 53, kunden.gd 47, koehlerei.gd 40, taverne.gd 38
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS fabrik q1 aufrufe=436 dreiecke=552903 objekte=977 knoten=13891 skript_ms=308.5 speicher=487 bildspeicher=287 texturen=155
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -743,13 +745,11 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS fabrik q0 aufrufe=317 dreiecke=265735 objekte=740 knoten=13911 skript_ms=142.0 speicher=487 bildspeicher=287 texturen=155
-MESSBILD fabrik { "CPUParticles3D": 2, "MeshInstance3D": 39, "MultiMeshInstance3D": 29, "Label3D": 8 } @Node3D@6905/@MultiMeshInstance3D 24, @MeshInstance3D 24, @Node3D@6905/@Node3D 12, Players/ 5, @MeshInstance3D@14332/@MeshInstance3D 4, @Node3D@12396/@MeshInstance3D 3, @Node3D@9169/@MeshInstance3D 2, Tiere/@CPUParticles3D 1, ZonenLandschaft/@Node3D 1, Totem4/@CPUParticles3D 1, @Node3D@6905/@Label3D 1
-MESSSKRIPT fabrik us=2155 main.gd 600, feste.gd 225, hud2.gd 164, schrift.gd 158, netze.gd 131, meinbaum.gd 95, kreise.gd 62, wettbewerb.gd 41, dorf.gd 41, leben.gd 39, koehlerei.gd 28, helfermarkt.gd 28, posten.gd 25, bauwerk.gd 24
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS fabrik q1 aufrufe=429 dreiecke=549813 objekte=952 knoten=13905 skript_ms=473.0 speicher=488 bildspeicher=288 texturen=155
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -760,45 +760,99 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS zone1 q1 aufrufe=405 dreiecke=535089 objekte=789 knoten=14021 skript_ms=271.0 speicher=492 bildspeicher=292 texturen=159
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS zone1 q0 aufrufe=281 dreiecke=245083 objekte=671 knoten=14003 skript_ms=149.6 speicher=492 bildspeicher=291 texturen=159
-MESSBILD zone1 { "MeshInstance3D": 78, "CPUParticles3D": 1 } @MeshInstance3D 29, @Node3D@3004/@MeshInstance3D 19, @Node3D@6824/@MeshInstance3D 15, Players/ 5, Totem0/@Node3D 4, Totem0/@MeshInstance3D 3, ZonenLandschaft/@Node3D 2, Totem0/@CPUParticles3D 1, @Node3D@12396/@MeshInstance3D 1
-MESSSKRIPT zone1 us=2075 main.gd 717, hud2.gd 170, schrift.gd 160, netze.gd 111, meinbaum.gd 95, kreise.gd 64, wettbewerb.gd 47, dorf.gd 46, leben.gd 38, helfermarkt.gd 29, koehlerei.gd 29, posten.gd 25, kunden.gd 24, bauwerk.gd 23
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS fabrik q0 aufrufe=281 dreiecke=262051 objekte=673 knoten=13901 skript_ms=228.3 speicher=488 bildspeicher=287 texturen=154
+MESSNETZ fabrik netze=200 teile=1868 lose=57
+MESSBILD fabrik { "CPUParticles3D": 3, "MeshInstance3D": 20, "MultiMeshInstance3D": 29, "Label3D": 8 } @Node3D@6905/@MultiMeshInstance3D 24, @Node3D@6905/@Node3D 12, @MeshInstance3D 11, Players/ 5, @Node3D@12521/@MeshInstance3D 3, Tiere/@CPUParticles3D 1, @CPUParticles3D 1, ZonenLandschaft/@Node3D 1, Totem4/@CPUParticles3D 1, @Node3D@6905/@Label3D 1
+MESSSKRIPT fabrik us=3056 main.gd 889, feste.gd 293, hud2.gd 176, schrift.gd 175, netze.gd 152, meinbaum.gd 147, kreise.gd 94, raten.gd 94, leben.gd 66, dorf.gd 60, wettbewerb.gd 52, kunden.gd 46, koehlerei.gd 39, helfermarkt.gd 36
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS zone5 q1 aufrufe=367 dreiecke=279962 objekte=746 knoten=14098 skript_ms=292.2 speicher=497 bildspeicher=292 texturen=159
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-MESS zone5 q0 aufrufe=252 dreiecke=89574 objekte=636 knoten=14099 skript_ms=114.0 speicher=497 bildspeicher=292 texturen=159
-MESSBILD zone5 { "MeshInstance3D": 65 } @MeshInstance3D 21, @Node3D@6824/@MeshInstance3D 15, Wegweiser_p9/@MeshInstance3D 8, Leben/@Node3D 5, Players/ 5, Posten9/@MeshInstance3D 5, @MeshInstance3D@15303/@MeshInstance3D 3, @Node3D@12396/@MeshInstance3D 1, Kreis_lkw6_3/KreisLaub 1, Kreis_lkw6_3/@MeshInstance3D 1
-MESSSKRIPT zone5 us=1741 main.gd 646, hud2.gd 135, meinbaum.gd 97, netze.gd 72, wettbewerb.gd 57, dorf.gd 53, helfermarkt.gd 40, leben.gd 39, koehlerei.gd 34, kreise.gd 30, posten.gd 26, talentbaum.gd 23, kunden.gd 23, tutorial.gd 20
-MESS zone13 q1 aufrufe=435 dreiecke=252493 objekte=825 knoten=14058 skript_ms=239.1 speicher=494 bildspeicher=295 texturen=160
-MESS zone13 q0 aufrufe=322 dreiecke=89626 objekte=844 knoten=14069 skript_ms=93.2 speicher=494 bildspeicher=294 texturen=159
-MESSBILD zone13 { "MeshInstance3D": 105, "Label3D": 2 } Musikant15/@Node3D 38, @MeshInstance3D 28, @Node3D@6868/@MeshInstance3D 15, ZonenLandschaft/@Node3D 9, Musikant15/@MeshInstance3D 6, Players/ 5, @MeshInstance3D@16232/@MeshInstance3D 3, @Node3D@9175/@MeshInstance3D 2, @Node3D@12396/@MeshInstance3D 1
-MESSSKRIPT zone13 us=2174 main.gd 790, feste.gd 174, hud2.gd 118, meinbaum.gd 104, netze.gd 84, wettbewerb.gd 66, dorf.gd 54, helfermarkt.gd 48, kunden.gd 41, koehlerei.gd 38, leben.gd 38, rucksack3d.gd 31, posten.gd 28, bauwerk.gd 24
-MESS zone25 q1 aufrufe=307 dreiecke=405134 objekte=671 knoten=13721 skript_ms=253.7 speicher=488 bildspeicher=295 texturen=160
-MESS zone25 q0 aufrufe=203 dreiecke=196762 objekte=595 knoten=13722 skript_ms=81.5 speicher=488 bildspeicher=295 texturen=159
-MESSBILD zone25 { "MeshInstance3D": 16 } @MeshInstance3D 11, Players/ 5
-MESSSKRIPT zone25 us=2106 main.gd 712, feste.gd 226, hud2.gd 184, meinbaum.gd 96, netze.gd 93, wettbewerb.gd 59, dorf.gd 54, helfermarkt.gd 40, leben.gd 39, koehlerei.gd 35, posten.gd 26, tutorial.gd 24, talentbaum.gd 23, kunden.gd 22
-MESS ende hoechstens=515 MB
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone1 q1 aufrufe=410 dreiecke=532431 objekte=775 knoten=14017 skript_ms=456.1 speicher=493 bildspeicher=293 texturen=160
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone1 q0 aufrufe=279 dreiecke=244955 objekte=666 knoten=14019 skript_ms=215.3 speicher=493 bildspeicher=291 texturen=158
+MESSNETZ zone1 netze=200 teile=1868 lose=65
+MESSBILD zone1 { "MeshInstance3D": 71, "CPUParticles3D": 1 } @MeshInstance3D 22, @Node3D@3004/@MeshInstance3D 19, @Node3D@6824/@MeshInstance3D 15, Players/ 5, Totem0/@Node3D 4, Totem0/@MeshInstance3D 3, ZonenLandschaft/@Node3D 2, Totem0/@CPUParticles3D 1, @Node3D@12521/@MeshInstance3D 1
+MESSSKRIPT zone1 us=2576 main.gd 803, meinbaum.gd 174, kreise.gd 160, hud2.gd 159, netze.gd 135, raten.gd 94, leben.gd 67, dorf.gd 60, wettbewerb.gd 51, kunden.gd 43, koehlerei.gd 40, posten.gd 33, helfermarkt.gd 32, tutorial.gd 32
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone5 q1 aufrufe=355 dreiecke=281728 objekte=744 knoten=14139 skript_ms=487.0 speicher=498 bildspeicher=293 texturen=159
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone5 q0 aufrufe=255 dreiecke=89572 objekte=640 knoten=14140 skript_ms=180.7 speicher=498 bildspeicher=292 texturen=158
+MESSNETZ zone5 netze=203 teile=1903 lose=64
+MESSBILD zone5 { "MeshInstance3D": 79 } @MeshInstance3D 36, @Node3D@6824/@MeshInstance3D 15, Wegweiser_p9/@MeshInstance3D 8, Leben/@Node3D 5, Players/ 5, Posten9/@MeshInstance3D 5, @Node3D@9172/@MeshInstance3D 2, @Node3D@12521/@MeshInstance3D 1, Kreis_lkw6_3/KreisLaub 1, Kreis_lkw6_3/@MeshInstance3D 1
+MESSSKRIPT zone5 us=2822 main.gd 997, hud2.gd 213, schrift.gd 206, meinbaum.gd 145, netze.gd 91, leben.gd 69, dorf.gd 62, wettbewerb.gd 49, welt3.gd 46, koehlerei.gd 45, helfermarkt.gd 41, kreise.gd 41, kunden.gd 39, tutorial.gd 35
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone13 q1 aufrufe=415 dreiecke=248657 objekte=796 knoten=14147 skript_ms=361.6 speicher=496 bildspeicher=295 texturen=159
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+MESS zone13 q0 aufrufe=297 dreiecke=86686 objekte=688 knoten=14144 skript_ms=136.1 speicher=495 bildspeicher=295 texturen=159
+MESSNETZ zone13 netze=203 teile=1903 lose=62
+MESSBILD zone13 { "MeshInstance3D": 94, "Label3D": 2 } Musikant15/@Node3D 38, @MeshInstance3D 17, @Node3D@6868/@MeshInstance3D 15, ZonenLandschaft/@Node3D 9, Musikant15/@MeshInstance3D 6, Players/ 5, @MeshInstance3D@16449/@MeshInstance3D 3, @Node3D@9169/@MeshInstance3D 2, @Node3D@12521/@MeshInstance3D 1
+MESSSKRIPT zone13 us=2537 main.gd 900, schrift.gd 181, hud2.gd 164, meinbaum.gd 149, netze.gd 106, dorf.gd 67, leben.gd 62, wettbewerb.gd 48, koehlerei.gd 43, helfermarkt.gd 41, welt3.gd 40, kunden.gd 36, talentbaum.gd 35, posten.gd 34
+MESS zone25 q1 aufrufe=337 dreiecke=409014 objekte=807 knoten=13761 skript_ms=415.6 speicher=490 bildspeicher=296 texturen=159
+MESS zone25 q0 aufrufe=230 dreiecke=200058 objekte=638 knoten=13762 skript_ms=122.8 speicher=490 bildspeicher=296 texturen=159
+MESSNETZ zone25 netze=203 teile=1903 lose=62
+MESSBILD zone25 { "MeshInstance3D": 39 } @MeshInstance3D 32, Players/ 5, @Node3D@9172/@MeshInstance3D 2
+MESSSKRIPT zone25 us=2630 main.gd 888, feste.gd 323, hud2.gd 192, meinbaum.gd 149, netze.gd 96, leben.gd 64, dorf.gd 64, wettbewerb.gd 54, koehlerei.gd 44, kunden.gd 37, helfermarkt.gd 36, posten.gd 32, tiere.gd 32, tutorial.gd 30
+MESS ende hoechstens=519 MB
 SNAP mess
 WARNING: 3 RIDs of type "CanvasItem" were leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
-ERROR: 53 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 54 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 140: leaked 3564 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 192: leaked 2097152 bytes.
@@ -891,19 +945,21 @@ ERROR: Texture with GL ID of 238: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 251: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 279: leaked 174762 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 280: leaked 174762 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 282: leaked 174762 bytes.
+ERROR: Texture with GL ID of 281: leaked 174762 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 300: leaked 524288 bytes.
+ERROR: Texture with GL ID of 283: leaked 174762 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 305: leaked 131072 bytes.
+ERROR: Texture with GL ID of 301: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 306: leaked 174762 bytes.
+ERROR: Texture with GL ID of 302: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 378: leaked 524288 bytes.
+ERROR: Texture with GL ID of 306: leaked 131072 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 307: leaked 174762 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 387: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -911,4 +967,8 @@ ERROR: 58 RID allocations of type 'PN18TextServerAdvanced22ShapedTextDataAdvance
 ERROR: 1 RID allocations of type 'PN18TextServerAdvanced12FontAdvancedE' were leaked at exit.
 WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
-FERTIG code=0 sekunden=336
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=469
