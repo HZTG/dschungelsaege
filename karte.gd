@@ -625,6 +625,6 @@ func _malen() -> void:
 	# Kopf und Hilfe
 	var links := 120.0 if m.mobile else 14.0  # Platz für den Zurück-Knopf
 	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0, 44)), Color(0.36, 0.24, 0.12, 0.92))
-	_text("WELTKARTE   ·   Zone %d / %d frei   ·   %s" % [m.unlocked_zone, m.MAX_ZONE, m.finale.progress_text() + tr("   ·   %d von %d geheimen Orten") % [m.draussen.ecken.zahl_gefunden(), m.draussen.ecken.plaetze().size()]], Vector2(sz.x * 0.5, 44), 20, Color(1, 0.88, 0.55))
+	_text("WELTKARTE   ·   Zone %d / %d frei   ·   %s" % [m.unlocked_zone, m.MAX_ZONE, m.finale.progress_text() + "   ·   %d von %d geheimen Orten" % [m.draussen.ecken.zahl_gefunden(), m.draussen.ecken.plaetze().size()]], Vector2(sz.x * 0.5, 44), 20, Color(1, 0.88, 0.55))
 	if not m.mobile:  # am Handy sagen es die Knöpfe
 		_text("Mausrad: zoomen     Ziehen: verschieben     Leertaste: zu dir     M oder Esc: zu", Vector2(sz.x * 0.5, sz.y - 26), 15, TINTE)

@@ -499,7 +499,8 @@ for x in (-4, -2.6, -1.2, 1.2, 2.6, 4):
     n.klump((x, -5.0, .7), 1.05, lambda nn, p: hell(LAUB if nn.z > .1 else LAUB2, random.uniform(.9, 1.1)), .9)
     n.klump((x + .6, -5.5, 1.5), .9, lambda nn, p: hell(LAUB if nn.z > .1 else LAUB2, random.uniform(.9, 1.1)), .85)
 fertig(n, "RiesenLager")
-n = neu(151); [ (n.kugel((sg * .42, 0, 0), .36, 11, 6, CREME), n.kugel((sg * .42, .24, 0), .2, 9, 4, lin('d89b32')), n.kugel((sg * .42, .36, 0), .1, 8, 3, DUNKEL)) for sg in (-1, 1)]; fertig(n, "RiesenAugen")
+n = neu(151); [n.klump((x, y, z), r, lambda nn, p: hell(LAUB if nn.z > .1 else LAUB2, random.uniform(.88, 1.12)), .85) for x, y, z, r in ((0, -.55, -.1, 1.05), (.5, -.6, -1.0, 1.0), (-.55, -.6, -1.1, 1.0), (0, -.6, -2.1, 1.15), (.1, -.6, .7, .7), (-1.1, -.5, -.9, .45), (1.15, -.5, -.8, .45))]; n.blatt((0, -.5, 1.1), (.3, 0, 1), .8, .3, MOOS); n.blatt((0, -.5, 1.1), (-.5, 0, 1), .7, .26, LAUB)  # er ist selbst ein Busch
+[ (n.kugel((sg * .42, 0, 0), .36, 11, 6, CREME), n.kugel((sg * .42, .24, 0), .2, 9, 4, lin('d89b32')), n.kugel((sg * .42, .36, 0), .1, 8, 3, DUNKEL)) for sg in (-1, 1)]; fertig(n, "RiesenAugen")
 n = neu(152)                             # Fußabdruck 1.1 m: Ballen, Ferse, vier Zehen (flach, vorne +Y)
 D_ = lin('3a2a1e')
 def platt_(m, rx, ry, k=9):
