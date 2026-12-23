@@ -6519,12 +6519,15 @@ func _on_peer_connected(id: int) -> void:
 	if funktionen:
 		funktionen.gitarre.an_neuen(id)
 		funktionen.team.an_neuen(id)  # Update 161
+		funktionen.kapitel.an_neuen(id)
 	if laster:
 		laster.an_neuen(id)  # Update 106
 	if trupp:
 		trupp.an_neuen(id)
 	_send_team(id, "")
 	_send_forest(id)
+	if draussen:
+		draussen.ecken.an_neuen(id)  # nach dem Wald: Harz sitzt auf gefällten Bäumen
 	var broken := PackedInt32Array()
 	for oi in ore_state.size():
 		if ore_state[oi] != 0:
@@ -6632,6 +6635,7 @@ func req_hello(v: int, pname: String) -> void:
 		return
 	pname = SPEICHER.spieler_name(pname)
 	netzwelt.gast_da(id, pname)
+	p.set_meta("drin", true)
 	_restore_inv(id, pname)
 
 
