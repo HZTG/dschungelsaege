@@ -19,6 +19,7 @@ const LEUTE := [
 		"hin": "In Zone %d singt jemand hinter einem roten Vorhang. Wer zuhört, soll gute Ohren haben.", "gruss": "Meine Ohren sind lang, aber wie gut sind deine? Ich singe zwei Töne. War der zweite höher oder tiefer?",
 		"ja": "Dreimal richtig! Mit so guten Ohren singe ich gern. Ich packe nur schnell mein Kleid ein."}]
 const BUEHNE := [[-1.05, 7.7], [0.62, 7.9], [-0.62, 7.9]]     # Winkel und Abstand vom Feuer, vom Anker der Bühne aus
+const STUFE := [0.0, 0.5, 0.4]
 const PHRASE := {1: [79, 81, 84, 81, 79, 76, 79], 2: [67, 72, 71, 72, 74, 72]}
 const TAKTE := [[0, 2, 4], [0, 2, 3, 4], [0, 1, 2, 4, 6]]     # Achtel, die Dudo vorspielt
 const ACHTEL_S := 0.28
@@ -480,6 +481,8 @@ func bauen() -> void:
 	node.position = BRETT_ORT
 	b.add_child(node)
 	fk.teil(node, "band7", "SuchBrett", Vector3.ZERO)
+	for t in [["Trommler\ngesucht", Vector3(0.22, 0.24, -0.05)], ["Flöte\ngesucht", Vector3(-0.22, 0.22, -0.05)], ["Wer kann\nsingen?", Vector3(0, -0.28, -0.05)]]:
+		fk.schild(node, t[0], t[1], 13, Color(0.3, 0.17, 0.07)).visibility_range_end = 14.0
 	node.visible = false
 	if headless or main.juke == null:
 		return
@@ -503,12 +506,14 @@ func _oben() -> void:
 			var pd := MeshInstance3D.new()
 			pd.mesh = main.glb_mesh(main.dorf.BUEHNE_GLB, "BandPodest")
 			pd.scale = Vector3(1.1, 1.0, 1.1) if k == 0 else Vector3(0.75, 1.0, 0.75)
-			pd.position.y = 0.09
+			pd.position.y = 0.09 + STUFE[k]
+			if STUFE[k] > 0.0:  # die zweite Reihe steht auf dicken Baumscheiben, sonst sieht man sie nicht
+				fk.rolle(w, 0.74, STUFE[k], Vector3(0, 0.07 + STUFE[k] * 0.5, 0), Color(0.5, 0.34, 0.2), 12)
 			w.add_child(pd)
 			var f := figur(w, k)
-			f.n.position = Vector3(0, 0.12, 0.35 if k == 0 else 0.0)
+			f.n.position = Vector3(0, 0.12 + STUFE[k], 0.35 if k == 0 else 0.0)
 			f["wurzel"] = w
-			fk.schild(w, LEUTE[k].name, Vector3(0, [2.05, 1.6, 2.3][k], 0), 30, Color(1, 0.95, 0.84)).visibility_range_end = 22.0
+			fk.schild(w, LEUTE[k].name, Vector3(0, [2.05, 1.6, 2.3][k] + STUFE[k], 0), 30, Color(1, 0.95, 0.84)).visibility_range_end = 22.0
 			oben[k] = f
 
 
@@ -718,9 +723,14 @@ func posen() -> void:
 			kam.call(p + vorn * 5.6 + vorn.rotated(Vector3.UP, 0.9) * 1.6 + Vector3(0, 2.2, 0), p + Vector3(0, 0.95, 0))
 			await get_tree().create_timer(0.4).timeout])
 	ma.shot_posen.append(["bs_dudo", func():
+		var h0 := haus_pos(0)
+		ma._pose(h0 + Vector3(4.5, 0.2, 4.5), h0, 0.0)
+		await get_tree().create_timer(2.5).timeout
 		if da.has(0):
 			var p: Vector3 = da[0].f.n.global_position
-			ma._pose(p + (p - haus_pos(0)).normalized() * 3.0, p, 0.0)
+			ma._pose(p + (p - h0).normalized() * 3.2, p, 0.0)
+			ma.local_player.cam.make_current()
+			await get_tree().create_timer(1.0).timeout
 			spiel_k = 0
 			runde = 1
 			_vor()
@@ -729,6 +739,8 @@ func posen() -> void:
 	ma.shot_posen.append(["bs_hanni", func():
 		spiel_k = -1
 		schau_zeigen(false)
+		ma._pose(haus_pos(2) + Vector3(0, 0.2, -5.0).rotated(Vector3.UP, float(ort(2)[2])), haus_pos(2) + Vector3(0, 0.8, 0), 0.0)
+		await get_tree().create_timer(2.5).timeout
 		if da.has(2):
 			use(["figur", 2])
 			await get_tree().create_timer(1.2).timeout])

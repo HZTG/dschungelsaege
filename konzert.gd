@@ -239,9 +239,11 @@ func stand(ph: String, s: float, k: int, st: float, n: int) -> void:
 			_sag("Das große Konzert beginnt gleich. Die Leute kommen!")
 		"vorband":
 			fk.campfest._affen_bauen(feuer())
+			leute_hin = feuer() + fk.campfest.AFFEN[1][0]
 			_sag("Die Vorband ist da. Sie haben fast einen Tag lang geübt.")
 		"haupt":
 			klatschen()
+			leute_hin = bogen_xf()
 			_sag("Jetzt spielt ihr! Stell dich auf den Mitspiel-Platz, nimm ein Instrument oder hör einfach zu.")
 		"aus":
 			klatschen()
@@ -299,7 +301,7 @@ func plaetze(n: int) -> Array:
 		for i in 17:
 			var w: float = PI + (i - 8) * 0.155 * (6.4 / r + 0.35) + (0.05 if int(r) % 2 == 0 else 0.0)
 			var p: Vector3 = f + Vector3(cos(w), 0, sin(w)) * r
-			if p.distance_to(f + fk.campmusik.TANZ) < 3.1 or not _platz_frei(p, 0.5) or out.any(func(q): return q.distance_to(p) < 1.05):
+			if p.distance_to(f + fk.campmusik.TANZ) < 3.1 or fk.campfest.AFFEN.any(func(a): return p.distance_to(f + a[0]) < 1.7) or not _platz_frei(p, 0.5) or out.any(func(q): return q.distance_to(p) < 1.05):
 				continue
 			k += 1
 			out.append(p)
@@ -421,6 +423,8 @@ func bauen() -> void:
 	node.position = PLAKAT
 	b.add_child(node)
 	fk.teil(node, "band7", "KonzertPlakat", Vector3.ZERO)
+	for t in [["Großes\nKonzert", 0.2, 34, Color(0.66, 0.16, 0.12)], ["Vorband:\nDrei Affen\nund ein Banjo", -0.22, 19, Color(0.3, 0.17, 0.07)]]:
+		fk.schild(node, t[0], Vector3(0, t[1], -0.045), t[2], t[3]).visibility_range_end = 26.0
 	node.visible = false
 	for i in 5:
 		var o := Vector3((i - 2) * 0.95, STERN_Y, -0.05)
@@ -624,7 +628,7 @@ func posen() -> void:
 		_kamera(node.global_position + Vector3(-3.0, 0.4, 1.2), node.global_position)
 		await get_tree().create_timer(0.6).timeout])
 	ma.shot_posen.append(["kz_vorband", func():
-		ma.day_time = 0.78
+		ma.day_time = 0.7
 		ma.prog["konzert"] = {}
 		ma._pose(feuer() + Vector3(-2, 0.2, 9), feuer(), 0.0)
 		stand("einlass", 0.0, 1, 0.1, 0)
@@ -632,7 +636,7 @@ func posen() -> void:
 			l.n.position = l.ziel
 			l.warte = 0.0
 		stand("vorband", 0.0, 1, 0.1, 0)
-		_kamera(feuer() + Vector3(1.6, 2.6, -11.5), feuer() + Vector3(-5.5, 0.8, -3.0))
+		_kamera(feuer() + Vector3(-1.6, 2.3, -1.4), feuer() + Vector3(-5.6, 0.7, -5.6))
 		await get_tree().create_timer(7.0).timeout])
 	ma.shot_posen.append(["kz_haupt", func():
 		stand("haupt", 0.0, 1, 0.75, 0)
