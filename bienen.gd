@@ -158,7 +158,7 @@ func _ort() -> void:
 		var tr_: Node3D = fk.teil(h, BGLB, "Honigglas", Vector3(0, 0.55, -0.42))
 		kasten.append({"pflock": fk.teil(n, BGLB, "KastenPflock", Vector3.ZERO), "haus": h, "deckel": fk.teil(h, BGLB, "KastenDeckel", Vector3(0, 1.18, 0)), "glas": tr_})
 	for i in BEET.size():
-		fk.teil(node, BGLB, "BlumenBeet", BEET[i] + Vector3(0, 0.006 * i, 0), i * 1.1)
+		fk.teil(node, BGLB, "BlumenBeet", BEET[i] + Vector3(0, 0.013 * i, 0), i * 1.1)
 		beete.append(fk.teil(node, BGLB, "Blumen%d_1" % (i % 4), BEET[i], i * 2.0))
 	var b := Node3D.new()
 	b.position = Vector3(0.35, 0, 1.35)
