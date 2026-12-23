@@ -55,6 +55,8 @@ func _process(delta: float) -> void:
 	if acc <= 0.0:
 		acc = 1.0
 		_lager()
+		if phase == "figur":  # die Büsche laden manchmal erst nach und nach
+			_busch_weg(main.local_player.global_position, 3.2)
 		if phase == "" and (neu or _gast_neu()):
 			_beginnen()
 	if phase == "warten" and not (main.menues and is_instance_valid(main.menues.lade_ebene)):
@@ -779,8 +781,11 @@ func posen(sp: Array) -> void:
 		main.film.set_process(true)
 		main.film.beenden()
 		main.beute.opas_axt(main._my_id())
-		main.local_player.toggle_view()
-		await warte.call(2.0)])
+		await warte.call(2.0)
+		var lp2 = main.local_player
+		main._pose(main.FIRE_POS + Vector3(9.0, 0.3, 6.0), main.FIRE_POS + Vector3(20.0, 1.0, 9.0), -0.02)
+		await warte.call(6.0)
+		print("OPASAXT hand ", main.aexte.hand_modell(lp2.player_name), " ", lp2.vsammel.is_visible_in_tree(), " ego ", lp2.first_person)])
 	for zt in [1.5, 4.5, 8.0, 11.5]:
 		sp.append(["anfang_saege_%03d" % int(zt * 10), func():
 			main.film.set_process(true)
