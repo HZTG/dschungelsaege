@@ -39,6 +39,7 @@ var hilfe: PanelContainer
 var hilfe_lbl: Label
 var save_lbl: Label
 var ruckel: Node               # Update 158: Ruckel-Messung (F9)
+var haenger: Node              # Update 168: wo ein neuer Spieler hängen bleibt (nur auf diesem Gerät)
 var last_kind := ""
 var voice := ""
 
@@ -50,6 +51,10 @@ func _ready() -> void:
 	ruckel.name = "Ruckel"
 	ruckel.main = main
 	add_child(ruckel)
+	haenger = preload("res://haenger.gd").new()
+	haenger.name = "Haenger"
+	haenger.main = main
+	add_child(haenger)
 
 
 func cfg(k: String, d: Variant) -> Variant:
@@ -306,3 +311,4 @@ func settings_tab(k: Node) -> void:
 				ruckel.schalten(not ruckel.an)
 				main.open_overlay(""))
 	main.guistil.absatz(k, "Schrift zu klein? Unter [b]Anzeige[/b] kannst du alles größer machen.")
+	haenger.settings(k)

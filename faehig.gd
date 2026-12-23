@@ -33,7 +33,6 @@ const KEGEL := 0.6         # halber Winkel der Welle
 const FALLZEIT := 0.9      # Riesen-Axt vom Himmel bis zum Baum
 const SPLITTER_R := 4.0    # Riesen-Axt: Bäume daneben bekommen ein Viertel ab
 const SCHNELLER := 0.5     # Wut: Pause zwischen zwei Schlägen
-const ERDE := Color(0.55, 0.38, 0.22)
 const ORANGE := Color(1.0, 0.55, 0.15)
 const GOLD := Color(1.0, 0.8, 0.25)
 const WACHSZEIT := 5.0     # Setzling: vom Trieb bis zum Baum

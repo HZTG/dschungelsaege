@@ -75,7 +75,6 @@ var letzte := {}
 var takt := 0.0
 var zettel_takt := 0
 var auf_t := 0.0               # Kiste geht gerade auf
-var schnitz_t := 0.0
 
 
 func _ready() -> void:
@@ -250,6 +249,13 @@ func fill() -> void:
 func _bei(s: int, p: Vector3, r := 5.0) -> bool:
 	var pl = main._player(s)
 	return pl != null and node != null and main._flat(pl.global_position).distance_to(main._flat(welt(p))) < r
+
+
+## am Zettel-Brett oder am Klatsch-Brett (dasselbe Fenster)
+func _am_brett(s: int) -> bool:
+	var pl = main._player(s)
+	var kb: Node3D = fk.campleute.node
+	return _bei(s, BRETT, 7.0) or (pl != null and kb != null and main._flat(pl.global_position).distance_to(main._flat(kb.global_position)) < 7.0)
 
 
 func _zu_schnell(s: int, was: String, ms: int) -> bool:
@@ -891,7 +897,7 @@ func zettel_text(z: Dictionary) -> String:
 @rpc("any_peer", "call_local", "reliable")
 func req_zettel(art: int, menge: int, fuer: String, text: String) -> void:
 	var s: int = main._sender()
-	if multiplayer.is_server() and _bei(s, BRETT, 7.0) and not _zu_schnell(s, "zettel", 500):
+	if multiplayer.is_server() and _am_brett(s) and not _zu_schnell(s, "zettel", 500):
 		aufhaengen(s, art, menge, fuer, text)
 
 
@@ -922,7 +928,7 @@ func aufhaengen(s: int, art: int, menge: int, fuer: String, text: String) -> boo
 
 @rpc("any_peer", "call_local", "reliable")
 func req_abnehmen(id: int) -> void:
-	if multiplayer.is_server() and _bei(main._sender(), BRETT, 7.0):
+	if multiplayer.is_server() and _am_brett(main._sender()):
 		main.prog["zettel"] = zettel().filter(func(z): return int(z.id) != id)
 		main.sync_prog.rpc(main.prog)
 
@@ -975,10 +981,21 @@ func _zettel_zeigen() -> void:
 		zettel_n.append(p)
 
 
+## Zettel und Klatsch hängen an zwei Brettern, das Fenster ist dasselbe: man kommt an beiden an beides
+func brett_reiter(offen: int) -> void:
+	main.guistil.reiter(main.overlay_body, ["Zettel", "Klatsch"], offen, func(i: int):
+		if i == 0:
+			zeig("zettel")
+		else:
+			fk.campleute.fenster = "brett"
+			fk.oeffnen(fk.campleute, main.local_player.global_position))
+
+
 func _fill_zettel() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "ZETTEL-BRETT"
+	brett_reiter(0)
 	var l := zettel()
 	if not l.is_empty():
 		var ra: GridContainer = g.raster(body)
@@ -1003,7 +1020,7 @@ func _fill_zettel() -> void:
 		neu_fuer = ""
 	var a: Array = AUFGABEN[neu_art]
 	main.freunde._pick_row(v, "Aufgabe:", tr(a[1] % int(a[2][neu_menge])), func(d: int): neu_art = wrapi(neu_art + d, 0, AUFGABEN.size()), func(d: int): neu_menge = clampi(neu_menge + d, 0, 2))
-	main.freunde._pick_row(v, "Für:", neu_fuer if neu_fuer != "" else tr("Alle"), func(d: int): neu_fuer = namen[wrapi(namen.find(neu_fuer) + d, 0, namen.size())], func(_d: int): pass)
+	main.freunde._pick_row(v, "Für:", neu_fuer if neu_fuer != "" else tr("Alle"), func(d: int): neu_fuer = namen[wrapi(namen.find(neu_fuer) + d, 0, namen.size())], Callable())
 	g.knopf(v, "Aufgabe aufhängen", true, func(): req_zettel.rpc_id(1, neu_art, neu_menge, neu_fuer, ""))
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 10)
