@@ -34,6 +34,11 @@ func _ready() -> void:
 		t.id = e[0]
 		teile[e[0]] = t
 		add_child(t)
+	(func():  # auch die Fernrohre auf den Ausgucken zeigen sie
+		var rohr: Node = d.wald.ausguck
+		rohr.ziel("wn_zettel", "Da hinten weht ein Baum voller Zettel!", func(): return teile.zettel.xf().origin if frei("zettel") else Vector3.INF)
+		for z in teile.pilze.ZONEN:
+			rohr.ziel("wn_pilz%d" % z, "Da steht ein Riesenbaum mit roten Pilzen!", func(): return teile.pilze.xf(z).origin if frei("pilze") and z <= int(main.unlocked_zone) else Vector3.INF)).call_deferred()
 
 
 func daten() -> Dictionary:
