@@ -19793,14 +19793,7 @@ func _migrate_115() -> void:
 	if not multiplayer.is_server() or bool(prog.get("v115", false)):
 		return
 	prog["v115"] = true
-	# Trampelpfade lagen bis 114 im selben Eintrag wie der Jahreszeiten-Pfad und haben ihn kaputt gemacht
 	var pf: Dictionary = prog.get("pfad", {})
-	var tr := {}
-	for k in pf.keys():
-		if str(k).contains(","):
-			tr[k] = pf[k]
-	if not tr.is_empty():
-		prog["trampel"] = tr
 	if not pf.has("got") or not pf.has("jid"):
 		prog["pfad"] = {"jid": int(Time.get_unix_time_from_system() / JZ_SECS), "p": float(pf.get("p", 0.0)), "got": 0}
 	else:

@@ -4,20 +4,12 @@ extends Node
 ## - Wer an einem Außenposten-Wegweiser vorbeiläuft, hat ihn fürs ganze Team entdeckt. Die Arme zeigen in die echte
 ##   Richtung der entdeckten Ziele (Camp + bis zu 3 Außenposten). Auf einen Arm schauen, [E]: Seilbahn-Fahrt
 ##   (Gondel am Seil im hohen Bogen über den Wald, alle sehen sie), kein Teleport ohne Show.
-## - Ausgetretene Wege: der Host merkt sich, wo Spieler draußen laufen (5-m-Felder); oft begangene Felder werden
-##   als Erd-Flecken sichtbar, so treten sich echte Wege in den Boden.
-## Daten: main.prog.ww {"p<zone>": 1} (entdeckt), main.prog.trampel {"x,z": n}
+## Daten: main.prog.ww {"p<zone>": 1} (entdeckt)
 
 var main: Node
 var d: Node
 const ARM_H := [2.75, 2.4, 2.05, 1.7]
 const RIDE_H := 3.05
-const PFAD_ZELLE := 5.0
-const PFAD_BIS_Z := -1650.0    # dahinter liegt die Winterinsel (Mitte z -1900): im Schnee keine braunen Trampelpfade
-const PFAD_MAX := 360
-const PFAD_N_MAX := 40
-const PFAD_SICHTBAR := 3
-const PFAD_T := 2.0
 
 var posts: Array = []       # {id, pos, name, zone, node, arme [{ziel, dir, h}]}
 var gebaut_bis := -1
@@ -25,11 +17,6 @@ var sig := ""
 var tick := 0.0
 var fahrt := {}             # lokale Fahrt: {b, dir}
 var gondeln: Array = []     # sichtbare Fahrten aller Spieler: {node, seil, a, b, sag, dur, t}
-var pfad_t := 0.0
-var pfad_dirty := false
-var pfad_sync := 0.0
-var pfad_sig := -1
-var pfad_mm: MultiMeshInstance3D
 
 
 func besucht(id: String) -> bool:
@@ -147,8 +134,6 @@ func _process(delta: float) -> void:
 	if s != sig:
 		sig = s
 		_arme()
-	if multiplayer.multiplayer_peer and multiplayer.is_server():
-		_pfad_host(delta)
 	_gondeln(delta)
 	if main.local_player == null or not is_instance_valid(main.local_player):
 		return
@@ -158,7 +143,6 @@ func _process(delta: float) -> void:
 	if tick > 0.0:
 		return
 	tick = 0.3
-	_pfad_zeigen()
 	var lp: Vector3 = main.local_player.global_position
 	for p in posts:
 		if main._flat(lp).distance_to(main._flat(p.pos)) < 7.0:
@@ -309,92 +293,11 @@ func _gondeln(delta: float) -> void:
 			gondeln.erase(g)
 
 
-# ---------------------------------------------------------------- Ausgetretene Wege
-
-func _pfad_host(delta: float) -> void:
-	pfad_t -= delta
-	if pfad_t <= 0.0:
-		pfad_t = PFAD_T
-		for pl in main.players_node.get_children() if main.players_node else []:
-			pfad_schritt(pl.global_position)
-	pfad_sync -= delta
-	if pfad_dirty and pfad_sync <= 0.0:
-		pfad_sync = 30.0
-		pfad_dirty = false
-		main.sync_prog.rpc(main.prog)
-
-
-## Host: ein Spieler stand hier (alle 2 s). Nur draußen, nicht in der Luft.
-func pfad_schritt(p: Vector3) -> void:
-	if p.z < PFAD_BIS_Z or main._eucl_c(p) < main.ZR[0] + 2.0 or p.y > 1.5 or p.y < -1.0 or main.zone_at(p) <= 0:
-		return
-	var pf: Dictionary = main.prog.get("trampel", {})
-	var k := "%d,%d" % [floori(p.x / PFAD_ZELLE), floori(p.z / PFAD_ZELLE)]
-	pf[k] = mini(PFAD_N_MAX, int(pf.get(k, 0)) + 1)
-	if pf.size() > PFAD_MAX:  # zu viele Felder: das schwächste wächst wieder zu
-		var weg := ""
-		var wn := 1 << 30
-		for q in pf:
-			if int(pf[q]) < wn and q != k:
-				wn = int(pf[q])
-				weg = q
-		pf.erase(weg)
-	main.prog["trampel"] = pf
-	pfad_dirty = true
-
-
-func _pfad_zeigen() -> void:
-	if d.headless():
-		return
-	var pf: Dictionary = main.prog.get("trampel", {})
-	var h := hash(pf)
-	if h == pfad_sig:
-		return
-	pfad_sig = h
-	if pfad_mm == null:
-		pfad_mm = MultiMeshInstance3D.new()
-		pfad_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
-		var cm := CylinderMesh.new()
-		cm.radial_segments = 6
-		cm.rings = 0
-		cm.height = 0.01
-		cm.top_radius = 1.0
-		cm.bottom_radius = 1.0
-		mm.mesh = cm
-		pfad_mm.multimesh = mm
-		var m := StandardMaterial3D.new()
-		m.vertex_color_use_as_albedo = true
-		m.albedo_color = Color(1, 1, 1)
-		m.roughness = 1.0
-		main.pixelize_mat(m, 0.5, true)
-		pfad_mm.material_override = m
-		main.add_child(pfad_mm)
-	var mm2: MultiMesh = pfad_mm.multimesh
-	var liste := []
-	for k in pf:
-		var zk: PackedStringArray = str(k).replace("(", "").replace(")", "").split(",")
-		if int(pf[k]) >= PFAD_SICHTBAR and zk.size() >= 2 and int(zk[1]) * PFAD_ZELLE > PFAD_BIS_Z:
-			liste.append(k)
-	mm2.instance_count = liste.size()
-	for i in liste.size():
-		var xz: PackedStringArray = str(liste[i]).replace("(", "").replace(")", "").split(",")
-		var n := int(pf[liste[i]])
-		var hh := absi(hash(liste[i]))
-		var c := Vector3((int(xz[0]) + 0.5) * PFAD_ZELLE, 0.014 + (hh % 5) * 0.001, (int(xz[1]) + 0.5) * PFAD_ZELLE)
-		var gr := lerpf(1.6, 3.2, clampf(float(n) / PFAD_N_MAX, 0.0, 1.0))
-		mm2.set_instance_transform(i, Transform3D(Basis(Vector3.UP, float(hh % 628) / 100.0).scaled(Vector3(gr * 1.2, 1, gr)), c))
-		mm2.set_instance_color(i, Color(0.46, 0.34, 0.2).lerp(Color(0.36, 0.26, 0.15), clampf(float(n) / PFAD_N_MAX, 0.0, 1.0)))
-
-
 # ---------------------------------------------------------------- Prüfen
 
 func selbsttest() -> Array:
 	var f := []
 	var alt = main.prog.get("ww")
-	var alt_pf = main.prog.get("trampel")
 	var uz: int = main.unlocked_zone
 	main.unlocked_zone = maxi(uz, 5)
 	zeigen()
@@ -415,18 +318,7 @@ func selbsttest() -> Array:
 		_arme()
 		if posts[0].arme.size() != 1 or posts[main.TRAILS].arme.size() != 1 or posts[main.TRAILS].arme[0].ziel.zone != 0:
 			f.append("ww arme %d %d" % [posts[0].arme.size(), posts[main.TRAILS].arme.size()])
-	main.prog.erase("trampel")
-	var w: Vector3 = d.posten.spot(4).pos
-	for i in 5:
-		pfad_schritt(w)
-	pfad_schritt(main.CENTER)
-	if int(main.prog.trampel.values()[0]) != 5 or main.prog.trampel.size() != 1:
-		f.append("ww pfad %s" % [main.prog.trampel])
-	for i in PFAD_MAX + 5:
-		pfad_schritt(Vector3(i * 6.0 + 300.0, 0, 900.0))
-	if main.prog.trampel.size() > PFAD_MAX:
-		f.append("ww pfad max %d" % main.prog.trampel.size())
-	for x in [["ww", alt], ["trampel", alt_pf]]:
+	for x in [["ww", alt]]:
 		if x[1] == null:
 			main.prog.erase(x[0])
 		else:
@@ -453,12 +345,3 @@ func posen() -> void:
 		ma._pose(q.pos + Vector3(2.0, 0.5, 2.0), q.pos + Vector3(0, 2.2, 0), 0.0)
 		losfahren(q, posts[main.TRAILS + 3])
 		await get_tree().create_timer(1.6).timeout])
-	ma.shot_posen.append(["pfade", func():
-		var pf := {}
-		var w: Vector3 = d.posten.spot(4).pos
-		for i in 40:
-			var p: Vector3 = w.lerp(main.CENTER, i / 40.0)
-			pf["%d,%d" % [floori(p.x / PFAD_ZELLE), floori(p.z / PFAD_ZELLE)]] = 10 + i % 20
-		ma.prog["trampel"] = pf
-		var mid: Vector3 = w.lerp(main.CENTER, 0.6)
-		ma._pose(mid + Vector3(0, 9.0, 0) + main._flat(w - main.CENTER).normalized() * -10.0, mid, -0.6)])
