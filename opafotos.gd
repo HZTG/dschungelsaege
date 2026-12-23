@@ -170,7 +170,7 @@ func _rahmen_xf(i: int) -> Transform3D:
 			for ab in [1.0, 2.0, 3.0]:
 				for weit in [2.4, 3.2]:
 					var p: Vector3 = s[0] + vor * ab + quer * sx * weit
-					var luft := minf(n._luft(p, 1.0), 1.5) - (3.0 if main._on_trail(p, 2.6) else 0.0) - ab * 0.05
+					var luft: float = minf(n._luft(p, 1.0), 1.5) - (3.0 if main._on_trail(p, 2.6) else 0.0) - ab * 0.05
 					if luft > best:
 						best = luft
 						_r_xf[i] = Transform3D(Basis.looking_at(main._flat(s[0] - p).normalized()), p)
