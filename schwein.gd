@@ -276,13 +276,9 @@ func selbsttest() -> Array:
 	var altp := p
 	var a: float = main.trail_angle(0, lerpf(main.ZR[1], main.ZR[2], 0.6))
 	p = {}
-<<<<<<< HEAD
-	if not range(12).any(func(_i): return kommen(l)):  # Zufallsstellen im dichten Wald, 4 waren zu knapp
-=======
 	if not range(12).any(func(i):  # an einer dichten Stelle geht es nicht, im Spiel probiert es später neu
 		l.global_position = main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.3 + 0.05 * i))
 		return kommen(l)):
->>>>>>> ue-fein
 		f.append("schwein findet keine Stelle")
 	else:
 		var halte := 0
