@@ -48,6 +48,9 @@ func naechstes() -> Dictionary:
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s
+	var mo: Dictionary = m.grossmomente.ziel() if m.grossmomente else {}  # Update 165: ein großer Moment geht vor
+	if not mo.is_empty():
+		return _z("moment", "t_zone", mo.titel, mo.text, mo.pos, "Großer Moment", true)
 	if m.draussen:  # Update 166: Werft, Überfahrt und Winterinsel
 		var iz: Dictionary = m.draussen.insel.zielkarte()
 		if not iz.is_empty():
@@ -251,8 +254,10 @@ func _zeigen() -> void:
 	var ruhig: bool = m.hud2.ruhe()
 	text.visible = not ruhig
 	heute.text = m.funktionen.rueckkehr.kurz()
-	heute.visible = heute.text != "" and not ruhig
-	spar_box.visible = not spar.is_empty()
+	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
+	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
+	heute.visible = heute.text != "" and not ruhig and not lernt
+	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "")
 	strich.visible = spar_box.visible
 	if not spar.is_empty():
 		spar_lbl.text = tr(("Danach sparst du für: %s" if str(ziel.id).begins_with("kauf_") else "Du sparst für: %s") % spar.name)

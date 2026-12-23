@@ -40,6 +40,7 @@ var tuch: StandardMaterial3D
 var takt := 0.0
 var uhr := 0.0
 var schlag_ms := {}            # Host: peer -> ms
+var auf_reise := []            # Host: wer zuletzt zur Insel abgelegt hat, nur der kann sie entdecken
 var klopf_t := 9.0
 # Überfahrt (nur bei denen, die mitfahren)
 var fahrt := {}                # {t, dauer, hin}
@@ -458,6 +459,8 @@ func req_los(hin: bool) -> void:
 			wer.append(p.peer_id)
 			da = da or p.peer_id == s
 	if da:
+		if hin:
+			auf_reise = wer
 		los.rpc(wer, hin, DAUER_KURZ if int(st("da")) == 1 else DAUER)
 
 
@@ -611,6 +614,14 @@ func _see_bild(delta: float) -> void:
 			_ankunft(hin))
 
 
+## Neue Runde mitten auf dem Meer: main.new_season stellt alle ins Camp, da darf die Fahrt später niemanden mehr abholen
+func abbruch() -> void:
+	if see and not fahrt.get("ende", true):
+		fahrt = {}
+		see.queue_free()
+		see = null
+
+
 func _ankunft(hin: bool) -> void:
 	var lp = main.local_player
 	if hin:
@@ -628,7 +639,7 @@ func _ankunft(hin: bool) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_da() -> void:
-	if not multiplayer.is_server() or int(st("da")) == 1 or not schiff_fertig():
+	if not multiplayer.is_server() or int(st("da")) == 1 or not main._sender() in auf_reise:
 		return
 	daten().da = 1
 	sync()

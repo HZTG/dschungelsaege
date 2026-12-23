@@ -579,7 +579,10 @@ func _process(delta: float) -> void:
 	for s in swarms:
 		s.emitting = night
 	_pfau_tick(delta)
+	var chor: bool = main.funktionen != null and main.funktionen.campmusik.chor()  # Update 159: abends quaken sie im Takt
 	for f in frogs:
+		if chor:
+			break
 		f.hop -= delta
 		if f.hop < 0.0:
 			f.hop = randf_range(2.5, 7.0)

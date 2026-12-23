@@ -36,6 +36,7 @@ uniform vec2 hain;
 uniform float camp_r = 67.0;
 uniform sampler2D lager : filter_linear, repeat_disable;  // aus lagerplan.gd: Straße (R), Hausboden (G), Belag (B), Trittgras (A)
 uniform float lager_m = 168.0;
+#include "res://shaders/holzwelt.gdshaderinc"
 uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  // Lichtflecken der Laternen (campschmuck.gd)
 uniform float nacht = 0.0;
 uniform vec4 rand_farbe = vec4(0.0);  // Update 159 Camp-Farben: Wegsteine (a = 0: Farbe vom Viertel)
@@ -170,6 +171,7 @@ void fragment() {
 		}
 	}
 	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
+	col = aus_holz(col, vec3(wp.x, 0.0, wp.y), vec3(0.0, 1.0, 0.0));
 	ALBEDO = col;
 	EMISSION = col * 0.05;  // Boden bleibt unter den Kronen lesbar
 	if (nacht > 0.01 && d < lager_m * 0.5) { EMISSION += col * vec3(1.0, 0.6, 0.27) * texture(licht, (wq - camp) / lager_m + 0.5).r * nacht; }
@@ -468,6 +470,7 @@ var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
+var grossmomente: Node         # Update 165: grossmomente.gd (seltene große Momente), hängt an draussen.gd
 var anfang: Node          # Update 158: anfang.gd (Holzfäller gestalten, Szene am Anfang, Opas Axt, erste Kettensäge)
 var sammler: Node         # sammler.gd (Helfer holen das Holz vom Boden)
 var trupp: Node           # trupp.gd
@@ -937,7 +940,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func fmt(n: float) -> String:
 	var a: float = absf(n)
-	var units := ["", "K", "Mio", "Mrd", "Bio", "Brd", "Trio"]
+	var units := ["", "K", "Mio", "Mrd", "Bio", "Brd", "Trio", "Trd", "Quad", "Qrd", "Quin"]
 	var i := 0
 	while a >= 1000.0 and i < units.size() - 1:
 		a /= 1000.0
@@ -1009,7 +1012,7 @@ func wunder_wach(z: int) -> bool:
 
 
 func sprung_wunder() -> float:
-	return 1.15 if wunder_wach(19) else 1.0
+	return (1.15 if wunder_wach(19) else 1.0) * (grossmomente.sprung() if grossmomente else 1.0)
 
 
 func tool_stand() -> String:
@@ -5822,6 +5825,7 @@ func _update_goal() -> void:
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
 			tips.append_array(draussen.ecken.TIPPS)  # Update 160
+			tips.append_array(grossmomente.TIPPS)  # Update 165
 		tips.append_array(funktionen.affendorf.TIPPS)  # Update 163
 		tips.append_array(preload("res://team.gd").TIPPS)  # Update 161
 		if mobile:  # Update 71: Handy-Tipps
@@ -6531,12 +6535,17 @@ func _on_peer_connected(id: int) -> void:
 	if funktionen:
 		funktionen.gitarre.an_neuen(id)
 		funktionen.team.an_neuen(id)  # Update 161
+		funktionen.kapitel.an_neuen(id)
 	if laster:
 		laster.an_neuen(id)  # Update 106
 	if trupp:
 		trupp.an_neuen(id)
+	if grossmomente:
+		grossmomente.an_neuen(id)  # Update 165
 	_send_team(id, "")
 	_send_forest(id)
+	if draussen:
+		draussen.ecken.an_neuen(id)  # nach dem Wald: Harz sitzt auf gefällten Bäumen
 	var broken := PackedInt32Array()
 	for oi in ore_state.size():
 		if ore_state[oi] != 0:
@@ -6644,6 +6653,7 @@ func req_hello(v: int, pname: String) -> void:
 		return
 	pname = SPEICHER.spieler_name(pname)
 	netzwelt.gast_da(id, pname)
+	p.set_meta("drin", true)
 	_restore_inv(id, pname)
 
 
@@ -6743,6 +6753,9 @@ func sync_stats(s: Dictionary) -> void:
 
 
 func _stat(id: int, key: String, add: float) -> void:
+	var p := _player(id)
+	if p and not p.bekannt():  # ein neuer Gast heißt die erste Sekunde noch "Holzfaeller"
+		return
 	var n := _pname(id)
 	if not stats.has(n):
 		stats[n] = {"holz": 0, "baeume": 0, "boss": 0}
@@ -9601,6 +9614,7 @@ func new_season(s: int) -> void:
 			t_state[i] = 0
 			t_hp[i] = tree_max_hp(i)
 			_set_tree_visual(i)
+	draussen.insel.abbruch()
 	if local_player:
 		local_player.global_position = SPAWN + Vector3(randf_range(-3, 3), 0, 0)
 		float_text(local_player.global_position + Vector3(0, 3, 0), "SAISON %d" % s, Color(1, 0.85, 0.2), 140)
@@ -10793,6 +10807,7 @@ func _selftest() -> void:
 		wood_store = ws105
 		if draussen:  # Update 122: Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane
 			fails.append_array(draussen.selbsttest())
+			fails.append_array(await grossmomente.selbsttest())  # Update 165
 		if zonen:  # Update 127: spaete Zonen (Orte frei, Stimmung, Tore)
 			fails.append_array(zonen.selbsttest())
 		fails.append_array(hg.selbsttest())
@@ -12180,6 +12195,9 @@ func _shot() -> void:
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
 		if a_eck.begins_with("--ecken") and local_player and draussen:
 			draussen.ecken.posen(a_eck.trim_prefix("--ecken").trim_prefix("=").split(",", false))
+	for a_mom in args:  # Update 165: --grossmomente oder --grossmomente=affe,winzig
+		if a_mom.begins_with("--grossmomente") and local_player and grossmomente:
+			grossmomente.posen(a_mom.trim_prefix("--grossmomente").trim_prefix("=").split(",", false))
 	if "--spaet" in args and local_player and draussen:  # Update 149
 		draussen.spaet.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
@@ -14347,6 +14365,8 @@ var event_flash := 0.0
 
 func _event_tick(delta: float) -> void:
 	if world_event == "":
+		if grossmomente and grossmomente.belegt():  # Update 165: nie zwei Sachen auf einmal
+			return
 		event_acc -= delta
 		if event_acc <= 0.0 and players_node.get_child_count() > 0:
 			event_acc = randf_range(360.0, 600.0)
@@ -14466,7 +14486,7 @@ func _event_visuals() -> void:
 		rain.emitting = false
 		add_child(rain)
 	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0  # unter Tage regnet es nicht
-	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet()))  # Update 122: Regenzeit
+	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet() and not grossmomente.still()) or (grossmomente != null and grossmomente.regnet()))  # Update 122: Regenzeit
 	rain.emitting = on and not (draussen and draussen.insel.winterlich())  # Update 166: auf der Winterinsel schneit es
 	if on and local_player and is_instance_valid(local_player):
 		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
@@ -14475,8 +14495,10 @@ func _event_visuals() -> void:
 		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0) + draussen.wald.wind - 1.0  # Update 91: Boeen, Update 160: Wind der Zone
 		wind_now = move_toward(wind_now, wt, licht_dt * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
-	if world_event == "regen" or (world_event == "" and draussen and draussen.klima.regnet()):
+	if world_event == "regen" or (world_event == "" and draussen and (draussen.klima.regnet() or grossmomente.regnet())):
 		sun.light_energy *= 0.6
+	if grossmomente:
+		grossmomente.licht()  # Update 165: grauer Himmel beim großen Regen
 	if world_event == "gewitter":
 		sun.light_energy *= 0.3
 		env_res.ambient_light_energy *= 0.55
@@ -15332,11 +15354,11 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_Gitarre": "Such dir ein Lied aus. Beim Spielen kannst du laufen.",
 	"fk_Team": "Zusammen macht alles mehr Spaß.",
 }
-const OVERLAY_ICONS := {"ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
-	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer3"}
+	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
@@ -15772,7 +15794,7 @@ func _record(k: String, v: float, peer: int) -> void:
 		return
 	r[k] = [v, _pname(peer)]
 	prog.rek = r
-	if float(old[0]) > 0.0 and (k != "combo" or int(v) % 5 == 0):
+	if float(old[0]) > 0.0 and (k != "combo" or int(v) % 25 == 0) and (k != "verkauf" or v >= float(old[0]) * 2.0):  # sonst alle paar Sekunden
 		_send_team(0, "NEUER REKORD!  %s: %s von %s" % [RECORDS[k], fmt(v) if k == "verkauf" else str(int(v)), _pname(peer)])
 
 

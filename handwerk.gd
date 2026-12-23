@@ -90,7 +90,7 @@ func axt_weg(peer: int) -> bool:
 ## Taste [X] (aus main._throw_input): werfen oder zurückrufen
 func wurf_taste() -> void:
 	var lp = main.local_player
-	if lp == null:
+	if lp == null or lp.auge_k < 1.0:
 		return
 	if main.unlocked_zone < main.THROW_ZONE:
 		main.notify_local("Axt werfen geht ab Zone %d." % main.THROW_ZONE)

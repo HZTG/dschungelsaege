@@ -245,6 +245,16 @@ func bauen() -> void:
 	fk.teil(node, "museum", "Museum", Vector3.ZERO)  # Boden, Wände, Säulen, Kuppel: art/museum.py
 	innen = Node3D.new()  # alles, was auf dem Boden steht
 	innen.position.y = 0.06
+	if not headless:  # drinnen war es so dunkel, dass man die Funde kaum sah
+		var licht := OmniLight3D.new()
+		licht.position = Vector3(0, 3.6, -0.8)
+		licht.light_color = Color(1.0, 0.86, 0.62)
+		licht.light_energy = 1.6
+		licht.omni_range = 8.5
+		licht.distance_fade_enabled = true
+		licht.distance_fade_begin = 30.0
+		licht.distance_fade_length = 10.0
+		innen.add_child(licht)
 	node.add_child(innen)
 	fk.schild(node, "MUSEUM", Vector3(0, 3.92, -5.13), 64, Color(0.3, 0.2, 0.1))
 	# Vitrinen links (Fossilien) und rechts (Fundstücke), Glas oben drauf
@@ -280,6 +290,7 @@ func bauen() -> void:
 	umriss.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_slots()
 	kurator = _figur("kunden", "Kunde2", KURATOR, 0.0)
+	(kurator.blase as Label3D).no_depth_test = true  # sonst steckt der Zylinder mitten im Satz
 	for i in 4:
 		var b := _figur("kunden", "Kunde%d" % [0, 1, 3, 4][i], GANG[i * 2], 0.0)
 		b["ort"] = i * 2

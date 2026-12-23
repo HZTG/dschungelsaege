@@ -11,6 +11,7 @@ var fk: Node
 var headless := DisplayServer.get_name() == "headless"
 var node: Node3D              # bleibt null
 var dorf: Node
+const ALLEIN_S := 60.0        # dann läuft Krümel zurück zu Mama Mimi
 const Figuren := preload("res://figuren.gd")
 const NAMEN := ["Kalle", "Bibi", "Rudi", "Mausi", "Fips", "Olga", "Schorsch", "Lotte", "Pepe", "Ingeborg", "Knut", "Trine", "Emil", "Wanda", "Horst", "Minna", "Otto", "Rosi", "Bruno", "Elfi", "Juppi", "Hilde", "Socke", "Berta", "Anton"]
 const MACKEN := [["klaut alles, was glänzt", "macht alles nach", "lacht über seine eigenen Witze"], ["klaut nur montags. Heute ist Montag", "will Holzfäller werden", "hat Angst vor Blättern"],
@@ -28,6 +29,7 @@ var kind_ding: MeshInstance3D
 var kind_t := -1.0            # läuft gerade los und holt etwas (Sekunden), < 0 = geht neben dir
 var kind_was := 0
 var holt := 60.0              # Host
+var allein := 0.0             # Host: so lange ist der Träger von Krümel schon weg
 
 
 func bauen() -> void:
@@ -142,6 +144,12 @@ func bringt(i: int) -> void:
 func _kind_host(dt: float) -> void:
 	var wer := str(dorf.st().get("baby", ""))
 	if wer == "":
+		return
+	# Wer Krümel trägt und länger weg ist, gibt ihn wieder frei. Sonst käme nie wieder jemand anderes an ihn heran
+	allein = 0.0 if main.players_node.get_children().any(func(p): return p.player_name == wer) else allein + dt
+	if allein > ALLEIN_S:
+		dorf.daten()["baby"] = ""
+		main.sync_prog.rpc(main.prog)
 		return
 	for pl in main.players_node.get_children():
 		if pl.player_name == wer and Time.get_ticks_msec() - int(main.last_hit.get(pl.peer_id, -99999)) < 20000:

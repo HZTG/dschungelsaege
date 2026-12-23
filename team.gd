@@ -811,6 +811,7 @@ func _klick() -> void:
 	var cam := Camera3D.new()
 	cam.fov = 62.0
 	cam.far = 250.0
+	cam.set_cull_mask_value(20, false)  # ohne die Namen über den Köpfen (player.gd)
 	vp.add_child(cam)
 	cam.global_transform = stativ.global_transform * Transform3D(Basis(Vector3.RIGHT, 0.02), Vector3(0, 1.45, -0.45))
 	cam.make_current()
@@ -1048,7 +1049,7 @@ func req_paddel() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func paddel_fx(s: int) -> void:
-	quatsch.tun[s] = {"art": "paddel", "t": 0.0, "dauer": 6.0, "ding": quatsch.tun.get(s, {}).get("ding")}
+	quatsch.tun[s] = {"art": "paddel", "t": 0.0, "dauer": 6.0}
 	var lp = main.local_player
 	if lp and main.ride_kind == "floss" and lp.ride_t >= 0.0:
 		lp.ride_t = minf(0.99, lp.ride_t + 0.035)

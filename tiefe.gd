@@ -413,8 +413,9 @@ func _bauen(i: int) -> void:
 		var w: float = VERSTECK[int(pl.ort)]
 		teile["fund"] = _t("Zfund_" + id, Vector3(cos(w) * 9.2, 0, sin(w) * 9.2), -w - PI / 2 + 0.3)
 	if _nummer(i) > 0 and int(pl.r) != 0:
-		var lbl: Label3D = main._label("KAMMER %d" % _nummer(i), TOR + Vector3(0, 6.0, 0.62), halle, 230)
+		var lbl: Label3D = main._label("KAMMER %d" % _nummer(i), TOR + Vector3(0, 6.0, 0.62), halle, 110)
 		lbl.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		lbl.pixel_size = 0.013  # _label deckelt die Schrift
 	auf = 1.0 if i < dran() else 0.0
 	_zeigen()
 

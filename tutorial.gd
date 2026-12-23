@@ -126,6 +126,11 @@ const BUCH := [
 	 ["Gummi-Enten", "Zehn sind versteckt. Hör aufs Quaken!"],
 	 ["Band", "Spielt Fritz' Band, leuchtet vorne ein Platz: [E] und mit [Linksklick] mitspielen."],
 	 ["Kleiderschrank", "Im Wohnviertel an der Weststraße. Hier änderst du deinen Holzfäller jederzeit: Hut, Handschuhe, Tattoo, Gangart und Bart."],
+	 ["Musik machen", "Am Ständer neben der Band liegen sechs Instrumente. Such dir eins aus und spiel mit. Du kannst auch dein eigenes Lied aufnehmen. Spielst du gut, tanzt das ganze Camp."],
+	 ["Eure Lieder", "Der große Trichter neben der Band spielt eure Lieder ab. Du kannst dort auch einstellen, welches Lied beim Hacken läuft."],
+	 ["Abends am Feuer", "Jeden Abend sitzt ein anderer Gast am Feuer und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
+	 ["Tiere im Camp", "Gans Gerda bewacht das Holzlager. Schildkröte Moosi trägt einen Garten auf dem Panzer: Gieß ihn jeden Tag, dann wächst er. Und im Wald von Zone 2 braucht jemand Hilfe."],
+	 ["Lieblingsplatz", "Steh oft an derselben Stelle im Camp. Dann bekommst du dort deinen eigenen Stuhl."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
 	 ["Glücks-Halle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
 	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink, die Wetterstation zeigt Regen und Ereignisse vorher."],
@@ -482,6 +487,7 @@ func _tafel_bauen() -> void:
 	tafel_text.bbcode_enabled = true
 	tafel_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _tut_bbcode übersetzt schon
 	tafel_text.fit_content = true
+	tafel_text.custom_minimum_size.x = 508  # sonst rechnet der erste Moment mit Breite 0: haushohe leere Tafel
 	tafel_text.scroll_active = false
 	tafel_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING  # sonst rutschen beim Tippen ganze Wörter in die nächste Zeile
 	tafel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1564,6 +1570,8 @@ func _buch_zu() -> void:
 ## Selbsttest (main._selftest): gibt Fehler-Liste zurück
 func selbsttest() -> Array:
 	var f := []
+	if tafel_text and tafel_text.custom_minimum_size.x < 300.0:
+		f.append("Lumis Tafel hat keine feste Textbreite, sie wird haushoch")
 	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "inv", "karre", "hebel", "upgbaum", "juwel", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht"]
 	for i in n():
 		var d: Array = schritte[i]

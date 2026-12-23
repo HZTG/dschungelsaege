@@ -457,6 +457,12 @@ func harz_fx(idx: int, da: bool) -> void:
 	harz[idx] = mi
 
 
+## Host, main._on_peer_connected: wer dazukommt, sieht das Harz an den Stümpfen
+func an_neuen(id: int) -> void:
+	for i in harz:
+		harz_fx.rpc_id(id, i, true)
+
+
 func _harz_pruefen() -> void:
 	for i in harz.keys():
 		if i >= main.t_state.size() or main.t_state[i] != 1:  # nachgewachsen

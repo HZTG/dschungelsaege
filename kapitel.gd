@@ -32,7 +32,7 @@ const FAHNEN := [Vector3(1.25, 0, -2.75), Vector3(-1.25, 0, -2.75), Vector3(3.25
 const TEIL_H := 0.85
 const FUSS_H := 0.5
 const RUHM_AB := [6, 16, 30, 50, 75]
-const GAST_ORT := Vector3(-0.75, 0, -1.9)
+const GAST_ORT := Vector3(3.1, 0, -2.9)  # neben dem Brett, nicht davor
 const GAESTE := [["Fan Benno", "holz", 3, "Seid ihr das wirklich? Darf ich eure Axt mal anschauen? Nur anschauen!", "banane"],
 	["Reporterin Rita", "holz", 4, "Ein paar Worte für die Zeitung! Wie fällt man so viele Bäume, ohne umzufallen?", "feuerwerk"],
 	["Sammler Siggi", "holz", 1, "Ich sammle alles, was berühmte Leute angefasst haben. Habt ihr einen alten Stiefel?", "kiste"],
@@ -68,7 +68,7 @@ func bauen() -> void:
 		teile.append(fk.teil(node, GLB, "PfahlTeil%d" % i, _kopf_ort(i)))
 	spitze = fk.teil(node, GLB, "PfahlSpitze", PFAHL + Vector3(0, FUSS_H, 0))
 	fk.teil(node, GLB, "MedaillenBrett", BRETT, 0.0, 0.85)
-	for l in [["KAPITEL-PFAHL", 0.98, 34], ["", 0.02, 26]]:
+	for l in [["KAPITEL-PFAHL", 0.98, 34], ["", 0.1, 24]]:
 		var s: Label3D = fk.schild(node, l[0], Vector3(0, 0.44, BRETT.z - 0.09), l[2], Color(1, 0.92, 0.7))
 		s.position.y = l[1]
 		ruhm_schild = s
@@ -189,6 +189,10 @@ func _host(_d: float) -> void:
 		main.sync_prog.rpc(main.prog)
 	elif rechnen() > int(k.n):
 		_schaffen(int(k.n))
+	for w in stimmen.keys():  # wer geht, hält die anderen nicht auf
+		if _nur_da(w):
+			stand.rpc(stimmen)
+		_auszaehlen(w)
 	var tag: int = main.draussen.klima.tage()
 	if tag_alt >= 0 and tag != tag_alt:
 		if gewaehlt(1) == 0:  # Affen-Schaukel
@@ -278,18 +282,32 @@ func req_stimme(w: int, seite: int) -> void:
 	var da: Dictionary = stimmen.get(w, {})
 	da[s] = seite
 	stimmen[w] = da
-	var leute: Array = main.players_node.get_children().map(func(p): return p.peer_id)
-	for p in da.keys():
-		if not p in leute:
-			da.erase(p)
-	var dafuer := 0
-	for p in da:
-		dafuer += int(int(da[p]) == seite)
+	_nur_da(w)
 	stand.rpc(stimmen)
-	if dafuer < leute.size():
-		main._send_team(0, "%s ist für: %s. Alle müssen zustimmen (%d von %d)." % [main._pname(s), WAHL[w][seite + 1][0], dafuer, leute.size()])
-		return
+	if not _auszaehlen(w):
+		main._send_team(0, "%s ist für: %s. Alle müssen zustimmen (%d von %d)." % [main._pname(s), WAHL[w][seite + 1][0], da.values().count(seite), main.players_node.get_child_count()])
+
+
+## Host: Stimmen von Leuten, die gegangen sind, zählen nicht mehr. true = es ist eine weggefallen
+func _nur_da(w: int) -> bool:
+	var weg: Array = stimmen[w].keys().filter(func(p): return main._player(p) == null)
+	for p in weg:
+		stimmen[w].erase(p)
+	return not weg.is_empty()
+
+
+## Host: wollen alle, die da sind, dasselbe? Dann wird gebaut.
+func _auszaehlen(w: int) -> bool:
+	var da: Array = stimmen[w].values()
+	if da.is_empty() or da.size() < main.players_node.get_child_count() or da.count(da[0]) != da.size():
+		return false
+	var seite: int = da[0]
+	var umbau: bool = gewaehlt(w) >= 0
 	stimmen.erase(w)
+	if umbau and main.money < umbau_preis():  # inzwischen ausgegeben
+		stand.rpc(stimmen)
+		main._send_team(0, "Der Umbau kostet %s Geld. So viel habt ihr noch nicht." % main.fmt(umbau_preis()))
+		return true
 	if umbau:
 		main.money -= umbau_preis()
 		daten("kap")["umbau"] = int(main.prog.kap.get("umbau", 0)) + 1
@@ -300,6 +318,12 @@ func req_stimme(w: int, seite: int) -> void:
 	stand.rpc(stimmen)
 	gebaut.rpc(w, seite)
 	fk.momente.merken("Entschieden: %s" % WAHL[w][seite + 1][0], 3.6)
+	return true
+
+
+## Host, main._on_peer_connected: wer dazukommt, sieht die laufende Abstimmung
+func an_neuen(id: int) -> void:
+	stand.rpc_id(id, stimmen)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -658,6 +682,17 @@ func selbsttest() -> Array:
 	req_stimme(0, 0)
 	if main.players_node.get_child_count() == 1 and (gewaehlt(0) != 0 or bonus() - b0 < 0.029):
 		f.append("wahl nicht gebaut")
+	stimmen[1] = {987654: 1, 1: 0}  # einer ist mitten in der Abstimmung gegangen
+	if main.players_node.get_child_count() == 1:
+		var n0: int = main.prog.kap.n
+		main.prog.kap.n = 5
+		main.won = true
+		_host(1.0)
+		if gewaehlt(1) != 0 or not stimmen.is_empty():
+			f.append("abstimmung hängt, wenn einer geht")
+		main.won = false
+		main.prog.kap.n = n0
+		main.prog.kap.wahl.erase("1")
 	main.money = 0.0
 	req_stimme(0, 1)
 	if gewaehlt(0) == 1:
