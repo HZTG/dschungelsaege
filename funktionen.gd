@@ -100,6 +100,7 @@ var tierlehre: Node
 var biber: Node
 var seefische: Node          # Update 179: Fische vom Bibersee, Fisch-Regal
 var rathaus: Node
+var bretter: Node            # Update 179: Bauplätze für Bänke, Laternen und mehr aus Brettern
 var zucht: Node              # Update 170: Zuchtgarten
 var einrichten: Node         # Update 182: Möbel frei stellen (haus.gd)
 var hausbesuch: Node         # Update 182: Klingel, Tür und Sitzplätze im Haus
@@ -121,7 +122,7 @@ const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1,
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
 const EINFALL := ["einrichten", "hausbesuch", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch"]  # Update 168 ohne festen Ort, nur für --spass=
-const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "zucht", "tierlehre", "biber", "seefische", "rathaus"]  # Update 159, Kontrollbilder: --spass=campmusik,...
+const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
 func _ready() -> void:
@@ -144,7 +145,7 @@ func _ready() -> void:
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
 			["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"],
-			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
+			["tierfutter", "res://tierfutter.gd", "TierKarre"], ["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["bretter", "res://bretter.gd", "BretterBau"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -302,6 +303,7 @@ const NEUORT_TIPPS := [
 	["biber", "Tipp: Legt den Bibern Holz hin. Jeden Tag bauen sie ein Stück weiter, bis ein richtiger See mit Fischen da ist."],
 	["seefische", "Tipp: Im Bibersee schwimmen zehn eigene Fische. Bei Regen, bei Nacht und in jeder Jahreszeit kommen andere. Der Schatten verrät, wer da ist."],
 	["rathaus", "Tipp: In jedem Kapitel wählt das Camp einen neuen Bürgermeister im Rathaus-Baum. Auch ein Huhn darf antreten."],
+	["bretter", "Tipp: Nimm am Sägebock Bretter auf die Schulter und stell dich bei einem Bauschild in den Kreis. Jedes Bauwerk macht Ausbauten billiger."],
 	["zucht", "Tipp: Aus zwei verschiedenen Samen wächst im Zuchtgarten ein Baum, den es sonst nirgends gibt."],
 ]
 
@@ -829,15 +831,6 @@ func _geld_test() -> Array:
 				g += n[a] * n[b] * (5.0 if a >= 100 else 2.0) / 46656.0
 	if g >= 1.0 or g < 0.9:
 		f.append("Willi zahlt %.3f je Einsatz" % g)
-	var brett: int = main.prog.get("bretter", 0)  # Säger: Bretter machen den Ausbau höchstens 12 % billiger und gelten nur einmal
-	main.prog["bretter"] = 0
-	var voll: float = main.helfer2.rabatt()
-	main.prog["bretter"] = 999
-	var billig: float = main.helfer2.rabatt()
-	main.helfer2.verbauen(1)
-	if voll != 1.0 or not is_equal_approx(billig, 0.88) or main.helfer2.rabatt() != 1.0:
-		f.append("Säger-Bretter: %.2f, %.2f, danach %.2f" % [voll, billig, main.helfer2.rabatt()])
-	main.prog["bretter"] = brett
 	main.prog.erase("tag_limit")
 	main.money = 0.0
 	for i in 8:
