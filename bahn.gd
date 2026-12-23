@@ -981,7 +981,7 @@ func check() -> void:
 					continue
 				for x: Transform3D in xe:
 					if ((x * nd.global_transform) * nd.get_aabb()).intersects(AABB(Vector3(-1.05, 0.5, -1.2), Vector3(2.1, 2.7, 2.4))):
-						treffer[str(nd.get_path())] = [int(m), stueck.art, stueck.i, nd.global_position, nd.mesh.resource_path, nd.mesh.resource_name, nd.mesh.get_aabb().size, nd.get_parent().get_parent().get_children().map(func(c): return "%s %s" % [c, c.get("position")])]
+						treffer[str(nd.get_path())] = [int(m), stueck.art, stueck.i, nd.global_position, nd.mesh.resource_path]
 						break
 			m += 20.0
 	for k in treffer:
