@@ -5739,6 +5739,7 @@ func _update_goal() -> void:
 			"Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunder-Kisten."]
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
+		tips.append_array(preload("res://team.gd").TIPPS)  # Update 161
 		if mobile:  # Update 71: Handy-Tipps
 			tips = touch.TIPPS + tips.filter(func(x): return not "kleine Karte unten rechts" in x)  # Tasten übersetzt sprache.fuer_finger()
 		# Update 84 (Adrian: unuebersichtlich): wechselnde Tipps nur kurz einmal pro Minute statt dauernd

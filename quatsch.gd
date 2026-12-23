@@ -18,7 +18,7 @@ const GRIFFE := ["Abklatschen", "Faust an Faust", "Ellbogen", "Einmal drehen", "
 const SITZ := {"huckepack": Vector3(0, 0.55, 0.44), "schultern": Vector3(0, 1.3, 0.2)}
 const STAUB_BAEUME := [4, 10, 18]   # so viele Bäume bis zur nächsten Schicht Sägemehl
 const PFAHL_PAUSE := 1800.0    # nach 30 Minuten hängt wieder ein Beutel oben
-const SPRUECHE := ["Zu zweit geht alles leichter!", "Du links, ich rechts!", "Wer zuletzt fällt, kocht heute.", "Mein Rücken ist dein Rücken.", "Ich halte die Axt, du hältst die Klappe.",
+const SPRUECHE := ["Zu zweit geht alles leichter!", "Du links, ich rechts!", "Wer zuletzt fällt, kocht heute.", "Mein Rücken ist dein Rücken.", "Ich halte die Axt, du hältst Ausschau.",
 	"Riechst du das? Frisches Holz und wir zwei.", "Zusammen sind wir ein halber Biber.", "Ich hab dir extra den dünnen Baum gelassen.", "Wenn du Holz sagst, sag ich hack.",
 	"Mit dir ist sogar Schleppen lustig.", "Bleib da, sonst rede ich mit dem Baum.", "Wir sind das beste Team in diesem Busch!", "Der Baum hat Angst. Vor uns beiden.",
 	"Pass auf meine Füße auf, ja?", "Einer hackt, einer staunt. Ich staune gern.", "Hast du auch schon Sägemehl im Ohr?", "Zusammen gähnt es sich auch besser.",

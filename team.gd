@@ -5,6 +5,13 @@ extends Node
 ## Kinder: quatsch.gd (Streiche, Handschlag, Pfeife), rueckblick.gd (Titel, Zeitraffer, Buch), helferherz.gd (Rufe, Wünsche).
 ## Der Host prüft jede Anfrage (Abstand, Zahl, wem es gehört). Daten: prog.zettel, .kiste, .bart_stil, .griff
 
+const TIPPS := [
+	"Tipp: Stell dich neben einen Freund und drück [E]. Dann könnt ihr euch tragen, euch die Hand geben oder ihm den Hut klauen.",
+	"Tipp: Du magst keine Streiche? Im Team-Fenster schaltest du sie für dich aus.",
+	"Tipp: Am Freundes-Platz im Camp stehen eine Wippe, eine Überraschungs-Kiste und ein Barbier.",
+	"Tipp: Bleibt beim Hacken zusammen. Dann schlagt ihr etwas fester und findet öfter einen Stamm mehr.",
+	"Tipp: Halte die Taste zum Pfeifen gedrückt, dann hören deine Helfer auf dich: mitkommen, warten oder heimgehen.",
+	"Tipp: Helfer mit eigenem Bett, Lieblingshut und vollem Bauch arbeiten ein bisschen schneller. Auf der Holztafel siehst du ihre Wünsche."]
 const PLATZ := AABB(Vector3(-3.9, 0.1, -3.4), Vector3(7.8, 3.2, 6.8))
 const RINGE := [24.0, 30.0, 36.0, 42.0, 48.0, 54.0]
 const BRETT := Vector3(0, 0, 2.7)
@@ -765,7 +772,7 @@ func los_fx(s: int) -> void:
 	if s == main._my_id():
 		main.open_overlay("")
 	if fk.nah(stativ, 40.0):
-		main.notify_local("Der Selbstauslöser läuft! In 10 Sekunden macht es Klick. Alle vor die Kamera!")
+		main.notify_local("Der Selbstauslöser läuft! In 10 Sekunden wird geknipst. Alle vor die Kamera!")
 
 
 func _foto_tick(delta: float) -> void:
@@ -842,7 +849,7 @@ func _fill_foto() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "GRUPPENFOTO"
-	g.kachel(body, "ht_foto", g.GOLD, "Foto machen", "Nach 10 Sekunden macht es Klick. Stellt euch vor die Kamera, eure Figuren winken von allein.", [["Selbstauslöser", true, func(): req_stativ.rpc_id(1, "los")]], "card_max", -1, true)
+	g.kachel(body, "ht_foto", g.GOLD, "Foto machen", "Nach 10 Sekunden wird geknipst. Stellt euch vor die Kamera, eure Figuren winken von allein.", [["Selbstauslöser", true, func(): req_stativ.rpc_id(1, "los")]], "card_max", -1, true)
 	g.kachel(body, "st_rucksack", g.GOLD, "Mitnehmen", "Trag die Kamera auf dem Rücken und stell sie auf, wo es schön ist.", [["Mitnehmen", true, func(): req_stativ.rpc_id(1, "nehmen")]], "card", -1, true)
 	if st.frei:
 		g.kachel(body, "ht_heim", g.GOLD, "Zurückbringen", "Die Kamera steht dann wieder am Freundes-Platz.", [["Zurückbringen", true, func():

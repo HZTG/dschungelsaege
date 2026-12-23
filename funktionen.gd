@@ -439,6 +439,11 @@ func setzen(m: Node, t: float) -> void:
 		if not da and float(_alter[m]) < t or main.prog.is_empty():
 			return
 		platz(n, m.PLATZ, m.RINGE, true, Vector3.INF, true)
+		var fp: Dictionary = main.prog.get_or_add("fk_platz", {})
+		var hier := [snappedf(n.position.x, 0.01), snappedf(n.position.z, 0.01), snappedf(n.rotation.y, 0.0001), 113]
+		if fp.get(n.name, []) != hier:  # Update 161: auch Orte aus dem Lagerplan melden, sonst sehen Gäste sie nie
+			fp[n.name] = hier
+			main.sync_prog.rpc(main.prog)
 		n.visible = true
 		pflanzen_neu(n.position)
 	elif da:
