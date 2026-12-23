@@ -1,6 +1,6 @@
 extends Node
 ## w_11: Gucklöcher. Ab und zu öffnet sich an einem Weg das Blätterdach, genau in Richtung Mega-Baum.
-## Der Host nimmt dafür nach dem Start ein paar Bäume weg, ein Guckloch nach dem anderen. Gespeichert wird nichts,
+## Der Host nimmt dafür nach dem Start ein paar Bäume weg. Gespeichert wird nichts,
 ## die Stellen sind in jeder Welt dieselben.
 
 const HALB := 3.4          # so breit ist die Gasse zu jeder Seite vorn, hinten wird sie weiter
@@ -10,7 +10,7 @@ var main: Node
 var w: Node            # waldzonen.gd
 var offen: Array = []      # [Zone, Weg], was noch zu tun ist
 var geplant := false
-var t := 0.0
+var ids: Array = []        # Bäume, die weg sollen
 
 
 ## Alle Stellen als [Zone, Weg]: jede Zone bekommt zwei bis drei, die erste keine (dort ist noch alles neu)
@@ -40,34 +40,33 @@ func ort(z: int, k: int) -> Vector3:
 func im_weg(p: Vector3, z: int) -> PackedInt32Array:
 	var zu: Vector3 = main._flat(main.mega_pos() - p).normalized()
 	var weit := (6.5 + 0.9 * z) * 2.4
-	var ids := PackedInt32Array()
+	var im := PackedInt32Array()
 	for j in main._trees_near(p + zu * weit * 0.5, weit * 0.5 + VOR):
 		if main.t_state[j] != 0 or j in w.riesen.baum.values():
 			continue
 		var ab: Vector3 = main._flat(main.tree_pos(j) - p)
 		var vorn := ab.dot(zu)
 		if vorn > -VOR and vorn < weit and absf(ab.cross(zu).y) < HALB + vorn * 0.09 + main.tree_r(j):
-			ids.append(j)
-	return ids
+			im.append(j)
+	return im
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if not main.in_game:
 		geplant = false
 		return
-	t -= delta
-	if t > 0.0 or not multiplayer.is_server() or not w.riesen.gesucht:  # erst wenn die Riesen stehen
+	if not multiplayer.is_server() or not w.riesen.gesucht:  # erst wenn die Riesen stehen
 		return
-	t = 0.5
 	if not geplant:
 		geplant = true
 		offen = stellen()
+		ids = []
 	if offen.is_empty():
 		return
-	var s: Array = offen.pop_back()
-	var ids := im_weg(ort(s[0], s[1]), s[0])
-	if not ids.is_empty():
-		main.set_tree_states.rpc(ids, 2)
+	var s: Array = offen.pop_back()  # eine Stelle je Bild suchen, dann alle Bäume auf einmal wegnehmen
+	ids.append_array(im_weg(ort(s[0], s[1]), s[0]))
+	if offen.is_empty() and not ids.is_empty():
+		main.set_tree_states.rpc(PackedInt32Array(ids), 2)
 
 
 func selbsttest() -> Array:
