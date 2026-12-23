@@ -45,6 +45,10 @@ const FUNDE := {
 	"helm": ["Zwergen-Helm", "Passt auf jedes Ei. Sonst auf nichts.", 14],
 	"fuss": ["Großer Fußabdruck", "Keiner weiß, von wem. Aber er war barfuß.", 17],
 }
+## Geheime Orte im Wald (ecken.gd, Art mit "eck_" davor) -> was dort lag
+const ECKEN := {"eck_tuer": "kuckuck", "eck_gesicht": "gebiss", "eck_schatz": "kompass", "eck_wasserfall": "flasche", "eck_hohl": "muecke",
+	"eck_huegel": "fuss", "eck_unbekannt": "fuss", "eck_lager": "loeffel", "eck_ameisen": "loeffel", "eck_wanderer": "laterne", "eck_echo": "laterne",
+	"eck_papagei": "feder", "eck_bruecke": "saege", "eck_kegel": "helm", "eck_gold": "schuh", "eck_regenbogen": "schuh"}
 const RUND := Vector3(0, 0, -0.7)      # Mitte der Sockel
 const RUND_R := 2.05
 const FUND_CHANCE := 0.02              # je gefälltem Baum in der richtigen Zone
@@ -122,7 +126,9 @@ func spendbar_lokal() -> Array:
 # ---------------------------------------------------------------- Host
 
 ## Host: ein Fund aus dem Wald. Doppelte und unbekannte ids sind egal (false).
-func fund(id: String, peer := 1, wo := Vector3.INF) -> bool:
+## Ohne peer und ort kommt nur eine kleine Zeile, das Stück fliegt dann nicht in der Welt heraus.
+func fund(id: String, peer := 0, wo := Vector3.INF) -> bool:
+	id = ECKEN.get(id, id)
 	if not multiplayer.is_server() or not FUNDE.has(id) or hat_fund(id):
 		return false
 	var m: Dictionary = main.prog.get("museum", {})
@@ -131,7 +137,7 @@ func fund(id: String, peer := 1, wo := Vector3.INF) -> bool:
 	main.money += FUND_LOHN * main.zone_value(main.unlocked_zone)
 	if wo == Vector3.INF:
 		var p = main._player(peer)
-		wo = p.global_position if p else Vector3.ZERO
+		wo = p.global_position if p else Vector3.INF
 	main.sync_prog.rpc(main.prog)
 	fund_fx.rpc(id, wo)
 	return true
@@ -151,6 +157,9 @@ func on_fell(s: int, idx: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func fund_fx(id: String, wo: Vector3) -> void:
 	if headless or not FUNDE.has(id):
+		return
+	if wo == Vector3.INF:
+		main.notify_local("Für das Museum mitgenommen: %s" % tr(str(FUNDE[id][0])))
 		return
 	var lp = main.local_player
 	var neben := Vector3.ZERO
@@ -563,6 +572,8 @@ func selbsttest() -> Array:
 	main.prog.museum.erase("funde")
 	if not fund("feder") or fund("feder") or fund("quatsch") or funde() != ["feder"]:
 		f.append("museum fund %s" % str(funde()))
+	if not fund("eck_tuer") or not hat_fund("kuckuck") or ECKEN.values().any(func(e): return not FUNDE.has(e)):
+		f.append("museum fund ecke")
 	for id in FUNDE:
 		if main.glb_mesh("res://models/funde.glb", "Fund_" + id) == null or not slots.has(id):
 			f.append("museum fund modell " + id)
