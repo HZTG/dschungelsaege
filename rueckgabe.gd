@@ -123,6 +123,11 @@ func _bauen() -> void:
 	knopf.offset_left = 14
 	knopf.offset_top = -22
 	knopf.offset_bottom = 22
+	if main.mobile:  # links läuft der Daumen
+		knopf.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		knopf.offset_left = -90
+		knopf.offset_top = 215
+		knopf.offset_bottom = 265
 	knopf.pressed.connect(func(): req_zurueck.rpc_id(1))
 	main.ui_root.add_child(knopf)
 

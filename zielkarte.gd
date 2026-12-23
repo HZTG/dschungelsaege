@@ -140,6 +140,10 @@ func sparen() -> Dictionary:
 
 # ---------------------------------------------------------------- Anzeigen
 
+func breite() -> float:
+	return 320.0 if main.mobile else BREITE
+
+
 func bauen() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
@@ -149,7 +153,7 @@ func bauen() -> void:
 	sb.border_width_left = 6
 	sb.border_color = GOLD
 	kasten.add_theme_stylebox_override("panel", sb)
-	kasten.custom_minimum_size.x = BREITE
+	kasten.custom_minimum_size.x = breite()
 	add_child(kasten)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 6)
@@ -240,7 +244,7 @@ func _zeigen() -> void:
 		bild.visible = bild.texture != null
 		if hopp:
 			hopp.kill()
-		kasten.pivot_offset = Vector2(BREITE, 0)
+		kasten.pivot_offset = Vector2(breite(), 0)
 		hopp = kasten.create_tween()
 		hopp.tween_property(kasten, "scale", Vector2.ONE * 1.06, 0.12)
 		hopp.tween_property(kasten, "scale", Vector2.ONE, 0.2)

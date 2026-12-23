@@ -92,8 +92,9 @@ func _process(delta: float) -> void:
 		alter += delta
 		if alter > dauer() + AUS or (jetzt.art != "klein" and main.overlay_kind != ""):
 			jetzt = {}
-			karte.visible = false
 	if jetzt.is_empty():
+		if karte:
+			karte.visible = false
 		_naechste()
 		return
 	_ort()
@@ -169,6 +170,15 @@ func _zeile(v: Node, gr: int, farbe: Color) -> Label:
 	return l
 
 
+## So breit darf der Text sein, damit die Tafel in der Mitte nie an die Ziel-Karte rechts stößt
+func _breite() -> float:
+	var h: Node = main.hud2
+	if h == null or h.quests == null:
+		return 560.0
+	var s: float = h.lesbar()
+	return clampf((main.ui_root.size.x - 2.0 * (h.quests.breite() * s + 28.0)) / s - 90.0, 300.0, 560.0)
+
+
 func _fuellen() -> void:
 	var ort: bool = jetzt.art == "zone"
 	sb.bg_color = Color(0.05, 0.06, 0.05, 0.0 if ort else 0.88)
@@ -186,7 +196,7 @@ func _fuellen() -> void:
 		l.text = t
 		l.visible = t != ""
 		l.add_theme_constant_override("outline_size", 10 if ort else 5)
-		l.custom_minimum_size.x = minf(560.0, l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, e[2]).x + 14.0)
+		l.custom_minimum_size.x = minf(_breite(), l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, e[2]).x + 14.0)
 
 
 # ---------------------------------------------------------------- Prüfen (--selftest)
