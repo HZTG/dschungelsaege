@@ -16,6 +16,7 @@ var main: Node
 var stunden := 10.0
 var aktiv := false
 var uhr := 0.0
+var mess := [0.0, 0.0, 0.0, 0.0, 0.0]
 var warte := 0.0
 var zustand := "suchen"
 var ziel := -1
@@ -250,6 +251,14 @@ func _verkaufen() -> void:
 		main._set_carry_list(1, [])
 	else:
 		_buchen()
+		var w: float = float(main.carry_val.get(1, 0.0))
+		var mz: int = _zone()
+		var alt: float = ((1.5 + 0.1 * main.u("nachtschicht")) if main.is_night() else 1.0) * (2.0 if main.double_until > 0.0 else 1.0) * (2.0 if main.world_event == "rausch" else 1.0) * (1.3 if main.world_event == "nebel" else 1.0) * main.welt2.vollmond_mult() * main.market[mz] * main.kurs.tages_f(mz)
+		mess[0] += w
+		mess[1] += w * alt
+		mess[2] += w * main.glueck() * main.market_f(mz)
+		mess[3] = maxf(mess[3], alt)
+		mess[4] = maxf(mess[4], main.glueck() * main.market_f(mz))
 		var vor: float = main.money
 		main.req_sell()
 		verkauf_std += main.money - vor
@@ -427,6 +436,8 @@ func _bericht() -> void:
 		main.hmarkt.crew().size() if main.hmarkt else 0, main.fmt(hg / 60.0), main.fmt(verkauf_std / 60.0), main.fmt(sonst_std / 60.0), 100.0 * hg / maxf(1.0, verkauf_std + sonst_std), str(jobs)])
 	_helfer_jobs()
 	schlaege_liste.clear()
+	print("MESS alt %.3f neu %.3f max alt %.2f neu %.2f" % [mess[1] / maxf(1.0, mess[0]), mess[2] / maxf(1.0, mess[0]), mess[3], mess[4]])
+	mess = [0.0, 0.0, 0.0, 0.0, 0.0]
 	verkauf_std = 0.0
 	var top := spruenge.keys()
 	top.sort_custom(func(a, b): return a * spruenge[a] > b * spruenge[b])

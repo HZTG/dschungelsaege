@@ -12,6 +12,7 @@ extends Node
 const LP := preload("res://lagerplan.gd")
 const Figuren := preload("res://figuren.gd")
 const GLB := "res://models/baustelle.glb"
+## Update 178: Reihenfolge = in dieser Reihenfolge kommen die Bautafeln (das Nützliche zuerst).
 ## Schlüssel: [Name, ab Zone, Preis (Teil vom Zonen-Preis), Plätze im Lagerplan (der erste ist die Baustelle), wozu]
 const BAU := {
 	"schmiede": ["Schmiede", 1, 0.08, ["schmiede"], "Macht deine Axt stärker"],
@@ -21,21 +22,20 @@ const BAU := {
 	"erfinder": ["Baumeister-Hütte", 1, 0.45, ["erfinder"], "Hier baust du Stationen aus"],
 	"werkstatt": ["Werkstatt", 1, 0.55, ["Werkstatthalle"], "Basteln, Äxte, Werkzeuge"],
 	"holzhof": ["Holzhof", 2, 0.15, ["Holzhof", "Laster"], "Alles Holz kommt hier an"],
-	"huette": ["Helfer-Markt", 2, 0.2, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
-	"platz": ["Tafeln am Lagerfeuer", 2, 0.06, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Logbuch und mehr"],
-	"altar": ["Ur-Altar", 2, 0.3, ["altar", "Abschiedstafel"], "Hier lernst du Talente"],
-	"fotowand": ["Foto-Wand", 2, 0.05, ["FotoWand"], "Deine Bilder für alle"],
-	"freunde": ["Freunde-Hütten", 2, 0.05, ["FreundeHuetten"], "Eine Hütte für jeden Freund"],
-	"schrank": ["Kleiderschrank", 2, 0.05, ["Kleiderschrank"], "Hüte, Bart und Kleidung"],
-	"badehaus": ["Badehaus", 2, 0.12, ["Badehaus"], "Sauber und flink"],
-	"markthalle": ["Markthalle", 3, 0.15, ["Markthalle"], "Auktion, Preise und Brot"],
-	"taverne": ["Taverne", 3, 0.25, ["Taverne"], "Feierabend mit Freunden"],
-	"garage": ["Garage", 3, 0.3, ["garage"], "Magnet und Papagei"],
-	"gaertnerei": ["Gärtnerei", 3, 0.12, ["Gaertnerei"], "Pflanzen und Früchte"],
-	"teich": ["Angelteich", 3, 0.1, ["teich"], "Fische angeln"],
-	"tierhaus": ["Tierhaus", 3, 0.12, ["Tierhaus"], "Ein Zuhause für Tiere"],
-	"wette": ["Wetter-Wette", 3, 0.06, ["WetterWette"], "Tipp aufs Wetter von morgen"],
-	"wetter": ["Wetterstation", 3, 0.1, ["Wetterstation"], "Sagt Regen und Ereignisse voraus"],
+	"huette": ["Helfer-Markt", 2, 0.45, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
+	"platz": ["Tafeln am Lagerfeuer", 2, 0.3, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Logbuch und mehr"],
+	"badehaus": ["Badehaus", 2, 0.7, ["Badehaus"], "Sauber und flink"],
+	"schrank": ["Kleiderschrank", 2, 0.5, ["Kleiderschrank"], "Hüte, Bart und Kleidung"],
+	"fotowand": ["Foto-Wand", 2, 0.6, ["FotoWand"], "Deine Bilder für alle"],
+	"freunde": ["Freunde-Hütten", 2, 0.4, ["FreundeHuetten"], "Eine Hütte für jeden Freund"],
+	"teich": ["Angelteich", 3, 0.2, ["teich"], "Fische angeln"],
+	"garage": ["Garage", 3, 0.6, ["garage"], "Magnet und Papagei"],
+	"tierhaus": ["Tierhaus", 3, 0.35, ["Tierhaus"], "Ein Zuhause für Tiere"],
+	"taverne": ["Taverne", 3, 0.6, ["Taverne"], "Feierabend mit Freunden"],
+	"wetter": ["Wetterstation", 3, 0.35, ["Wetterstation"], "Sagt Regen und Ereignisse voraus"],
+	"markthalle": ["Markthalle", 3, 0.6, ["Markthalle"], "Auktion, Preise und Brot"],
+	"gaertnerei": ["Gärtnerei", 3, 0.45, ["Gaertnerei"], "Pflanzen und Früchte"],
+	"wette": ["Wetter-Wette", 3, 0.35, ["WetterWette"], "Tipp aufs Wetter von morgen"],
 	"halle": ["Glücks-Halle", 4, 0.22, ["Halle"], "Automaten und Hüte"],
 	"schreinerei": ["Schreinerei", 4, 0.25, ["schreinerei"], "Möbel für Kunden bauen"],
 	"rad": ["Glücksrad", 4, 0.08, ["rad"], "Drehen und gewinnen"],
@@ -60,13 +60,14 @@ const BAU := {
 	"brunnen": ["Wunschbrunnen", 8, 0.1, ["Wunschbrunnen"], "Eine Münze, ein Wunsch"],
 	"leuchtturm": ["Leuchtturm", 9, 0.2, ["Leuchtturm"], "Zeigt nachts den Heimweg"],
 	"ruhm": ["Ruhmeshalle", 11, 0.2, ["Ruhmeshalle"], "Eure Rekorde als Figuren"],
+	"altar": ["Ur-Altar", 16, 0.2, ["altar", "Abschiedstafel"], "Neue Runde und Talente"],  # Update 178: Punkte gibt es erst nach dem Mega-Baum, in Zone 2 konnte man hier nichts tun
 	"wunder": ["Wunder-Garten", 14, 0.2, ["WunderGarten"], "Hier leuchten die Wunder"],
 }
 const KREIS := {"hof": "Holzhof", "truhe": "Lagerhalle", "auktion": "Markthalle", "hafen": "hafen"}  # Kreis (kreise.gd) -> Platz
 ## Ziel im Tutorial -> Baustelle
 const TUT := {"schmiede": "schmiede", "truhe": "lager", "karre": "lager", "holzhof": "holzhof", "hebel": "holzhof", "erfinder": "erfinder",
 	"werkbank": "werkstatt", "bank": "huette", "werkplatz": "huette", "talent": "altar"}
-const TAFELN := 3          # so viele Bautafeln stehen höchstens zusätzlich zu denen aus dem Tutorial
+const TAFELN := 3          # Update 178: so viele Bautafeln und Baustellen stehen höchstens gleichzeitig da, die nächste kommt, wenn ein Gebäude steht
 const BAENDER := 14        # in so vielen Stücken wächst ein Gebäude
 const SCHLAG := 1.0        # Sekunden, die ein Hammerschlag spart
 const SCHLAG_MS := 200
@@ -398,13 +399,26 @@ func _exit_tree() -> void:
 	wiese_aufgaben.clear()
 
 
-## Freie Bauplätze, die gerade eine Tafel haben: alle aus dem Tutorial und die billigsten anderen. Der Rest kommt nach, sobald etwas steht.
+## Freie Bauplätze, die gerade eine Tafel haben: die nächsten aus BAU. Worauf Lumi gerade wartet, ist immer dabei.
 func dran() -> Array:
-	var frei: Array = BAU.keys().filter(func(k): return not steht(k) and not offen().has(k) and main.unlocked_zone >= int(BAU[k][1]))
-	var andere: Array = frei.filter(func(k): return not TUT.values().has(k))
-	andere.sort_custom(func(a, b): return preis(a) < preis(b) if preis(a) != preis(b) else a < b)
-	andere.resize(mini(andere.size(), TAFELN))
-	return frei.filter(func(k): return TUT.values().has(k)) + andere
+	var frei: Array = BAU.keys().filter(func(k): return not steht(k) and not offen().has(k) and main.unlocked_zone >= int(BAU[k][1]) and not (k == "freunde" and allein()))
+	frei.sort_custom(func(a, b): return int(BAU[a][1]) * 100 + BAU.keys().find(a) < int(BAU[b][1]) * 100 + BAU.keys().find(b))
+	var lumi: String = main.tutor.bau_k if main.tutor else ""
+	if lumi in frei:
+		frei.erase(lumi)
+		frei.push_front(lumi)
+	return frei.slice(0, maxi(0, TAFELN - offen().size()))
+
+
+## Freunde-Hütten kommen, sobald ein Freund da war (spätestens in Zone 4)
+func allein() -> bool:
+	return main.unlocked_zone < 4 and main.stats.size() < 2 and main.players_node.get_child_count() < 2
+
+
+## Was man in einer frisch geöffneten Zone als Nächstes bauen kann
+func neu_satz(z: int) -> String:
+	var n: Array = BAU.keys().filter(func(k): return int(BAU[k][1]) == z).slice(0, 2).map(func(k): return BAU[k][0])
+	return "Neue Bauplätze im Camp: %s und %s. Danach kommt mehr." % n if n.size() == 2 else ("Neuer Bauplatz im Camp: %s." % n[0] if n.size() == 1 else "")
 
 
 ## Welche Tafeln und Baustellen stehen gerade in der Welt?
@@ -1203,6 +1217,47 @@ func _geruest_faellt(s: Dictionary) -> void:
 
 # ---------------------------------------------------------------- Prüfung
 
+## Update 178 (alle = false, nichts gebaut): nichts kommt, bevor man es benutzen kann, und nie zu viele Tafeln auf einmal
+func _test_178() -> Array:
+	var f := []
+	main.unlocked_zone = 6
+	if dran().size() != TAFELN or dran()[0] != "schmiede":
+		f.append("178 Bautafeln %s" % [dran()])
+	main.prog["baustelle"] = {"schmiede": [5.0, 5.0, "Test"]}
+	if dran().size() != TAFELN - 1:
+		f.append("178 Tafeln neben einer Baustelle %s" % [dran()])
+	main.prog["baustelle"] = {}
+	for z in range(2, 6):
+		main.unlocked_zone = z
+		main.prog["gebaut"] = {}
+		for k in BAU:
+			if int(BAU[k][1]) < z:
+				main.prog.gebaut[k] = true
+		for k in dran():
+			if int(BAU[k][1]) != z:
+				f.append("178 Zone %d zeigt %s" % [z, k])
+			elif not neu_satz(z).contains(str(BAU[k][0])) and dran().find(k) < 2:
+				f.append("178 Satz zu Zone %d nennt %s nicht" % [z, k])
+	main.prog["gebaut"] = {}
+	if main.FAB_ZONE != 4 or int(main.WEAPONS[0].zone) != 4:
+		f.append("178 Satz zu Zone 4 stimmt nicht mehr (Fabrik, Waffe)")
+	var schiff := [main.ship, main.ship_acc, main.draussen.karawane.zeit_force]
+	main.ship = {}
+	main.ship_acc = 0.0
+	main._ship_tick(0.01)
+	if not main.ship.is_empty():
+		f.append("178 Luftschiff ohne Hafen")
+	main.ship = schiff[0]
+	main.ship_acc = schiff[1]
+	main.draussen.karawane.zeit_force = 0.5
+	if main.draussen.karawane.phase() != "":
+		f.append("178 Karawane ohne Markt")
+	main.draussen.karawane.zeit_force = schiff[2]
+	if main.upg_lock("angel") == "":
+		f.append("178 Angel-Ruhe ohne Teich")
+	return f
+
+
 func selbsttest() -> Array:
 	var f := []
 	for k in BAU:
@@ -1225,12 +1280,10 @@ func selbsttest() -> Array:
 	_verstecken()
 	_gang(1000000000)
 	_abgleich()
-	main.unlocked_zone = 6
-	if dran().filter(func(k): return not TUT.values().has(k)).size() != TAFELN:
-		f.append("baustelle: zu viele Bautafeln %s" % [dran()])
+	f.append_array(_test_178())
 	main.unlocked_zone = 1
 	var sn: Node3D = main.station_nodes.schmiede
-	if sn.visible or not zu("schmiede") or not zu("werkbank") or not kreis_zu("truhe") or stellen.size() != BAU.values().filter(func(e): return e[1] == 1).size():
+	if sn.visible or not zu("schmiede") or not zu("werkbank") or not kreis_zu("truhe") or stellen.size() != TAFELN:
 		f.append("baustelle: am Anfang steht zu viel (%s, %d Tafeln)" % [sn.visible, stellen.size()])
 	var fest: Array = sn.find_children("*", "CollisionObject3D", true, false).filter(func(c): return c.collision_layer != 0)
 	if not fest.is_empty():

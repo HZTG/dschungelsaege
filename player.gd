@@ -701,6 +701,8 @@ func _update_visuals(delta: float) -> void:
 	# Laufanimation aus der echten Bewegung (klappt auch fuer fremde Figuren)
 	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
 	last_pos = position
+	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
+		moved = 0.0  # im Zug steht und sitzt man still, sonst rennt und hüpft die Figur auf der Stelle
 	var k := minf(1.0, delta * 12.0)
 	if moved > 0.5:
 		walk_t += delta * clampf(moved, 3.0, 11.0) * 1.6

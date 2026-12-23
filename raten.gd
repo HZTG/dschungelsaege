@@ -94,9 +94,11 @@ func _stationen() -> void:
 
 
 func _plaetze() -> void:
+	var i := 0
 	for k in main.baustellen.dran():
 		var d: Array = main.baustellen.BAU[k]
-		_dazu("bau_" + k, "st_huette", "%s bauen" % d[0], d[4], main.baustellen.preis(k), "Bauplatz", main.baustellen.tafel_ort(k), WICHTIG.bau)
+		_dazu("bau_" + k, "st_huette", "%s bauen" % d[0], d[4], main.baustellen.preis(k), "Bauplatz", main.baustellen.tafel_ort(k), WICHTIG.bau - 0.1 * i)  # Update 178: das Nützliche zuerst
+		i += 1
 
 
 ## Werkzeug-Wand und der erste Helfer

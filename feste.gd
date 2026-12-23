@@ -192,16 +192,17 @@ func _host_tick(delta: float) -> void:
 		main.prog["haendler"] = {}
 		main.sync_prog.rpc(main.prog)
 		main._send_team(0, "Händler Mo zieht weiter. Bis zum nächsten Mal!")
-	elif hd.is_empty():
+	elif hd.is_empty() and main.unlocked_zone >= 2:  # Update 178: Mo und die Glocke kommen erst, wenn man etwas davon hat
 		h_acc -= delta
 		if h_acc <= 0.0 and main.players_node.get_child_count() > 0:
 			h_acc = randf_range(720.0, 1200.0)
 			_haendler_kommt()
-	bell_acc -= delta
+	if main.unlocked_zone >= 3:
+		bell_acc -= delta
 	if bell_acc <= 0.0 and main.players_node.get_child_count() > 0:
 		bell_acc = randf_range(420.0, 660.0)
 		var z := randi_range(1, maxi(1, main.unlocked_zone))
-		main.market[z] = minf(2.0, maxf(float(main.market[z]), 1.0) * 1.6)
+		main.market[z] = minf(main.MARKT_MAX, maxf(float(main.market[z]), 1.0) * 1.6)
 		main.sync_market.rpc(main.market, main.market_hist)
 		boersen_glocke.rpc(str(main.ZONES[z].wood), float(main.market[z]))
 	if feiertag() == "silvester" and main.is_night():

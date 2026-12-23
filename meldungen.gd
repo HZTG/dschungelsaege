@@ -18,6 +18,10 @@ const GOLD := Color(1, 0.8, 0.25)
 ## Beim ersten Lernen spricht nur Lumi: diese Meldungen kommen erst nach den ersten Schritten (Adrian: "muss überlegen, was ich machen soll")
 const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGES-BONUS", "Holz-Kurs:", "NEU IM SAMMELBUCH", "GOLDBAUM", "Holzhof-Tor", "Freunde im selben WLAN", "Freunde können zu dir",
 	"Holz-Güte:", "[Tab] Rucksack", "Fällt Bäume, bringt", "Ein Affe hat", "Eure Axt", "Geld verdient!"]
+## Update 178: in Zone 1 kamen alle zehn Sekunden Meldungen. Das hier zählt weiter mit, sagt es aber erst ab Zone 2
+const AB_ZONE_2 := ["NEUER REKORD", "TAGES-BONUS", "NEU IM SAMMELBUCH", "Holz-Güte:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
+	"ROLLE ", "-PFAD Stufe", "Neues Blatt fürs Album", " zerlegt: +", "MEISTERSCHAFT:", "lässt bauen:", " ist jetzt Geselle", "Aufgabe geschafft:",
+	"Freunde im selben WLAN", "ERFOLG:"]
 
 var main: Node
 var schlange: Array = []   # [{art: klein|gross|zone, titel, text, zeile, farbe, icon, ton, n, ms, key}]
@@ -65,8 +69,14 @@ func _teile(t: String) -> Array:
 	return teile if not teile.is_empty() else [t]
 
 
+## Update 178: was man selbst kauft, sieht man schon im Fenster. Nur die Freunde bekommen es gesagt.
+func _selbst_gekauft(t: String) -> bool:
+	var ich: String = main._pname(main._my_id())
+	return (t.begins_with(ich + ": ") and " Stufe " in t) or (main.unlocked_zone < 2 and t.begins_with(ich + " hat ") and t.ends_with(" gekauft!"))
+
+
 func klein(t: String) -> void:
-	if _lernt() and NEBENBEI.any(func(n): return n in t):
+	if _selbst_gekauft(t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)):
 		return
 	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
 
@@ -77,7 +87,7 @@ func sofort(t: String) -> void:
 		main.komfort.vorlesen(t)
 	schlange = schlange.filter(func(d): return d.text != t)
 	jetzt = {}
-	klein(t)
+	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})  # eine Antwort wird nie weggefiltert
 	schlange.push_front(schlange.pop_back())
 	_naechste()
 
@@ -288,6 +298,13 @@ func selbsttest() -> Array:
 	if not schlange.is_empty() and main.tutor:
 		f.append("meldungen: beim ersten Lernen redet noch jemand dazwischen")
 	main.cfg.tut = tut
+	var uz: int = main.unlocked_zone
+	main.unlocked_zone = 1
+	klein("ROLLE FÄLLER: Stufe 2!  +1 % Schaden")
+	klein(main._pname(main._my_id()) + ": Scharfe Schneide Stufe 2")
+	if not schlange.is_empty():
+		f.append("meldungen: Rollen-Stufe oder eigener Kauf in Zone 1")
+	main.unlocked_zone = maxi(uz, 2)
 	klein("Affe klaut Holz")
 	klein("Affe klaut Holz")
 	klein("Du hast 3 Stämme")
@@ -328,4 +345,5 @@ func selbsttest() -> Array:
 		karte.visible = false
 	schlange = alt[0]
 	jetzt = alt[1]
+	main.unlocked_zone = uz
 	return f
