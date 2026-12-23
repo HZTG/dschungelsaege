@@ -24,6 +24,13 @@ const REIHE := [
 	["spiegelteich", 6, "Im Wald %s liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut."],
 	["drachen", 6, "Oben auf dem Aussichtsturm hängt jetzt ein Drachen. Mal ihn an und lass ihn steigen!"],
 ]
+## Update 172 Band: kommt in derselben Reihe wie REIHE, was zur kleinsten Zone gehört zuerst
+const BAND := [
+	["konzert", 3, "Am Konzert-Bogen hängt ein Plakat. Ihr dürft ein großes Konzert geben!"],
+	["bandsuche", 4, "Fritz sucht neue Leute für die Band. Am Konzert-Bogen hängt ein Zettel, wo sie wohnen."],
+	["klangholz", 5, "An der Nordstraße steht jetzt eine Klangwerkstatt. Dort wird aus Holz Musik."],
+	["bandtour", 6, "An der Südstraße steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!"],
+]
 const PAUSE_S := 1200.0         # mindestens 20 Minuten Spielzeit zwischen zwei neuen Sachen
 const PAUSE_ERST := 240.0       # wer schon weit ist, bekommt die erste nach vier Minuten
 static var alle: bool = Array(OS.get_cmdline_user_args()).any(func(a): return a in ["--u109check", "--orte7", "--interakt"] or a.begins_with("--spass="))
@@ -78,7 +85,7 @@ func _reihum(delta: float) -> void:
 	if float(d.t) < (PAUSE_ERST if da.is_empty() and main.unlocked_zone >= 6 else PAUSE_S):
 		return
 	var wahl: Array = []
-	for r in REIHE:
+	for r in REIHE + BAND:
 		if not r[0] in da and main.unlocked_zone >= int(r[1]) and (wahl.is_empty() or int(r[1]) < int(wahl[1])) and fk.get(r[0]).bereit():
 			wahl = r
 	if wahl.is_empty():
@@ -86,6 +93,11 @@ func _reihum(delta: float) -> void:
 	da.append(wahl[0])
 	d.t = 0.0
 	main._send_team(0, wahl[2] % fk.get(wahl[0]).richtung() if "%s" in wahl[2] else wahl[2])
+	main.sync_prog.rpc(main.prog)
+
+
+func band_offen(i: int) -> bool:
+	return alle or BAND[i][0] in main.prog.get("spass169", {}).get("da", [])
 
 
 # ---------------------------------------------------------------- Eine Taste für alles
