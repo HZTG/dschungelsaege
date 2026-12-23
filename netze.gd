@@ -38,6 +38,8 @@ class Netz:
 	var mesh: ArrayMesh
 	var bild: Image
 	var tex: ImageTexture
+	var sicht := 0.0
+	var rand := 0.0
 	var an := 0                 # Teile, die gerade zu sehen sind
 
 var main: Node
@@ -102,6 +104,9 @@ func _runde() -> void:
 			continue
 		if not is_instance_valid(x) or x is CanvasLayer or x is Control or x is Skeleton3D or x.has_meta("baustelle"):
 			continue
+		if x.has_meta("fest"):
+			for c in x.get_children():
+				c.set_meta("fest", true)
 		st.append_array(x.get_children())
 		var id: int = x.get_instance_id()
 		if not x is MeshInstance3D or not x.has_meta("perf") or teil_zu.has(id):
@@ -125,7 +130,7 @@ func _fest(mi: MeshInstance3D) -> bool:
 		return false
 	if mi.cast_shadow > GeometryInstance3D.SHADOW_CASTING_SETTING_ON or mi.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED:
 		return false
-	if main._flat(mi.global_position).distance_to(main._flat(main.CENTER)) > UMKREIS or absf(mi.global_basis.determinant()) < 0.000001:
+	if (not mi.has_meta("fest") and main._flat(mi.global_position).distance_to(main._flat(main.CENTER)) > UMKREIS) or absf(mi.global_basis.determinant()) < 0.000001:
 		return false
 	if mi.mesh is ArrayMesh and mi.mesh.get_blend_shape_count() > 0:
 		return false
@@ -244,14 +249,27 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 	RenderingServer.instance_set_transform(netz.inst, Transform3D(Basis(), mitte))
 	var vor: MeshInstance3D = neue[0].mi
 	RenderingServer.instance_geometry_set_cast_shadows_setting(netz.inst, vor.cast_shadow as int)
-	if vor.visibility_range_end > 0.0:
-		RenderingServer.instance_geometry_set_visibility_range(netz.inst, 0.0, vor.visibility_range_end, 0.0, vor.visibility_range_end_margin, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
+	netz.sicht = vor.visibility_range_end
+	netz.rand = vor.visibility_range_end_margin
+	_sicht(netz)
 	RenderingServer.instance_set_visible(netz.inst, false)
 	netze.append(netz)
 	for t in neue:
 		_aufnehmen(t)
 	_auffrischen()
 	return netz
+
+
+func _sicht(netz: Netz) -> void:
+	if netz.sicht > 0.0:
+		RenderingServer.instance_geometry_set_visibility_range(netz.inst, 0.0, netz.sicht, 0.0, netz.rand, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
+
+
+## Handy: andere Grafik-Stufe, andere Sichtweite (main._perf_stufe)
+func sicht_mal(f: float) -> void:
+	for n in netze:
+		n.sicht *= f
+		_sicht(n)
 
 
 ## Fläche s eines Modells anhängen

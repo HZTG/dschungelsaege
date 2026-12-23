@@ -103,7 +103,7 @@ func _process(delta: float) -> void:
 	var zp: int = main.zone_at(pp)
 	for z in range(maxi(2, zp - 1), mini(main.MAX_ZONE, zp + 2) + 1):
 		for k in main.TRAILS:
-			if not tore.has(Vector2i(z, k)) and ort(z, k).origin.distance_to(pp) < SICHT:
+			if not tore.has(Vector2i(z, k)) and ort(z, k).origin.distance_to(pp) < (125.0 if main.mobile else SICHT):
 				bauen(z, k)
 				return  # eins je Takt
 
