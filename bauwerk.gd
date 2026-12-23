@@ -744,8 +744,8 @@ func _fahnen_bauen(n: int) -> void:
 	fahnen.global_position = main._flat(node.global_position)
 	var winkel := []
 	for z in range(1, n + 1):
-		var tor: Array = main.zonen.tor_ort(z, z % 4) if main.zonen else []
-		var zu: Vector3 = main._flat((tor[0] if tor.size() > 0 else main.CENTER + Vector3(sin(z * 2.4), 0, cos(z * 2.4)) * 300.0) - node.global_position)
+		var tor: Node = main.draussen.wald.tor if main.draussen else null  # Update 160: die Tore stehen in zonentor.gd
+		var zu: Vector3 = main._flat((tor.ort(z, z % main.TRAILS).origin if tor and tor.ART.has(z) else main.CENTER + Vector3(sin(z * 2.4), 0, cos(z * 2.4)) * 300.0) - node.global_position)
 		var w := atan2(zu.x, zu.z)
 		for versuch in 60:  # Fahnen dürfen sich nicht verdecken: ein kleines Stück zur Seite
 			if not winkel.any(func(a): return absf(wrapf(a - w, -PI, PI)) < 0.21):

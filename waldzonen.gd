@@ -173,6 +173,8 @@ func _gefaerbt(m: StandardMaterial3D, z: int) -> StandardMaterial3D:
 	var key := "%s%d" % [m.resource_name, z]
 	if not _farben.has(key):
 		var c: Color = main.ZONES[z].leaf if m.resource_name.begins_with("Leaf") else main.ZONES[z].bark
+		if m.resource_name.begins_with("BarkStur") and c.get_luminance() < 0.35:
+			c = c.lightened(0.22)  # Riesen mit dunkler Rinde: sonst geht ihr Gesicht im Stamm unter
 		var n := m.duplicate() as StandardMaterial3D
 		n.albedo_color = c.darkened(0.22) if m.resource_name.ends_with("Dunkel") else (c.lightened(0.3) if m.resource_name.ends_with("Hell") else c.lightened(0.12))
 		_farben[key] = n
@@ -837,7 +839,7 @@ func posen(was: String) -> void:
 			main._pose(p, z, neig)])
 	match was:
 		"tore":
-			for z in [2, 3, 5, 6, 21, 22, 23, 25]:
+			for z in [2, 3, 5, 6, 10, 21, 22, 23, 25]:
 				var x: Transform3D = tor.ort(z, 1)
 				bild.call("tor_%d" % z, main.zonen._weg_punkt(1, main._eucl_c(x.origin) - (14.0 if z in [3, 5, 6] else 11.0)) + Vector3(0, 0.3, 0), x * Vector3(0, 0, 0), 0.12, func(): main.build_all_near(x.origin))
 			var x6: Transform3D = tor.ort(2, 0)

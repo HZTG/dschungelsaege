@@ -346,6 +346,16 @@ static func davor(p: Vector3) -> bool:
 	return false
 
 
+## Vor einem freien Bauplatz? Dort steht später ein Gebäude, es soll keine Laterne vor der Nase haben
+static func vor_freiem(p: Vector3) -> bool:
+	for e in FREI:
+		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
+		var vorn := -float(e[4]) * 0.5 - l.y
+		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < 5.0:
+			return true
+	return false
+
+
 static func flaeche_frei(p: Vector3) -> int:
 	for i in FREI.size():
 		if _drin(FREI[i], p, 0.0):

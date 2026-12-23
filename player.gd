@@ -626,7 +626,13 @@ func _update_visuals(delta: float) -> void:
 	lamp.visible = main.is_night() or (main.cave_of(global_position) >= 0 and main.zw_lvl("helm") > 0)
 	if skin < 0:
 		_apply_skin(0)
-	var ttl: String = main.title_of(player_name)
+	var eng := false  # stehen zwei nebeneinander, liefen die Titel ineinander: dann nur die Namen
+	for p in get_parent().get_children():
+		if p != self and p is Node3D and p.position.distance_squared_to(position) < 12.0:
+			eng = true
+			break
+	var ttl: String = "" if eng else main.title_of(player_name)
+	name_label.layers = 1 << 19  # eigene Ebene: das Gruppenfoto blendet sie aus
 	name_label.text = "Lv %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
 	crown.visible = main.stats.size() > 1 and main.top_name() == player_name and not (is_local() and first_person)
 	crown.rotation.y += delta
