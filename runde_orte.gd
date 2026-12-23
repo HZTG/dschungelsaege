@@ -3,18 +3,18 @@ extends RefCounted
 ## Große Dinge: runde_gross.gd, kleine Geschichten: runde_story.gd, Modelle: art/runden.py. Sie stehen auf Plätzen von ecken.gd.
 
 const GLB := "res://models/runden.glb"
-const GROSS := ["uhr", "rad", "rakete", "theater", "klang", "nuss"]
+const GROSS := ["kaugummi", "rad", "rakete", "theater", "klang", "nuss"]
 const KETTEN := ["zapf", "suppe", "loch"]
 const GROSS_ZONEN := [4, 9, 15]
 const KETTEN_ZONEN := [2, 5, 8, 12]
 const NAMEN := {
-	"uhr": "Riesen-Kuckucksuhr", "rad": "Riesenrad", "rakete": "Baum-Rakete", "theater": "Puppentheater", "klang": "Klangtreppe", "nuss": "Der Nussknacker",
+	"kaugummi": "Kaugummi-Gustav", "rad": "Riesenrad", "rakete": "Baum-Rakete", "theater": "Puppentheater", "klang": "Klangtreppe", "nuss": "Der Nussknacker",
 	"zapf1": "Zapfs altes Haus", "zapf2": "Der Umzugswagen", "zapf3": "Herr Zapf steckt fest", "zapf4": "Zapfs Traumhaus",
 	"suppe1": "Der riesige Löffel", "suppe2": "Die Zwiebel, die weint", "suppe3": "Die sture Rübe", "suppe4": "Bodos Suppe",
 	"loch1": "Das Loch im Zaun", "loch2": "Das kichernde Loch", "loch3": "Das Loch unterm Tisch", "loch4": "Das Loch im Rahmen"}
 const KETTEN_NAMEN := {"zapf": "Herr Zapf zieht um", "suppe": "Die Suppe vom Bären", "loch": "Das entlaufene Loch"}
 ## Diese Funde stehen danach für immer als kleines Modell im Regal vom Runden-Chor: Art -> Modell
-const ANDENKEN := {"uhr": "UhrHaus", "rad": "RadRad", "rakete": "RaketeKoerper", "theater": "TheaterBuehne", "klang": "KlangStamm", "nuss": "NussMann",
+const ANDENKEN := {"kaugummi": "GummiHaus", "rad": "RadRad", "rakete": "RaketeKoerper", "theater": "TheaterBuehne", "klang": "KlangStamm", "nuss": "NussMann",
 	"zapf4": "Zapf", "suppe4": "Baer", "loch4": "Loch"}
 const TIPPS := [
 	"Tipp: In jeder neuen Runde nach dem Mega-Baum stehen andere große Dinge im Wald. Und eine neue kleine Geschichte zieht durch vier Zonen.",
