@@ -77,6 +77,7 @@ var pech: Node
 var waldzufall: Node
 var mond: Node
 var abendfeuer: Node
+var notizbuch: Node         # Update 172: Opas Notizbuch, [J]
 var team: Node              # Update 161: Freundes-Platz, Streiche, Rückblick, Helfer-Wünsche
 var rueckspulen: Node       # Update 168: am Kapitel-Pfahl zusehen, wie das Camp gewachsen ist
 var tagesding: Node         # jeden Spieltag eine kleine Überraschung im Camp
@@ -95,7 +96,7 @@ const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
-const EINFALL := ["schwein", "pech", "waldzufall", "mond", "abendfeuer"]  # Update 168 ohne festen Ort, nur für --spass=
+const EINFALL := ["schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch"]  # Update 168 ohne festen Ort, nur für --spass=
 const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
@@ -111,7 +112,7 @@ func _ready() -> void:
 			["team", "res://team.gd", "Team"],
 			["karaoke", "res://karaoke.gd", "Karaoke"], ["bowling", "res://bowling.gd", "Bowling"], ["teamtag", "res://teamtag.gd", "TeamTag"], ["auftrag", "res://auftrag.gd", "GeheimKasten"], ["tauziehen", "res://tauziehen.gd", "Tauziehen"],
 			["witzbaum", "res://witzbaum.gd", "WitzBaum"], ["spiegelteich", "res://spiegelteich.gd", "SpiegelTeich"], ["flasche", "res://flasche.gd", "FlaschenBach"], ["drachen", "res://drachen.gd", "DrachenBock"], ["schwein", "res://schwein.gd", "Schweinchen"],
-			["ruhebank", "res://ruhebank.gd", "RuheBank"], ["pech", "res://pech.gd", "Pech"], ["waldzufall", "res://waldzufall.gd", "WaldZufall"], ["mond", "res://mond.gd", "Mond"], ["abendfeuer", "res://abendfeuer.gd", "AbendFeuer"],
+			["ruhebank", "res://ruhebank.gd", "RuheBank"], ["pech", "res://pech.gd", "Pech"], ["waldzufall", "res://waldzufall.gd", "WaldZufall"], ["mond", "res://mond.gd", "Mond"], ["abendfeuer", "res://abendfeuer.gd", "AbendFeuer"], ["notizbuch", "res://notizbuch.gd", "Notizbuch"],
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
@@ -240,6 +241,7 @@ const SPASS_TIPPS := [
 	["ruhebank", "Tipp: An der Ruhe-Bank am Angelteich kannst du schnitzen, Boote falten und Steine flitschen."],
 	["flasche", "Tipp: Auf eine Flaschenpost kommt nach zwei Tagen eine Antwort. Sie schwimmt dann im Bach."],
 	["spiegelteich", "Tipp: Wink dem alten Holzfäller im Spiegel-Teich ruhig zurück. Er kennt dich gut."],
+	["notizbuch", "Tipp: Opas Notizbuch geht mit [J] auf. Die Lesezeichen unten bringen dich gleich zur richtigen Seite."],
 	["drachen", "Tipp: Beim Drachen gibst du Schnur, wenn eine Böe kommt. Danach ziehst du ihn wieder steil nach oben."],
 ]
 

@@ -916,6 +916,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		wurf.taste()
 	elif _ability_input(event):
 		pass
+	elif event.is_action_pressed("tagebuch") and funktionen and funktionen.notizbuch.umschalten():  # Update 172: Opas Notizbuch
+		pass
 	elif event.is_action_pressed("tagebuch"):
 		open_overlay("" if overlay_kind == "tagebuch" else "tagebuch")
 	elif event.is_action_pressed("weltkarte"):
@@ -12179,6 +12181,8 @@ func _shot() -> void:
 		draussen.spaet.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
 		draussen.posen()
+	if "--schildinsel" in args and local_player and draussen:  # Update 172
+		draussen.schildinsel.posen()
 	if "--bahn" in args and local_player and draussen:  # Update 172
 		draussen.bahn.posen()
 	if "--bahncheck" in args and draussen:

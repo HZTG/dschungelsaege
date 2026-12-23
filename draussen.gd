@@ -22,11 +22,14 @@ var wald: Node
 var ecken: Node
 var grossmomente: Node
 var bahn: Node                 # Update 172: Waldbahn
+var schildinsel: Node             # Update 172: Wandernde Insel
 var neu: Node                  # Update 168: waldneu.gd (Jahresringe, Glühwürmchen, Pilze, Spur, Zettelbaum, Opas Fotos)
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
 	"Tipp: Ab Zone 9 stecken am Camp-Rand Pflöcke mit roten Bändern. Dort legt ihr mit eurem Holz Schienen für die Waldbahn.",
 	"Tipp: Wer im Zug Kohle schaufelt, macht ihn schneller. Wer pfeift, macht ihn lauter.",
+	"Tipp: In Zone 13 liegt ein Berg mit Zehen. Kitzel ihn fünfmal, dann steht er auf und macht den Weg ins Tal frei.",
+	"Tipp: Alle vier Tage legt eine Schildkröte mit einem Dorf auf dem Panzer am Dschungel-Dorf an. Abends schwimmt sie weiter.",
 	"Tipp: Ihr könnt euer Holz auf den letzten Wagen der Waldbahn laden. Im Camp wird es von selbst verkauft.",
 	"Tipp: In den letzten Zonen gibt es große Orte im Wald. Fällt Bäume in der Zone, dann passiert dort etwas.",
 	"Tipp: Am Mega-Baum zeigt ein goldener Pfeil immer, was gerade dran ist.",
@@ -79,6 +82,7 @@ func _ready() -> void:
 	wald = _teil("res://waldzonen.gd", "Wald")
 	ecken = _teil("res://ecken.gd", "Ecken")
 	bahn = _teil("res://bahn.gd", "Bahn")
+	schildinsel = _teil("res://schildinsel.gd", "Schildinsel")
 	grossmomente = _teil("res://grossmomente.gd", "Grossmomente")
 	main.grossmomente = grossmomente
 	neu = _teil("res://waldneu.gd", "Waldneu")
@@ -110,7 +114,7 @@ func frei_halten(p: Vector3) -> bool:
 
 
 func target(pos: Vector3) -> Array:
-	for t in [grossmomente, karawane, posten, ww, spaet, insel, ecken, wald, bahn, neu]:
+	for t in [grossmomente, karawane, posten, ww, spaet, insel, ecken, wald, bahn, neu, schildinsel]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -181,6 +185,7 @@ func selbsttest() -> Array:
 	f.append_array(wald.selbsttest())
 	f.append_array(ecken.selbsttest())
 	f.append_array(bahn.selbsttest())
+	f.append_array(schildinsel.selbsttest())
 	f.append_array(neu.selbsttest())
 	main.prog = sicher
 	return f

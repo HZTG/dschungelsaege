@@ -1007,7 +1007,7 @@ func posen() -> void:
 		s = float(T.halte(n)[-1][0])
 		warte = 9999.0
 		var x: Transform3D = T.bahnhof(0)
-		bild.call(x, Vector3(6.5, 0.6, -12.0), Vector3(0, 1.4, -2.0), -0.08)
+		bild.call(x, Vector3(-2.2, 0.6, -14.0), Vector3(0.8, 1.6, -3.0), -0.04)
 		await get_tree().create_timer(2.0).timeout])
 	sp.append(["bahn_fahrt", func():
 		los.call(T.stuecke.size(), 0)
