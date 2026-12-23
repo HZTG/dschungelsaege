@@ -13,14 +13,14 @@ const AB_ZONE := 2
 const LOHN := 12.0                       # x Holzwert der höchsten Zone, wie zwölf Stämme
 const REICH := 62.0                      # so weit vom Ort hält der Zauber
 const ARTEN := {
-	"umzug": {"name": "Der Umzug der Tiere", "text": "Alle Tiere ziehen durch den Wald!", "dauer": 180.0, "r": 0.0, "breit": 2.6, "lang": 120.0, "ab": 2, "farbe": Color(1.0, 0.62, 0.3)},
-	"regen": {"name": "Der große Regen", "text": "Der Wald steht unter Wasser. Da kommt ein Floß!", "dauer": 230.0, "r": 0.0, "breit": 3.6, "lang": 110.0, "ab": 3, "farbe": Color(0.5, 0.8, 1.0)},
+	"umzug": {"name": "Der Umzug der Tiere", "text": "Alle Tiere ziehen durch den Wald!", "dauer": 180.0, "r": 0.0, "breit": 2.6, "lang": 120.0, "ab": 4, "farbe": Color(1.0, 0.62, 0.3)},
+	"regen": {"name": "Der große Regen", "text": "Der Wald steht unter Wasser. Da kommt ein Floß!", "dauer": 230.0, "r": 0.0, "breit": 3.6, "lang": 110.0, "ab": 4, "farbe": Color(0.5, 0.8, 1.0)},
 	"baum": {"name": "Der Baum, der weggeht", "text": "Ein Baum hat genug vom Stehen. Er zieht um!", "dauer": 240.0, "r": 0.0, "breit": 3.0, "lang": 62.0, "ab": 2, "farbe": Color(0.6, 0.9, 0.4)},
 	"affe": {"name": "Ein Tag als Affe", "text": "Auf dem Affen-Altar schwebt eine Zauberbanane!", "dauer": 240.0, "r": 4.5, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(1.0, 0.85, 0.25)},
 	"winzig": {"name": "Winzig klein", "text": "Ein Wunderpilz ist gewachsen. Beiß hinein!", "dauer": 240.0, "r": 5.5, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(0.75, 0.55, 1.0)},
-	"holz": {"name": "Alles aus Holz", "text": "Der ganze Wald wird zu Holz! Nur sechs Blumen bleiben bunt.", "dauer": 210.0, "r": 0.0, "breit": 0.0, "lang": 90.0, "ab": 2, "farbe": Color(0.85, 0.6, 0.35)},
+	"holz": {"name": "Alles aus Holz", "text": "Der ganze Wald wird zu Holz! Nur sechs Blumen bleiben bunt.", "dauer": 210.0, "r": 0.0, "breit": 0.0, "lang": 76.0, "ab": 2, "farbe": Color(0.85, 0.6, 0.35)},
 	"axt": {"name": "Die Riesen-Axt", "text": "Etwas Riesiges fällt vom Himmel!", "dauer": 200.0, "r": 7.0, "breit": 0.0, "lang": 0.0, "ab": 2, "farbe": Color(1.0, 0.8, 0.4)},
-	"stille": {"name": "Stille Nacht", "text": "Der Wald hält den Atem an. Sterne fallen leise herunter.", "dauer": 190.0, "r": 0.0, "breit": 0.0, "lang": 80.0, "ab": 2, "farbe": Color(1.0, 0.92, 0.6)}}
+	"stille": {"name": "Stille Nacht", "text": "Der Wald hält den Atem an. Sterne fallen leise herunter.", "dauer": 190.0, "r": 7.0, "breit": 0.0, "lang": 76.0, "ab": 2, "farbe": Color(1.0, 0.92, 0.6)}}
 const GROSS := {"winzig": 0.2, "affe": 1.0}
 const AUGE := {"winzig": 0.2, "affe": 0.68}
 const TEMPO := {"winzig": 0.34, "affe": 1.35}
@@ -43,6 +43,7 @@ var akt := {}                 # läuft gerade: {k, saat, p, ry, z, weg: [Ast, vo
 var t := 0.0
 var ding: Node                # grossmoment.gd
 var bahn := PackedVector3Array()
+var tore := PackedFloat32Array()  # hier führt der Weg durch ein Zonen-Tor (Meter)
 var takt := 0.0
 var takt_s := 0.0
 var fertig_t := -1.0          # Host: Ziel erreicht, noch kurz feiern
@@ -187,8 +188,16 @@ func suche(k: String, pp: Vector3) -> Dictionary:
 			if float(a.lang) > 0.0:
 				var halb: float = float(a.lang) * 0.5
 				var breit: float = maxf(1.5, float(a.breit) * 0.55)
-				var hinten := _frei_bis(i, qr, maxf(float(main.ZR[0]) + 9.0, qr - halb), breit)
-				weg = [i, hinten, _frei_bis(i, qr, minf(qmax, hinten + float(a.lang)), breit)]
+				var von: float = float(main.ZR[0]) + 9.0
+				var bis := qmax
+				for zz in main.draussen.wald.tor.ART:  # nie über eine Zonen-Brücke: der Weg steigt dort an
+					if main.draussen.wald.tor.ART[zz] == "TorBruecke":
+						if qr > float(main.ZR[zz - 1]):
+							von = maxf(von, float(main.ZR[zz - 1]) + 9.0)
+						else:
+							bis = minf(bis, float(main.ZR[zz - 1]) - 11.0)
+				var hinten := _vor_tor(_frei_bis(i, qr, maxf(von, qr - halb), breit), 1.0)
+				weg = [i, hinten, _vor_tor(_frei_bis(i, qr, minf(bis, hinten + float(a.lang)), breit), -1.0)]
 				if weg[2] - weg[1] < float(a.lang) * 0.62:
 					continue
 			var wert := absf(weit - 45.0) + randf() * 8.0 + 2.5 * _im_kreis(p, r).size()
@@ -240,6 +249,14 @@ func _frei_bis(i: int, q: float, hin: float, r: float) -> float:
 	return hin
 
 
+## Anfang und Ende stehen nie in einem Zonen-Tor
+func _vor_tor(q: float, r: float) -> float:
+	for g in main.ZR:
+		if absf(q - float(g)) < 9.0:
+			return float(g) + 9.0 * r
+	return q
+
+
 ## Weg in Schritten von einem Meter (alle rechnen dasselbe aus)
 func _bahn(a: Dictionary) -> void:
 	bahn = PackedVector3Array()
@@ -258,6 +275,19 @@ func _bahn(a: Dictionary) -> void:
 		alt = p
 	if int(a.saat) % 2 == 1:
 		bahn.reverse()
+	tore = PackedFloat32Array()
+	for z in main.draussen.wald.tor.ART:
+		if float(main.ZR[z - 1]) > float(a.weg[1]) and float(main.ZR[z - 1]) < float(a.weg[2]):
+			var o: Vector3 = main.draussen.wald.tor.ort(z, a.weg[0]).origin
+			tore.append(range(bahn.size()).reduce(func(x, y): return y if bahn[y].distance_to(o) < bahn[x].distance_to(o) else x, 0))
+
+
+## 1 mitten in einem Zonen-Tor, 0 weit weg davon
+func im_tor(s: float) -> float:
+	var e := 0.0
+	for g in tore:
+		e = maxf(e, 1.0 - smoothstep(5.5, 8.5, absf(s - g)))
+	return e
 
 
 func lang() -> float:
@@ -269,6 +299,8 @@ func auf(s: float, seite := 0.0) -> Vector3:
 	var g := clampf(s, 0.0, lang() - 0.01)
 	var i := int(g)
 	var p := bahn[i].lerp(bahn[i + 1], g - i)
+	if seite != 0.0 and im_tor(s) > 0.0:
+		seite = clampf(seite, -1.3, 1.3)  # im Zonen-Tor ist es eng
 	return p + richtung(s).cross(Vector3.UP) * seite
 
 
@@ -358,7 +390,8 @@ func _process(delta: float) -> void:
 	if not laeuft():
 		return
 	if ding.node and (headless or main.local_player and main._flat(main.local_player.global_position).distance_to(akt.p) < 230.0):
-		ding.bild(delta)
+		if not ding.has_meta("still"):
+			ding.bild(delta)
 	_formen(delta)
 	if not host:
 		if t > float(akt.dauer) + 20.0:  # vom Host kam nichts mehr
@@ -826,6 +859,8 @@ func selbsttest() -> Array:
 		f.append("grossmomente neben Ereignis")
 	main.world_event = ""
 	var pid: int = main._my_id()
+	var orte := func() -> int: return main.get_children().filter(func(c): return str(c.name).contains("MomentOrt")).size()
+	main.funktionen.kapitel.set_process(false)  # Zone 8 nur zum Test: kein Kapitel feiert das
 	var vorher := func() -> Array: return [main.local_player.gr, main.local_player.get_child(0).shape.height, main.local_player.view_pivot.scale, main.local_player.model.get_children().map(func(c): return c.visible).slice(0, 6)]
 	var normal: Array = vorher.call() if main.local_player else []
 	for k in ARTEN:
@@ -837,7 +872,7 @@ func selbsttest() -> Array:
 		if gefunden < 2:
 			f.append("grossmomente %s findet nur %d Plätze" % [k, gefunden])
 		test_ort = punkt(2, 200.0)
-		var kinder: int = main.get_child_count()
+		var kinder: int = orte.call()
 		var zu: int = main.t_state.count(2)
 		if not starten(k):
 			f.append("grossmomente %s startet nicht" % k)
@@ -873,9 +908,10 @@ func selbsttest() -> Array:
 		await get_tree().process_frame
 		if main.local_player and (vorher.call() != normal or main.local_player.has_meta("grossmoment_affe") or form(pid) != ""):
 			f.append("grossmomente %s nicht zurück %s %s" % [k, vorher.call(), normal])
-		if laeuft() or ding != null or main.get_child_count() > kinder or main.t_state.count(2) != zu or not baeume.is_empty():
-			f.append("grossmomente %s räumt nicht auf (%d/%d Knoten, %d/%d Bäume, %d)" % [k, main.get_child_count(), kinder, main.t_state.count(2), zu, baeume.size()])
+		if laeuft() or ding != null or orte.call() > kinder or main.t_state.count(2) != zu or not baeume.is_empty():
+			f.append("grossmomente %s räumt nicht auf (%d/%d Knoten, %d/%d Bäume, %d)" % [k, orte.call(), kinder, main.t_state.count(2), zu, baeume.size()])
 	test_ort = Vector3.INF
+	main.funktionen.kapitel.set_process(true)
 	main.unlocked_zone = alt.uz
 	main.money = alt.geld
 	main.day_time = alt.tag
@@ -935,7 +971,10 @@ func posen(nur: PackedStringArray) -> void:
 			ding.schatten.visible = true
 			for s in ding.seile:
 				s.visible = false
-			return [o.call(Vector3(2.0, 0, -6.9)), o.call(Vector3(0, 16.0, 0))]],
+			t = 5.9
+			ding.nah(0.0)
+			ding.set_meta("still", true)
+			return [o.call(Vector3(2.0, 0, -6.9)), o.call(Vector3(0, 21.0, 0))]],
 		["axt_b", 20.0, func(): return [o.call(Vector3(5.6, 0, -6.6)), o.call(Vector3(0, 3.6, -1.5))]],
 		["axt_c", 30.0, func(): return [o.call(Vector3(3.2, 0, -5.6)), o.call(Vector3(0, 1.6, -5.0))], "", true],
 		["axt_d", 40.0, func():
@@ -945,7 +984,7 @@ func posen(nur: PackedStringArray) -> void:
 		["stille_a", 34.0, func(): return [auf(6.0), auf(22.0) + Vector3(0, 2.6, 0)]],
 		["stille_b", 60.0, func():
 			akt.st = [(1 << 14) - 1, 14]
-			return [o.call(Vector3(0, 0, 4)), o.call(Vector3(0, 24, -30))]]]
+			return [o.call(Vector3(0, 0, 0)), o.call(Vector3(0, 44, -14))]]]
 	for b in bilder:
 		var k: String = b[0].get_slice("_", 0)
 		if nur.is_empty() or k in nur or b[0] in nur:
@@ -989,6 +1028,7 @@ func _bild(k: String, b: Array) -> void:
 	else:
 		akt.wer[main._my_id()] = f
 	t = b[1]
+	ding.remove_meta("still")
 	_formen(0.0)
 	await get_tree().process_frame
 	var w: Array = b[2].call()
@@ -997,6 +1037,12 @@ func _bild(k: String, b: Array) -> void:
 	var auge: float = (w[0] as Vector3).y + 1.65 * lp.auge_k
 	lp.velocity = Vector3.ZERO
 	main._pose(w[0], w[1], atan2(w[1].y - auge, main._flat(w[0]).distance_to(main._flat(w[1]))))
+	if f == "affe":
+		for i in 4:  # erst wenn die Beine den Boden los sind, hält er sich fest
+			await get_tree().physics_frame
+			lp.global_position = w[0]
+			lp.velocity = Vector3.ZERO
+			klettert = true
 	if b.size() > 4:
 		lp.toggle_view()
 		lp.pitch = -0.18
@@ -1013,6 +1059,15 @@ func _gast_test() -> void:
 	await get_tree().create_timer(1.5).timeout
 	print("GAST Form ", form(main._my_id()), " Größe ", lp.gr, " Auge ", lp.auge_k, " Stand ", str(akt.st).left(120))
 	if akt.k == "affe":
+		var baum: Vector3 = main.tree_pos(akt.st[0][0][0])
+		lp.global_position = baum + Vector3(main.tree_r(akt.st[0][0][0]) + 0.8, 0.1, 0)
+		lp.yaw = PI / 2.0
+		Input.action_press("move_forward")
+		await get_tree().create_timer(1.2).timeout
+		Input.action_release("move_forward")
+		print("GAST klettert ", snappedf(lp.global_position.y, 0.1), " m hoch, ", klettert)
+		await get_tree().create_timer(0.8).timeout
+		print("GAST hält sich ", snappedf(lp.global_position.y, 0.1), " m hoch, ", klettert)
 		lp.global_position = ding.bund_ort(0) + Vector3(0.3, -0.6, 0)
 	elif akt.k == "winzig":
 		lp.global_position = ding.welt(ding.KRUEMEL[2])
