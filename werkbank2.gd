@@ -97,7 +97,7 @@ func bauen() -> void:
 	st.add_child(schild)
 	var l := Label3D.new()
 	l.font = main.font_bold
-	l.text = "BASIS"
+	l.text = "CAMP"
 	l.font_size = 40
 	l.pixel_size = 0.006
 	l.modulate = Color(0.3, 0.16, 0.06)
@@ -196,11 +196,11 @@ func grund(t: Array) -> String:
 		var p := aktuell()
 		return "Das große Projekt ist fertig" if p < 0 else "%s: zu wenig Holz im Lager (%d/%d)" % [PROJ[p].name, main.wood_store, int(PROJ[p].holz)]
 	if main.base_level >= main.BASE_LEVELS.size():
-		return "Basis: schon ganz ausgebaut"
+		return "Das Camp ist schon ganz ausgebaut"
 	var nb: Dictionary = main.BASE_LEVELS[main.base_level]
 	if main.wood_store < int(nb.wood):
-		return "Basis ausbauen: zu wenig Holz im Lager (%d/%d)" % [main.wood_store, int(nb.wood)]
-	return "Basis ausbauen: zu wenig Geld (%s / %s)" % [main.fmt(main.money), main.fmt(float(nb.money) * main.geld_s())]
+		return "Camp ausbauen: zu wenig Holz im Lager (%d/%d)" % [main.wood_store, int(nb.wood)]
+	return "Camp ausbauen: zu wenig Geld (%s / %s)" % [main.fmt(main.money), main.fmt(float(nb.money) * main.geld_s())]
 
 
 func prompt(t: Array) -> String:
@@ -215,7 +215,7 @@ func prompt(t: Array) -> String:
 		return "[E] Weiterbauen (%d Holz)" % int(PROJ[p].holz) if p >= 0 and main.wood_store >= int(PROJ[p].holz) else ""
 	if k == "basis" and main.base_level < main.BASE_LEVELS.size():
 		var nb: Dictionary = main.BASE_LEVELS[main.base_level]
-		return "[E] Basis ausbauen" if main.wood_store >= int(nb.wood) and main.money >= float(nb.money) * main.geld_s() else ""
+		return "[E] Camp ausbauen" if main.wood_store >= int(nb.wood) and main.money >= float(nb.money) * main.geld_s() else ""
 	return ""
 
 
@@ -311,7 +311,7 @@ func _karte() -> void:
 		txt = "[b]Projekt: %s[/b]  (%d/%d)\nFertig: %s\nNächstes Teil: [b][color=%s]%d Holz[/color][/b]   (%s)" % [PROJ[p].name, schritte(p), TEILE, PROJ[p].bonus,
 			"#2f7a1f" if main.wood_store >= h else "#9a3b1e", h, holz]
 	elif k == "basis":
-		txt = "[b]Basis: %s[/b]\n+%d %% Geld, Bauplatz %d m" % [main.BASE_LEVELS[main.base_level - 1].name, int(main.base_bonus() * 100.0 + 0.5), int(main.BASE_LEVELS[main.base_level - 1].radius)]
+		txt = "[b]Camp: %s[/b]\n+%d %% Geld, Bauplatz %d m" % [main.BASE_LEVELS[main.base_level - 1].name, int(main.base_bonus() * 100.0 + 0.5), int(main.BASE_LEVELS[main.base_level - 1].radius)]
 		if main.base_level < main.BASE_LEVELS.size():
 			var nb: Dictionary = main.BASE_LEVELS[main.base_level]
 			var ok: bool = main.wood_store >= int(nb.wood) and main.money >= float(nb.money) * main.geld_s()

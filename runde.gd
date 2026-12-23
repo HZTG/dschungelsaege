@@ -9,7 +9,7 @@ const REGELN := {
 	"affen": ["Die Affen haben die Äxte", "Jeder Affe trägt eine Axt. Sie fällen Bäume in deiner Nähe, das Holz gehört euch.", "affe"],
 	"gross": ["Alles doppelt so groß", "Ihr seid halb so groß. Jeder Baum ist plötzlich ein Riese.", "t_zone"],
 	"nacht": ["Nur Nacht", "Die Sonne geht nicht mehr auf. Nachts bringt Holz mehr Geld, und die Affen schlafen.", "st_sternwarte"],
-	"tausch": ["Tauschen statt Geld", "Die Mühle zahlt nur die Hälfte Geld. Dafür tauscht sie jeden achten Stamm gegen Sachen.", "st_truhe"],
+	"tausch": ["Tauschen statt Geld", "Die Sägemühle zahlt nur die Hälfte Geld. Dafür tauscht sie jeden achten Stamm gegen Sachen.", "st_truhe"],
 }
 const TEMPO := 1.5
 const BONUS := 5
@@ -73,23 +73,13 @@ func verkauf(s: int, n: int, geld: float) -> float:
 		var satz := []
 		for it in was:
 			main._give(s, it, was[it])
-			satz.append("%d %s" % [was[it], tr(main.ITEMS[it].name)])
+			satz.append("%d %s" % [was[it], tr(main.sache(it, int(was[it])))])
 		main._tell(s, "Getauscht: %s" % ", ".join(satz))
 	return geld * 0.5
 
 
-## [[Name, geschafft, voll]]
-func hundert() -> Array:
-	var buch: int = main.book_entries().size()
-	return [["Mega-Baum geschafft", mini(1, main.prog.get("denkmal", []).size()), 1], ["Ziele auf der Winterinsel", mini(int(insel.st("ziel")), insel.ort.ZIELE.size()), insel.ort.ZIELE.size()], ["Sammelbuch", mini(main.prog.get("book", {}).size(), buch), buch]]
-
-
 func prozent() -> int:
-	var s := 0.0
-	var l := hundert()
-	for e in l:
-		s += float(e[1]) / float(e[2])
-	return int(floor(100.0 * s / l.size() + 0.0001))
+	return int(main.funktionen.rueckkehr.prozent() + 0.0001)
 
 
 # ================================================================ Host
@@ -348,9 +338,9 @@ func wahl(body: Node) -> void:
 		if not d().an.is_empty():
 			g.hinweis(body, "Jetzt gilt: %s." % ", ".join(d().an.map(func(k): return tr(REGELN[k][0]))))
 	g.leiste(body, "100 Prozent")
-	var kv: VBoxContainer = g.spalte(g.kachel(body, "f_pokal", g.GOLD, "%d %% geschafft" % prozent(), "Bei 100 % geht der verrückte Modus auf: Riesenköpfe, winzige Äxte, Werfen ohne Ende, und die Affen führen das Camp.", [["Ausschalten" if wild() else "Verrückt werden!", prozent() >= 100 or wild(), func(): _druck("")]], "card_max" if prozent() >= 100 else "card"))
-	for e in hundert():
-		g.balken(kv, float(e[1]), float(e[2]), "%s  %d / %d" % [tr(e[0]), e[1], e[2]])
+	var pz := prozent()
+	var kv: VBoxContainer = g.spalte(g.kachel(body, "f_pokal", g.GOLD, "%d %% geschafft" % pz, "Bei 100 % geht der verrückte Modus auf: Riesenköpfe, winzige Äxte, Werfen ohne Ende, und die Affen führen das Camp. Was noch fehlt, steht im Buch [J].", [["Ausschalten" if wild() else "Verrückt werden!", pz >= 100 or wild(), func(): _druck("")]], "card_max" if pz >= 100 else "card"))
+	g.balken(kv, pz, 100.0, "%d %%" % pz)
 
 
 func _druck(k: String) -> void:
@@ -396,14 +386,11 @@ func selbsttest() -> Array:
 		f.append("runde wild zu früh")
 	main.prog["denkmal"] = [{}]
 	insel.daten().ziel = insel.ort.ZIELE.size()
-	main.prog["book"] = {}
-	for e in main.book_entries():
-		main.prog.book[e[0]] = 1
 	req_wild()
-	if prozent() != 100 or not wild():
-		f.append("runde 100 %d" % prozent())
+	var offen: Array = main.funktionen.rueckkehr.alles().filter(func(e): return int(e[2]) < int(e[3])).map(func(e): return e[1])
+	if wild() or not "Erfolge" in offen or "Mega-Baum" in offen or "Winterinsel" in offen or "Zonen" in offen:
+		f.append("runde 100 Prozent %s" % [offen])
 	var zeit: float = main.day_time
-	d().wild = 0
 	d().an = ["nacht"]
 	main.day_time = 0.5
 	_process(0.01)

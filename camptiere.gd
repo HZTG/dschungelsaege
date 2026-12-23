@@ -55,10 +55,6 @@ func _tor() -> Array:
 	return [Vector3(h[0], 0, h[1]) + b * Vector3(0, 0, -float(h[4]) * 0.5 - 0.35), b * Vector3.RIGHT, b * Vector3.FORWARD]
 
 
-func _glb(nm: String) -> Vector3:
-	return main.glb_pos(DATEI, nm)
-
-
 # ---------------------------------------------------------------- Ablauf
 
 func _process(delta: float) -> void:

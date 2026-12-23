@@ -12,7 +12,7 @@ const LUMI := {"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", 
 	"tool": ["st_schmiede", "Mach deine Axt besser"], "store": ["st_holzlager", "Leg Holz ins Lager"], "karre": ["st_werkstatt", "Hol dir die Schubkarre"],
 	"inv": ["f_rucksack", "Schau in deinen Rucksack"], "upgbaum": ["t_krit", "Schau dir deinen Baum an"], "bauen": ["st_huette", "Probier das Bauen aus"],
 	"dick": ["tool0", "Fäll den dicken Baum"], "opa": ["opa", "Warte auf Opa"], "hebel": ["st_holzlager", "Stell den Hebel"], "nah": ["fee", "Schau dir das an"],
-	"juwel": ["item_juwel", "Setz das Juwel ein"], "zeit": ["fee", "Lumi erzählt was"]}
+	"zeit": ["fee", "Lumi erzählt was"]}
 
 var main: Node
 var ziel := {}             # naechstes(), für Kompass (hud2.ziel) und Pfeile am Boden (raten.weg_ziel)
@@ -68,7 +68,10 @@ func naechstes() -> Dictionary:
 	var ende: bool = m.unlocked_zone >= m.MAX_ZONE
 	var lf: int = 0 if ende else m.lvl_fehlt(nz)
 	var waechter: bool = not ende and m.waechter.blockiert(nz)
-	if not ende and lf <= 0 and not waechter and m.money >= m.zone_kosten(nz):
+	if m.probe.zu() and lf <= 0 and not waechter:  # Update 167
+		if not m.probe.gesehen():
+			return _z("probe", "t_zone", "Geh zum Tor von Zone %d" % nz, "Dort wartet etwas Großes auf euch. Drück [E].", m.hud2.mauer(pp), "Hecke", true)
+	elif not ende and lf <= 0 and not waechter and m.money >= m.zone_kosten(nz):
 		return _z("zone", "t_zone", "Öffne Zone %d" % nz, "Geh zur Hecke und drück [E].", m.hud2.mauer(pp), "Hecke", true)
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig() and m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE:
 		var nt: Dictionary = m.sbau.naechstes()
@@ -99,7 +102,9 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 	var m = main
 	var z: int = m.unlocked_zone
 	var was := "Verkauf das Holz, dann hast du bald genug Geld."
-	if lf > 0:
+	if m.probe.zu() and m.probe.gesehen():
+		was = "Du hast die Probe geschafft. Spiel weiter, so lange du magst."
+	elif lf > 0:
 		was = tr("Du bist Level %d. Zone %d öffnet ab Level %d." % [int(m.prog.get("lvl", 0)) + 1, nz, m.lvl_fuer_zone(nz)])
 	if m.geschichten and z >= 2:
 		var q: Dictionary = m.geschichten.quest()
@@ -147,7 +152,7 @@ func sparen() -> Dictionary:
 	if not merk.is_empty():
 		return merk
 	var nz: int = m.unlocked_zone + 1
-	if nz <= m.MAX_ZONE and m.lvl_fehlt(nz) <= 0 and not m.waechter.blockiert(nz) and m.zone_kosten(nz) > m.money:
+	if nz <= m.probe.grenze() and m.lvl_fehlt(nz) <= 0 and not m.waechter.blockiert(nz) and m.zone_kosten(nz) > m.money:
 		return {"name": tr("Zone %d" % nz) + ": " + tr(m.ZONES[nz].name), "preis": m.zone_kosten(nz), "ort": "Hecke"}
 	var klein := {}
 	for e in m.raten.liste:

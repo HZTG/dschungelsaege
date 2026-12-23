@@ -142,7 +142,7 @@ func _weiter(s: int, z: int) -> void:
 		var m: float = main.zone_value(z) * GELD * main.mill_mult()
 		main.money += m
 		main._give(s, "harz", 2)
-		main._send_team(0, "%s ist glücklich! Geschichte von Zone %d geschafft: +%s Geld, 2 Baumharz für %s." % [LEUTE[z].n, z, main.fmt(m), main._pname(s)])
+		main._send_team(0, "%s ist glücklich! Geschichte von Zone %d geschafft: +%s Geld, 2 Harz für %s." % [LEUTE[z].n, z, main.fmt(m), main._pname(s)])
 	main.sync_prog.rpc(main.prog)
 	schritt_fx.rpc(z)
 
@@ -442,7 +442,7 @@ func _aufgabe(z: int, i: int) -> String:
 		"foto":
 			return "Ein Foto in dieser Zone machen: " + ", ".join(w.motiv.map(func(m): return str(fk.fotos.MOTIV_NAME.get(m, m))))
 		"bring":
-			return "%d × %s bringen" % [int(w.n), main.ITEMS[w.item].name]
+			return "%d × %s bringen" % [int(w.n), main.sache(w.item, int(w.n))]
 		"blatt":
 			return "Ein %s-Blatt im Album haben" % main.ZONES[z].wood
 		"dick":
@@ -471,7 +471,7 @@ func fenster(o: Control) -> void:
 		var zl: Label = g._label(c, ("✓ " if i < nr else "%d. " % (i + 1)) + (_aufgabe(z, i) if i <= nr else "???"), 19, main.guistil.INK if i == nr else (main.guistil.GRUEN if i < nr else Color(0.5, 0.42, 0.32)), i == nr)
 		zl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		zl.custom_minimum_size.x = 520
-	g.kachel(o, "item_glaterne" if fertig(z) else "item_harz", main.guistil.GOLD, "Geschafft!" if fertig(z) else "Belohnung am Ende", "Die Laterne hier brennt jetzt für immer." if fertig(z) else "Geld und 2 Baumharz", [])
+	g.kachel(o, "item_glaterne" if fertig(z) else "item_harz", main.guistil.GOLD, "Geschafft!" if fertig(z) else "Belohnung am Ende", "Die Laterne hier brennt jetzt für immer." if fertig(z) else "Geld und 2 Harz", [])
 
 
 ## Was kann man jetzt drücken?
@@ -496,7 +496,7 @@ func _tun(c: Control, z: int) -> void:
 				main.open_overlay(""))
 		"bring":
 			var da: int = int(main.my_inv.get(w.item, 0)) + int(main.prog.get("regal", {}).get(w.item, 0))
-			hin.call("Du hast %d von %d %s (%s)." % [mini(da, int(w.n)), int(w.n), main.ITEMS[w.item].name, WOHER.get(w.item, "aus dem Wald")])
+			hin.call("Du hast %d von %d %s (%s)." % [mini(da, int(w.n)), int(w.n), main.sache(w.item, int(w.n)), WOHER.get(w.item, "aus dem Wald")])
 			main._btn(c, "Abgeben", da >= int(w.n), func(): req_reden.rpc_id(1, z, -1))
 		"blatt":
 			var hat: bool = fk.natur.blaetter.hat_zone(main.local_player.player_name, z)

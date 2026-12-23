@@ -46,7 +46,6 @@ var spruch_t := 40.0
 var druck_t := -1.0            # Pfeife gehalten
 var sprung_ms := -9999
 var pfaehle := {}              # Zone -> {n, b} Pfahl und Beutel
-var pfahl_t := 0.0
 
 
 func _init() -> void:
