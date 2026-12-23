@@ -571,6 +571,9 @@ func _bild(z: int, b: Array) -> void:
 		errichten(z)
 	if b.size() > 5:
 		await b[5].call()
+	main.meld.set_process(false)  # keine Meldung im Bild
+	if main.meld.karte:
+		main.meld.karte.visible = false
 	for k in 12:
 		main.zonen.zone_jetzt = zn(z)
 		main.zonen.w = 0.0

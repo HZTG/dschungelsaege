@@ -132,7 +132,7 @@ func kapitel_fx(k: int) -> void:
 
 
 func bilder() -> Array:
-	return [["", 0.0, P(-20, 10.5, 0.2), Vector3(0, 2.0, 0), 0.08, _stell.bind(1)], ["_regen", 0.0, P(14, 13.0, 0.3), Vector3(0, 4.0, 0), 0.2, _stell.bind(3)]]
+	return [["", 0.0, P(4, 10.5, 0.2), Vector3(0, 2.0, 0), 0.08, _stell.bind(1)], ["_regen", 0.0, P(14, 13.0, 0.3), Vector3(0, 4.0, 0), 0.2, _stell.bind(3)]]
 
 
 func _stell(k: int) -> void:

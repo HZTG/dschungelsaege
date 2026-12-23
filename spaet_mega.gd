@@ -431,7 +431,8 @@ func entdeckt_einmal() -> bool:
 func bot() -> float:
 	if not fertig():
 		return super()
-	match s():
+	var st0 := s()
+	match st0:
 		1, 2, 3, 7:
 			for i in mf().d.size():
 				if anteil(i) < 1.0:
@@ -442,7 +443,7 @@ func bot() -> float:
 					if arbeiten(i, hacken) and s() == 7:
 						main.specials[0].hp = 0.0
 						main.mega_geschafft("Bot")
-					return hacken * 1.35 + (12.0 if anteil(i) >= 1.0 or anteil(i) < 0.05 else 0.0)  # Wege, Keile holen, ausweichen
+					return hacken * 1.35 + (24.0 if s() != st0 or anteil(i) >= 1.0 else 0.0)  # Wege, Keile holen, ausweichen
 		4:
 			for i in tier_st.size():
 				if int(tier_st[i]) != -1:
