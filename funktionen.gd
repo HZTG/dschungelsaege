@@ -65,6 +65,7 @@ var campmitte: Node         # Update 159: Ableger, Such-Pfahl, Camp-Farben, Vorh
 var waldtanz: Node          # Update 170 Band: Bäume wippen, wenn richtig gut gespielt wird
 var konzert: Node           # einmal im Kapitel vor vollem Platz
 var bandsuche: Node         # drei Musiker im Wald überreden
+var spaetfenster: Node      # Update 180: Fenster der späten Orte
 var klangholz: Node         # Instrumente aus eigenem Holz
 var bandtour: Node          # der Bandwagen fährt zu den Rastlagern
 var karaoke: Node           # Update 169 Spaß zusammen (Grundlage spassort.gd)
@@ -103,6 +104,8 @@ var seefische: Node          # Update 179: Fische vom Bibersee, Fisch-Regal
 var rathaus: Node
 var bretter: Node            # Update 179: Bauplätze für Bänke, Laternen und mehr aus Brettern
 var zucht: Node              # Update 170: Zuchtgarten
+var einrichten: Node         # Update 182: Möbel frei stellen (haus.gd)
+var hausbesuch: Node         # Update 182: Klingel, Tür und Sitzplätze im Haus
 var rueckspulen: Node       # Update 168: am Kapitel-Pfahl zusehen, wie das Camp gewachsen ist
 var tagesding: Node         # jeden Spieltag eine kleine Überraschung im Camp
 var waldradio: Node         # Affe Kasimir erzählt, was ihr heute falsch gemacht habt
@@ -120,7 +123,7 @@ const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
-const EINFALL := ["schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch"]  # Update 168 ohne festen Ort, nur für --spass=
+const EINFALL := ["einrichten", "hausbesuch", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch"]  # Update 168 ohne festen Ort, nur für --spass=
 const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
@@ -133,13 +136,13 @@ func _ready() -> void:
 			["harzkueche", "res://harzkueche.gd", "Harzkueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["wunder", "res://wunder.gd", "WunderGarten"], ["polaroid", "res://polaroid.gd", "Polaroid"], ["campmitte", "res://campmitte.gd", "CampMitte"],
 			["campmusik", "res://campmusik.gd", "CampMusik"], ["campfest", "res://campfest.gd", "CampFest"], ["campleute", "res://campleute.gd", "CampLeute"], ["camptiere", "res://camptiere.gd", "CampTiere"], ["campjahr", "res://campjahr.gd", "CampJahr"],
 			["affendorf", "res://affendorf.gd", "AffenDorfLogik"], ["affentheater", "res://affentheater.gd", "AffenTheater"], ["affenbande", "res://affenbande.gd", "AffenBande"], ["waschbaer", "res://waschbaer.gd", "Waschbaer"], ["tierbuch", "res://tierbuch.gd", "Tierbuch"],
-			["team", "res://team.gd", "Team"],
+			["team", "res://team.gd", "Team"], ["einrichten", "res://einrichten.gd", "Einrichten"], ["hausbesuch", "res://hausbesuch.gd", "HausBesuch"],
 			["karaoke", "res://karaoke.gd", "Karaoke"], ["bowling", "res://bowling.gd", "Bowling"], ["teamtag", "res://teamtag.gd", "TeamTag"], ["auftrag", "res://auftrag.gd", "GeheimKasten"], ["tauziehen", "res://tauziehen.gd", "Tauziehen"],
 			["fotowett", "res://fotowett.gd", "Fotowett"], ["flagge", "res://flagge.gd", "Flagge"], ["kuerbisball", "res://kuerbisball.gd", "Kuerbisball"],
 			["rodeln", "res://rodeln.gd", "Rodeln"], ["schneeball", "res://schneeball.gd", "Schneeball"],
 			["witzbaum", "res://witzbaum.gd", "WitzBaum"], ["spiegelteich", "res://spiegelteich.gd", "SpiegelTeich"], ["flasche", "res://flasche.gd", "FlaschenBach"], ["drachen", "res://drachen.gd", "DrachenBock"], ["schwein", "res://schwein.gd", "Schweinchen"],
 			["ruhebank", "res://ruhebank.gd", "RuheBank"], ["pech", "res://pech.gd", "Pech"], ["waldzufall", "res://waldzufall.gd", "WaldZufall"], ["mond", "res://mond.gd", "Mond"], ["abendfeuer", "res://abendfeuer.gd", "AbendFeuer"], ["notizbuch", "res://notizbuch.gd", "Notizbuch"],
-			["waldtanz", "res://waldtanz.gd", "WaldTanz"], ["konzert", "res://konzert.gd", "Konzert"], ["bandsuche", "res://bandsuche.gd", "BandSuche"], ["klangholz", "res://klangholz.gd", "Klangwerkstatt"], ["bandtour", "res://bandtour.gd", "Bandwagen"],
+			["waldtanz", "res://waldtanz.gd", "WaldTanz"], ["konzert", "res://konzert.gd", "Konzert"], ["bandsuche", "res://bandsuche.gd", "BandSuche"], ["klangholz", "res://klangholz.gd", "Klangwerkstatt"], ["bandtour", "res://bandtour.gd", "Bandwagen"], ["spaetfenster", "res://spaet_fenster.gd", "SpaetFenster"],
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
@@ -321,6 +324,8 @@ func spass_tipps() -> Array:
 		t.append("Tipp: Auch dein Begleiter lernt dazu. Die Katze übt am Teich, das Kapi und die Eule im Wald, das Äffchen beim Hacken.")
 	if tagesding._da():  # Update 168
 		t.append("Tipp: Jeden Tag steht irgendwo im Camp etwas Komisches. Radio Wald verrät dir, wo.")
+	if main.haus and main.haus.stufe(ich()) >= 2 and (main.haus.daten(ich()).get("p", {}) as Dictionary).is_empty():  # Update 182: bis das erste Möbel umgestellt ist
+		t.append("Tipp: Im Haus steht vorn eine Möbelkiste. Dort baust du Möbel und stellst sie hin, wo du willst.")
 	if pakete.offen():
 		t.append("Tipp: Am Packtisch packst du ein Geschenk ein und stellst es einem Freund vor die Hütte.")
 	if int(main.unlocked_zone) >= 4:
@@ -329,6 +334,12 @@ func spass_tipps() -> Array:
 	t.append("Tipp: Folge dem bunten Vogel, er kennt den Weg.")  # Update 169
 	if rodeln and rodeln.offen():  # Update 170
 		t.append("Tipp: Beim Rodeln auf der Winterinsel sammelst du Glocken. [E] gibt Schwung, und Schneemännern weichst du besser aus.")
+	for x in [[24, "Tipp: Die Kristall-Orgel in Zone 24 kannst du selbst spielen. Nimm ein Lied auf, dann spielt es zu Hause auch die Band."], [22, "Tipp: Gib dem Goldkäfer Obst. Dann trägt er bis zu vier Leute durch den Wald."],
+			[21, "Tipp: Die große Knospe niest bei jedem Wetter anders. Schau auch nachts und bei Regen vorbei."], [123, "Tipp: In der Sternen-Schmiede rufst du einen Stern und machst daraus ein Zierteil für dich."]]:  # Update 180
+		if main.draussen.spaet.dinge[x[0]].fertig():
+			t.append(x[1])
+	if main.draussen.insel.ort.tag.offen():
+		t.append("Tipp: Hauke Frost hat auf der Winterinsel jeden Camp-Tag eine neue Aufgabe. Die Pinguine bauen dafür eine Schneeburg.")
 	if schneeball and schneeball.offen():
 		t.append("Tipp: Bei der Schneeballschlacht baust du zuerst die Mauer hoch. Dahinter duckst du dich dann.")
 	t.append("Tipp: Im ruhigen Modus klaut dir kein Affe etwas. Du findest ihn in den Einstellungen.")
