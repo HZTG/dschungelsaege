@@ -6472,8 +6472,7 @@ func _on_peer_connected(id: int) -> void:
 func _on_peer_disconnected(id: int) -> void:
 	var p := _player(id)
 	if multiplayer.is_server() and p:
-		for l in ([] if netzwelt.gast_weg(id, p) else carry_list.get(id, [])):  # Holz faellt auf den Boden, nichts geht verloren
-			_server_spawn_drop(p.global_position + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5)), "holz", float(l[1]), int(l[0]), int(l[2]) if l.size() > 2 else 1)
+		netzwelt.gast_weg(id, p)
 		carry_list.erase(id)
 		carry.erase(id)
 		carry_val.erase(id)
