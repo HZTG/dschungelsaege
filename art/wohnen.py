@@ -83,6 +83,16 @@ for x, y, z, r in KR:
 for x, y, z, l in ((-2.6, 1.7, 11.1, 1.7), (-1.2, 2.9, 11.0, 1.2), (2.9, 1.6, 11.1, 2.0), (1.4, 2.8, 11.0, 1.4), (3.1, -0.5, 11.2, 1.6), (-3.0, -0.6, 11.2, 1.9)):  # Lianen hängen am Rand
     k.append(rohr([(SX + x + 0.08 * sin(i * 1.5), SY + 0.7 + y, z - l * i / 5) for i in range(6)], 0.03, L1, 4))
     k += [laubblaetter((SX + x, SY + 0.7 + y, z - l * i / 5), 0.06, L3, 3, 0.26, (1, 1, 1), R, -0.8) for i in range(1, 6)]
+# Update 159 (Adrian: "Baumhaus-Krone schöner"): oben goldgrüne Kuppen, Blüten-Tuffs und kleine Laternen am Rand (eigener Zufall, der Rest bleibt gleich)
+R9 = random.Random(9); LG = mat("LaubGold", (0.86, 0.92, 0.36)); LF = mat("LaubFrisch", (0.5, 0.82, 0.34))
+for x, y, z, r in ((-0.7, 0.2, 14.6, 1.0), (0.9, -0.3, 14.2, 1.05), (2.5, 0.4, 12.75, 1.15), (-2.6, 0.5, 12.6, 1.1), (0.2, 2.1, 12.6, 1.2), (3.3, 0.2, 11.6, 0.95), (-3.2, 0.3, 11.5, 0.95)):
+    k += [busch((SX + x, SY + 0.7 + y, z), r, (L2, LF, LG), (1, 1, 0.66), 2, 0.09, R9), laubblaetter((SX + x, SY + 0.7 + y, z), r, LG, 12, 0.5, (1, 1, 0.66), R9)]
+for i in range(16):
+    a = i * 2.4; q = 1.6 + 1.7 * R9.random(); z = 14.9 - q * q * 0.27
+    d_ = Vector((cos(a), sin(a) * 0.75, 0.55)); p_ = (SX + cos(a) * q, SY + 0.7 + sin(a) * q * 0.75, z)
+    k += bluete(p_, 0.34, WEISS if i % 3 else ROSA, GELB, 5, d_)
+for x, y, z in ((-2.3, 2.0, 11.0), (2.4, 2.1, 11.0), (0.3, 3.0, 11.0), (3.4, 0.2, 11.1), (-3.3, 0.3, 11.1)):
+    k += [cyl(0.02, 0.8, (SX + x, SY + 0.7 + y, z - 0.3), SEIL, 4)] + laterne(SX + x, SY + 0.7 + y, z - 0.65)
 out["BhKrone"] = join(k, "BhKrone")
 
 # Plattform mit runden Ecken, Hütte krumm um den Stamm, Seil-Geländer

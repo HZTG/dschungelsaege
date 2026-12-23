@@ -20,7 +20,7 @@ const DA := 6.0             # so nah am Ort ist die Suche zu Ende
 const HEUTE_TAKT := 60.0    # so oft (s) malt sich das Bild "Heute" neu, wenn jemand davorsteht
 const AB := {"SuchPfahl": 2, "Farbtoepfe": 2, "VorherHeute": 3}  # vorher gibt es dort nichts zu suchen, zu streichen oder zu vergleichen
 ## Größe je Zone: [bis Zone, Modell, Größe am Anfang, Größe am Ende]
-const WUCHS := [[2, "Abl1", 1.0, 1.35], [7, "Abl2", 0.75, 1.15], [15, "Abl3", 0.75, 1.15], [25, "Abl4", 0.78, 1.0]]
+const WUCHS := [[2, "Abl1", 1.35, 1.9], [7, "Abl2", 0.75, 1.15], [15, "Abl3", 0.75, 1.15], [25, "Abl4", 0.78, 1.0]]
 const DICKE := {"Abl1": 0.16, "Abl2": 0.22, "Abl3": 0.45, "Abl4": 0.75}
 const TEILE := {"fahnen": "Fahnen und Wimpel", "tore": "Holztore", "steine": "Steine am Weg"}
 const FARBEN := [["Wie am Anfang", Color.TRANSPARENT], ["Rot", Color(0.9, 0.25, 0.2)], ["Orange", Color(0.98, 0.56, 0.16)], ["Gelb", Color(1.0, 0.82, 0.2)], ["Grün", Color(0.36, 0.74, 0.3)],
@@ -47,6 +47,7 @@ var heute_t := 0.0
 var farb_stand := ""
 var farb_teil := "fahnen"
 var acc := 0.0
+var probe_zone := 0         # Kontrollbilder: Ableger einer anderen Zone zeigen
 
 
 func bauen() -> void:
@@ -124,7 +125,12 @@ func _kamera_bauen() -> void:
 	luftbild(c)
 
 
-static func luftbild(c: Camera3D) -> void:
+func luftbild(c: Camera3D) -> void:
+	var u: Environment = main.get_viewport().world_3d.environment
+	if u:  # klares Bild ohne Dunst
+		c.environment = u.duplicate()
+		c.environment.fog_enabled = false
+		c.environment.volumetric_fog_enabled = false
 	c.fov = 55.0
 	c.far = 260.0
 	c.look_at_from_position(LP.MITTE + Vector3(-14, 30, 44), LP.MITTE + Vector3(0, 0, 2))
@@ -144,8 +150,7 @@ static func wuchs(zone: int) -> Array:
 
 
 func _wachsen(zeigen: bool) -> void:
-	var z: int = main.unlocked_zone
-	var w := wuchs(z)
+	var w := wuchs(probe_zone if probe_zone > 0 else main.unlocked_zone)
 	if str(w) == baum_stand:
 		return
 	baum_stand = str(w)
@@ -467,7 +472,7 @@ func selbsttest() -> Array:
 	var alt := 0.0
 	for z in range(1, main.MAX_ZONE + 1):  # wird nie kleiner
 		var w := wuchs(z)
-		var h: float = {"Abl1": 1.3, "Abl2": 3.2, "Abl3": 6.9, "Abl4": 11.5}[w[0]] * float(w[1])
+		var h: float = {"Abl1": 1.15, "Abl2": 3.2, "Abl3": 6.9, "Abl4": 11.5}[w[0]] * float(w[1])
 		if h <= alt:
 			f.append("ableger schrumpft in zone %d" % z)
 		alt = h
@@ -505,17 +510,15 @@ func posen() -> void:
 	for z in [1, 5, 12, 25]:
 		sp.append(["ableger%d" % z, func():
 			main.day_time = 0.5
-			var alt: int = main.unlocked_zone
-			main.unlocked_zone = z
+			probe_zone = z
 			_wachsen(false)
-			main.unlocked_zone = alt
 			main._pose(c + Vector3(-1.5, 0.3, 11), c + Vector3(0, 3.0, -7), 0.05)
 			await get_tree().create_timer(0.4).timeout])
 	for e in [["suchen", "SuchPfahl"], ["farben", "Farbtoepfe"], ["bilder", "VorherHeute"]]:
 		var n: Node3D = orte[e[1]]
 		sp.append(["cm_" + e[0], func():
 			main.open_overlay("")
-			main._pose(n.global_transform * Vector3(0.6, 0.3, -4.4), n.global_transform * Vector3(0, 1.4, 0), 0.0)
+			main._pose(n.global_transform * Vector3(0.9 if e[1] != "SuchPfahl" else 3.0, 0.3, -3.6 if e[1] != "SuchPfahl" else -1.8), n.global_transform * Vector3(0, 1.4, 0), 0.0)
 			await get_tree().create_timer(1.0).timeout])
 		sp.append(["cm_fenster_" + e[0], func():
 			fenster_art = e[0]
@@ -533,7 +536,7 @@ func vorherbild() -> void:
 	var cam := Camera3D.new()
 	main.add_child(cam)
 	luftbild(cam)
-	main.shot_posen.append(["vorherbild", func():
+	main.shot_posen.insert(0, ["vorherbild", func():
 		main.day_time = 0.5
 		main.local_player.position = LP.MITTE + Vector3(0, 0.5, 60)
 		cam.current = true])

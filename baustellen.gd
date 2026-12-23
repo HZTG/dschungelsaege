@@ -665,6 +665,15 @@ func _neu(k: String, art: String) -> Dictionary:
 		_schrift(tafel, str(BAU[k][4]), Vector3(0, 1.64, -0.112), 2.0, 0.22, Color(0.35, 0.22, 0.1))
 		s["preis"] = _schrift(tafel, main.fmt(preis(k)) + " " + tr("Geld"), Vector3(0, 1.26, -0.112), 2.0, 0.38, Color(0.12, 0.42, 0.1))
 		_absperrung(n, b, t, tl)
+		var xb := []  # Update 159: Balken zeigen, wie groß das Haus wird
+		for r in [[b - 1.6, t * 0.5 - 0.8, 0.0], [t - 1.6, b * 0.5 - 0.8, PI / 2]]:
+			for i in int(r[0]):
+				for q in [-1.0, 1.0]:
+					xb.append(Transform3D(Basis(Vector3.UP, r[2]), Vector3.ZERO) * Transform3D(Basis(), Vector3((i + 0.5) * float(r[0]) / int(r[0]) - float(r[0]) * 0.5, 0, float(r[1]) * q)))
+		if b > 4.0 and t > 3.0:
+			_viele(n, "Grundbalken", xb)
+		if b > 6.0 and t > 5.0:
+			_teil(n, "BauEcke", Vector3(b * 0.5 - 2.9, 0, t * 0.5 - 2.3), 0.3)
 		return s
 	s["prozent"] = _schrift(tafel, "0 %", Vector3(0, 1.3, -0.112), 2.0, 0.4, Color(0.75, 0.3, 0.05))
 	var leer := _balken(tafel, Vector3(2.0, 0.17, 0.02), Vector3(0, 1.62, -0.11), Color(0.35, 0.26, 0.17))
