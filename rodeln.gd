@@ -737,6 +737,7 @@ func posen() -> void:
 	var ma = main
 	var o: Node = insel.ort
 	ma.shot_posen.append(["ro_berg", func():
+		ma.local_player.cam.make_current()
 		await o._pose(Vector3(8.5, 0.4, -20), Vector3(0, 0, -72), 0.16)
 		await get_tree().create_timer(1.5).timeout])
 	ma.shot_posen.append(["ro_lift", func():
