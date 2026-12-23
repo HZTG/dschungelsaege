@@ -125,6 +125,10 @@ func _baum() -> void:
 
 ## Pfeile am Boden im Camp: dorthin, wohin auch die Ziel-Karte zeigt (Lumi hat ihre eigene Spur, der volle Rucksack auch)
 func weg_ziel(p: Vector3) -> Vector3:
+	if main.funktionen and main.funktionen.campmitte:  # Update 159: selbst gesucht geht vor
+		var such: Vector3 = main.funktionen.campmitte.ziel(p)
+		if such != Vector3.INF:
+			return such
 	var g: Dictionary = main.hud2.quests.ziel if main.hud2 and main.hud2.quests else {}
 	if g.is_empty() or not g.wichtig or g.pos == Vector3.INF or lernt_noch():
 		return Vector3.INF

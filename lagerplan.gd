@@ -139,6 +139,8 @@ const PLAN := {
 	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Bilder-Wand", "mitte"],
 	"GastPlatz": [-4.8, 271.5, -73.0, 1.6, 1.4, "Platz für den Gast", "mitte"],
 	"VorherHeute": [4.7, 259.4, 156.0, 2.4, 1.4, "Vorher und heute", "mitte"],
+	"SuchPfahl": [-5.2, 264.8, -135.0, 1.2, 1.2, "Wo ist was?", "mitte"],
+	"Farbtoepfe": [10.0, 264.2, 120.0, 2.6, 1.2, "Camp-Farben", "mitte"],
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
 }
 ## Große Hallen (hallen.gd): die Stationen darin stehen in PLAN, jede hat ihre eigene Bucht. [x, z, Drehung, Breite, Tiefe, Schild, Viertel]
@@ -604,7 +606,7 @@ func nach_umbau() -> void:
 					v = (v.normalized() if v.length() > 1.0 else Vector2.DOWN) * 88.0
 					po[0] = v.x + MITTE.x
 					po[1] = v.y + MITTE.z
-	main.notify_local("Das Camp ist neu und viel größer! Alles hat jetzt seinen Platz an einer Straße.%s" % (" %d Bauteile standen im Weg: Holz und Geld sind zurück." % n if n > 0 else ""))
+	main.notify_local("Das Camp ist umgeräumt! Alles steht jetzt näher am Lagerfeuer.%s" % (" %d Bauteile standen im Weg: Holz und Geld sind zurück." % n if n > 0 else ""))
 
 
 # ---------------------------------------------------------------- Prüfen (--selftest)
