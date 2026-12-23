@@ -388,9 +388,9 @@ func _satz() -> String:
 	var best: int = zs[0]
 	var bill: int = zs[0]
 	for z in zs:
-		if main.market_f(z) / tages_f(z) > main.market_f(best) / tages_f(best):
+		if main.market[z] > main.market[best]:
 			best = z
-		if main.market_f(z) / tages_f(z) < main.market_f(bill) / tages_f(bill):
+		if main.market[z] < main.market[bill]:
 			bill = z
 	if r == 1:
 		return "%s steigt! %s pro Stamm, Leute!" % [main.ZONES[best].wood, main.fmt(preis(best))]
@@ -416,7 +416,7 @@ func selbsttest() -> Array:
 	var m0: Array = main.market.duplicate()
 	var h0: Array = main.market_hist.duplicate(true)
 	main.prog["kurs"] = {"z": 2, "n": 1}
-	if absf(main.market_f(2) - main.market[2] * (1.0 + BONUS)) > 0.001 or absf(main.market_f(3) - main.market[3]) > 0.001:
+	if absf(main.market_f(2) - minf(main.market[2] + BONUS, main.MARKT_MAX)) > 0.001 or absf(main.market_f(3) - main.market[3]) > 0.001:
 		f.append("kurs tagesangebot %.3f" % main.market_f(2))
 	neues_angebot()
 	var z := tages_zone()
