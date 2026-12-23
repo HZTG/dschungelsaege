@@ -185,7 +185,9 @@ func schauen() -> void:
 	var x := node.global_transform
 	var auge: Vector3 = x * ROHR + Vector3(0, _hoehe() + 0.4, 0)
 	var liste := in_sicht(z)
-	var mega: Vector3 = main.mega_pos() + Vector3(0, 34, 0)
+	var mega: Vector3 = main._flat(main.mega_pos())
+	var weit := mega.distance_to(main._flat(auge))
+	mega.y = auge.y + 0.55 * w.fern_hoehe(weit) * weit  # die Krone ins Bild
 	var blicke := [[mega, tr("Dort steht der Mega-Baum. Eines Tages stehst du davor!")]] if not main.won else []
 	for e in liste:
 		blicke.append([e[1] + Vector3(0, w.wipfel(z) * 0.75, 0), tr(ziele[e[0]].text)])
@@ -213,7 +215,7 @@ func schauen() -> void:
 			_maske()
 			node.visible = false
 		if drin:
-			var i := mini(int((t - AUS_S - 0.4) / ZIEL_S), blicke.size() - 1)
+			var i := mini(int((t - AUS_S - 0.4) / ZIEL_S + 0.12), blicke.size() - 1)  # der Satz kommt mitten im Schwenk
 			if i != stand.i:
 				stand.i = i
 				main.film.sagen(blicke[i][1])
