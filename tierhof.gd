@@ -22,6 +22,7 @@ const RISSE := [0.4, 0.75]
 const GROSS_S := 600.0         # vom Baby zum großen Tier
 const RUHE_S := 900.0          # Pause bis zum nächsten Nest
 const BABY := 0.42
+const PLATZ_TIER := {"strauss": 0.95, "troedel": 1.15, "kueken": 0.7}   # halber Platz in m
 const FELD := Vector2(4.1, 3.3)
 
 var acc := 0.0
@@ -327,6 +328,11 @@ func _takt(_delta: float) -> void:
 			figuren[art].blase.top_level = true
 
 
+## So viel Platz brauchen zwei Tiere (Mitte zu Mitte), kleine weniger
+func _abstand(a: String, b: String) -> float:
+	return PLATZ_TIER.get(a, 0.45) * figuren[a].n.scale.x + PLATZ_TIER.get(b, 0.45) * figuren[b].n.scale.x
+
+
 func _nah(delta: float) -> void:
 	var unterwegs := []
 	for p in main.players_node.get_children():
@@ -346,6 +352,15 @@ func _nah(delta: float) -> void:
 		f.freude = maxf(0.0, float(f.freude) - delta)
 		if f.blase.visible:
 			f.blase.global_position = n.global_position + Vector3(0, {"strauss": 2.7, "kueken": 1.9, "troedel": 1.5}.get(art, 1.2) * gr + 0.4, 0)
+		for a2 in figuren:   # wer zu nah steht, rückt zur Seite
+			if a2 != art and (figuren[a2].n as Node3D).visible:
+				var weg: Vector3 = n.position - figuren[a2].n.position
+				weg.y = 0.0
+				if weg.length() < _abstand(art, a2):
+					var seite := weg.normalized() if weg.length() > 0.05 else Vector3(cos(art.hash() % 7), 0, sin(art.hash() % 7))
+					n.position += seite * delta * 1.2
+					n.position.x = clampf(n.position.x, -FELD.x, FELD.x)
+					n.position.z = clampf(n.position.z, -FELD.y, 0.6)
 		if f.freude > 0.0:
 			n.bewegen(delta, 0.0, "freude")
 			continue
@@ -354,7 +369,7 @@ func _nah(delta: float) -> void:
 		if v.length() > 0.1:
 			var andere := false
 			for a2 in figuren:   # nicht durcheinander durchlaufen
-				andere = andere or (a2 != art and (figuren[a2].n as Node3D).visible and (n.position + v.normalized() * 0.9).distance_to(figuren[a2].n.position) < 0.95)
+				andere = andere or (a2 != art and (figuren[a2].n as Node3D).visible and (n.position + v.normalized() * 0.3).distance_to(figuren[a2].n.position) < minf(_abstand(art, a2), n.position.distance_to(figuren[a2].n.position)))
 			if not andere:
 				n.position += v.normalized() * minf(v.length(), delta * tempo)
 				n.rotation.y = lerp_angle(n.rotation.y, atan2(-v.x, -v.z), minf(1.0, delta * 4.0))
