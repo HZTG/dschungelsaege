@@ -152,7 +152,8 @@ func _host(delta: float) -> void:
 			zi.append(float(held_t[k]) < 1.8)
 		seil_fx.rpc(zug, stark, zi)
 		for p in leute:
-			puste_fx.rpc_id(p, float(puste[p]))
+			if main._player(p):
+				puste_fx.rpc_id(p, float(puste[p]))
 		var da := leute.filter(func(p): return main._player(p) != null and main._flat(main._player(p).global_position).distance_to(wo(Vector3(0, 0, WIR_Z))) < 16.0)
 		if da.size() != leute.size():
 			if da.is_empty():
