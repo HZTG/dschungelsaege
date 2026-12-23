@@ -98,6 +98,15 @@ func fenster(body: Node) -> void:
 	e.text = main.welten.welt_name()
 	e.max_length = main.welten.SPEICHER.NAME_LANG
 	e.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 0.98, 0.9)
+	sb.border_color = Color(0.36, 0.22, 0.1)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(6)
+	sb.set_content_margin_all(8)
+	e.add_theme_stylebox_override("normal", sb)
+	for c in ["font_color", "caret_color"]:
+		e.add_theme_color_override(c, main.guistil.INK)
 	r.add_child(e)
 	var b: Button = main._btn(r, "Umbenennen", true, func(): pass)
 	var tun := func(_t := ""):

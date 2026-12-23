@@ -10175,7 +10175,7 @@ func _fill_settings() -> void:
 	var vorn := int(in_game and pause != null)
 	einst_tab = maxi(einst_tab, -vorn)
 	if vorn:
-		namen.push_front("Pause")
+		namen.push_front("Menü")
 	guistil.reiter(overlay_body, namen, einst_tab + vorn, func(i: int):
 		einst_tab = i - vorn
 		rebinding = ""

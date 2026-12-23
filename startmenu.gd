@@ -78,7 +78,8 @@ func bauen(bg: Control) -> void:
 		m.open_overlay("einstellungen"))
 	knoepfe.update = _knopf(spalte, "Update laden", 25, 66, func(): zeig("update"))
 	knoepfe.update.visible = false
-	_knopf(spalte, "Beenden", 25, 66, func(): m.get_tree().quit()).theme_type_variation = "GhostButton"
+	knoepfe.ende = _knopf(spalte, "Beenden", 25, 66, func(): m.get_tree().quit())
+	knoepfe.ende.theme_type_variation = "GhostButton"
 	# Meldung und Version
 	m.menu_status = m._lbl(bg, 21, Color(1, 0.72, 0.45))
 	m.menu_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -416,6 +417,7 @@ func bericht() -> void:
 		return
 	bericht_text = str(Engine.get_meta("absturz"))
 	Engine.remove_meta("absturz")
+	print("Fehlerbericht liegt bereit, %d Zeilen" % bericht_text.count("\n"))
 	var v: VBoxContainer = seiten.bericht
 	_leer(v)
 	_satz(v, "Das tut mir leid. Dein Spielstand ist sicher. Wenn du magst, kopier den Bericht und schick ihn dem, der das Spiel baut. Von allein wird nichts verschickt.", 20)
@@ -453,9 +455,14 @@ func update_frage() -> void:
 		_knopf(v, "Updates immer gleich laden", 20, 58, func(): _update_antwort(1, true))
 	_knopf(v, "Jetzt nicht", 20, 58, func(): _update_antwort(2, false)).theme_type_variation = "GhostButton"
 	if schon or seite == "bericht":  # er wollte selbst entscheiden: nur ein Knopf, keine Tafel im Weg
-		knoepfe.update.visible = true
+		_update_knopf()
 		return
 	zeig("update")
+
+
+func _update_knopf() -> void:
+	knoepfe.update.visible = true
+	knoepfe.ende.visible = not main.mobile  # dort ist nur für sechs Knöpfe Platz, zu geht das Spiel mit der Zurück-Geste
 
 
 func _update_antwort(merken: int, laden: bool) -> void:
@@ -464,7 +471,7 @@ func _update_antwort(merken: int, laden: bool) -> void:
 	if laden:
 		main._do_update()
 	else:
-		knoepfe.update.visible = true
+		_update_knopf()
 
 
 ## Größe in MB, ohne die Datei zu laden
