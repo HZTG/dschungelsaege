@@ -118,8 +118,8 @@ func _drei() -> void:
 		p("insel_" + k[0], func(): await ort._pose(k[1], k[2], k[3]))
 	var g: Node = m.draussen.wald.luecken
 	var mp: Vector3 = m.mega_pos()
-	for z in [4, 8, 12, 17, 21]:
-		var k := (3 - z % 3) % 3
+	for z: int in [4, 8, 12, 17, 21]:
+		var k: int = (3 - z % 3) % 3
 		p("luecke_z%d_vor" % z, func():
 			m.day_time = 0.5
 			var o: Vector3 = g.ort(z, k)
