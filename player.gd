@@ -280,12 +280,12 @@ func _ready() -> void:
 		spike.material_override = gold
 		spike.position = Vector3(cos(TAU * i / 5.0) * 0.2, 0.15, sin(TAU * i / 5.0) * 0.2)
 		crown.add_child(spike)
-	name_label = Label3D.new()
-	name_label.position.y = 2.65
-	name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	name_label.font_size = 40
-	name_label.outline_size = 8
-	add_child(name_label)
+	var schild: Node3D = preload("res://namensschild.gd").new()  # w_8: Holzschild in der Farbe des Spielers
+	schild.main = main
+	schild.peer_id = peer_id
+	schild.position.y = 2.85
+	add_child(schild)
+	name_label = schild.text
 
 	if is_local():
 		player_name = main.my_name
@@ -306,7 +306,7 @@ func _ready() -> void:
 		spring.add_child(cam)
 		if main.mobile:
 			main.sicht_oben.call_deferred(main.von_oben())  # auch Bäume und Fabrikdach durchsichtig
-		name_label.visible = false
+		schild.visible = false
 		# Ego-Werkzeug: haengt an der Kamera, unten rechts im Bild
 		view_pivot = Node3D.new()
 		view_pivot.position = Vector3(0.38, -0.42, -0.65)
@@ -643,7 +643,6 @@ func _update_visuals(delta: float) -> void:
 			eng = true
 			break
 	var ttl: String = "" if eng else main.title_of(player_name)
-	name_label.layers = 1 << 19  # eigene Ebene: das Gruppenfoto blendet sie aus
 	name_label.text = "Lv %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
 	crown.visible = main.stats.size() > 1 and main.top_name() == player_name and not (is_local() and first_person)
 	crown.rotation.y += delta
