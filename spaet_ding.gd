@@ -137,8 +137,12 @@ func daten() -> Dictionary:
 # ---------------------------------------------------------------- Bauen
 
 func teil(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
+	return teil_aus(GLB, mesh, pos, ry, eltern)
+
+
+func teil_aus(glb: String, mesh: String, pos: Vector3, ry: float, eltern: Node3D) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh(GLB, mesh)
+	mi.mesh = main.glb_mesh(glb, mesh)
 	mi.material_override = main.zonen.blick_stoff
 	mi.position = pos
 	mi.rotation.y = ry
