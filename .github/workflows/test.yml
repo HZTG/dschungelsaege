@@ -1,0 +1,43 @@
+name: iPhone
+# Baut auf einem Mac bei GitHub die iPhone-Datei (ohne Apple-Unterschrift, die kommt erst beim Aufspielen dazu).
+on:
+  push:
+    branches: ["test/iphone"]
+permissions:
+  contents: write
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bauen
+        run: |
+          mkdir -p /tmp/aus; exec > >(tee /tmp/aus/log.txt) 2>&1
+          set -eo pipefail
+          B=https://github.com/godotengine/godot/releases/download/4.4.1-stable
+          curl -sSfL -o /tmp/g.zip $B/Godot_v4.4.1-stable_macos.universal.zip
+          curl -sSfL -o /tmp/t.tpz $B/Godot_v4.4.1-stable_export_templates.tpz
+          unzip -q /tmp/g.zip -d /tmp/g
+          T="$HOME/Library/Application Support/Godot/export_templates/4.4.1.stable"; mkdir -p "$T"
+          unzip -q -j /tmp/t.tpz templates/ios.zip templates/version.txt -d "$T"
+          G=/tmp/g/Godot.app/Contents/MacOS/Godot
+          for i in 1 2; do perl -e 'alarm 900; exec @ARGV' $G --headless --path . --import > /tmp/aus/import.log 2>&1 || true; done
+          mkdir -p build/ios
+          $G --headless --path . --export-release iPhone build/ios/Dschungelsaege.ipa || true
+          ls -la build/ios
+          cd build/ios; xcodebuild -version; xcodebuild -list -project Dschungelsaege.xcodeproj
+          xcodebuild -project Dschungelsaege.xcodeproj -scheme Dschungelsaege -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build > /tmp/xcode.log 2>&1 || { grep -E "error|FAILED" /tmp/xcode.log | head -30; exit 1; }
+          A=$(find /tmp/dd/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -1); ls -la "$A"; plutil -p "$A/Info.plist"; lipo -info "$A/$(basename "$A" .app)"
+          mkdir -p /tmp/p/Payload; cp -R "$A" /tmp/p/Payload/; (cd /tmp/p && zip -qry9 /tmp/aus/Dschungelsaege-iPhone.ipa Payload); ls -la /tmp/aus
+          echo "FERTIG code=0"
+      - name: Zurückgeben (hängt an ergebnis/iphone an)
+        if: always()
+        run: |
+          gh auth setup-git; URL="https://github.com/$GITHUB_REPOSITORY"; R=refs/heads/ergebnis/iphone
+          git init -q -b e /tmp/erg; cd /tmp/erg; git config user.name test; git config user.email test@localhost
+          if git fetch -q --depth 1 "$URL" "$R" 2>/dev/null; then git checkout -q -B e FETCH_HEAD; fi
+          mkdir -p "lauf-${GITHUB_SHA:0:10}"; cp -r /tmp/aus/. "lauf-${GITHUB_SHA:0:10}/"
+          git add -A; git commit -qm "iPhone-Bau"; git push -q "$URL" "e:$R"
