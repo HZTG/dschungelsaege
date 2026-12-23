@@ -3112,6 +3112,11 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		var mouth := _mesh(_sphere(r * 0.22, 0.5), Vector3(0, -r * 0.45, -r * 0.05), Color(0.35, 0.1, 0.08), face)
 		mouth.scale = Vector3(1.4, 0.6, 1)
 		mouth.name = "mouth"
+		if type == "mega":  # w_7: er blinzelt und schaut einem nach
+			var leben_g: Node = preload("res://megagesicht.gd").new()
+			leben_g.main = self
+			leben_g.r = r
+			face.add_child(leben_g)
 	var body := StaticBody3D.new()
 	body.set_meta("special_id", id)
 	var cs := CollisionShape3D.new()
