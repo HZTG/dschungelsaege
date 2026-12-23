@@ -215,6 +215,9 @@ func req_start(i: int) -> void:
 		if phase == "singt" and i == lied_i:
 			_dazu(s)
 		return
+	if fk.konzert.phase != "":
+		main._tell(s, "Gerade ist Konzert. Danach gehört das Mikrofon wieder dir.")
+		return
 	if main.band_pause():
 		main._tell(s, "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder.")
 		return

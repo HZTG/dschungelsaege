@@ -4103,7 +4103,7 @@ func _animate_sloth(delta: float) -> void:
 	sloth.get_node("Fz/head").rotation = Vector3(0, 0, sin(t * 1.6) * 0.18)
 	sloth.get_node("Fz/arm").rotation.x = 0.04 + sin(t * 1.3) * 0.03  # Update 114: nur nach vorn schwingen, sonst steckten die Krallen in der Gitarre
 	# v33: statt zufaelliger Toene spielt Fritz von sich aus ganze Lieder mit echten Akkorden
-	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 30.0 and juke.radio_file == "" and not band_pause() and not funktionen.gitarre.spielt_nah(drum_p, 45.0):  # Update 41: nicht gegen das Radio anspielen
+	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 30.0 and juke.radio_file == "" and not band_pause() and not funktionen.konzert.band_wartet() and not funktionen.gitarre.spielt_nah(drum_p, 45.0):  # Update 41: nicht gegen das Radio anspielen
 		pluck_acc -= delta
 		if pluck_acc <= 0.0:
 			pluck_acc = 6.0  # kurze Pause zwischen zwei Liedern
@@ -6581,6 +6581,7 @@ func _on_peer_connected(id: int) -> void:
 		funktionen.kapitel.an_neuen(id)
 		funktionen.campfest.an_neuen(id)
 		funktionen.waldtanz.an_neuen(id)  # Update 170
+		funktionen.konzert.an_neuen(id)
 	if laster:
 		laster.an_neuen(id)  # Update 106
 	if trupp:
@@ -20439,7 +20440,7 @@ func _band_anim(delta: float) -> void:
 # Bongo trommelt, dazu Tukan Tiki (Floete), Frosch Quaki (Rasseln) und Papageien-Dame Rosi (Gesang mit Kokos-Mikro).
 # Wer wann welchen Ton spielt: bandsatz.gd, Klang und Bewegung: bandspiel.gd. Alles nur lokal, kein Netz.
 
-const BAND2 := {"tukan": Vector3(5.6, 0, 2.4), "frosch": Vector3(7.6, 0, 0.9), "rosi": Vector3(4.2, 0, 4.4)}  # zum Lagerfeuer
+const BAND2 := {"tukan": Vector3(5.6, 0, 2.4), "frosch": Vector3(6.9, 0, 0.9), "rosi": Vector3(4.2, 0, 4.4)}  # zum Lagerfeuer
 const BAND_HEAR := 60.0
 var bandspiel: Node
 var band_pl := {}  # Mitglied -> [AudioStreamPlayer3D, ...]
