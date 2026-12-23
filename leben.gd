@@ -487,6 +487,9 @@ func _gnom_tick(delta: float, pl: Node3D) -> void:
 		gnom_t = randf_range(150.0, 300.0)
 		var fwd: Vector3 = Basis(Vector3.UP, pl.yaw) * Vector3(0, 0, -1)
 		var p := pp + fwd * 16.0 + fwd.cross(Vector3.UP) * randf_range(-6.0, 6.0)
+		if main.draussen and main.draussen.spaet.frei_halten(p, 1.0):
+			gnom_t = 5.0  # nicht mitten in einem Ort (z. B. in der Hecke), gleich noch einmal
+			return
 		gnom = _make_gnom()
 		gnom.position = Vector3(p.x, 0.0, p.z)
 		add_child(gnom)
