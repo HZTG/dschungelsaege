@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 177  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 178  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -306,13 +306,13 @@ const TOOL_TIERS := [  # Update 84 (Adrian: "warum hab ich schon wieder so schne
 	{"name": "Holzaxt", "cd": 0.45, "m": 0}, {"name": "Stahlaxt", "cd": 0.4, "m": 1}, {"name": "Bartaxt", "cd": 0.36, "m": 2},
 	{"name": "Kristallaxt", "cd": 0.3, "m": 5}, {"name": "Lava-Axt", "cd": 0.25, "m": 7}, {"name": "Wikinger-Donneraxt", "cd": 0.21, "m": 9},
 	{"name": "Mond-Sichelaxt", "cd": 0.18, "m": 12}, {"name": "Kettensäge", "cd": 0.14, "saw": true, "m": 3}, {"name": "Turbo-Säge", "cd": 0.12, "saw": true, "m": 4},
-	{"name": "Laser-Saege", "cd": 0.1, "saw": true, "m": 6}, {"name": "Quanten-Saege", "cd": 0.09, "saw": true, "m": 8}, {"name": "Plasma-Saege", "cd": 0.08, "saw": true, "m": 10},
-	{"name": "Donner-Saege", "cd": 0.07, "saw": true, "m": 11}, {"name": "Sternen-Saege", "cd": 0.06, "saw": true, "m": 13}, {"name": "Ur-Klinge", "cd": 0.05, "blade": true, "m": 14},
+	{"name": "Laser-Säge", "cd": 0.1, "saw": true, "m": 6}, {"name": "Quanten-Säge", "cd": 0.09, "saw": true, "m": 8}, {"name": "Plasma-Säge", "cd": 0.08, "saw": true, "m": 10},
+	{"name": "Donner-Säge", "cd": 0.07, "saw": true, "m": 11}, {"name": "Sternen-Säge", "cd": 0.06, "saw": true, "m": 13}, {"name": "Ur-Klinge", "cd": 0.05, "blade": true, "m": 14},
 ]
 const WEAPONS := [  # Update 85 (Adrian: "die Waffen sind kacke ... das ist ein Holzfäller-Spiel"): alles Holzfaeller-Werkzeug, Modelle in art/waffen2.py
 	{"name": "Wurfbeil", "price": 25000, "range": 30.0, "dmg": 1, "cd": 0.6, "zone": 4, "model": "Wurfbeil", "proj": "ProjBeil", "dreh": true},
 	{"name": "Flößerhaken", "price": 250000, "range": 26.0, "dmg": 2, "cd": 0.8, "zone": 6, "model": "Floesserhaken", "proj": "ProjHaken"},
-	{"name": "Keil-Armbrust", "price": 2000000, "range": 34.0, "dmg": 3, "cd": 0.9, "zone": 7, "model": "KeilArmbrust", "proj": "ProjKeil"},
+	{"name": "Keil-Armbrust", "price": 2000000, "range": 34.0, "dmg": 3, "cd": 0.9, "zone": 8, "model": "KeilArmbrust", "proj": "ProjKeil"},
 	{"name": "Harz-Spritze", "price": 20000000, "range": 28.0, "dmg": 3, "cd": 0.35, "zone": 9, "model": "HarzSpritze", "proj": "ProjHarz", "kleb": true},
 	{"name": "Stamm-Kanone", "price": 1500000000, "range": 45.0, "dmg": 7, "cd": 1.3, "zone": 13, "model": "StammKanone", "proj": "ProjStamm", "dreh": true},
 	{"name": "Sägen-Werfer", "price": 120000000000, "range": 50.0, "dmg": 12, "cd": 0.45, "zone": 19, "model": "SaegenWerfer", "proj": "ProjSaege", "zurueck": true},
@@ -340,7 +340,7 @@ const ITEMS := {
 	"boot": {"name": "Holzboot", "color": Color(0.6, 0.4, 0.22), "sell": 648, "use": ""},
 	"thron": {"name": "Holz-Thron", "color": Color(1, 0.75, 0.2), "sell": 1800, "use": ""},
 	# Update 59: neue Schreinerei-Rezepte
-	"holzkiste": {"name": "Holzkiste", "color": Color(0.76, 0.54, 0.32), "sell": 64, "use": ""},
+	"holzkiste": {"name": "Versandkiste", "color": Color(0.76, 0.54, 0.32), "sell": 64, "use": ""},
 	"leiter": {"name": "Leiter", "color": Color(0.6, 0.4, 0.22), "sell": 72, "use": ""},
 	"fass": {"name": "Fass", "color": Color(0.6, 0.4, 0.22), "sell": 80, "use": ""},
 	"glaterne": {"name": "Glühwürmchen-Laterne", "color": Color(0.8, 1.0, 0.4), "sell": 140, "use": ""},
@@ -392,7 +392,7 @@ const ITEMS_VIELE := {
 	"kokos": "Kokosnüsse", "melone": "Melonen", "banane": "Bananen", "honig": "Gläser Honig", "gold": "Goldene Früchte", "juwel": "Tempel-Juwele", "fisch": "Dschungel-Barsche",
 	"kugelfisch": "Kugelfische", "goldfisch": "Goldfische", "grillfisch": "Grillfische", "stiefel": "Alte Stiefel", "glueck": "Glückskarten", "karte": "Schatzkarten",
 	"stuhl": "Stühle", "tisch": "Tische", "schrank": "Schränke", "pferd": "Schaukelpferde", "boot": "Holzboote", "thron": "Holz-Throne",
-	"holzkiste": "Holzkisten", "leiter": "Leitern", "fass": "Fässer", "glaterne": "Glühwürmchen-Laternen", "haengematte": "Hängematten", "zigarette": "Zigaretten",
+	"holzkiste": "Versandkisten", "leiter": "Leitern", "fass": "Fässer", "glaterne": "Glühwürmchen-Laternen", "haengematte": "Hängematten", "zigarette": "Zigaretten",
 	"joint": "Joints", "zigarre": "Zigarren", "fossil": "Ammonit-Fossilien", "eiskristall": "Eiskristalle", "kristall": "Höhlen-Kristalle", "knubbel": "Knubbelnasen",
 	"relikt": "Zwergen-Relikte", "pilz": "Dschungel-Pilze", "goldpilz": "Goldpilze", "keil": "Spaltkeile", "scheuche": "Affen-Scheuchen", "messer": "Schnitzmesser",
 	"kiepe": "Kiepen", "kiste": "Fundkisten", "seite": "Tagebuch-Seiten", "trank_kraft": "Kraft-Tränke", "trank_flink": "Flink-Tränke", "trank_glueck": "Gold-Tränke",
@@ -647,7 +647,6 @@ var msg_label: Label
 var aim_label: Label
 var msg_panel: PanelContainer
 var shown_money := 0.0
-var win_label: Label
 var last_click_ms := 0
 var maus_ms := 0
 var overlay_jetzt := false  # nach einem Kauf sofort neu füllen (neuer Preis), nicht erst wenn die Maus weg ist  # letzte Mausbewegung (Fenster nicht umbauen, während man zielt)
@@ -1204,6 +1203,11 @@ func magnet_price() -> float:
 
 func item_value(key: String) -> float:
 	return ITEMS[key].sell * zone_value(unlocked_zone) / 6.0 * mill_mult()
+
+
+## Schlafen die Helfer jetzt? Mit der Regel "Nur Nacht" haben sie Nachtschicht, sonst täten sie die ganze Runde nichts
+func helfer_nacht() -> bool:
+	return is_night() and not (draussen and draussen.insel.runde.an("nacht"))
 
 
 ## Der höchste Preis, den irgendwer für das Ding zahlt: Fischer Fiete und Zwerg Bruni zahlen mehr als der Laden
@@ -3721,12 +3725,12 @@ const KLANGLISTE := preload("res://klangliste.gd")
 func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false, bus := "Master") -> void:
 	if name == "buy" and menues:
 		menues.konfetti()  # Update 65
-	if not sfx.has(name) or float(cfg.sfx) <= 0.0:
+	if not sfx.has(name) or (float(cfg.sfx) <= 0.0 and not musik):
 		return
 	var urteil: float = KLANGLISTE.db(self, name)  # Update 168: gut, zu laut oder weg (klangliste.gd)
 	if urteil <= KLANGLISTE.STUMM:
 		return
-	vol += linear_to_db(float(cfg.sfx) / 100.0) + urteil
+	vol += (0.0 if musik else linear_to_db(float(cfg.sfx) / 100.0)) + urteil
 	if pos == null:
 		vol += float(MELDE_LEISE.get(name, 0.0))
 		var p2: AudioStreamPlayer = _stimme(stimmen_2d, AudioStreamPlayer)
@@ -4785,14 +4789,6 @@ func _build_ui() -> void:
 	prompt_label.offset_right = 400
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	win_label = _lbl(ui_root, 46, Color(1, 0.85, 0.2))
-	win_label.text = "IHR HABT DEN MEGA-BAUM GESCHAFFT!"
-	win_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	win_label.offset_top = 90
-	win_label.offset_left = -480
-	win_label.offset_right = 480
-	win_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	win_label.visible = false
 	hotbar = preload("res://hotbar.gd").new()
 	hotbar.name = "Hotbar"
 	hotbar.main = self
@@ -4861,7 +4857,7 @@ func _build_ui() -> void:
 	var orow := HBoxContainer.new()
 	orow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	orow.offset_right = -18
-	orow.offset_top = 14
+	orow.offset_top = meld.STREIFEN  # dort stehen Meldungen
 	orow.offset_bottom = -14
 	orow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_layer.add_child(orow)
@@ -5173,7 +5169,7 @@ func _fit_overlay() -> void:
 	var ms := overlay_body.get_combined_minimum_size()
 	var g: float = guistil.anpassen() if guistil else menu_s()
 	var rest: float = overlay.get_combined_minimum_size().y - overlay_scroll.get_combined_minimum_size().y  # Kopf, Hilfe-Satz, Rahmen
-	overlay_scroll.custom_minimum_size = Vector2(ms.x + 24.0, minf(ms.y, (ui_root.size.y - 24.0) / g - rest))
+	overlay_scroll.custom_minimum_size = Vector2(ms.x + 24.0, minf(ms.y, (ui_root.size.y - meld.STREIFEN - 18.0) / g - rest))
 	if absf(overlay.scale.x - g) > 0.01 and overlay.modulate.a > 0.99:  # Bildschirm-Größe hat sich geändert
 		overlay.scale = Vector2.ONE * g
 	overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)
@@ -5392,9 +5388,9 @@ func _fill_overlay_inner() -> void:
 
 
 func _fill_truhe() -> void:
-	overlay_title.text = "TEAM-TRUHE"
+	overlay_title.text = "HOLZLAGER"
 	var n: int = carry.get(_my_id(), 0)
-	guistil.kachel(overlay_body, "st_holzlager", guistil.GOLD, "%s Holz in der Truhe" % fmt(wood_store), "Damit baut ihr: im Bau-Modus [B] und an der Werkbank.", [], "card_max")
+	guistil.kachel(overlay_body, "st_holzlager", guistil.GOLD, "%s Holz im Holzlager" % fmt(wood_store), "Damit baut ihr: im Bau-Modus [B] und an der Werkbank.", [], "card_max")
 	guistil.kachel(overlay_body, "st_rucksack", guistil.GOLD, "%d Holz im Rucksack" % n, "Jeder Stamm zählt 1, egal aus welcher Zone.", [["Einlagern", n > 0, func(): req_store.rpc_id(1)]], "card" if n > 0 else "card_off", -1, true)
 
 
@@ -5405,11 +5401,11 @@ func _fill_werkbank() -> void:
 		var nb: Dictionary = BASE_LEVELS[base_level]
 		var holz: bool = wood_store >= int(nb.wood)
 		guistil.kachel(overlay_body, "au_werkbank%d" % clampi(base_level + 1, 2, 5), guistil.GOLD, "Camp: %s" % nb.name,
-			"Geld-Bonus %d %% → [color=#2f7a1f][b]%d %%[/b][/color]\nBauplatz %d m → [color=#2f7a1f][b]%d m[/b][/color]\nDazu [color=%s][b]%d Holz[/b][/color] aus der Truhe" % [int(base_bonus() * 100.0 + 0.5), int(nb.bonus * 100), int(b.radius), int(nb.radius), "#2f7a1f" if holz else "#9a3b1e", nb.wood] + helfer2.rabatt_satz(),
+			"Geld-Bonus %d %% → [color=#2f7a1f][b]%d %%[/b][/color]\nBauplatz %d m → [color=#2f7a1f][b]%d m[/b][/color]\nDazu [color=%s][b]%d Holz[/b][/color] aus dem Holzlager" % [int(base_bonus() * 100.0 + 0.5), int(nb.bonus * 100), int(b.radius), int(nb.radius), "#2f7a1f" if holz else "#9a3b1e", nb.wood] + helfer2.rabatt_satz(),
 			[["Ausbauen", holz, func(): req_buy.rpc_id(1, "basis"), basis_preis()]], "card", base_level, true)
 	else:
 		guistil.kachel(overlay_body, "au_werkbank5", guistil.GOLD, "Camp: %s" % b.name, "Fertig ausgebaut: +%d %% Geld" % int(base_bonus() * 100.0 + 0.5), [], "card_max", base_level)
-	guistil.leiste(overlay_body, "Basteln  ·  %d Holz in der Truhe" % wood_store)
+	guistil.leiste(overlay_body, "Basteln  ·  %d Holz im Holzlager" % wood_store)
 	var ra: GridContainer = guistil.raster(overlay_body)
 	for it in CRAFTS:
 		var item: String = it
@@ -5667,7 +5663,6 @@ func _update_hud(delta: float) -> void:
 		if info_label.get_theme_font("font").get_string_size(info, HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
 			info = _clock()
 	info_label.text = info
-	win_label.visible = won
 	aim_label.text = aim_text if not build_mode else ""
 	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
 	var fgr := 19 if build_mode else 26
@@ -6472,8 +6467,7 @@ func _on_peer_connected(id: int) -> void:
 func _on_peer_disconnected(id: int) -> void:
 	var p := _player(id)
 	if multiplayer.is_server() and p:
-		for l in ([] if netzwelt.gast_weg(id, p) else carry_list.get(id, [])):  # Holz faellt auf den Boden, nichts geht verloren
-			_server_spawn_drop(p.global_position + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5)), "holz", float(l[1]), int(l[0]), int(l[2]) if l.size() > 2 else 1)
+		netzwelt.gast_weg(id, p)
 		carry_list.erase(id)
 		carry.erase(id)
 		carry_val.erase(id)
@@ -7368,7 +7362,7 @@ func req_buy(kind: String) -> void:
 			price = basis_preis()
 			what = "den Camp-Ausbau: " + BASE_LEVELS[base_level].name
 			if wood_store < int(BASE_LEVELS[base_level].wood):
-				_tell(sender, "Zu wenig Holz in der Truhe! Ihr braucht %d." % BASE_LEVELS[base_level].wood)
+				_tell(sender, "Zu wenig Holz im Holzlager! Ihr braucht %d." % BASE_LEVELS[base_level].wood)
 				return
 		_:
 			var fb := fab_buy(kind)
@@ -7409,7 +7403,6 @@ func req_buy(kind: String) -> void:
 			wood_store -= int(BASE_LEVELS[base_level].wood)
 			base_level += 1
 			_clear_camp.call_deferred(true)
-			helfer2.verbauen(sender)
 		_:
 			fab_apply(kind)
 	rueckgabe.merken(sender, kind, price)
@@ -8252,7 +8245,7 @@ var station_nodes := {}
 var pieces := {}            # id -> {type, pos, rot, node}
 var next_piece := 1
 var piece_root: Node3D
-var wood_store := 0         # Holz in der Holzlager (1 Stamm = 1 Holz)
+var wood_store := 0         # Holz im Holzlager (1 Stamm = 1 Holz)
 var base_level := 1
 var trophies: Array = []    # Boss-Nummern der gefaellten Bossbaeume
 var trophy_root: Node3D
@@ -8443,7 +8436,7 @@ func can_place(type: int, p: Vector3) -> String:
 		return "Da ist die Straße"
 	var fl := lplan.flaeche(p, "", 0.0) if p.y < 2.5 else ""
 	if fl != "":
-		return "Der Platz gehört zu: " + str(LP.PLAN.get(fl, LP.HALLEN.get(fl))[5])
+		return "Der Platz gehört zu: " + str(LP.PLAN.get(fl, LP.HALLEN.get(fl, [0, 0, 0, 0, 0, "Bauplatz für Bretter"]))[5])
 	if p.y < 6.0 and _tree_near(p, PIECES[type].r * 0.8):
 		return "Da steht ein Baum"
 	if pieces.size() >= MAX_PIECES:
@@ -8559,7 +8552,7 @@ func req_craft(item: String) -> void:
 		return
 	var sender := _sender()
 	if wood_store < CRAFTS[item]:
-		_tell(sender, "Zu wenig Holz in der Truhe.")
+		_tell(sender, "Zu wenig Holz im Holzlager.")
 		return
 	wood_store -= CRAFTS[item]
 	_give(sender, item, 1)
@@ -8694,7 +8687,7 @@ func _build_tick() -> void:
 			foerder.bau_ende()
 		why = can_place(avail[build_sel], p)
 	if why == "" and wood_store < int(PIECES[avail[build_sel]].cost):
-		why = "Zu wenig Holz in der Truhe"
+		why = "Zu wenig Holz im Holzlager"
 	if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)) * geld_s():
 		why = "Zu wenig Geld (Deko-Shop)"
 	build_ok = why == ""
@@ -9754,7 +9747,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0}
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
@@ -9837,6 +9830,11 @@ func _apply_settings() -> void:
 	var v: float = clampf(float(cfg.vol), 0.0, 100.0) / 100.0
 	AudioServer.set_bus_mute(0, v <= 0.001)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.001)))
+	var mu: float = clampf(float(cfg.musik), 0.0, 100.0) / 100.0  # eigener Regler: alles, was spielt und singt, läuft über diese zwei Busse
+	const JUKE := preload("res://jukebox.gd")
+	for b in [JUKE.band_bus(), JUKE.radio_bus()]:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index(b), mu <= 0.001)
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b), linear_to_db(maxf(mu, 0.001)))
 	Engine.max_fps = int(cfg.fps)
 	var headless := DisplayServer.get_name() == "headless"
 	if not headless:
@@ -10073,7 +10071,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Rucksack"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Juwelen umstecken"], ["holztafel", "Holztafel"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"]]
 var rebinding := ""
 var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
 
@@ -10193,6 +10191,7 @@ func _fill_settings() -> void:
 		1:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
 			_settings_slider(g, "Effekte (Hacken, Münzen)", "sfx", 0, 100, 1, " %")
+			_settings_slider(g, "Musik (Band, Plattenspieler, Radio)", "musik", 0, 100, 1, " %")
 			KLANGLISTE.fuellen(self, overlay_body)
 		2:
 			_settings_slider(g, "Blick-Tempo beim Wischen" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
@@ -10539,6 +10538,12 @@ func _selftest() -> void:
 		buffs[1].erase("zig")
 		var cap0 := bag_cap(1)  # v23: Reittier kaufen gibt Satteltaschen
 		money = transport_price("kapi") + 1.0
+		var uz178 := unlocked_zone
+		var tp178 := transport_price("kapi")
+		unlocked_zone = 20
+		if transport_price("kapi") < tp178 * 0.99:
+			fails.append("Kapi wird in späten Zonen billiger")
+		unlocked_zone = uz178
 		req_buy("kapi")
 		if kapi_lvl() != 1 or bag_cap(1) != cap0 + KAPI_BAG[1]:
 			fails.append("kapi")
@@ -10654,7 +10659,7 @@ func _selftest() -> void:
 			fails.append("Bewerber-Bank steht im Weg vom Start zum Feuer")
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
 		if tutor:  # Update 108: Tutorial ohne Textwand
-			for f108 in tutor.selbsttest():
+			for f108 in await tutor.selbsttest():
 				fails.append("tutorial " + str(f108))
 		_selftest112(fails)  # Update 106: Laster, Ranglisten-Tafel, Pokal-Regal, Radio
 		# Update 115: Äxte als Beute (würfeln, geben, ausrüsten, verbessern, umschmieden, zerlegen, Schläge-Zielwert)
@@ -15079,7 +15084,7 @@ func _fill_upgrades() -> void:
 const MAX_LVL := 50
 
 
-const XP_KNICK := 18      # Update 158: ab hier nur noch +1,2 % je Level (vorher ab 20 je +2,5 %), Ziel: Mega-Baum nach etwa 25 Stunden
+const XP_KNICK := 19      # Update 178: 19 statt 18, weil alle Wunder aufwachen und Äxte bringen. Update 158: ab hier nur noch +1,2 % je Level (vorher ab 20 je +2,5 %), Ziel: Mega-Baum nach etwa 25 Stunden
 const XP_SPAET := 1.012
 const XP_FRUEH := 290.0   # Update 158: Mindestmenge ab dem dritten Level, Zone 5 soll etwa 3 Stunden dauern
 
@@ -15228,6 +15233,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_Gitarre": "Such dir ein Lied aus. Beim Spielen kannst du laufen.",
 	"fk_Team": "Zusammen macht alles mehr Spaß.",
 	"fk_CampMusik": "Eure Band wartet schon auf euch.",
+	"fk_SpaetFenster": "Hier gibt es jeden Tag etwas Neues zu tun.",
 	"ins_schiff": "Sucht euch Farbe und Figur aus. Alle sehen es sofort.",
 	"ins_fiete": "Hauke Frost zeigt dir, was es auf der Insel zu tun gibt.",
 	"ins_runden": "Jede geschaffte Runde bekommt einen Kopf im Chor.",
@@ -15235,11 +15241,16 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
+<<<<<<< HEAD
 const OVERLAY_ICONS := {"fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "ins_runden": "eck_chor", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+=======
+const OVERLAY_ICONS := {"fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+>>>>>>> ue-fein
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
-	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0"}
+	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0",
+	"fk_BandSuche": "mu_geige", "fk_Bandwagen": "mu_trommel", "fk_DrachenBock": "wetter_wind", "fk_Flagge": "f_wappen", "fk_FlaschenBach": "kram_flaschenpost", "fk_Fotowett": "ht_foto", "fk_Karaoke": "mu_frosch", "fk_Klangwerkstatt": "mu_floete", "fk_Konzert": "band", "fk_RuheBank": "item_stuhl", "fk_TeamTag": "f_pokal", "fk_GeheimKasten": "f_karten"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
@@ -17527,8 +17538,8 @@ func has_gear(k: String) -> bool:
 
 func transport_price(k: String) -> float:
 	if k == "kapi":
-		return zone_price(2) * 2.0 * pow(12.0, kapi_lvl())
-	return zone_price(TRANSPORT_ZONE[k]) * 1.5
+		return zone_preis_fest(2) * 2.0 * pow(12.0, kapi_lvl())
+	return zone_preis_fest(TRANSPORT_ZONE[k]) * 1.5
 
 
 func _transport_can(k: String) -> bool:
@@ -19064,7 +19075,7 @@ func hw_job(hw: Dictionary) -> String:
 
 
 func _hw_wants_rest(hw: Dictionary) -> bool:
-	if str(hw.task) == "pause" or is_night():  # Helfer-Plan: nachts schlafen alle am Feuer
+	if str(hw.task) == "pause" or helfer_nacht():  # Helfer-Plan: nachts schlafen alle am Feuer
 		return true
 	var m := float(hw.mood)
 	if m < 15.0:
@@ -19151,7 +19162,7 @@ func _rollen_tick(delta: float) -> void:
 			if role_sync_acc > 6.0:
 				role_sync_acc = 0.0
 				sync_prog.rpc(prog)
-		if is_night() and not workers.is_empty():
+		if helfer_nacht() and not workers.is_empty():
 			if not feierabend_said:
 				feierabend_said = true
 				notify.rpc("Feierabend! Die Helfer sitzen jetzt am Lagerfeuer.")
@@ -21590,7 +21601,7 @@ func req_mine(id: int, crit: bool) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd_fuer(sender) * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg: float = tool_dmg_fuer(sender) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * (1.5 if wz2 and wz2.hat("spitz") else 1.0) * (1.0 + beute.trait_von(_pname(sender), "erz"))  # Update 86: Spitzhacke
+	var dmg: float = tool_dmg_fuer(sender) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * (1.5 if wz2 and wz2.hat("spitz") else 1.0) * (2.0 if funktionen.opaaxt.hilft(_pname(sender), "erz") else 1.0)  # Update 86: Spitzhacke
 	ore_hp[id] = maxf(0.0, ore_hp[id] - dmg)
 	if ore_hp[id] > 0.0:
 		ore_fx.rpc(id, ore_hp[id], false)

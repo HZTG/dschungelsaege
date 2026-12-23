@@ -1,4 +1,7 @@
 [{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},
+{"name":"selfa","bild":false,"minuten":25,"args":"--host --port=7000 --mobile --selftest"},
+{"name":"probe","bild":false,"minuten":25,"args":"--host --port=7000 --probe --selftest"},
 {"name":"tuta","bild":false,"minuten":25,"args":"--host --port=7000 --mobile --tutlauf"},
-{"name":"gross","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --nohud --deutsch --wait=20 --runden=rad,uhr,theater"},
-{"name":"camp","bild":true,"minuten":15,"args":"--host --port=7000 --shot --lowq --nohud --deutsch --wait=20 --runden=camp"}]
+{"name":"ueber","bild":true,"minuten":20,"args":"--host --port=7000 --shot --u109check --wait=1"},
+{"name":"gross","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --nohud --deutsch --wait=20 --runden=gross"},
+{"name":"story","bild":true,"minuten":20,"args":"--host --port=7000 --shot --lowq --nohud --deutsch --wait=20 --runden=story"}]

@@ -258,7 +258,7 @@ func _fill_wall(n: Node3D) -> void:
 func fill() -> void:
 	main.overlay_title.text = "ÄXTE  %d / %d" % [owned().size(), SAMMEL.size()]
 	var body: VBoxContainer = main.overlay_body
-	main.guistil.reiter(body, ["Sammlung", "Schmieden", "Meine Äxte"], tab, func(i: int):
+	main.guistil.reiter(body, ["Sammlung", "Schmieden", "Beute-Äxte"], tab, func(i: int):
 		forge_id = -1
 		if i == 2:  # Update 115: Beute-Äxte haben ihr eigenes Fenster
 			main.open_overlay("beute")
