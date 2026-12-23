@@ -81,8 +81,9 @@ ax5 = join(a, "OpasAxt5")
 # Übungsstamm: Bohlen-Bock mit zwei Pfosten, je zehn Holzscheiben liegen im Spiel darauf
 HOLZ = mat("Wood", (0.55, 0.37, 0.2)); HOLZD = mat("WoodDark", (0.33, 0.21, 0.11)); STIRN = mat("Stirnholz", (0.85, 0.66, 0.42)); EISEN = mat("Metal", (0.42, 0.42, 0.46), 0.8, 0.45)
 b = [box((3.4, 0.36, 0.2), (0, y, 0.1), HOLZD, 0.03) for y in (-0.4, 0.4)] + [box((0.62, 1.3, 0.12), (-1.36 + 0.68 * k, 0, 0.26), HOLZ, 0.025) for k in range(5)]
-b += [box((0.16, 0.16, 2.1), (0, -0.5, 1.3), HOLZD, 0.03), box((2.9, 0.1, 0.5), (0, -0.5, 2.38), HOLZ, 0.03), box((0.08, 0.12, 0.7), (0, -0.44, 2.4), EISEN, 0.01)]
-b += [cyl(0.44, 0.1, (x, 0.05, 0.36), EISEN, 10) for x in (-0.85, 0.85)]
+b += [cyl(0.05, 2.0, (x, 0, 1.3), EISEN, 8) for x in (-1.55, 1.55)] + [cyl(0.11, 0.08, (x, 0, 2.3), HOLZD, 8) for x in (-1.55, 1.55)]
+b += [box((0.14, 0.14, 1.5), (0, 0.45, 1.0), HOLZD, 0.02), box((0.9, 0.1, 0.5), (0, 0.5, 1.75), HOLZ, 0.03), prism([(-0.3, 1.6), (0.02, 1.6), (0.02, 1.52), (0.3, 1.72), (0.02, 1.93), (0.02, 1.84), (-0.3, 1.84)], 0.06, (0, 0.57, 0), STIRN, 0, 'XZ')]
+b += [cyl(0.44, 0.1, (x, 0, 0.36), EISEN, 10) for x in (-0.75, 0.75)]
 bock = join(b, "UebungsBock")
 sch = join([cyl(0.36, 0.13, (0, 0, 0), RINDE, 9), cyl(0.32, 0.136, (0, 0, 0), STIRN, 9)], "UebungsScheibe")
 export(os.path.join(M, "opasaxt.glb"), [ax2, ax3, ax4, ax5, bock, sch])

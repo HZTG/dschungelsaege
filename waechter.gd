@@ -704,11 +704,11 @@ func selbsttest_lauf() -> String:
 	if not truhe_auf:
 		return "truhe zu"
 	var m0: float = main.money
-	var a0: int = main.beute.aexte_von(main._pname(1)).size()
+	var a0 := int(main.beute.daten(main._pname(1)).n)
 	req_truhe()
 	if stufe != 0 or exp_ende > 0.0 or main.money <= m0 or not karten.is_empty():
 		return "ende stufe=%d" % stufe
-	if main.beute.aexte_von(main._pname(1)).size() <= a0 and a0 < main.beute.MAX_AEXTE:
+	if int(main.beute.daten(main._pname(1)).n) <= a0:
 		return "keine axt"
 	me.global_position = alt_pos
 	print("NEBELTAL selbsttest ok, Stufen ", STUFEN, " Äxte ", main.beute.aexte_von(main._pname(1)).size())

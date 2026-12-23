@@ -975,6 +975,11 @@ func tool_m(t: int) -> int:
 	return int(TOOL_TIERS[clampi(t, 0, TOOL_TIERS.size() - 1)].get("m", t))
 
 
+## Update 163: Sägt dieser Spieler, oder schwingt er trotz Säge Opas Axt?
+func saege_hand(pname: String) -> bool:
+	return bool(TOOL_TIERS[tool_tier()].get("saw", false)) and not beute.opa_hand(pname)
+
+
 func tool_tier() -> int:
 	return mini(tool_level / 5, TOOL_TIERS.size() - 1)
 
@@ -1018,13 +1023,15 @@ const TOOL_AUFSCHLAG := 1.15 # ein Sprung kostet die übersprungenen Stufen zusa
 ## nächste Stufe nach l: 0 -> 1 (Schleifen) -> 3 (Veredeln) -> 5 (neue Axt). Andere Stufen (alte Spielstände) gehen mit.
 func tool_ziel(l: int) -> int:
 	var r := l % 5
-	return l + 1 if r == 0 else l - r + (3 if r < 3 else 5)
+	if r == 0:
+		return l + (1 if l < 5 else 3)  # Update 163: ab der zweiten Axt ein großer Sprung statt zwei kleiner
+	return l - r + (3 if r < 3 else 5)
 
 
 ## Was der nächste Kauf ab Stufe l ist: "Schleifen", "Veredeln" oder "Neue Axt"
 func tool_schritt(l: int) -> String:
 	var r := l % 5
-	return "Schleifen" if r == 0 else ("Veredeln" if r < 3 else "Neue Axt")
+	return "Schleifen" if l == 0 else ("Veredeln" if r < 3 else "Neue Axt")
 
 
 func tool_faktor(l: int) -> float:
@@ -6674,6 +6681,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	dmg = hs.schlag(sender, idx, dmg, crit, perfect, int(combo[sender][0]))  # Update 158: weiche Stelle, Meisterschlag
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
+	funktionen.opaaxt.schlag(sender, idx, dmg)  # Update 163: Donner-Axt
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz") + (1.0 if wunder_wach(16) else 0.0)):  # v33: Harz tropft raus
 		var out := (_flat(p.global_position) - tree_pos(idx)).normalized()
 		_server_spawn_drop(tree_pos(idx) + out * (tree_r(idx) + 0.7), "harz", 0)
@@ -10359,7 +10367,7 @@ func _selftest() -> void:
 		if tool_level != 1:  # Schleifen: 0 -> 1
 			fails.append("kaufen")
 		# Werkzeug in drei Schritten pro Axt: Schleifen, Veredeln, neue Axt; ungerade alte Stufen gehen mit
-		if tool_ziel(0) != 1 or tool_ziel(1) != 3 or tool_ziel(2) != 3 or tool_ziel(3) != 5 or tool_ziel(4) != 5 or tool_ziel(33) != 35 \
+		if tool_ziel(0) != 1 or tool_ziel(1) != 3 or tool_ziel(2) != 3 or tool_ziel(3) != 5 or tool_ziel(4) != 5 or tool_ziel(33) != 35 or tool_ziel(5) != 8 or tool_schritt(5) != "Veredeln" \
 				or tool_schritt(3) != "Neue Axt" or tool_stand() != " geschliffen" or not (tool_faktor(5) > tool_faktor(3) and tool_faktor(3) > tool_faktor(1) and tool_faktor(1) > tool_faktor(0)):
 			fails.append("werkzeug-schritte")
 		# Helfer-Plan: Bewerber-Bank: einstellen (sitzt gleich auf der Schulter), volle Crew, Preis nach Crew-Größe, entlassen
@@ -11998,6 +12006,9 @@ func _shot() -> void:
 			await get_tree().create_timer(0.8).timeout])
 	if Array(args).any(func(x): return x.begins_with("--fensterbild")) and local_player:  # Kontrollbilder: jedes Fenster einmal
 		load("res://fensterbild.gd").posen(self, args)
+	if "--axtmine" in args and local_player:  # Update 163: Kontrollbilder Kammern in der Tiefe, Opas Axt, Übungsstamm
+		funktionen.tiefe.posen()
+		funktionen.opaaxt.posen()
 	if "--upgbild" in args and local_player:  # Kontrollbilder Upgrade-Fenster
 		upgf.posen()
 	if "--ausbaubild" in args and local_player:  # Kontrollbilder Ausbau-Show
@@ -15659,7 +15670,7 @@ func _heat_tick(delta: float) -> void:
 
 func saw_hot_hit() -> bool:
 	var tier := tool_tier()
-	if not TOOL_TIERS[tier].get("saw", false):
+	if not saege_hand(_pname(_my_id())):
 		return false
 	if saw_over > 0.0:
 		return true
@@ -19691,7 +19702,7 @@ func req_throw(idx: int) -> void:
 	if now < int(throw_srv.get(sender, 0)) - 400:
 		return
 	throw_srv[sender] = now + int(THROW_CD * 1000.0)
-	var dmg: float = tool_dmg_fuer(sender) * THROW_MULT * hard_mult(tree_zone(idx)) * beute.schlag_mult(sender, t_size[idx] == 2) * (2.0 if _srv_buff(sender, "power") else 1.0)
+	var dmg: float = tool_dmg_fuer(sender) * THROW_MULT / beute.langsam(sender) * hard_mult(tree_zone(idx)) * beute.schlag_mult(sender, t_size[idx] == 2) * (2.0 if _srv_buff(sender, "power") else 1.0)
 	var tp := tree_pos(idx) + Vector3(0, 1.4, 0)
 	throw_fx.rpc(sender, tp, (_flat(p.global_position) - tree_pos(idx)).normalized() * tree_r(idx))
 	await get_tree().create_timer(0.35).timeout
@@ -21699,7 +21710,7 @@ func req_mine(id: int, crit: bool) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd_fuer(sender) * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg: float = tool_dmg_fuer(sender) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * (1.5 if wz2 and wz2.hat("spitz") else 1.0)  # Update 86: Spitzhacke
+	var dmg: float = tool_dmg_fuer(sender) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * (1.5 if wz2 and wz2.hat("spitz") else 1.0) * (1.0 + beute.trait_von(_pname(sender), "erz"))  # Update 86: Spitzhacke
 	ore_hp[id] = maxf(0.0, ore_hp[id] - dmg)
 	if ore_hp[id] > 0.0:
 		ore_fx.rpc(id, ore_hp[id], false)
@@ -21888,6 +21899,7 @@ func _fill_mine() -> void:
 			[["Hier bist du" if here == k else "Runterfahren", here != k, func(): mine_go(k)]] if open else [], "card_max" if here == k else ("card" if open else "card_off"), -1, true)
 	if here >= 0:
 		guistil.knopf(overlay_body, "Nach oben in den Wald", true, func(): mine_go(-1))
+	funktionen.tiefe.kachel(overlay_body)  # Update 163: die Kammern unter der Mine
 
 
 func _fill_zwerge() -> void:

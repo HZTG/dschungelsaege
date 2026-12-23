@@ -111,7 +111,7 @@ func wurf_taste() -> void:
 
 
 func _wurf_dmg(s: int, idx: int) -> float:
-	return main.tool_dmg_fuer(s) * main.THROW_MULT * main.hard_mult(main.tree_zone(idx)) * (1.0 + 0.05 * main.ps(s, "kraft") + 0.01 * main.role_lvl(s, "faeller")) * (2.0 if main._srv_buff(s, "power") else 1.0)
+	return main.tool_dmg_fuer(s) * main.THROW_MULT / main.beute.langsam(s) * main.hard_mult(main.tree_zone(idx)) * (1.0 + 0.05 * main.ps(s, "kraft") + 0.01 * main.role_lvl(s, "faeller")) * (2.0 if main._srv_buff(s, "power") else 1.0)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -315,7 +315,7 @@ func _srv_axt_tick() -> void:
 # ================================================================ Kettensäge pflegen
 
 func saege() -> bool:
-	return bool(main.TOOL_TIERS[main.tool_tier()].get("saw", false))
+	return main.saege_hand(main._pname(main._my_id()))
 
 
 func ks(name: String) -> Array:
