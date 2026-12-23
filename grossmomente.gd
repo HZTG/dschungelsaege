@@ -341,7 +341,12 @@ func _process(delta: float) -> void:
 			elif not probe:  # --grossmoment=affe: gleich starten
 				for a in args:
 					if a.begins_with("--grossmoment=") and main.local_player:
+						main.unlocked_zone = maxi(main.unlocked_zone, 8)
+						test_ort = punkt(1, 150.0)
+						main.local_player.global_position = test_ort + Vector3(0, 0.2, 0)
 						probe = starten(a.get_slice("=", 1))
+						print("PROBE ", a, " ", probe)
+						test_ort = Vector3.INF
 		if host and not laeuft() and not baeume.is_empty():
 			_baeume_her()
 	if not laeuft():
@@ -498,6 +503,8 @@ func start_rpc(a: Dictionary, zeit: float) -> void:
 	akt = a if multiplayer.is_server() else a.duplicate(true)
 	t = zeit
 	_bahn(akt)
+	if "--grossgast" in OS.get_cmdline_user_args() and not multiplayer.is_server():
+		_gast_test()
 	if headless or zeit > 60.0:
 		return
 	main.meld.gross(tr(ARTEN[a.k].name).to_upper(), ARTEN[a.k].text, "", ARTEN[a.k].farbe, "", "")
@@ -993,3 +1000,28 @@ func _bild(k: String, b: Array) -> void:
 	if b.size() > 4:
 		lp.toggle_view()
 		lp.pitch = -0.18
+
+
+## Zweiter Rechner --grossgast: kommt mitten hinein, verwandelt sich, macht mit, geht weit weg und ist wieder normal
+func _gast_test() -> void:
+	print("GAST sieht ", akt.k, " bei ", snappedf(t, 0.1), " s, Wege ", bahn.size())
+	await get_tree().create_timer(4.0).timeout
+	var lp: Node3D = main.local_player
+	lp.global_position = akt.p + Vector3(1.8, 0.1, 0)
+	await get_tree().create_timer(1.5).timeout
+	ding.will("form", 1)
+	await get_tree().create_timer(1.5).timeout
+	print("GAST Form ", form(main._my_id()), " Größe ", lp.gr, " Auge ", lp.auge_k, " Stand ", str(akt.st).left(120))
+	if akt.k == "affe":
+		lp.global_position = ding.bund_ort(0) + Vector3(0.3, -0.6, 0)
+	elif akt.k == "winzig":
+		lp.global_position = ding.welt(ding.KRUEMEL[2])
+	await get_tree().create_timer(2.0).timeout
+	ding.will("banane", 0)
+	ding.will("nimm", 2)
+	await get_tree().create_timer(1.0).timeout
+	print("GAST danach ", str(akt.st.slice(1)))
+	lp.global_position = akt.p + Vector3(80, 0.2, 0)
+	await get_tree().create_timer(3.0).timeout
+	print("GAST weit weg: Form '", form(main._my_id()), "' Größe ", lp.gr, " Stand ", str(akt.st.slice(1)))
+	get_tree().quit()
