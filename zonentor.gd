@@ -10,7 +10,7 @@ const ART := {2: "TorHolz", 3: "TorBruecke", 4: "TorHolz", 5: "TorStamm", 6: "To
 ## Die letzten zwei Plätze gehören der Tafel: für sie selbst und davor, damit kein Stamm in ihr oder vor der Schrift steht.
 ## Je Eingang: Flügel [x der Angel, z, Größe], Schild [y, z], Tafel [x, z], Platz [[x, z, Radius]...], fest: Kisten [Größe, Mitte, Neigung]
 const BAU := {
-	"TorHolz": {"f": [2.32, 0.0, Vector3(1, 1, 1)], "s": [5.62, -0.62], "t": [3.5, -3.0], "p": [[0, 0, 3.2], [4.4, 0, 2.4], [-4.4, 0, 2.4], [3.5, -3.0, 2.4], [3.0, -5.8, 1.6]],
+	"TorHolz": {"f": [2.32, 0.0, Vector3(1, 1, 1)], "s": [5.62, -0.62], "t": [3.5, -3.0], "p": [[0, 0, 3.2], [4.7, 0, 3.0], [-4.7, 0, 3.0], [3.5, -3.0, 2.4], [3.0, -5.8, 1.6]],
 		"k": [[Vector3(1.0, 6, 1.0), Vector3(-2.85, 3, 0), 0], [Vector3(1.0, 6, 1.0), Vector3(2.85, 3, 0), 0], [Vector3(1.7, 1.2, 1.9), Vector3(-4.4, 0.6, 0), 0], [Vector3(1.7, 1.2, 1.9), Vector3(4.4, 0.6, 0), 0]]},
 	"TorSchlucht": {"f": [2.55, 0.0, Vector3(1.1, 1.05, 1)], "s": [6.7, -1.75], "t": [3.7, -5.4], "p": [[0, 0, 4.6], [4.4, 2, 3.2], [-4.4, 2, 3.2], [4.4, -2, 3.2], [-4.4, -2, 3.2], [3.7, -5.4, 2.4], [3.2, -8.2, 1.6]],
 		"k": [[Vector3(3.2, 7.4, 8.2), Vector3(-4.3, 3.7, 0), 0], [Vector3(3.2, 7.4, 8.2), Vector3(4.3, 3.7, 0), 0]]},
