@@ -1,5 +1,5 @@
 extends Node
-## Update 70: Komfort. Farbblind-Filter, Vorlesen (Text-to-Speech), Kamera-Zoom mit dem Mausrad, Tastenhilfe (F1),
+## Update 70: Komfort. Farbblind-Filter, Vorlesen (Text-to-Speech), Kamera-Zoom mit dem Mausrad, Tastenhilfe (F3), F1 = Anzeigen aus,
 ## Speicher-Anzeige, Controller: Menues mit dem Steuerkreuz bedienen und Vibration.
 
 var main: Node
@@ -38,12 +38,18 @@ var filter_rect: ColorRect
 var hilfe: PanelContainer
 var hilfe_lbl: Label
 var save_lbl: Label
+var ruckel: Node               # Update 158: Ruckel-Messung (F9)
 var last_kind := ""
 var voice := ""
 
 
 func _ready() -> void:
+	process_priority = 50  # nach allen, die Hände oder Anzeigen einblenden
 	headless = DisplayServer.get_name() == "headless"
+	ruckel = preload("res://ruckel.gd").new()
+	ruckel.name = "Ruckel"
+	ruckel.main = main
+	add_child(ruckel)
 
 
 func cfg(k: String, d: Variant) -> Variant:
@@ -55,6 +61,7 @@ func _process(delta: float) -> void:
 		return
 	_filter()
 	_hilfe()
+	_hud_weg()
 	if main.overlay_kind != last_kind:
 		last_kind = main.overlay_kind
 		if last_kind != "" and not Input.get_connected_joypads().is_empty():
@@ -65,6 +72,54 @@ func _process(delta: float) -> void:
 	_lupe(p, delta)
 
 
+# ---------------------------------------------------------------- Alle Anzeigen aus (F1, wie in Minecraft)
+var hud_aus := false
+var hud_versteckt := false
+var hud_info: CanvasLayer
+
+
+func _hud_schalten() -> void:
+	hud_aus = not hud_aus
+	main.interact.um_key = ["neu"]  # goldenen Umriss gleich mit aus- oder einschalten
+	if is_instance_valid(hud_info):
+		hud_info.queue_free()
+	if not hud_aus:
+		return
+	hud_info = CanvasLayer.new()  # damit niemand ratlos vor dem leeren Bild steht
+	main.add_child(hud_info)
+	var l := Label.new()
+	l.text = "%s zeigt wieder alles an" % str(main._bind_text("hud_weg")).split(" / ")[0]
+	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	l.offset_top = -70
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 22)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 8)
+	hud_info.add_child(l)
+	var tw := hud_info.create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(hud_info.queue_free)
+
+
+## Fenster und Menüs bleiben bedienbar: sobald eines offen ist, sind die Anzeigen da
+func _hud_weg() -> void:
+	var weg: bool = hud_aus and main.in_game and main.overlay_kind == "" and main.steuert()
+	if weg:
+		main.ui_root.visible = false
+	elif hud_versteckt and not main.film.an:
+		main.ui_root.visible = true
+	var lp = main.local_player
+	if lp and is_instance_valid(lp) and lp.view_pivot:
+		if main.hud2 and main.hud2.kreuz:
+			main.hud2.kreuz.visible = not lp.mob
+		if weg or hud_versteckt:  # auch die Hände
+			lp.view_pivot.visible = lp.first_person and not weg
+			if main.haende.rig and weg:
+				main.haende.rig.visible = false
+	hud_versteckt = weg
+
+
 # ---------------------------------------------------------------- Update 88: Zoom mit [C] (wie OptiFine)
 ## Adrian: "zoom einbauen wie in minecraft optifine mit c". C halten = ranzoomen, Mausrad dabei = staerker/schwaecher.
 var lupe := 0.0
@@ -73,7 +128,7 @@ var lupe_f := 4.0
 
 func lupe_an() -> bool:
 	var fo := get_viewport().gui_get_focus_owner()
-	return Input.is_action_pressed("lupe") and main.overlay_kind == "" and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not (fo is LineEdit or fo is TextEdit)
+	return Input.is_action_pressed("lupe") and main.overlay_kind == "" and main.steuert() and not (fo is LineEdit or fo is TextEdit)
 
 
 func _lupe(p: Node, delta: float) -> void:
@@ -114,7 +169,7 @@ func _filter() -> void:
 	(filter_rect.material as ShaderMaterial).set_shader_parameter("modus", m)
 
 
-# ---------------------------------------------------------------- Tastenhilfe (F1)
+# ---------------------------------------------------------------- Tastenhilfe (F3)
 
 func _hilfe() -> void:
 	var on: bool = bool(cfg("hilfe", false)) and main.in_game and main.overlay_kind == ""
@@ -139,10 +194,10 @@ func _hilfe() -> void:
 	if Engine.get_process_frames() % 30 != 0:
 		return
 	var acts := [["move_forward", "Laufen"], ["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["interact", "Benutzen"], ["inventory", "Rucksack"],
-		["weltkarte", "Karte"], ["lupe", "Zoom"], ["team", "Team"], ["build", "Bauen"], ["view", "Ansicht"]]
+		["weltkarte", "Karte"], ["lupe", "Zoom"], ["team", "Team"], ["build", "Bauen"], ["view", "Ansicht"], ["hud_weg", "Anzeigen aus"]]
 	if main.build_mode:
 		acts = [["chop", "Bauteil setzen"], ["build", "Bauen beenden"], ["interact", "Benutzen"]]
-	var t := "TASTEN  (F1 aus)\n"
+	var t := "TASTEN  (F3 aus)\n"
 	for a in acts:
 		t += "%s: %s\n" % [str(main._bind_text(a[0])).split(" / ")[0], a[1]]
 	t += "Mausrad: Kamera-Zoom" if not main.build_mode else "Mausrad: Bauteil wählen"
@@ -152,10 +207,14 @@ func _hilfe() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if main == null or not main.in_game:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
+	if event.is_action_pressed("hud_weg"):
+		_hud_schalten()
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F3:
 		main._set_cfg("hilfe", not bool(cfg("hilfe", false)))
 		get_viewport().set_input_as_handled()
-	if event is InputEventMouseButton and event.pressed and not main.build_mode and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseButton and event.pressed and not main.build_mode and main.steuert():
 		if (event.button_index == MOUSE_BUTTON_WHEEL_UP or event.button_index == MOUSE_BUTTON_WHEEL_DOWN) and lupe_an():
 			lupe_f = clampf(lupe_f * (1.2 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.83), 2.0, 12.0)
 			get_viewport().set_input_as_handled()
@@ -240,5 +299,10 @@ func gespeichert() -> void:
 func settings_tab(k: Node) -> void:
 	main._settings_option(k, "Farben für Farbenblinde", FARB, int(cfg("farb", 0)), func(i: int): main._set_cfg("farb", i))
 	main._settings_check(k, "Meldungen vorlesen", "tts")
-	main._settings_check(k, "Tasten-Hilfe zeigen (F1)", "hilfe")
+	if not main.mobile:
+		main._settings_check(k, "Tasten-Hilfe zeigen (F3)", "hilfe")
+		if main.in_game:
+			main._btn(k, "Ruckel-Messung beenden (F9)" if ruckel.an else "Ruckel-Messung starten (F9)", true, func():
+				ruckel.schalten(not ruckel.an)
+				main.open_overlay(""))
 	main.guistil.absatz(k, "Schrift zu klein? Unter [b]Anzeige[/b] kannst du alles größer machen.")

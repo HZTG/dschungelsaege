@@ -51,11 +51,12 @@ var drin := ""             # Kreis, in dem ich gerade stehe
 var drin_t := 0.0
 var acc := 0.0
 var pfeile: MultiMeshInstance3D
+var pf_mat: StandardMaterial3D
 var pf_t := 0.0
 var hinweis_ab := 0
 
 
-## Alle Kreise in der Nähe von p. Wird jede halbe Sekunde neu gebaut: Stationen können umziehen, Zonen gehen auf.
+## Alle Kreise in der Nähe von p. Wird jede halbe Sekunde neu gebaut: Zonen gehen auf.
 func orte(p: Vector3) -> Array:
 	var out := []
 	var hat_holz := func() -> bool: return main.carry.get(main._my_id(), 0) > 0
@@ -88,7 +89,7 @@ func orte(p: Vector3) -> Array:
 		for z in po.knoten:
 			if po.stufe(z) >= 1:
 				out.append(_vor("posten%d" % z, (po.knoten[z].node as Node3D).global_transform * Transform3D(Basis(), po.KISTE), 0.6, "geld", "VERKAUFEN", 0.35, hat_holz, _verkaufen))
-	return out
+	return out.filter(func(k): return not main.baustellen.kreis_zu(k.id))
 
 
 func _kreis(id: String, pos: Vector3, ry: float, art: String, text: String, halt: float, kann: Callable, tun: Callable) -> Dictionary:
@@ -259,6 +260,9 @@ func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 		for k in liste:
 			if k.art == "geld" and k.id != "hafen" and (k.pos as Vector3).distance_to(p) < ziel.distance_to(p):
 				ziel = k.pos
+	var gold: bool = ziel == Vector3.INF and draussen and main.overlay_kind == ""
+	if gold:  # Update 155: im Camp zur empfohlenen Verbesserung, sobald das Geld reicht
+		ziel = main.raten.weg_ziel(p)
 	var an := ziel != Vector3.INF and ziel.distance_to(p) > PFEIL_WEG
 	if pfeile == null:
 		if not an:
@@ -267,6 +271,7 @@ func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 	pfeile.visible = an
 	if not an:
 		return
+	pf_mat.albedo_color = Color(1.0, 0.8, 0.25) if gold else Color(0.6, 1.0, 0.45)
 	pf_t = fmod(pf_t + delta * 1.6, 1.0)
 	var dir := (ziel - p).normalized()
 	var weit := ziel.distance_to(p) - R
@@ -290,6 +295,7 @@ func _pfeile_bauen() -> void:
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.albedo_color = Color(0.6, 1.0, 0.45)
+	pf_mat = m
 	st.set_material(m)
 	pfeile = MultiMeshInstance3D.new()
 	pfeile.name = "KreisPfeile"

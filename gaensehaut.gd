@@ -9,8 +9,6 @@ extends Node
 
 var main: Node
 var headless := false
-var queue: Array = []
-var busy := false
 var probe_alt := -1.0
 var karten: Array = []        # Client: meine 3 Karten (Schluessel), leer = keine offen
 var gezogen := -1
@@ -34,83 +32,10 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- Banner
 
-func banner(titel: String, unter: String, zeile: String, farbe: Color, icon: String, ton := "buy") -> void:
+func banner(titel: String, unter: String, zeile: String, farbe: Color, icon: String, ton := "pling") -> void:
 	if headless:
 		return
-	if queue.size() >= 3:  # nie eine lange Schlange alter Meldungen
-		queue.pop_front()
-	queue.append([titel, unter, zeile, farbe, icon, ton])
-	if not busy:
-		_naechstes()
-
-
-func _naechstes() -> void:
-	if queue.is_empty() or main.ui_root == null:
-		busy = false
-		return
-	busy = true
-	while main.overlay_kind != "":  # Update 147 (Adrian: "im Weg, wenn man was drücken will"): nie über einem offenen Fenster
-		await get_tree().create_timer(0.3).timeout
-	var d: Array = queue.pop_front()
-	var p := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.22, 0.12, 0.05, 0.95)
-	sb.border_color = d[3]
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(12)
-	sb.shadow_color = Color(0, 0, 0, 0.5)
-	sb.shadow_size = 6
-	sb.content_margin_left = 16
-	sb.content_margin_right = 18
-	sb.content_margin_top = 7
-	sb.content_margin_bottom = 8
-	p.add_theme_stylebox_override("panel", sb)
-	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var r := HBoxContainer.new()
-	r.add_theme_constant_override("separation", 12)
-	p.add_child(r)
-	if str(d[4]) != "":
-		var ic := TextureRect.new()
-		ic.texture = main.icon_tex(d[4])
-		ic.custom_minimum_size = Vector2(48, 48)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		r.add_child(ic)
-	var v := VBoxContainer.new()
-	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	r.add_child(v)
-	var t: Label = main._lbl(v, 25, d[3])
-	t.text = d[0]
-	t.add_theme_font_override("font", main.font_bold)
-	if str(d[1]) != "":
-		main._lbl(v, 17, Color(1, 0.95, 0.85)).text = d[1]
-	if str(d[2]) != "":
-		main._lbl(v, 17, Color(0.55, 1, 0.5)).text = d[2]
-	for c in p.find_children("*", "Control", true, false):  # sonst fängt das Banner den Mausklick ab
-		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	main.ui_root.add_child(p)
-	p.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	p.offset_top = 84.0
-	await get_tree().process_frame
-	if not is_instance_valid(p):
-		_naechstes()
-		return
-	p.offset_left = -p.size.x * 0.5
-	p.offset_right = p.size.x * 0.5
-	p.pivot_offset = p.size * 0.5
-	p.scale = Vector2(0.2, 0.2)
-	main.play_sfx(d[5], null, 0.0)
-	var tw := p.create_tween()
-	tw.tween_property(p, "scale", Vector2(1.05, 1.05), 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(p, "scale", Vector2.ONE, 0.12)
-	tw.tween_property(p, "modulate", Color(1.4, 1.3, 1.0), 0.12)
-	tw.tween_property(p, "modulate", Color.WHITE, 0.25)
-	tw.tween_interval(1.8)
-	tw.tween_property(p, "modulate:a", 0.0, 0.35)
-	tw.parallel().tween_property(p, "position:y", p.position.y - 30.0, 0.35)
-	tw.tween_callback(func():
-		p.queue_free()
-		_naechstes())
+	main.meld.gross(titel, unter, zeile, farbe, icon, ton)
 
 
 # ---------------------------------------------------------------- Momente (Host ruft per rpc)
@@ -118,7 +43,7 @@ func _naechstes() -> void:
 ## "+8 % Schaden" -> 8.0 und die Einheit, damit man Gesamt vorher/nachher zeigen kann
 static func zahl(desc: String) -> Array:
 	var re := RegEx.new()
-	re.compile("([+-]?[0-9]+(?:\\.[0-9]+)?)\\s*(%|x)?")
+	re.compile("([+-]?[0-9]+(?:\\.[0-9]+)?)\\s*(%|x|s\\b|m\\b)?")
 	var m := re.search(desc)
 	if m == null:
 		return []
@@ -128,7 +53,7 @@ static func zahl(desc: String) -> Array:
 static func gesamt(z: Array, lvl: int) -> String:
 	var v: float = float(z[0]) * lvl
 	var s := ("%d" % int(round(v))) if absf(v - round(v)) < 0.01 else ("%.2f" % v).rstrip("0")
-	return ("+" if v > 0 else "") + s + (" %" if str(z[1]) == "%" else str(z[1]))
+	return ("+" if v > 0 else "") + s + (str(z[1]) if str(z[1]) in ["", "x"] else " " + str(z[1]))
 
 
 @rpc("authority", "call_local", "reliable")

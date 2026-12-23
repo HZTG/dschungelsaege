@@ -1,11 +1,14 @@
 extends Node
 ## Update 147 große Hallen (Adrian: "nicht so viele kleine Stationen, sondern mehrere größere", "erkennen, was da passiert"):
 ## Werkstatt, Holzlager und Markthalle. Die Stationen darin bleiben, was sie sind, jede steht in ihrer eigenen Bucht.
-## Am Balken über jeder Bucht hängt ein Brett: Name und was man dort macht. Plätze: lagerplan.gd (HALLEN, PLAN). Modell: art/hallen.py.
+## Am Balken über jeder Bucht hängt ein Brett: Name und was man dort macht. Plätze: lagerplan.gd (HALLEN, PLAN). Modelle: art/werkhallen.py, art/handel.py.
 
 const LP := preload("res://lagerplan.gd")
-const GLB := "res://models/hallen.glb"
+const HANDEL := "res://models/handel.glb"  # Update 149: Markthalle mit Zeltkuppeln, Luftschiff-Hafen, Riesen-Rucksack (art/handel.py)
 const TRAUFE := 4.0
+## Update 149: Werkstatt und Lager haben eigene Häuser (art/werkhallen.py)
+const GLB2 := "res://models/werkhallen.glb"
+const NAH := 60.0  # nur so nah an der Kamera wird etwas bewegt
 ## Station -> [Name, was man dort macht]
 const BUCHT := {
 	"werkbank": ["WERKBANK", "Basteln und Camp ausbauen"], "AxtStaender": ["ÄXTE", "Axt wechseln und verbessern"],
@@ -18,6 +21,9 @@ const BUCHT := {
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 var schilder: Array = []
+var blatt: MeshInstance3D  # Riesen-Sägeblatt auf der Werkstatt, dreht sich langsam
+var ballon: Node3D
+var windsack: Node3D
 
 
 static func in_halle(k: String) -> bool:
@@ -35,8 +41,14 @@ func bauen() -> void:
 		if not headless or "--u109check" in OS.get_cmdline_user_args():
 			var mi := MeshInstance3D.new()
 			mi.name = "Hallenbau"
-			mi.mesh = main.glb_mesh(GLB, h)
+			mi.mesh = main.glb_mesh(HANDEL if h == "Markthalle" else GLB2, h)
 			n.add_child(mi)
+			if h == "Werkstatthalle":
+				blatt = MeshInstance3D.new()
+				blatt.mesh = main.glb_mesh(GLB2, "HallenBlatt")
+				blatt.position = main.glb_pos(GLB2, "HallenBlatt")
+				blatt.name = "Hallenbau_Blatt"
+				n.add_child(blatt)
 		var b := float(e[3])
 		var t := float(e[4])
 		var body := StaticBody3D.new()
@@ -44,7 +56,7 @@ func bauen() -> void:
 		_wand(body, Vector3(b, 3.2, 0.2), Vector3(0, 1.6, t * 0.5 - 0.12))
 		for s in [-1.0, 1.0]:
 			_wand(body, Vector3(0.2, 3.2, t * 0.62), Vector3(s * (b * 0.5 - 0.12), 1.6, t * 0.19))
-		_brett(n, str(e[5]), Vector3(0, TRAUFE + 1.75, -t * 0.5 + 0.23), 7.0, 0.95, 60.0)
+		_brett(n, str(e[5]), Vector3(0, TRAUFE + 1.75, -t * 0.5 + (-0.69 if h == "Markthalle" else 0.23)), 7.0, 0.95, 60.0)
 		for k in BUCHT:
 			if _halle(k) != h:
 				continue
@@ -53,6 +65,11 @@ func bauen() -> void:
 			_wand(body, Vector3(0.32, 4.0, 0.32), Vector3(l.x + float(LP.PLAN[k][3]) * 0.5 + 0.6, 2.0, -t * 0.5 + 0.25))
 			_brett(n, BUCHT[k][0], Vector3(l.x, TRAUFE - 0.63, -t * 0.5 + 0.165), breit, 0.36, 28.0)
 			_brett(n, BUCHT[k][1], Vector3(l.x, TRAUFE - 0.99, -t * 0.5 + 0.165), breit, 0.23, 18.0)
+	_brett(main.station_nodes["rucksack"], "RUCKSACK-LADEN", Vector3(0, 4.5, -3.0), 3.1, 0.46, 60.0)
+	if not headless:
+		var hafen: Node3D = main.station_nodes["hafen"]
+		ballon = main.funktionen.teil(hafen, "handel", "HafenBallon", Vector3(-2.5, 0.3, 1.2))
+		windsack = main.funktionen.teil(hafen, "handel", "HafenWindsack", Vector3(1.0, 6.3, 2.75))
 
 
 static func _halle(k: String) -> String:
@@ -88,16 +105,33 @@ func _brett(n: Node3D, text: String, pos: Vector3, breit: float, hoch: float, we
 	schilder.append(l)
 
 
+## Fesselballon wiegt sich am Seil, Windsack flattert
+func _process(delta: float) -> void:
+	if headless:
+		set_process(false)
+		return
+	if not schilder.is_empty():
+		_einpassen()
+	if blatt and main.local_player and main.local_player.global_position.distance_squared_to(blatt.global_position) < 3600.0:
+		blatt.rotate_z(-delta * 0.8)
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or cam.global_position.distance_to(ballon.global_position) > NAH:
+		return
+	var z := Time.get_ticks_msec() / 1000.0
+	ballon.rotation = Vector3(sin(z * 0.5) * 0.05, sin(z * 0.17) * 0.6, sin(z * 0.63) * 0.05)
+	windsack.rotation = Vector3(0, sin(z * 0.4) * 0.5, sin(z * 2.3) * 0.08)
+
+
 ## Die Schriftart gibt es erst nach dem Aufbau der Oberfläche: dann jede Schrift auf ihr Brett einpassen
-func _process(_delta: float) -> void:
-	if main.font_bold == null and not headless:
+func _einpassen() -> void:
+	if main.font_bold == null:
 		return
 	for l in schilder:
 		var platz: Vector2 = l.get_meta("brett")
 		l.font = main.font_bold
 		var w: float = main.font_bold.get_string_size(tr(l.text), HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x
 		l.pixel_size = minf(platz.x / maxf(w, 1.0), platz.y / 96.0)
-	set_process(false)
+	schilder.clear()
 
 
 func selbsttest() -> Array:

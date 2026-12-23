@@ -9,14 +9,14 @@ var headless := false
 const HOLD_S := 0.6
 ## Fenster-Ton je Station (leichte Einfaerbung des Holzrahmens)
 const STIL := {
-	"schmiede": Color(1.0, 0.86, 0.78), "teich": Color(0.82, 0.93, 1.0), "halle": Color(1.0, 0.85, 1.0), "altar": Color(0.9, 0.92, 0.95),
+	"schmiede": Color(1.0, 0.86, 0.78), "teich": Color(0.82, 0.93, 1.0), "altar": Color(0.9, 0.92, 0.95),
 	"tierhaus": Color(1.0, 0.95, 0.82), "sterne": Color(0.78, 0.82, 1.0), "opa": Color(1.0, 0.9, 0.78), "geheim": Color(0.88, 1.0, 0.86),
 	"erfinder": Color(0.86, 0.95, 1.0), "fabrik": Color(0.92, 0.92, 0.92), "aexte": Color(1.0, 0.88, 0.8), "rucksack": Color(0.95, 1.0, 0.88),
 	"denkmal": Color(1.0, 0.95, 0.8), "einstellungen": Color(0.92, 0.95, 1.0),
 }
 const LADE_TIPPS := [
 	"Ein Baum fällt in die Richtung, in die du schaust. Pass auf deine Freunde auf!",
-	"Triff den Kritisch-Ring am Stamm für doppelten Schaden.",
+	"Triff die weiche Stelle in der Rinde. Das macht dreifachen Schaden.",
 	"Opa Ewald am Lagerfeuer kennt die ganze Dschungel-Sage.",
 	"Dein Begleiter leuchtet nachts wie eine kleine Laterne.",
 	"Unterm Geschenke-Baum liegt jeden Tag ein Tages-Geschenk.",
@@ -211,10 +211,15 @@ func figur(parent: Node) -> void:
 
 # ---------------------------------------------------------------- Ladebild
 
+const LADE_RUHIG := 6        # so viele flüssige Bilder hintereinander, dann ist die Welt da
+const LADE_MAX_MS := 2500
+
+var lade_ebene: CanvasLayer
 func ladebild() -> void:
-	if headless:
+	if headless or is_instance_valid(lade_ebene):
 		return
 	var cl := CanvasLayer.new()
+	lade_ebene = cl
 	cl.layer = 90
 	add_child(cl)
 	var bg := ColorRect.new()
@@ -231,6 +236,10 @@ func ladebild() -> void:
 	var tr := TextureRect.new()
 	tr.texture = main.icon_tex(LADE_BILD[k % LADE_BILD.size()])
 	tr.custom_minimum_size = Vector2(220, 220)
+	var foto: Texture2D = main.welten.lade_bild() if main.welten and multiplayer.is_server() else null  # Update 158: eigenes Foto statt Bildchen
+	if foto:
+		tr.texture = foto
+		tr.custom_minimum_size = Vector2(560, 315)
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	v.add_child(tr)
@@ -240,7 +249,14 @@ func ladebild() -> void:
 	var l: Label = main._lbl(v, 20, Color(1, 0.95, 0.85))
 	l.text = "Tipp: " + LADE_TIPPS[k]
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# Update 152: nur so lange, wie die ersten Bilder wirklich stocken (vorher immer 2,3 Sekunden)
+	var ab := Time.get_ticks_msec()
+	var ruhig := 0
+	while ruhig < LADE_RUHIG and Time.get_ticks_msec() - ab < LADE_MAX_MS:
+		var t0 := Time.get_ticks_msec()
+		await get_tree().process_frame
+		ruhig = ruhig + 1 if Time.get_ticks_msec() - t0 < 50 else 0
+	Engine.set_meta("lade_ms", Time.get_ticks_msec() - ab)  # für die Ruckel-Messung (ruckel.gd)
 	var tw := bg.create_tween()
-	tw.tween_interval(1.6)
-	tw.tween_property(bg, "modulate:a", 0.0, 0.7)
+	tw.tween_property(bg, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(cl.queue_free)

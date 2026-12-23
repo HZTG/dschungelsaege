@@ -71,7 +71,7 @@ func upgs(st: String) -> Array:
 
 func ausbau_preis(st: String) -> float:
 	var n := stufe(st) + 1
-	return main.zone_price(ST_ZONE[n]) * 0.5 if n <= MAX_STUFE else 0.0
+	return main.zone_preis_fest(ST_ZONE[n]) * 0.5 if n <= MAX_STUFE else 0.0
 
 
 ## "" = kann ausgebaut werden, sonst der Grund
@@ -81,6 +81,10 @@ func ausbau_lock(st: String) -> String:
 		return "Höchste Stufe erreicht"
 	if main.unlocked_zone < ST_ZONE[n]:
 		return "Ab Zone %d" % ST_ZONE[n]
+	if main.baustellen.zu(st):
+		return "Steht noch nicht, erst bauen lassen"
+	if main.baustellen.offen().has("st:" + st):
+		return "Der Baumeister ist schon dran"
 	return ""
 
 
@@ -116,6 +120,7 @@ const ARBEIT := [AABB(Vector3(2.2, 0.1, -1.0), Vector3(2.2, 2.5, 1.4)), AABB(Vec
 const DEKO_PLATZ := AABB(Vector3(-3.4, 0.1, -1.2), Vector3(5.6, 3.7, 2.4))  # Ausbau-Wand und die Teile der Stufen 2-5 neben der Station
 const HUT_PLATZ := AABB(Vector3(-3.9, 0.1, -3.7), Vector3(7.8, 4.6, 7.0))
 const BM_GLB := "res://models/baumeister.glb"
+const HAUS_GLB := "res://models/werkviertel.glb"  # Update 149: art/werkviertel.py
 ## Tisch-Plätze in der Hütte (Eingang bei -Z): hinten drei, links und rechts je zwei, alle schauen zur Mitte
 const TISCH_PLATZ := [[Vector3(-2.2, 0, 2.2), 0.0], [Vector3(0, 0, 2.2), 0.0], [Vector3(2.2, 0, 2.2), 0.0],
 	[Vector3(-2.85, 0, 0.5), -PI / 2], [Vector3(-2.85, 0, -1.3), -PI / 2], [Vector3(2.85, 0, 0.5), PI / 2], [Vector3(2.85, 0, -1.3), PI / 2]]
@@ -208,8 +213,13 @@ func _huette_bauen() -> void:
 		alt.visible = false
 	hut.visible = true
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh(BM_GLB, "BaumHuette")
+	mi.mesh = main.glb_mesh(HAUS_GLB, "BaumHuette")
 	hut.add_child(mi)
+	var last := MeshInstance3D.new()  # Bretter am Kran, pendeln (main._camp2_tick)
+	last.mesh = main.glb_mesh(HAUS_GLB, "KranLast")
+	last.position = Vector3(-2.75, 7.1, -3.3)
+	last.add_to_group("camp_sway")
+	hut.add_child(last)
 	var body := StaticBody3D.new()
 	for w in [[Vector3(7.4, 2.9, 0.3), Vector3(0, 1.45, 3.0)], [Vector3(0.3, 2.9, 5.6), Vector3(-3.6, 1.45, 0.3)],
 			[Vector3(0.3, 2.9, 5.6), Vector3(3.6, 1.45, 0.3)], [Vector3(0.3, 2.9, 0.3), Vector3(-1.2, 1.45, -3.0)],
@@ -296,6 +306,8 @@ var _tc_m: Array = []
 var _tc_b: Array[AABB] = []
 var _tc_c: PackedVector3Array = PackedVector3Array()
 var _tc_frame := -1
+var _tc_g := {}            # Raster-Feld -> Nummern: sonst geht jede Probe-Stelle alle 2500 Modelle durch
+const TC_FELD := 16.0
 
 
 func _treffer_boxen(n: Node3D, alle: Array) -> void:
@@ -304,6 +316,7 @@ func _treffer_boxen(n: Node3D, alle: Array) -> void:
 	_tc_m = []
 	_tc_b = []
 	_tc_c = PackedVector3Array()
+	_tc_g = {}
 	for mi in alle:
 		if not is_instance_valid(mi) or not mi.is_inside_tree():
 			continue
@@ -317,6 +330,7 @@ func _treffer_boxen(n: Node3D, alle: Array) -> void:
 		_tc_m.append(mi)
 		_tc_b.append(b)
 		_tc_c.append(b.get_center())
+		_tc_g.get_or_add(Vector2i(floori(_tc_c[-1].x / TC_FELD), floori(_tc_c[-1].z / TC_FELD)), []).append(_tc_c.size() - 1)
 
 
 func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
@@ -326,7 +340,11 @@ func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 	if not is_same(alle, _tc_src) or _tc_n != n or Engine.get_process_frames() != _tc_frame:
 		_tc_frame = Engine.get_process_frames()
 		_treffer_boxen(n, alle)
-	for i in _tc_m.size():
+	var nah := []  # Kisten sind höchstens 8 m groß: die Mitte liegt in diesen Feldern
+	for fx in range(floori((welt.position.x - 4.0) / TC_FELD), floori((welt.end.x + 4.0) / TC_FELD) + 1):
+		for fz in range(floori((welt.position.z - 4.0) / TC_FELD), floori((welt.end.z + 4.0) / TC_FELD) + 1):
+			nah.append_array(_tc_g.get(Vector2i(fx, fz), []))
+	for i in nah:
 		if _tc_c[i].distance_squared_to(np) > 900.0:  # zuerst der billige Abstand (die meisten sind weit weg)
 			continue
 		if _tc_b[i].intersects(welt) and is_instance_valid(_tc_m[i]):
@@ -340,11 +358,11 @@ func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 		var d: Node3D = tische[st].deko
 		if d != n and d.is_inside_tree() and (d.global_transform * DEKO_PLATZ).intersects(welt):
 			out.append(d)
-	if main.umzug:  # Update 113: grosse Stationen (Teich, Landeplatz) fängt der Mesh-Test oben nicht, ihr Grundriss ist belegt
+	if main.station_nodes:  # Update 113: grosse Stationen (Teich, Landeplatz) fängt der Mesh-Test oben nicht, ihr Grundriss ist belegt
 		for k in main.station_nodes:
 			var sn: Node3D = main.station_nodes[k]
 			if sn != n and is_instance_valid(sn) and sn.is_inside_tree() and not sn.is_ancestor_of(n) and not n.is_ancestor_of(sn) \
-					and sn.global_position.distance_to(n.global_position) < 30.0 and (sn.global_transform * main.umzug._box(k)).intersects(welt):
+					and sn.global_position.distance_to(n.global_position) < 30.0 and (sn.global_transform * _grundriss(k)).intersects(welt):
 				out.append(sn)
 	var space: PhysicsDirectSpaceState3D = n.get_world_3d().direct_space_state if n.is_inside_tree() else null
 	if space == null:
@@ -363,6 +381,13 @@ func _treffer(n: Node3D, alle: Array, platz := PLATZ) -> Array:
 		if co and not (co is CharacterBody3D) and not out.has(co):
 			out.append(co)
 	return out
+
+
+var grundriss := {}  # Station -> Kiste um alle ihre Modelle (lokal), Stationen stehen fest
+func _grundriss(k: String) -> AABB:
+	if not grundriss.has(k):
+		grundriss[k] = _aabb(main.station_nodes[k])
+	return grundriss[k]
 
 
 func _aabb(sn: Node3D) -> AABB:
@@ -485,11 +510,7 @@ func _cam() -> Camera3D:
 	return lp.cam if lp and is_instance_valid(lp) and lp.cam else null
 
 
-var hut_fremd: Array = []  # Update 105: Karte am Modelltisch (gesetzt im Blick-Test, gezeigt in _karte_zeigen)
-
-
 func target(pos: Vector3) -> Array:
-	hut_fremd = []
 	var cam := _cam()
 	if cam == null or main.overlay_kind != "" or main.build_mode:
 		ziel = []
@@ -510,12 +531,10 @@ func target(pos: Vector3) -> Array:
 			if d > best:
 				best = d
 				t = pk[1]
-	ziel = []
-	if not t.is_empty():  # Update 105 (Adrian: "anstatt in der bauhütte ... direkt am Baum"): hier wird nichts mehr gekauft
-		var st2: String = main.stationen.station_von(t[2]) if str(t[1]) == "upg" else str(t[2])
-		hut_fremd = [(tische[st2].node as Node3D).global_transform * Vector3(0.9, 1.2, 0), main.icon_tex("st_" + st2),
-			"[b]%s[/b]  %s\nEin Modell der echten Station.\nUpgrades gibt es an [b]deinem Baum[/b] (Kompass: Mein Baum)." % [main.BUILDINGS[st2].name, "★".repeat(stufe(st2))]]
-	return []
+	if not t.is_empty() and str(t[1]) == "upg":  # Upgrades kauft man am eigenen Baum, am Modelltisch gibt man den Ausbau in Auftrag (Update 149)
+		t = ["st", "ausbau", station_von(t[2])]
+	ziel = t
+	return t
 
 
 func grund(t: Array) -> String:
@@ -535,7 +554,7 @@ func prompt(t: Array) -> String:
 	var why := ausbau_lock(st)
 	if why != "":
 		return ""
-	return "[E] Ausbauen"
+	return "[E] Baumeister beauftragen"
 
 
 func use(t: Array) -> void:
@@ -638,8 +657,6 @@ func _karte_zeigen() -> void:
 			return
 	var cam := _cam()
 	var t: Array = ziel if main.overlay_kind == "" else []
-	if t.is_empty() and fremd.is_empty() and not hut_fremd.is_empty() and main.overlay_kind == "":
-		fremd = hut_fremd
 	# Manche Dinge melden ihre Karte nur alle paar Bilder, der Talent-Baum leert das Feld aber in jedem:
 	# kurz festhalten, sonst flackert die Karte (Schnitzerin Lotte)
 	if main.overlay_kind != "" or not t.is_empty():
@@ -736,6 +753,9 @@ func req_ausbau(st: String) -> void:
 		return
 	main.wood_store -= h
 	main.money -= p
+	if not main.baustellen.alle:  # Update 149: der Baumeister baut es mit Gerüst, fertig wird es in baustellen._fertigstellen
+		main.baustellen.beginnen("st:" + st, main.baustellen.dauer_ausbau(n), main._pname(s))
+		return
 	migrieren()
 	main.prog.st_lvl[st] = n
 	main._fill_racks()

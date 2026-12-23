@@ -37,6 +37,12 @@ func bauen() -> void:
 	main.ui_root.add_child(bar)
 
 
+## Handy: so groß, wie zwischen Joystick und Knöpfen Platz ist
+func anpassen() -> void:
+	bar.pivot_offset = Vector2(FELDER * BREIT * 0.5, HOCH)
+	bar.scale = Vector2.ONE * clampf((main.ui_root.size.x - 770.0) / (FELDER * BREIT), 0.85, 1.25)
+
+
 # ---------------------------------------------------------------- Belegung
 
 func item(platz: int) -> String:
@@ -45,6 +51,8 @@ func item(platz: int) -> String:
 
 
 func menge(k: String) -> int:
+	if k == "gitarre":  # gehört einem oder nicht, liegt nie im Rucksack
+		return int(main.funktionen != null and main.funktionen.gitarre.meine())
 	return int(main.my_inv.get(k, 0))
 
 
@@ -77,6 +85,8 @@ func inventar(neu: Dictionary, alt: Dictionary) -> void:
 	var l: Array = main.cfg.leiste.duplicate()
 	l.resize(FELDER - ERSTE)
 	var geaendert := false
+	neu = neu.duplicate()
+	neu["gitarre"] = menge("gitarre")
 	for k in main.ITEMS:
 		if str(main.ITEMS[k].use) == "" or int(neu.get(k, 0)) <= 0 or l.has(k):
 			continue
@@ -90,7 +100,7 @@ func inventar(neu: Dictionary, alt: Dictionary) -> void:
 		main._save_settings()
 	if not alt.is_empty():
 		for i in l.size():
-			if l[i] != null and int(neu.get(l[i], 0)) > int(alt.get(l[i], 0)):
+			if l[i] != null and l[i] != "gitarre" and int(neu.get(l[i], 0)) > int(alt.get(l[i], 0)):
 				huepfer[i + ERSTE] = Time.get_ticks_msec()
 
 
@@ -110,6 +120,8 @@ func item_dran() -> String:
 
 ## Taste 1 bis 9. true = war für die Leiste
 func taste(event: InputEvent) -> bool:
+	if main.funktionen and main.funktionen.gitarre.taste(event):
+		return true
 	for i in FELDER:
 		if event.is_action_pressed("item%d" % (i + 1)):
 			waehlen(i, true)
@@ -157,6 +169,9 @@ func benutzen() -> void:
 
 ## Eine Sache benutzen (auch aus dem Rucksack)
 func nutzen(k: String) -> void:
+	if k == "gitarre":
+		main.funktionen.gitarre.klick()
+		return
 	if main.RAUCH.has(k):
 		main.rauchen.benutzen(k)
 		return
@@ -174,13 +189,13 @@ static func verb(k: String) -> String:
 		return "Aufessen"
 	if k.begins_with("trank"):
 		return "Trinken"
-	return {"zigarette": "Rauchen", "joint": "Rauchen", "zigarre": "Rauchen", "feuerwerk": "Zünden", "karte": "Lesen", "kiste": "Aufmachen", "glueck": "Ziehen"}.get(k, "Benutzen")
+	return {"zigarette": "Rauchen", "joint": "Rauchen", "zigarre": "Rauchen", "feuerwerk": "Zünden", "karte": "Lesen", "kiste": "Aufmachen", "glueck": "Ziehen", "gitarre": "Spielen"}.get(k, "Benutzen")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if wahl < ERSTE or main == null or not main.in_game or main.build_mode or main.overlay_kind != "" or main.local_player == null:
 		return
-	if event.is_action_pressed("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and main.local_player._playing():
+	if event.is_action_pressed("chop") and main.steuert() and main.local_player._playing():
 		benutzen()
 
 
@@ -216,7 +231,8 @@ func _process(_delta: float) -> void:
 		zeige.rpc(k)
 	if headless:
 		return
-	bar.queue_redraw()
+	if not main.mobile or Engine.get_process_frames() % 4 == 0:
+		bar.queue_redraw()
 	for p in main.players_node.get_children():
 		if p.get("tool_pivot"):
 			_in_hand(p, str(hand.get(p.peer_id, "")))
@@ -226,12 +242,12 @@ func _in_hand(p: Node, k: String) -> void:
 	var arbeitet: bool = p.hammer_t > 0.0 or (p.is_local() and main.build_mode)
 	var affe: bool = main.schleichen.haelt(p.peer_id)  # hat einen Affenschwanz in der Hand
 	p.tool_pivot.visible = (k == "" or arbeitet) and not affe
-	var ist: bool = k != "" and k != "#waffe" and not arbeitet and not affe and not main.rauchen.zeigt(p.peer_id, k)
+	var ist: bool = k != "" and k != "#waffe" and k != "gitarre" and not arbeitet and not affe and not main.rauchen.zeigt(p.peer_id, k)  # Gitarre: gitarre.gd hält sie mit beiden Händen
 	_modell(p.arm_r, k if ist else "", Vector3(0, -0.5, -0.12), 0.3, Vector3(PI / 2, 0, 0))
 	if p.view_pivot:
 		p.vtool.visible = p.tool_pivot.visible
 		var isst: bool = main.haende and main.haende.anim == "essen"
-		_modell(p.view_pivot, k if ist and not isst else "", Vector3(0, 0.05, -0.04), 0.26, Vector3(0.1, 0.6, 0))
+		_modell(p.view_pivot, k if ist and not isst else "", Vector3(0, 0.0, -0.05), 0.26, Vector3(0.1, 0.6, 0))
 
 
 func _modell(an: Node3D, k: String, pos: Vector3, gr: float, dreh: Vector3) -> void:
@@ -299,8 +315,9 @@ func _malen() -> void:
 		var bild := _bild(i)
 		if bild:
 			bar.draw_texture_rect(bild, Rect2(r.get_center() - Vector2(20, 18), Vector2(40, 40)), false, Color.WHITE if voll else Color(0.25, 0.22, 0.2, 0.55))
-		bar.draw_string_outline(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.1, 0.05, 0.02))
-		bar.draw_string(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.9, 0.55))
+		if not main.mobile:  # am Handy tippt man das Feld an
+			bar.draw_string_outline(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 5, Color(0.1, 0.05, 0.02))
+			bar.draw_string(f, r.position + Vector2(6, 16), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.9, 0.55))
 		if i >= ERSTE and voll and main.rauchen.brennt(main._my_id()) == item(i):  # brennt: so viel ist noch übrig
 			var br: float = (r.size.x - 14.0) * main.rauchen.rest(main._my_id())
 			bar.draw_rect(Rect2(r.position.x + 7, r.position.y + 21, r.size.x - 14, 4), Color(0.1, 0.05, 0.02, 0.7))
@@ -316,9 +333,11 @@ func _malen() -> void:
 		var a := clampf(float(name_bis - jetzt) / 400.0, 0.0, 1.0)
 		var k := item_dran()
 		var zeile: String = tr(main.tool_name()) if wahl == 0 else (tr(_waffen_name()) if wahl == 1 else "%s: %s" % [tr(main.ITEMS[k].name), tr(str(main.ITEMS[k].use))] if k != "" else "")
-		if wahl > 0 and zeile != "":
+		if wahl > 0 and zeile != "" and not main.mobile:
 			zeile += "   " + tr("(Linksklick)")
 		var pos := Vector2(-150, -14)
+		if main.mobile and main.faehig.slots.keys().any(func(s): return main.faehig.stufe(s) > 0):
+			pos.y -= (main.faehig.FINGER + 12.0) / bar.scale.y  # über den Fähigkeiten
 		bar.draw_string_outline(f, pos, zeile, HORIZONTAL_ALIGNMENT_CENTER, FELDER * BREIT + 300, 18, 8, Color(0.08, 0.04, 0.02, a))
 		bar.draw_string(f, pos, zeile, HORIZONTAL_ALIGNMENT_CENTER, FELDER * BREIT + 300, 18, Color(1, 0.96, 0.85, a))
 

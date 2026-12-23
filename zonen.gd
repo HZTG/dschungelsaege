@@ -111,7 +111,6 @@ var s_extra := 0.0
 var s_hell := 0.95
 var nebel := 0.0           # welt2.licht addiert das auf die Nebel-Dichte
 var nebel_vol: FogVolume
-var titel: Label
 var titel_cd := {}
 var tore := {}             # "z,k" -> Node3D
 var tor_t := 0.0
@@ -182,24 +181,6 @@ func bauen() -> void:
 	root.add_child(glueh)
 
 
-func _titel_bauen() -> void:
-	titel = Label.new()
-	titel.add_theme_font_size_override("font_size", 46)
-	titel.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
-	titel.add_theme_color_override("font_outline_color", Color(0.12, 0.08, 0.04))
-	titel.add_theme_constant_override("outline_size", 14)
-	if main.font_bold:
-		titel.add_theme_font_override("font", main.font_bold)
-	titel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	titel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	titel.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	titel.offset_left = -500.0
-	titel.offset_right = 500.0
-	titel.offset_top = 96.0
-	titel.modulate.a = 0.0
-	main.ui_root.add_child(titel)
-
-
 # ---------------------------------------------------------------- Orte (nur vom Ort abhängig)
 
 ## Landmarke eines Blocks: [Mitte, Art, Drehung, Kreise [[Weltpunkt, Radius]...]] oder []
@@ -222,28 +203,50 @@ func kennt(key: Vector2i) -> bool:
 	return _site_cache.has(key)
 
 
+## site() stückweise bis zur Uhrzeit ende (Mikrosekunden): true, sobald das Ergebnis da ist. Am Stück dauert es bis 80 ms.
+func vorrechnen(key: Vector2i, ende: int) -> bool:
+	for d in [Vector2i.ZERO, Vector2i(-1, -1), Vector2i(-1, 0), Vector2i(-1, 1), Vector2i(0, -1)]:
+		_roh(key + d, ende)
+		if not _roh_cache.has(key + d):
+			return false
+		if d == Vector2i.ZERO and _roh_cache[key].is_empty():
+			break
+	site(key)
+	return true
+
+
 const SPANNE := 14.5  # grösster Abstand eines Ort-Kreises (Rand) von der Ort-Mitte
 var _roh_cache := {}
+var _roh_halb := {}  # angefangene Suchen: Block -> [Zufall, nächster Versuch, Bäume ringsum]
 
 
-func _roh(key: Vector2i) -> Array:
+func _roh(key: Vector2i, ende := 0) -> Array:
 	if _roh_cache.has(key):
 		return _roh_cache[key]
 	var out := []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key * 17 + Vector2i(127, 9))
+	var ab := 0
 	var z0: int = main.zone_at(Vector3((key.x + 0.5) * CELL, 0, (key.y + 0.5) * CELL))
 	var wurf := z0 <= 14 or hash(key * 31 + Vector2i(5, 140)) % 1000 < BLICK_ANTEIL * 1000.0
 	if wurf or absi(z0 - 13) <= 1 or absi(z0 - 15) <= 1 or absi(z0 - 19) <= 1 or absi(z0 - 20) <= 1 or absi(z0 - 24) <= 1:
 		var felder := {}  # 4-m-Feld -> Bäume ringsum: enge Stellen schnell aussortieren
-		for dx in range(-1, 2):
+		if _roh_halb.has(key):
+			rng = _roh_halb[key][0]
+			ab = _roh_halb[key][1]
+			felder = _roh_halb[key][2]
+			_roh_halb.erase(key)
+		for dx in (range(-1, 2) if felder.is_empty() else []):
 			for dz in range(-1, 2):
 				for i in main.chunk_trees.get(key + Vector2i(dx, dz), PackedInt32Array()):
 					var f := Vector2i((main.t_pos[i] / 4.0).floor())
 					if not felder.has(f):
 						felder[f] = []
 					felder[f].append(i)
-		for versuch in (120 if z0 <= 12 else 24):  # ein paar Stellen im Block probieren, die erste freie gilt
+		for versuch in range(ab, 120 if z0 <= 12 else 24):  # ein paar Stellen im Block probieren, die erste freie gilt
+			if ende > 0 and Time.get_ticks_usec() > ende:
+				_roh_halb[key] = [rng, versuch, felder]
+				return []
 			var p := Vector3((key.x + rng.randf_range(0.1, 0.9)) * CELL, 0, (key.y + rng.randf_range(0.1, 0.9)) * CELL)
 			var rot := rng.randf() * TAU
 			var z: int = main.zone_at(p)
@@ -321,10 +324,15 @@ func kreise(art: String, p: Vector3, rot: float) -> Array:
 	return out
 
 
+const BAUM_MAX_R := 4.0  # kein Stamm ist dicker (mit Abstand)
+
+
 ## Ist der Kreis frei von Bäumen, Wegen und den anderen Welt-Sachen? wiese = ganz auf einer Wiese.
 ## ohne = Block, dessen Landmarke nicht zählt (die eigene).
 func frei(p: Vector3, r: float, wiese: bool, z: int, ohne: Vector2i) -> bool:
 	if main._on_trail(p, r + 1.5):
+		return false
+	if main.draussen and main.draussen.spaet.frei_halten(p, r):  # Update 149: Entdeckungen der späten Zonen
 		return false
 	if main._on_trail(p, r + 4.0) and main.zone_at(p) != main.zone_at(p + main._flat(main.CENTER - p).normalized() * 34.0):
 		return false  # Platz fürs Zonen-Tor am Weg kurz hinter der Grenze
@@ -335,15 +343,13 @@ func frei(p: Vector3, r: float, wiese: bool, z: int, ohne: Vector2i) -> bool:
 			var a := TAU * k / 8.0
 			if not main._meadow(p + Vector3(cos(a), 0, sin(a)) * r * 0.8):
 				return false
-	var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
 	var p2 := Vector2(p.x, p.z)
-	for dx in range(-1, 2):
-		for dz in range(-1, 2):
-			var ids = main.chunk_trees.get(k0 + Vector2i(dx, dz))
-			if ids == null:
-				continue
-			for i in ids:
-				if main.t_pos[i].distance_to(p2) < r + main.tree_r(i) + 0.4:
+	var weit := r + BAUM_MAX_R
+	for kx in range(floori((p.x - weit) / CELL), floori((p.x + weit) / CELL) + 1):  # nur Blöcke in Reichweite, erst der billige Abstand
+		for kz in range(floori((p.z - weit) / CELL), floori((p.z + weit) / CELL) + 1):
+			for i in main.chunk_trees.get(Vector2i(kx, kz), PackedInt32Array()):
+				var d2: float = main.t_pos[i].distance_squared_to(p2)
+				if d2 < weit * weit and sqrt(d2) < r + main.tree_r(i) + 0.4:
 					return false
 	for t in main.TEMPLES:
 		if p.distance_to(t) < r + 13.0:
@@ -432,6 +438,8 @@ func masse(key: Vector2i) -> Array:
 
 ## main._spawn_random_special: Besondere Bäume nicht mitten in eine Landmarke setzen
 func weg_vom_ort(p: Vector3, r: float) -> Vector3:
+	if main.draussen:  # Update 149
+		p = main.draussen.spaet.weg_davon(p, r)
 	var k0 := Vector2i(floori(p.x / CELL), floori(p.z / CELL))
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
@@ -945,7 +953,7 @@ func _glueh_pfad(pp: Vector3, z: int) -> void:
 func licht(day: float) -> void:
 	if root == null:
 		return
-	licht_ziel(get_process_delta_time())
+	licht_ziel(main.licht_dt)
 	nebel = s_extra * w
 	if w <= 0.001:
 		if nebel_vol:
@@ -986,22 +994,13 @@ func _zone_wechsel(z: int) -> void:
 		return
 	var alt := zone_jetzt
 	zone_jetzt = z
-	if not STIMMUNG.has(z) or alt == 0:
+	if z < 1 or alt == 0:
 		return
 	var jetzt := Time.get_ticks_msec() / 1000.0
 	if jetzt < float(titel_cd.get(z, 0.0)):
 		return  # am Rand hin und her: nicht dauernd
-	titel_cd[z] = jetzt + 90.0
-	if titel == null and main.ui_root:
-		_titel_bauen()
-	if titel == null:
-		return
-	titel.text = "%s\n%s" % [str(main.ZONES[z].name).to_upper(), STIMMUNG[z][0]]
-	var tw := titel.create_tween()
-	titel.modulate.a = 0.0
-	tw.tween_property(titel, "modulate:a", 1.0, 0.8)
-	tw.tween_interval(2.6)
-	tw.tween_property(titel, "modulate:a", 0.0, 1.2)
+	titel_cd[z] = jetzt + 600.0
+	main.meld.zone(str(main.ZONES[z].name).to_upper(), STIMMUNG[z][0] if STIMMUNG.has(z) else tr("Zone %d" % z))
 
 
 ## Einzelne Geräusche der frühen Zonen (13-24 stehen in STIMMUNG)
@@ -1342,8 +1341,6 @@ func _bild(b: Array) -> void:
 		zone_jetzt = main.zone_at(b[0])
 		w = 0.0
 		licht_ziel(10.0)
-		if titel:
-			titel.visible = false
 		main.welt2.deep = smoothstep(16.0, 23.0, float(zone_jetzt))
 		await get_tree().process_frame
 	print("ZAEHL z%02d draws=%d prims=%d objekte=%d" % [zone_jetzt, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),

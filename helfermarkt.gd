@@ -275,6 +275,8 @@ func _bank_platz() -> void:
 			var s: float = float(r) * 0.5
 			if main.lplan.flaeche(q, "", 1.4) != "":  # Sachen vom Lagerfeuer-Platz stehen dort (auch wenn sie erst später geladen werden)
 				s += 5000.0
+			if s >= best:  # kann nur noch schlechter werden
+				continue
 			s += main.berufe.wertung(bank, BANK_PLATZ, alle) if main.berufe else main.stationen._treffer(bank, alle, BANK_PLATZ).size() * 1000.0
 			if s < best:
 				best = s

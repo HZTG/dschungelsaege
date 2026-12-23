@@ -434,15 +434,21 @@ static func tuerweg(e: Array) -> float:
 
 
 static func maske() -> ImageTexture:
+	return ImageTexture.create_from_image(maske_bild([]))
+
+
+## ohne: Plätze, die es noch nicht gibt (dort bleibt Wiese, baustellen.gd)
+## plan: im Hintergrund eine Kopie mitgeben, feste Listen sind in Godot 4.4 nicht fadensicher (Absturz)
+static func maske_bild(ohne: Array, plan: Dictionary = PLAN) -> Image:
 	var img := Image.create(MASKE_N, MASKE_N, false, Image.FORMAT_RGBA8)
 	var s := MASKE_N / MASKE_M
 	for px in MASKE_N:
 		for pz in MASKE_N:
 			var w := MITTE + Vector3((px + 0.5) / s - MASKE_M * 0.5, 0, (pz + 0.5) / s - MASKE_M * 0.5)
 			img.set_pixel(px, pz, Color(clampf(0.5 - strasse_abst(w) / (2.0 * RAMPE), 0.0, 1.0), 0, 0.1, 0))
-	for k in PLAN:
-		var e: Array = PLAN[k]
-		if e[6] == "mitte":
+	for k in plan:
+		var e: Array = plan[k]
+		if e[6] == "mitte" or k in ohne:
 			continue
 		var weg := tuerweg(e)
 		var rad := (Vector2(e[3], e[4]).length() * 0.5 + 3.0 + weg)
@@ -460,7 +466,7 @@ static func maske() -> ImageTexture:
 				var g := clampf(0.5 - d / (2.0 * RAMPE), 0.0, 1.0)
 				var tritt := clampf(1.0 - d / 3.0, 0.0, 1.0)
 				img.set_pixel(px, pz, Color(alt.r, maxf(alt.g, g), BELAG[e[6]] if g > alt.g else alt.b, maxf(alt.a, tritt)))
-	return ImageTexture.create_from_image(img)
+	return img
 
 
 # ---------------------------------------------------------------- Laufen: Affen und Störenfriede gehen um Wände herum

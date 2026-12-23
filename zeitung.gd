@@ -20,6 +20,8 @@ const REGELN := [
 	["Wächter", 7, ["Der Wächter gibt den Weg frei!", "Kampf am Waldrand!"]],
 	["Zone", 6, ["Das Team stößt weiter vor!", "Neues Land entdeckt!"]],
 	["Boss", 6, ["Der große Baum liegt!"]],
+	["MEISTERSCHLAG", 9, ["Ein Hieb, ein Baum!", "Der Schlag, den alle hörten!"]],
+	["sture Baum", 7, ["Der sturste Baum ist beleidigt!"]],
 	["MEISTERSCHAFT", 6, ["Ein Meister seines Fachs!"]],
 	["Puzzle-Truhe", 6, ["Rätsel gelöst!"]],
 	["Lichtung", 6, ["Geheime Lichtung entdeckt!"]],
@@ -64,7 +66,7 @@ func ausgabe() -> Dictionary:
 
 
 func _ort() -> void:
-	teil("ZeitungsHaus")
+	teil("ZeitungsHaus", Vector3.ZERO, 0.0, null, HANDEL)
 	schild("DSCHUNGEL-ZEITUNG", Vector3(0, 3.2, -1.465), 44)
 	laterne(Vector3(0, 2.6, -0.6))
 	platte = teil("PressPlatte", PLATTE)

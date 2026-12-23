@@ -33,6 +33,10 @@ SONGS = [
     ("Holzfaeller-Shanty (Fritz)", "Fritz' eigenes Lied", 140, "D4 D4 A4-2 G4 F4 E4 D4-2 C4 D4 E4 F4 A4-2 G4-2 D4 D4 A4-2 G4 F4 E4 F4 G4 A4 G4 F4 E4 D4-4 A4 A4 C5-2 A4 G4 F4-2 G4 G4 A#4-2 G4 F4 E4-2 D4 D4 A4-2 G4 F4 E4 F4 G4 A4 E4 C4 D4-4"),
 ]
 
+# Takt [Zähler, Nenner, Auftakt in Vierteln], sonst 4/4 ohne Auftakt: die Band in Fritz' Lager richtet sich danach
+TAKT = {"Oh Susanna": (4, 4, 1), "Row Your Boat": (6, 8, 0), "Greensleeves": (3, 4, 1), "Scarborough Fair": (3, 4, 0), "La Cucaracha": (4, 4, 1.5),
+        "Amazing Grace": (3, 4, 1), "Fuer Elise (Anfang)": (3, 4, 1), "Morgenstimmung": (3, 4, 0), "Wiegenlied": (3, 4, 1)}
+
 NAMES = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 TPQ = 480
 
@@ -64,7 +68,17 @@ def vlq(n):
     return bytes(reversed(b))
 
 
-def to_midi(notes, bpm):
+def takt_spur(num, den, auf):
+    """Eigene Spur nur mit Taktangaben. Der Auftakt ist ein kurzer erster Takt."""
+    sig = lambda n, d: b"\xff\x58\x04" + bytes([n, {1: 0, 2: 1, 4: 2, 8: 3}[d], 24, 8])
+    ev = b""
+    if auf:
+        ev += b"\x00" + (sig(int(auf), 4) if auf == int(auf) else sig(int(auf * 2), 8))
+    ev += vlq(int(auf * TPQ)) + sig(num, den) + b"\x00\xff\x2f\x00"
+    return b"MTrk" + struct.pack(">I", len(ev)) + ev
+
+
+def to_midi(notes, bpm, takt=(4, 4, 0)):
     ev = bytearray()
     ev += b"\x00\xff\x51\x03" + struct.pack(">I", int(60_000_000 / bpm))[1:]
     ev += b"\x00\xc0\x18"  # Nylon-Gitarre (nur Hinweis, Fritz zupft eh selbst)
@@ -79,7 +93,7 @@ def to_midi(notes, bpm):
         ev += vlq(on) + bytes([0x80, n, 0])
         wait = ticks - on
     ev += vlq(wait) + b"\xff\x2f\x00"
-    return b"MThd" + struct.pack(">IHHH", 6, 0, 1, TPQ) + b"MTrk" + struct.pack(">I", len(ev)) + bytes(ev)
+    return b"MThd" + struct.pack(">IHHH", 6, 1, 2, TPQ) + takt_spur(*takt) + b"MTrk" + struct.pack(">I", len(ev)) + bytes(ev)
 
 
 def fname(title):
@@ -96,7 +110,7 @@ def main():
         assert len(notes) >= 3, title
         f = fname(title)
         with open(os.path.join(OUT, f), "wb") as fh:
-            fh.write(to_midi(notes, bpm))
+            fh.write(to_midi(notes, bpm, TAKT.get(title, (4, 4, 0))))
         index.append({"t": title, "f": f, "k": kind})
     with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as fh:
         json.dump(index, fh, ensure_ascii=False, indent=1)

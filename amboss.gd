@@ -336,7 +336,7 @@ func starten(k: String) -> void:
 	if main.overlay_kind != "":
 		main.open_overlay("")
 	var nah: bool = main._flat(main.local_player.global_position).distance_to(main._flat(st.global_position)) < 14.0
-	if headless or main.mobile or not nah or not main.cfg.get("hand_anim", true) or (k == "tool" and main.tool_schritt(main.tool_level) != "Neue Axt"):
+	if headless or main.von_oben() or not nah or not main.cfg.get("hand_anim", true) or (k == "tool" and main.tool_schritt(main.tool_level) != "Neue Axt"):
 		main.req_buy.rpc_id(1, k)  # ohne Szene (Handy, Fenster von weit weg, Hand-Animation aus); Schleifen/Veredeln nur kurz am Stein
 		return
 	art = k
@@ -356,7 +356,8 @@ func starten(k: String) -> void:
 	welt_hammer.visible = false
 	cam.current = true
 	main.local_player.model.visible = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if not main.mobile:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if tipp == null:
 		tipp = Label.new()
 		tipp.add_theme_font_size_override("font_size", 22)
@@ -393,6 +394,8 @@ func _phase(p: String) -> void:
 		return
 	tipp.text = {"esse": "Klick: Blasebalg drücken, bis es glüht", "amboss": "Klick, wenn der Glut-Ring ganz klein ist!", "eimer": "Abschrecken ...",
 		"stein": "Schleifen ...", "zeigen": ""}.get(p, "")
+	if main.mobile and p in ["esse", "amboss"]:
+		tipp.text = "Tipp schnell, bis es glüht" if p == "esse" else "Tipp, wenn der Glut-Ring ganz klein ist!"
 	balg.visible = p == "esse"
 	ring.visible = p == "amboss"
 	hammer.visible = p == "amboss"

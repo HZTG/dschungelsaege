@@ -18,6 +18,7 @@ const GLAS_MAX := 12
 const GLAS_R := 8.6           # Glaeser im Kreis ums Lagerfeuer
 const SCHWARM := [Vector3(-62, 0, 328), Vector3(74, 0, 236), Vector3(-66, 0, 216)]
 const ARTEN := {
+	"waschbaer": {"name": "Waschbär", "info": "Lernt immer mehr: Sachen aus Büschen und Tonnen klauen, Holz tragen, am Feuer Bass spielen", "futter": "banane"},
 	"katze": {"name": "Katze", "info": "Spürnase: +2 % Geld beim Verkaufen je Stufe", "futter": "melone"},
 	"kapi": {"name": "Kapi", "info": "Gemütlich: +2 % schneller laufen je Stufe", "futter": "banane"},
 	"eule": {"name": "Eule", "info": "Nachtauge: nachts +3 % Schaden je Stufe", "futter": "kokos"},
@@ -53,11 +54,11 @@ func _ready() -> void:
 	if headless:
 		return
 	var haus := MeshInstance3D.new()
-	haus.mesh = main.glb_mesh(GLB, "Tierhaus")
+	haus.mesh = main.glb_mesh("res://models/wohnen.glb", "Tierhaus")  # Update 149, art/wohnen.py
 	haus.position = HAUS_POS
 	haus.rotation.y = LP.dreh("Tierhaus")
 	add_child(haus)
-	var lbl: Label3D = main._label("TIERHAUS\n[E] Begleiter", Vector3(0, 3.1, 0), haus, 70)
+	var lbl: Label3D = main._label("TIERHAUS\n[E] Begleiter", Vector3(0, 3.5, 0), haus, 70)
 	lbl.modulate = Color(1, 0.9, 0.6)
 	_build_eule()
 	_build_pfau()
@@ -162,11 +163,12 @@ func req_begl(art: String, nm: String) -> void:
 	if nm == "":
 		nm = ARTEN[art].name
 	var same: bool = str(old.get("a", "")) == art
-	b[who] = {"a": art, "g": float(old.get("g", 80.0)) if same else 80.0, "f": int(old.get("f", 0)) if same else 0, "n": nm}
+	var ue: Dictionary = old.get("ue", {}) if same else {}  # was der Waschbär schon gelernt hat
+	b[who] = {"ue": ue, "a": art, "g": float(old.get("g", 80.0)) if same else 80.0, "f": int(old.get("f", 0)) if same else 0, "n": nm}
 	main.prog["begl"] = b
 	main.sync_prog.rpc(main.prog)
 	if not same:
-		main._send_team(0, "%s hat jetzt einen Begleiter: %s die %s!" % [who, nm, ARTEN[art].name] if art != "kapi" else "%s hat jetzt einen Begleiter: %s das Kapi!" % [who, nm])
+		main._send_team(0, "%s hat jetzt einen Begleiter: %s die %s!" % [who, nm, ARTEN[art].name] if not art in ["kapi", "waschbaer"] else "%s hat jetzt einen Begleiter: %s den Waschbären!" % [who, nm] if art == "waschbaer" else "%s hat jetzt einen Begleiter: %s das Kapi!" % [who, nm])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -448,12 +450,16 @@ func _comp_node(art: String) -> Dictionary:
 	match art:
 		"katze":
 			mi.mesh = main.glb_mesh("res://models/camp2.glb", "Katze")
+		"waschbaer":
+			mi.free()
 		"kapi":
 			mi.mesh = main.glb_mesh("res://models/transport.glb", "Kapi")
 			mi.scale = Vector3.ONE * 0.45
 		_:
 			mi.mesh = main.glb_mesh(GLB, "Eule")
-	root.add_child(mi)
+	var vis: Node3D = main.funktionen.waschbaer.bauen_figur(root) if art == "waschbaer" else mi  # Update 163: mit Beinen, die laufen
+	if vis == mi:
+		root.add_child(mi)
 	var glow := MeshInstance3D.new()  # kleines Leucht-Halsband / Laternchen
 	var sm := SphereMesh.new()
 	sm.radius = 0.06
@@ -486,7 +492,7 @@ func _comp_node(art: String) -> Dictionary:
 	lbl.add_to_group("wname")  # Update 87: Tiernamen nur beim Hinschauen
 	root.add_child(lbl)
 	add_child(root)
-	return {"art": art, "node": root, "mesh": mi, "glow": glow, "light": l, "lbl": lbl, "t": 0.0, "vel": Vector3.ZERO}
+	return {"art": art, "node": root, "mesh": vis, "glow": glow, "light": l, "lbl": lbl, "t": 0.0, "vel": Vector3.ZERO}
 
 
 func _comp_tick(delta: float) -> void:
@@ -507,6 +513,9 @@ func _comp_tick(delta: float) -> void:
 			c = _comp_node(str(e.a))
 			c.node.global_position = p.global_position
 			comps[nm] = c
+		if str(e.a) == "waschbaer":
+			main.funktionen.waschbaer.tick(c, p, e, delta)
+			continue
 		var yaw: float = p.yaw if "yaw" in p else 0.0
 		var g := float(e.get("g", 0.0))
 		var froh: bool = g >= LAUNE_GUT
@@ -762,6 +771,8 @@ func fill() -> void:
 func _effect_text(art: String, name: String) -> String:
 	var p := _power(name, art)
 	match art:
+		"waschbaer":
+			return "\n" + main.funktionen.waschbaer.effekt(name)
 		"katze":
 			return "+%d %% Geld" % int(round(2.0 * p))
 		"kapi":

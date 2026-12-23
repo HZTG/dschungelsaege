@@ -45,6 +45,7 @@ var sig := ""
 var oben := false            # Kamera hoch
 var oben_t := 0.0
 var war_ego := false
+var war_oben := false  # Handy: vorher Ansicht von oben
 var motiv := ""
 var motiv_name := ""
 var motiv_t := 0.0
@@ -103,6 +104,9 @@ func _hoch(an: bool) -> void:
 	oben = an
 	oben_t = 0.0
 	if an:
+		war_oben = lp.mob
+		if war_oben:
+			lp.sicht_oben(false)
 		war_ego = lp.first_person
 		if not lp.first_person:
 			lp.toggle_view()
@@ -122,6 +126,8 @@ func _hoch(an: bool) -> void:
 			look_layer.visible = false
 		if lp.first_person != war_ego:
 			lp.toggle_view()
+		if war_oben:
+			lp.sicht_oben(true)
 
 
 ## Sucher (Ich-Sicht) oder eigene Kamera um die Figur herum
@@ -258,11 +264,11 @@ func _input(event: InputEvent) -> void:
 					_pose_melden(pose_nr)
 			_:
 				weg = modus > 0 and event.physical_keycode in [KEY_V, KEY_F, KEY_G, KEY_H, KEY_X, KEY_B, KEY_TAB, KEY_2, KEY_3, KEY_4, KEY_5]
-	elif event is InputEventMouseMotion and modus > 0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseMotion and modus > 0 and main.steuert():
 		var e: float = 0.003 * float(main.cfg.sens)
 		f_yaw -= event.relative.x * e
 		f_pitch = clampf(f_pitch - event.relative.y * e, -1.2, 0.5 if modus == 1 else 0.3)
-	elif event is InputEventMouseButton and event.pressed and modus > 0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseButton and event.pressed and modus > 0 and main.steuert():
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
 				f_abst = maxf(f_abst * 0.9, 1.8 if modus == 1 else 0.95)
@@ -353,6 +359,7 @@ func _ausloesen() -> void:
 	klein.resize(BREITE, HOEHE, Image.INTERPOLATE_BILINEAR)
 	var bytes: PackedByteArray = klein.save_jpg_to_buffer(0.8)
 	req_foto.rpc_id(1, bytes, m)
+	fk.tierbuch.foto(bytes)  # Update 163: ist ein Tier drauf, kommt es ins Tierbuch
 	blitz.rpc(lp.global_position + Vector3(0, 1.7, 0) if lp else Vector3.ZERO)
 	main.notify_local("Klick! %s hängt an der Foto-Wand und klebt im Album. %s" % [MOTIV_NAME.get(m, "Foto"),
 		("Großes Bild: " + ProjectSettings.globalize_path(pfad)) if platz_da else "Der Ordner für große Bilder ist voll (%d Stück), dieses liegt nur im Spiel." % ORIGINALE_MAX])
@@ -385,6 +392,7 @@ func _motiv_suchen() -> void:
 	if lp == null or lp.cam == null:
 		return
 	var k3: Camera3D = fcam if frei() else lp.cam
+	fk.tierbuch.suchen(k3, frei())  # Update 163
 	var co: Vector3 = k3.global_position
 	var fw: Vector3 = -k3.global_transform.basis.z
 	var im_bild := func(p: Vector3, r: float) -> bool:
@@ -507,7 +515,7 @@ var album_offen := false
 func album_oeffnen() -> void:
 	album_offen = true
 	var n := 1 + maxi(1, ceili(album().size() / 2.0))
-	fk.natur.buch.zeigen(fk.natur.EINBAND.foto, n, _album_seite, [["Neueste", 0], ["Älteste", n - 1]])
+	fk.natur.buch.zeigen(fk.natur.EINBAND.foto, n, _album_seite, [["Neueste", 0], ["Älteste", n - 1], ["Tierbuch", func(): fk.tierbuch.oeffnen()]])
 
 
 ## Seite 0 ist das Deckblatt, danach zwei Fotos je Seite, die neuesten zuerst
@@ -553,12 +561,8 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "FotoWand"
 	main.add_child(node)
-	var holz := Color(0.55, 0.36, 0.2)
-	fk.kiste(node, Vector3(4.6, 2.4, 0.12), Vector3(0, 1.75, 0), Color(0.72, 0.55, 0.36))  # Kork-Wand
-	fk.rolle(node, 0.1, 2.95, Vector3(-2.4, 1.475, 0.12), holz, 6)
-	fk.rolle(node, 0.1, 2.95, Vector3(2.4, 1.475, 0.12), holz, 6)
-	fk.kiste(node, Vector3(5.2, 0.12, 0.7), Vector3(0, 3.01, 0.05), Color(0.62, 0.28, 0.2))  # Dächlein
-	fk.schild(node, "FOTO-WAND", Vector3(0, 3.24, -0.2), 40, Color(0.3, 0.18, 0.08))
+	fk.teil(node, "spassviertel", "FotoWand", Vector3.ZERO)  # art/spassviertel.py
+	fk.schild(node, "FOTO-WAND", Vector3(0, 3.24, -0.13), 40, Color(0.3, 0.18, 0.08))
 	for i in PLAETZE:
 		var p := Vector3(-1.65 + (i % 4) * 1.1, 2.33 - (i / 4) * 0.72, -0.07)
 		var papier = fk.kiste(node, Vector3(0.98, 0.6, 0.01), p, Color(0.95, 0.93, 0.86))
@@ -575,7 +579,7 @@ func bauen() -> void:
 		node.add_child(q)
 		var l = fk.schild(node, "", p + Vector3(0, -0.255, -0.012), 11, Color(0.25, 0.18, 0.1))
 		rahmen.append({"quad": q, "mat": mat, "schild": l, "pos": p, "papier": papier})
-	fk.kollision(node, [[Vector3(4.6, 2.4, 0.12), Vector3(0, 1.75, 0)], [Vector3(0.2, 2.95, 0.2), Vector3(-2.4, 1.475, 0.12)], [Vector3(0.2, 2.95, 0.2), Vector3(2.4, 1.475, 0.12)]])
+	fk.kollision(node, [[Vector3(4.6, 2.4, 0.12), Vector3(0, 1.75, 0)], [Vector3(0.36, 2.95, 0.3), Vector3(-2.45, 1.475, 0)], [Vector3(0.36, 2.95, 0.3), Vector3(2.45, 1.475, 0)]])
 	gross = TextureRect.new()
 	gross.set_anchors_preset(Control.PRESET_FULL_RECT)
 	gross.offset_left = 120
@@ -616,6 +620,9 @@ func _process(delta: float) -> void:
 			motiv_t = 0.2
 			_motiv_suchen()
 			var nm: String = MOTIV_NAME.get(motiv, "Dschungel")
+			if fk.tierbuch.im_sucher != "" and motiv != "freund":
+				nm = tr(fk.tierbuch.ARTEN[fk.tierbuch.im_sucher][0]) + ("" if fk.tierbuch.buch().has(fk.tierbuch.im_sucher) else tr(" (neu fürs Tierbuch!)"))
+				motiv_name = ""
 			var such := "%s   ·   Look: %s\n" % [MODI[modus], LOOKS[look]]
 			if modus == 0:
 				such += "Motiv: %s%s\n[P] auslösen   [1] Freie Kamera   [R] Look   [Esc] weg" % [nm, (" (%s)" % motiv_name) if motiv_name != "" else ""]
@@ -623,6 +630,8 @@ func _process(delta: float) -> void:
 				such += "Pose: %s\n[P] Klick!   [Q][E] Pose   [R] Look   [1] Selfie\nMaus drehen   Mausrad näher   [W][S] hoch, runter" % POSEN[pose_nr][0]
 			else:
 				such += "Bitte lächeln!\n[P] Klick!   [R] Look   [1] Sucher\nMaus drehen   Mausrad näher"
+			if main.mobile:  # nur die ersten zwei Zeilen: was die Knöpfe tun, steht auf den Knöpfen
+				such = "\n".join(such.split("\n").slice(0, 2))
 			sucher_txt.text = such
 		if frei():
 			f_hoch = clampf(f_hoch + (Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")) * delta * 1.6, -0.9, 2.5 if modus == 1 else 0.6)

@@ -352,6 +352,8 @@ func wurf_fx(waffe: int) -> void:
 
 ## Gibt true zurück, wenn hier animiert wurde (dann überspringt main die normale Animation)
 func anim(m: Dictionary, delta: float) -> bool:
+	if main.funktionen.affenbande.anim(m, delta):  # Update 163: hackt mit dem Stock nach oder winkt
+		return true
 	var art: String = m.get("rk", "")
 	if art == "":
 		return false
@@ -457,7 +459,7 @@ func bauen() -> void:
 	node.name = "AffenStand"
 	main.add_child(node)
 	var m := MeshInstance3D.new()
-	m.mesh = main.glb_mesh(GLB, "AffenStand")
+	m.mesh = main.glb_mesh("res://models/handel.glb", "AffenStand")  # Update 149: art/handel.py
 	node.add_child(m)
 	var body := StaticBody3D.new()
 	node.add_child(body)
@@ -476,7 +478,7 @@ func bauen() -> void:
 	schild.pixel_size = 0.0045
 	schild.modulate = Color(0.35, 0.16, 0.06)
 	schild.outline_size = 0
-	schild.position = Vector3(0, 3.0, 0.395)  # knapp vor dem Schildbrett (Vorderseite bei z 0.415)
+	schild.position = Vector3(0, 2.35, -0.39)  # hängt unter der Riesen-Banane
 	schild.rotation.y = PI
 	node.add_child(schild)
 	for t in REIHE:
@@ -574,13 +576,17 @@ func _eingabe(delta: float) -> void:
 	var affe := -1
 	if hand == "spritze":
 		var hit: Dictionary = lp._aim(SPRITZE_R)
-		ziel = lp.cam.global_position - lp.cam.global_basis.z * SPRITZE_R
+		ziel = main.interact.auge() + main.interact.richtung() * SPRITZE_R
 		if not hit.is_empty():
 			ziel = hit.position
 			if is_instance_valid(hit.collider) and hit.collider.has_meta("monkey_index"):
 				affe = int(hit.collider.get_meta("monkey_index"))
+		if lp.mob and affe < 0:
+			affe = lp.affe_vorn(SPRITZE_R)
+			if affe >= 0:
+				ziel = main.monkeys[affe].node.global_position + Vector3(0, 0.8, 0)
 	elif hand == "koeder":
-		var vor: Vector3 = main._flat(-lp.cam.global_basis.z).normalized()
+		var vor: Vector3 = main._flat(main.interact.richtung()).normalized()
 		ziel = lp.global_position + vor * 3.0
 	ego_art = hand
 	ego_t = 0.0
@@ -889,7 +895,7 @@ func posen() -> void:
 		ma.shot_freeze = true
 		halten = true
 		await get_tree().create_timer(0.4).timeout
-		var fw: Vector3 = ma._flat(-lp.cam.global_basis.z).normalized()
+		var fw: Vector3 = ma._flat(-lp.blick().basis.z).normalized()
 		var rechts := fw.cross(Vector3.UP)
 		for k in 3:
 			var mk: Dictionary = ma.monkeys[k]

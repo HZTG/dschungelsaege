@@ -203,6 +203,14 @@ func wurf() -> void:
 	at = 0.0
 
 
+## aus halle.gd: linke Hand zieht den Hebel ("hebel") oder drückt und greift ("knopf")
+func greifen(art: String) -> void:
+	if anim == "":
+		wurf()
+		if anim == "wurf":
+			anim = art
+
+
 func _neu_an(cam: Camera3D) -> void:
 	if rig and is_instance_valid(rig):
 		rig.queue_free()
@@ -212,9 +220,28 @@ func _neu_an(cam: Camera3D) -> void:
 
 # ---------------------------------------------------------------- Ablauf
 
+var axt_vorher := false   # Axt in der Hand war zu sehen, bevor eine Szene ihre eigene Kamera nahm
+var fremd := false
+
+
+## Szenen mit eigener Kamera (Schmiede, Ausbau, Film) haben eigene Hände: die normale Hand mit Axt gehört dann weg
+func _fremde_kamera() -> void:
+	var lp = main.local_player
+	if lp == null or not is_instance_valid(lp) or not lp.is_inside_tree():
+		return
+	var jetzt: bool = not lp.cam.current
+	if jetzt and not fremd:
+		axt_vorher = lp.view_pivot.visible
+	if jetzt:
+		lp.view_pivot.visible = false
+	elif fremd:
+		lp.view_pivot.visible = axt_vorher and lp.first_person
+	fremd = jetzt
+
 func _process(delta: float) -> void:
 	if headless or main == null or not main.in_game:
 		return
+	_fremde_kamera()
 	var cam := _ego()
 	if cam == null:
 		if rig and is_instance_valid(rig):
@@ -225,6 +252,8 @@ func _process(delta: float) -> void:
 	rig.visible = true
 	for c in rig.get_children():
 		(c as Node3D).visible = false
+	if main.funktionen and main.funktionen.gitarre.ich_an:  # beide Hände sind an der Gitarre
+		return
 	if frei_t >= 0.0:
 		at = frei_t
 	elif anim != "":
@@ -265,6 +294,14 @@ func _process(delta: float) -> void:
 			var vor := smoothstep(0.0, 0.14, at) * (1.0 - smoothstep(0.18, WURF_DAUER, at))
 			_zeige(l_offen, Vector3(-0.34, -0.42, -0.4).lerp(Vector3(-0.12, -0.16, -0.72), vor), hand_basis(Basis.from_euler(Vector3(0.3 + vor * 0.7, 0.0, PI)), true))
 			if at >= WURF_DAUER:
+				anim = ""
+			return
+		"hebel", "knopf":
+			var lang := 0.75 if anim == "hebel" else 0.4
+			var hin := smoothstep(0.0, 0.12, at) * (1.0 - smoothstep(lang - 0.2, lang, at))
+			var zug := smoothstep(0.12, 0.34, at) * 0.26 if anim == "hebel" else 0.0
+			_zeige(l_offen, Vector3(-0.34, -0.42, -0.4).lerp(Vector3(-0.06, -0.12 - zug, -0.74), hin), hand_basis(Basis.from_euler(Vector3(0.3 + hin * 0.9, 0.0, PI)), true))
+			if at >= lang:
 				anim = ""
 			return
 	if lp.hammer_t > 0.0:
