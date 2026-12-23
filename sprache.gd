@@ -178,7 +178,7 @@ const KNOPF := [
 	["\\[M\\]", "[Karte]", "\\[M\\]", "[Map]"],
 	["WASD", "Joystick", "WASD", "the joystick"],
 	["\\[[ZY]\\]", "[Tafel]", "\\[[ZY]\\]", "[Tablet]"],
-	["\\[H\\]", "[Mehr > Reiten]", "\\[H\\]", "[More > Ride]"],
+	["[\\[(]H[\\])]", "[Mehr > Reiten]", "[\\[(]H[\\])]", "[More > Ride]"],
 	["\\[G\\]", "[Haken]", "\\[G\\]", "[Hook]"],
 	["Halte? \\[Strg\\]", "Drück [Schleichen]", "Hold \\[Ctrl\\]", "Press [Sneak]"],
 	["\\[Strg\\]", "[Schleichen]", "\\[Ctrl\\]", "[Sneak]"],
@@ -186,7 +186,7 @@ const KNOPF := [
 	["\\[Tab\\]", "[Mehr > Rucksack]", "\\[Tab\\]", "[More > Backpack]"],
 	["\\[V\\]", "[Mehr > Ansicht]", "\\[V\\]", "[More > View]"],
 	["\\[P\\]", "[Mehr > Kamera]", "\\[P\\]", "[More > Camera]"],
-	["\\[K\\]", "[Mehr > Juwelen]", "\\[K\\]", "[More > Jewels]"],
+	["\\[K\\]", "[Mehr > Runen]", "\\[K\\]", "[More > Runes]"],
 	["\\[B\\]", "[Mehr > Bauen]", "\\[B\\]", "[More > Build]"],
 	["\\[O\\]", "[Mehr > Werte]", "\\[O\\]", "[More > Stats]"],
 	["\\[L\\]", "[Mehr > Aufgaben]", "\\[L\\]", "[More > Tasks]"],
@@ -198,9 +198,10 @@ const KNOPF := [
 	["\\[F4\\]", "[Mehr > Überspringen]", "\\[F4\\]", "[More > Skip]"],
 	["\\bEsc\\b", "Zurück", "\\bEsc\\b", "Back"],
 ]
+static var notizbuch := false   # ab dann heißt der Knopf unter [Mehr] nicht mehr Tagebuch
 static var knopf_re := {}      # Sprache -> [[RegEx, neuer Text]]
 static var knopf_merken := {}
-static var knopf_da := RegEx.create_from_string("\\[(?!/|b\\]|color)|(?i:klick|click|WASD|Leertaste|Space|Esc|Taste|Key|Maus|mouse|\\bF[1-9]\\b|\\(Tab|hover)")
+static var knopf_da := RegEx.create_from_string("\\[(?!/|b\\]|color)|(?i:klick|click|WASD|Leertaste|Space|Esc|Taste|Key|Maus|mouse|\\bF[1-9]\\b|\\(Tab|\\(H\\)|hover)")
 
 
 static func fuer_finger(s: String, englisch: bool) -> String:
@@ -214,6 +215,8 @@ static func fuer_finger(s: String, englisch: bool) -> String:
 		knopf_re[englisch] = KNOPF.filter(func(k): return k[i] != "").map(func(k): return [RegEx.create_from_string(k[i]), k[i + 1]])
 	for k in knopf_re[englisch]:
 		s = k[0].sub(s, k[1], true)
+	if notizbuch:
+		s = s.replace("[Mehr > Tagebuch]", "[Mehr > Notizbuch]").replace("[More > Diary]", "[More > Notebook]")
 	if knopf_merken.size() > SPEICHER:
 		knopf_merken.clear()
 	knopf_merken[merk] = s
@@ -275,6 +278,9 @@ func lernen(d: Dictionary) -> void:
 		var gross := k.to_upper()
 		if not voll.has(gross):
 			voll[gross] = str(voll[k]).to_upper()
+	for roh: String in d:  # tr("%d Prozent geschafft") % 5: der Satz kommt noch mit Platzhaltern an
+		if _teile(roh).size() > 1:
+			voll[roh] = str(d[roh])
 
 
 ## fester Text zwischen den Platzhaltern
@@ -400,7 +406,7 @@ func selbsttest() -> String:
 	t.muster = {}
 	t.merken = {}
 	t.lernen({"Zone %d frei": "Zone %d open", "Bambus": "Bamboo", "[E] %s fällen": "[E] Chop %s", "%s hat %d %% mehr": "%s has %d %% more", "Weiter": "Go on", " kalt": " cold", "%d Stern%s": "%d star%s", "Fertig! Los.": "Done! Go.", "%s Geld": "%s money", "kostet %s Geld": "costs %s money", "[b]Weiter[/b] %d mal\nKalt": "[b]Go on[/b] %d times\nCold", "  (%d / %d Punkte)": "  (%d / %d points)", "NEU: ": "NEW: ", "%s  ·  %d von %d wach": "%s  ·  %d of %d awake"})
-	for p in [["Zone 4 frei", "Zone 4 open"], ["[E] Bambus fällen", "[E] Chop Bamboo"], ["Bambus hat 5 % mehr", "Bamboo has 5 % more"], ["BAMBUS", "BAMBOO"],
+	for p in [["Zone 4 frei", "Zone 4 open"], ["Zone %d frei", "Zone %d open"], ["%s hat %d %% mehr", "%s has %d %% more"], ["[E] Bambus fällen", "[E] Chop Bamboo"], ["Bambus hat 5 % mehr", "Bamboo has 5 % more"], ["BAMBUS", "BAMBOO"],
 			["[b]Weiter[/b]\nZone 2 frei", "[b]Go on[/b]\nZone 2 open"], ["  Weiter ", "  Go on "], ["12 / 30", "12 / 30"], ["Fertig! Los. Weiter", "Done! Go. Go on"], ["Mia", "Mia"], ["[b]Weiter[/b] %d mal\nBambus".replace("%d", "3"), "[b]Go on[/b] 3 times\nBamboo"], ["Bambus kalt", "Bamboo cold"], ["Bambus fällen", "Chop Bamboo"], ["(Bambus)", "(Bamboo)"], ["3 Bambus", "3 Bamboo"], ["4.21 K Bambus", "4.21 K Bamboo"], ["3 Sternen", "3 stars"], ["1 Stern", "1 star"], ["NEU: BAMBUS", "NEW: BAMBOO"], ["Bambus  ·  2 von 3 wach", "Bamboo  ·  2 of 3 awake"], ["[b]Bambus[/b]  ·  Weiter [b]3[/b]  (1 / 2 Punkte)", "[b]Bamboo[/b]  ·  Go on [b]3[/b]  (1 / 2 points)"], ["[b]Bambus[/b]  ·  kostet 3 Geld", "[b]Bamboo[/b]  ·  costs 3 money"]]:
 		if t.englisch(p[0]) != p[1]:
 			return "%s -> %s" % [p[0], t.englisch(p[0])]

@@ -89,6 +89,7 @@ func orte(p: Vector3) -> Array:
 		for z in po.knoten:
 			if po.stufe(z) >= 1:
 				out.append(_vor("posten%d" % z, (po.knoten[z].node as Node3D).global_transform * Transform3D(Basis(), po.KISTE), 0.6, "geld", "VERKAUFEN", 0.35, hat_holz, _verkaufen))
+	out.append_array(main.funktionen.bretter.kreise())
 	return out.filter(func(k): return not main.baustellen.kreis_zu(k.id))
 
 

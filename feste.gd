@@ -640,6 +640,7 @@ func req_wurf(score: int) -> void:
 	var s: int = main._sender()
 	var who: String = main._pname(s)
 	var hs: Dictionary = main.prog.get("axtwurf", {})
+	main.funktionen.kasduell.axt(s, score)  # Update 179
 	var txt := "Axtwerfen: %d Punkte!" % score
 	if main.funktionen.heute_frei(s, "axtwurf", WURF_PREISE):  # wie Bowling: ein paar Preise am Tag, danach geht es um den Rekord
 		main.funktionen.heute_plus(s, "axtwurf")

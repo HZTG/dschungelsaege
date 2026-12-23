@@ -29,12 +29,12 @@ const OPA_AN := Vector3(2.9, 0, -8.6)
 const TIERE := [["res://models/transport.glb", "Kapi", 0.75], ["res://models/ecken.glb", "Kitz", 1.0], ["res://models/tiere.glb", "Frosch", 1.6], ["res://models/tiere.glb", "Eule", 1.3],
 	["res://models/ecken.glb", "Igel", 1.4], ["res://models/tiere.glb", "Pfau", 1.0], ["res://models/ecken.glb", "Kitz", 0.8], ["res://models/tiere.glb", "Frosch", 1.2]]
 const BAU := [["Den Balkon", 12], ["Zwei kleine Hütten", 14], ["Das große Haus und die Nisthöhlen", 14], ["Laternen, Wimpel und die Schaukel", 10]]
-const OPA_SAGT := ["Opa: Na. Du hast es also gefunden.", "Opa: Die zwei da, das sind Fiete und ich. Da waren wir sechs.",
-	"Opa: Den Baum haben wir gepflanzt. Jeden Tag eine Kanne Wasser.", "Opa: Dann ist Fiete in den Schnee gezogen. Und ich habe auf den Baum aufgepasst.",
+const OPA_SAGT := ["Opa: Na. Du hast es also gefunden.", "Opa: Die zwei da, das sind Hauke und ich. Da waren wir sechs.",
+	"Opa: Den Baum haben wir gepflanzt. Jeden Tag eine Kanne Wasser.", "Opa: Dann ist Hauke in den Schnee gezogen. Und ich habe auf den Baum aufgepasst.",
 	"Opa: Darum habe ich ihn nie gefällt. Den einen nicht.", "Opa: Jetzt ist er alt, und du bist dran. Entscheidet ihr. Ich bin nicht böse, egal was."]
 const BRIEF := {
-	"faellen": "Na, das hat gerumst! Das hat Fiete bestimmt bis in den Schnee gehört.\n\nAus so einem Baum wird ein gutes Schiff. Fahrt hin und grüßt ihn von mir. Unter der Kiste wächst schon ein neuer Trieb. Den gieße ich.\n\nEuer Opa Ewald",
-	"stehen": "Ihr habt ihn stehen lassen. Ich habe da was im Auge.\n\nDie Tiere bleiben, und oben ist jetzt mehr los als im Camp. Nehmt die abgebrochenen Äste für ein Schiff und grüßt Fiete im Schnee von mir.\n\nEuer Opa Ewald"}
+	"faellen": "Na, das hat gerumst! Das hat Hauke bestimmt bis in den Schnee gehört.\n\nAus so einem Baum wird ein gutes Schiff. Fahrt hin und grüßt ihn von mir. Unter der Kiste wächst schon ein neuer Trieb. Den gieße ich.\n\nEuer Opa Ewald",
+	"stehen": "Ihr habt ihn stehen lassen. Ich habe da was im Auge.\n\nDie Tiere bleiben, und oben ist jetzt mehr los als im Camp. Nehmt die abgebrochenen Äste für ein Schiff und grüßt Hauke im Schnee von mir.\n\nEuer Opa Ewald"}
 
 var wurzeln: Array = []      # [ganz, innen, außen, Kerbe, Körper]
 var keile: Array = []        # [Spalt, Keil]

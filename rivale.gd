@@ -56,6 +56,7 @@ func figur_bauen(eltern: Node3D, pos: Vector3, ry: float) -> Dictionary:
 	d["arm_l"] = fk.teil(k, KGLB, "KasiArm", Vector3(-0.36, 1.38, 0))
 	d["arm_r"] = fk.teil(k, KGLB, "KasiArm", Vector3(0.36, 1.38, 0))
 	d.arm_l.scale.x = -1.0
+	fk.kasduell.hut_auf(d.kopf)
 	return d
 
 
@@ -169,8 +170,11 @@ func _ort() -> void:
 
 
 func _takt(_delta: float) -> void:
+	if headless:
+		return
+	kasi.n.visible = fk.kasduell.phase == ""   # Update 179: gerade zu Besuch im Camp
 	var s := schritt()
-	if s == gebaut or headless:
+	if s == gebaut:
 		return
 	gebaut = s
 	podest.visible = s >= 3
@@ -201,7 +205,7 @@ func _nah(delta: float) -> void:
 # ---------------------------------------------------------------- Ziel und Fenster
 
 func target(_p: Vector3) -> Array:
-	if headless or node == null or not fk.nah(node, 5.5):
+	if headless or node == null or not kasi.n.visible or not fk.nah(node, 5.5):
 		return []
 	return ["kasi", 0] if fk.schaut(kasi.n.global_position + Vector3(0, 1.3, 0), 3.8, 0.8) else []
 

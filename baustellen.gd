@@ -23,7 +23,7 @@ const BAU := {
 	"werkstatt": ["Werkstatt", 1, 0.55, ["Werkstatthalle"], "Basteln, Äxte, Werkzeuge"],
 	"holzhof": ["Holzhof", 2, 0.15, ["Holzhof", "Laster"], "Alles Holz kommt hier an"],
 	"huette": ["Helfer-Markt", 2, 0.45, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
-	"platz": ["Tafeln am Lagerfeuer", 2, 0.3, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Logbuch und mehr"],
+	"platz": ["Tafeln am Lagerfeuer", 2, 0.3, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Tagebuch und mehr"],
 	"badehaus": ["Badehaus", 2, 0.7, ["Badehaus"], "Sauber und flink"],
 	"schrank": ["Kleiderschrank", 2, 0.5, ["Kleiderschrank"], "Hüte, Bart und Kleidung"],
 	"fotowand": ["Foto-Wand", 2, 0.6, ["FotoWand"], "Deine Bilder für alle"],
@@ -36,14 +36,14 @@ const BAU := {
 	"markthalle": ["Markthalle", 3, 0.6, ["Markthalle"], "Auktion, Preise und Brot"],
 	"gaertnerei": ["Gärtnerei", 3, 0.45, ["Gaertnerei"], "Pflanzen und Früchte"],
 	"wette": ["Wetter-Wette", 3, 0.35, ["WetterWette"], "Tipp aufs Wetter von morgen"],
-	"halle": ["Glücks-Halle", 4, 0.22, ["Halle"], "Automaten und Hüte"],
-	"schreinerei": ["Schreinerei", 4, 0.25, ["schreinerei"], "Möbel für Kunden bauen"],
-	"rad": ["Glücksrad", 4, 0.08, ["rad"], "Drehen und gewinnen"],
-	"waschbach": ["Waschbach", 4, 0.1, ["Waschbach"], "Goldstaub waschen"],
-	"duell": ["Duell-Platz", 4, 0.06, ["DuellPlatz"], "Um die Wette sägen"],
-	"trophaeen": ["Trophäen-Haus", 4, 0.18, ["trophaeen", "Rangtafel"], "Pokale und Rangliste"],
-	"natur": ["Natur-Ecke", 4, 0.06, ["NaturEcke"], "Bonsai und Blätter-Album"],
-	"schule": ["Helfer-Schule", 4, 0.15, ["Baumschule", "BerufsTafel", "ZunftTafel"], "Berufe und Zünfte"],
+	"rad": ["Glücksrad", 4, 0.2, ["rad"], "Drehen und gewinnen"],
+	"halle": ["Glücks-Halle", 4, 0.45, ["Halle"], "Automaten und Hüte"],
+	"duell": ["Duell-Platz", 4, 0.15, ["DuellPlatz"], "Um die Wette sägen"],
+	"schreinerei": ["Schreinerei", 4, 0.55, ["schreinerei"], "Möbel für Kunden bauen"],
+	"natur": ["Natur-Ecke", 4, 0.25, ["NaturEcke"], "Bonsai und Blätter-Album"],
+	"trophaeen": ["Trophäen-Haus", 4, 0.5, ["trophaeen", "Rangtafel"], "Pokale und Rangliste"],
+	"waschbach": ["Waschbach", 4, 0.3, ["Waschbach"], "Goldstaub waschen"],
+	"schule": ["Helfer-Schule", 4, 0.6, ["Baumschule", "BerufsTafel", "ZunftTafel"], "Berufe und Zünfte"],
 	"hafen": ["Luftschiff-Hafen", 5, 0.25, ["hafen"], "Große Aufträge aus der Luft"],
 	"koehler": ["Köhlerei", 5, 0.2, ["Koehlerplatz", "Kohlenmeiler"], "Aus Holz wird Kohle"],
 	"portal": ["Teleporter", 5, 0.25, ["portal"], "Schnell in jede Zone"],
@@ -68,6 +68,7 @@ const KREIS := {"hof": "Holzhof", "truhe": "Lagerhalle", "auktion": "Markthalle"
 const TUT := {"schmiede": "schmiede", "truhe": "lager", "karre": "lager", "holzhof": "holzhof", "hebel": "holzhof", "erfinder": "erfinder",
 	"werkbank": "werkstatt", "bank": "huette", "werkplatz": "huette", "talent": "altar"}
 const TAFELN := 3          # Update 178: so viele Bautafeln und Baustellen stehen höchstens gleichzeitig da, die nächste kommt, wenn ein Gebäude steht
+const STAFFEL_ZONE := 4
 const BAENDER := 14        # in so vielen Stücken wächst ein Gebäude
 const SCHLAG := 1.0        # Sekunden, die ein Hammerschlag spart
 const SCHLAG_MS := 200
@@ -401,13 +402,24 @@ func _exit_tree() -> void:
 
 ## Freie Bauplätze, die gerade eine Tafel haben: die nächsten aus BAU. Worauf Lumi gerade wartet, ist immer dabei.
 func dran() -> Array:
-	var frei: Array = BAU.keys().filter(func(k): return not steht(k) and not offen().has(k) and main.unlocked_zone >= int(BAU[k][1]) and not (k == "freunde" and allein()))
+	var frei: Array = BAU.keys().filter(func(k): return not steht(k) and not offen().has(k) and main.unlocked_zone >= int(BAU[k][1]) and not (k == "freunde" and allein()) and not _spaeter(k))
 	frei.sort_custom(func(a, b): return int(BAU[a][1]) * 100 + BAU.keys().find(a) < int(BAU[b][1]) * 100 + BAU.keys().find(b))
 	var lumi: String = main.tutor.bau_k if main.tutor else ""
 	if lumi in frei:
 		frei.erase(lumi)
 		frei.push_front(lumi)
 	return frei.slice(0, maxi(0, TAFELN - offen().size()))
+
+
+## Update 178: In Zone 4 wartet man lange auf das Level. Darum kommt mit jedem Stück Erfahrung ein weiterer Bauplatz.
+func _spaeter(k: String) -> bool:
+	if main.unlocked_zone != STAFFEL_ZONE or int(BAU[k][1]) != STAFFEL_ZONE:
+		return false
+	var alle_hier: Array = BAU.keys().filter(func(x): return int(BAU[x][1]) == STAFFEL_ZONE)
+	var lv: int = int(main.prog.get("lvl", 0))
+	var ab: int = main.lvl_fuer_zone(STAFFEL_ZONE)
+	var teil: float = (lv + 1 - ab + float(main.prog.get("xp", 0.0)) / main.xp_need(lv)) / (main.lvl_fuer_zone(STAFFEL_ZONE + 1) - ab)
+	return teil < float(alle_hier.find(k) - 1) / (alle_hier.size() - 1)  # die ersten zwei sofort
 
 
 ## Freunde-Hütten kommen, sobald ein Freund da war (spätestens in Zone 4)
@@ -1239,6 +1251,17 @@ func _test_178() -> Array:
 			elif not neu_satz(z).contains(str(BAU[k][0])) and dran().find(k) < 2:
 				f.append("178 Satz zu Zone %d nennt %s nicht" % [z, k])
 	main.prog["gebaut"] = {}
+	var xp178 := [main.prog.get("lvl", 0), main.prog.get("xp", 0.0)]
+	main.unlocked_zone = 4
+	main.prog.xp = 0.0
+	var spaet178 := []
+	for lv in [5, 6, 7]:
+		main.prog.lvl = lv
+		spaet178.append(BAU.keys().filter(_spaeter).size())
+	if spaet178 != [6, 3, 0]:
+		f.append("178 Zone 4 verteilt die Bauplätze nicht %s" % [spaet178])
+	main.prog.lvl = xp178[0]
+	main.prog.xp = xp178[1]
 	if main.FAB_ZONE != 4 or int(main.WEAPONS[0].zone) != 4:
 		f.append("178 Satz zu Zone 4 stimmt nicht mehr (Fabrik, Waffe)")
 	var schiff := [main.ship, main.ship_acc, main.draussen.karawane.zeit_force]

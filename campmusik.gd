@@ -28,6 +28,7 @@ const BILDER := ["mu_banjo", "mu_geige", "mu_akkordeon", "mu_floete", "mu_tromme
 const TROMMEL := 4
 const HOLZ_AB := 10       # Update 170: ab hier Instrumente aus eigenem Holz
 const FROSCH := 5
+const ORGEL := 36         # Update 180: die Kristall-Orgel in Zone 24, man spielt sie dort (spaet_orgel.gd)
 const SCHLAGE := [["conga", 0.8], ["bongo", 0.7], ["bongo", 1.0], ["bongo", 1.5], ["slap", 1.0], ["holzblock", 1.0], ["schelle", 1.0], ["becken", 1.0]]
 const GM := [36, 41, 45, 48, 38, 76, 42, 49]  # dieselben acht Schläge für die Band
 const BPM := 110.0
@@ -128,7 +129,7 @@ func _exit_tree() -> void:
 var _neu := {}
 
 func _klaenge() -> void:
-	for i in [0, 1, 2, FROSCH]:
+	for i in [0, 1, 2, FROSCH, ORGEL]:
 		_neu[i] = _welle(i)
 
 
@@ -136,7 +137,7 @@ func _klaenge() -> void:
 static func _welle(i: int) -> AudioStreamWAV:
 	var rate := 22050
 	var f := roundf(440.0 * pow(2.0, (NOTEN[4] - 69) / 12.0))
-	var halten := i in [1, 2]
+	var halten := i in [1, 2, ORGEL]
 	var n := int(rate * (1.4 if halten else (1.0 if i == 0 else 0.38)))
 	var b := PackedByteArray()
 	b.resize(n * 2)
@@ -157,6 +158,10 @@ static func _welle(i: int) -> AudioStreamWAV:
 				for k in [1, 2, 3, 4, 5, 7]:
 					x += (sin(TAU * f * k * t) + sin(TAU * (f + 3.0) * k * t)) / pow(k, 0.95)
 				x *= 0.15 * minf(1.0, t / 0.04)
+			ORGEL:  # Kristall: vorne ein Glöckchen, dahinter reine, helle Orgeltöne
+				for k in [1, 2, 3, 4, 6, 8]:
+					x += sin(TAU * f * k * t) / pow(k, 1.15)
+				x = x * 0.3 * minf(1.0, t / 0.03) + sin(TAU * f * 5.4 * t) * exp(-t * 14.0) * 0.22
 			_:  # Frosch: knarrt mit 34 Schlägen in der Sekunde und zieht am Ende hoch
 				var ph2 := TAU * f * (t + 0.10 * t * t)
 				for k in range(1, 6):
@@ -190,7 +195,7 @@ func klinge(instr: int, note: int, wo: Vector3, db: float, dauer: int) -> void:
 		return
 	var st: AudioStream
 	var hoehe := 1.0
-	if instr >= HOLZ_AB:
+	if instr >= HOLZ_AB and instr != ORGEL:
 		st = fk.klangholz.klang(instr)
 		if st == null:
 			return
@@ -238,7 +243,7 @@ func halten(i: int) -> void:
 	if not gibt(i):
 		haelt.erase(s)
 	else:
-		if i >= HOLZ_AB:
+		if i >= HOLZ_AB and i != ORGEL:
 			fk.klangholz.vorbereiten(i)
 		haelt[s] = [i, Time.get_ticks_msec()]
 
@@ -252,6 +257,9 @@ func ton(k: int, dauer: int) -> void:
 	ton_ms[s] = jetzt
 	ton_i[s] = k
 	var p = main._player(s)
+	if haelt[s][0] == ORGEL:
+		orgel().getippt(s, k)
+		return
 	if headless or p == null or main.local_player == null or p.global_position.distance_to(main.local_player.global_position) > HOER:
 		return
 	var i: int = haelt[s][0]
@@ -376,7 +384,7 @@ func _auf_ende(zeigen: bool) -> void:
 		return
 	titel_i = randi() % TITEL.size()
 	fenster = "fertig"
-	fk.oeffnen(self, node.global_position)
+	fk.oeffnen(self, orgel().mitte() if ich == ORGEL else node.global_position)
 
 
 ## Aufnahme: Leere Takte am Anfang weg, nach Beginn sortiert, als flache Liste
@@ -393,11 +401,21 @@ static func ordnen(t: Array) -> PackedInt32Array:
 
 ## Gibt es dieses Instrument? 0 bis 5 vom Ständer, ab 11 aus der Klangwerkstatt (klangholz.gd: 10 + Zone)
 static func gibt(i: int) -> bool:
-	return i >= 0 and i < INSTR.size() or i > HOLZ_AB and i <= HOLZ_AB + 25
+	return i == ORGEL or i >= 0 and i < INSTR.size() or i > HOLZ_AB and i <= HOLZ_AB + 25
+
+
+func orgel() -> Node:
+	return main.draussen.spaet.dinge[24]
 
 
 func instr_name(i: int) -> String:
+	if i == ORGEL:
+		return tr("Kristall-Orgel")
 	return tr(INSTR[i][0]) if i < HOLZ_AB else fk.klangholz.titel(i)
+
+
+static func bild(i: int) -> String:
+	return "sz_24" if i == ORGEL else BILDER[i]
 
 
 static func gueltig(i: int, n: PackedInt32Array) -> bool:
@@ -595,7 +613,10 @@ func tanz(n: int) -> void:
 
 func _ich_tick() -> void:
 	var lp = main.local_player
-	if main._flat(lp.global_position).distance_to(node.position) > WEIT:
+	if ich == ORGEL and main._flat(lp.global_position).distance_to(orgel().mitte()) > 9.0:
+		weglegen()
+		return
+	if ich != ORGEL and main._flat(lp.global_position).distance_to(node.position) > WEIT:
 		main.notify_local("Das Instrument bleibt bei der Band. Fritz hat es zurückgestellt.")
 		weglegen()
 		return
@@ -762,7 +783,12 @@ func arme(p: Node) -> bool:
 	var c := Vector3(0, 1.0, -0.42)
 	var l := c + Vector3(-0.28, 0, 0)
 	var r := c + Vector3(0.28, 0, 0)
-	if i >= HOLZ_AB:
+	if i == ORGEL:  # zwei Schlägel, abwechselnd
+		l = c + Vector3(-0.3, 0.12 + (0.24 * stoss if k % 2 == 0 else 0.0), -0.1)
+		r = c + Vector3(0.3, 0.12 + (0.24 * stoss if k % 2 == 1 else 0.0), -0.1)
+		(alt.get_child(0) as Node3D).position.y = l.y - 1.0
+		(alt.get_child(1) as Node3D).position.y = r.y - 1.0
+	elif i >= HOLZ_AB:
 		var hh: Array = fk.klangholz.haende(i, k, stoss)
 		l = hh[0]
 		r = hh[1]
@@ -802,6 +828,10 @@ func _bild(i: int) -> Node3D:
 	var n := Node3D.new()
 	n.set_meta("i", i)
 	n.position = Vector3(0, 1.0, -0.42)
+	if i == ORGEL:
+		for x in [-0.3, 0.3]:
+			fk.teil(n, "orte180", "Schlaegel", Vector3(x, 0.12, -0.02), 0.0)
+		return n
 	match mini(i, HOLZ_AB):
 		HOLZ_AB:
 			fk.klangholz.modell(n, i)
@@ -886,7 +916,10 @@ func fill() -> void:
 				main._fill_overlay()]], "card_max", -1, true)
 			g.kachel(body, "f_buch", g.GOLD, "Behalten?", "Dann kann es die ganze Band spielen.", [["Behalten", n.size() >= 12, func():
 				req_speichern.rpc_id(1, titel_i, int(l.i), n)
-				main.wish_song(l.t, als_lied(l))
+				if int(l.i) == ORGEL:
+					main.draussen.spaet.req.rpc_id(1, 24, "w_lied", -1)
+				else:
+					main.wish_song(l.t, als_lied(l))
 				main.open_overlay("")], ["Wegwerfen", true, func(): main.open_overlay("")]], "card", -1, true)
 		_:
 			main.overlay_title.text = "EURE LIEDER  %d / %d" % [eigene().size(), MAX_LIEDER]
@@ -898,7 +931,7 @@ func fill() -> void:
 				var kn := [["Band, spiel das!", not main.band_pause(), func(): main.wish_song(str(d.t), als_lied(d))], _hm_knopf(key)]
 				if d.by == fk.ich() or main._my_id() == 1:
 					kn.append(["Löschen", true, func(): req_loeschen.rpc_id(1, str(d.t))])
-				g.kachel(body, BILDER[int(d.i)] if int(d.i) < HOLZ_AB else fk.klangholz.bild(int(d.i)), FARBEN[int(d.i) % 8], str(d.t), "von %s, gespielt auf: %s" % [g.roh(str(d.by)), instr_name(int(d.i))], kn, "card", -1, true)
+				g.kachel(body, bild(int(d.i)) if int(d.i) < HOLZ_AB or int(d.i) == ORGEL else fk.klangholz.bild(int(d.i)), FARBEN[int(d.i) % 8], str(d.t), "von %s, gespielt auf: %s" % [g.roh(str(d.by)), instr_name(int(d.i))], kn, "card", -1, true)
 			g.leiste(body, "Musik beim Hacken")
 			g.hinweis(body, "Das Lied läuft, solange du hackst. Machst du Pause, wartet es auf dich.")
 			var ra: GridContainer = g.raster(body)
