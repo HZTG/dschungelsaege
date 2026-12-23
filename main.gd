@@ -1171,7 +1171,27 @@ func mill_price() -> float:
 
 
 func money_mult() -> float:
-	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.3 if world_event == "nebel" else 1.0) * welt2.vollmond_mult() * feste.money_mult() * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing and not juke.auto else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size()) * (draussen.insel.runde.tempo() if draussen else 1.0)  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
+	return bleib_mult() * glueck()
+
+
+## Update 178: was kommt und geht (Nacht, Ereignisse, Goldfrucht, Grillfisch, Zigarre), wird zusammengezählt und hat eine Grenze.
+## Vorher wurde es malgenommen: derselbe Rucksack brachte mal 2.500 und mal 20.600, danach war alles auf einmal bezahlbar.
+const GLUECK_MAX := 3.0
+func glueck(peer := 0) -> float:
+	var s := 1.0
+	if is_night():
+		s += 0.5 + 0.1 * u("nachtschicht") + welt2.vollmond_mult() - 1.0
+	if double_until > 0.0:
+		s += 1.0
+	s += float({"rausch": 1.0, "nebel": 0.3}.get(world_event, 0.0))
+	if peer > 0:
+		s += (0.3 if _srv_buff(peer, "sell") else 0.0) + (0.5 if _srv_buff(peer, "zigarre") else 0.0)
+	return minf(s, GLUECK_MAX)
+
+
+## Was bleibt: Camp, Blätter, Sammelbuch, Level ...
+func bleib_mult() -> float:
+	return (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * feste.money_mult() * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing and not juke.auto else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size()) * (draussen.insel.runde.tempo() if draussen else 1.0)  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
 
 
 func magnet_r() -> float:
@@ -7202,7 +7222,7 @@ func verkauf_buchen(sender: int, earned: float, satz: String) -> void:
 ## Alle Verkaufs-Boni eines Spielers (Muehle, Talente, Buffs, Axt, Begleiter). Auch fuer Schubkarre/Turm/Riesenstamm (Update 92).
 func sell_mult(sender: int) -> float:
 	# Update 114: hier standen nach dem Zusammenführen drei return-Zeilen, nur die erste galt (Klima, Turm und Skulpturen fehlten)
-	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * beute.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() \
+	return mill_mult() * bleib_mult() * glueck(sender) * jz_sell() * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * beute.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() \
 			* (haus.komfort_mult(sender) if haus else 1.0) * (draussen.klima.trocken_mult() if draussen else 1.0) * (bauwerk.geld_mult() if bauwerk else 1.0)
 
 
@@ -8764,7 +8784,10 @@ func fab_helper_price(i: int) -> float:
 
 
 func market_f(z: int) -> float:
-	return (market[z] if z > 0 and z < market.size() else 1.0) * (kurs.tages_f(z) if kurs else 1.0)  # Update 110: Tagesangebot
+	return minf((market[z] if z > 0 and z < market.size() else 1.0) + (kurs.tages_f(z) - 1.0 if kurs else 0.0), MARKT_MAX)  # Update 110: Tagesangebot, Update 178: dazu statt mal
+
+
+const MARKT_MAX := 1.6
 
 
 func _init_market() -> void:
@@ -10846,10 +10869,14 @@ func _selftest() -> void:
 		if absf(c1 - 1.005) > 0.001 or absf(c2 - 1.01) > 0.001 or absf(_combo_hit(1, t0 + 9000) - 1.005) > 0.001:
 			fails.append("combo")
 		# Version 11: Welt-Ereignis + Domino
-		var m_ev := money_mult()
+		var m_ev := glueck()
 		set_event("rausch", 60.0)
-		if absf(money_mult() - m_ev * 2.0) > 0.001:
+		if absf(glueck() - minf(m_ev + 1.0, GLUECK_MAX)) > 0.001:
 			fails.append("ereignis")
+		double_until = 9.0  # Update 178: alles auf einmal bleibt unter der Grenze
+		if not is_equal_approx(glueck(), minf(m_ev + 2.0, GLUECK_MAX)) or money_mult() > bleib_mult() * GLUECK_MAX + 0.001 or market_f(1) > MARKT_MAX:
+			fails.append("glueck %.2f" % glueck())
+		double_until = 0.0
 		set_event("", 0.0)
 		var di := -1
 		var dj := -1
@@ -11288,9 +11315,9 @@ func _selftest() -> void:
 		var dt0w := day_time
 		day_time = 0.5
 		world_event = ""
-		var mm1 := money_mult()
+		var mm1 := glueck()
 		world_event = "nebel"
-		if money_mult() < mm1 * 1.29:
+		if glueck() < minf(mm1 + 0.29, GLUECK_MAX):
 			w6f.append("nebel")
 		world_event = "finsternis"
 		event_left = float(EVENTS.finsternis.secs) * 0.5
