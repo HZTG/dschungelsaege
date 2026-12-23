@@ -127,7 +127,7 @@ func _ort() -> void:
 		var fi: Node3D = fk.teil(n, RGLB, FIGUR[i][0], Vector3(0, FUSS, 0))
 		fi.visible = false
 		figuren.append(fi)
-		var l: Label3D = fk.schild(n, FIGUR[i][1], Vector3(0, 0.2, -1.605), 44, Color(0.28, 0.16, 0.07))
+		var l: Label3D = fk.schild(n, FIGUR[i][1], Vector3(0, 0.32, -1.9), 44, Color(0.28, 0.16, 0.07))
 		l.visibility_range_end = 40.0
 		namen.append(l)
 		var de: Node3D = fk.teil(n, RGLB, "RDeckel", Vector3(0, FUSS + 4 * RING_H, 0))
