@@ -8,9 +8,9 @@ const TEILE := [["Aufgaben", "inventar", 2], ["Karte", "weltkarte", -1], ["Rucks
 const EINBAND := Color(0.42, 0.22, 0.12)
 const ROT := Color(0.55, 0.2, 0.08)
 const BRAUN := Color(0.4, 0.28, 0.14)
-const ZEILE := Rect2(46, 0, 508, 30)   # y kommt dazu
 
 var letzte := 0
+var weg_da := false              # Ziel-Karte gerade versteckt
 
 
 func _ready() -> void:
@@ -37,6 +37,21 @@ func auf(teil: int) -> void:
 	var marken: Array = range(TEILE.size()).map(func(i): return [TEILE[i][0], i * 2])
 	marken.append(["Groß", _gross])
 	_buch().zeigen(EINBAND, TEILE.size() * 2, _seite, marken, teil * 2)
+	if _buch().aktiv:
+		_buch().halter.scale = Vector3.ONE * 1.2   # viel Text: näher an die Augen
+		_ziel_karte(false)
+
+
+## Die Ziel-Karte oben rechts läge sonst über der rechten Seite. Dasselbe Ziel steht im Buch
+func _ziel_karte(da: bool) -> void:
+	if main.hud2 and main.hud2.quests:
+		main.hud2.quests.visible = da
+	weg_da = not da
+
+
+func _process(_delta: float) -> void:
+	if weg_da and not _buch().aktiv:
+		_ziel_karte(true)
 
 
 func _gross() -> void:
@@ -67,7 +82,7 @@ func _kopf(s: Control, t: String) -> void:
 	_buch().text(s, t, Rect2(40, 26, 520, 50), 40, ROT, true)
 
 
-func _zeile(s: Control, y: float, links: String, rechts: String, gr := 25) -> void:
+func _zeile(s: Control, y: float, links: String, rechts: String, gr := 30) -> void:
 	_buch().text(s, links, Rect2(46, y, 370, 32), gr, Color(0.25, 0.15, 0.06), false, false)
 	var r: Label = _buch().text(s, rechts, Rect2(390, y, 164, 32), gr, ROT, true)
 	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -85,16 +100,16 @@ func _balken(s: Control, y: float, teil: float) -> void:
 func _ziel(s: Control) -> void:
 	_kopf(s, "Aufgaben")
 	var z: Dictionary = main.hud2.quests.naechstes()
-	_buch().text(s, z.titel, Rect2(40, 96, 520, 76), 30, Color(0.25, 0.15, 0.06), true)
-	_buch().text(s, z.text, Rect2(46, 178, 508, 100), 24, BRAUN)
+	_buch().text(s, z.titel, Rect2(40, 90, 520, 84), 34, Color(0.25, 0.15, 0.06), true)
+	_buch().text(s, z.text, Rect2(46, 176, 508, 112), 28, BRAUN)
 	_buch().text(s, "Aufgaben von heute", Rect2(40, 300, 520, 40), 30, ROT, true)
 	var y := 352.0
-	for q in (main.prog.get("quests", []) as Array).slice(0, 4):
-		_buch().text(s, ("✓ " if q.claimed else "") + main.tr(main.quest_text(q)), Rect2(46, y, 508, 60), 24, Color(0.25, 0.15, 0.06), false, false)
-		_balken(s, y + 62, float(q.have) / maxf(1.0, float(q.goal)))
-		y += 92.0
+	for q in (main.prog.get("quests", []) as Array).slice(0, 3):
+		_buch().text(s, ("✓ " if q.claimed else "") + main.tr(main.quest_text(q)), Rect2(46, y, 508, 76), 29, Color(0.25, 0.15, 0.06), false, false)
+		_balken(s, y + 80, float(q.have) / maxf(1.0, float(q.goal)))
+		y += 112.0
 	if y < 353.0:
-		_buch().text(s, "Heute ist alles geschafft. Morgen gibt es neue Aufgaben.", Rect2(60, 380, 480, 90), 25, BRAUN)
+		_buch().text(s, "Heute ist alles geschafft. Morgen gibt es neue Aufgaben.", Rect2(60, 380, 480, 130), 29, BRAUN)
 
 
 func _heute(s: Control) -> void:
@@ -103,13 +118,13 @@ func _heute(s: Control) -> void:
 	for z in fk.rueckkehr.ziele():
 		var soll := int(z[1]) - int(z[2])
 		var ist := clampi(fk.rueckkehr.wert(z[0]) - int(z[2]), 0, soll)
-		_buch().text(s, ("✓ " if ist >= soll else "") + main.tr(fk.rueckkehr.ziel_text(z)), Rect2(46, y, 508, 60), 24, Color(0.25, 0.15, 0.06), false, false)
-		_balken(s, y + 62, float(ist) / maxf(1.0, soll))
-		y += 92.0
-	_buch().text(s, "Kapitel", Rect2(40, 410, 520, 40), 30, ROT, true)
-	y = 462.0
+		_buch().text(s, ("✓ " if ist >= soll else "") + main.tr(fk.rueckkehr.ziel_text(z)), Rect2(46, y, 508, 76), 29, Color(0.25, 0.15, 0.06), false, false)
+		_balken(s, y + 80, float(ist) / maxf(1.0, soll))
+		y += 112.0
+	_buch().text(s, "Kapitel", Rect2(40, 440, 520, 40), 32, ROT, true)
+	y = 494.0
 	for k in 5:
-		_buch().text(s, ("✓ " if k < fk.kapitel.fertig() else "") + "%d. %s" % [k + 1, main.tr(fk.kapitel.NAMEN[k])], Rect2(46, y, 508, 32), 25,
+		_buch().text(s, ("✓ " if k < fk.kapitel.fertig() else "") + "%d. %s" % [k + 1, main.tr(fk.kapitel.NAMEN[k])], Rect2(46, y, 508, 36), 30,
 			ROT if k == fk.kapitel.fertig() else BRAUN, k == fk.kapitel.fertig(), false)
 		y += 48.0
 
@@ -121,7 +136,7 @@ func _karte(s: Control) -> void:
 	mv.size = Vector2(530, 560)
 	mv.draw.connect(func(): main._draw_map(mv))
 	s.add_child(mv)
-	_buch().text(s, main.tr("Zone %d von %d ist offen.") % [main.unlocked_zone, main.MAX_ZONE], Rect2(40, 690, 520, 34), 25, BRAUN)
+	_buch().text(s, main.tr("Zone %d von %d ist offen.") % [main.unlocked_zone, main.MAX_ZONE], Rect2(40, 688, 520, 40), 30, BRAUN)
 
 
 ## Wo ist was? Richtung und Meter von da, wo du stehst. Freunde zuerst
@@ -137,7 +152,7 @@ func wege() -> Array:
 	if main.inseln_open():
 		l.append(["Floß zu den Inseln", main.FLOSS_POS])
 	for m in fk.module:
-		if m.get("titel") and m.node and m.node.visible and m.wild > 0:
+		if m.get("titel") and m.node and m.node.visible and m.get("wild"):
 			l.append([m.titel, m.node.global_position])
 	return l.slice(0, 13).map(func(e): return [e[0], main._flat(e[1]).distance_to(main._flat(ich)), _pfeil(e[1] - ich)])
 
@@ -163,11 +178,11 @@ func _rucksack(s: Control) -> void:
 	for k in da.slice(0, 13):
 		if main.icon_tex("item_" + k):
 			_buch().bild(s, main.icon_tex("item_" + k), Rect2(46, y - 4, 40, 40), Color.WHITE, 0.0, true)
-		_buch().text(s, main.ITEMS[k].name, Rect2(98, y, 330, 32), 25, Color(0.25, 0.15, 0.06), false, false)
-		_buch().text(s, str(int(main.my_inv[k])), Rect2(440, y, 114, 32), 25, ROT, true)
+		_buch().text(s, main.ITEMS[k].name, Rect2(98, y, 330, 36), 30, Color(0.25, 0.15, 0.06), false, false)
+		_buch().text(s, str(int(main.my_inv[k])), Rect2(440, y, 114, 36), 30, ROT, true)
 		y += 48.0
 	if da.size() > 13:
-		_buch().text(s, main.tr("und %d andere Sachen") % (da.size() - 13), Rect2(46, y, 508, 32), 22, BRAUN)
+		_buch().text(s, main.tr("und %d andere Sachen") % (da.size() - 13), Rect2(46, y, 508, 34), 27, BRAUN)
 
 
 func _stand(s: Control) -> void:
@@ -176,7 +191,7 @@ func _stand(s: Control) -> void:
 	var y := 100.0
 	for z in [["Geld", main.fmt(main.money)], ["Holz auf dem Rücken", "%d / %d" % [int(main.carry.get(id, 0)), main.bag_cap()]],
 			["Freie Zonen", "%d / %d" % [main.unlocked_zone, main.MAX_ZONE]], ["Goldene Sägeblätter", str(int(main.blades))]]:
-		_zeile(s, y, z[0], z[1], 27)
+		_zeile(s, y, z[0], z[1], 30)
 		y += 56.0
 
 
@@ -191,7 +206,7 @@ func _sammeln(s: Control, blatt: int) -> void:
 	for e in l.slice(blatt * halb, (blatt + 1) * halb):
 		var ist := mini(int(e[2]), int(e[3]))
 		_zeile(s, y, ("✓ " if ist >= int(e[3]) else "") + main.tr(e[1]), "%d / %d" % [ist, int(e[3])])
-		_balken(s, y + 38, float(ist) / maxf(1.0, float(e[3])))
+		_balken(s, y + 44, float(ist) / maxf(1.0, float(e[3])))
 		y += 88.0
 
 
@@ -200,18 +215,18 @@ func _freunde(s: Control) -> void:
 	var y := 96.0
 	for n in main.stats.keys().slice(0, 5):
 		var st: Dictionary = main.stats[n]
-		var l: Label = _buch().text(s, str(n), Rect2(46, y, 508, 36), 29, ROT, true, false)
+		var l: Label = _buch().text(s, str(n), Rect2(46, y, 508, 40), 34, ROT, true, false)
 		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		_zeile(s, y + 38, "Bäume", str(int(st.get("baeume", 0))), 23)
-		_zeile(s, y + 68, "Holz", str(int(st.get("holz", 0))), 23)
+		_zeile(s, y + 42, "Bäume", str(int(st.get("baeume", 0))), 29)
+		_zeile(s, y + 78, "Holz", str(int(st.get("holz", 0))), 29)
 		y += 124.0
 
 
 func _legende(s: Control) -> void:
 	_buch().text(s, "Die Legende", Rect2(40, 30, 520, 44), 34, ROT, true)
 	var b: Array = main.prog.get("buch", [])
-	_buch().text(s, main.TAGEBUCH[b.size() - 1] if not b.is_empty() else "Beim Bäumefällen fällt manchmal eine Seite herunter. Dann steht sie hier.", Rect2(50, 110, 500, 420), 25)
-	_buch().text(s, main.tr("%d von %d Seiten gefunden") % [b.size(), main.TAGEBUCH.size()], Rect2(40, 690, 520, 34), 24, BRAUN)
+	_buch().text(s, main.TAGEBUCH[b.size() - 1] if not b.is_empty() else "Beim Bäumefällen fällt manchmal eine Seite herunter. Dann steht sie hier.", Rect2(50, 110, 500, 560), 30)
+	_buch().text(s, main.tr("%d von %d Seiten gefunden") % [b.size(), main.TAGEBUCH.size()], Rect2(40, 688, 520, 40), 28, BRAUN)
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -234,6 +249,8 @@ func selbsttest() -> Array:
 			f.append("notizbuch: Seite %s ist leer" % TEILE[i][0])
 		main.open_overlay("")
 		_buch().zu()
+	if wege().size() < 3:
+		f.append("notizbuch: Wo ist was fehlt")
 	if letzte != TEILE.size() - 1:
 		f.append("notizbuch: merkt sich die Seite nicht")
 	letzte = 0
