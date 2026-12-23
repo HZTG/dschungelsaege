@@ -394,20 +394,20 @@ func bilder() -> Array:
 		a.append(["roh%d" % i, func():
 			main.day_time = 0.42
 			main.ui_root.visible = false
-			main.haende.foto_weg = true
 			var s := stelle(i)
 			main.build_all_near(s[1])
 			main._pose(s[0], s[1], 0.0)
 			main.zonen.sofort(s[1])
 			await get_tree().create_timer(4.0).timeout
 			var vor: Vector3 = main._flat(s[1] - s[0]).normalized()
-			main.anfang._opa_da(s[0] + vor * 4.2 + vor.cross(Vector3.UP) * 1.5, atan2(vor.x, vor.z) + 0.25)
+			main.anfang._opa_da(s[0] + vor * 4.2 + vor.cross(Vector3.UP) * (-1.9 if i == 1 else 1.5), atan2(vor.x, vor.z) + 0.25)
 			main._pose(s[0], s[1], atan2(s[1].y - s[0].y - 1.6, main._flat(s[1] - s[0]).length()))
-			main.haende.foto_weg = true
-			if main.haende.rig:
-				main.haende.rig.visible = false])
+			main.haende.set_process(false)  # Axt und Hände weg
+			main.local_player.view_pivot.visible = false])
 	a.append(["liegt", func():
 		main.ui_root.visible = true
+		main.haende.set_process(true)
+		main.local_player.view_pivot.visible = true
 		main.anfang.opa.n.visible = false
 		fach()["f"] = {"1": "Adrian"}
 		fach().erase("i")
