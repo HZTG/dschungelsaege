@@ -319,7 +319,7 @@ func stand(ph: String, wer: Array, t: Array, tor: int) -> void:
 		"lauf":
 			main.play_sfx("pfiff", wo(Vector3(0, 1, 0)), -2.0)
 		"tor":
-			satz = tr("Tor für %s!") % tr(["Blau", "Rot"][tor])
+			satz = tr("Tor für %s!" % tr(["Blau", "Rot"][tor]))
 			main.play_sfx("fanfare", wo(Vector3(0, 1, 0)), 0.0)
 			main.confetti_at(wo(Vector3(LANG if tor == 0 else -LANG, 2.0, 0)))
 			for l in leute:
@@ -331,7 +331,7 @@ func stand(ph: String, wer: Array, t: Array, tor: int) -> void:
 			main.play_sfx("kicher", b, 0.0)
 			for k in 3:
 				main.chips(b + Vector3(0, 0.3 + 0.3 * k, 0), [Color(0.95, 0.5, 0.12), Color(1.0, 0.75, 0.3), Color(0.9, 0.85, 0.6)][k], 26)
-			satz = tr("Unentschieden!") if tor < 0 else tr("%s gewinnt!") % tr(["Blau", "Rot"][tor])
+			satz = tr("Unentschieden!") if tor < 0 else tr("%s gewinnt!" % tr(["Blau", "Rot"][tor]))
 			schiri_was = ""
 		"":
 			schau_zeigen(false)
@@ -409,7 +409,7 @@ func schiri_fx(was: String, i: int, _x: String) -> void:
 			sagt(schiri, 2.1, "Tooor! Ach nein. Das war ein Schmetterling.", 3.4)
 		"irrt":
 			irrtum = 2.4
-			sagt(schiri, 2.1, tr("Tor für %s! Glaube ich.") % tr(["Blau", "Rot"][i]), 2.4)
+			sagt(schiri, 2.1, tr("Tor für %s! Glaube ich." % tr(["Blau", "Rot"][i])), 2.4)
 			_tafel()
 
 
@@ -417,7 +417,7 @@ func _tafel() -> void:
 	var a := tore_n.duplicate()
 	if irrtum > 0.0:
 		a.reverse()
-	tafel.text = tr("Blau %d : %d Rot") % a if phase != "" else tr("Kürbis-Fußball")
+	tafel.text = tr("Blau %d : %d Rot" % a) if phase != "" else tr("Kürbis-Fußball")
 
 
 func taste() -> String:
@@ -577,7 +577,7 @@ func malen(c: Control, g: Vector2) -> void:
 	var rest := ceili(ZEIT - spielzeit)
 	var t := satz
 	if t == "":
-		t = tr("Noch %d Sekunden") % rest if rest > 0 else tr("Das nächste Tor gewinnt!")
+		t = tr("Noch %d Sekunden" % rest) if rest > 0 else tr("Das nächste Tor gewinnt!")
 		if spielzeit < 9.0 and seite(ich_id()) >= 0:
 			t = tr("Schieß mit [E] ins rote Tor!") if seite(ich_id()) == 0 else tr("Schieß mit [E] ins blaue Tor!")
 			if main.mobile:

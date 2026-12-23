@@ -231,13 +231,13 @@ func _zeigen() -> void:
 	var e: Dictionary = rang()[0]
 	if ein().is_empty() and not daten().sieg.is_empty():  # noch kein Bild diese Woche: der letzte Sieger bleibt hängen
 		e = daten().sieg.back()
-		unten.text = tr("Letzter Sieger: %s") % str(e.von)
+		unten.text = tr("Letzter Sieger: %s" % str(e.von))
 	else:
-		unten.text = tr("%s, %d Punkte") % [str(e.von), punkte(e)]
+		unten.text = tr("%s, %d Punkte" % [str(e.von), punkte(e)])
 	var t := textur(int(e.id))
 	bild_mat.albedo_texture = t
 	bild_mat.albedo_color = Color.WHITE if t else Color(0.6, 0.6, 0.6)
-	oben_.text = tr("Thema: %s") % tr(THEMEN[thema()][0])
+	oben_.text = tr("Thema: %s" % tr(THEMEN[thema()][0]))
 
 
 ## Bild zu einer Nummer, null = kommt gleich vom Host
@@ -283,7 +283,7 @@ func target(_p: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return tr("[E] Fotowettbewerb: %s") % tr(THEMEN[thema()][0])
+	return tr("[E] Fotowettbewerb: %s" % tr(THEMEN[thema()][0]))
 
 
 func use(_t: Array) -> void:
@@ -311,7 +311,7 @@ func fill() -> void:
 		return
 	var th := thema()
 	var rest: int = WOCHE - posmod(int(main.draussen.klima.tage()), WOCHE)
-	g.kachel(body, "f_stern", g.GOLD, tr("Thema: %s") % tr(THEMEN[th][0]), tr(THEMEN[th][1]) + " " + (tr("Nimm mit [P] die Kamera hoch.")) + "\n" + (tr("Noch %d Tage.") % rest if rest > 1 else tr("Heute ist der letzte Tag.")), [], "card_max")
+	g.kachel(body, "f_stern", g.GOLD, tr("Thema: %s" % tr(THEMEN[th][0])), tr(THEMEN[th][1]) + " " + (tr("Nimm mit [P] die Kamera hoch.")) + "\n" + (tr("Noch %d Tage." % rest) if rest > 1 else tr("Heute ist der letzte Tag.")), [], "card_max")
 	g.hinweis(body, "Frieda mag viele Farben. Knut mag Licht und Schatten. Bobo mag nur Gelb. Ein Herz von einem Freund zählt drei Punkte.")
 	g.leiste(body, "Bilder dieser Woche")
 	var ra: GridContainer = g.raster(body)
@@ -323,7 +323,7 @@ func fill() -> void:
 		var h: Array = daten().herz.keys().filter(func(w): return int(daten().herz[w]) == id)
 		var t := ", ".join(range(3).map(func(k): return "%s %d" % [JURY[k], int(e.p[k])]))
 		if not h.is_empty():
-			t += "\n" + tr("Herz von %s") % ", ".join(h.map(func(w): return g.roh(str(w))))
+			t += "\n" + tr("Herz von %s" % ", ".join(h.map(func(w): return g.roh(str(w)))))
 		var kn := []
 		if id != 0 and str(e.von) != ich:
 			kn = [["Herz geben", int(daten().herz.get(ich, 0)) != id, func(): req_herz.rpc_id(1, id)]]
@@ -342,7 +342,7 @@ func fill() -> void:
 		var si: Array = daten().sieg.duplicate()
 		si.reverse()
 		for e in si:
-			_karte(ra, e, str(e.von), "%s, %s" % [tr(THEMEN[posmod(int(e.th), THEMEN.size())][0]), tr("%d Punkte") % int(e.p)], [])
+			_karte(ra, e, str(e.von), "%s, %s" % [tr(THEMEN[posmod(int(e.th), THEMEN.size())][0]), tr("%d Punkte" % int(e.p))], [])
 
 
 # ---------------------------------------------------------------- Prüfen
