@@ -10,7 +10,7 @@ const SCHRITT := 0.01
 const GLOCKE := 45.0
 const TIPP := {"rausch": "Vorher Holz sammeln, dann alles auf einmal verkaufen!", "goldregen": "Rucksack leeren, damit das Goldholz reinpasst.", "gewitter": "Blitze fällen Bäume. Stell dich an dichten Wald.",
 	"meteor": "Danach wächst am Einschlag ein Goldbaum.", "erdbeben": "Danach fallen Bäume mit halb so vielen Schlägen.", "ausbruch": "Lauf zum Vulkan und sammle Obsidian.",
-	"nebel": "Heb dein Holz auf: der Händler zahlt 30 % mehr.", "finsternis": "Kurz ist Nacht: Nachtschicht-Bonus für alle.", "affenparty": "Alle verdienen 20 % mehr.", "regen": "Überall wachsen Pilze zum Sammeln."}
+	"nebel": "Heb dein Holz auf: der Händler zahlt 30 % mehr.", "finsternis": "Im Wald gehen seltene Blumen auf. Pflück sie, solange es dunkel ist.", "affenparty": "Alle verdienen 20 % mehr.", "regen": "Überall wachsen Pilze zum Sammeln."}
 const FELDER := ["JETZT", "BALD", "MORGEN", "EREIGNIS"]
 
 var dreh: Node3D

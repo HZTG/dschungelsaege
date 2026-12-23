@@ -5,6 +5,7 @@ extends Node
 ##   verb_dorf.gd      Zone 7: versunkenes Dorf im Bergsee. In der Regenzeit schaut nur die Turmspitze heraus, in der Trockenzeit
 ##                     sinkt das Wasser, und man kann durch die Häuser gehen.
 ##   verb_wurzel.gd    Zone 9: Gang unter den größten Wurzeln, zwei Eingänge. Alles leuchtet, und oben hört man die Bäume arbeiten.
+##   verb_tuer.gd      Zone 2, 4 und 6: zugewachsene Türen, die erst nach einem Camp-Ausbau aufgehen (Garten, Murmelbahn, Karussell).
 ##   verb_labyrinth.gd Zone 10: Hecken-Labyrinth, jede Woche (sieben Spieltage) neu gewachsen. In der Mitte sitzt Baldrian und langweilt sich.
 ## Plätze hängen nur von der Karte ab, dort wachsen keine Bäume (spaetzonen.frei_halten fragt mit). Zwei Orte liegen unter der Erde (CAVE_X).
 ## Host entscheidet (req). Stand: prog.verb {x: {Ort: Zustand}, f: {Ort: 1 gesehen, 2 entdeckt}, k: [Kartenstücke], d: [Dorf-Funde], w: Labyrinth-Woche, h: [schon gegebene Hinweise]}
@@ -20,6 +21,9 @@ const ORTE := [
 	["wurzel", "Tor", 9, 7.6, "Gang unter den Wurzeln", "Lumi: Unter den dicken Wurzeln da hinten brennt Licht. Wer wohnt denn da?"],
 	["wurzel", "Tor", 9, 7.6, "Gang unter den Wurzeln", ""],
 	["labyrinth", "Labyrinth", 10, 17.4, "Labyrinth aus Hecken", "Lumi: Da gähnt jemand. Ganz laut. Mitten in den Hecken!"],
+	["tuer", "Garten", 2, 7.0, "Garten der Nacht", "Lumi: Ihr habt jetzt eine große Heckenschere! In Zone 2 steht eine zugewachsene Tür."],
+	["tuer", "Murmel", 4, 7.0, "Murmelbahn", "Lumi: Mit der Heckenschere kommt ihr jetzt auch in Zone 4 durch die Ranken. Dahinter klackert etwas."],
+	["tuer", "Karussell", 6, 7.0, "Altes Karussell", "Lumi: In Zone 6 schaut ein buntes Dach über eine Mauer. Jetzt bekommt ihr die Tür auf!"],
 	["wurzel", "Gang", 9, 0.0, "Gang unter den Wurzeln", ""],
 	["karte", "Versteck", 2, 0.0, "Opas Geheimversteck", ""],
 ]
@@ -28,8 +32,9 @@ const DORF := 5
 const TOR_A := 6
 const TOR_B := 7
 const LABY := 8
-const GANG := 9
-const VERSTECK := 10
+const TUER := 9                 # bis 11: drei zugewachsene Türen, gehen erst nach einem Camp-Ausbau auf
+const GANG := 12
+const VERSTECK := 13
 const AB_MIN := 42.0            # Minuten Spielzeit nach der Einführung
 const SICHT := 150.0
 const NAH := 46.0
@@ -38,6 +43,7 @@ const TIPPS := [
 	"Tipp: In den Zonen 3 bis 6 liegt je ein Stück einer zerrissenen Schatzkarte neben dem Waldweg.",
 	"Tipp: In Zone 7 schaut eine Turmspitze aus dem See. Komm in der Trockenzeit wieder, dann ist das Wasser weg.",
 	"Tipp: Der Gang unter den Wurzeln in Zone 9 hat zwei Eingänge. So kommst du schnell auf die andere Seite.",
+	"Tipp: Zugewachsene Türen in alten Zonen bekommt ihr auf, wenn ihr euer Camp ausbaut.",
 	"Tipp: Das Labyrinth in Zone 10 wächst jede Woche anders. In der Mitte freut sich jemand sehr über Besuch.",
 ]
 
@@ -171,9 +177,13 @@ func offen(i: int) -> bool:
 	return int(ORTE[i][2]) <= int(main.unlocked_zone) and float(main.prog.get("wn", {}).get("t", 0.0)) >= AB_MIN * 60.0
 
 
+func tuer(i: int) -> bool:
+	return i >= TUER and i < GANG
+
+
 ## Was das Glühwürmchen spürt (waldneu.gd)
 func geheimnisse() -> Array:
-	return range(GANG).filter(func(i): return i != STUMPF and offen(i) and stand_von(i) < 2 and not (i < STUMPF and hat("k", i))).map(func(i): return ort(i).p)
+	return range(GANG).filter(func(i): return i != STUMPF and offen(i) and stand_von(i) < 2 and not (i < STUMPF and hat("k", i)) and not (tuer(i) and not dinge[i].bereit())).map(func(i): return ort(i).p)
 
 
 ## Host: Geld für alle, so viel wie n Stämme von heute
@@ -206,6 +216,8 @@ func entdeckt_fx(i: int, wer: String, g: String, nach: float) -> void:
 
 
 func bild(i: int) -> String:
+	if tuer(i):
+		return ["vb_garten", "vb_murmel", "vb_karussell"][i - TUER] if entdeckt(i) else "vb_tuer"
 	return "vb_%s" % ("stumpf" if i in [STUMPF, VERSTECK] else ORTE[i][0])
 
 
@@ -266,26 +278,41 @@ func _hinweis(delta: float) -> void:
 	if hin_t > 0.0:
 		return
 	hin_t = 5.0
+	for i in range(TUER, GANG):  # das Camp ist gewachsen: alle erfahren, dass eine alte Tür jetzt aufgeht
+		if offen(i) and dinge[i].bereit() and stand_von(i) < 2 and not hat("h", i):
+			_sag_hinweis(i, 0)
+			return
 	for p in main.players_node.get_children():
 		if main.cave_of(p.global_position) >= 0:
 			continue
 		var z: int = main.zone_at(p.global_position)
 		for i in GANG:
-			if int(ORTE[i][2]) == z and ORTE[i][5] != "" and offen(i) and stand_von(i) < 2 and not hat("h", i):
-				daten().h.append(i)
-				main.sync_prog.rpc(main.prog)
-				hin_t = HINWEIS_PAUSE
-				hinweis_fx.rpc(i, p.peer_id)
+			if int(ORTE[i][2]) == z and ORTE[i][5] != "" and not tuer(i) and offen(i) and stand_von(i) < 2 and not hat("h", i):
+				_sag_hinweis(i, p.peer_id)
 				return
+
+
+## Host: wem 0 = alle
+func _sag_hinweis(i: int, wem: int) -> void:
+	daten().h.append(i)
+	main.sync_prog.rpc(main.prog)
+	hin_t = HINWEIS_PAUSE
+	hinweis_fx.rpc(i, wem)
 
 
 @rpc("authority", "call_local", "reliable")
 func hinweis_fx(i: int, wem: int) -> void:
-	if headless or i < 0 or i >= GANG or main.local_player == null or wem != main._my_id():
+	if headless or i < 0 or i >= GANG or main.local_player == null or (wem != 0 and wem != main._my_id()):
 		return
 	main.funktionen.wegvogel.zeig(ort(i).p)
 	main.notify_local(tr(ORTE[i][5]) + " " + tr("Folge dem bunten Vogel!"))
 	main.play_sfx("funkeln", null, -6.0)
+
+
+func _physics_process(delta: float) -> void:
+	for i in range(TUER, GANG):  # nur hier gibt es bewegte Böden
+		if dinge[i].node:
+			dinge[i].physik(delta)
 
 
 func _strom() -> void:

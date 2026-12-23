@@ -130,7 +130,6 @@ fertig(n, "MurmelBahn")
 n = neu(61); n.kugel((0, 0, 0), .13, 11, 7, lambda p: GELB if int(math.atan2(p.x, p.y) * 1.6 + p.z * 22 + 30) % 3 == 0 else lin('4d8fd8')); fertig(n, "Murmel")
 n = neu(62); n.loft([n.ring((0, 0, -.02), .16, 8), n.ring((0, 0, .1), .2, 8)], EISEN, False); scheibe(n, (0, 0, -.01), .16, 8, DUNKEL); fertig(n, "MurmelLift")
 n = neu(63); [brett(n, P(i * 90, .36), P(i * 90, 1), P(i * 90 + 90, 1), HOCH, (.6, .24, .03), (ROT, CREME, BLAU, GOLD)[i]) for i in range(4)]; n.kugel((0, 0, 0), .07, 7, 4, GOLD); fertig(n, "MurmelRad")     # liegt flach, dreht um die Hochachse
-n = neu(64); stange(n, (0, 0, -.1), (0, 0, .28), .02, SEIL, 4); n.loft([n.ring((0, 0, -.12), .19, 10), n.ring((0, 0, -.02), .14, 10), n.ring((0, 0, .1), .08, 10), n.ring((0, 0, .12), .01, 10)], GOLD, False); n.kugel((0, 0, -.14), .05, 6, 4, HOLZ2); fertig(n, "MurmelGlocke")
 
 # ---------------- Hof C: Karussell, Scheibe 3.4 m
 n = neu(70); boden(n, lin('b9a88a'), lin('ab9978'))
