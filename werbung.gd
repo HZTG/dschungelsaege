@@ -433,6 +433,9 @@ func _konzert() -> void:
 		main.day_time = 0.74
 		main.env_res.volumetric_fog_enabled = false
 		k.stim = 0.95
+		for n in main.find_children("*", "CPUParticles3D", true, false):   # Konfetti und Funken dicht vor der Kamera sind nur weiße Flecken
+			if n.global_position.distance_to(f) > 2.5:
+				n.visible = false
 	weg = func(s: float) -> Array: return [f + Vector3(-10.6 + s * 0.5, 3.4 - s * 0.08, 0.3), f + Vector3(6.0, 1.7, -0.2)]
 
 
