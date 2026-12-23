@@ -57,7 +57,7 @@ var brief_jetzt: Array = []
 # ---------------------------------------------------------------- Zeit
 
 func tag() -> int:
-	return fk.main.klima.tage() if main.get("klima") else 0
+	return main.draussen.klima.tage() if main.draussen else 0
 
 
 ## Nummer der Nacht: Abend und der Morgen danach haben dieselbe

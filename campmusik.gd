@@ -615,7 +615,7 @@ func _tanzen(delta: float, lp: Vector3) -> void:
 		if not nah:
 			n.visible = false
 			continue
-		var ziel := tanz_ort(k) if soll else main._flat(main.FIRE_POS) + WEG_WEST + Vector3(0, 0, (k % 4) * 0.9 - 1.4)
+		var ziel: Vector3 = tanz_ort(k) if soll else main._flat(main.FIRE_POS) + WEG_WEST + Vector3(0, 0, (k % 4) * 0.9 - 1.4)
 		var d: Vector3 = main._flat(ziel - n.position)
 		if d.length() > 0.15:  # kommt oder geht: hüpft den Weg entlang
 			if soll:
