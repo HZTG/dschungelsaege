@@ -38,6 +38,7 @@ uniform sampler2D lager : filter_linear, repeat_disable;  // aus lagerplan.gd: S
 uniform float lager_m = 168.0;
 uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  // Lichtflecken der Laternen (campschmuck.gd)
 uniform float nacht = 0.0;
+uniform vec4 rand_farbe = vec4(0.0);  // Update 159 Camp-Farben: Wegsteine (a = 0: Farbe vom Viertel)
 uniform float zr[26];
 uniform vec3 ztint[27];  // Grasfarbe je Zone (linear)
 uniform vec4 zpatch[27];  // Grafik: Flecken je Zone (Nadeln, Laub, Asche, Bluetenblaetter ...), a = Anteil
@@ -130,7 +131,7 @@ void fragment() {
 		else if (bl > 0.3) { boden = mix(erde, kies * (0.82 + 0.3 * hash(floor(pp * 4.0))), step(0.35, hash(floor(pp * 4.0) + 2.2))); }
 		// Steinplatten: Hauptstraßen in versetzten Reihen (zum Rand hin lückig), der Platz in Ringen ums Feuer
 		vec2 rel = pp - camp;
-		bool platz = d < 16.6;
+		bool platz = d < 13.6;
 		vec2 sq = abs(rel.x) > abs(rel.y) ? rel.yx : rel;  // x = quer zur Straße, y = entlang
 		vec2 stein = vec2(1.05, 0.8);
 		if (platz) {
@@ -146,7 +147,7 @@ void fragment() {
 		float nah = 1.0 - smoothstep(0.06, 0.3, length(fwidth(wp)));  // weit weg keine Fugen: flimmert nicht
 		float fuge = mix(0.8, step(0.09, zf2.x) * step(zf2.x, 0.95) * step(0.12, zf2.y), nah);
 		float pflaster = platz ? step(3.4, d) * step(hash(zi2 + 11.0), 0.965)
-			: step(d, 80.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.5, 3.3) * step(hash(zi2 + 11.0), 0.9);
+			: step(d, 80.0) * step(abs(sq.x) + hash(zi2 + 0.5) * 1.3, 2.75) * step(hash(zi2 + 11.0), 0.9);
 		vec3 platte = stein_c * (0.84 + 0.28 * hash(zi2 + 4.0)) * (0.95 + 0.1 * korn);
 		platte *= mix(1.0, zf2.y > 0.86 ? 0.84 : (zf2.y < 0.26 ? 1.1 : 1.0), nah);
 		if (platz && (reihe == 4.0 || reihe == 9.0 || reihe == 17.0)) { platte *= vec3(0.98, 0.76, 0.62); }  // rötliche Zierringe
@@ -157,6 +158,16 @@ void fragment() {
 		float franse = (korn - 0.5) * 0.2 + (hash(floor(vec2(pp.x * 8.0, pp.y * 3.0))) - 0.5) * 0.1;
 		col = mix(col, boden, step(0.5, hof + franse));
 		col = mix(col, weg, step(0.5, str + franse));
+		// Update 159: bunte Randsteine, jede Straßenseite in der Farbe ihres Viertels
+		if (d > 14.2 && d < 69.0 && lm.r > 0.5 && lm.r < 0.62) {
+			float lauf = (rel.x + rel.y) / 0.62;
+			vec3 vf = rel.y > 0.0 ? (rel.x > 0.0 ? vec3(0.9, 0.32, 0.05) : vec3(0.1, 0.32, 0.88)) : (rel.x > 0.0 ? vec3(0.44, 0.19, 0.84) : vec3(0.83, 0.15, 0.1));
+			if (abs(rel.x) < 6.0 && abs(rel.y) > 33.0) { vf = rel.y > 0.0 ? vec3(0.17, 0.68, 0.14) : vec3(0.07, 0.6, 0.45); }
+			if (rand_farbe.a > 0.5) { vf = rand_farbe.rgb; }
+			float st = hash(vec2(floor(lauf), 7.0));
+			vec3 rs = mix(vf, stein_c, step(0.72, st)) * (0.8 + 0.3 * st) * (0.92 + 0.14 * korn);
+			col = mix(col, rs, step(0.14, fract(lauf)));
+		}
 	}
 	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
 	ALBEDO = col;
@@ -536,6 +547,7 @@ var tree_bodies := {}                # Index -> StaticBody3D (nur in Spielernaeh
 var body_acc := 0.0
 var chunk_acc := 0.0
 var wind_now := 1.0
+var gross_f := {}           # Update 160: berühmte Riesen (riesen.gd), Baum -> so viel größer
 var leaf_shader: ShaderMaterial  # Update 57: Kronen im Wind (shaders/laub.gdshader)
 var baum_mesh := {}                  # Form-Name -> Mesh (art/baeume.py)
 var tree_shapes := {}                # "r,h" -> CylinderShape3D
@@ -2102,7 +2114,7 @@ func _meadow(p: Vector3) -> bool:
 	var d := _dist_c(p)
 	if d < ZR[2]:
 		return false
-	var thr := 0.42 - 0.16 * clampf((d - ZR[2]) / (ZR[MAX_ZONE] - ZR[2]), 0.0, 1.0)
+	var thr := 0.42 - 0.16 * clampf((d - ZR[2]) / (ZR[MAX_ZONE] - ZR[2]), 0.0, 1.0) - 0.07 * smoothstep(ZR[12], ZR[18], d)  # Update 160: späte Zonen mehr Lichtungen und Ausblicke
 	return meadow_noise.get_noise_2d(p.x, p.z) > thr
 
 
@@ -2245,6 +2257,8 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		var mid := (p0 + p1) * 0.5
 		mid.y = -0.25
 		stuecke.get_or_add([i / HECKE_BLOCK, i % vars.size()], []).append(Transform3D(Basis(Vector3.UP, atan2(-dir.z, dir.x)) * Basis.from_scale(Vector3(seg / 6.0, 1.0 + 0.08 * sin(i * 1.7), 1)), mid))
+	if draussen:  # Update 160: wo ein Waldweg durchgeht, steht ein Tor in der Lücke (zonentor.gd)
+		_hecke_luecken(stuecke, draussen.wald.tor.luecken(r))
 	for b in stuecke:
 		var vm := MultiMesh.new()
 		vm.transform_format = MultiMesh.TRANSFORM_3D
@@ -2258,6 +2272,34 @@ func _build_wall(r: float, color: Color, parent: Node) -> void:
 		if mobile:
 			vi.visibility_range_end = vis_r + 40.0  # am Handy so weit wie der Wald
 		parent.add_child(vi)
+
+
+## Hecke an den Toren öffnen: Stücke im Weg fallen weg, je Seite füllt ein passend langes den Rest bis zum Tor
+const TOR_HALB := 4.6
+func _hecke_luecken(stuecke: Dictionary, tore: Array) -> void:
+	for p in tore:
+		var links := -TOR_HALB
+		var rechts := TOR_HALB
+		var quer := Vector3.ZERO
+		var wo: Array = []
+		for b in stuecke:
+			stuecke[b] = stuecke[b].filter(func(x: Transform3D):
+				if _flat(x.origin).distance_to(p) > TOR_HALB + 3.2:
+					return true
+				wo.append([b, x])
+				return false)
+		for e in wo:
+			var lx: Vector3 = (e[1] as Transform3D).basis.x
+			if quer == Vector3.ZERO:
+				quer = lx.normalized()
+			var s: float = _flat(e[1].origin - p).dot(quer)
+			links = minf(links, s - lx.length() * 3.0)
+			rechts = maxf(rechts, s + lx.length() * 3.0)
+		for sl in [[links, -TOR_HALB], [TOR_HALB, rechts]]:
+			var lang: float = sl[1] - sl[0]
+			if lang > 0.4 and not wo.is_empty():
+				var q: Vector3 = p + quer * (sl[0] + sl[1]) * 0.5
+				stuecke[wo[0][0]].append(Transform3D(Basis(Vector3.UP, atan2(-quer.z, quer.x)) * Basis.from_scale(Vector3(lang / 6.0, 1, 1)), Vector3(q.x, -0.25, q.z)))
 
 
 func _build_hain() -> void:
@@ -2572,7 +2614,7 @@ func _base_r(z: int) -> float:
 
 
 func tree_r(i: int) -> float:
-	return _base_r(_vis_z(i)) * SIZE_R[t_size[i]]
+	return _base_r(_vis_z(i)) * SIZE_R[t_size[i]] * float(gross_f.get(i, 1.0))
 
 
 func _vis_z(i: int) -> int:  # Update 43: Insel-Baeume: Pilze klein, Steinholz mittel, Tannen unter dem Berggipfel
@@ -2581,7 +2623,7 @@ func _vis_z(i: int) -> int:  # Update 43: Insel-Baeume: Pilze klein, Steinholz m
 
 func tree_h(i: int) -> float:
 	var z := maxi(_vis_z(i), 1)
-	var h := (6.5 + 0.9 * z) * (0.8 + 0.25 * t_size[i])
+	var h := (6.5 + 0.9 * z) * (0.8 + 0.25 * t_size[i]) * float(gross_f.get(i, 1.0))
 	var ek := _edge_kind(i)
 	if ek > 0:
 		return h * (0.8 if ek == 1 else 0.95)
@@ -5091,6 +5133,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "brief":
 		_fill_brief()
 		return
+	if overlay_kind == "eckbrief":  # Update 160: Karls Brief im alten Lager
+		draussen.ecken.fenster(overlay_body)
+		return
 	if overlay_kind == "ende":
 		_fill_ende()
 		return
@@ -5629,7 +5674,8 @@ func _update_goal() -> void:
 			"Tipp: In den Zonen 14 bis 25 schlafen zwölf Wunder. Fäll dort Bäume, dann weck sie am besonderen Ort der Zone.",
 			"Tipp: In der Ruhmeshalle (ab Zone 11) stehen eure Rekorde. Wer einen bricht, ist 10 Minuten berühmt: +8 % Schaden.",
 			"Tipp: Am Camp-Rand baut das ganze Team den Aussichtsturm. [E] an der Bautafel liefert Stämme und Holzkohle. Jeder fertige Abschnitt gibt für immer +1 % Holzwert.",
-			"Tipp: Ist die Plattform des Aussichtsturms fertig, kletterst du mit [E] hoch. Oben steht ein Fernrohr mit weitem Ausblick.",
+			"Tipp: Schon ab dem 1. Stockwerk kletterst du mit [E] auf den Aussichtsturm. Oben siehst du die Fahnen der Zonen, die ihr schon kennt.",
+			"Tipp: Im Museum stehen dunkle Schatten auf Baumstümpfen. Diese Sachen liegen noch irgendwo im Wald.",
 			"Tipp: Am Wettbewerbs-Brett steht die Aufgabe der Woche. Montags ist Siegerehrung am Podest, Pokale kommen ins Regal. Allein spielst du gegen deine Bestmarke.",
 			"Tipp: Im Skulpturen-Park schnitzt du aus Stämmen Figuren. Linksklick Kettensäge geht schnell, Rechtsklick Messer macht die Figur schöner.",
 			"Tipp: Die Holz-Kurs-Tafel vor dem Holzhof zeigt, welche Holzsorte gerade viel bringt. Das Tagesangebot gibt jeden Morgen +25 % auf eine Sorte.",
@@ -5730,6 +5776,7 @@ func _update_goal() -> void:
 			"Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunder-Kisten."]
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
+			tips.append_array(draussen.ecken.TIPPS)  # Update 160
 		tips.append_array(funktionen.affendorf.TIPPS)  # Update 163
 		if mobile:  # Update 71: Handy-Tipps
 			tips = touch.TIPPS + tips.filter(func(x): return not "kleine Karte unten rechts" in x)  # Tasten übersetzt sprache.fuer_finger()
@@ -5783,6 +5830,7 @@ func _update_daylight() -> void:
 	env_res.fog_light_color = Color(0.1, 0.13, 0.28).lerp(Color(0.8, 0.8, 0.74), day).lerp(Color(0.95, 0.6, 0.4), dusk * 0.5)  # Update 130: warmer leichter Dunst
 	welt2.licht(day)  # Update 66: tiefe Zonen heller, Nebel, Finsternis, Vollmond
 	zonen.licht(day)  # Update 127: Stimmung der spaeten Zonen
+	draussen.wald.licht(day)  # Update 160: Sturm am Mega-Baum
 	for m in [bark_shader, leaf_shader, unterholz.stoff, zonen.blick_stoff]:
 		m.set_shader_parameter("tag", day)
 	Rauch.licht(day)
@@ -6783,6 +6831,8 @@ func _after_fall(idx: int, dir: Vector3, chopper: int, depth := 0) -> void:
 	if holz2:
 		holz2.ritz_gefaellt(idx, chopper)
 		holz2.nach_fall(idx, dir, tree_value(idx))
+	if draussen and depth == 0:
+		draussen.ecken.baum_faellt(idx)  # Update 160: Harz am Stumpf
 	if funktionen and depth == 0 and idx != stur.baum:
 		funktionen.messen.nach_fall(idx, dir, chopper)  # ein Stamm zum Messen bleibt liegen
 	var n: int = SIZE_WOOD[t_size[idx]]
@@ -6879,6 +6929,7 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 		holz2.baum_faellt(idx)
 	hs.baum_faellt(idx, dir)
 	stur.faellt(idx, dir)
+	draussen.wald.baum_faellt(idx)  # Update 160
 	_set_tree_visual(idx)
 	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
 		tut_flags["felled"] = true
@@ -12048,6 +12099,12 @@ func _shot() -> void:
 			funktionen.posen_affen(a_af.trim_prefix("--u163").trim_prefix("="))
 	if "--u125check" in args and funktionen:
 		await funktionen.check()
+	for ar in args:  # Update 160: --wald=tore|film|ausguck|mega|riesen|rast|wetter
+		if ar.begins_with("--wald=") and local_player:
+			draussen.wald.posen(ar.substr(7))
+	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
+		if a_eck.begins_with("--ecken") and local_player and draussen:
+			draussen.ecken.posen(a_eck.trim_prefix("--ecken").trim_prefix("=").split(",", false))
 	if "--spaet" in args and local_player and draussen:  # Update 149
 		draussen.spaet.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
@@ -12348,18 +12405,10 @@ func _shot() -> void:
 			shot_posen.append(["zone_" + art, func():
 				_pose(von, nach, -0.1)
 				await get_tree().create_timer(2.5).timeout])
-		shot_posen.append(["zone_tor", func():
-			unlocked_zone = maxi(unlocked_zone, 20)
-			var t127: Array = zonen.tor_ort(20, 0)
-			if not t127.is_empty():
-				var bt := Basis(Vector3.UP, float(t127[1]))
-				_pose(t127[0] + bt * Vector3(0, 0.5, -9.0), t127[0] + Vector3(0, 3.2, 0), 0.1)
-			await get_tree().create_timer(2.5).timeout])
 	if "--u127check" in args and zonen:
 		await get_tree().create_timer(10.0).timeout
 		var n127: Dictionary = zonen.zaehl_orte(true)
-		var t127: Array = zonen.pruef_tore(true)
-		print("U127CHECK orte ", n127, " tore gut/schlecht ", t127)
+		print("U127CHECK orte ", n127, " tore ", draussen.wald.pruef_tore())
 	if "--u105check" in args and holzhof:
 		await get_tree().create_timer(10.0).timeout
 		for z in holzhof.pruef():
@@ -12533,6 +12582,10 @@ func _shot() -> void:
 		for z in werkbank2.pruef():
 			print("U103CHECK ", z.get_path(), " ", z.global_position)
 		print("U103CHECK ende")
+	if "--vorherbild" in args and local_player:
+		funktionen.campmitte.vorherbild()
+	if "--campmitte" in args and local_player:  # Update 159
+		funktionen.campmitte.posen()
 	if "--u132" in args and local_player and meinbaum:  # Update 132: Kontrollbilder Zauberbaum (Frucht / Blüte / Knospe)
 		var mb132 := func() -> Node3D:
 			for b in meinbaum.baeume:
@@ -14342,7 +14395,7 @@ func _event_visuals() -> void:
 		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
 	_goldregen_visuals(in_game and draus and world_event == "goldregen")
 	if leaf_shader:  # Update 57: Sturm schuettelt die Kronen, langsam ueberblenden
-		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0)  # Update 91: Boeen
+		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0) + draussen.wald.wind - 1.0  # Update 91: Boeen, Update 160: Wind der Zone
 		wind_now = move_toward(wind_now, wt, licht_dt * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
 	if world_event == "regen" or (world_event == "" and draussen and draussen.klima.regnet()):
@@ -15170,6 +15223,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"geheim": "Pssst! Pflanzen, ernten, mischen: lange Boosts.",
 	"fritz": "Fritz spielt dein Lied für alle. Dabei gibt es +10 % Geld.",
 	"brief": "Jeden Tag kommt ein neuer Brief.",
+	"eckbrief": "Karl war vor dir hier.",
 	"ende": "Ihr habt es geschafft!",
 	"koenig": "Mach ihm Geschenke, dann klauen seine Affen weniger.",
 	"wappen": "Die Fahne im Camp zeigt es allen.",
@@ -15202,7 +15256,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 }
 const OVERLAY_ICONS := {"bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
-	"brief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
+	"brief": "f_brief", "eckbrief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
 	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre"}
 var shot_freeze := false

@@ -97,6 +97,8 @@ func probeschlag(pos: Vector3, dmg: float) -> bool:
 func zone_moment(z: int) -> void:
 	if z < 1 or z >= main.ZONES.size():
 		return
+	if main.draussen.wald.tor.moment(z):  # Update 160: das Tor geht auf, die Kamera zeigt den Wald dahinter
+		return
 	var zd: Dictionary = main.ZONES[z]
 	banner("ZONE %d IST FREI!" % z, str(zd.name), "%s: %s pro Stamm  (vorher %s)" % [zd.wood, main.fmt(main.zone_value(z)), main.fmt(main.zone_value(z - 1))],
 		Color(1, 0.85, 0.3), "tool0", "fanfare")
@@ -137,7 +139,7 @@ func karten_zeigen() -> void:
 
 ## Karten öffnen, sobald kein anderes Fenster offen ist. Wer sie wegdrückt, hat sie im Rucksack.
 func _process(_d: float) -> void:
-	if headless or main == null or not main.in_game or not offen():
+	if headless or main == null or not main.in_game or not offen() or main.film.an:
 		return
 	if main.overlay_kind == "karten":
 		war_offen = true
