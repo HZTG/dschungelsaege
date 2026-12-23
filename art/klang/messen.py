@@ -44,6 +44,10 @@ def aehnlich(a, b):
 
 if __name__ == "__main__":
     d = alle(sys.argv[1])
+    for a in d:  # Varianten müssen sich hören lassen: gleiche Zahlen = derselbe Klang
+        for b in d:
+            if a < b and a.rsplit("_", 1)[0] == b.rsplit("_", 1)[0] and aehnlich(d[a], d[b]) > 0.995:
+                print("GLEICH", a, b)
     for k, v in d.items():
         n = sorted(((aehnlich(v, w), q) for q, w in d.items() if q != k and q.rstrip("0123456789_") != k.rstrip("0123456789_")), reverse=True)[:1]
         print("%-16s laut %6.1f  spitze %.2f  %5.2f s  Mitte %5d Hz  Breite %6.0f Hz  wie %s %.2f%s" % (

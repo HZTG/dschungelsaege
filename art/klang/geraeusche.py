@@ -221,7 +221,7 @@ def _(i):
 
 @klang("step_sand", 4, -28)
 def _(i):
-    s = rauschen(0.22, 1400, 7000) * bogen(int(0.22 * SR), [(0, 0), (0.2, 1), (0.45, 0.5), (1, 0)])
+    s = rauschen(0.22, 700, 3600) * bogen(int(0.22 * SR), [(0, 0), (0.35, 1), (0.6, 0.6), (1, 0)])
     return dazu(s, bums(0.1, 90, 60, 0.02), 0.01, 0.5)
 
 
@@ -254,9 +254,9 @@ def _(i):       # weicher Fall auf den Waldboden
 
 @klang("spritz", 4, -21)
 def _(i):       # Spritzer: viele kleine Tropfen
-    s = rauschen(0.5, 1800, 9000) * bogen(int(0.5 * SR), [(0, 0), (0.05, 1), (0.25, 0.3), (1, 0)])
-    for k in range(22):
-        dazu(s, blase(u(700, 2400), u(0.02, 0.05), u(3, 9)), u(0.02, 0.42), u(0.1, 0.4))
+    s = rauschen(0.5, 500, 3800) * bogen(int(0.5 * SR), [(0, 0), (0.05, 0.8), (0.2, 0.2), (1, 0)])
+    for k in range(26):
+        dazu(s, blase(u(600, 2000), u(0.03, 0.07), u(3, 9)), u(0.0, 0.40), u(0.3, 0.9))
     return s
 
 
@@ -1349,7 +1349,7 @@ def main():
             s = S.fertig(bau(i), laut, 0.0 if loop else 0.02)
             S.schreiben(os.path.join(OUT, "%s_%d.ogg" % (name, i)), s, guete)
             if os.environ.get("WAV"):
-                S.schreiben(os.path.join(os.environ["WAV"], "%s_%d" % (name, i)), s)
+                S.schreiben(os.path.join(os.environ["WAV"], "%s_%d.wav" % (name, i)), s)
     with open(os.path.join(OUT, "liste.gd"), "w", encoding="utf-8") as f:
         f.write("## Erzeugt von art/klang/geraeusche.py: gebackene Klänge, Name -> Anzahl der Varianten. l_ = läuft im Kreis\nconst LISTE := {\n")
         for name, e in K.items():

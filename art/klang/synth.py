@@ -1,5 +1,5 @@
 """Update 187: Bausteine für alle eigenen Klänge. Nur numpy, nichts aufgenommen, nichts geladen."""
-import os, subprocess, wave
+import os, subprocess, wave, zlib
 import numpy as np
 
 SR = 32000
@@ -9,7 +9,7 @@ RNG = np.random.default_rng(187)
 def saat(name):
     """gleicher Name = gleicher Klang, auch wenn sich anderes ändert"""
     global RNG
-    RNG = np.random.default_rng(abs(int.from_bytes(name.encode(), "little")) % (2 ** 63))
+    RNG = np.random.default_rng(zlib.crc32(name.encode()))
     return RNG
 
 
