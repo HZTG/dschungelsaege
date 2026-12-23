@@ -7,7 +7,7 @@ extends Node
 ## Daten: main.prog.stuehle {Name: [x, z, Drehung]}
 
 const LP := preload("res://lagerplan.gd")
-const GLB := "camp159"
+const GLB := "campleben159"
 const PLATZ := AABB(Vector3(-2.6, 0, -1.8), Vector3(5.2, 1.2, 3.4))
 const TAGE := 3
 const NAMEN := ["Frühling", "Sommer", "Herbst", "Winter"]

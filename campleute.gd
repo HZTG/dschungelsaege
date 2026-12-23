@@ -9,7 +9,7 @@ extends Node
 ## Daten: main.prog.klatsch {tag, alt {Name: Zahlen}, zeilen [..], opa}, main.prog.briefe {Name: [[Absender, Text], ..]}
 
 const LP := preload("res://lagerplan.gd")
-const GLB := "camp159"
+const GLB := "campleben159"
 const PLATZ := AABB(Vector3(-1.25, 0, -0.5), Vector3(2.5, 2.7, 1.0))
 const GAST_BOX := AABB(Vector3(-0.8, 0, -0.75), Vector3(1.6, 1.9, 1.3))
 const TAG_S := 720.0

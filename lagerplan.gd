@@ -36,10 +36,10 @@ const PLAN := {
 	"RitzTafel": [8.9, 277.2, 51.0, 4.4, 1.6, "Ritz-Tafel", "mitte"],
 	"Schaukasten": [6.1, 279.6, 32.5, 2.0, 1.2, "Falter-Kasten", "mitte"],
 	"TippsPult": [4.0, 280.5, 21.0, 1.5, 2.4, "Tipps", "mitte"],
-	"Aufgaben": [-4.1, 280.5, -21.5, 3.0, 2.4, "Aufgaben", "mitte"],
-	"TeamBrett": [-7.4, 278.7, -40.5, 3.0, 1.0, "Team-Brett", "mitte"],
-	"Kartentisch": [-9.4, 275.7, -59.0, 2.9, 2.9, "Karte", "mitte"],
-	"Lesepult": [-11.0, 273.7, -71.5, 1.2, 1.2, "Logbuch", "mitte"],
+	"Aufgaben": [-3.9, 280.6, -20.0, 3.0, 2.4, "Aufgaben", "mitte"],
+	"TeamBrett": [-7.5, 278.6, -41.0, 4.0, 1.0, "Team-Brett", "mitte"],
+	"Kartentisch": [-9.7, 275.2, -61.5, 2.9, 2.9, "Karte", "mitte"],
+	"Lesepult": [-11.2, 273.2, -74.0, 1.2, 1.2, "Logbuch", "mitte"],
 	"Post": [-10.8, 265.7, -112.0, 2.0, 1.5, "Post", "mitte"],
 	"Kreidetafel": [8.1, 261.7, 136.0, 1.6, 1.1, "Feierabend", "mitte"],
 	"Erinnerungstruhe": [-4.8, 276.6, -36.0, 1.4, 1.0, "Truhe", "mitte"],
@@ -139,6 +139,8 @@ const PLAN := {
 	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Bilder-Wand", "mitte"],
 	"GastPlatz": [-4.8, 271.5, -73.0, 1.6, 1.4, "Platz für den Gast", "mitte"],
 	"VorherHeute": [4.7, 259.4, 156.0, 2.4, 1.4, "Vorher und heute", "mitte"],
+	"SuchPfahl": [-5.2, 264.8, -135.0, 1.2, 1.2, "Wo ist was?", "mitte"],
+	"Farbtoepfe": [10.0, 264.2, 120.0, 2.6, 1.2, "Camp-Farben", "mitte"],
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
 }
 ## Große Hallen (hallen.gd): die Stationen darin stehen in PLAN, jede hat ihre eigene Bucht. [x, z, Drehung, Breite, Tiefe, Schild, Viertel]
@@ -604,7 +606,7 @@ func nach_umbau() -> void:
 					v = (v.normalized() if v.length() > 1.0 else Vector2.DOWN) * 88.0
 					po[0] = v.x + MITTE.x
 					po[1] = v.y + MITTE.z
-	main.notify_local("Das Camp ist neu und viel größer! Alles hat jetzt seinen Platz an einer Straße.%s" % (" %d Bauteile standen im Weg: Holz und Geld sind zurück." % n if n > 0 else ""))
+	main.notify_local("Das Camp ist umgeräumt! Alles steht jetzt näher am Lagerfeuer.%s" % (" %d Bauteile standen im Weg: Holz und Geld sind zurück." % n if n > 0 else ""))
 
 
 # ---------------------------------------------------------------- Prüfen (--selftest)

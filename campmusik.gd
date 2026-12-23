@@ -10,7 +10,7 @@ extends Node
 const SATZ := preload("res://bandsatz.gd")
 const FIGUREN := preload("res://figuren.gd")
 const LP := preload("res://lagerplan.gd")
-const GLB := "camp159"
+const GLB := "campleben159"
 const PLATZ := AABB(Vector3(-1.5, 0, -0.45), Vector3(3.0, 1.9, 0.9))
 const STAND := Vector3(10.6, 0, -4.7)       # vom Feuer aus, neben der Bühne
 const TRICHTER := Vector3(9.2, 0, -6.8)

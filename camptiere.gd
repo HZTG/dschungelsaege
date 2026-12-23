@@ -8,8 +8,8 @@ extends Node
 ## Daten: main.prog.tapir {frei, n}, main.prog.moosi {n: so oft gegossen}
 
 const LP := preload("res://lagerplan.gd")
-const GLB := "camp159"
-const DATEI := "res://models/camp159.glb"
+const GLB := "campleben159"
+const DATEI := "res://models/campleben159.glb"
 const PLATZ := AABB(Vector3(-0.85, 0, -0.95), Vector3(1.7, 1.4, 1.65))   # Gänsehaus
 const TAG_S := 720.0
 const STUFEN := [0, 2, 5, 9]    # so oft gießen bis Garten-Stufe 1 bis 4

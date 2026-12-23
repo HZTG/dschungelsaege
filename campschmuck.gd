@@ -24,7 +24,7 @@ const DINGE := {
 }
 const MODELL := {"Karre": "Schubkarre"}   # "Schubkarre" heißt in campcheck.gd die fahrbare: diese hier wird mitgeprüft
 const HOCH := {"Brennholz": 1.4, "Kisten": 1.0, "Faesser": 1.1, "Handkarren": 1.0, "Karre": 0.7, "Heu": 0.9, "Huehnerstall": 1.8, "Saegebock": 0.9, "Trog": 0.5, "Bretter": 0.6, "Bank": 0.5, "Beet": 0.5, "Kuebel": 0.8, "Werkzeugkiste": 0.6}
-const FAHNEN := [[15.9, 45.0], [15.9, 135.0], [15.9, -135.0], [15.9, -45.0], [70.3, 60.0], [70.3, 120.0]]   # Abstand, Winkel
+const FAHNEN := [[13.8, 45.0], [13.8, 135.0], [13.8, -135.0], [13.8, -45.0], [70.3, 60.0], [70.3, 120.0]]   # Abstand, Winkel
 const HUHN_N := 7
 const LAMPEN := ["Window", "Fenster", "WindowLight", "LampGlow", "Laternenlicht", "LaternenLicht", "Lichterkette", "Bulb"]
 const TAG_E := 0.5
@@ -59,6 +59,7 @@ var takt := 0.0
 var rauch: CPUParticles3D
 var matt: StandardMaterial3D   # eine Farbe je Ecke
 var bretter: StandardMaterial3D
+var fahnen: MultiMeshInstance3D
 var masse := {}                # Name -> AABB
 
 
@@ -321,6 +322,13 @@ func frei_weg(p: Vector3) -> bool:
 	return true
 
 
+## Update 159 Camp-Farben: alle Fahnen in einer Farbe (durchsichtig = Farbe vom Viertel)
+func streichen(c: Color) -> void:
+	var masten := stellen.filter(func(s): return s[0] == "Mast")
+	for i in masten.size():
+		fahnen.multimesh.set_instance_color(i, (c if c.a > 0.0 else (LP.VIERTEL[masten[i][1]][1] as Color).lightened(0.2)).srgb_to_linear())
+
+
 func _fahnen_bauen() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -346,6 +354,7 @@ func _fahnen_bauen() -> void:
 		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, 0.5), o + Vector3(0, 5.3, 0)))
 		mm.set_instance_color(i, (LP.VIERTEL[masten[i][1]][1] as Color).lightened(0.2).srgb_to_linear())
 	var mmi := MultiMeshInstance3D.new()
+	fahnen = mmi
 	mmi.name = "CampFahnen"
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
