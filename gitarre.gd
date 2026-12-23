@@ -489,7 +489,7 @@ func _exit_tree() -> void:
 
 ## Gitarre vor dem Bauch und beide Arme daran, sonst auf dem Rücken
 func arme(p: Node) -> void:
-	if headless or fk.campmusik.arme(p):  # Update 159: ein Instrument vom Ständer geht vor
+	if headless or fk.bandheld.arme(p) or fk.campmusik.arme(p):  # Update 159: ein Instrument vom Ständer geht vor
 		return
 	var g := p.model.get_node_or_null("EigeneGitarre") as MeshInstance3D
 	var da := hat(p.player_name)
