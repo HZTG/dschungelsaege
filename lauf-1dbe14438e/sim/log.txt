@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 157
-Bäume: 235352  ms: 3445
-Welt gebaut in 5393 ms
+Bäume: 235352  ms: 5117
+Welt gebaut in 7384 ms
 WARNING: Adding 'LegL' as child to '@Node3D@7558' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@7559' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -28,40 +28,36 @@ WARNING: Adding 'Head' as child to '@Node3D@7614' will make owner 'holzfaeller' 
 WARNING: Adding 'Torso' as child to '@Node3D@7609' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 SIMBOT start geld=0 zone=1
-SIMBOT 0.2 Std: neue Axt in der Hand: Selten Kristall-Sichel des Harzes Zone 1
-SIMBOT 1.0 Std: neue Axt in der Hand: Gut Obsidian-Spalter der Funken Zone 1
-SIMBOT axt=Gut z1 +2
-SIMBOT h=1 zone=1 lvl=2 geld=1.74 K werkzeug=3 Holzaxt rucksack=19 muehle=3 helfer=2 baeume=301 schlaege/baum=6.1 verkauf/min=483 sonst/min=224
-SIMBOT HELFER h=1 zone=1 crew=2 helfer/min=9.8 verkauf/min=483 sonst/min=224 anteil=1.4% ["faeller L3", "faeller L3"]
-SIMBOT SONST h=1 8x 800, 3x 750, 2x 700, 3x 200, 1x 550, 2x 250
-SIMBOT ZONE 2 nach 1.04 Std (lvl 2, werkzeug 3 Holzaxt, rucksack 21)
-SIMBOT 1.24 Std: Wächter vor Zone 3 gefällt
-SIMBOT 1.3 Std: neue Axt in der Hand: Episch Goldener Bart des Dominos Zone 2
-SIMBOT ZONE 3 nach 1.29 Std (lvl 3, werkzeug 5 Stahlaxt, rucksack 23)
-SIMBOT 1.6 Std: neue Axt in der Hand: Gut Kupfer-Wikinger des Dominos Zone 3
-SIMBOT axt=Gut z3 +3
-SIMBOT h=2 zone=3 lvl=5 geld=1.66 K werkzeug=8 Stahlaxt rucksack=37 muehle=9 helfer=2 baeume=292 schlaege/baum=5.8 verkauf/min=1.02 K sonst/min=173
-SIMBOT HELFER h=2 zone=3 crew=2 helfer/min=84 verkauf/min=1.02 K sonst/min=173 anteil=7.0% ["faeller L4", "faeller L4"]
-SIMBOT SONST h=2 1x 2.00 K, 1x 1.00 K, 1x 900, 1x 800, 1x 750, 1x 700
-SIMBOT 2.10 Std: Wächter vor Zone 4 gefällt
-SIMBOT ZONE 4 nach 2.16 Std (lvl 5, werkzeug 8 Stahlaxt, rucksack 37)
-SIMBOT 2.3 Std: neue Axt in der Hand: Selten Glut-Doppelaxt der Funken Zone 4
-SIMBOT 2.69 Std: Wächter vor Zone 5 gefällt
-SIMBOT ZONE 5 nach 2.73 Std (lvl 7, werkzeug 11 Bartaxt, rucksack 45)
-SIMBOT 2.9 Std: neue Axt in der Hand: Gut Obsidian-Spalter des Dominos Zone 5
-SIMBOT axt=Gut z5 +5
-SIMBOT h=3 zone=5 lvl=8 geld=1.32 K werkzeug=15 Kristallaxt rucksack=49 muehle=15 helfer=3 baeume=314 schlaege/baum=4.1 verkauf/min=3.49 K sonst/min=609
-SIMBOT HELFER h=3 zone=5 crew=3 helfer/min=346 verkauf/min=3.49 K sonst/min=609 anteil=8.4% ["faeller L6", "faeller L6", "faeller L3"]
-SIMBOT SONST h=3 5x 1.50 K, 1x 5.00 K, 1x 2.50 K, 1x 2.00 K, 13x 150, 2x 950
-SIMBOT 3.14 Std: Wächter vor Zone 6 gefällt
-SIMBOT ZONE 6 nach 3.18 Std (lvl 9, werkzeug 15 Kristallaxt, rucksack 51)
-SIMBOT 3.5 Std: neue Axt in der Hand: Gewöhnlich Kupfer-Wikinger des Dominos Zone 6
-SIMBOT 3.90 Std: Wächter vor Zone 7 gefällt
-SIMBOT ZONE 7 nach 3.98 Std (lvl 11, werkzeug 18 Kristallaxt, rucksack 65)
-SIMBOT axt=Gewöhnlich z6 +5
-SIMBOT h=4 zone=7 lvl=11 geld=6.62 K werkzeug=18 Kristallaxt rucksack=65 muehle=18 helfer=3 baeume=358 schlaege/baum=3.7 verkauf/min=1.84 K sonst/min=374
-SIMBOT HELFER h=4 zone=7 crew=3 helfer/min=203 verkauf/min=1.84 K sonst/min=374 anteil=9.2% ["faeller L7", "faeller L6", "faeller L5"]
-SIMBOT SONST h=4 6x 550, 2x 1.50 K, 14x 150, 2x 700, 11x 100, 3x 350
+SIMBOT 0.4 Std: neue Axt in der Hand: Gut Gold-Wikinger des Dominos Zone 1
+SIMBOT axt=Gut z1 +1
+SIMBOT h=1 zone=1 lvl=2 geld=2.12 K werkzeug=3 Holzaxt rucksack=19 muehle=3 helfer=2 baeume=262 schlaege/baum=5.9 verkauf/min=452 sonst/min=195
+SIMBOT HELFER h=1 zone=1 crew=2 helfer/min=6.8 verkauf/min=452 sonst/min=195 anteil=1.1% ["faeller L3", "faeller L3"]
+SIMBOT SONST h=1 7x 800, 3x 750, 2x 700, 3x 250, 1x 500, 1x 350
+SIMBOT ZONE 2 nach 1.16 Std (lvl 2, werkzeug 3 Holzaxt, rucksack 17)
+SIMBOT 1.3 Std: neue Axt in der Hand: Gewöhnlich Glut-Doppelaxt des Händlers Zone 2
+SIMBOT 1.51 Std: Wächter vor Zone 3 gefällt
+SIMBOT 1.5 Std: neue Axt in der Hand: Legendär Boss-Brecher des Glücks Zone 2
+SIMBOT ZONE 3 nach 1.55 Std (lvl 3, werkzeug 3 Holzaxt, rucksack 25)
+SIMBOT axt=Legendär z2 +4
+SIMBOT h=2 zone=3 lvl=4 geld=1.68 K werkzeug=8 Stahlaxt rucksack=37 muehle=9 helfer=2 baeume=245 schlaege/baum=5.5 verkauf/min=711 sonst/min=137
+SIMBOT HELFER h=2 zone=3 crew=2 helfer/min=44 verkauf/min=711 sonst/min=137 anteil=5.1% ["faeller L4", "faeller L4"]
+SIMBOT SONST h=2 1x 2.00 K, 2x 800, 3x 400, 1x 700, 1x 600, 1x 450
+SIMBOT 2.3 Std: neue Axt in der Hand: Selten Kiefern-Beil des Harzes Zone 3
+SIMBOT 2.50 Std: Wächter vor Zone 4 gefällt
+SIMBOT 2.6 Std: neue Axt in der Hand: Selten Obsidian-Spalter der Funken Zone 3
+SIMBOT ZONE 4 nach 2.55 Std (lvl 5, werkzeug 8 Stahlaxt, rucksack 39)
+SIMBOT 3.0 Std: neue Axt in der Hand: Selten Mond-Beil des Händlers Zone 4
+SIMBOT axt=Selten z4 +1
+SIMBOT h=3 zone=4 lvl=6 geld=536 werkzeug=11 Bartaxt rucksack=43 muehle=12 helfer=3 baeume=260 schlaege/baum=4.6 verkauf/min=1.45 K sonst/min=315
+SIMBOT HELFER h=3 zone=4 crew=3 helfer/min=245 verkauf/min=1.45 K sonst/min=315 anteil=13.9% ["faeller L5", "faeller L5", "faeller L3"]
+SIMBOT SONST h=3 2x 2.50 K, 3x 1.00 K, 2x 900, 3x 450, 3x 300, 1x 850
+SIMBOT 3.3 Std: neue Axt in der Hand: Episch Kupfer-Wikinger der Schärfe Zone 4
+SIMBOT 3.44 Std: Wächter vor Zone 5 gefällt
+SIMBOT ZONE 5 nach 3.51 Std (lvl 7, werkzeug 11 Bartaxt, rucksack 45)
+SIMBOT axt=Episch z4 +5
+SIMBOT h=4 zone=5 lvl=8 geld=203 werkzeug=15 Kristallaxt rucksack=51 muehle=15 helfer=3 baeume=303 schlaege/baum=4.0 verkauf/min=2.19 K sonst/min=255
+SIMBOT HELFER h=4 zone=5 crew=3 helfer/min=92 verkauf/min=2.19 K sonst/min=255 anteil=3.8% ["faeller L5", "faeller L6", "faeller L4"]
+SIMBOT SONST h=4 1x 3.50 K, 1x 2.00 K, 2x 600, 2x 500, 1x 900, 1x 700
 SIMBOT ende nach 4.0 Std
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
@@ -71,4 +67,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=586
+FERTIG code=0 sekunden=588
