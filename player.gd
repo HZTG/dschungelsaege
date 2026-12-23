@@ -554,7 +554,7 @@ func _ping() -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	if hit.is_empty():
 		return
-	var text := "Hier!"
+	var text := "Schau mal da!"
 	var c: Object = hit.collider
 	if is_instance_valid(c):
 		if c.has_meta("special_id"):
@@ -563,7 +563,7 @@ func _ping() -> void:
 			text = main.tree_info(c.get_meta("tree_index")).get("name", "Baum")
 		elif c.has_meta("monkey_index"):
 			text = "Affe!"
-	main.req_ping.rpc(hit.position, text)
+	main.req_ping.rpc_id(1, hit.position, text)
 	if is_instance_valid(c) and c.has_meta("special_id"):
 		main.trupp.req_markieren.rpc_id(1, true, int(c.get_meta("special_id")))
 	elif is_instance_valid(c) and c.has_meta("tree_index"):
@@ -797,6 +797,7 @@ func _update_visuals(delta: float) -> void:
 		main.holztafel.arm(self)
 	if main.funktionen:
 		main.funktionen.gitarre.arme(self)  # Update 149: eigene Gitarre in der Hand oder auf dem Rücken
+		main.funktionen.team.pose(self)  # Update 161: Handschlag, Tanz, Huckepack, Wippe
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
 
@@ -941,10 +942,14 @@ func _local_move(delta: float) -> void:
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
 		return
+	if main.funktionen and main.funktionen.team.haelt(self, delta) \
+			or main.draussen and main.draussen.insel.wrack.schwimmt(self, delta):  # Update 161: Huckepack, Wippe, Flug in den Teich; Update 166: tauchen
+		return
 	if main.kreativ.flug and ride_t < 0.0:
 		main.kreativ.fliege(self, delta)
 		return
 	if ride_t >= 0.0:  # Update 43: Floss / Seilbahn faehrt dich
+		main.funktionen.team.paddeln()  # Update 161
 		ride_t = minf(1.0, ride_t + delta / ride_dur)
 		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
 		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
@@ -1112,7 +1117,7 @@ func _local_chop(delta: float) -> void:
 		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
 		var c0: Object = hit.get("collider")
-		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id"))
+		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id"))
 	main.aim_text = ""
 	main.aim_info = {}
 	if hit.is_empty() or not is_instance_valid(hit.collider):
@@ -1140,6 +1145,9 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("forst_id") and main.forst:  # Update 121: Baum im eigenen Forst
 		key = "f%d" % c.get_meta("forst_id")
 		info = main.forst.info(c.get_meta("forst_id"))
+	elif c.has_meta("insel_id"):  # Update 166: Baum auf der Winterinsel
+		key = "i%d" % c.get_meta("insel_id")
+		info = main.draussen.insel.ort.info(c.get_meta("insel_id"))
 	elif c.has_meta("skel_id"):
 		_hide_weak()
 		main.aim_text = "Untoter Zwerg! Draufhauen!"
@@ -1232,6 +1240,8 @@ func _local_chop(delta: float) -> void:
 			main.welt6.hacke.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		elif key.begins_with("f"):  # Update 121
 			main.forst.req_hack.rpc_id(1, int(key.substr(1)), crit, perfect)
+		elif key.begins_with("i"):
+			main.draussen.insel.ort.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
 		if key_is_tree(key) and main.t_size[int(key.substr(1))] == 2:  # Update 158: dicke Bäume behalten die weiche Stelle, bis die Rinde platzt

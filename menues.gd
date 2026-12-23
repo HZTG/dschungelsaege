@@ -197,7 +197,7 @@ func schmiede_vorschau() -> void:
 
 
 ## Pausenmenue: deine Figur dreht sich
-func figur(parent: Node) -> void:
+func figur(parent: Node, ausschnitt := 4.0, hoehe := 1.0) -> void:
 	if headless or main.local_player == null or main.local_player.model == null:
 		return
 	var copy: Node3D = main.local_player.model.duplicate()
@@ -205,7 +205,7 @@ func figur(parent: Node) -> void:
 	copy.visible = true  # in der Ich-Sicht ist die eigene Figur aus
 	var root := Node3D.new()
 	root.add_child(copy)
-	var c := preview(parent, root, Vector2(260, 180), 4.0, 1.5, 1.0)
+	var c := preview(parent, root, Vector2(260, 180), ausschnitt, 1.5, hoehe)
 	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 
@@ -250,6 +250,12 @@ func ladebild() -> void:
 	var l: Label = main._lbl(v, roundi(20 * gr), Color(1, 0.95, 0.85))
 	l.text = "Tipp: " + LADE_TIPPS[k]
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var tag: String = main.funktionen.rueckkehr.lade_zeile() if main.funktionen else ""
+	if tag != "":  # Update 162: Tag 14, 326 Bäume
+		var tl: Label = main._lbl(v, 24, Color(1, 0.85, 0.3))
+		tl.text = tag
+		tl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Update 152: nur so lange, wie die ersten Bilder wirklich stocken (vorher immer 2,3 Sekunden)
 	var ab := Time.get_ticks_msec()
 	var ruhig := 0

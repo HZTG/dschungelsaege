@@ -296,6 +296,7 @@ func bauen() -> void:
 			var s := MeshInstance3D.new()
 			s.mesh = main.glb_mesh("res://models/opasaxt.glb", "UebungsScheibe")
 			s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			s.position = Vector3(x, BODEN + HOCH * k, 0)
 			node.add_child(s)
 			tu.s.append(s)
 		tu["a"] = MeshInstance3D.new()
