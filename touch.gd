@@ -784,6 +784,42 @@ func posen() -> void:
 		m.get_window().size = Vector2i(1200, 675)
 		hin.call(am_baum, 0.0, false)])
 
+	# Update 167: was seit 157 neu ist, dazu ein Handy mit Kamera-Loch links
+	sp.append(["hn_loch", func():
+		m.get_window().size = Vector2i(1200, 540)
+		m._ui_groesse()
+		m.rand_setzen(Vector2(56, 0), Vector2(20, 0))
+		hin.call(am_baum, 0.0, false)
+		m.tutor.sagen("Unter [Mehr] liegt [Was ist das?]. Damit tippst du auf einen Baum und liest, was es ist.")])
+	sp.append(["hn_erklaeren", func():
+		m.rand_setzen(Vector2.ZERO, Vector2.ZERO)
+		m.tutor.talk_t = 0.0
+		hin.call(am_baum, 0.0, false)
+		await get_tree().create_timer(0.6).timeout
+		_erklaeren_an()
+		erklaer_ort = m.cam.unproject_position(m.tree_pos(bi) + Vector3(0, 2.5, 0))])
+	sp.append(["hn_instrument", func():
+		_erklaeren_aus()
+		hin.call(am_weg, 0.5, false)
+		m.funktionen.campmusik.nehmen(0)])
+	for k in ["tagebuch", "inventar", "fk_Kapitel"]:
+		sp.append(["hn_" + k, func():
+			m.funktionen.campmusik.weglegen()
+			m.my_inv = {"kokos": 3, "melone": 1, "juwel": 2, "banane": 4, "goldpilz": 1, "joint": 2, "pilz": 3}
+			hin.call(am_weg, 0.5, false)
+			m.open_overlay(k)])
+	sp.append(["hn_mehr", func():
+		hin.call(am_weg, 0.5, false)
+		m.prog.hw = [{"k": 0, "n": "Rudi"}]
+		mehr = true])
+	sp.append(["hn_breit_lumi", func():
+		mehr = false
+		m.prog.hw = []
+		m.get_window().size = Vector2i(1200, 675)
+		m._ui_groesse()
+		hin.call(am_baum, 0.0, false)
+		m.tutor.sagen("Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst.")])
+
 	# kleine Spiele (_sonder)
 	var h = m.halle
 	var hin_halle := func(p: Vector3) -> void:

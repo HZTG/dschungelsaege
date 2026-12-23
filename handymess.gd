@@ -9,12 +9,12 @@ var main: Node
 func messen() -> void:
 	main.cfg.auto_q = false
 	print("MESS start_ms=%d lade_ms=%d speicher=%.0f MB hoechstens=%.0f MB" % [int(Engine.get_meta("start_ms", 0)), int(Engine.get_meta("lade_ms", 0)), OS.get_static_memory_usage() / 1048576.0, OS.get_static_memory_peak_usage() / 1048576.0])
-	await _warte(25.0)
+	await _warte(40.0)
 	var c: Vector3 = main.CENTER + Vector3(0, 1, 0)
 	await _ort("camp_anfang", main.SPAWN + Vector3(0, 1, 0), c)
 	main.unlocked_zone = 25
 	main.money = 1e12
-	await _warte(20.0)
+	await _warte(45.0)
 	await _ort("camp_spaet", main.SPAWN + Vector3(0, 1, 0), c)
 	await _ort("camp_mitte", c, c + Vector3(20, 0, 0))
 	await _ort("fabrik", main.FAB_POS + Vector3(-13, 1, 15), main.FAB_POS + Vector3(0, 3, 0))
@@ -25,8 +25,13 @@ func messen() -> void:
 	print("MESS ende hoechstens=%.0f MB" % (OS.get_static_memory_peak_usage() / 1048576.0))
 
 
+## ohne 3D-Bild: sonst braucht der Prüf-Rechner Minuten, bis perf_tune und netze.gd fertig sind
 func _warte(s: float) -> void:
+	get_viewport().disable_3d = s > 4.0
 	await get_tree().create_timer(s).timeout
+	if s > 4.0:
+		get_viewport().disable_3d = false
+		await get_tree().create_timer(1.0).timeout
 
 
 func _ort(wo: String, p: Vector3, hin: Vector3) -> void:
@@ -37,7 +42,7 @@ func _ort(wo: String, p: Vector3, hin: Vector3) -> void:
 	for q in [1, 0]:
 		main.cfg.quality = q
 		main._apply_settings()
-		await _warte(12.0 if q == 1 else 2.0)
+		await _warte(20.0 if q == 1 else 2.0)
 		main._pose(p, hin, 0.0)
 		var ms := 0.0
 		var zeichnen := 0
@@ -78,6 +83,7 @@ func _wer_zeichnet(wo: String) -> void:
 		k = k.rstrip("0123456789@")
 		je[k] = int(je.get(k, 0)) + n
 		art[g.get_class()] = int(art.get(g.get_class(), 0)) + n
+	print("MESSNETZ ", wo, " netze=", main.netze.netze.size(), " teile=", main.netze.teile.size(), " lose=", main.netze.teile.filter(func(t): return t.lose).size())
 	print("MESSBILD ", wo, " ", art, " ", _oben(je, 25))
 
 
