@@ -312,6 +312,8 @@ func passend() -> Array:
 	if m.draussen:
 		for x in [m.draussen, m.draussen.verborgen, m.draussen.himmel, m.draussen.ecken, m.draussen.neu]:
 			andere += x.TIPPS
+		if m.season >= 2:  # Update 181
+			andere += preload("res://runde_orte.gd").TIPPS
 	out.append_array(andere.filter(func(t): return m.unlocked_zone >= ab_zone(t)))
 	if m.mobile:
 		out = out.filter(func(t): return not "kleine Karte unten rechts" in t)
