@@ -75,8 +75,8 @@ const LIED := {
 const LIED_WIEDER := 380.0           # Sekunden Ruhe dazwischen: der Wald soll klingen, nicht das Radio
 
 const STRAHLEN := 9
-const TRIEBE := 40
-const TRIEB_R := 24.0
+const TRIEBE := 120
+const TRIEB_R := 20.0
 
 var main: Node
 var d: Node
@@ -442,7 +442,7 @@ func _triebe_setzen(pp: Vector3, z: int) -> void:
 					break
 				var a: float = main.t_rot[i] + k * 2.6
 				var p: Vector3 = main.tree_pos(i) + Vector3(cos(a), 0, sin(a)) * r * 0.5 + Vector3(0, minf(0.9, main.tree_h(i) * 0.12) - 0.02, 0)
-				triebe.multimesh.set_instance_transform(n, Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * g * (0.75 + 0.35 * (i % 3))), p))
+				triebe.multimesh.set_instance_transform(n, Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * g * (0.5 + 0.2 * (i % 3))), p))
 				triebe.multimesh.set_instance_color(n, (main.ZONES[maxi(1, main.tree_zone(i))].leaf as Color).lightened(0.15))
 				n += 1
 	triebe.multimesh.visible_instance_count = n
