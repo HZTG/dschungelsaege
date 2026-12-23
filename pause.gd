@@ -137,7 +137,7 @@ func feststecken() -> void:
 	lp.velocity = Vector3.ZERO
 	lp.global_position = ort
 	main.play_sfx("pop", null, 0.0, 0.8)
-	main.notify_local("Du stehst wieder auf dem Weg. " + _wie_weiter())
+	main.meld.sofort("Du stehst wieder auf dem Weg. " + _wie_weiter())
 
 
 ## Dasselbe Ziel wie auf der Karte oben rechts
@@ -273,11 +273,7 @@ func posen() -> void:
 			await get_tree().process_frame])
 	main.shot_posen.append(["feststecken", func():
 		main.local_player.global_position = main._polar(1, 1.0, 0.5)
-		feststecken()
-		for i in 60:  # die Meldung wartet, bis der Zonen-Titel weg ist
-			await get_tree().create_timer(0.25).timeout
-			if "auf dem Weg" in str(main.meld.jetzt):
-				break])
+		feststecken()])
 	main.shot_posen.append(["ladebild", func():
 		main.menues.ladebild()
 		for i in 3:
