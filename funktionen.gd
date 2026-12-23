@@ -103,15 +103,10 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
-<<<<<<< HEAD
-const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen"]
-const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr", "tierhof", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "zucht", "tierlehre", "biber", "rathaus"]  # Update 159, Kontrollbilder: --spass=campmusik,...
-=======
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
 const EINFALL := ["schwein", "pech", "waldzufall", "mond", "abendfeuer"]  # Update 168 ohne festen Ort, nur für --spass=
-const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr"]  # Update 159, Kontrollbilder: --spass=campmusik,...
->>>>>>> ue-fein
+const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr", "tierhof", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "zucht", "tierlehre", "biber", "rathaus"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
 func _ready() -> void:
@@ -301,11 +296,7 @@ func spass_tipps() -> Array:
 
 ## Update 169: läuft gerade ein Spiel, bei dem [E] und Linksklick nur dorthin gehören? null = nein
 func spiel() -> Node:
-<<<<<<< HEAD
-	for m in [karaoke, bowling, tauziehen, festwiese]:
-=======
-	for m in [karaoke, bowling, tauziehen, drachen, ruhebank]:
->>>>>>> ue-fein
+	for m in [karaoke, bowling, tauziehen, drachen, ruhebank, festwiese]:
 		if m and m.taste() != "":
 			return m
 	return null
