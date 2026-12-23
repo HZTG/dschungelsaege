@@ -67,6 +67,11 @@ var bowling: Node
 var teamtag: Node
 var auftrag: Node
 var tauziehen: Node
+var fotowett: Node          # Update 168 Spaß zusammen, Teil 2
+var flagge: Node
+var kuerbisball: Node
+var rodeln: Node            # auf der Winterinsel
+var schneeball: Node
 var witzbaum: Node          # Update 168 Einfälle (Grundlage einfallort.gd)
 var spiegelteich: Node
 var flasche: Node
@@ -93,7 +98,7 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
-const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen",
+const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
 const EINFALL := ["schwein", "pech", "waldzufall", "mond", "abendfeuer"]  # Update 168 ohne festen Ort, nur für --spass=
 const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr"]  # Update 159, Kontrollbilder: --spass=campmusik,...
@@ -110,6 +115,8 @@ func _ready() -> void:
 			["affendorf", "res://affendorf.gd", "AffenDorfLogik"], ["affentheater", "res://affentheater.gd", "AffenTheater"], ["affenbande", "res://affenbande.gd", "AffenBande"], ["waschbaer", "res://waschbaer.gd", "Waschbaer"], ["tierbuch", "res://tierbuch.gd", "Tierbuch"],
 			["team", "res://team.gd", "Team"],
 			["karaoke", "res://karaoke.gd", "Karaoke"], ["bowling", "res://bowling.gd", "Bowling"], ["teamtag", "res://teamtag.gd", "TeamTag"], ["auftrag", "res://auftrag.gd", "GeheimKasten"], ["tauziehen", "res://tauziehen.gd", "Tauziehen"],
+			["fotowett", "res://fotowett.gd", "Fotowett"], ["flagge", "res://flagge.gd", "Flagge"], ["kuerbisball", "res://kuerbisball.gd", "Kuerbisball"],
+			["rodeln", "res://rodeln.gd", "Rodeln"], ["schneeball", "res://schneeball.gd", "Schneeball"],
 			["witzbaum", "res://witzbaum.gd", "WitzBaum"], ["spiegelteich", "res://spiegelteich.gd", "SpiegelTeich"], ["flasche", "res://flasche.gd", "FlaschenBach"], ["drachen", "res://drachen.gd", "DrachenBock"], ["schwein", "res://schwein.gd", "Schweinchen"],
 			["ruhebank", "res://ruhebank.gd", "RuheBank"], ["pech", "res://pech.gd", "Pech"], ["waldzufall", "res://waldzufall.gd", "WaldZufall"], ["mond", "res://mond.gd", "Mond"], ["abendfeuer", "res://abendfeuer.gd", "AbendFeuer"],
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
@@ -235,6 +242,9 @@ const SPASS_TIPPS := [
 	["teamtag", "Tipp: Bei Blau gegen Rot zählt nicht nur die Menge. Klopf den Stapel gerade und steck Blumen an."],
 	["auftrag", "Tipp: Wer am Lagerfeuer etwas Seltsames tut, hat vielleicht einen geheimen Auftrag. Merk es dir bis zum Abend."],
 	["tauziehen", "Tipp: Beim Tauziehen spart man Puste, solange die Affen ziehen. Wenn sie schnaufen, zieht ihr alle zusammen."],
+	["flagge", "Tipp: Beim Malen der Flagge hilft das Spiegeln. Dann wird die andere Seite von selbst genau gleich."],
+	["kuerbisball", "Tipp: Beim Fußball mit dem Kürbis rollt er vor dir her, wenn du läufst. Schieß erst kurz vor dem Tor."],
+	["fotowett", "Tipp: Beim Fotowettbewerb mag Bobo nur Gelb. Knut mag helle und dunkle Stellen auf einem Bild."],
 	["schwein", "Tipp: Schnüffelt im Wald ein Schweinchen, dann lauf ihm nach. Beim letzten Halt gräbst du dreimal."],
 	["witzbaum", "Tipp: Der Witze-Baum lacht am lautesten über sich selbst. Nach jedem zehnten Witz fällt etwas herunter."],
 	["ruhebank", "Tipp: An der Ruhe-Bank am Angelteich kannst du schnitzen, Boote falten und Steine flitschen."],
@@ -266,7 +276,7 @@ func spass_tipps() -> Array:
 
 ## Update 169: läuft gerade ein Spiel, bei dem [E] und Linksklick nur dorthin gehören? null = nein
 func spiel() -> Node:
-	for m in [karaoke, bowling, tauziehen, drachen, ruhebank]:
+	for m in [karaoke, bowling, tauziehen, kuerbisball, rodeln, schneeball, drachen, ruhebank]:
 		if m and m.taste() != "":
 			return m
 	return null
