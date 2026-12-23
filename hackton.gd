@@ -95,7 +95,7 @@ func saege_in_hand() -> bool:
 
 
 func hieb(pos: Vector3, crit: bool, wer: Node, baum: int, vol: float) -> void:
-	var hoehe: float = 1.0 if baum < 0 else main.hg._dick_ton(baum) * KL.TON_VON[clampi(main.t_zone[baum], 0, KL.TON_VON.size() - 1)]
+	var hoehe: float = 1.0 if baum < 0 else main.hg._dick_ton(baum)
 	if not saege_in_hand():
 		var a: Dictionary = main.beute.axt(wer.player_name) if wer and main.beute else {}
 		var leicht: float = float(main.beute.art(a).cd) if not a.is_empty() else 1.0  # 0.85 Beil, 1.25 Spalter
@@ -156,7 +156,6 @@ func _saegen(delta: float) -> void:
 
 const BETT := ["", "blaetter", "blaetter", "wasser", "blaetter", "blaetter", "blaetter", "wind", "blaetter", "wind", "wasser", "blaetter", "wind",
 	"wind", "blaetter", "wasser", "glut", "wind", "wind", "wasser", "wind", "blaetter", "blaetter", "wind", "wind", "wind", "blaetter", "wind", "wind"]
-var stille_t := 0.0
 var bett_pl: Array[AudioStreamPlayer] = []
 var bett_an := 0
 var bett_art := ""
@@ -205,11 +204,6 @@ func umgebung(delta: float, z: int, in_hoehle: bool, akkord: Array, teppich_vol:
 		bett_aufgabe = -1
 		betten[bett_will] = bett_fertig
 	var leiser := 0.35 if _musik_nah() else 1.0
-	if stille_t > 0.0:  # Update 158: der Wald hält den Atem an, bevor ein dicker Baum kippt
-		stille_t -= delta
-		for pl in bett_pl + pad_pl:
-			pl.volume_db = minf(pl.volume_db, -46.0)
-		return
 	_blende(bett_pl, bett_an, 0.075 * laut * (0.6 if leiser < 1.0 else 1.0), delta)
 	_blende(pad_pl, pad_an, teppich_vol * leiser, delta)
 

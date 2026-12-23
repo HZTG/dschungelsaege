@@ -3,11 +3,8 @@
 ## Läuft im Hintergrund (hackgefuehl.gd), deshalb eigener Zufall und nur static.
 extends RefCounted
 
-## Holzart je Zone (0 Hain .. 28 Schneeberg): 0 Holz, 1 Bambus (hohl), 2 weich, 3 hart, 4 Kristall, 5 spröde,
-## Update 158: 6 saftig (Banane, Farn), 7 Pilz, 8 Metall (Gold, Stein), 9 Klangholz (Kirsche, Teak), 10 Stern, 11 nass (Sumpf)
-const HOLZ_VON := [1, 1, 0, 6, 2, 6, 9, 11, 0, 3, 11, 2, 3, 1, 9, 11, 5, 5, 4, 7, 2, 9, 8, 10, 4, 3, 7, 8, 0]
-## Tonhöhe je Zone: zwei Zonen mit gleicher Holzart klingen trotzdem verschieden
-const TON_VON := [1.12, 1.0, 1.0, 0.9, 0.92, 1.12, 0.88, 1.08, 1.14, 1.06, 0.94, 1.1, 0.86, 0.82, 1.0, 0.8, 0.9, 1.1, 1.0, 1.0, 1.24, 1.16, 1.12, 1.0, 1.16, 0.74, 0.8, 0.8, 1.2]
+## Holzart je Zone (0 Hain .. 28 Schneeberg): 0 Holz, 1 Bambus (hohl), 2 weich, 3 hart, 4 Kristall, 5 spröde
+const HOLZ_VON := [1, 1, 0, 2, 2, 2, 0, 0, 0, 3, 3, 2, 3, 1, 0, 3, 5, 5, 4, 2, 0, 0, 3, 3, 4, 3, 2, 3, 0]
 const VARIANTEN := 3
 # [Moden [Hz, Abklingzeit s, Stärke] ..., Rauschen [Stärke, Abklingzeit, Tiefpass 0..1], Bums [Hz an, Hz aus, Abklingzeit, Stärke]]
 const HOLZ := [
@@ -17,12 +14,6 @@ const HOLZ := [
 	[[[168.0, 0.055, 0.8], [392.0, 0.05, 0.95], [905.0, 0.026, 0.5]], [0.45, 0.004, 0.55], [98.0, 52.0, 0.075, 1.0]],
 	[[[262.0, 0.03, 0.6], [880.0, 0.11, 0.3], [1480.0, 0.08, 0.16], [2350.0, 0.04, 0.07]], [0.3, 0.003, 0.5], [130.0, 80.0, 0.035, 0.6]],
 	[[[245.0, 0.034, 1.1], [608.0, 0.021, 0.9]], [0.8, 0.018, 0.4], [112.0, 66.0, 0.045, 0.8]],
-	[[[148.0, 0.03, 0.9], [265.0, 0.016, 0.5]], [1.0, 0.03, 0.3], [128.0, 58.0, 0.05, 1.0]],
-	[[[118.0, 0.07, 1.2], [236.0, 0.03, 0.35]], [0.2, 0.01, 0.12], [165.0, 70.0, 0.08, 1.2]],
-	[[[340.0, 0.05, 0.6], [1120.0, 0.09, 0.28], [1790.0, 0.05, 0.14]], [0.55, 0.004, 0.55], [115.0, 60.0, 0.05, 0.9]],
-	[[[294.0, 0.075, 1.0], [588.0, 0.05, 0.6], [1176.0, 0.025, 0.25]], [0.35, 0.004, 0.45], [125.0, 80.0, 0.04, 0.7]],
-	[[[392.0, 0.05, 0.7], [1175.0, 0.14, 0.22], [1760.0, 0.12, 0.14]], [0.35, 0.004, 0.45], [120.0, 66.0, 0.05, 0.9]],
-	[[[160.0, 0.035, 1.0], [372.0, 0.02, 0.6]], [1.1, 0.024, 0.18], [96.0, 50.0, 0.07, 1.0]],
 ]
 ## Axt-Klassen: 0 Holzaxt, 1 Stahl, 2 wuchtig, 3 Kristall, 4 Lava, 5 Donner, 6 Mond, 7 Ur-Klinge
 const AXT := [
@@ -57,17 +48,6 @@ static func alle(rate: int) -> Dictionary:
 	d["hk_rumms_2"] = [_rumms(rng, rate, 1.5, 74.0, 33.0, 0.3, 0.85), rate, false]
 	d["hk_auf"] = [klopf(rng, rate, 0.2, [[[523.3, 0.035, 0.6], [1046.5, 0.015, 0.15], [262.0, 0.03, 0.5]], [0.12, 0.003, 0.4], [160.0, 110.0, 0.02, 0.3]], 1.0, 0.36), rate, false]
 	d["hk_punkt"] = [klopf(rng, rate, 0.45, [[[523.3, 0.11, 0.7], [1569.0, 0.03, 0.12], [261.6, 0.09, 0.25]], [0.05, 0.002, 0.4], [180.0, 140.0, 0.01, 0.1]], 1.0, 0.34), rate, false]
-	# Update 158: Stimme vom sturen Baum: [Sekunden, [[Zeit 0..1, Hz, Laut o..a 0..1, Stärke]...]]
-	d["st_hng"] = [_stimme(rng, rate, 0.75, [[0.0, 82, 0.2, 0.0], [0.08, 88, 0.25, 0.8], [0.7, 122, 0.45, 1.0], [0.85, 118, 0.5, 0.8], [1.0, 90, 0.2, 0.0]]), rate, false]
-	d["st_hmpf"] = [_stimme(rng, rate, 0.42, [[0.0, 128, 0.1, 0.0], [0.1, 134, 0.12, 1.0], [0.55, 96, 0.05, 0.7], [1.0, 72, 0.0, 0.0]]), rate, false]
-	d["st_ohh"] = [_stimme(rng, rate, 2.1, [[0.0, 120, 0.4, 0.0], [0.08, 168, 0.8, 0.9], [0.3, 176, 0.9, 1.0], [0.75, 104, 0.4, 0.8], [1.0, 62, 0.1, 0.0]]), rate, false]
-	d["st_gaehn"] = [_stimme(rng, rate, 2.1, [[0.0, 84, 0.1, 0.0], [0.25, 148, 0.7, 0.7], [0.5, 172, 1.0, 1.0], [0.8, 108, 0.6, 0.7], [1.0, 70, 0.1, 0.0]]), rate, false]
-	var hihi := []
-	for k in 4:
-		hihi += [[k * 0.25, 196 - 12 * k, 0.6, 0.0], [k * 0.25 + 0.05, 204 - 12 * k, 0.75, 1.0], [k * 0.25 + 0.15, 170 - 12 * k, 0.5, 0.35], [k * 0.25 + 0.2, 160 - 12 * k, 0.4, 0.0]]
-	d["st_kicher"] = [_stimme(rng, rate, 0.75, hihi), rate, false]
-	d["st_wusch"] = [_wusch(rng, rate), rate, false]
-	d["st_patsch"] = [klopf(rng, rate, 0.25, [[[310.0, 0.03, 0.7], [705.0, 0.012, 0.5]], [1.1, 0.012, 0.5], [150.0, 80.0, 0.04, 0.8]], 1.0, 0.55), rate, false]
 	d["hk_saege"] = [_saege(rng, rate), rate, true]
 	# alte Namen, die auch andere benutzen (Helfer, Mühle, Duell ...): gleicher neuer Klang-Stil
 	d["chop"] = [_mix(d["hk_holz_0_1"][0], d["hk_axt_1"][0], 0.6), rate, false]
@@ -270,49 +250,6 @@ static func _rumms(rng: RandomNumberGenerator, rate: int, sek: float, f0: float,
 		_mode(s, rate, ab, rng.randf_range(300.0, 900.0), 0.012, st)
 		_rausch(s, rng, rate, ab, 0.004, 0.45, st * 0.6)
 	return _fertig(s, spitze, 0.15)
-
-
-## Brummstimme aus Holz: Obertöne, die zwei Mundräume anheben. k = [Zeit 0..1, Hz, Mund zu..auf, Stärke], dazwischen gleitet es
-static func _stimme(rng: RandomNumberGenerator, rate: int, sek: float, k: Array) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * sek))
-	var ph := 0.0
-	var a := PackedFloat32Array()
-	a.resize(16)
-	var f := 100.0
-	var st := 0.0
-	var ziel := 0.0
-	var j := 0
-	for i in s.size():
-		if i % 128 == 0:  # Mund und Tonhöhe reichen alle 6 ms
-			var u := float(i) / s.size()
-			while j < k.size() - 2 and u > k[j + 1][0]:
-				j += 1
-			var v := clampf((u - k[j][0]) / maxf(0.001, k[j + 1][0] - k[j][0]), 0.0, 1.0)
-			f = lerpf(k[j][1], k[j + 1][1], v) * (1.0 + 0.02 * sin(i * 0.0016)) * rng.randf_range(0.99, 1.01)
-			ziel = lerpf(k[j][3], k[j + 1][3], v)
-			var auf := lerpf(k[j][2], k[j + 1][2], v)
-			for h in 16:
-				var hz := f * (h + 1)
-				a[h] = (exp(-pow((hz - lerpf(300.0, 720.0, auf)) / 170.0, 2.0)) + 0.6 * exp(-pow((hz - lerpf(750.0, 1250.0, auf)) / 240.0, 2.0)) + 0.12) / sqrt(h + 1.0)
-		st += (ziel - st) * 0.01
-		ph += TAU * f / rate
-		var y := 0.0
-		for h in 16:
-			y += sin(ph * (h + 1)) * a[h]
-		s[i] = (y + rng.randf_range(-0.25, 0.25) * a[0]) * st
-	return _fertig(s, 0.5, 0.05)
-
-
-static func _wusch(rng: RandomNumberGenerator, rate: int) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * 0.4))
-	var y := 0.0
-	for i in s.size():
-		var u := float(i) / s.size()
-		y += (rng.randf_range(-1.0, 1.0) - y) * (0.08 + 0.3 * sin(u * PI))
-		s[i] = y * sin(u * PI)
-	return _fertig(s, 0.45, 0.05)
 
 
 ## Motor + Kette, nahtlose Schleife (1 s, ganze Schwingungen)

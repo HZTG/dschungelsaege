@@ -46,8 +46,6 @@ var eigen_ms := 0
 var fremd_ms := 0
 var krit_ms := 0
 var krit_n := 0             # Kombo-Punkte in Folge: Ton steigt
-var takt_n := 0             # Update 158: Schläge im Takt in Folge
-var halt := 0.0             # so lange bleibt die Axt im Holz stehen, der Stamm biegt sich und hält mit
 var kerben := {}            # Baum -> Richtung der Kerbe (0.02..0.48, siehe rinde.gdshader)
 
 
@@ -75,15 +73,9 @@ func treffer(pos: Vector3, crit: bool, dmg: float, c: Color, perfekt: int) -> vo
 	ton.hieb(pos, crit, lp, baum, 0.0)
 	if randf() < 0.08:
 		main._resin_drip(pos)
-	takt_n = perfekt
-	halt = 0.0 if ton.saege_in_hand() else (0.1 if crit else (0.08 if perfekt > 0 else 0.045)) * tempo
 	if perfekt > 0:
 		main.play_sfx("perfekt", pos, -7.0, main.COIN_SCALE[(perfekt - 1) % main.COIN_SCALE.size()])
-		_puste("mehl", pos, _innen(baum, c).lightened(0.25), aus + Vector3(0, 0.6, 0))
-		if baum >= 0 and perfekt % 3 == 0:  # Update 158: im Takt schwingt der ganze Baum mit, Laub rieselt
-			laub(main.tree_pos(baum) + Vector3(0, main.tree_h(baum), 0), main._tree_colors(baum)[1], main.tree_r(baum) * 2.0)
-		if perfekt == 1 or perfekt % 5 == 0:
-			zahl(pos + Vector3(0, 0.95, 0), "Im Takt!" if perfekt < 2 else "%d mal im Takt!" % perfekt, Color(0.45, 1, 0.45), 58 + mini(perfekt, 10) * 4)
+		zahl(pos + Vector3(0, 0.95, 0), "PERFEKT!" if perfekt < 2 else "PERFEKT x%d!" % perfekt, Color(0.45, 1, 0.45), 58 + mini(perfekt, 10) * 4)
 	if crit:
 		krit_n = krit_n + 1 if jetzt - krit_ms < 2500 else 1
 		krit_ms = jetzt
@@ -96,8 +88,7 @@ func treffer(pos: Vector3, crit: bool, dmg: float, c: Color, perfekt: int) -> vo
 		zahl(pos + Vector3(0, 0.35, 0), main.fmt(stau), Color(1, 1, 1), 50)
 	stau = 0.0
 	if lp:
-		lp.halt = halt
-		lp.stoss((1.25 if crit else (0.8 if perfekt > 0 else 0.55)) * tempo)
+		lp.stoss((1.0 if crit else 0.42) * tempo)
 
 
 ## main.set_tree_hp: jemand hat getroffen (auch Mitspieler und Helfer)
@@ -108,7 +99,6 @@ func baum_treffer(i: int, vorher: float, jetzt_hp: float) -> void:
 	if main.local_player.global_position.distance_to(tp) > FERN:
 		return
 	var mx: float = maxf(1.0, main.tree_max_hp(i))
-	main.hs.stufe(i, vorher, jetzt_hp, mx)
 	if vorher > mx * 0.62 and jetzt_hp <= mx * 0.62:
 		ton.spiel("hk_krach_%d" % (randi() % 2), tp + Vector3(0, 1.2, 0), -15.0, randf_range(1.15, 1.35))
 	if vorher > mx * 0.3 and jetzt_hp <= mx * 0.3 and jetzt_hp > 0.0:  # gleich ist er fällig
@@ -365,9 +355,6 @@ var w_i := 0
 func federn(i: int) -> void:
 	if headless or main.t_state[i] != 0:
 		return
-	if i == main.stur.baum:  # Update 158: der bewegt sich selbst
-		main.stur.zuckt()
-		return
 	var key: Vector2i = main._chunk_of(i)
 	if not main.chunk_vis.has(key):
 		return
@@ -389,14 +376,13 @@ func federn(i: int) -> void:
 	for k in W_TEILE:
 		w_basis[s * W_TEILE + k] = teile[k][1]
 	w_baum[s] = i
-	var eigen: bool = i == eigen_baum and Time.get_ticks_msec() - eigen_ms < 400
-	w_t[s] = -halt if eigen else 0.0
+	w_t[s] = 0.0
 	var weg := _weg(i)
 	w_achse[s] = Vector3.UP.cross(weg).normalized()
 	w_neig[s] = neigung(i)
 	var r: float = main.tree_r(i)
-	w_kraft[s] = (0.062 + 0.006 * mini(takt_n, 6) if eigen else 0.05) * clampf(0.55 / r, 0.35, 1.1) * _tempo(main.tool_cd()) * (1.6 if i == eigen_baum and Time.get_ticks_msec() - krit_ms < 60 else 1.0)
-	_stellen(s, w_neig[s] + w_kraft[s])
+	w_kraft[s] = 0.05 * clampf(0.55 / r, 0.35, 1.1) * _tempo(main.tool_cd()) * (1.6 if i == eigen_baum and Time.get_ticks_msec() - krit_ms < 60 else 1.0)
+	_stellen(s, w_neig[s] + w_kraft[s] * 0.5)
 
 
 ## vom Hackenden weg (gegenüber der Kerbe)
@@ -419,7 +405,7 @@ func _wackeln(delta: float) -> void:
 		if w_baum[s] < 0:
 			continue
 		w_t[s] += delta
-		var t := maxf(0.0, w_t[s])
+		var t := w_t[s]
 		if t >= W_DAUER or main.t_state[w_baum[s]] != 0:
 			if main.t_state[w_baum[s]] == 0:
 				_stellen(s, w_neig[s])
@@ -446,7 +432,6 @@ func _stellen(s: int, winkel: float) -> void:
 
 const FALL_N := 10
 const NEIGE := 0.1          # so weit neigt er sich im ersten Viertel (rad)
-const STILLE := [0.05, 0.1, 0.34]  # Update 158: so lange passiert nach dem letzten Schlag gar nichts (klein, mittel, dick), steckt in main.FALL_ZEIT
 const LIEGT := 0.24         # so lange liegt er, dann zerfällt er in Stämme
 var faelle: Array = []      # Vorrat: {n, teile, mats, scheibe, an, ...}
 var fall_i := 0
@@ -514,38 +499,17 @@ func faellen(i: int, dir: Vector3) -> void:
 	e.innen = _innen(i, cols[0])
 	e.T = main.fall_time(i)
 	e.t = 0.0
-	e.baum = i
-	e.stur = i == main.stur.baum
-	e.still = 0.0 if e.stur else STILLE[e.dick]
-	e.laut = ab <= 45.0
-	e.ton = _dick_ton(i)
 	e.unten = false
 	e.an = true
 	kerben.erase(i)
-	if e.dick == 2 and ab < 14.0:
-		ton.stille_t = STILLE[2]
-
-
-## nach der Stille: Fasern reißen, er ächzt, die Krone rauscht
-func _bricht(e: Dictionary) -> void:
-	e.still = -1.0
-	if not e.laut:
+	if ab > 45.0:
 		return
-	var hoehe: float = e.ton
-	splitter(e.angel, e.dir * -1.0, e.c0, e.innen, e.dick > 0)
-	ton.spiel("hk_krach_%d" % (randi() % 2), e.angel, 1.0 if e.dick > 0 else -5.0, hoehe * randf_range(0.95, 1.08))
+	var hoehe := _dick_ton(i)
+	splitter(angel, dir * -1.0, cols[0], e.innen, e.dick > 0)
+	ton.spiel("hk_krach_%d" % (randi() % 2), angel, -1.0 if e.dick > 0 else -5.0, hoehe * randf_range(0.95, 1.08))
 	if e.dick > 0:
-		ton.spiel("hk_aechz_%d" % (randi() % 2), e.angel + Vector3(0, e.h * 0.4, 0), -4.0, hoehe * randf_range(0.85, 0.95))
-	if not e.stur:
-		ton.spiel("hk_sturz", e.angel + e.dir * e.h * 0.4 + Vector3(0, e.h * 0.4, 0), -9.0 + 2.0 * e.dick, 1.0)
-
-
-## sturbaum.gd: sein Gesicht hängt am fallenden Stamm
-func fall_von(i: int) -> Dictionary:
-	for e in faelle:
-		if e.an and e.baum == i:
-			return e
-	return {}
+		ton.spiel("hk_aechz_%d" % (randi() % 2), tp + Vector3(0, h * 0.4, 0), -5.0, hoehe * randf_range(0.85, 0.95))
+	ton.spiel("hk_sturz", tp + dir * h * 0.4 + Vector3(0, h * 0.4, 0), -9.0 + 2.0 * e.dick, 1.0)
 
 
 ## dicke Bäume klingen tiefer
@@ -567,7 +531,7 @@ func _fall_neu() -> Dictionary:
 	sch.mesh = cm
 	sch.material_override = main._mat(Color.WHITE)
 	n.add_child(sch)
-	return {"n": n, "teile": [], "mats": {}, "scheibe": sch, "an": false, "t": 0.0, "ab": 0.0, "baum": -1}
+	return {"n": n, "teile": [], "mats": {}, "scheibe": sch, "an": false, "t": 0.0}
 
 
 func _teil_neu(n: Node3D) -> MultiMeshInstance3D:
@@ -604,30 +568,21 @@ func _fallen(delta: float) -> void:
 		if not e.an:
 			continue
 		e.t += delta
-		if e.still >= 0.0:
-			if e.t < e.still:
-				e.n.basis = Basis(e.achse, e.a0)
-				continue
-			e.ab = e.still
-			_bricht(e)
-		var u: float = (e.t - e.ab) / (e.T - e.ab)
+		var u: float = e.t / e.T
 		var w: float
-		if e.stur and u < 1.0:
-			w = main.stur.fallwinkel(u, e.a1)
-		elif u < 0.25:  # neigt sich zögernd, zittert
+		if u < 0.25:  # neigt sich zögernd, zittert
 			var v := u / 0.25
 			w = lerpf(e.a0, NEIGE, v * v * (3.0 - 2.0 * v)) + sin(e.t * 60.0) * 0.004 * v
 		elif u < 1.0:
-			w = lerpf(NEIGE, e.a1, pow((u - 0.25) / 0.75, 2.6))
+			w = lerpf(NEIGE, e.a1, pow((u - 0.25) / 0.75, 2.3))
 		else:
 			var k: float = e.t - e.T
 			if not e.unten:
 				e.unten = true
 				aufprall(e.angel, e.dir, e.h, e.r, e.dick, e.c1)
-			w = e.a1 - (0.05 + 0.02 * e.dick) * exp(-k * 9.0) * absf(sin(k * 17.0))  # federt einmal nach
-			var liegt := 1.5 if e.stur else LIEGT
-			if k > liegt:
-				var q := (k - liegt) / 0.16
+			w = e.a1 - 0.045 * exp(-k * 9.0) * absf(sin(k * 17.0))  # federt einmal nach
+			if k > LIEGT:
+				var q := (k - LIEGT) / 0.16
 				if q >= 1.0:
 					e.an = false
 					e.n.visible = false
@@ -660,16 +615,7 @@ func aufprall(von: Vector3, dir: Vector3, h: float, r: float, dick: int, laubfar
 	rumms_ms = ms
 	var stufe := 0 if r < 0.5 else (1 if r < 1.15 else 2)
 	ton.spiel("hk_rumms_%d" % stufe, von + dir * h * 0.5, [-5.0, -1.0, 2.0][stufe] + leiser, randf_range(0.94, 1.06))
-	main._shake_near(mitte, 0.12 + 0.2 * dick + 0.42 * g, 24.0 + 24.0 * g)
-	if dick == 2:  # Update 158: der Boden bebt nach, Erde spritzt, die Nachbarn zittern
-		_puste("rinde_gross", von + dir * h * 0.8 + Vector3(0, 0.2 - von.y, 0), Color(0.36, 0.26, 0.17), Vector3.UP)
-		if ab < 16.0:
-			main.local_player.stoss(2.2 * (1.0 - ab / 20.0))
-		var n := 0
-		for j in main._trees_near(mitte, 7.0):
-			if n < 5 and j != eigen_baum:
-				n += 1
-				federn(j)
+	main._shake_near(mitte, 0.1 + 0.16 * dick + 0.4 * g, 24.0 + 24.0 * g)
 
 
 # ================================================================ Zahlen (Vorrat statt neuer Knoten)
@@ -868,12 +814,6 @@ func selbsttest() -> Array:
 		f.append("hacken: Zonen-Tabellen %d %d %d" % [KL.HOLZ_VON.size(), TON.BETT.size(), main.ZONES.size()])
 	if TON.KLASSE.size() != main.TOOL_TIERS.size():
 		f.append("hacken: Axt-Klassen")
-	var klang := {}
-	for z in range(1, main.ZONES.size()):  # Update 158: jedes Holz klingt anders
-		var k := "%d %.2f" % [KL.HOLZ_VON[z], KL.TON_VON[z]]
-		if klang.has(k) or KL.HOLZ_VON[z] >= KL.HOLZ.size():
-			f.append("hacken: Zone %d klingt wie %s" % [z, str(klang.get(k))])
-		klang[k] = z
 	if KL.messen("") > 0:
 		f.append("hacken: Klang zu laut, zu leise oder knackst")
 	var i := 0
