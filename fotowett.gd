@@ -392,6 +392,6 @@ func posen() -> void:
 		if not fk.fotos.album().is_empty():
 			_aufnehmen(fk.ich(), int(fk.fotos.album().back().id))
 			daten().herz["Mia"] = int(fk.fotos.album().back().id)
-		ma._pose(wo(Vector3(-1.5, 0.3, -5.0)), wo(Vector3(0, 1.9, 0)), 0.08)
+		ma._pose(wo(Vector3(1.0, 0.3, -5.6)), wo(Vector3(0, 1.9, 0)), 0.08)
 		await get_tree().create_timer(1.8).timeout])
 	ma.shot_posen.append(["fw_fenster", func(): await fk.zeig_fenster(self, node.global_position)])
