@@ -1,38 +1,38 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 157
-Bäume: 235352  ms: 3195
-Welt gebaut in 5025 ms
-WARNING: Adding 'LegL' as child to '@Node3D@7572' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+Bäume: 235352  ms: 3475
+Welt gebaut in 5290 ms
+WARNING: Adding 'LegL' as child to '@Node3D@7594' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@7573' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@7595' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@7574' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@7596' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@7575' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@7597' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@7576' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@7598' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@7571' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@7593' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@7624' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@7646' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@7625' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@7647' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@7626' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@7648' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@7627' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@7649' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@7628' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@7650' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@7623' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@7645' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 money after sell=114.0
 SPAET Trude: 160 m Weg, engste Stelle 2.7 m ([(363.6681, 0.0, 416.5628), 9.0])
 SPAET Wal: tiefster Punkt über dem Wald 33.6 m, bis 68 m weit
 SPAETZONEN z8 frei 25.0, z11 frei 25.0, z14 frei 25.0, z17 frei 25.0, z20 frei 25.0, z23 frei 25.0 Fehler: []
-ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 137, 23: 67, 22: 79, 21: 64, "nebel": 42, "pilze": 27, 18: 33, 17: 34, 16: 36, 14: 31, 12: 35, 11: 29, "schlucht": 7, "mangrove": 15, 10: 22, 9: 20, 8: 11, 7: 8, 6: 6, 5: 4, 4: 3, 2: 1, 3: 2, 1: 1 } ms 3192
-KLANG erzeugt in 386 ms
+ZONEN127 orte { "fehler": 0, 25: 82, "kristall": 137, 23: 67, 22: 79, 21: 64, "nebel": 42, "pilze": 27, 18: 33, 17: 34, 16: 36, 14: 31, 12: 35, 11: 29, "schlucht": 7, "mangrove": 15, 10: 22, 9: 20, 8: 11, 7: 8, 6: 6, 5: 4, 4: 3, 2: 1, 3: 2, 1: 1 } ms 3534
+KLANG erzeugt in 474 ms
 KLANG hk_holz_0_0    0.30 s  spitze 0.57  rms -22.7 dB
 KLANG hk_holz_0_1    0.30 s  spitze 0.50  rms -23.7 dB
 KLANG hk_holz_0_2    0.30 s  spitze 0.52  rms -24.9 dB
@@ -106,29 +106,29 @@ KLANG bett_glut      6.00 s  spitze 0.50  rms -19.3 dB
 KLANG bett_nacht     6.00 s  spitze 0.50  rms -19.6 dB
 HACKSPASS dicke 530 reißen im Schnitt 0.31 junge mit, Funde 2471 von 235352 Bäumen
 HANDWERK selftest done
-WARNING: Adding 'LegL' as child to '@Node3D@16435' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@16713' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@16436' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@16714' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@16437' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@16715' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@16438' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@16716' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@16439' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@16717' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@16434' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@16712' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@16483' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@16761' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@16484' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@16762' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@16485' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@16763' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@16486' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@16764' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@16487' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@16765' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@16482' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@16760' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 BEUTE selbsttest [] aexte 5 lvl-zone2 2 xp0 120.0
 SCHMIEDE2 selbsttest [] stufe 1 geld -93.1499999761581 preis 103.5
@@ -136,7 +136,7 @@ SELFTEST welt6 geprüft (6 Teile)
 INDUSTRIE selbsttest ok
 WERKBANK2 selbsttest ok
 MORGENROT 274 von 235352 Bäumen an Tag 3, in 24 Zonen
-WIESEN 5369 Büschel in 24 Blöcken, 12.5 ms je Block, Vorarbeit höchstens 1.5 ms
+WIESEN 5369 Büschel in 24 Blöcken, 14.8 ms je Block, Vorarbeit höchstens 1.7 ms
 ZONENLEUTE Platzsuche 1 ms je Zone
 MUSIKANTEN 25 von 25 Plätzen gefunden
 MESSEN Platz nach 2 Bäumen
@@ -144,17 +144,17 @@ WARNING: incorrect header check
      at: decompress_dynamic (core/io/compression.cpp:323)
 ERROR: Decompression failed.
    at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
-WARNING: Adding 'LegL' as child to '@Node3D@20403' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegL' as child to '@Node3D@20684' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@20404' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@20685' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@20405' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@20686' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@20406' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@20687' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@20407' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@20688' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@20402' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@20683' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
@@ -166,17 +166,17 @@ ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
 ERROR: Attempt to call RPC with unknown peer ID: 77.
    at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-U125 SELBSTTEST 24 Module, Fehler: ["helfer: Fleiß 1.102"]
-ZIELKARTE 180 Zustände, Arten ["faellen", "kauf", "zone", "waechter", "mega", "voll", "neu", "lumi"]
+U125 SELBSTTEST 24 Module, Fehler: []
+ZIELKARTE 176 Zustände, Arten ["faellen", "kauf", "zone", "waechter", "mega", "voll", "neu", "lumi"]
 FAEHIG selbsttest []
-U107 fenster+fabrik+minikarte geprueft, gemalt=0
+U107 fenster+fabrik+minikarte geprueft, gemalt=407
 fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +257.574239999522 { "Bretter": 20, "Geld": 257.57424 }
 WARNING: incorrect header check
      at: decompress_dynamic (core/io/compression.cpp:323)
 ERROR: Decompression failed.
    at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
 NEBELTAL selbsttest ok, Stufen 5 Äxte 12
-SELFTEST FAIL ["bauen:Der Platz gehört zu: Freundes-Platz", "basteln", "helfer: Fleiß 1.102", "fingertext team.gd:13: Tipp: Halte die Taste zum Pfeifen gedrückt, dann hören deine Helfer auf dich: mitkommen, warten oder heimgehen.", "fingertext en.json: Tip: Hold the whistle key and your helpers listen to you: come along, wait or go home.", "speichern-basis", "prestige b=35 z=1"] id=1 players=1 money=1.03 Mio tool=0 trees=235352 alive=233380 drops=350 specials=2
+SELFTEST OK [] id=1 players=1 money=1.03 Mio tool=0 trees=235352 alive=233380 drops=351 specials=2
 WARNING: 1 RID of type "CanvasItem" was leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
 ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
@@ -214,4 +214,4 @@ WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
      at: cleanup (core/object/object.cpp:2378)
 ERROR: 34 resources still in use at exit (run with --verbose for details).
    at: clear (core/io/resource.cpp:614)
-FERTIG code=0 sekunden=201
+FERTIG code=0 sekunden=191
