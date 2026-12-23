@@ -6617,7 +6617,7 @@ func _spawn_player(id: int) -> Node3D:
 	p.name = str(id)
 	p.peer_id = id
 	p.main = self
-	p.position = SPAWN + Vector3(randf_range(-4, 4), 0, randf_range(-2, 2))
+	p.position = SPAWN + Vector3(randf_range(-1.8, 1.8), 0, randf_range(-2, 2))  # links und rechts stehen Aufgaben-Brett und Tipps-Pult
 	players_node.add_child(p)
 	return p
 
@@ -9625,7 +9625,7 @@ func new_season(s: int) -> void:
 			_set_tree_visual(i)
 	draussen.insel.abbruch()
 	if local_player:
-		local_player.global_position = SPAWN + Vector3(randf_range(-3, 3), 0, 0)
+		local_player.global_position = SPAWN + Vector3(randf_range(-1.8, 1.8), 0, 0)
 		float_text(local_player.global_position + Vector3(0, 3, 0), "SAISON %d" % s, Color(1, 0.85, 0.2), 140)
 		chips(local_player.global_position + Vector3(0, 2, 0), Color(1, 0.8, 0.2), 40)
 	play_sfx("buy", null, 4.0, 0.7)
@@ -10833,6 +10833,8 @@ func _selftest() -> void:
 		fails.append_array(absturz.selbsttest())
 		fails.append_array(await pause.selbsttest())
 		fails.append_array(netzwelt.selbsttest())
+		if hmarkt and hmarkt._im_startweg(hmarkt.bank.global_position):
+			fails.append("Bewerber-Bank steht im Weg vom Start zum Feuer")
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
 		if tutor:  # Update 108: Tutorial ohne Textwand
 			for f108 in tutor.selbsttest():
@@ -12204,14 +12206,10 @@ func _shot() -> void:
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
 		if a_eck.begins_with("--ecken") and local_player and draussen:
 			draussen.ecken.posen(a_eck.trim_prefix("--ecken").trim_prefix("=").split(",", false))
-<<<<<<< HEAD
-	if ("--spaet" in args or " --letzte" in " " + " ".join(args)) and local_player and draussen:  # Update 149
-=======
 	for a_mom in args:  # Update 165: --grossmomente oder --grossmomente=affe,winzig
 		if a_mom.begins_with("--grossmomente") and local_player and grossmomente:
 			grossmomente.posen(a_mom.trim_prefix("--grossmomente").trim_prefix("=").split(",", false))
-	if "--spaet" in args and local_player and draussen:  # Update 149
->>>>>>> ue-fein
+	if ("--spaet" in args or " --letzte" in " " + " ".join(args)) and local_player and draussen:  # Update 149
 		draussen.spaet.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
 		draussen.posen()
@@ -14498,11 +14496,7 @@ func _event_visuals() -> void:
 		rain.emitting = false
 		add_child(rain)
 	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0  # unter Tage regnet es nicht
-<<<<<<< HEAD
-	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and (draussen.klima.regnet() or draussen.wald.sturm > 0.9)))  # Update 122: Regenzeit, Update 165: Sturm am Mega-Baum
-=======
-	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet() and not grossmomente.still()) or (grossmomente != null and grossmomente.regnet()))  # Update 122: Regenzeit
->>>>>>> ue-fein
+	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet() and not grossmomente.still()) or (draussen != null and draussen.wald.sturm > 0.9) or (grossmomente != null and grossmomente.regnet()))  # Update 122: Regenzeit, Update 165: Sturm am Mega-Baum
 	rain.emitting = on and not (draussen and draussen.insel.winterlich())  # Update 166: auf der Winterinsel schneit es
 	if on and local_player and is_instance_valid(local_player):
 		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
