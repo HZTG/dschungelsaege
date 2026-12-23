@@ -1,7 +1,7 @@
 extends Node
 ## Update 127 "Späte Zonen mit eigenem Gesicht" (Adrian: Ja, bauen).
 ## Ab der Kartenmitte (Zone 13) bis vor den Mega-Baum hat jede Zone ihre eigene Stimmung (Licht, Nebel, Farbe,
-## Umgebungs-Geräusche, leiser Klang-Teppich) und am Waldweg ein Zonen-Tor mit Namen. Fünf Zonen sind ganze Landschaften:
+## Umgebungs-Geräusche, leiser Klang-Teppich) (Eingänge: zonentor.gd). Fünf Zonen sind ganze Landschaften:
 ##   13 Bambus-Schlucht: Fels-Plateaus mit Treppe, schwankende Hängebrücke, Bach, Bambus-Büschel
 ##   15 Mangroven-Ufer: Tümpel mit treibenden Stämmen und Fröschen, Stelzwurzel-Büsche
 ##   19 Leuchtpilz-Wald: Riesenpilze (oben begehbar), Sprungpilze, kleine Pilze leuchten nachts
@@ -113,8 +113,6 @@ var s_hell := 0.95
 var nebel := 0.0           # welt2.licht addiert das auf die Nebel-Dichte
 var nebel_vol: FogVolume
 var titel_cd := {}
-var tore := {}             # "z,k" -> Node3D
-var tor_t := 0.0
 var glueh: CPUParticles3D
 var glueh_t := 0.0
 var glow_mats: Array = []
@@ -454,39 +452,6 @@ func weg_vom_ort(p: Vector3, r: float) -> Vector3:
 	return p
 
 
-## Zonen-Tore: wo Waldweg k die Grenze zu Zone z kreuzt. [Mitte, Drehung] oder []
-var _tor_cache := {}
-
-
-func tor_ort(z: int, k: int) -> Array:
-	var ck := z * 100 + k
-	if not _tor_cache.has(ck):
-		_tor_cache[ck] = _tor_suche(z, k)
-	return _tor_cache[ck]
-
-
-func _tor_suche(z: int, k: int) -> Array:
-	var r: float = main.ZR[z - 1] * 0.7
-	while r < main.ZR[z] * 1.35 and main.zone_at(_weg_punkt(k, r)) != z:  # Grenze auf dem Weg suchen (krumme Zonen)
-		r += 2.0
-	r += 4.0
-	var r0 := r
-	while r < r0 + 22.0:
-		var p := _weg_punkt(k, r)
-		if main.zone_at(p) == z:
-			var zu: Vector3 = main._flat(main.CENTER - p).normalized()
-			var quer := zu.cross(Vector3.UP)
-			var ok := true
-			for sx in [-2.9, -1.45, 0.0, 1.45, 2.9]:  # Pfosten und der Balken darüber
-				var q: Vector3 = p + quer * float(sx)
-				if main.zone_at(q) != z or not _frei_pfosten(q):
-					ok = false
-			if ok:
-				return [p, atan2(-zu.x, -zu.z)]
-		r += 2.0
-	return []
-
-
 func _weg_punkt(k: int, r: float) -> Vector3:
 	var a: float = main.trail_angle(k, r)
 	return main.CENTER + Vector3(cos(a), 0, sin(a)) * r
@@ -523,10 +488,6 @@ func _process(delta: float) -> void:
 	if scan_t <= 0.0:
 		scan_t = 0.15
 		_stream(pp, in_hoehle)
-	tor_t -= delta
-	if tor_t <= 0.0:
-		tor_t = 1.0
-		_tore(pp, in_hoehle)
 	_klang(delta, pp, z, in_hoehle)
 	_anim(delta, pp)
 	glueh_t -= delta
@@ -798,57 +759,6 @@ func _ort_kristall(o: Node3D) -> void:
 	o.add_child(g)
 
 
-## Tore der freien späten Zonen in der Nähe
-func _tore(pp: Vector3, in_hoehle: bool) -> void:
-	var want := {}
-	if not in_hoehle:
-		var zp: int = main.zone_at(pp)
-		for z in range(maxi(13, zp - 1), mini(24, zp + 1) + 1):
-			if z > main.unlocked_zone:
-				continue
-			for k in main.TRAILS:
-				want["%d,%d" % [z, k]] = [z, k]
-	for key in tore.keys():
-		if not want.has(key):
-			if tore[key]:
-				tore[key].queue_free()
-			tore.erase(key)
-	for key in want:
-		if tore.has(key):
-			continue
-		var t := tor_ort(want[key][0], want[key][1])
-		tore[key] = _bau_tor(want[key][0], t) if not t.is_empty() else null
-		return  # eins pro Sekunde reicht
-
-
-func _bau_tor(z: int, t: Array) -> Node3D:
-	var n := Node3D.new()
-	root.add_child(n)
-	n.global_position = t[0]
-	n.rotation.y = t[1]
-	_teil(n, "ZonenTor", Vector3.ZERO)
-	for seite in [0, 1]:  # vorne: diese Zone, hinten (Richtung Camp-Rückweg): die Zone davor
-		var l := Label3D.new()
-		var zz := z if seite == 0 else z - 1
-		l.text = "ZONE %d\n%s" % [zz, str(main.ZONES[zz].name).to_upper()]
-		l.font_size = 40
-		l.pixel_size = 0.006
-		l.outline_size = 10
-		l.modulate = Color(0.25, 0.14, 0.05)
-		l.outline_modulate = Color(0.95, 0.8, 0.55)
-		l.double_sided = false
-		l.line_spacing = -6.0
-		if main.font_bold:
-			l.font = main.font_bold
-		l.position = Vector3(0, 3.55, -0.07) if seite == 0 else Vector3(0, 3.55, 0.07)
-		l.rotation.y = PI if seite == 0 else 0.0  # Label3D zeigt nach +Z, die Tor-Vorderseite ist -Z
-		l.visibility_range_end = 45.0
-		n.add_child(l)
-	_rohr(n, 0.2, 4.2, Vector3(-2.9, 2.1, 0))
-	_rohr(n, 0.2, 4.2, Vector3(2.9, 2.1, 0))
-	return n
-
-
 # ---------------------------------------------------------------- Bewegung, Sprungpilze, Glühwürmchen
 
 func _anim(delta: float, pp: Vector3) -> void:
@@ -1003,7 +913,7 @@ func _zone_wechsel(z: int) -> void:
 	if jetzt < float(titel_cd.get(z, 0.0)):
 		return  # am Rand hin und her: nicht dauernd
 	titel_cd[z] = jetzt + 600.0
-	main.meld.zone(str(main.ZONES[z].name).to_upper(), STIMMUNG[z][0] if STIMMUNG.has(z) else tr("Zone %d" % z))
+	main.meld.zone(str(main.ZONES[z].name).to_upper(), main.draussen.wald.regel_text(z))  # Update 160: die Regel der Zone
 
 
 ## Einzelne Geräusche der frühen Zonen (13-24 stehen in STIMMUNG)
@@ -1123,7 +1033,7 @@ func selbsttest() -> Array:
 	print("ZONEN127 orte ", n, " ms ", Time.get_ticks_msec() - t0)
 	if int(n.get("fehler", 0)) > 0:
 		f.append("zonen ueberschneidung %d" % int(n["fehler"]))
-	# einmal wirklich bauen (auch ohne Bild): jede Landschaft, ein Tor, Bewegung
+	# einmal wirklich bauen (auch ohne Bild): jede Landschaft, Bewegung
 	for art in GESICHT.values() + BLICK.keys():
 		var o := ort_von(art) if art is String else ort_von("blick", art)
 		if o.is_empty() or (not art is String and _besetzt(o[0])):  # da steht zufällig schon etwas, das ist erlaubt
@@ -1141,14 +1051,6 @@ func selbsttest() -> Array:
 		wippen.clear()
 	if _pad(STIMMUNG[20][2]).data.size() < 1000:
 		f.append("zonen pad")
-	var tor := tor_ort(13, 0)
-	if tor.is_empty() or main.zone_at(tor[0]) != 13:
-		f.append("zonen tor")
-	else:
-		var tn := _bau_tor(13, tor)
-		if tn.get_child_count() < 3:
-			f.append("zonen tor bau")
-		tn.free()
 	return f
 
 
@@ -1173,8 +1075,7 @@ func zaehl_orte(laut: bool) -> Dictionary:
 				var p: Vector3 = c[0]
 				for zt in range(13, 25):
 					for k in main.TRAILS:
-						var t := tor_ort(zt, k) if p.distance_to(main.CENTER) > main.ZR[zt - 1] * 0.6 and p.distance_to(main.CENTER) < main.ZR[zt] * 1.4 else []
-						if not t.is_empty() and t[0].distance_to(p) < float(c[1]) + 3.3:
+						if main.draussen.wald.tor.ort(zt, k).origin.distance_to(p) < float(c[1]) + 3.3:
 							n["fehler"] = int(n["fehler"]) + 1
 							if laut:
 								print("U127CHECK ort ", s[1], " ", p, " trifft tor ", zt)
@@ -1192,34 +1093,6 @@ func zaehl_orte(laut: bool) -> Dictionary:
 					if laut:
 						print("U127CHECK ort ", s[1], " ", p, " trifft ", bad)
 	return n
-
-
-## Tore aller späten Zonen gegen Bäume prüfen (--u127check)
-func pruef_tore(laut: bool) -> Array:
-	var gut := 0
-	var schlecht := 0
-	for z in range(13, 25):
-		for k in main.TRAILS:
-			var t := tor_ort(z, k)
-			if t.is_empty():
-				continue
-			var quer: Vector3 = Basis(Vector3.UP, float(t[1])) * Vector3.RIGHT
-			var ok := true
-			for sx in [-2.9, -1.45, 0.0, 1.45, 2.9]:
-				var q: Vector3 = t[0] + quer * float(sx)
-				var k0 := Vector2i(floori(q.x / main.CHUNK), floori(q.z / main.CHUNK))
-				for dx in range(-1, 2):
-					for dz in range(-1, 2):
-						for i in main.chunk_trees.get(k0 + Vector2i(dx, dz), PackedInt32Array()):
-							if main.t_pos[i].distance_to(Vector2(q.x, q.z)) < main.tree_r(i) + 0.3:
-								ok = false
-			if ok:
-				gut += 1
-			else:
-				schlecht += 1
-				if laut:
-					print("U127CHECK tor ", z, " weg ", k, " ", t[0], " trifft baum")
-	return [gut, schlecht]
 
 
 ## erster Ort einer Landschaft (Kontrollbilder --u127)

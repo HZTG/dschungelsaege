@@ -11,8 +11,9 @@ var headless := DisplayServer.get_name() == "headless"
 const PLAETZE := {
 	"pult": AABB(Vector3(-0.6, 0.1, -0.6), Vector3(1.2, 1.4, 1.2)),
 	"karte": AABB(Vector3(-1.45, 0.1, -1.45), Vector3(2.9, 1.5, 2.9)),
-	"brett": AABB(Vector3(-1.5, 0.1, -0.5), Vector3(3.0, 2.7, 1.0)),
+	"brett": AABB(Vector3(-2.0, 0.1, -0.5), Vector3(4.0, 3.6, 1.0)),
 }
+const BRETT := 1.34        # so viel größer als das Modell steht das Team-Brett da
 const FENSTER := {"pult": "tagebuch", "karte": "weltkarte", "brett": "team"}
 const PIN_FARBEN := [Color(0.9, 0.2, 0.15), Color(0.2, 0.45, 0.9), Color(0.25, 0.75, 0.3), Color(1.0, 0.8, 0.15), Color(0.8, 0.35, 0.9), Color(1, 1, 1)]
 
@@ -44,11 +45,13 @@ func bauen() -> void:
 		p.material_override = main._mat(PIN_FARBEN[i])
 		p.visible = false
 		pins.append(p)
-	w.modell("TeamBrett", dinge.brett, Vector3.ZERO, AABB(Vector3(-1.4, 0, -0.2), Vector3(2.8, 2.5, 0.4)), w.PLATZ_GLB)
-	w.schild("UNSER TEAM", Vector3(0, 2.25, -0.12), dinge.brett, 30)
+	# Update 159 ("Unser Team" war nicht lesbar): Brett ein Drittel größer, dunkle Schrift, die den ganzen Zettel füllt
+	w.modell("TeamBrett", dinge.brett, Vector3.ZERO, AABB(Vector3(-1.4, 0, -0.2), Vector3(2.8, 2.5, 0.4)), w.PLATZ_GLB).scale = Vector3.ONE * BRETT
+	w.schild("UNSER TEAM", Vector3(0, 2.27, -0.12) * BRETT, dinge.brett, 80, Color(0.16, 0.08, 0.02))
 	for i in 4:
-		var l = w.schild("", Vector3(-0.93 + i * 0.62, 1.6, -0.1), dinge.brett, 18)
-		l.width = 120.0
+		var l = w.schild("", Vector3(0.93 - i * 0.62, 1.6, -0.1) * BRETT, dinge.brett, 38)
+		l.width = 145.0
+		l.line_spacing = -6.0
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		zettel.append(l)
 	_platz()
@@ -114,13 +117,12 @@ func _zettel() -> void:
 	for i in zettel.size():
 		var l: Label3D = zettel[i]
 		if i >= ps.size():
-			l.text = "frei\n\nlad einen\nFreund ein!"
+			l.text = "Noch\nfrei"
 			continue
 		var pl = ps[i]
 		var z: int = main.zone_at(pl.global_position)
-		var wo := "im Camp" if main._flat(pl.global_position).distance_to(main._flat(main.CENTER)) < main.ZR[0] else ("Zone %d" % z)
-		l.text = "%s\n\n%s\n%d Stämme" % [str(pl.player_name), wo, int(main.carry.get(pl.peer_id, 0))]
-		l.modulate = PIN_FARBEN[i].darkened(0.45)
+		var wo := "im Camp" if main._flat(pl.global_position).distance_to(main._flat(main.CENTER)) < main.ZR[0] else (tr("Zone %d") % z)
+		l.text = "%s\n%s\n%d %s" % [str(pl.player_name), tr(wo), int(main.carry.get(pl.peer_id, 0)), tr("Holz")]  # Größe und Farbe macht schrift.gd
 
 
 func _naechstes(pos: Vector3) -> String:
