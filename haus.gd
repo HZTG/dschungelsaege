@@ -559,9 +559,13 @@ func _process(delta: float) -> void:
 ## Host: jeder, der mitspielt, bekommt ein Grundstück
 func _neue_besitzer() -> void:
 	var neu := false
+	var alle: Dictionary = main.prog.get("haus", {})
+	if alle.size() > PLAETZE and float(alle.get("Holzfaeller", {}).get("holz", 1.0)) == 0.0:  # leeres Grundstück für den Platzhalter-Namen, bis Update 164
+		alle.erase("Holzfaeller")
+		neu = true
 	for p in main.players_node.get_children():
 		var nm := str(p.get("player_name")) if "player_name" in p else ""
-		if nm != "" and not (main.prog.get("haus", {}) as Dictionary).has(nm):
+		if nm != "" and p.bekannt() and not (main.prog.get("haus", {}) as Dictionary).has(nm):
 			_setzen(nm, {"st": 0, "holz": 0.0, "m": {}})
 			neu = true
 	if neu:
