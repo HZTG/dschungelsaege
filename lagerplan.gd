@@ -154,6 +154,7 @@ const PLAN := {
 	"Farbtoepfe": [10.0, 264.2, 120.0, 2.6, 1.2, "Camp-Farben", "mitte"],
 	# Update 170
 	"Tierweide": [-62.7, 256.0, 180.0, 10.4, 9.0, "Tierweide", "wohnen"],
+	"TierKarre": [-67.4, 263.0, 90.0, 1.4, 3.6, "Struppis Karre", "wohnen"],  # Update 181
 	"Bienenwiese": [-64.2, 281.0, -90.0, 9.0, 6.4, "Bienenwiese", "handel"],
 	"Riesenkunst": [52.4, 233.2, 180.0, 11.0, 6.4, "Riesen-Skulpturen", "spass"],
 	"KleinerLaden": [-57.7, 292.9, 180.0, 6.0, 5.0, "Kleiner Laden", "handel"],

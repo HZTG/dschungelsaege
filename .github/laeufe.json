@@ -1,1 +1,1 @@
-[{"name":"selfa","bild":false,"minuten":15,"args":"--host --port=7000 --selftest --mobile"},{"name":"self","bild":false,"minuten":15,"args":"--host --port=7000 --selftest"},{"name":"fl","bild":true,"minuten":12,"args":"--host --port=7001 --shot --lowq --mobile --fensterbild=fk_fotowett --fbgr=1280x720 --wait=12"}]
+[{"name":"selfa","bild":false,"minuten":12,"args":"--host --port=7000 --selftest --mobile"},{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"},{"name":"ueber","bild":true,"minuten":10,"args":"--shot --u109check --wait=1"}]
