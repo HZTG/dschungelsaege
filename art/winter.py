@@ -73,7 +73,7 @@ YS = [-7, -6, -4.5, -2.5, 0, 2, 3.8, 5.2, 6.4, 7.3, 8]
 kiel = [stab((0, a, spant(a)[4][2] - 0.12), (0, b, spant(b)[4][2] - 0.12), 0.17, W2, 6) for a, b in zip(YS, YS[1:])]
 kiel.append(stab((0, 7.9, 0.5), (0, 8.2, 3.2), 0.16, W2, 6, 0.12))
 for y in [-6.6, -5, -3.4, -1.8, -0.2, 1.4, 3, 4.6, 6]:
-    p = spant(y, -0.12)
+    p = spant(y, -0.3)
     kiel += [stab(p[i], p[i + 1], 0.1, W3, 5) for i in range(8)]
 fertig(kiel, "SchiffKiel")
 
@@ -90,7 +90,7 @@ rumpf.append(haut([[(x, -7, z) for x, y, z in hk[:5]], [(x, -7, z) for x, y, z i
 rumpf += [box((3.0, 0.08, 0.9), (0, -7.05, 1.75), LACK, 0.03), box((0.5, 0.1, 0.5), (-0.9, -7.1, 1.75), LAMPE, 0.02), box((0.5, 0.1, 0.5), (0.9, -7.1, 1.75), LAMPE, 0.02)]
 for i in range(26):      # Decksplanken quer
     y = -6.75 + i * 0.53
-    b = halb(y) - 0.08
+    b = halb(y) - 0.2
     if b > 0.25: rumpf.append(box((b * 2, 0.5, 0.1), (0, y, 1.45), W3 if i % 2 else W1))
 for s in (1, -1):        # Reling
     pf = [(s * (halb(y) - 0.02), y, spant(y)[0][2]) for y in YS[:-1]]

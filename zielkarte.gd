@@ -47,6 +47,10 @@ func naechstes() -> Dictionary:
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s
+	if m.draussen:  # Update 166: Werft, Überfahrt und Winterinsel
+		var iz: Dictionary = m.draussen.insel.zielkarte()
+		if not iz.is_empty():
+			return _z("insel_" + iz.titel, iz.icon, iz.titel, iz.text, iz.pos, iz.ort, true)
 	if int(m.carry.get(m._my_id(), 0)) >= m.bag_cap():
 		return _z("voll", "st_muehle", "Dein Rucksack ist voll", "Bring das Holz zu einem grünen Kreis und verkauf es.", m.hud2.abgabe(pp), "Abgabe", true)
 	if m.kunden:

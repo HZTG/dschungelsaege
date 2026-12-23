@@ -13,6 +13,7 @@ var ww: Node
 var klima: Node
 var karawane: Node
 var spaet: Node
+var insel: Node                # Update 166: Werft, Winterinsel, Wrack, neue Runde
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
 	"Tipp: In der Schmiede lernst du Fähigkeiten und verbesserst sie bis Stufe 5.",
@@ -52,6 +53,7 @@ func _ready() -> void:
 	klima = _teil("res://klima.gd", "Klima")
 	karawane = _teil("res://karawane.gd", "Karawane")
 	spaet = _teil("res://spaetzonen.gd", "Spaet")
+	insel = _teil("res://insel.gd", "Insel")
 
 
 func _teil(pfad: String, n: String) -> Node:
@@ -69,6 +71,7 @@ func bauen() -> void:
 	klima.bauen()
 	karawane.bauen()
 	spaet.bauen()
+	insel.bauen()
 
 
 ## Bäume und Gras wachsen nicht auf Außenposten, Wegweisern und dem Karawanen-Platz
@@ -77,7 +80,7 @@ func frei_halten(p: Vector3) -> bool:
 
 
 func target(pos: Vector3) -> Array:
-	for t in [karawane, posten, ww, spaet]:
+	for t in [karawane, posten, ww, spaet, insel]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -144,6 +147,7 @@ func selbsttest() -> Array:
 	f.append_array(ww.selbsttest())
 	f.append_array(karawane.selbsttest())
 	f.append_array(spaet.selbsttest())
+	f.append_array(insel.selbsttest())
 	main.prog = sicher
 	return f
 
