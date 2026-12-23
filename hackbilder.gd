@@ -253,31 +253,37 @@ func _stur_folge(name: String, streich: String, _x: float, n: int, dt: float) ->
 	bogen.save_png("user://snap_%s_bogen.png" % name)
 
 
-## Ich-Sicht am dicken Baum: weiche Stelle kurz nach dem Schlag, kurz davor und genau im Takt
+## Ich-Sicht am dicken Baum mit frischer Kerbe: weiche Stelle in Ruhe und genau im Takt ("jetzt!"), auch direkt neben der Kerbe
 func _weich() -> void:
 	var lp = main.local_player
 	var j := _anderer()
 	var tp: Vector3 = main.tree_pos(j)
+	for k in main.plant_vis:
+		for mi in main.plant_vis[k]:
+			mi.visible = false
 	lp.model.visible = true
 	if not lp.first_person:
 		lp.toggle_view()
-	lp.position = tp + Vector3(0, 0.1, main.tree_r(j) + 1.35)
+	lp.position = tp + Vector3(0, 0.1, main.tree_r(j) + 1.6)
 	lp.yaw = 0.0
-	lp.pitch = 0.0
+	lp.pitch = -0.05
 	lp.cam.current = true
-	lp.set_meta("autochop", true)
-	var bogen := Image.create(B.x * 4, B.y * 2, false, Image.FORMAT_RGB8)
 	await main.get_tree().create_timer(1.0).timeout
-	Engine.time_scale = 0.12
-	for k in 8:
-		await _hol(bogen, k)
-		var t := 0.0
-		while t < 0.09:
-			await main.get_tree().process_frame
-			t += main.get_process_delta_time()
-	Engine.time_scale = 1.0
+	lp.set_meta("autochop", true)
+	while main.t_hp[j] > main.tree_max_hp(j) * 0.6 and main.t_state[j] == 0:
+		await main.get_tree().process_frame
 	lp.remove_meta("autochop")
-	bogen.save_png("user://snap_weich_bogen.png")
+	await main.get_tree().create_timer(0.8).timeout
+	for bild in ["ruhe", "jetzt", "kerbe_ruhe", "kerbe_jetzt"]:
+		if bild == "kerbe_ruhe":  # schlimmster Fall: genau neben der Kerbe
+			lp.weak_pos = tp + Vector3(0.3, 1.25, main.tree_r(j) + 0.05)
+			lp.weak.global_position = lp.weak_pos
+		lp.chop_timer = 0.0
+		for f in 4:
+			lp.ready_at = Time.get_ticks_msec() - (0 if "jetzt" in bild else 5000)
+			await main.get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		main.get_viewport().get_texture().get_image().save_png("user://snap_weich_%s.png" % bild)
 
 
 func _anderer() -> int:

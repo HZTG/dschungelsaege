@@ -11693,6 +11693,9 @@ func _pose(p: Vector3, z: Vector3, pitch: float) -> void:
 func _shot() -> void:
 	var args := OS.get_cmdline_user_args()
 	await get_tree().create_timer(0.5).timeout
+	for a in args:
+		if a.begins_with("--fenster="):  # Kontrollbilder in echter Größe: --fenster=1920x1080
+			get_window().size = Vector2i(int(a.get_slice("=", 1).get_slice("x", 0)), int(a.get_slice("x", 1)))
 	if "--menuebild" in args and not in_game:
 		startmenu.posen()
 	if "--lowq" in args and sun:  # Prüfbilder: ohne Schatten geht das Rendern viel schneller

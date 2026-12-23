@@ -276,6 +276,13 @@ func posen() -> void:
 	main.shot_posen.append(["feststecken", func():
 		main.local_player.global_position = main._polar(1, 1.0, 0.5)
 		feststecken()])
+	main.shot_posen.append(["ladebild", func():
+		main.menues.ladebild()
+		for i in 3:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		main.get_viewport().get_texture().get_image().save_png("user://snap_lade.png")
+		await get_tree().create_timer(3.0).timeout])
 
 
 func _beitritt_test() -> void:
