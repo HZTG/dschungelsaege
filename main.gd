@@ -15071,7 +15071,7 @@ func _fill_upgrades() -> void:
 const MAX_LVL := 50
 
 
-const XP_KNICK := 18      # Update 158: ab hier nur noch +1,2 % je Level (vorher ab 20 je +2,5 %), Ziel: Mega-Baum nach etwa 25 Stunden
+const XP_KNICK := 19      # Update 178: 19 statt 18, weil alle Wunder aufwachen und Äxte bringen. Update 158: ab hier nur noch +1,2 % je Level (vorher ab 20 je +2,5 %), Ziel: Mega-Baum nach etwa 25 Stunden
 const XP_SPAET := 1.012
 const XP_FRUEH := 290.0   # Update 158: Mindestmenge ab dem dritten Level, Zone 5 soll etwa 3 Stunden dauern
 
