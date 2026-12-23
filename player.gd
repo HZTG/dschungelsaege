@@ -644,7 +644,7 @@ func _update_visuals(delta: float) -> void:
 	crown.visible = main.stats.size() > 1 and main.top_name() == player_name and not (is_local() and first_person)
 	crown.rotation.y += delta
 	var tier: int = main.tool_tier()
-	var has_saw: bool = main.TOOL_TIERS[tier].get("saw", false)
+	var has_saw: bool = main.saege_hand(player_name)
 	if tier != shown_tier:
 		shown_tier = tier
 		for i in tools.size():
@@ -1071,8 +1071,7 @@ func _aim(length: float) -> Dictionary:
 
 
 func _saw() -> bool:
-	var tier: int = main.tool_tier()
-	return main.TOOL_TIERS[tier].get("saw", false)
+	return main.saege_hand(player_name)
 
 
 const PERFECT_MS := 170      # so lange nach "Axt bereit" zaehlt ein Klick als perfekt
@@ -1236,6 +1235,9 @@ func _local_chop(delta: float) -> void:
 			main.wz2.klonk(hit.position)
 			return
 		var crit: bool = _weak_ab(hit.position) < (0.45 if key.begins_with("t") else 0.8) * (2.2 if main.has_buff("joint") else 1.0)
+		if not crit and key_is_tree(key) and main.funktionen.opaaxt.spuert(player_name):  # Update 163: Opas Axt Stufe 5 findet sie von selbst
+			crit = true
+			hit.position = weak_pos
 		# v33: Klick genau im Takt (kurz nachdem die Axt wieder bereit ist) = perfekter Schlag
 		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and (key.begins_with("t") or key.begins_with("f"))
 		perfect_n = perfect_n + 1 if perfect else 0

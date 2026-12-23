@@ -73,6 +73,8 @@ func naechstes() -> Dictionary:
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig() and m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE:
 		var nt: Dictionary = m.sbau.naechstes()
 		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Säge-Werkbank", true)
+	if m.funktionen.opaaxt.bereit(m._pname(m._my_id())):  # Update 163
+		return _z("opaaxt", "sa_%d" % m.funktionen.opaaxt.naechste_m(m._pname(m._my_id())), "Bring Opa seine Axt", "Er sitzt am Lagerfeuer und macht sie besser.", m.geschichten.opa_pos(), "Opa Ewald", true)
 	if m.funktionen.kapitel.offen() >= 0:
 		return _z("wahl", "f_buch", "Entscheidet zusammen", "Am Kapitel-Pfahl wartet eine Frage auf euch.", m.funktionen.kapitel.node.global_position, "Kapitel-Pfahl", true)
 	for e in m.raten.liste:

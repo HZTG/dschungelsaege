@@ -12,7 +12,7 @@ var headless := DisplayServer.get_name() == "headless"
 ## Was steht bei welchem Ort? (Reihenfolge = Wichtigkeit, was nicht passt, fällt weg)
 const DINGE := {
 	"muehle": ["Brennholz", "Bretter", "Saegebock", "Kisten"], "schreinerei": ["Bretter", "Werkzeugkiste"], "garage": ["Kisten", "Werkzeugkiste"],
-	"schmiede": ["Brennholz", "Trog"], "erfinder": ["Saegebock", "Bretter"], "Koehlerplatz": ["Brennholz"], "werkbank": ["Bretter"], "truhe": ["Brennholz"],
+	"schmiede": ["Trog"], "erfinder": ["Saegebock", "Bretter"], "Koehlerplatz": ["Brennholz"], "werkbank": ["Bretter"], "truhe": ["Brennholz"],
 	"HelferWerkplatz": ["Werkzeugkiste"], "Baumschule": ["Karre", "Kuebel"], "BerufsTafel": ["Bank"],
 	"Holzhof": ["Handkarren", "Brennholz"], "rucksack": ["Kisten", "Faesser"], "auktion": ["Kisten", "Faesser"], "Karawane": ["Heu", "Trog", "Handkarren"],
 	"Brot": ["Kisten", "Bank"], "AffenStand": ["Faesser"], "Flohmarkt": ["Kisten"], "Laster": ["Brennholz"], "hafen": ["Kisten", "Faesser"],
