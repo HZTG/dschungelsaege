@@ -1,5 +1,6 @@
 extends "res://bandheld.gd"
 ## Update 184: Selbsttest und Kontrollbilder zum Mitspielen. funktionen.gd lädt diese Datei, das Spiel selbst steht in bandheld.gd
+## --bandzwei (mit --host, mit Bild): startet ein zweites Spiel, das beitritt. Beide spielen von selbst ein Lied und schreiben BANDZWEI ins Protokoll
 
 
 # ---------------------------------------------------------------- Prüfen, Bilder
@@ -155,3 +156,62 @@ func posen() -> void:
 		var o: Transform3D = tafel.global_transform
 		ma._pose(ma._flat(o * Vector3(0.6, 0, -3.4)), ma._flat(o.origin), -0.03)
 		await get_tree().create_timer(0.8).timeout])
+
+
+func bauen() -> void:
+	super()
+	if "--bandzwei" in OS.get_cmdline_user_args():
+		_zu_zweit.call_deferred()
+
+
+func _zu_zweit() -> void:
+	var host: bool = "--host" in OS.get_cmdline_user_args()
+	var warte := func(t: float): await get_tree().create_timer(t).timeout
+	if host:
+		await warte.call(8.0)
+		OS.create_process(OS.get_executable_path(), ["--rendering-driver", "opengl3", "--resolution", "480x270", "--path", ".", "--", "--join=127.0.0.1", "--port=7000", "--lowq", "--bandzwei"])
+		while main.players_node.get_child_count() < 2:
+			await warte.call(1.0)
+	while main.local_player == null or not main.in_game:
+		await warte.call(1.0)
+	await warte.call(12.0)
+	main.cfg["band_geuebt"] = true
+	main.local_player.global_position = main.dorf.spot_pos()
+	await warte.call(1.0 if host else 3.0)
+	req_platz.rpc_id(1, SATZ.FRITZ if host else SATZ.TIKI, 0, 2 if host else -1, false)
+	var gesehen := {}
+	var ende := Time.get_ticks_msec() + 110000
+	while Time.get_ticks_msec() < ende and not (gesehen.has("karte") and not main.juke.playing):
+		await get_tree().process_frame
+		var b = bahnen.get(main._my_id())
+		if b == null or b.l == null:
+			continue
+		var t := meine_zeit()
+		for s in b.l.haelt.keys():
+			if t > b.l.noten[b.l.haelt[s]][0] + b.l.noten[b.l.haelt[s]][2]:
+				druck(s, false)
+		for i in range(b.l.i0, b.l.noten.size()):
+			var e: Array = b.l.noten[i]
+			if e[0] > t:
+				break
+			if b.l.st[i] == 0 and t - e[0] < 135.0:
+				druck(e[1], true)
+				if e[4] >= 0:
+					druck(e[4], true)
+		harz()
+		if anzeige.karte_t > 0.0 and not gesehen.has("karte"):
+			gesehen["karte"] = [anzeige.karte.st, anzeige.karte.p, anzeige.karte.q]
+		for s in wer:
+			if s != main._my_id() and bahnen.has(s) and bahnen[s].l:
+				gesehen["andere"] = [int(bahnen[s].l.punkte), bahnen[s].l.st.count(1), bahnen[s].l.noten.size()]
+	print("BANDZWEI %s wer=%s gesehen=%s tafel=%s" % ["Host" if host else "Gast", str(wer), str(gesehen), str(main.prog.get("bandheld", {}))])
+	await warte.call(4.0)
+	if not host:
+		req_weg.rpc_id(1)
+		await warte.call(2.0)
+		print("BANDZWEI Gast weg: wer=%s spiele=%s" % [str(wer), spiele])
+		get_tree().quit()
+		return
+	await warte.call(8.0)
+	print("BANDZWEI Host danach: wer=%s spielt=%s %s" % [str(wer), main.juke.playing, main.juke.title])
+	get_tree().quit()

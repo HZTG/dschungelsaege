@@ -1,1 +1,1 @@
-[{"name":"bild","bild":true,"minuten":15,"args":"--host --port=7000 --shot --deutsch --fenster=1600x900 --spass=bandheld --wait=8"},{"name":"selfa","bild":false,"minuten":25,"args":"--host --port=7000 --mobile --selftest"}]
+[{"name":"zwei","bild":true,"minuten":12,"args":"--host --port=7000 --lowq --bandzwei"}]
