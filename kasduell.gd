@@ -76,7 +76,7 @@ func _init() -> void:
 	titel = "Kasimirs Tafel"
 	neu_text = "Hier steht, wer öfter gewonnen hat."
 	icon = "ks_kopf"
-	PLATZ = AABB(Vector3(-2.8, 0.1, -1.2), Vector3(5.6, 3.2, 2.4))
+	PLATZ = AABB(Vector3(-2.2, 0.1, -1.3), Vector3(4.4, 3.2, 2.6))
 
 
 func offen() -> bool:
@@ -369,7 +369,7 @@ func ende_fx(neu: int, r: int) -> void:
 	else:
 		main.show_banner("UNENTSCHIEDEN", erg)
 	if neu >= 0:
-		get_tree().create_timer(6.0).timeout.connect(func(): main.show_banner("NEUES ANDENKEN", tr("%s steht jetzt neben Kasimirs Tafel.") % tr(ANDENKEN[neu])))
+		get_tree().create_timer(6.0).timeout.connect(func(): main.show_banner("NEUES ANDENKEN", tr("%s steht jetzt neben Kasimirs Tafel." % tr(ANDENKEN[neu]))))
 
 
 func zahl(x: float) -> String:
@@ -377,7 +377,7 @@ func zahl(x: float) -> String:
 
 
 func ergebnis() -> String:
-	return tr("%s: Ihr %s, Kasimir %s.") % [tr(ARTEN[art][0]), zahl(punkte[0]), zahl(punkte[1])]
+	return tr("%s: Ihr %s, Kasimir %s." % [tr(ARTEN[art][0]), zahl(punkte[0]), zahl(punkte[1])])
 
 
 ## Für die Zielkarte: was jetzt zu tun ist. Leer, wenn nichts läuft
@@ -385,12 +385,12 @@ func ziel() -> Array:
 	if phase != "lauf":
 		return []
 	if art == "faellen":
-		var t := tr("Gleich geht es los. Lauft zu den Bäumen!") if zeit < 0.0 else tr("Ihr %d, Kasimir %d. Noch %d Sekunden.") % [punkte[0], kasi_baeume(), ceili(FAELL_S - zeit)]
+		var t := tr("Gleich geht es los. Lauft zu den Bäumen!") if zeit < 0.0 else tr("Ihr %d, Kasimir %d. Noch %d Sekunden." % [punkte[0], kasi_baeume(), ceili(FAELL_S - zeit)])
 		return ["Fällt mehr als Kasimir", t, Vector3.INF]
 	var w: Array = _weg()
 	var wo: Vector3 = main.draussen.insel.WERFT + Vector3(0, 0, 6) if art == "rodeln" else w[-1]
-	var satz: String = tr(ARTEN[art][2]) if _null() else tr("Ihr %s, Kasimir %s.") % [zahl(punkte[0]), zahl(punkte[1])]
-	return [tr("Kasimir wartet: %s") % tr(ARTEN[art][0]), satz, wo]
+	var satz: String = tr(ARTEN[art][2]) if _null() else tr("Ihr %s, Kasimir %s." % [zahl(punkte[0]), zahl(punkte[1])])
+	return [tr("Kasimir wartet: %s" % tr(ARTEN[art][0])), satz, wo]
 
 
 # ---------------------------------------------------------------- Hut
@@ -409,14 +409,13 @@ func hut_auf(kopf: Node3D) -> void:
 # ---------------------------------------------------------------- Bauen und Bild
 
 func _ort() -> void:
-	fk.teil(node, G, "KasiTafel", Vector3(-1.15, 0, 0))
-	fk.teil(node, G, "KasiRegal", Vector3(1.5, 0, 0.05))
+	fk.teil(node, G, "KasiTafel", Vector3(-0.55, 0, 0))
+	var regal: Node3D = fk.teil(node, G, "KasiRegal", Vector3(1.6, 0, 0), -PI / 2.0)   # schaut zur Kreuzung
 	for i in ANDENKEN.size():
-		var o: Vector3 = [Vector3(0.68, 0.46, -0.21), Vector3(1.5, 0.46, -0.21), Vector3(2.32, 0.46, -0.21), Vector3(0.95, 1.02, 0.29), Vector3(2.05, 1.02, 0.29)][i]
-		andenken.append(fk.teil(node, G, "Andenken%d" % i, o))
-	for z in [["IHR", Vector3(-0.55, 2.2, -0.12), 40, Color(0.62, 0.85, 1.0)], ["KASIMIR", Vector3(-1.75, 2.2, -0.12), 40, Color(1.0, 0.72, 0.6)], ["0", Vector3(-0.55, 1.63, -0.12), 110, Color(1, 0.95, 0.8)], ["0", Vector3(-1.75, 1.63, -0.12), 110, Color(1, 0.95, 0.8)], ["", Vector3(-1.15, 1.0, -0.12), 26, Color(1, 0.9, 0.6)]]:
+		andenken.append(fk.teil(regal, G, "Andenken%d" % i, [Vector3(-0.82, 0.46, -0.26), Vector3(0, 0.46, -0.26), Vector3(0.82, 0.46, -0.26), Vector3(-0.55, 1.02, 0.24), Vector3(0.55, 1.02, 0.24)][i]))
+	for z in [["IHR", Vector3(0.05, 2.2, -0.12), 40, Color(0.62, 0.85, 1.0)], ["KASIMIR", Vector3(-1.15, 2.2, -0.12), 40, Color(1.0, 0.72, 0.6)], ["0", Vector3(0.05, 1.63, -0.12), 110, Color(1, 0.95, 0.8)], ["0", Vector3(-1.15, 1.63, -0.12), 110, Color(1, 0.95, 0.8)], ["", Vector3(-0.55, 1.0, -0.12), 26, Color(1, 0.9, 0.6)]]:
 		zahlen.append(schild(z[0], z[1], z[2], z[3]))
-	fk.kollision(node, [[Vector3(2.9, 2.6, 0.3), Vector3(-1.15, 1.3, 0)], [Vector3(2.5, 1.0, 1.0), Vector3(1.5, 0.5, 0.05)]])
+	fk.kollision(node, [[Vector3(2.9, 2.6, 0.3), Vector3(-0.55, 1.3, 0)], [Vector3(1.0, 1.0, 2.5), Vector3(1.6, 0.5, 0)]])
 
 
 func _takt(delta: float) -> void:
@@ -448,9 +447,9 @@ func _nah(_delta: float) -> void:
 
 func unten() -> String:
 	if phase in ["da", "kommt"]:
-		return tr("Heute: %s") % tr(ARTEN[art][0])
+		return tr("Heute: %s" % tr(ARTEN[art][0]))
 	if phase == "lauf":
-		return tr("%s läuft gerade") % tr(ARTEN[art][0])
+		return tr("%s läuft gerade" % tr(ARTEN[art][0]))
 	var hut: String = buch().hut
 	return "Das Huhn trägt Kasimir" if hut == "kasi" else ("Das Huhn tragt ihr" if hut == "wir" else "Noch hat keiner das Huhn")
 
@@ -649,7 +648,7 @@ func wurf_fx() -> void:
 		tw.tween_interval(6.0)
 		tw.tween_callback(ax.queue_free)
 	if not leute.is_empty():
-		main.float_text(leute[0].n.position + Vector3(0, 2.8, 0), tr("Kasimir: %d Punkte") % int(soll), Color(1, 0.8, 0.5), 80)
+		main.float_text(leute[0].n.position + Vector3(0, 2.8, 0), tr("Kasimir: %d Punkte" % int(soll)), Color(1, 0.8, 0.5), 80)
 
 
 # ---------------------------------------------------------------- Ziel und Fenster
@@ -659,7 +658,7 @@ func target(_p: Vector3) -> Array:
 		return []
 	if phase in ["da", "kommt"] and not leute.is_empty() and fk.schaut(leute[0].n.position + Vector3(0, 1.3, 0), 4.2, 0.8):
 		return ["kasi"]
-	return ["tafel"] if fk.nah(node, 7.0) and fk.schaut(welt(Vector3(-1.15, 1.6, 0)), 5.0, 0.8) else []
+	return ["tafel"] if fk.nah(node, 7.0) and fk.schaut(welt(Vector3(-0.55, 1.6, 0)), 5.0, 0.8) else []
 
 
 func prompt(z: Array) -> String:
@@ -676,7 +675,7 @@ func fuellen() -> void:
 	var d := buch()
 	var g: Node = main.guistil
 	var b: Control = main.overlay_body
-	kopf("KASIMIRS TAFEL", "ks_kopf", tr("Ihr habt %d Mal gewonnen, Kasimir %d Mal.") % [int(d.w), int(d.l)])
+	kopf("KASIMIRS TAFEL", "ks_kopf", tr("Ihr habt %d Mal gewonnen, Kasimir %d Mal." % [int(d.w), int(d.l)]))
 	match phase:
 		"da":
 			absatz("[center]%s[/center]" % tr(ARTEN[art][1]), 22)
@@ -685,11 +684,11 @@ func fuellen() -> void:
 			g.kachel(b, "ks_kopf", g.GOLD, ARTEN[art][0], ARTEN[art][2], [["Doch absagen", not _spielt() and _null(), func(): req_absagen.rpc_id(1)]], "card_max")
 		_:
 			var n: int = maxi(1, AB_TAGE - (tag() - int(d.tag)))
-			absatz("[center]%s[/center]" % (tr("Kasimir kommt bald zu euch ins Camp.") if n <= 1 else tr("Kasimir kommt in ungefähr %d Camp-Tagen wieder.") % n), 22)
+			absatz("[center]%s[/center]" % (tr("Kasimir kommt bald zu euch ins Camp.") if n <= 1 else tr("Kasimir kommt in ungefähr %d Camp-Tagen wieder." % n)), 22)
 	absatz(tr("Wer verliert, trägt bis zum nächsten Mal ein Huhn auf dem Kopf. Absagen kostet nichts."), 18)
 	var fehlt := 5 - int(d.w) % 5
 	if int(d.w) < ANDENKEN.size() * 5:
-		absatz(tr("Noch %d Siege bis zum nächsten Andenken.") % fehlt if fehlt > 1 else tr("Noch ein Sieg bis zum nächsten Andenken."), 18)
+		absatz(tr("Noch %d Siege bis zum nächsten Andenken." % fehlt) if fehlt > 1 else tr("Noch ein Sieg bis zum nächsten Andenken."), 18)
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -780,18 +779,23 @@ func posen() -> void:
 		if not leute.is_empty():
 			for l in leute:
 				l.neu = true
-	foto("k179_da", Vector3(8.6, 0.2, -7.6), Vector3(1.0, 1.4, -2.6), her.bind({"w": 12, "l": 9, "hut": "kasi"}, "da", "bowling"), 0.0)
-	foto("k179_tafel", Vector3(0.2, 0.2, -4.6), Vector3(0.1, 1.4, 0), her.bind({"w": 25, "l": 17, "hut": "kasi"}, "", "bowling"), 0.0)
-	foto("k179_fenster", Vector3(6.4, 0.1, -4.6), Vector3(2.8, 1.5, -3.4), func():
+	foto("k179_da", Vector3(9.6, 0.2, -8.2), Vector3(1.6, 1.4, -1.8), her.bind({"w": 12, "l": 9, "hut": "kasi"}, "da", "bowling"), 0.0)
+	foto("k179_tafel", Vector3(2.2, 0.2, -4.4), Vector3(0.6, 1.3, 0), her.bind({"w": 25, "l": 17, "hut": "kasi"}, "", "bowling"), 0.0)
+	foto("k179_fenster", Vector3(8.0, 0.1, -4.8), Vector3(4.3, 1.5, -3.6), func():
 		her.call({"w": 12, "l": 9, "hut": "kasi"}, "da", "duell")
 		auf.call_deferred(), 0.0)
-	foto("k179_faellen", Vector3(-0.2, 0.4, -11.0), Vector3(-0.8, 1.0, -4.4), func():
+	foto("k179_faellen", Vector3(3.2, 0.2, -8.6), Vector3(0.4, 1.0, -3.6), func():
 		her.call({"w": 3, "l": 2}, "lauf", "faellen", 0, [15.0, 12.0])
 		zeit = 110.0, -0.08)
-	foto("k179_hut", Vector3(8.4, 0.2, -5.2), Vector3(2.0, 1.4, -3.4), func():
+	foto("k179_hut", Vector3(8.0, 0.1, -4.6), Vector3(4.7, 1.4, -3.9), func():
 		her.call({"w": 3, "l": 5, "hut": "wir"}, "da", "axt")
-		if main.local_player.first_person:
-			main.local_player.toggle_view(), -0.1)
+		get_tree().create_timer(0.3).timeout.connect(func():
+			main.local_player.toggle_view()
+			var c := Camera3D.new()
+			main.add_child(c)
+			c.global_position = welt(Vector3(5.6, 2.1, -8.0))
+			c.look_at(welt(Vector3(6.3, 1.3, -4.2)))
+			c.make_current()))
 	foto("k179_bowling", Vector3.ZERO, Vector3.ONE, func():
 		her.call({"w": 3, "l": 5, "hut": "kasi"}, "lauf", "bowling")
 		var b: Node = fk.bowling
