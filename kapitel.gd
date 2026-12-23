@@ -199,7 +199,7 @@ func _host(_d: float) -> void:
 			for p in main.players_node.get_children():
 				var frucht: String = ["banane", "kokos", "melone"][randi() % 3]
 				main._give(p.peer_id, frucht, 2)
-				main._tell(p.peer_id, "Der Affe von der Schaukel schenkt dir 2 x %s." % main.ITEMS[frucht].name)
+				main._tell(p.peer_id, "Der Affe von der Schaukel schenkt dir 2 x %s." % main.sache(frucht, 2))
 		if gewaehlt(0) == 1:
 			laeuten.rpc()
 	tag_alt = tag
@@ -593,6 +593,7 @@ func use(t: Array) -> void:
 
 func fill() -> void:
 	kopf("KAPITEL", "Fünf Kapitel bis zum Mega-Baum. Nach jedem entscheidet ihr etwas fürs ganze Camp.")
+	fk.rueckspulen.knopf(main.overlay_body)  # Update 168
 	inhalt(main.overlay_body)
 
 

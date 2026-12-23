@@ -184,6 +184,8 @@ func _rahmen_xf(i: int) -> Transform3D:
 				for weit in [2.4, 3.2]:
 					var p: Vector3 = s[0] + vor * ab + quer * sx * weit
 					var luft: float = minf(n._luft(p, 1.0), 1.5) - (3.0 if main._on_trail(p, 2.6) else 0.0) - ab * 0.05
+					if p.distance_to(main._flat(main.funktionen.zonenleute.ort(int(FOTOS[i][0])).p)) < 5.0:
+						luft -= 3.0
 					if luft > best:
 						best = luft
 						_r_xf[i] = Transform3D(Basis.looking_at(main._flat(s[0] - p).normalized()), p)
@@ -369,6 +371,8 @@ func selbsttest() -> Array:
 			f.append("fotos passt %d" % i)
 		if n._luft(_rahmen_xf(i).origin, 0.9) < 0.0:
 			f.append("fotos rahmen %d eng" % i)
+		if main._on_trail(_rahmen_xf(i).origin, 1.0):
+			f.append("fotos rahmen %d auf dem Weg" % i)
 	_hinlegen()
 	if not _s().has("i"):
 		f.append("fotos liegt nicht")

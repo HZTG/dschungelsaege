@@ -236,7 +236,7 @@ func selbsttest() -> Array:
 	for p in [main.CENTER + Vector3(30, 0, 30), main.CENTER + Vector3(0, -200, 0), main._polar(1, 1.0, 0.5), main._polar(main.unlocked_zone, 2.3, 0.6), Vector3(9999, 0, 9999)]:
 		var w := weg_bei(p)
 		if main._dist_c(w) > main.ZR[main.unlocked_zone] or w.y > 1.5 or w.y < 0.0 or (w != main.SPAWN and not (main._on_trail(w, 3.0) or LP.auf_strasse(w, 0.5))):
-			f.append("feststecken %s -> %s" % [p, w])
+			f.append("feststecken %s → %s" % [p, w])
 	lp.global_position = ort
 	return f
 

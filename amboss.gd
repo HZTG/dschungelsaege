@@ -300,7 +300,7 @@ func _karte() -> void:
 	var txt := ""
 	if k == "tool":
 		var neu: bool = main.tool_schritt(main.tool_level) == "Neue Axt"
-		txt = "[b]Amboss[/b]  ·  %s\n%s  ->  [b]%s[/b]\nSchaden %s -> %s%s" % ["Neue Axt schmieden" if neu else "Axt verbessern", main.tool_name().get_slice("\"", 0).strip_edges(), main.tool_kauf_name(),
+		txt = "[b]Amboss[/b]  ·  %s\n%s  →  [b]%s[/b]\nSchaden %s → %s%s" % ["Neue Axt schmieden" if neu else "Axt verbessern", main.tool_name().get_slice("\"", 0).strip_edges(), main.tool_kauf_name(),
 			main.fmt(main.tool_dmg()), main.fmt(main.tool_dmg_naechst()), "  und schneller!" if neu else ""]
 	else:
 		var w: Dictionary = main.WEAPONS[mini(main.weapon_level, main.WEAPONS.size() - 1)]
@@ -310,7 +310,7 @@ func _karte() -> void:
 	else:
 		txt += "\n[b][color=%s]%s Geld[/color][/b]" % ["#2f7a1f" if main.money >= p else "#9a3b1e", main.fmt(p)]
 		if k == "weapon" or main.tool_schritt(main.tool_level) == "Neue Axt":
-			txt += "\n[color=#6b4a1e]Glut -> Amboss im Takt -> Wasser -> Schleifstein[/color]"
+			txt += "\n[color=#6b4a1e]Glut → Amboss im Takt → Wasser → Schleifstein[/color]"
 		else:
 			txt += "\n[color=#6b4a1e]Kurz am Schleifstein. Danach: %s[/color]" % ("Veredeln" if main.tool_schritt(main.tool_level) == "Schleifen" else "neue Axt")
 	var wo := P_AMBOSS + Vector3(-0.9, 0.6, 0) if k == "tool" else P_GLUT + Vector3(0, 0.8, 0.9)
@@ -698,7 +698,7 @@ func _fx_lokal(was: String, q := 1.0) -> void:
 @rpc("authority", "call_local", "reliable")
 func kurz(von: int, text: String, alt: float, neu: float) -> void:
 	if von == main._my_id():
-		main.notify_local("%s  Schaden %s -> %s" % [text, main.fmt(alt), main.fmt(neu)])
+		main.notify_local("%s  Schaden %s → %s" % [text, main.fmt(alt), main.fmt(neu)])
 	if headless or st == null:
 		return
 	if kurz_axt == null:
@@ -707,7 +707,7 @@ func kurz(von: int, text: String, alt: float, neu: float) -> void:
 	kurz_axt.mesh = main.glb_mesh("res://models/werkzeug.glb", "Tool%d" % main.tool_m(main.tool_tier()))
 	kurz_axt.visible = true
 	kurz_t = KURZ
-	kurz_text = "%s\nSchaden %s -> %s" % [text, main.fmt(alt), main.fmt(neu)]
+	kurz_text = "%s\nSchaden %s → %s" % [text, main.fmt(alt), main.fmt(neu)]
 	main.play_sfx("buy", st.global_transform * P_STEIN, -4.0, 1.2)
 
 

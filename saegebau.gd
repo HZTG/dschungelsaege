@@ -67,7 +67,7 @@ func preis() -> float:
 func kosten_text(cost: Dictionary) -> String:
 	var t2 := []
 	for k in cost:
-		t2.append("%d %s" % [int(cost[k]), main.ITEMS[k].name])
+		t2.append("%d %s" % [int(cost[k]), main.sache(k, int(cost[k]))])
 	return ", ".join(t2)
 
 
