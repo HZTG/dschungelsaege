@@ -47,12 +47,19 @@ var duell: Node
 var flohmarkt: Node
 var musikanten: Node
 var messen: Node
+var tiefe: Node             # Update 163: die Kammern unter der Mine (tiefe.gd)
+var opaaxt: Node            # Update 163: Opas Axt in fünf Stufen, Übungsstamm (opaaxt.gd)
 var gitarre: Node           # Update 149: eigene Gitarre der Spieler
 var campmusik: Node         # Update 159: Instrumente, eigene Lieder, Tänzer, Frosch-Chor
 var campfest: Node          # Update 159: Feste nach großen Schritten
 var campleute: Node         # Update 159: Opas Abend, Gast am Feuer, feiner Herr, Klatsch-Brett, Briefe
 var camptiere: Node         # Update 159: Wach-Gans, Tapir, Schildkröte
 var campjahr: Node          # Update 159: Jahreszeiten, Opas Garten, Lieblings-Stuhl
+var affendorf: Node         # Update 163: Affen-Dorf, Theater, Affen im Wald, Waschbär, Tierbuch
+var affentheater: Node
+var affenbande: Node
+var waschbaer: Node
+var tierbuch: Node
 var campmitte: Node         # Update 159: Ableger, Such-Pfahl, Camp-Farben, Vorher und heute
 var team: Node              # Update 161: Freundes-Platz, Streiche, Rückblick, Helfer-Wünsche
 var module: Array = []
@@ -73,10 +80,11 @@ func _ready() -> void:
 	for d in [["museum", "res://museum.gd", "Museum"], ["mitspieler", "res://mitspieler.gd", "Mitspieler"], ["taverne", "res://taverne.gd", "Taverne"], ["garten", "res://garten.gd", "Garten"],
 			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"], ["natur", "res://natur.gd", "Natur"], ["zonenleute", "res://zonenleute.gd", "ZonenLeute"],
 			["wetterwette", "res://wetterwette.gd", "WetterWette"], ["brunnen", "res://brunnen.gd", "Wunschbrunnen"], ["duell", "res://duell.gd", "Duell"],
-			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"], ["gitarre", "res://gitarre.gd", "Gitarre"],
+			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"], ["gitarre", "res://gitarre.gd", "Gitarre"], ["tiefe", "res://tiefe.gd", "Tiefe"], ["opaaxt", "res://opaaxt.gd", "OpasAxtStufen"],
 			["badehaus", "res://badehaus.gd", "Badehaus"], ["wetterhaus", "res://wetterhaus.gd", "Wetterstation"], ["papier", "res://papier.gd", "Papiermuehle"], ["zeitung", "res://zeitung.gd", "Zeitung"],
 			["harzkueche", "res://harzkueche.gd", "Harzkueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["wunder", "res://wunder.gd", "WunderGarten"], ["polaroid", "res://polaroid.gd", "Polaroid"], ["campmitte", "res://campmitte.gd", "CampMitte"],
 			["campmusik", "res://campmusik.gd", "CampMusik"], ["campfest", "res://campfest.gd", "CampFest"], ["campleute", "res://campleute.gd", "CampLeute"], ["camptiere", "res://camptiere.gd", "CampTiere"], ["campjahr", "res://campjahr.gd", "CampJahr"],
+			["affendorf", "res://affendorf.gd", "AffenDorfLogik"], ["affentheater", "res://affentheater.gd", "AffenTheater"], ["affenbande", "res://affenbande.gd", "AffenBande"], ["waschbaer", "res://waschbaer.gd", "Waschbaer"], ["tierbuch", "res://tierbuch.gd", "Tierbuch"],
 			["team", "res://team.gd", "Team"],
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"]]:  # Update 162
@@ -151,6 +159,7 @@ func on_fell(s: int, idx: int) -> void:
 	zonenleute.on_fell(s, idx)
 	museum.on_fell(s, idx)
 	wunder.baum(int(main.t_zone[idx]))
+	affentheater.tat("baeume", main._pname(s), 1.0)
 	main.draussen.wald.on_fell(s, idx)  # Update 160: Regel der Zone, berühmte Riesen
 	team.quatsch.baum(s, int(main.t_size[idx]))
 
@@ -483,7 +492,7 @@ func frei_halten(p: Vector3) -> bool:
 		var n: Node3D = m.node
 		if n and n.visible and n.position.distance_squared_to(p) < 64.0 and (m.PLATZ as AABB).grow(0.7).has_point(n.global_transform.affine_inverse() * p + Vector3(0, 0.5, 0)):
 			return true
-	return musikanten != null and musikanten.frei_halten(p)
+	return (musikanten != null and musikanten.frei_halten(p)) or (affendorf != null and affendorf.frei(p))
 
 
 ## Pflanzen rund um einen neuen Ort neu setzen lassen (main baut fehlende Blöcke in der Nähe von selbst wieder auf)
@@ -620,6 +629,13 @@ func selbsttest() -> Array:
 func posen() -> void:
 	for m in module:
 		if not orte_alle or m.get("ab") != null or m == polaroid:
+			m.posen()
+
+
+## --u163: Affen-Dorf, Theater, Waldaffen, Waschbär, Tierbuch
+func posen_affen(nur := "") -> void:
+	for m in [affendorf, affentheater, affenbande, waschbaer, tierbuch]:
+		if nur == "" or str(m.name).to_lower().contains(nur):
 			m.posen()
 
 

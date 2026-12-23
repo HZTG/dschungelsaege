@@ -4,6 +4,7 @@ extends "res://zielmodul.gd"
 ## Es gibt nur eine Sprechblase und eine Stimme für alle. Jeder Rechner macht das für sich, nichts geht übers Netz.
 
 const REICH := 8.5
+const NAH := 3.6
 const PAUSE := Vector2(24.0, 42.0)
 const MURMELN := ["Hmm hmm hmmm ...", "Grmbl. Wo ist denn mein Hammer?", "Links, rechts, links ... oder war es andersrum?", "Heute riecht es nach Harz.", "Pfff. Montag.", "La la laaa ...", "Eins, zwei, viele.", "Ich brauche eine Pause von der Pause."]
 
@@ -12,6 +13,7 @@ var stimme: AudioStreamPlayer3D
 var rest := 0.0
 var warte := 12.0
 var zuletzt := ""
+var sprecher: Node3D
 
 
 func bauen() -> void:
@@ -66,8 +68,12 @@ func sagt(wer: Node3D, text: String, sek := 5.0, hoch := 3.05) -> void:
 	if headless or wer == null or not is_instance_valid(wer):
 		return
 	rest = sek
+	sprecher = wer
 	blase.text = text
-	blase.global_position = wer.global_position + Vector3(0, hoch, 0)
+	var nah: bool = main.local_player != null and main.local_player.global_position.distance_to(wer.global_position) < NAH
+	blase.no_depth_test = nah  # ganz dicht davor läge der Satz sonst oben hinter Kompass und Meldungen: kleiner und vor den Hut
+	blase.scale = Vector3.ONE * (0.6 if nah else 1.0)
+	blase.global_position = wer.global_position + Vector3(0, hoch - (0.6 if nah else 0.0), 0)
 	blase.visible = true
 	stimme.global_position = blase.global_position
 	stimme.pitch_scale = [0.75, 0.9, 1.1, 1.35, 1.6][absi(hash(str(wer.name))) % 5] * randf_range(0.95, 1.05)
@@ -79,6 +85,8 @@ func _process(delta: float) -> void:
 	if headless or main == null or not main.in_game or blase == null:
 		return
 	if rest > 0.0:
+		if not is_instance_valid(sprecher) or wer_ruft(sprecher):  # auch wenn der Sprecher gerade verschwunden ist
+			rest = 0.0
 		rest -= delta
 		blase.modulate.a = clampf(rest * 2.0, 0.0, 1.0)
 		blase.outline_modulate.a = blase.modulate.a
@@ -101,6 +109,21 @@ func _process(delta: float) -> void:
 	sagt(wer, s, 3.0 + s.length() * 0.045)
 
 
+## Sagt er gerade selbst etwas (Begrüßung im Museum, am Stand)? Dann macht unsere Blase Platz.
+func wer_ruft(wer: Node3D) -> bool:
+	for m in fk.module:
+		for feld in ["kurator", "rosi", "figur", "wirt", "gast", "hannes"]:
+			var f = m.get(feld)
+			if f is Dictionary and f.has("n") and is_same(f.n, wer):
+				return _redet(f)
+	return false
+
+
+## f = Figur eines Moduls: manche zählen "ruf" herunter, die anderen zeigen nur ihre Blase
+func _redet(f: Dictionary) -> bool:
+	return float(f.get("ruf", 0.0)) > 0.0 or (f.has("blase") and (f.blase as Label3D).visible)
+
+
 ## Wer steht gerade in der Nähe? Nur Leute, die einen Körper im Camp haben und selbst gerade nichts sagen.
 func naechster(p: Vector3) -> Node3D:
 	var best: Node3D = null
@@ -109,8 +132,12 @@ func naechster(p: Vector3) -> Node3D:
 	for m in fk.module:
 		for feld in ["kurator", "rosi", "figur", "wirt", "gast", "hannes"]:
 			var f = m.get(feld)
-			if f is Dictionary and f.has("n") and is_instance_valid(f.n) and float(f.get("ruf", 0.0)) <= 0.0:
-				leute.append(f.n)
+			if f is Dictionary and f.has("n") and is_instance_valid(f.n):
+					if _redet(f):
+						if (f.n as Node3D).global_position.distance_to(p) > 14.0:
+							continue
+						return null  # er redet schon selbst, zwei Sprechblasen übereinander kann keiner lesen
+					leute.append(f.n)
 	if main.kunden:
 		for e in main.kunden.figs.values():
 			if is_instance_valid(e.n):

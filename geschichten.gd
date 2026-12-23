@@ -395,7 +395,7 @@ func prompt(t: Array) -> String:
 func use(t: Array) -> void:
 	match str(t[1]):
 		"opa":
-			opa_tab = 3 if main.is_night() else 0
+			opa_tab = 4 if main.funktionen.opaaxt.bereit(main._pname(main._my_id())) else (3 if main.is_night() else 0)
 			tale_i = randi() % TALES.size()
 			main.open_overlay("opa")
 		"warte":
@@ -420,7 +420,7 @@ func fill_opa() -> void:
 	main.overlay_title.text = "OPA EWALD"
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main.local_player.player_name if main.local_player else ""
-	g.reiter(body, ["Kapitel", "Auftrag", "Abzeichen", "Lagerfeuer"], opa_tab, func(i: int):
+	g.reiter(body, ["Kapitel", "Auftrag", "Abzeichen", "Lagerfeuer", "Opas Axt"], opa_tab, func(i: int):
 		opa_tab = i
 		main._fill_overlay())
 	match opa_tab:
@@ -449,6 +449,8 @@ func fill_opa() -> void:
 				g.kachel(ra, "f_stern", main.guistil.GOLD, b[1], b[2], [], "card_max" if has else "card_off")
 			main.overlay_title.text = "ABZEICHEN  %d / %d" % [n, BADGES.size()]
 			g.hinweis(body, "Höhlenmalereien %d/8  ·  Schätze %d/8  ·  Sternbilder %d/6" % [main.prog.get("bilder", []).size(), main.prog.get("schaetze", []).size(), main.prog.get("sternbilder", []).size()])
+		4:
+			main.funktionen.opaaxt.fenster(body)
 		3:
 			if not main.is_night():
 				g.kachel(body, "opa", main.guistil.GOLD, "Komm heute Nacht wieder", "Geschichten gibt es, wenn es dunkel ist und das Feuer knistert.", [], "card_off")

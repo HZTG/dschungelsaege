@@ -352,7 +352,8 @@ func _text(t: String, p: Vector2, gr: int, c: Color, mitte := true) -> void:
 	t = tr(t)
 	var f: Font = main.font_bold
 	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x if mitte else 0.0
-	blatt.draw_string_outline(f, p - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, 4, Color(PAPIER, 0.85))
+	var hell := c.get_luminance() > 0.5  # helle Schrift braucht einen dunklen Rand, dunkle einen hellen
+	blatt.draw_string_outline(f, p - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, 5, Color(0.2, 0.12, 0.06) if hell else PAPIER)
 	blatt.draw_string(f, p - Vector2(w * 0.5, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr, c)
 
 
@@ -361,12 +362,17 @@ var schilder: Array[Rect2] = []  # schon beschriftete Stellen auf dem Blatt
 
 ## Name nur, wenn er keinen anderen verdeckt
 func _schild(t: String, p: Vector2, gr: int, c: Color) -> void:
+	if p.y < 74.0 or p.y > blatt.size.y - 50.0:
+		return  # da sind Kopf und Hilfe
+	t = tr(t)
 	var w: float = main.font_bold.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, gr).x
 	var r := Rect2(p - Vector2(w * 0.5 + 3, gr), Vector2(w + 6, gr + 4))
 	for o in schilder:
 		if o.intersects(r):
 			return
 	schilder.append(r)
+	if c.get_luminance() < 0.5 and c.a > 0.9:
+		blatt.draw_rect(r, Color(PAPIER, 0.88))  # kleiner Zettel, sonst geht der Name in den Bäumen unter
 	_text(t, p, gr, c)
 
 
@@ -555,6 +561,7 @@ func _malen() -> void:
 		_schild(t, _s(mp) + Vector2(0, 5), 13 if breite < 60.0 else 17, Color(1, 1, 1, 0.95) if i <= m.unlocked_zone else Color(0.25, 0.2, 0.12, 0.6))
 	# Orte mit Zeichen und Namen
 	var orte := [[m.VULKAN_POS, Color(1, 0.45, 0.15), m.VULKAN_ZONE, "Vulkan", "berg"], [m.KOENIG_POS, Color(1, 0.85, 0.2), 1, "Affen-König", "krone"],
+		[preload("res://affendorf.gd").ORT, Color(0.95, 0.7, 0.3), 4, "Affen-Dorf", "haus"],
 		[m.MINE_POS, Color(0.6, 0.6, 0.65), m.ETAGEN[0].zone, "Mine", "berg"], [m.halle.POS, Color(1, 0.4, 0.9), 1, "Glücks-Halle", "haus"], [m.feste.FEST, Color(0.95, 0.85, 0.3), 1, "Festplatz", "fahne"]]
 	for tp in m.TEMPLES:
 		orte.append([tp, Color(0.7, 0.4, 0.95), 1, "Tempel", "haus"])
@@ -651,4 +658,5 @@ func _malen() -> void:
 	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0, 44)), Color(0.36, 0.24, 0.12, 0.92))
 	_text("WELTKARTE   ·   Zone %d / %d frei   ·   %s" % [m.unlocked_zone, m.MAX_ZONE, m.finale.progress_text() + "   ·   %d von %d geheimen Orten" % [m.draussen.ecken.zahl_gefunden(), m.draussen.ecken.plaetze().size()]], Vector2(sz.x * 0.5, 44), 20, Color(1, 0.88, 0.55))
 	if not m.mobile:  # am Handy sagen es die Knöpfe
-		_text("Mausrad: zoomen     Ziehen: verschieben     Klick auf ein Haus: Weg zeigen     Leertaste: zu dir     M oder Esc: zu", Vector2(sz.x * 0.5, sz.y - 26), 15, TINTE)
+		blatt.draw_rect(Rect2(Vector2(sz.x * 0.5 - 420.0, sz.y - 48), Vector2(840, 32)), Color(0.36, 0.24, 0.12, 0.92))
+		_text("Mausrad: zoomen     Ziehen: verschieben     Klick auf ein Haus: Weg zeigen     Leertaste: zu dir     M oder Esc: zu", Vector2(sz.x * 0.5, sz.y - 26), 15, Color(1, 0.88, 0.55))

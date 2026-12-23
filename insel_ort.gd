@@ -134,6 +134,10 @@ func strom(p: Vector3) -> void:
 	var weit: float = main._flat(p).distance_to(M)
 	if node == null and weit < SICHT and insel.offen():
 		errichten()
+		var lp = main.local_player   # wer hier wieder einsteigt, ist schon durch den fehlenden Boden gefallen
+		if lp and weit < R and lp.global_position.y < 0.0:
+			lp.global_position.y = 0.3
+			lp.velocity = Vector3.ZERO
 	elif node and weit > SICHT + 30.0:
 		weg()
 

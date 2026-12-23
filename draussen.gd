@@ -5,6 +5,7 @@ extends Node
 ## - klima.gd      Regenzeit / Trockenzeit (je 2 Spieltage)
 ## - karawane.gd   Händler-Karawane mit Eseln und Lamas am Camp-Rand
 ## - ecken.gd      Update 160: fünfzig geheime Orte in allen Zonen, Entdecker-Karte
+## - grossmomente.gd    Update 165: seltene große Momente (Umzug der Tiere, Floß, Affe sein, winzig sein ...)
 ## - spaetzonen.gd Update 149: sechs große Entdeckungen in den Zonen 8 bis 23
 ## - waldzonen.gd  Update 160: Eingänge, Ausguck mit Fernrohr, berühmte Riesen, Wetter, Lieder und Regeln der Zonen
 ## [E]-Ziele aller Teile heißen ["c3", teil, ...]: main ruft target/prompt/use hier auf.
@@ -18,6 +19,7 @@ var spaet: Node
 var insel: Node                # Update 166: Werft, Winterinsel, Wrack, neue Runde
 var wald: Node
 var ecken: Node
+var grossmomente: Node
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
 	"Tipp: Nach dem Mega-Baum baut ihr in der Werft am Nordufer ein eigenes Schiff. Jeder Stamm und jeder Hammerschlag zählt.",
@@ -67,6 +69,8 @@ func _ready() -> void:
 	insel = _teil("res://insel.gd", "Insel")
 	wald = _teil("res://waldzonen.gd", "Wald")
 	ecken = _teil("res://ecken.gd", "Ecken")
+	grossmomente = _teil("res://grossmomente.gd", "Grossmomente")
+	main.grossmomente = grossmomente
 
 
 func _teil(pfad: String, n: String) -> Node:
@@ -90,11 +94,11 @@ func bauen() -> void:
 
 ## Bäume und Gras wachsen nicht auf Außenposten, Wegweisern und dem Karawanen-Platz
 func frei_halten(p: Vector3) -> bool:
-	return posten.frei_halten(p) or ww.frei_halten(p) or karawane.frei_halten(p) or spaet.frei_halten(p)
+	return posten.frei_halten(p) or ww.frei_halten(p) or karawane.frei_halten(p) or preload("res://affendorf.gd").frei(p) or spaet.frei_halten(p)
 
 
 func target(pos: Vector3) -> Array:
-	for t in [karawane, posten, ww, spaet, insel, ecken, wald]:
+	for t in [grossmomente, karawane, posten, ww, spaet, insel, ecken, wald]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r

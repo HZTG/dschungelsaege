@@ -32,7 +32,7 @@ const FAHNEN := [Vector3(1.25, 0, -2.75), Vector3(-1.25, 0, -2.75), Vector3(3.25
 const TEIL_H := 0.85
 const FUSS_H := 0.5
 const RUHM_AB := [6, 16, 30, 50, 75]
-const GAST_ORT := Vector3(-0.75, 0, -1.9)
+const GAST_ORT := Vector3(3.1, 0, -2.9)  # neben dem Brett, nicht davor
 const GAESTE := [["Fan Benno", "holz", 3, "Seid ihr das wirklich? Darf ich eure Axt mal anschauen? Nur anschauen!", "banane"],
 	["Reporterin Rita", "holz", 4, "Ein paar Worte für die Zeitung! Wie fällt man so viele Bäume, ohne umzufallen?", "feuerwerk"],
 	["Sammler Siggi", "holz", 1, "Ich sammle alles, was berühmte Leute angefasst haben. Habt ihr einen alten Stiefel?", "kiste"],
@@ -68,7 +68,7 @@ func bauen() -> void:
 		teile.append(fk.teil(node, GLB, "PfahlTeil%d" % i, _kopf_ort(i)))
 	spitze = fk.teil(node, GLB, "PfahlSpitze", PFAHL + Vector3(0, FUSS_H, 0))
 	fk.teil(node, GLB, "MedaillenBrett", BRETT, 0.0, 0.85)
-	for l in [["KAPITEL-PFAHL", 0.98, 34], ["", 0.02, 26]]:
+	for l in [["KAPITEL-PFAHL", 0.98, 34], ["", 0.1, 24]]:
 		var s: Label3D = fk.schild(node, l[0], Vector3(0, 0.44, BRETT.z - 0.09), l[2], Color(1, 0.92, 0.7))
 		s.position.y = l[1]
 		ruhm_schild = s
