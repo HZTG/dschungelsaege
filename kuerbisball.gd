@@ -530,7 +530,7 @@ func _affe_bild(f: Dictionary, o: Vector2, delta: float, t: float) -> void:
 	var soll := Vector3(o.x, 0.03, o.y)
 	f.n.position = alt.lerp(soll, 1.0 if alt.distance_to(soll) > 3.0 else minf(1.0, delta * 10.0))
 	var v: Vector3 = (f.n.position - alt) / maxf(delta, 0.001)
-	var zu := v if v.length() > 0.5 else ball - f.n.position
+	var zu: Vector3 = v if v.length() > 0.5 else ball - f.n.position
 	f.n.rotation.y = lerp_angle(f.n.rotation.y, atan2(-zu.x, -zu.z), minf(1.0, delta * 9.0))
 	var lauf := clampf(v.length() / 2.5, 0.0, 1.0)
 	f.k.position.y = absf(sin(t * 11.0)) * 0.13 * lauf - (0.18 if f.isst else 0.0)
@@ -556,7 +556,7 @@ func _schiri_bild(delta: float, t: float) -> void:
 	if not schlaf and schiri_uhr > 1.0 or schiri_was == "":
 		f.n.position = alt.move_toward(ziel, delta * 2.3)
 	var v: float = alt.distance_to(f.n.position) / maxf(delta, 0.001)
-	var zu := ball - alt if v < 0.3 else ziel - alt
+	var zu: Vector3 = ball - alt if v < 0.3 else ziel - alt
 	f.n.rotation.y = lerp_angle(f.n.rotation.y, atan2(-zu.x, -zu.z), minf(1.0, delta * 6.0))
 	f.k.rotation.x = lerpf(f.k.rotation.x, -1.45 if schlaf else 0.0, minf(1.0, delta * 5.0))
 	f.k.position.y = 0.25 + sin(t * 2.0) * 0.02 if schlaf else absf(sin(t * 10.0)) * 0.11 * minf(1.0, v)
