@@ -170,6 +170,15 @@ const HALLEN := {
 	"Lagerhalle": [36.2, 278.2, 0.0, 18.7, 6.0, "HOLZLAGER", "handwerk"],
 	"Markthalle": [-46.6, 278.4, 0.0, 22.8, 6.4, "MARKTHALLE", "handel"],
 }
+## Update 179: feste Bauplätze für Sachen aus Brettern (bretter.gd): [x, z, Drehung, Breite, Tiefe]. Kein Gebäude, darum nicht in PLAN.
+const BAU := {
+	"BauHochsitz": [21.5, 221.8, -90.0, 3.0, 5.0],
+	"BauGasseNord": [60.0, 234.5, 180.0, 3.2, 1.9],
+	"BauSuedOst": [5.7, 337.0, 90.0, 3.2, 1.9],
+	"BauSuedWest": [-5.7, 337.0, -90.0, 3.2, 1.9],
+	"BauOst": [66.0, 276.6, 0.0, 3.2, 1.9],
+	"BauGasse": [53.5, 304.6, 0.0, 3.2, 1.9],
+}
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
 	[-8.2, 331.2, -90.0, 7.0, 6.4],
@@ -255,6 +264,8 @@ func hin(n: Node3D, platz: AABB, neu_ok := false) -> bool:
 		if ANHANG.has(nm) and not am_platz(ANHANG[nm]):
 			return false
 		e = PLAN[nm]
+	elif BAU.has(nm):
+		e = BAU[nm]
 	elif neu_ok:
 		var i := _bauplatz(nm, platz)
 		if i >= 0:
@@ -314,6 +325,9 @@ func flaeche(p: Vector3, ausser := "", rand := 0.0) -> String:
 		for k in HALLEN:
 			if _drin(HALLEN[k], p, rand):
 				return k
+	for k in BAU:
+		if k != ausser and _drin(BAU[k], p, rand):
+			return k
 	return ""
 
 

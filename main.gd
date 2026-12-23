@@ -7623,7 +7623,6 @@ func req_buy(kind: String) -> void:
 			wood_store -= int(BASE_LEVELS[base_level].wood)
 			base_level += 1
 			_clear_camp.call_deferred(true)
-			helfer2.verbauen(sender)
 		_:
 			fab_apply(kind)
 	rueckgabe.merken(sender, kind, price)
@@ -8655,7 +8654,7 @@ func can_place(type: int, p: Vector3) -> String:
 		return "Da ist die Straße"
 	var fl := lplan.flaeche(p, "", 0.0) if p.y < 2.5 else ""
 	if fl != "":
-		return "Der Platz gehört zu: " + str(LP.PLAN.get(fl, LP.HALLEN.get(fl))[5])
+		return "Der Platz gehört zu: " + str(LP.PLAN.get(fl, LP.HALLEN.get(fl, [0, 0, 0, 0, 0, "Bauplatz für Bretter"]))[5])
 	if p.y < 6.0 and _tree_near(p, PIECES[type].r * 0.8):
 		return "Da steht ein Baum"
 	if pieces.size() >= MAX_PIECES:
