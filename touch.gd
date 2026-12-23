@@ -1140,6 +1140,18 @@ func _spiele_test() -> Array:
 	m.hotbar.wahl = 0
 	m.unlocked_zone = 6
 	m.money = 1000000.0
+	# Notenbahn der Band: vier große Felder und das volle Harz-Glas
+	var bh: Node = m.funktionen.bandheld
+	var harz: RefCounted = bh.BN.Lauf.new([[90000, 0, 0, false, -1, 60, 100, false]])
+	harz.gold = harz.GOLD_VOLL
+	bh.bahnen[m._my_id()] = {"l": harz}
+	bh.spiele = true
+	var band: Array = _liste(lage())
+	if lage() != "band" or band.size() != 6 or band.filter(func(b): return b.has("farbe") and b.r >= 70).size() != 4:
+		f.append("touch band: %s, %d Knöpfe" % [lage(), band.size()])
+	f.append_array(_frei_test("band"))
+	bh.spiele = false
+	bh.bahnen.erase(m._my_id())
 	# Glücks-Halle, in beiden Ansichten
 	var h = m.halle
 	for oben in [false, true]:

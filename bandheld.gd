@@ -27,7 +27,7 @@ const PAUSE_S := 7.0        # zwischen zwei Liedern
 const UEBEN_MAX := 60.0
 const BESTE := 5
 const MAX_LIEDER := 80
-const TAFEL := Vector3(5.0, 0, -7.9)       # Holztafel mit den Besten, neben der Bühne
+const TAFEL := Vector3(-10.9, 0, -2.3)     # Holztafel mit den Besten, neben den Bahnen
 enum {PERFEKT, GUT, DANEBEN, HARZ, LOS}
 
 var main: Node

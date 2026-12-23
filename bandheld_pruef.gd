@@ -141,8 +141,8 @@ func posen() -> void:
 		await get_tree().create_timer(1.2).timeout])
 	ma.shot_posen.append(["bh_seite", func():
 		ebene.visible = false
-		cam.global_position = ma.dorf.anker_xf() * Vector3(-10.5, 6.5, 8.5)
-		cam.look_at(ma.dorf.anker_xf() * Vector3(-1.0, 0.6, -0.5))
+		cam.global_position = ma.dorf.anker_xf() * Vector3(-13.0, 4.2, 5.5)
+		cam.look_at(ma.dorf.anker_xf() * Vector3(-2.0, 0.6, -0.8))
 		await get_tree().create_timer(0.8).timeout])
 	ma.shot_posen.append(["bh_tafel", func():
 		weg(201)
