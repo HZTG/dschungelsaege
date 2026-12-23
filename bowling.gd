@@ -135,8 +135,15 @@ func _melden(ph: String) -> void:
 	stand.rpc(ph, leute, dran, runde, wurf, steht)
 
 
+## Update 179: Kasimirs Herausforderung (kasduell.gd)
+func mit_kasi() -> bool:
+	return leute.any(func(l): return int(l[0]) == 0 and str(l[1]) == "Kasimir")
+
+
 func _los() -> void:
-	if leute.size() == 1:
+	if fk.kasduell.im("bowling"):   # Update 179: Kasimir wirft auch bei mehreren mit
+		leute.append([0, "Kasimir", 0])
+	elif leute.size() == 1:
 		leute.append([0, "Bobo", 0])
 	dran = 0
 	runde = 0
@@ -215,6 +222,9 @@ func _ende() -> void:
 			fk.pech.reinfall(int(l[0]))
 	uhr = 0.0
 	main._send_team(0, txt)
+	if mit_kasi():
+		var wir := leute.filter(func(l): return int(l[0]) != 0).map(func(l): return float(l[2]))
+		fk.kasduell.gewertet("bowling", fk.kasduell._schnitt(wir), float(leute[-1][2]))
 	_melden("ende")
 
 
@@ -256,12 +266,13 @@ func _host(delta: float) -> void:
 			var bot: bool = int(leute[dran][0]) == 0
 			if bot and uhr > float(bobo[0]) or uhr > ZIEL_S:
 				bobo[0] = randf_range(1.4, 2.4)
+				var streu: float = lerpf(1.7, 0.35, fk.kasduell.staerke()) if mit_kasi() else 1.0
 				if phase == "ziel":
 					var rest := range(10).filter(func(i): return steht[i])  # Bobo zielt auf das vorderste Fass, das noch steht
-					ziel = clampf(fass_ort(rest[0]).x / 1.15 + randf_range(-0.3, 0.3), -1.0, 1.0)
+					ziel = clampf(fass_ort(rest[0]).x / 1.15 + randf_range(-0.3, 0.3) * streu, -1.0, 1.0)
 					ziel_fx.rpc(ziel)
 				else:
-					_werfen(randf_range(-0.55, 0.55))
+					_werfen(randf_range(-0.55, 0.55) * streu)
 		"rollt":
 			if uhr > float(bahn.ende) + 1.7:
 				_zaehlen()
@@ -485,9 +496,15 @@ func _leute(an: bool, delta: float) -> void:
 			var f := FIG.bauen(main, node, GAESTE[k][0], Vector3(2.62, 0, -3.6 + k * 1.75), PI / 2, GAESTE[k][1], GAESTE[k][2])
 			f.n.scale = Vector3.ONE * (0.92 if GAESTE[k][0] == "affe" else 0.95)
 			gaeste.append(f)
-		affe = FIG.bauen(main, node, "affe", Vector3(-1.0, BODEN, -7.7), PI, 0, "Hut_spaeher")
-		for f in gaeste + [affe]:
+		for f in gaeste:
 			f.n.set_meta("darf_rein", true)
+	if affe.is_empty() or affe.kasi != mit_kasi():
+		if not affe.is_empty():
+			affe.n.queue_free()
+		var o := Vector3(-1.0, BODEN, -7.7)
+		affe = fk.rivale.figur_bauen(node, o, PI) if mit_kasi() else FIG.bauen(main, node, "affe", o, PI, 0, "Hut_spaeher")
+		affe["kasi"] = mit_kasi()
+		affe.n.set_meta("darf_rein", true)
 	var t := Time.get_ticks_msec() * 0.001
 	var jubel: bool = phase == "ende" or phase == "rollt" and krach.size() >= 3
 	for k in gaeste.size():

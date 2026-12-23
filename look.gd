@@ -106,7 +106,8 @@ func _apply(p: Node) -> void:
 	var bl: Array = tm.bart(who, bart_stufe(who))  # Update 161: der Barbier hält ihn kürzer, in Form
 	var kap := kapitel_teile(who)
 	var mond: bool = main.prog.get("mond168", {}).has(who)
-	var key: String = str(d) + str(bl) + tm.quatsch.hut_key(p.peer_id) + str(kap) + str(mond) + str(p.skin)
+	var huhn: bool = main.funktionen.kasduell.wir_tragen()  # Update 179: gegen Kasimir verloren
+	var key: String = str(huhn) + str(d) + str(bl) + tm.quatsch.hut_key(p.peer_id) + str(kap) + str(mond) + str(p.skin)
 	if p.has_meta("look_key") and str(p.get_meta("look_key")) == key:
 		return
 	p.set_meta("look_key", key)
@@ -119,10 +120,10 @@ func _apply(p: Node) -> void:
 	for h in tm.quatsch.beute(p.peer_id):
 		p.head.add_child(h)
 		nodes.append(h)
-	_beanie(p, hut < 0 and not hut_weg)
-	if not hut_weg and hut >= 0 and hut < HUETE.size():
+	_beanie(p, hut < 0 and not hut_weg and not huhn)
+	if not hut_weg and (huhn or hut >= 0 and hut < HUETE.size()):
 		var h := MeshInstance3D.new()
-		h.mesh = main.glb_mesh(GLB, "Hut%d" % hut)
+		h.mesh = main.glb_mesh("res://models/kasduell.glb", "NarrenHut") if huhn else main.glb_mesh(GLB, "Hut%d" % hut)
 		h.position = Vector3(0, (0.2 + KOPF_TIEF) * KOPF - KOPF_TIEF, 0)
 		h.scale = Vector3.ONE * KOPF
 		p.head.add_child(h)

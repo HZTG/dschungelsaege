@@ -7403,7 +7403,6 @@ func req_buy(kind: String) -> void:
 			wood_store -= int(BASE_LEVELS[base_level].wood)
 			base_level += 1
 			_clear_camp.call_deferred(true)
-			helfer2.verbauen(sender)
 		_:
 			fab_apply(kind)
 	rueckgabe.merken(sender, kind, price)
@@ -8437,7 +8436,7 @@ func can_place(type: int, p: Vector3) -> String:
 		return "Da ist die Straße"
 	var fl := lplan.flaeche(p, "", 0.0) if p.y < 2.5 else ""
 	if fl != "":
-		return "Der Platz gehört zu: " + str(LP.PLAN.get(fl, LP.HALLEN.get(fl))[5])
+		return "Der Platz gehört zu: " + str(LP.PLAN.get(fl, LP.HALLEN.get(fl, [0, 0, 0, 0, 0, "Bauplatz für Bretter"]))[5])
 	if p.y < 6.0 and _tree_near(p, PIECES[type].r * 0.8):
 		return "Da steht ein Baum"
 	if pieces.size() >= MAX_PIECES:
@@ -10539,6 +10538,12 @@ func _selftest() -> void:
 		buffs[1].erase("zig")
 		var cap0 := bag_cap(1)  # v23: Reittier kaufen gibt Satteltaschen
 		money = transport_price("kapi") + 1.0
+		var uz178 := unlocked_zone
+		var tp178 := transport_price("kapi")
+		unlocked_zone = 20
+		if transport_price("kapi") < tp178 * 0.99:
+			fails.append("Kapi wird in späten Zonen billiger")
+		unlocked_zone = uz178
 		req_buy("kapi")
 		if kapi_lvl() != 1 or bag_cap(1) != cap0 + KAPI_BAG[1]:
 			fails.append("kapi")
@@ -17525,8 +17530,8 @@ func has_gear(k: String) -> bool:
 
 func transport_price(k: String) -> float:
 	if k == "kapi":
-		return zone_price(2) * 2.0 * pow(12.0, kapi_lvl())
-	return zone_price(TRANSPORT_ZONE[k]) * 1.5
+		return zone_preis_fest(2) * 2.0 * pow(12.0, kapi_lvl())
+	return zone_preis_fest(TRANSPORT_ZONE[k]) * 1.5
 
 
 func _transport_can(k: String) -> bool:
