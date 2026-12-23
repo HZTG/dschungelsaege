@@ -1739,6 +1739,7 @@ func selbsttest() -> Array:
 		if spread != int(kap_seite[4]) / auf_einmal():
 			f.append("kapitel %d" % spread)
 		if handy_blatt:  # jede Seite muss ganz auf das Blatt passen
+			handy_blatt.size = Vector2(1062, 559)  # kleinstes Handy-Bild (16:9); ohne Bildschirm ist das Fenster winzig
 			for i in seiten.size():
 				spread = i
 				_handy_seite()
