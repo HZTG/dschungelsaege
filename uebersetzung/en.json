@@ -6848,7 +6848,6 @@
 "Breit": "Wide",
 "Zauberer": "Wizard",
 "Kugel": "Ball",
-"Glatt rasiert": "Clean shaven",
 "Kurz": "Short",
 "Voll": "Full",
 "Rote Ringe": "Red rings",
@@ -6884,12 +6883,10 @@
 "Steck etwas hinein. Der Nächste, der an der Kurbel dreht, bekommt es ab.": "Put something in. The next one to turn the crank gets it.",
 "Hineinstecken": "Put in",
 "Dein Bart: %s": "Your beard: %s",
-"Noch keiner": "None yet",
 "Stufe 1 von 3": "Stage 1 of 3",
 "Stufe 2 von 3": "Stage 2 of 3",
 "Voll ausgewachsen": "Fully grown",
 "Er wächst beim Spielen von allein weiter. Der Barbier hält ihn so lang, wie du magst.": "It keeps growing on its own while you play. The barber keeps it as long as you like.",
-"Er wächst beim Spielen von allein. Nach einer Stunde siehst du die ersten Stoppeln.": "It grows on its own while you play. After an hour you will see the first stubble.",
 "Wie lang?": "How long?",
 "Welche Form?": "Which shape?",
 "Fertig! Schau dir deinen neuen Axtgriff an.": "Done! Have a look at your new axe handle.",
@@ -7160,5 +7157,10 @@
 "Tipp: Am Freundes-Platz im Camp stehen eine Wippe, eine Überraschungs-Kiste und ein Barbier.": "Tip: At the friends' place in the camp there is a seesaw, a surprise box and a barber.",
 "Tipp: Bleibt beim Hacken zusammen. Dann schlagt ihr etwas fester und findet öfter einen Stamm mehr.": "Tip: Stay together while chopping. You hit a bit harder and find an extra log more often.",
 "Tipp: Halte die Taste zum Pfeifen gedrückt, dann hören deine Helfer auf dich: mitkommen, warten oder heimgehen.": "Tip: Hold the whistle key and your helpers listen to you: come along, wait or go home.",
-"Tipp: Helfer mit eigenem Bett, Lieblingshut und vollem Bauch arbeiten ein bisschen schneller. Auf der Holztafel siehst du ihre Wünsche.": "Tip: Helpers with their own bed, favourite hat and a full belly work a bit faster. The wood board shows their wishes."
+"Tipp: Helfer mit eigenem Bett, Lieblingshut und vollem Bauch arbeiten ein bisschen schneller. Auf der Holztafel siehst du ihre Wünsche.": "Tip: Helpers with their own bed, favourite hat and a full belly work a bit faster. The wood board shows their wishes.",
+"Noch kurz": "Still short",
+"Ganz kurz": "Very short",
+"Er wächst beim Spielen von allein. Nach einer Stunde ist er ein gutes Stück länger.": "It grows on its own while you play. After an hour it is a good bit longer.",
+"1 Stunde %d Minuten": "1 hour %d minutes",
+"1 Tag im Dschungel": "1 day in the jungle"
 }

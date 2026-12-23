@@ -36,7 +36,7 @@ const AUFGABEN := [["baeume", "Fällt %d Bäume", [10, 25, 60]], ["holz", "Verka
 const INHALT := [["affe", "Der Kasper-Affe", "Er springt mit lautem Boing heraus.", "affe", true], ["torte", "Sahnetorte", "Sie fliegt genau ins Gesicht.", "torte", true],
 	["konfetti", "Konfetti", "Ein bunter Regen mit Fanfare.", "item_feuerwerk", false], ["frucht", "Drei Früchte", "Ein echtes Geschenk. Kostet dich drei gleiche Früchte.", "item_kokos", false]]
 const FORMEN := [["Natur", Vector3(1, 1, 1)], ["Spitz", Vector3(0.72, 1.18, 0.9)], ["Breit", Vector3(1.32, 0.86, 1.12)], ["Zauberer", Vector3(0.88, 1.45, 0.95)], ["Kugel", Vector3(1.2, 0.72, 1.35)]]
-const LAENGEN := ["Glatt rasiert", "Kurz", "Mittel", "Voll"]
+const LAENGEN := ["Ganz kurz", "Kurz", "Mittel", "Voll"]
 const GRIFFE := ["Rote Ringe", "Gelbe Spirale", "Blaue Perlenkette", "Zickzack", "Federn am Stiel", "Affengesicht"]
 
 var main: Node
@@ -588,8 +588,8 @@ func _fill_barbier() -> void:
 	var da: int = main.look.bart_stufe(ich)
 	var b: Array = main.prog.get("bart_stil", {}).get(ich, [3, 0])
 	if main.menues:
-		main.menues.figur(g.blatt(body))
-	g.kachel(body, "opa", g.GOLD, "Dein Bart: %s" % tr(["Noch keiner", "Stufe 1 von 3", "Stufe 2 von 3", "Voll ausgewachsen"][da]), "Er wächst beim Spielen von allein weiter. Der Barbier hält ihn so lang, wie du magst." if da > 0 else "Er wächst beim Spielen von allein. Nach einer Stunde siehst du die ersten Stoppeln.", [])
+		main.menues.figur(g.blatt(body), 1.5, 1.75)  # nah am Bart
+	g.kachel(body, "opa", g.GOLD, "Dein Bart: %s" % tr(["Noch kurz", "Stufe 1 von 3", "Stufe 2 von 3", "Voll ausgewachsen"][da]), "Er wächst beim Spielen von allein weiter. Der Barbier hält ihn so lang, wie du magst." if da > 0 else "Er wächst beim Spielen von allein. Nach einer Stunde ist er ein gutes Stück länger.", [])
 	g.leiste(body, "Wie lang?")
 	var r: GridContainer = g.raster(body, 4)
 	for i in 4:
@@ -637,13 +637,13 @@ func schnitz_fx(s: int) -> void:
 			main.chips(ort, Color(0.93, 0.76, 0.5), 9))
 
 
-## Alle: Muster an der Axt in der Hand (und in der Ich-Sicht). Sägen und Sammler-Äxte bleiben, wie sie sind.
+## Alle: Muster an der Axt in der Hand (und in der Ich-Sicht). Sägen bleiben, wie sie sind.
 func _griffe_zeigen() -> void:
 	for p in main.players_node.get_children():
 		if p.tool_pivot == null:
 			continue
 		var i := int(main.prog.get("griff", {}).get(p.player_name, -1))
-		var an: bool = i >= 0 and p.shown_sammel < 0 and not p.hammer.visible and p.shown_tier >= 0 and not main.TOOL_TIERS[p.shown_tier].get("saw", false)
+		var an: bool = i >= 0 and not p.hammer.visible and (p.shown_sammel >= 0 or p.shown_tier >= 0 and not main.TOOL_TIERS[p.shown_tier].get("saw", false))
 		for h in [p.tool_pivot, p.vtool]:
 			if h == null:
 				continue
@@ -686,8 +686,10 @@ func _griff_bild(k: PanelContainer, i: int) -> void:
 	vp.msaa_3d = Viewport.MSAA_4X
 	vp.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	c.add_child(vp)
-	var stiel: MeshInstance3D = fk.rolle(vp, 0.034, 0.7, Vector3(0, 0.3, 0), Color(0.72, 0.5, 0.3), 9)
-	fk.teil(vp, GLB, "Griff%d" % i, Vector3.ZERO)
+	var ding := Node3D.new()
+	vp.add_child(ding)
+	fk.rolle(ding, 0.034, 0.7, Vector3(0, 0.3, 0), Color(0.72, 0.5, 0.3), 9)
+	fk.teil(ding, GLB, "Griff%d" % i, Vector3.ZERO)
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
 	cam.size = 0.2
@@ -703,7 +705,6 @@ func _griff_bild(k: PanelContainer, i: int) -> void:
 	var li := DirectionalLight3D.new()
 	li.rotation = Vector3(-0.7, 0.6, 0)
 	vp.add_child(li)
-	stiel.name = "Stiel"
 	var v: VBoxContainer = main.guistil.spalte(k)
 	v.add_child(c)
 	v.move_child(c, 1)
@@ -1081,7 +1082,7 @@ func _process(delta: float) -> void:
 		if zettel_takt % 4 == 0:
 			_zettel_tick()
 		for i in 2:
-			if int(wippe[i]) != 0 and main._player(int(wippe[i])) == null:
+			if int(wippe[i]) != 0 and not _bei(int(wippe[i]), WIPPE, 5.0):
 				setz_dich(int(wippe[i]), 0)
 		if stuhl != 0 and main._player(stuhl) == null:
 			stuhl_fx.rpc(0)
@@ -1265,11 +1266,12 @@ func posen() -> void:
 		var o: Vector3 = main._flat(main.CENTER) + Vector3(0, 0, 90)
 		main.prog["hoch"] = {"1": [o.x, o.z, 0]}
 		quatsch._pfaehle_zeigen()
+		main.day_time = 0.45
 		var pf: Node3D = quatsch.pfaehle["1"].n
 		hin.call(leute[0], pf.global_transform * Vector3(0, 0, -1.5), pf.global_position)
 		quatsch.traegt = {73: [71, "schultern"]}
 		quatsch.tun = {73: {"art": "greif", "t": 0.0, "dauer": 99.0}}
-		main._pose(pf.global_transform * Vector3(4.6, 0.2, -3.2), pf.global_position, 0.2))
+		main._pose(pf.global_transform * Vector3(2.6, 0.2, -4.4), pf.global_position + Vector3(0, 0, 0), 0.22))
 	bild.call("hut", func():
 		hin.call(leute[0], welt(Vector3(-0.9, 0, -7)), welt(Vector3(-0.5, 0, -12)))
 		hin.call(leute[1], welt(Vector3(0.6, 0, -7)), welt(Vector3(0.4, 0, -12)))
@@ -1342,7 +1344,8 @@ func posen() -> void:
 		for i in 5:
 			main.prog.hw.append({"n": ["Horst", "Uschi", "Kalle", "Berta", "Fiete"][i], "xp": 9.0, "mood": 90.0, "task": "faellen", "tr": "flink", "k": i % 4, "bett": i < 4, "hut": [1, 6, 9, 8, -1][i], "satt": 100.0})
 		main.workers.clear()
-		main._pose(main._flat(main.FIRE_POS) + Vector3(0, 0.4, -10.5), main.FIRE_POS, -0.25), 7.0)
+		var ma: Vector3 = helfer.matten_ort(1)
+		main._pose(ma + (ma - main._flat(main.FIRE_POS)).normalized() * 3.6 + Vector3(0, 1.0, 0), ma, -0.42), 9.0)
 	bild.call("tafel_helfer", func():
 		main.day_time = 0.45
 		main.holztafel.umschalten()
@@ -1353,3 +1356,7 @@ func posen() -> void:
 		main.holztafel.gehe("helfer")
 		main.holztafel.wer = "Fiete"
 		main.holztafel.fuellen(), 1.2)
+	for a in OS.get_cmdline_user_args():  # --nur=griff,huckepack
+		if a.begins_with("--nur="):
+			var nur := a.substr(6).split(",")
+			main.shot_posen = l.filter(func(x): return not str(x[0]).begins_with("u161_") or str(x[0]).substr(5) in nur)
