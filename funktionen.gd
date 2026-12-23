@@ -458,6 +458,8 @@ func schild(parent: Node3D, text: String, pos: Vector3, size: int, col: Color, r
 	return l
 
 
+const BLASE_EBENE := 19      # eigene Ebene: wer mit der Band spielt, sieht keine Sprechblasen vor der Bühne (bandheld.gd)
+
 ## Sprechblase (nur kurz sichtbar, wenn jemand etwas sagt)
 func blase(parent: Node3D, h: float) -> Label3D:
 	var b := Label3D.new()
@@ -471,6 +473,7 @@ func blase(parent: Node3D, h: float) -> Label3D:
 	b.width = 480
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.position = Vector3(0, h, 0)
+	b.layers = 1 << (BLASE_EBENE - 1)
 	b.visible = false
 	parent.add_child(b)
 	return b
