@@ -426,7 +426,7 @@ func _haende() -> void:
 
 func _ort() -> void:
 	fk.teil(node, SG, "FischRegal", Vector3.ZERO)
-	schild("FISCHE AUS DEM BIBERSEE", Vector3(0, 2.24, -0.46), 34)
+	schild("FISCHE AUS DEM BIBERSEE", Vector3(0, 2.135, -0.46), 34)
 	var i := 0
 	for a in ARTEN:
 		var o := Vector3(1.76 - FACH * (i % 5), 1.65 if i < 5 else 0.8, 0.1)
