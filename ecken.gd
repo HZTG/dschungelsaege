@@ -1,0 +1,716 @@
+extends Node
+## Update 160 "Entdecken" (Adrian: "will am liebsten MEHR ZUM ENTDECKEN"): in jeder der 25 Zonen liegen zwei geheime Orte am Waldweg.
+## Die 50 Plätze sind in jeder Welt gleich (dort wachsen keine Bäume), aber was dort steht, wird je Welt neu gemischt (prog.eck.s).
+## 18 Arten: ecken_baum.gd (Tür, Gesicht, hohler Riese, Gold, Papagei), ecken_fels.gd (Wasserfall, Echo, Brücke, Hügel, Kegelhang),
+## ecken_wesen.gd (Ameisen, Tiere, Wanderer, Seerosen), ecken_spur.gd (Schatz, Lager, Unbekannter, Regenbogen).
+## Entdecker-Karte (karte.gd): Fragezeichen, sobald jemand in der Nähe war oder ihn durchs Fernrohr gesehen hat, gefunden = kleine Zeichnung.
+## Dazu Harz aus frischen Stümpfen und eigene Zeichen auf der Karte.
+## Host entscheidet. Stand: prog.eck {"s": Mischung, "f": {Platz: 1 gesehen, 2 gefunden}, "x": {Platz: Zustand}, "m": [[x, z, Bild, Name]], "tag"}
+
+const JE_ZONE := 2
+const R := 7.6                # Radius eines Platzes
+const ABSTAND := 4.3          # Rand bis zur Mitte vom Waldweg
+const SICHT := 140.0
+const NAH := 42.0             # ab hier steht das Fragezeichen auf der Karte
+const FERN := 750.0           # so weit reicht ein Fernrohr
+const LOHN := 8.0             # x Holzwert der Zone, einmal je Ort
+const SCHAELEN := 0.5         # x Holzwert je Rindenbahn, 6 am Tag
+const HARZ_CHANCE := 0.07
+const HARZ_MAX := 10
+const MARKEN_MAX := 40
+const MARKEN := ["fahne", "herz", "stern", "haus", "baum", "blume", "ausruf", "affe"]
+const ARTEN := {
+	"tuer": "Baum mit Tür", "gesicht": "Baum mit Gesicht", "schatz": "Vergrabener Schatz", "wasserfall": "Raum im Wasserfall", "hohl": "Hohler Riese",
+	"huegel": "Schlafender Hügel", "lager": "Karls altes Lager", "echo": "Echo-Schlucht", "seerosen": "Riesen-Seerosen", "ameisen": "Ameisenstraße",
+	"wanderer": "Verirrter Wanderer", "bruecke": "Stamm über der Schlucht", "papagei": "Papagei Plapper", "tiere": "Tapir-Kinder", "kegel": "Kegelhang",
+	"gold": "Goldener Baum", "regenbogen": "Ende vom Regenbogen", "unbekannt": "Lager vom Unbekannten"}
+const SELTEN := ["gold", "regenbogen", "unbekannt"]
+const TIPPS := [
+	"Tipp: In jeder Zone liegen zwei geheime Orte am Waldweg. Auf der Weltkarte [M] steht dort ein Fragezeichen, sobald du in der Nähe warst.",
+	"Tipp: Schau durch ein Fernrohr über den Wald. Geheime Orte, die du siehst, kommen als Fragezeichen auf die Karte.",
+	"Tipp: Auf der Weltkarte [M] kannst du rechts ein Zeichen aussuchen und selbst auf die Karte setzen. Dein Team sieht es auch.",
+	"Tipp: Aus manchem frischen Stumpf tropft Harz. Mit [E] zapfst du es ab.",
+	"Tipp: Siehst du riesige Fußspuren am Waldweg? Geh ihnen nach. Sie führen durch vier Zonen.",
+	"Tipp: Wer rennt, erschreckt die Tapir-Kinder. Schleich mit [Strg] oder bleib ganz still stehen.",
+]
+
+const Baum := preload("res://ecken_baum.gd")
+const Fels := preload("res://ecken_fels.gd")
+const Wesen := preload("res://ecken_wesen.gd")
+const Spur := preload("res://ecken_spur.gd")
+
+var main: Node
+var d: Node                   # draussen.gd
+var headless := DisplayServer.get_name() == "headless"
+var dinge: Array = []         # Platz -> ecke.gd
+var brief: Array = ["", ""]   # offener Brief [Titel, Text]
+var _plaetze: Array = []      # [{p, ry, weg, k, seite, z}]
+var _felder := {}
+var _saat := -1
+var takt := 0.0
+var stand_t := 0.0
+var harz := {}                # Baum -> Node3D (oder null ohne Bild)
+var hinweis := false
+
+
+# ---------------------------------------------------------------- Plätze
+
+func plaetze() -> Array:
+	if _plaetze.is_empty():
+		for z in range(1, main.MAX_ZONE + 1):
+			for i in JE_ZONE:
+				_plaetze.append(_suche(z, i))
+	return _plaetze
+
+
+func ort(i: int) -> Dictionary:
+	return plaetze()[i]
+
+
+func _suche(z: int, i: int) -> Dictionary:
+	var meiden: Array = d.spaet._meiden(z)
+	if d.spaet.DINGE.has(z):
+		meiden.append([d.spaet.ort(z).p, float(d.spaet.DINGE[z][2]) + 2.0])
+	for j in _plaetze.size():
+		if int(_plaetze[j].z) >= z - 1:
+			meiden.append([_plaetze[j].p, R + (24.0 if int(_plaetze[j].z) == z else 6.0)])
+	var best := {}
+	for dk in main.TRAILS:
+		var k: int = (z * 2 + i * 3 + dk) % main.TRAILS
+		for f in [0.5, 0.4, 0.6]:
+			var q: float = lerpf(main.ZR[z - 1], main.ZR[z], f)
+			var a: float = main.trail_angle(k, q)
+			for w in 3:
+				a = main.trail_angle(k, main._eucl_c(main._at_q(a, q)))
+			var weg: Vector3 = main._at_q(a, q)
+			var quer := Vector3(-sin(a), 0, cos(a))
+			for seite in [1.0, -1.0]:
+				var p: Vector3 = weg + quer * seite * (R + ABSTAND)
+				var frei := 12.0
+				for w in 12:
+					var rp := p + Vector3(cos(w * TAU / 12.0), 0, sin(w * TAU / 12.0)) * R
+					var qr: float = main._dist_c(rp)
+					frei = minf(frei, minf(qr - float(main.ZR[z - 1]), float(main.ZR[z]) - qr) - 2.0)
+					if main._on_trail(rp, 2.5):
+						frei = minf(frei, -5.0)
+				for m in meiden:
+					frei = minf(frei, main._flat(p).distance_to(main._flat(m[0])) - float(m[1]) - R)
+				if d.spaet.eigen_frei_halten(p, R + 1.0) or d.ww.frei_halten(p):
+					frei = minf(frei, -3.0)
+				if best.is_empty() or frei > float(best.frei):
+					var zu: Vector3 = -quer * seite
+					best = {"p": p, "ry": atan2(-zu.x, -zu.z), "weg": weg, "k": k, "seite": seite, "frei": frei, "z": z}
+				if frei > 2.0:
+					return best
+	return best
+
+
+func _felder_bauen() -> void:
+	for o in plaetze():
+		var kreise_ := [[o.p, R + 1.0], [o.weg.lerp(o.p, 0.2), 2.4], [o.weg.lerp(o.p, 0.4), 2.8]]
+		for c in kreise_:
+			var n := ceili(c[1] / 8.0)
+			for dx in range(-n, n + 1):
+				for dz in range(-n, n + 1):
+					var key := Vector2i(floori(c[0].x / 8.0) + dx, floori(c[0].z / 8.0) + dz)
+					if not _felder.has(key):
+						_felder[key] = []
+					_felder[key].append(c)
+
+
+## spaetzonen.frei_halten fragt hier mit: Bäume, Gras, Landmarken und Figuren bleiben weg
+func frei_halten(p: Vector3, r := 0.0) -> bool:
+	if _felder.is_empty():
+		_felder_bauen()
+	var k := Vector2i(floori(p.x / 8.0), floori(p.z / 8.0))
+	var n := 0 if r <= 0.0 else ceili(r / 8.0)
+	for dx in range(-n, n + 1):
+		for dz in range(-n, n + 1):
+			for c in _felder.get(k + Vector2i(dx, dz), []):
+				if Vector2(p.x - c[0].x, p.z - c[0].z).length() < float(c[1]) + r:
+					return true
+	return false
+
+
+func kreise() -> Array:
+	return plaetze().map(func(o): return [o.p, R + 0.5])
+
+
+# ---------------------------------------------------------------- Mischen
+
+## Welche Art steht auf welchem Platz? Hängt nur von der Mischung ab, alle rechnen dasselbe aus.
+func mischen(saat: int) -> PackedStringArray:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = saat
+	var normal: Array = ARTEN.keys().filter(func(a): return not a in SELTEN)
+	var stapel: Array = []
+	var n: int = main.MAX_ZONE * JE_ZONE
+	var aus := PackedStringArray()
+	for i in n:
+		if stapel.is_empty():
+			stapel = normal.duplicate()
+			for j in range(stapel.size() - 1, 0, -1):
+				var t := rng.randi_range(0, j)
+				var h: String = stapel[j]
+				stapel[j] = stapel[t]
+				stapel[t] = h
+		var wahl := stapel.size() - 1
+		while wahl > 0 and stapel[wahl] in aus.slice(maxi(0, i - 5)):  # nichts zweimal kurz hintereinander
+			wahl -= 1
+		aus.append(stapel[wahl])
+		stapel.remove_at(wahl)
+	aus[rng.randi_range(5, 19) * JE_ZONE] = "gold"                    # Zone 6 bis 20
+	aus[rng.randi_range(4, 11) * JE_ZONE + 1] = "unbekannt"           # Zone 5 bis 12: die Spuren laufen vier Zonen
+	aus[rng.randi_range(1, 3) * JE_ZONE] = "regenbogen"               # Zone 2 bis 4
+	aus[rng.randi_range(20, 24) * JE_ZONE] = "regenbogen"             # Zone 21 bis 25
+	return aus
+
+
+func _klasse(art: String) -> Object:
+	return {"tuer": Baum.Tuer, "gesicht": Baum.Gesicht, "hohl": Baum.Hohl, "gold": Baum.Gold, "papagei": Baum.Papagei,
+		"wasserfall": Fels.Wasserfall, "echo": Fels.Echo, "bruecke": Fels.Bruecke, "huegel": Fels.Huegel, "kegel": Fels.Kegelhang,
+		"ameisen": Wesen.Ameisen, "tiere": Wesen.Tiere, "wanderer": Wesen.Wanderer, "seerosen": Wesen.Seerosen,
+		"schatz": Spur.Schatz, "lager": Spur.Lager, "unbekannt": Spur.Unbekannt, "regenbogen": Spur.Regenbogen}[art]
+
+
+func aufstellen(saat: int) -> void:
+	_abraeumen()
+	_saat = saat
+	var zahl := {}
+	var arten := mischen(saat)
+	for i in arten.size():
+		var n: Node = _klasse(arten[i]).new()
+		n.name = "Ecke%d" % i
+		n.main = main
+		n.sp = self
+		n.z = i
+		n.art = arten[i]
+		n.nr = int(zahl.get(arten[i], 0))
+		zahl[arten[i]] = n.nr + 1
+		add_child(n)
+		dinge.append(n)
+		if arten[i] == "unbekannt":
+			n.spuren_legen()
+		_fernrohr_ziel(i)
+
+
+## Die Fernrohre auf den Ausgucken (waldzonen.gd) zeigen auch diese Orte
+func _fernrohr_ziel(i: int) -> void:
+	var wald = d.get("wald")
+	if wald and wald.get("ausguck"):
+		wald.ausguck.ziel("ecke%d" % i, "Da hinten steckt ein Geheimnis im Wald!", func(): return ort(i).p if stand_von(i) == 0 and int(ort(i).z) <= int(main.unlocked_zone) else Vector3.INF, func(_s): gesehen(i))
+
+
+func _abraeumen() -> void:
+	for n in dinge:
+		if n.node:
+			n.node.queue_free()
+		if n.has_method("weg_damit"):
+			n.weg_damit()
+		n.name = "Alt%d" % n.get_instance_id()
+		n.queue_free()
+	dinge = []
+	_saat = -1
+
+
+# ---------------------------------------------------------------- Stand
+
+func daten() -> Dictionary:
+	if typeof(main.prog.get("eck")) != TYPE_DICTIONARY:
+		main.prog["eck"] = {}
+	var e: Dictionary = main.prog.eck
+	for k in [["f", {}], ["x", {}], ["m", []]]:
+		if not e.has(k[0]):
+			e[k[0]] = k[1]
+	return e
+
+
+func stand_von(i: int) -> int:
+	return int(main.prog.get("eck", {}).get("f", {}).get(str(i), 0))
+
+
+func zahl_gefunden() -> int:
+	var f: Dictionary = main.prog.get("eck", {}).get("f", {})
+	return f.values().filter(func(v): return int(v) == 2).size()
+
+
+## Host: das Fragezeichen
+func gesehen(i: int) -> bool:
+	if stand_von(i) > 0:
+		return false
+	daten().f[str(i)] = 1
+	return true
+
+
+## Host: jemand hat die Überraschung erlebt. nach = Sekunden, bis die Meldung kommt (erst schauen, dann lesen)
+func fertig(i: int, s: int, nach := 1.6) -> void:
+	if stand_von(i) == 2:
+		return
+	daten().f[str(i)] = 2
+	var art: String = dinge[i].art
+	var m: float = LOHN * main.zone_value(int(main.unlocked_zone)) * main.mill_mult()  # wie 8 Stämme von heute, auch wenn man zurückgeht
+	main.money += m
+	var mu: Node = main.funktionen.museum if main.funktionen else null
+	if mu and mu.has_method("fund"):  # Update 159: das Museum im Camp nimmt zu jeder Art ein Stück
+		mu.fund("eck_" + art, s, ort(i).p)
+	main.sync_prog.rpc(main.prog)
+	entdeckt_fx.rpc(art, main._pname(s), main.fmt(m), zahl_gefunden(), nach)
+
+
+@rpc("authority", "call_local", "reliable")
+func entdeckt_fx(art: String, wer: String, geld: String, n: int, nach: float) -> void:
+	if headless or not ARTEN.has(art):
+		return
+	await get_tree().create_timer(nach).timeout
+	if not main.in_game:
+		return
+	main.meld.gross("ENTDECKT: " + tr(ARTEN[art]).to_upper(), "%s hat den Ort gefunden. +%s Geld" % [wer, geld], "%d von %d geheimen Orten gefunden" % [n, plaetze().size()], main.meld.GOLD, "eck_" + art, "")
+	main.play_fanfare()
+
+
+# ---------------------------------------------------------------- Ablauf
+
+func _process(delta: float) -> void:
+	if main == null or not main.in_game or main.prog.is_empty():
+		return
+	var host: bool = multiplayer.is_server()
+	takt -= delta
+	if takt <= 0.0:
+		takt = 0.5
+		if host and not daten().has("s"):
+			daten()["s"] = randi() % 1000000000
+			main.sync_prog.rpc(main.prog)
+		var saat := int(main.prog.get("eck", {}).get("s", -1))
+		if saat >= 0 and saat != _saat:
+			aufstellen(saat)
+		if host:
+			_nah_sehen()
+		_strom()
+		_harz_pruefen()
+		if not headless and _am_fernrohr():
+			durchs_rohr()
+	for n in dinge:
+		if n.node or n.wach:
+			n.lauf(delta)
+			if n.node:
+				n.bild(delta)
+	if host:
+		stand_t -= delta
+		if stand_t <= 0.0:
+			stand_t = 2.0
+			for n in dinge:
+				if n.wach:
+					var s: Array = n.stand()
+					if not s.is_empty():
+						stand_rpc.rpc(n.z, s)
+
+
+func _nah_sehen() -> void:
+	var neu := false
+	for p in main.players_node.get_children():
+		var pp: Vector3 = p.global_position
+		if main.cave_of(pp) >= 0:
+			continue
+		var z: int = main.zone_at(pp)
+		for i in range(maxi(0, (z - 2) * JE_ZONE), mini(dinge.size(), (z + 1) * JE_ZONE)):
+			if int(ort(i).z) <= int(main.unlocked_zone) and main._flat(pp).distance_to(ort(i).p) < NAH:
+				neu = gesehen(i) or neu
+	if neu:
+		main.sync_prog.rpc(main.prog)
+		neu_fx.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func neu_fx() -> void:
+	if headless or hinweis:
+		return
+	hinweis = true  # einmal je Spielrunde reicht, danach sieht man es auf der Karte
+	main.notify_local("Auf der Weltkarte [M] steht ein neues Fragezeichen.")
+	main.play_sfx("funkeln", null, -6.0)
+
+
+func _strom() -> void:
+	if headless or main.local_player == null:
+		return
+	var pp: Vector3 = main._flat(main.local_player.global_position)
+	var gebaut := false
+	for n in dinge:
+		var o := ort(n.z)
+		var weit: float = pp.distance_to(o.p)
+		if n.node == null and not gebaut and int(o.z) <= int(main.unlocked_zone) and weit < SICHT:
+			errichten(n.z)
+			gebaut = true  # höchstens einer je Takt
+		elif n.node and weit > SICHT + 30.0:
+			abreissen(n.z)
+		elif n.node:
+			n.zeigen()
+			for l in n.lichter:
+				l.visible = main.is_night()
+
+
+func errichten(i: int) -> void:
+	var n: Node = dinge[i]
+	n.node = Node3D.new()
+	n.node.name = "Eck%d" % i
+	main.add_child(n.node)
+	n.node.global_transform = n.xf()
+	n.lichter = []
+	n.bauen()
+	n.zeigen()
+
+
+func abreissen(i: int) -> void:
+	var n: Node = dinge[i]
+	n.node.queue_free()
+	n.node = null
+	n.lichter = []
+	n.zeigen_fern()
+
+
+# ---------------------------------------------------------------- Fernrohr
+
+func _am_fernrohr() -> bool:
+	return (main.bauwerk != null and main.bauwerk.rohr_an) or (main.funktionen != null and main.funktionen.garten != null and main.funktionen.garten.fernrohr_an)
+
+
+## Jedes Fernrohr ruft das auf (auch Aussichtspunkte): was gerade im Rohr liegt, kommt auf die Karte
+func durchs_rohr() -> void:
+	var lp = main.local_player
+	if lp == null or lp.cam == null:
+		return
+	var v: Vector3 = main._flat(-lp.cam.global_basis.z).normalized()
+	var liste := []
+	for i in plaetze().size():
+		var w: Vector3 = main._flat(ort(i).p - lp.global_position)
+		if stand_von(i) == 0 and int(ort(i).z) <= int(main.unlocked_zone) + 1 and w.length() < FERN and w.normalized().dot(v) > 0.992:
+			liste.append(i)
+	if not liste.is_empty():
+		req_gesehen.rpc_id(1, liste.slice(0, 6))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_gesehen(liste: Array) -> void:
+	if not multiplayer.is_server():
+		return
+	var p: Node3D = main._player(main._sender())
+	var neu := false
+	for i in liste.slice(0, 6):
+		if p and typeof(i) == TYPE_INT and i >= 0 and i < plaetze().size() and int(ort(i).z) <= int(main.unlocked_zone) + 1 and main._flat(p.global_position).distance_to(ort(i).p) < FERN + 20.0:
+			neu = gesehen(i) or neu
+	if neu:
+		main.sync_prog.rpc(main.prog)
+		neu_fx.rpc()
+
+
+# ---------------------------------------------------------------- Netz
+
+@rpc("any_peer", "call_local", "reliable")
+func req(i: int, was: String, n: int) -> void:
+	if not multiplayer.is_server() or i < 0 or i >= dinge.size() or int(ort(i).z) > int(main.unlocked_zone) or main._player(main._sender()) == null:
+		return
+	dinge[i].bitte(main._sender(), was, n)
+
+
+@rpc("authority", "call_local", "reliable")
+func fx(i: int, was: String, dat: Array) -> void:
+	if i >= 0 and i < dinge.size() and (dinge[i].node != null or dinge[i].art in ["wanderer", "kegel", "ameisen"]):
+		dinge[i].fx(was, dat)
+
+
+@rpc("authority", "unreliable_ordered")
+func stand_rpc(i: int, s: Array) -> void:
+	if i >= 0 and i < dinge.size():
+		dinge[i].setze(s)
+
+
+# ---------------------------------------------------------------- Harz aus frischen Stümpfen
+
+## Host, aus main._after_fall
+func baum_faellt(idx: int) -> void:
+	if harz.size() < HARZ_MAX and main.t_size[idx] >= 1 and main.t_zone[idx] >= 1 and main.t_zone[idx] <= main.MAX_ZONE and randf() < HARZ_CHANCE:
+		harz_fx.rpc(idx, true)
+
+
+@rpc("authority", "call_local", "reliable")
+func harz_fx(idx: int, da: bool) -> void:
+	if idx < 0 or idx >= main.t_pos.size():
+		return
+	if not da:
+		if harz.get(idx) != null:
+			main.chips(harz[idx].global_position, Color(1.0, 0.6, 0.15), 14)
+			harz[idx].queue_free()
+		harz.erase(idx)
+		return
+	harz[idx] = null
+	if headless:
+		return
+	var r: float = main.tree_r(idx)
+	var mi := MeshInstance3D.new()
+	mi.mesh = main.glb_mesh("res://models/ecken.glb", "Harz")
+	mi.material_override = main.zonen.blick_stoff
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 60.0
+	add_child(mi)
+	mi.global_position = main.tree_pos(idx) + Vector3(0, minf(0.9, main.tree_h(idx) * 0.12), 0)
+	mi.scale = Vector3.ONE * 0.05
+	mi.create_tween().tween_property(mi, "scale", Vector3.ONE * clampf(r * 1.5, 0.9, 2.6), 6.0).set_delay(2.5).set_trans(Tween.TRANS_SINE)
+	harz[idx] = mi
+
+
+func _harz_pruefen() -> void:
+	for i in harz.keys():
+		if i >= main.t_state.size() or main.t_state[i] != 1:  # nachgewachsen
+			if harz[i] != null:
+				harz[i].queue_free()
+			harz.erase(i)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_harz(idx: int) -> void:
+	var s: int = main._sender()
+	var p: Node3D = main._player(s)
+	if not multiplayer.is_server() or not harz.has(idx) or p == null or main._flat(p.global_position).distance_to(main.tree_pos(idx)) > main.tree_r(idx) + 5.0:
+		return
+	harz_fx.rpc(idx, false)
+	main._give(s, "harz", 1)
+	main._tell(s, "Du hast 1 Harz abgezapft.")
+
+
+# ---------------------------------------------------------------- Eigene Zeichen auf der Karte
+
+@rpc("any_peer", "call_local", "reliable")
+func req_marke(px: float, pz: float, bild: String) -> void:
+	var s: int = main._sender()
+	if not multiplayer.is_server() or not bild in MARKEN or not is_finite(px) or not is_finite(pz) or Vector2(px - main.CENTER.x, pz - main.CENTER.z).length() > float(main.ZR[main.MAX_ZONE]) * 1.1:
+		return
+	var m: Array = daten().m
+	if m.size() >= MARKEN_MAX:
+		m.pop_front()
+	m.append([snappedf(px, 0.5), snappedf(pz, 0.5), bild, str(main._pname(s))])
+	main.sync_prog.rpc(main.prog)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_marke_weg(px: float, pz: float) -> void:
+	if not multiplayer.is_server() or main._player(main._sender()) == null:
+		return
+	var m: Array = daten().m
+	for i in m.size():
+		if absf(float(m[i][0]) - px) < 0.6 and absf(float(m[i][1]) - pz) < 0.6:
+			m.remove_at(i)
+			main.sync_prog.rpc(main.prog)
+			return
+
+
+func marken() -> Array:
+	return main.prog.get("eck", {}).get("m", [])
+
+
+## Für die Weltkarte: [Ort, Name, Art, gefunden]
+func karte() -> Array:
+	var a := []
+	for n in dinge:
+		var s := stand_von(n.z)
+		if s > 0:
+			a.append([ort(n.z).p, ARTEN[n.art], n.art, s == 2])
+	return a
+
+
+# ---------------------------------------------------------------- [E]
+
+func target(_pos: Vector3) -> Array:
+	for n in dinge:
+		if n.node:
+			var t: Array = n.target()
+			if not t.is_empty():
+				return ["c3", self, n.z] + t
+	for i in harz:
+		if harz[i] != null and d.schaut(harz[i].global_position + Vector3(0, 0.1, 0), 2.6 + main.tree_r(i), 0.86):
+			return ["c3", self, -1, i]
+	return []
+
+
+func prompt(t: Array) -> String:
+	return "[E] Harz abzapfen" if t[2] < 0 else dinge[t[2]].prompt(t.slice(3))
+
+
+func use(t: Array) -> void:
+	if t[2] < 0:
+		req_harz.rpc_id(1, t[3])
+	else:
+		dinge[t[2]].use(t.slice(3))
+
+
+## main._fill_overlay: Karls Brief
+func fenster(ob: Node) -> void:
+	main.overlay_title.text = "ALTER BRIEF"
+	main.guistil.kachel(ob, "f_brief", main.guistil.GOLD, brief[0], "[font_size=21]%s[/font_size]" % tr(brief[1]), [])
+
+
+# ---------------------------------------------------------------- Prüfen
+
+func selbsttest() -> Array:
+	var f := []
+	var zone: int = main.unlocked_zone
+	var geld: float = main.money
+	var inv: Dictionary = main.inv.duplicate(true)
+	main.unlocked_zone = main.MAX_ZONE
+	main.prog["eck"] = {"s": 160}
+	var eng := 99.0
+	for i in plaetze().size():
+		var o := ort(i)
+		eng = minf(eng, float(o.frei))
+		if float(o.frei) < -0.5 or main.zone_at(o.p) != int(o.z):
+			f.append("ecken platz %d z%d frei %.1f" % [i, o.z, o.frei])
+		for j in range(maxi(0, i - 4), i):
+			if ort(j).p.distance_to(o.p) < R * 2.0 + 2.0:
+				f.append("ecken %d zu nah an %d" % [i, j])
+		if not frei_halten(o.p) or not d.frei_halten(o.p):
+			f.append("ecken frei %d" % i)
+	for t in main.t_pos.size():  # kein Baum im Platz
+		if _drin(main.t_pos[t]):
+			f.append("ecken baum %d" % t)
+			break
+	for saat in [1, 160, 999]:
+		var a := mischen(saat)
+		if a != mischen(saat) or a.count("gold") != 1 or a.count("unbekannt") != 1 or a.count("regenbogen") != 2:
+			f.append("ecken mischen %d" % saat)
+		for i in range(1, a.size()):
+			if a[i] == a[i - 1]:
+				f.append("ecken doppelt %d %d" % [saat, i])
+	if mischen(1) == mischen(2):
+		f.append("ecken immer gleich")
+	aufstellen(160)
+	for art in ARTEN:
+		if main.icon_tex("eck_" + art) == null:
+			f.append("ecken bild " + art)
+	var gebaut := {}
+	for n in dinge:
+		if gebaut.has(n.art):
+			continue
+		gebaut[n.art] = true
+		errichten(n.z)
+		n.bild(0.1)
+		n.lauf(0.1)
+		if n.node.get_child_count() < 2:
+			f.append("ecken bau " + n.art)
+		abreissen(n.z)
+	if gebaut.size() != ARTEN.size():
+		f.append("ecken arten %d" % gebaut.size())
+	var g0: float = main.money
+	if not gesehen(3) or gesehen(3) or karte().size() != 1 or karte()[0][3]:
+		f.append("ecken gesehen")
+	fertig(3, 1)
+	var g1: float = main.money
+	fertig(3, 1)
+	if g1 <= g0 or main.money != g1 or zahl_gefunden() != 1 or not karte()[0][3]:
+		f.append("ecken lohn")
+	req_marke(main.CENTER.x + 10.0, main.CENTER.z, "herz")
+	req_marke(1e9, 0.0, "herz")
+	req_marke(0.0, 0.0, "boese")
+	if marken().size() != 1:
+		f.append("ecken marke")
+	req_marke_weg(main.CENTER.x + 10.0, main.CENTER.z)
+	if not marken().is_empty():
+		f.append("ecken marke weg")
+	_abraeumen()
+	main.unlocked_zone = zone
+	main.money = geld
+	main.inv = inv
+	print("ECKEN %d Plätze, engster %.1f m Luft, Fehler: %s" % [plaetze().size(), eng, f])
+	return f
+
+
+func _drin(p: Vector2) -> bool:
+	for c in _felder.get(Vector2i(floori(p.x / 8.0), floori(p.y / 8.0)), []):
+		if c[1] > R and Vector2(p.x - c[0].x, p.y - c[0].z).length() < R:
+			return true
+	return false
+
+
+## --ecken oder --ecken=tuer,echo: Kontrollbilder
+const BLICK := {"schatz": [Vector3(2.6, 0, -4.4), Vector3(0, 1, 0)], "wasserfall": [Vector3(2.0, 0, -11.0), Vector3(0, 2, -4)], "tuer": [Vector3(2.6, 0, -9.5), Vector3(0, 3, 0)], "gesicht": [Vector3(1.6, 0, -6.0), Vector3(0, 3, 0)], "lager": [Vector3(1.4, 0, -6.4), Vector3(0.6, 0.6, 0)], "papagei": [Vector3(-1.0, 0, -5.5), Vector3(-0.6, 3, 0)], "tiere": [Vector3(0.4, 0, -3.6), Vector3(0, 0.6, 2)], "wanderer": [Vector3(0.6, 0, -4.6), Vector3(0.3, 1, 0)], "huegel": [Vector3(1.4, 0, -8.6), Vector3(0, 1.6, 0)],
+	"echo": [Vector3(0, 0, -7.5), Vector3(0, 2, 0)], "bruecke": [Vector3(0.6, 0, -11.0), Vector3(0, 3, 0)], "ameisen": [Vector3(0.4, 0, -7.2), Vector3(0, 0, -2)], "regenbogen": [Vector3(3.5, 0, -8.0), Vector3(0, 1, 3)]}
+
+func posen(nur: PackedStringArray) -> void:
+	for a in ARTEN:
+		if not nur.is_empty() and not a in nur:
+			continue
+		for teil in ["", "_b"]:
+			main.shot_posen.append(["eck_%s%s" % [a, teil], _bild.bind(a, teil)])
+	if nur.is_empty() or "karte" in nur:
+		main.shot_posen.append(["eck_karte", func():
+			_vorbereiten()
+			for n in dinge:
+				if n.z < 14:
+					daten().f[str(n.z)] = 2 if n.z % 3 else 1
+			for i in MARKEN.size():
+				daten().m.append([main.CENTER.x - 160.0 + i * 45.0, main.CENTER.z + 120.0, MARKEN[i], "Test"])
+			main.unlocked_zone = 25
+			main.open_overlay("weltkarte")
+			main.karte.fokus = Vector2(main.CENTER.x, main.CENTER.z)
+			main.karte.zoom = 4.5
+			await get_tree().create_timer(3.0).timeout
+			main.karte.blatt.queue_redraw()])
+
+
+func _vorbereiten() -> void:
+	main.unlocked_zone = 25
+	if _saat != 160:
+		main.prog["eck"] = {"s": 160}
+		daten()
+		aufstellen(160)
+
+
+func _bild(art: String, teil: String) -> void:
+	_vorbereiten()
+	main.open_overlay("")
+	main.day_time = 0.45
+	main.world_event = ""
+	d.klima.force = "trocken"
+	var n: Node = dinge.filter(func(e): return e.art == art)[0]
+	var b: Array = BLICK.get(art, [Vector3(2.4, 0, -10.0), Vector3(0, 1.6, 0)])
+	if art == "wasserfall" and teil != "":
+		b = [Vector3(-1.4, 0, -2.6), Vector3(0.4, 1, 1.6)]
+	elif art == "tuer" and teil != "":
+		b = [Vector3(0, 0.1, -2.2), Vector3(0, 1, 1)]
+	elif art == "hohl" and teil != "":
+		b = [Vector3(0, 0.1, -4.8), Vector3(0, 1.5, 3)]
+	elif art == "echo" and teil != "":
+		b = [Vector3(1.6, 0, -3.4), Vector3(-3.4, 2, 0)]
+	elif art == "unbekannt" and teil != "":
+		b = [Vector3(0.6, 0, -4.6), Vector3(0, 3, 4)]
+	elif art == "kegel" and teil != "":
+		b = [Vector3(4.6, 0, -9.0), Vector3(-0.4, 1, -2)]
+	elif art == "seerosen" and teil != "":
+		b = [Vector3(1.0, 0, -9.0), Vector3(0, 0.6, 0)]
+	main._pose(n.welt(b[0]), n.welt(b[1]), -0.12)
+	main.zonen.sofort(n.mitte())
+	if n.node == null:
+		errichten(n.z)
+	if teil != "":
+		match art:
+			"tuer", "schatz": daten().x[str(n.z)] = 3
+			"bruecke": daten().x[str(n.z)] = 1
+			"regenbogen": daten().x[str(n.z)] = 2
+			"lager":
+				daten().x[str(n.z)] = n.heute_nr() * 10 + 3
+				daten()["tag"] = n.heute_nr()
+				n.fx("brief", [])
+			"gesicht": n.fx("kitzel", [4])
+			"huegel": n.fx("streichel", [3])
+			"echo": n.fx("ruf", [0])
+			"ameisen": n.fx("krume", [])
+			"kegel": n.fx("los", [])
+			"papagei": n.fx("sag", [1, "Opa hat 12 Bäume gefällt"])
+			"gold": n.fx("schuettel", [])
+			"seerosen": n.fx("auf", [])
+			"unbekannt": n.fx("stiefel", [])
+			"wasserfall": n.fx("sag", [1])
+			"hohl": n.fx("lied", [])
+	n.zeigen()
+	await get_tree().create_timer(3.2).timeout
+	main._pose(n.welt(b[0]), n.welt(b[1]), -0.12)
+	if teil == "":
+		for t in main.stationen._treffer(n.node, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(-5.2, 0.4, -5.2), Vector3(10.4, 4.0, 10.4))):
+			print("ECKCHECK %s %s %s" % [art, t.get_path(), n.hier(t.global_position)])

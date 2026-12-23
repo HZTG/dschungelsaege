@@ -171,6 +171,7 @@ func _process(delta: float) -> void:
 			_weg()
 			titel.text = "AFFEN-THEATER"
 			titel.font_size = 46
+			titel.pixel_size = 0.0045  # schrift.gd ändert beides, darum beides neu setzen
 		return
 	var a := clampi(int((t - VOR) / AKT), 0, stueck.size()) if t > VOR else 0
 	if a != akt_da:
@@ -178,6 +179,7 @@ func _process(delta: float) -> void:
 		_weg()
 		if a < stueck.size():
 			titel.font_size = 30
+			titel.pixel_size = 0.0045  # schrift.gd ändert beides, darum beides neu setzen
 			titel.text = _satz(stueck[a])
 			main.play_sfx("holzblock", dorf.w(BUEHNE), 0.0, 1.0)
 		else:
