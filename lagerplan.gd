@@ -124,6 +124,7 @@ const PLAN := {
 	"NaturEcke": [-53.6, 263.0, 180.0, 10.2, 3.6, "Natur-Ecke", "wohnen"],
 	"DuellPlatz": [7.4, 250.6, 90.0, 7.2, 5.2, "Holzfäller-Duell", "spass"],
 	"Flohmarkt": [-7.1, 291.6, -90.0, 6.3, 4.6, "Affen-Flohmarkt", "handel"],
+	"RuheBank": [41.6, 228.2, 90.0, 3.6, 1.8, "Ruhe-Bank", "spass"],  # Update 168
 	"WetterWette": [43.6, 233.8, 180.0, 5.4, 3.4, "Wetter-Wette", "spass"],
 	"Wunschbrunnen": [-6.9, 247.6, -90.0, 3.4, 4.2, "Wunschbrunnen", "spass"],
 	"MessTafel": [59.6, 276.2, 0.0, 2.6, 2.1, "Mess-Tafel", "handwerk"],
