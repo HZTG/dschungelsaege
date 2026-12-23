@@ -1,16 +1,17 @@
 extends Node
 ## megawelt186: der Mega-Baum am Horizont. Von der ersten Minute an, aus jeder Zone, immer im Norden. EIN Netz, ein Material, kein Schatten.
 ## Er steht höchstens WEIT m vor der Kamera (dort wird sonst nichts mehr gezeichnet, darum verdeckt er nie einen Baum oder ein Haus)
-## und ist so groß wie hoehe() sagt: mit jedem Kapitel höher und klarer. Ab AB m steht er genau auf dem echten Baum und löst sich
-## bis WEG m in Pünktchen auf, dahinter ist dann schon der echte zu sehen.
+## und ist so groß wie hoehe() sagt: mit jedem Kapitel höher und klarer. Ab AB m steht er genau auf dem echten Baum. Von BLEIBT
+## bis WEG m löst er sich in Pünktchen auf, dahinter ist dann schon der echte zu sehen.
 ## Regung nach jedem Kapitel (megawelt.gd): eine helle Welle läuft durchs Harz, er schwankt, Vögel steigen auf.
 
 const GLB := "res://models/mega_fern.glb"
 const NETZ := "MegaFern"
 const H := 172.0
 const AB := 300.0
-const WEG := 262.0
-const ECHT := 320.0          # so weit ist der echte zu sehen
+const BLEIBT := 165.0        # so nah steht noch das Fernbild: weiter weg wäre der echte im Zonen-Nebel nur ein fahler Schatten
+const WEG := 115.0
+const ECHT := 185.0          # so weit ist der echte zu sehen
 const WEIT := 345.0
 const VOEGEL := 26
 
@@ -81,8 +82,8 @@ func lauf(delta: float, da: bool) -> void:
 		if takt % 3 == 0 or regung_t >= 0.0:
 			mat.set_shader_parameter("luft", main.env_res.fog_light_color)
 			mat.set_shader_parameter("tag", main.licht_hell)
-			mat.set_shader_parameter("dunst", lerpf(0.1, lerpf(0.52, 0.3, clampf(stufe / 5.0, 0.0, 1.0)), smoothstep(AB, 1450.0, d)))
-			mat.set_shader_parameter("aus", 1.0 - smoothstep(WEG, AB, d))
+			mat.set_shader_parameter("dunst", lerpf(0.1, lerpf(0.52, 0.3, clampf(stufe / 5.0, 0.0, 1.0)), smoothstep(AB, 1450.0, d)) + 0.38 * (1.0 - smoothstep(130.0, 260.0, d)))
+			mat.set_shader_parameter("aus", 1.0 - smoothstep(WEG, BLEIBT, d))
 			mat.set_shader_parameter("blitz", w.blitz * 0.5)
 			mat.set_shader_parameter("bluete", 1.0 if main.won else 0.0)
 	if regung_t >= 0.0:
