@@ -157,6 +157,9 @@ func _bau() -> void:
 
 # ---------------------------------------------------------------- Ablauf
 
+var tafel_s := -1
+
+
 func _process(delta: float) -> void:
 	if main == null or not main.in_game:
 		return
@@ -176,7 +179,8 @@ func _process(delta: float) -> void:
 		sch_t += delta * (1.2 + 0.35 * sch_cut)
 		sch_bar.anchor_left = 0.5 + 0.5 * sin(sch_t * 2.6) - 0.01
 		sch_bar.anchor_right = sch_bar.anchor_left + 0.02
-	if tafel and int(t) % 2 == 0:
+	if tafel and int(t) != tafel_s:  # einmal pro Sekunde genügt
+		tafel_s = int(t)
 		_tafel()
 	_regal()
 
