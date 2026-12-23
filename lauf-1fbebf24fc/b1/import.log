@@ -987,6 +987,48 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 101: hotbar.gd
 	update_script_paths_documentation: step 102: hud2.gd
 	update_script_paths_documentation: step 103: industrie.gd
+SCRIPT ERROR: Parse Error: Could not preload resource script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:7)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:7)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "KOPIE" constant because the value doesn't have a set type.
+          at: GDScript::reload (res://umzug.gd:7)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:20)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:20)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:22)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "d" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://umzug.gd:22)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:99)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:133)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "echt" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://umzug.gd:133)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:134)
+SCRIPT ERROR: Parse Error: Cannot assign a new value to a constant.
+          at: GDScript::reload (res://umzug.gd:134)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:135)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:139)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "datei" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://umzug.gd:139)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:150)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:151)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:152)
+SCRIPT ERROR: Parse Error: Cannot assign a new value to a constant.
+          at: GDScript::reload (res://umzug.gd:152)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://insel.gd:0)
+ERROR: Failed to load script "res://insel.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 104: insel.gd
 	update_script_paths_documentation: step 105: insel_ort.gd
 	update_script_paths_documentation: step 106: interact.gd
@@ -1013,6 +1055,92 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 127: look.gd
 	update_script_paths_documentation: step 128: looks.gd
 	update_script_paths_documentation: step 129: lustig.gd
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://netzwelt.gd:9)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "KOPIE" constant because the value doesn't have a set type.
+          at: GDScript::reload (res://netzwelt.gd:9)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://netzwelt.gd:395)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://netzwelt.gd:424)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://netzwelt.gd:462)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://netzwelt.gd:507)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://netzwelt.gd:532)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://netzwelt.gd:532)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "f" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://netzwelt.gd:617)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://netzwelt.gd:629)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://weltwahl.gd:4)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "KOPIE" constant because the value doesn't have a set type.
+          at: GDScript::reload (res://weltwahl.gd:4)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "l" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://weltwahl.gd:26)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "a" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://weltwahl.gd:88)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "b" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://weltwahl.gd:89)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "gut" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://weltwahl.gd:136)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://weltwahl.gd:153)
+SCRIPT ERROR: Parse Error: Cannot assign a new value to a constant.
+          at: GDScript::reload (res://weltwahl.gd:153)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://weltwahl.gd:154)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://weltwahl.gd:160)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://weltwahl.gd:161)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://weltwahl.gd:167)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:7)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "KOPIE" constant because the value doesn't have a set type.
+          at: GDScript::reload (res://umzug.gd:7)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:20)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:20)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:22)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "d" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://umzug.gd:22)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:99)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:133)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "echt" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://umzug.gd:133)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:134)
+SCRIPT ERROR: Parse Error: Cannot assign a new value to a constant.
+          at: GDScript::reload (res://umzug.gd:134)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:135)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:139)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "datei" variable because the value doesn't have a set type.
+          at: GDScript::reload (res://umzug.gd:139)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:150)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:151)
+SCRIPT ERROR: Parse Error: Could not resolve script "res://weltkopie.gd".
+          at: GDScript::reload (res://umzug.gd:152)
+SCRIPT ERROR: Parse Error: Cannot assign a new value to a constant.
+          at: GDScript::reload (res://umzug.gd:152)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://startmenu.gd:0)
+SCRIPT ERROR: Compile Error: Failed to compile depended scripts.
+          at: GDScript::reload (res://main.gd:0)
+ERROR: Failed to load script "res://main.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 130: main.gd
 	update_script_paths_documentation: step 131: meinbaum.gd
 	update_script_paths_documentation: step 132: meldungen.gd
