@@ -302,12 +302,7 @@ func plaetze(n: int) -> Array:
 
 
 func _platz_frei(p: Vector3, r: float) -> bool:
-	for k in LP.PLAN:
-		var e: Array = LP.PLAN[k]
-		var l: Vector3 = Basis(Vector3.UP, -deg_to_rad(float(e[2]))) * (p - Vector3(e[0], 0, e[1]))
-		if absf(l.x) < float(e[3]) * 0.5 + r and absf(l.z) < float(e[4]) * 0.5 + r:
-			return false
-	return main.lplan == null or not main.lplan.deko_nah(p, r)
+	return main.lplan.flaeche(p, "", r) == "" and not main.lplan.deko_nah(p, r)
 
 
 const HUETE := ["", "Hut_pflanzer", "Hut_saeger", "", "Hut_koehler", "Hut_spaeher", "", "Hut_faeller"]
