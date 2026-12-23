@@ -236,7 +236,6 @@ func _wetter_bild(delta: float) -> void:
 	var farbe: Color = [Color(1.0, 0.7, 0.85), Color(0.55, 0.8, 1.0), Color(0.72, 0.62, 1.0), Color.from_hsv(fmod(uhr * 0.12, 1.0), 0.45, 1.0)][art_]
 	licht_.light_color = licht_.light_color.lerp(farbe, minf(1.0, delta * 2.0))
 	licht_.light_energy = 4.0 if art_ == 2 else 2.8
-	blaetter.color = Color.WHITE
 	var nass := art_ == 1 and not (gross > 0.0 and laeuft != 1)
 	an(wasser, nass and (gross > 0.0 or fmod(uhr, 6.0) < 2.0))
 	for s in strahl:

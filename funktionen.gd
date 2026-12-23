@@ -321,6 +321,12 @@ func spass_tipps() -> Array:
 	t.append("Tipp: Folge dem bunten Vogel, er kennt den Weg.")  # Update 169
 	if rodeln and rodeln.offen():  # Update 170
 		t.append("Tipp: Beim Rodeln auf der Winterinsel sammelst du Glocken. [E] gibt Schwung, und Schneemännern weichst du besser aus.")
+	for x in [[24, "Tipp: Die Kristall-Orgel in Zone 24 kannst du selbst spielen. Nimm ein Lied auf, dann spielt es zu Hause auch die Band."], [22, "Tipp: Gib dem Goldkäfer Obst. Dann trägt er bis zu vier Leute durch den Wald."],
+			[21, "Tipp: Die große Knospe niest bei jedem Wetter anders. Schau auch nachts und bei Regen vorbei."], [123, "Tipp: In der Sternen-Schmiede rufst du einen Stern und machst daraus ein Zierteil für dich."]]:  # Update 180
+		if main.draussen.spaet.dinge[x[0]].fertig():
+			t.append(x[1])
+	if main.draussen.insel.ort.tag.offen():
+		t.append("Tipp: Hauke Frost hat auf der Winterinsel jeden Camp-Tag eine neue Aufgabe. Die Pinguine bauen dafür eine Schneeburg.")
 	if schneeball and schneeball.offen():
 		t.append("Tipp: Bei der Schneeballschlacht baust du zuerst die Mauer hoch. Dahinter duckst du dich dann.")
 	t.append("Tipp: Im ruhigen Modus klaut dir kein Affe etwas. Du findest ihn in den Einstellungen.")
