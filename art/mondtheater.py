@@ -81,7 +81,7 @@ for x in (-3, 0, 3):                                   # Muschel-Lampen am Bühn
 fertig(n, "Buehne")
 n = neu(5)                    # Vorhang-Hälfte: 1 m breit nach +X, wird im Spiel breit gezogen
 for i in range(12):
-    x0, x1 = i / 12, (i + 1) / 12; y0, y1 = (.12 if i % 2 else 0), (0 if i % 2 else .12)
+    x0, x1 = i / 12, (i + 1) / 12; y0, y1 = (.05 if i % 2 else 0), (0 if i % 2 else .05)
     n.viereck((x0, y0, 0), (x1, y1, 0), (x1, y1, 1), (x0, y0, 1), ROT if i % 2 else ROT2)
     for d in (-.01, .01): n.viereck((x0, y0 + d, .0), (x1, y1 + d, .0), (x1, y1 + d, .035), (x0, y0 + d, .035), GOLD)
 fertig(n, "Vorhang")

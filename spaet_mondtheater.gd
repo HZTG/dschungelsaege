@@ -89,7 +89,7 @@ func bauen() -> void:
 	_ding("Buehne")
 	_ding("Baenke")
 	publikum = [_ding("PublikumA"), _ding("PublikumB")]
-	vorhang = [_ding("Vorhang", Vector3(-LW - 0.2, 1.5, LZ - 0.3)), _ding("Vorhang", Vector3(LW + 0.2, 1.5, LZ - 0.3), PI)]
+	vorhang = [_ding("Vorhang", Vector3(-LW - 0.08, 1.5, LZ - 0.3)), _ding("Vorhang", Vector3(LW + 0.08, 1.5, LZ - 0.3), PI)]
 	_ding("Gestell", Vector3(GONG.x, BODEN, GONG.z))
 	gong = _ding("Gong", Vector3(GONG.x, BODEN + 2.3, GONG.z))
 	_ding("Kiste", Vector3(KISTE.x, BODEN, KISTE.z))
@@ -264,7 +264,7 @@ func _spieler() -> int:
 func nah(delta: float) -> void:
 	var umbau := t >= 0.0 and t < AUF or ende > ENDE - 1.4
 	zu = move_toward(zu, 1.0 if umbau else 0.0, delta * 1.4)
-	var breit := lerpf(1.3, LW + 0.2, smoothstep(0.0, 1.0, zu))
+	var breit := lerpf(1.2, LW + 0.08, smoothstep(0.0, 1.0, zu))
 	for i in 2:
 		vorhang[i].scale = Vector3(breit, LO - 1.5, 1.0)
 	var szene := stueck if t >= AUF else -1
