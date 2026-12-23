@@ -399,6 +399,8 @@ func selbsttest() -> Array:
 
 ## --megawelt (alles) oder --megawelt=horizont,wurzeln,camp,film
 func posen() -> void:
+	main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}  # sonst läuft ein Kapitel-Film ins Bild
+	daten().r = 5
 	var a := ""
 	for x in OS.get_cmdline_user_args():
 		if x.begins_with("--megawelt"):
@@ -408,7 +410,7 @@ func posen() -> void:
 			for b in d.spaet.dinge[k].bilder():
 				main.shot_posen.append(["mw_%d%s" % [k, b[0]], d.spaet._bild.bind(k, b)])
 	if "horizont" in a:
-		for e in [["camp_tag", 1, 0.42, Vector3(6, 0, 292), "trocken"], ["camp_nacht", 1, 0.0, Vector3(6, 0, 292), "trocken"], ["camp_abend", 12, 0.74, Vector3(6, 0, 292), "trocken"], ["zone5", 5, 0.4, Vector3.ZERO, "trocken"],
+		for e in [["camp_tag", 1, 0.42, Vector3(2.5, 0, 250), "trocken"], ["camp_nacht", 1, 0.0, Vector3(2.5, 0, 250), "trocken"], ["camp_abend", 12, 0.74, Vector3(2.5, 0, 250), "trocken"], ["zone5", 5, 0.4, Vector3.ZERO, "trocken"],
 				["zone12", 12, 0.45, Vector3.ZERO, "regen"], ["zone18", 18, 0.05, Vector3.ZERO, "trocken"], ["zone22", 22, 0.42, Vector3.ZERO, "trocken"]]:
 			main.shot_posen.append(["mw_h_" + e[0], _horizont.bind(e)])
 		for ab in [420.0, 290.0, 265.0, 225.0]:
@@ -416,11 +418,11 @@ func posen() -> void:
 		main.shot_posen.append(["mw_h_blueht", func():
 			main.prog["mf"] = {"s": 8, "e": "stehen"}
 			main.won = true
-			await _horizont(["", 25, 0.42, Vector3(6, 0, 292), "trocken"])
+			await _horizont(["", 25, 0.42, Vector3(2.5, 0, 250), "trocken"])
 			main.won = false
 			main.prog.erase("mf")])
 		main.shot_posen.append(["mw_h_regung", func():
-			await _horizont(["", 16, 0.42, Vector3(6, 0, 292), "trocken"])
+			await _horizont(["", 16, 0.42, Vector3(2.5, 0, 250), "trocken"])
 			regung(3)
 			await get_tree().create_timer(9.0).timeout])
 	if "camp" in a:
@@ -454,11 +456,16 @@ func _horizont(e: Array) -> void:
 				p = main._flat(w)
 	var hin: Vector3 = (main._flat(main.mega_pos()) - p).normalized()
 	d.wald.ferne.stufe = d.wald.ferne.kapitel_stufe()
+	main.meld.set_process(false)
+	if main.meld.karte:
+		main.meld.karte.visible = false
 	main._pose(p + Vector3(0, 0.1, 0), p + hin * 40.0 + Vector3(0, 9.0, 0), 0.05)
 	main.zonen.sofort(p)
 	for k in 12:
 		main.zonen.licht_ziel(10.0)
 		await get_tree().process_frame
+	var n: Node3D = d.wald.ferne.node
+	print("FERNE %s da=%s sichtbar=%s wo=%s gr=%s" % [e[0], n != null, n != null and n.visible, n.global_position if n else p, n.global_basis.y.length() if n else 0.0])
 
 
 func _camp(von: Vector3, auf_: Vector3, ist_laube: bool) -> void:

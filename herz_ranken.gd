@@ -105,7 +105,7 @@ func probe() -> Array:
 
 
 func bilder() -> Array:
-	return [["", 0.45, Vector3(-3.5, 0.2, -13.0), Vector3(0, 3.2, 0), 0.05], ["_offen", 0.36, Vector3(1.5, 0.2, -4.0), Vector3(0, 1.9, 4.6), 0.0, func():
+	return [["", 0.45, Vector3(4.6, 0.2, -11.5), Vector3(0, 3.2, 0), 0.05], ["_offen", 0.36, Vector3(1.5, 0.2, -4.0), Vector3(0, 1.9, 4.6), 0.0, func():
 		sofort_fertig()
 		zeigen()
 		await get_tree().create_timer(2.5).timeout]]

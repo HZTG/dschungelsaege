@@ -9,7 +9,7 @@ const GLB := "res://models/mega_fern.glb"
 const NETZ := "MegaFern"
 const H := 172.0
 const AB := 300.0
-const WEG := 235.0
+const WEG := 262.0
 const ECHT := 320.0          # so weit ist der echte zu sehen
 const WEIT := 345.0
 const VOEGEL := 26
@@ -20,6 +20,7 @@ var node: MeshInstance3D
 var mat: ShaderMaterial
 var stufe := -1.0            # Kapitel, weich nachgeführt
 var takt := 0
+var film := false            # Opas Film zeigt sein eigenes, näheres Bild (anfang.gd)
 var regung_t := -1.0
 var schwarm: MultiMeshInstance3D
 
@@ -28,7 +29,7 @@ var schwarm: MultiMeshInstance3D
 func hoehe(ab: float, st := -1.0) -> float:
 	if st < 0.0:
 		st = maxf(stufe, 0.0)
-	return H / AB * pow(AB / maxf(ab, AB), lerpf(0.5, 0.3, clampf(st / 5.0, 0.0, 1.0)))
+	return H / AB * pow(AB / maxf(ab, AB), lerpf(0.2, 0.02, clampf(st / 5.0, 0.0, 1.0)))
 
 
 ## Netz mit dem Fern-Stoff, auch für Opas Film, damit überall derselbe Baum steht
@@ -49,7 +50,7 @@ func kapitel_stufe() -> float:
 
 
 func lauf(delta: float, da: bool) -> void:
-	if not da:
+	if not da or film:
 		if node:
 			node.visible = false
 		return
