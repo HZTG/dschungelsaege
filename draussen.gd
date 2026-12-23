@@ -19,6 +19,9 @@ var wald: Node
 var ecken: Node
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: In den letzten Zonen gibt es große Orte im Wald. Fällt Bäume in der Zone, dann passiert dort etwas.",
+	"Tipp: Am Mega-Baum zeigt ein goldener Pfeil immer, was gerade dran ist.",
+	"Tipp: Manchmal steht am Wegrand ein alter Pfosten mit Schnitzereien. Schau ihn dir an!",
 	"Tipp: In der Schmiede lernst du Fähigkeiten und verbesserst sie bis Stufe 5.",
 	"Tipp: Erdstampfer [^]: hochspringen, aufstampfen, und eine Welle aus Erde trifft alle Bäume vor dir.",
 	"Tipp: Holzfäller-Wut [0]: ein paar Sekunden lang hackst du viel schneller.",

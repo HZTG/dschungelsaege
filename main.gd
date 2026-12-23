@@ -2679,7 +2679,7 @@ func tree_info(i: int) -> Dictionary:
 	var locked := _tz_locked(i)
 	return {"name": tree_name(i), "pos": tree_pos(i), "r": tree_r(i), "h": tree_h(i), "hp": t_hp[i],
 		"max": tree_max_hp(i), "alive": t_state[i] == 0, "locked": locked,
-		"msg": ("Erst den Ewigen Hain freischalten." if t_zone[i] == 0 else ("Erst den Mega-Baum fällen." if t_zone[i] > MAX_ZONE else "Diese Zone ist noch gesperrt.")) if locked else "",
+		"msg": ("Erst den Ewigen Hain freischalten." if t_zone[i] == 0 else ("Erst müsst ihr am Mega-Baum fertig sein." if t_zone[i] > MAX_ZONE else "Diese Zone ist noch gesperrt.")) if locked else "",
 		"hard": "" if hard_mult(tree_zone(i)) >= 1.0 else "Hartholz! Du brauchst mindestens: " + TOOL_TIERS[zone_req_tier(tree_zone(i))].name,
 		"color": ZONES[maxi(t_zone[i], 1)].bark}
 
@@ -3193,8 +3193,6 @@ func set_special_hp(id: int, hp: float) -> void:
 		hs.riese(id, s.hp, hp)  # Update 158: unterwegs passiert etwas
 	s.hp = hp
 	_special_label(id)
-	if id == 0 and hit:
-		finale.on_mega_hp(hp)  # Update 61: Leiste nur wenn man dran ist
 	if hit and is_instance_valid(s.face):  # Aua-Gesicht
 		var tw := create_tween()
 		tw.tween_property(s.face, "scale", Vector3(1.25, 0.7, 1), 0.06)
@@ -4678,7 +4676,7 @@ func _build_ui() -> void:
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 	win_label = _lbl(ui_root, 46, Color(1, 0.85, 0.2))
-	win_label.text = "IHR HABT DEN MEGA-BAUM GEFÄLLT!"
+	win_label.text = "IHR HABT DEN MEGA-BAUM GESCHAFFT!"
 	win_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	win_label.offset_top = 90
 	win_label.offset_left = -480
@@ -5104,7 +5102,7 @@ func _fill_ende() -> void:
 	guistil.kachel(ra, "st_trophaeen", guistil.GOLD, "%d Bosse besiegt" % trophies.size(), "%d Einträge im Sammelbuch" % prog.get("book", {}).size(), [])
 	var fe: Dictionary = finale.last_entry()  # Update 61: Sterne dieser Saison
 	if not fe.is_empty():
-		guistil.kachel(overlay_body, "f_stern", guistil.GOLD, "Eure Sterne: " + finale.star_text(int(fe.get("st", 1))), "Je ein Stern: gefällt · alle haben mitgehauen · unter 5 Stunden.\nEuer Name steht jetzt auf dem Denkmal im Camp.", [])
+		guistil.kachel(overlay_body, "f_stern", guistil.GOLD, "Eure Sterne: " + finale.star_text(int(fe.get("st", 1))), "Je ein Stern: geschafft · alle haben mitgehauen · unter 5 Stunden.\nEuer Name steht jetzt auf dem Denkmal im Camp.", [])
 	guistil.kachel(overlay_body, "ur_blatt", guistil.GOLD, "Neue Runde: +%d goldene Sägeblätter" % blades_now(), "Jedes Blatt bringt +10 % Geld, für immer.", [["Neu starten", true, func():
 		req_prestige.rpc_id(1)
 		open_overlay("")], ["Noch bleiben", true, func(): open_overlay("")]], "card_max", -1, true)
@@ -5589,7 +5587,7 @@ func _update_goal() -> void:
 	else:
 		var m: Dictionary = specials.get(0, {})
 		var md := 0 if local_player == null else int(_flat(local_player.global_position).distance_to(_flat(mega_pos())))
-		goal_label.text = ("GEWONNEN!  Neue Runde am Ur-Altar (+25 Klingen)" if won else "ZIEL: Den MEGA-BAUM fällen!  Ganz im Norden, noch %d m (Kompass: Mega)" % md)
+		goal_label.text = ("GEWONNEN!  Neue Runde am Ur-Altar (+25 Klingen)" if won else "ZIEL: Der MEGA-BAUM!  Ganz im Norden, noch %d m (Kompass: Mega)" % md)
 		goal_bar.value = (1.0 - m.hp / m.max) * 100.0 if not m.is_empty() else 100.0
 	var tip := ""
 	var hsum := 0
@@ -5718,7 +5716,7 @@ func _update_goal() -> void:
 			"Tipp: Auf dem Köhlerplatz bei der Schmiede: Holz im Meiler aufschichten, mit Erde abdecken, warten. Bläulicher Rauch heißt: Holzkohle fertig!",
 			"Tipp: Der Lehmofen brennt Kohle schneller. Lehm stechen gibt Ziegel, und Ziegel bauen den Ofen aus.",
 			"Tipp: 3 Holzkohle in die Glut-Esse: 10 Minuten gehärtete Klingen, +15 % Schaden fürs ganze Team.",
-			"Tipp: Riesenbäume (Boss, Mega-Baum) fällt man nicht allein. Zu zweit hackt ihr dreimal so schnell!",
+			"Tipp: Boss-Bäume fällt man nicht gern allein. Zu zweit hackt ihr dreimal so schnell!",
 			"Tipp: [Q] wirft einen Stamm aus dem Rucksack nach vorn, halten wirft mehrere. Freunde können sie aufheben!",
 			"Tipp: [X] wirft die Axt, sie bleibt im Stamm stecken. Nochmal [X]: sie fliegt zurück und trifft unterwegs noch mehr Bäume!",
 			"Tipp: Die Zwei-Mann-Säge zieht man abwechselnd: einer zieht, dann der andere. Zu zweit viel schneller als allein.",
@@ -5741,7 +5739,7 @@ func _update_goal() -> void:
 			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
 			"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
 			"Tipp: Neben dem Talent-Baum hat jeder Spieler seinen eigenen Baum. Jedes Upgrade, das du kaufst, lässt dort einen Kristall wachsen (Kompass: Mein Baum).",
-			"Tipp: Eine neue Saison mit goldenen Sägeblättern gibt es erst, wenn ihr den Mega-Baum gefällt habt.",
+			"Tipp: Eine neue Saison mit goldenen Sägeblättern gibt es erst, wenn ihr am Mega-Baum fertig seid.",
 			"Tipp: Drück [K]: du hebst die Axt vor die Augen und kannst die Runen-Steine in andere Fassungen ziehen.",
 			"Tipp: Ein Upgrade geht erst auf, wenn seine Station genug Sterne hat. Sterne gibt es in der Baumeister-Hütte.",
 			"Tipp: Wo du einen Helfer absetzt, arbeitet er: Wald = Fäller, Regal = Träger, Sägebock = Säger, Baumschule = Pflanzer, Meiler = Köhler, Ausguck = Späher.",
@@ -5756,7 +5754,7 @@ func _update_goal() -> void:
 			"Tipp: Schmieden im Takt: Triff das grüne Feld genau, dann wird die Axt Meisterhaft. Boss-Bäume lassen manchmal seltene Äxte fallen.",
 			"Tipp: Die Laternen am Weg nach Norden zeigen, wie weit ihr seid. Jede freie Zone zündet eine an. Am Ende wartet der Mega-Baum.",
 			"Tipp: Der Mega-Baum wehrt sich! Über die lila Wurzelwelle springen und aus den Nuss-Schatten laufen.",
-			"Tipp: Wer den Mega-Baum fällt, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden.",
+			"Tipp: Wer den Mega-Baum schafft, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden.",
 			"Tipp: Am Tierhaus im Camp suchst du dir einen Begleiter aus: Katze (mehr Geld), Kapi (schneller) oder Eule (nachts stärker).",
 			"Tipp: Dein Begleiter läuft links neben dir. Zum Streicheln schau zu ihm runter und drück [E].",
 			"Tipp: Am Karren-Stand beim Holzlager steht deine Schubkarre. Schieb sie durch den Wald, Stämme hüpfen von selbst rein. Aber nicht zu schnell um die Kurven!",
@@ -6004,7 +6002,7 @@ func _interact_prompt() -> String:
 		"floss":
 			if t[1] == 1:
 				return "[E] Mit dem Floß zurück zum Mega-Baum"
-			return "[E] Mit dem Floss zu den Inseln" if inseln_open() else "Floß zu den Inseln: erst den Mega-Baum fällen"
+			return "[E] Mit dem Floss zu den Inseln" if inseln_open() else "Floß zu den Inseln: erst zum Mega-Baum"
 		"turm":
 			return "[E] Auf den Aussichtsturm klettern"
 		"mine":
@@ -9518,7 +9516,7 @@ func req_prestige() -> void:
 	if not multiplayer.is_server():
 		return
 	if not won:  # Update 102 (Adrian: "prestige erst wenn man das ende erreicht"): erst nach dem Mega-Baum
-		_tell(_sender(), "Neue Saison gibt es erst, wenn ihr den Mega-Baum gefällt habt.")
+		_tell(_sender(), "Neue Saison gibt es erst, wenn ihr am Mega-Baum fertig seid.")
 		return
 	var got := blades_now()
 	if got <= 0:
@@ -9759,7 +9757,7 @@ func _fill_altar() -> void:
 	_card(overlay_body).add_child(pv)
 	_lbl(pv, 22, INK).text = "Ihr bekommt jetzt %d neue Blätter" % now
 	guistil.balken(pv, season_earned - prev_at, next_at - prev_at, "", Color(1, 0.75, 0.2))
-	guistil.absatz(pv, "Nächstes Blatt bei [b]%s[/b] verdientem Geld (jetzt %s). Mega-Baum gefällt: +25 Blätter." % [fmt(next_at), fmt(season_earned)])
+	guistil.absatz(pv, "Nächstes Blatt bei [b]%s[/b] verdientem Geld (jetzt %s). Mega-Baum geschafft: +25 Blätter." % [fmt(next_at), fmt(season_earned)])
 	var two: GridContainer = guistil.raster(overlay_body)
 	guistil.kachel(two, "st_truhe", Color(0.55, 0.8, 0.4), "Das bleibt", "Basis, Truhe, Trophäen, Talente, Blätter", [])
 	guistil.kachel(two, "tool0", Color(0.9, 0.5, 0.35), "Das fängt neu an", "Geld, Werkzeug, Zonen, Helfer, Maschinen", [], "card_off")
@@ -9776,7 +9774,7 @@ func _fill_altar() -> void:
 	b.custom_minimum_size = Vector2(420, 58)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if not can:
-		guistil.hinweis(overlay_body, "Geht erst, wenn ihr den Mega-Baum gefällt habt." if not won else "Verdient erst etwas Geld in dieser Saison.").horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		guistil.hinweis(overlay_body, "Geht erst, wenn ihr am Mega-Baum fertig seid." if not won else "Verdient erst etwas Geld in dieser Saison.").horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 ## Talentbaum als echter Baum: Stamm unten, drei Aeste, runde Knoten mit Icons und Fortschrittsring
@@ -13706,7 +13704,6 @@ func _shot() -> void:
 				build_all_near(local_player.position)
 				local_player.yaw = atan2(-(-10.0), -(-18.0)) * 1.0
 				local_player.pitch = 0.4
-				mega_phase(3)
 			await get_tree().create_timer(2.0).timeout
 		if a.begins_with("--u42") and local_player:  # Update 42: Auftraege, Jahreszeiten & Tiere
 			prog.earned = 4.8e6
@@ -13851,7 +13848,7 @@ func _shot() -> void:
 					finale.mega_attack("welle", [])
 					await get_tree().create_timer(0.5).timeout
 				"--u61bar":
-					finale.on_mega_hp(MEGA_HP * 0.43)
+					finale.leiste(0.43, "Alte Wurzel", 0.6)
 				"--u61flug":
 					ende_who = local_player.player_name
 					finale.on_win(ende_who)
@@ -15282,7 +15279,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"puzzle": "Alle drei Räder müssen das gleiche Zeichen zeigen.",
 	"aexte": "Jede Axt an der Wand: +1 % Schaden fürs Team.",
 	"beute": "Nimm deine beste Axt in die Hand.",
-	"denkmal": "Hier steht jede Crew, die den Mega-Baum gefällt hat.",
+	"denkmal": "Hier steht jede Crew, die den Mega-Baum geschafft hat.",
 	"tierhaus": "Ein Tier begleitet dich und hilft dir.",
 	"opa": "Opa erzählt, und er hat Arbeit für euch.",
 	"bild": "Ein altes Bild. Es verrät, wo ein Schatz liegt.",
@@ -21110,7 +21107,6 @@ const TURM_POS := Vector3(-12, 0, -1310)
 const BERG_SCALE := 1.6
 const BERG_TOP := 13.4 * BERG_SCALE
 const SEIL_TAL := Vector3(10, 0, -1314)         # Seilbahn-Station im Dorf
-const MEGA_PHASE_BONUS := 300000.0
 var trees_base := 0
 var insel_water: MeshInstance3D
 var fade_rect: ColorRect
@@ -21135,10 +21131,6 @@ func _tz_locked(i: int) -> bool:
 	if z > MAX_ZONE:
 		return not inseln_open()
 	return z > unlocked_zone
-
-
-func _mega_phase(hp: float) -> int:
-	return clampi(4 - int(hp / MEGA_HP * 4.0), 1, 4)
 
 
 ## Baeume auf den drei Wald-Inseln (deterministisch, haengen hinter allen alten Baeumen)
@@ -21393,7 +21385,7 @@ func _insel_use(t: Array) -> void:
 			if t[1] == 1:
 				_fade(func(): teleport_to(FLOSS_POS + Vector3(0, 0, 4.0)))
 			elif not inseln_open():
-				notify_local("Das Floss legt erst ab, wenn ihr den Mega-Baum gefällt habt.")
+				notify_local("Das Floss legt erst ab, wenn ihr am Mega-Baum fertig seid.")
 			else:
 				_fade(func(): _ride_start("floss", SEA_A, DOCK_END + Vector3(0, -0.05, 3.5), 5.0, 0.0))
 		"turm":
@@ -21476,17 +21468,6 @@ func req_insel(what: String) -> void:
 		if what == "aussicht":
 			money += 40.0 * zone_value(unlocked_zone) * mill_mult()
 			_tell(_sender(), "Aussicht entdeckt: +%s Geld" % fmt(40.0 * zone_value(unlocked_zone) * mill_mult()))
-
-
-@rpc("authority", "call_local", "reliable")
-func mega_phase(ph: int) -> void:
-	var txt: String = ["", "", "Phase 2: Die Rinde platzt ab!", "Phase 3: Der Mega-Baum wankt!", "LETZTE PHASE: Gleich fällt er!"][clampi(ph, 0, 4)]
-	notify_local("MEGA-BAUM %s  Juwelen und Gold fallen runter!" % txt)
-	var mp := mega_pos()
-	play_sfx("creak", mp + Vector3(0, 20, 0), 4.0, 0.5)
-	_shake_near(mp, 0.8 + 0.3 * ph, 90.0)
-	for k in 4:
-		chips(mp + Vector3(randf_range(-5, 5), randf_range(6, 30), randf_range(-5, 5)), Color(0.45, 0.28, 0.4), 40)
 
 
 func _insel_tick(delta: float) -> void:

@@ -831,8 +831,9 @@ func lauf(delta: float) -> void:
 
 ## Host: alte Spielstände (Mega-Baum schon gefällt), getragene Tiere und Keile von Spielern, die gegangen sind
 func _host_aufraeumen() -> void:
-	if main.won and s() < 8:
+	if not main.prog.get("finale_fertig", false) and (main.won or not main.prog.get("denkmal", []).is_empty()):
 		main.prog["finale_fertig"] = true
+	if main.won and s() < 8:
 		main.prog["mf"] = {"s": 8, "d": [], "e": "faellen", "w": ""}
 		main.sync_prog.rpc(main.prog)
 	if s() == 0 and fertig():
@@ -1306,7 +1307,7 @@ func bilder() -> Array:
 
 func _stell(st: int, k: int, d: Array, e: String) -> void:
 	setze_er(k, 0)
-	main.prog["mf"] = {"s": st, "d": d, "e": e, "w": "Adrian"}
+	main.prog["mf"] = {"s": st, "d": d, "e": e, "w": "Opa"}
 	tier_st = d.map(func(x): return -1 if float(x) >= 1.0 else 0)
 	stand_s = -1
 	haus_auf = [1.0, 1.0, 1.0, 1.0]

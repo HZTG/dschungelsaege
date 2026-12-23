@@ -365,11 +365,6 @@ func _build_bar() -> void:
 	v.add_child(bar)
 
 
-## main.set_special_hp ruft das fuer den Mega-Baum auf: Leiste nur zeigen, wenn man selbst dran ist
-func on_mega_hp(_hp: float) -> void:
-	pass  # Update 165: leiste() zeigt das Teil, an dem man gerade arbeitet
-
-
 ## spaet_mega.gd: rest = ganze Geschichte (1..0), teil = 0..1 von dem, was gerade dran ist
 func leiste(rest: float, was: String, teil: float) -> void:
 	var s := _mega()
@@ -550,7 +545,7 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var d: Array = main.prog.get("denkmal", [])
 	if d.is_empty():
-		var k: PanelContainer = g.kachel(body, "st_denkmal", main.guistil.GOLD, "Noch leer", "Fällt den Mega-Baum ganz im Norden, dann steht euer Name hier.", [], "card_off")
+		var k: PanelContainer = g.kachel(body, "st_denkmal", main.guistil.GOLD, "Noch leer", "Geht zum Mega-Baum ganz im Norden, dann steht euer Name hier.", [], "card_off")
 		g.balken(g.spalte(k), mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE, "Zone %d / %d" % [mini(main.unlocked_zone, main.MAX_ZONE), main.MAX_ZONE])
 	for i in range(d.size() - 1, -1, -1):
 		var e: Dictionary = d[i]
