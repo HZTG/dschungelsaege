@@ -146,7 +146,7 @@ func refresh() -> void:
 	if denk_lbl == null:
 		return
 	var d: Array = main.prog.get("denkmal", [])
-	denk_lbl.text = "DENKMAL\n%s" % ("Noch kein Mega-Baum gefällt" if d.is_empty() else "%d x Mega-Baum gefällt" % d.size())
+	denk_lbl.text = "DENKMAL\n%s" % ("Noch kein Mega-Baum geschafft" if d.is_empty() else "%d x Mega-Baum geschafft" % d.size())
 
 
 # ---------------------------------------------------------------- Ablauf
@@ -183,7 +183,12 @@ func _host_attack(delta: float) -> void:
 		return
 	atk_acc = 0.0
 	atk_n += 1
-	if atk_n % 2 == 1:
+	var womit: String = main.draussen.spaet.dinge[25].angriff(atk_n)  # Update 165: jede Stufe wehrt sich anders
+	if womit in ["", "wind"]:
+		if womit == "wind":
+			mega_attack.rpc("wind", [])
+		return
+	if womit == "welle":
 		mega_attack.rpc("welle", [])
 		return
 	var spots := []
@@ -207,7 +212,9 @@ func mega_attack(kind: String, spots: Array) -> void:
 	var s := _mega()
 	if s.is_empty():
 		return
-	if kind == "welle":
+	if kind == "wind":
+		main.draussen.spaet.dinge[25].boe()
+	elif kind == "welle":
 		main.notify_local("Der MEGA-BAUM wehrt sich: WURZELWELLE! Spring drüber!")
 		main.play_sfx("creak", s.pos + Vector3(0, 4, 0), 4.0, 0.4)
 		main._shake_near(s.pos, 0.6, 60.0)
@@ -255,7 +262,7 @@ func _welle_tick(delta: float) -> void:
 		var a := randf() * TAU
 		main.chips(welle.c + Vector3(cos(a) * r, 0.3, sin(a) * r), Color(0.45, 0.3, 0.2), 3)
 	var lp: Node3D = main.local_player
-	if not welle.hit and lp and lp.is_on_floor():
+	if not welle.hit and lp and lp.is_on_floor() and lp.global_position.y < 8.0:  # oben auf der Plattform nicht
 		var off: Vector3 = main._flat(lp.global_position) - welle.c
 		if absf(off.length() - r) < 1.3:
 			welle.hit = true
@@ -359,7 +366,12 @@ func _build_bar() -> void:
 
 
 ## main.set_special_hp ruft das fuer den Mega-Baum auf: Leiste nur zeigen, wenn man selbst dran ist
-func on_mega_hp(hp: float) -> void:
+func on_mega_hp(_hp: float) -> void:
+	pass  # Update 165: leiste() zeigt das Teil, an dem man gerade arbeitet
+
+
+## spaet_mega.gd: rest = ganze Geschichte (1..0), teil = 0..1 von dem, was gerade dran ist
+func leiste(rest: float, was: String, teil: float) -> void:
 	var s := _mega()
 	var lp: Node3D = main.local_player
 	if headless or s.is_empty() or lp == null or bar == null:
@@ -367,8 +379,8 @@ func on_mega_hp(hp: float) -> void:
 	if main._flat(lp.global_position).distance_to(main._flat(s.pos)) > float(s.r) + 14.0:
 		return
 	bar_t = 5.0
-	bar.value = hp / main.MEGA_HP
-	bar_lbl.text = "MEGA-BAUM   Phase %d/4   ·   noch %.1f %%" % [main._mega_phase(hp), hp / main.MEGA_HP * 100.0]
+	bar.value = 1.0 - teil
+	bar_lbl.text = "%s   ·   %s" % [tr(was), tr("ganz geschafft: %d %%") % int((1.0 - rest) * 100.0)]
 
 
 # ---------------------------------------------------------------- Sieg, Sterne, Denkmal
@@ -400,7 +412,7 @@ func on_win(who: String) -> void:
 	var secs := float(main.prog.get("saison_s", 0.0))
 	var st := stars_for(names, main.prog.get("mega_hit", []), secs)
 	var d: Array = main.prog.get("denkmal", [])
-	d.append({"s": main.season, "w": who, "n": ", ".join(names), "st": st, "h": snappedf(secs / 3600.0, 0.1)})
+	d.append({"s": main.season, "w": who, "n": ", ".join(names), "st": st, "h": snappedf(secs / 3600.0, 0.1), "e": main.draussen.spaet.dinge[25].ende()})
 	if d.size() > 20:
 		d.remove_at(0)
 	main.prog["denkmal"] = d
@@ -427,7 +439,7 @@ func start_flight() -> void:
 	if headless or main.local_player == null:
 		main.open_overlay.call_deferred("ende")
 		return
-	await get_tree().create_timer(3.6).timeout  # erst sieht man ihn fallen
+	await get_tree().create_timer(3.6).timeout  # erst sieht man ihn fallen (oder das Baumhaus leuchten)
 	var s := _mega()
 	var mp: Vector3 = main.mega_pos() if s.is_empty() else main._flat(s.pos)
 	flug_cam = Camera3D.new()
@@ -478,7 +490,7 @@ func _build_credits() -> void:
 		[26, Color(1, 0.85, 0.3), "Mit dabei"],
 		[20, Color(1, 1, 1), "Fritz und seine Band  ·  die Affen und ihr König  ·  Gnom Gustav\nLumi die Fee  ·  alle Helfer  ·  die Katzen  ·  10 Gummi-Enten"],
 		[26, Color(1, 0.85, 0.3), "Sterne"],
-		[18, Color(0.9, 0.9, 0.9), "★ Mega-Baum gefällt   ★ alle haben mitgehauen   ★ schneller als 5 Stunden"],
+		[18, Color(0.9, 0.9, 0.9), "★ Mega-Baum geschafft   ★ alle haben mitgehauen   ★ schneller als 5 Stunden"],
 		[34, Color(1, 0.85, 0.3), "Danke fürs Spielen!"],
 		[18, Color(0.8, 0.8, 0.8), "Euer Name steht jetzt auf dem Denkmal im Camp."],
 	]
@@ -543,16 +555,15 @@ func fill() -> void:
 	for i in range(d.size() - 1, -1, -1):
 		var e: Dictionary = d[i]
 		g.kachel(body, "f_pokal", main.guistil.GOLD, "Saison %d   %s" % [int(e.get("s", 1)), star_text(int(e.get("st", 1)))],
-			"[b]%s[/b]\nLetzter Schlag: %s\nGeschafft in %s Stunden" % [g.roh(str(e.get("n", ""))), g.roh(str(e.get("w", ""))), ("%.1f" % float(e.get("h", 0.0))).replace(".", ",")], [], "card_max" if i == d.size() - 1 else "card")
-	g.kachel(body, "f_stern", main.guistil.GOLD, "So gibt es Sterne", "1. Mega-Baum gefällt\n2. Alle haben mitgehauen\n3. In unter 5 Stunden geschafft", [])
+			"[b]%s[/b]\n%s\nLetzter Schlag: %s\nGeschafft in %s Stunden" % [g.roh(str(e.get("n", ""))), tr("Der Mega-Baum steht noch. Oben wohnen die Tiere.") if e.get("e", "") == "stehen" else tr("Der Mega-Baum ist gefallen."), g.roh(str(e.get("w", ""))), ("%.1f" % float(e.get("h", 0.0))).replace(".", ",")], [], "card_max" if i == d.size() - 1 else "card")
+	g.kachel(body, "f_stern", main.guistil.GOLD, "So gibt es Sterne", "1. Mega-Baum geschafft\n2. Alle haben mitgehauen\n3. In unter 5 Stunden geschafft", [])
 
 
 ## Fuer die Karte [M]: wie weit bis zum Ende
 func progress_text() -> String:
 	var z: int = main.unlocked_zone
 	if main.won:
-		return "Mega-Baum gefällt! Neue Saison am Ur-Altar."
+		return "Mega-Baum geschafft! Neue Saison am Ur-Altar."
 	if z < main.MAX_ZONE:
 		return "Noch %d Zonen bis zum Mega-Baum  (%d %%)" % [main.MAX_ZONE - z, int(100.0 * z / main.MAX_ZONE)]
-	var s := _mega()
-	return "Der Mega-Baum wartet! Noch %.1f %% Leben" % (100.0 * float(s.get("hp", 1.0)) / main.MEGA_HP if not s.is_empty() else 100.0)
+	return "Der Mega-Baum wartet! Ihr habt %d %% geschafft." % int(100.0 - 100.0 * main.draussen.spaet.dinge[25]._rest())

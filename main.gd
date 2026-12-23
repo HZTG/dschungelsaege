@@ -3166,8 +3166,9 @@ func special_info(id: int) -> Dictionary:
 		return {}
 	var s: Dictionary = specials[id]
 	var locked: bool = s.type == "mega" and unlocked_zone < MAX_ZONE
-	return {"name": s.name, "pos": s.pos, "r": s.r, "h": s.h, "hp": s.hp, "max": s.max, "alive": s.hp > 0.0,
+	var inf := {"name": s.name, "pos": s.pos, "r": s.r, "h": s.h, "hp": s.hp, "max": s.max, "alive": s.hp > 0.0,
 		"locked": locked, "msg": "Erst bis Zone %d vorkämpfen!" % MAX_ZONE if locked else "", "color": s.color}
+	return draussen.spaet.dinge[25].info(inf) if s.type == "mega" and not locked and draussen else inf  # Update 165
 
 
 @rpc("authority", "call_local", "reliable")
@@ -3252,9 +3253,24 @@ func req_chop_special(id: int, crit: bool) -> void:
 	last_hit[sender] = now
 	s.last = now
 	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(-id - 1, sender, now) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * waechter.lauf_mult(sender, crit) * waechter.schild_mult(s.type)
-	if handwerk:
+	if handwerk and s.type != "mega":  # Update 165: am Mega-Baum zählt die Zeit, nicht die Wucht (spaet_mega.gd)
 		dmg *= handwerk.riese_mult(id, str(s.type), sender, now)  # Update 113: Riesenbäume allein langsam, zu zweit 3x
 	_damage_special(sender, id, dmg)
+
+
+## Host: die Geschichte am Mega-Baum ist zu Ende (gefällt oder stehen gelassen, spaet_mega.gd)
+func mega_geschafft(who: String) -> void:
+	money += 5000000.0 * zone_value(MAX_ZONE)
+	won = true
+	draussen.spaet.dinge[25].fertig_machen(who)
+	_send_team(0, "GEWONNEN! %s hat den MEGA-BAUM zu Fall gebracht!" % who if not draussen.spaet.dinge[25].friedlich() else "GEWONNEN! Der MEGA-BAUM bleibt stehen und ist jetzt ein Zuhause!")
+	if not prog.get("inseln", false):  # Update 43: hinter dem Mega-Baum geht es weiter
+		prog.inseln = true
+		sync_prog.rpc(prog)
+		notify.rpc("NEU: Das Floss hinter dem Mega-Baum bringt euch zu den INSELN!  (Kompass: Inseln)")
+	finale.on_win(who)  # Update 61: Denkmal + Sterne
+	save_game()
+	show_ende.rpc(who)
 
 
 ## Host: Schaden an Wächter, Boss, Goldbaum ... (Axt, Fähigkeiten, Helfer aus trupp.gd). Fällt er, gibt es hier die Belohnung.
@@ -3265,16 +3281,17 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 	var s: Dictionary = specials[id]
 	var now := Time.get_ticks_msec()
 	s.last = now
+	if s.type == "mega":  # Update 165: Stufen statt Leben
+		var mg: Node = draussen.spaet.dinge[25]
+		if not mg.hieb(sender, dmg):
+			if s.hp > 0.0 and specials.has(id) and mg.s() < 8:
+				var rest: float = MEGA_HP * mg._rest()
+				if rest < float(s.hp) or now - int(s.get("synct", 0)) > 900:
+					s.synct = now
+					set_special_hp.rpc(id, rest)
+			return
+		dmg = s.hp
 	s.hp = maxf(0.0, s.hp - dmg)
-	if s.type == "mega":
-		finale.on_mega_hit(sender)  # Update 61
-	if s.type == "mega" and s.hp > 0.0 and _mega_phase(s.hp) > _mega_phase(s.hp + dmg):  # Update 43: Mega-Baum in Phasen
-		var mph := _mega_phase(s.hp)
-		money += MEGA_PHASE_BONUS * zone_value(MAX_ZONE) * mill_mult()
-		for k in 3:
-			_server_spawn_drop(_around(s.pos, s.r + 3.0), "juwel", 0)
-		_server_spawn_drop(_around(s.pos, s.r + 3.0), "gold", 0)
-		mega_phase.rpc(mph)
 	if s.type == "ent" and s.hp > 0.0 and now - int(s.get("stomp", 0)) > ENT_STOMP_MS:  # Update 40: Ent stampft (tut nicht weh)
 		s.stomp = now
 		ent_stomp.rpc(id)
@@ -3288,7 +3305,7 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 		set_special_hp.rpc(id, s.hp)
 		return
 	var dir: Vector3 = _flat(s.pos) - _flat(p.global_position)
-	dir = dir.normalized() if dir.length() > 0.05 else Vector3.FORWARD
+	dir = dir.normalized() if dir.length() > 0.05 and s.type != "mega" else Vector3.FORWARD  # der Mega-Baum fällt vom Lager weg
 	var z: int = maxi(s.zone, 1)
 	var who: String = p.player_name
 	fell_special.rpc(id, dir)
@@ -3297,16 +3314,7 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 	_stat(sender, "spezial", 1)  # Update 63
 	match s.type:
 		"mega":
-			money += 5000000.0 * zone_value(MAX_ZONE)
-			won = true
-			_send_team(0, "GEWONNEN! %s hat den MEGA-BAUM zu Fall gebracht!" % who)
-			if not prog.get("inseln", false):  # Update 43: hinter dem Mega-Baum geht es weiter
-				prog.inseln = true
-				sync_prog.rpc(prog)
-				notify.rpc("NEU: Das Floss hinter dem Mega-Baum bringt euch zu den INSELN!  (Kompass: Inseln)")
-			finale.on_win(who)  # Update 61: Denkmal + Sterne
-			save_game()
-			show_ende.rpc(who)
+			mega_geschafft(who)
 		"gold":
 			for k in 8:
 				_server_spawn_drop(_around(s.pos, s.r + 2.0), "holz", zone_value(z) * 15.0, z)
@@ -5073,7 +5081,7 @@ func show_ende(who: String) -> void:
 
 func _fill_ende() -> void:
 	overlay_title.text = "GESCHAFFT!"
-	guistil.kachel(overlay_body, "f_pokal", guistil.GOLD, "Der Mega-Baum ist gefallen!", "Letzter Schlag: [b]%s[/b]" % (guistil.roh(ende_who) if ende_who != "" else "ihr alle"), [], "card_max")
+	guistil.kachel(overlay_body, "f_pokal", guistil.GOLD, "Der Mega-Baum ist gefallen!" if not draussen.spaet.dinge[25].friedlich() else "Der Mega-Baum bleibt stehen!", "Letzter Schlag: [b]%s[/b]" % (guistil.roh(ende_who) if ende_who != "" else "ihr alle"), [], "card_max")
 	var ra: GridContainer = guistil.raster(overlay_body)
 	guistil.kachel(ra, "item_gold", guistil.GOLD, "Saison %d" % season, "%s Geld verdient" % fmt(season_earned), [])
 	guistil.kachel(ra, "st_trophaeen", guistil.GOLD, "%d Bosse besiegt" % trophies.size(), "%d Einträge im Sammelbuch" % prog.get("book", {}).size(), [])
@@ -6724,6 +6732,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 		dmg *= handwerk.saege_mult(sender)  # Update 113/158: gepflegt = schneller
 	dmg *= welt6.wind_dmg() if welt6 else 1.0  # Update 115: Böen lassen Bäume schneller fallen
 	dmg = hs.schlag(sender, idx, dmg, crit, perfect, int(combo[sender][0]))  # Update 158: weiche Stelle, Meisterschlag
+	draussen.spaet.fund.echo(sender, idx, perfect)  # Update 165: Echo-Axt
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz") + (1.0 if wunder_wach(16) else 0.0)):  # v33: Harz tropft raus
@@ -9512,6 +9521,7 @@ func req_prestige() -> void:
 	_clear_mine()
 	aexte.on_season()  # Update 60: legendaere Ur-Axt
 	finale.on_season()  # Update 61: Sterne-Zaehler neu
+	draussen.spaet.dinge[25].neue_runde()  # Update 165
 	for id in specials.keys():
 		if id != 0:
 			remove_special.rpc(id)
@@ -12092,7 +12102,7 @@ func _shot() -> void:
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
 		if a_eck.begins_with("--ecken") and local_player and draussen:
 			draussen.ecken.posen(a_eck.trim_prefix("--ecken").trim_prefix("=").split(",", false))
-	if "--spaet" in args and local_player and draussen:  # Update 149
+	if ("--spaet" in args or " --letzte" in " " + " ".join(args)) and local_player and draussen:  # Update 149
 		draussen.spaet.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
 		draussen.posen()

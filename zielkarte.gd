@@ -62,6 +62,9 @@ func naechstes() -> Dictionary:
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig() and m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE:
 		var nt: Dictionary = m.sbau.naechstes()
 		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Säge-Werkbank", true)
+	var er: Dictionary = m.draussen.spaet.ziel() if m.draussen and m.draussen.spaet else {}  # Update 165: großes Ereignis, Mega-Baum
+	if not er.is_empty():
+		return _z("er_%d_%s" % [er.k, str(er.text).left(12)], "sz_%d" % er.k, er.titel, er.text, er.pos, er.ort, true)
 	for e in m.raten.liste:
 		if e.geht and e.wert >= WICHTIG_AB:
 			var tut_wort: bool = ":" in e.name or str(e.id).get_slice("_", 0) in ["bau", "ausbau", "helfer"]  # Name ist schon ein ganzer Auftrag
@@ -69,7 +72,8 @@ func naechstes() -> Dictionary:
 	if ende:
 		if m.won:
 			return _z("neu", "x_altar", "Starte eine neue Runde", "Du hast den Mega-Baum geschafft. Am Ur-Altar geht es weiter.", m.station_pos.get("altar", Vector3.INF), "Ur-Altar")
-		return _z("mega", "t_zone", "Fäll den Mega-Baum", "Er steht ganz im Norden.", m.mega_pos(), "Mega-Baum", true)
+		var mb: Node = m.draussen.spaet.dinge[25]
+		return _z("mega", "sz_25", "Auf zum Mega-Baum", "Er schläft noch. Fällt noch %d Bäume in Zone 25, dann geht es an eurem Lager weiter." % mb.fehlt(), Vector3.INF, "Mega-Baum", true)
 	if waechter and lf <= 0:
 		return _z("waechter", "t_zone", "Fäll den Wächter vor Zone %d" % nz, "Schlag zuerst die leuchtenden Wurzel-Knoten kaputt, dann den Stamm.", m.waechter.waechter_pos(nz), "Wächter", true)
 	return _faellen(pp, nz, lf)

@@ -1,0 +1,255 @@
+extends "res://spaet_ding.gd"
+## Update 165: Grundgerüst für die großen Ereignisse der Zonen 21 bis 25 (spaet_blume, spaet_kaefer, spaet_schmiede, spaet_orgel, spaet_mega).
+## Jedes hat drei Kapitel. Bäume fällen in der Zone bringt das nächste Kapitel, dann packt das Team am Ort gemeinsam an ([E], jeder zählt).
+## Nach dem dritten passiert einmal etwas Großes, und das Team behält ein neues Werkzeug (fundwerk.gd).
+## Stand: prog.spaet.er {"21": [Kapitel 0..3, Bäume]}, prog.spaet.wz {"21": 1}
+
+const LG := "res://models/letzte.glb"
+const NOETIG := [170, 330, 420]    # Bäume je Kapitel: alle 12 bis 20 Minuten etwas (gemessen mit dem Prüf-Spieler)
+const LOHN := [25.0, 25.0, 80.0]   # x Holzwert der Zone
+const REICH := 4.6
+
+var n_tun := 0               # so oft hat das Team in diesem Kapitel schon angepackt
+var srv := {}                # Host: Spieler -> letzter Griff (ms)
+var gross := 0.0             # das große Ereignis läuft noch so viele Sekunden
+var tut_t := 0.0
+
+
+# ---------------------------------------------------------------- füllen die Kinder aus
+
+## je Kapitel: [wie oft anpacken, Satz "[E] ...", Meldung wenn es so weit ist, Meldung danach]
+func kapitel() -> Array:
+	return []
+
+
+## [Name, Satz] des neuen Werkzeugs
+func werkzeug() -> Array:
+	return ["", ""]
+
+
+## noch schlafend: "... Noch %d Bäume."
+func warten() -> String:
+	return ""
+
+
+## wo man gerade anpackt (lokal)
+func punkt() -> Vector3:
+	return Vector3(0, 1.2, -4.0)
+
+
+func griff_fx(_n: int, _k: int) -> void:
+	pass
+
+
+## Kapitel k ist gerade geschafft (alle Rechner); k = 3: das große Ereignis
+func kapitel_fx(_k: int) -> void:
+	pass
+
+
+# ---------------------------------------------------------------- Stand
+
+func zn() -> int:
+	return z % 100
+
+
+func er() -> Array:
+	return main.prog.get("spaet", {}).get("er", {}).get(str(z), [0, 0])
+
+
+func kap() -> int:
+	return clampi(int(er()[0]), 0, 3)
+
+
+func fertig() -> bool:
+	return kap() >= 3
+
+
+func noetig() -> int:
+	return NOETIG[mini(kap(), 2)]
+
+
+func bereit() -> bool:
+	return not fertig() and int(er()[1]) >= noetig()
+
+
+func fehlt() -> int:
+	return maxi(0, noetig() - int(er()[1]))
+
+
+func setze_er(k: int, b: int) -> void:
+	var d := daten()
+	if not d.has("er"):
+		d["er"] = {}
+	d.er[str(z)] = [k, b]
+
+
+## Host: in dieser Zone ist ein Baum gefallen
+func baum() -> void:
+	if fertig() or bereit():
+		return
+	var b := int(er()[1]) + 1
+	setze_er(kap(), b)
+	if bereit():
+		main.sync_prog.rpc(main.prog)
+		sp.fx.rpc(z, "bereit", [kap()])
+	elif b % 15 == 0:
+		main.sync_prog.rpc(main.prog)
+
+
+func bitte(p: int, was: String, _i: int) -> void:
+	if was != "tun" or not bereit() or not bei(p, welt(punkt()), REICH + 3.0):
+		return
+	var jetzt := Time.get_ticks_msec()
+	if jetzt - int(srv.get(p, -9999)) < 280:
+		return
+	srv[p] = jetzt
+	n_tun += 1
+	var k := kap()
+	sp.fx.rpc(z, "griff", [n_tun, k])
+	if n_tun >= int(kapitel()[k][0]):
+		weiter(p)
+
+
+## Host: ein Kapitel ist geschafft
+func weiter(p: int) -> void:
+	var k := kap()
+	n_tun = 0
+	setze_er(k + 1, 0)
+	var m: float = LOHN[k] * main.zone_value(zn()) * main.mill_mult()
+	main.money += m
+	if k == 2 and werkzeug()[0] != "":
+		var d := daten()
+		if not d.has("wz"):
+			d["wz"] = {}
+		d.wz[str(z)] = 1
+	main._send_team(0, "%s  +%s Geld fürs Team" % [tr(kapitel()[k][3]), main.fmt(m)])
+	sp.fx.rpc(z, "kap", [k + 1])
+	nach_kapitel(k + 1, p)
+
+
+## Host: Extra-Folgen
+func nach_kapitel(_k: int, _p: int) -> void:
+	pass
+
+
+## Prüf-Spieler (simbot.gd): Minuten-Wert der Arbeit in Sekunden, 0 = nichts zu tun
+func bot() -> float:
+	if not bereit():
+		return 0.0
+	var k := kap()
+	weiter(1)
+	return 45.0 + 1.0 * float(kapitel()[k][0])
+
+
+func fx(was: String, d: Array) -> void:
+	match was:
+		"bereit":
+			if not headless and main.local_player:
+				var v: Vector3 = main._flat(mitte() - main.local_player.global_position)
+				main.show_banner(tr(sp.DINGE[z][1]).to_upper(), "%s  (%d m %s)" % [tr(kapitel()[int(d[0])][2]), int(v.length()), sp.himmel(v)])
+				main.play_sfx("klingel", null, 0.0, 0.8)
+		"griff":
+			n_tun = int(d[0])
+			tut_t = 0.35
+			if node:
+				griff_fx(int(d[0]), int(d[1]))
+		"kap":
+			n_tun = 0
+			if not headless:
+				main.play_fanfare()
+				if int(d[0]) == 3 and werkzeug()[0] != "":
+					get_tree().create_timer(5.0).timeout.connect(func():
+						main.show_banner(tr("NEUES WERKZEUG") + ": " + tr(werkzeug()[0]).to_upper(), tr(werkzeug()[1])))
+			if node:
+				kapitel_fx(int(d[0]))
+				zeigen()
+
+
+func target() -> Array:
+	if fertig():
+		return []
+	if bereit():
+		return ["tun"] if schaut(welt(punkt()), REICH, 0.6) else []
+	return ["warten"] if main._flat(main.local_player.global_position).distance_to(mitte()) < float(sp.DINGE[z][2]) and schaut(welt(punkt()), REICH + 1.5, 0.75) else []
+
+
+func prompt(t: Array) -> String:
+	if t[0] == "warten":
+		return tr(warten()) % fehlt()
+	var k: Array = kapitel()[kap()]
+	return "[E] %s (%d von %d)" % [tr(k[1]), n_tun, int(k[0])]
+
+
+func use(t: Array) -> void:
+	if t[0] == "tun":
+		sp.req.rpc_id(1, z, "tun", 0)
+
+
+## Ziel-Karte (zielkarte.gd): {} oder was hier gerade zu tun ist
+func ziel() -> Dictionary:
+	if not bereit():
+		return {}
+	return {"titel": tr(sp.DINGE[z][1]), "text": tr(kapitel()[kap()][2]), "pos": welt(punkt()), "ort": sp.DINGE[z][1]}
+
+
+# ---------------------------------------------------------------- Helfer
+
+func lteil(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
+	var mi := teil(mesh, pos, ry, eltern)
+	mi.mesh = main.glb_mesh(LG, mesh)
+	if mi.mesh.get_aabb().size.length() >= 1.6:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mi.visibility_range_end = 260.0
+	return mi
+
+
+## Drehpunkt mit Kind-Modell
+func gelenk(mesh: String, pos: Vector3, ry := 0.0, eltern: Node3D = null) -> Node3D:
+	var g := Node3D.new()
+	g.position = pos
+	g.rotation.y = ry
+	(eltern if eltern else node).add_child(g)
+	lteil(mesh, Vector3.ZERO, 0.0, g)
+	return g
+
+
+## springt auf und wieder in Form
+func huepf(n: Node3D, gr := 1.15) -> void:
+	if n == null or not is_instance_valid(n):
+		return
+	var alt: Vector3 = n.get_meta("gr", n.scale)
+	n.set_meta("gr", alt)
+	var tw := n.create_tween()
+	tw.tween_property(n, "scale", alt * gr, 0.07)
+	tw.tween_property(n, "scale", alt, 0.3).set_trans(Tween.TRANS_ELASTIC)
+
+
+func selbsttest() -> Array:
+	var f := []
+	var d := daten()
+	var er0: Dictionary = d.get("er", {}).duplicate(true)
+	var wz0: Dictionary = d.get("wz", {}).duplicate(true)
+	setze_er(0, 0)
+	for k in 3:
+		if bereit() or kap() != k:
+			f.append("ereignis %d kapitel %d" % [z, k])
+		bitte(1, "tun", 0)
+		if kap() != k:
+			f.append("ereignis %d zu früh" % z)
+		setze_er(k, noetig() - 1)
+		baum()
+		if not bereit() or fehlt() != 0 or ziel().is_empty():
+			f.append("ereignis %d bereit %d" % [z, k])
+		var alt: Vector3 = main.local_player.global_position
+		main.local_player.global_position = welt(punkt())
+		for i in int(kapitel()[k][0]):
+			srv.clear()
+			bitte(1, "tun", 0)
+		main.local_player.global_position = alt
+		zeigen()
+	if not fertig() or (werkzeug()[0] != "" and not d.get("wz", {}).has(str(z))):
+		f.append("ereignis %d ende" % z)
+	gross = 0.0
+	d["er"] = er0
+	d["wz"] = wz0
+	return f
