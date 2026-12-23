@@ -72,7 +72,7 @@ k += zwei(lambda s: pf(s * 2.34, -0.02, 2.4, 0.09) + [rohr([(s * 2.34, 0.1, 2.0)
 for s in (-1, 1):
     for r in range(3):
         for i in range(11): k.append(box((0.48, 0.3, 0.05), (-2.5 + i * 0.5 + (0.1 if r % 2 else -0.0), s * (0.6 - r * 0.21), 2.36 + r * 0.12), DA if (i + r) % 3 else DA2, 0.015, rot=(-s * 0.52, 0, 0)))
-k += [box((2.6, 0.07, 0.36), (0, 0.42, 2.24), WL, 0.05)] + zwei(lambda s: [rohr([(s * 1.1, 0.42, 2.4), (s * 1.1, 0.42, 2.56)], 0.018, SEIL, 5)]) + [box((0.74, 0.03, 0.2), (-1.76 + i * 0.88, 0.262, z), F["Weiss"], 0.008) for i in range(5) for z in (0.33, 1.19)]
+k += [box((2.6, 0.07, 0.25), (0, 0.42, 2.135), WL, 0.04)] + zwei(lambda s: [rohr([(s * 1.1, 0.42, 2.24), (s * 1.1, 0.42, 2.56)], 0.018, SEIL, 5)]) + [box((0.74, 0.03, 0.2), (-1.76 + i * 0.88, 0.262, z), F["Weiss"], 0.008) for i in range(5) for z in (0.33, 1.19)]
 P(k, "FischRegal")
 P([knolle((0, 0, 0), 0.31, 0.03, 0.24, WM, 16, 4), knolle((0, 0.012, 0), 0.275, 0.03, 0.205, WL, 16, 4)], "FischBrett")
 # Kescher: Griff unten, Reif vorn (+Y)
