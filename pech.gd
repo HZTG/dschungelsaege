@@ -75,7 +75,7 @@ func pech_fx(peer: int, art: String) -> void:
 				main.chips(kopf, Color(0.6, 0.85, 0.95), 14)
 				if ich:
 					p.shake(0.4)
-				var auf: Vector3 = o + vor * 1.3 + Vector3(0, 0.12, 0)
+				var auf: Vector3 = o + vor * 1.2 + vor.cross(Vector3.UP) * 1.1 + Vector3(0, 0.12, 0)  # seitlich, sonst verdeckt ihn der eigene Rücken
 				bogen(f, kopf, auf, 0.9, 0.5, func():
 					f.rotation.z = PI / 2
 					var tw := f.create_tween().set_loops(6)
@@ -187,6 +187,6 @@ func posen() -> void:
 			rutscht.clear()
 			klecks_t = minf(klecks_t, 0.01)
 			pech_fx(p.peer_id, a)
-			await get_tree().create_timer({"torte": 0.5, "fisch": 0.6, "schale": 0.35}.get(a, 2.2)).timeout
+			await get_tree().create_timer({"torte": 0.5, "fisch": 1.6, "schale": 0.5}.get(a, 2.2)).timeout
 			Engine.time_scale = 1.0 if a == "affen" else 0.12  # langsam, sonst ist beim Knipsen alles vorbei
 			get_tree().create_timer(3.0, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)])
