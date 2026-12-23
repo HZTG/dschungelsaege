@@ -68,6 +68,10 @@ def main():
         nachher += len(neu)
     if vorher == 0:
         sys.exit("keine importierten Modelle gefunden, bin ich im Projektordner?")
+    for f in sorted(glob.glob("models/*.glb.import")):
+        with open(f) as d:
+            if "modell_import.gd" not in d.read() and "baeume" not in f:
+                print("Hinweis: %s noch ohne modell_import.gd, wird größer und lädt langsamer" % f)
     print("Modelle %.1f MB, vorher %.1f MB" % (nachher / 1e6, vorher / 1e6))
 
 
