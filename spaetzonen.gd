@@ -216,12 +216,12 @@ func eigen_frei_halten(p: Vector3, r := 0.0) -> bool:
 
 ## [Mitte, Radius] aller Plätze (unterholz.gd)
 func kreise() -> Array:
-	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + d.ecken.kreise() + d.bahn.kreise()
+	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + d.ecken.kreise()
 
 
 ## Besondere Bäume rücken aus dem Platz heraus (zonen.weg_vom_ort)
 func weg_davon(p: Vector3, r: float) -> Vector3:
-	for k in kreise():
+	for k in kreise() + d.bahn.nahe(p, r):
 		var weg: Vector3 = main._flat(p - k[0])
 		if weg.length() < k[1] + r:
 			return k[0] + (weg.normalized() if weg.length() > 0.1 else Vector3.RIGHT) * (k[1] + r + 1.5)
