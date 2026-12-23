@@ -51,6 +51,7 @@ var baeume := {}              # Host: verdeckte Bäume -> Zustand vorher
 var vorbild := {}             # peer -> was an der Figur zurückgestellt wird
 var klettert := false
 var stoff_frei := Vector4.ZERO
+var probe := false            # --moment= ist schon gestartet
 var test_ort := Vector3.INF   # nur für Tests
 
 
@@ -321,8 +322,14 @@ func _process(delta: float) -> void:
 	takt -= delta
 	if takt <= 0.0:
 		takt = 0.5
-		if host and not laeuft() and OS.get_cmdline_user_args().is_empty():
-			_plan(0.5)
+		if host and not laeuft():
+			var args := OS.get_cmdline_user_args()
+			if args.is_empty():
+				_plan(0.5)
+			elif not probe:  # --moment=affe: gleich starten
+				for a in args:
+					if a.begins_with("--moment=") and main.local_player:
+						probe = starten(a.get_slice("=", 1))
 		if host and not laeuft() and not baeume.is_empty():
 			_baeume_her()
 	if not laeuft():
@@ -846,3 +853,114 @@ func selbsttest() -> Array:
 		main.local_player.global_position = alt.ort
 	main.prog.erase("mom")
 	return f
+
+
+## Kontrollbilder --momente oder --momente=affe,winzig: [Name, Sekunde, Vorbereitung -> [Standort, Blick], Verwandlung, von hinten]
+func posen(nur: PackedStringArray) -> void:
+	var o := func(v: Vector3) -> Vector3: return ding.welt(v)
+	var bilder := [
+		["umzug_a", 72.0, func(): return [auf(69.0, 2.9), auf(56.0) + Vector3(0, 1.2, 0)]],
+		["umzug_b", 74.0, func():
+			akt.st = [1, 1]
+			return [auf(39.0, 3.2), auf(28.0) + Vector3(0, 1.9, 0)]],
+		["umzug_c", 34.0, func():
+			akt.st = [0, 0]
+			ding.kind_ort = ding._heim()
+			return [auf(lang() * 0.62 + 4.2, 0.0), ding._heim() + Vector3(0, 0.8, 0)]],
+		["regen_a", 55.0, func(): return [auf(38.0, 2.2), auf(24.0) + Vector3(0, 1.4, 0)]],
+		["regen_b", 75.0, func(): return [ding.floss.global_transform * Vector3(0, 0.45, 1.5), auf(ding.floss_s() + 12.0) + Vector3(0, 1.0, 0)], "", true],
+		["regen_c", 60.0, func():
+			akt.st = [0b1101, 3]
+			ding.zeigen()
+			return [ding.kiste_ort(4) + (auf(30.0) - ding.kiste_ort(4)).normalized() * 3.4, ding.kiste_ort(4) + Vector3(0, 0.7, 0)]],
+		["baum_a", 20.0, func():
+			akt.st = [1, 12.0, -1, 0, 0, 5.0]
+			ding.s_bild = 12.0
+			return [auf(20.5, 1.2), auf(13.0) + Vector3(0, 3.4, 0)]],
+		["baum_b", 40.0, func():
+			akt.st = [2, ding._verlust(0), 0, 0, 0, 2.0]
+			ding.s_bild = ding._verlust(0)
+			return [auf(ding._verlust(0) - 9.5, -0.6), auf(ding._verlust(0)) + Vector3(0, 2.5, 0)]],
+		["baum_c", 120.0, func():
+			akt.st = [3, lang() - 3.0, -1, 0, 3, 3.0]
+			ding.s_bild = lang() - 3.0
+			return [auf(lang() - 12.0, 0.5), auf(lang() - 3.0) + Vector3(0, 3.0, 0)]],
+		["affe_a", 20.0, func(): return [o.call(Vector3(1.6, 0, -6.4)), o.call(Vector3(0, 1.5, 0))]],
+		["affe_b", 40.0, func(): return _pose_baum(1.6, 3.0), "affe", true],
+		["affe_c", 50.0, func(): return _pose_baum(0.9, 3.5), "affe"],
+		["winzig_a", 20.0, func(): return [o.call(Vector3(2.2, 0, -6.6)), o.call(Vector3(0, 0.6, 0))]],
+		["winzig_b", 40.0, func(): return [o.call(Vector3(0.35, 0.02, 0.35)), o.call(Vector3(-1.4, 0.5, 2.0))], "winzig", true],
+		["winzig_c", 45.0, func(): return [o.call(Vector3(0.55, 0.02, -0.75)), o.call(Vector3(1.5, 0.3, -2.3))], "winzig"],
+		["winzig_d", 50.0, func(): return [o.call(Vector3(1.6, 0.02, 1.9)), o.call(Vector3(3.0, 0.45, 1.7))], "winzig", true],
+		["holz_a", 40.0, func(): return [auf(8.0), auf(24.0) + Vector3(0, 2.0, 0)], "", true],
+		["holz_b", 45.0, func(): return [ding._wo(2) + richtung(20.0) * -3.4, ding._wo(2) + Vector3(0, 1.1, 0)]],
+		["holz_c", 60.0, func():
+			akt.st = [0b11111, 5]
+			ding.zeigen()
+			return [auf(8.0), auf(24.0) + Vector3(0, 2.0, 0)]],
+		["axt_a", 4.6, func(): return [o.call(Vector3(6.0, 0, -13.0)), o.call(Vector3(0, 9.0, 0))]],
+		["axt_b", 20.0, func(): return [o.call(Vector3(8.0, 0, -8.5)), o.call(Vector3(0, 3.4, -1.0))]],
+		["axt_c", 30.0, func(): return [o.call(Vector3(2.2, 0, -7.0)), o.call(Vector3(0, 1.6, -3.4))], "", true],
+		["axt_d", 40.0, func():
+			akt.st = [20, 1]
+			ding._faellen(1)
+			return [o.call(Vector3(9.0, 0, -9.5)), o.call(Vector3(0, 3.0, 0))]],
+		["stille_a", 34.0, func(): return [auf(6.0), auf(22.0) + Vector3(0, 2.6, 0)]],
+		["stille_b", 60.0, func():
+			akt.st = [(1 << 14) - 1, 14]
+			return [o.call(Vector3(0, 0, 4)), o.call(Vector3(0, 24, -30))]]]
+	for b in bilder:
+		var k: String = b[0].get_slice("_", 0)
+		if nur.is_empty() or k in nur or b[0] in nur:
+			main.shot_posen.append(["mom_" + b[0], _bild.bind(k, b)])
+
+
+func _pose_baum(ab: float, h: float) -> Array:
+	var i := 0
+	var bo: Vector3 = ding.bund_ort(0)
+	for j in akt.st[0].size():
+		if ding.bund_ort(j).y < bo.y:
+			i = j
+			bo = ding.bund_ort(j)
+	var baum: Vector3 = main.tree_pos(akt.st[0][i][0])
+	var weg: Vector3 = main._flat(bo - baum).normalized().rotated(Vector3.UP, 0.7)
+	main.local_player.velocity = Vector3.ZERO
+	klettert = true
+	return [baum + weg * (main.tree_r(akt.st[0][i][0]) + 0.36) + Vector3(0, h, 0), bo if ab < 1.0 else baum + Vector3(0, h, 0)]
+
+
+func _bild(k: String, b: Array) -> void:
+	main.open_overlay("")
+	main.world_event = ""
+	main.unlocked_zone = 12
+	main.day_time = 0.93 if k == "stille" else 0.45
+	d.klima.force = "trocken"
+	if akt.get("k", "") != k:
+		if laeuft():
+			beenden()
+			_baeume_her()
+		seed(165)
+		test_ort = punkt(2, 170.0)
+		main.local_player.global_position = test_ort + Vector3(0, 0.2, 0)
+		starten(k)
+		await get_tree().create_timer(9.0).timeout
+		if not laeuft() or ding == null:
+			print("MOMENT FEHLT ", k)
+			return
+	var f: String = b[3] if b.size() > 3 else ""
+	if f == "":
+		akt.wer.erase(main._my_id())
+	else:
+		akt.wer[main._my_id()] = f
+	t = b[1]
+	_formen(0.0)
+	await get_tree().process_frame
+	var w: Array = b[2].call()
+	t = b[1]
+	var lp = main.local_player
+	var auge: float = (w[0] as Vector3).y + 1.65 * lp.auge_k
+	lp.velocity = Vector3.ZERO
+	main._pose(w[0], w[1], atan2(w[1].y - auge, main._flat(w[0]).distance_to(main._flat(w[1]))))
+	if b.size() > 4:
+		lp.toggle_view()
+		lp.pitch = -0.18
