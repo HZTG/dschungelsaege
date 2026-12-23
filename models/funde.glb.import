@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://clnk2oliocls2"
-path="res://.godot/imported/momente.glb-eb9c97eb7c3fdd9a3ecc2d61acf5ca45.scn"
+uid="uid://1jciiwyeaee5"
+path="res://.godot/imported/funde.glb-820e72276b1139a4fc55394f8e6ef93a.scn"
 
 [deps]
 
-source_file="res://models/momente.glb"
-dest_files=["res://.godot/imported/momente.glb-eb9c97eb7c3fdd9a3ecc2d61acf5ca45.scn"]
+source_file="res://models/funde.glb"
+dest_files=["res://.godot/imported/funde.glb-820e72276b1139a4fc55394f8e6ef93a.scn"]
 
 [params]
 

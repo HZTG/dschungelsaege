@@ -1,9 +1,9 @@
 extends RefCounted
-## Update 165, Momente vom Himmel: die Riesen-Axt und die stille Nacht. (momente.gd plant, moment.gd Grundklasse)
+## Update 165, Momente vom Himmel: die Riesen-Axt und die stille Nacht. (grossmomente.gd plant, grossmoment.gd Grundklasse)
 
 
 ## Eine riesige Axt fällt vom Himmel und steckt fest. Alle ziehen an den Seilen. Kommt sie frei, dreht sie eine Runde und fällt die Bäume rundherum.
-class Axt extends "res://moment.gd":
+class Axt extends "res://grossmoment.gd":
 	const FALL := 7.0
 	const GR := 4.3
 	const RUNDE := 2.6           # Sekunden für die Drehung
@@ -192,7 +192,7 @@ class Axt extends "res://moment.gd":
 
 
 ## Es wird still. Vierzehn Sterne fallen auf den Waldweg. Jeder klingt nach, und oben am Himmel setzen sie sich zu einem Baum zusammen.
-class Stille extends "res://moment.gd":
+class Stille extends "res://grossmoment.gd":
 	const N := 14
 	const LIED := [67, 69, 67, 64, 67, 69, 67, 64, 74, 74, 71, 72, 72, 67]           # "Stille Nacht" (1818, gemeinfrei)
 	const DAUERN := [1.5, 0.5, 1.0, 2.6, 1.5, 0.5, 1.0, 2.6, 2.0, 1.0, 2.6, 2.0, 1.0, 2.6]

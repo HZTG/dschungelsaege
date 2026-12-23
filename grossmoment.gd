@@ -1,8 +1,8 @@
 extends "res://ecke.gd"
-## Update 165: Grundgerüst für einen großen Moment (momente.gd plant und verteilt, Momente: momente_wald, momente_zauber, momente_himmel).
+## Update 165: Grundgerüst für einen großen Moment (grossmomente.gd plant und verteilt, Momente: grossmoment_wald, grossmoment_zauber, grossmoment_himmel).
 ## sp.t = Sekunden seit dem Start (auf allen Rechnern gleich), st() = Stand, den nur der Host ändert (danach sende()).
 
-const MGLB := "res://models/momente.glb"
+const MGLB := "res://models/grossmomente.glb"
 
 
 func st() -> Array:

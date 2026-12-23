@@ -1,10 +1,10 @@
 extends RefCounted
-## Update 165, verzauberte Momente: ein Tag als Affe, winzig klein, alles aus Holz. (momente.gd plant und verwandelt, moment.gd Grundklasse)
+## Update 165, verzauberte Momente: ein Tag als Affe, winzig klein, alles aus Holz. (grossmomente.gd plant und verwandelt, grossmoment.gd Grundklasse)
 const Figuren := preload("res://figuren.gd")
 
 
 ## Auf dem Affen-Altar schwebt eine Zauberbanane. Wer abbeißt, ist ein Affe, klettert auf Bäume und holt Bananen aus den Kronen.
-class Affe extends "res://moment.gd":
+class Affe extends "res://grossmoment.gd":
 	const ZIEL := 10
 	const WINKEN := ["Uh uh! Beiß ab!", "Ah ah! Komm, sei ein Affe!", "Uh! Da oben hängen Bananen!"]
 	var banane: Node3D
@@ -126,7 +126,7 @@ class Affe extends "res://moment.gd":
 
 
 ## Ein Wunderpilz macht winzig. Im Moos liegt ein kleines Land: Ameisen, Eichelhäuser, ein hohler Ast. Sie brauchen Hilfe mit den Krümeln.
-class Winzig extends "res://moment.gd":
+class Winzig extends "res://grossmoment.gd":
 	const KRUEMEL := [Vector3(-2.55, 0.03, -1.5), Vector3(2.55, 0.5, -0.12), Vector3(3.05, 0.02, 2.1), Vector3(-0.9, 0.02, -2.9), Vector3(1.0, 0.02, 3.0), Vector3(-3.25, 0.02, 0.5)]
 	const BAU := Vector3(-1.5, 0, 2.35)
 	const LOCH := Vector3(-1.05, 0.1, 1.1)
@@ -277,7 +277,7 @@ class Winzig extends "res://moment.gd":
 
 
 ## Eine Welle läuft durch den Wald, und alles ist geschnitzt: Bäume, Gras, Affen und du. Sechs Blumen sind noch bunt und holen die Farbe zurück.
-class Holz extends "res://moment.gd":
+class Holz extends "res://grossmoment.gd":
 	const N := 6
 	const WEIT := 210.0
 	var blumen: Array = []
