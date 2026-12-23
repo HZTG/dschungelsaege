@@ -114,22 +114,15 @@ func _gross() -> void:
 
 func _drei() -> void:
 	var ort: Node = m.draussen.insel.ort
-	for k in [["huette", Vector3(22, 0.3, -9), Vector3(30, 0, -20), 0.0], ["spuren", Vector3(8, 0.3, 13), Vector3(33, 0, 21), -0.2], ["huegel", Vector3(-2, 0.3, -4), Vector3(-12, 0, -13), 0.0]]:
+	for k in [] if true else [["huette", Vector3(22, 0.3, -9), Vector3(30, 0, -20), 0.0], ["spuren", Vector3(8, 0.3, 13), Vector3(33, 0, 21), -0.2], ["huegel", Vector3(-2, 0.3, -4), Vector3(-12, 0, -13), 0.0]]:
 		p("insel_" + k[0], func(): await ort._pose(k[1], k[2], k[3]))
 	var g: Node = m.draussen.wald.luecken
 	var mp: Vector3 = m.mega_pos()
-	for z: int in [4, 8, 12, 17, 21]:
+	for z: int in [3, 4, 8, 12, 17, 21, 23]:
 		var k: int = (3 - z % 3) % 3
-		p("luecke_z%d_vor" % z, func():
+		p("luecke_z%d" % z, func():
 			m.day_time = 0.5
-			var o: Vector3 = g.ort(z, k)
-			var weg := PackedInt32Array()
-			for j in m._trees_near(o, 90.0):
-				if m.t_state[j] == 2:
-					weg.append(j)
-			m.set_tree_states.rpc(weg, 0)
-			m._pose(o + Vector3(0, 0.1, 0), mp, 0.2)
-			await warte(3.0))
-		p("luecke_z%d_nach" % z, func():
-			m.set_tree_states.rpc(g.im_weg(g.ort(z, k), z), 2)
-			await warte(3.0))
+			m._pose(g.ort(z, k) + Vector3(0, 0.1, 0), mp, 0.2)
+			await warte(3.0)
+			var c: Camera3D = m.get_viewport().get_camera_3d()
+			print("LUECKBILD z%d fern=%s bei %s" % [z, g.w.fern.visible, c.unproject_position(g.w.fern.global_position + Vector3(0, g.w.fern.scale.y * 60.0, 0))]))

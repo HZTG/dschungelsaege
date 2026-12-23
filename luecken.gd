@@ -3,8 +3,11 @@ extends Node
 ## Der Host nimmt dafür nach dem Start ein paar Bäume weg. Gespeichert wird nichts,
 ## die Stellen sind in jeder Welt dieselben.
 
-const HALB := 3.4          # so breit ist die Gasse zu jeder Seite vorn, hinten wird sie weiter
+const HALB := 4.0          # so breit ist die Gasse zu jeder Seite vorn, hinten wird sie weiter
 const VOR := 5.0           # auch ein Stück hinter dem Weg ist frei
+
+const WEIT := 130.0        # weiter hinten sind die Bäume im Bild klein genug
+const KRONE := 0.55        # so viel von seiner Höhe darf der Wald verdecken: Gesicht und Krone bleiben frei
 
 var main: Node
 var w: Node            # waldzonen.gd
@@ -37,16 +40,16 @@ func ort(z: int, k: int) -> Vector3:
 
 
 ## Die Bäume, die hier den Blick verstellen
-func im_weg(p: Vector3, z: int) -> PackedInt32Array:
+func im_weg(p: Vector3) -> PackedInt32Array:
 	var zu: Vector3 = main._flat(main.mega_pos() - p).normalized()
-	var weit := (6.5 + 0.9 * z) * 2.4
+	var hoch: float = w.fern_hoehe(main._flat(main.mega_pos() - p).length()) * KRONE
 	var im := PackedInt32Array()
-	for j in main._trees_near(p + zu * weit * 0.5, weit * 0.5 + VOR):
+	for j in main._trees_near(p + zu * WEIT * 0.5, WEIT * 0.5 + VOR):
 		if main.t_state[j] != 0 or j in w.riesen.baum.values():
 			continue
 		var ab: Vector3 = main._flat(main.tree_pos(j) - p)
 		var vorn := ab.dot(zu)
-		if vorn > -VOR and vorn < weit and absf(ab.cross(zu).y) < HALB + vorn * 0.09 + main.tree_r(j):
+		if vorn > -VOR and vorn < WEIT and main.tree_h(j) > maxf(vorn, 1.0) * hoch and absf(ab.cross(zu).y) < HALB + vorn * 0.09 + main.tree_r(j):
 			im.append(j)
 	return im
 
@@ -64,7 +67,7 @@ func _process(_delta: float) -> void:
 	if offen.is_empty():
 		return
 	var s: Array = offen.pop_back()  # eine Stelle je Bild suchen, dann alle Bäume auf einmal wegnehmen
-	ids.append_array(im_weg(ort(s[0], s[1]), s[0]))
+	ids.append_array(im_weg(ort(s[0], s[1])))
 	if offen.is_empty() and not ids.is_empty():
 		main.set_tree_states.rpc(PackedInt32Array(ids), 2)
 
@@ -77,6 +80,6 @@ func selbsttest() -> Array:
 		var p := ort(e[0], e[1])
 		if main.zone_at(p) != e[0]:
 			f.append("luecken: Stelle %s liegt in Zone %d" % [e, main.zone_at(p)])
-		weg += im_weg(p, e[0]).size()
+		weg += im_weg(p).size()
 	print("LUECKEN %d Stellen, noch %d Bäume im Weg, %d Bäume insgesamt" % [s.size(), weg, main.t_pos.size()])
 	return f
