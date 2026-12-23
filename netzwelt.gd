@@ -359,10 +359,71 @@ func gast_weg(id: int, p: Node3D) -> bool:
 		return true   # Host macht zu, alle gehen
 	if l.is_empty() or l.name == "" or l.has("tschuess") or l.wer == "":
 		return false
-	weg[l.wer + l.name] = {"holz": main.carry_list.get(id, []).duplicate(true), "wirkung": main.buffs.get(id, {}).duplicate(), "pos": p.global_position, "bis": Time.get_ticks_msec() + AUFHEBEN_MS}
+	weg[l.wer + l.name] = {"name": l.name, "holz": main.carry_list.get(id, []).duplicate(true), "wirkung": main.buffs.get(id, {}).duplicate(), "pos": p.global_position, "bis": Time.get_ticks_msec() + AUFHEBEN_MS}
 	main.notify.rpc("%s hat die Verbindung verloren. Die Stämme sind sicher aufgehoben." % l.name)
 	_sag("WEG %s holz=%d" % [l.name, weg[l.wer + l.name].holz.size()])
 	return true
+
+
+## Host, beim Speichern: was jeder gerade trägt und schiebt und welche Wirkungen noch laufen. {Name: {sack, karre, wirkung (Restsekunden)}}
+## Wer länger weg ist, dessen Sachen bleiben liegen, bis er wiederkommt.
+func mitnahme() -> Dictionary:
+	var alle: Dictionary = main.prog.get("mitnahme", {}).duplicate()
+	var jetzt := Time.get_ticks_msec() / 1000.0
+	for p in main.players_node.get_children():
+		var id: int = p.peer_id
+		if id != 1 and not p.has_meta("hallo"):  # sein Name ist noch nicht da
+			continue
+		alle[main._pname(id)] = _gepaeck(main.carry_list.get(id, []), main.holz2.karre_liste.get(id, []), main.buffs.get(id, {}), jetzt)
+	for k in weg:  # Verbindung verloren: seine Stämme hebt der Host noch auf
+		alle[weg[k].name] = _gepaeck(weg[k].holz, [], weg[k].wirkung, jetzt)
+	for n in alle.keys():
+		if alle[n].is_empty():
+			alle.erase(n)
+	return alle
+
+
+func _gepaeck(sack: Array, karre: Array, wirkung: Dictionary, jetzt: float) -> Dictionary:
+	var d := {}
+	if not sack.is_empty():
+		d["sack"] = sack.duplicate(true)
+	if not karre.is_empty():
+		d["karre"] = karre.duplicate(true)
+	var w := {}
+	for b in wirkung:
+		if float(wirkung[b]) - jetzt > 1.0:
+			w[b] = float(wirkung[b]) - jetzt
+	if not w.is_empty():
+		d["wirkung"] = w
+	return d
+
+
+## Aus main._restore_inv: er ist wieder da und bekommt sein Holz zurück, genau einmal
+func mitnahme_geben(id: int, name: String) -> void:
+	var alle = main.prog.get("mitnahme")
+	if not alle is Dictionary or not alle.get(name) is Dictionary:
+		return
+	var d: Dictionary = alle[name]
+	alle.erase(name)
+	var sack := _staemme(d.get("sack"))
+	if not sack.is_empty():
+		main._set_carry_list(id, sack)
+	main.holz2.karre_liste[id] = _staemme(d.get("karre"))
+	if d.get("wirkung") is Dictionary:
+		main.buffs[id] = main.buffs.get(id, {})
+		for b in d.wirkung:
+			main.buffs[id][b] = Time.get_ticks_msec() / 1000.0 + float(d.wirkung[b])
+		main._send_inv(id)
+
+
+## JSON kennt nur Kommazahlen: Zone und Güte wieder ganz
+func _staemme(l) -> Array:
+	var out := []
+	if l is Array:
+		for x in l:
+			if x is Array and x.size() >= 2:
+				out.append([int(x[0]), float(x[1])] + ([int(x[2])] if x.size() > 2 else []))
+	return out
 
 
 func _weg_takt() -> void:
@@ -634,4 +695,30 @@ func selbsttest() -> Array:
 		f.append("Netzwelt: zu große Welt angenommen")
 	if not KOPIE.kopf_ok(main.prog.get("welt")):
 		f.append("Netzwelt: Welt ohne Nummer")
+	# Holz im Rucksack und in der Karre übersteht Beenden und Laden, genau einmal
+	var ich: String = main._pname(1)
+	var war := [main.carry_list.get(1, []).duplicate(true), main.holz2.karre_liste.get(1, []).duplicate(true), main.buffs.get(1, {}).duplicate(), main.prog.get("mitnahme"), weg.duplicate(true)]
+	main._set_carry_list(1, [[1, 5.0, 2], [2, 7.5]])
+	main.holz2.karre_liste[1] = [[1, 4.0]]
+	main.buffs[1] = {"power": Time.get_ticks_msec() / 1000.0 + 90.0, "speed": 0.0}
+	weg["xGast"] = {"name": "Gast", "holz": [[3, 9.0]], "wirkung": {}}
+	var stand: Dictionary = JSON.parse_string(JSON.stringify(main.spielstand())).prog.mitnahme
+	weg = war[4]
+	main._set_carry_list(1, [])
+	main.holz2.karre_liste.erase(1)
+	main.buffs[1] = {}
+	main.prog["mitnahme"] = stand
+	mitnahme_geben(1, ich)
+	if main.carry_list[1] != [[1, 5.0, 2], [2, 7.5]] or main.holz2.karre_liste.get(1, []) != [[1, 4.0]] or not main._srv_buff(1, "power") or main._srv_buff(1, "speed"):
+		f.append("Netzwelt: Holz beim Laden %s %s %s" % [main.carry_list[1], main.holz2.karre_liste.get(1), main.buffs[1]])
+	main._set_carry_list(1, [])
+	mitnahme_geben(1, ich)
+	if not main.carry_list[1].is_empty() or not main.prog.mitnahme.has("Gast") or main.prog.mitnahme.Gast.sack.size() != 1:
+		f.append("Netzwelt: Holz doppelt oder vom Gast vergessen")
+	main._set_carry_list(1, war[0])
+	main.holz2.karre_liste[1] = war[1]
+	main.buffs[1] = war[2]
+	main.prog.erase("mitnahme")
+	if war[3] != null:
+		main.prog["mitnahme"] = war[3]
 	return f

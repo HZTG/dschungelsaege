@@ -818,3 +818,12 @@ func posen() -> void:
 		c.global_position = d.node.global_transform * Vector3(-0.6, 2.4, -6.4)
 		c.look_at(d.node.global_transform * Vector3(-0.6, 1.0, 0))
 		c.make_current.call_deferred())
+	main.shot_posen.append(["k179_rodeln", func():
+		main.local_player.cam.make_current()
+		var r: Node = fk.rodeln
+		await r.insel.ort._pose(Vector3(8.5, 0.4, -20), Vector3(0, 0, -72), 0.16)
+		her.call({"w": 3, "l": 5, "hut": "kasi"}, "lauf", "rodeln")
+		r.stand("start", [main._my_id()], [])
+		if main.local_player.first_person:
+			main.local_player.toggle_view()
+		await get_tree().create_timer(r.START_S + 1.6).timeout])

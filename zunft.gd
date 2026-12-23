@@ -68,7 +68,7 @@ func daten(name: String) -> Dictionary:
 ## Tagesaufgabe einer Rolle: [Ziel, Text] (wechselt jeden Tag, wird mit der Stufe größer)
 func aufgabe(k: String, lv: int) -> Array:
 	var a: Array = AUFGABEN.get(k, [[10, "%d"]])
-	var tag := int(Time.get_unix_time_from_system() / 86400.0)
+	var tag: int = main.echter_tag()
 	var e: Array = a[(tag + ROLLEN.find(k)) % a.size()]
 	var ziel := int(ceil(float(e[0]) * (1.0 + 0.5 * stufe(lv))))
 	var n := ziel / 3 if k == "angler" else ziel

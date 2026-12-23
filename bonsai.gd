@@ -73,7 +73,7 @@ func req_giessen(who: String) -> void:
 	var s: int = main._sender()
 	var d: Dictionary = alle()[who]
 	if str(d.giess) == fk.heute():
-		main._tell(s, "Die Erde ist noch feucht. Morgen darf wieder gegossen werden.")
+		main._tell(s, "Die Erde ist noch feucht. Ab Mitternacht (echte Uhr) darf wieder gegossen werden.")
 		return
 	d.giess = fk.heute()
 	d.tage = int(d.tage) + 1

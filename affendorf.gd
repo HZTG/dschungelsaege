@@ -657,7 +657,7 @@ func req_tausch() -> void:
 	if not _nah(s, w(BEUTE), 6.0):
 		return
 	if not fk.heute_frei(s, "affentausch", TAUSCH_TAG):
-		main._tell(s, "Trudi: \"Für heute ist der Haufen sortiert. Komm morgen wieder!\"")
+		main._tell(s, "Trudi: \"Für heute ist der Haufen sortiert. Komm morgen früh im Camp wieder!\"")
 		return
 	if int(main.inv.get(s, {}).get("banane", 0)) < 1:
 		main._tell(s, "Trudi tauscht nur gegen eine Banane.")
