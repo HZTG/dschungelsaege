@@ -13,6 +13,9 @@ const REIHE := [
 	["teamtag", 5, "An der Nordstraße stehen zwei leere Holzgestelle, ein blaues und ein rotes. Wer stapelt schöner?"],
 	["auftrag", 6, "Am Platz hängt ein roter Kasten mit geheimen Aufträgen. Psst!"],
 	["tauziehen", 7, "Am Angelteich liegt ein dickes Tau. Die Affen warten schon auf der anderen Seite."],
+	["fotowett", 8, "Am großen Tor im Norden vom Camp hängt jetzt ein Bilderrahmen. Wer macht das beste Foto der Woche?"],  # Update 168
+	["flagge", 9, "Am Fahnenmast stehen Farben. Dort könnt ihr eure eigene Flagge malen."],
+	["kuerbisball", 10, "Im Norden vom Camp ist jetzt ein kleiner Fußballplatz. Gespielt wird mit einem Kürbis!"],
 	# Update 168 Einfälle (einfallort.gd). %s = Himmelsrichtung vom Lagerfeuer aus
 	["schwein", 2, "Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben."],
 	["witzbaum", 3, "Im Wald %s steht ein Baum mit roter Fliege. Er sagt, er kennt Witze."],

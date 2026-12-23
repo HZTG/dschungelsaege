@@ -31,7 +31,7 @@ const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer"]
 const WOZU := {"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
 	"AussichtsTurm": "Zusammen bauen und weit schauen", "Rangtafel": "Wer hat am meisten gefällt?", "Windrad": "Dreht sich im Wind", "HolzTurm": "Holz stapeln, bis es wackelt", "MessTafel": "Die dicksten Bäume",
 	"HelferWerkplatz": "Hier arbeiten die Helfer", "BerufsTafel": "Helfer lernen Berufe", "ZunftTafel": "Zünfte der Helfer", "Kohlenmeiler": "Aus Holz wird Kohle", "Laster": "Fährt dein Holz weg", "Abschiedstafel": "Neu anfangen mit Sternen",
-	"Bowling": "Ein Stamm rollt auf zehn Fässer", "GeheimKasten": "Lustige Aufgaben, abends wird geraten", "TeamTag": "Wer stapelt den schöneren Holzstapel?", "Tauziehen": "Ihr gegen die Affen"}
+	"Bowling": "Ein Stamm rollt auf zehn Fässer", "GeheimKasten": "Lustige Aufgaben, abends wird geraten", "TeamTag": "Wer stapelt den schöneren Holzstapel?", "Tauziehen": "Ihr gegen die Affen", "FotoTor": "Jede Woche ein Thema", "KuerbisPlatz": "Fußball mit einem Kürbis"}
 
 var baum: Node3D
 var baum_mi: MeshInstance3D

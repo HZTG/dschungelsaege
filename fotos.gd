@@ -363,7 +363,7 @@ func _ausloesen() -> void:
 	fk.tierbuch.foto(bytes)  # Update 163: ist ein Tier drauf, kommt es ins Tierbuch
 	blitz.rpc(lp.global_position + Vector3(0, 1.7, 0) if lp else Vector3.ZERO)
 	main.notify_local("Klick! %s hängt an der Foto-Wand und klebt im Album. %s" % [MOTIV_NAME.get(m, "Foto"),
-		("Großes Bild: " + ProjectSettings.globalize_path(pfad)) if platz_da else "Der Ordner für große Bilder ist voll (%d Stück), dieses liegt nur im Spiel." % ORIGINALE_MAX])
+		("Großes Bild: " + pfad.get_file()) if platz_da else "Der Ordner für große Bilder ist voll (%d Stück), dieses liegt nur im Spiel." % ORIGINALE_MAX])
 	if modus == 0:  # frei und Selfie: Kamera bleibt oben fürs nächste Bild
 		knipst = true
 		await get_tree().create_timer(1.0).timeout  # Blitz, Ruck und Kurbel sehen, dann die Kamera runter
@@ -458,14 +458,14 @@ func req_foto(bytes: PackedByteArray, m: String) -> void:
 	var al: Array = fw.get("album", l.duplicate(true))  # alter Spielstand: die Wand-Fotos kleben schon im Album
 	var pl: Node3D = main._player(s)
 	l.append({"id": id, "von": main._pname(s), "motiv": m})
-	al.append({"id": id, "von": main._pname(s), "motiv": m, "z": main.zone_at(pl.global_position) if pl and main._dist_c(pl.global_position) > main.ZR[0] else 0})
+	al.append({"id": id, "von": main._pname(s), "motiv": m, "t": snappedf(main.day_time, 0.01), "z": main.zone_at(pl.global_position) if pl and main._dist_c(pl.global_position) > main.ZR[0] else 0})
 	var raus := []
 	while l.size() > PLAETZE:
 		raus.append(int(l.pop_front().id))
 	while al.size() > ALBUM_MAX:
 		raus.append(int(al.pop_front().id))
 	for r in raus:
-		if not (l + al).any(func(e): return int(e.id) == r) and not fk.team.rueck.braucht(r):
+		if not (l + al).any(func(e): return int(e.id) == r) and not fk.team.rueck.braucht(r) and not fk.fotowett.braucht(r):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, r]))
 	fw["liste"] = l
 	fw["album"] = al
@@ -473,6 +473,7 @@ func req_foto(bytes: PackedByteArray, m: String) -> void:
 	if m == "gruppe":
 		fk.team.foto_fertig(s, id)  # Update 161: kommt auch ins Erinnerungsbuch
 	bild.rpc(id, bytes)
+	fk.fotowett.neu(s, al.back())  # Update 168
 	main.sync_prog.rpc(main.prog)
 	if m != "":
 		fk.ereignis(s, "foto_" + m)
@@ -503,7 +504,7 @@ func bild(id: int, bytes: PackedByteArray) -> void:
 		return
 	bilder[id] = ImageTexture.create_from_image(img)
 	for alt_id in bilder.keys():  # Bilder, die nirgends mehr kleben, aus dem Speicher
-		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id) and not fk.team.rueck.braucht(alt_id):
+		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id) and not fk.team.rueck.braucht(alt_id) and not fk.fotowett.braucht(alt_id):
 			bilder.erase(alt_id)
 	sig = ""
 	if album_offen:
