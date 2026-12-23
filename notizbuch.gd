@@ -214,6 +214,8 @@ func _sammeln(s: Control, blatt: int) -> void:
 
 func _freunde(s: Control) -> void:
 	_kopf(s, "Freunde")
+	if main.stats.is_empty():
+		_buch().text(s, "Noch keine Zahlen. Fällt ein paar Bäume!", Rect2(60, 330, 480, 90), 30, BRAUN)
 	var y := 96.0
 	for n in main.stats.keys().slice(0, 5):
 		var st: Dictionary = main.stats[n]

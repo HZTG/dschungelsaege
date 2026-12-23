@@ -274,10 +274,11 @@ func selbsttest() -> Array:
 		return f
 	var alt: Vector3 = l.global_position
 	var altp := p
-	var a: float = main.trail_angle(0, lerpf(main.ZR[1], main.ZR[2], 0.6))
-	l.global_position = main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.6))
+	var q: float = lerpf(main.ZR[1], main.ZR[2], 0.6)
 	p = {}
-	if not range(4).any(func(_i): return kommen(l)):
+	if not range(main.TRAILS * 2).any(func(k):  # an irgendeinem Weg: neben einem einzelnen ist manchmal alles zugewachsen
+			l.global_position = main._at_q(main.trail_angle(k % main.TRAILS, q), q)
+			return kommen(l)):
 		f.append("schwein findet keine Stelle")
 	else:
 		var halte := 0

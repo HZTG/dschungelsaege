@@ -1,1 +1,1 @@
-[{"name": "self", "bild": false, "minuten": 14, "args": "--host --port=7000 --selftest"}, {"name": "riese", "bild": true, "minuten": 12, "args": "--host --port=7000 --shot --deutsch --lowq --nohud --letzte=13 --wait=12"}, {"name": "buch", "bild": true, "minuten": 12, "args": "--host --port=7000 --shot --deutsch --lowq --spass=notizbuch --wait=8"}]
+[{"name": "self", "bild": false, "minuten": 14, "args": "--host --port=7000 --selftest"}]

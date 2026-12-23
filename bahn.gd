@@ -876,17 +876,17 @@ func selbsttest() -> Array:
 		if tk.x != 3:
 			tm.append([d.neu._plaetze[tk].p, tk.y / 10.0 + 14.0])
 	var tl := []
-	for tx in range(-60, 61):
-		for tz in range(-60, 61):
-			var tp: Vector3 = d.neu.FEST[3] + Vector3(tx, 0, tz)
-			if main.zone_at(tp) != 3 or main._on_trail(tp, 8.8) or d.frei_halten(tp) or frei_halten(tp, 5.4):
+	for tx in range(-30, 31):
+		for tz in range(-30, 31):
+			var tp: Vector3 = d.neu.FEST[3] + Vector3(tx, 0, tz) * 0.2
+			if main.zone_at(tp) != 3 or main._on_trail(tp, 8.8) or d.frei_halten(tp) or frei_halten(tp, 4.7):
 				continue
 			var lu: float = d.neu._luft(tp, 6.2)
 			for mm in tm:
 				lu = minf(lu, main._flat(tp).distance_to(main._flat(mm[0])) - float(mm[1]) - 6.2)
 			if lu > -0.6:
 				tl.append([snappedf(tp.distance_to(d.neu.FEST[3]), 0.1), snappedf(lu, 0.01), tp, main._on_trail(tp, 28.0)])
-	tl.sort_custom(func(ta, tb): return ta[0] < tb[0])
+	tl.sort_custom(func(ta, tb): return ta[1] > tb[1])
 	print("TEMPPLATZ alt ", d.neu._luft(d.neu.FEST[3], 6.2), " neu ", tl.slice(0, 25))
 	for z in d.neu.FEST:  # die festen Plätze aus Update 168
 		if frei_halten(d.neu.FEST[z], 3.0):
