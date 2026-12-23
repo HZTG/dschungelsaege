@@ -116,9 +116,14 @@ func gefaellt(peer: int, idx: int) -> void:
 
 
 ## Host (beute.on_special): Boss, Wächter, Ent, Mega
+## Ein Riese fällt selten allein: es zählt für alle, die eben noch daneben mitgehackt haben
 func riese(peer: int, _art: String) -> void:
-	if main.beute.opa_hand(main._pname(peer)):
-		fort(peer, "riese")
+	var o: Node3D = main._player(peer)
+	for p in main.players_node.get_children():
+		if not main.beute.opa_hand(main._pname(p.peer_id)):
+			continue
+		if p.peer_id == peer or o and Time.get_ticks_msec() - int(main.last_hit.get(p.peer_id, -99999)) < 15000 and p.global_position.distance_to(o.global_position) < 25.0:
+			fort(p.peer_id, "riese")
 
 
 ## Host, jeder Schlag (main.req_chop): Donner-Axt
