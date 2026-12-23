@@ -77,6 +77,7 @@ func _host() -> void:
 		return
 	var p := platz_suchen()
 	if p == Vector3.INF:
+		acc = -30.0  # gerade steht überall jemand, später wieder
 		return
 	var vor: Array = st().get("vor", []) if st().get("vor") is Array else []
 	var frei_: Array = ARTEN.keys().filter(func(a): return not a in vor)

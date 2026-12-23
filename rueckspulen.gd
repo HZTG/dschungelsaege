@@ -186,7 +186,7 @@ func _film(r: Array, alt: Array) -> void:
 		main.funktionen.campmitte.probe_zone = 0
 		main.film.kam.environment = null
 	var tage := int(main.draussen.klima.tage()) + 1
-	main.film.szene(dauer, fahrt, "SO IST EUER CAMP GEWACHSEN", "%d Gebäude in %d Tagen" % [r.size(), tage], dauer - ENDE + 0.8, tick, ende)
+	main.film.szene(dauer, fahrt, "SO IST EUER CAMP GEWACHSEN", "%d Gebäude an einem Tag" % r.size() if tage == 1 else "%d Gebäude in %d Tagen" % [r.size(), tage], dauer - ENDE + 0.8, tick, ende)
 	var u: Environment = main.get_viewport().world_3d.environment
 	if u:  # von so weit oben läge sonst alles im Dunst
 		u = u.duplicate()
@@ -243,3 +243,14 @@ func posen() -> void:
 				los()
 			while main.film.an and main.film.t < e[1]:
 				await get_tree().process_frame])
+	main.shot_posen.append(["haenger_liste", func():
+		var h: Node = main.komfort.haenger
+		var alt: Array = h.liste
+		h.liste = [{"a": "taste", "o": "Camp, bei: Werkstatt", "w": "[E] Säge verbessern", "n": 6.0, "s": 20.0, "m": 14.0, "x": 0.0, "z": 0.0}, {"a": "ziel", "o": "Zone 1", "w": "Verkauf dein Holz", "n": 1.0, "s": 660.0, "m": 21.0, "x": 0.0, "z": 0.0}, {"a": "steht", "o": "Zone 2", "w": "", "n": 1.0, "s": 180.0, "m": 33.0, "x": 0.0, "z": 0.0}]
+		main.einst_tab = 4
+		main.open_overlay("einstellungen")
+		main.overlay_layer.visible = true
+		main.overlay.visible = true
+		await get_tree().create_timer(0.9).timeout
+		h.liste = alt
+		main.einst_tab = 0])
