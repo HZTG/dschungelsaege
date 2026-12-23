@@ -120,11 +120,11 @@ func _ende() -> void:
 	var weg := []
 	for z in zonen_t:
 		weg.append("z%d %.1f" % [z, zonen_t[z]])
+	print("SIMBOT WUNDER %d von 12 wach, Bäume %s" % [main.funktionen.wunder.anzahl(), main.prog.get("wunder", {}).get("n", {})])
 	var je := []
 	for i in meld_n.size():
 		je.append(int(meld_n[i] if meld_n[i] else 0) - int(meld_n[i - 1] if i > 0 and meld_n[i - 1] else 0))
 	print("SIMBOT MELDUNGEN je 10 min: %s" % [je])
-	print("SIMBOT WUNDER %d von 12 wach, Bäume %s" % [main.funktionen.wunder.anzahl(), main.prog.get("wunder", {}).get("n", {})])
 	print("SIMBOT WEG %s %s" % [", ".join(weg), "Mega-Baum %.1f" % (uhr / 3600.0) if main.won else ""])
 	print("SIMBOT ERFOLGE %d von %d, offen: %s" % [main.prog.get("erf", []).size(), main.ERFOLGE.size(), ", ".join(main.ERFOLGE.filter(func(e): return not e[0] in main.prog.get("erf", [])).map(func(e): return e[0]))])
 	print("SIMBOT ende nach %.1f Std (%d Bilder)" % [uhr / 3600.0, bilder])
