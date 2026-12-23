@@ -48,6 +48,9 @@ func naechstes() -> Dictionary:
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s
+	var kd: Array = m.funktionen.kasduell.ziel() if m.funktionen else []  # Update 179: Kasimirs Herausforderung läuft
+	if not kd.is_empty():
+		return _z("kasduell", "ks_kopf", kd[0], kd[1], kd[2], "Kasimir", true)
 	var wu: Dictionary = m.funktionen.campmitte.wunsch if m.funktionen and m.funktionen.campmitte else {}  # Update 176: auf der Holztafel angetippt
 	if not wu.is_empty():
 		return _z("wunsch_" + wu.id, wu.icon, wu.name, "Folge den gelben Pfeilen." if m.money >= wu.preis else "Folge den gelben Pfeilen. Dein Geld reicht noch nicht.", wu.pos, wu.ort, true)
