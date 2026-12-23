@@ -50,6 +50,7 @@ const PLAN := {
 	"Bowling": [60.9, 256.8, 180.0, 6.4, 17.4, "Bowling", "spass"],
 	"TeamTag": [-6.3, 230.4, -90.0, 11.0, 4.0, "Blau gegen Rot", "abenteuer"],
 	"Tauziehen": [35.1, 224.1, 180.0, 5.0, 2.4, "Tauziehen", "spass"],
+	"FotoTor": [-5.05, 285.3, -90.0, 4.8, 1.3, "Bild der Woche", "mitte"],  # Update 168
 	# Handwerk
 	"schmiede": [19.9, 278.8, 0.0, 11.8, 7.2, "Schmiede", "handwerk"],
 	"WerkzeugWand": [34.8, 293.7, 180.0, 3.0, 1.0, "Werkzeug-Wand", "handwerk"],
