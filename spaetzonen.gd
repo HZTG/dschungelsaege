@@ -128,7 +128,7 @@ func _meiden(z: int) -> Array:
 
 
 func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
-	if z == 25:  # das Lager steht genau vor dem Mega-Baum, vorne ist Süden
+	if z == 25 and r <= 0.0:  # das Lager steht genau vor dem Mega-Baum, vorne ist Süden
 		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(8.0, 0, 21.0), "k": 0, "seite": 1.0, "frei": 5.0}
 	if r <= 0.0:
 		r = DINGE[z][2]

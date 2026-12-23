@@ -195,7 +195,7 @@ func ziel() -> Dictionary:
 # ---------------------------------------------------------------- Helfer
 
 func lteil(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
-	return teil(mesh, pos, ry, eltern, LG)
+	return teil_aus(LG, mesh, pos, ry, eltern)
 
 
 ## Drehpunkt mit Kind-Modell

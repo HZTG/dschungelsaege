@@ -17,7 +17,7 @@ const AST_W := [60.0, 180.0, 300.0]
 const HOCH := 21.0           # Plattform, gleiche Zahl wie in art/letzte.py
 const BALKON := 9.0
 const KISTE := Vector3(11.2, 0, -7.0)
-const HORN := Vector3(-5.5, 0, -13.5)
+const HORN := Vector3(-10.0, 0, -15.5)
 const BANK := Vector3(12.0, 0, -11.0)
 const ZELT := Vector3(-13.0, 0, -9.0)
 const FEUER := Vector3(-8.5, 0, -10.5)
@@ -861,6 +861,8 @@ func _baum_da() -> void:
 		var neu_: Mesh = main.glb_mesh(LG, "MMStamm")
 		if st.mesh != neu_:  # Stamm ohne die alten Wurzeln, die neuen kann man durchhacken
 			st.mesh = neu_
+		var gesicht: Node3D = main.specials[0].face
+		gesicht.position.y = 7.2 if friedlich() and anteil(0) + float(s() == 8) > 0.0 else 9.0  # unter dem Balkon hervor schauen
 	if node:
 		zeigen()
 
@@ -1286,17 +1288,18 @@ func selbsttest() -> Array:
 
 func bilder() -> Array:
 	return [
-		["", 0.5, P(6, 34.0, 1.0), Vector3(0, 11.0, 0), 0.14, _stell.bind(0, 1, [], "")],
-		["_wurzeln", 0.5, P(16, 24.0, 1.0), Vector3(0, 4.0, 0), 0.06, _stell.bind(1, 3, [1.0, 0.6, 0.0, 0.0, 0.3], "")],
-		["_keile", 0.5, P(86, 17.0, 0.6), P(75, 5.0, 2.4), 0.04, _stell.bind(2, 3, [0.7, 0.05, 0.0, 0.0], "")],
-		["_oben", 0.5, P(32, 7.0, HOCH + 0.3), P(75, 6.0, HOCH + 2.6), 0.12, _stell.bind(3, 3, [0.0, 0.0, 0.0], "")],
+		["", 0.5, Vector3(3.0, 0.6, -21.0), Vector3(-2.0, 0, -2.0), 0.16, _stell.bind(0, 1, [], "")],
+		["_wurzeln", 0.5, P(16, 19.0, 0.6), Vector3(0, 4.0, 0), 0.1, _stell.bind(1, 3, [1.0, 0.6, 0.0, 0.0, 0.3], "")],
+		["_keile", 0.5, P(86, 14.0, 0.6), P(75, 5.0, 2.4), 0.06, _stell.bind(2, 3, [0.7, 0.05, 0.0, 0.0], "")],
+		["_oben", 0.5, P(18, 7.2, HOCH + 0.3), P(72, 8.0, HOCH + 2.6), 0.18, _stell.bind(3, 3, [0.0, 0.0, 0.0], "")],
 		["_tiere", 0.5, P(150, 20.5, 1.2), P(180, 8.0, 1.2), 0.02, _stell.bind(4, 3, [0.0, 1.0, 0.0, 0.0, 1.0, 0.0], "")],
-		["_hoehle", 0.5, Vector3(0.8, 0.3, -11.5), Vector3(0, 2.0, -5.0), 0.05, _stell.bind(6, 3, [], "")],
-		["_wahl", 0.5, Vector3(0, 0.6, -23.0), Vector3(0, 2.4, 0), 0.06, _stell.bind(6, 3, [], "")],
-		["_schnitt", 0.5, P(-20, 26.0, 1.2), Vector3(0, 9.0, 0), 0.12, _stell.bind(7, 3, [0.6], "faellen")],
-		["_stumpf", 0.42, P(12, 15.0, 2.2), Vector3(0, 2.2, 0), 0.0, _stell.bind(8, 3, [], "faellen")],
-		["_haus", 0.42, P(10, 27.0, 2.0), Vector3(0, 9.5, 0), 0.12, _stell.bind(8, 3, [], "stehen")],
-		["_haus_n", 0.95, P(-14, 25.0, 3.0), Vector3(0, 9.5, 0), 0.1, _stell.bind(8, 3, [], "stehen")]]
+		["_hoehle", 0.5, Vector3(-0.5, 0.1, -9.8), Vector3(0, 2.0, -5.0), 0.06, _stell.bind(6, 3, [], "")],
+		["_wahl", 0.5, Vector3(0, 0.6, -21.0), Vector3(0, 2.4, 0), 0.08, _stell.bind(6, 3, [], "")],
+		["_schnitt", 0.5, Vector3(-4.0, 0.6, -20.0), Vector3(0, 9.0, 0), 0.25, _stell.bind(7, 3, [0.6], "faellen")],
+		["_stumpf", 0.42, P(12, 13.0, 1.4), Vector3(0, 2.2, 0), 0.0, _stell.bind(8, 3, [], "faellen")],
+		["_haus", 0.42, Vector3(4.0, 0.6, -20.0), Vector3(0, 9.5, 0), 0.26, _stell.bind(8, 3, [], "stehen")],
+		["_haus_n", 0.95, Vector3(-3.0, 0.6, -19.0), Vector3(0, 9.5, 0), 0.28, _stell.bind(8, 3, [], "stehen")],
+		["_balkon", 0.42, P(20, 7.4, BALKON + 0.3), P(-30, 7.0, BALKON + 1.0), 0.0, _stell.bind(8, 3, [], "stehen")]]
 
 
 func _stell(st: int, k: int, d: Array, e: String) -> void:
@@ -1308,6 +1311,7 @@ func _stell(st: int, k: int, d: Array, e: String) -> void:
 	wahl_st = [1, 0, 1, 3.0]
 	_baum_da()
 	_wahl_text()
+	main.draussen.wald.sturm = sturm_k()
 	if st in [1, 3, 7]:
 		blitz()
 		blitz_t = 9.0
