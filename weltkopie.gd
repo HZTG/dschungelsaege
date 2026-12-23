@@ -119,7 +119,7 @@ static func pruefen(text: String) -> Dictionary:
 
 ## Datei samt früheren Ständen und Bild weg
 static func _loeschen(pfad: String) -> void:
-	for p in [pfad, pfad + ".tmp", pfad + ".kaputt", WELTEN.bild_pfad(pfad)] + range(1, SPEICHER.ALTE + 1).map(func(n): return SPEICHER.alt(pfad, n)):
+	for p in [pfad, pfad + ".tmp", pfad + ".kaputt", WELTEN.bild_pfad(pfad)] + range(1, SPEICHER.VORWELT + 1).map(func(n): return SPEICHER.alt(pfad, n)):
 		SPEICHER._weg(p)
 
 

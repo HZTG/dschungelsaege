@@ -65,7 +65,7 @@ static func datei_benennen(pfad: String, t: String) -> bool:
 
 ## Host, gleich nach dem Anlegen einer neuen Welt
 func neue_welt() -> void:
-	SPEICHER.festhalten(main.save_path)  # stand hier schon eine Welt, bleibt sie als früherer Stand liegen
+	SPEICHER.festhalten(main.save_path, true)  # stand hier schon eine Welt, bleibt sie als früherer Stand liegen
 	SPEICHER._weg(bild_pfad(main.save_path))
 	var n := SPEICHER.name_ordnen(neuer_name)
 	if n != "":
