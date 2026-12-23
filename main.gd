@@ -6580,6 +6580,7 @@ func _on_peer_connected(id: int) -> void:
 		funktionen.team.an_neuen(id)  # Update 161
 		funktionen.kapitel.an_neuen(id)
 		funktionen.campfest.an_neuen(id)
+		funktionen.waldtanz.an_neuen(id)  # Update 170
 	if laster:
 		laster.an_neuen(id)  # Update 106
 	if trupp:
