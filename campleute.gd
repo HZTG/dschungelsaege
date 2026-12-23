@@ -663,8 +663,9 @@ func posen() -> void:
 		await get_tree().create_timer(8.0).timeout])
 	for i in 2:
 		ma.shot_posen.append(["l_herr%d" % i, func():
-			ma.prog["klima"] = {"tage": 4}
 			ma.day_time = 0.4
+			await get_tree().create_timer(0.5).timeout  # nach dem Nachtbild zählt klima.gd erst einen Tag weiter
+			ma.prog["klima"] = {"tage": 4}
 			while (herr_lage(ma.day_time)[2] < 2.0 or herr_lage(ma.day_time)[2] > 3.0) if i == 0 else (herr_lage(ma.day_time)[2] < 9.0 or herr_lage(ma.day_time)[2] > 9.6):
 				ma.day_time += 0.0005
 			var la := herr_lage(ma.day_time + 0.0012)
