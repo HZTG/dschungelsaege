@@ -7,7 +7,7 @@ const HALB := 3.4          # so breit ist die Gasse zu jeder Seite vorn, hinten 
 const VOR := 5.0           # auch ein Stück hinter dem Weg ist frei
 
 var main: Node
-var riesen: Node
+var w: Node            # waldzonen.gd
 var offen: Array = []      # [Zone, Weg], was noch zu tun ist
 var geplant := false
 var t := 0.0
@@ -42,7 +42,7 @@ func im_weg(p: Vector3, z: int) -> PackedInt32Array:
 	var weit := (6.5 + 0.9 * z) * 2.4
 	var ids := PackedInt32Array()
 	for j in main._trees_near(p + zu * weit * 0.5, weit * 0.5 + VOR):
-		if main.t_state[j] != 0 or j in riesen.baum.values():
+		if main.t_state[j] != 0 or j in w.riesen.baum.values():
 			continue
 		var ab: Vector3 = main._flat(main.tree_pos(j) - p)
 		var vorn := ab.dot(zu)
@@ -56,7 +56,7 @@ func _process(delta: float) -> void:
 		geplant = false
 		return
 	t -= delta
-	if t > 0.0 or not multiplayer.is_server() or not riesen.gesucht:  # erst wenn die Riesen stehen
+	if t > 0.0 or not multiplayer.is_server() or not w.riesen.gesucht:  # erst wenn die Riesen stehen
 		return
 	t = 0.5
 	if not geplant:
