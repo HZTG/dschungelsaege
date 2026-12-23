@@ -195,12 +195,7 @@ func ziel() -> Dictionary:
 # ---------------------------------------------------------------- Helfer
 
 func lteil(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
-	var mi := teil(mesh, pos, ry, eltern)
-	mi.mesh = main.glb_mesh(LG, mesh)
-	if mi.mesh.get_aabb().size.length() >= 1.6:
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		mi.visibility_range_end = 260.0
-	return mi
+	return teil(mesh, pos, ry, eltern, LG)
 
 
 ## Drehpunkt mit Kind-Modell

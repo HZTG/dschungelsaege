@@ -136,9 +136,9 @@ func daten() -> Dictionary:
 
 # ---------------------------------------------------------------- Bauen
 
-func teil(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
+func teil(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null, glb := GLB) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = main.glb_mesh(GLB, mesh)
+	mi.mesh = main.glb_mesh(glb, mesh)
 	mi.material_override = main.zonen.blick_stoff
 	mi.position = pos
 	mi.rotation.y = ry

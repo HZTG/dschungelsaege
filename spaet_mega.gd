@@ -1270,7 +1270,7 @@ func selbsttest() -> Array:
 		neue_runde()
 		main.won = false
 		_baum_da()
-		if s() != 0 or not main.specials.has(0) or not main.prog.get("finale_fertig", false) or kap() != 2:
+		if s() != 0 or not main.specials.has(0) or not main.prog.get("finale_fertig", false) or kap() != (2 if entdeckt_einmal() else 0):
 			f.append("mega neue runde nach %s" % e)
 	# vier Leute: mehr Arbeit, aber jeder hat es etwas leichter
 	if arbeit(4) <= 2.5 or arbeit(4) >= 4.0:

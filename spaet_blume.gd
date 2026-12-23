@@ -95,10 +95,10 @@ func nah(delta: float) -> void:
 	var e := smoothstep(0.0, 1.0, auf)
 	for g in aussen:
 		g.rotation.x = lerpf(0.2, -1.12 - 0.08 * (int(g.get_meta("i")) % 2), e) + atem
-		g.rotation.order = EULER_ORDER_YXZ
+		g.rotation_order = EULER_ORDER_YXZ
 	for g in innen:
 		g.rotation.x = lerpf(0.16, -0.55, e) - atem
-		g.rotation.order = EULER_ORDER_YXZ
+		g.rotation_order = EULER_ORDER_YXZ
 	licht_.light_energy = 0.6 + 2.2 * e
 	gross = maxf(0.0, gross - delta)
 	an(blaetter, gross > 4.0)

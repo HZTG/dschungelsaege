@@ -532,7 +532,9 @@ func selbsttest() -> Array:
 func posen() -> void:
 	var i := 0
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--letzte"):  # nur die neuen: --letzte oder --letzte=25
+		if a.begins_with("--letzte"):
+			main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}  # sonst läuft ein Kapitel-Film ins Bild
+			# nur die neuen: --letzte oder --letzte=25
 			for z in EREIGNISSE:
 				if not "=" in a or str(z) in a.get_slice("=", 1).split(","):
 					for b in dinge[z].bilder():
