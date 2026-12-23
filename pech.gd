@@ -75,7 +75,7 @@ func pech_fx(peer: int, art: String) -> void:
 				main.chips(kopf, Color(0.6, 0.85, 0.95), 14)
 				if ich:
 					p.shake(0.4)
-				var auf: Vector3 = o + vor * 1.3 + Vector3(0, 0.12, 0)
+				var auf: Vector3 = o + vor * 1.2 + vor.cross(Vector3.UP) * 1.1 + Vector3(0, 0.12, 0)  # seitlich, sonst verdeckt ihn der eigene Rücken
 				bogen(f, kopf, auf, 0.9, 0.5, func():
 					f.rotation.z = PI / 2
 					var tw := f.create_tween().set_loops(6)
