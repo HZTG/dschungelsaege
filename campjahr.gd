@@ -95,7 +95,7 @@ func _halb(d: float) -> void:
 func plaetze() -> Array:
 	var out := []
 	var c: Vector3 = main._flat(main.FIRE_POS)
-	for r in [LP.PLATZ_R - 0.4, LP.PLATZ_R + 1.2, LP.PLATZ_R + 2.6]:
+	for r in [LP.PLATZ_R - 0.4, LP.PLATZ_R + 1.2, LP.PLATZ_R + 2.6, LP.PLATZ_R + 4.0]:
 		for k in 40:
 			var a := k * TAU / 40.0
 			var p := c + Vector3(cos(a), 0, sin(a)) * float(r)

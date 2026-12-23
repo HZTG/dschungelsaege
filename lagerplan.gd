@@ -37,6 +37,7 @@ const PLAN := {
 	"Schaukasten": [6.1, 279.6, 32.5, 2.0, 1.2, "Falter-Kasten", "mitte"],
 	"TippsPult": [4.0, 280.5, 21.0, 1.5, 2.4, "Tipps", "mitte"],
 	"Aufgaben": [-3.9, 280.6, -20.0, 3.0, 2.4, "Aufgaben", "mitte"],
+	"RundenChor": [-7.6, 285.0, -90.0, 4.9, 1.8, "Runden-Chor", "mitte"],
 	"TeamBrett": [-7.5, 278.6, -41.0, 4.0, 1.0, "Team-Brett", "mitte"],
 	"Kartentisch": [-9.7, 275.2, -61.5, 2.9, 2.9, "Karte", "mitte"],
 	"Lesepult": [-11.2, 273.2, -74.0, 1.2, 1.2, "Tagebuch", "mitte"],
@@ -631,12 +632,7 @@ func umbau(data: Dictionary) -> bool:
 	data.erase("stations")
 	for k in ["fk_platz", "bf_platz", "h2_platz", "ritz"]:  # ritz: Baum-Nummern, der Wald ist neu gewachsen
 		p.erase(k)
-	var tr = p.get("trampel")  # ausgetretene Felder, die jetzt im Camp liegen
-	if typeof(tr) == TYPE_DICTIONARY:
-		for k in tr.keys():
-			var xz: PackedStringArray = str(k).split(",")
-			if xz.size() == 2 and Vector2(float(xz[0]) * 5.0 - MITTE.x, float(xz[1]) * 5.0 - MITTE.z).length() < TOR_R + 4.0:
-				tr.erase(k)
+	p.erase("trampel")  # die braunen Flecken sind weg (Update 179)
 	return true
 
 
@@ -692,8 +688,8 @@ func selbsttest() -> Array:
 	for e in FREI:
 		if flaeche(Vector3(e[0], 0, e[1])) != "" or auf_strasse(Vector3(e[0], 0, e[1])):
 			f.append("bauplatz belegt %s" % str(e))
-	var alt := {"stations": {"rad": [-9, 256, 0.0]}, "prog": {"fk_platz": {"Museum": [1, 2, 0.0, 113]}, "trampel": {"0,54": 3, "100,100": 2}}}
-	if not umbau(alt) or alt.has("stations") or alt.prog.has("fk_platz") or alt.prog.trampel.size() != 1:
+	var alt := {"stations": {"rad": [-9, 256, 0.0]}, "prog": {"fk_platz": {"Museum": [1, 2, 0.0, 113]}}}
+	if not umbau(alt) or alt.has("stations") or alt.prog.has("fk_platz"):
 		f.append("umbau %s" % str(alt))
 	if umbau({"stations": {}, "prog": {"lager_v": float(VERSION)}}) or umbau({}):
 		f.append("umbau neu")
