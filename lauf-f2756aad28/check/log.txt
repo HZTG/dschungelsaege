@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 163
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 223260  ms: 2703
-Welt gebaut in 7037 ms
+Bäume: 223260  ms: 2522
+Welt gebaut in 5956 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9344' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9345' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -447,11 +447,9 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 U109CHECK BAUM [Tor2_0|waldzonen:TorHolz 7.9x7.5x13.3 @(96.1, 3.5, 305.6)] bei (100.1, -0.3, 299.8)
 U109CHECK IN [AussichtsTurm/@MeshInstance3D@7002|bauwerk:KranTurm 1.6x28.4x1.6 @(25.8, 14.2, 174.8)] <-> [AussichtsTurm/@MeshInstance3D@7003|bauwerk:KranArm 12.1x3.3x13.5 @(23.0, 26.4, 177.5)] tiefe 1.24 bei (25.8, 27.7, 174.8)
-U109CHECK IN [Draussen|ecken:Wanderer 1.3x1.4x1.2 @(-28.8, 1.2, 352.8)] <-> [Eck0|ecken:WandererPlatz 11.0x3.2x11.6 @(-28.3, 1.3, 353.0)] tiefe 1.24 bei (-28.8, 1.3, 352.8)
+U109CHECK IN [Draussen|ecken:Wanderer 1.3x1.4x1.3 @(78.1, 1.2, 222.2)] <-> [Eck1|ecken:WandererPlatz 11.9x3.2x11.7 @(78.4, 1.3, 222.7)] tiefe 1.24 bei (78.1, 1.3, 222.3)
 U109CHECK IN [Halle/@Node3D@59/@MeshInstance3D@109|halle:Automat0 1.4x3.1x1.3 @(24.9, 1.5, 256.4)] <-> [Halle/@Node3D@59/@MeshInstance3D@110|halle:Hebel 0.3x1.1x0.3 @(24.2, 1.6, 256.5)] tiefe 0.09 bei (24.3, 1.6, 256.5)
 U109CHECK IN [Halle/@Node3D@59/@MeshInstance3D@122|halle:Automat1 1.4x3.1x1.3 @(26.5, 1.5, 256.4)] <-> [Halle/@Node3D@59/@MeshInstance3D@123|halle:Hebel 0.3x1.1x0.3 @(25.8, 1.6, 256.5)] tiefe 0.09 bei (25.9, 1.6, 256.5)
 U109CHECK IN [Halle/@Node3D@59/@MeshInstance3D@135|halle:Automat2 1.4x3.1x1.3 @(28.1, 1.5, 256.4)] <-> [Halle/@Node3D@59/@MeshInstance3D@136|halle:Hebel 0.3x1.1x0.3 @(27.4, 1.6, 256.5)] tiefe 0.09 bei (27.5, 1.6, 256.5)
@@ -460,12 +458,12 @@ U109CHECK IN [Halle/@Node3D@59/@MeshInstance3D@217|halle:TischTafel 1.1x0.4x0.2 
 U109CHECK IN [Halle/@Node3D@59/@MeshInstance3D@223|halle:TischTafel 1.1x0.4x0.2 @(34.9, 2.1, 250.3)] <-> [Halle/@Node3D@59/@MeshInstance3D@224|CylinderMesh 0.1x0.9x0.1 @(34.9, 1.6, 250.4)] tiefe 0.10 bei (34.9, 2.0, 250.4)
 U109CHECK IN [ZonenLandschaft|blickfang:Blick1 5.6x2.4x5.8 @(23.3, 1.1, 180.0)] <-> [AussichtsTurm/@Node3D@7014|bauwerk:Arbeiter 0.9x2.0x0.8 @(24.8, 1.0, 178.4)] tiefe 0.06 bei (24.8, 1.0, 178.4)
 U109CHECK ZFIGHT [Kartentisch|BoxMesh 0.4x0.1x0.7 @(-9.7, 0.8, 275.2)] <-> [Kartentisch|BoxMesh 0.4x0.1x0.6 @(-9.7, 0.8, 275.2)] y=1.034 bei (-8.5, 1.0, 274.6)
-U109CHECK STAT 2307 Teile, 0 Wegstücke, 30 Kandidaten
+U109CHECK STAT 2325 Teile, 0 Wegstücke, 30 Kandidaten
 U109CHECK ende 11 Treffer, ohne Weg: []
 U109CHECK laternen an Wegen 100 am Platz 7
 WARNING: 3 RIDs of type "CanvasItem" were leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
-ERROR: 54 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 55 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 140: leaked 3564 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 193: leaked 2097152 bytes.
@@ -562,17 +560,19 @@ ERROR: Texture with GL ID of 241: leaked 174762 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 242: leaked 524288 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 290: leaked 174762 bytes.
+ERROR: Texture with GL ID of 289: leaked 174762 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 292: leaked 174762 bytes.
+ERROR: Texture with GL ID of 291: leaked 174762 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 302: leaked 131072 bytes.
+ERROR: Texture with GL ID of 301: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 304: leaked 174762 bytes.
+ERROR: Texture with GL ID of 303: leaked 174762 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
+ERROR: Texture with GL ID of 316: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 317: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 406: leaked 131072 bytes.
+ERROR: Texture with GL ID of 405: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -586,4 +586,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=129
+FERTIG code=0 sekunden=116
