@@ -5860,6 +5860,7 @@ func _update_goal() -> void:
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
 			tips.append_array(draussen.verborgen.TIPPS)
+			tips.append_array(draussen.himmel.TIPPS)
 			tips.append_array(draussen.ecken.TIPPS)  # Update 160
 			tips.append_array(draussen.neu.TIPPS)  # Update 168
 			tips.append_array(grossmomente.TIPPS)  # Update 165
@@ -6841,6 +6842,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 		dmg *= handwerk.saege_mult(sender)  # Update 113/158: gepflegt = schneller
 	dmg *= welt6.wind_dmg() if welt6 else 1.0  # Update 115: Böen lassen Bäume schneller fallen
 	dmg = hs.schlag(sender, idx, dmg, crit, perfect, int(combo[sender][0]))  # Update 158: weiche Stelle, Meisterschlag
+	dmg = draussen.himmel.schlag(sender, idx, dmg)  # Update 171: Sternenschliff
 	draussen.spaet.fund.echo(sender, idx, perfect)  # Update 165: Echo-Axt
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
@@ -12167,6 +12169,8 @@ func _shot() -> void:
 	for a_neu in args:  # Update 168: --waldneu oder --waldneu=ringe,spur
 		if a_neu.begins_with("--waldneu") and local_player and draussen:
 			draussen.neu.posen(a_neu.trim_prefix("--waldneu").trim_prefix("=").split(",", false))
+	if "--himmel" in args and local_player and draussen:
+		draussen.himmel.posen()
 	for a_mom in args:  # Update 165: --grossmomente oder --grossmomente=affe,winzig
 		if a_mom.begins_with("--grossmomente") and local_player and grossmomente:
 			grossmomente.posen(a_mom.trim_prefix("--grossmomente").trim_prefix("=").split(",", false))
@@ -14328,7 +14332,7 @@ const EVENTS := {
 	"erdbeben": {"name": "ERDBEBEN", "text": "Die Erde bebt! Bäume rund um euch werden locker und brauchen nur noch halb so viele Schläge.", "secs": 40.0},
 	"ausbruch": {"name": "VULKANAUSBRUCH", "text": "Der Vulkan spuckt glühende Steine! Sie kühlen zu wertvollem Obsidian ab. Lauft hin und sammelt!", "secs": 75.0},
 	"nebel": {"name": "NEBELTAG", "text": "Dichter Nebel! Der Händler zahlt 30 % mehr für alles Holz. Bleibt zusammen.", "secs": 120.0},
-	"finsternis": {"name": "SONNENFINSTERNIS", "text": "Der Mond schiebt sich vor die Sonne! Kurz ist Nacht: Nachtschicht-Bonus für alle.", "secs": 70.0},
+	"finsternis": {"name": "SONNENFINSTERNIS", "text": "Der Mond schiebt sich vor die Sonne! Im Wald gehen Blumen auf, die man sonst nie sieht. Und alle bekommen den Nachtschicht-Bonus.", "secs": 110.0},
 	"affenparty": {"name": "AFFEN-PARTY", "text": "Die Affen feiern auf dem Festplatz! Alle verdienen 20 % mehr.", "secs": 60.0},
 	"regen": {"name": "DSCHUNGELREGEN", "text": "Überall spriessen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.", "secs": 90.0},
 }
@@ -14372,8 +14376,9 @@ func _event_tick(delta: float) -> void:
 			event_fx_acc = 999.0  # nur ein Einschlag pro Ereignis
 			var mz := clampi(zone_at(pl.global_position), 1, unlocked_zone)
 			var mp := _polar(mz, randf() * TAU, randf_range(0.3, 0.7))
+			mp = draussen.himmel.einschlag(mp)  # Update 171: manchmal bleibt ein Sternstein im Krater liegen
 			meteor_fx.rpc(mp, 2.2)
-			_spawn_random_special("gold", mp)
+			_spawn_random_special("gold", draussen.himmel.goldbaum(mp))
 		"regen":
 			event_fx_acc = 2.0
 			var ppos := _flat(pl.global_position) + Vector3(randf_range(-14, 14), 0, randf_range(-14, 14))

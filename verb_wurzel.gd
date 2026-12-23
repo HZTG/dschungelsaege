@@ -41,7 +41,7 @@ class Gang extends "res://verb_ding.gd":
 	const BAEUME := [
 		["Die Eiche zählt ihre Blätter. Sie ist bei viertausenddreihundertachtzehn.", "Jetzt hat sie sich verzählt."],
 		["Diese Birke schnarcht mit den Wurzeln.", "Pst! Sie träumt von Regen."],
-		["Gluck, gluck, gluck. Hier trinkt jemand sehr großen Durst weg.", "Und jetzt ein Bäuerchen."],
+		["Gluck, gluck, gluck. Hier löscht jemand einen riesigen Durst.", "Und jetzt ein Bäuerchen."],
 		["Die Tanne sagt: Oben zieht es.", "Sie möchte gern einen Schal."],
 		["Zwei Bäume reden über dich. Sie finden dich nett.", "Bis auf die Axt."],
 		["Hier summt einer ein Lied. Es hat nur einen Ton.", "Aber den kann er richtig gut."]]

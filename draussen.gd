@@ -21,6 +21,7 @@ var wald: Node
 var ecken: Node
 var grossmomente: Node
 var neu: Node                  # Update 168: waldneu.gd (Jahresringe, Glühwürmchen, Pilze, Spur, Zettelbaum, Opas Fotos)
+var himmel: Node              # Update 171: himmel.gd (Sternstein im Krater, Blumen der Sonnenfinsternis)
 var verborgen: Node            # Update 171: verborgen.gd (Schatzkarte, versunkenes Dorf, Wurzelgang, Labyrinth)
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
@@ -74,6 +75,7 @@ func _ready() -> void:
 	insel = _teil("res://insel.gd", "Insel")
 	wald = _teil("res://waldzonen.gd", "Wald")
 	ecken = _teil("res://ecken.gd", "Ecken")
+	himmel = _teil("res://himmel.gd", "Himmel")
 	verborgen = _teil("res://verborgen.gd", "Verborgen")
 	grossmomente = _teil("res://grossmomente.gd", "Grossmomente")
 	main.grossmomente = grossmomente
@@ -105,7 +107,7 @@ func frei_halten(p: Vector3) -> bool:
 
 
 func target(pos: Vector3) -> Array:
-	for t in [grossmomente, karawane, posten, ww, spaet, insel, ecken, wald, neu, verborgen]:
+	for t in [grossmomente, himmel, karawane, posten, ww, spaet, insel, ecken, wald, neu, verborgen]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -176,6 +178,7 @@ func selbsttest() -> Array:
 	f.append_array(wald.selbsttest())
 	f.append_array(ecken.selbsttest())
 	f.append_array(neu.selbsttest())
+	f.append_array(himmel.selbsttest())
 	f.append_array(verborgen.selbsttest())
 	main.prog = sicher
 	return f

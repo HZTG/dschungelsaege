@@ -119,8 +119,7 @@ class Labyrinth extends "res://verb_ding.gd":
 		arme = []
 		for s in [-1.0, 1.0]:
 			var g := gelenk(SITZ + Vector3(0.62 * s, 1.55, -0.1))
-			var a := teil("BaldrianArm", Vector3.ZERO, 0.0, g)
-			a.scale.x = s
+			teil("BaldrianArm" if s > 0.0 else "BaldrianArmL", Vector3.ZERO, 0.0, g)
 			arme.append(g)
 		becher = []
 		for i in 3:
