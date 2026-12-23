@@ -168,7 +168,7 @@ func _hin(i: int) -> void:
 	main.teleport_to(ort(i) + Vector3(0, 0, 9.6))
 	main.local_player.yaw = 0.0
 	var nr := _nummer(i)
-	main.show_banner(tr("KAMMER %d") % nr, NAMEN[int(plan(int(st().tag))[i].b)])
+	main.show_banner("KAMMER %d" % nr, NAMEN[int(plan(int(st().tag))[i].b)])
 	if i >= dran():
 		main.notify_local(TIPP[int(plan(int(st().tag))[i].r)])
 
@@ -385,7 +385,7 @@ func _bauen(i: int) -> void:
 		teile.hebel.append(_t("HebelStange", p + Vector3(0, 0.55, 0)))
 		_kasten(Vector3(1.0, 1.2, 0.9), p)
 		if int(pl.r) == 2:
-			_gewicht(int(pl.g[h]), p + Vector3(0, 1.72, -0.08), 0.5)
+			_gewicht(int(pl.g[h]), p + Vector3(0, 2.44, -0.4), 0.7)
 		else:
 			_t("ZeichenLos" if int(pl.r) == 1 and h == 3 else "Zeichen%d" % h, p + Vector3(0, 1.95, -0.28)).scale = Vector3.ONE * 0.92
 	teile["lampen"] = []
@@ -413,7 +413,7 @@ func _bauen(i: int) -> void:
 		var w: float = VERSTECK[int(pl.ort)]
 		teile["fund"] = _t("Zfund_" + id, Vector3(cos(w) * 9.2, 0, sin(w) * 9.2), -w - PI / 2 + 0.3)
 	if _nummer(i) > 0 and int(pl.r) != 0:
-		var lbl: Label3D = main._label(tr("KAMMER %d") % _nummer(i), TOR + Vector3(0, 6.0, 0.62), halle, 110)
+		var lbl: Label3D = main._label("KAMMER %d" % _nummer(i), TOR + Vector3(0, 6.0, 0.62), halle, 230)
 		lbl.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	auf = 1.0 if i < dran() else 0.0
 	_zeigen()
@@ -681,8 +681,8 @@ func kachel(body: Control) -> void:
 	var neu: bool = int(st().get("tag", -1)) != _tag()
 	var d := 0 if neu else dran()
 	var nr := int(st().get("tief", 0)) + (1 if d < N else 0)
-	var txt := tr("Kammer %d wartet. Heute sind es noch %d.") % [nr, N - d] if d < N else tr("Heute sind alle Kammern offen. Morgen graben die Zwerge tiefer.")
-	txt += "\n" + tr("Zwergensachen gefunden: %d von %d") % [(st().get("fund", []) as Array).size(), FUNDE.size()]
+	var txt := "Kammer %d wartet. Heute sind es noch %d." % [nr, N - d] if d < N else tr("Heute sind alle Kammern offen. Morgen graben die Zwerge tiefer.")
+	txt += "\n" + "Zwergensachen gefunden: %d von %d" % [(st().get("fund", []) as Array).size(), FUNDE.size()]
 	g.kachel(body, "zwerge", g.GOLD, "Die Tiefe", txt, [["Ganz nach unten", true, func(): req_rein.rpc_id(1)]], "card", -1, true)
 
 
@@ -720,7 +720,7 @@ func prompt(t: Array) -> String:
 		"fund":
 			return "[E] Aufheben"
 		"regal":
-			return tr("Zwergensachen: %d von %d. Die anderen liegen in der Tiefe.") % [(st().get("fund", []) as Array).size(), FUNDE.size()]
+			return "Zwergensachen: %d von %d. Die anderen liegen in der Tiefe." % [(st().get("fund", []) as Array).size(), FUNDE.size()]
 	return ""
 
 

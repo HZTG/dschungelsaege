@@ -62,6 +62,7 @@ const PLAN := {
 	"Koehlerplatz": [37.5, 307.7, 0.0, 9.2, 6.4, "Köhlerei", "handwerk"],
 	"Kohlenmeiler": [46.0, 306.5, 0.0, 5.6, 4.0, "Kohlenmeiler", "handwerk"],
 	"HolzTurm": [55.9, 276.5, 0.0, 2.6, 2.6, "Wackel-Turm", "handwerk"],
+	"Uebungsstamm": [12.2, 280.0, 0.0, 3.5, 1.4, "Übungsstamm", "handwerk"],
 	"KarrenStand": [30.4, 277.7, 0.0, 5.2, 2.4, "Schubkarren", "handwerk"],
 	# Helfer-Hof
 	"huette": [5.8, 307.1, 90.0, 6.2, 2.0, "Helfer-Markt", "helfer"],

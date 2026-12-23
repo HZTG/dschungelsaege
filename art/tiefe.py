@@ -52,7 +52,7 @@ def ringort(n, r, w0=0.0, frei=0.36):
     return p
 
 # ================= 0 Pilzgarten: niedrige runde Höhle, Moosboden, riesige leuchtende Pilze
-LILA = mat("FelsLila", (0.3, 0.2, 0.34)); LILAD = mat("FelsLilaDunkel", (0.2, 0.14, 0.27)); ERDE = mat("Erde", (0.26, 0.24, 0.2))
+LILA = mat("FelsLila", (0.5, 0.38, 0.52)); LILAD = mat("FelsLilaDunkel", (0.38, 0.29, 0.44)); ERDE = mat("Erde", (0.26, 0.24, 0.2))
 HUTB = leucht("GlowBlau", (0.2, 0.75, 0.85), (0.1, 0.6, 0.8), 0.45); HUTO = leucht("GlowOrange", (1.0, 0.5, 0.2), (1.0, 0.35, 0.1), 0.4); HUTP = leucht("GlowPink", (0.95, 0.4, 0.75), (0.8, 0.2, 0.6), 0.35)
 STIEL = mat("PilzHaut", (0.86, 0.8, 0.7)); PUNKT = leucht("Punkt", (0.95, 1.0, 0.9), (0.8, 1.0, 0.8), 0.5)
 keep(join([schale([(-0.3, 14.6), (2.6, 15.2), (5.6, 13.0), (8.0, 8.8), (9.4, 3.0)], 15, [LILA, LILAD, LILA, LILAD], 0.05), cyl(15.6, 0.6, (0, 0, -0.3), MOOS, 20)], "Halle0"))
@@ -109,7 +109,7 @@ for x, y, m in ((12.0, 2.6, ROT), (11.7, -3.4, GELB)):  # Eisblock mit gefrorene
 keep(join(d, "Deko2"))
 
 # ================= 3 Kristall-Dom: hoch und schmal, dunkler Fels, mannshohe bunte Kristalle
-NACHT = mat("FelsNacht", (0.15, 0.13, 0.22)); NACHT2 = mat("FelsNacht2", (0.22, 0.17, 0.32))
+NACHT = mat("FelsNacht", (0.38, 0.33, 0.5)); NACHT2 = mat("FelsNacht2", (0.5, 0.42, 0.64))
 KV = leucht("KristallViolett", (0.62, 0.35, 1.0), (0.4, 0.15, 0.9), 0.4); KP = leucht("KristallPink", (1.0, 0.45, 0.75), (0.9, 0.2, 0.5), 0.35); KC = leucht("KristallCyan", (0.35, 0.9, 1.0), (0.1, 0.7, 0.9), 0.35)
 keep(join([schale([(-0.3, 14.4), (3.0, 14.8), (8.0, 12.4), (13.0, 8.4), (17.0, 2.4)], 11, [NACHT, NACHT2, NACHT, NACHT2], 0.07), cyl(15.6, 0.6, (0, 0, -0.3), NACHT2, 20)], "Halle3"))
 d = []
