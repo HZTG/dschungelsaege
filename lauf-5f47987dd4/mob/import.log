@@ -1029,10 +1029,6 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 107: hud2.gd
 	update_script_paths_documentation: step 108: industrie.gd
 	update_script_paths_documentation: step 109: insel.gd
-SCRIPT ERROR: Parse Error: Unexpected "VCS conflict marker" in class body.
-          at: GDScript::reload (res://insel_ort.gd:91)
-ERROR: Failed to load script "res://insel_ort.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 110: insel_ort.gd
 	update_script_paths_documentation: step 111: insel_schnee.gd
 	update_script_paths_documentation: step 112: interact.gd
