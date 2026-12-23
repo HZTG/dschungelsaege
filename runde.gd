@@ -498,6 +498,8 @@ func _selbsttest_wald() -> Array:
 		f.append("runde wald neu %s" % [d()])
 	for r in [2, 3, 4]:
 		main.season = r
+		main.prog.eck["f"] = {}
+		main.prog.eck["x"] = {}
 		e.aufstellen(int(main.prog.eck.s))
 		for n in e.dinge.filter(func(q): return Orte.NAMEN.has(q.art)):
 			if main.icon_tex("eck_" + n.art) == null:

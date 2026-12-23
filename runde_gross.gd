@@ -446,6 +446,7 @@ class Theater extends "res://runde_basis.gd":
 		puppen = []
 		for i in 4:
 			puppen.append(teil(PUPPEN[i], ORTE[i]))
+		main.draussen.schild("PUPPENTHEATER", node, Vector3(0, 5.55, -0.03), 96, Color(0.45, 0.12, 0.1), PI)
 		vorhang = [teil("TheaterVorhangL", Vector3(-3.95, 5.1, 0.42)), teil("TheaterVorhangR", Vector3(3.95, 5.1, 0.42))]
 		licht(Vector3(-2.6, 3.6, -1.6), Color(1.0, 0.8, 0.5), 7.0, 2.0)
 		licht(Vector3(2.6, 3.6, -1.6), Color(1.0, 0.8, 0.5), 7.0, 2.0)

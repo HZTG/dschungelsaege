@@ -33,6 +33,17 @@ func geschenk(s: int, item: String, n: int, text: String) -> void:
 	main._tell(s, text)
 
 
+## Sprechblase, aus größerer Entfernung lesbar als an den kleinen Orten
+func sagen(text: String, wo: Vector3, sek := 3.5) -> void:
+	super(text, wo, sek)
+	if is_instance_valid(_b):
+		_b.font_size = 56
+		_b.outline_size = 26
+		_b.width = 1000
+		_b.pixel_size = 0.0055 if O.ist_kette(art) else 0.0085
+		_b.visibility_range_end = 45.0
+
+
 func note(n: int, p: Vector3, laut := -2.0) -> void:
 	ton("marimba", welt(p), laut, pow(2.0, n / 12.0) * 0.9)
 

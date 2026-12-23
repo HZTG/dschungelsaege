@@ -189,6 +189,7 @@ const O_BLICK := {"uhr": [Vector3(3.6, 0, -13.5), Vector3(0, 5.5, 0), 0.2], "rad
 
 
 func posen(nur: PackedStringArray) -> void:
+	main.cfg.filme = false
 	for r in [2, 3, 4]:
 		for p in O.plan(r):
 			if nur.is_empty() or p[0] in nur or "gross" in nur and p[0] in O.GROSS or "story" in nur and O.ist_kette(p[0]):
@@ -213,7 +214,7 @@ func _bild_camp(r: int) -> void:
 	_stand = []
 	aufstellen()
 	_stand = [main.season, runde.andenken().duplicate()]
-	main._pose(main.LP.ort("RundenPfahl") + Vector3(1.6, 0.2, -7.0 if r < 5 else -10.5), main.LP.ort("RundenPfahl"), 0.12 if r < 5 else 0.3)
+	main._pose(main.LP.ort("RundenPfahl") + (Vector3(6.4, 0.2, -1.4) if r < 5 else Vector3(9.5, 0.2, -4.5)), main.LP.ort("RundenPfahl"), 0.05 if r < 5 else 0.24)
 	await get_tree().create_timer(1.5).timeout
 
 
@@ -254,7 +255,7 @@ func _bild(art: String, r: int, los: bool) -> void:
 			warte = 1.5
 		"rakete":
 			n.fx("holz", [3])
-			warte = 5.0
+			warte = 2.4
 		"theater":
 			n.fx("vorhang", [0])
 			warte = 10.5

@@ -96,16 +96,15 @@ for y in (-1.12, 1.12):
     for i in range(12): stange(n, pk[i], pk[(i + 1) % 12], .11, hell(HOLZ if i % 2 else HELLH, 1.0), 6); stange(n, pk[i] * .55 + Y * y * .45, pk[(i + 1) % 12] * .55 + Y * y * .45, .06, SEIL, 5)
     for i in range(6): stange(n, (0, y, 0), pk[i * 2], .12, (RINDE, HOLZ2)[i % 2], 6)
     n.loft([n.ring((0, y - .1, 0), .62, 12, 0, Y), n.ring((0, y + .1, 0), .62, 12, 0, Y)], HOLZ); ringe(n, (0, y + .11 * (1 if y > 0 else -1), 0), .6, 12, Y if y > 0 else -Y)
-for i in range(6): a = i * TAU / 6; q = Vector((math.sin(a) * RAD_R, 0, math.cos(a) * RAD_R)); stange(n, q - Y * 1.25, q + Y * 1.25, .1, EISEN); [n.kugel(q * 1.03 + Y * s * 1.25, .16, 7, 4, (GWARM, GROT, GTUERK)[i % 3]) for s in (-1, 1)]
+for i in range(6): a = i * TAU / 6; q = Vector((math.sin(a) * RAD_R, 0, math.cos(a) * RAD_R)); [stange(n, q + Y * s * .76, q + Y * s * 1.25, .1, EISEN) for s in (-1, 1)]; [n.kugel(q * 1.03 + Y * s * 1.25, .16, 7, 4, (GWARM, GROT, GTUERK)[i % 3]) for s in (-1, 1)]
 fertig(n, "RadRad")
 for k, c in enumerate((ROT, BLAU, GOLD)):    # Gondel hängt an ihrem Ursprung, Boden bei -1.75
     n = neu(22 + k); r = .78
     n.loft([n.ring((0, 0, -1.75), r * .86, 12), n.ring((0, 0, -1.4), r, 12), n.ring((0, 0, -.95), r * .98, 12)], lambda p: c if int(math.atan2(p.x, p.y) / TAU * 12 + 12) % 2 else CREME, False, True)
     n.loft([n.ring((0, 0, -.95), r * .9, 12), n.ring((0, 0, -1.4), r * .92, 12), n.ring((0, 0, -1.7), r * .8, 12)], HOLZ2, False); scheibe(n, (0, 0, -1.7), r * .84, 12, HOLZ)
     for z in (-1.5, -1.02): reif(n, (0, 0, z), r * 1.02, .07, EISEN, 12)
-    for w in (90, 270): stange(n, P(w, r * .92, -1.2), P(w, r * .5, -.05), .045, HOLZ2, 5)
-    stange(n, (-.42, 0, -.02), (.42, 0, -.02), .06, HOLZ2)
-    n.loft([n.ring((0, 0, .12), 1.0, 12), n.ring((0, 0, .32), .55, 12), n.ring((0, 0, .5), .03, 12)], lambda p: c if int(math.atan2(p.x, p.y) / TAU * 12 + 12) % 2 else CREME); scheibe(n, (0, 0, .12), 1.0, 12, hell(c, .7), -HOCH); fertig(n, "RadGondel%d" % k)
+    for w in (0, 180): stange(n, P(w, r * .94, -1.2), P(w, r * 1.0, .02), .05, HOLZ2, 5); stange(n, P(w, r * 1.0, 0), P(w, r * .7, .82), .05, HOLZ2, 5)
+    n.loft([n.ring((0, 0, .72), 1.0, 12), n.ring((0, 0, .95), .55, 12), n.ring((0, 0, 1.15), .03, 12)], lambda p: c if int(math.atan2(p.x, p.y) / TAU * 12 + 12) % 2 else CREME); scheibe(n, (0, 0, .72), 1.0, 12, hell(c, .7), -HOCH); fertig(n, "RadGondel%d" % k)
 n = neu(25); holz(n, (0, 0, 0), (0, .35, 0), .09, HOLZ2); brett(n, (.27, .38, 0), X, Y, HOCH, (.7, .08, .14), HOLZ); holz(n, (.56, .38, 0), (.56, .72, 0), .07, HELLH); fertig(n, "RadKurbel")
 
 # ================================================================ 3 Baum-Rakete: Stamm mit Wurzelflossen, Eichel als Spitze
@@ -267,7 +266,6 @@ n = neu(116); [holz(n, P(w, .9, .16), P(w + 180, .3, .3), .13) for w in range(0,
 n.loft([n.ring((0, 0, .75), .7, 16), n.ring((0, 0, 1.0), 1.15, 16), n.ring((0, 0, 1.7), 1.25, 16), n.ring((0, 0, 1.75), 1.36, 16), n.ring((0, 0, 1.8), 1.36, 16), n.ring((0, 0, 1.8), 1.16, 16), n.ring((0, 0, 1.5), 1.12, 16)], bunt(EISEN, .75, 1.0), False, True); scheibe(n, (0, 0, 1.58), 1.18, 16, lin('d9823a')); [n.klump(P(w, .7, 1.6), .15, (ORANGE, LAUB, CREME)[w % 3], .6) for w in range(0, 360, 43)]
 holz(n, (2.7, -1.0, 0), (2.7, -1.0, .8), .5); ringe(n, (2.7, -1.0, .81), .5, 10); [n.loft([n.ring((2.55 + i * .28, -1.0 + i * .1, .82), .1, 8), n.ring((2.55 + i * .28, -1.0 + i * .1, .95), .16, 8)], (BLAU, ROT)[i], False) for i in (0, 1)]; [farn(n, P(w, 3.6), .6) for w in (20, 70, 140, 220, 290)]; fertig(n, "SuppeTopf")
 n = neu(117); baer(n, 0, 1.12); n.loft([n.ring((0, 0, 2.25), .3, 10), n.ring((0, 0, 2.5), .3, 10), n.ring((0, 0, 2.6), .45, 10), n.ring((0, 0, 2.85), .4, 10)], WEISS); brett(n, (0, .68, 1.0), X, Y, HOCH, (.8, .06, 1.0), CREME); fertig(n, "Baer")
-n = neu(118); n.rohr([(0, 0, 0), (.1, .35, -.3), (.05, .75, -.15)], [.2, .18, .16], 7, FELL); n.klump((.05, .85, -.12), .2, bunt(FELL2), 1, .03); fertig(n, "BaerArm")
 
 # ================================================================ Geschichte 3: Das entlaufene Loch
 n = neu(120)                             # das Loch: schwarze Scheibe mit Augen und Füßen, schaut nach vorn
@@ -329,7 +327,7 @@ GRUPPE = {
     "klang": lage(("KlangStamm", 0, 0, 0), ("KlangGlocke", 0, -.6, 11.9), *stufen),
     "nuss": lage(("NussMann", 0, 0, 0), ("NussKiefer", 0, 0, 7.0), ("NussAugen", 0, .95, 8.05), ("NussHebel", 2.75, .9, 1.2, 0, -25)),
     "zapf1": lage(("Zapf1", 0, 0, 0), ("Zapf1Dach", 0, 0, 1.15)), "zapf2": lage(("Zapf2", 0, 0, 0), ("Zapf2Turm", 0, 0, .6)), "zapf3": lage(("Zapf3", 0, 0, 0), ("Zapf", 0, 0, 1.95, 180, 180)), "zapf4": lage(("Zapf4", 0, 0, 0), ("Zapf", -1.2, 1.9, 0)),
-    "suppe1": lage(("Suppe1", 0, 0, 0), ("SuppeLoeffel", 0, 0, 1)), "suppe2": lage(("SuppeBeet", 0, 0, 0), ("SuppeZwiebel", 0, 0, .3)), "suppe3": lage(("SuppeBeet", 0, 0, 0), ("SuppeRuebe", 0, 0, .3), ("Hase", 0, -1.4, .1)), "suppe4": lage(("SuppeTopf", 0, 0, 0), ("Baer", -1.0, -2.1, 0), ("BaerArm", -.4, -1.9, 1.5), ("SuppeLoeffel", 0, -.3, 3.9, 0, 180)),
+    "suppe1": lage(("Suppe1", 0, 0, 0), ("SuppeLoeffel", 0, 0, 1)), "suppe2": lage(("SuppeBeet", 0, 0, 0), ("SuppeZwiebel", 0, 0, .3)), "suppe3": lage(("SuppeBeet", 0, 0, 0), ("SuppeRuebe", 0, 0, .3), ("Hase", 1.0, -.7, .1)), "suppe4": lage(("SuppeTopf", 0, 0, 0), ("Baer", -2.4, -.8, 0), ("SuppeLoeffel", 0, -.3, 3.9, 0, 180)),
     "loch1": lage(("Loch1", 0, 0, 0), ("Loch1Brett", .65, .02, 1.6)), "loch2": lage(("Loch2", 0, 0, 0), ("Loch", 0, 1.2, .9)), "loch3": lage(("Loch3", 0, 0, 0), ("Loch3Tisch", 0, 0, -.2)), "loch4": lage(("Loch4", 0, 0, 0), ("Loch", 0, .22, .95)),
     "pfahl": lage(("PfahlFuss", 0, 0, 0), ("PfahlKopf0", 0, 0, .85), ("PfahlKopf1", 0, 0, 2.35), ("PfahlKopf2", 0, 0, 3.85), ("PfahlSpitze", 0, 0, 5.35), ("PfahlRegal", -1.95, 0, 0), ("PfahlRegal", 1.95, 0, 0)),
 }
