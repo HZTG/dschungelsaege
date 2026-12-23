@@ -100,7 +100,7 @@ func _rad_bauen() -> void:
 	if headless:
 		return
 	main._hide_meshes(st, [])
-	_mi("RadGestell", st)
+	_mi("RadGestell", st, Vector3.ZERO, "res://models/spassviertel.glb")
 	_mi("RadScheibe", scheibe)
 	for k in FELDER.size():
 		var piv := Node3D.new()
@@ -150,6 +150,7 @@ func _auktion_bauen() -> void:
 		sm.scale = Vector3.ONE / n.scale
 		var nr := Label3D.new()
 		nr.text = str(k + 1)
+		nr.set_meta("schrift_frei", true)  # das Schild ist schon weiß
 		nr.font_size = 48
 		nr.pixel_size = 0.004 / n.scale.x
 		nr.modulate = Color(0.1, 0.05, 0.02)
@@ -203,8 +204,7 @@ func _tisch_bauen() -> void:
 		var w := _mi("Wuerfel", tisch, _ruhe(k))
 		w.rotation.y = randf() * TAU
 		wuerfel.append(w)
-	var ts := _schrift("HOLZFÄLLER-WÜRFEL", tisch, Vector3(0, 2.9, 0.4), 48, Color(1, 0.8, 0.35))
-	ts.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	h._haengeschild("HOLZFÄLLER-WÜRFEL", Color(1, 0.8, 0.35), TISCH + Vector3(0, 2.6, 0.6), 32)
 
 
 func _ruhe(k: int) -> Vector3:

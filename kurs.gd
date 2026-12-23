@@ -63,7 +63,7 @@ func bauen() -> void:
 	node.name = "HolzKurs"
 	main.add_child(node)
 	var m := MeshInstance3D.new()
-	m.mesh = main.glb_mesh(GLB, "KursTafel")
+	m.mesh = main.glb_mesh("res://models/handel.glb", "KursTafel")  # Update 149: art/handel.py
 	node.add_child(m)
 	var body := StaticBody3D.new()
 	node.add_child(body)
@@ -74,7 +74,7 @@ func bauen() -> void:
 		cs.shape = bx
 		cs.position = b[1]
 		body.add_child(cs)
-	var t := _kreide("HOLZ-KURS", Vector3(0, 3.15, -0.11), 44, Color(0.3, 0.16, 0.06))
+	var t := _kreide("HOLZPREISE", Vector3(0, 3.15, -0.11), 44, Color(0.3, 0.16, 0.06))
 	t.outline_size = 0
 	ausrufer = ausrufer_bauen(node, Vector3(2.45, 0, -0.7), 0.35)
 	if not headless:
@@ -364,7 +364,7 @@ func _schaut() -> bool:
 	var ziel: Vector3 = node.global_transform * Vector3(0, 1.9, 0)
 	if main._flat(lp.global_position).distance_to(main._flat(ziel)) > 10.0:
 		return false
-	return (-lp.cam.global_transform.basis.z).dot((ziel - lp.cam.global_position).normalized()) > 0.85
+	return (-lp.blick().basis.z).dot((ziel - lp.blick().origin).normalized()) > 0.85
 
 
 func _karte() -> void:

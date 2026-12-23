@@ -267,7 +267,7 @@ func _papier(g: Dictionary, feld: Rect2, z: float) -> void:
 		g.eltern.add_child(g.papier)
 	g.papier.transform = Transform3D(g.basis, g.null_pos + g.basis * Vector3(feld.get_center().x, feld.get_center().y, z))
 	var r := clampf(feld.size.y * 0.035, 0.004, 0.02)
-	g.papier.get_child(0).transform = Transform3D(Basis.from_scale(Vector3(feld.size.x, feld.size.y, 0.018)), Vector3.ZERO)
+	g.papier.get_child(0).transform = Transform3D(Basis.from_scale(Vector3(feld.size.x, feld.size.y, 0.018)), Vector3(0, 0, -0.012))  # weit genug dahinter, sonst flimmern liegende Zettel
 	g.papier.get_child(1).transform = Transform3D(Basis.from_scale(Vector3(feld.size.x - r * 2.0, feld.size.y - r * 2.0, 0.026)), Vector3.ZERO)
 
 
@@ -326,7 +326,7 @@ func _brett_in(l: Label3D, oben: Node) -> Dictionary:
 	while waechst:
 		waechst = false
 		for d in flach:
-			if absf(d[1] - bestes) < 0.006 and rect.grow(0.004).intersects(d[0], true) and not rect.grow(0.001).encloses(d[0]):  # 1 mm Luft, sonst endet die Schleife durch Rundung nie
+			if absf(d[1] - bestes) < 0.006 and rect.grow(0.004).intersects(d[0], true) and not rect.grow(0.001).encloses(d[0]):  # mit Spiel: sonst dreht die Schleife durch Rundung ewig
 				rect = rect.merge(d[0])
 				waechst = true
 	var zone := AABB(Vector3(rect.position.x, rect.position.y, bestes + 0.012), Vector3(rect.size.x, rect.size.y, 0.25 - bestes))

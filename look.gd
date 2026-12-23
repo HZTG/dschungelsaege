@@ -252,7 +252,7 @@ func gang(p: Node, moved: float, delta: float) -> void:
 		p.head.rotation.x = 0.35
 
 
-## main._hotbar_input: lokaler Spieler isst
+## hotbar.nutzen: lokaler Spieler isst
 func essen(item: String) -> void:
 	var p: Node = main.local_player
 	if p == null or headless:

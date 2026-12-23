@@ -134,7 +134,6 @@ static func liste(m: Node) -> Array:
 		m.aexte.forge_id = 3)])
 	for i in 3:
 		l.append(["geheim%d" % i, auf.call("geheim", func(): m.geheim_tab = i)])
-		l.append(["halle%d" % i, auf.call("halle", func(): m.halle.tab = i)])
 	for i in 4:
 		l.append(["fritz%d" % i, auf.call("fritz", func(): m.fritz_tab = i)])
 		l.append(["team%d" % i, auf.call("team", func(): m.freunde.tab = i)])
@@ -176,6 +175,15 @@ static func liste(m: Node) -> Array:
 		fk.natur.blaetter.oeffnen(14), true])
 	l.append(["buch_fotos", func(): fk.fotos.album_oeffnen(), true])
 	l.append(["buch_tipps", func(): m.tutor.oeffnen(), true])
+	for i in 4:  # die Seiten mit den längsten Tipps
+		l.append(["buch_tipps_%d" % i, func():
+			m.tutor.oeffnen()
+			await m.get_tree().create_timer(0.6).timeout
+			m.tutor.springe(0 if i < 2 else 7)
+			await m.get_tree().create_timer(0.9).timeout
+			if i % 2 == 1:
+				m.tutor.blaettern(1)
+				await m.get_tree().create_timer(0.9).timeout, true])
 	for w in [["holzhof", m.holzhof], ["regal", m.regal], ["rangtafel", m.rangtafel], ["zunft", m.zunft], ["affen", m.affen], ["laster", m.laster]]:
 		l.append(["welt_" + w[0], func():
 			var n: Node3D = w[1].node

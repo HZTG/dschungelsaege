@@ -16,7 +16,7 @@ const FINE := Vector3(9.8, 0, 267.4)
 const FINE_ZONE := 4
 const BROT_POS := Vector3(LP.PLAN.Brot[0], 0, LP.PLAN.Brot[1])
 const POST_POS := Vector3(LP.PLAN.Post[0], 0, LP.PLAN.Post[1])
-const LAMPEN := [Vector3(-13.9, 0, 264.9), Vector3(-8.5, 0, 257.9), Vector3(7.4, 0, 257.2), Vector3(13.9, 0, 264.9), Vector3(3.6, 0, 284.4)]  # am Rand vom Platz
+var LAMPEN: Array = preload("res://campwege.gd").platz_laternen()  # dieselben Laternen wie am Platz, keine eigenen daneben
 const FINE_ARM := 0.77  # waagrechter Abstand Schulter -> Schlegelkopf (art/faultier.py)
 const MARKT := [Vector3(-11, 0, 6), Vector3(11, 0, 6), Vector3(0, 0, -13)]  # relativ zum Festplatz
 const WAREN := [["tee", "WareTee", "Nachtmarkt-Tee: +8 % Schaden, 5 Min", 3.0], ["staub", "WareStaub", "Sternstaub: 1 Tempel-Juwel", 40.0], ["kiste", "WareKiste", "Wunder-Kiste: Überraschung!", 10.0]]
@@ -41,10 +41,6 @@ var lampen: Array = []
 var markt: Array = []
 var pl_bass: Array = []
 var pl_mar: Array = []
-var arm_hit := 0.0
-var mal_hit := [0.0, 0.0]
-var mal_x := [0.0, 0.0]
-var mal_h := 0
 
 # Mitsingen / Duett (nur lokal, am Ende ein Lohn vom Host)
 var modus := ""
@@ -140,71 +136,6 @@ func _pool(parent: Node3D, out: Array) -> void:
 		out.append(p)
 
 
-func _spiel(pls: Array, snd: String, pitch: float, vol: float) -> void:
-	if pls.is_empty() or not main.sfx.has(snd) or float(main.cfg.sfx) <= 0.0:
-		return
-	var p: AudioStreamPlayer3D = pls[0]
-	for q in pls:
-		if not q.playing:
-			p = q
-			break
-	p.stream = main.sfx[snd]
-	while pitch > 4.0:  # ausserhalb des Bereichs: Oktave verschieben statt klemmen (Klemmen = falscher Ton)
-		pitch *= 0.5
-	while pitch < 0.25:
-		pitch *= 2.0
-	p.pitch_scale = pitch
-	p.volume_db = vol + linear_to_db(float(main.cfg.sfx) / 100.0)
-	p.play()
-
-
-## MIDI-Note des Basstons zum Akkord-Grundton (E1 bis D#2, der Kontrabass-Bereich)
-static func bass_note(root: int) -> int:
-	return 28 + posmod(root - 4, 12)
-
-
-## Wird aus main._bongo_step jedes Achtel aufgerufen (nur wenn Fritz spielt und man nah ist)
-func bass_step(step: int) -> void:
-	if ronny == null:
-		return
-	var s := step % 8
-	var bar := step / 8
-	var r := bass_note(int(main.band_t.root))
-	var ton := -1
-	var vol := -12.0  # Update: Bass 6 dB leiser, er war lauter als Fritz
-	match s:
-		0:
-			ton = r
-			vol = -9.0
-		3:
-			ton = r + 7
-			vol = -15.0
-		4:
-			ton = r + 12 if bar % 2 == 0 else r + 7
-			vol = -14.0
-		6:
-			ton = r + 7 if bar % 2 == 0 else r + 10
-			vol = -13.0
-		7:
-			if randf() < 0.4:
-				ton = r + 12
-				vol = -21.0
-	if ton >= 0 and spielt("ronny"):
-		# gleichstufig: Faktor 2^(Halbtoene/12) vom naechsten Sample (A1 = MIDI 33, A2 = MIDI 45)
-		var hoch := ton >= 40
-		_spiel(pl_bass, "kontrabass2" if hoch else "kontrabass", pow(2.0, (ton - (45 if hoch else 33)) / 12.0), vol)
-		arm_hit = 0.16
-	if fine and fine.visible and spielt("fine") and s in [0, 2, 3, 5, 6]:
-		var iv: int = {0: 0, 2: 7, 3: 12, 5: 7, 6: 14}[s]
-		if bar % 4 == 3:
-			iv += 5 if s >= 5 else 0
-		var mn := 60 + int(main.band_t.root) + iv
-		_spiel(pl_mar, "marimba", pow(2.0, (mn - 72) / 12.0), -15.0 if s == 0 else -18.0)
-		mal_h = 1 - mal_h
-		mal_hit[mal_h] = 0.15
-		mal_x[mal_h] = clampf(-0.6 + (iv % 12) * 0.1, -0.6, 0.6)
-
-
 # ---------------------------------------------------------------- Band
 
 func _band() -> void:
@@ -212,6 +143,7 @@ func _band() -> void:
 	anker.name = "BuehnenAnker"
 	anker.position = main.FIRE_POS
 	main.add_child(anker)
+	_bogen.call_deferred()  # main.funktionen gibt es erst nach dorf
 	ronny = Node3D.new()
 	ronny.position = RONNY
 	_schau(ronny, main.FIRE_POS)
@@ -254,7 +186,7 @@ func _dorf() -> void:
 	st.position = BROT_POS
 	st.rotation.y = LP.dreh("Brot")
 	main.add_child(st)
-	_part(st, "Brotstand", Vector3.ZERO)
+	main._part(st, main.glb_mesh("res://models/handel.glb", "Brotstand"), null, Vector3.ZERO)  # Update 149: art/handel.py
 	berta = _part(st, "Baeckerin", Vector3(0, 0, 0.85), PI)
 	berta.rotation.y = 0.0
 	for k in 5:
@@ -265,7 +197,7 @@ func _dorf() -> void:
 	bf.position = POST_POS
 	_schau(bf, main.FIRE_POS)
 	main.add_child(bf)
-	_part(bf, "Briefkasten", Vector3.ZERO)
+	main._part(bf, main.glb_mesh("res://models/platz.glb", "Briefkasten"), null, Vector3.ZERO)  # Update 149: art/platz.py
 	post_tukan = main._label("✉", Vector3(0, 2.2, 0), bf, 64)
 	post_tukan.modulate = Color(1, 0.9, 0.4)
 	opa = Node3D.new()
@@ -279,10 +211,6 @@ func _dorf() -> void:
 	opa.add_child(ol)
 	opa.set_meta("licht", ol)
 	for p in LAMPEN:
-		var ln := MeshInstance3D.new()
-		ln.mesh = main.glb_mesh("res://models/werkstatt.glb", "GLaterne")
-		ln.position = p
-		main.add_child(ln)
 		var l := OmniLight3D.new()
 		l.position = p + Vector3(0, 1.4, 0)
 		l.light_color = Color(1, 0.72, 0.38)
@@ -334,24 +262,8 @@ func _process(delta: float) -> void:
 	if headless or main == null or not main.in_game or ronny == null:
 		return
 	var t := Time.get_ticks_msec() * 0.001
-	var spielt: bool = main.juke != null and main.juke.playing
-	arm_hit = maxf(0.0, arm_hit - delta)
-	ronny_arm.rotation.x = 0.14 if arm_hit > 0.08 else (-0.05 if arm_hit > 0.0 else 0.0)  # Arm liegt schon an den Saiten, nur kurz zupfen
-	var r_an: bool = spielt and spielt("ronny")
-	ronny.get_child(0).position.y = absf(sin(t * PI * 1000.0 / maxf(150.0, main.juke.beat_ms))) * 0.05 if r_an else 0.0
-	bass_n.rotation.z = 0.32 + (sin(t * 3.0) * 0.02 if r_an else 0.0)
 	_buehne_tick()
 	_buehne_anim(delta)
-	if fine.visible:
-		for k in 2:
-			mal_hit[k] = maxf(0.0, mal_hit[k] - delta)
-			# Arm dreht um die Schulter: Gieren führt den Schlegelkopf zur Platte, Nicken hebt ihn zwischen den Schlägen
-			var arm: MeshInstance3D = schlegel[k]
-			var dx: float = (mal_x[k] + (0.08 if k == 1 else -0.08)) / fine_fz.scale.x - (0.2 if k == 1 else -0.2)
-			var gier: float = -asin(clampf(dx / FINE_ARM, -0.8, 0.8))
-			var ziel := Vector3(0.0 if mal_hit[k] > 0.07 else 0.28, gier, 0.0)
-			arm.rotation = arm.rotation.lerp(ziel, minf(1.0, delta * 25.0))
-		fine_fz.get_node("FineKopf").rotation.z = sin(t * (4.0 if spielt and spielt("fine") else 1.2)) * 0.2
 	berta.rotation.y = sin(t * 0.7) * 0.3
 	post_tukan.visible = brief_da()
 	post_tukan.position.y = 2.2 + sin(t * 3.0) * 0.12
@@ -375,7 +287,7 @@ func _opa_tick(t: float) -> void:
 	for k in lampen.size():
 		var l: OmniLight3D = lampen[k]
 		l.light_energy = lerpf(l.light_energy, (1.3 + sin(t * 7.0 + k) * 0.08) if k < an else 0.0, 0.08)
-	var ziel := BROT_POS + Vector3(1.0, 0, 3.2)  # neben dem Brotstand, nicht im Holzschild
+	var ziel := BROT_POS + Vector3(-1.4, 0, -3.5)  # vor der Markthalle, neben dem Eingang zu Berta
 	if d >= 0.72 and d < 0.86:
 		var f := gang * LAMPEN.size()
 		var k := mini(int(f), LAMPEN.size() - 1)
@@ -433,7 +345,7 @@ func prompt(t: Array) -> String:
 			var w: Array = WAREN[int(t[2])]
 			return "[E] %s (%s)" % [w[2], main.fmt(preis(float(w[3])))]
 		"spielen":
-			return "[E] Mit der Band mitspielen! Noten fallen, [Linksklick] im Takt"
+			return "[E] Mit der Band mitspielen! Noten fallen, [Spielen] im Takt" if main.mobile else "[E] Mit der Band mitspielen! Noten fallen, [Linksklick] im Takt"
 		"musiker":
 			var k := str(t[2])
 			return ("[E] %s: Pause machen" if spielt(k) else "[E] %s: wieder mitspielen") % KURZ[k]
@@ -556,6 +468,7 @@ func req_lohn(hits: int, n: int, kombo: int) -> void:
 		return
 	var s: int = main._sender()
 	_buff(s, "duett", 240.0)
+	main.funktionen.gitarre.verdient(s, hits, n)  # Update 149: 3 gute Lieder = Fritz' zweite Gitarre
 	var txt := "%s spielt mit der Band! (%d/%d Noten, beste Kombo %d)  +10 %% Schaden für 4 Minuten." % [main._pname(s), hits, n, kombo]
 	if hits * 100 >= n * 85:
 		_buff(s, "laune", 300.0)
@@ -597,7 +510,7 @@ func _spot_bauen() -> void:
 	(anker if anker else main).add_child(spot)  # zieht mit der Buehne um
 	spot.global_position = spot_pos() + Vector3(0, 0.08, 0)  # Update 109: Scheibe über dem Pflaster (oben 0.065)
 	spot_disc = MeshInstance3D.new()
-	spot_disc.mesh = main._cyl(0.75, 0.75, 0.06, 24)
+	spot_disc.mesh = main._cyl(0.75, 0.75, 0.1, 24)  # oben 0.13: über den Band-Podesten (0.12), sonst flimmert es
 	var mt := StandardMaterial3D.new()
 	mt.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mt.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -664,13 +577,13 @@ func starte(_art := "") -> void:
 		return
 	m_noten.clear()
 	var now: int = Time.get_ticks_msec() - main.juke.start_ms
-	var nt: PackedInt32Array = main.juke.notes
+	var nt: PackedInt32Array = main.juke.lied.get("mel", PackedInt32Array())  # Melodie dieses Liedes: [ms, Note]
 	var last := -9999
 	var i := 0
-	while i * 3 + 2 < nt.size() and m_noten.size() < SPIEL_N:
-		var n := nt[i * 3]
-		var st := nt[i * 3 + 1]
-		if n < main.juke.ACC and st > now + int(LANE_LEAD) and st - last >= 280:
+	while i * 2 + 1 < nt.size() and m_noten.size() < SPIEL_N:
+		var n := nt[i * 2 + 1]
+		var st := nt[i * 2]
+		if st > now + int(LANE_LEAD) and st - last >= 280:
 			m_noten.append([st, n, 0])  # 0 offen, 1 getroffen, 2 verpasst
 			last = st
 		i += 1
@@ -759,8 +672,7 @@ func _treffer() -> void:
 		_fb("PERFEKT!" if m_combo < 10 else "PERFEKT!  x%d" % m_combo)
 	else:
 		_fb("Gut!")
-	main.juke._pluck(clampi(int(e[1]) + 12, 36, 88))
-	arm_hit = 0.12
+	main.juke.zupfe(main.juke.saiten, int(e[1]), false, -4.0, 500)
 
 
 func _lane_draw() -> void:
@@ -787,7 +699,7 @@ func _lane_draw() -> void:
 		lane.draw_circle(Vector2(x, y), 15.0, c)
 		lane.draw_circle(Vector2(x - 4, y - 5), 4.0, Color(1, 1, 1, 0.5))
 	var f := lane.get_theme_default_font()
-	lane.draw_string(f, Vector2(0, h - 14.0), tr("Linksklick, wenn die Note die Linie trifft"), HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color(1, 0.92, 0.75))
+	lane.draw_string(f, Vector2(0, h - 14.0), tr("[Spielen], wenn die Note die Linie trifft" if main.mobile else "Linksklick, wenn die Note die Linie trifft"), HORIZONTAL_ALIGNMENT_CENTER, w, 17, Color(1, 0.92, 0.75))
 	if m_fb_t > 0.0:
 		var fc := Color(1, 0.85, 0.3) if m_fb.begins_with("PERFEKT") else (Color(0.6, 1, 0.6) if m_fb == "Gut!" else Color(1, 0.5, 0.4))
 		fc.a = minf(1.0, m_fb_t * 3.0)
@@ -826,6 +738,8 @@ const KURZ := {"fine": "Fine", "bongo": "Bongo", "fritz": "Fritz", "ronny": "Ron
 ## halbe Breite der Figur mit Instrument (aus den glb-Boxen) und Podest-Radius, in Metern
 const FUSS := {"fritz": [1.4, 1.1], "fine": [1.25, 1.1], "bongo": [0.62, 0.85], "ronny": [0.75, 0.95], "tiki": [0.36, 0.7], "quaki": [0.6, 0.7], "rosi": [0.36, 0.65]}
 const B_R := 5.7       # Radius des Halbkreises um das Feuer (weiter raus steht die Zunft-Tafel, weiter rein die Sitzstaemme)
+const BOGEN_X := 8.3    # Konzert-Bogen hinter der Band, man kann drunter durchlaufen
+const BUEHNE_GLB := "res://models/spassviertel.glb"  # art/spassviertel.py
 const B_LUECKE := 0.35  # Luft zwischen zwei Nachbarn
 const B_REICH := 5.5    # so nah muss man fuer [E] an einem Musiker sein
 var podeste := {}  # Mitglied -> Podest
@@ -921,13 +835,10 @@ func _buehne_tick() -> void:
 		for k in REIHE:
 			var pd := MeshInstance3D.new()
 			var pr: float = FUSS[k][1]
-			pd.mesh = main._cyl(pr, pr + 0.05, 0.03, 12)  # Update 109: flach (sonst stecken die Instrumente drin), knapp über dem Pflaster
-			pd.material_override = _holz()
+			pd.mesh = main.glb_mesh(BUEHNE_GLB, "BandPodest")  # Radius 1. Update 109: flach (sonst stecken die Instrumente drin), knapp über dem Pflaster
+			pd.scale = Vector3(pr + 0.05, 1.0, pr + 0.05)
 			main.add_child(pd)
 			podeste[k] = pd
-		var schild: Label3D = main._label("Fritz' Dschungel-Band", Vector3(B_R + 1.4, 3.6, 0), anker if anker else main, 40)
-		schild.modulate = Color(1, 0.85, 0.4)
-		schild.visibility_range_end = 35.0
 	var pl := plaetze()
 	var nr := 0
 	for k in reihe():
@@ -975,8 +886,8 @@ func _blick_musiker() -> String:
 	var lp = main.local_player
 	if lp == null or lp.cam == null or main.overlay_kind != "" or main.band_pause():
 		return ""
-	var co: Vector3 = lp.cam.global_position
-	var fw: Vector3 = -lp.cam.global_transform.basis.z
+	var co: Vector3 = lp.blick().origin
+	var fw: Vector3 = -lp.blick().basis.z
 	var best := ""
 	var best_d := 0.93  # etwa 21 Grad um die Blickrichtung
 	for k in b_y:
@@ -993,11 +904,19 @@ func _blick_musiker() -> String:
 	return best
 
 
-func _holz() -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.55, 0.36, 0.2)
-	m.roughness = 0.9
-	return m
+## Konzert-Bogen mit Riesen-Gitarre, das Schild schaut zum Feuer
+func _bogen() -> void:
+	var n := Node3D.new()
+	n.name = "KonzertBogen"
+	n.position = Vector3(BOGEN_X, 0, 0)
+	n.rotation.y = PI / 2
+	anker.add_child(n)
+	var mi := MeshInstance3D.new()
+	mi.mesh = main.glb_mesh(BUEHNE_GLB, "BandBogen")
+	n.add_child(mi)
+	var l: Label3D = main.funktionen.schild(n, "Fritz' Dschungel-Band", Vector3(0, 3.5, -0.15), 60, Color(0.3, 0.17, 0.07))
+	l.visibility_range_end = 45.0
+	main.funktionen.kollision(n, [[Vector3(0.8, 3.0, 0.8), Vector3(-3.7, 1.5, 0)], [Vector3(0.8, 3.0, 0.8), Vector3(3.7, 1.5, 0)]])
 
 
 @rpc("any_peer", "call_local", "reliable")

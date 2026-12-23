@@ -1,62 +1,91 @@
 extends Node
 ## Update 108 "Tutorial ohne Textwand" (Adrian: "Tutorial muss besser werden und darf keine Textwand sein").
-## - Lumi fliegt zum Ziel und sagt EINEN kurzen Satz in einer Sprechblase an ihr (statt des großen Kastens).
+## - Lumi fliegt zum Ziel und sagt EINEN kurzen Satz auf ihrer festen Sprechtafel oben in der Mitte.
 ## - Nur das aktuelle Ziel bekommt einen leuchtenden Pfeil darüber, dazu eine Leuchtspur am Boden.
 ## - Der Lehrling (junger Holzfäller, art/tutorial.py) macht die ersten Schritte in der Welt vor: hacken, tragen, verkaufen,
 ##   zeigt auf Stationen, werkelt an der Werkbank. Nach dem Tutorial steht er am Tipps-Pult.
 ## - Tipps-Buch auf einem Pult am Lagerfeuer: [E] hebt das Buch vor die Augen, blättern mit A/D, Mausrad oder Knöpfen.
-## - Langsamer Start: nach jedem Kapitel eine Pause (frei spielen), dann meldet sich Lumi wieder ([E] bei ihr: sofort weiter).
-## Fortschritt lokal in cfg.tut (Index in SCHRITTE). Altes Tutorial (17 Schritte) wird einmal umgerechnet (cfg.tutv = 2),
-## wer es fertig hatte, bleibt fertig. [F1] überspringt. Nur lokal (jeder Spieler hat sein eigenes Tutorial).
+## - Update 158: am Anfang sagt Lumi nur das Nötigste (Schritte ohne sechsten Eintrag). Alles andere erklärt sie genau dann,
+##   wenn es das erste Mal wichtig wird (sechster Eintrag = Auslöser, siehe _dran). Jeder Hinweis kommt nur einmal (cfg.tutg).
+## - Lumi ist frech, vor allem wenn etwas schiefgeht (FRECH).
+## Fortschritt lokal in cfg.tut (Index der ersten Schritte, FERTIG = geschafft, 99 = ganz aus für Prüfungen) und cfg.tutg.
+## [F4] überspringt. Nur lokal (jeder Spieler hat sein eigenes Tutorial).
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/tutorial.glb"
-const ALT_N := 17                 # so viele Schritte hatte das alte Tutorial
 const FERTIG := 999
-const PAUSE := 150.0              # Sekunden frei spielen zwischen den Kapiteln
+const AUS := 99                   # Prüfungen und Bilder: Lumi schweigt
+const RUHE := 45.0                # Sekunden zwischen zwei Hinweisen
+const FRECH_PAUSE := 25.0         # in den ersten Schritten, danach dreimal so lange
 const PULT_PLATZ := AABB(Vector3(-0.75, 0.1, -1.7), Vector3(1.5, 2.1, 2.4))  # Pult + Leseplatz vorne (-Z)
 const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfer", "Bauen & Ziele", "Camp & Spaß", "Natur & Fotos", "Neues"]
 const KURZ := ["Start", "Lager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Neu"]
-## [Kapitel, Satz (max. 12 Wörter), Ziel, Bedingung, Lehrling]
+## [Kapitel, Satz (max. 12 Wörter), Ziel, Bedingung, Lehrling, Auslöser (nur bei Hinweisen)]
 const SCHRITTE := [
-	[0, "Hallo, ich bin Lumi! Hau diesen Baum mit [Linksklick] um.", "baum", "felled", "hacken"],
-	[0, "Super! Lauf über die Stämme, dann trägst du sie.", "stamm", "carry", "tragen"],
-	[0, "Lauf mit dem Holz in den grünen Kreis an der Sägemühle!", "muehle", "sold", "verkaufen"],
-	[0, "Geld! Am Amboss in der Schmiede schleifst du die Axt mit [E].", "schmiede", "tool", "zeigen"],
-	[0, "Klasse! Hack in Ruhe weiter, ich melde mich wieder.", "", "pause", "hacken"],
-	[1, "Schau mal in deinen Rucksack: drück [Tab].", "", "inv", "folgen"],
-	[1, "Im Holzlager hebst du Stämme auf. Lauf in den blauen Kreis!", "truhe", "store", "zeigen"],
-	[1, "Am Karren-Stand wartet deine Schubkarre. Schieb sie mit [E]!", "karre", "karre", "zeigen"],
-	[1, "Das ist der Holzhof. Hier kommt alles Holz an.", "holzhof", "nah", "zeigen"],
-	[1, "Schau dir den Hebel an: Verkaufen oder Einlagern.", "hebel", "hebel", "zeigen"],
-	[1, "Liefer auf vielen Wegen, dann gibt es den Vielfalt-Bonus!", "holzhof", "zeit", "zeigen"],
-	[1, "Gut gemacht! Sammel erst mal Geld, bis gleich.", "", "pause", "hacken"],
-	[2, "Das ist dein eigener Baum. Drück [E] für Upgrades!", "meinbaum", "upgbaum", "zeigen"],
-	[2, "Jedes Upgrade lässt an deinem Baum Kristalle wachsen.", "meinbaum", "zeit", "zeigen"],
-	[2, "In der Baumeister-Hütte baust du die Stationen aus.", "erfinder", "nah", "zeigen"],
-	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln"],
-	[2, "Mit [K] setzt du Juwelen in deine Axt.", "", "juwel", "folgen"],
-	[2, "Stark! Werd noch etwas reicher, dann kommen die Helfer.", "", "pause", "hacken"],
-	[3, "Am Lagerfeuer sitzen Bewerber auf der Bank. [E] stellt einen ein.", "bank", "nah", "zeigen"],
-	[3, "Trag ihn zum Sägebock. Wo du ihn absetzt, arbeitet er.", "werkplatz", "nah", "tragen"],
-	[3, "Helfer sind ein kleiner Bonus. Bis später!", "", "pause", "hacken"],
-	[4, "Mit [B] baust du Fließbänder. Probier es aus!", "", "bauen", "folgen"],
-	[4, "Am Talent-Baum beim Ur-Altar lernst du Talente.", "talent", "nah", "zeigen"],
-	[4, "Ganz im Norden wartet der Mega-Baum. Das ist euer Ziel!", "mega", "zeit", "folgen"],
-	[4, "Alle Tipps stehen im Buch am Lagerfeuer. Viel Spaß!", "buch", "nah", "zeigen"],
+	[0, "Na endlich wach! Ich bin Lumi. Hau den Baum um: [Linksklick]!", "baum", "felled", "hacken"],
+	[0, "Geht doch! Lauf über die Stämme, dann trägst du sie.", "stamm", "carry", "tragen"],
+	[0, "Jetzt der Dicke da! Trau dich, er beißt nicht.", "dick", "dick", "hacken"],
+	[0, "Oh oh, da kommt Opa. Steh gerade und lächle!", "", "opa", "folgen"],
+	[0, "Rucksack voll? Ab in den grünen Kreis am Sägebock!", "muehle", "sold", "verkaufen"],
+	[0, "Schleif die Axt am Amboss mit [E]. Nicht den Finger!", "schmiede", "tool", "zeigen"],
+	[0, "Den Rest schaffst du allein. Hoffe ich. Ich passe auf!", "", "zeit", "hacken"],
+	[1, "Holzlager! Lauf in den blauen Kreis, dann stapelt es sich.", "truhe", "store", "zeigen", "lager"],
+	[1, "Rückenweh? Am Karren-Stand steht eine Schubkarre. Schieb sie mit [E]!", "karre", "karre", "zeigen", "lager"],
+	[1, "Du hast was Neues gefunden! Schau mit [Tab] in den Rucksack.", "", "inv", "folgen", "fund"],
+	[1, "Der Holzhof steht! Hier kommt jetzt alles Holz an.", "holzhof", "nah", "zeigen", "holzhof"],
+	[1, "Der Hebel hier: Verkaufen oder Einlagern. Such dir was aus.", "hebel", "hebel", "zeigen", "holzhof"],
+	[1, "Liefer auf vielen Wegen, dann gibt es den Vielfalt-Bonus!", "holzhof", "zeit", "zeigen", "holzhof"],
+	[2, "Das ist dein eigener Baum. Nicht fällen! Drück [E] für Upgrades.", "meinbaum", "upgbaum", "zeigen", "geld"],
+	[2, "Jedes Upgrade lässt hier Kristalle wachsen. Schick, oder?", "meinbaum", "zeit", "zeigen", "geld"],
+	[2, "In der Baumeister-Hütte machst du deine Stationen größer.", "erfinder", "nah", "zeigen", "erfinder"],
+	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln", "werkstatt"],
+	[2, "Ein Juwel! Mit [K] setzt du es in deine Axt.", "", "juwel", "folgen", "juwel"],
+	[3, "An der Bank warten Bewerber. [E] stellt einen ein.", "bank", "nah", "zeigen", "huette"],
+	[3, "Setz den Helfer irgendwo ab. Genau da arbeitet er dann.", "werkplatz", "nah", "tragen", "helfer"],
+	[4, "Mit [B] baust du Fließbänder. Dann läuft das Holz selbst!", "", "bauen", "folgen", "zone2"],
+	[4, "Am Talent-Baum lernst du Talente. Du hast bestimmt eins.", "talent", "nah", "zeigen", "altar"],
+	[4, "Ganz im Norden steht der Mega-Baum. Opa träumt nachts von ihm.", "mega", "zeit", "folgen", "zone3"],
+	[4, "Vergesslich? Alle Tipps stehen im Buch am Lagerfeuer.", "buch", "nah", "zeigen", "spaeter"],
 ]
+## Lumi, wenn etwas schiefgeht. Auslöser siehe _frech_tick
+const FRECH := {
+	"platt": ["Autsch! Der Baum fällt. Du gehst weg. So herum!", "Jetzt bist du ein Pfannkuchen. Steht dir gut!", "Merk dir: Bäume haben immer Vorfahrt."],
+	"luft": ["Die Luft ist jetzt tot. Der Baum lebt noch.", "Daneben! Der Baum ist das große Ding aus Holz.", "Toll, du hast eine Mücke erschreckt."],
+	"steht": ["Schläfst du? Der Baum ist schon wach.", "Soll ich dir ein Kissen holen?", "Ich zähle bis drei. Eins. Zwei. Zweieinhalb."],
+	"falsch": ["Falsche Richtung! Ich leuchte extra. Hallo?", "Schöner Spaziergang. Das Ziel ist hinter dir.", "Soll ich dir einen Kompass malen?"],
+	"voll": ["Dein Rucksack platzt gleich! Verkauf erst mal was.", "Voll ist voll. Auch wenn du ganz lieb guckst."],
+}
 ## Höchstens so lange wartet ein Schritt, dann geht es von allein weiter (Bedingungen ohne Eintrag: nie)
-const ZEIT_MAX := {"zeit": 7.0, "karre": 90.0, "hebel": 60.0, "upgbaum": 120.0, "juwel": 25.0, "bauen": 45.0, "inv": 60.0, "nah": 240.0, "tool": 300.0}
+const ZEIT_MAX := {"rennen": 40.0, "schauen": 40.0, "sicht": 40.0, "zeit": 7.0, "opa": 25.0, "store": 90.0, "karre": 60.0, "hebel": 60.0, "upgbaum": 60.0, "juwel": 25.0, "bauen": 30.0, "inv": 40.0, "nah": 60.0}
 const NAH := {"holzhof": 9.0, "meinbaum": 7.0, "buch": 4.0}
-const PFEIL_H := {"baum": -1.0, "stamm": 1.6, "hebel": 1.9, "karre": 3.0, "meinbaum": 9.0, "talent": 9.5, "buch": 2.8, "holzhof": 5.5}
+const PFEIL_H := {"baum": -1.0, "dick": -1.0, "stamm": 1.6, "hebel": 1.9, "karre": 3.0, "meinbaum": 9.0, "talent": 9.5, "buch": 2.8, "holzhof": 5.5}
 ## Tipps-Buch: Kapitel -> [Überschrift, Text]
 const BUCH := [
-	[["Bäume fällen", "[Linksklick] hackt. Der leuchtende Ring am Stamm macht dreifachen Schaden."],
+	[["Bäume fällen", "[Linksklick] hackt. Die weiche Stelle in der Rinde macht dreifachen Schaden."],
+	 ["Im Takt hacken", "Hau genau dann zu, wenn der Rand der weichen Stelle hell aufblitzt. Das macht mehr Schaden. Einfach gedrückt halten geht genauso gut wie früher."],
+	 ["Rinde sprengen", "Triff bei dicken Bäumen dreimal die weiche Stelle, dann platzt die Rinde auf."],
+	 ["Meisterschlag", "Hau bei einem dicken Baum im Takt auf die weiche Stelle. Einmal am Tag fällt er dann mit einem einzigen Hieb."],
+	 ["Der sture Baum", "Manchmal wacht ein dicker Baum auf und ärgert dich. Hack einfach weiter. Seine Knubbelnase macht dich stark oder bringt Geld."],
+	 ["Funde im Stamm", "Schau dir die Stämme an. Manchmal steckt eine alte Axt, ein Stiefel oder Bernstein drin. Fäll den Baum, dann fällt es heraus."],
+	 ["Dicke reißen junge mit", "Ein dicker Baum reißt manchmal einen jungen mit um."],
 	 ["Holz tragen", "Lauf über die Stämme, dann landen sie in deinem Rucksack."],
+	 ["Stämme werfen [Q]", "Drück [Q] und ein Stamm fliegt nach vorn. Halten wirft mehrere. Freunde können sie aufheben."],
+	 ["Das Camp wächst", "Am Anfang steht fast nur das Lagerfeuer. An jeder Bautafel lässt du mit [E] ein Gebäude bauen. Hämmer mit [E] mit, dann ist es schneller fertig. In jeder neuen Zone kommen Bauplätze dazu."],
+	 ["Was soll ich als Nächstes machen?", "Die Karte rechts oben sagt es dir immer. Darunter steht, wofür du gerade sparst. Im Camp führen dich Pfeile am Boden hin. Die ganze Liste steht auf der Holztafel."],
+	 ["Neue Ansichten [V] und [F1]", "[V] wechselt die Ansicht: durch deine Augen oder von hinten. [F1] blendet alle Anzeigen aus und wieder ein."],
+	 ["Helfer holen dein Holz", "Lass gefälltes Holz einfach liegen. Nach ein paar Sekunden kommen deine freien Helfer, sammeln es ein und verkaufen es für den halben Preis. Selbst tragen bringt mehr. Nachts schlafen sie."],
+	 ["Helfer rufen [Mausrad-Klick]", "Klick mit dem Mausrad auf einen Baum oder einen Wächter. Um den Stamm liegt dann ein rot-weißes Band, und deine freien Helfer hacken mit. Noch ein Klick schickt sie zurück."],
+	 ["Fähigkeiten", "In späteren Zonen lernst du sie in der Schmiede und verbesserst sie dort bis Stufe 5. Unten siehst du, welche Taste welche auslöst."],
+	 ["Rauchen", "Zigarette, Joint oder Zigarre unten in der Leiste wählen. Der erste Klick zündet an, jeder weitere ist ein Zug. Gedrückt halten macht eine dicke Wolke."],
+	 ["Schleichen [Strg]", "Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen. Je länger du hältst, desto weiter fliegt er: bis zu 100 Meter!"],
+	 ["Eigene Gitarre", "Fritz' zweite Gitarre steht neben der Bühne: kaufen oder mit 3 gut gespielten Liedern freispielen. In der Leiste wählen, Linksklick: Lied aussuchen oder frei spielen. Laufen geht dabei auch."],
 	 ["Verkaufen", "Lauf mit dem Holz in einen grünen Kreis: an der Sägemühle, am Holzhof oder an einem Laster. Ist der Rucksack voll, zeigen Pfeile am Boden den Weg."],
 	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst Schleifen, dann Veredeln, dann schmiedest du eine neue Axt. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller."],
 	 ["Holzfäller-Level", "Jeder Baum gibt Erfahrung. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone."],
+	 ["Opas Axt", "Fäll deinen ersten dicken Baum. Dann kommt Opa und gibt dir seine alte Axt. Sie ist stark gegen dicke Bäume."],
+	 ["Die erste Kettensäge", "Bau sie an der Säge-Werkbank Teil für Teil zusammen und zieh dann am Seil. Pflegst du sie mit [E], sägt sie bis zu 10 % schneller. Stumpf wird sie nie."],
+	 ["Falsch gekauft?", "Manche Käufe kannst du ein paar Sekunden lang zurückgeben. Dafür erscheint links ein Knopf."],
 	 ["Äxte als Beute", "Gewöhnlich, Gut, Selten, Episch, Legendär. Aus Bäumen, Bossen, Wächtern, Truhen und alle 5 Level."],
 	 ["Axt-Ständer", "Neben der Schmiede. [E]: Axt in die Hand, im Takt verbessern, umschmieden oder zu Splittern zerlegen."],
 	 ["Nebeltal", "Nach 5 Wächtern. 5 Stufen in 15 Minuten: Nebelholz fällen, eine von 3 Karten nehmen, am Ende der Nebel-Riese und die Truhe."],
@@ -64,8 +93,9 @@ const BUCH := [
 	 ["Preise", "Ab Zone 3 wird alles Geld kleiner: Preise, Holzwerte, Belohnungen. Erspartes ist in der neuen Zone mehr wert."],
 	 ["Team-Ziele", "Jede Woche 3 Ziele für alle zusammen, unten auf dem Wettbewerbs-Brett. Jedes gibt allen eine Axt-Truhe."],
 	 ["Essen", "Früchte isst du mit [1] bis [5]. Brot von Bäckerin Berta gibt mehr Schaden."],
-	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. [F1] überspringt das Tutorial."]],
+	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. Am Anfang sage ich nur das Wichtigste, alles andere kommt, wenn du es brauchst. [F4] überspringt."]],
 	[["Rucksack [Tab]", "Alles steckt in Fächern. Maus drüber zeigt, was es ist. Linksklick benutzt, Rechtsklick verkauft."],
+	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
 	 ["Holzlager", "[E] hebt Stämme auf. Daneben steht das Rohstoff-Regal: [E] räumt Harz, Erze und Juwelen fürs Team ein."],
 	 ["Schubkarre", "Am Karren-Stand beim Holzlager. [E] schieben, Stämme hüpfen rein, an der Mühle auskippen. Nicht zu schnell drehen!"],
 	 ["Holzhof", "Hinter der Mühle kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
@@ -74,7 +104,7 @@ const BUCH := [
 	 ["Wackel-Turm", "Neben der Mühle. Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
 	[["Mein Baum", "Jeder hat einen eigenen Baum im Camp (Kompass: Mein Baum). [E] öffnet das Upgrade-Fenster."],
 	 ["Kristalle", "Jedes Upgrade, das du kaufst, lässt an deinem Baum Kristalle wachsen."],
-	 ["Baumeister-Hütte", "Ein Modelltisch pro Station. Am Namensschild baust du die Station aus, draußen wächst sie mit."],
+	 ["Baumeister-Hütte", "Drinnen steht ein Modelltisch pro Station. Schau ihn an und drück [E]: Der Baumeister baut die echte Station größer."],
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
 	 ["Juwelen", "[K] hebt deine Axt vor die Augen. Zieh die Runen-Steine in andere Fassungen."],
 	 ["Domino-Kraft", "Gibt es an der Schmiede. Jede Stufe reißt mehr Bäume mit um."]],
@@ -93,9 +123,9 @@ const BUCH := [
 	[["Sprungpilze", "Bunte Pilze auf den Wiesen: drauflaufen und hoch fliegen!"],
 	 ["Gummi-Enten", "Zehn sind versteckt. Hör aufs Quaken!"],
 	 ["Band", "Spielt Fritz' Band, leuchtet vorne ein Platz: [E] und mit [Linksklick] mitspielen."],
-	 ["Kleiderschrank", "Im Wohnviertel an der Weststraße. Hut, Handschuhe, Tattoo, Gangart und Bart."],
+	 ["Kleiderschrank", "Im Wohnviertel an der Weststraße. Hier änderst du deinen Holzfäller jederzeit: Hut, Handschuhe, Tattoo, Gangart und Bart."],
 	 ["Briefkasten", "Im gelben Briefkasten liegt jeden Tag Post."],
-	 ["Glücks-Halle", "Südlich vom Camp warten die Automaten."],
+	 ["Glücks-Halle", "Schau einen Knopf an und stell den Einsatz ein. Dann schau den Hebel an und zieh ihn mit [E]."],
 	 ["Badehaus und Wetter", "Ab Zone 2 und 3. Duschen macht flink, die Wetterstation zeigt Regen und Ereignisse vorher."],
 	 ["Papier und Zeitung", "Ab Zone 5 und 6. Holz wird Papier, Papier wird Karten mit roten Kreuzen und eure eigene Zeitung."],
 	 ["Harz und Leuchtturm", "Ab Zone 7 und 9. Harz wird Fackel, Seife, Leim. Nachts zeigt der Leuchtturm den Heimweg."],
@@ -113,7 +143,16 @@ const BUCH := [
 	 ["Fotomodus [P]", "[1] wechselt zu freier Kamera und Selfie, [Q] und [E] ändern die Pose, [R] den Look. Alle Bilder kleben im roten Buch."],
 	 ["Leute in den Zonen", "In jeder Zone wartet jemand am Trampelpfad mit einer kleinen Geschichte."]],
 	[["Camp-Leben", "Gepflasterte Straßen führen zum Lagerfeuer. Die großen Tafeln an den Straßen zeigen die 10 nächsten Orte."],
+	 ["Dein Camp hat einen Namen", "Er steht groß auf den Toren. Im Menü kannst du ihn jederzeit ändern."],
+	 ["Ich stecke fest", "Steckst du fest? Im Pausenmenü bringt dich ein Knopf zurück auf den Weg."],
+	 ["Pause", "Spielst du allein, hält das Menü die Welt an. Mit Freunden läuft sie weiter."],
 	 ["Drei Welten", "Im Hauptmenü unter Welten liegen drei Spielstände. Weiterspielen öffnet immer die letzte Welt."],
+	 ["Früherer Stand", "Etwas schiefgelaufen? Im Hauptmenü unter Welten und Mehr kommst du zu einem früheren Stand zurück."],
+	 ["Verbindung weg?", "Warte kurz. Das Spiel geht von allein wieder zu deinem Freund. Rucksack und Platz sind noch da."],
+	 ["Freund muss los?", "Hört dein Gastgeber auf, hast du eine Kopie der Welt. Sie steht unter Welten, dort spielst du sie selbst weiter. Habt ihr getrennt weitergespielt, fragt das Spiel, welche Fassung du behalten willst."],
+	 ["Neue Version", "Hat dein Freund eine neuere Version, holt sich das Spiel sie beim Beitreten selbst. Am Handy entscheidest du, wann geladen wird."],
+	 ["Neue Freunde", "Wer neu dazukommt, bekommt von Opa ein kleines Geschenk."],
+	 ["Fehlerbericht", "Geht das Spiel einmal einfach aus, kannst du beim nächsten Start einen Bericht kopieren. Verschickt wird nichts."],
 	 ["Goldener Umriss", "Was golden leuchtet, benutzt [E]. So siehst du vorher, was passiert."],
 	 ["Fenster-Looks", "Einstellungen, Reiter Grafik: Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold."],
 	 ["Englisch", "In den Einstellungen stellst du die Sprache um. Jeder Mitspieler hat seine eigene."],
@@ -124,24 +163,67 @@ const BUCH := [
 	 ["Neue Fenster", "Preise, Knöpfe und Reiter sehen jetzt überall gleich aus. Bücher haben vorne ein Verzeichnis zum Anklicken."],
 	 ["Anzeige", "Alles passt sich deinem Bildschirm an. Zu klein oder zu groß? Einstellungen, Reiter Grafik."]],
 ]
+## Update 151, nur am Handy: vier Schritte vorweg, ein eigener erster Baum-Satz und ein eigenes Kapitel vorne im Buch
+const HANDY_SCHRITTE := [
+	[0, "Na endlich wach! Ich bin Lumi. Zieh links, dann läufst du.", "", "laufen", "folgen"],
+	[0, "Prima! Zieh ganz weit über den Kreis hinaus, dann rennst du.", "", "rennen", "folgen"],
+	[0, "Wisch rechts über den Bildschirm: So schaust du dich um.", "", "schauen", "folgen"],
+	[0, "Tipp oben auf [Von oben]. Mit [Normal] schaust du wieder wie vorher.", "", "sicht", "folgen"],
+	[0, "Jetzt hau den Baum um: Halt rechts den Axt-Knopf gedrückt.", "baum", "felled", "hacken"],
+]
+const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läufst du. Zieh weit über den Kreis hinaus, dann rennst du."],
+	["Umschauen", "Wisch rechts mit dem Daumen über den Bildschirm."],
+	["Axt-Knopf", "Der große Knopf rechts. Halt ihn gedrückt, dann hackst du. Wisch dabei mit demselben Finger, dann zielst du."],
+	["Benutzen-Knopf", "Er leuchtet, wenn vor dir etwas ist: reden, kaufen, bauen, aufheben."],
+	["Normal und von oben", "Oben rechts wechselst du mit [Von oben] und [Normal] die Ansicht. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst."],
+	["Leiste unten", "Tipp eine Sache an, dann hast du sie in der Hand. Noch mal antippen benutzt sie. Die Bilder darüber sind deine Fähigkeiten."],
+	["Tafel", "[Tafel] zeigt Preise, Helfer, Affen-Kurier und den Heimweg."],
+	["Mehr", "Unter [Mehr] liegen Rucksack, Bauen, Kamera, Juwelen, Team und alles andere. [Zurück] schließt jedes Fenster."],
+	["Mit Freunden am PC", "Handy und PC spielen zusammen. Tipp im Hauptmenü auf Mit Freunden spielen und gib den Code ein. Startest du die Welt, kopiert [Mehr > Code] deinen Code."]]
 const PRO_SEITE := 3
 
 # ---- Zustand
+var schritte: Array = SCHRITTE
+var basis := 0             # so viele erste Schritte, danach kommen die Hinweise
+var hinweis := -1          # Hinweis, der gerade läuft
+var ruhe_t := 20.0
+var alles := false         # Prüfung (tutlauf.gd): Hinweise kommen sofort und der Reihe nach
+var frech_t := 0.0         # so lange steht noch ein frecher Spruch da
+var frech_ab := 0.0
+var frech_nr := {}
+var luft_t := 0.0
+var steh_t := 0.0
+var voll_t := 0.0
+var platt := false
+var letzter_ort := Vector3.ZERO
+var naechste := INF        # so nah war man dem Ziel schon
+var kapitel: Array = KAPITEL
+var kurz: Array = KURZ
+var buch: Array = BUCH
+var ab_yaw := 0.0          # Handy: Blick, Ort und Ansicht, als der Schritt anfing
+var ab_oben := false
+var ab_ort := Vector3.ZERO
 var migriert := false
 var shown := -1
+var bau_k := ""            # Baustelle, auf die der Schritt wartet
+var bau_satz := ""
 var step_t := 0.0
 var weiter := false
 var ziel := Vector3.INF
 var ziel_baum := -1
 var ziel_t := 0.0
 var spur_t := 0.0
-var talk_t := 0.0          # nach dem Tutorial: Sprechblase so lange
+var talk_t := 0.0          # nach dem Tutorial: Sprechtafel so lange
 # ---- Welt
 var pfeil: MeshInstance3D
-var blase: Sprite3D
-var blase_vp: SubViewport
-var blase_text: RichTextLabel
-var blase_fuss: Label
+const RAND := Color(0.45, 0.28, 0.12)
+var tafel: PanelContainer
+var tafel_sb: StyleBoxFlat
+var tafel_bild: TextureRect
+var tafel_text: RichTextLabel
+var tafel_fuss: Label
+var neu_t := 0.0           # so lange leuchtet der Rand nach einem neuen Satz
+var platz_alt := 0.0       # um so viel sind Meldungen und Baum-Leiste gerade nach unten geschoben
 var pult: Node3D
 var deckel: MeshInstance3D
 var platz_t := 0.0
@@ -177,65 +259,89 @@ var flip := false
 
 
 func n() -> int:
-	return SCHRITTE.size()
+	return schritte.size()
 
 
 func schritt() -> int:
-	return int(main.cfg.get("tut", 0))
+	var i := int(main.cfg.get("tut", 0))
+	return i if i < basis else (hinweis if hinweis >= 0 else FERTIG)
 
 
 func fertig() -> bool:
 	return schritt() >= n()
 
 
-## Altes Tutorial (17 Schritte, andere Reihenfolge) -> neuer Schritt
-func alt_zu_neu(i: int) -> int:
-	if i >= ALT_N:
-		return FERTIG
-	return [0, 1, 2, 3, 6, 5][i] if i < 6 else 8
+func _schluessel(d: Array) -> String:
+	return "%s:%s" % [d[2], d[3]]
 
 
+func _gesehen() -> Array:
+	return main.cfg.tutg
+
+
+func _alles_gesehen() -> void:
+	main.cfg.tut = FERTIG
+	main.cfg.tutg = schritte.slice(basis).map(_schluessel)
+	hinweis = -1
+
+
+## Wer schon früher gespielt hat: fertig bleibt fertig, wer mittendrin war, bekommt nur noch die Hinweise
 func _migrieren() -> void:
 	migriert = true
 	var cf := ConfigFile.new()
 	var v := 0
 	if cf.load(main.SETTINGS_PATH) == OK:
 		v = int(cf.get_value("einstellungen", "tutv", 0))
-	var tutstep := false
-	for a in OS.get_cmdline_user_args():
-		tutstep = tutstep or a.begins_with("--tutstep=")
-	if v < 2 and not tutstep:
-		main.cfg.tut = alt_zu_neu(schritt())
-	main.cfg["tutv"] = 2  # wird ab jetzt mit gespeichert
+	var i := int(main.cfg.get("tut", 0))
+	if v < 4 and i > 0 and i != AUS:
+		if i >= (25 if v >= 2 else 17):
+			_alles_gesehen()
+		else:
+			main.cfg.tut = FERTIG
+	main.cfg["tutv"] = 4  # wird ab jetzt mit gespeichert
+
+
+## Neue Welt: Lumi fängt von vorn an ([F4] überspringt)
+func von_vorn() -> void:
+	main.tut_flags.clear()
+	_migrieren()
+	main.cfg.tut = 0
+	main.cfg.tutg = []
+	hinweis = -1
+	shown = -1
 
 
 func setze(i: int) -> void:
-	main.cfg.tut = i
+	main.cfg.tut = i if i < basis else FERTIG
+	hinweis = i if i >= basis and i < n() else -1
 	shown = -1
 
 
 func ueberspringen() -> void:
-	main.cfg.tut = FERTIG
+	if hinweis >= 0:  # nur diesen einen Hinweis
+		_geschafft(schritt())
+		return
+	_alles_gesehen()
 	main._save_settings()
-	main.notify_local("Tutorial übersprungen. Alle Tipps stehen im Tipps-Buch am Lagerfeuer.")
+	main.notify_local("Na gut, dann eben ohne mich. Alle Tipps stehen im Buch am Lagerfeuer.")
 
 
 ## [E] bei Lumi: nur bei Pausen und Info-Sätzen (sonst würde sie das [E] an Stationen schlucken)
 func will_e() -> bool:
-	return not fertig() and main.lumi_near() and str(SCHRITTE[schritt()][3]) in ["pause", "zeit"]
+	return not fertig() and main.lumi_near() and str(schritte[schritt()][3]) == "zeit"
 
 
 func lumi_prompt() -> String:
 	if fertig():
 		return "[E] Mit Lumi reden"
-	return "[E] Weiter lernen" if str(SCHRITTE[schritt()][3]) == "pause" else "[E] Weiter"
+	return "[E] Weiter"
 
 
 ## Lumi angesprochen (Klick oder [E]). true = im Tutorial erledigt
 func reden() -> bool:
 	if fertig():
 		return false
-	if str(SCHRITTE[schritt()][3]) in ["pause", "zeit"]:
+	if str(schritte[schritt()][3]) == "zeit":
 		weiter = true
 	else:
 		shown = -1  # Satz nochmal zeigen
@@ -246,7 +352,7 @@ func reden() -> bool:
 func sagen(txt: String) -> void:
 	if not fertig():
 		return
-	_blase_setzen(txt, "")
+	_sagen(txt, "")
 	talk_t = 10.0
 	main.play_sfx("coin", null, -10.0, 2.2)
 
@@ -254,6 +360,13 @@ func sagen(txt: String) -> void:
 # ================================================================ Aufbau
 
 func bauen() -> void:
+	if main.mobile:
+		schritte = HANDY_SCHRITTE + SCHRITTE.slice(1)
+		kapitel = ["Am Handy"] + KAPITEL
+		kurz = ["Handy"] + KURZ
+		buch = [HANDY_BUCH] + BUCH
+	basis = schritte.filter(func(d): return d.size() < 6).size()
+	alles = "--tutlauf" in OS.get_cmdline_user_args()
 	pfeil = MeshInstance3D.new()
 	pfeil.mesh = main.glb_mesh(GLB, "TutPfeil")
 	pfeil.scale = Vector3.ONE * 1.5
@@ -264,7 +377,7 @@ func bauen() -> void:
 	pult.name = "TippsPult"
 	main.add_child(pult)
 	var pm := MeshInstance3D.new()
-	pm.mesh = main.glb_mesh(GLB, "TbPult")
+	pm.mesh = main.glb_mesh("res://models/platz.glb", "TbPult")  # Update 149: art/platz.py
 	pult.add_child(pm)
 	var auf := Node3D.new()  # schräges Lesebrett
 	auf.position = Vector3(0, 1.12, 0)
@@ -294,7 +407,6 @@ func bauen() -> void:
 	body.add_child(cs)
 	pult.add_child(body)
 	_lehr_bauen()
-	_blase_bauen()
 	_platz()
 
 
@@ -325,89 +437,101 @@ func _lehr_bauen() -> void:
 	lehr.position = main.SPAWN + Vector3(2.5, -1, 1)
 
 
-func _blase_bauen() -> void:
-	blase_vp = SubViewport.new()
-	blase_vp.size = Vector2i(560, 300)
-	blase_vp.transparent_bg = true
-	blase_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	add_child(blase_vp)
-	var root := Control.new()
-	root.size = Vector2(560, 300)
-	blase_vp.add_child(root)
-	var vb := VBoxContainer.new()
-	vb.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	vb.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	vb.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	vb.add_theme_constant_override("separation", 0)
-	root.add_child(vb)
-	var pc := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.99, 0.95, 0.83)
-	sb.border_color = Color(0.45, 0.28, 0.12)
-	sb.set_border_width_all(5)
-	sb.set_corner_radius_all(22)
-	sb.content_margin_left = 22
-	sb.content_margin_right = 22
-	sb.content_margin_top = 14
-	sb.content_margin_bottom = 12
-	pc.add_theme_stylebox_override("panel", sb)
-	vb.add_child(pc)
+## Lumis feste Sprechtafel oben in der Mitte unter dem Kompass (bis Update 153 eine Blase, die mit ihr durchs Bild flog)
+func _tafel_bauen() -> void:
+	tafel = PanelContainer.new()
+	tafel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tafel_sb = StyleBoxFlat.new()
+	tafel_sb.bg_color = Color(0.99, 0.95, 0.83, 0.97)
+	tafel_sb.border_color = RAND
+	tafel_sb.set_border_width_all(4)
+	tafel_sb.set_corner_radius_all(18)
+	tafel_sb.set_content_margin_all(10)
+	tafel_sb.content_margin_right = 18
+	tafel_sb.shadow_color = Color(0, 0, 0, 0.35)
+	tafel_sb.shadow_size = 6
+	tafel.add_theme_stylebox_override("panel", tafel_sb)
+	tafel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	tafel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	tafel.custom_minimum_size.x = 620
+	tafel.visible = false
+	var quer := HBoxContainer.new()
+	quer.add_theme_constant_override("separation", 12)
+	tafel.add_child(quer)
+	tafel_bild = TextureRect.new()
+	var bild: Texture2D = main.icon_tex("fee")
+	if bild:  # im Symbol ist Lumi klein mit viel Rand
+		var nah := AtlasTexture.new()
+		nah.atlas = bild
+		nah.region = Rect2(bild.get_image().get_used_rect())
+		tafel_bild.texture = nah
+	tafel_bild.custom_minimum_size = Vector2(72, 72)
+	tafel_bild.pivot_offset = Vector2(36, 36)
+	tafel_bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tafel_bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tafel_bild.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	quer.add_child(tafel_bild)
 	var inner := VBoxContainer.new()
-	inner.add_theme_constant_override("separation", 2)
-	pc.add_child(inner)
-	blase_text = RichTextLabel.new()
-	blase_text.bbcode_enabled = true
-	blase_text.fit_content = true
-	blase_text.scroll_active = false
-	blase_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	blase_text.custom_minimum_size = Vector2(440, 0)
-	blase_text.add_theme_font_size_override("normal_font_size", 30)
-	blase_text.add_theme_font_size_override("bold_font_size", 30)
-	blase_text.add_theme_color_override("default_color", main.INK)
+	inner.add_theme_constant_override("separation", 0)
+	inner.alignment = BoxContainer.ALIGNMENT_CENTER
+	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	quer.add_child(inner)
+	tafel_text = RichTextLabel.new()
+	tafel_text.bbcode_enabled = true
+	tafel_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _tut_bbcode übersetzt schon
+	tafel_text.fit_content = true
+	tafel_text.scroll_active = false
+	tafel_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING  # sonst rutschen beim Tippen ganze Wörter in die nächste Zeile
+	tafel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tafel_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tafel_text.add_theme_font_size_override("normal_font_size", 25)
+	tafel_text.add_theme_font_size_override("bold_font_size", 25)
+	tafel_text.add_theme_color_override("default_color", main.INK)
 	if main.font_bold:
-		blase_text.add_theme_font_override("normal_font", main.font_bold)
-		blase_text.add_theme_font_override("bold_font", main.font_bold)
-	inner.add_child(blase_text)
-	blase_fuss = Label.new()
-	blase_fuss.add_theme_font_size_override("font_size", 17)
-	blase_fuss.add_theme_color_override("font_color", Color(0.5, 0.38, 0.22))
-	blase_fuss.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	inner.add_child(blase_fuss)
-	var tail := Control.new()  # Zipfel der Sprechblase, zeigt auf Lumi
-	tail.custom_minimum_size = Vector2(40, 26)
-	tail.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	vb.add_child(tail)
-	var poly := Polygon2D.new()
-	poly.polygon = PackedVector2Array([Vector2(2, -6), Vector2(38, -6), Vector2(20, 26)])
-	poly.color = Color(0.45, 0.28, 0.12)
-	tail.add_child(poly)
-	var poly2 := Polygon2D.new()
-	poly2.polygon = PackedVector2Array([Vector2(9, -7), Vector2(31, -7), Vector2(20, 16)])
-	poly2.color = sb.bg_color
-	tail.add_child(poly2)
-	blase = Sprite3D.new()
-	blase.texture = blase_vp.get_texture()
-	blase.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	blase.fixed_size = true
-	blase.pixel_size = 0.00095
-	blase.offset = Vector2(0, 150)
-	blase.no_depth_test = true
-	blase.shaded = false
-	blase.render_priority = 10
-	blase.visible = false
-	main.add_child(blase)
+		tafel_text.add_theme_font_override("normal_font", main.font_bold)
+		tafel_text.add_theme_font_override("bold_font", main.font_bold)
+	inner.add_child(tafel_text)
+	tafel_fuss = Label.new()
+	tafel_fuss.add_theme_font_size_override("font_size", 16)
+	tafel_fuss.add_theme_color_override("font_color", Color(0.42, 0.29, 0.15))
+	tafel_fuss.add_theme_constant_override("outline_size", 0)
+	tafel_fuss.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	inner.add_child(tafel_fuss)
+	main.ui_root.add_child(tafel)
 
 
-func _blase_setzen(txt: String, fuss: String) -> void:
-	if blase_text == null:
+func _sagen(txt: String, fuss: String) -> void:
+	if tafel == null:
 		return
-	blase_text.text = main._tut_bbcode(txt)
-	blase_text.visible_ratio = 0.0
-	blase_fuss.text = fuss
-	blase_fuss.visible = fuss != ""
-	if blase:
-		blase.scale = Vector3.ONE * 0.6
-		blase.create_tween().tween_property(blase, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tafel_text.text = main._tut_bbcode(txt)
+	tafel_text.visible_ratio = 0.0
+	tafel_fuss.text = fuss
+	tafel_fuss.visible = fuss != ""
+	neu_t = 2.5
+
+
+## Tippt den Satz, lässt den Rand bei einem neuen Satz golden leuchten und schiebt die anderen Anzeigen oben darunter
+func _tafel_tick(delta: float) -> void:
+	if tafel.visible:
+		neu_t = maxf(0.0, neu_t - delta)
+		var puls := absf(sin(neu_t * 5.0)) if neu_t > 0.0 else 0.0
+		tafel_sb.border_color = RAND.lerp(Color(1.0, 0.74, 0.1), puls)
+		tafel_bild.scale = Vector2.ONE * (1.0 + 0.12 * puls)
+		if tafel_text.visible_ratio < 1.0:
+			tafel_text.visible_characters += maxi(1, int(delta * 40.0))
+			if tafel_text.visible_characters >= tafel_text.get_total_character_count():
+				tafel_text.visible_ratio = 1.0
+	var oben: float = main.compass.offset_bottom + 9.0 if main.compass else 58.0
+	tafel.offset_top = oben
+	tafel.offset_bottom = oben + tafel.get_combined_minimum_size().y
+	var platz := tafel.size.y + 8.0 if tafel.visible else 0.0
+	if platz == platz_alt:
+		return
+	for c in [main.hud2.ring if main.hud2 else null, main.waechter.hud if main.waechter else null]:
+		if c:
+			c.offset_top += platz - platz_alt
+			c.offset_bottom += platz - platz_alt
+	platz_alt = platz
 
 
 ## Freier Platz am Lagerfeuer, Lesefläche zum Feuer (nichts darf ineinander stecken)
@@ -471,6 +595,13 @@ func _process(delta: float) -> void:
 	if not main.in_game or lp == null:
 		_alles_weg()
 		return
+	if main.anfang.aktiv():  # Update 158: der Holzfäller wird gestaltet oder die Szene am Anfang läuft
+		_alles_weg()
+		if main.tut_fee:
+			main.tut_fee.visible = false
+		return
+	if tafel == null:
+		_tafel_bauen()
 	if not migriert:
 		_migrieren()
 	if main.tut_fee == null:
@@ -479,24 +610,20 @@ func _process(delta: float) -> void:
 	if aktiv:
 		_buch_tick()
 	if fertig():
+		_hinweis_suchen(delta)
 		_fertig_tick(delta)
 	else:
 		_schritt_tick(delta)
+	_frech_tick(delta)
 	_lehr_tick(delta)
-	if blase:
-		blase.global_position = main.tut_fee.global_position + Vector3(0, 0.75, 0)
-		if blase.visible and blase_text.visible_ratio < 1.0:
-			blase_text.visible_characters += maxi(1, int(delta * 40.0))
-			if blase_text.visible_characters >= blase_text.get_total_character_count():
-				blase_text.visible_ratio = 1.0
-		blase_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if blase.visible else SubViewport.UPDATE_DISABLED
+	_tafel_tick(delta)
 
 
 func _alles_weg() -> void:
 	if pfeil:
 		pfeil.visible = false
-	if blase:
-		blase.visible = false
+	if tafel:
+		tafel.visible = false
 	if lehr:
 		lehr.visible = false
 	if main.tut_crumbs:
@@ -506,33 +633,165 @@ func _alles_weg() -> void:
 
 func _schritt_tick(delta: float) -> void:
 	var i := schritt()
-	var d: Array = SCHRITTE[i]
+	var d: Array = schritte[i]
 	var bed: String = d[3]
+	bau_k = main.baustellen.fehlt(str(d[2]))
+	if bau_k != "":  # Update 149: das Gebäude dafür muss erst gebaut werden
+		_bau_tick(delta)
+		return
 	if shown != i:
 		shown = i
 		step_t = 0.0
 		weiter = false
 		ziel_baum = -1
 		ziel_t = 0.0
-		_blase_setzen(d[1], "Lumi  %d/%d   ·   [F1] überspringen" % [i + 1, n()])
+		ab_yaw = main.local_player.yaw
+		ab_ort = main.local_player.global_position
+		ab_oben = bool(main.cfg.oben)
+		_sagen(d[1], _fuss())
 		main.play_sfx("coin", null, -10.0, 2.2)
-	if main.overlay_kind == "" or bed != "pause":
-		step_t += delta
-	var pause := bed == "pause"
+	step_t += delta
 	main.tut_fee.visible = true
-	blase.visible = main.overlay_kind == "" and (not pause or step_t < 8.0)
+	tafel.visible = main.overlay_kind == ""
 	ziel_t -= delta
 	if ziel_t <= 0.0:
 		ziel_t = 0.25
-		ziel = Vector3.INF if pause else ziel_pos(str(d[2]))
-	_lumi_fliegen(delta, pause)
+		ziel = ziel_pos(str(d[2]))
+	_lumi_fliegen(delta)
 	_spur(delta)
 	if _erfuellt(bed, str(d[2])):
-		main.cfg.tut = i + 1
-		main._save_settings()
-		main.play_sfx("coin", null, -4.0, 1.5)
-		if main.tut_fee:
-			main.chips(main.tut_fee.global_position, Color(1, 0.95, 0.5), 10)
+		_geschafft(i)
+
+
+func _fuss() -> String:
+	var i := schritt()
+	return "Lumi  %d/%d   ·   [F4] überspringen" % [i + 1, basis] if i < basis else "Lumi   ·   [F4] überspringen"
+
+
+func _geschafft(i: int) -> void:
+	if i < basis:
+		main.cfg.tut = i + 1 if i + 1 < basis else FERTIG
+	else:
+		_gesehen().append(_schluessel(schritte[i]))
+		hinweis = -1
+	ruhe_t = RUHE
+	naechste = INF
+	main._save_settings()
+	main.play_sfx("coin", null, -4.0, 1.5)
+	if main.tut_fee:
+		main.chips(main.tut_fee.global_position, Color(1, 0.95, 0.5), 10)
+
+
+## Update 158: einmal pro Sekunde schauen, ob etwas zum ersten Mal wichtig ist
+func _hinweis_suchen(delta: float) -> void:
+	if int(main.cfg.tut) == AUS or main.overlay_kind != "" or main.build_mode or main.film.an:
+		return
+	ruhe_t -= delta
+	if ruhe_t > 0.0 and not alles:
+		return
+	ruhe_t = maxf(ruhe_t, 1.0)
+	for i in range(basis, n()):
+		if not _schluessel(schritte[i]) in _gesehen() and (alles or _dran(str(schritte[i][5]))):
+			hinweis = i
+			shown = -1
+			talk_t = 0.0
+			return
+
+
+## Ist der Auslöser da? Schlüssel aus baustellen.BAU: sobald das Gebäude steht
+func _dran(k: String) -> bool:
+	match k:
+		"fund":
+			return main.my_inv.values().any(func(x): return int(x) > 0)
+		"juwel":
+			return int(main.my_inv.get("juwel", 0)) > 0
+		"helfer":
+			return not (main.prog.get("hw", []) as Array).is_empty()
+		"geld":
+			return main.tool_level >= 1 and main.meinbaum != null and main.meinbaum.mein_pos() != null
+		"zone2":
+			return main.unlocked_zone >= 2
+		"zone3":
+			return main.unlocked_zone >= 3
+		"spaeter":
+			return main.tool_level >= 3 or main.unlocked_zone >= 2
+	return main.baustellen.steht(k)
+
+
+# ================================================================ Lumi ist frech
+
+## Merkt, wenn etwas schiefgeht. Kostet fast nichts: nur Zahlen vom eigenen Spieler
+func _frech_tick(delta: float) -> void:
+	if frech_t > 0.0:
+		frech_t -= delta
+		if frech_t <= 0.0 and not fertig():  # wieder der Satz zum Schritt
+			_sagen(bau_satz if bau_k != "" else str(schritte[schritt()][1]), _fuss())
+	frech_ab -= delta
+	if int(main.cfg.tut) == AUS or main.film.an or main.overlay_kind != "":
+		return
+	var lp = main.local_player
+	var erst := int(main.cfg.tut) < basis
+	var jetzt_platt: bool = lp.squash_t > 0.0
+	if jetzt_platt and not platt:
+		frech_ab = 0.0
+		frech("platt")
+	platt = jetzt_platt
+	luft_t = luft_t + delta if lp.chopping and not main.aim_info.get("near", false) and not lp.mob else 0.0
+	if luft_t > 3.0:
+		luft_t = 0.0
+		frech("luft")
+	voll_t = voll_t + delta if lp.chopping and int(main.carry.get(main._my_id(), 0)) >= main.bag_cap() else maxf(0.0, voll_t - delta * 0.2)
+	if voll_t > 12.0:
+		voll_t = 0.0
+		frech("voll")
+	if not erst:
+		return
+	steh_t = 0.0 if lp.chopping or lp.global_position.distance_to(letzter_ort) > 0.5 else steh_t + delta
+	if steh_t == 0.0:
+		letzter_ort = lp.global_position
+	if steh_t > 40.0:
+		steh_t = 0.0
+		frech("steht")
+	if ziel != Vector3.INF:
+		var ab: float = main._flat(lp.global_position).distance_to(main._flat(ziel))
+		naechste = minf(naechste, ab)
+		if ab > naechste + 30.0:
+			naechste = ab
+			frech("falsch")
+
+
+func frech(k: String) -> void:
+	if frech_ab > 0.0 or tafel == null:
+		return
+	var l: Array = FRECH[k]
+	frech_nr[k] = int(frech_nr.get(k, -1)) + 1
+	var satz: String = l[int(frech_nr[k]) % l.size()]
+	frech_ab = FRECH_PAUSE * (1.0 if int(main.cfg.tut) < basis else 3.0)
+	if fertig():
+		sagen(satz)
+		talk_t = 5.0
+	else:
+		_sagen(satz, "Lumi")
+		frech_t = 4.5
+	main.play_sfx("kicher", null, -8.0, 1.5)
+
+
+## Der Schritt braucht ein Gebäude, das noch nicht steht: Lumi zeigt auf die Bautafel und sagt, wie es entsteht
+func _bau_tick(delta: float) -> void:
+	var satz: String = main.baustellen.tut_satz(bau_k)
+	if shown != -2 or satz != bau_satz:
+		shown = -2
+		bau_satz = satz
+		step_t = 0.0
+		_sagen(satz, _fuss())
+		main.play_sfx("coin", null, -10.0, 2.2)
+	step_t += delta
+	var arm: bool = main.money < main.baustellen.preis(bau_k) and not main.baustellen.offen().has(bau_k)
+	main.tut_fee.visible = true
+	tafel.visible = main.overlay_kind == ""
+	ziel = Vector3.INF if arm else main.baustellen.tafel_ort(bau_k)
+	_lumi_fliegen(delta)
+	_spur(delta)
 
 
 func _erfuellt(bed: String, zk: String) -> bool:
@@ -541,8 +800,20 @@ func _erfuellt(bed: String, zk: String) -> bool:
 	var lp = main.local_player
 	var me: int = main._my_id()
 	match bed:
+		"laufen":
+			return main._flat(lp.global_position).distance_to(main._flat(ab_ort)) > 2.5
+		"rennen":
+			return Input.is_action_pressed("sprint") and step_t > 0.5
+		"schauen":  # von oben schaut man ohne Wischen
+			return lp.mob or absf(angle_difference(lp.yaw, ab_yaw)) > 0.5
+		"sicht":
+			return bool(main.cfg.oben) != ab_oben
 		"felled":
 			return main.tut_flags.get("felled", false)
+		"dick":
+			return main.tut_flags.get("dick", false) or main.prog.get("beute", {}).get(main._pname(me), {}).get("opa", false)
+		"opa":
+			return main.beute.aexte_von(main._pname(me)).any(func(x): return int(x.m) == main.beute.OPA_M) and not main.film.an
 		"carry":
 			return int(main.carry.get(me, 0)) > 0 or main.tut_flags.get("sold", false)
 		"sold":
@@ -567,8 +838,6 @@ func _erfuellt(bed: String, zk: String) -> bool:
 			return ziel != Vector3.INF and main._flat(lp.global_position).distance_to(main._flat(ziel)) < float(NAH.get(zk, 7.5))
 		"zeit":
 			return weiter
-		"pause":
-			return weiter or step_t > PAUSE
 	return true
 
 
@@ -580,7 +849,12 @@ func ziel_pos(k: String) -> Vector3:
 			return Vector3.INF
 		"baum":
 			if ziel_baum < 0 or main.t_state[ziel_baum] != 0:
-				ziel_baum = main._worker_find_tree(lp.global_position)
+				var eb: int = main.anfang.baum
+				ziel_baum = eb if eb >= 0 and main.t_state[eb] == 0 else main._worker_find_tree(lp.global_position)
+			return main.tree_pos(ziel_baum) if ziel_baum >= 0 else Vector3.INF
+		"dick":
+			if ziel_baum < 0 or main.t_state[ziel_baum] != 0:
+				ziel_baum = _dicker(lp.global_position)
 			return main.tree_pos(ziel_baum) if ziel_baum >= 0 else Vector3.INF
 		"stamm":
 			var best := Vector3.INF
@@ -619,9 +893,26 @@ func ziel_pos(k: String) -> Vector3:
 	return main.station_pos.get(k, Vector3.INF)
 
 
+## Nächster dicker Baum in einer offenen Zone (nur beim Zielwechsel gesucht)
+func _dicker(p: Vector3) -> int:
+	var c := Vector2i(floori(p.x / main.CHUNK), floori(p.z / main.CHUNK))
+	var best := -1
+	var bd := 1e9
+	for dx in range(-3, 4):
+		for dz in range(-3, 4):
+			for i in main.chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
+				if main.t_state[i] != 0 or main.t_size[i] != 2 or main.t_zone[i] < 1 or main.t_zone[i] > main.unlocked_zone:
+					continue
+				var d: float = main.tree_pos(i).distance_to(p)
+				if d < bd:
+					bd = d
+					best = i
+	return best
+
+
 func _schwebe_h(k: String) -> float:
 	match k:
-		"baum":
+		"baum", "dick":
 			return clampf(main.tree_h(ziel_baum) * 0.45, 2.0, 5.0) if ziel_baum >= 0 else 3.0
 		"hebel", "stamm", "buch":
 			return 1.8
@@ -631,15 +922,13 @@ func _schwebe_h(k: String) -> float:
 
 
 ## Lumi fliegt voraus, bleibt im Bild, kreist am Ziel (wie im alten Tutorial)
-func _lumi_fliegen(delta: float, pause: bool) -> void:
+func _lumi_fliegen(delta: float) -> void:
 	var lp = main.local_player
 	var p: Vector3 = lp.global_position
 	var t := Time.get_ticks_msec() * 0.001
 	var want: Vector3
-	var zk: String = SCHRITTE[schritt()][2]
-	if pause:
-		want = _ruheplatz(t)
-	elif ziel == Vector3.INF or zk == "mega":
+	var zk: String = schritte[schritt()][2]
+	if ziel == Vector3.INF or zk == "mega":
 		want = p - lp.global_basis.z * 2.2 - lp.global_basis.x * 1.0 + Vector3(0, 2.0, 0)
 	else:
 		var flat := Vector3(ziel.x - p.x, 0, ziel.z - p.z)
@@ -679,13 +968,13 @@ func _fee_hin(want: Vector3, delta: float, k: float) -> void:
 ## Pfeil über dem Ziel + Leuchtspur am Boden (Boden-Strahlen nur 10x pro Sekunde)
 func _spur(delta: float) -> void:
 	var lp = main.local_player
-	var zk: String = SCHRITTE[schritt()][2]
+	var zk: String = schritte[schritt()][2]
 	var an: bool = ziel != Vector3.INF and zk != "mega" and main.overlay_kind == ""
 	pfeil.visible = an
 	var t := Time.get_ticks_msec() * 0.001
 	if an:
 		var h: float = float(PFEIL_H.get(zk, 6.5))
-		if zk == "baum":
+		if zk in ["baum", "dick"]:
 			h = main.tree_h(ziel_baum) + 1.0 if ziel_baum >= 0 else 5.0
 		pfeil.global_position = ziel + Vector3(0, h + 0.3 + absf(sin(t * 3.0)) * 0.5, 0)
 		pfeil.rotation.y = t * 1.8
@@ -695,7 +984,7 @@ func _spur(delta: float) -> void:
 	var dist: float = flat.length()
 	for i in main.tut_crumbs.size():
 		var c: MeshInstance3D = main.tut_crumbs[i]
-		var k: float = 2.0 + i * 2.5
+		var k: float = 3.5 + i * 2.5
 		c.visible = an and dist > 4.0 and k < dist - 2.0
 		if c.visible:
 			if spur_t <= 0.0:
@@ -703,7 +992,8 @@ func _spur(delta: float) -> void:
 				cp.y = main._ground_y(cp, p.y - 1.0) + 0.06
 				c.global_position = cp
 			var pulse := 0.75 + 0.35 * sin(t * 6.0 - i * 0.7)
-			c.scale = Vector3(pulse, 1, pulse)
+			c.scale = Vector3(pulse, 1, pulse * 1.4)
+			c.rotation.y = atan2(flat.x, flat.z)
 	if spur_t <= 0.0:
 		spur_t = 0.1
 
@@ -716,7 +1006,7 @@ func _fertig_tick(delta: float) -> void:
 	ziel = Vector3.INF
 	_fee_hin(_ruheplatz(Time.get_ticks_msec() * 0.001), delta, 2.0)
 	talk_t -= delta
-	blase.visible = talk_t > 0.0 and main.overlay_kind == ""
+	tafel.visible = talk_t > 0.0 and main.overlay_kind == ""
 
 
 # ================================================================ Lehrling
@@ -724,7 +1014,7 @@ func _fertig_tick(delta: float) -> void:
 func _lehr_modus() -> String:
 	if fertig():
 		return "pult"
-	return str(SCHRITTE[schritt()][4])
+	return str(schritte[schritt()][4])
 
 
 func _lehr_tick(delta: float) -> void:
@@ -744,8 +1034,8 @@ func _lehr_tick(delta: float) -> void:
 	match modus:
 		"hacken":
 			l_baum_t -= delta
-			var zk: String = SCHRITTE[schritt()][2] if not fertig() else ""
-			if zk == "baum" and ziel_baum >= 0:
+			var zk: String = schritte[schritt()][2] if not fertig() else ""
+			if zk in ["baum", "dick"] and ziel_baum >= 0:
 				l_baum = ziel_baum
 			elif l_baum < 0 or main.t_state[l_baum] != 0 or (l_baum_t <= 0.0 and main._flat(main.tree_pos(l_baum)).distance_to(main._flat(p)) > 25.0):
 				l_baum_t = 2.0
@@ -796,7 +1086,7 @@ func _lehr_tick(delta: float) -> void:
 			blick = wb
 			pose = "werk"
 		"pult":
-			stand = pult.global_transform * Vector3(1.25, 0, -0.5)
+			stand = pult.global_transform * Vector3(-1.25, 0, -0.5)
 			var ab: float = main._flat(p).distance_to(main._flat(stand))
 			blick = p if ab < 7.0 else pult.global_position
 			if ab < 7.0 and not l_gewunken:  # winkt einmal, wenn man kommt
@@ -960,7 +1250,7 @@ func oeffnen() -> void:
 func _seiten() -> void:
 	seiten = [{"inhalt": true}]
 	kap_seite = {}
-	var kaps: Array = BUCH.duplicate()
+	var kaps: Array = buch
 	for k in kaps.size():
 		kap_seite[k] = seiten.size()
 		var tipps: Array = kaps[k]
@@ -1090,7 +1380,7 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 		for k in kap_seite:
 			var h := HBoxContainer.new()
 			vb.add_child(h)
-			var a := _lbl(h, "%d.  %s" % [k + 1, KAPITEL[mini(k, KAPITEL.size() - 1)]], 28, main.INK, true)
+			var a := _lbl(h, "%d.  %s" % [k + 1, kapitel[mini(k, kapitel.size() - 1)]], 28, main.INK, true)
 			a.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			_lbl(h, "Seite %d" % (int(kap_seite[k]) + 1), 22, Color(0.5, 0.38, 0.22)).autowrap_mode = TextServer.AUTOWRAP_OFF  # sonst ein Buchstabe pro Zeile
 		_lbl(vb, "", 10, Color.BLACK)
@@ -1098,14 +1388,20 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 		return
 	var k: int = s.kap
 	if s.erste:
-		_lbl(vb, "%d. %s" % [k + 1, KAPITEL[mini(k, KAPITEL.size() - 1)]], 42, Color(0.45, 0.16, 0.1), true)
+		_lbl(vb, "%d. %s" % [k + 1, kapitel[mini(k, kapitel.size() - 1)]], 42, Color(0.45, 0.16, 0.1), true)
 	else:
-		_lbl(vb, KAPITEL[mini(k, KAPITEL.size() - 1)], 22, Color(0.55, 0.4, 0.2))
+		_lbl(vb, kapitel[mini(k, kapitel.size() - 1)], 22, Color(0.55, 0.4, 0.2))
 	_linie(vb)
 	for tp in s.tipps:
-		_lbl(vb, str(tp[0]).replace("[", "").replace("]", ""), 30, Color(0.2, 0.42, 0.18), true)
+		var kopf: String = tr(str(tp[0]))  # erst übersetzen, dann die Klammern weg
+		if main.mobile:
+			kopf = kopf.get_slice(" [", 0)  # der Knopf steht im Text darunter
+		var kl := _lbl(vb, "", 30, Color(0.2, 0.42, 0.18), true)
+		kl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		kl.text = kopf.replace("[", "").replace("]", "")
 		var r := RichTextLabel.new()
 		r.bbcode_enabled = true
+		r.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _tut_bbcode übersetzt schon
 		r.fit_content = true
 		r.scroll_active = false
 		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1146,9 +1442,9 @@ func _leiste_bauen() -> void:
 	var box: HBoxContainer = main.guistil.fuss(layer)
 	var b0: Button = main._btn(box, "<  Zurück", true, func(): blaettern(-1))
 	b0.custom_minimum_size = Vector2(130, 46)
-	for k in KURZ.size():
+	for k in kurz.size():
 		var kk := k
-		var b: Button = main._btn(box, KURZ[k], true, func(): springe(kk))
+		var b: Button = main._btn(box, kurz[k], true, func(): springe(kk))
 		b.custom_minimum_size = Vector2(92, 46)
 		b.set_meta("kap", k)
 	var b1: Button = main._btn(box, "Weiter  >", true, func(): blaettern(1))
@@ -1266,43 +1562,76 @@ func _buch_zu() -> void:
 ## Selbsttest (main._selftest): gibt Fehler-Liste zurück
 func selbsttest() -> Array:
 	var f := []
-	var bed_ok := ["felled", "carry", "sold", "tool", "store", "inv", "karre", "hebel", "upgbaum", "juwel", "bauen", "nah", "zeit", "pause"]
+	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "inv", "karre", "hebel", "upgbaum", "juwel", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht"]
 	for i in n():
-		var d: Array = SCHRITTE[i]
+		var d: Array = schritte[i]
 		var woerter := str(d[1]).split(" ", false).size()
 		if woerter > 12:
 			f.append("satz%d=%d" % [i, woerter])
 		if not str(d[3]) in bed_ok:
 			f.append("bed%d" % i)
-		if not str(d[2]) in ["", "baum", "stamm", "meinbaum"] and ziel_pos(str(d[2])) == Vector3.INF:
+		if not str(d[2]) in ["", "baum", "dick", "stamm", "meinbaum"] and ziel_pos(str(d[2])) == Vector3.INF:
 			f.append("ziel%d %s" % [i, d[2]])
-	if alt_zu_neu(0) != 0 or alt_zu_neu(ALT_N) < n() or alt_zu_neu(ALT_N - 1) >= n() or alt_zu_neu(99) < n():
-		f.append("migration")
-	var alles := str(BUCH)
+		if d.size() > 5 and not str(d[5]) in ["fund", "juwel", "helfer", "geld", "zone2", "zone3", "spaeter"] and not main.baustellen.BAU.has(d[5]):
+			f.append("auslöser%d" % i)
+	var saetze := []
+	for k in FRECH:
+		saetze.append_array(FRECH[k])
+	for z in saetze:
+		if str(z).split(" ", false).size() > 12:
+			f.append("frech " + z)
+	if basis < 7 or basis >= n():
+		f.append("basis %d" % basis)
+	var text := str(buch)
 	for w in ["Holzhof", "Hebel", "Vielfalt", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerber-Bank", "Fließbänder", "Schubkarre", "Baumeister", "Juwelen"]:
-		if not w in alles:
+		if not w in text:
 			f.append("buch ohne " + w)
 	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 15.0:
 		f.append("pult")
 	if lt.size() != 8:
 		f.append("lehrling %d" % lt.size())
-	var alt: int = schritt()
+	var alt: int = main.cfg.tut
+	var alt_g: Array = main.cfg.tutg
+	main.cfg.tutg = []
 	setze(0)
 	main.tut_flags["felled"] = true
 	if not _erfuellt("felled", "baum") or will_e():
 		f.append("schritt0")
-	setze(4)
-	weiter = true
+	setze(basis - 1)
 	step_t = 0.0
-	if not _erfuellt("pause", ""):
-		f.append("pause")
+	weiter = true
+	if not _erfuellt("zeit", ""):
+		f.append("letzter Schritt")
 	weiter = false
-	setze(alt)
+	_geschafft(basis - 1)
+	if not fertig() or int(main.cfg.tut) != FERTIG:
+		f.append("fertig")
+	ruhe_t = 0.0
+	alles = true
+	_hinweis_suchen(0.1)
+	if hinweis != basis or fertig():
+		f.append("hinweis %d" % hinweis)
+	_geschafft(basis)
+	ruhe_t = 0.0
+	_hinweis_suchen(0.1)
+	if hinweis != basis + 1:
+		f.append("hinweis kommt doppelt")
+	ueberspringen()
+	if not fertig() or main.cfg.tutg.size() != 2:
+		f.append("hinweis überspringen")
+	alles = false
+	for k in ["fund", "juwel", "helfer", "geld", "zone2", "zone3", "spaeter", "lager"]:
+		_dran(k)
+	main.cfg.tut = alt
+	main.cfg.tutg = alt_g
+	hinweis = -1
+	shown = -1
+	f.append_array(main.anfang.selbsttest())
 	main.tut_flags.erase("felled")
 	if main.local_player and main.ui_root:
 		main.open_overlay("")
 		oeffnen()
-		if not aktiv or vp_l == null or main.overlay_kind != "tippbuch" or seiten.size() <= BUCH.size():
+		if not aktiv or vp_l == null or main.overlay_kind != "tippbuch" or seiten.size() <= buch.size():
 			f.append("buch auf")
 		blaettern(1)
 		if spread != 1:
@@ -1321,18 +1650,18 @@ func selbsttest() -> Array:
 func posen() -> Array:
 	var out := []
 	out.append(["tut_lumi_station", func():
-		setze(8)
+		setze(10 + n() - SCHRITTE.size())
 		var hn: Node3D = main.holzhof.node
 		main._pose(hn.global_transform * Vector3(0.5, 0.5, -8.5), hn.global_position + Vector3(0, 3.5, 0), 0.15)
 		await get_tree().create_timer(3.0).timeout])
 	out.append(["tut_pfeil", func():
-		setze(2)
+		setze(4 + n() - SCHRITTE.size())
 		var m: Vector3 = main.station_pos.muehle
 		var p: Vector3 = main.st_ort("muehle", Vector3(4, 0.5, -22.0))
 		main._pose(p, m + Vector3(0, 2.0, 0), -0.12)
 		await get_tree().create_timer(3.0).timeout])
 	out.append(["tut_lehrling", func():
-		setze(0)
+		setze(n() - SCHRITTE.size())
 		var bi := -1
 		var bd := 1e9
 		for i in main.t_pos.size():
@@ -1369,7 +1698,7 @@ func start_posen() -> void:
 		main.shot_posen.append(["start_%02d" % (i + 1), func():
 			setze(i)
 			await get_tree().create_timer(0.5).timeout
-			var z := ziel_pos(str(SCHRITTE[i][2]))
+			var z := ziel_pos(str(schritte[i][2]))
 			if z != Vector3.INF:
 				var weg: Vector3 = main._flat(main.FIRE_POS - z).normalized() * 9.0
 				main._pose(main._flat(z) + weg + Vector3(0, 0.5, 0), z + Vector3(0, 1.5, 0), -0.05)

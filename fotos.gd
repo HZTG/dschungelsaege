@@ -31,6 +31,8 @@ const POSEN := [["Locker", 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], ["Winken", 0.0, -
 	["Starke Arme", 1.35, -1.2, 1.35, 1.2, 0.0, 0.0, 0.0], ["Da lang!", 0.0, -0.1, 1.6, 0.2, 0.0, 0.0, 0.0], ["Hände in die Hüften", 0.35, -0.75, 0.35, 0.75, 0.0, 0.0, 0.0],
 	["Hinsetzen", 0.5, -0.2, 0.5, 0.2, -1.45, 0.0, -0.42], ["Tanzen", 2.4, -0.3, 0.6, 0.3, 0.0, 0.12, 0.0]]
 const SELFIE_POSE := 99
+const KAMERA_POSE := 98      # Figur hält die alte Kamera vors Gesicht (so sehen es die Freunde)
+const KAMERA_ORT := Vector3(0, 1.32, -0.52)
 const FREI_ZEIT := 180.0
 const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "": "Dschungel"}
 const SUCHER_ZEIT := 25.0
@@ -43,6 +45,7 @@ var sig := ""
 var oben := false            # Kamera hoch
 var oben_t := 0.0
 var war_ego := false
+var war_oben := false  # Handy: vorher Ansicht von oben
 var motiv := ""
 var motiv_name := ""
 var motiv_t := 0.0
@@ -101,6 +104,9 @@ func _hoch(an: bool) -> void:
 	oben = an
 	oben_t = 0.0
 	if an:
+		war_oben = lp.mob
+		if war_oben:
+			lp.sicht_oben(false)
 		war_ego = lp.first_person
 		if not lp.first_person:
 			lp.toggle_view()
@@ -109,15 +115,19 @@ func _hoch(an: bool) -> void:
 		_sucher_bauen()
 		_look_setzen(look)
 		sucher.visible = true
+		_pose_melden(KAMERA_POSE)
 		main.play_sfx("klack", null, -8.0, 1.8)
 	else:
 		_modus_setzen(0)
+		_pose_melden(0)
 		if sucher:
 			sucher.visible = false
 		if look_layer:
 			look_layer.visible = false
 		if lp.first_person != war_ego:
 			lp.toggle_view()
+		if war_oben:
+			lp.sicht_oben(true)
 
 
 ## Sucher (Ich-Sicht) oder eigene Kamera um die Figur herum
@@ -147,7 +157,7 @@ func _modus_setzen(m: int) -> void:
 	else:
 		if fcam and fcam.current:
 			lp.cam.make_current()
-		_pose_melden(0)
+		_pose_melden(KAMERA_POSE)
 		if oben and not lp.first_person:
 			lp.toggle_view()
 
@@ -179,9 +189,16 @@ func _pose_melden(p: int) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func req_pose(p: int) -> void:
 	var pl: Node3D = main._player(main._sender() if multiplayer.get_remote_sender_id() != 0 else multiplayer.get_unique_id())
-	if pl == null or (p != SELFIE_POSE and (p < 0 or p >= POSEN.size())):
+	if pl == null or (not p in [SELFIE_POSE, KAMERA_POSE] and (p < 0 or p >= POSEN.size())):
 		return
 	pl.set_meta("foto_pose", p)
+	if not headless:
+		var ka: Node3D = pl.model.get_node_or_null("FotoKamera")
+		if ka == null and p == KAMERA_POSE:
+			ka = main.haende.foto_bauen(pl.model)
+			ka.position = KAMERA_ORT
+		if ka:
+			ka.visible = p == KAMERA_POSE
 	if p == 0:
 		pl.arm_l.rotation.z = 0.0
 		pl.arm_r.rotation.z = 0.0
@@ -196,6 +213,10 @@ func pose_anwenden(pl: Node3D) -> void:
 	if p == SELFIE_POSE:  # rechter Arm hält die Kamera, links ein Winken
 		pl.arm_r.rotation = Vector3(1.75, 0, 0.12)
 		pl.arm_l.rotation = Vector3(2.5 + sin(t * 7.0) * 0.12, 0, -0.35)
+		return
+	if p == KAMERA_POSE:
+		pl.arm_r.rotation = Vector3(1.75, 0, -0.35)
+		pl.arm_l.rotation = Vector3(1.75, 0, 0.35)
 		return
 	var w: Array = POSEN[p]
 	var wackel := sin(t * 8.0) * 0.22 if p in [1, 7] else 0.0
@@ -243,11 +264,11 @@ func _input(event: InputEvent) -> void:
 					_pose_melden(pose_nr)
 			_:
 				weg = modus > 0 and event.physical_keycode in [KEY_V, KEY_F, KEY_G, KEY_H, KEY_X, KEY_B, KEY_TAB, KEY_2, KEY_3, KEY_4, KEY_5]
-	elif event is InputEventMouseMotion and modus > 0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseMotion and modus > 0 and main.steuert():
 		var e: float = 0.003 * float(main.cfg.sens)
 		f_yaw -= event.relative.x * e
 		f_pitch = clampf(f_pitch - event.relative.y * e, -1.2, 0.5 if modus == 1 else 0.3)
-	elif event is InputEventMouseButton and event.pressed and modus > 0 and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	elif event is InputEventMouseButton and event.pressed and modus > 0 and main.steuert():
 		match event.button_index:
 			MOUSE_BUTTON_WHEEL_UP:
 				f_abst = maxf(f_abst * 0.9, 1.8 if modus == 1 else 0.95)
@@ -302,8 +323,8 @@ func _sucher_bauen() -> void:
 	sucher_txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sucher_txt.anchor_left = 0.0
 	sucher_txt.anchor_right = 1.0
-	sucher_txt.anchor_top = 0.74
-	sucher_txt.anchor_bottom = 0.74
+	sucher_txt.anchor_top = 0.12  # oben: unten hält man die Kamera
+	sucher_txt.anchor_bottom = 0.12
 	sucher_txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sucher.add_child(sucher_txt)
 
@@ -317,10 +338,14 @@ func _ausloesen() -> void:
 	if frei() and m != "freund":  # die eigene Figur ist drauf (mit Freund im Bild zählt der Freund)
 		m = "selfie"
 	main.ui_root.visible = false
+	main.haende.foto_weg = true
+	if modus == 0 and main.haende.rig:
+		main.haende.rig.visible = false
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var img: Image = main.get_viewport().get_texture().get_image()
 	main.ui_root.visible = true
+	main.haende.foto_weg = false
 	knipst = false
 	if img == null or img.is_empty():  # ohne Bildschirm gibt es kein Bild
 		_hoch(false)
@@ -338,6 +363,9 @@ func _ausloesen() -> void:
 	main.notify_local("Klick! %s hängt an der Foto-Wand und klebt im Album. %s" % [MOTIV_NAME.get(m, "Foto"),
 		("Großes Bild: " + ProjectSettings.globalize_path(pfad)) if platz_da else "Der Ordner für große Bilder ist voll (%d Stück), dieses liegt nur im Spiel." % ORIGINALE_MAX])
 	if modus == 0:  # frei und Selfie: Kamera bleibt oben fürs nächste Bild
+		knipst = true
+		await get_tree().create_timer(1.0).timeout  # Blitz, Ruck und Kurbel sehen, dann die Kamera runter
+		knipst = false
 		_hoch(false)
 
 
@@ -531,12 +559,8 @@ func bauen() -> void:
 	node = Node3D.new()
 	node.name = "FotoWand"
 	main.add_child(node)
-	var holz := Color(0.55, 0.36, 0.2)
-	fk.kiste(node, Vector3(4.6, 2.4, 0.12), Vector3(0, 1.75, 0), Color(0.72, 0.55, 0.36))  # Kork-Wand
-	fk.rolle(node, 0.1, 2.95, Vector3(-2.4, 1.475, 0.12), holz, 6)
-	fk.rolle(node, 0.1, 2.95, Vector3(2.4, 1.475, 0.12), holz, 6)
-	fk.kiste(node, Vector3(5.2, 0.12, 0.7), Vector3(0, 3.01, 0.05), Color(0.62, 0.28, 0.2))  # Dächlein
-	fk.schild(node, "FOTO-WAND", Vector3(0, 3.24, -0.2), 40, Color(0.3, 0.18, 0.08))
+	fk.teil(node, "spassviertel", "FotoWand", Vector3.ZERO)  # art/spassviertel.py
+	fk.schild(node, "FOTO-WAND", Vector3(0, 3.24, -0.13), 40, Color(0.3, 0.18, 0.08))
 	for i in PLAETZE:
 		var p := Vector3(-1.65 + (i % 4) * 1.1, 2.33 - (i / 4) * 0.72, -0.07)
 		var papier = fk.kiste(node, Vector3(0.98, 0.6, 0.01), p, Color(0.95, 0.93, 0.86))
@@ -553,7 +577,7 @@ func bauen() -> void:
 		node.add_child(q)
 		var l = fk.schild(node, "", p + Vector3(0, -0.255, -0.012), 11, Color(0.25, 0.18, 0.1))
 		rahmen.append({"quad": q, "mat": mat, "schild": l, "pos": p, "papier": papier})
-	fk.kollision(node, [[Vector3(4.6, 2.4, 0.12), Vector3(0, 1.75, 0)], [Vector3(0.2, 2.95, 0.2), Vector3(-2.4, 1.475, 0.12)], [Vector3(0.2, 2.95, 0.2), Vector3(2.4, 1.475, 0.12)]])
+	fk.kollision(node, [[Vector3(4.6, 2.4, 0.12), Vector3(0, 1.75, 0)], [Vector3(0.36, 2.95, 0.3), Vector3(-2.45, 1.475, 0)], [Vector3(0.36, 2.95, 0.3), Vector3(2.45, 1.475, 0)]])
 	gross = TextureRect.new()
 	gross.set_anchors_preset(Control.PRESET_FULL_RECT)
 	gross.offset_left = 120
@@ -601,6 +625,8 @@ func _process(delta: float) -> void:
 				such += "Pose: %s\n[P] Klick!   [Q][E] Pose   [R] Look   [1] Selfie\nMaus drehen   Mausrad näher   [W][S] hoch, runter" % POSEN[pose_nr][0]
 			else:
 				such += "Bitte lächeln!\n[P] Klick!   [R] Look   [1] Sucher\nMaus drehen   Mausrad näher"
+			if main.mobile:  # nur die ersten zwei Zeilen: was die Knöpfe tun, steht auf den Knöpfen
+				such = "\n".join(such.split("\n").slice(0, 2))
 			sucher_txt.text = such
 		if frei():
 			f_hoch = clampf(f_hoch + (Input.get_action_strength("move_forward") - Input.get_action_strength("move_back")) * delta * 1.6, -0.9, 2.5 if modus == 1 else 0.6)

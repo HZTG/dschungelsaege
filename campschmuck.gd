@@ -13,7 +13,7 @@ var headless := DisplayServer.get_name() == "headless"
 const DINGE := {
 	"muehle": ["Brennholz", "Bretter", "Saegebock", "Kisten"], "schreinerei": ["Bretter", "Werkzeugkiste"], "garage": ["Kisten", "Werkzeugkiste"],
 	"schmiede": ["Brennholz", "Trog"], "erfinder": ["Saegebock", "Bretter"], "Koehlerplatz": ["Brennholz"], "werkbank": ["Bretter"], "truhe": ["Brennholz"],
-	"huette": ["Kisten", "Bank"], "HelferWerkplatz": ["Werkzeugkiste"], "Baumschule": ["Karre", "Kuebel"], "BerufsTafel": ["Bank"],
+	"HelferWerkplatz": ["Werkzeugkiste"], "Baumschule": ["Karre", "Kuebel"], "BerufsTafel": ["Bank"],
 	"Holzhof": ["Handkarren", "Brennholz"], "rucksack": ["Kisten", "Faesser"], "auktion": ["Kisten", "Faesser"], "Karawane": ["Heu", "Trog", "Handkarren"],
 	"Brot": ["Kisten", "Bank"], "AffenStand": ["Faesser"], "Flohmarkt": ["Kisten"], "Laster": ["Brennholz"], "hafen": ["Kisten", "Faesser"],
 	"Grundstueck0": ["Beet", "Bank"], "Grundstueck1": ["Beet", "Kuebel"], "Grundstueck2": ["Beet", "Bank"], "Grundstueck3": ["Beet", "Kuebel"],
@@ -97,7 +97,7 @@ func bauen() -> void:
 	_huehner_bauen()
 	rauch = main.Rauch.neu(Color(0.78, 0.76, 0.74, 0.6), 12, 3.8, 1.0, 1.0, 0.15)
 	main.add_child(rauch)
-	rauch.position = LP.ort("Taverne") + Basis(Vector3.UP, LP.dreh("Taverne")) * Vector3(0, 10.0, 0)
+	rauch.position = LP.ort("Taverne") + Basis(Vector3.UP, LP.dreh("Taverne")) * Vector3(3.8, 10.6, 5.4)  # Mitte vom krummen Schornstein
 	licht_neu()
 
 

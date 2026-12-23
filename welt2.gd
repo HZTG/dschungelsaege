@@ -35,18 +35,18 @@ func licht(day: float) -> void:
 		z = main.zone_at(lp.global_position)
 		if main.cave_of(lp.global_position) >= 0:
 			z = 1
-	deep = move_toward(deep, smoothstep(16.0, 23.0, float(z)), get_process_delta_time() * 0.4)
+	deep = move_toward(deep, smoothstep(16.0, 23.0, float(z)), main.licht_dt * 0.4)
 	# Die Riesenkronen schlucken das blaue Himmelslicht: warmes Eigenlicht dazu, damit Rinde Farbe hat
 	e.ambient_light_sky_contribution = 1.0 - 0.55 * deep
 	e.ambient_light_color = Color(0.95, 0.85, 0.66)
 	e.ambient_light_energy += deep * lerpf(0.35, 0.55, day)
 	e.adjustment_brightness = 1.0 + 0.1 * deep
 	if main.world_event == "nebel":
-		e.fog_density = move_toward(e.fog_density, 0.028, get_process_delta_time() * 0.01)
+		e.fog_density = move_toward(e.fog_density, 0.028, main.licht_dt * 0.01)
 		e.fog_light_color = e.fog_light_color.lerp(Color(0.82, 0.86, 0.88), 0.7 * day + 0.2)
 		main.sun.light_energy *= 0.7
 	else:
-		e.fog_density = move_toward(e.fog_density, 0.0042 + 0.002 * deep + (main.zonen.nebel if main.zonen else 0.0) + (main.funktionen.wetterwette.dunst() if main.funktionen and main.funktionen.wetterwette else 0.0), get_process_delta_time() * 0.01)  # Update 127
+		e.fog_density = move_toward(e.fog_density, 0.0042 + 0.002 * deep + (main.zonen.nebel if main.zonen else 0.0) + (main.funktionen.wetterwette.dunst() if main.funktionen and main.funktionen.wetterwette else 0.0), main.licht_dt * 0.01)  # Update 127
 	if main.world_event == "finsternis":
 		var k := finster_k()
 		main.sun.light_energy *= 1.0 - 0.9 * k
@@ -279,7 +279,7 @@ func ring_at(key: Vector2i) -> Vector3:
 	if h % 5 != 0:
 		return Vector3.INF
 	var p := Vector3((key.x + 0.25 + 0.5 * float(h % 83) / 83.0) * RING_CELL, 0, (key.y + 0.25 + 0.5 * float(h % 79) / 79.0) * RING_CELL)
-	if not main._meadow(p) or main._on_trail(p, 5.0):
+	if not main._meadow(p) or main._on_trail(p, 5.0) or (main.draussen and main.draussen.spaet.frei_halten(p, 4.5)):
 		return Vector3.INF
 	return p
 

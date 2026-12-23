@@ -10,7 +10,7 @@ var headless := false
 const GLB := "res://models/tiere.glb"  # art/tiere.py
 const LP := preload("res://lagerplan.gd")
 const HAUS_POS := Vector3(LP.PLAN.Tierhaus[0], 0, LP.PLAN.Tierhaus[1])
-const EULE_POS := Vector3(-4.7, 0, 208.4)   # Pfahl neben dem Tierhaus
+const EULE_POS := Vector3(-43.75, 0, 262.6)   # Pfahl zwischen Tierhaus und Gärtnerei
 const ANT_A := Vector3(-13.6, 0, 214.6)
 const ANT_B := Vector3(-13.2, 0, 219.8)
 const FROG_N := 5
@@ -53,11 +53,11 @@ func _ready() -> void:
 	if headless:
 		return
 	var haus := MeshInstance3D.new()
-	haus.mesh = main.glb_mesh(GLB, "Tierhaus")
+	haus.mesh = main.glb_mesh("res://models/wohnen.glb", "Tierhaus")  # Update 149, art/wohnen.py
 	haus.position = HAUS_POS
 	haus.rotation.y = LP.dreh("Tierhaus")
 	add_child(haus)
-	var lbl: Label3D = main._label("TIERHAUS\n[E] Begleiter", Vector3(0, 3.1, 0), haus, 70)
+	var lbl: Label3D = main._label("TIERHAUS\n[E] Begleiter", Vector3(0, 3.5, 0), haus, 70)
 	lbl.modulate = Color(1, 0.9, 0.6)
 	_build_eule()
 	_build_pfau()

@@ -12,7 +12,7 @@ const FAECHER := 12
 const ABST := 1.0
 const MODELLE := {"kokos": ["res://models/fruechte.glb", "Kokos", 0.7], "melone": ["res://models/fruechte.glb", "Melone", 0.55],
 	"morgenholz": ["res://models/natur.glb", "MorgenHolz", 0.75], "banane": ["res://models/fruechte.glb", "Banane", 0.7], "gold": ["res://models/fruechte.glb", "GoldFrucht", 0.7],
-	"juwel": ["res://models/fruechte.glb", "Juwel", 0.7], "grillfisch": ["res://models/fruechte.glb", "Grillfisch", 0.5],
+	"juwel": ["res://models/fruechte.glb", "Juwel", 0.7], "knubbel": ["res://models/sturbaum.glb", "Knubbelnase", 0.6], "grillfisch": ["res://models/fruechte.glb", "Grillfisch", 0.5],
 	"keil": ["res://models/werkbank2.glb", "WbKeil", 0.55], "sandale": ["res://models/werkbank2.glb", "WbSandale", 0.55],
 	"scheuche": ["res://models/werkbank2.glb", "WbScheuche", 0.4], "messer": ["res://models/werkbank2.glb", "WbMesser", 0.6],
 	"klompen": ["res://models/werkbank2.glb", "WbKlompen", 0.55], "kiepe": ["res://models/werkbank2.glb", "WbKiepe", 0.45], "hocker": ["res://models/werkbank2.glb", "WbHocker", 0.4]}  # C-Liste Handwerk 2
@@ -167,7 +167,7 @@ func _ui_bauen() -> void:
 	box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	box.position.y -= 24
+	box.position.y -= 92  # über der Leiste (hotbar.gd)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	layer.add_child(box)
 	hinweis = Label.new()
@@ -254,7 +254,7 @@ func _karte() -> void:
 	var d: Dictionary = main.ITEMS[k]
 	var s := "[b]%s[/b]  x%d" % [d.name, int(main.my_inv.get(k, 0))]
 	if str(d.use) != "":
-		s += "\n%s\n[color=#2f7a1f]Linksklick: benutzen[/color]" % d.use
+		s += "\n%s\n[color=#2f7a1f]Linksklick: benutzen   ·   Zahl 3 bis 9: in die Leiste[/color]" % d.use
 	s += "\nWert: [b]%s[/b]  [color=#6b4a1e](Rechtsklick: 1 verkaufen)[/color]" % main.fmt(main.item_value(k))
 	st.fremd = [(plaetze[hover].node as Node3D).global_position + main.local_player.cam.global_transform.basis.x * 0.12, main.icon_tex("item_" + k), s]
 
@@ -281,15 +281,19 @@ func _input(event: InputEvent) -> void:
 				main.play_sfx("klack", null, -10.0, 0.7)
 				main.notify_local("%s kann man nicht benutzen, nur verkaufen." % main.ITEMS[k].name)
 			else:
-				main.req_item.rpc_id(1, k, "use")
-				main.play_sfx("pop", null, -2.0, 0.8)
-				if main.look and k in main.HOTBAR and k != "gold":
-					main.look.essen(k)
+				main.hotbar.nutzen(k)
 		else:
 			main.uiw.req_verkauf.rpc_id(1, k, 1)
 			main.play_sfx("coin", null, -6.0, 1.1)
 		n.scale = Vector3.ONE * 0.7
 		get_viewport().set_input_as_handled()
+	elif hover >= 0 and event is InputEventKey and event.pressed and main.ITEMS.has(plaetze[hover].key):  # Zahl: in die Leiste legen
+		for i in range(main.hotbar.ERSTE, main.hotbar.FELDER):
+			if event.is_action_pressed("item%d" % (i + 1)) and str(main.ITEMS[plaetze[hover].key].use) != "":
+				main.hotbar.legen(plaetze[hover].key, i)
+				main.play_sfx("klack", null, -8.0, 1.4)
+				get_viewport().set_input_as_handled()
+				return
 	elif event.is_action_pressed("inventory"):
 		main.open_overlay("")
 		get_viewport().set_input_as_handled()

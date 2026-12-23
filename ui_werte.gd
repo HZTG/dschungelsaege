@@ -70,11 +70,11 @@ func fill_rucksack() -> void:
 			teil = int(it.use == "")
 			g.leiste(ob, "Zum Verkaufen" if teil else "Zum Benutzen")
 			grid = g.raster(ob, 3)
-		var hk: int = main.HOTBAR.find(key)
+		var hk: int = main.hotbar.platz_von(key)
 		var val: float = main.item_value(key)
 		var t := ""
 		if it.use != "":
-			t = it.use + ("\nTaste [b]%d[/b]" % (hk + 1) if hk >= 0 else "")
+			t = it.use + ("\nTaste [b]%d[/b]" % (hk + 1) if hk >= 0 and not main.mobile else "")
 		elif key == "fisch":
 			t = "Am Lagerfeuer grillen" if not near_fire else "Hier kannst du ihn grillen"
 		var k: PanelContainer = g.kachel(grid, "item_" + key, main.guistil.GOLD, "%d x %s" % [n, it.name], t, [])
@@ -83,7 +83,7 @@ func fill_rucksack() -> void:
 		var br := HBoxContainer.new()
 		br.add_theme_constant_override("separation", 8)
 		if it.use != "":
-			_klein(br, "Rauchen" if key in main.RAUCH else ("Trinken" if str(key).begins_with("trank") else ("Zünden" if key == "feuerwerk" else ("Aufessen" if key in ["kokos", "melone", "banane", "gold", "grillfisch", "pilz", "goldpilz"] else "Benutzen"))), func(): main.req_item.rpc_id(1, key, "use"))
+			_klein(br, main.hotbar.verb(key), func(): main.hotbar.nutzen(key))
 		if key == "fisch" and near_fire:
 			_klein(br, "Grillen", func(): main.req_item.rpc_id(1, key, "cook"))
 		if br.get_child_count() > 0:

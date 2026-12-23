@@ -463,17 +463,32 @@ func _malen() -> void:
 				blatt.draw_line(q - v, q + v, f[0], f[1])
 		if zoom >= 1.5:
 			_schild(k[1], q + Vector2(0, -16), 14, Color(0.6, 0.1, 0.05))
+	for k in m.draussen.spaet.karte():  # Update 149: Entdeckungen, bis dahin nur ein Fragezeichen
+		var q := _s(k[0])
+		if k[3]:
+			var g: float = 30.0 if zoom < 3.0 else 44.0
+			blatt.draw_circle(q, g * 0.56, TINTE)
+			blatt.draw_circle(q, g * 0.5, Color(0.97, 0.92, 0.76))
+			blatt.draw_texture_rect(m.icon_tex("sz_%d" % k[2]), Rect2(q - Vector2(g, g) * 0.5, Vector2(g, g)), false)
+			if zoom >= 2.0:
+				_schild(k[1], q + Vector2(0, -g * 0.5 - 4), 14, TINTE)
+		else:
+			blatt.draw_circle(q, 9.0, TINTE)
+			blatt.draw_circle(q, 7.5, Color(1, 0.86, 0.4))
+			_text("?", q + Vector2(0, 5), 14, TINTE)
 	_zeichen("baum", _s(m.mega_pos()), Color(1, 0.35, 0.25), 1.6)
 	# Camp: Stationen mit Namen, sobald sie Platz haben (Namen weichen einander aus)
 	if zoom >= 10.0:
 		for k in m.station_pos:
+			if m.baustellen.zu(k):
+				continue
 			var q := _s(m.station_pos[k])
 			blatt.draw_circle(q, 4.0, TINTE)
 			blatt.draw_circle(q, 2.8, Color(1, 0.9, 0.55))
 			_schild(str(m.BUILDINGS.get(k, {"name": k}).name), q + Vector2(0, -7), 13 if zoom < 16.0 else 15, TINTE)
 		for g in m.LP.PLAN:  # Update 132: auch die Gebäude, die keine Station sind
 			var e: Array = m.LP.PLAN[g]
-			if not m.station_pos.has(g) and e[6] != "mitte" and m.funktionen.noch_zu(g) == 0 and (float(e[3]) * float(e[4]) > 20.0 or zoom >= 16.0):
+			if not m.station_pos.has(g) and e[6] != "mitte" and not m.baustellen.zu(g) and m.funktionen.noch_zu(g) == 0 and (float(e[3]) * float(e[4]) > 20.0 or zoom >= 16.0):
 				_schild(str(e[5]), _s(m.LP.ort(g)), 12, TINTE)
 		_zeichen("feuer", _s(m.FIRE_POS), Color(1, 0.55, 0.1))
 		_schild("Lagerfeuer", _s(m.FIRE_POS) + Vector2(0, 22), 13, TINTE)
@@ -501,6 +516,8 @@ func _malen() -> void:
 			blatt.draw_circle(q, 7.0, Color(0.5, 0.8, 1))
 			_text(p.player_name, q + Vector2(10, 5), 14, Color(0.1, 0.25, 0.5), false)
 	# Kopf und Hilfe
-	blatt.draw_rect(Rect2(Vector2(14, 14), Vector2(sz.x - 28, 44)), Color(0.36, 0.24, 0.12, 0.92))
+	var links := 120.0 if m.mobile else 14.0  # Platz für den Zurück-Knopf
+	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0, 44)), Color(0.36, 0.24, 0.12, 0.92))
 	_text("WELTKARTE   ·   Zone %d / %d frei   ·   %s" % [m.unlocked_zone, m.MAX_ZONE, m.finale.progress_text()], Vector2(sz.x * 0.5, 44), 20, Color(1, 0.88, 0.55))
-	_text("Mausrad: zoomen     Ziehen: verschieben     Leertaste: zu dir     M oder Esc: zu", Vector2(sz.x * 0.5, sz.y - 26), 15, TINTE)
+	if not m.mobile:  # am Handy sagen es die Knöpfe
+		_text("Mausrad: zoomen     Ziehen: verschieben     Leertaste: zu dir     M oder Esc: zu", Vector2(sz.x * 0.5, sz.y - 26), 15, TINTE)

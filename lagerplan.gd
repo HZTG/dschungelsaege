@@ -57,7 +57,7 @@ const PLAN := {
 	"schreinerei": [55.9, 296.9, 180.0, 6.8, 5.2, "Schreinerei", "handwerk"],
 	"muehle": [38.1, 293.3, 180.0, 26.2, 12.4, "Sägemühle", "handwerk"],
 	"Windrad": [57.0, 286.0, 0.0, 1.8, 1.8, "Windrad", "handwerk"],
-	"garage": [15.9, 313.6, 0.0, 11.8, 9.8, "Werkstatt", "handwerk"],
+	"garage": [15.9, 313.6, 0.0, 11.8, 9.8, "Garage", "handwerk"],
 	"erfinder": [27.3, 312.3, 0.0, 8.4, 7.2, "Baumeister", "handwerk"],
 	"Koehlerplatz": [37.4, 311.9, 0.0, 9.2, 6.4, "Köhlerei", "handwerk"],
 	"Kohlenmeiler": [46.1, 310.7, 0.0, 5.6, 4.0, "Kohlenmeiler", "handwerk"],
@@ -146,40 +146,27 @@ const FREI := [
 ## Holzschild je Gebäude: [x, z, Drehung], aus demselben Werkzeug (frei von Gebäuden und Straßen)
 const SCHILDER := {
 	"schmiede": [58.7, 275.6, 0.0],
-	"schreinerei": [52.1, 300.4, 180.0],
 	"muehle": [24.6, 300.4, 180.0],
 	"garage": [22.2, 307.8, 0.0],
-	"erfinder": [31.9, 307.8, 0.0],
-	"Koehlerplatz": [42.4, 307.8, 0.0],
-	"huette": [3.9, 307.6, 90.0],
+	"Gaertnerei": [-43.5, 264.4, 180.0],
+	"Denkmal": [-5.7, 192.4, -90.0],
+	"schreinerei": [52.1, 300.4, 180.0],
 	"HelferWerkplatz": [3.9, 315.3, 90.0],
 	"Baumschule": [-3.9, 324.6, -90.0],
-	"rucksack": [-19.4, 275.6, 0.0],
 	"Karawane": [-25.4, 300.4, 180.0],
 	"Laster": [-30.3, 300.4, 180.0],
 	"hafen": [-20.1, 307.8, 0.0],
 	"Waschbach": [-55.8, 300.4, 180.0],
-	"Gaertnerei": [-43.5, 264.4, 180.0],
-	"KapiStall": [-29.0, 264.4, 180.0],
 	"Kleiderschrank": [-53.4, 264.4, 180.0],
 	"Tierhaus": [-49.8, 264.4, 180.0],
 	"GeschenkeBaum": [-3.9, 246.7, -90.0],
 	"rad": [60.3, 239.6, 0.0],
-	"SkulpturenPark": [16.2, 232.2, 180.0],
-	"WochenWettbewerb": [41.3, 264.4, 180.0],
 	"teich": [31.2, 232.2, 180.0],
 	"portal": [3.9, 225.7, 90.0],
 	"altar": [3.9, 215.5, 90.0],
 	"Waechter": [-38.4, 189.8, -180.0],
 	"Sternwarte": [-14.2, 186.4, -90.0],
-	"Denkmal": [-5.7, 192.4, -90.0],
-	"AussichtsTurm": [15.1, 172.8, 90.0],
 	"NaturEcke": [-64.9, 264.4, 180.0],
-	"DuellPlatz": [3.9, 244.4, 90.0],
-	"Flohmarkt": [-3.9, 295.2, -90.0],
-	"WetterWette": [41.8, 232.2, 180.0],
-	"Wunschbrunnen": [3.9, 239.8, 90.0],
-	"MessTafel": [66.5, 275.6, 0.0],
 }
 
 ## Mitte der Grundfläche im Raum der Station (die Modelle stehen nicht mittig auf ihrem Ursprung)
@@ -323,6 +310,27 @@ func deko_nah(p: Vector3, r: float) -> bool:
 	for d in deko:
 		if Vector2(p.x - d[0].x, p.z - d[0].z).length() < float(d[1]) + r:
 			return true
+	return kreis_nah(p, 2.0 + r)
+
+
+## Abgabe-Kreise (kreise.gd) vor ihren Orten bleiben frei: kein Gras, keine Laterne auf der Schrift
+static func kreis_nah(p: Vector3, r: float) -> bool:
+	for k in ["muehle", "Holzhof", "truhe", "auktion", "hafen"]:
+		var tief := float(PLAN[k][4]) * 0.5 + 2.2 + (1.3 if k in ["truhe", "auktion"] else 0.0)
+		var m := ort(k) + Basis(Vector3.UP, dreh(k)) * Vector3(0, 0, -tief)
+		if Vector2(p.x - m.x, p.z - m.z).length() < r:
+			return true
+	return false
+
+
+## Steht p vor einem Ort, also zwischen ihm und dem, der von der Straße draufschaut? Dort verdeckt eine Laterne Tür, Tafel oder Schild.
+static func davor(p: Vector3) -> bool:
+	for k in PLAN:
+		var e: Array = PLAN[k]
+		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
+		var vorn := -float(e[4]) * 0.5 - l.y
+		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < maxf(5.0, tuerweg(e)):
+			return true
 	return false
 
 
@@ -426,15 +434,21 @@ static func tuerweg(e: Array) -> float:
 
 
 static func maske() -> ImageTexture:
+	return ImageTexture.create_from_image(maske_bild([]))
+
+
+## ohne: Plätze, die es noch nicht gibt (dort bleibt Wiese, baustellen.gd)
+## plan: im Hintergrund eine Kopie mitgeben, feste Listen sind in Godot 4.4 nicht fadensicher (Absturz)
+static func maske_bild(ohne: Array, plan: Dictionary = PLAN) -> Image:
 	var img := Image.create(MASKE_N, MASKE_N, false, Image.FORMAT_RGBA8)
 	var s := MASKE_N / MASKE_M
 	for px in MASKE_N:
 		for pz in MASKE_N:
 			var w := MITTE + Vector3((px + 0.5) / s - MASKE_M * 0.5, 0, (pz + 0.5) / s - MASKE_M * 0.5)
 			img.set_pixel(px, pz, Color(clampf(0.5 - strasse_abst(w) / (2.0 * RAMPE), 0.0, 1.0), 0, 0.1, 0))
-	for k in PLAN:
-		var e: Array = PLAN[k]
-		if e[6] == "mitte":
+	for k in plan:
+		var e: Array = plan[k]
+		if e[6] == "mitte" or k in ohne:
 			continue
 		var weg := tuerweg(e)
 		var rad := (Vector2(e[3], e[4]).length() * 0.5 + 3.0 + weg)
@@ -452,7 +466,7 @@ static func maske() -> ImageTexture:
 				var g := clampf(0.5 - d / (2.0 * RAMPE), 0.0, 1.0)
 				var tritt := clampf(1.0 - d / 3.0, 0.0, 1.0)
 				img.set_pixel(px, pz, Color(alt.r, maxf(alt.g, g), BELAG[e[6]] if g > alt.g else alt.b, maxf(alt.a, tritt)))
-	return ImageTexture.create_from_image(img)
+	return img
 
 
 # ---------------------------------------------------------------- Laufen: Affen und Störenfriede gehen um Wände herum

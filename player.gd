@@ -16,6 +16,7 @@ const REACH := 4.5
 var peer_id := 1
 var main: Node
 var player_name := "Holzfaeller"
+var roh_name := ""         # wie er übers Netz kam
 
 var yaw := 0.0
 var pitch := -0.3
@@ -30,6 +31,7 @@ var arm_r: Node3D
 var leg_l: Node3D
 var leg_r: Node3D
 var tool_pivot: Node3D
+var vtool: Node3D            # Werkzeug in der Ich-Sicht (hotbar.gd blendet es aus)
 var tools: Array = []       # ein Modell pro Werkzeug-Stufe (art/werkzeuge.py)
 var weapon_pivot: Node3D
 var weapons: Array = []
@@ -66,7 +68,8 @@ var walk_t := 0.0
 var squash_t := 0.0
 var push := Vector3.ZERO  # Update 61: Wurzelwelle vom Mega-Baum schubst weg
 const MOB_PITCH := -1.1   # Handy: Kamera schraeg von oben
-const MOB_DIST := 11.0
+const MOB_DIST := 15.0   # auch in laub.gdshader und rinde.gdshader (MOB_WEIT)
+const MOB_FOV := 46.0
 const MOB_REACH := 2.6
 var mob := false
 var emote_t := 0.0      # v27: Emote-Animation laeuft noch
@@ -95,6 +98,8 @@ var weak_pos := Vector3.ZERO
 var weak_nrm := Vector3.BACK  # dahin zeigt der Punkt
 var schlag_u := 1.0          # Überarbeitung C: 0 = gerade getroffen, 1 = Axt wieder bereit
 var schlag_cd := 0.45
+var halt := 0.055          # Update 158: so lange bleibt die Axt nach dem Treffer im Holz (hackgefuehl.treffer)
+var weich_n := 0            # Treffer auf die weiche Stelle dieses dicken Baums
 var hub := 0.0               # Axt-Haltung: -1 im Holz, 0 Ruhe, 1 ausgeholt
 var luft_t := 0.0            # hackt ins Leere / Mitspieler: eigener Takt nur fürs Bild
 var cd_t := 0.0
@@ -293,29 +298,20 @@ func _ready() -> void:
 		cam.far = 400.0
 		cam.fov = float(main.cfg.fov)
 		spring.add_child(cam)
-		mob = main.mobile
-		if mob:
-			spring.position.x = 0.0
-			spring.spring_length = MOB_DIST
-			spring.collision_mask = 0  # Baeume sollen die Kamera von oben nicht wegdruecken
-			cam.fov = 50.0
+		if main.mobile:
+			main.sicht_oben.call_deferred(main.von_oben())  # auch Bäume und Fabrikdach durchsichtig
 		name_label.visible = false
 		# Ego-Werkzeug: haengt an der Kamera, unten rechts im Bild
 		view_pivot = Node3D.new()
 		view_pivot.position = Vector3(0.38, -0.42, -0.65)
 		view_pivot.rotation = Vector3(0.15, 0.35, 0)
 		cam.add_child(view_pivot)
-		var hand := MeshInstance3D.new()
-		hand.mesh = _sphere(0.08)
-		hand.material_override = _mat(skin_c)
-		view_pivot.add_child(hand)
-		var sleeve := MeshInstance3D.new()
-		sleeve.mesh = _cap(0.08, 0.5)
-		sleeve.rotation.x = PI / 2
-		sleeve.position = Vector3(0.02, -0.05, 0.25)
-		sleeve.material_override = shirt_mat
-		view_pivot.add_child(sleeve)
-		var vtool := Node3D.new()
+		var hand: MeshInstance3D = main.haende.neue_hand(true, view_pivot)  # gleiche Hand wie links, umfasst den Stiel
+		hand.basis = main.haende.hand_basis(Basis.from_euler(Vector3(0.12, 0.0, -PI / 2.0)), false)
+		hand.scale *= 1.3  # der Griff mit Wicklung ist dick, die Finger sollen herumreichen
+		hand.position = Vector3(0.035, -0.02, 0.085)
+		hand.visible = true
+		vtool = Node3D.new()
 		vtool.position = Vector3(0, 0, 0)
 		vtool.scale = Vector3.ONE * 0.6
 		view_pivot.add_child(vtool)
@@ -417,6 +413,30 @@ func _apply_skin(i: int) -> void:
 	beard2_mat.albedo_color = bc.lightened(0.18)
 
 
+## Handy: Kamera schräg von oben (an) oder ganz normal wie am PC
+func sicht_oben(an: bool) -> void:
+	mob = false
+	if first_person:
+		toggle_view()
+	mob = an
+	if main.touch:
+		main.touch.halle_ich = false  # in der Glücks-Halle gleich neu entscheiden
+	spring.position.x = 0.0 if an else 0.9
+	spring.spring_length = MOB_DIST if an else 5.0
+	spring.collision_mask = 0 if an else 1  # Bäume sollen die Kamera von oben nicht wegdrücken
+	cam.fov = MOB_FOV if an else float(main.cfg.fov)
+	for m in [main.leaf_shader, main.bark_shader]:  # von oben ist der Wald über der Figur offen
+		m.set_shader_parameter("mob_fade", 2 if an else int(main.mobile))
+	main.env_res.fog_light_energy = 0.4 if an else 1.0  # von oben läge der Dunst wie Milch über allem
+	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if an else Vector3(pitch, yaw, 0)
+
+
+## Auge und Blick der Figur
+func blick() -> Transform3D:
+	return cam.global_transform
+
+
+## Taste [V]: Ich-Sicht oder von hinten
 func toggle_view() -> void:
 	if mob:
 		return
@@ -511,7 +531,7 @@ func _schlag_bild(delta: float, saege: bool) -> void:
 		else:
 			schlag_u = 0.999
 	schlag_u = minf(schlag_u, 1.0)
-	var ziel := pose(schlag_u, chopping, clampf(0.055 / sicht, 0.08, 0.3))
+	var ziel := pose(schlag_u, chopping, clampf(halt / sicht, 0.08, 0.34))
 	if stuck:
 		ziel = -1.0 + absf(sin(Time.get_ticks_msec() * 0.021)) * 0.07
 	elif not chopping and schlag_u >= 1.0:
@@ -521,12 +541,14 @@ func _schlag_bild(delta: float, saege: bool) -> void:
 
 var schlag_rest := 0.0
 var hackte := false
+var schleicht := false       # [Strg]: geduckt und leise (schleichen.gd)
+var hock := 0.0              # 0 steht, 1 geduckt
 
 
 ## Mausrad-Klick: markiert, wo man hinzielt, fuer alle
 func _ping() -> void:
-	var from := cam.global_position
-	var q := PhysicsRayQueryParameters3D.create(from, from - cam.global_basis.z * 400.0)
+	var from := blick().origin
+	var q := PhysicsRayQueryParameters3D.create(from, from - blick().basis.z * 400.0)
 	q.exclude = [get_rid()]
 	q.collision_mask = 1 | 2
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
@@ -542,20 +564,24 @@ func _ping() -> void:
 		elif c.has_meta("monkey_index"):
 			text = "Affe!"
 	main.req_ping.rpc(hit.position, text)
+	if is_instance_valid(c) and c.has_meta("special_id"):
+		main.trupp.req_markieren.rpc_id(1, true, int(c.get_meta("special_id")))
+	elif is_instance_valid(c) and c.has_meta("tree_index"):
+		main.trupp.req_markieren.rpc_id(1, false, int(c.get_meta("tree_index")))
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_local():
 		return
 	for a in ["chop", "shoot"]:  # jeder Klick zählt beim Drücken, auch kurz angetippt oder während die Axt noch zurückschwingt
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and event.is_action_pressed(a):
+		if main.steuert() and event.is_action_pressed(a):
 			klick[a] = Time.get_ticks_msec()
 			klick_neu = klick_neu or a == "chop"
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion and main.steuert() and not mob:
 		var sens: float = 0.003 * float(main.cfg.sens) * (cam.fov / maxf(1.0, float(main.cfg.fov)) if cam else 1.0)  # Update 88: beim Zoomen ruhiger
 		yaw -= event.relative.x * sens
 		pitch = clamp(pitch - event.relative.y * sens, -1.3, 0.9)
-	elif not mob and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and main.overlay_kind == "":
+	elif not main.mobile and (event is InputEventMouseButton or event is InputEventJoypadButton) and event.pressed and not main.steuert() and main.overlay_kind == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -575,13 +601,16 @@ func _physics_process(delta: float) -> void:
 		return
 	squash_t = max(0.0, squash_t - delta)
 	if is_local():
+		schleicht = main.schleichen.will(self)
 		_local_move(delta)
 		_local_chop(delta)
+		if weak and main.film and main.film.an:
+			weak.visible = false  # keine Zeichen am Baum, solange eine Szene läuft
 		_local_shoot(delta)
 		send_timer -= delta
 		if send_timer <= 0.0:
 			send_timer = 0.05
-			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding))
+			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht))
 	else:
 		if position.distance_to(target_pos) > 15.0:
 			position = target_pos  # nach Lag nicht ewig hinterherrutschen
@@ -599,7 +628,7 @@ func _update_visuals(delta: float) -> void:
 		_apply_skin(0)
 	var ttl: String = main.title_of(player_name)
 	name_label.text = "Lv %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
-	crown.visible = main.stats.size() > 1 and main.top_name() == player_name
+	crown.visible = main.stats.size() > 1 and main.top_name() == player_name and not (is_local() and first_person)
 	crown.rotation.y += delta
 	var tier: int = main.tool_tier()
 	var has_saw: bool = main.TOOL_TIERS[tier].get("saw", false)
@@ -666,7 +695,7 @@ func _update_visuals(delta: float) -> void:
 		model.position.y = ride_y + absf(sin(walk_t)) * (0.16 if riding else 0.08)  # huepfen (auf Kapi: galoppieren)
 		if is_local() and not riding and not gliding and is_on_floor() and signf(sin(walk_t)) != step_s:
 			step_s = signf(sin(walk_t))
-			main.footstep(global_position, moved)
+			main.footstep(global_position, moved if not schleicht else -24.0)  # Tempo macht die Lautstärke: auf Zehenspitzen fast nichts
 	else:
 		leg_l.rotation.x = lerpf(leg_l.rotation.x, 0.0, k)
 		leg_r.rotation.x = lerpf(leg_r.rotation.x, 0.0, k)
@@ -755,13 +784,20 @@ func _update_visuals(delta: float) -> void:
 			var mat: Material = main.guete.mat(zs[i] if i < zs.size() and zs[i] > 0 else main.unlocked_zone, main.guete.q_von(peer_id, i))  # Update 121: Güte
 			if back_logs[i].material_override != mat:
 				back_logs[i].material_override = mat
+	hock = move_toward(hock, 1.0 if schleicht else 0.0, delta * 5.5)
+	if hock > 0.0:
+		main.schleichen.hocke(self, moved)
 	if ruck_t > 0.0:  # Update C: der neue Stamm drückt den Stapel kurz zusammen
 		ruck_t = maxf(0.0, ruck_t - delta * 5.0)
 		for l in back_logs:
 			l.scale.y = (1.0 + 0.16 * sin(ruck_t * PI))
 	if has_meta("foto_pose") and main.funktionen:
 		main.funktionen.fotos.pose_anwenden(self)  # Update 132
-	var sy := 0.3 if squash_t > 0.0 else 1.0
+	if has_meta("holztafel"):
+		main.holztafel.arm(self)
+	if main.funktionen:
+		main.funktionen.gitarre.arme(self)  # Update 149: eigene Gitarre in der Hand oder auf dem Rücken
+	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
 
 
@@ -809,7 +845,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
-	var busy: bool = moved > 0.5 or chopping or riding or gliding or emote_t > 0.0 or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
+	var busy: bool = moved > 0.5 or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
 	if cheer_t > 0.0:
 		cheer_t -= delta
 		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
@@ -899,16 +935,19 @@ func cheer() -> void:
 
 func _local_move(delta: float) -> void:
 	var look := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
-	if look.length() > 0.18 and not mob and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:  # Controller: rechter Stick schaut
+	if look.length() > 0.18 and not mob and main.steuert():  # Controller: rechter Stick schaut
 		var ps: float = 2.6 * float(main.cfg.sens) * delta
 		yaw -= look.x * ps
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
 		return
+	if main.kreativ.flug and ride_t < 0.0:
+		main.kreativ.fliege(self, delta)
+		return
 	if ride_t >= 0.0:  # Update 43: Floss / Seilbahn faehrt dich
 		ride_t = minf(1.0, ride_t + delta / ride_dur)
 		var rk := ride_t * ride_t * (3.0 - 2.0 * ride_t)
-		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
+		global_position = main.minen2.lore_pos(rk) + Vector3(0, 0.7, 0) if main.ride_kind == "lore" else main.draussen.spaet.fahrt_pos(ride_t) if main.ride_kind == "spaet" else ride_a.lerp(ride_b, rk) - Vector3(0, ride_sag * sin(PI * rk), 0)  # Update 67: Lore-Achterbahn
 		velocity = Vector3.ZERO
 		pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 		if ride_t >= 1.0:
@@ -916,8 +955,6 @@ func _local_move(delta: float) -> void:
 			main.ride_done()
 		return
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	if mob and main.joy_vec.length() > 0.12:
-		input = main.joy_vec
 	if squash_t > 0.0 or not _playing():
 		input = Vector2.ZERO  # plattgemacht oder im Menue: nicht bewegen
 	var dir := (Basis(Vector3.UP, 0.0 if mob else yaw) * Vector3(input.x, 0, input.y))
@@ -926,8 +963,8 @@ func _local_move(delta: float) -> void:
 		if dir.length() > 0.1:
 			yaw = lerp_angle(yaw, atan2(-dir.x, -dir.z), minf(1.0, delta * 12.0))
 	else:
-		dir = dir.normalized()
-	var speed := SPRINT if Input.is_action_pressed("sprint") else WALK
+		dir = dir.limit_length(1.0) if main.mobile else dir.normalized()
+	var speed := SPRINT if Input.is_action_pressed("sprint") and not schleicht else WALK
 	if main.has_buff("speed"):
 		speed *= 1.6  # Kokosnuss
 	if riding:
@@ -937,10 +974,13 @@ func _local_move(delta: float) -> void:
 		speed *= main.tiere.speed_mult(player_name)  # Update 62: Kapi-Begleiter
 	if main.funktionen and is_local():
 		speed *= main.funktionen.speed_mult(riding)  # Update 125: Bananen-Limo, Wirts-Spezial, satter Kapi
+	if is_local():
+		speed *= main.faehig.tempo(self)  # Update 149: Rückenwind
 	if main.welt3 and is_local():
 		speed *= main.welt3.speed_mult()  # Update 91: Schlamm bremst
 	if main.holz2 and is_local():
 		speed *= main.holz2.speed_mult()  # Update 92: Schubkarre / Riesenstamm
+	speed *= main.schleichen.speed_mult(self)
 	velocity.x = dir.x * speed + push.x
 	velocity.z = dir.z * speed + push.z
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
@@ -973,6 +1013,7 @@ func _local_move(delta: float) -> void:
 		velocity.y = 3.2  # Update 59: Leiter hochklettern
 		air_jump = false
 	hook_cd = maxf(0.0, hook_cd - delta)
+	pivot.position.y = (1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0) - 0.55 * smoothstep(0.0, 1.0, hock)
 	move_and_slide()
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
@@ -988,15 +1029,19 @@ func _playing() -> bool:
 		return false  # Update 106: steht am Amboss
 	if main.funktionen and main.funktionen.fotos.frei():
 		return false  # Update 132: freie Foto-Kamera
-	return Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or has_meta("reel") or (mob and main.overlay_kind == "" and not main.build_mode)
+	if main.film and main.film.an:
+		return false  # Update 149: Filmszene
+	if main.anfang and main.anfang.aktiv():
+		return false  # Update 158: der Holzfäller wird gerade gestaltet
+	return main.steuert() or has_meta("reel")
 
 
 func _aim(length: float) -> Dictionary:
-	var from := cam.global_position
-	var to := from - cam.global_basis.z * (spring.spring_length + length)
+	var from := blick().origin
+	var to := from - blick().basis.z * (spring.spring_length + length)
 	if mob:  # Handy: Strahl aus der Brust nach vorne statt aus der Kamera
 		from = global_position + Vector3(0, 1.0, 0)
-		to = from + Basis(Vector3.UP, yaw) * Vector3(0, 0, -minf(length, MOB_REACH))
+		to = from + Basis(Vector3.UP, yaw) * Vector3(0, 0, -length)
 	var query := PhysicsRayQueryParameters3D.create(from, to)
 	query.exclude = [get_rid()]
 	query.collision_mask = 1 | 2
@@ -1017,7 +1062,37 @@ const KLICK_MS := 300
 
 ## Taste gehalten oder vor Kurzem angetippt (und noch nicht verbraucht)
 func _gedrueckt(a: String) -> bool:
+	if main.schleichen.haelt(peer_id):  # Linksklick schleudert gerade einen Affen
+		return false
 	return Input.is_action_pressed(a) or Time.get_ticks_msec() - int(klick.get(a, -9999)) < KLICK_MS
+
+
+## Ist die Axt gerade zum Hacken da? Sonst gehört Linksklick einem Spiel oder einer Sache in der Hand
+func _axt_frei() -> bool:
+	if main.build_mode or (main.dorf and main.dorf.modus != ""):  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
+		return false
+	if main.wz2 and main.wz2.saegt >= 0:  # Update 86: beim Zwei-Mann-Saegen zaehlt Linksklick fuer den Takt
+		return false
+	if main.handwerk and main.handwerk.axt_weg(peer_id):  # Update 113: Axt steckt im Baum oder fliegt
+		return false
+	if main.schmiede2 and main.schmiede2.aktiv():  # Update 106: Linksklick ist der Hammer
+		return false
+	if main.bauwerk and main.bauwerk.park.schnitzt:  # C-Liste: beim Schnitzen ist Linksklick die Kettensäge
+		return false
+	return main.hotbar.wahl == 0  # Waffe oder Sache in der Hand: Linksklick benutzt sie
+
+
+## Von oben kann man nicht genau zielen: der nächste Affe vor der Figur, -1 = keiner
+func affe_vorn(weit: float) -> int:
+	var wahl := -1
+	var vorn := Vector3(-sin(yaw), 0, -cos(yaw))
+	for i in main.monkeys.size():
+		var ab: Vector3 = main._flat(main.monkeys[i].pos) - main._flat(global_position)
+		if main.monkeys[i].state == "ko" or ab.length() > weit or vorn.angle_to(ab) > 0.45:
+			continue
+		weit = ab.length()
+		wahl = i
+	return wahl
 
 
 func _local_chop(delta: float) -> void:
@@ -1025,25 +1100,20 @@ func _local_chop(delta: float) -> void:
 	chop_timer -= delta
 	if was > 0.0 and chop_timer <= 0.0:
 		ready_at = Time.get_ticks_msec()
-	chopping = _gedrueckt("chop") and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and squash_t <= 0.0 and not main.build_mode and not (main.dorf and main.dorf.modus != "")  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
-	if main.wz2 and main.wz2.saegt >= 0:  # Update 86: beim Zwei-Mann-Saegen zaehlt Linksklick fuer den Takt
-		chopping = false
-	if main.handwerk and main.handwerk.axt_weg(peer_id):  # Update 113: Axt steckt im Baum oder fliegt
-		chopping = false
-	if main.schmiede2 and main.schmiede2.aktiv():  # Update 106: Linksklick ist der Hammer
-		chopping = false
-	if main.bauwerk and main.bauwerk.park.schnitzt:  # C-Liste: beim Schnitzen ist Linksklick die Kettensäge
-		chopping = false
+	if main.anfang and main.anfang.saegt:  # Update 158: Szene der ersten Kettensäge
+		chopping = true
+		return
+	chopping = _gedrueckt("chop") and main.steuert() and squash_t <= 0.0 and _axt_frei()
 	var clicked := (klick_neu or Input.is_action_just_pressed("chop")) and chopping
 	klick_neu = false
 	if chopping and chop_timer <= 0.0:
 		klick.erase("chop")
-	var hit := _aim(8.0)
+	var hit := _aim(MOB_REACH if mob else 8.0)
 	if stuck and (hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("tree_index")):
 		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
 		var c0: Object = hit.get("collider")
-		chopping = _playing() and squash_t <= 0.0 and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id"))
+		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id"))
 	main.aim_text = ""
 	main.aim_info = {}
 	if hit.is_empty() or not is_instance_valid(hit.collider):
@@ -1081,7 +1151,7 @@ func _local_chop(delta: float) -> void:
 		return
 	elif c.has_meta("monkey_index"):
 		_hide_weak()
-		main.aim_text = ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
+		main.aim_text = "" if schleicht else ("Affe! Mit dem Schwert draufhauen!" if main.prog.get("excal", false) else "Affe! Draufhauen!") + ("  (oder Rechtsklick: schiessen)" if main.weapon_level > 0 else "")
 		if chopping and chop_timer <= 0.0 and hit.position.distance_to(global_position) < 6.0:
 			chop_timer = main.tool_cd()
 			var excal: bool = main.prog.get("excal", false)
@@ -1109,10 +1179,13 @@ func _local_chop(delta: float) -> void:
 	if not near:
 		_hide_weak()
 		return
-	if key != weak_key or weak_nrm.angle_to(my_flat - Vector3(info.pos.x, 0, info.pos.z)) > _weak_rand(info) * 0.9:
+	if key != weak_key or weak_nrm.angle_to(my_flat - Vector3(info.pos.x, 0, info.pos.z)) > _weak_rand(info) * 0.6:
+		if key != weak_key:
+			weich_n = 0
 		weak_key = key  # neuer Baum, oder man ist herumgelaufen und der Punkt säße hinten
 		_place_weak(info)
 	_scale_weak()
+	weak.visible = not (key_is_tree(key) and int(key.substr(1)) == main.stur.baum)  # der sture Baum hat keine weiche Stelle, nur ein Gesicht
 	if stuck:  # v33: Axt steckt fest, nur ein frischer Klick reisst sie raus (zaehlt als kritischer Treffer)
 		chopping = false
 		main.aim_text = "Die Axt steckt fest!  Klick, um sie rauszureißen"
@@ -1139,7 +1212,10 @@ func _local_chop(delta: float) -> void:
 		# v33: Klick genau im Takt (kurz nachdem die Axt wieder bereit ist) = perfekter Schlag
 		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and (key.begins_with("t") or key.begins_with("f"))
 		perfect_n = perfect_n + 1 if perfect else 0
-		var dmg: float = main.tool_dmg_fuer(peer_id) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (3.0 if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
+		var dmg: float = main.tool_dmg_fuer(peer_id) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (main.crit_mult() if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
+		if key_is_tree(key) and main.stur.daneben(int(key.substr(1))):  # Update 158: er ist ausgewichen oder hält die Axt fest
+			main.req_chop.rpc_id(1, int(key.substr(1)), crit, perfect)
+			return
 		main.hit_fx(hit.position, crit, dmg, info.color, perfect_n if perfect else 0)
 		if key.begins_with("t") and not crit and not perfect and not mob and not _saw() and info.r >= 0.9 and randf() < STUCK_CHANCE:
 			stuck = true
@@ -1156,6 +1232,12 @@ func _local_chop(delta: float) -> void:
 			main.forst.req_hack.rpc_id(1, int(key.substr(1)), crit, perfect)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
+		if key_is_tree(key) and main.t_size[int(key.substr(1))] == 2:  # Update 158: dicke Bäume behalten die weiche Stelle, bis die Rinde platzt
+			weich_n += 1 if crit else 0
+			if weich_n < main.hs.WEICH_N:
+				weak_base = 1.6 + 0.3 * weich_n
+				return
+			weich_n = 0
 		_place_weak(info)
 
 
@@ -1167,7 +1249,7 @@ func _weak_rand(info: Dictionary) -> float:
 
 ## Abstand zum Kombo-Punkt: vom Treffer oder vom Blickstrahl (der Stamm ist oben dünner und hat Wurzeln, der Körper nicht)
 func _weak_ab(treffer: Vector3) -> float:
-	var von := cam.global_position
+	var von := blick().origin
 	return minf(treffer.distance_to(weak_pos), Geometry3D.get_closest_point_to_segment(weak_pos, von, von + (treffer - von) * 1.5).distance_to(weak_pos)) if not mob else treffer.distance_to(weak_pos)
 
 
@@ -1175,30 +1257,33 @@ func _place_weak(info: Dictionary) -> void:
 	if weak == null:
 		weak = Node3D.new()
 		main.add_child(weak)
-		var ring := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.1
-		tm.outer_radius = 0.2
-		ring.mesh = tm
-		ring.rotation.x = PI / 2
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = Color(0.3, 0.95, 1.0)
-		m.no_depth_test = true  # Update 88 (Adrian: Kombo-Punkt hinter grossen Wurzeln): immer sichtbar, er sitzt ja auf deiner Seite
-		m.render_priority = 10
-		ring.material_override = m
-		weak.add_child(ring)
-		var dot := MeshInstance3D.new()
-		dot.mesh = SphereMesh.new()
-		dot.scale = Vector3.ONE * 0.12
-		dot.material_override = m
-		weak.add_child(dot)
+		# Update 158: keine Leucht-Zeichen mehr, sondern eine aufgeplatzte Stelle in der Rinde mit Harzrand.
+		# Der Rand glüht auf, wenn die Axt wieder bereit ist: genau dann klicken = im Takt.
+		weak_rand = MeshInstance3D.new()
+		weak_rand.mesh = main.glb_mesh("res://models/sturbaum.glb", "WeichRand")
+		weak_mat = StandardMaterial3D.new()
+		weak_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		weak_mat.no_depth_test = true  # Update 88 (Adrian: Kombo-Punkt hinter grossen Wurzeln): immer sichtbar, er sitzt ja auf deiner Seite
+		weak_mat.render_priority = 9
+		weak_rand.material_override = weak_mat
+		weak.add_child(weak_rand)
+		var holz := MeshInstance3D.new()
+		holz.mesh = main.glb_mesh("res://models/sturbaum.glb", "Weich")
+		for i in holz.mesh.get_surface_count():
+			var m: StandardMaterial3D = holz.mesh.surface_get_material(i).duplicate()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.no_depth_test = true
+			m.render_priority = 10 + i
+			holz.set_surface_override_material(i, m)
+		weak.add_child(holz)
+		weak_rand.set_meta("umriss", true)  # interact.gd: kein goldener Umriss darum, der gehört zu Dingen mit [E]
+		holz.set_meta("umriss", true)
 	var center: Vector3 = info.pos
 	var out := global_position - center
 	out.y = 0
 	out = out.normalized() if out.length() > 0.01 else Vector3.BACK
 	var vorn := out
-	var rand := _weak_rand(info) * 0.6  # nah an einem dicken Stamm sieht man nur ein schmales Stück: der Punkt bleibt darin
+	var rand := _weak_rand(info) * 0.4  # nah an einem dicken Stamm sieht man nur ein schmales Stück: der Punkt bleibt darin
 	out = out.rotated(Vector3.UP, clampf(randf_range(-0.6, 0.6), -rand, rand))
 	var big: bool = info.r > 2.0
 	weak_pos = center + out * (info.r * 0.95 + 0.06) + Vector3(0, (randf_range(2.6, 3.8) if big and not key_is_tree(weak_key) else randf_range(0.8, 2.4 if big else minf(1.9, info.h * 0.5))), 0)
@@ -1219,14 +1304,19 @@ func _place_weak(info: Dictionary) -> void:
 	weak_nrm = nrm
 	weak.global_position = weak_pos
 	weak.look_at(weak_pos + nrm, Vector3.UP)
-	weak_base = 2.0 if big else 1.0
+	weak_base = 2.0 if big else (1.6 if key_is_tree(weak_key) and main.t_size[int(weak_key.substr(1))] == 2 else 1.25)
 	weak_ms = Time.get_ticks_msec()
 	_scale_weak()
+	main.faehig.zielauge(weak)
 	weak.visible = true
 
 
 ## Ring bleibt von weitem gut lesbar, wird aber nah nicht riesig: unter WEAK_NAH m schrumpft er mit dem Abstand
 const WEAK_NAH := 4.0
+const WEAK_RUHE := Color(0.2, 0.1, 0.05)  # aufgerissene Rinde
+const WEAK_JETZT := Color(1.0, 0.86, 0.15)  # Harz glüht: jetzt zuschlagen
+var weak_rand: MeshInstance3D
+var weak_mat: StandardMaterial3D
 var weak_base := 1.0
 var weak_ms := 0
 func _scale_weak() -> void:
@@ -1234,6 +1324,15 @@ func _scale_weak() -> void:
 	var d := cam.global_position.distance_to(weak_pos) if cam else WEAK_NAH
 	var neu := minf(1.0, (Time.get_ticks_msec() - weak_ms) / 130.0)  # springt am neuen Platz kurz auf
 	weak.scale = Vector3.ONE * weak_base * clampf(d / WEAK_NAH, 0.3, 1.0) * (0.35 + 0.65 * neu + 0.3 * sin(neu * PI))
+	if schlag_cd < 0.2:  # Kettensäge: kein Takt, sonst flackert es nur
+		weak_mat.albedo_color = WEAK_RUHE
+		weak_rand.scale = Vector3.ONE
+		return
+	var takt := clampf(1.0 - chop_timer / maxf(0.05, schlag_cd), 0.0, 1.0)  # 0 gerade geschlagen, 1 Axt bereit
+	var jetzt := chop_timer <= 0.0 and Time.get_ticks_msec() - ready_at < PERFECT_MS
+	# der Rand wächst bis zum Takt an (so kommt "jetzt" nicht überraschend), dann blitzt er hell auf
+	weak_mat.albedo_color = WEAK_JETZT if jetzt else WEAK_RUHE
+	weak_rand.scale = Vector3.ONE * (1.5 if jetzt else (1.0 + 0.22 * takt * takt))
 
 
 func key_is_tree(k: String) -> bool:
@@ -1256,18 +1355,26 @@ func _local_shoot(delta: float) -> void:
 	var w: int = main.weapon_level - 1  # beste gekaufte Waffe
 	if w < 0 or shoot_timer > 0.0 or squash_t > 0.0 or not _playing() or main.build_mode:
 		return
-	if not _gedrueckt("shoot"):
+	if not _gedrueckt("shoot") and not (main.hotbar.waffe_dran() and _gedrueckt("chop")):
 		return
 	klick.erase("shoot")
+	klick.erase("chop")
 	shoot_timer = float(main.WEAPONS[w].cd)
 	var rng: float = main.WEAPONS[w].range
 	var hit := _aim(rng)
 	var from := global_position + Vector3(0, 1.3, 0)
-	var to := cam.global_position - cam.global_basis.z * (spring.spring_length + rng)
+	var to := blick().origin - blick().basis.z * (spring.spring_length + rng)
 	if not hit.is_empty():
 		to = hit.position
 		if is_instance_valid(hit.collider) and hit.collider.has_meta("monkey_index"):
 			main.req_hit_monkey.rpc_id(1, hit.collider.get_meta("monkey_index"), w)
+	if mob:
+		to = from + Vector3(-sin(yaw), 0, -cos(yaw)) * rng if hit.is_empty() else hit.position
+		var a := affe_vorn(rng)
+		if a >= 0:
+			to = main.monkeys[a].node.global_position + Vector3(0, 0.8, 0)
+			if hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("monkey_index"):
+				main.req_hit_monkey.rpc_id(1, a, w)
 	main.show_shot.rpc(from, to, w)
 
 
@@ -1275,12 +1382,20 @@ func _local_shoot(delta: float) -> void:
 func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: int) -> void:
 	if multiplayer.get_remote_sender_id() != peer_id:
 		return  # niemand darf fremde Figuren bewegen
+	if not p.is_finite() or not is_finite(y):
+		return
 	riding = fx & 1 != 0
 	gliding = fx & 2 != 0
+	schleicht = fx & 4 != 0
 	target_pos = p
 	target_yaw = y
 	chopping = chop
-	player_name = pname.left(20)
+	if pname != roh_name:  # nur bei Änderung ordnen, das hier kommt viele Male pro Sekunde
+		roh_name = pname
+		player_name = main.SPEICHER.spieler_name(pname)
+	if peer_id == 1 and main.einladen.ziel != "":  # der Host: kommt in die Freundesliste
+		main.einladen.merken(player_name, main.einladen.ziel)
+		main.einladen.ziel = ""
 	_apply_skin(sk)
 
 
@@ -1317,7 +1432,7 @@ func toggle_ride() -> void:
 
 func fire_hook() -> void:
 	if not main.has_gear("haken"):
-		main.notify_local("Den Enterhaken gibt es in der Werkstatt (ab Zone 4).")
+		main.notify_local("Den Enterhaken gibt es in der Garage (ab Zone 4).")
 		return
 	if hook_cd > 0.0 or hook_t > 0.0:
 		return

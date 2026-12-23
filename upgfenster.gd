@@ -26,6 +26,8 @@ var linie: Control
 var inhalt: VBoxContainer
 var blitz := ""          # Kachel, die gerade gekauft wurde (hüpft beim Neuaufbau)
 var hover := ""          # Upgrade unter der Maus (der Baum lässt seinen Juwel pulsieren)
+var mass := Vector2.ZERO # Größe des Fensters, wenn alles fertig umgebrochen ist
+var misst := 0           # so viele Bilder nach dem Neuaufbau gilt noch die alte Größe
 var pop := 1.0           # Aufklapp-Animation
 var wahl := {}           # Fenster (und Ast) -> id der großen Karte
 var kauf_ms := 0         # letzter Kauf-Druck (kein Doppel-Kauf aus Versehen)
@@ -58,12 +60,15 @@ func oeffnen(kind: String, wo: Vector3) -> void:
 
 ## Wo das Fenster hängt: am eigenen Baum, sonst an der Station; von weit weg geöffnet: vor dem Spieler
 var frei := false
+var unterwegs := false   # mit der Holztafel geöffnet: der Affen-Lehrer steht daneben, Axt, Rucksack und Ausbauten fehlen
 
 func anker_fuer(kind: String) -> Vector3:
 	var lp = main.local_player
 	var p: Vector3 = lp.global_position if lp else Vector3.ZERO
 	var w = null
-	if kind == "upgbaum" and main.meinbaum:
+	if kind == "upgbaum" and unterwegs and main.holztafel.lehrer_pos() != Vector3.INF:
+		w = main.holztafel.lehrer_pos()
+	elif kind == "upgbaum" and main.meinbaum:
 		w = main.meinbaum.mein_pos()
 		if w != null:
 			w += Vector3(0, 3.4, 0)
@@ -164,9 +169,14 @@ func _folgen(delta: float) -> void:
 	var cam: Camera3D = main.get_viewport().get_camera_3d()
 	if cam == null:
 		return
-	var platz: Vector2 = main.ui_root.size - Vector2(40, 100)  # passt immer auf den Schirm (kleine Fenster, viele Kacheln)
+	var ecke := Vector2(116 if main.mobile else 16, 70)  # am Handy steht links oben der Zurück-Knopf
+	if misst > 0 and mass != Vector2.ZERO:  # frisch gefüllt sind die Texte ein Bild lang viel zu hoch, das Fenster zuckte jede Sekunde klein
+		misst -= 1
+	else:
+		mass = panel.size
+	var platz: Vector2 = main.ui_root.size - Vector2(ecke.x + 24.0, 100)  # passt immer auf den Schirm (kleine Fenster, viele Kacheln)
 	var gr: float = main.menu_s() * main.ui_root.size.y / 720.0  # auf jedem Bildschirm gleich groß im Bild
-	var sk: float = clampf(minf(gr, minf(platz.x / maxf(panel.size.x, 1.0), platz.y / maxf(panel.size.y, 1.0))), 0.35, 6.0)
+	var sk: float = clampf(minf(gr, minf(platz.x / maxf(mass.x, 1.0), platz.y / maxf(mass.y, 1.0))), 0.35, 6.0)
 	panel.scale = Vector2.ONE * sk * pop
 	var fein := ceilf(sk * main.get_window().content_scale_factor * 2.0) * 0.5
 	if fein != schrift_fein:
@@ -177,9 +187,10 @@ func _folgen(delta: float) -> void:
 	if panel.get_index() < panel.get_parent().get_child_count() - 1:  # Meldungen laufen hinter dem Fenster, nie quer über den Text
 		linie.move_to_front()
 		panel.move_to_front()
-	var groesse: Vector2 = panel.size * sk
+	var groesse: Vector2 = mass * sk
+	var ende: Vector2 = (main.ui_root.size - groesse - Vector2(16, 20)).max(ecke)  # winziges Spielfenster: nicht hin und her springen
 	if pop >= 0.999 and panel.position != Vector2.ZERO:  # Adrian: Fenster steht still, sobald es aufgeklappt ist (sonst wandert es beim Klicken weg)
-		panel.position = panel.position.clamp(Vector2(16, 70), main.ui_root.size - groesse - Vector2(16, 20))
+		panel.position = panel.position.clamp(ecke, ende)
 		return
 	var ziel := Vector2(main.ui_root.size.x - groesse.x - 40.0, (main.ui_root.size.y - groesse.y) * 0.5)
 	if not cam.is_position_behind(anker):
@@ -187,7 +198,7 @@ func _folgen(delta: float) -> void:
 		ziel = Vector2(sp.x + 90.0, sp.y - groesse.y * 0.5)
 		if ziel.x + groesse.x > main.ui_root.size.x - 16.0:
 			ziel.x = sp.x - 90.0 - groesse.x
-	ziel = ziel.clamp(Vector2(16, 70), main.ui_root.size - groesse - Vector2(16, 20))
+	ziel = ziel.clamp(ecke, ende)
 	panel.position = panel.position.lerp(ziel, minf(1.0, delta * 10.0)) if panel.position != Vector2.ZERO else ziel
 
 
@@ -205,10 +216,13 @@ func fuellen() -> void:
 	match art:
 		"upgbaum":
 			_reiter()
-			var st: String = main.stationen.KAT_ST[tab]
-			eintraege.append(_ausbau(st))
+			if not unterwegs:
+				tab = mini(tab, main.UPG_CATS.size() - 1)
+				eintraege.append(_ausbau(main.stationen.KAT_ST[tab]))
+			elif tab == main.UPG_CATS.size():
+				eintraege = _kraefte()
 			for k in main.UPGRADES:
-				if int(main.UPGRADES[k][0]) == tab:
+				if int(main.UPGRADES[k][0]) == tab and not (unterwegs and k == "taschen"):
 					eintraege.append(_upgrade(k))
 		"altar":
 			for k in main.TALENT_ICON:
@@ -217,6 +231,7 @@ func fuellen() -> void:
 		"schmiede":
 			eintraege.append(_werkzeug())
 			eintraege.append(_ausbau("schmiede"))
+			eintraege.append_array(_kraefte(main.unlocked_zone + 3))
 			mehr_text = "Schleifstein, Äxte, Runen, Waffen"
 		"rucksack":
 			eintraege.append(_stufe("bag", "au_beutel", "Rucksack", main.bag_level, main.up_cap(), "Platz für Stämme", str(main.bag_cap()), str(main.bag_cap() + 2), main.bag_price()))
@@ -254,6 +269,7 @@ func fuellen() -> void:
 		b.theme_type_variation = "TabButton"
 		b.add_theme_font_size_override("font_size", 18)
 		b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	misst = 2
 	kopf.queue_sort()
 	panel.size = Vector2.ZERO
 	panel.reset_size.call_deferred()
@@ -277,8 +293,8 @@ func _kopf() -> HBoxContainer:
 	var icon := ""
 	match art:
 		"upgbaum":
-			titel = "Mein Upgrade-Baum"
-			unter = "Jeder Kauf lässt einen Juwel an deinem Ast wachsen"
+			titel = "Mein Upgrade-Baum" if not unterwegs else "Beim Affen-Lehrer"
+			unter = "Jeder Kauf lässt einen Juwel an deinem Ast wachsen" if not unterwegs else "Axt und Rucksack verbesserst du nur im Camp."
 			icon = "st_erfinder"
 		"altar":
 			titel = "Ur-Altar  ·  Talente"
@@ -344,14 +360,15 @@ func _reiter() -> void:
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 6)
 	inhalt.add_child(r)
-	for g in main.UPG_CATS.size():
+	for g in range(1, main.UPG_CATS.size() + 1) if unterwegs else range(main.UPG_CATS.size()):
 		var kann := 0
 		for k in main.UPGRADES:
 			if int(main.UPGRADES[k][0]) == g and main.upg_lock(k) == "" and main.money >= main.upg_price(k):
 				kann += 1
-		var farbe: Color = main.meinbaum.FARBE[g]
+		var farbe: Color = main.meinbaum.FARBE[g] if g < main.UPG_CATS.size() else Color(1.0, 0.6, 0.3)
 		var b := Button.new()
-		b.text = ("%s  %d" % [main.UPG_CATS[g], kann]) if kann > 0 else str(main.UPG_CATS[g])
+		var name: String = main.UPG_CATS[g] if g < main.UPG_CATS.size() else "Kräfte"
+		b.text = ("%s  %d" % [name, kann]) if kann > 0 else name
 		b.add_theme_font_size_override("font_size", 15)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_color_override("font_color", INK if g == tab else Color(1, 0.93, 0.8))
@@ -694,6 +711,11 @@ func _upgrade(k: String) -> Dictionary:
 		 "icon": d[3], "name": d[1], "stufe": main.u(k), "max": int(d[4]), "cap": main.stationen.cap(k), "effekt": "%s pro Stufe" % d[2],
 		"farbe": main.meinbaum.FARBE[int(d[0])], "lock": lock, "kann": main.money >= p, "preis": main.fmt(p), "fehlt": _fehlt(p),
 		"kaufen": func(): main.req_upg.rpc_id(1, k)}
+
+
+## Fähigkeiten: lernen und bis Stufe 5 verbessern (faehig.gd). bis: nur die, die in den nächsten Zonen dran sind
+func _kraefte(bis := 99) -> Array:
+	return main.ABILITIES.keys().filter(func(k): return int(main.ABILITIES[k].zone) <= bis).map(main.faehig.eintrag)
 
 
 func _ausbau(st: String) -> Dictionary:
