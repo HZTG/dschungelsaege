@@ -8100,6 +8100,9 @@ func load_game() -> void:
 	tracked_money = money
 	prog = _prog_default()
 	if typeof(data.get("prog")) == TYPE_DICTIONARY:
+		if data.prog.get("turm") is Dictionary:   # früher teilten sich Leuchtturm und Wackel-Turm einen Platz
+			data.prog["leuchtturm"] = data.prog.turm
+			data.prog.erase("turm")
 		for k in data.prog:  # v19-Fix: auch Level, Upgrades, Lieblingsaxt usw. laden (vorher gingen sie verloren)
 			if not prog.has(k) or typeof(data.prog[k]) == typeof(prog[k]):
 				prog[k] = data.prog[k]

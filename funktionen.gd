@@ -691,14 +691,14 @@ func noch_zu(nm: String) -> int:
 
 func selbsttest() -> Array:
 	var f := []
-	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, zucht, biber, rathaus, tierlehre]:
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, zucht, biber, rathaus]:
 		if m.node == null:
 			m.errichten(false)
 			m.set_meta("probe", true)
 	for m in module:
 		f.append_array(m.selbsttest())
 	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
-		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, zucht, biber, rathaus, tierlehre]:
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, zucht, biber, rathaus]:
 			if m.uhr >= 0.0 and m.has_meta("probe"):
 				orte.erase(m.node)
 				m.node.free()

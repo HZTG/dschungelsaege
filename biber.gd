@@ -155,9 +155,9 @@ func _ort() -> void:
 	cm.height = 0.02
 	cm.radial_segments = 40
 	wasser.mesh = cm
-	wasser.position = SEE + Vector3(0, 0.05, 0)
+	wasser.position = SEE + Vector3(0, 0.07, 0)
 	if not headless:
-		wasser.material_override = main.water_mat(0.02)
+		wasser.material_override = main.water_mat(0.02).duplicate()   # eigener Wasserstand, die Trockenzeit senkt nur Flüsse und Meer
 	node.add_child(wasser)
 	wasser.set_meta("darf_rein", true)
 	for i in 3:
@@ -186,7 +186,7 @@ func _ort() -> void:
 		schmuck.append([fk.teil(node, BG, "Schilf", SEE, a * 3.0), a, 1.06, 2 if i % 2 == 0 else 3])
 	for i in 5:
 		var a := 0.2 + i * 1.3
-		var s: Node3D = fk.teil(node, BG, "Seerose", SEE + Vector3(0, 0.07, 0), a * 2.0, 1.2)
+		var s: Node3D = fk.teil(node, BG, "Seerose", SEE + Vector3(0, 0.09, 0), a * 2.0, 1.2)
 		schmuck.append([s, a, 0.62 if i % 2 == 0 else 0.4, 3 if i % 2 == 0 else 4])
 	for i in 4:
 		var f: Node3D = fk.teil(node, BG, "SeeFisch", SEE, 0.0, 1.3)
@@ -253,7 +253,7 @@ func _takt(delta: float) -> void:
 		wasser.scale = Vector3(RX * gr, 1, RZ * gr)
 		ufer.scale = Vector3(RX * gr, 1.0, RZ * gr)
 	for x in schmuck:
-		x[0].position = SEE + Vector3(cos(x[1]) * RX * gr * x[2], 0.06 if x[2] < 1.0 else 0.03, sin(x[1]) * RZ * gr * x[2])
+		x[0].position = SEE + Vector3(cos(x[1]) * RX * gr * x[2], 0.09 if x[2] < 1.0 else 0.03, sin(x[1]) * RZ * gr * x[2])
 
 
 func see_ort(a: float, r: float) -> Vector3:
@@ -418,6 +418,6 @@ func posen() -> void:
 	foto("t170_biber_anfang", Vector3(-1.0, 0.0, -9.4), Vector3(-2.2, 0.5, -5.0), func():
 		main.prog["biber"] = {"s": 1, "h": 14, "tag": 0}
 		gebaut = "", -0.2)
-	foto("t170_biber_see", Vector3(-3.4, 1.4, -8.6), Vector3(0.4, 0.3, 1.5), func():
+	foto("t170_biber_see", Vector3(-6.6, 0.0, -2.6), Vector3(0.6, 0.3, 2.0), func():
 		main.prog["biber"] = {"s": 4, "h": 0, "tag": 0}
 		gebaut = "", -0.25)

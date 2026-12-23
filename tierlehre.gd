@@ -272,4 +272,4 @@ func posen() -> void:
 			main._pose(o, teich if a == "katze" else main.FIRE_POS, -0.35)
 			await get_tree().create_timer(1.2).timeout
 			tour_fx(wer, teich + (o - teich).normalized() * 4.2 if a == "katze" else o + (main.FIRE_POS - o).normalized() * 2.6, "", "Uh uh! 2 Holz fürs Lager!" if a == "affe" else "Der Fisch war schneller.")
-			await get_tree().create_timer(4.5).timeout])
+			await get_tree().create_timer(2.4).timeout])
