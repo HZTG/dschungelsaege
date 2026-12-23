@@ -158,7 +158,7 @@ func zone(t: String, unter: String) -> void:
 ## Gleiche Meldungen werden eine: derselbe Text zählt hoch (x2), bei anderen Zahlen gilt die neueste
 func _dazu(d: Dictionary) -> void:
 	if not "Holz verkauft" in d.text:
-		gezaehlt += 1; print("MELD|", main.unlocked_zone, "|", d.art, "|", d.titel, "|", d.text, "|", d.zeile)
+		gezaehlt += 1
 	d.n = 1
 	d.teil = 0
 	d.ms = Time.get_ticks_msec()
