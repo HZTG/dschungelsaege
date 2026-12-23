@@ -718,7 +718,7 @@ func _ausblick(delta: float) -> void:
 			fahnen.visible = false
 		return
 	var n := sicht()
-	if fahnen == null or fahnen_nr != n:
+	if fahnen == null or fahnen_nr != n * 100 + stufe():
 		_fahnen_bauen(n)
 	if not fahnen.visible:
 		fahnen.visible = true
@@ -736,7 +736,7 @@ func _ausblick(delta: float) -> void:
 func _fahnen_bauen(n: int) -> void:
 	if fahnen:
 		fahnen.queue_free()
-	fahnen_nr = n
+	fahnen_nr = n * 100 + stufe()
 	fahnen = Node3D.new()
 	fahnen.set_meta("baustelle", true)
 	fahnen.visible = false
@@ -753,7 +753,7 @@ func _fahnen_bauen(n: int) -> void:
 			w += 0.105 * (versuch + 1) * (1 if versuch % 2 else -1)
 		winkel.append(w)
 		var f := Node3D.new()
-		var y := 14.0 + (z % 3) * 5.0 + z * 0.5
+		var y := maxf(deck(), 13.0) - 6.0 + (z % 3) * 1.8  # auf Augenhöhe, unter dem Dach zu sehen
 		f.position = Vector3(sin(w), 0, cos(w)) * FAHNEN_WEIT + Vector3(0, y, 0)
 		f.set_meta("y", y)
 		f.rotation.y = w  # Vorderseite (-Z) zum Turm
