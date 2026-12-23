@@ -55,7 +55,11 @@ func _ready() -> void:
 
 
 func offen() -> bool:
-	return insel != null and insel.offen() and (alle or int(insel.st("tanz")) == 1)
+	return insel != null and insel.offen() and getanzt()
+
+
+func getanzt() -> bool:
+	return alle or int(insel.st("tanz")) == 1
 
 
 static func frei() -> Array:
@@ -476,7 +480,7 @@ func _process(delta: float) -> void:
 		return
 	if insel.ort.node == null:
 		node = null
-	elif node == null and not headless and offen():
+	elif node == null and not headless and getanzt():
 		errichten()
 	uhr += delta
 	if multiplayer.is_server():
@@ -658,7 +662,7 @@ func posen() -> void:
 	var o: Node = insel.ort if insel else main.draussen.insel.ort
 	ma.shot_posen.append(["sb_burgen", func():
 		ma.local_player.cam.make_current()
-		await o._pose(ORT + Vector3(-1.0, 1.0, 10.5), ORT + Vector3(0.5, 0, 0), -0.08)
+		await o._pose(ORT + Vector3(-1.0, 1.0, 12.5), ORT + Vector3(0.5, 0, 0), -0.08)
 		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["sb_kampf", func():
 		stand("bau", [[1, 0]], [0, 0])
