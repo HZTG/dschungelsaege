@@ -1388,6 +1388,11 @@ func _local_shoot(delta: float) -> void:
 	main.show_shot.rpc(from, to, w)
 
 
+## Host: Ein neuer Gast heißt noch einen Moment "Holzfaeller". Erst wenn sein echter Name da ist, darf er irgendwo eingetragen werden.
+func bekannt() -> bool:
+	return is_local() or (has_meta("drin") and roh_name != "")
+
+
 @rpc("any_peer", "unreliable_ordered")
 func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: int) -> void:
 	if multiplayer.get_remote_sender_id() != peer_id:

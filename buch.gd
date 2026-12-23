@@ -151,7 +151,7 @@ func _leiste(marken: Array) -> void:
 	var box: HBoxContainer = main.guistil.fuss(layer)
 	var kn := [["<  Zurück", func(): blaettern(-1)]]
 	for m in marken:
-		kn.append([str(m[0]), func(): blaettern(int(m[1]) / 2 - spread)])
+		kn.append([str(m[0]), m[1] if m[1] is Callable else func(): blaettern(int(m[1]) / 2 - spread)])
 	kn.append(["Weiter  >", func(): blaettern(1)])
 	kn.append(["Schließen  [E]", func(): main.open_overlay("")])
 	for k in kn:

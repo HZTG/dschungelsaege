@@ -352,6 +352,8 @@ func wurf_fx(waffe: int) -> void:
 
 ## Gibt true zurück, wenn hier animiert wurde (dann überspringt main die normale Animation)
 func anim(m: Dictionary, delta: float) -> bool:
+	if main.funktionen.affenbande.anim(m, delta):  # Update 163: hackt mit dem Stock nach oder winkt
+		return true
 	var art: String = m.get("rk", "")
 	if art == "":
 		return false
