@@ -1177,6 +1177,7 @@ func _local_chop(delta: float) -> void:
 		weak_key = key  # neuer Baum, oder man ist herumgelaufen und der Punkt säße hinten
 		_place_weak(info)
 	_scale_weak()
+	weak.visible = not (key_is_tree(key) and int(key.substr(1)) == main.stur.baum)  # der sture Baum hat keine weiche Stelle, nur ein Gesicht
 	if stuck:  # v33: Axt steckt fest, nur ein frischer Klick reisst sie raus (zaehlt als kritischer Treffer)
 		chopping = false
 		main.aim_text = "Die Axt steckt fest!  Klick, um sie rauszureißen"
@@ -1204,6 +1205,9 @@ func _local_chop(delta: float) -> void:
 		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and (key.begins_with("t") or key.begins_with("f"))
 		perfect_n = perfect_n + 1 if perfect else 0
 		var dmg: float = main.tool_dmg_fuer(peer_id) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (main.crit_mult() if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
+		if key_is_tree(key) and main.stur.daneben(int(key.substr(1))):  # Update 158: er ist ausgewichen oder hält die Axt fest
+			main.req_chop.rpc_id(1, int(key.substr(1)), crit, perfect)
+			return
 		main.hit_fx(hit.position, crit, dmg, info.color, perfect_n if perfect else 0)
 		if key.begins_with("t") and not crit and not perfect and not mob and not _saw() and info.r >= 0.9 and randf() < STUCK_CHANCE:
 			stuck = true
@@ -1299,8 +1303,8 @@ func _place_weak(info: Dictionary) -> void:
 
 ## Ring bleibt von weitem gut lesbar, wird aber nah nicht riesig: unter WEAK_NAH m schrumpft er mit dem Abstand
 const WEAK_NAH := 4.0
-const WEAK_RUHE := Color(0.85, 0.42, 0.08)
-const WEAK_JETZT := Color(1.0, 0.95, 0.6)
+const WEAK_RUHE := Color(0.5, 0.26, 0.07)
+const WEAK_JETZT := Color(1.0, 0.92, 0.5)
 var weak_rand: MeshInstance3D
 var weak_mat: StandardMaterial3D
 var weak_base := 1.0
@@ -1316,8 +1320,8 @@ func _scale_weak() -> void:
 		return
 	var takt := clampf(1.0 - chop_timer / maxf(0.05, schlag_cd), 0.0, 1.0)  # 0 gerade geschlagen, 1 Axt bereit
 	var jetzt := chop_timer <= 0.0 and Time.get_ticks_msec() - ready_at < PERFECT_MS
-	weak_mat.albedo_color = WEAK_JETZT if jetzt else WEAK_RUHE.lerp(WEAK_JETZT, takt * takt * 0.4)
-	weak_rand.scale = Vector3.ONE * (1.28 if jetzt else lerpf(1.9, 1.05, takt))  # zieht sich zusammen, dann zuschlagen
+	weak_mat.albedo_color = WEAK_JETZT if jetzt else WEAK_RUHE.lerp(WEAK_JETZT, takt * takt * 0.5)
+	weak_rand.scale = Vector3.ONE * (1.22 if jetzt else lerpf(1.45, 1.0, takt))  # zieht sich zusammen, dann zuschlagen
 
 
 func key_is_tree(k: String) -> bool:

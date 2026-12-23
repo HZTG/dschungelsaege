@@ -4,7 +4,7 @@ extends Node
 ##   mit leuchtenden Runen-Juwelen zurück, reißt sich raus (Treffer), trifft Bäume auf dem Rückweg, und du fängst sie
 ##   (Fang-Ruck in Ich-Sicht). Solange sie weg ist, hackst du nicht.
 ## - Riesenbäume (Boss, Mega-Baum, Ent, Wächter): allein sehr langsam, zu zweit etwa dreimal so schnell.
-## - Kettensägen-Pflege: frisch geschärft, geölt und getankt sägt sie bis zu 15 % schneller, sonst normal. [E] (wenn nötig):
+## - Kettensägen-Pflege: frisch geschärft, geölt und getankt sägt sie bis zu 10 % schneller, sonst normal. [E] (wenn nötig):
 ##   kurze Handgriffe in Ich-Sicht: Kette schärfen (Feile), Öl nachfüllen, Sprit tanken (1 Harz oder 1 Holzkohle).
 ## - Kurze Handgriffe (griff): Ich-Sicht-Hand + Arm der Figur, auch für Köhlerei.
 ## Daten: main.prog.ks {Name: [kette, oel, sprit]} (0..1). Modelle: art/handwerk.py (Feile, Oelkanne, Kanister).
@@ -322,10 +322,10 @@ func ks(name: String) -> Array:
 	return (main.prog.get("ks", {}) as Dictionary).get(name, [1.0, 1.0, 1.0])
 
 
-## Update 158 (Adrian: "Schärfen nur Bonus"): ungepflegt sägt sie normal (1), gepflegt bis zu 15 % schneller. Stumpf wird nichts.
+## Update 158 (Adrian: "Schärfen nur Bonus"): ungepflegt sägt sie normal (1), gepflegt bis zu 10 % schneller. Stumpf wird nichts.
 func ks_mult(w: Array) -> float:
 	var f := func(x: float) -> float: return clampf(x / 0.5, 0.0, 1.0)
-	return 1.0 + 0.05 * (float(f.call(float(w[0]))) + float(f.call(float(w[1]))) + (1.0 if float(w[2]) > 0.0 else 0.0))
+	return 1.0 + 0.1 / 3.0 * (float(f.call(float(w[0]))) + float(f.call(float(w[1]))) + (1.0 if float(w[2]) > 0.0 else 0.0))
 
 
 ## Host, aus main.req_chop: Säge nutzt sich ab, gibt den Faktor zurück
@@ -420,9 +420,9 @@ func _ks_tick(delta: float) -> void:
 		return
 	var w := ks(main._pname(main._my_id()))
 	var now := Time.get_ticks_msec()
-	if ks_mult(w) < 1.03 and now > ks_hinweis:
+	if ks_mult(w) < 1.02 and now > ks_hinweis:
 		ks_hinweis = now + 60000
-		main.notify_local("Mit [E] kannst du die Kettensäge pflegen. Dann sägt sie bis zu 15 % schneller.")
+		main.notify_local("Mit [E] kannst du die Kettensäge pflegen. Dann sägt sie bis zu 10 % schneller.")
 
 
 # ================================================================ Handgriffe (Ich-Sicht + Figur)
@@ -578,7 +578,7 @@ func selftest(fails: Array) -> void:
 	main.prog.regal.ziegel = 10
 	kh.req_tat("palette")
 	kh.req_tat("esse")
-	if kh.stufe() != 1 or not kh.esse_an() or absf(kh.dmg_mult() - 1.15) > 0.001 or absf(kh.ofen_dauer("kohle") - 35.0) > 0.01:
+	if kh.stufe() != 1 or not kh.esse_an() or absf(kh.dmg_mult() - 1.1) > 0.001 or absf(kh.ofen_dauer("kohle") - 35.0) > 0.01:
 		fails.append("ausbau-esse %d %s" % [kh.stufe(), kh.esse_an()])
 	main.prog.erase("koehl")
 	main.prog.regal = reg_alt
@@ -591,7 +591,7 @@ func selftest(fails: Array) -> void:
 	riesen_hits.erase(-99)
 	riesen_hits.erase(-98)
 	# Kettensäge: Abnutzung, Faktor, Pflege (Sprit aus Harz)
-	if absf(ks_mult([1.0, 1.0, 1.0]) - 1.15) > 0.001 or absf(ks_mult([0.0, 1.0, 0.5]) - 1.1) > 0.001 or absf(ks_mult([0.0, 0.0, 0.0]) - 1.0) > 0.001:
+	if absf(ks_mult([1.0, 1.0, 1.0]) - 1.1) > 0.001 or absf(ks_mult([0.0, 1.0, 0.5]) - 1.0667) > 0.001 or absf(ks_mult([0.0, 0.0, 0.0]) - 1.0) > 0.001:
 		fails.append("ks-mult")
 	main.prog.ks = {main._pname(1): [0.2, 0.1, 0.0]}
 	main._give(1, "harz", 1)

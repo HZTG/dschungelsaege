@@ -26,15 +26,6 @@ var fund_node: Array = []    # Vorrat [MeshInstance3D, Baum]
 var acc := 0.0
 
 
-func bauen() -> void:
-	for i in main.t_pos.size():
-		if fund(i) >= 0:
-			var k: Vector2i = main._chunk_of(i)
-			if not fund_block.has(k):
-				fund_block[k] = []
-			fund_block[k].append(i)
-
-
 func _process(delta: float) -> void:
 	acc -= delta
 	if acc > 0.0 or headless or not main.in_game or main.local_player == null:
@@ -221,7 +212,10 @@ func _funde_zeigen(pp: Vector3) -> void:
 	var c := Vector2i(floori(pp.x / main.CHUNK), floori(pp.z / main.CHUNK))
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
-			for i in fund_block.get(c + Vector2i(dx, dz), []):
+			var k := c + Vector2i(dx, dz)
+			if not fund_block.has(k):  # je Block einmal nachsehen
+				fund_block[k] = Array(main.chunk_trees.get(k, PackedInt32Array())).filter(func(i): return fund(i) >= 0)
+			for i in fund_block[k]:
 				if main.t_state[i] == 0 and not fund_weg.has(i) and main.tree_pos(i).distance_to(pp) < 50.0:
 					_fund_an(i)
 
@@ -312,7 +306,7 @@ func selbsttest() -> Array:
 	main.prog["tag_limit"] = {}
 	var a := schlag(1, dick, 1.0, true, true, 0)
 	var b := schlag(1, dick, 1.0, true, true, 0)
-	if a < main.tree_max_hp(dick) or b > 2.0 or gerede("helfer").is_empty():
+	if a < main.t_hp[dick] or b > 2.0 or gerede("helfer").is_empty():
 		f.append("meister %.0f %.0f" % [a, b])
 	main.prog["tag_limit"] = tl
 	main.prog.erase("meister")
@@ -322,8 +316,8 @@ func selbsttest() -> Array:
 	# mitreißen: nur junge, nie mehr als MIT_MAX. Dazu die Rechnung für die Balance.
 	var summe := 0
 	var dicke := 0
-	for i in range(0, main.t_pos.size(), 7):
-		if main.t_size[i] == 2 and main.t_zone[i] >= 1:
+	for i in main.t_pos.size():
+		if main.t_size[i] == 2 and main.t_zone[i] >= 1 and main.t_zone[i] <= main.unlocked_zone and main.t_state[i] == 0:
 			var l := mitreissen(i, Vector3.FORWARD)
 			dicke += 1
 			summe += l.size()

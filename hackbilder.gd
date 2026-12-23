@@ -192,7 +192,7 @@ func stur_bauen(z: int, args: PackedStringArray) -> void:
 	var tp: Vector3 = main.tree_pos(baum)
 	var weg := PackedInt32Array()
 	for i in main.t_pos.size():
-		if i != baum and main.tree_pos(i).distance_to(tp) < 7.0:
+		if i != baum and main.tree_pos(i).distance_to(tp) < (7.0 if not "fall" in nur else 32.0):
 			weg.append(i)
 	main.set_tree_states(weg, 2)
 	kam = Camera3D.new()
@@ -200,8 +200,8 @@ func stur_bauen(z: int, args: PackedStringArray) -> void:
 	kam.fov = 50.0
 	var lp = main.local_player
 	lp.set_meta("reel", true)
-	lp.position = tp + Vector3(-1.5, 0.1, main.tree_r(baum) + 1.7)
-	lp.yaw = -0.4
+	lp.position = tp + Vector3(-1.3, 0.1, main.tree_r(baum) + 1.9)
+	lp.yaw = -0.35
 	for p in [["wach", _stur_folge.bind("wach", "", 0.0, 12, 0.25)], ["weicht", _stur_folge.bind("weicht", "weicht", 0.0, 8, 0.19)], ["faengt", _stur_folge.bind("faengt", "faengt", 0.0, 12, 0.26)],
 			["gaehnt", _stur_folge.bind("gaehnt", "gaehnt", 0.0, 12, 0.22)], ["fall", _stur_folge.bind("fall", "fall", 0.0, 24, 0.29)], ["weich", _weich], ["funde", _funde]]:
 		if nur.is_empty() or p[0] in nur:
@@ -223,11 +223,11 @@ func _stur_folge(name: String, streich: String, _x: float, n: int, dt: float) ->
 		s.wecken(baum, 1)
 		if name != "wach":
 			await main.get_tree().create_timer(3.2).timeout
-	kam.position = tp + Vector3(1.6, 2.2, r + 3.4 + 1.6 * s.gross)
+	kam.position = tp + Vector3(-0.1, 2.3, r + 3.6 + 1.6 * s.gross)
 	kam.look_at(tp + Vector3(0, s.kopf_y - 0.2, 0))
 	if streich == "fall":
-		kam.position = tp + Vector3(h * 0.75 + 4.0, 3.2, r + 5.0)
-		kam.look_at(tp + Vector3(0, h * 0.22, -h * 0.3))
+		kam.position = tp + Vector3(6.5, 2.6, r + 6.0)
+		kam.look_at(tp + Vector3(0, 2.6, -1.0))
 		s.rest = 1
 		s.plan = {}
 		s.sperr = 0.0
@@ -240,8 +240,8 @@ func _stur_folge(name: String, streich: String, _x: float, n: int, dt: float) ->
 	for k in n:
 		if streich == "fall" and k == 14:  # unten: näher ran
 			var f: Vector3 = Vector3(0, 0, -h * 0.35)
-			kam.position = tp + f + Vector3(h * 0.4 + 3.0, 2.6, 3.0)
-			kam.look_at(tp + f)
+			kam.position = tp + Vector3(6.0, 3.6, 2.5)
+			kam.look_at(tp + f * 0.35 + Vector3(0, 1.6, 0))
 		await _hol(bogen, k)
 		if k == 5:
 			main.get_viewport().get_texture().get_image().save_png("user://snap_%s_gross.png" % name)
@@ -299,6 +299,11 @@ func _funde() -> void:
 		schon[f] = true
 		var l: Transform3D = main.hs._fund_lage(i)
 		var aus := -l.basis.z
+		var weg := PackedInt32Array()
+		for j in main.t_pos.size():
+			if j != i and main.tree_pos(j).distance_to(main.tree_pos(i)) < 8.0:
+				weg.append(j)
+		main.set_tree_states(weg, 2)
 		main.local_player.position = main.tree_pos(i) + aus * 6.0 + aus.cross(Vector3.UP) * 3.0 + Vector3(0, 0.3, 0)
 		kam.position = l.origin + aus * 2.3 + aus.cross(Vector3.UP) * 1.2 + Vector3(0, 0.2, 0)
 		kam.look_at(l.origin)

@@ -22,6 +22,7 @@ var main: Node
 var headless := DisplayServer.get_name() == "headless"
 var baum := -1               # alle
 var faellt_t := -1.0         # alle: >= 0, wenn er gerade fällt
+var bald := false            # alle: beim nächsten Hieb weicht er aus oder fängt die Axt
 # Host
 var uhr := 0.0
 var naechst := ERST_NACH
@@ -105,7 +106,24 @@ func _treffer(sender: int, idx: int) -> bool:
 		return false  # jetzt fällt er wirklich, ab hier läuft alles wie bei jedem Baum
 	main.t_hp[idx] = main.tree_max_hp(idx) * 0.45 * rest / HIEBE
 	main.set_tree_hp.rpc(idx, main.t_hp[idx])
+	if plan.get(zaehl + 1, "") in LUFT:  # der nächste Hieb geht daneben: die Figur soll dann auch ins Leere schlagen
+		stur_bald.rpc()
 	return true
+
+
+@rpc("authority", "call_local", "reliable")
+func stur_bald() -> void:
+	bald = true
+
+
+## eigener Hieb auf idx: trifft er gerade nichts? (player._local_chop: keine Späne, nur ein Wusch)
+func daneben(idx: int) -> bool:
+	if idx != baum or faellt_t >= 0.0:
+		return false
+	if bald or streich_name in LUFT:
+		main.play_sfx("st_wusch", _kopf(), -4.0, randf_range(1.1, 1.3))
+		return true
+	return false
 
 
 ## Neu dazugekommen: steht gerade einer da?
@@ -122,6 +140,7 @@ func stur_wach(idx: int, peer: int) -> void:
 		return
 	baum = idx
 	faellt_t = -1.0
+	bald = false
 	streich_name = "flext"
 	streich_t = 0.0
 	hieb_t = 9.0
@@ -143,9 +162,9 @@ func stur_wach(idx: int, peer: int) -> void:
 func stur_streich(art: String, peer: int) -> void:
 	if baum < 0 or not STREICHE.has(art):
 		return
+	bald = false
 	streich_name = art
 	streich_t = 0.0
-	streich_peer = peer
 	if headless:
 		return
 	match art:
@@ -226,7 +245,6 @@ var gross := 0.8
 var auf := 0.0               # 0 Baum, 1 Figur ganz da
 var streich_name := ""
 var streich_t := 0.0
-var streich_peer := 0
 var axt_da := 0
 var axt_von := Vector3.ZERO
 var seite := 1.0
@@ -295,7 +313,7 @@ func _anziehen(idx: int) -> void:
 	kopf_y = 1.45 + gross * 0.85
 	var c: Color = main._tree_colors(idx)[0]
 	for k in 3:
-		rinde[k].albedo_color = [c, c.darkened(0.32), c.lightened(0.14)][k]
+		rinde[k].albedo_color = [c.lightened(0.22), c.darkened(0.12), c.lightened(0.38)][k]
 	kopf.position = Vector3(0, kopf_y, -r * 0.97)
 	for a in 2:  # Schultern sitzen seitlich am Stamm
 		arme[a][0].position = Vector3(r * 0.8 / gross, -0.3, r * 0.62 / gross)
@@ -367,6 +385,8 @@ func _process(delta: float) -> void:
 			main.hg.ton.spiel(laute[i][1], _kopf(), 3.0, clampf(1.25 - 0.28 * gross, 0.75, 1.1))
 			laute.remove_at(i)
 	auf = move_toward(auf, 1.0, delta * 1.9)
+	if main.local_player and main.local_player.global_position.distance_to(main.tree_pos(baum)) > 80.0:
+		return
 	_bewegen(delta)
 
 
@@ -469,7 +489,7 @@ func _bewegen(delta: float) -> void:
 		A[0].rotation = Vector3(0, pose[a][1], pose[a][0])
 		A[1].rotation = Vector3(0, pose[a][1] * 0.4, pose[a][2])
 		A[2].rotation = Vector3(0, 0, 0.3 * sin(zeit * 3.0 + a))
-		A[0].scale = Vector3.ONE * lerpf(0.02, 1.0, clampf(auf * 1.6 - 0.35 - 0.2 * a, 0.0, 1.0))
+		A[0].scale = Vector3.ONE * lerpf(0.02, 1.2, clampf(auf * 1.6 - 0.35 - 0.2 * a, 0.0, 1.0))
 		var bz := lerpf(A[3].scale.x, bizeps, weich * 1.4)
 		A[3].scale = Vector3(minf(1.15, bz), bz, bz)
 	for i in 2:
