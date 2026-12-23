@@ -6,7 +6,7 @@ extends "res://spaet_ereignis.gd"
 ##   7 Fällen (letzter Schnitt) oder stehen lassen (Baumhaus bauen)    8 Geschichte fertig
 ## Die Arbeit zählt in Sekunden Hacken, nicht in Leben: eine bessere Axt hilft etwas, mehr Leute bekommen mehr zu tun (TEAM).
 ## Host rechnet. Stand: main.prog.mf {"s": Stufe, "d": [Anteile 0..1], "e": "faellen" oder "stehen", "w": wer}.
-## Für andere Module: main.prog.finale_fertig = true, sobald die Geschichte einmal zu Ende ist (beide Enden, bleibt für immer).
+## Beide Enden laufen durch main.mega_geschafft: main.won, main.prog.inseln (main.inseln_open: Werft und Winterinsel) und finale.on_win.
 
 const SEK := {1: 42.0, 2: 24.0, 3: 38.0, 7: 80.0}   # Sekunden Hacken je Teil, allein
 const TEILE := {1: 5, 2: 4, 3: 3, 4: 0, 7: 1}
@@ -408,7 +408,6 @@ func entscheiden(e: String) -> void:
 
 ## Host, aus main.mega_geschafft: Geschichte zu Ende
 func fertig_machen(wer: String) -> void:
-	main.prog["finale_fertig"] = true
 	if ende() == "":
 		main.prog["mf"] = {"s": 7, "d": [1.0], "e": "faellen"}
 	main.prog.mf["w"] = wer
@@ -831,8 +830,6 @@ func lauf(delta: float) -> void:
 
 ## Host: alte Spielstände (Mega-Baum schon gefällt), getragene Tiere und Keile von Spielern, die gegangen sind
 func _host_aufraeumen() -> void:
-	if not main.prog.get("finale_fertig", false) and (main.won or not main.prog.get("denkmal", []).is_empty()):
-		main.prog["finale_fertig"] = true
 	if main.won and s() < 8:
 		main.prog["mf"] = {"s": 8, "d": [], "e": "faellen", "w": ""}
 		main.sync_prog.rpc(main.prog)
@@ -1157,14 +1154,13 @@ func selbsttest() -> Array:
 	var er0: Array = er().duplicate()
 	var won0: bool = main.won
 	var geld: float = main.money
-	var ff: Variant = main.prog.get("finale_fertig")
 	var dk: Array = main.prog.get("denkmal", []).duplicate(true)
 	var ins: Variant = main.prog.get("inseln")
 	var wo: Vector3 = main.local_player.global_position
 	var lp = main.local_player
 	for e in ["faellen", "stehen"]:
 		main.won = false
-		main.prog.erase("finale_fertig")
+		main.prog.erase("inseln")
 		main.prog["mf"] = {}
 		setze_er(3, 0)
 		_baum_da()
@@ -1259,7 +1255,7 @@ func selbsttest() -> Array:
 					break
 				bauschlag(1.0, "Test")
 			hieb(1, 1e12)
-		if s() != 8 or not main.won or not main.prog.get("finale_fertig", false) or main.finale.last_entry().get("e", "") != e:
+		if s() != 8 or not main.won or not main.draussen.insel.offen() or main.finale.last_entry().get("e", "") != e:
 			f.append("mega ende %s: %d %s %s" % [e, s(), str(main.won), str(main.finale.last_entry())])
 		_baum_da()
 		if main.specials.has(0) != (e == "stehen"):
@@ -1270,7 +1266,7 @@ func selbsttest() -> Array:
 		neue_runde()
 		main.won = false
 		_baum_da()
-		if s() != 0 or not main.specials.has(0) or not main.prog.get("finale_fertig", false) or kap() != (2 if entdeckt_einmal() else 0):
+		if s() != 0 or not main.specials.has(0) or not main.draussen.insel.offen() or kap() != (2 if entdeckt_einmal() else 0):
 			f.append("mega neue runde nach %s" % e)
 	# vier Leute: mehr Arbeit, aber jeder hat es etwas leichter
 	if arbeit(4) <= 2.5 or arbeit(4) >= 4.0:
@@ -1281,8 +1277,6 @@ func selbsttest() -> Array:
 	main.won = won0
 	main.money = geld
 	main.prog["denkmal"] = dk
-	if ff == null:
-		main.prog.erase("finale_fertig")
 	if ins == null:
 		main.prog.erase("inseln")
 	tier_st = []

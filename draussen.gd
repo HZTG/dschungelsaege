@@ -15,6 +15,7 @@ var ww: Node
 var klima: Node
 var karawane: Node
 var spaet: Node
+var insel: Node                # Update 166: Werft, Winterinsel, Wrack, neue Runde
 var wald: Node
 var ecken: Node
 const GLB := "res://models/draussen.glb"
@@ -22,6 +23,9 @@ const TIPPS := [
 	"Tipp: In den letzten Zonen gibt es große Orte im Wald. Fällt Bäume in der Zone, dann passiert dort etwas.",
 	"Tipp: Am Mega-Baum zeigt ein goldener Pfeil immer, was gerade dran ist.",
 	"Tipp: Manchmal steht am Wegrand ein alter Pfosten mit Schnitzereien. Schau ihn dir an!",
+	"Tipp: Nach dem Mega-Baum baut ihr in der Werft am Nordufer ein eigenes Schiff. Jeder Stamm und jeder Hammerschlag zählt.",
+	"Tipp: Auf der Winterinsel machen die Pinguine alles nach. Hack, hüpf oder tanz einfach vor ihnen.",
+	"Tipp: Du kannst deine Welt auf dein Handy oder deinen PC mitnehmen. Das geht im Hauptmenü bei den Welten.",
 	"Tipp: In der Schmiede lernst du Fähigkeiten und verbesserst sie bis Stufe 5.",
 	"Tipp: Erdstampfer [^]: hochspringen, aufstampfen, und eine Welle aus Erde trifft alle Bäume vor dir.",
 	"Tipp: Holzfäller-Wut [0]: ein paar Sekunden lang hackst du viel schneller.",
@@ -63,6 +67,7 @@ func _ready() -> void:
 	klima = _teil("res://klima.gd", "Klima")
 	karawane = _teil("res://karawane.gd", "Karawane")
 	spaet = _teil("res://spaetzonen.gd", "Spaet")
+	insel = _teil("res://insel.gd", "Insel")
 	wald = _teil("res://waldzonen.gd", "Wald")
 	ecken = _teil("res://ecken.gd", "Ecken")
 
@@ -82,6 +87,7 @@ func bauen() -> void:
 	klima.bauen()
 	karawane.bauen()
 	spaet.bauen()
+	insel.bauen()
 	wald.bauen()
 
 
@@ -91,7 +97,7 @@ func frei_halten(p: Vector3) -> bool:
 
 
 func target(pos: Vector3) -> Array:
-	for t in [karawane, posten, ww, spaet, ecken, wald]:
+	for t in [karawane, posten, ww, spaet, insel, ecken, wald]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -158,6 +164,7 @@ func selbsttest() -> Array:
 	f.append_array(ww.selbsttest())
 	f.append_array(karawane.selbsttest())
 	f.append_array(spaet.selbsttest())
+	f.append_array(insel.selbsttest())
 	f.append_array(wald.selbsttest())
 	f.append_array(ecken.selbsttest())
 	main.prog = sicher
