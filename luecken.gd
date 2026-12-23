@@ -39,12 +39,21 @@ func ort(z: int, k: int) -> Vector3:
 	return p
 
 
+## Wie main._trees_near, aber auch in Zonen, die noch zu sind: die Gucklöcher sollen da sein, wenn ihr hinkommt
+func _baeume(p: Vector3, r: float) -> Array:
+	var l := []
+	for x in range(floori((p.x - r) / main.CHUNK), floori((p.x + r) / main.CHUNK) + 1):
+		for z in range(floori((p.z - r) / main.CHUNK), floori((p.z + r) / main.CHUNK) + 1):
+			l.append_array(main.chunk_trees.get(Vector2i(x, z), PackedInt32Array()))
+	return l
+
+
 ## Die Bäume, die hier den Blick verstellen
 func im_weg(p: Vector3) -> PackedInt32Array:
 	var zu: Vector3 = main._flat(main.mega_pos() - p).normalized()
 	var hoch: float = w.fern_hoehe(main._flat(main.mega_pos() - p).length()) * KRONE
 	var im := PackedInt32Array()
-	for j in main._trees_near(p + zu * WEIT * 0.5, WEIT * 0.5 + VOR):
+	for j in _baeume(p + zu * WEIT * 0.5, WEIT * 0.5 + VOR):
 		if main.t_state[j] != 0 or j in w.riesen.baum.values():
 			continue
 		var ab: Vector3 = main._flat(main.tree_pos(j) - p)
@@ -81,5 +90,7 @@ func selbsttest() -> Array:
 		if main.zone_at(p) != e[0]:
 			f.append("luecken: Stelle %s liegt in Zone %d" % [e, main.zone_at(p)])
 		weg += im_weg(p).size()
+	if geplant and offen.is_empty() and weg > 30:  # ein paar dürfen durch andere Prüfungen nachgewachsen sein
+		f.append("luecken: noch %d Bäume vor dem Mega-Baum" % weg)
 	print("LUECKEN %d Stellen, noch %d Bäume im Weg, %d Bäume insgesamt" % [s.size(), weg, main.t_pos.size()])
 	return f
