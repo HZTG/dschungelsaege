@@ -146,7 +146,7 @@ for s in (-1, 1):  # Tisch mit Bänken, Krügen und Tellern an beiden Seiten
     d += [box((1.5, 6.4, 0.16), (x, 0, 1.0), WOOD, 0.03)] + [box((1.1, 0.24, 0.94), (x, y, 0.47), WOODD, 0.03) for y in (-2.5, 2.5)] + [box((0.5, 6.0, 0.12), (x - s * 1.2, 0, 0.55), WOOD, 0.03)] + [box((0.4, 0.2, 0.5), (x - s * 1.2, y, 0.25), WOODD) for y in (-2.3, 2.3)]
     for y in (-2.5, -1.2, 0.2, 1.5, 2.6): d += [cyl(0.15, 0.32, (x - s * 0.3, y, 1.24), WOOD, 8), cyl(0.16, 0.05, (x - s * 0.3, y, 1.16), GOLD, 8), cyl(0.13, 0.08, (x - s * 0.3, y, 1.42), WEISS, 7), cyl(0.24, 0.04, (x + s * 0.25, y + 0.3, 1.1), METAL, 9)]
     for y, z in ((5.3, 0.8), (6.9, 0.8), (6.1, 2.15)): d += [cyl(0.78, 1.5, (s * 10.9, y, z), WOOD, 11, rot=(0, math.pi / 2, 0)), cyl(0.81, 0.12, (s * 10.6, y, z), METAL, 11, rot=(0, math.pi / 2, 0)), cyl(0.81, 0.12, (s * 11.2, y, z), METAL, 11, rot=(0, math.pi / 2, 0)), cyl(0.08, 0.3, (s * 10.05, y, z - 0.3), GOLD, 6, rot=(0, math.pi / 2, 0))]
-kr = [cyl(2.4, 0.14, (0, 0, 8.0), WOODD, 14), cyl(2.1, 0.16, (0, 0, 8.0), DARK, 14), cyl(0.05, 2.6, (0, 0, 9.3), METAL, 6)]  # Kronleuchter-Rad
+kr = [box((0.3, 1.12, 0.16), (math.cos(math.tau * k / 14) * 2.3, math.sin(math.tau * k / 14) * 2.3, 8.0), WOODD, rot=(0, 0, math.tau * k / 14)) for k in range(14)] + [box((4.4, 0.14, 0.12), (0, 0, 8.0), WOODD, rot=(0, 0, q)) for q in (0, 1.571)] + [cyl(0.05, 2.6, (0, 0, 9.3), METAL, 6)]  # Kronleuchter-Rad
 for k in range(8): kr += [cyl(0.1, 0.4, (math.cos(math.tau * k / 8) * 2.25, math.sin(math.tau * k / 8) * 2.25, 8.27), WEISS, 6), ico(0.12, (math.cos(math.tau * k / 8) * 2.25, math.sin(math.tau * k / 8) * 2.25, 8.58), LAMP, 1, (0.8, 0.8, 1.4))]
 keep(join(d + kr, "Deko4"))
 
@@ -164,7 +164,7 @@ keep(join(t, "TorStein"))
 
 # ================= Hebel, Tafel-Zeichen, Weiche, Prellbock, Platte, Kristallhaufen, Waage
 keep(join([box((1.0, 0.9, 0.3), (0, 0, 0.15), FELS, 0.05), box((0.7, 0.5, 0.3), (0, 0, 0.42), METAL, 0.04), box((0.1, 0.44, 0.06), (0.14, 0, 0.6), GOLD), box((0.1, 0.44, 0.06), (-0.14, 0, 0.6), GOLD),
-           box((0.16, 0.16, 2.0), (0, -0.42, 1.2), WOODD, 0.02), box((1.0, 0.1, 1.0), (0, -0.4, 2.2), WOOD, 0.04), box((1.08, 0.06, 0.1), (0, -0.4, 2.72), METAL)], "HebelFuss"))
+           box((0.14, 0.14, 1.5), (0, 0.42, 0.9), WOODD, 0.02), box((0.86, 0.1, 0.86), (0, 0.4, 1.95), WOOD, 0.04), box((0.94, 0.12, 0.08), (0, 0.4, 2.4), METAL)], "HebelFuss"))
 keep(join([cyl(0.05, 1.05, (0, 0, 0.52), METAL, 7), ico(0.17, (0, 0, 1.1), ROT, 1), cyl(0.12, 0.2, (0, 0, 0), GOLD, 8, rot=(0, math.pi / 2, 0))], "HebelStange"))
 def zeichen(n, m, teile):  # Schild 0,8 m, Vorderseite -Y (Godot +Z)
     keep(join([cyl(0.42, 0.1, (0, 0, 0), m, 8, rot=(math.pi / 2, 0, math.pi / 8 * 0)), cyl(0.36, 0.13, (0, 0, 0), WEISS, 8, rot=(math.pi / 2, 0, 0))] + teile, n))

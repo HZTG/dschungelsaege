@@ -21903,6 +21903,7 @@ func req_mine_book(k: int) -> void:
 
 func _fill_mine() -> void:
 	overlay_title.text = "MINE"
+	funktionen.tiefe.kachel(overlay_body)  # Update 163: die Kammern unter der Mine
 	var here := cave_of(local_player.global_position) if local_player else -1
 	for k in ETAGEN.size():
 		var e: Dictionary = ETAGEN[k]
@@ -21912,7 +21913,6 @@ func _fill_mine() -> void:
 			[["Hier bist du" if here == k else "Runterfahren", here != k, func(): mine_go(k)]] if open else [], "card_max" if here == k else ("card" if open else "card_off"), -1, true)
 	if here >= 0:
 		guistil.knopf(overlay_body, "Nach oben in den Wald", true, func(): mine_go(-1))
-	funktionen.tiefe.kachel(overlay_body)  # Update 163: die Kammern unter der Mine
 
 
 func _fill_zwerge() -> void:
