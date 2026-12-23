@@ -23,9 +23,8 @@ var g: Node                  # spaet_mega.gd
 var stock: Array = []        # je Etage ein Knoten, nur nah gezeigt
 var teile := {}              # Name -> MeshInstance3D
 var koerper := {}            # Name -> CollisionShape3D
-var baeume: Array = []       # [Knoten, Stumpf, Körper]
 var herz: Node3D
-var hell := []
+var herz_ziel := Vector3(0, 5.4, 0)
 
 
 # ---------------------------------------------------------------- außen: immer da
@@ -49,10 +48,10 @@ static func _fest(mi: MeshInstance3D, body: StaticBody3D) -> CollisionShape3D:
 	return cs
 
 
-## main._make_special: statt des alten Modells
-static func kleid(main_: Node, pivot: Node3D, body: StaticBody3D) -> void:
+## main._make_special: statt des alten Modells. Fest ist er erst nur als Säule, die echte Rinde kommt mit dem Inneren (aussen)
+static func kleid(main_: Node, pivot: Node3D) -> void:
 	for c in pivot.get_children():
-		if c is MeshInstance3D or c is OmniLight3D:
+		if c is MeshInstance3D:
 			pivot.remove_child(c)
 			c.queue_free()
 	for t in ["MTStamm", "MTWurzeln", "MTRahmen", "MTAeste", "MTKrone", "MTRanken", "MTAdern", "MTAstloch", "MTWasser", "MTAstboden", "MTAstdeko", "MTWolken", "MTBlueten", "MTPflaster0", "MTPflaster1", "MTPflaster2", "MTKerbe"]:
@@ -64,13 +63,28 @@ static func kleid(main_: Node, pivot: Node3D, body: StaticBody3D) -> void:
 			mi.visibility_range_end = 190.0
 		mi.visible = not t in ["MTBlueten", "MTKerbe"]
 	stoff(main_, pivot)
-	if DisplayServer.get_name() == "headless":
-		return  # dort bleibt die einfache Säule
-	for c in body.get_children():
-		body.remove_child(c)
-		c.queue_free()
-	for t in ["MTStamm", "MTWurzeln", "MTRahmen", "MTAstboden", "MTPflaster0", "MTPflaster1", "MTPflaster2"]:
-		_fest(pivot.get_node(t), body).name = t
+
+
+## Äußeres nach dem Stand: Kerbe, Blüten. Ist man nah, wird die Säule zur echten Rinde, durch die man hinein kann
+func aussen(s: Dictionary, a: String) -> void:
+	for i in 3:
+		s.pivot.get_node("MTPflaster%d" % i).visible = g.weit("kerbe", i) < 1.0
+	s.pivot.get_node("MTKerbe").visible = g.weit("kerbe", 0) + g.weit("kerbe", 1) + g.weit("kerbe", 2) > 0.0
+	s.pivot.get_node("MTBlueten").visible = g.friedlich() and (g.s() == 8 or g._rest() < 0.08)
+	if g.node == null or g.headless:
+		return
+	var body: StaticBody3D = null
+	for c in s.node.get_children():
+		if c is StaticBody3D:
+			body = c
+	if not body.has_meta("rinde"):
+		body.set_meta("rinde", true)
+		for c in body.get_children():
+			c.queue_free()
+		for t in ["MTStamm", "MTWurzeln", "MTRahmen", "MTAstboden", "MTPflaster0", "MTPflaster1", "MTPflaster2"]:
+			_fest(s.pivot.get_node(t), body).name = t
+	for i in 3:
+		body.get_node("MTPflaster%d" % i).disabled = g.weit("kerbe", i) >= 1.0
 
 
 ## Der Stoff kommt aus zonen.gd, das gibt es beim ersten Bauen der Welt noch nicht
@@ -142,11 +156,16 @@ func sperr(name_: String, aus: bool) -> void:
 			koerper[k].disabled = aus
 
 
-func bauen() -> void:
+func bauen(ende: bool) -> void:
 	stock = []
 	teile = {}
 	koerper = {}
-	baeume = []
+	if ende:  # gefällt: Stumpf mit Wurzeln, dazu der Stamm, auf dem man laufen kann
+		for t in ["MTWurzeln", "MTStumpf", "MTLieg0", "MTLieg1", "MTLiegDeko", "MTHaengebruecke"]:
+			teil(t, g.node, Vector3.ZERO, 0.0, AUSSEN)
+			if t != "MTLiegDeko":
+				fest(t)
+		return
 	for e in 5:
 		var n := Node3D.new()
 		g.node.add_child(n)
@@ -210,11 +229,10 @@ func bauen() -> void:
 		teil(t, g.node)
 	fest("MARing3")
 	for i in 10:
-		var b := teil("MBaum%d" % (i % 3), stock[3], M.auf_ast(i), i * 73.0, INNEN, "baum%d" % i)
-		var st := teil("MBaumStumpf", stock[3], M.auf_ast(i), i * 40.0, INNEN, "bstumpf%d" % i)
+		teil("MBaum%d" % (i % 3), stock[3], M.auf_ast(i), i * 73.0, INNEN, "baum%d" % i)
+		teil("MBaumStumpf", stock[3], M.auf_ast(i), i * 40.0, INNEN, "bstumpf%d" % i)
 		saeule("baum%d" % i, 0.62, 6.0, M.auf_ast(i))
-		var holz := teil("MRundholz", stock[3], M.P(300.0, 15.3 - 0.75 * (i % 4), 84.0 + 0.62 * (i / 4)) + M.quer(300.0) * (0.0), 300.0 + 90.0, INNEN, "holz%d" % i)
-		baeume.append([b, st, holz])
+		teil("MRundholz", stock[3], M.P(56.0, 13.6 - 0.75 * (i % 3), 84.0 + 0.6 * (i / 3)), 56.0, INNEN, "holz%d" % i)
 	for i in 4:
 		teil("MAStufe%d" % i, g.node)
 		weg(3, i / 4.0, (i + 1) / 4.0, "MAStufe%d" % i)
@@ -229,7 +247,7 @@ func bauen() -> void:
 		stock[4].add_child(dreh)
 		var a: MeshInstance3D = g.teil_aus(LETZTE, "MAst", Vector3.ZERO, 0.0, dreh)
 		a.visibility_range_end = 0.0
-		teile["ast%d" % i] = dreh_teil(dreh)
+		teile["ast%d" % i] = dreh
 		teil("MAstStumpf", stock[4], M.P(w, 8.3, 120.6), w, LETZTE, "aststumpf%d" % i)
 		saeule("ast%d" % i, 1.1, 3.4, M.P(w, 10.2, 118))
 	teil("MHoehle", stock[4], M.P(310, 9.5, 118), 310.0, LETZTE)
@@ -243,19 +261,36 @@ func bauen() -> void:
 	# Harz-Herz
 	herz = teil("MHerz", g.node, Vector3(0, 5.4, 0))
 	herz.scale = Vector3.ONE * 1.4
-	hell = [g.licht(Vector3(0, 0, 0), Color(1.0, 0.72, 0.35), 20.0, 2.6, true, herz)]
+	g.licht(Vector3.ZERO, Color(1.0, 0.72, 0.35), 20.0, 2.6, true, herz)
 	for t in [[M.P(150, 5, 12), Color(1.0, 0.8, 0.6), 22.0, 1.7, 0], [M.P(20, 6, 3.2), Color(0.7, 1.0, 0.9), 12.0, 1.0, 0], [Vector3(0, 36, 0), Color(1.0, 0.72, 0.36), 22.0, 2.4, 1], [Vector3(0, 60.5, 0), Color(1.0, 0.86, 0.66), 24.0, 2.6, 2], [Vector3(0, 71, 0), Color(1.0, 0.8, 0.6), 14.0, 1.5, 2]]:
-		hell.append(g.licht(t[0], t[1], t[2], t[3], true, stock[t[4]]))
-	teil("MTStumpf", g.node, Vector3.ZERO, 0.0, AUSSEN)
-	for t in ["MTStumpf", "MTLieg0", "MTLieg1", "MTLiegDeko", "MTHaengebruecke"]:
-		if t != "MTStumpf":
-			teil(t, g.node, Vector3.ZERO, 0.0, AUSSEN)
-		if t != "MTLiegDeko":
-			fest(t)
+		g.licht(t[0], t[1], t[2], t[3], true, stock[t[4]])
+	# Aufzug-Halte
+	for t in ["MASteg1", "MASteg2", "MASteg3", "MASteg4", "MAWinde"]:
+		teil(t, g.node)
+		fest(t)
+	# Fällen
+	teil("MRiesensaege", g.node, M.P(263, 13.5, 3.2), 263.0 + 180.0)
+	for i in 3:
+		teil("MKeil", g.node, Vector3.ZERO, g.SPALT_W[i], LETZTE, "faellkeil%d" % i)
+		teile["faellkeil%d" % i].scale = Vector3.ONE * 1.6
 
 
-func dreh_teil(d: Node3D) -> Node3D:
-	return d
+## der liegende Stamm (mega_fall.gd: erst wenn er aufschlägt)
+func liegt(an: bool) -> void:
+	for t in ["MTLieg0", "MTLieg1", "MTLiegDeko", "MTHaengebruecke"]:
+		zeig(t, an)
+
+
+## Das Harz-Herz steigt mit dem Team von Etage zu Etage
+func herz_ort(st: int, p: int) -> void:
+	var e := clampi(st - 1, 0, 4)
+	herz_ziel = [Vector3(0, 5.4 if p < 2 else 9.0, 0), Vector3(0, 32.0, 0), Vector3(0, 58.0, 0), M.P(240, 15.5, 90), M.P(310, 13.0, 124)][e]
+
+
+func nah(delta: float, uhr: float) -> void:
+	herz.position = herz.position.move_toward(herz_ziel + Vector3(0, 0.35 * sin(uhr * 1.3), 0), delta * maxf(0.6, herz.position.distance_to(herz_ziel) * 0.8))
+	herz.rotation.y = uhr * 0.5
+	herz.scale = Vector3.ONE * (1.4 + 0.07 * maxf(0.0, sin(uhr * 4.2)))
 
 
 ## nur die Etagen in der Nähe zeichnen (kam = Kamera, lokal zum Baum)
@@ -268,4 +303,4 @@ func sicht(kam: Vector3) -> void:
 			stock[e].visible = nah
 	var hoch := kam.y > 90.0
 	for t in ["MTWolkenmeer", "MTCampblick"]:
-		teile[t].visible = hoch and not g.gefaellt()
+		teile[t].visible = hoch

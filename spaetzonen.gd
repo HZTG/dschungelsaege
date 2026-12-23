@@ -22,7 +22,7 @@ const DINGE := {
 	22: ["spaet_kaefer", "Goldkäfer", 9.0, "PSST!\nHIER GRÄBT WER", "Lumi: Da liegt ein Haufen Holz, und darunter glänzt etwas. Es bewegt sich!"],
 	123: ["spaet_schmiede", "Sternen-Schmiede", 8.0, "FEUER AUS?\nMACH ES AN!", "Lumi: Hier haben sie früher Sterne geschmiedet. Die Glut ist noch warm!"],
 	24: ["spaet_orgel", "Kristall-Orgel", 9.0, "HÖR MAL\nGENAU HIN", "Lumi: Die Kristalle summen ein Lied. Aber ein paar Töne fehlen."],
-	25: ["spaet_mega", "Lager am Mega-Baum", 18.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
+	25: ["spaet_mega", "Lager am Mega-Baum", 34.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
 }
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
 const SICHT := 170.0
@@ -111,7 +111,7 @@ func ort(z: int) -> Dictionary:
 
 ## Nichts Festes in der Nähe: Laster, Tempel, Lichtung, Außenposten, Wächter, Laternen und die festen Orte aller Module
 func _meiden(z: int) -> Array:
-	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 24.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
+	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 40.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
 		[main.halle.POS, 32.0], [main.VULKAN_POS, main.VULKAN_R + 10.0], [main.MINE_POS, 14.0], [main.FLOSS_POS, 25.0], [main.lichtung_pos(z), 14.0], [d.posten.spot(z).pos, d.posten.FREI_R + 1.5]]
 	for p in main._truck_spots(z):
 		m.append([p, 10.0])
@@ -128,7 +128,7 @@ func _meiden(z: int) -> Array:
 
 func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 	if z == 25 and r <= 0.0:  # das Lager steht genau vor dem Mega-Baum, vorne ist Süden
-		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(12.0, 0, 19.0), "k": 0, "seite": 1.0, "frei": 5.0}
+		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(13.0, 0, 34.0), "k": 0, "seite": 1.0, "frei": 5.0}
 	if r <= 0.0:
 		r = DINGE[z][2]
 		meiden = _meiden(zn(z))

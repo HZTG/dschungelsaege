@@ -367,7 +367,7 @@ func frei(p: Vector3, r: float, wiese: bool, z: int, ohne: Vector2i) -> bool:
 		for tp in main._truck_spots(z):
 			if p.distance_to(tp) < r + 9.0:
 				return false
-	if p.distance_to(main.mega_pos()) < r + 20.0:
+	if p.distance_to(main.mega_pos()) < r + 42.0:
 		return false
 	if main.finale and p.distance_to(main.finale.lantern_pos(z)) < r + 2.5:
 		return false
