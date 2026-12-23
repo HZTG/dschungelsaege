@@ -272,6 +272,7 @@ func selbsttest() -> Array:
 	faelle.append_array([[1, 0, 0.0, 9999, false, 999, 0], [m.MAX_ZONE, 99, 0.0, 0, true, 999, 60]])
 	for i in m.tutor.schritte.size():
 		faelle.append([1, 0, 0.0, 0, false, i, 0])
+	m.prog["insel"] = {"teil": 5, "da": 1}   # Update 166: Schiff fertig, sonst zeigt die Karte immer dorthin
 	var arten := {}
 	for c in faelle:
 		m.unlocked_zone = c[0]

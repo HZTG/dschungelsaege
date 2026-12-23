@@ -67,6 +67,7 @@ const STIMMUNG := {
 }
 ## Licht je Zone bei Tag: [Dunstfarbe, Dunst-Zusatz, Schattenlicht (Farbe), Schattenlicht (Stärke), Sonnenfarbe]
 ## Der Dunst staffelt die Baumreihen, das Schattenlicht hält Boden und Unterholz unter den Kronen lesbar.
+const WINTER := [Color(0.8, 0.89, 0.98), 0.003, Color(0.88, 0.95, 1.0), 0.95, Color(1.0, 0.97, 0.92)]   # Update 166: See und Winterinsel
 const LICHT := {
 	1: [Color(0.82, 0.9, 0.6), 0.004, Color(0.9, 1.0, 0.72), 0.95, Color(1.0, 0.97, 0.82)],
 	2: [Color(0.6, 0.74, 0.72), 0.007, Color(0.84, 0.96, 0.92), 1.0, Color(1.0, 0.94, 0.82)],
@@ -978,6 +979,8 @@ func licht_ziel(dt: float) -> void:
 	var lp: Node3D = main.local_player
 	var im_camp: bool = lp != null and is_instance_valid(lp) and main._dist_c(lp.global_position) < main.ZR[0]
 	var li: Array = [] if im_camp else LICHT.get(zone_jetzt, [])
+	if main.draussen and main.draussen.insel.winterlich():
+		li = WINTER
 	w = move_toward(w, 0.0 if li.is_empty() else 1.0, dt * 0.3)
 	if li.is_empty():
 		return

@@ -13,13 +13,13 @@ W1 = mat("Wood", (0.6, 0.4, 0.22)); W2 = mat("WoodDark", (0.38, 0.23, 0.12)); W3
 LACK = mat("WoodLack", (0.8, 0.8, 0.8))          # wird in der gewählten Farbe gestrichen
 TUCH = mat("ClothSegel", (0.95, 0.91, 0.8)); TUCHF = mat("ClothFarbe", (0.8, 0.8, 0.8)); ROPE = mat("Strick", (0.78, 0.64, 0.4))
 MET = mat("Metal", (0.42, 0.44, 0.5)); GOLD = mat("Gold", (0.95, 0.72, 0.25)); STEIN = mat("Stone", (0.5, 0.51, 0.55)); STEIN2 = mat("StoneHell", (0.63, 0.64, 0.68))
-SCHNEE = mat("Schnee", (0.93, 0.96, 1.0)); SCHNEE2 = mat("SchneeBlau", (0.78, 0.87, 0.97))
+SCHNEE = mat("SchneePapier", (0.93, 0.96, 1.0)); SCHNEE2 = mat("SchneeBlauPapier", (0.78, 0.87, 0.97))
 EIS = mat("KristallEis", (0.55, 0.83, 0.97)); EIS2 = mat("KristallTief", (0.36, 0.66, 0.9)); EIS3 = mat("KristallHell", (0.82, 0.95, 1.0))
 RINDE = mat("Bark", (0.36, 0.24, 0.16)); HOLZI = mat("Stirnholz", (0.82, 0.62, 0.38))
 TANNE = mat("Leaf", (0.13, 0.36, 0.27)); TANNE2 = mat("LeafHell", (0.19, 0.46, 0.33))
 PS = mat("FederDunkel", (0.13, 0.16, 0.24)); PW = mat("FederWeiss", (0.95, 0.95, 0.92)); PO = mat("Schnabel", (0.98, 0.6, 0.15))
 AW = mat("EyeWhite", (0.97, 0.97, 0.95)); AP = mat("Pupil", (0.05, 0.05, 0.07)); ROT = mat("Wolle", (0.82, 0.2, 0.17)); ROSA = mat("LipsWange", (0.95, 0.55, 0.5))
-DEL = mat("Delfin", (0.36, 0.55, 0.72)); DELB = mat("DelfinBauch", (0.86, 0.92, 0.95))
+DEL = mat("DelfinHaut", (0.36, 0.55, 0.72)); DELB = mat("DelfinBauchHaut", (0.86, 0.92, 0.95))
 LAMPE = mat("LichtGelb", (1.0, 0.8, 0.4), emit=(1.0, 0.68, 0.3))
 FEUER = mat("Flamme", (1.0, 0.55, 0.15), emit=(1.0, 0.42, 0.08)); FEUERG = mat("FlammeHell", (1.0, 0.85, 0.35), emit=(1.0, 0.75, 0.25))
 LR = mat("LichtRot", (1, 0.25, 0.2), emit=(1, 0.18, 0.12)); LB = mat("LichtBlau", (0.35, 0.65, 1), emit=(0.2, 0.5, 1)); LG = mat("LichtGruen", (0.4, 1, 0.45), emit=(0.25, 0.9, 0.3))
@@ -172,8 +172,10 @@ dl = [fk._loft([fk._ring(Vector((0, y, 0.12 * math.sin(y))), Vector((1, 0, 0)), 
 dl[-1].data.transform(Matrix.Rotation(math.pi / 2, 4, 'Z')) if False else None
 for s in (1, -1): dl += [prism([(0.45, 0), (0.05, 0), (-0.15, -0.45), (0.1, -0.4)], 0.05, (s * 0.32, 0.1, -0.12), DEL, 0.01), ico(0.045, (s * 0.24, 0.8, 0.13), AP, 1)]
 fertig(dl, "Delfin")
-eb = [fk.huelle([(math.cos(a) * r * rn.uniform(0.8, 1.15), math.sin(a) * r * rn.uniform(0.8, 1.15), z) for z, r in ((-0.4, 4.2), (0.7, 3.8), (2.4, 2.4)) for a in [i * math.tau / 7 + z for i in range(7)]] + [(0.6, 0, 4.3), (-0.5, 0.5, 3.6)], SCHNEE2),
-      fk.huelle([(3 + math.cos(i) * 1.6, 1 + math.sin(i) * 1.6, z) for i in range(6) for z in (-0.4, 0.9)], EIS3)]
+def zacke(x, y, r, h, m, n=5, dr=0.0):
+    ring = lambda z, q: [(x + math.cos(i * math.tau / n + dr) * q, y + math.sin(i * math.tau / n + dr) * q, z) for i in range(n)]
+    return [fk.huelle(ring(-0.5, r) + ring(h * 0.62, r * 0.62), m), fk.huelle(ring(h * 0.6, r * 0.68) + ring(h, r * 0.4), SCHNEE)]
+eb = zacke(0, 0, 3.6, 3.9, EIS3) + zacke(2.9, 0.9, 1.9, 2.3, EIS, 5, 0.6) + zacke(-2.7, 1.3, 2.1, 3.0, EIS, 5, 1.1) + zacke(-1.2, -2.6, 1.8, 1.5, EIS3, 5, 0.3)
 fertig(eb, "Eisberg")
 
 # ================================================================ Insel-Sachen

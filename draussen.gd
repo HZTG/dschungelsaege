@@ -16,6 +16,9 @@ var spaet: Node
 var insel: Node                # Update 166: Werft, Winterinsel, Wrack, neue Runde
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: Nach dem Mega-Baum baut ihr in der Werft am Nordufer ein eigenes Schiff. Jeder Stamm und jeder Hammerschlag zählt.",
+	"Tipp: Auf der Winterinsel machen die Pinguine alles nach. Hack, hüpf oder tanz einfach vor ihnen.",
+	"Tipp: Du kannst deine Welt auf dein Handy oder deinen PC mitnehmen. Das geht im Hauptmenü bei den Welten.",
 	"Tipp: In der Schmiede lernst du Fähigkeiten und verbesserst sie bis Stufe 5.",
 	"Tipp: Erdstampfer [^]: hochspringen, aufstampfen, und eine Welle aus Erde trifft alle Bäume vor dir.",
 	"Tipp: Holzfäller-Wut [0]: ein paar Sekunden lang hackst du viel schneller.",
