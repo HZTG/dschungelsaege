@@ -119,7 +119,7 @@ func posen() -> void:
 		await get_tree().create_timer(0.8).timeout])
 	ma.shot_posen.append(["bh_karte", func():
 		anzeige.ergebnis(bahnen[ma._my_id()].l, ma.juke.title, true)
-		anzeige.karte.st = 5
+		anzeige.karte.merge({"st": 5, "p": 14850, "q": 96, "s": 47}, true)
 		anzeige.karte_t = 4.0
 		await get_tree().create_timer(0.3).timeout
 		anzeige.karte_t = 4.0])
@@ -154,7 +154,7 @@ func posen() -> void:
 		await get_tree().create_timer(1.2).timeout
 		_tafel_tick()
 		var o: Transform3D = tafel.global_transform
-		ma._pose(ma._flat(o * Vector3(0.6, 0, -3.4)), ma._flat(o.origin), -0.03)
+		ma._pose(ma._flat(o * Vector3(0.3, 0, -2.1)), ma._flat(o.origin), -0.08)
 		await get_tree().create_timer(0.8).timeout])
 
 
