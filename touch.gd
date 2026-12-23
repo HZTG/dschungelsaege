@@ -304,6 +304,10 @@ func _schreibfeld() -> String:
 	return "" if c == null or DisplayServer.virtual_keyboard_get_height() <= 0 else (c.text if c.text != "" else c.placeholder_text) + "|"
 
 
+func lp_reittiere() -> Array:
+	return main.local_player.meine_reittiere() if main.local_player else []
+
+
 ## Alles, was man seltener braucht, als große Kacheln auf einem Brett in der Mitte
 func _mehr() -> Array:
 	var m = main
@@ -314,7 +318,7 @@ func _mehr() -> Array:
 	k.append(["Was ist das?", "f_buch", {"tu": _erklaeren_an}])
 	if not m.prog.get("hw", []).is_empty():
 		k.append(["Helfer rufen", "helfer0", {"tu": m.funktionen.team.helfer.naechster_ruf}])
-	if m.has_gear("kapi"):
+	if not lp_reittiere().is_empty():
 		k.append(["Reiten", "st_kapi", {"act": "mount"}])
 	if m.affen and m.affen.REIHE.any(func(t): return m.affen.hat(t)):
 		k.append(["Affen-Sache", "af_topf", {"taste": KEY_N}])
