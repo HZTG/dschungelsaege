@@ -1040,43 +1040,6 @@ _update_scan_actions: begin: Scanning actions... steps: 688
 	_update_scan_actions: step 686: titel.jpg
 	_update_scan_actions: step 687: icon.png
 _update_scan_actions: end
-reimport: begin: (Re)Importing Assets steps: 11
-	reimport: step 0: Preparing files to reimport...
-	reimport: step 1: Preparing files to reimport...
-	reimport: step 2: Preparing files to reimport...
-	reimport: step 3: Preparing files to reimport...
-	reimport: step 4: Preparing files to reimport...
-	reimport: step 5: Preparing files to reimport...
-	reimport: step 6: Preparing files to reimport...
-	reimport: step 7: Preparing files to reimport...
-	reimport: step 8: Preparing files to reimport...
-	reimport: step 9: Preparing files to reimport...
-	reimport: step 10: Preparing files to reimport...
-	reimport: step 0: Executing pre-reimport operations...
-preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
-	preload_reimporting_scene: step 0: Analyzing scene [empty]
-	preload_reimporting_scene: step 1: Preparation done.
-preload_reimporting_scene: end
-	reimport: step 0: sf_eis.png
-	reimport: step 1: sf_hecht.png
-	reimport: step 2: sf_klecks.png
-	reimport: step 3: sf_laterne.png
-	reimport: step 4: sf_laub.png
-	reimport: step 5: sf_opa.png
-	reimport: step 6: sf_regen.png
-	reimport: step 7: sf_schnarch.png
-	reimport: step 8: sf_sonne.png
-	reimport: step 9: sf_tulpe.png
-	reimport: step 10: seefische.glb
-import: begin: Import Scene steps: 104
-	import: step 0: Importing Scene...
-	import: step 2: Running Custom Script...
-	import: step 104: Saving...
-ERROR: Parameter "t" is null.
-   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)
-import: end
-	reimport: step 11: Finalizing Asset Import...
-reimport: end
 update_script_paths_documentation: begin: Updating scripts documentation steps: 340
 	update_script_paths_documentation: step 0: noten.gd
 	update_script_paths_documentation: step 1: abendfeuer.gd
@@ -1163,10 +1126,6 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 82: fotowett.gd
 	update_script_paths_documentation: step 83: freunde.gd
 	update_script_paths_documentation: step 84: fundwerk.gd
-SCRIPT ERROR: Parse Error: Unexpected "VCS conflict marker" in class body.
-          at: GDScript::reload (res://funktionen.gd:122)
-ERROR: Failed to load script "res://funktionen.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 85: funktionen.gd
 	update_script_paths_documentation: step 86: gaensehaut.gd
 	update_script_paths_documentation: step 87: garten.gd
@@ -1246,10 +1205,6 @@ ERROR: Failed to load script "res://funktionen.gd" with error "Parse error".
 	update_script_paths_documentation: step 161: looks.gd
 	update_script_paths_documentation: step 162: luecken.gd
 	update_script_paths_documentation: step 163: lustig.gd
-SCRIPT ERROR: Parse Error: Could not resolve script "res://funktionen.gd".
-          at: GDScript::reload (res://main.gd:1733)
-ERROR: Failed to load script "res://main.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 164: main.gd
 	update_script_paths_documentation: step 165: megagesicht.gd
 	update_script_paths_documentation: step 166: meinbaum.gd
@@ -1427,9 +1382,6 @@ ERROR: Failed to load script "res://main.gd" with error "Parse error".
 	update_script_paths_documentation: step 338: zucht.gd
 	update_script_paths_documentation: step 339: zunft.gd
 update_script_paths_documentation: end
-reimport: begin: (Re)Importing Assets steps: 11
-	reimport: step 0: Executing post-reimport operations...
-reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
 loading_editor_layout: end
