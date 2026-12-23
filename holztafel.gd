@@ -593,7 +593,7 @@ func _tut_gerade(i: int) -> String:
 	if main.hmarkt.traeger.has(i):
 		return "Sitzt auf einer Schulter"
 	if i < main.worker_vis.size() and int(main.worker_vis[i].state) == 4 and main.hw_job(h) not in ["pause", ""]:
-		return "Schläft am Feuer" if main.is_night() else "Ruht sich am Feuer aus"
+		return "Schläft am Feuer" if main.helfer_nacht() else "Ruht sich am Feuer aus"
 	if i < main.worker_vis.size() and int(main.worker_vis[i].state) == 6:
 		return "Sammelt dein Holz ein"
 	return main.hw_job_text(h)
