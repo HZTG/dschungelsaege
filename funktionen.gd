@@ -98,6 +98,7 @@ var rivale: Node
 var kasduell: Node           # Update 179: Kasimirs Herausforderung
 var tierlehre: Node
 var biber: Node
+var seefische: Node          # Update 179: Fische vom Bibersee, Fisch-Regal
 var rathaus: Node
 var zucht: Node              # Update 170: Zuchtgarten
 var rueckspulen: Node       # Update 168: am Kapitel-Pfahl zusehen, wie das Camp gewachsen ist
@@ -118,7 +119,11 @@ const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1,
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
 const EINFALL := ["schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch"]  # Update 168 ohne festen Ort, nur für --spass=
+<<<<<<< HEAD
 const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr", "tierhof", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "rathaus"]  # Update 159, Kontrollbilder: --spass=campmusik,...
+=======
+const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr", "tierhof", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "zucht", "tierlehre", "biber", "seefische", "rathaus"]  # Update 159, Kontrollbilder: --spass=campmusik,...
+>>>>>>> ue-fein
 
 
 func _ready() -> void:
@@ -141,7 +146,11 @@ func _ready() -> void:
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
 			["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"],
+<<<<<<< HEAD
 			["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["kasduell", "res://kasduell.gd", "KasiTafel"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
+=======
+			["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["seefische", "res://seefische.gd", "FischRegal"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
+>>>>>>> ue-fein
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -298,6 +307,7 @@ const NEUORT_TIPPS := [
 	["rivale", "Tipp: Kasimir von Span gibt gern an. Wer seine Aufgaben schafft, merkt irgendwann, dass er eigentlich nett ist."],
 	["kasduell", "Tipp: Alle paar Camp-Tage fordert Kasimir euch heraus. Wer verliert, trägt bis zum nächsten Mal ein Huhn auf dem Kopf."],
 	["biber", "Tipp: Legt den Bibern Holz hin. Jeden Tag bauen sie ein Stück weiter, bis ein richtiger See mit Fischen da ist."],
+	["seefische", "Tipp: Im Bibersee schwimmen zehn eigene Fische. Bei Regen, bei Nacht und in jeder Jahreszeit kommen andere. Der Schatten verrät, wer da ist."],
 	["rathaus", "Tipp: In jedem Kapitel wählt das Camp einen neuen Bürgermeister im Rathaus-Baum. Auch ein Huhn darf antreten."],
 	["zucht", "Tipp: Aus zwei verschiedenen Samen wächst im Zuchtgarten ein Baum, den es sonst nirgends gibt."],
 ]
@@ -660,10 +670,15 @@ func ich() -> String:
 	return main._pname(main._my_id())
 
 
-## Tages-Zähler je Spieler (nach Namen, echter Kalendertag): main.prog.tag_limit {tag, n: {"Name|was": Zahl}}
+## Tages-Zähler je Spieler (nach Namen). Ein Tag ist ein Camp-Tag: nach der Nacht im Camp ist alles wieder frei.
+func camp_tag() -> String:
+	return "c%d" % main.draussen.klima.tage()
+
+
+## main.prog.tag_limit {tag, n: {"Name|was": Zahl}}
 func heute_n(peer: int, was: String) -> int:
 	var d: Dictionary = main.prog.get("tag_limit", {})
-	return int(d.get("n", {}).get("%s|%s" % [main._pname(peer), was], 0)) if str(d.get("tag", "")) == heute() else 0
+	return int(d.get("n", {}).get("%s|%s" % [main._pname(peer), was], 0)) if str(d.get("tag", "")) == camp_tag() else 0
 
 
 func heute_frei(peer: int, was: String, hoechstens: int) -> bool:
@@ -672,9 +687,9 @@ func heute_frei(peer: int, was: String, hoechstens: int) -> bool:
 
 func heute_plus(peer: int, was: String) -> void:
 	var d: Dictionary = main.prog.get("tag_limit", {})
-	var n: Dictionary = d.get("n", {}).duplicate() if str(d.get("tag", "")) == heute() else {}
+	var n: Dictionary = d.get("n", {}).duplicate() if str(d.get("tag", "")) == camp_tag() else {}
 	n["%s|%s" % [main._pname(peer), was]] = heute_n(peer, was) + 1
-	main.prog["tag_limit"] = {"tag": heute(), "n": n}
+	main.prog["tag_limit"] = {"tag": camp_tag(), "n": n}
 
 
 func bild(parent: Node, icon: String, px: int) -> TextureRect:
@@ -748,25 +763,116 @@ func noch_zu(nm: String) -> int:
 
 func selbsttest() -> Array:
 	var f := []
+<<<<<<< HEAD
 	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, rathaus]:
+=======
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, zucht, biber, seefische, rathaus]:
+>>>>>>> ue-fein
 		if m.node == null:
 			m.errichten(false)
 			m.set_meta("probe", true)
 	for m in module:
 		f.append_array(m.selbsttest())
 	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
+<<<<<<< HEAD
 		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, rathaus]:
+=======
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, zucht, biber, seefische, rathaus]:
+>>>>>>> ue-fein
 			if m.uhr >= 0.0 and m.has_meta("probe"):
 				orte.erase(m.node)
 				m.node.free()
 				m.node = null
 				m.figur = {}
 				m.remove_meta("probe")
+	f.append_array(_geld_test())
+	f.append_array(_ziel_test())
 	for z in main.MAX_ZONE:  # Musikant und Geschichten-Figur einer Zone stehen getrennt
 		var mp: Vector3 = musikanten.pos(z + 1)
 		if mp != Vector3.INF and mp.distance_to(main._flat(zonenleute.ort(z + 1).p)) < 13.9:
 			f.append("musikant neben geschichte z%d" % (z + 1))
 	print("U125 SELBSTTEST %d Module, Fehler: %s" % [module.size(), str(f)])
+	return f
+
+
+## 100 Prozent müssen zu schaffen sein: Sammelbuch, Museum und Erfolge zeigen nur, was es im Spiel auch gibt
+func _ziel_test() -> Array:
+	var f := []
+	var war := [main.prog.book.duplicate(), main.inv.get(1, {}).duplicate(), main.prog.get("buch", []).duplicate()]
+	main.prog.book.erase("item_thron")
+	var mult: float = main.book_mult()
+	main._give(1, "thron", 1)
+	if not main.prog.book.has("item_thron") or absf(main.book_mult() - mult) > 0.0001:
+		f.append("Gebautes fehlt im Sammelbuch oder gibt Geld-Bonus")
+	main.prog["buch"] = [0]
+	if not museum.hat(1, "seite"):
+		f.append("Museum nimmt keine Tagebuch-Seite")
+	if main.book_entries().filter(func(e): return str(e[0]).begins_with("helfer")).size() != main.hmarkt.ARTEN:
+		f.append("Sammelbuch will Helfer, die es nicht gibt")
+	if main.ERFOLG_REICH > 7.0e6:  # so viel verdient der Prüf-Spieler bis zum Mega-Baum
+		f.append("Erfolg Holz-Baron ist zu weit weg")
+	main.prog["book"] = war[0]
+	main.inv[1] = war[1]
+	main.prog["buch"] = war[2]
+	return f
+
+
+## Niemand soll sich mit Kaufen und Verkaufen, Angeln, Willi oder Axtwerfen reich klicken können
+func _geld_test() -> Array:
+	var f := []
+	var war := [main.unlocked_zone, main.money, main.prog.get("tag_limit"), main.prog.get("axtwurf"), main.inv.get(1, {}).duplicate()]
+	for z in [1, 3, 10, 25]:
+		main.unlocked_zone = z
+		for w in main._geld_wege():
+			if float(w[2]) > float(w[1]) + 0.001:
+				f.append("Geld-Trick Zone %d %s: kostet %.2f, bringt %.2f" % [z, w[0], w[1], w[2]])
+		var fang := 0.0
+		for e in main.FISH_TABLE:
+			fang += float(e[1]) * (preis(e[2]) + main.verkauf_max(e[0]))
+		if fang > preis(3.0):  # rund 10 Fänge je Minute. Prüf-Spieler mit Bäumen: 10 bis 40 je Minute in den ersten Stunden, später mehr
+			f.append("Angeln bringt zu viel: %.1f Stämme je Fang" % (fang / preis(1.0)))
+	var g := 0.0  # Willi: alle Würfe genau durchgerechnet
+	var n := {}
+	for i in 216:
+		var w: int = main.spiel.wert([i % 6 + 1, i / 6 % 6 + 1, i / 36 + 1])
+		n[w] = int(n.get(w, 0)) + 1
+	for a in n:
+		for b in n:
+			if a > b:
+				g += n[a] * n[b] * (5.0 if a >= 100 else 2.0) / 46656.0
+	if g >= 1.0 or g < 0.9:
+		f.append("Willi zahlt %.3f je Einsatz" % g)
+	var brett: int = main.prog.get("bretter", 0)  # Säger: Bretter machen den Ausbau höchstens 12 % billiger und gelten nur einmal
+	main.prog["bretter"] = 0
+	var voll: float = main.helfer2.rabatt()
+	main.prog["bretter"] = 999
+	var billig: float = main.helfer2.rabatt()
+	main.helfer2.verbauen(1)
+	if voll != 1.0 or not is_equal_approx(billig, 0.88) or main.helfer2.rabatt() != 1.0:
+		f.append("Säger-Bretter: %.2f, %.2f, danach %.2f" % [voll, billig, main.helfer2.rabatt()])
+	main.prog["bretter"] = brett
+	main.prog.erase("tag_limit")
+	main.money = 0.0
+	for i in 8:
+		main.feste.req_wurf(250)
+	if main.money > preis(25.0) or main.money <= 0.0:
+		f.append("Axtwerfen: %.1f Stämme" % (main.money / preis(1.0)))
+	var t0: int = int(main.prog.get("klima", {}).get("tage", 0))
+	if heute_frei(1, "axtwurf", 3):
+		f.append("Tageszähler zählt nicht")
+	var k: Dictionary = main.prog.get_or_add("klima", {})
+	k["tage"] = t0 + 1
+	if not heute_frei(1, "axtwurf", 3):
+		f.append("Tageszähler nach der Camp-Nacht noch voll")
+	k["tage"] = t0
+	main.unlocked_zone = war[0]
+	main.money = war[1]
+	main.inv[1] = war[4]
+	for e in [["tag_limit", war[2]], ["axtwurf", war[3]]]:
+		if e[1] == null:
+			main.prog.erase(e[0])
+		else:
+			main.prog[e[0]] = e[1]
 	return f
 
 

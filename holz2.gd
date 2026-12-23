@@ -686,6 +686,8 @@ func _host_karren() -> void:
 		da[pid] = true
 		if not karren.has(pid):
 			karre_sync.rpc(pid, park_pos(karren.size() % 4), stand_ry() + PI, false, PackedByteArray(), -1)
+			if not karre_liste.get(pid, []).is_empty():  # Ladung vom letzten Mal
+				_karre_senden(pid)
 	for pid in karren.keys():
 		if not da.has(pid):
 			var k: Dictionary = karren[pid]
