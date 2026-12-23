@@ -27,6 +27,7 @@ var weg := PackedVector3Array()
 var lang := PackedFloat32Array()
 var m_ := 0.0                # Meter auf dem Weg
 var ry := 0.0
+var halt := false            # nur für Bilder: er bleibt mitten im Lauf stehen
 var duck := 0.0              # 0 groß, 1 geduckt
 var schritt := 0.0
 var obst: Node3D
@@ -249,7 +250,7 @@ func lauf(delta: float) -> void:
 			ry = rotate_toward(ry, atan2(-soll.x, -soll.z), delta * 3.2)
 			if sp.fahrt_z == z:
 				main.local_player.yaw += wrapf(ry - alt, -PI, PI)
-		if duck >= 1.0 and absf(wrapf(atan2(-soll.x, -soll.z) - ry, -PI, PI)) < 0.9:
+		if not halt and duck >= 1.0 and absf(wrapf(atan2(-soll.x, -soll.z) - ry, -PI, PI)) < 0.9:
 			m_ = minf(e, m_ + TEMPO * delta)
 			schritt += delta
 		if multiplayer.is_server():
@@ -457,6 +458,7 @@ func bilder() -> Array:
 
 func _ritt_pose() -> void:
 	_stell(3)
+	halt = true
 	zust = "rennt"
 	duck = 1.0
 	m_ = 100.0
@@ -475,6 +477,10 @@ func _ritt_pose() -> void:
 func _stell(k: int) -> void:
 	zust = ""
 	duck = 0.0
+	halt = false
+	m_ = 0.0
+	k_.n.transform = Transform3D.IDENTITY
+	sockel.disabled = false
 	setze_er(k, 0)
 	gross = 0.0
 	zeigen()

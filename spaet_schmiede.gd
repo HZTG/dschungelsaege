@@ -160,9 +160,13 @@ func zier_von(name_: String) -> Dictionary:
 
 func _landeplatz() -> Vector3:
 	var o: Dictionary = sp.ort(z)
-	var r: float = main._eucl_c(o.weg) + randf_range(8.0, 22.0) * (1.0 if randf() < 0.5 else -1.0)
-	var a: float = main.trail_angle(o.k, r)
-	return main.CENTER + Vector3(cos(a), 0, sin(a)) * r
+	for i in 20:  # nicht in der Nachbarzone und nicht neben dem Weg
+		var r: float = main._eucl_c(o.weg) + randf_range(8.0, 22.0) * (1.0 if randf() < 0.5 else -1.0)
+		var a: float = main.trail_angle(o.k, r)
+		var p: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
+		if main.zone_at(p) == z and main._on_trail(p, 1.5):
+			return p
+	return o.weg
 
 
 func _amboss() -> Vector3:
@@ -537,9 +541,10 @@ func _zier_pose() -> void:
 
 
 func bilder() -> Array:
-	return [["_zier", 0.45, Vector3(0, 0.0, -12.0), Vector3(0, 1.0, -5.6), 0.0, _zier_pose], ["_stern", 0.9, P(4, 10.0, 0.2), Vector3(0, 1.0, 0), 0.0, func():
+	return [["_zier", 0.45, Vector3(0, 0.0, -10.6), Vector3(0, 1.0, -5.6), 0.0, _zier_pose], ["_stern", 0.9, P(4, 10.0, 0.2), Vector3(0, 1.0, 0), 0.0, func():
 		_stell(3)
 		stern_z = "liegt"
+		ruhe = RUHE_S
 		stern_o = _landeplatz()
 		stern_o.y = main._ground_y(stern_o, 0.0)
 		main._pose(stern_o + (mitte() - stern_o).normalized() * 4.5 + Vector3(0, 0.3, 0), stern_o + Vector3(0, 0.4, 0), 0.0)

@@ -1205,6 +1205,11 @@ func item_value(key: String) -> float:
 	return ITEMS[key].sell * zone_value(unlocked_zone) / 6.0 * mill_mult()
 
 
+## Schlafen die Helfer jetzt? Mit der Regel "Nur Nacht" haben sie Nachtschicht, sonst täten sie die ganze Runde nichts
+func helfer_nacht() -> bool:
+	return is_night() and not (draussen and draussen.insel.runde.an("nacht"))
+
+
 ## Der höchste Preis, den irgendwer für das Ding zahlt: Fischer Fiete und Zwerg Bruni zahlen mehr als der Laden
 func verkauf_max(key: String) -> float:
 	for npc in ["bruni", "fiete"]:
@@ -1244,11 +1249,6 @@ func _geld_wege() -> Array:
 ## Nummer des echten Kalendertags (wechselt um Mitternacht nach der Uhr des Hosts)
 func echter_tag() -> int:
 	return int((Time.get_unix_time_from_system() + int(Time.get_time_zone_from_system().get("bias", 0)) * 60) / 86400.0)
-
-
-## Schlafen die Helfer jetzt? Mit der Regel "Nur Nacht" haben sie Nachtschicht, sonst täten sie die ganze Runde nichts
-func helfer_nacht() -> bool:
-	return is_night() and not (draussen and draussen.insel.runde.an("nacht"))
 
 
 func is_night() -> bool:
