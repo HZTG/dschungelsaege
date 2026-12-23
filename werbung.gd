@@ -193,8 +193,7 @@ func _pfad(s: float, x: float) -> Vector3:
 func _affen() -> void:
 	main.unlocked_zone = 3
 	main.shot_freeze = true
-	main.local_player.collision_mask = 0   # sonst schiebt ihn das Tor nach oben auf den Balken
-	main.local_player.set_physics_process(false)
+	main.local_player.collision_layer = 0   # sonst trifft die Suche nach dem Boden (_pfad) ihn selbst und er steigt in die Luft
 	_frei(range(0, 9).map(func(i): return _pfad(i, -0.8)), 4.6)
 	var lp = main.local_player
 	takt = func(s: float) -> void:
@@ -203,7 +202,7 @@ func _affen() -> void:
 			m.state = "flee"
 			m.hold = true
 			m.held.visible = true
-			m.pos = _pfad(s + [0.75, 1.05, 0.85][k], (k - 1) * 1.15)
+			m.pos = _pfad(s + [0.75, 1.05, 0.85][k], [-1.15, -0.1, 1.5][k])
 			var v: Vector3 = _pfad(s + 2.0, 0.0) - _pfad(s + 1.0, 0.0)
 			m.target = m.pos + v
 			m.node.position = m.pos
