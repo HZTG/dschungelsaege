@@ -43,6 +43,7 @@ var neu_was := "Start"
 var leer := {}            # Zone -> [Minuten, davor, danach]
 var zonen_t := {}         # Zone -> Stunde
 var bilder := 0
+var meld_n: Array = []    # Meldungen je 10 Minuten (ohne "hat Holz verkauft")
 
 
 func _ready() -> void:
@@ -68,6 +69,8 @@ func _process(delta: float) -> void:
 		return
 	uhr += delta
 	bilder += 1
+	meld_n.resize(maxi(meld_n.size(), int(uhr / 600.0) + 1))
+	meld_n[int(uhr / 600.0)] = main.meld.gezaehlt
 	Engine.time_scale = lerpf(Engine.time_scale, clampf(SCHRITT * Engine.time_scale / maxf(delta, 0.0001), 5.0, MAX_SCALE), 0.1)
 	_buchen()
 	if main.unlocked_zone != zone_alt:
@@ -116,6 +119,10 @@ func _ende() -> void:
 	var weg := []
 	for z in zonen_t:
 		weg.append("z%d %.1f" % [z, zonen_t[z]])
+	var je := []
+	for i in meld_n.size():
+		je.append(int(meld_n[i] if meld_n[i] else 0) - int(meld_n[i - 1] if i > 0 and meld_n[i - 1] else 0))
+	print("SIMBOT MELDUNGEN je 10 min: %s" % [je])
 	print("SIMBOT WEG %s %s" % [", ".join(weg), "Mega-Baum %.1f" % (uhr / 3600.0) if main.won else ""])
 	print("SIMBOT ende nach %.1f Std (%d Bilder)" % [uhr / 3600.0, bilder])
 	Engine.time_scale = 1.0
@@ -280,7 +287,7 @@ func _kaufen() -> void:
 func _optionen() -> Array:
 	var o: Array = []
 	var cap: int = main.up_cap()
-	if main.tool_ziel(main.tool_level) <= cap:  # Schleifen / Veredeln / neue Axt: der ganze Sprung muss passen
+	if main.tool_ziel(main.tool_level) <= cap and not main.baustellen.zu("schmiede"):  # Schleifen / Veredeln / neue Axt: der ganze Sprung muss passen
 		if main.tool_ziel(main.tool_level) >= main.sbau.STUFE and not main.sbau.fertig():
 			var s: Dictionary = main.prog.get("saege", {})
 			s["an"] = true  # Kettensäge zusammenbauen (die Teile-Suche zählt hier nicht als Zeit)
@@ -290,11 +297,18 @@ func _optionen() -> Array:
 			main.req_buy("tool")
 			if main.tool_level % 5 == 0:
 				neu(main.TOOL_TIERS[main.tool_tier()].name)] + ([true] if main.tool_schritt(main.tool_level) == "Neue Axt" else []))
-	if main.bag_level < cap:
+	if main.bag_level < cap and not main.baustellen.zu("rucksack"):
 		o.append([main.bag_price(), func(): main.req_buy("bag")])
-	if main.mill_level < cap:
+	if main.mill_level < cap and not main.baustellen.zu("muehle"):
 		o.append([main.mill_price(), func(): main.req_buy("mill")])
 	var nz: int = main.unlocked_zone + 1
+	if nz <= main.MAX_ZONE and main.lvl_fehlt(nz) <= 0 and main.zone_kosten(nz) > 0.0:
+		return [[main.zone_kosten(nz), func(): main.req_buy("zone")]]  # Update 178: wie auf der Ziel-Karte, jetzt wird für die Zone gespart
+	for k in main.baustellen.dran():
+		o.append([main.baustellen.preis(k), func():
+			main.money -= main.baustellen.preis(k)
+			main.baustellen.beginnen(k, main.baustellen.dauer(k), "Bot")
+			neu("Bau " + k)])
 	if nz <= main.MAX_ZONE:
 		if main.lvl_fehlt(nz) > 0:
 			pass  # Update 115: erst das Level
@@ -309,7 +323,7 @@ func _optionen() -> Array:
 				main.req_upg(k)
 				if main.u(k) == 1:
 					neu("Upgrade " + str(main.UPGRADES[k][1]))])
-	for st in main.stationen.KAT_ST:
+	for st in main.stationen.KAT_ST if not main.baustellen.zu("erfinder") else []:
 		if main.stationen.ausbau_lock(st) == "":
 			var h: int = main.stationen.ST_HOLZ[main.stationen.stufe(st) + 1]
 			if main.wood_store < h:
@@ -334,7 +348,7 @@ func _optionen() -> Array:
 				main.req_buy(k)
 				neu("Transport " + str(k)), true])
 	var hm = main.hmarkt
-	if hm and hm.crew().size() < hm.plaetze() and not main.prog.get("bew", []).is_empty():
+	if hm and not main.baustellen.zu("huette") and hm.crew().size() < hm.plaetze() and not main.prog.get("bew", []).is_empty():
 		o.append([hm.preis(main.prog.bew[0]), func():
 			hm.req_hire(0)
 			hm.traeger.clear()  # der Prüf-Spieler setzt ihn gleich ab (_helfer_jobs)

@@ -103,7 +103,7 @@ func _init() -> void:
 	var a := OS.get_cmdline_user_args()
 	if not "--camp0" in a:
 		for x in a:
-			alle = alle or x in ["--selftest", "--shot"] or x.begins_with("--simbot")
+			alle = alle or x in ["--selftest", "--shot"] or (x.begins_with("--simbot") and not "--echt" in a)
 
 
 # ---------------------------------------------------------------- Stand
