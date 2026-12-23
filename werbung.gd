@@ -193,6 +193,7 @@ func _pfad(s: float, x: float) -> Vector3:
 func _affen() -> void:
 	main.unlocked_zone = 3
 	main.shot_freeze = true
+	main.local_player.collision_layer = 0   # sonst trifft die Suche nach dem Boden (_pfad) ihn selbst und er steigt in die Luft
 	_frei(range(0, 9).map(func(i): return _pfad(i, -0.8)), 4.6)
 	var lp = main.local_player
 	takt = func(s: float) -> void:
@@ -201,7 +202,7 @@ func _affen() -> void:
 			m.state = "flee"
 			m.hold = true
 			m.held.visible = true
-			m.pos = _pfad(s + [0.75, 1.05, 0.85][k], (k - 1) * 1.15)
+			m.pos = _pfad(s + [0.75, 1.05, 0.85][k], [-1.15, -0.1, 1.5][k])
 			var v: Vector3 = _pfad(s + 2.0, 0.0) - _pfad(s + 1.0, 0.0)
 			m.target = m.pos + v
 			m.node.position = m.pos
@@ -227,10 +228,11 @@ func _theater() -> void:
 	fk.affentheater.los([["affen", "Adrian", 34]])
 	fk.affentheater.akt_da = -1
 	fk.affentheater.halt = fk.affentheater.VOR + 0.6   # sonst läuft das Stück beim Laden schon durch
-	takt = func(s: float) -> void: fk.affentheater.halt = fk.affentheater.VOR + 0.6 + s
+	takt = func(s: float) -> void:
+		fk.affentheater.halt = fk.affentheater.VOR + 0.6 + s
+		fk.affentheater.titel.visible = false   # nennt einen Namen
 	var b: Vector3 = fk.affendorf.w(fk.affentheater.BUEHNE)
 	var v: Vector3 = (fk.affendorf.w(Vector3(2.4, 0.5, 1.35)) - b).normalized()
-	fk.affentheater.titel.position.y += 90.0   # das Schild über der Bühne nennt einen Namen
 	weg = func(s: float) -> Array: return [b + v * (6.4 - s * 0.35) + Vector3(0, 2.0, 0), b + Vector3(0, 1.45, 0)]
 
 
@@ -333,12 +335,16 @@ func _mega() -> void:
 	main.unlocked_zone = 20
 	var w: Node = main.draussen.wald
 	var z := 6
+	main.day_time = 0.73
 	kam.fov = 23.0
 	var p: Vector3 = main._at_q(-PI / 2.0, main.ZR[z] - 4.0)
 	var m: Vector3 = main.mega_pos()
 	main.local_player.position = p + Vector3(0, 0.3, 0)
 	takt = func(_s: float) -> void:
 		main.env_res.volumetric_fog_enabled = false
+		main.day_time = 0.73
+		if w.fern:
+			w.fern.get_child(2).visible = false   # die Wolken verdecken sonst die Krone
 		for i in w.fern_mat.size():
 			w.fern_mat[i].set_shader_parameter("dunst", 0.03 if i < 2 else 0.3)
 			w.fern_mat[i].set_shader_parameter("farbe", [Color(0.36, 0.17, 0.2), Color(0.5, 0.13, 0.66), Color(0.75, 0.72, 0.85)][i])
@@ -392,8 +398,12 @@ func _erwacht() -> void:
 	r.daten()["riese"] = 1
 	r.halt = true
 	r.t_auf = 3.0
+	r.getan = {18.6: true}   # ohne Sprechblase
 	takt = func(s: float) -> void:
 		main.env_res.volumetric_fog_enabled = false
+		for k in main.plant_vis:   # das hohe Gras steht sonst vor der Kamera
+			for mi in main.plant_vis[k]:
+				mi.visible = false
 		r.t_auf = 3.0 + s * 2.6 if s < 4.5 else 17.8 + (s - 4.5)
 	weg = func(s: float) -> Array:
 		if s < 4.5:
@@ -409,6 +419,8 @@ func _konzert() -> void:
 	var f: Vector3 = k.feuer()
 	main.local_player.position = f + Vector3(-4.6, 0.2, 2.9)
 	main.local_player.yaw = -PI / 2
+	main.funktionen.campfest.rakete = 99.0   # Raketen platzen sonst als weiße Kugeln vor der Kamera
+	kam.fov = 38.0
 	k.stand("einlass", 0.0, 1, 0.1, 0)
 	for l in k.leute:
 		l.n.position = l.ziel
@@ -418,14 +430,14 @@ func _konzert() -> void:
 	for i in 3:
 		_freund(i, f + Vector3(-5.0 + i * 0.5, 0, [-2.4, -1.1, 1.6][i]), k.bogen_xf())
 	await warte(6.0)
-	for i in 9:   # sie platzen zwei Sekunden nach dem Start, der erste gleich am Anfang der Szene
-		get_tree().create_timer(4.2 + 0.7 * i).timeout.connect(func(): main._firework_launch(f + Vector3(85.0, 0, [-20.0, 16.0, -2.0][i % 3])))
 	takt = func(_s: float) -> void:
 		main.day_time = 0.74
 		main.env_res.volumetric_fog_enabled = false
 		k.stim = 0.95
-		main.funktionen.campfest.rakete = 99.0   # die Raketen steigen weit hinter der Bühne statt vor der Kamera
-	weg = func(s: float) -> Array: return [f + Vector3(-9.8 + s * 0.7, 3.5 - s * 0.12, 0.3), f + Vector3(6.0, 2.0, -0.2)]
+		for n in main.find_children("*", "CPUParticles3D", true, false):   # Konfetti und Funken dicht vor der Kamera sind nur weiße Flecken
+			if n.global_position.distance_to(f) > 2.5:
+				n.visible = false
+	weg = func(s: float) -> Array: return [f + Vector3(-10.6 + s * 0.5, 3.4 - s * 0.08, 0.3), f + Vector3(6.0, 1.7, -0.2)]
 
 
 ## Versunkenes Dorf: das Wasser sinkt, und unten steht ein ganzes Dorf mit Licht in den Fenstern
@@ -453,7 +465,7 @@ func _dorf() -> void:
 			l.visible = true
 	weg = func(s: float) -> Array:
 		var u := smoothstep(1.0, 6.5, s)
-		return [o.welt(o.P(350, lerpf(14.6, 8.5, u), lerpf(6.4, 3.0, u))), o.welt(Vector3(0, lerpf(2.4, 1.6, u), 1.0))]
+		return [o.welt(o.P(328, lerpf(14.6, 8.5, u), lerpf(6.4, 3.0, u))), o.welt(Vector3(0, lerpf(2.4, 1.6, u), 1.0))]
 
 
 ## Kontrolle: der große Moment am Tor (mit --probe)
