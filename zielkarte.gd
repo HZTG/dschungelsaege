@@ -48,6 +48,9 @@ func naechstes() -> Dictionary:
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s
+	var mo: Dictionary = m.grossmomente.ziel() if m.grossmomente else {}  # Update 165: ein großer Moment geht vor
+	if not mo.is_empty():
+		return _z("moment", "t_zone", mo.titel, mo.text, mo.pos, "Großer Moment", true)
 	if m.draussen:  # Update 166: Werft, Überfahrt und Winterinsel
 		var iz: Dictionary = m.draussen.insel.zielkarte()
 		if not iz.is_empty():
