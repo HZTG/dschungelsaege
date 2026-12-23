@@ -1,0 +1,83 @@
+extends Node
+## w_11: Gucklöcher. Ab und zu öffnet sich an einem Weg das Blätterdach, genau in Richtung Mega-Baum.
+## Der Host nimmt dafür nach dem Start ein paar Bäume weg, ein Guckloch nach dem anderen. Gespeichert wird nichts,
+## die Stellen sind in jeder Welt dieselben.
+
+const HALB := 3.4          # so breit ist die Gasse zu jeder Seite vorn, hinten wird sie weiter
+const VOR := 5.0           # auch ein Stück hinter dem Weg ist frei
+
+var main: Node
+var riesen: Node
+var offen: Array = []      # [Zone, Weg], was noch zu tun ist
+var geplant := false
+var t := 0.0
+
+
+## Alle Stellen als [Zone, Weg]: jede Zone bekommt zwei bis drei, die erste keine (dort ist noch alles neu)
+func stellen() -> Array:
+	var l := []
+	for z in range(2, main.MAX_ZONE):
+		for k in main.TRAILS:
+			if (k + z) % 3 == 0:
+				l.append([z, k])
+	return l
+
+
+func ort(z: int, k: int) -> Vector3:
+	var soll: float = lerpf(main.ZR[z - 1], main.ZR[z], 0.35 + 0.1 * (k % 4))
+	var r := soll * 0.6
+	var p := Vector3.ZERO
+	while r < soll * 1.5:
+		var a: float = main.trail_angle(k, r)
+		p = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
+		if main._dist_c(p) >= soll:
+			break
+		r += 2.0
+	return p
+
+
+## Die Bäume, die hier den Blick verstellen
+func im_weg(p: Vector3, z: int) -> PackedInt32Array:
+	var zu: Vector3 = main._flat(main.mega_pos() - p).normalized()
+	var weit := (6.5 + 0.9 * z) * 2.4
+	var ids := PackedInt32Array()
+	for j in main._trees_near(p + zu * weit * 0.5, weit * 0.5 + VOR):
+		if main.t_state[j] != 0 or j in riesen.baum.values():
+			continue
+		var ab: Vector3 = main._flat(main.tree_pos(j) - p)
+		var vorn := ab.dot(zu)
+		if vorn > -VOR and vorn < weit and absf(ab.cross(zu).y) < HALB + vorn * 0.09 + main.tree_r(j):
+			ids.append(j)
+	return ids
+
+
+func _process(delta: float) -> void:
+	if not main.in_game:
+		geplant = false
+		return
+	t -= delta
+	if t > 0.0 or not multiplayer.is_server() or not riesen.gesucht:  # erst wenn die Riesen stehen
+		return
+	t = 0.5
+	if not geplant:
+		geplant = true
+		offen = stellen()
+	if offen.is_empty():
+		return
+	var s: Array = offen.pop_back()
+	var ids := im_weg(ort(s[0], s[1]), s[0])
+	if not ids.is_empty():
+		main.set_tree_states.rpc(ids, 2)
+
+
+func selbsttest() -> Array:
+	var f := []
+	var s := stellen()
+	var weg := 0
+	for e in s:
+		var p := ort(e[0], e[1])
+		if main.zone_at(p) != e[0]:
+			f.append("luecken: Stelle %s liegt in Zone %d" % [e, main.zone_at(p)])
+		weg += im_weg(p, e[0]).size()
+	print("LUECKEN %d Stellen, noch %d Bäume im Weg, %d Bäume insgesamt" % [s.size(), weg, main.t_pos.size()])
+	return f

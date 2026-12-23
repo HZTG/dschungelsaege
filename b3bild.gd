@@ -36,7 +36,7 @@ func _klein() -> void:
 			d.peer_id = 2 + i
 			d.player_name = ["Lena", "Tobias", "Mia"][i]
 			m.add_child(d)
-			d.position = o + Vector3(-3.0 + i * 3.4, 0, -6.0 - i * 5.0)
+			d.position = o + Vector3(-3.0 + i * 2.4, 0, -5.0 - i * 1.2)
 			d.set_physics_process(false)
 			d.set_process(false)
 			d._apply_skin(i)
@@ -71,11 +71,11 @@ func _klein() -> void:
 	p("vogel", func():
 		m.meld.schlange.clear()
 		m.meld.jetzt = {}
-		var o: Vector3 = m._at_q(0.42, m.ZR[1] + 20.0) + Vector3(0, 0.1, 0)
-		m._pose(o, o + Vector3(20, 0, 3), 0.18)
+		var o: Vector3 = m.CENTER + Vector3(3, 0.2, 30)
+		m._pose(o, o + Vector3(-14, 0, -20), 0.12)
 		if m.funktionen.get("wegvogel"):
-			m.funktionen.wegvogel.zeig(o + Vector3(70, 0, 8))
-		await warte(7.0))
+			m.funktionen.wegvogel.zeig(o + Vector3(-50, 0, -70))
+		await warte(3.0))
 
 
 func _gross() -> void:
@@ -100,7 +100,7 @@ func _gross() -> void:
 			var o: Vector3 = m._at_q(-PI / 2.0 + 0.12, m.ZR[z] - 8.0) + Vector3(0, 0.1, 0)
 			m._pose(o, mp, 0.15)
 			await warte(3.0))
-	for z in [3, 5, 9, 14, 17, 21, 22, 25]:
+	for z in [3, 9, 14, 17, 21, 22]:
 		p("blick_z%d" % z, func():
 			m.day_time = 0.5
 			var b: Array = m.zonen.bild_pose(z, "blick")

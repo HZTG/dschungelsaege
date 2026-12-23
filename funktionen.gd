@@ -160,6 +160,7 @@ func on_fell(s: int, idx: int) -> void:
 	zonenleute.on_fell(s, idx)
 	museum.on_fell(s, idx)
 	wunder.baum(int(main.t_zone[idx]))
+	main.draussen.spaet.fund.gefaellt(s, idx)  # Update 165: Spechte und Goldkäfer
 	affentheater.tat("baeume", main._pname(s), 1.0)
 	main.draussen.wald.on_fell(s, idx)  # Update 160: Regel der Zone, berühmte Riesen
 	team.quatsch.baum(s, int(main.t_size[idx]))

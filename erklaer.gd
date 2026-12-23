@@ -8,15 +8,17 @@ var zuletzt := 0
 var antwort := []
 
 
-func welt() -> Array:
+## Am Handy (touch.gd) statt des Mauszeigers der Ort des Fingers
+func welt(ort := Vector2.INF) -> Array:
 	var ms := Time.get_ticks_msec()
-	if ms - zuletzt < TAKT_MS or main.cam == null:
+	var vp := main.get_viewport()
+	var cam := vp.get_camera_3d()
+	if ms - zuletzt < TAKT_MS or cam == null:
 		return antwort
 	zuletzt = ms
-	var vp := main.get_viewport()
-	var m: Vector2 = vp.get_mouse_position()
-	var von: Vector3 = main.cam.project_ray_origin(m)
-	var hin: Vector3 = main.cam.project_ray_normal(m)
+	var m: Vector2 = ort if ort != Vector2.INF else vp.get_mouse_position()
+	var von: Vector3 = cam.project_ray_origin(m)
+	var hin: Vector3 = cam.project_ray_normal(m)
 	antwort = _affe(von, hin)
 	if antwort.is_empty():
 		var q := PhysicsRayQueryParameters3D.create(von, von + hin * WEIT)
@@ -67,6 +69,7 @@ func selbsttest() -> Array:
 		var a := bei(main.LP.ort(o))
 		if a.is_empty() or a[0] != main.LP.PLAN[o][5]:
 			f.append("erklaer: %s ergibt %s" % [o, a])
+	welt(main.get_viewport().get_visible_rect().size * 0.5)  # läuft ohne Fehler durch
 	if not bei(Vector3(0, 500, 9000)).is_empty():
 		f.append("erklaer: findet etwas im Nichts")
 	return f
