@@ -436,6 +436,7 @@ func _opa_da(p: Vector3, ry: float) -> void:
 	opa.n.rotation.y = ry
 	opa.n.visible = true
 	opa.axt.visible = true
+	_opa_hand("arm_r")
 	if main.geschichten.opa:  # am Feuer sitzt er so lange nicht
 		main.geschichten.opa.visible = false
 
@@ -447,8 +448,15 @@ func _opa_weg() -> void:
 		main.geschichten.opa.visible = true
 
 
+## In welcher Hand er die Axt trägt
+func _opa_hand(arm: String) -> void:
+	opa["gib"] = arm
+	opa["frei"] = "arm_l" if arm == "arm_r" else "arm_r"
+	(opa.axt as Node3D).reparent(opa[arm], false)
+
+
 func _opa_arm(arm: float, axt: float) -> void:
-	(opa.arm_r as Node3D).rotation.x = arm
+	(opa[opa.gib] as Node3D).rotation.x = arm
 	(opa.axt as Node3D).rotation.x = axt
 
 
@@ -496,6 +504,8 @@ func opa_kommt(peer: int, stumpf: Vector3) -> void:
 	if ort == Vector3.INF or not main.film.kann():
 		return
 	gang.film = true
+	if (ort - mitte).dot(-zu.cross(Vector3.UP)) < 0.0:
+		_opa_hand("arm_l")  # die Hand auf der Kamera-Seite, sonst verdeckt er die Axt
 	_busch_weg(mitte, 2.4)
 	_busch_weg(mitte.lerp(ort, 0.7), 2.0)
 	pl.yaw = atan2(-zu.x, -zu.z)
@@ -547,8 +557,6 @@ func _seite(mitte: Vector3, zu: Vector3) -> Vector3:
 			if main._tree_near(o, 0.7) or _laterne(o, mitte, 0.9):
 				continue
 			var s := 0.0 if absf(w - PI) > 1.6 else 0.3  # lieber von der Seite, wo Opa herkommt
-			if (o - mitte).dot(-zu.cross(Vector3.UP)) < 0.0:
-				s += 1.2  # Opas rechte Seite: dort hält er die Axt
 			for ziel in [mitte, mitte + zu * 1.2, mitte - zu * 1.0]:
 				for f in [0.2, 0.4, 0.6, 0.8]:
 					if main._tree_near(o.lerp(ziel, f), 0.15):
@@ -582,7 +590,7 @@ func _opa_tick(delta: float) -> void:
 	var s := sin(t * 7.5) * 0.55 if lauf else 0.0
 	(opa.bein_l as Node3D).rotation.x = s
 	(opa.bein_r as Node3D).rotation.x = -s
-	(opa.arm_l as Node3D).rotation.x = -s * 0.7
+	(opa[opa.frei] as Node3D).rotation.x = -s * 0.7
 	n.position.y += absf(s) * 0.06
 	var geben := smoothstep(3.7, 4.4, t)
 	(opa.kopf as Node3D).rotation.x = -0.12 + 0.1 * sin(t * 9.0) * float(t < 1.6)
@@ -597,7 +605,7 @@ func _opa_tick(delta: float) -> void:
 				main.play_sfx("fanfare", null, -4.0)
 				if not gang.film:
 					main.show_banner("OPAS AXT", "Schwer, schartig und uralt. Jetzt gehört sie dir.")
-		(opa.arm_r as Node3D).rotation.x = lerpf((opa.arm_r as Node3D).rotation.x, 2.6 + sin(t * 10.0) * 0.3 if t < 7.4 and t > 6.4 else -s * 0.7, minf(1.0, delta * 8.0))
+		(opa[opa.gib] as Node3D).rotation.x = lerpf((opa[opa.gib] as Node3D).rotation.x, 2.6 + sin(t * 10.0) * 0.3 if t < 7.4 and t > 6.4 else -s * 0.7, minf(1.0, delta * 8.0))
 	if gang.wort < OPA_SZENE.size() and t > OPA_SZENE[gang.wort][0]:
 		var w: String = OPA_SZENE[gang.wort][1]
 		gang.wort += 1
