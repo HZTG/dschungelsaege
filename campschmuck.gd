@@ -60,6 +60,7 @@ var rauch: CPUParticles3D
 var matt: StandardMaterial3D   # eine Farbe je Ecke
 var bretter: StandardMaterial3D
 var fahnen: MultiMeshInstance3D
+var platz_lat: Array = preload("res://campwege.gd").platz_laternen()
 var masse := {}                # Name -> AABB
 
 
@@ -118,6 +119,9 @@ func frei(p: Vector3) -> bool:
 		var e: Array = LP.PLAN[k]
 		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
 		if absf(l.x) < 1.35 and l.y < -float(e[4]) * 0.5 and l.y > -float(e[4]) * 0.5 - maxf(3.0, LP.tuerweg(e)):
+			return false
+	for l in platz_lat:
+		if (l as Vector3).distance_to(p) < 0.9:
 			return false
 	if main.viertel:
 		for t in main.viertel.laternen_weg + main.viertel.laternen_fest:

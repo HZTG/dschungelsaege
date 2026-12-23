@@ -119,7 +119,7 @@ static func pruefen(text: String) -> Dictionary:
 
 ## Datei samt früheren Ständen und Bild weg
 static func _loeschen(pfad: String) -> void:
-	for p in [pfad, pfad + ".tmp", pfad + ".kaputt", WELTEN.bild_pfad(pfad)] + range(1, SPEICHER.ALTE + 1).map(func(n): return SPEICHER.alt(pfad, n)):
+	for p in [pfad, pfad + ".tmp", pfad + ".kaputt", WELTEN.bild_pfad(pfad)] + range(1, SPEICHER.VORWELT + 1).map(func(n): return SPEICHER.alt(pfad, n)):
 		SPEICHER._weg(p)
 
 
@@ -147,8 +147,10 @@ static func aufheben(id: String, pfad: String) -> bool:
 	if not SPEICHER.schreiben("%s/%s.alt%d.json" % [ordner, id, t], JSON.stringify(d)):
 		return false
 	var alte := Array(_dateien()).filter(func(f): return f.begins_with(id + ".alt") and f.ends_with(".json"))
+	var selbst := alte.filter(func(f): return kopf("%s/%s" % [ordner, f]).get("wer", "") == ich())
+	alte = alte.filter(func(f): return not f in selbst)
 	alte.sort()
-	for f in alte.slice(0, maxi(0, alte.size() - MAX_ALT)):
+	for f in alte.slice(0, maxi(0, alte.size() - MAX_ALT)) + selbst.slice(0, maxi(0, selbst.size() - MAX_ALT)):  # getrennt gezählt: fremde verdrängen nie eigene
 		_loeschen("%s/%s" % [ordner, f])
 	return true
 
@@ -164,7 +166,8 @@ static func ablegen(roh: PackedByteArray, id: String, sha: PackedByteArray, orte
 		return "schlecht"
 	var text := roh.decompress_dynamic(MAX_ROH, FileAccess.COMPRESSION_GZIP).get_string_from_utf8()
 	var d := pruefen(text)
-	if d.is_empty() or d.prog.welt.id != id:
+	# Wer hostet, steht selbst als Letzter drin. Mit unserer Kennung wäre es gefälscht und würde alte Fassungen verdrängen.
+	if d.is_empty() or d.prog.welt.id != id or d.prog.welt.wer == ich():
 		return "schlecht"
 	DirAccess.make_dir_recursive_absolute(ordner)
 	var pfad := finde(id, orte)
@@ -218,6 +221,8 @@ static func kopf(pfad: String) -> Dictionary:
 	if d.get("prog") is Dictionary and kopf_ok(d.prog.get("welt")):
 		w = d.prog.welt.duplicate(true)
 		w.merge(WELTEN.kurz(d).merged({"zeit": w.zeit}, true), true)
+		for k in ["von", "gruender"]:
+			w[k] = SPEICHER.spieler_name(w[k])
 		w.zone = clampi(w.zone, 1, MAX_ZONE)
 	_merker = _merker.merged({pfad: [stand, w]}, true)
 	return w
@@ -286,6 +291,7 @@ static func selbsttest() -> Array:
 		DirAccess.remove_absolute("%s/%s" % [ordner, d])
 	var host := {}
 	anfang(host, "Adrian")
+	host.welt.wer = "bbbbbbbbbbbbbbbb"
 	weiter(host)
 	var id: String = host.welt.id
 	var eigen := "%s/eigene.json" % ordner
@@ -301,6 +307,7 @@ static func selbsttest() -> Array:
 	gast.welt.wer = "aaaaaaaaaaaaaaaa"
 	if not anfang(gast, "Tom") or vergleich(host.welt, gast.welt) != "neuer":
 		f.append("Weltkopie: Fortsetzung nicht erkannt")
+	gast.welt.wer = "aaaaaaaaaaaaaaaa"
 	weiter(gast)
 	weiter(host)
 	SPEICHER.schreiben(eigen, _probe(host, 30.0))
@@ -312,6 +319,25 @@ static func selbsttest() -> Array:
 		f.append("Weltkopie: Frage fehlt %s" % [l])
 	elif not waehlen(id, eigen, e.neu, true) or int(kopf(eigen).get("geld", 0)) != 99 or int(kopf(liste([eigen])[0].alt).get("geld", 0)) != 30:
 		f.append("Weltkopie: Auswahl verliert einen Stand")
+	# Viele fremde Fassungen verdrängen keine eigene, und keiner gibt sich als dieser Rechner aus
+	for x in _dateien():
+		DirAccess.remove_absolute("%s/%s" % [ordner, x])
+	var ich_prog := {}
+	anfang(ich_prog, "Ich")
+	weiter(ich_prog)
+	var iid: String = ich_prog.welt.id
+	SPEICHER.schreiben(eigen, _probe(ich_prog, 77.0))
+	if _senden(_probe(ich_prog, 1.0), iid, [eigen]) != "schlecht":
+		f.append("Weltkopie: eigene Kennung von fremd angenommen")
+	aufheben(iid, eigen)
+	for i in 6:
+		var fremd: Dictionary = ich_prog.duplicate(true)
+		fremd.welt.linie = [[_hex(4), 1]]
+		fremd.welt.wer = "cccccccccccccccc"
+		_senden(_probe(fremd, float(i)), iid, [eigen])
+	var alle := Array(_dateien()).filter(func(d): return d.begins_with(iid + ".alt") and d.ends_with(".json"))
+	if alle.size() != MAX_ALT + 1 or not alle.any(func(d): return int(kopf("%s/%s" % [ordner, d]).geld) == 77):
+		f.append("Weltkopie: eigene Fassung verdrängt %s" % [alle])
 	# Fremder Müll kommt nicht durch
 	var roh := packen(_probe(host, 1.0))
 	var falsch := host.duplicate(true)
