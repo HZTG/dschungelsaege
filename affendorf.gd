@@ -449,7 +449,7 @@ func _verlaufen_anim(delta: float, lp: Node3D) -> void:
 	n.visible = offen()
 	n.scale = Vector3.ONE * 0.55
 	if p:
-		n.global_position = p.global_position + Vector3(0, 1.28 + absf(sin(t * 9.0)) * 0.04, 0) + Basis(Vector3.UP, p.yaw) * Vector3(0, 0, 0.22)
+		n.global_position = p.global_position + Vector3(0, 1.4 + absf(sin(t * 9.0)) * 0.04, 0) + Basis(Vector3.UP, p.yaw) * Vector3(0, 0, 0.42)
 		n.rotation.y = p.yaw
 		f.arm_l.rotation = Vector3(2.9, 0, sin(t * 6.0) * 0.3)
 		f.arm_r.rotation = Vector3(2.9, 0, -sin(t * 6.0) * 0.3)
