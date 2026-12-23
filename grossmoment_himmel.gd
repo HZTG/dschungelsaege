@@ -287,7 +287,7 @@ class Stille extends "res://grossmoment.gd":
 			n.rotation.y = uhr * (1.4 if oben < 1.0 else 0.0) + i
 			if oben >= 1.0:
 				n.rotation.y = 0.0
-			n.scale = Vector3.ONE * lerpf(1.0, 3.4 + 0.5 * sin(uhr * 2.0 + i), e)
+			n.scale = Vector3.ONE * lerpf(1.0, 5.0 + 0.5 * sin(uhr * 2.0 + i), e)
 			n.get_child(1).visible = not geholt and u >= 1.0
 			if lp and not geholt and u >= 1.0 and main._flat(lp.global_position).distance_to(main._flat(unten)) < 1.7 and Engine.get_process_frames() % 12 == 0:
 				will("stern", i)

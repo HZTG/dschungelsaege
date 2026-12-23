@@ -14450,6 +14450,8 @@ func _event_visuals() -> void:
 		leaf_shader.set_shader_parameter("wind", wind_now)
 	if world_event == "regen" or (world_event == "" and draussen and (draussen.klima.regnet() or grossmomente.regnet())):
 		sun.light_energy *= 0.6
+	if grossmomente:
+		grossmomente.licht()  # Update 165: grauer Himmel beim großen Regen
 	if world_event == "gewitter":
 		sun.light_energy *= 0.3
 		env_res.ambient_light_energy *= 0.55

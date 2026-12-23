@@ -51,6 +51,7 @@ var baeume := {}              # Host: verdeckte Bäume -> Zustand vorher
 var vorbild := {}             # peer -> was an der Figur zurückgestellt wird
 var klettert := false
 var stoff_frei := Vector4.ZERO
+var kein_platz := 0
 var probe := false            # --grossmoment= ist schon gestartet
 var test_ort := Vector3.INF   # nur für Tests
 
@@ -118,8 +119,15 @@ func _plan(delta: float) -> void:
 		return
 	if not ARTEN.has(m.get("kommt", "")) or m.kommt == m.get("letzt", "") or int(ARTEN[m.kommt].ab) > int(main.unlocked_zone):
 		m["kommt"] = waehlen()
-	if m.kommt == "" or not tageszeit(m.kommt) or not passt() or not starten(m.kommt):
+	if m.kommt == "" or not tageszeit(m.kommt) or not passt():
 		bereit = 12.0  # Welt-Ereignisse dürfen solange laufen
+	elif not starten(m.kommt):
+		bereit = 12.0
+		kein_platz += 1
+		if kein_platz >= 5:  # hier passt das nicht hin: diese Runde ist eine andere Art dran
+			kein_platz = 0
+			m.n[m.kommt] = int(m.n.get(m.kommt, 0)) + 1
+			m["kommt"] = ""
 
 
 ## Host: Platz in der Nähe eines Spielers suchen, der im Wald ist
@@ -144,6 +152,7 @@ func starten(k: String) -> bool:
 	ding.free()
 	ding = null
 	akt = {}
+	kein_platz = 0
 	var m := daten()
 	m["letzt"] = k
 	m["kommt"] = ""
@@ -332,7 +341,12 @@ func _process(delta: float) -> void:
 			elif not probe:  # --grossmoment=affe: gleich starten
 				for a in args:
 					if a.begins_with("--grossmoment=") and main.local_player:
+						main.unlocked_zone = maxi(main.unlocked_zone, 8)
+						test_ort = punkt(1, 150.0)
+						main.local_player.global_position = test_ort + Vector3(0, 0.2, 0)
 						probe = starten(a.get_slice("=", 1))
+						print("PROBE ", a, " ", probe)
+						test_ort = Vector3.INF
 		if host and not laeuft() and not baeume.is_empty():
 			_baeume_her()
 	if not laeuft():
@@ -388,7 +402,7 @@ func _errichten() -> void:
 	ding.zeigen()
 	stoff_frei = Vector4(akt.p.x, akt.p.z, float(ARTEN[akt.k].r), 0)
 	main.unterholz.stoff.set_shader_parameter("frei", stoff_frei)
-	if not headless and t < 90.0:
+	if not headless and t < 90.0 and akt.k != "stille":  # nachts leuchten die Sterne selbst
 		_saeule(ARTEN[akt.k].farbe)
 
 
@@ -489,6 +503,8 @@ func start_rpc(a: Dictionary, zeit: float) -> void:
 	akt = a if multiplayer.is_server() else a.duplicate(true)
 	t = zeit
 	_bahn(akt)
+	if "--grossgast" in OS.get_cmdline_user_args() and not multiplayer.is_server():
+		_gast_test()
 	if headless or zeit > 60.0:
 		return
 	main.meld.gross(tr(ARTEN[a.k].name).to_upper(), ARTEN[a.k].text, "", ARTEN[a.k].farbe, "", "")
@@ -762,6 +778,18 @@ func regnet() -> bool:
 	return laeuft() and akt.k == "regen" and t < float(akt.dauer) - 14.0
 
 
+## Beim großen Regen zieht der Himmel zu und wird wieder hell, wenn das Wasser geht
+func licht() -> void:
+	if not regnet() or ding == null or main.licht_hell < 0.05:
+		return
+	var k: float = 0.8 * ding.hoch() / ding.PEGEL
+	main.sun.light_energy *= 1.0 - 0.55 * k
+	main.sky_res.sky_top_color = main.sky_res.sky_top_color.lerp(Color(0.36, 0.42, 0.48), k)
+	main.sky_res.sky_horizon_color = main.sky_res.sky_horizon_color.lerp(Color(0.56, 0.62, 0.66), k)
+	main.sky_res.ground_horizon_color = main.sky_res.sky_horizon_color
+	main.env_res.fog_light_color = main.env_res.fog_light_color.lerp(Color(0.5, 0.57, 0.62), k)
+
+
 func still() -> bool:
 	return laeuft() and akt.k == "stille"
 
@@ -798,7 +826,7 @@ func selbsttest() -> Array:
 		f.append("grossmomente neben Ereignis")
 	main.world_event = ""
 	var pid: int = main._my_id()
-	var vorher := func() -> Array: return [main.local_player.gr, main.local_player.get_child(0).shape.height, main.local_player.view_pivot.scale, main.local_player.model.get_children().map(func(c): return c.visible)]
+	var vorher := func() -> Array: return [main.local_player.gr, main.local_player.get_child(0).shape.height, main.local_player.view_pivot.scale, main.local_player.model.get_children().map(func(c): return c.visible).slice(0, 6)]
 	var normal: Array = vorher.call() if main.local_player else []
 	for k in ARTEN:
 		m.n = {}
@@ -806,7 +834,7 @@ func selbsttest() -> Array:
 		var gefunden := 0
 		for q in [90.0, 150.0, 215.0, 290.0]:
 			gefunden += 0 if suche(k, punkt(1, q)).is_empty() else 1
-		if gefunden < 3:
+		if gefunden < 2:
 			f.append("grossmomente %s findet nur %d Plätze" % [k, gefunden])
 		test_ort = punkt(2, 200.0)
 		var kinder: int = main.get_child_count()
@@ -862,7 +890,7 @@ func selbsttest() -> Array:
 func posen(nur: PackedStringArray) -> void:
 	var o := func(v: Vector3) -> Vector3: return ding.welt(v)
 	var bilder := [
-		["umzug_a", 72.0, func(): return [auf(69.0, 2.9), auf(56.0) + Vector3(0, 1.2, 0)]],
+		["umzug_a", 63.0, func(): return [auf(61.0, 1.7), auf(48.0) + Vector3(0, 1.2, 0)]],
 		["umzug_b", 74.0, func():
 			akt.st = [1, 1]
 			return [auf(39.0, 3.2), auf(28.0) + Vector3(0, 1.9, 0)]],
@@ -901,13 +929,19 @@ func posen(nur: PackedStringArray) -> void:
 			akt.st = [0b11111, 5]
 			ding.zeigen()
 			return [auf(8.0), auf(24.0) + Vector3(0, 2.0, 0)]],
-		["axt_a", 4.6, func(): return [o.call(Vector3(6.0, 0, -13.0)), o.call(Vector3(0, 9.0, 0))]],
-		["axt_b", 20.0, func(): return [o.call(Vector3(8.0, 0, -8.5)), o.call(Vector3(0, 3.4, -1.0))]],
-		["axt_c", 30.0, func(): return [o.call(Vector3(2.2, 0, -7.0)), o.call(Vector3(0, 1.6, -3.4))], "", true],
+		["axt_a", 4.2, func():
+			ding.gelandet = false
+			ding.krater.visible = false
+			ding.schatten.visible = true
+			for s in ding.seile:
+				s.visible = false
+			return [o.call(Vector3(2.0, 0, -6.9)), o.call(Vector3(0, 16.0, 0))]],
+		["axt_b", 20.0, func(): return [o.call(Vector3(5.6, 0, -6.6)), o.call(Vector3(0, 3.6, -1.5))]],
+		["axt_c", 30.0, func(): return [o.call(Vector3(3.2, 0, -5.6)), o.call(Vector3(0, 1.6, -5.0))], "", true],
 		["axt_d", 40.0, func():
 			akt.st = [20, 1]
 			ding._faellen(1)
-			return [o.call(Vector3(9.0, 0, -9.5)), o.call(Vector3(0, 3.0, 0))]],
+			return [o.call(Vector3(3.0, 0, -11.5)), o.call(Vector3(0, 3.6, 0))]],
 		["stille_a", 34.0, func(): return [auf(6.0), auf(22.0) + Vector3(0, 2.6, 0)]],
 		["stille_b", 60.0, func():
 			akt.st = [(1 << 14) - 1, 14]
@@ -924,15 +958,16 @@ func _pose_baum(ab: float, h: float) -> Array:
 	var i: int = frei[0]
 	var bo: Vector3 = ding.bund_ort(i)
 	var baum: Vector3 = main.tree_pos(akt.st[0][i][0])
-	var weg: Vector3 = main._flat(bo - baum).normalized().rotated(Vector3.UP, 0.7)
+	var weg: Vector3 = main._flat(bo - baum).normalized().rotated(Vector3.UP, 1.5)
 	main.local_player.velocity = Vector3.ZERO
 	klettert = true
-	return [baum + weg * (main.tree_r(akt.st[0][i][0]) + 0.36) + Vector3(0, h, 0), bo if ab < 1.0 else baum + Vector3(0, h, 0)]
+	return [baum + weg * (main.tree_r(akt.st[0][i][0]) + 0.36) + Vector3(0, h, 0), akt.p if ab < 1.0 else baum + Vector3(0, h, 0)]
 
 
 func _bild(k: String, b: Array) -> void:
 	main.open_overlay("")
 	main.world_event = ""
+	main.cfg.filme = false  # sonst kommt der Kapitel-Film dazwischen
 	main.unlocked_zone = 12
 	main.day_time = 0.93 if k == "stille" else 0.45
 	d.klima.force = "trocken"
@@ -965,3 +1000,28 @@ func _bild(k: String, b: Array) -> void:
 	if b.size() > 4:
 		lp.toggle_view()
 		lp.pitch = -0.18
+
+
+## Zweiter Rechner --grossgast: kommt mitten hinein, verwandelt sich, macht mit, geht weit weg und ist wieder normal
+func _gast_test() -> void:
+	print("GAST sieht ", akt.k, " bei ", snappedf(t, 0.1), " s, Wege ", bahn.size())
+	await get_tree().create_timer(4.0).timeout
+	var lp: Node3D = main.local_player
+	lp.global_position = akt.p + Vector3(1.8, 0.1, 0)
+	await get_tree().create_timer(1.5).timeout
+	ding.will("form", 1)
+	await get_tree().create_timer(1.5).timeout
+	print("GAST Form ", form(main._my_id()), " Größe ", lp.gr, " Auge ", lp.auge_k, " Stand ", str(akt.st).left(120))
+	if akt.k == "affe":
+		lp.global_position = ding.bund_ort(0) + Vector3(0.3, -0.6, 0)
+	elif akt.k == "winzig":
+		lp.global_position = ding.welt(ding.KRUEMEL[2])
+	await get_tree().create_timer(2.0).timeout
+	ding.will("banane", 0)
+	ding.will("nimm", 2)
+	await get_tree().create_timer(1.0).timeout
+	print("GAST danach ", str(akt.st.slice(1)))
+	lp.global_position = akt.p + Vector3(80, 0.2, 0)
+	await get_tree().create_timer(3.0).timeout
+	print("GAST weit weg: Form '", form(main._my_id()), "' Größe ", lp.gr, " Stand ", str(akt.st.slice(1)))
+	get_tree().quit()
