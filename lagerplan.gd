@@ -150,6 +150,7 @@ const PLAN := {
 	# Update 170
 	"Tierweide": [-62.7, 256.0, 180.0, 10.4, 9.0, "Tierweide", "wohnen"],
 	"Bienenwiese": [-64.2, 281.0, -90.0, 9.0, 6.4, "Bienenwiese", "handel"],
+	"Riesenkunst": [52.4, 233.2, 180.0, 11.0, 6.4, "Riesen-Skulpturen", "spass"],
 	"Zuchtgarten": [-54.6, 306.8, 0.0, 7.8, 6.4, "Zuchtgarten", "handel"],
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
 }

@@ -6,6 +6,7 @@ const REIHE := [
 	["tierhof", 4, "Im Wald piept etwas ganz leise in einem Nest. Wer schaut mal nach?"],
 	["bienen", 5, "Im Westen vom Camp blüht jetzt eine Bienenwiese. Bruno wartet dort auf dich."],
 	["zucht", 6, "Dicke Bäume lassen jetzt manchmal einen besonderen Samen fallen. Im Zuchtgarten wird daraus etwas ganz Neues."],
+	["riesenkunst", 7, "In eurem Camp stehen drei große Sockel. Holt die Säge, da steckt etwas im Stamm!"],
 ]
 const PAUSE_S := 1200.0
 const PAUSE_ERST := 300.0      # wer schon weit ist, wartet nur fünf Minuten auf das Erste
