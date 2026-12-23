@@ -41,7 +41,8 @@ const VOR_NAPF := {"strauss": 1.55, "troedel": 1.45, "pingu": 0.75, "schnabi": 1
 const HAENGT := 1.7             # Struppi läuft so weit vor den Rädern
 const RAD := Vector3(0, 0, 1.1)
 const WEG_KARRE := [Vector3(-62.7, 0, 258.6), Vector3(-62.7, 0, 260.9), Vector3(-65.4, 0, 261.35), Vector3(-67.9, 0, 261.5), Vector3(-68.0, 0, 263.0)]
-const WEG_HOLZ := [Vector3(-66.3, 0, 263.0), Vector3(-69.5, 0, 263.1), Vector3(-73.0, 0, 265.3), Vector3(-77.0, 0, 268.0), Vector3(-80.0, 0, 268.4), Vector3(-81.7, 0, 270.0), Vector3(-80.0, 0, 271.6), Vector3(-76.0, 0, 270.6), Vector3(-70.0, 0, 270.0),
+const WEG_HOLZ := [   # vor dem Zaun vom Ewigen Hain (x = -78) dreht er um
+	Vector3(-66.3, 0, 263.0), Vector3(-69.3, 0, 263.1), Vector3(-72.2, 0, 264.8), Vector3(-74.4, 0, 267.0), Vector3(-75.9, 0, 268.3), Vector3(-76.4, 0, 269.8), Vector3(-75.4, 0, 271.2), Vector3(-73.0, 0, 271.1), Vector3(-70.0, 0, 270.0),
 	Vector3(-40.0, 0, 270.0), Vector3(-22.5, 0, 270.4), Vector3(-18.6, 0, 270.7), Vector3(-16.4, 0, 270.0), Vector3(-17.2, 0, 268.6), Vector3(-20.0, 0, 268.9), Vector3(-26.0, 0, 270.0), Vector3(-57.0, 0, 270.0), Vector3(-61.3, 0, 268.0), Vector3(-61.8, 0, 265.2), Vector3(-63.6, 0, 263.2), Vector3(-66.3, 0, 263.0), Vector3(-68.0, 0, 263.0)]
 const WEG_FEUER := [Vector3(-62.7, 0, 258.6), Vector3(-62.7, 0, 263.0), Vector3(-60.0, 0, 268.2), Vector3(-55.0, 0, 270.0), Vector3(-16.0, 0, 270.2), Vector3(-11.5, 0, 271.0), Vector3(-8.0, 0, 272.2), Vector3(-5.6, 0, 273.8)]
 const BUEHNE := {"pingu": Vector3(-2.3, 0, 275.2), "troedel": Vector3(0.2, 0, 277.2), "schnabi": Vector3(2.4, 0, 274.9)}
@@ -657,7 +658,7 @@ func _hunger_ruf(delta: float) -> void:
 func _napf_bauen(art: String) -> void:
 	var o := Vector3(NAPF_X[art], 0, NAPF_Z)
 	var n: Node3D = fk.teil(fk.tierhof.node, FGLB, "Napf%d" % FUTTER.keys().find(art), o)
-	var l: Label3D = fk.schild(n, FUTTER[art][0], Vector3(0, 0.41, -0.478), 34, Color(0.28, 0.16, 0.07))
+	var l: Label3D = fk.schild(n, FUTTER[art][0], Vector3(0, 0.6, -0.478), 34, Color(0.28, 0.16, 0.07))
 	l.visibility_range_end = 25.0
 	l.double_sided = false
 	var essen := []
@@ -831,12 +832,12 @@ func posen() -> void:
 			los.call(dz, s, seit)
 			ma._pose(fk.tierhof.welt(von), fk.tierhof.welt(nach), pitch)
 			await get_tree().create_timer(warte).timeout])
-	weide.call("t181_hungrig", Vector3(0.4, 0.4, -7.0), Vector3(0, 0.4, 0), -0.14, 0.4, [], 0.0, 4.0)
-	weide.call("t181_satt", Vector3(0.4, 0.4, -7.0), Vector3(0, 0.4, 0), -0.14, 0.4, FUTTER.keys(), 300.0, 5.0)
-	weide.call("t181_napf", Vector3(-2.9, 0.5, -6.6), Vector3(-2.9, 0.4, -3.0), -0.2, 0.4, FUTTER.keys(), -0.2, 4.0)
+	weide.call("t181_hungrig", Vector3(0.6, 1.2, -4.6), Vector3(0, 0.3, 0), -0.35, 0.4, [], 0.0, 4.0)
+	weide.call("t181_satt", Vector3(0.6, 1.2, -4.6), Vector3(0, 0.3, 0), -0.35, 0.4, FUTTER.keys(), 300.0, 5.0)
+	weide.call("t181_napf", Vector3(-2.9, 0.5, -6.6), Vector3(-2.9, 0.4, -3.0), -0.2, 0.4, FUTTER.keys(), -0.2, 5.5)
 	weide.call("t181_buddeln", Vector3(1.6, 0.3, -7.2), Vector3(0, 0.4, -3.5), -0.18, 0.4, ["kueken"], 20.0, 3.0)
-	weide.call("t181_baby", Vector3(0.3, 0.2, -4.4), Vector3(0, 0.3, 0), -0.22, 0.4, FUTTER.keys(), 300.0, 3.0)
-	for w in [["t181_karre_wald", 24.0, Vector3(-73.5, 0.3, 266.0), Vector3(-79.5, 0.6, 270.5)], ["t181_karre_voll", 36.0, Vector3(-46.0, 0.3, 266.6), Vector3(-52.0, 0.7, 270.0)], ["t181_karre_parkt", 400.0, Vector3(-63.5, 0.4, 266.4), Vector3(-67.0, 0.5, 262.8)]]:
+	weide.call("t181_baby", Vector3(-1.0, 0.8, -4.9), Vector3(0.6, 0.2, 0), -0.4, 0.4, FUTTER.keys(), 300.0, 3.0)
+	for w in [["t181_karre_wald", 21.0, Vector3(-71.0, 0.3, 266.6), Vector3(-75.6, 0.7, 270.2)], ["t181_karre_voll", 31.0, Vector3(-46.0, 0.3, 266.6), Vector3(-52.0, 0.7, 270.0)], ["t181_karre_parkt", 400.0, Vector3(-63.5, 0.4, 266.4), Vector3(-67.0, 0.5, 262.8)]]:
 		ma.shot_posen.append([w[0], func():
 			los.call(0.45, ["strauss"], w[1])
 			ma._pose(w[2], w[3], -0.12)
@@ -845,3 +846,8 @@ func posen() -> void:
 		los.call(KUNST_AB + 34.0 / ma.DAY_SECONDS, KUNST, 200.0)
 		ma._pose(Vector3(0.2, 0.3, 280.8), Vector3(0.2, 0.7, 275.5), -0.1)
 		await get_tree().create_timer(3.0).timeout])
+
+
+func _ready() -> void:
+	if "--tierduo" in OS.get_cmdline_user_args():
+		add_child(load("res://tierduo.gd").new())
