@@ -137,15 +137,13 @@ func feststecken() -> void:
 	lp.velocity = Vector3.ZERO
 	lp.global_position = ort
 	main.play_sfx("pop", null, 0.0, 0.8)
-	main.notify_local("Du stehst wieder auf dem Weg. " + _wie_weiter())
+	main.meld.sofort("Du stehst wieder auf dem Weg. " + _wie_weiter())
 
 
+## Dasselbe Ziel wie auf der Karte oben rechts
 func _wie_weiter() -> String:
-	if main.tutor and not main.tutor.fertig():
-		return "Lauf jetzt zu Lumi, sie zeigt dir, was dran ist."
-	if main.hud2 and main.hud2.ziel != Vector3.INF and main.hud2.ziel_name != "":
-		return "Dein nächstes Ziel: %s. Der Kompass oben zeigt dir den Weg." % main.tr(main.hud2.ziel_name)
-	return "Fäll ein paar Bäume und bring das Holz zur Mühle."
+	var z: Dictionary = main.hud2.quests.naechstes()
+	return "Dein nächstes Ziel: %s." % main.tr(z.titel)
 
 
 ## Nächster freier Punkt auf einer Straße oder einem Trampelpfad, immer in offenen Zonen. Aus der Mine, vom Wasser und von den Inseln: ins Camp.
@@ -276,6 +274,13 @@ func posen() -> void:
 	main.shot_posen.append(["feststecken", func():
 		main.local_player.global_position = main._polar(1, 1.0, 0.5)
 		feststecken()])
+	main.shot_posen.append(["ladebild", func():
+		main.menues.ladebild()
+		for i in 3:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		main.get_viewport().get_texture().get_image().save_png("user://snap_lade.png")
+		await get_tree().create_timer(3.0).timeout])
 
 
 func _beitritt_test() -> void:
