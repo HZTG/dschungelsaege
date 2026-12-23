@@ -6735,6 +6735,9 @@ func sync_stats(s: Dictionary) -> void:
 
 
 func _stat(id: int, key: String, add: float) -> void:
+	var p := _player(id)
+	if p and not p.bekannt():  # ein neuer Gast heißt die erste Sekunde noch "Holzfaeller"
+		return
 	var n := _pname(id)
 	if not stats.has(n):
 		stats[n] = {"holz": 0, "baeume": 0, "boss": 0}
