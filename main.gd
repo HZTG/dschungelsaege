@@ -9,6 +9,7 @@ const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
 const LAN_PORT := 7778
 const SAVE_PATH := "user://spielstand.json"
+const SPEICHER := preload("res://speicher.gd")  # Update 158
 const AUTOSAVE_SECONDS := 30.0  # Update 70: hoechstens 30 s Fortschritt verlieren
 const DAY_SECONDS := 720.0
 
@@ -647,6 +648,9 @@ var last_shot := {}
 var monkey_acc := 0.0
 var monkey_send_acc := 0.0
 var autosave_acc := 0.0
+var welten: Node           # Update 158: Name und Bild der Welt
+var pause: Node            # Update 158: allein hält Esc die Welt an
+var absturz: Node          # Update 158: Fehlerbericht nach einem Absturz
 var stats_acc := 0.0
 var fruit_acc := 0.0
 var pickup_acc := 0.0
@@ -686,6 +690,13 @@ func _ready() -> void:
 	seele.main = self
 	add_child(seele)
 	seele.setup()
+	for m158 in [["welten", "res://welten.gd"], ["pause", "res://pause.gd"], ["absturz", "res://absturz.gd"]]:
+		var n158: Node = load(m158[1]).new()
+		n158.name = m158[0].capitalize()
+		n158.main = self
+		set(m158[0], n158)
+		add_child(n158)
+	startmenu.bericht()
 	_load_settings()
 	get_window().size_changed.connect(_ui_groesse)
 	multiplayer.peer_connected.connect(_on_peer_connected)
@@ -884,6 +895,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not mobile:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		else:
+			einst_tab = -1  # Update 158: Esc zeigt zuerst die Pause
 			open_overlay("einstellungen")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("copy_ip") and multiplayer.is_server():
@@ -4846,7 +4858,7 @@ func open_overlay(kind: String) -> void:
 		overlay.scale = Vector2.ONE * 0.94 * gr
 		overlay.rotation = 0.0
 		overlay.modulate.a = 0.0
-		var tw := create_tween().set_parallel()
+		var tw := overlay.create_tween().set_parallel().set_ignore_time_scale()  # läuft auch in der Pause
 		tw.tween_property(overlay, "scale", Vector2.ONE * gr, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(overlay, "modulate:a", 1.0, 0.15)
 	overlay_layer.move_to_front()
@@ -6282,6 +6294,8 @@ func _host(load_save: bool) -> void:
 	Engine.remove_meta("saved_inv")  # Rucksäcke aus der vorher gespielten Welt
 	if load_save:
 		load_game()
+	else:
+		welten.neue_welt()
 	_start_game()
 	_clear_camp(false)  # Update 34: groessere Basis = gerodeter Platz rund ums Camp
 	_cap_levels.call_deferred()
@@ -7773,9 +7787,20 @@ func _old_weapon(data: Dictionary) -> int:
 	return 3 if int(data.get("version", 0)) < 4 and w >= 2 else w
 
 
-func save_game() -> void:
+## true = der Stand liegt sicher auf der Platte
+func save_game() -> bool:
 	if multiplayer.multiplayer_peer == null or not multiplayer.is_server() or kreativ.an:
-		return
+		return false
+	if not SPEICHER.schreiben(save_path, JSON.stringify(spielstand())):
+		notify_local("Speichern hat nicht geklappt. Schau nach, ob auf deinem Gerät noch Platz frei ist.")
+		return false
+	if komfort and in_game:
+		komfort.gespeichert.rpc()  # Update 70: kleine Speicher-Anzeige
+	return true
+
+
+## Host: alles, was in den Spielstand gehört
+func spielstand() -> Dictionary:
 	var named_inv: Dictionary = Engine.get_meta("saved_inv", {}).duplicate()
 	for peer in inv:
 		named_inv[_pname(peer)] = inv[peer]
@@ -7783,32 +7808,25 @@ func save_game() -> void:
 	for i in t_pos.size():
 		if t_state[i] == 1 and t_zone[i] != 0 and t_zone[i] <= MAX_ZONE:
 			felled.append(i)
-	var data := {"version": 4, "map": 2, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
+	return {"version": 4, "map": 2, "money": money, "tool": tool_level, "bag": bag_level, "mill": mill_level,
 		"zone": unlocked_zone, "magnet": magnet_level, "hain": hain_open, "won": won, "weapon": weapon_level, "stats": stats, "inv": named_inv,
 		"helpers": helpers, "time": Time.get_unix_time_from_system(), "trees": t_pos.size(),
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "market": market,
 		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog}
-	var tmp := save_path + ".tmp"  # erst Zwischendatei, dann umbenennen: Spielstand geht nie kaputt
-	var f := FileAccess.open(tmp, FileAccess.WRITE)
-	if f == null:
-		notify_local("Speichern fehlgeschlagen!")
-		return
-	f.store_string(JSON.stringify(data))
-	f.close()
-	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(save_path))
-	if komfort and in_game:
-		komfort.gespeichert.rpc()  # Update 70: kleine Speicher-Anzeige
 
 
 func load_game() -> void:
-	if not FileAccess.file_exists(save_path):
+	var gelesen: Dictionary = SPEICHER.lesen(save_path)
+	SPEICHER.aufraeumen(save_path)
+	var data: Dictionary = gelesen.daten
+	if data.is_empty():
+		if gelesen.ersatz:
+			notify_local("Dieser Spielstand ist leider kaputt und es gibt keinen früheren. Du fängst neu an.")
 		return
-	var data = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-	if typeof(data) != TYPE_DICTIONARY:
-		notify_local("Spielstand war beschädigt, starte neu.")
-		return
+	if gelesen.ersatz:
+		notify_local("Dein letzter Spielstand war kaputt, deshalb spielst du jetzt mit dem Stand davor weiter.")
 	var hl = data.get("helpers", [])
 	var old_map := int(data.get("map", 1)) < 2  # Update 49: Spielstand von der kleinen Karte mit 15 Zonen
 	var umgebaut: bool = lplan.umbau(data)  # Update 132: Camp von früher
@@ -7901,6 +7919,7 @@ func _check_update(sofort := true) -> void:
 	var http := HTTPRequest.new()
 	add_child(http)
 	http.timeout = 8.0
+	http.process_mode = Node.PROCESS_MODE_ALWAYS  # "Update suchen" geht auch in der Pause
 	var api := OS.get_environment("DS_UPDATE_API") if OS.has_environment("DS_UPDATE_API") else UPDATE_API  # nur zum Testen
 	if http.request(api + "?t=%d" % Time.get_unix_time_from_system()) != OK:
 		http.queue_free()
@@ -7920,7 +7939,10 @@ func _check_update(sofort := true) -> void:
 	update_neu = latest
 	update_url = url
 	if sofort:
-		_do_update()
+		if mobile and int(cfg.upd_handy) != 1:
+			startmenu.update_frage()  # Update 158: ohne WLAN kostet das Datenvolumen
+		else:
+			_do_update()
 	elif neu and in_game:
 		notify_local("Update %d ist da!  Esc drücken: \"Jetzt updaten\" speichert und startet neu." % latest)
 		if overlay_kind == "einstellungen":
@@ -9689,7 +9711,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -10018,7 +10040,7 @@ const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"]
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["juwelen", "Juwelen umstecken"], ["holztafel", "Holztafel"]]
 var rebinding := ""
-var einst_tab := 0        # offener Reiter in den Einstellungen
+var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
 
 
 func _event_name(ev: InputEvent) -> String:
@@ -10097,10 +10119,20 @@ func _input(event: InputEvent) -> void:
 func _fill_settings() -> void:
 	overlay_title.text = "EINSTELLUNGEN"
 	var namen := ["Grafik", "Klang", "Steuerung" if mobile else "Maus", "Anzeige", "Komfort", "Hilfe" if mobile else "Tasten"]
-	guistil.reiter(overlay_body, namen, einst_tab, func(i: int):
-		einst_tab = i
+	var vorn := int(in_game and pause != null)
+	einst_tab = maxi(einst_tab, -vorn)
+	if vorn:
+		namen.push_front("Menü")
+	guistil.reiter(overlay_body, namen, einst_tab + vorn, func(i: int):
+		einst_tab = i - vorn
 		rebinding = ""
 		_fill_overlay())
+	if einst_tab < 0:
+		overlay_title.text = "PAUSE" if pause.allein() else "MENÜ"
+		pause.fenster(overlay_body)
+		_invite_row(overlay_body)
+		_menue_knoepfe()
+		return
 	var g := VBoxContainer.new()
 	g.add_theme_constant_override("separation", 10)
 	_card(overlay_body).add_child(g)
@@ -10142,6 +10174,8 @@ func _fill_settings() -> void:
 			if minikarte and not mobile:  # am Handy sind dort die Knöpfe
 				minikarte.einstellungen(g)  # Update 107
 			_settings_check(g, "FPS oben rechts anzeigen", "show_fps")
+			if mobile:
+				_settings_option(g, "Updates von selbst laden", ["Nein, frag mich", "Ja, immer"], int(int(cfg.upd_handy) == 1), func(i: int): _set_cfg("upd_handy", 1 if i == 1 else 2))
 		4:
 			if komfort:
 				komfort.settings_tab(g)  # Update 70
@@ -10150,7 +10184,11 @@ func _fill_settings() -> void:
 				guistil.absatz(g, "\n".join(touch.HILFE.map(func(h): return "[b]%s[/b]: %s" % [tr(h[0]), tr(h[1])])))
 			else:
 				_tasten_liste(g)
-	_invite_row(overlay_body)
+	if not vorn:
+		_menue_knoepfe()
+
+
+func _menue_knoepfe() -> void:
 	var r := GridContainer.new()
 	r.columns = 3
 	r.add_theme_constant_override("h_separation", 10)
@@ -10159,9 +10197,8 @@ func _fill_settings() -> void:
 	if in_game:
 		_btn(r, "Weiterspielen", true, func(): open_overlay(""))
 		if multiplayer.is_server():
-			_btn(r, "Speichern", true, func():
-				save_game()
-				notify_local("Gespeichert!"))
+			var sb := _btn(r, "Speichern", not kreativ.an, func(): pass)
+			sb.pressed.connect(func(): sb.text = "Gespeichert!" if save_game() else "Hat nicht geklappt")  # in der Pause stehen auch die Meldungen still
 		if update_neu > VERSION:  # Update 88: Update-Knopf im Spiel
 			_btn(r, "Jetzt updaten (%d)" % update_neu, not update_laeuft, func(): _do_update())
 		else:
@@ -10560,6 +10597,9 @@ func _selftest() -> void:
 			interact.selftest(fails)
 			await handwerk.selftest(fails)
 		fails.append_array(WIRT.selbsttest())
+		fails.append_array(welten.selbsttest())  # Update 158: Sicherheits-Kopien, Weltnamen, Fehlerbericht, Pause
+		fails.append_array(absturz.selbsttest())
+		fails.append_array(await pause.selbsttest())
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
 		if tutor:  # Update 108: Tutorial ohne Textwand
 			for f108 in tutor.selbsttest():
@@ -12338,6 +12378,8 @@ func _shot() -> void:
 		holztafel.posen()
 	if "--campzahl" in args:
 		shot_posen.append(["campzahl", func(): preload("res://campschau.gd").zahl(self)])
+	if "--pausebild" in args and local_player:  # Update 158: Pause, Name am Tor, Weltbild
+		pause.posen()
 	if "--lagerbild" in args and local_player and schilder:  # Update 132: Kontrollbilder neues Camp
 		schilder.posen(shot_posen)
 	if "--u111check" in args and schmiede2:

@@ -101,7 +101,7 @@ func appear(kind: String) -> void:
 			continue
 		var ctl: Control = c
 		ctl.modulate.a = 0.0
-		var tw := ctl.create_tween()
+		var tw := ctl.create_tween().set_ignore_time_scale()
 		tw.tween_interval(0.05 + i * 0.035)
 		tw.tween_property(ctl, "modulate:a", 1.0, 0.18)
 		i += 1
@@ -116,12 +116,12 @@ func juice(b: Button) -> void:
 		if b.disabled:
 			return
 		b.pivot_offset = b.size * 0.5
-		var tw := b.create_tween().set_parallel()
+		var tw := b.create_tween().set_ignore_time_scale().set_parallel()
 		tw.tween_property(b, "scale", Vector2.ONE * 1.05, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(b, "rotation", randf_range(-0.025, 0.025), 0.12)
 		main.play_sfx("pop", null, -24.0, 2.2))
 	b.mouse_exited.connect(func():
-		var tw := b.create_tween().set_parallel()
+		var tw := b.create_tween().set_ignore_time_scale().set_parallel()
 		tw.tween_property(b, "scale", Vector2.ONE, 0.15)
 		tw.tween_property(b, "rotation", 0.0, 0.15))
 	b.button_down.connect(func():
@@ -130,4 +130,4 @@ func juice(b: Button) -> void:
 		if main.menues and not b.disabled:
 			main.menues.klack())  # Update 65: Knoepfe klacken
 	b.button_up.connect(func():
-		b.create_tween().tween_property(b, "scale", Vector2.ONE * 1.05, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT))
+		b.create_tween().set_ignore_time_scale().tween_property(b, "scale", Vector2.ONE * 1.05, 0.25).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT))
