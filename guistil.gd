@@ -602,6 +602,9 @@ func fuss(ebene: CanvasLayer) -> HBoxContainer:
 	var box := HBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	p.add_child(box)
+	p.resized.connect(func():  # viele Knöpfe auf schmalem Bild: lieber kleiner als abgeschnitten
+		p.pivot_offset = Vector2(p.size.x * 0.5, p.size.y)
+		p.scale = Vector2.ONE * minf(1.0, (main.ui_root.size.x - 16.0) / p.size.x))
 	return box
 
 

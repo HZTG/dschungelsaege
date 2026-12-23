@@ -536,6 +536,27 @@ func _massstab(q: Vector2, sc: float) -> void:
 	_text("%d m" % int(m), q + Vector2(w * 0.5, -6), 14, TINTE)
 
 
+## Das schärfere Bild rund um dich läuft am Rand weich aus, sonst liegt ein Viereck auf der Karte
+func _weich_malen(tex: Texture2D, r: Rect2) -> void:
+	const N := 64
+	const INNEN := 0.72
+	var m := r.get_center()
+	var h := r.size.x * 0.5
+	for ring in [[0.0, INNEN, 1.0, 1.0], [INNEN, 1.0, 1.0, 0.0]]:
+		for i in N:
+			var a := Vector2.from_angle(TAU * i / N)
+			var b := Vector2.from_angle(TAU * (i + 1) / N)
+			var p := [a * ring[1], b * ring[1]]
+			var c := [Color(1, 1, 1, ring[3]), Color(1, 1, 1, ring[3])]
+			if ring[0] == 0.0:
+				p.append(Vector2.ZERO)
+				c.append(Color.WHITE)
+			else:
+				p.append_array([b * ring[0], a * ring[0]])
+				c.append_array([Color.WHITE, Color.WHITE])
+			blatt.draw_polygon(PackedVector2Array(p.map(func(v): return m + v * h)), PackedColorArray(c), PackedVector2Array(p.map(func(v): return v * 0.5 + Vector2(0.5, 0.5))), tex)
+
+
 func _malen() -> void:
 	var m = main
 	var sz := blatt.size
@@ -549,9 +570,10 @@ func _malen() -> void:
 			continue
 		var ecke: Vector2 = blatt.size * 0.5 + (b.mitte - Vector2.ONE * float(b.rad) - fokus) * sc
 		var r := Rect2(ecke, Vector2.ONE * 2.0 * float(b.rad) * sc)
-		blatt.draw_texture_rect(b.vp.get_texture(), r, false)
-		if b.art == "nah" and zoom < 6.0:
-			blatt.draw_rect(r, Color(TINTE, 0.25), false, 1.0)
+		if b.art == "nah":
+			_weich_malen(b.vp.get_texture(), r)
+		else:
+			blatt.draw_texture_rect(b.vp.get_texture(), r, false)
 	if bilder.is_empty():  # ohne Bild (headless): nur die Zonen-Ringe
 		for i in range(m.MAX_ZONE, 0, -1):
 			var poly := PackedVector2Array()
