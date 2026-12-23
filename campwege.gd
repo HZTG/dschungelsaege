@@ -7,6 +7,7 @@ var main: Node
 var headless := false
 const LP := preload("res://lagerplan.gd")
 const PLATZ_R := LP.PLATZ_R
+const TRICHTER: Vector3 = preload("res://campmusik.gd").TRICHTER  # der große Liedertrichter steht am Platzrand
 ## [Aufschrift nach innen, Aufschrift nach außen, Richtung in Grad, Abstand, Farbe, (Quergasse: Versatz nach Süden)]
 const TORE := [
 	["Handwerk & Spaß", "Lagerfeuer", 0.0, PLATZ_R + 2.0, Color(0.95, 0.6, 0.25)],
@@ -127,7 +128,7 @@ static func platz_laternen() -> Array:
 		for w in [0.0, 0.08, -0.08, 0.16, -0.16, 0.24, -0.24]:
 			var a: float = PI / 8 + i * PI / 4 + w
 			var p: Vector3 = LP.MITTE + Vector3(cos(a), 0, sin(a)) * (PLATZ_R + 0.9)
-			var frei := not LP.davor(p)
+			var frei: bool = not LP.davor(p) and p.distance_to(LP.MITTE + TRICHTER) > 1.6
 			for k in LP.PLAN:
 				frei = frei and not LP._drin(LP.PLAN[k], p, 0.5)
 			if frei:
