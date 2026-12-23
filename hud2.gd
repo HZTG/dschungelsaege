@@ -78,7 +78,7 @@ func _process(delta: float) -> void:
 		_code_zeile()
 		_ziel_tick()
 		_ruhig_tick(0.4)
-	var malen: bool = not main.mobile or Engine.get_process_frames() % 4 == 0  # Handy: nicht jedes Bild neu malen
+	var malen: bool = Engine.get_process_frames() % (4 if main.mobile else 3) == 0  # nicht jedes Bild neu malen
 	if logs and malen:
 		logs.queue_redraw()
 	if buffs and malen:
@@ -90,7 +90,7 @@ func _process(delta: float) -> void:
 		leiste.visible = not main.build_mode and main.overlay_kind != "tippbuch"  # dort liegen die Lesezeichen
 		if not main.mobile:  # dort durchsichtig, siehe _bau()
 			leiste.modulate.a = move_toward(leiste.modulate.a, leiste_a, delta * 1.5)
-			if leiste.modulate.a > 0.0:
+			if leiste.modulate.a > 0.0 and malen:
 				leiste.queue_redraw()
 	if ring:
 		_ring_tick()
@@ -430,6 +430,9 @@ func ruhe() -> bool:
 
 
 ## Maus drüber = Kärtchen. Im Spiel ist der Zeiger weg: [Alt] halten holt ihn her
+var unter := []              # was unter der Maus liegt
+
+
 func _erklaeren() -> void:
 	if main.mobile:
 		if main.touch and (main.touch.erklaert or main.touch.lang or (karte and karte.visible)):
@@ -443,7 +446,11 @@ func _erklaeren() -> void:
 		maus_frei = false
 		if main.overlay_kind == "":
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_karte_zeigen(_unter_maus() if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE else [], main.ui_root.get_global_mouse_position())
+	if Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+		unter = []
+	elif Engine.get_process_frames() % 6 == 0:  # die Suche unter der Maus ist teuer, die Karte selbst folgt in jedem Bild
+		unter = _unter_maus()
+	_karte_zeigen(unter, main.ui_root.get_global_mouse_position())
 
 
 func _karte_zeigen(was: Array, wo: Vector2) -> void:
@@ -678,6 +685,9 @@ func _in_halle(l: Node) -> bool:
 	return l.get_meta("halle")
 
 
+var namen_alle: Array = []
+
+
 func _blick_namen(delta: float) -> void:
 	var cam := main.get_viewport().get_camera_3d()
 	if cam == null:
@@ -703,12 +713,13 @@ func _blick_namen(delta: float) -> void:
 			kand.append([(1.0 - dot) * 40.0 + d * 0.15, lb])
 		kand.sort_custom(func(a, b): return a[0] < b[0])
 		namen_an.clear()
+		namen_alle = get_tree().get_nodes_in_group("wname").filter(func(l): return l is Label3D and (l.visibility_range_end <= 0.0 or l.global_position.distance_to(cp) < l.visibility_range_end + 5.0))
 		for i in mini(3, kand.size()):
 			namen_an[kand[i][1]] = true
 	var k := clampf(delta * 8.0, 0.0, 1.0)
-	for l in get_tree().get_nodes_in_group("wname"):
-		var lb := l as Label3D
-		if lb:
+	for l in namen_alle:  # weiter weg zeichnet Godot sie ohnehin nicht
+		if is_instance_valid(l):
+			var lb: Label3D = l
 			if lb.modulate.a == 0.0 and lb.outline_modulate.a == 0.0 and not namen_an.has(lb):
 				continue  # Update 129: unsichtbar und bleibt es, nichts zu tun (spart die meiste Zeit)
 			# eigener Alpha-Wert, weil andere Skripte die Farbe (samt Alpha) neu setzen; hud2 laeuft zuletzt

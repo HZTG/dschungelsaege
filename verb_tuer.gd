@@ -508,9 +508,11 @@ class Karussell extends Hof:
 	func physik(delta: float) -> void:
 		if x() == 0 or v <= 0.0:
 			return
-		var alt := scheibe.global_transform
 		v = maxf(0.0, v - delta * 0.09)
 		dreh = fposmod(dreh + v * delta, TAU)
+		if node == null:  # der Host rechnet auch, wenn er weit weg ist
+			return
+		var alt := scheibe.global_transform
 		scheibe.rotation.y = dreh
 		mitnehmen(alt, scheibe.global_transform, AABB(Vector3(-SCHEIBE_R, 0.2, -SCHEIBE_R), Vector3(SCHEIBE_R * 2.0, 1.6, SCHEIBE_R * 2.0)))
 
@@ -537,13 +539,17 @@ class Karussell extends Hof:
 		if was != "kurbel" or not bei(s, mitte(), 8.0) or Time.get_ticks_msec() - int(ms.get(s, -9999)) < 250:
 			return
 		ms[s] = Time.get_ticks_msec()
-		alle("kurbel", [minf(1.7, v + 0.38), dreh])
+		var neu := minf(1.7, v + 0.38)
+		alle("kurbel", [neu, dreh])
+		v = neu
 
 	func passiert(_was: String, d: Array) -> void:
 		if v < 0.05:
 			sagen("Festhalten!", Vector3(0, 2.3, 0), 2.0)
 			ton("quiek", welt(Vector3(0, 1.5, 0)), -4.0, 1.2)
 		v = float(d[0])
+		if absf(angle_difference(dreh, float(d[1]))) > 0.35:  # alle sehen dieselben Tiere an derselben Stelle
+			dreh = float(d[1])
 		ton("creak", welt(P(KURBEL, 4.5, 1.1)), -4.0, 1.1 + 0.2 * v)
 
 	func ziel_innen() -> Array:

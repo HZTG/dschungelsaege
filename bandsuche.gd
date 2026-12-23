@@ -34,6 +34,7 @@ var oben: Array = []          # je Nummer die Figur auf der Bühne oder {}
 var brett_n: Node3D
 var acc := 0.0
 var such_t := 0.0
+var gesucht := []            # Host: kein Platz gefunden, erst beim nächsten Start wieder suchen
 var meshes: Array = []
 var toene: Array = []         # eigene Stimmen
 var ton_i := 0
@@ -99,8 +100,9 @@ func _host(delta: float) -> void:
 	var o: Dictionary = d.get_or_add("o", {})
 	for k in 3:
 		var z: int = LEUTE[k].zone
-		if o.has(str(k)) or main.unlocked_zone < z:
+		if haus_pos(k) != Vector3.INF or k in gesucht or main.unlocked_zone < z:
 			continue
+		gesucht.append(k)
 		if meshes.is_empty():
 			meshes = main.find_children("*", "MeshInstance3D", true, false)
 		o[str(k)] = fk.musikanten.suche(z, meshes, 2.7, AABB(Vector3(-2, 0, -3), Vector3(4, 3, 5)))
@@ -677,6 +679,9 @@ func selbsttest() -> Array:
 		var schlecht := (t as Array).map(func(a): return float(a) * ACHTEL_S * 2.2)
 		if not stimmt(t, gut) or stimmt(t, schlecht) or stimmt(t, []):
 			f.append("bandsuche Takt " + str(t))
+	for l in LEUTE:
+		if fk.musikanten.suche(l.zone, [], 2.7, AABB()).is_empty():
+			f.append("bandsuche kein Platz für %s" % l.name)
 	var alt = main.prog.get("bandsuche")
 	main.prog["bandsuche"] = {"da": [0.0, 2.0], "aus": [2.0], "o": {"1": [4.0, 5.0, 0.0]}}
 	if not alle and (not dabei(0) or dabei(1) or spielt(2)) or haus_pos(1) != Vector3(4, 0, 5) or haus_pos(0) != Vector3.INF:
