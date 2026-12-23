@@ -62,7 +62,7 @@ func _brabbeln() -> PackedFloat32Array:
 
 
 ## Jemand sagt etwas: Blase über dem Kopf und Gebrabbel
-func sagt(wer: Node3D, text: String, sek := 5.0, hoch := 2.35) -> void:
+func sagt(wer: Node3D, text: String, sek := 5.0, hoch := 3.05) -> void:
 	if headless or wer == null or not is_instance_valid(wer):
 		return
 	rest = sek
