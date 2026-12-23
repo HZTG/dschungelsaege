@@ -9,6 +9,8 @@ const SCHRITT_ZEIT := 45.0   # bei einem Bild pro Sekunde (Bilder ohne Grafikkar
 var main: Node
 var t := 0.0
 var fehler := []
+var alt_fenster := ""
+var alt_meldung := " | "
 
 
 func _ready() -> void:
@@ -71,6 +73,16 @@ func bed_ohne_karre(bed: String) -> bool:
 
 func _process(delta: float) -> void:
 	t += delta
+	# Protokoll: welche Fenster und Meldungen kommen in den ersten Minuten (Update 162)
+	var f: String = main.overlay_kind + ("+film" if main.film and main.film.an else "")
+	if f != alt_fenster:
+		alt_fenster = f
+		print("TUTFENSTER %5.0f s  %s" % [t, f if f != "" else "zu"])
+	var m: String = main.meld.jetzt.get("titel", "") + " | " + main.meld.jetzt.get("text", "")
+	if m != alt_meldung:
+		alt_meldung = m
+		if m != " | ":
+			print("TUTMELDUNG %5.0f s  %s  (%d warten)" % [t, m, main.meld.schlange.size()])
 
 
 ## nur mit --tutbild: Kontrollbilder

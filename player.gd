@@ -120,6 +120,8 @@ var ride_sag := 0.0
 var gliding := false
 var kapi: Node3D
 var glider: Node3D
+var gr := 1.0                # Update 165: 0.2 = winzig (grossmomente.gd)
+var auge_k := 1.0            # Augenhöhe dazu
 var hook_pos := Vector3.ZERO
 var hook_t := 0.0            # > 0: Enterhaken zieht
 var hook_cd := 0.0
@@ -421,8 +423,8 @@ func sicht_oben(an: bool) -> void:
 	mob = an
 	if main.touch:
 		main.touch.halle_ich = false  # in der Glücks-Halle gleich neu entscheiden
-	spring.position.x = 0.0 if an else 0.9
-	spring.spring_length = MOB_DIST if an else 5.0
+	spring.position.x = 0.0 if an else 0.9 * zoom_k()
+	spring.spring_length = (MOB_DIST if an else 5.0) * zoom_k()
 	spring.collision_mask = 0 if an else 1  # Bäume sollen die Kamera von oben nicht wegdrücken
 	cam.fov = MOB_FOV if an else float(main.cfg.fov)
 	for m in [main.leaf_shader, main.bark_shader]:  # von oben ist der Wald über der Figur offen
@@ -441,8 +443,8 @@ func toggle_view() -> void:
 	if mob:
 		return
 	first_person = not first_person
-	spring.spring_length = 0.0 if first_person else 5.0
-	spring.position.x = 0.0 if first_person else 0.9
+	spring.spring_length = 0.0 if first_person else 5.0 * zoom_k()
+	spring.position.x = 0.0 if first_person else 0.9 * zoom_k()
 	pivot.position.y = (1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0)
 	model.visible = not first_person
 	view_pivot.visible = first_person
@@ -452,7 +454,12 @@ func toggle_view() -> void:
 ## (sonst liegt sie im Boden oder mitten im Gras und zeigt abgeschnittene Dinge)
 const KAM_BODEN := 0.55
 func arm_max() -> float:
-	return (pivot.position.y - KAM_BODEN) / sin(pitch) if pitch > 0.05 else 99.0
+	return (pivot.position.y - KAM_BODEN * gr) / sin(pitch) if pitch > 0.05 else 99.0
+
+
+## Kamera-Abstand: winzig ganz nah dran
+func zoom_k() -> float:
+	return lerpf(0.24, 1.0, inverse_lerp(0.2, 1.0, gr)) * (0.85 if auge_k < 1.0 and gr >= 1.0 else 1.0)
 
 
 func squash() -> void:
@@ -626,12 +633,18 @@ func _update_visuals(delta: float) -> void:
 	lamp.visible = main.is_night() or (main.cave_of(global_position) >= 0 and main.zw_lvl("helm") > 0)
 	if skin < 0:
 		_apply_skin(0)
-	var ttl: String = main.title_of(player_name)
+	var eng := false  # stehen zwei nebeneinander, liefen die Titel ineinander: dann nur die Namen
+	for p in get_parent().get_children():
+		if p != self and p is Node3D and p.position.distance_squared_to(position) < 12.0:
+			eng = true
+			break
+	var ttl: String = "" if eng else main.title_of(player_name)
+	name_label.layers = 1 << 19  # eigene Ebene: das Gruppenfoto blendet sie aus
 	name_label.text = "Lv %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
 	crown.visible = main.stats.size() > 1 and main.top_name() == player_name and not (is_local() and first_person)
 	crown.rotation.y += delta
 	var tier: int = main.tool_tier()
-	var has_saw: bool = main.TOOL_TIERS[tier].get("saw", false)
+	var has_saw: bool = main.saege_hand(player_name)
 	if tier != shown_tier:
 		shown_tier = tier
 		for i in tools.size():
@@ -799,7 +812,9 @@ func _update_visuals(delta: float) -> void:
 		main.funktionen.gitarre.arme(self)  # Update 149: eigene Gitarre in der Hand oder auf dem Rücken
 		main.funktionen.team.pose(self)  # Update 161: Handschlag, Tanz, Huckepack, Wippe
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
-	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)), min(1.0, delta * 15.0))
+	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr, min(1.0, delta * 15.0))
+	if gr < 1.0:
+		model.position.y *= gr
 
 
 ## v31: Pausen-Animationen, Kopf schaut zu Mitspielern, Jubel, Landestaub
@@ -926,7 +941,7 @@ func _idle_anim(delta: float, moved: float) -> void:
 			if air_t > 0.4:  # Landestaub
 				main.chips(global_position + Vector3(0, 0.1, 0), Color(0.62, 0.5, 0.36), 14)
 				squash_t = maxf(squash_t, 0.0)
-				model.scale = Vector3(1.25, 0.75, 1.25)
+				model.scale = Vector3(1.25, 0.75, 1.25) * gr
 			air_t = 0.0
 
 
@@ -985,7 +1000,7 @@ func _local_move(delta: float) -> void:
 		speed *= main.welt3.speed_mult()  # Update 91: Schlamm bremst
 	if main.holz2 and is_local():
 		speed *= main.holz2.speed_mult()  # Update 92: Schubkarre / Riesenstamm
-	speed *= main.schleichen.speed_mult(self)
+	speed *= main.schleichen.speed_mult(self) * main.grossmomente.tempo(self)
 	velocity.x = dir.x * speed + push.x
 	velocity.z = dir.z * speed + push.z
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
@@ -1018,7 +1033,9 @@ func _local_move(delta: float) -> void:
 		velocity.y = 3.2  # Update 59: Leiter hochklettern
 		air_jump = false
 	hook_cd = maxf(0.0, hook_cd - delta)
-	pivot.position.y = (1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0) - 0.55 * smoothstep(0.0, 1.0, hock)
+	pivot.position.y = ((1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0) - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
+	if auge_k < 1.0:
+		main.grossmomente.bewegen(self, dir)
 	move_and_slide()
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
@@ -1054,8 +1071,7 @@ func _aim(length: float) -> Dictionary:
 
 
 func _saw() -> bool:
-	var tier: int = main.tool_tier()
-	return main.TOOL_TIERS[tier].get("saw", false)
+	return main.saege_hand(player_name)
 
 
 const PERFECT_MS := 170      # so lange nach "Axt bereit" zaehlt ein Klick als perfekt
@@ -1074,6 +1090,8 @@ func _gedrueckt(a: String) -> bool:
 
 ## Ist die Axt gerade zum Hacken da? Sonst gehört Linksklick einem Spiel oder einer Sache in der Hand
 func _axt_frei() -> bool:
+	if auge_k < 1.0:  # Update 165: Affenpfoten und Winzlinge halten keine Axt
+		return false
 	if main.build_mode or (main.dorf and main.dorf.modus != ""):  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
 		return false
 	if main.wz2 and main.wz2.saegt >= 0:  # Update 86: beim Zwei-Mann-Saegen zaehlt Linksklick fuer den Takt
@@ -1217,6 +1235,9 @@ func _local_chop(delta: float) -> void:
 			main.wz2.klonk(hit.position)
 			return
 		var crit: bool = _weak_ab(hit.position) < (0.45 if key.begins_with("t") else 0.8) * (2.2 if main.has_buff("joint") else 1.0)
+		if not crit and key_is_tree(key) and main.funktionen.opaaxt.spuert(player_name):  # Update 163: Opas Axt Stufe 5 findet sie von selbst
+			crit = true
+			hit.position = weak_pos
 		# v33: Klick genau im Takt (kurz nachdem die Axt wieder bereit ist) = perfekter Schlag
 		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and (key.begins_with("t") or key.begins_with("f"))
 		perfect_n = perfect_n + 1 if perfect else 0
@@ -1363,7 +1384,7 @@ func _local_shoot(delta: float) -> void:
 	if main.bauwerk and main.bauwerk.park.schnitzt:
 		return  # C-Liste: beim Schnitzen ist Rechtsklick das Messer
 	var w: int = main.weapon_level - 1  # beste gekaufte Waffe
-	if w < 0 or shoot_timer > 0.0 or squash_t > 0.0 or not _playing() or main.build_mode:
+	if w < 0 or auge_k < 1.0 or shoot_timer > 0.0 or squash_t > 0.0 or not _playing() or main.build_mode:
 		return
 	if not _gedrueckt("shoot") and not (main.hotbar.waffe_dran() and _gedrueckt("chop")):
 		return
@@ -1435,6 +1456,8 @@ func _transport_visuals() -> void:
 
 
 func toggle_ride() -> void:
+	if auge_k < 1.0:
+		return  # Update 165: als Affe oder winzig reitet man nicht
 	if main.kapi_lvl() <= 0:
 		main.notify_local("Noch kein Reittier. Kapi gibt es im Kapi-Stall im Camp (ab Zone 2).")
 		return
@@ -1446,6 +1469,8 @@ func toggle_ride() -> void:
 
 
 func fire_hook() -> void:
+	if auge_k < 1.0:
+		return
 	if not main.has_gear("haken"):
 		main.notify_local("Den Enterhaken gibt es in der Garage (ab Zone 4).")
 		return

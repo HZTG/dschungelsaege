@@ -91,7 +91,7 @@ const KLASSE := [0, 1, 2, 3, 4, 5, 6, 1, 1, 1, 1, 1, 1, 1, 7]
 
 
 func saege_in_hand() -> bool:
-	return bool(main.TOOL_TIERS[main.tool_tier()].get("saw", false))
+	return main.saege_hand(main._pname(main._my_id()))
 
 
 func hieb(pos: Vector3, crit: bool, wer: Node, baum: int, vol: float) -> void:

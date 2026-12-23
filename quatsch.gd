@@ -1055,7 +1055,7 @@ func fuellen_freund(pid: int) -> void:
 	var mag: bool = not aus(p.player_name)
 	var ra: GridContainer = g.raster(body)
 	g.kachel(ra, "f_wappen", g.GOLD, "Handschlag", "Euer eigener Gruß. Danach lauft ihr 5 Minuten etwas schneller.", [["Los!", true, los.call("hand")]], "card_max")
-	g.kachel(ra, "helfer3", g.GOLD, "Über die Schulter schauen", "Setz dich hin und schau zu.", [["Hinsetzen", true, func(): main.freunde.start_spec(pid)]])
+	g.kachel(ra, "helfer0", g.GOLD, "Über die Schulter schauen", "Setz dich hin und schau zu.", [["Hinsetzen", true, func(): main.freunde.start_spec(pid)]])
 	g.kachel(ra, "st_kapi", g.GOLD, "Huckepack", "Du wirst getragen und kannst dabei hacken.", [["Aufsteigen", mag, los.call("huckepack")]], "card" if mag else "card_off")
 	g.kachel(ra, "item_leiter", g.GOLD, "Auf die Schultern", "So kommst du an die Beutel an den hohen Pfählen.", [["Hochklettern", mag, los.call("schultern")]], "card" if mag else "card_off")
 	g.kachel(ra, "hut_1", g.GOLD, "Hut klauen", "Er muss dich fangen. Nach einer Minute kommt der Hut zurück.", [["Klauen", mag, los.call("hut")]], "card" if mag else "card_off")
