@@ -12197,6 +12197,11 @@ func _shot() -> void:
 			funktionen.posen_affen(a_af.trim_prefix("--u163").trim_prefix("="))
 	if "--u125check" in args and funktionen:
 		await funktionen.check()
+	if "--b3" in " ".join(args) and local_player:
+		var b3: Node = load("res://b3bild.gd").new()
+		b3.m = self
+		add_child(b3)
+		b3.posen()
 	if "--winter" in args and local_player and draussen:  # Update 166
 		draussen.insel.posen()
 	for ar in args:  # Update 160: --wald=tore|film|ausguck|mega|riesen|rast|wetter
