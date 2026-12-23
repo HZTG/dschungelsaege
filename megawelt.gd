@@ -413,7 +413,7 @@ func posen() -> void:
 		for e in [["camp_tag", 1, 0.42, Vector3(2.5, 0, 250), "trocken"], ["camp_nacht", 1, 0.0, Vector3(2.5, 0, 250), "trocken"], ["camp_abend", 12, 0.74, Vector3(2.5, 0, 250), "trocken"], ["zone5", 5, 0.4, Vector3.ZERO, "trocken"],
 				["zone12", 12, 0.45, Vector3.ZERO, "regen"], ["zone18", 18, 0.05, Vector3.ZERO, "trocken"], ["zone22", 22, 0.42, Vector3.ZERO, "trocken"]]:
 			main.shot_posen.append(["mw_h_" + e[0], _horizont.bind(e)])
-		for ab in [420.0, 290.0, 265.0, 225.0]:
+		for ab in [240.0, 175.0, 140.0, 100.0]:
 			main.shot_posen.append(["mw_h_nah%d" % int(ab), _horizont.bind(["", 25, 0.42, main._flat(main.mega_pos()) + (main._flat(main.CENTER) - main._flat(main.mega_pos())).normalized() * ab, "trocken"])])
 		main.shot_posen.append(["mw_h_regung", func():
 			await _horizont(["", 16, 0.42, Vector3(2.5, 0, 250), "trocken"])
