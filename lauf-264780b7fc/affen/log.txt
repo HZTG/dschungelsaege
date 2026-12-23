@@ -238,8 +238,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Bäume: 222430  ms: 4057
-Welt gebaut in 13816 ms
+Bäume: 222430  ms: 2916
+Welt gebaut in 10681 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9724' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9725' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -349,7 +349,7 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-OFFEN AFA-CAPG
+OFFEN AFA-CACV
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -360,58 +360,15 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-OFFEN Ede
-OFFEN Frieda
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+OFFEN Wilma
+OFFEN Trudi
+OFFEN Horst
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-WARNING: Adding 'LegL' as child to '@Node3D@12763' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@12764' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@12765' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@12766' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@12767' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@12762' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@12813' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@12814' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@12815' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@12816' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@12817' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@12812' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@12863' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@12864' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@12865' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@12866' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@12867' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@12862' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-OFFEN Mara
-OFFEN Jonas
-OFFEN Ole
-OFFEN Spieler
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -422,49 +379,35 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 OFFEN Grandpa\'s job
 OFFEN of 22 trees.
-ERROR: Attempt to call RPC with unknown peer ID: 71.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 72.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 73.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-OFFEN zusammen
-ERROR: Attempt to call RPC with unknown peer ID: 71.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 72.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 73.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+OFFEN Rudi (laughs at his own jokes)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-WERBUNG AB BILD 463
-ERROR: Attempt to call RPC with unknown peer ID: 71.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 72.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-ERROR: Attempt to call RPC with unknown peer ID: 73.
-   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
-WERBUNG BIS BILD 644
+WERBUNG AB BILD 282
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+WERBUNG BIS BILD 415
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ----------------
 Done recording movie at path: /tmp/x.avi
-645 frames at 30 FPS (movie length: 00.0:00.0:21.0), recorded in 00.0:07.0:23.0 (4% of real-time speed).
-CPU time: 4.57 seconds (average: 7.09 ms/frame)
-GPU time: 297.64 seconds (average: 461.46 ms/frame)
+416 frames at 30 FPS (movie length: 00.0:00.0:13.0), recorded in 00.0:04.0:39.0 (4% of real-time speed).
+CPU time: 3.14 seconds (average: 7.54 ms/frame)
+GPU time: 188.52 seconds (average: 453.17 ms/frame)
 ----------------
 WARNING: 3 RIDs of type "CanvasItem" were leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
 ERROR: 5 shaders of type SceneForwardClusteredShaderRD were never freed
    at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:898)
-ERROR: 50 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
+ERROR: 26 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
 ERROR: 5 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
-ERROR: 73 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
-WARNING: 50 RIDs of type "UniformBuffer" were leaked.
+ERROR: 65 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+WARNING: 26 RIDs of type "UniformBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 89 RIDs of type "Texture" were leaked.
+WARNING: 75 RIDs of type "Texture" were leaked.
      at: finalize (servers/rendering/rendering_device.cpp:7130)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -478,4 +421,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=458
+FERTIG code=0 sekunden=290
