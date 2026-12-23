@@ -48,7 +48,8 @@ const FUNDE := {
 ## Geheime Orte im Wald (ecken.gd, Art mit "eck_" davor) -> was dort lag
 const ECKEN := {"eck_tuer": "kuckuck", "eck_gesicht": "gebiss", "eck_schatz": "kompass", "eck_wasserfall": "flasche", "eck_hohl": "muecke",
 	"eck_huegel": "fuss", "eck_unbekannt": "fuss", "eck_lager": "loeffel", "eck_ameisen": "loeffel", "eck_wanderer": "laterne", "eck_echo": "laterne",
-	"eck_papagei": "feder", "eck_bruecke": "saege", "eck_kegel": "helm", "eck_gold": "schuh", "eck_regenbogen": "schuh"}
+	"eck_papagei": "feder", "eck_bruecke": "saege", "eck_kegel": "helm", "eck_gold": "schuh", "eck_regenbogen": "schuh",
+	"eck_seerosen": "flasche", "eck_tiere": "fuss"}
 const RUND := Vector3(0, 0, -0.7)      # Mitte der Sockel
 const RUND_R := 2.05
 const FUND_CHANCE := 0.02              # je gefälltem Baum in der richtigen Zone
