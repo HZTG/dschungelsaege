@@ -1048,7 +1048,7 @@ func req_paddel() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func paddel_fx(s: int) -> void:
-	quatsch.tun[s] = {"art": "paddel", "t": 0.0, "dauer": 6.0, "ding": quatsch.tun.get(s, {}).get("ding")}
+	quatsch.tun[s] = {"art": "paddel", "t": 0.0, "dauer": 6.0}
 	var lp = main.local_player
 	if lp and main.ride_kind == "floss" and lp.ride_t >= 0.0:
 		lp.ride_t = minf(0.99, lp.ride_t + 0.035)
