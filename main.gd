@@ -5526,7 +5526,7 @@ func _update_goal() -> void:
 	elif won and blades_now() >= 3:
 		tip = "Tipp: Am Ur-Altar gibt's %d goldene Sägeblätter für eine neue Saison." % blades_now()
 	else:  # Update 51: wechselnde Tipps, auch zu den neuen Sachen
-		var tips := ["Tipp: Hau auf die helle, aufgeplatzte Stelle in der Rinde. Das zählt dreifach!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
+		var tips := ["Tipp: Hau auf die rote, aufgeplatzte Stelle in der Rinde. Das zählt dreifach!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
 			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hör aufs Quaken!" % (leben.enten_found().size() if leben else 0),
 			"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Baumeister-Hütte steht für jede Station ein Modelltisch. Schau ihn an und drück [E], dann baut der Baumeister die Station größer.",
 			"Tipp: Trag einen Helfer in den Wald und setz ihn ab: dort fällt er Bäume und bringt die Stämme weg.",
@@ -7573,8 +7573,6 @@ func _server_tick(delta: float) -> void:
 	if autosave_acc >= AUTOSAVE_SECONDS:
 		autosave_acc = 0.0
 		save_game()
-		if not kreativ.an:
-			notify_local("Automatisch gespeichert.")
 	if double_until > 0.0:
 		double_until = maxf(0.0, double_until - delta)
 		if double_until == 0.0:
@@ -9802,6 +9800,8 @@ func _einstellungen_lesen() -> void:
 		cfg.sprache = 1
 	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
 		cfg.sprache = 1
+	elif "--deutsch" in OS.get_cmdline_user_args():
+		cfg.sprache = 0
 
 
 func _load_settings() -> void:

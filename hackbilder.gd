@@ -269,12 +269,15 @@ func _weich() -> void:
 	lp.pitch = -0.05
 	lp.cam.current = true
 	await main.get_tree().create_timer(1.0).timeout
-	lp.set_meta("autochop", true)
-	while main.t_hp[j] > main.tree_max_hp(j) * 0.6 and main.t_state[j] == 0:
-		await main.get_tree().process_frame
-	lp.remove_meta("autochop")
+	main.hg.eigen_baum = j
+	main.hg.kerbe_setzen(j)
+	main.t_hp[j] = main.tree_max_hp(j) * 0.6
+	main._set_tree_visual(j)
 	await main.get_tree().create_timer(0.8).timeout
 	for bild in ["ruhe", "jetzt", "kerbe_ruhe", "kerbe_jetzt"]:
+		print("WEICH ", bild, " ", lp.weak != null, " ", lp.weak_key)
+		if lp.weak == null:
+			return
 		if bild == "kerbe_ruhe":  # schlimmster Fall: genau neben der Kerbe
 			lp.weak_pos = tp + Vector3(0.3, 1.25, main.tree_r(j) + 0.05)
 			lp.weak.global_position = lp.weak_pos
