@@ -288,14 +288,18 @@ func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 func _pfeile_bauen() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for s in [-1.0, 1.0]:  # ein Winkel aus zwei schrägen Balken, Spitze nach -Z
-		var ecken := [Vector3(0, 0, -0.55), Vector3(s * 0.62, 0, 0.12), Vector3(s * 0.62, 0, 0.5), Vector3(0, 0, -0.17)]
-		for i in [0, 1, 2, 0, 2, 3]:
-			st.add_vertex(ecken[i])
+	for lage in [[Color(0.22, 0.1, 0.02), 0.16, 0.0], [Color.WHITE, 0.0, 0.02]]:  # Update 176: brauner Rand, sonst sieht man es auf hellem Stein kaum
+		var r: float = lage[1]
+		st.set_color(lage[0])
+		for s in [-1.0, 1.0]:  # ein Winkel aus zwei schrägen Balken, Spitze nach -Z
+			var ecken := [Vector3(0, lage[2], -0.55 - r * 1.4), Vector3(s * (0.62 + r), lage[2], 0.12 - r * 0.4), Vector3(s * (0.62 + r), lage[2], 0.5 + r * 1.2), Vector3(0, lage[2], -0.17 + r)]
+			for i in [0, 1, 2, 0, 2, 3]:
+				st.add_vertex(ecken[i])
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.albedo_color = Color(0.6, 1.0, 0.45)
+	m.vertex_color_use_as_albedo = true
 	pf_mat = m
 	st.set_material(m)
 	pfeile = MultiMeshInstance3D.new()

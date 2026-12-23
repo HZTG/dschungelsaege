@@ -534,6 +534,7 @@ func _weg_knopf(p: PanelContainer, e: Dictionary) -> void:
 		main.play_sfx("pop", null, -8.0, 1.1)
 		main.open_overlay("")
 		main.funktionen.campmitte.fuehren(e))
+	k.add_to_group("weg_knopf")  # für die Kontrollbilder
 	p.add_child(k)
 
 
@@ -1299,6 +1300,21 @@ func posen() -> void:
 		await hin.call("")])
 	for s in ["helfer", "preise", "heim", "fotos"]:
 		main.shot_posen.append(["ht_" + s, hin.bind(s)])
+	main.shot_posen.append(["ht_besser", hin.bind("besser")])
+	main.shot_posen.append(["ht_weg", func():  # echter Klick auf die dritte Zeile
+		await hin.call("besser")
+		var zeile: Button = get_tree().get_nodes_in_group("weg_knopf").filter(func(k): return k.is_visible_in_tree())[2]
+		for an in [true, false]:
+			var ev := InputEventMouseButton.new()
+			ev.button_index = MOUSE_BUTTON_LEFT
+			ev.pressed = an
+			ev.position = zeile.get_global_transform_with_canvas() * (zeile.size * 0.5)
+			ev.global_position = ev.position
+			Input.parse_input_event(ev)
+			await get_tree().create_timer(0.3).timeout
+		print("WEG ", main.funktionen.campmitte.wunsch, " offen=", main.overlay_kind)
+		main._pose(main.local_player.global_position, main.funktionen.campmitte.such_ort, -0.25)
+		await get_tree().create_timer(1.5).timeout])
 	main.shot_posen.append(["ht_befehl", func():
 		wer = str(main.prog.hw[0].n)
 		await hin.call("helfer")])
