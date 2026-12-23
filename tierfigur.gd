@@ -77,7 +77,7 @@ func bewegen(delta: float, tempo: float, was := "") -> void:
 	koerper.position.y = huepf - 0.24 * zug if was != "freude" else absf(sin(t * 9.0)) * 0.35
 	koerper.rotation = Vector3(0, 0, sin(schritt) * (0.1 if art in ["pingu", "kueken", "schnabi"] and tempo > 0.05 else 0.02))
 	if laune != 0 or not is_equal_approx(rumpf.scale.x, 1.0):
-		var dick: float = [0.9, 1.0, 1.16][laune + 1]
+		var dick: float = [0.88, 1.0, 1.22][laune + 1]
 		rumpf.scale = rumpf.scale.lerp(Vector3(dick, 1.0 + (dick - 1.0) * 0.4, 1.0 + (dick - 1.0) * 0.3), minf(1.0, delta * 2.0))
 		for i in fluegel.size():
 			fluegel[i].position.x = fluegel_x[i] * rumpf.scale.x
