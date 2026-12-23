@@ -33,6 +33,17 @@ const OPA_M := 20              # Update 158/163: Opas Axt, Stufe 1 bis 5 = Model
 ## Update 163: nur noch acht andere Äxte, jede gibt es einmal und jede kann etwas Eigenes (Modell -> Eigenschaft).
 ## Findet man eine noch einmal, wird die eigene besser, oder es gibt Splitter. Äxte aus alten Welten bleiben, wie sie sind.
 const SONDER := {0: "flink", 4: "riese", 7: "harz", 8: "wucht", 10: "haendler", 13: "glueck", 14: "funken", 15: "domino"}
+## w_13: dafür kann jede gefundene Axt etwas Lustiges, wenn ein Baum fällt: [Satz, Klang, Tonhöhe, Modell aus koennen.glb, Farbe]
+const SPASS := {
+	0: ["Quakt, wenn ein Baum fällt.", "quak", 1.0, "", Color(0.45, 0.85, 0.3)],
+	4: ["Lässt den Boden rumpeln.", "rumpel", 1.0, "SchollePur", Color.WHITE],
+	7: ["Spritzt Honig, wenn ein Baum fällt.", "platsch", 1.3, "", Color(1.0, 0.7, 0.1)],
+	8: ["Klingelt wie ein Glas.", "z_kling", 1.0, "", Color(0.55, 0.9, 1.0)],
+	10: ["Wirft Taler aus Schokolade in die Luft.", "coin", 0.8, "Taler", Color.WHITE],
+	13: ["Kichert sich in den Bart.", "kicher", 0.7, "", Color(1.0, 0.8, 0.25)],
+	14: ["Niest eine Rauchwolke.", "husten", 1.2, "DampfWolke", Color(0.45, 0.4, 0.4)],
+	15: ["Quiekt wie ein Ferkel.", "quiek", 1.0, "", Color(1.0, 0.55, 0.65)],
+}
 const OPA_CD := 0.3            # Opas Axt hält man auch noch, wenn es Sägen gibt: seltener, dafür wuchtige Schläge
 var opa_kraft := 0.63          # Stellschraube fürs Tempo (--opakraft= im Prüf-Spieler): so stark ist Opas Axt neben den anderen ab Zone 11, in Zone 1 noch voll.
                                # Sie wächst immer mit und ist deshalb sonst viel zu stark: mit 1.0 war Zone 25 nach 14 statt 23 Stunden offen.
@@ -120,8 +131,29 @@ func art(a: Dictionary) -> Dictionary:
 func axt_dmg(a: Dictionary) -> float:
 	if a.is_empty():
 		return main.zone_hp_roh(1) / ZIEL * 0.8
-	return main.zone_hp_roh(int(a.z)) / ZIEL * (maxf(opa_kraft, 1.0 - 0.037 * (int(a.z) - 1)) if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
+	var roh: float = main.zone_hp_roh(int(a.z)) / ZIEL * (maxf(opa_kraft, 1.0 - 0.037 * (int(a.z) - 1)) if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
 		* (1.0 + 0.06 * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
+	return maxf(roh, _beste_gefundene(a) * float(art(a).cd)) if int(a.m) >= OPA_M else roh
+
+
+## Schaden je Zeit einer Axt, mit allem, was sie beim Hacken schneller oder härter macht
+func tempo_dmg(a: Dictionary) -> float:
+	var t: Dictionary = a.get("t", {})
+	return axt_dmg(a) / float(art(a).cd) / (1.0 - float(t.get("flink", 0.0))) * (1.2 if t.has("funken") else 1.0)
+
+
+## Opas Axt bleibt immer die beste: sie ist mindestens so stark wie die stärkste andere Axt im selben Gepäck
+func _beste_gefundene(opa: Dictionary) -> float:
+	var alle: Dictionary = main.prog.get("beute", {})
+	for pn in alle:
+		var liste: Array = alle[pn].get("a", [])
+		if liste.any(func(x): return is_same(x, opa)):
+			var best := 0.0
+			for x in liste:
+				if int(x.m) < OPA_M:
+					best = maxf(best, tempo_dmg(x))
+			return best
+	return 0.0
 
 
 func dmg(peer: int) -> float:
@@ -319,8 +351,23 @@ func on_fell(sender: int, idx: int) -> void:
 	if main.anfang:
 		main.anfang.dick(sender, idx)  # Update 158: nach dem ersten dicken Baum kommt Opa
 		main.funktionen.opaaxt.gefaellt(sender, idx)
+	var axt_da := axt(pn)
+	if axt_da.has("e") and SPASS.has(int(axt_da.m)):
+		spass_fx.rpc(int(axt_da.m), main.tree_pos(idx))
 	if randf() < CHANCE * (1.0 + trait_von(pn, "glueck")) * (1.5 if main.wunder_wach(25) else 1.0):
 		geben(sender, wurf(main.tree_zone(idx), 0, trait_von(pn, "glueck")), main.tree_pos(idx), "baum")
+
+
+@rpc("authority", "call_local", "unreliable")
+func spass_fx(m: int, pos: Vector3) -> void:
+	if headless or main.local_player == null or main.local_player.global_position.distance_to(pos) > 40.0:
+		return
+	var sp: Array = SPASS[m]
+	main.play_sfx(sp[1], pos, -5.0, sp[2] * randf_range(0.92, 1.08))
+	if sp[3] == "":
+		main.chips(pos + Vector3(0, 1.6, 0), sp[4], 16)
+	else:
+		main.faehig.wolke(sp[3], pos + Vector3(0, 1.2, 0), 8, 0.6, 5.0, sp[4], 1.0 if sp[3] == "DampfWolke" else -11.0)
 
 
 ## Besondere Bäume: Boss ab Gut, Wächter und Ent ab Selten, Mega ab Episch (Wächter-Zone = die Zone dahinter)
@@ -543,12 +590,16 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 	var ar := art(a)
 	var aid := int(a.id)
 	var ist_eq := not eq.is_empty() and int(eq.id) == aid
-	var z := "%s aus Zone %d, Stufe %d / %d\nSchaden: [b]%s[/b]" % [ar.n, int(a.z), int(a.st), MAX_ST, main.fmt(axt_dmg(a))]
+	var z := "%s aus Zone %d, Stufe %d / %d\nKraft: [b]%s[/b]" % [ar.n, int(a.z), int(a.st), MAX_ST, main.fmt(tempo_dmg(a))]
 	if not eq.is_empty() and not ist_eq:
-		var dif := int(round((axt_dmg(a) / maxf(1.0, axt_dmg(eq)) - 1.0) * 100.0))
+		var dif := int(round((tempo_dmg(a) / maxf(1.0, tempo_dmg(eq)) - 1.0) * 100.0))
 		z += "  [color=%s][b](%+d %%)[/b][/color]" % ["#2f7a1f" if dif >= 0 else "#9a3b1e", dif]
 	for k in a.get("t", {}):
 		z += "\n• " + trait_text(k, float(a.t[k]))
+	if a.has("e") and SPASS.has(int(a.m)):
+		z += "\n• " + tr(SPASS[int(a.m)][0])
+	elif int(a.m) >= OPA_M:
+		z += "\n• " + tr("Bleibt immer deine stärkste Axt.")
 	var bz := int(main.unlocked_zone)
 	z += "\nBaum in Zone %d: etwa %d Schläge" % [bz, int(ceil(main.zone_hp(bz) / maxf(1.0, axt_dmg(a) * main.tool_faktor(main.tool_level) * main.perm_dmg_mult())))]
 	g.absatz(v, z)
@@ -735,6 +786,14 @@ func selbsttest(peer: int) -> String:
 	var hits: float = main.zone_hp_roh(3) / axt_dmg(a)
 	if absf(hits - ZIEL) > 0.01:
 		return "ziel %.2f" % hits
+	var opa := {"id": 0, "m": OPA_M, "s": 0, "z": 1, "st": 0, "w": 1.0, "t": {}}
+	var gut := {"id": 0, "m": 14, "s": 4, "z": 9, "st": MAX_ST, "w": 1.08, "t": {"funken": 1.0, "flink": 0.1}, "e": 1}
+	var gepaeck: Array = daten(pn).a
+	daten(pn)["a"] = [gut, opa]
+	var stark := tempo_dmg(opa) >= tempo_dmg(gut) * 0.999
+	daten(pn)["a"] = gepaeck
+	if not stark or SPASS.keys() != SONDER.keys():
+		return "Opas Axt ist schwächer als eine gefundene"
 	var n0 := aexte_von(pn).size()
 	geben(peer, a, Vector3.ZERO, "test", true)
 	if aexte_von(pn).size() != n0 + 1:
