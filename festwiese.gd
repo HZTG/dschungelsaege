@@ -75,6 +75,15 @@ func _host(delta: float) -> void:
 	wett.host(delta)
 
 
+## Wer dazukommt, sieht, wer gerade auftritt oder im Wettkampf ist
+func fuer_neue(id: int) -> void:
+	if not zirkus.kuer.is_empty():
+		zirkus.los_fx.rpc_id(id, zirkus.kuer.p, zirkus.kuer.n, zirkus.kuer.a)
+	for d in 3:
+		if wett.wer[d] != 0:
+			wett.start_fx.rpc_id(id, d, wett.wer[d])
+
+
 func _ort() -> void:
 	var n: Node3D = fk.teil(node, GLB170, "FestTafel", TAFEL, -0.25)
 	tafel = fk.schild(n, "", Vector3(0, 1.4, -0.06), 27, Color(0.28, 0.16, 0.07))
