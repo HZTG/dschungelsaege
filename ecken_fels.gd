@@ -365,10 +365,12 @@ class Kegelhang extends "res://ecke.gd":
 	func bitte(s: int, was: String, _i: int) -> void:
 		if not bei(s, mitte(), 10.0):
 			return
-		if was == "keil" and t < 0.0:
+		if t >= 0.0 and t < DAUER:
+			return
+		if was == "keil":  # auch wenn hier noch alles umgekippt liegt: ein später Gast sieht den Hang fertig aufgebaut
 			alle("los")
 			sp.fertig(z, s, 8.8)
-		elif was == "neu" and t >= DAUER:
+		elif was == "neu":
 			alle("neu")
 
 	func fx(was: String, _d: Array) -> void:

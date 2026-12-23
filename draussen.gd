@@ -16,11 +16,15 @@ var ww: Node
 var klima: Node
 var karawane: Node
 var spaet: Node
+var insel: Node                # Update 166: Werft, Winterinsel, Wrack, neue Runde
 var wald: Node
 var ecken: Node
 var grossmomente: Node
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: Nach dem Mega-Baum baut ihr in der Werft am Nordufer ein eigenes Schiff. Jeder Stamm und jeder Hammerschlag zählt.",
+	"Tipp: Auf der Winterinsel machen die Pinguine alles nach. Hack, hüpf oder tanz einfach vor ihnen.",
+	"Tipp: Du kannst deine Welt auf dein Handy oder deinen PC mitnehmen. Das geht im Hauptmenü bei den Welten.",
 	"Tipp: In der Schmiede lernst du Fähigkeiten und verbesserst sie bis Stufe 5.",
 	"Tipp: Erdstampfer [^]: hochspringen, aufstampfen, und eine Welle aus Erde trifft alle Bäume vor dir.",
 	"Tipp: Holzfäller-Wut [0]: ein paar Sekunden lang hackst du viel schneller.",
@@ -62,6 +66,7 @@ func _ready() -> void:
 	klima = _teil("res://klima.gd", "Klima")
 	karawane = _teil("res://karawane.gd", "Karawane")
 	spaet = _teil("res://spaetzonen.gd", "Spaet")
+	insel = _teil("res://insel.gd", "Insel")
 	wald = _teil("res://waldzonen.gd", "Wald")
 	ecken = _teil("res://ecken.gd", "Ecken")
 	grossmomente = _teil("res://grossmomente.gd", "Grossmomente")
@@ -83,16 +88,17 @@ func bauen() -> void:
 	klima.bauen()
 	karawane.bauen()
 	spaet.bauen()
+	insel.bauen()
 	wald.bauen()
 
 
 ## Bäume und Gras wachsen nicht auf Außenposten, Wegweisern und dem Karawanen-Platz
 func frei_halten(p: Vector3) -> bool:
-	return posten.frei_halten(p) or ww.frei_halten(p) or karawane.frei_halten(p) or spaet.frei_halten(p)
+	return posten.frei_halten(p) or ww.frei_halten(p) or karawane.frei_halten(p) or preload("res://affendorf.gd").frei(p) or spaet.frei_halten(p)
 
 
 func target(pos: Vector3) -> Array:
-	for t in [grossmomente, karawane, posten, ww, spaet, ecken, wald]:
+	for t in [grossmomente, karawane, posten, ww, spaet, insel, ecken, wald]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -159,6 +165,7 @@ func selbsttest() -> Array:
 	f.append_array(ww.selbsttest())
 	f.append_array(karawane.selbsttest())
 	f.append_array(spaet.selbsttest())
+	f.append_array(insel.selbsttest())
 	f.append_array(wald.selbsttest())
 	f.append_array(ecken.selbsttest())
 	main.prog = sicher

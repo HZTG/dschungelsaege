@@ -51,6 +51,10 @@ func naechstes() -> Dictionary:
 	var mo: Dictionary = m.grossmomente.ziel() if m.grossmomente else {}  # Update 165: ein großer Moment geht vor
 	if not mo.is_empty():
 		return _z("moment", "t_zone", mo.titel, mo.text, mo.pos, "Großer Moment", true)
+	if m.draussen:  # Update 166: Werft, Überfahrt und Winterinsel
+		var iz: Dictionary = m.draussen.insel.zielkarte()
+		if not iz.is_empty():
+			return _z("insel_" + iz.titel, iz.icon, iz.titel, iz.text, iz.pos, iz.ort, true)
 	if int(m.carry.get(m._my_id(), 0)) >= m.bag_cap():
 		return _z("voll", "st_muehle", "Dein Rucksack ist voll", "Bring das Holz zu einem grünen Kreis und verkauf es.", m.hud2.abgabe(pp), "Abgabe", true)
 	var merk: Dictionary = m.funktionen.gepaeck.gemerkt()  # Update 162: was man sich selbst gemerkt hat, geht vor
@@ -287,6 +291,7 @@ func selbsttest() -> Array:
 	faelle.append_array([[1, 0, 0.0, 9999, false, 999, 0], [m.MAX_ZONE, 99, 0.0, 0, true, 999, 60]])
 	for i in m.tutor.schritte.size():
 		faelle.append([1, 0, 0.0, 0, false, i, 0])
+	m.prog["insel"] = {"teil": 5, "da": 1}   # Update 166: Schiff fertig, sonst zeigt die Karte immer dorthin
 	var arten := {}
 	for c in faelle:
 		m.unlocked_zone = c[0]
