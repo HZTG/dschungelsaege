@@ -1435,7 +1435,7 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 		r.scroll_active = false
 		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		for gr in ["normal_font_size", "bold_font_size"]:
-			r.add_theme_font_size_override(gr, 32 if main.mobile else 25)
+			r.add_theme_font_size_override(gr, 30 if main.mobile else 25)
 		r.add_theme_color_override("default_color", main.INK)
 		if main.font_bold:
 			r.add_theme_font_override("bold_font", main.guistil.fett())
