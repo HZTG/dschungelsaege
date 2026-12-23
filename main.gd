@@ -723,6 +723,10 @@ func _ready() -> void:
 			_host(false)
 		elif arg.begins_with("--join="):
 			einladen.beitreten(arg.trim_prefix("--join="))
+		elif arg.begins_with("--menuetest="):  # TEMP
+			get_tree().create_timer(float(arg.get_slice("=", 1))).timeout.connect(func():
+				print("TEMP MENUE"); _show_menu("test", true)
+				get_tree().create_timer(6.0).timeout.connect(func(): print("TEMP ENDE"); get_tree().quit()))
 		elif arg == "--selftest":
 			cfg.tut = 99
 			_selftest.call_deferred()
@@ -6294,7 +6298,7 @@ func _lan_tick(delta: float) -> void:
 		var ip := lan_in.get_packet_ip()
 		var d = JSON.parse_string(pkt.get_string_from_utf8())
 		if typeof(d) == TYPE_DICTIONARY and d.get("g", "") == "dschungelsaege":
-			lan_games[ip] = [str(d.get("n", "?")).left(20), int(d.get("p", 1)), str(d.get("c", "")).left(8), int(d.get("v", 0)), Time.get_ticks_msec()]
+			lan_games[ip] = [SPEICHER.spieler_name(str(d.get("n", "?"))), int(d.get("p", 1)), str(d.get("c", "")).left(8), int(d.get("v", 0)), Time.get_ticks_msec()]
 	for ip in lan_games.keys():
 		if Time.get_ticks_msec() - int(lan_games[ip][4]) > 4000:
 			lan_games.erase(ip)
@@ -6391,9 +6395,7 @@ func _on_connected() -> void:
 
 
 func _start_game() -> void:
-	my_name = name_edit.text.strip_edges()
-	if my_name == "":
-		my_name = "Holzfaeller"
+	my_name = SPEICHER.spieler_name(name_edit.text)
 	in_game = true
 	day_time = 0.3  # jede Runde beginnt morgens (das Menü steht auf Abend)
 	my_skin = skin_pick.selected
@@ -6524,8 +6526,12 @@ func req_hello(v: int, pname: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var id := multiplayer.get_remote_sender_id()
+	var p := _player(id)
+	if p == null or p.has_meta("hallo"):  # jeder stellt sich genau einmal vor
+		return
+	p.set_meta("hallo", true)
 	if v != VERSION:
-		var wer := pname.strip_edges().left(20)
+		var wer: String = SPEICHER.spieler_name(pname)
 		if v < VERSION:
 			kicked.rpc_id(id, "Du hast noch Version %d, dein Freund hat schon Version %d. Mach das Spiel ganz zu und starte es neu, dann lädt es das Update." % [v, VERSION])
 			notify_local("%s kann nicht rein: noch Version %d, du hast Version %d. Das Spiel dort neu starten!" % [wer, v, VERSION])
@@ -6537,8 +6543,9 @@ func req_hello(v: int, pname: String) -> void:
 			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
 				multiplayer.multiplayer_peer.disconnect_peer(id))
 		return
-	netzwelt.gast_da(id, pname.left(20))
-	_restore_inv(id, pname.left(20))
+	pname = SPEICHER.spieler_name(pname)
+	netzwelt.gast_da(id, pname)
+	_restore_inv(id, pname)
 
 
 @rpc("authority", "reliable")
@@ -14988,7 +14995,7 @@ func req_upg(k: String) -> void:
 	if meinbaum:
 		meinbaum.gekauft(_pname(_sender()), k)  # Update 102: dein Baum bekommt einen Kristall
 		sync_prog.rpc(prog)
-	rueckgabe.merken(_sender(), k, price, u(k) % 5 == 0)
+	rueckgabe.merken(_sender(), rueckgabe.KARTE + k, price, u(k) % 5 == 0)
 	buy_fx.rpc("upg")
 	haende.kauf.rpc_id(_sender(), "upg")  # Update 106
 	_send_team(0, "%s: %s Stufe %d" % [_pname(_sender()), UPGRADES[k][1], u(k)])

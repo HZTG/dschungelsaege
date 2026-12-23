@@ -1,0 +1,1 @@
+[{"name":"pc","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"handy","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"}]

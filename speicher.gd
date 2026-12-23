@@ -123,6 +123,12 @@ static func name_ordnen(t: String) -> String:
 	return out.left(NAME_LANG).strip_edges()
 
 
+## Name eines Spielers, auch von fremden Rechnern: höchstens 20 Zeichen, keine eckigen Klammern (die wären in Textfeldern Befehle)
+static func spieler_name(t: String) -> String:
+	var n := name_ordnen(t.left(20)).replace("[", "(").replace("]", ")")
+	return n if n != "" else "Holzfaeller"
+
+
 static func _tmp_schreiben(pfad: String, text: String) -> bool:
 	var f := FileAccess.open(pfad + ".tmp", FileAccess.WRITE)
 	if f == null:
@@ -240,4 +246,6 @@ static func selbsttest() -> Array:
 	for e in [["  Affen\n\tInsel ", "Affen Insel"], ["../../x", "../../x"], ["\u202eabc\u200b", "abc"], ["a".repeat(99), "a".repeat(NAME_LANG)], ["\n\t", ""]]:
 		if name_ordnen(e[0]) != e[1]:
 			f.append("weltname '%s'" % name_ordnen(e[0]))
+	if spieler_name("[img]x\n[/img]") != "(img)x (/img)" or spieler_name("\u200b") != "Holzfaeller" or spieler_name("ab".repeat(20)).length() != 20:
+		f.append("spielername")
 	return f

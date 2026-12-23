@@ -38,7 +38,7 @@ var kopie_da := false
 var antwort := ""
 # Host
 var leute := {}                    # peer -> {v, wer, name}
-var weg := {}                      # Name -> {wer, holz, wirkung, pos, bis}
+var weg := {}                      # Rechner + Name (zwei können gleich heißen) -> {holz, wirkung, pos, bis}
 var paket := PackedByteArray()
 var paket_sha := PackedByteArray()
 var sende := {}                    # {roh, an, nr}
@@ -88,6 +88,8 @@ func _post(id: int, b: PackedByteArray) -> void:
 		return
 	var v := clampi(int(d.v), 0, 99999)
 	if multiplayer.is_server():
+		if leute.has(id):
+			return   # nur einmal: sonst löst ein fremdes Programm beliebig viele Update-Anfragen aus
 		leute[id] = {"v": v, "wer": str(d.get("wer", "")).left(16), "name": ""}
 		if v > main.VERSION:
 			main._check_update(false)   # dann steht "Jetzt updaten" schon im Esc-Menü
@@ -330,9 +332,9 @@ func gast_da(id: int, name: String) -> void:
 			get_tree().create_timer(1.0).timeout.connect(func():
 				if multiplayer.multiplayer_peer and alt in multiplayer.get_peers():
 					multiplayer.multiplayer_peer.disconnect_peer(alt))   # nicht multiplayer.disconnect_peer: danach meldet Godot 4.4 keine Gäste mehr
-	var w: Dictionary = weg.get(name, {})
-	if not w.is_empty() and w.wer == l.wer:
-		weg.erase(name)
+	var w: Dictionary = weg.get(l.wer + name, {})
+	if not w.is_empty():
+		weg.erase(l.wer + name)
 		main._set_carry_list(id, w.holz)
 		main.buffs[id] = w.wirkung
 		main._send_inv(id)
@@ -351,9 +353,9 @@ func gast_weg(id: int, p: Node3D) -> bool:
 		return true   # Host macht zu, alle gehen
 	if l.is_empty() or l.name == "" or l.has("tschuess") or l.wer == "":
 		return false
-	weg[l.name] = {"wer": l.wer, "holz": main.carry_list.get(id, []).duplicate(true), "wirkung": main.buffs.get(id, {}).duplicate(), "pos": p.global_position, "bis": Time.get_ticks_msec() + AUFHEBEN_MS}
+	weg[l.wer + l.name] = {"holz": main.carry_list.get(id, []).duplicate(true), "wirkung": main.buffs.get(id, {}).duplicate(), "pos": p.global_position, "bis": Time.get_ticks_msec() + AUFHEBEN_MS}
 	main.notify.rpc("%s hat die Verbindung verloren. Die Stämme sind sicher aufgehoben." % l.name)
-	_sag("WEG %s holz=%d" % [l.name, weg[l.name].holz.size()])
+	_sag("WEG %s holz=%d" % [l.name, weg[l.wer + l.name].holz.size()])
 	return true
 
 
@@ -387,6 +389,7 @@ func _neuer_freund(id: int, name: String) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func willkommen(name: String) -> void:
+	name = KOPIE.SPEICHER.spieler_name(name)
 	while main.anfang.aktiv() or main.film.an:   # neue Welt: erst der eigene Holzfäller und Opas Szene
 		await get_tree().create_timer(1.0).timeout
 	main.freunde.unwrap_fx(main._my_id(), "3 Melonen", "Opa")
@@ -415,7 +418,7 @@ func req_tschuess() -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func tschuess(name: String) -> void:
-	tschuess_von = name.left(20)
+	tschuess_von = KOPIE.SPEICHER.spieler_name(name)
 	_fertig_pruefen(true)
 	Engine.set_meta("netz_ende", true)
 	_sag("TSCHUESS von %s kopie=%s" % [tschuess_von, kopie_da])
@@ -453,9 +456,7 @@ func geht() -> bool:
 
 ## Aus main._host nach dem Laden
 func welt_beginnt() -> void:
-	var ich: String = main.name_edit.text.strip_edges()
-	if ich == "":
-		ich = "Holzfaeller"
+	var ich: String = KOPIE.SPEICHER.spieler_name(main.name_edit.text)
 	if KOPIE.anfang(main.prog, ich):   # Welt von einem Freund: sein Haus bleibt seins (wirt.gd würde es umschreiben)
 		main.prog["wirt"] = ich
 	if not wieder.is_empty():   # eigene Welt aufgemacht, während wir noch zum Freund wollten
