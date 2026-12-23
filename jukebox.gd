@@ -218,7 +218,7 @@ signal los_gehts                                     # neues Lied: bandspiel.gd 
 
 ## Gitarre zupfen. weich = Akkord-Ton (dunkler), sonst Melodie. Jeder Ton klingt so lange, wie er dauert, dann dämpft ihn die Hand
 func zupfe(s: Dictionary, n: int, weich: bool, db: float, dauer: int) -> void:
-	if s.is_empty() or float(main.cfg.sfx) <= 0.0:
+	if s.is_empty():
 		return
 	n = SATZ.in_lage(n, 40, 79 if weich else 88)
 	var k := klang(n + SOFT_KEY if weich else n)
@@ -234,7 +234,6 @@ func halte(p: AudioStreamPlayer3D, st: AudioStream, hoehe: float, db: float, dau
 	for i in range(_halt.size() - 1, -1, -1):
 		if _halt[i][0] == p:
 			_halt.remove_at(i)
-	db += linear_to_db(maxf(0.0001, float(main.cfg.sfx) / 100.0))
 	p.stream = st
 	p.pitch_scale = hoehe
 	p.volume_db = db
@@ -576,7 +575,7 @@ func radio_play(f: String, offset := 0.0) -> bool:
 		add_child(radio)
 		radio.global_position = main.RADIO_POS + Vector3(0, 1.3, 0)
 		radio.finished.connect(func(): radio_file = "")
-		radio.bus = _radio_bus()
+		radio.bus = radio_bus()
 	radio_stop()
 	var path := DIR + f.get_file()
 	if not FileAccess.file_exists(path):
@@ -586,14 +585,14 @@ func radio_play(f: String, offset := 0.0) -> bool:
 		return false
 	radio.stream = st
 	radio.volume_db = -40.0
-	radio.create_tween().tween_property(radio, "volume_db", -2.0 + linear_to_db(maxf(0.01, float(main.cfg.vol) / 100.0)), 1.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	radio.create_tween().tween_property(radio, "volume_db", -2.0, 1.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	radio.play(offset if offset > 0.0 and offset < st.get_length() - 1.0 else 0.0)  # Update 41: spaet dazugekommen = mitten im Lied
 	radio_file = f.get_file()
 	return true
 
 
 ## Update 45: eigener Bus mit Spektrum-Analyse, damit die Band die Schlaege im Radio hoert
-func _radio_bus() -> String:
+static func radio_bus() -> String:
 	if AudioServer.get_bus_index("Radio") < 0:
 		AudioServer.add_bus()
 		var i := AudioServer.bus_count - 1

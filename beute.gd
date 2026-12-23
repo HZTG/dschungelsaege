@@ -311,7 +311,7 @@ func beute_fx(pn: String, a: Dictionary, pos: Vector3, quelle: String) -> void:
 	_axt_aufsteigen(pos, a, c)
 	if main.local_player and main.local_player.player_name == pn:
 		main.show_banner(("NEUE AXT!" if s < 3 else ("EPISCHE AXT!" if s == 3 else "LEGENDÄRE AXT!")),
-			"%s  (%s, %s)  ·  Meine Äxte am Axt-Ständer bei der Werkstatt" % [name_von(a), SELTEN[s].n, ART[M_ART[int(a.m)]].n])
+			"%s  (%s, %s)  ·  Deine Beute-Äxte hängen am Axt-Ständer" % [name_von(a), SELTEN[s].n, ART[M_ART[int(a.m)]].n])
 
 
 ## Die Axt steigt drehend aus dem Baum auf, mit Lichtsäule in Seltenheitsfarbe
@@ -521,7 +521,7 @@ func fill() -> void:
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main.local_player.player_name if main.local_player else ""
 	var liste: Array = aexte_von(me)
-	main.overlay_title.text = "MEINE ÄXTE  %d / %d" % [liste.filter(func(x): return x.has("e")).size(), SONDER.size()]
+	main.overlay_title.text = "BEUTE-ÄXTE  %d / %d" % [liste.filter(func(x): return x.has("e")).size(), SONDER.size()]
 	if takt_id >= 0 and not finde(me, takt_id).is_empty():
 		_fill_takt(body, finde(me, takt_id))
 		return
@@ -766,7 +766,7 @@ func target(pos: Vector3) -> Array:
 
 
 func prompt(_t: Array) -> String:
-	return "[E] Meine Äxte ansehen"
+	return "[E] Beute-Äxte ansehen"
 
 
 func use(_t: Array) -> void:
