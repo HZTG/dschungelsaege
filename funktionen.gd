@@ -314,6 +314,8 @@ func spass_tipps() -> Array:
 		t.append("Tipp: Auch dein Begleiter lernt dazu. Die Katze übt am Teich, das Kapi und die Eule im Wald, das Äffchen beim Hacken.")
 	if tagesding._da():  # Update 168
 		t.append("Tipp: Jeden Tag steht irgendwo im Camp etwas Komisches. Radio Wald verrät dir, wo.")
+	if main.haus and main.haus.stufe(ich()) >= 2 and (main.haus.daten(ich()).get("p", {}) as Dictionary).is_empty():  # Update 182: bis das erste Möbel umgestellt ist
+		t.append("Tipp: Im Haus steht vorn eine Möbelkiste. Dort baust du Möbel und stellst sie hin, wo du willst.")
 	if pakete.offen():
 		t.append("Tipp: Am Packtisch packst du ein Geschenk ein und stellst es einem Freund vor die Hütte.")
 	if int(main.unlocked_zone) >= 4:

@@ -5,7 +5,7 @@ extends "res://zielmodul.gd"
 
 const TUER := Vector3(-0.575, 0, 0)     # Angel, z kommt aus WAND
 const WAND := [0.0, 0.0, 1.925, 2.16]   # Mitte der Vorderwand je Stufe (haus._waende)
-const KLINGEL := Vector3(1.08, 1.5, 0)
+const KLINGEL := Vector3(-1.08, 1.5, 0)  # rechts hängt schon die Laterne
 const AUF_S := 45.0                     # so lange bleibt die Tür nach dem Klingeln offen
 const HUEFTE := 0.52                    # so hoch sitzt die Hüfte der Figur über ihren Füßen
 ## Möbel: [[x, z, Sitzhöhe], ...], Blick nach vorn (-Z)
@@ -18,6 +18,13 @@ var mein: Array = []           # wo ich sitze
 var tueren := {}               # Haus -> {n, st, blatt, form, klingel, offen}
 var ab := {}                   # Haus -> [offen ab, offen bis] in ms, nach dem Klingeln
 var ruhe := {}                 # Haus -> ms, dann darf wieder geklingelt oder Musik gemacht werden
+
+
+func bauen() -> void:  # ZWEITEST
+	if "--zweitest" in OS.get_cmdline_user_args():  # ZWEITEST
+		var z: Node = load("res://zweitest.gd").new()  # ZWEITEST
+		z.main = main  # ZWEITEST
+		add_child(z)  # ZWEITEST
 
 
 func kann(k: String) -> bool:
@@ -59,6 +66,7 @@ func _bauen(t: Dictionary, parent: Node3D, st: int) -> void:
 	t["n"] = n
 	t["blatt"] = fk.teil(n, "einrichtung", "HausTuer", TUER + Vector3(0, 0, -WAND[st]))
 	t["klingel"] = fk.teil(n, "einrichtung", "Klingel", KLINGEL + Vector3(0, 0, -WAND[st] - (0.1 if st == 2 else 0.17)))
+	fk.teil(n, "einrichtung", "MoebelKiste", main.funktionen.einrichten.kiste_ort(st) - Vector3(0, main.haus.BODEN[st], 0), PI)
 	t["form"] = fk.kollision(n, [[Vector3(1.2, 2.1, 0.12), Vector3(0, 1.05, -WAND[st])]]).get_child(0)
 	t["offen"] = 0.0
 	t["auf"] = false
@@ -310,7 +318,7 @@ func posen() -> void:
 		ma.prog["haus"] = {"Lina": ma.funktionen.einrichten.probe()}
 		await get_tree().create_timer(1.0).timeout
 		var t: Transform3D = h.grund[0].node.global_transform
-		ma._pose(t * (h.HAUS_POS + Vector3(0.9, 0.1, -4.6)), t * (h.HAUS_POS + Vector3(0.4, 1.4, 0)), 0.0)])
+		ma._pose(t * (h.HAUS_POS + Vector3(-0.9, 0.1, -4.1)), t * (h.HAUS_POS + Vector3(-0.2, 1.4, 0)), 0.0)])
 	ma.shot_posen.append(["ein_auf", func(): klingel_fx(0, "Ole")])
 	ma.shot_posen.append(["ein_sitzt", func():
 		var lp = ma.local_player
@@ -320,6 +328,6 @@ func posen() -> void:
 		lp.set_meta("front", false)
 		lp.first_person = true
 		lp.toggle_view()
-		lp.yaw = o.basis.get_euler().y + PI * 0.85
+		lp.yaw = o.basis.get_euler().y + PI * 0.75
 		lp.pitch = -0.1])
 	ma.shot_posen.append(["ein_winkt", func(): ma.emote_fx(ma._my_id(), 0)])

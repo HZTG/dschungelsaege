@@ -179,13 +179,17 @@ func _box(k: String, o: Array) -> AABB:
 	return Transform3D(Basis(Vector3.UP, o[1]), o[0]) * kasten(k)
 
 
+func _eng(b: AABB) -> AABB:
+	return AABB(b.position + Vector3(LUFT, 0, LUFT), b.size - Vector3(LUFT, 0, LUFT) * 2.0)
+
+
 ## Passt Möbel k an den Platz l? "" = ja, sonst der Grund. Die alten festen Plätze gelten immer, solange dort nichts anderes steht
 func passt(d: Dictionary, k: String, l: Array, st: int) -> String:
 	var i := info(k)
 	var o := ort_von(l, st)
 	if st < 2 or i.is_empty() or o.is_empty() or (l.size() == 2) != (i[4] == "w"):
 		return "Hier geht das nicht."
-	var b := _box(k, o).grow(-LUFT)
+	var b := _eng(_box(k, o))
 	var inn: float = main.haus.INNEN[st]
 	if not main.haus.MOEBEL.has(k) or l != _alt(k, st):
 		if b.position.x < -inn or b.position.z < -inn or b.end.x > inn or b.end.z > inn:
@@ -203,8 +207,8 @@ func passt(d: Dictionary, k: String, l: Array, st: int) -> String:
 		if q == k or iq.is_empty() or (iq[4] == "t") != (i[4] == "t"):
 			continue
 		var oq := ort(d, q, st)
-		if not oq.is_empty() and b.intersects(_box(q, oq).grow(-LUFT)):
-			return tr("Hier steht schon: %s.") % tr(iq[0])
+		if not oq.is_empty() and b.intersects(_eng(_box(q, oq))):
+			return "Hier steht schon: %s." % iq[0]
 	return ""
 
 
@@ -470,13 +474,13 @@ func fill() -> void:
 	for teil in [["Liegt in der Kiste", kiste], ["Neu bauen, auf deinem Stapel liegen %d Holz" % holz, neu], ["Steht im Haus", steht]]:
 		if teil[1].is_empty():
 			continue
-		g.leiste(body, teil[0] if teil[1] != neu else tr("Neu bauen, auf deinem Stapel liegen %d Holz") % holz)
+		g.leiste(body, teil[0])
 		var r: GridContainer = g.raster(body)
 		for k in teil[1]:
 			var i := info(k)
 			var kn := []
 			if teil[1] == neu:
-				kn = [[tr("Bauen (%d Holz)") % int(i[1]), holz >= int(i[1]), func(): main.haus.req_bauen.rpc_id(1, k)]]
+				kn = [["Bauen (%d Holz)" % int(i[1]), holz >= int(i[1]), func(): main.haus.req_bauen.rpc_id(1, k)]]
 			elif teil[1] == kiste:
 				kn = [["Hinstellen", true, aufnehmen.bind(k)]]
 			else:
@@ -511,7 +515,7 @@ func selbsttest() -> Array:
 	# speichern und laden: JSON macht aus Zahlen Kommazahlen, der Platz bleibt
 	var vorher := str(ort(d.call(), "stuhl", 2))
 	main.prog["haus"] = JSON.parse_string(JSON.stringify(main.prog["haus"]))
-	if str(ort(d.call(), "stuhl", 2)) != vorher or stellen_logik(nm, "stuhl", [0.8, 0.3, 5]) != "" or int(d.call().p.stuhl[2]) != 1:
+	if str(ort(d.call(), "stuhl", 2)) != vorher or stellen_logik(nm, "stuhl", [0.8, 0.3, 3]) != "" or int(d.call().p.stuhl[2]) != 3:
 		f.append("einrichten nach dem Laden %s" % [d.call()])
 	if stellen_logik(nm, "tisch", []) != "" or not ort(d.call(), "tisch", 2).is_empty() or not d.call().m.has("tisch"):
 		f.append("einrichten wegräumen")
@@ -534,9 +538,14 @@ func selbsttest() -> Array:
 			f.append("einrichten %s passt nirgends" % k)
 		for w in 12:
 			var l := platz_im_blick(k, Vector3(0.3, 1.7, -0.2), Vector3(sin(w * 0.52), -0.4, cos(w * 0.52)).normalized(), 2, w % 4)
-			var b := _box(k, ort_von(l, 2)).grow(-LUFT)
+			var b := _eng(_box(k, ort_von(l, 2)))
 			if absf(b.get_center().x) + b.size.x * 0.5 > h.INNEN[2] or absf(b.get_center().z) + b.size.z * 0.5 > h.INNEN[2]:
 				f.append("einrichten Blick %s %s" % [k, l])
+	for i in PROBE.size():
+		var voll := probe(i)
+		for k in voll.p:
+			if passt(voll, k, voll.p[k], 3) != "":
+				f.append("einrichten Probe %d %s: %s" % [i, k, passt(voll, k, voll.p[k], 3)])
 	if alt == null:
 		main.prog.erase("haus")
 	else:
@@ -545,13 +554,15 @@ func selbsttest() -> Array:
 	return f
 
 
-## Eine fertig eingerichtete Stube für die Kontrollbilder
-const PROBE := {"st": 3, "holz": 60.0, "m": {}, "p": {"bett": [-1.45, 0.95, 0], "ofen": [1.6, 1.6, 0], "sofa": [0.3, 1.6, 0], "esstisch": [1.3, 0.3, 1], "stuhl": [0.75, 0.3, 3], "lampe": [-0.7, 1.7, 0], "nachttisch": [-1.75, -0.35, 1],
-	"blumen": [0.0, 0.5, 0], "farn": [-1.7, -1.7, 0], "f_kuckuck": [0.65, 0], "f_schuh": [-0.1, 0], "spiegel": [-1.5, 1], "bild": [-1.3, 3], "wanduhr": [1.3, 2], "schaukelstuhl": [-0.95, -0.9, 2]}}
+## Zwei fertig eingerichtete Stuben für die Kontrollbilder
+const PROBE := [{"bett": [-1.52, 1.02, 0], "ofen": [1.63, 1.66, 0], "sofa": [0.36, 1.62, 0], "esstisch": [1.6, 0.15, 1], "stuhl": [0.9, 0.15, 3], "lampe": [-0.72, 1.73, 0], "nachttisch": [-1.76, -0.25, 3],
+	"blumen": [-0.1, 0.35, 0], "globus": [1.65, -0.95, 0], "schaukelstuhl": [-1.25, -1.05, 3], "f_kuckuck": [0.4, 0], "f_schuh": [1.4, 3], "spiegel": [-1.5, 1], "bild": [-1.3, 3], "wanduhr": [0.95, 2]},
+	{"schrank": [-1.4, 1.72, 0], "buecher": [-0.3, 1.82, 0], "standuhr": [0.6, 1.8, 0], "kommode": [1.45, 1.73, 0], "laeufer": [0.0, 0.3, 0], "sessel": [-1.5, 0.75, 3], "globus": [-1.55, -0.75, 0], "grammophon": [1.6, 1.0, 1],
+	"zuber": [1.45, -0.2, 1], "pferd": [-0.75, 0.75, 0], "fass": [1.6, -1.0, 0], "truhe": [-1.5, -1.7, 2], "hocker": [0.7, 0.7, 0], "laterne": [1.4, 0], "garderobe": [-1.3, 1]}]
 
 
-func probe() -> Dictionary:
-	var d := PROBE.duplicate(true)
+func probe(i := 0) -> Dictionary:
+	var d := {"st": 3, "holz": 60.0, "m": {}, "p": PROBE[i].duplicate(true)}
 	for k in d.p:
 		d.m[k] = 1
 	return d
@@ -564,20 +575,16 @@ func posen() -> void:
 		var t: Transform3D = h.grund[i].node.global_transform
 		ma._pose(t * (h.HAUS_POS + von), t * (h.HAUS_POS + zu), -0.12)
 	ma.shot_posen.append(["ein_stube", func():
-		var d := probe()
-		for k in d.p:
-			if passt(d, k, d.p[k], 3) != "":
-				print("EINRICHTEN ", k, " ", passt(d, k, d.p[k], 3))
-		ma.prog["haus"] = {fk.ich(): d}
+		ma.prog["haus"] = {fk.ich(): probe()}
 		await get_tree().create_timer(1.2).timeout
 		innen.call(Vector3(0.9, 0.16, -1.5), Vector3(-0.5, 1.0, 1.6))])
 	ma.shot_posen.append(["ein_links", func(): innen.call(Vector3(1.6, 0.16, 0.9), Vector3(-1.6, 0.9, -0.9))])
 	ma.shot_posen.append(["ein_rechts", func(): innen.call(Vector3(-1.2, 0.16, -0.6), Vector3(1.6, 0.9, 0.4))])
 	ma.shot_posen.append(["ein_schatten", func():
-		innen.call(Vector3(-0.2, 0.16, -1.4), Vector3(0.5, 0.0, 0.6))
+		innen.call(Vector3(-0.5, 0.16, -1.2), Vector3(0.55, 0.0, 0.7))
 		await get_tree().create_timer(0.4).timeout
-		aufnehmen("esstisch")
-		dreh = 0])
+		aufnehmen("stuhl")
+		dreh = 1])
 	ma.shot_posen.append(["ein_fenster", func():
 		loslassen()
 		innen.call(Vector3(0.4, 0.16, 0.6), Vector3(1.5, 0.5, -1.7))
@@ -585,12 +592,6 @@ func posen() -> void:
 		await fk.zeig_fenster(self, h._welt(0, h.HAUS_POS + kiste_ort(3)))])
 	ma.shot_posen.append(["ein_neu", func():
 		ma.open_overlay("")
-		var d := {"st": 3, "holz": 60.0, "m": {}, "p": {"schrank": [-1.4, 1.75, 0], "buecher": [-0.3, 1.8, 0], "standuhr": [0.6, 1.8, 0], "kommode": [1.4, 1.75, 0], "laeufer": [0.0, 0.3, 0], "sessel": [-1.5, 0.75, 3], "globus": [-1.75, -0.75, 0], "grammophon": [1.7, 0.8, 1],
-			"zuber": [1.5, -0.2, 1], "pferd": [-0.75, 0.75, 0], "fass": [1.7, -1.0, 0], "truhe": [-1.6, -1.7, 2], "hocker": [0.8, 0.7, 0], "laterne": [1.4, 0], "garderobe": [-1.3, 1]}}
-		for k in d.p:
-			d.m[k] = 1
-			if passt(d, k, d.p[k], 3) != "":
-				print("EINRICHTEN ", k, " ", passt(d, k, d.p[k], 3))
-		ma.prog["haus"] = {fk.ich(): d}
+		ma.prog["haus"] = {fk.ich(): probe(1)}
 		await get_tree().create_timer(1.2).timeout
 		innen.call(Vector3(0.5, 0.16, -1.6), Vector3(-0.1, 0.9, 1.6))])
