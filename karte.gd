@@ -503,6 +503,13 @@ func _geheimnisse() -> void:
 		blatt.draw_texture_rect(main.icon_tex("eck_" + str(k[2])), Rect2(q - Vector2(g, g) * 0.48, Vector2(g, g) * 0.96), false)
 		if zoom >= 4.0:
 			_schild(k[1], q + Vector2(0, -g * 0.6 - 3), 13, TINTE)
+	for w in main.funktionen.module:  # Update 168: Witze-Baum, Spiegel-Teich, Flaschen-Bach
+		if w.get("wild") and w.node and w.node.visible:
+			var q := _s(w.node.position)
+			blatt.draw_circle(q, 9.0, TINTE)
+			blatt.draw_circle(q, 7.0, Color(1, 0.78, 0.3))
+			if zoom >= 3.0:
+				_schild(w.titel, q + Vector2(0, -13), 13, TINTE)
 	for k in main.draussen.ecken.marken():
 		if MARKE_FARBE.has(k[2]):
 			_zeichen(k[2], _s(Vector3(k[0], 0, k[1])), MARKE_FARBE[k[2]], 1.4)
