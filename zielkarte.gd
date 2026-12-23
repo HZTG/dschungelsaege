@@ -79,6 +79,9 @@ func naechstes() -> Dictionary:
 	var er: Dictionary = m.draussen.spaet.ziel() if m.draussen and m.draussen.spaet else {}  # Update 165: großes Ereignis, Mega-Baum
 	if not er.is_empty():
 		return _z("er_%d_%s" % [er.k, str(er.text).left(12)], "sz_%d" % er.k, er.titel, er.text, er.pos, er.ort, true)
+	var vk: Dictionary = m.draussen.verborgen.ziel() if m.draussen else {}  # Update 171: die Schatzkarte ist fertig
+	if not vk.is_empty():
+		return _z("schatzkarte", "vb_karte", vk.titel, vk.text, vk.pos, "Rotes Kreuz", true)
 	if m.funktionen.opaaxt.bereit(m._pname(m._my_id())):  # Update 163
 		return _z("opaaxt", "sa_%d" % m.funktionen.opaaxt.naechste_m(m._pname(m._my_id())), "Bring Opa seine Axt", "Er sitzt am Lagerfeuer und macht sie besser.", m.geschichten.opa_pos(), "Opa Ewald", true)
 	if m.funktionen.kapitel.offen() >= 0:

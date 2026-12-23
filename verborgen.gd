@@ -30,6 +30,7 @@ const TOR_B := 7
 const LABY := 8
 const GANG := 9
 const VERSTECK := 10
+const AB_MIN := 42.0            # Minuten Spielzeit nach der Einführung
 const SICHT := 150.0
 const NAH := 46.0
 const HINWEIS_PAUSE := 420.0   # Sekunden zwischen zwei Hinweisen: nie zwei neue Sachen auf einmal
@@ -83,6 +84,9 @@ func plaetze() -> Array:
 					m.append([d.spaet.ort(s).p, float(d.spaet.DINGE[s][2]) + 4.0])
 				m.append_array(d.ecken.kreise())
 				m.append_array(d.wald.kreise())
+				m.append_array(d.spaet.opa.kreise())
+				if d.neu.FEST.has(zo):  # Zettelbaum und Riesenbäume (waldneu.gd)
+					m.append([d.neu.FEST[zo], 9.0])
 				meiden_[zo] = m
 			var dazu: Array = meiden_[zo].duplicate()
 			for j in a.size():  # die beiden Wurzel-Tore liegen weit auseinander: der Gang ist eine Abkürzung
@@ -162,8 +166,14 @@ func hat(k: String, i: int) -> bool:
 	return liste(k).any(func(v): return int(v) == i)
 
 
+## Zone frei und genug gespielt (waldneu.gd zählt die Spielzeit nach der Einführung)
 func offen(i: int) -> bool:
-	return int(ORTE[i][2]) <= int(main.unlocked_zone)
+	return int(ORTE[i][2]) <= int(main.unlocked_zone) and float(main.prog.get("wn", {}).get("t", 0.0)) >= AB_MIN * 60.0
+
+
+## Was das Glühwürmchen spürt (waldneu.gd)
+func geheimnisse() -> Array:
+	return range(GANG).filter(func(i): return i != STUMPF and offen(i) and stand_von(i) < 2 and not (i < STUMPF and hat("k", i))).map(func(i): return ort(i).p)
 
 
 ## Host: Geld für alle, so viel wie n Stämme von heute
@@ -273,8 +283,8 @@ func _hinweis(delta: float) -> void:
 func hinweis_fx(i: int, wem: int) -> void:
 	if headless or i < 0 or i >= GANG or main.local_player == null or wem != main._my_id():
 		return
-	var v: Vector3 = main._flat(ort(i).p - main.local_player.global_position)
-	main.notify_local("%s  (%d m %s)" % [tr(ORTE[i][5]), int(v.length()), tr(main.funktionen.zonenleute.HIMMEL[posmod(roundi(atan2(v.z, v.x) / (TAU / 8.0)), 8)])])
+	main.funktionen.wegvogel.zeig(ort(i).p)
+	main.notify_local(tr(ORTE[i][5]) + " " + tr("Folge dem bunten Vogel!"))
 	main.play_sfx("funkeln", null, -6.0)
 
 
@@ -376,6 +386,10 @@ func selbsttest() -> Array:
 	var inv: Dictionary = main.inv.duplicate(true)
 	main.unlocked_zone = main.MAX_ZONE
 	main.prog["verb"] = {}
+	main.prog["wn"] = {"t": 0.0}
+	if offen(0) or not geheimnisse().is_empty():
+		f.append("verb zu früh")
+	main.prog.wn = {"t": 99999.0}
 	var zeile := []
 	for i in GANG:
 		var o := ort(i)
@@ -428,6 +442,7 @@ func posen(nur: PackedStringArray) -> void:
 
 func _bild(n: Node, b: Array) -> void:
 	main.unlocked_zone = 25
+	d.neu.daten()["t"] = 99999.0
 	main.day_time = b[1]
 	main.world_event = ""
 	d.klima.force = "trocken"
