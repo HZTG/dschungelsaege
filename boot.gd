@@ -42,7 +42,7 @@ func _startbild() -> void:
 	add_child(bg)
 	titelbild(bg)
 	var hoch := get_viewport().get_visible_rect().size.y
-	for z in [["DSCHUNGELSÄGE", 0.1, Color(1, 0.85, 0.3), -0.41], ["Der Dschungel wächst ..." if OS.get_locale_language() == "de" else "The jungle is growing ...", 0.045, Color(1, 0.95, 0.85), 0.44]]:
+	for z in [["TREE'S A CROWD", 0.1, Color(1, 0.85, 0.3), -0.41], ["Der Dschungel wächst ..." if OS.get_locale_language() == "de" else "The jungle is growing ...", 0.045, Color(1, 0.95, 0.85), 0.44]]:
 		var l := Label.new()
 		l.text = z[0]
 		l.add_theme_font_override("font", load("res://fonts/Fredoka-Bold.ttf"))

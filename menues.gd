@@ -262,7 +262,7 @@ func ladebild() -> void:
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	v.add_child(tr)
 	var t: Label = main._lbl(v, roundi(34 * gr), Color(1, 0.85, 0.3))
-	t.text = "DSCHUNGELSÄGE"
+	t.text = "TREE'S A CROWD"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var l: Label = main._lbl(v, roundi(20 * gr), Color(1, 0.95, 0.85))
 	l.text = "Tipp: " + LADE_TIPPS[k]

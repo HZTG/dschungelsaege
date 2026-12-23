@@ -53,13 +53,13 @@ func bauen(bg: Control) -> void:
 	sv.add_theme_constant_override("separation", -6)
 	schild.add_child(sv)
 	var titel: Label = m._lbl(sv, 48 if m.mobile else 76, Color(1, 0.82, 0.26))
-	titel.text = "DSCHUNGELSÄGE"
+	titel.text = "TREE'S A CROWD"
 	titel.add_theme_constant_override("outline_size", 16)
 	titel.add_theme_color_override("font_outline_color", Color(0.22, 0.1, 0.02))
 	titel.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
 	titel.add_theme_constant_override("shadow_offset_y", 6)
 	var unter: Label = m._lbl(sv, 21, Color(0.9, 1, 0.8))
-	unter.text = "Fällt den ganzen Dschungel. Bis zum Mega-Baum."
+	unter.text = "Two's company, tree's a crowd, four's a forest."
 	unter.visible = not m.mobile
 	unter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Knopf-Spalte
