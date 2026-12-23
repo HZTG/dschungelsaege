@@ -5,6 +5,7 @@ extends "res://neuort.gd"
 ## - Das Tier wohnt danach auf der Tierweide im Camp. Es wächst, Strauß und Schildkröte kann man dann reiten (player.gd, [H] steigt auf und ab).
 ## Der Host zählt die Wärme und lost die Tiere aus. Jede Art gibt es einmal. Danach liegen keine Eier mehr im Wald.
 ## Daten: main.prog.eier {nest: [x, z, Zone], tr: {Name: [Wärme s, Stufe]}, da: {Art: Schlüpfzeit}, von: {Art: Name}}
+## Update 181: Füttern, Hilfe und Babys stehen in tierfutter.gd. Schlüssel in figuren: Art, oder "kind0" und so weiter für die Babys
 
 const TF := preload("res://tierfigur.gd")
 const MGLB := "tierhof"
@@ -22,8 +23,8 @@ const RISSE := [0.4, 0.75]
 const GROSS_S := 600.0         # vom Baby zum großen Tier
 const RUHE_S := 900.0          # Pause bis zum nächsten Nest
 const BABY := 0.42
-const PLATZ_TIER := {"strauss": 0.95, "troedel": 1.15, "kueken": 0.7}   # halber Platz in m
-const FELD := Vector2(4.1, 3.3)
+const PLATZ_TIER := {"strauss": 1.05, "troedel": 1.15, "kueken": 0.7}   # halber Platz in m
+const FELD := Vector2(4.1, 2.4)         # davor stehen die Näpfe (tierfutter.gd)
 
 var acc := 0.0
 var ruhe := 0.0
@@ -162,7 +163,7 @@ func nehmen(s: int) -> bool:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_streicheln(art: String) -> void:
-	if multiplayer.is_server() and eier().get("da", {}).has(art) and da(main._sender(), 14.0):
+	if multiplayer.is_server() and fk.tierfutter.alle_tiere().has(art) and da(main._sender(), 14.0):
 		freude_fx.rpc(art, randi() % 3)
 
 
@@ -173,7 +174,8 @@ func freude_fx(art: String, i: int) -> void:
 	var f: Dictionary = figuren[art]
 	f.freude = 1.6
 	f.ruf = 4.5
-	f.blase.text = TIER[art][3][i % 3]
+	f.blase.text = fk.tierfutter.spruch(art, i % 3)
+	art = f.n.art
 	main.play_sfx("quiek" if art in ["pingu", "schnabi", "kueken"] else "quak", f.n.global_position, -3.0, {"kueken": 1.5, "troedel": 0.5, "strauss": 0.8}.get(art, 1.2))
 
 
@@ -320,17 +322,22 @@ func _ort() -> void:
 func _takt(_delta: float) -> void:
 	if headless:
 		return
-	for art in eier().get("da", {}):
+	for art in fk.tierfutter.alle_tiere():
 		if not figuren.has(art) or not is_instance_valid(figuren[art].n):
-			var n: Node3D = TF.neu(main, art, node)
-			n.position = Vector3(randf_range(-3.0, 3.0), 0, randf_range(-2.4, 0.8))
+			var n: Node3D = fk.tierfutter.tier_neu(art, node)
+			n.position = Vector3(randf_range(-3.0, 3.0), 0, randf_range(-FELD.y, 0.6))
 			figuren[art] = {"n": n, "blase": fk.blase(n, 1.0), "ziel": n.position, "warte": randf_range(1.0, 5.0), "freude": 0.0, "ruf": 0.0, "was": ""}
 			figuren[art].blase.top_level = true
 
 
 ## So viel Platz brauchen zwei Tiere (Mitte zu Mitte), kleine weniger
 func _abstand(a: String, b: String) -> float:
-	return PLATZ_TIER.get(a, 0.45) * figuren[a].n.scale.x + PLATZ_TIER.get(b, 0.45) * figuren[b].n.scale.x
+	return PLATZ_TIER.get(figuren[a].n.art, 0.45) * figuren[a].n.scale.x + PLATZ_TIER.get(figuren[b].n.art, 0.45) * figuren[b].n.scale.x
+
+
+## Wie groß ist es gerade?
+func groesse(art: String) -> float:
+	return lerpf(BABY, 1.0, clampf(alter(art) / GROSS_S, 0.0, 1.0)) * float(TIER[art][2]) if TIER.has(art) else fk.tierfutter.KIND_GR
 
 
 func _nah(delta: float) -> void:
@@ -342,18 +349,18 @@ func _nah(delta: float) -> void:
 	for art in figuren:
 		var f: Dictionary = figuren[art]
 		var n: Node3D = f.n
-		n.visible = not art in unterwegs
+		n.visible = not art in unterwegs and not fk.tierfutter.weg(art)
 		f.ruf = maxf(0.0, float(f.ruf) - delta)
 		f.blase.visible = f.ruf > 0.0 and n.visible
 		if not n.visible:
 			continue
-		var gr: float = lerpf(BABY, 1.0, clampf(alter(art) / GROSS_S, 0.0, 1.0)) * float(TIER[art][2])
+		var gr: float = groesse(art)
 		n.scale = Vector3.ONE * gr
 		f.freude = maxf(0.0, float(f.freude) - delta)
 		if f.blase.visible:
-			f.blase.global_position = n.global_position + Vector3(0, {"strauss": 2.7, "kueken": 1.9, "troedel": 1.5}.get(art, 1.2) * gr + 0.4, 0)
+			f.blase.global_position = n.global_position + Vector3(0, {"strauss": 2.7, "kueken": 1.9, "troedel": 1.5}.get(n.art, 1.2) * gr + 0.4, 0)
 		for a2 in figuren:   # wer zu nah steht, rückt zur Seite
-			if a2 != art and (figuren[a2].n as Node3D).visible:
+			if a2 != art and (figuren[a2].n as Node3D).visible and fk.tierfutter.frisst(art) < 0.0:   # am Napf lässt sich keiner wegschieben
 				var weg: Vector3 = n.position - figuren[a2].n.position
 				weg.y = 0.0
 				if weg.length() < _abstand(art, a2):
@@ -364,7 +371,21 @@ func _nah(delta: float) -> void:
 		if f.freude > 0.0:
 			n.bewegen(delta, 0.0, "freude")
 			continue
-		var tempo: float = {"strauss": 2.6, "troedel": 0.35}.get(art, 0.9)
+		var tempo: float = {"strauss": 2.6, "troedel": 0.35}.get(n.art, 0.9)
+		var auftrag: Array = fk.tierfutter.auftrag(art)  # Update 181: zum Napf, scharren oder faulenzen
+		if not auftrag.is_empty():
+			var hin: Vector3 = auftrag[0] - n.position if auftrag[0] != Vector3.INF else Vector3.ZERO
+			if hin.length() > 0.08:
+				var eilig := maxf(tempo, 1.6)
+				n.position += hin.normalized() * minf(hin.length(), delta * eilig)
+				n.rotation.y = lerp_angle(n.rotation.y, atan2(-hin.x, -hin.z), minf(1.0, delta * 6.0))
+				n.bewegen(delta, eilig)
+			else:
+				if auftrag[0] != Vector3.INF:
+					n.rotation.y = lerp_angle(n.rotation.y, auftrag[2], minf(1.0, delta * 6.0))
+				n.bewegen(delta, 0.0, auftrag[1])
+			f.ziel = n.position
+			continue
 		var v: Vector3 = f.ziel - n.position
 		if v.length() > 0.1:
 			var andere := false
@@ -405,6 +426,8 @@ func prompt(z: Array) -> String:
 	if z[0] == "ei":
 		return "[E] Das Ei vorsichtig mitnehmen" if not eier().get("tr", {}).has(fk.ich()) else "Du trägst schon ein Ei."
 	var art := str(z[1])
+	if not TIER.has(art):
+		return "[E] Das Baby streicheln"
 	var nm := tr(str(TIER[art][0]))
 	if art in REIT:
 		return "[E] Auf %s reiten" % nm if gross(art) else "[E] %s streicheln, zum Reiten noch zu klein (%d Min.)" % [nm, ceili((GROSS_S - alter(art)) / 60.0)]
