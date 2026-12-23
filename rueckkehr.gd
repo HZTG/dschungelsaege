@@ -216,11 +216,16 @@ func heute_kachel(ob: Control) -> void:
 
 # ---------------------------------------------------------------- 100 Prozent
 
+## Die einzige Zählung für 100 Prozent (Buch [J], Ur-Altar, verrückter Modus in runde.gd): fürs ganze Team, beim Host und beim Gast gleich.
 ## [Bild, Name, geschafft, alle, wo es das gibt]
 func alles() -> Array:
 	var p: Dictionary = main.prog
 	var m = main
-	return [["t_zone", "Zonen", int(m.unlocked_zone), m.MAX_ZONE, "Fällt die Wächter und öffnet die Hecken."],
+	var mega: bool = not p.get("denkmal", []).is_empty()  # einmal geschafft gilt auch in der neuen Runde
+	var insel_n: int = m.draussen.insel.ort.ZIELE.size()
+	return [["t_zone", "Zonen", m.MAX_ZONE if mega else int(m.unlocked_zone), m.MAX_ZONE, "Fällt die Wächter und öffnet die Hecken."],
+		["st_gbaum", "Mega-Baum", int(mega), 1, "Er steht ganz oben im Norden."],
+		["w_pinguin", "Winterinsel", mini(int(m.draussen.insel.st("ziel")), insel_n), insel_n, "Baut nach dem Mega-Baum ein Schiff und fahrt hin."],
 		["f_buch", "Kapitel", fk.kapitel.fertig(), 5, "Nach jeder fünften Zone endet ein Kapitel."],
 		["f_pokal", "Erfolge", p.get("erf", []).size(), m.ERFOLGE.size(), "Sie stehen als Pokale im Regal bei der Rangliste."],
 		["f_stern", "Quatsch-Medaillen", p.get("lustig", []).size(), fk.lustig.LISTE.size(), "Macht lauter unvernünftige Sachen."],
@@ -229,8 +234,8 @@ func alles() -> Array:
 		["x_lichtung", "Geheime Lichtungen", p.get("licht", []).size(), m.MAX_ZONE - 1, "In jeder Zone liegt eine versteckt."],
 		["item_seite", "Tagebuch-Seiten", p.get("buch", []).size(), m.TAGEBUCH.size(), "Sie fallen manchmal aus einem Baum."],
 		["item_fossil", "Museum", fk.museum.gesamt(), _museum_alle(), "Bringt eure Funde zum Kurator."],
-		["opa", "Abzeichen von Opa", m.geschichten.BADGES.filter(func(b): return m.geschichten.badge_has(b[0], m.my_name)).size(), m.geschichten.BADGES.size(), "Opa sitzt am Lagerfeuer und hat immer Arbeit."],
-		["st_trophaeen", "Bossbäume", m.trophies.size(), m.BOSSES.size(), "Jeder Bossbaum gibt eine Trophäe."]]
+		["opa", "Abzeichen von Opa", m.geschichten.BADGES.filter(func(b): return ([m.my_name] + m.stats.keys()).any(func(n): return m.geschichten.badge_has(b[0], str(n)))).size(), m.geschichten.BADGES.size(), "Opa sitzt am Lagerfeuer und hat immer Arbeit."],
+		["st_trophaeen", "Bossbäume", range(m.BOSSES.size()).filter(func(i): return i in m.trophies).size(), m.BOSSES.size(), "Jeder Bossbaum gibt eine Trophäe."]]
 
 
 func _museum_alle() -> int:

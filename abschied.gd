@@ -9,8 +9,8 @@ var cl: Node
 var headless := DisplayServer.get_name() == "headless"
 const TAFEL_BOX := AABB(Vector3(-1.8, 0.1, -0.5), Vector3(3.6, 2.6, 1.0))
 const TRUHE_BOX := AABB(Vector3(-0.7, 0.05, -0.5), Vector3(1.4, 1.0, 1.0))
-const BLEIBT := ["Goldene Sägeblätter (+10 % Geld je Blatt)", "Basis, Holzlager, Trophäen", "Talente", "Fabrik-Gelände", "Begleiter + Freundschaft", "Stammkunden-Freundschaft", "Nacht-Sammlung, Glühwürmchen", "Freie Lichtungen"]
-const GEHT := ["Geld (Start-Geld bleibt)", "Werkzeug, Rucksack, Mühle", "Zonen: zurück auf Zone 1", "Upgrades + Kristalle", "Helfer-Crew", "Fabrik-Maschinen", "Holz auf dem Rücken"]
+const BLEIBT := ["Goldene Sägeblätter (+10 % Geld je Blatt)", "Camp, Holzlager, Trophäen", "Talente", "Fabrik-Gelände", "Begleiter + Freundschaft", "Stammkunden-Freundschaft", "Nacht-Sammlung, Glühwürmchen", "Freie Lichtungen"]
+const GEHT := ["Geld (Start-Geld bleibt)", "Werkzeug, Rucksack, Sägemühle", "Zonen: zurück auf Zone 1", "Upgrades + Kristalle", "Helfer-Crew", "Fabrik-Maschinen", "Holz auf dem Rücken"]
 
 var tafel: Node3D
 var truhe: Node3D
@@ -140,9 +140,9 @@ func _process(delta: float) -> void:
 		fx_t = 1.5
 		main.chips(truhe.global_position + Vector3(0, 0.9, 0), Color(1, 0.85, 0.3), 5)
 	if cl.schaut(tafel.global_position + Vector3(0, 1.6, 0), 9.0) and tafel.visible:
-		main.stationen.fremd = [tafel.global_position + Vector3(0, 3.0, 0), main.icon_tex("x_altar"), "[b]Abschiedstafel[/b]  ·  vor der neuen Saison\nLinks (grün): das [b]bleibt[/b] und kommt in die Truhe.\nRechts (rot): das [b]geht weg[/b], ihr fangt neu an.\nNeue Saison: am Ur-Altar [E]."]
+		main.stationen.fremd = [tafel.global_position + Vector3(0, 3.0, 0), main.icon_tex("x_altar"), "[b]Abschiedstafel[/b]  ·  vor der neuen Runde\nLinks (grün): das [b]bleibt[/b] und kommt in die Truhe.\nRechts (rot): das [b]geht weg[/b], ihr fangt neu an.\nNeue Runde: am Ur-Altar [E]."]
 	elif cl.schaut(truhe.global_position + Vector3(0, 0.6, 0), 5.0):
-		main.stationen.fremd = [truhe.global_position + Vector3(0, 1.6, 0), main.icon_tex("x_altar"), "[b]Erinnerungs-Truhe[/b]\n%s\n[color=#6b4a1e]%s[/color]" % ["Offen: alles, was beim Neustart bleibt, liegt schon drin." if won else "Kam aus Saison %d mit: %d goldene Sägeblätter, Talente, Basis und Freunde." % [int(main.season) - 1, int(main.blades)], ", ".join(BLEIBT.slice(0, 4))]]
+		main.stationen.fremd = [truhe.global_position + Vector3(0, 1.6, 0), main.icon_tex("x_altar"), "[b]Erinnerungs-Truhe[/b]\n%s\n[color=#6b4a1e]%s[/color]" % ["Offen: alles, was beim Neustart bleibt, liegt schon drin." if won else "Kam aus Runde %d mit: %d goldene Sägeblätter, Talente, Camp und Freunde." % [int(main.season) - 1, int(main.blades)], ", ".join(BLEIBT.slice(0, 4))]]
 
 
 ## Neue Saison: Deckel klappt zu, Truhe hüpft hoch und fliegt zum Lagerfeuer

@@ -28,7 +28,7 @@ const KAPITEL := [
 	[1, "Kapitel 1: Die erste Axt", "Vor langer Zeit kam ein Holzfäller in den Dschungel. Er hatte nur eine stumpfe Axt und einen riesigen Bart. Die Affen lachten ihn aus. Aber er fällte Baum um Baum, baute ein Feuer und dann ein Lager. So fing alles an: genau hier, wo wir jetzt sitzen."],
 	[5, "Kapitel 2: Der Affen-König", "Je tiefer er kam, desto frecher wurden die Affen. Sie hatten einen König, der auf einem Berg aus Bananen saß. Der Holzfäller brachte ihm Geschenke, und der König lachte so laut, dass Kokosnüsse von den Palmen fielen. Seitdem sind sie Freunde. Meistens."],
 	[10, "Kapitel 3: Der wandernde Baum", "Eines Nachts hörte er Schritte. Ein Baum lief durch den Wald! Der alte Ent bewacht die Mitte des Dschungels. Er ist nicht böse, nur sehr, sehr müde. Wer ihn fällt, bekommt seinen Segen, sagt man."],
-	[15, "Kapitel 4: Das goldene Blatt", "Hinter dem Vulkan fand er Ruinen und einen Altar aus Stein. Darüber schwebte ein goldenes Blatt. Wer den Dschungel einmal ganz fällt, darf es berühren, und alles fängt von vorne an. Nur stärker. Das nennen wir eine neue Saison."],
+	[15, "Kapitel 4: Das goldene Blatt", "Hinter dem Vulkan fand er Ruinen und einen Altar aus Stein. Darüber schwebte ein goldenes Blatt. Wer den Dschungel einmal ganz fällt, darf es berühren, und alles fängt von vorne an. Nur stärker. Das nennen wir eine neue Runde."],
 	[20, "Kapitel 5: Der Mega-Baum", "Ganz im Norden steht der Mega-Baum. Seine Krone kratzt am Himmel. Er wehrt sich mit Wurzeln und Nüssen, aber er ist nicht gemein: Er will nur sehen, ob ihr zusammenhaltet. Ich hab ihn nie geschafft. Vielleicht schafft ihr es. Dann steht euer Name auf dem Denkmal."],
 ]
 const TALES := [

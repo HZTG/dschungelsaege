@@ -64,7 +64,7 @@ func wurf(s: int, w := []) -> Array:
 		main._tell(s, "Der Brunnen ist müde. Morgen hört er wieder auf deine Wünsche.")
 		return []
 	if main.money < p:
-		main._tell(s, "Dafür braucht ihr %s in der Team-Kasse." % main.fmt(p))
+		main._tell(s, "Dafür braucht ihr %s Team-Geld." % main.fmt(p))
 		return []
 	if w.is_empty():
 		w = [randi() % 6, randi() % 6, randi() % 6]

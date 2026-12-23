@@ -3318,7 +3318,7 @@ func _damage_special(sender: int, id: int, dmg: float) -> void:
 			if not prog.get("inseln", false):  # Update 43: hinter dem Mega-Baum geht es weiter
 				prog.inseln = true
 				sync_prog.rpc(prog)
-				notify.rpc("NEU: Das Floss hinter dem Mega-Baum bringt euch zu den INSELN!  (Kompass: Inseln)")
+				notify.rpc("NEU: Das Floß hinter dem Mega-Baum bringt euch zu den INSELN!  (Kompass: Inseln)")
 			finale.on_win(who)  # Update 61: Denkmal + Sterne
 			save_game()
 			show_ende.rpc(who)
@@ -3897,7 +3897,7 @@ func _build_camp() -> void:
 	sawdust_pile = _mesh(_cyl(0.0, 1.5, 0.9, 7), o + Vector3(1.6, 0.45, -2.2), Color(0.93, 0.8, 0.55), st)  # v30 Saegemehl-Berg waechst mit
 	sawdust_pile.scale = Vector3.ONE * 0.6
 	_build_price_board(st)
-	_label("SÄGEWERK\nHolz abgeben, [E] Upgrades", o + Vector3(0, 8.6, 0), st)
+	_label("SÄGEMÜHLE\nHolz abgeben, [E] Upgrades", o + Vector3(0, 8.6, 0), st)
 	_campfire(Vector3(9, 0, -4), st)
 	_camp_extras(st)
 	# Schmiede mit Ofen
@@ -4020,7 +4020,7 @@ func _build_camp() -> void:
 	cs.position = Vector3(0, 1.7, 0)
 	col.add_child(cs)
 	est.add_child(col)
-	var elb := _label("ERFINDER-WERKSTATT\n[E] Upgrades", Vector3(0, 7.4, 0), est, 80)
+	var elb := _label("BAUMEISTER-HÜTTE\n[E] Upgrades", Vector3(0, 7.4, 0), est, 80)
 	elb.name = "lbl"
 	est.visible = false  # Update 95 (Adrian: Erfinder-Werkstatt gefiel ihm nicht); Update 99: stationen.gd baut hier die Baumeister-Hütte
 	col.queue_free()
@@ -5102,7 +5102,7 @@ func _fill_ende() -> void:
 	overlay_title.text = "GESCHAFFT!"
 	guistil.kachel(overlay_body, "f_pokal", guistil.GOLD, "Der Mega-Baum ist gefallen!", "Letzter Schlag: [b]%s[/b]" % (guistil.roh(ende_who) if ende_who != "" else "ihr alle"), [], "card_max")
 	var ra: GridContainer = guistil.raster(overlay_body)
-	guistil.kachel(ra, "item_gold", guistil.GOLD, "Saison %d" % season, "%s Geld verdient" % fmt(season_earned), [])
+	guistil.kachel(ra, "item_gold", guistil.GOLD, "Runde %d" % season, "%s Geld verdient" % fmt(season_earned), [])
 	guistil.kachel(ra, "st_trophaeen", guistil.GOLD, "%d Bosse besiegt" % trophies.size(), "%d Einträge im Sammelbuch" % prog.get("book", {}).size(), [])
 	var fe: Dictionary = finale.last_entry()  # Update 61: Sterne dieser Saison
 	if not fe.is_empty():
@@ -5267,10 +5267,10 @@ func _fill_overlay_inner() -> void:
 			_fill_schmiede()
 		"rucksack":
 			if not _cap_note("Rucksack", bag_level):
-				_shop_row("Rucksack Stufe %d / %d" % [bag_level + 1, up_cap()], "Platz %d -> %d Holz" % [bag_cap(), bag_cap() + 2], bag_price(), "bag")
+				_shop_row("Rucksack Stufe %d / %d" % [bag_level + 1, up_cap()], "Platz %d → %d Holz" % [bag_cap(), bag_cap() + 2], bag_price(), "bag")
 		"muehle":
 			if not _cap_note("Sägemühle", mill_level):
-				_shop_row("Sägemühle Stufe %d / %d" % [mill_level + 1, up_cap()], "Holzpreis x%.2f -> x%.2f" % [mill_mult(), mill_mult_at(mill_level + 1)], mill_price(), "mill")
+				_shop_row("Sägemühle Stufe %d / %d" % [mill_level + 1, up_cap()], "Holzpreis x%.2f → x%.2f" % [mill_mult(), mill_mult_at(mill_level + 1)], mill_price(), "mill")
 			if unlocked_zone >= 2:
 				_fill_market(overlay_body)
 		"hafen":
@@ -5283,7 +5283,7 @@ func _fill_overlay_inner() -> void:
 		"weg":
 			if unlocked_zone < MAX_ZONE:
 				var nz := unlocked_zone + 1
-				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s. Geld pro Stamm %s -> %s" % [ZONES[nz].wood, fmt(zone_value(unlocked_zone)), fmt(zone_value(nz))], zone_kosten(nz), "zone")
+				_shop_row("Zone %d: %s" % [nz, ZONES[nz].name], "Neue Holzart %s. Geld pro Stamm %s → %s" % [ZONES[nz].wood, fmt(zone_value(unlocked_zone)), fmt(zone_value(nz))], zone_kosten(nz), "zone")
 		"hain":
 			if unlocked_zone < 4:
 				guistil.kachel(overlay_body, "st_huette", guistil.GOLD, "Ewiger Hain", "Ab Zone 4", [], "card_off")
@@ -5304,11 +5304,11 @@ func _fill_werkbank() -> void:
 	if base_level < BASE_LEVELS.size():
 		var nb: Dictionary = BASE_LEVELS[base_level]
 		var holz: bool = wood_store >= int(nb.wood)
-		guistil.kachel(overlay_body, "au_werkbank%d" % clampi(base_level + 1, 2, 5), guistil.GOLD, "Basis: %s" % nb.name,
+		guistil.kachel(overlay_body, "au_werkbank%d" % clampi(base_level + 1, 2, 5), guistil.GOLD, "Camp: %s" % nb.name,
 			"Geld-Bonus %d %% → [color=#2f7a1f][b]%d %%[/b][/color]\nBauplatz %d m → [color=#2f7a1f][b]%d m[/b][/color]\nDazu [color=%s][b]%d Holz[/b][/color] aus der Truhe" % [int(base_bonus() * 100.0 + 0.5), int(nb.bonus * 100), int(b.radius), int(nb.radius), "#2f7a1f" if holz else "#9a3b1e", nb.wood],
 			[["Ausbauen", holz, func(): req_buy.rpc_id(1, "basis"), nb.money * geld_s()]], "card", base_level, true)
 	else:
-		guistil.kachel(overlay_body, "au_werkbank5", guistil.GOLD, "Basis: %s" % b.name, "Fertig ausgebaut: +%d %% Geld" % int(base_bonus() * 100.0 + 0.5), [], "card_max", base_level)
+		guistil.kachel(overlay_body, "au_werkbank5", guistil.GOLD, "Camp: %s" % b.name, "Fertig ausgebaut: +%d %% Geld" % int(base_bonus() * 100.0 + 0.5), [], "card_max", base_level)
 	guistil.leiste(overlay_body, "Basteln  ·  %d Holz in der Truhe" % wood_store)
 	var ra: GridContainer = guistil.raster(overlay_body)
 	for it in CRAFTS:
@@ -5344,7 +5344,7 @@ func _fill_schmiede() -> void:
 	if tool_ziel(tool_level) >= sbau.STUFE and not sbau.fertig():  # Update 88
 		guistil.kachel(overlay_body, "wz_zms", guistil.GOLD, "Als Nächstes: die KETTENSÄGE", "Die kauft man nicht, die baut man! Alle Teile kommen an die Säge-Werkbank im Viertel Handwerk & Wohnen.", [], "card_max")
 	elif not _cap_note("Werkzeug: " + tool_name(), tool_ziel(tool_level) - 1):  # der ganze Sprung muss in die Zone passen
-		_shop_row(tool_kauf_name(), "Schaden %s -> %s" % [fmt(tool_dmg()), fmt(tool_dmg_naechst())], tool_price(), "tool")
+		_shop_row(tool_kauf_name(), "Schaden %s → %s" % [fmt(tool_dmg()), fmt(tool_dmg_naechst())], tool_price(), "tool")
 		menues.schmiede_vorschau()  # Update 65: drehende Vorschau vorher/nachher
 	guistil.kachel(overlay_body, "zwerge", guistil.GOLD, "Schleifstein", "+25 % Schaden für 5 Minuten" + ("\n[color=#2f7a1f][b]Noch scharf![/b][/color]" if has_buff("scharf") else ""), [["Schärfen", true, func(): req_sharpen.rpc_id(1), sharpen_cost()]], "card", -1, true)
 	guistil.kachel(overlay_body, "tool8", guistil.GOLD, "Axt-Sammlung  %d / %d" % [aexte.owned().size(), aexte.SAMMEL.size()], "Äxte selbst schmieden und in die Hand nehmen.", [["Ansehen", true, func(): open_overlay("aexte")]], "card", -1, true)
@@ -5365,11 +5365,11 @@ func _fill_garage() -> void:
 	if magnet_level >= 10:
 		guistil.kachel(overlay_body, "st_werkstatt", guistil.GOLD, "Holz-Magnet", "Voll ausgebaut!", [], "card_max")
 	elif not _cap_note("Holz-Magnet", magnet_level):
-		_shop_row("Holz-Magnet Stufe %d" % (magnet_level + 1), "Zieht Holz zu dir: %d m -> %d m" % [int(magnet_r()), int(magnet_r() + 1.6)], magnet_price(), "magnet")
+		_shop_row("Holz-Magnet Stufe %d" % (magnet_level + 1), "Zieht Holz zu dir: %d m → %d m" % [int(magnet_r()), int(magnet_r() + 1.6)], magnet_price(), "magnet")
 	if papagei_lvl() >= PARROT_MAX:
 		guistil.kachel(overlay_body, "papagei", guistil.GOLD, "Papagei Paco", "Voll ausgebildet!", [], "card_max")
 	elif papagei_lvl() > 0:
-		_shop_row("Papagei Paco Stufe %d" % (papagei_lvl() + 1), "Holt Holz, alle %.1f s -> %.1f s" % [parrot_interval(papagei_lvl()), parrot_interval(papagei_lvl() + 1)], papagei_price(), "papagei")
+		_shop_row("Papagei Paco Stufe %d" % (papagei_lvl() + 1), "Holt Holz, alle %.1f s → %.1f s" % [parrot_interval(papagei_lvl()), parrot_interval(papagei_lvl() + 1)], papagei_price(), "papagei")
 	else:
 		_shop_row("Papagei Paco", "Holt alle %.1f s Holz für dich, bis 25 m weit." % parrot_interval(1), papagei_price(), "papagei")
 	_fill_transport()
@@ -5596,7 +5596,7 @@ func _update_goal() -> void:
 	else:
 		var m: Dictionary = specials.get(0, {})
 		var md := 0 if local_player == null else int(_flat(local_player.global_position).distance_to(_flat(mega_pos())))
-		goal_label.text = ("GEWONNEN!  Neue Runde am Ur-Altar (+25 Klingen)" if won else "ZIEL: Den MEGA-BAUM fällen!  Ganz im Norden, noch %d m (Kompass: Mega)" % md)
+		goal_label.text = ("GEWONNEN!  Neue Runde am Ur-Altar (+25 goldene Sägeblätter)" if won else "ZIEL: Den MEGA-BAUM fällen!  Ganz im Norden, noch %d m (Kompass: Mega)" % md)
 		goal_bar.value = (1.0 - m.hp / m.max) * 100.0 if not m.is_empty() else 100.0
 	var tip := ""
 	var hsum := 0
@@ -5617,9 +5617,9 @@ func _update_goal() -> void:
 	elif unlocked_zone >= FAB_ZONE and not fab_open and money >= FAB_PRICE * geld_s():
 		tip = "Tipp: Kauf das Fabrik-Gelände! Der Weg nach Osten führt hin."
 	elif wood_store == 0 and pieces.is_empty() and unlocked_zone >= 2:
-		tip = "Tipp: Leg Holz in die Holzlager und bau mit [B] eure Basis!"
+		tip = "Tipp: Leg Holz in die Holzlager und bau mit [B] euer Camp!"
 	elif won and blades_now() >= 3:
-		tip = "Tipp: Am Ur-Altar gibt's %d goldene Sägeblätter für eine neue Saison." % blades_now()
+		tip = "Tipp: Am Ur-Altar gibt es %d goldene Sägeblätter für eine neue Runde." % blades_now()
 	else:  # Update 51: wechselnde Tipps, auch zu den neuen Sachen
 		var tips := ["Tipp: Hau auf die rote, aufgeplatzte Stelle in der Rinde. Das zählt dreifach!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
 			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hör aufs Quaken!" % (leben.enten_found().size() if leben else 0),
@@ -5733,7 +5733,7 @@ func _update_goal() -> void:
 			"Tipp: Rollen sind eine Karriere: Lehrling, Geselle, Meister, Altmeister, Legende. An der Zunft-Tafel stehen deine Tagesaufgaben.",
 			"Tipp: Die kleine Karte unten rechts zeigt Wege, Stationen und deine Freunde. [M] macht sie groß, in den Einstellungen kannst du sie abschalten.",
 			"Tipp: Am Holzhof parkt ein Holzlaster. Hinten Holz aufladen, vorne einsteigen und mit WASD fahren. Im Holzhof anhalten, dann lädt er ab.",
-			"Tipp: Im Camp hängt die Ranglisten-Tafel. Daneben im Pokal-Regal steht für jeden Erfolg ein Pokal.",
+			"Tipp: Im Camp hängt die Rangliste. Daneben im Pokal-Regal steht für jeden Erfolg ein Pokal.",
 			"Tipp: Eigene MP3s ins Spielfenster ziehen und am Radio abspielen: alle Freunde hören mit.",
 			"Tipp: Am Amboss machst du die Axt besser: erst Veredeln, dann schmiedest du eine ganz neue Axt. Dabei im Takt hämmern gibt Geld zurück!",
 			"Tipp: Schau in der Schmiede auf die Esse: dort schmiedest du die nächste Waffe gegen Affen selbst.",
@@ -5748,8 +5748,8 @@ func _update_goal() -> void:
 			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
 			"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
 			"Tipp: Neben dem Talent-Baum hat jeder Spieler seinen eigenen Baum. Jedes Upgrade, das du kaufst, lässt dort einen Kristall wachsen (Kompass: Mein Baum).",
-			"Tipp: Eine neue Saison mit goldenen Sägeblättern gibt es erst, wenn ihr den Mega-Baum gefällt habt.",
-			"Tipp: Drück [K]: du hebst die Axt vor die Augen und kannst die Runen-Steine in andere Fassungen ziehen.",
+			"Tipp: Eine neue Runde mit goldenen Sägeblättern gibt es erst, wenn ihr den Mega-Baum gefällt habt.",
+			"Tipp: Drück [K]: Du hebst die Axt vor die Augen und kannst die Runen in andere Fassungen ziehen.",
 			"Tipp: Ein Upgrade geht erst auf, wenn seine Station genug Sterne hat. Sterne gibt es in der Baumeister-Hütte.",
 			"Tipp: Wo du einen Helfer absetzt, arbeitet er: Wald = Fäller, Regal = Träger, Sägebock = Säger, Baumschule = Pflanzer, Meiler = Köhler, Ausguck = Späher.",
 			"Tipp: Am Expeditions-Tor am Camp-Rand schickst du einen getragenen Helfer mit [E] in den Dschungel. Er kommt mit Samen, Edelholz und Karten-Schnipseln zurück.",
@@ -5760,23 +5760,23 @@ func _update_goal() -> void:
 			"Tipp: Bau dir ein Zelt und drück [E]: dann ist es DEIN Zelt. Hängematte und Nickerchen geben mehr Schaden.",
 			"Psst... an jeder geheimen Lichtung steht eine Puzzle-Truhe mit Runen-Rädern. Drin: Geld, ein Juwel und Harz!",
 			"Tipp: In der Schmiede gibt es die Axt-Sammlung: 20 Äxte zum Schmieden und Finden. Jede Axt an der Wand gibt dem Team +1 % Schaden!",
-			"Tipp: Schmieden im Takt: Triff das grüne Feld genau, dann wird die Axt Meisterhaft. Boss-Bäume lassen manchmal seltene Äxte fallen.",
+			"Tipp: Schmieden im Takt: Triff das grüne Feld genau, dann wird die Axt Meisterhaft. Bossbäume lassen manchmal seltene Äxte fallen.",
 			"Tipp: Die Laternen am Weg nach Norden zeigen, wie weit ihr seid. Jede freie Zone zündet eine an. Am Ende wartet der Mega-Baum.",
 			"Tipp: Der Mega-Baum wehrt sich! Über die lila Wurzelwelle springen und aus den Nuss-Schatten laufen.",
 			"Tipp: Wer den Mega-Baum fällt, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden.",
 			"Tipp: Am Tierhaus im Camp suchst du dir einen Begleiter aus: Katze (mehr Geld), Kapi (schneller) oder Eule (nachts stärker).",
 			"Tipp: Dein Begleiter läuft links neben dir. Zum Streicheln schau zu ihm runter und drück [E].",
 			"Tipp: Am Karren-Stand beim Holzlager steht deine Schubkarre. Schieb sie durch den Wald, Stämme hüpfen von selbst rein. Aber nicht zu schnell um die Kurven!",
-			"Tipp: Der Wackel-Turm neben der Mühle: jeder Stamm drauf gibt +5 % beim Verkauf. Ab 10 Stämmen kann er umkippen. Wie hoch traust du dich?",
+			"Tipp: Der Wackel-Turm neben der Sägemühle: jeder Stamm drauf gibt +5 % beim Verkauf. Ab 10 Stämmen kann er umkippen. Wie hoch traust du dich?",
 			"Tipp: Dicke Bäume lassen manchmal einen Riesenstamm fallen. Allein schleppst du ihn langsam, zu zweit geht es schnell und gibt 25 % mehr.",
 			"Tipp: Schau einen Baum an und drück [E]: du ritzt deinen Namen in die Rinde. Wer den Baum fällt, kriegt doppeltes Holzgeld.",
 			"Tipp: Rucksack voll? Lauf gegen Stämme am Boden und kick sie weg!",
 			"Tipp: Nimm einen Helfer mit [E] auf die Schulter und trag ihn in den Wald. Wo du ihn absetzt, ist sein Arbeitsposten. Im Camp abgesetzt arbeitet er wieder im Camp.",
 			"Tipp: Schau in der Baumeister-Hütte auf einen Modelltisch: mit Holz aus dem Lager und Geld baust du die Station aus. Jeder Stern erlaubt höhere Upgrades.",
 			"Tipp: Jede Station wächst mit ihren Sternen: neue Anbauten, höhere Dächer und am Ende ein Turm. Das Modell auf dem Tisch in der Baumeister-Hütte wächst mit.",
-			"Tipp: Im Bau-Modus [B] gibt es Fließbänder: Klick für Klick ziehst du ein Band vom Waldweg bis zur Mühle. Die Stämme fahren von selbst hin.",
+			"Tipp: Im Bau-Modus [B] gibt es Fließbänder: Klick für Klick ziehst du ein Band vom Waldweg bis zur Sägemühle. Die Stämme fahren von selbst hin.",
 			"Tipp: Stell einen Einwurf-Trichter an den Anfang eines Bandes. Rucksack oder Schubkarre reinkippen und das Band erledigt den Rest.",
-			"Tipp: Helfer schieben ihr Holz mit grünen Schubkarren zum nächsten Trichter, wenn der näher ist als die Mühle.",
+			"Tipp: Helfer schieben ihr Holz mit grünen Schubkarren zum nächsten Trichter, wenn der näher ist als die Sägemühle.",
 			"Tipp: Endet ein Band an der Lagerhalle oder einem Regal, landen die Stämme im Holzlager. Eine Lagerhalle fasst 120 Stämme mehr.",
 			"Tipp: Füttere und streichle deinen Begleiter, sonst wird er hungrig. Lieblingsessen zählt doppelt für die Freundschaft!",
 			"Psst... nachts leuchten Glühwürmchen-Schwärme ums Camp. Fang sie ins Glas: jedes Glas am Lagerfeuer gibt nachts +1 % Geld.",
@@ -6018,7 +6018,7 @@ func _interact_prompt() -> String:
 		"floss":
 			if t[1] == 1:
 				return "[E] Mit dem Floß zurück zum Mega-Baum"
-			return "[E] Mit dem Floss zu den Inseln" if inseln_open() else "Floß zu den Inseln: erst den Mega-Baum fällen"
+			return "[E] Mit dem Floß zu den Inseln" if inseln_open() else "Floß zu den Inseln: erst den Mega-Baum fällen"
 		"turm":
 			return "[E] Auf den Aussichtsturm klettern"
 		"mine":
@@ -7167,7 +7167,7 @@ func _server_take(sender: int, id: int) -> void:
 		_found_page(sender)
 	else:
 		_give(sender, type, 1)
-		_tell(sender, "%s eingesammelt! [Tab] Inventar" % ITEMS[type].name)
+		_tell(sender, "%s eingesammelt! [Tab] Rucksack" % ITEMS[type].name)
 		book_add("item_" + type)
 	drop_val.erase(id)
 	drop_zone.erase(id)
@@ -7402,10 +7402,10 @@ func req_buy(kind: String) -> void:
 			what = "einen größeren Rucksack"
 		"mill":
 			if mill_level >= up_cap():
-				_tell(sender, "Die Mühle ist für diese Zone voll. Die nächste Zone gibt 5 neue Stufen!")
+				_tell(sender, "Die Sägemühle ist für diese Zone voll. Die nächste Zone gibt 5 neue Stufen!")
 				return
 			price = mill_price()
-			what = "eine schnellere Mühle"
+			what = "eine schnellere Sägemühle"
 		"zone":
 			if unlocked_zone >= MAX_ZONE:
 				return
@@ -7456,7 +7456,7 @@ func req_buy(kind: String) -> void:
 			if base_level >= BASE_LEVELS.size():
 				return
 			price = BASE_LEVELS[base_level].money * geld_s()
-			what = "den Basis-Ausbau zur " + BASE_LEVELS[base_level].name
+			what = "den Camp-Ausbau: " + BASE_LEVELS[base_level].name
 			if wood_store < int(BASE_LEVELS[base_level].wood):
 				_tell(sender, "Zu wenig Holz in der Truhe! Ihr braucht %d." % BASE_LEVELS[base_level].wood)
 				return
@@ -7518,7 +7518,7 @@ func req_buy(kind: String) -> void:
 	elif kind == "weapon":
 		craft_anim.rpc_id(sender, str(WEAPONS[weapon_level - 1].model), "NEU: " + str(WEAPONS[weapon_level - 1].name), "schmieden")
 	if kind == "zone":
-		var tips := {2: "NEU: Holz-Auktion, Glücksrad, Holzmarkt und das Export-Luftschiff!", 3: "NEU: Ewiger Hain, die FABRIK (Weg nach Osten) und die erste Waffe in der Schmiede!", 5: "NEU: Am Ur-Altar könnt ihr eine neue Saison starten (Prestige)!",
+		var tips := {2: "NEU: Holz-Auktion, Glücksrad, Holzmarkt und das Export-Luftschiff!", 3: "NEU: Ewiger Hain, die FABRIK (Weg nach Osten) und die erste Waffe in der Schmiede!", 5: "NEU: Am Ur-Altar könnt ihr eine neue Runde starten!",
 			4: "NEU: Die MINE südlich vom Camp ist offen (Kompass: Mine)! Erze abbauen und in der Zwergen-Schmiede verarbeiten.",
 			7: "NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
 		if tips.has(unlocked_zone):
@@ -8511,9 +8511,9 @@ func can_place(type: int, p: Vector3) -> String:
 	if type < 0 or type >= PIECES.size():
 		return "?"
 	if PIECES[type].lvl > base_level:
-		return "Braucht Basis-Stufe %s" % BASE_LEVELS[PIECES[type].lvl - 1].name
+		return "Braucht Camp-Stufe %s" % BASE_LEVELS[PIECES[type].lvl - 1].name
 	if _dist_c(p) > BASE_LEVELS[base_level - 1].radius and not (foerder and foerder.draussen_ok(type, p)):  # Update 93: Trichter an Waldwegen
-		return "Zu weit weg vom Camp (Basis ausbauen = mehr Platz)"
+		return "Zu weit weg vom Camp (Camp ausbauen = mehr Platz)"
 	for k in station_pos:
 		if p.y < 2.5 and _flat(p).distance_to(_flat(station_pos[k])) < 4.0 + PIECES[type].r:
 			return "Zu nah an einem Gebäude"
@@ -8681,13 +8681,13 @@ func _update_trophies() -> void:
 			lm.emission = BOSSES[b].leaf * 0.3
 	var st: Node3D = station_nodes.get("trophaeen")
 	if st and st.has_node("lbl"):
-		st.get_node("lbl").text = "TROPHÄEN\n%d Boss-Bäume: +%d%% Geld" % [trophies.size(), trophies.size() * 5]
+		st.get_node("lbl").text = "TROPHÄEN\n%d Bossbäume: +%d%% Geld" % [trophies.size(), trophies.size() * 5]
 
 
 func _update_base_visuals() -> void:
 	var st: Node3D = station_nodes.get("werkbank")
 	if st and st.has_node("lbl"):
-		st.get_node("lbl").text = "WERKBANK  (Basis: %s)\nSchau auf die Bank" % BASE_LEVELS[base_level - 1].name
+		st.get_node("lbl").text = "WERKBANK  (Camp: %s)\nSchau auf die Bank" % BASE_LEVELS[base_level - 1].name
 	_fill_racks()
 
 
@@ -8857,10 +8857,10 @@ const FAB_HALF := 13.0
 const FAB_PRICE := 15000.0
 const FAB_ZONE := 4
 const MACHINES := [
-	{"key": "saege", "name": "Bandsäge", "desc": "1 Stamm -> 2 Bretter + Sägespäne", "rate": 1.0, "price": 4000.0},
-	{"key": "recycler", "name": "Recycler", "desc": "3 Sägespäne -> 1 Pellet (Ofen-Brennstoff)", "rate": 1.2, "price": 3000.0},
-	{"key": "ofen", "name": "Trocken-Ofen", "desc": "Brett -> Trockenbrett (x1.35 Wert). Ohne Pellets nur 25 % Tempo", "rate": 1.6, "price": 7000.0},
-	{"key": "schreiner", "name": "Schreinerei", "desc": "3 Trockenbretter -> 1 Möbelstück (x1.8 Wert)", "rate": 0.45, "price": 15000.0},
+	{"key": "saege", "name": "Bandsäge", "desc": "1 Stamm → 2 Bretter + Sägespäne", "rate": 1.0, "price": 4000.0},
+	{"key": "recycler", "name": "Recycler", "desc": "3 Sägespäne → 1 Pellet (Ofen-Brennstoff)", "rate": 1.2, "price": 3000.0},
+	{"key": "ofen", "name": "Trocken-Ofen", "desc": "Brett → Trockenbrett (x1.35 Wert). Ohne Pellets nur 25 % Tempo", "rate": 1.6, "price": 7000.0},
+	{"key": "schreiner", "name": "Schreinerei", "desc": "3 Trockenbretter → 1 Möbelstück (x1.8 Wert)", "rate": 0.45, "price": 15000.0},
 	{"key": "kiste", "name": "Verkaufskiste", "desc": "Verkauft fertige Ware automatisch", "rate": 2.5, "price": 2000.0},
 ]
 const POWER := [
@@ -9476,7 +9476,7 @@ const PRESTIGE_ZONE := 7
 const TALENTS := {
 	"axt": {"name": "Scharfe Klinge", "desc": "+20 % Schaden", "max": 20},
 	"helfer": {"name": "Fleißige Helfer", "desc": "Helfer arbeiten 5 % schneller", "max": 5},  # Helfer-Plan: Nebenbonus
-	"start": {"name": "Startkapital", "desc": "Mehr Startgeld in jeder Saison", "max": 10},
+	"start": {"name": "Startkapital", "desc": "Mehr Startgeld in jeder Runde", "max": 10},
 	"rucksack": {"name": "Riesen-Rucksack", "desc": "+5 Plätze im Rucksack", "max": 10},
 	"krit": {"name": "Adlerauge", "desc": "Kritische Treffer +0.5x stärker", "max": 6},
 	"gold": {"name": "Goldglück", "desc": "Goldbäume kommen 30 % öfter", "max": 8},
@@ -9550,7 +9550,7 @@ func req_prestige() -> void:
 	if not multiplayer.is_server():
 		return
 	if not won:  # Update 102 (Adrian: "prestige erst wenn man das ende erreicht"): erst nach dem Mega-Baum
-		_tell(_sender(), "Neue Saison gibt es erst, wenn ihr den Mega-Baum gefällt habt.")
+		_tell(_sender(), "Eine neue Runde gibt es erst, wenn ihr den Mega-Baum gefällt habt.")
 		return
 	var got := blades_now()
 	if got <= 0:
@@ -9602,7 +9602,7 @@ func req_prestige() -> void:
 	if specials.has(0):
 		set_special_hp.rpc(0, MEGA_HP)
 	sync_fab.rpc(_fab_data())
-	_send_team(0, "NEUE SAISON %d! Das Team hat %d goldene Sägeblätter bekommen (jetzt %d = +%d %% Geld)." % [season, got, blades, blades * 10])
+	_send_team(0, "NEUE RUNDE %d! Das Team hat %d goldene Sägeblätter bekommen (jetzt %d = +%d %% Geld)." % [season, got, blades, blades * 10])
 	save_game()
 
 
@@ -9617,7 +9617,7 @@ func new_season(s: int) -> void:
 	draussen.insel.abbruch()
 	if local_player:
 		local_player.global_position = SPAWN + Vector3(randf_range(-1.8, 1.8), 0, 0)
-		float_text(local_player.global_position + Vector3(0, 3, 0), "SAISON %d" % s, Color(1, 0.85, 0.2), 140)
+		float_text(local_player.global_position + Vector3(0, 3, 0), "RUNDE %d" % s, Color(1, 0.85, 0.2), 140)
 		chips(local_player.global_position + Vector3(0, 2, 0), Color(1, 0.8, 0.2), 40)
 	play_sfx("buy", null, 4.0, 0.7)
 
@@ -9736,7 +9736,7 @@ func _build_altar(camp: Node3D) -> void:
 		fl.position = f.position + Vector3(0, 0.4, 0)
 		piv.add_child(fl)
 		fires.append(fl)
-	var l := _label("UR-ALTAR\n[E] Neue Saison & Talente", Vector3(0, 6.2, 0), st, 80)
+	var l := _label("UR-ALTAR\n[E] Neue Runde & Talente", Vector3(0, 6.2, 0), st, 80)
 	l.name = "lbl"
 	altar_fx = {"st": piv, "blade": blade, "light": light, "runes": runes, "minis": minis, "fires": fires, "lbl": l}
 
@@ -9769,7 +9769,7 @@ func _altar_tick(delta: float) -> void:
 			m.rotation = Vector3(0, -an, t * 3.0)
 	for fl in altar_fx.fires:
 		fl.light_energy = 0.7 + randf() * 0.25
-	altar_fx.lbl.text = "UR-ALTAR\n%s" % ("[E] Neue Saison bereit! +%d Blätter" % blades_now() if ready else "[E] Neue Saison & Talente")
+	altar_fx.lbl.text = "UR-ALTAR\n%s" % ("[E] Neue Runde bereit! +%d Blätter" % blades_now() if ready else "[E] Neue Runde & Talente")
 	altar_fx.lbl.modulate = Color(1, 0.85, 0.3) if ready and int(t * 2.0) % 2 == 0 else Color.WHITE
 
 
@@ -9778,7 +9778,7 @@ var altar_tab := 0
 
 ## Update 56: Altar-Fenster mit zwei Reitern (vorher alles auf einer Seite, der Baum war abgeschnitten)
 func _fill_altar() -> void:
-	overlay_title.text = "SAISON %d" % season
+	overlay_title.text = "RUNDE %d" % season
 	var now := blades_now()
 	var ra: GridContainer = guistil.raster(overlay_body)
 	guistil.kachel(ra, "ur_blatt", guistil.GOLD, "%d goldene Sägeblätter" % blades, "Ihr habt [b]+%d %%[/b] Geld für immer." % (blades * 10), [], "card_max")
@@ -9786,7 +9786,7 @@ func _fill_altar() -> void:
 	var base := int(floor(sqrt(season_earned / 50000.0)))
 	var next_at := pow(float(base + 1), 2.0) * 50000.0
 	var prev_at := pow(float(base), 2.0) * 50000.0
-	guistil.leiste(overlay_body, "Neue Saison")
+	guistil.leiste(overlay_body, "Neue Runde")
 	var pv := VBoxContainer.new()
 	pv.add_theme_constant_override("separation", 8)
 	_card(overlay_body).add_child(pv)
@@ -9794,11 +9794,11 @@ func _fill_altar() -> void:
 	guistil.balken(pv, season_earned - prev_at, next_at - prev_at, "", Color(1, 0.75, 0.2))
 	guistil.absatz(pv, "Nächstes Blatt bei [b]%s[/b] verdientem Geld (jetzt %s). Mega-Baum gefällt: +25 Blätter." % [fmt(next_at), fmt(season_earned)])
 	var two: GridContainer = guistil.raster(overlay_body)
-	guistil.kachel(two, "st_truhe", Color(0.55, 0.8, 0.4), "Das bleibt", "Basis, Truhe, Trophäen, Talente, Blätter", [])
+	guistil.kachel(two, "st_truhe", Color(0.55, 0.8, 0.4), "Das bleibt", "Camp, Truhe, Trophäen, Talente, Blätter", [])
 	guistil.kachel(two, "tool0", Color(0.9, 0.5, 0.35), "Das fängt neu an", "Geld, Werkzeug, Zonen, Helfer, Maschinen", [], "card_off")
 	var can := won and now > 0
 	var confirm := prestige_confirm > Time.get_ticks_msec()
-	var b: Button = guistil.knopf(overlay_body, "Wirklich? Nochmal klicken!" if confirm else "NEUE SAISON STARTEN  (+%d Blätter)" % now, can, func():
+	var b: Button = guistil.knopf(overlay_body, "Wirklich? Nochmal klicken!" if confirm else "NEUE RUNDE STARTEN  (+%d Blätter)" % now, can, func():
 		if prestige_confirm > Time.get_ticks_msec():
 			prestige_confirm = 0
 			req_prestige.rpc_id(1)
@@ -9809,7 +9809,7 @@ func _fill_altar() -> void:
 	b.custom_minimum_size = Vector2(420, 58)
 	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	if not can:
-		guistil.hinweis(overlay_body, "Geht erst, wenn ihr den Mega-Baum gefällt habt." if not won else "Verdient erst etwas Geld in dieser Saison.").horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		guistil.hinweis(overlay_body, "Geht erst, wenn ihr den Mega-Baum gefällt habt." if not won else "Verdient erst etwas Geld in dieser Runde.").horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 
 ## Talentbaum als echter Baum: Stamm unten, drei Aeste, runde Knoten mit Icons und Fortschrittsring
@@ -11269,7 +11269,7 @@ func _selftest() -> void:
 				hmarkt.trage_tick()
 				hmarkt.req_absetzen()
 				if hmarkt.traeger.has(0) or hw_job(prog.hw[0]) != ziel[0]:
-					f96.append("%s -> %s" % [ziel[0], hw_job(prog.hw[0])])
+					f96.append("%s → %s" % [ziel[0], hw_job(prog.hw[0])])
 			_player(1).position = sp96
 			hmarkt.traeger.clear()
 			prog.hw[0].task = "faellen"
@@ -14023,7 +14023,7 @@ func book_entries() -> Array:
 	var out := []
 	for z in range(1, ZONES.size()):
 		out.append(["holz_%d" % z, ZONES[z].wood, "riesenpilz" if z > MAX_ZONE else "tool0"])
-	out.append(["inseln", "Mit dem Floss zu den Inseln", "floss"])
+	out.append(["inseln", "Mit dem Floß zu den Inseln", "floss"])
 	out.append(["aussicht", "Aussichtsturm im Dschungel-Dorf", "insel"])
 	out.append(["seilbahn", "Seilbahn vom Schnee-Berg", "insel"])
 	for k in ETAGEN.size():
@@ -14043,7 +14043,7 @@ func book_entries() -> Array:
 	out.append(["waechter", "Wächter-Baum gefällt", "x_waechter"])  # Update 72
 	out.append(["expedition", "Expedition ins Nebeltal geschafft", "x_waechter"])
 	out.append(["nebelriese", "Nebel-Riese gefällt", "x_waechter"])  # Update 116
-	out.append(["gross", "Grossauftrag geschafft", "auftrag"])
+	out.append(["gross", "Großauftrag geschafft", "auftrag"])
 	for k in ITEMS:
 		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists("res://icons/item_%s.png" % k) else ""])
 	for i in WEAPONS.size():
@@ -14143,7 +14143,7 @@ func _prog_day_check() -> void:
 		var item: String = STREAK_GIFTS[day]
 		for peer in _all_peers():
 			_give(peer, item, 1 if day < 7 else 2)
-		_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Morgen gibt's mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
+		_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Morgen gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
 		play_fanfare.rpc()
 	sync_prog.rpc(prog)
 
@@ -14192,7 +14192,7 @@ func prog_event(kind: String, amount: float) -> void:
 			q.have = minf(q.goal, q.have + amount)
 			changed = true
 			if q.have >= q.goal:
-				notify.rpc("AUFGABE GESCHAFFT: %s! Belohnung im Inventar [Tab] abholen." % quest_text(q))
+				notify.rpc("AUFGABE GESCHAFFT: %s! Hol dir die Belohnung im Rucksack [Tab]." % quest_text(q))
 				play_fanfare.rpc()
 	if changed and (kind != "geld" or Engine.get_process_frames() % 60 == 0):
 		sync_prog.rpc(prog)
@@ -15179,7 +15179,7 @@ func req_upg(k: String) -> void:
 
 
 func _fill_upgrades() -> void:
-	overlay_title.text = "ERFINDER"
+	overlay_title.text = "BAUMEISTER-HÜTTE"
 	var namen := []
 	for i in UPG_CATS.size():
 		var can := 0
@@ -15321,7 +15321,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"weltkarte": "Hier siehst du alle Zonen und deine Freunde.",
 	"team": "Winken, schenken, tauschen und zuschauen.",
 	"tagebuch": "Alles, was ihr geschafft habt und was noch fehlt.",
-	"geheim": "Pssst! Pflanzen, ernten, mischen: lange Boosts.",
+	"geheim": "Psst! Pflanzen, ernten, mischen: Das macht dich lange stark.",
 	"fritz": "Fritz spielt dein Lied für alle. Dabei gibt es +10 % Geld.",
 	"brief": "Jeden Tag kommt ein neuer Brief.",
 	"eckbrief": "Karl war vor dir hier.",
@@ -15335,7 +15335,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"puzzle": "Alle drei Räder müssen das gleiche Zeichen zeigen.",
 	"aexte": "Jede Axt an der Wand: +1 % Schaden fürs Team.",
 	"beute": "Nimm deine beste Axt in die Hand.",
-	"denkmal": "Hier steht jede Crew, die den Mega-Baum gefällt hat.",
+	"denkmal": "Hier steht jedes Team, das den Mega-Baum gefällt hat.",
 	"tierhaus": "Ein Tier begleitet dich und hilft dir.",
 	"opa": "Opa erzählt, und er hat Arbeit für euch.",
 	"bild": "Ein altes Bild. Es verrät, wo ein Schatz liegt.",
@@ -18031,12 +18031,12 @@ const ERFOLGE := [
 	["zone10", "Wo noch keiner war", "Zone 15 freigeschaltet."],
 	["mio", "Millionär", "1 Mio Geld verdient."],
 	["mrd", "Milliardär", "1 Mrd Geld verdient."],
-	["blatt", "Neuanfang", "Erstes goldenes Sägeblatt (Prestige)."],
+	["blatt", "Neuanfang", "Das erste goldene Sägeblatt bekommen."],
 	["buch10", "Sammler", "10 Einträge im Sammelbuch."],
 	["licht5", "Entdecker", "5 geheime Lichtungen gefunden."],
 	["seiten", "Die ganze Legende", "Alle 12 Tagebuch-Seiten gefunden."],
 	["helfer20", "Chef vom Ganzen", "20 Helfer eingestellt."],
-	["basis3", "Baumeister", "Basis auf Stufe 3 gebracht."],
+	["basis3", "Baumeister", "Camp auf Stufe 3 gebracht."],
 	["team", "Zusammen stark", "Mit mindestens 2 Leuten gespielt."],
 	["kapi", "Reiter", "Das Reittier Kapi gekauft."],
 ]
@@ -18749,7 +18749,7 @@ func _clear_camp(announce: bool) -> void:
 		t_state[i] = 2
 	set_tree_states.rpc(ids, 2)
 	if announce:
-		notify.rpc("Die Basis wächst: %d Bäume rund ums Camp sind weg. Mehr Platz zum Bauen!" % ids.size())
+		notify.rpc("Das Camp wächst: %d Bäume am Rand sind weg. Mehr Platz zum Bauen!" % ids.size())
 
 
 func _camp2_piece(type: int, n: Node3D, collide: bool) -> void:
@@ -20112,26 +20112,26 @@ func _cap_levels() -> void:
 	if tool_level > cap:
 		for l in range(cap, tool_level):
 			refund += 90.0 * pow(1.62, l)
-		cut.append("Werkzeug %d -> %d" % [tool_level + 1, cap + 1])
+		cut.append("Werkzeug %d → %d" % [tool_level + 1, cap + 1])
 		tool_level = cap
 	if bag_level > cap:
 		for l in range(cap, bag_level):
 			refund += 70.0 * pow(1.55, l)
-		cut.append("Rucksack %d -> %d" % [bag_level, cap])
+		cut.append("Rucksack %d → %d" % [bag_level, cap])
 		bag_level = cap
 	if mill_level > cap:
 		for l in range(cap, mill_level):
 			refund += 140.0 * pow(1.6, l)
-		cut.append("Mühle %d -> %d" % [mill_level, cap])
+		cut.append("Sägemühle %d → %d" % [mill_level, cap])
 		mill_level = cap
 	if magnet_level > mini(10, cap):
-		cut.append("Magnet %d -> %d" % [magnet_level, mini(10, cap)])
+		cut.append("Magnet %d → %d" % [magnet_level, mini(10, cap)])
 		magnet_level = mini(10, cap)
 	for i in HELPERS.size():  # Update 39: begrenzte Begleiter
 		if int(helpers[i]) > HELPER_MAX:
 			for k in range(HELPER_MAX, int(helpers[i])):
 				refund += HELPERS[i].price * pow(1.22, k)
-			cut.append("%s %d -> %d" % [HELPERS[i].name, int(helpers[i]), HELPER_MAX])
+			cut.append("%s %d → %d" % [HELPERS[i].name, int(helpers[i]), HELPER_MAX])
 			helpers[i] = HELPER_MAX
 	var wl := 0  # Update 39: Waffen erst spaeter
 	while wl < WEAPONS.size() and int(WEAPONS[wl].zone) <= unlocked_zone:
@@ -20139,7 +20139,7 @@ func _cap_levels() -> void:
 	if weapon_level > wl:
 		for k in range(wl, weapon_level):
 			refund += float(WEAPONS[k].price)
-		cut.append("Waffen %d -> %d" % [weapon_level, wl])
+		cut.append("Waffen %d → %d" % [weapon_level, wl])
 		weapon_level = wl
 	if cut.is_empty():
 		return
@@ -21452,7 +21452,7 @@ func _insel_use(t: Array) -> void:
 			if t[1] == 1:
 				_fade(func(): teleport_to(FLOSS_POS + Vector3(0, 0, 4.0)))
 			elif not inseln_open():
-				notify_local("Das Floss legt erst ab, wenn ihr den Mega-Baum gefällt habt.")
+				notify_local("Das Floß legt erst ab, wenn ihr den Mega-Baum gefällt habt.")
 			else:
 				_fade(func(): _ride_start("floss", SEA_A, DOCK_END + Vector3(0, -0.05, 3.5), 5.0, 0.0))
 		"turm":

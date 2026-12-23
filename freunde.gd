@@ -197,7 +197,7 @@ func req_trade(to: int, gi: String, gn: int, wi: String, wn: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func trade_offer(id: int, from: String, gi: String, gn: int, wi: String, wn: int) -> void:
 	offers[id] = {"from": from, "gi": gi, "gn": gn, "wi": wi, "wn": wn}
-	main.notify_local("%s will handeln: %d %s gegen %d %s.  [T] Team -> Handeln" % [from, gn, main.ITEMS[gi].name, wn, main.ITEMS[wi].name])
+	main.notify_local("%s will handeln: %d %s gegen %d %s.  [T] Team → Handeln" % [from, gn, main.ITEMS[gi].name, wn, main.ITEMS[wi].name])
 	main.play_sfx("ping", null, -4.0)
 	if main.overlay_kind == "team":
 		main._fill_overlay()
@@ -556,4 +556,4 @@ func _fill_statistik() -> void:
 			var v := float(st[n].get(k, 0))
 			var top := v > 0.0 and v >= best and names.size() > 1
 			g._label(grid, (main.fmt(v) if k == "geld" else str(int(v))) + (" ★" if top else ""), 18, main.guistil.GRUEN if top else main.guistil.INK, top)
-	g.hinweis(body, "★ = der Beste im Team. Gezählt wird über alle Saisons.")
+	g.hinweis(body, "★ = der Beste im Team. Gezählt wird über alle Runden.")

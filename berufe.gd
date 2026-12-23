@@ -21,7 +21,7 @@ const INFO := {
 	"traeger": {"name": "Träger", "ort": "am Rohstoff-Regal", "text": "Sammelt liegende Stämme und bringt Edelholz zum Holzhof."},
 	"saeger": {"name": "Säger", "ort": "am Sägebock", "text": "Sägt Bretter und stapelt sie."},
 	"pflanzer": {"name": "Pflanzer", "ort": "an der Baumschule", "text": "Pflanzt und gießt. Aus Samen wird Edelholz, sonst wächst ein gefällter Baum nach."},
-	"koehler": {"name": "Köhler", "ort": "am Kohlenmeiler", "text": "Hält den Meiler in Gang. Die Holzkohle kommt ins Rohstoff-Regal."},
+	"koehler": {"name": "Köhler", "ort": "am Meiler", "text": "Hält den Meiler in Gang. Die Holzkohle kommt ins Rohstoff-Regal."},
 	"spaeher": {"name": "Späher", "ort": "auf dem Ausguck", "text": "Schaut in den Dschungel: Erkundungen gehen schneller."},
 	"": {"name": "Ohne Arbeit", "ort": "am Feuer", "text": "Wartet am Feuer, bis du ihn an einen Arbeitsort trägst."},
 }
@@ -467,7 +467,7 @@ func meiler_runde(wer: String) -> bool:
 		var r: Dictionary = main.prog.get("regal", {})
 		r.kohle = int(r.get("kohle", 0)) + MEILER_KOHLE
 		main.prog.regal = r
-		main._send_team(0, "Der Kohlenmeiler ist durch: %s hat %d Holzkohle ins Rohstoff-Regal gebracht." % [wer, MEILER_KOHLE])
+		main._send_team(0, "Der Meiler ist durch: %s hat %d Holzkohle ins Rohstoff-Regal gebracht." % [wer, MEILER_KOHLE])
 		meiler_fx.rpc()
 	main.prog.meiler = m
 	if fertig:
@@ -696,7 +696,7 @@ func _karte() -> void:
 		st.fremd = [bschule.global_position + Vector3(0, 1.6, 0), main.icon_tex("item_samen"), "[b]Baumschule[/b]  (Pflanzer: %s)\n%d Setzlinge wachsen, davon %d Edel-Setzlinge, %d reif.\nSamen im Rohstoff-Regal: [b]%d[/b]\n[color=#6b4a1e]Samen bringen Helfer von der Erkundung mit.[/color]" % [_wer("pflanzer"), nw, ne, nr, main.regal.menge("samen") if main.regal else 0]]
 		return
 	if _schaut(meiler.global_position + Vector3(0, 0.8, 0), 6.5, 0.9):
-		st.fremd = [meiler.global_position + Vector3(0, 2.4, 0), main.icon_tex("item_kohle"), "[b]Kohlenmeiler[/b]  (Köhler: %s)\nGlut: %d / %d Runden, dann %d Holzkohle ins Rohstoff-Regal." % [_wer("koehler"), int(main.prog.get("meiler", {}).get("p", 0)), MEILER_N, MEILER_KOHLE]]
+		st.fremd = [meiler.global_position + Vector3(0, 2.4, 0), main.icon_tex("item_kohle"), "[b]Meiler[/b]  (Köhler: %s)\nGlut: %d / %d Runden, dann %d Holzkohle ins Rohstoff-Regal." % [_wer("koehler"), int(main.prog.get("meiler", {}).get("p", 0)), MEILER_N, MEILER_KOHLE]]
 		return
 	erk.karte()
 

@@ -1251,7 +1251,7 @@ func selbsttest() -> Array:
 		req_hau("schmiede")
 		req_hau("schmiede")  # zu schnell: zählt nicht
 		if absf(offen().schmiede[0] - (r - SCHLAG)) > 0.01:
-			f.append("baustelle: mithämmern %s -> %s" % [r, offen().schmiede[0]])
+			f.append("baustelle: mithämmern %s → %s" % [r, offen().schmiede[0]])
 		_host(500.0)
 		if not steht("schmiede") or zu("schmiede") or not sn.visible or not offen().is_empty() \
 				or sn.find_children("*", "CollisionObject3D", true, false).filter(func(c): return c.collision_layer != 0).is_empty():
