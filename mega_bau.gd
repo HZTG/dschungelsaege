@@ -255,6 +255,7 @@ func bauen(ende: bool) -> void:
 	for t in ["MTWolkenmeer", "MTCampblick"]:
 		teil(t, g.node, Vector3.ZERO, 0.0, AUSSEN)
 		teile[t].cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		teile[t].material_override = klar_stoff()
 	teile.MTCampblick.position = M.P(0, 205, 99)
 	for e in 5:
 		teil("MHeim%d" % e, stock[e])
@@ -281,6 +282,14 @@ func liegt(an: bool) -> void:
 		zeig(t, an)
 
 
+## wie blick_stoff, aber ohne Dunst: Wolkenmeer und Camp sind weit weg und sollen trotzdem leuchten
+func klar_stoff() -> ShaderMaterial:
+	var m: ShaderMaterial = main.zonen.blick_stoff.duplicate()
+	m.shader = m.shader.duplicate()
+	m.shader.code = m.shader.code.replace("render_mode ", "render_mode fog_disabled, ")
+	return m
+
+
 ## Das Harz-Herz steigt mit dem Team von Etage zu Etage
 func herz_ort(st: int, p: int) -> void:
 	var e := clampi(st - 1, 0, 4)
@@ -301,6 +310,6 @@ func sicht(kam: Vector3) -> void:
 		var nah: bool = weit < 75.0 and h > -30.0 and h < 34.0 if e < 3 else h > -60.0 and h < 70.0 and weit < 160.0
 		if stock[e].visible != nah:
 			stock[e].visible = nah
-	var hoch := kam.y > 90.0
+	var hoch := kam.y > 80.0
 	for t in ["MTWolkenmeer", "MTCampblick"]:
 		teile[t].visible = hoch

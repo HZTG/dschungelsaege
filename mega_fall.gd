@@ -164,6 +164,10 @@ func waldrueck() -> void:
 	main.draussen.insel.roden()
 
 
+func hier_(p: Vector3) -> Vector3:
+	return g.hier(p).snapped(Vector3.ONE)
+
+
 func selbsttest() -> Array:
 	var f := []
 	if neigung(0.0) > 0.1 or absf(neigung(BUMS) - 90.0) > 0.1 or neigung(3.0) > 3.0:
@@ -175,4 +179,21 @@ func selbsttest() -> Array:
 	var q := M.P(M.LIEG_W, 1.0)
 	if absf(l.x * -q.z + l.z * q.x) < BREIT + 8.0:
 		f.append("mega fällt auf die Werft %.1f" % absf(l.x * -q.z + l.z * q.x))
+	# nichts Festes steht im Baum oder dort, wo er hinfällt
+	var fest := []
+	for p in main._truck_spots(main.MAX_ZONE):
+		fest.append(["Laster", p, 5.0])
+	for p in main.TEMPLES:
+		fest.append(["Tempel", p, 8.0])
+	fest.append_array([["Lichtung", main.lichtung_pos(main.MAX_ZONE), 9.0], ["Posten", main.draussen.posten.spot(main.MAX_ZONE).pos, 7.0], ["Wächter", main.waechter.waechter_pos(main.MAX_ZONE), 8.0], ["Floß", main.FLOSS_POS, 4.0],
+		["Zonenfigur", main._flat(main.funktionen.zonenleute.ort(main.MAX_ZONE).p), 2.0]])
+	for mo in [main.finale, main.tiere, main.freunde, main.geschichten, main.minen2, main.feste, main.waechter, main.wz2, main.totems]:
+		for c in mo.clear_spots():
+			fest.append([mo.name, main._flat(c[0]), 1.5])
+	for c in main.draussen.wald.kreise() + main.draussen.spaet.opa.kreise() + main.draussen.ecken.kreise() + main.draussen.verborgen.kreise():
+		fest.append(["Ort", main._flat(c[0]), float(c[1])])
+	for e in fest:
+		var ab: float = M.streifen_ab(e[1], main.mega_pos())
+		if main._flat(e[1]).distance_to(main._flat(main.mega_pos())) < 26.0 + e[2] or ab < BREIT + e[2]:
+			f.append("mega: %s steht im Weg, %s, Abstand %.1f" % [e[0], hier_(e[1]), ab])
 	return f

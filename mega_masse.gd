@@ -66,3 +66,10 @@ static func etage(h: float) -> int:
 		if h > ETAGE[i] - 1.2:
 			e = i
 	return e
+
+
+## Abstand von p (Welt, flach) zur Mittellinie des Streifens, auf den der Baum fällt. Der Baum schaut zum Camp (Welt +Z)
+static func streifen_ab(p: Vector3, mega: Vector3) -> float:
+	var hin := -P(LIEG_W, 1.0)
+	var d := Vector3(p.x - mega.x, 0, p.z - mega.z)
+	return (d - hin * clampf(d.dot(hin), 0.0, 185.0)).length()
