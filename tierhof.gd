@@ -109,11 +109,11 @@ func _host_takt(dt: float) -> void:
 ## Freier Fleck neben einem Weg in einer Zone, die schon offen ist
 func nest_suchen() -> Vector3:
 	var zl: Node = fk.zonenleute
-	for i in 500:
+	for i in 2000:  # in Zone 2 ist nur etwa jeder hundertste Fleck frei
 		var z := randi_range(2, clampi(main.unlocked_zone, 2, 9))  # jedes Mal neu, manche Zone ist zu dicht
 		var q: float = lerpf(main.ZR[z - 1], main.ZR[z], randf_range(0.2, 0.8))
 		var a: float = main.trail_angle(randi() % main.TRAILS, main._eucl_c(main._at_q(0.0, q)))
-		var p: Vector3 = main._flat(main._at_q(a, q)) + Vector3(-sin(a), 0, cos(a)) * randf_range(6.0, 13.0) * (1.0 if randf() < 0.5 else -1.0)
+		var p: Vector3 = main._flat(main._at_q(a, q)) + Vector3(-sin(a), 0, cos(a)) * randf_range(6.0, 13.0 if i < 500 else 26.0) * (1.0 if randf() < 0.5 else -1.0)
 		if p.distance_to(main._flat(zl.ort(z).p)) > 18.0 and zl._frei(p, 1.6, z) and not main._tree_near(p, 1.0):
 			return p
 	return Vector3.INF
@@ -455,32 +455,6 @@ func selbsttest() -> Array:
 		lp.reittier = war[1]
 	if nest_suchen() == Vector3.INF:
 		f.append("tierhof kein Platz fürs Nest")
-	var n := {}
-	var zl: Node = fk.zonenleute
-	for i in 400:
-		var z := randi_range(2, clampi(main.unlocked_zone, 2, 9))
-		var q: float = lerpf(main.ZR[z - 1], main.ZR[z], randf_range(0.2, 0.8))
-		var a: float = main.trail_angle(randi() % main.TRAILS, main._eucl_c(main._at_q(0.0, q)))
-		var p: Vector3 = main._flat(main._at_q(a, q)) + Vector3(-sin(a), 0, cos(a)) * randf_range(6.0, 13.0) * (1.0 if randf() < 0.5 else -1.0)
-		var g := []
-		if p.distance_to(main._flat(zl.ort(z).p)) <= 18.0: g.append("ort")
-		if main.zone_at(p) != z: g.append("zone")
-		if main._on_trail(p, 3.1): g.append("weg")
-		for x in zl._bauten:
-			if main._flat(p).distance_to(main._flat(x[0])) < float(x[1]) + 2.6: g.append("bau%s" % str(x))
-		var d: Node = main.draussen
-		if d.posten.frei_halten(p): g.append("posten")
-		if d.karawane.frei_halten(p): g.append("karawane")
-		if d.spaet.eigen_frei_halten(p, 1.6): g.append("spaet")
-		if d.ecken.frei_halten(p, 1.6): g.append("ecken")
-		if d.bahn.frei_halten(p, 1.6): g.append("bahn")
-		if d.verborgen.frei_halten(p, 1.6): g.append("verborgen")
-		if not main.zonen._frei_hash(p, 1.6): g.append("hash")
-		if main._tree_near(p, 1.0): g.append("baum")
-		if not zl._frei(p, 1.6, z): g.append("nichtfrei")
-		for k in g: n[k] = n.get(k, 0) + 1
-		if g.is_empty(): n["FREI"] = n.get("FREI", 0) + 1
-	print("NESTDIAG uz=", main.unlocked_zone, " ", n)
 	if alt == null:
 		main.prog.erase("eier")
 	else:
