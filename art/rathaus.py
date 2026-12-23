@@ -2,7 +2,10 @@
 from kit170 import *
 WARM = mat("Lampe", (1.0, 0.85, 0.45), 0.0, 0.5, (1.0, 0.75, 0.35)); LT = mat("TuerRot", (0.75, 0.28, 0.24)); LAUB3 = mat("LeafTief", (0.27, 0.5, 0.22))
 RI2 = mat("BarkHell", (0.55, 0.38, 0.24))
-def rille(a, z): return 1 + 0.045 * sin(a * 9 + z * 0.7) + 0.03 * sin(a * 4 + 1.3)
+def rille(a, z):
+    f = 1 + 0.045 * sin(a * 9 + z * 0.7) + 0.03 * sin(a * 4 + 1.3)
+    if abs(a - pi / 2) < 0.42 and z < 2.5: return min(f, 1.86 / {0.0: 2.75, 0.35: 2.35, 1.0: 2.0}.get(z, 1.85))   # vor der Tür kein Wurzelfuß
+    return f
 k = [dreh([(2.75, 0.0), (2.35, 0.35), (2.0, 1.0), (1.85, 2.0), (1.8, 3.2), (1.85, 4.4), (2.1, 5.3), (2.3, 5.9), (0.0, 6.0)], RI, 28, wob=rille)]
 for i in range(9):   # Wurzeln, vorn bleibt der Weg zur Tür frei
     a = pi / 2 + 0.62 + i * (tau - 1.24) / 8
