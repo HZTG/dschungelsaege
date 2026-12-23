@@ -53,6 +53,7 @@ func bauen() -> void:
 		main.sfx["kuckuck"] = main._wav(main.zonen._ton(22050, 0.95, func(s): return (sin(TAU * (622.0 if s < 0.34 else 494.0) * s) + 0.25 * sin(TAU * (1244.0 if s < 0.34 else 988.0) * s)) * minf(1.0, s * 40.0) * (clampf((0.3 - s) * 14.0, 0.0, 1.0) if s < 0.34 else minf(1.0, (s - 0.34) * 40.0) * clampf((0.9 - s) * 5.0, 0.0, 1.0)) * 0.34), 22050)
 	_ding("Uhr").visibility_range_end = 420.0
 	scheibe = _ding("Scheibe")
+	scheibe.rotation.y = dreh
 	leute = []
 	for l in LEUTE:
 		var f := _ding(l[0], P(l[1], 5.0, 0.3), -deg_to_rad(l[1]), scheibe)
@@ -151,6 +152,7 @@ func lauf(delta: float) -> void:
 	if t < 0.0:
 		return
 	t += delta
+	dreh = fposmod(dreh + tempo(t) * delta, TAU)  # hier und nicht in physik: der Host rechnet auch mit, wenn er weit weg ist
 	if t >= LOHN_AB and not belohnt:
 		belohnt = true
 		if multiplayer.is_server():
@@ -168,12 +170,10 @@ static func tempo(s: float) -> float:
 	return TEMPO * smoothstep(DREHT[0], DREHT[0] + 3.0, s) * (1.0 - smoothstep(DREHT[1] - 3.0, DREHT[1], s)) if s >= 0.0 else 0.0
 
 
-func physik(delta: float) -> void:
-	var w := tempo(t)
-	if w <= 0.0 or halt:
+func physik(_delta: float) -> void:
+	if halt or is_equal_approx(scheibe.rotation.y, dreh):
 		return
 	var alt := scheibe.global_transform
-	dreh = fposmod(dreh + w * delta, TAU)
 	scheibe.rotation.y = dreh
 	mitnehmen(alt, scheibe.global_transform, AABB(Vector3(-RING[1], 0.2, -RING[1]), Vector3(RING[1] * 2.0, 3.0, RING[1] * 2.0)))
 
@@ -221,7 +221,7 @@ func fx(was: String, d: Array) -> void:
 
 
 func stand() -> Array:
-	return [zug, t, dreh] if zug > 0 or t >= 0.0 else []
+	return [zug, t, dreh] if zug > 0 or t >= 0.0 or dreh > 0.0 else []
 
 
 func setze(d: Array) -> void:
@@ -262,6 +262,9 @@ func selbsttest() -> Array:
 	fx("los", [])
 	belohnt = true
 	var vor := dreh
+	lauf(4.0)
+	if is_equal_approx(vor, dreh):
+		f.append("kuckuck scheibe steht, wenn der Host weit weg ist")
 	for i in 300:
 		lauf(0.1)
 		if node and t >= 0.0:
