@@ -486,7 +486,7 @@ func _auswahl(eintraege: Array, jetzt: Dictionary) -> void:
 		if lock != "" and lock != "MAX":
 			bild.modulate = Color(0.55, 0.5, 0.45, 0.8)
 		b.add_child(bild)
-		var l := _label(b, 15, INK)
+		var l := _label(b, 16, INK)
 		l.text = "fertig" if lock == "MAX" else "%d/%d" % [int(e.stufe), int(e.max)]
 		_fett(l)
 		l.add_theme_constant_override("outline_size", 0)

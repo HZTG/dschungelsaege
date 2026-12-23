@@ -857,7 +857,7 @@ func fill() -> void:
 			g.kachel(body, "f_buch", g.GOLD, TITEL[titel_i], "%d Töne auf: %s" % [n.size() / 3, tr(INSTR[l.i][0])], [["Anderer Name", true, func():
 				titel_i = (titel_i + 1) % TITEL.size()
 				main._fill_overlay()]], "card_max", -1, true)
-			g.kachel(body, "pc_werkstatt", g.GOLD, "Behalten?", "Dann kann es die ganze Band spielen.", [["Behalten", n.size() >= 12, func():
+			g.kachel(body, "f_buch", g.GOLD, "Behalten?", "Dann kann es die ganze Band spielen.", [["Behalten", n.size() >= 12, func():
 				req_speichern.rpc_id(1, titel_i, int(l.i), n)
 				main.wish_song(l.t, als_lied(l))
 				main.open_overlay("")], ["Wegwerfen", true, func(): main.open_overlay("")]], "card", -1, true)

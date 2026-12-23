@@ -182,7 +182,7 @@ static func liste(m: Node) -> Array:
 			fk.team.zeig(w)])
 	for w in ["ins_schiff", "ins_fiete", "kreativ", "eckbrief"]:
 		l.append([w, auf.call(w)])
-	for k in ["badehaus", "leuchtturm", "wunder"]:
+	for k in ["wunder"]:
 		l.append(["ort_" + k, func(): fk.get(k).auf()])
 	for k in fk.SPASS.filter(func(x): return not x in ["team", "momente", "lustig", "gerede"]):  # die haben kein eigenes Fenster
 		l.append(["fk_" + k, func():

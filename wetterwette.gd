@@ -112,7 +112,7 @@ func _auszahlen(gestern: Array) -> void:
 					main._give(id, fr, 3 if e[3] != "" else 1)
 					var g: float = fk.preis(3.0)
 					main.money += g
-					txt += " Du bekommst %d × %s und %s." % [3 if e[3] != "" else 1, main.ITEMS[fr].name, main.fmt(g)]
+					txt += " Du bekommst %d × %s und %s." % [3 if e[3] != "" else 1, main.sache(fr, 3 if e[3] != "" else 1), main.fmt(g)]
 				else:
 					txt += " Heute gibt es dafür nur noch Ruhm und Ehre."
 				var s := int(daten().serie.get(e[0], 0))
