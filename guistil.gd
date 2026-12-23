@@ -253,14 +253,14 @@ func stil_theme() -> Theme:
 		sb.corner_detail = 1
 		sb.content_margin_left = 18
 		sb.content_margin_right = 18
-		sb.content_margin_top = 9
-		sb.content_margin_bottom = 9
+		sb.content_margin_top = 15 if main.mobile else 9  # Finger brauchen mehr Fläche als ein Mauszeiger
+		sb.content_margin_bottom = 15 if main.mobile else 9
 		return sb
 	var n: StyleBoxFlat = knopf.call(Color(0.98, 0.72, 0.24), Color(0.32, 0.16, 0.04), 8)
 	var h: StyleBoxFlat = knopf.call(Color(1.0, 0.84, 0.4), Color(0.32, 0.16, 0.04), 8)
 	var p: StyleBoxFlat = knopf.call(Color(0.86, 0.56, 0.14), Color(0.32, 0.16, 0.04), 4)
 	p.expand_margin_top = -4.0  # eingedrückt: oben 4 px tiefer, Sockel kleiner
-	p.content_margin_top = 13
+	p.content_margin_top = 19 if main.mobile else 13
 	var d: StyleBoxFlat = knopf.call(Color(0.46, 0.4, 0.33), Color(0.26, 0.2, 0.14), 6)
 	for typ in ["Button", "SmallButton"]:
 		th.set_stylebox("normal", typ, n)
@@ -553,7 +553,7 @@ func absatz(parent: Node, text: String, gr := 17) -> RichTextLabel:
 func knopf(parent: Node, text: String, aktiv: bool, cb: Callable, preis := -1.0) -> Button:
 	var reicht: bool = preis < 0.0 or main.money >= preis
 	var b: Button = main._btn(parent, text if preis < 0.0 else "%s  %s" % [text, main.fmt(preis)], aktiv and reicht, cb)
-	b.custom_minimum_size = Vector2(130, 48)
+	b.custom_minimum_size = Vector2(130, 60 if main.mobile else 48)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if preis >= 0.0:
 		b.icon = MUENZE
@@ -576,7 +576,7 @@ func reiter(parent: Node, namen: Array, offen: int, cb: Callable) -> void:
 		b.theme_type_variation = "TabButton"
 		b.toggle_mode = true
 		b.button_pressed = i == offen
-		b.custom_minimum_size = Vector2(0, 46)
+		b.custom_minimum_size = Vector2(0, 62 if main.mobile else 46)
 		b.add_theme_font_size_override("font_size", 18)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 

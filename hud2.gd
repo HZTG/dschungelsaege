@@ -241,7 +241,7 @@ func _code_zeile() -> void:
 	if not code_lbl.visible:
 		return
 	var code: String = main.einladen.mein_code()
-	code_lbl.text = "Dein Code: %s  ·  [F2] kopiert ihn" % code if code != "" else "Code wird geholt ..."
+	code_lbl.text = ("Dein Code: %s" if main.mobile else "Dein Code: %s  ·  [F2] kopiert ihn") % code if code != "" else "Code wird geholt ..."
 
 
 # ---------------------------------------------------------------- Was man gerade nicht braucht, blendet weg
@@ -391,9 +391,14 @@ func _rest(b: String) -> String:
 	return "%d:%02d" % [maxi(s, 0) / 60, maxi(s, 0) % 60]
 
 
+## Wo der Zeiger (am Handy der Finger) auf diesem Stück Anzeige liegt
+func _zeiger(c: Control) -> Vector2:
+	return c.get_global_transform().affine_inverse() * main.touch.erklaer_ort if main.mobile else c.get_local_mouse_position()
+
+
 ## [Titel, Text] von dem, was unter der Maus liegt: Effekte, Leiste, Symbole unten links, Fähigkeiten
 func _unter_maus() -> Array:
-	var p := buffs.get_local_mouse_position()
+	var p := _zeiger(buffs)
 	var a := _aktive_buffs()
 	for i in a.size():
 		if p.distance_to(Vector2(17.0 + i * 38.0, 18)) < 19.0:
@@ -403,20 +408,20 @@ func _unter_maus() -> Array:
 		return [tr("Nachtschicht"), tr("Nachts bringt alles 50 % mehr Geld.")]
 	var hb: Node = main.hotbar
 	if hb.bar.is_visible_in_tree():
-		var q: Vector2 = hb.bar.get_local_mouse_position()
+		var q: Vector2 = _zeiger(hb.bar)
 		for i in hb.FELDER:
 			if hb.feld(i).has_point(q):
 				return hb.erklaeren(i)
-	if leiste and leiste.is_visible_in_tree():
-		var q := leiste.get_local_mouse_position()
+	if leiste and leiste.is_visible_in_tree() and not main.mobile:
+		var q := _zeiger(leiste)
 		for i in LEISTE.size():
 			if Rect2(i * LEISTE_B, 6, LEISTE_B - 8, 56).has_point(q):
 				return [LEISTE[i][2], LEISTE_TEXT[i]]
 	for k in main.faehig.slots:
 		var pc: Control = main.faehig.slots[k].panel
-		if pc.is_visible_in_tree() and Rect2(Vector2.ZERO, pc.size).has_point(pc.get_local_mouse_position()):
+		if pc.is_visible_in_tree() and Rect2(Vector2.ZERO, pc.size).has_point(_zeiger(pc)):
 			return [main.ABILITIES[k].name, main.tr(main.ABILITIES[k].desc) + "\n" + main.tr(main.faehig.werte(k, main.faehig.stufe(k)))]
-	return main.funktionen.erklaer.welt() if maus_frei and main.funktionen else []  # Update 162: auch Dinge in der Welt
+	return main.funktionen.erklaer.welt(main.touch.erklaer_ort if main.mobile else Vector2.INF) if (maus_frei or main.mobile) and main.funktionen else []  # Update 162: auch Dinge in der Welt
 
 
 ## Update 162 Ruhiger Modus: keine Zwischenrufe, nur das Wichtige
@@ -427,6 +432,8 @@ func ruhe() -> bool:
 ## Maus drüber = Kärtchen. Im Spiel ist der Zeiger weg: [Alt] halten holt ihn her
 func _erklaeren() -> void:
 	if main.mobile:
+		if main.touch and (main.touch.erklaert or (karte and karte.visible)):
+			_karte_zeigen(_unter_maus() if main.touch.erklaer_ort != Vector2.INF else [], main.touch.erklaer_ort)
 		return
 	var alt: bool = Input.is_action_pressed("namen") and main.overlay_kind == "" and not main.build_mode and get_window().has_focus()
 	if alt and not maus_frei and main.steuert():
@@ -436,7 +443,10 @@ func _erklaeren() -> void:
 		maus_frei = false
 		if main.overlay_kind == "":
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	var was := _unter_maus() if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE else []
+	_karte_zeigen(_unter_maus() if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE else [], main.ui_root.get_global_mouse_position())
+
+
+func _karte_zeigen(was: Array, wo: Vector2) -> void:
 	if karte == null:
 		karte = PanelContainer.new()
 		karte.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card"))
@@ -454,7 +464,7 @@ func _erklaeren() -> void:
 		tx.text = neu
 		karte.reset_size()
 	var feld: Vector2 = main.ui_root.size
-	var pos: Vector2 = main.ui_root.get_local_mouse_position() + Vector2(18, 22)
+	var pos: Vector2 = wo - main.ui_root.global_position + Vector2(18, 22)
 	karte.position = Vector2(clampf(pos.x, 8, feld.x - karte.size.x - 8), pos.y if pos.y + karte.size.y < feld.y - 8 else pos.y - karte.size.y - 40)
 
 

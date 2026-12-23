@@ -76,6 +76,9 @@ func naechstes() -> Dictionary:
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig() and m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE:
 		var nt: Dictionary = m.sbau.naechstes()
 		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Säge-Werkbank", true)
+	var er: Dictionary = m.draussen.spaet.ziel() if m.draussen and m.draussen.spaet else {}  # Update 165: großes Ereignis, Mega-Baum
+	if not er.is_empty():
+		return _z("er_%d_%s" % [er.k, str(er.text).left(12)], "sz_%d" % er.k, er.titel, er.text, er.pos, er.ort, true)
 	if m.funktionen.opaaxt.bereit(m._pname(m._my_id())):  # Update 163
 		return _z("opaaxt", "sa_%d" % m.funktionen.opaaxt.naechste_m(m._pname(m._my_id())), "Bring Opa seine Axt", "Er sitzt am Lagerfeuer und macht sie besser.", m.geschichten.opa_pos(), "Opa Ewald", true)
 	if m.funktionen.kapitel.offen() >= 0:
@@ -87,7 +90,8 @@ func naechstes() -> Dictionary:
 	if ende:
 		if m.won:
 			return _z("neu", "x_altar", "Starte eine neue Runde", "Du hast den Mega-Baum geschafft. Am Ur-Altar geht es weiter.", m.station_pos.get("altar", Vector3.INF), "Ur-Altar")
-		return _z("mega", "t_zone", "Fäll den Mega-Baum", "Er steht ganz im Norden.", m.mega_pos(), "Mega-Baum", true)
+		var mb: Node = m.draussen.spaet.dinge[25]
+		return _z("mega", "sz_25", "Auf zum Mega-Baum", "Er schläft noch. Fällt noch %d Bäume in Zone 25, dann geht es an eurem Lager weiter." % mb.fehlt(), Vector3.INF, "Mega-Baum", true)
 	if waechter and lf <= 0:
 		return _z("waechter", "t_zone", "Fäll den Wächter vor Zone %d" % nz, "Schlag zuerst die leuchtenden Wurzel-Knoten kaputt, dann den Stamm.", m.waechter.waechter_pos(nz), "Wächter", true)
 	return _faellen(pp, nz, lf)
@@ -182,10 +186,10 @@ func bauen() -> void:
 	v.add_theme_constant_override("separation", 6)
 	kasten.add_child(v)
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 12)
+	h.add_theme_constant_override("separation", 8 if main.mobile else 12)
 	v.add_child(h)
 	bild = TextureRect.new()
-	bild.custom_minimum_size = Vector2(60, 60)
+	bild.custom_minimum_size = Vector2.ONE * (44 if main.mobile else 60)
 	bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	bild.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -194,7 +198,7 @@ func bauen() -> void:
 	vt.add_theme_constant_override("separation", 1)
 	vt.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(vt)
-	kopf = _lbl(vt, 25, GOLD, true)
+	kopf = _lbl(vt, 21 if main.mobile else 25, GOLD, true)  # am Handy endet die Karte über dem Waffen-Knopf
 	text = _lbl(vt, 18, Color(1, 0.97, 0.9))
 	ort = _lbl(vt, 18, Color(0.65, 1.0, 0.5), true)
 	strich = ColorRect.new()
@@ -261,7 +265,7 @@ func _zeigen() -> void:
 	heute.text = m.funktionen.rueckkehr.kurz()
 	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
 	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
-	heute.visible = heute.text != "" and not ruhig and not lernt
+	heute.visible = heute.text != "" and not ruhig and not lernt and not m.mobile
 	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "")
 	strich.visible = spar_box.visible
 	if not spar.is_empty():
