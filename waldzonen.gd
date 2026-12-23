@@ -486,7 +486,7 @@ func _fern_bewegen(delta: float, pp: Vector3) -> void:
 	var mp: Vector3 = main.mega_pos()
 	var ab: float = main._flat(pp).distance_to(main._flat(mp))
 	var da: bool = not s.is_empty() and float(s.hp) > 0.0 and is_instance_valid(s.node) and main.cave_of(pp) < 0
-	sturm = move_toward(sturm, 1.0 - smoothstep(170.0, 430.0, ab) if da else 0.0, delta * 0.3)
+	sturm = move_toward(sturm, (1.0 - smoothstep(170.0, 430.0, ab)) * main.draussen.spaet.dinge[25].sturm_k() if da else 0.0, delta * 0.3)  # Update 165
 	blitz = maxf(0.0, blitz - delta * 2.4)
 	if not da:
 		if fern:
@@ -525,8 +525,9 @@ func _gewitter(delta: float, mp: Vector3) -> void:
 	blitz_t -= delta
 	if blitz_t > 0.0:
 		return
-	blitz_t = randf_range(9.0, 20.0)
+	blitz_t = randf_range(9.0, 20.0) if main.draussen.spaet.dinge[25].s() in [0, 5, 6] else randf_range(4.0, 9.0)
 	blitz = 1.0
+	main.draussen.spaet.dinge[25].blitz()  # Update 165: man sieht ihn oben einschlagen
 	main.event_flash = maxf(main.event_flash, 0.16 * sturm)
 	var wo: Vector3 = main.local_player.global_position + (mp - main.local_player.global_position).normalized() * 25.0
 	get_tree().create_timer(1.4).timeout.connect(func(): main.play_sfx("z_grollen", wo + Vector3(0, 20, 0), 2.0 + 6.0 * sturm, 0.7))
@@ -536,9 +537,11 @@ func _gewitter(delta: float, mp: Vector3) -> void:
 func licht(_day: float) -> void:
 	if sturm <= 0.01 or headless:
 		return
-	main.sun.light_energy *= 1.0 - 0.45 * sturm
+	var wut := smoothstep(0.6, 1.0, sturm)  # Update 165: beim Finale richtig dunkel, dann regnet es auch
+	main.sun.light_energy *= (1.0 - 0.45 * sturm) * (1.0 - 0.5 * wut)
+	main.env_res.ambient_light_energy *= 1.0 - 0.3 * wut
 	main.env_res.fog_light_color = main.env_res.fog_light_color.lerp(Color(0.3, 0.27, 0.38) * lerpf(0.35, 1.0, main.licht_hell), 0.6 * sturm)
-	main.sky_res.sky_top_color = main.sky_res.sky_top_color.lerp(Color(0.16, 0.15, 0.24), 0.75 * sturm)
+	main.sky_res.sky_top_color = main.sky_res.sky_top_color.lerp(Color(0.16, 0.15, 0.24), (0.75 + 0.2 * wut) * sturm)
 	main.sky_res.sky_horizon_color = main.sky_res.sky_horizon_color.lerp(Color(0.36, 0.32, 0.44), 0.7 * sturm)
 
 

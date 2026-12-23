@@ -67,6 +67,7 @@ func alle() -> bool:
 
 ## Host: ein Baum der Zone z ist gefällt
 func baum(z: int) -> void:
+	main.draussen.spaet.baum(z)  # Update 165: große Ereignisse der letzten Zonen
 	if not WUNDER.has(z) or wach(z):
 		return
 	var d := daten("wunder")

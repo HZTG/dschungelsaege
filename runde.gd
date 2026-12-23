@@ -81,7 +81,7 @@ func verkauf(s: int, n: int, geld: float) -> float:
 ## [[Name, geschafft, voll]]
 func hundert() -> Array:
 	var buch: int = main.book_entries().size()
-	return [["Mega-Baum gefällt", mini(1, main.prog.get("denkmal", []).size()), 1], ["Ziele auf der Winterinsel", mini(int(insel.st("ziel")), insel.ort.ZIELE.size()), insel.ort.ZIELE.size()], ["Sammelbuch", mini(main.prog.get("book", {}).size(), buch), buch]]
+	return [["Mega-Baum geschafft", mini(1, main.prog.get("denkmal", []).size()), 1], ["Ziele auf der Winterinsel", mini(int(insel.st("ziel")), insel.ort.ZIELE.size()), insel.ort.ZIELE.size()], ["Sammelbuch", mini(main.prog.get("book", {}).size(), buch), buch]]
 
 
 func prozent() -> int:
