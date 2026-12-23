@@ -1120,7 +1120,7 @@ func bag_cap_at(lvl: int) -> int:
 
 
 func bag_cap(peer := 0) -> int:
-	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen") + KAPI_BAG[kapi_lvl()] + (4 if wunder_wach(15) else 0) + (draussen.klima.extra_platz() if draussen else 0)
+	return bag_cap_at(bag_level) + 5 * tal("rucksack") + 2 * u("taschen") + ps(peer if peer != 0 else _my_id(), "tragen") + KAPI_BAG[kapi_lvl()] + (4 if wunder_wach(15) else 0) + (funktionen.waschbaer.extra_platz(peer if peer != 0 else _my_id()) if funktionen else 0) + (draussen.klima.extra_platz() if draussen else 0)
 
 
 func bag_price() -> float:
@@ -5822,6 +5822,7 @@ func _update_goal() -> void:
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
 			tips.append_array(draussen.ecken.TIPPS)  # Update 160
+		tips.append_array(funktionen.affendorf.TIPPS)  # Update 163
 		tips.append_array(preload("res://team.gd").TIPPS)  # Update 161
 		if mobile:  # Update 71: Handy-Tipps
 			tips = touch.TIPPS + tips.filter(func(x): return not "kleine Karte unten rechts" in x)  # Tasten übersetzt sprache.fuer_finger()
@@ -7736,7 +7737,7 @@ func _server_tick(delta: float) -> void:
 		var st := PackedByteArray()
 		for m in monkeys:
 			pos.append(m.pos)
-			st.append((1 if m.hold else 0) + (2 if m.state == "ko" else 0) + (4 if m.state == "sleep" else 0) + (8 if m.hat else 0))
+			st.append((1 if m.hold else 0) + (2 if m.state == "ko" else 0) + (4 if m.state == "sleep" else 0) + (8 if m.hat else 0) + funktionen.affenbande.bits(m))
 		sync_monkeys.rpc(pos, st)
 		if Engine.get_process_frames() % 30 == 0:
 			sync_time.rpc(day_time)
@@ -7767,6 +7768,9 @@ func _monkey_step(i: int, dt: float) -> void:
 		return
 	var m: Dictionary = monkeys[i]
 	if m.state == "griff":  # jemand hat ihn am Schwanz (schleichen.gd)
+		return
+	if funktionen.affenbande.steht(m):  # Update 163: hackt nach oder winkt
+		m.cd = maxf(0.0, m.cd - dt)
 		return
 	m.cd = maxf(0.0, m.cd - dt)
 	m.timer -= dt
@@ -7823,6 +7827,7 @@ func _monkey_step(i: int, dt: float) -> void:
 					if not m.hat and randf() < 0.4:
 						m.hat = true
 						_stat(m.victim, "hutklau", 1)  # Update 162: Lade-Bild und Rückblick
+						funktionen.affenbande.hut_geklaut(i, m.victim)  # Update 163: Langfinger Lothar behält den Hut
 					# Update 40: ...und setzt sich manchmal deine Muetze auf
 					notify.rpc(("Ein Affe hat %s ein Holz UND die Mütze geklaut! Hau oder schiess ihn!" if m.hat else "Ein Affe hat %s ein Holz geklaut! Hau oder schiess ihn!") % v.player_name)
 					monkey_fx.rpc(i, "kicher")
@@ -7872,6 +7877,9 @@ func sync_monkeys(pos: PackedVector3Array, st: PackedByteArray) -> void:
 		m.pos = pos[i]
 		m.hold = (st[i] & 1) == 1
 		m.hat = (st[i] & 8) == 8
+		if st[i] >= 16:  # Update 163: hackt nach (1) oder winkt (2)
+			m["spass"] = st[i] >> 4
+			m["spass_bis"] = Time.get_ticks_msec() + 300
 		if (st[i] & 2) == 2:
 			m.state = "ko"
 		elif (st[i] & 4) == 4:
@@ -7916,7 +7924,7 @@ func req_hit_monkey(i: int, weapon: int) -> void:
 	if m.hp <= 0:
 		m.state = "ko"
 		m.timer = 25.0
-		m.hat = false
+		m.hat = funktionen.affenbande.traegt_hut(i)
 		_server_spawn_drop(m.pos + Vector3(1, 0, 0), "gold" if randf() < (0.1 if kg_gunst() >= 3 else 0.05) else "banane", 0)
 		if m.gold:  # Update 40: Goldaffe laesst Muenzen regnen
 			var gb := zone_value(m.zone) * 8.0 * mill_mult()
@@ -12159,6 +12167,9 @@ func _shot() -> void:
 	for a_spass in args:  # Kontrollbilder: --spass=wetterwette,brunnen,duell,flohmarkt,musikanten,messen
 		if a_spass.begins_with("--spass=") and local_player and funktionen:
 			funktionen.posen_spass(a_spass.trim_prefix("--spass=").split(","))
+	for a_af in args:  # Update 163: --u163 oder --u163=theater
+		if a_af.begins_with("--u163") and local_player and funktionen:
+			funktionen.posen_affen(a_af.trim_prefix("--u163").trim_prefix("="))
 	if "--u125check" in args and funktionen:
 		await funktionen.check()
 	if "--winter" in args and local_player and draussen:  # Update 166
@@ -14150,6 +14161,8 @@ func prog_event(kind: String, amount: float) -> void:
 		return
 	var changed := false
 	_auf_event(kind, amount)  # Update 42: Grossauftrag und Jahreszeiten-Pfad
+	if funktionen and kind != "baeume":
+		funktionen.affentheater.tat(kind, _pname(int(last_hit.keys().back()) if not last_hit.is_empty() else 1), amount)  # Update 163
 	if kind == "baeume":
 		changed = _add_xp(amount * (1.0 + 0.1 * u("xp")))  # Update 115: 1 XP je Baum, nicht mehr mal Zone
 	elif kind == "geld":
@@ -20159,6 +20172,7 @@ func _build_koenig() -> void:
 		mi.position = glb_pos("res://models/koenig.glb", pn)
 		koenig.add_child(mi)
 		koenig_parts[pn] = mi
+	koenig_parts.Krone.mesh = glb_mesh("res://models/affendorf.glb", "LoeffelKrone")  # Update 163: aus geklauten Löffeln
 	koenig_parts.Koenig.position += Vector3(0, 1.2, 0)  # sitzt auf dem Thron
 	koenig_parts.Krone.position = Vector3(0, 2.94, -0.02)
 	koenig_berg = koenig_parts.Bananenberg
@@ -20192,6 +20206,9 @@ func _clear_koenig() -> void:
 	ids.append_array(_clear_ids(halle.POS, 13.0))  # Update 55: Platz fuer die Gluecks-Halle
 	for z in werkstatt.PUZ_ZONES:  # Update 59: Puzzle-Truhen frei halten
 		ids.append_array(_clear_ids(werkstatt.puz_pos(z), 2.5))
+	if funktionen and funktionen.affendorf:  # Update 163: Affen-Dorf und die Stelle, an der Krümel sitzt
+		ids.append_array(_clear_ids(funktionen.affendorf.ORT, funktionen.affendorf.RADIUS + 1.0))
+		ids.append_array(_clear_ids(funktionen.affendorf.verlaufen(), 2.5))
 	for sp in totems.clear_spots():  # C7: Totem-Plätze
 		ids.append_array(_clear_ids(sp[0], sp[1]))
 	for sp in finale.clear_spots() + tiere.clear_spots() + freunde.clear_spots() + geschichten.clear_spots() + minen2.clear_spots() + feste.clear_spots() + waechter.clear_spots() + wz2.clear_spots():  # Update 61: Denkmal + Laternen-Pfad
