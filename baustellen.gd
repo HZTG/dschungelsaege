@@ -66,6 +66,7 @@ const KREIS := {"hof": "Holzhof", "truhe": "Lagerhalle", "auktion": "Markthalle"
 ## Ziel im Tutorial -> Baustelle
 const TUT := {"schmiede": "schmiede", "truhe": "lager", "karre": "lager", "holzhof": "holzhof", "hebel": "holzhof", "erfinder": "erfinder",
 	"werkbank": "werkstatt", "bank": "huette", "werkplatz": "huette", "talent": "altar"}
+const TAFELN := 3          # so viele Bautafeln stehen höchstens zusätzlich zu denen aus dem Tutorial
 const BAENDER := 14        # in so vielen Stücken wächst ein Gebäude
 const SCHLAG := 1.0        # Sekunden, die ein Hammerschlag spart
 const SCHLAG_MS := 200
@@ -396,6 +397,15 @@ func _exit_tree() -> void:
 	wiese_aufgaben.clear()
 
 
+## Freie Bauplätze, die gerade eine Tafel haben: alle aus dem Tutorial und die billigsten anderen. Der Rest kommt nach, sobald etwas steht.
+func dran() -> Array:
+	var frei: Array = BAU.keys().filter(func(k): return not steht(k) and not offen().has(k) and main.unlocked_zone >= int(BAU[k][1]))
+	var andere: Array = frei.filter(func(k): return not TUT.values().has(k))
+	andere.sort_custom(func(a, b): return preis(a) < preis(b) if preis(a) != preis(b) else a < b)
+	andere.resize(mini(andere.size(), TAFELN))
+	return frei.filter(func(k): return TUT.values().has(k)) + andere
+
+
 ## Welche Tafeln und Baustellen stehen gerade in der Welt?
 func _abgleich() -> void:
 	if zu_flaechen.is_empty() or letzte_zone != main.unlocked_zone:
@@ -407,9 +417,8 @@ func _abgleich() -> void:
 	var soll := {}
 	for k in offen():
 		soll[k] = "bau"
-	for k in BAU:
-		if not steht(k) and not soll.has(k) and main.unlocked_zone >= int(BAU[k][1]):
-			soll[k] = "leer"
+	for k in dran():
+		soll[k] = "leer"
 	for k in stellen.keys():
 		if soll.get(k, "") != stellen[k].art:
 			_weg(k)
@@ -1215,6 +1224,10 @@ func selbsttest() -> Array:
 	_verstecken()
 	_gang(1000000000)
 	_abgleich()
+	main.unlocked_zone = 6
+	if dran().filter(func(k): return not TUT.values().has(k)).size() != TAFELN:
+		f.append("baustelle: zu viele Bautafeln %s" % [dran()])
+	main.unlocked_zone = 1
 	var sn: Node3D = main.station_nodes.schmiede
 	if sn.visible or not zu("schmiede") or not zu("werkbank") or not kreis_zu("truhe") or stellen.size() != BAU.values().filter(func(e): return e[1] == 1).size():
 		f.append("baustelle: am Anfang steht zu viel (%s, %d Tafeln)" % [sn.visible, stellen.size()])
