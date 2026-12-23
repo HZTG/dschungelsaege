@@ -456,7 +456,7 @@ func _genau(k: String) -> void:
 			_knopf(r, "1 verkaufen", func(): main.uiw.req_verkauf.rpc_id(1, k, 1))
 			if n > 1:
 				_knopf(r, tr("Alle %d" % n), func(): main.uiw.req_verkauf.rpc_id(1, k, n))
-			_knopf(v, "Schloss auf: darf verkauft werden" if gesperrt(k) else "Schloss zu: behalten", func(): sperren(k, not gesperrt(k)))
+			_knopf(v, "Aufschließen: darf verkauft werden" if gesperrt(k) else "Abschließen: behalten", func(): sperren(k, not gesperrt(k)))
 	if WOHER.has(k):
 		var r := _zeile(v)
 		_knopf(r, "Weg zeigen", func(): merken("ding", k))

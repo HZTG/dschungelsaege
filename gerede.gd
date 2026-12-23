@@ -81,7 +81,7 @@ func _process(delta: float) -> void:
 	if headless or main == null or not main.in_game or blase == null:
 		return
 	if rest > 0.0:
-		if wer_ruft(sprecher):
+		if not is_instance_valid(sprecher) or wer_ruft(sprecher):  # auch wenn der Sprecher gerade verschwunden ist
 			rest = 0.0
 		rest -= delta
 		blase.modulate.a = clampf(rest * 2.0, 0.0, 1.0)

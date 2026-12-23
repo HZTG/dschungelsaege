@@ -1142,7 +1142,7 @@ func mill_price() -> float:
 
 
 func money_mult() -> float:
-	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.3 if world_event == "nebel" else 1.0) * welt2.vollmond_mult() * feste.money_mult() * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing and not juke.auto else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size())  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
+	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.3 if world_event == "nebel" else 1.0) * welt2.vollmond_mult() * feste.money_mult() * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing and not juke.auto else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size()) * (draussen.insel.runde.tempo() if draussen else 1.0)  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
 
 
 func magnet_r() -> float:
@@ -5097,6 +5097,7 @@ func _fill_ende() -> void:
 	var fe: Dictionary = finale.last_entry()  # Update 61: Sterne dieser Saison
 	if not fe.is_empty():
 		guistil.kachel(overlay_body, "f_stern", guistil.GOLD, "Eure Sterne: " + finale.star_text(int(fe.get("st", 1))), "Je ein Stern: gefällt · alle haben mitgehauen · unter 5 Stunden.\nEuer Name steht jetzt auf dem Denkmal im Camp.", [])
+	draussen.insel.runde.wahl(overlay_body)  # Update 166
 	guistil.kachel(overlay_body, "ur_blatt", guistil.GOLD, "Neue Runde: +%d goldene Sägeblätter" % blades_now(), "Jedes Blatt bringt +10 % Geld, für immer.", [["Neu starten", true, func():
 		req_prestige.rpc_id(1)
 		open_overlay("")], ["Noch bleiben", true, func(): open_overlay("")]], "card_max", -1, true)
@@ -5129,8 +5130,12 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "fabrik":
 		_fill_fab()
 		return
+	if overlay_kind.begins_with("ins_"):  # Update 166: Schiff, Winterinsel
+		draussen.insel.fenster(overlay_kind, overlay_body)
+		return
 	if overlay_kind == "altar":
 		_fill_altar()
+		draussen.insel.runde.wahl(overlay_body)
 		return
 	if overlay_kind == "teich":
 		_fill_teich()
@@ -6513,12 +6518,15 @@ func _on_peer_connected(id: int) -> void:
 	if funktionen:
 		funktionen.gitarre.an_neuen(id)
 		funktionen.team.an_neuen(id)  # Update 161
+		funktionen.kapitel.an_neuen(id)
 	if laster:
 		laster.an_neuen(id)  # Update 106
 	if trupp:
 		trupp.an_neuen(id)
 	_send_team(id, "")
 	_send_forest(id)
+	if draussen:
+		draussen.ecken.an_neuen(id)  # nach dem Wald: Harz sitzt auf gefällten Bäumen
 	var broken := PackedInt32Array()
 	for oi in ore_state.size():
 		if ore_state[oi] != 0:
@@ -6626,6 +6634,7 @@ func req_hello(v: int, pname: String) -> void:
 		return
 	pname = SPEICHER.spieler_name(pname)
 	netzwelt.gast_da(id, pname)
+	p.set_meta("drin", true)
 	_restore_inv(id, pname)
 
 
@@ -7017,6 +7026,7 @@ func _send_forest(to: int) -> void:
 			dhp.append(t_hp[i])
 	sync_forest.rpc_id(to, ids, st, dids, dhp)
 	stur.sync_neu(to)
+	draussen.insel.ort.sync_neu(to)  # Update 166
 	for id in specials:
 		var s: Dictionary = specials[id]
 		spawn_special.rpc_id(to, id, s.type, s.boss, s.pos, s.max, s.hp)
@@ -7314,6 +7324,7 @@ func req_sell() -> void:
 ## Host: das ganze Holz im Rucksack ist für earned verkauft (Holzhof, Laster, Außenposten, Affen-Kurier). satz: Name, Stämme, Geld
 func verkauf_buchen(sender: int, earned: float, satz: String) -> void:
 	var n: int = carry_list.get(sender, []).size()
+	earned = draussen.insel.runde.verkauf(sender, n, earned) if draussen else earned  # Update 166: Tauschen statt Geld
 	earned *= faehig.treue(sender, earned)  # Update 149: "Treue Kunden"
 	_stat(sender, "geld", earned)  # Update 63: Statistik
 	money += earned
@@ -9554,6 +9565,7 @@ func req_prestige() -> void:
 	_clear_mine()
 	aexte.on_season()  # Update 60: legendaere Ur-Axt
 	finale.on_season()  # Update 61: Sterne-Zaehler neu
+	draussen.insel.runde.neu()  # Update 166: Sonderregeln
 	for id in specials.keys():
 		if id != 0:
 			remove_special.rpc(id)
@@ -12137,6 +12149,8 @@ func _shot() -> void:
 			funktionen.posen_spass(a_spass.trim_prefix("--spass=").split(","))
 	if "--u125check" in args and funktionen:
 		await funktionen.check()
+	if "--winter" in args and local_player and draussen:  # Update 166
+		draussen.insel.posen()
 	for ar in args:  # Update 160: --wald=tore|film|ausguck|mega|riesen|rast|wetter
 		if ar.begins_with("--wald=") and local_player:
 			draussen.wald.posen(ar.substr(7))
@@ -14428,7 +14442,7 @@ func _event_visuals() -> void:
 		add_child(rain)
 	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0  # unter Tage regnet es nicht
 	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet()))  # Update 122: Regenzeit
-	rain.emitting = on
+	rain.emitting = on and not (draussen and draussen.insel.winterlich())  # Update 166: auf der Winterinsel schneit es
 	if on and local_player and is_instance_valid(local_player):
 		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
 	_goldregen_visuals(in_game and draus and world_event == "goldregen")
@@ -15293,11 +15307,11 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_Gitarre": "Such dir ein Lied aus. Beim Spielen kannst du laufen.",
 	"fk_Team": "Zusammen macht alles mehr Spaß.",
 }
-const OVERLAY_ICONS := {"fk_Kapitel": "f_buch", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
-	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer3"}
+	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
@@ -21370,6 +21384,8 @@ func _build_bruecke(k: int) -> void:
 func _clear_floss() -> void:
 	if not multiplayer.is_server():
 		return
+	if draussen:
+		draussen.insel.roden()  # Update 166: Werft
 	var ids := _clear_ids(FLOSS_POS, 7.0)
 	for i in ids:
 		t_state[i] = 2
@@ -21488,7 +21504,7 @@ func _insel_tick(delta: float) -> void:
 	elif ride_kind == "seil" and is_instance_valid(rolle):
 		rolle.global_position = local_player.global_position + Vector3(0, 3.0, 0)
 	var gp := local_player.global_position
-	if gp.z < -330.0 and gp.y < -1.2 and ride_kind == "":  # ins Meer gefallen: ein Fischer zieht dich raus
+	if gp.z < -330.0 and gp.y < -1.2 and ride_kind == "" and not draussen.insel.eigenes_wasser(gp):  # ins Meer gefallen: ein Fischer zieht dich raus
 		teleport_to(DOCK_END + Vector3(0, 0, -2))
 		notify_local("Platsch!  Ein netter Fischer hat dich rausgezogen.")
 	if insel_water and Engine.get_process_frames() % 30 == 0:

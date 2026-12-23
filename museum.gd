@@ -290,6 +290,7 @@ func bauen() -> void:
 	umriss.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_slots()
 	kurator = _figur("kunden", "Kunde2", KURATOR, 0.0)
+	(kurator.blase as Label3D).no_depth_test = true  # sonst steckt der Zylinder mitten im Satz
 	for i in 4:
 		var b := _figur("kunden", "Kunde%d" % [0, 1, 3, 4][i], GANG[i * 2], 0.0)
 		b["ort"] = i * 2
