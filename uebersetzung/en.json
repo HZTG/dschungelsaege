@@ -6855,7 +6855,7 @@
 "ENTDECKT: ": "DISCOVERED: ",
 "%s hat den Ort gefunden. +%s Geld": "%s found the place. +%s money",
 "%d von %d geheimen Orten gefunden": "%d of %d secret places found",
-"   ·   %d von %d geheimen Orten": "   ·   %d of %d secret places",
+"%d von %d geheimen Orten": "%d of %d secret places",
 "Auf der Weltkarte [M] steht ein neues Fragezeichen.": "There is a new question mark on the world map [M].",
 "Du hast 1 Harz abgezapft.": "You tapped 1 resin.",
 "[E] Harz abzapfen": "[E] Tap the resin",

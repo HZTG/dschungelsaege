@@ -264,7 +264,7 @@ func entdeckt_fx(art: String, wer: String, geld: String, n: int, nach: float) ->
 	await get_tree().create_timer(nach).timeout
 	if not main.in_game:
 		return
-	main.meld.gross("ENTDECKT: " + tr(ARTEN[art]).to_upper(), "%s hat den Ort gefunden. +%s Geld" % [wer, geld], tr("%d von %d geheimen Orten gefunden") % [n, plaetze().size()], main.meld.GOLD, "eck_" + art, "")
+	main.meld.gross("ENTDECKT: " + tr(ARTEN[art]).to_upper(), "%s hat den Ort gefunden. +%s Geld" % [wer, geld], "%d von %d geheimen Orten gefunden" % [n, plaetze().size()], main.meld.GOLD, "eck_" + art, "")
 	main.play_fanfare()
 
 

@@ -304,8 +304,7 @@ class Papagei extends "res://ecke.gd":
 	func plappern(i: int, text: String) -> void:
 		if text == "" or i % 3 == 2:
 			text = EIGEN[i % EIGEN.size()]
-		text = tr(text).left(90)
-		sagen(tr(DREH[i % DREH.size()]) % text, AST + Vector3(0, 1.5, 0), 4.0)
+		sagen(DREH[i % DREH.size()] % text.left(110), AST + Vector3(0, 1.0, 0), 4.0)
 		ton("bird", welt(AST), 0.0, 0.7)
 		ton("kicher", welt(AST), -8.0, 2.2)
 
