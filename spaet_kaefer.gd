@@ -233,7 +233,7 @@ func wo() -> Vector3:
 
 func ritt_x() -> Transform3D:
 	var p := wo()
-	return Transform3D(Basis(Vector3.UP, ry if zust == "rennt" else float(sp.ort(z).ry)), Vector3(p.x, main._ground_y(p, 0.0) if zust == "rennt" and m_ > 0.0 else 0.0, p.z))
+	return Transform3D(Basis(Vector3.UP, ry if zust == "rennt" else float(sp.ort(z).ry)), Vector3(p.x, 0.0, p.z))  # der Waldboden ist flach: so hüpft er weder auf Reiter noch auf Stämme
 
 
 func lauf(delta: float) -> void:
@@ -428,14 +428,6 @@ func selbsttest() -> Array:
 	var s := setze.bind(stand())
 	if zust != "rennt":
 		f.append("käfer los")
-	var lp0: Vector3 = main.local_player.global_position
-	m_ = 100.0  # unterwegs, auf seinem Platz steht noch der eigene Sockel
-	main.local_player.global_position = wo() + Vector3(0, 2.0, 0)
-	main.local_player.force_update_transform()
-	if ritt_x().origin.y > 1.5:
-		f.append("käfer steht auf dem Reiter %.1f" % ritt_x().origin.y)
-	main.local_player.global_position = lp0
-	m_ = 0.0
 	s.call()
 	gefallen = FALLEN  # im Test bleiben die Bäume stehen
 	var t := 0.0

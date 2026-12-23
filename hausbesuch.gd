@@ -94,9 +94,9 @@ func req_klingel(i: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func klingel_fx(i: int, wer: String) -> void:
+func klingel_fx(i: int, wer: String, auf := true) -> void:  # auf = false: Besuch aus dem Camp wartet draußen (hausgast.gd)
 	var jetzt := Time.get_ticks_msec()
-	ab[i] = [jetzt + 1500, jetzt + 1500 + int(AUF_S * 1000)]
+	ab[i] = [jetzt + 1500, jetzt + 1500 + (int(AUF_S * 1000) if auf else 0)]
 	if headless or not tueren.get(i, {}).has("klingel"):
 		return
 	var wo: Vector3 = tueren[i].klingel.global_position
@@ -191,14 +191,14 @@ func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.haus == null or main.haus.grund.is_empty():
 		return
 	for peer in sitzt.keys():
-		if main._player(peer) == null:
+		if peer > 0 and main._player(peer) == null:  # -1 = Besuch aus dem Camp (hausgast.gd)
 			sitzt.erase(peer)
 	if headless:
 		return
 	_tueren(delta)
 	var t := Time.get_ticks_msec() * 0.001
 	for s in sitzt.values():
-		if s[1] in ["pferd", "schaukelstuhl"]:
+		if s[1] in ["pferd", "schaukelstuhl"] and not (s == sitzt.get(-1) and main.funktionen.hausgast.b.get("ph", "") != "sitzt"):
 			var n = main.haus.grund[s[0]].moebel.get(s[1])
 			if is_instance_valid(n):
 				n.rotation.x = sin(t * (5.0 if s[1] == "pferd" else 2.2)) * (0.1 if s[1] == "pferd" else 0.05)
