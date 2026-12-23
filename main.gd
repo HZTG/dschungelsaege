@@ -13969,6 +13969,13 @@ func _shot() -> void:
 	for a in args:
 		if a.begins_with("--wait="):  # Update 90: Kontrollbild erst nach S Sekunden
 			await get_tree().create_timer(float(a.split("=")[1])).timeout
+	for a in args:
+		if a.begins_with("--werbung="):  # Update 167: Szenen für den Steam-Film
+			var wb: Node = load("res://werbung.gd").new()
+			wb.main = self
+			add_child(wb)
+			await wb.lauf(a.get_slice("=", 1))
+			return
 	if handwerk:
 		await handwerk.shot(args)  # Update 113: --u113 Kontrollbilder, --u113check
 	for ap in args:  # --posen=wunder,ruhm: nur diese Bilder

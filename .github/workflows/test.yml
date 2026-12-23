@@ -47,17 +47,20 @@ jobs:
             curl -sSfL -o /tmp/g.zip https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
             unzip -q /tmp/g.zip -d /tmp/g && mv /tmp/g/Godot_v4.4.1-stable_linux.x86_64 ~/godot/g
           fi
-          if [ "$BILD" = "true" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libegl1 libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libasound2t64 > /dev/null; fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg xvfb mesa-vulkan-drivers libvulkan1 libgl1-mesa-dri libglx-mesa0 libgl1 libegl1 libxcursor1 libxinerama1 libxrandr2 libxi6 libxkbcommon0 libasound2t64 > /dev/null
           timeout 900 ~/godot/g --headless --path . --import > /tmp/import.log 2>&1 || true
       - name: Lauf
         run: |
           export XDG_DATA_HOME=$PWD/../daten; mkdir -p "$XDG_DATA_HOME" /tmp/aus
           read -ra A <<< "$ARGS"
           s=$(date +%s); code=0
+          export VK_ICD_FILENAMES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -1)
+          GR=$(grep -oP -- '--gr=\K\S+' <<< "$ARGS" || true)
+          M=(); [ "$BILD" = "true" ] && M=(--write-movie /tmp/x.avi --fixed-fps 30)
+          timeout $((MINUTEN*60)) xvfb-run -a -s "-screen 0 1920x1080x24" ~/godot/g --rendering-driver vulkan "${M[@]}" --resolution ${GR:-1920x1080} --path . -- "${A[@]}" > /tmp/aus/log.txt 2>&1 || code=$?
           if [ "$BILD" = "true" ]; then
-            timeout $((MINUTEN*60)) xvfb-run -a -s "-screen 0 1280x720x24" ~/godot/g --rendering-driver opengl3 --resolution 960x540 --path . -- "${A[@]}" > /tmp/aus/log.txt 2>&1 || code=$?
-          else
-            timeout $((MINUTEN*60)) ~/godot/g --headless --path . -- "${A[@]}" > /tmp/aus/log.txt 2>&1 || code=$?
+            ab=$(grep -oP 'WERBUNG AB BILD \K\d+' /tmp/aus/log.txt || echo 0); bis=$(grep -oP 'WERBUNG BIS BILD \K\d+' /tmp/aus/log.txt || echo 99999)
+            ffmpeg -v error -y -i /tmp/x.avi -vf "trim=start_frame=$ab:end_frame=$bis,setpts=PTS-STARTPTS" -af "atrim=start=$(echo "scale=4;$ab/30"|bc):end=$(echo "scale=4;$bis/30"|bc),asetpts=PTS-STARTPTS" -c:v libx264 -crf 15 -preset medium -pix_fmt yuv420p -c:a aac -b:a 192k /tmp/aus/szene.mp4 >> /tmp/aus/log.txt 2>&1 || true
           fi
           echo "FERTIG code=$code sekunden=$(( $(date +%s) - s ))" >> /tmp/aus/log.txt
           cp "$XDG_DATA_HOME"/godot/app_userdata/*/snap_*.png /tmp/aus/ 2>/dev/null || true
