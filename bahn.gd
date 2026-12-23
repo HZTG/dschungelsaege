@@ -543,7 +543,7 @@ func req_kohle() -> void:
 	if k < 0 or k > 2 or not _ruhe(wer, "kohle", 600):
 		return
 	dampf = minf(1.0, dampf + 0.14)
-	kohle_fx.rpc(dampf)
+	kohle_fx.rpc(dampf, k)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -646,9 +646,9 @@ func pfiff_fx() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func kohle_fx(dampf_: float) -> void:
+func kohle_fx(dampf_: float, platz: int) -> void:
 	dampf = dampf_
-	zug.kohle()
+	zug.kohle(platz)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -787,9 +787,13 @@ func target(pos: Vector3) -> Array:
 func prompt(t: Array) -> String:
 	match str(t[2]):
 		"aus":
-			if mein_platz > 2:
-				return "[E] Aussteigen" + ("" if main.mobile else "   ·   Leertaste pfeifen")
-			return "[E] Aussteigen" + ("" if main.mobile else ("   ·   W fahren, S bremsen, Linksklick Kohle, Leertaste pfeifen" if mein_platz == 0 else "   ·   Linksklick Kohle schaufeln, Leertaste pfeifen")) + "   ·   " + tr("Dampf: %d %%" % roundi(dampf * 100.0))
+			var teile := ["[E] Aussteigen"]
+			if not main.mobile:
+				teile += ["W fahren, S bremsen"] if mein_platz == 0 else []
+				teile += ["Linksklick Kohle schaufeln"] if mein_platz <= 2 else []
+				teile += ["Leertaste pfeifen"]
+			teile += ["Dampf: %d %%" % roundi(dampf * 100.0)] if mein_platz <= 2 else []
+			return "   ·   ".join(teile.map(func(x): return tr(x)))
 		"holz":
 			return "[E] Holz für die Schienen hinlegen"
 		"lok":

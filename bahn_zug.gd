@@ -23,6 +23,8 @@ var dreh_puff := 0.0
 var affe := {}
 var schaufel: MeshInstance3D
 var schaufel_t := 9.0
+var schaufel_x := 0.1
+var schaufler := -1
 var affe_t := 0.0
 var pfiff_t := 9.0
 var staemme: Array = []
@@ -263,14 +265,19 @@ func _leben(delta: float) -> void:
 	# Schaufel: von der Kohle hinten zum Ofen vorn
 	if schaufel_t < 1.0:
 		var u := smoothstep(0.15, 0.6, schaufel_t) - smoothstep(0.75, 1.0, schaufel_t)
-		schaufel.position = Vector3(0.1, 1.95, 0.1).lerp(Vector3(0.1, 1.85, -2.05), u)
+		schaufel.position = Vector3(schaufel_x, 1.95, 0.1).lerp(Vector3(schaufel_x * 0.5, 1.85, -2.05), u)
 		schaufel.rotation = Vector3(lerpf(0.7, -1.9, u), 0, 0)
 	else:
 		schaufel.position = Vector3(0.72, 1.12, -0.06)
 		schaufel.rotation = Vector3(0.12, 0, -0.08)
 	var hub := 0.0
-	if schaufel_t < 1.0 and not b.plaetze.has(1) and not b.plaetze.has(2):
-		hub = sin(schaufel_t * PI)
+	if schaufel_t < 1.0:
+		var p = main._player(b.plaetze.get(schaufler, 0))
+		if p:
+			for arm in [p.arm_l, p.arm_r]:
+				arm.rotation.x = 0.7 + 0.9 * sin(schaufel_t * PI)
+		else:
+			hub = sin(schaufel_t * PI)
 	affe.kopf.rotation = Vector3(0.1 * sin(uhr * 1.7), 0.35 * sin(uhr * 0.8), 0)
 	affe.arm_r.rotation.x = 0.4 + hub * 1.4 + 0.15 * sin(uhr * 2.0)
 	affe.arm_l.rotation.x = 2.7 if pfiff_t < 0.9 else 0.4 + 0.12 * sin(uhr * 2.3)  # zieht an der Pfeife
@@ -286,10 +293,13 @@ func _leben(delta: float) -> void:
 				staemme[i].visible = i < k
 
 
-func kohle() -> void:
+## platz: wer schaufelt (bahn.PLAETZE), -1 = der Affe
+func kohle(platz := -1) -> void:
 	if headless or not visible:
 		return
 	schaufel_t = 0.0
+	schaufel_x = [-0.15, -0.2, 0.2][platz] if platz >= 0 else 0.1
+	schaufler = platz
 	main.play_sfx("klack", wagen[1].global_position + Vector3(0, 1.5, 0), -10.0, 0.6)
 	await get_tree().create_timer(0.55).timeout
 	main.chips(wagen[0].to_global(OFEN), Color(0.12, 0.12, 0.14), 6)
