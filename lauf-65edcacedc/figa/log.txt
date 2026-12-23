@@ -31,8 +31,8 @@ ERROR: Condition "f.is_null()" is true.
 Dschungelsäge Version 176
 ERROR: shader type fog not supported in OpenGL renderer
    at: shader_set_code (drivers/gles3/storage/material_storage.cpp:2194)
-Bäume: 222430  ms: 3041
-Welt gebaut in 8179 ms
+Bäume: 222430  ms: 5114
+Welt gebaut in 12821 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9724' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9725' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -603,7 +603,6 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP helfer5
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
@@ -644,15 +643,167 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
-SNAP musikant13
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP h_schmiede
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP h_werkzeugwand
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP h_werkbank
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP h_saegebank
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP h_truhe
+SNAP h_rohstoffregal
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP h_erzbank
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP h_axtstaender
+SNAP h_schreinerei
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP h_muehle
+SNAP h_windrad
+SNAP h_garage
+SNAP h_erfinder
+SNAP h_koehlerplatz
+SNAP h_kohlenmeiler
+SNAP h_holzturm
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP h_uebungsstamm
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP h_karrenstand
+SNAP h_messtafel
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:651)
+SNAP h_papiermuehle
+SNAP h_harzkueche
 WARNING: 3 RIDs of type "CanvasItem" were leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
 ERROR: 1 RID allocations of type 'N5GLES34MeshE' were leaked at exit.
-ERROR: 8 shaders of type SceneShaderGLES3 were never freed
+ERROR: 7 shaders of type SceneShaderGLES3 were never freed
    at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:847)
-ERROR: 41 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
-ERROR: 8 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
-ERROR: 72 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+ERROR: 38 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 7 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 71 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
 ERROR: Texture with GL ID of 106: leaked 4095 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 104: leaked 4095 bytes.
@@ -773,47 +924,51 @@ ERROR: Texture with GL ID of 272: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
 ERROR: Texture with GL ID of 181: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 296: leaked 174762 bytes.
+ERROR: Texture with GL ID of 295: leaked 174762 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 298: leaked 131072 bytes.
+ERROR: Texture with GL ID of 297: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 299: leaked 174762 bytes.
+ERROR: Texture with GL ID of 298: leaked 174762 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 309: leaked 131072 bytes.
+ERROR: Texture with GL ID of 308: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 311: leaked 174762 bytes.
+ERROR: Texture with GL ID of 310: leaked 174762 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 324: leaked 131072 bytes.
+ERROR: Texture with GL ID of 323: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 325: leaked 131072 bytes.
+ERROR: Texture with GL ID of 381: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 384: leaked 63 bytes.
+ERROR: Texture with GL ID of 382: leaked 63 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 385: leaked 63 bytes.
+ERROR: Texture with GL ID of 392: leaked 92820 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 395: leaked 92820 bytes.
+ERROR: Texture with GL ID of 666: leaked 131072 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 593: leaked 63 bytes.
+ERROR: Texture with GL ID of 727: leaked 5936 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Texture with GL ID of 638: leaked 1792 bytes.
-   at: ~Utilities (drivers/gles3/storage/utilities.cpp:77)
-ERROR: Buffer with GL ID of 37788: leaked 48080 bytes.
+ERROR: Buffer with GL ID of 43429: leaked 321620 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 37789: leaked 19232 bytes.
+ERROR: Buffer with GL ID of 43430: leaked 128648 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 37790: leaked 26856 bytes.
+ERROR: Buffer with GL ID of 43431: leaked 52332 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 37792: leaked 79640 bytes.
+ERROR: Buffer with GL ID of 43432: leaked 331840 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 37793: leaked 31856 bytes.
+ERROR: Buffer with GL ID of 43433: leaked 132736 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 37794: leaked 11796 bytes.
+ERROR: Buffer with GL ID of 43434: leaked 52284 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 37816: leaked 960 bytes.
+ERROR: Buffer with GL ID of 43435: leaked 960 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 37817: leaked 384 bytes.
+ERROR: Buffer with GL ID of 43436: leaked 384 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
-ERROR: Buffer with GL ID of 37818: leaked 168 bytes.
+ERROR: Buffer with GL ID of 43437: leaked 144 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43438: leaked 10500 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43439: leaked 4200 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
+ERROR: Buffer with GL ID of 43440: leaked 1932 bytes.
    at: ~Utilities (drivers/gles3/storage/utilities.cpp:108)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -827,4 +982,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=239
+FERTIG code=0 sekunden=484
