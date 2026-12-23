@@ -1,0 +1,6 @@
+[{"name":"hand","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --fenster=1280x720 --wait=20 --campschau=handwerk --campschau=helfer"},
+{"name":"handel","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --fenster=1280x720 --wait=20 --campschau=handel --campschau=abenteuer"},
+{"name":"spass","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --fenster=1280x720 --wait=20 --campschau=spass"},
+{"name":"mitte","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --fenster=1280x720 --wait=20 --campschau=mitte --campschau=figuren --u161"},
+{"name":"wege","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --fenster=1280x720 --wait=20 --campschau=wege --campschau=nacht"},
+{"name":"wohn","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --fenster=1280x720 --wait=20 --campschau=wohnen --campmitte"}]
