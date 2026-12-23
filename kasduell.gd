@@ -784,7 +784,7 @@ func posen() -> void:
 	foto("k179_fenster", Vector3(8.0, 0.1, -4.8), Vector3(4.3, 1.5, -3.6), func():
 		her.call({"w": 12, "l": 9, "hut": "kasi"}, "da", "duell")
 		auf.call_deferred(), 0.0)
-	foto("k179_faellen", Vector3(3.2, 0.2, -8.6), Vector3(0.4, 1.0, -3.6), func():
+	foto("k179_faellen", Vector3(-3.6, 0.2, -9.4), Vector3(0.2, 1.0, -4.2), func():
 		her.call({"w": 3, "l": 2}, "lauf", "faellen", 0, [15.0, 12.0])
 		zeit = 110.0, -0.08)
 	foto("k179_hut", Vector3(8.0, 0.1, -4.6), Vector3(4.7, 1.4, -3.9), func():
