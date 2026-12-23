@@ -23,7 +23,6 @@ const BAU := {
 	"werkstatt": ["Werkstatt", 1, 0.55, ["Werkstatthalle"], "Basteln, Äxte, Werkzeuge"],
 	"holzhof": ["Holzhof", 2, 0.15, ["Holzhof", "Laster"], "Alles Holz kommt hier an"],
 	"huette": ["Helfer-Markt", 2, 0.2, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
-	"altar": ["Ur-Altar", 2, 0.3, ["altar", "Abschiedstafel"], "Hier lernst du Talente"],
 	"platz": ["Tafeln am Lagerfeuer", 2, 0.1, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Logbuch und mehr"],
 	"badehaus": ["Badehaus", 2, 0.2, ["Badehaus"], "Sauber und flink"],
 	"schrank": ["Kleiderschrank", 2, 0.12, ["Kleiderschrank"], "Hüte, Bart und Kleidung"],
@@ -61,6 +60,7 @@ const BAU := {
 	"brunnen": ["Wunschbrunnen", 8, 0.1, ["Wunschbrunnen"], "Eine Münze, ein Wunsch"],
 	"leuchtturm": ["Leuchtturm", 9, 0.2, ["Leuchtturm"], "Zeigt nachts den Heimweg"],
 	"ruhm": ["Ruhmeshalle", 11, 0.2, ["Ruhmeshalle"], "Eure Rekorde als Figuren"],
+	"altar": ["Ur-Altar", 16, 0.2, ["altar", "Abschiedstafel"], "Neue Runde und Talente"],  # Update 178: Punkte gibt es erst nach dem Mega-Baum, in Zone 2 konnte man hier nichts tun
 	"wunder": ["Wunder-Garten", 14, 0.2, ["WunderGarten"], "Hier leuchten die Wunder"],
 }
 const KREIS := {"hof": "Holzhof", "truhe": "Lagerhalle", "auktion": "Markthalle", "hafen": "hafen"}  # Kreis (kreise.gd) -> Platz
