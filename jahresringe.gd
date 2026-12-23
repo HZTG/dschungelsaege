@@ -136,7 +136,7 @@ func fenster(ob: Node) -> void:
 		var l: Label = gs._label(tr_, str(nr + 1), 30, Color(1, 0.98, 0.9), true)
 		l.add_theme_constant_override("outline_size", 10)
 		l.add_theme_color_override("font_outline_color", Color(0.25, 0.13, 0.05))
-		var w := -0.9 if nr == 0 else 2.3
+		var w := 0.35 if nr == 0 else -2.5  # neben dem Zeichen
 		l.position = Vector2(190, 190) + Vector2(cos(w), sin(w)) * 190.0 * _radius(nr) - Vector2(9, 22)
 
 
@@ -175,7 +175,7 @@ static func _farbe(z: int, dr: float, dw: float, r: float, w: float) -> Color:
 	var p := Vector2(dw * r, dr)  # flach abgewickelt um das Zeichen
 	match z:
 		1: return Color(0.45, 0.24, 0.1, 0.9 if absf(dr) < 0.075 and fposmod(dr * 26.0, 1.0) < 0.5 else 0.0)
-		2: return Color(0.1, 0.06, 0.05, 1.0 if r > 0.18 and absf(dw * r - 0.05 * signf(sin(r * 24.0))) < 0.035 else 0.0)
+		2: return Color(0.1, 0.06, 0.05, 1.0 if r > 0.18 and absf(dw * r - 0.24 * (absf(fposmod(r * 3.2, 1.0) - 0.5) - 0.25)) < 0.032 else 0.0)
 		3:
 			var hand := (p / Vector2(1.0, 0.9)).length() < 0.1
 			for f in 4:

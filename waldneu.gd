@@ -80,6 +80,7 @@ func platz(z: int, r: float, nr := 0) -> Dictionary:
 	if _plaetze.has(key):
 		return _plaetze[key]
 	var meiden: Array = d.spaet._meiden(z) + d.ecken.kreise() + d.wald.kreise()
+	meiden.append([main.funktionen.zonenleute.ort(z).p, 5.0])
 	for k in _plaetze:
 		meiden.append([_plaetze[k].p, k.y / 10.0 + 14.0])
 	var rng := RandomNumberGenerator.new()

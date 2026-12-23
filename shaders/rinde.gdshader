@@ -39,7 +39,7 @@ float noise(vec2 p) {
 vec4 ring_zeichen(int z, float dr, float dw, float r, float w) {
 	vec2 p = vec2(dw * r, dr);
 	if (z == 1) return vec4(0.2, 0.07, 0.02, abs(dr) < 0.075 && fract(dr * 26.0) < 0.5 ? 0.9 : 0.0);
-	if (z == 2) return vec4(0.01, 0.005, 0.004, r > 0.18 && abs(dw * r - 0.05 * sign(sin(r * 24.0))) < 0.035 ? 1.0 : 0.0);
+	if (z == 2) return vec4(0.01, 0.005, 0.004, r > 0.18 && abs(dw * r - 0.24 * (abs(fract(r * 3.2) - 0.5) - 0.25)) < 0.032 ? 1.0 : 0.0);
 	if (z == 3) {
 		bool hand = length(p / vec2(1.0, 0.9)) < 0.1 || length(p - vec2(0.15, 0.0)) < 0.045;
 		for (int f = 0; f < 4; f++) hand = hand || length(p - vec2(-0.12 + float(f) * 0.08, 0.14 - abs(float(f) - 1.5) * 0.02)) < 0.04;
