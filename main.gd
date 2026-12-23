@@ -937,7 +937,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func fmt(n: float) -> String:
 	var a: float = absf(n)
-	var units := ["", "K", "Mio", "Mrd", "Bio", "Brd", "Trio"]
+	var units := ["", "K", "Mio", "Mrd", "Bio", "Brd", "Trio", "Trd", "Quad", "Qrd", "Quin"]
 	var i := 0
 	while a >= 1000.0 and i < units.size() - 1:
 		a /= 1000.0
@@ -15733,7 +15733,7 @@ func _record(k: String, v: float, peer: int) -> void:
 		return
 	r[k] = [v, _pname(peer)]
 	prog.rek = r
-	if float(old[0]) > 0.0 and (k != "combo" or int(v) % 5 == 0):
+	if float(old[0]) > 0.0 and (k != "combo" or int(v) % 25 == 0) and (k != "verkauf" or v >= float(old[0]) * 2.0):  # sonst alle paar Sekunden
 		_send_team(0, "NEUER REKORD!  %s: %s von %s" % [RECORDS[k], fmt(v) if k == "verkauf" else str(int(v)), _pname(peer)])
 
 
