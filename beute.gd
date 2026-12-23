@@ -155,9 +155,9 @@ func schlag_mult(peer: int, dick: bool) -> float:
 
 func name_von(a: Dictionary) -> String:
 	if int(a.m) >= OPA_M:
-		return tr(main.funktionen.opaaxt.ST[int(a.m) - OPA_M].n) + ("  +%d" % int(a.st) if int(a.st) > 0 else "")
+		return str(main.funktionen.opaaxt.ST[int(a.m) - OPA_M].n) + ("  +%d" % int(a.st) if int(a.st) > 0 else "")
 	if a.has("e"):  # Update 163: besondere Axt, der Name sagt schon alles
-		return tr(main.aexte.SAMMEL[int(a.m)].n) + ("  +%d" % int(a.st) if int(a.st) > 0 else "")
+		return str(main.aexte.SAMMEL[int(a.m)].n) + ("  +%d" % int(a.st) if int(a.st) > 0 else "")
 	var bester := ""
 	var bw := -1.0
 	for k in a.get("t", {}):
@@ -260,7 +260,7 @@ func _nochmal(peer: int, d: Dictionary, alt: Dictionary, a: Dictionary, pos: Vec
 		a["id"] = int(alt.id)
 		(d.a as Array)[(d.a as Array).find(alt)] = a
 	elif not still:
-		main._tell(peer, tr("Deine %s ist schon stärker. Aus dem Fund werden Axt-Splitter.") % name_von(alt))
+		main._tell(peer, "Deine %s ist schon stärker. Aus dem Fund werden Axt-Splitter." % name_von(alt))
 	main._send_team(0, "")
 	if besser and not still:
 		beute_fx.rpc(main._pname(peer), a, pos, quelle)

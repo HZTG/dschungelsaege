@@ -17,7 +17,7 @@ const TIPP := ["Zieh die Hebel so, wie die Bilder über dem Tor hängen.", "Stel
 const LICHT := [Color(0.62, 0.62, 0.9), Color(1.0, 0.78, 0.55), Color(0.62, 0.78, 0.95), Color(0.75, 0.6, 1.0), Color(1.0, 0.8, 0.55)]
 const HELL := [1.0, 1.05, 0.72, 1.0, 1.0]
 const FUNDE := {
-	"loeffel": ["Brunis Grabe-Löffel", "Damit hat ihr Ur-Ur-Opa die ganze Mine gegraben."], "helm": ["Kleiner Helm", "Innen steht: Bitte nicht als Suppenschüssel benutzen."],
+	"loeffel": ["Brunis Grabe-Löffel", "Damit hat der Ur-Ur-Opa von Bruni die ganze Mine gegraben."], "helm": ["Kleiner Helm", "Innen steht: Bitte nicht als Suppenschüssel benutzen."],
 	"kamm": ["Goldener Bartkamm", "Da hängt noch ein Knoten drin."], "krug": ["Bierkrug mit Schaum", "Der Schaum ist seit hundert Jahren frisch."],
 	"stiefel": ["Linker Stiefel", "Der rechte läuft bestimmt noch irgendwo herum."], "wecker": ["Zwergen-Wecker", "Klingelt nur alle hundert Jahre."],
 	"teddy": ["Kuschelbär Brummbart", "Auch harte Zwerge schlafen nicht gern allein."], "krone": ["Winzige Krone", "Der König hatte einen sehr kleinen Kopf."],
@@ -259,7 +259,7 @@ func _offen(i: int) -> bool:
 		if wo(p.global_position) == i:
 			main._give(p.peer_id, "kristall" if i == N - 1 else ("eisen" if main.unlocked_zone >= 10 else "kupfer"), 2)
 			fk.opaaxt.fort(p.peer_id, "kammer")
-	main._send_team(0, tr("Kammer %d ist offen! Das Team bekommt %s Geld.") % [int(d.tief), main.fmt(geld)])
+	main._send_team(0, "Kammer %d ist offen! Das Team bekommt %s Geld." % [int(d.tief), main.fmt(geld)])
 	zust.rpc(d)
 	return true
 
@@ -288,8 +288,8 @@ func nehmen(s: int, i: int) -> void:
 	if d.fund.size() == FUNDE.size():
 		for p in main.players_node.get_children():
 			main._give(p.peer_id, "juwel", 2)
-	main._send_team(0, tr("%s hat eine Zwergensache gefunden: %s. Jetzt sind es %d von %d.") % [main._pname(s), tr(FUNDE[id][0]), d.fund.size(), FUNDE.size()])
-	main._tell(s, tr(FUNDE[id][1]))
+	main._send_team(0, "%s hat eine Zwergensache gefunden: %s. Jetzt sind es %d von %d." % [main._pname(s), FUNDE[id][0], d.fund.size(), FUNDE.size()])
+	main._tell(s, FUNDE[id][1])
 	zust.rpc(d)
 
 
@@ -751,6 +751,7 @@ func innen_check() -> Array:
 func _loesen() -> void:
 	var i := dran()
 	var pl: Dictionary = plan(int(st().tag))[i]
+	st().k[i].merge({"h": [0, 0, 0, 0], "s": 0}, true)
 	match int(pl.r):
 		0:
 			for h in pl.folge:
