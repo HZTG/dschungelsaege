@@ -306,7 +306,7 @@ func _fest() -> void:
 	var teil_ := clampi(burg_n(), 1, 8) - 1
 	if burg_n() <= 8:
 		ort.huepf_auf(burg[teil_])
-		main.show_banner("HAUKE SAGT DANKE!", tr("Die Pinguine haben ein Stück der Schneeburg gebaut: %d von 8.") % burg_n() if burg_n() < 8 else tr("Die Schneeburg ist fertig! Pip sitzt auf dem Eis-Thron."))
+		main.show_banner("HAUKE SAGT DANKE!", "Die Pinguine haben ein Stück der Schneeburg gebaut: %d von 8." % burg_n() if burg_n() < 8 else "Die Schneeburg ist fertig! Pip sitzt auf dem Eis-Thron.")
 	else:
 		main.show_banner("HAUKE SAGT DANKE!", "In der Schneeburg wird gefeiert.")
 
@@ -373,7 +373,7 @@ func fenster(body: Node) -> void:
 		var a: Array = ARTEN[art()]
 		g.leiste(body, "Heute")
 		g.kachel(body, "f_stern" if fertig() else str(a[3]), g.GOLD, a[0], "Geschafft! Nach der nächsten Nacht im Camp habe ich wieder etwas für euch." if fertig() else tr(a[1]) + _stand(), [], "card" if fertig() else "card_max", -1, true)
-	g.kachel(body, "w_pinguin", Color(0.6, 0.85, 1.0), "Schneeburg", tr("Für jede Aufgabe bauen die Pinguine ein Stück: %d von 8.") % burg_n() if burg_n() < 8 else "Sie ist fertig. Pip sitzt auf dem Eis-Thron und winkt euch zu.", [], "card", -1, true)
+	g.kachel(body, "w_pinguin", Color(0.6, 0.85, 1.0), "Schneeburg", "Für jede Aufgabe bauen die Pinguine ein Stück: %d von 8." % burg_n() if burg_n() < 8 else "Sie ist fertig. Pip sitzt auf dem Eis-Thron und winkt euch zu.", [], "card", -1, true)
 
 
 func _stand() -> String:
@@ -466,6 +466,7 @@ func selbsttest() -> Array:
 
 
 func _stell(a: int, k: int, b: int) -> void:
+	set_process(true)
 	var da: Dictionary = insel.daten()
 	da.ziel = ort.ZIELE.size()
 	da["burg"] = b
@@ -486,10 +487,12 @@ func posen(l: Array) -> void:
 		_stell(2, 2, 3)
 		await ort._pose(LOCH + Vector3(-1.2, 0.2, 4.4), LOCH, -0.12)
 		uhr = OBEN * 0.5 - 0.05
-		await get_tree().process_frame])
+		await get_tree().process_frame
+		await get_tree().process_frame
+		set_process(false)])
 	l.append(["hauke_kueken", func():
 		_stell(0, 0, 3)
-		var p := _wo(VERSTECK[verstecke()[0]])
+		var p := _wo(VERSTECK[verstecke().max()])  # auf einem Hügel, nicht hinter der Riesentanne
 		await ort._pose(p + Vector3(-1.6, 0.0, 3.4), p, -0.1)])
 	l.append(["hauke_fenster", func():
 		_stell(0, 1, 5)

@@ -284,7 +284,7 @@ func selbsttest() -> Array:
 
 
 func bilder() -> Array:
-	return [["_selbst", 0.86, P(9, 11.0, 0.3), Vector3(0, 3.4, 0), 0.1, _selbst], ["_fenster", 0.45, P(6, 9.0, 0.3), Vector3(0, 3.0, 0), 0.1, func():
+	return [["_selbst", 0.86, P(14, 6.2, 0.7), Vector3(0, 3.4, 0), 0.1, _selbst], ["_fenster", 0.45, P(6, 9.0, 0.3), Vector3(0, 3.0, 0), 0.1, func():
 		_stell(3)
 		gross = 0.0
 		main.prog["eigene_lieder"] = [{"t": "Mondschein-Säge", "by": "Lena", "i": 36, "n": [60, 0, 2]}]
