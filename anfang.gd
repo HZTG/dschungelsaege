@@ -132,10 +132,21 @@ func erster_baum() -> int:
 		for j in dicke:
 			dn = minf(dn, p.distance_to(main.tree_pos(j)))
 		s += dn
-		if s < bs and not main._tree_near(_vor(i, 3.6), 0.6) and not main._tree_near(_vor(i, 6.5), 0.8) and not main.LP.auf_strasse(_vor(i, 1.7), 1.0):
+		if s < bs and not _laterne(p, _vor(i, 6.5), 3.5) and not main._tree_near(_vor(i, 3.6), 0.6) and not main._tree_near(_vor(i, 6.5), 0.8) and not main.LP.auf_strasse(_vor(i, 1.7), 1.0):
 			bs = s
 			best = i
 	return best
+
+
+## Steht eine Laterne näher als r an der Strecke von a nach b?
+func _laterne(a: Vector3, b: Vector3, r: float) -> bool:
+	if main.viertel == null:
+		return false
+	for l in main.viertel.laternen_weg + main.viertel.laternen_fest:
+		var p: Vector3 = main._flat(l.origin)
+		if p.distance_to(Geometry3D.get_closest_point_to_segment(p, main._flat(a), main._flat(b))) < r:
+			return true
+	return false
 
 
 func _raus(i: int) -> Vector3:
@@ -308,13 +319,13 @@ func _film() -> void:
 	var nord: Vector3 = main._flat(main.mega_pos() - o).normalized()
 	riese = _mega_bild()
 	riese.position = main._flat(o) + nord * 225.0
-	_opa_da(o, atan2(-u.x, -u.z))
+	_opa_da(o, atan2(u.x, u.z))
 	var hin := func(t: float) -> Array:
-		if t < 6.0:  # Opa und seine Axt
-			var f := smoothstep(0.0, 6.0, t)
-			return [o + u * lerpf(3.1, 2.3, f) + re * lerpf(1.7, 1.0, f) + Vector3(0, lerpf(1.35, 1.6, f), 0), o + Vector3(0, 1.35, 0) + re * 0.25]
-		var g := smoothstep(6.0, 13.0, t)  # hinter ihm hoch, über den Wald bis zum Mega-Baum
-		var a: Vector3 = o - nord * lerpf(4.0, 11.0, g) + Vector3(0, lerpf(2.2, 25.0, g * g), 0) + nord.cross(Vector3.UP) * lerpf(1.3, 0.0, g)
+		if t < 7.4:  # Opa und seine Axt, dahinter der Wald und du
+			var f := smoothstep(0.0, 6.5, t)
+			return [o - u * lerpf(3.3, 2.4, f) + re * lerpf(-1.7, -0.6, f) + Vector3(0, lerpf(1.35, 1.6, f), 0), o + Vector3(0, 1.35, 0) + re * 0.25]
+		var g := smoothstep(7.4, 13.0, t)  # Schnitt: über den Baumkronen, weit hinten der Mega-Baum
+		var a: Vector3 = o - nord * lerpf(4.0, 11.0, g) + Vector3(0, lerpf(19.0, 25.0, g), 0)
 		var b: Vector3 = o + nord * 60.0 + Vector3(0, lerpf(14.0, 34.0, g), 0)
 		if t > 13.5:  # und runter zu dir, genau in deinen Blick
 			var k := smoothstep(13.5, DAUER, t)
@@ -327,7 +338,7 @@ func _film() -> void:
 			if t > z[0]:
 				main.film.sagen(z[1])
 		var zeigt := smoothstep(6.2, 7.2, t)
-		(opa.n as Node3D).rotation.y = lerp_angle(atan2(-u.x, -u.z), atan2(-nord.x, -nord.z), smoothstep(5.2, 6.2, t))
+		(opa.n as Node3D).rotation.y = lerp_angle(atan2(u.x, u.z), atan2(-nord.x, -nord.z), smoothstep(5.2, 6.2, t))
 		_opa_arm(lerpf(1.15 + sin(t * 1.3) * 0.06, 1.75, zeigt), lerpf(-1.15, -1.55, zeigt))
 		(opa.kopf as Node3D).rotation.x = lerpf(-0.3, 0.1, smoothstep(2.5, 4.0, t))
 	main.film.szene(DAUER, hin, "", "", 99.0, tick, _film_aus)
@@ -348,9 +359,14 @@ func _mega_bild() -> Node3D:
 		if t is MeshInstance3D:
 			var k := MeshInstance3D.new()
 			k.mesh = t.mesh
-			k.material_override = t.material_override
 			k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			n.add_child(k)
+			var fern := StandardMaterial3D.new()  # im Nebel wäre er nur ein blasser Schatten
+			fern.albedo_color = Color(0.36, 0.5, 0.34) if t.mesh.get_aabb().get_center().y + t.position.y > 24.0 else Color(0.42, 0.36, 0.3)
+			fern.disable_fog = true
+			k.material_override = fern
+			k.transform = t.transform
+			print("MEGA ", t.name, t.mesh.get_aabb(), t.position)
 	n.scale = Vector3.ONE * 3.0
 	return n
 
@@ -473,7 +489,7 @@ func _seite(mitte: Vector3, zu: Vector3) -> Vector3:
 	for ab in [4.6, 3.8, 3.0]:
 		for w in [1.45, -1.45, 1.0, -1.0, 1.9, -1.9, 0.6, -0.6]:
 			var o := mitte + zu.rotated(Vector3.UP, w) * float(ab) + Vector3(0, 0.55, 0)
-			if not main._tree_near(o, 0.7) and raum.intersect_ray(PhysicsRayQueryParameters3D.create(o, mitte + (o - mitte) * 0.25, 1)).is_empty():
+			if not main._tree_near(o, 0.7) and not _laterne(o, mitte, 0.9) and raum.intersect_ray(PhysicsRayQueryParameters3D.create(o, mitte + (o - mitte) * 0.25, 1)).is_empty():
 				return o
 	return Vector3.INF
 
@@ -699,7 +715,7 @@ func posen(sp: Array) -> void:
 		main.film.beenden()
 		await warte.call(3.0)])
 	sp.append(["anfang_zelt", func():
-		main._pose(main.FIRE_POS + Vector3(1.5, 0.3, 4.5), main.FIRE_POS + Vector3(-6.0, 0, -6.0), -0.02)
+		main._pose(main.FIRE_POS + Vector3(-9.5, 0.3, 0.5), main.FIRE_POS + Vector3(-6.0, 0, -6.5), -0.02)
 		await warte.call(2.0)])
 	for zt in [2.5, 4.9, 6.9]:
 		sp.append(["anfang_opa_%02d" % int(zt * 10), func():
