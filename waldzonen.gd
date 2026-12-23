@@ -93,6 +93,7 @@ var lied_pl: AudioStreamPlayer
 var lieder := {}
 var lied_t := {}                     # Zone -> ms, wann zuletzt
 var lied_aufgabe := -1
+var lied_neu: AudioStream     # schreibt der Neben-Thread, lieder nur der Haupt-Thread
 var lied_z := 0
 var lied_will := 0
 var zone_z := 0
@@ -534,6 +535,7 @@ func _lied_takt(z: int) -> void:
 	if lied_aufgabe >= 0 and WorkerThreadPool.is_task_completed(lied_aufgabe):
 		WorkerThreadPool.wait_for_task_completion(lied_aufgabe)
 		lied_aufgabe = -1
+		lieder[lied_z] = lied_neu
 		if lied_will > 0:
 			lied_spielen(lied_will)
 	if lied_pl.playing and (z == 0 or main.hg.ton._musik_nah()):  # Camp oder Band: leise ausblenden
@@ -545,6 +547,12 @@ func _lied_takt(z: int) -> void:
 		lied_spielen(z)
 
 
+func _exit_tree() -> void:
+	if lied_aufgabe >= 0:
+		WorkerThreadPool.wait_for_task_completion(lied_aufgabe)
+		lied_aufgabe = -1
+
+
 func lied_spielen(z: int) -> void:
 	if headless or not LIED.has(z) or float(main.cfg.sfx) <= 0.0:
 		return
@@ -552,7 +560,7 @@ func lied_spielen(z: int) -> void:
 		lied_will = z
 		if lied_aufgabe < 0:
 			lied_z = z
-			lied_aufgabe = WorkerThreadPool.add_task(func(): lieder[lied_z] = main._wav(lied_rechnen(lied_z), 22050))
+			lied_aufgabe = WorkerThreadPool.add_task(func(): lied_neu = main._wav(lied_rechnen(lied_z), 22050))
 		return
 	lied_will = 0
 	lied_t[z] = Time.get_ticks_msec() / 1000.0
