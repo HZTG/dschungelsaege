@@ -188,7 +188,7 @@ class Axt extends "res://grossmoment.gd":
 	func ziel() -> Array:
 		if sp.t < FALL:
 			return ["Schau nach oben!", mitte()]
-		return [tr("Zieht an den Seilen, bis die Axt frei ist: %d von %d.") % [st()[0], noetig()], welt(Vector3(0, 0, -3.5))] if st()[1] == 0 else ["", mitte()]
+		return [tr("Zieht an den Seilen, bis die Axt frei ist: %d von %d." % [st()[0], noetig()]), welt(Vector3(0, 0, -3.5))] if st()[1] == 0 else ["", mitte()]
 
 
 ## Es wird still. Vierzehn Sterne fallen auf den Waldweg. Jeder klingt nach, und oben am Himmel setzen sie sich zu einem Baum zusammen.
@@ -329,4 +329,4 @@ class Stille extends "res://grossmoment.gd":
 			if not int(st()[0]) >> i & 1 and sp.t >= _landet(i) and lp.distance_to(_wo(i)) < weit:
 				best = _wo(i)
 				weit = lp.distance_to(best)
-		return [tr("Sammelt die gefallenen Sterne ein: %d von %d.") % [st()[1], N], best]
+		return [tr("Sammelt die gefallenen Sterne ein: %d von %d." % [st()[1], N]), best]

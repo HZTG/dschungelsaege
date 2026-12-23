@@ -122,7 +122,7 @@ class Affe extends "res://grossmoment.gd":
 			if bund[i].visible and w < weit:
 				weit = w
 				best = bund_ort(i)
-		return [tr("Klettere auf die Bäume und hol Bananen: %d von %d.") % [st()[2], noetig()], best]
+		return [tr("Klettere auf die Bäume und hol Bananen: %d von %d." % [st()[2], noetig()]), best]
 
 
 ## Ein Wunderpilz macht winzig. Im Moos liegt ein kleines Land: Ameisen, Eichelhäuser, ein hohler Ast. Sie brauchen Hilfe mit den Krümeln.
@@ -272,7 +272,7 @@ class Winzig extends "res://grossmoment.gd":
 			return ["Bring den Krümel zum Ameisenbau.", welt(LOCH)]
 		for i in KRUEMEL.size():
 			if not int(st()[0]) >> i & 1 and not i in st()[2].values():
-				return [tr("Such die Krümel für die Ameisen: %d von %d.") % [st()[1], KRUEMEL.size()], welt(KRUEMEL[i])]
+				return [tr("Such die Krümel für die Ameisen: %d von %d." % [st()[1], KRUEMEL.size()]), welt(KRUEMEL[i])]
 		return ["", mitte()]
 
 
@@ -396,4 +396,4 @@ class Holz extends "res://grossmoment.gd":
 			if not int(st()[0]) >> i & 1 and w < weit:
 				weit = w
 				best = _wo(i)
-		return [tr("Such die bunten Blumen, dann kommt die Farbe zurück: %d von %d.") % [st()[1], N], best]
+		return [tr("Such die bunten Blumen, dann kommt die Farbe zurück: %d von %d." % [st()[1], N]), best]
