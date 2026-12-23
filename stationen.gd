@@ -71,7 +71,7 @@ func upgs(st: String) -> Array:
 
 func ausbau_preis(st: String) -> float:
 	var n := stufe(st) + 1
-	return main.zone_preis_fest(ST_ZONE[n]) * 0.5 if n <= MAX_STUFE else 0.0
+	return main.zone_preis_fest(ST_ZONE[n]) * 0.5 * main.helfer2.rabatt() if n <= MAX_STUFE else 0.0
 
 
 ## "" = kann ausgebaut werden, sonst der Grund
@@ -728,7 +728,15 @@ func _karte_zeigen() -> void:
 	var bild: Vector2 = main.ui_root.size
 	karte.scale = Vector2.ONE * KARTE_GR * main.menu_s() * maxf(1.0, bild.y / 720.0)  # auf jedem Bildschirm gleich gut lesbar
 	var gr: Vector2 = karte.size * karte.scale
-	karte.position = Vector2(bild.x - gr.x - 16.0, bild.y * 0.48 - gr.y * 0.5).clamp(Vector2(8, 60), bild - gr - Vector2(8, 120)).round()  # ganze Pixel, sonst flimmert die Schrift
+	var frei_ab := 60.0
+	if main.hud2 and main.hud2.quests and main.hud2.quests.kasten.is_visible_in_tree():  # Update 178: nie auf der Ziel-Karte
+		var zk: Rect2 = main.hud2.quests.kasten.get_global_rect()
+		frei_ab = zk.end.y + 8.0
+	var platz_ := Vector2(bild.x - gr.x - 16.0, bild.y * 0.48 - gr.y * 0.5)
+	if platz_.y < frei_ab and frei_ab + gr.y > bild.y * 0.62:  # am Handy ist rechts kein Platz mehr: links daneben
+		platz_ = Vector2(main.hud2.quests.kasten.global_position.x - gr.x - 12.0, 90.0)
+		frei_ab = 60.0
+	karte.position = platz_.clamp(Vector2(8, frei_ab), bild - gr - Vector2(8, 120)).round()  # ganze Pixel, sonst flimmert die Schrift
 
 
 # ================================================================ Host: Station ausbauen
@@ -753,6 +761,7 @@ func req_ausbau(st: String) -> void:
 		return
 	main.wood_store -= h
 	main.money -= p
+	main.helfer2.verbauen(s)
 	if not main.baustellen.alle:  # Update 149: der Baumeister baut es mit Gerüst, fertig wird es in baustellen._fertigstellen
 		main.baustellen.beginnen("st:" + st, main.baustellen.dauer_ausbau(n), main._pname(s))
 		return

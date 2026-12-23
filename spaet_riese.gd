@@ -198,7 +198,7 @@ func bitte(p: int, was: String, _i: int) -> void:
 		if sp.lohn(p, z, 5.0, "harz", 1, 1, "Das warme Wasser tut gut. Am Grund glänzt etwas!"):
 			sp.fx.rpc(z, "platsch", [])
 		else:
-			main._tell(p, "Schön warm. Morgen glänzt am Grund wieder etwas.")
+			main._tell(p, "Schön warm. Nach der Nacht im Camp glänzt am Grund wieder etwas.")
 
 
 func fx(was: String, d_: Array) -> void:
