@@ -259,7 +259,7 @@ func _offen(i: int) -> bool:
 		if wo(p.global_position) == i:
 			main._give(p.peer_id, "kristall" if i == N - 1 else ("eisen" if main.unlocked_zone >= 10 else "kupfer"), 2)
 			fk.opaaxt.fort(p.peer_id, "kammer")
-	main._send_team(0, tr("Kammer %d ist offen! Das Team bekommt %s Geld.") % [int(d.tief), main.fmt(geld)])
+	main._send_team(0, "Kammer %d ist offen! Das Team bekommt %s Geld." % [int(d.tief), main.fmt(geld)])
 	zust.rpc(d)
 	return true
 
@@ -288,8 +288,8 @@ func nehmen(s: int, i: int) -> void:
 	if d.fund.size() == FUNDE.size():
 		for p in main.players_node.get_children():
 			main._give(p.peer_id, "juwel", 2)
-	main._send_team(0, tr("%s hat eine Zwergensache gefunden: %s. Jetzt sind es %d von %d.") % [main._pname(s), tr(FUNDE[id][0]), d.fund.size(), FUNDE.size()])
-	main._tell(s, tr(FUNDE[id][1]))
+	main._send_team(0, "%s hat eine Zwergensache gefunden: %s. Jetzt sind es %d von %d." % [main._pname(s), FUNDE[id][0], d.fund.size(), FUNDE.size()])
+	main._tell(s, FUNDE[id][1])
 	zust.rpc(d)
 
 

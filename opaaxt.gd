@@ -37,6 +37,8 @@ const BODEN := 0.47
 const HUB := 0.55              # Sekunden je Schlag links
 var tuerme := []               # je Seite: {s: [Scheiben], a: Axt, l: Schild, x, weg, n, t, takt, kraft, fertig}
 var probe_t := -1.0            # < 0 = steht still
+var ruhe := 0.0
+var gestapelt := -1           # Werkzeug-Stufe, für die die Türme gerade stehen
 var donner := {}               # Host: peer -> Schläge seit dem letzten Blitz
 
 
@@ -91,7 +93,7 @@ func fort(peer: int, k: String, n := 1) -> void:
 		main._send_team(0, "")
 		main._tell(peer, "Aufgabe geschafft! Bring Opa seine Axt ans Lagerfeuer.")
 	elif int(z[k]) < int(ST[st].auf[k]):
-		main._tell(peer, tr("Für Opas Axt: %d von %d.") % [int(z[k]), int(ST[st].auf[k])])
+		main._tell(peer, "Für Opas Axt: %d von %d." % [int(z[k]), int(ST[st].auf[k])])
 
 
 ## Host (beute.on_fell): ein Baum fiel. Dicke zählen für Opa, und die Axt gewöhnt sich an härteres Holz.
@@ -110,7 +112,7 @@ func gefaellt(peer: int, idx: int) -> void:
 		a["g"] = 0
 		a["z"] = z
 		main._send_team(0, "")
-		main._tell(peer, tr("Opas Axt hat sich an das Holz von Zone %d gewöhnt. Sie ist jetzt stärker.") % z)
+		main._tell(peer, "Opas Axt hat sich an das Holz von Zone %d gewöhnt. Sie ist jetzt stärker." % z)
 
 
 ## Host (beute.on_special): Boss, Wächter, Ent, Mega
@@ -162,7 +164,7 @@ func req_stufe() -> void:
 		main.nimm(s, it, int(neu.gib[it]))
 	main._send_inv(s)
 	machen(pn)
-	main._send_team(0, tr("%s hält jetzt %s in der Hand!") % [pn, tr(neu.n)])
+	main._send_team(0, "%s hält jetzt %s in der Hand!" % [pn, neu.n])
 	szene.rpc(s, stufe(pn))
 
 
@@ -300,7 +302,6 @@ func bauen() -> void:
 		node.add_child(tu.a)
 		tu["l"] = main._label("", Vector3(x, 2.35, 0), node, 44)
 		tuerme.append(tu)
-	_stapeln()
 	fk.platz.call_deferred(node, PLATZ, [7.0, 8.5, 10.0, 12.0, 14.0], true, main.station_pos.get("schmiede", Vector3.INF))
 
 
@@ -339,7 +340,15 @@ func _axt_hin(tu: Dictionary, hub: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if probe_t < 0.0 or headless or main.local_player == null:
+	if headless or main.local_player == null or not main.in_game:
+		return
+	if probe_t < 0.0:  # steht still: nur nachsehen, ob es ein neues Werkzeug gibt
+		ruhe -= delta
+		if ruhe <= 0.0:
+			ruhe = 1.0
+			if gestapelt != main.tool_level and main.local_player.global_position.distance_to(node.global_position) < 45.0:
+				gestapelt = main.tool_level
+				_stapeln()
 		return
 	if main.local_player.global_position.distance_to(node.global_position) > 40.0:
 		probe_t = -1.0
