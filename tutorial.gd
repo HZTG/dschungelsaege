@@ -40,7 +40,7 @@ const SCHRITTE := [
 	[2, "Jedes Upgrade lässt hier Kristalle wachsen. Schick, oder?", "meinbaum", "zeit", "zeigen", "geld"],
 	[2, "In der Baumeister-Hütte machst du deine Stationen größer.", "erfinder", "nah", "zeigen", "erfinder"],
 	[2, "An der Werkbank bastelst du Keile, Sandalen und mehr.", "werkbank", "nah", "werkeln", "werkstatt"],
-	[2, "Ein Juwel! Mit [K] setzt du es in deine Axt.", "", "juwel", "folgen", "juwel"],
+	[2, "Ein Juwel! In der Schmiede machst du damit Runen für die Axt.", "schmiede", "nah", "zeigen", "juwel"],
 	[3, "An der Bank warten Bewerber. [E] stellt einen ein.", "bank", "nah", "zeigen", "huette"],
 	[3, "Setz den Helfer irgendwo ab. Genau da arbeitet er dann.", "werkplatz", "nah", "tragen", "helfer"],
 	[4, "Mit [B] baust du Fließbänder. Dann läuft das Holz selbst!", "", "bauen", "folgen", "zone2"],
@@ -57,7 +57,7 @@ const FRECH := {
 	"voll": ["Dein Rucksack platzt gleich! Verkauf erst mal was.", "Voll ist voll. Auch wenn du ganz lieb guckst."],
 }
 ## Höchstens so lange wartet ein Schritt, dann geht es von allein weiter (Bedingungen ohne Eintrag: nie)
-const ZEIT_MAX := {"rennen": 40.0, "schauen": 40.0, "sicht": 40.0, "zeit": 7.0, "opa": 25.0, "store": 90.0, "karre": 60.0, "hebel": 60.0, "upgbaum": 60.0, "juwel": 25.0, "bauen": 30.0, "inv": 40.0, "nah": 60.0}
+const ZEIT_MAX := {"rennen": 40.0, "schauen": 40.0, "sicht": 40.0, "zeit": 7.0, "opa": 25.0, "store": 90.0, "karre": 60.0, "hebel": 60.0, "upgbaum": 60.0, "bauen": 30.0, "inv": 40.0, "nah": 60.0}
 const NAH := {"holzhof": 9.0, "meinbaum": 7.0, "buch": 4.0}
 const PFEIL_H := {"baum": -1.0, "dick": -1.0, "stamm": 1.6, "hebel": 1.9, "karre": 3.0, "meinbaum": 9.0, "talent": 9.5, "buch": 2.8, "holzhof": 5.5}
 ## Tipps-Buch: Kapitel -> [Überschrift, Text]
@@ -99,16 +99,16 @@ const BUCH := [
 	 ["Buch [J]", "Ziele für heute, Kapitel, Erfolge und Bilder eurer besten Momente."],
 	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
 	 ["Holzlager", "[E] hebt Stämme auf. Daneben steht das Rohstoff-Regal: [E] räumt Harz, Erze und Juwelen fürs Team ein."],
-	 ["Schubkarre", "Am Karren-Stand beim Holzlager. [E] schieben, Stämme hüpfen rein, an der Mühle auskippen. Nicht zu schnell drehen!"],
-	 ["Holzhof", "Hinter der Mühle kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
+	 ["Schubkarre", "Am Karren-Stand beim Holzlager. [E] schieben, Stämme hüpfen rein, an der Sägemühle auskippen. Nicht zu schnell drehen!"],
+	 ["Holzhof", "Hinter der Sägemühle kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
 	 ["Der Hebel", "Steht am Tor. VERKAUFEN macht Geld, EINLAGERN füllt das Holzlager."],
 	 ["Vielfalt-Bonus", "Jeder weitere Lieferweg in 5 Minuten gibt +5 %, bis +30 %. Rucksack, Karre, Band, Turm, Helfer ..."],
-	 ["Wackel-Turm", "Neben der Mühle. Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
+	 ["Wackel-Turm", "Neben der Sägemühle. Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
 	[["Mein Baum", "Jeder hat einen eigenen Baum im Camp (Kompass: Mein Baum). [E] öffnet das Upgrade-Fenster."],
 	 ["Kristalle", "Jedes Upgrade, das du kaufst, lässt an deinem Baum Kristalle wachsen."],
 	 ["Baumeister-Hütte", "Drinnen steht ein Modelltisch pro Station. Schau ihn an und drück [E]: Der Baumeister baut die echte Station größer."],
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
-	 ["Juwelen", "[K] hebt deine Axt vor die Augen. Zieh die Runen-Steine in andere Fassungen."],
+	 ["Juwelen", "[K] hebt deine Axt vor die Augen. Zieh die Runen in andere Fassungen."],
 	 ["Domino-Kraft", "Gibt es an der Schmiede. Jede Stufe reißt mehr Bäume mit um."]],
 	[["Bewerber-Bank", "Am Lagerfeuer sitzen bis zu 3 Bewerber. Flink, stark, fleißig oder Träumer. [E] stellt einen ein, er sitzt dann auf deiner Schulter."],
 	 ["Absetzen = Arbeit", "Wo du einen Helfer absetzt, arbeitet er: im Wald fällt er Bäume, am Sägebock sägt er, an der Baumschule pflanzt er."],
@@ -460,7 +460,7 @@ func _tafel_bauen() -> void:
 	tafel.add_theme_stylebox_override("panel", tafel_sb)
 	tafel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	tafel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	tafel.custom_minimum_size.x = 620
+	tafel.custom_minimum_size.x = 520 if main.mobile else 620  # Handy: links steht das Geld, rechts die Ziel-Karte
 	tafel.visible = false
 	var quer := HBoxContainer.new()
 	quer.add_theme_constant_override("separation", 12)
@@ -487,13 +487,13 @@ func _tafel_bauen() -> void:
 	tafel_text.bbcode_enabled = true
 	tafel_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _tut_bbcode übersetzt schon
 	tafel_text.fit_content = true
-	tafel_text.custom_minimum_size.x = 508  # sonst rechnet der erste Moment mit Breite 0: haushohe leere Tafel
+	tafel_text.custom_minimum_size.x = 408 if main.mobile else 508  # sonst rechnet der erste Moment mit Breite 0: haushohe leere Tafel
 	tafel_text.scroll_active = false
 	tafel_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING  # sonst rutschen beim Tippen ganze Wörter in die nächste Zeile
 	tafel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tafel_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tafel_text.add_theme_font_size_override("normal_font_size", 25)
-	tafel_text.add_theme_font_size_override("bold_font_size", 25)
+	for gr in ["normal_font_size", "bold_font_size"]:
+		tafel_text.add_theme_font_size_override(gr, 22 if main.mobile else 25)
 	tafel_text.add_theme_color_override("default_color", main.INK)
 	if main.font_bold:
 		tafel_text.add_theme_font_override("normal_font", main.font_bold)
@@ -530,6 +530,8 @@ func _tafel_tick(delta: float) -> void:
 			if tafel_text.visible_characters >= tafel_text.get_total_character_count():
 				tafel_text.visible_ratio = 1.0
 	var oben: float = main.compass.offset_bottom + 9.0 if main.compass else 58.0
+	if main.mobile:
+		oben = maxf(oben, main.touch.UNTER_KNOEPFEN) if main.touch else oben
 	tafel.offset_top = oben
 	tafel.offset_bottom = oben + tafel.get_combined_minimum_size().y
 	var platz := tafel.size.y + 8.0 if tafel.visible else 0.0
@@ -712,7 +714,7 @@ func _dran(k: String) -> bool:
 		"fund":
 			return main.my_inv.values().any(func(x): return int(x) > 0)
 		"juwel":
-			return int(main.my_inv.get("juwel", 0)) > 0
+			return int(main.my_inv.get("juwel", 0)) > 0 and int(main.unlocked_zone) >= main.RUNE_ZONE
 		"helfer":
 			return not (main.prog.get("hw", []) as Array).is_empty()
 		"geld":
@@ -838,8 +840,6 @@ func _erfuellt(bed: String, zk: String) -> bool:
 			return main.holzhof != null and not main.holzhof.target(lp.global_position).is_empty()
 		"upgbaum":
 			return main.overlay_kind == "upgbaum"
-		"juwel":
-			return main.overlay_kind == "juwel"
 		"bauen":
 			return main.build_mode
 		"nah":
@@ -1014,6 +1014,8 @@ func _fertig_tick(delta: float) -> void:
 	ziel = Vector3.INF
 	_fee_hin(_ruheplatz(Time.get_ticks_msec() * 0.001), delta, 2.0)
 	talk_t -= delta
+	if main.mobile and talk_t < 4.0 and not main.interact.ziel.is_empty():
+		talk_t = 0.0  # Handy: Sprechblasen und Hinweise der Leute lägen sonst unter Lumis Tafel
 	tafel.visible = talk_t > 0.0 and main.overlay_kind == ""
 
 
@@ -1572,7 +1574,7 @@ func selbsttest() -> Array:
 	var f := []
 	if tafel_text and tafel_text.custom_minimum_size.x < 300.0:
 		f.append("Lumis Tafel hat keine feste Textbreite, sie wird haushoch")
-	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "inv", "karre", "hebel", "upgbaum", "juwel", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht"]
+	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "inv", "karre", "hebel", "upgbaum", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht"]
 	for i in n():
 		var d: Array = schritte[i]
 		var woerter := str(d[1]).split(" ", false).size()

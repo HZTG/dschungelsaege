@@ -46,7 +46,6 @@ var spruch_t := 40.0
 var druck_t := -1.0            # Pfeife gehalten
 var sprung_ms := -9999
 var pfaehle := {}              # Zone -> {n, b} Pfahl und Beutel
-var pfahl_t := 0.0
 
 
 func _init() -> void:
@@ -182,7 +181,7 @@ func _aufsteigen(s: int, to: int, art: String) -> bool:
 		if r in [s, to] or int(traegt[r][0]) in [s, to]:
 			main._tell(s, "Da sitzt schon jemand.")
 			return false
-	if a.riding or b.riding or a.squash_t > 0.0 or b.squash_t > 0.0:
+	if a.riding or b.riding or a.squash_t > 0.0 or b.squash_t > 0.0 or main.grossmomente.form(s) != "" or main.grossmomente.form(to) != "":
 		main._tell(s, "So geht das gerade nicht. Steigt erst ab.")
 		return false
 	main._stat(s, "huckepack", 1)

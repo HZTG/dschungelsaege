@@ -6,6 +6,7 @@ const WALK := 6.5
 const SPRINT := 10.5
 const JUMP := 5.5
 const GRAVITY := 16.0
+const SCHLEUDER := 40.0      # schneller trägt nichts im Spiel einen Spieler (m/s)
 const RIDE_Y := 0.72         # so viel hoeher sitzt man auf Kapi
 const GLIDE_FALL := 2.2      # m/s Sinken mit Gleiter
 const GLIDE_SPEED := 14.0
@@ -352,15 +353,6 @@ func _sphere(r: float) -> SphereMesh:
 	return sm
 
 
-func _cap(r: float, h: float) -> CapsuleMesh:
-	var cm := CapsuleMesh.new()
-	cm.radius = r
-	cm.height = h
-	cm.radial_segments = 12
-	cm.rings = 4
-	return cm
-
-
 func _shape(parent: Node3D, mesh: Mesh, pos: Vector3, m: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
@@ -640,7 +632,7 @@ func _update_visuals(delta: float) -> void:
 			break
 	var ttl: String = "" if eng else main.title_of(player_name)
 	name_label.layers = 1 << 19  # eigene Ebene: das Gruppenfoto blendet sie aus
-	name_label.text = "Lv %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
+	name_label.text = "Level %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
 	crown.visible = main.stats.size() > 1 and main.top_name() == player_name and not (is_local() and first_person)
 	crown.rotation.y += delta
 	var tier: int = main.tool_tier()
@@ -1018,7 +1010,7 @@ func _local_move(delta: float) -> void:
 			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.25 if riding else 1.0)
 	else:
 		velocity.y -= GRAVITY * delta
-		if air_jump and not riding and main.u("doppelsprung") > 0 and Input.is_action_just_pressed("jump") and _playing():  # Update 51
+		if air_jump and not riding and (main.u("doppelsprung") > 0 or main.draussen.spaet.fund.luftsprung()) and Input.is_action_just_pressed("jump") and _playing():  # Update 51
 			air_jump = false
 			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder()
 			main.play_sfx("pop", null, -6.0, 1.4)
@@ -1036,7 +1028,11 @@ func _local_move(delta: float) -> void:
 	pivot.position.y = ((1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0) - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
 	if auge_k < 1.0:
 		main.grossmomente.bewegen(self, dir)
+	var vorher := global_position
 	move_and_slide()
+	if get_platform_velocity().length() > SCHLEUDER:  # stand auf dem Kopf eines Freundes, der gerade weit weg gesprungen ist
+		global_position = vorher
+		velocity = Vector3.ZERO
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 	if position.y < -20.0:

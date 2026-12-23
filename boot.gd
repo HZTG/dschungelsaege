@@ -1,14 +1,18 @@
 extends Node
 ## Startet das Spiel. Liegt ein heruntergeladenes Update bereit, wird es vorher geladen.
 
-const BUILD_VERSION := 158  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
+const BUILD_VERSION := 163  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
 
 
 func _ready() -> void:
 	var pck := "user://update.pck"
-	_finish_pending()
+	# Update 167: im selben Ordner liegt vielleicht das Update der ganzen Version. Dasselbe wie probe.ist(),
+	# aber hier selbst geprüft: was boot.gd vor dem Update lädt, bleibt sonst für immer alt.
+	var probe := OS.has_feature("probe") or OS.get_cmdline_user_args().has("--probe")
+	if not probe:
+		_finish_pending()
 	var ver := int(FileAccess.get_file_as_string("user://update_version.txt")) if FileAccess.file_exists("user://update_version.txt") else 0
-	if ver > BUILD_VERSION and FileAccess.file_exists(pck):
+	if not probe and ver > BUILD_VERSION and FileAccess.file_exists(pck):
 		if not ProjectSettings.load_resource_pack(pck, true):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(pck))  # kaputtes Update: ohne starten
 	await _vollbild()
@@ -36,8 +40,9 @@ func _startbild() -> void:
 	bg.color = Color(0.1, 0.07, 0.04)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	titelbild(bg)
 	var hoch := get_viewport().get_visible_rect().size.y
-	for z in [["DSCHUNGELSÄGE", 0.1, Color(1, 0.85, 0.3), -0.1], ["Der Dschungel wächst ..." if OS.get_locale_language() == "de" else "The jungle is growing ...", 0.045, Color(1, 0.95, 0.85), 0.06]]:
+	for z in [["DSCHUNGELSÄGE", 0.1, Color(1, 0.85, 0.3), -0.41], ["Der Dschungel wächst ..." if OS.get_locale_language() == "de" else "The jungle is growing ...", 0.045, Color(1, 0.95, 0.85), 0.44]]:
 		var l := Label.new()
 		l.text = z[0]
 		l.add_theme_font_override("font", load("res://fonts/Fredoka-Bold.ttf"))
@@ -47,7 +52,20 @@ func _startbild() -> void:
 		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		l.set_anchors_preset(Control.PRESET_FULL_RECT)
 		l.offset_top = hoch * z[3] * 2.0
+		l.add_theme_constant_override("outline_size", int(hoch * 0.022))
+		l.add_theme_color_override("font_outline_color", Color(0.16, 0.08, 0.03))
 		bg.add_child(l)
+
+
+## Update 167: das Titelbild (art/titelbild.py) füllt den ganzen Bildschirm, ebenso in menues.ladebild.
+## Absichtlich doppelt: nach einem Update läuft noch das alte boot.gd aus der exe, darum darf kein anderes Skript etwas daraus rufen.
+func titelbild(bg: Control) -> void:
+	var t := TextureRect.new()
+	t.texture = load("res://ui/titel.jpg")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	t.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.add_child(t)
 
 
 ## Ein fertig geladenes Update, das im laufenden Spiel nicht ersetzt werden konnte

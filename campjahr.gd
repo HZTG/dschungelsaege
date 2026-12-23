@@ -70,6 +70,8 @@ func _process(delta: float) -> void:
 func _halb(d: float) -> void:
 	var lp = main.local_player
 	var p: Vector3 = main._flat(lp.global_position)
+	if ich_sitze and sitzt.has(main._my_id()):  # immer wieder, für Spieler, die später kommen
+		setzen.rpc(sitzt[main._my_id()])
 	if p.distance_to(main.FIRE_POS) < 90.0:
 		_schmuck()
 		_garten()

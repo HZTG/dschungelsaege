@@ -29,8 +29,8 @@ const SAMMEL := [
 	{"n": "Ur-Axt", "src": "saison", "p": {"dmg": 0.2, "krit": 0.5}},
 	{"n": "Weltenbaum-Axt", "src": "mega", "p": {"dmg": 0.3, "geld": 0.2}},
 ]
-const SRC_TEXT := {"drop": "Fällt manchmal aus Boss-Bäumen", "puzzle": "In den Puzzle-Truhen (4 Truhen knacken)", "ent": "Legendär: vom Wald-Ent",
-	"saison": "Legendär: beim Start einer neuen Saison am Ur-Altar", "mega": "Legendär: wer den Mega-Baum fällt"}
+const SRC_TEXT := {"drop": "Fällt manchmal aus Bossbäumen", "puzzle": "In den Puzzle-Truhen (4 Truhen knacken)", "ent": "Legendär: vom Wald-Ent",
+	"saison": "Legendär: beim Start einer neuen Runde am Ur-Altar", "mega": "Legendär: wer den Mega-Baum fällt"}
 const FORGE_HITS := 5
 
 var tab := 0
@@ -105,7 +105,7 @@ func perk_text(id: int, q := 1.0) -> String:
 func cost_text(c: Dictionary) -> String:
 	var t := []
 	for k in c:
-		t.append("%d %s" % [int(c[k]), main.ITEMS[k].name])
+		t.append("%d %s" % [int(c[k]), main.sache(k, int(c[k]))])
 	return ", ".join(t)
 
 
