@@ -15,6 +15,19 @@ static func alt(pfad: String, n: int) -> String:
 	return "%s.alt%d" % [pfad, n]
 
 
+## Spielstand als JSON. Eine einzige Rechnung ohne Ergebnis (nan, inf) machte sonst die ganze Datei unlesbar,
+## und nach 40 Minuten auch alle früheren Stände.
+static func als_text(stand: Dictionary) -> String:
+	var text := JSON.stringify(stand)
+	for vorn in [":", ",", "["]:
+		for w in ["nan", "inf", "-inf"]:
+			if text.contains(vorn + w):
+				push_error("Spielstand: Zahl ohne Wert (%s) nahe %s" % [w, text.substr(maxi(0, text.find(vorn + w) - 60), 70)])
+				return RegEx.create_from_string("(?<=[:,\\[])(-?)inf(?=[,\\]}])").sub(
+					RegEx.create_from_string("(?<=[:,\\[])-?nan(?=[,\\]}])").sub(text, "0.0", true), "${1}1e300", true)
+	return text
+
+
 ## Schreibt daneben, liest zur Kontrolle zurück und tauscht erst dann. false: der alte Stand gilt weiter.
 static func schreiben(pfad: String, text: String) -> bool:
 	if not _tmp_schreiben(pfad, text):
@@ -248,6 +261,9 @@ static func selbsttest() -> Array:
 	roh.call(alt(p, 3), "{ab")
 	if zurueck(p, 3) or geld.call(p) != 104:
 		f.append("speicher-zurueck-kaputt")
+	var ohne := pruefen(als_text({"money": INF, "a": [NAN, -INF, 2.5], "b": {"c": NAN}, "t": "x,nane"}))
+	if ohne.get("money", 0.0) < 1e299 or ohne.get("a") != [0.0, -ohne.money, 2.5] or ohne.b.c != 0.0 or ohne.t != "x,nane":
+		f.append("speicher-ohne-wert %s" % ohne)
 	festhalten(p)
 	if FileAccess.file_exists(p) or int(lesen(p).daten.get("money", -1)) != 104:
 		f.append("speicher-festhalten")
