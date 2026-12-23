@@ -12874,6 +12874,11 @@ func _shot() -> void:
 			local_player.pitch = -0.25
 	if "--handybild" in args and mobile:
 		touch.posen()
+	if "--handymess" in args:
+		var hm: Node = load("res://handymess.gd").new()
+		hm.main = self
+		add_child(hm)
+		shot_posen.append(["mess", hm.messen])
 	if "--team" in args and local_player:
 		my_inv = {"kokos": 3, "melone": 1, "joint": 2, "goldpilz": 1}
 		open_overlay("team")
