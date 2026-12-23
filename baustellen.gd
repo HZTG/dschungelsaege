@@ -419,7 +419,7 @@ func _spaeter(k: String) -> bool:
 	var lv: int = int(main.prog.get("lvl", 0))
 	var ab: int = main.lvl_fuer_zone(STAFFEL_ZONE)
 	var teil: float = (lv + 1 - ab + float(main.prog.get("xp", 0.0)) / main.xp_need(lv)) / (main.lvl_fuer_zone(STAFFEL_ZONE + 1) - ab)
-	return teil < float(alle_hier.find(k) - 1) / alle_hier.size()  # die ersten zwei sofort
+	return teil < float(alle_hier.find(k) - 1) / (alle_hier.size() - 1)  # die ersten zwei sofort
 
 
 ## Freunde-Hütten kommen, sobald ein Freund da war (spätestens in Zone 4)
@@ -1258,7 +1258,7 @@ func _test_178() -> Array:
 	for lv in [5, 6, 7]:
 		main.prog.lvl = lv
 		spaet178.append(BAU.keys().filter(_spaeter).size())
-	if spaet178 != [6, 2, 0]:
+	if spaet178 != [6, 3, 0]:
 		f.append("178 Zone 4 verteilt die Bauplätze nicht %s" % [spaet178])
 	main.prog.lvl = xp178[0]
 	main.prog.xp = xp178[1]
