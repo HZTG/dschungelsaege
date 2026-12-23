@@ -205,8 +205,7 @@ func _bauen(z: int) -> void:
 	ton.unit_size = 7.0
 	ton.max_distance = HOER + 8.0
 	ton.position = Vector3(0, 1.2, -0.4)
-	if AudioServer.get_bus_index("Band") >= 0:
-		ton.bus = "Band"
+	ton.bus = main.juke.band_bus()
 	n.add_child(ton)
 	d["blase"] = fk.blase(n, {"holz": 2.75, "affe": 2.4, "tukan": 1.8}[L[1]] + (0.35 if L[3] != "" else 0.0))
 	fk.kollision(n, [[Vector3(1.25, 1.9, 1.25), Vector3(0, 0.95, 0)], [Vector3(1.0, 0.9, 0.7), Vector3(0, 0.45, -0.95)]])
@@ -261,7 +260,7 @@ func _ton(z: int, ab: float, delta: float) -> void:
 	var still: bool = ab > HOER + 6.0 or fk.gitarre.spielt_nah((da[z].n as Node3D).position, 40.0)  # Update 149: hört zu, wenn ein Spieler Gitarre spielt
 	if ton.playing:
 		d["blende"] = move_toward(float(d.get("blende", 0.0)), 0.0 if still else 1.0, delta * 1.2)  # kommt und geht weich
-		ton.volume_db = linear_to_db(maxf(0.0001, float(main.cfg.sfx) / 100.0 * float(d.blende))) - 1.0
+		ton.volume_db = linear_to_db(maxf(0.0001, float(d.blende))) - 1.0
 		if still:
 			if float(d.blende) <= 0.0:
 				ton.stop()
@@ -519,7 +518,7 @@ func fill() -> void:
 			_spielen(z, 0.0)]]
 	if frei:
 		kn.append(["Münze geben", true, func(): req_muenze.rpc_id(1, z), fk.preis(MUENZE)])
-	g.kachel(body, "f_sprechen", main.guistil.GOLD, L[4], "Spielt: \"%s\"\n%s" % [L[5], "Eine Münze, und du läufst 3 Minuten schneller." if frei else "Danke für die Münze! Morgen wieder."], kn, "card_max", -1, true)
+	g.kachel(body, "f_sprechen", main.guistil.GOLD, L[4], "Spielt: \"%s\"\n%s" % [L[5], "Eine Münze, und du läufst 3 Minuten schneller." if frei else "Danke für die Münze! Nach der Nacht im Camp wieder."], kn, "card_max", -1, true)
 	g.leiste(body, "Diese Lieder kennst du")
 	var ra: GridContainer = g.raster(body)
 	for i in range(1, 26):

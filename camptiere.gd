@@ -247,7 +247,7 @@ func req_giessen() -> void:
 
 func giessen(s: int) -> bool:
 	if not fk.heute_frei(s, "moosi", 1):
-		main._tell(s, "Moosi hat heute schon Wasser von dir bekommen. Morgen wieder!")
+		main._tell(s, "Moosi hat heute schon Wasser von dir bekommen. Nach der Nacht im Camp wieder!")
 		return false
 	fk.heute_plus(s, "moosi")
 	var reif := stufe(gegossen()) == 4

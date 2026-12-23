@@ -39,7 +39,7 @@ var kopie_da := false
 var antwort := ""
 # Host
 var leute := {}                    # peer -> {v, wer, name}
-var weg := {}                      # Rechner + Name (zwei können gleich heißen) -> {holz, wirkung, pos, bis}
+var weg := {}                      # Rechner + Name (zwei können gleich heißen) -> {pos, bis}
 var paket := PackedByteArray()
 var paket_sha := PackedByteArray()
 var sende := {}                    # {roh, an, nr}
@@ -341,35 +341,99 @@ func gast_da(id: int, name: String) -> void:
 	var w: Dictionary = weg.get(l.wer + name, {})
 	if not w.is_empty():
 		weg.erase(l.wer + name)
-		main._set_carry_list(id, w.holz)
-		main.buffs[id] = w.wirkung
-		main._send_inv(id)
 		an_platz.rpc_id(id, w.pos)
 		main.notify.rpc("%s ist wieder da." % name)
-		_sag("WIEDER DA %s holz=%d" % [name, w.holz.size()])
+		_sag("WIEDER DA %s" % name)
 	elif not name in _gaeste():
 		_neuer_freund(id, name)
 
 
-## Aus main._on_peer_disconnected. true = Stämme nicht hinwerfen, er kommt vielleicht gleich wieder
-func gast_weg(id: int, p: Node3D) -> bool:
+## Aus main._on_peer_disconnected. Holz, Karre und Wirkungen warten auf ihn (mitnahme_geben), egal wie er gegangen ist
+func gast_weg(id: int, p: Node3D) -> void:
 	var l: Dictionary = leute.get(id, {})
+	var nm: String = l.name if l.get("name", "") != "" else p.player_name
 	leute.erase(id)
-	if geht_gerade:
-		return true   # Host macht zu, alle gehen
-	if l.is_empty() or l.name == "" or l.has("tschuess") or l.wer == "":
-		return false
-	weg[l.wer + l.name] = {"holz": main.carry_list.get(id, []).duplicate(true), "wirkung": main.buffs.get(id, {}).duplicate(), "pos": p.global_position, "bis": Time.get_ticks_msec() + AUFHEBEN_MS}
+	if not p.has_meta("drin"):   # er war nie richtig da
+		return
+	var d := _gepaeck(main.carry_list.get(id, []), main.holz2.karre_liste.get(id, []), main.buffs.get(id, {}), Time.get_ticks_msec() / 1000.0)
+	main.holz2.karre_liste.erase(id)   # sonst kippt holz2 sie zusätzlich auf den Boden
+	if not d.is_empty():
+		var alt: Dictionary = main.prog.get("mitnahme", {})
+		for k in ["sack", "karre"]:   # zwei können gleich heißen: dann liegt schon etwas da
+			if alt.get(nm, {}).has(k):
+				d[k] = alt[nm][k] + d.get(k, [])
+		main.prog["mitnahme"] = alt.merged({nm: d}, true)
+	if geht_gerade or l.is_empty() or l.name == "" or l.has("tschuess") or l.wer == "":
+		return
+	weg[l.wer + l.name] = {"pos": p.global_position, "bis": Time.get_ticks_msec() + AUFHEBEN_MS}
 	main.notify.rpc("%s hat die Verbindung verloren. Die Stämme sind sicher aufgehoben." % l.name)
-	_sag("WEG %s holz=%d" % [l.name, weg[l.wer + l.name].holz.size()])
-	return true
+	_sag("WEG %s holz=%d" % [l.name, d.get("sack", []).size()])
+
+
+## Host, beim Speichern: was jeder gerade trägt und schiebt und welche Wirkungen noch laufen. {Name: {sack, karre, wirkung (Restsekunden)}}
+## Wer länger weg ist, dessen Sachen bleiben liegen, bis er wiederkommt.
+func mitnahme() -> Dictionary:
+	var alle: Dictionary = main.prog.get("mitnahme", {}).duplicate()
+	var jetzt := Time.get_ticks_msec() / 1000.0
+	for p in main.players_node.get_children():
+		var id: int = p.peer_id
+		if id != 1 and not p.has_meta("hallo"):  # sein Name ist noch nicht da
+			continue
+		alle[main._pname(id)] = _gepaeck(main.carry_list.get(id, []), main.holz2.karre_liste.get(id, []), main.buffs.get(id, {}), jetzt)
+	for n in alle.keys():
+		if alle[n].is_empty():
+			alle.erase(n)
+	return alle
+
+
+func _gepaeck(sack: Array, karre: Array, wirkung: Dictionary, jetzt: float) -> Dictionary:
+	var d := {}
+	if not sack.is_empty():
+		d["sack"] = sack.duplicate(true)
+	if not karre.is_empty():
+		d["karre"] = karre.duplicate(true)
+	var w := {}
+	for b in wirkung:
+		if float(wirkung[b]) - jetzt > 1.0:
+			w[b] = float(wirkung[b]) - jetzt
+	if not w.is_empty():
+		d["wirkung"] = w
+	return d
+
+
+## Aus main._restore_inv: er ist wieder da und bekommt sein Holz zurück, genau einmal
+func mitnahme_geben(id: int, name: String) -> void:
+	var alle = main.prog.get("mitnahme")
+	if not alle is Dictionary or not alle.get(name) is Dictionary:
+		return
+	var d: Dictionary = alle[name]
+	alle.erase(name)
+	var sack := _staemme(d.get("sack"))
+	if not sack.is_empty():
+		main._set_carry_list(id, sack)
+	main.holz2.karre_liste[id] = _staemme(d.get("karre"))
+	if main.holz2.karren.has(id):   # sie steht oft schon da, bevor er seinen Namen sagt, und bliebe sonst bei allen leer
+		main.holz2._karre_senden(id)
+	if d.get("wirkung") is Dictionary:
+		main.buffs[id] = main.buffs.get(id, {})
+		for b in d.wirkung:
+			main.buffs[id][b] = Time.get_ticks_msec() / 1000.0 + float(d.wirkung[b])
+		main._send_inv(id)
+
+
+## JSON kennt nur Kommazahlen: Zone und Güte wieder ganz
+func _staemme(l) -> Array:
+	var out := []
+	if l is Array:
+		for x in l:
+			if x is Array and x.size() >= 2:
+				out.append([int(x[0]), float(x[1])] + ([int(x[2])] if x.size() > 2 else []))
+	return out
 
 
 func _weg_takt() -> void:
 	for n in weg.keys():
 		if Time.get_ticks_msec() > int(weg[n].bis):
-			for l in weg[n].holz:
-				main._server_spawn_drop(weg[n].pos + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5)), "holz", float(l[1]), int(l[0]), int(l[2]) if l.size() > 2 else 1)
 			weg.erase(n)
 
 
@@ -634,4 +698,39 @@ func selbsttest() -> Array:
 		f.append("Netzwelt: zu große Welt angenommen")
 	if not KOPIE.kopf_ok(main.prog.get("welt")):
 		f.append("Netzwelt: Welt ohne Nummer")
+	# Holz im Rucksack und in der Karre übersteht Beenden und Laden, genau einmal
+	var ich: String = main._pname(1)
+	var war := [main.carry_list.get(1, []).duplicate(true), main.holz2.karre_liste.get(1, []).duplicate(true), main.buffs.get(1, {}).duplicate(), main.prog.get("mitnahme")]
+	main._set_carry_list(1, [[1, 5.0, 2], [2, 7.5]])
+	main.holz2.karre_liste[1] = [[1, 4.0]]
+	main.buffs[1] = {"power": Time.get_ticks_msec() / 1000.0 + 90.0, "speed": 0.0}
+	main.prog["mitnahme"] = {"Gast": {"sack": [[3, 9.0]]}}
+	var stand: Dictionary = JSON.parse_string(JSON.stringify(main.spielstand())).prog.mitnahme
+	main._set_carry_list(1, [])
+	main.holz2.karre_liste.erase(1)
+	main.buffs[1] = {}
+	main.prog["mitnahme"] = stand
+	mitnahme_geben(1, ich)
+	if main.carry_list[1] != [[1, 5.0, 2], [2, 7.5]] or main.holz2.karre_liste.get(1, []) != [[1, 4.0]] or not main._srv_buff(1, "power") or main._srv_buff(1, "speed"):
+		f.append("Netzwelt: Holz beim Laden %s %s %s" % [main.carry_list[1], main.holz2.karre_liste.get(1), main.buffs[1]])
+	main._set_carry_list(1, [])
+	mitnahme_geben(1, ich)
+	if not main.carry_list[1].is_empty() or not main.prog.mitnahme.has("Gast") or main.prog.mitnahme.Gast.sack.size() != 1:
+		f.append("Netzwelt: Holz doppelt oder vom Gast vergessen")
+	# Ein Gast geht: Rucksack und Karre warten auf ihn, nichts fällt zusätzlich auf den Boden
+	var lp: Node3D = main.local_player
+	lp.set_meta("drin", true)
+	main._set_carry_list(1, [[1, 5.0]])
+	main.holz2.karre_liste[1] = [[2, 4.0], [2, 4.0]]
+	gast_weg(1, lp)
+	lp.remove_meta("drin")
+	var da: Dictionary = main.prog.mitnahme.get(ich, {})
+	if da.get("sack", []).size() != 1 or da.get("karre", []).size() != 2 or main.holz2.karre_liste.has(1):
+		f.append("Netzwelt: Gast geht mit Holz %s" % da)
+	main._set_carry_list(1, war[0])
+	main.holz2.karre_liste[1] = war[1]
+	main.buffs[1] = war[2]
+	main.prog.erase("mitnahme")
+	if war[3] != null:
+		main.prog["mitnahme"] = war[3]
 	return f

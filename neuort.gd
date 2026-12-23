@@ -45,7 +45,7 @@ func _reihum(delta: float) -> void:
 	if main.unlocked_zone < int(REIHE[n][1]) or float(d.t) < (PAUSE_ERST if n == 0 and main.unlocked_zone >= 6 else PAUSE_S):
 		return
 	var sp: Dictionary = main.prog.get("spass169", {})   # gerade erst etwas anderes Neues gekommen? Dann noch warten
-	if int(sp.get("n", 0)) > 0 and int(sp.get("n", 0)) < 5 and float(sp.get("t", 0.0)) < 420.0:
+	if not sp.get("da", []).is_empty() and float(sp.get("t", 0.0)) < 420.0:  # Update 178: "n" gab es dort nie
 		return
 	d.n = n + 1
 	d.t = 0.0

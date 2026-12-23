@@ -96,6 +96,8 @@ func _process(delta: float) -> void:
 		if soll and node == null:
 			errichten()
 		elif not soll and node != null:
+			if k <= 0.0 and steg.visible and oben():  # über die Abfahrt hinweg geschlafen: sie ist einfach fort
+				_an_land()
 			node.queue_free()
 			node = null
 	if node:
@@ -173,8 +175,7 @@ func _leben(delta: float, k: float) -> void:
 		if da:
 			ton("sz_wal", kopf.global_position, 6.0, 0.6)
 		elif oben():
-			main.teleport_to(main.INSELN[0].pos + U * 21.0 + Vector3(0, 0.3, 0))
-			main.notify_local("Die Schildkröte schwimmt weiter. Oma Kröt winkt dir vom Panzer aus nach.")
+			_an_land()
 	if not da:
 		node.global_transform = stelle(k)
 		node.position.y = 0.18 * sin(uhr * 0.9)
@@ -198,6 +199,11 @@ func _leben(delta: float, k: float) -> void:
 	if fmod(uhr, 0.5) < delta:
 		for li in lichter:
 			li.visible = main.is_night() or main.day_time > 0.72
+
+
+func _an_land() -> void:
+	main.teleport_to(main.INSELN[0].pos + U * 21.0 + Vector3(0, 0.3, 0))
+	main.notify_local("Die Schildkröte schwimmt weiter. Oma Kröt winkt dir vom Panzer aus nach.")
 
 
 func oben() -> bool:

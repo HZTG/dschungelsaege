@@ -56,7 +56,7 @@ func _t() -> float:
 
 
 func phase() -> String:
-	if not besuchstag():
+	if not besuchstag() or main.baustellen.zu("Karawane"):  # Update 178: erst mit dem Karawanen-Markt, vorher ging [E] dort nicht
 		return ""
 	var t := _t()
 	if t < KOMMT or t >= WEG:
@@ -90,7 +90,7 @@ func waren() -> Array:
 
 
 func preis(w: String) -> float:
-	return maxf(float(main.ITEMS[w].sell) * 3.0, main.zone_value(main.unlocked_zone) * float(WAREN[w]))
+	return maxf(main.kauf_preis(w, 1, 0.0), main.zone_value(main.unlocked_zone) * float(WAREN[w]))
 
 
 ## Welche Holzsorte die Karawane heute doppelt bezahlt (eine Zone, die ihr schon habt)

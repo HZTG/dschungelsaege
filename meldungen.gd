@@ -4,6 +4,7 @@ extends Node
 ## denselben Platz und dieselbe Schlange. Die Karte wird einmal gebaut und wiederverwendet, sie fängt nie einen Klick ab.
 
 const Y := 74.0            # unter den Namen am Kompass
+const STREIFEN := 66.0     # so viel lassen alle Fenster oben frei
 const MAX_KLEIN := 3       # mehr kleine Zeilen warten nie
 const MAX_GROSS := 2
 const ALT_MS := 25000      # so alte Meldungen will keiner mehr lesen
@@ -18,11 +19,16 @@ const GOLD := Color(1, 0.8, 0.25)
 ## Beim ersten Lernen spricht nur Lumi: diese Meldungen kommen erst nach den ersten Schritten (Adrian: "muss überlegen, was ich machen soll")
 const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGES-BONUS", "Holz-Kurs:", "NEU IM SAMMELBUCH", "GOLDBAUM", "Holzhof-Tor", "Freunde im selben WLAN", "Freunde können zu dir",
 	"Holz-Güte:", "[Tab] Rucksack", "Fällt Bäume, bringt", "Ein Affe hat", "Eure Axt", "Geld verdient!"]
+## Update 178: in Zone 1 kamen alle zehn Sekunden Meldungen. Das hier zählt weiter mit, sagt es aber erst ab Zone 2
+const AB_ZONE_2 := ["NEUER REKORD", "TAGES-BONUS", "NEU IM SAMMELBUCH", "Holz-Güte:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
+	"ROLLE ", "-PFAD Stufe", "Neues Blatt fürs Album", " zerlegt: +", "MEISTERSCHAFT:", "lässt bauen:", " ist jetzt Geselle", "Aufgabe geschafft:",
+	"Freunde im selben WLAN", "ERFOLG:"]
 
 var main: Node
 var schlange: Array = []   # [{art: klein|gross|zone, titel, text, zeile, farbe, icon, ton, n, ms, key}]
 var jetzt := {}            # was gerade zu sehen ist
 var alter := 0.0
+var fuell_platz := Rect2()
 var karte: PanelContainer
 var sb: StyleBoxFlat
 var bild: TextureRect
@@ -31,6 +37,7 @@ var text: Label
 var zeile: Label
 var oft := {}              # Satz -> [wie oft gezeigt, zuletzt ausgelöst]
 var e_ms := -99999
+var gezaehlt := 0         # für den Prüf-Spieler: so viele Meldungen kamen bisher
 var saetze := RegEx.create_from_string("(?<=[^0-9.][.!?])\\s+(?=[A-ZÄÖÜ+])")
 var ziffern := RegEx.create_from_string("[0-9][0-9.,]*[KMBTQ]?")
 
@@ -64,8 +71,14 @@ func _teile(t: String) -> Array:
 	return teile if not teile.is_empty() else [t]
 
 
+## Update 178: was man selbst kauft, sieht man schon im Fenster. Nur die Freunde bekommen es gesagt.
+func _selbst_gekauft(t: String) -> bool:
+	var ich: String = main._pname(main._my_id())
+	return (t.begins_with(ich + ": ") and " Stufe " in t) or (main.unlocked_zone < 2 and t.begins_with(ich + " hat ") and t.ends_with(" gekauft!"))
+
+
 func klein(t: String) -> void:
-	if _lernt() and NEBENBEI.any(func(n): return n in t):
+	if _selbst_gekauft(t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)):
 		return
 	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
 
@@ -76,7 +89,7 @@ func sofort(t: String) -> void:
 		main.komfort.vorlesen(t)
 	schlange = schlange.filter(func(d): return d.text != t)
 	jetzt = {}
-	klein(t)
+	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})  # eine Antwort wird nie weggefiltert
 	schlange.push_front(schlange.pop_back())
 	_naechste()
 
@@ -92,6 +105,8 @@ func zone(t: String, unter: String) -> void:
 
 ## Gleiche Meldungen werden eine: derselbe Text zählt hoch (x2), bei anderen Zahlen gilt die neueste
 func _dazu(d: Dictionary) -> void:
+	if not "Holz verkauft" in d.text:
+		gezaehlt += 1
 	d.n = 1
 	d.teil = 0
 	d.ms = Time.get_ticks_msec()
@@ -149,6 +164,14 @@ func _process(delta: float) -> void:
 		return
 	if Input.is_action_pressed("interact"):
 		e_ms = Time.get_ticks_msec()
+	if verdeckt():  # Buch, große Karte, Kamera: warten, bis wieder Platz ist
+		if karte:
+			karte.visible = false
+		for d in schlange:
+			d.ms = Time.get_ticks_msec()
+		return
+	if karte and not jetzt.is_empty():
+		karte.visible = true
 	if not jetzt.is_empty():
 		alter += delta
 		if jetzt.art == "klein" and alter > dauer() and jetzt.teil + 1 < jetzt.stuecke.size():
@@ -167,8 +190,8 @@ func _process(delta: float) -> void:
 
 
 func _naechste() -> void:
-	if main.overlay_kind == "tippbuch":
-		return  # läge genau über den Überschriften im Buch
+	if verdeckt():
+		return
 	var ms := Time.get_ticks_msec()
 	while not schlange.is_empty() and ms - int(schlange[0].ms) > ALT_MS:
 		schlange.pop_front()
@@ -192,8 +215,40 @@ func _naechste() -> void:
 func _ort() -> void:
 	karte.reset_size()
 	karte.scale = Vector2.ONE * (main.hud2.lesbar() if main.hud2 else 1.0)
-	var fenster: bool = main.overlay_layer and main.overlay_layer.visible
-	karte.position = Vector2(roundf((main.ui_root.size.x - karte.size.x * karte.scale.x) * 0.5), 4.0 if fenster else Y + (main.tutor.platz_alt if main.tutor else 0.0))
+	if fuell_platz != platz():  # ein Fenster ging auf oder zu: Text neu umbrechen
+		_fuellen()
+		karte.reset_size()
+	var r := platz()
+	karte.scale *= minf(1.0, minf(r.size.x / (karte.size.x * karte.scale.x), r.size.y / (karte.size.y * karte.scale.y)))
+	var b := karte.size.x * karte.scale.x
+	karte.position = Vector2(roundf(clampf((main.ui_root.size.x - b) * 0.5, r.position.x, r.end.x - b)), r.position.y)
+
+
+## Hier liegt gar kein Fleck frei: die Meldung wartet
+func verdeckt() -> bool:
+	return main.overlay_kind in ["tippbuch", "weltkarte"] or (main.funktionen != null and main.funktionen.fotos != null and main.funktionen.fotos.oben)
+
+
+## Update 178: der Platz für Meldungen. Nie hinter oder über einem Fenster, Lumis Tafel oder der Ziel-Karte.
+## Fenster offen: der Streifen darüber, den alle Fenster frei lassen. Holztafel: links daneben. Sonst: Mitte oben.
+func platz() -> Rect2:
+	var u: Vector2 = main.ui_root.size
+	var links := 116.0 if main.mobile else 16.0  # Zurück-Knopf
+	if main.overlay_kind != "" and main.overlay_kind != "holztafel":
+		return Rect2(links, 4.0, u.x - links - 16.0, STREIFEN - 8.0)
+	if main.mobile and main.touch and main.touch.mehr:
+		return Rect2(links, 4.0, u.x - links - 16.0, STREIFEN - 8.0)
+	var rechts: float = u.x - 16.0
+	if main.overlay_kind == "holztafel":
+		rechts = main.holztafel.wurzel.position.x - 12.0
+	elif main.hud2 and main.hud2.quests and main.hud2.quests.visible:
+		rechts = u.x - main.hud2.quests.breite() * main.hud2.lesbar() - 28.0
+	var oben: float = Y
+	if main.tutor and main.tutor.tafel and main.tutor.tafel.visible:
+		oben = maxf(oben, main.tutor.tafel.get_rect().end.y + 8.0)
+	elif main.mobile:
+		oben = maxf(oben, 94.0)
+	return Rect2(links, oben, rechts - links, u.y * 0.4)
 
 
 func _bauen() -> void:
@@ -242,16 +297,15 @@ func _zeile(v: Node, gr: int, farbe: Color) -> Label:
 	return l
 
 
-## So breit darf der Text sein, damit die Tafel in der Mitte nie an die Ziel-Karte rechts stößt
+## So breit darf der Text sein, damit die Tafel in ihren Platz passt. Im Streifen über einem Fenster ist es eine lange Zeile
 func _breite() -> float:
-	var h: Node = main.hud2
-	if h == null or h.quests == null:
-		return 640.0
-	var s: float = h.lesbar()
-	return clampf((main.ui_root.size.x - 2.0 * (h.quests.breite() * s + 28.0)) / s - 90.0, 300.0, 640.0)
+	var r := platz()
+	var innen: float = r.size.x / (main.hud2.lesbar() if main.hud2 else 1.0) - 90.0
+	return maxf(innen, 240.0) if r.size.y < STREIFEN else clampf(innen, 240.0, 640.0)
 
 
 func _fuellen() -> void:
+	fuell_platz = platz()
 	var ort: bool = jetzt.art == "zone"
 	jetzt.stuecke = _teile(tr(jetzt.text)) if jetzt.art == "klein" else [tr(jetzt.text)]
 	sb.bg_color = Color(0.05, 0.06, 0.05, 0.0 if ort else 0.88)
@@ -285,6 +339,13 @@ func selbsttest() -> Array:
 	if not schlange.is_empty() and main.tutor:
 		f.append("meldungen: beim ersten Lernen redet noch jemand dazwischen")
 	main.cfg.tut = tut
+	var uz: int = main.unlocked_zone
+	main.unlocked_zone = 1
+	klein("ROLLE FÄLLER: Stufe 2!  +1 % Schaden")
+	klein(main._pname(main._my_id()) + ": Scharfe Schneide Stufe 2")
+	if not schlange.is_empty():
+		f.append("meldungen: Rollen-Stufe oder eigener Kauf in Zone 1")
+	main.unlocked_zone = maxi(uz, 2)
 	klein("Affe klaut Holz")
 	klein("Affe klaut Holz")
 	klein("Du hast 3 Stämme")
@@ -318,6 +379,18 @@ func selbsttest() -> Array:
 	sofort("Antwort")
 	if main.overlay_kind == "" and jetzt.get("text", "") != "Antwort":
 		f.append("meldungen: Antwort kommt nicht sofort")
+	jetzt = {}
+	schlange = []
+	merk = [main.overlay_kind, main.overlay.visible]
+	main.overlay_kind = "team"  # Update 178: über jedem Fenster bleibt der Streifen frei, auch für den längsten Satz
+	klein("Wartet am Tor und will Teak. ".repeat(6))
+	_naechste()
+	if karte and karte.position.y + karte.size.y * karte.scale.y > STREIFEN:
+		f.append("meldungen: ragt ins Fenster %.0f" % (karte.position.y + karte.size.y * karte.scale.y))
+	main.overlay_kind = "weltkarte"
+	if not verdeckt():
+		f.append("meldungen: läuft hinter der großen Karte")
+	main.overlay_kind = merk[0]
 	if karte:
 		for c in [karte] + karte.find_children("*", "Control", true, false):
 			if c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
@@ -325,4 +398,5 @@ func selbsttest() -> Array:
 		karte.visible = false
 	schlange = alt[0]
 	jetzt = alt[1]
+	main.unlocked_zone = uz
 	return f

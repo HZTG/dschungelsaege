@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 176  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 177  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -323,12 +323,12 @@ const ITEMS := {
 	"banane": {"name": "Banane", "color": Color(1, 0.88, 0.2), "sell": 8, "use": "Affen lassen dich in Ruhe (90 s)"},
 	"honig": {"name": "Glas Honig", "color": Color(1.0, 0.66, 0.12), "sell": 90, "use": "Schneller laufen (2 Min.)"},  # Update 170: bienen.gd
 	"gold": {"name": "Goldene Frucht", "color": Color(1, 0.75, 0.05), "sell": 600, "use": "Doppeltes Geld fürs Team (30 s)"},
-	"juwel": {"name": "Tempel-Juwel", "color": Color(0.3, 0.9, 1.0), "sell": 6000, "use": ""},
-	"fisch": {"name": "Dschungel-Barsch", "color": Color(0.35, 0.6, 0.4), "sell": 60, "use": ""},
-	"kugelfisch": {"name": "Kugelfisch", "color": Color(0.95, 0.7, 0.25), "sell": 400, "use": ""},
-	"goldfisch": {"name": "Goldfisch", "color": Color(1, 0.75, 0.15), "sell": 2500, "use": ""},
+	"juwel": {"name": "Tempel-Juwel", "color": Color(0.3, 0.9, 1.0), "sell": 1200, "use": ""},
+	"fisch": {"name": "Dschungel-Barsch", "color": Color(0.35, 0.6, 0.4), "sell": 3, "use": ""},
+	"kugelfisch": {"name": "Kugelfisch", "color": Color(0.95, 0.7, 0.25), "sell": 9, "use": ""},
+	"goldfisch": {"name": "Goldfisch", "color": Color(1, 0.75, 0.15), "sell": 60, "use": ""},
 	"stiefel": {"name": "Alter Stiefel", "color": Color(0.4, 0.26, 0.15), "sell": 1, "use": ""},
-	"grillfisch": {"name": "Grillfisch", "color": Color(0.75, 0.48, 0.22), "sell": 150, "use": "Holz bringt 30 % mehr Geld (90 s)"},
+	"grillfisch": {"name": "Grillfisch", "color": Color(0.75, 0.48, 0.22), "sell": 3, "use": "Holz bringt 30 % mehr Geld (90 s)"},
 	# v19 Schreinerei: Wert = Staemme x 6 x Bonus (lohnt sich mehr als rohes Holz, am meisten ueber Auftraege)
 	"glueck": {"name": "Glückskarte", "color": Color(0.85, 0.25, 0.2), "sell": 1, "use": "Drei Karten liegen auf dem Tisch, eine darfst du ziehen"},
 	"stuhl": {"name": "Stuhl", "color": Color(0.78, 0.56, 0.33), "sell": 50, "use": ""},
@@ -340,16 +340,16 @@ const ITEMS := {
 	"boot": {"name": "Holzboot", "color": Color(0.6, 0.4, 0.22), "sell": 648, "use": ""},
 	"thron": {"name": "Holz-Thron", "color": Color(1, 0.75, 0.2), "sell": 1800, "use": ""},
 	# Update 59: neue Schreinerei-Rezepte
-	"holzkiste": {"name": "Holzkiste", "color": Color(0.76, 0.54, 0.32), "sell": 64, "use": ""},
+	"holzkiste": {"name": "Versandkiste", "color": Color(0.76, 0.54, 0.32), "sell": 64, "use": ""},
 	"leiter": {"name": "Leiter", "color": Color(0.6, 0.4, 0.22), "sell": 72, "use": ""},
 	"fass": {"name": "Fass", "color": Color(0.6, 0.4, 0.22), "sell": 80, "use": ""},
 	"glaterne": {"name": "Glühwürmchen-Laterne", "color": Color(0.8, 1.0, 0.4), "sell": 140, "use": ""},
 	"haengematte": {"name": "Hängematte", "color": Color(0.85, 0.2, 0.2), "sell": 290, "use": ""},
 	"tabak": {"name": "Tabakblatt", "color": Color(0.62, 0.42, 0.18), "sell": 40, "use": ""},
 	"gras": {"name": "Gras-Knospe", "color": Color(0.45, 0.7, 0.3), "sell": 120, "use": ""},
-	"zigarette": {"name": "Zigarette", "color": Color(0.97, 0.96, 0.92), "sell": 90, "use": "+30 % Hack-Schaden (5 min)"},
-	"joint": {"name": "Joint", "color": Color(0.9, 0.85, 0.7), "sell": 350, "use": "Riesige Schwachstellen + Fressflash (6 min)"},
-	"zigarre": {"name": "Zigarre", "color": Color(0.42, 0.26, 0.13), "sell": 300, "use": "Holz verkaufen +50 % (7 min)"},
+	"zigarette": {"name": "Zigarette", "color": Color(0.97, 0.96, 0.92), "sell": 40, "use": "+30 % Hack-Schaden (5 min)"},
+	"joint": {"name": "Joint", "color": Color(0.9, 0.85, 0.7), "sell": 160, "use": "Riesige Schwachstellen + Fressflash (6 min)"},
+	"zigarre": {"name": "Zigarre", "color": Color(0.42, 0.26, 0.13), "sell": 120, "use": "Holz verkaufen +50 % (7 min)"},
 	"sporen": {"name": "Leuchtsporen", "color": Color(0.6, 0.35, 0.8), "sell": 1200, "use": "+1 Stamm pro gefälltem Baum (4 min)"},
 	"fossil": {"name": "Ammonit-Fossil", "color": Color(0.75, 0.62, 0.45), "sell": 5000, "use": ""},
 	"eiskristall": {"name": "Eiskristall", "color": Color(0.65, 0.88, 1.0), "sell": 1800, "use": "Doppelt so stark hacken (3 min)"},
@@ -379,20 +379,20 @@ const ITEMS := {
 	"seite": {"name": "Tagebuch-Seite", "color": Color(0.93, 0.85, 0.65), "sell": 1, "use": ""},
 	"goldpilz": {"name": "Goldpilz", "color": Color(1.0, 0.75, 0.15), "sell": 900, "use": "30 s DOPPELTES GELD fürs Team"},
 	# v34 Hexenkessel: Traenke halten lange, Feuerwerk ist reine Show (und manchmal ein Knaller in der Hand)
-	"trank_kraft": {"name": "Kraft-Trank", "color": Color(0.95, 0.15, 0.12), "sell": 260, "use": "Doppelt so stark hacken (8 min)"},
-	"trank_flink": {"name": "Flink-Trank", "color": Color(0.2, 0.85, 1.0), "sell": 220, "use": "Schneller laufen (8 min)"},
-	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 420, "use": "Holz bringt 30 % mehr Geld (10 min)"},
+	"trank_kraft": {"name": "Kraft-Trank", "color": Color(0.95, 0.15, 0.12), "sell": 150, "use": "Doppelt so stark hacken (8 min)"},
+	"trank_flink": {"name": "Flink-Trank", "color": Color(0.2, 0.85, 1.0), "sell": 60, "use": "Schneller laufen (8 min)"},
+	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 50, "use": "Holz bringt 30 % mehr Geld (10 min)"},
 	"obsidian": {"name": "Obsidian", "color": Color(0.25, 0.15, 0.35), "sell": 900, "use": ""},  # Update 37: vom Vulkan
-	"ente": {"name": "Gummi-Ente", "color": Color(1, 0.85, 0.15), "sell": 250, "use": ""},  # Update 42: Quietsch! (beim Angeln)
+	"ente": {"name": "Gummi-Ente", "color": Color(1, 0.85, 0.15), "sell": 12, "use": ""},  # Update 42: Quietsch! (beim Angeln)
 	"harz": {"name": "Harz", "color": Color(0.85, 0.45, 0.06), "sell": 45, "use": ""},  # v33: tropft beim Hacken manchmal raus
-	"feuerwerk": {"name": "Riesen-Rakete", "color": Color(0.9, 0.15, 0.12), "sell": 150, "use": "Riesiges Feuerwerk für alle! (selten knallt es in der Hand)"},
+	"feuerwerk": {"name": "Riesen-Rakete", "color": Color(0.9, 0.15, 0.12), "sell": 110, "use": "Riesiges Feuerwerk für alle! (selten knallt es in der Hand)"},
 }
 ## Mehrzahl, wo sie anders heißt ("3 Bananen")
 const ITEMS_VIELE := {
 	"kokos": "Kokosnüsse", "melone": "Melonen", "banane": "Bananen", "honig": "Gläser Honig", "gold": "Goldene Früchte", "juwel": "Tempel-Juwele", "fisch": "Dschungel-Barsche",
 	"kugelfisch": "Kugelfische", "goldfisch": "Goldfische", "grillfisch": "Grillfische", "stiefel": "Alte Stiefel", "glueck": "Glückskarten", "karte": "Schatzkarten",
 	"stuhl": "Stühle", "tisch": "Tische", "schrank": "Schränke", "pferd": "Schaukelpferde", "boot": "Holzboote", "thron": "Holz-Throne",
-	"holzkiste": "Holzkisten", "leiter": "Leitern", "fass": "Fässer", "glaterne": "Glühwürmchen-Laternen", "haengematte": "Hängematten", "zigarette": "Zigaretten",
+	"holzkiste": "Versandkisten", "leiter": "Leitern", "fass": "Fässer", "glaterne": "Glühwürmchen-Laternen", "haengematte": "Hängematten", "zigarette": "Zigaretten",
 	"joint": "Joints", "zigarre": "Zigarren", "fossil": "Ammonit-Fossilien", "eiskristall": "Eiskristalle", "kristall": "Höhlen-Kristalle", "knubbel": "Knubbelnasen",
 	"relikt": "Zwergen-Relikte", "pilz": "Dschungel-Pilze", "goldpilz": "Goldpilze", "keil": "Spaltkeile", "scheuche": "Affen-Scheuchen", "messer": "Schnitzmesser",
 	"kiepe": "Kiepen", "kiste": "Fundkisten", "seite": "Tagebuch-Seiten", "trank_kraft": "Kraft-Tränke", "trank_flink": "Flink-Tränke", "trank_glueck": "Gold-Tränke",
@@ -444,6 +444,7 @@ var holztafel: Node  # holztafel.gd (Taste Z: das "Handy" aus Holz mit Helfern, 
 var rucksack3d: Node  # Update 104: rucksack3d.gd (Blick in den offenen Rucksack, Sachen am Gürtel)
 var regal: Node  # Update 104: regal.gd (Rohstoff-Regal neben dem Holzlager, Team-Vorrat)
 var ausbau: Node  # ausbau.gd: neue Teile fallen an die Station, kurzer Kamera-Blick
+var tipps: Node  # Update 178: tipps.gd (alle Tipps, beim Laden und selten im Spiel)
 var upgf: Node  # Update 105: upgfenster.gd (Upgrade-Fenster neben dem Ding, Pyramiden-Prinzip)
 var draussen: Node  # Update 122: draussen.gd (Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane)
 var holzhof: Node  # Update 105: holzhof.gd (zentraler Holzhof, alle Verkaufswege laufen hier durch)
@@ -656,7 +657,6 @@ var crosshair: Label
 var goal_panel: PanelContainer
 var goal_label: Label
 var goal_bar: ProgressBar
-var goal_tip: Label
 var prompt_label: Label
 var overlay: PanelContainer
 var overlay_title: Label
@@ -1171,7 +1171,27 @@ func mill_price() -> float:
 
 
 func money_mult() -> float:
-	return ((1.5 + 0.1 * u("nachtschicht")) if is_night() else 1.0) * (2.0 if double_until > 0.0 else 1.0) * (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * (2.0 if world_event == "rausch" else 1.0) * (1.3 if world_event == "nebel" else 1.0) * welt2.vollmond_mult() * feste.money_mult() * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing and not juke.auto else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size()) * (draussen.insel.runde.tempo() if draussen else 1.0)  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
+	return bleib_mult() * glueck()
+
+
+## Update 178: was kommt und geht (Nacht, Ereignisse, Goldfrucht, Grillfisch, Zigarre), wird zusammengezählt und hat eine Grenze.
+## Vorher wurde es malgenommen: derselbe Rucksack brachte mal 2.500 und mal 20.600, danach war alles auf einmal bezahlbar.
+const GLUECK_MAX := 3.0
+func glueck(peer := 0) -> float:
+	var s := 1.0
+	if is_night():
+		s += 0.5 + 0.1 * u("nachtschicht") + welt2.vollmond_mult() - 1.0
+	if double_until > 0.0:
+		s += 1.0
+	s += float({"rausch": 1.0, "nebel": 0.3}.get(world_event, 0.0))
+	if peer > 0:
+		s += (0.3 if _srv_buff(peer, "sell") else 0.0) + (0.5 if _srv_buff(peer, "zigarre") else 0.0)
+	return minf(s, GLUECK_MAX)
+
+
+## Was bleibt: Camp, Blätter, Sammelbuch, Level ...
+func bleib_mult() -> float:
+	return (1.0 + base_bonus()) * (1.0 + 0.1 * blades) * book_mult() * feste.money_mult() * (1.0 + 0.01 * int(prog.get("lvl", 0))) * (1.1 if juke and juke.playing and not juke.auto else 1.0) * (1.0 + 0.02 * prog.get("licht", []).size()) * (1.0 + 0.01 * prog.get("buch", []).size()) * (draussen.insel.runde.tempo() if draussen else 1.0)  # v24 Lichtungen, v26 Tagebuch, v17 Level, v18 Musik-Bonus: wird mit dem Level immer schneller
 
 
 func magnet_r() -> float:
@@ -1184,6 +1204,47 @@ func magnet_price() -> float:
 
 func item_value(key: String) -> float:
 	return ITEMS[key].sell * zone_value(unlocked_zone) / 6.0 * mill_mult()
+
+
+## Der höchste Preis, den irgendwer für das Ding zahlt: Fischer Fiete und Zwerg Bruni zahlen mehr als der Laden
+func verkauf_max(key: String) -> float:
+	for npc in ["bruni", "fiete"]:
+		if key in minen2._tausch_items(npc):
+			return minen2.preis(key, npc)
+	return item_value(key)
+
+
+## Kaufpreis bei Händlern: nie unter dem, was der Verkauf bringt (sonst kauft und verkauft man sich reich)
+func kauf_preis(key: String, n: int, faktor: float) -> float:
+	return maxf(faktor * zone_value(unlocked_zone) * mill_mult(), verkauf_max(key) * n * 1.2)
+
+
+## Für den Selbsttest: alles, was man kaufen, tauschen oder mischen kann, als [Name, Kosten, höchster Erlös]
+func _geld_wege() -> Array:
+	var l := [["Nachtmarkt Juwel", dorf.waren_preis(1), verkauf_max("juwel")]]
+	for i in feste.ANGEBOTE.size():
+		var o: Array = feste.ANGEBOTE[i]
+		if ITEMS.has(o[0]):
+			l.append(["Mo " + o[0], feste.preis(i), verkauf_max(o[0]) * int(o[1])])
+	for w in draussen.karawane.WAREN:
+		l.append(["Karawane " + w, draussen.karawane.preis(w), verkauf_max(w)])
+	for k in funktionen.flohmarkt.NUTZ:
+		l.append(["Floh " + k, funktionen.flohmarkt.preis(["item", k, false, true]), verkauf_max(k)])
+	for t in KG_TRADES:
+		l.append(["König " + t.get, item_value(t.give) * int(t.n), verkauf_max(t.get) * int(t.m)])
+	for rezepte in [MIX, RAUCH]:
+		for k in rezepte:
+			var kosten := 0.0
+			for z in rezepte[k].need:
+				kosten += item_value(z) * int(rezepte[k].need[z])
+			l.append(["Mischen " + k, kosten, verkauf_max(k)])
+	l.append(["Grillfisch", item_value("fisch"), verkauf_max("grillfisch")])
+	return l
+
+
+## Nummer des echten Kalendertags (wechselt um Mitternacht nach der Uhr des Hosts)
+func echter_tag() -> int:
+	return int((Time.get_unix_time_from_system() + int(Time.get_time_zone_from_system().get("bias", 0)) * 60) / 86400.0)
 
 
 func is_night() -> bool:
@@ -1564,6 +1625,9 @@ func _build_world() -> void:
 	hallen = preload("res://hallen.gd").new()  # Update 147: Werkstatt, Holzlager, Markthalle
 	hallen.main = self
 	add_child(hallen)
+	tipps = preload("res://tipps.gd").new()
+	tipps.main = self
+	add_child(tipps)
 	raten = preload("res://raten.gd").new()
 	raten.main = self
 	add_child(raten)
@@ -2071,8 +2135,11 @@ func zone_preis_fest(z: int) -> float:
 
 ## Update 117: Zonen mit Wächter kosten kein Geld mehr. Der gefallene Wächter (und das Level) öffnet die Hecke.
 ## zone_price bleibt als Maß für andere Preise (Stationen, Runen, Transport ...).
+const ERSTE_HECKE := 1.5  # Update 178: Zone 1 soll 30 bis 40 Minuten dauern (Prüf-Spieler, der auf die Hecke spart)
+
+
 func zone_kosten(z: int) -> float:
-	return 0.0 if waechter and z >= waechter.AB_ZONE else zone_price(z)
+	return 0.0 if waechter and z >= waechter.AB_ZONE else zone_price(z) * (ERSTE_HECKE if z == 2 else 1.0)
 
 
 func zone_hp(z: int) -> float:
@@ -3406,7 +3473,8 @@ func _around(p: Vector3, r: float) -> Vector3:
 ## Host: Gold- und Bossbaeume erscheinen, Bosse heilen sich, wenn keiner haut
 func _specials_tick(delta: float) -> void:
 	gold_acc -= delta * (1.0 + 0.3 * tal("gold"))
-	boss_acc -= delta
+	if unlocked_zone >= 2:  # Update 178: am Anfang kann man mit Bossen und Juwelenbäumen noch nichts anfangen
+		boss_acc -= delta
 	heal_acc -= delta
 	var golds := 0
 	var bosses := 0
@@ -3421,7 +3489,8 @@ func _specials_tick(delta: float) -> void:
 		boss_acc = randf_range(900.0, 1200.0)
 		if bosses < 1:
 			_spawn_random_special("boss")
-	juwel_acc -= delta
+	if unlocked_zone >= 3:
+		juwel_acc -= delta
 	if juwel_acc <= 0.0:
 		juwel_acc = randf_range(500.0, 800.0)
 		var has_juwel := false
@@ -3652,12 +3721,12 @@ const KLANGLISTE := preload("res://klangliste.gd")
 func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false, bus := "Master") -> void:
 	if name == "buy" and menues:
 		menues.konfetti()  # Update 65
-	if not sfx.has(name) or float(cfg.sfx) <= 0.0:
+	if not sfx.has(name) or (float(cfg.sfx) <= 0.0 and not musik):
 		return
 	var urteil: float = KLANGLISTE.db(self, name)  # Update 168: gut, zu laut oder weg (klangliste.gd)
 	if urteil <= KLANGLISTE.STUMM:
 		return
-	vol += linear_to_db(float(cfg.sfx) / 100.0) + urteil
+	vol += (0.0 if musik else linear_to_db(float(cfg.sfx) / 100.0)) + urteil
 	if pos == null:
 		vol += float(MELDE_LEISE.get(name, 0.0))
 		var p2: AudioStreamPlayer = _stimme(stimmen_2d, AudioStreamPlayer)
@@ -4760,11 +4829,6 @@ func _build_ui() -> void:
 	goal_bar.custom_minimum_size = Vector2(360, 6)
 	goal_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	gv.add_child(goal_bar)
-	goal_tip = _lbl(gv, 14, Color(0.9, 0.97, 0.85))
-	goal_tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	goal_tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	goal_tip.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
-	goal_tip.add_theme_constant_override("outline_size", 5)
 	_build_compass()
 
 	crosshair = _lbl(ui_root, 30)
@@ -4797,7 +4861,7 @@ func _build_ui() -> void:
 	var orow := HBoxContainer.new()
 	orow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	orow.offset_right = -18
-	orow.offset_top = 14
+	orow.offset_top = meld.STREIFEN  # dort stehen Meldungen
 	orow.offset_bottom = -14
 	orow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay_layer.add_child(orow)
@@ -5109,7 +5173,7 @@ func _fit_overlay() -> void:
 	var ms := overlay_body.get_combined_minimum_size()
 	var g: float = guistil.anpassen() if guistil else menu_s()
 	var rest: float = overlay.get_combined_minimum_size().y - overlay_scroll.get_combined_minimum_size().y  # Kopf, Hilfe-Satz, Rahmen
-	overlay_scroll.custom_minimum_size = Vector2(ms.x + 24.0, minf(ms.y, (ui_root.size.y - 24.0) / g - rest))
+	overlay_scroll.custom_minimum_size = Vector2(ms.x + 24.0, minf(ms.y, (ui_root.size.y - meld.STREIFEN - 18.0) / g - rest))
 	if absf(overlay.scale.x - g) > 0.01 and overlay.modulate.a > 0.99:  # Bildschirm-Größe hat sich geändert
 		overlay.scale = Vector2.ONE * g
 	overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)
@@ -5328,9 +5392,9 @@ func _fill_overlay_inner() -> void:
 
 
 func _fill_truhe() -> void:
-	overlay_title.text = "TEAM-TRUHE"
+	overlay_title.text = "HOLZLAGER"
 	var n: int = carry.get(_my_id(), 0)
-	guistil.kachel(overlay_body, "st_holzlager", guistil.GOLD, "%s Holz in der Truhe" % fmt(wood_store), "Damit baut ihr: im Bau-Modus [B] und an der Werkbank.", [], "card_max")
+	guistil.kachel(overlay_body, "st_holzlager", guistil.GOLD, "%s Holz im Holzlager" % fmt(wood_store), "Damit baut ihr: im Bau-Modus [B] und an der Werkbank.", [], "card_max")
 	guistil.kachel(overlay_body, "st_rucksack", guistil.GOLD, "%d Holz im Rucksack" % n, "Jeder Stamm zählt 1, egal aus welcher Zone.", [["Einlagern", n > 0, func(): req_store.rpc_id(1)]], "card" if n > 0 else "card_off", -1, true)
 
 
@@ -5341,11 +5405,11 @@ func _fill_werkbank() -> void:
 		var nb: Dictionary = BASE_LEVELS[base_level]
 		var holz: bool = wood_store >= int(nb.wood)
 		guistil.kachel(overlay_body, "au_werkbank%d" % clampi(base_level + 1, 2, 5), guistil.GOLD, "Camp: %s" % nb.name,
-			"Geld-Bonus %d %% → [color=#2f7a1f][b]%d %%[/b][/color]\nBauplatz %d m → [color=#2f7a1f][b]%d m[/b][/color]\nDazu [color=%s][b]%d Holz[/b][/color] aus der Truhe" % [int(base_bonus() * 100.0 + 0.5), int(nb.bonus * 100), int(b.radius), int(nb.radius), "#2f7a1f" if holz else "#9a3b1e", nb.wood],
-			[["Ausbauen", holz, func(): req_buy.rpc_id(1, "basis"), nb.money * geld_s()]], "card", base_level, true)
+			"Geld-Bonus %d %% → [color=#2f7a1f][b]%d %%[/b][/color]\nBauplatz %d m → [color=#2f7a1f][b]%d m[/b][/color]\nDazu [color=%s][b]%d Holz[/b][/color] aus dem Holzlager" % [int(base_bonus() * 100.0 + 0.5), int(nb.bonus * 100), int(b.radius), int(nb.radius), "#2f7a1f" if holz else "#9a3b1e", nb.wood] + helfer2.rabatt_satz(),
+			[["Ausbauen", holz, func(): req_buy.rpc_id(1, "basis"), basis_preis()]], "card", base_level, true)
 	else:
 		guistil.kachel(overlay_body, "au_werkbank5", guistil.GOLD, "Camp: %s" % b.name, "Fertig ausgebaut: +%d %% Geld" % int(base_bonus() * 100.0 + 0.5), [], "card_max", base_level)
-	guistil.leiste(overlay_body, "Basteln  ·  %d Holz in der Truhe" % wood_store)
+	guistil.leiste(overlay_body, "Basteln  ·  %d Holz im Holzlager" % wood_store)
 	var ra: GridContainer = guistil.raster(overlay_body)
 	for it in CRAFTS:
 		var item: String = it
@@ -5635,247 +5699,6 @@ func _update_goal() -> void:
 		var m: Dictionary = specials.get(0, {})
 		goal_label.text = ("GEWONNEN!  Neue Runde am Ur-Altar (+25 goldene Sägeblätter)" if won else "ZIEL: Den MEGA-BAUM fällen!  Er ragt über den ganzen Wald.")
 		goal_bar.value = (1.0 - m.hp / m.max) * 100.0 if not m.is_empty() else 100.0
-	var tip := ""
-	var hsum := 0
-	for h in helpers:
-		hsum += int(h)
-	if carry.get(_my_id(), 0) >= bag_cap():
-		tip = "Rucksack voll! Folge den Pfeilen am Boden zum grünen Kreis."
-	elif money >= tool_price() and tool_level < 3:
-		tip = "Tipp: Am Amboss in der Schmiede kannst du deine Axt schleifen!"
-	elif hsum == 0 and hmarkt and not prog.get("bew", []).is_empty() and money >= hmarkt.preis(prog.bew[0]):
-		tip = "Tipp: Am Lagerfeuer warten Bewerber an der Bank. Geh hin und stell einen mit [E] ein."
-	elif money >= bag_price() and bag_level < 2:
-		tip = "Tipp: Größerer Rucksack im Rucksack-Laden!"
-	elif not ship.is_empty():
-		tip = "Das Luftschiff kauft %s zum dreifachen Preis! Bring es zum Landeplatz." % ZONES[int(ship.zone)].wood
-	elif unlocked_zone < MAX_ZONE and not probe.zu() and money >= zone_kosten(unlocked_zone + 1) and lvl_fehlt(unlocked_zone + 1) == 0 and not waechter.blockiert(unlocked_zone + 1):
-		tip = "Der Weg ist frei! Geh zur Hecke und schlag sie auf ([E])."
-	elif unlocked_zone >= FAB_ZONE and not fab_open and money >= FAB_PRICE * geld_s():
-		tip = "Tipp: Kauf das Fabrik-Gelände! Der Weg nach Osten führt hin."
-	elif wood_store == 0 and pieces.is_empty() and unlocked_zone >= 2:
-		tip = "Tipp: Leg Holz in die Holzlager und bau mit [B] euer Camp!"
-	elif won and blades_now() >= 3:
-		tip = "Tipp: Am Ur-Altar gibt es %d goldene Sägeblätter für eine neue Runde." % blades_now()
-	else:  # Update 51: wechselnde Tipps, auch zu den neuen Sachen
-		var tips := ["Tipp: Hau auf die rote, aufgeplatzte Stelle in der Rinde. Das zählt dreifach!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
-			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hör aufs Quaken!" % (leben.enten_found().size() if leben else 0),
-			"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Baumeister-Hütte steht für jede Station ein Modelltisch. Schau ihn an und drück [E], dann baut der Baumeister die Station größer.",
-			"Tipp: Trag einen Helfer in den Wald und setz ihn ab: dort fällt er Bäume und bringt die Stämme weg.",
-			"Tipp: Schau einen Helfer an und drück [Z]: dann gibst du ihm auf der Holztafel eine Arbeit.",
-			"Tipp: Willst du ein Foto machen? Drück [P], dann holst du die alte Kamera raus.",
-			"Tipp: Unten in der Leiste liegen Axt, Waffe und Sachen. Zahl drücken oder Mausrad drehen, dann Linksklick.",
-			"Tipp: Halt [Alt] gedrückt und zeig mit der Maus auf ein Symbol: dann steht da, was es macht.",
-			"Tipp: Im Rucksack auf eine Sache zeigen und eine Zahl von 3 bis 9 drücken: schon liegt sie in der Leiste.",
-			"Tipp: An der Bank am Lagerfeuer warten bis zu 3 Bewerber. Alle 2 Minuten kommt ein neuer, wenn Platz ist.",
-			"Tipp: Halte [Alt], dann siehst du die Namen aller Helfer. Wie es ihnen geht, siehst du an ihrem Gesicht.",
-			"Tipp: Jeder Arbeitsort hat Holzpflöcke als Sitze. Ein Fähnchen heißt: besetzt. Gute Laune macht Helfer schneller!",
-			"Tipp: Die Crew ist voll? Bau den Helfer-Markt in der Baumeister-Hütte aus. Entlassen: Helfer zur Bank am Feuer tragen und [E].",
-			"Tipp: Jede Axt wird erst veredelt, danach schmiedest du eine ganz neue. Der Schaden springt jedes Mal deutlich hoch.",
-			"Tipp: Bau eine Station aus und bleib kurz stehen: die Teile fliegen vor deinen Augen an ihren Platz.",
-			"Tipp: Das Camp hat Viertel: Handwerk, Handel, Wohnen, Spaß, Helfer-Hof und Abenteuer. Die großen Tafeln an der Ringgasse sagen, was wo steht.",
-			"Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Keine Zeit? Sie wartet im Rucksack, bis du sie ziehst.",
-			"Tipp: Nach einer neuen Axt-Stufe zeigt der erste Schlag, wie viel stärker du geworden bist (Probeschlag).",
-			"Tipp: In der Glücks-Halle spielst du direkt am Tisch: Knopf anschauen und Einsatz drücken, dann den Hebel ziehen.",
-			"Tipp: Spricht dich jemand mit [E] in der Sprechblase an? Mach mit! High Five gibt Geld, Geschenke gibt es auch.",
-			"Tipp: Am Ur-Altar siehst du, wie viel noch bis zum nächsten goldenen Sägeblatt fehlt. Jedes Blatt kreist dort für immer um den Altar.",
-			"Tipp: Neben dem Ur-Altar steht der Talent-Baum. Jedes goldene Sägeblatt ist ein Punkt: schau eine Knospe an und lern mit [E]. Gelernte Talente werden goldene Früchte, und der Baum wächst mit.",
-			"Tipp: Halte [C] zum Ranzoomen. Mausrad dabei zoomt stärker oder schwächer.",
-			"Tipp: Schau einen Musiker am Lagerfeuer an und drück [E], dann macht er Pause oder spielt wieder mit.",
-			"Tipp: An deinem Upgrade-Baum siehst du alles auf einen Blick: Leuchtfrucht = gekauft, offene Blüte = kaufbar, grüne Knospe = noch zu.",
-			"Tipp: Nach dem Laden der Welt ruckelt es kaum noch: die Gebäude finden ihre Plätze jetzt viel schneller.",
-			"Tipp: Neuer Look! Alles hat jetzt gleich große, gemalte Pixel, oben warmes Licht und unten weiche Schatten. Ruckelt es, stell in den Einstellungen die Grafik eine Stufe runter.",
-			"Tipp: [M] öffnet die große Weltkarte. Mausrad zoomt: erst Zonen und Orte, dann jeder Baum, ganz nah jedes Gebäude im Camp mit Namen. Kompass und Maßstab zeigen dir Richtung und Entfernung.",
-			"Tipp: Die erste Kettensäge kauft man nicht. Du baust sie an der Säge-Werkbank im Viertel Handwerk & Wohnen und wirfst sie selbst an!",
-			"Tipp: Alte Baumstümpfe kannst du mit [E] sprengen. Das gibt Wurzelholz, und ein neuer Baum wächst nach!",
-			"Tipp: Hängt eine Kiste in einer Baumkrone? Fäll den Baum, dann fällt sie runter!",
-			"Tipp: In Laubhaufen liegt manchmal etwas. Einfach durchlaufen!",
-			"Tipp: Die Stammkunden warten vor der Schreinerei. Bau ihr Möbel und gib es ihnen mit [E]. Treue Kunden zahlen mehr!",
-			"Tipp: Kommt ein Update, musst du das Spiel nicht schließen. Esc drücken und \"Jetzt updaten\" wählen!",
-			"Tipp: Mit [C] gedrückt halten zoomst du wie mit einem Fernglas. Mausrad ändert die Stärke.",
-			"Tipp: Im Wohnviertel an der Weststraße steht ein Kleiderschrank. Dort änderst du Hut, Handschuhe, Tattoo, Gangart und Bart und siehst dich dabei von vorn.",
-			"Tipp: An der Werkzeug-Wand bei der Schmiede gibt es ab Zone 3 die Spitzhacke (Steinbäume, Erz +50 %) und ab Zone 5 die Zwei-Mann-Säge für dicke Bäume.",
-			"Tipp: Steinbäume im Versteinerten Wald knackst du nur mit der Spitzhacke. Sie geben Erz und manchmal ein Juwel.",
-			"Tipp: Wer das Schwert aus dem Stein zieht, haut damit Affen dreimal so fest. Die Stämme auf deinem Rücken haben die Farbe ihres Baums.",
-			"Tipp: In der Schmiede gibt es Holzfäller-Waffen gegen Affen: Wurfbeil, Flößerhaken, Keil-Armbrust und mehr (Rechtsklick).",
-			"Tipp: Runen vom Runen-Amboss sitzen als leuchtende Steine in deiner Axt. Beim Hacken strahlen sie hell auf!",
-			"Tipp: Im Hauptmenü unter Welten kannst du drei verschiedene Welten spielen.",
-			"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.",
-			"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
-			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
-			"Tipp: Drück auf der Holztafel bei Verbessern auf einen Eintrag, dann zeigen dir gelbe Pfeile den Weg dorthin.",
-			"Tipp: [Z] holt die Holztafel raus: Preise, Helfer rufen, Affen-Kurier fürs Holz und der Heimweg. Damit musst du weniger rennen.",
-			"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
-			"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",
-			"Tipp: Äxte gibt es in fünf Seltenheiten: Gewöhnlich, Gut, Selten, Episch und Legendär. Jede hat eigene Eigenschaften wie Funken, Wucht oder Glück.",
-			"Tipp: Bosse, Wächter, die Nebel-Truhe und jedes fünfte Level geben sicher eine neue Axt. Manchmal steigt auch aus einem ganz normalen Baum eine heraus!",
-			"Tipp: Am Axt-Ständer neben der Schmiede nimmst du eine Axt in die Hand, verbesserst sie im Takt, schmiedest sie um oder zerlegst sie zu Axt-Splittern.",
-			"Tipp: Beile sind schnell, Spalter langsam und wuchtig. Eine Axt aus einer höheren Zone macht deine Bäume viel weicher.",
-			"Tipp: Vom Lagerfeuer gehen vier Straßen ab, die Ringgasse verbindet sie. Südosten: Handwerk, Südwesten: Handel, Nordwesten: Wohnen, Nordosten: Spaß. Vor jedem Gebäude steht ein Holzschild.",
-			"Tipp: Am Camp-Rand hat jeder sein eigenes Grundstück. Lade Stämme am Holzstapel ab und bau am Schild dein Haus aus: Zelt, Hütte, Blockhaus.",
-			"Tipp: Möbel im eigenen Haus (Bett, Ofen, Axt-Wand, Trophäen) baust du aus deinem Holz. Jeder Komfort-Punkt gibt +1 % Geld beim Verkaufen.",
-			"Tipp: Holz hat Güte: rissig, normal, schön, prächtig. Scharfe Axt, Schläge im Takt und alte Bäume geben schöneres Holz, das mehr bringt.",
-			"Tipp: In deinem Forst neben dem Haus pflanzt du Setzlinge. Sie wachsen nur, wenn die Erde nass ist: Kanne am Wasserfass füllen und gießen!",
-			"Tipp: Ein Prachtbaum aus dem eigenen Forst gibt das beste Holz. Ein Zaun lässt die Bäume 50 % schneller wachsen.",
-			"Tipp: Im Holzhof neben der Sägemühle kommt alles Holz an. Liefert ihr über viele Wege (Rucksack, Karre, Band, Turm ...), gibt es bis +30 % Vielfalt-Bonus.",
-			"Tipp: Ab Zone 13 hat jede Zone ihr eigenes Gesicht: Bambus-Schlucht mit Hängebrücken, Mangroven-Ufer, Leuchtpilz-Wald, Wolkenwald und Kristall-Hain.",
-			"Psst... im Leuchtpilz-Wald federn die blauen Sprungpilze dich hoch, bis auf die Riesenpilze. Im Wolkenwald zeigen Glühwürmchen den Weg.",
-			"Tipp: Der Hebel am Holzhof-Tor stellt um: VERKAUFEN gibt Geld, EINLAGERN füllt das Holzlager zum Bauen. Ist das Lager voll, wird wieder verkauft.",
-			"Tipp: Am Affen-Stand neben der Schmiede gibt es Lärm-Topf, Bambus-Spritze und Bananen-Köder. Taste N nimmt sie in die Hand, Rechtsklick benutzt sie.",
-			"Tipp: Ein Bananen-Köder lockt die Affen weg vom Holz. Wer gerade Holz geklaut hat, lässt es für die Bananen fallen!",
-			"Tipp: In der Fabrik zeigt jede Maschine eine Ampel: grün läuft, gelb wartet, rot = Stau. Schau die Maschine an und bau sie mit [E] direkt dort aus.",
-			"Tipp: Staut sich Ware auf einem Fabrik-Band, ist das Lager dahinter voll. Bau die nächste Maschine aus, dann läuft es wieder.",
-			"Tipp: Die Sägemühle wächst mit ihrer Stufe: größeres Sägeblatt, große Schutzhaube und ein zweites Wasserrad.",
-			"Tipp: An der Werkbank gibt es jetzt Schnitzmesser, Holzschuhe, Kiepe und Hocker. Hinschauen, [E], und du bastelst selbst.",
-			"Tipp: Rollt ein Ferkel deinen Stamm davon oder pickt ein Tukan Späne vom Rucksack? Lärm-Topf, Spritze oder Bananen-Köder vom Affen-Stand helfen!",
-			"Tipp: Ist der Affen-König beleidigt, schickt er seine Bande. Sie tanzt um dich herum und jongliert dein Holz. Tribut bringen oder mit dem Lärm-Topf verscheuchen!",
-			"Tipp: Im Wald stehen Totem-Plätze. Schau den Stamm an und schnitz mit [E] ein Totem: Wachstum, Glück oder Affen-Abwehr wirkt im leuchtenden Ring.",
-			"Tipp: Totems brauchen Opfergaben! Schau die Schale an und leg mit [E] Bananen, Kokos, Melonen oder Goldfrüchte hinein.",
-			"Tipp: Das Glücksrad dreht jeder Spieler einmal am Tag gratis. Und in der Glücks-Halle würfelt Willi mit dir, die erste Runde am Tag kostet nichts!",
-			"Tipp: Bei der Holz-Auktion bieten Affe, Papagei, Faultier und Tukan. Je mehr Schilder hochgehen, desto mehr Geld!",
-			"Tipp: Im Museum stellt der Kurator eure Fundstücke aus (Fossilien, Bernstein, Gummi-Ente ...). Jede volle Sammlung gibt +5 % Geld fürs Team.",
-			"Tipp: In der Taverne gibt es Getränke, die lange halten: Kokos-Punsch (Schaden), Bananen-Limo (Tempo). Abends ist es voll und es gibt das Wirts-Spezial.",
-			"Tipp: Die Gäste in der Taverne haben kleine Dorf-Aufträge. Erledigt gibt es Geld und Ruf, und mit Ruf halten die Getränke länger.",
-			"Tipp: In jeder Zone steht ein Musikant neben einem Trampelpfad. Hör kurz zu, dann steht sein Lied im Liederbuch. Findest du alle 25?",
-			"Tipp: Liegt nach dem Fällen ein Stamm mit roten Bändern da? [E] am Ende hakt das Maßband ein, am anderen Ende liest du ab. Die Rekorde hängen im Camp.",
-			"Tipp: An der Wetter-Tafel (ab Zone 3) wettest du eine Frucht aufs Wetter von morgen. Barometer und Frosch auf der Leiter verraten etwas.",
-			"Tipp: Am Duell-Platz (ab Zone 4) sägst du gegen Hannes oder einen Freund. Immer genau auf den Trommelschlag [E] drücken!",
-			"Tipp: Der Affen-Flohmarkt (ab Zone 6) hat jeden Tag andere Sachen. Leg eine Banane drauf, dann kostet es die Hälfte.",
-			"Tipp: Am Wunschbrunnen (ab Zone 8) ist der erste Wurf am Tag frei. Drei gleiche Walzen bringen einen kleinen Schatz.",
-			"Tipp: In der Gärtnerei [E] pflanzen, gießen und ernten. Gegossen wächst es schneller und gibt eine Frucht mehr.",
-			"Tipp: Im Baumhaus neben der Gärtnerei gibt es ein Fernrohr und eine Hängematte: ausruhen gibt +10 % Schaden für 12 Minuten.",
-			"Tipp: Im Kapi-Stall kaufst du dein Reittier Kapi. Mit einer Banane am Trog wird es satt und läuft schneller. Den Stall kann man 4 Stufen ausbauen.",
-			"Tipp: [P] nimmt die Foto-Kamera hoch, nochmal [P] macht das Foto. Es hängt dann an der Foto-Wand neben der Taverne.",
-			"Tipp: Ab Zone 2 steht ein Badehaus im Camp. Bäume fällen macht schmutzig, duschen macht flink: +10 % Lauf-Tempo.",
-			"Tipp: Die Wetterstation (ab Zone 3) zeigt den nächsten Regen und das nächste Ereignis. Kurz vorher läutet die Glocke.",
-			"Tipp: Die Papiermühle (ab Zone 5) macht aus Stämmen Papier. Kartograf Kuno zeichnet damit verborgene Orte auf deine Weltkarte [M].",
-			"Tipp: In der Dschungel-Zeitung (ab Zone 6) steht, was ihr wirklich erlebt habt. Lesen gibt 8 Minuten +5 % Schaden.",
-			"Tipp: In der Harz-Küche (ab Zone 7) kochst du Fackeln, Seife, Leim und Bonbons. Umrühren macht den Kessel schneller.",
-			"Tipp: Der Leuchtturm (ab Zone 9) brennt mit Harz. Bist du nachts draußen, zeigt sein Strahl auf dich: ihm entlang geht es heim.",
-			"Tipp: In den Zonen 14 bis 25 schlafen zwölf Wunder. Fäll dort Bäume, dann weck sie am besonderen Ort der Zone.",
-			"Tipp: In der Ruhmeshalle (ab Zone 11) stehen eure Rekorde. Wer einen bricht, ist 10 Minuten berühmt: +8 % Schaden.",
-			"Tipp: Am Camp-Rand baut das ganze Team den Aussichtsturm. [E] an der Bautafel liefert Stämme und Holzkohle. Jeder fertige Abschnitt gibt für immer +1 % Holzwert.",
-			"Tipp: Schon ab dem 1. Stockwerk kletterst du mit [E] auf den Aussichtsturm. Oben siehst du die Fahnen der Zonen, die ihr schon kennt.",
-			"Tipp: Im Museum stehen dunkle Schatten auf Baumstümpfen. Diese Sachen liegen noch irgendwo im Wald.",
-			"Tipp: Am Wettbewerbs-Brett steht die Aufgabe der Woche. Montags ist Siegerehrung am Podest, Pokale kommen ins Regal. Allein spielst du gegen deine Bestmarke.",
-			"Tipp: Im Skulpturen-Park schnitzt du aus Stämmen Figuren. Linksklick Kettensäge geht schnell, Rechtsklick Messer macht die Figur schöner.",
-			"Tipp: Die Holz-Kurs-Tafel vor dem Holzhof zeigt, welche Holzsorte gerade viel bringt. Das Tagesangebot gibt jeden Morgen +25 % auf eine Sorte.",
-			"Tipp: Auf dem Köhlerplatz bei der Schmiede: Holz im Meiler aufschichten, mit Erde abdecken, warten. Bläulicher Rauch heißt: Holzkohle fertig!",
-			"Tipp: Der Lehmofen brennt Kohle schneller. Lehm stechen gibt Ziegel, und Ziegel bauen den Ofen aus.",
-			"Tipp: 3 Holzkohle in die Glut-Esse: 10 Minuten gehärtete Klingen, +15 % Schaden fürs ganze Team.",
-			"Tipp: Bossbäume fällt man nicht gern allein. Zu zweit hackt ihr dreimal so schnell!",
-			"Tipp: [Q] wirft einen Stamm aus dem Rucksack nach vorn, halten wirft mehrere. Freunde können sie aufheben!",
-			"Tipp: [X] wirft die Axt, sie bleibt im Stamm stecken. Nochmal [X]: sie fliegt zurück und trifft unterwegs noch mehr Bäume!",
-			"Tipp: Die Zwei-Mann-Säge zieht man abwechselnd: einer zieht, dann der andere. Zu zweit viel schneller als allein.",
-			"Tipp: Pfleg deine Kettensäge mit [E]: Kette schärfen, Öl und Sprit rein. Dann sägt sie bis zu 10 % schneller. Stumpf wird sie nie.",
-			"Tipp: Rollen sind eine Karriere: Lehrling, Geselle, Meister, Altmeister, Legende. An der Zunft-Tafel stehen deine Tagesaufgaben.",
-			"Tipp: Die kleine Karte unten rechts zeigt Wege, Stationen und deine Freunde. [M] macht sie groß, in den Einstellungen kannst du sie abschalten.",
-			"Tipp: Am Holzhof parkt ein Holzlaster. Hinten Holz aufladen, vorne einsteigen und mit WASD fahren. Im Holzhof anhalten, dann lädt er ab.",
-			"Tipp: Im Camp hängt die Rangliste. Daneben im Pokal-Regal steht für jeden Erfolg ein Pokal.",
-			"Tipp: Eigene MP3s ins Spielfenster ziehen und am Radio abspielen: alle Freunde hören mit.",
-			"Tipp: Am Amboss machst du die Axt besser: erst Veredeln, dann schmiedest du eine ganz neue Axt. Dabei im Takt hämmern gibt Geld zurück!",
-			"Tipp: Schau in der Schmiede auf die Esse: dort schmiedest du die nächste Waffe gegen Affen selbst.",
-			"Tipp: Baumkisten fallen mit dem Baum und bleiben liegen. Die Farbe am Beschlag zeigt, wie selten sie ist. Verschlossene brauchen einen Schlüssel aus Laub, Erz oder Holzkisten.",
-			"Tipp: Ritz deinen Namen zu dem eines Freundes dazu: Herz-Ritzung, bis x3,5 Holzgeld und Herz-Kraft beim Fällen. Die Ritz-Tafel am Feuer sammelt alle Erinnerungsbäume.",
-			"Tipp: Bei einer Böe fallen Bäume 30 % schneller und das Windrad an der Sägemühle gibt +25 % beim Verkaufen. Die Wetterfahne zeigt es an.",
-			"Tipp: Spring von oben in einen Laubhaufen! Mit Anlauf in ein Schlammloch: Schlammrutschen. Den Matsch wäschst du am Waschbach ab, frisch gewaschen läufst du schneller.",
-			"Tipp: Mit der Spitzhacke Erzfelsen im Wald knacken: das gibt Hacken-Stufen und Erz. An der Erz-Bank neben der Schmiede wird die Spitzhacke besser.",
-			"Tipp: Bank, Zaun, Ausguck, Brücke, Treppe ([B]) werden zuerst eine Baustelle. Bring Stämme im Rucksack hin und bau sie mit [E] ein.",
-			"Tipp: Am Feuer stehen Lesepult (Tagebuch), Kartentisch (wo ist wer) und Team-Brett. Einfach hinschauen.",
-			"Tipp: Neben dem Holzlager steht das Rohstoff-Regal. Räum Harz, Erze und Juwelen ein: Amboss und Zwergen-Schmiede nehmen von dort, was dir fehlt.",
-			"Tipp: Schau an der Werkbank auf die Sachen auf der Bank: mit [E] baust du Spaltkeil, Rinden-Sandalen oder Affen-Scheuche aus Holz aus dem Lager.",
-			"Tipp: An der Werkbank wartet ein großes Projekt: Werkzeugwand, dann Schnitzbank, dann Holz-Kran. Jedes fertige Projekt gibt dem ganzen Team einen Bonus.",
-			"Tipp: Neben dem Talent-Baum hat jeder Spieler seinen eigenen Baum. Jedes Upgrade, das du kaufst, lässt dort einen Kristall wachsen (Kompass: Mein Baum).",
-			"Tipp: Eine neue Runde mit goldenen Sägeblättern gibt es erst, wenn ihr am Mega-Baum fertig seid.",
-			"Tipp: Drück [K]: Du hebst die Axt vor die Augen und kannst die Runen in andere Fassungen ziehen.",
-			"Tipp: Ein Upgrade geht erst auf, wenn seine Station genug Sterne hat. Sterne gibt es in der Baumeister-Hütte.",
-			"Tipp: Wo du einen Helfer absetzt, arbeitet er: Wald = Fäller, Regal = Träger, Sägebock = Säger, Baumschule = Pflanzer, Meiler = Köhler, Ausguck = Späher.",
-			"Tipp: Am Expeditions-Tor am Camp-Rand schickst du einen getragenen Helfer mit [E] in den Dschungel. Er kommt mit Samen, Edelholz und Karten-Schnipseln zurück.",
-			"Tipp: Pflanzer machen aus Samen Edel-Setzlinge, Träger bringen das Edelholz zum Holzhof. 4 Karten-Schnipsel ergeben am Logbuch eine Schatzkarte.",
-			"Tipp: Helfer steigen durch Arbeit bis Level 10. Die Farbe vom Halstuch zeigt es: weiß, grün, blau, gold.",
-			"Tipp: Schau mal in die Baumkronen: manche Bäume blühen rosa oder tragen orange Früchte. Bei Gewitter schüttelt der Sturm den ganzen Wald!",
-			"Tipp: Mit [B] bauen: zeig auf eine Plattform oder Wand, dann baust du oben drauf weiter. Treppen und Leitern führen hoch.",
-			"Tipp: Bau dir ein Zelt und drück [E]: dann ist es DEIN Zelt. Hängematte und Nickerchen geben mehr Schaden.",
-			"Psst... an jeder geheimen Lichtung steht eine Puzzle-Truhe mit Runen-Rädern. Drin: Geld, ein Juwel und Harz!",
-			"Tipp: In der Schmiede gibt es die Axt-Sammlung: 20 Äxte zum Schmieden und Finden. Jede Axt an der Wand gibt dem Team +1 % Schaden!",
-			"Tipp: Schmieden im Takt: Triff das grüne Feld genau, dann wird die Axt Meisterhaft. Bossbäume lassen manchmal seltene Äxte fallen.",
-			"Tipp: Die Laternen am Weg nach Norden zeigen, wie weit ihr seid. Jede freie Zone zündet eine an. Am Ende wartet der Mega-Baum.",
-			"Tipp: Der Mega-Baum wehrt sich! Über die lila Wurzelwelle springen und aus den Nuss-Schatten laufen.",
-			"Tipp: Wer den Mega-Baum schafft, kommt aufs Denkmal im Camp. 3 Sterne: alle hauen mit und ihr schafft es in unter 5 Stunden.",
-			"Tipp: Am Tierhaus im Camp suchst du dir einen Begleiter aus: Katze (mehr Geld), Kapi (schneller) oder Eule (nachts stärker).",
-			"Tipp: Dein Begleiter läuft links neben dir. Zum Streicheln schau zu ihm runter und drück [E].",
-			"Tipp: Am Karren-Stand beim Holzlager steht deine Schubkarre. Schieb sie durch den Wald, Stämme hüpfen von selbst rein. Aber nicht zu schnell um die Kurven!",
-			"Tipp: Der Wackel-Turm neben der Sägemühle: jeder Stamm drauf gibt +5 % beim Verkauf. Ab 10 Stämmen kann er umkippen. Wie hoch traust du dich?",
-			"Tipp: Dicke Bäume lassen manchmal einen Riesenstamm fallen. Allein schleppst du ihn langsam, zu zweit geht es schnell und gibt 25 % mehr.",
-			"Tipp: Schau einen Baum an und drück [E]: du ritzt deinen Namen in die Rinde. Wer den Baum fällt, kriegt doppeltes Holzgeld.",
-			"Tipp: Rucksack voll? Lauf gegen Stämme am Boden und kick sie weg!",
-			"Tipp: Nimm einen Helfer mit [E] auf die Schulter und trag ihn in den Wald. Wo du ihn absetzt, ist sein Arbeitsposten. Im Camp abgesetzt arbeitet er wieder im Camp.",
-			"Tipp: Schau in der Baumeister-Hütte auf einen Modelltisch: mit Holz aus dem Lager und Geld baust du die Station aus. Jeder Stern erlaubt höhere Upgrades.",
-			"Tipp: Jede Station wächst mit ihren Sternen: neue Anbauten, höhere Dächer und am Ende ein Turm. Das Modell auf dem Tisch in der Baumeister-Hütte wächst mit.",
-			"Tipp: Im Bau-Modus [B] gibt es Fließbänder: Klick für Klick ziehst du ein Band vom Waldweg bis zur Sägemühle. Die Stämme fahren von selbst hin.",
-			"Tipp: Stell einen Einwurf-Trichter an den Anfang eines Bandes. Rucksack oder Schubkarre reinkippen und das Band erledigt den Rest.",
-			"Tipp: Helfer schieben ihr Holz mit grünen Schubkarren zum nächsten Trichter, wenn der näher ist als die Sägemühle.",
-			"Tipp: Endet ein Band an der Lagerhalle oder einem Regal, landen die Stämme im Holzlager. Eine Lagerhalle fasst 120 Stämme mehr.",
-			"Tipp: Füttere und streichle deinen Begleiter, sonst wird er hungrig. Lieblingsessen zählt doppelt für die Freundschaft!",
-			"Psst... nachts leuchten Glühwürmchen-Schwärme ums Camp. Fang sie ins Glas: jedes Glas am Lagerfeuer gibt nachts +1 % Geld.",
-			"Tipp: Begrüß alle Tiere im Camp (Katze, Pfau, Frosch, Eule, Ameisen, deinen Begleiter) und werde Tierfreund: +3 % Geld für immer.",
-			"Tipp: Geschenke ([T] Team) landen verpackt unterm Geschenke-Baum. Dort gibt es auch jeden Tag ein Tages-Geschenk für dich!",
-			"Tipp: Freund platt oder festgesteckt? Stell dich hin und drück [E]: rausziehen! Sonst kannst du ihn sanft schubsen.",
-			"Tipp: Im Team-Fenster [T] kannst du handeln, Freunden zuschauen und die Statistik vergleichen.",
-			"Tipp: Opa Ewald sitzt am Lagerfeuer. Er erzählt die Dschungel-Sage, gibt Aufträge und nachts Lagerfeuer-Geschichten.",
-			"Psst... auf jeder geheimen Lichtung ist eine Höhlenmalerei. Sie verrät, wo ein Schatz vergraben ist (X im Boden)!",
-			"Tipp: Nachts in der Sternwarte Sternbilder nachzeichnen. Bei Opa siehst du alle deine Abzeichen.",
-			"Tipp: Stammkunden wie Mara, Bruno und Lotte warten am Holzhof-Tor auf eine bestimmte Holzsorte. Bring sie hin und drück [E]: doppelter Preis und ein neues Kapitel ihrer Geschichte.",
-			"Tipp: Abends am Lagerfeuer hinsetzen ([E] zwischen den Sitzstämmen). Stockbrot rösten, Feierabend machen: am nächsten Tag gibt es mehr Geld fürs Team.",
-			"Psst... nachts flattern Nachtfalter um die Lichter und im Wald wachsen Leuchtpilze. Alles kommt in den Schaukasten am Camp.",
-			"Tipp: Dein Begleiter zeigt seine Laune: froh wedelt er und hüpft (+2 % Geld), traurig trottet er mit hängendem Kopf hinterher. Streicheln und Füttern hilft.",
-			"Psst... auf den Wiesen wachsen Pilzringe. Stell dich in die Mitte: Feenkraft, +5 % Schaden für 3 Minuten!",
-			"Tipp: Jede dritte Nacht ist Vollmond: +10 % Geld bis zum Morgen. Bei Nebel zahlt der Händler sogar 30 % mehr.",
-			"Tipp: Bei einer Sonnenfinsternis wird es kurz Nacht, und der Nachtschicht-Bonus gilt für alle!",
-			"Tipp: Am Übungsstamm bei der Schmiede hackt dein Werkzeug gegen das nächste. So siehst du vor dem Kauf, was es bringt.",
-			"Tipp: Opas Axt wächst mit dir. Frag Opa am Lagerfeuer, was er für die nächste Stufe braucht.",
-			"Tipp: Unter der Mine liegt die Tiefe. Jeden Tag warten dort fünf neue Kammern mit Hebeln, Loren und Rätseln.",
-			"Tipp: Es gibt nur acht besondere Äxte, und jede kann etwas anderes. Findest du eine noch einmal, wird sie besser.",
-			"Tipp: In jeder Kammer in der Tiefe liegt eine verlorene Zwergensache. Sie kommen alle ins Regal bei Bruni.",
-			"Tipp: In jeder Mine-Etage fährt eine Lore-Achterbahn. Sammel alle 8 leuchtenden Steine für einen Bonus!",
-			"Tipp: Zwerg Bruni (Etage 2) tauscht Erz teurer ein, Fischer Fiete im Insel-Dorf zahlt doppelt für Fische.",
-			"Psst... hinter den Wasserfällen in der Mine liegt eine Grotte mit Schatztruhe. Und auf manchen Lichtungen gibt es enge Felsspalten...",
-			"Tipp: Auf dem Festplatz (südöstlich vom Camp, am Rundweg) gibt es Axtwerfen, eine Schnitzbank und die Holz-Börse.",
-			"Tipp: Manchmal kommt Händler Mo vorbei (lila im Kompass). Er hat seltene Sachen, aber nur 4 Minuten!",
-			"Tipp: An Feiertagen (Advent, Weihnachten, Silvester, Halloween, Spiel-Geburtstag) gibt es Deko, Geschenke und mehr Geld.",
-			"Tipp: Im Pausenmenü (Esc) unter \"Mein Look\" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.",
-			"Psst... dein Bart wächst, während du spielst. Nach 6 Stunden ist er richtig lang!",
-			"Tipp: F3 zeigt alle Tasten, F1 blendet alle Anzeigen aus. [V] wechselt die Ansicht: durch deine Augen oder von hinten. Mit dem Mausrad zoomst du die Kamera. Farbfilter und Vorlesen gibt es in den Einstellungen unter Komfort.",
-			"Tipp: Ab Zone 3 bewacht ein WÄCHTER-BAUM den Weg in die nächste Zone. Er wehrt sich mit Wurzelwellen: drüberspringen!",
-			"Tipp: Nach 5 Wächtern leuchtet das Nebel-Tor im Camp. Ein Lauf ins Nebeltal hat 5 Stufen und dauert 15 Minuten.",
-			"Tipp: Ab Zone 3 kostet eine neue Zone kein Geld mehr. Fällt ihren Wächter, dann geht die Hecke mit [E] auf.",
-			"Tipp: Jede Zone hat jetzt ihre eigenen Bäume, ihr eigenes Licht und etwas Besonderes zum Entdecken, zum Beispiel ein Steingesicht im Lianen-Dickicht.",
-			"Tipp: In jeder neuen Zone werden alle Preise und Holzwerte kleiner. Euer gespartes Geld ist dort also mehr wert.",
-			"Tipp: Der Wächter zieht ab und zu einen Wurzel-Schild hoch. Zerschlagt die leuchtenden Knoten, dann trifft der Stamm wieder voll.",
-			"Tipp: Teilt euch beim Wächter auf. Wurzelhacker gehen an die Knoten, Fäller bleiben am Stamm.",
-			"Tipp: Unten auf dem Brett vom Wochen-Wettbewerb stehen 3 Team-Ziele. Jedes geschaffte Ziel gibt allen eine Axt-Truhe.",
-			"Tipp: Im Nebeltal stehen nach jeder Stufe 3 leuchtende Karten in der Mitte. Eine nehmen, sie hilft bis zum Ende des Laufs.",
-			"Tipp: Auf Stufe 5 im Nebeltal wartet der Nebel-Riese. Fällt ihn zusammen, dann öffnet sich die Truhe mit seltenen Äxten.",
-			"Tipp: Bäckerin Berta im Camp verkauft frisches Brot: +6 % Schaden. Einfach zum Stand gehen und [E] drücken.",
-			"Tipp: Der gelbe Briefkasten im Camp hat jeden Tag einen Brief für dich. Manchmal ist ein Juwel drin!",
-			"Tipp: Spielt die Band, leuchtet vorne an der Bühne ein Platz. Stell dich drauf, [E] und spiel mit [Linksklick] mit!",
-			"Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunder-Kisten."]
-		if draussen:
-			tips.append_array(draussen.TIPPS)  # Update 122
-			tips.append_array(draussen.verborgen.TIPPS)
-			tips.append_array(draussen.himmel.TIPPS)
-			tips.append_array(draussen.ecken.TIPPS)  # Update 160
-			tips.append_array(draussen.neu.TIPPS)  # Update 168
-			tips.append_array(grossmomente.TIPPS)  # Update 165
-		tips.append_array(funktionen.affendorf.TIPPS)  # Update 163
-		tips.append_array(funktionen.spass_tipps())  # Update 169
-		tips.append_array(preload("res://team.gd").TIPPS)  # Update 161
-		if mobile:  # Update 71: Handy-Tipps
-			tips = touch.TIPPS + tips.filter(func(x): return not "kleine Karte unten rechts" in x)  # Tasten übersetzt sprache.fuer_finger()
-		# Update 84 (Adrian: unuebersichtlich): wechselnde Tipps nur kurz einmal pro Minute statt dauernd
-		tip = tips[int(Time.get_ticks_msec() / 60000) % tips.size()] if int(Time.get_ticks_msec() / 1000) % 60 < 8 else ""
-	goal_tip.text = tip
-	goal_tip.visible = tip != ""
 
 
 func _clock() -> String:
@@ -6649,8 +6472,7 @@ func _on_peer_connected(id: int) -> void:
 func _on_peer_disconnected(id: int) -> void:
 	var p := _player(id)
 	if multiplayer.is_server() and p:
-		for l in ([] if netzwelt.gast_weg(id, p) else carry_list.get(id, [])):  # Holz faellt auf den Boden, nichts geht verloren
-			_server_spawn_drop(p.global_position + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5)), "holz", float(l[1]), int(l[0]), int(l[2]) if l.size() > 2 else 1)
+		netzwelt.gast_weg(id, p)
 		carry_list.erase(id)
 		carry.erase(id)
 		carry_val.erase(id)
@@ -6849,6 +6671,8 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 		return
 	last_hit[sender] = now
 	guete.schlag("t%d" % idx, perfect)  # Update 121: Takt zählt für die Holz-Güte
+	if crit:
+		geschichten.auftrag("weich", 1)
 	var dmg: float = tool_dmg_fuer(sender) * (1.25 if _srv_buff(sender, "scharf") else 1.0) * _team_combo(idx, sender, now) * hard_mult(tree_zone(idx)) * beute.schlag_mult(sender, t_size[idx] == 2) * (2.0 if _srv_buff(sender, "power") else 1.0) * (1.3 if _srv_buff(sender, "zig") else 1.0) * werkstatt.rest_mult(sender) * ((crit_mult() + aexte.krit_add(sender) + beute.krit_add(sender)) if crit else 1.0) * _combo_hit(sender, now) * (PERFECT_MULT + (0.25 if wunder_wach(18) else 0.0) if perfect else 1.0)
 	if handwerk:
 		dmg *= handwerk.saege_mult(sender)  # Update 113/158: gepflegt = schneller
@@ -6881,7 +6705,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 	rangtafel.baum(sender, tree_h(idx))  # Update 106: größter Baum auf der Ranglisten-Tafel
 	if bauwerk:
 		bauwerk.wett.baum(sender, idx)  # C-Liste: dickster / höchster Baum der Woche
-	geschichten.on_fell(t_zone[idx])  # Update 64: Opas Auftrag
+	geschichten.on_fell(t_zone[idx], t_size[idx] == 2)  # Update 64: Opas Auftrag
 	handy.on_fell(sender)  # Update 71
 	funktionen.on_fell(sender, idx)  # Update 132: Blätter-Album, Morgenrot-Holz, Zonen-Geschichten
 	prog_event("baeume", 1.0)
@@ -6896,7 +6720,7 @@ func _damage_tree(sender: int, idx: int, dmg: float, origin: Vector3) -> void:
 func _umgerissen(j: int, dir: Vector3, chopper: int, depth: int) -> void:
 	t_state[j] = 1
 	_stat(chopper, "baeume", 1)
-	geschichten.on_fell(t_zone[j])
+	geschichten.on_fell(t_zone[j], t_size[j] == 2, true)
 	prog_event("baeume", 1.0)
 	funktionen.wunder.baum(int(t_zone[j]))
 	fell_tree.rpc(j, dir)
@@ -7230,9 +7054,9 @@ func _server_take(sender: int, id: int) -> void:
 	elif type == "seite":
 		_found_page(sender)
 	else:
+		book_add("item_" + type)
 		_give(sender, type, 1)
 		_tell(sender, "%s eingesammelt! [Tab] Rucksack" % ITEMS[type].name)
-		book_add("item_" + type)
 	drop_val.erase(id)
 	drop_zone.erase(id)
 	guete.drop_q.erase(id)
@@ -7271,7 +7095,23 @@ func _give(peer: int, item: String, n: int) -> void:
 	_send_inv(peer)
 
 
+## Alles, was jemand je in der Tasche hatte, steht im Sammelbuch: auch Gebautes, Getauschtes und Geschenktes
+func _book_tasche(peer: int) -> void:
+	if not prog.has("book"):
+		return
+	var neu := []
+	for k in inv.get(peer, {}):
+		if int(inv[peer][k]) > 0 and ITEMS.has(k) and not prog.book.has("item_" + k):
+			prog.book["item_" + k] = 0
+			neu.append(tr(ITEMS[k].name))
+	if neu.is_empty():
+		return
+	_send_team(0, "Neu im Sammelbuch: %s" % ", ".join(neu.slice(0, 3)))
+	sync_prog.rpc(prog)
+
+
 func _send_inv(peer: int) -> void:
+	_book_tasche(peer)
 	var rem := {}
 	var now := Time.get_ticks_msec() / 1000.0
 	for b in buffs.get(peer, {}):
@@ -7438,7 +7278,7 @@ func verkauf_buchen(sender: int, earned: float, satz: String) -> void:
 ## Alle Verkaufs-Boni eines Spielers (Muehle, Talente, Buffs, Axt, Begleiter). Auch fuer Schubkarre/Turm/Riesenstamm (Update 92).
 func sell_mult(sender: int) -> float:
 	# Update 114: hier standen nach dem Zusammenführen drei return-Zeilen, nur die erste galt (Klima, Turm und Skulpturen fehlten)
-	return mill_mult() * money_mult() * jz_sell() * (1.3 if _srv_buff(sender, "sell") else 1.0) * (1.5 if _srv_buff(sender, "zigarre") else 1.0) * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * beute.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() \
+	return mill_mult() * bleib_mult() * glueck(sender) * jz_sell() * (1.0 + 0.03 * ps(sender, "haendler")) * aexte.geld_mult(sender) * beute.geld_mult(sender) * tiere.geld_mult(sender) * werkbank2.preis_mult() \
 			* (haus.komfort_mult(sender) if haus else 1.0) * (draussen.klima.trocken_mult() if draussen else 1.0) * (bauwerk.geld_mult() if bauwerk else 1.0)
 
 
@@ -7524,10 +7364,10 @@ func req_buy(kind: String) -> void:
 		"basis":
 			if base_level >= BASE_LEVELS.size():
 				return
-			price = BASE_LEVELS[base_level].money * geld_s()
+			price = basis_preis()
 			what = "den Camp-Ausbau: " + BASE_LEVELS[base_level].name
 			if wood_store < int(BASE_LEVELS[base_level].wood):
-				_tell(sender, "Zu wenig Holz in der Truhe! Ihr braucht %d." % BASE_LEVELS[base_level].wood)
+				_tell(sender, "Zu wenig Holz im Holzlager! Ihr braucht %d." % BASE_LEVELS[base_level].wood)
 				return
 		_:
 			var fb := fab_buy(kind)
@@ -7547,7 +7387,9 @@ func req_buy(kind: String) -> void:
 		"tool": tool_level = tool_ziel(tool_level)
 		"bag": bag_level += 1
 		"mill": mill_level += 1
-		"zone": unlocked_zone += 1
+		"zone":
+			geschichten.auftrag("zone", 1)  # Update 178: Opas letzter Auftrag in Zone 1
+			unlocked_zone += 1
 		"magnet": magnet_level += 1
 		"papagei":
 			prog.papagei = papagei_lvl() + 1
@@ -7566,6 +7408,7 @@ func req_buy(kind: String) -> void:
 			wood_store -= int(BASE_LEVELS[base_level].wood)
 			base_level += 1
 			_clear_camp.call_deferred(true)
+			helfer2.verbauen(sender)
 		_:
 			fab_apply(kind)
 	rueckgabe.merken(sender, kind, price)
@@ -7587,8 +7430,10 @@ func req_buy(kind: String) -> void:
 	elif kind == "weapon":
 		craft_anim.rpc_id(sender, str(WEAPONS[weapon_level - 1].model), "NEU: " + str(WEAPONS[weapon_level - 1].name), "schmieden")
 	if kind == "zone":
-		var tips := {2: "NEU: Holz-Auktion, Glücksrad, Holzmarkt und das Export-Luftschiff!", 3: "NEU: Ewiger Hain, die FABRIK (Weg nach Osten) und die erste Waffe in der Schmiede!", 5: "NEU: Am Ur-Altar könnt ihr eine neue Runde starten!",
-			4: "NEU: Die MINE südlich vom Camp ist offen (Kompass: Mine)! Erze abbauen und in der Zwergen-Schmiede verarbeiten.",
+		var neu: String = baustellen.neu_satz(unlocked_zone)  # Update 178: aus der echten Liste, nicht fest getippt
+		if neu != "":
+			notify.rpc(neu)
+		var tips := {FAB_ZONE: "NEU: Die Mine im Süden, die Fabrik im Osten und die erste Waffe in der Schmiede!",
 			7: "NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
 		if tips.has(unlocked_zone):
 			notify.rpc(tips[unlocked_zone])
@@ -7631,11 +7476,11 @@ func req_auction() -> void:
 		_tell(sender, "Bring erst Holz im Rucksack mit!")
 		return
 	var pname: String = p.player_name
-	var val: float = float(carry_val.get(sender, 0.0)) * mill_mult()
+	var val: float = float(carry_val.get(sender, 0.0)) * sell_mult(sender)  # wie an der Säge
 	_set_carry_list(sender, [])
 	notify.rpc("Auktion: %s bietet %d Holz an... wer bietet mehr?" % [pname, n])
 	var mults := [0.2, 0.5, 0.8, 1.0, 1.3, 1.7, 2.5, 4.0]  # v29: im Schnitt nur noch knapp ueber Saegewerk
-	var weights := [10, 15, 20, 20, 15, 10, 7, 3]
+	var weights := [12, 16, 20, 20, 14, 9, 6, 3]
 	var r := randi() % 100
 	var mult := 1.0
 	for i in mults.size():
@@ -7685,7 +7530,7 @@ func req_spin() -> void:
 	wheel.remove_meta("spinning")
 	var msg := ""
 	if r < 0.5:  # v29: im Schnitt verliert man jetzt (vorher +55 % pro Dreh = unendlich Geld)
-		msg = "Niete! Das Rad hat %s gefressen." % fmt(cost) if not gratis else "Niete beim Gratis-Dreh. Morgen gibt es den nächsten!"
+		msg = "Niete! Das Rad hat %s gefressen." % fmt(cost) if not gratis else "Niete beim Gratis-Dreh. Um Mitternacht (echte Uhr) gibt es den nächsten!"
 		funktionen.pech.reinfall(sender)
 	elif r < 0.7:
 		money += cost * 2.0
@@ -8091,7 +7936,7 @@ func spielstand() -> Dictionary:
 		"felled": Marshalls.raw_to_base64(felled.to_byte_array()) if not felled.is_empty() else "",
 		"wood": wood_store, "base": base_level, "trophies": trophies, "pieces": _pieces_data(),
 		"fab_open": fab_open, "fab_lvl": fab_lvl, "fab_helper": fab_helper, "fab_power": fab_power, "fab_lager": fab_lager, "market": market,
-		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog}
+		"blades": blades, "talents": talents, "season": season, "season_earned": season_earned, "prog": prog.merged({"mitnahme": netzwelt.mitnahme()}, true)}
 
 
 func load_game() -> void:
@@ -8175,6 +8020,7 @@ func _migrate_zones_49() -> void:
 
 ## Gespeichertes Inventar geht an den Spieler mit demselben Namen zurueck
 func _restore_inv(peer: int, pname: String) -> void:
+	netzwelt.mitnahme_geben(peer, pname)
 	var saved: Dictionary = Engine.get_meta("saved_inv", {})
 	if saved.has(pname) and typeof(saved[pname]) == TYPE_DICTIONARY and not inv.has(peer):
 		inv[peer] = {}
@@ -8405,7 +8251,7 @@ var station_nodes := {}
 var pieces := {}            # id -> {type, pos, rot, node}
 var next_piece := 1
 var piece_root: Node3D
-var wood_store := 0         # Holz in der Holzlager (1 Stamm = 1 Holz)
+var wood_store := 0         # Holz im Holzlager (1 Stamm = 1 Holz)
 var base_level := 1
 var trophies: Array = []    # Boss-Nummern der gefaellten Bossbaeume
 var trophy_root: Node3D
@@ -8417,6 +8263,10 @@ var build_ghost_key := ""
 var build_pos := Vector3.ZERO
 var build_ok := false
 var ghost_mats := []
+
+
+func basis_preis() -> float:
+	return BASE_LEVELS[base_level].money * geld_s() * helfer2.rabatt()
 
 
 func base_bonus() -> float:
@@ -8613,7 +8463,7 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 		return
 	var cost: int = PIECES[type].cost
 	if wood_store < cost:
-		_tell(sender, "Zu wenig Holz in der Holzlager! %s kostet %d Holz (ihr habt %d)." % [PIECES[type].name, cost, wood_store])
+		_tell(sender, "Zu wenig Holz im Holzlager! %s kostet %d Holz (ihr habt %d)." % [PIECES[type].name, cost, wood_store])
 		return
 	var geld: float = PIECES[type].get("geld", 0.0) * geld_s()  # Update 59: Deko-Shop
 	if money < geld:
@@ -8708,7 +8558,7 @@ func req_craft(item: String) -> void:
 		return
 	var sender := _sender()
 	if wood_store < CRAFTS[item]:
-		_tell(sender, "Zu wenig Holz in der Truhe.")
+		_tell(sender, "Zu wenig Holz im Holzlager.")
 		return
 	wood_store -= CRAFTS[item]
 	_give(sender, item, 1)
@@ -8770,7 +8620,7 @@ func toggle_build() -> void:
 		foerder.bau_ende()
 	if build_mode:
 		open_overlay("")
-		notify_local("BAU-MODUS: Holz kommt aus der Holzlager. [B] beendet.")
+		notify_local("BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet.")
 	_set_ghost("")
 
 
@@ -8843,7 +8693,7 @@ func _build_tick() -> void:
 			foerder.bau_ende()
 		why = can_place(avail[build_sel], p)
 	if why == "" and wood_store < int(PIECES[avail[build_sel]].cost):
-		why = "Zu wenig Holz in der Truhe"
+		why = "Zu wenig Holz im Holzlager"
 	if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)) * geld_s():
 		why = "Zu wenig Geld (Deko-Shop)"
 	build_ok = why == ""
@@ -8996,7 +8846,10 @@ func fab_helper_price(i: int) -> float:
 
 
 func market_f(z: int) -> float:
-	return (market[z] if z > 0 and z < market.size() else 1.0) * (kurs.tages_f(z) if kurs else 1.0)  # Update 110: Tagesangebot
+	return minf((market[z] if z > 0 and z < market.size() else 1.0) + (kurs.tages_f(z) - 1.0 if kurs else 0.0), MARKT_MAX)  # Update 110: Tagesangebot, Update 178: dazu statt mal
+
+
+const MARKT_MAX := 1.6
 
 
 func _init_market() -> void:
@@ -9023,7 +8876,7 @@ func _market_tick(delta: float) -> void:
 	for z in range(1, unlocked_zone + 1):
 		if market[z] > market[best]:
 			best = z
-	if market[best] > 1.25:
+	if market[best] > 1.25 and unlocked_zone >= 3:  # Update 178: mit einer Holzsorte kann man nichts aussuchen
 		notify.rpc("Holzmarkt: %s ist gerade heiß begehrt (x%.2f)!" % [ZONES[best].wood, market[best]])
 
 
@@ -9429,7 +9282,7 @@ func _fill_market(parent: Node) -> void:
 # --- Export-Luftschiff
 
 func _ship_tick(delta: float) -> void:
-	if unlocked_zone < 2:
+	if not baustellen.steht("hafen"):  # Update 178: vorher landete es auf leerer Wiese
 		return
 	if ship.is_empty():
 		ship_acc -= delta
@@ -9900,7 +9753,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0}
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
@@ -9983,6 +9836,11 @@ func _apply_settings() -> void:
 	var v: float = clampf(float(cfg.vol), 0.0, 100.0) / 100.0
 	AudioServer.set_bus_mute(0, v <= 0.001)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.001)))
+	var mu: float = clampf(float(cfg.musik), 0.0, 100.0) / 100.0  # eigener Regler: alles, was spielt und singt, läuft über diese zwei Busse
+	const JUKE := preload("res://jukebox.gd")
+	for b in [JUKE.band_bus(), JUKE.radio_bus()]:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index(b), mu <= 0.001)
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(b), linear_to_db(maxf(mu, 0.001)))
 	Engine.max_fps = int(cfg.fps)
 	var headless := DisplayServer.get_name() == "headless"
 	if not headless:
@@ -10219,7 +10077,7 @@ func _invite_row(parent: Node) -> void:
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
 	["inventory", "Rucksack"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
-	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Juwelen umstecken"], ["holztafel", "Holztafel"]]
+	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Opas Notizbuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Runen umstecken"], ["holztafel", "Holztafel"]]
 var rebinding := ""
 var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
 
@@ -10339,6 +10197,7 @@ func _fill_settings() -> void:
 		1:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
 			_settings_slider(g, "Effekte (Hacken, Münzen)", "sfx", 0, 100, 1, " %")
+			_settings_slider(g, "Musik (Band, Plattenspieler, Radio)", "musik", 0, 100, 1, " %")
 			KLANGLISTE.fuellen(self, overlay_body)
 		2:
 			_settings_slider(g, "Blick-Tempo beim Wischen" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
@@ -10618,7 +10477,7 @@ func _selftest() -> void:
 			remove_piece(tid93)
 		_player(1).position = sp88
 		money = 1000
-		money = zone_price(unlocked_zone + 1) + 10.0
+		money = zone_kosten(unlocked_zone + 1) + 10.0
 		prog["lvl"] = maxi(int(prog.get("lvl", 0)), lvl_fuer_zone(unlocked_zone + 1) - 1)  # Update 115: Zone braucht Level
 		req_buy("zone")
 		if unlocked_zone != 2 or built_zone != 2:
@@ -10800,7 +10659,7 @@ func _selftest() -> void:
 			fails.append("Bewerber-Bank steht im Weg vom Start zum Feuer")
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
 		if tutor:  # Update 108: Tutorial ohne Textwand
-			for f108 in tutor.selbsttest():
+			for f108 in await tutor.selbsttest():
 				fails.append("tutorial " + str(f108))
 		_selftest112(fails)  # Update 106: Laster, Ranglisten-Tafel, Pokal-Regal, Radio
 		# Update 115: Äxte als Beute (würfeln, geben, ausrüsten, verbessern, umschmieden, zerlegen, Schläge-Zielwert)
@@ -10894,6 +10753,7 @@ func _selftest() -> void:
 			fails.append("netze " + str(f153))
 		fails.append_array(kreise.selbsttest())
 		fails.append_array(raten.selbsttest())
+		fails.append_array(tipps.selbsttest())
 		fails.append_array(meld.selbsttest())
 		fails.append_array(rueckgabe.selbsttest())
 		fails.append_array(hud2.quests.selbsttest())
@@ -11077,10 +10937,14 @@ func _selftest() -> void:
 		if absf(c1 - 1.005) > 0.001 or absf(c2 - 1.01) > 0.001 or absf(_combo_hit(1, t0 + 9000) - 1.005) > 0.001:
 			fails.append("combo")
 		# Version 11: Welt-Ereignis + Domino
-		var m_ev := money_mult()
+		var m_ev := glueck()
 		set_event("rausch", 60.0)
-		if absf(money_mult() - m_ev * 2.0) > 0.001:
+		if absf(glueck() - minf(m_ev + 1.0, GLUECK_MAX)) > 0.001:
 			fails.append("ereignis")
+		double_until = 9.0  # Update 178: alles auf einmal bleibt unter der Grenze
+		if not is_equal_approx(glueck(), minf(m_ev + 2.0, GLUECK_MAX)) or money_mult() > bleib_mult() * GLUECK_MAX + 0.001 or market_f(1) > MARKT_MAX:
+			fails.append("glueck %.2f" % glueck())
+		double_until = 0.0
 		set_event("", 0.0)
 		var di := -1
 		var dj := -1
@@ -11136,9 +11000,10 @@ func _selftest() -> void:
 		_add_xp(xp_need(lv0) + 0.5)
 		if int(prog.lvl) != lv0 + 1:
 			fails.append("level")
-		var ms0 := int(prog.get("ms", 0))
-		_milestone_check(float(MILESTONES[ms0]))
-		if int(prog.ms) <= ms0:
+		prog.earned = 0.0  # die Tests davor haben oft schon alle Meilensteine geholt
+		prog.ms = 0
+		_milestone_check(float(MILESTONES[0]))
+		if int(prog.ms) != 1:
 			fails.append("meilenstein")
 		prog.upg = {}
 		me.position = st_ort("teich", Vector3(0, 0.5, -6))
@@ -11484,11 +11349,12 @@ func _selftest() -> void:
 			fails.append("freunde %s" % str(fr2))
 		# Update 64: Geschichten & Geheimnisse
 		var gf := []
-		prog["quest"] = {"z": 1, "n": geschichten.quest_need(1) - 1}
+		prog["quest"] = {"z": unlocked_zone, "n": geschichten.quest_need({"z": unlocked_zone, "k": 0}) - 1, "k": 0}
 		var qd0 := int(prog.get("quests_done", 0))
-		geschichten.on_fell(1)
+		geschichten.on_fell(unlocked_zone)
 		if int(prog.get("quests_done", 0)) != qd0 + 1:
 			gf.append("auftrag")
+		gf.append_array(geschichten.selbsttest_auftrag())
 		geschichten.req_schatz(0)  # ohne Bild: darf nicht gehen
 		if 0 in prog.get("schaetze", []):
 			gf.append("schatz-ohne-bild")
@@ -11518,9 +11384,9 @@ func _selftest() -> void:
 		var dt0w := day_time
 		day_time = 0.5
 		world_event = ""
-		var mm1 := money_mult()
+		var mm1 := glueck()
 		world_event = "nebel"
-		if money_mult() < mm1 * 1.29:
+		if glueck() < minf(mm1 + 0.29, GLUECK_MAX):
 			w6f.append("nebel")
 		world_event = "finsternis"
 		event_left = float(EVENTS.finsternis.secs) * 0.5
@@ -14040,24 +13906,29 @@ func book_entries() -> Array:
 		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists("res://icons/item_%s.png" % k) else ""])
 	for i in WEAPONS.size():
 		out.append(["waffe_%d" % i, WEAPONS[i].name, str(WEAPONS[i].model).to_lower()])
-	for i in HELPERS.size():
+	for i in hmarkt.ARTEN:  # der Drohnen-Schwarm bewirbt sich nie
 		out.append(["helfer%d" % i, HELPERS[i].name, "helfer%d" % i])
 	return out
 
 
 func book_mult() -> float:
-	return 1.0 + 0.02 * prog.get("book", {}).size()  # jeder Eintrag +2 % Geld, fuer immer
+	return 1.0 + 0.02 * book_bonus()  # Entdeckungen +2 % Geld, für immer
+
+
+## Einträge mit Geld-Bonus (1). Selbst gebaute und geschenkte Sachen stehen nur im Buch (0), sonst wäre das Tempo weg.
+func book_bonus() -> int:
+	return prog.get("book", {}).values().filter(func(v): return int(v) > 0).size()
 
 
 func book_add(key: String) -> void:
-	if not multiplayer.is_server() or prog.get("book", {}).has(key):
+	if not multiplayer.is_server() or int(prog.get("book", {}).get(key, 0)) > 0:
 		return
 	prog.book[key] = 1
 	var nm := key
 	for e in book_entries():
 		if e[0] == key:
 			nm = e[1]
-	notify.rpc("NEU IM SAMMELBUCH: %s!  (+2%% Geld für immer, jetzt +%d%%)" % [nm, prog.book.size() * 2])
+	notify.rpc("NEU IM SAMMELBUCH: %s!  (+2%% Geld für immer, jetzt +%d%%)" % [nm, book_bonus() * 2])
 	sync_prog.rpc(prog)
 	play_fanfare.rpc()
 
@@ -14135,7 +14006,7 @@ func _prog_day_check() -> void:
 		var item: String = STREAK_GIFTS[day]
 		for peer in _all_peers():
 			_give(peer, item, 1 if day < 7 else 2)
-		_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Morgen gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
+		_send_team(0, "TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!" % [day, int(prog.streak), fmt(gift), ITEMS[item].name])
 		play_fanfare.rpc()
 	sync_prog.rpc(prog)
 
@@ -14175,6 +14046,8 @@ func prog_event(kind: String, amount: float) -> void:
 	_auf_event(kind, amount)  # Update 42: Grossauftrag und Jahreszeiten-Pfad
 	if funktionen and kind != "baeume":
 		funktionen.affentheater.tat(kind, _pname(int(last_hit.keys().back()) if not last_hit.is_empty() else 1), amount)  # Update 163
+	if kind == "holz":
+		geschichten.auftrag("holz", int(amount))
 	if kind == "baeume":
 		changed = _add_xp(amount * (1.0 + 0.1 * u("xp")))  # Update 115: 1 XP je Baum, nicht mehr mal Zone
 	elif kind == "geld":
@@ -14231,6 +14104,7 @@ func _combo_hit(peer: int, now: int) -> float:
 	c[1] = now
 	combo[peer] = c
 	_record("combo", float(c[0]), peer)
+	geschichten.auftrag("combo", int(c[0]))
 	if int(c[0]) >= 5:
 		if peer == 1:
 			show_combo(int(c[0]))
@@ -14284,7 +14158,7 @@ func _fill_quests(parent: Node) -> void:
 	guistil.leiste(parent, "Tagesaufgaben  ·  %d Tage am Stück" % int(prog.get("streak", 0)))
 	var qs: Array = prog.get("quests", [])
 	if qs.is_empty():
-		guistil.kachel(parent, "auftrag", guistil.GOLD, "Heute alles geschafft", "Morgen gibt es neue Aufgaben.", [])
+		guistil.kachel(parent, "auftrag", guistil.GOLD, "Heute alles geschafft", "Um Mitternacht (echte Uhr) gibt es neue Aufgaben.", [])
 	const BILD := {"baeume": "tool0", "holz": "st_holzlager", "affen": "affe", "geld": "item_gold", "special": "st_gbaum"}
 	for i in qs.size():
 		var q: Dictionary = qs[i]
@@ -14298,7 +14172,7 @@ func _fill_quests(parent: Node) -> void:
 func _fill_book(parent: Node) -> void:
 	var entries := book_entries()
 	var n: int = prog.get("book", {}).size()
-	var kopf: PanelContainer = guistil.kachel(parent, "f_buch", guistil.GOLD, "%d von %d gefunden" % [n, entries.size()], "Jeder Fund bringt +2 %% Geld für immer. Jetzt: [b]+%d %%[/b]" % (n * 2), [])
+	var kopf: PanelContainer = guistil.kachel(parent, "f_buch", guistil.GOLD, "%d von %d gefunden" % [n, entries.size()], "Funde aus dem Wald bringen +2 %% Geld für immer. Jetzt: [b]+%d %%[/b]" % (book_bonus() * 2), [])
 	guistil.balken(guistil.spalte(kopf), n, entries.size())
 	var papier_ := _card(parent)
 	var grid := GridContainer.new()
@@ -14361,7 +14235,8 @@ func _event_tick(delta: float) -> void:
 	if world_event == "":
 		if grossmomente and grossmomente.belegt():  # Update 165: nie zwei Sachen auf einmal
 			return
-		event_acc -= delta
+		if unlocked_zone >= 2:  # Update 178: erst ankommen, dann Ereignisse
+			event_acc -= delta
 		if event_acc <= 0.0 and players_node.get_child_count() > 0:
 			event_acc = randf_range(360.0, 600.0)
 			var k: String = funktionen.wetterhaus.ziehen() if funktionen else EVENTS.keys()[randi() % EVENTS.size()]  # Wetterstation kennt es schon vorher
@@ -14853,7 +14728,7 @@ func _parrot_visuals(delta: float) -> void:
 
 # ---------------------------------------------------------------- Version 12: Angelteich
 
-const FISH_TABLE := [["stiefel", 0.15, 0.0], ["fisch", 0.6, 1.0], ["kugelfisch", 0.2, 3.0], ["goldfisch", 0.05, 12.0]]  # v29: Angeln war besser als Holzhacken  # Art, Chance, Geld x Zonenwert
+const FISH_TABLE := [["stiefel", 0.15, 0.0], ["fisch", 0.6, 0.3], ["kugelfisch", 0.2, 1.0], ["goldfisch", 0.05, 4.0]]  # v29: Angeln war besser als Holzhacken  # Art, Chance, Geld x Zonenwert
 var fish_state := ""   # "", "wait", "bite"
 var fish_t := 0.0
 var fish_msg := ""
@@ -15050,8 +14925,8 @@ func req_fish() -> void:
 			mult = e[2]
 	var bonus := zone_value(unlocked_zone) * mult * mill_mult() * (1.0 + 0.03 * role_lvl(sender, "angler"))
 	money += bonus
-	_give(sender, f, 1)
 	book_add("item_" + f)
+	_give(sender, f, 1)
 	_role_xp(sender, "angler", 3.0)
 	_pfad_add(2.0)
 	if f == "stiefel":
@@ -15106,7 +14981,8 @@ const UPGRADES := {
 	"setzling": [6, "Setzling", "+3 % Chance: ein gefällter Baum wächst gleich nach", "u_setzling", 8, 4000.0, 2.1, 2, []],
 	"kopf": [6, "Schneller Kopf", "Fähigkeiten laden 4 % schneller", "u_kopf", 8, 4.0e6, 1.9, 12, []],
 }
-const MILESTONES := [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e18, 1e20]
+const ERFOLG_REICH := 5e6  # Prüf-Spieler: 7,3 Mio verdient, wenn der Mega-Baum fällt
+const MILESTONES := [1e3, 1e4, 1e5, 1e6, 2e6, 3e6, 5e6, 7.5e6, 1e7]
 var upg_tab := 0
 var xp_bar: ProgressBar
 var xp_label: Label
@@ -15141,6 +15017,8 @@ func upg_lock(k: String) -> String:
 		return "%s ausbauen" % BUILDINGS[st].name
 	if (not stationen or k == "kopf") and unlocked_zone < int(d[7]):  # Schneller Kopf: erst, wenn es Fähigkeiten gibt
 		return "Ab Zone %d" % int(d[7])
+	if k == "angel" and baustellen.zu("teich"):  # Update 178
+		return "Erst den Angelteich bauen"
 	var req: Array = d[8]
 	if not req.is_empty() and u(req[0]) < int(req[1]):
 		return "Braucht %s Stufe %d" % [UPGRADES[req[0]][1], int(req[1])]
@@ -15251,7 +15129,7 @@ func _milestone_check(amount: float) -> bool:
 	var i := int(prog.get("ms", 0))
 	var hit := false
 	while i < MILESTONES.size() and float(prog.earned) >= float(MILESTONES[i]):
-		var bonus: float = float(MILESTONES[i]) * 0.05  # v29: vorher 10 %
+		var bonus: float = (float(MILESTONES[i]) - (float(MILESTONES[i - 1]) if i > 0 else 0.0)) * 0.05  # 5 % von dem, was seit dem letzten dazukam
 		money += bonus
 		for pl in players_node.get_children():
 			_give(pl.peer_id, "gold" if i % 2 else "melone", 1)
@@ -15362,7 +15240,8 @@ const OVERLAY_ICONS := {"fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
-	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0"}
+	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0",
+	"fk_BandSuche": "mu_geige", "fk_Bandwagen": "mu_trommel", "fk_DrachenBock": "wetter_wind", "fk_Flagge": "f_wappen", "fk_FlaschenBach": "kram_flaschenpost", "fk_Fotowett": "ht_foto", "fk_Karaoke": "mu_frosch", "fk_Klangwerkstatt": "mu_floete", "fk_Konzert": "band", "fk_RuheBank": "item_stuhl", "fk_TeamTag": "f_pokal", "fk_GeheimKasten": "f_karten"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
@@ -16768,9 +16647,9 @@ const MOEBEL := {  # Gegenstand: [Staemme aus dem Holzlager, ab Werkstatt-Stufe]
 const SCHREIN_MAX := 5
 const KUNDEN := [
 	{"n": "Oma Erna", "like": ["stuhl", "tisch", "pferd", "haengematte"], "c": Color(0.9, 0.6, 0.7)},
-	{"n": "Kapitän Krumm", "like": ["boot", "kohle", "karte", "fass"], "c": Color(0.3, 0.5, 0.9)},
+	{"n": "Kapitän Krumm", "like": ["boot", "kohle", "leiter", "fass"], "c": Color(0.3, 0.5, 0.9)},
 	{"n": "Baron von Ast", "like": ["thron", "schrank", "tisch"], "c": Color(0.8, 0.65, 0.2)},
-	{"n": "Lehrerin Lotte", "like": ["stuhl", "tisch", "karte"], "c": Color(0.5, 0.8, 0.4)},
+	{"n": "Lehrerin Lotte", "like": ["stuhl", "tisch", "holzkiste"], "c": Color(0.5, 0.8, 0.4)},
 	{"n": "Zirkus Zappo", "like": ["pferd", "boot", "kohle", "glaterne", "leiter"], "c": Color(0.95, 0.35, 0.25)},
 	{"n": "Schmied Bruno", "like": ["kohle", "schrank", "stuhl", "holzkiste"], "c": Color(0.55, 0.55, 0.6)},
 ]
@@ -17807,6 +17686,8 @@ func _found_page(sender: int) -> void:
 	b.append(b.size())
 	prog.buch = b
 	sync_prog.rpc(prog)
+	if not prog.book.has("item_seite"):
+		prog.book["item_seite"] = 0
 	_send_team(0, "%s hat eine Tagebuch-Seite gefunden! (%d / %d)  [J] lesen. +1 %% Geld für immer." % [_pname(sender), b.size(), TAGEBUCH.size()])
 	page_fx.rpc(b.size())
 
@@ -17911,12 +17792,12 @@ const ERFOLGE := [
 	["zone6", "Tief im Dschungel", "Zone 9 freigeschaltet."],
 	["zone10", "Wo noch keiner war", "Zone 15 freigeschaltet."],
 	["mio", "Millionär", "1 Mio Geld verdient."],
-	["mrd", "Milliardär", "1 Mrd Geld verdient."],
+	["mrd", "Holz-Baron", "5 Mio Geld verdient."],
 	["blatt", "Neuanfang", "Das erste goldene Sägeblatt bekommen."],
 	["buch10", "Sammler", "10 Einträge im Sammelbuch."],
 	["licht5", "Entdecker", "5 geheime Lichtungen gefunden."],
 	["seiten", "Die ganze Legende", "Alle 12 Tagebuch-Seiten gefunden."],
-	["helfer20", "Chef vom Ganzen", "20 Helfer eingestellt."],
+	["helfer20", "Chef vom Ganzen", "6 Helfer arbeiten im Camp."],
 	["basis3", "Baumeister", "Camp auf Stufe 3 gebracht."],
 	["team", "Zusammen stark", "Mit mindestens 2 Leuten gespielt."],
 	["kapi", "Reiter", "Das Reittier Kapi gekauft."],
@@ -17945,9 +17826,9 @@ func _erf_tick(delta: float) -> void:
 		hs += int(h)
 	var earned := float(prog.get("earned", 0.0))
 	var ok := {"baum1": tb >= 1, "baum100": tb >= 100, "baum1k": tb >= 1000, "baum10k": tb >= 10000, "boss1": bo >= 1,
-		"zone3": unlocked_zone >= 4, "zone6": unlocked_zone >= 9, "zone10": unlocked_zone >= 15, "mio": earned >= 1e6, "mrd": earned >= 1e9,
+		"zone3": unlocked_zone >= 4, "zone6": unlocked_zone >= 9, "zone10": unlocked_zone >= 15, "mio": earned >= 1e6, "mrd": earned >= ERFOLG_REICH,
 		"blatt": blades >= 1, "buch10": prog.get("book", {}).size() >= 10, "licht5": prog.get("licht", []).size() >= 5,
-		"seiten": prog.get("buch", []).size() >= TAGEBUCH.size(), "helfer20": hs >= 20, "basis3": base_level >= 3,
+		"seiten": prog.get("buch", []).size() >= TAGEBUCH.size(), "helfer20": hs >= hmarkt.MAX_PLAETZE, "basis3": base_level >= 3,
 		"team": players_node.get_child_count() >= 2, "kapi": kapi_lvl() >= 1}
 	var done: Array = prog.get("erf", [])
 	for e in ERFOLGE:
@@ -18949,11 +18830,11 @@ const LETTERS := [
 
 
 func _fill_brief() -> void:
-	var day := int(Time.get_unix_time_from_system() / 86400.0)
+	var day := echter_tag()
 	var l: Array = LETTERS[day % LETTERS.size()]
 	overlay_title.text = "POST"
 	guistil.kachel(overlay_body, "f_brief", guistil.GOLD, "Von: " + String(l[0]), "[font_size=21]%s[/font_size]" % (String(l[1]) % fmt(_team_trees())), [])
-	guistil.hinweis(overlay_body, "Morgen bringt der Tukan einen neuen Brief.")
+	guistil.hinweis(overlay_body, "Um Mitternacht (echte Uhr) bringt der Tukan einen neuen Brief.")
 
 
 # ---- Camp-Katze: schlaeft im Korb, streunt herum, laesst sich streicheln
@@ -19992,10 +19873,10 @@ const KG_GIFT := 240.0            # bei voller Gunst bringen Affen alle 4 Minute
 const KG_BANANEN := 5
 const KG_TRADES := [
 	{"give": "banane", "n": 6, "get": "kokos", "m": 3, "gunst": 0},
-	{"give": "banane", "n": 4, "get": "harz", "m": 1, "gunst": 1},
-	{"give": "harz", "n": 3, "get": "obsidian", "m": 1, "gunst": 2},
-	{"give": "kokos", "n": 5, "get": "juwel", "m": 1, "gunst": 3},
-	{"give": "fisch", "n": 3, "get": "gold", "m": 1, "gunst": 4},
+	{"give": "banane", "n": 6, "get": "harz", "m": 1, "gunst": 1},
+	{"give": "kupfer", "n": 6, "get": "obsidian", "m": 1, "gunst": 2},
+	{"give": "obsidian", "n": 2, "get": "juwel", "m": 1, "gunst": 3},
+	{"give": "gluterz", "n": 1, "get": "gold", "m": 1, "gunst": 4},
 ]
 const ENT_ZONE := 6
 const ENT_S := 1.7
@@ -20819,7 +20700,7 @@ func _fill_auftraege() -> void:
 	var st := int(prog.get("stempel", 0))
 	guistil.kachel(ra, "auftrag", guistil.GOLD, "Stempelkarte", "[b]%s%s[/b]\nVoll gibt es Geld, Kiste und Juwel." % ["●".repeat(st), "○".repeat(STEMPEL_MAX - st)], [])
 	var g: Dictionary = prog.get("gross", {"n": 1, "have": 0, "done": false})
-	var gk: PanelContainer = guistil.kachel(ra, "helfer0", guistil.GOLD, "Großauftrag fürs Team", "Geschafft! Morgen kommt ein neuer." if bool(g.done) else "Verkauft zusammen so viele Stämme:", [], "card_max" if bool(g.done) else "card")
+	var gk: PanelContainer = guistil.kachel(ra, "helfer0", guistil.GOLD, "Großauftrag fürs Team", "Geschafft! Um Mitternacht (echte Uhr) kommt ein neuer." if bool(g.done) else "Verkauft zusammen so viele Stämme:", [], "card_max" if bool(g.done) else "card")
 	if not bool(g.done):
 		guistil.balken(guistil.spalte(gk), float(g.have), float(g.n), "%d / %d" % [mini(int(g.have), int(g.n)), int(g.n)])
 	# Jahreszeiten-Pfad

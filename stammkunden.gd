@@ -96,6 +96,8 @@ func _process(delta: float) -> void:
 
 
 func _host_tick() -> void:
+	if not main.baustellen.steht("holzhof"):  # Update 178: am Tor kann noch keiner warten
+		return
 	var d := sk()
 	var jetzt := Time.get_unix_time_from_system()
 	if str(d.get("da", "")) == "":

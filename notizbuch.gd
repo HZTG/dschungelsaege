@@ -4,6 +4,7 @@ extends "res://einfallort.gd"
 ## Kommt ab Zone 3 über die Reihe (spassort.gd). Vorher öffnet [J] wie immer das Tagebuch. Das Buch merkt sich, wo man zuletzt war.
 
 const PLATZ := AABB()
+const SPRACHE := preload("res://sprache.gd")
 const TEILE := [["Aufgaben", "inventar", 2], ["Karte", "weltkarte", -1], ["Rucksack", "inventar", 0], ["Sammeln", "tagebuch", 3], ["Freunde", "team", -1]]
 const EINBAND := Color(0.42, 0.22, 0.12)
 const ROT := Color(0.55, 0.2, 0.08)
@@ -40,7 +41,8 @@ func auf(teil: int) -> void:
 	marken.append(["Groß", _gross])
 	_buch().zeigen(EINBAND, TEILE.size() * 2, _seite, marken, teil * 2)
 	if _buch().aktiv:
-		_buch().halter.scale = Vector3.ONE * 1.2   # viel Text: näher an die Augen
+		if not main.mobile:
+			_buch().halter.scale = Vector3.ONE * 1.2   # viel Text: näher an die Augen
 		_ziel_karte(false)
 
 
@@ -52,6 +54,9 @@ func _ziel_karte(da: bool) -> void:
 
 
 func _process(_delta: float) -> void:
+	if SPRACHE.notizbuch != offen():
+		SPRACHE.notizbuch = offen()
+		SPRACHE.knopf_merken.clear()
 	if weg_da and not _buch().aktiv:
 		_ziel_karte(true)
 
@@ -111,7 +116,7 @@ func _ziel(s: Control) -> void:
 		_balken(s, y + 80, float(q.have) / maxf(1.0, float(q.goal)))
 		y += 112.0
 	if y < 353.0:
-		_buch().text(s, "Heute ist alles geschafft. Morgen gibt es neue Aufgaben.", Rect2(60, 380, 480, 130), 29, BRAUN)
+		_buch().text(s, "Heute ist alles geschafft. Um Mitternacht (echte Uhr) gibt es neue Aufgaben.", Rect2(60, 380, 480, 130), 29, BRAUN)
 
 
 func _heute(s: Control) -> void:
