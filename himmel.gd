@@ -102,7 +102,7 @@ func einschlag(mp: Vector3) -> Vector3:
 		return mp
 	for i in 90:
 		var p := mp + Vector3(cos(i * 2.4), 0, sin(i * 2.4)) * (0.5 * i)
-		if _frei(p, 2.3):
+		if _frei(p, 2.5):
 			daten().p = [p.x, p.z]
 			main.sync_prog.rpc(main.prog)
 			return p
@@ -315,11 +315,11 @@ func _saeen() -> void:
 	arten.shuffle()
 	var a := []
 	var w := randf() * TAU
-	for i in 160:
+	for i in 260:
 		if a.size() >= N_BLUMEN:
 			break
-		var p := o + Vector3(cos(w + i * 2.4), 0, sin(w + i * 2.4)) * (6.0 + 0.2 * i)
-		if _frei(p, 0.7) and a.all(func(b): return b[0].distance_to(p) > 4.0):
+		var p := o + Vector3(cos(w + i * 2.4), 0, sin(w + i * 2.4)) * (6.0 + 0.13 * i)
+		if _frei(p, 1.5) and a.all(func(b): return b[0].distance_to(p) > 4.0):
 			a.append([p, arten[a.size()] if a.size() < mini(2, arten.size()) else randi() % 5])
 	blumen_rpc.rpc(a)
 
@@ -365,7 +365,7 @@ func _blumen_bild(delta: float) -> void:
 		b.auf = move_toward(b.auf, 1.0 if fin > 0.55 and not b.weg else 0.0, delta * (0.8 + 0.06 * i))
 		var da: float = 0.0 if b.weg else smoothstep(0.02, 0.3, fin)
 		var n: Node3D = b.n
-		n.scale = Vector3.ONE * maxf(0.01, lerpf(n.scale.x, da * 1.25, minf(1.0, delta * 4.0)))
+		n.scale = Vector3.ONE * maxf(0.01, lerpf(n.scale.x, da * 1.6, minf(1.0, delta * 4.0)))
 		n.visible = n.scale.x > 0.03
 		n.get_child(0).visible = b.auf < 0.35
 		n.get_child(1).visible = b.auf >= 0.35
@@ -374,7 +374,7 @@ func _blumen_bild(delta: float) -> void:
 		n.rotation.z = 0.05 * sin(uhr * 1.2 + i)
 		if war_ < 0.35 and b.auf >= 0.35:
 			main.play_sfx("ping", b.p, -4.0, KLANG[b.k])
-			main.chips(b.p + Vector3(0, 0.9, 0), FARBE[b.k], 10)
+			main.chips(b.p + Vector3(0, 1.2, 0), FARBE[b.k], 10)
 
 
 # ---------------------------------------------------------------- Ablauf
@@ -482,7 +482,7 @@ func target(_pos: Vector3) -> Array:
 		return ["c3", self, "gib", 0]
 	if auf():
 		for i in beete.size():
-			if not beete[i].weg and beete[i].auf > 0.8 and d.schaut(beete[i].p + Vector3(0, 0.8, 0), 3.2, 0.75):
+			if not beete[i].weg and beete[i].auf > 0.8 and d.schaut(beete[i].p + Vector3(0, 1.1, 0), 3.4, 0.7):
 				return ["c3", self, "blume", i]
 	return []
 
@@ -499,6 +499,8 @@ func use(t: Array) -> void:
 func ziel() -> Dictionary:
 	if int(_h("s", 0)) == 1 and _st():
 		return {"titel": "Bring den Stein in die Schmiede", "text": "Er ist warm und summt. Leg ihn auf den Amboss.", "pos": _amboss()}
+	if main.world_event == "meteor" and krater:
+		return {"titel": "Schau in den Krater", "text": "Da summt etwas.", "pos": krater_p}
 	if auf() and main.local_player:
 		for b in beete:
 			if not b.weg and b.p.distance_to(main.local_player.global_position) < 60.0:
@@ -520,7 +522,7 @@ func selbsttest() -> Array:
 	main.prog.wn = {"t": 99999.0}
 	for i in 3:
 		var p := einschlag(main._polar(3 + i, 1.0 + i, 0.5))
-		if krater_ort() != p or not _frei(p, 2.3) or goldbaum(p).distance_to(p) < 5.0:
+		if krater_ort() != p or not _frei(p, 2.5) or goldbaum(p).distance_to(p) < 5.0:
 			f.append("himmel krater %d %s" % [i, p])
 		if einschlag(mp) != mp:
 			f.append("himmel zwei steine")
@@ -598,26 +600,31 @@ func posen() -> void:
 	var bruno_ := func(t: float) -> void:
 		vor.call()
 		main.prog["him"] = {"p": [], "s": 1, "n": 2, "b": []}
-		main._pose(_st().global_transform * Vector3(1.0, 0.5, 5.6), _amboss(), -0.12)
+		main._pose(_st().global_transform * Vector3(4.0, 0.3, 5.7), _amboss(), -0.02)
 		if t >= 0.0:
 			fx("gib", [3])
 			show_t = t
+	var nah_ := func(i: int) -> void:  # von dort, wo kein Stamm davor steht
+		var b: Vector3 = beete[i].p
+		for w in 16:
+			var v := Vector3(cos(w * 0.4), 0, sin(w * 0.4))
+			if not main._tree_near(b + v * 3.2, 0.5) and not main._tree_near(b + v * 2.0, 0.3):
+				main._pose(b + v * 3.2, b + Vector3(0, 1.1, 0), -0.1)
+				return
 	var blume_ := func() -> void:
 		vor.call()
 		main.prog["him"] = {}
 		main.local_player.global_position = main._polar(5, 2.0, 0.5) + Vector3(0, 0.2, 0)
 		main.world_event = "finsternis"
 		war = "finsternis"
-		main.event_left = float(main.EVENTS.finsternis.secs) * 0.62
+		main.event_left = float(main.EVENTS.finsternis.secs) * 0.56
 		_saeen()
-		var b: Vector3 = beete[1].p
-		main._pose(b + Vector3(1.0, 0, 3.6), b + Vector3(0, 0.8, 0), -0.12)
-		main.zonen.sofort(b)
+		nah_.call(1)
+		main.zonen.sofort(beete[1].p)
 	main.shot_posen.append(["hi_krater", stein_])
 	main.shot_posen.append(["hi_bruno", bruno_.bind(-1.0)])
 	main.shot_posen.append(["hi_schmieden", bruno_.bind(1.0)])
 	main.shot_posen.append(["hi_blumen", blume_])
 	main.shot_posen.append(["hi_blumen_b", func():
 		main.event_left = float(main.EVENTS.finsternis.secs) * 0.55
-		var b: Vector3 = beete[0].p
-		main._pose(b + Vector3(-1.4, 0, -4.0), b + Vector3(0, 0.8, 0), -0.1)])
+		nah_.call(0)])

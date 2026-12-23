@@ -353,7 +353,10 @@ class Murmel extends Hof:
 			var u := t / TRICHTER
 			return P(318.0 - 1500.0 * u * (0.6 + 0.4 * u), lerpf(1.2, 0.12, u), lerpf(0.95, 0.62, u))
 		var u := minf(1.0, (t - TRICHTER) / SPRUNG)
-		return P(100.0 + becher * 40.0, lerpf(0.4, 1.75, u), lerpf(0.5, 0.2, u) + 0.5 * sin(u * PI))
+		if u < 0.3:  # durch das Loch, dann unten über das Brett in den Becher
+			return P(100.0 + becher * 40.0, 0.12, lerpf(0.62, 0.42, u / 0.3))
+		u = (u - 0.3) / 0.7
+		return P(100.0 + becher * 40.0, lerpf(0.12, 1.75, u), lerpf(0.42, 0.24, u) + 0.16 * sin(u * PI))
 
 	func drin(delta: float) -> void:
 		for i in 2:
@@ -459,7 +462,7 @@ class Murmel extends Hof:
 		return [bild_zu("murmel"), bild_auf("murmel", Vector3(-0.7, 0, -4.9), Vector3(0.4, 1.0, 1.0), -0.06, 0.45, func(): passiert("", [2])),
 			bild_auf("murmel_b", Vector3(-2.6, 0, 2.4), Vector3(1.4, 1.2, -0.6), -0.12, 0.45, func():
 				passiert("", [0])
-				lauf_t = 5.0)]
+				lauf_t = LIFT + ROLLT - 1.9)]
 
 
 ## Karussell: kurbeln und mitfahren

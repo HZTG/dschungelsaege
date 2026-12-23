@@ -17,8 +17,8 @@ def zacken(n, m, r, col, dick=.12, k=5, x=X, z=HOCH):
 
 # ================================================================ Sternstein
 n = neu(1)                               # Krater, 2.1 m: Wall aus Erde, in der Mitte dunkel, glühende Risse
-n.loft([n.ring((0, 0, -.12), lambda i: 2.15 + .16 * math.sin(i * 2.3), 16), n.ring((0, 0, .36), lambda i: 1.62 + .1 * math.sin(i * 1.9), 16), n.ring((0, 0, .3), lambda i: 1.35 + .06 * math.sin(i * 2.7), 16), n.ring((0, 0, .06), .7, 16), n.ring((0, 0, .05), .01, 16)], lambda p: hell(ERDE2 if p.length > 1.5 else (ERDE if p.length > .8 else DUNKEL), U(.88, 1.12)))
-for i in range(13): n.klump(P(i * 28 + U(-6, 6), U(1.5, 1.95), .22), U(.12, .26), bunt(STEIN2 if i % 3 else ERDE), .8, .1)
+n.loft([n.ring((0, 0, -.08), lambda i: 2.3 + .2 * math.sin(i * 2.3), 16), n.ring((0, 0, .13), lambda i: 1.95 + .14 * math.sin(i * 1.4), 16), n.ring((0, 0, .27), lambda i: 1.55 + .1 * math.sin(i * 1.9), 16), n.ring((0, 0, .22), lambda i: 1.32 + .06 * math.sin(i * 2.7), 16), n.ring((0, 0, .06), .7, 16), n.ring((0, 0, .05), .01, 16)], lambda p: hell(ERDE2 if p.length > 1.5 else (ERDE if p.length > .8 else DUNKEL), U(.88, 1.12)))
+for i in range(13): n.klump(P(i * 28 + U(-6, 6), U(1.5, 2.05), .16), U(.1, .22), bunt(STEIN2 if i % 3 else ERDE), .8, .1)
 for w in (10, 85, 160, 230, 300): n.rohr([P(w, .35, .09), P(w + 9, .75, .11), P(w - 3, 1.15, .24)], [.035, .03, .012], 4, GWARM)
 fertig(n, "HKrater")
 n = neu(2)                               # Sternstein, 0.6 m: dunkler Stein, aus dem fünf Zacken leuchten
