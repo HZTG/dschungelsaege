@@ -227,6 +227,13 @@ const SPASS_TIPPS := [
 	["tauziehen", "Tipp: Beim Tauziehen spart man Puste, solange die Affen ziehen. Wenn sie schnaufen, zieht ihr alle zusammen."],
 ]
 
+## Update 170: Tipps der Orte aus neuort.gd (erst wenn sie da sind)
+const NEUORT_TIPPS := [
+	["tierhof", "Tipp: Wer ein Ei findet, trägt es im Tuch herum. Am Lagerfeuer schlüpft es schneller."],
+	["bienen", "Tipp: Je mehr Blumen auf der Bienenwiese wachsen, desto mehr Honig machen die Bienen."],
+	["zucht", "Tipp: Aus zwei verschiedenen Samen wächst im Zuchtgarten ein Baum, den es sonst nirgends gibt."],
+]
+
 
 ## Plätze im Lagerplan, auf denen noch nichts steht (dort bleibt Wiese)
 func spass_zu() -> Array:
@@ -235,6 +242,7 @@ func spass_zu() -> Array:
 
 func spass_tipps() -> Array:
 	var t: Array = SPASS_TIPPS.filter(func(t): return get(t[0]).offen()).map(func(t): return t[1])
+	t.append_array(NEUORT_TIPPS.filter(func(x): return get(x[0]).offen()).map(func(x): return x[1]))
 	if tagesding._da():  # Update 168
 		t.append("Tipp: Jeden Tag steht irgendwo im Camp etwas Komisches. Radio Wald verrät dir, wo.")
 	if pakete.offen():

@@ -224,7 +224,7 @@ func pose_anwenden(pl: Node3D) -> void:
 	pl.arm_r.rotation = Vector3(w[3] + wackel, 0, w[4] + wackel)
 	pl.leg_l.rotation.x = w[5]
 	pl.leg_r.rotation.x = w[5]
-	pl.model.position.y = (pl.RIDE_Y if pl.riding else 0.0) + float(w[7]) + absf(sin(t * 5.0)) * float(w[6])
+	pl.model.position.y = (pl.ritt_y() if pl.riding else 0.0) + float(w[7]) + absf(sin(t * 5.0)) * float(w[6])
 
 
 func _look_setzen(l: int) -> void:
