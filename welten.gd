@@ -103,7 +103,7 @@ func _schreiben() -> void:
 		return
 	if tafeln.is_empty():
 		_bauen()
-	var n := welt_name()
+	var n := welt_name() if welt_name() != NAME_OHNE else tr(NAME_OHNE)
 	var breit: float = main.font_bold.get_string_size(n, HORIZONTAL_ALIGNMENT_LEFT, -1, 128).x
 	for l in tafeln:
 		l.text = n

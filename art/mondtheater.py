@@ -4,7 +4,7 @@ from kit183 import *
 
 LILA = lin('6d5bb8'); LILA2 = lin('8f7ad6'); DUNKEL = lin('3a2d63'); STIEL = lin('d9cdf0'); STIEL2 = lin('bfb0e0'); LICHT = lin('7ff0e0'); ROSA = lin('ff8fd0')
 HOLZ = lin('8a5f43'); HELL = lin('c08a5a'); ROT = lin('b8324a'); ROT2 = lin('8f2540'); GOLD = lin('f3c258'); MOND = lin('ffeab0'); WAND = lin('f2e8bd')
-SCH = lin('1d1438'); LAUB = lin('2f6a52'); ORANGE = lin('ff9a3d')
+SCH = lin('1d1438'); LAUB = lin('4f9a72'); ORANGE = lin('ff9a3d')
 LW = 6.5; LU = 1.5; LO = 9.3; LY = -2.6        # Leinwand: halbe Breite, unten, oben, Tiefe (wie im Skript)
 
 # ---- Riesenpilz: Stiel hinter der Leinwand, Hut über den Kronen

@@ -89,7 +89,7 @@ func bauen() -> void:
 	_ding("Buehne")
 	_ding("Baenke")
 	publikum = [_ding("PublikumA"), _ding("PublikumB")]
-	vorhang = [_ding("Vorhang", Vector3(-LW, 1.5, LZ - 0.3)), _ding("Vorhang", Vector3(LW, 1.5, LZ - 0.3), PI)]
+	vorhang = [_ding("Vorhang", Vector3(-LW - 0.2, 1.5, LZ - 0.3)), _ding("Vorhang", Vector3(LW + 0.2, 1.5, LZ - 0.3), PI)]
 	_ding("Gestell", Vector3(GONG.x, BODEN, GONG.z))
 	gong = _ding("Gong", Vector3(GONG.x, BODEN + 2.3, GONG.z))
 	_ding("Kiste", Vector3(KISTE.x, BODEN, KISTE.z))
@@ -264,7 +264,7 @@ func _spieler() -> int:
 func nah(delta: float) -> void:
 	var umbau := t >= 0.0 and t < AUF or ende > ENDE - 1.4
 	zu = move_toward(zu, 1.0 if umbau else 0.0, delta * 1.4)
-	var breit := lerpf(1.1, LW, smoothstep(0.0, 1.0, zu))
+	var breit := lerpf(1.3, LW + 0.2, smoothstep(0.0, 1.0, zu))
 	for i in 2:
 		vorhang[i].scale = Vector3(breit, LO - 1.5, 1.0)
 	var szene := stueck if t >= AUF else -1
@@ -426,6 +426,7 @@ func selbsttest() -> Array:
 
 
 func bilder() -> Array:
+	var gast: Array = []
 	var bei_t := func(s: int, w: float, e: float):
 		halt = true
 		stueck = maxi(0, s)
@@ -433,14 +434,18 @@ func bilder() -> Array:
 		wert = w
 		zeigt = w
 		ende = e
-		masken = {1: 0}
+		for n in gast:
+			n.queue_free()
+		gast.clear()
+		ruhe = 1.0
 		for i in ([] if s < 0 else [[0, 0.7, 0.0, 1.8, 1.0], [2, -1.6, 0.0, 1.6, 1.0]] if s == BAUM else [[1, 0.0, 1.4, 1.7, 1.0], [3, -4.4, 0.0, 1.6, 1.0]] if s == STERNE else [[1, -4.6, 0.0, 1.7, 1.0], [2, 3.4, 0.0, 1.5, -1.0]]):
 			var f := _figur(i[0])
 			f.seite = i[4]
+			gast.append(f.n)
 			_stelle(f, i[1], i[2], i[3], true, s == BAUM, 0.02 * i[0])
 			ruhe = 0.0
 	return [
-		["", 0.42, P(-6, 14.5, 0.5), Vector3(0, 5.0, 0), 0.12, bei_t.bind(BAUM, 6.0, -1.0)],
+		["", 0.42, P(3, 12.2, 1.0), Vector3(0, 5.0, 0), 0.12, bei_t.bind(BAUM, 6.0, -1.0)],
 		["_pilz", 0.42, P(20, 16.0, 0.4), Vector3(0, 20.0, 0), 0.75, bei_t.bind(-1, 0.0, -1.0)],
 		["_mond", 0.42, P(14, 9.0, 1.4), Vector3(0, 4.6, 2.0), 0.16, bei_t.bind(MOND, 0.35, -1.0)],
 		["_buehne", 0.42, Vector3(3.4, 1.3, -5.2), Vector3(-0.6, 5.0, 2.4), 0.3, bei_t.bind(STERNE, 11.0, -1.0)],
