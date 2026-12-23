@@ -1,0 +1,174 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 157
+Bäume: 235352  ms: 3144
+Welt gebaut in 4928 ms
+WARNING: Adding 'LegL' as child to '@Node3D@7568' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@7569' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@7570' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@7571' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@7572' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@7567' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@7620' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@7621' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@7622' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@7623' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@7624' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@7619' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SIMBOT start geld=0 zone=1
+SIMBOT NEU 0.01 Std Zone 1: Upgrade Scharfe Schneide (nach 1 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Extra-Taschen (nach 4 min)
+SIMBOT NEU 0.07 Std Zone 1: Upgrade Feiner Schliff (nach 0 min)
+SIMBOT NEU 0.11 Std Zone 1: Upgrade Flinke Stiefel (nach 2 min)
+SIMBOT NEU 0.16 Std Zone 1: Upgrade Schneller Schwung (nach 3 min)
+SIMBOT NEU 0.21 Std Zone 1: Upgrade Lernfähig (nach 3 min)
+SIMBOT NEU 0.27 Std Zone 1: Upgrade Sprungfedern (nach 3 min)
+SIMBOT NEU 0.30 Std Zone 1: Upgrade Doppel-Stamm (nach 2 min)
+SIMBOT NEU 0.30 Std Zone 1: Upgrade Angel-Ruhe (nach 0 min)
+SIMBOT NEU 0.43 Std Zone 1: Upgrade Lange Wirkung (nach 7 min)
+SIMBOT NEU 0.45 Std Zone 1: Upgrade Wucht-Treffer (nach 1 min)
+SIMBOT NEU 0.47 Std Zone 1: Upgrade Rückenwind (nach 2 min)
+SIMBOT NEU 0.63 Std Zone 1: Upgrade Nachtzuschlag (nach 10 min)
+SIMBOT NEU 0.69 Std Zone 1: Upgrade Gute Laune (nach 3 min)
+SIMBOT NEU 0.76 Std Zone 1: Upgrade Domino-Kraft (nach 4 min)
+SIMBOT NEU 0.86 Std Zone 1: Upgrade Glücks-Bündel (nach 6 min)
+SIMBOT NEU 0.96 Std Zone 2: Zone 2 (nach 6 min)
+SIMBOT ZONE 2 nach 0.96 Std (lvl 3, werkzeug 3 Holzaxt, rucksack 23)
+SIMBOT axt=Selten z1 +2
+SIMBOT h=1 zone=2 lvl=3 geld=230 werkzeug=3 Holzaxt rucksack=23 muehle=4 helfer=2 baeume=377 schlaege/baum=5.4 verkauf/min=525 sonst/min=271
+SIMBOT HELFER h=1 zone=2 crew=2 helfer/min=12 verkauf/min=525 sonst/min=271 anteil=1.5% ["faeller L4", "faeller L4"]
+SIMBOT SONST h=1 10x 800, 4x 700, 2x 750, 1x 1.50 K, 4x 250, 2x 200
+SIMBOT NEU 1.15 Std Zone 2: Wächter (nach 11 min)
+SIMBOT 1.15 Std: Wächter vor Zone 3 gefällt
+SIMBOT 1.2 Std: neue Axt in der Hand: Selten Eisenbart der Funken Zone 2
+SIMBOT NEU 1.18 Std Zone 3: Zone 3 (nach 2 min)
+SIMBOT ZONE 3 nach 1.18 Std (lvl 3, werkzeug 3 Holzaxt, rucksack 21)
+SIMBOT 1.2 Std: neue Axt in der Hand: Gut Mond-Beil des Windes Zone 3
+SIMBOT NEU 1.22 Std Zone 3: Stahlaxt (nach 2 min)
+SIMBOT NEU 1.22 Std Zone 3: Ausbau trophaeen 2 (nach 0 min)
+SIMBOT NEU 1.32 Std Zone 3: Transport kapi (nach 6 min)
+SIMBOT NEU 1.39 Std Zone 3: Ausbau schmiede 2 (nach 4 min)
+SIMBOT NEU 1.48 Std Zone 3: Ausbau huette 2 (nach 5 min)
+SIMBOT 1.5 Std: neue Axt in der Hand: Selten Bart-Berta der Schärfe Zone 3
+SIMBOT NEU 1.55 Std Zone 3: Ausbau garage 2 (nach 4 min)
+SIMBOT NEU 1.55 Std Zone 3: Upgrade Pilz-Trampolin (nach 0 min)
+SIMBOT NEU 1.55 Std Zone 3: Upgrade Trupp-Geduld (nach 0 min)
+SIMBOT NEU 1.55 Std Zone 3: Upgrade Setzling (nach 0 min)
+SIMBOT NEU 1.64 Std Zone 3: Ausbau werkbank 2 (nach 5 min)
+SIMBOT NEU 1.64 Std Zone 3: Upgrade Affenfreund (nach 0 min)
+SIMBOT NEU 1.73 Std Zone 3: Wächter (nach 5 min)
+SIMBOT 1.73 Std: Wächter vor Zone 4 gefällt
+SIMBOT NEU 1.78 Std Zone 4: Zone 4 (nach 3 min)
+SIMBOT ZONE 4 nach 1.78 Std (lvl 5, werkzeug 6 Stahlaxt, rucksack 34)
+SIMBOT NEU 1.84 Std Zone 4: Upgrade Trupp-Kraft (nach 4 min)
+SIMBOT NEU 1.84 Std Zone 4: Upgrade Combo-Meister (nach 0 min)
+SIMBOT NEU 1.84 Std Zone 4: Upgrade Feilscher (nach 0 min)
+SIMBOT NEU 1.84 Std Zone 4: Upgrade Langer Atem (nach 0 min)
+SIMBOT NEU 1.84 Std Zone 4: Upgrade Doppelsprung (nach 0 min)
+SIMBOT 1.9 Std: neue Axt in der Hand: Selten Kupfer-Wikinger des Glücks Zone 4
+SIMBOT NEU 1.93 Std Zone 4: Bartaxt (nach 5 min)
+SIMBOT NEU 1.96 Std Zone 4: Ausbau muehle 2 (nach 2 min)
+SIMBOT axt=Selten z4 +2
+SIMBOT h=2 zone=4 lvl=5 geld=708 werkzeug=10 Bartaxt rucksack=36 muehle=9 helfer=3 baeume=361 schlaege/baum=6.9 verkauf/min=758 sonst/min=184
+SIMBOT HELFER h=2 zone=4 crew=3 helfer/min=84 verkauf/min=758 sonst/min=184 anteil=8.9% ["faeller L5", "faeller L5", "faeller L3"]
+SIMBOT SONST h=2 2x 2.00 K, 2x 1.00 K, 1x 700, 1x 600, 2x 300, 1x 550
+SIMBOT 2.0 Std: neue Axt in der Hand: Episch Boss-Brecher des Dominos Zone 4
+SIMBOT NEU 2.01 Std Zone 4: Upgrade Treue Kunden (nach 3 min)
+SIMBOT NEU 2.09 Std Zone 4: Ausbau rucksack 2 (nach 5 min)
+SIMBOT NEU 2.09 Std Zone 4: Upgrade Super-Magnet (nach 0 min)
+SIMBOT NEU 2.13 Std Zone 4: Upgrade Goldene Ernte (nach 2 min)
+SIMBOT NEU 2.25 Std Zone 4: Upgrade Zielauge (nach 8 min)
+SIMBOT NEU 2.25 Std Zone 4: Waffe Wurfbeil (nach 0 min)
+SIMBOT NEU 2.30 Std Zone 4: Wächter (nach 3 min)
+SIMBOT 2.30 Std: Wächter vor Zone 5 gefällt
+SIMBOT NEU 2.36 Std Zone 5: Zone 5 (nach 4 min)
+SIMBOT ZONE 5 nach 2.36 Std (lvl 7, werkzeug 10 Bartaxt, rucksack 48)
+SIMBOT NEU 2.42 Std Zone 5: Upgrade Goldnase (nach 4 min)
+SIMBOT NEU 2.42 Std Zone 5: Upgrade Flinker Paco (nach 0 min)
+SIMBOT NEU 2.42 Std Zone 5: Upgrade Rinden-Presse (nach 0 min)
+SIMBOT NEU 2.42 Std Zone 5: Upgrade Wetter-Magie (nach 0 min)
+SIMBOT NEU 2.51 Std Zone 5: Transport gleiter (nach 5 min)
+SIMBOT NEU 2.51 Std Zone 5: Transport kapi (nach 0 min)
+SIMBOT NEU 2.51 Std Zone 5: Upgrade Holz-Bank (nach 0 min)
+SIMBOT NEU 2.60 Std Zone 5: Ausbau trophaeen 3 (nach 5 min)
+SIMBOT 2.7 Std: neue Axt in der Hand: Legendär Kupfer-Wikinger der Funken Zone 5
+SIMBOT NEU 2.79 Std Zone 5: Ausbau schmiede 3 (nach 12 min)
+SIMBOT NEU 2.90 Std Zone 5: Wächter (nach 6 min)
+SIMBOT 2.90 Std: Wächter vor Zone 6 gefällt
+SIMBOT NEU 2.97 Std Zone 6: Zone 6 (nach 4 min)
+SIMBOT ZONE 6 nach 2.97 Std (lvl 9, werkzeug 13 Bartaxt, rucksack 55)
+SIMBOT axt=Legendär z5 +4
+SIMBOT h=3 zone=6 lvl=9 geld=16.9 K werkzeug=13 Bartaxt rucksack=55 muehle=14 helfer=3 baeume=497 schlaege/baum=3.6 verkauf/min=1.67 K sonst/min=334
+SIMBOT HELFER h=3 zone=6 crew=3 helfer/min=207 verkauf/min=1.67 K sonst/min=334 anteil=10.3% ["faeller L7", "faeller L7", "faeller L5"]
+SIMBOT SONST h=3 2x 1.50 K, 1x 2.00 K, 4x 500, 2x 1.00 K, 7x 150, 5x 200
+SIMBOT NEU 3.01 Std Zone 6: Kristallaxt (nach 2 min)
+SIMBOT NEU 3.04 Std Zone 6: Waffe Flößerhaken (nach 2 min)
+SIMBOT NEU 3.04 Std Zone 6: Ausbau rucksack 3 (nach 0 min)
+SIMBOT NEU 3.24 Std Zone 6: Ausbau muehle 3 (nach 12 min)
+SIMBOT 3.4 Std: neue Axt in der Hand: Gut Glut-Doppelaxt des Harzes Zone 6
+SIMBOT NEU 3.48 Std Zone 6: Ausbau garage 3 (nach 14 min)
+SIMBOT NEU 3.52 Std Zone 6: Wächter (nach 3 min)
+SIMBOT 3.52 Std: Wächter vor Zone 7 gefällt
+SIMBOT NEU 3.58 Std Zone 7: Zone 7 (nach 4 min)
+SIMBOT ZONE 7 nach 3.58 Std (lvl 11, werkzeug 16 Kristallaxt, rucksack 69)
+SIMBOT NEU 3.63 Std Zone 7: Transport kapi (nach 3 min)
+SIMBOT 3.7 Std: neue Axt in der Hand: Gewöhnlich Obsidian-Spalter der Wucht Zone 7
+SIMBOT NEU 3.75 Std Zone 7: Ausbau werkbank 3 (nach 7 min)
+SIMBOT NEU 3.75 Std Zone 7: Transport haken (nach 0 min)
+SIMBOT NEU 3.88 Std Zone 7: Ausbau huette 3 (nach 8 min)
+SIMBOT NEU 3.94 Std Zone 7: Lava-Axt (nach 4 min)
+SIMBOT NEU 3.94 Std Zone 7: Waffe Keil-Armbrust (nach 0 min)
+SIMBOT axt=Gewöhnlich z7 +5
+SIMBOT h=4 zone=7 lvl=13 geld=15.6 K werkzeug=21 Lava-Axt rucksack=81 muehle=21 helfer=4 baeume=549 schlaege/baum=4.0 verkauf/min=2.33 K sonst/min=478
+SIMBOT HELFER h=4 zone=7 crew=4 helfer/min=266 verkauf/min=2.33 K sonst/min=478 anteil=9.5% ["faeller L8", "faeller L8", "faeller L6", "saeger L2"]
+SIMBOT SONST h=4 1x 5.00 K, 8x 300, 3x 600, 1x 1.50 K, 2x 750, 10x 150
+SIMBOT NEU 4.01 Std Zone 7: Wächter (nach 4 min)
+SIMBOT 4.01 Std: Wächter vor Zone 8 gefällt
+SIMBOT 4.1 Std: neue Axt in der Hand: Selten Bart-Berta des Dominos Zone 7
+SIMBOT NEU 4.07 Std Zone 8: Zone 8 (nach 4 min)
+SIMBOT ZONE 8 nach 4.07 Std (lvl 13, werkzeug 21 Lava-Axt, rucksack 81)
+SIMBOT 4.2 Std: neue Axt in der Hand: Selten Kupfer-Beil der Riesen Zone 8
+SIMBOT NEU 4.56 Std Zone 8: Wächter (nach 30 min)
+SIMBOT 4.56 Std: Wächter vor Zone 9 gefällt
+SIMBOT NEU 4.64 Std Zone 9: Zone 9 (nach 5 min)
+SIMBOT ZONE 9 nach 4.64 Std (lvl 15, werkzeug 23 Lava-Axt, rucksack 85)
+SIMBOT NEU 4.71 Std Zone 9: Wikinger-Donneraxt (nach 4 min)
+SIMBOT NEU 4.71 Std Zone 9: Waffe Harz-Spritze (nach 0 min)
+SIMBOT 4.8 Std: neue Axt in der Hand: Selten Bernstein-Sichel des Glücks Zone 9
+SIMBOT axt=Selten z9 +4
+SIMBOT h=5 zone=9 lvl=16 geld=186 K werkzeug=26 Wikinger-Donneraxt rucksack=93 muehle=27 helfer=4 baeume=639 schlaege/baum=3.9 verkauf/min=3.25 K sonst/min=1.14 K
+SIMBOT HELFER h=5 zone=9 crew=4 helfer/min=254 verkauf/min=3.25 K sonst/min=1.14 K anteil=5.8% ["faeller L9", "faeller L9", "faeller L7", "saeger L7"]
+SIMBOT SONST h=5 20x 1.00 K, 20x 800, 16x 200, 12x 250, 6x 450, 4x 600
+SIMBOT NEU 5.00 Std Zone 9: Ende der Messung (nach 18 min)
+SIMBOT LEER Zone 1: 10 min zwischen Upgrade Rückenwind und Upgrade Nachtzuschlag
+SIMBOT LEER Zone 2: 11 min zwischen Zone 2 und Wächter
+SIMBOT LEER Zone 3: 6 min zwischen Ausbau trophaeen 2 und Transport kapi
+SIMBOT LEER Zone 4: 8 min zwischen Upgrade Goldene Ernte und Upgrade Zielauge
+SIMBOT LEER Zone 5: 12 min zwischen Ausbau trophaeen 3 und Ausbau schmiede 3
+SIMBOT LEER Zone 6: 14 min zwischen Ausbau muehle 3 und Ausbau garage 3
+SIMBOT LEER Zone 7: 8 min zwischen Transport haken und Ausbau huette 3
+SIMBOT LEER Zone 8: 30 min zwischen Zone 8 und Wächter
+SIMBOT LEER Zone 9: 18 min zwischen Waffe Harz-Spritze und Ende der Messung
+SIMBOT WEG z2 1.0, z3 1.2, z4 1.8, z5 2.4, z6 3.0, z7 3.6, z8 4.1, z9 4.6 
+SIMBOT ende nach 5.0 Std (44549 Bilder)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=372
