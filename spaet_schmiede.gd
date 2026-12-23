@@ -541,7 +541,7 @@ func _zier_pose() -> void:
 
 
 func bilder() -> Array:
-	return [["_zier", 0.45, Vector3(0, 0.0, -10.6), Vector3(0, 1.0, -5.6), 0.0, _zier_pose], ["_stern", 0.9, P(4, 10.0, 0.2), Vector3(0, 1.0, 0), 0.0, func():
+	return [["_zier", 0.45, Vector3(0, 0.0, -9.6), Vector3(0, 1.0, -5.6), 0.0, _zier_pose], ["_stern", 0.9, P(4, 10.0, 0.2), Vector3(0, 1.0, 0), 0.0, func():
 		_stell(3)
 		stern_z = "liegt"
 		ruhe = RUHE_S
