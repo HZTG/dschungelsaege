@@ -126,7 +126,7 @@ const BUCH := [
 	 ["Mega-Baum", "Ganz im Norden hinter Zone 25 (Kompass: Mega). Danach bringt euch ein Floß zu neuen Inseln."]],
 	[["Sprungpilze", "Bunte Pilze auf den Wiesen: drauflaufen und hoch fliegen!"],
 	 ["Gummi-Enten", "Zehn sind versteckt. Hör aufs Quaken!"],
-	 ["Band", "Spielt Fritz' Band, leuchtet vorne ein Platz: [E] und mit [Linksklick] mitspielen."],
+	 ["Band", "Spielt Fritz' Band, leuchtet vor der Bühne ein Platz. Dort suchst du dir ein Instrument aus und spielst mit."],
 	 ["Kleiderschrank", "Hier änderst du deinen Holzfäller jederzeit: Hut, Handschuhe, Tattoo, Gangart und Bart."],
 	 ["Musik machen", "Am Ständer neben der Band liegen sechs Instrumente. Such dir eins aus und spiel mit. Du kannst auch dein eigenes Lied aufnehmen. Spielst du gut, tanzt das ganze Camp."],
 	 ["Eure Lieder", "Der große Trichter neben der Band spielt eure Lieder ab. Du kannst dort auch einstellen, welches Lied beim Hacken läuft."],

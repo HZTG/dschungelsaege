@@ -26,7 +26,7 @@ const NAMEN := {
 	"summ": "Biene summt", "specht": "Specht klopft", "kuckuck": "Kuckuck ruft", "hammer": "Hammer auf Nagel", "kiste": "Kiste wird abgestellt", "tuer": "Tür geht auf", "fass": "Leeres Fass", "wuerfel": "Würfel rollen",
 	"stein": "Spitzhacke auf Stein", "erz": "Erz klingt", "erde": "Spaten in der Erde", "schnee": "Schnee knirscht", "kette": "Kette rasselt", "step_schnee": "Schritt im Schnee", "step_sand": "Schritt im Sand", "step_stein": "Schritt auf Stein",
 	"blubber": "Topf blubbert", "schluck": "Trinken", "angel": "Angel auswerfen", "schwung": "Großer Schwung", "papier": "Papier raschelt", "stoff": "Stoff und Leder", "schere": "Schere schneidet", "geldregen": "Beutel voller Münzen",
-	"kamera": "Kamera klickt", "prost": "Krüge stoßen an", "ticktack": "Uhr tickt", "spieluhr": "Spieluhr", "trillerpfeife": "Trillerpfeife", "applaus": "Applaus", "rakete": "Rakete steigt", "feuerwerk": "Feuerwerk platzt",
+	"kamera": "Kamera macht ein Foto", "prost": "Krüge stoßen an", "ticktack": "Uhr tickt", "spieluhr": "Spieluhr", "trillerpfeife": "Trillerpfeife", "applaus": "Applaus", "rakete": "Rakete steigt", "feuerwerk": "Feuerwerk platzt",
 	"hupe": "Hupe vom Laster", "bahn_puff": "Zug schnauft", "bahn_zisch": "Zug lässt Dampf ab", "bahn_pfiff": "Zug pfeift", "l_motor": "Laster brummt", "l_feuer": "Lagerfeuer knistert", "l_bach": "Bach plätschert", "l_fall": "Wasserfall rauscht",
 	"l_rad": "Wasserrad dreht sich", "l_werk": "Sägewerk läuft", "l_regen": "Regen", "l_bienen": "Bienenstock", "thema": "Lied der Dschungelsäge", "thema_gross": "Großer Moment", "thema_kurz": "Neue Zone",
 }

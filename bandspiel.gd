@@ -85,13 +85,21 @@ func _ton(w: int, n: int, dauer: int, m: int) -> void:
 	zahl[w] += 1
 	if main.band_pause() or not nah(HOER if w != SATZ.FRITZ else 160.0):
 		return
-	if not spielt(w):  # Pause: die Melodie (und Fines Stimme aus der Datei) übernimmt Fritz, sonst fehlt sie einfach
+	var ich: int = main.funktionen.bandheld.stimme(w) if main.funktionen else 0  # Update 184: spielt ein Mensch diese Stimme?
+	if ich == 2:
+		return
+	if ich == 0 and not spielt(w):  # Pause: die Melodie (und Fines Stimme aus der Datei) übernimmt Fritz, sonst fehlt sie einfach
 		if not (m & SATZ.LEAD or (w == SATZ.FINE and m & SATZ.ECHT)):
 			return
 		w = SATZ.FRITZ
 		n = SATZ.in_lage(n, 55, 83)
 		hand[1].frei = Time.get_ticks_msec()
-	var db := anschlag(m)
+	klang_von(w, n, dauer, m, 3.0 if ich == 1 else 0.0)
+
+
+## Einen Ton dieses Musikers erklingen lassen
+func klang_von(w: int, n: int, dauer: int, m: int, lauter := 0.0) -> void:
+	var db := anschlag(m) + lauter
 	match w:
 		SATZ.FRITZ:
 			var lead: bool = m & SATZ.LEAD != 0
@@ -217,7 +225,7 @@ func bild(delta: float) -> void:
 	var wiege := sin(p * PI) if musik else 0.0
 	for w in 7:
 		var an: bool = juke.dran(w) if juke.playing else (w in [SATZ.BONGO, SATZ.QUAKI] or not radio)
-		bereit[w] = move_toward(bereit[w], 1.0 if an and not pause and spielt(w) else 0.0, delta * 3.0)
+		bereit[w] = move_toward(bereit[w], 1.0 if an and not pause and spielt(w) and main.funktionen.bandheld.stimme(w) == 0 else 0.0, delta * 3.0)
 	_fritz(delta, nick, wiege)
 	_bongo(nick)
 	_ronny(nick, wiege)
