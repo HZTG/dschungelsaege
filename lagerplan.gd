@@ -139,11 +139,8 @@ const PLAN := {
 	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Bilder-Wand", "mitte"],
 	"GastPlatz": [-4.8, 271.5, -73.0, 1.6, 1.4, "Platz für den Gast", "mitte"],
 	"VorherHeute": [4.7, 259.4, 156.0, 2.4, 1.4, "Vorher und heute", "mitte"],
-<<<<<<< HEAD
-=======
 	"SuchPfahl": [-5.2, 264.8, -135.0, 1.2, 1.2, "Wo ist was?", "mitte"],
 	"Farbtoepfe": [10.0, 264.2, 120.0, 2.6, 1.2, "Camp-Farben", "mitte"],
->>>>>>> r159-camp1
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
 }
 ## Große Hallen (hallen.gd): die Stationen darin stehen in PLAN, jede hat ihre eigene Bucht. [x, z, Drehung, Breite, Tiefe, Schild, Viertel]

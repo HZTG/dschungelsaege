@@ -823,10 +823,10 @@ func _modell(s: Dictionary, tafel: Node3D) -> void:
 	var b := netz.get_aabb()
 	var g := MODELL_GR / maxf(b.size.x, maxf(b.size.y, b.size.z))
 	var dreh := Node3D.new()
-	dreh.position = Vector3(0, 2.62, 0)
+	dreh.position = Vector3(0, 3.5, 0)  # über dem Dach der Tafel
 	tafel.add_child(dreh)
 	main.funktionen.rolle(dreh, 0.85, 0.08, Vector3(0, -0.04, 0), Color(0.5, 0.3, 0.17), 14)
-	main.funktionen.rolle(dreh, 0.1, 0.45, Vector3(0, -0.3, 0), Color(0.4, 0.24, 0.13), 6)
+	main.funktionen.rolle(dreh, 0.1, 0.8, Vector3(0, -0.48, 0), Color(0.4, 0.24, 0.13), 6)
 	var mi := MeshInstance3D.new()
 	mi.mesh = netz
 	mi.material_override = modell_stoff
