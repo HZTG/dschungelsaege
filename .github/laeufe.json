@@ -1,3 +1,6 @@
-[{"name":"film","bild":true,"minuten":20,"args":"--host --port=7000 --shot --camp0 --anfangbild --posen=anfang_figur,anfang_film_03,anfang_film_08,anfang_film_12,anfang_film_17,anfang_blick --wait=3"},
-{"name":"opa","bild":true,"minuten":20,"args":"--host --port=7000 --shot --camp0 --anfangbild --posen=anfang_figur,anfang_blick,anfang_opa_25,anfang_opa_49,anfang_opa_69,anfang_axt --wait=3"},
-{"name":"self","bild":false,"minuten":15,"args":"--host --port=7000 --selftest"}]
+[{"name":"opa","bild":true,"minuten":20,"args":"--host --port=7000 --shot --camp0 --anfangbild --posen=anfang_figur,anfang_film_08,anfang_blick,anfang_opa_25,anfang_opa_49,anfang_opa_69,anfang_axt --wait=3"},
+{"name":"handy","bild":true,"minuten":20,"args":"--host --port=7000 --mobile --shot --camp0 --anfangbild --posen=anfang_figur,anfang_film_03,anfang_blick --wait=3"},
+{"name":"self","bild":false,"minuten":15,"args":"--host --port=7000 --selftest"},
+{"name":"selfm","bild":false,"minuten":15,"args":"--host --port=7000 --selftest --mobile"},
+{"name":"u109","bild":false,"minuten":15,"args":"--host --port=7000 --shot --u109check --wait=1"},
+{"name":"tut","bild":false,"minuten":15,"args":"--host --port=7000 --mobile --tutlauf"}]

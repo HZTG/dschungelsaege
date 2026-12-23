@@ -175,6 +175,21 @@ func _hinstellen(zum_camp := false) -> void:
 	lp.velocity = Vector3.ZERO
 	lp.yaw = atan2(-d.x, -d.z)
 	lp.pitch = -0.04
+	_busch_weg(p, 3.2)
+
+
+## Büsche rund um p verschwinden (nur bei dir), sonst steckt der Holzfäller mitten drin
+func _busch_weg(p: Vector3, r: float) -> void:
+	for mi in main.plants_root.get_children():
+		if not mi is MultiMeshInstance3D or mi.multimesh == null or mi.multimesh.instance_count == 0:
+			continue
+		var box: AABB = mi.global_transform * mi.get_aabb()
+		if p.x < box.position.x - r or p.x > box.end.x + r or p.z < box.position.z - r or p.z > box.end.z + r:
+			continue
+		for i in mi.multimesh.instance_count:
+			var t: Transform3D = mi.multimesh.get_instance_transform(i)
+			if main._flat(mi.global_transform * t.origin).distance_to(main._flat(p)) < r:
+				mi.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), t.origin))
 
 
 # ================================================================ Eigener Holzfäller
@@ -355,6 +370,7 @@ func _film() -> void:
 func _film_aus() -> void:
 	phase = ""
 	riese.queue_free()
+	_busch_weg(main.local_player.global_position, 3.2)
 	_opa_weg()
 	main.tutor.shown = -1
 
@@ -456,6 +472,8 @@ func opa_kommt(peer: int, stumpf: Vector3) -> void:
 	if ort == Vector3.INF or not main.film.kann():
 		return
 	gang.film = true
+	_busch_weg(mitte, 2.4)
+	_busch_weg(mitte.lerp(ort, 0.7), 2.0)
 	pl.yaw = atan2(-zu.x, -zu.z)
 	pl.model.visible = true
 	main.film.szene(7.6, func(t: float) -> Array:
@@ -491,15 +509,28 @@ func _opa_start(pl: Node3D, stumpf: Vector3) -> Vector3:
 	return best
 
 
-## Kamera-Platz neben den beiden, ohne Baum oder Wand dazwischen
+## Kamera-Platz neben den beiden: der mit den wenigsten Bäumen dazwischen
 func _seite(mitte: Vector3, zu: Vector3) -> Vector3:
 	var raum: PhysicsDirectSpaceState3D = main.get_viewport().world_3d.direct_space_state
+	var best := Vector3.INF
+	var bs := 1e9
 	for ab in [4.6, 3.8, 3.0]:
-		for w in [1.45, -1.45, 1.0, -1.0, 1.9, -1.9, 0.6, -0.6]:
+		for k in 24:
+			var w := k * TAU / 24.0
+			if absf(sin(w)) < 0.5:  # nicht genau vor oder hinter ihnen
+				continue
 			var o := mitte + zu.rotated(Vector3.UP, w) * float(ab) + Vector3(0, 0.55, 0)
-			if not main._tree_near(o, 0.7) and not _laterne(o, mitte, 0.9) and raum.intersect_ray(PhysicsRayQueryParameters3D.create(o, mitte + (o - mitte) * 0.25, 1)).is_empty():
-				return o
-	return Vector3.INF
+			if main._tree_near(o, 0.7) or _laterne(o, mitte, 0.9):
+				continue
+			var s := 0.0 if absf(w - PI) > 1.6 else 0.3  # lieber von der Seite, wo Opa herkommt
+			for ziel in [mitte, mitte + zu * 1.2, mitte - zu * 1.0]:
+				for f in [0.2, 0.4, 0.6, 0.8]:
+					if main._tree_near(o.lerp(ziel, f), 0.15):
+						s += 1.0
+			if s < bs and raum.intersect_ray(PhysicsRayQueryParameters3D.create(o, mitte + (o - mitte) * 0.25, 1)).is_empty():
+				bs = s
+				best = o
+	return best if bs < 3.0 else Vector3.INF
 
 
 func _opa_tick(delta: float) -> void:
