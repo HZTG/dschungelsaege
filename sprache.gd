@@ -21,6 +21,8 @@ var fertig := {}     # schon übersetzte Texte: ein Label mit tr(...) fragt noch
 var platz_re := RegEx.create_from_string("%[-+0-9.]*[sdfx%]")
 var tag_re := RegEx.create_from_string("\\[/?(?:b|i|u|bgcolor|center|color|img|font_size|right|url)\\b[^\\]]*\\]")
 var zahl_re := RegEx.create_from_string("(?s)^([-+x×~]?[0-9][0-9.,]*(?: [KMBTx](?= ))?[x×%]? +)(.+)$")
+const MEHRZAHL := "logs|trees|minutes|points|seconds|sheets|days|shards|bricks|slots|times|routes|players|jewels|entries|photos|helpers|songs|trophies|hits|parts|jobs|bananas|steps|pages|leaves|notes|axes|items|blades|wonders|planks|badges|hats|upgrades|chests|levels|seats|stars|jars|nights|knots|strikes|guardians|monkeys|things|prizes|stones|pellets|zones|throws|scraps|saplings|rounds|pieces|metres"
+var eins_re := RegEx.create_from_string("(?<![0-9.,/\\-])(?<!Zone )(?<!Level )(1 (?:\\[/b\\])?(?:(?:more|new|free|golden|axe|talent|extra) )?)(%s)\\b" % MEHRZAHL)
 var wort_re := RegEx.create_from_string("[A-Za-zÄÖÜäöüß]{2}")
 
 
@@ -319,6 +321,16 @@ func englisch(s: String, tiefe := 0) -> String:
 	return e
 
 
+## "1 players" -> "1 player"
+func _einzahl(s: String) -> String:
+	var m := eins_re.search(s)
+	if m == null:
+		return s
+	var w := m.get_string(2)
+	var eins: String = {"leaves": "leaf", "entries": "entry", "trophies": "trophy", "axes": "axe"}.get(w, w.left(-1))
+	return s.left(m.get_start(2)) + eins + _einzahl(s.substr(m.get_end(2)))
+
+
 func _suchen(s: String, tiefe: int) -> String:
 	var kern := s.strip_edges().lstrip("· -")
 	if kern != s and kern != "":
@@ -341,7 +353,7 @@ func _suchen(s: String, tiefe: int) -> String:
 					if w in ["e", "en", "n"] and wort_re.search(aus.right(2)):
 						w = "s"  # deutsche Mehrzahl-Endung: "Geschenk%s" -> "gift%s"
 					aus += englisch(w, tiefe + 1) + m[1][i]
-				return aus
+				return _einzahl(aus)
 	if s.begins_with("(") and s.find(")") == s.length() - 1:  # "(Kiefer)"
 		return "(%s)" % englisch(s.substr(1, s.length() - 2), tiefe + 1)
 	if zeilen:
