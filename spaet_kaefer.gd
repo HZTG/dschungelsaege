@@ -32,7 +32,7 @@ func punkt() -> Vector3:
 static func kaefer(d: Node, eltern: Node3D) -> Dictionary:
 	var n := Node3D.new()
 	eltern.add_child(n)
-	d.lteil("Kaefer", Vector3.ZERO, 0.0, n)
+	d.lteil("Kaefer", Vector3.ZERO, 0.0, n).material_override = d.main.zonen.kaefer_stoff
 	var kopf: Node3D = d.gelenk("KaeferKopf", Vector3(0, 1.45, -2.3), 0.0, n)
 	var lider: Node3D = d.lteil("KaeferLider", Vector3.ZERO, 0.0, kopf)
 	var beine := []

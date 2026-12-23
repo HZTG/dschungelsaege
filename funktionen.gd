@@ -60,6 +60,7 @@ var affentheater: Node
 var affenbande: Node
 var waschbaer: Node
 var tierbuch: Node
+var wegvogel: Node          # fliegt voraus, statt "877 m südwestlich"
 var campmitte: Node         # Update 159: Ableger, Such-Pfahl, Camp-Farben, Vorher und heute
 var karaoke: Node           # Update 169 Spaß zusammen (Grundlage spassort.gd)
 var bowling: Node
@@ -98,7 +99,7 @@ func _ready() -> void:
 			["team", "res://team.gd", "Team"],
 			["karaoke", "res://karaoke.gd", "Karaoke"], ["bowling", "res://bowling.gd", "Bowling"], ["teamtag", "res://teamtag.gd", "TeamTag"], ["auftrag", "res://auftrag.gd", "GeheimKasten"], ["tauziehen", "res://tauziehen.gd", "Tauziehen"],
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
-			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"],
+			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
 			["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"]]:  # Update 162
 		var n: Node = load(d[1]).new()
@@ -236,6 +237,10 @@ func spass_tipps() -> Array:
 		t.append("Tipp: Am Packtisch packst du ein Geschenk ein und stellst es einem Freund vor die Hütte.")
 	if int(main.unlocked_zone) >= 4:
 		t.append("Tipp: Am Kapitel-Pfahl kannst du zurückspulen und sehen, wie euer Camp gewachsen ist.")
+	t.append("Tipp: Folge dem bunten Vogel, er kennt den Weg.")  # Update 169
+	t.append("Tipp: Im ruhigen Modus klaut dir kein Affe etwas. Du findest ihn in den Einstellungen.")
+	if main.mobile:
+		t.append("Tipp: Halte den Finger lange auf etwas, dann steht da, was es ist.")
 	return t
 
 

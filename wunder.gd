@@ -142,9 +142,8 @@ func bereit_fx(z: int) -> void:
 	var o := _naechste(z)
 	var wo := "Such den besonderen Ort in Zone %d" % z
 	if o:
-		var d: Vector3 = main._flat(o.global_position) - main._flat(main.local_player.global_position)
-		var ri: int = posmod(roundi(atan2(d.z, d.x) / (TAU / 8.0)), 8)
-		wo = "%d m %s von dir" % [int(d.length()), fk.zonenleute.HIMMEL[ri]]
+		fk.wegvogel.zeig(o.global_position)
+		wo = tr("Folge dem bunten Vogel")
 	main.show_banner("DAS WUNDER ERWACHT GLEICH!", "%s: %s. Weck es mit [E]!" % [WUNDER[z][0], wo])
 	main.play_sfx("klingel", null, 0.0, 0.8)
 
