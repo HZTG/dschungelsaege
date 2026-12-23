@@ -12,8 +12,8 @@ const GRIFF := Vector3(0, 1.7, -2.2)
 const RING := [3.2, 6.7]       # innen und außen, gleich wie in art/kuckuck.py
 const DREHT := [1.0, 24.0]
 const TEMPO := 0.62            # Drehung der Scheibe je Sekunde
-const UNTEN := 3.0
-const OBEN := 10.2
+const UNTEN := 3.4
+const OBEN := 10.4
 const RUF_KURZ := 7.0
 const LEUTE := [["Saeger", 45.0], ["Traeger", 135.0], ["Baer", 225.0], ["Hacker", 315.0]]
 
@@ -61,10 +61,10 @@ func bauen() -> void:
 		kiste(Vector3(3.6 if l[0] == "Saeger" else 1.4, 2.6, 2.4), P(l[1], 5.0, 1.6), scheibe, Vector3(0, -deg_to_rad(l[1]), 0))
 	saege = _ding("Blattsaege", Vector3(0, 1.0, 0), 0.0, leute[0])
 	hackarm = _ding("HackArm", Vector3(0, 1.25, 0.75), 0.0, leute[3])
-	pendel = _ding("Pendel", Vector3(0, 10.9, -0.6))
+	pendel = _ding("Pendel", Vector3(0, 15.9, -0.6))
 	pendel.visibility_range_end = 420.0
-	zeiger = [_ding("ZeigerS", Vector3(0, 14.2, -2.85)), _ding("ZeigerM", Vector3(0, 14.2, -2.97))]
-	tueren = [_ding("Tuer", Vector3(-1.2, 18.35, -2.75)), _ding("Tuer", Vector3(1.2, 18.35, -2.75))]
+	zeiger = [_ding("ZeigerS", Vector3(0, 19.2, -2.85)), _ding("ZeigerM", Vector3(0, 19.2, -2.97))]
+	tueren = [_ding("Tuer", Vector3(-1.2, 23.35, -2.75)), _ding("Tuer", Vector3(1.2, 23.35, -2.75))]
 	kuckuck = _ding("Kuckuck")
 	schnabel = _ding("Schnabel", Vector3(0, 1.25, -1.62), 0.0, kuckuck)
 	fluegel = []
@@ -73,15 +73,15 @@ func bauen() -> void:
 		g.scale.x = s
 		kuckuck.add_child(g)
 		fluegel.append(_ding("Fluegel", Vector3(0.7, 0.4, -0.3), 0.0, g))
-	raeder = [_ding("Rad", Vector3(4.25, 13.2, -1.2)), _ding("Rad", Vector3(4.25, 15.0, 0.65))]
+	raeder = [_ding("Rad", Vector3(4.25, 18.2, -1.2)), _ding("Rad", Vector3(4.25, 20.0, 0.65))]
 	zapfen = [_ding("Gewicht", Vector3(-2.95, UNTEN, -1.7)), _ding("Gewicht", Vector3(2.95, OBEN, -1.7))]
 	seil = _ding("Seil", GRIFF)
 	for m in zeiger + tueren + zapfen + [kuckuck, seil] + fluegel:
 		m.visibility_range_end = 260.0
 	rohr(3.2, 0.3, Vector3.ZERO)
 	rohr(6.7, 0.28, Vector3.ZERO)
-	rohr(1.7, 12.0, Vector3(0, 0, 2.3))
-	licht(Vector3(0, 13.0, -6.5), Color(1.0, 0.82, 0.5), 11.0, 2.2)
+	rohr(1.7, 15.0, Vector3(0, 0, 2.3))
+	licht(Vector3(0, 18.0, -6.5), Color(1.0, 0.82, 0.5), 11.0, 2.2)
 	licht(Vector3(-3, 3.2, -5.0), Color(1.0, 0.78, 0.45), 9.0, 1.6)
 	hoch = _soll()
 	_stellen()
@@ -105,7 +105,7 @@ func _stellen() -> void:
 	var tag: float = main.day_time
 	zeiger[0].rotation.z = fposmod(tag * 2.0, 1.0) * TAU
 	zeiger[1].rotation.z = fposmod(tag * 24.0, 1.0) * TAU
-	pendel.rotation.z = 0.26 * sin(uhr * 2.2)
+	pendel.rotation.z = 0.17 * sin(uhr * 2.2)
 	raeder[0].rotation.x = uhr * 0.5
 	raeder[1].rotation.x = -uhr * 0.5 + 0.26
 	zapfen[0].position.y = lerpf(UNTEN, OBEN, hoch) + 0.03 * sin(uhr * 2.2)
@@ -119,7 +119,7 @@ func _stellen() -> void:
 	tueren[0].rotation.y = 2.0 * tuer
 	tueren[1].basis = Basis(Vector3.UP, -2.0 * tuer) * Basis.from_scale(Vector3(-1, 1, 1))
 	kuckuck.visible = tuer > 0.02
-	kuckuck.position = Vector3(0, 18.4, lerpf(0.0, -4.2, aus))
+	kuckuck.position = Vector3(0, 23.4, lerpf(0.0, -4.2, aus))
 	var auf := 0.0
 	for r in rufe(kurz):
 		if s >= r and s < r + 0.95:
@@ -185,13 +185,13 @@ func nah(delta: float) -> void:
 	var h := int(uhr * 2.2 / PI)
 	if h != tack:
 		tack = h
-		ton("klack", welt(Vector3(0, 11, -0.6)), -8.0 if t < 0.0 else -4.0, 0.55 if h % 2 else 0.62)
+		ton("klack", welt(Vector3(0, 14, -0.6)), -8.0 if t < 0.0 else -4.0, 0.55 if h % 2 else 0.62)
 	var s := ruf if t < 0.0 else t
 	var liste := rufe(t < 0.0)
 	for i in liste.size():
 		if i > gerufen and s >= float(liste[i]):
 			gerufen = i
-			ton("kuckuck", welt(Vector3(0, 18.4, -4.2)), 8.0)
+			ton("kuckuck", welt(Vector3(0, 23.4, -4.2)), 8.0)
 
 
 func bitte(p: int, was: String, _i: int) -> void:
@@ -281,8 +281,8 @@ func bilder() -> Array:
 		dreh = 0.5 if s > 0.0 else 0.0
 		scheibe.rotation.y = dreh
 	return [
-		["", 0.42, P(-16, 24.0, 0.5), Vector3(0, 10, 0), 0.24, bei_t.bind(10.3)],
+		["", 0.42, P(-14, 14.2, 0.4), Vector3(0, 10, 0), 0.72, bei_t.bind(10.3)],
 		["_seil", 0.42, P(14, 7.6, 0.6), Vector3(0, 3.0, -1.0), 0.1, bei_t.bind(-1.0)],
 		["_scheibe", 0.42, P(-52, 10.5, 1.2), Vector3(0, 1.6, 0), 0.02, bei_t.bind(10.3)],
-		["_n", 0.0, P(14, 26.0, 0.5), Vector3(0, 11, 0), 0.24, bei_t.bind(4.2)],
+		["_n", 0.0, P(12, 14.2, 0.4), Vector3(0, 11, 0), 0.75, bei_t.bind(4.2)],
 	]

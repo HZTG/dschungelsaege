@@ -4,6 +4,7 @@ from kit183 import *
 
 EBEN = lin('4a3636'); EBEN2 = lin('352729'); BRETT = lin('7d5038'); BRETT2 = lin('6a4230'); ROT = lin('c4513c'); ROT2 = lin('a63f33'); CREME = lin('f6e7c4'); GOLD = lin('f0b93e'); GOLD2 = lin('c98f2a')
 MOOS = lin('6f9a45'); LAUB = lin('4f8a48'); LAUB2 = lin('6fae52'); EISEN = lin('8d99a6'); EISEN2 = lin('66717e'); HAUT = lin('e9b98a'); BLAU = lin('4a86c9'); GRUEN = lin('4d9a55'); DUNKEL = lin('241a1c'); WEISS = lin('fff8ea'); STEIN = lin('8d8a86'); STEIN2 = lin('706d6a'); GELB = lin('ffd257'); ROSA = lin('ef8f86')
+HEB = 5.0
 X, Y = Vector((1, 0, 0)), Vector((0, 1, 0))
 
 
@@ -70,6 +71,8 @@ for i in range(12):
 brett(n, (0, 2.5, 18.35), X, Y, (2.5, .3, 2.5), DUNKEL)
 for x in (-1.32, 1.32): brett(n, (x, 2.62, 18.35), X, Y, (.26, .4, 2.7), GOLD2)
 brett(n, (0, 2.62, 17.0), X, Y, (3.2, .8, .26), GOLD2); brett(n, (0, 2.62, 19.7), X, Y, (2.9, .4, .24), GOLD2)
+for v in n.v:                 # das Haus sitzt 5 m höher: über den Kronen von Zone 12
+    if v.z > 7: v.z += HEB
 fertig(n, "Uhr")
 
 n = neu(2)                    # Türflügel: Angel bei x = 0, reicht nach +X (der andere wird gespiegelt)
@@ -83,13 +86,13 @@ for name, lang, breit, c in (("ZeigerS", 1.25, .34, EBEN2), ("ZeigerM", 1.95, .2
     fertig(n, name)
 
 n = neu(4)                    # Pendel: Ursprung oben am Haus, unten ein großes Sägeblatt
-stange(n, (0, 0, 0), (0, 0, -5.6), .13, GOLD2, 6)
-z = -6.2; zz = 44
+stange(n, (0, 0, 0), (0, 0, -9.6), .15, GOLD2, 6)
+z = -10.2; zz = 44
 aussen = [Vector((math.cos(i / zz * TAU) * (1.66 if i % 2 else 1.44), 0, z + math.sin(i / zz * TAU) * (1.66 if i % 2 else 1.44))) for i in range(zz)]
 for y in (-.09, .09):
     for i in range(zz):
         a, b = aussen[i] + Y * y, aussen[(i + 1) % zz] + Y * y; m = Vector((0, y, z))
-        n.tri(*((b, a, m) if y > 0 else (a, b, m)), hell(EISEN if i % 8 < 4 else EISEN2, 1.1))
+        n.tri(*((b, a, m) if y > 0 else (a, b, m)), hell(EISEN, 1.05 + .08 * (i % 3)))
 for i in range(zz):
     a, b = aussen[i], aussen[(i + 1) % zz]; n.viereck(a - Y * .09, b - Y * .09, b + Y * .09, a + Y * .09, EISEN2)
 n.loft([n.ring((0, y, z), .55, 10, 0, (0, 1, 0)) for y in (-.18, .18)], GOLD, True, True)
@@ -101,11 +104,11 @@ for r in range(7):
         a = (i + r * .5) / 9 * TAU; rr = (.42, .62, .7, .68, .58, .42, .22)[r]; m = Vector((math.cos(a) * rr, math.sin(a) * rr, -.25 - r * .27))
         n.blatt(m, (math.cos(a), math.sin(a), -.9), .5, .42, hell(BRETT if (i + r) % 2 else BRETT2, random.uniform(.9, 1.15)), .3)
 n.kugel((0, 0, -1.1), .62, 9, 6, EBEN2, platt=1.5)
-for i in range(24): n.loft([n.ring((0, 0, .05 + i * .36 + dz), r, 5, i, (0, 0, 1)) for dz, r in ((0, .05), (.07, .11), (.25, .11), (.32, .05))], GOLD if i % 2 else GOLD2, True, True)
+for i in range(34): n.loft([n.ring((0, 0, .05 + i * .36 + dz), r, 5, i, (0, 0, 1)) for dz, r in ((0, .05), (.07, .11), (.25, .11), (.32, .05))], GOLD if i % 2 else GOLD2, True, True)
 fertig(n, "Gewicht")
 
 n = neu(5)                    # Zugseil mit Holzgriff, Ursprung am Griff, 9.4 m Seil nach oben
-stange(n, (0, 0, .1), (0, 0, 9.4), .06, CREME, 5); n.loft([n.ring((0, 0, zz_), r, 8) for zz_, r in ((-.32, .1), (-.2, .24), (.05, .2), (.22, .08))], ROT, True, True); n.klump((0, 0, .3), .13, CREME, .8, .05)
+stange(n, (0, 0, .1), (0, 0, 14.2), .06, CREME, 5); n.loft([n.ring((0, 0, zz_), r, 8) for zz_, r in ((-.32, .1), (-.2, .24), (.05, .2), (.22, .08))], ROT, True, True); n.klump((0, 0, .3), .13, CREME, .8, .05)
 fertig(n, "Seil")
 
 # ---- Der Kuckuck: Ursprung am Bauch, schaut nach vorn
@@ -195,10 +198,10 @@ n.loft([n.ring((0, .8, z), r, 9) for z, r in ((.75, .32), (.9, .24), (1.2, .18),
 fertig(n, "Baer")
 
 S = Matrix.Scale(-1, 4, (1, 0, 0)); G = Matrix.Scale(1.3, 4)
-KUCK = T((0, 4.2, 18.4))
-haus = [("Uhr", EINS), ("Scheibe", EINS), ("Tuer", T((-1.2, 2.75, 18.35)) @ R(2.0, 4, 'Z')), ("Tuer", T((1.2, 2.75, 18.35)) @ R(-2.0, 4, 'Z') @ S), ("ZeigerS", T((0, 2.85, 14.2)) @ R(1.0, 4, 'Y')), ("ZeigerM", T((0, 2.95, 14.2)) @ R(-.9, 4, 'Y')),
-        ("Pendel", T((0, .6, 10.9)) @ R(.22, 4, 'Y')), ("Gewicht", T((-2.95, 1.7, 4.0))), ("Gewicht", T((2.95, 1.7, 7.0))), ("Seil", T((0, 2.2, 1.7))), ("Kuckuck", KUCK), ("Schnabel", KUCK @ T((0, 1.62, 1.25)) @ R(-.5, 4, 'X')), ("Fluegel", KUCK @ T((.7, .3, .4)) @ R(-.5, 4, 'Y')), ("Fluegel", KUCK @ S @ T((.7, .3, .4)) @ R(-.5, 4, 'Y')),
-        ("Rad", T((4.25, 1.2, 13.2))), ("Rad", T((4.25, -.65, 15.0)))]
+KUCK = T((0, 4.2, 23.4))
+haus = [("Uhr", EINS), ("Scheibe", EINS), ("Tuer", T((-1.2, 2.75, 23.35)) @ R(2.0, 4, 'Z')), ("Tuer", T((1.2, 2.75, 23.35)) @ R(-2.0, 4, 'Z') @ S), ("ZeigerS", T((0, 2.85, 19.2)) @ R(1.0, 4, 'Y')), ("ZeigerM", T((0, 2.95, 19.2)) @ R(-.9, 4, 'Y')),
+        ("Pendel", T((0, .6, 15.9)) @ R(.22, 4, 'Y')), ("Gewicht", T((-2.95, 1.7, 4.4))), ("Gewicht", T((2.95, 1.7, 7.0))), ("Seil", T((0, 2.2, 1.7))), ("Kuckuck", KUCK), ("Schnabel", KUCK @ T((0, 1.62, 1.25)) @ R(-.5, 4, 'X')), ("Fluegel", KUCK @ T((.7, .3, .4)) @ R(-.5, 4, 'Y')), ("Fluegel", KUCK @ S @ T((.7, .3, .4)) @ R(-.5, 4, 'Y')),
+        ("Rad", T((4.25, 1.2, 18.2))), ("Rad", T((4.25, -.65, 20.0)))]
 for w, f in ((45, "Saeger"), (135, "Traeger"), (225, "Baer"), (315, "Hacker")): haus.append((f, T(P(w, 5.0, .3)) @ R(math.radians(-w), 4, 'Z') @ G))
 haus += [("Blattsaege", T(P(45, 5.0, .3)) @ R(math.radians(-45), 4, 'Z') @ G @ T((0, 0, 1.0))), ("HackArm", T(P(315, 5.0, .3)) @ R(math.radians(45), 4, 'Z') @ G @ T((0, -.75, 1.25)) @ R(.9, 4, 'X'))]
 ende("kuckuck", 12, haus, (.35, 1.6, .2), [(.35, 1.6, .12), (1.3, 1.0, .1), (.1, 1.6, .9)])

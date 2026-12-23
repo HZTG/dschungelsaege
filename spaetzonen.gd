@@ -181,7 +181,7 @@ func _felder_bauen() -> void:
 		var o := ort(z)
 		if o.is_empty():
 			continue
-		var kreise := [[o.p, float(DINGE[z][2]) + (4.0 if z in [20, 23, 25] else 1.5)], [o.weg.lerp(o.p, 0.45), 2.6]]
+		var kreise := [[o.p, float(DINGE[z][2]) + (5.0 if z == 12 else 4.0 if z in [20, 23, 25] else 1.5)], [o.weg.lerp(o.p, 0.45), 2.6]]
 		for i in 4:
 			kreise.append([o.weg.lerp(o.p, 0.12 + 0.12 * i), 2.6])
 		if z == 11:  # Trude ist breit: auf ihrem Spaziergang steht kein Stamm im Weg
@@ -596,7 +596,12 @@ func _bild(z: int, b: Array) -> void:
 		l.visible = main.is_night()
 	if b[0] == "":
 		_check(z)
-	print("SPAETBILD z%d%s zeichnen=%d" % [z, b[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	var alle := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	n.node.visible = false
+	for k in 2:
+		await get_tree().process_frame
+	print("SPAETBILD z%d%s zeichnen=%d davon eigen=%d" % [z, b[0], alle, alle - RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	n.node.visible = true
 
 
 ## Bilder-Lauf: steckt etwas Fremdes im Platz?
