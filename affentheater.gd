@@ -45,7 +45,7 @@ func bauen() -> void:
 	vorhang = [dorf.teil(buehne, "VorhangL"), dorf.teil(buehne, "VorhangR")]
 	glocke = dorf.teil(dorf.node, "Glocke", GLOCKE, 0.6)
 	for i in 3:
-		dorf.teil(dorf.node, "Hocker", Vector3(3.7, 0, 0.0 + 1.35 * i))
+		dorf.teil(dorf.node, "Hocker", Vector3(4.7, 0, [-0.7, 2.7, 3.7][i]))
 	titel = fk.schild(buehne, "AFFEN-THEATER", Vector3(0.02, 3.5, -1.2), 46, Color(0.35, 0.12, 0.08))
 	titel.rotation.z = -0.06
 	fk.kollision(buehne, [[Vector3(5.2, 0.5, 3.0), Vector3(0, 0.25, 0.0)], [Vector3(5.0, 3.0, 0.2), Vector3(0, 1.7, 1.45)]])
@@ -53,7 +53,7 @@ func bauen() -> void:
 		var f := Figuren.bauen(main, buehne, "affe", Vector3(0, 0.47, 0.7), 0.0)
 		f.n.visible = false
 		spieler.append(f)
-		var p := Figuren.bauen(main, dorf.node, "affe", Vector3(3.7, 0.36, 0.0 + 1.35 * i), -PI / 2)
+		var p := Figuren.bauen(main, dorf.node, "affe", Vector3(4.7, 0.36, [-0.7, 2.7, 3.7][i]), -PI / 2)
 		p.n.visible = false
 		p.n.scale = Vector3.ONE * 0.85
 		publikum.append(p)
@@ -162,6 +162,7 @@ func _process(delta: float) -> void:
 	var auf := smoothstep(0.0, VOR, t) * (1.0 - smoothstep(lang - 1.2, lang, t)) if an else 0.0
 	for v in vorhang:
 		v.scale.x = 1.0 - 0.82 * auf
+	vorhang[1].position.x = 2.42 * 0.82 * auf  # sein Ursprung liegt in der Mitte, er soll aber nach außen aufgehen
 	if not an:
 		if not stueck.is_empty():
 			stueck = []

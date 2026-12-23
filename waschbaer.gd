@@ -102,7 +102,7 @@ func ueben(wer: String, was: String, n := 1.0) -> void:
 	u[was] = minf(float(u.get(was, 0.0)) + n, 99.0)
 	e["ue"] = u
 	if kann(wer, was) > vor:
-		main._send_team(0, "%s hat geübt: %s %s jetzt!" % [str(e.get("n", "Der Waschbär")), {"klau": "Beim Klauen", "trag": "Beim Tragen", "bass": "Am Bass"}[was], KOENNEN[was][kann(wer, was)]])
+		main._send_team(0, "%s hat geübt! %s: %s." % [str(e.get("n", "Der Waschbär")), {"klau": "Klauen", "trag": "Tragen", "bass": "Bass spielen"}[was], KOENNEN[was][kann(wer, was)]])
 		main.sync_prog.rpc(main.prog)
 		var p = _spieler(wer)
 		if p:

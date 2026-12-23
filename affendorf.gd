@@ -864,7 +864,7 @@ func posen() -> void:
 		await ma.get_tree().create_timer(2.0).timeout])
 	sp.append(["kruemel_schulter", func():
 		trag_sync(1, 0)
-		vor.call(Vector3(0, 0.5, -3.0), Vector3(0, 0, 8))
+		vor.call(Vector3(0, 0.5, -10.0), Vector3(0, 0, 8))
 		if ma.local_player.first_person:
 			ma.local_player.toggle_view()])
 	sp.append(["dorf_alles", func():
