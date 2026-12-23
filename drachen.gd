@@ -269,6 +269,12 @@ func req_ort(o: Vector3) -> void:
 		ort_fx.rpc(id, o)
 
 
+## Host: wer dazukommt, sieht die Drachen, die gerade fliegen
+func fuer_neue(id: int) -> void:
+	for p in flieger:
+		los_fx.rpc_id(id, p, muster(main._pname(p)))
+
+
 @rpc("authority", "call_local", "unreliable")
 func ort_fx(id: int, o: Vector3) -> void:
 	if flieger.has(id):
