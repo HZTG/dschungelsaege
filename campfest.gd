@@ -43,6 +43,18 @@ func feiern(titel: String, g: bool) -> void:
 		main.play_song_z.rpc(lied.t, main.juke.SATZ.packen(main.juke.text_notes(lied.n, lied.bpm)), "Fritz", 0)
 
 
+## Wer mitten im Fest dazukommt, feiert den Rest mit
+func an_neuen(id: int) -> void:
+	if laeuft():
+		schon_da.rpc_id(id, gross, rest)
+
+
+@rpc("authority", "reliable")
+func schon_da(g: bool, sek: float) -> void:
+	gross = g
+	rest = sek
+
+
 @rpc("authority", "call_local", "reliable")
 func los(titel: String, g: bool) -> void:
 	gross = g

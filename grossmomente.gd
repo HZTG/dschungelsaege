@@ -579,6 +579,7 @@ func req(_z: int, was: String, i: int) -> void:
 				akt.wer.erase(s)
 			else:
 				akt.wer[s] = f
+				main.funktionen.team.quatsch._absetzen(s)  # winzig trägt man niemanden huckepack
 			sende()
 		return
 	ding.bitte(s, was, i)
