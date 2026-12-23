@@ -366,6 +366,8 @@ func _anim(delta: float, d: float) -> void:
 		if (f.sagt as Label3D).visible and ms > int(e.get("stumm", 0)):
 			f.sagt.visible = false
 		if k == "kruemel":
+			if q() == 1:  # sitzt im Wald oder auf Schultern: _verlaufen_anim
+				continue
 			n.visible = q() >= 2 and str(st().get("baby", "")) == ""
 			if not n.visible:
 				continue

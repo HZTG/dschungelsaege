@@ -404,9 +404,13 @@ func posen() -> void:
 		ma.prog.begl[ma.my_name]["f"] = 25
 		ma.prog.begl[ma.my_name]["ue"] = {"trag": 30, "bass": 3}
 		ma.carry[1] = 5
-		ma._pose(node.global_transform * Vector3(0.0, 0.5, -8.0), node.global_transform * Vector3(4.0, 0, -8.0), -0.6)
+		ma._pose(node.global_transform * Vector3(0.0, 0.5, -8.0), node.global_transform * Vector3(4.0, 0, -8.0), -0.2)
+		if ma.local_player.first_person:
+			ma.local_player.toggle_view()
 		await ma.get_tree().create_timer(2.0).timeout])
 	sp.append(["waschbaer_bass", func():
+		if not ma.local_player.first_person:
+			ma.local_player.toggle_view()
 		ma.carry[1] = 0
 		ma._pose(ma.FIRE_POS + Vector3(-7.0, 0.5, 1.0), ma.FIRE_POS, -0.2)
 		await ma.get_tree().create_timer(2.5).timeout

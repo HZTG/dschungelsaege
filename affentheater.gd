@@ -46,7 +46,7 @@ func bauen() -> void:
 	glocke = dorf.teil(dorf.node, "Glocke", GLOCKE, 0.6)
 	for i in 3:
 		dorf.teil(dorf.node, "Hocker", Vector3(4.7, 0, [-0.7, 2.7, 3.7][i]))
-	titel = fk.schild(buehne, "AFFEN-THEATER", Vector3(0.02, 3.5, -1.2), 46, Color(0.35, 0.12, 0.08))
+	titel = fk.schild(buehne, "AFFEN-THEATER", Vector3(0.02, 3.5, -1.26), 46, Color(0.35, 0.12, 0.08))
 	titel.rotation.z = -0.06
 	fk.kollision(buehne, [[Vector3(5.2, 0.5, 3.0), Vector3(0, 0.25, 0.0)], [Vector3(5.0, 3.0, 0.2), Vector3(0, 1.7, 1.45)]])
 	for i in 3:
