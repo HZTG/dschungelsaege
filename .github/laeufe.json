@@ -1,1 +1,1 @@
-[{"name":"horizont","bild":true,"minuten":25,"args":"--host --shot --nohud --megawelt=horizont --wait=20"},{"name":"wurzeln","bild":true,"minuten":25,"args":"--host --shot --nohud --megawelt=wurzeln --wait=20"},{"name":"camp","bild":true,"minuten":25,"args":"--host --shot --nohud --megawelt=camp --wait=20 --fenster=1600x900"},{"name":"mobil","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"}]
+[{"name":"gast","bild":false,"minuten":12,"args":"--host --port=7000 --mwhost"}]

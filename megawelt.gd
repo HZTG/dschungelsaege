@@ -122,7 +122,48 @@ func req_hack(id: int, crit: bool) -> void:
 
 # ---------------------------------------------------------------- Regung nach jedem Kapitel
 
+var pt := 0.0
+var ps := 0
+var pid := 0
+func _probe(delta: float) -> void:
+	pt += delta
+	if pt < 1.0:
+		return
+	pt = 0.0
+	ps += 1
+	var a := OS.get_cmdline_user_args()
+	if "--mwgast" in a:
+		if ps % 5 == 0 or ps < 3:
+			print("GAST %d herz=%s wer=%s mw=%s gesagt=%s loch=%s rinne=%s licht=%s traegt=%s" % [ps, herzen(), main.prog.get("herz_wer"), main.prog.get("mw"), "", d.spaet.dinge[212].loch, d.spaet.dinge[207].stellung, d.spaet.dinge[222].traegt, d.spaet.dinge[217].traegt])
+		main.unlocked_zone = 25
+		if ps == 12:
+			main.local_player.global_position = d.spaet.dinge[202].welt(d.spaet.dinge[202].FUSS[1] + Vector3(0, 0.5, -1.5))
+		if ps > 14 and ps < 40:
+			req_hack.rpc_id(1, 20201, false)
+		if ps == 45:
+			var g: Node = d.spaet.dinge[202]
+			main.local_player.global_position = g.welt(g.kammer_l * Vector3(0, 0.5, -1.6)) if g.node else g.mitte()
+		if ps == 50:
+			d.spaet.req.rpc_id(1, 202, "herz", 0)
+		return
+	if ps == 3:
+		main.unlocked_zone = 25
+		main.prog["herz"] = [3]
+		main.prog["herz_wer"] = {"3": "Mia"}
+		daten().bl = [0, 1]
+		daten().r = 1
+		pid = OS.create_process(OS.get_executable_path(), ["--headless", "--path", ".", "--log-file", "/tmp/gast.log", "--", "--join=127.0.0.1", "--port=7000", "--name=Ben", "--mwgast"])
+	if ps == 44:
+		d.spaet.dinge[202].sofort_fertig()
+	if ps == 75:
+		print("HOST herz=%s wer=%s mw=%s" % [herzen(), main.prog.get("herz_wer"), main.prog.get("mw")])
+		OS.kill(pid)
+		print("GASTLOG\n" + FileAccess.get_file_as_string("/tmp/gast.log"))
+		get_tree().quit()
+
 func _process(delta: float) -> void:
+	if main and main.in_game and main.local_player and not main.prog.is_empty() and ("--mwgast" in OS.get_cmdline_user_args() or "--mwhost" in OS.get_cmdline_user_args()):
+		_probe(delta)
 	if main == null or not main.in_game or main.prog.is_empty() or main.funktionen == null:
 		return
 	takt -= delta
