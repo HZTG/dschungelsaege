@@ -201,35 +201,26 @@ class Stumpf extends "res://verb_ding.gd":
 			return
 		main.overlay_title.text = "ZERRISSENE SCHATZKARTE"
 		var k: Array = sp.liste("k")
-		var r := GridContainer.new()
-		r.columns = 2
-		r.add_theme_constant_override("h_separation", 0 if voll() else 10)
-		r.add_theme_constant_override("v_separation", 0 if voll() else 10)
+		var r := Control.new()  # die vier Stücke wie in art/schatzkarte.py: 600 x 440, jedes Bild 320 x 240
+		r.custom_minimum_size = Vector2(620, 460) * 0.92
 		r.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		body.add_child(r)
 		for i in 4:
 			var t := TextureRect.new()
 			t.texture = main.icon_tex("vb_s%d" % i)
 			t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			t.custom_minimum_size = Vector2(300, 220)
+			var ecke_ := Vector2(280.0 * (i % 2) + 10.0, 200.0 * (i / 2) + 10.0) * 0.92
+			t.size = Vector2(320, 240) * 0.92
+			var ab := Vector2(i % 2 * 2 - 1, i / 2 * 2 - 1) * 9.0
+			t.position = ecke_ + ab
+			t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			r.add_child(t)
-			if not sp.hat("k", i):
+			if voll():
+				t.create_tween().set_ignore_time_scale().tween_property(t, "position", ecke_, 0.8).set_delay(0.5).set_trans(Tween.TRANS_BACK)
+			elif not sp.hat("k", i):
 				t.modulate = Color(0, 0, 0, 0.13)
-				var l := Label.new()
-				l.text = "Zone %d" % int(sp.ORTE[i][2])
-				l.add_theme_font_size_override("font_size", 30)
-				l.add_theme_color_override("font_color", Color(0.36, 0.22, 0.1))
-				l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-				l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-				l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-				var halt := Control.new()  # das Schild soll nicht mit dem Schatten blass werden
-				halt.custom_minimum_size = t.custom_minimum_size
-				r.remove_child(t)
-				t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-				halt.add_child(t)
-				halt.add_child(l)
-				r.add_child(halt)
+				var l: Label = g._label(r, "Zone %d" % int(sp.ORTE[i][2]), 28, g.INK, true)
+				l.position = Vector2(150.0 + 300.0 * (i % 2) - 45.0, 100.0 + 220.0 * (i / 2)) * 0.92
 		var satz: String = "Vier Stücke gehören zusammen. Du hast %d. Die anderen liegen neben dem Waldweg." % k.size()
 		if entdeckt_():
 			satz = "Das rote Kreuz war Opas Geheimversteck."

@@ -162,7 +162,7 @@ class Gang extends "res://verb_ding.gd":
 		var mitte_ := absf(w[1] - 0.5) < 0.075
 		var ab: float = 3.1 if mitte_ else 1.05
 		w[3] = lerpf(w[3], ab, minf(1.0, delta * 1.4))
-		var p := pfad(w[1]) + quer(w[1]) * w[3]
+		var p: Vector3 = pfad(w[1]) + quer(w[1]) * w[3]
 		m.position = p + Vector3(0, 0.0 if steht else 0.09 * absf(sin(uhr * 7.0 + w[1] * 40.0)), 0)
 		var v: Vector3 = (l - p) if steht else (pfad(w[1] + 0.01 * w[2]) - pfad(w[1]))
 		m.rotation.y = lerp_angle(m.rotation.y, atan2(-v.x, -v.z), minf(1.0, delta * 6.0))
