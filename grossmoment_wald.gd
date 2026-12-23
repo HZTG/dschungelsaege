@@ -62,7 +62,7 @@ class Umzug extends "res://grossmoment.gd":
 				for b in [[-0.12, -0.18], [0.12, -0.18], [-0.12, 0.18], [0.12, 0.18]]:
 					r.beine.append(fremd("stoerer", "FerkelBein", Vector3(b[0], 0.25, b[1]), n))
 			"Kapi":
-				fremd("transport", "Kapi", Vector3.ZERO, n)
+				fremd("tierhof", "KapiGanz", Vector3.ZERO, n)
 				fremd("tiere", "Eule", Vector3(0, 1.0, 0.1), n)
 			"Esel", "Lama":
 				fremd("draussen", a + "Koerper", Vector3.ZERO, n)

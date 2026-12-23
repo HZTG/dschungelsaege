@@ -283,9 +283,10 @@ func selbsttest() -> Array:
 	var alt: Vector3 = l.global_position
 	var altp := p
 	var a: float = main.trail_angle(0, lerpf(main.ZR[1], main.ZR[2], 0.6))
-	l.global_position = main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.6))
 	p = {}
-	if not range(4).any(func(_i): return kommen(l)):
+	if not range(12).any(func(i):  # an einer dichten Stelle geht es nicht, im Spiel probiert es später neu
+		l.global_position = main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.3 + 0.05 * i))
+		return kommen(l)):
 		f.append("schwein findet keine Stelle")
 	else:
 		var halte := 0
