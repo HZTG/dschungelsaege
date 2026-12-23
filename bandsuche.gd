@@ -598,6 +598,8 @@ func target(_p: Vector3) -> Array:
 
 
 func prompt(t: Array) -> String:
+	if t[0] == "takt":
+		return ""
 	return "[E] Mit %s reden" % LEUTE[t[1]].name if t[0] == "figur" else "[E] Fritz sucht Leute für die Band"
 
 
