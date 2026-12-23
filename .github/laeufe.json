@@ -1,0 +1,4 @@
+[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},
+{"name":"stur","bild":true,"minuten":25,"args":"--host --shot --lowq --nohud --sturbaum=6 --nur=wach,weicht,faengt --wait=12"},
+{"name":"stur2","bild":true,"minuten":25,"args":"--host --shot --lowq --nohud --sturbaum=6 --nur=gaehnt,fall --wait=12"},
+{"name":"weich","bild":true,"minuten":25,"args":"--host --shot --lowq --nohud --sturbaum=2 --nur=weich,funde --wait=12"}]
