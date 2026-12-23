@@ -343,8 +343,8 @@ const ITEMS := {
 	"fass": {"name": "Fass", "color": Color(0.6, 0.4, 0.22), "sell": 80, "use": ""},
 	"glaterne": {"name": "Glühwürmchen-Laterne", "color": Color(0.8, 1.0, 0.4), "sell": 140, "use": ""},
 	"haengematte": {"name": "Hängematte", "color": Color(0.85, 0.2, 0.2), "sell": 290, "use": ""},
-	"tabak": {"name": "Tabakblätter", "color": Color(0.62, 0.42, 0.18), "sell": 40, "use": ""},
-	"gras": {"name": "Gras-Knospen", "color": Color(0.45, 0.7, 0.3), "sell": 120, "use": ""},
+	"tabak": {"name": "Tabakblatt", "color": Color(0.62, 0.42, 0.18), "sell": 40, "use": ""},
+	"gras": {"name": "Gras-Knospe", "color": Color(0.45, 0.7, 0.3), "sell": 120, "use": ""},
 	"zigarette": {"name": "Zigarette", "color": Color(0.97, 0.96, 0.92), "sell": 90, "use": "+30 % Hack-Schaden (5 min)"},
 	"joint": {"name": "Joint", "color": Color(0.9, 0.85, 0.7), "sell": 350, "use": "Riesige Schwachstellen + Fressflash (6 min)"},
 	"zigarre": {"name": "Zigarre", "color": Color(0.42, 0.26, 0.13), "sell": 300, "use": "Holz verkaufen +50 % (7 min)"},
@@ -382,7 +382,7 @@ const ITEMS := {
 	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 420, "use": "Holz bringt 30 % mehr Geld (10 min)"},
 	"obsidian": {"name": "Obsidian", "color": Color(0.25, 0.15, 0.35), "sell": 900, "use": ""},  # Update 37: vom Vulkan
 	"ente": {"name": "Gummi-Ente", "color": Color(1, 0.85, 0.15), "sell": 250, "use": ""},  # Update 42: Quietsch! (beim Angeln)
-	"harz": {"name": "Baumharz", "color": Color(0.85, 0.45, 0.06), "sell": 45, "use": ""},  # v33: tropft beim Hacken manchmal raus
+	"harz": {"name": "Harz", "color": Color(0.85, 0.45, 0.06), "sell": 45, "use": ""},  # v33: tropft beim Hacken manchmal raus
 	"feuerwerk": {"name": "Riesen-Rakete", "color": Color(0.9, 0.15, 0.12), "sell": 150, "use": "Riesiges Feuerwerk für alle! (selten knallt es in der Hand)"},
 }
 ## Mehrzahl, wo sie anders heißt ("3 Bananen")
@@ -394,7 +394,7 @@ const ITEMS_VIELE := {
 	"joint": "Joints", "zigarre": "Zigarren", "fossil": "Ammonit-Fossilien", "eiskristall": "Eiskristalle", "kristall": "Höhlen-Kristalle", "knubbel": "Knubbelnasen",
 	"relikt": "Zwergen-Relikte", "pilz": "Dschungel-Pilze", "goldpilz": "Goldpilze", "keil": "Spaltkeile", "scheuche": "Affen-Scheuchen", "messer": "Schnitzmesser",
 	"kiepe": "Kiepen", "kiste": "Fundkisten", "seite": "Tagebuch-Seiten", "trank_kraft": "Kraft-Tränke", "trank_flink": "Flink-Tränke", "trank_glueck": "Gold-Tränke",
-	"ente": "Gummi-Enten", "feuerwerk": "Riesen-Raketen",
+	"ente": "Gummi-Enten", "tabak": "Tabakblätter", "gras": "Gras-Knospen", "feuerwerk": "Riesen-Raketen",
 }
 
 
@@ -1016,7 +1016,7 @@ func tool_tier() -> int:
 
 
 func tool_name() -> String:
-	return "%s%s  \"%s\" Lv %d" % [TOOL_TIERS[tool_tier()].name, tool_stand(), str(prog.get("axe_name", "Berta")), int(prog.get("axe_lvl", 0)) + 1]
+	return "%s%s  \"%s\"  Level %d" % [TOOL_TIERS[tool_tier()].name, tool_stand(), str(prog.get("axe_name", "Berta")), int(prog.get("axe_lvl", 0)) + 1]
 
 
 ## " geschliffen" / " veredelt" / "" (frisch geschmiedet)
@@ -6541,6 +6541,7 @@ func _on_peer_connected(id: int) -> void:
 		funktionen.gitarre.an_neuen(id)
 		funktionen.team.an_neuen(id)  # Update 161
 		funktionen.kapitel.an_neuen(id)
+		funktionen.campfest.an_neuen(id)
 	if laster:
 		laster.an_neuen(id)  # Update 106
 	if trupp:
@@ -9084,7 +9085,7 @@ func _machine_visual(i: int, n: Node3D) -> void:
 		hp.position = Vector3(-1.8, 0, 1.4)
 		hp.scale = Vector3(0.8, 0.8, 0.8)
 		n.add_child(hp)
-	_label(MACHINES[i].name + " St. %d" % lv, Vector3(0, 4.2 if i != 2 else 6.4, 0), n, 52)
+	_label(MACHINES[i].name + " Stufe %d" % lv, Vector3(0, 4.2 if i != 2 else 6.4, 0), n, 52)
 
 
 func _update_fab_visuals() -> void:
@@ -9589,6 +9590,7 @@ func req_prestige() -> void:
 		_set_carry_list(peer, [])
 	ship = {}
 	sync_ship.rpc(ship)
+	grossmomente.beenden()  # sonst stehen die Bäume mitten im Moment wieder da
 	new_season.rpc(season)
 	_clear_vulkan()  # Update 55: Lichtungen bleiben auch nach der neuen Saison frei
 	_clear_koenig()
@@ -10156,7 +10158,7 @@ func _invite_row(parent: Node) -> void:
 
 const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"], ["move_left", "Links"], ["move_right", "Rechts"],
 	["jump", "Springen"], ["sprint", "Rennen"], ["schleichen", "Schleichen (halten)"], ["chop", "Hacken"], ["shoot", "Waffe"], ["interact", "Benutzen"],
-	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
+	["inventory", "Rucksack"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["pfeifen", "Pfeifen (halten: Helfer rufen)"], ["juwelen", "Juwelen umstecken"], ["holztafel", "Holztafel"]]
 var rebinding := ""
 var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
@@ -11160,7 +11162,10 @@ func _selftest() -> void:
 		prog.hw[0].task = "faellen"
 		prog.hw[0].mood = 100.0
 		var hg54 := helfer_geld
-		await get_tree().create_timer(40.0).timeout
+		for w54 in 120:  # ein Träumer braucht länger als ein flinker Helfer
+			await get_tree().create_timer(1.0).timeout
+			if float(prog.get("post_earned", 0.0)) > 0.0 and helfer_geld > hg54:
+				break
 		if float(prog.get("post_earned", 0.0)) <= 0.0 or helfer_geld <= hg54:
 			fails.append("posten-geld %s %s" % [str(workers[0].get("state")) if workers.size() > 0 else "-", prog.hw[0]])
 		req_hw_post(0, Vector3.INF)

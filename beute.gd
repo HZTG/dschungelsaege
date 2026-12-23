@@ -366,7 +366,7 @@ func _process(delta: float) -> void:
 		if starter_t <= 0.0:
 			starter_t = 2.0
 			for pl in main.players_node.get_children():
-				if aexte_von(pl.player_name).is_empty() and pl.player_name != "":
+				if pl.bekannt() and aexte_von(pl.player_name).is_empty() and pl.player_name != "":
 					var a := wurf(main.unlocked_zone, 0)
 					a.erase("e")
 					a["m"] = 2  # Bart-Berta: ausgewogene Axt

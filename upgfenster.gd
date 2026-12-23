@@ -240,7 +240,7 @@ func fuellen() -> void:
 			eintraege.append(_stufe("mill", "au_blatt", "Sägemühle", main.mill_level, main.up_cap(), "Holzpreis", "x%.2f" % main.mill_mult(), "x%.2f" % main.mill_mult_at(main.mill_level + 1), main.mill_price()))
 			eintraege.append(_ausbau("muehle"))
 			if main.unlocked_zone >= 2:
-				mehr_text = "Holz-Markt"
+				mehr_text = "Holzmarkt"
 		"garage":
 			eintraege.append(_stufe("magnet", "au_magnet", "Holz-Magnet", main.magnet_level, mini(10, main.up_cap()), "Reichweite", "%d m" % int(main.magnet_r()), "%d m" % int(main.magnet_r() + 1.6), main.magnet_price(), 10))
 			var pl: int = main.papagei_lvl()
@@ -300,7 +300,7 @@ func _kopf() -> HBoxContainer:
 	match art:
 		"upgbaum":
 			titel = "Mein Upgrade-Baum" if not unterwegs else "Beim Affen-Lehrer"
-			unter = "Jeder Kauf lässt einen Juwel an deinem Ast wachsen" if not unterwegs else "Axt und Rucksack verbesserst du nur im Camp."
+			unter = "Mit jedem Kauf wächst dein Ast" if not unterwegs else "Axt und Rucksack verbesserst du nur im Camp."
 			icon = "st_erfinder"
 		"altar":
 			titel = "Ur-Altar  ·  Talente"
@@ -331,7 +331,7 @@ func _kopf() -> HBoxContainer:
 			icon = "st_werkstatt" if art == "garage" else "st_" + art
 	h.add_child(main.guistil.medaillon(icon, Color(1.0, 0.8, 0.35), 80))
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 0)
+	v.add_theme_constant_override("separation", 4)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER

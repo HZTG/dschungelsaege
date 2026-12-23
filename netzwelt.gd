@@ -14,6 +14,7 @@ const STABIL := 20.0               # so lange muss die Verbindung halten, dann z
 const MARKE := "user://wieder_rein.json"
 const MARKE_GILT := 1800.0
 const KENNUNG := "DSN1"
+const PLATZ_MS := 6000
 const AUFHEBEN_MS := 600000
 const STUECK := 4096
 const STUECK_PAUSE := 0.1
@@ -50,6 +51,8 @@ var eilig := false
 var geht_gerade := false
 var bestaetigt := {}
 var weg_t := 0.0
+var platz := Vector3.ZERO         # hierhin kam ich gerade zurück (_hinstellen)
+var platz_bis := 0
 
 
 func _ready() -> void:
@@ -114,7 +117,7 @@ func _drin() -> void:
 	if not main.in_game:
 		return
 	if wieder.get("pos") is Vector3 and main.local_player:
-		main.local_player.position = wieder.pos + Vector3(0, 0.3, 0)
+		_hinstellen(wieder.pos)
 		main.local_player.yaw = float(wieder.get("yaw", 0.0))
 	_lumi_kurz()
 	_sag("DRIN versuch=%d" % int(wieder.get("n", 0)))
@@ -406,7 +409,7 @@ func willkommen(name: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func an_platz(pos: Vector3) -> void:
 	if not wieder.has("pos") and pos.is_finite() and main.local_player:
-		main.local_player.position = pos + Vector3(0, 0.3, 0)
+		_hinstellen(pos)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -572,7 +575,18 @@ func _fertig_pruefen(sofort := false) -> void:
 			return
 
 
+## Wieder am alten Platz. Kammern und Inseln werden dort erst gebaut: so lange fällt man nicht durch den fehlenden Boden (_process)
+func _hinstellen(pos: Vector3) -> void:
+	main.local_player.position = pos + Vector3(0, 0.3, 0)
+	platz = pos
+	platz_bis = Time.get_ticks_msec() + PLATZ_MS
+
+
 func _process(delta: float) -> void:
+	if Time.get_ticks_msec() < platz_bis and main.in_game and main.local_player and main.local_player.position.y < platz.y - 0.5 \
+			and main._flat(main.local_player.position).distance_to(main._flat(platz)) < 3.0:
+		main.local_player.position.y = platz.y + 0.3
+		main.local_player.velocity = Vector3.ZERO
 	var mp := multiplayer.multiplayer_peer
 	if not main.in_game or mp == null:
 		_gast_takt(delta)

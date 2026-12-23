@@ -862,7 +862,7 @@ func nutzen(t: Array) -> void:
 func fenster(body: Node) -> void:
 	var g: Node = main.guistil
 	var z := int(st("ziel"))
-	main.overlay_title.text = "FIETE FROST"
+	main.overlay_title.text = "HAUKE FROST"
 	g.kachel(body, "opa", Color(0.45, 0.7, 0.95), "Hauke, Opas alter Freund", FIETE_SAGT[clampi(z, 0, FIETE_SAGT.size() - 1)], [], "card_max")
 	g.leiste(body, "Das könnt ihr hier machen")
 	for i in ZIELE.size():

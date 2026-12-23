@@ -147,7 +147,7 @@ func _weiter(s: int, z: int) -> void:
 		var m: float = main.zone_value(z) * GELD * main.mill_mult()
 		main.money += m
 		main._give(s, "harz", 2)
-		main._send_team(0, "%s ist glücklich! Geschichte von Zone %d geschafft: +%s Geld, 2 Baumharz für %s." % [LEUTE[z].n, z, main.fmt(m), main._pname(s)])
+		main._send_team(0, "%s ist glücklich! Geschichte von Zone %d geschafft: +%s Geld, 2 Harz für %s." % [LEUTE[z].n, z, main.fmt(m), main._pname(s)])
 	main.sync_prog.rpc(main.prog)
 	schritt_fx.rpc(z)
 
@@ -474,7 +474,7 @@ func fenster(o: Control) -> void:
 		var zl: Label = g._label(c, ("✓ " if i < nr else "%d. " % (i + 1)) + (_aufgabe(z, i) if i <= nr else "???"), 19, main.guistil.INK if i == nr else (main.guistil.GRUEN if i < nr else Color(0.5, 0.42, 0.32)), i == nr)
 		zl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		zl.custom_minimum_size.x = 520
-	g.kachel(o, "item_glaterne" if fertig(z) else "item_harz", main.guistil.GOLD, "Geschafft!" if fertig(z) else "Belohnung am Ende", "Die Laterne hier brennt jetzt für immer." if fertig(z) else "Geld und 2 Baumharz", [])
+	g.kachel(o, "item_glaterne" if fertig(z) else "item_harz", main.guistil.GOLD, "Geschafft!" if fertig(z) else "Belohnung am Ende", "Die Laterne hier brennt jetzt für immer." if fertig(z) else "Geld und 2 Harz", [])
 
 
 ## Was kann man jetzt drücken?

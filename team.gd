@@ -1020,7 +1020,7 @@ func _fill_zettel() -> void:
 		neu_fuer = ""
 	var a: Array = AUFGABEN[neu_art]
 	main.freunde._pick_row(v, "Aufgabe:", tr(a[1] % int(a[2][neu_menge])), func(d: int): neu_art = wrapi(neu_art + d, 0, AUFGABEN.size()), func(d: int): neu_menge = clampi(neu_menge + d, 0, 2))
-	main.freunde._pick_row(v, "Für:", neu_fuer if neu_fuer != "" else tr("Alle"), func(d: int): neu_fuer = namen[wrapi(namen.find(neu_fuer) + d, 0, namen.size())], func(_d: int): pass)
+	main.freunde._pick_row(v, "Für:", neu_fuer if neu_fuer != "" else tr("Alle"), func(d: int): neu_fuer = namen[wrapi(namen.find(neu_fuer) + d, 0, namen.size())], Callable())
 	g.knopf(v, "Aufgabe aufhängen", true, func(): req_zettel.rpc_id(1, neu_art, neu_menge, neu_fuer, ""))
 	var r := HBoxContainer.new()
 	r.add_theme_constant_override("separation", 10)
