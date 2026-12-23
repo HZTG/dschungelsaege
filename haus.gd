@@ -639,7 +639,7 @@ func _karte(i: int, mein: bool) -> void:
 		var hat: bool = (daten(name).get("m", {}) as Dictionary).has(k)
 		s = "[b]%s[/b]  ·  +1 Komfort\n" % MOEBEL[k][0]
 		if hat:
-			s += {"bett": "Gut geschlafen ist halb gefällt.", "ofen": "Knistert gemütlich. Nur zum Wärmen.", "axtwand": "Hier hängen eure gesammelten Äxte.", "trophaeen": "Ein Pokal für jeden Boss- und Spezialbaum, den du fällst.",
+			s += {"bett": "Gut geschlafen ist halb gefällt.", "ofen": "Knistert gemütlich. Nur zum Wärmen.", "axtwand": "Hier hängen eure gesammelten Äxte.", "trophaeen": "Ein Pokal für jeden Bossbaum und jeden besonderen Baum, den du fällst.",
 				"andenken": "Für je zwei Zonen kommt eine kleine Schnitzerei dazu.", "zaehl": "So viele Bäume hast du schon gefällt.", "tisch": "Hier wartet immer eine warme Tasse.", "teppich": "Weich und warm unter den Füßen."}[k]
 		else:
 			s += "Aus eigenem Holz: %d Holz (Stapel: %d)." % [int(MOEBEL[k][1]), int(holz(name))]

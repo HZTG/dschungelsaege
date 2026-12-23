@@ -445,7 +445,7 @@ func _aufgabe(z: int, i: int) -> String:
 		"foto":
 			return "Ein Foto in dieser Zone machen: " + ", ".join(w.motiv.map(func(m): return str(fk.fotos.MOTIV_NAME.get(m, m))))
 		"bring":
-			return "%d × %s bringen" % [int(w.n), main.ITEMS[w.item].name]
+			return "%d × %s bringen" % [int(w.n), main.sache(w.item, int(w.n))]
 		"blatt":
 			return "Ein %s-Blatt im Album haben" % main.ZONES[z].wood
 		"dick":
@@ -498,7 +498,7 @@ func _tun(c: Control, z: int) -> void:
 				main.open_overlay(""))
 		"bring":
 			var da: int = int(main.my_inv.get(w.item, 0)) + int(main.prog.get("regal", {}).get(w.item, 0))
-			hin.call("Du hast %d von %d %s (%s)." % [mini(da, int(w.n)), int(w.n), main.ITEMS[w.item].name, WOHER.get(w.item, "aus dem Wald")])
+			hin.call("Du hast %d von %d %s (%s)." % [mini(da, int(w.n)), int(w.n), main.sache(w.item, int(w.n)), WOHER.get(w.item, "aus dem Wald")])
 			main._btn(c, "Abgeben", da >= int(w.n), func(): req_reden.rpc_id(1, z, -1))
 		"blatt":
 			var hat: bool = fk.natur.blaetter.hat_zone(main.local_player.player_name, z)

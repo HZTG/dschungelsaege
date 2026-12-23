@@ -153,7 +153,7 @@ func geben(s: int, k: String) -> void:
 func zutaten(k: String) -> String:
 	var l := []
 	for z in REZEPTE[k][1]:
-		l.append("%d %s" % [int(REZEPTE[k][1][z]), str(main.ITEMS[z].name) if main.ITEMS.has(z) else str(z).capitalize()])
+		l.append("%d %s" % [int(REZEPTE[k][1][z]), main.sache(z, int(REZEPTE[k][1][z])) if main.ITEMS.has(z) else str(z).capitalize()])
 	return ", ".join(l)
 
 

@@ -736,6 +736,8 @@ func fenster(kind: String, body: Node) -> void:
 	var r: GridContainer = g.raster(body, 3)
 	for i in FARBEN.size():
 		var b: Button = g.knopf(r, FARBEN[i][0], true, func(): _waehle("farbe", i))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.custom_minimum_size.y = 46
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = FARBEN[i][1]
 		sb.set_corner_radius_all(12)
@@ -748,7 +750,8 @@ func fenster(kind: String, body: Node) -> void:
 	g.leiste(body, "Figur vorne am Bug")
 	var r2: GridContainer = g.raster(body)
 	for i in FIGUREN.size():
-		g.knopf(r2, ("✓ " if i == int(st("bug")) else "") + tr(FIGUREN[i]), true, func(): _waehle("bug", i))
+		var kn: Button = g.knopf(r2, ("✓ " if i == int(st("bug")) else "") + tr(FIGUREN[i]), true, func(): _waehle("bug", i))
+		kn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var w: Dictionary = st("wer", {})
 	if not w.is_empty():
 		var z := []

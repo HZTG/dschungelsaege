@@ -26,10 +26,6 @@ var ballon: Node3D
 var windsack: Node3D
 
 
-static func in_halle(k: String) -> bool:
-	return BUCHT.has(k)
-
-
 func bauen() -> void:
 	for h in LP.HALLEN:
 		var e: Array = LP.HALLEN[h]
