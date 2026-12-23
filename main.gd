@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 167  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 168  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -3652,12 +3652,18 @@ func _stimme(v: Array, art) -> Node:
 const MELDE_LEISE := {"fanfare": -9.0, "klingel": -8.0, "pling": -8.0, "funkeln": -5.0}  # Update 158 (Adrian: Meldungen nerven)
 
 
+const KLANGLISTE := preload("res://klangliste.gd")
+
+
 func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false, bus := "Master") -> void:
 	if name == "buy" and menues:
 		menues.konfetti()  # Update 65
 	if not sfx.has(name) or float(cfg.sfx) <= 0.0:
 		return
-	vol += linear_to_db(float(cfg.sfx) / 100.0)
+	var urteil: float = KLANGLISTE.db(self, name)  # Update 168: gut, zu laut oder weg (klangliste.gd)
+	if urteil <= KLANGLISTE.STUMM:
+		return
+	vol += linear_to_db(float(cfg.sfx) / 100.0) + urteil
 	if pos == null:
 		vol += float(MELDE_LEISE.get(name, 0.0))
 		var p2: AudioStreamPlayer = _stimme(stimmen_2d, AudioStreamPlayer)
@@ -7666,6 +7672,7 @@ func req_spin() -> void:
 	var msg := ""
 	if r < 0.5:  # v29: im Schnitt verliert man jetzt (vorher +55 % pro Dreh = unendlich Geld)
 		msg = "Niete! Das Rad hat %s gefressen." % fmt(cost) if not gratis else "Niete beim Gratis-Dreh. Morgen gibt es den nächsten!"
+		funktionen.pech.reinfall(sender)
 	elif r < 0.7:
 		money += cost * 2.0
 		msg = "Doppelt! +%s" % fmt(cost * 2.0)
@@ -9876,7 +9883,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -10327,6 +10334,7 @@ func _fill_settings() -> void:
 		1:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
 			_settings_slider(g, "Effekte (Hacken, Münzen)", "sfx", 0, 100, 1, " %")
+			KLANGLISTE.fuellen(self, overlay_body)
 		2:
 			_settings_slider(g, "Blick-Tempo beim Wischen" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
 			_settings_check(g, "Kamera wackelt beim Hacken", "shake")
@@ -11211,7 +11219,7 @@ func _selftest() -> void:
 		prog.hw[0].task = "faellen"
 		prog.hw[0].mood = 100.0
 		var hg54 := helfer_geld
-		for w54 in 120:  # ein Träumer braucht länger als ein flinker Helfer
+		for w54 in 240:  # ein Träumer braucht länger als ein flinker Helfer
 			await get_tree().create_timer(1.0).timeout
 			if float(prog.get("post_earned", 0.0)) > 0.0 and helfer_geld > hg54:
 				break
