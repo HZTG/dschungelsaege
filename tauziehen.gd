@@ -406,15 +406,15 @@ func malen(c: Control, g: Vector2) -> void:
 	var creme := Color(1, 0.95, 0.84)
 	var mitte := HORIZONTAL_ALIGNMENT_CENTER
 	if phase == "warte":
-		schrift(c, tr("Gleich geht es los! %d von 4 am Tau") % leute.size(), Vector2(0, 84), 26, gold, g.x, mitte)
+		schrift(c, tr("Gleich geht es los! %d von 4 am Tau" % leute.size()), Vector2(0, 84), 26, gold, g.x, mitte)
 		return
 	var ich: bool = ich_id() in leute
 	var y := 60.0
-	c.draw_line(Vector2(90, y), Vector2(g.x - 90, y), Color(0.8, 0.66, 0.42), 9.0)
+	c.draw_line(Vector2(120, y), Vector2(g.x - 120, y), Color(0.8, 0.66, 0.42), 9.0)
 	c.draw_line(Vector2(g.x * 0.5, y - 17), Vector2(g.x * 0.5, y + 17), creme, 3.0)
-	c.draw_circle(Vector2(g.x * 0.5 - zeig * (g.x * 0.5 - 100.0), y), 13.0, Color(0.87, 0.25, 0.18))
+	c.draw_circle(Vector2(g.x * 0.5 - zeig * (g.x * 0.5 - 130.0), y), 13.0, Color(0.87, 0.25, 0.18))
 	schrift(c, tr("Ihr"), Vector2(24, y + 8), 22, Color(0.55, 0.75, 1.0))
-	schrift(c, tr("Affen"), Vector2(g.x - 84, y + 8), 22, Color(1.0, 0.6, 0.5))
+	schrift(c, tr("Affen"), Vector2(g.x - 116, y + 8), 20, Color(1.0, 0.6, 0.5), 100, HORIZONTAL_ALIGNMENT_RIGHT)
 	var t := tr("Gleich! Halte [E], um zu ziehen.") if uhr < 0.0 else (tr("Die Affen ziehen! Spar deine Puste.") if stark else tr("Jetzt! Sie schnaufen, zieht!"))
 	schrift(c, t, Vector2(0, 32), 24, gold if uhr < 0.0 else (Color(1.0, 0.6, 0.45) if stark else Color(0.6, 1.0, 0.5)), g.x, mitte)
 	if ich:

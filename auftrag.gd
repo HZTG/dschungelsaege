@@ -189,7 +189,7 @@ func _aufloesen() -> void:
 	var zeilen := []
 	for g in d.l:
 		var n := str(g[0])
-		zeilen.append([n, int(geheim[n][0]), punkte(n) if int(g[1]) < 0 else -1, float(geheim[n][1]) >= float(TUN[geheim[n][0]][2])])
+		zeilen.append([n, int(geheim[n][0]), punkte(n) if int(g[1]) < 0 else -1, int(float(geheim[n][1]) >= float(TUN[geheim[n][0]][2]))])
 	for p in main.players_node.get_children():
 		var id := int(p.peer_id)
 		var n: String = main._pname(id)
@@ -404,7 +404,7 @@ func fill() -> void:
 		_fill_raten(g, body, d)
 		return
 	if mein >= 0 and ph() == "tag":
-		g.kachel(body, "item_seite", g.GOLD, "Dein geheimer Auftrag", "[b]%s[/b]\n%s" % [tr(TUN[mein][0]), tr("Geschafft! Lass dir nichts anmerken.") if mein_n >= float(TUN[mein][2]) else tr("Bis jetzt: %d von %d %s") % [int(mein_n), int(TUN[mein][2]), tr(TUN[mein][3])]], [], "card_max", -1, true)
+		g.kachel(body, "item_seite", g.GOLD, "Dein geheimer Auftrag", "[b]%s[/b]\n%s" % [tr(TUN[mein][0]), tr("Geschafft! Lass dir nichts anmerken.") if mein_n >= float(TUN[mein][2]) else tr("Bis jetzt: %d von %d %s" % [int(mein_n), int(TUN[mein][2]), tr(TUN[mein][3])])], [], "card_max", -1, true)
 		g.hinweis(body, "Erzähl es keinem! Pass lieber auf, was die anderen am Lagerfeuer-Platz Seltsames tun. Heute Abend wird hier geraten.")
 		return
 	g.hinweis(body, "Jeder zieht einen lustigen Auftrag, von dem die anderen nichts wissen. Leute aus dem Camp machen auch mit. Abends wird geraten, wer was tun musste.")
@@ -414,14 +414,14 @@ func fill() -> void:
 		g.leiste(body, "Das war beim letzten Mal")
 		var ra: GridContainer = g.raster(body)
 		for z in d.ende:
-			g.kachel(ra, "helfer0", Color(0.6, 0.85, 0.5) if z[3] else Color(0.8, 0.7, 0.55), g.roh(str(z[0])), tr(TUN[int(z[1])][1]) + ("\n[b]" + tr("%d Punkte") % int(z[2]) + "[/b]" if int(z[2]) >= 0 else ""), [])
+			g.kachel(ra, "helfer0", Color(0.6, 0.85, 0.5) if z[3] else Color(0.8, 0.7, 0.55), g.roh(str(z[0])), tr(TUN[int(z[1])][1]) + ("\n[b]" + tr("%d Punkte" % int(z[2])) + "[/b]" if int(z[2]) >= 0 else ""), [])
 
 
 func _fill_raten(g: Node, body: VBoxContainer, d: Dictionary) -> void:
 	var ich: String = fk.ich()
 	var dabei: bool = d.l.any(func(x): return str(x[0]) == ich)
 	g.hinweis(body, "Wer hatte welchen Auftrag? Du hast bei jedem nur einen Versuch." if dabei else "Du hattest heute keinen Umschlag. Morgen kannst du mitraten.")
-	var ra: GridContainer = g.raster(body)
+	var ra: GridContainer = g.raster(body, 1)
 	for i in d.l.size():
 		if str(d.l[i][0]) == ich:
 			continue

@@ -643,7 +643,7 @@ func hinweis() -> String:
 		geht = false
 		_umriss()
 		return ""
-	if text == "" and str(ziel[0]) != "dorf" and not "nix" in ziel:  # "nix": verwandelt (grossmomente.gd)
+	if text == "" and str(ziel[0]) != "dorf" and not "nix" in ziel and not "takt" in ziel:  # "nix": verwandelt (grossmomente.gd)
 		text = _grund()
 	geht = "[E]" in text or main.fish_state != ""
 	_umriss()

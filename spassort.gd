@@ -45,6 +45,8 @@ func ort_da() -> bool:
 		return true
 	if offen():
 		fk.setzen(self, 3.0)
+		if node.visible and main.baustellen:
+			main.baustellen._wiese()  # jetzt liegt hier auch Kies
 	return node.visible
 
 

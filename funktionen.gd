@@ -212,6 +212,11 @@ const SPASS_TIPPS := [
 ]
 
 
+## Plätze im Lagerplan, auf denen noch nichts steht (dort bleibt Wiese)
+func spass_zu() -> Array:
+	return SPASS_TIPPS.filter(func(t): return get(t[0]).node and not get(t[0]).node.visible).map(func(t): return str(get(t[0]).name))
+
+
 func spass_tipps() -> Array:
 	return SPASS_TIPPS.filter(func(t): return get(t[0]).offen()).map(func(t): return t[1])
 

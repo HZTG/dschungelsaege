@@ -383,6 +383,7 @@ func _wiese() -> void:
 	if headless or alle:
 		return
 	var ohne: Array = name_zu.keys().filter(func(nm): return not steht(name_zu[nm]) and main.unlocked_zone < int(BAU[name_zu[nm]][1]))
+	ohne.append_array(main.funktionen.spass_zu() if main.funktionen else [])  # Update 169
 	var plan: Dictionary = LP.PLAN.duplicate(true)
 	wiese_aufgaben.append(WorkerThreadPool.add_task(func():
 		var bild: Image = LP.maske_bild(ohne, plan)

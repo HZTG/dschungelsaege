@@ -8716,7 +8716,7 @@
 "Die Leute werfen Münzen und eine Banane: %s.": "People throw coins and a banana: %s.",
 "%s: %d von 30 Punkten für %s.": "%s: %d of 30 points for %s.",
 "Singen": "Sing",
-"Schief!": "Off key!",
+"Schief!": "Off tune!",
 "Genau!": "Perfect!",
 "Karaoke": "Karaoke",
 "Alle zusammen": "All together",
@@ -8857,5 +8857,9 @@
 "Tipp: Wer am Lagerfeuer etwas Seltsames tut, hat vielleicht einen geheimen Auftrag. Merk es dir bis zum Abend.": "Tip: Anyone doing something odd by the campfire may have a secret task. Remember it until evening.",
 "Tipp: Beim Tauziehen spart man Puste, solange die Affen ziehen. Wenn sie schnaufen, zieht ihr alle zusammen.": "Tip: In the tug of war, save your breath while the monkeys pull. When they puff, all pull together.",
 "Geheime Aufträge": "Secret tasks",
-"Blau gegen Rot": "Blue against Red"
+"Blau gegen Rot": "Blue against Red",
+"Ein Stamm rollt auf zehn Fässer": "One log rolls at ten barrels",
+"Lustige Aufgaben, abends wird geraten": "Funny tasks, guessing in the evening",
+"Wer stapelt den schöneren Holzstapel?": "Who builds the nicer woodpile?",
+"Ihr gegen die Affen": "You against the monkeys"
 }

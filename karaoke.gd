@@ -563,12 +563,12 @@ func _frosch(k: int, delta: float, puls: float) -> void:
 	(d.fr as Node3D).scale = Vector3(g * (1.0 + 0.1 * s), g * (1.0 - 0.12 * s), g * (1.0 + 0.1 * s))
 	if phase != "noten" or noten.size() < 3:
 		return
-	var hoch := clampf((noten_t - 0.7 - k * 1.1) / 0.28, 0.0, 1.0)
+	var hoch := clampf((noten_t - 0.7 - k * 1.6) / 0.28, 0.0, 1.0)
 	if hoch > 0.0 and not d.kelle.visible:
 		d.kelle.visible = true
 		d.zahl.text = str(int(noten[k]))
 		fk.campmusik.klinge(fk.campmusik.FROSCH, 52 + int(noten[k]) * 2, n.position, 0.0, 420)
-		sagt(d, 1.75, tr(JURY_NAME[k]) + ": " + tr(LOB[0 if int(noten[k]) >= 8 else (1 if int(noten[k]) >= 5 else 2)][k]), 5.0)
+		sagt(d, 1.75, tr(JURY_NAME[k]) + ": " + tr(LOB[0 if int(noten[k]) >= 8 else (1 if int(noten[k]) >= 5 else 2)][k]), 1.55 if k < 2 else 3.0)
 		if k == 2:
 			var summe: int = int(noten[0]) + int(noten[1]) + int(noten[2])
 			main.play_sfx("fanfare" if summe >= 22 else "klatsch", node.global_position, -2.0)
@@ -704,7 +704,9 @@ func target(_p: Vector3) -> Array:
 	return ["mikro"] if fk.schaut(node.global_position + Vector3(0, 1.1, 0), 4.2, 0.88) else []
 
 
-func prompt(_t: Array) -> String:
+func prompt(t: Array) -> String:
+	if t[0] == "takt":
+		return ""
 	return "[E] Karaoke mit der Band" if phase == "" else "[E] Mitsingen!"
 
 
@@ -726,7 +728,7 @@ func fill() -> void:
 		var nr_: int = i
 		var txt := tr(LIEDER[i].wie)
 		if d.has(str(i)):
-			txt += "\n" + tr("Rekord: [b]%d von 30[/b] von %s") % [int(d[str(i)][0]), g.roh(str(d[str(i)][1]))]
+			txt += "\n" + tr("Rekord: [b]%d von 30[/b] von %s" % [int(d[str(i)][0]), g.roh(str(d[str(i)][1]))])
 		g.kachel(ra, LIEDER[i].bild, [g.GOLD, Color(0.95, 0.6, 0.35), Color(0.55, 0.65, 0.95), Color(0.5, 0.8, 0.4)][i], LIEDER[i].t, txt, [["Singen", phase == "" and not main.band_pause(), func(): req_start.rpc_id(1, nr_)]])
 	if main.band_pause():
 		g.hinweis(body, "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder.")
@@ -755,6 +757,7 @@ func selbsttest() -> Array:
 			rosi += int(s.ev[k + 1] == main.juke.SATZ.ROSI)
 		if rosi < toene.size() * 0.9:
 			f.append("karaoke Lied %d: Rosi singt %d von %d" % [i, rosi, toene.size()])
+	_laden(0)
 	saenger = [1, 7]
 	if dran(0) != 1 or dran(2) != 0 and not zeilen[2].alle and dran(2) == dran(3):
 		f.append("karaoke reihum")
