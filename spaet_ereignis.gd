@@ -5,7 +5,7 @@ extends "res://spaet_ding.gd"
 ## Stand: prog.spaet.er {"21": [Kapitel 0..3, Bäume]}, prog.spaet.wz {"21": 1}
 
 const LG := "res://models/letzte.glb"
-const NOETIG := {21: [130, 220, 260], 22: [130, 220, 260], 123: [110, 180, 220], 24: [70, 120, 140], 25: [90, 130, 160]}  # Bäume je Kapitel, nach der Messung mit dem Prüf-Spieler (etwa 420 Bäume je Stunde): das dritte Kapitel liegt noch vor dem Wächter
+const NOETIG := {21: [130, 150, 170], 22: [130, 150, 170], 123: [110, 180, 220], 24: [70, 120, 140], 25: [90, 130, 160]}  # Bäume je Kapitel, nach der Messung mit dem Prüf-Spieler (etwa 420 Bäume je Stunde): das dritte Kapitel liegt noch vor dem Wächter
 const LOHN := [25.0, 25.0, 80.0]   # x Holzwert der Zone
 const REICH := 4.6
 
