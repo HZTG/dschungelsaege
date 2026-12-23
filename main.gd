@@ -6604,11 +6604,8 @@ func _on_peer_connected(id: int) -> void:
 	if world_event != "":
 		set_event.rpc_id(id, world_event, event_left)
 	if draussen:
-<<<<<<< HEAD
 		draussen.himmel.an_neuen(id)
-=======
 		draussen.bahn.an_neuen(id)  # Update 172
->>>>>>> ue-fein
 		draussen.ecken.an_neuen(id)  # nach dem Wald: Harz sitzt auf gefällten Bäumen
 	var broken := PackedInt32Array()
 	for oi in ore_state.size():
