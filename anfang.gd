@@ -266,8 +266,9 @@ func _figur_auf() -> void:
 	phase = "figur"
 	_ausweichen(multiplayer.get_unique_id())
 	_hinstellen(true)
-	var u := _raus(baum)
 	var p: Vector3 = main.local_player.global_position
+	var u := _freier_blick(p)
+	main.local_player.yaw = atan2(u.x, u.z)
 	if kam == null:
 		kam = Camera3D.new()
 		kam.fov = 45.0
@@ -312,6 +313,16 @@ func _figur_auf() -> void:
 	_knopf(u2, "Überrasch mich!", 22, Vector2(190, 68), _wuerfeln)
 	_knopf(u2, "Fertig!", 30, Vector2(200, 68), _figur_zu).grab_focus()
 	_brett_groesse()
+
+
+## Aus dieser Richtung (Kamera nach Figur) steht kein Baum vor der Figur
+func _freier_blick(p: Vector3) -> Vector3:
+	var u := _raus(baum)
+	for w in [0.0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1.0, -1.0, 1.25, -1.25]:
+		var d := u.rotated(Vector3.UP, w)
+		if not _laterne(p - d * 4.4, p, 0.9) and not [0.25, 0.4, 0.55, 0.7, 0.85, 1.0].any(func(f): return main._tree_near(p - d * 4.4 * f, 0.75)):
+			return d
+	return u
 
 
 func _knopf(parent: Node, text: String, gr: int, mass: Vector2, cb: Callable) -> Button:
@@ -439,6 +450,7 @@ func _opa_da(p: Vector3, ry: float) -> void:
 	opa.n.rotation.y = ry
 	opa.n.visible = true
 	opa.axt.visible = true
+	_opa_hand("arm_r")
 	if main.geschichten.opa:  # am Feuer sitzt er so lange nicht
 		main.geschichten.opa.visible = false
 
@@ -450,8 +462,15 @@ func _opa_weg() -> void:
 		main.geschichten.opa.visible = true
 
 
+## In welcher Hand er die Axt trägt
+func _opa_hand(arm: String) -> void:
+	opa["gib"] = arm
+	opa["frei"] = "arm_l" if arm == "arm_r" else "arm_r"
+	(opa.axt as Node3D).reparent(opa[arm], false)
+
+
 func _opa_arm(arm: float, axt: float) -> void:
-	(opa.arm_r as Node3D).rotation.x = arm
+	(opa[opa.gib] as Node3D).rotation.x = arm
 	(opa.axt as Node3D).rotation.x = axt
 
 
@@ -499,6 +518,8 @@ func opa_kommt(peer: int, stumpf: Vector3) -> void:
 	if ort == Vector3.INF or not main.film.kann():
 		return
 	gang.film = true
+	if (ort - mitte).dot(-zu.cross(Vector3.UP)) < 0.0:
+		_opa_hand("arm_l")  # die Hand auf der Kamera-Seite, sonst verdeckt er die Axt
 	_busch_weg(mitte, 2.4)
 	_busch_weg(mitte.lerp(ort, 0.7), 2.0)
 	pl.yaw = atan2(-zu.x, -zu.z)
@@ -554,10 +575,12 @@ func _seite(mitte: Vector3, zu: Vector3) -> Vector3:
 				for f in [0.2, 0.4, 0.6, 0.8]:
 					if main._tree_near(o.lerp(ziel, f), 0.15):
 						s += 1.0
+					elif main._tree_near(o.lerp(ziel, f), 0.45):  # verdeckt eine Schulter
+						s += 0.5
 			if s < bs and raum.intersect_ray(PhysicsRayQueryParameters3D.create(o, mitte + (o - mitte) * 0.25, 1)).is_empty():
 				bs = s
 				best = o
-	return best if bs < 3.0 else Vector3.INF
+	return best if bs < 4.0 else Vector3.INF
 
 
 func _opa_tick(delta: float) -> void:
@@ -581,12 +604,12 @@ func _opa_tick(delta: float) -> void:
 	var s := sin(t * 7.5) * 0.55 if lauf else 0.0
 	(opa.bein_l as Node3D).rotation.x = s
 	(opa.bein_r as Node3D).rotation.x = -s
-	(opa.arm_l as Node3D).rotation.x = -s * 0.7
+	(opa[opa.frei] as Node3D).rotation.x = -s * 0.7
 	n.position.y += absf(s) * 0.06
 	var geben := smoothstep(3.7, 4.4, t)
 	(opa.kopf as Node3D).rotation.x = -0.12 + 0.1 * sin(t * 9.0) * float(t < 1.6)
 	if t < GABE:
-		_opa_arm(lerpf(0.5, 1.5, geben) + s * 0.2 * (1.0 - geben), lerpf(-0.5, -0.4, geben))
+		_opa_arm(lerpf(0.5, 1.5, geben) + s * 0.2 * (1.0 - geben), lerpf(-0.5, -1.75, geben))  # die Axt bleibt aufrecht, sonst steckt sie in seinem Bart
 	else:
 		if (opa.axt as Node3D).visible:
 			opa.axt.visible = false
@@ -596,7 +619,7 @@ func _opa_tick(delta: float) -> void:
 				main.play_sfx("fanfare", null, -4.0)
 				if not gang.film:
 					main.show_banner("OPAS AXT", "Schwer, schartig und uralt. Jetzt gehört sie dir.")
-		(opa.arm_r as Node3D).rotation.x = lerpf((opa.arm_r as Node3D).rotation.x, 2.6 + sin(t * 10.0) * 0.3 if t < 7.4 and t > 6.4 else -s * 0.7, minf(1.0, delta * 8.0))
+		(opa[opa.gib] as Node3D).rotation.x = lerpf((opa[opa.gib] as Node3D).rotation.x, 2.6 + sin(t * 10.0) * 0.3 if t < 7.4 and t > 6.4 else -s * 0.7, minf(1.0, delta * 8.0))
 	if gang.wort < OPA_SZENE.size() and t > OPA_SZENE[gang.wort][0]:
 		var w: String = OPA_SZENE[gang.wort][1]
 		gang.wort += 1
@@ -668,7 +691,7 @@ func saege(bank: Node3D) -> bool:
 			var w := (t - 4.5) * 0.35
 			return [fp + vorn.rotated(Vector3.UP, w) * lerpf(3.0, 3.7, (t - 3.0) / 3.0) + Vector3(0, 0.5, 0), fp + Vector3(0, 1.75, 0)]
 		var k := smoothstep(6.0, 13.5, t)
-		return [fp + vorn.rotated(Vector3.UP, lerpf(0.95, 0.45, k)) * lerpf(4.0, 6.2, k) + Vector3(0, lerpf(1.4, 2.7, k), 0), fp + vorn * 0.8 + Vector3(0, 1.05, 0)]
+		return [fp + vorn.rotated(Vector3.UP, lerpf(0.75, 0.45, k)) * lerpf(4.9, 6.2, k) + Vector3(0, lerpf(2.9, 2.7, k), 0), fp + vorn * 0.8 + Vector3(0, 1.05, 0)]
 	var tick := func(t: float) -> void:
 		requisit.visible = t > 6.0
 		if merk.n == 0 and t > 3.0:

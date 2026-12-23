@@ -166,9 +166,10 @@ func errichten() -> void:
 		return
 	var t: Callable = insel.teil
 	var boden: MeshInstance3D = t.call("Wehe1", node)
-	boden.mesh = main.glb_mesh("res://models/inseln.glb", "Insel")
+	boden.mesh = _boden_mesh()
 	boden.scale = Vector3(R, 1, R)
-	var schnee: StandardMaterial3D = main._mat(Color(0.88, 0.93, 1.0)).duplicate()
+	var schnee: StandardMaterial3D = main._mat(Color(0.88, 0.96, 1.08)).duplicate()
+	schnee.albedo_texture = load("res://textures/mix_haut.png")   # feines Korn, die grobe Kachel flimmerte auf Weiß
 	schnee.uv1_triplanar = true
 	schnee.uv1_world_triplanar = true
 	for i in boden.mesh.get_surface_count():
@@ -234,6 +235,23 @@ func errichten() -> void:
 	flocken.preprocess = 6.0
 	insel.wrack.errichten(node)
 	zeigen()
+
+
+## Die Insel aus inseln.glb mit steiler Küste bis zum Meeresboden, sonst sieht man sie beim Tauchen von unten
+func _boden_mesh() -> ArrayMesh:
+	var alt: Mesh = main.glb_mesh("res://models/inseln.glb", "Insel")
+	var neu := ArrayMesh.new()
+	for i in alt.get_surface_count():
+		var a := alt.surface_get_arrays(i)
+		var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		for k in v.size():
+			var r := Vector2(v[k].x, v[k].z).length()
+			var f := (1.0 + (r - 1.0) * 0.2) / r if r > 1.0 else 1.0
+			v[k] = Vector3(v[k].x * f, v[k].y if v[k].y > -1.1 else TIEF - 0.3, v[k].z * f)
+		a[Mesh.ARRAY_VERTEX] = v
+		neu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		neu.surface_set_material(i, alt.surface_get_material(i))
+	return neu
 
 
 func _scheibe(p: Vector3, r: float, c: Color, h: float, rau: float) -> void:
@@ -940,7 +958,6 @@ func posen(sp: Array) -> void:
 	sp.append(["winter_ping", func():
 		await _pose(Vector3(6, 0.2, 9.5), Vector3(6, 0, 0), -0.12)
 		main.local_player.chopping = true])
-	sp.append(["winter_oben", _pose.bind(Vector3(20, 34, 62), Vector3(0, 0, 0), -0.5)])
 	sp.append(["winter_schnee", func():
 		await _pose(baeume[0].p + Vector3(3.4, 0.3, 3.4), baeume[0].p, 0.12)
 		baum_hieb(0, 1, 1)

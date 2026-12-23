@@ -54,7 +54,7 @@ func errichten(eltern: Node3D) -> void:
 	var t: Callable = insel.teil
 	var fl: Node3D = t.call("TauchFloss", eltern, FLOSS)
 	insel.kiste(Vector3(3.9, 0.55, 3.9), FLOSS + Vector3(0, 0.02, 0), eltern)
-	var l: Label3D = insel.d.schild("TAUCHEN", fl, Vector3(-1.05, 2.3, 1.545), 56, Color(1, 0.97, 0.9))
+	var l: Label3D = insel.d.schild("TAUCHEN", fl, Vector3(-0.98, 2.3, 1.545), 40, Color(1, 0.97, 0.9))
 	l.visibility_range_end = 60.0
 	# Meeresboden zum Anschauen (der feste liegt in main._build_inseln)
 	var bo := MeshInstance3D.new()
@@ -181,7 +181,7 @@ func _tauch_bild(delta: float, lp: Node3D) -> void:
 	ebene.get_node("Blau").visible = unter
 	balken.value = luft / luft_max()
 	balken.modulate = Color(1, 0.55, 0.45) if luft < 6.0 and int(uhr * 4.0) % 2 == 0 else Color.WHITE
-	blasen.position = lp.global_position - ort() + Vector3(0, 1.7, 0)
+	blasen.position = lp.global_position - ort() + Vector3(-sin(lp.yaw), 1.1, -cos(lp.yaw))   # vor dem Mund, nicht in der Kamera
 	blasen.emitting = lp.global_position.y < -1.4
 	glucker -= delta
 	if glucker <= 0.0 and blasen.emitting:
@@ -199,7 +199,7 @@ func _tauch_bild(delta: float, lp: Node3D) -> void:
 
 ## true = der Spieler ist im Wasser und wird hier bewegt
 func schwimmt(p: CharacterBody3D, delta: float) -> bool:
-	var im: bool = p.global_position.z < insel.ort.M.z + 100.0 and insel.fahrt.is_empty() and p.global_position.y < (-0.75 if not taucht else 0.4) and insel.ort.hier(p.global_position)
+	var im: bool = p.global_position.z < insel.ort.M.z + 100.0 and insel.fahrt.is_empty() and p.global_position.y < (-0.75 if not taucht else -0.3) and insel.ort.hier(p.global_position)
 	if not im:
 		if taucht:
 			_ende()

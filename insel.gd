@@ -99,6 +99,11 @@ func offen() -> bool:
 	return main.inseln_open()
 
 
+## Licht und Nebel in kaltem Blau statt in der Farbe der letzten Zone (zonen.licht_ziel)
+func winterlich() -> bool:
+	return not fahrt.is_empty() or ort.node != null and main.local_player != null and ort.hier(main.local_player.global_position)
+
+
 func schiff_fertig() -> bool:
 	return int(st("teil")) >= TEILE.size()
 
@@ -523,7 +528,7 @@ func _see_bauen(hin: bool) -> void:
 		var pi: Node3D = null
 		if k % 2 == 0:
 			pi = ort.pinguin(b, k == 0)
-			pi.position = Vector3(0.6, 4.25, 0) * (1.0 + 0.35 * (k % 3))
+			pi.position = Vector3(0, 3.88, 0) * (1.0 + 0.35 * (k % 3))
 		berge.append({"n": b, "p": pi, "z": -60.0 - k * 34.0, "x": (17.0 + 5.0 * (k % 3)) * (1.0 if k % 2 == 0 else -1.0)})
 	var wm := SphereMesh.new()   # flache Wellenkämme, ziehen vorbei
 	wm.radius = 1.0
@@ -537,7 +542,7 @@ func _see_bauen(hin: bool) -> void:
 	wellen = MultiMeshInstance3D.new()
 	wellen.multimesh = mm
 	wellen.custom_aabb = AABB(Vector3(-70, -3, -110), Vector3(140, 8, 170))
-	wellen.material_override = main.water_mat(0.0)
+	wellen.material_override = main._mat(Color(0.7, 0.9, 1.0))   # helle Kämme, dunkles Wasser sah aus wie Steine
 	wellen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	see.add_child(wellen)
 	for sx: float in [1.0, -1.0]:   # Gischt am Bug
@@ -592,7 +597,7 @@ func _see_bild(delta: float) -> void:
 		var z := fposmod(k * 37.7 + uhr * tempo, 160.0) - 100.0
 		var x := (4.6 + fposmod(k * 13.3, 52.0)) * (1.0 if k % 2 == 0 else -1.0)
 		var gr := 0.75 + 0.5 * sin(k * 2.1)
-		wellen.multimesh.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3(3.6 * gr + 1.0, 0.55 + 0.35 * sin(uhr * 1.6 + k), 1.1)), Vector3(x, -0.12, z)))
+		wellen.multimesh.set_instance_transform(k, Transform3D(Basis.from_scale(Vector3(2.4 * gr + 0.8, 0.3 + 0.16 * sin(uhr * 1.6 + k), 0.42)), Vector3(x, -0.12, z)))
 	kueste.position.z = lerpf(-240.0, -58.0, smoothstep(0.0, 1.0, clampf(t / float(fahrt.dauer), 0.0, 1.0)))
 	if main.local_player.global_position.y < SEE.y - 0.5:   # über Bord geht nicht, aber sicher ist sicher
 		main.local_player.global_position = SEE + Vector3(0, DECK + 0.3, 1.0)
@@ -830,7 +835,7 @@ func posen() -> void:
 			main.open_overlay("")
 			da.teil = n
 			da.holz = 12
-			main._pose(WERFT + Vector3(-9, 0.5, 15), WERFT + Vector3(0, 3, 0), 0.08)
+			main._pose(WERFT + Vector3(-5, 0.5, 11.5), WERFT + Vector3(0, 3, 0), 0.08)
 			await get_tree().create_timer(1.5).timeout])
 	sp.append(["winter_see", _pose_see.bind(Vector3(0.6, DECK + 0.1, 2.2), 0.25, 9.0)])
 	sp.append(["winter_see2", _pose_see.bind(Vector3(1.6, DECK + 0.1, -3.0), -1.2, 9.0)])

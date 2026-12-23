@@ -424,6 +424,7 @@ func posen(sp: Array) -> void:
 		main.won = true
 		d().plan = ["affen", "gross"]
 		main._pose(main.SPAWN, main._flat(main.CENTER), 0.0)
+		main.upgf.mehr = true            # die Regeln stehen auf dem großen Blatt
 		main.open_overlay("altar")
 		await get_tree().create_timer(0.8).timeout])
 	sp.append(["winter_wild", func():

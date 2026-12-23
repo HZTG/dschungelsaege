@@ -134,7 +134,7 @@ static func selbsttest() -> Array:
 	KOPIE.ordner = "user://umzug_probe"
 	DirAccess.make_dir_recursive_absolute(KOPIE.ordner)
 	var prog := {}
-	KOPIE.anfang(prog, "Adrian")
+	KOPIE.anfang(prog, "Opa")
 	KOPIE.weiter(prog)
 	var datei := KOPIE.ordner + "/eigene.json"
 	SPEICHER.schreiben(datei, KOPIE._probe(prog, 12.0))
@@ -143,7 +143,7 @@ static func selbsttest() -> Array:
 	prog.welt.wer = "dddddddddddddddd"      # kommt vom anderen Gerät
 	SPEICHER.schreiben(datei, KOPIE._probe(prog, 34.0))
 	var roh := packen(datei)
-	var a := [auspacken(roh, []), auspacken(roh, []), auspacken(PackedByteArray([1, 2, 3]), []), auspacken(KOPIE.packen("[1]"), [])]
+	var a := [auspacken(roh, []), auspacken(roh, []), auspacken(PackedByteArray([1, 2, 3]), []), auspacken(KOPIE.packen("[]"), [])]
 	if a != ["neu", "gleich", "schlecht", "schlecht"]:
 		f.append("umzug %s" % [a])
 	for d in KOPIE._dateien():
