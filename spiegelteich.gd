@@ -186,7 +186,7 @@ func _process(delta: float) -> void:
 	auge.global_transform = c.global_transform
 	var ri := l.normalized() if l.length() > 0.1 else Vector3.BACK
 	var u := Time.get_ticks_msec() * 0.001
-	ich.n.position = node.position + ri * 0.35 + Vector3(0, TIEF, 0)
+	ich.n.position = node.position + ri * -0.5 + Vector3(0, TIEF, 0)
 	ich.n.rotation.y = atan2(-ri.x, -ri.z)
 	ich.n.rotation.x = 0.0
 	ich.k.rotation.x = 0.3  # lehnt sich zurück, schaut nach oben
