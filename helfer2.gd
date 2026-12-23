@@ -12,7 +12,7 @@ var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/helfer2.glb"
 const ALT_UPG := {"fleiss": [1000.0, 1.7], "offline": [10000.0, 2.0]}  # Grundpreis, Faktor der entfernten Upgrades
 const SAEGE_ZEIT := 5.0
-const STAPEL_MAX := 12
+const STAPEL_MAX := 24
 const PLATZ := AABB(Vector3(-1.1, 0.05, -1.5), Vector3(4.9, 2.2, 3.0))
 const SAEGE_SLOT := [Vector3(0.25, 0, 0.95), Vector3(0.25, 0, -0.95)]
 const STAPEL_SLOT := [Vector3(2.3, 0, 0.85), Vector3(2.3, 0, -0.85)]
@@ -23,6 +23,8 @@ const LAUNEN := ["froh", "ok", "muede", "grummel"]
 var node: Node3D
 var saege: MeshInstance3D
 var bretter: Array = []
+var gezeigt := -1             # so viele Bretter liegen gerade zu sehen auf dem Stapel
+var stapel_t := 0.0
 var licht: OmniLight3D
 var saegt := 0.0
 var platz_t := 0.0
@@ -126,6 +128,7 @@ func bauen() -> void:
 	_teil("Stapelbett", STAPEL_POS)
 	_teil("Laterne", LATERNE_POS)
 	bretter.clear()
+	gezeigt = -1
 	for i in STAPEL_MAX:
 		var b := _teil("Brett", STAPEL_POS + Vector3(0, 0.155 + float(i / 3) * 0.075, (float(i % 3) - 1.0) * 0.28))
 		bretter.append(b)
@@ -197,43 +200,33 @@ func _wp(lokal: Vector3) -> Vector3:
 	return main._flat(node.global_transform * lokal)
 
 
-## Bretter vom Säger (prog.bretter): jedes macht den nächsten Ausbau im Camp 1 % billiger, dann sind sie verbaut
+## Bretter auf dem Stapel (prog.bretter): der Säger und wer selbst sägt füllen ihn, verbaut werden sie auf den Bauplätzen (bretter.gd)
 func stapel() -> int:
-	return clampi(int(main.prog.get("bretter", 0)), 0, STAPEL_MAX)
+	return maxi(0, int(main.prog.get("bretter", 0)))
+
+
+func stapel_ort() -> Vector3:
+	return node.global_transform * STAPEL_POS
+
+
+## Jedes fertige Bauwerk aus Brettern macht den Ausbau billiger
+func rabatt() -> float:
+	return 1.0 - main.funktionen.bretter.rabatt()
 
 
 func rabatt_satz() -> String:
-	return "\n" + main.tr("Mit %d Brettern vom Säger: %d %% billiger") % [stapel(), stapel()] if stapel() > 0 else ""
+	var n := roundi(main.funktionen.bretter.rabatt() * 100.0)
+	return "\n" + main.tr("Durch eure Bauwerke aus Brettern %d %% billiger.") % n if n > 0 else ""
 
 
-func rabatt() -> float:
-	return 1.0 - 0.01 * stapel()
-
-
-## Host: ein Ausbau ist bezahlt, die Bretter wandern hinein
-func verbauen(s: int) -> void:
-	var n := stapel()
-	if n == 0:
-		return
-	main.prog["bretter"] = 0
-	main.sync_prog.rpc(main.prog)
-	verbaut_fx.rpc(n)
-	main._tell(s, "%d Bretter vom Säger sind mit verbaut. Das war %d %% billiger." % [n, n])
-
-
-@rpc("authority", "call_local", "reliable")
-func verbaut_fx(n: int) -> void:
-	if node == null:
-		return
-	_stapel_zeigen()
-	if DisplayServer.get_name() != "headless":
-		main.chips(_wp(STAPEL_POS) + Vector3(0, 0.6, 0), Color(0.85, 0.65, 0.4), 6 + n * 2)
-		main.play_sfx("klack", _wp(STAPEL_POS), 0.0, 0.8)
-
-
+## Der Stapel wächst und schrumpft Brett für Brett
 func _stapel_zeigen() -> void:
+	var soll := mini(stapel(), bretter.size())
+	if gezeigt == soll:
+		return
+	gezeigt += signi(soll - gezeigt) if gezeigt >= 0 else soll + 1
 	for i in bretter.size():
-		(bretter[i] as Node3D).visible = i < stapel()
+		(bretter[i] as Node3D).visible = i < gezeigt
 
 
 ## Prüf-Hilfe (--u106check): steckt etwas Fremdes im Werkplatz oder im Zettel?
@@ -303,7 +296,7 @@ func tick(k: int, w: Dictionary, hw: Dictionary, delta: float) -> bool:
 			w.yaw = atan2(-zu2.x, -zu2.z)
 			w.t += delta
 			if w.t >= 0.8:
-				main._hw_work(k, hw)  # Bretter bringen kein Geld (Helfer-Plan): sie verbilligen den nächsten Ausbau
+				main._hw_work(k, hw)  # Bretter bringen kein Geld (Helfer-Plan): damit baut man (bretter.gd)
 				if stapel() < STAPEL_MAX:
 					main.prog["bretter"] = stapel() + 1
 					main.sync_prog.rpc(main.prog)
@@ -321,11 +314,7 @@ func visual(vi: int, v: Dictionary, n: Node3D, delta: float) -> void:
 	if float(v.ft) <= 0.0 and vi < hw.size():
 		v.ft = 1.0
 		gesicht(n, int(v.kind), laune(hw[vi]))
-		_stapel_zeigen()
 	var st := int(v.state)
-	if int(v.get("st_alt", -1)) == 13 and st != 13:
-		_stapel_zeigen()
-	v.st_alt = st
 	var br: MeshInstance3D = v.get("brett")
 	if st < 10 or st > 13:
 		if br:
@@ -368,6 +357,10 @@ func _process(delta: float) -> void:
 		if (platziert == 0 and platz_t > 0.3) or (platziert == 1 and platz_t > 4.0):
 			platziert += 1
 			_platz()
+		stapel_t -= delta
+		if stapel_t <= 0.0:
+			stapel_t = 0.07
+			_stapel_zeigen()
 		saegt -= delta
 		if saege:
 			saege.position.z = sin(t * 9.0) * 0.22 if saegt > 0.0 else 0.0
