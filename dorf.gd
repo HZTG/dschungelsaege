@@ -763,6 +763,8 @@ func spielt(k: String) -> bool:
 
 
 func da(k: String) -> bool:
+	if main.funktionen and main.funktionen.bandtour.faehrt():  # Update 170: sitzt im Bandwagen
+		return false
 	return k != "fine" or main.unlocked_zone >= FINE_ZONE
 
 
@@ -817,7 +819,7 @@ func _gesicht(n: Node3D) -> float:
 
 func _buehne_tick() -> void:
 	var r := reihe()
-	var key := str(r) + str(main.prog.get("band_aus", [])) + str(main.unlocked_zone >= FINE_ZONE) + str(anker_xf())
+	var key := str(r) + str(main.prog.get("band_aus", [])) + str(main.unlocked_zone >= FINE_ZONE) + str(anker_xf()) + str(da("fritz"))
 	if key == b_key:
 		return
 	for k in REIHE:
