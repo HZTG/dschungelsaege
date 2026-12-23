@@ -22,6 +22,7 @@ const FORM := {
 	"runde": {"plan": [""], "an": [""], "ge": [""], "wild": 1},
 	"affendorf": {"q": 3, "holz": 0, "baby": "", "hut": [0, "", 500], "quatsch": [7], "tat": {"*": {"*": 0}}},
 	"eigene_lieder": [{"t": "", "by": "", "i": 9, "n": [256]}], "hackmusik": {"*": ""}, "stuehle": {"*": [0, 0, 0]}, "gast": {"*": 0}, "moosi": {"n": 0},
+	"schneeball": {"w": 0, "l": 0, "neu": 1}, "rodeln": {"rek": [0, ""], "neu": 1}, "kuerbisball": {"sp": 0, "w": 0}, "flagge": {"px": "", "an": 1, "wer": ""}, "fotowett": {"w": 0, "ein": [{"id": 0, "von": "", "p": [10, 10, 10]}], "herz": {"*": 0}, "sieg": [{"id": 0, "von": "", "th": 0, "p": 0}]},
 	"spass169": {"da": [""], "t": 0}, "witz": {"n": 0, "s": 0}, "teich168": {"*": 0}, "flasche": {"n": 0, "b": [0], "frage": 0, "tag": 0, "ph": "", "von": ""}, "drachen": {"m": {"*": ""}, "rek": [0, ""]}, "ruhe": {"fig": [0]}, "mond168": {"*": 0}, "karaoke": {"*": [0, ""]}, "bowling": {"rek": [0, ""]}, "tauziehen": {"w": 0, "l": 0},
 	"teamtag": {"team": {"*": 1}, "z": [[0], [0]], "n": [0, 0], "schief": [0, 0], "deko": [0, 0], "siege": [0, 0]},
 	"auftrag": {"ph": "", "l": [["", 0, [0]]], "rat": {"*": {"*": 0}}, "ende": [["", 0, 0, 0]]},

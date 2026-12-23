@@ -207,7 +207,7 @@ func _laub_at(key: Vector2i) -> Vector3:
 	if h % 3 != 0:
 		return Vector3.INF
 	var p := Vector3((key.x + 0.15 + 0.7 * float(h % 83) / 83.0) * LAUB_CELL, 0, (key.y + 0.15 + 0.7 * float(h % 71) / 71.0) * LAUB_CELL)
-	return p if _wald(p) else Vector3.INF
+	return p if _wald(p) and main.lplan.flaeche(p, "", 1.0) == "" else Vector3.INF  # nicht mitten in einem Ort vom Camp
 
 
 func _matsch_at(key: Vector2i) -> Vector3:

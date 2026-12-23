@@ -6,7 +6,7 @@ extends Node
 
 const AB := {"ringe": [22, 2], "freund": [36, 2], "pilze": [50, 4], "spur": [64, 2], "zettel": [80, 3], "fotos": [96, 2]}  # [Minuten Spielzeit, freie Zone]
 ## Einmal gesucht (platz), dann festgeschrieben: sonst stünde alles woanders, sobald ein anderes Update Bäume wegnimmt, und Opas Fotos passten nicht mehr.
-const FEST := {4: Vector3(-179.36, 0, 312.22), 9: Vector3(-65.89, 0, -116.31), 15: Vector3(657.92, 0, -139.25), 3: Vector3(-72.38, 0, 163.54)}
+const FEST := {4: Vector3(-179.36, 0, 312.22), 9: Vector3(-65.89, 0, -116.31), 15: Vector3(657.92, 0, -139.25), 3: Vector3(-70.78, 0, 164.74)}
 const ALT_ZONE := 4                 # wer schon so weit ist, hat die ersten Minuten längst hinter sich
 const TIPPS := [
 	"Tipp: Manche Stümpfe erzählen eine Geschichte. Schau auf die Jahresringe und drück [E].",
