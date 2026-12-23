@@ -332,6 +332,8 @@ func play(t: String, data: PackedInt32Array, is_auto := false, ab := 0) -> void:
 	lied = {}
 	var viel := data.size() > VIEL and DisplayServer.get_name() != "headless"  # ohne Bild (Selbsttest, Server) gleich rechnen
 	start_ms = Time.get_ticks_msec() + (1200 if viel else 300) - ab
+	if ab == 0 and main.funktionen and not main.funktionen.bandheld.wer.is_empty():  # Update 184: an der Notenbahn sieht man die ersten Noten kommen
+		start_ms += main.funktionen.bandheld.VORLAUF
 	playing = data.size() >= 9
 	auto = is_auto and playing
 	if not playing:
