@@ -3,7 +3,7 @@ extends Node
 ## Kleine Zeile (main.notify_local), große Tafel (main.show_banner, gaensehaut.banner) und Zonen-Titel (zonen.gd) teilen sich
 ## denselben Platz und dieselbe Schlange. Die Karte wird einmal gebaut und wiederverwendet, sie fängt nie einen Klick ab.
 
-const Y := 66.0            # unter den Namen am Kompass
+const Y := 74.0            # unter den Namen am Kompass
 const MAX_KLEIN := 3       # mehr kleine Zeilen warten nie
 const MAX_GROSS := 2
 const ALT_MS := 25000      # so alte Meldungen will keiner mehr lesen

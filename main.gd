@@ -2615,10 +2615,15 @@ func tree_pos(i: int) -> Vector3:
 	return Vector3(t_pos[i].x, 0, t_pos[i].y)
 
 
+const HOLZ_DIE := ["Kiefer", "Mangrove", "Ufermangrove", "Schneetanne"]
 func tree_name(i: int) -> String:
 	if t_zone[i] == 0:
 		return "Hain-Bambus"
-	return ("Junger " if t_size[i] == 0 else ("Dicker " if t_size[i] == 2 else "")) + ZONES[t_zone[i]].wood
+	var holz: String = ZONES[t_zone[i]].wood
+	if t_size[i] == 1:
+		return holz
+	var e := "e " if holz in HOLZ_DIE else ("es " if holz.ends_with("holz") or holz in ["Teak", "Mahagoni"] else "er ")  # die Kiefer, das Teak, der Bambus
+	return ("Jung" if t_size[i] == 0 else "Dick") + e + holz
 
 
 ## Fuer den Spieler: was steht da vor mir?

@@ -283,7 +283,7 @@ func _weich() -> void:
 			lp.weak.global_position = lp.weak_pos
 		lp.chop_timer = 0.0
 		for f in 4:
-			lp.ready_at = Time.get_ticks_msec() - (0 if "jetzt" in bild else 5000)
+			lp.ready_at = Time.get_ticks_msec() + (5000 if "jetzt" in bild else -5000)
 			await main.get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		main.get_viewport().get_texture().get_image().save_png("user://snap_weich_%s.png" % bild)

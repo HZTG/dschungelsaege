@@ -17,7 +17,7 @@ SPAN = mat("Stirnholz", (0.96, 0.8, 0.55)); SPAND = mat("StirnholzD", (0.78, 0.5
 ROST = mat("RostEisen", (0.62, 0.36, 0.22)); EISEN = mat("EisenAlt", (0.55, 0.57, 0.6)); STIEL = mat("StielAlt", (0.6, 0.42, 0.24))
 LEDER = mat("Leder", (0.45, 0.26, 0.13)); LEDERD = mat("LederD", (0.28, 0.16, 0.09)); GLAS = mat("Flasche", (0.35, 0.7, 0.5)); PAPIER = mat("Papier", (0.95, 0.9, 0.74))
 KORK = mat("Kork", (0.75, 0.55, 0.35)); BERN = mat("Bernstein", (1.0, 0.62, 0.12)); BERND = mat("BernsteinD", (0.85, 0.42, 0.06)); BLAU = mat("Tuch", (0.8, 0.2, 0.18))
-WHOLZ = mat("WeichHolz", (0.93, 0.24, 0.13)); WSPLIT = mat("WeichSplitter", (1.0, 0.55, 0.36))  # rotes Harz: nie mit der hellen Kerbe zu verwechseln
+WHOLZ = mat("WeichHolz", (1.0, 0.33, 0.08)); WSPLIT = mat("WeichSplitter", (1.0, 0.72, 0.3))  # rotoranges Harz: nie mit der hellen Kerbe zu verwechseln
 out = []
 V = Vector
 
