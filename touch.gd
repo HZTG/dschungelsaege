@@ -192,7 +192,7 @@ func _sonder() -> Array:
 		return [{"statt": "axt", "text": "Spielen", "bild": "item_gitarre", "maus": MOUSE_BUTTON_LEFT}, ruhe, {"weg": ["benutzen"]}]
 	if m.funktionen and m.funktionen.einrichten.hand != "":  # Update 182: Möbel hinstellen
 		var ein: Node = m.funktionen.einrichten
-		return [{"statt": "axt", "text": "Hinstellen", "bild": "kn_fertig", "tu": ein.hinstellen}, {"statt": "benutzen", "text": "Drehen", "bild": "kn_drehen", "tu": ein.drehen}, {"statt": "springen", "text": "Zurück", "bild": "kn_weg", "tu": ein.loslassen}, {"weg": ["schleichen"]}, ruhe]
+		return [{"statt": "axt", "text": "Hinstellen", "bild": "kn_fertig", "tu": ein.hinstellen}, {"statt": "benutzen", "text": "Umdrehen", "bild": "kn_drehen", "tu": ein.drehen}, {"statt": "springen", "text": "Zurück", "bild": "kn_weg", "tu": ein.loslassen}, {"weg": ["schleichen"]}, ruhe]
 	if m.funktionen and not m.funktionen.hausbesuch.mein.is_empty():
 		return [{"statt": "benutzen", "text": "Winken"}, {"statt": "springen", "text": "Aufstehen"}, {"weg": ["axt", "schleichen"]}, ruhe]
 	if m.wz2 and m.wz2.saegt >= 0:
@@ -318,9 +318,9 @@ func _mehr() -> Array:
 	var m = main
 	var k := [["Rucksack", "f_rucksack", {"act": "inventory"}], ["Bauen", "hammer", {"act": "build"}], ["Kamera", "ht_foto", {"act": "photo"}],
 		["Ansicht", "t_krit", {"act": "view"}], ["Lupe", "kn_lupe", {"act": "lupe", "bleibt": true}], ["Namen", "f_sprechen", {"act": "namen", "bleibt": true}],
-		["Werte", "f_stern", {"act": "werte"}], ["Aufgaben", "auftrag", {"act": "aufgaben"}], ["Team", "helfer0", {"act": "team"}], ["Pfeifen", "f_sprechen", {"tu": func(): m.funktionen.team.quatsch.req_pfiff.rpc_id(1)}],
-		["Tagebuch", "f_buch", {"act": "tagebuch"}], ["Juwelen", "item_juwel", {"act": "juwelen"}]]
-	k.append(["Was ist das?", "f_buch", {"tu": _erklaeren_an}])
+		["Werte", "f_stern", {"act": "werte"}], ["Aufgaben", "auftrag", {"act": "aufgaben"}], ["Team", "helfer0", {"act": "team"}], ["Pfeifen", "mu_floete", {"tu": func(): m.funktionen.team.quatsch.req_pfiff.rpc_id(1)}],
+		["Notizbuch" if m.funktionen.notizbuch.offen() else "Tagebuch", "f_buch", {"act": "tagebuch"}], ["Runen", "rune_blitz", {"act": "juwelen"}]]
+	k.append(["Was ist das?", "eck_unbekannt", {"tu": _erklaeren_an}])
 	if not m.prog.get("hw", []).is_empty():
 		k.append(["Helfer rufen", "helfer0", {"tu": m.funktionen.team.helfer.naechster_ruf}])
 	if not lp_reittiere().is_empty():
@@ -991,7 +991,7 @@ func selbsttest() -> Array:
 		f.append("touch: Joystick bleibt hängen")
 	await warte.call(0.1)
 	# jeder Knopf öffnet, Zurück schließt
-	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Juwelen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis
+	for paar in [["tafel", "holztafel"], ["karte", "weltkarte"], ["menue", "einstellungen"], ["m_Rucksack", "inventar"], ["m_Team", "team"], ["m_Runen", "juwel" if main.rune_glow() != "" else ""]]:  # ohne Runen-Stein kommt nur ein Hinweis
 		if paar[0].begins_with("m_"):
 			mehr = true
 		var p := _finde(paar[0])

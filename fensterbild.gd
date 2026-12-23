@@ -14,10 +14,18 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			m.guistil.setze_look(int(m.cfg.look))
 		elif a == "--fbklein":
 			gr = Vector2i(1280, 720)
+		elif a.begins_with("--fbgr="):
+			var t := a.get_slice("=", 1).split("x")
+			gr = Vector2i(int(t[0]), int(t[1]))
 	if not "--englisch" in args:
 		m.cfg.sprache = 0  # die Test-Rechner sind englisch
 		m.SPRACHE.setzen(0)
 	stand(m)
+	for a in args:
+		if a.begins_with("--platzbild="):  # jede Station aus der Nähe, zum Beispiel --platzbild=0-28
+			var t := a.get_slice("=", 1).split("-")
+			_plaetze(m, gr, m.LP.PLAN.keys().slice(int(t[0]), int(t[1])))
+			return
 	for f in liste(m):
 		var name: String = f[0]
 		if not nur.is_empty() and not Array(nur).any(func(x): return name.begins_with(x)):
@@ -29,11 +37,31 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			await m.get_tree().create_timer(0.35).timeout
 			stand(m)
 			await (f[1] as Callable).call()
+			m.meld.oft = {}
+			m.meld.sofort("Imker Bruno wartet am Holzhof-Tor und will Teak-Stämme.")
 			await m.get_tree().create_timer(0.9).timeout
 			if m.overlay_kind == "":
 				print("FBILD ", name, " ohne Fenster" if f.size() > 2 else " NICHT OFFEN")
 			else:
 				pruefen(m, name)])
+
+
+static func _plaetze(m: Node, gr: Vector2i, namen: Array) -> void:
+	var L = m.LP
+	m.funktionen.orte_alle = true
+	m.get_tree().create_timer(8.0).timeout.connect(m.ausbau.voll)
+	for k in namen:
+		var e: Array = L.PLAN[k]
+		m.shot_posen.append(["p_" + str(k), func():
+			m.get_window().size = gr
+			m.get_viewport().disable_3d = false
+			m.day_time = 0.5
+			m.open_overlay("")
+			var o: Vector3 = L.ort(k)
+			var b := Basis(Vector3.UP, L.dreh(k))
+			m._pose(o + b * Vector3(0, 0.5, -float(e[4]) * 0.5 - 2.4), o + Vector3(0, 1.5, 0), -0.04)
+			await m.get_tree().create_timer(1.0).timeout
+			print("PLATZ ", k, " schild=", e[5], " ziel=", m.interact.ziel, " text=", m.aim_label.text if m.aim_label.visible else "")])
 
 
 ## Spielstand Mitte: Zone 8, etwas Geld, von allem etwas dabei
@@ -209,6 +237,8 @@ static func liste(m: Node) -> Array:
 			if i % 2 == 1:
 				m.tutor.blaettern(1)
 				await m.get_tree().create_timer(0.9).timeout, true])
+	for i in 5:
+		l.append(["buch_notiz%d" % i, func(): m.funktionen.notizbuch.auf(i), true])
 	for w in [["holzhof", m.holzhof], ["regal", m.regal], ["rangtafel", m.rangtafel], ["zunft", m.zunft], ["affen", m.affen], ["laster", m.laster]]:
 		l.append(["welt_" + w[0], func():
 			var n: Node3D = w[1].node
@@ -233,6 +263,9 @@ static func pruefen(m: Node, name: String) -> void:
 		print("FBILD ", name, " große Karte")
 		return
 	var r := wurzel.get_global_rect()
+	var karte: Control = m.meld.karte
+	if karte and karte.visible and (karte.get_global_rect().grow(-2.0).intersects(r) or not Rect2(Vector2.ZERO, m.ui_root.size).encloses(karte.get_global_rect())):
+		print("FBILD ", name, " Meldung liegt über dem Fenster oder ragt hinaus ", karte.get_global_rect(), r)
 	var schirm: Vector2 = m.ui_root.size
 	var f := []
 	if r.position.x < -1 or r.position.y < -1 or r.end.x > schirm.x + 1 or r.end.y > schirm.y + 1:

@@ -20,13 +20,6 @@ var ab := {}                   # Haus -> [offen ab, offen bis] in ms, nach dem K
 var ruhe := {}                 # Haus -> ms, dann darf wieder geklingelt oder Musik gemacht werden
 
 
-func bauen() -> void:  # ZWEITEST
-	if "--zweitest" in OS.get_cmdline_user_args():  # ZWEITEST
-		var z: Node = load("res://zweitest.gd").new()  # ZWEITEST
-		z.main = main  # ZWEITEST
-		add_child(z)  # ZWEITEST
-
-
 func kann(k: String) -> bool:
 	return SITZ.has(k) or k == "grammophon"
 

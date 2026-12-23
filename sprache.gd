@@ -178,7 +178,7 @@ const KNOPF := [
 	["\\[M\\]", "[Karte]", "\\[M\\]", "[Map]"],
 	["WASD", "Joystick", "WASD", "the joystick"],
 	["\\[[ZY]\\]", "[Tafel]", "\\[[ZY]\\]", "[Tablet]"],
-	["\\[H\\]", "[Mehr > Reiten]", "\\[H\\]", "[More > Ride]"],
+	["[\\[(]H[\\])]", "[Mehr > Reiten]", "[\\[(]H[\\])]", "[More > Ride]"],
 	["\\[G\\]", "[Haken]", "\\[G\\]", "[Hook]"],
 	["Halte? \\[Strg\\]", "Drück [Schleichen]", "Hold \\[Ctrl\\]", "Press [Sneak]"],
 	["\\[Strg\\]", "[Schleichen]", "\\[Ctrl\\]", "[Sneak]"],
@@ -186,7 +186,7 @@ const KNOPF := [
 	["\\[Tab\\]", "[Mehr > Rucksack]", "\\[Tab\\]", "[More > Backpack]"],
 	["\\[V\\]", "[Mehr > Ansicht]", "\\[V\\]", "[More > View]"],
 	["\\[P\\]", "[Mehr > Kamera]", "\\[P\\]", "[More > Camera]"],
-	["\\[K\\]", "[Mehr > Juwelen]", "\\[K\\]", "[More > Jewels]"],
+	["\\[K\\]", "[Mehr > Runen]", "\\[K\\]", "[More > Runes]"],
 	["\\[B\\]", "[Mehr > Bauen]", "\\[B\\]", "[More > Build]"],
 	["\\[O\\]", "[Mehr > Werte]", "\\[O\\]", "[More > Stats]"],
 	["\\[L\\]", "[Mehr > Aufgaben]", "\\[L\\]", "[More > Tasks]"],
@@ -198,9 +198,10 @@ const KNOPF := [
 	["\\[F4\\]", "[Mehr > Überspringen]", "\\[F4\\]", "[More > Skip]"],
 	["\\bEsc\\b", "Zurück", "\\bEsc\\b", "Back"],
 ]
+static var notizbuch := false   # ab dann heißt der Knopf unter [Mehr] nicht mehr Tagebuch
 static var knopf_re := {}      # Sprache -> [[RegEx, neuer Text]]
 static var knopf_merken := {}
-static var knopf_da := RegEx.create_from_string("\\[(?!/|b\\]|color)|(?i:klick|click|WASD|Leertaste|Space|Esc|Taste|Key|Maus|mouse|\\bF[1-9]\\b|\\(Tab|hover)")
+static var knopf_da := RegEx.create_from_string("\\[(?!/|b\\]|color)|(?i:klick|click|WASD|Leertaste|Space|Esc|Taste|Key|Maus|mouse|\\bF[1-9]\\b|\\(Tab|\\(H\\)|hover)")
 
 
 static func fuer_finger(s: String, englisch: bool) -> String:
@@ -214,6 +215,8 @@ static func fuer_finger(s: String, englisch: bool) -> String:
 		knopf_re[englisch] = KNOPF.filter(func(k): return k[i] != "").map(func(k): return [RegEx.create_from_string(k[i]), k[i + 1]])
 	for k in knopf_re[englisch]:
 		s = k[0].sub(s, k[1], true)
+	if notizbuch:
+		s = s.replace("[Mehr > Tagebuch]", "[Mehr > Notizbuch]").replace("[More > Diary]", "[More > Notebook]")
 	if knopf_merken.size() > SPEICHER:
 		knopf_merken.clear()
 	knopf_merken[merk] = s
