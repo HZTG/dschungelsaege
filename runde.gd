@@ -31,15 +31,15 @@ var chefs: Array = []
 var rest := {}                 # Host: peer -> Stämme, die noch zum Tauschen fehlen
 var uhr := 0.0
 var k_ist := false
-var pfahl: Node                # runde_pfahl.gd: ein Kopf je Runde und die Andenken
+var chor: Node                # runde_chor.gd: ein Kopf je Runde und die Andenken
 
 
 func _ready() -> void:
-	pfahl = preload("res://runde_pfahl.gd").new()
-	pfahl.name = "Pfahl"
-	pfahl.main = main
-	pfahl.runde = self
-	add_child(pfahl)
+	chor = preload("res://runde_chor.gd").new()
+	chor.name = "Chor"
+	chor.main = main
+	chor.runde = self
+	add_child(chor)
 
 
 func bauen() -> void:
@@ -146,7 +146,7 @@ func gefunden(art: String) -> void:
 		d().andenken.append(art)
 
 
-## Host: alles im Wald wird neu gemischt. Was gefunden wurde, steht am Runden-Pfahl. Eigene Zeichen bleiben auf der Karte
+## Host: alles im Wald wird neu gemischt. Was gefunden wurde, steht im Runden-Chor. Eigene Zeichen bleiben auf der Karte
 func _wald_neu() -> void:
 	if main.season < 2:
 		return
@@ -157,7 +157,7 @@ func _wald_neu() -> void:
 	var saison: int = main.season
 	await get_tree().create_timer(25.0).timeout
 	if main.in_game and main.season == saison:
-		main._send_team(0, "Der Wald hat sich verändert! Irgendwo steht etwas Großes, das es vorher nicht gab. Am Lagerfeuer steht der Runden-Pfahl, der weiß mehr.")
+		main._send_team(0, "Der Wald hat sich verändert! Irgendwo steht etwas Großes, das es vorher nicht gab. Der Runden-Chor am Platz weiß mehr.")
 
 
 ## Host: ein alter Spielstand mitten in Runde 2 oder später. Nur die neuen Dinge kommen dazu
@@ -516,7 +516,7 @@ func _selbsttest_wald() -> Array:
 	_nachholen()
 	if e.stand_von(i) != 0 or e.stand_von(49) != 2 or int(d().nr) != 2:
 		f.append("runde alter spielstand")
-	f.append_array(pfahl.selbsttest())
+	f.append_array(chor.selbsttest())
 	main.unlocked_zone = zone
 	main.prog["eck"] = eck if eck != null else {}
 	d().nr = 0

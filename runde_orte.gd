@@ -13,12 +13,12 @@ const NAMEN := {
 	"suppe1": "Der riesige Löffel", "suppe2": "Die Zwiebel, die weint", "suppe3": "Die sture Rübe", "suppe4": "Bodos Suppe",
 	"loch1": "Das Loch im Zaun", "loch2": "Das kichernde Loch", "loch3": "Das Loch unterm Tisch", "loch4": "Das Loch im Rahmen"}
 const KETTEN_NAMEN := {"zapf": "Herr Zapf zieht um", "suppe": "Die Suppe vom Bären", "loch": "Das entlaufene Loch"}
-## Diese Funde stehen danach für immer als kleines Modell im Regal am Runden-Pfahl: Art -> Modell
+## Diese Funde stehen danach für immer als kleines Modell im Regal vom Runden-Chor: Art -> Modell
 const ANDENKEN := {"uhr": "UhrHaus", "rad": "RadRad", "rakete": "RaketeKoerper", "theater": "TheaterBuehne", "klang": "KlangStamm", "nuss": "NussMann",
 	"zapf4": "Zapf", "suppe4": "Baer", "loch4": "Loch"}
 const TIPPS := [
 	"Tipp: In jeder neuen Runde nach dem Mega-Baum stehen andere große Dinge im Wald. Und eine neue kleine Geschichte zieht durch vier Zonen.",
-	"Tipp: Der Runden-Pfahl am Lagerfeuer bekommt in jeder Runde einen neuen Kopf. Daneben stehen Andenken an alles Große, das ihr gefunden habt.",
+	"Tipp: Der Runden-Chor am Platz bekommt in jeder Runde einen neuen Kopf. In seinen Regalen stehen Andenken an alles Große, das ihr gefunden habt.",
 ]
 
 

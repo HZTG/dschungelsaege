@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dvy1y7k4da7ww"
-path="res://.godot/imported/eck_pfahl.png-2962de86e0a465366b18943a0d96a711.ctex"
+uid="uid://cjxaep2tp0okb"
+path="res://.godot/imported/eck_chor.png-80f5cb4da11f2b332fc398e2046e1cd1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://icons/eck_pfahl.png"
-dest_files=["res://.godot/imported/eck_pfahl.png-2962de86e0a465366b18943a0d96a711.ctex"]
+source_file="res://icons/eck_chor.png"
+dest_files=["res://.godot/imported/eck_chor.png-80f5cb4da11f2b332fc398e2046e1cd1.ctex"]
 
 [params]
 

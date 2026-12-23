@@ -288,8 +288,20 @@ for q in (-1, 1): stange(n, (q * 1.2, .3, 0), (q * .2, -.1, 3.3), .08, HOLZ2, 6)
 stange(n, (0, -1.4, 0), (0, -.1, 3.2), .08, HOLZ2, 6); [brett(n, (0, .3, z), X, Y, HOCH, (2.6, .2, .3), hell(GOLD, 1.08)) for z in (.6, 2.9)]; brett(n, (0, .16, 1.75), X, Y, HOCH, (2.1, .05, 2.2), CREME); [n.klump((q * 1.15, .42, z), .2, hell(GOLD, .9), .7, .05) for q in (-1, 1) for z in (.6, 2.9)]; brett(n, (0, .45, .2), X, Y, HOCH, (1.4, .06, .34), HELLH)
 [holz(n, (q * 1.9, 1.4, 0), (q * 1.9, 1.4, .9), .09, HOLZ2) for q in (-1, 1)]; n.rohr([(-1.9, 1.4, .85), (-.8, 1.5, .6), (0, 1.55, .55), (.8, 1.5, .6), (1.9, 1.4, .85)], [.05] * 5, 6, ROT); [farn(n, P(w, 3.2), .6) for w in (110, 150, 200, 250)]; fertig(n, "Loch4")
 
-# ================================================================ Runden-Pfahl im Camp. Ein Kopf ist 1.5 m hoch, Ursprung unten
-n = neu(140); n.loft([n.ring((0, 0, 0), 1.15, 14), n.ring((0, 0, .3), 1.1, 14)], lambda p: hell(STEIN if int(math.atan2(p.x, p.y) * 4) % 2 else STEIN2, U(.92, 1.08)), False); ringe(n, (0, 0, .3), 1.1, 14); n.loft([n.ring((0, 0, .3), .86, 12), n.ring((0, 0, .85), .72, 12)], bunt(RINDE)); [n.klump(P(w, 1.0, .33), .13, bunt(MOOS), .5) for w in (50, 170, 290)]; reif(n, (0, 0, .5), .82, .12, GOLD, 12); fertig(n, "PfahlFuss")
+# ================================================================ Runden-Chor im Camp: Andenken-Haus, auf dem Dach sitzen die Köpfe als Pyramide. Ein Kopf ist 1.5 m hoch, Ursprung unten
+n = neu(140)
+for sx in (-1, 1): holz(n, (sx * 2.2, .3, 0), (sx * 2.2, .3, 2.3), .13); holz(n, (sx * 2.2, -.45, 0), (sx * 2.2, -.45, 2.3), .13, HOLZ2); [fels(n, (sx * 2.2, y, .02), .24) for y in (.3, -.45)]
+for i in range(11): brett(n, (-2.1 + i * .42, -.45, 1.25), X, Y, HOCH, (.4, .08, 2.0), hell(HOLZ if i % 2 else HOLZ2, U(.9, 1.08)))
+for z in (.5, 1.24): brett(n, (0, -.05, z), X, Y, HOCH, (4.3, .76, .08), HELLH); [stange(n, (x, .28, z - .3), (x, .28, z), .05, HOLZ2, 5) for x in (-1.05, 1.05)]
+for i in range(9): brett(n, (-2.2 + i * .55, -.05, 2.36), X, Y, HOCH, (.53, 1.36, .13), hell(HOLZ if i % 2 else HELLH, U(.9, 1.06)))
+brett(n, (0, .72, 2.36), X, Y, HOCH, (1.9, .1, .42), HELLH); [n.klump((sx * 2.35, .5, 2.5), .16, bunt(MOOS), .6) for sx in (-1, 1)]
+fertig(n, "ChorHaus")
+for i, c in enumerate((ROT, GOLD, TUERK, LILA, ORANGE, BLAU)):   # Borte unter dem Dach, jede Runde eine andere Farbe
+    n = neu(150)
+    for j in range(14): x = -2.31 + j * .3553; k = c if j % 2 else CREME; n.loft([n.ring((x, .64, 2.28), .16, 4, 45, HOCH), n.ring((x, .66, 2.05), .15, 4, 45, HOCH), n.ring((x, .66, 1.95), .02, 4, 45, HOCH)], k) if abs(x) > .95 else None
+    for sx in (-1, 1): [n.loft([n.ring((sx * 2.46, y, 2.28), .16, 4, 45, HOCH), n.ring((sx * 2.48, y, 2.05), .15, 4, 45, HOCH), n.ring((sx * 2.48, y, 1.95), .02, 4, 45, HOCH)], c if j % 2 else CREME) for j, y in enumerate((-.5, -.15, .2, .52))]
+    fertig(n, "ChorBorte%d" % i)
+n = neu(141); n.loft([n.ring((0, 0, 0), .3, 10), n.ring((0, 0, .5), .3, 10)], bunt(RINDE)); [n.rohr([P(w + U(-20, 20), .5, .36 + .1 * j), P(w + 40, .56, .42 + .1 * j), P(w + 80, .5, .38 + .1 * j)], [.05] * 3, 4, bunt(STROH)) for j in range(3) for w in range(0, 360, 50)]; fertig(n, "ChorNest")
 def block(n, c, c2, r=.66): n.loft([n.ring((0, 0, 0), r, 12), n.ring((0, 0, .1), r * 1.06, 12), n.ring((0, 0, 1.38), r * 1.0, 12), n.ring((0, 0, 1.5), r * .94, 12)], lambda p: hell(c if p.y > -.1 else c2, U(.94, 1.06)))
 def ohr(n, x, z, c, spitz=False): (n.tri((x - .2, .05, z), (x + .2, .05, z), (x * 1.15, .0, z + .55), c), n.tri((x + .2, .04, z), (x - .2, .04, z), (x * 1.15, -.01, z + .55), c)) if spitz else n.klump((x, 0, z + .08), .22, c, 1, .03)
 n = neu(141); block(n, FELL, FELL2); [auge(n, (q * .25, .58, 1.0), .16) for q in (-1, 1)]; n.klump((0, .66, .68), .2, lin('d0a878'), .8, .02); n.kugel((0, .86, .76), .09, 7, 4, SCHWARZ); [brett(n, (q * .085, .74, .38), X, Y, HOCH, (.15, .1, .34), WEISS) for q in (-1, 1)]; [ohr(n, q * .62, 1.22, FELL2) for q in (-1, 1)]; [brett(n, (q * .85, 0, .45), X, Y, HOCH, (.5, .16, .28), ERDE) for q in (-1, 1)]; fertig(n, "PfahlKopf0")   # Biber
@@ -298,13 +310,6 @@ n = neu(143); block(n, lin('8d7a9e'), lin('665779')); [n.loft([n.ring((q * .27, 
 n = neu(144); block(n, ORANGE, lin('b8612a')); [auge(n, (q * .25, .58, 1.0), .14) for q in (-1, 1)]; [n.klump((q * .36, .5, .55), .28, WEISS, .9, .04) for q in (-1, 1)]; n.loft([n.ring((0, .55, .62), .24, 8, 0, Y), n.ring((0, 1.05, .56), .05, 8, 0, Y)], ORANGE); n.kugel((0, 1.08, .58), .08, 7, 4, SCHWARZ); [ohr(n, q * .42, 1.4, lin('b8612a'), True) for q in (-1, 1)]; n.rohr([(.5, -.4, .3), (1.0, -.5, .5), (1.1, -.4, 1.0)], [.16, .24, .05], 8, lambda p: WEISS if p.z > .72 else ORANGE); fertig(n, "PfahlKopf3")   # Fuchs
 n = neu(145); block(n, FELL, FELL2); n.klump((0, .45, .72), .46, HAUT, .95, .02); [auge(n, (q * .22, .74, 1.0), .17) for q in (-1, 1)]; n.rohr([(-.28, .84, .55), (0, .92, .4), (.28, .84, .55)], [.045] * 3, 4, DUNKEL); [n.klump((q * .74, 0, .95), .26, HAUT, 1, .02) for q in (-1, 1)]; [n.rohr([(q * .55, .2, .3), (q * .95, .4, .2), (q * 1.0, .45, .75)], [.12, .11, .1], 6, FELL) for q in (-1, 1)]; fertig(n, "PfahlKopf4")   # Affe
 n = neu(146); block(n, WEISS, CREME); [auge(n, (q * .25, .58, 1.0), .15) for q in (-1, 1)]; n.loft([n.ring((0, .6, .75), .16, 6, 0, Y), n.ring((0, 1.05, .68), .01, 6, 0, Y)], GOLD); [n.klump((q * .1, .72, .42), .14, ROT, 1.3, .04) for q in (-1, 1)]; [n.klump((0, .4 - i * .3, 1.62 + .06 * (i % 2)), .24, ROT, 1.1, .05) for i in range(3)]; [n.blatt((q * .6, -.1, .8), (q, -.2, .4 - .3 * j), .8, .4, (ROT, GOLD, BLAU)[j], .3, .4, 2) for q in (-1, 1) for j in range(3)]; fertig(n, "PfahlKopf5")   # Hahn
-n = neu(147); n.loft([n.ring((0, 0, 0), .72, 12), n.ring((0, 0, .12), .72, 12)], GOLD); eichel(n, (0, 0, .35), .42, .85); [n.blatt((0, 0, .25), (q, .1, .35), 1.7, .7, hell(LAUB if j else GOLD, 1.0 - .1 * j), .3, .5, 3) for q in (-1, 1) for j in (0, 1)]; fertig(n, "PfahlSpitze")
-n = neu(148)                             # Regal für die Andenken, 1.5 m breit, vorn offen, zwei Böden mit je drei Fächern
-for sx in (-1, 1): holz(n, (sx * .82, -.12, 0), (sx * .82, -.12, 1.95), .08, HOLZ2)
-for z in (.5, 1.22): brett(n, (0, 0, z), X, Y, HOCH, (1.62, .56, .07), HELLH)
-brett(n, (0, -.24, 1.1), X, Y, HOCH, (1.56, .05, 1.4), HOLZ); [brett(n, (sx * .5, .02, 2.05), (1, 0, -sx * .35), Y, (sx * .35, 0, 1), (1.12, .8, .08), hell(lin('3f7a68'), 1.1)) for sx in (-1, 1)]; fertig(n, "PfahlRegal")
-for i, c in enumerate((ROT, GOLD, TUERK, LILA, ORANGE, BLAU)):   # Wimpelseil von der Spitze zum Boden: 1 m lang entlang +X, wird gestreckt
-    n = neu(150); stange(n, (0, 0, 0), (1, 0, 0), .006, SEIL, 3); [n.tri((x, 0, 0), (x + .075, 0, 0), (x + .037, 0, -.42), c if j % 2 else CREME) or n.tri((x + .075, 0, 0), (x, 0, 0), (x + .037, 0, -.42), c if j % 2 else CREME) for j, x in enumerate([.04 + .12 * k for k in range(8)])]; fertig(n, "PfahlWimpel%d" % i)
 
 print("Dreiecke gesamt", sum(len(o.data.polygons) for o in out.values()), {k: len(o.data.polygons) for k, o in out.items() if len(o.data.polygons) > 3000})
 raus(os.path.join(D, "..", "models", "runden.glb"), list(out.values()))
@@ -319,6 +324,7 @@ def lage(*orte):
 
 gondeln = [("RadGondel%d" % (i % 3), math.sin(i * TAU / 6) * RAD_R, 0, RAD_H + math.cos(i * TAU / 6) * RAD_R) for i in range(6)]
 stufen = [("KlangStufe%d" % (i % 8), 0, 0, .28 * (i + 1) - .09, -22.5 * (i + 1)) for i in range(32)]
+KOPFE_ICON = [("PfahlKopf%d" % m, x, 0, 2.43 + z) for m, x, z in ((0, 1.47, 0), (1, 0, 0), (4, -1.47, 0), (2, .78, 1.2), (3, -.78, 1.2))]
 GRUPPE = {
     "uhr": lage(("UhrHaus", 0, 0, 0), ("UhrPendel", 0, 1.3, 5.1), ("UhrZapfen", -2.1, 1.0, 1.6), ("UhrZapfen", 1.6, 1.0, 2.4), ("UhrZapfen", 2.3, 1.0, 1.4), ("UhrZeigerS", 0, 1.8, 7.0), ("UhrZeigerM", 0, 1.84, 7.0), ("UhrKuckuck", 0, 2.1, 9.35), ("UhrPaar", 0, 2.1, 5.44), ("UhrStamm", 0, 2.1, 5.44), ("UhrSaege", 0, 2.1, 5.44)),
     "rad": lage(("RadGestell", 0, 0, 0), ("RadRad", 0, 0, RAD_H), ("RadKurbel", 4.0, 2.9, 1.3), *gondeln),
@@ -329,8 +335,10 @@ GRUPPE = {
     "zapf1": lage(("Zapf1", 0, 0, 0), ("Zapf1Dach", 0, 0, 1.15)), "zapf2": lage(("Zapf2", 0, 0, 0), ("Zapf2Turm", 0, 0, .6)), "zapf3": lage(("Zapf3", 0, 0, 0), ("Zapf", 0, 0, 1.95, 180, 180)), "zapf4": lage(("Zapf4", 0, 0, 0), ("Zapf", -1.2, 1.9, 0)),
     "suppe1": lage(("Suppe1", 0, 0, 0), ("SuppeLoeffel", 0, 0, 1)), "suppe2": lage(("SuppeBeet", 0, 0, 0), ("SuppeZwiebel", 0, 0, .3)), "suppe3": lage(("SuppeBeet", 0, 0, 0), ("SuppeRuebe", 0, 0, .3), ("Hase", 1.0, -.7, .1)), "suppe4": lage(("SuppeTopf", 0, 0, 0), ("Baer", -2.4, -.8, 0), ("SuppeLoeffel", 0, -.3, 3.9, 0, 180)),
     "loch1": lage(("Loch1", 0, 0, 0), ("Loch1Brett", .65, .02, 1.6)), "loch2": lage(("Loch2", 0, 0, 0), ("Loch", 0, 1.2, .9)), "loch3": lage(("Loch3", 0, 0, 0), ("Loch3Tisch", 0, 0, -.2)), "loch4": lage(("Loch4", 0, 0, 0), ("Loch", 0, .22, .95)),
-    "pfahl": lage(("PfahlFuss", 0, 0, 0), ("PfahlKopf0", 0, 0, .85), ("PfahlKopf1", 0, 0, 2.35), ("PfahlKopf2", 0, 0, 3.85), ("PfahlSpitze", 0, 0, 5.35), ("PfahlRegal", -1.95, 0, 0), ("PfahlRegal", 1.95, 0, 0)),
+    "chor": lage(("ChorHaus", 0, 0, 0), ("ChorBorte0", 0, 0, 0), *KOPFE_ICON),
 }
+for k in GRUPPE["chor"][2:]: k.scale = (.8, .8, .8)
+bpy.context.view_layer.update()
 if "--vorschau" in sys.argv:             # große Bilder zum Ansehen
     ziel = sys.argv[sys.argv.index("--vorschau") + 1]; nur = [a for a in sys.argv if a in GRUPPE]
     GRUPPE["koepfe"] = lage(*[("PfahlKopf%d" % i, i * 2.4, 0, 0) for i in range(6)]); GRUPPE["figuren"] = lage(("Zapf", 0, 0, 0), ("Hase", 1.5, 0, 0), ("Baer", 3.3, 0, 0), ("Loch", 5.2, 0, 0), ("PuppeOpa", 7, 0, 0), ("PuppeAffe", 8.8, 0, 0), ("PuppeBaer", 10.8, 0, 0), ("PuppeBaum", 12.9, 0, 0), ("NussNuss", 14.4, 0, .6), ("NussHaelfte", 15.8, 0, .6))

@@ -1,14 +1,21 @@
 extends Node
-## Update 181: der Runden-Pfahl am Lagerfeuer. Ab Runde 2 bekommt er für jede geschaffte Runde einen geschnitzten Kopf dazu,
-## und die Wimpel wechseln die Farbe. In den beiden Regalen daneben stehen Andenken: kleine Modelle von allem Großen, das ihr
-## in irgendeiner Runde gefunden habt (prog.runde.andenken). [E] zeigt alle Runden in einem Fenster.
+## Update 181: der Runden-Chor am Platz. Ab Runde 2 steht dort ein offenes Holzhaus mit Regalen. Für jede geschaffte Runde setzt sich
+## ein geschnitzter Kopf aufs Dach (bis zur Pyramide aus sechs), und die Borte unterm Dach wechselt die Farbe. In den Regalen stehen
+## Andenken: kleine Modelle von allem Großen, das ihr in irgendeiner Runde gefunden habt (prog.runde.andenken).
+## Die Köpfe singen einen Kanon, jeder setzt später ein: jeden Morgen und bei [E]. [E] zeigt auch alle Runden in einem Fenster.
 
 const O := preload("res://runde_orte.gd")
-const KOEPFE := ["Biber", "Bär", "Eule", "Fuchs", "Affe", "Hahn"]
-const KOPF_H := 1.5
-const FUSS_H := 0.85
-const REGAL_X := 1.95
-const MINI := 0.44            # so groß ist ein Andenken
+const KOEPFE := ["Biber", "Bär", "Affe", "Eule", "Fuchs", "Hahn"]
+const MODELL := [0, 1, 4, 2, 3, 5]      # PfahlKopf0 bis 5 in runden.glb: erst die ohne spitze Ohren, darauf sitzt die nächste Reihe
+const DACH := 2.43
+const KOPF := 0.8             # Größe eines Kopfes (Modell 1,5 m)
+const SITZ := [Vector3(1.47, 0, 0), Vector3(0, 0, 0), Vector3(-1.47, 0, 0), Vector3(0.78, 1.2, 0), Vector3(-0.78, 1.2, 0), Vector3(0, 2.86, 0)]
+const MINI := 0.6             # so groß ist ein Andenken
+const LIED := [0, 2, 4, 0, 0, 2, 4, 0, 4, 5, 7, 4, 5, 7, 7, 9, 7, 5, 4, 0, 7, 9, 7, 5, 4, 0, 0, -5, 0, 0, -5, 0]     # "Bruder Jakob"
+const DAUER := [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 0.5, 0.5, 0.5, 0.5, 1, 1, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 2, 1, 1, 2]
+const TAKT := 0.42
+const EINSATZ := 8.0          # Schläge, bis die nächste Stimme dazukommt
+const LAGE := [0, -12, 12, 0, 12, 7]
 
 var main: Node
 var runde: Node               # runde.gd
@@ -16,7 +23,10 @@ var headless := DisplayServer.get_name() == "headless"
 var node: Node3D
 var kopf: Array = []
 var takt := 0.0
-var _stand := []              # [Köpfe, Andenken], so steht er gerade da
+var _stand := []              # [Runde, Andenken], so steht er gerade da
+var stimmen: Array = []       # je Kopf [Note, wartet noch s]
+var morgen := false
+var sing_ms := -99999
 
 
 func koepfe() -> int:
@@ -24,6 +34,8 @@ func koepfe() -> int:
 
 
 func _process(delta: float) -> void:
+	if not stimmen.is_empty():
+		_singen(delta)
 	takt -= delta
 	if takt > 0.0:
 		return
@@ -35,22 +47,28 @@ func _process(delta: float) -> void:
 		var neu: bool = not _stand.is_empty() and int(_stand[0]) >= 1 and int(_stand[0]) < main.season
 		_stand = soll
 		aufstellen(neu)
+	var frueh: bool = main.day_time > 0.27 and main.day_time < 0.4
+	if frueh and not morgen and node and not headless:
+		_los()
+	morgen = frueh
 
 
-func _teil(mesh: String, pos: Vector3, eltern: Node3D = null) -> MeshInstance3D:
+func _teil(mesh: String, pos: Vector3) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = main.glb_mesh(O.GLB, mesh)
 	mi.material_override = main.zonen.blick_stoff
 	mi.position = pos
 	mi.visibility_range_end = 160.0
-	(eltern if eltern else node).add_child(mi)
+	node.add_child(mi)
 	return mi
 
 
-func _fest(shape: Shape3D, pos: Vector3) -> void:
+func _fest(groesse: Vector3, pos: Vector3) -> void:
 	var sb := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
-	cs.shape = shape
+	var b := BoxShape3D.new()
+	b.size = groesse
+	cs.shape = b
 	cs.position = pos
 	sb.add_child(cs)
 	node.add_child(sb)
@@ -58,59 +76,53 @@ func _fest(shape: Shape3D, pos: Vector3) -> void:
 
 func aufstellen(neu := false) -> void:
 	if node:
-		node.name = "AltPfahl"
+		node.name = "AltChor"
 		node.queue_free()
 		node = null
 	kopf = []
+	stimmen = []
 	var n := koepfe()
 	if n < 1:
 		return
 	node = Node3D.new()
-	node.name = "RundenPfahl"
+	node.name = "RundenChor"
 	main.add_child(node)
-	node.position = main.LP.ort("RundenPfahl")
-	node.rotation.y = main.LP.dreh("RundenPfahl")
-	_teil("PfahlFuss", Vector3.ZERO)
+	node.position = main.LP.ort("RundenChor")
+	node.rotation.y = main.LP.dreh("RundenChor")
+	_teil("ChorHaus", Vector3.ZERO)
+	_teil("ChorBorte%d" % ((main.season - 2) % 6), Vector3.ZERO).visibility_range_end = 90.0
+	main.draussen.schild("RUNDEN-CHOR", node, Vector3(0, 2.36, -0.78), 60, Color(0.3, 0.16, 0.07), PI).visibility_range_end = 45.0
 	for i in n:
-		kopf.append(_teil("PfahlKopf%d" % i, Vector3(0, FUSS_H + i * KOPF_H, 0)))
-	var spitze := _teil("PfahlSpitze", Vector3(0, FUSS_H + n * KOPF_H, 0))
-	var c := CylinderShape3D.new()
-	c.radius = 0.95
-	c.height = FUSS_H + n * KOPF_H
-	_fest(c, Vector3(0, c.height * 0.5, 0))
+		var k := _teil("PfahlKopf%d" % MODELL[i], Vector3(0, DACH, 0.05) + SITZ[i])
+		k.scale = Vector3.ONE * KOPF
+		kopf.append(k)
+	if n >= 6:
+		_teil("ChorNest", Vector3(0, DACH + 2.36, 0.05))
+	_fest(Vector3(4.6, 2.4, 0.9), Vector3(0, 1.2, 0.1))
+	_fest(Vector3(4.4 if n >= 3 else 1.2 + 1.5 * (n - 1), 1.2, 0.9), Vector3(0.0 if n >= 3 else 1.47 - 0.735 * (n - 1), DACH + 0.6, 0.05))
 	var dinge: Array = runde.andenken()
-	for sx in 2:
-		var x := REGAL_X * (1.0 if sx else -1.0)
-		_teil("PfahlRegal", Vector3(x, 0, 0))
-		var b := BoxShape3D.new()
-		b.size = Vector3(1.7, 2.2, 0.6)
-		_fest(b, Vector3(x, 1.1, 0))
-	for i in mini(dinge.size(), 12):
+	for i in mini(dinge.size(), 10):
 		if O.ANDENKEN.has(dinge[i]):
-			_mini(O.ANDENKEN[dinge[i]], Vector3((REGAL_X if i >= 6 else -REGAL_X) + (i % 3 - 1) * 0.5, 1.26 if i % 6 < 3 else 0.54, -0.06))
-	var hoch := minf(FUSS_H + n * KOPF_H, 4.4)
-	for e in [Vector3(-2.7, 2.0, -0.45), Vector3(2.7, 2.0, -0.45)]:
-		var von := Vector3(signf(e.x) * 0.7, hoch, -0.3)
-		var w := _teil("PfahlWimpel%d" % ((main.season - 2) % 6), von)
-		w.basis = Basis(e - von, Vector3.UP, Vector3(0, 0, 1))
-		w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		w.visibility_range_end = 70.0
+			_mini(O.ANDENKEN[dinge[i]], Vector3(1.68 - (i % 5) * 0.84, 1.28 if i < 5 else 0.54, 0.0))
 	if neu and not headless:
-		_kopf_faellt(kopf[n - 1], spitze)
+		_kopf_faellt(kopf[n - 1])
 
 
-## Der neue Kopf plumpst von oben auf den Pfahl
-func _kopf_faellt(k: Node3D, spitze: Node3D) -> void:
-	for e in [k, spitze]:
-		var y: float = e.position.y
-		e.position.y = y + 14.0
-		var tw: Tween = e.create_tween()
-		tw.tween_interval(3.0)
-		tw.tween_property(e, "position:y", y, 0.9 if e == k else 1.15).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+## Der neue Kopf plumpst von oben auf seinen Platz, dann singen alle
+func _kopf_faellt(k: Node3D) -> void:
+	var y: float = k.position.y
+	k.position.y = y + 14.0
+	var tw := k.create_tween()
+	tw.tween_interval(3.0)
+	tw.tween_property(k, "position:y", y, 0.9).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	await get_tree().create_timer(3.4).timeout
+	if not is_instance_valid(k):
+		return
+	main.play_sfx("plumps", k.global_position)
+	main.chips(k.global_position, Color(1.0, 0.85, 0.4), 24)
+	await get_tree().create_timer(1.6).timeout
 	if is_instance_valid(k):
-		main.play_sfx("plumps", k.global_position)
-		main.chips(k.global_position, Color(1.0, 0.85, 0.4), 24)
+		_los()
 
 
 func _mini(mesh: String, unten: Vector3) -> void:
@@ -120,11 +132,56 @@ func _mini(mesh: String, unten: Vector3) -> void:
 	mi.scale = Vector3.ONE * gr
 	mi.position = unten - Vector3(a.get_center().x, a.position.y, a.get_center().z) * gr
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.visibility_range_end = 26.0
+	mi.visibility_range_end = 30.0
+
+
+# ================================================================ Singen
+
+@rpc("any_peer", "call_local", "reliable")
+func req_singen() -> void:
+	var p: Node3D = main._player(main._sender())
+	if not multiplayer.is_server() or koepfe() < 1 or p == null or main._flat(p.global_position).distance_to(main.LP.ort("RundenChor")) > 9.0 or Time.get_ticks_msec() - sing_ms < 20000:
+		return
+	sing_ms = Time.get_ticks_msec()
+	sing_fx.rpc()
+
+
+@rpc("authority", "call_local", "reliable")
+func sing_fx() -> void:
+	if not headless:
+		_los()
+
+
+func _los() -> void:
+	stimmen = []
+	for i in kopf.size():
+		stimmen.append([0, i * EINSATZ * TAKT])
+
+
+func _singen(delta: float) -> void:
+	var laeuft := false
+	for i in stimmen.size():
+		var s: Array = stimmen[i]
+		if s[0] >= LIED.size() or i >= kopf.size() or not is_instance_valid(kopf[i]):
+			continue
+		laeuft = true
+		s[1] -= delta
+		if s[1] > 0.0:
+			continue
+		var k: Node3D = kopf[i]
+		main.play_sfx("marimba", k.global_position, -7.0, pow(2.0, (LIED[s[0]] + LAGE[i]) / 12.0) * 0.9)
+		s[1] += float(DAUER[s[0]]) * TAKT
+		s[0] += 1
+		var tw := k.create_tween()
+		tw.tween_property(k, "scale", Vector3(0.94, 1.1, 0.94) * KOPF, 0.07)
+		tw.tween_property(k, "scale", Vector3.ONE * KOPF, 0.14)
+		k.rotation.y = 0.12 * (1.0 if int(s[0]) % 2 else -1.0)
+	if not laeuft:
+		stimmen = []
 
 
 func ziel() -> bool:
-	return node != null and runde.insel.d.schaut(node.position + Vector3(0, 1.5, 0), 3.8, 0.7)
+	return node != null and runde.insel.d.schaut(node.position + Vector3(0, 1.5, 0), 4.2, 0.7)
 
 
 # ================================================================ Fenster
@@ -157,7 +214,7 @@ func fenster(body: Node) -> void:
 		var a: Dictionary = runde.d().alt.get(str(i), {})
 		var was: Array = a.get("was", []).map(func(q): return tr(O.NAMEN.get(q, "")))
 		var satz: String = tr("%d geheime Orte gefunden.") % int(a.n) if a.has("n") else tr("Der Mega-Baum ist gefallen.")
-		g.kachel(r, "eck_pfahl", g.GOLD, tr("Runde %d") % i + ": " + tr(KOEPFE[(i - 1) % KOEPFE.size()]), satz + ("\n" + ", ".join(was) if not was.is_empty() else ""), [])
+		g.kachel(r, "eck_chor", g.GOLD, tr("Runde %d") % i + ": " + tr(KOEPFE[(i - 1) % KOEPFE.size()]), satz + ("\n" + ", ".join(was) if not was.is_empty() else ""), [])
 
 
 # ================================================================ Prüfen
@@ -172,9 +229,9 @@ func selbsttest() -> Array:
 		r.andenken = O.ANDENKEN.keys() if s > 2 else []
 		aufstellen()
 		if (node != null) != (s > 1) or kopf.size() != koepfe():
-			f.append("pfahl runde %d" % s)
-	if node and not main.LP.PLAN.has("RundenPfahl"):
-		f.append("pfahl platz")
+			f.append("chor runde %d" % s)
+	if node and not main.LP.PLAN.has("RundenChor"):
+		f.append("chor platz")
 	main.season = saison
 	r.andenken = merk
 	_stand = []
@@ -214,7 +271,7 @@ func _bild_camp(r: int) -> void:
 	_stand = []
 	aufstellen()
 	_stand = [main.season, runde.andenken().duplicate()]
-	main._pose(main.LP.ort("RundenPfahl") + (Vector3(6.4, 0.2, -1.4) if r < 5 else Vector3(9.5, 0.2, -4.5)), main.LP.ort("RundenPfahl"), 0.05 if r < 5 else 0.24)
+	main._pose(main.LP.ort("RundenChor") + (Vector3(5.0, 0.2, 1.2) if r < 5 else Vector3(7.0, 0.2, 2.4)), main.LP.ort("RundenChor"), 0.06 if r < 5 else 0.2)
 	await get_tree().create_timer(1.5).timeout
 
 
