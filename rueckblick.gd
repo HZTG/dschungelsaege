@@ -126,7 +126,7 @@ func rechnen() -> Dictionary:
 
 func satz(e: Array) -> String:
 	var t: Array = TITEL[clampi(int(e[0]), 0, TITEL.size() - 1)]
-	return tr(t[3]) % (_dauer(float(e[1]) / 60.0) if t[0] == "zusammen" else int(e[1]))
+	return tr(t[3] % (_dauer(float(e[1]) / 60.0) if t[0] == "zusammen" else int(e[1])))
 
 
 func titel_name(e: Array) -> String:
@@ -135,7 +135,7 @@ func titel_name(e: Array) -> String:
 
 func _dauer(minuten: float) -> String:
 	var m := int(minuten)
-	return (tr("%d Minuten") % m) if m < 60 else ((tr("1 Stunde %d Minuten") % (m % 60)) if m < 120 else (tr("%d Stunden %d Minuten") % [m / 60, m % 60]))
+	return tr("%d Minuten" % m if m < 60 else ("1 Stunde %d Minuten" % (m % 60) if m < 120 else "%d Stunden %d Minuten" % [m / 60, m % 60]))
 
 
 @rpc("any_peer", "call_local", "reliable")

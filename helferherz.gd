@@ -479,6 +479,7 @@ func selbsttest() -> Array:
 	if not mit.is_empty():
 		f.append("helfer: gehen nicht heim")
 	var h: Dictionary = main.prog.hw[0]
+	h.mood = 90.0
 	var v0: float = main.hw_speed(h)
 	main.money = 0.0
 	if erfuellen(1, h, "bett") or erfuellen(1, h, "quatsch"):

@@ -10,9 +10,9 @@ const TIPPS := [
 	"Tipp: Du magst keine Streiche? Im Team-Fenster schaltest du sie für dich aus.",
 	"Tipp: Am Freundes-Platz im Camp stehen eine Wippe, eine Überraschungs-Kiste und ein Barbier.",
 	"Tipp: Bleibt beim Hacken zusammen. Dann schlagt ihr etwas fester und findet öfter einen Stamm mehr.",
-	"Tipp: Halte die Taste zum Pfeifen gedrückt, dann hören deine Helfer auf dich: mitkommen, warten oder heimgehen.",
+	"Tipp: Auf der Holztafel rufst du deine Helfer. Sie kommen mit, warten oder gehen heim. Nachts haben sie frei.",
 	"Tipp: Helfer mit eigenem Bett, Lieblingshut und vollem Bauch arbeiten ein bisschen schneller. Auf der Holztafel siehst du ihre Wünsche."]
-const PLATZ := AABB(Vector3(-3.9, 0.1, -3.4), Vector3(7.8, 3.2, 6.8))
+const PLATZ := AABB(Vector3(-3.69, 0.1, -3.39), Vector3(7.38, 3.2, 6.78))
 const RINGE := [24.0, 30.0, 36.0, 42.0, 48.0, 54.0]
 const BRETT := Vector3(0, 0, 2.7)
 const BUCH := Vector3(2.35, 0, 2.55)
@@ -883,7 +883,7 @@ func zettel_text(z: Dictionary) -> String:
 		return str(z.text)
 	for a in AUFGABEN:
 		if a[0] == z.key:
-			return tr(a[1]) % int(z.soll)
+			return tr(a[1] % int(z.soll))
 	return ""
 
 
@@ -1001,7 +1001,7 @@ func _fill_zettel() -> void:
 	if not neu_fuer in namen:
 		neu_fuer = ""
 	var a: Array = AUFGABEN[neu_art]
-	main.freunde._pick_row(v, "Aufgabe:", tr(a[1]) % int(a[2][neu_menge]), func(d: int): neu_art = wrapi(neu_art + d, 0, AUFGABEN.size()), func(d: int): neu_menge = clampi(neu_menge + d, 0, 2))
+	main.freunde._pick_row(v, "Aufgabe:", tr(a[1] % int(a[2][neu_menge])), func(d: int): neu_art = wrapi(neu_art + d, 0, AUFGABEN.size()), func(d: int): neu_menge = clampi(neu_menge + d, 0, 2))
 	main.freunde._pick_row(v, "Für:", neu_fuer if neu_fuer != "" else tr("Alle"), func(d: int): neu_fuer = namen[wrapi(namen.find(neu_fuer) + d, 0, namen.size())], func(_d: int): pass)
 	g.knopf(v, "Aufgabe aufhängen", true, func(): req_zettel.rpc_id(1, neu_art, neu_menge, neu_fuer, ""))
 	var r := HBoxContainer.new()
