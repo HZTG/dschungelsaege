@@ -4,7 +4,9 @@ extends Node
 ## - wegweiser.gd  Holz-Wegweiser an Camp-Ausgängen und Außenposten, Seilbahn zwischen besuchten, ausgetretene Wege
 ## - klima.gd      Regenzeit / Trockenzeit (je 2 Spieltage)
 ## - karawane.gd   Händler-Karawane mit Eseln und Lamas am Camp-Rand
+## - ecken.gd      Update 160: fünfzig geheime Orte in allen Zonen, Entdecker-Karte
 ## - spaetzonen.gd Update 149: sechs große Entdeckungen in den Zonen 8 bis 23
+## - waldzonen.gd  Update 160: Eingänge, Ausguck mit Fernrohr, berühmte Riesen, Wetter, Lieder und Regeln der Zonen
 ## [E]-Ziele aller Teile heißen ["c3", teil, ...]: main ruft target/prompt/use hier auf.
 
 var main: Node
@@ -14,6 +16,8 @@ var klima: Node
 var karawane: Node
 var spaet: Node
 var insel: Node                # Update 166: Werft, Winterinsel, Wrack, neue Runde
+var wald: Node
+var ecken: Node
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
 	"Tipp: Nach dem Mega-Baum baut ihr in der Werft am Nordufer ein eigenes Schiff. Jeder Stamm und jeder Hammerschlag zählt.",
@@ -43,6 +47,10 @@ const TIPPS := [
 	"Tipp: In späteren Zonen stehen Bauplätze für Außenposten neben den Trampelpfaden. Ausgebaut kannst du dort verkaufen und Holz abladen.",
 	"Tipp: Ab Stufe 2 trägt ein Packesel das abgeladene Holz vom Außenposten zum Holzhof. Dort trocknet es, nasses Holz verliert dann nichts.",
 	"Tipp: Holz-Wegweiser an den Camp-Ausgängen und Außenposten merken sich, wo ihr wart. Schau auf einen Arm und drück [E]: die Seilbahn bringt dich hin.",
+	"Tipp: In jeder Zone steht ein Ausguck mit Fernrohr. Es zeigt dir, was in der Nähe noch versteckt ist.",
+	"Tipp: Auf der Tafel am Eingang einer Zone steht, wofür es dort einen Stamm extra gibt.",
+	"Tipp: Alle paar Zonen schläft ein berühmter Riese neben dem Weg. Weck ihn mit der Axt, aber er wehrt sich!",
+	"Tipp: In den Zonen 5, 10, 15 und 20 wartet ein Rastlager. Dort kannst du dein Holz verkaufen.",
 	"Tipp: Wo ihr oft lauft, tritt sich ein Weg in den Boden. So findet ihr eure Lieblingswege wieder.",
 	"Tipp: Regenzeit: Bäume wachsen schneller nach, aber Holz wird nass und bringt unterwegs 15 % weniger. Im Holzhof trocknet es.",
 	"Tipp: Trockenzeit: Holz ist leicht (2 Stämme mehr in den Rucksack) und bringt 10 % mehr Geld.",
@@ -57,6 +65,8 @@ func _ready() -> void:
 	karawane = _teil("res://karawane.gd", "Karawane")
 	spaet = _teil("res://spaetzonen.gd", "Spaet")
 	insel = _teil("res://insel.gd", "Insel")
+	wald = _teil("res://waldzonen.gd", "Wald")
+	ecken = _teil("res://ecken.gd", "Ecken")
 
 
 func _teil(pfad: String, n: String) -> Node:
@@ -75,6 +85,7 @@ func bauen() -> void:
 	karawane.bauen()
 	spaet.bauen()
 	insel.bauen()
+	wald.bauen()
 
 
 ## Bäume und Gras wachsen nicht auf Außenposten, Wegweisern und dem Karawanen-Platz
@@ -83,7 +94,7 @@ func frei_halten(p: Vector3) -> bool:
 
 
 func target(pos: Vector3) -> Array:
-	for t in [karawane, posten, ww, spaet, insel]:
+	for t in [karawane, posten, ww, spaet, insel, ecken, wald]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -151,6 +162,8 @@ func selbsttest() -> Array:
 	f.append_array(karawane.selbsttest())
 	f.append_array(spaet.selbsttest())
 	f.append_array(insel.selbsttest())
+	f.append_array(wald.selbsttest())
+	f.append_array(ecken.selbsttest())
 	main.prog = sicher
 	return f
 
