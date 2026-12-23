@@ -1,1 +1,1 @@
-[{"name":"mob","bild":false,"minuten":20,"args":"--host --port=7000 --selftest --mobile"},{"name":"u109","bild":false,"minuten":20,"args":"--host --port=7000 --shot --u109check --wait=1"},{"name":"pic","bild":true,"minuten":20,"args":"--host --shot --lowq --fenster=1600x900 --spass=kasduell --wait=20"}]
+[{"name":"zwei","bild":false,"minuten":18,"args":"--host --port=7000 --zweitest"}]

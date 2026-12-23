@@ -705,6 +705,7 @@ var join_token := 0
 
 func _ready() -> void:
 	print("Dschungelsäge Version ", VERSION)
+	if "--zweitest" in OS.get_cmdline_user_args(): add_child.call_deferred(load("res://kastest.gd").new())
 	mobile = OS.has_feature("mobile") or "--mobile" in OS.get_cmdline_user_args()
 	SPRACHE.finger = mobile
 	if mobile:
