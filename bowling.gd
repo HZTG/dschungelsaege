@@ -269,6 +269,13 @@ func _host(delta: float) -> void:
 
 # ---------------------------------------------------------------- Alle Rechner
 
+## Host: jemand kommt mitten im Spiel dazu
+func fuer_neue(id: int) -> void:
+	if not phase in ["", "ende"]:  # der Wurf, der gerade rollt, fehlt ihm, danach stimmt alles
+		stand.rpc_id(id, "kraft" if phase == "rollt" else phase, leute, dran, runde, wurf, steht)
+
+
+
 @rpc("authority", "call_local", "reliable")
 func stand(ph: String, l: Array, d: int, r: int, w: int, st: Array) -> void:
 	phase = ph

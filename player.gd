@@ -6,6 +6,8 @@ const WALK := 6.5
 const SPRINT := 10.5
 const JUMP := 5.5
 const GRAVITY := 16.0
+const HUB_S := 0.15          # so lange hebt einen etwas schneller hoch, als ein Freund springen kann
+var hub_t := 0.0
 const SCHLEUDER := 40.0      # schneller trägt nichts im Spiel einen Spieler (m/s)
 const TIERFIGUR := preload("res://tierfigur.gd")
 const REITTIERE := ["kapi", "strauss", "troedel"]   # Update 170: Reihenfolge = Nummer im Netz
@@ -791,6 +793,9 @@ func _update_visuals(delta: float) -> void:
 			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
 			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
 				kapi.kopf.rotation.x = -0.95
+	if main.draussen and main.draussen.bahn.auf_bank(peer_id):  # Update 172: Bank in der Waldbahn
+		leg_l.rotation.x = -1.25
+		leg_r.rotation.x = -1.25
 	if gliding:  # Arme hoch an den Gleiter
 		arm_l.rotation.x = PI
 		arm_r.rotation.x = PI
@@ -974,6 +979,8 @@ func _local_move(delta: float) -> void:
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
 		return
+	if main.draussen and main.draussen.bahn.faehrt_mich(self):  # Update 172: sitzt in der Waldbahn
+		return
 	if main.funktionen and main.funktionen.bandtour.faehrt_mich(self, delta):  # Update 172: hinten auf dem Bandwagen
 		return
 	if main.funktionen and (main.funktionen.team.haelt(self, delta) or main.funktionen.festwiese.haelt(self)) \
@@ -1067,11 +1074,32 @@ func _local_move(delta: float) -> void:
 	if get_platform_velocity().length() > SCHLEUDER:  # stand auf dem Kopf eines Freundes, der gerade weit weg gesprungen ist
 		global_position = vorher
 		velocity = Vector3.ZERO
+	_nicht_hochheben(delta)
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)
 	if position.y < -20.0:
 		position = main.SPAWN
 		velocity = Vector3.ZERO
+
+
+## Zwei Spieler an derselben Stelle: jeder steht auf dem Kopf des anderen (Verzögerung im Netz), beide steigen endlos.
+## Wer so gehoben wird, schneller als jeder Sprung, fällt kurz durch den Freund hindurch.
+func _nicht_hochheben(delta: float) -> void:
+	hub_t = hub_t + delta if get_platform_velocity().y > JUMP + 1.5 else maxf(0.0, hub_t - delta)
+	if hub_t < HUB_S:
+		return
+	hub_t = 0.0
+	platform_on_leave = PLATFORM_ON_LEAVE_DO_NOTHING  # der Schwung vom Freund soll nicht mitgehen
+	get_tree().create_timer(0.5).timeout.connect(func():
+		if is_instance_valid(self):
+			platform_on_leave = PLATFORM_ON_LEAVE_ADD_VELOCITY)
+	for p in main.players_node.get_children():
+		if p != self and p.global_position.distance_to(global_position) < 6.0:
+			velocity.y = minf(velocity.y, 0.0)
+			add_collision_exception_with(p)
+			get_tree().create_timer(4.0).timeout.connect(func():
+				if is_instance_valid(p) and is_instance_valid(self):
+					remove_collision_exception_with(p))
 
 
 func _playing() -> bool:
@@ -1120,6 +1148,8 @@ func _gedrueckt(a: String) -> bool:
 
 ## Ist die Axt gerade zum Hacken da? Sonst gehört Linksklick einem Spiel oder einer Sache in der Hand
 func _axt_frei() -> bool:
+	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
+		return false
 	if auge_k < 1.0:  # Update 165: Affenpfoten und Winzlinge halten keine Axt
 		return false
 	if main.build_mode or (main.dorf and main.dorf.modus != ""):  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
