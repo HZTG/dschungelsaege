@@ -30,8 +30,8 @@ const AUSLOESER := 10.0
 const FOTO_NAH := 15.0
 ## [Zahl, Text, Mengen]
 const AUFGABEN := [["baeume", "Fällt %d Bäume", [10, 25, 60]], ["holz", "Verkauft %d Stämme", [15, 40, 100]], ["laufen", "Lauft %d Meter", [400, 1500, 4000]],
-	["boss", "Trefft Bossbäume %d-mal", [10, 40, 120]], ["spezial", "Fällt %d besondere Bäume", [1, 2, 4]], ["beutel", "Holt %d Beutel vom hohen Pfahl", [1, 2, 3]],
-	["wuensche", "Erfüllt %d Wünsche der Helfer", [1, 2, 4]], ["gruppenfoto", "Macht %d Gruppenfotos", [1, 2, 3]]]
+	["boss", "Trefft Bossbäume %d-mal", [10, 40, 120]], ["spezial", "Fällt %d besondere Bäume", [2, 3, 5]], ["beutel", "Holt %d Beutel vom hohen Pfahl", [1, 2, 3]],
+	["wuensche", "Erfüllt %d Wünsche der Helfer", [2, 3, 5]], ["gruppenfoto", "Macht %d Gruppenfotos", [2, 3, 4]]]
 ## [Kennung, Name, Erklärung, Bild, Streich?]
 const INHALT := [["affe", "Der Kasper-Affe", "Er springt mit lautem Boing heraus.", "affe", true], ["torte", "Sahnetorte", "Sie fliegt genau ins Gesicht.", "torte", true],
 	["konfetti", "Konfetti", "Ein bunter Regen mit Fanfare.", "item_feuerwerk", false], ["frucht", "Drei Früchte", "Ein echtes Geschenk. Kostet dich drei gleiche Früchte.", "item_kokos", false]]
