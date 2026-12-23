@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 163  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 167  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -2793,7 +2793,10 @@ func tree_teile(i: int) -> Array:
 		return []
 	if t_state[i] == 1:
 		var sh := minf(0.9, h * 0.12)
-		return [[b[0], Transform3D(rot * Basis.from_scale(Vector3(r, sh, r)), p + Vector3(0, sh / 2.0, 0)), cols[0], Color(b[1] / 16.0, 1.0, 0.0, 0.0)]]
+		var rz: Array = draussen.neu.teile.ringe.zeichen(i) if draussen else []  # Update 168: was der Baum erlebt hat
+		if rz.is_empty():
+			rz = [0.0, 0.0]
+		return [[b[0], Transform3D(rot * Basis.from_scale(Vector3(r, sh, r)), p + Vector3(0, sh / 2.0, 0)), cols[0], Color(b[1] / 16.0, 1.0, rz[0] / 16.0, rz[1] / 16.0)]]
 	var cr := r * 3.2 + 1.2
 	var k: Array = KRONE[b[2]]
 	var hoch: float = cr * k[1] if k[1] > 0.0 else -h * k[1]
@@ -5186,6 +5189,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "eckbrief":  # Update 160: Karls Brief im alten Lager
 		draussen.ecken.fenster(overlay_body)
 		return
+	if overlay_kind.begins_with("wn_"):  # Update 168
+		draussen.neu.fenster(overlay_body)
+		return
 	if overlay_kind == "ende":
 		_fill_ende()
 		return
@@ -5843,8 +5849,10 @@ func _update_goal() -> void:
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
 			tips.append_array(draussen.ecken.TIPPS)  # Update 160
+			tips.append_array(draussen.neu.TIPPS)  # Update 168
 			tips.append_array(grossmomente.TIPPS)  # Update 165
 		tips.append_array(funktionen.affendorf.TIPPS)  # Update 163
+		tips.append_array(funktionen.spass_tipps())  # Update 169
 		tips.append_array(preload("res://team.gd").TIPPS)  # Update 161
 		if mobile:  # Update 71: Handy-Tipps
 			tips = touch.TIPPS + tips.filter(func(x): return not "kleine Karte unten rechts" in x)  # Tasten übersetzt sprache.fuer_finger()
@@ -10765,6 +10773,7 @@ func _selftest() -> void:
 		fails.append_array(welten.selbsttest())  # Update 158: Sicherheits-Kopien, Weltnamen, Fehlerbericht, Pause
 		fails.append_array(absturz.selbsttest())
 		fails.append_array(await pause.selbsttest())
+		fails.append_array(komfort.haenger.selbsttest())  # Update 168
 		fails.append_array(netzwelt.selbsttest())
 		if hmarkt and hmarkt._im_startweg(hmarkt.bank.global_position):
 			fails.append("Bewerber-Bank steht im Weg vom Start zum Feuer")
@@ -12143,6 +12152,9 @@ func _shot() -> void:
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
 		if a_eck.begins_with("--ecken") and local_player and draussen:
 			draussen.ecken.posen(a_eck.trim_prefix("--ecken").trim_prefix("=").split(",", false))
+	for a_neu in args:  # Update 168: --waldneu oder --waldneu=ringe,spur
+		if a_neu.begins_with("--waldneu") and local_player and draussen:
+			draussen.neu.posen(a_neu.trim_prefix("--waldneu").trim_prefix("=").split(",", false))
 	for a_mom in args:  # Update 165: --grossmomente oder --grossmomente=affe,winzig
 		if a_mom.begins_with("--grossmomente") and local_player and grossmomente:
 			grossmomente.posen(a_mom.trim_prefix("--grossmomente").trim_prefix("=").split(",", false))
@@ -15273,6 +15285,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fritz": "Fritz spielt dein Lied für alle. Dabei gibt es +10 % Geld.",
 	"brief": "Jeden Tag kommt ein neuer Brief.",
 	"eckbrief": "Karl war vor dir hier.",
+	"wn_ringe": "Das Holz merkt sich alles.", "wn_zettel": "Reisende haben ihre Wünsche hier aufgehängt.", "wn_fotos": "Finde die Stelle und mach dasselbe Bild noch einmal.",
 	"ende": "Ihr habt es geschafft!",
 	"koenig": "Mach ihm Geschenke, dann klauen seine Affen weniger.",
 	"wappen": "Die Fahne im Camp zeigt es allen.",
@@ -15307,10 +15320,12 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"ins_schiff": "Sucht euch Farbe und Figur aus. Alle sehen es sofort.",
 	"ins_fiete": "Hauke Frost zeigt dir, was es auf der Insel zu tun gibt.",
 	"kreativ": "Bauen und ausprobieren, ohne dass etwas verloren geht.",
+	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
+	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
-	"brief": "f_brief", "eckbrief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
+	"brief": "f_brief", "eckbrief": "f_brief", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
 	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0"}
 var shot_freeze := false
@@ -21293,6 +21308,8 @@ func ride_done() -> void:
 		minen2.lore_done()  # Update 67
 	elif ride_kind == "spaet":
 		draussen.spaet.fahrt_ende()  # Update 149
+	elif ride_kind == "pilz":
+		draussen.neu.teile.pilze.fahrt_ende()  # Update 168
 	elif ride_kind == "seil":
 		play_sfx("pop", null, -4.0, 0.9)
 		if is_instance_valid(rolle):
