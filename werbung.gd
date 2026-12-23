@@ -4,7 +4,7 @@ extends Node
 ##   godot --write-movie x.avi --fixed-fps 30 --resolution 1920x1080 --path . -- --host --shot --nohud --werbung=band
 ## Bis "WERBUNG AB BILD n" wird nichts gezeichnet, dort beginnt die Szene. "WERBUNG BIS BILD n" ist das Ende.
 
-const SEK := {"hacken": 4.6, "fall": 5.0, "huckepack": 4.4, "affen": 4.4, "theater": 5.0, "opa": 5.0, "saege": 5.6, "riese": 5.0, "band": 6.0, "schiff": 5.0, "mega": 6.0,
+const SEK := {"hacken": 4.6, "fall": 5.0, "huckepack": 4.4, "affen": 4.4, "theater": 5.0, "opa": 6.0, "saege": 4.6, "riese": 5.0, "band": 6.0, "schiff": 5.0, "mega": 6.0,
 	"probe": 15.6, "tafel": 1.0}   # diese zwei nur zur Kontrolle der Probe-Version
 
 var main: Node
@@ -36,9 +36,10 @@ func lauf(szene: String) -> void:
 		var o: Array = weg.call(0.0)
 		kam.look_at_from_position(o[0], o[1])
 		kam.current = true
-		main.build_all_near(o[1])
-		main.build_all_near(o[0])
-		main.zonen.sofort(o[1])
+		if szene != "schiff":  # mitten auf dem Meer wächst nichts
+			main.build_all_near(o[1])
+			main.build_all_near(o[0])
+			main.zonen.sofort(o[1])
 	await warte(4.0)
 	main.get_viewport().disable_3d = false
 	for i in 4:
@@ -106,9 +107,9 @@ func _baum(z: int) -> int:
 
 
 ## Holzfäller am dicken Baum, Platz drum herum. Kamera von schräg vorn.
-func _hacken(frei := 7.0) -> int:
-	main.sync_team([0.0, 15, 20, 0, 2, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
-	var b := _baum(2)
+func _hacken(frei := 7.0, zone := 2, axt := 15) -> int:
+	main.sync_team([0.0, axt, 20, 0, zone, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+	var b := _baum(zone)
 	var tp: Vector3 = main.tree_pos(b)
 	main.set_tree_states(PackedInt32Array(range(main.t_pos.size()).filter(func(i): return i != b and main.tree_pos(i).distance_to(tp) < frei)), 2)
 	var lp = main.local_player
@@ -142,45 +143,54 @@ func _fall() -> void:
 		return [tp + Vector3(h * 0.85 + 2.0 + s * 0.3, h * 0.22 + 1.2, h * 0.32), tp + Vector3(0, h * lerpf(0.42, 0.2, smoothstep(1.2, 3.2, s)), -h * lerpf(0.05, 0.4, smoothstep(1.2, 3.2, s)))]
 
 
-## Drei Freunde rennen durchs Camp, einer lässt sich tragen
+## Drei Freunde rennen den Waldweg entlang, einer lässt sich tragen
 func _huckepack() -> void:
-	var c: Vector3 = main.CENTER
-	main.local_player.position = c + Vector3(-60, 0.5, -30)
-	var pfad := func(s: float, x: float) -> Vector3: return Vector3(c.x + 9.0 + x, 0.0, c.z + 14.0 - s * 4.6)
+	main.unlocked_zone = 3
+	main.local_player.position = main.zonen._weg_punkt(1, 70.0) + Vector3(0, 0.5, 0)
 	for i in 3:
-		_freund(i, pfad.call(0.0, 0.0), pfad.call(1.0, 0.0))
+		_freund(i, _pfad(0.0, 0.0), _pfad(1.0, 0.0))
 	main.funktionen.team.quatsch.traegt = {72: [71, "huckepack"]}
 	takt = func(s: float) -> void:
-		_freund(0, pfad.call(s, 0.0), pfad.call(s + 1.0, 0.0))
-		_freund(2, pfad.call(s - 0.5, 1.7), pfad.call(s + 0.5, 1.7))
+		_freund(0, _pfad(s, -0.6), _pfad(s + 1.0, -0.6))
+		_freund(2, _pfad(s - 0.45, 1.1), _pfad(s + 0.55, 1.1))
 	weg = func(s: float) -> Array:
-		var p: Vector3 = pfad.call(s, 0.3)
-		return [p + Vector3(-2.6, 1.7, -5.2 + s * 0.4), p + Vector3(0.2, 1.25, 0)]
+		return [_pfad(s + 1.05 - s * 0.05, -1.5) + Vector3(0, 1.75, 0), _pfad(s - 0.1, 0.0) + Vector3(0, 1.3, 0)]
+
+
+## Waldweg 1 aus Zone 1 zum Camp, s Sekunden im Laufschritt, x Meter neben der Mitte
+func _pfad(s: float, x: float) -> Vector3:
+	var r := 102.0 - s * 4.6
+	var a: Vector3 = main.zonen._weg_punkt(1, r)
+	var v: Vector3 = main._flat(main.zonen._weg_punkt(1, r - 1.0) - a).normalized()
+	var p: Vector3 = main._flat(a) + v.cross(Vector3.UP) * x
+	p.y = main._ground_y(p, 0.0)
+	return p
 
 
 ## Affen rennen mit dem Holz davon, der Holzfäller hinterher
 func _affen() -> void:
-	var c: Vector3 = main.CENTER
+	main.unlocked_zone = 3
 	main.shot_freeze = true
 	var lp = main.local_player
-	var pfad := func(s: float, x: float) -> Vector3: return Vector3(c.x + 9.0 + x, 0.0, c.z + 14.0 - s * 4.4)
 	takt = func(s: float) -> void:
 		for k in 3:
 			var m: Dictionary = main.monkeys[k]
 			m.state = "flee"
 			m.hold = k != 1
-			m.pos = pfad.call(s + 0.75 - k * 0.12, (k - 1) * 1.25)
-			m.target = pfad.call(s + 3.0, (k - 1) * 1.25)
+			m.pos = _pfad(s + [0.75, 1.05, 0.85][k], (k - 1) * 1.15)
+			var v: Vector3 = _pfad(s + 2.0, 0.0) - _pfad(s + 1.0, 0.0)
+			m.target = m.pos + v
 			m.node.position = m.pos
-			m.node.rotation.y = 0.0
+			m.node.rotation.y = atan2(-v.x, -v.z)
 			m.node.visible = true
-		lp.position = pfad.call(s - 0.5, 0.2) + Vector3(0, lp.position.y - lp.global_position.y + 0.05, 0)
-		lp.velocity = Vector3(0, 0, -4.4)
-		lp.yaw = 0.0
+		var p := _pfad(s, 0.1)
+		var w: Vector3 = _pfad(s + 1.0, 0.1) - p
+		lp.position = p + Vector3(0, 0.05, 0)
+		lp.velocity = w
+		lp.yaw = atan2(-w.x, -w.z)
 	takt.call(0.0)
 	weg = func(s: float) -> Array:
-		var p: Vector3 = pfad.call(s, 0.0)
-		return [p + Vector3(-2.2, 1.5, -8.2 + s * 0.3), p + Vector3(0, 1.0, -1.0)]
+		return [_pfad(s + 2.05 - s * 0.06, -1.7) + Vector3(0, 1.5, 0), _pfad(s + 0.5, 0.1) + Vector3(0, 0.95, 0)]
 
 
 func _theater() -> void:
@@ -201,19 +211,28 @@ func _theater() -> void:
 ## Opa bringt die Axt (anfang.opa_kommt), mit der Kamera aus dem Spiel
 func _opa() -> void:
 	var an: Node = main.anfang
+	an.baum = an.erster_baum()
 	an._hinstellen()
 	await warte(1.0)
 	an.opa_kommt(main._my_id(), main.tree_pos(an.baum))
-	await _aus_film(1.6)
+	an.set_process(false)
+	while an.gang.t < 1.2:
+		an._opa_tick(0.05)
+	await _aus_film(1.2)
+	var film: Callable = takt
+	takt = func(s: float) -> void:
+		an.set_process(true)
+		film.call(s)
 
 
+## Kettensäge am dicken Baum
 func _saege() -> void:
-	main.tool_level = main.sbau.STUFE
-	main.prog.gebaut["werkstatt"] = true
-	await warte(2.0)
-	main.sbau.zug_fx(3, true, main._my_id())
-	await warte(0.7)
-	await _aus_film(4.6)
+	var b := _hacken(9.0, 3, int(main.sbau.STUFE))
+	var tp: Vector3 = main.tree_pos(b)
+	var r: float = main.tree_r(b)
+	weg = func(s: float) -> Array:
+		var w := lerpf(1.25, 0.8, s / 4.6)
+		return [tp + Vector3(sin(w) * (r + 2.9), 1.35, r * 0.5 + cos(w) * (r + 2.9)), tp + Vector3(-0.3, 1.3, r + 0.55)]
 
 
 func _aus_film(ab: float) -> void:
@@ -234,10 +253,10 @@ func _riese() -> void:
 		main.prog["wald"] = {"b": r.suchen()}
 	r.setzen()
 	r.schneise()
-	var z := 12
+	var z := 4   # Dicker Detlef
 	var p: Vector3 = r.ort(z)
 	var v: Vector3 = r._zum_weg(p)
-	main.local_player.position = p + v * 6.5 + v.cross(Vector3.UP) * 1.2 + Vector3(0, 0.3, 0)
+	main.local_player.position = p + v * 6.0 + v.cross(Vector3.UP) * 3.4 + Vector3(0, 0.3, 0)
 	main.local_player.yaw = atan2(v.x, v.z)
 	main.build_all_near(p)
 	await warte(3.0)
@@ -246,8 +265,8 @@ func _riese() -> void:
 	takt = func(s: float) -> void:
 		if s > 1.6 and not gemacht[0]:
 			gemacht[0] = true
-			main.stur.stur_streich("gaehnt", 1)
-	weg = func(s: float) -> Array: return [p + v * (12.5 - s * 0.5) + v.cross(Vector3.UP) * 3.2 + Vector3(0, 1.5, 0), p + Vector3(0, 4.6, 0)]
+			main.stur.stur_streich("flext", 1)
+	weg = func(s: float) -> Array: return [p + v * (12.0 - s * 0.45) + v.cross(Vector3.UP) * 0.6 + Vector3(0, 1.6, 0), p + v.cross(Vector3.UP) * 0.9 + Vector3(0, 3.9, 0)]
 
 
 func _band() -> void:
@@ -256,13 +275,20 @@ func _band() -> void:
 	main.day_time = 0.86
 	main.funktionen.campfest.feiern("", true)
 	main.funktionen.campmusik.tanz_n = 8
-	main.local_player.position = f + Vector3(-7.0, 0.3, 1.5)
+	var b := Vector3.ZERO    # Mitte der Musiker
+	var pl: Dictionary = main.dorf.plaetze()
+	for k in pl:
+		b += main._flat(pl[k]) / pl.size()
+	var v: Vector3 = (f - b).normalized()
+	var q := v.cross(Vector3.UP)
+	main.local_player.position = f + v * 12.0 + Vector3(0, 0.3, 0)
+	main.local_player.yaw = atan2(-v.x, -v.z)
 	for i in 3:
-		_freund(i, f + Vector3(-9.0 + i * 1.6, 0, -1.8 - (i % 2)), f + Vector3(-2, 0, 8))
+		_freund(i, b + v * (2.6 + 0.3 * (i % 2)) + q * (i * 1.7 - 2.9), b)
 	main.wish_song("Drunken Sailor", main.juke.text_notes(main.juke.SONGS[4].n, 150.0))
 	await warte(6.0)
 	takt = func(_s: float) -> void: main.day_time = 0.86
-	weg = func(s: float) -> Array: return [f + Vector3(-1.6 - s * 0.5, 2.0 + s * 0.12, 7.6 - s * 0.25), f + Vector3(-6.0, 1.5, -3.0)]
+	weg = func(s: float) -> Array: return [b + v * (7.6 - s * 0.3) + q * (2.4 - s * 0.5) + Vector3(0, 2.3, 0), b + Vector3(0, 1.25, 0)]
 
 
 func _schiff() -> void:
@@ -272,7 +298,11 @@ func _schiff() -> void:
 	await i._pose_see(Vector3(0.6, i.DECK + 0.1, 2.2), 0.25, 6.0)
 	main.local_player.toggle_view()
 	main.local_player.model.visible = true
-	takt = func(s: float) -> void: i.fahrt.t = 6.0 + s
+	takt = func(s: float) -> void:
+		i.fahrt.t = 6.0 + s
+		for k in main.plant_vis:  # das Unterholz lädt sonst auch auf dem Wasser
+			for mi in main.plant_vis[k]:
+				mi.visible = false
 	weg = func(s: float) -> Array: return [i.SEE + Vector3(15.0 - s * 0.7, 4.2, -15.0 + s * 1.2), i.SEE + Vector3(0, 3.6, -1.0)]
 
 
@@ -280,14 +310,14 @@ func _schiff() -> void:
 func _mega() -> void:
 	main.unlocked_zone = 20
 	var w: Node = main.draussen.wald
-	var z := 21
+	var z := 6
+	kam.fov = 34.0
 	var p: Vector3 = main._at_q(-PI / 2.0, main.ZR[z] - 4.0)
 	var m: Vector3 = main.mega_pos()
 	main.local_player.position = p + Vector3(0, 0.3, 0)
-	main.day_time = 0.34
 	weg = func(s: float) -> Array:
 		var u := smoothstep(0.0, 6.0, s)
-		return [p + Vector3(6.0 - 6.0 * u, w.wipfel(z) + 3.0 + 9.0 * u, 26.0 - 30.0 * u), m + Vector3(0, w.wipfel(z) + 14.0 + 10.0 * u, 0)]
+		return [p + Vector3(6.0 - 6.0 * u, w.wipfel(z) + 3.0 + 9.0 * u, 26.0 - 30.0 * u), m + Vector3(0, w.wipfel(z) + 34.0 + 6.0 * u, 0)]
 
 
 ## Kontrolle: der große Moment am Tor (mit --probe)
@@ -308,6 +338,7 @@ func _tafel() -> void:
 func _am_tor() -> Transform3D:
 	main.sync_team([1.0e6, 15, 20, 0, 5, 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
 	main.prog["waechter"] = 6
+	main.prog["kap"] = {"n": 1, "wahl": {"0": 0}}
 	var x: Transform3D = main.draussen.wald.tor.ort(6, 1)
 	var p: Vector3 = x * Vector3(0, 0.3, -9)
 	main.local_player.position = p
