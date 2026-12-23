@@ -631,12 +631,7 @@ func umbau(data: Dictionary) -> bool:
 	data.erase("stations")
 	for k in ["fk_platz", "bf_platz", "h2_platz", "ritz"]:  # ritz: Baum-Nummern, der Wald ist neu gewachsen
 		p.erase(k)
-	var tr = p.get("trampel")  # ausgetretene Felder, die jetzt im Camp liegen
-	if typeof(tr) == TYPE_DICTIONARY:
-		for k in tr.keys():
-			var xz: PackedStringArray = str(k).split(",")
-			if xz.size() == 2 and Vector2(float(xz[0]) * 5.0 - MITTE.x, float(xz[1]) * 5.0 - MITTE.z).length() < TOR_R + 4.0:
-				tr.erase(k)
+	p.erase("trampel")  # die braunen Flecken sind weg (Update 179)
 	return true
 
 
@@ -692,8 +687,8 @@ func selbsttest() -> Array:
 	for e in FREI:
 		if flaeche(Vector3(e[0], 0, e[1])) != "" or auf_strasse(Vector3(e[0], 0, e[1])):
 			f.append("bauplatz belegt %s" % str(e))
-	var alt := {"stations": {"rad": [-9, 256, 0.0]}, "prog": {"fk_platz": {"Museum": [1, 2, 0.0, 113]}, "trampel": {"0,54": 3, "100,100": 2}}}
-	if not umbau(alt) or alt.has("stations") or alt.prog.has("fk_platz") or alt.prog.trampel.size() != 1:
+	var alt := {"stations": {"rad": [-9, 256, 0.0]}, "prog": {"fk_platz": {"Museum": [1, 2, 0.0, 113]}}}
+	if not umbau(alt) or alt.has("stations") or alt.prog.has("fk_platz"):
 		f.append("umbau %s" % str(alt))
 	if umbau({"stations": {}, "prog": {"lager_v": float(VERSION)}}) or umbau({}):
 		f.append("umbau neu")

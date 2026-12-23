@@ -67,7 +67,6 @@ const TIPPS := [
 	"Tipp: Auf der Tafel am Eingang einer Zone steht, wofür es dort einen Stamm extra gibt.",
 	"Tipp: Alle paar Zonen schläft ein berühmter Riese neben dem Weg. Weck ihn mit der Axt, aber er wehrt sich!",
 	"Tipp: In den Zonen 5, 10, 15 und 20 wartet ein Rastlager. Dort kannst du dein Holz verkaufen.",
-	"Tipp: Wo ihr oft lauft, tritt sich ein Weg in den Boden. So findet ihr eure Lieblingswege wieder.",
 	"Tipp: Regenzeit: Bäume wachsen schneller nach, aber Holz wird nass und bringt unterwegs 15 % weniger. Im Holzhof trocknet es.",
 	"Tipp: Trockenzeit: Holz ist leicht (2 Stämme mehr in den Rucksack) und bringt 10 % mehr Geld.",
 	"Tipp: Alle drei Tage kommt eine Händler-Karawane mit Eseln und Lamas an den Camp-Rand. Sie hat seltene Waren und kauft eine Holzsorte doppelt so teuer.",
