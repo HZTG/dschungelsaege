@@ -270,7 +270,7 @@ func posen() -> void:
 				z = o + Vector3(7.5, 0, 0)
 			var von := o
 			for w in 16:  # von dort knipsen, wo kein Baum im Bild steht
-				var d := Vector3(cos(w * TAU / 16.0), 0, sin(w * TAU / 16.0)) * (7.6 if i == 2 else 4.8)
+				var d := Vector3(cos(w * TAU / 16.0), 0, sin(w * TAU / 16.0)) * (7.6 if i == 2 else 3.6)
 				if [0.45, 0.7, 1.0].all(func(u): return main._trees_near(z + d * u, 1.6).is_empty()):
 					von = z + d
 					break
