@@ -249,6 +249,12 @@ func ladebild() -> void:
 	var l: Label = main._lbl(v, 20, Color(1, 0.95, 0.85))
 	l.text = "Tipp: " + LADE_TIPPS[k]
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var tag: String = main.funktionen.rueckkehr.lade_zeile() if main.funktionen else ""
+	if tag != "":  # Update 162: Tag 14, 326 Bäume
+		var tl: Label = main._lbl(v, 24, Color(1, 0.85, 0.3))
+		tl.text = tag
+		tl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Update 152: nur so lange, wie die ersten Bilder wirklich stocken (vorher immer 2,3 Sekunden)
 	var ab := Time.get_ticks_msec()
 	var ruhig := 0

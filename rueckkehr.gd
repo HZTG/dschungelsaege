@@ -109,7 +109,7 @@ func _host() -> void:
 		var nm: String = p.player_name
 		if nm == "" or nm == "Jemand":
 			continue
-		if not da.has(p.peer_id):
+		if not da.has(p.peer_id) or not main.prog.da.has(nm):
 			da[p.peer_id] = true
 			_willkommen(p.peer_id, nm)
 		main.prog.da[nm]["t"] = int(Time.get_unix_time_from_system())

@@ -864,10 +864,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		fish_pull()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("inventory"):
-		if rucksack3d and not mobile:  # Update 104: Blick in den Rucksack statt Liste
-			rucksack3d.umschalten()
-		else:
-			open_overlay("" if overlay_kind == "inventar" else "inventar")
+		if overlay_kind != "inventar":  # Update 162: das große Fenster aus gepaeck.gd, immer mit dem Rucksack vorne
+			inv_tab = 0
+			if funktionen:
+				funktionen.gepaeck.suche = ""
+		open_overlay("" if overlay_kind == "inventar" else "inventar")
 	elif event.is_action_pressed("tut_skip") and tutor and not tutor.fertig():  # Update 108
 		tutor.ueberspringen()
 	elif event.is_action_pressed("werte") or event.is_action_pressed("aufgaben"):  # Update 112: [O] Werte, [L] Aufgaben
@@ -5147,13 +5148,24 @@ func _fill_overlay_inner() -> void:
 		minen2.fill(overlay_kind)
 		return
 	if overlay_kind == "tagebuch":
-		guistil.reiter(overlay_body, ["Legende", "Erfolge"], tb_tab, func(i: int):
+		guistil.reiter(overlay_body, TB_TABS, tb_tab, func(i: int):
 			tb_tab = i
 			_fill_overlay())
-		if tb_tab == 1:
-			_fill_erfolge()
-		else:
-			_fill_tagebuch()
+		overlay_title.text = str(TB_TABS[tb_tab]).to_upper()
+		match tb_tab:  # Update 162: das Buch zeigt jetzt alles, was ihr geschafft habt
+			0:
+				funktionen.rueckkehr.heute_kachel(overlay_body)
+			1:
+				funktionen.kapitel.inhalt(overlay_body)
+			2:
+				_fill_erfolge()
+				funktionen.lustig.inhalt(overlay_body)
+			3:
+				funktionen.rueckkehr.inhalt(overlay_body)
+			4:
+				funktionen.momente.inhalt(overlay_body)
+			_:
+				_fill_tagebuch()
 		return
 	if overlay_kind == "weltkarte":
 		_fill_weltkarte()
@@ -6616,13 +6628,19 @@ func sync_team(data: Array, msg: String) -> void:
 					talents[k] = clampi(int(data[15][k]), 0, int(TALENTS[k].max))
 		season = maxi(1, int(data[16]))
 		season_earned = float(data[17])
-	if msg != "":
+	if msg != "" and not _leise(msg):
 		notify_local(msg)
+
+
+## Update 162 Ruhiger Modus: nur was mich betrifft oder die Antwort auf meinen Klick
+func _leise(msg: String) -> bool:
+	return hud2 != null and hud2.ruhe() and not my_name in msg and Time.get_ticks_msec() - last_click_ms > 2500 and not Input.is_action_pressed("interact")
 
 
 @rpc("authority", "call_local", "reliable")
 func notify(msg: String) -> void:
-	notify_local(msg)
+	if not _leise(msg):
+		notify_local(msg)
 
 
 @rpc("authority", "unreliable")
@@ -7708,7 +7726,10 @@ func _monkey_step(i: int, dt: float) -> void:
 					m.stolen = float(log[1])
 					m.stolen_zone = int(log[0])
 					_set_carry_list(m.victim, lst)
-					m.hat = m.hat or randf() < 0.4  # Update 40: ...und setzt sich manchmal deine Muetze auf
+					if not m.hat and randf() < 0.4:
+						m.hat = true
+						_stat(m.victim, "hutklau", 1)  # Update 162: Lade-Bild und Rückblick
+					# Update 40: ...und setzt sich manchmal deine Muetze auf
 					notify.rpc(("Ein Affe hat %s ein Holz UND die Mütze geklaut! Hau oder schiess ihn!" if m.hat else "Ein Affe hat %s ein Holz geklaut! Hau oder schiess ihn!") % v.player_name)
 					monkey_fx.rpc(i, "kicher")
 					m.hold = true
@@ -9782,7 +9803,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -10245,6 +10266,7 @@ func _fill_settings() -> void:
 			if minikarte and not mobile:  # am Handy sind dort die Knöpfe
 				minikarte.einstellungen(g)  # Update 107
 			_settings_check(g, "FPS oben rechts anzeigen", "show_fps")
+			_settings_check(g, "Ruhiger Modus: wenig Meldungen, keiner redet dazwischen", "ruhe")
 			if mobile:
 				_settings_option(g, "Updates von selbst laden", ["Nein, frag mich", "Ja, immer"], int(int(cfg.upd_handy) == 1), func(i: int): _set_cfg("upd_handy", 1 if i == 1 else 2))
 		4:
@@ -12932,7 +12954,7 @@ func _shot() -> void:
 		open_overlay("weltkarte")
 	if "--erfolge" in args and local_player:
 		prog.erf = ["baum1", "baum100", "boss1", "zone3", "mio", "buch10", "team"]
-		tb_tab = 1
+		tb_tab = 2
 		open_overlay("tagebuch")
 	if "--mobchop" in args and local_player:
 		var tp0 := SPAWN + Vector3(0, 0, -45)
@@ -15144,7 +15166,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"schreinerei": "Aus Holz werden Möbel. Die bringen mehr Geld.",
 	"weltkarte": "Hier siehst du alle Zonen und deine Freunde.",
 	"team": "Winken, schenken, tauschen und zuschauen.",
-	"tagebuch": "Jede Seite: +1 % Geld für immer. Jeder Erfolg: einmal Geld.",
+	"tagebuch": "Alles, was ihr geschafft habt und was noch fehlt.",
 	"geheim": "Pssst! Pflanzen, ernten, mischen: lange Boosts.",
 	"fritz": "Fritz spielt dein Lied für alle. Dabei gibt es +10 % Geld.",
 	"brief": "Jeden Tag kommt ein neuer Brief.",
@@ -15369,7 +15391,7 @@ func _fill_inventar() -> void:
 		_fill_overlay())
 	match inv_tab:
 		0:
-			uiw.fill_rucksack()
+			funktionen.gepaeck.fill()
 		1:
 			uiw.fill_werte()
 		2:
@@ -16208,7 +16230,7 @@ func lumi_talk() -> void:
 		return
 	var lines := [goal_label.text.replace("ZIEL: ", "Dein Ziel: ") if goal_label else "", finale.progress_text(),
 		"Tipp: Bäckerin Berta und Mitspielen mit der Band geben dir mehr Schaden. Alles stapelt sich!",
-		"Tipp: Im Rucksack [Tab] unten bei \"Liste & Verkauf\" kannst du Wertsachen in Mengen verkaufen.",
+		"Tipp: Im Rucksack [Tab] kannst du alles auf einmal verkaufen. Was ein Schloss hat, bleibt da.",
 		"Tipp: Auf der Rangliste im Camp ist deine Zeile gold.",
 		"Tipp: Domino-Kraft wächst an deinem eigenen Baum. Jede Stufe reißt mehr Bäume mit.",
 		"Na, verlaufen? Ich fliege am Lagerfeuer rum. Komm vorbei, dann lache ich dich persönlich aus."]
@@ -17860,6 +17882,7 @@ const ERFOLGE := [
 ]
 var erf_acc := 0.0
 var compass: Control
+const TB_TABS := ["Ziele", "Kapitel", "Erfolge", "100 Prozent", "Momente", "Legende"]
 var tb_tab := 0
 
 
@@ -17894,6 +17917,7 @@ func _erf_tick(delta: float) -> void:
 		var v := zone_value(unlocked_zone) * 15.0 * mill_mult()  # v29: vorher 150, zu viel am Anfang
 		money += v
 		_send_team(0, "ERFOLG: %s!  +%s" % [e[1], fmt(v)])
+		funktionen.momente.merken(e[1], 0.5)
 		return  # einer nach dem anderen, sonst kommen 10 Meldungen auf einmal
 
 
@@ -20677,9 +20701,10 @@ func auftrag_text(a: Dictionary) -> String:
 
 
 func auftrag_lohn(a: Dictionary) -> float:
+	var ruhm: float = funktionen.kapitel.ruhm_lohn() if funktionen else 1.0  # Update 162: Berühmte bekommen bessere Aufträge
 	if a.k == "holz":
-		return zone_value(int(a.z)) * int(a.n) * 3.0 * mill_mult()
-	return zone_value(unlocked_zone) * int(a.n) * 6.0 * mill_mult()
+		return zone_value(int(a.z)) * int(a.n) * 3.0 * mill_mult() * ruhm
+	return zone_value(unlocked_zone) * int(a.n) * 6.0 * mill_mult() * ruhm
 
 
 @rpc("any_peer", "call_local", "reliable")

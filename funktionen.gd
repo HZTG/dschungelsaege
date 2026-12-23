@@ -29,6 +29,13 @@ var leuchtturm: Node
 var ruhm: Node
 var wunder: Node             # Update 145: Wunder der Zonen 14 bis 25, Wunder-Garten
 var polaroid: Node
+var momente: Node      # Update 162: Bilder der besten Momente
+var lustig: Node       # Quatsch-Medaillen
+var kapitel: Node      # fünf Kapitel, Entscheidungen, Ruhm
+var rueckkehr: Node    # Ziel für heute, Was war zuletzt, 100 Prozent
+var gerede: Node       # Leute reden über dich
+var gepaeck: Node      # Rucksack-Fenster, Suche, Merkzettel
+var erklaer: Node      # [Alt] und zeigen
 var ort_auf: Node            # welcher neue Ort gerade sein Fenster zeigt (Overlay "ort7")
 var orte_alle := "--orte7" in OS.get_cmdline_user_args()  # Prüfung: alle neuen Orte sofort da
 var natur: Node       # Update 132: Bonsai, Blätter-Album, Morgenrot, Blumenwiesen (natur.gd)
@@ -50,7 +57,7 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05}
-const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre"]
+const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede"]
 
 
 func _ready() -> void:
@@ -59,7 +66,9 @@ func _ready() -> void:
 			["wetterwette", "res://wetterwette.gd", "WetterWette"], ["brunnen", "res://brunnen.gd", "Wunschbrunnen"], ["duell", "res://duell.gd", "Duell"],
 			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"], ["gitarre", "res://gitarre.gd", "Gitarre"],
 			["badehaus", "res://badehaus.gd", "Badehaus"], ["wetterhaus", "res://wetterhaus.gd", "Wetterstation"], ["papier", "res://papier.gd", "Papiermuehle"], ["zeitung", "res://zeitung.gd", "Zeitung"],
-			["harzkueche", "res://harzkueche.gd", "Harzkueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["wunder", "res://wunder.gd", "WunderGarten"], ["polaroid", "res://polaroid.gd", "Polaroid"]]:
+			["harzkueche", "res://harzkueche.gd", "Harzkueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["wunder", "res://wunder.gd", "WunderGarten"], ["polaroid", "res://polaroid.gd", "Polaroid"],
+			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
+			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -78,12 +87,12 @@ func bauen() -> void:
 
 ## Team-Bonus aufs Geld (in main.base_bonus): Museum je vollständige Sammlung
 func bonus() -> float:
-	return (museum.bonus() if museum else 0.0) + (0.08 if wunder and wunder.wach(22) else 0.0)
+	return (museum.bonus() if museum else 0.0) + (0.08 if wunder and wunder.wach(22) else 0.0) + (kapitel.bonus() if kapitel else 0.0)
 
 
 ## Host: Schaden-Faktor aus Taverne und Baumhaus (in dorf.dmg_mult eingehängt)
 func dmg_mult(peer: int) -> float:
-	var m := 1.0
+	var m: float = kapitel.dmg_mult() if kapitel else 1.0
 	for b in BUFF_DMG:
 		if main._srv_buff(peer, b):
 			m *= float(BUFF_DMG[b])
@@ -98,7 +107,7 @@ func speed_mult(riding: bool) -> float:
 			m *= float(BUFF_TEMPO[b])
 	if riding and main.has_buff("kapisatt"):
 		m *= kapistall.satt_mult()
-	return m * leuchtturm.heim_mult() * (1.06 if wunder.wach(14) else 1.0)
+	return m * kapitel.tempo_mult() * leuchtturm.heim_mult() * (1.06 if wunder.wach(14) else 1.0)
 
 
 func buff_name(b: String) -> String:
