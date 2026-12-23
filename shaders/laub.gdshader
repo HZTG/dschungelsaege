@@ -10,6 +10,7 @@ uniform vec4 tint : source_color = vec4(1.0);  // Jahreszeit
 uniform float wind = 1.0;       // 0 = windstill, >1 = Sturm
 uniform float tag = 1.0;
 #include "res://shaders/holzwelt.gdshaderinc"
+#include "res://shaders/tanz.gdshaderinc"
 uniform int mob_fade = 0;       // Handy: 1 = Laub direkt vor der Kamera durchsichtig, 2 = Ansicht von oben: über der Figur ist der Wald offen
 
 const float KACHEL = 4.0;
@@ -36,6 +37,9 @@ void vertex() {
 	float sway = sin(TIME * (1.1 + seed * 0.4) + seed * TAU) * 0.22 * gust;
 	float flutter = sin(TIME * 5.0 + w.x * 1.3 + w.y * 2.1 + w.z * 1.7) * 0.045;
 	vec3 off = vec3(sway + flutter, flutter * 0.6, sway * 0.6 - flutter) * wind * weit;
+	if (tanz > 0.001 && !faellt) {
+		off += tanz_weg(w, origin.xz);
+	}
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * off;
 	wpos = faellt ? (ruhe * vec4(VERTEX, 1.0)).xyz : w;
 	wnrm = normalize(((faellt ? ruhe : MODEL_MATRIX) * vec4(NORMAL, 0.0)).xyz);

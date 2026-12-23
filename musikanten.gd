@@ -93,15 +93,15 @@ func frei_halten(p: Vector3) -> bool:
 	return false
 
 
-func _frei(p: Vector3, z: int) -> bool:
+func _frei(p: Vector3, z: int, r := 1.9) -> bool:
 	var o: Dictionary = main.funktionen.zonenleute.ort(z)  # nicht direkt neben der Geschichten-Figur der Zone und ihren Fundstellen
 	if p.distance_to(main._flat(o.p)) < 14.0 or o.d.any(func(d): return p.distance_to(main._flat(d)) < 4.0) or p.distance_to(main._flat(o.z)) < 4.0:
 		return false
-	return main.zone_at(p) == z and main.zonen.frei(p, 1.9, false, z, Vector2i(999999, 0)) and not (main.draussen and main.draussen.frei_halten(p))
+	return main.zone_at(p) == z and main.zonen.frei(p, r, false, z, Vector2i(999999, 0)) and not (main.draussen and main.draussen.frei_halten(p))
 
 
 ## Freier Fleck neben einem Trampelpfad: nah genug, dass man ihn beim Vorbeilaufen hört und sieht
-func suche(z: int, meshes: Array) -> Array:
+func suche(z: int, meshes: Array, breit := 1.9, platz_ := PLATZ) -> Array:
 	var probe := Node3D.new()
 	main.add_child(probe)
 	var out := []
@@ -117,12 +117,12 @@ func suche(z: int, meshes: Array) -> Array:
 			var weg: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
 			for off in [4.6, -4.6, 5.6, -5.6, 7.0, -7.0, 8.5, -8.5, 10.0, -10.0]:
 				var p: Vector3 = main._flat(weg + Vector3(-sin(a), 0, cos(a)) * float(off))
-				if not _frei(p, z):
+				if not _frei(p, z, breit) or breit > 1.9 and (absf(float(off)) < breit + 3.0 or pos(z) != Vector3.INF and pos(z).distance_to(p) < 25.0):  # Häuser (bandsuche.gd) brauchen mehr Platz
 					continue
 				var zu: Vector3 = main._flat(weg) - p
 				probe.position = p
 				probe.rotation.y = atan2(-zu.x, -zu.z)
-				if not meshes.is_empty() and not main.stationen._treffer(probe, meshes, PLATZ).is_empty():
+				if not meshes.is_empty() and not main.stationen._treffer(probe, meshes, platz_).is_empty():
 					continue
 				out = [snappedf(p.x, 0.01), snappedf(p.z, 0.01), snappedf(probe.rotation.y, 0.001)]
 				break
