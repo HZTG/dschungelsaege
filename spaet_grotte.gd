@@ -114,7 +114,7 @@ func bauen() -> void:
 	herz = _ding("Herz", HERZ)
 	herz_an = _ding("HerzAn", HERZ)
 	himmel_strahl = _ding("Strahlen", HERZ)
-	himmel_strahl.material_override = stoff.call(Color.WHITE, 46.0, 0.42)
+	himmel_strahl.material_override = stoff.call(Color.WHITE, 46.0, 0.6)
 	himmel_strahl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	himmel_strahl.visibility_range_end = 600.0
 	blaetter = []

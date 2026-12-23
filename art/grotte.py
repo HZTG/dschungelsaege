@@ -37,9 +37,9 @@ for s in (-1, 1):             # Tor: zwei große schiefe Säulen und Leuchtstein
     kristall(n, P(s * 27, 10.4, -.3), (s * .1, .12, 1), 8.4, 1.15, EIS2, EIS3); kristall(n, P(s * 33, 11.0, -.3), (s * .5, .3, 1), 5.2, .8, LILA, ROSA)
     kristall(n, P(s * 21.5, 11.0, -.2), (s * .2, .5, 1), 1.3, .3, glut(TUERKIS), glut(TUERKIS))
 for i in range(46):           # innen: kleine leuchtende und bunte Kristalle an der Wand
-    w = random.uniform(38, 322); h = random.uniform(.0, 8.2); r = 9.4 - max(0, h - 4) * .62
+    w = random.uniform(38, 322); h = random.uniform(.0, 8.2); r = next(r0 + (r1 - r0) * (h - h0) / (h1 - h0) for (h0, r0), (h1, r1) in zip(PROFIL, PROFIL[1:]) if h <= h1) - .85
     c = random.choice(BUNT); nach = -P(w, 1.0, random.uniform(-.5, .3)) if h > 1 else -P(w, .5, -1)
-    kristall(n, P(w, r + .3, h), nach, random.uniform(.7, 1.7), random.uniform(.16, .34), c, glut(c, .8) if i % 3 == 0 else hell(c, 1.2), 5)
+    kristall(n, P(w, r, h), nach, random.uniform(1.5, 2.6), random.uniform(.16, .34), c, glut(c, .8) if i % 3 == 0 else hell(c, 1.2), 5)
 fertig(n, "Huelle")
 
 # ---- Boden: Eisplatten, Muster zur Mitte, Sockel fürs Herz
