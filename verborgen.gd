@@ -445,6 +445,7 @@ func _bild(n: Node, b: Array) -> void:
 	d.neu.daten()["t"] = 99999.0
 	main.day_time = b[1]
 	main.world_event = ""
+	main.cfg.filme = false  # sonst kommt der Kapitel-Film dazwischen
 	d.klima.force = "trocken"
 	main.open_overlay("")
 	daten()

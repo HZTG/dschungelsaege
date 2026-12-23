@@ -129,7 +129,7 @@ class Stumpf extends "res://verb_ding.gd":
 		deckel = gelenk(Vector3(0, 0.98, 1.0))
 		teil("LangDeckel", Vector3(0, 0, -1.0), 0.0, deckel)
 		schein = teil("LangSchein")
-		var l: Label3D = sp.d.schild("HIER GIBT ES\nNICHTS\nZU SEHEN", node, Vector3(2.15, 1.42, -1.53), 44, Color(0.26, 0.14, 0.06), PI)
+		var l: Label3D = sp.d.schild("HIER GIBT ES\nNICHTS\nZU SEHEN", node, Vector3(2.15, 1.42, -1.69), 44, Color(0.26, 0.14, 0.06), PI)
 		l.line_spacing = -8.0
 		l.double_sided = false
 		auf = 1.0 if x() > 0 else 0.0
@@ -297,7 +297,7 @@ class Versteck extends "res://verb_ding.gd":
 		flieger = []
 		for i in 3:
 			flieger.append(teil("VFlieger", Vector3(-1.6 + 1.5 * i, 2.25, -0.4 + 0.7 * (i % 2)), 0.6 * i))
-		licht(Vector3(0.4, 2.1, 0.2), Color(1.0, 0.76, 0.44), 9.0, 2.6, true)
+		licht(Vector3(0.4, 2.1, 0.2), Color(1.0, 0.88, 0.7), 9.0, 2.4, true)
 		licht(Vector3(-2.6, 1.7, -1.0), Color(1.0, 0.7, 0.4), 5.0, 1.2, true)
 		licht(LEITER + Vector3(0, 2.4, -0.3), Color(0.8, 0.95, 1.0), 4.0, 1.6, true)
 		auf = 1.0 if x() > 0 else 0.0

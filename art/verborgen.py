@@ -109,10 +109,10 @@ fertig(n, "LangStumpf")
 n = neu(21)                              # Deckel: Ringe, Moos, ein Vogel-Nest-Zweig. Ursprung in der Mitte, oben auf dem Stumpf
 n.loft([n.ring((0, 0, -.02), 1.03, 14), n.ring((0, 0, .13), 1.0, 14)], bunt(RINDE), False)
 for a, b_, c in ((1.0, .72, HELLH), (.72, .66, RING), (.66, .4, HELLH), (.4, .34, RING), (.34, .02, HELLH)): n.loft([n.ring((0, 0, .13), a, 14), n.ring((0, 0, .131), b_, 14)], c, False)
-n.loft([n.ring((0, 0, -.02), .02, 14), n.ring((0, 0, -.021), 1.03, 14)], HOLZ2, False)
+n.loft([n.ring((0, 0, -.02), .02, 14), n.ring((0, 0, -.021), 1.03, 14)], HELLH, False)
 for w in (30, 75, 250, 290): n.klump(P(w, .85, .14), .2, bunt(MOOS), .5)
 fertig(n, "LangDeckel")
-n = neu(22); scheibe(n, (0, 0, .97), .88, 14, GWARM); fertig(n, "LangSchein")
+n = neu(22); scheibe(n, (0, 0, .97), .86, 14, DUNKEL); scheibe(n, (0, 0, .975), .42, 12, GWARM); [stange(n, (sg * .26, -.5, .9), (sg * .26, -.62, 1.75), .05, HOLZ) for sg in (-1, 1)]; [stange(n, (-.26, -.5 - .12 * k, 1.05 + .3 * k), (.26, -.5 - .12 * k, 1.05 + .3 * k), .04, HOLZ) for k in (0, 1, 2)]; fertig(n, "LangSchein")
 
 # ================================================================ Opas Geheimversteck: 9.4 x 6.8 m, gewölbte Bretterdecke
 n = neu(30); BX, BY, H = 4.7, 3.4, 2.0
@@ -126,7 +126,7 @@ for i in range(10):                      # Wände und Decke aus Brettern, dazwis
 for a, b_ in zip(bog, bog[1:]): n.viereck((-BX, a[0] * 1.01, a[1] * 1.01), (BX, a[0] * 1.01, a[1] * 1.01), (BX, b_[0] * 1.01, b_[1] * 1.01), (-BX, b_[0] * 1.01, b_[1] * 1.01), ERDE)
 for sx in (-1, 1):
     for i in range(9):
-        y0, y1 = -BY + i * 2 * BY / 9, -BY + (i + 1) * 2 * BY / 9; h = lambda y: 2.0 + 1.08 * (1 - (abs(y) / BY) ** 2.2)
+        y0, y1 = -BY + i * 2 * BY / 9, -BY + (i + 1) * 2 * BY / 9; h = lambda y: 2.35 + 1.08 * (1 - (abs(y) / BY) ** 2.2)
         n.viereck((sx * BX, y0, 0), (sx * BX, y1, 0), (sx * BX, y1, h(y1)), (sx * BX, y0, h(y0)), hell(HOLZ if i % 2 else HOLZ2, U(.82, 1.05)))
 for x_ in (-2.9, 0, 2.9):                 # Balken, daran Wurzeln
     for a, b_ in zip(bog, bog[1:]): stange(n, (x_, a[0] * .97, a[1] * .98), (x_, b_[0] * .97, b_[1] * .98), .1, RINDE2, 6)
@@ -366,13 +366,14 @@ fertig(n, "WurzelTorGlut")
 def pfad(t): return Vector((5.5 * math.sin(t * TAU), -(-32 + 64 * t), 0))
 def quer(t): v = pfad(t + .01) - pfad(t - .01); vx, vz = v.x, -v.y; q = Vector((vz, vx, 0)); return q.normalized()    # Godot (vz, 0, -vx) -> Blender (vz, vx)
 def halb(t): return 3.1 + 5.2 * math.exp(-((t - .5) / .085) ** 2)
+HOEHLE = lin('9a7f70'); HOEHLE2 = lin('75625f'); WURZ = lin('94704f'); WURZ2 = lin('74553f')
 n = neu(90); S = 64; R = 16
 def gp(s, i):
     t = s / S; tt = min(max(t, -.02), 1.02); a = math.pi * i / R; h = halb(tt); hoch = 3.7 + 2.6 * math.exp(-((tt - .5) / .1) ** 2)
     k = 1 + .07 * math.sin(s * 1.9 + i * 2.3) + .05 * math.sin(s * .7 - i * 1.3)
     return pfad(tt) + quer(tt) * math.cos(a) * h * (k if 0 < i < R else 1) + HOCH * (math.sin(a) ** .7 * hoch * k if 0 < i < R else 0)
 for s in range(-1, S + 1):
-    for i in range(R): n.viereck(gp(s, i), gp(s, i + 1), gp(s + 1, i + 1), gp(s + 1, i), hell((HOEHLE, HOEHLE2, ERDE)[(s * 2 + i * 3) % 3 if (s + i) % 5 else 1], U(.85, 1.15)))
+    for i in range(R): n.viereck(gp(s, i), gp(s, i + 1), gp(s + 1, i + 1), gp(s + 1, i), hell((HOEHLE, HOEHLE2, lin('8a6a50'))[(s * 2 + i * 3) % 3 if (s + i) % 5 else 1], U(.85, 1.15)))
     t0, t1 = [min(max(x / S, -.02), 1.02) for x in (s, s + 1)]
     for j in range(6):
         a, b_ = [(-1 + 2 * (j + q) / 6) for q in (0, 1)]
@@ -390,8 +391,8 @@ n = neu(91)                                                  # leuchtende Adern 
 for i in range(26):
     t = .03 + i * .0365; sg = 1 if i % 2 else -1
     if t > .98: break
-    pts = [pfad(t + k * .008) + quer(t + k * .008) * sg * halb(t + k * .008) * (.93 - .05 * k) * math.cos(math.radians(10 + k * 13)) / math.cos(math.radians(10)) + HOCH * (.5 + k * .55) for k in range(5)]
-    n.rohr(pts, [.05, .06, .05, .04, .015], 4, (GTUERK, GLILA, GTUERK, GWARM)[i % 4])
+    wd = lambda tt, g: pfad(tt) + quer(tt) * sg * math.cos(math.radians(g)) * halb(tt) * .955 + HOCH * math.sin(math.radians(g)) ** .7 * (3.7 + 2.6 * math.exp(-((tt - .5) / .1) ** 2)) * .955; pts = [wd(t + .007 * math.sin(k * 1.1 + i), 3 + k * 9) for k in range(8)]
+    n.rohr(pts, [.05, .06, .055, .05, .045, .04, .03, .01], 4, (GTUERK, GLILA, GTUERK, GWARM)[i % 4])
 for i in range(90):
     t = U(.02, .98); a = U(.35, math.pi - .35); z = 3.45 + 2.4 * math.exp(-((t - .5) / .1) ** 2); n.klump(pfad(t) + quer(t) * math.cos(a) * halb(t) * .9 + HOCH * math.sin(a) ** .7 * z * .96, U(.03, .06), (GTUERK, GLILA, GWARM)[i % 3])
 fertig(n, "GangGlut")
@@ -486,6 +487,7 @@ for s in (-1, 1):
     n.kugel((s * .19, .31, .43), .1, 9, 5, WEISS); n.kugel((s * .19, .395, .41), .045, 7, 4, DUNKEL); n.kugel((s * .19, .315, .455), .112, 9, 3, FELL2, .52, 1.0); n.rohr([(s * .3, 0, .55), (s * .62, .0, .66), (s * .72, .05, .95)], [.11, .09, .02], 7, CREME); n.klump((s * .5, -.05, .38), .15, bunt(FELL2), .5, .04)
 n.klump((0, .1, .68), .22, bunt(lin('4a2c1e')), .8, .16); n.rohr([(-.3, .4, .43), (-.1, .42, .43), (.1, .42, .43), (.3, .4, .43)], [.012] * 4, 4, GOLD); fertig(n, "BaldrianKopf")
 n = neu(129); n.rohr([(0, 0, 0), (.08, .1, -.38), (-.16, .5, -.44)], [.21, .19, .15], 8, lambda p: hell(STRICK, U(.93, 1.07))); n.klump((-.22, .6, -.43), .15, FELL2, .8, .05); stange(n, (-.1, .58, -.42), (-.4, .86, -.18), .018, HELLH, 5); n.klump((-.4, .86, -.18), .04, GOLD); fertig(n, "BaldrianArm")
+k_ = n; n = neu(129); n.v = [Vector((-v.x, v.y, v.z)) for v in map(Vector, k_.v)]; n.f = [tuple(reversed(f)) for f in k_.f]; n.c = list(k_.c); fertig(n, "BaldrianArmL")
 n = neu(130); n.loft([n.ring((0, 0, 0), .13, 10), n.ring((0, 0, .04), .13, 10), n.ring((0, 0, .05), .115, 10), n.ring((0, 0, .27), .09, 10)], lambda p: ROT if .03 > p.z else (CREME if .13 < p.z < .2 else hell(HOLZ, 1.1))); fertig(n, "NussBecher")
 n = neu(131); n.klump((0, 0, .05), .06, lin('b5783f'), 1, .06); n.klump((0, 0, .09), .035, HOLZ2); fertig(n, "Nuss")
 n = neu(132)
