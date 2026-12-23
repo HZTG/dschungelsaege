@@ -17,6 +17,7 @@ const KENNUNG := "DSN1"
 const AUFHEBEN_MS := 600000
 const STUECK := 4096
 const STUECK_PAUSE := 0.1
+const GROSS := 65536               # größere Welten gehen nur bei jedem zweiten Speichern hinaus
 const GESCHENK := ["melone", 3]
 
 var main: Node
@@ -39,8 +40,11 @@ var antwort := ""
 var leute := {}                    # peer -> {v, wer, name}
 var weg := {}                      # Name -> {wer, holz, wirkung, pos, bis}
 var paket := PackedByteArray()
+var paket_sha := PackedByteArray()
 var sende := {}                    # {roh, an, nr}
 var stueck_t := 0.0
+var kopie_ms := -999999
+var kopie_n := 0
 var auftrag := -1                  # Neben-Thread: packen (Host) oder prüfen (Gast)
 var eilig := false
 var geht_gerade := false
@@ -342,6 +346,8 @@ func gast_da(id: int, name: String) -> void:
 func gast_weg(id: int, p: Node3D) -> bool:
 	var l: Dictionary = leute.get(id, {})
 	leute.erase(id)
+	if geht_gerade:
+		return true   # Host macht zu, alle gehen
 	if l.is_empty() or l.name == "" or l.has("tschuess") or l.wer == "":
 		return false
 	weg[l.name] = {"wer": l.wer, "holz": main.carry_list.get(id, []).duplicate(true), "wirkung": main.buffs.get(id, {}).duplicate(), "pos": p.global_position, "bis": Time.get_ticks_msec() + AUFHEBEN_MS}
@@ -446,6 +452,9 @@ func welt_beginnt() -> void:
 	if KOPIE.anfang(main.prog, ich):   # Welt von einem Freund: sein Haus bleibt seins (wirt.gd würde es umschreiben)
 		main.prog["wirt"] = ich
 	takt_ms = Time.get_ticks_msec()
+	if not wieder.is_empty():   # eigene Welt aufgemacht, während wir noch zum Freund wollten
+		wieder = {}
+		main.einladen.suche += 1
 
 
 func vor_speichern() -> void:
@@ -467,19 +476,32 @@ func gespeichert(text: String) -> void:
 	if eilig:
 		eilig = false
 		sende = {}
-		_abschicken(KOPIE.packen(text))
+		if auftrag >= 0:
+			WorkerThreadPool.wait_for_task_completion(auftrag)
+			auftrag = -1
+		_packen(text)
+		_abschicken()
 		while not sende.is_empty():
 			_stueck_los()
-	elif auftrag < 0 and sende.is_empty():
-		auftrag = WorkerThreadPool.add_task(func(): paket = KOPIE.packen(text), false, "Welt packen")
+	elif auftrag < 0 and sende.is_empty() and Time.get_ticks_msec() - kopie_ms > (55000 if kopie_n > GROSS else 0):
+		auftrag = WorkerThreadPool.add_task(_packen.bind(text), false, "Welt packen")
 
 
-func _abschicken(roh: PackedByteArray) -> void:
+func _packen(text: String) -> void:
+	paket = KOPIE.packen(text)
+	paket_sha = KOPIE._sha(paket)
+
+
+func _abschicken() -> void:
+	var roh := paket
+	paket = PackedByteArray()
 	if roh.is_empty() or roh.size() > KOPIE.MAX_GEPACKT:
 		return
+	kopie_ms = Time.get_ticks_msec()
+	kopie_n = roh.size()
 	sende = {"roh": roh, "an": _empfaenger(), "nr": 0}
 	for p in sende.an:
-		welt_kopf.rpc_id(p, str(main.prog.welt.id), roh.size(), KOPIE._sha(roh))
+		welt_kopf.rpc_id(p, str(main.prog.welt.id), roh.size(), paket_sha)
 	_sag("KOPIE %d Bytes in %d Stücken an %d" % [roh.size(), ceili(roh.size() / float(STUECK)), sende.an.size()])
 
 
@@ -558,8 +580,7 @@ func _process(delta: float) -> void:
 	if auftrag >= 0 and WorkerThreadPool.is_task_completed(auftrag):
 		WorkerThreadPool.wait_for_task_completion(auftrag)
 		auftrag = -1
-		_abschicken(paket)
-		paket = PackedByteArray()
+		_abschicken()
 	stueck_t += delta
 	if not sende.is_empty() and stueck_t > (STUECK_PAUSE if delta < 0.04 else 1.0):   # ruckelt es gerade, wartet die Kopie
 		stueck_t = 0.0

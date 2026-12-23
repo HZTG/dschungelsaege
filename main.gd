@@ -699,7 +699,7 @@ func _ready() -> void:
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
 	Engine.set_meta("args_done", true)  # nach Rueckkehr ins Menue nicht nochmal automatisch beitreten
-	for arg in args:
+	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--port="):
 			PORT = int(arg.trim_prefix("--port="))
 	for arg in args:

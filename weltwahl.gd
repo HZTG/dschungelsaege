@@ -44,7 +44,7 @@ static func zeilen(main: Node, v: VBoxContainer) -> void:
 		r.add_child(t)
 		var wo: int = _orte(main).find(e.pfad)
 		main.guistil._label(t, "Welt %d" % (wo + 1) if e.eigen else "Welt von %s" % e.w.gruender, 20, main.guistil.INK, true).clip_text = true
-		main.guistil._label(t, "Zone %d  ·  zuletzt mit %s, %s" % [e.w.zone, e.w.von, _zeit(e.w)], 15, main.guistil.INK).clip_text = true
+		main.guistil._label(t, "Zone %d  ·  %s" % [e.w.zone, _zeit(e.w)], 15, main.guistil.INK).clip_text = true
 		if e.neu != "" or e.alt != "":
 			var b: Button = main.startmenu._knopf(r, "Welche behalten?" if e.neu != "" else "Andere Fassung", 17, 54, func(): fragen(main, e))
 			if e.neu == "":
