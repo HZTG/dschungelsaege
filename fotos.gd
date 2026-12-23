@@ -359,6 +359,7 @@ func _ausloesen() -> void:
 	klein.resize(BREITE, HOEHE, Image.INTERPOLATE_BILINEAR)
 	var bytes: PackedByteArray = klein.save_jpg_to_buffer(0.8)
 	req_foto.rpc_id(1, bytes, m)
+	main.draussen.neu.teile.fotos.geknipst(klein)  # Update 168: Opas alte Fotos
 	fk.tierbuch.foto(bytes)  # Update 163: ist ein Tier drauf, kommt es ins Tierbuch
 	blitz.rpc(lp.global_position + Vector3(0, 1.7, 0) if lp else Vector3.ZERO)
 	main.notify_local("Klick! %s hängt an der Foto-Wand und klebt im Album. %s" % [MOTIV_NAME.get(m, "Foto"),
