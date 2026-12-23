@@ -391,6 +391,8 @@ func _zustand(pos: Vector3) -> Array:
 		return ["teich"]
 	if main.laster and (main.laster.fahrer == me or main.laster.beifahrer == me):
 		return ["laster", "aus"]
+	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
+		return ["c3", main.draussen.bahn, "aus"]
 	if main.hmarkt and main.hmarkt._mein_helfer() >= 0:
 		var b: Array = main.berufe.target(pos) if main.berufe else []
 		return b if not b.is_empty() else main.hmarkt.trage_target(pos)

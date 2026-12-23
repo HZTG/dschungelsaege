@@ -7,6 +7,7 @@ extends Node
 ## - ecken.gd      Update 160: fünfzig geheime Orte in allen Zonen, Entdecker-Karte
 ## - grossmomente.gd    Update 165: seltene große Momente (Umzug der Tiere, Floß, Affe sein, winzig sein ...)
 ## - spaetzonen.gd Update 149: sechs große Entdeckungen in den Zonen 8 bis 23
+## - bahn.gd       Update 172: Waldbahn, Schienen legen, Zug, Kohle, Bahnhöfe
 ## - waldzonen.gd  Update 160: Eingänge, Ausguck mit Fernrohr, berühmte Riesen, Wetter, Lieder und Regeln der Zonen
 ## [E]-Ziele aller Teile heißen ["c3", teil, ...]: main ruft target/prompt/use hier auf.
 
@@ -20,11 +21,18 @@ var insel: Node                # Update 166: Werft, Winterinsel, Wrack, neue Run
 var wald: Node
 var ecken: Node
 var grossmomente: Node
+var bahn: Node                 # Update 172: Waldbahn
+var schildinsel: Node             # Update 172: Wandernde Insel
 var neu: Node                  # Update 168: waldneu.gd (Jahresringe, Glühwürmchen, Pilze, Spur, Zettelbaum, Opas Fotos)
 var himmel: Node              # Update 171: himmel.gd (Sternstein im Krater, Blumen der Sonnenfinsternis)
 var verborgen: Node            # Update 171: verborgen.gd (Schatzkarte, versunkenes Dorf, Wurzelgang, Labyrinth)
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: Ab Zone 9 stecken am Camp-Rand Pflöcke mit roten Bändern. Dort legt ihr mit eurem Holz Schienen für die Waldbahn.",
+	"Tipp: Wer im Zug Kohle schaufelt, macht ihn schneller. Wer pfeift, macht ihn lauter.",
+	"Tipp: In Zone 13 liegt ein Berg mit Zehen. Kitzel ihn fünfmal, dann steht er auf und macht den Weg ins Tal frei.",
+	"Tipp: Alle vier Tage legt eine Schildkröte mit einem Dorf auf dem Panzer am Dschungel-Dorf an. Abends schwimmt sie weiter.",
+	"Tipp: Ihr könnt euer Holz auf den letzten Wagen der Waldbahn laden. Im Camp wird es von selbst verkauft.",
 	"Tipp: In den letzten Zonen gibt es große Orte im Wald. Fällt Bäume in der Zone, dann passiert dort etwas.",
 	"Tipp: Am Mega-Baum zeigt ein goldener Pfeil immer, was gerade dran ist.",
 	"Tipp: Manchmal steht am Wegrand ein alter Pfosten mit Schnitzereien. Schau ihn dir an!",
@@ -75,6 +83,8 @@ func _ready() -> void:
 	insel = _teil("res://insel.gd", "Insel")
 	wald = _teil("res://waldzonen.gd", "Wald")
 	ecken = _teil("res://ecken.gd", "Ecken")
+	bahn = _teil("res://bahn.gd", "Bahn")
+	schildinsel = _teil("res://schildinsel.gd", "Schildinsel")
 	himmel = _teil("res://himmel.gd", "Himmel")
 	verborgen = _teil("res://verborgen.gd", "Verborgen")
 	grossmomente = _teil("res://grossmomente.gd", "Grossmomente")
@@ -99,6 +109,7 @@ func bauen() -> void:
 	spaet.bauen()
 	insel.bauen()
 	wald.bauen()
+	bahn.bauen()
 
 
 ## Bäume und Gras wachsen nicht auf Außenposten, Wegweisern und dem Karawanen-Platz
@@ -107,7 +118,7 @@ func frei_halten(p: Vector3) -> bool:
 
 
 func target(pos: Vector3) -> Array:
-	for t in [grossmomente, himmel, karawane, posten, ww, spaet, insel, ecken, wald, neu, verborgen]:
+	for t in [grossmomente, himmel, karawane, posten, ww, spaet, insel, ecken, wald, bahn, neu, schildinsel, verborgen]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -177,6 +188,8 @@ func selbsttest() -> Array:
 	f.append_array(insel.selbsttest())
 	f.append_array(wald.selbsttest())
 	f.append_array(ecken.selbsttest())
+	f.append_array(bahn.selbsttest())
+	f.append_array(schildinsel.selbsttest())
 	f.append_array(neu.selbsttest())
 	f.append_array(himmel.selbsttest())
 	f.append_array(verborgen.selbsttest())
