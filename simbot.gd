@@ -117,6 +117,7 @@ func _ende() -> void:
 	for z in zonen_t:
 		weg.append("z%d %.1f" % [z, zonen_t[z]])
 	print("SIMBOT WEG %s %s" % [", ".join(weg), "Mega-Baum %.1f" % (uhr / 3600.0) if main.won else ""])
+	print("SIMBOT ERFOLGE %d von %d, offen: %s" % [main.prog.get("erf", []).size(), main.ERFOLGE.size(), ", ".join(main.ERFOLGE.filter(func(e): return not e[0] in main.prog.get("erf", [])).map(func(e): return e[0]))])
 	print("SIMBOT ende nach %.1f Std (%d Bilder)" % [uhr / 3600.0, bilder])
 	Engine.time_scale = 1.0
 	get_tree().quit()
@@ -409,6 +410,7 @@ func _bericht() -> void:
 	var jobs := []
 	for h in main.prog.get("hw", []):
 		jobs.append("%s L%d" % [main.hw_job(h) if not h.has("exp") else "erkundung", main.hw_lvl(h)])
+	print("SIMBOT VERDIENT h=%.0f gesamt=%.0f preis1=%.2f" % [uhr / 3600.0, float(main.prog.get("earned", 0.0)), main.funktionen.preis(1.0)])
 	print("SIMBOT HELFER h=%.0f zone=%d crew=%d helfer/min=%s verkauf/min=%s sonst/min=%s anteil=%.1f%% %s" % [uhr / 3600.0, main.unlocked_zone,
 		main.hmarkt.crew().size() if main.hmarkt else 0, main.fmt(hg / 60.0), main.fmt(verkauf_std / 60.0), main.fmt(sonst_std / 60.0), 100.0 * hg / maxf(1.0, verkauf_std + sonst_std), str(jobs)])
 	_helfer_jobs()
