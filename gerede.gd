@@ -4,6 +4,7 @@ extends "res://zielmodul.gd"
 ## Es gibt nur eine Sprechblase und eine Stimme für alle. Jeder Rechner macht das für sich, nichts geht übers Netz.
 
 const REICH := 8.5
+const NAH := 3.6
 const PAUSE := Vector2(24.0, 42.0)
 const MURMELN := ["Hmm hmm hmmm ...", "Grmbl. Wo ist denn mein Hammer?", "Links, rechts, links ... oder war es andersrum?", "Heute riecht es nach Harz.", "Pfff. Montag.", "La la laaa ...", "Eins, zwei, viele.", "Ich brauche eine Pause von der Pause."]
 
@@ -69,7 +70,10 @@ func sagt(wer: Node3D, text: String, sek := 5.0, hoch := 3.05) -> void:
 	rest = sek
 	sprecher = wer
 	blase.text = text
-	blase.global_position = wer.global_position + Vector3(0, hoch, 0)
+	var nah: bool = main.local_player != null and main.local_player.global_position.distance_to(wer.global_position) < NAH
+	blase.no_depth_test = nah  # ganz dicht davor läge der Satz sonst oben hinter Kompass und Meldungen: kleiner und vor den Hut
+	blase.scale = Vector3.ONE * (0.6 if nah else 1.0)
+	blase.global_position = wer.global_position + Vector3(0, hoch - (0.6 if nah else 0.0), 0)
 	blase.visible = true
 	stimme.global_position = blase.global_position
 	stimme.pitch_scale = [0.75, 0.9, 1.1, 1.35, 1.6][absi(hash(str(wer.name))) % 5] * randf_range(0.95, 1.05)
