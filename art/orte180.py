@@ -12,8 +12,8 @@ VOR = sys.argv[sys.argv.index("--") + 1] if "--" in sys.argv else ""
 pi = math.pi
 WL = mat("WoodLight", (0.8, 0.58, 0.35)); WM = mat("WoodMid", (0.64, 0.43, 0.25)); WD = mat("WoodDark", (0.42, 0.27, 0.15))
 GOLD = mat("Gold", (0.95, 0.74, 0.25), 0.4, 0.4); EISEN = mat("Eisen", (0.35, 0.34, 0.36), 0.5, 0.5)
-STERN = mat("SternGlow", (1.0, 0.88, 0.42), emit=(1.0, 0.75, 0.25)); MOND = mat("MondGlow", (0.86, 0.93, 1.0), emit=(0.55, 0.7, 1.0))
-KRIST = mat("KristallHell", (0.68, 0.92, 1.0), emit=(0.25, 0.5, 0.6)); LILA = mat("LackLila", (0.55, 0.36, 0.8)); ROT = mat("LackRot", (0.86, 0.26, 0.2)); BLAU = mat("LackBlau", (0.27, 0.5, 0.85)); TUERK = mat("LackTuerkis", (0.25, 0.75, 0.7))
+STERN = mat("SternGlow", (1.0, 0.88, 0.42), emit=(0.4, 0.27, 0.05)); MOND = mat("MondGlow", (0.72, 0.84, 1.0), emit=(0.12, 0.2, 0.4))
+KRIST = mat("KristallHell", (0.6, 0.88, 1.0), emit=(0.08, 0.2, 0.28)); LILA = mat("LackLila", (0.55, 0.36, 0.8)); ROT = mat("LackRot", (0.86, 0.26, 0.2)); BLAU = mat("LackBlau", (0.27, 0.5, 0.85)); TUERK = mat("LackTuerkis", (0.25, 0.75, 0.7))
 GRUEN = mat("Laub", (0.38, 0.62, 0.25)); ROSA = mat("BluteRosa", (0.97, 0.55, 0.7)); GELB = mat("BluteGelb", (1.0, 0.82, 0.3)); WEISS = mat("BluteWeiss", (0.97, 0.95, 0.9))
 AUGE = mat("Pupil", (0.04, 0.03, 0.04)); WANGE = mat("Wange", (0.95, 0.55, 0.5)); LEDER = mat("Leder", (0.48, 0.3, 0.17))
 SN = mat("SchneeHell", (0.95, 0.97, 1.0)); SB = mat("SchneeBlau", (0.76, 0.86, 0.97)); EIS = mat("EisBlau", (0.5, 0.78, 0.95)); WASSER = mat("EisLoch", (0.1, 0.26, 0.42)); KOHLE = mat("Kohle", (0.12, 0.11, 0.13)); KAROTTE = mat("Karotte", (0.95, 0.5, 0.15))
@@ -139,3 +139,10 @@ if VOR:
     G = {"zier": ["Zier0", "Zier1", "Zier3", "Blumenkette"], "burg": ["Burg%d" % k for k in range(8)], "laterne": ["SchneeLaterne", "LaterneFeuer"], "schale": ["Schale", "Obst"]}
     for k in G: render_icon(os.path.join(VOR, k + ".png"), [n[x] for x in G[k]], 360, (0.8, 1.6, 0.8))
     for x in ["Schlaegel", "KnBluete0", "KnBluete1", "KnBluete2", "KnBluete3", "Zier2", "Zier4", "Zier5", "Zier6", "Zier7", "Eisloch", "SMGesicht"]: render_icon(os.path.join(VOR, x + ".png"), [n[x]], 240, (0.6, 1.6, 0.6))
+if "--ohne" not in sys.argv:   # Kacheln im Fenster der Sternen-Schmiede
+    n = {o.name: o for o in out}
+    import subprocess
+    for k in range(8):
+        p = os.path.join(M, "..", "icons", "zier_%d.png" % k)
+        render_icon(p, [n["Zier%d" % k]], 512, (0.5, 1.6, 0.55) if k != 1 else (-1.2, 1.4, 0.4))
+        subprocess.run(["python3", "-c", "import sys; from PIL import Image; a = Image.open(sys.argv[1]); b = a.crop(a.getbbox()); g = max(b.size) + 8; c = Image.new('RGBA', (g, g)); c.paste(b, ((g - b.width) // 2, (g - b.height) // 2)); c.resize((256, 256), Image.LANCZOS).save(sys.argv[1])", p])
