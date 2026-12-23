@@ -424,5 +424,5 @@ func posen() -> void:
 		c.global_position = fa + Vector3(3.5, 0.6, 7.0)
 		c.look_at(fa + Vector3(0.8, -0.8, 0))
 		c.make_current()
-		get_tree().create_timer(6.0).timeout.connect(c.queue_free)
+		get_tree().create_timer(3.0).timeout.connect(ma.local_player.cam.make_current)
 		await get_tree().create_timer(1.2).timeout])
