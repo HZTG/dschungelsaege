@@ -9,12 +9,8 @@ static func _orte(main: Node) -> Array:
 	return main.netzwelt._orte()
 
 
-## Unter die eigenen Welten: was von Freunden kam, und Welten mit einer zweiten Fassung
-static func zeilen(main: Node, v: VBoxContainer) -> void:
-	var l := KOPIE.liste(_orte(main))
-	if l.is_empty():
-		return
-	main._lbl(v, 24, main.startmenu.GOLD).text = "Welten mit Freunden"
+## Liste, die rollt, wenn sie zu lang wird
+static func rollbar(v: VBoxContainer) -> VBoxContainer:
 	var rolle := ScrollContainer.new()
 	rolle.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(rolle)
@@ -22,6 +18,16 @@ static func zeilen(main: Node, v: VBoxContainer) -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 8)
 	rolle.add_child(box)
+	return box
+
+
+## Unter die eigenen Welten: was von Freunden kam, und Welten mit einer zweiten Fassung
+static func zeilen(main: Node, v: VBoxContainer) -> void:
+	var l := KOPIE.liste(_orte(main))
+	if l.is_empty():
+		return
+	main._lbl(v, 24, main.startmenu.GOLD).text = "Welten mit Freunden"
+	var box := v if main.mobile else rollbar(v)   # am Handy rollt schon die ganze Liste
 	for e in l:
 		var k := PanelContainer.new()
 		k.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card"))
@@ -45,7 +51,8 @@ static func zeilen(main: Node, v: VBoxContainer) -> void:
 				b.theme_type_variation = "GhostButton"
 		if not e.eigen:
 			main.startmenu._knopf(r, "Spielen", 20, 54, func(): spielen(main, e.pfad))
-	rolle.custom_minimum_size.y = minf(box.get_combined_minimum_size().y, 82.0 if main.mobile else 230.0)
+	if not main.mobile:
+		box.get_parent().custom_minimum_size.y = minf(box.get_combined_minimum_size().y, 230.0)
 
 
 static func spielen(main: Node, pfad: String) -> void:
@@ -150,6 +157,11 @@ static func posen(main: Node, vorn: String) -> void:
 		meins.welt.zeit -= 90000.0
 		KOPIE.SPEICHER.schreiben(pfad.replace(".json", ".neu.json"), KOPIE._probe(meins, 990.0))
 		main.startmenu.zeig("welten")])
+	if main.mobile:
+		main.shot_posen.append([vorn + "_unten", func():
+			for c in main.startmenu.seiten.welten.get_children():
+				if c is ScrollContainer:
+					c.scroll_vertical = 9999])
 	main.shot_posen.append([vorn + "_frage", func(): offene_frage(main)])
 	main.shot_posen.append([vorn + "_wieder", func():
 		weg.call()

@@ -285,6 +285,8 @@ func _zeilen(parent: Node, name_text: String, zeilen: Array) -> void:
 func _welten() -> void:
 	var v: VBoxContainer = seiten.welten
 	_leer(v)
+	if main.mobile:
+		v = WAHL.rollbar(v)
 	for i in 3:
 		var da := SPEICHER.gibt_es(main._slot_path(i))
 		var r := _karte(v, "card" if da else "card_off")
@@ -301,6 +303,9 @@ func _welten() -> void:
 		mehr.theme_type_variation = "GhostButton"
 		mehr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_knopf(r, "Spielen", 22, 58, func(): _los(i, true)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	WAHL.zeilen(main, v)
+	if main.mobile:
+		v.get_parent().custom_minimum_size.y = minf(v.get_combined_minimum_size().y, 330.0)
 
 
 ## Eine Welt: umbenennen, zu einem früheren Stand zurück, neu anfangen
