@@ -579,6 +579,7 @@ func req(_z: int, was: String, i: int) -> void:
 				akt.wer.erase(s)
 			else:
 				akt.wer[s] = f
+				main.funktionen.team.quatsch._absetzen(s)  # winzig trägt man niemanden huckepack
 			sende()
 		return
 	ding.bitte(s, was, i)
@@ -653,7 +654,7 @@ func _formen(delta: float) -> void:
 	var lp = main.local_player
 	if lp and laeuft() and form(lp.peer_id) != "":
 		if main._flat(lp.global_position).distance_to(akt.p) > REICH or main.cave_of(lp.global_position) >= 0 or lp.global_position.y < -3.0:
-			if Engine.get_process_frames() % 20 == 0:
+			if test_ort == Vector3.INF and Engine.get_process_frames() % 20 == 0:
 				req.rpc_id(1, 0, "form", 0)
 
 
