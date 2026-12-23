@@ -85,11 +85,11 @@ func _baeume_setzen() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1660
 	var frei := [[HUETTE, 6.5], [FIETE, 4.0], [REGAL, 4.5], [TEICH, 8.5], [SCHILD, 4.0], [Vector3(0, 0, 36), 7.0], [Vector3(0, 0, 28), 5.0], [Vector3(41, 0, -4), 6.0]]
-	frei.append_array(preload("res://rodeln.gd").frei() + preload("res://schneeball.gd").frei())  # Update 168
 	for p in FEUER:
 		frei.append([p, 4.6])
 	for p in RIESEN:
 		frei.append([p, 8.2])
+	frei.append_array(preload("res://rodeln.gd").frei() + preload("res://schneeball.gd").frei())  # Update 168
 	var versuche := 0
 	while baeume.size() < BAUM_N and versuche < 3000:
 		versuche += 1
