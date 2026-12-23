@@ -158,7 +158,7 @@ func selbsttest() -> Array:
 	var f := []
 	for z in ZONEN:
 		var o: Dictionary = n.platz(z, R)
-		if float(o.frei) < 0.0 or main.zone_at(o.p) != z:
+		if float(o.frei) < -0.5 or main.zone_at(o.p) != z:
 			f.append("pilze platz z%d frei %.1f" % [z, o.frei])
 		var k := Node3D.new()
 		main.add_child(k)

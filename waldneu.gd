@@ -5,6 +5,8 @@ extends Node
 ## Stand: prog.wn {"t": Sekunden, je Teil ein eigener Schlüssel}
 
 const AB := {"ringe": [22, 2], "freund": [36, 2], "pilze": [50, 4], "spur": [64, 2], "zettel": [80, 3], "fotos": [96, 2]}  # [Minuten Spielzeit, freie Zone]
+## Einmal gesucht (platz), dann festgeschrieben: sonst stünde alles woanders, sobald ein anderes Update Bäume wegnimmt, und Opas Fotos passten nicht mehr.
+const FEST := {4: Vector3(-179.36, 0, 312.22), 9: Vector3(-65.89, 0, -116.31), 15: Vector3(657.92, 0, -139.25), 3: Vector3(-72.38, 0, 163.54)}
 const ALT_ZONE := 4                 # wer schon so weit ist, hat die ersten Minuten längst hinter sich
 const TIPPS := [
 	"Tipp: Manche Stümpfe erzählen eine Geschichte. Schau auf die Jahresringe und drück [E].",
@@ -86,7 +88,11 @@ func platz(z: int, r: float, nr := 0) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = z * 1000 + nr * 77 + 168
 	var best := {"frei": -99.0}
-	for i in 900:
+	if FEST.has(z):
+		best = {"p": FEST[z], "frei": _luft(FEST[z], r)}
+		for m in meiden:
+			best.frei = minf(best.frei, main._flat(best.p).distance_to(main._flat(m[0])) - float(m[1]) - r)
+	for i in 0 if FEST.has(z) else 4000:
 		var p: Vector3 = main._at_q(rng.randf() * TAU, lerpf(main.ZR[z - 1] + r + 4.0, main.ZR[z] - r - 4.0, rng.randf()))
 		if main._on_trail(p, r + 2.6) or not main._on_trail(p, r + 22.0) or d.frei_halten(p):
 			continue
@@ -100,9 +106,10 @@ func platz(z: int, r: float, nr := 0) -> Dictionary:
 			if luft > 1.0:
 				break
 	var a := 0.0
-	for w in 24:  # Vorderseite zum nächsten Weg
-		if main._on_trail(best.p + Vector3(-sin(w * TAU / 24.0), 0, -cos(w * TAU / 24.0)) * (r + 12.0), 8.0):
-			a = w * TAU / 24.0
+	for k in 24 * 6:  # Vorderseite zum nächsten Weg
+		var w := (k % 24) * TAU / 24.0
+		if main._on_trail(best.p + Vector3(-sin(w), 0, -cos(w)) * (r + 2.0 + (k / 24) * 4.0), 2.0):
+			a = w
 			break
 	best["ry"] = a
 	_plaetze[key] = best
@@ -217,7 +224,7 @@ func selbsttest() -> Array:
 	main.unlocked_zone = zone
 	main.money = geld
 	main.inv = inv
-	print("WALDNEU %s Fehler: %s" % [_plaetze.keys().map(func(k): return "z%d frei %.1f" % [k.x, _plaetze[k].frei]), f])
+	print("WALDNEU %s Fehler: %s" % [_plaetze.keys().map(func(k): return "z%d frei %.1f %s %.3f" % [k.x, _plaetze[k].frei, _plaetze[k].p, _plaetze[k].ry]), f])
 	return f
 
 

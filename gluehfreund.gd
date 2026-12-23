@@ -105,7 +105,7 @@ func _neu(p: Node3D) -> Dictionary:
 	hof.position.z = 0.15
 	hof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	k.add_child(hof)
-	k.scale = Vector3.ONE * 1.6
+	k.scale = Vector3.ONE * 1.05
 	return {"p": p, "n": k, "m": m, "hm": hm, "hof": hof, "fl": fl, "licht": licht(k, Vector3(0, 0.1, 0), GRUEN, 6.0, 0.5) if p == main.local_player else null, "k": 0.0, "soll": 0.0, "ziel": Vector3.INF, "uhr": randf() * 9.0}
 
 
@@ -121,7 +121,7 @@ func bild(delta: float) -> void:
 		var p: Vector3 = t.p.global_position
 		var vor := Vector3(-sin(t.p.yaw), 0, -cos(t.p.yaw))
 		var quer := Vector3(-vor.z, 0, vor.x)
-		var wo := p + vor * 3.4 + quer * (0.9 + sin(t.uhr * 0.9) * 0.6)
+		var wo := p + vor * 3.6 + quer * (1.3 + sin(t.uhr * 0.9) * 0.6)
 		if t.ziel != Vector3.INF and t.k > 1.0 - ZEIGT / SPUER:  # fliegt ein Stück voraus und kommt zurück
 			var hin: Vector3 = main._flat(t.ziel - p)
 			var los := minf(hin.length(), 2.6 + 2.6 * (0.5 + 0.5 * sin(t.uhr * 1.3)))
@@ -139,7 +139,7 @@ func bild(delta: float) -> void:
 		var puls := 0.8 + 0.2 * sin(t.uhr * 4.0)
 		var c := GRUEN.lerp(GOLD, t.k)
 		t.m.albedo_color = c
-		t.hm.albedo_color = Color(c, (0.3 + 0.7 * t.k) * puls)
+		t.hm.albedo_color = Color(c, (0.55 + 0.45 * t.k) * puls)
 		t.hof.scale = Vector3.ONE * (0.7 + 1.1 * t.k)
 		if t.licht:
 			t.licht.light_color = c

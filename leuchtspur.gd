@@ -22,7 +22,7 @@ void vertex() {
 }
 void fragment() {
 	float welle = pow(0.5 + 0.5 * sin(s * 0.32 - TIME * 2.6), 6.0);
-	ALBEDO = mix(COLOR.rgb * 0.8, vec3(0.85, 1.0, 0.92), welle * 0.85) * (0.75 + 0.9 * welle);
+	ALBEDO = mix(COLOR.rgb * 1.7, vec3(0.85, 1.0, 0.92), welle * 0.85) * (1.0 + 1.0 * welle);
 }"
 const HOF := "shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, shadows_disabled, cull_disabled;
@@ -34,7 +34,7 @@ void fragment() {
 	float r = length(UV * 2.0 - 1.0);
 	float welle = pow(0.5 + 0.5 * sin(s * 0.32 - TIME * 2.6), 6.0);
 	ALBEDO = vec3(0.16, 0.85, 0.72);
-	ALPHA = pow(max(0.0, 1.0 - r), 2.0) * (0.3 + 0.6 * welle) * smoothstep(0.0, 6.0, kommt - s) * (1.0 - weg);
+	ALPHA = pow(max(0.0, 1.0 - r), 2.0) * (0.6 + 0.4 * welle) * smoothstep(0.0, 6.0, kommt - s) * (1.0 - weg);
 }"
 
 var war_nacht := false
@@ -180,12 +180,13 @@ func _zeigen() -> void:
 		var ab := DICHT if art == 0 else 1.7
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true  # ohne eigene Farbe wären die Pilze schwarz
 		mm.use_custom_data = true
 		if art == 0:
 			mm.mesh = main.glb_mesh(GLB, "SpurPilz")
 		else:
 			var q := PlaneMesh.new()
-			q.size = Vector2.ONE * 3.2
+			q.size = Vector2.ONE * 4.4
 			mm.mesh = q
 		mm.instance_count = int(lang / ab)
 		for i in mm.instance_count:
@@ -197,6 +198,7 @@ func _zeigen() -> void:
 				o += quer * (h - 0.5) * 1.1
 			o.y = 0.0 if art == 0 else 0.07
 			mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, h * TAU).scaled(Vector3.ONE * (lerpf(0.8, 1.5, h) if art == 0 else 1.0)), o - spur.position))
+			mm.set_instance_color(i, Color.WHITE)
 			mm.set_instance_custom_data(i, Color(s / 160.0, h, 0, 0))
 			if art == 1:
 				punkte.append(o)
