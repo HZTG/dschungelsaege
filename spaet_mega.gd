@@ -1534,14 +1534,14 @@ func bilder() -> Array:
 		["_wahl", 0.45, Vector3(0, 0.6, -44.0), Vector3(0, 6.0, 0), 0.12, _stell.bind(6, 0, [], "")],
 		["_kerbe", 0.45, P(83, 34.0, 0.6), P(83, 15.0, 4.0), 0.12, _stell.bind(7, 0, [1.0, 0.6, 0.0], "faellen")],
 		["_saege", 0.45, P(258, 38.0, 0.6), P(266, 12.0, 4.0), 0.08, _stell.bind(7, 1, [0.6], "faellen")],
-		["_liegt", 0.42, P(60, 52.0, 0.6), P(77, 100.0, 7.0), 0.02, _stell.bind(8, 0, [], "faellen")],
+		["_liegt", 0.42, P(66, 44.0, 0.6), P(75, 100.0, 5.0), 0.05, _stell.bind(8, 0, [], "faellen")],
 		["_stumpf", 0.42, P(20, 34.0, 0.6), P(60, 14.0, 4.0), 0.05, _stell.bind(8, 0, [], "faellen")],
 		["_auf_stamm", 0.42, P(83, 60.0, 21.0), P(83, 150.0, 10.0), -0.08, _stell.bind(8, 0, [], "faellen")],
 		["_heim_krone", 0.42, P(240, 13.0, 118.4), P(200, 13.0, 119.5), -0.05, _stell.bind(8, 0, [], "stehen")],
 		["_heim_n", 0.95, Vector3(4.0, 0.6, -58.0), Vector3(0, 30.0, 0), 0.4, _stell.bind(8, 0, [], "stehen")],
-		["_weit", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(5, "", P(20, 146, 66), Vector3(0, 84, 0)), 0],
-		["_weit_heim", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "stehen", P(330, 140, 84), Vector3(0, 86, 0)), 0],
-		["_weit_liegt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "faellen", P(87, 215, 62), P(83, 60)), 0],
+		["_weit", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(5, "", P(20, 146, 66), Vector3(0, 92, 0)), 0],
+		["_weit_heim", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "stehen", P(330, 146, 84), Vector3(0, 94, 0)), 0],
+		["_weit_liegt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "faellen", P(255, 34, 58), P(83, 75)), 0],
 		["_knarrt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(2.0), 0],
 		["_kippt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(9.3), 0],
 		["_bumst", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(10.6), 0]]
@@ -1552,7 +1552,7 @@ func _von_weitem(st: int, e: String, von: Vector3, hin: Vector3) -> void:
 	_stell(st, 0, [0.0, 0.0, 0.0], e)
 	var k := Camera3D.new()
 	k.far = 900.0
-	k.fov = 66.0
+	k.fov = 74.0
 	k.environment = main.env_res.duplicate()  # klare Luft wie im Film
 	k.environment.fog_density = 0.0009
 	main.add_child(k)
