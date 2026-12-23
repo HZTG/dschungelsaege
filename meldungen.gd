@@ -3,7 +3,7 @@ extends Node
 ## Kleine Zeile (main.notify_local), große Tafel (main.show_banner, gaensehaut.banner) und Zonen-Titel (zonen.gd) teilen sich
 ## denselben Platz und dieselbe Schlange. Die Karte wird einmal gebaut und wiederverwendet, sie fängt nie einen Klick ab.
 
-const Y := 66.0            # unter den Namen am Kompass
+const Y := 74.0            # unter den Namen am Kompass
 const MAX_KLEIN := 3       # mehr kleine Zeilen warten nie
 const MAX_GROSS := 2
 const ALT_MS := 25000      # so alte Meldungen will keiner mehr lesen
@@ -26,6 +26,17 @@ var ziffern := RegEx.create_from_string("[0-9][0-9.,]*[KMBTQ]?")
 
 func klein(t: String) -> void:
 	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
+
+
+## Antwort auf einen Knopf: kommt sofort, nicht erst hinter allem anderen
+func sofort(t: String) -> void:
+	if main.komfort:
+		main.komfort.vorlesen(t)
+	schlange = schlange.filter(func(d): return d.text != t)
+	jetzt = {}
+	klein(t)
+	schlange.push_front(schlange.pop_back())
+	_naechste()
 
 
 func gross(t: String, unter: String, z := "", farbe := GOLD, icon := "", ton := "") -> void:
@@ -221,6 +232,9 @@ func selbsttest() -> Array:
 	_naechste()
 	if main.overlay_kind == "" and (jetzt.get("art", "") != "zone" or karte == null):
 		f.append("meldungen: Zonen-Titel kommt nicht zuerst")
+	sofort("Antwort")
+	if main.overlay_kind == "" and jetzt.get("text", "") != "Antwort":
+		f.append("meldungen: Antwort kommt nicht sofort")
 	if karte:
 		for c in [karte] + karte.find_children("*", "Control", true, false):
 			if c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
