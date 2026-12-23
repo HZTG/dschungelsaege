@@ -29,6 +29,7 @@ var leuchtturm: Node
 var ruhm: Node
 var wunder: Node             # Update 145: Wunder der Zonen 14 bis 25, Wunder-Garten
 var polaroid: Node
+var mitspieler: Node         # Update 159: Bilder-Wand und Hütten der Freunde
 var ort_auf: Node            # welcher neue Ort gerade sein Fenster zeigt (Overlay "ort7")
 var orte_alle := "--orte7" in OS.get_cmdline_user_args()  # Prüfung: alle neuen Orte sofort da
 var natur: Node       # Update 132: Bonsai, Blätter-Album, Morgenrot, Blumenwiesen (natur.gd)
@@ -55,7 +56,7 @@ const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "m
 
 
 func _ready() -> void:
-	for d in [["museum", "res://museum.gd", "Museum"], ["taverne", "res://taverne.gd", "Taverne"], ["garten", "res://garten.gd", "Garten"],
+	for d in [["museum", "res://museum.gd", "Museum"], ["mitspieler", "res://mitspieler.gd", "Mitspieler"], ["taverne", "res://taverne.gd", "Taverne"], ["garten", "res://garten.gd", "Garten"],
 			["kapistall", "res://kapistall.gd", "KapiStall"], ["fotos", "res://fotos.gd", "Fotos"], ["natur", "res://natur.gd", "Natur"], ["zonenleute", "res://zonenleute.gd", "ZonenLeute"],
 			["wetterwette", "res://wetterwette.gd", "WetterWette"], ["brunnen", "res://brunnen.gd", "Wunschbrunnen"], ["duell", "res://duell.gd", "Duell"],
 			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"], ["gitarre", "res://gitarre.gd", "Gitarre"],
@@ -130,6 +131,7 @@ func ereignis(s: int, art: String) -> void:
 func on_fell(s: int, idx: int) -> void:
 	natur.on_fell(s, idx)
 	zonenleute.on_fell(s, idx)
+	museum.on_fell(s, idx)
 	wunder.baum(int(main.t_zone[idx]))
 
 

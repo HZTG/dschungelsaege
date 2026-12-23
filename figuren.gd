@@ -32,7 +32,10 @@ static func bauen(main: Node, parent: Node3D, art: String, pos := Vector3.ZERO, 
 			f.hand = Vector3(0, -0.36, 0)
 		_:
 			for t in ["Torso", "LegL", "LegR"]:
-				_faerben(main, _teil(main, k, HOLZ, t), skin)
+				var mi := _teil(main, k, HOLZ, t)
+				_faerben(main, mi, skin)
+				if t != "Torso":
+					f["bein_l" if t == "LegL" else "bein_r"] = mi
 			f.kopf = _teil(main, k, HOLZ, "Head")
 			f.arm_l = _teil(main, k, HOLZ, "ArmL")
 			f.arm_r = _teil(main, k, HOLZ, "ArmR")

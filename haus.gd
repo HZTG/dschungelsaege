@@ -4,6 +4,7 @@ extends Node
 ## - Bauschild: [E] baut aus dem eigenen Holz das Haus aus: Bauplatz -> Zelt -> Hütte -> Blockhaus (wächst mit Gerüst-Plopp).
 ## - Innen: Kreide-Umrisse zeigen freie Plätze, [E] baut dort Bett, Ofen, Axt-Wand oder Trophäen-Brett aus eigenem Holz.
 ##   Die Axt-Wand zeigt eure gesammelten Äxte, das Trophäen-Brett Pokale für jeden Boss/Spezialbaum, den du gefällt hast.
+## - Update 159: Andenken-Regal (eine Schnitzerei je zwei Zonen) und Baum-Zähler zeigen, was du geschafft hast; dazu Tisch und Teppich.
 ## - Komfort = Haus-Stufe + Möbel: +1 % Geld beim Verkaufen je Komfort-Punkt (ausgeschlafen, max. +7 %).
 ## Rechts neben dem Haus liegt der eigene Forst (forst.gd), er hängt an denselben Grundstücken.
 ## Daten: main.prog.haus {Name: {st: 0..3, holz: Punkte, m: {bett: 1, ...}}}. Modelle: art/wohnhaus.py (Häuser), art/haus.py (Möbel, Forst).
@@ -26,8 +27,12 @@ const BODEN := [0.0, 0.04, 0.12, 0.15]
 const INNEN := [0.0, 1.4, 1.85, 2.02]
 ## Möbel: Name, Kosten, ab Stufe, Mesh
 const MOEBEL := {"bett": ["Bett", 10, 1, "MoebelBett"], "ofen": ["Ofen", 16, 2, "MoebelOfen"],
-	"axtwand": ["Axt-Wand", 12, 2, "MoebelAxtwand"], "trophaeen": ["Trophäen-Brett", 24, 3, "MoebelTrophaeen"]}
-const SKALA := {"trophaeen": Vector3(0.88, 1, 1)}  # schmaler, damit es nicht über die Tür ragt
+	"axtwand": ["Axt-Wand", 12, 2, "MoebelAxtwand"], "trophaeen": ["Trophäen-Brett", 24, 3, "MoebelTrophaeen"],
+	"andenken": ["Andenken-Regal", 14, 2, "MoebelAndenken"], "zaehl": ["Baum-Zähler", 8, 2, "MoebelZaehl"], "tisch": ["Kleiner Tisch", 8, 2, "MoebelTisch"], "teppich": ["Teppich", 6, 2, "MoebelTeppich"]}
+const NEU := ["andenken", "zaehl", "tisch", "teppich"]  # Modelle in funde.glb (art/funde.py)
+const AN_WAND := ["axtwand", "trophaeen", "andenken", "zaehl"]
+const KOMFORT_MAX := 7
+const SKALA := {"trophaeen": Vector3(0.88, 1, 1), "zaehl": Vector3(0.85, 1, 1)}  # schmaler, damit es nicht über die Tür ragt
 const KOMFORT_PRO := 0.01
 const STAPEL_MAX := 12
 
@@ -53,7 +58,7 @@ func holz(name: String) -> float:
 
 func komfort(name: String) -> int:
 	var d := daten(name)
-	return int(d.get("st", 0)) + (d.get("m", {}) as Dictionary).size()
+	return mini(KOMFORT_MAX, int(d.get("st", 0)) + (d.get("m", {}) as Dictionary).size())
 
 
 ## Komfort-Bonus beim Verkaufen (main.sell_mult)
@@ -313,6 +318,14 @@ func moebel_platz(k: String, st: int) -> Array:
 			return [Vector3(-0.2 if st == 2 else -0.3, f, inn - 0.06), 0.0]
 		"trophaeen":
 			return [Vector3(1.3, f, -inn + 0.08), PI]
+		"andenken":
+			return [Vector3(inn - 0.04, f, -0.4), PI / 2]
+		"zaehl":
+			return [Vector3(-inn + 0.04, f, -1.12), -PI / 2]
+		"tisch":
+			return [Vector3(0.12, f, inn - 0.55), 0.0]
+		"teppich":
+			return [Vector3(0.2, f, -0.35), 0.0]
 	return [Vector3.ZERO, 0.0]
 
 
@@ -362,10 +375,11 @@ func auffrischen() -> void:
 			haus.add_child(n)
 			g.moebel[k] = n
 			if art == "u":  # Kreide-Umriss auf dem Boden: hier kann etwas hin
-				var u := _mi(n, "MoebelUmriss", Vector3(0, 0.012, -0.45 if k in ["axtwand", "trophaeen"] else 0.0))
-				u.scale = Vector3(0.9, 1.0, 1.9) if k == "bett" else Vector3(0.8, 1.0, 0.8) if k == "ofen" else Vector3(1.6, 1.0, 0.5)
+				var u := _mi(n, "MoebelUmriss", Vector3(0, 0.012, -0.45 if k in AN_WAND else 0.0))
+				u.scale = Vector3(0.9, 1.0, 1.9) if k == "bett" else Vector3(0.7, 1.0, 0.7) if k in ["ofen", "tisch"] else Vector3(1.4, 1.0, 1.0) if k == "teppich" else Vector3(1.6, 1.0, 0.5)
 				continue
-			var mm := _mi(n, MOEBEL[k][3], Vector3.ZERO)
+			var mm := _mi(n, "MoebelUmriss", Vector3.ZERO)
+			mm.mesh = _moebel_mesh(k)
 			mm.scale = SKALA.get(k, Vector3.ONE)
 			if k == "ofen" and not headless:
 				var gl := _mi(n, "OfenGlut", Vector3.ZERO)
@@ -374,6 +388,10 @@ func auffrischen() -> void:
 				_axtwand(n)
 			elif k == "trophaeen":
 				_trophaeen(n, name)
+			elif k == "andenken":
+				_andenken(n)
+			elif k == "zaehl":
+				_zaehl(n, g)
 			if g.get("plopp", "") == k:
 				mm.scale = SKALA.get(k, Vector3.ONE) * 0.2
 				mm.create_tween().tween_property(mm, "scale", SKALA.get(k, Vector3.ONE), 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -381,6 +399,44 @@ func auffrischen() -> void:
 		var sh: int = clampi(int(ceil(float(d.get("holz", 0.0)) / 4.0)), 0, STAPEL_MAX)
 		for k in g.stapel.size():
 			(g.stapel[k] as Node3D).visible = k < sh
+
+
+func _moebel_mesh(k: String) -> Mesh:
+	return main.glb_mesh("res://models/funde.glb" if k in NEU else GLB, MOEBEL[k][3])
+
+
+## Je zwei freigeschaltete Zonen steht eine kleine Schnitzerei im Regal
+func _andenken(n: Node3D) -> void:
+	for j in mini(12, main.unlocked_zone / 2):
+		var mi := MeshInstance3D.new()
+		mi.mesh = main.glb_mesh("res://models/funde.glb", "Andenken%d" % (j % 5))
+		mi.position = Vector3(0.54 - (j % 4) * 0.36, 0.645 + (j / 4) * 0.5, -0.13)
+		mi.rotation.y = 0.3 * sin(j * 2.4)
+		mi.visibility_range_end = 25.0
+		n.add_child(mi)
+
+
+func _zaehl(n: Node3D, g: Dictionary) -> void:
+	var l := Label3D.new()
+	l.font = main.font_bold
+	l.font_size = 40
+	l.pixel_size = 0.0045
+	l.modulate = Color(0.97, 0.94, 0.84)
+	l.outline_size = 0
+	l.position = Vector3(0, 1.42, -0.075)
+	l.rotation.y = PI
+	l.visibility_range_end = 25.0
+	n.add_child(l)
+	g["zaehl"] = l
+	_zaehlen(g)
+
+
+func _zaehlen(g: Dictionary) -> void:
+	var l = g.get("zaehl")
+	if l != null and is_instance_valid(l):
+		var s := "%s\nBäume" % main.fmt(float(main.stats.get(g.name, {}).get("baeume", 0)))
+		if l.text != s:
+			l.text = s
 
 
 func _axtwand(n: Node3D) -> void:
@@ -480,7 +536,9 @@ func _process(delta: float) -> void:
 		acc = 0.5
 		if multiplayer.is_server():
 			_neue_besitzer()
-		var s := str(main.prog.get("haus", {})) + str(main.aexte.owned().size() if main.aexte else 0)
+		var s := str(main.prog.get("haus", {})) + str(main.aexte.owned().size() if main.aexte else 0) + "z%d" % (main.unlocked_zone / 2)
+		for g in grund:
+			_zaehlen(g)
 		if s != sig:
 			sig = s
 			auffrischen()
@@ -532,7 +590,7 @@ func _schauen() -> void:
 			var best := 0.9
 			for k in g.moebel:
 				var pl := moebel_platz(k, int(g.st))
-				var wo: Vector3 = HAUS_POS + pl[0] + Vector3(0, 1.4 if k in ["axtwand", "trophaeen"] else 0.4, 0)
+				var wo: Vector3 = HAUS_POS + pl[0] + Vector3(0, 1.4 if k in AN_WAND else (0.05 if k == "teppich" else 0.4), 0)
 				if _schaut(i, wo, 3.2, best):
 					best = main.interact.blick(_welt(i, wo), self)
 					ziel = ["moebel", i, k]
@@ -572,7 +630,8 @@ func _karte(i: int, mein: bool) -> void:
 		var hat: bool = (daten(name).get("m", {}) as Dictionary).has(k)
 		s = "[b]%s[/b]  ·  +1 Komfort\n" % MOEBEL[k][0]
 		if hat:
-			s += {"bett": "Gut geschlafen ist halb gefällt.", "ofen": "Knistert gemütlich. Nur zum Wärmen.", "axtwand": "Hier hängen eure gesammelten Äxte.", "trophaeen": "Ein Pokal für jeden Boss- und Spezialbaum, den du fällst."}[k]
+			s += {"bett": "Gut geschlafen ist halb gefällt.", "ofen": "Knistert gemütlich. Nur zum Wärmen.", "axtwand": "Hier hängen eure gesammelten Äxte.", "trophaeen": "Ein Pokal für jeden Boss- und Spezialbaum, den du fällst.",
+				"andenken": "Für je zwei Zonen kommt eine kleine Schnitzerei dazu.", "zaehl": "So viele Bäume hast du schon gefällt.", "tisch": "Hier wartet immer eine warme Tasse.", "teppich": "Weich und warm unter den Füßen."}[k]
 		else:
 			s += "Aus eigenem Holz: %d Holz (Stapel: %d)." % [int(MOEBEL[k][1]), int(holz(name))]
 			if mein:
@@ -646,6 +705,14 @@ func selbsttest() -> Array:
 	bauen_logik(nm, "haus")
 	if stufe(nm) != 3 or bauen_logik(nm, "haus") == "" or absf(komfort_mult(1) - 1.04) > 0.001:
 		f.append("haus stufen %d %.3f" % [stufe(nm), komfort_mult(1)])
+	var satt := {}
+	for k in MOEBEL:
+		satt[k] = 1
+		if _moebel_mesh(k) == null:
+			f.append("haus modell " + k)
+	main.prog.haus[nm].m = satt
+	if komfort(nm) != KOMFORT_MAX:
+		f.append("haus komfort grenze %d" % komfort(nm))
 	for k in MOEBEL:  # alle Möbel stehen im Blockhaus innen (nicht in der Wand)
 		var pl: Vector3 = moebel_platz(k, 3)[0]
 		if absf(pl.x) > INNEN[3] or absf(pl.z) > INNEN[3]:
@@ -726,7 +793,7 @@ func _innen_check() -> void:
 			if st < int(MOEBEL[k][2]):
 				continue
 			var pl := moebel_platz(k, st)
-			var mm: Mesh = main.glb_mesh(GLB, MOEBEL[k][3])
+			var mm: Mesh = _moebel_mesh(k)
 			var tf := Transform3D(Basis(Vector3.UP, pl[1]).scaled(SKALA.get(k, Vector3.ONE)), pl[0])
 			var b: AABB = tf * mm.get_aabb()
 			if st == 1:
