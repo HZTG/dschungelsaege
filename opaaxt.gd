@@ -441,6 +441,10 @@ func selbsttest() -> Array:
 		f.append("opaaxt: Aufgabe zählt falsch")
 	for i in 4:
 		var w: float = main.beute.wert(axt(pn))
+		if i == 2:
+			riese(1, "boss")
+			if stand(pn, "riese") != 1:
+				f.append("opaaxt: Riese zählt %d mal" % stand(pn, "riese"))
 		machen(pn)
 		if stufe(pn) != i + 2 or main.beute.wert(axt(pn)) < w * 0.8 or main.aexte.mesh(int(axt(pn).m)) == null:
 			f.append("opaaxt: Stufe %d" % (i + 2))
