@@ -1,1 +1,1 @@
-[{"name":"alt","bild":true,"minuten":20,"args":"--host --port=7000 --shot --startbild --camp0 --lowq --wait=5 --posen=start_00,start_01"}]
+[{"name":"start","bild":true,"minuten":12,"args":"--host --port=7000 --shot --camp0 --startbild --posen=start_00,start_01 --wait=6"}]
