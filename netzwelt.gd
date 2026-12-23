@@ -149,7 +149,7 @@ func getrennt() -> void:
 func fehlgeschlagen() -> bool:
 	if wieder.is_empty():
 		return false
-	main.multiplayer.multiplayer_peer = null
+	main.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	_daneben()
 	return true
 

@@ -685,6 +685,8 @@ func _ready() -> void:
 		station_pos[k] = LP.station(k)
 		station_rot[k] = LP.dreh(k)
 	_init_market()
+	if multiplayer.multiplayer_peer == null:  # zurück aus einem Spiel: wie beim ersten Start, sonst meldet Godot im Menü jedes Bild einen Fehler
+		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	var t0 := Time.get_ticks_msec()
 	_build_world()
 	print("Welt gebaut in ", Time.get_ticks_msec() - t0, " ms")
@@ -723,10 +725,6 @@ func _ready() -> void:
 			_host(false)
 		elif arg.begins_with("--join="):
 			einladen.beitreten(arg.trim_prefix("--join="))
-		elif arg.begins_with("--menuetest="):  # TEMP
-			get_tree().create_timer(float(arg.get_slice("=", 1))).timeout.connect(func():
-				print("TEMP MENUE"); _show_menu("test", true)
-				get_tree().create_timer(6.0).timeout.connect(func(): print("TEMP ENDE"); get_tree().quit()))
 		elif arg == "--selftest":
 			cfg.tut = 99
 			_selftest.call_deferred()
@@ -6359,7 +6357,7 @@ func _upnp_work() -> void:
 
 
 func _upnp_done(ip: String, u: UPNP) -> void:
-	if upnp_thread:
+	if upnp_thread and upnp_thread.is_started():
 		upnp_thread.wait_to_finish()
 		upnp_thread = null
 	upnp_obj = u
@@ -22522,6 +22520,8 @@ func perf_tune() -> void:
 		while not st.is_empty():
 			if Time.get_ticks_usec() > ende:  # 9000 Knoten: über viele Bilder verteilt
 				await get_tree().process_frame
+				if not is_inside_tree():  # inzwischen zurück ins Menü
+					return
 				ende = Time.get_ticks_usec() + 1500
 			var alt = st.pop_back()
 			if not is_instance_valid(alt) or alt.has_meta("perf"):

@@ -235,7 +235,7 @@ func abbrechen() -> void:
 	main.join_token += 1
 	if main.multiplayer.multiplayer_peer and not main.in_game:
 		main.multiplayer.multiplayer_peer.close()
-		main.multiplayer.multiplayer_peer = null
+		main.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	stand.emit("", false)
 
 
