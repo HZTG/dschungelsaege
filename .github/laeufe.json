@@ -1,1 +1,1 @@
-[{"name":"mob","bild":false,"minuten":10,"args":"--host --port=7001 --selftest --mobile"},{"name":"leute","bild":true,"minuten":12,"args":"--host --shot --lowq --spass=campleute --wait=20"}]
+[{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"},{"name":"mob","bild":false,"minuten":12,"args":"--host --port=7001 --selftest --mobile"},{"name":"over","bild":false,"minuten":12,"args":"--host --port=7002 --shot --u109check --wait=1"},{"name":"tiere","bild":true,"minuten":15,"args":"--host --shot --lowq --spass=camptiere,campjahr --wait=20"}]

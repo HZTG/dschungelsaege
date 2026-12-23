@@ -263,7 +263,7 @@ func _signatur() -> String:
 			for i in main.prog.get("hw", []).size():
 				var h: Dictionary = main.prog.hw[i]
 				s += "%s%d%s%d" % [h.n, main.hw_lvl(h), _tut_gerade(i), int(float(h.get("mood", 100.0)) / 10.0)]
-			s += str(_wald_hier()) + str(main.hmarkt.traeger)
+			s += str(_wald_hier()) + str(main.hmarkt.traeger) + main.funktionen.team.helfer.signatur()
 		"preise":
 			s += str(main.market) + str(main.kurs.tages_zone()) + main.fmt(main.money)
 		"kurier":
@@ -602,10 +602,11 @@ func _helfer(b: VBoxContainer) -> void:
 		_text(b, "Du hast noch keine Helfer.", 32, INK, true)
 		_text(b, "An der Bank am Lagerfeuer warten Bewerber. Drück dort [E].", 25)
 		return
+	main.funktionen.team.helfer.tafel_rufe(b)  # Update 161: Komm mit, Warte, Geh heim und wie viele
 	for i in hw.size():
 		var h: Dictionary = hw[i]
 		var k := Button.new()
-		k.custom_minimum_size = Vector2(0, 104)
+		k.custom_minimum_size = Vector2(0, 104 if hw.size() < 6 else 78)
 		_holz(k, Color(1.0, 0.86, 0.6))
 		b.add_child(k)
 		var r := HBoxContainer.new()
@@ -664,6 +665,7 @@ func _befehle(b: VBoxContainer, i: int) -> void:
 	b.add_child(z)
 	_knopf(z, "Komm her!", true, befehl.call("ruf"), true)
 	_knopf(z, "Ans Feuer", true, befehl.call("pause"), true)
+	main.funktionen.team.helfer.tafel_wunsch(b, i)  # Update 161
 	_text(b, "Arbeit geben:", 26, INK, true, false)
 	var g := GridContainer.new()
 	g.columns = 2
