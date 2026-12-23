@@ -32,13 +32,50 @@ static func setzen(i: int) -> void:
 		TranslationServer.remove_translation(an)
 		an = null
 	TranslationServer.set_locale("de")  # ohne echten Wechsel meldet Godot den fertigen Schildern nichts (englischer Rechner)
-	if i == 1 or finger:
+	if i == 1 or finger or not tasten.is_empty():
 		nur_finger = i != 1
 		TranslationServer.set_locale("en" if nur_finger else "de")
 		an = new()
 		an.locale = "de" if nur_finger else "en"
 		TranslationServer.add_translation(an)
 	TranslationServer.set_locale("en" if i == 1 else "de")
+
+
+## Steht im Text "[E]" und liegt Benutzen auf F, zeigt das Spiel "[F]" (main._andere_tasten)
+static var tasten := {}
+static var tasten_da := {}   # schon getauschte Texte: ein Label mit tr(...) fragt noch einmal
+static var tasten_re := RegEx.create_from_string("\\[([^\\[\\]]{1,10})\\]|\\b(?:Taste|Key) (N)\\b")
+
+
+static func tasten_setzen(neu: Dictionary, i: int) -> void:
+	if neu == tasten:
+		return
+	tasten = neu
+	tasten_da.clear()
+	setzen(i)
+
+
+static func tasten_text(s: String) -> String:
+	if tasten_da.has(s) or not ("[" in s or " N" in s):
+		return s
+	var foto := "Pose" in s or "pose" in s or "Selfie" in s   # dort sind Q und E fest
+	var aus := ""
+	var ab := 0
+	for m in tasten_re.search_all(s):
+		var gr := 2 if m.get_start(2) >= 0 else 1
+		var t: String = {"Space": "Leertaste", "Ctrl": "Strg"}.get(m.get_string(gr), m.get_string(gr))
+		if not tasten.has(t) or (foto and t in ["Q", "E"]):
+			continue
+		var n: String = tasten[t]
+		aus += s.substr(ab, m.get_start(gr) - ab) + (an.voll.get(n, n) if an else n)
+		ab = m.get_end(gr)
+	if ab == 0:
+		return s
+	aus += s.substr(ab)
+	if tasten_da.size() > SPEICHER:
+		tasten_da.clear()
+	tasten_da[aus] = true
+	return aus
 
 
 ## beim Beenden: sonst räumt Godot die Übersetzung zu spät weg und stürzt ab
@@ -140,7 +177,7 @@ const KNOPF := [
 	["dann im Takt klicken", "dann im Takt [Axt] drücken", "then click to the beat", "then press [Axe] to the beat"],
 	["\\[E\\] oder Esc(?=:)", "[Benutzen]", "\\[E\\] or Esc(?=:)", "[Use]"],
 	["Die Axt steckt fest!  Klick, um", "Die Axt steckt fest!  Drück [Axt], um", "The axe is stuck!  Click to", "The axe is stuck!  Press [Axe] to"],
-	["   \\(oder Rechtsklick: schiessen\\)", "   (oder [Waffe]: schießen)", "(?i)   \\(or right[- ]click: shoot\\)", "   (or [Weapon]: shoot)"],
+	["   \\(oder Rechtsklick: schießen\\)", "   (oder [Waffe]: schießen)", "(?i)   \\(or right[- ]click: shoot\\)", "   (or [Weapon]: shoot)"],
 	["JETZT KLICKEN!", "JETZT [Axt] drücken!", "CLICK NOW!", "Press [Axe] NOW!"],
 	["", "", "wait until the fish bites, then click", "wait until the fish bites, then press [Axe]"],
 	["Klick oder E = einpacken", "Antippen = einpacken", "Click or E = pack it", "Tap = pack it"],
@@ -308,6 +345,8 @@ func _get_message(src: StringName, _ctx: StringName) -> StringName:
 	var s := roh if nur_finger else englisch(roh)
 	if finger:
 		s = fuer_finger(s, not nur_finger)
+	elif not tasten.is_empty():
+		s = tasten_text(s)
 	if s != roh:
 		if fertig.size() > SPEICHER:
 			fertig.clear()
