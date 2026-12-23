@@ -5,6 +5,7 @@ extends Node
 ##   13 Schlafender Riese    spaet_riese.gd    ein Berg, den man an den Zehen kitzelt: er steht auf, streckt sich und gibt den Weg ins Tal frei (Update 172)
 ##   14 Ahorn-Sägewerk       spaet_saege.gd    drei Teile im Laub suchen, einsetzen, das alte Sägewerk läuft wieder
 ##   17 Flüster-Baum         spaet_baum.gd     dreimal anklopfen: der Mund geht auf, innen führt eine Treppe zum Blattherz
+##   18 Funkel-Grotte        spaet_grotte.gd   drei Prismen lenken das Licht ins Herz, die Kristall-Blüte geht auf (zonen183)
 ##   20 Holzwal              spaet_wal.gd      schwimmt über dem Nebel, das Horn ruft ihn, er nimmt euch mit auf einen Rundflug
 ##   23 Schlafende Inseln    spaet_inseln.gd   liegen tags im Gras, nachts steigen sie auf: hinauf bis zum Stern
 ## Plätze hängen nur von der Karte ab (alle sehen dasselbe). Dort wachsen von Anfang an keine Bäume (draussen.frei_halten).
@@ -13,6 +14,7 @@ extends Node
 const DINGE := {
 	8: ["spaet_rutsche", "Wilde Stammrutsche", 14.5, "HÖRST DU\nES RAUSCHEN?", "Lumi: Hinter den Bäumen rauscht Wasser, und es riecht nach frischem Holz. Was ist da nur?"],
 	11: ["spaet_trude", "Schildkröte Trude", 5.0, "PSSST!\nLEISE SEIN", "Lumi: Hast du das gehört? Der Hügel da drüben hat geschnarcht!"],
+	18: ["spaet_grotte", "Funkel-Grotte", 13.5, "INNEN GEHT\nEIN LICHT AN", "Lumi: Da vorne glitzert ein ganzer Berg. Und er hat eine Tür!"],
 	13: ["spaet_riese", "Schlafender Riese", 19.5, "BERG ODER\nBAUCH?", "Lumi: Der Berg da hinten hat Zehen! Ich schwöre dir, sie haben gerade gewackelt."],
 	14: ["spaet_saege", "Ahorn-Sägewerk", 13.0, "WAR HIER\nMAL WAS?", "Lumi: Unter dem Laub liegt etwas aus Metall. Es ist schon lange still hier."],
 	17: ["spaet_baum", "Flüster-Baum", 9.5, "BITTE\nANKLOPFEN", "Lumi: Alles ist grau hier. Aber ein Baum flüstert. Ich höre ihn ganz leise!"],
