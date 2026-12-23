@@ -28,7 +28,8 @@ const ART := {
 }
 # Modell-Index (aexte.SAMMEL) -> Art. 12..16 erst ab Episch, 17..19 nur Legendär
 const M_ART := ["beil", "beil", "axt", "axt", "spalter", "spalter", "axt", "beil", "beil", "axt", "axt", "beil",
-	"spalter", "axt", "spalter", "axt", "beil", "spalter", "axt", "spalter"]
+	"spalter", "axt", "spalter", "axt", "beil", "spalter", "axt", "spalter", "axt"]
+const OPA_M := 20              # Update 158: Opas Axt, kommt nur von Opa selbst (anfang.gd), nie aus der Beute
 const TRAITS := {
 	"scharf": {"n": "Scharf", "a": "der Schärfe", "lo": 0.08, "hi": 0.2, "f": "+%d %% Schaden"},
 	"wucht": {"n": "Wucht", "a": "der Wucht", "lo": 0.2, "hi": 0.6, "f": "Kritische Treffer +%.1fx"},
@@ -134,6 +135,8 @@ func schlag_mult(peer: int, dick: bool) -> float:
 
 
 func name_von(a: Dictionary) -> String:
+	if int(a.m) == OPA_M:
+		return "Opas Axt" + ("  +%d" % int(a.st) if int(a.st) > 0 else "")
 	var bester := ""
 	var bw := -1.0
 	for k in a.get("t", {}):
@@ -174,7 +177,7 @@ func wurf(z: int, s_min := 0, glueck := 0.0) -> Dictionary:
 			break
 	var pool := []
 	for m in M_ART.size():
-		if (m >= 17 and s < 4) or (m >= 12 and s < 3):
+		if m == OPA_M or (m >= 17 and s < 4) or (m >= 12 and s < 3):
 			continue
 		pool.append(m)
 	var a := {"id": 0, "m": pool[randi() % pool.size()], "s": s, "z": clampi(z, 1, main.MAX_ZONE), "st": 0,
@@ -211,7 +214,7 @@ func geben(peer: int, a: Dictionary, pos: Vector3, quelle: String, still := fals
 	if liste.size() > MAX_AEXTE:
 		var schwach := -1
 		for i in liste.size():
-			if int(liste[i].id) != int(d.eq) and (schwach < 0 or wert(liste[i]) < wert(liste[schwach])):
+			if int(liste[i].id) != int(d.eq) and int(liste[i].m) != OPA_M and (schwach < 0 or wert(liste[i]) < wert(liste[schwach])):
 				schwach = i
 		var weg: Dictionary = liste[schwach]
 		liste.remove_at(schwach)
@@ -272,6 +275,8 @@ func on_fell(sender: int, idx: int) -> void:
 	if not multiplayer.is_server() or main.t_zone[idx] <= 0:
 		return
 	var pn: String = main._pname(sender)
+	if main.anfang:
+		main.anfang.dick(sender, idx)  # Update 158: nach dem ersten dicken Baum kommt Opa
 	if randf() < CHANCE * (1.0 + trait_von(pn, "glueck")) * (1.5 if main.wunder_wach(25) else 1.0):
 		geben(sender, wurf(main.tree_zone(idx), 0, trait_von(pn, "glueck")), main.tree_pos(idx), "baum")
 
@@ -283,6 +288,17 @@ func on_special(kind: String, sender: int, pos: Vector3) -> void:
 		return
 	var z: int = main.unlocked_zone  # Update 115: Wächter-Axt aus der eigenen Zone, sonst fallen die alten Bäume gleich mit 3 Schlägen
 	geben(sender, wurf(z, s_min, trait_von(main._pname(sender), "glueck")), pos, kind)
+
+
+## Update 158: Opa verschenkt seine Axt, Stufe 1 (weitere Stufen folgen). Sie kommt nur gleich in die Hand, wenn sie nicht schwächer ist.
+func opas_axt(peer: int) -> void:
+	var pn: String = main._pname(peer)
+	var vorher := axt(pn)
+	geben(peer, {"id": 0, "m": OPA_M, "s": 2, "z": main.unlocked_zone, "st": 0, "w": 1.08, "t": {"riese": 0.4, "wucht": 0.4}}, Vector3.ZERO, "opa", true)
+	var neu: Dictionary = aexte_von(pn)[-1]
+	if vorher.is_empty() or wert(neu) >= wert(vorher):
+		daten(pn)["eq"] = int(neu.id)
+		main._send_team(0, "")
 
 
 ## Alle 5 Level: jeder Spieler bekommt eine Axt (ab Gut)
@@ -361,6 +377,9 @@ func req_zerlegen(id: int) -> void:
 	var d := daten(pn)
 	var a := finde(pn, id)
 	if a.is_empty() or int(d.eq) == id:
+		return
+	if int(a.m) == OPA_M:
+		main._tell(s, "Opas Axt zerlegt man nicht. Er würde weinen.")
 		return
 	(d.a as Array).erase(a)
 	var n: int = int(SELTEN[int(a.s)].spl) + int(a.st)

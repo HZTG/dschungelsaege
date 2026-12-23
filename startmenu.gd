@@ -222,6 +222,7 @@ func _los(i: int, laden: bool) -> void:
 		main.menues.ladebild()
 		await get_tree().process_frame
 		await get_tree().process_frame
+	main.anfang.neu = not laden  # Update 158: Holzfäller gestalten, Szene, erster Baum
 	main._host(laden)
 
 

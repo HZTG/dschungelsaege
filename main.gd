@@ -454,6 +454,7 @@ var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
+var anfang: Node          # Update 158: anfang.gd (Holzfäller gestalten, Szene am Anfang, Opas Axt, erste Kettensäge)
 var sammler: Node         # sammler.gd (Helfer holen das Holz vom Boden)
 var trupp: Node           # trupp.gd
 var faehig: Node          # Update 149: faehig.gd (Fähigkeiten mit Stufen, Wirkung der neuen Upgrades)
@@ -1622,6 +1623,10 @@ func _build_world() -> void:
 	film.name = "Film"
 	film.main = self
 	add_child(film)
+	anfang = preload("res://anfang.gd").new()
+	anfang.name = "Anfang"
+	anfang.main = self
+	add_child(anfang)
 	baustellen = preload("res://baustellen.gd").new()  # Update 149: das Camp wächst
 	baustellen.name = "Baustellen"
 	baustellen.main = self
@@ -6834,6 +6839,8 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	_set_tree_visual(idx)
 	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
 		tut_flags["felled"] = true
+		if t_size[idx] == 2:
+			tut_flags["dick"] = true
 	var tp := tree_pos(idx)
 	if t_size[idx] == 2 and local_player and local_player.global_position.distance_to(tp) < 30.0:  # Ruf nur bei den dicken
 		float_text(tp + Vector3(0, minf(tree_h(idx) * 0.7, 5.0), 0), ["TIMBER!", "BAUM FÄLLT!", "ACHTUNG!", "TIMBEEER!"][randi() % 4], Color(1, 0.75, 0.25), 72)
@@ -9734,7 +9741,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -12396,6 +12403,8 @@ func _shot() -> void:
 			preload("res://campschau.gd").posen(self, ar.get_slice("=", 1))
 		if ar.begins_with("--weltschau=") and local_player:
 			preload("res://weltschau.gd").posen(self, ar.get_slice("=", 1))
+		elif ar == "--camp0" and "--anfangbild" in args:
+			anfang.posen(shot_posen)
 		elif ar == "--camp0":
 			baustellen.posen(shot_posen)
 	if "--tafelbild" in args and local_player:
@@ -16149,7 +16158,7 @@ func lumi_talk() -> void:
 		"Tipp: Im Rucksack [Tab] unten bei \"Liste & Verkauf\" kannst du Wertsachen in Mengen verkaufen.",
 		"Tipp: Auf der Rangliste im Camp ist deine Zeile gold.",
 		"Tipp: Domino-Kraft wächst an deinem eigenen Baum. Jede Stufe reißt mehr Bäume mit.",
-		"Du machst das super! Ich fliege hier am Lagerfeuer rum, wenn du mich brauchst."]
+		"Na, verlaufen? Ich fliege am Lagerfeuer rum. Komm vorbei, dann lache ich dich persönlich aus."]
 	lumi_say(str(lines[randi() % lines.size()]))
 
 
@@ -16212,8 +16221,8 @@ func _tut_build() -> void:
 	sp.scale_amount_max = 1.2
 	sp.position = Vector3(0, 0.2, 0)
 	tut_fee.add_child(sp)
-	# Leuchtpunkte auf dem Boden: der Weg zum Ziel
-	var cm := _cyl(0.32, 0.32, 0.05, 8)
+	# Kleine goldene Pfeile auf dem Boden: der Weg zum Ziel (bis Update 157 blasse Scheiben, eine lag immer vor den Füßen)
+	var cm := _cyl(0.24, 0.24, 0.04, 3)
 	var cmat := StandardMaterial3D.new()
 	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	cmat.albedo_color = Color(1, 0.95, 0.4, 0.95)
