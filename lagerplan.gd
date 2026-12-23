@@ -51,7 +51,7 @@ const PLAN := {
 	"TeamTag": [-6.3, 230.4, -90.0, 11.0, 4.0, "Blau gegen Rot", "abenteuer"],
 	"Tauziehen": [35.1, 224.1, 180.0, 5.0, 2.4, "Tauziehen", "spass"],
 	"KuerbisPlatz": [21.0, 212.0, 180.0, 14.0, 9.6, "Kürbis-Fußball", "spass"],
-	"FotoTor": [5.9, 211.0, 90.0, 4.8, 1.3, "Bild der Woche", "mitte"],  # Update 168
+	"FotoTor": [11.0, 205.4, 180.0, 4.8, 1.3, "Bild der Woche", "mitte"],  # Update 168
 	# Handwerk
 	"schmiede": [19.9, 278.8, 0.0, 11.8, 7.2, "Schmiede", "handwerk"],
 	"WerkzeugWand": [34.8, 293.7, 180.0, 3.0, 1.0, "Werkzeug-Wand", "handwerk"],
@@ -126,6 +126,7 @@ const PLAN := {
 	"NaturEcke": [-53.6, 263.0, 180.0, 10.2, 3.6, "Natur-Ecke", "wohnen"],
 	"DuellPlatz": [7.4, 250.6, 90.0, 7.2, 5.2, "Holzfäller-Duell", "spass"],
 	"Flohmarkt": [-7.1, 291.6, -90.0, 6.3, 4.6, "Affen-Flohmarkt", "handel"],
+	"RuheBank": [41.6, 228.2, 90.0, 3.6, 1.8, "Ruhe-Bank", "spass"],  # Update 168
 	"WetterWette": [43.6, 233.8, 180.0, 5.4, 3.4, "Wetter-Wette", "spass"],
 	"Wunschbrunnen": [-6.9, 247.6, -90.0, 3.4, 4.2, "Wunschbrunnen", "spass"],
 	"MessTafel": [59.6, 276.2, 0.0, 2.6, 2.1, "Mess-Tafel", "handwerk"],

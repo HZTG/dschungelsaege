@@ -371,7 +371,7 @@ func selbsttest() -> Array:
 	var lp = main.local_player
 	var ort: Vector3 = lp.global_position
 	var merk = main.prog.get("spass169")
-	main.prog["spass169"] = {"n": REIHE.size(), "t": 0.0}
+	main.prog["spass169"] = {"da": ["flagge"], "t": 0.0}
 	lp.global_position = node.global_position
 	req_malen(PackedInt32Array([0, 25]), PackedByteArray([2, 11]))
 	if px()[0] != "2" or px()[25] != "b" or px()[1] != LEER or not hat():

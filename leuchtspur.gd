@@ -133,7 +133,10 @@ func _suche(start: Vector3) -> Array:
 				var c: float = main._dist_c(q)
 				if c < main.ZR[z - 1] + 9.0 or c > main.ZR[z] - 9.0 or n.d.frei_halten(q):
 					continue
-				var note := minf(_baum_luft(q), 1.4) - absf(dr) * 0.25 + rng.randf() * 0.5
+				var luft := _baum_luft(q)
+				if luft < 0.0:  # nie durch einen Stamm
+					continue
+				var note := minf(luft, 1.4) - absf(dr) * 0.25 + rng.randf() * 0.5
 				if note > best:
 					best = note
 					br = r + dr
@@ -331,7 +334,11 @@ func selbsttest() -> Array:
 	var ok := 0
 	for z in [2, 6, 12]:
 		var start: Vector3 = main._at_q(main.trail_angle(1, 0.5 * (main.ZR[z - 1] + main.ZR[z])), 0.5 * (main.ZR[z - 1] + main.ZR[z]))
-		var pts := _suche(start)
+		var pts := []
+		for k in 5:  # der Host sucht auch alle 6 s neu
+			pts = _suche(start)
+			if not pts.is_empty():
+				break
 		if pts.is_empty():
 			continue
 		ok += 1
