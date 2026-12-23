@@ -75,7 +75,7 @@ const BUCH := [
 	 ["Schleichen [Strg]", "Halt [Strg] und schleich dich an einen Affen an. [E] greift in seine Taschen, [E] halten packt ihn am Schwanz. Dann Linksklick halten zum Schleudern und loslassen zum Werfen. Je länger du hältst, desto weiter fliegt er: bis zu 100 Meter!"],
 	 ["Eigene Gitarre", "Fritz' zweite Gitarre steht neben der Bühne: kaufen oder mit 3 gut gespielten Liedern freispielen. In der Leiste wählen, Linksklick: Lied aussuchen oder frei spielen. Laufen geht dabei auch."],
 	 ["Verkaufen", "Lauf mit dem Holz in einen grünen Kreis: an der Sägemühle, am Holzhof oder an einem Laster. Ist der Rucksack voll, zeigen Pfeile am Boden den Weg."],
-	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst Schleifen, dann Veredeln, dann schmiedest du eine neue Axt. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller."],
+	 ["Bessere Axt", "Am Amboss in der Schmiede mit [E]: erst machst du die Axt besser, dann schmiedest du eine neue. Jeder Schritt macht spürbar mehr Schaden, die neue Axt hackt auch schneller. Der Übungsstamm daneben zeigt dir vorher, was es bringt."],
 	 ["Holzfäller-Level", "Jeder Baum gibt Erfahrung. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone."],
 	 ["Opas Axt", "Fäll deinen ersten dicken Baum. Dann kommt Opa und gibt dir seine alte Axt. Sie ist stark gegen dicke Bäume."],
 	 ["Äxte als Beute", "Gewöhnlich, Gut, Selten, Episch, Legendär. Aus Bäumen, Bossen, Wächtern, Truhen und alle 5 Level."],

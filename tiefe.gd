@@ -17,7 +17,7 @@ const TIPP := ["Zieh die Hebel so, wie die Bilder über dem Tor hängen.", "Stel
 const LICHT := [Color(0.62, 0.62, 0.9), Color(1.0, 0.78, 0.55), Color(0.62, 0.78, 0.95), Color(0.75, 0.6, 1.0), Color(1.0, 0.8, 0.55)]
 const HELL := [1.0, 1.05, 0.72, 1.0, 1.0]
 const FUNDE := {
-	"loeffel": ["Brunis Grabe-Löffel", "Damit hat ihr Ur-Ur-Opa die ganze Mine gegraben."], "helm": ["Kleiner Helm", "Innen steht: Bitte nicht als Suppenschüssel benutzen."],
+	"loeffel": ["Brunis Grabe-Löffel", "Damit hat der Ur-Ur-Opa von Bruni die ganze Mine gegraben."], "helm": ["Kleiner Helm", "Innen steht: Bitte nicht als Suppenschüssel benutzen."],
 	"kamm": ["Goldener Bartkamm", "Da hängt noch ein Knoten drin."], "krug": ["Bierkrug mit Schaum", "Der Schaum ist seit hundert Jahren frisch."],
 	"stiefel": ["Linker Stiefel", "Der rechte läuft bestimmt noch irgendwo herum."], "wecker": ["Zwergen-Wecker", "Klingelt nur alle hundert Jahre."],
 	"teddy": ["Kuschelbär Brummbart", "Auch harte Zwerge schlafen nicht gern allein."], "krone": ["Winzige Krone", "Der König hatte einen sehr kleinen Kopf."],
