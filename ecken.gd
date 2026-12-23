@@ -316,7 +316,7 @@ func _process(delta: float) -> void:
 				if n.wach:
 					var s: Array = n.stand()
 					if not s.is_empty():
-						stand_rpc.rpc(n.z, s)
+						stand_rpc.rpc(n.z, n.art, s)
 
 
 ## Bewegte Böden (Riesenrad)
@@ -439,8 +439,8 @@ func fx(i: int, was: String, dat: Array) -> void:
 
 
 @rpc("authority", "unreliable_ordered")
-func stand_rpc(i: int, s: Array) -> void:
-	if i >= 0 and i < dinge.size():
+func stand_rpc(i: int, art: String, s: Array) -> void:
+	if i >= 0 and i < dinge.size() and dinge[i].art == art:  # in den ersten Sekunden einer Runde steht hier noch das Alte
 		dinge[i].setze(s)
 
 

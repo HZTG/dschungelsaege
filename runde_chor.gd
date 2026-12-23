@@ -242,7 +242,7 @@ func selbsttest() -> Array:
 # ================================================================ Kontrollbilder: --runden oder --runden=uhr,rad,camp
 
 const O_BLICK := {"uhr": [Vector3(3.6, 0, -13.5), Vector3(0, 5.5, 0), 0.2], "rad": [Vector3(4.0, 0, -13.5), Vector3(0, 5.5, 0), 0.2], "rakete": [Vector3(3.4, 0, -13.0), Vector3(0, 4, 0), 0.12], "theater": [Vector3(1.0, 0, -9.5), Vector3(0, 3, 0), 0.1],
-	"klang": [Vector3(4.5, 0, -13.5), Vector3(0, 5.5, 0), 0.2], "nuss": [Vector3(3.0, 0, -12.5), Vector3(0, 5, 0), 0.16]}
+	"klang": [Vector3(-1.5, 0, -10.5), Vector3(0, 5.5, 0), 0.2], "nuss": [Vector3(3.0, 0, -12.5), Vector3(0, 5, 0), 0.16]}
 
 
 func posen(nur: PackedStringArray) -> void:
@@ -295,6 +295,10 @@ func _bild(art: String, r: int, los: bool) -> void:
 	if n.node == null:
 		e.errichten(n.z)
 	await get_tree().create_timer(2.0).timeout
+	main.funktionen.wegvogel.aus()
+	for q in main.get_children():  # Meldungen stehen sonst mitten im Bild
+		if q is CanvasLayer and q != main.overlay_layer:
+			q.visible = false
 	if not los:
 		for t in main.stationen._treffer(n.node, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(-4.6, 0.4, -4.6), Vector3(9.2, 8.0, 9.2))):
 			print("RUNDECHECK %s %s %s" % [art, t.get_path(), n.hier(t.global_position)])
