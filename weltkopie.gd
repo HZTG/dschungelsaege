@@ -22,6 +22,10 @@ const FORM := {
 	"affendorf": {"q": 3, "holz": 0, "baby": "", "hut": [0, "", 500], "quatsch": [7], "tat": {"*": {"*": 0}}},
 	"eigene_lieder": [{"t": "", "by": "", "i": 9, "n": [256]}], "hackmusik": {"*": ""}, "stuehle": {"*": [0, 0, 0]}, "gast": {"*": 0}, "moosi": {"n": 0},
 	"tapir": {"n": 0, "x": 0, "z": 0}, "begl": {"*": {"a": "", "g": 0, "f": 0, "n": "", "ue": {"*": 0}}}, "tierbuch": {"*": {"von": "", "n": 0}}, "klatsch": {"tag": 0, "alt": {}, "zeilen": [""]},
+	"campfilm": {"t": {"*": [0, 0]}}, "waldradio": {"tag": 0, "lief": 0, "alt": {"*": {"*": 0}}, "pz": {"*": {"*": 0}}},
+	"tagding": {"tag": 0, "art": "", "x": 0, "z": 0, "r": 0, "vor": [""]},
+	"zeitkapsel": {"*": {"i": 5, "item": "", "text": "", "tag": 0, "zone": 0, "baeume": 0}},
+	"pakete": [{"id": 0, "von": "", "fuer": "", "item": "", "text": "", "farbe": 3}],
 }
 
 static var ordner := "user://kopien"
