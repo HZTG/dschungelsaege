@@ -83,6 +83,16 @@ var waldzufall: Node
 var mond: Node
 var abendfeuer: Node
 var team: Node              # Update 161: Freundes-Platz, Streiche, Rückblick, Helfer-Wünsche
+var tierhof: Node            # Update 170: Eier ausbrüten, Tierweide, Reittiere
+var bienen: Node             # Update 170: Bienenwiese
+var riesenkunst: Node
+var laden: Node
+var festwiese: Node
+var rivale: Node
+var tierlehre: Node
+var biber: Node
+var rathaus: Node
+var zucht: Node              # Update 170: Zuchtgarten
 var rueckspulen: Node       # Update 168: am Kapitel-Pfahl zusehen, wie das Camp gewachsen ist
 var tagesding: Node         # jeden Spieltag eine kleine Überraschung im Camp
 var waldradio: Node         # Affe Kasimir erzählt, was ihr heute falsch gemacht habt
@@ -101,7 +111,7 @@ const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1,
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
 const EINFALL := ["schwein", "pech", "waldzufall", "mond", "abendfeuer"]  # Update 168 ohne festen Ort, nur für --spass=
-const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr"]  # Update 159, Kontrollbilder: --spass=campmusik,...
+const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr", "tierhof", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "zucht", "tierlehre", "biber", "rathaus"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
 func _ready() -> void:
@@ -122,7 +132,8 @@ func _ready() -> void:
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
-			["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"]]:  # Update 162
+			["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"],
+			["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["rathaus", "res://rathaus.gd", "RathausBaum"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -195,6 +206,9 @@ func on_fell(s: int, idx: int) -> void:
 	natur.on_fell(s, idx)
 	zonenleute.on_fell(s, idx)
 	museum.on_fell(s, idx)
+	zucht.on_fell(s, idx)
+	rivale.on_fell(s, idx)
+	tierlehre.on_fell(s, idx)
 	wunder.baum(int(main.t_zone[idx]))
 	main.draussen.spaet.fund.gefaellt(s, idx)  # Update 165: Spechte und Goldkäfer
 	affentheater.tat("baeume", main._pname(s), 1.0)
@@ -253,6 +267,19 @@ const SPASS_TIPPS := [
 	["drachen", "Tipp: Beim Drachen gibst du Schnur, wenn eine Böe kommt. Danach ziehst du ihn wieder steil nach oben."],
 ]
 
+## Update 170: Tipps der Orte aus neuort.gd (erst wenn sie da sind)
+const NEUORT_TIPPS := [
+	["tierhof", "Tipp: Wer ein Ei findet, trägt es im Tuch herum. Am Lagerfeuer schlüpft es schneller."],
+	["bienen", "Tipp: Je mehr Blumen auf der Bienenwiese wachsen, desto mehr Honig machen die Bienen."],
+	["riesenkunst", "Tipp: An den großen Sockeln sägt ihr zusammen einen Bären, einen Affen und einen Opa aus dem Stamm."],
+	["laden", "Tipp: Im kleinen Laden kannst du handeln. Ein guter Witz macht Kunden großzügig, zu viel Gier vertreibt sie."],
+	["festwiese", "Tipp: Auf der Festwiese wechseln sich Zirkus und Holzfäller-Wettkampf ab. Die Tafel dort sagt dir, was als Nächstes kommt."],
+	["rivale", "Tipp: Kasimir von Span gibt gern an. Wer seine Aufgaben schafft, merkt irgendwann, dass er eigentlich nett ist."],
+	["biber", "Tipp: Legt den Bibern Holz hin. Jeden Tag bauen sie ein Stück weiter, bis ein richtiger See mit Fischen da ist."],
+	["rathaus", "Tipp: In jedem Kapitel wählt das Camp einen neuen Bürgermeister im Rathaus-Baum. Auch ein Huhn darf antreten."],
+	["zucht", "Tipp: Aus zwei verschiedenen Samen wächst im Zuchtgarten ein Baum, den es sonst nirgends gibt."],
+]
+
 
 ## Plätze im Lagerplan, auf denen noch nichts steht (dort bleibt Wiese)
 func spass_zu() -> Array:
@@ -261,6 +288,9 @@ func spass_zu() -> Array:
 
 func spass_tipps() -> Array:
 	var t: Array = SPASS_TIPPS.filter(func(t): return get(t[0]).offen()).map(func(t): return t[1])
+	t.append_array(NEUORT_TIPPS.filter(func(x): return get(x[0]).offen()).map(func(x): return x[1]))
+	if not tierlehre.eintrag(ich()).is_empty():
+		t.append("Tipp: Auch dein Begleiter lernt dazu. Die Katze übt am Teich, das Kapi und die Eule im Wald, das Äffchen beim Hacken.")
 	if tagesding._da():  # Update 168
 		t.append("Tipp: Jeden Tag steht irgendwo im Camp etwas Komisches. Radio Wald verrät dir, wo.")
 	if pakete.offen():
@@ -268,6 +298,10 @@ func spass_tipps() -> Array:
 	if int(main.unlocked_zone) >= 4:
 		t.append("Tipp: Am Kapitel-Pfahl kannst du zurückspulen und sehen, wie euer Camp gewachsen ist.")
 	t.append("Tipp: Folge dem bunten Vogel, er kennt den Weg.")  # Update 169
+	if rodeln and rodeln.offen():  # Update 170
+		t.append("Tipp: Beim Rodeln auf der Winterinsel sammelst du Glocken. [E] gibt Schwung, und Schneemännern weichst du besser aus.")
+	if schneeball and schneeball.offen():
+		t.append("Tipp: Bei der Schneeballschlacht baust du zuerst die Mauer hoch. Dahinter duckst du dich dann.")
 	t.append("Tipp: Im ruhigen Modus klaut dir kein Affe etwas. Du findest ihn in den Einstellungen.")
 	if main.mobile:
 		t.append("Tipp: Halte den Finger lange auf etwas, dann steht da, was es ist.")
@@ -276,7 +310,7 @@ func spass_tipps() -> Array:
 
 ## Update 169: läuft gerade ein Spiel, bei dem [E] und Linksklick nur dorthin gehören? null = nein
 func spiel() -> Node:
-	for m in [karaoke, bowling, tauziehen, kuerbisball, rodeln, schneeball, drachen, ruhebank]:
+	for m in [karaoke, bowling, tauziehen, kuerbisball, rodeln, schneeball, drachen, ruhebank, festwiese]:
 		if m and m.taste() != "":
 			return m
 	return null
@@ -691,14 +725,14 @@ func noch_zu(nm: String) -> int:
 
 func selbsttest() -> Array:
 	var f := []
-	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder]:
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, zucht, biber, rathaus]:
 		if m.node == null:
 			m.errichten(false)
 			m.set_meta("probe", true)
 	for m in module:
 		f.append_array(m.selbsttest())
 	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
-		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder]:
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, zucht, biber, rathaus]:
 			if m.uhr >= 0.0 and m.has_meta("probe"):
 				orte.erase(m.node)
 				m.node.free()
