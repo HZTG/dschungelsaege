@@ -837,7 +837,7 @@ func posen() -> void:
 	weide.call("t181_napf", Vector3(-2.9, 0.5, -6.6), Vector3(-2.9, 0.4, -3.0), -0.2, 0.4, FUTTER.keys(), -0.2, 5.5)
 	weide.call("t181_buddeln", Vector3(1.6, 0.3, -7.2), Vector3(0, 0.4, -3.5), -0.18, 0.4, ["kueken"], 20.0, 3.0)
 	weide.call("t181_baby", Vector3(-1.0, 0.8, -4.9), Vector3(0.6, 0.2, 0), -0.4, 0.4, FUTTER.keys(), 300.0, 3.0)
-	for w in [["t181_karre_wald", 21.0, Vector3(-71.0, 0.3, 266.6), Vector3(-75.6, 0.7, 270.2)], ["t181_karre_voll", 31.0, Vector3(-46.0, 0.3, 266.6), Vector3(-52.0, 0.7, 270.0)], ["t181_karre_parkt", 400.0, Vector3(-63.5, 0.4, 266.4), Vector3(-67.0, 0.5, 262.8)]]:
+	for w in [["t181_karre_wald", 27.0, Vector3(-69.5, 0.3, 265.6), Vector3(-75.6, 0.7, 269.4)], ["t181_karre_voll", 33.0, Vector3(-46.0, 0.3, 266.6), Vector3(-52.0, 0.7, 270.0)], ["t181_karre_parkt", 400.0, Vector3(-63.5, 0.4, 266.4), Vector3(-67.0, 0.5, 262.8)]]:
 		ma.shot_posen.append([w[0], func():
 			los.call(0.45, ["strauss"], w[1])
 			ma._pose(w[2], w[3], -0.12)

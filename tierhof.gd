@@ -360,7 +360,7 @@ func _nah(delta: float) -> void:
 		if f.blase.visible:
 			f.blase.global_position = n.global_position + Vector3(0, {"strauss": 2.7, "kueken": 1.9, "troedel": 1.5}.get(n.art, 1.2) * gr + 0.4, 0)
 		for a2 in figuren:   # wer zu nah steht, rückt zur Seite
-			if a2 != art and (figuren[a2].n as Node3D).visible:
+			if a2 != art and (figuren[a2].n as Node3D).visible and fk.tierfutter.frisst(art) < 0.0:   # am Napf lässt sich keiner wegschieben
 				var weg: Vector3 = n.position - figuren[a2].n.position
 				weg.y = 0.0
 				if weg.length() < _abstand(art, a2):
