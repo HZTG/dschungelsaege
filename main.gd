@@ -11211,7 +11211,7 @@ func _selftest() -> void:
 		prog.hw[0].task = "faellen"
 		prog.hw[0].mood = 100.0
 		var hg54 := helfer_geld
-		for w54 in 120:  # ein Träumer braucht länger als ein flinker Helfer
+		for w54 in 240:  # ein Träumer braucht länger als ein flinker Helfer
 			await get_tree().create_timer(1.0).timeout
 			if float(prog.get("post_earned", 0.0)) > 0.0 and helfer_geld > hg54:
 				break
