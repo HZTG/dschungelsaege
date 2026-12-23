@@ -354,7 +354,7 @@ func fill() -> void:
 	if malt == "":
 		malt = STANDARD
 	brett_c = Control.new()
-	brett_c.custom_minimum_size = Vector2(0, 378)
+	brett_c.custom_minimum_size = Vector2(0, 312)
 	brett_c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	brett_c.draw.connect(_brett_malen)
 	brett_c.gui_input.connect(_brett_druck)
