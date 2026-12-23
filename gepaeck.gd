@@ -178,7 +178,7 @@ func gemerkt() -> Dictionary:
 		"holz":
 			var z := int(id)
 			if z >= 1 and z <= main.unlocked_zone:
-				return {"id": "merk_z" + id, "icon": "tool0", "titel": tr("Gemerkt: %s") % tr(main.ZONES[z].wood), "text": tr("Wächst in Zone %d.") % z, "pos": main._at_q(-PI / 2, (float(main.ZR[z - 1]) + float(main.ZR[z])) * 0.5), "ort": "Zone %d" % z, "wichtig": true}
+				return {"id": "merk_z" + id, "icon": "tool0", "titel": tr("Gemerkt: %s") % tr(main.ZONES[z].wood), "text": tr("Wächst in Zone %d." % z), "pos": main._at_q(-PI / 2, (float(main.ZR[z - 1]) + float(main.ZR[z])) * 0.5), "ort": "Zone %d" % z, "wichtig": true}
 		"kauf":
 			for e in main.raten.liste:
 				if e.id == id:
@@ -292,7 +292,7 @@ func fill() -> void:
 	bh.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bh.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	oben.add_child(bh)
-	g.balken(bh, c, main.bag_cap(), tr("Holz auf dem Rücken: %d / %d") % [c, main.bag_cap()], Color(0.95, 0.68, 0.22))
+	g.balken(bh, c, main.bag_cap(), tr("Holz auf dem Rücken: %d / %d" % [c, main.bag_cap()]), Color(0.95, 0.68, 0.22))
 	for l in bh.find_children("*", "Label", true, false):  # steht auf dunklem Holz, nicht auf Papier
 		l.add_theme_color_override("font_color", Color(1, 0.93, 0.75))
 	var v := verkaufbar()
@@ -400,7 +400,7 @@ func _kachel(r: Node, k: String) -> void:
 	z.size = Vector2(36, 26)
 	z.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var neu := ist_neu(k)
-	var zu: bool = gesperrt(k) and main.ITEMS[k].use == ""
+	var zu: bool = gesperrt(k)
 	if neu or zu:
 		var p := Control.new()
 		p.position = Vector2(6, 6)
@@ -434,7 +434,7 @@ func _genau(k: String) -> void:
 	na.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	na.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var w: Array = WOHER.get(k, [])
-	var t := tr("Du hast [b]%d[/b]. Ein Stück bringt [b]%s Geld[/b].") % [n, main.fmt(main.item_value(k))]
+	var t := tr("Du hast [b]%d[/b]. Ein Stück bringt [b]%s Geld[/b]." % [n, main.fmt(main.item_value(k))])
 	if it.use != "":
 		t += "\n[color=#2f7a1f][b]" + tr(it.use) + "[/b][/color]"
 	if w.size() > 2:
@@ -455,7 +455,7 @@ func _genau(k: String) -> void:
 			var r := _zeile(v)
 			_knopf(r, "1 verkaufen", func(): main.uiw.req_verkauf.rpc_id(1, k, 1))
 			if n > 1:
-				_knopf(r, tr("Alle %d") % n, func(): main.uiw.req_verkauf.rpc_id(1, k, n))
+				_knopf(r, tr("Alle %d" % n), func(): main.uiw.req_verkauf.rpc_id(1, k, n))
 			_knopf(v, "Schloss auf: darf verkauft werden" if gesperrt(k) else "Schloss zu: behalten", func(): sperren(k, not gesperrt(k)))
 	if WOHER.has(k):
 		var r := _zeile(v)
@@ -524,7 +524,7 @@ func finden(t: String) -> Array:
 		var b: Array = main.baustellen.BAU[k]
 		if passt.call(b[0]) or passt.call(b[4]) or b[3].any(func(o): return main.LP.PLAN.has(o) and passt.call(main.LP.PLAN[o][5])):
 			var auf: bool = main.unlocked_zone >= int(b[1])
-			out.append(["ort", k, bild_bau(k), b[0], b[4] + ".", auf] if auf else ["ort", k, bild_bau(k), b[0], tr("Gibt es ab Zone %d.") % int(b[1]), false])
+			out.append(["ort", k, bild_bau(k), b[0], b[4] + ".", auf] if auf else ["ort", k, bild_bau(k), b[0], tr("Gibt es ab Zone %d." % int(b[1])), false])
 	for z in range(1, main.ZONES.size()):
 		if z <= main.MAX_ZONE and (passt.call(main.ZONES[z].wood) or passt.call(main.ZONES[z].name)):
 			var auf: bool = z <= main.unlocked_zone

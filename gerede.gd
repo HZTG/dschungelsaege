@@ -150,10 +150,10 @@ func saetze() -> Array:
 			viel = b
 			best = str(n)
 	if viel >= 25:
-		out.append(tr("Psst, das ist %s! %d Bäume, sagt man.") % [best, viel])
+		out.append(tr("Psst, das ist %s! %d Bäume, sagt man." % [best, viel]))
 		out.append(tr("%s hackt sogar im Schlaf. Habe ich gehört.") % best)
 	if hut > 0:
-		out.append(tr("Schon %d Mützen weg. Diese Affen!") % hut)
+		out.append(tr("Schon %d Mützen weg. Diese Affen!" % hut))
 	var k: Node = fk.kapitel
 	if k.fertig() > 0:
 		out.append(tr("%s? Das haben die da geschafft!") % tr(k.NAMEN[mini(k.fertig(), 5) - 1]))
@@ -163,10 +163,10 @@ func saetze() -> Array:
 	var m: Array = main.prog.get("lustig", [])
 	if not m.is_empty():
 		for e in fk.lustig.LISTE:
-			if e[0] == m[-1]:
+			if e[0] == str(m[-1]):
 				out.append(tr("Hast du das gehört? \"%s\"! Ich lach mich schief.") % tr(e[1]))
 	if main.unlocked_zone >= 3:
-		out.append(tr("Die waren schon in Zone %d. Ich traue mich nicht mal bis zur Hecke.") % main.unlocked_zone)
+		out.append(tr("Die waren schon in Zone %d. Ich traue mich nicht mal bis zur Hecke." % main.unlocked_zone))
 	if main.is_night():
 		out.append(tr("So spät noch wach? Hut ab."))
 	return out
@@ -190,5 +190,5 @@ func posen() -> void:
 		main.open_overlay("")
 		var n: Node3D = main.funktionen.museum.kurator.n
 		var v: Vector3 = n.global_basis.z.normalized()
-		main._pose(main._flat(n.global_position) + v * 3.0 + Vector3(0, 0.1, 0), n.global_position + Vector3(0, 1.6, 0), 0.05)
-		sagt(n, tr("Schon %d Mützen weg. Diese Affen!") % 3, 30.0)])
+		main._pose(main._flat(n.global_position) + v * -3.0 + Vector3(0, 0.1, 0), n.global_position + Vector3(0, 1.6, 0), 0.05)
+		sagt(n, tr("Schon %d Mützen weg. Diese Affen!" % 3), 30.0)])

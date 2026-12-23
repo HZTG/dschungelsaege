@@ -23,6 +23,7 @@ jobs:
       matrix:
         lauf: ${{ fromJSON(needs.plan.outputs.laeufe) }}
     env:
+      DS_NETZ: 127.0.0.1
       NAME: ${{ matrix.lauf.name }}
       ARGS: ${{ matrix.lauf.args }}
       BILD: ${{ matrix.lauf.bild }}

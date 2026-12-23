@@ -70,9 +70,9 @@ func geschafft(z: Array) -> bool:
 func ziel_text(z: Array) -> String:
 	match z[0]:
 		"zone":
-			return tr("Öffnet Zone %d") % int(z[1])
+			return tr("Öffnet Zone %d" % int(z[1]))
 		"baum":
-			return tr("Fällt %d Bäume") % (int(z[1]) - int(z[2]))
+			return tr("Fällt %d Bäume" % (int(z[1]) - int(z[2])))
 	return tr("Holt zwei Erfolge oder Medaillen")
 
 
@@ -87,7 +87,7 @@ func kurz() -> String:
 	for z in l:
 		if not geschafft(z):
 			var stand := "" if z[0] == "zone" else "  %d / %d" % [wert(z[0]) - int(z[2]), int(z[1]) - int(z[2])]
-			return tr("Heute (%d von %d)") % [n, l.size()] + ": " + ziel_text(z) + stand
+			return tr("Heute (%d von %d)" % [n, l.size()]) + ": " + ziel_text(z) + stand
 	return ""
 
 
@@ -157,10 +157,10 @@ func zuletzt(d: Dictionary) -> void:
 
 func dauer_text(s: int) -> String:
 	if s < 7200:
-		return tr("%d Minuten") % maxi(1, s / 60)
+		return tr("%d Minuten" % maxi(1, s / 60))
 	if s < 2 * 86400:
-		return tr("%d Stunden") % (s / 3600)
-	return tr("%d Tage") % (s / 86400)
+		return tr("%d Stunden" % (s / 3600))
+	return tr("%d Tage" % (s / 86400))
 
 
 func fill() -> void:
@@ -174,13 +174,13 @@ func fill() -> void:
 	var t := []
 	var b := int(e.get("b", 0)) - int(a.get("b", 0))
 	if b > 0:
-		t.append(tr("Letztes Mal hast du %d Bäume gefällt.") % b)
+		t.append(tr("Letztes Mal hast du %d Bäume gefällt." % b))
 	if int(e.get("z", 0)) > int(a.get("z", 0)):
-		t.append(tr("Ihr habt Zone %d geöffnet.") % int(e.z))
+		t.append(tr("Ihr habt Zone %d geöffnet." % int(e.z)))
 	if int(e.get("l", 0)) > int(a.get("l", 0)):
-		t.append(tr("Euer Level stieg auf %d.") % int(e.l))
+		t.append(tr("Euer Level stieg auf %d." % int(e.l)))
 	if int(j.get("b", 0)) == int(e.get("b", 0)) and int(j.get("z", 0)) > int(e.get("z", 0)):
-		t.append(tr("Deine Freunde sind inzwischen in Zone %d.") % int(j.z))
+		t.append(tr("Deine Freunde sind inzwischen in Zone %d." % int(j.z)))
 	if t.is_empty():
 		t.append(tr("Letztes Mal hast du dich nur ein bisschen umgeschaut."))
 	g.kachel(ob, "x_lichtung", g.GOLD, tr("Du warst %s weg.") % dauer_text(weg), "\n".join(t), [], "card_max")
@@ -224,7 +224,7 @@ func alles() -> Array:
 		["f_buch", "Kapitel", fk.kapitel.fertig(), 5, "Nach jeder fünften Zone endet ein Kapitel."],
 		["f_pokal", "Erfolge", p.get("erf", []).size(), m.ERFOLGE.size(), "Sie stehen als Pokale im Regal bei der Rangliste."],
 		["f_stern", "Quatsch-Medaillen", p.get("lustig", []).size(), fk.lustig.LISTE.size(), "Macht lauter unvernünftige Sachen."],
-		["st_museum", "Sammelbuch", p.get("book", {}).size(), m.book_entries().size(), "Alles, was ihr zum ersten Mal findet, kommt hinein."],
+		["pc_buecher" if main.icon_tex("pc_buecher") else "f_buch", "Sammelbuch", p.get("book", {}).size(), m.book_entries().size(), "Alles, was ihr zum ersten Mal findet, kommt hinein."],
 		["tool8", "Äxte", m.aexte.owned().size(), m.aexte.SAMMEL.size(), "Sammelt sie und hängt sie an die Wand."],
 		["x_lichtung", "Geheime Lichtungen", p.get("licht", []).size(), m.MAX_ZONE - 1, "In jeder Zone liegt eine versteckt."],
 		["item_seite", "Tagebuch-Seiten", p.get("buch", []).size(), m.TAGEBUCH.size(), "Sie fallen manchmal aus einem Baum."],
@@ -251,7 +251,7 @@ func prozent() -> float:
 func inhalt(ob: Control) -> void:
 	var g: Node = main.guistil
 	var pz := prozent()
-	var k: PanelContainer = g.kachel(ob, "f_pokal", g.GOLD, tr("%d Prozent geschafft") % int(pz), "Ganz unten steht, was euch noch am meisten fehlt." if pz < 100.0 else "Unglaublich. Es gibt nichts mehr zu tun. Außer Bäume fällen!", [], "card_max")
+	var k: PanelContainer = g.kachel(ob, "f_pokal", g.GOLD, tr("%d Prozent geschafft" % int(pz)), "Ganz unten steht, was euch noch am meisten fehlt." if pz < 100.0 else "Unglaublich. Es gibt nichts mehr zu tun. Außer Bäume fällen!", [], "card_max")
 	g.balken(g.spalte(k), pz, 100.0, "%d %%" % int(pz))
 	var l := alles()
 	l.sort_custom(func(a, b): return float(a[2]) / a[3] > float(b[2]) / b[3])
@@ -270,7 +270,7 @@ func lade_zeile() -> String:
 	var b := _baeume()
 	if b <= 0:
 		return ""
-	return tr("Tag %d, %d Bäume") % [int(main.draussen.klima.tage()) + 1, b] + (", " + tr("%d Mützen geklaut") % hut if hut > 0 else "")
+	return tr("Tag %d, %d Bäume" % [int(main.draussen.klima.tage()) + 1, b]) + (", " + tr("%d Mützen geklaut" % hut) if hut > 0 else "")
 
 
 func _process(delta: float) -> void:
@@ -305,7 +305,7 @@ func selbsttest() -> Array:
 	main.prog["da"] = {"Testhilde": {"t": int(Time.get_unix_time_from_system()) - 3 * 86400, "a": {"b": 1}, "e": {"b": 40}}}
 	gruss = {}
 	_willkommen(1, "Testhilde")
-	if int(gruss.get("weg", 0)) < 3 * 86400 or dauer_text(int(gruss.weg)) != tr("%d Tage") % 3 or int(main.prog.da.Testhilde.a.b) != main.stats.Testhilde.baeume:
+	if int(gruss.get("weg", 0)) < 3 * 86400 or dauer_text(int(gruss.weg)) != tr("%d Tage" % 3) or int(main.prog.da.Testhilde.a.b) != main.stats.Testhilde.baeume:
 		f.append("zurueck %s" % [gruss])
 	var pz := prozent()
 	if pz < 0.0 or pz > 100.0 or is_nan(pz) or alles().any(func(e): return int(e[3]) <= 0):

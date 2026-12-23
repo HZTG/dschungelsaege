@@ -86,7 +86,7 @@ func inhalt(ob: Control) -> void:
 	var g: Node = main.guistil
 	var l := liste()
 	var fotos: int = fk.fotos.album().size()
-	g.kachel(ob, "ht_foto", g.GOLD, tr("Eigene Fotos: %d") % fotos, "Mit [P] nimmst du die Kamera hoch. Alle Fotos kleben im Album.", [["Album öffnen", true, func():
+	g.kachel(ob, "ht_foto", g.GOLD, tr("Eigene Fotos: %d" % fotos), "Mit [P] nimmst du die Kamera hoch. Alle Fotos kleben im Album.", [["Album öffnen", true, func():
 		main.open_overlay("")
 		fk.fotos.album_oeffnen()]], "card", -1, true)
 	if l.is_empty():
@@ -143,7 +143,7 @@ func _bild(v: Node, e: Dictionary, gr: Vector2) -> void:
 	t.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	t.set_meta("med", true)
 	v.add_child(t)
-	main.guistil._label(v, tr("Tag %d: %s") % [int(e.tag), tr(str(e.t))], 17, main.guistil.INK, true).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	main.guistil._label(v, tr("Tag %d: %s" % [int(e.tag), tr(str(e.t))]), 17, main.guistil.INK, true).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 func selbsttest() -> Array:
