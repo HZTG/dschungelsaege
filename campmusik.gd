@@ -575,6 +575,8 @@ func _sekunde() -> void:
 			n = maxi(n, 2) + 1
 	if fk.campfest and fk.campfest.laeuft():
 		n = TAENZER.size() if fk.campfest.gross else maxi(n, 4)
+	if fk.bandtour.unterwegs():  # Update 170: die Band spielt woanders
+		n = 0
 	n = mini(n, TAENZER.size())
 	if n != tanz_n or fmod(send_acc, 6.0) < 1.0:
 		tanz.rpc(n)

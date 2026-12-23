@@ -559,6 +559,7 @@ func _buehne() -> void:
 	for k in 3:
 		if oben[k].is_empty():
 			continue
+		oben[k].wurzel.visible = not fk.bandtour.faehrt()
 		_spielt_bild(oben[k], k, uhr - float(oben[k].ton_t) if laeuft else 9.0, p, schlag % 4 == 0)
 		oben[k].k.rotation.x = 0.0 if spielt(k) else 0.14
 
@@ -641,7 +642,7 @@ func fill() -> void:
 func _fill_figur(g: Node, body: VBoxContainer) -> void:
 	var k := seite
 	var L: Dictionary = LEUTE[k]
-	main.overlay_title.text = L.wer.to_upper()
+	main.overlay_title.text = tr(L.wer).to_upper()
 	var ra: GridContainer = g.raster(body, 1)
 	match k:
 		0:

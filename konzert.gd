@@ -65,6 +65,11 @@ func band_wartet() -> bool:
 	return phase in ["einlass", "vorband"]
 
 
+## Konzert oder Tour: Fritz spielt nichts von sich aus, und Liederwünsche warten
+func still() -> bool:
+	return phase != "" or fk.bandtour.unterwegs()
+
+
 # ---------------------------------------------------------------- Host
 
 @rpc("any_peer", "call_local", "reliable")
@@ -130,6 +135,7 @@ func _host(delta: float) -> void:
 		"aus":
 			if seit > AUS_S:
 				stand.rpc("", 0.0, kap, 0.0, schluss)
+				main._start_next_song()
 
 
 func _haupt(delta: float) -> void:
