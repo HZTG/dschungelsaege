@@ -94,10 +94,8 @@ func _stationen() -> void:
 
 
 func _plaetze() -> void:
-	for k in main.baustellen.BAU:
+	for k in main.baustellen.dran():
 		var d: Array = main.baustellen.BAU[k]
-		if int(d[1]) > main.unlocked_zone or main.baustellen.steht(k) or main.baustellen.offen().has(k):
-			continue
 		_dazu("bau_" + k, "st_huette", "%s bauen" % d[0], d[4], main.baustellen.preis(k), "Bauplatz", main.baustellen.tafel_ort(k), WICHTIG.bau)
 
 
