@@ -21,6 +21,7 @@ const FOTOS := [
 var liegt: Node3D
 var rahmen := {}             # Foto -> Node3D
 var _r_xf := {}
+var _stellen := {}
 var ecke: Control            # Opas Bild im Sucher
 var ecke_bild: TextureRect
 var ecke_text: Label
@@ -40,6 +41,12 @@ func foto(i: int) -> Texture2D:
 
 ## Hier stand Opa: [Ort der Kamera, Blickpunkt]
 func stelle(i: int) -> Array:
+	if not _stellen.has(i):
+		_stellen[i] = _stelle(i)
+	return _stellen[i]
+
+
+func _stelle(i: int) -> Array:
 	var d: Node = n.d
 	match i:
 		0:
@@ -53,7 +60,13 @@ func stelle(i: int) -> Array:
 
 
 func _aus(x: Transform3D, von: Vector3, h: float) -> Array:
-	return [x * von, x * Vector3(0, h, 0)]
+	var best := x * von
+	for w in [0.0, 0.2, -0.2, 0.4, -0.4, 0.65, -0.65, 0.9, -0.9]:  # im Bogen darum, bis kein Baum im Weg steht
+		var p: Vector3 = x * von.rotated(Vector3.UP, w)
+		if n._luft(p, 0.0) > 0.7 and n._luft(p.lerp(x.origin, 0.3), 0.0) > 0.5:
+			best = p
+			break
+	return [best, x * Vector3(0, h, 0)]
 
 
 ## Wie gut passt diese Kamera? [Abstand, Blick 0..1]
@@ -326,7 +339,7 @@ func fenster(ob: Node) -> void:
 		var r := TextureRect.new()
 		r.texture = tx
 		r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		r.custom_minimum_size = Vector2(400, 225) if fertig_nr >= 0 and neues else Vector2(576, 324)
+		r.custom_minimum_size = Vector2(330, 186) if fertig_nr >= 0 and neues else Vector2(420, 236)
 		reihe.add_child(r)
 	if fertig_nr >= 0:
 		gs.kachel(ob, "opa", gs.GOLD, "Dasselbe Bild, viele Jahre später", FOTOS[i][2], [])
@@ -381,17 +394,20 @@ func bilder() -> Array:
 		a.append(["roh%d" % i, func():
 			main.day_time = 0.42
 			main.ui_root.visible = false
-			main.haende.foto_weg = true
 			var s := stelle(i)
 			main.build_all_near(s[1])
 			main._pose(s[0], s[1], 0.0)
 			main.zonen.sofort(s[1])
 			await get_tree().create_timer(4.0).timeout
 			var vor: Vector3 = main._flat(s[1] - s[0]).normalized()
-			main.anfang._opa_da(s[0] + vor * 4.2 + vor.cross(Vector3.UP) * 1.5, atan2(vor.x, vor.z) + 0.25)
-			main._pose(s[0], s[1], atan2(s[1].y - s[0].y - 1.6, main._flat(s[1] - s[0]).length()))])
+			main.anfang._opa_da(s[0] + vor * 4.2 + vor.cross(Vector3.UP) * (-1.9 if i == 1 else 1.5), atan2(vor.x, vor.z) + 0.25)
+			main._pose(s[0], s[1], atan2(s[1].y - s[0].y - 1.6, main._flat(s[1] - s[0]).length()))
+			main.haende.set_process(false)  # Axt und Hände weg
+			main.local_player.view_pivot.visible = false])
 	a.append(["liegt", func():
 		main.ui_root.visible = true
+		main.haende.set_process(true)
+		main.local_player.view_pivot.visible = true
 		main.anfang.opa.n.visible = false
 		fach()["f"] = {"1": "Adrian"}
 		fach().erase("i")
