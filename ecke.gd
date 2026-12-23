@@ -87,6 +87,11 @@ func bild(delta: float) -> void:
 	nah(delta)
 
 
+## gerade abgebaut, weil niemand mehr in der Nähe ist
+func zeigen_fern() -> void:
+	_b = null
+
+
 func ich() -> Vector3:
 	return hier(main.local_player.global_position) if main.local_player else Vector3(0, 0, -99)
 

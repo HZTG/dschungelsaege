@@ -141,8 +141,13 @@ func _felder_bauen() -> void:
 					_felder[key].append(c)
 
 
-## Hier wächst und steht nichts anderes (draussen.frei_halten: Bäume, Gras, Figuren, Hash-Orte). r = Platz des anderen
+## dazu die geheimen Orte (ecken.gd): so weichen ihnen alle aus, die hier schon fragen
 func frei_halten(p: Vector3, r := 0.0) -> bool:
+	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r)
+
+
+## Hier wächst und steht nichts anderes (draussen.frei_halten: Bäume, Gras, Figuren, Hash-Orte). r = Platz des anderen
+func eigen_frei_halten(p: Vector3, r := 0.0) -> bool:
 	if _felder.is_empty():
 		_felder_bauen()
 	var k := Vector2i(floori(p.x / 8.0), floori(p.z / 8.0))
@@ -157,7 +162,7 @@ func frei_halten(p: Vector3, r := 0.0) -> bool:
 
 ## [Mitte, Radius] aller Plätze (unterholz.gd)
 func kreise() -> Array:
-	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5])
+	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.ecken.kreise()
 
 
 ## Besondere Bäume rücken aus dem Platz heraus (zonen.weg_vom_ort)

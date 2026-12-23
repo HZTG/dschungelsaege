@@ -245,6 +245,10 @@ class Wanderer extends "res://ecke.gd":
 		for b in beine:
 			b.rotation.x = 1.4
 
+	func zeigen_fern() -> void:
+		super()
+		zeigen()
+
 	func weg_damit() -> void:
 		if fig:
 			fig.queue_free()

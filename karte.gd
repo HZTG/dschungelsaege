@@ -11,6 +11,7 @@ var offen := false
 var fokus := Vector2.ZERO   # Welt (x, z) in der Bildmitte
 var zoom := 1.0             # 1 = ganze Karte passt aufs Blatt
 var ziehen := false
+var stempel := ""          # Update 160: dieses Zeichen setzt der nächste Klick ("weg" = Radierer)
 var acc := 0.0
 
 const ZOOM_MAX := 40.0
@@ -310,6 +311,9 @@ func _eingabe(ev: InputEvent) -> void:
 			zoom = clampf(zoom * (1.25 if ev.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8), 1.0, ZOOM_MAX)
 			fokus = vor - (ev.position - blatt.size * 0.5) / _sc()  # Punkt unter der Maus bleibt stehen
 			blatt.queue_redraw()
+		elif ev.pressed and _marke_klick(ev.position, ev.button_index):
+			ziehen = false
+			blatt.queue_redraw()
 		elif ev.button_index == MOUSE_BUTTON_LEFT or ev.button_index == MOUSE_BUTTON_RIGHT:
 			ziehen = ev.pressed
 	elif ev is InputEventMouseMotion and ziehen:
@@ -363,6 +367,33 @@ func _zeichen(art: String, q: Vector2, col: Color, gr := 1.0) -> void:
 			pts = PackedVector2Array([q + Vector2(-s, s * 0.5), q + Vector2(-s, -s * 0.5), q + Vector2(s * 0.4, -s * 0.5), q + Vector2(s * 0.4, -s * 0.1), q + Vector2(s, -s * 0.1), q + Vector2(s, s * 0.5)])
 		"feuer":
 			pts = PackedVector2Array([q + Vector2(0, -s * 1.2), q + Vector2(s * 0.7, 0), q + Vector2(s * 0.5, s * 0.7), q + Vector2(-s * 0.5, s * 0.7), q + Vector2(-s * 0.7, 0)])
+		"herz":
+			for i in 20:
+				var w := i * TAU / 20.0
+				pts.append(q + Vector2(pow(sin(w), 3.0), -(13.0 * cos(w) - 5.0 * cos(2.0 * w) - 2.0 * cos(3.0 * w) - cos(4.0 * w)) / 15.0) * s * 1.15)
+		"blume":
+			blatt.draw_line(q, q + Vector2(0, s * 1.4), Color(0.25, 0.5, 0.2), 3.0)
+			for i in 5:
+				blatt.draw_circle(q + Vector2.from_angle(i * TAU / 5.0 - PI / 2) * s * 0.6, s * 0.5, TINTE)
+			for i in 5:
+				blatt.draw_circle(q + Vector2.from_angle(i * TAU / 5.0 - PI / 2) * s * 0.6, s * 0.4, col)
+			blatt.draw_circle(q, s * 0.35, Color(1, 0.85, 0.3))
+			return
+		"ausruf":
+			pts = PackedVector2Array([q + Vector2(-s * 0.4, -s * 1.2), q + Vector2(s * 0.4, -s * 1.2), q + Vector2(s * 0.18, s * 0.35), q + Vector2(-s * 0.18, s * 0.35)])
+			blatt.draw_circle(q + Vector2(0, s * 0.85), s * 0.34, TINTE)
+			blatt.draw_circle(q + Vector2(0, s * 0.85), s * 0.24, col)
+		"affe":
+			for x in [-0.85, 0.85]:
+				blatt.draw_circle(q + Vector2(x * s, -s * 0.1), s * 0.42, TINTE)
+				blatt.draw_circle(q + Vector2(x * s, -s * 0.1), s * 0.3, Color(0.95, 0.75, 0.55))
+			blatt.draw_circle(q, s * 0.95, TINTE)
+			blatt.draw_circle(q, s * 0.82, col)
+			blatt.draw_circle(q + Vector2(0, s * 0.2), s * 0.52, Color(0.95, 0.75, 0.55))
+			for x in [-0.25, 0.25]:
+				blatt.draw_circle(q + Vector2(x * s, -s * 0.05), s * 0.13, TINTE)
+			blatt.draw_arc(q + Vector2(0, s * 0.2), s * 0.28, 0.3, PI - 0.3, 8, TINTE, 1.6)
+			return
 		_:  # baum
 			blatt.draw_rect(Rect2(q + Vector2(-s * 0.15, 0), Vector2(s * 0.3, s * 0.9)), TINTE)
 			blatt.draw_circle(q, s * 0.75 + 1.5, TINTE)
@@ -371,6 +402,80 @@ func _zeichen(art: String, q: Vector2, col: Color, gr := 1.0) -> void:
 	blatt.draw_colored_polygon(pts, col)
 	pts.append(pts[0])
 	blatt.draw_polyline(pts, TINTE, 1.8)
+
+
+# ---------------------------------------------------------------- Update 160: Entdecker-Karte
+
+const MARKE_FARBE := {"fahne": Color(0.88, 0.25, 0.2), "herz": Color(0.93, 0.35, 0.5), "stern": Color(1, 0.8, 0.2), "haus": Color(0.75, 0.5, 0.3),
+	"baum": Color(0.35, 0.65, 0.3), "blume": Color(0.8, 0.45, 0.85), "ausruf": Color(1, 0.55, 0.15), "affe": Color(0.55, 0.35, 0.22)}
+const FELD := 46.0
+
+
+func _marke_feld(i: int) -> Rect2:
+	return Rect2(Vector2(blatt.size.x - FELD - 24.0, 164.0 + i * (FELD + 4.0)), Vector2(FELD, FELD))
+
+
+## Klick auf die Leiste oder mit einem Zeichen in der Hand auf die Karte. true = verbraucht
+func _marke_klick(p: Vector2, taste: int) -> bool:
+	var ek: Node = main.draussen.ecken
+	for i in ek.MARKEN.size() + 1:
+		if _marke_feld(i).has_point(p):
+			var wahl: String = ek.MARKEN[i] if i < ek.MARKEN.size() else "weg"
+			stempel = "" if stempel == wahl else wahl
+			main.play_sfx("klack", null, -8.0)
+			return true
+	if taste == MOUSE_BUTTON_RIGHT or stempel == "weg":
+		for m in ek.marken():
+			if _s(Vector3(m[0], 0, m[1])).distance_to(p) < 18.0:
+				ek.req_marke_weg.rpc_id(1, float(m[0]), float(m[1]))
+				main.play_sfx("pop", null, -6.0, 0.8)
+				return true
+	elif stempel != "" and taste == MOUSE_BUTTON_LEFT:
+		var w: Vector2 = fokus + (p - blatt.size * 0.5) / _sc()
+		ek.req_marke.rpc_id(1, w.x, w.y, stempel)
+		main.play_sfx("pop", null, -6.0, 1.2)
+		stempel = ""  # danach zieht die Maus wieder die Karte
+		return true
+	return false
+
+
+func _marken_leiste() -> void:
+	var ek: Node = main.draussen.ecken
+	for i in ek.MARKEN.size() + 1:
+		var r := _marke_feld(i)
+		var wahl: String = ek.MARKEN[i] if i < ek.MARKEN.size() else "weg"
+		blatt.draw_rect(r, Color(0.36, 0.24, 0.12, 0.92))
+		blatt.draw_rect(r.grow(-3.0), Color(1, 0.86, 0.45) if stempel == wahl else Color(PAPIER, 0.95))
+		if wahl == "weg":  # Radierer
+			var c := r.get_center()
+			blatt.draw_colored_polygon(PackedVector2Array([c + Vector2(-13, 3), c + Vector2(3, -11), c + Vector2(13, -3), c + Vector2(-3, 11)]), Color(0.93, 0.5, 0.55))
+			blatt.draw_colored_polygon(PackedVector2Array([c + Vector2(-13, 3), c + Vector2(-7, -2), c + Vector2(3, 6), c + Vector2(-3, 11)]), Color(0.95, 0.95, 0.92))
+		else:
+			_zeichen(wahl, r.get_center(), MARKE_FARBE[wahl], 1.5)
+	if stempel != "":
+		_text("Klick auf die Karte" if stempel != "weg" else "Klick auf ein Zeichen, dann ist es weg", Vector2(blatt.size.x * 0.5, 84), 18, TINTE)
+
+
+## Fragezeichen für Orte, die jemand gesehen hat, kleine Zeichnungen für gefundene, dazu die eigenen Zeichen
+func _geheimnisse() -> void:
+	for k in main.draussen.ecken.karte():
+		var q := _s(k[0])
+		if not Rect2(Vector2.ZERO, blatt.size).has_point(q):
+			continue
+		if not k[3]:
+			blatt.draw_circle(q, 10.0, TINTE)
+			blatt.draw_circle(q, 8.5, Color(0.98, 0.95, 0.85))
+			_text("?", q + Vector2(0, 6), 16, Color(0.75, 0.25, 0.12))
+			continue
+		var g: float = 22.0 if zoom < 3.0 else (34.0 if zoom < 7.0 else 52.0)
+		blatt.draw_circle(q, g * 0.58, Color(TINTE, 0.8))
+		blatt.draw_circle(q, g * 0.53, Color(0.97, 0.92, 0.76))
+		blatt.draw_texture_rect(main.icon_tex("eck_" + str(k[2])), Rect2(q - Vector2(g, g) * 0.48, Vector2(g, g) * 0.96), false)
+		if zoom >= 4.0:
+			_schild(k[1], q + Vector2(0, -g * 0.6 - 3), 13, TINTE)
+	for k in main.draussen.ecken.marken():
+		if MARKE_FARBE.has(k[2]):
+			_zeichen(k[2], _s(Vector3(k[0], 0, k[1])), MARKE_FARBE[k[2]], 1.4)
 
 
 func _kompass(q: Vector2) -> void:
@@ -476,6 +581,7 @@ func _malen() -> void:
 			blatt.draw_circle(q, 9.0, TINTE)
 			blatt.draw_circle(q, 7.5, Color(1, 0.86, 0.4))
 			_text("?", q + Vector2(0, 5), 14, TINTE)
+	_geheimnisse()
 	_zeichen("baum", _s(m.mega_pos()), Color(1, 0.35, 0.25), 1.6)
 	# Camp: Stationen mit Namen, sobald sie Platz haben (Namen weichen einander aus)
 	if zoom >= 10.0:
@@ -502,6 +608,7 @@ func _malen() -> void:
 					_schild(str(m.LP.VIERTEL[v][0]), _s(m.CENTER + Vector3(cos(vw), 0, sin(vw)) * 50.0), 14, TINTE)
 	_kompass(Vector2(sz.x - 70, 110))
 	_massstab(Vector2(40, sz.y - 70), sc)
+	_marken_leiste()
 	# Spieler
 	for p in m.players_node.get_children():
 		var q := _s(p.global_position)
@@ -518,6 +625,6 @@ func _malen() -> void:
 	# Kopf und Hilfe
 	var links := 120.0 if m.mobile else 14.0  # Platz für den Zurück-Knopf
 	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0, 44)), Color(0.36, 0.24, 0.12, 0.92))
-	_text("WELTKARTE   ·   Zone %d / %d frei   ·   %s" % [m.unlocked_zone, m.MAX_ZONE, m.finale.progress_text()], Vector2(sz.x * 0.5, 44), 20, Color(1, 0.88, 0.55))
+	_text("WELTKARTE   ·   Zone %d / %d frei   ·   %s" % [m.unlocked_zone, m.MAX_ZONE, m.finale.progress_text() + tr("   ·   %d von %d geheimen Orten") % [m.draussen.ecken.zahl_gefunden(), m.draussen.ecken.plaetze().size()]], Vector2(sz.x * 0.5, 44), 20, Color(1, 0.88, 0.55))
 	if not m.mobile:  # am Handy sagen es die Knöpfe
 		_text("Mausrad: zoomen     Ziehen: verschieben     Leertaste: zu dir     M oder Esc: zu", Vector2(sz.x * 0.5, sz.y - 26), 15, TINTE)

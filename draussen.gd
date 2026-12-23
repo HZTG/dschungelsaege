@@ -4,6 +4,7 @@ extends Node
 ## - wegweiser.gd  Holz-Wegweiser an Camp-Ausgängen und Außenposten, Seilbahn zwischen besuchten, ausgetretene Wege
 ## - klima.gd      Regenzeit / Trockenzeit (je 2 Spieltage)
 ## - karawane.gd   Händler-Karawane mit Eseln und Lamas am Camp-Rand
+## - ecken.gd      Update 160: fünfzig geheime Orte in allen Zonen, Entdecker-Karte
 ## - spaetzonen.gd Update 149: sechs große Entdeckungen in den Zonen 8 bis 23
 ## [E]-Ziele aller Teile heißen ["c3", teil, ...]: main ruft target/prompt/use hier auf.
 
@@ -13,6 +14,7 @@ var ww: Node
 var klima: Node
 var karawane: Node
 var spaet: Node
+var ecken: Node
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
 	"Tipp: In der Schmiede lernst du Fähigkeiten und verbesserst sie bis Stufe 5.",
@@ -52,6 +54,7 @@ func _ready() -> void:
 	klima = _teil("res://klima.gd", "Klima")
 	karawane = _teil("res://karawane.gd", "Karawane")
 	spaet = _teil("res://spaetzonen.gd", "Spaet")
+	ecken = _teil("res://ecken.gd", "Ecken")
 
 
 func _teil(pfad: String, n: String) -> Node:
@@ -77,7 +80,7 @@ func frei_halten(p: Vector3) -> bool:
 
 
 func target(pos: Vector3) -> Array:
-	for t in [karawane, posten, ww, spaet]:
+	for t in [karawane, posten, ww, spaet, ecken]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -144,6 +147,7 @@ func selbsttest() -> Array:
 	f.append_array(ww.selbsttest())
 	f.append_array(karawane.selbsttest())
 	f.append_array(spaet.selbsttest())
+	f.append_array(ecken.selbsttest())
 	main.prog = sicher
 	return f
 
