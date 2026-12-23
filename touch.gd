@@ -14,6 +14,7 @@ const NEBEN := Vector2(-9, -9)  # Klick ohne Ort: trifft keinen Knopf der Anzeig
 const HOLZ := Color(0.24, 0.15, 0.07, 0.62)
 const RAND := Color(0.86, 0.64, 0.3, 0.9)
 const AN := Color(1.0, 0.78, 0.25, 0.92)
+const UNTER_KNOEPFEN := 94.0 # hier hören die Knöpfe oben rechts auf: erst darunter liegen Tafeln und Meldungen
 const REIHE := 88.0          # Abstand der Knöpfe oben rechts
 const KACHEL := Vector2(168, 136)
 const HILFE := [["Links ziehen", "laufen, ganz weit ziehen heißt rennen"], ["Rechts wischen", "umschauen"], ["Axt", "halten und hacken, dabei wischen dreht den Blick"], ["Benutzen", "reden, kaufen, aufheben"],
@@ -31,6 +32,8 @@ var finger := {}            # Finger -> {"art": "joy"|"knopf"|"blick", "b": Knop
 var knoepfe: Array = []     # was gerade zu sehen ist
 var gehalten := {}          # Knöpfe, die an bleiben (Schleichen, Lupe, Namen)
 var mehr := false           # das Feld mit allen übrigen Knöpfen ist offen
+var erklaert := false       # [Mehr > Was ist das?]: Antippen erklärt, statt zu benutzen (am PC [Alt] halten)
+var erklaer_ort := Vector2.INF
 var letzte_lage := ""
 var maus_weg := false       # die nachgemachte Maus gehört zu einem unserer Finger
 var joy := Vector2.ZERO
@@ -77,9 +80,9 @@ func _liste(wo: String) -> Array:
 		"foto":
 			return _foto()
 		"karte":
-			return [_zurueck(), _k("plus", "ru", Vector2(-76, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),
-				_k("minus", "ru", Vector2(-76, -184), 44, "-", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN, "mitte": true}),
-				_k("zumir", "ru", Vector2(-76, -74), 44, "Zu mir", "u_ziel", {"taste": KEY_SPACE})]
+			return [_zurueck(), _k("plus", "ru", Vector2(-180, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),
+				_k("minus", "ru", Vector2(-180, -184), 44, "-", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN, "mitte": true}),
+				_k("zumir", "ru", Vector2(-180, -74), 44, "Zu mir", "u_ziel", {"taste": KEY_SPACE})]
 		"fenster":
 			return [_zurueck()]
 		"warten":
@@ -176,6 +179,8 @@ func _sonder() -> Array:
 	var ich: int = m._my_id()
 	var ruhe := {"weg": ["axtwurf", "haken", "helfer", "stamm", "waffe"]}
 	var l := []
+	if erklaert:
+		return [_k("erklaer_aus", "ru", Vector2(-108, -118), 52, "Fertig", "kn_fertig", {"tu": _erklaeren_aus}), ruhe, {"weg": ["axt", "benutzen", "springen", "schleichen"]}]
 	if m.fish_state != "":
 		return [{"statt": "axt", "text": "Ziehen", "bild": "item_fisch", "hell": m.fish_state == "bite"}, ruhe]
 	if m.dorf and m.dorf.modus != "":
@@ -192,6 +197,9 @@ func _sonder() -> Array:
 		return [{"statt": "axt", "text": "Werfen", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
 	if m.funktionen and m.funktionen.duell and m.funktionen.duell.phase == "lauf" and m.funktionen.duell.meine_seite() >= 0:
 		return [{"statt": "axt", "text": "Zug!", "bild": "wz_zms", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
+	var sp: Node = m.funktionen.spiel() if m.funktionen else null  # Update 169
+	if sp:
+		return [{"statt": "axt", "text": sp.taste(), "bild": "kn_benutzen", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
 	if m.laster and ich in [m.laster.fahrer, m.laster.beifahrer]:
 		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Hupe"}, {"weg": ["axt", "schleichen"]}, ruhe]
 	if gehalten.has("m_Lupe") or gehalten.has("m_Namen"):
@@ -202,6 +210,23 @@ func _sonder() -> Array:
 		if gehalten.has("m_Namen"):
 			was.append(["namen_aus", "Namen aus", aus.call("m_Namen")])
 		return _reihe(was)
+	var funk: Node = m.funktionen
+	if funk and funk.campmusik.ich >= 0:  # Instrument in der Hand: die bunten Felder brauchen den Platz
+		return [{"statt": "benutzen", "text": "Weglegen"}, {"weg": ["axt", "springen", "schleichen"]}, ruhe]
+	if funk and funk.team:
+		var qu: Node = funk.team.quatsch
+		if qu.traegt.has(ich):
+			return [{"statt": "springen", "text": "Absteigen"}, {"weg": ["schleichen"]}, ruhe]
+		if ich in funk.team.wippe:
+			return [{"statt": "springen", "text": "Abstoßen"}, {"statt": "benutzen", "text": "Absteigen"}, {"weg": ["axt", "schleichen"]}, ruhe]
+		if m.ride_kind == "floss" and lp.ride_t >= 0.0:
+			return [{"statt": "springen", "text": "Paddeln", "hell": true}, {"weg": ["axt", "schleichen"]}, ruhe]
+		if qu.ist_traeger(ich):
+			l.append({"statt": "schleichen", "text": "Absetzen", "act": "schleichen"})
+	if m.draussen and m.draussen.insel and m.draussen.insel.wrack and m.draussen.insel.wrack.taucht:
+		return [{"statt": "springen", "text": "Auftauchen", "hell": true}, {"weg": ["axt", "schleichen"]}, ruhe]
+	if m.grossmomente and m.grossmomente.form(ich) != "":
+		return [{"statt": "springen", "text": "Loslassen" if m.grossmomente.klettert else "Springen"}, {"weg": ["axt", "schleichen"]}, ruhe]
 	var z: Array = m.interact.ziel
 	if z.size() > 2 and str(z[0]) == "halle":
 		l = _halle(int(z[1]), int(z[2]))
@@ -219,6 +244,17 @@ func _sonder() -> Array:
 	elif k != "":
 		l.append({"statt": "axt", "text": m.hotbar.verb(k)})
 	return l
+
+
+func _erklaeren_an() -> void:
+	erklaert = true
+	erklaer_ort = Vector2.INF
+	main.notify_local("Tipp auf etwas: einen Baum, ein Haus, einen Affen oder ein Bild am Rand. Dann steht da, was es ist.")
+
+
+func _erklaeren_aus() -> void:
+	erklaert = false
+	erklaer_ort = Vector2.INF
 
 
 ## Glücks-Halle: jedes Teil des Automaten oder Tisches auch als Knopf, in der Reihenfolge, in der sie vor einem stehen. Hebel und Mischen stehen rechts
@@ -255,8 +291,11 @@ func _mehr() -> Array:
 	var m = main
 	var k := [["Rucksack", "f_rucksack", {"act": "inventory"}], ["Bauen", "hammer", {"act": "build"}], ["Kamera", "ht_foto", {"act": "photo"}],
 		["Ansicht", "t_krit", {"act": "view"}], ["Lupe", "kn_lupe", {"act": "lupe", "bleibt": true}], ["Namen", "f_sprechen", {"act": "namen", "bleibt": true}],
-		["Werte", "f_stern", {"act": "werte"}], ["Aufgaben", "auftrag", {"act": "aufgaben"}], ["Team", "helfer0", {"act": "team"}], ["Pfeifen", "f_sprechen", {"act": "pfeifen"}],
+		["Werte", "f_stern", {"act": "werte"}], ["Aufgaben", "auftrag", {"act": "aufgaben"}], ["Team", "helfer0", {"act": "team"}], ["Pfeifen", "f_sprechen", {"tu": func(): m.funktionen.team.quatsch.req_pfiff.rpc_id(1)}],
 		["Tagebuch", "f_buch", {"act": "tagebuch"}], ["Juwelen", "item_juwel", {"act": "juwelen"}]]
+	k.append(["Was ist das?", "f_buch", {"tu": _erklaeren_an}])
+	if not m.prog.get("hw", []).is_empty():
+		k.append(["Helfer rufen", "helfer0", {"tu": m.funktionen.team.helfer.naechster_ruf}])
 	if not lp_reittiere().is_empty():
 		k.append(["Reiten", "st_kapi", {"act": "mount"}])
 	if m.affen and m.affen.REIHE.any(func(t): return m.affen.hat(t)):
@@ -317,7 +356,7 @@ func _anzeigen(wo: String) -> void:
 	m.hud2.root.modulate.a = float(spiel or bauen)
 	m.hotbar.bar.modulate.a = float(spiel)
 	if m.faehig.bar:
-		m.faehig.bar.modulate.a = float(spiel)
+		m.faehig.bar.modulate.a = float(spiel and (m.funktionen == null or m.funktionen.campmusik.ich < 0))
 	var halb := minf(310.0 * clampf(float(m.cfg.get("kompass", 0.9)), 0.8, 2.0), size.x * 0.5 - 50.0 - 4.0 * REIHE - 60.0)  # neben der Knopf-Reihe
 	if m.compass.offset_right != halb:
 		m.compass.offset_left = -halb
@@ -395,6 +434,7 @@ func loslassen() -> void:
 		_druck(gehalten[id], false)
 	gehalten.clear()
 	mehr = false
+	_erklaeren_aus()
 	_joy_setzen(Vector2.ZERO)
 
 
@@ -458,6 +498,8 @@ func eingabe(e: InputEvent) -> bool:
 			_joy_setzen((joy_ort - joy_mitte) / JOY_R)
 		elif f.art == "blick" or f.b.has("blick"):
 			_blick(e.relative)
+			if erklaert:
+				erklaer_ort = e.position
 		return true
 	return false
 
@@ -485,6 +527,10 @@ func _an(i: int, p: Vector2) -> bool:
 		mehr = false
 		acc = 0.0
 	if _joy_start(i, p):
+		return true
+	if erklaert and letzte_lage == "spiel":
+		erklaer_ort = p + position
+		finger[i] = {"art": "blick"}  # wischen dreht weiter den Blick
 		return true
 	if i > 0:  # nur der erste Finger macht eine Maus nach: die anderen tippen die Anzeige selbst an
 		for an in [true, false]:
@@ -745,6 +791,37 @@ func posen() -> void:
 		m.get_window().size = Vector2i(1200, 675)
 		hin.call(am_baum, 0.0, false)])
 
+	# Update 167: was seit 157 neu ist, dazu ein Handy mit Kamera-Loch links
+	sp.append(["hn_loch", func():
+		m.get_window().size = Vector2i(1200, 540)
+		m._ui_groesse()
+		m.rand_setzen(Vector2(56, 0), Vector2(20, 0))
+		hin.call(am_baum, 0.0, false)
+		m.tutor.sagen("Unter [Mehr] liegt [Was ist das?]. Damit tippst du auf einen Baum und liest, was es ist.")])
+	sp.append(["hn_erklaeren", func():
+		m.rand_setzen(Vector2.ZERO, Vector2.ZERO)
+		m.tutor.talk_t = 0.0
+		hin.call(am_baum, 0.0, false)
+		await get_tree().create_timer(0.6).timeout
+		_erklaeren_an()
+		erklaer_ort = lp.cam.unproject_position(m.tree_pos(bi) + Vector3(0, 2.5, 0))])
+	sp.append(["hn_instrument", func():
+		_erklaeren_aus()
+		hin.call(am_weg, 0.5, false)
+		m.funktionen.campmusik.nehmen(0)])
+	for k in ["tagebuch", "inventar", "fk_Kapitel"]:
+		sp.append(["hn_" + k, func():
+			m.funktionen.campmusik.weglegen()
+			m.my_inv = {"kokos": 3, "melone": 1, "juwel": 2, "banane": 4, "goldpilz": 1, "joint": 2, "pilz": 3}
+			hin.call(am_weg, 0.5, false)
+			m.open_overlay(k)])
+	sp.append(["hn_breit_lumi", func():
+		mehr = false
+		m.get_window().size = Vector2i(1200, 675)
+		m._ui_groesse()
+		hin.call(am_baum, 0.0, false)
+		m.tutor.sagen("Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst.")])
+
 	# kleine Spiele (_sonder)
 	var h = m.halle
 	var hin_halle := func(p: Vector3) -> void:
@@ -834,6 +911,19 @@ func selbsttest() -> Array:
 	if not _pille_bei(auf_pille).is_empty():
 		f.append("touch: unsichtbarer Hinweis fängt den Finger")
 	pille.visible = war_da
+	# Update 167: Erklären mit dem Finger, Instrument weglegen
+	_erklaeren_an()
+	_tipp(5, size * Vector2(0.55, 0.45), true)
+	_tipp(5, size * Vector2(0.55, 0.45), false)
+	if erklaer_ort == Vector2.INF or _finde("erklaer_aus") == Vector2.INF or _finde("axt") != Vector2.INF:
+		f.append("touch: Erklären nimmt den Finger nicht")
+	_erklaeren_aus()
+	var musik: Node = main.funktionen.campmusik
+	var ich0: int = musik.ich
+	musik.ich = 0
+	if not _liste("spiel").any(func(b): return b.id == "benutzen" and b.text == "Weglegen") or _finde("axt") != Vector2.INF:
+		f.append("touch: Instrument hat keine eigenen Knöpfe")
+	musik.ich = ich0
 	# Joystick bei Handys mit Kamera-Loch (unsere Fläche fängt dann nicht bei 0 an), nach dem Mitwandern und wenn der Daumen schon lag
 	var platz := position
 	position = Vector2(90, 0)

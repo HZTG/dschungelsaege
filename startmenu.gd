@@ -53,13 +53,13 @@ func bauen(bg: Control) -> void:
 	sv.add_theme_constant_override("separation", -6)
 	schild.add_child(sv)
 	var titel: Label = m._lbl(sv, 48 if m.mobile else 76, Color(1, 0.82, 0.26))
-	titel.text = "DSCHUNGELSÄGE"
+	titel.text = "TREE'S A CROWD"
 	titel.add_theme_constant_override("outline_size", 16)
 	titel.add_theme_color_override("font_outline_color", Color(0.22, 0.1, 0.02))
 	titel.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
 	titel.add_theme_constant_override("shadow_offset_y", 6)
 	var unter: Label = m._lbl(sv, 21, Color(0.9, 1, 0.8))
-	unter.text = "Fällt den ganzen Dschungel. Bis zum Mega-Baum."
+	unter.text = "Two's company, tree's a crowd, four's a forest."
 	unter.visible = not m.mobile
 	unter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Knopf-Spalte
@@ -72,14 +72,15 @@ func bauen(bg: Control) -> void:
 	weiter = _knopf(spalte, "Weiterspielen", 34, 92, func(): m._host(true))
 	weiter_text = m._lbl(spalte, 18, LEISE)
 	weiter_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var kn: int = 73 if m.mobile else 66  # Handy: so hoch, wie sechs Knöpfe aufs Bild passen
 	for k in [["welten", "Welten"], ["freunde", "Mit Freunden spielen"], ["tasten", "Steuerung"]]:
-		knoepfe[k[0]] = _knopf(spalte, k[1], 25, 66, func(): zeig("" if seite == k[0] else k[0]))
-	_knopf(spalte, "Einstellungen", 25, 66, func():
+		knoepfe[k[0]] = _knopf(spalte, k[1], 25, kn, func(): zeig("" if seite == k[0] else k[0]))
+	_knopf(spalte, "Einstellungen", 25, kn, func():
 		zeig("")
 		m.open_overlay("einstellungen"))
-	knoepfe.update = _knopf(spalte, "Update laden", 25, 66, func(): zeig("update"))
+	knoepfe.update = _knopf(spalte, "Update laden", 25, kn, func(): zeig("update"))
 	knoepfe.update.visible = false
-	knoepfe.ende = _knopf(spalte, "Beenden", 25, 66, func(): m.get_tree().quit())
+	knoepfe.ende = _knopf(spalte, "Beenden", 25, kn, func(): m.get_tree().quit())
 	knoepfe.ende.theme_type_variation = "GhostButton"
 	# Meldung und Version
 	m.menu_status = m._lbl(bg, 21, Color(1, 0.72, 0.45))
@@ -95,8 +96,10 @@ func bauen(bg: Control) -> void:
 	m.menu_status.text = Engine.get_meta("menu_msg", "")
 	var ver: Label = m._lbl(bg, 16, LEISE)
 	ver.text = "Version %d" % m.VERSION
+	if m.probe.hier:
+		ver.text = "Probe bis Zone %d  ·  Version %d" % [m.probe.ENDE, m.VERSION]
 	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	ver.offset_left = 58
+	ver.offset_left = 470 if m.mobile else 58
 	ver.offset_top = -46
 	ver.offset_bottom = -20
 	# Tafel

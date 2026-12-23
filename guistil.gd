@@ -14,7 +14,7 @@ const CREME := Color(1.0, 0.95, 0.82)
 const GRUEN := Color(0.2, 0.5, 0.13)
 const ROT := Color(0.62, 0.22, 0.1)
 const MUENZE := preload("res://ui/coin.png")
-const BREITE := 760.0          # alte Fenster werden breiter (Adrian: "größer")
+const BREITE := 780.0          # alte Fenster werden breiter (Adrian: "größer")
 
 var theme: Theme
 var _brett: StyleBoxTexture
@@ -73,8 +73,7 @@ func _umbauen() -> void:
 		m.overlay_icon.set_offset(s, -15)
 	m.overlay_icon.custom_minimum_size = Vector2.ZERO
 	var ban: PanelContainer = m.overlay_title.get_parent()
-	_plakette = schild(LOOKS.LOOKS[look].plakette, LOOKS.LOOKS[look].rand, 22, 8)
-	ban.add_theme_stylebox_override("panel", _plakette)
+	ban.add_theme_stylebox_override("panel", plakette())
 	m.overlay_title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR  # sonst Striche neben den Ziffern
 	m.overlay_title.add_theme_font_override("font", schrift_fett)
 	m.overlay_title.add_theme_font_size_override("font_size", 34)
@@ -201,6 +200,13 @@ func brett() -> StyleBoxTexture:
 	return sb
 
 
+## Titel-Plakette, für alle Fenster dieselbe
+func plakette() -> StyleBoxFlat:
+	if _plakette == null:
+		_plakette = schild(LOOKS.LOOKS[look].plakette, LOOKS.LOOKS[look].rand, 22, 8)
+	return _plakette
+
+
 ## Schild/Plakette mit abgeschrägten Ecken
 func schild(bg: Color, rand: Color, radius: int, breite: int) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
@@ -253,14 +259,14 @@ func stil_theme() -> Theme:
 		sb.corner_detail = 1
 		sb.content_margin_left = 18
 		sb.content_margin_right = 18
-		sb.content_margin_top = 9
-		sb.content_margin_bottom = 9
+		sb.content_margin_top = 15 if main.mobile else 9  # Finger brauchen mehr Fläche als ein Mauszeiger
+		sb.content_margin_bottom = 15 if main.mobile else 9
 		return sb
 	var n: StyleBoxFlat = knopf.call(Color(0.98, 0.72, 0.24), Color(0.32, 0.16, 0.04), 8)
 	var h: StyleBoxFlat = knopf.call(Color(1.0, 0.84, 0.4), Color(0.32, 0.16, 0.04), 8)
 	var p: StyleBoxFlat = knopf.call(Color(0.86, 0.56, 0.14), Color(0.32, 0.16, 0.04), 4)
 	p.expand_margin_top = -4.0  # eingedrückt: oben 4 px tiefer, Sockel kleiner
-	p.content_margin_top = 13
+	p.content_margin_top = 19 if main.mobile else 13
 	var d: StyleBoxFlat = knopf.call(Color(0.46, 0.4, 0.33), Color(0.26, 0.2, 0.14), 6)
 	for typ in ["Button", "SmallButton"]:
 		th.set_stylebox("normal", typ, n)
@@ -521,7 +527,7 @@ func kosten(c: Dictionary) -> String:
 	var t := []
 	for k in c:
 		var da := int(main.my_inv.get(k, 0))
-		t.append("[color=%s][b]%d %s[/b][/color] (du hast %d)" % ["#2f7a1f" if da >= int(c[k]) else "#9a3b1e", int(c[k]), main.ITEMS[k].name, da])
+		t.append("[color=%s][b]%d %s[/b][/color] (du hast %d)" % ["#2f7a1f" if da >= int(c[k]) else "#9a3b1e", int(c[k]), main.sache(k, int(c[k])), da])
 	return "\n".join(t)
 
 
@@ -553,7 +559,7 @@ func absatz(parent: Node, text: String, gr := 17) -> RichTextLabel:
 func knopf(parent: Node, text: String, aktiv: bool, cb: Callable, preis := -1.0) -> Button:
 	var reicht: bool = preis < 0.0 or main.money >= preis
 	var b: Button = main._btn(parent, text if preis < 0.0 else "%s  %s" % [text, main.fmt(preis)], aktiv and reicht, cb)
-	b.custom_minimum_size = Vector2(130, 48)
+	b.custom_minimum_size = Vector2(130, 60 if main.mobile else 48)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	if preis >= 0.0:
 		b.icon = MUENZE
@@ -576,7 +582,7 @@ func reiter(parent: Node, namen: Array, offen: int, cb: Callable) -> void:
 		b.theme_type_variation = "TabButton"
 		b.toggle_mode = true
 		b.button_pressed = i == offen
-		b.custom_minimum_size = Vector2(0, 46)
+		b.custom_minimum_size = Vector2(0, 62 if main.mobile else 46)
 		b.add_theme_font_size_override("font_size", 18)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 

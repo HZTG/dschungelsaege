@@ -149,6 +149,7 @@ func hut_auf(kopf: Node3D, mesh: Mesh) -> MeshInstance3D:
 func bauen() -> void:
 	node = Node3D.new()
 	node.name = "AffenDorf"
+	node.set_meta("fest", true)  # bleibt immer stehen: netze.gd darf es auch außerhalb des Camps verschmelzen
 	node.position = ORT
 	node.rotation.y = DREH
 	main.add_child(node)

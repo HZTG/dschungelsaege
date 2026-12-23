@@ -162,8 +162,16 @@ func _liste(z: int) -> Array:
 
 
 func _suchen() -> void:
-	if waechter_id < 0 and main.unlocked_zone >= main.MAX_ZONE and main.specials.has(0) and not main.won:
-		waechter_id = 0  # der Mega-Baum
+	for k in main.draussen.spaet.EREIGNISSE:  # Update 165: große Ereignisse und der lange Mega-Baum
+		if main.draussen.spaet.zn(k) <= main.unlocked_zone and not main.won:
+			var dg: Node = main.draussen.spaet.dinge[k]
+			var alt := [dg.kap(), dg.s() if k == 25 else 0]
+			var sek: float = dg.bot()
+			if sek > 0.0:
+				warte += sek
+				if alt != [dg.kap(), dg.s() if k == 25 else 0]:
+					neu("%s %s" % [main.draussen.spaet.DINGE[k][1], str([dg.kap(), dg.s() if k == 25 else 0])])
+				return
 	if waechter_id >= 0:
 		zustand = "waechter"
 		return

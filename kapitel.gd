@@ -199,7 +199,7 @@ func _host(_d: float) -> void:
 			for p in main.players_node.get_children():
 				var frucht: String = ["banane", "kokos", "melone"][randi() % 3]
 				main._give(p.peer_id, frucht, 2)
-				main._tell(p.peer_id, "Der Affe von der Schaukel schenkt dir 2 x %s." % main.ITEMS[frucht].name)
+				main._tell(p.peer_id, "Der Affe von der Schaukel schenkt dir 2 x %s." % main.sache(frucht, 2))
 		if gewaehlt(0) == 1:
 			laeuten.rpc()
 	tag_alt = tag
@@ -593,6 +593,7 @@ func use(t: Array) -> void:
 
 func fill() -> void:
 	kopf("KAPITEL", "Fünf Kapitel bis zum Mega-Baum. Nach jedem entscheidet ihr etwas fürs ganze Camp.")
+	fk.rueckspulen.knopf(main.overlay_body)  # Update 168
 	inhalt(main.overlay_body)
 
 
@@ -613,7 +614,7 @@ func inhalt(ob: Control) -> void:
 		var da: bool = k < fertig()
 		var dran: bool = k == fertig()
 		var von := 5 * k + 1
-		var txt := "Geschafft!" if da else ("Kommt später." if not dran else ("Fällt den Mega-Baum ganz im Norden." if k == 4 else "Fällt den großen Wächter vor Zone %d." % (5 * k + 6)))
+		var txt := "Geschafft!" if da else ("Kommt später." if not dran else ("Geht zum Mega-Baum ganz im Norden." if k == 4 else "Fällt den großen Wächter vor Zone %d." % (5 * k + 6)))
 		var ka: PanelContainer = g.kachel(ob, "f_pokal" if da else "f_buch", g.GOLD, "%d.  %s" % [k + 1, tr(NAMEN[k])], tr("Zone %d bis %d." % [von, von + 4]) + " " + tr(txt), [], "card_max" if da else ("card" if dran else "card_off"))
 		if dran:
 			var z := clampi(int(main.unlocked_zone) - von + 1, 0, 5)

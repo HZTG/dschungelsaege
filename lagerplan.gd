@@ -45,6 +45,11 @@ const PLAN := {
 	"Erinnerungstruhe": [-4.8, 276.6, -36.0, 1.4, 1.0, "Truhe", "mitte"],
 	"Radio": [10.8, 274.2, 69.0, 2.2, 2.2, "Radio", "mitte"],
 	"Ente": [5.0, 276.5, 38.0, 1.5, 1.5, "Ente", "mitte"],
+	"Karaoke": [3.33, 268.39, 115.8, 1.7, 1.7, "Karaoke", "mitte"],  # Update 169: spassort.gd, stehen erst nach und nach
+	"GeheimKasten": [4.7, 256.1, 90.0, 1.4, 1.4, "Geheime Aufträge", "spass"],
+	"Bowling": [60.9, 256.8, 180.0, 6.4, 17.4, "Bowling", "spass"],
+	"TeamTag": [-6.3, 230.4, -90.0, 11.0, 4.0, "Blau gegen Rot", "abenteuer"],
+	"Tauziehen": [35.1, 224.1, 180.0, 5.0, 2.4, "Tauziehen", "spass"],
 	# Handwerk
 	"schmiede": [19.9, 278.8, 0.0, 11.8, 7.2, "Schmiede", "handwerk"],
 	"WerkzeugWand": [34.8, 293.7, 180.0, 3.0, 1.0, "Werkzeug-Wand", "handwerk"],
