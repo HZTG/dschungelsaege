@@ -751,6 +751,7 @@ func innen_check() -> Array:
 func _loesen() -> void:
 	var i := dran()
 	var pl: Dictionary = plan(int(st().tag))[i]
+	st().k[i].merge({"h": [0, 0, 0, 0], "s": 0}, true)
 	match int(pl.r):
 		0:
 			for h in pl.folge:
