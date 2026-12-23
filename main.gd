@@ -11199,9 +11199,10 @@ func _selftest() -> void:
 		_add_xp(xp_need(lv0) + 0.5)
 		if int(prog.lvl) != lv0 + 1:
 			fails.append("level")
-		var ms0 := int(prog.get("ms", 0))
-		_milestone_check(float(MILESTONES[ms0]))
-		if int(prog.ms) <= ms0:
+		prog.earned = 0.0  # die Tests davor haben oft schon alle Meilensteine geholt
+		prog.ms = 0
+		_milestone_check(float(MILESTONES[0]))
+		if int(prog.ms) != 1:
 			fails.append("meilenstein")
 		prog.upg = {}
 		me.position = st_ort("teich", Vector3(0, 0.5, -6))
