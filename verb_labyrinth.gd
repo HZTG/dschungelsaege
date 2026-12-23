@@ -302,7 +302,7 @@ class Labyrinth extends "res://verb_ding.gd":
 				satz += 1
 				alle("sag", [satz % SAETZE.size()])
 			"spiel":
-				if saat < 0 and bei(s, mitte(), 6.0):
+				if (saat < 0 or Time.get_ticks_msec() > bis) and bei(s, mitte(), 6.0):  # wer erst jetzt kommt, sieht kein laufendes Spiel und fängt neu an
 					saat = randi() % 1000000
 					bis = Time.get_ticks_msec() + int(LANGE * 1000.0)
 					alle("mischen", [saat])

@@ -5535,6 +5535,8 @@ func _process(delta: float) -> void:
 		return
 	if multiplayer.is_server():
 		_server_tick(delta)
+	elif world_event != "":  # auch bei Gästen läuft die Zeit: davon hängt die Finsternis ab
+		event_left = maxf(0.0, event_left - delta)
 	_local_auto(delta)
 	hud_acc += delta
 	if not mobile or hud_acc >= 0.05:  # Handy: 20-mal pro Sekunde genügt, das war ein Viertel der Skript-Zeit
@@ -6592,10 +6594,6 @@ func _on_peer_connected(id: int) -> void:
 		funktionen.team.an_neuen(id)  # Update 161
 		funktionen.kapitel.an_neuen(id)
 		funktionen.campfest.an_neuen(id)
-		funktionen.an_neuen(id)
-		funktionen.waldtanz.an_neuen(id)  # Update 170
-		funktionen.konzert.an_neuen(id)
-		funktionen.bandtour.an_neuen(id)
 	if laster:
 		laster.an_neuen(id)  # Update 106
 	if trupp:
@@ -6604,7 +6602,15 @@ func _on_peer_connected(id: int) -> void:
 		grossmomente.an_neuen(id)  # Update 165
 	_send_team(id, "")
 	_send_forest(id)
+	if funktionen:  # erst nach Stand und Wald: Bühne und Plätze hängen davon ab
+		funktionen.an_neuen(id)
+		funktionen.waldtanz.an_neuen(id)  # Update 170
+		funktionen.konzert.an_neuen(id)
+		funktionen.bandtour.an_neuen(id)
+	if world_event != "":
+		set_event.rpc_id(id, world_event, event_left)
 	if draussen:
+		draussen.himmel.an_neuen(id)
 		draussen.ecken.an_neuen(id)  # nach dem Wald: Harz sitzt auf gefällten Bäumen
 	var broken := PackedInt32Array()
 	for oi in ore_state.size():

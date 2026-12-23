@@ -316,8 +316,7 @@ func hinweis_fx(i: int, wem: int) -> void:
 
 func _physics_process(delta: float) -> void:
 	for i in range(TUER, GANG):  # nur hier gibt es bewegte Böden
-		if dinge[i].node:
-			dinge[i].physik(delta)
+		dinge[i].physik(delta)
 
 
 func _strom() -> void:
