@@ -22,6 +22,15 @@ const NEBENBEI := ["NEUER REKORD", "ERFOLG:", "TAGES-BONUS", "Holz-Kurs:", "NEU 
 const AB_ZONE_2 := ["NEUER REKORD", "TAGES-BONUS", "NEU IM SAMMELBUCH", "Holz-Güte:", "eingesammelt! [Tab] Rucksack", "Eure Axt", "Geld verdient!",
 	"ROLLE ", "-PFAD Stufe", "Neues Blatt fürs Album", " zerlegt: +", "MEISTERSCHAFT:", "lässt bauen:", " ist jetzt Geselle", "Aufgabe geschafft:",
 	"Freunde im selben WLAN", "ERFOLG:"]
+## Update 178: Nettes, das ständig passiert. Davon kommt alle drei Minuten höchstens eins, das Seltenste zuerst. Alles andere kommt immer.
+const BEIWERK := ["NEUER REKORD", "Holz-Bank:", "Holz-Güte:", "DOMINO x", "Opas Auftrag geschafft", "ROLLE ", "Holzmarkt:", " hat eine Tagebuch-Seite gefunden", "Für Opas Axt:",
+	"Opas Axt hat sich", " fällt jetzt Bäume in Zone ", " und arbeitet etwas schneller", "Eure Axt", "Das Luftschiff fliegt weiter", " zerlegt: +", "Aus dem Fund werden Axt-Splitter",
+	" ist jetzt Stufe ", " lässt bauen: ", "Holz-Kurs:", "eingesammelt! [Tab] Rucksack", "Fritz spielt:", "Feierabend! Die Helfer", "Das Ereignis ist vorbei", "-Samen! Bring ihn",
+	"Geld verdient!", "-PFAD Stufe", "MEISTERSCHAFT:", "Neues Blatt fürs Album", " ist jetzt Geselle", "NEU IM SAMMELBUCH", "ERFOLG:", "TAGES-BONUS", "längeren Bart!",
+	"Freunde im selben WLAN", "Tipp: "]
+const BEI_PAUSE := 180.0
+const EILIG := ["Ein Affe hat", "Ein Tukan sitzt", "Ein Ferkel hat", "BÖRSEN-GLOCKE!"]  # sofort oder gar nicht, jede Art höchstens alle zehn Minuten
+const ART_PAUSE := 600.0
 
 var main: Node
 var schlange: Array = []   # [{art: klein|gross|zone, titel, text, zeile, farbe, icon, ton, n, ms, key}]
@@ -35,6 +44,10 @@ var text: Label
 var zeile: Label
 var oft := {}              # Satz -> [wie oft gezeigt, zuletzt ausgelöst]
 var e_ms := -99999
+var zeit := 0.0            # Spielzeit seit dem Laden
+var bei_ab := 0.0         # ab dann darf das nächste Beiwerk kommen
+var bei := {}              # Art -> [wie oft gezeigt, ab wann wieder]
+var wartet := {}           # Art -> [Text, seit wann]
 var gezaehlt := 0         # für den Prüf-Spieler: so viele Meldungen kamen bisher
 var saetze := RegEx.create_from_string("(?<=[^0-9.][.!?])\\s+(?=[A-ZÄÖÜ+])")
 var ziffern := RegEx.create_from_string("[0-9][0-9.,]*[KMBTQ]?")
@@ -72,12 +85,53 @@ func _teile(t: String) -> Array:
 ## Update 178: was man selbst kauft, sieht man schon im Fenster. Nur die Freunde bekommen es gesagt.
 func _selbst_gekauft(t: String) -> bool:
 	var ich: String = main._pname(main._my_id())
-	return (t.begins_with(ich + ": ") and " Stufe " in t) or (main.unlocked_zone < 2 and t.begins_with(ich + " hat ") and t.ends_with(" gekauft!"))
+	return (t.begins_with(ich + ": ") and " Stufe " in t) or t.begins_with(ich + " lässt bauen: ") or (t.begins_with(ich + " hat ") and t.ends_with(" gekauft!"))
+
+
+## Beiwerk stellt sich an, Eiliges kommt gleich. Was auf [E] oder in einem Fenster antwortet, kommt immer.
+func _gebremst(t: String) -> bool:
+	if main.overlay_kind != "" or Time.get_ticks_msec() - e_ms < FRAGE_MS:
+		return false
+	for a in EILIG:
+		if a in t:
+			var b: Array = bei.get(a, [0, 0.0])
+			if zeit < float(b[1]):
+				return true
+			bei[a] = [int(b[0]) + 1, zeit + ART_PAUSE]
+			return false
+	for a in BEIWERK:
+		if a in t:
+			wartet[a] = [t, zeit]
+			return true
+	return false
+
+
+## das Seltenste, was gerade ansteht ("" = nichts)
+func _beiwerk() -> String:
+	if zeit < bei_ab:
+		return ""
+	var best := ""
+	for a in wartet.keys():
+		if zeit - float(wartet[a][1]) > BEI_PAUSE:
+			wartet.erase(a)
+		elif zeit >= float(bei.get(a, [0, 0.0])[1]) and (best == "" or int(bei.get(a, [0])[0]) < int(bei.get(best, [0])[0])):
+			best = a
+	if best == "":
+		return ""
+	var t: String = wartet[best][0]
+	wartet.erase(best)
+	bei[best] = [int(bei.get(best, [0])[0]) + 1, zeit + ART_PAUSE]
+	bei_ab = zeit + BEI_PAUSE
+	return t
 
 
 func klein(t: String) -> void:
-	if _selbst_gekauft(t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)):
+	if _selbst_gekauft(t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)) or _gebremst(t):
 		return
+	_klein(t)
+
+
+func _klein(t: String) -> void:
 	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
 
 
@@ -87,7 +141,7 @@ func sofort(t: String) -> void:
 		main.komfort.vorlesen(t)
 	schlange = schlange.filter(func(d): return d.text != t)
 	jetzt = {}
-	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})  # eine Antwort wird nie weggefiltert
+	_klein(t)  # eine Antwort wird nie weggefiltert
 	schlange.push_front(schlange.pop_back())
 	_naechste()
 
@@ -160,6 +214,11 @@ func _process(delta: float) -> void:
 		if karte:
 			karte.visible = false
 		return
+	zeit += delta
+	if jetzt.is_empty() and schlange.is_empty() and main.overlay_kind == "":
+		var b := _beiwerk()
+		if b != "":
+			_klein(b)
 	if Input.is_action_pressed("interact"):
 		e_ms = Time.get_ticks_msec()
 	if not jetzt.is_empty():
@@ -311,7 +370,7 @@ func selbsttest() -> Array:
 	klein("Du hast 14 Stämme")
 	if schlange.size() != 2 or schlange[0].n != 2 or schlange[1].text != "Du hast 14 Stämme":
 		f.append("meldungen: gleiche werden nicht zusammengelegt %s" % [schlange])
-	var merk := [oft, e_ms, main.overlay_kind]
+	var merk := [oft, e_ms, main.overlay_kind, bei, wartet, zeit, bei_ab]
 	oft = {}
 	e_ms = -99999
 	main.overlay_kind = ""
@@ -320,6 +379,26 @@ func selbsttest() -> Array:
 	e_ms = Time.get_ticks_msec()
 	if genug("Hihi"):
 		f.append("meldungen: Antwort auf [E] verschluckt")
+	e_ms = -99999
+	bei = {"NEUER REKORD": [5, 0.0]}
+	wartet = {}
+	zeit = 1000.0
+	bei_ab = 0.0
+	schlange = []
+	klein("NEUER REKORD!  Test")
+	klein("Horst fällt jetzt Bäume in Zone 3")
+	if not schlange.is_empty() or _beiwerk() != "Horst fällt jetzt Bäume in Zone 3" or _beiwerk() != "":
+		f.append("meldungen: Beiwerk nicht gebremst oder Seltenes nicht zuerst")
+	klein("Der WÄCHTER von Zone 3 ist gefallen!")
+	klein("Ein Affe hat Mia ein Holz geklaut!")
+	klein("Ein Affe hat Tom ein Holz geklaut!")
+	if schlange.size() != 2:
+		f.append("meldungen: Wichtiges oder Eiliges falsch %s" % [schlange])
+	schlange = []
+	bei = merk[3]
+	wartet = merk[4]
+	zeit = merk[5]
+	bei_ab = merk[6]
 	oft = merk[0]
 	e_ms = merk[1]
 	main.overlay_kind = merk[2]
