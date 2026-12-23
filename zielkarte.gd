@@ -257,7 +257,7 @@ func _zeigen() -> void:
 	var wo := ""
 	if ziel.pos != Vector3.INF:
 		var weit: int = roundi(m._flat(m.local_player.global_position).distance_to(m._flat(ziel.pos))) if m.local_player else 0
-		wo = tr(ziel.ort) + ("  ·  %d m" % weit if weit > DA else "  ·  " + tr("Du bist da!"))
+		wo = tr(ziel.ort) + ("  ·  " + tr("weit weg" if weit > 150 else ("nicht weit" if weit > 40 else "ganz nah")) if weit > DA else "  ·  " + tr("Du bist da!"))
 	ort.text = wo
 	ort.visible = wo != ""
 	var ruhig: bool = m.hud2.ruhe()

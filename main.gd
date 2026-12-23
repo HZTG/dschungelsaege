@@ -3135,6 +3135,11 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 		var mouth := _mesh(_sphere(r * 0.22, 0.5), Vector3(0, -r * 0.45, -r * 0.05), Color(0.35, 0.1, 0.08), face)
 		mouth.scale = Vector3(1.4, 0.6, 1)
 		mouth.name = "mouth"
+		if type == "mega":  # w_7: er blinzelt und schaut einem nach
+			var leben_g: Node = preload("res://megagesicht.gd").new()
+			leben_g.main = self
+			leben_g.r = r
+			face.add_child(leben_g)
 	var body := StaticBody3D.new()
 	body.set_meta("special_id", id)
 	var cs := CollisionShape3D.new()
@@ -3814,6 +3819,8 @@ func ping_fx(peer: int, pos: Vector3, text: String) -> void:
 	if funktionen and peer != 0:
 		funktionen.team.quatsch.zeige(peer, pos)
 	marke(pos, text, _pname(peer) if peer != 0 else "")
+	if funktionen and peer == 0 and text.begins_with("SCHATZ"):
+		funktionen.wegvogel.zeig(pos)
 
 
 ## Schild mit Holzpfeil über einem Ort, 10 Sekunden lang (nur dieser Rechner)
@@ -4931,6 +4938,8 @@ func _set_game_ui(on: bool) -> void:
 func notify_local(text: String) -> void:
 	if not messages.is_empty() and messages.back()[0] == text and Time.get_ticks_msec() - int(messages.back()[1]) < 4000:
 		return  # Update 65: ruhigere Anzeige, gleiche Meldung nicht doppelt
+	if meld.genug(text):
+		return
 	if komfort:
 		komfort.vorlesen(text)  # Update 70
 	messages.append([text, Time.get_ticks_msec()])
@@ -5619,8 +5628,7 @@ func _update_goal() -> void:
 			goal_bar.value = clampf(money / price, 0.0, 1.0) * 100.0
 	else:
 		var m: Dictionary = specials.get(0, {})
-		var md := 0 if local_player == null else int(_flat(local_player.global_position).distance_to(_flat(mega_pos())))
-		goal_label.text = ("GEWONNEN!  Neue Runde am Ur-Altar (+25 goldene Sägeblätter)" if won else "ZIEL: Der MEGA-BAUM!  Ganz im Norden, noch %d m (Kompass: Mega)" % md)
+		goal_label.text = ("GEWONNEN!  Neue Runde am Ur-Altar (+25 goldene Sägeblätter)" if won else "ZIEL: Den MEGA-BAUM fällen!  Er ragt über den ganzen Wald.")
 		goal_bar.value = (1.0 - m.hp / m.max) * 100.0 if not m.is_empty() else 100.0
 	var tip := ""
 	var hsum := 0
@@ -5907,7 +5915,7 @@ func _update_daylight() -> void:
 	welt2.licht(day)  # Update 66: tiefe Zonen heller, Nebel, Finsternis, Vollmond
 	zonen.licht(day)  # Update 127: Stimmung der spaeten Zonen
 	draussen.wald.licht(day)  # Update 160: Sturm am Mega-Baum
-	for m in [bark_shader, leaf_shader, unterholz.stoff, zonen.blick_stoff]:
+	for m in [bark_shader, leaf_shader, unterholz.stoff] + zonen.blick_stoffe:
 		m.set_shader_parameter("tag", day)
 	Rauch.licht(day)
 	campschmuck.licht(day)
@@ -7853,7 +7861,7 @@ func _monkey_step(i: int, dt: float) -> void:
 				var best := 0
 				var best_d := 16.0
 				for pl in players_node.get_children():
-					if int(carry.get(pl.peer_id, 0)) <= 0 or _srv_buff(pl.peer_id, "monkey") or not schleichen.sieht(m, pl) or (totems and totems.abwehr(pl.global_position)):  # C7: Abwehr-Totem
+					if int(carry.get(pl.peer_id, 0)) <= 0 or _srv_buff(pl.peer_id, "monkey") or funktionen.affenbande.mag_ruhe(pl.peer_id) or not schleichen.sieht(m, pl) or (totems and totems.abwehr(pl.global_position)):  # C7: Abwehr-Totem
 						continue
 					var d: float = _flat(pl.global_position).distance_to(m.pos)
 					if d < best_d and zone_at(pl.global_position) == m.zone:
@@ -7867,7 +7875,7 @@ func _monkey_step(i: int, dt: float) -> void:
 		"chase":
 			speed = 6.0
 			var v := _player(m.victim)
-			if v == null or int(carry.get(m.victim, 0)) <= 0 or _flat(v.global_position).distance_to(m.pos) > 24.0:
+			if v == null or int(carry.get(m.victim, 0)) <= 0 or funktionen.affenbande.mag_ruhe(m.victim) or _flat(v.global_position).distance_to(m.pos) > 24.0:
 				m.state = "wander"
 				m.cd = 4.0
 			else:
@@ -10335,7 +10343,7 @@ func _fill_settings() -> void:
 			if minikarte and not mobile:  # am Handy sind dort die Knöpfe
 				minikarte.einstellungen(g)  # Update 107
 			_settings_check(g, "FPS oben rechts anzeigen", "show_fps")
-			_settings_check(g, "Ruhiger Modus: wenig Meldungen, keiner redet dazwischen", "ruhe")
+			_settings_check(g, "Ruhiger Modus: wenig Meldungen, und kein Affe klaut dir etwas", "ruhe")
 			if mobile:
 				_settings_option(g, "Updates von selbst laden", ["Nein, frag mich", "Ja, immer"], int(int(cfg.upd_handy) == 1), func(i: int): _set_cfg("upd_handy", 1 if i == 1 else 2))
 		4:
@@ -16898,7 +16906,7 @@ func _use_map(peer: int) -> void:
 		_give(peer, "karte", 1)
 		return
 	ping_fx.rpc_id(peer, 0, best, "SCHATZ: " + what)
-	_tell(peer, "Die Karte zeigt: %s, %d m entfernt. Folge dem gelben Punkt!" % [what, int(pp.distance_to(best))])
+	_tell(peer, "Die Karte zeigt: %s. Folge dem bunten Vogel!" % what)
 
 
 func _fill_schreinerei() -> void:
@@ -20532,6 +20540,8 @@ func _band_near() -> bool:
 
 func _fill_wappen() -> void:
 	overlay_title.text = "TEAM-WAPPEN"
+	if funktionen.flagge.offen():  # Update 168
+		guistil.kachel(overlay_body, "f_wappen", guistil.GOLD, "Eigene Flagge", "Malt sie selbst. Sie weht auf den Toren, auf dem Turm und am Schiff.", [["Eigene Flagge malen", true, func(): funktionen.oeffnen(funktionen.flagge, FLAG_POS)]], "card_max", -1, true)
 	var w: Array = prog.get("wappen", [0, 0])
 	guistil.leiste(overlay_body, "Farbe")
 	var cr := _row(_card(overlay_body))
