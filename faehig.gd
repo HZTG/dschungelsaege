@@ -85,7 +85,7 @@ func grenze(k: String) -> int:
 
 func preis(k: String) -> float:
 	var lv := mini(stufe(k) + 1, MAX_STUFE)
-	return main.zone_preis_fest(zone_fuer(k, lv)) * (0.75 + 0.25 * lv)
+	return main.zone_preis_fest(zone_fuer(k, lv)) * (0.5 if lv == 1 else 0.75 + 0.25 * lv)  # Lernen kostet die Hälfte, sonst spart man eine ganze Zone lang darauf
 
 
 func ladezeit(k: String, lv := 0) -> float:

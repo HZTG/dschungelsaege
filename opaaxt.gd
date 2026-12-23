@@ -14,7 +14,7 @@ const ST := [
 	{"n": "Opas Axt", "ab": 1, "s": 2, "t": {"riese": 0.4, "wucht": 0.4}, "kann": "Schwer und schartig. Gut gegen dicke Bäume.", "auf": {}, "gib": {}, "wort": ""},
 	{"n": "Opas lebendige Axt", "ab": 4, "s": 2, "t": {"domino": 1.0, "riese": 0.4}, "kann": "Ihr Stiel hat ausgeschlagen. Fallende Bäume reißen einen mehr mit.",
 		"auf": {"dick": 12}, "gib": {"harz": 10}, "wort": "Guck. Die lebt ja noch."},
-	{"n": "Opas Zwergen-Axt", "ab": 9, "s": 3, "t": {"funken": 1.0, "erz": 1.0, "riese": 0.3}, "kann": "Jeder 5. Schlag zählt doppelt. Erz bricht doppelt so schnell.",
+	{"n": "Opas Zwergen-Axt", "ab": 9, "s": 3, "t": {"funken": 1.0, "erz": 1.0, "riese": 0.3}, "kann": "Jeder 5. Schlag zählt doppelt. Erz bricht doppelt so schnell, auch wenn sie im Rucksack bleibt.",
 		"auf": {"kammer": 3}, "gib": {"eisen": 8}, "wort": "Zwergenstahl. Nicht schlecht, Kleiner."},
 	{"n": "Opas Donner-Axt", "ab": 15, "s": 3, "t": {"blitz": 1.0, "wucht": 0.5, "riese": 0.3}, "kann": "Jeder 8. Schlag schickt einen Blitz in den nächsten Baum.",
 		"auf": {"riese": 3}, "gib": {"kristall": 4}, "wort": "Halt sie bloß nicht in die Badewanne."},
@@ -145,6 +145,11 @@ func schlag(peer: int, idx: int, dmg: float) -> void:
 	if ziel >= 0:
 		main._damage_tree(peer, ziel, dmg, von)
 		main.blitz_fx.rpc(von + Vector3(0, 2.4, 0), main.tree_pos(ziel) + Vector3(0, 1.8, 0))
+
+
+## Was Opas Axt auch aus dem Rucksack kann, sobald sie die Stufe dafür hatte (main.req_mine)
+func hilft(pn: String, k: String) -> bool:
+	return ST.slice(0, stufe(pn)).any(func(s): return (s.t as Dictionary).has(k))
 
 
 func spuert(pn: String) -> bool:

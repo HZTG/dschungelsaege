@@ -88,10 +88,6 @@ func ziel() -> Dictionary:
 	return {}
 
 
-func himmel(v: Vector3) -> String:
-	return tr(main.funktionen.zonenleute.HIMMEL[posmod(roundi(atan2(v.z, v.x) / (TAU / 8.0)), 8)])
-
-
 func bauen() -> void:
 	if headless:
 		return
@@ -350,8 +346,10 @@ func _schild(z: int) -> void:
 	var mi: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, 0.0, n)
 	if (n.global_basis.x).dot(zu) < 0.0:
 		mi.scale.x = -1.0
+	var hinten: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, PI, n)  # eigenes Brett für die Rückseite, sonst steht der Pfosten mitten in der Schrift
+	hinten.scale.x = -mi.scale.x
 	for s in [0, 1]:
-		var l: Label3D = d.schild(DINGE[z][3], n, Vector3(0, 1.63, -0.225 if s == 0 else -0.06), 46, Color(0.26, 0.14, 0.06), PI if s == 0 else 0.0)
+		var l: Label3D = d.schild(DINGE[z][3], n, Vector3(0, 1.63, -0.225 if s == 0 else 0.225), 46, Color(0.26, 0.14, 0.06), PI if s == 0 else 0.0)
 		l.line_spacing = -8.0
 		l.double_sided = false
 	var k := CylinderShape3D.new()
@@ -545,6 +543,16 @@ func posen() -> void:
 				if not "=" in a or str(z) in a.get_slice("=", 1).split(","):
 					for b in dinge[z].bilder():
 						main.shot_posen.append(["letzte_%d%s" % [z, b[0]], _bild.bind(z, b)])
+			main.shot_posen.append(["letzte_schild_hinten", func():
+				var s: Node3D = schilder[21]
+				main.day_time = 0.45
+				main._pose(s.global_transform * Vector3(0.6, 0, 3.2), s.global_position, 0.0)])
+			main.shot_posen.append(["letzte_ruf", func():
+				main.won = true  # die große Sieg-Schrift darf hier nicht mehr stehen
+				main.meld.set_process(true)
+				main.ui_root.visible = true
+				dinge[21].fx("bereit", [0])
+				await get_tree().create_timer(1.2).timeout])
 			return
 	for z in DINGE:
 		i += 1

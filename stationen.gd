@@ -12,7 +12,7 @@ var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/stationen.glb"
 const KAT_ST := ["schmiede", "rucksack", "muehle", "garage", "werkbank", "huette", "trophaeen"]  # Index = main.UPG_CATS
 const MAX_STUFE := 5
-const ST_ZONE := [0, 1, 2, 5, 9, 14]        # Zone, ab der Stufe i gebaut werden kann
+const ST_ZONE := [0, 1, 2, 5, 8, 14]        # Zone, ab der Stufe i gebaut werden kann
 const ST_HOLZ := [0, 0, 40, 120, 320, 800]  # Holz aus dem Lager für Stufe i
 const BLICK := 0.965                        # wie genau man hinschauen muss (cos)
 const REICH := 4.2
