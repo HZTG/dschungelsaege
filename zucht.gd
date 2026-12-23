@@ -394,5 +394,5 @@ func posen() -> void:
 		for p in SORTEN:
 			b.append([p, 1.0])
 		main.prog["zucht"] = {"s": [2, 1, 0, 3], "t": [0, 3], "b": b}
-	foto("t170_zucht", Vector3(-0.6, 0.6, -7.6), Vector3(0, 1.6, 0.4), voll, -0.05)
+	foto("t170_zucht", Vector3(0.0, 1.5, -5.4), Vector3(0, 1.6, 0.4), voll, -0.28)
 	foto("t170_zucht_tisch", Vector3(1.6, 0.2, -0.9), Vector3(2.4, 1.0, -2.6), voll, -0.3)
