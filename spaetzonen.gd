@@ -88,10 +88,6 @@ func ziel() -> Dictionary:
 	return {}
 
 
-func himmel(v: Vector3) -> String:
-	return tr(main.funktionen.zonenleute.HIMMEL[posmod(roundi(atan2(v.z, v.x) / (TAU / 8.0)), 8)])
-
-
 func bauen() -> void:
 	if headless:
 		return
@@ -350,8 +346,10 @@ func _schild(z: int) -> void:
 	var mi: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, 0.0, n)
 	if (n.global_basis.x).dot(zu) < 0.0:
 		mi.scale.x = -1.0
+	var hinten: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, PI, n)  # eigenes Brett für die Rückseite, sonst steht der Pfosten mitten in der Schrift
+	hinten.scale.x = -mi.scale.x
 	for s in [0, 1]:
-		var l: Label3D = d.schild(DINGE[z][3], n, Vector3(0, 1.63, -0.225 if s == 0 else -0.06), 46, Color(0.26, 0.14, 0.06), PI if s == 0 else 0.0)
+		var l: Label3D = d.schild(DINGE[z][3], n, Vector3(0, 1.63, -0.225 if s == 0 else 0.225), 46, Color(0.26, 0.14, 0.06), PI if s == 0 else 0.0)
 		l.line_spacing = -8.0
 		l.double_sided = false
 	var k := CylinderShape3D.new()

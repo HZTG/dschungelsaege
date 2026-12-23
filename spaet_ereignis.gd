@@ -153,9 +153,9 @@ func bot() -> float:
 func fx(was: String, d: Array) -> void:
 	match was:
 		"bereit":
-			if not headless and main.local_player:
-				var v: Vector3 = main._flat(mitte() - main.local_player.global_position)
-				main.show_banner(tr(sp.DINGE[z][1]).to_upper(), "%s  (%d m %s)" % [tr(kapitel()[int(d[0])][2]), int(v.length()), sp.himmel(v)])
+			if main.local_player:  # auch ohne Bild, damit der Selbsttest hier durchkommt
+				main.show_banner(tr(sp.DINGE[z][1]).to_upper(), tr(kapitel()[int(d[0])][2]))
+				main.funktionen.wegvogel.zeig(mitte())
 				main.play_sfx("klingel", null, 0.0, 0.8)
 		"griff":
 			n_tun = int(d[0])
@@ -244,6 +244,9 @@ func selbsttest() -> Array:
 		baum()
 		if not bereit() or fehlt() != 0 or ziel().is_empty():
 			f.append("ereignis %d bereit %d" % [z, k])
+		if main.funktionen.wegvogel.ziel != mitte():
+			f.append("ereignis %d: niemand zeigt den Weg" % z)
+		main.funktionen.wegvogel.aus()
 		var alt: Vector3 = main.local_player.global_position
 		main.local_player.global_position = welt(punkt())
 		for i in int(kapitel()[k][0]):

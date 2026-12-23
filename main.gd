@@ -306,13 +306,13 @@ const TOOL_TIERS := [  # Update 84 (Adrian: "warum hab ich schon wieder so schne
 	{"name": "Holzaxt", "cd": 0.45, "m": 0}, {"name": "Stahlaxt", "cd": 0.4, "m": 1}, {"name": "Bartaxt", "cd": 0.36, "m": 2},
 	{"name": "Kristallaxt", "cd": 0.3, "m": 5}, {"name": "Lava-Axt", "cd": 0.25, "m": 7}, {"name": "Wikinger-Donneraxt", "cd": 0.21, "m": 9},
 	{"name": "Mond-Sichelaxt", "cd": 0.18, "m": 12}, {"name": "Kettensäge", "cd": 0.14, "saw": true, "m": 3}, {"name": "Turbo-Säge", "cd": 0.12, "saw": true, "m": 4},
-	{"name": "Laser-Saege", "cd": 0.1, "saw": true, "m": 6}, {"name": "Quanten-Saege", "cd": 0.09, "saw": true, "m": 8}, {"name": "Plasma-Saege", "cd": 0.08, "saw": true, "m": 10},
-	{"name": "Donner-Saege", "cd": 0.07, "saw": true, "m": 11}, {"name": "Sternen-Saege", "cd": 0.06, "saw": true, "m": 13}, {"name": "Ur-Klinge", "cd": 0.05, "blade": true, "m": 14},
+	{"name": "Laser-Säge", "cd": 0.1, "saw": true, "m": 6}, {"name": "Quanten-Säge", "cd": 0.09, "saw": true, "m": 8}, {"name": "Plasma-Säge", "cd": 0.08, "saw": true, "m": 10},
+	{"name": "Donner-Säge", "cd": 0.07, "saw": true, "m": 11}, {"name": "Sternen-Säge", "cd": 0.06, "saw": true, "m": 13}, {"name": "Ur-Klinge", "cd": 0.05, "blade": true, "m": 14},
 ]
 const WEAPONS := [  # Update 85 (Adrian: "die Waffen sind kacke ... das ist ein Holzfäller-Spiel"): alles Holzfaeller-Werkzeug, Modelle in art/waffen2.py
 	{"name": "Wurfbeil", "price": 25000, "range": 30.0, "dmg": 1, "cd": 0.6, "zone": 4, "model": "Wurfbeil", "proj": "ProjBeil", "dreh": true},
 	{"name": "Flößerhaken", "price": 250000, "range": 26.0, "dmg": 2, "cd": 0.8, "zone": 6, "model": "Floesserhaken", "proj": "ProjHaken"},
-	{"name": "Keil-Armbrust", "price": 2000000, "range": 34.0, "dmg": 3, "cd": 0.9, "zone": 7, "model": "KeilArmbrust", "proj": "ProjKeil"},
+	{"name": "Keil-Armbrust", "price": 2000000, "range": 34.0, "dmg": 3, "cd": 0.9, "zone": 8, "model": "KeilArmbrust", "proj": "ProjKeil"},
 	{"name": "Harz-Spritze", "price": 20000000, "range": 28.0, "dmg": 3, "cd": 0.35, "zone": 9, "model": "HarzSpritze", "proj": "ProjHarz", "kleb": true},
 	{"name": "Stamm-Kanone", "price": 1500000000, "range": 45.0, "dmg": 7, "cd": 1.3, "zone": 13, "model": "StammKanone", "proj": "ProjStamm", "dreh": true},
 	{"name": "Sägen-Werfer", "price": 120000000000, "range": 50.0, "dmg": 12, "cd": 0.45, "zone": 19, "model": "SaegenWerfer", "proj": "ProjSaege", "zurueck": true},
@@ -646,7 +646,6 @@ var msg_label: Label
 var aim_label: Label
 var msg_panel: PanelContainer
 var shown_money := 0.0
-var win_label: Label
 var last_click_ms := 0
 var maus_ms := 0
 var overlay_jetzt := false  # nach einem Kauf sofort neu füllen (neuer Preis), nicht erst wenn die Maus weg ist  # letzte Mausbewegung (Fenster nicht umbauen, während man zielt)
@@ -1184,6 +1183,11 @@ func magnet_price() -> float:
 
 func item_value(key: String) -> float:
 	return ITEMS[key].sell * zone_value(unlocked_zone) / 6.0 * mill_mult()
+
+
+## Schlafen die Helfer jetzt? Mit der Regel "Nur Nacht" haben sie Nachtschicht, sonst täten sie die ganze Runde nichts
+func helfer_nacht() -> bool:
+	return is_night() and not (draussen and draussen.insel.runde.an("nacht"))
 
 
 func is_night() -> bool:
@@ -4716,14 +4720,6 @@ func _build_ui() -> void:
 	prompt_label.offset_right = 400
 	prompt_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
-	win_label = _lbl(ui_root, 46, Color(1, 0.85, 0.2))
-	win_label.text = "IHR HABT DEN MEGA-BAUM GESCHAFFT!"
-	win_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	win_label.offset_top = 90
-	win_label.offset_left = -480
-	win_label.offset_right = 480
-	win_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	win_label.visible = false
 	hotbar = preload("res://hotbar.gd").new()
 	hotbar.name = "Hotbar"
 	hotbar.main = self
@@ -5603,7 +5599,6 @@ func _update_hud(delta: float) -> void:
 		if info_label.get_theme_font("font").get_string_size(info, HORIZONTAL_ALIGNMENT_LEFT, -1, info_label.get_theme_font_size("font_size")).x > platz:
 			info = _clock()
 	info_label.text = info
-	win_label.visible = won
 	aim_label.text = aim_text if not build_mode else ""
 	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
 	var fgr := 19 if build_mode else 26
@@ -19185,7 +19180,7 @@ func hw_job(hw: Dictionary) -> String:
 
 
 func _hw_wants_rest(hw: Dictionary) -> bool:
-	if str(hw.task) == "pause" or is_night():  # Helfer-Plan: nachts schlafen alle am Feuer
+	if str(hw.task) == "pause" or helfer_nacht():  # Helfer-Plan: nachts schlafen alle am Feuer
 		return true
 	var m := float(hw.mood)
 	if m < 15.0:
@@ -19272,7 +19267,7 @@ func _rollen_tick(delta: float) -> void:
 			if role_sync_acc > 6.0:
 				role_sync_acc = 0.0
 				sync_prog.rpc(prog)
-		if is_night() and not workers.is_empty():
+		if helfer_nacht() and not workers.is_empty():
 			if not feierabend_said:
 				feierabend_said = true
 				notify.rpc("Feierabend! Die Helfer sitzen jetzt am Lagerfeuer.")
@@ -21711,7 +21706,7 @@ func req_mine(id: int, crit: bool) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd_fuer(sender) * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg: float = tool_dmg_fuer(sender) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * (1.5 if wz2 and wz2.hat("spitz") else 1.0) * (1.0 + beute.trait_von(_pname(sender), "erz"))  # Update 86: Spitzhacke
+	var dmg: float = tool_dmg_fuer(sender) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * (1.5 if wz2 and wz2.hat("spitz") else 1.0) * (2.0 if funktionen.opaaxt.hilft(_pname(sender), "erz") else 1.0)  # Update 86: Spitzhacke
 	ore_hp[id] = maxf(0.0, ore_hp[id] - dmg)
 	if ore_hp[id] > 0.0:
 		ore_fx.rpc(id, ore_hp[id], false)
