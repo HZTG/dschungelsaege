@@ -193,6 +193,8 @@ func _pfad(s: float, x: float) -> Vector3:
 func _affen() -> void:
 	main.unlocked_zone = 3
 	main.shot_freeze = true
+	main.local_player.collision_mask = 0   # sonst schiebt ihn das Tor nach oben auf den Balken
+	main.local_player.set_physics_process(false)
 	_frei(range(0, 9).map(func(i): return _pfad(i, -0.8)), 4.6)
 	var lp = main.local_player
 	takt = func(s: float) -> void:
