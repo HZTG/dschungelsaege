@@ -1,7 +1,7 @@
 extends Node
 ## Startet das Spiel. Liegt ein heruntergeladenes Update bereit, wird es vorher geladen.
 
-const BUILD_VERSION := 172  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
+const BUILD_VERSION := 173  # Spiel-Version, die in dieser .exe oder Handy-Datei steckt
 
 
 func _ready() -> void:
@@ -22,15 +22,15 @@ func _ready() -> void:
 	get_tree().change_scene_to_file.call_deferred("res://main.tscn")
 
 
-## Am PC gleich im Vollbild starten, nicht erst als kleines Fenster (abschaltbar in den Einstellungen)
+## Am PC im Fenster starten; Vollbild nur, wer es in den Einstellungen gewählt hat
 func _vollbild() -> void:
 	if OS.has_feature("mobile") or DisplayServer.get_name() == "headless" or not OS.get_cmdline_user_args().is_empty():
 		return
 	var cf := ConfigFile.new()
 	cf.load("user://einstellungen.cfg")  # fehlt sie, gilt der Standard
-	var soll := DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN if cf.get_value("einstellungen", "vollbild", true) else DisplayServer.WINDOW_MODE_WINDOWED
-	if DisplayServer.window_get_mode() != soll:
-		DisplayServer.window_set_mode(soll)
+	var bs = load("res://bildschirm.gd")
+	bs.setzen(bs.vollbild_gewollt(cf))
+	for i in 5:  # das Laden danach hält das Spiel an: vorher muss die neue Größe überall angekommen sein
 		await get_tree().process_frame
 
 
