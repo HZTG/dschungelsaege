@@ -17,7 +17,8 @@ const RAND := 0.3             # so viel Abstand hält der Weg von Möbeln und W�
 const RASTER := 0.1
 const VON := Vector3(0.25, 0, -5.6)       # zwischen Holzstapel und Schild hindurch
 const PEER := -1              # so heißt der Besuch in hausbesuch.sitzt
-const BANK := Vector3(1.32, 0, -0.42)     # Bänkchen vor der Vorderwand, rechts der Tür
+const BANK := Vector3(1.135, 0, -0.56)    # Bänkchen vor der Vorderwand, zwischen Türrahmen und Geländer
+const AUF_BANK := {"Opa": Vector3(-0.16, 0.318, -0.07), "Lotte": Vector3(0, 0.318, -0.07), "Frieda": Vector3(0.16, 0.318, -0.07), "Kuno": Vector3(-0.1, 0.488, 0.08), "Fritz": Vector3(0.1, 0.488, 0.08)}
 ## Figur: [Name, Datei, an der Tür, Mitbringsel, ohne Mitbringsel, zum Abschied]
 const GAESTE := {
 	"Opa": ["Opa Ewald", "anfang", "Ich war gerade in der Nähe. Darf ich rein?", "Ich hab dir eine Ente geschnitzt. Sie steht draußen auf dem Bänkchen.", "Heute hab ich nur mich mitgebracht.", "So, ich muss. Das Feuer sitzt sonst allein da."],
@@ -141,7 +142,15 @@ func _im_haus(i: int, s: Array) -> Transform3D:
 
 
 func _tuer(i: int) -> Vector3:
-	return Vector3(-0.95, 0, -fk.hausbesuch.WAND[int(main.haus.grund[i].st)] - 0.8)  # vor der Klingel, die Tür bleibt frei
+	var st := int(main.haus.grund[i].st)
+	return Vector3(-0.95 if st == 2 else -0.3, 0, -fk.hausbesuch.WAND[st] - 0.8)  # am Blockhaus steht vor der Klingel ein Blumentopf
+
+
+## Boden vor dem Haus: Trittstein der Hütte, Veranda vom Blockhaus (art/wohnhaus.py)
+func _hoch(p: Vector3, st: int) -> float:
+	if st == 2 and absf(p.x) > 0.85:
+		return 0.0
+	return main.haus.BODEN[st] * smoothstep(-0.12, 0.12, p.z + (2.68 if st == 2 else 3.4))
 
 
 func _draussen(i: int) -> Array:
@@ -335,6 +344,8 @@ func _figur(i: int, wer: String) -> void:
 		fig.arm_l.position.x *= -1.0
 		fig.arm_l.scale.x = -1.0
 	fig["blase"] = fk.blase(n, 2.35)
+	fig.blase.no_depth_test = true  # Dach und Türrahmen schneiden sonst den Satz ab
+	fig.blase.visibility_range_end = 9.0
 	_original(wer, false)
 
 
@@ -394,6 +405,7 @@ func _zeigen(delta: float) -> void:
 	var t := Time.get_ticks_msec() * 0.001
 	var y := absf(sin(t * 8.0)) * (0.09 if b.wer == "Fritz" else 0.03) if laeuft else 0.0  # Fritz hüpft, seine Beine sind immer krumm
 	n.transform.basis = Basis.from_euler(Vector3(0, n.rotation.y, 0)).scaled(Vector3.ONE * gr)
+	p.y = _hoch(p, int(main.haus.grund[b.i].st))
 	n.position = hp + p + Vector3(0, y, 0)
 	if sitz > 0.0 and fk.hausbesuch.sitz_ort(b.s) != null:
 		var huefte: float = 0.5 if b.wer == "Fritz" else fig.bein_l.position.y * 0.95
@@ -403,8 +415,8 @@ func _zeigen(delta: float) -> void:
 	# Glieder
 	var takt := sin(t * 8.0) if laeuft else 0.0
 	if fig.has("bein_l"):
-		fig.bein_l.rotation.x = lerpf(takt * 0.6, -1.25, sitz)
-		fig.bein_r.rotation.x = lerpf(-takt * 0.6, -1.25, sitz)
+		fig.bein_l.rotation.x = lerpf(takt * 0.6, 1.25, sitz)
+		fig.bein_r.rotation.x = lerpf(-takt * 0.6, 1.25, sitz)
 	var text := _sagen()
 	var redet := text != ""
 	fig.arm_l.rotation.x = lerpf(-takt * 0.5, 0.35, sitz)
@@ -437,13 +449,12 @@ func _baenkchen() -> void:
 			n = Node3D.new()
 			n.name = "Mitbringsel"
 			g.node.add_child(n)
-			n.position = main.haus.HAUS_POS + BANK - Vector3(0, 0, fk.hausbesuch.WAND[int(g.st)])
+			n.position = main.haus.HAUS_POS + BANK + Vector3(0, main.haus.BODEN[3] if int(g.st) == 3 else 0.0, -fk.hausbesuch.WAND[int(g.st)])
 			fk.teil(n, GLB, "Baenkchen", Vector3.ZERO)
-			fk.kollision(n, [[Vector3(1.06, 0.6, 0.28), Vector3(0, 0.3, 0)]])
-			var alle := GAESTE.keys()
+			fk.kollision(n, [[Vector3(0.5, 0.6, 0.34), Vector3(0, 0.3, 0)]])
 			for w in mit:
-				if alle.has(w):
-					fk.teil(n, GLB, "Mit" + str(w), Vector3((alle.find(w) - 2) * 0.2, 0.445, 0))
+				if AUF_BANK.has(w):
+					fk.teil(n, GLB, "Mit" + str(w), AUF_BANK[w], 0.0, 0.85)
 		baenke[i] = [n, was]
 
 
@@ -566,7 +577,6 @@ func posen() -> void:
 		schau.call(Vector3(0.6, 0.1, -4.9), Vector3(0.2, 1.2, -2))])
 	ma.shot_posen.append(["gast_kommt", func():
 		herein()
-		t0 -= 2200
 		schau.call(Vector3(1.0, 0.2, 0.6), Vector3(0, 1.0, -2))])
 	for w in GAESTE:
 		ma.shot_posen.append(["gast_" + w.to_lower(), func():

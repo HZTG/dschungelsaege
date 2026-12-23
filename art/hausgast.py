@@ -1,5 +1,5 @@
 # Besuch aus dem Camp (hausgast.gd): Lotte, Oma Frieda und Koch Kuno zum Laufen und Sitzen (sonst wie campleben.py und campleben159.py),
-# Fritz ohne Baumstamm und Gitarre (aus faultier.glb), das Bänkchen vor dem Haus und fünf kleine Mitbringsel.
+# Fritz ohne Baumstamm und Gitarre (aus faultier.glb), das Bänkchen mit zwei Stufen vor dem Haus und fünf kleine Mitbringsel.
 # Opa Ewald kommt aus anfang.glb. Vorderseite +Y (Godot -Z). Aufruf: hausgast.py [/ordner für Probebilder]
 import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -55,7 +55,7 @@ for o in neu_da:
 WD = mat("WoodDark", (0.46, 0.26, 0.15)); WM = mat("WoodMid", (0.72, 0.46, 0.26)); WL = mat("WoodLight", (0.92, 0.7, 0.42)); BLATT = mat("Leaf", (0.36, 0.66, 0.28)); GELB = mat("TuchGelb", (0.98, 0.78, 0.28)); EIS = mat("EisenDunkel", (0.33, 0.33, 0.38), 0.4, 0.5)
 CREME = mat("TuchCreme", (0.98, 0.9, 0.72)); TON = mat("SteinTon", (0.8, 0.42, 0.26))
 def neu(o, name): teile[name] = join(o, name)
-neu([box((1.06, 0.26, 0.05), (0, 0, 0.42), WL, 0.015), box((1.0, 0.05, 0.06), (0, 0, 0.36), WM, 0.01)] + [rohr([(x * 1.06, y * 1.2, 0), (x, y, 0.4)], [0.028, 0.035], WD, 6) for x in (-0.42, 0.42) for y in (-0.08, 0.08)], "Baenkchen")
+neu([box((0.5, 0.17, 0.035), (0, 0.07, 0.3), WL, 0.012), box((0.5, 0.17, 0.035), (0, -0.08, 0.47), WL, 0.012)] + [box((0.035, 0.15, 0.29), (x, 0.07, 0.145), WD, 0.01) for x in (-0.2, 0.2)] + [box((0.035, 0.15, 0.46), (x, -0.08, 0.23), WD, 0.01) for x in (-0.2, 0.2)] + [box((0.4, 0.03, 0.08), (0, 0.07, 0.24), WM, 0.01)], "Baenkchen")
 neu([kugel((0, -0.01, 0.06), 0.06, WL, 0.85, 1.2, 0.8), kugel((0, 0.05, 0.13), 0.042, WL), keil((0.035, 0.05, 0.02), (0, 0.1, 0.125), GELB, (0.6, 0.6)), keil((0.05, 0.05, 0.04), (0, -0.085, 0.085), WM, (0.4, 0.6)), fleck(0.008, (0.036, 0.072, 0.143), (1, 0.4, 0.2), BLK), fleck(0.008, (-0.036, 0.072, 0.143), (-1, 0.4, 0.2), BLK)], "MitOpa")
 neu([kugel((0, 0, 0.06), 0.055, WM, 1, 0.9, 1.1), kugel((0, 0.01, 0.145), 0.045, WM), kugel((0, 0.045, 0.135), 0.026, WL, 1.2, 0.7, 0.9), kugel((0.05, 0, 0.15), 0.018, WL), kugel((-0.05, 0, 0.15), 0.018, WL), fleck(0.007, (0.017, 0.053, 0.16), (0.2, 1, 0.2), BLK), fleck(0.007, (-0.017, 0.053, 0.16), (-0.2, 1, 0.2), BLK), rohr([(0, -0.04, 0.04), (0.03, -0.09, 0.07), (0.01, -0.08, 0.13)], 0.009, WD, 5)], "MitLotte")
 neu([dreh([(0.075, 0), (0.08, 0.02), (0.08, 0.09)], ROT, 12), dreh([(0.085, 0.09), (0.085, 0.105), (0.05, 0.125), (0.0, 0.13)], CREME, 12), kugel((0, 0, 0.14), 0.014, GOLD), form(herz(0.035), 0.01, (0, 0.08, 0.05), CREME)], "MitFrieda")
