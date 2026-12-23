@@ -192,7 +192,7 @@ func ende_fx(schnitt: float) -> void:
 	if schnitt < 0.0:
 		return
 	var st := sterne(schnitt)
-	main.play_sfx("klatsch", f.welt(Z0), 2.0)
+	main.play_sfx("applaus", f.welt(Z0), 2.0)
 	for l in leute:
 		l["freut"] = 4.0
 	if fk.nah(f.node, 40.0):

@@ -626,7 +626,7 @@ func holz_fx(peer: int, n: int) -> void:
 	tw.tween_callback(h.queue_free)
 	figur.balduin.freude = 1.2
 	sagen("balduin", ["Holz! Gutes Holz!", "Das kommt nach unten. Oder oben.", "Hält! Glaube ich.", "Noch ein bisschen schiefer ..."][n % 4], 3.0)
-	main.play_sfx("klack", zu, 0.0, 0.9)
+	main.play_sfx("holzblock", zu, 0.0, 0.9)
 
 
 @rpc("any_peer", "call_local", "reliable")

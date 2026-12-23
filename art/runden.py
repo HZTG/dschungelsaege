@@ -31,52 +31,36 @@ def eichel(n, m, r, h, kappe=.32):           # Eichel, Hut unten (Spitze oben) w
     n.loft([n.ring(m + HOCH * h * t, r * f, 12) for t, f in ((-.2, .2), (-.12, .8), (0, 1.12), (.12, 1.1))], bunt(FELL2, .8, 1.2), False)
 
 
-# ================================================================ 1 Riesen-Kuckucksuhr
-n = neu(1); stamm(n, 1.75, 5.4, 11, wurzeln=9, seiten=16, oben=.86)
-n.v = [v + Vector((0, -1.0, 0)) for v in n.v]
-for i in range(9): z = 5.3 + i * .48; [brett(n, (sx * (2.42 + .03 * (i % 2)), -.1, z + .24), Y, X, HOCH, (3.5, .22, .46), hell(HOLZ if i % 2 else HOLZ2, U(.88, 1.1))) for sx in (-1, 1)]; brett(n, (0, -1.72, z + .24), X, Y, HOCH, (4.8, .2, .46), hell(HOLZ2, U(.85, 1.05)))
-for i in range(12):                      # Vorderwand aus stehenden Brettern
-    x = -2.2 + i * .4; brett(n, (x, 1.55, 7.35), X, Y, HOCH, (.385, .16, 4.2), hell(HOLZ if i % 3 else lin('b9854a'), U(.88, 1.1)))
-brett(n, (0, -.1, 5.25), X, Y, HOCH, (5.3, 3.8, .22), HOLZ2)
-for i in range(5): h = 1.9 - i * .4; brett(n, (0, 1.55, 9.6 + i * .4), X, Y, HOCH, (h * 2.45, .16, .39), hell(lin('b9854a') if i % 2 else HOLZ, U(.92, 1.06))); brett(n, (0, -1.7, 9.6 + i * .4), X, Y, HOCH, (h * 2.45, .16, .39), HOLZ2)
-for sx in (-1, 1):                       # Dach aus Schindeln
-    ab = Vector((sx * 2.55, 0, -2.0)).normalized(); no = Vector((sx * 2.0, 0, 2.55)).normalized()
-    for j in range(7):
-        for i in range(8): brett(n, Vector((0, 0, 12.0)) + ab * (.3 + j * .52) + Y * (-2.05 + i * .59) + no * (.04 * (j % 2)), ab, Y, no, (.6, .56, .14), hell(lin('a8483a') if (i * 3 + j) % 4 else lin('c45f44'), U(.86, 1.12)))
-holz(n, (0, -2.45, 12.1), (0, 2.3, 12.1), .2, HOLZ2)
-for sx in (-1, 1): brett(n, (sx * 1.38, 2.32, 11.0), (sx * 2.55, 0, -2.0), Y, (sx * 2.0, 0, 2.55), (3.6, .16, .42), HELLH)
-for i in range(11):                      # geschnitztes Laub oben und an der Seite
-    w = -75 + i * 15; n.blatt((0, 2.42, 11.6), (math.sin(math.radians(w)), .25, math.cos(math.radians(w))), 1.35 - abs(w) * .004, .5, hell(LAUB if i % 2 else LAUB2, U(.9, 1.15)), .3, .3, 2)
-eichel(n, (0, 2.5, 11.45), .28, .7)
-for sx in (-1, 1):
-    for j in range(5): n.blatt((sx * 2.35, 1.75, 9.0 - j * .7), (sx * .5, .35, .9 if j % 2 else -.3), .9, .36, hell(LAUB if j % 2 else LAUB2, U(.9, 1.1)), .3, .5, 2)
-scheibe(n, (0, 1.65, 7.0), 1.5, 24, HOLZ2, Y); n.loft([n.ring((0, 1.63, 7.0), 1.52, 24, 0, Y), n.ring((0, 1.86, 7.0), 1.5, 24, 0, Y), n.ring((0, 1.86, 7.0), 1.28, 24, 0, Y), n.ring((0, 1.72, 7.0), 1.27, 24, 0, Y), n.ring((0, 1.72, 7.0), .01, 24, 0, Y)], lambda p: HELLH if (Vector((p.x, 0, p.z - 7.0)).length > 1.24) else CREME, False)
-for i in range(12): a = i * 30; q = Vector((math.sin(math.radians(a)) * 1.03, 1.77, 7.0 + math.cos(math.radians(a)) * 1.03)); brett(n, q, (math.cos(math.radians(a)), 0, -math.sin(math.radians(a))), Y, (math.sin(math.radians(a)), 0, math.cos(math.radians(a))), (.11 if i % 3 else .17, .08, .22 if i % 3 else .34), HOLZ2 if i % 3 else ROT)
-brett(n, (0, 1.64, 9.45), X, Y, HOCH, (1.26, .06, 1.24), DUNKEL)             # Kuckucksloch
-for sx in (-1, 1): brett(n, (sx * .72, 1.7, 9.45), X, Y, HOCH, (.14, .2, 1.4), HELLH)
-brett(n, (0, 1.72, 10.16), X, Y, HOCH, (1.6, .24, .16), HELLH); brett(n, (0, 1.95, 8.76), X, Y, HOCH, (1.7, .8, .12), HELLH)
-brett(n, (0, 2.1, 5.36), X, Y, HOCH, (4.9, 1.5, .16), HELLH)                  # Bühne für die beiden Holzfäller
-for i in range(9): x = -2.3 + i * .575; stange(n, (x, 2.78, 5.4), (x, 2.78, 5.95), .05, HOLZ2, 5)
-brett(n, (0, 2.78, 5.98), X, Y, HOCH, (4.9, .14, .1), HOLZ)
-for w in range(0, 360, 26): m = P(w, 3.6 + .5 * math.sin(w)); m.y -= .7; (farn(n, m, .7) if w % 52 else fels(n, m, U(.3, .5)))
-fertig(n, "UhrHaus")
-n = neu(2); brett(n, (0, 0, -1.4), X, Y, HOCH, (.16, .1, 2.9), HELLH); n.loft([n.ring((0, -.1, -3.0), .6, 18, 0, Y), n.ring((0, .1, -3.0), .6, 18, 0, Y)], GOLD); ringe(n, (0, .105, -3.0), .5, 18, Y); scheibe(n, (0, -.1, -3.0), .6, 18, GOLD, -Y); fertig(n, "UhrPendel")
-n = neu(3); zapfen(n, (0, 0, -.55), .46, 1.25); [n.kugel((0, 0, .8 + i * .22), .075, 6, 3, EISEN) for i in range(26)]; fertig(n, "UhrZapfen")
-for nm, l, br in (("UhrZeigerS", .66, .2), ("UhrZeigerM", 1.0, .14)):
-    n = neu(4); brett(n, (0, .03, l * .42), X, Y, HOCH, (br, .05, l * .84), HOLZ2); n.tri((-br * 1.1, .055, l * .72), (br * 1.1, .055, l * .72), (0, .055, l), ROT); n.tri((br * 1.1, .055, l * .72), (-br * 1.1, .055, l * .72), (0, .055, l), ROT); n.kugel((0, .06, 0), .1, 7, 4, GOLD); fertig(n, nm)
-for sg, nm in ((1, "UhrTuerL"), (-1, "UhrTuerR")):
-    n = neu(5); brett(n, (sg * .31, 0, 0), X, Y, HOCH, (.6, .08, 1.2), ROT); brett(n, (sg * .31, .05, 0), X, Y, HOCH, (.36, .05, .8), GOLD); n.kugel((sg * .5, .1, 0), .05, 6, 3, HOLZ2); fertig(n, nm)
-n = neu(6); n.klump((0, 0, 0), .5, lambda nn, p: BLAU if nn.z > -.2 else CREME, .9, .03); n.klump((0, .3, .52), .38, bunt(BLAU), 1, .03)   # Kuckuck, schaut nach vorn
-for sg in (-1, 1): auge(n, (sg * .17, .58, .64), .13); brett(n, (sg * .48, -.05, .05), (0, 1, -.3), HOCH, X, (.7, .36, .08), hell(BLAU, .8))
-n.loft([n.ring((0, .6, .47), .12, 6, 0, Y), n.ring((0, .95, .45), .01, 6, 0, Y)], ORANGE); [n.blatt((0, .15, .85), (q * .4, -.4, 1), .4, .14, ROT, .3, .5, 2) for q in (-1, 0, 1)]
-brett(n, (0, -.75, 0), X, Y, HOCH, (.5, .7, .07), hell(BLAU, .8)); brett(n, (0, -1.2, -.35), Y, X, HOCH, (2.2, .14, .14), HOLZ2); fertig(n, "UhrKuckuck")
-def maennchen(n, x, sg, hemd):
-    for q in (-1, 1): stange(n, (x + q * .11, 0, 0), (x + q * .11, 0, .42), .09, lin('3f5f9a'))
-    n.loft([n.ring((x, 0, .4), .24, 8), n.ring((x, 0, .75), .26, 8), n.ring((x, 0, 1.0), .18, 8)], hemd); n.klump((x, 0, 1.2), .2, HAUT, 1, .02); n.klump((x + sg * .06, 0, 1.08), .17, bunt(FELL), .8, .1); n.loft([n.ring((x, 0, 1.28), .24, 8), n.ring((x, 0, 1.34), .22, 8), n.ring((x, 0, 1.52), .1, 8)], ROT)
-    for q in (-1, 1): n.rohr([(x, q * .2, .92), (x + sg * .3, q * .16, .72), (x + sg * .52, q * .05, .74)], [.07, .06, .06], 5, hemd)
-n = neu(7); maennchen(n, -1.05, 1, lin('c8503c')); maennchen(n, 1.05, -1, lin('4f8f4a')); fertig(n, "UhrPaar")
-n = neu(8); brett(n, (0, 0, .76), X, Y, HOCH, (1.25, .03, .2), GRAU); [n.tri((-.6 + i * .1, .02, .66), (-.5 + i * .1, .02, .66), (-.55 + i * .1, .02, .56), GRAU) or n.tri((-.5 + i * .1, .02, .66), (-.6 + i * .1, .02, .66), (-.55 + i * .1, .02, .56), GRAU) for i in range(12)]; [stange(n, (q * .64, 0, .66), (q * .64, 0, .95), .05, HELLH, 5) for q in (-1, 1)]; fertig(n, "UhrSaege")
-n = neu(9); holz(n, (0, -.7, .36), (0, .7, .36), .25); [stange(n, (q * .3, w, 0), (-q * .2, w, .3), .05, HOLZ2, 5) for q in (-1, 1) for w in (-.4, .4)]; fertig(n, "UhrStamm")
+# ================================================================ 1 Kaugummi-Gustav: Riesen-Kaugummi-Automat mit Gesicht, frisst Kugeln und macht eine Blase
+KUGELN = (ROT, GOLD, BLAU); PINK = lin('f58ab8')
+n = neu(1); n.loft([n.ring((0, 0, 0), 2.3, 16), n.ring((0, 0, .45), 2.15, 16)], bunt(RINDE), False); ringe(n, (0, 0, .45), 2.15, 16)
+for i in range(18):                      # Fass aus roten Brettern
+    w = i * 20; brett(n, P(w, 1.62, 2.35), P(w + 90, 1), P(w, 1), HOCH, (.56, .2, 3.9), hell(ROT if i % 2 else lin('b9372f'), U(.92, 1.06)))
+for z in (.75, 3.98): reif(n, (0, 0, z), 1.79, .2, GOLD, 18)
+n.loft([n.ring((0, 0, 4.2), 1.75, 18), n.ring((0, 0, 4.45), 2.0, 18), n.ring((0, 0, 4.62), 2.0, 18), n.ring((0, 0, 4.62), .1, 18)], HOLZ2, False)
+for q in (-1, 1): auge(n, (q * .58, 1.68, 3.25), .44); brett(n, (q * .6, 1.95, 3.8), (1, 0, q * -.3), Y, HOCH, (.75, .16, .16), HOLZ2); n.klump((q * 1.12, 1.45, 2.45), .24, PINK, .8, .03)
+n.kugel((0, 1.95, 2.85), .26, 9, 5, ORANGE); brett(n, (0, 1.7, 1.85), X, Y, HOCH, (1.7, .14, 1.15), DUNKEL); brett(n, (0, 1.8, 2.45), X, Y, HOCH, (1.95, .3, .2), hell(ROT, .75)); [brett(n, (-.45 + i * .3, 1.86, 2.28), X, Y, HOCH, (.27, .12, .2), WEISS) for i in range(4)]
+m0 = Vector((0, 0, 6.75))                # Kugelkorb: offene Rippen, innen die Kugeln
+for i in range(10): w = i * 36; n.rohr([m0 + P(w, 2.3 * math.sin(t * math.pi / 8), -2.3 * math.cos(t * math.pi / 8)) for t in range(1, 8)], [.07] * 7, 5, HELLH)
+for h in (-.9, .9): n.rohr([m0 + P(i * 20, (2.3 ** 2 - h * h) ** .5, h) for i in range(19)], [.07] * 19, 5, HOLZ2)
+n.kugel(m0 - HOCH * .5, 1.35, 10, 6, DUNKEL)
+for j, (h, r, k) in enumerate(((-1.75, .75, 6), (-1.25, 1.35, 10), (-.55, 1.68, 13), (.15, 1.68, 13), (.75, 1.35, 10), (1.1, .7, 6), (1.2, 0, 1))):
+    for i in range(k): n.kugel(m0 + P(i * 360 / k + j * 17, r, h), .4, 7, 4, (ROT, GOLD, BLAU, PINK, LAUB, WEISS)[(i * 5 + j * 2) % 6])
+n.loft([n.ring((0, 0, 8.55), 1.5, 16), n.ring((0, 0, 8.75), 1.6, 16), n.ring((0, 0, 9.3), 1.0, 16), n.ring((0, 0, 9.55), .1, 16)], lambda p: ROT if int(math.atan2(p.x, p.y) / TAU * 16 + 16) % 2 else CREME); n.kugel((0, 0, 9.75), .32, 9, 5, GOLD)
+def bahn(t): return P(180 + 180 * t, 2.35, 4.75 - 2.25 * t)      # hinten oben heraus, links herum zum Maul (gleiche Zahlen in runde_gross.gd)
+for i in range(24):
+    p, q = bahn(i / 24), bahn((i + 1) / 24); v = (q - p).normalized(); aus = Vector((p.x, p.y, 0)).normalized(); brett(n, (p + q) / 2 - HOCH * .36, v, aus, v.cross(aus), ((q - p).length * 1.04, .8, .08), hell(HOLZ if i % 2 else HELLH, U(.9, 1.06)))
+for d in (-.38, .38): n.rohr([bahn(i / 16) * 1 + Vector((bahn(i / 16).x, bahn(i / 16).y, 0)).normalized() * d - HOCH * .16 for i in range(17)], [.06] * 17, 5, GOLD)
+for t in (.2, .45, .7): p = bahn(t) - HOCH * .42; stange(n, p, Vector((p.x * .74, p.y * .74, p.z - .5)), .07, HOLZ2, 5)
+for i, c in enumerate(KUGELN): x = -1.5 + i * 1.5; holz(n, (x, 3.7, 0), (x, 3.7, .8), .3, RINDE, 10); n.loft([n.ring((x, 3.7, .81), .24, 10), n.ring((x, 3.7, .87), .22, 10)], c)
+for w in (75, 110, 150, 200, 240, 285): farn(n, P(w, 4.2), .7)
+for w, c in ((60, ROT), (95, BLAU), (130, GOLD), (265, PINK), (300, LAUB)): n.kugel(P(w, 3.4, .28), .32, 8, 5, c)
+fertig(n, "GummiHaus")
+n = neu(2); brett(n, (0, .18, -.12), X, Y, HOCH, (1.95, .42, .26), hell(ROT, .75)); [brett(n, (-.45 + i * .3, .24, .1), X, Y, HOCH, (.27, .12, .2), WEISS) for i in range(4)]; fertig(n, "GummiKiefer")
+for i, c in enumerate(KUGELN):
+    n = neu(3); holz(n, (0, 0, 0), (0, 0, .7), .06, EISEN, 6, False); n.kugel((0, 0, .82), .26, 10, 6, c); fertig(n, "GummiHebel%d" % i)
+    n = neu(4); n.kugel((0, 0, 0), .36, 11, 7, c); n.kugel((.12, .16, .2), .12, 6, 4, WEISS); fertig(n, "GummiKugel%d" % i)
+n = neu(5); n.kugel((0, 0, 0), 1, 20, 12, PINK); n.kugel((-.45, .58, .58), .2, 8, 5, WEISS); n.kugel((-.2, .68, .68), .08, 6, 4, WEISS); fertig(n, "GummiBlase")
 
 # ================================================================ 2 Riesenrad aus Rundholz: Achse 6.5 m, Rad 4.7 m, sechs Gondeln
 RAD_H, RAD_R = 6.5, 4.7
@@ -326,7 +310,7 @@ gondeln = [("RadGondel%d" % (i % 3), math.sin(i * TAU / 6) * RAD_R, 0, RAD_H + m
 stufen = [("KlangStufe%d" % (i % 8), 0, 0, .28 * (i + 1) - .09, -22.5 * (i + 1)) for i in range(32)]
 KOPFE_ICON = [("PfahlKopf%d" % m, x, 0, 2.43 + z) for m, x, z in ((0, 1.47, 0), (1, 0, 0), (4, -1.47, 0), (2, .78, 1.2), (3, -.78, 1.2))]
 GRUPPE = {
-    "uhr": lage(("UhrHaus", 0, 0, 0), ("UhrPendel", 0, 1.3, 5.1), ("UhrZapfen", -2.1, 1.0, 1.6), ("UhrZapfen", 1.6, 1.0, 2.4), ("UhrZapfen", 2.3, 1.0, 1.4), ("UhrZeigerS", 0, 1.8, 7.0), ("UhrZeigerM", 0, 1.84, 7.0), ("UhrKuckuck", 0, 2.1, 9.35), ("UhrPaar", 0, 2.1, 5.44), ("UhrStamm", 0, 2.1, 5.44), ("UhrSaege", 0, 2.1, 5.44)),
+    "kaugummi": lage(("GummiHaus", 0, 0, 0), ("GummiKiefer", 0, 1.7, 1.45), *[("GummiHebel%d" % i, -1.5 + 1.5 * i, 3.7, .85) for i in range(3)]),
     "rad": lage(("RadGestell", 0, 0, 0), ("RadRad", 0, 0, RAD_H), ("RadKurbel", 4.0, 2.9, 1.3), *gondeln),
     "rakete": lage(("RaketeRampe", 0, 0, 0), ("RaketeKoerper", 0, 0, .4)),
     "theater": lage(("TheaterBuehne", 0, 0, 0), ("PuppeOpa", -2.4, -1.6, 1), ("PuppeAffe", -.8, -1.4, 1), ("PuppeBaer", .9, -1.8, 1), ("PuppeBaum", 2.7, -1.6, 1)),

@@ -258,7 +258,7 @@ func los_fx(id: int, s: String) -> void:
 		start = main.local_player.global_position
 	if not headless and gueltig(s):
 		_neu(id, s)
-		main.play_sfx("wusch", node.global_position, -4.0, 1.2)
+		main.play_sfx("schwung", node.global_position, -7.0, 1.2)
 
 
 @rpc("any_peer", "call_local", "unreliable")

@@ -572,7 +572,7 @@ func _sekunde() -> void:
 	if ich >= 0 and fmod(send_acc, 3.0) < 1.0:
 		halten.rpc(ich)
 	if not headless and main.dorf and main.dorf.modus == "spielen":
-		req_kombo.rpc_id(1, int(main.dorf.m_combo))
+		req_kombo.rpc_id(1, fk.bandheld.serie())
 	if not multiplayer.is_server():
 		return
 	var n := 0
@@ -637,6 +637,8 @@ func _ich_tick() -> void:
 # ---------------------------------------------------------------- Tänzer
 
 func tanz_ort(k: int) -> Vector3:
+	if not fk.bandheld.wer.is_empty():  # Update 184: vor der Bühne stehen die Notenbahnen, getanzt wird links und rechts
+		return main._flat(main.dorf.anker_xf() * Vector3(-1.9 + (k / 2 % 4) * 1.1, 0, (4.4 + 1.3 * (k / 8)) * (1.0 if k % 2 == 0 else -1.0)))
 	var a := k * TAU / TAENZER.size() + 0.2
 	return main._flat(main.FIRE_POS) + TANZ + Vector3(cos(a), 0, sin(a)) * (2.1 if k % 2 == 0 else 1.15)
 
@@ -676,6 +678,8 @@ func _tanzen(delta: float, lp: Vector3) -> void:
 			n.visible = false
 		else:
 			_schritt(f, k, puls + k * 0.02, delta)
+			if fk.bandheld.springt():
+				f.k.position.y = absf(sin(puls * PI + k)) * 0.55
 
 
 ## Vier Tänze: Hüpfer, Winker, Dreher, Twist. Alle treffen den Schlag der Band
@@ -997,7 +1001,7 @@ func posen() -> void:
 	ma.shot_posen.append(["m_tanz", func():
 		tanz_n = 8
 		set_process(true)
-		ma.wish_song("Drunken Sailor", ma.juke.text_notes(ma.juke.SONGS[4].n, 150.0))
+		ma.wish_song(ma.juke.SONGS[4].t, ma.juke.text_notes(ma.juke.SONGS[4].n, ma.juke.SONGS[4].bpm))
 		kombo[1] = [30, Time.get_ticks_msec() + 60000]
 		ma._pose(feuer + Vector3(-3.4, 0.2, -7.5), feuer + TANZ + Vector3(0, 0.8, 0), -0.12)
 		await get_tree().create_timer(9.0).timeout])

@@ -159,7 +159,7 @@ func kauf_fx(peer: int, i: int) -> void:
 	if headless or node == null:
 		return
 	var von: Vector3 = node.global_transform * _platz_pos(i)
-	main.play_sfx("coin", von, -2.0)
+	main.play_sfx("geldregen", von, 2.0)
 	main.play_sfx("kicher", von + Vector3(0, 0.6, 0), -4.0)
 	jubel = 2.0
 	_affe_sagt(i % 3, ["Verkauft! Kein Umtausch!", "Hihi, wieder einer weg!", "Gute Wahl. Schlechter Geschmack."].pick_random())

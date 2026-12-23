@@ -264,7 +264,7 @@ func laeuten() -> void:
 	glocke_t = 9.0
 	if not headless and node:
 		for i in 5:
-			get_tree().create_timer(i * 1.6).timeout.connect(func(): main.play_sfx("ping", node.global_position + Vector3(0, 3, 0), 2.0, 0.42))
+			get_tree().create_timer(i * 1.6).timeout.connect(func(): main.play_sfx("glocke", node.global_position + Vector3(0, 3, 0), 2.0, 0.6))
 
 
 ## Stimme abgeben. Gebaut wird erst, wenn alle, die da sind, dasselbe wollen.

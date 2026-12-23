@@ -21,15 +21,6 @@ var cd := {}         # Host: peer -> Zeit der letzten Belohnung
 
 func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
-	if headless:
-		return
-	var rate := 22050
-	var s := PackedFloat32Array()  # Klatsch fuer das High-Five
-	s.resize(int(rate * 0.18))
-	for i in s.size():
-		var t := float(i) / rate
-		s[i] = (randf() * 2.0 - 1.0) * (exp(-t * 60.0) + 0.5 * exp(-maxf(0.0, t - 0.012) * 45.0)) * 0.6
-	main.sfx["klatsch"] = main._wav(s, rate)
 
 
 func _me() -> Node3D:

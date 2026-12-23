@@ -247,7 +247,7 @@ func _waehle(z: int, i: int) -> void:
 func _wuerfeln() -> void:
 	for z in 5:
 		_waehle(z, randi() % _auswahl(z).size())
-	main.play_sfx("klack", null, -6.0, 1.2)
+	main.play_sfx("wuerfel", null, -8.0, 1.0)
 
 
 ## Zwei kommen in derselben Sekunde und suchen sich denselben Baum aus: der mit der größeren Nummer sucht neu.
@@ -507,7 +507,7 @@ func opa_kommt(peer: int, stumpf: Vector3) -> void:
 	_opa_da(von, 0.0)
 	if not ich:
 		return
-	main.play_sfx("creak", von, -2.0, 0.7)
+	main.play_sfx("tuer", von, -8.0, 1.0)
 	var zu: Vector3 = main._flat(von - pl.global_position).normalized()
 	var mitte: Vector3 = pl.global_position + zu * 0.8 + Vector3(0, 1.15, 0)
 	var ort := _seite(mitte, zu)

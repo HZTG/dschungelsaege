@@ -368,13 +368,13 @@ func bau_fx(k: int, fertig: bool, wo: Vector3) -> void:
 	_abgleich()
 	if headless:
 		return
-	main.play_sfx("klack", wo + Vector3(0, 1, 0), 0.0, 0.8)
+	main.play_sfx("hammer", wo + Vector3(0, 1, 0), -5.0, 0.8)
 	main.float_text(wo + Vector3(0, 2.0, 0), "+%d" % k, Color(0.95, 0.75, 0.4), 70)
 	main.chips(wo + Vector3(0, 0.6, 0), Color(0.6, 0.4, 0.22), 14)
 	if fertig:
 		for i in 5:
 			await get_tree().create_timer(0.24).timeout
-			main.play_sfx("klack", wo + Vector3(0, 0.5, 0), -1.0, 1.5 + 0.1 * (i % 2))
+			main.play_sfx("hammer", wo + Vector3(0, 0.5, 0), -6.0, 1.2)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -682,7 +682,7 @@ func lade_fx(k: int) -> void:
 	if headless:
 		return
 	var p: Vector3 = zug.wagen_xf(3) * Vector3(0, 2.2, 0)
-	main.play_sfx("klack", p, -3.0, 0.9)
+	main.play_sfx("kiste", p, -7.0, 0.9)
 	main.chips(p, Color(0.6, 0.4, 0.22), 8)
 	main.float_text(p + Vector3(0, 1, 0), "+%d (%d / %d)" % [k, ladung(), KAP], Color(0.95, 0.75, 0.4), 60)
 

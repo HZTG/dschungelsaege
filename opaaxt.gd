@@ -397,11 +397,11 @@ func _hieb(tu: Dictionary) -> void:
 		tw.tween_property(s, "visible", false, 0.0).set_delay(0.5)
 	var p: Vector3 = node.to_global(Vector3(tu.x, BODEN + HOCH * (SCHEIBEN - tu.weg), 0))
 	main.chips(p, Color(0.94, 0.77, 0.52), 6)
-	main.play_sfx("klack", p, -5.0, 0.8 if tu.x > 0.0 else 1.05)
+	main.play_sfx("hammer", p, -10.0, 0.8 if tu.x > 0.0 else 1.05)
 	if tu.weg >= SCHEIBEN:
 		tu.fertig = true
 		tu.l.text = tr("Jetzt: %d Schläge" if tu.x > 0.0 else "Neu: %d Schläge") % tu.n
-		main.play_sfx("fall", p, -8.0, 1.6)
+		main.play_sfx("kiste", p, -13.0, 1.0)
 
 
 func target(_pos: Vector3) -> Array:

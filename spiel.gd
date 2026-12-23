@@ -257,7 +257,7 @@ func _rad_fertig(k: int) -> void:
 		main.play_sfx("pop", p, -2.0, 0.6)
 		return
 	main.confetti_at(p + Vector3(0, 0.5, 0))
-	main.play_sfx("coin", p, 2.0, 1.0)
+	main.play_sfx("geldregen", p, 6.0, 1.0)
 	if FELDER[k] == "x20":
 		for i in 4:
 			get_tree().create_timer(0.25 * (i + 1)).timeout.connect(func(): main.confetti_at(p + Vector3(randf_range(-2, 2), randf_range(0, 2), 0)))
@@ -271,7 +271,7 @@ func _rad_tick(delta: float) -> void:
 		stift_alt = s
 		zeiger_aus = 0.55
 		if main.local_player and main.local_player.global_position.distance_to(scheibe.global_position) < 30.0:
-			main.play_sfx("klack", scheibe.global_position + Vector3(0, 1.3, 0), -8.0, 2.4)
+			main.play_sfx("ratter", scheibe.global_position + Vector3(0, 1.3, 0), -8.0, 0.9)
 	zeiger_aus = move_toward(zeiger_aus, 0.0, delta * 4.0)
 	zeiger.rotation.z = -zeiger_aus
 
@@ -439,7 +439,7 @@ func wuerfel_fx(peer: int, w: PackedByteArray, txt: String, gewonnen: bool) -> v
 		tw.tween_method(func(t: float):
 			d.position = start.lerp(ende, t) + Vector3(0, sin(t * PI) * 0.5 + absf(sin(t * PI * 3.0)) * 0.12 * (1.0 - t), 0)
 			d.basis = Basis.from_euler(Vector3(t * 13.0, t * 9.0, t * 7.0)).slerp(basis, smoothstep(0.6, 1.0, t)), 0.0, 1.0, 0.9)
-		tw.tween_callback(func(): main.play_sfx("klack", d.global_position, -6.0, randf_range(1.6, 2.0)))
+		tw.tween_callback(func(): main.play_sfx("wuerfel", d.global_position, -8.0, 1.2))
 	if becher:  # Willi schüttelt den Becher
 		var bt := becher.create_tween()
 		for i in 5:

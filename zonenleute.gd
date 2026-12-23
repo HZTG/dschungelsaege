@@ -218,7 +218,7 @@ func req_ding(z: int, i: int) -> void:
 func ding_fx(p: Vector3) -> void:
 	if not headless:
 		main.chips(p + Vector3(0, 0.6, 0), Color(1, 0.9, 0.5), 12)
-		main.play_sfx("pop", p, -2.0, 1.2)
+		main.play_sfx("stoff", p, 2.0, 1.2)
 
 
 @rpc("authority", "reliable")

@@ -462,7 +462,7 @@ func use(z: Array) -> void:
 			fk.seefische.req_schenken.rpc_id(1, z[1])
 		"biber":
 			tiere_[z[1]].freut = 2.0
-			main.play_sfx("quiek", tiere_[z[1]].n.global_position, -8.0, 0.8)
+			main.play_sfx("biber", tiere_[z[1]].n.global_position, -4.0, 1.0)
 			main.chips(tiere_[z[1]].n.global_position + Vector3(0, 0.7, 0), Color(1, 0.6, 0.7), 8)
 		"see":
 			if fang_t <= 0.0:

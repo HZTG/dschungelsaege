@@ -265,11 +265,11 @@ func aktion_fx(i: int, b: int, art: String) -> void:
 		return
 	match art:
 		"fass":
-			main.play_sfx("pop", _welt(i, FASS), -4.0, 0.7)
+			main.play_sfx("fass", _welt(i, FASS), -2.0, 1.2)
 		"pflanzen":
 			var wo := _welt(i, FORST + BEETE[b])
 			main.chips(wo + Vector3(0, 0.3, 0), Color(0.36, 0.24, 0.14), 12)
-			main.play_sfx("klack", wo, -6.0, 0.7)
+			main.play_sfx("erde", wo, -8.0, 1.1)
 		"giessen":
 			_giess_anim(i, b)
 		"zaun":
@@ -305,7 +305,7 @@ func _giess_anim(i: int, b: int) -> void:
 	tw.tween_property(k, "rotation:z", -0.7, 0.35)
 	tw.tween_callback(func():
 		tr.emitting = true
-		main.play_sfx("pop", wo, -8.0, 1.4))
+		main.play_sfx("spritz", wo, -4.0, 1.2))
 	tw.tween_interval(1.4)
 	tw.tween_callback(func(): tr.emitting = false)
 	tw.tween_property(k, "rotation:z", 0.0, 0.3)

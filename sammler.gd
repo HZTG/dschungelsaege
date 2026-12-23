@@ -98,6 +98,8 @@ func tick(k: int, w: Dictionary, hw: Dictionary, delta: float) -> bool:
 		return true
 	var ort: Vector3 = main._flat(main.drops[int(s.ziel)].node.position)
 	if main._flat(w.pos).distance_to(ort) > HERAN + 10.0:
+		if not s.has("heim"):
+			s.heim = w.pos  # sonst müsste er vom fernen Spieler minutenlang zu seinem Posten zurücklaufen
 		w.pos = ort + (main._flat(main.FIRE_POS) - ort).limit_length(HERAN) + Vector3(sin(k * 2.4), 0, cos(k * 2.4)) * 3.0
 	w.state = 6
 	if not main._worker_walk(w, ort, delta, LAUF):
@@ -135,7 +137,9 @@ func _bringen(k: int, w: Dictionary, hw: Dictionary, delta: float) -> void:
 	w.state = 7
 	var allein: bool = not main.players_node.get_children().any(func(p): return main._flat(p.global_position).distance_to(main._flat(w.pos)) < WEG)
 	if main._worker_walk(w, w.samm.hin, delta, LAUF) or allein:
+		var heim: Vector3 = w.samm.get("heim", w.pos) if allein else w.pos
 		_abliefern(k, w, hw)
+		w.pos = heim
 
 
 func _abliefern(k: int, w: Dictionary, hw: Dictionary) -> void:
@@ -218,6 +222,8 @@ func selbsttest() -> Array:
 		f.append("sammler: kein Geld für das Holz")
 	if main.workers.any(func(w): return w.has("samm")):
 		f.append("sammler: Helfer wird nicht fertig")
+	if main.workers.any(func(w): return main._flat(w.pos).distance_to(ort) >= WEG and main._flat(w.pos).distance_to(main._flat(main.FIRE_POS)) > 1.0):
+		f.append("sammler: Helfer steht nach dem Bringen allein in der Ferne")
 	lp.global_position = war[0]
 	main.prog.hw = war[1]
 	main.workers = war[2]

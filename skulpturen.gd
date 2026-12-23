@@ -200,8 +200,8 @@ func fertig_fx(slot: int) -> void:
 	tw.tween_callback(func():
 		var wp: Vector3 = node.global_transform * (ziel + Vector3(0, 2.0, 0))
 		main.confetti_at(wp)
-		main.play_sfx("klack", wp, 0.0, 0.9)
-		main.play_sfx("coin", wp, -2.0, 1.3))
+		main.play_sfx("plumps", wp, -2.0, 0.9)
+		main.play_sfx("geldregen", wp, 2.0, 1.0))
 
 
 # ---------------------------------------------------------------- Welt

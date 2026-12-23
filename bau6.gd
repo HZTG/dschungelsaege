@@ -131,7 +131,7 @@ func hammer_fx(id: int, peer: int, n: int, rucksack: bool) -> void:
 		ht.tween_property(hm, "rotation:z", 1.0, 0.1)
 		ht.tween_property(hm, "rotation:z", -0.2, 0.08)
 		ht.tween_callback(func():
-			main.play_sfx("klopf", ziel, -4.0, randf_range(0.9, 1.15))
+			main.play_sfx("hammer", ziel, -11.0, randf_range(0.9, 1.15))
 			main.chips(ziel, Color(0.78, 0.58, 0.34), 6))
 	ht.tween_callback(hm.queue_free)
 

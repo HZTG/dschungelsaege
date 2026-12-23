@@ -35,7 +35,7 @@ const DINGE := {
 	22: ["spaet_kaefer", "Goldkäfer", 9.0, "PSST!\nHIER GRÄBT WER", "Lumi: Da liegt ein Haufen Holz, und darunter glänzt etwas. Es bewegt sich!"],
 	123: ["spaet_schmiede", "Sternen-Schmiede", 8.0, "FEUER AUS?\nMACH ES AN!", "Lumi: Hier haben sie früher Sterne geschmiedet. Die Glut ist noch warm!"],
 	24: ["spaet_orgel", "Kristall-Orgel", 9.0, "HÖR MAL\nGENAU HIN", "Lumi: Die Kristalle summen ein Lied. Aber ein paar Töne fehlen."],
-	25: ["spaet_mega", "Lager am Mega-Baum", 34.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
+	25: ["spaet_mega", "Lager am Mega-Baum", 18.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
 }
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
 const HERZ_AB := 3               # megawelt186: vorher macht Lumi nicht auf die Wurzel in Zone 2 neugierig
@@ -103,17 +103,6 @@ func ziel() -> Dictionary:
 	return {}
 
 
-func bauen() -> void:
-	if headless:
-		return
-	var kl = preload("res://klang.gd")
-	var zo: Node = main.zonen
-	main.sfx["sz_horn"] = main._wav(zo._ton(22050, 2.6, func(t): return (sin(TAU * 98.0 * t) + 0.6 * sin(TAU * 196.0 * t + 0.4 * sin(t * 28.0)) + 0.35 * sin(TAU * 294.0 * t)) * minf(1.0, t * 7.0) * minf(1.0, (2.6 - t) * 2.0) * 0.34), 22050)
-	main.sfx["sz_wal"] = main._wav(zo._ton(22050, 3.4, func(t): return sin(TAU * (150.0 * t + 34.0 * sin(t * 1.9) + 6.0 * sin(t * 7.0))) * sin(PI * t / 3.4) * 0.4), 22050)
-	main.sfx["sz_schnarch"] = main._wav(zo._ton(22050, 1.9, func(t): return (fposmod(t * 58.0, 1.0) * 2.0 - 1.0) * (0.6 + 0.4 * sin(TAU * 23.0 * t)) * pow(sin(PI * minf(1.0, t / 1.4)), 2.0) * 0.2), 22050)
-	main.sfx["sz_stern"] = main._wav(kl.chime(22050, [784.0, 988.0, 1175.0, 1568.0], 0.09, 1.8, 0.28), 22050)
-
-
 # ---------------------------------------------------------------- Plätze
 
 ## {p: Mitte, ry: Drehung (vorne zum Weg), weg: Punkt auf dem Waldweg, k: Weg, seite, frei: Abstand zum Nächsten}
@@ -125,7 +114,7 @@ func ort(z: int) -> Dictionary:
 
 ## Nichts Festes in der Nähe: Laster, Tempel, Lichtung, Außenposten, Wächter, Laternen und die festen Orte aller Module
 func _meiden(z: int) -> Array:
-	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 40.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
+	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 24.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
 		[main.halle.POS, 32.0], [main.VULKAN_POS, main.VULKAN_R + 10.0], [main.MINE_POS, 14.0], [main.FLOSS_POS, 25.0], [main.lichtung_pos(z), 14.0], [d.posten.spot(z).pos, d.posten.FREI_R + 1.5]]
 	for p in main._truck_spots(z):
 		m.append([p, 10.0])
@@ -142,7 +131,7 @@ func _meiden(z: int) -> Array:
 
 func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 	if z == 25 and r <= 0.0:  # das Lager steht genau vor dem Mega-Baum, vorne ist Süden
-		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(13.0, 0, 34.0), "k": 0, "seite": 1.0, "frei": 5.0}
+		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(12.0, 0, 19.0), "k": 0, "seite": 1.0, "frei": 5.0}
 	if r <= 0.0:
 		r = DINGE[z][2]
 		meiden = _meiden(zn(z))
@@ -487,6 +476,15 @@ func losfahren(z: int, sek: float) -> void:
 
 func fahrt_pos(t: float) -> Vector3:
 	return dinge[fahrt_z].fahrt(t) if dinge.has(fahrt_z) else main.local_player.global_position
+
+
+## Alle, aus main.new_season: die späten Zonen sind wieder zu und rechnen nicht weiter. Wer auf Käfer oder Wal sitzt, hinge sonst dort fest
+func neue_runde() -> void:
+	if fahrt_z != 0:
+		fahrt_z = 0
+		main.local_player.ride_t = -1.0
+	dinge[22].wieder_fx("w_ende", [{}])
+	dinge[20].fx("zust", ["heim", dinge[20].bahn])
 
 
 ## main.ride_done
