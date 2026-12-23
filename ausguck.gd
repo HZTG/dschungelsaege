@@ -10,7 +10,6 @@ const ROHR := Vector3(0, PLATTE, 1.05)
 const REICH := 230.0         # so weit sieht man Geheimnisse
 const MAX_ZIELE := 4
 const AUS_S := 2.0           # so lange fährt das Rohr aus
-const MEGA_S := 3.6
 const ZIEL_S := 3.0
 const LOHN := 8.0            # x Holzwert, einmal je Zone
 

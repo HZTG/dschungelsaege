@@ -103,7 +103,7 @@ func _process(delta: float) -> void:
 	var zp: int = main.zone_at(pp)
 	for z in range(maxi(2, zp - 1), mini(main.MAX_ZONE, zp + 2) + 1):
 		for k in main.TRAILS:
-			if not tore.has(Vector2i(z, k)) and ort(z, k).origin.distance_to(pp) < SICHT:
+			if not tore.has(Vector2i(z, k)) and ort(z, k).origin.distance_to(pp) < (125.0 if main.mobile else SICHT):
 				bauen(z, k)
 				return  # eins je Takt
 
@@ -112,6 +112,7 @@ func bauen(z: int, k: int) -> void:
 	var b: Dictionary = BAU[ART[z]]
 	var n := Node3D.new()
 	n.name = "Tor%d_%d" % [z, k]
+	n.set_meta("fest", true)  # netze.gd: ein Tor sind sonst 35 Zeichen-Aufrufe
 	main.add_child(n)
 	n.global_transform = ort(z, k)
 	w.teil(ART[z], n, z)
@@ -134,8 +135,9 @@ func bauen(z: int, k: int) -> void:
 		w.schrift(sch, tr(str(main.ZONES[zz].name)).to_upper(), Vector3(0, -0.24, 0.13 if hinten else -0.13), 62, hinten, 4.1)
 	var ta: MeshInstance3D = w.teil("RegelTafel", n, z, Vector3(b.t[0], 0, b.t[1]), 0.25)
 	ta.scale = Vector3.ONE * 1.3
-	var kopf: Label3D = w.schrift(ta, "HIER GILT", Vector3(0, 1.83, -0.15), 19, false)
-	var rl: Label3D = w.schrift(ta, w.regel_text(z), Vector3(0, 1.36, -0.15), 17, false)
+	var probe: Array = main.probe.tafel(z)  # Update 167
+	var kopf: Label3D = w.schrift(ta, probe[0] if probe else "HIER GILT", Vector3(0, 1.83, -0.15), 15 if probe else 19, false)
+	var rl: Label3D = w.schrift(ta, probe[1] if probe else w.regel_text(z), Vector3(0, 1.36, -0.15), 17, false)
 	for l in [kopf, rl]:  # Tinte auf Papier
 		l.modulate = Color(0.62, 0.2, 0.1) if l == kopf else Color(0.2, 0.12, 0.06)
 		l.outline_size = 0
