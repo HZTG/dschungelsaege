@@ -12,6 +12,7 @@ var ist := 0.0
 var acc := 0.0
 var gemeldet_ := false      # heute schon gesagt
 var probe := -1.0          # nur für Bilder
+var probe_takt := -1.0
 
 
 func offen() -> bool:
@@ -61,7 +62,7 @@ func _process(delta: float) -> void:
 	var m := mitte()
 	for s in [main.leaf_shader, main.bark_shader]:
 		s.set_shader_parameter("tanz", ist)
-		s.set_shader_parameter("takt", fposmod(main.juke.puls(), 2048.0))
+		s.set_shader_parameter("takt", fposmod(main.juke.puls(), 2048.0) if probe_takt < 0.0 else probe_takt)
 		s.set_shader_parameter("tanz_mitte", Vector2(m.x, m.z))
 
 
@@ -110,6 +111,8 @@ func posen() -> void:
 			c.global_position = mitte() + Vector3(-52, 7.0, -40)
 			c.look_at(mitte() + Vector3(-92, 6.0, -72))
 			c.make_current()
-			await get_tree().create_timer(4.0 if k == 0 else 0.1).timeout
-			while absf(fposmod(ma.juke.puls(), 2.0) - (0.5 if k == 0 else 1.5)) > 0.08:
-				await get_tree().process_frame])
+			probe_takt = 0.5 + k
+			await get_tree().create_timer(4.0 if k == 0 else 0.3).timeout
+			if k == 1:
+				probe = -1.0
+				probe_takt = -1.0])

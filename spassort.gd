@@ -13,6 +13,13 @@ const REIHE := [
 	["auftrag", 6, "Am Platz hängt ein roter Kasten mit geheimen Aufträgen. Psst!"],
 	["tauziehen", 7, "Am Angelteich liegt ein dickes Tau. Die Affen warten schon auf der anderen Seite."],
 ]
+## Update 170 Band: eigene Reihe, wechselt sich mit REIHE ab (prog.spass169.b), derselbe Abstand von 20 Minuten
+const BAND := [
+	["konzert", 3, "Am Konzert-Bogen hängt ein Plakat. Ihr dürft ein großes Konzert geben!"],
+	["bandsuche", 4, "Fritz sucht neue Leute für die Band. Am Konzert-Bogen hängt ein Zettel, wo sie wohnen."],
+	["klangholz", 5, "An der Nordstraße steht jetzt eine Klangwerkstatt. Dort wird aus Holz Musik."],
+	["bandtour", 6, "An der Südstraße steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!"],
+]
 const PAUSE_S := 1200.0         # mindestens 20 Minuten Spielzeit zwischen zwei neuen Sachen
 const PAUSE_ERST := 240.0       # wer schon weit ist, bekommt die erste nach vier Minuten
 static var alle: bool = Array(OS.get_cmdline_user_args()).any(func(a): return a in ["--u109check", "--orte7", "--interakt"] or a.begins_with("--spass="))
@@ -53,14 +60,30 @@ func ort_da() -> bool:
 func _reihum(delta: float) -> void:
 	var d: Dictionary = main.prog.get_or_add("spass169", {"n": 0, "t": 0.0})
 	var n := int(d.n)
-	if n >= REIHE.size():
-		return
+	var b := int(d.get("b", 0))
 	d.t = float(d.t) + delta
-	if main.unlocked_zone < int(REIHE[n][1]) or float(d.t) < (PAUSE_ERST if n == 0 and main.unlocked_zone >= 6 else PAUSE_S):
+	if float(d.t) < (PAUSE_ERST if n == 0 and main.unlocked_zone >= 6 else PAUSE_S):
 		return
-	d.n = n + 1
+	var z := reihum_naechstes(n, b, main.unlocked_zone)
+	if z.is_empty():
+		return
+	d[z[0]] = int(d.get(z[0], 0)) + 1
 	d.t = 0.0
-	main._send_team(0, REIHE[n][2])
+	main._send_team(0, z[1])
+	main.sync_prog.rpc(main.prog)
+
+
+## Was kommt als Nächstes dazu? [Zähler, Satz] oder []. Die Band ist dran, sobald sie hinter der anderen Reihe liegt
+static func reihum_naechstes(n: int, b: int, zone: int) -> Array:
+	var geht_n := n < REIHE.size() and zone >= int(REIHE[n][1])
+	var geht_b := b < BAND.size() and n > 0 and zone >= int(BAND[b][1])
+	if geht_b and (b < n or not geht_n):
+		return ["b", BAND[b][2]]
+	return ["n", REIHE[n][2]] if geht_n else []
+
+
+func band_offen(i: int) -> bool:
+	return alle or int(main.prog.get("spass169", {}).get("b", 0)) > i
 
 
 # ---------------------------------------------------------------- Eine Taste für alles
