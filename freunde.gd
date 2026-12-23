@@ -270,18 +270,6 @@ func pulled(peer: int, helper: int, pos: Vector3) -> void:
 	main.emote_fx(helper, 4)
 
 
-@rpc("any_peer", "call_local", "reliable")
-func req_schubs(to: int) -> void:
-	if not multiplayer.is_server():
-		return
-	var s: int = main._sender()
-	var a: Node3D = main._player(s)
-	var b: Node3D = main._player(to)
-	if a == null or b == null or s == to or a.global_position.distance_to(b.global_position) > 3.0:
-		return
-	main.funktionen.team.quatsch.quatsch(s, "schubs", to)  # Update 161: prüft auch, ob der andere Streiche mag
-
-
 @rpc("authority", "call_local", "reliable")
 func schubs_fx(peer: int, from: Vector3) -> void:
 	var p: Node3D = main._player(peer)

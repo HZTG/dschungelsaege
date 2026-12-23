@@ -15,7 +15,6 @@ var headless := DisplayServer.get_name() == "headless"
 const Rauch := preload("res://rauch.gd")
 const GLB := "res://models/berufe.glb"
 const NEU := {"Baumschule": "res://models/helferhof.glb", "Meiler": "res://models/werkviertel.glb"}  # Update 149: neue Häuser
-const ORDNUNG := ["faeller", "traeger", "saeger", "pflanzer", "koehler", "spaeher", ""]
 const INFO := {
 	"faeller": {"name": "Fäller", "ort": "im Wald", "text": "Fällt Bäume rund um seine Fahne und bringt die Stämme weg. Das gibt Geld."},
 	"traeger": {"name": "Träger", "ort": "am Rohstoff-Regal", "text": "Sammelt liegende Stämme und bringt Edelholz zum Holzhof."},

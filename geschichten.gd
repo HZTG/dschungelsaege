@@ -62,7 +62,6 @@ const BADGES := [["anfang", "Erste Schritte", "Zone 2 erreicht"], ["kapitel", "G
 var opa: Node3D
 var opa_lbl: Label3D
 var marks := {}       # Schatz-X Knoten je k
-var bild_tex := {}
 var warte: Node3D     # sternwarte.gd (Update 149)
 var opa_tab := 0
 var tale_i := 0

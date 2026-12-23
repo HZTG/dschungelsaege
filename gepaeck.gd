@@ -157,11 +157,6 @@ func merken(art: String, id: String) -> void:
 		_neu()
 
 
-func ist_gemerkt(art: String, id: String) -> bool:
-	var d: Dictionary = main.cfg.get("merk", {})
-	return str(d.get("art", "")) == art and str(d.get("id", "")) == id
-
-
 ## Das gemerkte Ziel für die Ziel-Karte oder {}
 func gemerkt() -> Dictionary:
 	var d: Dictionary = main.cfg.get("merk", {})

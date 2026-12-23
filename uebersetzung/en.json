@@ -8695,5 +8695,13 @@
 " (%d Stück)": " (%d of them)",
 "NEUER REKORD": "NEW RECORD",
 "Das Camp ist schon ganz ausgebaut": "The camp is fully upgraded",
-"[b]Amboss[/b]  ·  %s\n%s  →  [b]%s[/b]\nSchaden %s → %s%s": "[b]Anvil[/b]  ·  %s\n%s  →  [b]%s[/b]\nDamage %s → %s%s"
+"[b]Amboss[/b]  ·  %s\n%s  →  [b]%s[/b]\nSchaden %s → %s%s": "[b]Anvil[/b]  ·  %s\n%s  →  [b]%s[/b]\nDamage %s → %s%s",
+"Klatsch": "Gossip",
+"Dein Spielstand wird jetzt einmal gespeichert und danach in Ruhe gelassen. Was du hier änderst, ist beim nächsten Laden wieder weg.": "Your game is saved once now and then left alone. Whatever you change here is gone the next time you load.",
+"Geld: %s   ·   Holz im Lager: %s": "Money: %s   ·   Wood in store: %s",
+"+10 Mio": "+10 million",
+"+1.000 Holz": "+1,000 wood",
+"Zone %d   ·   Level %d": "Zone %d   ·   Level %d",
+"+1 Level": "+1 level",
+"+10 Level": "+10 levels"
 }

@@ -522,9 +522,7 @@ var hain_open := false
 var weapon_level := 0       # 0 nichts, 1 Schleuder, 2 Speer
 var won := false
 var helpers: Array = [0, 0, 0, 0, 0, 0, 0, 0]   # Anzahl je Helfer-Art
-var helper_nodes: Array = []
 var helper_root: Node3D           # sichtbare Helfer im Camp
-var helper_shown := []
 var double_until := 0.0     # Restsekunden "doppeltes Geld"
 var stats := {}             # Name -> {holz, baeume, boss}
 # Pro Spieler
@@ -663,7 +661,6 @@ var local_player: Node3D
 var in_game := false
 var next_drop_id := 1
 var last_hit := {}
-var last_warn := {}
 var last_shot := {}
 var monkey_acc := 0.0
 var monkey_send_acc := 0.0
@@ -5014,19 +5011,6 @@ func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:
 	return b
 
 
-func _swatch(parent: Node, c: Color) -> void:
-	var p := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = c
-	sb.set_corner_radius_all(18)
-	sb.border_color = Color(1, 1, 1, 0.7)
-	sb.set_border_width_all(2)
-	p.add_theme_stylebox_override("panel", sb)
-	p.custom_minimum_size = Vector2(36, 36)
-	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	parent.add_child(p)
-
-
 ## Fenster bei der nächsten ruhigen Gelegenheit neu füllen (nicht mitten im Zielen auf einen Knopf)
 func overlay_auffrischen() -> void:
 	overlay_acc = 99.0
@@ -8348,10 +8332,6 @@ func base_bonus() -> float:
 	return BASE_LEVELS[base_level - 1].bonus + trophies.size() * 0.05 + (0.05 if _has_piece(TAVERNE_T) else 0.0) + (funktionen.bonus() if funktionen else 0.0)  # Update 125: Museum
 
 
-func _piece_body(n: Node3D, size: Vector3, pos: Vector3, c: Color, collide: bool) -> Node3D:
-	return _box(size, pos, c, n, collide)
-
-
 ## Baut ein Bauteil aus einfachen Formen (fuer echte Teile und die Vorschau)
 func _build_piece(type: int, n: Node3D, collide: bool) -> void:
 	var wood := Color(0.72, 0.5, 0.3)
@@ -9813,106 +9793,13 @@ func _fill_altar() -> void:
 
 
 ## Talentbaum als echter Baum: Stamm unten, drei Aeste, runde Knoten mit Icons und Fortschrittsring
-const TALENT_POS := {
-	"axt": Vector2(300, 330), "krit": Vector2(185, 215), "gold": Vector2(95, 95),
-	"start": Vector2(430, 300), "helfer": Vector2(430, 185), "offline": Vector2(430, 70),
-	"rucksack": Vector2(560, 330), "magnet": Vector2(675, 215), "zone": Vector2(765, 95),
-}
 const TALENT_REQ := {"krit": "axt", "gold": "krit", "helfer": "start", "offline": "helfer", "magnet": "rucksack", "zone": "magnet"}
 const TALENT_ICON := {"axt": "tool3", "krit": "t_krit", "gold": "t_gold", "start": "t_start", "helfer": "helfer0",
 	"offline": "t_offline", "rucksack": "st_rucksack", "magnet": "t_magnet", "zone": "t_zone"}
-const TREE_ROOT := Vector2(430, 395)
 
 
 func talent_open(k: String) -> bool:
 	return not TALENT_REQ.has(k) or tal(TALENT_REQ[k]) > 0
-
-
-func _talent_tree(parent: Node) -> void:
-	var tree := Control.new()
-	tree.custom_minimum_size = Vector2(860, 450)
-	parent.add_child(tree)
-	tree.draw.connect(_draw_talent_tree.bind(tree))
-	var info := _lbl(tree, 16, Color(1, 0.9, 0.6))
-	info.text = "Maus auf einen Knoten zeigt, was das Talent macht. Äußere Äste brauchen zuerst den inneren."
-	info.position = Vector2(0, 0)
-	info.size = Vector2(860, 24)
-	info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	for k in TALENT_POS:
-		var t: Dictionary = TALENTS[k]
-		var maxed := tal(k) >= int(t.max)
-		var can := not maxed and talent_open(k) and talent_points() >= talent_cost(k)
-		var b := Button.new()
-		b.icon = icon_tex(TALENT_ICON[k])
-		b.expand_icon = true
-		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		b.add_theme_constant_override("icon_max_width", 58)
-		b.size = Vector2(76, 76)
-		b.position = TALENT_POS[k] - Vector2(38, 38)
-		b.disabled = not can
-		b.tooltip_text = "%s\n%s\n%s" % [t.name, t.desc, "MAX" if maxed else ("Kosten: %d Punkte" % talent_cost(k) if talent_open(k) else "Erst %s lernen" % TALENTS[TALENT_REQ[k]].name)]
-		var bg := Color(0.95, 0.7, 0.2) if can else (Color(0.35, 0.65, 0.3) if maxed else (Color(0.42, 0.3, 0.2) if talent_open(k) else Color(0.2, 0.17, 0.15)))
-		for st in ["normal", "hover", "pressed", "disabled", "focus"]:
-			var sb := StyleBoxFlat.new()
-			sb.bg_color = bg.lightened(0.15) if st == "hover" else bg
-			sb.set_corner_radius_all(38)
-			sb.set_border_width_all(4)
-			sb.border_color = Color(0.25, 0.15, 0.08)
-			if st == "focus":
-				sb.draw_center = false
-				sb.border_color = Color(0, 0, 0, 0)
-			b.add_theme_stylebox_override(st, sb)
-		if not talent_open(k):
-			b.modulate = Color(0.55, 0.55, 0.55)
-		b.pressed.connect(func(): req_talent.rpc_id(1, k))
-		b.pressed.connect(func(): play_sfx("pop", null, -8.0, 1.3))
-		b.mouse_entered.connect(func(): info.text = b.tooltip_text.replace("\n", "   ·   "))
-		tree.add_child(b)
-		if can:  # leuchtet, wenn man es sich leisten kann
-			var tw := b.create_tween().set_loops()
-			tw.tween_property(b, "self_modulate", Color(1.35, 1.25, 1.0), 0.6)
-			tw.tween_property(b, "self_modulate", Color.WHITE, 0.6)
-		var l := _lbl(tree, 13, Color(1, 0.9, 0.6) if talent_open(k) else Color(0.6, 0.55, 0.5))
-		l.text = "%s\n%d/%d  ·  %s" % [t.name, tal(k), t.max, "MAX" if maxed else "%d Pkt" % talent_cost(k)]
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.size = Vector2(230, 40)
-		l.position = TALENT_POS[k] + Vector2(-115, 40)
-		l.add_theme_constant_override("outline_size", 5)
-		l.add_theme_color_override("font_outline_color", Color(0.15, 0.09, 0.04))
-
-
-func _draw_talent_tree(c: Control) -> void:
-	var bark := Color(0.3, 0.19, 0.1)
-	for k in TALENT_POS:  # Update 56: Blaetterkrone hinter den Knoten, Wiese unten
-		var p: Vector2 = TALENT_POS[k]
-		c.draw_circle(p + Vector2(-20, 10), 66.0, Color(0.2, 0.42, 0.16, 0.3))
-		c.draw_circle(p + Vector2(22, -8), 56.0, Color(0.3, 0.55, 0.2, 0.25))
-		if tal(k) > 0:
-			c.draw_circle(p, 58.0, Color(1, 0.8, 0.3, 0.12))
-	c.draw_rect(Rect2(TREE_ROOT.x - 420, TREE_ROOT.y + 52, 840, 8), Color(0.28, 0.48, 0.18, 0.8))
-	for gx in range(-410, 420, 14):
-		c.draw_line(Vector2(TREE_ROOT.x + gx, TREE_ROOT.y + 53), Vector2(TREE_ROOT.x + gx + 4, TREE_ROOT.y + 44 + (gx * 7) % 5), Color(0.35, 0.6, 0.22), 2.0)
-	c.draw_colored_polygon(PackedVector2Array([TREE_ROOT + Vector2(-40, 55), TREE_ROOT + Vector2(40, 55), TREE_ROOT + Vector2(16, -10), TREE_ROOT + Vector2(-16, -10)]), bark)
-	for x in [-60, -30, 30, 60]:  # Wurzeln
-		c.draw_line(TREE_ROOT + Vector2(x * 0.4, 45), TREE_ROOT + Vector2(x, 55), bark, 8)
-	for k in TALENT_POS:
-		var from: Vector2 = TREE_ROOT if not TALENT_REQ.has(k) else TALENT_POS[TALENT_REQ[k]]
-		var to: Vector2 = TALENT_POS[k]
-		var lit := tal(k) > 0
-		var w := 20.0 if not TALENT_REQ.has(k) else 14.0
-		c.draw_line(from, to, bark, w + 6)
-		c.draw_line(from, to, Color(1, 0.78, 0.25) if lit else Color(0.55, 0.36, 0.2), w)
-		var mid := from.lerp(to, 0.5)
-		var side := (to - from).orthogonal().normalized() * 14.0
-		for sgn in [-1.0, 1.0]:  # Blaetter am Ast
-			var lc: Vector2 = mid + side * sgn
-			var leaf := Color(0.4, 0.75, 0.3) if lit else Color(0.28, 0.45, 0.22)
-			c.draw_colored_polygon(PackedVector2Array([lc + Vector2(0, -9), lc + Vector2(7, 0), lc + Vector2(0, 9), lc + Vector2(-7, 0)]), leaf)
-	for k in TALENT_POS:
-		var frac: float = float(tal(k)) / float(TALENTS[k].max)
-		c.draw_arc(TALENT_POS[k], 45.0, 0.0, TAU, 40, Color(0.15, 0.09, 0.04), 8.0)
-		if frac > 0.0:
-			c.draw_arc(TALENT_POS[k], 45.0, -PI / 2, -PI / 2 + TAU * frac, 40, Color(1, 0.82, 0.25), 6.0)
 
 
 # ---------------------------------------------------------------- Einstellungen (Esc)
@@ -13983,15 +13870,6 @@ func _make_helper(kind: int) -> Node3D:
 	return n
 
 
-func _animate_helpers() -> void:
-	var d := get_process_delta_time()
-	for h in helper_nodes:
-		h.t += d * 7.0
-		if h.arm:
-			h.arm.rotation.x = absf(sin(h.t)) * 1.4 - 0.2
-		h.node.position.y = absf(sin(h.t * 0.5)) * 0.05
-
-
 # ---------------------------------------------------------------- Sammelbuch, Tagesaufgaben, Login-Bonus, Combo
 # Alles host-seitig im Team-Spielstand ("prog"). Das Sammelbuch bleibt auch nach dem Prestige.
 
@@ -15471,13 +15349,6 @@ func _card(parent: Node, style := "card") -> PanelContainer:
 	return card
 
 
-func _bar_fill(bar: ProgressBar, name: String) -> void:
-	var f: StyleBoxTexture = ui_sb(name, Vector4(6, 6, 6, 6), Vector4(0, 0, 0, 0))
-	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		f.set_expand_margin(side, -6.0)  # Fuellung sitzt im Holzrahmen
-	bar.add_theme_stylebox_override("fill", f)
-
-
 ## Banditen-Affe: Lauf-Zyklus (Arme/Beine gegengleich), Schwanz wedelt, Holz ueber dem Kopf, K.O. mit Sternen
 func _animate_monkey(m: Dictionary, delta: float) -> void:
 	var pa: Dictionary = m.parts
@@ -15556,39 +15427,6 @@ func _fill_inventar() -> void:
 			_fill_prog(overlay_body, "buch")
 
 
-func _fill_rangliste() -> void:
-	var rk: Dictionary = prog.get("rek", {})
-	if not rk.is_empty():
-		var rc := _card(overlay_body, "card_max")
-		rc.custom_minimum_size = Vector2(620, 0)
-		var rv := VBoxContainer.new()
-		rc.add_child(rv)
-		_lbl(rv, 20, INK).text = "Rekorde"
-		for k in RECORDS:
-			if rk.has(k):
-				var v: Array = rk[k]
-				_lbl(rv, 16, INK).text = "%s:  %s   (%s)" % [RECORDS[k], fmt(float(v[0])) if k == "verkauf" else str(int(v[0])), v[1]]
-	var names := stats.keys()
-	names.sort_custom(func(a, b): return stats[a].get("holz", 0) > stats[b].get("holz", 0))
-	if names.is_empty():
-		_lbl(overlay_body, 16).text = "Noch niemand. Verkauft Holz an der Sägemühle!"
-	var medal := [Color(1, 0.8, 0.2), Color(0.8, 0.82, 0.88), Color(0.8, 0.5, 0.25)]
-	for i in mini(names.size(), 10):
-		var st: Dictionary = stats[names[i]]
-		var card := _card(overlay_body, "card" if i < 3 else "card_off")
-		card.custom_minimum_size = Vector2(620, 0)
-		var r := _row(card)
-		var pl := _lbl(r, 30, medal[i] if i < 3 else INK)
-		pl.text = "#%d" % (i + 1)
-		pl.custom_minimum_size = Vector2(70, 0)
-		pl.add_theme_constant_override("outline_size", 8 if i < 3 else 0)
-		pl.add_theme_color_override("font_outline_color", Color(0.3, 0.18, 0.08))
-		var nl := _lbl(r, 22, INK)
-		nl.text = names[i] + ("  (du)" if names[i] == my_name else "")
-		nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_lbl(r, 16, INK).text = "%s Holz\n%d Bäume   %d Boss-Treffer\n« %s »" % [fmt(st.get("holz", 0)), int(st.get("baeume", 0)), int(st.get("boss", 0)), title_of(names[i])]
-
-
 # ---------------------------------------------------------------- v17: eigene Werte (jeder levelt seinen eigenen Weg)
 
 ## [Schluessel, Name, Wirkung pro Punkt, Maximum]
@@ -15630,77 +15468,6 @@ func req_stat(k: String) -> void:
 	all[_pname(sender)] = mine
 	prog.pst = all
 	sync_prog.rpc(prog)
-
-
-func _fill_werte() -> void:
-	_fill_rollen()  # Update 35
-	var me := _my_id()
-	var free := pstat_free(me)
-	var head := _card(overlay_body, "card" if free > 0 else "card_off")
-	head.custom_minimum_size = Vector2(620, 0)
-	var hl := _lbl(head, 20, INK)
-	hl.text = ("Du hast %d freie Punkte!  Jedes Team-Level gibt 1 Punkt." % free) if free > 0 else "Keine freien Punkte.  Das nächste Team-Level gibt dir einen neuen."
-	hl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	for d in PSTATS:
-		var k: String = d[0]
-		var lv := ps(me, k)
-		var card := _card(overlay_body, "card_max" if lv >= int(d[3]) else "card")
-		card.custom_minimum_size = Vector2(620, 0)
-		var r := _row(card)
-		var nl := _lbl(r, 22, INK)
-		nl.text = d[1]
-		nl.custom_minimum_size = Vector2(130, 0)
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		r.add_child(info)
-		_lbl(info, 15, INK).text = "%s   (jetzt: Stufe %d / %d)" % [d[2], lv, int(d[3])]
-		var bar := ProgressBar.new()
-		bar.max_value = float(d[3])
-		bar.value = float(lv)
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0, 16)
-		_bar_fill(bar, "fill_green")
-		info.add_child(bar)
-		var b := _btn(r, "+1", free > 0 and lv < int(d[3]), func(): req_stat.rpc_id(1, k))
-		b.custom_minimum_size = Vector2(70, 46)
-	# Lieblingsaxt des Teams
-	var ac := _card(overlay_body)
-	ac.custom_minimum_size = Vector2(620, 0)
-	var ar := _row(ac)
-	var ai := TextureRect.new()
-	ai.texture = icon_tex("tool%d" % tool_m(tool_tier()))
-	ai.custom_minimum_size = Vector2(56, 56)
-	ai.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ai.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	ar.add_child(ai)
-	var av := VBoxContainer.new()
-	av.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ar.add_child(av)
-	var alv := int(prog.get("axe_lvl", 0))
-	_lbl(av, 20, INK).text = "Eure Lieblingsaxt \"%s\"   Level %d" % [str(prog.get("axe_name", "Berta")), alv + 1]
-	_lbl(av, 15, INK).text = "Lernt mit jedem Treffer dazu.  Jetzt +%d %% Schaden." % (alv * 3)
-	var ab := ProgressBar.new()
-	ab.max_value = axe_need(alv)
-	ab.value = float(prog.get("axe_xp", 0.0))
-	ab.show_percentage = false
-	ab.custom_minimum_size = Vector2(0, 16)
-	_bar_fill(ab, "fill_gold")
-	av.add_child(ab)
-	# Meisterschaft pro Holzart
-	var mc := _card(overlay_body)
-	mc.custom_minimum_size = Vector2(620, 0)
-	var mv := VBoxContainer.new()
-	mc.add_child(mv)
-	_lbl(mv, 20, INK).text = "Meisterschaft  (jeder Stern = +5 % Wert für diese Holzart)"
-	var grid := GridContainer.new()
-	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 24)
-	mv.add_child(grid)
-	for z in range(1, unlocked_zone + 1):
-		var n := int(prog.get("mast", {}).get(str(z), 0))
-		var st := mastery_stars(z)
-		var nxt: int = MASTERY_STEPS[st] if st < MASTERY_STEPS.size() else n
-		_lbl(grid, 15, INK).text = "%s  %s%s  %d/%d" % [ZONES[z].name, "★".repeat(st), "☆".repeat(5 - st), n, nxt]
 
 
 # ---------------------------------------------------------------- v17: Lieblingsaxt, Schaerfe, Hitze, Meisterschaft, Rekorde, Titel, Team-Combo
@@ -16065,7 +15832,6 @@ func saw_fx(n: int) -> void:
 const WORKER_MAX := 8
 const WORKER_SPEED := 4.5
 const WORKER_CHOP := 10.0     # Sekunden pro Baum (Helfer-Plan: langsam, Helfer sind Nebenbonus)
-const WORKER_REGROW := 240.0  # Helfer pflanzen nach: der Baum waechst nach 4 Minuten nach
 var workers := []             # Host: [{kind, pos, yaw, state, tree, t, sector}]
 var worker_vis := []          # Alle: [{node, arm, log, pos, yaw, state, kind, t}]
 var worker_sync_acc := 0.0
@@ -17082,15 +16848,6 @@ func _fill_schreinerei() -> void:
 			[["Liefern", have > 0, func(): req_deliver.rpc_id(1, oi)]], "card_max" if o.get("big", false) else "card", -1, true)
 		guistil.balken(guistil.spalte(card), float(o.got), float(o.n), "%d / %d" % [int(o.got), int(o.n)])
 	guistil.hinweis(overlay_body, "Alle dürfen mitliefern. Treue Kunden zahlen jedes Mal 10 % mehr.")
-
-
-func _item_icon(parent: Node, item: String, sz := 44) -> void:
-	var ic := TextureRect.new()
-	ic.texture = icon_tex("item_" + item)
-	ic.custom_minimum_size = Vector2(sz, sz)
-	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	parent.add_child(ic)
 
 
 # ---------------------------------------------------------------- v20: Lager & Basis
@@ -19497,37 +19254,6 @@ func _fill_helfer_team() -> void:
 	guistil.hinweis(overlay_body, "Entlassen: zur Bank am Lagerfeuer tragen und [E] drücken.")
 
 
-## Werte-Tab: Rollen-Karten (leveln von selbst)
-func _fill_rollen() -> void:
-	var me := _my_id()
-	var head := _lbl(overlay_body, 19, Color(1, 0.85, 0.3))
-	head.text = "Deine Rollen leveln von selbst, wenn du das tust:" + ("   Titel: %s" % main_role(me) if main_role(me) != "" else "")
-	for d in ROLES:
-		var lv := role_lvl(me, d[0])
-		var nx := role_next(me, d[0])
-		var card := _card(overlay_body, "card_max" if lv >= ROLE_MAX else "card")
-		card.custom_minimum_size = Vector2(620, 0)
-		var r := _row(card)
-		var ic := TextureRect.new()
-		ic.texture = icon_tex(d[4])
-		ic.custom_minimum_size = Vector2(52, 52)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		r.add_child(ic)
-		var info := VBoxContainer.new()
-		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		r.add_child(info)
-		_lbl(info, 20, INK).text = "%s  Stufe %d / %d" % [d[1], lv, ROLE_MAX] + ("   %s" % zunft.stufe_name(lv) if zunft and lv > 0 else "")  # Update 113
-		_lbl(info, 15, INK).text = "XP %s.  Jetzt: %s" % [d[2], str(d[3]).replace("+1 %", "+%d %%" % lv).replace("+3 %", "+%d %%" % (3 * lv))]
-		var bar := ProgressBar.new()
-		bar.max_value = maxf(1.0, float(nx[1]))
-		bar.value = float(nx[0]) if lv < ROLE_MAX else bar.max_value
-		bar.show_percentage = false
-		bar.custom_minimum_size = Vector2(0, 14)
-		_bar_fill(bar, "fill_green")
-		info.add_child(bar)
-
-
 # ---------------------------------------------------------------- Update 36: Werkzeuge & Waffen
 # Runen-Amboss an der Schmiede (Verzauberungen fuers ganze Team, ab Zone 3) und Axt werfen [X] ab Zone 2.
 
@@ -19683,27 +19409,6 @@ func rune_leuchten(mats: Dictionary, ladung: float) -> void:
 		var atem := 0.5 + 0.5 * sin(t * 2.2 + i * 1.3)
 		mats[k][0].emission_energy_multiplier = 0.25 + 0.15 * rune_lvl(k) + atem * 0.25 + ladung * 1.8
 		mats[k][1].albedo_color = (RUNES[k].color as Color).lerp(Color.WHITE, 0.15 + 0.25 * atem + 0.45 * ladung) * (1.4 + 0.6 * ladung)
-
-
-## Update 91: eingravierte Runen-Zeichen wie bei der God-of-War-Axt (shaders/runen.gdshader), je Rune ihre Farbe.
-## Jeder Spieler bekommt eine eigene Kopie, damit seine Runen beim Hacken allein aufleuchten.
-func rune_overlay(k: String) -> Material:
-	if k == "":
-		return null
-	if not rune_mats.has(k):
-		var m := ShaderMaterial.new()
-		m.shader = preload("res://shaders/runen.gdshader")
-		var cols: Array[Vector4] = []
-		for r in k.split(","):
-			var c: Color = RUNES[r].color
-			cols.append(Vector4(c.r, c.g, c.b, 1.0))
-		var n := cols.size()
-		while cols.size() < 4:
-			cols.append(cols[0])
-		m.set_shader_parameter("farben", cols)
-		m.set_shader_parameter("anzahl", n)
-		rune_mats[k] = m
-	return rune_mats[k]
 
 
 @rpc("any_peer", "call_local", "reliable")
