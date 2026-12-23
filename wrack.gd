@@ -52,7 +52,7 @@ func errichten(eltern: Node3D) -> void:
 	fische = []
 	tang = []
 	var t: Callable = insel.teil
-	var fl: Node3D = t.call("TauchFloss", eltern, FLOSS)
+	var fl: Node3D = t.call("TauchFloss", eltern, FLOSS, -PI / 2.0)   # die Fahne zeigt zur Insel
 	insel.kiste(Vector3(3.9, 0.55, 3.9), FLOSS + Vector3(0, 0.02, 0), eltern)
 	var l: Label3D = insel.d.schild("TAUCHEN", fl, Vector3(-0.98, 2.3, 1.545), 40, Color(1, 0.97, 0.9))
 	l.visibility_range_end = 60.0
@@ -99,7 +99,7 @@ func errichten(eltern: Node3D) -> void:
 	ballon = t.call("Ballon", main.local_player, Vector3(0, 1.9, 0), 0.0, 1.0, false) if main.local_player and main.local_player.get_node_or_null("Ballon") == null else main.local_player.get_node("Ballon")
 	ballon.name = "Ballon"
 	ballon.visible = false
-	blasen = insel.d.spaet.dinge.values()[0].staub(Vector3.ZERO, Color(0.8, 0.95, 1.0, 0.8), 14, 1.6, Vector3(0, 1.8, 0), 0.25, 0.09, -0.6, node)
+	blasen = insel.d.spaet.dinge.values()[0].staub(Vector3.ZERO, Color(0.8, 0.95, 1.0, 0.8), 14, 1.6, Vector3(0, 1.8, 0), 0.25, 0.03, -0.6, node)
 	blasen.emitting = false
 
 
@@ -331,7 +331,7 @@ func req_pumpe() -> void:
 func ziel() -> Array:
 	if taucht or node == null:
 		return []
-	var schild: Vector3 = floss() + Vector3(-1.05, 2.0, 1.5)
+	var schild: Vector3 = floss() + Vector3(-1.5, 2.0, -1.05)
 	if int(insel.st("luft")) < LUFT_KOST.size() and insel.d.schaut(schild, 3.4, 0.86):
 		return ["c3", insel, "pumpe"]
 	if insel.d.schaut(floss() + Vector3(1.0, 0.6, 0), 3.2, 0.45):
