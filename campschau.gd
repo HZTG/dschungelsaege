@@ -93,7 +93,7 @@ static func posen(main: Node, teil: String) -> void:
 		sp.append(["huetchen_ruhe", func():
 			vor.call(h.HUT_POS + Vector3(0, 1.75, -1.9), h.HUT_POS + Vector3(0, 1.25, 0.1))])
 		sp.append(["huetchen_mischt", func():
-			h.hut_shuffle(1)
+			h.hut_shuffle(1, h.hut_mischplan(0))
 			h.hut_t = 0.4
 			vor.call(h.HUT_POS + Vector3(0, 1.75, -1.9), h.HUT_POS + Vector3(0, 1.25, 0.1))])
 		sp.append(["huetchen_zeigt", func():

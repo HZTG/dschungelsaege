@@ -34,18 +34,19 @@ func host():
 		if m.multiplayer.get_peers().size() > 0 and m._player(m.multiplayer.get_peers()[0]): break
 	var c: int = m.multiplayer.get_peers()[0]
 	sag(["gast da", c])
+	await w(6.0)
 	m.inv[c] = {"kokos": 3, "banane": 1}
 	m._send_inv(c)
-	for i in 50:
+	for i in 58:
 		await w(1.0)
 		if i % 5 == 0: sag(["host", ort(), "holz im lager", m.wood_store])
-	sag(["pingu satt", t.satt("pingu"), "gast hat", m.inv[c], "kueken satt", t.satt("kueken")])
+	sag(["pingu satt", t.satt("pingu"), "gast hat", m.inv.get(c), "kueken satt", t.satt("kueken")])
 	th.wait_to_finish()
 	for z in str(out[0]).split("\n"):
 		if "DUO" in z or "SCRIPT ERROR" in z or "Tier" in z: print("GAST ", z)
 	m.get_tree().quit()
 func gast():
-	await w(4)
+	await w(9)
 	sag(["gast sieht satt", t.satt("strauss"), t.alle_tiere(), "tierhof", t.fk.tierhof.node != null, "karre", t.node != null])
 	t.req_futter.rpc_id(1, "pingu")   # noch viel zu weit weg
 	await w(1.5)
