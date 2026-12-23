@@ -160,7 +160,7 @@ func _zelle(job: Dictionary) -> void:
 	var pfad: bool = main._on_trail(Vector3(m2.x, 0, m2.y), 2.1 + ZELLE * 0.75)
 	for v in JE_ZELLE:
 		var p := e + Vector3(rng.randf() * ZELLE, 0, rng.randf() * ZELLE)
-		if _belegt(p, hier) or not wiese(p) or (pfad and main._on_trail(p, 2.1)):
+		if _belegt(p, hier) or not wiese(p) or (pfad and main._on_trail(p, 2.1)) or main.draussen.spaet.frei_halten(p):
 			continue
 		var art := posmod(int(_rausch(p + Vector3(900, 0, 0)) * 9.0) + rng.randi() % 2, 3)  # gleiche Arten stehen zusammen
 		var sc := rng.randf_range(0.85, 1.35)
