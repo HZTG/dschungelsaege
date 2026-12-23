@@ -1058,7 +1058,6 @@ preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
 preload_reimporting_scene: end
 	reimport: step 0: sf_eis.png
 	reimport: step 1: sf_hecht.png
-	reimport: step 2: sf_klecks.png
 	reimport: step 3: sf_laterne.png
 	reimport: step 4: sf_laub.png
 	reimport: step 5: sf_opa.png
@@ -1423,3 +1422,4 @@ reimport: end
 loading_editor_layout: begin: Loading editor steps: 5
 	loading_editor_layout: step 0: Loading editor layout...
 loading_editor_layout: end
+cannot connect to daemon at tcp:5037: Connection refused
