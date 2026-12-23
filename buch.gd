@@ -56,7 +56,7 @@ func zeigen(farbe: Color, n: int, f: Callable, marken: Array, seite := 0) -> voi
 		halter.rotation.x = 0.0
 	_leiste(marken)
 	halter.create_tween().tween_property(halter, "position:y", 0.045 if main.mobile else 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	main.play_sfx("creak", null, -8.0, 1.6)
+	main.play_sfx("papier", null, -8.0, 0.8)
 
 
 func _vp() -> SubViewport:
@@ -165,7 +165,7 @@ func blaettern(d: int) -> void:
 	var ziel := clampi(spread + d, 0, maxi(0, (anzahl - 1) / 2))
 	if ziel == spread or flip or not aktiv:
 		return
-	main.play_sfx("pop", null, -10.0, 1.6 if d > 0 else 1.4)
+	main.play_sfx("papier", null, -6.0, 1.0)
 	if headless:
 		spread = ziel
 		neu()

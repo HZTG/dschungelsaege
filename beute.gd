@@ -657,7 +657,7 @@ func takt_schlag() -> void:
 	var x := takt_nadel.position.x + 5.0
 	var score := clampf(1.0 - absf(x - 310.0) / (w / 2.0 + 60.0), 0.0, 1.0)
 	takt_hits.append(score)
-	main.play_sfx("klack", null, 2.0, 0.6 + score * 0.5)
+	main.play_sfx("holzblock", null, 2.0, 0.6 + score * 0.5)
 	if takt_hits.size() >= TAKT_HITS:
 		var avg := 0.0
 		for h in takt_hits:

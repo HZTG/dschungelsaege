@@ -259,7 +259,7 @@ func liefer_fx(n: int, kohle: int) -> void:
 	if headless or node == null:
 		return
 	var tp: Vector3 = node.global_transform * TAFEL
-	main.play_sfx("klack", tp, -4.0, 0.9)
+	main.play_sfx("kiste", tp, -8.0, 0.9)
 	main.float_text(tp + Vector3(0, 3.2, 0), "+%d Stämme%s" % [n, ("  +%d Kohle" % kohle) if kohle > 0 else ""], Color(0.95, 0.8, 0.45), 60)
 
 
@@ -292,9 +292,6 @@ func meilenstein_fx(i: int) -> void:
 # ---------------------------------------------------------------- Bauen
 
 func bauen() -> void:
-	if not headless:
-		var rate := 22050
-		main.sfx["bw_saege"] = main._wav(main._synth_purr(rate), rate)
 	node = Node3D.new()
 	node.name = "AussichtsTurm"
 	main.add_child(node)

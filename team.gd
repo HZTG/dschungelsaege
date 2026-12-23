@@ -89,7 +89,6 @@ func _ready() -> void:
 
 
 func bauen() -> void:
-	quatsch.bauen()
 	node = Node3D.new()
 	node.name = "FreundesPlatz"
 	main.add_child(node)
@@ -582,7 +581,7 @@ func schnipp_fx(s: int) -> void:
 	for i in 5:
 		get_tree().create_timer(0.13 * i).timeout.connect(func():
 			if is_instance_valid(p):
-				main.play_sfx("klack", p.global_position + Vector3(0, 1.4, 0), -4.0, 2.0 + 0.2 * (i % 2))
+				main.play_sfx("schere", p.global_position + Vector3(0, 1.4, 0), -4.0, 1.0)
 				main.chips(p.global_position + Vector3(0, 1.35, 0) + Basis(Vector3.UP, p.model.rotation.y) * Vector3(randf_range(-0.2, 0.2), 0, -0.4), p.beard_mat.albedo_color, 6))
 
 
@@ -639,7 +638,7 @@ func schnitz_fx(s: int) -> void:
 	var ort := welt(BANK + Vector3(0, 1.05, 0))
 	for i in 7:
 		get_tree().create_timer(0.3 * i).timeout.connect(func():
-			main.play_sfx("wusch", ort, -10.0, 1.7 + 0.1 * (i % 3))
+			main.play_sfx("schere", ort, -12.0, 0.9)
 			main.chips(ort, Color(0.93, 0.76, 0.5), 9))
 
 
@@ -756,7 +755,7 @@ func stativ_fx(trag: int, frei: bool, p: Vector3, y: float) -> void:
 		main.open_overlay("")
 		main.notify_local("Du trägst die Kamera. Such eine schöne Stelle und stell sie mit [E] auf.")
 	if not headless and stativ:
-		main.play_sfx("klack", stativ.global_position, -2.0, 0.8)
+		main.play_sfx("holzblock", stativ.global_position, -2.0, 0.8)
 
 
 func _stativ_ort() -> void:
@@ -794,7 +793,7 @@ func _foto_tick(delta: float) -> void:
 		var takte := 1.0 if los_t > 3.0 else 4.0
 		lampe.visible = fmod(los_t * takte, 1.0) > 0.5
 		if int(war * takte) != int(los_t * takte) and los_t > 0.0:
-			main.play_sfx("ping", stativ.global_position + Vector3(0, 1.4, 0), -4.0, 1.0 if los_t > 3.0 else 1.5)
+			main.play_sfx("ticktack", stativ.global_position + Vector3(0, 1.4, 0), 0.0, 1.0)
 			if los_t < 3.0 or int(los_t) % 5 == 4:
 				main.float_text(stativ.global_position + Vector3(0, 2.2, 0), str(int(ceilf(los_t))), Color(1, 0.6, 0.4), 90)
 	if los_t <= 0.0:

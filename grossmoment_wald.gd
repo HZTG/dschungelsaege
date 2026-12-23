@@ -566,7 +566,7 @@ class Baum extends "res://grossmoment.gd":
 				ton("pop", _liegt(dat[0]), 0.0, 1.0)
 			"zurueck":
 				sagen("Danke, Kleiner!" if dat[1] else "Dann eben selbst. Autsch, mein Stamm!", node.to_local(o + Vector3(0, 6.6, 0)), 3.5)
-				ton("klingel" if dat[1] else "creak", o + Vector3(0, 2, 0), 0.0, 0.9)
+				ton("klingel" if dat[1] else "tuer", o + Vector3(0, 2, 0), 0.0, 0.9)
 				main.chips(o + Vector3(0, 4.5, 0), Color(0.45, 0.8, 0.3), 24)
 			"da":
 				sagen("Hier ist es schön. Hier bleibe ich.", node.to_local(o + Vector3(0, 6.6, 0)), 6.0)

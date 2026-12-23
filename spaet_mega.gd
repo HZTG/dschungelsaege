@@ -497,7 +497,7 @@ func fx(was: String, d: Array) -> void:
 			traegt = {}
 			for p in d[0]:
 				traegt[int(p)] = true
-			ton("klack", welt(KISTE), 0.0, 0.8)
+			ton("kiste", welt(KISTE), -4.0, 0.8)
 		"gesetzt":
 			_lokal(int(d[0]), 0.04)
 			ton("bumm", welt(P(KEIL_W[d[0]], 6.0, 1.6)), 2.0, 1.2)
@@ -594,7 +594,7 @@ func _teil_fx(st: int, i: int) -> void:
 			tw3.tween_property(g, "rotation:x", -1.1, 0.9).set_ease(Tween.EASE_IN)
 			tw3.tween_property(g, "position:y", -6.0, 1.5).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 			tw3.tween_callback(func(): main._shake_near(mitte(), 1.0, 60.0))
-	ton("fall", o, 6.0, 0.7)
+	ton("bumm", o, -1.0, 1.0)
 	main.play_sfx("hk_krach_0", o, 4.0, 0.7, false, "Hacken")
 	main._shake_near(o, 0.8, 45.0)
 	for k in 4:

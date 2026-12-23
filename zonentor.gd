@@ -170,7 +170,7 @@ func oeffnen(key: Vector2i, auf: bool) -> void:
 	e.offen = auf
 	var tw: Tween = e.n.create_tween()
 	tw.tween_method(func(u): _stellen(e, u), 0.0 if auf else 1.0, 1.0 if auf else 0.0, 1.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	main.play_sfx("creak", e.n.global_position + Vector3(0, 2, 0), 2.0, 0.7)
+	main.play_sfx("tuer", e.n.global_position + Vector3(0, 2, 0), -4.0, 0.7)
 
 
 # ---------------------------------------------------------------- Der große Moment
@@ -226,12 +226,12 @@ func moment(z: int) -> bool:
 		var u := clampf((t - 1.5) / 1.9, 0.0, 1.0)
 		_stellen(e, 1.0 + 2.2 * pow(u - 1.0, 3.0) + 1.2 * pow(u - 1.0, 2.0))
 		if einmal.call("knarz", t, 1.35):
-			main.play_sfx("creak", null, 2.0, 0.6)
-			main.play_sfx("fall", null, -8.0, 0.7)
+			main.play_sfx("tuer", null, -4.0, 0.6)
+			main.play_sfx("bumm", null, -15.0, 0.7)
 			for s: float in [-1.0, 1.0]:
 				main.hg.laub(x * Vector3(s * 2.0, 5.0, 0), main.ZONES[z].leaf, 1.6)
 		if einmal.call("auf", t, 2.2):
-			main.play_sfx("fanfare", null, -3.0)
+			main.eigenklang.zone()
 			w.funkeln(x * Vector3(0, 2.6, 0.5), main.ZONES[z].leaf.lightened(0.3))
 		if einmal.call("lied", t, SCHNITT - 0.4):
 			w.lied_spielen(z)

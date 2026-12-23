@@ -339,7 +339,7 @@ func _fallen(n: Node3D, warte: float, text: String, box: AABB) -> void:
 	tw.tween_interval(warte)
 	tw.tween_callback(func():
 		n.visible = true
-		main.play_sfx("wusch", b.get_center(), -4.0, 1.1))
+		main.play_sfx("schwung", b.get_center(), -7.0, 1.1))
 	tw.tween_property(n, "transform", ziel, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func():
 		n.remove_meta("show_ziel")

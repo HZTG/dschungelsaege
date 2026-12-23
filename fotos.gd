@@ -116,7 +116,7 @@ func _hoch(an: bool) -> void:
 		_look_setzen(look)
 		sucher.visible = true
 		_pose_melden(KAMERA_POSE)
-		main.play_sfx("klack", null, -8.0, 1.8)
+		main.play_sfx("ticktack", null, -4.0, 1.0)
 	else:
 		_modus_setzen(0)
 		_pose_melden(0)
@@ -384,7 +384,7 @@ func blitz(pos: Vector3) -> void:
 	var tw := l.create_tween()
 	tw.tween_property(l, "light_energy", 0.0, 0.25)
 	tw.tween_callback(l.queue_free)
-	main.play_sfx("klack", pos, -3.0, 2.2)
+	main.play_sfx("kamera", pos, -3.0, 1.0)
 
 
 ## Was ist gerade im Sucher? Freund > Kapi > Begleiter > Affe > Baum

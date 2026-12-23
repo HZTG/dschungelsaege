@@ -28,17 +28,17 @@ const LIEDER := [
 		["mei|ne Axt kommt mit zum Baum.", "F4 F4 A4 A4 G4 F4 D4-2", false],
 		["O|pa ruft noch aus dem Haus:", "E4 E4 G4 G4 A4 G4 C5-2", false],
 		["Früh|stück gibt's sonst nur im Traum!", "B4 A4 G4 F4 E4 D4 C4-2", false],
-		["Hau ruck, hau ruck, kip|pe um!", "C5 A4 C5 A4 G4 G4 E4-2", true],
+		["Hau ruck, hau ruck, kip|pe um!", "C5 A4 B4 G4 A4 G4 E4-2", true],
 		["Und der gan|ze Wald macht: Bumm!", "F4 F4 A4 A4 G4 F4 D4-2", true],
-		["Hau ruck, hau ruck, eins, zwei, drei,", "C5 A4 C5 A4 G4 A4 B4-2", true],
+		["Hau ruck, hau ruck, eins, zwei, drei,", "C5 A4 B4 G4 A4 C5 B4-2", true],
 		["und der Af|fe klatscht da|bei!", "C5 B4 A4 G4 A4 B4 C5-2", true],
 		["A|bends brennt das Feu|er klein,", "E4 E4 G4 G4 A4 G4 E4-2", false],
 		["al|le sum|men leis mit ein.", "F4 F4 A4 A4 G4 F4 D4-2", false],
 		["Mor|gen muss ich wie|der raus,", "E4 E4 G4 G4 A4 G4 C5-2", false],
 		["doch mein Bett, das lacht mich aus.", "B4 A4 G4 F4 E4 D4 C4-2", false],
-		["Hau ruck, hau ruck, kip|pe um!", "C5 A4 C5 A4 G4 G4 E4-2", true],
+		["Hau ruck, hau ruck, kip|pe um!", "C5 A4 B4 G4 A4 G4 E4-2", true],
 		["Und der gan|ze Wald macht: Bumm!", "F4 F4 A4 A4 G4 F4 D4-2", true],
-		["Hau ruck, hau ruck, eins, zwei, drei,", "C5 A4 C5 A4 G4 A4 B4-2", true],
+		["Hau ruck, hau ruck, eins, zwei, drei,", "C5 A4 B4 G4 A4 C5 B4-2", true],
 		["und der Af|fe klatscht da|bei!", "C5 B4 A4 G4 A4 B4 C5-2", true]]},
 	{"t": "Der Affe hat mein Brot", "wie": "Eine wahre Geschichte. Ein bisschen schneller.", "bild": "mu_akkordeon", "bpm": 112, "z": [
 		["Der Af|fe hat mein Brot ge|klaut,", "E4-0.5 A4 A4-0.5 C5 B4 A4-0.5 G4-0.5 A4-2 R-1", false],
@@ -339,7 +339,7 @@ func stand(ph: String, i: int, wer: Array, nt: Array) -> void:
 	if ph == "singt":
 		if ich_id() in wer and main.overlay_kind == "fk_" + str(name):
 			main.open_overlay("")
-		main.play_sfx("klatsch", node.global_position + Vector3(0, 1, 0), -4.0)
+		main.play_sfx("applaus", node.global_position + Vector3(0, 1, 0), -4.0)
 
 
 func taste() -> String:
@@ -584,7 +584,7 @@ func _frosch(k: int, delta: float, puls: float) -> void:
 		sagt(d, 1.75, tr(JURY_NAME[k]) + ": " + tr(LOB[0 if int(noten[k]) >= 8 else (1 if int(noten[k]) >= 5 else 2)][k]), 1.55 if k < 2 else 3.0)
 		if k == 2:
 			var summe: int = int(noten[0]) + int(noten[1]) + int(noten[2])
-			main.play_sfx("fanfare" if summe >= 22 else "klatsch", node.global_position, -2.0)
+			main.play_sfx("fanfare" if summe >= 22 else "applaus", node.global_position, -2.0)
 			for q in (3 if summe >= 22 else 1):
 				main.confetti_at(node.global_position + Vector3(randf_range(-1.5, 1.5), 2.6, randf_range(-1.5, 1.5)))
 	(d.kelle as Node3D).position.y = lerpf(-0.5, 0.1, ease(hoch, 0.3))

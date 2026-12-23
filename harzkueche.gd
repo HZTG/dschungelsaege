@@ -171,7 +171,7 @@ func koch_fx(was: String) -> void:
 			ruehr_t = 0.8
 			main.play_sfx("platsch", p, -12.0, 0.6)
 		"raus":
-			main.play_sfx("pop", p, 0.0, 0.8)
+			main.play_sfx("blubber", p, 4.0, 0.8)
 			main.confetti_at(p)
 			sagen("Schnell benutzen, Harz hält nicht ewig!")
 

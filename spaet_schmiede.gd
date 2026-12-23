@@ -141,10 +141,10 @@ func griff_fx(n: int, k: int) -> void:
 func kapitel_fx(k: int) -> void:
 	match k:
 		1:
-			ton("zisch", mitte(), 4.0, 0.7)
+			ton("dampf", mitte(), 8.0, 0.7)
 		2:
 			fall = 0.0
-			ton("wusch", mitte(), 6.0, 0.4)
+			ton("schwung", mitte(), 3.0, 0.8)
 		3:
 			gross = REGEN
 			ton("sz_stern", mitte(), 6.0, 0.7)
@@ -295,7 +295,7 @@ func wieder_fx(was: String, d: Array) -> void:
 			stern_o.y = main._ground_y(stern_o, 0.0)
 			flug = 0.0
 			ruhe = RUHE_S
-			ton("wusch", stern_o, 8.0, 0.4)
+			ton("schwung", stern_o, 5.0, 0.8)
 			if not headless and main._flat(main.local_player.global_position).distance_to(mitte()) < 60.0:
 				main.notify_local("Ein Stern hat dich gehört! Er fällt an den Waldweg. Der bunte Vogel zeigt dir, wohin.")
 				main.funktionen.wegvogel.zeig(stern_o)
@@ -306,7 +306,7 @@ func wieder_fx(was: String, d: Array) -> void:
 		"w_leg":
 			stern_z = "amboss"
 			hiebe = 0
-			ton("klack", _amboss(), 2.0, 0.7)
+			ton("amboss", _amboss(), -3.0, 0.7)
 		"w_hieb":
 			hiebe = d[0]
 			tut_t = 0.35

@@ -39,7 +39,7 @@ func feiern(titel: String, g: bool) -> void:
 		return
 	los.rpc(titel, g)
 	if g and not main.band_pause() and (not main.juke.playing or main.juke.auto):
-		var lied: Dictionary = main.juke.SONGS[3]  # When the Saints
+		var lied: Dictionary = main.juke.SONGS[7]  # Alle hüpfen, Baum fällt
 		main.play_song_z.rpc(lied.t, main.juke.SATZ.packen(main.juke.text_notes(lied.n, lied.bpm)), "Fritz", 0)
 
 
@@ -64,7 +64,7 @@ func los(titel: String, g: bool) -> void:
 	if headless:
 		return
 	main.notify_local((tr("Großes Fest am Lagerfeuer!") if g else tr("Applaus im Camp!")) + " " + tr(titel))
-	main.play_sfx("klatsch", main.FIRE_POS + Vector3(0, 1.5, 0), 2.0)
+	main.play_sfx("applaus", main.FIRE_POS + Vector3(0, 1.5, 0), 2.0)
 
 
 func _process(delta: float) -> void:

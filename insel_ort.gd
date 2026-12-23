@@ -338,6 +338,7 @@ func _feuer_bauen(i: int) -> void:
 		insel.kiste(Vector3(1.8, 0.5, 0.5), Vector3(cos(a), 0, sin(a)) * 2.5 + Vector3(0, 0.25, 0), n, -a + PI / 2.0)
 	feuer.append({"n": n, "holz": t.call("FeuerHolz", n), "flamme": t.call("Feuer", n, Vector3.ZERO, 0.0, 1.0, false), "licht": _licht(Vector3(0, 1.4, 0), Color(1.0, 0.6, 0.25), 11.0, 3.0, n),
 		"rauch": insel.d.spaet.dinge.values()[0].staub(Vector3(0, 1.4, 0), Color(1.0, 0.7, 0.3), 10, 1.4, Vector3(0, 2.2, 0), 0.25, 0.07, 0.0, n)})
+	main.eigenklang.dauer("l_feuer", feuer.back().flamme, Vector3(0, 0.6, 0), -5.0)
 
 
 ## Für die Überfahrt: so sieht die Insel von weitem aus
@@ -831,7 +832,7 @@ func req(was: String, i: int) -> void:
 func feuer_fx(i: int) -> void:
 	if headless or node == null:
 		return
-	main.play_sfx("zisch", M + FEUER[i], 2.0, 0.8)
+	main.play_sfx("feuerzeug", M + FEUER[i], 6.0, 0.9)
 	main.chips(M + FEUER[i] + Vector3(0, 0.8, 0), Color(1, 0.6, 0.2), 20)
 	zeigen()
 

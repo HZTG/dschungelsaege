@@ -441,7 +441,7 @@ func lied_fx(z: int) -> void:
 		return
 	da[z].nick = 1.4
 	main.confetti_at((da[z].n as Node3D).position + Vector3(0, 2.2, 0))
-	main.play_sfx("klatsch", (da[z].n as Node3D).position, -4.0)
+	main.play_sfx("applaus", (da[z].n as Node3D).position, -4.0)
 	main.overlay_auffrischen()
 
 

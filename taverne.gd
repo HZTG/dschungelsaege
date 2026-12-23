@@ -30,7 +30,7 @@ const BRING := {"banane": [2, 5], "kokos": [2, 4], "melone": [1, 3], "harz": [3,
 const MOTIVE := {"affe": "einem Affen", "baum": "einem Baum", "freund": "einem Freund", "kapi": "einem Kapi", "tier": "einem Begleiter-Tier"}
 const AUFTRAG_ARTEN := ["bring", "bring", "foto", "spende", "kapi", "ernte"]
 const RUF_JE := 5
-const MELODIE := [0, 4, 7, 9, 7, 4, 2, 4, 5, 9, 12, 9, 7, 4, 2, 0]
+const MELODIE := [0, 0, 7, 5, 4, 0, -3, 0, 5, 5, 9, 7, 4, 2, -5, 0]
 
 var node: Node3D
 var innen: Node3D
@@ -132,8 +132,9 @@ func trinken_fx(s: int, i: int) -> void:
 		tw.tween_method(func(t: float): krug.global_position = von.lerp(ziel, t) + Vector3(0, sin(t * PI) * 0.8, 0), 0.0, 1.0, 0.5)
 		tw.tween_callback(func():
 			krug.queue_free()
+			main.play_sfx("schluck", ziel, -2.0)
 			main.float_text(ziel + Vector3(0, 0.6, 0), "Prost!", Color(1, 0.85, 0.4), 60))
-	main.play_sfx("klack", von, -4.0, 1.3)
+	main.play_sfx("prost", von, -6.0, 1.0)
 	_sagen(wirt, ["Zum Wohl!", "Lass es dir schmecken!", "Geht aufs Haus! ...Nein, Spaß."][randi() % 3])
 
 

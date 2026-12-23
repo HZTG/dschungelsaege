@@ -279,7 +279,7 @@ func _bauen_zeigen(i: int) -> void:
 	for j in 6:   # Schlag für Schlag wächst es
 		tw.tween_interval(BAU_S / 6.0 - 0.2)
 		tw.tween_callback(func():
-			main.play_sfx("klopf", o, 0.0, 0.9 + 0.06 * j)
+			main.play_sfx("hammer", o, -7.0, 0.9 + 0.06 * j)
 			main.chips(o + Vector3(0, 0.5, 0), Color(0.8, 0.6, 0.35), 14))
 		tw.tween_property(n, "scale:y", (j + 1) / 6.0, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func():

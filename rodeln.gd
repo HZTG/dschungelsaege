@@ -432,7 +432,7 @@ func druck(an: bool) -> void:
 	if an and schwung_cd <= 0.0:
 		schwung = 0.9
 		schwung_cd = 3.0
-		main.play_sfx("wusch", null, -5.0, 1.2)
+		main.play_sfx("schwung", null, -8.0, 1.2)
 
 
 func _process(delta: float) -> void:
