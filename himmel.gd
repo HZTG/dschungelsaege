@@ -597,10 +597,10 @@ func posen() -> void:
 		var p := einschlag(main._polar(4, 1.0, 0.5))
 		main._pose(p + Vector3(1.2, 0, 4.4), p + Vector3(0, 0.4, 0), -0.32)
 		main.zonen.sofort(p)
-	var bruno_ := func(t: float) -> void:
+	var bruno_ := func(t: float, von: Vector3) -> void:
 		vor.call()
 		main.prog["him"] = {"p": [], "s": 1, "n": 2, "b": []}
-		main._pose(_st().global_transform * Vector3(4.0, 0.3, 5.7), _amboss(), -0.02)
+		main._pose(_st().global_transform * von, _amboss(), -0.05)
 		if t >= 0.0:
 			fx("gib", [3])
 			show_t = t
@@ -622,8 +622,8 @@ func posen() -> void:
 		nah_.call(1)
 		main.zonen.sofort(beete[1].p)
 	main.shot_posen.append(["hi_krater", stein_])
-	main.shot_posen.append(["hi_bruno", bruno_.bind(-1.0)])
-	main.shot_posen.append(["hi_schmieden", bruno_.bind(1.0)])
+	main.shot_posen.append(["hi_bruno", bruno_.bind(-1.0, Vector3(1.9, 0.3, 4.9))])
+	main.shot_posen.append(["hi_schmieden", bruno_.bind(1.0, Vector3(2.7, 0.3, 4.7))])
 	main.shot_posen.append(["hi_blumen", blume_])
 	main.shot_posen.append(["hi_blumen_b", func():
 		main.event_left = float(main.EVENTS.finsternis.secs) * 0.55
