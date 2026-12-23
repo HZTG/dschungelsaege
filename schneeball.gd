@@ -235,10 +235,13 @@ func _pinguine_host(d: float) -> void:
 
 
 func _host(delta: float) -> void:
+	var vorher := leute.size()
 	leute = leute.filter(func(l): return main._player(l[0]) != null and im_ort(main._player(l[0]).global_position).length() < 24.0)
 	if leute.is_empty() or not insel.fahrt.is_empty():
 		stand.rpc("", [], [0, 0])
 		return
+	if leute.size() != vorher:
+		leute_fx.rpc(leute)
 	match phase:
 		"warte":
 			if uhr > warte:
@@ -283,8 +286,23 @@ func _ende() -> void:
 
 # ---------------------------------------------------------------- Alle Rechner
 
+## Host: jemand kommt mitten im Spiel dazu
+func fuer_neue(id: int) -> void:
+	if not phase in ["", "ende"]:
+		stand.rpc_id(id, phase, leute, punkte_, mauer)
+
+
+
+## Jemand ist gegangen: ein Pinguin springt ein, bei allen
 @rpc("authority", "call_local", "reliable")
-func stand(ph: String, wer: Array, pu: Array) -> void:
+func leute_fx(wer: Array) -> void:
+	leute = wer
+	if not headless and node != null and phase in ["bau", "kampf"]:
+		_pings_neu()
+
+
+@rpc("authority", "call_local", "reliable")
+func stand(ph: String, wer: Array, pu: Array, ma := []) -> void:
 	phase = ph
 	leute = wer
 	punkte_ = pu.duplicate()
@@ -292,6 +310,8 @@ func stand(ph: String, wer: Array, pu: Array) -> void:
 	liegt = {}
 	if ph == "bau" or ph == "":
 		mauer = [[1, 1, 1, 1, 1], [1, 1, 1, 1, 1]]
+	if not ma.is_empty():
+		mauer = ma.duplicate(true)
 	if headless or node == null:
 		return
 	_mauer_zeigen()

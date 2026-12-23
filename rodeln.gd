@@ -366,6 +366,13 @@ func _werten() -> void:
 
 # ---------------------------------------------------------------- Alle Rechner
 
+## Host: jemand kommt mitten im Spiel dazu
+func fuer_neue(id: int) -> void:
+	if not phase in ["", "ende"]:
+		stand.rpc_id(id, phase, leute, [])
+
+
+
 var platzierung: Array = []
 
 @rpc("authority", "call_local", "reliable")

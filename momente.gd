@@ -45,8 +45,10 @@ func knipsen(id: int, warte: float) -> void:
 	if headless:
 		return
 	await get_tree().create_timer(clampf(warte, 0.0, 12.0)).timeout
-	while knipst:
+	while knipst and is_inside_tree():  # der Host hört vielleicht gerade auf
 		await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	var cam: Camera3D = main.get_viewport().get_camera_3d()
 	if cam == null:
 		return
