@@ -372,8 +372,7 @@ static func kreis_nah(p: Vector3, r: float) -> bool:
 
 ## Steht p vor einem Ort, also zwischen ihm und dem, der von der Straße draufschaut? Dort verdeckt eine Laterne Tür, Tafel oder Schild.
 static func davor(p: Vector3) -> bool:
-	for k in PLAN:
-		var e: Array = PLAN[k]
+	for e in PLAN.values() + BAU.values():
 		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
 		var vorn := -float(e[4]) * 0.5 - l.y
 		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < maxf(5.0, tuerweg(e)):

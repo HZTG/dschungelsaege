@@ -265,7 +265,9 @@ func ladebild() -> void:
 	t.text = "TREE'S A CROWD"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var l: Label = main._lbl(v, roundi(20 * gr), Color(1, 0.95, 0.85))
-	l.text = "Tipp: " + LADE_TIPPS[k]
+	l.text = main.tipps.fuers_laden() if main.tipps and main.funktionen else "Tipp: " + LADE_TIPPS[k]
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 900.0 * gr
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var tag: String = main.funktionen.rueckkehr.lade_zeile() if main.funktionen else ""
 	if tag != "":  # Update 162: Tag 14, 326 Bäume
