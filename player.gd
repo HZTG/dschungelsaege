@@ -795,7 +795,7 @@ func _update_visuals(delta: float) -> void:
 			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
 			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
 				kapi.kopf.rotation.x = -0.95
-	if main.draussen and main.draussen.bahn.auf_bank(peer_id):  # Update 172: Bank in der Waldbahn
+	if main.draussen and main.draussen.bahn.auf_bank(peer_id) or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id):  # Update 172: Bank in der Waldbahn, Update 182: Stuhl im Haus
 		leg_l.rotation.x = -1.25
 		leg_r.rotation.x = -1.25
 	if gliding:  # Arme hoch an den Gleiter
@@ -885,7 +885,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 
 func _idle_anim(delta: float, moved: float) -> void:
 	var k := minf(1.0, delta * 6.0)
-	var busy: bool = moved > 0.5 or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
+	var busy: bool = moved > 0.5 or main.funktionen and main.funktionen.hausbesuch.sitzt.has(peer_id) or chopping or riding or gliding or emote_t > 0.0 or schleicht or main.schleichen.haelt(peer_id) or (is_local() and main.schrank and main.schrank.aktiv)  # Update 88: im Kleiderschrank nicht hinsetzen
 	if cheer_t > 0.0:
 		cheer_t -= delta
 		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
@@ -985,7 +985,7 @@ func _local_move(delta: float) -> void:
 		return
 	if main.funktionen and main.funktionen.bandtour.faehrt_mich(self, delta):  # Update 172: hinten auf dem Bandwagen
 		return
-	if main.funktionen and (main.funktionen.team.haelt(self, delta) or main.funktionen.festwiese.haelt(self)) \
+	if main.funktionen and (main.funktionen.team.haelt(self, delta) or main.funktionen.festwiese.haelt(self) or main.funktionen.hausbesuch.haelt(self)) \
 			or main.draussen and main.draussen.insel.wrack.schwimmt(self, delta):  # Update 161: Huckepack, Wippe, Flug in den Teich; Update 166: tauchen
 		return
 	if main.kreativ.flug and ride_t < 0.0:
@@ -1153,6 +1153,8 @@ func _axt_frei() -> bool:
 	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
 		return false
 	if auge_k < 1.0:  # Update 165: Affenpfoten und Winzlinge halten keine Axt
+		return false
+	if main.funktionen and (main.funktionen.einrichten.hand != "" or not main.funktionen.hausbesuch.mein.is_empty()):  # Update 182: Möbel in der Hand oder auf dem Sofa
 		return false
 	if main.build_mode or (main.dorf and main.dorf.modus != ""):  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
 		return false

@@ -252,7 +252,7 @@ func halten(i: int) -> void:
 func ton(k: int, dauer: int) -> void:
 	var s: int = main._sender()
 	var jetzt := Time.get_ticks_msec()
-	if k < 0 or k > 7 or not haelt.has(s) or (s != main._my_id() and jetzt - int(ton_ms.get(s, -999)) < 25):
+	if k < 0 or k > 7 or not haelt.has(s) or (s != main._my_id() and jetzt - int(ton_ms.get(s, -999)) < 25 and ton_i.get(s) == k):  # zwei Tasten auf einmal sind erlaubt
 		return
 	ton_ms[s] = jetzt
 	ton_i[s] = k
