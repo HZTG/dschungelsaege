@@ -77,7 +77,11 @@ func moment() -> void:
 	print("PROBE ENDE Zone ", main.unlocked_zone)
 	var tor: Node = main.draussen.wald.tor
 	var z := ENDE + 1
-	if tor.headless or not main.film.kann():
+	for i in 60:  # läuft gerade noch ein anderer Film (Kapitel 1), kommt dieser danach
+		if not main.film.an:
+			break
+		await get_tree().create_timer(0.5).timeout
+	if tor.headless or not main.in_game or not main.film.kann():
 		main.notify_local("Hier geht das ganze Spiel weiter. Eure Welt kommt einfach mit. In Zone 1 bis 5 könnt ihr weiterspielen.")
 		return
 	var k: int = tor.naechstes(z, main.local_player.global_position)
@@ -140,10 +144,35 @@ func moment() -> void:
 
 ## zonentor.bauen: die Tafel am Tor zu Zone 6 ist in der Probe das Schild. [Überschrift, Text] oder leer
 func tafel(z: int) -> Array:
-	return ["HIER GEHT ES WEITER", "Im ganzen Spiel öffnet sich dieses Tor. Eure Welt kommt mit."] if welt and z == ENDE + 1 else []
+	return ["HIER GEHT ES WEITER", "Im ganzen Spiel geht dieses Tor auf."] if welt and z == ENDE + 1 else []
 
 
-# ---------------------------------------------------------------- Prüfen (--selftest)
+# ---------------------------------------------------------------- Prüfen (--selftest, --probetest)
+
+## --probetest: Gastgeber (--host) stellt die Welt auf Zone 5, der Gast (--join) schlägt die Hecke auf. Beide melden, was bei ihnen gilt.
+func _ready() -> void:
+	if not "--probetest" in OS.get_cmdline_user_args() or Engine.has_meta("probetest"):
+		return
+	Engine.set_meta("probetest", true)
+	while not main.in_game or main.players_node.get_child_count() < 2:
+		await get_tree().process_frame
+	await get_tree().create_timer(3.0).timeout
+	if multiplayer.is_server():
+		main.prog["waechter"] = main.MAX_ZONE
+		main.prog["lvl"] = main.MAX_LVL - 1
+		main.unlocked_zone = ENDE
+		main._send_team(0, "")
+	await get_tree().create_timer(3.0).timeout
+	if not multiplayer.is_server():
+		main.req_buy.rpc_id(1, "zone")
+	await get_tree().create_timer(3.0).timeout
+	print("PROBETEST %s hier=%s welt=%s zone=%d gesehen=%s ziel=%s" % ["host" if multiplayer.is_server() else "gast", hier, welt, main.unlocked_zone, gesehen(), main.hud2.quests.naechstes().id if main.hud2 and main.hud2.quests else "-"])
+	if multiplayer.is_server():
+		main.save_game()
+		await get_tree().create_timer(4.0).timeout
+	get_tree().quit()
+
+
 
 func selbsttest() -> Array:
 	var f := []
@@ -174,6 +203,13 @@ func selbsttest() -> Array:
 	m.req_buy("zone")   # dieselbe Welt im ganzen Spiel: das Tor geht auf
 	if m.unlocked_zone != ENDE + 1 or not darf(m.MAX_ZONE) or zu():
 		f.append("probe: in der ganzen Version geht es nicht weiter")
+	for z in [ENDE, ENDE + 1]:  # Spielstand der Probe geht in beiden auf, einer von später nur in der ganzen Version
+		m.unlocked_zone = z
+		m.save_game()
+		for p in [true, false]:
+			hier = p
+			if (sperre(m.save_path) != "") != (p and z > ENDE):
+				f.append("probe: Welt in Zone %d, Probe %s: falsch gesperrt" % [z, p])
 	for p in DirAccess.get_files_at("user://"):
 		if p.begins_with("probe_test"):
 			DirAccess.remove_absolute("user://" + p)
