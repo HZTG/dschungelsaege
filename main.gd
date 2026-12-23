@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 157  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 158  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -2624,10 +2624,15 @@ func tree_pos(i: int) -> Vector3:
 	return Vector3(t_pos[i].x, 0, t_pos[i].y)
 
 
+const HOLZ_DIE := ["Kiefer", "Mangrove", "Ufermangrove", "Schneetanne"]
 func tree_name(i: int) -> String:
 	if t_zone[i] == 0:
 		return "Hain-Bambus"
-	return ("Junger " if t_size[i] == 0 else ("Dicker " if t_size[i] == 2 else "")) + ZONES[t_zone[i]].wood
+	var holz: String = ZONES[t_zone[i]].wood
+	if t_size[i] == 1:
+		return holz
+	var e := "e " if holz in HOLZ_DIE else ("es " if holz.ends_with("holz") or holz in ["Teak", "Mahagoni"] else "er ")  # die Kiefer, das Teak, der Bambus
+	return ("Jung" if t_size[i] == 0 else "Dick") + e + holz
 
 
 ## Fuer den Spieler: was steht da vor mir?
@@ -5535,7 +5540,7 @@ func _update_goal() -> void:
 	elif won and blades_now() >= 3:
 		tip = "Tipp: Am Ur-Altar gibt's %d goldene Sägeblätter für eine neue Saison." % blades_now()
 	else:  # Update 51: wechselnde Tipps, auch zu den neuen Sachen
-		var tips := ["Tipp: Hau auf die helle, aufgeplatzte Stelle in der Rinde. Das zählt dreifach!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
+		var tips := ["Tipp: Hau auf die rote, aufgeplatzte Stelle in der Rinde. Das zählt dreifach!", "Tipp: Auf den Wiesen stehen bunte Sprungpilze. Drauflaufen = hoch fliegen!",
 			"Psst... im Dschungel sind 10 Gummi-Enten versteckt (%d gefunden). Hör aufs Quaken!" % (leben.enten_found().size() if leben else 0),
 			"Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!", "Tipp: In der Baumeister-Hütte steht für jede Station ein Modelltisch. Schau ihn an und drück [E], dann baut der Baumeister die Station größer.",
 			"Tipp: Trag einen Helfer in den Wald und setz ihn ab: dort fällt er Bäume und bringt die Stämme weg.",
@@ -7591,8 +7596,6 @@ func _server_tick(delta: float) -> void:
 	if autosave_acc >= AUTOSAVE_SECONDS:
 		autosave_acc = 0.0
 		save_game()
-		if not kreativ.an:
-			notify_local("Automatisch gespeichert.")
 	if double_until > 0.0:
 		double_until = maxf(0.0, double_until - delta)
 		if double_until == 0.0:
@@ -9820,6 +9823,8 @@ func _einstellungen_lesen() -> void:
 		cfg.sprache = 1
 	if "--englisch" in OS.get_cmdline_user_args():  # Kontrollbilder
 		cfg.sprache = 1
+	elif "--deutsch" in OS.get_cmdline_user_args():
+		cfg.sprache = 0
 
 
 func _load_settings() -> void:
@@ -11711,6 +11716,9 @@ func _pose(p: Vector3, z: Vector3, pitch: float) -> void:
 func _shot() -> void:
 	var args := OS.get_cmdline_user_args()
 	await get_tree().create_timer(0.5).timeout
+	for a in args:
+		if a.begins_with("--fenster="):  # Kontrollbilder in echter Größe: --fenster=1920x1080
+			get_window().size = Vector2i(int(a.get_slice("=", 1).get_slice("x", 0)), int(a.get_slice("x", 1)))
 	if "--menuebild" in args and not in_game:
 		startmenu.posen()
 	if "--lowq" in args and sun:  # Prüfbilder: ohne Schatten geht das Rendern viel schneller
