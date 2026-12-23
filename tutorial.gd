@@ -482,6 +482,7 @@ func _tafel_bauen() -> void:
 	tafel_text.bbcode_enabled = true
 	tafel_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _tut_bbcode übersetzt schon
 	tafel_text.fit_content = true
+	tafel_text.custom_minimum_size.x = 508  # sonst rechnet der erste Moment mit Breite 0: haushohe leere Tafel
 	tafel_text.scroll_active = false
 	tafel_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING  # sonst rutschen beim Tippen ganze Wörter in die nächste Zeile
 	tafel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

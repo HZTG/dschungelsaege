@@ -173,6 +173,8 @@ func _gefaerbt(m: StandardMaterial3D, z: int) -> StandardMaterial3D:
 	var key := "%s%d" % [m.resource_name, z]
 	if not _farben.has(key):
 		var c: Color = main.ZONES[z].leaf if m.resource_name.begins_with("Leaf") else main.ZONES[z].bark
+		if m.resource_name.begins_with("BarkStur") and c.get_luminance() < 0.35:
+			c = c.lightened(0.22)  # Riesen mit dunkler Rinde: sonst geht ihr Gesicht im Stamm unter
 		var n := m.duplicate() as StandardMaterial3D
 		n.albedo_color = c.darkened(0.22) if m.resource_name.ends_with("Dunkel") else (c.lightened(0.3) if m.resource_name.ends_with("Hell") else c.lightened(0.12))
 		_farben[key] = n

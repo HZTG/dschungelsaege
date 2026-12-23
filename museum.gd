@@ -245,6 +245,16 @@ func bauen() -> void:
 	fk.teil(node, "museum", "Museum", Vector3.ZERO)  # Boden, Wände, Säulen, Kuppel: art/museum.py
 	innen = Node3D.new()  # alles, was auf dem Boden steht
 	innen.position.y = 0.06
+	if not headless:  # drinnen war es so dunkel, dass man die Funde kaum sah
+		var licht := OmniLight3D.new()
+		licht.position = Vector3(0, 3.6, -0.8)
+		licht.light_color = Color(1.0, 0.86, 0.62)
+		licht.light_energy = 1.6
+		licht.omni_range = 8.5
+		licht.distance_fade_enabled = true
+		licht.distance_fade_begin = 30.0
+		licht.distance_fade_length = 10.0
+		innen.add_child(licht)
 	node.add_child(innen)
 	fk.schild(node, "MUSEUM", Vector3(0, 3.92, -5.13), 64, Color(0.3, 0.2, 0.1))
 	# Vitrinen links (Fossilien) und rechts (Fundstücke), Glas oben drauf
