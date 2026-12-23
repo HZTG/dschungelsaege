@@ -6700,7 +6700,7 @@
 "Ruckel-Messung starten (F9)": "Start stutter check (F9)",
 "Ruckel-Messung beenden (F9)": "Stop stutter check (F9)",
 "Ruckel-Messung läuft. Spiel ganz normal weiter. F9 beendet sie.": "Stutter check is running. Just keep playing. F9 stops it.",
-"Die Messung ist fertig und kopiert. Du kannst sie jetzt mit Strg und V verschicken.": "The check is done and copied. You can now paste it with Ctrl and V.",
+"Die Messung ist fertig und kopiert. Du kannst sie jetzt einfügen und verschicken.": "The check is done and copied. You can now paste it and send it.",
 "Dschungelsäge Version %d, Ruckel-Messung über %d Sekunden": "Dschungelsäge version %d, stutter check over %d seconds",
 "Grafik-Stufe %d, höchstens %d Bilder pro Sekunde": "Graphics level %d, at most %d frames per second",
 "Im Schnitt %d Bilder pro Sekunde. 99 von 100 Bildern brauchten höchstens %d ms.": "On average %d frames per second. 99 of 100 frames took at most %d ms.",
@@ -6708,5 +6708,6 @@
 "%s: %d Bilder pro Sekunde, %d Ruckler": "%s: %d frames per second, %d stutters",
 "Die längsten Ruckler:": "The longest stutters:",
 "Kein einziger Ruckler.": "Not a single stutter.",
+"Start bis zum Menü: %.1f Sekunden. Welt laden: %.1f Sekunden": "Start to menu: %.1f seconds. Loading the world: %.1f seconds",
 "%d ms nach %d Sekunden, %s": "%d ms after %d seconds, %s"
 }

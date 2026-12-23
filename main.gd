@@ -300,8 +300,8 @@ const WEAPONS := [  # Update 85 (Adrian: "die Waffen sind kacke ... das ist ein 
 	{"name": "Flößerhaken", "price": 250000, "range": 26.0, "dmg": 2, "cd": 0.8, "zone": 6, "model": "Floesserhaken", "proj": "ProjHaken"},
 	{"name": "Keil-Armbrust", "price": 2000000, "range": 34.0, "dmg": 3, "cd": 0.9, "zone": 7, "model": "KeilArmbrust", "proj": "ProjKeil"},
 	{"name": "Harz-Spritze", "price": 20000000, "range": 28.0, "dmg": 3, "cd": 0.35, "zone": 9, "model": "HarzSpritze", "proj": "ProjHarz", "kleb": true},
-	{"name": "Stamm-Kanone", "price": 1500000000, "range": 45.0, "dmg": 7, "cd": 1.3, "zone": 12, "model": "StammKanone", "proj": "ProjStamm", "dreh": true},
-	{"name": "Sägen-Werfer", "price": 120000000000, "range": 50.0, "dmg": 12, "cd": 0.45, "zone": 15, "model": "SaegenWerfer", "proj": "ProjSaege", "zurueck": true},
+	{"name": "Stamm-Kanone", "price": 1500000000, "range": 45.0, "dmg": 7, "cd": 1.3, "zone": 13, "model": "StammKanone", "proj": "ProjStamm", "dreh": true},
+	{"name": "Sägen-Werfer", "price": 120000000000, "range": 50.0, "dmg": 12, "cd": 0.45, "zone": 19, "model": "SaegenWerfer", "proj": "ProjSaege", "zurueck": true},
 ]
 const ITEMS := {
 	"kokos": {"name": "Kokosnuss", "color": Color(0.55, 0.36, 0.2), "sell": 12, "use": "Schneller laufen (60 s)"},
@@ -683,6 +683,8 @@ func _ready() -> void:
 	var t0 := Time.get_ticks_msec()
 	_build_world()
 	print("Welt gebaut in ", Time.get_ticks_msec() - t0, " ms")
+	if not Engine.has_meta("start_ms"):
+		Engine.set_meta("start_ms", Time.get_ticks_msec())  # Programm-Start bis Menü, für die Ruckel-Messung (ruckel.gd)
 	_einstellungen_lesen()  # vor dem Menü: es zeigt Name, Aussehen und letzte Welt
 	_build_ui()
 	seele = preload("res://ui_seele.gd").new()  # Update 56: Fenster mit Seele
@@ -14974,13 +14976,12 @@ func _fill_upgrades() -> void:
 const MAX_LVL := 50
 
 
-var xp_knick := 20
-var xp_spaet := 1.025
+const XP_KNICK := 18      # Update 158: ab hier nur noch +0,5 % je Level (vorher ab 20 je +2,5 %), Ziel: Mega-Baum nach etwa 25 Stunden
+const XP_SPAET := 1.005
 
 
 func xp_need(lv: int) -> float:
-	# Update 145: ab Level 21 nur noch +2,5 % je Level, sonst dauerte Zone 18 elf Stunden und Zone 25 war nicht zu erreichen
-	return roundf(120.0 * pow(1.12, mini(lv, xp_knick)) * pow(xp_spaet, maxi(0, lv - xp_knick)))  # 1 XP je gefälltem Baum (auch Domino)
+	return roundf(120.0 * pow(1.12, mini(lv, XP_KNICK)) * pow(XP_SPAET, maxi(0, lv - XP_KNICK)))  # 1 XP je gefälltem Baum (auch Domino)
 
 
 ## Angezeigtes Level, das Zone z braucht (Zone 2 ab Level 2, Zone 25 ab Level 48)
