@@ -635,6 +635,7 @@ func req_wurf(score: int) -> void:
 	var s: int = main._sender()
 	var who: String = main._pname(s)
 	var hs: Dictionary = main.prog.get("axtwurf", {})
+	main.funktionen.kasduell.axt(s, score)  # Update 179
 	var g: float = score * 0.6 * main.zone_value(main.unlocked_zone) * main.mill_mult()
 	main.money += g
 	var txt := "Axtwerfen: %d Punkte, +%s Geld." % [score, main.fmt(g)]

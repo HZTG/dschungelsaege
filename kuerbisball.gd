@@ -35,6 +35,7 @@ var aff: Array = []             # Host: {p, v (Vector2), seite, tor (Torwart), i
 var aff_ort := PackedVector2Array()
 # Host
 var warte := 0.0
+var wertung := false            # zählt dieses Spiel gegen Kasimir?
 var send := 0.0
 var schiri_t := 12.0
 var vorher := {}                # Nummer -> [Ort, Tempo]
@@ -125,11 +126,19 @@ func schiessen(ri: Vector2, kraft: float) -> void:
 
 # ---------------------------------------------------------------- Affen
 
+## So viele Plätze einer Seite sind ohne Mitspieler. Gegen Kasimir sind beide Seiten gleich groß, auch zu viert
+func frei(s: int) -> int:
+	return maxi(0, (maxi(2, leute.size()) if kasi_da() else 2) - leute.filter(func(l): return int(l[1]) == s).size())
+
+
+func kasi_da() -> bool:
+	return fk.kasduell.art == "kuerbisball" and fk.kasduell.phase in ["lauf", "ende"]
+
+
 func _affen_neu() -> void:
 	aff = []
 	for s in 2:
-		var frei := 2 - leute.filter(func(l): return int(l[1]) == s).size()
-		for k in frei:
+		for k in frei(s):
 			aff.append({"p": Vector2.ZERO, "v": Vector2.ZERO, "seite": s, "tor": k == 0, "iss": randf_range(5.0, 11.0), "cd": 0.0})
 
 
@@ -154,6 +163,8 @@ func _affe_schritt(a: Dictionary, d: float) -> void:
 		ziel = b - Vector2(vor * 0.55, 0)
 		if (b.x - a.p.x) * vor < 0.2:  # steht falsch herum: erst um den Kürbis herum
 			ziel += Vector2(-vor * 0.6, 1.0 if a.p.y > b.y else -1.0)
+	if a.seite == 1 and kasi_da():
+		schnell *= lerpf(0.8, 1.25, fk.kasduell.staerke())
 	var hin: Vector2 = ziel - a.p
 	a.v = (a.v as Vector2).lerp(hin.limit_length(1.0) * schnell, minf(1.0, d * 5.0))
 	a.p = (a.p + a.v * d).clamp(Vector2(-LANG, -BREIT), Vector2(LANG, BREIT))
@@ -170,8 +181,11 @@ func req_dazu(s_: int) -> void:
 	var s: int = main._sender()
 	if not multiplayer.is_server() or not offen() or not phase in ["", "warte"] or not s_ in [0, 1] or not spieler_nah(s, 12.0):
 		return
+	var kasi: bool = fk.kasduell.im("kuerbisball")   # Update 179: ihr alle seid Blau, Kasimir ist Rot
+	if kasi:
+		s_ = 0
 	var l := leute.filter(func(x): return int(x[0]) != s)
-	if l.filter(func(x): return int(x[1]) == s_).size() >= 2:
+	if l.filter(func(x): return int(x[1]) == s_).size() >= (4 if kasi else 2):
 		main._tell(s, "Diese Seite ist schon voll.")
 		return
 	if phase == "":
@@ -213,6 +227,7 @@ func _host(delta: float) -> void:
 			if warte <= 0.0 or leute.size() >= 4:
 				spielzeit = 0.0
 				tore_n = [0, 0]
+				wertung = fk.kasduell.im("kuerbisball")
 				_affen_neu()
 				schiri_t = 9.0
 				_anstoss("lauf", -1)
@@ -291,6 +306,8 @@ func _ende(sieger: int) -> void:
 		main._give(l[0], "banane", 2 if int(l[1]) == sieger else 1)
 		main._tell(l[0], "Für dich: %s und Bananen." % main.fmt(g))
 	stand.rpc("ende", leute, tore_n, sieger)
+	if wertung:
+		fk.kasduell.gewertet("kuerbisball", tore_n[0], tore_n[1])
 	main._send_team(0, "Der Kürbis ist geplatzt! Es steht %d zu %d, niemand gewinnt." % tore_n if sieger < 0 else "Der Kürbis ist geplatzt! %s gewinnt %d zu %d." % [["Blau", "Rot"][sieger], tore_n[sieger], tore_n[1 - sieger]])
 
 
@@ -366,7 +383,7 @@ func _hinstellen() -> void:
 		if int(l[0]) == ich_id():
 			break
 		nr_ += int(int(l[1]) == s)
-	lp.global_position = wo(Vector3((-1.0 if s == 0 else 1.0) * 2.4, 0.15, -0.8 if nr_ == 0 else 1.4))
+	lp.global_position = wo(Vector3((-1.0 if s == 0 else 1.0) * 2.4, 0.15, [-0.8, 1.4, -2.6, 2.9][mini(nr_, 3)]))
 	var zu: Vector3 = node.global_basis * Vector3(1.0 if s == 0 else -1.0, 0, 0)
 	lp.yaw = atan2(-zu.x, -zu.z)
 	lp.velocity = Vector3.ZERO
@@ -490,15 +507,16 @@ func _bild(delta: float) -> void:
 	if rollt.length() > 0.2:
 		ball_n.global_rotate((node.global_basis * rollt).normalized(), rollt.length() * delta / R)
 	if affen.is_empty() and not aff_ort.is_empty():
-		var frei := [0, 0]
-		for l in leute:
-			frei[int(l[1])] += 1
 		var liste := []
 		for s in 2:
-			for k in 2 - frei[s]:
+			for k in frei(s):
 				liste.append([s, k])
 		for e in liste:
-			var f := FIG.bauen(main, node, "affe", Vector3.ZERO, 0.0, 0, "Hut_spaeher" if e[1] == 0 else "")
+			var f: Dictionary
+			if e[0] == 1 and kasi_da():
+				f = fk.rivale.figur_bauen(node, Vector3.ZERO, 0.0) if e[1] == 0 else FIG.bauen(main, node, "holz", Vector3.ZERO, 0.0, 2 + e[1], "Hut_koehler")
+			else:
+				f = FIG.bauen(main, node, "affe", Vector3.ZERO, 0.0, 0, "Hut_spaeher" if e[1] == 0 else "")
 			f["seite"] = e[0]
 			f["isst"] = false
 			_ring(f.n, e[0])
@@ -612,6 +630,8 @@ func prompt(t: Array) -> String:
 		return "Fußball mit einem Kürbis. Stell dich an ein Tor, wenn du mitspielen willst."
 	if not phase in ["", "warte"]:
 		return "Hier wird gerade gespielt. Pass auf den Kürbis auf!"
+	if fk.kasduell.im("kuerbisball"):
+		return "[E] Gegen Kasimir spielen"
 	return "[E] Für Blau spielen" if int(t[1]) == 0 else "[E] Für Rot spielen"
 
 
