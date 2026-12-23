@@ -71,7 +71,7 @@ func _host() -> void:
 	var anders := false
 	for p in main.players_node.get_children():
 		var wer := str(p.get("player_name"))
-		if wer == "" or wer == "<null>" or int(p.skin) < 0:
+		if wer == "" or wer == "<null>" or int(p.skin) < 0 or not p.bekannt():
 			continue
 		var e: Dictionary = leute().get(wer, {})
 		if e.is_empty() or int(e.sk) != int(p.skin) or str(e.bis) != Time.get_date_string_from_system():
@@ -323,6 +323,12 @@ func selbsttest() -> Array:
 	leute().Ole.bis = "2026-12-01"
 	if not "01.12" in antwort("Ole"):
 		f.append("mitspieler antwort " + antwort("Ole"))
+	var gast: Node3D = main._spawn_player(78)  # gerade verbunden, sein Name ist noch unterwegs
+	_host()
+	if leute().has(gast.player_name):
+		f.append("mitspieler: Hütte für einen Gast ohne Namen")
+	gast.free()
+	leute().erase(str(main.local_player.player_name))
 	_auffrischen()
 	if not huetten[0].haus.visible or huetten[0].form.disabled or huetten[2].haus.visible or not huetten[2].frei.visible or not bilder[2].n.visible or bilder[3].n.visible:
 		f.append("mitspieler huetten")

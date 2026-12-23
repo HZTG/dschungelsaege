@@ -33,6 +33,7 @@ var traegt := {}               # alle: Reiter -> [Träger, Art]
 var geklaut := {}              # alle: Opfer -> Dieb
 var hut_t := {}                # Host: Opfer -> Sekunden
 var tun := {}                  # alle: Spieler -> {art, t, dauer, ...} kleine Vorführung (Handschlag, Tanz, Zeigen, Pfeifen, Zuschauen)
+var dinge := {}                # alle: Spieler -> [art, Ding in der Hand]
 var bad := {}                  # nur ich: Flug in den Teich {t, von, mitte, raus}
 var staub := {}                # Host: Spieler -> gefällte Bäume seit dem Abschütteln
 var staub_s := {}              # alle: Spieler -> Schicht 0 bis 3
@@ -646,11 +647,17 @@ func schau_fx(peer: int, pid: int) -> void:
 		main.notify_local("%s setzt sich hin und schaut dir über die Schulter." % main._pname(peer))
 
 
+## Pfeife oder Paddel weglegen, wenn die Figur jetzt etwas anderes tut (tun wird oft einfach überschrieben)
+func _hand_leer(id: int, art: String) -> void:
+	if dinge.has(id) and str(dinge[id][0]) != art:
+		if is_instance_valid(dinge[id][1]):
+			dinge[id][1].queue_free()
+		dinge.erase(id)
+
+
 func _fertig(id: int) -> void:
-	var war: Dictionary = tun.get(id, {})
 	tun.erase(id)
-	if war.has("ding") and is_instance_valid(war.ding):
-		war.ding.queue_free()
+	_hand_leer(id, "")
 
 
 # ---------------------------------------------------------------- Körperhaltung: player._update_visuals ruft team.pose zum Schluss
@@ -688,8 +695,8 @@ func pose(p: Node3D) -> void:
 		"pfiff":
 			p.arm_l.rotation = Vector3(2.25, 0, 0.55)
 			p.head.rotation.x = 0.16 + sin(t * 26.0) * 0.03
-			if not d.has("ding") and not headless:
-				d.ding = fk.teil(p.head, "team", "Pfeife", Vector3(0, 0.02, -0.42))
+			if not dinge.has(id) and not headless:
+				dinge[id] = ["pfiff", fk.teil(p.head, "team", "Pfeife", Vector3(0, 0.02, -0.42))]
 		"wurf":
 			p.arm_r.rotation.x = 3.0 - 2.4 * smoothstep(0.0, 0.3, t)
 		"zappeln":
@@ -706,10 +713,10 @@ func pose(p: Node3D) -> void:
 			p.arm_l.rotation = Vector3(1.7 - h * 0.6, 0, 0.45)
 			p.arm_r.rotation = Vector3(1.0 + h * 0.5, 0, 0.1)
 			p.model.rotation.x = -0.12 - 0.2 * h
-			if d.get("ding") == null and not headless:
-				d.ding = fk.teil(p.model, "team", "Paddel", Vector3(0.42, 0.95, -0.45))
-			if d.get("ding"):
-				d.ding.rotation = Vector3(0.6 - 1.1 * h, 0, 0.22)
+			if not dinge.has(id) and not headless:
+				dinge[id] = ["paddel", fk.teil(p.model, "team", "Paddel", Vector3(0.42, 0.95, -0.45))]
+			if dinge.has(id):
+				dinge[id][1].rotation = Vector3(0.6 - 1.1 * h, 0, 0.22)
 		"schau":
 			sitzen(p, 0.42)
 			p.arm_l.rotation = Vector3(0.75, 0, 0.25)
@@ -975,6 +982,8 @@ func _process(delta: float) -> void:
 		d.t += delta
 		if d.t > d.dauer or main._player(id) == null:
 			_fertig(id)
+	for id in dinge.keys():
+		_hand_leer(id, str(tun.get(id, {}).get("art", "")))
 	for id in blasen.keys():
 		var b = blasen[id]
 		if not is_instance_valid(b):
@@ -1149,6 +1158,11 @@ func selbsttest() -> Array:
 		f.append("team: kein Platz für den Pfahl")
 	if ping_ok(1, Vector3(NAN, 0, 0)) or ping_ok(1, Vector3(9999, 0, 0)) or not ping_ok(1, lp.global_position) or ping_ok(1, lp.global_position):
 		f.append("team: Ping-Prüfung")
+	dinge[1] = ["pfiff", Node3D.new()]  # pfeifen und gleich danach zeigen: die Pfeife darf nicht im Gesicht bleiben
+	zeige(1, lp.global_position)
+	_process(0.0)
+	if dinge.has(1):
+		f.append("team: Pfeife bleibt hängen")
 	b.free()
 	for d in [tun, letzte, nahe, hut_t, staub]:
 		d.clear()

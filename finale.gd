@@ -404,6 +404,7 @@ func on_win(who: String) -> void:
 	if d.size() > 20:
 		d.remove_at(0)
 	main.prog["denkmal"] = d
+	main.draussen.insel.runde.gewonnen()  # Update 166: Sonderregeln
 	main.sync_prog.rpc(main.prog)
 
 

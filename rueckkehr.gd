@@ -107,7 +107,7 @@ func _host() -> void:
 		fk.momente.merken("Ziel für heute geschafft", 1.0)
 	for p in main.players_node.get_children():
 		var nm: String = p.player_name
-		if nm == "" or nm == "Jemand":
+		if nm == "" or nm == "Jemand" or not p.bekannt():
 			continue
 		if not da.has(p.peer_id) or not main.prog.da.has(nm):
 			da[p.peer_id] = true
