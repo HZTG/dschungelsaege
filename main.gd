@@ -756,6 +756,11 @@ func _ready() -> void:
 			_host(false)
 		elif arg.begins_with("--join="):
 			einladen.beitreten(arg.trim_prefix("--join="))
+		elif arg in ["--megazwei", "--megagast"]:
+			var mz: Node = load("res://mega_zwei.gd").new()
+			mz.main = self
+			mz.gast = arg == "--megagast"
+			add_child(mz)
 		elif arg == "--selftest":
 			cfg.tut = 99
 			_selftest.call_deferred()
