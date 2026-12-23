@@ -685,7 +685,7 @@ func gesperrt() -> bool:
 	if geht or text == "":
 		return false
 	main.notify_local(text)
-	main.play_sfx("klack", null, -10.0, 0.7)
+	main.play_sfx("kette", null, -10.0, 1.2)
 	return true
 
 

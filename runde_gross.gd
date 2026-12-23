@@ -392,7 +392,7 @@ class Rakete extends "res://runde_basis.gd":
 		if holz >= 3:
 			t = 0.0
 		if hoert():
-			ton("zisch", welt(OFEN))
+			ton("dampf", welt(OFEN), 4.0)
 			funken(OFEN, Color(1.0, 0.6, 0.2), 16)
 			if holz < 3:
 				sagen(["Mehr Holz! Der Mond ist weit weg.", "Noch ein Scheit! Es brodelt schon."][holz - 1], Vector3(2.6, 3.4, -2.2), 2.6)
@@ -509,7 +509,7 @@ class Theater extends "res://runde_basis.gd":
 			ton("glocke", welt(Vector3(0, 4, 0)), -2.0)
 			ton("wusch", welt(Vector3(0, 3, 0)), 0.0, 0.7)
 		else:
-			ton("klatsch", welt(Vector3(0, 1, -3)))
+			ton("applaus", welt(Vector3(0, 1, -3)))
 			for k in 3:
 				funken(Vector3(-2.5 + k * 2.5, 4.4, -0.4), [Color(1, 0.4, 0.4), Color(1, 0.85, 0.3), Color(0.5, 0.8, 1)][k], 8)
 

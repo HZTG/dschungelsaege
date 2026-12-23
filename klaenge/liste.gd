@@ -114,7 +114,6 @@ const LISTE := {
 	"z_kling": 1,
 	"z_summ": 1,
 	"ei_wehwah": 1,
-	"ei_moeh": 2,
 	"ei_mond": 1,
 	"bahn_puff": 4,
 	"bahn_zisch": 1,
@@ -132,5 +131,7 @@ const LISTE := {
 	"l_werk": 1,
 	"l_regen": 1,
 	"l_bienen": 1,
-	"l_zirpen": 1,
+	"kueken": 3,
+	"biber": 3,
+	"schere": 3,
 }

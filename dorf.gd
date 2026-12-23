@@ -56,7 +56,6 @@ func _ready() -> void:
 			_band()  # Pruef-Lauf: die Buehne mit allen Musikern mitpruefen (nichts darf ineinander stecken)
 			_spot_bauen()
 		return
-	_klaenge()
 	_band()
 	_dorf()
 	_markt()
@@ -86,43 +85,6 @@ func _schau(n: Node3D, ziel: Vector3) -> void:
 
 
 # ---------------------------------------------------------------- Klaenge
-
-func _klaenge() -> void:
-	var rate := 22050
-	# Kontrabass: zwei Samples (A1 und A2), damit kein Ton mehr als eine halbe Oktave hochgezogen wird
-	# (vorher ein A1 bis Faktor 2,8: Korpus und Finger wanderten mit, der Ton quaekte)
-	main.sfx["kontrabass"] = main._wav(_bass_wav(55.0, rate), rate)
-	main.sfx["kontrabass2"] = main._wav(_bass_wav(110.0, rate), rate)
-	# Marimba C5: Grundton + Obertoene bei 3.9x und 9.2x (Holzplatte), kurzer Schlegel-Knack
-	var n := int(rate * 1.1)
-	var m := PackedFloat32Array()
-	m.resize(n)
-	for i in n:
-		var t := float(i) / rate
-		var f := 523.25
-		m[i] = (sin(TAU * f * t) * exp(-t * 4.5) + sin(TAU * f * 3.93 * t) * exp(-t * 18.0) * 0.3
-			+ sin(TAU * f * 9.2 * t) * exp(-t * 60.0) * 0.12 + randf_range(-1, 1) * exp(-t * 400.0) * 0.1) * (1.0 - exp(-t * 900.0)) * 0.4
-	main.sfx["marimba"] = main._wav(m, rate)
-
-
-## Gezupfte Saite mit Grundton f0: Obertoene klingen schneller ab, weicher Finger-Anschlag, Holz-Bauch (fest bei 98 Hz)
-static func _bass_wav(f0: float, rate: int) -> PackedFloat32Array:
-	var n := int(rate * 1.6)
-	var s := PackedFloat32Array()
-	s.resize(n)
-	var ph := [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-	for i in n:
-		var t := float(i) / rate
-		var f := f0 * (1.0 + 0.006 * exp(-t * 25.0))  # Saite zieht beim Anschlag kurz hoch (nur 10 Cent, 40 ms)
-		var v := 0.0
-		for k in range(1, 8):
-			ph[k - 1] += TAU * f * k * (1.0 + 0.0002 * k * k) / rate  # leichte Saiten-Steifigkeit (7. Oberton +17 Cent statt +67)
-			v += sin(ph[k - 1]) * pow(k, -1.2) * exp(-t * (1.4 + 1.1 * k))
-		var bauch := sin(TAU * 98.0 * t) * exp(-t * 9.0) * 0.12
-		var finger := sin(TAU * 38.0 * t) * exp(-t * 35.0) * 0.5 + randf_range(-1, 1) * exp(-t * 180.0) * 0.12
-		s[i] = (v * (1.0 - exp(-t * 300.0)) + bauch + finger) * 0.42
-	return s
-
 
 func _pool(parent: Node3D, out: Array) -> void:
 	for i in 4:
@@ -659,7 +621,7 @@ func _treffer() -> void:
 			bd = d
 			best = i
 	if best < 0:
-		main.play_sfx("klack", null, -10.0, 0.8)
+		main.play_sfx("slap", null, -10.0, 0.8)
 		m_combo = 0
 		_fb("Zu früh!")
 		return

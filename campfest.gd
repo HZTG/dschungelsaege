@@ -64,7 +64,7 @@ func los(titel: String, g: bool) -> void:
 	if headless:
 		return
 	main.notify_local((tr("Großes Fest am Lagerfeuer!") if g else tr("Applaus im Camp!")) + " " + tr(titel))
-	main.play_sfx("klatsch", main.FIRE_POS + Vector3(0, 1.5, 0), 2.0)
+	main.play_sfx("applaus", main.FIRE_POS + Vector3(0, 1.5, 0), 2.0)
 
 
 func _process(delta: float) -> void:

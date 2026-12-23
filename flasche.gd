@@ -47,6 +47,7 @@ func bauen() -> void:
 	node.name = "FlaschenBach"
 	main.add_child(node)
 	modell("BachBett")
+	main.eigenklang.dauer("l_bach", node, Vector3.ZERO, -3.0)
 	wasser = fk.kiste(node, Vector3(6.3, 0.04, 1.9), Vector3(0.1, 0.14, 0), Color(0.3, 0.66, 0.78))
 	var m := ShaderMaterial.new()
 	m.shader = Shader.new()
@@ -138,7 +139,7 @@ func req_lesen() -> void:
 func brief_fx(i: int) -> void:
 	if headless:
 		return
-	main.play_sfx("pop", null, -4.0, 0.8)
+	main.play_sfx("papier", null, 0.0, 0.9)
 	brief = i
 	fk.oeffnen(self, wo(PULT + Vector3(0, 1.0, 0)))
 

@@ -55,7 +55,7 @@ func oeffnen(kind: String, wo: Vector3) -> void:
 	var tw := panel.create_tween().set_parallel()
 	tw.tween_property(self, "pop", 1.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.tween_property(panel, "modulate:a", 1.0, 0.14)
-	main.play_sfx("pop", null, -6.0, 0.75)
+	main.play_sfx("papier", null, -2.0, 0.8)
 
 
 ## Wo das Fenster hängt: am eigenen Baum, sonst an der Station; von weit weg geöffnet: vor dem Spieler
@@ -456,7 +456,7 @@ func _gewaehlt(eintraege: Array) -> Dictionary:
 
 func _waehlen(id: String) -> void:
 	wahl[_platz_key()] = id
-	main.play_sfx("klack", null, -10.0, 1.3)
+	main.play_sfx("holzblock", null, -10.0, 1.0)
 	fuellen()
 
 

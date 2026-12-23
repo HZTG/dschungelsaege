@@ -167,11 +167,11 @@ class Stumpf extends "res://verb_ding.gd":
 			ton("klopf", welt(LUKE), -4.0, 0.9)
 		elif was == "ruck":
 			sagen(["Moment mal. Das klingt hohl!", "Da ist ein Spalt!", "Gleich geht er auf!"][clampi(int(d[0]) - 1, 0, 2)], LUKE + Vector3(0, 1.4, 0))
-			ton("creak", welt(LUKE), 0.0, 0.8)
+			ton("tuer", welt(LUKE), -6.0, 0.8)
 			funken(LUKE, Color(0.5, 0.62, 0.3), 14)
 		else:
 			ton("rumpel", welt(LUKE), 0.0, 0.9)
-			ton("creak", welt(LUKE), 2.0, 0.5)
+			ton("tuer", welt(LUKE), -4.0, 0.7)
 			sagen("Unter dem Stumpf führt eine Leiter nach unten!", LUKE + Vector3(0, 2.4, 0), 4.0)
 			for i in 3:
 				funken(LUKE + Vector3(0, 0.3 * i, 0), Color(1.0, 0.85, 0.45), 18)
@@ -337,7 +337,7 @@ class Versteck extends "res://verb_ding.gd":
 	func fx(was: String, d: Array) -> void:
 		match was:
 			"truhe":
-				ton("creak", welt(TRUHE), 0.0, 0.7)
+				ton("tuer", welt(TRUHE), -6.0, 0.9)
 				ton("fanfare", null_ort(), -6.0)
 				sagen("Murmeln, eine Schleuder und ganz viel Taschengeld!", TRUHE + Vector3(0, 1.9, 0.3), 5.0)
 				for i in 4:
@@ -351,7 +351,7 @@ class Versteck extends "res://verb_ding.gd":
 					return
 				spielt = LIED.size() * 0.34 + 0.6
 				for i in LIED.size():
-					spaeter(0.34 * i, func(): ton("ping", welt(UHR), -6.0, pow(2.0, LIED[i] / 12.0) * 0.8))
+					spaeter(0.34 * i, func(): ton("spieluhr", welt(UHR), -6.0, pow(2.0, LIED[i] / 12.0) * 0.8))
 
 	func null_ort() -> Vector3:
 		return welt(Vector3(0, 1.5, 0))

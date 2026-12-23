@@ -132,8 +132,9 @@ func trinken_fx(s: int, i: int) -> void:
 		tw.tween_method(func(t: float): krug.global_position = von.lerp(ziel, t) + Vector3(0, sin(t * PI) * 0.8, 0), 0.0, 1.0, 0.5)
 		tw.tween_callback(func():
 			krug.queue_free()
+			main.play_sfx("schluck", ziel, -2.0)
 			main.float_text(ziel + Vector3(0, 0.6, 0), "Prost!", Color(1, 0.85, 0.4), 60))
-	main.play_sfx("klack", von, -4.0, 1.3)
+	main.play_sfx("prost", von, -6.0, 1.0)
 	_sagen(wirt, ["Zum Wohl!", "Lass es dir schmecken!", "Geht aufs Haus! ...Nein, Spaß."][randi() % 3])
 
 

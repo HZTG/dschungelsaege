@@ -1218,7 +1218,7 @@ func _lehr_wurf(m: Vector3) -> void:
 		l.rotation.x += 0.12, 0.0, 1.0, 0.7)
 	tw.tween_callback(func():
 		l.queue_free()
-		main.play_sfx("klack", z, -10.0, 0.9))
+		main.play_sfx("kiste", z, -14.0, 0.9))
 
 
 # ================================================================ Tipps-Pult und Buch
@@ -1260,7 +1260,7 @@ func oeffnen() -> void:
 	main.open_overlay("tippbuch")
 	aktiv = true
 	_buch_bauen()
-	main.play_sfx("creak", null, -8.0, 1.6)
+	main.play_sfx("papier", null, -8.0, 0.8)
 
 
 func _seiten() -> void:
@@ -1551,7 +1551,7 @@ func blaettern(d: int) -> void:
 	var neu := clampi(spread + d, 0, max_spread())
 	if neu == spread or flip or (vp_l == null and handy_blatt == null):
 		return
-	main.play_sfx("pop", null, -10.0, 1.6 if d > 0 else 1.4)
+	main.play_sfx("papier", null, -6.0, 1.0)
 	if handy_blatt:
 		spread = neu
 		_handy_seite()

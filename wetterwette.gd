@@ -280,7 +280,7 @@ func _vorhang_auf() -> void:
 		return
 	var s: Node3D = symbole[h][1]
 	s.visible = true
-	main.play_sfx("wusch", vorhang.global_position, -6.0, 1.3)
+	main.play_sfx("stoff", vorhang.global_position, -8.0, 0.8)
 	var tw := vorhang.create_tween()
 	tw.tween_property(vorhang, "scale:y", 0.08, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
 	tw.tween_interval(6.0)

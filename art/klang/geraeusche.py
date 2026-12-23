@@ -35,7 +35,7 @@ def _(i):
     return raum(s, 0.12, 0.10)
 
 
-@klang("pop", 4, -23)
+@klang("pop", 4, -20)
 def _(i):       # Korken aus dem Astloch: hohl, weich, rund
     t = zeit(0.16)
     f = (360 + 40 * i) * (1 + 0.9 * np.exp(-t / 0.012))
@@ -404,7 +404,7 @@ def muenze(f, v=1.0):
     return moden(0.5, [(f, 0.11, 0.6), (f * 1.52, 0.085, 0.6), (f * 2.17, 0.05, 0.45), (f * 2.9, 0.03, 0.3), (f * 0.52, 0.02, 0.3)], streu=0.02) * v
 
 
-@klang("coin", 5, -24)
+@klang("coin", 5, -21)
 def _(i):       # zwei Münzen fallen aufeinander: Metall, keine Melodie
     s = leer(0.6)
     dazu(s, muenze(u(2350, 2900)), 0, 0.9)
@@ -527,7 +527,7 @@ def _(i):       # ein einzelner Ton (C5), damit Spieluhren, Glockenpilze und Rä
     return raum(stab(C5, 1.3, 0.4) + 0.25 * glas(C5 * 2, 0.25, 1.3), 0.5, 0.12)
 
 
-@klang("ping", 1, -23)
+@klang("ping", 1, -21)
 def _(i):       # Hinweis: zwei Holzzungen, Quarte hoch
     s = leer(0.9)
     dazu(s, stab(note(74), 0.8, 0.2), 0, 0.8)
@@ -1041,7 +1041,7 @@ def _(i):       # etwas Großes kippt und schlägt auf
     return raum(s, 0.5, 0.14, 3000)
 
 
-@klang("donner", 3, -15)
+@klang("donner", 3, -17)
 def _(i):       # Blitz reißt, dann rollt es davon
     s = leer(4.2)
     if i < 2:
@@ -1061,7 +1061,7 @@ def _(i):       # Feuerwerk steigt
     return s + 0.12 * np.sin(ph) * bogen(n, [(0, 0), (0.3, 1), (1, 0)])
 
 
-@klang("feuerwerk", 3, -16)
+@klang("feuerwerk", 3, -17)
 def _(i):       # Knall am Himmel, dann knistert es
     s = leer(2.0)
     dazu(s, bums(0.6, 160, 58, 0.09, 0.02), 0, 1.1)
@@ -1145,11 +1145,6 @@ def tuba(l, noten, wackel=0.0):
     ph = 2 * np.pi * np.cumsum(f) / SR
     kr = np.minimum(1, t / 0.03) * np.minimum(1, (l - t) / 0.06)
     return sum(np.sin(k * ph) * kr ** (0.5 + 0.3 * k) * np.exp(-0.33 * (k - 1)) for k in range(1, 12)) * 0.5
-
-
-@klang("ei_moeh", 2, -18)
-def _(i):       # Tröte ohne Lust
-    return tuba(0.55, [(0, 47 + 2 * i), (0.3, 48 + 2 * i), (1, 42)], 0.3) + 0.0
 
 
 @klang("ei_mond", 1, -22)
@@ -1321,18 +1316,35 @@ def _(i):
     return schleife(s)
 
 
-@klang("l_zirpen", 1, -29, True)
-def _(i):       # Nacht: Grillen verschieden weit weg
-    sek = 8.4
-    s = leer(sek)
-    for f, takt, v in [(4050, 0.72, 1.0), (3720, 0.93, 0.6), (4400, 1.1, 0.4), (3500, 0.6, 0.25)]:
-        a = u(0, 0.5)
-        while a < sek - 0.4:
-            for k in range(3):
-                t = zeit(0.07)
-                dazu(s, np.sin(2 * np.pi * f * t) * (0.6 + 0.4 * np.sin(2 * np.pi * 90 * t)) * np.sin(np.pi * t / 0.07), a + k * 0.095, v)
-            a += takt * u(0.95, 1.05)
-    return schleife(s)
+@klang("kueken", 3, -23)
+def _(i):       # piep piep, gleitet nach unten
+    s = leer(0.6)
+    for k in range(2 + i % 2):
+        t = zeit(0.085)
+        f = u(3300, 3900) * (1 + 0.16 * np.sin(np.pi * np.minimum(1, t / 0.05)) - 1.8 * t)
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        dazu(s, (np.sin(ph) + 0.18 * np.sin(2 * ph)) * np.sin(np.pi * t / 0.085) ** 0.7, k * u(0.14, 0.18), u(0.7, 1.0))
+    return raum(s, 0.2, 0.08)
+
+
+@klang("biber", 3, -21)
+def _(i):       # Nagezähne in Holz, dann ein zufriedenes Brummeln
+    s = leer(1.0)
+    a = 0.0
+    for k in range(7 + i):
+        dazu(s, holz(u(900, 1250), 0.01, 0.9, 0.05) + knall(0.05, 0.004, 1200, 7000) * 0.5, a, u(0.5, 1.0))
+        a += u(0.05, 0.07)
+    dazu(s, stimme(0.32, [(0, 210), (0.4, 260 + 25 * i), (1, 180)], [(0, 380, 1050, 2400), (1, 300, 900, 2300)], [(0, 0), (0.2, 1), (0.7, 0.8), (1, 0)], 0.35, 0.05), a + 0.05, 0.6)
+    return s
+
+
+@klang("schere", 3, -23)
+def _(i):       # zwei Klingen gleiten übereinander und schnappen zu
+    s = leer(0.4)
+    n = int(0.12 * SR)
+    dazu(s, rauschen(0.12, 3200 + 400 * i, 9000) * np.linspace(0.1, 1, n) ** 1.5, 0, 0.5)
+    dazu(s, moden(0.25, [(2900 + 210 * i, 0.03, 0.5), (4700 + 300 * i, 0.022, 0.5), (7100, 0.012, 0.3)]) + knall(0.25, 0.002, 2000, 0), 0.118, 0.8)
+    return s
 
 
 # ================================================================ backen

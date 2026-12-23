@@ -105,7 +105,7 @@ class Hof extends "res://verb_ding.gd":
 		funken(TUER + Vector3(0, 0.4, -0.5), Color(0.35, 0.62, 0.25), 26)
 		sagen(["Schnipp!", "Schnapp!", "Die Tür geht auf!"][clampi(n_ - 1, 0, 2)], TUER + Vector3(0, 0.9, -1.0), 2.5)
 		if n_ == 3:
-			ton("creak", welt(TUER), 2.0, 0.6)
+			ton("tuer", welt(TUER), -4.0, 0.6)
 
 	func target() -> Array:
 		if x() == 0:
@@ -238,7 +238,7 @@ class Garten extends Hof:
 		var oben := P(BEETE[k], 4.0, 1.9)
 		if blumen[k].visible:
 			sagen(tr(h.BLUMEN[k][0]) + ": " + tr(h.BLUMEN[k][1]), oben, 5.0)
-			ton("ping", welt(oben), -6.0, h.KLANG[k])
+			ton("spieluhr", welt(oben), -6.0, h.KLANG[k])
 			funken(oben - Vector3(0, 0.8, 0), h.FARBE[k], 8)
 		else:
 			sagen("Hier fehlt eine Blume. Sie geht nur auf, wenn es mitten am Tag dunkel wird.", oben, 5.0)
@@ -263,7 +263,7 @@ class Garten extends Hof:
 			sagen("Alle fünf Blumen sind da. Das Wasser fängt an zu leuchten.", o, 5.0)
 			for i in 10:
 				spaeter(0.25 * i, func():
-					ton("ping", welt(o), -3.0, main.draussen.himmel.KLANG[i % 5] * (1.0 if i < 5 else 2.0))
+					ton("spieluhr", welt(o), -3.0, main.draussen.himmel.KLANG[i % 5] * (1.0 if i < 5 else 2.0))
 					funken(P(i * 36.0, 1.0, 0.6), main.draussen.himmel.FARBE[i % 5], 14))
 		else:
 			ton("platsch", welt(Vector3(0, 0.3, 0)), -8.0, 1.4)
@@ -387,7 +387,7 @@ class Murmel extends Hof:
 		if lauf_t >= DAUER:
 			lauf_t = -1.0
 			ton("pop", welt(kugel.position), 2.0)
-			ton("ping", welt(kugel.position), 0.0, 1.2)
+			ton("z_kling", welt(kugel.position), 3.0, 1.2)
 			funken(kugel.position + Vector3(0, 0.2, 0), Color(1.0, 0.85, 0.4), 18)
 
 	func wunsch(s: int, was: String, _i: int) -> void:

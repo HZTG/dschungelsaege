@@ -12,7 +12,6 @@ var main: Node
 func _ready() -> void:
 	_bus()
 	aufgabe = WorkerThreadPool.add_task(_klaenge_rechnen)
-	main.sfx["kasse"] = main._wav(preload("res://klang.gd").chime(22050, [392.0, 523.3, 659.3, 784.0, 1046.5], 0.055, 0.7, 0.42), 22050)
 	for i in 2:
 		bett_pl.append(_leise())
 		pad_pl.append(_leise())

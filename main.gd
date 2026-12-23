@@ -784,7 +784,6 @@ func _ready() -> void:
 			_shot.call_deferred()
 
 
-
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST and not in_game:  # im Hauptmenü: erst die offene Tafel zu, dann das Spiel
 		if startmenu and startmenu.seite != "":
@@ -1882,7 +1881,12 @@ func _build_world() -> void:
 	ground.add_child(gmi)
 	add_child(ground)
 
-	_build_sfx()
+	EIGENKLANG.laden(self)  # Update 187: gebackene Klänge, Erkennungsmelodie, Dauer-Klänge an Orten
+	eigenklang = EIGENKLANG.new()
+	eigenklang.name = "Eigenklang"
+	eigenklang.main = self
+	add_child(eigenklang)
+	eigenklang.dauer("l_feuer", null, FIRE_POS + Vector3(0, 0.6, 0), -5.0)
 	var outer := Node3D.new()
 	add_child(outer)
 	_build_wall(ZR[MAX_ZONE] + 1.0, Color(0.1, 0.35, 0.12), outer)
@@ -1911,7 +1915,6 @@ func _build_world() -> void:
 	laster.bauen()
 	schmiede2.bauen()  # Update 106
 	welt6.bauen()  # Update 115
-	stoerer.bauen()  # C7
 	totems.bauen()
 	spiel.bauen()
 	berufe.bauen()
@@ -3563,65 +3566,6 @@ func _spawn_random_special(type: String, near := Vector3.INF) -> int:
 
 # ---------------------------------------------------------------- Sound (selbst erzeugt, keine Dateien)
 
-func _build_sfx() -> void:
-	if DisplayServer.get_name() == "headless":
-		return
-	var rate := 22050
-	sfx["chop"] = _wav(_synth_hit(rate, 180.0, 0.14, 0.0), rate)
-	sfx["crit"] = _wav(_synth_hit(rate, 230.0, 0.35, 1.0), rate)
-	sfx["fall"] = _wav(_synth_fall(rate), rate)
-	sfx["coin"] = _wav(_synth_tones(rate, [1320.0, 1760.0], 0.09, 0.25), rate)
-	sfx["buy"] = _wav(_synth_tones(rate, [660.0, 880.0, 1100.0, 1320.0], 0.07, 0.2), rate)
-	sfx["pop"] = _wav(_synth_tones(rate, [700.0, 1000.0], 0.03, 0.05), rate)
-	sfx["ping"] = _wav(_synth_tones(rate, [988.0, 1480.0], 0.08, 0.25), rate)
-	sfx["alarm"] = _wav(_synth_alarm(rate), rate)
-	sfx["bird"] = _wav(_synth_bird(rate), rate)
-	var cr := PackedFloat32Array()  # v18: Holz knarzt, bevor der Baum faellt
-	cr.resize(int(rate * 0.7))
-	var ph := 0.0
-	for i in cr.size():
-		var t := float(i) / rate
-		ph += TAU * (70.0 + 50.0 * sin(t * 9.0)) / rate
-		var saw := fmod(ph, TAU) / TAU * 2.0 - 1.0
-		var tick := 1.0 if fmod(t, 0.045) < 0.004 else 0.25  # ruckelndes Knarzen
-		cr[i] = saw * tick * minf(1.0, t * 8.0) * exp(-t * 2.2) * 0.45
-	sfx["creak"] = _wav(cr, rate)
-	_build_sfx_v33(rate)
-	if sbau:
-		sbau.klaenge(rate)
-	if welt3:
-		welt3.klaenge(rate)
-	if welt6:
-		welt6.klaenge(rate)
-	if holz2:
-		holz2.klaenge(rate)
-	var ki := PackedFloat32Array()  # Update 40: Affen-Kichern "hihihi"
-	ki.resize(int(rate * 0.75))
-	for i in ki.size():
-		var t := float(i) / rate
-		var syl := fmod(t, 0.125) / 0.125
-		var f := 1500.0 - t * 700.0 + sin(t * 70.0) * 60.0
-		ki[i] = sin(TAU * f * t) * sin(syl * PI) * (1.0 - t / 0.75) * 0.35
-	sfx["kicher"] = _wav(ki, rate)
-	var bg := PackedFloat32Array()  # Update 41: Bongo-Trommel
-	bg.resize(int(rate * 0.22))
-	var bph := 0.0
-	for i in bg.size():
-		var t := float(i) / rate
-		bph += TAU * (150.0 + 120.0 * exp(-t * 30.0)) / rate
-		bg[i] = (sin(bph) + randf_range(-0.15, 0.15) * exp(-t * 60.0)) * exp(-t * 16.0) * 0.6
-	sfx["bongo"] = _wav(bg, rate)
-	_build_sfx_percussion(rate)
-	_build_sfx_band(rate)
-	preload("res://klang.gd").build(self, rate)  # Update 58: warme Gluecks-Klaenge
-	var pl := PackedFloat32Array()  # Gitarren-Zupfer fuer das Faultier
-	pl.resize(int(rate * 0.9))
-	for i in pl.size():
-		var t := float(i) / rate
-		pl[i] = (sin(TAU * 220.0 * t) + 0.5 * sin(TAU * 440.0 * t) + 0.25 * sin(TAU * 660.0 * t)) * exp(-t * 5.0) * 0.3
-	sfx["pluck"] = _wav(pl, rate)
-
-
 func _wav(s: PackedFloat32Array, rate: int) -> AudioStreamWAV:
 	var w := AudioStreamWAV.new()
 	w.format = AudioStreamWAV.FORMAT_16_BITS
@@ -3632,66 +3576,6 @@ func _wav(s: PackedFloat32Array, rate: int) -> AudioStreamWAV:
 		b.encode_s16(i * 2, int(clampf(s[i], -1.0, 1.0) * 30000.0))
 	w.data = b
 	return w
-
-
-func _synth_hit(rate: int, f: float, len: float, ding: float) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * len))
-	for i in s.size():
-		var t := float(i) / rate
-		var v := randf_range(-1.0, 1.0) * exp(-t * 45.0) * 0.55 + sin(TAU * f * t) * exp(-t * 22.0) * 0.75
-		v += ding * sin(TAU * 1250.0 * t) * exp(-t * 9.0) * 0.35
-		s[i] = v
-	return s
-
-
-func _synth_fall(rate: int) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * 1.3))
-	for i in s.size():
-		var t := float(i) / rate
-		var v := randf_range(-1.0, 1.0) * exp(-t * 12.0) * 0.5 * (0.6 + 0.4 * sin(t * 90.0))  # Knacken
-		if t > 0.95:
-			var u := t - 0.95
-			v += sin(TAU * 55.0 * u) * exp(-u * 7.0) * 0.9 + randf_range(-1.0, 1.0) * exp(-u * 18.0) * 0.4  # Rumms
-		s[i] = tanh(v) * 0.8  # rund statt abgeschnitten (Spitze war 1,23)
-	return s
-
-
-func _synth_tones(rate: int, freqs: Array, step: float, tail: float) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	var total := step * freqs.size() + tail
-	s.resize(int(rate * total))
-	for i in s.size():
-		var t := float(i) / rate
-		var k := mini(int(t / step), freqs.size() - 1)
-		var u := t - k * step
-		s[i] = sin(TAU * freqs[k] * t) * exp(-u * 10.0) * 0.45
-	return s
-
-
-func _synth_alarm(rate: int) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * 1.4))
-	for i in s.size():
-		var t := float(i) / rate
-		var f := 440.0 if int(t / 0.35) % 2 == 0 else 587.0
-		var v := sin(TAU * f * t) + 0.4 * sin(TAU * f * 2.0 * t) + 0.2 * sin(TAU * f * 3.0 * t)
-		s[i] = v * 0.3 * minf(1.0, (1.4 - t) * 4.0)
-	return s
-
-
-func _synth_bird(rate: int) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * 0.45))
-	var ph := 0.0
-	for i in s.size():
-		var t := float(i) / rate
-		var f := 2800.0 + 900.0 * sin(t * 60.0) + 400.0 * sin(t * 7.0)
-		ph += TAU * f / rate
-		var env := sin(clampf(fmod(t, 0.15) / 0.15, 0.0, 1.0) * PI)
-		s[i] = sin(ph) * env * 0.18
-	return s
 
 
 ## musik = true: Band-Ton, genau gestimmt (keine Zufalls-Verstimmung), auf dem Band-Bus mit Begrenzer
@@ -4004,6 +3888,8 @@ func _build_camp() -> void:
 	water_wheel.mesh = glb_mesh("res://models/saegewerk.glb", "Wasserrad")
 	water_wheel.position = glb_pos("res://models/saegewerk.glb", "Wasserrad")
 	st.add_child(water_wheel)
+	eigenklang.dauer("l_rad", water_wheel, Vector3.ZERO, -4.0)
+	eigenklang.dauer("l_werk", water_wheel, Vector3.ZERO, -5.0, func(): return saw_busy > 0.0)
 	sawdust_pile = _mesh(_cyl(0.0, 1.5, 0.9, 7), o + Vector3(1.6, 0.45, -2.2), Color(0.93, 0.8, 0.55), st)  # v30 Saegemehl-Berg waechst mit
 	sawdust_pile.scale = Vector3.ONE * 0.6
 	_build_price_board(st)
@@ -4193,7 +4079,7 @@ func take_photo() -> void:
 	var path := "user://fotos/foto_%s.png" % Time.get_datetime_string_from_system().replace(":", "-")
 	get_viewport().get_texture().get_image().save_png(path)
 	ui_root.visible = true
-	play_sfx("ping", null, 0.0, 1.6)
+	play_sfx("kamera", null, 3.0, 1.0)
 	notify_local("Foto gespeichert: " + ProjectSettings.globalize_path(path))
 
 
@@ -5184,6 +5070,7 @@ func menu_s() -> float:
 @rpc("authority", "call_local", "reliable")
 func show_ende(who: String) -> void:
 	ende_who = who
+	eigenklang.abspann()
 	play_fanfare()
 	finale.start_flight()  # Update 61: Endflug mit Abspann, danach die Ende-Seite
 
@@ -7555,7 +7442,7 @@ func spin_wheel(gut: bool = true) -> void:
 			return
 		for c in [Color(1, 0.3, 0.3), Color(1, 0.85, 0.2), Color(0.3, 0.8, 0.4), Color(0.3, 0.6, 1), Color(0.9, 0.4, 0.9)]:
 			chips(wheel.global_position, c, 8)
-		play_sfx("coin", wheel.global_position, 2.0, 1.0))
+		play_sfx("geldregen", wheel.global_position, 6.0, 1.0))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -13938,7 +13825,7 @@ func book_add(key: String) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func play_fanfare() -> void:
-	play_sfx("coin", null, -8.0, 1.5)
+	eigenklang.gross()  # Update 187: die eigene Melodie
 	if local_player and is_instance_valid(local_player):
 		confetti_at(local_player.global_position + Vector3(0, 2.5, 0))
 
@@ -14314,8 +14201,8 @@ func set_event(k: String, secs: float) -> void:
 @rpc("authority", "call_local", "unreliable")
 func lightning(pos: Vector3) -> void:
 	event_flash = 1.0
-	play_sfx("fall", pos, 4.0, 0.45)
-	play_sfx("crit", pos, 0.0, 0.5)
+	play_sfx("donner", pos, -2.0, 1.0)
+	play_sfx("knack", pos, -5.0, 0.6)
 	var bolt := MeshInstance3D.new()
 	bolt.mesh = _cyl(0.15, 0.4, 40.0, 5)
 	var m := StandardMaterial3D.new()
@@ -14813,7 +14700,7 @@ func fish_start() -> void:
 	fish_mark.visible = false
 	fish_state = "cast"
 	fish_t = 0.6
-	play_sfx("pop", fish_spot, -4.0, 0.6)
+	play_sfx("angel", fish_spot, 0.0, 1.0)
 	fish_msg = ""
 
 
@@ -14836,7 +14723,7 @@ func fish_pull() -> void:
 		"bite":
 			req_fish.rpc_id(1)
 			chips(fish_bob.global_position, Color(0.6, 0.85, 1.0), 18)
-			play_sfx("pop", fish_bob.global_position, 0.0, 1.4)
+			play_sfx("spritz", fish_bob.global_position, 4.0, 1.0)
 			_fish_jump(fish_bob.global_position)
 			fish_stop("")
 
@@ -15155,7 +15042,7 @@ func level_fx(lv: int, text: String) -> void:
 @rpc("authority", "call_local", "unreliable")
 func lucky_fx(pos: Vector3) -> void:
 	float_text(pos + Vector3(0, 2, 0), "GLÜCKS-BÜNDEL x10!", Color(1, 0.85, 0.2), 90)
-	play_sfx("crit", pos, 0.0, 1.4)
+	play_sfx("funkeln", pos, 0.0, 1.0)
 
 
 ## Host: Holz-Bank zahlt jede Minute Zinsen. Deckel: höchstens so viel wie 150 Stämme je Stufe, sonst bringt die Bank mehr als das Fällen (Prüf-Spieler: 15 K gegen 5 K pro Minute)
@@ -16272,10 +16159,6 @@ var fritz_tab := 0               # 0 Fritz' Lieder, 1 Deine Lieder, 2 Bibliothek
 
 
 func _juke_setup() -> void:
-	eigenklang = preload("res://eigenklang.gd").new()  # Update 187
-	eigenklang.name = "Eigenklang"
-	eigenklang.main = self
-	add_child(eigenklang)
 	juke = preload("res://jukebox.gd").new()
 	add_child(juke)
 	juke.setup(self, sloth)
@@ -17354,7 +17237,7 @@ func _firework_launch(start: Vector3) -> void:
 	tail.spread = 25.0
 	rk.add_child(tail)
 	tail.emitting = true
-	play_sfx("zisch", start, -6.0, 0.8)
+	play_sfx("rakete", start, -2.0, 1.0)
 	var top := start + Vector3(randf_range(-6, 6), 34.0, randf_range(-6, 6))
 	var tw := create_tween()
 	tw.tween_property(rk, "global_position", top, 2.0).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
@@ -17437,8 +17320,7 @@ func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 	var tw := create_tween()
 	tw.tween_property(li, "light_energy", 0.0, 1.2)
 	tw.tween_callback(li.queue_free)
-	play_sfx("fall", pos, 8.0 * size, 0.35 + 0.15 * stage)
-	play_sfx("crit", pos, 4.0, 0.5)
+	play_sfx("feuerwerk", pos, 8.0 * size - 6.0, 0.9)
 	if stage == 0:
 		event_flash = maxf(event_flash, 0.35)
 		_shake_near(pos, 0.25, 120.0)
@@ -17448,7 +17330,7 @@ func _firework_burst(pos: Vector3, size: float, stage: int) -> void:
 			get_tree().create_timer(0.9 + randf() * 0.7 + 0.3 * stage).timeout.connect(func(): _firework_burst(to, size * 0.55, stage + 1))
 	else:  # Knister-Knister zum Schluss
 		for i in 3:
-			get_tree().create_timer(0.3 + i * 0.15).timeout.connect(func(): play_sfx("pop", pos, -2.0, randf_range(1.5, 2.5)))
+			get_tree().create_timer(0.3 + i * 0.15).timeout.connect(func(): play_sfx("knack", pos, 0.0, randf_range(1.5, 2.5)))
 
 
 func _firework_dud(p: Node3D, pos: Vector3) -> void:
@@ -17779,7 +17661,7 @@ func meteor_fx(pos: Vector3, dur := 2.2) -> void:
 	tw.tween_property(rock, "position", pos + Vector3(0, 1, 0), dur).set_ease(Tween.EASE_IN)
 	tw.tween_callback(func():
 		event_flash = 1.0
-		play_sfx("fall", pos, 6.0, 0.4)
+		play_sfx("donner", pos, 0.0, 1.1)
 		chips(pos + Vector3(0, 1, 0), Color(1, 0.6, 0.2), 40)
 		_shake_near(pos, 0.8, 60.0))
 	tw.tween_property(m, "emission_energy_multiplier", 0.0, 4.0)
@@ -18303,7 +18185,7 @@ func _resin_drip(pos: Vector3) -> void:
 
 
 func axe_stuck_fx(pos: Vector3) -> void:
-	play_sfx("crit", pos, -2.0, 0.55)
+	play_sfx("klopf", pos, -5.0, 0.6)
 	float_text(pos + Vector3(0, 0.6, 0), "Steckt fest!", Color(1, 0.55, 0.3), 60)
 	if local_player:
 		local_player.shake(0.12)
@@ -18360,53 +18242,29 @@ func _clack(pos: Vector3, vol := 1.0) -> void:
 	play_sfx("klack", pos, linear_to_db(vol) - 3.0, randf_range(0.85, 1.2))
 
 
-## Schritte klingen je nach Boden: Gras, Erde (Camp und Weg) oder Holz (auf Bauteilen)
+## Schritte klingen je nach Boden: Gras, Erde (Camp und Weg), Holz (auf Bauteilen), Update 187: Stein, Sand und Schnee
+const BODEN_ART := {14: "sand", 15: "stein", 16: "stein", 17: "stein"}
+
+
 func footstep(pos: Vector3, speed: float) -> void:
 	var kind := "gras"
 	var f := _flat(pos)
-	if pos.y > 0.25:
+	var zn := zone_at(f)
+	if cave_of(pos) >= 0:
+		kind = "stein"
+	elif f.z < -1500.0 and draussen and draussen.insel.winterlich():  # Winterinsel: nur der Steg ist aus Holz
+		kind = "holz" if f.z > -1857.0 else "schnee"
+	elif f.distance_to(INSELN[3].pos) < INSELN[3].r:
+		kind = "schnee"
+	elif pos.y > 0.25:
 		kind = "holz"
+	elif f.distance_to(INSELN[2].pos) < INSELN[2].r:
+		kind = "stein"
 	elif LP.auf_strasse(f) or (absf(f.z - CENTER.z) < 2.8 and absf(f.x - CENTER.x) < 82.0):
 		kind = "erde"
+	elif zn in BODEN_ART:
+		kind = BODEN_ART[zn]
 	play_sfx("step_" + kind, null, -16.0 + minf(speed, 10.0) * 0.4, randf_range(0.85, 1.15))
-
-
-func _build_sfx_v33(rate: int) -> void:
-	sfx["klack"] = _wav(_synth_knock(rate, [520.0, 780.0, 1150.0], 0.22, 0.25), rate)
-	sfx["perfekt"] = _wav(_synth_tones(rate, [1046.0, 1568.0], 0.05, 0.25), rate)
-	sfx["step_holz"] = _wav(_synth_knock(rate, [140.0, 260.0], 0.12, 0.5), rate)
-	sfx["step_gras"] = _wav(_synth_step(rate, 0.11, 0.35, 0.92), rate)
-	sfx["step_erde"] = _wav(_synth_step(rate, 0.09, 0.6, 0.6), rate)
-	sfx["bell"] = _wav(_synth_bell(rate), rate)
-	sfx["schnurr"] = _wav(_synth_purr(rate), rate)
-
-
-## Holz-Klopfen: ein paar schnell abklingende Resonanzen plus ein kurzer Anschlag
-func _synth_knock(rate: int, freqs: Array, len: float, noise: float) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * len))
-	for i in s.size():
-		var t := float(i) / rate
-		var v := randf_range(-1.0, 1.0) * exp(-t * 90.0) * noise
-		for k in freqs.size():
-			v += sin(TAU * freqs[k] * t) * exp(-t * (28.0 + 14.0 * k)) * (0.5 / (k + 1))
-		s[i] = v * 0.8
-	return s
-
-
-## Schritt: gefiltertes Rauschen (Gras weich, Erde knirschig)
-func _synth_step(rate: int, len: float, crunch: float, smooth: float) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * len))
-	var lp := 0.0
-	for i in s.size():
-		var t := float(i) / rate
-		var n := randf_range(-1.0, 1.0)
-		if randf() < 0.02 * crunch:
-			n *= 4.0  # Kruemel
-		lp = lp * smooth + n * (1.0 - smooth)
-		s[i] = lp * minf(1.0, t * 300.0) * exp(-t * 30.0) * 1.6
-	return s
 
 
 # ---- Eichhoernchen: sitzen am Stamm, klettern hoch, fluechten vor dir und vor fallenden Baeumen
@@ -18926,33 +18784,6 @@ func _pet_cat(c: Dictionary) -> void:
 	float_text(c.node.global_position + Vector3(0, 1.0, 0), ["<3", "Schnurr...", "Miau!", "<3 <3"][randi() % 4], Color(1, 0.5, 0.65), 56)
 
 
-## Messingglocke: Grundton + unharmonische Obertoene, lang ausklingend
-func _synth_bell(rate: int) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * 2.2))
-	var parts := [[523.0, 1.0, 1.6], [1046.0, 0.5, 2.2], [1307.0, 0.35, 3.0], [1650.0, 0.25, 4.0], [2600.0, 0.15, 6.0]]
-	for i in s.size():
-		var t := float(i) / rate
-		var v := 0.0
-		for p in parts:
-			v += sin(TAU * p[0] * t) * p[1] * exp(-t * p[2])
-		s[i] = v * 0.32 * minf(1.0, t * 400.0)
-	return s
-
-
-## Schnurren: tiefes Brummen, 25 mal pro Sekunde an und ab
-func _synth_purr(rate: int) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * 1.6))
-	var lp := 0.0
-	for i in s.size():
-		var t := float(i) / rate
-		lp = lp * 0.93 + randf_range(-1.0, 1.0) * 0.07
-		var am := 0.5 + 0.5 * sin(TAU * 25.0 * t)
-		s[i] = (lp * 3.0 + sin(TAU * 50.0 * t) * 0.25) * am * minf(1.0, t * 6.0) * minf(1.0, (1.6 - t) * 3.0) * 0.8
-	return s
-
-
 # ---------------------------------------------------------------- Update 35: Rollen & Helfer
 # Rollen leveln von selbst durchs Tun (jeder seinen Weg). Helfer haben Namen, Level, Laune und Aufgaben,
 # wohnen im Helfer-Dorf und machen nachts Feierabend am Feuer. Helfer bleiben ein kleiner Nebenbonus.
@@ -19462,7 +19293,7 @@ func rune_fx(k: String) -> void:
 	var p := amboss.global_position + Vector3(0, 1.4, 0)
 	chips(p, RUNES[k].color, 30)
 	float_text(p + Vector3(0, 0.8, 0), RUNES[k].name.to_upper() + "!", RUNES[k].color, 80)
-	play_sfx("crit", p, 0.0, 0.6)
+	play_sfx("z_kling", p, 0.0, 0.8)
 	notify_local("Neuer Stein in deiner Axt! Mit [K] kannst du die Steine umstecken.")  # Update 101
 
 
@@ -19509,7 +19340,7 @@ func blitz_fx(a: Vector3, b: Vector3) -> void:
 	mi.material_override = m
 	add_child(mi)
 	chips(b, Color(1, 0.9, 0.3), 14)
-	play_sfx("crit", b, -2.0, 1.6)
+	play_sfx("donner", b, -8.0, 1.3)
 	var tw := mi.create_tween()
 	tw.tween_property(m, "albedo_color", Color(1, 1, 1, 0), 0.35)
 	tw.tween_callback(mi.queue_free)
@@ -19740,7 +19571,7 @@ func quake_fx(amount: float) -> void:
 		return  # Update 88: das Grummeln vor dem Ausbruch spuert man nur am Vulkan
 	if cfg.shake:
 		local_player.shake(amount)
-	play_sfx("fall", local_player.global_position + Vector3(randf_range(-8, 8), 0, randf_range(-8, 8)), -6.0, 0.35)
+	play_sfx("z_grollen", local_player.global_position + Vector3(randf_range(-8, 8), 0, randf_range(-8, 8)), -6.0, 0.7)
 	# Update 88 (Adrian: "warum explodiert geröll einfach in der nähe"): kein Steinchen-Platzen mehr neben dir,
 	# der Staub steigt dort auf, wo das Beben wirklich Bäume lockert (locker_fx)
 
@@ -19773,7 +19604,7 @@ func lava_bomb(target: Vector3) -> void:
 	tw.tween_callback(func():
 		chips(target + Vector3(0, 0.4, 0), Color(1.0, 0.5, 0.15), 26)
 		chips(target + Vector3(0, 0.4, 0), Color(0.3, 0.28, 0.28), 18)
-		play_sfx("fall", target, 2.0, 0.6)
+		play_sfx("bumm", target, -5.0, 0.7)
 		_shake_near(target, 0.6, 40.0)
 		b.queue_free())
 
@@ -20143,7 +19974,7 @@ func ent_stomp(id: int) -> void:
 	get_tree().create_timer(0.55).timeout.connect(func():
 		if not specials.has(id):
 			return
-		play_sfx("fall", s.pos, 4.0, 0.5)
+		play_sfx("bumm", s.pos, -3.0, 0.6)
 		_shake_near(s.pos, 1.0, 35.0)
 		chips(s.pos + Vector3(0, 0.3, 0), Color(0.45, 0.32, 0.2), 30)
 		chips(s.pos + Vector3(0, 0.3, 0), Color(0.4, 0.65, 0.25), 20)
@@ -20350,30 +20181,9 @@ func _band_anim(delta: float) -> void:
 const BAND2 := {"tukan": Vector3(5.6, 0, 2.4), "frosch": Vector3(6.9, 0, 0.9), "rosi": Vector3(4.2, 0, 4.4)}  # zum Lagerfeuer
 const BAND_HEAR := 60.0
 var bandspiel: Node
+const EIGENKLANG := preload("res://eigenklang.gd")
 var eigenklang: Node
 var band_pl := {}  # Mitglied -> [AudioStreamPlayer3D, ...]
-
-
-func _build_sfx_band(rate: int) -> void:
-	var ra := PackedFloat32Array()  # Rassel: zwei kurze, helle Rausch-Koerner
-	ra.resize(int(rate * 0.12))
-	var prev := 0.0  # Flöte und Gesang: jukebox.gd _halteton
-	for i in ra.size():
-		var t := float(i) / rate
-		var nz := randf_range(-1.0, 1.0)
-		var hp := nz - prev
-		prev = nz
-		ra[i] = hp * (exp(-t * 45.0) + 0.5 * exp(-maxf(0.0, t - 0.035) * 60.0) * (1.0 if t > 0.035 else 0.0)) * 0.3
-	sfx["rassel"] = _wav(ra, rate)
-	var sch := PackedFloat32Array()  # Schelle (offene Hi-Hat, Tamburin): viele kleine Rassel-Körner, klingt länger
-	sch.resize(int(rate * 0.38))
-	prev = 0.0
-	for i in sch.size():
-		var t := float(i) / rate
-		var nz := randf_range(-1.0, 1.0)
-		sch[i] = (nz - prev) * (exp(-t * 11.0) * (0.55 + 0.45 * absf(sin(t * 95.0))) + 0.1 * sin(TAU * 5200.0 * t) * exp(-t * 9.0)) * 0.3
-		prev = nz
-	sfx["schelle"] = _wav(sch, rate)
 
 
 func _build_band2() -> void:
@@ -21209,7 +21019,7 @@ func _ride_start(kind: String, a: Vector3, b: Vector3, dur: float, sag: float) -
 			ride_vis = _insel_part("Floss", a, 0.0)
 		ride_off = Vector3(0.3, -0.22, 0.4)
 		ride_vis.visible = true
-		play_sfx("klack", a, -2.0, 0.5)
+		play_sfx("kette", a, -2.0, 0.8)
 		funktionen.team.floss_los()  # Update 161: im Takt paddeln
 	else:
 		ride_vis = null
@@ -21640,6 +21450,7 @@ func sync_ores(broken: PackedInt32Array) -> void:
 
 
 func _build_wasserfall(p: Vector3) -> void:
+	eigenklang.dauer("l_fall", null, p + Vector3(0, 1.0, 0), -6.0)
 	var c := _flat(p)
 	var face := (_flat(cave_center(cave_of(p))) - c).normalized()
 	var mi := MeshInstance3D.new()
@@ -21733,7 +21544,7 @@ func _bat_swarm() -> void:
 	fwd = Vector3(fwd.x, 0, fwd.z).normalized()
 	var start: Vector3 = local_player.global_position + fwd * 14.0 + Vector3(0, 3.0, 0)
 	var end: Vector3 = local_player.global_position - fwd * 10.0 + Vector3(0, 2.2, 0)
-	play_sfx("kicher", null, -2.0, 2.6)
+	play_sfx("fledermaus", null, 2.0, 1.0)
 	for j in 12:
 		var b := _make_bat(Vector3.ZERO, 0.0, 0.0, 0.0)
 		b.swarm = 1.0
@@ -21914,7 +21725,7 @@ func skel_boo(dir: Vector3) -> void:
 		return
 	local_player.velocity = dir * 7.0 + Vector3(0, 4.0, 0)
 	local_player.shake(0.5)
-	play_sfx("kicher", null, 0.0, 0.55)
+	play_sfx("huiii", null, 4.0, 0.6)
 	notify_local("BUUUH!  Der untote Zwerg hat dich geschubst.")
 
 
@@ -22168,38 +21979,6 @@ func _geheim_deko_tick() -> void:
 # Bongo hat jetzt ein ganzes Set: tiefe Conga, zwei Bongos, Slap, Holzblock und Becken. Die Trommeln sind auf den
 # Grundton des Akkords gestimmt, der gerade klingt (bandspiel.gd _trommel).
 
-func _build_sfx_percussion(rate: int) -> void:
-	var cg := PackedFloat32Array()  # tiefe Conga
-	cg.resize(int(rate * 0.4))
-	var ph := 0.0
-	for i in cg.size():
-		var t := float(i) / rate
-		ph += TAU * (96.0 + 70.0 * exp(-t * 25.0)) / rate
-		cg[i] = (sin(ph) + 0.3 * sin(ph * 2.02) * exp(-t * 20.0) + randf_range(-0.2, 0.2) * exp(-t * 70.0)) * exp(-t * 8.0) * 0.6
-	sfx["conga"] = _wav(cg, rate)
-	var sl := PackedFloat32Array()  # Slap: knallig, viel Rauschen
-	sl.resize(int(rate * 0.12))
-	var last := 0.0
-	for i in sl.size():
-		var t := float(i) / rate
-		var nz := randf_range(-1.0, 1.0)
-		var hp := nz - last
-		last = nz
-		sl[i] = (hp * 0.5 * exp(-t * 55.0) + sin(TAU * 420.0 * t) * exp(-t * 40.0) * 0.6) * 0.7
-	sfx["slap"] = _wav(sl, rate)
-	sfx["holzblock"] = _wav(_synth_knock(rate, [880.0, 2310.0], 0.15, 0.15), rate)
-	var bk := PackedFloat32Array()  # Becken: helles Rauschen, langes Ausklingen
-	bk.resize(int(rate * 1.8))
-	last = 0.0
-	for i in bk.size():
-		var t := float(i) / rate
-		var nz := randf_range(-1.0, 1.0)
-		var hp := nz - last
-		last = nz
-		bk[i] = (hp * 0.6 + sin(TAU * 3150.0 * t) * 0.08 + sin(TAU * 4720.0 * t) * 0.05) * exp(-t * 2.6) * (1.0 - exp(-t * 400.0)) * 0.35
-	sfx["becken"] = _wav(bk, rate)
-
-
 # ---------------------------------------------------------------- Update 54: Arbeitsposten (Adrian: Helfer wie die Shabtis in "How They Built the Pyramids")
 # Jeder Helfer kann einen Arbeitsposten bekommen ("Posten hier" im Helfer-Menue setzt ihn dahin, wo du stehst).
 # Faellen am Posten: echte Baeume im Umkreis, der Stamm wird zum naechsten Laster oder Saegewerk getragen = echtes Geld.
@@ -22325,7 +22104,6 @@ func _posten_tick(delta: float) -> void:
 		n.add_child(lb)
 		add_child(n)
 		post_nodes[k] = n
-
 
 
 ## Update 87 (Adrian: "schau nochmal gruendlich alle funktionen durch"): Pruef-Durchlauf.

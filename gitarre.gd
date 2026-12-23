@@ -139,7 +139,7 @@ func geschenk(peer: int) -> void:
 		g.queue_free()
 		if is_instance_valid(p):
 			main.confetti_at(p.global_position + Vector3(0, 2.0, 0))
-			main.play_sfx("klatsch", p.global_position, -4.0)
+			main.play_sfx("applaus", p.global_position, -4.0)
 			_akkord_klang(p, 0))
 
 

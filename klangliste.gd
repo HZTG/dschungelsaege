@@ -12,7 +12,7 @@ const NAMEN := {
 	"chop": "Axt trifft Holz", "crit": "Volltreffer", "fall": "Baum fällt", "creak": "Baum knarzt", "hk_holz": "Hieb: das Holz", "hk_axt": "Hieb: die Axt", "hk_kern": "Volltreffer im Kern",
 	"hk_krach": "Holz kracht", "hk_aechz": "Baum ächzt", "hk_sturz": "Baum stürzt", "hk_rumms": "Baum schlägt auf", "hk_auf": "Stamm aufheben", "hk_punkt": "Schwachstelle getroffen", "hk_saege": "Kettensäge läuft",
 	"st_hng": "Sturer Baum strengt sich an", "st_hmpf": "Sturer Baum ist beleidigt", "st_ohh": "Sturer Baum fällt um", "st_gaehn": "Sturer Baum gähnt", "st_kicher": "Sturer Baum kichert", "st_wusch": "Sturer Baum weicht aus", "st_patsch": "Sturer Baum fängt die Axt",
-	"coin": "Münze", "buy": "Gekauft", "kasse": "Verkauft", "ping": "Hinweis", "pling": "Heller Hinweis", "perfekt": "Perfekt", "klingel": "Gewonnen", "funkeln": "Etwas Besonderes ist da", "fanfare": "Fanfare", "warnung": "Säge ist heiß", "alarm": "Alarm", "ausruf": "Ausrufer", "bell": "Glocke", "glocke": "Große Glocke",
+	"coin": "Münze", "buy": "Gekauft", "kasse": "Verkauft", "ping": "Hinweis", "pling": "Heller Hinweis", "perfekt": "Perfekt", "klingel": "Gewonnen", "funkeln": "Etwas Besonderes ist da", "fanfare": "Fanfare", "warnung": "Säge ist heiß", "ausruf": "Ausrufer", "bell": "Glocke", "glocke": "Große Glocke",
 	"pop": "Fenster geht auf", "klack": "Klick auf Holz", "klopf": "Klopfen", "ratter": "Rattern", "rumpel": "Rumpeln", "ritsch": "Säge ritscht", "bumm": "Bumm", "knack": "Knacken", "raschel": "Laub raschelt", "wusch": "Wusch", "zisch": "Zischen", "dampf": "Dampf", "balg": "Blasebalg", "amboss": "Amboss", "scheppern": "Scheppern",
 	"platsch": "Platsch", "plumps": "Plumps", "spritz": "Wasser spritzt", "biss": "Reinbeißen", "boing": "Boing", "klatsch": "Klatschen", "slap": "Klaps", "herz": "Streicheln",
 	"step_gras": "Schritt im Gras", "step_erde": "Schritt auf Erde", "step_holz": "Schritt auf Holz", "saege_zug": "Säge anziehen", "saege_stotter": "Säge stottert", "saege_heult": "Säge heult auf", "bw_saege": "Säge auf der Baustelle",
@@ -21,7 +21,14 @@ const NAMEN := {
 	"feuerzeug": "Feuerzeug", "ziehen": "Pfeife ziehen", "pusten": "Pusten", "husten": "Husten",
 	"z_wind": "Windstoß", "z_tropf": "Tropfen", "z_summ": "Summen im Wald", "z_laub": "Blätter wehen", "z_kling": "Kristall klingt", "z_grollen": "Fernes Grollen", "z_grille": "Grille", "sz_horn": "Tiefes Horn", "sz_wal": "Wolkenwal singt", "sz_schnarch": "Riese schnarcht", "sz_stern": "Sterne klingen",
 	"bett_blaetter": "Umgebung: Blätter", "bett_wasser": "Umgebung: Wasser", "bett_wind": "Umgebung: Wind", "bett_glut": "Umgebung: Glut", "bett_nacht": "Umgebung: Nacht",
-	"ei_trompete": "Affe übt Trompete", "ei_wehwah": "Pech-Posaune", "ei_moeh": "Möh", "ei_mond": "Mondklang",
+	"ei_trompete": "Affe übt Trompete", "ei_wehwah": "Pech-Posaune", "ei_mond": "Mondklang",
+	"donner": "Donner", "huhn": "Huhn gackert", "kueken": "Küken piept", "ente": "Ente schnattert", "tapir": "Tapir pfeift", "kapi": "Kapi grummelt", "biber": "Biber nagt", "fledermaus": "Fledermäuse flattern",
+	"summ": "Biene summt", "specht": "Specht klopft", "kuckuck": "Kuckuck ruft", "hammer": "Hammer auf Nagel", "kiste": "Kiste wird abgestellt", "tuer": "Tür geht auf", "fass": "Leeres Fass", "wuerfel": "Würfel rollen",
+	"stein": "Spitzhacke auf Stein", "erz": "Erz klingt", "erde": "Spaten in der Erde", "schnee": "Schnee knirscht", "kette": "Kette rasselt", "step_schnee": "Schritt im Schnee", "step_sand": "Schritt im Sand", "step_stein": "Schritt auf Stein",
+	"blubber": "Topf blubbert", "schluck": "Trinken", "angel": "Angel auswerfen", "schwung": "Großer Schwung", "papier": "Papier raschelt", "stoff": "Stoff und Leder", "schere": "Schere schneidet", "geldregen": "Beutel voller Münzen",
+	"kamera": "Kamera klickt", "prost": "Krüge stoßen an", "ticktack": "Uhr tickt", "spieluhr": "Spieluhr", "trillerpfeife": "Trillerpfeife", "applaus": "Applaus", "rakete": "Rakete steigt", "feuerwerk": "Feuerwerk platzt",
+	"hupe": "Hupe vom Laster", "bahn_puff": "Zug schnauft", "bahn_zisch": "Zug lässt Dampf ab", "bahn_pfiff": "Zug pfeift", "l_motor": "Laster brummt", "l_feuer": "Lagerfeuer knistert", "l_bach": "Bach plätschert", "l_fall": "Wasserfall rauscht",
+	"l_rad": "Wasserrad dreht sich", "l_werk": "Sägewerk läuft", "l_regen": "Regen", "l_bienen": "Bienenstock", "thema": "Lied der Dschungelsäge", "thema_gross": "Großer Moment", "thema_kurz": "Neue Zone",
 }
 static var auf := false
 static var nr := 0
@@ -70,7 +77,7 @@ static func anhoeren(main: Node, k: String) -> void:
 	spieler.stream = st
 	spieler.volume_db = -4.0 + linear_to_db(maxf(0.001, float(main.cfg.sfx) / 100.0)) + float(main.MELDE_LEISE.get(k, 0.0)) + maxf(LEISER, db(main, k))
 	spieler.play()
-	if st is AudioStreamWAV and st.loop_mode != AudioStreamWAV.LOOP_DISABLED:  # Dauer-Klang: vier Sekunden reichen
+	if st is AudioStreamWAV and st.loop_mode != AudioStreamWAV.LOOP_DISABLED or st is AudioStreamOggVorbis and st.loop:  # Dauer-Klang: vier Sekunden reichen
 		var p := spieler
 		main.get_tree().create_timer(4.0, true, false, true).timeout.connect(func():
 			if is_instance_valid(p) and p.stream == st:

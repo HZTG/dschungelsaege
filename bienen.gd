@@ -123,7 +123,7 @@ func tun_fx(was: String, i: int) -> void:
 			melde(welt(BEET[i] + Vector3(0, 0.3, 0)), Color(0.45, 0.3, 0.16), "step_erde")
 			sagen("Schön! Da freuen sich die Bienen.")
 		"bauen":
-			melde(welt(KASTEN[i] + Vector3(0, 0.7, 0)), Color(0.8, 0.6, 0.35), "klack")
+			melde(welt(KASTEN[i] + Vector3(0, 0.7, 0)), Color(0.8, 0.6, 0.35), "kiste")
 			sagen("Einziehen, bitte! Schuhe abputzen!")
 		"ernten":
 			melde(welt(KASTEN[i] + Vector3(0, 1.1, 0)), Color(1.0, 0.7, 0.15), "pluck")
@@ -157,6 +157,7 @@ func _ort() -> void:
 		fk.teil(h, BGLB, "Kasten%d" % i, Vector3.ZERO)
 		var tr_: Node3D = fk.teil(h, BGLB, "Honigglas", Vector3(0, 0.55, -0.42))
 		kasten.append({"pflock": fk.teil(n, BGLB, "KastenPflock", Vector3.ZERO), "haus": h, "deckel": fk.teil(h, BGLB, "KastenDeckel", Vector3(0, 1.18, 0)), "glas": tr_})
+		main.eigenklang.dauer("l_bienen", h, Vector3(0, 0.8, 0), -7.0)
 	for i in BEET.size():
 		fk.teil(node, BGLB, "BlumenBeet", BEET[i] + Vector3(0, 0.013 * i, 0), i * 1.1)
 		beete.append(fk.teil(node, BGLB, "Blumen%d_1" % (i % 4), BEET[i] + Vector3(0, 0.013 * i + 0.02, 0), i * 2.0))  # Blätter knapp über der Erde, sonst flimmert es
@@ -232,7 +233,7 @@ func _nah(delta: float) -> void:
 		b.n.position = p
 		b.fl.rotation.z = sin(u * 70.0 + i) * 0.5
 	if viele > 0 and fposmod(u, 5.0) < delta and lp.distance_to(welt(Vector3.ZERO)) < 12.0:
-		main.play_sfx("schnurr", welt(Vector3(0, 0.8, 0)), -16.0, 2.4)
+		main.play_sfx("summ", welt(Vector3(0, 0.8, 0)), -12.0, 1.0)
 	for i in kasten.size():
 		if kasten[i].glas.visible:
 			kasten[i].glas.rotation.y = sin(u * 2.0 + i) * 0.3

@@ -339,7 +339,7 @@ func stand(ph: String, i: int, wer: Array, nt: Array) -> void:
 	if ph == "singt":
 		if ich_id() in wer and main.overlay_kind == "fk_" + str(name):
 			main.open_overlay("")
-		main.play_sfx("klatsch", node.global_position + Vector3(0, 1, 0), -4.0)
+		main.play_sfx("applaus", node.global_position + Vector3(0, 1, 0), -4.0)
 
 
 func taste() -> String:
@@ -584,7 +584,7 @@ func _frosch(k: int, delta: float, puls: float) -> void:
 		sagt(d, 1.75, tr(JURY_NAME[k]) + ": " + tr(LOB[0 if int(noten[k]) >= 8 else (1 if int(noten[k]) >= 5 else 2)][k]), 1.55 if k < 2 else 3.0)
 		if k == 2:
 			var summe: int = int(noten[0]) + int(noten[1]) + int(noten[2])
-			main.play_sfx("fanfare" if summe >= 22 else "klatsch", node.global_position, -2.0)
+			main.play_sfx("fanfare" if summe >= 22 else "applaus", node.global_position, -2.0)
 			for q in (3 if summe >= 22 else 1):
 				main.confetti_at(node.global_position + Vector3(randf_range(-1.5, 1.5), 2.6, randf_range(-1.5, 1.5)))
 	(d.kelle as Node3D).position.y = lerpf(-0.5, 0.1, ease(hoch, 0.3))

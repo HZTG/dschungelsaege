@@ -96,7 +96,7 @@ class Axt extends "res://grossmoment.gd":
 			ax.rotation = Vector3((1.0 - u) * 14.0, 0, 0)
 			schatten.scale = Vector3(0.4 + 4.2 * u, 1, 0.4 + 4.2 * u)
 			if int(sp.t * 1.6) != int((sp.t - delta) * 1.6):
-				ton("wusch", mitte() + Vector3(0, 8, 0), 4.0 + 4.0 * u, 0.4 + 0.5 * u)
+				ton("schwung", mitte() + Vector3(0, 8, 0), 4.0 + 4.0 * u - 3.0, 0.4 + 0.5 * u)
 			var lp = main.local_player
 			if lp and sp.t > 3.0:  # niemand steht darunter: die Luft schiebt sanft zur Seite
 				var weg: Vector3 = main._flat(lp.global_position - mitte())
@@ -126,7 +126,7 @@ class Axt extends "res://grossmoment.gd":
 		ax.rotation = Vector3(0.6 * hoch * (1.0 - fort), TAU * (u * u * (3.0 - 2.0 * u)) + fort * 9.0, 0)
 		ax.visible = fort < 1.0
 		if u > 0.0 and u < 1.0 and int(frei_t * 5.0) != int((frei_t - delta) * 5.0):
-			ton("wusch", mitte() + Vector3(0, 3, 0), 6.0, 0.55)
+			ton("schwung", mitte() + Vector3(0, 3, 0), 3.0, 0.6)
 
 	func lauf(_delta: float) -> void:
 		if multiplayer.is_server() and sp.fertig_t < 0.0 and st()[1] == 0 and sp.t > float(sp.akt.dauer) - 6.0:
@@ -166,7 +166,7 @@ class Axt extends "res://grossmoment.gd":
 			ton("creak", mitte() + Vector3(0, 1, 0), 2.0, 0.7 + 0.5 * zug)
 			funken(Vector3(0, 0.3, 0.6), Color(0.55, 0.4, 0.26), 12)
 		else:
-			ton("fall", mitte(), 6.0, 0.7)
+			ton("bumm", mitte(), -1.0, 0.8)
 			main._shake_near(mitte(), 1.2, 60.0)
 			funken(Vector3(0, 0.8, 0), Color(0.6, 0.45, 0.3), 40)
 
@@ -200,7 +200,6 @@ class Stille extends "res://grossmoment.gd":
 		Vector2(1.6, 5.1), Vector2(-4.6, 1.8), Vector2(4.6, 1.8), Vector2(-0.9, 1.6), Vector2(0.9, 1.6), Vector2(0, -0.6)]
 	var sterne: Array = []
 	var stimme: AudioStreamPlayer
-	var toene := {}
 	var schlafen: Array = []
 	var spiel_t := -1.0
 	var spiel_i := 0
@@ -262,10 +261,8 @@ class Stille extends "res://grossmoment.gd":
 		if headless:
 			return
 		var n: int = LIED[i]
-		if not toene.has(n):
-			var k = load("res://klang.gd")
-			toene[n] = main._wav(k.chime(22050, [440.0 * pow(2.0, (n - 69) / 12.0)], 0.05, 1.6, 0.3), 22050)
-		stimme.stream = toene[n]
+		stimme.stream = main.sfx["spieluhr"]  # klingt auf C5
+		stimme.pitch_scale = pow(2.0, (n - 72) / 12.0)
 		stimme.play()
 
 	func nah(delta: float) -> void:

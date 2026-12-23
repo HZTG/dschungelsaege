@@ -109,7 +109,6 @@ func bauen() -> void:
 	ww.bauen()
 	klima.bauen()
 	karawane.bauen()
-	spaet.bauen()
 	insel.bauen()
 	wald.bauen()
 	bahn.bauen()

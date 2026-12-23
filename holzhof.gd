@@ -121,7 +121,7 @@ func ankunft_fx(von: Vector3, n: int, geld: float, rein: int) -> void:
 			l.queue_free()
 			if rein <= 0:
 				stapel = mini(STAPEL_MAX, stapel + 1)
-				main.play_sfx("klack", ziel, -8.0, 0.8 + randf() * 0.3))
+				main.play_sfx("kiste", ziel, -12.0, 0.8 + randf() * 0.3))
 	if rein > 0:
 		main.float_text(node.global_position + Vector3(0, 3.8, 0), "+%d ins Lager" % rein, Color(0.5, 0.75, 1.0), 70)
 

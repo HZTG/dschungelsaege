@@ -71,7 +71,7 @@ func sperren(k: String, an: bool) -> void:
 	d[k] = an
 	main.cfg["sperre"] = d
 	main._save_settings()
-	main.play_sfx("klack", null, -8.0, 1.2 if an else 0.9)
+	main.play_sfx("kiste", null, -12.0, 1.4)
 	_neu()
 
 

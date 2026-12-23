@@ -314,7 +314,7 @@ func _drop_nuss(p: Vector3) -> void:
 
 func _nuss_land(p: Vector3) -> void:
 	main.chips(p + Vector3(0, 0.5, 0), Color(0.5, 0.3, 0.14), 14)
-	main.play_sfx("fall", p, -4.0, 1.6)
+	main.play_sfx("bumm", p, -11.0, 1.2)
 	var lp: Node3D = main.local_player
 	if lp and main._flat(lp.global_position).distance_to(main._flat(p)) < 1.7 and lp.global_position.y < p.y + 2.0:
 		lp.squash()
