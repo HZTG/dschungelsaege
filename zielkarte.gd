@@ -48,6 +48,9 @@ func naechstes() -> Dictionary:
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s
+	var kd: Array = m.funktionen.kasduell.ziel() if m.funktionen else []  # Update 179: Kasimirs Herausforderung läuft
+	if not kd.is_empty():
+		return _z("kasduell", "ks_kopf", kd[0], kd[1], kd[2], "Kasimir", true)
 	var wu: Dictionary = m.funktionen.campmitte.wunsch if m.funktionen and m.funktionen.campmitte else {}  # Update 176: auf der Holztafel angetippt
 	if not wu.is_empty():
 		return _z("wunsch_" + wu.id, wu.icon, wu.name, "Folge den gelben Pfeilen." if m.money >= wu.preis else "Folge den gelben Pfeilen. Dein Geld reicht noch nicht.", wu.pos, wu.ort, true)
@@ -90,6 +93,10 @@ func naechstes() -> Dictionary:
 		return _z("schatzkarte", "vb_karte", vk.titel, vk.text, vk.pos, "Rotes Kreuz", true)
 	if m.funktionen.opaaxt.bereit(m._pname(m._my_id())):  # Update 163
 		return _z("opaaxt", "sa_%d" % m.funktionen.opaaxt.naechste_m(m._pname(m._my_id())), "Bring Opa seine Axt", "Er sitzt am Lagerfeuer und macht sie besser.", m.geschichten.opa_pos(), "Opa Ewald", true)
+	var wz: int = m.funktionen.wunder.bereit()
+	if wz > 0:
+		var wo: Node3D = m.funktionen.wunder._naechste(wz)
+		return _z("wunder_%d" % wz, "wu_%d" % wz, "Weck das Wunder in Zone %d" % wz, "Geh zum besonderen Ort mit den Glühwürmchen und drück [E].", wo.global_position if wo else Vector3.INF, "Zone %d" % wz, true)
 	if m.funktionen.kapitel.offen() >= 0:
 		return _z("wahl", "f_buch", "Entscheidet zusammen", "Am Kapitel-Pfahl wartet eine Frage auf euch.", m.funktionen.kapitel.node.global_position, "Kapitel-Pfahl", true)
 	var spart: bool = not ende and lf <= 0 and not waechter and not m.probe.zu() and m.zone_kosten(nz) > m.money  # Update 178: das Level reicht, jetzt zählt nur noch das Geld für die Zone
@@ -306,6 +313,7 @@ func selbsttest() -> Array:
 	var m = main
 	var me: int = m._my_id()
 	var merk_alt: Dictionary = m.cfg.get("merk", {})
+	var wunder_alt: Dictionary = m.prog.get("wunder", {})
 	m.cfg.merk = {}
 	var alt := [m.money, m.unlocked_zone, m.prog.get("lvl", 0), m.carry.get(me, 0), m.won, m.cfg.get("tut", 0), m.tool_level]
 	var faelle := []
@@ -338,7 +346,18 @@ func selbsttest() -> Array:
 			f.append("zielkarte: Ort falsch bei %s" % g.id)
 		if not sp.is_empty() and (sp.preis <= m.money or str(sp.name) == ""):
 			f.append("zielkarte: spart falsch bei %s %s" % [c, sp])
-	for a in ["voll", "zone", "kauf", "faellen", "waechter", "lumi", "neu", "sparen"]:
+	m.tutor.setze(999)
+	m.money = 0.0
+	m.prog.lvl = 0
+	for wz in m.funktionen.wunder.WUNDER:
+		m.unlocked_zone = wz
+		m.prog["wunder"] = {"n": {str(wz): m.funktionen.wunder.noetig(wz)}}
+		var g := naechstes()
+		if m.funktionen.wunder.bereit() != wz or m.icon_tex("wu_%d" % wz) == null:
+			f.append("zielkarte: Wunder %d" % wz)
+		arten[str(g.id).get_slice("_", 0)] = true
+	m.prog["wunder"] = wunder_alt
+	for a in ["wunder", "voll", "zone", "kauf", "faellen", "waechter", "lumi", "neu", "sparen"]:
 		if not arten.has(a):
 			f.append("zielkarte: Ziel-Art %s kam nie vor (%s)" % [a, arten.keys()])
 	m.money = alt[0]

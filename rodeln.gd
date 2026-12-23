@@ -53,6 +53,7 @@ var idx := {}                   # Nummer -> Stelle in punkte
 var glocken_n: Array = []
 var maenner: Array = []
 var pings: Array = []
+var kasi: Dictionary = {}       # Update 179: Kasimir fährt mit, stehend (kasduell.gd)
 var tafel: Label3D
 var geholt := {}
 
@@ -361,6 +362,8 @@ func _werten() -> void:
 		d["rek"] = rek
 		main.prog["rodeln"] = d
 		main.sync_prog.rpc(main.prog)
+	if not l.is_empty():
+		fk.kasduell.gewertet("rodeln", snappedf(l.reduce(func(x, e): return x + e[1], 0.0) / l.size(), 0.1), fk.kasduell.soll)
 	stand.rpc("ende", leute, l.map(func(e): return [e[3], snappedf(e[1], 0.1), e[2]]))
 
 
@@ -616,9 +619,31 @@ func _andere(delta: float, t: float) -> void:
 
 
 ## Pinguine rutschen auf dem Bauch: beim Rennen alle drei mit, sonst ab und zu einer
+func _kasi_bild(t: float) -> bool:
+	var an: bool = fk.kasduell.im_spiel(0) and fk.kasduell.art == "rodeln"
+	if an and (kasi.is_empty() or not is_instance_valid(kasi.n)):
+		kasi = fk.rivale.figur_bauen(node, Vector3.ZERO, 0.0)
+		fk.teil(kasi.n, GLB5, "Schlitten", Vector3.ZERO)
+		kasi.k.position.y = 0.3
+	if kasi.is_empty() or not is_instance_valid(kasi.n):
+		return false
+	kasi.n.visible = an
+	if an:
+		var u := clampf(uhr / maxf(1.0, fk.kasduell.soll), 0.0, 1.0) if phase == "fahrt" else (1.0 if phase == "ende" else 0.0)
+		kasi.n.transform = lage(4.5 + (lang() - 6.0) * pow(u, 1.15), 1.6 - 1.4 * u + sin(u * 22.0) * 0.5 * u)
+		kasi.k.rotation.z = sin(t * 5.0) * 0.12
+		for a in [[kasi.arm_l, -1.0], [kasi.arm_r, 1.0]]:   # rudert mit den Armen
+			a[0].rotation = Vector3(0.4 + sin(t * 9.0) * 0.4 * a[1], 0, 1.3 * a[1])
+	return an
+
+
 func _pinguine(t: float) -> void:
+	var kasi_da := _kasi_bild(t)
 	for i in pings.size():
 		var p: Node3D = pings[i]
+		if i == 0 and kasi_da:
+			p.visible = false
+			continue
 		var z := uhr - 0.4 * i if phase == "fahrt" else fmod(ambiente + i * 17.0, 51.0)
 		var m := 3.0 + (9.2 + 0.7 * i) * maxf(0.0, z)
 		if phase in ["hoch", "start"]:
