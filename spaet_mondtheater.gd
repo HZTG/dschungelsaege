@@ -54,6 +54,7 @@ var publikum: Array = []
 var sichel: Node3D
 var hut: Node3D
 var pausen: Array = []
+var tinte: StandardMaterial3D
 
 
 func _ding(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
@@ -64,6 +65,7 @@ func _flach(mesh: String, pos: Vector3, eltern: Node3D = null) -> MeshInstance3D
 	var m := _ding(mesh, pos, 0.0, eltern)
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	m.visibility_range_end = 110.0
+	m.material_override = tinte
 	return m
 
 
@@ -75,6 +77,10 @@ func _figur(art: int) -> Dictionary:
 
 
 func bauen() -> void:
+	tinte = StandardMaterial3D.new()  # Schatten kennen kein Licht, sonst wird die gespiegelte Figur grau
+	tinte.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	tinte.vertex_color_use_as_albedo = true
+	tinte.cull_mode = BaseMaterial3D.CULL_DISABLED
 	schatten.clear()
 	hut = _ding("Hut", Vector3(0, 29, 6))
 	sichel = _ding("Sichel", Vector3(0, 36, 6))
@@ -83,7 +89,7 @@ func bauen() -> void:
 	_ding("Buehne")
 	_ding("Baenke")
 	publikum = [_ding("PublikumA"), _ding("PublikumB")]
-	vorhang = [_ding("Vorhang", Vector3(-LW, 1.5, LZ - 0.3)), _ding("Vorhang", Vector3(LW, 1.5, LZ - 0.3))]
+	vorhang = [_ding("Vorhang", Vector3(-LW, 1.5, LZ - 0.3)), _ding("Vorhang", Vector3(LW, 1.5, LZ - 0.3), PI)]
 	_ding("Gestell", Vector3(GONG.x, BODEN, GONG.z))
 	gong = _ding("Gong", Vector3(GONG.x, BODEN + 2.3, GONG.z))
 	_ding("Kiste", Vector3(KISTE.x, BODEN, KISTE.z))
@@ -260,7 +266,7 @@ func nah(delta: float) -> void:
 	zu = move_toward(zu, 1.0 if umbau else 0.0, delta * 1.4)
 	var breit := lerpf(1.1, LW, smoothstep(0.0, 1.0, zu))
 	for i in 2:
-		vorhang[i].scale = Vector3(breit * (1.0 if i == 0 else -1.0), LO - 1.5, 1.0)
+		vorhang[i].scale = Vector3(breit, LO - 1.5, 1.0)
 	var szene := stueck if t >= AUF else -1
 	for i in 3:
 		kulisse[i].visible = i == szene or (i == BAUM and szene < 0)
@@ -428,11 +434,15 @@ func bilder() -> Array:
 		zeigt = w
 		ende = e
 		masken = {1: 0}
-		main.local_player.global_position = welt(Vector3(0.6 if s == BAUM else -4.6, BODEN + 0.1, -0.4))
+		for i in ([] if s < 0 else [[0, 0.7, 0.0, 1.8, 1.0], [2, -1.6, 0.0, 1.6, 1.0]] if s == BAUM else [[1, 0.0, 1.4, 1.7, 1.0], [3, -4.4, 0.0, 1.6, 1.0]] if s == STERNE else [[1, -4.6, 0.0, 1.7, 1.0], [2, 3.4, 0.0, 1.5, -1.0]]):
+			var f := _figur(i[0])
+			f.seite = i[4]
+			_stelle(f, i[1], i[2], i[3], true, s == BAUM, 0.02 * i[0])
+			ruhe = 0.0
 	return [
-		["", 0.42, P(-6, 14.5, 0.5), Vector3(0, 5.0, 0), 0.12, bei_t.bind(BAUM, 6.0, -1.0), 1],
+		["", 0.42, P(-6, 14.5, 0.5), Vector3(0, 5.0, 0), 0.12, bei_t.bind(BAUM, 6.0, -1.0)],
 		["_pilz", 0.42, P(20, 16.0, 0.4), Vector3(0, 20.0, 0), 0.75, bei_t.bind(-1, 0.0, -1.0)],
-		["_mond", 0.42, P(14, 9.0, 1.4), Vector3(0, 4.6, 2.0), 0.16, bei_t.bind(MOND, 0.35, -1.0), 1],
-		["_buehne", 0.42, Vector3(4.6, 2.6, -2.0), Vector3(-2.0, 4.0, 2.4), 0.14, bei_t.bind(STERNE, 11.0, -1.0), 1],
+		["_mond", 0.42, P(14, 9.0, 1.4), Vector3(0, 4.6, 2.0), 0.16, bei_t.bind(MOND, 0.35, -1.0)],
+		["_buehne", 0.42, Vector3(3.4, 1.3, -5.2), Vector3(-0.6, 5.0, 2.4), 0.3, bei_t.bind(STERNE, 11.0, -1.0)],
 		["_n", 0.0, P(-5, 13.0, 0.6), Vector3(0, 5.2, 0), 0.16, bei_t.bind(-1, 0.0, -1.0)],
 	]

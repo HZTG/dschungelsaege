@@ -3,7 +3,7 @@
 from kit183 import *
 
 LILA = lin('6d5bb8'); LILA2 = lin('8f7ad6'); DUNKEL = lin('3a2d63'); STIEL = lin('d9cdf0'); STIEL2 = lin('bfb0e0'); LICHT = lin('7ff0e0'); ROSA = lin('ff8fd0')
-HOLZ = lin('8a5f43'); HELL = lin('c08a5a'); ROT = lin('b8324a'); ROT2 = lin('8f2540'); GOLD = lin('f3c258'); MOND = lin('ffeab0'); WAND = lin('d8cf9a')
+HOLZ = lin('8a5f43'); HELL = lin('c08a5a'); ROT = lin('b8324a'); ROT2 = lin('8f2540'); GOLD = lin('f3c258'); MOND = lin('ffeab0'); WAND = lin('f2e8bd')
 SCH = lin('1d1438'); LAUB = lin('2f6a52'); ORANGE = lin('ff9a3d')
 LW = 6.5; LU = 1.5; LO = 9.3; LY = -2.6        # Leinwand: halbe Breite, unten, oben, Tiefe (wie im Skript)
 
@@ -59,7 +59,7 @@ for i in range(18): x = -7.2 + i * .847; brett(n, (x, .1, .78), (1, 0, 0), (0, 1
 for i in range(13): x = -7.1 + i * 1.183; stange(n, (x, 2.55, 0), (x, 2.55, .72), .3, hell(HOLZ, random.uniform(.7, .95)), 7)
 for x in (-7.3, 7.3):
     for y in (-2.2, -.6, 1.0): stange(n, (x, y, 0), (x, y, .7), .3, hell(HOLZ, .8), 7)
-n.viereck((-LW, LY, LU), (LW, LY, LU), (LW, LY, LO), (-LW, LY, LO), glut(WAND, .72))
+n.viereck((-LW, LY, LU), (LW, LY, LU), (LW, LY, LO), (-LW, LY, LO), glut(WAND, .8))
 for x0, r in ((-4.6, 3.0), (-1.2, 2.2), (1.7, 2.8), (4.7, 2.4)):  # Hügel aus farbigem Pergament
     ps = [Vector((max(-LW, min(LW, x0 + math.cos(math.radians(w)) * r * 1.25)), LY + .03 + x0 * .001, LU + math.sin(math.radians(w)) * r * .5)) for w in range(0, 181, 20)]
     for a, b in zip(ps, ps[1:]): n.tri((x0, LY + .03 + x0 * .001, LU), b, a, glut(lin('8f86a8'), .5))
@@ -83,7 +83,7 @@ n = neu(5)                    # Vorhang-Hälfte: 1 m breit nach +X, wird im Spie
 for i in range(12):
     x0, x1 = i / 12, (i + 1) / 12; y0, y1 = (.12 if i % 2 else 0), (0 if i % 2 else .12)
     n.viereck((x0, y0, 0), (x1, y1, 0), (x1, y1, 1), (x0, y0, 1), ROT if i % 2 else ROT2)
-    n.viereck((x0, y0 + .01, .0), (x1, y1 + .01, .0), (x1, y1 + .01, .035), (x0, y0 + .01, .035), GOLD)
+    for d in (-.01, .01): n.viereck((x0, y0 + d, .0), (x1, y1 + d, .0), (x1, y1 + d, .035), (x0, y0 + d, .035), GOLD)
 fertig(n, "Vorhang")
 
 # ---- Zuschauerraum
