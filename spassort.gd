@@ -1,6 +1,7 @@
 extends Node
 ## Update 169 "Spaß zusammen": Grundlage für karaoke.gd, bowling.gd, teamtag.gd, auftrag.gd und tauziehen.gd (alle hängen an funktionen.gd).
-## - Die fünf Sachen kommen nacheinander, nie zwei auf einmal: REIHE = [Modul, ab Zone, Satz zum ersten Mal]. Der Host zählt in prog.spass169 {n, t}.
+## - Alle Sachen kommen nacheinander, nie zwei auf einmal: REIHE = [Modul, ab Zone, Satz zum ersten Mal]. Die mit der kleinsten Zone zuerst.
+##   Der Host merkt sich in prog.spass169 {da: [Module], t}, was schon da ist. Neue Zeilen darf man überall einfügen.
 ## - Läuft gerade ein Spiel mit einer Taste (taste() != ""), gehen [E], Linksklick und der große Handy-Knopf nur dorthin (interact.gd, touch.gd, player.gd).
 
 const FIG := preload("res://figuren.gd")
@@ -12,6 +13,13 @@ const REIHE := [
 	["teamtag", 5, "An der Nordstraße stehen zwei leere Holzgestelle, ein blaues und ein rotes. Wer stapelt schöner?"],
 	["auftrag", 6, "Am Platz hängt ein roter Kasten mit geheimen Aufträgen. Psst!"],
 	["tauziehen", 7, "Am Angelteich liegt ein dickes Tau. Die Affen warten schon auf der anderen Seite."],
+	# Update 168 Einfälle (einfallort.gd). %s = Himmelsrichtung vom Lagerfeuer aus
+	["schwein", 2, "Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben."],
+	["witzbaum", 3, "Im Wald %s steht ein Baum mit roter Fliege. Er sagt, er kennt Witze."],
+	["ruhebank", 4, "Am Angelteich steht jetzt eine Bank für ruhige Abende. Schnitz etwas oder lass Steine hüpfen."],
+	["flasche", 5, "Im Wald %s fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier."],
+	["spiegelteich", 6, "Im Wald %s liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut."],
+	["drachen", 6, "Oben auf dem Aussichtsturm hängt jetzt ein Drachen. Mal ihn an und lass ihn steigen!"],
 ]
 const PAUSE_S := 1200.0         # mindestens 20 Minuten Spielzeit zwischen zwei neuen Sachen
 const PAUSE_ERST := 240.0       # wer schon weit ist, bekommt die erste nach vier Minuten
@@ -32,7 +40,17 @@ func _init_ort(i: int) -> void:
 
 
 func offen() -> bool:
-	return alle or int(main.prog.get("spass169", {}).get("n", 0)) > nr
+	return alle or REIHE[nr][0] in main.prog.get("spass169", {}).get("da", [])
+
+
+## Kann es überhaupt schon kommen? (zum Beispiel: steht der Turm?)
+func bereit() -> bool:
+	return true
+
+
+## Himmelsrichtung für den ersten Satz
+func richtung() -> String:
+	return ""
 
 
 ## Jeden Frame: true, wenn der Ort steht. Er bleibt unter dem Boden, bis er dran ist
@@ -51,16 +69,20 @@ func ort_da() -> bool:
 
 
 func _reihum(delta: float) -> void:
-	var d: Dictionary = main.prog.get_or_add("spass169", {"n": 0, "t": 0.0})
-	var n := int(d.n)
-	if n >= REIHE.size():
+	var d: Dictionary = main.prog.get_or_add("spass169", {"da": [], "t": 0.0})
+	var da: Array = d.get_or_add("da", [])
+	d.t = float(d.get("t", 0.0)) + delta
+	if float(d.t) < (PAUSE_ERST if da.is_empty() and main.unlocked_zone >= 6 else PAUSE_S):
 		return
-	d.t = float(d.t) + delta
-	if main.unlocked_zone < int(REIHE[n][1]) or float(d.t) < (PAUSE_ERST if n == 0 and main.unlocked_zone >= 6 else PAUSE_S):
+	var wahl: Array = []
+	for r in REIHE:
+		if not r[0] in da and main.unlocked_zone >= int(r[1]) and (wahl.is_empty() or int(r[1]) < int(wahl[1])) and fk.get(r[0]).bereit():
+			wahl = r
+	if wahl.is_empty():
 		return
-	d.n = n + 1
+	da.append(wahl[0])
 	d.t = 0.0
-	main._send_team(0, REIHE[n][2])
+	main._send_team(0, wahl[2] % fk.get(wahl[0]).richtung() if "%s" in wahl[2] else wahl[2])
 
 
 # ---------------------------------------------------------------- Eine Taste für alles

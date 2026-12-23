@@ -383,9 +383,9 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	foto("t170_rathaus", Vector3(-3.0, 0.0, -11.5), Vector3(0.2, 3.4, 0), func():
+	foto("t170_rathaus", Vector3(-1.6, 0.0, -8.0), Vector3(0.2, 3.4, 0), func():
 		main.prog["rathaus"] = {"kap": fk.kapitel.jetzt(), "offen": false, "tag": 0, "st": {}, "bm": "huhn", "erg": {"huhn": 3, "affe": 2}}
-		rede_t = 0.0, 0.12)
+		rede_t = 0.0, 0.26)
 	foto("t170_rathaus_wahl", Vector3(-0.6, 0.0, -7.2), Vector3(0, 1.6, 0), func():
 		main.prog["rathaus"] = {"kap": fk.kapitel.jetzt(), "offen": true, "tag": 0, "st": {}, "bm": "kasi", "erg": {}}
 		get_tree().create_timer(0.8).timeout.connect(auf), 0.1)

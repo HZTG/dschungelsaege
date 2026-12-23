@@ -210,6 +210,9 @@ func _ende() -> void:
 		main.money += g
 		main._give(l[0], "kokos", 2 if l in sieger else 1)
 		main._tell(l[0], "Für dich: %s und Kokosnüsse." % main.fmt(g))
+	for l in leute:
+		if not l in sieger:
+			fk.pech.reinfall(int(l[0]))
 	uhr = 0.0
 	main._send_team(0, txt)
 	_melden("ende")
