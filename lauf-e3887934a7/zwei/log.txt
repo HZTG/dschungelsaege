@@ -1,8 +1,8 @@
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 177
-Bäume: 222430  ms: 3705
-Welt gebaut in 7886 ms
+Bäume: 222430  ms: 3024
+Welt gebaut in 6735 ms
 WARNING: Adding 'LegL' as child to '@Node3D@8394' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@8395' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -27,12 +27,12 @@ WARNING: Adding 'Head' as child to '@Node3D@8452' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@8447' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-ZWEI host: starte gast 2447
+ZWEI host: starte gast 2231
 Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
 
 Dschungelsäge Version 177
-Bäume: 222430  ms: 3873
-Welt gebaut in 8152 ms
+Bäume: 222430  ms: 3150
+Welt gebaut in 7231 ms
 WARNING: Adding 'LegL' as child to '@Node3D@8394' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@8395' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -65,45 +65,56 @@ WARNING: Adding 'ArmL' as child to '@Node3D@8527' will make owner 'holzfaeller' 
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'ArmR' as child to '@Node3D@8528' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@10757' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Head' as child to '@Node3D@8529' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'Torso' as child to '@Node3D@8524' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegL' as child to '@Node3D@10770' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'LegR' as child to '@Node3D@10758' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'LegR' as child to '@Node3D@10771' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmL' as child to '@Node3D@10759' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmL' as child to '@Node3D@10772' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'ArmR' as child to '@Node3D@10760' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'ArmR' as child to '@Node3D@10773' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Head' as child to '@Node3D@10761' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Head' as child to '@Node3D@10774' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
-     at: add_child (scene/main/node.cpp:1664)
-WARNING: Adding 'Torso' as child to '@Node3D@10769' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+WARNING: Adding 'Torso' as child to '@Node3D@10756' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 ZWEI host: true
-ZWEI host: ["da", "axt", 20.1, [0.0, 0.0], { "w": 4, "l": 1, "hut": "kasi", "tag": 0, "zul": [], "st": { "axt": 0.95 } }, "tafel", true]
-ZWEI gast: ["da", "axt", 19.0, [0.0, 0.0], { "w": 4, "l": 1, "hut": "kasi", "tag": 0, "zul": [], "st": { "axt": 0.95 } }, "tafel", true]
-ZWEI host: ["lauf", "axt", 2.7, [0.0, 0.0], { "w": 4, "l": 1, "hut": "kasi", "tag": 0, "zul": [], "st": { "axt": 0.95 } }, "tafel", true]
+ZWEI host: ["da", "axt", 18.8, [0.0, 0.0], { "w": 4, "l": 1, "hut": "kasi", "tag": 0, "zul": [], "st": { "axt": 0.95 } }, "tafel", true]
+ZWEI gast: ["da", "axt", 17.9, [0.0, 0.0], { "w": 4, "l": 1, "hut": "kasi", "tag": 0, "zul": [], "st": { "axt": 0.95 } }, "tafel", true]
+ZWEI host: ["lauf", "axt", 2.6, [0.0, 0.0], { "w": 4, "l": 1, "hut": "kasi", "tag": 0, "zul": [], "st": { "axt": 0.95 } }, "tafel", true]
 ZWEI gast: ["lauf", "axt", 3.0, [0.0, 0.0], { "w": 4, "l": 1, "hut": "kasi", "tag": 0, "zul": [], "st": { "axt": 0.95 } }, "tafel", true]
-ZWEI host: ["lauf", "axt", 4.8, [50.0, 170.0], { "w": 4, "l": 1, "hut": "kasi", "tag": 0, "zul": [], "st": { "axt": 0.95 } }, "tafel", true]
-ZWEI gast: ["ende", "axt", 0.2, [75.0, 170.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]
-ZWEI host: ["ende", "axt", 3.0, [75.0, 170.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]
+ZWEI host: ["lauf", "axt", 4.6, [50.0, 185.0], { "w": 4, "l": 1, "hut": "kasi", "tag": 0, "zul": [], "st": { "axt": 0.95 } }, "tafel", true]
+ZWEI gast: ["ende", "axt", 0.4, [75.0, 185.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]
+ZWEI host: ["ende", "axt", 3.0, [75.0, 185.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]
 ZWEI host: huhn true
-ZWEI gast: ["ende", "axt", 3.3, [75.0, 170.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]
+ZWEI gast: ["ende", "axt", 3.4, [75.0, 185.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]
 ZWEI gast: huhn true
-ZWEI gast: ["nach dem Heimweg", ["", "axt", 1.1, [75.0, 170.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]]
-ZWEI host: ["nach dem Heimweg", ["", "axt", 1.1, [75.0, 170.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]]
-ZWEI host: ["vor antwort", 1, (-4.0, 0.00094, 226.754), (-4.0, 0.00094, 226.754), false, "da"]
-ZWEI gast: ["bowling", "warte", [[458094046, "Holzfäller26", 0], [1, "Holzfäller58", 0]]]
-ZWEI gast: ["bowling", "fertig nach 0", [[458094046, "Holzfäller26", 0], [1, "Holzfäller58", 0]], ["da", "bowling", 11.0, [75.0, 170.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]]
-ZWEI host: ["bowling", "warte", [[458094046, "Holzfäller26", 0], [1, "Holzfäller58", 0]]]
-ZWEI host: ["bowling", "fertig nach 0", [[458094046, "Holzfäller26", 0], [1, "Holzfäller58", 0]], ["da", "bowling", 11.0, [75.0, 170.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]]
-ZWEI host: ["vor antwort", 1, (-4.0, 0.000942, 226.6798), (-4.0, 0.000942, 226.6798), false, "da"]
-ZWEI gast: ["duell", "lauf", ["Holzfäller58", "Hannes (müde)"]]
-ZWEI gast: ["duell", "fertig nach 0", [0.0, 0.0], ["da", "duell", 11.0, [75.0, 170.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]]
-ZWEI host: ["duell", "lauf", ["Holzfäller58", "Hannes (müde)"]]
-ZWEI host: ["duell", "fertig nach 0", [0.0, 0.0], ["da", "duell", 11.0, [75.0, 170.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]]
+ZWEI host: ["nach dem Heimweg", ["", "axt", 1.1, [75.0, 185.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]]
+ZWEI gast: ["nach dem Heimweg", ["", "axt", 1.2, [75.0, 185.0], { "w": 4, "l": 2, "hut": "wir", "tag": 0, "zul": ["axt"], "st": { "axt": 0.85 } }, "tafel", true]]
+ZWEI host: ["vor antwort", 1, (-4.0, 0.000486, 240.2), (-4.0, 0.000486, 240.2), true, "da"]
+ZWEI host: ["bowling", "warte", [[1, "Holzfäller69", 0], [2058147106, "Holzfäller47", 0]]]
+ZWEI gast: ["bowling", "warte", [[1, "Holzfäller69", 0], [2058147106, "Holzfäller47", 0]]]
+ZWEI host: [[0.0, 0.0], "kraft"]
+ZWEI gast: [[0.0, 0.0], "kraft"]
+ZWEI host: [[0.0, 0.0], "rollt"]
+ZWEI gast: [[0.0, 0.0], "rollt"]
+ZWEI host: [[0.0, 0.0], "ziel"]
+ZWEI gast: [[0.0, 0.0], "rollt"]
+ZWEI host: [[33.0, 39.0], "ende"]
+ZWEI host: ["bowling", "fertig nach 80", [[1, "Holzfäller69", 33], [2058147106, "Holzfäller47", 33], [0, "Kasimir", 39]], ["ende", "bowling", 0.1, [33.0, 39.0], { "w": 4, "l": 3, "hut": "wir", "tag": 0, "zul": ["bowling", "axt"], "st": { "axt": 0.85, "bowling": 0.35 } }, "tafel", true]]
+ZWEI gast: ["bowling", "fertig nach 80", [[1, "Holzfäller69", 33], [2058147106, "Holzfäller47", 33], [0, "Kasimir", 39]], ["ende", "bowling", 0.3, [33.0, 39.0], { "w": 4, "l": 3, "hut": "wir", "tag": 0, "zul": ["bowling", "axt"], "st": { "axt": 0.85, "bowling": 0.35 } }, "tafel", true]]
+ZWEI host: ["vor antwort", 1, (-4.0, 0.000486, 240.2), (-4.0, 0.000486, 240.2), true, "da"]
+ZWEI gast: ["duell", "lauf", ["Holzfäller69", "Kasimir von Span"]]
+ZWEI host: ["duell", "lauf", ["Holzfäller69", "Kasimir von Span"]]
+ZWEI gast: [[0.0, 0.0], "lauf"]
+ZWEI host: [[0.0, 0.0], "lauf"]
+ZWEI host: [[0.0, 1.0], "lauf"]
+ZWEI gast: [[0.0, 1.0], "lauf"]
+ZWEI host: ["duell", "fertig nach 58", [0.0, 1.0], ["ende", "duell", 0.0, [0.0, 2.0], { "w": 4, "l": 4, "hut": "wir", "tag": 0, "zul": ["duell", "bowling"], "st": { "axt": 0.85, "bowling": 0.35, "duell": 0.35 } }, "tafel", true]]
+ZWEI gast: ["duell", "fertig nach 57", [0.0, 1.0], ["ende", "duell", 0.1, [0.0, 2.0], { "w": 4, "l": 4, "hut": "wir", "tag": 0, "zul": ["duell", "bowling"], "st": { "axt": 0.85, "bowling": 0.35, "duell": 0.35 } }, "tafel", true]]
 ZWEI gast: ende
 ZWEI host: ende
 WARNING: 1 RID of type "CanvasItem" was leaked.
@@ -132,4 +143,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=349
+FERTIG code=0 sekunden=345
