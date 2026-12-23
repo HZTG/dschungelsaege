@@ -406,6 +406,9 @@ func _zustand(pos: Vector3) -> Array:
 		return ["fest", "wurf"]
 	if main.funktionen and main.funktionen.duell and main.funktionen.duell.phase == "lauf" and main.funktionen.duell.meine_seite() >= 0:
 		return ["fk", main.funktionen.duell.name, "takt"]  # im Duell zählt [E] nur auf den Trommelschlag
+	var sp: Node = main.funktionen.spiel() if main.funktionen else null  # Update 169: Karaoke, Bowling, Tauziehen
+	if sp:
+		return ["fk", sp.name, "takt"]
 	return []
 
 

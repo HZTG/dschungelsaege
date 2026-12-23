@@ -1094,6 +1094,8 @@ func _axt_frei() -> bool:
 		return false
 	if main.build_mode or (main.dorf and main.dorf.modus != ""):  # Update 78: beim Mitspielen ist Linksklick fuer die Noten
 		return false
+	if main.funktionen and main.funktionen.spiel():  # Update 169: Linksklick gehört dem Karaoke, dem Bowling oder dem Tau
+		return false
 	if main.wz2 and main.wz2.saegt >= 0:  # Update 86: beim Zwei-Mann-Saegen zaehlt Linksklick fuer den Takt
 		return false
 	if main.handwerk and main.handwerk.axt_weg(peer_id):  # Update 113: Axt steckt im Baum oder fliegt
