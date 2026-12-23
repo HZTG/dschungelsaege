@@ -109,7 +109,7 @@ func _process(delta: float) -> void:
 	rest = maxf(0.0, rest - delta)
 	knopf.visible = rest > 0.0 and main.in_game
 	if knopf.visible:
-		var t := tr("Kauf zurücknehmen: %s") % tr(name_jetzt) + ("  (%d)" % ceili(rest)) + ("" if main.mobile else "  ⌫")
+		var t := tr("Kauf zurücknehmen: %s" % name_jetzt) + ("  (%d)" % ceili(rest)) + ("" if main.mobile else "  ⌫")
 		if t != knopf.text:
 			knopf.text = t
 

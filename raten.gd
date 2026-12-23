@@ -109,7 +109,7 @@ func _camp() -> void:
 				_dazu("wand_" + k, "wz_spitzhacke" if k == "spitz" else "wz_zms", "Spitzhacke" if k == "spitz" else "Zwei-Mann-Säge", "Ein neues Werkzeug", main.wz2.preis(k), "Werkzeug-Wand an der Schmiede", main.wz2.wand_pos(), WICHTIG.wand)
 	var bew: Array = main.prog.get("bew", [])
 	if main.hmarkt and not bew.is_empty() and (main.prog.get("hw", []) as Array).is_empty() and main.unlocked_zone >= 2:
-		_dazu("helfer", "helfer0", "Dein erster Helfer", "Er arbeitet für dich mit", main.hmarkt.preis(bew[0]), "Bank am Lagerfeuer", main.hmarkt.bank_pos(), WICHTIG.helfer)
+		_dazu("helfer", "helfer0", "Stell einen Helfer ein", "Er arbeitet für dich mit", main.hmarkt.preis(bew[0]), "Bank am Lagerfeuer", main.hmarkt.bank_pos(), WICHTIG.helfer)
 
 
 ## Karten im eigenen Baum im Camp

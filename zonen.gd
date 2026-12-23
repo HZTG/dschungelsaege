@@ -1000,7 +1000,7 @@ func _zone_wechsel(z: int) -> void:
 	if jetzt < float(titel_cd.get(z, 0.0)):
 		return  # am Rand hin und her: nicht dauernd
 	titel_cd[z] = jetzt + 600.0
-	main.meld.zone(str(main.ZONES[z].name).to_upper(), STIMMUNG[z][0] if STIMMUNG.has(z) else tr("Zone %d") % z)
+	main.meld.zone(str(main.ZONES[z].name).to_upper(), STIMMUNG[z][0] if STIMMUNG.has(z) else tr("Zone %d" % z))
 
 
 ## Einzelne Geräusche der frühen Zonen (13-24 stehen in STIMMUNG)

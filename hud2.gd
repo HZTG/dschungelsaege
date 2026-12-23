@@ -140,6 +140,7 @@ func _bau() -> void:
 	quests.main = m
 	root.add_child(quests)
 	quests.bauen()
+	quests.offset_left = -14
 	quests.offset_right = -14
 	quests.offset_top = 66
 	# Uhr oben rechts
@@ -454,7 +455,15 @@ func _erklaeren() -> void:
 
 # ---------------------------------------------------------------- Ziel
 
+## Im kleinen Fenster (1280x720) wäre die Schrift sonst nur noch 12 Pixel hoch: das Wichtigste bleibt lesbar groß
+func lesbar() -> float:
+	return 1.0 if main.mobile else clampf(0.85 / main.get_window().content_scale_factor, 1.0, 1.3)
+
+
 func _ziel_tick() -> void:
+	var gr := Vector2.ONE * lesbar()
+	quests.scale = gr
+	main.stats_panel.scale = gr
 	quests.tick()
 	ziel = quests.ziel.pos
 	ziel_name = quests.ziel.ort

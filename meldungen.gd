@@ -69,7 +69,7 @@ func frei() -> bool:
 
 ## Unterkante der Karte (für die Baum-Leiste darunter), 0 = nichts zu sehen
 func unten() -> float:
-	return karte.position.y + karte.size.y if karte and karte.visible else 0.0
+	return karte.position.y + karte.size.y * karte.scale.y if karte and karte.visible else 0.0
 
 
 func dauer() -> float:
@@ -123,8 +123,9 @@ func _naechste() -> void:
 
 func _ort() -> void:
 	karte.reset_size()
+	karte.scale = Vector2.ONE * (main.hud2.lesbar() if main.hud2 else 1.0)
 	var fenster: bool = main.overlay_layer and main.overlay_layer.visible
-	karte.position = Vector2(roundf((main.ui_root.size.x - karte.size.x) * 0.5), 4.0 if fenster else Y + (main.tutor.platz_alt if main.tutor else 0.0))
+	karte.position = Vector2(roundf((main.ui_root.size.x - karte.size.x * karte.scale.x) * 0.5), 4.0 if fenster else Y + (main.tutor.platz_alt if main.tutor else 0.0))
 
 
 func _bauen() -> void:

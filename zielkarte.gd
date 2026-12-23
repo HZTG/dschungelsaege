@@ -62,7 +62,8 @@ func naechstes() -> Dictionary:
 		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Säge-Werkbank", true)
 	for e in m.raten.liste:
 		if e.geht and e.wert >= WICHTIG_AB:
-			return _z("kauf_" + e.id, e.icon, e.name, _satz(tr(e.text)) + " " + tr("Dein Geld reicht dafür."), e.pos, e.ort, true)
+			var tut_wort: bool = ":" in e.name or str(e.id).get_slice("_", 0) in ["bau", "ausbau", "helfer"]  # Name ist schon ein ganzer Auftrag
+			return _z("kauf_" + e.id, e.icon, e.name if tut_wort else tr("Kauf dir: %s" % e.name), _satz(tr(e.text)) + " " + tr("Dein Geld reicht dafür."), e.pos, e.ort, true)
 	if ende:
 		if m.won:
 			return _z("neu", "x_altar", "Starte eine neue Runde", "Du hast den Mega-Baum geschafft. Am Ur-Altar geht es weiter.", m.station_pos.get("altar", Vector3.INF), "Ur-Altar")
@@ -78,12 +79,12 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 	var z: int = m.unlocked_zone
 	var was := "Verkauf das Holz, dann hast du bald genug Geld."
 	if lf > 0:
-		was = tr("Du bist Level %d. Zone %d öffnet ab Level %d.") % [int(m.prog.get("lvl", 0)) + 1, nz, m.lvl_fuer_zone(nz)]
+		was = tr("Du bist Level %d. Zone %d öffnet ab Level %d." % [int(m.prog.get("lvl", 0)) + 1, nz, m.lvl_fuer_zone(nz)])
 	if m.geschichten and z >= 2:
 		var q: Dictionary = m.geschichten.quest()
 		if m.zone_at(pp) == int(q.z) or int(q.z) == z:
 			z = int(q.z)
-			was = tr("Opas Auftrag: %d von %d Bäumen.") % [int(q.n), m.geschichten.quest_need(z)] + (" " + tr("Für Zone %d brauchst du Level %d.") % [nz, m.lvl_fuer_zone(nz)] if lf > 0 else "")
+			was = tr("Opas Auftrag: %d von %d Bäumen." % [int(q.n), m.geschichten.quest_need(z)]) + (" " + tr("Für Zone %d brauchst du Level %d." % [nz, m.lvl_fuer_zone(nz)]) if lf > 0 else "")
 	var hin := Vector3.INF
 	if m.zone_at(pp) != z:
 		var d: Vector3 = pp - m.CENTER
@@ -103,14 +104,14 @@ func _lumi(tut: Node) -> Dictionary:
 		var bb: Node = main.baustellen
 		var name := tr(bb.titel(k))
 		if bb.offen().has(k):
-			return _z("lumi_bau", "st_huette", "Hilf beim Bauen", tr("Hämmer mit [E] mit: %s.") % name, bb.tafel_ort(k), "Baustelle", true)
+			return _z("lumi_bau", "st_huette", "Hilf beim Bauen", tr("Hämmer mit [E] mit: %s." % name), bb.tafel_ort(k), "Baustelle", true)
 		if main.unlocked_zone >= int(bb.BAU[k][1]) and main.money >= bb.preis(k):
-			return _z("lumi_bau", "st_huette", tr("Bau: %s") % name, "Dein Geld reicht. Drück [E] an der Bautafel.", bb.tafel_ort(k), "Bautafel", true)
+			return _z("lumi_bau", "st_huette", tr("Bau: %s" % name), "Dein Geld reicht. Drück [E] an der Bautafel.", bb.tafel_ort(k), "Bautafel", true)
 		return {}  # noch zu arm: Bäume fällen, gespart wird für das Gebäude
 	if bed == "pause":
 		return {}
 	var kurz: Array = LUMI.get(bed, ["fee", "Hör auf Lumi"])
-	return _z("lumi%d" % i, kurz[0], kurz[1], tr("Lumi zeigt dir den Weg. Schritt %d von %d.") % [i + 1, tut.n()] if LUMI.has(bed) else str(s[1]), tut.ziel, "Lumi", true)
+	return _z("lumi%d" % i, kurz[0], kurz[1], tr("Lumi zeigt dir den Weg. Schritt %d von %d." % [i + 1, tut.n()]) if LUMI.has(bed) else str(s[1]), tut.ziel, "Lumi", true)
 
 
 func _satz(t: String) -> String:
@@ -125,7 +126,7 @@ func sparen() -> Dictionary:
 		return {"name": m.baustellen.titel(tut.bau_k), "preis": m.baustellen.preis(tut.bau_k), "ort": "Bautafel"}
 	var nz: int = m.unlocked_zone + 1
 	if nz <= m.MAX_ZONE and m.lvl_fehlt(nz) <= 0 and not m.waechter.blockiert(nz) and m.zone_kosten(nz) > m.money:
-		return {"name": tr("Zone %d") % nz + ": " + tr(m.ZONES[nz].name), "preis": m.zone_kosten(nz), "ort": "Hecke"}
+		return {"name": tr("Zone %d" % nz) + ": " + tr(m.ZONES[nz].name), "preis": m.zone_kosten(nz), "ort": "Hecke"}
 	var klein := {}
 	for e in m.raten.liste:
 		if e.preis <= m.money:
@@ -189,6 +190,7 @@ func bauen() -> void:
 		balken.add_theme_stylebox_override(e[0], b)
 	spar_box.add_child(balken)
 	spar_geld = main._lbl(balken, 18, Color.WHITE)
+	spar_geld.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	spar_geld.add_theme_font_override("font", main.font_bold)
 	spar_geld.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	spar_geld.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -201,6 +203,7 @@ func _lbl(v: Node, gr: int, farbe: Color, fett := false) -> Label:
 	var l: Label = main._lbl(v, gr, farbe)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size.x = 200.0
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _zeigen() übersetzt schon
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.add_theme_constant_override("outline_size", 4)
 	if fett and main.font_bold:
@@ -217,8 +220,8 @@ func tick() -> void:
 
 func _zeigen() -> void:
 	var m = main
-	kopf.text = ziel.titel
-	text.text = ziel.text
+	kopf.text = tr(ziel.titel)
+	text.text = tr(ziel.text)
 	var wo := ""
 	if ziel.pos != Vector3.INF:
 		var weit: int = roundi(m._flat(m.local_player.global_position).distance_to(m._flat(ziel.pos))) if m.local_player else 0
@@ -228,8 +231,8 @@ func _zeigen() -> void:
 	spar_box.visible = not spar.is_empty()
 	strich.visible = spar_box.visible
 	if not spar.is_empty():
-		spar_lbl.text = tr("Du sparst für: %s") % tr(spar.name)
-		spar_geld.text = tr("%s von %s Geld") % [m.fmt(m.money), m.fmt(spar.preis)]
+		spar_lbl.text = tr(("Danach sparst du für: %s" if str(ziel.id).begins_with("kauf_") else "Du sparst für: %s") % spar.name)
+		spar_geld.text = tr("%s von %s Geld" % [m.fmt(m.money), m.fmt(spar.preis)])
 		balken.value = clampf(m.money / maxf(1.0, spar.preis), 0.0, 1.0)
 	if ziel.id != kennung:  # neues Ziel: die Karte hüpft einmal kurz
 		kennung = ziel.id
@@ -258,7 +261,7 @@ func selbsttest() -> Array:
 		for lv in [0, 2 * z, 99]:
 			for geld in [0.0, 1.0e30]:
 				faelle.append([z, lv, geld, 0, false, 999, mini(z * 4, 40)])
-	faelle.append_array([[1, 0, 0.0, 9999, false, 999, 0], [m.MAX_ZONE, 99, 1.0e30, 0, true, 999, 60]])
+	faelle.append_array([[1, 0, 0.0, 9999, false, 999, 0], [m.MAX_ZONE, 99, 0.0, 0, true, 999, 60]])
 	for i in m.tutor.schritte.size():
 		faelle.append([1, 0, 0.0, 0, false, i, 0])
 	var arten := {}
@@ -312,7 +315,9 @@ func posen(liste: Array) -> void:
 		m.meld.jetzt = {}
 	var wald := func(z: int) -> void:
 		m._pose(m._polar(z, -PI / 2 + 0.3, 0.5) + Vector3(0, 1, 0), m._polar(z, -PI / 2 + 0.5, 0.6), 0.05)
-	liste.append(["anfang", func(): lage.call(1, 0, 0.0, 0, 0, 0)])
+	liste.append(["anfang", func():
+		lage.call(1, 0, 0.0, 0, 0, 0)
+		await get_tree().create_timer(4.0).timeout])
 	liste.append(["sparen", func():
 		lage.call(2, 3, 900.0, 3, 999, 4)
 		wald.call(2)
@@ -320,6 +325,7 @@ func posen(liste: Array) -> void:
 		m.notify_local("Ein Affe klaut Holz am Lager!")])
 	liste.append(["kaufen", func():
 		lage.call(4, 5, 4.0e5, 10, 999, 0)
+		m.rueckgabe.anbieten("Größerer Rucksack", 60.0)
 		m.meld.gross("ZONE 4 IST FREI!", "Nebelwald", "Holz: 40 pro Stamm (vorher 25)", GOLD, "tool0")])
 	liste.append(["voll", func():
 		lage.call(4, 5, 100.0, 10, 999, 999)
