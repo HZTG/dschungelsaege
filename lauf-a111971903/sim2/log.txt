@@ -1,0 +1,74 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 157
+Bäume: 235352  ms: 3445
+Welt gebaut in 5393 ms
+WARNING: Adding 'LegL' as child to '@Node3D@7558' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@7559' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@7560' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@7561' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@7562' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@7557' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@7610' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@7611' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@7612' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@7613' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@7614' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@7609' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SIMBOT start geld=0 zone=1
+SIMBOT 0.2 Std: neue Axt in der Hand: Selten Kristall-Sichel des Harzes Zone 1
+SIMBOT 1.0 Std: neue Axt in der Hand: Gut Obsidian-Spalter der Funken Zone 1
+SIMBOT axt=Gut z1 +2
+SIMBOT h=1 zone=1 lvl=2 geld=1.74 K werkzeug=3 Holzaxt rucksack=19 muehle=3 helfer=2 baeume=301 schlaege/baum=6.1 verkauf/min=483 sonst/min=224
+SIMBOT HELFER h=1 zone=1 crew=2 helfer/min=9.8 verkauf/min=483 sonst/min=224 anteil=1.4% ["faeller L3", "faeller L3"]
+SIMBOT SONST h=1 8x 800, 3x 750, 2x 700, 3x 200, 1x 550, 2x 250
+SIMBOT ZONE 2 nach 1.04 Std (lvl 2, werkzeug 3 Holzaxt, rucksack 21)
+SIMBOT 1.24 Std: Wächter vor Zone 3 gefällt
+SIMBOT 1.3 Std: neue Axt in der Hand: Episch Goldener Bart des Dominos Zone 2
+SIMBOT ZONE 3 nach 1.29 Std (lvl 3, werkzeug 5 Stahlaxt, rucksack 23)
+SIMBOT 1.6 Std: neue Axt in der Hand: Gut Kupfer-Wikinger des Dominos Zone 3
+SIMBOT axt=Gut z3 +3
+SIMBOT h=2 zone=3 lvl=5 geld=1.66 K werkzeug=8 Stahlaxt rucksack=37 muehle=9 helfer=2 baeume=292 schlaege/baum=5.8 verkauf/min=1.02 K sonst/min=173
+SIMBOT HELFER h=2 zone=3 crew=2 helfer/min=84 verkauf/min=1.02 K sonst/min=173 anteil=7.0% ["faeller L4", "faeller L4"]
+SIMBOT SONST h=2 1x 2.00 K, 1x 1.00 K, 1x 900, 1x 800, 1x 750, 1x 700
+SIMBOT 2.10 Std: Wächter vor Zone 4 gefällt
+SIMBOT ZONE 4 nach 2.16 Std (lvl 5, werkzeug 8 Stahlaxt, rucksack 37)
+SIMBOT 2.3 Std: neue Axt in der Hand: Selten Glut-Doppelaxt der Funken Zone 4
+SIMBOT 2.69 Std: Wächter vor Zone 5 gefällt
+SIMBOT ZONE 5 nach 2.73 Std (lvl 7, werkzeug 11 Bartaxt, rucksack 45)
+SIMBOT 2.9 Std: neue Axt in der Hand: Gut Obsidian-Spalter des Dominos Zone 5
+SIMBOT axt=Gut z5 +5
+SIMBOT h=3 zone=5 lvl=8 geld=1.32 K werkzeug=15 Kristallaxt rucksack=49 muehle=15 helfer=3 baeume=314 schlaege/baum=4.1 verkauf/min=3.49 K sonst/min=609
+SIMBOT HELFER h=3 zone=5 crew=3 helfer/min=346 verkauf/min=3.49 K sonst/min=609 anteil=8.4% ["faeller L6", "faeller L6", "faeller L3"]
+SIMBOT SONST h=3 5x 1.50 K, 1x 5.00 K, 1x 2.50 K, 1x 2.00 K, 13x 150, 2x 950
+SIMBOT 3.14 Std: Wächter vor Zone 6 gefällt
+SIMBOT ZONE 6 nach 3.18 Std (lvl 9, werkzeug 15 Kristallaxt, rucksack 51)
+SIMBOT 3.5 Std: neue Axt in der Hand: Gewöhnlich Kupfer-Wikinger des Dominos Zone 6
+SIMBOT 3.90 Std: Wächter vor Zone 7 gefällt
+SIMBOT ZONE 7 nach 3.98 Std (lvl 11, werkzeug 18 Kristallaxt, rucksack 65)
+SIMBOT axt=Gewöhnlich z6 +5
+SIMBOT h=4 zone=7 lvl=11 geld=6.62 K werkzeug=18 Kristallaxt rucksack=65 muehle=18 helfer=3 baeume=358 schlaege/baum=3.7 verkauf/min=1.84 K sonst/min=374
+SIMBOT HELFER h=4 zone=7 crew=3 helfer/min=203 verkauf/min=1.84 K sonst/min=374 anteil=9.2% ["faeller L7", "faeller L6", "faeller L5"]
+SIMBOT SONST h=4 6x 550, 2x 1.50 K, 14x 150, 2x 700, 11x 100, 3x 350
+SIMBOT ende nach 4.0 Std
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=586
