@@ -126,7 +126,7 @@ func naechster(p: Vector3) -> Node3D:
 			if f is Dictionary and f.has("n") and is_instance_valid(f.n):
 					if float(f.get("ruf", 0.0)) > 0.0:
 						return null  # er redet schon selbst, zwei Sprechblasen übereinander kann keiner lesen
-				leute.append(f.n)
+					leute.append(f.n)
 	if main.kunden:
 		for e in main.kunden.figs.values():
 			if is_instance_valid(e.n):

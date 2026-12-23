@@ -1565,6 +1565,8 @@ func _buch_zu() -> void:
 ## Selbsttest (main._selftest): gibt Fehler-Liste zurück
 func selbsttest() -> Array:
 	var f := []
+	if tafel_text and tafel_text.custom_minimum_size.x < 300.0:
+		f.append("Lumis Tafel hat keine feste Textbreite, sie wird haushoch")
 	var bed_ok := ["felled", "carry", "dick", "opa", "sold", "tool", "store", "inv", "karre", "hebel", "upgbaum", "juwel", "bauen", "nah", "zeit", "laufen", "rennen", "schauen", "sicht"]
 	for i in n():
 		var d: Array = schritte[i]
