@@ -7,6 +7,7 @@ extends Node
 ##   17 Flüster-Baum         spaet_baum.gd     dreimal anklopfen: der Mund geht auf, innen führt eine Treppe zum Blattherz
 ##   12 Große Kuckucksuhr    spaet_kuckuck.gd  zusammen am Seil ziehen: der Kuckuck kommt heraus, die Scheibe mit den Holzfällern dreht sich (zonen183)
 ##   16 Geysir-Floß          spaet_geysir.gd   den Ofen heizen, bis die Druckuhr rot ist: eine Wassersäule hebt das Floß über die Kronen (zonen183)
+##   19 Mondtheater          spaet_mondtheater.gd  der eigene Schatten spielt mit: Baum fällen, Sterne pflücken, Mond schieben (zonen183)
 ##   18 Funkel-Grotte        spaet_grotte.gd   drei Prismen lenken das Licht ins Herz, die Kristall-Blüte geht auf (zonen183)
 ##   20 Holzwal              spaet_wal.gd      schwimmt über dem Nebel, das Horn ruft ihn, er nimmt euch mit auf einen Rundflug
 ##   23 Schlafende Inseln    spaet_inseln.gd   liegen tags im Gras, nachts steigen sie auf: hinauf bis zum Stern
@@ -19,6 +20,7 @@ const DINGE := {
 	12: ["spaet_kuckuck", "Große Kuckucksuhr", 8.5, "WER HAT AN DER\nUHR GEZOGEN?", "Lumi: Hörst du das Ticken? Mitten im Wald! Da oben wohnt ein riesiger Vogel."],
 	16: ["spaet_geysir", "Geysir-Floß", 12.0, "ACHTUNG!\nES FAUCHT", "Lumi: Autsch, ist das heiß hier! Da vorne schnauft der Boden, und ein Floß liegt darauf."],
 	18: ["spaet_grotte", "Funkel-Grotte", 13.5, "INNEN GEHT\nEIN LICHT AN", "Lumi: Da vorne glitzert ein ganzer Berg. Und er hat eine Tür!"],
+	19: ["spaet_mondtheater", "Mondtheater", 12.5, "HEUTE ABEND\nIHR SELBST!", "Lumi: Hinter der Leinwand laufen riesige Schatten herum. Lass uns nachsehen, wer das ist!"],
 	13: ["spaet_riese", "Schlafender Riese", 19.5, "BERG ODER\nBAUCH?", "Lumi: Der Berg da hinten hat Zehen! Ich schwöre dir, sie haben gerade gewackelt."],
 	14: ["spaet_saege", "Ahorn-Sägewerk", 13.0, "WAR HIER\nMAL WAS?", "Lumi: Unter dem Laub liegt etwas aus Metall. Es ist schon lange still hier."],
 	17: ["spaet_baum", "Flüster-Baum", 9.5, "BITTE\nANKLOPFEN", "Lumi: Alles ist grau hier. Aber ein Baum flüstert. Ich höre ihn ganz leise!"],
@@ -183,7 +185,7 @@ func _felder_bauen() -> void:
 		var o := ort(z)
 		if o.is_empty():
 			continue
-		var kreise := [[o.p, float(DINGE[z][2]) + (5.0 if z == 12 else 4.0 if z in [16, 20, 23, 25] else 1.5)], [o.weg.lerp(o.p, 0.45), 2.6]]
+		var kreise := [[o.p, float(DINGE[z][2]) + (5.0 if z == 12 else 4.0 if z in [16, 19, 20, 23, 25] else 1.5)], [o.weg.lerp(o.p, 0.45), 2.6]]
 		for i in 4:
 			kreise.append([o.weg.lerp(o.p, 0.12 + 0.12 * i), 2.6])
 		if z == 11:  # Trude ist breit: auf ihrem Spaziergang steht kein Stamm im Weg

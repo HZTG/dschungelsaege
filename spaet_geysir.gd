@@ -24,7 +24,6 @@ var belohnt := false
 var letzter := {}
 var halt := false
 var nadel := 0.0
-var glut := 0.0
 var wurf := -1.0
 var gepfiffen := false
 var floss: Node3D
@@ -35,7 +34,6 @@ var zeiger: Node3D
 var ofen: Node3D
 var scheit: Node3D
 var gitter: CollisionShape3D
-var becken: CollisionShape3D
 var dampf: CPUParticles3D
 var gischt: CPUParticles3D
 var rauch: CPUParticles3D
@@ -95,7 +93,7 @@ func bauen() -> void:
 	kiste(Vector3(2.5, 0.3, 0.9), Vector3(0, 0.87, -3.4))
 	for s in [-1.0, 1.0]:
 		kiste(Vector3(0.15, 1.6, 3.8), Vector3(1.45 * s, 1.2, -5.5))
-	becken = rohr(3.2, 0.9, Vector3.ZERO)
+	rohr(3.2, 0.9, Vector3.ZERO)  # fester Boden im Krater, solange das Floß oben ist
 	rohr(RAND, 0.5, Vector3(0, -0.5, 0), floss)
 	rohr(0.2, 2.6, Vector3.ZERO, floss)
 	for i in range(1, 12):
@@ -137,7 +135,6 @@ func _stellen() -> void:
 	schaum[1].position.y = d - 0.95 + 0.12 * sin(uhr * 11.0)
 	riegel.rotation.z = lerpf(1.45, 0.0, clampf(t - WARNT + 2.2, 0.0, 1.0)) if t >= 0.0 and t < DAUER - 0.7 else 1.45
 	gitter.disabled = not (t > WARNT - 1.2 and t < DAUER - 0.7)
-	becken.disabled = false
 	zeiger.rotation.z = lerpf(2.2, -2.2, clampf(nadel + 0.02 * sin(uhr * 13.0), 0.0, 1.0)) * -1.0
 	scheit.visible = wurf >= 0.0
 	if wurf >= 0.0:
