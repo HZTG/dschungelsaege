@@ -640,19 +640,13 @@ func req_wurf(score: int) -> void:
 	var s: int = main._sender()
 	var who: String = main._pname(s)
 	var hs: Dictionary = main.prog.get("axtwurf", {})
-<<<<<<< HEAD
 	main.funktionen.kasduell.axt(s, score)  # Update 179
-	var g: float = score * 0.6 * main.zone_value(main.unlocked_zone) * main.mill_mult()
-	main.money += g
-	var txt := "Axtwerfen: %d Punkte, +%s Geld." % [score, main.fmt(g)]
-=======
 	var txt := "Axtwerfen: %d Punkte!" % score
 	if main.funktionen.heute_frei(s, "axtwurf", WURF_PREISE):  # wie Bowling: ein paar Preise am Tag, danach geht es um den Rekord
 		main.funktionen.heute_plus(s, "axtwurf")
 		var g: float = main.funktionen.preis(1.0 + score / 40.0)
 		main.money += g
 		txt = "Axtwerfen: %d Punkte, +%s Geld." % [score, main.fmt(g)]
->>>>>>> ue-fein
 	var best := 0
 	for k in hs:
 		best = maxi(best, int(hs[k]))
