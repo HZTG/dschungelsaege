@@ -574,7 +574,7 @@ func zeigen() -> void:
 		if fu.any(func(x): return int(x) == i) and regal.get_node_or_null(nm) == null:
 			insel.teil("Fund%d" % i, regal, Vector3(-1.4 + (i % 4) * 0.93, 0.62 if i < 4 else 1.42, 0), 0.0, 0.85, false).name = nm
 	var z := int(st("ziel"))
-	schild.text = tr("Ziel %d von %d" % [z + 1, ZIELE.size()]) + "\n" + tr(ZIELE[z][2]) + _stand_text(z) if z < ZIELE.size() else tr("Alles geschafft!") + "\n" + tr("Danke für alles. Euer Fiete")
+	schild.text = tr("Ziel %d von %d" % [z + 1, ZIELE.size()]) + "\n" + tr(ZIELE[z][2]) + _stand_text(z) if z < ZIELE.size() else tr("Alles geschafft!") + "\n" + tr("Danke für alles. Euer Hauke")
 	for i in b_node.size():
 		if baeume[i].art < 2:
 			b_node[i].n.visible = steht[i]

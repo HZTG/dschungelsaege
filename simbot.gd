@@ -120,6 +120,7 @@ func _ende() -> void:
 	var weg := []
 	for z in zonen_t:
 		weg.append("z%d %.1f" % [z, zonen_t[z]])
+	print("SIMBOT WUNDER %d von 12 wach, Bäume %s" % [main.funktionen.wunder.anzahl(), main.prog.get("wunder", {}).get("n", {})])
 	var je := []
 	for i in meld_n.size():
 		je.append(int(meld_n[i] if meld_n[i] else 0) - int(meld_n[i - 1] if i > 0 and meld_n[i - 1] else 0))

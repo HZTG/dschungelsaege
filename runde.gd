@@ -8,7 +8,7 @@ extends Node
 const REGELN := {
 	"affen": ["Die Affen haben die Äxte", "Jeder Affe trägt eine Axt. Sie fällen Bäume in deiner Nähe, das Holz gehört euch.", "affe"],
 	"gross": ["Alles doppelt so groß", "Ihr seid halb so groß. Jeder Baum ist plötzlich ein Riese.", "t_zone"],
-	"nacht": ["Nur Nacht", "Die Sonne geht nicht mehr auf. Nachts bringt Holz mehr Geld, und die Affen schlafen.", "st_sternwarte"],
+	"nacht": ["Nur Nacht", "Die Sonne geht nicht mehr auf. Nachts bringt Holz mehr Geld, und die Affen schlafen. Die Helfer machen Nachtschicht.", "st_sternwarte"],
 	"tausch": ["Tauschen statt Geld", "Die Sägemühle zahlt nur die Hälfte Geld. Dafür tauscht sie jeden achten Stamm gegen Sachen.", "st_truhe"],
 }
 const TEMPO := 1.5
@@ -396,6 +396,12 @@ func selbsttest() -> Array:
 	_process(0.01)
 	if not main.is_night():
 		f.append("runde nacht")
+	var hw := {"task": "faellen", "mood": 100.0}
+	if main._hw_wants_rest(hw):
+		f.append("runde nacht: Helfer schlafen")
+	d().an = []
+	if not main._hw_wants_rest(hw):
+		f.append("runde nacht: Helfer schlafen nie")
 	main.day_time = zeit
 	d().an = []
 	main.won = won

@@ -131,29 +131,14 @@ func art(a: Dictionary) -> Dictionary:
 func axt_dmg(a: Dictionary) -> float:
 	if a.is_empty():
 		return main.zone_hp_roh(1) / ZIEL * 0.8
-	var roh: float = main.zone_hp_roh(int(a.z)) / ZIEL * (maxf(opa_kraft, 1.0 - 0.037 * (int(a.z) - 1)) if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
+	return main.zone_hp_roh(int(a.z)) / ZIEL * (maxf(opa_kraft, 1.0 - 0.037 * (int(a.z) - 1)) if int(a.m) >= OPA_M else 1.0) * float(SELTEN[int(a.s)].m) * float(a.w) * float(art(a).dmg) \
 		* (1.0 + 0.06 * int(a.st)) * (1.0 + float(a.get("t", {}).get("scharf", 0.0)))
-	return maxf(roh, _beste_gefundene(a) * float(art(a).cd)) if int(a.m) >= OPA_M else roh
 
 
 ## Schaden je Zeit einer Axt, mit allem, was sie beim Hacken schneller oder härter macht
 func tempo_dmg(a: Dictionary) -> float:
 	var t: Dictionary = a.get("t", {})
 	return axt_dmg(a) / float(art(a).cd) / (1.0 - float(t.get("flink", 0.0))) * (1.2 if t.has("funken") else 1.0)
-
-
-## Opas Axt bleibt immer die beste: sie ist mindestens so stark wie die stärkste andere Axt im selben Gepäck
-func _beste_gefundene(opa: Dictionary) -> float:
-	var alle: Dictionary = main.prog.get("beute", {})
-	for pn in alle:
-		var liste: Array = alle[pn].get("a", [])
-		if liste.any(func(x): return is_same(x, opa)):
-			var best := 0.0
-			for x in liste:
-				if int(x.m) < OPA_M:
-					best = maxf(best, tempo_dmg(x))
-			return best
-	return 0.0
 
 
 func dmg(peer: int) -> float:
@@ -599,7 +584,9 @@ func _karte(parent: Node, a: Dictionary, eq: Dictionary) -> void:
 	if a.has("e") and SPASS.has(int(a.m)):
 		z += "\n• " + tr(SPASS[int(a.m)][0])
 	elif int(a.m) >= OPA_M:
-		z += "\n• " + tr("Bleibt immer deine stärkste Axt.")
+		z += "\n• " + tr("Sie wird von selbst stärker, wenn du in härteren Zonen fällst.")
+		if main.funktionen.opaaxt.hilft(main._pname(main._my_id()), "erz"):
+			z += "\n• " + tr("Erz bricht doppelt so schnell, auch wenn sie im Rucksack bleibt.")
 	var bz := int(main.unlocked_zone)
 	z += "\nBaum in Zone %d: etwa %d Schläge" % [bz, int(ceil(main.zone_hp(bz) / maxf(1.0, axt_dmg(a) * main.tool_faktor(main.tool_level) * main.perm_dmg_mult())))]
 	g.absatz(v, z)
@@ -790,10 +777,13 @@ func selbsttest(peer: int) -> String:
 	var gut := {"id": 0, "m": 14, "s": 4, "z": 9, "st": MAX_ST, "w": 1.08, "t": {"funken": 1.0, "flink": 0.1}, "e": 1}
 	var gepaeck: Array = daten(pn).a
 	daten(pn)["a"] = [gut, opa]
-	var stark := tempo_dmg(opa) >= tempo_dmg(gut) * 0.999
+	var zu_stark := tempo_dmg(opa) >= tempo_dmg(gut)  # sonst ist Zone 25 nach 18 statt 25 Stunden offen
+	var hilft0: bool = main.funktionen.opaaxt.hilft(pn, "erz")
+	opa.m = OPA_M + 2
+	var hilft2: bool = main.funktionen.opaaxt.hilft(pn, "erz")
 	daten(pn)["a"] = gepaeck
-	if not stark or SPASS.keys() != SONDER.keys():
-		return "Opas Axt ist schwächer als eine gefundene"
+	if zu_stark or hilft0 or not hilft2 or SPASS.keys() != SONDER.keys():
+		return "Opas Axt: zu stark %s, hilft %s %s" % [zu_stark, hilft0, hilft2]
 	var n0 := aexte_von(pn).size()
 	geben(peer, a, Vector3.ZERO, "test", true)
 	if aexte_von(pn).size() != n0 + 1:
