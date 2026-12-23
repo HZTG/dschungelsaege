@@ -33,13 +33,11 @@ const GESTELLE := [Vector3(-0.2, 0, -2.6), Vector3(2.6, 0, -2.6)]
 const BOEDEN := 4
 const PRO_BODEN := 5
 const MOEBEL := Vector3(6.0, 0, 2.75)
-const MOEBEL_MAX := 9                     # Pyramide 4 + 3 + 2
 const PELLETS := Vector3(-8.5, 0, 7.0)
 const PELLET_MAX := 9
 const KLOPFER := Vector3(6.0, 0, -2.6)
 const BLICK := 0.955
 const REICH := 9.0
-const ZUSTAND := ["aus", "läuft", "wartet", "STAU"]
 
 var fab: Node3D                           # eigener Knoten unter main.fab_root
 var baender: Array = []                   # [{a, b, len, items: [MeshInstance3D], f: [float]}]

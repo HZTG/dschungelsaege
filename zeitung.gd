@@ -14,7 +14,7 @@ const SEITE := Vector3(-1.05, 1.75, 1.06)
 ## Wort in der Meldung -> [Gewicht, Schlagzeilen]
 const REGELN := [
 	["MEGA", 10, ["Der Riese ist gefallen!"]],
-	["NEUE SAISON", 10, ["Alles auf Anfang!"]],
+	["NEUE RUNDE", 10, ["Alles auf Anfang!"]],
 	["REKORD", 8, ["Neuer Rekord im Dschungel!", "So gut war noch keiner!"]],
 	["RUHMESHALLE", 8, ["Ein Name für die Ewigkeit!"]],
 	["Wächter", 7, ["Der Wächter gibt den Weg frei!", "Kampf am Waldrand!"]],

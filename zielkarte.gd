@@ -12,7 +12,7 @@ const LUMI := {"felled": ["tool0", "Fäll den Baum"], "carry": ["st_holzlager", 
 	"tool": ["st_schmiede", "Mach deine Axt besser"], "store": ["st_holzlager", "Leg Holz ins Lager"], "karre": ["st_werkstatt", "Hol dir die Schubkarre"],
 	"inv": ["f_rucksack", "Schau in deinen Rucksack"], "upgbaum": ["t_krit", "Schau dir deinen Baum an"], "bauen": ["st_huette", "Probier das Bauen aus"],
 	"dick": ["tool0", "Fäll den dicken Baum"], "opa": ["opa", "Warte auf Opa"], "hebel": ["st_holzlager", "Stell den Hebel"], "nah": ["fee", "Schau dir das an"],
-	"juwel": ["item_juwel", "Setz das Juwel ein"], "zeit": ["fee", "Lumi erzählt was"]}
+	"zeit": ["fee", "Lumi erzählt was"]}
 
 var main: Node
 var ziel := {}             # naechstes(), für Kompass (hud2.ziel) und Pfeile am Boden (raten.weg_ziel)

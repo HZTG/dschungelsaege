@@ -30,7 +30,6 @@ var tafel: Label3D
 var regal: Node3D
 var regal_key := ""
 var party_affen: Array = []
-var party_t := 0.0
 var silv_t := 0.0
 var h_acc := 420.0  # Host
 var bell_acc := 300.0

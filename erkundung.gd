@@ -177,7 +177,7 @@ func wuerfeln(hw: Dictionary) -> Dictionary:
 func fund_text(f: Dictionary) -> String:
 	var t := []
 	for k in f:
-		t.append("%d %s" % [int(f[k]), main.ITEMS[k].name if main.ITEMS.has(k) else str(k)])
+		t.append("%d %s" % [int(f[k]), main.sache(k, int(f[k])) if main.ITEMS.has(k) else str(k)])
 	return ", ".join(t)
 
 

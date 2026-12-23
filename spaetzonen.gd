@@ -420,7 +420,7 @@ func lohn(s: int, z: int, geld: float, item: String, n: int, am_tag: int, satz: 
 	if item != "":
 		main._give(s, item, n)
 	main._send_team(0, "")
-	main._tell(s, "%s  +%s Geld%s" % [tr(satz), main.fmt(m), "" if item == "" else ", %d %s" % [n, tr(main.ITEMS[item].name)]])
+	main._tell(s, "%s  +%s Geld%s" % [tr(satz), main.fmt(m), "" if item == "" else ", %d %s" % [n, tr(main.sache(item, n))]])
 	return true
 
 
