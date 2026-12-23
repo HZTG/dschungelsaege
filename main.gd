@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 179  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 180  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -9422,6 +9422,7 @@ func new_season(s: int) -> void:
 			t_hp[i] = tree_max_hp(i)
 			_set_tree_visual(i)
 	draussen.insel.abbruch()
+	draussen.spaet.neue_runde()
 	if local_player:
 		local_player.global_position = SPAWN + Vector3(randf_range(-1.8, 1.8), 0, 0)
 		float_text(local_player.global_position + Vector3(0, 3, 0), "RUNDE %d" % s, Color(1, 0.85, 0.2), 140)
@@ -11923,7 +11924,7 @@ func _shot() -> void:
 	for ar in args:  # Update 160: --wald=tore|film|ausguck|mega|riesen|rast|wetter
 		if ar.begins_with("--wald=") and local_player:
 			draussen.wald.posen(ar.substr(7))
-	for a_rd in args:  # Update 181: --runden oder --runden=uhr,camp
+	for a_rd in args:  # Update 181: --runden oder --runden=rad,camp
 		if a_rd.begins_with("--runden") and local_player and draussen:
 			draussen.insel.runde.chor.posen(a_rd.trim_prefix("--runden").trim_prefix("=").split(",", false))
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo

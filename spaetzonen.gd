@@ -459,6 +459,15 @@ func fahrt_pos(t: float) -> Vector3:
 	return dinge[fahrt_z].fahrt(t) if dinge.has(fahrt_z) else main.local_player.global_position
 
 
+## Alle, aus main.new_season: die späten Zonen sind wieder zu und rechnen nicht weiter. Wer auf Käfer oder Wal sitzt, hinge sonst dort fest
+func neue_runde() -> void:
+	if fahrt_z != 0:
+		fahrt_z = 0
+		main.local_player.ride_t = -1.0
+	dinge[22].wieder_fx("w_ende", [{}])
+	dinge[20].fx("zust", ["heim", dinge[20].bahn])
+
+
 ## main.ride_done
 func fahrt_ende() -> void:
 	var z := fahrt_z

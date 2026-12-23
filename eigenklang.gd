@@ -205,7 +205,7 @@ func _dump(ordner: String) -> void:
 		if st is AudioStreamWAV:
 			st.save_to_wav(ordner.path_join(k + ".wav"))
 			n += 1
-	print("KLANGDUMP %d von %d" % [n, main.sfx.size()])
+	print("KLANGDUMP %d von %d, Melodie \"%s\" %s %.1f dB bei %.1f s, Orte %s, Quellen %s" % [n, main.sfx.size(), pl_name, pl.playing, pl.volume_db, pl.get_playback_position(), stellen.keys(), quellen.keys()])
 	get_tree().quit()
 
 
