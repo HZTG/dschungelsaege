@@ -15,13 +15,13 @@ const AUS_STAMM := 3
 const TAKT := 0.26           # so schnell wandern die Bretter vom Rücken ins Bauwerk
 const WALD := ["bank", "laterne", "blumen", "schaukel", "unterstand"]
 const ART := {
-	"bank": ["Bank", "st_huette", "Zum Hinsetzen und Schauen."],
+	"bank": ["Bank", "item_stuhl", "Zum Hinsetzen und Schauen."],
 	"laterne": ["Laternenpfahl", "pc_laterne", "Leuchtet, sobald es dunkel wird."],
-	"blumen": ["Blumenkasten", "item_melone", "Ein großer Kasten voller Blumen."],
+	"blumen": ["Blumenkasten", "wk_blumenampel", "Ein großer Kasten voller Blumen."],
 	"schaukel": ["Schaukelbank", "wk_haengematte", "Setz dich hinein, sie schaukelt sanft."],
 	"unterstand": ["Unterstand", "st_huette", "Ein kleines Dach mit einer Bank darunter."],
-	"hochsitz": ["Hochsitz", "st_huette", "Steig die Treppe hinauf und schau über das Camp."],
-	"zaun": ["Zaun mit Tor", "st_huette", "Ein Zaun ums Haus und ein Tor mit deinem Namen."],
+	"hochsitz": ["Hochsitz", "item_leiter", "Steig die Treppe hinauf und schau über das Camp."],
+	"zaun": ["Zaun mit Tor", "item_holzkiste", "Ein Zaun ums Haus und ein Tor mit deinem Namen."],
 }
 const SITZ := {"bank": Vector3(0, 0.62, -0.05), "schaukel": Vector3(0, 0.68, -0.05), "unterstand": Vector3(0, 0.62, 0.32)}
 const SCHAUKEL_AB := 5       # ab diesem Brett gehört es zum Sitz, der schwingt
@@ -412,7 +412,7 @@ func brett_fx(id: String, e: Array, name: String, rest: int) -> void:
 
 func bauen() -> void:
 	stoff = StandardMaterial3D.new()
-	stoff.albedo_texture = load("res://textures/mix_planken.png")
+	stoff.albedo_texture = load("res://textures/mix_holz_glatt.png")
 	stoff.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 	stoff.uv1_triplanar = true
 	stoff.uv1_world_triplanar = true
@@ -469,6 +469,7 @@ func _errichten_(id: String) -> void:
 	fk.kiste(s, Vector3(0.95, 0.5, 0.06), Vector3(0, 1.1, -0.03), Color(0.86, 0.68, 0.43))
 	o["l"] = fk.schild(s, "", Vector3(0, 1.1, -0.066), 26, Color(0.28, 0.16, 0.07))
 	o.l.visibility_range_end = 25.0
+	o.l.set_meta("schrift_frei", true)  # das Brett ist hell genug, kein Papier dahinter
 	o["schild"] = s
 	plaetze[id] = o
 
@@ -547,6 +548,10 @@ func _zeigen(id: String) -> void:
 	var liste: Array = bretter_von(e[0]) if e[0] != "" else []
 	if o.art != e[0]:
 		o.art = e[0]
+		for k in ["extra", "body"]:
+			if o[k]:
+				o[k].queue_free()
+				o[k] = null
 		for k in ["mm", "geist"]:
 			var mm: MultiMesh = o[k].multimesh
 			mm.visible_instance_count = -1
@@ -555,7 +560,7 @@ func _zeigen(id: String) -> void:
 				var x := _xf(liste[i])
 				mm.set_instance_transform(i, x if k == "mm" else x.scaled_local(Vector3.ONE * 0.97))
 				if k == "mm":
-					mm.set_instance_color(i, Color(1.0, 0.86, 0.62).darkened(0.05 * (i * 7 % 5)))
+					mm.set_instance_color(i, Color(0.93, 0.66, 0.38).darkened(0.06 * (i * 7 % 5)))
 	(o.mm.multimesh as MultiMesh).visible_instance_count = int(e[1])
 	o.mm.visible = int(e[1]) > 0
 	var voll := fertig(id)
@@ -623,7 +628,7 @@ func _extra(id: String, e: Array) -> void:
 		"blumen":
 			fk.kiste(x, Vector3(2.0, 0.08, 0.6), Vector3(0, 0.54, 0), Color(0.3, 0.19, 0.11))
 			for i in 4:
-				fk.teil(x, "bienenzucht", "Blumen%d_3" % i, Vector3(-0.75 + i * 0.5, 0.52, 0), i * 1.7, 0.45)
+				fk.teil(x, "bienenzucht", "Blumen%d_3" % i, Vector3(-0.75 + i * 0.5, 0.52, 0), i * 1.7, 0.6)
 		"schaukel":
 			for k in 2:
 				fk.rolle(x, 0.025, 1.66, DREHPUNKT + Vector3(-0.8 + k * 1.6, -0.85, 0), Color(0.8, 0.68, 0.45), 6)
@@ -673,9 +678,9 @@ func _lasten() -> void:
 			l = Node3D.new()
 			var ich: bool = p == main.local_player and p.cam != null
 			(p.cam if ich else p).add_child(l)
-			l.position = Vector3(-0.5, -0.42, -0.75) if ich else Vector3(-0.36, 1.52, 0)
+			l.position = Vector3(-0.62, -0.47, -0.8) if ich else Vector3(-0.36, 1.52, 0)
 			l.rotation = Vector3(0.12, PI / 2 + (0.12 if ich else 0.0), 0)
-			l.scale = Vector3.ONE * (0.55 if ich else 1.0)
+			l.scale = Vector3.ONE * (0.42 if ich else 1.0)
 			for i in TRAG_MAX:
 				fk.teil(l, "helfer2", "Brett", Vector3(0.05 * (i % 3), 0.082 * (i / 2), (i % 2) * 0.27 - 0.13))
 			lasten[p] = l
@@ -905,7 +910,15 @@ func posen() -> void:
 	blick.call("br_hochsitz", "BauHochsitz", Vector3(4.5, 0.2, -7.0), Vector3(0, 2.0, 0.5), func():
 		main.day_time = 0.4
 		setze.call("BauHochsitz", "hochsitz", 99))
-	blick.call("br_oben", "BauHochsitz", Vector3(0, 2.6, 1.8), Vector3(0, 2.6, -8), func(): pass)
+	main.shot_posen.append(["br_oben", func():  # die Treppe wirklich hinauflaufen
+		var o: Transform3D = plaetze.BauHochsitz.n.global_transform
+		main._pose(o * Vector3(0, 0.3, -3.2), o * Vector3(0, 1.0, 0), 0.0)
+		Input.action_press("move_forward")
+		await get_tree().create_timer(1.6).timeout
+		Input.action_release("move_forward")
+		print("BRETTER oben: ", o.affine_inverse() * main.local_player.global_position)
+		main.local_player.yaw += PI
+		await get_tree().create_timer(0.8).timeout])
 	var ich := "haus_" + str(main.local_player.player_name)
 	main.shot_posen.append(["br_haus", func():
 		main.prog["haus"] = {main.local_player.player_name: {"st": 3, "holz": 30.0, "m": {}}}
