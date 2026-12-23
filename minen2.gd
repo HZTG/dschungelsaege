@@ -83,7 +83,7 @@ func clear_spots() -> Array:
 
 
 func _day() -> int:
-	return int(Time.get_unix_time_from_system() / 86400.0)
+	return main.echter_tag()
 
 
 # ---------------------------------------------------------------- Aufbau
@@ -449,7 +449,7 @@ func req_truhe(k: int) -> void:
 	var tage: Dictionary = main.prog.get("grotte_tag", {})
 	var key := "%s/%d" % [who, k]
 	if int(tage.get(key, -1)) == _day():
-		main._tell(s, "Die Truhe ist leer. Morgen glitzert es wieder!")
+		main._tell(s, "Die Truhe ist leer. Um Mitternacht (echte Uhr) glitzert es wieder!")
 		return
 	tage[key] = _day()
 	main.prog["grotte_tag"] = tage
@@ -471,7 +471,7 @@ func req_spalt(i: int) -> void:
 	var tage: Dictionary = main.prog.get("spalt_tag", {})
 	var key := "%s/%d" % [who, i]
 	if int(tage.get(key, -1)) == _day():
-		main._tell(s, "Hier hast du heute schon alles gefunden. Morgen wieder!")
+		main._tell(s, "Hier hast du heute schon alles gefunden. Ab Mitternacht (echte Uhr) wieder!")
 		return
 	tage[key] = _day()
 	main.prog["spalt_tag"] = tage
@@ -520,7 +520,7 @@ func fill(npc: String) -> void:
 	var w := _wunsch(npc)
 	var done := int(main.prog.get("auftrag_tag", {}).get("%s/%s" % [main._pname(multiplayer.get_unique_id()), npc], -1)) == _day()
 	g.leiste(body, "Wunsch des Tages")
-	g.kachel(body, "item_" + str(w[0]), main.guistil.GOLD, "Bring %d %s" % [int(w[1]), main.ITEMS[str(w[0])].name], "Erledigt! Morgen gibt es einen neuen." if done else "Dafür gibt es 1 Juwel und Extra-Geld.\n" + g.kosten({str(w[0]): int(w[1])}),
+	g.kachel(body, "item_" + str(w[0]), main.guistil.GOLD, "Bring %d %s" % [int(w[1]), main.ITEMS[str(w[0])].name], "Erledigt! Um Mitternacht (echte Uhr) gibt es einen neuen." if done else "Dafür gibt es 1 Juwel und Extra-Geld.\n" + g.kosten({str(w[0]): int(w[1])}),
 		[] if done else [["Abgeben", int(main.my_inv.get(str(w[0]), 0)) >= int(w[1]), func(): req_wunsch.rpc_id(1, npc)]], "card_off" if done else "card", -1, true)
 
 

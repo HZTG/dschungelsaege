@@ -439,6 +439,8 @@ func lohn(s: int, z: int, geld: float, item: String, n: int, am_tag: int, satz: 
 	if not fk.heute_frei(s, key, am_tag):
 		return false
 	fk.heute_plus(s, key)
+	if item != "" and float(main.ITEMS[item].sell) > 500.0 and randf() > 0.15:  # jeden Camp-Tag eine Gabe: das Kostbare bleibt selten
+		item = "harz"
 	var m: float = geld * main.zone_value(zn(z)) * main.mill_mult()
 	main.money += m
 	if item != "":

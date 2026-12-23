@@ -96,7 +96,8 @@ func naechstes() -> Dictionary:
 		return _z("wunder_%d" % wz, "wu_%d" % wz, "Weck das Wunder in Zone %d" % wz, "Geh zum besonderen Ort mit den Glühwürmchen und drück [E].", wo.global_position if wo else Vector3.INF, "Zone %d" % wz, true)
 	if m.funktionen.kapitel.offen() >= 0:
 		return _z("wahl", "f_buch", "Entscheidet zusammen", "Am Kapitel-Pfahl wartet eine Frage auf euch.", m.funktionen.kapitel.node.global_position, "Kapitel-Pfahl", true)
-	for e in m.raten.liste:
+	var spart: bool = not ende and lf <= 0 and not waechter and not m.probe.zu() and m.zone_kosten(nz) > m.money  # Update 178: das Level reicht, jetzt zählt nur noch das Geld für die Zone
+	for e in m.raten.liste if not spart else []:
 		if e.geht and e.wert >= WICHTIG_AB:
 			var tut_wort: bool = ":" in e.name or str(e.id).get_slice("_", 0) in ["bau", "ausbau", "helfer"]  # Name ist schon ein ganzer Auftrag
 			return _z("kauf_" + e.id, e.icon, e.name if tut_wort else tr("Kauf dir: %s" % e.name), _satz(tr(e.text)) + " " + tr("Dein Geld reicht dafür."), e.pos, e.ort, true)
@@ -119,15 +120,17 @@ func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 		was = "Du hast die Probe geschafft. Spiel weiter, so lange du magst."
 	elif lf > 0:
 		was = tr("Du bist Level %d. Zone %d öffnet ab Level %d." % [int(m.prog.get("lvl", 0)) + 1, nz, m.lvl_fuer_zone(nz)])
-	if m.geschichten and z >= 2:
+	var spart: bool = lf <= 0 and not m.probe.zu() and m.zone_kosten(nz) > m.money
+	if m.geschichten:
 		var q: Dictionary = m.geschichten.quest()
-		if m.zone_at(pp) == int(q.z) or int(q.z) == z:
-			z = int(q.z)
-			was = tr("Opas Auftrag: %d von %d Bäumen." % [int(q.n), m.geschichten.quest_need(z)]) + (" " + tr("Für Zone %d brauchst du Level %d." % [nz, m.lvl_fuer_zone(nz)]) if lf > 0 else "")
+		if not m.geschichten.quest_zu_zone(q):
+			was = tr("Opas Auftrag:") + " " + m.geschichten.quest_satz(q) + " " + tr("Schon %d von %d." % [int(q.n), m.geschichten.quest_need(q)]) + (" " + tr("Für Zone %d brauchst du Level %d." % [nz, m.lvl_fuer_zone(nz)]) if lf > 0 else "")
 	var hin := Vector3.INF
 	if m.zone_at(pp) != z:
 		var d: Vector3 = pp - m.CENTER
 		hin = m._at_q(atan2(d.z, d.x) if d.length() > 30.0 else -PI / 2, (float(m.ZR[z - 1]) + float(m.ZR[z])) * 0.5)
+	if spart:
+		return _z("sparen", "t_zone", "Spar für Zone %d" % nz, tr("Verkauf dein Holz und heb das Geld für die Hecke auf.") if m.geschichten.quest_zu_zone(m.geschichten.quest()) else was, hin, "Zone %d" % z)
 	return _z("faellen", "tool%d" % m.tool_m(m.tool_tier()), "Fäll Bäume in Zone %d" % z, was, hin, "Zone %d" % z)
 
 
@@ -351,7 +354,7 @@ func selbsttest() -> Array:
 			f.append("zielkarte: Wunder %d" % wz)
 		arten[str(g.id).get_slice("_", 0)] = true
 	m.prog["wunder"] = wunder_alt
-	for a in ["wunder", "voll", "zone", "kauf", "faellen", "waechter", "lumi", "neu"]:
+	for a in ["wunder", "voll", "zone", "kauf", "faellen", "waechter", "lumi", "neu", "sparen"]:
 		if not arten.has(a):
 			f.append("zielkarte: Ziel-Art %s kam nie vor (%s)" % [a, arten.keys()])
 	m.money = alt[0]
