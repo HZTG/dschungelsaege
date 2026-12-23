@@ -5,6 +5,7 @@ extends Node
 ##   13 Schlafender Riese    spaet_riese.gd    ein Berg, den man an den Zehen kitzelt: er steht auf, streckt sich und gibt den Weg ins Tal frei (Update 172)
 ##   14 Ahorn-Sägewerk       spaet_saege.gd    drei Teile im Laub suchen, einsetzen, das alte Sägewerk läuft wieder
 ##   17 Flüster-Baum         spaet_baum.gd     dreimal anklopfen: der Mund geht auf, innen führt eine Treppe zum Blattherz
+##   12 Große Kuckucksuhr    spaet_kuckuck.gd  zusammen am Seil ziehen: der Kuckuck kommt heraus, die Scheibe mit den Holzfällern dreht sich (zonen183)
 ##   18 Funkel-Grotte        spaet_grotte.gd   drei Prismen lenken das Licht ins Herz, die Kristall-Blüte geht auf (zonen183)
 ##   20 Holzwal              spaet_wal.gd      schwimmt über dem Nebel, das Horn ruft ihn, er nimmt euch mit auf einen Rundflug
 ##   23 Schlafende Inseln    spaet_inseln.gd   liegen tags im Gras, nachts steigen sie auf: hinauf bis zum Stern
@@ -14,6 +15,7 @@ extends Node
 const DINGE := {
 	8: ["spaet_rutsche", "Wilde Stammrutsche", 14.5, "HÖRST DU\nES RAUSCHEN?", "Lumi: Hinter den Bäumen rauscht Wasser, und es riecht nach frischem Holz. Was ist da nur?"],
 	11: ["spaet_trude", "Schildkröte Trude", 5.0, "PSSST!\nLEISE SEIN", "Lumi: Hast du das gehört? Der Hügel da drüben hat geschnarcht!"],
+	12: ["spaet_kuckuck", "Große Kuckucksuhr", 8.5, "WER HAT AN DER\nUHR GEZOGEN?", "Lumi: Hörst du das Ticken? Mitten im Wald! Da oben wohnt ein riesiger Vogel."],
 	18: ["spaet_grotte", "Funkel-Grotte", 13.5, "INNEN GEHT\nEIN LICHT AN", "Lumi: Da vorne glitzert ein ganzer Berg. Und er hat eine Tür!"],
 	13: ["spaet_riese", "Schlafender Riese", 19.5, "BERG ODER\nBAUCH?", "Lumi: Der Berg da hinten hat Zehen! Ich schwöre dir, sie haben gerade gewackelt."],
 	14: ["spaet_saege", "Ahorn-Sägewerk", 13.0, "WAR HIER\nMAL WAS?", "Lumi: Unter dem Laub liegt etwas aus Metall. Es ist schon lange still hier."],
@@ -179,7 +181,7 @@ func _felder_bauen() -> void:
 		var o := ort(z)
 		if o.is_empty():
 			continue
-		var kreise := [[o.p, float(DINGE[z][2]) + (4.0 if z in [20, 23, 25] else 1.5)], [o.weg.lerp(o.p, 0.45), 2.6]]
+		var kreise := [[o.p, float(DINGE[z][2]) + (5.0 if z == 12 else 4.0 if z in [20, 23, 25] else 1.5)], [o.weg.lerp(o.p, 0.45), 2.6]]
 		for i in 4:
 			kreise.append([o.weg.lerp(o.p, 0.12 + 0.12 * i), 2.6])
 		if z == 11:  # Trude ist breit: auf ihrem Spaziergang steht kein Stamm im Weg
@@ -594,7 +596,12 @@ func _bild(z: int, b: Array) -> void:
 		l.visible = main.is_night()
 	if b[0] == "":
 		_check(z)
-	print("SPAETBILD z%d%s zeichnen=%d" % [z, b[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	var alle := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	n.node.visible = false
+	for k in 2:
+		await get_tree().process_frame
+	print("SPAETBILD z%d%s zeichnen=%d davon eigen=%d" % [z, b[0], alle, alle - RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	n.node.visible = true
 
 
 ## Bilder-Lauf: steckt etwas Fremdes im Platz?
