@@ -277,7 +277,7 @@ func selbsttest() -> Array:
 	var a: float = main.trail_angle(0, lerpf(main.ZR[1], main.ZR[2], 0.6))
 	l.global_position = main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.6))
 	p = {}
-	if not range(4).any(func(_i): return kommen(l)):
+	if not range(12).any(func(_i): return kommen(l)):  # Zufallsstellen im dichten Wald, 4 waren zu knapp
 		f.append("schwein findet keine Stelle")
 	else:
 		var halte := 0
