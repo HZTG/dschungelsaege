@@ -1,0 +1,1 @@
+[{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"},{"name":"ueber","bild":false,"minuten":12,"args":"--shot --u109check --wait=1"},{"name":"wt","bild":true,"minuten":14,"args":"--host --port=7000 --shot --spass=waldtanz --wait=20"}]
