@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 174  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 176  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -916,6 +916,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("stamm"):
 		wurf.taste()
 	elif _ability_input(event):
+		pass
+	elif event.is_action_pressed("tagebuch") and funktionen and funktionen.notizbuch.umschalten():  # Update 172: Opas Notizbuch
 		pass
 	elif event.is_action_pressed("tagebuch"):
 		open_overlay("" if overlay_kind == "tagebuch" else "tagebuch")
@@ -2436,9 +2438,9 @@ func _detail_tex(sm: StandardMaterial3D, glatt := false) -> void:
 
 
 ## Update 130: "gemalt": jedes Teil oben hell und warm, unten dunkler (wie im Probebild), als Vertex-Farbe.
+## Seit Update 173 macht das schon modell_import.gd, hier landen nur noch Modelle ohne diesen Import.
 ## Das Mesh bleibt dasselbe Objekt (nur neu befüllt), damit alle, die es schon halten, den Mix auch zeigen.
-const MIX_OBEN := Color(1.0, 0.97, 0.9)
-const MIX_UNTEN := Color(0.58, 0.58, 0.64)
+const Mix := preload("res://mixfarben.gd")
 
 
 func mix_mesh(me: Mesh) -> void:
@@ -2447,8 +2449,6 @@ func mix_mesh(me: Mesh) -> void:
 		return
 	am.set_meta("mix", true)
 	var ab := am.get_aabb()
-	var lo: float = ab.position.y
-	var h: float = maxf(ab.size.y, 0.05)
 	var flaechen := []
 	for si in am.get_surface_count():
 		flaechen.append([am.surface_get_primitive_type(si), am.surface_get_arrays(si), am.surface_get_material(si), am.surface_get_name(si)])
@@ -2456,14 +2456,7 @@ func mix_mesh(me: Mesh) -> void:
 	am.shadow_mesh = null  # das importierte Schatten-Netz ist gepackt und passt nicht mehr: gab große schwarze Löcher (nur Forward+)
 	for f in flaechen:
 		var arr: Array = f[1]
-		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-		var alt = arr[Mesh.ARRAY_COLOR]
-		var cs := PackedColorArray()
-		cs.resize(vs.size())
-		for i in vs.size():
-			var c := MIX_UNTEN.lerp(MIX_OBEN, smoothstep(0.0, 1.0, (vs[i].y - lo) / h))
-			cs[i] = c * alt[i] if alt != null and alt.size() == vs.size() else c
-		arr[Mesh.ARRAY_COLOR] = cs
+		arr[Mesh.ARRAY_COLOR] = Mix.farben(arr, ab)
 		am.add_surface_from_arrays(f[0], arr)
 		var si := am.get_surface_count() - 1
 		am.surface_set_name(si, f[3])
@@ -5710,6 +5703,7 @@ func _update_goal() -> void:
 			"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.",
 			"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
+			"Tipp: Drück auf der Holztafel bei Verbessern auf einen Eintrag, dann zeigen dir gelbe Pfeile den Weg dorthin.",
 			"Tipp: [Z] holt die Holztafel raus: Preise, Helfer rufen, Affen-Kurier fürs Holz und der Heimweg. Damit musst du weniger rennen.",
 			"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
 			"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",
@@ -6611,6 +6605,7 @@ func _on_peer_connected(id: int) -> void:
 		set_event.rpc_id(id, world_event, event_left)
 	if draussen:
 		draussen.himmel.an_neuen(id)
+		draussen.bahn.an_neuen(id)  # Update 172
 		draussen.ecken.an_neuen(id)  # nach dem Wald: Harz sitzt auf gefällten Bäumen
 	var broken := PackedInt32Array()
 	for oi in ore_state.size():
@@ -12193,6 +12188,12 @@ func _shot() -> void:
 		draussen.spaet.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
 		draussen.posen()
+	if "--schildinsel" in args and local_player and draussen:  # Update 172
+		draussen.schildinsel.posen()
+	if "--bahn" in args and local_player and draussen:  # Update 172
+		draussen.bahn.posen()
+	if "--bahncheck" in args and draussen:
+		await draussen.bahn.check()
 	if "--u122check" in args and draussen:
 		await draussen.check()
 	if "--u110check" in args and affen:
@@ -18033,6 +18034,8 @@ func _draw_compass() -> void:
 		marks.append([rangtafel.node.global_position, "Rangliste", Color(1.0, 0.85, 0.4)])  # Update 106
 	if me.x < CAVE_X - 200.0 and laster and laster.node and laster.fahrer != multiplayer.get_unique_id() and _flat(me).distance_to(_flat(laster.node.global_position)) > 12.0:
 		marks.append([laster.node.global_position, "Laster", Color(0.95, 0.55, 0.2)])  # Update 106: wo steht der Laster?
+	if draussen and draussen.bahn.stelle and me.x < CAVE_X - 200.0 and _flat(me).distance_to(draussen.bahn.stelle.global_position) < 170.0:
+		marks.append([draussen.bahn.stelle.global_position, "Schienen", Color(0.9, 0.35, 0.25)])  # Update 172
 	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < CAVE_X - 200.0:
 		marks.append([mine_door(), "Mine", Color(0.85, 0.7, 0.5)])
 	if inseln_open() and me.x < CAVE_X - 200.0:

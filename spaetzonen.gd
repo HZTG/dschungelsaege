@@ -2,6 +2,7 @@ extends Node
 ## Update 149 "In späteren Zonen soll mehr sein" (Adrian, 22.12.): sechs große Entdeckungen (Update 165: dazu fünf große Ereignisse), jede in ihrer Zone neben einem Waldweg.
 ##    8 Wilde Stammrutsche   spaet_rutsche.gd  Wendeltreppe um einen Riesenstumpf, im Boot eine Holzrinne hinunter
 ##   11 Schildkröte Trude    spaet_trude.gd    ein Mooshügel wacht auf und trägt euch auf dem Rücken über die Waldwege
+##   13 Schlafender Riese    spaet_riese.gd    ein Berg, den man an den Zehen kitzelt: er steht auf, streckt sich und gibt den Weg ins Tal frei (Update 172)
 ##   14 Ahorn-Sägewerk       spaet_saege.gd    drei Teile im Laub suchen, einsetzen, das alte Sägewerk läuft wieder
 ##   17 Flüster-Baum         spaet_baum.gd     dreimal anklopfen: der Mund geht auf, innen führt eine Treppe zum Blattherz
 ##   20 Holzwal              spaet_wal.gd      schwimmt über dem Nebel, das Horn ruft ihn, er nimmt euch mit auf einen Rundflug
@@ -12,6 +13,7 @@ extends Node
 const DINGE := {
 	8: ["spaet_rutsche", "Wilde Stammrutsche", 14.5, "HÖRST DU\nES RAUSCHEN?", "Lumi: Hinter den Bäumen rauscht Wasser, und es riecht nach frischem Holz. Was ist da nur?"],
 	11: ["spaet_trude", "Schildkröte Trude", 5.0, "PSSST!\nLEISE SEIN", "Lumi: Hast du das gehört? Der Hügel da drüben hat geschnarcht!"],
+	13: ["spaet_riese", "Schlafender Riese", 19.5, "BERG ODER\nBAUCH?", "Lumi: Der Berg da hinten hat Zehen! Ich schwöre dir, sie haben gerade gewackelt."],
 	14: ["spaet_saege", "Ahorn-Sägewerk", 13.0, "WAR HIER\nMAL WAS?", "Lumi: Unter dem Laub liegt etwas aus Metall. Es ist schon lange still hier."],
 	17: ["spaet_baum", "Flüster-Baum", 9.5, "BITTE\nANKLOPFEN", "Lumi: Alles ist grau hier. Aber ein Baum flüstert. Ich höre ihn ganz leise!"],
 	20: ["spaet_wal", "Holzwal", 12.5, "SCHAU MAL\nNACH OBEN", "Lumi: Da oben im Nebel schwimmt etwas. Etwas sehr, sehr Großes!"],
@@ -149,6 +151,11 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 				var quer := Vector3(-sin(a), 0, cos(a))
 				for seite in [1.0, -1.0]:
 					var p: Vector3 = weg + quer * seite * (r + ABSTAND)
+					var frei := 25.0
+					for m in meiden:
+						frei = minf(frei, main._flat(p).distance_to(main._flat(m[0])) - float(m[1]) - r)
+					if not best.is_empty() and frei <= float(best.frei):
+						continue  # vor der teuren Prüfung: besser wird er nicht mehr
 					var ok := true
 					for i in 12:
 						var rp := p + Vector3(cos(i * TAU / 12.0), 0, sin(i * TAU / 12.0)) * r
@@ -157,9 +164,6 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 							break
 					if not ok:
 						continue
-					var frei := 25.0
-					for m in meiden:
-						frei = minf(frei, main._flat(p).distance_to(main._flat(m[0])) - float(m[1]) - r)
 					if best.is_empty() or frei > float(best.frei):
 						var zu: Vector3 = -quer * seite
 						best = {"p": p, "ry": atan2(-zu.x, -zu.z), "weg": weg, "k": k, "seite": seite, "frei": frei}
@@ -195,9 +199,9 @@ func _feld_dazu(c: Array) -> void:
 			_felder[key].append(c)
 
 
-## dazu die geheimen Orte (ecken.gd): so weichen ihnen alle aus, die hier schon fragen
+## dazu die geheimen Orte (ecken.gd) und die Waldbahn (bahn.gd): so weichen ihnen alle aus, die hier schon fragen
 func frei_halten(p: Vector3, r := 0.0) -> bool:
-	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r) or d.verborgen.frei_halten(p, r)
+	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r) or d.bahn.frei_halten(p, r) or d.verborgen.frei_halten(p, r)
 
 
 ## Hier wächst und steht nichts anderes (draussen.frei_halten: Bäume, Gras, Figuren, Hash-Orte). r = Platz des anderen
@@ -221,7 +225,7 @@ func kreise() -> Array:
 
 ## Besondere Bäume rücken aus dem Platz heraus (zonen.weg_vom_ort)
 func weg_davon(p: Vector3, r: float) -> Vector3:
-	for k in kreise():
+	for k in kreise() + d.bahn.nahe(p, r):
 		var weg: Vector3 = main._flat(p - k[0])
 		if weg.length() < k[1] + r:
 			return k[0] + (weg.normalized() if weg.length() > 0.1 else Vector3.RIGHT) * (k[1] + r + 1.5)
@@ -535,7 +539,7 @@ func posen() -> void:
 		if a.begins_with("--letzte"):
 			main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}  # sonst läuft ein Kapitel-Film ins Bild
 			# nur die neuen: --letzte oder --letzte=25
-			for z in EREIGNISSE:
+			for z in (DINGE.keys() if "=" in a else EREIGNISSE):
 				if not "=" in a or str(z) in a.get_slice("=", 1).split(","):
 					for b in dinge[z].bilder():
 						main.shot_posen.append(["letzte_%d%s" % [z, b[0]], _bild.bind(z, b)])

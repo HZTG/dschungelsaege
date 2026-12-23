@@ -48,6 +48,9 @@ func naechstes() -> Dictionary:
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s
+	var wu: Dictionary = m.funktionen.campmitte.wunsch if m.funktionen and m.funktionen.campmitte else {}  # Update 176: auf der Holztafel angetippt
+	if not wu.is_empty():
+		return _z("wunsch_" + wu.id, wu.icon, wu.name, "Folge den gelben Pfeilen." if m.money >= wu.preis else "Folge den gelben Pfeilen. Dein Geld reicht noch nicht.", wu.pos, wu.ort, true)
 	var mo: Dictionary = m.grossmomente.ziel() if m.grossmomente else {}  # Update 165: ein großer Moment geht vor
 	if not mo.is_empty():
 		return _z("moment", "t_zone", mo.titel, mo.text, mo.pos, "Großer Moment", true)

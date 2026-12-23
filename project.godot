@@ -19,6 +19,15 @@ window/size/viewport_height=720
 window/vsync/vsync_mode=0
 window/handheld/orientation=4
 
+[importer_defaults]
+
+scene={
+"import_script/path": "res://modell_import.gd",
+"meshes/create_shadow_meshes": false,
+"meshes/ensure_tangents": false,
+"meshes/generate_lods": false
+}
+
 [physics]
 common/physics_ticks_per_second=120
 
