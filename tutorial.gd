@@ -18,9 +18,11 @@ const FERTIG := 999
 const AUS := 99                   # Prüfungen und Bilder: Lumi schweigt
 const RUHE := 45.0                # Sekunden zwischen zwei Hinweisen
 const FRECH_PAUSE := 25.0         # in den ersten Schritten, danach dreimal so lange
+const HANDY_LINKS := 124.0
+const HANDY_LEISTE := 104.0
 const PULT_PLATZ := AABB(Vector3(-0.75, 0.1, -1.7), Vector3(1.5, 2.1, 2.4))  # Pult + Leseplatz vorne (-Z)
 const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfer", "Bauen & Ziele", "Camp & Spaß", "Natur & Fotos", "Neues"]
-const KURZ := ["Start", "Holz", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Neu"]
+const KURZ := ["Start", "Holzlager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Neu"]
 ## [Kapitel, Satz (max. 12 Wörter), Ziel, Bedingung, Lehrling, Auslöser (nur bei Hinweisen)]
 const SCHRITTE := [
 	[0, "Na endlich wach! Ich bin Lumi. Hau den Baum um: [Linksklick]!", "baum", "felled", "hacken"],
@@ -87,7 +89,7 @@ const BUCH := [
 	 ["Die erste Kettensäge", "Bau sie an der Säge-Werkbank Teil für Teil zusammen und zieh dann am Seil. Pflegst du sie mit [E], sägt sie bis zu 10 % schneller. Stumpf wird sie nie."],
 	 ["Falsch gekauft?", "Manche Käufe kannst du ein paar Sekunden lang zurückgeben. Dafür erscheint links ein Knopf."],
 	 ["Äxte als Beute", "Gewöhnlich, Gut, Selten, Episch, Legendär. Aus Bäumen, Bossen, Wächtern, Truhen und alle 5 Level."],
-	 ["Axt-Ständer", "Neben der Schmiede. [E]: Axt in die Hand, im Takt verbessern, umschmieden oder zu Splittern zerlegen."],
+	 ["Axt-Ständer", "[E]: Axt in die Hand, im Takt verbessern, umschmieden oder zu Splittern zerlegen."],
 	 ["Nebeltal", "Nach 5 Wächtern. 5 Stufen in 15 Minuten: Nebelholz fällen, eine von 3 Karten nehmen, am Ende der Nebel-Riese und die Truhe."],
 	 ["Wächter und Schild", "Der Wächter öffnet die Zone, kein Geld nötig. Bei Wurzel-Schild erst die leuchtenden Knoten zerschlagen."],
 	 ["Preise", "Ab Zone 3 wird alles Geld kleiner: Preise, Holzwerte, Belohnungen. Erspartes ist in der neuen Zone mehr wert."],
@@ -96,19 +98,19 @@ const BUCH := [
 	 ["Lumi", "Sprich mich mit [E] an, wenn du nicht weiter weißt. Am Anfang sage ich nur das Wichtigste, alles andere kommt, wenn du es brauchst. [F4] überspringt."]],
 	[["Rucksack [Tab]", "Neues hat einen roten Punkt. Oben kannst du suchen: Woher kommt Kohle? Das Ziel oben rechts bringt dich hin."],
 	 ["Alles erklärt", "Halt [Alt] und zeig mit der Maus auf etwas. Dann steht da, was es ist."],
-	 ["Buch [J]", "Ziele für heute, Kapitel, Erfolge und Bilder eurer besten Momente."],
+	 ["Opas Notizbuch [J]", "Ab Zone 3. Ziele für heute, Kapitel, Karte, Rucksack und Freunde in einem Buch."],
 	 ["Holztafel [Z]", "Deine Tafel für unterwegs: Preise, Helfer rufen, Affen-Kurier und Heimweg. Axt und Rucksack verbesserst du nur im Camp."],
 	 ["Holzlager", "[E] hebt Stämme auf. Daneben steht das Rohstoff-Regal: [E] räumt Harz, Erze und Juwelen fürs Team ein."],
 	 ["Schubkarre", "Am Karren-Stand beim Holzlager. [E] schieben, Stämme hüpfen rein, an der Sägemühle auskippen. Nicht zu schnell drehen!"],
-	 ["Holzhof", "Hinter der Sägemühle kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
+	 ["Holzhof", "Hier kommt alles Holz an. Die Tafel zeigt, was heute über welchen Weg kam."],
 	 ["Der Hebel", "Steht am Tor. VERKAUFEN macht Geld, EINLAGERN füllt das Holzlager."],
 	 ["Vielfalt-Bonus", "Jeder weitere Lieferweg in 5 Minuten gibt +5 %, bis +30 %. Rucksack, Karre, Band, Turm, Helfer ..."],
-	 ["Wackel-Turm", "Neben der Sägemühle. Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
+	 ["Wackel-Turm", "Jeder Stamm drauf gibt mehr Geld, aber er kann umkippen."]],
 	[["Mein Baum", "Jeder hat einen eigenen Baum im Camp (Kompass: Mein Baum). [E] öffnet das Upgrade-Fenster."],
 	 ["Kristalle", "Jedes Upgrade, das du kaufst, lässt an deinem Baum Kristalle wachsen."],
 	 ["Baumeister-Hütte", "Drinnen steht ein Modelltisch pro Station. Schau ihn an und drück [E]: Der Baumeister baut die echte Station größer."],
 	 ["Werkbank", "Hinschauen zeigt die Karte, [E] baut Keile, Sandalen und Scheuchen. Große Projekte geben dem Team Boni."],
-	 ["Juwelen", "[K] hebt deine Axt vor die Augen. Zieh die Runen in andere Fassungen."],
+	 ["Runen", "[K] hebt deine Axt vor die Augen. Zieh die Runen in andere Fassungen."],
 	 ["Domino-Kraft", "Gibt es an der Schmiede. Jede Stufe reißt mehr Bäume mit um."]],
 	[["Bewerber-Bank", "Am Lagerfeuer sitzen bis zu 3 Bewerber. Flink, stark, fleißig oder Träumer. [E] stellt einen ein, er sitzt dann auf deiner Schulter."],
 	 ["Absetzen = Arbeit", "Wo du einen Helfer absetzt, arbeitet er: im Wald fällt er Bäume, am Sägebock sägt er, an der Baumschule pflanzt er."],
@@ -118,14 +120,14 @@ const BUCH := [
 	 ["Nur ein Bonus", "Helfer bringen etwas extra. Das meiste Holz machst du selbst. Nachts schlafen sie am Feuer."]],
 	[["Bauen [B]", "Du hast den Hammer. Zeig auf eine Plattform oder Wand und bau weiter. Bau dir ein Zelt!"],
 	 ["Fließbänder", "Im Bau-Modus: Anfang klicken, Ende klicken. Ein Trichter vorne schluckt Rucksack und Schubkarre."],
-	 ["Talente", "Der Talent-Baum steht beim Ur-Altar. Hinschauen zeigt die Karte, [E] lernt."],
+	 ["Talente", "Es gibt einen Talent-Baum. Hinschauen zeigt die Karte, [E] lernt."],
 	 ["Neuer Look", "Gemalte Pixel auf allem, warme Sonne und leichter Dunst. Ruckelt es: Grafik in den Einstellungen eine Stufe runter."],
 	 ["Karte [M]", "25 Zonen. Die braunen Trampelpfade führen vom Camp nach außen. Reinzoomen zeigt jedes Gebäude."],
 	 ["Mega-Baum", "Ganz im Norden hinter Zone 25 (Kompass: Mega). Danach bringt euch ein Floß zu neuen Inseln."]],
 	[["Sprungpilze", "Bunte Pilze auf den Wiesen: drauflaufen und hoch fliegen!"],
 	 ["Gummi-Enten", "Zehn sind versteckt. Hör aufs Quaken!"],
 	 ["Band", "Spielt Fritz' Band, leuchtet vorne ein Platz: [E] und mit [Linksklick] mitspielen."],
-	 ["Kleiderschrank", "Im Wohnviertel an der Weststraße. Hier änderst du deinen Holzfäller jederzeit: Hut, Handschuhe, Tattoo, Gangart und Bart."],
+	 ["Kleiderschrank", "Hier änderst du deinen Holzfäller jederzeit: Hut, Handschuhe, Tattoo, Gangart und Bart."],
 	 ["Musik machen", "Am Ständer neben der Band liegen sechs Instrumente. Such dir eins aus und spiel mit. Du kannst auch dein eigenes Lied aufnehmen. Spielst du gut, tanzt das ganze Camp."],
 	 ["Eure Lieder", "Der große Trichter neben der Band spielt eure Lieder ab. Du kannst dort auch einstellen, welches Lied beim Hacken läuft."],
 	 ["Abends am Feuer", "Jeden Abend sitzt ein anderer Gast am Feuer und Opa erzählt etwas. Hör gut zu, er verrät geheime Orte."],
@@ -185,9 +187,12 @@ const HANDY_BUCH := [["Laufen und rennen", "Zieh links mit dem Daumen, dann läu
 	["Normal und von oben", "Oben rechts wechselst du mit [Von oben] und [Normal] die Ansicht. Von oben hackt deine Axt von allein, sobald du vor einem Baum stehst."],
 	["Leiste unten", "Tipp eine Sache an, dann hast du sie in der Hand. Noch mal antippen benutzt sie. Die Bilder darüber sind deine Fähigkeiten."],
 	["Tafel", "[Tafel] zeigt Preise, Helfer, Affen-Kurier und den Heimweg."],
-	["Mehr", "Unter [Mehr] liegen Rucksack, Bauen, Kamera, Juwelen, Team und alles andere. [Zurück] schließt jedes Fenster."],
+	["Mehr", "Unter [Mehr] liegen Rucksack, Bauen, Kamera, Runen, Team und alles andere. [Zurück] schließt jedes Fenster."],
 	["Mit Freunden am PC", "Handy und PC spielen zusammen. Tipp im Hauptmenü auf Mit Freunden spielen und gib den Code ein. Startest du die Welt, kopiert [Mehr > Code] deinen Code."]]
 const PRO_SEITE := 3
+## Tipp -> Name im Lagerplan: der Ort steht dann von selbst richtig dabei
+const WO := {"Axt-Ständer": "AxtStaender", "Holzhof": "Holzhof", "Schubkarre": "KarrenStand", "Holzlager": "truhe", "Wackel-Turm": "HolzTurm", "Bessere Axt": "schmiede", "Baumeister-Hütte": "erfinder", "Werkbank": "werkbank",
+	"Kleiderschrank": "Kleiderschrank", "Badehaus und Wetter": "Badehaus", "Glücks-Halle": "Halle", "Ruhmeshalle": "Ruhmeshalle", "Wetter-Wette": "WetterWette", "Holzfäller-Duell": "DuellPlatz", "Affen-Flohmarkt": "Flohmarkt", "Wunschbrunnen": "Wunschbrunnen", "Stamm messen": "MessTafel"}
 
 # ---- Zustand
 var schritte: Array = SCHRITTE
@@ -251,6 +256,7 @@ var l_gewunken := false
 # ---- Buch
 var aktiv := false
 var halter: Node3D
+var handy_blatt: Panel     # nur am Handy: die eine große Seite
 var vp_l: SubViewport
 var vp_r: SubViewport
 var q_l: MeshInstance3D
@@ -1258,6 +1264,7 @@ func oeffnen() -> void:
 
 
 func _seiten() -> void:
+	var pro := 2 if main.mobile else PRO_SEITE
 	seiten = [{"inhalt": true}]
 	kap_seite = {}
 	var kaps: Array = buch
@@ -1266,17 +1273,25 @@ func _seiten() -> void:
 		var tipps: Array = kaps[k]
 		var j := 0
 		while j < tipps.size():
-			seiten.append({"kap": k, "tipps": tipps.slice(j, j + PRO_SEITE), "erste": j == 0})
-			j += PRO_SEITE
+			seiten.append({"kap": k, "tipps": tipps.slice(j, j + pro), "erste": j == 0})
+			j += pro
 
 
 func max_spread() -> int:
-	return (seiten.size() - 1) / 2
+	return (seiten.size() - 1) / auf_einmal()
+
+
+## Handy: eine große Seite, sonst zwei
+func auf_einmal() -> int:
+	return 1 if main.mobile else 2
 
 
 func _buch_bauen() -> void:
 	_buch_weg()
 	_seiten()
+	if main.mobile:
+		_handy_bauen()
+		return
 	var p = main.local_player
 	p.model.visible = false
 	p.view_pivot.visible = false
@@ -1376,6 +1391,10 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 	nr.position = Vector2(0, vp.size.y - 52)
 	nr.size = Vector2(vp.size.x, 30)
 	bg.add_child(nr)
+	_inhalt(vb, i)
+
+
+func _inhalt(vb: VBoxContainer, i: int) -> void:
 	if i >= seiten.size():
 		var luft := _lbl(vb, "", 20, Color.BLACK)
 		luft.custom_minimum_size.y = 260
@@ -1406,7 +1425,7 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 		var kopf: String = tr(str(tp[0]))  # erst übersetzen, dann die Klammern weg
 		if main.mobile:
 			kopf = kopf.get_slice(" [", 0)  # der Knopf steht im Text darunter
-		var kl := _lbl(vb, "", 30, Color(0.2, 0.42, 0.18), true)
+		var kl := _lbl(vb, "", 38 if main.mobile else 30, Color(0.2, 0.42, 0.18), true)
 		kl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		kl.text = kopf.replace("[", "").replace("]", "")
 		var r := RichTextLabel.new()
@@ -1415,13 +1434,73 @@ func _seite_bauen(vp: SubViewport, i: int) -> void:
 		r.fit_content = true
 		r.scroll_active = false
 		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		r.add_theme_font_size_override("normal_font_size", 25)
-		r.add_theme_font_size_override("bold_font_size", 25)
+		for gr in ["normal_font_size", "bold_font_size"]:
+			r.add_theme_font_size_override(gr, 30 if main.mobile else 25)
 		r.add_theme_color_override("default_color", main.INK)
 		if main.font_bold:
 			r.add_theme_font_override("bold_font", main.guistil.fett())
 		r.text = main._tut_bbcode(str(tp[1]))
+		if WO.has(tp[0]):
+			r.text += " [color=#8a5a1e]%s[/color]" % main.LP.wo(WO[tp[0]])
 		vb.add_child(r)
+
+
+## Update 178: Am Handy war das Buch halb so breit wie der Bildschirm und kaum zu lesen. Dort ist es jetzt eine einzige große Seite.
+func _handy_bauen() -> void:
+	var u: Vector2 = main.ui_root.size
+	layer = CanvasLayer.new()
+	layer.layer = 20
+	main.add_child(layer)
+	handy_blatt = Panel.new()
+	handy_blatt.position = Vector2(HANDY_LINKS, 12)  # links steht der Zurück-Knopf
+	handy_blatt.size = Vector2(u.x - HANDY_LINKS - 14.0, u.y - 12.0 - HANDY_LEISTE)
+	handy_blatt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.96, 0.91, 0.76)
+	sb.border_color = Color(0.5, 0.12, 0.1)
+	sb.set_border_width_all(6)
+	sb.set_corner_radius_all(10)
+	handy_blatt.add_theme_stylebox_override("panel", sb)
+	handy_blatt.theme = main.overlay.theme  # runde Schrift wie in den Fenstern
+	layer.add_child(handy_blatt)
+	var box: HBoxContainer = main.guistil.fuss(layer)
+	for k in [["<  Zurück", func(): blaettern(-1)], ["Inhalt", func(): blaettern(-spread)], ["Weiter  >", func(): blaettern(1)], ["Schließen  [E]", func(): main.open_overlay("")]]:
+		(main._btn(box, k[0], true, k[1]) as Button).custom_minimum_size = Vector2(180, 56)
+	spread = clampi(spread, 0, max_spread())
+	_handy_seite()
+
+
+func _handy_seite() -> void:
+	for c in handy_blatt.get_children():
+		c.queue_free()
+	var vb := VBoxContainer.new()
+	vb.position = Vector2(34, 18)
+	vb.size = handy_blatt.size - Vector2(68, 36)
+	vb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vb.add_theme_constant_override("separation", 10)
+	handy_blatt.add_child(vb)
+	if not seiten[spread].has("inhalt"):
+		_inhalt(vb, spread)
+		var nr := _lbl(vb, "- %d -" % (spread + 1), 24, Color(0.4, 0.28, 0.14), false, true)
+		nr.size_flags_vertical = Control.SIZE_EXPAND | Control.SIZE_SHRINK_END
+		for c in vb.find_children("*", "Control", true, false):
+			c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return
+	_lbl(vb, "Tipps-Buch", 50, Color(0.45, 0.16, 0.1), true, true)
+	_lbl(vb, "Tipp ein Kapitel an.", 28, Color(0.4, 0.28, 0.14), false, true)
+	_linie(vb)
+	var g := GridContainer.new()
+	g.columns = 3
+	g.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for a in ["h_separation", "v_separation"]:
+		g.add_theme_constant_override(a, 14)
+	g.theme = main.overlay.theme
+	vb.add_child(g)
+	for k in kap_seite:
+		var b: Button = main._btn(g, kapitel[mini(k, kapitel.size() - 1)], true, func(): springe(k))
+		b.add_theme_font_size_override("font_size", 28)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 
 func _lbl(parent: Node, txt: String, size: int, col: Color, fett := false, mitte := false) -> Label:
@@ -1465,14 +1544,18 @@ func _leiste_bauen() -> void:
 
 func springe(k: int) -> void:
 	if kap_seite.has(k):
-		blaettern(int(kap_seite[k]) / 2 - spread)
+		blaettern(int(kap_seite[k]) / auf_einmal() - spread)
 
 
 func blaettern(d: int) -> void:
 	var neu := clampi(spread + d, 0, max_spread())
-	if neu == spread or flip or vp_l == null:
+	if neu == spread or flip or (vp_l == null and handy_blatt == null):
 		return
 	main.play_sfx("pop", null, -10.0, 1.6 if d > 0 else 1.4)
+	if handy_blatt:
+		spread = neu
+		_handy_seite()
+		return
 	var alt_l: Image = vp_l.get_texture().get_image() if not headless else null
 	var alt_r: Image = vp_r.get_texture().get_image() if not headless else null
 	spread = neu
@@ -1508,7 +1591,7 @@ func _buch_tick() -> void:
 	if main.overlay_kind != "tippbuch":
 		_buch_zu()
 		return
-	if layer:  # aktuelles Kapitel im Knopf markieren
+	if layer and handy_blatt == null:  # aktuelles Kapitel im Knopf markieren
 		var k := -1
 		var s := spread * 2 + 1
 		if s < seiten.size() and seiten[s].has("kap"):
@@ -1549,6 +1632,10 @@ func _buch_weg() -> void:
 	halter = null
 	blatt = null
 	flip = false
+	if handy_blatt:  # die Knopfleiste hängt mit daran
+		layer.queue_free()
+		layer = null
+		handy_blatt = null
 	for v in [vp_l, vp_r]:
 		if v:
 			v.queue_free()
@@ -1595,7 +1682,7 @@ func selbsttest() -> Array:
 	if basis < 7 or basis >= n():
 		f.append("basis %d" % basis)
 	var text := str(buch)
-	for w in ["Holzhof", "Hebel", "Vielfalt", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerber-Bank", "Fließbänder", "Schubkarre", "Baumeister", "Juwelen"]:
+	for w in ["Holzhof", "Hebel", "Vielfalt", "Mein Baum", "Kristalle", "Talent", "Werkbank", "Rucksack", "Bewerber-Bank", "Fließbänder", "Schubkarre", "Baumeister", "Runen"]:
 		if not w in text:
 			f.append("buch ohne " + w)
 	if pult == null or main._flat(pult.global_position).distance_to(main._flat(main.FIRE_POS)) > 15.0:
@@ -1643,14 +1730,27 @@ func selbsttest() -> Array:
 	if main.local_player and main.ui_root:
 		main.open_overlay("")
 		oeffnen()
-		if not aktiv or vp_l == null or main.overlay_kind != "tippbuch" or seiten.size() <= buch.size():
+		if not aktiv or (vp_l == null and handy_blatt == null) or main.overlay_kind != "tippbuch" or seiten.size() <= buch.size():
 			f.append("buch auf")
 		blaettern(1)
 		if spread != 1:
 			f.append("blättern %d" % spread)
 		springe(4)
-		if spread != int(kap_seite[4]) / 2:
+		if spread != int(kap_seite[4]) / auf_einmal():
 			f.append("kapitel %d" % spread)
+		if handy_blatt:  # jede Seite muss ganz auf das Blatt passen
+			handy_blatt.size = Vector2(1062, 559)  # kleinstes Handy-Bild (16:9); ohne Bildschirm ist das Fenster winzig
+			for i in seiten.size():
+				spread = i
+				_handy_seite()
+				for t in 3:
+					await main.get_tree().process_frame
+				var vb: Control = handy_blatt.get_child(handy_blatt.get_child_count() - 1)
+				if vb.get_combined_minimum_size().y > handy_blatt.size.y - 36.0:
+					f.append("tipps-buch: Seite %d ist %d zu hoch" % [i + 1, vb.get_combined_minimum_size().y - handy_blatt.size.y + 36.0])
+		for tp in WO:
+			if not main.LP.PLAN.has(WO[tp]) or not buch.any(func(kp): return kp.any(func(t): return t[0] == tp)):
+				f.append("tipps-buch: Ort von %s fehlt" % tp)
 		main.open_overlay("")
 		_buch_tick()
 		if aktiv or halter != null:
