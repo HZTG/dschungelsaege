@@ -10,7 +10,7 @@ extends "res://spaet_ereignis.gd"
 
 const M := preload("res://mega_masse.gd")
 const T := preload("res://mega_texte.gd")
-const TEAM := 0.75           # jeder weitere Mitspieler bringt so viel mehr Arbeit mit
+const TEAM := 0.3            # jeder weitere Mitspieler bringt so viel mehr Arbeit mit
 const MITTEL := 1.6          # so viel mal Axt-Schaden macht ein normaler Hieb mit Kombo und Krit
 const AST_W := [130.0, 190.0, 250.0]
 const KERBE_W := [65.7, 83.0, 100.3]
@@ -390,6 +390,8 @@ func dran(p: Vector3) -> int:
 		if anteil(i) >= 1.0 or a == "keil" and anteil(i) <= 0.0:
 			continue
 		var w := l.distance_to(teil_ort(a, i))
+		if a == "baum":  # an seinem Nachbarn weiter außen zu hacken zählt genauso
+			w = minf(w, l.distance_to(teil_ort(a, i + 5)))
 		if w < nah_:
 			nah_ = w
 			best = i
@@ -636,6 +638,21 @@ func bot() -> float:
 	return 0.0
 
 
+## so viele Minuten dauern alle Aufgaben mit n Leuten ungefähr (Hacken und Hämmern, dazu die Wege)
+func dauer(n: int) -> float:
+	var sek := 0.0
+	for a in T.ART:
+		if a in ["heim", "wahl", "schau"]:
+			continue
+		var x: Dictionary = T.ART[a]
+		var teile_: int = mini(8, 4 + 2 * (n - 1)) if a == "tier" else int(x.n)
+		var einer: float = float(x.sek) * 1.3 * arbeit(n) if x.has("sek") else float(x.get("schlag", 0)) * (1.25 if a == "saege" else 0.6)
+		var weg_: float = {"tier": 20.0, "keil": 24.0, "balken": 26.0, "stufe": 26.0}.get(a, 14.0)
+		var mal := 5 if a == "lift" else 1
+		sek += mal * (teile_ * einer / n + ceilf(float(teile_) / n) * weg_)
+	return sek / 60.0
+
+
 # ================================================================ Alle: es ist etwas passiert
 
 func fx(was: String, d: Array) -> void:
@@ -722,22 +739,27 @@ func _fortschritt(i: int) -> void:
 	zeigen()
 
 
+func _kippt(a: String, i: int, spaeter: float) -> void:
+	var g: Node3D = bau.teile["%s%d" % [a, i]]
+	var kopie: Node3D = g.duplicate(0)
+	g.get_parent().add_child(kopie)
+	kopie.visible = true
+	var tw := kopie.create_tween()
+	tw.tween_property(kopie, "rotation:x", -1.5, 1.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD).set_delay(spaeter)
+	if a == "ast":
+		tw.tween_property(kopie, "position:y", 40.0, 2.4).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	else:
+		tw.tween_property(kopie, "scale", Vector3.ONE * 0.02, 0.5).set_delay(0.4)
+	tw.tween_callback(kopie.queue_free)
+
+
 func _teil_fx(a: String, i: int) -> void:
 	var o := welt(teil_ort(a, i) + Vector3(0, 1.5, 0))
 	match a:
 		"wurzel", "tor", "ast", "baum":
 			if a == "baum" or a == "ast":  # kippt vom Stamm weg und fällt durch die Wolken
-				var g: Node3D = bau.teile["%s%d" % [a, i]]
-				var kopie: Node3D = g.duplicate(0)
-				g.get_parent().add_child(kopie)
-				kopie.visible = true
-				var tw := kopie.create_tween()
-				tw.tween_property(kopie, "rotation:x", -1.5, 1.0).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-				if a == "ast":
-					tw.tween_property(kopie, "position:y", 40.0, 2.4).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-				else:
-					tw.tween_property(kopie, "scale", Vector3.ONE * 0.02, 0.5).set_delay(0.4)
-				tw.tween_callback(kopie.queue_free)
+				for k in ([i, i + 5] if a == "baum" else [i]):
+					_kippt(a, k, 0.0 if k == i else 0.6)
 		"bernstein":
 			main.notify_local(["Im Bernstein steckt Opas alte Mütze!", "Im Bernstein steckt eine kleine Holz-Lok!", "Im Bernstein steckt eine winzige Axt. Die war bestimmt von Hauke!"][i])
 			main.confetti_at(o)
@@ -948,7 +970,7 @@ func zeigen() -> void:
 	for i in 4:
 		weg_holz += 2.5 * float(weit("stufe", i) > 0.0)
 	for i in 10:
-		var b := weit("baum", i) >= 1.0
+		var b := weit("baum", i % 5) >= 1.0  # jeder gefällte Baum reißt einen weiter außen mit
 		bau.zeig("baum%d" % i, not b)
 		bau.zeig("bstumpf%d" % i, b)
 		bau.zeig("holz%d" % i, b and i < 10 - int(weg_holz) and st == 4)
@@ -1476,6 +1498,16 @@ func selbsttest() -> Array:
 	_host_aufraeumen()
 	if s() != 3 or art() != "balken" or mf().d.size() != 4:
 		f.append("mega alter stand %s" % str(mf()))
+	# mitten in einer Aufgabe aufhören, später weiterspielen
+	for st in range(1, 6):
+		stufe_setzen(st)
+		aufgabe_setzen(1)
+		main.prog.mf.d[0] = 0.37
+		var vorher := [s(), ph(), art(), main.prog.mf.d.size()]
+		main.prog["mf"] = JSON.parse_string(JSON.stringify(main.prog.mf))
+		_host_aufraeumen()
+		if [s(), ph(), art(), mf().d.size()] != vorher or absf(anteil(0) - 0.37) > 0.001:
+			f.append("mega weiterspielen %d %s" % [st, str(mf())])
 	# Zeit mit dem Prüf-Spieler: das ganze Finale allein
 	main.prog["mf"] = {}
 	setze_er(3, 0)
@@ -1491,14 +1523,16 @@ func selbsttest() -> Array:
 		minuten += zeit[k] / 60.0
 		zeit[k] = snappedf(zeit[k] / 60.0, 0.1)
 	print("MEGAZEIT allein %.1f Minuten %s" % [minuten, zeit])
-	if s() != 8 or minuten < 32.0 or minuten > 48.0:
-		f.append("mega dauer %.1f" % minuten)
+	for k in zeit:
+		if zeit[k] > 3.0:  # nie zu lange dasselbe
+			f.append("mega zieht sich: %s %.1f" % [k, zeit[k]])
+	var zu_viert := dauer(4) / dauer(1)
+	print("MEGAZEIT zu viert %.0f %% davon" % (100.0 * zu_viert))
+	if s() != 8 or minuten < 28.0 or minuten > 36.0 or zu_viert > 0.6:
+		f.append("mega dauer %.1f %.2f" % [minuten, zu_viert])
 	fall.t = -1.0
 	fall._weg()
 	neue_runde()
-	# vier Leute: mehr Arbeit, aber jeder hat es etwas leichter
-	if arbeit(4) <= 2.5 or arbeit(4) >= 4.0:
-		f.append("mega team")
 	main.local_player.global_position = wo_
 	main.prog["mf"] = alt
 	setze_er(int(er0[0]), int(er0[1]))
@@ -1527,7 +1561,7 @@ func bilder() -> Array:
 		["_bernstein", 0.45, M.auf_weg(1, 0.03) + Vector3(0, 0.3, 0), M.auf_weg(1, 0.1) + Vector3(0, 1.0, 0), 0.05, _stell.bind(2, 1, [0.5, 0.0, 0.0], "")],
 		["_stadt", 0.45, P(0, 9.0, 52.4), P(170, 6.0, 56.0), 0.12, _stell.bind(3, 1, [1.0, 0.0, 0.0, 0.0], "")],
 		["_bruecke", 0.45, M.auf_weg(2, 0.005) + Vector3(0, 0.4, 0), M.auf_weg(2, 0.11) + Vector3(0, 1.0, 0), -0.05, _stell.bind(3, 0, [1.0, 0.3, 0.0, 0.0], "")],
-		["_astwald", 0.45, P(285, 14.0, 84.6) + M.quer(285), P(285, 40.0, 86.0), -0.02, _stell.bind(4, 0, [1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], "")],
+		["_astwald", 0.45, P(285, 14.0, 84.6) + M.quer(285), P(285, 40.0, 86.0), -0.02, _stell.bind(4, 0, [1.0, 0.0, 0.0, 1.0, 0.0], "")],
 		["_krone", 0.45, P(268, 13.0, 118.4), P(248, 11.0, 121.0), 0.0, _stell.bind(5, 0, [0.0, 0.0, 0.0], "")],
 		["_ausblick", 0.45, P(0, 15.5, 118.4), P(0, 60.0, 112.0), -0.1, _stell.bind(5, 1, [0.0], "")],
 		["_geheimnis", 0.45, P(318, 15.8, 118.4), P(308, 9.5, 120.0), 0.0, _stell.bind(6, 0, [], "")],
@@ -1541,6 +1575,8 @@ func bilder() -> Array:
 		["_heim_n", 0.95, Vector3(4.0, 0.6, -58.0), Vector3(0, 30.0, 0), 0.4, _stell.bind(8, 0, [], "stehen")],
 		["_weit", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(5, "", P(20, 146, 66), Vector3(0, 92, 0)), 0],
 		["_weit_heim", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "stehen", P(330, 146, 84), Vector3(0, 94, 0)), 0],
+		["_weit_hinten", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(5, "", P(170, 90, 88), Vector3(0, 84, 0)), 0],
+		["_ring", 0.45, M.auf_weg(2, 0.98) + Vector3(0, 0.4, 0), P(240, 15.0, 85.5), 0.0, _stell.bind(5, 0, [0.0, 0.0, 0.0], "")],
 		["_weit_liegt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "faellen", P(255, 34, 58), P(83, 75)), 0],
 		["_knarrt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(2.0), 0],
 		["_kippt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(9.3), 0],
