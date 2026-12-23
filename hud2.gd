@@ -524,7 +524,7 @@ func _kreuz_draw() -> void:
 
 func _ring_draw() -> void:
 	var m = main
-	ring.position.y = maxf((144.0 if m.mobile else 58.0) + (m.tutor.platz_alt if m.tutor else 0.0), m.meld.unten() + 8.0)  # unter der Meldung
+	ring.position.y = maxf((144.0 if m.mobile else 82.0) + (m.tutor.platz_alt if m.tutor else 0.0), m.meld.unten() + 8.0)  # unter der Meldung
 	var inf: Dictionary = m.aim_info
 	if inf.is_empty():
 		return
