@@ -9,7 +9,7 @@ const REIHE := [
 	["riesenkunst", 7, "In eurem Camp stehen drei große Sockel. Holt die Säge, da steckt etwas im Stamm!"],
 	["laden", 8, "Der kleine Laden im Westen hat ein leeres Schaufenster. Stellt etwas Selbstgebautes hinein!"],
 	["rivale", 8, "An der Nordstraße steht ein feiner Herr vor seinem Spiegel. Er behauptet, er sei der beste Holzfäller der Welt."],
-	["festwiese", 9, "Auf der Wiese an der Nordstraße wird ein buntes Zelt aufgebaut. Der Zirkus kommt!"],
+	["festwiese", 9, "Auf der Wiese an der Südstraße wird ein buntes Zelt aufgebaut. Der Zirkus kommt!"],
 	["biber", 9, "Im Süden vom Camp nagen drei Biber an einem viel zu kleinen Stock. Sie könnten Holz gebrauchen."],
 	["rathaus", 11, "Ein dicker alter Baum im Camp ist hohl. Daraus wird jetzt das Rathaus, und ihr dürft wählen."],
 ]
