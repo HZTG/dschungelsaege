@@ -406,28 +406,24 @@ func _film() -> void:
 func _film_aus() -> void:
 	phase = ""
 	riese.queue_free()
+	main.draussen.wald.ferne.film = false
 	_busch_weg(main.local_player.global_position, 3.2)
 	_opa_weg()
 	main.tutor.shown = -1
 
 
-## Der Mega-Baum steht 1,4 Kilometer weg, so weit zeichnet keine Kamera: hier steht sein Abbild, doppelt so groß und näher
+## Der Mega-Baum steht 1,4 Kilometer weg: hier steht für den Film derselbe Baum wie später am Horizont, nur näher
 func _mega_bild() -> Node3D:
-	var n := Node3D.new()
+	var n: MeshInstance3D = main.draussen.wald.ferne.bild()
 	main.add_child(n)
-	for t in main.specials[0].pivot.get_children():
-		if t is MeshInstance3D:
-			var k := MeshInstance3D.new()
-			k.mesh = t.mesh
-			k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			n.add_child(k)
-			var fern := StandardMaterial3D.new()  # im Nebel wäre er nur ein blasser Schatten
-			fern.albedo_color = Color(0.36, 0.5, 0.34) if t.mesh.get_aabb().get_center().y > 30.0 else Color(0.42, 0.36, 0.3)
-			fern.disable_fog = true
-			k.material_override = fern
-			k.transform = t.transform
-	n.scale = Vector3.ONE * 2.2
-	n.position.y = -6.0
+	var m: ShaderMaterial = n.material_override
+	m.set_shader_parameter("luft", main.env_res.fog_light_color)
+	m.set_shader_parameter("tag", main.licht_hell)
+	m.set_shader_parameter("dunst", 0.12)
+	n.scale = Vector3.ONE * 0.72
+	n.position.y = -4.0
+	n.rotation.y = main.specials[0].node.global_rotation.y
+	main.draussen.wald.ferne.film = true
 	return n
 
 
