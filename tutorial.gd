@@ -460,7 +460,7 @@ func _tafel_bauen() -> void:
 	tafel.add_theme_stylebox_override("panel", tafel_sb)
 	tafel.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	tafel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	tafel.custom_minimum_size.x = 620
+	tafel.custom_minimum_size.x = 520 if main.mobile else 620  # Handy: links steht das Geld, rechts die Ziel-Karte
 	tafel.visible = false
 	var quer := HBoxContainer.new()
 	quer.add_theme_constant_override("separation", 12)
@@ -487,13 +487,13 @@ func _tafel_bauen() -> void:
 	tafel_text.bbcode_enabled = true
 	tafel_text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # _tut_bbcode übersetzt schon
 	tafel_text.fit_content = true
-	tafel_text.custom_minimum_size.x = 508  # sonst rechnet der erste Moment mit Breite 0: haushohe leere Tafel
+	tafel_text.custom_minimum_size.x = 408 if main.mobile else 508  # sonst rechnet der erste Moment mit Breite 0: haushohe leere Tafel
 	tafel_text.scroll_active = false
 	tafel_text.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING  # sonst rutschen beim Tippen ganze Wörter in die nächste Zeile
 	tafel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tafel_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tafel_text.add_theme_font_size_override("normal_font_size", 25)
-	tafel_text.add_theme_font_size_override("bold_font_size", 25)
+	for gr in ["normal_font_size", "bold_font_size"]:
+		tafel_text.add_theme_font_size_override(gr, 22 if main.mobile else 25)
 	tafel_text.add_theme_color_override("default_color", main.INK)
 	if main.font_bold:
 		tafel_text.add_theme_font_override("normal_font", main.font_bold)
@@ -530,6 +530,8 @@ func _tafel_tick(delta: float) -> void:
 			if tafel_text.visible_characters >= tafel_text.get_total_character_count():
 				tafel_text.visible_ratio = 1.0
 	var oben: float = main.compass.offset_bottom + 9.0 if main.compass else 58.0
+	if main.mobile:
+		oben = maxf(oben, main.touch.UNTER_KNOEPFEN) if main.touch else oben
 	tafel.offset_top = oben
 	tafel.offset_bottom = oben + tafel.get_combined_minimum_size().y
 	var platz := tafel.size.y + 8.0 if tafel.visible else 0.0
@@ -1014,6 +1016,8 @@ func _fertig_tick(delta: float) -> void:
 	ziel = Vector3.INF
 	_fee_hin(_ruheplatz(Time.get_ticks_msec() * 0.001), delta, 2.0)
 	talk_t -= delta
+	if main.mobile and talk_t < 4.0 and not main.interact.ziel.is_empty():
+		talk_t = 0.0  # Handy: Sprechblasen und Hinweise der Leute lägen sonst unter Lumis Tafel
 	tafel.visible = talk_t > 0.0 and main.overlay_kind == ""
 
 

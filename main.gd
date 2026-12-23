@@ -10360,7 +10360,7 @@ func _fill_settings() -> void:
 			_settings_option(g, "Pixel-Look", PIXEL_NAMES, int(cfg.pixel), func(i: int): _set_cfg("pixel", i))
 			var fps_names := []
 			for f in FPS_CHOICES:
-				fps_names.append("Ohne Grenze" if f == 0 else "%d FPS" % f)
+				fps_names.append("Ohne Grenze" if f == 0 else ("30 FPS, spart Akku" if f == 30 and mobile else "%d FPS" % f))
 			_settings_option(g, "Bilder pro Sekunde", fps_names, maxi(0, FPS_CHOICES.find(int(cfg.fps))), func(i: int): _set_cfg("fps", FPS_CHOICES[i]))
 			if not mobile:
 				_settings_check(g, "Ruhiges Bild (VSync)", "vsync")
@@ -13120,6 +13120,11 @@ func _shot() -> void:
 			local_player.pitch = -0.25
 	if "--handybild" in args and mobile:
 		touch.posen()
+	if "--handymess" in args:
+		var hm: Node = load("res://handymess.gd").new()
+		hm.main = self
+		add_child(hm)
+		shot_posen.append(["mess", hm.messen])
 	if "--team" in args and local_player:
 		my_inv = {"kokos": 3, "melone": 1, "joint": 2, "goldpilz": 1}
 		open_overlay("team")

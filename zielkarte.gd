@@ -177,10 +177,10 @@ func bauen() -> void:
 	v.add_theme_constant_override("separation", 6)
 	kasten.add_child(v)
 	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 12)
+	h.add_theme_constant_override("separation", 8 if main.mobile else 12)
 	v.add_child(h)
 	bild = TextureRect.new()
-	bild.custom_minimum_size = Vector2(60, 60)
+	bild.custom_minimum_size = Vector2.ONE * (44 if main.mobile else 60)
 	bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	bild.size_flags_vertical = SIZE_SHRINK_CENTER
@@ -189,7 +189,7 @@ func bauen() -> void:
 	vt.add_theme_constant_override("separation", 1)
 	vt.size_flags_horizontal = SIZE_EXPAND_FILL
 	h.add_child(vt)
-	kopf = _lbl(vt, 25, GOLD, true)
+	kopf = _lbl(vt, 21 if main.mobile else 25, GOLD, true)  # am Handy endet die Karte über dem Waffen-Knopf
 	text = _lbl(vt, 18, Color(1, 0.97, 0.9))
 	ort = _lbl(vt, 18, Color(0.65, 1.0, 0.5), true)
 	strich = ColorRect.new()
@@ -256,7 +256,7 @@ func _zeigen() -> void:
 	heute.text = m.funktionen.rueckkehr.kurz()
 	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
 	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
-	heute.visible = heute.text != "" and not ruhig and not lernt
+	heute.visible = heute.text != "" and not ruhig and not lernt and not m.mobile
 	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "")
 	strich.visible = spar_box.visible
 	if not spar.is_empty():
