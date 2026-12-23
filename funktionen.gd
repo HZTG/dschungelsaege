@@ -130,6 +130,7 @@ func on_fell(s: int, idx: int) -> void:
 	natur.on_fell(s, idx)
 	zonenleute.on_fell(s, idx)
 	wunder.baum(int(main.t_zone[idx]))
+	main.draussen.wald.on_fell(s, idx)  # Update 160: Regel der Zone, berühmte Riesen
 
 
 ## Fenster-Blatt füllen (main._fill_overlay_inner)

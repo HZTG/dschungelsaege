@@ -27,6 +27,7 @@ var bald := false            # alle: beim nächsten Hieb weicht er aus oder fän
 var uhr := 0.0
 var naechst := ERST_NACH
 var rest := 0
+var hiebe := HIEBE           # berühmte Riesen halten mehr aus
 var zaehl := 0
 var plan := {}
 var sperr := 0.0
@@ -46,6 +47,9 @@ func _host(delta: float) -> void:
 func stoppt(sender: int, idx: int, dmg: float) -> bool:
 	if idx == baum:
 		return faellt_t >= 0.0 or _treffer(sender, idx)
+	if baum < 0 and main.gross_f.has(idx) and not main.draussen.wald.riesen.plan(idx).is_empty():  # Update 160: ein berühmter Riese wacht beim ersten Hieb auf
+		wecken(idx, sender)
+		return true
 	if dmg < main.t_hp[idx] or not will(idx) or randf() > CHANCE:
 		return false
 	wecken(idx, sender)
@@ -66,6 +70,8 @@ func helfer(idx: int, pos: Vector3) -> bool:
 		if rest > 2:  # den Rest überlässt er dir
 			_treffer(1, idx)
 		return true
+	if main.gross_f.has(idx) and main.draussen.wald.riesen.ist(idx):  # den weckt nur ein Spieler
+		return true
 	if not will(idx) or randf() > CHANCE:
 		return false
 	for p in main.players_node.get_children():
@@ -78,12 +84,18 @@ func helfer(idx: int, pos: Vector3) -> bool:
 func wecken(idx: int, sender: int) -> void:
 	naechst = uhr + PAUSE
 	rest = HIEBE
+	hiebe = HIEBE
 	zaehl = 0
 	letzt = uhr
 	sperr = uhr + float(STREICHE.flext)
 	var s := ["weicht", "faengt", "gaehnt"]
 	s.shuffle()
 	plan = {2: s[0], 5: s[1], 8: s[2]}
+	var r: Array = main.draussen.wald.riesen.plan(idx) if main.gross_f.has(idx) else []
+	if not r.is_empty():
+		hiebe = r[0]
+		rest = hiebe
+		plan = r[1]
 	main.t_hp[idx] = main.tree_max_hp(idx) * 0.45
 	main.set_tree_hp.rpc(idx, main.t_hp[idx])
 	stur_wach.rpc(idx, sender)
@@ -104,7 +116,7 @@ func _treffer(sender: int, idx: int) -> bool:
 	if rest <= 0:
 		main.t_hp[idx] = 0.0
 		return false  # jetzt fällt er wirklich, ab hier läuft alles wie bei jedem Baum
-	main.t_hp[idx] = main.tree_max_hp(idx) * 0.45 * rest / HIEBE
+	main.t_hp[idx] = main.tree_max_hp(idx) * 0.45 * rest / hiebe
 	main.set_tree_hp.rpc(idx, main.t_hp[idx])
 	if plan.get(zaehl + 1, "") in LUFT:  # der nächste Hieb geht daneben: die Figur soll dann auch ins Leere schlagen
 		stur_bald.rpc()
@@ -199,6 +211,7 @@ func faellt(idx: int, dir: Vector3) -> void:
 	axt_da = 0
 	streich_name = ""
 	if multiplayer.is_server():
+		main.draussen.wald.riesen.gefallen(idx)
 		var ort: Vector3 = main.tree_pos(idx) + dir * (main.tree_r(idx) + 2.2) + dir.cross(Vector3.UP) * 1.4
 		get_tree().create_timer(FALL).timeout.connect(func():
 			if main.in_game:
@@ -310,7 +323,7 @@ func _figur() -> void:
 
 func _anziehen(idx: int) -> void:
 	var r: float = main.tree_r(idx)
-	gross = clampf(r * 1.12, 0.62, 1.5)
+	gross = main.draussen.wald.riesen.groesse(r) if main.gross_f.has(idx) else clampf(r * 1.12, 0.62, 1.5)
 	kopf_y = 1.45 + gross * 0.85
 	var c: Color = main._tree_colors(idx)[0]
 	for k in 3:
