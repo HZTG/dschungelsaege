@@ -43,7 +43,7 @@ func _ready() -> void:
 			if i < 9 or tu.bau_k != "":
 				await _bild("%02d%s" % [i + 1, tu.bau_k])
 		if t - ab > SCHRITT_ZEIT * (3.0 if tu.bau_k != "" else 1.0):
-			fehler.append("Schritt %d (%s %s) geht nicht: Ziel %s, Hinweis '%s', Lage %s" % [i + 1, d[3], tu.bau_k, tu.ziel, main.interact.text, main.touch.lage()])
+			fehler.append("Schritt %d (%s %s) geht nicht: Figur %s, Ziel %s, Hinweis '%s', Lage %s" % [i + 1, d[3], tu.bau_k, lp.global_position, tu.ziel, main.interact.text, main.touch.lage()])
 			tu.setze(i + 1)
 		if bed_ohne_karre(str(d[3])):
 			await _tipp("benutzen")  # Schubkarre abstellen, sonst ist der Knopf vergeben
