@@ -11,6 +11,7 @@ var offen := false
 var fokus := Vector2.ZERO   # Welt (x, z) in der Bildmitte
 var zoom := 1.0             # 1 = ganze Karte passt aufs Blatt
 var ziehen := false
+var druck := Vector2.ZERO   # Update 159: wo die Maus gedrückt wurde (Antippen statt Ziehen)
 var acc := 0.0
 
 const ZOOM_MAX := 40.0
@@ -312,12 +313,35 @@ func _eingabe(ev: InputEvent) -> void:
 			blatt.queue_redraw()
 		elif ev.button_index == MOUSE_BUTTON_LEFT or ev.button_index == MOUSE_BUTTON_RIGHT:
 			ziehen = ev.pressed
+			if ev.pressed:
+				druck = ev.position
+			elif ev.button_index == MOUSE_BUTTON_LEFT and druck.distance_to(ev.position) < 8.0:
+				_antippen(ev.position)
 	elif ev is InputEventMouseMotion and ziehen:
 		fokus -= ev.relative / _sc()
 		blatt.queue_redraw()
 	elif ev is InputEventKey and ev.pressed and ev.physical_keycode == KEY_SPACE:
 		_zu_mir()
 		blatt.queue_redraw()
+
+
+## Update 159: ein Gebäude auf der Karte antippen, dann führen Pfeile am Boden dorthin
+func _antippen(q: Vector2) -> void:
+	if zoom < 10.0:
+		return
+	var best := ""
+	var bw := 34.0
+	for k in main.LP.PLAN:
+		var e: Array = main.LP.PLAN[k]
+		if e[6] == "mitte" or main.baustellen.zu(k) or main.funktionen.noch_zu(k) > 0:
+			continue
+		var w := _s(main.LP.ort(k)).distance_to(q)
+		if w < bw:
+			bw = w
+			best = k
+	if best != "":
+		main.open_overlay("")
+		main.funktionen.campmitte.suchen(best)
 
 
 func _text(t: String, p: Vector2, gr: int, c: Color, mitte := true) -> void:
@@ -520,4 +544,4 @@ func _malen() -> void:
 	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0, 44)), Color(0.36, 0.24, 0.12, 0.92))
 	_text("WELTKARTE   ·   Zone %d / %d frei   ·   %s" % [m.unlocked_zone, m.MAX_ZONE, m.finale.progress_text()], Vector2(sz.x * 0.5, 44), 20, Color(1, 0.88, 0.55))
 	if not m.mobile:  # am Handy sagen es die Knöpfe
-		_text("Mausrad: zoomen     Ziehen: verschieben     Leertaste: zu dir     M oder Esc: zu", Vector2(sz.x * 0.5, sz.y - 26), 15, TINTE)
+		_text("Mausrad: zoomen     Ziehen: verschieben     Klick auf ein Haus: Weg zeigen     Leertaste: zu dir     M oder Esc: zu", Vector2(sz.x * 0.5, sz.y - 26), 15, TINTE)
