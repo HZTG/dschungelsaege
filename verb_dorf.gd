@@ -214,12 +214,12 @@ class Dorf extends "res://verb_ding.gd":
 			"muschel":
 				var p := platz(clampi(int(d[0]), 0, 2))
 				funken(P(p[0], p[1], 0.4), Color(0.95, 0.95, 1.0), 14)
-				ton("klack", welt(P(p[0], p[1], 0.3)), 0.0, 1.4)
+				ton("stein", welt(P(p[0], p[1], 0.3)), -5.0, 1.0)
 			"wels":
 				var w: Array = WELS_FERTIG if sp.liste("d").size() >= 5 else WELS
 				redet = 5.0
 				sagen(w[int(d[0]) % w.size()], Vector3(0, 2.0, 0), 5.0)
-				ton("quak", welt(Vector3(0, 1, 0)), -2.0, 0.5)
+				ton("kapi", welt(Vector3(0, 1, 0)), -9.0, 0.8)
 			"glocke":
 				schwung = 1.0
 				ton("bell", welt(glocke.position), 3.0, 0.9)

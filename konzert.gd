@@ -268,7 +268,7 @@ func laune(s: float) -> void:
 func klatschen() -> void:
 	if headless:
 		return
-	main.play_sfx("klatsch", leute_mitte() + Vector3(0, 1.5, 0), 0.0)
+	main.play_sfx("applaus", leute_mitte() + Vector3(0, 1.5, 0), 0.0)
 	for f in leute:
 		f.klatsch = 3.5
 

@@ -331,14 +331,14 @@ func _verstecken() -> void:
 func drehen() -> void:
 	if hand != "" and info(hand)[4] != "w":
 		dreh = (dreh + 1) % 4
-		main.play_sfx("klack", null, -12.0, 1.3)
+		main.play_sfx("holzblock", null, -12.0, 0.8)
 
 
 func hinstellen() -> void:
 	if hand == "":
 		return
 	if grund_ != "":
-		main.play_sfx("pop", null, -4.0, 0.5)
+		main.play_sfx("holzblock", null, 0.0, 0.6)
 		main.notify_local(grund_)
 		return
 	var k := hand

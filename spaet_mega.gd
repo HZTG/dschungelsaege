@@ -674,13 +674,13 @@ func fx(was: String, d: Array) -> void:
 			traegt = {}
 			for p in d[0]:
 				traegt[int(p)] = true
-			ton("klack", welt(hol_ort(art())), 0.0, 0.8)
+			ton("kiste" if art() == "keil" else "holzblock", welt(hol_ort(art())), -4.0, 0.8)
 		"gesetzt":
 			ton("bumm", welt(teil_ort(art(), int(d[0]))), 2.0, 1.2)
 		"zug":
 			saege_x = 1.6 if int(d[0]) == 0 else -1.6
 			tut_t = 0.25
-			ton("holzblock", welt(teil_ort("saege", int(d[0]))), 0.0, 0.7 if float(d[1]) >= 1.0 else 1.5)
+			ton("ritsch", welt(teil_ort("saege", int(d[0]))), 0.0, 0.7 if float(d[1]) >= 1.0 else 1.5)
 			if node:
 				main.chips(welt(saege_mitte() + P(353, 16.0) * signf(saege_x) + Vector3(0, 3.0, 0)), Color(0.95, 0.8, 0.5), 16)
 		"splitter":
@@ -722,6 +722,8 @@ func _stufe_fx(n: int, p: int) -> void:
 		ton("creak", main.local_player.global_position + Vector3(0, 9, 0), 6.0, 0.5)
 		main._shake_near(main.local_player.global_position, 0.6, 60.0)
 		zeigen()
+		if [n, p] in [[1, 1], [5, 0]]:  # Update 187: die große Melodie, wenn das Tor aufgeht und wenn es in die Krone geht
+			main.eigenklang.gross()
 	if n == 6:
 		_geheimnis()
 
@@ -734,7 +736,7 @@ func _fortschritt(i: int) -> void:
 	main.finale.leiste(_rest(), T.ART[a].name, anteil(i))
 	if T.ART[a].has("schlag") and a != "saege":
 		var o := welt(teil_ort(a, i) + Vector3(0, 1.0, 0))
-		ton("holzblock", o, 2.0, randf_range(0.8, 1.2))
+		ton("hammer", o, 0.0, randf_range(0.85, 1.1))
 		main.chips(o, Color(0.85, 0.65, 0.35), 10)
 	zeigen()
 
@@ -772,7 +774,7 @@ func _teil_fx(a: String, i: int) -> void:
 			return
 		"tier", "schau", "saege":
 			return
-	ton("fall", o, 4.0, 0.7)
+	ton("fall" if a in ["baum", "ast"] else ("stein" if a in ["keil", "bernstein"] else "bumm"), o, 2.0 if a in ["baum", "ast"] else -1.0, 0.8)
 	main.play_sfx("hk_krach_0", o, 4.0, 0.7, false, "Hacken")
 	main._shake_near(o, 0.8, 45.0)
 	var c: Color = Color(1.0, 0.72, 0.3) if a in ["keil", "bernstein"] else Color(0.85, 0.65, 0.4)

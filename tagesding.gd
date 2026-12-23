@@ -140,7 +140,7 @@ func los_fx(s: int, neu: bool) -> void:
 		return
 	var a: Array = ARTEN[art]
 	var o := dn.global_position
-	main.play_sfx({"huhn": "bird", "pilz": "boing", "paket": "pop", "turm": "fall", "boss": "kicher", "laterne": "funkeln", "affe": "kicher"}.get(art, "pop"), o, 0.0)
+	main.play_sfx({"huhn": "huhn", "pilz": "boing", "paket": "pop", "turm": "kiste", "boss": "kicher", "laterne": "funkeln", "affe": "kicher"}.get(art, "pop"), o, 0.0)
 	main.float_text(o + Vector3(0, 2.6, 0), a[1], Color(1, 0.92, 0.6), 44)
 	var p = main._player(s)
 	if art == "pilz" and p and p.is_local():

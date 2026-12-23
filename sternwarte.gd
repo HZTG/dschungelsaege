@@ -123,7 +123,7 @@ func _process(delta: float) -> void:
 	if zeit > 0.0:
 		zeit -= delta
 		if zeit <= 0.0:
-			main.play_sfx("klack", global_position + Vector3(0, 5, 0), -4.0, 0.7)
+			main.play_sfx("ticktack", global_position + Vector3(0, 5, 0), 0.0, 0.8)
 			if main.overlay_kind == "":
 				main.open_overlay("sterne")
 	if schaut:
@@ -162,7 +162,7 @@ func durchschauen() -> void:
 	var tw := create_tween()
 	tw.tween_property(kamera, "transform", ziel, 1.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	richte(Vector2(0.5, 0.35))
-	main.play_sfx("creak", global_position + Vector3(0, 5, 0), -2.0, 1.3)
+	main.play_sfx("kette", global_position + Vector3(0, 5, 0), -2.0, 0.7)
 
 
 func _zurueck() -> void:
@@ -212,7 +212,7 @@ func _stern(k: int, i: int, punkte: Array, wahl: Array) -> void:
 	if k == wahl.size():
 		wahl.append(k)
 		richte(Vector2(punkte[k][0], punkte[k][1]))
-		main.play_sfx("ping", null, -6.0, 0.8 + 0.1 * k)
+		main.play_sfx("spieluhr", null, -6.0, 1.0)
 		if wahl.size() >= punkte.size():
 			geschafft = i
 			main.geschichten.req_stern.rpc_id(1, i)

@@ -303,7 +303,7 @@ func ende_fx(sieger: int) -> void:
 	tw.tween_property(sch, "position:y", STAMM_R, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	tw.tween_property(sch, "position:z", -0.95, 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.parallel().tween_property(sch, "rotation:x", -3.6, 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	main.play_sfx("fall", sch.global_position, -6.0, 1.5)
+	main.play_sfx("plumps", sch.global_position, -9.0, 0.8)
 	var kopf := kopf_pos(sieger)
 	main.confetti_at(kopf + Vector3(0, 0.8, 0))
 	main.play_sfx("fanfare", kopf, -2.0)

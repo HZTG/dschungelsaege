@@ -93,7 +93,6 @@ func bauen() -> void:
 		ring = MeshInstance3D.new()
 		ring.material_override = kreide_mat
 		node.add_child(ring)
-		_sfx()
 	_platz()
 
 
@@ -184,26 +183,6 @@ func ruf_fx() -> void:
 		ausrufer.cd = 0.0
 		if main.local_player and main._flat(main.local_player.global_position).distance_to(main._flat(node.global_position)) < 40.0:
 			rufen(ausrufer, _satz_angebot())
-
-
-func _sfx() -> void:
-	var rate := 22050
-	main.sfx["glocke"] = main._wav(main._synth_knock(rate, [1480.0, 2230.0, 3010.0], 0.7, 0.05), rate)
-	var s := PackedFloat32Array()  # Stimme: 6 Silben mit Formanten, steigt am Ende an ("Holz! Holz!")
-	s.resize(int(rate * 1.1))
-	var silben := 6
-	for i in s.size():
-		var t := float(i) / rate
-		var k := mini(int(t / (1.1 / silben)), silben - 1)
-		var u := t - k * (1.1 / silben)
-		var f0 := 150.0 + 25.0 * sin(k * 2.3) + (40.0 if k >= silben - 2 else 0.0)
-		var env := sin(clampf(u / (1.1 / silben), 0.0, 1.0) * PI)
-		var v := 0.0
-		for h in [1.0, 2.0, 3.0, 5.0]:
-			var form := 1.0 if h * f0 < 700.0 + 300.0 * float(k % 3) else 0.35
-			v += sin(TAU * f0 * h * t) * form / h
-		s[i] = v * env * 0.45
-	main.sfx["ausruf"] = main._wav(s, rate)
 
 
 ## Platz vor dem Holzhof (Tafel schaut zur Camp-Mitte), nichts darf ineinander stecken

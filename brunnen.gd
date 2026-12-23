@@ -203,7 +203,7 @@ func _drehen(delta: float) -> void:
 		var alt := int(w.rotation.x / (PI / 3.0))
 		w.rotation.x = lerpf(lauf.start[i], lauf.ziel[i], weich)
 		if k < 1.0 and int(w.rotation.x / (PI / 3.0)) != alt and i == (0 if t < DREH_S[0] else (1 if t < DREH_S[1] else 2)):
-			main.play_sfx("klack", w.global_position, -13.0, 1.7)
+			main.play_sfx("kette", w.global_position, -13.0, 1.0)
 		if k >= 1.0 and not lauf.fest[i]:
 			lauf.fest[i] = true
 			main.play_sfx("holzblock", w.global_position, -2.0, 0.9 + i * 0.12)

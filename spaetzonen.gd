@@ -97,17 +97,6 @@ func ziel() -> Dictionary:
 	return {}
 
 
-func bauen() -> void:
-	if headless:
-		return
-	var kl = preload("res://klang.gd")
-	var zo: Node = main.zonen
-	main.sfx["sz_horn"] = main._wav(zo._ton(22050, 2.6, func(t): return (sin(TAU * 98.0 * t) + 0.6 * sin(TAU * 196.0 * t + 0.4 * sin(t * 28.0)) + 0.35 * sin(TAU * 294.0 * t)) * minf(1.0, t * 7.0) * minf(1.0, (2.6 - t) * 2.0) * 0.34), 22050)
-	main.sfx["sz_wal"] = main._wav(zo._ton(22050, 3.4, func(t): return sin(TAU * (150.0 * t + 34.0 * sin(t * 1.9) + 6.0 * sin(t * 7.0))) * sin(PI * t / 3.4) * 0.4), 22050)
-	main.sfx["sz_schnarch"] = main._wav(zo._ton(22050, 1.9, func(t): return (fposmod(t * 58.0, 1.0) * 2.0 - 1.0) * (0.6 + 0.4 * sin(TAU * 23.0 * t)) * pow(sin(PI * minf(1.0, t / 1.4)), 2.0) * 0.2), 22050)
-	main.sfx["sz_stern"] = main._wav(kl.chime(22050, [784.0, 988.0, 1175.0, 1568.0], 0.09, 1.8, 0.28), 22050)
-
-
 # ---------------------------------------------------------------- Plätze
 
 ## {p: Mitte, ry: Drehung (vorne zum Weg), weg: Punkt auf dem Waldweg, k: Weg, seite, frei: Abstand zum Nächsten}

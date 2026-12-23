@@ -357,7 +357,7 @@ func strike() -> void:
 	var x := forge_needle.position.x + 5.0
 	var score := clampf(1.0 - absf(x - 310.0) / (_zone_w() / 2.0 + 60.0), 0.0, 1.0)
 	forge_hits.append(score)
-	main.play_sfx("klack", null, 2.0, 0.6 + score * 0.5)
+	main.play_sfx("holzblock", null, 2.0, 0.6 + score * 0.5)
 	if main.local_player:
 		main.chips(main.local_player.global_position + Vector3(0, 1.2, 0), Color(1, 0.7, 0.2), 8)
 	if forge_hits.size() >= FORGE_HITS:

@@ -309,7 +309,7 @@ func _band() -> void:
 	main.local_player.yaw = atan2(-v.x, -v.z)
 	for i in 3:
 		_freund(i, b + v * (2.6 + 0.3 * (i % 2)) + q * (i * 1.7 - 2.9), b)
-	main.wish_song("Drunken Sailor", main.juke.text_notes(main.juke.SONGS[4].n, 150.0))
+	main.wish_song(main.juke.SONGS[4].t, main.juke.text_notes(main.juke.SONGS[4].n, main.juke.SONGS[4].bpm))
 	await warte(6.0)
 	takt = func(_s: float) -> void: main.day_time = 0.86
 	weg = func(s: float) -> Array: return [b + v * (7.6 - s * 0.3) + q * (2.4 - s * 0.5) + Vector3(0, 2.3, 0), b + Vector3(0, 1.25, 0)]

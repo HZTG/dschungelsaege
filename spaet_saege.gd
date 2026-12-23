@@ -193,7 +193,7 @@ func fx(was: String, d: Array) -> void:
 			if not headless:
 				main.chips(funde()[d[0]] + Vector3(0, 0.6, 0), Color(0.9, 0.5, 0.2), 24)
 		"rein":
-			ton("klack", welt(SITZ[d[0]]), 4.0, 0.7)
+			ton("kette", welt(SITZ[d[0]]), 4.0, 1.0)
 			ton("bumm", welt(SITZ[d[0]]), -6.0, 1.4)
 		"laeuft":
 			ton("creak", welt(Vector3(0, 6, 0)), 5.0, 0.6)

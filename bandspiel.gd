@@ -106,23 +106,23 @@ func klang_von(w: int, n: int, dauer: int, m: int, lauter := 0.0) -> void:
 			juke.zupfe(juke.saiten, n, not lead, db + (-5.0 if lead else (-13.0 if m & SATZ.AUF else -10.0)), dauer)
 		SATZ.RONNY:
 			var hoch := n >= 40  # gleichstufig vom nächsten Klang (A1 = MIDI 33, A2 = MIDI 45)
-			_klang(main.dorf.pl_bass if main.dorf else [], w, "kontrabass2" if hoch else "kontrabass", pow(2.0, (n - (45 if hoch else 33)) / 12.0), db - 8.0, dauer + 60)
+			_klang(main.dorf.pl_bass if main.dorf else [], w, "kontrabass2" if hoch else "kontrabass", pow(2.0, (n - (45 if hoch else 33)) / 12.0), db - 6.0, dauer + 60)
 		SATZ.TIKI:
 			_gehalten(main.band_pl.get("tukan", []), w, n + juke.FLOETE, db - 8.0, dauer)
 		SATZ.ROSI:
 			_gehalten(main.band_pl.get("rosi", []), w, n + juke.STIMME, db - 7.0, dauer)
 		SATZ.FINE:
-			_klang(main.dorf.pl_mar if main.dorf else [], w, "marimba", pow(2.0, (n - 72) / 12.0), db - 13.0, 1100)
+			_klang(main.dorf.pl_mar if main.dorf else [], w, "marimba", pow(2.0, (n - 72) / 12.0), db - 8.0, 1100)
 		SATZ.BONGO:
 			_trommel(n, db)
 		SATZ.QUAKI:
 			match n:
 				SATZ.BECKEN:
-					_klang(main.band_pl.get("frosch", []), w, "becken", 1.0, db - 15.0, 1700)
+					_klang(main.band_pl.get("frosch", []), w, "becken", 1.0, db - 10.0, 1700)
 				SATZ.RASSEL_LANG:
-					_klang(main.band_pl.get("frosch", []), w, "schelle", 1.0, db - 15.0, 400)
+					_klang(main.band_pl.get("frosch", []), w, "schelle", 1.0, db - 9.0, 400)
 				_:
-					_klang(main.band_pl.get("frosch", []), w, "rassel", 1.1, db - 13.0, 200)
+					_klang(main.band_pl.get("frosch", []), w, "rassel", 1.1, db - 4.0, 200)
 
 
 ## Anschlag 1..127 -> dB: 96 ist normal, leise Töne bleiben hörbar
@@ -152,17 +152,17 @@ func _trommel(n: int, db: float) -> void:
 	db += randf_range(-1.0, 1.0)
 	match n:
 		SATZ.CONGA:
-			_schlag("conga", oktave(grund / 2.0 / 96.0), db - 9.0)
+			_schlag("conga", oktave(grund / 2.0 / 96.0), db - 6.0)
 		SATZ.TIEF:
-			_schlag("bongo", oktave(grund / 150.0), db - 12.0)
+			_schlag("bongo", oktave(grund / 150.0), db - 9.0)
 		SATZ.MITTE:
-			_schlag("bongo", oktave(grund / 150.0 * pow(2.0, ak[2] / 12.0)), db - 13.0)
+			_schlag("bongo", oktave(grund / 150.0 * pow(2.0, ak[2] / 12.0)), db - 10.0)
 		SATZ.HOCH:
-			_schlag("bongo", oktave(grund / 150.0 * 2.0), db - 13.0)
+			_schlag("bongo", oktave(grund / 150.0 * 2.0), db - 10.0)
 		SATZ.SLAP:
-			_schlag("slap", 1.0, db - 14.0)
+			_schlag("slap", 1.0, db - 11.0)
 		SATZ.BLOCK:
-			_schlag("holzblock", oktave(grund * 2.0 / 220.0), db - 17.0)
+			_schlag("holzblock", oktave(grund * 2.0 / 220.0), db - 13.0)
 
 
 static func oktave(p: float) -> float:

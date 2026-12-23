@@ -146,7 +146,7 @@ func fx(was: String, k: String) -> void:
 		main.open_overlay("ort7" if was == "stimme" else "")
 	match was:
 		"stimme":
-			melde(welt(TISCH + Vector3(0, 1.4, 0)), Color(1, 0.95, 0.7), "klack")
+			melde(welt(TISCH + Vector3(0, 1.4, 0)), Color(1, 0.95, 0.7), "papier")
 		"gabe":
 			melde(welt(GESCHENK + Vector3(0, 0.6, 0)), Color(1, 0.6, 0.7), "funkeln")
 		"gewaehlt":

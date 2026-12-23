@@ -217,8 +217,8 @@ func fx(was: String, d: Array) -> void:
 		"scheit":
 			druck = int(d[0])
 			wurf = 0.0
-			ton("klack", welt(maul()), 0.0, 0.8)
-			ton("zisch", welt(maul()), -6.0, 0.7 + 0.05 * druck)
+			ton("stein", welt(maul()), -5.0, 0.8)
+			ton("dampf", welt(maul()), -2.0, 0.7 + 0.05 * druck)
 			if not headless:
 				main.chips(welt(maul()), Color(1.0, 0.6, 0.2), 8)
 		"los":

@@ -279,7 +279,7 @@ func fels_fx(id: int, rest: float, broke: bool) -> void:
 		main.chips(f.pos + Vector3(0, 0.8, 0), main.ITEMS[ERZE[int(f.tier)]].color, 20)
 		main.chips(f.pos + Vector3(0, 0.8, 0), Color(0.5, 0.5, 0.52), 16)
 		main.float_text(f.pos + Vector3(0, 2.0, 0), "KRACH!", Color(1, 0.8, 0.5), 70)
-		main.play_sfx("crit", f.pos)
+		main.play_sfx("erz", f.pos, -5.0)
 		var tw := n.create_tween()
 		tw.tween_property(n, "scale", Vector3(1.5, 0.1, 1.5), 0.25)
 		tw.tween_callback(func(): n.visible = false)

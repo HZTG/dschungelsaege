@@ -209,7 +209,7 @@ func essen_fx(peer: int, marsh: bool) -> void:
 		return
 	main.chips(p.global_position + Vector3(0, 1.5, 0), Color(0.95, 0.8, 0.5), 10)
 	main.float_text(p.global_position + Vector3(0, 2.2, 0), "Mmh, Marshmallow!" if marsh else "Mmh, Stockbrot!", Color(1, 0.85, 0.6), 48)
-	main.play_sfx("ping", p.global_position, -8.0, 0.8)
+	main.play_sfx("biss", p.global_position, -4.0, 1.0)
 	if p.has_method("cheer"):
 		p.cheer()
 

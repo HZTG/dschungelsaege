@@ -1001,7 +1001,7 @@ func posen() -> void:
 	ma.shot_posen.append(["m_tanz", func():
 		tanz_n = 8
 		set_process(true)
-		ma.wish_song("Drunken Sailor", ma.juke.text_notes(ma.juke.SONGS[4].n, 150.0))
+		ma.wish_song(ma.juke.SONGS[4].t, ma.juke.text_notes(ma.juke.SONGS[4].n, ma.juke.SONGS[4].bpm))
 		kombo[1] = [30, Time.get_ticks_msec() + 60000]
 		ma._pose(feuer + Vector3(-3.4, 0.2, -7.5), feuer + TANZ + Vector3(0, 0.8, 0), -0.12)
 		await get_tree().create_timer(9.0).timeout])

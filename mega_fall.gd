@@ -118,6 +118,7 @@ func _bums() -> void:
 	if not pivot.visible:
 		return
 	pivot.visible = false
+	main.play_fanfare()
 	if g.node:
 		g.bau.liegt(true)
 	for k in 14:  # Staub den ganzen Stamm entlang

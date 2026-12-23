@@ -227,7 +227,7 @@ func schauen() -> void:
 		if node:
 			node.visible = true
 			_ausfahren(0.0)
-		main.play_sfx("creak", null, -8.0, 1.2)
+		main.play_sfx("holzblock", null, -10.0, 1.2)
 		req_gesehen.rpc_id(1, z))
 	main.play_sfx("creak", null, 0.0, 0.8)
 

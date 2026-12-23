@@ -407,7 +407,7 @@ func futter_fx(peer: int, art: String) -> void:
 		tw.tween_interval(i * 0.18)
 		tw.tween_method(func(t: float): m.global_position = von.lerp(z, t) + Vector3(0, sin(t * PI) * 0.8, 0), 0.0, 1.0, 0.45)
 		tw.tween_callback(m.queue_free)
-	main.play_sfx("pop", von, -2.0, 0.9)
+	main.play_sfx("biss", von, 2.0, 0.9)
 	get_tree().create_timer(FRISST - 1.0).timeout.connect(func():
 		var f: Dictionary = fk.tierhof.figuren.get(art, {})
 		if f.is_empty() or not is_instance_valid(f.n):
@@ -571,7 +571,7 @@ func _kunst(art: String, f: Dictionary, r: Dictionary, gr: float) -> void:
 		x.rotation = Vector3(float(r.kunst) * 5.0, 0, 0)
 	if float(r.kunst) > KUNST_S - 3.0 and not f.jubel:
 		f.jubel = true
-		main.play_sfx("klatsch", r.p, -4.0, 1.1)
+		main.play_sfx("applaus", r.p, -4.0, 1.0)
 		main.confetti_at(r.p + Vector3(0, 1.4, 0))
 
 

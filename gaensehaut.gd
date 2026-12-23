@@ -101,7 +101,8 @@ func zone_moment(z: int) -> void:
 		return
 	var zd: Dictionary = main.ZONES[z]
 	banner("ZONE %d IST FREI!" % z, str(zd.name), "%s: %s pro Stamm  (vorher %s)" % [zd.wood, main.fmt(main.zone_value(z)), main.fmt(main.zone_value(z - 1))],
-		Color(1, 0.85, 0.3), "tool0", "fanfare")
+		Color(1, 0.85, 0.3), "tool0", "")
+	main.eigenklang.zone()
 	if main.local_player and not headless:
 		for i in 3:
 			get_tree().create_timer(0.35 * i).timeout.connect(func(): main._firework_launch(main.local_player.global_position + Vector3(randf_range(-3, 3), 1.2, randf_range(-3, 3))))

@@ -98,7 +98,6 @@ func _ready() -> void:
 	_collision()
 	if headless:
 		return
-	_make_sounds()
 	_build()
 
 
@@ -393,24 +392,6 @@ func _gewinn_tafel() -> void:
 			sp.shaded = false
 			gt.add_child(sp)
 		_anzeige("JACKPOT" if i == 5 else "x%d" % int(PAY3[i]), 0.42, 0.2, Color(0.35, 0.12, 0.05), Vector3(-0.34, y, -0.1), gt).outline_size = 0
-
-
-func _make_sounds() -> void:
-	var rate := 22050
-	var s := PackedFloat32Array()  # Ratter: kurzer Klick
-	s.resize(int(rate * 0.06))
-	for i in s.size():
-		var t := float(i) / rate
-		s[i] = (randf() * 2.0 - 1.0) * exp(-t * 90.0) * 0.5 + sin(TAU * 1800.0 * t) * exp(-t * 120.0) * 0.3
-	main.sfx["ratter"] = main._wav(s, rate)
-	var b := PackedFloat32Array()  # Klingel: zwei helle Toene
-	b.resize(int(rate * 0.7))
-	for i in b.size():
-		var t := float(i) / rate
-		var f := 1318.5 if t < 0.12 else 1760.0
-		var te := t if t < 0.12 else t - 0.12
-		b[i] = (sin(TAU * f * t) + 0.4 * sin(TAU * f * 2.0 * t)) * exp(-te * 6.0) * 0.35
-	main.sfx["klingel"] = main._wav(b, rate)
 
 
 # ---------------------------------------------------------------- Laufen (nur Bild)

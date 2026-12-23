@@ -92,45 +92,6 @@ func bauen() -> void:
 	main.add_child(boe_fx)
 
 
-func klaenge(rate: int) -> void:
-	# Wusch: gefiltertes Rauschen, das an- und abschwillt
-	var n := int(rate * 2.4)
-	var b := PackedFloat32Array()
-	b.resize(n)
-	var lp := 0.0
-	for i in n:
-		var t := float(i) / n
-		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.06)
-		b[i] = lp * sin(t * PI) * 0.9
-	main.sfx["wusch"] = main._wav(b, rate)
-	# Raschel: kurze Knister-Haeufchen
-	n = int(rate * 0.5)
-	b = PackedFloat32Array()
-	b.resize(n)
-	for i in n:
-		var t := float(i) / n
-		b[i] = (randf_range(-1.0, 1.0) if randf() < 0.35 else 0.0) * (1.0 - t) * 0.6
-	main.sfx["raschel"] = main._wav(b, rate)
-	# Platsch: tiefer Blubb
-	n = int(rate * 0.35)
-	b = PackedFloat32Array()
-	b.resize(n)
-	for i in n:
-		var t := float(i) / n
-		b[i] = sin(TAU * (160.0 - 90.0 * t) * float(i) / rate) * exp(-t * 7.0) * 0.8 + randf_range(-0.15, 0.15) * (1.0 - t)
-	main.sfx["platsch"] = main._wav(b, rate)
-	# Bumm: Sprengung, dumpf und rund
-	n = int(rate * 0.9)
-	b = PackedFloat32Array()
-	b.resize(n)
-	lp = 0.0
-	for i in n:
-		var t := float(i) / n
-		lp = lerpf(lp, randf_range(-1.0, 1.0), 0.18)
-		b[i] = (lp * 1.4 + sin(TAU * (70.0 - 40.0 * t) * float(i) / rate) * 0.6) * exp(-t * 4.5)
-	main.sfx["bumm"] = main._wav(b, rate)
-
-
 func _process(delta: float) -> void:
 	if headless or main == null or not main.in_game:
 		return
@@ -186,7 +147,7 @@ func boe_start(dir: float) -> void:
 		return
 	var lp = main.local_player
 	if lp and is_instance_valid(lp) and main.zone_at(lp.global_position) > 0:
-		main.play_sfx("wusch", null, -6.0, randf_range(0.85, 1.1))
+		main.play_sfx("schwung", null, -9.0, randf_range(0.85, 1.1))
 	if main.welt6:
 		main.welt6.spiel.boe_los()
 
