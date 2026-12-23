@@ -27,7 +27,6 @@ const HL_POS := Vector3(4.5, 0, -1.6)
 const HL_EDGE := 0.95
 const HL_MAX := 50.0
 const BET_F := [0.01, 0.05, 0.1]
-const BET_NAME := ["Klein", "Mittel", "Gross"]
 const KARTE := ["", "", "2", "3", "4", "5", "6", "7", "8", "9", "10", "B", "D", "K", "A"]
 
 var hall: Node3D

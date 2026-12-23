@@ -168,7 +168,7 @@ func _process(delta: float) -> void:
 		var t: float = 1.9 - rutscht[id]
 		var k := smoothstep(0.0, 0.4, t) * (1.0 - smoothstep(1.3, 1.9, t))
 		p.model.rotation.x = k * 1.45  # auf den Rücken, Beine nach vorn
-		p.model.position.y = sin(minf(1.0, t / 0.45) * PI) * 0.6 + 0.2 * k
+		p.model.position.y = sin(minf(1.0, t / 0.45) * PI) * 0.6 + 0.36 * k
 		p.arm_l.rotation.x = 2.8 * k
 		p.arm_r.rotation.x = 2.8 * k
 

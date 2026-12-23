@@ -597,7 +597,7 @@ func _malen() -> void:
 			var q := _s(s.pos)
 			_zeichen("baum", q, SPEZIAL[ty])
 			if zoom >= 4.0:
-				_schild({"gold": "Goldbaum", "boss": "Boss-Baum", "waechter": "Wächter", "mega": "MEGA-BAUM"}[ty], q + Vector2(0, -13), 13, TINTE)
+				_schild({"gold": "Goldbaum", "boss": "Bossbaum", "waechter": "Wächter", "mega": "MEGA-BAUM"}[ty], q + Vector2(0, -13), 13, TINTE)
 	for k in m.funktionen.papier.marken():  # Karten vom Kartografen: rotes Kreuz
 		var q := _s(k[0])
 		for i in 2:
