@@ -10839,5 +10839,8 @@
 "Heute sind alle Kammern offen. Um Mitternacht (echte Uhr) graben die Zwerge tiefer.": "All chambers are open today. At midnight (real clock) the dwarves dig deeper.",
 "Das Nebeltal ruht. Heute waren schon 3 Expeditionen. Ab Mitternacht (echte Uhr) wieder!": "The misty valley rests. There were already 3 expeditions today. Again from midnight (real clock)!",
 "[E] Holzfäller-Würfel gegen Willi (Einsatz %s, Sieg x2, Pasch x5, Gleichstand für Willi)": "[E] Lumberjack dice against Willi (stake %s, win x2, triple x5, ties go to Willi)",
-"TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!": "DAILY BONUS Day %d (streak: %d days)! +%s money and %s for everyone. Come back on the next real day for more!"
+"TAGES-BONUS Tag %d (Serie: %d Tage)! +%s Geld und %s für alle. Kommt am nächsten echten Tag wieder, dann gibt es mehr!": "DAILY BONUS Day %d (streak: %d days)! +%s money and %s for everyone. Come back on the next real day for more!",
+"Neu im Sammelbuch: %s": "New in the collection book: %s",
+"Funde aus dem Wald bringen +2 %% Geld für immer. Jetzt: [b]+%d %%[/b]": "Finds from the forest bring +2 %% money forever. Now: [b]+%d %%[/b]",
+"6 Helfer arbeiten im Camp.": "6 helpers work in the camp."
 }

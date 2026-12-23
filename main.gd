@@ -7271,9 +7271,9 @@ func _server_take(sender: int, id: int) -> void:
 	elif type == "seite":
 		_found_page(sender)
 	else:
+		book_add("item_" + type)
 		_give(sender, type, 1)
 		_tell(sender, "%s eingesammelt! [Tab] Rucksack" % ITEMS[type].name)
-		book_add("item_" + type)
 	drop_val.erase(id)
 	drop_zone.erase(id)
 	guete.drop_q.erase(id)
@@ -7312,7 +7312,23 @@ func _give(peer: int, item: String, n: int) -> void:
 	_send_inv(peer)
 
 
+## Alles, was jemand je in der Tasche hatte, steht im Sammelbuch: auch Gebautes, Getauschtes und Geschenktes
+func _book_tasche(peer: int) -> void:
+	if not prog.has("book"):
+		return
+	var neu := []
+	for k in inv.get(peer, {}):
+		if int(inv[peer][k]) > 0 and ITEMS.has(k) and not prog.book.has("item_" + k):
+			prog.book["item_" + k] = 0
+			neu.append(tr(ITEMS[k].name))
+	if neu.is_empty():
+		return
+	_send_team(0, "Neu im Sammelbuch: %s" % ", ".join(neu.slice(0, 3)))
+	sync_prog.rpc(prog)
+
+
 func _send_inv(peer: int) -> void:
+	_book_tasche(peer)
 	var rem := {}
 	var now := Time.get_ticks_msec() / 1000.0
 	for b in buffs.get(peer, {}):
@@ -14087,24 +14103,29 @@ func book_entries() -> Array:
 		out.append(["item_" + k, ITEMS[k].name, "item_" + k if ResourceLoader.exists("res://icons/item_%s.png" % k) else ""])
 	for i in WEAPONS.size():
 		out.append(["waffe_%d" % i, WEAPONS[i].name, str(WEAPONS[i].model).to_lower()])
-	for i in HELPERS.size():
+	for i in hmarkt.ARTEN:  # der Drohnen-Schwarm bewirbt sich nie
 		out.append(["helfer%d" % i, HELPERS[i].name, "helfer%d" % i])
 	return out
 
 
 func book_mult() -> float:
-	return 1.0 + 0.02 * prog.get("book", {}).size()  # jeder Eintrag +2 % Geld, fuer immer
+	return 1.0 + 0.02 * book_bonus()  # Entdeckungen +2 % Geld, für immer
+
+
+## Einträge mit Geld-Bonus (1). Selbst gebaute und geschenkte Sachen stehen nur im Buch (0), sonst wäre das Tempo weg.
+func book_bonus() -> int:
+	return prog.get("book", {}).values().filter(func(v): return int(v) > 0).size()
 
 
 func book_add(key: String) -> void:
-	if not multiplayer.is_server() or prog.get("book", {}).has(key):
+	if not multiplayer.is_server() or int(prog.get("book", {}).get(key, 0)) > 0:
 		return
 	prog.book[key] = 1
 	var nm := key
 	for e in book_entries():
 		if e[0] == key:
 			nm = e[1]
-	notify.rpc("NEU IM SAMMELBUCH: %s!  (+2%% Geld für immer, jetzt +%d%%)" % [nm, prog.book.size() * 2])
+	notify.rpc("NEU IM SAMMELBUCH: %s!  (+2%% Geld für immer, jetzt +%d%%)" % [nm, book_bonus() * 2])
 	sync_prog.rpc(prog)
 	play_fanfare.rpc()
 
@@ -14345,7 +14366,7 @@ func _fill_quests(parent: Node) -> void:
 func _fill_book(parent: Node) -> void:
 	var entries := book_entries()
 	var n: int = prog.get("book", {}).size()
-	var kopf: PanelContainer = guistil.kachel(parent, "f_buch", guistil.GOLD, "%d von %d gefunden" % [n, entries.size()], "Jeder Fund bringt +2 %% Geld für immer. Jetzt: [b]+%d %%[/b]" % (n * 2), [])
+	var kopf: PanelContainer = guistil.kachel(parent, "f_buch", guistil.GOLD, "%d von %d gefunden" % [n, entries.size()], "Funde aus dem Wald bringen +2 %% Geld für immer. Jetzt: [b]+%d %%[/b]" % (book_bonus() * 2), [])
 	guistil.balken(guistil.spalte(kopf), n, entries.size())
 	var papier_ := _card(parent)
 	var grid := GridContainer.new()
@@ -15097,8 +15118,8 @@ func req_fish() -> void:
 			mult = e[2]
 	var bonus := zone_value(unlocked_zone) * mult * mill_mult() * (1.0 + 0.03 * role_lvl(sender, "angler"))
 	money += bonus
-	_give(sender, f, 1)
 	book_add("item_" + f)
+	_give(sender, f, 1)
 	_role_xp(sender, "angler", 3.0)
 	_pfad_add(2.0)
 	if f == "stiefel":
@@ -15153,6 +15174,7 @@ const UPGRADES := {
 	"setzling": [6, "Setzling", "+3 % Chance: ein gefällter Baum wächst gleich nach", "u_setzling", 8, 4000.0, 2.1, 2, []],
 	"kopf": [6, "Schneller Kopf", "Fähigkeiten laden 4 % schneller", "u_kopf", 8, 4.0e6, 1.9, 12, []],
 }
+const ERFOLG_REICH := 1e7  # Erfolg "Holz-Baron"
 const MILESTONES := [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15, 1e16, 1e18, 1e20]
 var upg_tab := 0
 var xp_bar: ProgressBar
@@ -17854,6 +17876,8 @@ func _found_page(sender: int) -> void:
 	b.append(b.size())
 	prog.buch = b
 	sync_prog.rpc(prog)
+	if not prog.book.has("item_seite"):
+		prog.book["item_seite"] = 0
 	_send_team(0, "%s hat eine Tagebuch-Seite gefunden! (%d / %d)  [J] lesen. +1 %% Geld für immer." % [_pname(sender), b.size(), TAGEBUCH.size()])
 	page_fx.rpc(b.size())
 
@@ -17963,7 +17987,7 @@ const ERFOLGE := [
 	["buch10", "Sammler", "10 Einträge im Sammelbuch."],
 	["licht5", "Entdecker", "5 geheime Lichtungen gefunden."],
 	["seiten", "Die ganze Legende", "Alle 12 Tagebuch-Seiten gefunden."],
-	["helfer20", "Chef vom Ganzen", "20 Helfer eingestellt."],
+	["helfer20", "Chef vom Ganzen", "6 Helfer arbeiten im Camp."],
 	["basis3", "Baumeister", "Camp auf Stufe 3 gebracht."],
 	["team", "Zusammen stark", "Mit mindestens 2 Leuten gespielt."],
 	["kapi", "Reiter", "Das Reittier Kapi gekauft."],
@@ -17994,7 +18018,7 @@ func _erf_tick(delta: float) -> void:
 	var ok := {"baum1": tb >= 1, "baum100": tb >= 100, "baum1k": tb >= 1000, "baum10k": tb >= 10000, "boss1": bo >= 1,
 		"zone3": unlocked_zone >= 4, "zone6": unlocked_zone >= 9, "zone10": unlocked_zone >= 15, "mio": earned >= 1e6, "mrd": earned >= 1e9,
 		"blatt": blades >= 1, "buch10": prog.get("book", {}).size() >= 10, "licht5": prog.get("licht", []).size() >= 5,
-		"seiten": prog.get("buch", []).size() >= TAGEBUCH.size(), "helfer20": hs >= 20, "basis3": base_level >= 3,
+		"seiten": prog.get("buch", []).size() >= TAGEBUCH.size(), "helfer20": hs >= hmarkt.MAX_PLAETZE, "basis3": base_level >= 3,
 		"team": players_node.get_child_count() >= 2, "kapi": kapi_lvl() >= 1}
 	var done: Array = prog.get("erf", [])
 	for e in ERFOLGE:
