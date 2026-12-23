@@ -160,6 +160,14 @@ func _wald_neu() -> void:
 		main._send_team(0, "Der Wald hat sich verändert! Irgendwo steht etwas Großes, das es vorher nicht gab. Der Runden-Chor am Platz weiß mehr.")
 
 
+## Host: in Update 179 stand hier noch eine Kuckucksuhr. Wer sie gefunden hat, behält sein Andenken als Kaugummi-Gustav
+func _uhr_tauschen() -> void:
+	for liste in [d().andenken] + d().alt.values().map(func(a): return a.get("was", [])):
+		var i: int = liste.find("uhr")
+		if i >= 0:
+			liste[i] = "kaugummi"
+
+
 ## Host: ein alter Spielstand mitten in Runde 2 oder später. Nur die neuen Dinge kommen dazu
 func _nachholen() -> void:
 	var e: Node = main.draussen.ecken
@@ -197,6 +205,9 @@ func _process(delta: float) -> void:
 	takt -= delta
 	if takt <= 0.0:
 		takt = 0.6
+		if multiplayer.is_server() and "uhr" in andenken():
+			_uhr_tauschen()
+			insel.sync()
 		if multiplayer.is_server() and main.season >= 2 and int(d().nr) != main.season and e_bereit():
 			_nachholen()
 		if multiplayer.is_server() and an("affen"):
@@ -516,10 +527,15 @@ func _selbsttest_wald() -> Array:
 	e._abraeumen()
 	main.prog["eck"] = {"s": 5, "f": {}, "x": {}, "m": []}
 	d().nr = 0
-	var i: int = Array(e.mischen(5, 2)).find("uhr")
+	var i: int = Array(e.mischen(5, 2)).find("kaugummi")
 	e.daten().f = {str(i): 2, "49": 2}
 	main.season = 2
 	_nachholen()
+	d().andenken = ["rad", "uhr"]
+	d().alt = {"1": {"n": 3}, "2": {"was": ["uhr"]}}
+	_uhr_tauschen()
+	if d().andenken != ["rad", "kaugummi"] or d().alt["2"].was != ["kaugummi"]:
+		f.append("runde uhr tauschen")
 	if e.stand_von(i) != 0 or e.stand_von(49) != 2 or int(d().nr) != 2:
 		f.append("runde alter spielstand")
 	f.append_array(chor.selbsttest())
@@ -556,9 +572,17 @@ func _probe(e: Node, n: Node) -> Array:
 		for q in e.dinge:
 			if q.art.left(-1) == n.art.left(-1) and q != n:
 				e.daten().f[str(q.z)] = 2
-	var was: Array = {"uhr": ["zug", 3], "rad": ["kurbel", 4], "rakete": ["holz", 3], "theater": ["vorhang", 1], "klang": ["glocke", 1], "nuss": ["hebel", 3]}.get(n.art, ["tipp", 3])
+	var was: Array = {"kaugummi": ["", 0], "rad": ["kurbel", 4], "rakete": ["holz", 3], "theater": ["vorhang", 1], "klang": ["glocke", 1], "nuss": ["hebel", 3]}.get(n.art, ["tipp", 3])
 	if n.art == "klang":
 		lp.global_position = n.welt(Vector3(0, 9.3, -1.9))
+	if n.art == "kaugummi":
+		for k in 4:  # einmal die falsche Farbe, dann drei richtige
+			n.ms = {}
+			n.bitte(1, "kugel", (n.wunsch + 1) % 3 if k == 0 else n.wunsch)
+			for i in 6:
+				n.lauf(0.5)
+			if n.satt != k:
+				f.append("runde gustav satt %d nach %d" % [n.satt, k + 1])
 	for i in was[1]:
 		n.ms = {}
 		n.bitte(1, was[0], i)

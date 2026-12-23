@@ -439,6 +439,13 @@ func selbsttest() -> Array:
 	bitte(1, "w_futter", 0)
 	if zust != "":
 		f.append("käfer zweimal satt")
+	zust = "rennt"
+	sitze = {1: 0}
+	sp.fahrt_z = z
+	main.local_player.ride_t = 0.1
+	sp.neue_runde()
+	if zust != "" or not sitze.is_empty() or sp.fahrt_z != 0 or main.local_player.ride_t >= 0.0:
+		f.append("käfer hält in der neuen Runde fest")
 	print("KAEFERRITT %.0f m in %.0f s" % [ende(), t])
 	sp.fahrt_z = 0
 	main.local_player.ride_t = -1.0
