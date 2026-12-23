@@ -226,6 +226,7 @@ func ladebild() -> void:
 	bg.color = Color(0.1, 0.07, 0.04)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	cl.add_child(bg)
+	var gr: float = maxf(1.0, get_viewport().get_visible_rect().size.y / 720.0)  # auf großen Bildschirmen größere Schrift
 	var v := VBoxContainer.new()
 	v.set_anchors_preset(Control.PRESET_CENTER)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -243,10 +244,10 @@ func ladebild() -> void:
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	v.add_child(tr)
-	var t: Label = main._lbl(v, 34, Color(1, 0.85, 0.3))
+	var t: Label = main._lbl(v, roundi(34 * gr), Color(1, 0.85, 0.3))
 	t.text = "DSCHUNGELSÄGE"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var l: Label = main._lbl(v, 20, Color(1, 0.95, 0.85))
+	var l: Label = main._lbl(v, roundi(20 * gr), Color(1, 0.95, 0.85))
 	l.text = "Tipp: " + LADE_TIPPS[k]
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	# Update 152: nur so lange, wie die ersten Bilder wirklich stocken (vorher immer 2,3 Sekunden)

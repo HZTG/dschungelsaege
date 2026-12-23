@@ -225,7 +225,7 @@ func tick() -> void:
 func _zeigen() -> void:
 	var m = main
 	kopf.text = tr(ziel.titel)
-	text.text = tr(ziel.text)
+	text.text = ziel.text if str(ziel.id).begins_with("kauf_") else tr(ziel.text)  # Kauf-Texte sind schon übersetzt
 	var wo := ""
 	if ziel.pos != Vector3.INF:
 		var weit: int = roundi(m._flat(m.local_player.global_position).distance_to(m._flat(ziel.pos))) if m.local_player else 0

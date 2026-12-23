@@ -273,7 +273,11 @@ func posen() -> void:
 			await get_tree().process_frame])
 	main.shot_posen.append(["feststecken", func():
 		main.local_player.global_position = main._polar(1, 1.0, 0.5)
-		feststecken()])
+		feststecken()
+		for i in 60:  # die Meldung wartet, bis der Zonen-Titel weg ist
+			await get_tree().create_timer(0.25).timeout
+			if "auf dem Weg" in str(main.meld.jetzt):
+				break])
 	main.shot_posen.append(["ladebild", func():
 		main.menues.ladebild()
 		for i in 3:

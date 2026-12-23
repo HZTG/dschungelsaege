@@ -547,6 +547,8 @@ func _seite(mitte: Vector3, zu: Vector3) -> Vector3:
 			if main._tree_near(o, 0.7) or _laterne(o, mitte, 0.9):
 				continue
 			var s := 0.0 if absf(w - PI) > 1.6 else 0.3  # lieber von der Seite, wo Opa herkommt
+			if (o - mitte).dot(-zu.cross(Vector3.UP)) < 0.0:
+				s += 1.2  # Opas rechte Seite: dort hält er die Axt
 			for ziel in [mitte, mitte + zu * 1.2, mitte - zu * 1.0]:
 				for f in [0.2, 0.4, 0.6, 0.8]:
 					if main._tree_near(o.lerp(ziel, f), 0.15):
