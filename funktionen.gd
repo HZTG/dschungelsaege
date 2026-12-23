@@ -544,7 +544,8 @@ func frei_halten(p: Vector3) -> bool:
 		if m == null:
 			continue
 		var n: Node3D = m.node
-		if n and n.visible and n.position.distance_squared_to(p) < 64.0 and (m.PLATZ as AABB).grow(0.7).has_point(n.global_transform.affine_inverse() * p + Vector3(0, 0.5, 0)):
+		var wild: bool = m.get("wild") != null and m.wild > 0  # Update 168: im Wald sind die Farne groß
+		if n and n.visible and n.position.distance_squared_to(p) < (144.0 if wild else 64.0) and (m.PLATZ as AABB).grow(1.9 if wild else 0.7).has_point(n.global_transform.affine_inverse() * p + Vector3(0, 0.5, 0)):
 			return true
 	return (musikanten != null and musikanten.frei_halten(p)) or (affendorf != null and affendorf.frei(p))
 

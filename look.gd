@@ -398,8 +398,8 @@ func fill() -> void:
 			var aus := int(d.get("kap", 0))
 			var ra: GridContainer = g.raster(body, 3)
 			for i in KAPITEL.size():
-				_wahl(ra, KAPITEL[i] if i < n else tr("Nach Kapitel %d") % (i + 1), i < n, i < n and not aus & (1 << i), func(): req_look.rpc_id(1, "kap", aus ^ (1 << i)))
-			g.hinweis(body, "Nach jedem Kapitel bekommst du ein eigenes Stück für deine Kleidung. Klick darauf, um es an- oder auszuziehen.")
+				_wahl(ra, KAPITEL[i] if i < n else "Nach Kapitel %d" % (i + 1), i < n, i < n and not aus & (1 << i), func(): req_look.rpc_id(1, "kap", aus ^ (1 << i)))
+			g.hinweis(body, "Nach jedem Kapitel bekommst du ein eigenes Stück für deine Kleidung. Drück darauf, dann ziehst du es an oder aus.")
 
 
 ## Ein Kleidungsstück zum Anklicken; was du anhast, leuchtet golden
@@ -417,6 +417,26 @@ func _wahl(parent: Node, text: String, frei: bool, an: bool, cb: Callable, bild 
 		b.expand_icon = true
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+
+
+## --spass=mond: Kontrollbild aller fünf Kapitel-Stücke von vorn und hinten
+func posen() -> void:
+	for d in [["kapitel_vorn", 0.0], ["kapitel_hinten", PI]]:
+		main.shot_posen.append([d[0], func():
+			main.prog["kap"] = {"n": 5}
+			main.day_time = 0.45
+			var o: Vector3 = main._flat(main.CENTER) + Vector3(0, 0, 14)
+			for alt in main.find_children("KapitelProbe", "Node3D", false, false):
+				alt.free()
+			var f: Dictionary = preload("res://figuren.gd").bauen(main, main, "holz", o + Vector3(0, 0, -2.4), PI + float(d[1]))
+			f.n.name = "KapitelProbe"
+			for i in KAPITEL.size():
+				var km := MeshInstance3D.new()
+				km.mesh = main.glb_mesh(EINFALL, "Kapitel%d" % i)
+				km.position = main.glb_pos("res://models/holzfaeller.glb", "Torso")
+				f.k.add_child(km)
+			main._pose(o, o + Vector3(0, 0, -5), -0.12)
+			await main.get_tree().create_timer(0.8).timeout])
 
 
 @rpc("any_peer", "call_local", "reliable")

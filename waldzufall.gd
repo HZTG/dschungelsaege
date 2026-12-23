@@ -257,8 +257,8 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
-	var a: float = main.trail_angle(1, main.ZR[1] + 26.0)
-	var o: Vector3 = main._at_q(a, main.ZR[1] + 26.0)
+	var a: float = main.trail_angle(1, lerpf(main.ZR[1], main.ZR[2], 0.55))
+	var o: Vector3 = main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.55))
 	for i in DAUER.size():
 		main.shot_posen.append(["zufall%d" % i, func():
 			main.day_time = 0.45

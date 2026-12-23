@@ -93,9 +93,14 @@ func _platz_frei(p: Vector3, r: float, z: int, meiden: Array) -> bool:
 		var rp := p + Vector3(cos(w * TAU / 12.0), 0, sin(w * TAU / 12.0)) * (r + 0.5)
 		if main.zone_at(rp) != z or main._on_trail(rp, 2.0) or main.draussen.frei_halten(rp):
 			return false
-	if main.draussen.spaet.frei_halten(p, r + 1.0) or main.draussen.frei_halten(p) or main._dist_c(p) < main.ZR[0] + 16.0:
+	if _am_tor(p) or main.draussen.spaet.frei_halten(p, r + 1.0) or main.draussen.frei_halten(p) or main._dist_c(p) < main.ZR[0] + 16.0:
 		return false
 	return meiden.all(func(m): return m[0] == Vector3.INF or main._flat(p).distance_to(main._flat(m[0])) > float(m[1]) + r + 1.0)
+
+
+## Kurz hinter einer Zonen-Grenze liegt am Weg oft ein Bach mit Brücke (zonentor.gd)
+func _am_tor(p: Vector3) -> bool:
+	return main._on_trail(p, 20.0) and main.zone_at(p) != main.zone_at(p + main._flat(main.CENTER - p).normalized() * 50.0)
 
 
 ## Freie Stelle am Boden rund um p (für wandernde Sachen), Vector3.INF = keine
@@ -103,12 +108,12 @@ func stelle(p: Vector3, von: float, bis: float, r := 0.9, ri := Vector3.ZERO) ->
 	var z: int = main.zone_at(p)
 	if z < 1:
 		return Vector3.INF
-	for v in 24:
+	for v in 60:
 		var w := randf() * TAU
 		if ri != Vector3.ZERO:
 			w = atan2(ri.z, ri.x) + randf_range(-0.8, 0.8)
 		var q: Vector3 = main._flat(p) + Vector3(cos(w), 0, sin(w)) * randf_range(von, bis)
-		if main.zone_at(q) >= 1 and main.zone_at(q) <= main.unlocked_zone and fk.zonenleute._frei(q, r, main.zone_at(q)):
+		if main.zone_at(q) >= 1 and main.zone_at(q) <= main.unlocked_zone and not _am_tor(q) and fk.zonenleute._frei(q, r, main.zone_at(q)):
 			return q
 	return Vector3.INF
 

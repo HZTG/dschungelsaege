@@ -37,7 +37,8 @@ func _host(delta: float) -> void:
 		if l.is_empty():
 			uhr = 30.0
 			return
-		kommen(l.pick_random())
+		if not kommen(l.pick_random()):
+			uhr = 20.0
 		return
 	p.t = float(p.t) - delta
 	match p.phase:
@@ -273,10 +274,10 @@ func selbsttest() -> Array:
 		return f
 	var alt: Vector3 = l.global_position
 	var altp := p
-	var a: float = main.trail_angle(0, main.ZR[1] + 20.0)
-	l.global_position = main._at_q(a, main.ZR[1] + 20.0)
+	var a: float = main.trail_angle(0, lerpf(main.ZR[1], main.ZR[2], 0.6))
+	l.global_position = main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.6))
 	p = {}
-	if not kommen(l):
+	if not range(4).any(func(_i): return kommen(l)):
 		f.append("schwein findet keine Stelle")
 	else:
 		var halte := 0
@@ -297,12 +298,12 @@ func selbsttest() -> Array:
 func posen() -> void:
 	main.shot_posen.append(["schwein", func():
 		main.day_time = 0.45
-		var a: float = main.trail_angle(0, main.ZR[1] + 20.0)
-		var o: Vector3 = main._at_q(a, main.ZR[1] + 20.0)
+		var a: float = main.trail_angle(3, lerpf(main.ZR[1], main.ZR[2], 0.6))
+		var o: Vector3 = main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.6))
 		main._pose(o, o + Vector3(1, 0, 0), -0.3)
 		uhr = 999.0
 		p = {}
-		var z := stelle(o, 3.0, 4.5, 0.6)
+		var z := stelle(o, 3.0, 5.0, 0.4)
 		if z == Vector3.INF:
 			z = o + Vector3(3, 0, 0)
 		main._pose(o, z, -0.3)

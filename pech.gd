@@ -181,7 +181,12 @@ func posen() -> void:
 			var o: Vector3 = main._flat(main.CENTER) + Vector3(0, 0, 14)
 			main._pose(o, o + Vector3(0, 0, -5), -0.1)
 			p.toggle_view()
+			p.yaw = PI * 0.75  # von vorn und etwas seitlich
+			p.pitch = -0.15
 			await get_tree().create_timer(0.8).timeout
 			rutscht.clear()
+			klecks_t = minf(klecks_t, 0.01)
 			pech_fx(p.peer_id, a)
-			await get_tree().create_timer({"torte": 1.0, "fisch": 1.0, "schale": 0.8}.get(a, 2.2)).timeout])
+			await get_tree().create_timer({"torte": 0.5, "fisch": 0.6, "schale": 0.35}.get(a, 2.2)).timeout
+			Engine.time_scale = 1.0 if a == "affen" else 0.12  # langsam, sonst ist beim Knipsen alles vorbei
+			get_tree().create_timer(3.0, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)])
