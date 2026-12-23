@@ -5,6 +5,8 @@ extends RefCounted
 ##   <id>.json = spielbar, <id>.neu.json = andere Fassung, der Spieler muss wählen, <id>.alt<Zeit>.json = aufgehoben
 ## Was übers Netz kommt, ist fremd: nur JSON (keine Objekte), feste Höchstgrößen, jede Angabe wird geprüft.
 
+const SPEICHER := preload("res://speicher.gd")   # schreibt und liest alle Weltdateien
+const WELTEN := preload("res://welten.gd")
 const MAX_GEPACKT := 3 * 1024 * 1024
 const MAX_ROH := 24 * 1024 * 1024
 const MAX_KOPIEN := 8       # ungespielte Kopien, die älteste fliegt raus
@@ -52,13 +54,13 @@ static func kopf_ok(w) -> bool:
 	for k in ["von", "gruender", "wer"]:
 		if not w.get(k) is String or w[k].length() > 20:
 			return false
-	return _zahl(w.get("zeit")) and _zahl(w.get("dauer"))
+	return _zahl(w.get("zeit"))
 
 
 ## Host macht die Welt auf. true = zuletzt hat sie ein anderer Rechner gespielt
 static func anfang(prog: Dictionary, name: String) -> bool:
 	if not kopf_ok(prog.get("welt")):
-		prog["welt"] = {"id": _hex(8), "linie": [], "zeit": 0.0, "dauer": 0.0, "gruender": name.left(20), "von": name.left(20), "wer": ich()}
+		prog["welt"] = {"id": _hex(8), "linie": [], "zeit": 0.0, "gruender": name.left(20), "von": name.left(20), "wer": ich()}
 	var w: Dictionary = prog.welt
 	var fremd: bool = w.wer != ich()
 	w.linie.append([_hex(4), 0])
@@ -68,11 +70,10 @@ static func anfang(prog: Dictionary, name: String) -> bool:
 	return fremd
 
 
-static func weiter(prog: Dictionary, sekunden: float) -> void:
+static func weiter(prog: Dictionary) -> void:
 	var w: Dictionary = prog.welt
 	w.linie[-1][1] = int(w.linie[-1][1]) + 1
 	w.zeit = Time.get_unix_time_from_system()
-	w.dauer = float(w.dauer) + sekunden
 
 
 static func _enthaelt(linie: Array, e: Array) -> bool:
@@ -97,15 +98,14 @@ static func packen(text: String) -> PackedByteArray:
 
 ## Spielstand als Dictionary oder {} wenn irgendetwas daran nicht stimmt
 static func pruefen(text: String) -> Dictionary:
-	var j := JSON.new()
-	if j.parse(text) != OK or not j.data is Dictionary:
-		return {}
-	var d: Dictionary = j.data
-	if int(d.get("version", 0) if _zahl(d.get("version")) else 0) != 4 or not d.get("prog") is Dictionary or not kopf_ok(d.prog.get("welt")):
+	var d: Dictionary = SPEICHER.pruefen(text)
+	if d.is_empty() or int(d.get("version", 0) if _zahl(d.get("version")) else 0) != 4 or not d.get("prog") is Dictionary or not kopf_ok(d.prog.get("welt")):
 		return {}
 	for k in ["money", "tool", "bag", "mill", "zone", "time", "trees"]:
 		if not _zahl(d.get(k)):
 			return {}
+	if d.prog.has("weltname") and not d.prog.weltname is String or d.prog.has("spielzeit") and not _zahl(d.prog.spielzeit):
+		return {}
 	if int(d.zone) < 1 or int(d.zone) > MAX_ZONE or not d.get("felled") is String:
 		return {}
 	for k in ["stats", "inv", "talents"]:
@@ -117,14 +117,10 @@ static func pruefen(text: String) -> Dictionary:
 	return d
 
 
-static func _schreiben(pfad: String, text: String) -> bool:
-	var f := FileAccess.open(pfad + ".tmp", FileAccess.WRITE)
-	if f == null:
-		return false
-	f.store_string(text)
-	var gut := f.get_error() == OK
-	f.close()
-	return gut and DirAccess.rename_absolute(ProjectSettings.globalize_path(pfad + ".tmp"), ProjectSettings.globalize_path(pfad)) == OK
+## Datei samt früheren Ständen und Bild weg
+static func _loeschen(pfad: String) -> void:
+	for p in [pfad, pfad + ".tmp", pfad + ".kaputt", WELTEN.bild_pfad(pfad)] + range(1, SPEICHER.ALTE + 1).map(func(n): return SPEICHER.alt(pfad, n)):
+		SPEICHER._weg(p)
 
 
 static func _dateien() -> PackedStringArray:
@@ -137,22 +133,23 @@ static func finde(id: String, orte: Array) -> String:
 		if kopf(p).get("id", "") == id:
 			return p
 	var p := "%s/%s.json" % [ordner, id]
-	return p if FileAccess.file_exists(p) else ""
+	return p if SPEICHER.gibt_es(p) else ""
 
 
 ## Eine Fassung aufheben (Kopie), die ältesten fliegen raus
 static func aufheben(id: String, pfad: String) -> bool:
-	if not FileAccess.file_exists(pfad):
+	var d: Dictionary = SPEICHER.lesen(pfad).daten
+	if d.is_empty():
 		return false
 	var t := int(Time.get_unix_time_from_system())
 	while FileAccess.file_exists("%s/%s.alt%d.json" % [ordner, id, t]):
 		t += 1
-	if not _schreiben("%s/%s.alt%d.json" % [ordner, id, t], FileAccess.get_file_as_string(pfad)):
+	if not SPEICHER.schreiben("%s/%s.alt%d.json" % [ordner, id, t], JSON.stringify(d)):
 		return false
 	var alte := Array(_dateien()).filter(func(f): return f.begins_with(id + ".alt") and f.ends_with(".json"))
 	alte.sort()
 	for f in alte.slice(0, maxi(0, alte.size() - MAX_ALT)):
-		DirAccess.remove_absolute("%s/%s" % [ordner, f])
+		_loeschen("%s/%s" % [ordner, f])
 	return true
 
 
@@ -173,20 +170,24 @@ static func ablegen(roh: PackedByteArray, id: String, sha: PackedByteArray, orte
 	var pfad := finde(id, orte)
 	var neu := "%s/%s.neu.json" % [ordner, id]
 	if pfad == "":
-		if not _schreiben("%s/%s.json" % [ordner, id], text):
+		if not SPEICHER.schreiben("%s/%s.json" % [ordner, id], text):
 			return "schlecht"
 		_aufraeumen(id)
 		return "neu"
 	var w := kopf(pfad)
 	var wie := vergleich(w, d.prog.welt) if not w.is_empty() else "neuer"
 	if wie == "neuer":
-		if (w.get("wer", "") == ich() and not aufheben(id, pfad)) or not _schreiben(pfad, text):  # selbst gespielt: die alte Fassung bleibt liegen
+		if w.get("wer", "") == ich():  # selbst gespielt: die alte Fassung bleibt liegen
+			if not aufheben(id, pfad):
+				return "schlecht"
+			SPEICHER.festhalten(pfad)
+		if not SPEICHER.schreiben(pfad, text):
 			return "schlecht"
 	elif wie == "streit":
 		var da := kopf(neu)
 		if not da.is_empty() and vergleich(da, d.prog.welt) == "streit":
 			aufheben(id, neu)
-		if not _schreiben(neu, text):
+		if not SPEICHER.schreiben(neu, text):
 			return "schlecht"
 	return wie
 
@@ -200,27 +201,24 @@ static func _aufraeumen(behalten: String) -> void:
 				l.append([float(w.zeit), f])
 	l.sort()
 	for e in l.slice(0, maxi(0, l.size() + 1 - MAX_KOPIEN)):
-		DirAccess.remove_absolute("%s/%s" % [ordner, e[1]])
+		_loeschen("%s/%s" % [ordner, e[1]])
 
 
 # ---------------------------------------------------------------- Fürs Menü
 
 ## Kopfdaten einer Datei mit Zone und Geld, {} wenn sie keine Welt mit Nummer ist
 static func kopf(pfad: String) -> Dictionary:
-	if not FileAccess.file_exists(pfad):
+	if not SPEICHER.gibt_es(pfad):
 		return {}
-	var f := FileAccess.open(pfad, FileAccess.READ)
-	if f == null or f.get_length() > MAX_ROH:
-		return {}
-	var stand := [FileAccess.get_modified_time(pfad), f.get_length()]
-	if _merker.has(pfad) and _merker[pfad][0] == stand and Time.get_unix_time_from_system() - stand[0] > 2:
+	var stand := [FileAccess.get_modified_time(pfad) if FileAccess.file_exists(pfad) else 0]
+	if _merker.has(pfad) and _merker[pfad][0] == stand and stand[0] > 0 and Time.get_unix_time_from_system() - stand[0] > 2:
 		return _merker[pfad][1]
-	var d = JSON.parse_string(f.get_as_text())
+	var d: Dictionary = SPEICHER.lesen(pfad).daten
 	var w := {}
-	if d is Dictionary and d.get("prog") is Dictionary and kopf_ok(d.prog.get("welt")):
+	if d.get("prog") is Dictionary and kopf_ok(d.prog.get("welt")):
 		w = d.prog.welt.duplicate(true)
-		w.zone = clampi(int(d.get("zone", 1)), 1, MAX_ZONE)
-		w.geld = float(d.get("money", 0))
+		w.merge(WELTEN.kurz(d).merged({"zeit": w.zeit}, true), true)
+		w.zone = clampi(w.zone, 1, MAX_ZONE)
 	_merker = _merker.merged({pfad: [stand, w]}, true)
 	return w
 
@@ -248,13 +246,16 @@ static func liste(orte: Array) -> Array:
 ## Der Spieler hat gewählt. andere = Pfad der zweiten Fassung; nimm = true: sie wird die Welt. Nichts geht verloren.
 static func waehlen(id: String, pfad: String, andere: String, nimm: bool) -> bool:
 	if nimm:
-		var text := FileAccess.get_file_as_string(andere)
-		if pruefen(text).is_empty() or not aufheben(id, pfad) or not _schreiben(pfad, text):
+		var text := JSON.stringify(SPEICHER.lesen(andere).daten)
+		if pruefen(text).is_empty() or not aufheben(id, pfad):
+			return false
+		SPEICHER.festhalten(pfad)
+		if not SPEICHER.schreiben(pfad, text):
 			return false
 	elif andere.ends_with(".neu.json") and not aufheben(id, andere):
 		return false
 	if nimm or andere.ends_with(".neu.json"):
-		DirAccess.remove_absolute(andere)
+		_loeschen(andere)
 	return true
 
 
@@ -285,13 +286,13 @@ static func selbsttest() -> Array:
 		DirAccess.remove_absolute("%s/%s" % [ordner, d])
 	var host := {}
 	anfang(host, "Adrian")
-	weiter(host, 60.0)
+	weiter(host)
 	var id: String = host.welt.id
 	var eigen := "%s/eigene.json" % ordner
-	_schreiben(eigen, _probe(host, 10.0))
+	SPEICHER.schreiben(eigen, _probe(host, 10.0))
 	# Gast bekommt die Kopie, dieselbe noch einmal, dann eine neuere
 	var erg := [_senden(_probe(host, 10.0), id, []), _senden(_probe(host, 10.0), id, [])]
-	weiter(host, 30.0)
+	weiter(host)
 	erg.append(_senden(_probe(host, 20.0), id, []))
 	if erg != ["neu", "gleich", "neuer"]:
 		f.append("Weltkopie: Ablegen %s" % [erg])
@@ -300,9 +301,9 @@ static func selbsttest() -> Array:
 	gast.welt.wer = "aaaaaaaaaaaaaaaa"
 	if not anfang(gast, "Tom") or vergleich(host.welt, gast.welt) != "neuer":
 		f.append("Weltkopie: Fortsetzung nicht erkannt")
-	weiter(gast, 5.0)
-	weiter(host, 5.0)
-	_schreiben(eigen, _probe(host, 30.0))
+	weiter(gast)
+	weiter(host)
+	SPEICHER.schreiben(eigen, _probe(host, 30.0))
 	if _senden(_probe(gast, 99.0), id, [eigen]) != "streit":
 		f.append("Weltkopie: getrennte Stände nicht erkannt")
 	var l := liste([eigen])

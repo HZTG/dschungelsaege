@@ -49,7 +49,6 @@ var auftrag := -1                  # Neben-Thread: packen (Host) oder prüfen (G
 var eilig := false
 var geht_gerade := false
 var bestaetigt := {}
-var takt_ms := 0
 var weg_t := 0.0
 
 
@@ -451,7 +450,6 @@ func welt_beginnt() -> void:
 		ich = "Holzfaeller"
 	if KOPIE.anfang(main.prog, ich):   # Welt von einem Freund: sein Haus bleibt seins (wirt.gd würde es umschreiben)
 		main.prog["wirt"] = ich
-	takt_ms = Time.get_ticks_msec()
 	if not wieder.is_empty():   # eigene Welt aufgemacht, während wir noch zum Freund wollten
 		wieder = {}
 		main.einladen.suche += 1
@@ -460,8 +458,7 @@ func welt_beginnt() -> void:
 func vor_speichern() -> void:
 	if not KOPIE.kopf_ok(main.prog.get("welt")):
 		welt_beginnt()
-	KOPIE.weiter(main.prog, (Time.get_ticks_msec() - takt_ms) / 1000.0)
-	takt_ms = Time.get_ticks_msec()
+	KOPIE.weiter(main.prog)
 
 
 func _empfaenger() -> Array:

@@ -2,16 +2,7 @@ extends RefCounted
 ## Update 158: Kopien von Freunden in der Welten-Liste und die Frage "Welche Fassung willst du behalten?"
 
 const KOPIE := preload("res://weltkopie.gd")
-
-
-static func _zeit(w: Dictionary) -> String:
-	var d := Time.get_datetime_dict_from_unix_time(int(minf(w.zeit, Time.get_unix_time_from_system())) + int(Time.get_time_zone_from_system().bias) * 60)
-	return "%02d.%02d.%d um %02d:%02d Uhr" % [d.day, d.month, d.year, d.hour, d.minute]
-
-
-static func _dauer(w: Dictionary) -> String:
-	var m := int(float(w.dauer) / 60.0)
-	return "%d Stunden %d Minuten" % [m / 60, m % 60] if m >= 60 else "%d Minuten" % m
+const WELTEN := preload("res://welten.gd")
 
 
 static func _orte(main: Node) -> Array:
@@ -43,8 +34,11 @@ static func zeilen(main: Node, v: VBoxContainer) -> void:
 		t.add_theme_constant_override("separation", -2)
 		r.add_child(t)
 		var wo: int = _orte(main).find(e.pfad)
-		main.guistil._label(t, "Welt %d" % (wo + 1) if e.eigen else "Welt von %s" % e.w.gruender, 20, main.guistil.INK, true).clip_text = true
-		main.guistil._label(t, "Zone %d  ·  %s" % [e.w.zone, _zeit(e.w)], 15, main.guistil.INK).clip_text = true
+		var nl: Label = main.guistil._label(t, e.w.name if e.w.name != "" else "Welt %d" % (wo + 1) if e.eigen else "Welt von %s" % e.w.gruender, 20, main.guistil.INK, true)
+		nl.clip_text = true
+		if e.w.name != "":
+			nl.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		main.guistil._label(t, "Zone %d  ·  %s" % [e.w.zone, WELTEN.wann(int(e.w.zeit))], 15, main.guistil.INK).clip_text = true
 		if e.neu != "" or e.alt != "":
 			var b: Button = main.startmenu._knopf(r, "Welche behalten?" if e.neu != "" else "Andere Fassung", 17, 54, func(): fragen(main, e))
 			if e.neu == "":
@@ -118,8 +112,8 @@ static func fragen(main: Node, e: Dictionary) -> void:
 			main.guistil._label(kv, "Zuletzt gespielt", 17, main.guistil.GRUEN, true)
 		else:
 			main.guistil._label(kv, " ", 17, main.guistil.INK)
-		main.guistil._label(kv, _zeit(w), 20, main.guistil.INK)
-		main.guistil._label(kv, "Spielzeit: %s" % _dauer(w), 20, main.guistil.INK)
+		main.guistil._label(kv, WELTEN.wann(int(w.zeit)), 20, main.guistil.INK)
+		main.guistil._label(kv, WELTEN.dauer(w.spielzeit) if w.spielzeit >= 60 else "Gerade erst angefangen", 20, main.guistil.INK)
 		main.guistil._label(kv, "Zone %d, %s Geld" % [w.zone, main.fmt(w.geld)], 20, main.guistil.INK)
 		main.startmenu._knopf(kv, "Diese behalten", 23, 62, func():
 			dunkel.queue_free()
@@ -138,19 +132,23 @@ static func posen(main: Node, vorn: String) -> void:
 		if f:
 			f.free()
 	main.shot_posen.append([vorn + "_kopien", func():
+		if not "--englisch" in OS.get_cmdline_user_args():
+			main.SPRACHE.setzen(0)
 		KOPIE.ordner = "user://kopien_bild"
 		DirAccess.make_dir_recursive_absolute(KOPIE.ordner)
 		var prog := {}
 		KOPIE.anfang(prog, "Lena")
-		KOPIE.weiter(prog, 12000.0)
+		KOPIE.weiter(prog)
+		prog.merge({"weltname": "Affenfels", "spielzeit": 12000.0})
 		prog.welt.wer = "bbbbbbbbbbbbbbbb"
 		var pfad := "%s/%s.json" % [KOPIE.ordner, prog.welt.id]
-		KOPIE._schreiben(pfad, KOPIE._probe(prog, 5200.0))
+		KOPIE.SPEICHER.schreiben(pfad, KOPIE._probe(prog, 5200.0))
 		var meins: Dictionary = prog.duplicate(true)
 		KOPIE.anfang(meins, "Tom")
-		KOPIE.weiter(meins, 1500.0)
+		KOPIE.weiter(meins)
+		meins.spielzeit = 13500.0
 		meins.welt.zeit -= 90000.0
-		KOPIE._schreiben(pfad.replace(".json", ".neu.json"), KOPIE._probe(meins, 990.0))
+		KOPIE.SPEICHER.schreiben(pfad.replace(".json", ".neu.json"), KOPIE._probe(meins, 990.0))
 		main.startmenu.zeig("welten")])
 	main.shot_posen.append([vorn + "_frage", func(): offene_frage(main)])
 	main.shot_posen.append([vorn + "_wieder", func():
