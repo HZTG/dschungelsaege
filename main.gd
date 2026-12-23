@@ -16252,6 +16252,8 @@ func _tut_bbcode(t: String) -> String:
 func _ground_y(p: Vector3, fallback: float) -> float:
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 6, 0), p + Vector3(0, -8, 0))
 	q.collision_mask = 1
+	if players_node:  # beim Weltbau noch leer
+		q.exclude = players_node.get_children().map(func(pl): return pl.get_rid())  # Figuren sind kein Boden, sonst hüpft der Goldkäfer auf seine Reiter
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return hit.position.y if hit else fallback
 

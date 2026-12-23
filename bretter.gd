@@ -38,6 +38,7 @@ var saege_ms := {}
 var stamm: MeshInstance3D
 var lasten := {}             # Spieler -> Node3D mit den Brettern auf der Schulter
 var sitzt := {}              # Spieler -> Platz
+var setzt_ms := {}           # Spieler -> seit wann
 var ich_sitze := false
 var halb := 0.0
 var fenster_ms := 0
@@ -701,6 +702,7 @@ func _lasten() -> void:
 func setzen(id: String) -> void:
 	if plaetze.has(id) and not id in sitzt.values():
 		sitzt[main._sender()] = id
+		setzt_ms[main._sender()] = Time.get_ticks_msec()
 
 
 func _sitz(id: String) -> Vector3:
@@ -711,15 +713,16 @@ func _sitzen() -> void:
 	for peer in sitzt.keys():
 		var p = main._player(peer)
 		var id: String = sitzt[peer]
-		if p == null or not plaetze.has(id) or not SITZ.has(eintrag(id)[0]) or not fertig(id) or main._flat(p.global_position).distance_to(main._flat(_sitz(id))) > 0.6:
+		if p == null or not plaetze.has(id) or not SITZ.has(eintrag(id)[0]) or not fertig(id) or (main._flat(p.global_position).distance_to(main._flat(_sitz(id))) > 0.6
+				and (p == main.local_player or Time.get_ticks_msec() - int(setzt_ms.get(peer, 0)) > 1500)):   # beim Freund kommt sein neuer Ort erst einen Moment später an
 			sitzt.erase(peer)
-			if p == main.local_player and p != null:
-				ich_sitze = false
+			if p != null:
 				p.idle_kind = ""
 			continue
 		p.idle_kind = "sitzen"
 		p.idle_next = 5.0
 		p.idle_t = 20.0
+	ich_sitze = sitzt.has(main._my_id())  # war ein anderer schneller, sitze ich nicht
 
 
 # ---------------------------------------------------------------- Ziel und Fenster
@@ -820,6 +823,10 @@ func _dann(tun: Callable, zu: bool) -> void:
 
 func selbsttest() -> Array:
 	var f := []
+	ich_sitze = true   # ein anderer war schneller auf der Bank
+	_sitzen()
+	if ich_sitze:
+		f.append("bretter: sitzt fest, obwohl der Platz vergeben ist")
 	var alt = main.prog.get("bau")
 	var war := [main.prog.get("bretter", 0), main.carry_list.get(1, []).duplicate(), baut.duplicate()]
 	var name: String = main._pname(1)

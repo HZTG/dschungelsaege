@@ -15,6 +15,7 @@ const LIED := [0, 4, 7, 12, 7, 4, 5, 9, 12, 9, 5, 2, 7, 11, 14, 11, 7, 4, 0, 4, 
 
 var sitzt := {}
 var mein: Array = []           # wo ich sitze
+var wunsch: Array = []         # diesen Platz habe ich beim Host angefragt
 var tueren := {}               # Haus -> {n, st, blatt, form, klingel, offen}
 var ab := {}                   # Haus -> [offen ab, offen bis] in ms, nach dem Klingeln
 var ruhe := {}                 # Haus -> ms, dann darf wieder geklingelt oder Musik gemacht werden
@@ -126,18 +127,29 @@ func _frei(i: int, k: String) -> int:
 	return -1
 
 
+## Nur der Host vergibt Plätze: setzen sich zwei im selben Moment, sitzt sonst jeder bei sich selbst auf demselben Stuhl
 @rpc("any_peer", "call_local", "reliable")
-func setzen(s: Array) -> void:
+func req_setzen(s: Array) -> void:
+	if not host():
+		return
 	var peer: int = main._sender()
 	if s.is_empty():
 		sitzt.erase(peer)
 	elif sitz_ort(s) != null and not s in sitzt.values():
 		sitzt[peer] = s
+	stand.rpc(sitzt)
 
 
-@rpc("authority", "reliable")
+@rpc("authority", "call_local", "reliable")
 func stand(d: Dictionary) -> void:
 	sitzt = d
+	if wunsch.is_empty() or sitzt.get(main._my_id()) != wunsch:
+		return
+	mein = wunsch
+	wunsch = []
+	var o = sitz_ort(mein)
+	if o != null:
+		main.local_player.yaw = (o as Transform3D).basis.get_euler().y
 
 
 func fuer_neue(id: int) -> void:
@@ -151,7 +163,7 @@ func aufstehen() -> void:
 	var o = sitz_ort(mein)
 	var i := int(mein[0])
 	mein = []
-	setzen.rpc([])
+	req_setzen.rpc_id(1, [])
 	if o == null:
 		return
 	var h: Node = main.haus
@@ -248,12 +260,9 @@ func use(t: Array) -> void:
 			req_musik.rpc_id(1, t[1])
 		"setzen":
 			var s := [t[1], t[2], _frei(t[1], t[2])]
-			var o = sitz_ort(s)
-			if o == null:
-				return
-			main.local_player.yaw = (o as Transform3D).basis.get_euler().y
-			mein = s
-			setzen.rpc(s)
+			if sitz_ort(s) != null:
+				wunsch = s
+				req_setzen.rpc_id(1, s)
 		"sitzt":
 			main.req_emote.rpc_id(1, 0)
 
@@ -275,6 +284,13 @@ func selbsttest() -> Array:
 	sitzt = {5: [0, "bank", 0]}
 	if _frei(0, "bank") != 1 or _frei(0, "stuhl") != 0:
 		f.append("hausbesuch besetzt")
+	wunsch = [0, "bank", 0]  # jemand war schneller: ich bleibe stehen
+	stand({5: [0, "bank", 0]})
+	var steht := mein.is_empty()
+	stand({main._my_id(): [0, "bank", 0]})
+	if not steht or mein != [0, "bank", 0]:
+		f.append("hausbesuch gleichzeitig %s %s" % [steht, mein])
+	mein = []
 	sitzt = {}
 	# die Tür: Fremde müssen klingeln, wer wohnt oder drin ist, kommt durch
 	var g: Dictionary = h.grund[0]
