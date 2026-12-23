@@ -808,9 +808,6 @@ func posen() -> void:
 			m.my_inv = {"kokos": 3, "melone": 1, "juwel": 2, "banane": 4, "goldpilz": 1, "joint": 2, "pilz": 3}
 			hin.call(am_weg, 0.5, false)
 			m.open_overlay(k)])
-	sp.append(["hn_mehr", func():
-		hin.call(am_weg, 0.5, false)
-		mehr = true])
 	sp.append(["hn_breit_lumi", func():
 		mehr = false
 		m.get_window().size = Vector2i(1200, 675)
