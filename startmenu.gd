@@ -8,6 +8,7 @@ const TASTEN := [["WASD", "laufen"], ["Shift", "rennen"], ["Leertaste", "springe
 	["Q", "Stamm werfen"], ["Tab", "Rucksack"], ["M", "Karte"], ["B", "bauen"], ["V", "Ego-Sicht"], ["P", "Fotos"], ["Z", "Holztafel"], ["N", "Affen-Sachen wechseln"], ["F2", "deinen Code kopieren"], ["Esc", "Menü und Einstellungen"]]
 
 const TOUCH := preload("res://touch.gd")
+const WAHL := preload("res://weltwahl.gd")
 
 var main: Node
 var seite := ""
@@ -235,6 +236,7 @@ func _welten() -> void:
 	if sicher >= 0:
 		var w: Label = main._lbl(v, 18, Color(1, 0.75, 0.5))
 		w.text = "Achtung: Der alte Stand von Welt %d wird dann überschrieben." % (sicher + 1)
+	WAHL.zeilen(main, v)
 
 
 # ---------------------------------------------------------------- Freunde
@@ -501,12 +503,14 @@ func posen() -> void:
 		for s in seiten:
 			main.shot_posen.append(["handy_menue_" + s, func(): zeig(s)])
 		_freunde_posen("handy_menue_freunde")
+		WAHL.posen(main, "handy_menue_welten")
 		return
 	main.get_window().size = Vector2i(1920, 1080)
 	main.shot_posen.append(["menue_start", func(): zeig("")])
 	for s in seiten:
 		main.shot_posen.append(["menue_" + s, func(): zeig(s)])
 	_freunde_posen("menue_freunde")
+	WAHL.posen(main, "menue_welten")
 	main.shot_posen.append(["menue_klein", func():
 		main.get_window().size = Vector2i(1280, 720)
 		zeig("welten")])
