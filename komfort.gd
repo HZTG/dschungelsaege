@@ -42,6 +42,7 @@ var ruckel: Node               # Update 158: Ruckel-Messung (F9)
 var haenger: Node              # Update 168: wo ein neuer Spieler hängen bleibt (nur auf diesem Gerät)
 var last_kind := ""
 var voice := ""
+var stimme_in := 0             # Sprache der Stimme
 
 
 func _ready() -> void:
@@ -266,8 +267,10 @@ func rumble(amount: float) -> void:
 func vorlesen(text: String) -> void:
 	if headless or not bool(cfg("tts", false)):
 		return
-	if voice == "":
-		var v := DisplayServer.tts_get_voices_for_language("de")
+	text = main.tr(text)
+	if voice == "" or stimme_in != int(main.cfg.sprache):
+		stimme_in = int(main.cfg.sprache)
+		var v := DisplayServer.tts_get_voices_for_language("en" if stimme_in == 1 else "de")
 		if v.is_empty():
 			v = DisplayServer.tts_get_voices_for_language("en")
 		if v.is_empty():
@@ -303,6 +306,8 @@ func gespeichert() -> void:
 
 func settings_tab(k: Node) -> void:
 	main._settings_option(k, "Farben für Farbenblinde", FARB, int(cfg("farb", 0)), func(i: int): main._set_cfg("farb", i))
+	main._settings_check(k, "Kamera wackelt (Hacken, Beben, Donner)", "shake")
+	main._settings_check(k, "Weniger Blitze und Flackern", "sanft")
 	main._settings_check(k, "Meldungen vorlesen", "tts")
 	if not main.mobile:
 		main._settings_check(k, "Tasten-Hilfe zeigen (F3)", "hilfe")
