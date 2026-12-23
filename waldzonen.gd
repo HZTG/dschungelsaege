@@ -467,7 +467,8 @@ func _fern_bewegen(delta: float, pp: Vector3) -> void:
 	var da: bool = not s.is_empty() and float(s.hp) > 0.0 and is_instance_valid(s.node) and main.cave_of(pp) < 0
 	sturm = move_toward(sturm, (1.0 - smoothstep(170.0, 430.0, ab)) * main.draussen.spaet.dinge[25].sturm_k() if da else 0.0, delta * 0.3)  # Update 165
 	blitz = maxf(0.0, blitz - delta * 2.4)
-	ferne.lauf(delta, da)  # megawelt186
+	# megawelt186: nach dem Sieg fehlt der Umriss, wenn er gefällt ist, sonst blüht er
+	ferne.lauf(delta, main.cave_of(pp) < 0 and not s.is_empty() and is_instance_valid(s.node) and main.draussen.megawelt.baum_ist() != "faellen")
 	if da and sturm > 0.05:
 		_gewitter(delta, mp)
 

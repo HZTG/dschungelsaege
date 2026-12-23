@@ -53,6 +53,7 @@ const PLAN := {
 	"Bandwagen": [4.0, 291.9, 90.0, 6.6, 1.9, "Bandwagen", "handel"],
 	"Tauziehen": [35.1, 224.1, 180.0, 5.0, 2.4, "Tauziehen", "spass"],
 	"KuerbisPlatz": [21.0, 212.0, 180.0, 14.0, 9.6, "Kürbis-Fußball", "spass"],
+	"BlattLaube": [-17.0, 220.0, -90.0, 5.2, 5.2, "Blatt-Laube", "abenteuer"],  # megawelt186: Riesenblätter vom Mega-Baum
 	"FotoTor": [11.0, 205.4, 180.0, 4.8, 1.3, "Bild der Woche", "mitte"],  # Update 168
 	# Handwerk
 	"schmiede": [19.9, 278.8, 0.0, 11.8, 7.2, "Schmiede", "handwerk"],

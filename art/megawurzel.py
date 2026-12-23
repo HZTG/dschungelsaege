@@ -289,6 +289,7 @@ if __name__ == "__main__":
         222: [("W4Turm", E), ("W4Oben", T((0, 0, 13.3)))] + [("W4Adern%d" % i, E) for i in range(3)] + [("W4Stufe", T(P(i * WS, RS, (i + 1) * HS)) @ R(math.radians(-i * WS), 4, 'Z')) for i in range(STUFEN - 1)] + kammer(0, -1.2, 13.3),
         "mw_herz": [("Splitter0", E)], "laube": [("Laube", E), ("Riesenblatt0", E)] + [("Riesenblatt%d" % k, T((0, 0, 2.95)) @ R(math.radians(90 * k), 4, 'Z') @ T((0, 1.4, 0)) @ R(-.3, 4, 'X')) for k in range(1, 5)]}
     vor = sys.argv[1] if len(sys.argv) > 1 else None
+    def zuschnitt(p, g=128): subprocess.run(["python3", "-c", "import sys; from PIL import Image; a = Image.open(sys.argv[1]); b = a.crop(a.getbbox()); g = max(b.size) + 8; c = Image.new('RGBA', (g, g)); c.paste(b, ((g - b.width) // 2, (g - b.height) // 2)); z = int(sys.argv[2]); c.resize((z, z), Image.LANCZOS).save(sys.argv[1])", p, str(g)])
     for z, liste in BILD.items():
         if vor and len(sys.argv) > 2 and str(z) not in sys.argv[2:]: continue
         objs = []
@@ -297,5 +298,8 @@ if __name__ == "__main__":
         if vor: render_icon(os.path.join(vor, "mw_%s.png" % z), objs, 640, cam_dir=(.7, 1.5, .45))
         elif z != "laube":
             p = os.path.join(D, "..", "icons", ("sz_%s.png" if isinstance(z, int) else "%s.png") % z); render_icon(p, objs, 480, cam_dir=(.6, 1.6, .4))
-            subprocess.run(["python3", "-c", "import sys; from PIL import Image; a = Image.open(sys.argv[1]); b = a.crop(a.getbbox()); g = max(b.size) + 8; c = Image.new('RGBA', (g, g)); c.paste(b, ((g - b.width) // 2, (g - b.height) // 2)); c.resize((128, 128), Image.LANCZOS).save(sys.argv[1])", p])
+            zuschnitt(p)
         for o in objs: bpy.data.objects.remove(o)
+    if not vor:  # derselbe Baum wie am Horizont für Karte und Notizbuch
+        bpy.ops.import_scene.gltf(filepath=os.path.join(D, "..", "models", "mega_fern.glb"))
+        p = os.path.join(D, "..", "icons", "mw_baum.png"); render_icon(p, [o for o in bpy.context.selected_objects if o.type == 'MESH'], 640, cam_dir=(.3, 1.6, .1)); zuschnitt(p, 256)

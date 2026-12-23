@@ -1202,7 +1202,7 @@ func _local_chop(delta: float) -> void:
 		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
 		var c0: Object = hit.get("collider")
-		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id"))
+		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id") or c0.has_meta("herz_id"))
 	main.aim_text = ""
 	main.aim_info = {}
 	if hit.is_empty() or not is_instance_valid(hit.collider):
@@ -1233,6 +1233,9 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("insel_id"):  # Update 166: Baum auf der Winterinsel
 		key = "i%d" % c.get_meta("insel_id")
 		info = main.draussen.insel.ort.info(c.get_meta("insel_id"))
+	elif c.has_meta("herz_id"):  # megawelt186: Wurzeln vom Mega-Baum
+		key = "h%d" % c.get_meta("herz_id")
+		info = main.draussen.megawelt.info(c.get_meta("herz_id"))
 	elif c.has_meta("skel_id"):
 		_hide_weak()
 		main.aim_text = "Untoter Zwerg! Draufhauen!"
@@ -1327,6 +1330,8 @@ func _local_chop(delta: float) -> void:
 			main.forst.req_hack.rpc_id(1, int(key.substr(1)), crit, perfect)
 		elif key.begins_with("i"):
 			main.draussen.insel.ort.req_hack.rpc_id(1, int(key.substr(1)), crit)
+		elif key.begins_with("h"):
+			main.draussen.megawelt.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
 		if key_is_tree(key) and main.t_size[int(key.substr(1))] == 2:  # Update 158: dicke Bäume behalten die weiche Stelle, bis die Rinde platzt

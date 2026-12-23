@@ -9,6 +9,7 @@ extends Node
 ## - spaetzonen.gd Update 149: sechs große Entdeckungen in den Zonen 8 bis 23
 ## - bahn.gd       Update 172: Waldbahn, Schienen legen, Zug, Kohle, Bahnhöfe
 ## - waldzonen.gd  Update 160: Eingänge, Ausguck mit Fernrohr, berühmte Riesen, Wetter, Lieder und Regeln der Zonen
+## - megawelt.gd   megawelt186: der Mega-Baum durchs ganze Spiel (Horizont, fünf Wurzeln, Blätter im Camp)
 ## [E]-Ziele aller Teile heißen ["c3", teil, ...]: main ruft target/prompt/use hier auf.
 
 var main: Node
@@ -25,9 +26,15 @@ var bahn: Node                 # Update 172: Waldbahn
 var schildinsel: Node             # Update 172: Wandernde Insel
 var neu: Node                  # Update 168: waldneu.gd (Jahresringe, Glühwürmchen, Pilze, Spur, Zettelbaum, Opas Fotos)
 var himmel: Node              # Update 171: himmel.gd (Sternstein im Krater, Blumen der Sonnenfinsternis)
+var megawelt: Node             # megawelt186
 var verborgen: Node            # Update 171: verborgen.gd (Schatzkarte, versunkenes Dorf, Wurzelgang, Labyrinth)
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: Der Riese am Horizont ist der Mega-Baum. Mit jedem Kapitel seht ihr ihn besser, und nachts glimmt sein Harz.",
+	"Tipp: In den Zonen 2, 7, 12, 17 und 22 kommt eine Riesenwurzel aus der Erde. In jeder steckt ein Herzsplitter.",
+	"Tipp: Findest du einen alten Pfosten mit Schnitzereien, dann zeigt er dir auch den Weg zur Riesenwurzel.",
+	"Tipp: Am Ableger auf dem Lagerfeuer-Platz siehst du, wie viele Herzsplitter ihr schon habt.",
+	"Tipp: Der Wurzelturm in Zone 22 ist dunkel. Zu zweit geht es schneller: Jeder trägt ein eigenes Licht.",
 	"Tipp: Ab Zone 9 stecken am Camp-Rand Pflöcke mit roten Bändern. Dort legt ihr mit eurem Holz Schienen für die Waldbahn.",
 	"Tipp: Wer im Zug Kohle schaufelt, macht ihn schneller. Wer pfeift, macht ihn lauter.",
 	"Tipp: In Zone 13 liegt ein Berg mit Zehen. Kitzel ihn fünfmal, dann steht er auf und macht den Weg ins Tal frei.",
@@ -75,6 +82,7 @@ const TIPPS := [
 
 
 func _ready() -> void:
+	megawelt = _teil("res://megawelt.gd", "Megawelt")
 	posten = _teil("res://posten.gd", "Posten")
 	ww = _teil("res://wegweiser.gd", "Wegweiser")
 	klima = _teil("res://klima.gd", "Klima")
@@ -193,6 +201,7 @@ func selbsttest() -> Array:
 	f.append_array(neu.selbsttest())
 	f.append_array(himmel.selbsttest())
 	f.append_array(verborgen.selbsttest())
+	f.append_array(megawelt.selbsttest())
 	main.prog = sicher
 	return f
 
