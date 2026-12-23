@@ -17,7 +17,7 @@ RAMPE2 = (26.0, 52.0, 280.0, 420.0)
 PFAD3 = (52.0, 84.0, 200.0, 360.0)       # außen am Stamm
 PFAD4 = (84.0, 118.0, 60.0, 400.0)
 RB = 3.3                                 # Breite der Rampen innen
-KORB_W, KORB_R = 40.0, 19.7              # Schacht vom Korb-Aufzug
+KORB_W, KORB_R = 40.0, 22.0              # Schacht vom Korb-Aufzug
 
 
 def lese(kurve, h):
@@ -29,8 +29,14 @@ def lese(kurve, h):
 
 def R(h): return lese(PROFIL, h)
 def RI(h): return lese(INNEN, h)
-def r3(h): return R(h) + .2                # Außenweg: innen und außen
-RB3 = 3.4
+def ra(h): return R(h) * 1.02              # Außenweg: innerer und äußerer Rand
+def rb(h): return R(h) * 1.1 + 3.3
+AW = 285.0                               # Richtung vom Riesenast
+ASTBAUM = [(21, -2.6), (24, 2.7), (28, -1.2), (31, 3.0), (33.5, -3.0), (37, 1.0), (40, -2.6), (42, 2.8), (46, -.4), (50, -2.0)]   # [Abstand, seitlich]
+
+
+def riesenast(r):
+    t = (r - 8) / 46; return 7.0 - 2.4 * t   # halbe Breite, Oberseite überall auf 84 m
 
 
 def P(w, r, h=0.0): return Vector((math.sin(math.radians(w)) * r, math.cos(math.radians(w)) * r, h))
