@@ -388,7 +388,7 @@ func _errichten() -> void:
 	ding.zeigen()
 	stoff_frei = Vector4(akt.p.x, akt.p.z, float(ARTEN[akt.k].r), 0)
 	main.unterholz.stoff.set_shader_parameter("frei", stoff_frei)
-	if not headless and t < 90.0:
+	if not headless and t < 90.0 and akt.k != "stille":  # nachts leuchten die Sterne selbst
 		_saeule(ARTEN[akt.k].farbe)
 
 
@@ -762,6 +762,18 @@ func regnet() -> bool:
 	return laeuft() and akt.k == "regen" and t < float(akt.dauer) - 14.0
 
 
+## Beim großen Regen zieht der Himmel zu und wird wieder hell, wenn das Wasser geht
+func licht() -> void:
+	if not regnet() or ding == null or main.licht_hell < 0.05:
+		return
+	var k: float = 0.8 * ding.hoch() / ding.PEGEL
+	main.sun.light_energy *= 1.0 - 0.55 * k
+	main.sky_res.sky_top_color = main.sky_res.sky_top_color.lerp(Color(0.36, 0.42, 0.48), k)
+	main.sky_res.sky_horizon_color = main.sky_res.sky_horizon_color.lerp(Color(0.56, 0.62, 0.66), k)
+	main.sky_res.ground_horizon_color = main.sky_res.sky_horizon_color
+	main.env_res.fog_light_color = main.env_res.fog_light_color.lerp(Color(0.5, 0.57, 0.62), k)
+
+
 func still() -> bool:
 	return laeuft() and akt.k == "stille"
 
@@ -862,7 +874,7 @@ func selbsttest() -> Array:
 func posen(nur: PackedStringArray) -> void:
 	var o := func(v: Vector3) -> Vector3: return ding.welt(v)
 	var bilder := [
-		["umzug_a", 72.0, func(): return [auf(69.0, 2.9), auf(56.0) + Vector3(0, 1.2, 0)]],
+		["umzug_a", 63.0, func(): return [auf(61.0, 1.7), auf(48.0) + Vector3(0, 1.2, 0)]],
 		["umzug_b", 74.0, func():
 			akt.st = [1, 1]
 			return [auf(39.0, 3.2), auf(28.0) + Vector3(0, 1.9, 0)]],
@@ -901,13 +913,19 @@ func posen(nur: PackedStringArray) -> void:
 			akt.st = [0b11111, 5]
 			ding.zeigen()
 			return [auf(8.0), auf(24.0) + Vector3(0, 2.0, 0)]],
-		["axt_a", 4.6, func(): return [o.call(Vector3(6.0, 0, -13.0)), o.call(Vector3(0, 9.0, 0))]],
-		["axt_b", 20.0, func(): return [o.call(Vector3(8.0, 0, -8.5)), o.call(Vector3(0, 3.4, -1.0))]],
-		["axt_c", 30.0, func(): return [o.call(Vector3(2.2, 0, -7.0)), o.call(Vector3(0, 1.6, -3.4))], "", true],
+		["axt_a", 4.2, func():
+			ding.gelandet = false
+			ding.krater.visible = false
+			ding.schatten.visible = true
+			for s in ding.seile:
+				s.visible = false
+			return [o.call(Vector3(2.0, 0, -6.9)), o.call(Vector3(0, 16.0, 0))]],
+		["axt_b", 20.0, func(): return [o.call(Vector3(5.6, 0, -6.6)), o.call(Vector3(0, 3.6, -1.5))]],
+		["axt_c", 30.0, func(): return [o.call(Vector3(3.2, 0, -5.6)), o.call(Vector3(0, 1.6, -5.0))], "", true],
 		["axt_d", 40.0, func():
 			akt.st = [20, 1]
 			ding._faellen(1)
-			return [o.call(Vector3(9.0, 0, -9.5)), o.call(Vector3(0, 3.0, 0))]],
+			return [o.call(Vector3(3.0, 0, -11.5)), o.call(Vector3(0, 3.6, 0))]],
 		["stille_a", 34.0, func(): return [auf(6.0), auf(22.0) + Vector3(0, 2.6, 0)]],
 		["stille_b", 60.0, func():
 			akt.st = [(1 << 14) - 1, 14]

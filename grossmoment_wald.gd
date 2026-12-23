@@ -580,7 +580,7 @@ class Baum extends "res://grossmoment.gd":
 		s_bild = lerpf(s_bild, float(z[1]), minf(1.0, delta * 5.0)) if delta > 0.0 else float(z[1])
 		var geht: bool = z[0] == 1
 		var wartet: bool = z[0] == 2
-		var hin := blick_ry(sp.richtung(s_bild)) + (PI if wartet else 0.0)
+		var hin := blick_ry(sp.richtung(s_bild)) + (PI if wartet or z[0] == 3 else 0.0)
 		schau = lerp_angle(schau, hin, minf(1.0, delta * 3.5))
 		var w := uhr * 5.0
 		var s := sin(w) if geht else 0.0
