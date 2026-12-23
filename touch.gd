@@ -180,7 +180,7 @@ func _sonder() -> Array:
 	var ruhe := {"weg": ["axtwurf", "haken", "helfer", "stamm", "waffe"]}
 	var l := []
 	if erklaert:
-		return _reihe([["erklaer_aus", "Fertig", {"tu": _erklaeren_aus}]]) + [ruhe, {"weg": ["axt", "benutzen", "springen", "schleichen"]}]
+		return [_k("erklaer_aus", "ru", Vector2(-108, -118), 52, "Fertig", "kn_fertig", {"tu": _erklaeren_aus}), ruhe, {"weg": ["axt", "benutzen", "springen", "schleichen"]}]
 	if m.fish_state != "":
 		return [{"statt": "axt", "text": "Ziehen", "bild": "item_fisch", "hell": m.fish_state == "bite"}, ruhe]
 	if m.dorf and m.dorf.modus != "":
@@ -349,7 +349,7 @@ func _anzeigen(wo: String) -> void:
 	m.hud2.root.modulate.a = float(spiel or bauen)
 	m.hotbar.bar.modulate.a = float(spiel)
 	if m.faehig.bar:
-		m.faehig.bar.modulate.a = float(spiel)
+		m.faehig.bar.modulate.a = float(spiel and (m.funktionen == null or m.funktionen.campmusik.ich < 0))
 	var halb := minf(310.0 * clampf(float(m.cfg.get("kompass", 0.9)), 0.8, 2.0), size.x * 0.5 - 50.0 - 4.0 * REIHE - 60.0)  # neben der Knopf-Reihe
 	if m.compass.offset_right != halb:
 		m.compass.offset_left = -halb
@@ -797,7 +797,7 @@ func posen() -> void:
 		hin.call(am_baum, 0.0, false)
 		await get_tree().create_timer(0.6).timeout
 		_erklaeren_an()
-		erklaer_ort = m.cam.unproject_position(m.tree_pos(bi) + Vector3(0, 2.5, 0))])
+		erklaer_ort = lp.cam.unproject_position(m.tree_pos(bi) + Vector3(0, 2.5, 0))])
 	sp.append(["hn_instrument", func():
 		_erklaeren_aus()
 		hin.call(am_weg, 0.5, false)
@@ -810,11 +810,9 @@ func posen() -> void:
 			m.open_overlay(k)])
 	sp.append(["hn_mehr", func():
 		hin.call(am_weg, 0.5, false)
-		m.prog.hw = [{"k": 0, "n": "Rudi"}]
 		mehr = true])
 	sp.append(["hn_breit_lumi", func():
 		mehr = false
-		m.prog.hw = []
 		m.get_window().size = Vector2i(1200, 675)
 		m._ui_groesse()
 		hin.call(am_baum, 0.0, false)
@@ -909,6 +907,19 @@ func selbsttest() -> Array:
 	if not _pille_bei(auf_pille).is_empty():
 		f.append("touch: unsichtbarer Hinweis fängt den Finger")
 	pille.visible = war_da
+	# Update 167: Erklären mit dem Finger, Instrument weglegen
+	_erklaeren_an()
+	_tipp(5, size * Vector2(0.55, 0.45), true)
+	_tipp(5, size * Vector2(0.55, 0.45), false)
+	if erklaer_ort == Vector2.INF or _finde("erklaer_aus") == Vector2.INF or _finde("axt") != Vector2.INF:
+		f.append("touch: Erklären nimmt den Finger nicht")
+	_erklaeren_aus()
+	var musik: Node = main.funktionen.campmusik
+	var ich0: int = musik.ich
+	musik.ich = 0
+	if not _liste("spiel").any(func(b): return b.id == "benutzen" and b.text == "Weglegen") or _finde("axt") != Vector2.INF:
+		f.append("touch: Instrument hat keine eigenen Knöpfe")
+	musik.ich = ich0
 	# Joystick bei Handys mit Kamera-Loch (unsere Fläche fängt dann nicht bei 0 an), nach dem Mitwandern und wenn der Daumen schon lag
 	var platz := position
 	position = Vector2(90, 0)
