@@ -7,7 +7,11 @@ const SPRINT := 10.5
 const JUMP := 5.5
 const GRAVITY := 16.0
 const SCHLEUDER := 40.0      # schneller trägt nichts im Spiel einen Spieler (m/s)
-const RIDE_Y := 0.72         # so viel hoeher sitzt man auf Kapi
+const TIERFIGUR := preload("res://tierfigur.gd")
+const REITTIERE := ["kapi", "strauss", "troedel"]   # Update 170: Reihenfolge = Nummer im Netz
+const RITT_Y := {"kapi": 0.72, "strauss": 1.0, "troedel": 0.5}   # so viel höher sitzt man
+const RUTSCH_SEK := 1.5      # Schildkröte: so lange rutscht sie im Panzer
+const RUTSCH_PAUSE := 3.0
 const GLIDE_FALL := 2.2      # m/s Sinken mit Gleiter
 const GLIDE_SPEED := 14.0
 const HOOK_RANGE := 40.0
@@ -119,7 +123,10 @@ var ride_b := Vector3.ZERO
 var ride_dur := 1.0
 var ride_sag := 0.0
 var gliding := false
-var kapi: Node3D
+var kapi: Node3D              # das Tier, auf dem man sitzt (tierfigur.gd)
+var reittier := "kapi"        # Update 170: zuletzt gewähltes Tier
+var rutsch_t := 0.0
+var rutsch_cd := 0.0
 var glider: Node3D
 var gr := 1.0                # Update 165: 0.2 = winzig (grossmomente.gd)
 var auge_k := 1.0            # Augenhöhe dazu
@@ -446,7 +453,7 @@ func toggle_view() -> void:
 	first_person = not first_person
 	spring.spring_length = 0.0 if first_person else 5.0 * zoom_k()
 	spring.position.x = 0.0 if first_person else 0.9 * zoom_k()
-	pivot.position.y = (1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0)
+	pivot.position.y = (1.65 if first_person else 2.0) + ritt_y()
 	model.visible = not first_person
 	view_pivot.visible = first_person
 
@@ -618,7 +625,7 @@ func _physics_process(delta: float) -> void:
 		send_timer -= delta
 		if send_timer <= 0.0:
 			send_timer = 0.05
-			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht))
+			sync_state.rpc(position, yaw, chopping, player_name, skin, int(riding) + 2 * int(gliding) + 4 * int(schleicht) + 8 * REITTIERE.find(reittier) + 32 * int(rutsch_t > 0.0))
 	else:
 		if position.distance_to(target_pos) > 15.0:
 			position = target_pos  # nach Lag nicht ewig hinterherrutschen
@@ -694,7 +701,7 @@ func _update_visuals(delta: float) -> void:
 		shown_weapon = wl
 		for i in weapons.size():
 			weapons[i].visible = i == wl
-	var ride_y := RIDE_Y if riding else 0.0
+	var ride_y := ritt_y()
 	_transport_visuals()
 	# Laufanimation aus der echten Bewegung (klappt auch fuer fremde Figuren)
 	var moved := Vector2(position.x - last_pos.x, position.z - last_pos.z).length() / maxf(delta, 0.0001)
@@ -786,7 +793,9 @@ func _update_visuals(delta: float) -> void:
 	if riding:  # sitzen: Beine nach vorn
 		leg_l.rotation.x = -1.25
 		leg_r.rotation.x = -1.25
-		kapi.position.y = model.position.y - RIDE_Y
+		if kapi:
+			kapi.position.y = (model.position.y - ride_y) * 0.4
+			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
 	if gliding:  # Arme hoch an den Gleiter
 		arm_l.rotation.x = PI
 		arm_r.rotation.x = PI
@@ -867,7 +876,7 @@ func _idle_anim(delta: float, moved: float) -> void:
 		cheer_t -= delta
 		arm_l.rotation.x = 2.8 + sin(cheer_t * 20.0) * 0.3
 		arm_r.rotation.x = 2.8 - sin(cheer_t * 20.0) * 0.3
-		model.position.y = (RIDE_Y if riding else 0.0) + absf(sin(cheer_t * 10.0)) * 0.3
+		model.position.y = ritt_y() + absf(sin(cheer_t * 10.0)) * 0.3
 		return
 	if busy:
 		idle_t = 0.0
@@ -989,7 +998,11 @@ func _local_move(delta: float) -> void:
 	if main.has_buff("speed"):
 		speed *= 1.6  # Kokosnuss
 	if riding:
-		speed *= main.KAPI_SPEED[main.kapi_lvl()]
+		speed *= reit_tempo()
+		if rutsch_t > 0.0 and dir.length() < 0.2:
+			dir = Basis(Vector3.UP, yaw) * Vector3(0, 0, -1)
+	rutsch_t = maxf(0.0, rutsch_t - delta) if riding else 0.0
+	rutsch_cd -= delta
 	speed *= 1.0 + 0.04 * main.u("laufen") + 0.03 * main.ps(peer_id, "tempo") + 0.01 * main.role_lvl(peer_id, "traeger")
 	if main.tiere:
 		speed *= main.tiere.speed_mult(player_name)  # Update 62: Kapi-Begleiter
@@ -1016,7 +1029,10 @@ func _local_move(delta: float) -> void:
 	elif is_on_floor():
 		air_jump = true
 		if Input.is_action_just_pressed("jump") and squash_t <= 0.0 and _playing():
-			velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.25 if riding else 1.0)
+			if riding and reittier == "troedel":
+				_rutschen()
+			else:
+				velocity.y = JUMP * (1.0 + 0.06 * main.u("sprung")) * main.sprung_wunder() * (1.0 if not riding else (1.5 if reittier == "strauss" else 1.25))
 	else:
 		velocity.y -= GRAVITY * delta
 		if air_jump and not riding and main.u("doppelsprung") > 0 and Input.is_action_just_pressed("jump") and _playing():  # Update 51
@@ -1034,7 +1050,7 @@ func _local_move(delta: float) -> void:
 		velocity.y = 3.2  # Update 59: Leiter hochklettern
 		air_jump = false
 	hook_cd = maxf(0.0, hook_cd - delta)
-	pivot.position.y = ((1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0) - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
+	pivot.position.y = ((1.65 if first_person else 2.0) + ritt_y() - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
 	if auge_k < 1.0:
 		main.grossmomente.bewegen(self, dir)
 	var vorher := global_position
@@ -1428,6 +1444,8 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 	riding = fx & 1 != 0
 	gliding = fx & 2 != 0
 	schleicht = fx & 4 != 0
+	reittier = REITTIERE[mini(fx >> 3 & 3, REITTIERE.size() - 1)]
+	rutsch_t = 1.0 if fx & 32 != 0 else 0.0
 	target_pos = p
 	target_yaw = y
 	chopping = chop
@@ -1443,10 +1461,6 @@ func sync_state(p: Vector3, y: float, chop: bool, pname: String, sk: int, fx: in
 # ---------------------------------------------------------------- v23: Reittier, Gleiter, Enterhaken
 
 func _build_transport() -> void:
-	kapi = MeshInstance3D.new()
-	kapi.mesh = main.glb_mesh("res://models/transport.glb", "Kapi")  # art/transport.py
-	kapi.visible = false
-	add_child(kapi)
 	glider = MeshInstance3D.new()
 	glider.mesh = main.glb_mesh("res://models/transport.glb", "Gleiter")
 	glider.position = Vector3(0, 2.55, 0)
@@ -1455,22 +1469,68 @@ func _build_transport() -> void:
 
 
 func _transport_visuals() -> void:
-	kapi.visible = riding
-	kapi.rotation.y = yaw
+	if riding and (kapi == null or kapi.art != reittier):  # erst beim Aufsteigen bauen
+		if kapi:
+			kapi.queue_free()
+		kapi = TIERFIGUR.neu(main, reittier, self)
+	if kapi:
+		kapi.visible = riding
+		kapi.rotation.y = yaw
 	glider.visible = gliding
+
+
+func ritt_y() -> float:
+	return RITT_Y[reittier] if riding else 0.0
+
+
+## Kapi je Stufe, der Strauß etwas flotter, die Schildkröte sehr, sehr langsam (außer sie rutscht im Panzer)
+func reit_tempo() -> float:
+	match reittier:
+		"strauss":
+			return maxf(1.75, main.KAPI_SPEED[main.kapi_lvl()] * 1.05)
+		"troedel":
+			return 0.45 + 2.6 * minf(1.0, rutsch_t / RUTSCH_SEK * 1.6)
+	return main.KAPI_SPEED[main.kapi_lvl()]
+
+
+## Welche Reittiere man gerade nehmen darf
+func meine_reittiere() -> Array:
+	return REITTIERE.filter(func(a): return main.kapi_lvl() > 0 if a == "kapi" else main.funktionen.tierhof.gross(a))
 
 
 func toggle_ride() -> void:
 	if auge_k < 1.0:
 		return  # Update 165: als Affe oder winzig reitet man nicht
-	if main.kapi_lvl() <= 0:
+	if riding:
+		riding = false
+		pivot.position.y = 1.65 if first_person else 2.0
+		main.play_sfx("pop", null, -4.0, 0.9)
+		return
+	var da := meine_reittiere()
+	if da.is_empty():
 		main.notify_local("Noch kein Reittier. Kapi gibt es im Kapi-Stall im Camp (ab Zone 2).")
 		return
-	riding = not riding
-	pivot.position.y = (1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0)
-	main.play_sfx("pop", null, -4.0, 0.6 if riding else 0.9)
-	if riding:
-		main.float_text(global_position + Vector3(0, 2.8, 0), "Hue, Kapi!", Color(1, 0.85, 0.4), 70)
+	aufsitzen(reittier if reittier in da else da[0])
+
+
+func aufsitzen(was: String) -> void:
+	if auge_k < 1.0 or not was in meine_reittiere():
+		return
+	reittier = was
+	riding = true
+	pivot.position.y = (1.65 if first_person else 2.0) + ritt_y()
+	main.play_sfx("pop", null, -4.0, 0.6)
+	main.float_text(global_position + Vector3(0, 2.8, 0), {"kapi": "Hue, Kapi!", "strauss": "Festhalten!", "troedel": "Nur keine Eile."}[was], Color(1, 0.85, 0.4), 70)
+
+
+## Leertaste auf der Schildkröte: Kopf einziehen und im Panzer losrutschen
+func _rutschen() -> void:
+	if rutsch_cd > 0.0:
+		return
+	rutsch_t = RUTSCH_SEK
+	rutsch_cd = RUTSCH_SEK + RUTSCH_PAUSE
+	main.play_sfx("huiii", null, -6.0, 1.1)
+	main.chips(global_position, Color(0.7, 0.55, 0.35), 14)
 
 
 func fire_hook() -> void:

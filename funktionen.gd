@@ -62,6 +62,9 @@ var waschbaer: Node
 var tierbuch: Node
 var campmitte: Node         # Update 159: Ableger, Such-Pfahl, Camp-Farben, Vorher und heute
 var team: Node              # Update 161: Freundes-Platz, Streiche, Rückblick, Helfer-Wünsche
+var tierhof: Node            # Update 170: Eier ausbrüten, Tierweide, Reittiere
+var bienen: Node             # Update 170: Bienenwiese
+var zucht: Node              # Update 170: Zuchtgarten
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
@@ -73,7 +76,7 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede"]
-const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr"]  # Update 159, Kontrollbilder: --spass=campmusik,...
+const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr", "tierhof", "bienen", "zucht"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
 func _ready() -> void:
@@ -87,7 +90,8 @@ func _ready() -> void:
 			["affendorf", "res://affendorf.gd", "AffenDorfLogik"], ["affentheater", "res://affentheater.gd", "AffenTheater"], ["affenbande", "res://affenbande.gd", "AffenBande"], ["waschbaer", "res://waschbaer.gd", "Waschbaer"], ["tierbuch", "res://tierbuch.gd", "Tierbuch"],
 			["team", "res://team.gd", "Team"],
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
-			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"]]:  # Update 162
+			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"],
+			["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["zucht", "res://zucht.gd", "Zuchtgarten"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -603,14 +607,14 @@ func noch_zu(nm: String) -> int:
 
 func selbsttest() -> Array:
 	var f := []
-	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder]:
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, zucht]:
 		if m.node == null:
 			m.errichten(false)
 			m.set_meta("probe", true)
 	for m in module:
 		f.append_array(m.selbsttest())
 	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
-		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder]:
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, zucht]:
 			if m.uhr >= 0.0 and m.has_meta("probe"):
 				orte.erase(m.node)
 				m.node.free()
