@@ -120,7 +120,7 @@ func _host() -> void:
 func heute_fertig() -> void:
 	if headless:
 		return
-	main.meld.gross("ZIEL FÜR HEUTE GESCHAFFT!", "Drei von drei. Morgen gibt es neue Aufgaben.", "Weiterspielen darfst du natürlich trotzdem.", Color(1, 0.84, 0.35), "f_pokal", "fanfare")
+	main.meld.gross("ZIEL FÜR HEUTE GESCHAFFT!", "Drei von drei. Um Mitternacht (echte Uhr) gibt es neue Aufgaben.", "Weiterspielen darfst du natürlich trotzdem.", Color(1, 0.84, 0.35), "f_pokal", "fanfare")
 	if main.local_player:
 		main._firework_launch(main.local_player.global_position + Vector3(2, 1, 2))
 

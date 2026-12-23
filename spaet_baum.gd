@@ -144,7 +144,7 @@ func bitte(p: int, was: String, _i: int) -> void:
 	elif was == "herz" and wach() and bei(p, welt(Vector3(0, 8.5, 0)), 4.5):
 		sp.fx.rpc(z, "herz", [])
 		if not sp.lohn(p, z, 8.0, "sporen", 1, 1, "Das Blattherz schlägt für dich."):
-			main._tell(p, "Das Blattherz klopft warm in deiner Hand. Morgen schenkt es dir wieder etwas.")
+			main._tell(p, "Das Blattherz klopft warm in deiner Hand. Nach der Nacht im Camp schenkt es dir wieder etwas.")
 	elif was == "segel" and wach() and bei(p, welt(P(97, 5.4, OBEN)), 4.0):
 		sp.fx.rpc(z, "segel", [p])
 
