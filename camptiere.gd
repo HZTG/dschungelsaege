@@ -64,6 +64,10 @@ func _glb(nm: String) -> Vector3:
 func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.prog.is_empty() or node == null or main.local_player == null:
 		return
+	if multiplayer.is_server() and tapir_wartet() and not main.prog.get("tapir", {}).has("x"):  # der Host sucht den Ort einmal, alle nehmen ihn
+		var o := tapir_ort()
+		main.prog["tapir"] = {"frei": false, "n": 0, "x": o.x, "z": o.z}
+		main.sync_prog.rpc(main.prog)
 	if headless:
 		return
 	var lp: Vector3 = main.local_player.global_position
@@ -279,17 +283,20 @@ func tapir_wartet() -> bool:
 
 ## Freier Fleck neben einem Trampelpfad in Zone 2, auf jedem Rechner derselbe, weit weg von der Geschichten-Figur
 func tapir_ort() -> Vector3:
+	var t: Dictionary = main.prog.get("tapir", {})
+	if t.has("x"):
+		return Vector3(t.x, 0, t.z)
 	if _tapir_ort != Vector3.INF:
 		return _tapir_ort
 	var zl: Node = fk.zonenleute
 	var figur: Vector3 = main._flat(zl.ort(TAPIR_ZONE).p)
 	_tapir_ort = main._flat(main._polar(TAPIR_ZONE, 2.4, 0.5))
-	for f in [0.45, 0.55, 0.35, 0.65, 0.25]:
+	for f in [0.45, 0.55, 0.35, 0.65, 0.25, 0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]:
 		for k in main.TRAILS:
 			var q: float = lerpf(main.ZR[TAPIR_ZONE - 1], main.ZR[TAPIR_ZONE], f)
 			var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
 			var quer := Vector3(-sin(a), 0, cos(a))
-			for ab in [7.0, -7.0, 9.0, -9.0]:
+			for ab in [7.0, -7.0, 9.0, -9.0, 6.0, -6.0, 8.0, -8.0, 11.0, -11.0, 13.0, -13.0]:
 				var p: Vector3 = main._flat(main._at_q(a, q) + quer * ab)
 				if p.distance_to(figur) > 30.0 and zl._frei(p, 1.9, TAPIR_ZONE):
 					_tapir_ort = p
@@ -318,7 +325,7 @@ func _tapir_bauen(p: Vector3) -> void:
 
 func _tapir(delta: float, lp: Vector3) -> void:
 	var frei: bool = main.prog.get("tapir", {}).get("frei", false)
-	if not frei and main.unlocked_zone < TAPIR_ZONE:
+	if not frei and not (tapir_wartet() and main.prog.get("tapir", {}).has("x")):
 		return
 	var heim := tapir_ort() if not frei else tapir_heim()
 	var weit := lp.distance_to(heim) > 70.0
@@ -415,7 +422,8 @@ func req_heben() -> void:
 
 func heben(s: int) -> void:
 	var n := int(main.prog.get("tapir", {}).get("n", 0)) + 1
-	main.prog["tapir"] = {"frei": n >= HEBEN, "n": n}
+	var o := tapir_ort()
+	main.prog["tapir"] = {"frei": n >= HEBEN, "n": n, "x": o.x, "z": o.z}
 	if n >= HEBEN:
 		var g: float = fk.preis(15.0)
 		main.money += g
