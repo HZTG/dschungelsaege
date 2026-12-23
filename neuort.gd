@@ -11,6 +11,7 @@ const REIHE := [
 	["rivale", 8, "An der Nordstraße steht ein feiner Herr vor seinem Spiegel. Er behauptet, er sei der beste Holzfäller der Welt."],
 	["festwiese", 9, "Auf der Wiese an der Nordstraße wird ein buntes Zelt aufgebaut. Der Zirkus kommt!"],
 	["biber", 9, "Im Süden vom Camp nagen drei Biber an einem viel zu kleinen Stock. Sie könnten Holz gebrauchen."],
+	["rathaus", 11, "Ein dicker alter Baum im Camp ist hohl. Daraus wird jetzt das Rathaus, und ihr dürft wählen."],
 ]
 const PAUSE_S := 1200.0
 const PAUSE_ERST := 300.0      # wer schon weit ist, wartet nur fünf Minuten auf das Erste
