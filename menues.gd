@@ -16,7 +16,7 @@ const STIL := {
 }
 const LADE_TIPPS := [
 	"Ein Baum fällt in die Richtung, in die du schaust. Pass auf deine Freunde auf!",
-	"Triff den Kritisch-Ring am Stamm für doppelten Schaden.",
+	"Triff die weiche Stelle in der Rinde. Das macht dreifachen Schaden.",
 	"Opa Ewald am Lagerfeuer kennt die ganze Dschungel-Sage.",
 	"Dein Begleiter leuchtet nachts wie eine kleine Laterne.",
 	"Unterm Geschenke-Baum liegt jeden Tag ein Tages-Geschenk.",
@@ -236,6 +236,10 @@ func ladebild() -> void:
 	var tr := TextureRect.new()
 	tr.texture = main.icon_tex(LADE_BILD[k % LADE_BILD.size()])
 	tr.custom_minimum_size = Vector2(220, 220)
+	var foto: Texture2D = main.welten.lade_bild() if main.welten and multiplayer.is_server() else null  # Update 158: eigenes Foto statt Bildchen
+	if foto:
+		tr.texture = foto
+		tr.custom_minimum_size = Vector2(560, 315)
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	v.add_child(tr)

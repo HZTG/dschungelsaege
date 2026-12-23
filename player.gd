@@ -97,6 +97,8 @@ var weak_pos := Vector3.ZERO
 var weak_nrm := Vector3.BACK  # dahin zeigt der Punkt
 var schlag_u := 1.0          # Überarbeitung C: 0 = gerade getroffen, 1 = Axt wieder bereit
 var schlag_cd := 0.45
+var halt := 0.055          # Update 158: so lange bleibt die Axt nach dem Treffer im Holz (hackgefuehl.treffer)
+var weich_n := 0            # Treffer auf die weiche Stelle dieses dicken Baums
 var hub := 0.0               # Axt-Haltung: -1 im Holz, 0 Ruhe, 1 ausgeholt
 var luft_t := 0.0            # hackt ins Leere / Mitspieler: eigener Takt nur fürs Bild
 var cd_t := 0.0
@@ -528,7 +530,7 @@ func _schlag_bild(delta: float, saege: bool) -> void:
 		else:
 			schlag_u = 0.999
 	schlag_u = minf(schlag_u, 1.0)
-	var ziel := pose(schlag_u, chopping, clampf(0.055 / sicht, 0.08, 0.3))
+	var ziel := pose(schlag_u, chopping, clampf(halt / sicht, 0.08, 0.34))
 	if stuck:
 		ziel = -1.0 + absf(sin(Time.get_ticks_msec() * 0.021)) * 0.07
 	elif not chopping and schlag_u >= 1.0:
@@ -601,6 +603,8 @@ func _physics_process(delta: float) -> void:
 		schleicht = main.schleichen.will(self)
 		_local_move(delta)
 		_local_chop(delta)
+		if weak and main.film and main.film.an:
+			weak.visible = false  # keine Zeichen am Baum, solange eine Szene läuft
 		_local_shoot(delta)
 		send_timer -= delta
 		if send_timer <= 0.0:
@@ -1026,6 +1030,8 @@ func _playing() -> bool:
 		return false  # Update 132: freie Foto-Kamera
 	if main.film and main.film.an:
 		return false  # Update 149: Filmszene
+	if main.anfang and main.anfang.aktiv():
+		return false  # Update 158: der Holzfäller wird gerade gestaltet
 	return main.steuert() or has_meta("reel")
 
 
@@ -1093,6 +1099,9 @@ func _local_chop(delta: float) -> void:
 	chop_timer -= delta
 	if was > 0.0 and chop_timer <= 0.0:
 		ready_at = Time.get_ticks_msec()
+	if main.anfang and main.anfang.saegt:  # Update 158: Szene der ersten Kettensäge
+		chopping = true
+		return
 	chopping = _gedrueckt("chop") and main.steuert() and squash_t <= 0.0 and _axt_frei()
 	var clicked := (klick_neu or Input.is_action_just_pressed("chop")) and chopping
 	klick_neu = false
@@ -1170,9 +1179,12 @@ func _local_chop(delta: float) -> void:
 		_hide_weak()
 		return
 	if key != weak_key or weak_nrm.angle_to(my_flat - Vector3(info.pos.x, 0, info.pos.z)) > _weak_rand(info) * 0.9:
+		if key != weak_key:
+			weich_n = 0
 		weak_key = key  # neuer Baum, oder man ist herumgelaufen und der Punkt säße hinten
 		_place_weak(info)
 	_scale_weak()
+	weak.visible = not (key_is_tree(key) and int(key.substr(1)) == main.stur.baum)  # der sture Baum hat keine weiche Stelle, nur ein Gesicht
 	if stuck:  # v33: Axt steckt fest, nur ein frischer Klick reisst sie raus (zaehlt als kritischer Treffer)
 		chopping = false
 		main.aim_text = "Die Axt steckt fest!  Klick, um sie rauszureißen"
@@ -1200,6 +1212,9 @@ func _local_chop(delta: float) -> void:
 		var perfect: bool = clicked and not mob and Time.get_ticks_msec() - ready_at < PERFECT_MS and (key.begins_with("t") or key.begins_with("f"))
 		perfect_n = perfect_n + 1 if perfect else 0
 		var dmg: float = main.tool_dmg_fuer(peer_id) * main.hard_mult(main.tree_zone(int(key.substr(1))) if key.begins_with("t") else 1) * (1.25 if main.has_buff("scharf") else 1.0) * (2.0 if main.has_buff("power") else 1.0) * (1.3 if main.has_buff("zig") else 1.0) * (main.crit_mult() if crit else 1.0) * (main.PERFECT_MULT if perfect else 1.0)
+		if key_is_tree(key) and main.stur.daneben(int(key.substr(1))):  # Update 158: er ist ausgewichen oder hält die Axt fest
+			main.req_chop.rpc_id(1, int(key.substr(1)), crit, perfect)
+			return
 		main.hit_fx(hit.position, crit, dmg, info.color, perfect_n if perfect else 0)
 		if key.begins_with("t") and not crit and not perfect and not mob and not _saw() and info.r >= 0.9 and randf() < STUCK_CHANCE:
 			stuck = true
@@ -1216,6 +1231,12 @@ func _local_chop(delta: float) -> void:
 			main.forst.req_hack.rpc_id(1, int(key.substr(1)), crit, perfect)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
+		if key_is_tree(key) and main.t_size[int(key.substr(1))] == 2:  # Update 158: dicke Bäume behalten die weiche Stelle, bis die Rinde platzt
+			weich_n += 1 if crit else 0
+			if weich_n < main.hs.WEICH_N:
+				weak_base = 1.3 + 0.3 * weich_n
+				return
+			weich_n = 0
 		_place_weak(info)
 
 
@@ -1235,30 +1256,33 @@ func _place_weak(info: Dictionary) -> void:
 	if weak == null:
 		weak = Node3D.new()
 		main.add_child(weak)
-		var ring := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.1
-		tm.outer_radius = 0.2
-		ring.mesh = tm
-		ring.rotation.x = PI / 2
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.albedo_color = Color(0.3, 0.95, 1.0)
-		m.no_depth_test = true  # Update 88 (Adrian: Kombo-Punkt hinter grossen Wurzeln): immer sichtbar, er sitzt ja auf deiner Seite
-		m.render_priority = 10
-		ring.material_override = m
-		weak.add_child(ring)
-		var dot := MeshInstance3D.new()
-		dot.mesh = SphereMesh.new()
-		dot.scale = Vector3.ONE * 0.12
-		dot.material_override = m
-		weak.add_child(dot)
+		# Update 158: keine Leucht-Zeichen mehr, sondern eine aufgeplatzte Stelle in der Rinde mit Harzrand.
+		# Der Rand glüht auf, wenn die Axt wieder bereit ist: genau dann klicken = im Takt.
+		weak_rand = MeshInstance3D.new()
+		weak_rand.mesh = main.glb_mesh("res://models/sturbaum.glb", "WeichRand")
+		weak_mat = StandardMaterial3D.new()
+		weak_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		weak_mat.no_depth_test = true  # Update 88 (Adrian: Kombo-Punkt hinter grossen Wurzeln): immer sichtbar, er sitzt ja auf deiner Seite
+		weak_mat.render_priority = 9
+		weak_rand.material_override = weak_mat
+		weak.add_child(weak_rand)
+		var holz := MeshInstance3D.new()
+		holz.mesh = main.glb_mesh("res://models/sturbaum.glb", "Weich")
+		for i in holz.mesh.get_surface_count():
+			var m: StandardMaterial3D = holz.mesh.surface_get_material(i).duplicate()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.no_depth_test = true
+			m.render_priority = 10 + i
+			holz.set_surface_override_material(i, m)
+		weak.add_child(holz)
+		weak_rand.set_meta("umriss", true)  # interact.gd: kein goldener Umriss darum, der gehört zu Dingen mit [E]
+		holz.set_meta("umriss", true)
 	var center: Vector3 = info.pos
 	var out := global_position - center
 	out.y = 0
 	out = out.normalized() if out.length() > 0.01 else Vector3.BACK
 	var vorn := out
-	var rand := _weak_rand(info) * 0.6  # nah an einem dicken Stamm sieht man nur ein schmales Stück: der Punkt bleibt darin
+	var rand := _weak_rand(info) * 0.4  # nah an einem dicken Stamm sieht man nur ein schmales Stück: der Punkt bleibt darin
 	out = out.rotated(Vector3.UP, clampf(randf_range(-0.6, 0.6), -rand, rand))
 	var big: bool = info.r > 2.0
 	weak_pos = center + out * (info.r * 0.95 + 0.06) + Vector3(0, (randf_range(2.6, 3.8) if big and not key_is_tree(weak_key) else randf_range(0.8, 2.4 if big else minf(1.9, info.h * 0.5))), 0)
@@ -1279,7 +1303,7 @@ func _place_weak(info: Dictionary) -> void:
 	weak_nrm = nrm
 	weak.global_position = weak_pos
 	weak.look_at(weak_pos + nrm, Vector3.UP)
-	weak_base = 2.0 if big else 1.0
+	weak_base = 2.0 if big else (1.3 if key_is_tree(weak_key) and main.t_size[int(weak_key.substr(1))] == 2 else 1.0)
 	weak_ms = Time.get_ticks_msec()
 	_scale_weak()
 	main.faehig.zielauge(weak)
@@ -1288,6 +1312,10 @@ func _place_weak(info: Dictionary) -> void:
 
 ## Ring bleibt von weitem gut lesbar, wird aber nah nicht riesig: unter WEAK_NAH m schrumpft er mit dem Abstand
 const WEAK_NAH := 4.0
+const WEAK_RUHE := Color(0.2, 0.1, 0.05)  # aufgerissene Rinde
+const WEAK_JETZT := Color(1.0, 0.7, 0.2)  # Harz glüht
+var weak_rand: MeshInstance3D
+var weak_mat: StandardMaterial3D
 var weak_base := 1.0
 var weak_ms := 0
 func _scale_weak() -> void:
@@ -1295,6 +1323,14 @@ func _scale_weak() -> void:
 	var d := cam.global_position.distance_to(weak_pos) if cam else WEAK_NAH
 	var neu := minf(1.0, (Time.get_ticks_msec() - weak_ms) / 130.0)  # springt am neuen Platz kurz auf
 	weak.scale = Vector3.ONE * weak_base * clampf(d / WEAK_NAH, 0.3, 1.0) * (0.35 + 0.65 * neu + 0.3 * sin(neu * PI))
+	if schlag_cd < 0.2:  # Kettensäge: kein Takt, sonst flackert es nur
+		weak_mat.albedo_color = WEAK_RUHE
+		weak_rand.scale = Vector3.ONE
+		return
+	var takt := clampf(1.0 - chop_timer / maxf(0.05, schlag_cd), 0.0, 1.0)  # 0 gerade geschlagen, 1 Axt bereit
+	var jetzt := chop_timer <= 0.0 and Time.get_ticks_msec() - ready_at < PERFECT_MS
+	weak_mat.albedo_color = WEAK_JETZT if jetzt else WEAK_RUHE.lerp(WEAK_JETZT, takt * takt * takt * 0.3)
+	weak_rand.scale = Vector3.ONE * (1.18 if jetzt else 1.0)  # Harz quillt auf: jetzt zuschlagen
 
 
 func key_is_tree(k: String) -> bool:
