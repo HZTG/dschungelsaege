@@ -787,6 +787,8 @@ func _update_visuals(delta: float) -> void:
 		if kapi:
 			kapi.position.y = (model.position.y - ride_y) * 0.4
 			kapi.bewegen(delta, moved, "panzer" if rutsch_t > 0.0 and reittier == "troedel" else "")
+			if reittier == "strauss" and first_person and is_local():  # sonst steht der lange Hals mitten im Bild
+				kapi.kopf.rotation.x = -0.95
 	if gliding:  # Arme hoch an den Gleiter
 		arm_l.rotation.x = PI
 		arm_r.rotation.x = PI
@@ -812,6 +814,7 @@ func _update_visuals(delta: float) -> void:
 	if main.funktionen:
 		main.funktionen.gitarre.arme(self)  # Update 149: eigene Gitarre in der Hand oder auf dem Rücken
 		main.funktionen.team.pose(self)  # Update 161: Handschlag, Tanz, Huckepack, Wippe
+		main.funktionen.festwiese.haltung(self)  # Update 170: Zirkus und Wettkampf
 	var sy := 0.3 if squash_t > 0.0 else 1.0 - 0.16 * hock
 	model.scale = model.scale.lerp(Vector3(1.0 / sqrt(sy), sy, 1.0 / sqrt(sy)) * gr, min(1.0, delta * 15.0))
 	if gr < 1.0:
@@ -958,7 +961,7 @@ func _local_move(delta: float) -> void:
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
 		return
-	if main.funktionen and main.funktionen.team.haelt(self, delta) \
+	if main.funktionen and (main.funktionen.team.haelt(self, delta) or main.funktionen.festwiese.haelt(self)) \
 			or main.draussen and main.draussen.insel.wrack.schwimmt(self, delta):  # Update 161: Huckepack, Wippe, Flug in den Teich; Update 166: tauchen
 		return
 	if main.kreativ.flug and ride_t < 0.0:

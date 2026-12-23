@@ -8,6 +8,8 @@ const REIHE := [
 	["zucht", 6, "Dicke Bäume lassen jetzt manchmal einen besonderen Samen fallen. Im Zuchtgarten wird daraus etwas ganz Neues."],
 	["riesenkunst", 7, "In eurem Camp stehen drei große Sockel. Holt die Säge, da steckt etwas im Stamm!"],
 	["laden", 8, "Der kleine Laden im Westen hat ein leeres Schaufenster. Stellt etwas Selbstgebautes hinein!"],
+	["rivale", 8, "An der Nordstraße steht ein feiner Herr vor seinem Spiegel. Er behauptet, er sei der beste Holzfäller der Welt."],
+	["festwiese", 9, "Auf der Wiese an der Nordstraße wird ein buntes Zelt aufgebaut. Der Zirkus kommt!"],
 ]
 const PAUSE_S := 1200.0
 const PAUSE_ERST := 300.0      # wer schon weit ist, wartet nur fünf Minuten auf das Erste
