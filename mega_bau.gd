@@ -153,6 +153,9 @@ func _laternen() -> void:
 	for n in 8:
 		var t := (n + 0.5) / 8.0
 		teil("MALaterne", teile["MAStufe%d" % (n / 2)], M.auf_weg(3, t, 0.93), float(M.WEG[3][2]) + float(M.WEG[3][3]) * t, INNEN, "lats%d" % n)
+	for k in teile:
+		if k.begins_with("lat"):
+			teile[k].scale = Vector3.ONE * 1.5
 
 
 func zeig(name_: String, an: bool, auch_koerper := true) -> void:
