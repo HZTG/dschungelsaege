@@ -34,7 +34,7 @@ const SELFIE_POSE := 99
 const KAMERA_POSE := 98      # Figur hält die alte Kamera vors Gesicht (so sehen es die Freunde)
 const KAMERA_ORT := Vector3(0, 1.32, -0.52)
 const FREI_ZEIT := 180.0
-const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "": "Dschungel"}
+const MOTIV_NAME := {"selfie": "Selfie", "freund": "Freund", "kapi": "Kapi", "tier": "Begleiter", "affe": "Affe", "baum": "Baum", "gruppe": "Gruppenfoto", "": "Dschungel"}
 const SUCHER_ZEIT := 25.0
 
 var node: Node3D
@@ -464,11 +464,13 @@ func req_foto(bytes: PackedByteArray, m: String) -> void:
 	while al.size() > ALBUM_MAX:
 		raus.append(int(al.pop_front().id))
 	for r in raus:
-		if not (l + al).any(func(e): return int(e.id) == r):
+		if not (l + al).any(func(e): return int(e.id) == r) and not fk.team.rueck.braucht(r):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path("%s/%d.jpg" % [ORDNER, r]))
 	fw["liste"] = l
 	fw["album"] = al
 	main.prog["fotowand"] = fw
+	if m == "gruppe":
+		fk.team.foto_fertig(s, id)  # Update 161: kommt auch ins Erinnerungsbuch
 	bild.rpc(id, bytes)
 	main.sync_prog.rpc(main.prog)
 	if m != "":
@@ -500,7 +502,7 @@ func bild(id: int, bytes: PackedByteArray) -> void:
 		return
 	bilder[id] = ImageTexture.create_from_image(img)
 	for alt_id in bilder.keys():  # Bilder, die nirgends mehr kleben, aus dem Speicher
-		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id):
+		if alt_id != id and not (liste() + album()).any(func(e): return int(e.id) == alt_id) and not fk.team.rueck.braucht(alt_id):
 			bilder.erase(alt_id)
 	sig = ""
 	if album_offen:

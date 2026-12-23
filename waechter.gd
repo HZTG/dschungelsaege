@@ -228,6 +228,7 @@ func on_fell(s: Dictionary, who: String) -> void:
 		txt += "  Die Hecke geht auf, sobald ihr Holzfäller-Level %d habt." % main.lvl_fuer_zone(nz)
 	else:
 		txt += "  Die Hecke zu Zone %d ist offen, hin und [E]!" % nz
+	main.funktionen.kapitel.riese_faellt(s.pos, nz)  # Update 162
 	main._send_team(0, txt)
 
 
