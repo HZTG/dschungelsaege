@@ -1,0 +1,1423 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 177
+Bäume: 222430  ms: 6100
+Welt gebaut in 11227 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8394' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8395' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8396' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8397' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8398' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8393' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8448' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8449' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8450' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8451' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8452' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8447' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+SIMBOT start geld=0 zone=1
+MELD|1|klein||Neu im Sammelbuch: Coconut|
+MELD|1|klein||MEISTERSCHLAG! Holzfäller84 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!|
+SIMBOT NEU 0.01 Std Zone 1: Bau schmiede (nach 1 min)
+SIMBOT NEU 0.01 Std Zone 1: Upgrade Scharfe Schneide (nach 0 min)
+MELD|1|klein||Fertig gebaut: Smithy!|
+MELD|1|klein||Neu im Sammelbuch: Axe Shard|
+MELD|1|klein||Geschliffen!  Schaden 6.8 → 7.7|
+MELD|1|klein||Du bist ganz voll Sägemehl! Spring zweimal schnell hintereinander, dann schüttelst du es ab.|
+SIMBOT NEU 0.07 Std Zone 1: Bau lager (nach 3 min)
+MELD|1|klein||Opas Auftrag geschafft! +360 Geld. Opa hat schon den nächsten.|
+SIMBOT NEU 0.08 Std Zone 1: Upgrade Extra-Taschen (nach 1 min)
+SIMBOT NEU 0.08 Std Zone 1: Upgrade Feiner Schliff (nach 0 min)
+MELD|1|klein||Fertig gebaut: Wood Store!|
+MELD|1|klein||Ein Affe hat Holzfäller84 ein Holz geklaut! Hau oder schiess ihn!|
+MELD|1|klein||Opas Auftrag geschafft! +382 Geld. Opa hat schon den nächsten.|
+MELD|1|klein||Neu im Sammelbuch: Melon|
+SIMBOT NEU 0.11 Std Zone 1: Bau rucksack (nach 2 min)
+MELD|1|klein||Ein GOLDBAUM ist in Zone 1 erschienen! Folgt dem goldenen Lichtstrahl!|
+MELD|1|klein||Neu im Sammelbuch: Mystery Crate|
+MELD|1|klein||GROSSAUFTRAG GESCHAFFT! 50 Stämme verkauft. +1.68 K Geld und eine Fundkiste für jeden!|
+SIMBOT NEU 0.13 Std Zone 1: Bau muehle (nach 1 min)
+SIMBOT NEU 0.13 Std Zone 1: Upgrade Flinke Stiefel (nach 0 min)
+MELD|1|klein||Fertig gebaut: Backpack Shop!|
+MELD|1|klein||MEISTERSCHLAG! Holzfäller84 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!|
+MELD|1|klein||Fertig gebaut: Sawmill!|
+MELD|1|klein||Eine Goldkiste ist aus der Krone gefallen!|
+MELD|1|klein||Opas Auftrag geschafft! +595 Geld. Opa hat schon den nächsten.|
+SIMBOT NEU 0.20 Std Zone 1: Bau erfinder (nach 4 min)
+MELD|1|klein||Fertig gebaut: Builder's Hut!|
+MELD|1|klein||AUFGABE GESCHAFFT: Fälle 69 Bäume! Hol dir die Belohnung im Rucksack [Tab].|
+SIMBOT NEU 0.23 Std Zone 1: Upgrade Schneller Schwung (nach 2 min)
+MELD|1|klein||Ein Affe hat Holzfäller84 ein Holz geklaut! Hau oder schiess ihn!|
+MELD|1|klein||Veredelt!  Schaden 9.2 → 10|
+MELD|1|klein||Opas Auftrag geschafft! +680 Geld. Opa hat schon den nächsten.|
+MELD|1|klein||Opas Auftrag geschafft! +680 Geld. Opa hat schon den nächsten.|
+MELD|1|klein||AUFGABE GESCHAFFT: Liefere 138 Holz ab! Hol dir die Belohnung im Rucksack [Tab].|
+SIMBOT NEU 0.29 Std Zone 1: Bau werkstatt (nach 3 min)
+MELD|1|klein||Neu im Sammelbuch: Lucky Card|
+MELD|1|klein||Fertig gebaut: Workshop!|
+SIMBOT NEU 0.36 Std Zone 1: Upgrade Lernfähig (nach 4 min)
+MELD|1|klein||Neu im Sammelbuch: Temple Jewel|
+MELD|1|gross|LEVEL 2!|+238 Geld,  +1 Werte-Punkt ([O])  ·  Zone 2 ist jetzt erlaubt!|
+MELD|1|klein||Opas Auftrag geschafft! +714 Geld. Opa hat schon den nächsten.|
+MELD|1|klein||Neu im Sammelbuch: Obsidian|
+MELD|1|klein||Neu im Sammelbuch: Golden Fruit|
+MELD|1|klein||Opas Auftrag geschafft! +714 Geld. Opa hat schon den nächsten.|
+MELD|2|klein||Holzfäller84 hat den Weg in Zone 2 (Kiefernhain) gekauft!|
+MELD|2|klein||Neue Bauplätze im Camp: Holzhof und Helfer-Markt. Danach kommt mehr.|
+MELD|2|klein||Holzfäller84 hat einen größeren Rucksack gekauft!|
+MELD|2|klein||Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben.|
+MELD|2|klein||Heute steht im Camp etwas Komisches herum. Findest du es?|
+SIMBOT NEU 0.56 Std Zone 2: Zone 2 (nach 12 min)
+SIMBOT ZONE 2 nach 0.56 Std (lvl 1, werkzeug 3 Holzaxt, rucksack 21)
+MELD|2|klein||Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 3! Erst wenn er fällt, geht es weiter (Kompass: Wächter).|
+MELD|2|klein||NEU IM SAMMELBUCH: Kiefer!  (+2% Geld für immer, jetzt +12%)|
+MELD|2|klein||Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1150 von Holzfäller84|
+MELD|2|klein||WINTER-PFAD Stufe 10/10: 3 x Fundkiste für jeden!|
+MELD|2|klein||ROLLE FÄLLER: Stufe 7!  +1 % Schaden|
+MELD|2|klein||Neues Blatt fürs Album: Kiefer (junger Baum).|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1175 von Holzfäller84|
+MELD|2|klein||Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Keine Zeit? Sie wartet im Rucksack, bis du sie ziehst.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1200 von Holzfäller84|
+MELD|2|klein||Ein Ferkel hat dich angerempelt! Es rollt deinen Stamm davon. Hinterher oder Lärm-Topf!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1225 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1250 von Holzfäller84|
+MELD|2|klein||Opas Auftrag geschafft! +1.48 K Geld. Opa hat schon den nächsten.|
+MELD|2|klein||Opas Axt hat sich an das Holz von Zone 2 gewöhnt. Sie ist jetzt stärker.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1275 von Holzfäller84|
+MELD|2|klein||MEISTERSCHAFT: Kiefernhain-Holz ★  (+5 % Holzwert)|
+MELD|2|klein||BOSS-ALARM! Opa Eiche ist in Zone 1 erwacht! Alle hin, sonst heilt er sich!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1300 von Holzfäller84|
+MELD|2|klein||ROLLE TRÄGER: Stufe 9!  +1 % schneller laufen|
+MELD|2|klein||Holz-Güte: 0 prächtig (x2), 9 schön (x1,4), 12 normal, 0 rissig.|
+MELD|2|klein||Bernstein-Sichel zerlegt: +8 Axt-Splitter|
+MELD|2|klein||Bot lässt bauen: Lumber Yard|
+SIMBOT NEU 0.63 Std Zone 2: Bau holzhof (nach 4 min)
+MELD|2|klein||Holzfäller84 hat Neue Axt: Stahlaxt gekauft!|
+SIMBOT NEU 0.63 Std Zone 2: Stahlaxt (nach 0 min)
+MELD|2|klein||Opas Auftrag geschafft! +1.67 K Geld. Opa hat schon den nächsten.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1325 von Holzfäller84|
+MELD|2|klein||10.0 K Geld verdient!  Bonus +450|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1350 von Holzfäller84|
+MELD|2|klein||Eure Axt "Berta" ist jetzt Level 10!  +3 % Schaden für immer.|
+MELD|2|klein||Neues Blatt fürs Album: Kiefer (dicker Baum).|
+MELD|2|klein||Fertig gebaut: Lumber Yard!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1375 von Holzfäller84|
+MELD|2|klein||Neues Blatt fürs Album: Kiefer (normaler Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!|
+MELD|2|klein||Holzfäller84 hat eine Tagebuch-Seite gefunden! (1 / 12)  [J] lesen. +1 % Geld für immer.|
+MELD|2|gross|TAGEBUCH-SEITE 1|Drücke [J] zum Lesen|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1400 von Holzfäller84|
+MELD|2|klein||LEVEL 3!  +583 Geld,  +1 Werte-Punkt ([O])|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1425 von Holzfäller84|
+MELD|2|klein||Ein Ferkel hat dich angerempelt! Es rollt deinen Stamm davon. Hinterher oder Lärm-Topf!|
+MELD|2|gross|GOLDREGEN|Goldene Blätter fallen vom Himmel. Sammelt das Goldholz ein!|
+MELD|2|klein||Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!|
+MELD|2|klein||NEUER REKORD!  Meistes Geld auf einmal: 1.87 K von Holzfäller84|
+MELD|2|klein||Holz-Güte: 0 prächtig (x2), 9 schön (x1,4), 14 normal, 0 rissig.|
+MELD|2|klein||Holzfäller84 lässt bauen: Workbench|
+SIMBOT NEU 0.68 Std Zone 2: Ausbau werkbank 1 (nach 3 min)
+SIMBOT NEU 0.68 Std Zone 2: Upgrade Sprungfedern (nach 0 min)
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1450 von Holzfäller84|
+MELD|2|klein||Das Ereignis ist vorbei.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1475 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1500 von Holzfäller84|
+MELD|2|klein||Workbench ist jetzt Stufe 2!|
+MELD|2|klein||Holz-Güte: 0 prächtig (x2), 12 schön (x1,4), 11 normal, 0 rissig.|
+SIMBOT NEU 0.71 Std Zone 2: Upgrade Doppel-Stamm (nach 2 min)
+MELD|2|klein||Bot lässt bauen: Campfire Boards|
+SIMBOT NEU 0.71 Std Zone 2: Bau platz (nach 0 min)
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1525 von Holzfäller84|
+MELD|2|klein||ROLLE FÄLLER: Stufe 8!  +1 % Schaden|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1550 von Holzfäller84|
+MELD|2|klein||Tipp: Kommt ein Update, musst du das Spiel nicht schließen. Esc drücken und "Jetzt updaten" wählen!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1575 von Holzfäller84|
+MELD|2|klein||Fertig gebaut: Campfire Boards!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1600 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1625 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1650 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1675 von Holzfäller84|
+MELD|2|klein||Opas Auftrag geschafft! +1.94 K Geld. Opa hat schon den nächsten.|
+MELD|2|klein||ROLLE TRÄGER: Stufe 10!  +1 % schneller laufen|
+MELD|2|klein||Holzfäller84 ist jetzt Meister-Träger!|
+MELD|2|klein||Holz-Güte: 0 prächtig (x2), 11 schön (x1,4), 14 normal, 0 rissig.|
+MELD|2|klein||Holzfäller84 lässt bauen: Sawmill|
+SIMBOT NEU 0.77 Std Zone 2: Ausbau muehle 1 (nach 4 min)
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1700 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1725 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1750 von Holzfäller84|
+MELD|2|klein||Der sture Baum ist gefallen. Beleidigt! Seine Knubbelnase liegt noch da.|
+MELD|2|klein||NEU IM SAMMELBUCH: Knubbelnase!  (+2% Geld für immer, jetzt +14%)|
+MELD|2|klein||Knubbelnase eingesammelt! [Tab] Rucksack|
+MELD|2|klein||Eure Axt "Berta" ist jetzt Level 11!  +3 % Schaden für immer.|
+MELD|2|klein||NEU IM SAMMELBUCH: Goldene Frucht!  (+2% Geld für immer, jetzt +16%)|
+MELD|2|klein||Goldene Frucht eingesammelt! [Tab] Rucksack|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1775 von Holzfäller84|
+MELD|2|klein||MEISTERSCHAFT: Kiefernhain-Holz ★★  (+5 % Holzwert)|
+MELD|2|klein||Sawmill ist jetzt Stufe 2!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1800 von Holzfäller84|
+MELD|2|klein||Opas Auftrag geschafft! +2.03 K Geld. Opa hat schon den nächsten.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1825 von Holzfäller84|
+MELD|2|gross|SONNENFINSTERNIS|Der Mond schiebt sich vor die Sonne! Im Wald gehen Blumen auf, die man sonst nie sieht. Und alle bekommen den Nachtschicht-Bonus.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1850 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1875 von Holzfäller84|
+MELD|2|klein||Holz-Güte: 0 prächtig (x2), 12 schön (x1,4), 13 normal, 0 rissig.|
+SIMBOT NEU 0.84 Std Zone 2: Upgrade Lange Wirkung (nach 4 min)
+MELD|2|klein||Bot lässt bauen: Helper Market|
+SIMBOT NEU 0.84 Std Zone 2: Bau huette (nach 0 min)
+SIMBOT NEU 0.84 Std Zone 2: Upgrade Wucht-Treffer (nach 0 min)
+MELD|2|klein||Das Ereignis ist vorbei.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1900 von Holzfäller84|
+MELD|2|klein||Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1925 von Holzfäller84|
+MELD|2|klein||Fertig gebaut: Helper Market!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1950 von Holzfäller84|
+MELD|2|klein||ROLLE FÄLLER: Stufe 9!  +1 % Schaden|
+MELD|2|klein||Kiefern-Beil zerlegt: +1 Axt-Splitter|
+MELD|2|klein||NEU IM SAMMELBUCH: Waschbär!  (+2% Geld für immer, jetzt +18%)|
+MELD|2|klein||Rosi gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.|
+MELD|2|klein||Rosi fällt jetzt Bäume in Zone 2.|
+MELD|2|klein||NEU IM SAMMELBUCH: Holz-Golem!  (+2% Geld für immer, jetzt +20%)|
+MELD|2|klein||Hilde gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.|
+MELD|2|klein||Hilde fällt jetzt Bäume in Zone 2.|
+MELD|2|klein||Deine Helfer kommen und sammeln das Holz vom Boden ein.|
+MELD|2|klein||Goldene Frucht eingesammelt! [Tab] Rucksack|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 1975 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2000 von Holzfäller84|
+MELD|2|klein||NEU IM SAMMELBUCH: Schatzkarte!  (+2% Geld für immer, jetzt +22%)|
+MELD|2|klein||Schatzkarte eingesammelt! [Tab] Rucksack|
+MELD|2|klein||Feierabend! Die Helfer sitzen jetzt am Lagerfeuer.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2025 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2050 von Holzfäller84|
+MELD|2|klein||Holz-Güte: 0 prächtig (x2), 7 schön (x1,4), 18 normal, 0 rissig.|
+MELD|2|klein||Holzfäller84 lässt bauen: Helper Market|
+SIMBOT NEU 0.92 Std Zone 2: Ausbau huette 1 (nach 5 min)
+SIMBOT NEU 0.92 Std Zone 2: Upgrade Rückenwind (nach 0 min)
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2075 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2100 von Holzfäller84|
+MELD|2|klein||Opas Auftrag geschafft! +2.24 K Geld. Opa hat schon den nächsten.|
+MELD|2|klein||Helper Market ist jetzt Stufe 2!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2125 von Holzfäller84|
+MELD|2|klein||Holzfäller84 lässt bauen: Backpack Shop|
+SIMBOT NEU 0.95 Std Zone 2: Ausbau rucksack 1 (nach 2 min)
+MELD|2|klein||Tipp: In deinem Forst neben dem Haus pflanzt du Setzlinge. Sie wachsen nur, wenn die Erde nass ist: Kanne am Wasserfass füllen und gießen!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2150 von Holzfäller84|
+MELD|2|klein||Backpack Shop ist jetzt Stufe 2!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2175 von Holzfäller84|
+MELD|2|klein||Opas Auftrag geschafft! +2.24 K Geld. Opa hat schon den nächsten.|
+MELD|2|klein||Holz-Güte: 0 prächtig (x2), 13 schön (x1,4), 12 normal, 0 rissig.|
+MELD|2|klein||Horst gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.|
+MELD|2|klein||Horst fällt jetzt Bäume in Zone 2.|
+MELD|2|klein||Bot lässt bauen: Wardrobe|
+SIMBOT NEU 0.98 Std Zone 2: Bau schrank (nach 2 min)
+MELD|2|gross|ERDBEBEN|Die Erde bebt! Bäume rund um euch werden locker und brauchen nur noch halb so viele Schläge.|
+MELD|2|klein||Eure Axt "Berta" ist jetzt Level 12!  +3 % Schaden für immer.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2200 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2225 von Holzfäller84|
+MELD|2|klein||Fertig gebaut: Wardrobe!|
+SIMBOT axt=Selten z2 +3
+SIMBOT h=1 zone=2 lvl=2 geld=218 werkzeug=5 Stahlaxt rucksack=29 muehle=6 helfer=3 baeume=374 schlaege/baum=6.0 verkauf/min=469 sonst/min=305
+SIMBOT VERDIENT h=1 gesamt=20802 preis1=37.28
+SIMBOT HELFER h=1 zone=2 crew=3 helfer/min=4.5 verkauf/min=469 sonst/min=305 anteil=0.6% ["faeller L1", "faeller L1", "faeller L1"]
+MESS alt 1.419 neu 1.424 max alt 2.07 neu 2.00
+SIMBOT SONST h=1 5x 2.00 K, 4x 700, 1x 1.50 K, 3x 200, 1x 600, 2x 250
+MELD|2|klein||Rosi ist jetzt Level 2 und arbeitet etwas schneller.|
+MELD|2|klein||Holzfäller84 hat jetzt einen längeren Bart! (Stufe 1)|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2250 von Holzfäller84|
+MELD|2|klein||Goldener Bart zerlegt: +1 Axt-Splitter|
+MELD|2|klein||Hilde ist jetzt Level 2 und arbeitet etwas schneller.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2275 von Holzfäller84|
+MELD|2|klein||Horst ist jetzt Level 2 und arbeitet etwas schneller.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2300 von Holzfäller84|
+MELD|2|klein||ROLLE FÄLLER: Stufe 10!  +1 % Schaden|
+MELD|2|klein||Holzfäller84 ist jetzt Meister-Fäller!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2325 von Holzfäller84|
+MELD|2|klein||ROLLE TRÄGER: Stufe 11!  +1 % schneller laufen|
+MELD|2|klein||Holz-Güte: 0 prächtig (x2), 14 schön (x1,4), 15 normal, 0 rissig.|
+MELD|2|klein||Lava-Schnitter zerlegt: +1 Axt-Splitter|
+MELD|2|klein||Tipp: [X] wirft die Axt, sie bleibt im Stamm stecken. Nochmal [X]: sie fliegt zurück und trifft unterwegs noch mehr Bäume!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2350 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2375 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2400 von Holzfäller84|
+MELD|2|klein||Holzfäller84 lässt bauen: Smithy|
+SIMBOT NEU 1.10 Std Zone 2: Ausbau schmiede 1 (nach 7 min)
+MELD|2|klein||Feierabend! Die Helfer sitzen jetzt am Lagerfeuer.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2425 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2450 von Holzfäller84|
+MELD|2|klein||Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.|
+MELD|2|klein||Smithy ist jetzt Stufe 2!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2475 von Holzfäller84|
+MELD|2|gross|DSCHUNGELREGEN|Überall spriessen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.|
+MELD|2|klein||NEU IM SAMMELBUCH: Dschungel-Pilz!  (+2% Geld für immer, jetzt +24%)|
+MELD|2|klein||Dschungel-Pilz eingesammelt! [Tab] Rucksack|
+MELD|2|klein||Holz-Güte: 0 prächtig (x2), 13 schön (x1,4), 16 normal, 0 rissig.|
+MELD|2|klein||Bot lässt bauen: Photo Wall|
+SIMBOT NEU 1.13 Std Zone 2: Bau fotowand (nach 2 min)
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2500 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2525 von Holzfäller84|
+MELD|2|klein||Fertig gebaut: Photo Wall!|
+MELD|2|klein||Tipp: Schau einen Baum an und drück [E]: du ritzt deinen Namen in die Rinde. Wer den Baum fällt, kriegt doppeltes Holzgeld.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2550 von Holzfäller84|
+MELD|2|klein||Opas Auftrag geschafft! +2.34 K Geld. Opa hat schon den nächsten.|
+MELD|2|klein||Holz-Güte: 1 prächtig (x2), 16 schön (x1,4), 10 normal, 0 rissig.|
+SIMBOT NEU 1.16 Std Zone 2: Upgrade Gute Laune (nach 2 min)
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2575 von Holzfäller84|
+MELD|2|gross|LEVEL 4!|+779 Geld,  +1 Werte-Punkt ([O])  ·  Zone 3 ist jetzt erlaubt!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2600 von Holzfäller84|
+MELD|2|klein||ROLLE TRÄGER: Stufe 12!  +1 % schneller laufen|
+MELD|2|klein||Holz-Güte: 0 prächtig (x2), 17 schön (x1,4), 10 normal, 0 rissig.|
+SIMBOT NEU 1.19 Std Zone 2: Upgrade Nachtzuschlag (nach 2 min)
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2625 von Holzfäller84|
+MELD|2|klein||Ein Riesenbaum! Allein geht es sehr langsam. Holt jemanden dazu: zu zweit seid ihr dreimal so schnell!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2650 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2675 von Holzfäller84|
+MELD|2|klein||Imker Bruno wartet am Holzhof-Tor und will Bambus-Stämme (Zone 1).|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2700 von Holzfäller84|
+MELD|2|klein||Der WÄCHTER zieht einen WURZEL-SCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.|
+MELD|2|klein||Holzfäller84 zerschlägt einen Wurzel-Knoten! Noch 1.|
+MELD|2|klein||Der Wurzel-Schild ist weg! Jetzt alle an den Stamm!|
+MELD|2|klein||Horst ist jetzt Level 3 und arbeitet etwas schneller.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2725 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2750 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2775 von Holzfäller84|
+MELD|2|klein||Der WÄCHTER zieht einen WURZEL-SCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.|
+MELD|2|klein||Holzfäller84 zerschlägt einen Wurzel-Knoten! Noch 1.|
+MELD|2|klein||Der Wurzel-Schild ist weg! Jetzt alle an den Stamm!|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2800 von Holzfäller84|
+MELD|2|klein||Rosi ist jetzt Level 3 und arbeitet etwas schneller.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2825 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2850 von Holzfäller84|
+MELD|2|klein||Der WÄCHTER zieht einen WURZEL-SCHILD hoch! Wurzelhacker an die 1 Knoten, Fäller bleiben am Stamm.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2875 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2900 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2925 von Holzfäller84|
+MELD|2|klein||Der WÄCHTER zieht einen WURZEL-SCHILD hoch! Wurzelhacker an die 1 Knoten, Fäller bleiben am Stamm.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2950 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 2975 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 3000 von Holzfäller84|
+MELD|2|klein||WOCHEN-ZIEL GESCHAFFT: Besondere Bäume fällen! Jeder bekommt eine Axt-Truhe und eine Goldene Frucht.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 3025 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 3050 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 3075 von Holzfäller84|
+MELD|2|klein||Hilde ist jetzt Level 3 und arbeitet etwas schneller.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 3100 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 3125 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 3150 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 3175 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 3200 von Holzfäller84|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 3225 von Holzfäller84|
+MELD|2|klein||Deine Kiefern-Beil ist schon stärker. Aus dem Fund werden Axt-Splitter.|
+MELD|2|klein||NEU IM SAMMELBUCH: Wächter-Baum gefällt!  (+2% Geld für immer, jetzt +26%)|
+MELD|2|klein||Der WÄCHTER von Zone 3 ist gefallen! Letzter Schlag: Holzfäller84. +2.34 K Geld!  Die Hecke zu Zone 3 ist offen, hin und [E]!|
+SIMBOT NEU 1.28 Std Zone 2: Wächter (nach 5 min)
+SIMBOT 1.28 Std: Wächter vor Zone 3 gefällt
+MELD|2|klein||Holzfäller84 hat eine Tagebuch-Seite gefunden! (2 / 12)  [J] lesen. +1 % Geld für immer.|
+MELD|2|gross|TAGEBUCH-SEITE 2|Drücke [J] zum Lesen|
+MELD|2|gross|ERDBEBEN|Die Erde bebt! Bäume rund um euch werden locker und brauchen nur noch halb so viele Schläge.|
+MELD|2|klein||ROLLE FÄLLER: Stufe 11!  +1 % Schaden|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 3250 von Holzfäller84|
+MELD|2|klein||Tipp: Opa Ewald sitzt am Lagerfeuer. Er erzählt die Dschungel-Sage, gibt Aufträge und nachts Lagerfeuer-Geschichten.|
+MELD|2|klein||NEU IM SAMMELBUCH: Banane!  (+2% Geld für immer, jetzt +28%)|
+MELD|2|klein||Banane eingesammelt! [Tab] Rucksack|
+MELD|2|klein||Opas Auftrag geschafft! +2.34 K Geld. Opa hat schon den nächsten.|
+MELD|2|klein||NEUER REKORD!  Längste Combo: 3275 von Holzfäller84|
+MELD|2|klein||Holz-Güte: 0 prächtig (x2), 16 schön (x1,4), 13 normal, 0 rissig.|
+MELD|3|klein||Neuer Fenster-Look: Bambus! Einstellungen, Reiter Grafik.|
+MELD|3|klein||Holzfäller84 hat den Weg in Zone 3 (Farn-Senke) gekauft!|
+MELD|3|klein||Neue Bauplätze im Camp: Angelteich und Garage. Danach kommt mehr.|
+MELD|3|klein||Am Lagerfeuer steht jetzt ein Mikrofon. Sing mit der Band, die Frösche geben Noten!|
+SIMBOT NEU 1.32 Std Zone 3: Zone 3 (nach 3 min)
+SIMBOT ZONE 3 nach 1.32 Std (lvl 3, werkzeug 5 Stahlaxt, rucksack 29)
+MELD|3|klein||Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 4! Erst wenn er fällt, geht es weiter (Kompass: Wächter).|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3300 von Holzfäller84|
+MELD|3|klein||NEU IM SAMMELBUCH: Baumfarn!  (+2% Geld für immer, jetzt +30%)|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3325 von Holzfäller84|
+MELD|3|klein||Eure Axt "Berta" ist jetzt Level 13!  +3 % Schaden für immer.|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3350 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3375 von Holzfäller84|
+MELD|3|klein||Neues Blatt fürs Album: Baumfarn (junger Baum).|
+MELD|3|klein||Eine Goldkiste ist aus der Krone gefallen!|
+MELD|3|klein||Neues Blatt fürs Album: Baumfarn (normaler Baum).|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3400 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3425 von Holzfäller84|
+MELD|3|klein||Opas Axt hat sich an das Holz von Zone 3 gewöhnt. Sie ist jetzt stärker.|
+MELD|3|klein||Opas Auftrag geschafft! +1.60 K Geld. Opa hat schon den nächsten.|
+MELD|3|klein||Holz-Güte: 0 prächtig (x2), 14 schön (x1,4), 15 normal, 0 rissig.|
+MELD|3|klein||Dschungel-Zahn zerlegt: +15 Axt-Splitter|
+MELD|3|klein||Kristall-Sichel zerlegt: +4 Axt-Splitter|
+MELD|3|klein||Kiefern-Beil zerlegt: +8 Axt-Splitter|
+MELD|3|klein||Rosi fällt jetzt Bäume in Zone 3.|
+MELD|3|klein||Hilde fällt jetzt Bäume in Zone 3.|
+MELD|3|klein||Horst fällt jetzt Bäume in Zone 3.|
+MELD|3|klein||Bot lässt bauen: Fishing Pond|
+SIMBOT NEU 1.37 Std Zone 3: Bau teich (nach 3 min)
+SIMBOT NEU 1.37 Std Zone 3: Upgrade Super-Magnet (nach 0 min)
+SIMBOT NEU 1.37 Std Zone 3: Upgrade Domino-Kraft (nach 0 min)
+SIMBOT NEU 1.37 Std Zone 3: Upgrade Glücks-Bündel (nach 0 min)
+MELD|3|klein||Dschungel-Pilz eingesammelt! [Tab] Rucksack|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3450 von Holzfäller84|
+MELD|3|klein||MEISTERSCHAFT: Farn-Senke-Holz ★  (+5 % Holzwert)|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3475 von Holzfäller84|
+MELD|3|klein||Holz-Kurs: Tagesangebot heute Kiefer, +25 % beim Verkaufen!|
+MELD|3|klein||Fertig gebaut: Fishing Pond!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3500 von Holzfäller84|
+MELD|3|gross|ERDBEBEN|Die Erde bebt! Bäume rund um euch werden locker und brauchen nur noch halb so viele Schläge.|
+MELD|3|klein||Ein JUWELENBAUM ist in Zone 1 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!|
+MELD|3|klein||BÖRSEN-GLOCKE!  Bambus ist plötzlich x1.60 wert. Schnell verkaufen!|
+MELD|3|klein||Holzmarkt: Bambus ist gerade heiß begehrt (x1.35)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3525 von Holzfäller84|
+MELD|3|klein||ROLLE TRÄGER: Stufe 13!  +1 % schneller laufen|
+MELD|3|klein||Holz-Güte: 0 prächtig (x2), 17 schön (x1,4), 18 normal, 0 rissig.|
+SIMBOT NEU 1.42 Std Zone 3: Upgrade Angel-Ruhe (nach 3 min)
+MELD|3|klein||Holzfäller84 hat Reittier Kapi gekauft!|
+SIMBOT NEU 1.42 Std Zone 3: Transport kapi (nach 0 min)
+MELD|3|klein||ERFOLG: Reiter!  +455|
+MELD|3|klein||Opas Auftrag geschafft! +1.82 K Geld. Opa hat schon den nächsten.|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3550 von Holzfäller84|
+MELD|3|klein||Tipp: Im Pausenmenü (Esc) unter "Mein Look" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3575 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3600 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3625 von Holzfäller84|
+MELD|3|klein||Holz-Güte: 0 prächtig (x2), 22 schön (x1,4), 16 normal, 0 rissig.|
+MELD|3|klein||Bernstein-Sichel zerlegt: +1 Axt-Splitter|
+SIMBOT NEU 1.46 Std Zone 3: Upgrade Trupp-Geduld (nach 2 min)
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3650 von Holzfäller84|
+MELD|3|klein||Der sture Baum ist gefallen. Beleidigt! Seine Knubbelnase liegt noch da.|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3675 von Holzfäller84|
+MELD|3|klein||Knubbelnase eingesammelt! [Tab] Rucksack|
+MELD|3|klein||Ein Tukan sitzt auf deinem Rucksack und pickt Späne vom Holz! Lärm-Topf oder Spritze!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3700 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3725 von Holzfäller84|
+MELD|3|klein||ROLLE FÄLLER: Stufe 12!  +1 % Schaden|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3750 von Holzfäller84|
+MELD|3|klein||Ein Tukan sitzt auf deinem Rucksack und pickt Späne vom Holz! Lärm-Topf oder Spritze!|
+MELD|3|klein||Opas Auftrag geschafft! +1.97 K Geld. Opa hat schon den nächsten.|
+MELD|3|klein||Holz-Güte: 1 prächtig (x2), 25 schön (x1,4), 14 normal, 0 rissig.|
+SIMBOT NEU 1.51 Std Zone 3: Upgrade Affenfreund (nach 3 min)
+MELD|3|klein||Bot lässt bauen: Pet House|
+SIMBOT NEU 1.51 Std Zone 3: Bau tierhaus (nach 0 min)
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3775 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3800 von Holzfäller84|
+MELD|3|klein||MEISTERSCHAFT: Farn-Senke-Holz ★★  (+5 % Holzwert)|
+MELD|3|klein||Tipp: Am Karren-Stand beim Holzlager steht deine Schubkarre. Schieb sie durch den Wald, Stämme hüpfen von selbst rein. Aber nicht zu schnell um die Kurven!|
+MELD|3|klein||Fertig gebaut: Pet House!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3825 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3850 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3875 von Holzfäller84|
+MELD|3|klein||ROLLE TRÄGER: Stufe 14!  +1 % schneller laufen|
+MELD|3|klein||Holz-Güte: 0 prächtig (x2), 19 schön (x1,4), 23 normal, 0 rissig.|
+SIMBOT NEU 1.57 Std Zone 3: Upgrade Feilscher (nach 4 min)
+MELD|3|klein||BÖRSEN-GLOCKE!  Kiefer ist plötzlich x1.60 wert. Schnell verkaufen!|
+MELD|3|gross|NEBELTAG|Dichter Nebel! Der Händler zahlt 30 % mehr für alles Holz. Bleibt zusammen.|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3900 von Holzfäller84|
+MELD|3|klein||Holzmarkt: Kiefer ist gerade heiß begehrt (x1.35)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3925 von Holzfäller84|
+MELD|3|klein||Opas Auftrag geschafft! +2.05 K Geld. Opa hat schon den nächsten.|
+MELD|3|klein||Holz-Kurs: Tagesangebot heute Baumfarn, +25 % beim Verkaufen!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3950 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 3975 von Holzfäller84|
+MELD|3|klein||Horst ist jetzt Level 4 und arbeitet etwas schneller.|
+MELD|3|klein||Holzmarkt: Kiefer ist gerade heiß begehrt (x1.34)!|
+MELD|3|klein||WOCHEN-ZIEL GESCHAFFT: Stämme abliefern! Jeder bekommt eine Axt-Truhe und eine Goldene Frucht.|
+MELD|3|klein||Holz-Güte: 0 prächtig (x2), 21 schön (x1,4), 21 normal, 0 rissig.|
+MELD|3|klein||Kristall-Sichel zerlegt: +4 Axt-Splitter|
+SIMBOT NEU 1.62 Std Zone 3: Upgrade Trupp-Kraft (nach 3 min)
+SIMBOT NEU 1.62 Std Zone 3: Upgrade Combo-Meister (nach 0 min)
+SIMBOT NEU 1.62 Std Zone 3: Upgrade Langer Atem (nach 0 min)
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4000 von Holzfäller84|
+MELD|3|klein||Holzmarkt: Kiefer ist gerade heiß begehrt (x1.33)!|
+MELD|3|klein||Eure Axt "Berta" ist jetzt Level 14!  +3 % Schaden für immer.|
+MELD|3|klein||Tipp: Schmieden im Takt: Triff das grüne Feld genau, dann wird die Axt Meisterhaft. Bossbäume lassen manchmal seltene Äxte fallen.|
+MELD|3|klein||Holzmarkt: Kiefer ist gerade heiß begehrt (x1.28)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4025 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4050 von Holzfäller84|
+MELD|3|klein||Im Wald in the west steht ein Baum mit roter Fliege. Er sagt, er kennt Witze.|
+MELD|3|klein||Holzmarkt: Kiefer ist gerade heiß begehrt (x1.28)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4075 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4100 von Holzfäller84|
+MELD|3|klein||Holz-Güte: 3 prächtig (x2), 20 schön (x1,4), 19 normal, 0 rissig.|
+MELD|3|klein||Holzfäller84 hat Veredeln für die Axt gekauft!|
+MELD|3|klein||Veredelt!  Schaden 44 → 55|
+MELD|3|klein||Rosi ist jetzt Level 4 und arbeitet etwas schneller.|
+MELD|3|klein||ROLLE FÄLLER: Stufe 13!  +1 % Schaden|
+MELD|3|klein||Holzmarkt: Kiefer ist gerade heiß begehrt (x1.26)!|
+MELD|3|klein||BÖRSEN-GLOCKE!  Baumfarn ist plötzlich x1.60 wert. Schnell verkaufen!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4125 von Holzfäller84|
+MELD|3|klein||Holzmarkt: Baumfarn ist gerade heiß begehrt (x1.35)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4150 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4175 von Holzfäller84|
+MELD|3|klein||Holzmarkt: Baumfarn ist gerade heiß begehrt (x1.31)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4200 von Holzfäller84|
+MELD|3|gross|LEVEL 5!|+765 Geld + eine neue Axt für jeden,  +1 Werte-Punkt ([O])|
+MELD|3|gross|NEBELTAG|Dichter Nebel! Der Händler zahlt 30 % mehr für alles Holz. Bleibt zusammen.|
+MELD|3|klein||NEUER REKORD!  Meistes Geld auf einmal: 16.3 K von Holzfäller84|
+MELD|3|klein||ROLLE TRÄGER: Stufe 15!  +1 % schneller laufen|
+MELD|3|klein||Holz-Güte: 1 prächtig (x2), 22 schön (x1,4), 19 normal, 0 rissig.|
+MELD|3|klein||Bot lässt bauen: Bathhouse|
+SIMBOT NEU 1.73 Std Zone 3: Bau badehaus (nach 6 min)
+MELD|3|klein||Bot lässt bauen: Garage|
+SIMBOT NEU 1.73 Std Zone 3: Bau garage (nach 0 min)
+MELD|3|klein||Bot lässt bauen: Tavern|
+SIMBOT NEU 1.73 Std Zone 3: Bau taverne (nach 0 min)
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4225 von Holzfäller84|
+MELD|3|klein||Fertig gebaut: Bathhouse!|
+MELD|3|klein||Fertig gebaut: Garage!|
+MELD|3|klein||Fertig gebaut: Tavern!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4250 von Holzfäller84|
+MELD|3|klein||Tipp: Ein Bananen-Köder lockt die Affen weg vom Holz. Wer gerade Holz geklaut hat, lässt es für die Bananen fallen!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4275 von Holzfäller84|
+MELD|3|klein||DOMINO x2!  Holzfäller84 hat 2 Bäume auf einmal umgehauen!|
+MELD|3|klein||Holz-Güte: 1 prächtig (x2), 23 schön (x1,4), 18 normal, 0 rissig.|
+MELD|3|klein||Bot lässt bauen: Weather Station|
+SIMBOT NEU 1.78 Std Zone 3: Bau wetter (nach 3 min)
+MELD|3|klein||Bot lässt bauen: Garden Shop|
+SIMBOT NEU 1.78 Std Zone 3: Bau gaertnerei (nach 0 min)
+MELD|3|klein||Bot lässt bauen: Market Hall|
+SIMBOT NEU 1.78 Std Zone 3: Bau markthalle (nach 0 min)
+SIMBOT NEU 1.78 Std Zone 3: Upgrade Goldene Ernte (nach 0 min)
+SIMBOT NEU 1.78 Std Zone 3: Upgrade Treue Kunden (nach 0 min)
+MELD|3|klein||Holz-Kurs: Tagesangebot heute Bambus, +25 % beim Verkaufen!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4300 von Holzfäller84|
+MELD|3|klein||Neues Blatt fürs Album: Baumfarn (dicker Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!|
+MELD|3|klein||Fertig gebaut: Weather Station!|
+MELD|3|klein||Fertig gebaut: Garden Shop!|
+MELD|3|klein||Fertig gebaut: Market Hall!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4325 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4350 von Holzfäller84|
+MELD|3|klein||Deine Lava-Schnitter ist schon stärker. Aus dem Fund werden Axt-Splitter.|
+MELD|3|klein||Holzfäller84 lässt bauen: Garage|
+SIMBOT NEU 1.83 Std Zone 3: Ausbau garage 1 (nach 3 min)
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4375 von Holzfäller84|
+MELD|3|klein||Hilde ist jetzt Level 4 und arbeitet etwas schneller.|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4400 von Holzfäller84|
+MELD|3|klein||Garage ist jetzt Stufe 2!|
+MELD|3|klein||Tipp: Bau dir ein Zelt und drück [E]: dann ist es DEIN Zelt. Hängematte und Nickerchen geben mehr Schaden.|
+MELD|3|klein||Opas Auftrag geschafft! +2.38 K Geld. Opa hat schon den nächsten.|
+MELD|3|klein||DOMINO x2!  Holzfäller84 hat 2 Bäume auf einmal umgehauen!|
+MELD|3|klein||BÖRSEN-GLOCKE!  Bambus ist plötzlich x1.60 wert. Schnell verkaufen!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4425 von Holzfäller84|
+MELD|3|klein||Holzmarkt: Bambus ist gerade heiß begehrt (x1.35)!|
+MELD|3|klein||Holz-Güte: 1 prächtig (x2), 23 schön (x1,4), 18 normal, 0 rissig.|
+MELD|3|klein||Rosi fällt jetzt Bäume in Zone 3.|
+MELD|3|klein||Hilde fällt jetzt Bäume in Zone 3.|
+SIMBOT NEU 1.89 Std Zone 3: Upgrade Pilz-Trampolin (nach 4 min)
+MELD|3|klein||Bot lässt bauen: Weather Bet|
+SIMBOT NEU 1.89 Std Zone 3: Bau wette (nach 0 min)
+SIMBOT NEU 1.89 Std Zone 3: Upgrade Doppelsprung (nach 0 min)
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4450 von Holzfäller84|
+MELD|3|gross|GEWITTER|Blitze fällen Bäume! Steht nicht drunter... oder doch, für Domino!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4475 von Holzfäller84|
+MELD|3|klein||ROLLE FÄLLER: Stufe 14!  +1 % Schaden|
+MELD|3|klein||Opas Auftrag geschafft! +2.38 K Geld. Opa hat schon den nächsten.|
+MELD|3|klein||Fertig gebaut: Weather Bet!|
+MELD|3|klein||ROLLE TRÄGER: Stufe 16!  +1 % schneller laufen|
+MELD|3|klein||Holz-Güte: 3 prächtig (x2), 26 schön (x1,4), 13 normal, 0 rissig.|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4500 von Holzfäller84|
+MELD|3|klein||Deine Lava-Schnitter ist schon stärker. Aus dem Fund werden Axt-Splitter.|
+MELD|3|klein||ALLE 3 WOCHEN-ZIELE GESCHAFFT! Jeder bekommt eine epische Axt. Nächsten Montag gibt es neue Ziele.|
+MELD|3|klein||WOCHEN-ZIEL GESCHAFFT: Äxte finden! Jeder bekommt eine Axt-Truhe und eine Goldene Frucht.|
+MELD|3|klein||Deine Obsidian-Spalter ist schon stärker. Aus dem Fund werden Axt-Splitter.|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4525 von Holzfäller84|
+MELD|3|klein||Holzmarkt: Bambus ist gerade heiß begehrt (x1.27)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4550 von Holzfäller84|
+MELD|3|klein||Holzmarkt: Bambus ist gerade heiß begehrt (x1.31)!|
+MELD|3|klein||NEU IM SAMMELBUCH: Axt-Splitter!  (+2% Geld für immer, jetzt +32%)|
+MELD|3|klein||Axt-Splitter eingesammelt! [Tab] Rucksack|
+MELD|3|klein||Psst... auf jeder geheimen Lichtung ist eine Höhlenmalerei. Sie verrät, wo ein Schatz vergraben ist (X im Boden)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4575 von Holzfäller84|
+MELD|3|klein||Holz-Güte: 2 prächtig (x2), 24 schön (x1,4), 14 normal, 0 rissig.|
+MELD|3|klein||Obsidian-Spalter zerlegt: +4 Axt-Splitter|
+MELD|3|klein||Bernstein-Sichel zerlegt: +2 Axt-Splitter|
+MELD|3|klein||Banane eingesammelt! [Tab] Rucksack|
+MELD|3|klein||NEUER REKORD!  Größte Domino-Kette: 3 von Holzfäller84|
+MELD|3|klein||DOMINO x3!  Holzfäller84 hat 3 Bäume auf einmal umgehauen!|
+MELD|3|klein||Holzmarkt: Bambus ist gerade heiß begehrt (x1.29)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4600 von Holzfäller84|
+MELD|3|klein||Opa hat euch sein Notizbuch geschenkt. Mit [J] schlägst du es auf, da steht alles drin.|
+MELD|3|klein||Holz-Kurs: Tagesangebot heute Baumfarn, +25 % beim Verkaufen!|
+MELD|3|klein||Holzmarkt: Bambus ist gerade heiß begehrt (x1.28)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4625 von Holzfäller84|
+SIMBOT axt=Selten z3 +5
+SIMBOT h=2 zone=3 lvl=4 geld=3.32 K werkzeug=8 Stahlaxt rucksack=40 muehle=9 helfer=3 baeume=443 schlaege/baum=4.0 verkauf/min=1.81 K sonst/min=559
+SIMBOT VERDIENT h=2 gesamt=58907 preis1=39.69
+SIMBOT HELFER h=2 zone=3 crew=3 helfer/min=119 verkauf/min=1.81 K sonst/min=559 anteil=5.0% ["faeller L4", "faeller L4", "faeller L4"]
+MESS alt 1.640 neu 1.565 max alt 3.97 neu 3.27
+SIMBOT SONST h=2 6x 2.50 K, 4x 2.00 K, 1x 3.50 K, 1x 1.50 K, 1x 800, 1x 750
+MELD|3|klein||Holz-Güte: 2 prächtig (x2), 26 schön (x1,4), 12 normal, 0 rissig.|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4650 von Holzfäller84|
+MELD|3|klein||Holzmarkt: Bambus ist gerade heiß begehrt (x1.29)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4675 von Holzfäller84|
+MELD|3|klein||Holzmarkt: Bambus ist gerade heiß begehrt (x1.34)!|
+MELD|3|klein||BÖRSEN-GLOCKE!  Baumfarn ist plötzlich x1.60 wert. Schnell verkaufen!|
+MELD|3|klein||Holzmarkt: Baumfarn ist gerade heiß begehrt (x1.35)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4700 von Holzfäller84|
+MELD|3|klein||ROLLE TRÄGER: Stufe 17!  +1 % schneller laufen|
+MELD|3|klein||Holzfäller84 ist jetzt Altmeister-Träger!|
+MELD|3|klein||Holz-Güte: 2 prächtig (x2), 24 schön (x1,4), 14 normal, 0 rissig.|
+MELD|3|klein||Obsidian-Spalter zerlegt: +2 Axt-Splitter|
+SIMBOT NEU 2.05 Std Zone 3: Upgrade Zielauge (nach 10 min)
+MELD|3|gross|HOLZRAUSCH|60 Sekunden lang ist alles Holz DOPPELT so viel wert!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4725 von Holzfäller84|
+MELD|3|klein||ERFOLG: Kahlschlag!  +617|
+MELD|3|klein||Tipp: [P] nimmt die Foto-Kamera hoch, nochmal [P] macht das Foto. Es hängt dann an der Foto-Wand.|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4750 von Holzfäller84|
+MELD|3|klein||Holz-Güte: 1 prächtig (x2), 20 schön (x1,4), 19 normal, 0 rissig.|
+SIMBOT NEU 2.10 Std Zone 3: Upgrade Goldnase (nach 3 min)
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4775 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4800 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4825 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4850 von Holzfäller84|
+MELD|3|klein||MEISTERSCHAFT: Farn-Senke-Holz ★★★  (+5 % Holzwert)|
+MELD|3|klein||Holz-Güte: 0 prächtig (x2), 24 schön (x1,4), 16 normal, 0 rissig.|
+MELD|3|klein||ROLLE FÄLLER: Stufe 15!  +1 % Schaden|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4875 von Holzfäller84|
+MELD|3|klein||Tipp: An der Bank am Lagerfeuer warten bis zu 3 Bewerber. Alle 2 Minuten kommt ein neuer, wenn Platz ist.|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4900 von Holzfäller84|
+MELD|3|klein||Eure Axt "Berta" ist jetzt Level 15!  +3 % Schaden für immer.|
+MELD|3|gross|ERDBEBEN|Die Erde bebt! Bäume rund um euch werden locker und brauchen nur noch halb so viele Schläge.|
+MELD|3|klein||Opas Auftrag geschafft! +2.47 K Geld. Opa hat schon den nächsten.|
+MELD|3|gross|LEVEL 6!|+822 Geld,  +1 Werte-Punkt ([O])  ·  Zone 4 ist jetzt erlaubt!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4925 von Holzfäller84|
+MELD|3|klein||Holz-Kurs: Tagesangebot heute Bambus, +25 % beim Verkaufen!|
+MELD|3|klein||ROLLE TRÄGER: Stufe 18!  +1 % schneller laufen|
+MELD|3|klein||Holz-Güte: 1 prächtig (x2), 24 schön (x1,4), 15 normal, 0 rissig.|
+MELD|3|klein||Obsidian-Spalter zerlegt: +1 Axt-Splitter|
+MELD|3|klein||Ein Riesenbaum! Allein geht es sehr langsam. Holt jemanden dazu: zu zweit seid ihr dreimal so schnell!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4950 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 4975 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5000 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5025 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5050 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5075 von Holzfäller84|
+MELD|3|klein||BÖRSEN-GLOCKE!  Kiefer ist plötzlich x1.60 wert. Schnell verkaufen!|
+MELD|3|klein||Holzmarkt: Kiefer ist gerade heiß begehrt (x1.35)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5100 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5125 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5150 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5175 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5200 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5225 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5250 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5275 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5300 von Holzfäller84|
+MELD|3|klein||Holzmarkt: Kiefer ist gerade heiß begehrt (x1.31)!|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5325 von Holzfäller84|
+MELD|3|klein||Horst ist jetzt Level 5 und arbeitet etwas schneller.|
+MELD|3|klein||Der WÄCHTER von Zone 4 ist gefallen! Letzter Schlag: Holzfäller84. +2.47 K Geld!  Die Hecke zu Zone 4 ist offen, hin und [E]!|
+SIMBOT NEU 2.25 Std Zone 3: Wächter (nach 9 min)
+SIMBOT 2.25 Std: Wächter vor Zone 4 gefällt
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5350 von Holzfäller84|
+MELD|3|klein||Holzmarkt: Kiefer ist gerade heiß begehrt (x1.32)!|
+MELD|3|klein||Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.|
+MELD|3|klein||Opas Auftrag geschafft! +2.47 K Geld. Opa hat schon den nächsten.|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5375 von Holzfäller84|
+MELD|3|klein||NEUER REKORD!  Längste Combo: 5400 von Holzfäller84|
+MELD|3|klein||Holz-Güte: 0 prächtig (x2), 20 schön (x1,4), 20 normal, 0 rissig.|
+MELD|3|klein||Kiefern-Beil zerlegt: +4 Axt-Splitter|
+MELD|3|klein||Horst fällt jetzt Bäume in Zone 3.|
+MELD|4|klein||Holzfäller84 hat den Weg in Zone 4 (Gummiwald) gekauft!|
+MELD|4|klein||Neue Bauplätze im Camp: Glücks-Halle und Schreinerei. Danach kommt mehr.|
+MELD|4|klein||NEU: Die Mine im Süden, die Fabrik im Osten und die erste Waffe in der Schmiede!|
+MELD|4|klein||Es kracht im Wald! Beim Affen-König ist ein Baumhaus eingestürzt.|
+SIMBOT NEU 2.29 Std Zone 4: Zone 4 (nach 2 min)
+SIMBOT ZONE 4 nach 2.29 Std (lvl 5, werkzeug 8 Stahlaxt, rucksack 40)
+MELD|4|klein||ERFOLG: Weiter rein!  +423|
+MELD|4|klein||Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 5! Erst wenn er fällt, geht es weiter (Kompass: Wächter).|
+MELD|4|klein||DOMINO x3!  Holzfäller84 hat 3 Bäume auf einmal umgehauen!|
+MELD|4|klein||ZIEL FÜR HEUTE GESCHAFFT! +1.41 K Geld|
+MELD|4|klein||NEU IM SAMMELBUCH: Gummibaum!  (+2% Geld für immer, jetzt +34%)|
+MELD|4|klein||Im Wald piept etwas ganz leise in einem Nest. Wer schaut mal nach?|
+MELD|4|klein||Neues Blatt fürs Album: Gummibaum (junger Baum).|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5425 von Holzfäller84|
+MELD|4|klein||Für Opas Axt: 1 von 12.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5450 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5475 von Holzfäller84|
+MELD|4|klein||Neues Blatt fürs Album: Gummibaum (normaler Baum).|
+MELD|4|klein||Neues Blatt fürs Album: Gummibaum (dicker Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!|
+MELD|4|klein||Für Opas Axt: 2 von 12.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5500 von Holzfäller84|
+MELD|4|klein||Für Opas Axt: 3 von 12.|
+MELD|4|klein||Opas Axt hat sich an das Holz von Zone 4 gewöhnt. Sie ist jetzt stärker.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5525 von Holzfäller84|
+MELD|4|klein||Holz-Güte: 3 prächtig (x2), 22 schön (x1,4), 17 normal, 0 rissig.|
+MELD|4|klein||Lava-Schnitter zerlegt: +8 Axt-Splitter|
+MELD|4|klein||Rosi fällt jetzt Bäume in Zone 4.|
+MELD|4|klein||Hilde fällt jetzt Bäume in Zone 4.|
+MELD|4|klein||Horst fällt jetzt Bäume in Zone 4.|
+MELD|4|klein||Holzfäller84 hat Neue Axt: Bartaxt gekauft!|
+SIMBOT NEU 2.35 Std Zone 4: Bartaxt (nach 3 min)
+MELD|4|klein||Bot lässt bauen: Lucky Hall|
+SIMBOT NEU 2.35 Std Zone 4: Bau halle (nach 0 min)
+MELD|4|klein||Bot lässt bauen: Carpentry|
+SIMBOT NEU 2.35 Std Zone 4: Bau schreinerei (nach 0 min)
+MELD|4|klein||Bot lässt bauen: Friends' huts|
+SIMBOT NEU 2.35 Std Zone 4: Bau freunde (nach 0 min)
+MELD|4|klein||NEU IM SAMMELBUCH: Wurfbeil!  (+2% Geld für immer, jetzt +36%)|
+MELD|4|klein||Holzfäller84 hat Wurfbeil gekauft!|
+SIMBOT NEU 2.35 Std Zone 4: Waffe Wurfbeil (nach 0 min)
+SIMBOT NEU 2.35 Std Zone 4: Upgrade Rinden-Presse (nach 0 min)
+SIMBOT NEU 2.35 Std Zone 4: Upgrade Flinker Paco (nach 0 min)
+MELD|4|klein||Opas Auftrag geschafft! +2.05 K Geld. Opa hat schon den nächsten.|
+MELD|4|klein||MEISTERSCHAFT: Gummiwald-Holz ★  (+5 % Holzwert)|
+MELD|4|gross|NEBELTAG|Dichter Nebel! Der Händler zahlt 30 % mehr für alles Holz. Bleibt zusammen.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5550 von Holzfäller84|
+MELD|4|klein||Für Opas Axt: 4 von 12.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5575 von Holzfäller84|
+MELD|4|klein||Für Opas Axt: 5 von 12.|
+MELD|4|klein||Für Opas Axt: 6 von 12.|
+MELD|4|klein||NEU IM SAMMELBUCH: Glückskarte!  (+2% Geld für immer, jetzt +38%)|
+MELD|4|klein||Glückskarte eingesammelt! [Tab] Rucksack|
+MELD|4|klein||Für Opas Axt: 7 von 12.|
+MELD|4|klein||Fertig gebaut: Friends' huts!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5600 von Holzfäller84|
+MELD|4|klein||Für Opas Axt: 8 von 12.|
+MELD|4|klein||Fertig gebaut: Lucky Hall!|
+MELD|4|klein||Fertig gebaut: Carpentry!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5625 von Holzfäller84|
+MELD|4|klein||Holz-Güte: 3 prächtig (x2), 32 schön (x1,4), 13 normal, 0 rissig.|
+MELD|4|klein||Bot lässt bauen: Duel Ground|
+SIMBOT NEU 2.38 Std Zone 4: Bau duell (nach 2 min)
+MELD|4|klein||Bot lässt bauen: Lucky Wheel|
+SIMBOT NEU 2.38 Std Zone 4: Bau rad (nach 0 min)
+MELD|4|klein||Bot lässt bauen: Wash Creek|
+SIMBOT NEU 2.38 Std Zone 4: Bau waschbach (nach 0 min)
+SIMBOT NEU 2.38 Std Zone 4: Upgrade Wetter-Magie (nach 0 min)
+MELD|4|klein||Holz-Kurs: Tagesangebot heute Gummibaum, +25 % beim Verkaufen!|
+MELD|4|klein||Für Opas Axt: 9 von 12.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5650 von Holzfäller84|
+MELD|4|klein||Tipp: Der Wächter zieht ab und zu einen Wurzel-Schild hoch. Zerschlagt die leuchtenden Knoten, dann trifft der Stamm wieder voll.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5675 von Holzfäller84|
+MELD|4|klein||NEU IM SAMMELBUCH: Alter Stiefel!  (+2% Geld für immer, jetzt +40%)|
+MELD|4|klein||Alter Stiefel eingesammelt! [Tab] Rucksack|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5700 von Holzfäller84|
+MELD|4|klein||Fertig gebaut: Duel Ground!|
+MELD|4|klein||Fertig gebaut: Lucky Wheel!|
+MELD|4|klein||Fertig gebaut: Wash Creek!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5725 von Holzfäller84|
+MELD|4|klein||Für Opas Axt: 10 von 12.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5750 von Holzfäller84|
+MELD|4|klein||ROLLE TRÄGER: Stufe 19!  +1 % schneller laufen|
+MELD|4|klein||Holz-Güte: 2 prächtig (x2), 21 schön (x1,4), 25 normal, 0 rissig.|
+MELD|4|klein||Bot lässt bauen: Nature Corner|
+SIMBOT NEU 2.42 Std Zone 4: Bau natur (nach 2 min)
+MELD|4|klein||Bot lässt bauen: Helper School|
+SIMBOT NEU 2.42 Std Zone 4: Bau schule (nach 0 min)
+MELD|4|klein||Bot lässt bauen: Trophy House|
+SIMBOT NEU 2.42 Std Zone 4: Bau trophaeen (nach 0 min)
+MELD|4|klein||Am Konzert-Bogen hängt ein Plakat. Ihr dürft ein großes Konzert geben!|
+MELD|4|klein||Für Opas Axt: 11 von 12.|
+MELD|4|klein||ROLLE FÄLLER: Stufe 16!  +1 % Schaden|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5775 von Holzfäller84|
+MELD|4|klein||Aufgabe geschafft! Bring Opa seine Axt ans Lagerfeuer.|
+MELD|4|klein||Die Bande vom Affen-König tanzt um dich herum und jongliert mit deinem Holz! Lärm-Topf oder Köder hilft.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5800 von Holzfäller84|
+MELD|4|klein||Fertig gebaut: Nature Corner!|
+MELD|4|klein||Fertig gebaut: Helper School!|
+MELD|4|klein||Fertig gebaut: Trophy House!|
+MELD|4|klein||Holzfäller84 hat einen Wegweiser entdeckt: ZONE 4 · GUMMIWALD. Die Seilbahn fährt jetzt dorthin.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5825 von Holzfäller84|
+MELD|4|klein||MEISTERSCHAFT: Gummiwald-Holz ★★  (+5 % Holzwert)|
+MELD|4|klein||Rosi ist jetzt Level 5 und arbeitet etwas schneller.|
+MELD|4|klein||Holz-Güte: 2 prächtig (x2), 32 schön (x1,4), 14 normal, 0 rissig.|
+MELD|4|klein||Holzfäller84 hat Blätter-Gleiter gekauft!|
+SIMBOT NEU 2.49 Std Zone 4: Transport gleiter (nach 4 min)
+MELD|4|klein||Holzfäller84 hat Reittier Kapi gekauft!|
+SIMBOT NEU 2.49 Std Zone 4: Transport kapi (nach 0 min)
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5850 von Holzfäller84|
+MELD|4|klein||Tipp: Der gelbe Briefkasten im Camp hat jeden Tag einen Brief für dich. Manchmal ist ein Juwel drin!|
+MELD|4|klein||Holzmarkt: Kiefer ist gerade heiß begehrt (x1.30)!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5875 von Holzfäller84|
+MELD|4|klein||Hilde ist jetzt Level 5 und arbeitet etwas schneller.|
+MELD|4|gross|METEORIT|Ein Stern ist im Wald eingeschlagen! Folgt dem Punkt: dort wächst ein Goldbaum.|
+MELD|4|klein||Ein GOLDBAUM ist in Zone 4 erschienen! Folgt dem goldenen Lichtstrahl!|
+MELD|4|klein||BÖRSEN-GLOCKE!  Gummibaum ist plötzlich x1.60 wert. Schnell verkaufen!|
+MELD|4|klein||100 K Geld verdient!  Bonus +4.50 K|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5900 von Holzfäller84|
+MELD|4|klein||Holzmarkt: Gummibaum ist gerade heiß begehrt (x1.35)!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5925 von Holzfäller84|
+MELD|4|klein||Holzmarkt: Gummibaum ist gerade heiß begehrt (x1.35)!|
+MELD|4|klein||Holzfäller84 lässt bauen: Trophy Shelf|
+SIMBOT NEU 2.53 Std Zone 4: Ausbau trophaeen 1 (nach 2 min)
+MELD|4|klein||Holzmarkt: Gummibaum ist gerade heiß begehrt (x1.27)!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5950 von Holzfäller84|
+MELD|4|klein||Holzmarkt: Gummibaum ist gerade heiß begehrt (x1.27)!|
+MELD|4|klein||Glückskarte eingesammelt! [Tab] Rucksack|
+MELD|4|klein||Trophy Shelf ist jetzt Stufe 2!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 5975 von Holzfäller84|
+MELD|4|klein||Holzmarkt: Gummibaum ist gerade heiß begehrt (x1.33)!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6000 von Holzfäller84|
+MELD|4|klein||Holz-Güte: 0 prächtig (x2), 25 schön (x1,4), 26 normal, 0 rissig.|
+MELD|4|klein||Lava-Schnitter zerlegt: +1 Axt-Splitter|
+SIMBOT NEU 2.57 Std Zone 4: Upgrade Setzling (nach 3 min)
+SIMBOT NEU 2.57 Std Zone 4: Upgrade Holz-Bank (nach 0 min)
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6025 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6050 von Holzfäller84|
+MELD|4|klein||Holz-Bank: +12 Zinsen|
+MELD|4|klein||Deine Kiefern-Beil ist schon stärker. Aus dem Fund werden Axt-Splitter.|
+MELD|4|klein||LEVEL 7!  +684 Geld,  +1 Werte-Punkt ([O])|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6075 von Holzfäller84|
+MELD|4|klein||Holzfäller84 hat eine Tagebuch-Seite gefunden! (3 / 12)  [J] lesen. +1 % Geld für immer.|
+MELD|4|gross|TAGEBUCH-SEITE 3|Drücke [J] zum Lesen|
+MELD|4|klein||Tipp: An der Wetter-Tafel (ab Zone 3) wettest du eine Frucht aufs Wetter von morgen. Barometer und Frosch auf der Leiter verraten etwas.|
+MELD|4|klein||ROLLE TRÄGER: Stufe 20!  +1 % schneller laufen|
+MELD|4|klein||Holz-Güte: 3 prächtig (x2), 30 schön (x1,4), 18 normal, 0 rissig.|
+MELD|4|klein||Holz-Bank: +4.9 Zinsen|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6100 von Holzfäller84|
+MELD|4|klein||Die Bande vom Affen-König tanzt um dich herum und jongliert mit deinem Holz! Lärm-Topf oder Köder hilft.|
+MELD|4|klein||Holz-Bank: +7.6 Zinsen|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6125 von Holzfäller84|
+MELD|4|klein||Holz-Bank: +8.4 Zinsen|
+MELD|4|klein||BÖRSEN-GLOCKE!  Gummibaum ist plötzlich x1.60 wert. Schnell verkaufen!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6150 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6175 von Holzfäller84|
+MELD|4|klein||Holz-Bank: +8.6 Zinsen|
+MELD|4|gross|GEWITTER|Blitze fällen Bäume! Steht nicht drunter... oder doch, für Domino!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6200 von Holzfäller84|
+MELD|4|klein||Holz-Güte: 3 prächtig (x2), 29 schön (x1,4), 19 normal, 0 rissig.|
+MELD|4|klein||Dschungel-Zahn zerlegt: +1 Axt-Splitter|
+MELD|4|klein||Händler Mo zieht weiter. Bis zum nächsten Mal!|
+MELD|4|klein||Holz-Bank: +13 Zinsen|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6225 von Holzfäller84|
+MELD|4|klein||ROLLE FÄLLER: Stufe 17!  +1 % Schaden|
+MELD|4|klein||Holzfäller84 ist jetzt Altmeister-Fäller!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6250 von Holzfäller84|
+MELD|4|klein||Holz-Bank: +13 Zinsen|
+MELD|4|klein||Holzfäller84 hat eine Tagebuch-Seite gefunden! (4 / 12)  [J] lesen. +1 % Geld für immer.|
+MELD|4|gross|TAGEBUCH-SEITE 4|Drücke [J] zum Lesen|
+MELD|4|klein||Holz-Güte: 1 prächtig (x2), 30 schön (x1,4), 20 normal, 0 rissig.|
+MELD|4|klein||Tipp: Drück [K]: Du hebst die Axt vor die Augen und kannst die Runen in andere Fassungen ziehen.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6275 von Holzfäller84|
+MELD|4|klein||Holz-Bank: +12 Zinsen|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6300 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6325 von Holzfäller84|
+MELD|4|klein||Eure Axt "Berta" ist jetzt Level 16!  +3 % Schaden für immer.|
+MELD|4|klein||ROLLE TRÄGER: Stufe 21!  +1 % schneller laufen|
+MELD|4|klein||Holz-Güte: 4 prächtig (x2), 29 schön (x1,4), 16 normal, 0 rissig.|
+MELD|4|klein||Dschungel-Zahn zerlegt: +2 Axt-Splitter|
+MELD|4|klein||Holz-Bank: +16 Zinsen|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6350 von Holzfäller84|
+MELD|4|klein||Holz-Bank: +16 Zinsen|
+MELD|4|klein||Im Viertel Spaß & Feierabend gibt es jetzt eine Bowlingbahn mit Fässern.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6375 von Holzfäller84|
+MELD|4|klein||Holzmarkt: Baumfarn ist gerade heiß begehrt (x1.31)!|
+MELD|4|klein||Holz-Kurs: Tagesangebot heute Kiefer, +25 % beim Verkaufen!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6400 von Holzfäller84|
+MELD|4|klein||Holz-Güte: 5 prächtig (x2), 30 schön (x1,4), 14 normal, 0 rissig.|
+MELD|4|klein||Gold-Wikinger zerlegt: +1 Axt-Splitter|
+MELD|4|klein||Bernstein-Sichel zerlegt: +1 Axt-Splitter|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6425 von Holzfäller84|
+MELD|4|klein||Tipp: Im Camp hängt die Rangliste. Im Trophäen-Haus steht für jeden Erfolg ein Pokal.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6450 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6475 von Holzfäller84|
+MELD|4|gross|METEORIT|Ein Stern ist im Wald eingeschlagen! Folgt dem Punkt: dort wächst ein Goldbaum.|
+MELD|4|klein||Ein GOLDBAUM ist in Zone 4 erschienen! Folgt dem goldenen Lichtstrahl!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6500 von Holzfäller84|
+MELD|4|klein||Holz-Güte: 0 prächtig (x2), 31 schön (x1,4), 18 normal, 0 rissig.|
+MELD|4|klein||Dschungel-Zahn zerlegt: +1 Axt-Splitter|
+MELD|4|klein||Horst ist jetzt Level 6 und arbeitet etwas schneller.|
+MELD|4|klein||Holz-Bank: +24 Zinsen|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6525 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6550 von Holzfäller84|
+MELD|4|klein||Holz-Bank: +25 Zinsen|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6575 von Holzfäller84|
+MELD|4|klein||Holz-Güte: 3 prächtig (x2), 29 schön (x1,4), 17 normal, 0 rissig.|
+MELD|4|klein||Rosi fällt jetzt Bäume in Zone 4.|
+MELD|4|klein||Hilde fällt jetzt Bäume in Zone 4.|
+MELD|4|klein||Horst fällt jetzt Bäume in Zone 4.|
+MELD|4|klein||Holz-Bank: +48 Zinsen|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6600 von Holzfäller84|
+MELD|4|klein||Holzmarkt: Baumfarn ist gerade heiß begehrt (x1.34)!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6625 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6650 von Holzfäller84|
+MELD|4|klein||Holz-Bank: +48 Zinsen|
+MELD|4|klein||Tipp: Beim Karaoke hält man die langen Balken fest, bis sie zu Ende sind. Dann geben die Frösche mehr Punkte.|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6675 von Holzfäller84|
+MELD|4|gross|LEVEL 8!|+684 Geld,  +1 Werte-Punkt ([O])  ·  Zone 5 ist jetzt erlaubt!|
+MELD|4|klein||ROLLE FÄLLER: Stufe 18!  +1 % Schaden|
+MELD|4|klein||ROLLE TRÄGER: Stufe 22!  +1 % schneller laufen|
+MELD|4|klein||Holz-Güte: 5 prächtig (x2), 32 schön (x1,4), 12 normal, 0 rissig.|
+MELD|4|klein||Holz-Bank: +63 Zinsen|
+MELD|4|klein||Holzmarkt: Bambus ist gerade heiß begehrt (x1.30)!|
+MELD|4|klein||Holzmarkt: Bambus ist gerade heiß begehrt (x1.28)!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6700 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6725 von Holzfäller84|
+MELD|4|klein||Holz-Bank: +64 Zinsen|
+MELD|4|klein||Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6750 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6775 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6800 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6825 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6850 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6875 von Holzfäller84|
+MELD|4|klein||Holz-Bank: +64 Zinsen|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6900 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6925 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6950 von Holzfäller84|
+MELD|4|klein||Holzmarkt: Bambus ist gerade heiß begehrt (x1.26)!|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 6975 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 7000 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 7025 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 7050 von Holzfäller84|
+MELD|4|klein||Der WÄCHTER von Zone 5 ist gefallen! Letzter Schlag: Holzfäller84. +2.05 K Geld!  Die Hecke zu Zone 5 ist offen, hin und [E]!|
+SIMBOT NEU 2.98 Std Zone 4: Wächter (nach 24 min)
+SIMBOT 2.98 Std: Wächter vor Zone 5 gefällt
+MELD|4|klein||NEUER REKORD!  Längste Combo: 7075 von Holzfäller84|
+MELD|4|klein||Axt-Splitter eingesammelt! [Tab] Rucksack|
+MELD|4|klein||Holz-Bank: +73 Zinsen|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 7100 von Holzfäller84|
+SIMBOT axt=Selten z4 +5
+SIMBOT h=3 zone=4 lvl=7 geld=18.3 K werkzeug=10 Bartaxt rucksack=49 muehle=12 helfer=3 baeume=483 schlaege/baum=3.5 verkauf/min=3.80 K sonst/min=865
+SIMBOT VERDIENT h=3 gesamt=128427 preis1=34.22
+SIMBOT HELFER h=3 zone=4 crew=3 helfer/min=129 verkauf/min=3.80 K sonst/min=865 anteil=2.8% ["faeller L5", "faeller L5", "faeller L6"]
+MESS alt 1.478 neu 1.431 max alt 3.47 neu 3.15
+SIMBOT SONST h=3 9x 2.00 K, 5x 2.50 K, 1x 6.50 K, 1x 1.50 K, 2x 700, 8x 150
+MELD|4|gross|DSCHUNGELREGEN|Überall spriessen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.|
+MELD|4|klein||Holz-Bank: +74 Zinsen|
+MELD|4|klein||Holzfäller84 hat jetzt einen längeren Bart! (Stufe 2)|
+MELD|4|klein||Schatzkarte eingesammelt! [Tab] Rucksack|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 7125 von Holzfäller84|
+MELD|4|klein||NEUER REKORD!  Längste Combo: 7150 von Holzfäller84|
+MELD|4|klein||Holz-Bank: +76 Zinsen|
+MELD|4|klein||Holz-Güte: 2 prächtig (x2), 25 schön (x1,4), 22 normal, 0 rissig.|
+MELD|4|klein||Dschungel-Zahn zerlegt: +4 Axt-Splitter|
+MELD|4|klein||Kristall-Sichel zerlegt: +8 Axt-Splitter|
+MELD|5|klein||Holzfäller84 hat den Weg in Zone 5 (Bananen-Hain) gekauft!|
+MELD|5|klein||Neue Bauplätze im Camp: Luftschiff-Hafen und Köhlerei. Danach kommt mehr.|
+MELD|5|klein||Fritz spielt: When the Saints  (Wunsch von Fritz)   +10 % Geld solange Musik läuft|
+MELD|5|klein||Im Westen vom Camp blüht jetzt eine Bienenwiese. Bruno wartet dort auf dich.|
+SIMBOT NEU 3.03 Std Zone 5: Zone 5 (nach 3 min)
+SIMBOT ZONE 5 nach 3.03 Std (lvl 7, werkzeug 10 Bartaxt, rucksack 49)
+MELD|5|klein||Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 6! Erst wenn er fällt, geht es weiter (Kompass: Wächter).|
+MELD|5|klein||Holz-Bank: +95 Zinsen|
+MELD|5|klein||NEUER REKORD!  Längste Combo: 7175 von Holzfäller84|
+MELD|5|klein||NEU IM SAMMELBUCH: Bananenholz!  (+2% Geld für immer, jetzt +42%)|
+MELD|5|klein||Tipp: Beim großen Konzert zählt die Stimmung. Wer auf dem Mitspiel-Platz gut trifft, holt den fünften Stern.|
+MELD|5|klein||Holz-Bank: +96 Zinsen|
+MELD|5|klein||NEUER REKORD!  Längste Combo: 7200 von Holzfäller84|
+MELD|5|klein||NEUER REKORD!  Längste Combo: 7225 von Holzfäller84|
+MELD|5|klein||Rosi ist jetzt Level 6 und arbeitet etwas schneller.|
+MELD|5|klein||Neues Blatt fürs Album: Bananenholz (normaler Baum).|
+MELD|5|klein||NEUER REKORD!  Längste Combo: 7250 von Holzfäller84|
+MELD|5|klein||Holz-Bank: +98 Zinsen|
+MELD|5|klein||NEUER REKORD!  Längste Combo: 7275 von Holzfäller84|
+MELD|5|klein||Opas Axt hat sich an das Holz von Zone 5 gewöhnt. Sie ist jetzt stärker.|
+MELD|5|klein||NEUER REKORD!  Längste Combo: 7300 von Holzfäller84|
+MELD|5|klein||MEISTERSCHAFT: Bananen-Hain-Holz ★  (+5 % Holzwert)|
+MELD|5|klein||Opas Auftrag geschafft! +1.41 K Geld. Opa hat schon den nächsten.|
+MELD|5|klein||Holz-Bank: +105 Zinsen|
+MELD|5|klein||Neues Blatt fürs Album: Bananenholz (junger Baum).|
+MELD|5|klein||NEUER REKORD!  Längste Combo: 7325 von Holzfäller84|
+MELD|5|klein||Holz-Güte: 1 prächtig (x2), 31 schön (x1,4), 17 normal, 0 rissig.|
+SIMBOT NEU 3.10 Std Zone 5: Opas Axt Stufe 2 (nach 4 min)
+MELD|5|klein||Kiefern-Beil zerlegt: +8 Axt-Splitter|
+MELD|5|klein||Rosi fällt jetzt Bäume in Zone 5.|
+MELD|5|klein||Hilde fällt jetzt Bäume in Zone 5.|
+MELD|5|klein||Horst fällt jetzt Bäume in Zone 5.|
+MELD|5|klein||Bot lässt bauen: Charcoal Yard|
+SIMBOT NEU 3.10 Std Zone 5: Bau koehler (nach 0 min)
+MELD|5|klein||Bot lässt bauen: Airship Port|
+SIMBOT NEU 3.10 Std Zone 5: Bau hafen (nach 0 min)
+MELD|5|klein||Bot lässt bauen: Teleporter|
+SIMBOT NEU 3.10 Std Zone 5: Bau portal (nach 0 min)
+MELD|5|klein||Veredelt!  Schaden 224 → 281|
+MELD|5|klein||Holzfäller84 hat Neue Axt: Kristallaxt gekauft!|
+SIMBOT NEU 3.10 Std Zone 5: Kristallaxt (nach 0 min)
+MELD|5|klein||Holz-Bank: +5.2 Zinsen|
+MELD|5|klein||Fertig gebaut: Charcoal Yard!|
+MELD|5|klein||Fertig gebaut: Airship Port!|
+MELD|5|klein||Fertig gebaut: Teleporter!|
+MELD|5|klein||Holz-Bank: +5.3 Zinsen|
+MELD|5|gross|AFFEN-PARTY|Die Affen feiern auf dem Festplatz! Alle verdienen 20 % mehr.|
+MELD|5|klein||Am Angelteich steht jetzt eine Bank für ruhige Abende. Schnitz etwas oder lass Steine hüpfen.|
+MELD|5|klein||Holz-Bank: +5.3 Zinsen|
+MELD|5|klein||Das Export-Luftschiff ist gelandet! Es kauft 26 x Baumfarn zum DREIFACHEN Preis (3 Minuten).|
+MELD|5|klein||Tipp: Am Kapitel-Pfahl kannst du zurückspulen und sehen, wie euer Camp gewachsen ist.|
+MELD|5|klein||Holz-Bank: +5.4 Zinsen|
+MELD|5|klein||Das Luftschiff fliegt weiter (0 von 26 geliefert).|
+MELD|5|klein||Hilde ist jetzt Level 6 und arbeitet etwas schneller.|
+MELD|5|klein||Holz-Bank: +6 Zinsen|
+MELD|5|klein||Holz-Bank: +6.4 Zinsen|
+MELD|5|klein||Holzmarkt: Gummibaum ist gerade heiß begehrt (x1.26)!|
+MELD|5|klein||Holz-Bank: +7 Zinsen|
+MELD|5|klein||Holzmarkt: Gummibaum ist gerade heiß begehrt (x1.26)!|
+MELD|5|klein||Tipp: Bleibt beim Hacken zusammen. Dann schlagt ihr etwas fester und findet öfter einen Stamm mehr.|
+MELD|5|klein||Holz-Bank: +7.5 Zinsen|
+MELD|5|klein||Holzfäller84 hat eine Tagebuch-Seite gefunden! (5 / 12)  [J] lesen. +1 % Geld für immer.|
+MELD|5|gross|TAGEBUCH-SEITE 5|Drücke [J] zum Lesen|
+MELD|5|klein||Alter Stiefel eingesammelt! [Tab] Rucksack|
+MELD|5|klein||Opas Auftrag geschafft! +1.66 K Geld. Opa hat schon den nächsten.|
+MELD|5|klein||Holz-Bank: +15 Zinsen|
+MELD|5|klein||NEUER REKORD!  Größte Domino-Kette: 5 von Holzfäller84|
+MELD|5|klein||DOMINO x5!  Holzfäller84 hat 5 Bäume auf einmal umgehauen!|
+MELD|5|klein||Bot lässt bauen: Caravan Market|
+SIMBOT NEU 3.30 Std Zone 5: Bau karawane (nach 12 min)
+MELD|5|klein||Bot lässt bauen: Paper Mill|
+SIMBOT NEU 3.30 Std Zone 5: Bau papier (nach 0 min)
+MELD|5|klein||Holz-Bank: +9.9 Zinsen|
+MELD|5|klein||Holz-Bank: +11 Zinsen|
+MELD|5|gross|ERDBEBEN|Die Erde bebt! Bäume rund um euch werden locker und brauchen nur noch halb so viele Schläge.|
+MELD|5|klein||Neues Blatt fürs Album: Bananenholz (dicker Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!|
+MELD|5|klein||Fertig gebaut: Caravan Market!|
+MELD|5|klein||Fertig gebaut: Paper Mill!|
+MELD|5|klein||ROLLE TRÄGER: Stufe 23!  +1 % schneller laufen|
+MELD|5|klein||Holz-Güte: 1 prächtig (x2), 33 schön (x1,4), 23 normal, 0 rissig.|
+MELD|5|klein||DOMINO x4!  Holzfäller84 hat 4 Bäume auf einmal umgehauen!|
+MELD|5|klein||Holz-Bank: +32 Zinsen|
+MELD|5|klein||MEISTERSCHAFT: Bananen-Hain-Holz ★★  (+5 % Holzwert)|
+MELD|5|klein||Holz-Bank: +33 Zinsen|
+MELD|5|klein||Holzfäller84 lässt bauen: Smithy|
+SIMBOT NEU 3.37 Std Zone 5: Ausbau schmiede 2 (nach 4 min)
+MELD|5|klein||NEUER REKORD!  Größte Domino-Kette: 7 von Holzfäller84|
+MELD|5|klein||DOMINO x7!  Holzfäller84 hat 7 Bäume auf einmal umgehauen!|
+MELD|5|klein||Tipp: Manchmal steht am Wegrand ein alter Pfosten mit Schnitzereien. Schau ihn dir an!|
+MELD|5|klein||Holz-Bank: +21 Zinsen|
+MELD|5|klein||Das Export-Luftschiff ist gelandet! Es kauft 28 x Gummibaum zum DREIFACHEN Preis (3 Minuten).|
+MELD|5|klein||Holz-Bank: +21 Zinsen|
+MELD|5|klein||ROLLE FÄLLER: Stufe 19!  +1 % Schaden|
+MELD|5|klein||LEVEL 9!  +552 Geld,  +1 Werte-Punkt ([O])|
+MELD|5|klein||Smithy ist jetzt Stufe 3!|
+MELD|5|klein||DOMINO x4!  Holzfäller84 hat 4 Bäume auf einmal umgehauen!|
+MELD|5|klein||Holz-Bank: +24 Zinsen|
+MELD|5|klein||Opas Auftrag geschafft! +1.66 K Geld. Opa hat schon den nächsten.|
+MELD|5|klein||Holz-Güte: 0 prächtig (x2), 32 schön (x1,4), 25 normal, 0 rissig.|
+MELD|5|klein||Holz-Bank: +1.4 Zinsen|
+MELD|5|klein||Das Luftschiff fliegt weiter (0 von 28 geliefert).|
+MELD|5|klein||Holz-Bank: +2.2 Zinsen|
+MELD|5|klein||DOMINO x5!  Holzfäller84 hat 5 Bäume auf einmal umgehauen!|
+MELD|5|klein||Holz-Bank: +2.8 Zinsen|
+MELD|5|klein||DOMINO x7!  Holzfäller84 hat 7 Bäume auf einmal umgehauen!|
+MELD|5|klein||Rosi fällt jetzt Bäume in Zone 5.|
+MELD|5|klein||Tipp: Schau nachts beim Baumhaus vorbei: Dann leuchten die runden Fenster und die Laternen.|
+MELD|5|gross|HOLZRAUSCH|60 Sekunden lang ist alles Holz DOPPELT so viel wert!|
+MELD|5|klein||Holz-Bank: +5.1 Zinsen|
+MELD|5|klein||Fritz sucht neue Leute für die Band. Am Konzert-Bogen hängt ein Zettel, wo sie wohnen.|
+MELD|5|klein||Horst ist jetzt Level 7 und arbeitet etwas schneller.|
+MELD|5|klein||NEUER REKORD!  Größte Domino-Kette: 11 von Holzfäller84|
+MELD|5|klein||DOMINO x11!  Holzfäller84 hat 11 Bäume auf einmal umgehauen!|
+MELD|5|klein||Holz-Bank: +29 Zinsen|
+MELD|5|klein||Holz-Güte: 1 prächtig (x2), 37 schön (x1,4), 19 normal, 0 rissig.|
+MELD|5|klein||Obsidian-Spalter zerlegt: +1 Axt-Splitter|
+MELD|5|klein||Holzfäller84 hat eine Tagebuch-Seite gefunden! (6 / 12)  [J] lesen. +1 % Geld für immer.|
+MELD|5|gross|TAGEBUCH-SEITE 6|Drücke [J] zum Lesen|
+MELD|5|klein||Holz-Bank: +44 Zinsen|
+MELD|5|klein||DOMINO x6!  Holzfäller84 hat 6 Bäume auf einmal umgehauen!|
+MELD|5|klein||DOMINO x10!  Holzfäller84 hat 10 Bäume auf einmal umgehauen!|
+MELD|5|klein||Holzfäller84 lässt bauen: Backpack Shop|
+SIMBOT NEU 3.52 Std Zone 5: Ausbau rucksack 2 (nach 9 min)
+MELD|5|klein||Holz-Bank: +26 Zinsen|
+MELD|5|klein||Holz-Bank: +37 Zinsen|
+MELD|5|klein||Backpack Shop ist jetzt Stufe 3!|
+MELD|5|klein||Holz-Bank: +38 Zinsen|
+MELD|5|gross|LEVEL 10!|+552 Geld + eine neue Axt für jeden,  +1 Werte-Punkt ([O])  ·  Zone 6 ist jetzt erlaubt!|
+MELD|5|klein||Holz-Güte: 3 prächtig (x2), 27 schön (x1,4), 25 normal, 0 rissig.|
+MELD|5|klein||Obsidian-Spalter zerlegt: +2 Axt-Splitter|
+MELD|5|klein||Kristall-Sichel zerlegt: +2 Axt-Splitter|
+MELD|5|klein||Tipp: Ab Stufe 2 trägt ein Packesel das abgeladene Holz vom Außenposten zum Holzhof. Dort trocknet es, nasses Holz verliert dann nichts.|
+MELD|5|klein||Holz-Bank: +17 Zinsen|
+MELD|5|klein||Holzmarkt: Bambus ist gerade heiß begehrt (x1.26)!|
+MELD|5|klein||Der WÄCHTER von Zone 6 ist gefallen! Letzter Schlag: Holzfäller84. +1.66 K Geld!  Die Hecke zu Zone 6 ist offen, hin und [E]!|
+SIMBOT NEU 3.59 Std Zone 5: Wächter (nach 4 min)
+SIMBOT 3.59 Std: Wächter vor Zone 6 gefällt
+MELD|5|klein||KAPITEL 1 GESCHAFFT: Die erste Axt! +1.10 K Geld|
+MELD|5|klein||Holz-Bank: +51 Zinsen|
+MELD|5|klein||Fritz spielt: When the Saints  (Wunsch von Fritz)   +10 % Geld solange Musik läuft|
+MELD|5|klein||Das Export-Luftschiff ist gelandet! Es kauft 26 x Baumfarn zum DREIFACHEN Preis (3 Minuten).|
+MELD|5|klein||Das bleibt für immer dran: Rotes Halstuch, dein Stück aus Kapitel 1. Ablegen kannst du es am Kleiderschrank.|
+MELD|5|klein||Deine Goldener Bart ist schon stärker. Aus dem Fund werden Axt-Splitter.|
+MELD|5|klein||NEUER REKORD!  Größte Domino-Kette: 17 von Holzfäller84|
+MELD|5|klein||DOMINO x17!  Holzfäller84 hat 17 Bäume auf einmal umgehauen!|
+MELD|5|klein||DOMINO x12!  Holzfäller84 hat 12 Bäume auf einmal umgehauen!|
+MELD|5|klein||Holz-Bank: +56 Zinsen|
+MELD|5|gross|ERDBEBEN|Die Erde bebt! Bäume rund um euch werden locker und brauchen nur noch halb so viele Schläge.|
+MELD|5|klein||Holz-Bank: +57 Zinsen|
+MELD|5|klein||Eure Axt "Berta" ist jetzt Level 17!  +3 % Schaden für immer.|
+MELD|5|klein||DOMINO x9!  Holzfäller84 hat 9 Bäume auf einmal umgehauen!|
+MELD|5|klein||Goldener Bart zerlegt: +4 Axt-Splitter|
+MELD|6|klein||Neuer Fenster-Look: Stein! Einstellungen, Reiter Grafik.|
+MELD|6|klein||Holzfäller84 hat den Weg in Zone 6 (Teak-Tal) gekauft!|
+MELD|6|klein||Neue Bauplätze im Camp: Museum und Wettbewerb. Danach kommt mehr.|
+MELD|6|klein||Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 7! Erst wenn er fällt, geht es weiter (Kompass: Wächter).|
+MELD|6|klein||Am Konzert-Bogen hängt ein neues Plakat. Die Leute freuen sich auf euch!|
+MELD|6|klein||Dicke Bäume lassen jetzt manchmal einen besonderen Samen fallen. Im Zuchtgarten wird daraus etwas ganz Neues.|
+SIMBOT NEU 3.64 Std Zone 6: Zone 6 (nach 3 min)
+SIMBOT ZONE 6 nach 3.64 Std (lvl 9, werkzeug 15 Kristallaxt, rucksack 63)
+MELD|6|klein||Psst... im Teak-Tal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.|
+MELD|6|klein||Ein WALD-ENT stapft durch Zone 6! Er stampft, wenn man ihn haut, aber tut keinem weh (grüner Lichtstrahl).|
+MELD|6|klein||Holz-Bank: +60 Zinsen|
+MELD|6|klein||Das Luftschiff fliegt weiter (0 von 26 geliefert).|
+MELD|6|klein||NEU IM SAMMELBUCH: Teak!  (+2% Geld für immer, jetzt +44%)|
+MELD|6|klein||Aus dem dicken Baum fällt ein Flausch-Samen! Bring ihn in den Zuchtgarten.|
+MELD|6|klein||Neues Blatt fürs Album: Teak (dicker Baum).|
+MELD|6|klein||Holz-Bank: +62 Zinsen|
+MELD|6|klein||Neues Blatt fürs Album: Teak (normaler Baum).|
+MELD|6|klein||Tipp: In jeder Zone steht ein Ausguck mit Fernrohr. Es zeigt dir, was in der Nähe noch versteckt ist.|
+MELD|6|klein||Holz-Bank: +63 Zinsen|
+MELD|6|klein||Opas Axt hat sich an das Holz von Zone 6 gewöhnt. Sie ist jetzt stärker.|
+MELD|6|klein||MEISTERSCHAFT: Teak-Tal-Holz ★  (+5 % Holzwert)|
+MELD|6|klein||Opas Auftrag geschafft! +1.13 K Geld. Opa hat schon den nächsten.|
+MELD|6|klein||ROLLE TRÄGER: Stufe 24!  +1 % schneller laufen|
+MELD|6|klein||Holz-Güte: 1 prächtig (x2), 40 schön (x1,4), 22 normal, 0 rissig.|
+MELD|6|klein||Rosi fällt jetzt Bäume in Zone 6.|
+MELD|6|klein||Hilde fällt jetzt Bäume in Zone 6.|
+MELD|6|klein||Horst fällt jetzt Bäume in Zone 6.|
+MELD|6|klein||Bot lässt bauen: Contest|
+SIMBOT NEU 3.69 Std Zone 6: Bau wettbewerb (nach 3 min)
+MELD|6|klein||Bot lässt bauen: Newspaper|
+SIMBOT NEU 3.69 Std Zone 6: Bau zeitung (nach 0 min)
+MELD|6|klein||NEU IM SAMMELBUCH: Flößerhaken!  (+2% Geld für immer, jetzt +46%)|
+MELD|6|klein||Holzfäller84 hat Flößerhaken gekauft!|
+SIMBOT NEU 3.69 Std Zone 6: Waffe Flößerhaken (nach 0 min)
+MELD|6|klein||Bot lässt bauen: Museum|
+SIMBOT NEU 3.69 Std Zone 6: Bau museum (nach 0 min)
+MELD|6|klein||Holz-Bank: +7.1 Zinsen|
+MELD|6|klein||Neues Blatt fürs Album: Teak (junger Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!|
+MELD|6|klein||ROLLE FÄLLER: Stufe 20!  +1 % Schaden|
+MELD|6|klein||Aus dem dicken Baum fällt ein Klingel-Samen! Bring ihn in den Zuchtgarten.|
+MELD|6|klein||Holz-Bank: +9 Zinsen|
+MELD|6|klein||DOMINO x9!  Holzfäller84 hat 9 Bäume auf einmal umgehauen!|
+MELD|6|klein||Opas Auftrag geschafft! +1.25 K Geld. Opa hat schon den nächsten.|
+MELD|6|klein||Holzmarkt: Gummibaum ist gerade heiß begehrt (x1.30)!|
+MELD|6|klein||DOMINO x12!  Holzfäller84 hat 12 Bäume auf einmal umgehauen!|
+MELD|6|klein||Fertig gebaut: Contest!|
+MELD|6|klein||Fertig gebaut: Newspaper!|
+MELD|6|klein||Fertig gebaut: Museum!|
+MELD|6|klein||Bot lässt bauen: Monkey Flea Market|
+SIMBOT NEU 3.73 Std Zone 6: Bau flohmarkt (nach 2 min)
+MELD|6|klein||DOMINO x14!  Holzfäller84 hat 14 Bäume auf einmal umgehauen!|
+MELD|6|klein||Holz-Bank: +14 Zinsen|
+MELD|6|klein||Fertig gebaut: Monkey Flea Market!|
+MELD|6|klein||LEVEL 11!  +416 Geld,  +1 Werte-Punkt ([O])|
+MELD|6|klein||Holz-Güte: 3 prächtig (x2), 47 schön (x1,4), 19 normal, 0 rissig.|
+MELD|6|klein||Holzfäller84 lässt bauen: Sawmill|
+SIMBOT NEU 3.77 Std Zone 6: Ausbau muehle 2 (nach 3 min)
+MELD|6|klein||Bot lässt bauen: Expedition Gate|
+SIMBOT NEU 3.77 Std Zone 6: Bau expedition (nach 0 min)
+MELD|6|klein||Tipp: Auf der Tafel am Eingang einer Zone steht, wofür es dort einen Stamm extra gibt.|
+MELD|6|klein||Holz-Bank: +19 Zinsen|
+MELD|6|klein||MEISTERSCHAFT: Teak-Tal-Holz ★★  (+5 % Holzwert)|
+MELD|6|gross|METEORIT|Ein Stern ist im Wald eingeschlagen! Folgt dem Punkt: dort wächst ein Goldbaum.|
+MELD|6|klein||Ein GOLDBAUM ist in Zone 6 erschienen! Folgt dem goldenen Lichtstrahl!|
+MELD|6|klein||Holz-Kurs: Tagesangebot heute Gummibaum, +25 % beim Verkaufen!|
+MELD|6|klein||Die Händler-Karawane kommt ans Camp! Seltene Waren und heute: Baumfarn doppelt bezahlt.|
+MELD|6|klein||Rosi ist jetzt Level 7 und arbeitet etwas schneller.|
+MELD|6|klein||Holz-Bank: +23 Zinsen|
+MELD|6|klein||Aus dem dicken Baum fällt ein Kicher-Samen! Bring ihn in den Zuchtgarten.|
+MELD|6|klein||NEUER REKORD!  Größte Domino-Kette: 18 von Holzfäller84|
+MELD|6|klein||DOMINO x18!  Holzfäller84 hat 18 Bäume auf einmal umgehauen!|
+MELD|6|klein||Sawmill ist jetzt Stufe 3!|
+MELD|6|klein||Fertig gebaut: Expedition Gate!|
+MELD|6|klein||Holz-Bank: +3.5 Zinsen|
+MELD|6|klein||Das Export-Luftschiff ist gelandet! Es kauft 30 x Bananenholz zum DREIFACHEN Preis (3 Minuten).|
+MELD|6|klein||An der Nordstraße stehen zwei leere Holzgestelle, ein blaues und ein rotes. Wer stapelt schöner?|
+MELD|6|klein||Holz-Bank: +4 Zinsen|
+MELD|6|klein||Aus dem dicken Baum fällt ein Flausch-Samen! Bring ihn in den Zuchtgarten.|
+MELD|6|klein||Hilde ist jetzt Level 7 und arbeitet etwas schneller.|
+MELD|6|klein||Opas Auftrag geschafft! +1.25 K Geld. Opa hat schon den nächsten.|
+MELD|6|klein||Holz-Güte: 2 prächtig (x2), 44 schön (x1,4), 23 normal, 0 rissig.|
+MELD|6|klein||Holz-Bank: +5.8 Zinsen|
+MELD|6|klein||Holz-Bank: +7.7 Zinsen|
+MELD|6|klein||Das Luftschiff fliegt weiter (0 von 30 geliefert).|
+MELD|6|klein||Aus dem dicken Baum fällt ein Leucht-Samen! Bring ihn in den Zuchtgarten.|
+MELD|6|klein||Tipp: Trockenzeit: Holz ist leicht (2 Stämme mehr in den Rucksack) und bringt 10 % mehr Geld.|
+MELD|6|klein||Holz-Bank: +10 Zinsen|
+MELD|6|klein||BÖRSEN-GLOCKE!  Bananenholz ist plötzlich x1.60 wert. Schnell verkaufen!|
+MELD|6|klein||Holzmarkt: Bananenholz ist gerade heiß begehrt (x1.35)!|
+MELD|6|klein||Holz-Bank: +11 Zinsen|
+MELD|6|klein||Opas Auftrag geschafft! +1.47 K Geld. Opa hat schon den nächsten.|
+MELD|6|klein||Aus dem dicken Baum fällt ein Klingel-Samen! Bring ihn in den Zuchtgarten.|
+MELD|6|klein||Opas Auftrag geschafft! +1.47 K Geld. Opa hat schon den nächsten.|
+MELD|6|klein||Holzmarkt: Bananenholz ist gerade heiß begehrt (x1.28)!|
+MELD|6|klein||DOMINO x13!  Holzfäller84 hat 13 Bäume auf einmal umgehauen!|
+MELD|6|klein||Holz-Bank: +37 Zinsen|
+MELD|6|klein||Holzfäller84 lässt bauen: Garage|
+SIMBOT NEU 3.91 Std Zone 6: Ausbau garage 2 (nach 9 min)
+MELD|6|klein||DOMINO x8!  Holzfäller84 hat 8 Bäume auf einmal umgehauen!|
+MELD|6|klein||DOMINO x6!  Holzfäller84 hat 6 Bäume auf einmal umgehauen!|
+MELD|6|klein||Holz-Bank: +10 Zinsen|
+MELD|6|klein||Garage ist jetzt Stufe 3!|
+MELD|6|gross|AFFEN-PARTY|Die Affen feiern auf dem Festplatz! Alle verdienen 20 % mehr.|
+MELD|6|klein||ROLLE FÄLLER: Stufe 21!  +1 % Schaden|
+MELD|6|klein||Opas Auftrag geschafft! +1.51 K Geld. Opa hat schon den nächsten.|
+MELD|6|klein||Holz-Bank: +20 Zinsen|
+MELD|6|klein||ROLLE TRÄGER: Stufe 25!  +1 % schneller laufen|
+MELD|6|klein||Holzfäller84 ist jetzt Legende-Träger!|
+MELD|6|klein||Holz-Güte: 3 prächtig (x2), 41 schön (x1,4), 27 normal, 0 rissig.|
+SIMBOT NEU 3.97 Std Zone 6: Transport kapi (nach 3 min)
+MELD|6|klein||Tipp: Schau durch ein Fernrohr über den Wald. Geheime Orte, die du siehst, kommen als Fragezeichen auf die Karte.|
+MELD|6|klein||Holz-Bank: +7.2 Zinsen|
+MELD|6|klein||NEU IM SAMMELBUCH: Bernstein!  (+2% Geld für immer, jetzt +48%)|
+MELD|6|klein||Bernstein eingesammelt! [Tab] Rucksack|
+MELD|6|klein||Holz-Kurs: Tagesangebot heute Teak, +25 % beim Verkaufen!|
+MELD|6|klein||Holz-Bank: +8 Zinsen|
+MELD|6|klein||Opas Auftrag geschafft! +1.58 K Geld. Opa hat schon den nächsten.|
+SIMBOT axt=Selten z6 +5
+SIMBOT h=4 zone=6 lvl=10 geld=2.93 K werkzeug=15 Kristallaxt rucksack=75 muehle=18 helfer=3 baeume=492 schlaege/baum=3.6 verkauf/min=1.81 K sonst/min=726
+SIMBOT VERDIENT h=4 gesamt=182032 preis1=26.30
+SIMBOT HELFER h=4 zone=6 crew=3 helfer/min=207 verkauf/min=1.81 K sonst/min=726 anteil=8.2% ["faeller L7", "faeller L7", "faeller L7"]
+MESS alt 1.531 neu 1.496 max alt 2.32 neu 2.21
+SIMBOT SONST h=4 13x 1.50 K, 1x 4.00 K, 2x 1.00 K, 3x 400, 2x 550, 9x 100
+MELD|6|klein||Holz-Bank: +18 Zinsen|
+MELD|6|klein||Holzmarkt: Kiefer ist gerade heiß begehrt (x1.32)!|
+MELD|6|klein||Aus dem dicken Baum fällt ein Kicher-Samen! Bring ihn in den Zuchtgarten.|
+MELD|6|klein||Holzfäller84 lässt bauen: Workbench|
+SIMBOT NEU 4.02 Std Zone 6: Ausbau werkbank 2 (nach 3 min)
+MELD|6|klein||Aus dem dicken Baum fällt ein Leucht-Samen! Bring ihn in den Zuchtgarten.|
+MELD|6|klein||Holz-Bank: +1 Zinsen|
+MELD|6|klein||Das Export-Luftschiff ist gelandet! Es kauft 30 x Bananenholz zum DREIFACHEN Preis (3 Minuten).|
+MELD|6|gross|LEVEL 12!|+526 Geld,  +1 Werte-Punkt ([O])  ·  Zone 7 ist jetzt erlaubt!|
+MELD|6|klein||Holz-Bank: +6.5 Zinsen|
+MELD|6|klein||DOMINO x8!  Holzfäller84 hat 8 Bäume auf einmal umgehauen!|
+MELD|6|klein||Workbench ist jetzt Stufe 3!|
+MELD|6|klein||Holz-Bank: +7.3 Zinsen|
+MELD|6|klein||Tipp: Leuchtet dein Glühwürmchen heller, dann ist etwas in der Nähe. Es zeigt dir auch die Richtung.|
+MELD|6|klein||Holz-Bank: +7.9 Zinsen|
+MELD|6|klein||Das Luftschiff fliegt weiter (0 von 30 geliefert).|
+MELD|6|gross|METEORIT|Ein Stern ist im Wald eingeschlagen! Folgt dem Punkt: dort wächst ein Goldbaum.|
+MELD|6|klein||Ein GOLDBAUM ist in Zone 6 erschienen! Folgt dem goldenen Lichtstrahl!|
+MELD|6|klein||Holz-Bank: +15 Zinsen|
+MELD|6|klein||Holz-Güte: 1 prächtig (x2), 45 schön (x1,4), 29 normal, 0 rissig.|
+MELD|6|klein||Holzfäller84 hat Enterhaken gekauft!|
+SIMBOT NEU 4.11 Std Zone 6: Transport haken (nach 6 min)
+MELD|6|klein||Holz-Bank: +23 Zinsen|
+MELD|6|klein||Im Wald in the south fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier.|
+MELD|6|klein||Der WÄCHTER von Zone 7 ist gefallen! Letzter Schlag: Holzfäller84. +1.58 K Geld!  Das EXPEDITIONS-TOR im Camp leuchtet!  Die Hecke zu Zone 7 ist offen, hin und [E]!|
+SIMBOT NEU 4.16 Std Zone 6: Wächter (nach 3 min)
+SIMBOT 4.16 Std: Wächter vor Zone 7 gefällt
+MELD|6|klein||Holz-Bank: +32 Zinsen|
+MELD|6|klein||Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!|
+MELD|6|klein||Holz-Bank: +33 Zinsen|
+MELD|6|klein||BÖRSEN-GLOCKE!  Bananenholz ist plötzlich x1.60 wert. Schnell verkaufen!|
+MELD|6|klein||Holzmarkt: Bananenholz ist gerade heiß begehrt (x1.35)!|
+MELD|6|klein||Holzmarkt: Bananenholz ist gerade heiß begehrt (x1.31)!|
+MELD|6|klein||Holz-Bank: +36 Zinsen|
+MELD|6|klein||Holzmarkt: Bananenholz ist gerade heiß begehrt (x1.33)!|
+MELD|7|klein||Holzfäller84 hat den Weg in Zone 7 (Nebelwald) gekauft!|
+MELD|7|klein||Neuer Bauplatz im Camp: Harz-Küche.|
+MELD|7|klein||NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!|
+SIMBOT NEU 4.24 Std Zone 7: Zone 7 (nach 5 min)
+SIMBOT ZONE 7 nach 4.24 Std (lvl 11, werkzeug 15 Kristallaxt, rucksack 75)
+MELD|7|klein||Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 8! Erst wenn er fällt, geht es weiter (Kompass: Wächter).|
+MELD|7|klein||Holz-Bank: +40 Zinsen|
+MELD|7|klein||Das Export-Luftschiff ist gelandet! Es kauft 32 x Teak zum DREIFACHEN Preis (3 Minuten).|
+MELD|7|klein||NEU IM SAMMELBUCH: Nebelholz!  (+2% Geld für immer, jetzt +50%)|
+MELD|7|klein||Holz-Bank: +40 Zinsen|
+MELD|7|klein||In eurem Camp stehen drei große Sockel. Holt die Säge, da steckt etwas im Stamm!|
+MELD|7|gross|NEBELTAG|Dichter Nebel! Der Händler zahlt 30 % mehr für alles Holz. Bleibt zusammen.|
+MELD|7|klein||Opas Axt hat sich an das Holz von Zone 7 gewöhnt. Sie ist jetzt stärker.|
+MELD|7|klein||Holz-Bank: +41 Zinsen|
+MELD|7|klein||MEISTERSCHAFT: Nebelwald-Holz ★  (+5 % Holzwert)|
+MELD|7|klein||Opas Auftrag geschafft! +1.08 K Geld. Opa hat schon den nächsten.|
+MELD|7|klein||Neues Blatt fürs Album: Nebelholz (junger Baum).|
+MELD|7|klein||ROLLE FÄLLER: Stufe 22!  +1 % Schaden|
+MELD|7|klein||Holz-Bank: +49 Zinsen|
+MELD|7|klein||Das Luftschiff fliegt weiter (0 von 32 geliefert).|
+MELD|7|klein||Neues Blatt fürs Album: Nebelholz (normaler Baum).|
+MELD|7|klein||Holz-Güte: 2 prächtig (x2), 40 schön (x1,4), 33 normal, 0 rissig.|
+MELD|7|klein||Obsidian-Spalter zerlegt: +8 Axt-Splitter|
+MELD|7|klein||Lava-Schnitter zerlegt: +4 Axt-Splitter|
+MELD|7|klein||Kristall-Sichel zerlegt: +1 Axt-Splitter|
+MELD|7|klein||Rosi fällt jetzt Bäume in Zone 7.|
+MELD|7|klein||Hilde fällt jetzt Bäume in Zone 7.|
+MELD|7|klein||Horst fällt jetzt Bäume in Zone 7.|
+MELD|7|klein||Bot lässt bauen: Resin Kitchen|
+SIMBOT NEU 4.30 Std Zone 7: Bau harz (nach 3 min)
+MELD|7|klein||Veredelt!  Schaden 1.14 K → 1.43 K|
+MELD|7|klein||Holzfäller84 hat Neue Axt: Lava-Axt gekauft!|
+SIMBOT NEU 4.30 Std Zone 7: Lava-Axt (nach 0 min)
+MELD|7|klein||Holz-Bank: +58 Zinsen|
+MELD|7|klein||Opas Auftrag geschafft! +1.13 K Geld. Opa hat schon den nächsten.|
+MELD|7|klein||Holz-Bank: +68 Zinsen|
+MELD|7|klein||DOMINO x10!  Holzfäller84 hat 10 Bäume auf einmal umgehauen!|
+MELD|7|klein||Holzfäller84 lässt bauen: Helper Market|
+SIMBOT NEU 4.34 Std Zone 7: Ausbau huette 2 (nach 2 min)
+MELD|7|klein||Fertig gebaut: Resin Kitchen!|
+MELD|7|klein||Tipp: Kichert es im Gebüsch? Das ist Gnom Gustav. Renn ihm hinterher (Sprinten)!|
+MELD|7|klein||Holz-Bank: +45 Zinsen|
+MELD|7|klein||Holzfäller84 hat eine Tagebuch-Seite gefunden! (7 / 12)  [J] lesen. +1 % Geld für immer.|
+MELD|7|gross|TAGEBUCH-SEITE 7|Drücke [J] zum Lesen|
+MELD|7|klein||Holz-Güte: 4 prächtig (x2), 53 schön (x1,4), 22 normal, 0 rissig.|
+MELD|7|klein||NEU IM SAMMELBUCH: Keil-Armbrust!  (+2% Geld für immer, jetzt +52%)|
+MELD|7|klein||Holzfäller84 hat Keil-Armbrust gekauft!|
+SIMBOT NEU 4.36 Std Zone 7: Waffe Keil-Armbrust (nach 1 min)
+MELD|7|klein||Holz-Bank: +3.9 Zinsen|
+MELD|7|klein||Helper Market ist jetzt Stufe 3!|
+MELD|7|klein||LEVEL 13!  +407 Geld,  +1 Werte-Punkt ([O])|
+MELD|7|klein||Holz-Bank: +8.1 Zinsen|
+MELD|7|klein||Kiefern-Beil zerlegt: +1 Axt-Splitter|
+MELD|7|klein||NEU IM SAMMELBUCH: Affe!  (+2% Geld für immer, jetzt +54%)|
+MELD|7|klein||Lotte gehört jetzt zur Crew! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.|
+MELD|7|klein||Holz-Kurs: Tagesangebot heute Nebelholz, +25 % beim Verkaufen!|
+MELD|7|klein||DOMINO x15!  Holzfäller84 hat 15 Bäume auf einmal umgehauen!|
+MELD|7|klein||Die Händler-Karawane kommt ans Camp! Seltene Waren und heute: Baumfarn doppelt bezahlt.|
+MELD|7|klein||Holz-Bank: +4.7 Zinsen|
+MELD|7|klein||MEISTERSCHAFT: Nebelwald-Holz ★★  (+5 % Holzwert)|
+MELD|7|klein||Lotte ist jetzt Level 2 und arbeitet etwas schneller.|
+MELD|7|klein||Eure Axt "Berta" ist jetzt Level 18!  +3 % Schaden für immer.|
+MELD|7|klein||DOMINO x13!  Holzfäller84 hat 13 Bäume auf einmal umgehauen!|
+MELD|7|klein||Holz-Bank: +31 Zinsen|
+MELD|7|klein||Lotte ist jetzt Level 3 und arbeitet etwas schneller.|
+MELD|7|klein||Holz-Bank: +39 Zinsen|
+MELD|7|klein||Tipp: Schau einen Musiker am Lagerfeuer an und drück [E], dann macht er Pause oder spielt wieder mit.|
+MELD|7|klein||Opas Auftrag geschafft! +1.22 K Geld. Opa hat schon den nächsten.|
+MELD|7|klein||Holz-Güte: 3 prächtig (x2), 50 schön (x1,4), 26 normal, 0 rissig.|
+MELD|7|klein||12 Bretter vom Säger sind mit verbaut. Das war 12 % billiger.|
+MELD|7|klein||Holzfäller84 lässt bauen: Trophy Shelf|
+SIMBOT NEU 4.45 Std Zone 7: Ausbau trophaeen 2 (nach 5 min)
+MELD|7|gross|HOLZRAUSCH|60 Sekunden lang ist alles Holz DOPPELT so viel wert!|
+MELD|7|klein||Das Export-Luftschiff ist gelandet! Es kauft 34 x Nebelholz zum DREIFACHEN Preis (3 Minuten).|
+MELD|7|klein||Holz-Bank: +20 Zinsen|
+MELD|7|klein||Holz-Bank: +41 Zinsen|
+MELD|7|klein||An der Nordstraße steht jetzt eine Klangwerkstatt. Dort wird aus Holz Musik.|
+MELD|7|klein||Trophy Shelf ist jetzt Stufe 3!|
+MELD|7|klein||Opas Auftrag geschafft! +1.22 K Geld. Opa hat schon den nächsten.|
+MELD|7|klein||Horst ist jetzt Level 8 und arbeitet etwas schneller.|
+MELD|7|klein||Holz-Bank: +81 Zinsen|
+MELD|7|klein||Holz-Güte: 7 prächtig (x2), 46 schön (x1,4), 26 normal, 0 rissig.|
+MELD|7|klein||Das Luftschiff fliegt weiter (0 von 34 geliefert).|
+MELD|7|klein||Holz-Bank: +278 Zinsen|
+MELD|7|klein||Holz-Bank: +297 Zinsen|
+MELD|7|klein||Holz-Güte: 4 prächtig (x2), 38 schön (x1,4), 37 normal, 0 rissig.|
+MELD|7|klein||Tipp: Mit [C] gedrückt halten zoomst du wie mit einem Fernglas. Mausrad ändert die Stärke.|
+MELD|7|klein||Holz-Bank: +546 Zinsen|
+MELD|7|klein||Holz-Bank: +554 Zinsen|
+MELD|7|klein||DOMINO x11!  Holzfäller84 hat 11 Bäume auf einmal umgehauen!|
+MELD|7|gross|LEVEL 14!|+407 Geld,  +1 Werte-Punkt ([O])  ·  Zone 8 ist jetzt erlaubt!|
+MELD|7|klein||Holz-Güte: 2 prächtig (x2), 51 schön (x1,4), 26 normal, 0 rissig.|
+MELD|7|klein||Goldener Bart zerlegt: +1 Axt-Splitter|
+MELD|7|klein||DOMINO x16!  Holzfäller84 hat 16 Bäume auf einmal umgehauen!|
+MELD|7|klein||Holz-Bank: +805 Zinsen|
+MELD|7|klein||Holz-Kurs: Tagesangebot heute Teak, +25 % beim Verkaufen!|
+MELD|7|klein||Holz-Bank: +815 Zinsen|
+MELD|7|klein||Lotte ist jetzt Level 4 und arbeitet etwas schneller.|
+MELD|7|klein||Holz-Bank: +839 Zinsen|
+MELD|7|klein||Der WÄCHTER von Zone 8 ist gefallen! Letzter Schlag: Holzfäller84. +1.22 K Geld!  Die Hecke zu Zone 8 ist offen, hin und [E]!|
+SIMBOT NEU 4.62 Std Zone 7: Wächter (nach 10 min)
+SIMBOT 4.62 Std: Wächter vor Zone 8 gefällt
+MELD|7|klein||Holz-Bank: +864 Zinsen|
+MELD|7|klein||Neues Blatt fürs Album: Nebelholz (dicker Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!|
+MELD|7|gross|HOLZRAUSCH|60 Sekunden lang ist alles Holz DOPPELT so viel wert!|
+MELD|7|klein||Holz-Bank: +902 Zinsen|
+MELD|7|klein||Rosi ist jetzt Level 8 und arbeitet etwas schneller.|
+MELD|7|klein||Lotte ist jetzt Level 5 und arbeitet etwas schneller.|
+MELD|7|klein||Holz-Bank: +938 Zinsen|
+MELD|7|klein||Holz-Güte: 1 prächtig (x2), 48 schön (x1,4), 30 normal, 0 rissig.|
+MELD|8|klein||Holzfäller84 hat den Weg in Zone 8 (Orchideen-Hang) gekauft!|
+MELD|8|klein||Neuer Bauplatz im Camp: Wunschbrunnen.|
+MELD|8|klein||Der kleine Laden im Westen hat ein leeres Schaufenster. Stellt etwas Selbstgebautes hinein!|
+SIMBOT NEU 4.68 Std Zone 8: Zone 8 (nach 3 min)
+SIMBOT ZONE 8 nach 4.68 Std (lvl 13, werkzeug 20 Lava-Axt, rucksack 79)
+MELD|8|klein||Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 9! Erst wenn er fällt, geht es weiter (Kompass: Wächter).|
+MELD|8|klein||Das Export-Luftschiff ist gelandet! Es kauft 34 x Nebelholz zum DREIFACHEN Preis (3 Minuten).|
+MELD|8|klein||Holz-Bank: +1.07 K Zinsen|
+MELD|8|klein||ROLLE FÄLLER: Stufe 23!  +1 % Schaden|
+MELD|8|klein||NEU IM SAMMELBUCH: Orchideenholz!  (+2% Geld für immer, jetzt +56%)|
+MELD|8|klein||Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.|
+MELD|8|klein||Neues Blatt fürs Album: Orchideenholz (normaler Baum).|
+MELD|8|klein||Holz-Bank: +1.08 K Zinsen|
+MELD|8|klein||Neues Blatt fürs Album: Orchideenholz (junger Baum).|
+MELD|8|klein||Opas Axt hat sich an das Holz von Zone 8 gewöhnt. Sie ist jetzt stärker.|
+MELD|8|klein||MEISTERSCHAFT: Orchideen-Hang-Holz ★  (+5 % Holzwert)|
+MELD|8|klein||DOMINO x17!  Holzfäller84 hat 17 Bäume auf einmal umgehauen!|
+MELD|8|klein||Holz-Bank: +1.09 K Zinsen|
+MELD|8|klein||Holzfäller84 hat eine Tagebuch-Seite gefunden! (8 / 12)  [J] lesen. +1 % Geld für immer.|
+MELD|8|gross|TAGEBUCH-SEITE 8|Drücke [J] zum Lesen|
+MELD|8|klein||Opas Auftrag geschafft! +838 Geld. Opa hat schon den nächsten.|
+MELD|8|klein||Holz-Güte: 2 prächtig (x2), 43 schön (x1,4), 34 normal, 0 rissig.|
+MELD|8|klein||Rosi fällt jetzt Bäume in Zone 8.|
+MELD|8|klein||Hilde fällt jetzt Bäume in Zone 8.|
+MELD|8|klein||Horst fällt jetzt Bäume in Zone 8.|
+MELD|8|klein||Bot lässt bauen: Wishing Well|
+SIMBOT NEU 4.73 Std Zone 8: Bau brunnen (nach 3 min)
+MELD|8|klein||Veredelt!  Schaden 3.75 K → 4.71 K|
+MELD|8|klein||Das Luftschiff fliegt weiter (0 von 34 geliefert).|
+MELD|8|klein||Holz-Bank: +853 Zinsen|
+MELD|8|klein||Holz-Bank: +865 Zinsen|
+MELD|8|klein||DOMINO x18!  Holzfäller84 hat 18 Bäume auf einmal umgehauen!|
+MELD|8|klein||Holz-Güte: 1 prächtig (x2), 49 schön (x1,4), 37 normal, 0 rissig.|
+MELD|8|klein||Holz-Bank: +1.10 K Zinsen|
+MELD|8|klein||Fertig gebaut: Wishing Well!|
+MELD|8|gross|GOLDREGEN|Goldene Blätter fallen vom Himmel. Sammelt das Goldholz ein!|
+MELD|8|gross|LEVEL 15!|+311 Geld + eine neue Axt für jeden,  +1 Werte-Punkt ([O])|
+MELD|8|klein||Opas Auftrag geschafft! +934 Geld. Opa hat schon den nächsten.|
+MELD|8|klein||Holz-Bank: +1.13 K Zinsen|
+MELD|8|klein||Holz-Güte: 3 prächtig (x2), 32 schön (x1,4), 52 normal, 0 rissig.|
+MELD|8|klein||Lava-Schnitter zerlegt: +2 Axt-Splitter|
+MELD|8|klein||Holz-Kurs: Tagesangebot heute Bananenholz, +25 % beim Verkaufen!|
+MELD|8|klein||Holz-Bank: +1.16 K Zinsen|
+MELD|8|klein||Holzfäller84 hat eine Tagebuch-Seite gefunden! (9 / 12)  [J] lesen. +1 % Geld für immer.|
+MELD|8|gross|TAGEBUCH-SEITE 9|Drücke [J] zum Lesen|
+MELD|8|klein||Neues Blatt fürs Album: Orchideenholz (dicker Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!|
+MELD|8|klein||BÖRSEN-GLOCKE!  Nebelholz ist plötzlich x1.60 wert. Schnell verkaufen!|
+MELD|8|klein||Händler Mo zieht weiter. Bis zum nächsten Mal!|
+MELD|8|klein||Holzmarkt: Nebelholz ist gerade heiß begehrt (x1.35)!|
+MELD|8|klein||Opas Auftrag geschafft! +934 Geld. Opa hat schon den nächsten.|
+MELD|8|klein||Holz-Güte: 7 prächtig (x2), 44 schön (x1,4), 36 normal, 0 rissig.|
+MELD|8|klein||Holz-Bank: +1.16 K Zinsen|
+MELD|8|klein||Am Platz hängt ein roter Kasten mit geheimen Aufträgen. Psst!|
+MELD|8|klein||Tipp: Äxte gibt es in fünf Seltenheiten: Gewöhnlich, Gut, Selten, Episch und Legendär. Jede hat eigene Eigenschaften wie Funken, Wucht oder Glück.|
+MELD|8|klein||Holzmarkt: Nebelholz ist gerade heiß begehrt (x1.29)!|
+MELD|8|klein||Hilde ist jetzt Level 8 und arbeitet etwas schneller.|
+MELD|8|klein||MEISTERSCHAFT: Orchideen-Hang-Holz ★★  (+5 % Holzwert)|
+MELD|8|klein||Holzmarkt: Nebelholz ist gerade heiß begehrt (x1.27)!|
+MELD|8|klein||Holzmarkt: Nebelholz ist gerade heiß begehrt (x1.34)!|
+MELD|8|klein||Holz-Güte: 3 prächtig (x2), 53 schön (x1,4), 31 normal, 0 rissig.|
+MELD|8|klein||Holzmarkt: Nebelholz ist gerade heiß begehrt (x1.28)!|
+MELD|8|klein||Holzfäller84 hat eine Tagebuch-Seite gefunden! (10 / 12)  [J] lesen. +1 % Geld für immer.|
+MELD|8|gross|TAGEBUCH-SEITE 10|Drücke [J] zum Lesen|
+MELD|8|klein||Holz-Güte: 3 prächtig (x2), 62 schön (x1,4), 22 normal, 0 rissig.|
+MELD|8|klein||DOMINO x14!  Holzfäller84 hat 14 Bäume auf einmal umgehauen!|
+MELD|8|klein||Tipp: In jeder Zone steht ein Musikant neben einem Trampelpfad. Hör kurz zu, dann steht sein Lied im Liederbuch. Findest du alle 25?|
+MELD|8|klein||Deine Goldener Bart ist schon stärker. Aus dem Fund werden Axt-Splitter.|
+MELD|8|klein||Holzmarkt: Nebelholz ist gerade heiß begehrt (x1.27)!|
+MELD|8|gross|HOLZRAUSCH|60 Sekunden lang ist alles Holz DOPPELT so viel wert!|
+MELD|8|klein||Holz-Güte: 5 prächtig (x2), 50 schön (x1,4), 32 normal, 0 rissig.|
+MELD|8|klein||NEUER REKORD!  Größte Domino-Kette: 21 von Holzfäller84|
+MELD|8|klein||DOMINO x21!  Holzfäller84 hat 21 Bäume auf einmal umgehauen!|
+MELD|8|klein||Holzmarkt: Baumfarn ist gerade heiß begehrt (x1.26)!|
+MELD|8|klein||Die Händler-Karawane kommt ans Camp! Seltene Waren und heute: Bananenholz doppelt bezahlt.|
+MELD|8|gross|LEVEL 16!|+311 Geld,  +1 Werte-Punkt ([O])  ·  Zone 9 ist jetzt erlaubt!|
+MELD|8|klein||Lotte ist jetzt Level 6 und arbeitet etwas schneller.|
+SIMBOT axt=Selten z8 +5
+SIMBOT h=5 zone=8 lvl=15 geld=232 K werkzeug=23 Lava-Axt rucksack=87 muehle=24 helfer=4 baeume=498 schlaege/baum=3.3 verkauf/min=4.97 K sonst/min=1.38 K
+SIMBOT VERDIENT h=5 gesamt=450841 preis1=15.57
+SIMBOT HELFER h=5 zone=8 crew=4 helfer/min=471 verkauf/min=4.97 K sonst/min=1.38 K anteil=7.4% ["faeller L8", "faeller L8", "faeller L8", "saeger L6"]
+MESS alt 2.080 neu 1.930 max alt 4.35 neu 2.83
+SIMBOT SONST h=5 27x 1.00 K, 8x 950, 6x 850, 3x 1.50 K, 10x 300, 11x 250
+SIMBOT NEU 5.00 Std Zone 8: Ende der Messung (nach 16 min)
+SIMBOT LEER Zone 1: 12 min zwischen Upgrade Lernfähig und Zone 2
+SIMBOT LEER Zone 2: 7 min zwischen Bau schrank und Ausbau schmiede 1
+SIMBOT LEER Zone 3: 10 min zwischen Upgrade Doppelsprung und Upgrade Zielauge
+SIMBOT LEER Zone 4: 24 min zwischen Upgrade Holz-Bank und Wächter
+SIMBOT LEER Zone 5: 12 min zwischen Kristallaxt und Bau karawane
+SIMBOT LEER Zone 6: 9 min zwischen Bau expedition und Ausbau garage 2
+SIMBOT LEER Zone 7: 10 min zwischen Ausbau trophaeen 2 und Wächter
+SIMBOT LEER Zone 8: 16 min zwischen Bau brunnen und Ende der Messung
+SIMBOT MELDUNGEN je 10 min: [17, 11, 4, 40, 50, 48, 37, 63, 55, 37, 44, 47, 26, 57, 80, 42, 39, 50, 54, 23, 40, 48, 54, 37, 24, 39, 42, 26, 55, 19, 0]
+SIMBOT WEG z2 0.6, z3 1.3, z4 2.3, z5 3.0, z6 3.6, z7 4.2, z8 4.7 
+SIMBOT ERFOLGE 6 von 18, offen: baum10k, boss1, zone6, zone10, mio, mrd, blatt, licht5, seiten, helfer20, basis3, team
+SIMBOT ende nach 5.0 Std (44068 Bilder)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 5 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 20 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 23 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=623
