@@ -69,6 +69,8 @@ var tauziehen: Node
 var fotowett: Node          # Update 168 Spaß zusammen, Teil 2
 var flagge: Node
 var kuerbisball: Node
+var rodeln: Node            # auf der Winterinsel
+var schneeball: Node
 var team: Node              # Update 161: Freundes-Platz, Streiche, Rückblick, Helfer-Wünsche
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
@@ -80,7 +82,7 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen"}
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
-const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball"]
+const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball"]
 const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
@@ -96,6 +98,7 @@ func _ready() -> void:
 			["team", "res://team.gd", "Team"],
 			["karaoke", "res://karaoke.gd", "Karaoke"], ["bowling", "res://bowling.gd", "Bowling"], ["teamtag", "res://teamtag.gd", "TeamTag"], ["auftrag", "res://auftrag.gd", "GeheimKasten"], ["tauziehen", "res://tauziehen.gd", "Tauziehen"],
 			["fotowett", "res://fotowett.gd", "Fotowett"], ["flagge", "res://flagge.gd", "Flagge"], ["kuerbisball", "res://kuerbisball.gd", "Kuerbisball"],
+			["rodeln", "res://rodeln.gd", "Rodeln"], ["schneeball", "res://schneeball.gd", "Schneeball"],
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"]]:  # Update 162
 		var n: Node = load(d[1]).new()
@@ -231,7 +234,7 @@ func spass_tipps() -> Array:
 
 ## Update 169: läuft gerade ein Spiel, bei dem [E] und Linksklick nur dorthin gehören? null = nein
 func spiel() -> Node:
-	for m in [karaoke, bowling, tauziehen, kuerbisball]:
+	for m in [karaoke, bowling, tauziehen, kuerbisball, rodeln, schneeball]:
 		if m and m.taste() != "":
 			return m
 	return null
