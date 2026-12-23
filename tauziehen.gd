@@ -181,6 +181,8 @@ func _ende(w: bool) -> void:
 			main._give(p, "banane", 1)
 			main._tell(p, "Ein nasser Affe klopft dir auf die Schulter und schenkt dir eine Banane.")
 	stand.rpc("ende", leute, 1.0 if w else -1.0, w)
+	if not w and not leute.is_empty():
+		fk.pech.reinfall(leute.pick_random())
 	main._send_team(0, "Ihr habt die Affen in den Teich gezogen!" if w else "Die Affen haben euch in den Teich gezogen. Platsch!")
 
 
