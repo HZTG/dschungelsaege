@@ -1313,7 +1313,7 @@ func _place_weak(info: Dictionary) -> void:
 ## Ring bleibt von weitem gut lesbar, wird aber nah nicht riesig: unter WEAK_NAH m schrumpft er mit dem Abstand
 const WEAK_NAH := 4.0
 const WEAK_RUHE := Color(0.2, 0.1, 0.05)  # aufgerissene Rinde
-const WEAK_JETZT := Color(1.0, 0.95, 0.4)  # Harz glüht: jetzt zuschlagen
+const WEAK_JETZT := Color(1.0, 0.86, 0.15)  # Harz glüht: jetzt zuschlagen
 var weak_rand: MeshInstance3D
 var weak_mat: StandardMaterial3D
 var weak_base := 1.0
