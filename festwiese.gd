@@ -188,7 +188,7 @@ func target(p: Vector3) -> Array:
 
 
 func prompt(z: Array) -> String:
-	if z[0] == "spiel":
+	if z[0] in ["spiel", "takt"]:  # takt: interact.gd, solange hier jemand spielt
 		return "Springen hört auf"
 	if z[0] == "tafel":
 		return "Hier steht, was auf der Festwiese los ist"
@@ -196,7 +196,7 @@ func prompt(z: Array) -> String:
 
 
 func use(z: Array) -> void:
-	if z[0] in ["spiel", "tafel"]:
+	if z[0] in ["spiel", "takt", "tafel"]:
 		return
 	if heute() == "zirkus":
 		zirkus.use(z)
