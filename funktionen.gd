@@ -151,6 +151,8 @@ func ereignis(s: int, art: String) -> void:
 		taverne.ereignis(s, art)
 	if zonenleute:
 		zonenleute.ereignis(s, art)
+	if main.draussen:
+		main.draussen.neu.ereignis(s, art)  # Update 168: Wünsche am Zettelbaum
 
 
 ## Host: ein Baum ist gefällt (main._damage_tree)
@@ -161,6 +163,7 @@ func on_fell(s: int, idx: int) -> void:
 	wunder.baum(int(main.t_zone[idx]))
 	affentheater.tat("baeume", main._pname(s), 1.0)
 	main.draussen.wald.on_fell(s, idx)  # Update 160: Regel der Zone, berühmte Riesen
+	main.draussen.neu.on_fell(s, idx)  # Update 168
 	team.quatsch.baum(s, int(main.t_size[idx]))
 
 
