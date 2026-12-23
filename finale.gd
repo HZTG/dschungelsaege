@@ -119,6 +119,7 @@ func _build_lanterns() -> void:
 		n.mesh = m
 		n.position = lantern_pos(z)
 		n.rotation.y = PI  # Lampe haengt zum Weg hin
+		n.set_meta("eigen", true)  # das Glas wechselt den Stoff: netze.gd fasst es nicht zusammen
 		add_child(n)
 		var li := OmniLight3D.new()
 		li.position = Vector3(-0.58, 1.85, 0)

@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 174  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 176  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -5701,6 +5701,7 @@ func _update_goal() -> void:
 			"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.",
 			"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
+			"Tipp: Drück auf der Holztafel bei Verbessern auf einen Eintrag, dann zeigen dir gelbe Pfeile den Weg dorthin.",
 			"Tipp: [Z] holt die Holztafel raus: Preise, Helfer rufen, Affen-Kurier fürs Holz und der Heimweg. Damit musst du weniger rennen.",
 			"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
 			"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",
@@ -22569,8 +22570,10 @@ func perf_tune() -> void:
 				var s3 := x as GeometryInstance3D
 				s3.set_meta("perf", true)
 				s3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 3 Bildpunkten liest keiner
-					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * 300.0 * weit)
+				if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 4 Bildpunkten liest keiner
+					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * 200.0 * weit)
+				elif x is Sprite3D and s3.visibility_range_end <= 0.0 and not x.fixed_size and x.texture:  # Bildchen unter 7 Bildpunkten sind nur ein Fleck
+					s3.visibility_range_end = maxf(14.0, x.get_item_rect().size.y * x.pixel_size * x.global_basis.get_scale().y * 110.0 * weit)
 			elif x is CPUParticles3D:
 				x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if mobile and x.visibility_range_end <= 0.0 and not x.has_meta("perf"):
