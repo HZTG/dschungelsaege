@@ -50,6 +50,9 @@ const BLICK := {
 	23: [[0.9, 2.2, Vector3.ZERO]],
 	25: [[Vector3(0.95, 3.6, 0.7), Vector3(-1.75, 1.8, 0)], [Vector3(0.95, 3.6, 0.7), Vector3(1.75, 1.8, 0)]],
 }
+## w_5: Hier hat der Blickfang sonst dieselbe Farbe wie sein Wald: [Gegenfarbe mit Stärke, bis zu dieser Höhe]
+const GEGENFARBE := {3: [Color(0.95, 0.3, 0.85, 0.85), 99.0], 9: [Color(0.15, 0.7, 0.95, 0.8), 99.0],
+	14: [Color(1.0, 0.85, 0.2, 0.75), 99.0], 22: [Color(0.2, 0.4, 0.95, 0.75), 0.8]}
 ## Stimmung je späte Zone: [Untertitel, Geräusch, Klang-Akkord (Hz)]
 const STIMMUNG := {
 	13: ["Felswände und Hängebrücken", "wind", [110.0, 165.0, 220.0, 277.0]],
@@ -124,6 +127,7 @@ var treib: Array = []          # [Node3D, Mitte, Radius, Phase]
 var froesche: Array = []       # [Node3D, Basis-Pos, Phase]
 var wippen: Array = []         # Bambus-Wippen am Brunnen (Zone 1)
 var blick_stoff: ShaderMaterial
+var blick_stoffe: Array = []      # alle zusammen, für Tag, Nacht und Zauber
 var kaefer_stoff: ShaderMaterial   # w_5: Gold mit dunkelblauen Streifen, im gelben Wald sonst kaum zu sehen
 
 
@@ -139,6 +143,7 @@ func bauen() -> void:
 	blick_stoff.shader = preload("res://shaders/blickfang.gdshader")
 	kaefer_stoff = blick_stoff.duplicate()
 	kaefer_stoff.set_shader_parameter("streif", Color(0.05, 0.05, 0.32, 1.0))
+	blick_stoffe = [blick_stoff, kaefer_stoff]
 	if headless:
 		return
 	_klaenge()
@@ -646,6 +651,12 @@ func _rohr(o: Node3D, r: float, h: float, pos: Vector3) -> void:
 func _ort_blick(o: Node3D) -> void:
 	var z: int = main.zone_at(o.global_position)
 	var mi := _blick_teil(o, "Blick%d" % z)
+	if GEGENFARBE.has(z):
+		var st: ShaderMaterial = blick_stoff.duplicate()
+		st.set_shader_parameter("ton", GEGENFARBE[z][0])
+		st.set_shader_parameter("ton_bis", GEGENFARBE[z][1])
+		mi.material_override = st
+		blick_stoffe.append(st)
 	for k in BLICK[z]:
 		if k[0] is Vector3:
 			_kiste(o, k[0], k[1])
