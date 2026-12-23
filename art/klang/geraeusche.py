@@ -12,7 +12,7 @@ OUT = os.path.join(HIER, "..", "..", "klaenge")
 K = {}
 
 
-def klang(name, n=1, laut=-20.0, loop=False, guete=4):
+def klang(name, n=1, laut=-20.0, loop=False, guete=3):
     def d(f):
         K[name] = (f, n, laut, loop, guete)
         return f

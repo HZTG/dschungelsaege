@@ -645,6 +645,10 @@ func selbsttest() -> Array:
 	r = loslegen(1, "Test", lied)
 	if r != "" or not main.juke.playing or main.juke.auto or spieler.get(1, {}).get("mit") != BAND or spieler[1].start != main.juke.start_ms:
 		f.append("gitarre mit band: " + r)
+	for k in 200:  # lange Lieder rechnet jukebox.gd im Hintergrund
+		if main.juke.lied.is_empty():
+			OS.delay_msec(10)
+			main.juke._satz_fertig()
 	_spieler_tick(1, spieler.get(1, {"mit": 0, "da": false}))
 	if spieler.has(1) and (spieler[1].r as SATZ.Hand).t.size() < 20:
 		f.append("gitarre Hände")
