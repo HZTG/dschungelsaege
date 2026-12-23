@@ -699,7 +699,6 @@ func oben() -> Vector3:
 # ---------------------------------------------------------------- Umriss
 
 var um_key: Array = []
-var um_modelle: Array = []
 
 func _umriss() -> void:
 	if headless:

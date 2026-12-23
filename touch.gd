@@ -34,6 +34,11 @@ var gehalten := {}          # Knöpfe, die an bleiben (Schleichen, Lupe, Namen)
 var mehr := false           # das Feld mit allen übrigen Knöpfen ist offen
 var erklaert := false       # [Mehr > Was ist das?]: Antippen erklärt, statt zu benutzen (am PC [Alt] halten)
 var erklaer_ort := Vector2.INF
+const LANG_MS := 500           # w_15: so lange still halten, dann wird das Ding unter dem Finger erklärt
+const LANG_BLEIBT_MS := 2500   # so lange bleibt das Kärtchen nach dem Loslassen stehen
+const LANG_WACKELN := 14.0     # weiter gewischt = umschauen
+var lang := false
+var lang_bis := 0
 var letzte_lage := ""
 var maus_weg := false       # die nachgemachte Maus gehört zu einem unserer Finger
 var joy := Vector2.ZERO
@@ -249,12 +254,26 @@ func _sonder() -> Array:
 func _erklaeren_an() -> void:
 	erklaert = true
 	erklaer_ort = Vector2.INF
-	main.notify_local("Tipp auf etwas: einen Baum, ein Haus, einen Affen oder ein Bild am Rand. Dann steht da, was es ist.")
+	main.notify_local("Tipp auf etwas: einen Baum, ein Haus, einen Affen oder ein Bild am Rand. Dann steht da, was es ist. Ohne Knopf geht es auch: Halte den Finger lange drauf.")
 
 
 func _erklaeren_aus() -> void:
 	erklaert = false
+	lang = false
 	erklaer_ort = Vector2.INF
+
+
+## Finger liegt lange still auf der Welt: erklären, was darunter ist
+func _lang_pruefen(ms: int) -> void:
+	if erklaert:
+		return
+	for f in finger.values():
+		if f.has("seit") and f.weg < LANG_WACKELN and ms - f.seit >= LANG_MS:
+			lang = true
+			erklaer_ort = f.ort
+			lang_bis = ms + LANG_BLEIBT_MS
+	if lang and ms > lang_bis:
+		_erklaeren_aus()
 
 
 ## Glücks-Halle: jedes Teil des Automaten oder Tisches auch als Knopf, in der Reihenfolge, in der sie vor einem stehen. Hebel und Mischen stehen rechts
@@ -396,6 +415,7 @@ func _process(delta: float) -> void:
 	visible = neu != ""
 	if not visible:
 		return
+	_lang_pruefen(Time.get_ticks_msec())
 	acc -= delta
 	if acc <= 0.0:  # genügt achtmal pro Sekunde
 		acc = 0.12
@@ -494,6 +514,8 @@ func eingabe(e: InputEvent) -> bool:
 			_joy_setzen((joy_ort - joy_mitte) / JOY_R)
 		elif f.art == "blick" or f.b.has("blick"):
 			_blick(e.relative)
+			if f.has("weg"):
+				f.weg += e.relative.length()
 			if erklaert:
 				erklaer_ort = e.position
 		return true
@@ -502,6 +524,8 @@ func eingabe(e: InputEvent) -> bool:
 
 func _an(i: int, p: Vector2) -> bool:
 	_aus(i)
+	if lang:
+		_erklaeren_aus()
 	var b := _knopf_bei(p)
 	if not b.is_empty():
 		finger[i] = {"art": "knopf", "b": b}
@@ -558,7 +582,7 @@ func _aus(i: int) -> bool:
 ## Was kein Knopf und keine Anzeige wollte, dreht den Blick
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch and e.pressed and visible and _darf_laufen() and not finger.has(e.index):
-		finger[e.index] = {"art": "blick"}
+		finger[e.index] = {"art": "blick", "seit": Time.get_ticks_msec(), "weg": 0.0, "ort": e.position}
 
 
 func _druck(b: Dictionary, an: bool) -> void:
@@ -914,6 +938,19 @@ func selbsttest() -> Array:
 	if erklaer_ort == Vector2.INF or _finde("erklaer_aus") == Vector2.INF or _finde("axt") != Vector2.INF:
 		f.append("touch: Erklären nimmt den Finger nicht")
 	_erklaeren_aus()
+	# w_15: lange drücken erklärt, wischen nicht
+	finger[5] = {"art": "blick", "seit": 0, "weg": 99.0, "ort": Vector2(300, 200)}
+	_lang_pruefen(LANG_MS)
+	if lang:
+		f.append("touch: Wischen erklärt etwas")
+	finger[5].weg = 0.0
+	_lang_pruefen(LANG_MS)
+	if not lang or erklaer_ort != Vector2(300, 200):
+		f.append("touch: langes Drücken erklärt nichts")
+	finger.erase(5)
+	_lang_pruefen(LANG_MS + LANG_BLEIBT_MS + 1)
+	if lang or erklaer_ort != Vector2.INF:
+		f.append("touch: Kärtchen vom langen Drücken bleibt hängen")
 	var musik: Node = main.funktionen.campmusik
 	var ich0: int = musik.ich
 	musik.ich = 0

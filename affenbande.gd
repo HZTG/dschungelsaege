@@ -50,8 +50,30 @@ func bauen() -> void:
 	kind.n.visible = false
 
 
-func macht_nach(i: int) -> bool:
-	return i % 3 == 1
+## w_14 Ruhiger Modus: jeder meldet dem Host, ob er Ruhe will. Wer sie will, den beklaut keiner.
+var ruhige := {}              # Host: peer -> true
+var ruhe_gesagt := []         # [eigene Nummer, an]
+
+
+func mag_ruhe(peer: int) -> bool:
+	return ruhige.has(peer)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_ruhe(an: bool) -> void:
+	if not multiplayer.is_server():
+		return
+	if an:
+		ruhige[main._sender()] = true
+	else:
+		ruhige.erase(main._sender())
+
+
+func _ruhe_sagen() -> void:
+	var jetzt := [multiplayer.get_unique_id(), main.hud2 != null and main.hud2.ruhe()]
+	if ruhe_gesagt != jetzt:
+		ruhe_gesagt = jetzt
+		req_ruhe.rpc_id(1, jetzt[1])
 
 
 func name_von(i: int) -> String:
@@ -172,6 +194,7 @@ func _process(delta: float) -> void:
 	takt -= delta
 	if takt <= 0.0:
 		takt = 0.4
+		_ruhe_sagen()
 		if multiplayer.is_server():
 			_host()
 			_kind_host(0.4)
@@ -359,6 +382,12 @@ func use(_t: Array) -> void:
 func selbsttest() -> Array:
 	var f := []
 	var alt = main.prog.get("affendorf", null)
+	req_ruhe(true)
+	if not mag_ruhe(1) or not main.stoerer._ruhe_fuer(main._player(1)):
+		f.append("affenbande: ruhiger Modus hält die Affen nicht ab")
+	req_ruhe(false)
+	if mag_ruhe(1):
+		f.append("affenbande: ruhiger Modus geht nicht aus")
 	main.prog["affendorf"] = {"q": 3}
 	var m: Dictionary = main.monkeys[1]
 	var merk := [m.state, m.pos, m.hold, main.last_hit.get(1, -99999), m.cd]

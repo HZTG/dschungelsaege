@@ -542,17 +542,17 @@ func malen(c: Control, g: Vector2) -> void:
 	var t := ""
 	match phase:
 		"bau":
-			t = tr("Bau deine Mauer! Noch %d Sekunden") % maxi(0, ceili(BAU_S - uhr))
+			t = tr("Bau deine Mauer! Noch %d Sekunden" % maxi(0, ceili(BAU_S - uhr)))
 			if ich >= 0 and not main.mobile:
-				t = tr("[E] baut deine Mauer. Noch %d Sekunden") % maxi(0, ceili(BAU_S - uhr))
+				t = tr("[E] baut deine Mauer. Noch %d Sekunden" % maxi(0, ceili(BAU_S - uhr)))
 		"kampf":
-			t = tr("Noch %d Sekunden") % maxi(0, ceili(KAMPF_S - uhr))
+			t = tr("Noch %d Sekunden" % maxi(0, ceili(KAMPF_S - uhr)))
 			if ich >= 0 and float(liegt.get("p%d" % ich_id(), -9.0)) > uhr:
 				t = tr("Flatsch! Schnee im Gesicht.")
 			elif ich >= 0 and uhr < 6.0:
 				t = tr("Wirf auf die Pinguine, wenn sie herausgucken!")
 		"ende":
-			t = tr("Unentschieden!") if punkte_[0] == punkte_[1] else tr("%s gewinnt!") % tr(["Blau", "Rot"][int(punkte_[1] > punkte_[0])])
+			t = tr("Unentschieden!") if punkte_[0] == punkte_[1] else tr("%s gewinnt!" % tr(["Blau", "Rot"][int(punkte_[1] > punkte_[0])]))
 	schrift(c, t, Vector2(0, 88), 22, gold, g.x, mitte)
 
 
@@ -657,6 +657,7 @@ func posen() -> void:
 	var ma = main
 	var o: Node = insel.ort if insel else main.draussen.insel.ort
 	ma.shot_posen.append(["sb_burgen", func():
+		ma.local_player.cam.make_current()
 		await o._pose(ORT + Vector3(-1.0, 1.0, 10.5), ORT + Vector3(0.5, 0, 0), -0.08)
 		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["sb_kampf", func():
@@ -670,7 +671,7 @@ func posen() -> void:
 		_schnee_auf(ma.local_player, 8.0)
 		var c := Camera3D.new()
 		ma.add_child(c)
-		c.global_position = o.M + ORT + Vector3(-10.5, 3.2, 3.6)
+		c.global_position = o.M + ORT + Vector3(-9.2, 3.0, 1.6)
 		c.look_at(o.M + ORT + Vector3(2.0, 0.6, -0.6))
 		c.make_current()
 		await get_tree().create_timer(1.2).timeout])

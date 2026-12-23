@@ -485,7 +485,7 @@ func muenze_fx(peer: int, z: int) -> void:
 		if da.has(z):
 			da[z].nick = 1.4
 			da[z].ruf = 3.0
-			(da[z].blase as Label3D).text = ["Danke, danke!", "Oh! Eine Münze!", "Dafür gibt's einen Ohrwurm!"][z % 3])
+			(da[z].blase as Label3D).text = ["Danke, danke!", "Oh! Eine Münze!", "Dafür gibt es einen Ohrwurm!"][z % 3])
 	main.overlay_auffrischen()
 
 

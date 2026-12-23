@@ -13,7 +13,8 @@ const FUSS := 34.0                      # Radius vom Berg
 const GIPFEL := 5.0                     # oben flach
 const HOCH := 20.0
 const LIFT := Vector3(-9, 0, -40.5)     # hier stehen die Schlitten
-const BAHN_B := 2.1                     # so weit kann man zur Seite
+const SITZ := Vector3(0, -0.3, 0)       # so tief sitzt die Figur im Schlitten
+const BAHN_B := 1.85                    # so weit kann man zur Seite
 const GLOCKEN := 14
 const MAENNER := 6
 const SCHANZEN := [0.34, 0.68]
@@ -284,7 +285,7 @@ func _ruhe() -> void:
 		schlitten[i].position = LIFT + Vector3(-1.8 + i * 1.2, 0.02, 0.6)
 		schlitten[i].rotation = Vector3.ZERO
 	var rek: Array = main.prog.get("rodeln", {}).get("rek", [])
-	tafel.text = tr("Bestzeit: %s Sekunden von %s") % [("%.1f" % float(rek[0])), str(rek[1])] if rek.size() == 2 else tr("Zum Rodelberg")
+	tafel.text = tr("Bestzeit: %s Sekunden von %s" % [("%.1f" % float(rek[0])), str(rek[1])]) if rek.size() == 2 else tr("Zum Rodelberg")
 
 
 static func lift_oben() -> Vector3:
@@ -488,7 +489,7 @@ func _ich(nr_: int, delta: float) -> void:
 			l.origin.y += luft
 		_:
 			return
-	lp.global_position = insel.ort.M + l.origin + Vector3(0, 0.3, 0)
+	lp.global_position = insel.ort.M + l.origin + SITZ
 	lp.velocity = Vector3.ZERO
 	var yaw: float = l.basis.get_euler().y
 	if phase == "fahrt":
@@ -554,11 +555,11 @@ func fahr_schritt(delta: float, lenk: float) -> void:
 	var i := clampi(int(s_ * 2.0), 0, bahn().size() - 9)
 	var steil := (punkte[i].y - punkte[i + 8].y) / 4.0
 	v += (7.0 + steil * 42.0 + (5.0 if schwung > 0.0 else 0.0) - v) * (0.9 if luft <= 0.0 else 0.15) * delta
-	if absf(quer) > 1.75:
+	if absf(quer) > 1.7:
 		v -= v * 0.5 * delta  # am Schneewall bremst es
 	s_ += v * delta
 	var kurve := wrapf(lage(s_ + 2.0).basis.get_euler().y - lage(s_).basis.get_euler().y, -PI, PI)
-	quer = clampf(quer + (lenk * 4.2 + kurve * v * 0.35) * delta, -BAHN_B, BAHN_B)
+	quer = clampf(quer + (lenk * 4.2 + kurve * v * 0.22) * delta, -BAHN_B, BAHN_B)
 	if luft > 0.0:
 		luft_v -= 9.0 * delta
 		luft = maxf(0.0, luft + luft_v * delta)
@@ -582,7 +583,7 @@ func _andere(delta: float, t: float) -> void:
 		if p == null or k >= schlitten.size():
 			continue
 		var n: Node3D = schlitten[k]
-		var o: Vector3 = p.global_position - insel.ort.M - Vector3(0, 0.3, 0)
+		var o: Vector3 = p.global_position - insel.ort.M - SITZ
 		if phase == "ende" or phase == "fahrt" and (leute[k] == ich_id() and fertig or o.distance_to(bahn()[-1]) < 5.5 and uhr > 6.0 and o.y < 0.6):
 			var l := lage(lang() - 1.2, (k - 1.5) * 0.9)
 			n.transform = l
@@ -633,7 +634,7 @@ func malen(c: Control, g: Vector2) -> void:
 	var creme := Color(1, 0.95, 0.84)
 	match phase:
 		"warte":
-			schrift(c, tr("Gleich zieht der Lift an. %d von 4 im Schlitten") % leute.size(), Vector2(0, 66), 25, gold, g.x, mitte)
+			schrift(c, tr("Gleich zieht der Lift an. %d von 4 im Schlitten" % leute.size()), Vector2(0, 66), 25, gold, g.x, mitte)
 		"hoch":
 			schrift(c, tr("Lenk mit links und rechts. Sammle die Glocken!"), Vector2(0, 48), 24, gold, g.x, mitte)
 			schrift(c, tr("[E] gibt Schwung.") if not main.mobile else tr("Der große Knopf gibt Schwung."), Vector2(0, 84), 21, creme, g.x, mitte)
@@ -641,14 +642,14 @@ func malen(c: Control, g: Vector2) -> void:
 			var n := ceili(START_S - uhr)
 			schrift(c, str(n) if n <= 3 else tr("Festhalten!"), Vector2(0, 74), 46 if n <= 3 else 34, gold, g.x, mitte)
 		"fahrt":
-			schrift(c, tr("%d km/h") % int(v * 4.0), Vector2(26, 52), 30, creme)
-			schrift(c, tr("%d Glocken") % glocken, Vector2(g.x - 226, 52), 28, gold, 200, HORIZONTAL_ALIGNMENT_RIGHT)
+			schrift(c, tr("%d km/h" % int(v * 6.0)), Vector2(26, 52), 30, creme)
+			schrift(c, tr("%d Glocken" % glocken), Vector2(g.x - 226, 52), 28, gold, 200, HORIZONTAL_ALIGNMENT_RIGHT)
 			c.draw_rect(Rect2(26, 74, g.x - 52, 16), Color(0, 0, 0, 0.4))
 			c.draw_rect(Rect2(26, 74, (g.x - 52) * clampf(s_ / lang(), 0.0, 1.0), 16), Color(0.55, 0.85, 1.0))
 		"ende":
 			for i in platzierung.size():
 				var e: Array = platzierung[i]
-				schrift(c, tr("%d. %s: %s Sekunden, %d Glocken") % [i + 1, str(e[0]), "%.1f" % float(e[1]), int(e[2])], Vector2(0, 52 + i * 34), 24, gold if i == 0 else creme, g.x, mitte)
+				schrift(c, tr("%d. %s: %s Sekunden, %d Glocken" % [i + 1, str(e[0]), "%.1f" % float(e[1]), int(e[2])]), Vector2(0, 52 + i * 34), 24, gold if i == 0 else creme, g.x, mitte)
 
 
 # ---------------------------------------------------------------- Ziel
@@ -735,7 +736,7 @@ func posen() -> void:
 	var ma = main
 	var o: Node = insel.ort
 	ma.shot_posen.append(["ro_berg", func():
-		await o._pose(Vector3(-4, 0.4, -20), Vector3(0, 0, -72), 0.2)
+		await o._pose(Vector3(8.5, 0.4, -20), Vector3(0, 0, -72), 0.16)
 		await get_tree().create_timer(1.5).timeout])
 	ma.shot_posen.append(["ro_lift", func():
 		await o._pose(LIFT + Vector3(3.4, 0.3, 7.5), LIFT + Vector3(0, 0, -6), 0.1)])
@@ -754,5 +755,4 @@ func posen() -> void:
 		c.global_position = o.M + Vector3(34, 30, -22)
 		c.look_at(o.M + Vector3(2, 5, -66))
 		c.make_current()
-		await get_tree().create_timer(1.0).timeout
-		c.queue_free.call_deferred()])
+		await get_tree().create_timer(1.0).timeout])
