@@ -1,13 +1,11 @@
 extends Node
 ## Was kann oder soll ich als Nächstes verbessern? (Adrian: "immer irgendwie erinnern oder zeigen was man upgraden kann oder soll")
 ## Rechnet zweimal je Sekunde aus, was alles zu kaufen ist, und merkt sich eine Empfehlung (top).
-## Angezeigt wird sie an vier Stellen: Karte rechts (hud2._quests), Pfeile am Boden im Camp (kreise._pfeile),
-## Liste auf der Holztafel (holztafel._besser) und eine kurze Erinnerung, sobald das Geld reicht (_erinnern).
+## Angezeigt wird sie auf der Ziel-Karte (zielkarte.gd), mit Pfeilen am Boden im Camp (kreise._pfeile)
+## und als Liste auf der Holztafel (holztafel._besser).
 
-const RUHE_S := 90.0          # so lange Ruhe zwischen zwei Erinnerungen
-const NOCHMAL_S := 240.0      # dieselbe Sache frühestens nach so langer Zeit wieder
 const CAMP_WEG := 75.0        # Pfeile am Boden nur so nah am Ziel
-const WICHTIG := {"tool": 3.0, "bau": 2.5, "mill": 2.0, "weapon": 1.5, "bag": 1.5, "ausbau": 1.5}
+const WICHTIG := {"tool": 3.0, "bau": 2.5, "mill": 2.0, "weapon": 1.5, "bag": 1.5, "ausbau": 1.5, "wand": 1.5, "helfer": 1.5}
 const FAST_SO_GUT := 1.0      # Karten im Baum: Schaden und Holzpreis
 const REST := 0.5
 
@@ -15,22 +13,16 @@ var main: Node
 var liste: Array = []         # [{id, icon, name, text, preis, ort, pos, geht, wert}], das Beste zuerst
 var top := {}                 # liste[0] oder leer
 var acc := 0.0
-var ruhe := 30.0              # nach dem Laden erst einmal nichts sagen
-var gesagt := {}              # id -> Sekunden bis zur nächsten Erinnerung
 
 
 func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.local_player == null:
 		return
-	ruhe -= delta
 	acc += delta
 	if acc < 0.5:
 		return
-	for k in gesagt.keys():
-		gesagt[k] -= acc
 	acc = 0.0
 	rechnen()
-	_erinnern()
 
 
 func moeglich() -> int:
@@ -46,6 +38,7 @@ func rechnen() -> void:
 	_werkzeug()
 	_stationen()
 	_plaetze()
+	_camp()
 	_baum()
 	# Was geht, zuerst das Wichtigste. Sonst das, was am schnellsten etwas bringt.
 	liste.sort_custom(func(a, b):
@@ -108,6 +101,17 @@ func _plaetze() -> void:
 		_dazu("bau_" + k, "st_huette", "%s bauen" % d[0], d[4], main.baustellen.preis(k), "Bauplatz", main.baustellen.tafel_ort(k), WICHTIG.bau)
 
 
+## Werkzeug-Wand und der erste Helfer
+func _camp() -> void:
+	if main.wz2 and _station("schmiede") != Vector3.INF:
+		for k in ["spitz", "zms"]:
+			if not main.wz2.hat(k) and main.unlocked_zone >= main.wz2.ab_zone(k):
+				_dazu("wand_" + k, "wz_spitzhacke" if k == "spitz" else "wz_zms", "Spitzhacke" if k == "spitz" else "Zwei-Mann-Säge", "Ein neues Werkzeug", main.wz2.preis(k), "Werkzeug-Wand an der Schmiede", main.wz2.wand_pos(), WICHTIG.wand)
+	var bew: Array = main.prog.get("bew", [])
+	if main.hmarkt and not bew.is_empty() and (main.prog.get("hw", []) as Array).is_empty() and main.unlocked_zone >= 2:
+		_dazu("helfer", "helfer0", "Dein erster Helfer", "Er arbeitet für dich mit", main.hmarkt.preis(bew[0]), "Bank am Lagerfeuer", main.hmarkt.bank_pos(), WICHTIG.helfer)
+
+
 ## Karten im eigenen Baum im Camp
 func _baum() -> void:
 	var pos = main.meinbaum.mein_pos() if main.meinbaum else null
@@ -119,31 +123,13 @@ func _baum() -> void:
 			_dazu("upg_%s%d" % [k, main.u(k)], str(d[3]), str(d[1]), str(d[2]), main.upg_price(k), "Dein Baum im Camp", pos, FAST_SO_GUT if k in ["schaerfe", "preis"] else REST)
 
 
-func _erinnern() -> void:
-	if top.is_empty() or not top.geht or ruhe > 0.0 or main.overlay_kind != "" or lernt_noch() or float(gesagt.get(top.id, 0.0)) > 0.0:
-		return
-	ruhe = RUHE_S
-	gesagt[top.id] = NOCHMAL_S
-	main.play_sfx("pling", null, -8.0, 1.1)
-	main.notify_local("Dafür reicht dein Geld: %s. Hier geht das: %s." % [tr(top.name), tr(top.ort)])
-
-
-## Ziel für die Pfeile am Boden: nur im Camp und nur, wenn man es bezahlen kann
+## Pfeile am Boden im Camp: dorthin, wohin auch die Ziel-Karte zeigt (Lumi hat ihre eigene Spur, der volle Rucksack auch)
 func weg_ziel(p: Vector3) -> Vector3:
-	if top.is_empty() or not top.geht or lernt_noch():
+	var g: Dictionary = main.hud2.quests.ziel if main.hud2 and main.hud2.quests else {}
+	if g.is_empty() or not g.wichtig or g.pos == Vector3.INF or lernt_noch():
 		return Vector3.INF
-	var z: Vector3 = main._flat(top.pos)
+	var z: Vector3 = main._flat(g.pos)
 	return z if z.distance_to(p) < CAMP_WEG else Vector3.INF
-
-
-## Karte für die Aufgaben-Liste rechts (Format siehe hud2._quests), leer = alles gekauft
-func karte() -> Array:
-	if top.is_empty() or lernt_noch():
-		return []
-	var mehr := moeglich() - 1
-	if top.geht:
-		return [top.icon, "Jetzt verbessern!", "%s · %s" % [tr(top.name), tr(top.ort)] + ("" if mehr < 1 else " · " + tr("%d weitere") % mehr), 1.0, top.pos, top.ort, true]
-	return [top.icon, "Spar auf: %s" % tr(top.name), "%s von %s Geld · %s" % [main.fmt(main.money), main.fmt(top.preis), tr(top.ort)], clampf(main.money / maxf(1.0, top.preis), 0.0, 1.0), Vector3.INF, "", false]
 
 
 # ---------------------------------------------------------------- Prüfen (--selftest)
@@ -162,7 +148,7 @@ func selbsttest() -> Array:
 			f.append("raten: %s Ort %s Preis %.1f Bild %s" % [e.id, e.pos, e.preis, e.icon])
 	main.money = 1e30
 	rechnen()
-	if moeglich() < 1 or not top.geht or (not lernt_noch() and karte().size() != 7):
+	if moeglich() < 1 or not top.geht:
 		f.append("raten: mit viel Geld geht nichts")
 	main.money = geld
 	rechnen()

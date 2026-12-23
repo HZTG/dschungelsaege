@@ -1,0 +1,220 @@
+extends Node
+## Update 158 (Adrian: "Meldungen leiser, die nerven", "nur eine Meldung auf einmal"): eine einzige Bühne oben in der Mitte.
+## Kleine Zeile (main.notify_local), große Tafel (main.show_banner, gaensehaut.banner) und Zonen-Titel (zonen.gd) teilen sich
+## denselben Platz und dieselbe Schlange. Die Karte wird einmal gebaut und wiederverwendet, sie fängt nie einen Klick ab.
+
+const Y := 66.0            # unter den Namen am Kompass
+const MAX_KLEIN := 3       # mehr kleine Zeilen warten nie
+const MAX_GROSS := 2
+const ALT_MS := 25000      # so alte Meldungen will keiner mehr lesen
+const EIN := 0.18
+const AUS := 0.3
+const GOLD := Color(1, 0.8, 0.25)
+
+var main: Node
+var schlange: Array = []   # [{art: klein|gross|zone, titel, text, zeile, farbe, icon, ton, n, ms, key}]
+var jetzt := {}            # was gerade zu sehen ist
+var alter := 0.0
+var karte: PanelContainer
+var sb: StyleBoxFlat
+var bild: TextureRect
+var titel: Label
+var text: Label
+var zeile: Label
+var ziffern := RegEx.create_from_string("[0-9][0-9.,]*[KMBTQ]?")
+
+
+func klein(t: String) -> void:
+	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
+
+
+func gross(t: String, unter: String, z := "", farbe := GOLD, icon := "", ton := "") -> void:
+	_dazu({"art": "gross", "titel": t, "text": unter, "zeile": z, "farbe": farbe, "icon": icon, "ton": ton})
+
+
+func zone(t: String, unter: String) -> void:
+	schlange = schlange.filter(func(d): return d.art != "zone")  # nur der neueste Ort zählt
+	_dazu({"art": "zone", "titel": t, "text": unter, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
+
+
+## Gleiche Meldungen werden eine: derselbe Text zählt hoch (x2), bei anderen Zahlen gilt die neueste
+func _dazu(d: Dictionary) -> void:
+	d.n = 1
+	d.ms = Time.get_ticks_msec()
+	d.key = ziffern.sub(d.titel + "|" + d.text, "#", true)
+	for alt in [jetzt] + schlange:
+		if alt.get("key", "") != d.key:
+			continue
+		if alt.titel == d.titel and alt.text == d.text:
+			alt.n += 1
+		alt.titel = d.titel
+		alt.text = d.text
+		alt.zeile = d.zeile
+		if is_same(alt, jetzt) and karte:
+			_fuellen()
+			alter = minf(alter, EIN)
+		return
+	if d.art == "zone":
+		schlange.push_front(d)
+		return
+	schlange.append(d)
+	var gleiche := schlange.filter(func(e): return e.art == d.art)
+	if gleiche.size() > (MAX_KLEIN if d.art == "klein" else MAX_GROSS):
+		schlange.erase(gleiche[0])
+
+
+func frei() -> bool:
+	return jetzt.is_empty()
+
+
+## Unterkante der Karte (für die Baum-Leiste darunter), 0 = nichts zu sehen
+func unten() -> float:
+	return karte.position.y + karte.size.y if karte and karte.visible else 0.0
+
+
+func dauer() -> float:
+	if jetzt.is_empty():
+		return 0.0
+	var lang: int = jetzt.titel.length() + jetzt.text.length() + jetzt.zeile.length()
+	var s := clampf(1.5 + lang * 0.03, 2.0, 4.0)
+	return minf(s, 2.4) if not schlange.is_empty() else s
+
+
+func _process(delta: float) -> void:
+	if main == null or main.ui_root == null:
+		return
+	if not main.in_game:
+		jetzt = {}
+		if karte:
+			karte.visible = false
+		return
+	if not jetzt.is_empty():
+		alter += delta
+		if alter > dauer() + AUS or (jetzt.art != "klein" and main.overlay_kind != ""):
+			jetzt = {}
+			karte.visible = false
+	if jetzt.is_empty():
+		_naechste()
+		return
+	_ort()
+	karte.modulate.a = clampf(alter / EIN, 0.0, 1.0) * clampf((dauer() + AUS - alter) / AUS, 0.0, 1.0)
+
+
+func _naechste() -> void:
+	var ms := Time.get_ticks_msec()
+	while not schlange.is_empty() and ms - int(schlange[0].ms) > ALT_MS:
+		schlange.pop_front()
+	for d in schlange:
+		if d.art != "klein" and main.overlay_kind != "":
+			continue  # große Tafeln nie über einem offenen Fenster
+		schlange.erase(d)
+		jetzt = d
+		alter = 0.0
+		if karte == null:
+			_bauen()
+		_fuellen()
+		_ort()
+		karte.modulate.a = 0.0
+		karte.visible = true
+		if d.ton != "":
+			main.play_sfx(d.ton, null, -8.0)
+		return
+
+
+func _ort() -> void:
+	karte.reset_size()
+	var fenster: bool = main.overlay_layer and main.overlay_layer.visible
+	karte.position = Vector2(roundf((main.ui_root.size.x - karte.size.x) * 0.5), 4.0 if fenster else Y + (main.tutor.platz_alt if main.tutor else 0.0))
+
+
+func _bauen() -> void:
+	karte = PanelContainer.new()
+	karte.name = "Meldung"
+	sb = StyleBoxFlat.new()
+	sb.set_corner_radius_all(10)
+	sb.set_content_margin_all(8)
+	sb.content_margin_left = 16
+	sb.content_margin_right = 16
+	sb.border_width_bottom = 3
+	karte.add_theme_stylebox_override("panel", sb)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	karte.add_child(h)
+	bild = TextureRect.new()
+	bild.custom_minimum_size = Vector2(46, 46)
+	bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bild.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(bild)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 0)
+	v.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.add_child(v)
+	titel = _zeile(v, 27, GOLD)
+	titel.add_theme_font_override("font", main.font_bold)
+	text = _zeile(v, 19, Color(1, 0.96, 0.88))
+	zeile = _zeile(v, 18, Color(0.6, 1.0, 0.5))
+	for c in [karte, h, bild, v]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	main.ui_root.add_child(karte)
+
+
+func _zeile(v: Node, gr: int, farbe: Color) -> Label:
+	var l: Label = main._lbl(v, gr, farbe)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.01, 0.95))
+	return l
+
+
+func _fuellen() -> void:
+	var ort: bool = jetzt.art == "zone"
+	sb.bg_color = Color(0.05, 0.06, 0.05, 0.0 if ort else 0.88)
+	sb.border_color = Color(jetzt.farbe, 0.0 if ort else 1.0)
+	bild.texture = main.icon_tex(jetzt.icon) if jetzt.icon != "" else null
+	bild.visible = bild.texture != null
+	titel.add_theme_font_size_override("font_size", 40 if ort else 27)
+	titel.add_theme_color_override("font_color", Color(1, 0.95, 0.8) if ort else jetzt.farbe)
+	for e in [[titel, jetzt.titel, 40 if ort else 27], [text, jetzt.text, 19], [zeile, jetzt.zeile, 18]]:
+		var l: Label = e[0]
+		var t: String = tr(e[1])
+		if l == (titel if jetzt.titel != "" else text) and jetzt.n > 1:
+			t += "  x%d" % jetzt.n
+		l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		l.text = t
+		l.visible = t != ""
+		l.add_theme_constant_override("outline_size", 10 if ort else 5)
+		l.custom_minimum_size.x = minf(560.0, l.get_theme_font("font").get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, e[2]).x + 14.0)
+
+
+# ---------------------------------------------------------------- Prüfen (--selftest)
+
+func selbsttest() -> Array:
+	var f := []
+	var alt := [schlange, jetzt]
+	schlange = []
+	jetzt = {}
+	klein("Affe klaut Holz")
+	klein("Affe klaut Holz")
+	klein("Du hast 3 Stämme")
+	klein("Du hast 14 Stämme")
+	if schlange.size() != 2 or schlange[0].n != 2 or schlange[1].text != "Du hast 14 Stämme":
+		f.append("meldungen: gleiche werden nicht zusammengelegt %s" % [schlange])
+	for i in 9:
+		klein("Zeile " + "abcdefghi"[i])
+		gross("Tafel " + "abcdefghi"[i], "")
+	zone("WALD", "")
+	if schlange.size() != MAX_KLEIN + MAX_GROSS + 1 or schlange[0].art != "zone":
+		f.append("meldungen: Schlange zu lang %d" % schlange.size())
+	_naechste()
+	if main.overlay_kind == "" and (jetzt.get("art", "") != "zone" or karte == null):
+		f.append("meldungen: Zonen-Titel kommt nicht zuerst")
+	if karte:
+		for c in [karte] + karte.find_children("*", "Control", true, false):
+			if c.mouse_filter != Control.MOUSE_FILTER_IGNORE:
+				f.append("meldungen: %s fängt Klicks ab" % c.name)
+		karte.visible = false
+	schlange = alt[0]
+	jetzt = alt[1]
+	return f
