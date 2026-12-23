@@ -1184,7 +1184,7 @@ func _local_chop(delta: float) -> void:
 	if not near:
 		_hide_weak()
 		return
-	if key != weak_key or weak_nrm.angle_to(my_flat - Vector3(info.pos.x, 0, info.pos.z)) > _weak_rand(info) * 0.9:
+	if key != weak_key or weak_nrm.angle_to(my_flat - Vector3(info.pos.x, 0, info.pos.z)) > _weak_rand(info) * 0.6:
 		if key != weak_key:
 			weich_n = 0
 		weak_key = key  # neuer Baum, oder man ist herumgelaufen und der Punkt säße hinten
@@ -1321,7 +1321,7 @@ func _place_weak(info: Dictionary) -> void:
 ## Ring bleibt von weitem gut lesbar, wird aber nah nicht riesig: unter WEAK_NAH m schrumpft er mit dem Abstand
 const WEAK_NAH := 4.0
 const WEAK_RUHE := Color(0.2, 0.1, 0.05)  # aufgerissene Rinde
-const WEAK_JETZT := Color(1.0, 0.7, 0.2)  # Harz glüht
+const WEAK_JETZT := Color(1.0, 0.86, 0.15)  # Harz glüht: jetzt zuschlagen
 var weak_rand: MeshInstance3D
 var weak_mat: StandardMaterial3D
 var weak_base := 1.0
@@ -1337,8 +1337,9 @@ func _scale_weak() -> void:
 		return
 	var takt := clampf(1.0 - chop_timer / maxf(0.05, schlag_cd), 0.0, 1.0)  # 0 gerade geschlagen, 1 Axt bereit
 	var jetzt := chop_timer <= 0.0 and Time.get_ticks_msec() - ready_at < PERFECT_MS
-	weak_mat.albedo_color = WEAK_JETZT if jetzt else WEAK_RUHE.lerp(WEAK_JETZT, takt * takt * takt * 0.3)
-	weak_rand.scale = Vector3.ONE * (1.18 if jetzt else 1.0)  # Harz quillt auf: jetzt zuschlagen
+	# der Rand wächst bis zum Takt an (so kommt "jetzt" nicht überraschend), dann blitzt er hell auf
+	weak_mat.albedo_color = WEAK_JETZT if jetzt else WEAK_RUHE
+	weak_rand.scale = Vector3.ONE * (1.5 if jetzt else (1.0 + 0.22 * takt * takt))
 
 
 func key_is_tree(k: String) -> bool:

@@ -181,7 +181,7 @@ func _tauch_bild(delta: float, lp: Node3D) -> void:
 	ebene.get_node("Blau").visible = unter
 	balken.value = luft / luft_max()
 	balken.modulate = Color(1, 0.55, 0.45) if luft < 6.0 and int(uhr * 4.0) % 2 == 0 else Color.WHITE
-	blasen.position = lp.global_position - ort() + Vector3(0, 1.7, 0)
+	blasen.position = lp.global_position - ort() + Vector3(-sin(lp.yaw), 1.1, -cos(lp.yaw))   # vor dem Mund, nicht in der Kamera
 	blasen.emitting = lp.global_position.y < -1.4
 	glucker -= delta
 	if glucker <= 0.0 and blasen.emitting:

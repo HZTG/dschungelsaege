@@ -115,7 +115,7 @@ func _lumi(tut: Node) -> Dictionary:
 			return _z("lumi_bau", "st_huette", tr("Bau: %s" % name), "Dein Geld reicht. Drück [E] an der Bautafel.", bb.tafel_ort(k), "Bautafel", true)
 		return {}  # noch zu arm: Bäume fällen, gespart wird für das Gebäude
 	var kurz: Array = LUMI.get(bed, ["fee", "Hör auf Lumi"])
-	return _z("lumi%d" % i, kurz[0], kurz[1], tr("Lumi zeigt dir den Weg. Schritt %d von %d." % [i + 1, tut.basis]) if i < tut.basis else str(s[1]), tut.ziel, "Lumi", true)
+	return _z("lumi%d" % i, kurz[0], kurz[1], tr("Lumi zeigt dir den Weg.\nSchritt %d von %d." % [i + 1, tut.basis]) if i < tut.basis else str(s[1]), tut.ziel, "Lumi", true)
 
 
 func _satz(t: String) -> String:
@@ -229,7 +229,7 @@ func tick() -> void:
 func _zeigen() -> void:
 	var m = main
 	kopf.text = tr(ziel.titel)
-	text.text = tr(ziel.text)
+	text.text = ziel.text if str(ziel.id).begins_with("kauf_") else tr(ziel.text)  # Kauf-Texte sind schon übersetzt
 	var wo := ""
 	if ziel.pos != Vector3.INF:
 		var weit: int = roundi(m._flat(m.local_player.global_position).distance_to(m._flat(ziel.pos))) if m.local_player else 0

@@ -168,7 +168,7 @@ func errichten() -> void:
 	var boden: MeshInstance3D = t.call("Wehe1", node)
 	boden.mesh = _boden_mesh()
 	boden.scale = Vector3(R, 1, R)
-	var schnee: StandardMaterial3D = main._mat(Color(0.97, 0.99, 1.0)).duplicate()
+	var schnee: StandardMaterial3D = main._mat(Color(0.88, 0.96, 1.08)).duplicate()
 	schnee.albedo_texture = load("res://textures/mix_haut.png")   # feines Korn, die grobe Kachel flimmerte auf Weiß
 	schnee.uv1_triplanar = true
 	schnee.uv1_world_triplanar = true
