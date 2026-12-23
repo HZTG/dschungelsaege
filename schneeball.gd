@@ -678,11 +678,4 @@ func posen() -> void:
 		c.global_position = o.M + ORT + Vector3(-9.2, 3.0, 1.6)
 		c.look_at(o.M + ORT + Vector3(2.0, 0.6, -0.6))
 		c.make_current()
-		await get_tree().create_timer(1.2).timeout
-		var q: Vector3 = o.M + ORT + Vector3(-6.0, 0, 3.0)
-		for v in ma.get_tree().root.find_children("*", "VisualInstance3D", true, false):
-			if v is Light3D or not v.is_visible_in_tree():
-				continue
-			var ab: AABB = v.global_transform * v.get_aabb()
-			if ab.grow(0.5).has_point(Vector3(q.x, ab.get_center().y, q.z)) and ab.size.x < 60.0 and absf(ab.get_center().y) < 6.0:
-				print("SUCH ", v.get_path(), " ", ab, " ", v.mesh.resource_name if v is MeshInstance3D and v.mesh else "")])
+		await get_tree().create_timer(1.2).timeout])

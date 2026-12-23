@@ -1,1 +1,1 @@
-[{"name":"pic","bild":true,"minuten":20,"args":"--host --shot --lowq --fenster=1600x900 --spass=schneeball --wait=20"}]
+[{"name":"s1","bild":false,"minuten":20,"args":"--host --port=7000 --selftest"},{"name":"m1","bild":false,"minuten":20,"args":"--host --port=7000 --selftest --mobile"},{"name":"u109","bild":false,"minuten":25,"args":"--host --port=7000 --shot --u109check --wait=1"},{"name":"pic","bild":true,"minuten":20,"args":"--host --shot --lowq --fenster=1600x900 --spass=schneeball,rodeln,flagge --wait=20"}]
