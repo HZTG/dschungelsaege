@@ -101,6 +101,10 @@ func bauen() -> void:
 	main.add_child(node)
 	var m := MeshInstance3D.new()
 	m.mesh = main.glb_mesh("res://models/werkviertel.glb", "Koehlerplatz")  # Update 149: art/werkviertel.py
+	for si in m.mesh.get_surface_count():  # mix_mesh malt alles Untere dunkel, der helle Sandboden soll hell bleiben
+		var sm := m.mesh.surface_get_material(si) as StandardMaterial3D
+		if sm and sm.resource_name in ["ErdePlatz", "ErdePlatzTief", "SandHell", "AscheHell"]:
+			sm.vertex_color_use_as_albedo = false
 	node.add_child(m)
 	stapel = _teil("MeilerStapel", MEILER)
 	erde = _teil("MeilerErde", MEILER)
