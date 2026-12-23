@@ -13,26 +13,26 @@ const TITEL := [
 	["baeume", 5, "Holzlehrling", "%d Bäume gefällt"], ["baeume", 40, "Waldfriseur", "%d Bäume gefällt"], ["baeume", 120, "Baumschreck", "%d Bäume gefällt"], ["baeume", 300, "Kettensäge auf Beinen", "%d Bäume gefällt"],
 	["holz", 10, "Stapelkünstler", "%d Stämme verkauft"], ["holz", 80, "Holzbaron", "%d Stämme verkauft"], ["holz", 300, "Wandelndes Sägewerk", "%d Stämme verkauft"],
 	["boss", 5, "Mutiger Klopfer", "%d Treffer an Bossbäumen"], ["boss", 60, "Boss-Kitzler", "%d Treffer an Bossbäumen"], ["boss", 200, "Schrecken der Riesen", "%d Treffer an Bossbäumen"],
-	["spezial", 1, "Raritätenjäger", "%d besondere Bäume gefällt"], ["spezial", 5, "Der mit den Riesen tanzt", "%d besondere Bäume gefällt"],
+	["spezial", 1, "Raritätenjäger", "%d-mal einen besonderen Baum gefällt"], ["spezial", 5, "Der mit den Riesen tanzt", "%d-mal einen besonderen Baum gefällt"],
 	["laufen", 500, "Spaziergänger", "%d Meter gelaufen"], ["laufen", 3000, "Dschungel-Express", "%d Meter gelaufen"], ["laufen", 9000, "Hat Kilometergeld verdient", "%d Meter gelaufen"],
-	["geschenke", 1, "Goldenes Herz", "%d Geschenke gemacht"], ["geschenke", 5, "Weihnachtsmann mit Axt", "%d Geschenke gemacht"],
+	["geschenke", 1, "Goldenes Herz", "%d-mal etwas verschenkt"], ["geschenke", 5, "Weihnachtsmann mit Axt", "%d-mal etwas verschenkt"],
 	["rettungen", 1, "Retter in der Not", "%d-mal Freunde gerettet"], ["rettungen", 4, "Fliegender Sanitäter", "%d-mal Freunde gerettet"],
 	["schubser", 1, "Ups, das war ich", "%d-mal geschubst"], ["schubser", 10, "Rempel-Rakete", "%d-mal geschubst"],
-	["teich", 1, "Bademeister", "%d Freunde in den Teich geschubst"], ["teich", 4, "Schrecken der Enten", "%d Freunde in den Teich geschubst"],
-	["huete", 1, "Hut-Dieb", "%d Hüte geklaut"], ["huete", 5, "Meisterdieb der Mützen", "%d Hüte geklaut"],
-	["wuerfe", 1, "Obst-Kanone", "%d Früchte geworfen"], ["wuerfe", 8, "Der wandelnde Obstsalat", "%d Früchte geworfen"],
+	["teich", 1, "Bademeister", "%d-mal Freunde in den Teich geschubst"], ["teich", 4, "Schrecken der Enten", "%d-mal Freunde in den Teich geschubst"],
+	["huete", 1, "Hut-Dieb", "%d-mal einen Hut geklaut"], ["huete", 5, "Meisterdieb der Mützen", "%d-mal einen Hut geklaut"],
+	["wuerfe", 1, "Obst-Kanone", "%d-mal mit Obst geworfen"], ["wuerfe", 8, "Der wandelnde Obstsalat", "%d-mal mit Obst geworfen"],
 	["getroffen", 1, "Lebende Zielscheibe", "%d-mal Obst im Gesicht"], ["getroffen", 6, "Trägt Melone im Bart", "%d-mal Obst im Gesicht"],
 	["huckepack", 1, "Passagier erster Klasse", "%d-mal tragen lassen"], ["getragen", 1, "Menschliches Taxi", "%d-mal Freunde getragen"], ["getragen", 5, "Hat jetzt Rücken", "%d-mal Freunde getragen"],
-	["handschlag", 1, "Handschlag-Profi", "%d Handschläge"], ["handschlag", 6, "Klatscht sogar im Schlaf", "%d Handschläge"],
+	["handschlag", 1, "Handschlag-Profi", "%d-mal Hand drauf"], ["handschlag", 6, "Klatscht sogar im Schlaf", "%d-mal Hand drauf"],
 	["zusammen", 600, "Klebt wie Harz", "%s zusammen unterwegs"], ["zusammen", 3000, "Unzertrennlich", "%s zusammen unterwegs"],
-	["tanz", 1, "Tanzbär", "%d Freudentänze"], ["tanz", 5, "Star vom Dschungel-Ballett", "%d Freudentänze"],
+	["tanz", 1, "Tanzbär", "%d-mal vor Freude getanzt"], ["tanz", 5, "Star vom Dschungel-Ballett", "%d-mal vor Freude getanzt"],
 	["gezeigt", 5, "Schau-mal-da-Zeiger", "%d-mal auf etwas gezeigt"], ["gezeigt", 40, "Lebender Wegweiser", "%d-mal auf etwas gezeigt"],
 	["pfiffe", 3, "Trillerpfeife", "%d-mal gepfiffen"], ["pfiffe", 20, "Schreck aller Vögel", "%d-mal gepfiffen"],
 	["staub", 1, "Wandelnde Sägemehlwolke", "%d-mal Sägemehl abgeschüttelt"], ["staub", 5, "Paniertes Schnitzel", "%d-mal Sägemehl abgeschüttelt"],
 	["beutel", 1, "Turm aus zwei Leuten", "%d Beutel von hohen Pfählen geholt"], ["wippe", 10, "Wippen-König", "%d-mal kräftig abgestoßen"], ["wippe", 60, "Fast ins All gewippt", "%d-mal kräftig abgestoßen"],
-	["kisten", 1, "Kisten-Schelm", "%d Überraschungen versteckt"], ["zettel", 1, "Zettel-Held", "%d Zettel erledigt"], ["zettel", 5, "Erledigt alles sofort", "%d Zettel erledigt"],
-	["gruppenfoto", 1, "Knipst alle", "%d Gruppenfotos"], ["friseur", 1, "Frisch vom Barbier", "%d-mal beim Barbier"], ["schnitzer", 1, "Griff-Künstler", "%d Griffe geschnitzt"],
-	["rufe", 3, "Rudelführer", "%d-mal Helfer gerufen"], ["wuensche", 1, "Lieblingschef", "%d Wünsche der Helfer erfüllt"], ["wuensche", 6, "Gute Fee mit Bart", "%d Wünsche der Helfer erfüllt"],
+	["kisten", 1, "Kisten-Schelm", "%d-mal eine Überraschung versteckt"], ["zettel", 1, "Zettel-Held", "%d Zettel erledigt"], ["zettel", 5, "Erledigt alles sofort", "%d Zettel erledigt"],
+	["gruppenfoto", 1, "Knipst alle", "%d-mal ein Gruppenfoto gemacht"], ["friseur", 1, "Frisch vom Barbier", "%d-mal beim Barbier"], ["schnitzer", 1, "Griff-Künstler", "%d-mal einen Griff geschnitzt"],
+	["rufe", 3, "Rudelführer", "%d-mal Helfer gerufen"], ["wuensche", 1, "Lieblingschef", "%d-mal einem Helfer einen Wunsch erfüllt"], ["wuensche", 6, "Gute Fee mit Bart", "%d-mal einem Helfer einen Wunsch erfüllt"],
 ]
 const TROST := ["Meister im Rumstehen", "Hat gut ausgesehen", "Heimlicher Bewacher vom Lagerfeuer", "Sehr überzeugender Baum"]
 const ZAHLEN := [["baeume", "Bäume"], ["holz", "Stämme"], ["boss", "Boss-Treffer"], ["laufen", "Meter"]]
@@ -244,7 +244,7 @@ func _seite(s: Control, i: int) -> void:
 		y += 326.0
 	for p in (e.leute as Array).slice(0, 4):
 		b.text(s, "%s: %s" % [p.n, titel_name(p.t[0]) if not p.t.is_empty() else tr(TROST[absi(str(p.n).hash()) % TROST.size()])], Rect2(40, y, 520, 34), 26, Color(0.45, 0.2, 0.08), true)
-		b.text(s, ", ".join(PackedStringArray((p.t as Array).map(satz))) if not p.t.is_empty() else "%d %s" % [int(p.z.get("baeume", 0)), tr("Bäume")], Rect2(40, y + 32, 520, 48), 19, braun)
+		b.text(s, ", ".join(PackedStringArray((p.t as Array).slice(0, 2).map(satz))) if not p.t.is_empty() else "%d %s" % [int(p.z.get("baeume", 0)), tr("Bäume")], Rect2(40, y + 32, 520, 48), 19, braun)
 		y += 84.0
 
 
