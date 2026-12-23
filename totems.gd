@@ -43,7 +43,7 @@ func _suche(p: Array) -> Vector3:
 		var q: Vector3 = main._polar(int(p[0]), a, float(p[2]))
 		q.y = 0
 		if main._on_trail(q, 6.0) or main._near_lichtung(q, 14.0) or q.distance_to(main.halle.POS) < 20.0 or q.distance_to(main.FAB_POS) < main.FAB_HALF + 12.0 \
-				or q.distance_to(main.HAIN_POS) < 25.0 or q.distance_to(main.KOENIG_POS) < 20.0:
+				or q.distance_to(main.HAIN_POS) < 25.0 or q.distance_to(main.KOENIG_POS) < 20.0 or preload("res://affendorf.gd").frei(q, 6.0):
 			continue
 		return q
 	return main._polar(int(p[0]), float(p[1]), float(p[2]))
