@@ -184,7 +184,7 @@ func auffrischen() -> void:
 			for l in z:
 				l.text = ""
 			if i == 0:
-				z[0].text = "Noch niemand - fällt Bäume!"
+				z[0].text = "Noch niemand. Fällt Bäume!"
 			continue
 		var st: Dictionary = main.stats[names[i]]
 		z[0].text = "%d. %s" % [i + 1, str(names[i]).left(14)]

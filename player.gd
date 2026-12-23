@@ -353,15 +353,6 @@ func _sphere(r: float) -> SphereMesh:
 	return sm
 
 
-func _cap(r: float, h: float) -> CapsuleMesh:
-	var cm := CapsuleMesh.new()
-	cm.radius = r
-	cm.height = h
-	cm.radial_segments = 12
-	cm.rings = 4
-	return cm
-
-
 func _shape(parent: Node3D, mesh: Mesh, pos: Vector3, m: Material) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
@@ -641,7 +632,7 @@ func _update_visuals(delta: float) -> void:
 			break
 	var ttl: String = "" if eng else main.title_of(player_name)
 	name_label.layers = 1 << 19  # eigene Ebene: das Gruppenfoto blendet sie aus
-	name_label.text = "Lv %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
+	name_label.text = "Level %d  %s" % [int(main.prog.get("lvl", 0)) + 1, player_name] + ("\n« %s »" % ttl if ttl != "" else "")  # Update 115: Holzfäller-Level am Namen
 	crown.visible = main.stats.size() > 1 and main.top_name() == player_name and not (is_local() and first_person)
 	crown.rotation.y += delta
 	var tier: int = main.tool_tier()

@@ -125,7 +125,7 @@ func _host(delta: float) -> void:
 			if float(sitz_zeit[peer]) >= SITZ_MIN and not nm in f.sitzer:
 				f.sitzer.append(nm)
 				main.sync_prog.rpc(main.prog)
-				main._send_team(0, "%s macht Feierabend am Feuer. Morgen gibt's +%d %% Geld fürs Team." % [nm, int(round(bonus_morgen(f) * 100.0))])
+				main._send_team(0, "%s macht Feierabend am Feuer. Morgen gibt es +%d %% Geld fürs Team." % [nm, int(round(bonus_morgen(f) * 100.0))])
 	host_acc += delta
 	if host_acc < 1.0:
 		return

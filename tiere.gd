@@ -744,7 +744,7 @@ func fill() -> void:
 			b.icon = main.icon_tex("item_" + it)
 			b.add_theme_constant_override("icon_max_width", 30)
 			b.theme_type_variation = "AnKnopf" if ARTEN[art].futter == it else ""
-		gs.absatz(v, "Füttern: Das grüne Essen mag er am liebsten, es zählt doppelt.", 16)
+		gs.absatz(v, "Am liebsten: %s. Das zählt doppelt." % main.ITEMS[ARTEN[art].futter].name, 16)
 	gs.leiste(body, "Such dir einen Begleiter aus" if e.is_empty() else "Anderer Begleiter: die Freundschaft fängt neu an")
 	var nm_edit := LineEdit.new()
 	nm_edit.placeholder_text = "Wie soll er heißen?"

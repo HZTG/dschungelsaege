@@ -537,7 +537,7 @@ func req_tausch(npc: String, item: String, alle: bool) -> void:
 	var geld := preis(item, npc) * n
 	main.money += geld
 	main._send_inv(s)
-	main._tell(s, "%d %s getauscht: +%s" % [n, main.ITEMS[item].name, main.fmt(geld)])
+	main._tell(s, "%d %s getauscht: +%s" % [n, main.sache(item, n), main.fmt(geld)])
 	refresh_ui.rpc_id(s)
 
 

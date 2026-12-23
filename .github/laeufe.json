@@ -1,1 +1,1 @@
-[{"name":"klein","bild":true,"minuten":25,"args":"--host --shot --lowq --b3=klein --fenster=1600x900 --wait=18"},{"name":"gross","bild":true,"minuten":25,"args":"--host --shot --lowq --nohud --b3=gross --fenster=1600x900 --wait=18"}]
+[{"name":"u109","bild":true,"minuten":25,"args":"--host --shot --u109check --wait=1"}]

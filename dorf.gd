@@ -325,10 +325,6 @@ func target(pos: Vector3) -> Array:
 	return []
 
 
-func _feuer_abend() -> bool:
-	return main.juke != null and main.juke.playing and (main.day_time > 0.74 or main.day_time < 0.22)
-
-
 func preis(f: float) -> float:
 	return f * main.zone_value(main.unlocked_zone) * main.mill_mult()
 

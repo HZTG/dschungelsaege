@@ -106,7 +106,7 @@ func req_trinken(i: int) -> void:
 	var s: int = main._sender()
 	var d: Dictionary = DRINKS[i]
 	if d.key == "spezial" and not fk.abend():
-		main._tell(s, "Bruno: \"Das Spezial gibt's erst abends. Komm wieder, wenn die Lichter brennen!\"")
+		main._tell(s, "Bruno: \"Das Spezial gibt es erst abends. Komm wieder, wenn die Lichter brennen!\"")
 		return
 	var p: float = fk.preis(float(d.preis))
 	if main.money < p:
