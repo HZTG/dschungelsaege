@@ -1,0 +1,1092 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 177
+Bäume: 222430  ms: 4767
+Welt gebaut in 10303 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8413' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8414' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8415' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8416' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8417' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8412' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8467' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8468' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8469' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8470' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8471' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8466' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+MELD|1|klein||Neu im Sammelbuch: Coconut|
+money after sell=114.0
+MELD|1|klein||Ein Affe hat Holzfäller17 ein Holz geklaut! Hau oder schiess ihn!|
+MELD|1|klein||BOSS-ALARM! Kokos-Kanone ist in Zone 1 erwacht! Alle hin, sonst heilt er sich!|
+MELD|1|klein||Ein Riesenbaum! Allein geht es sehr langsam. Holt jemanden dazu: zu zweit seid ihr dreimal so schnell!|
+MELD|1|klein||Neue Trophäe im Camp: Kokos-Kanone! (+5% Geld für immer)|
+MELD|1|klein||Holzfäller17 hat eine neue Axt für die Axt-Wand: Goldener Bart (Normal)!  Jetzt 1 von 20.|
+MELD|1|klein||Kokos-Kanone ist gefallen! Letzter Schlag: Holzfäller17. Team-Bonus +480 Geld und ganz viel Holz!|
+MELD|1|klein||AUFGABE GESCHAFFT: Fälle 1 Gold- oder Bossbaum! Hol dir die Belohnung im Rucksack [Tab].|
+MELD|1|klein||Geschliffen!  Schaden 5 → 5.6|
+MELD|1|klein||Testa gehört jetzt zur Crew! Gold-Bewerber: schon Level 3! Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume.|
+MELD|1|klein||Die Crew ist voll (2 Plätze). Bau den Helfer-Markt in der Baumeister-Hütte aus oder entlass jemanden.|
+MELD|1|klein||Testa verabschiedet sich und winkt. Tschüss!|
+MELD|1|klein||Das gibt es erst ab Zone 3.|
+MELD|1|klein||Die Axt ist für diese Zone fertig. In der nächsten Zone geht es weiter!|
+MELD|1|klein||Neu im Sammelbuch: Iron Ore, Copper Ore, Amber|
+MELD|1|klein||Holzfäller17 hat den Motor in die Kettensäge eingebaut! (1 / 4)|
+MELD|1|klein||Holzfäller17 hat den Schwert in die Kettensäge eingebaut! (2 / 4)|
+MELD|1|klein||Holzfäller17 hat den Kette in die Kettensäge eingebaut! (3 / 4)|
+MELD|1|klein||Holzfäller17 hat den Harz-Sprit in die Kettensäge eingebaut! (4 / 4)|
+MELD|1|klein||Holzfäller17 hat den Wackel-Turm (2 Stämme, x1.10) verkauft: +37|
+MELD|1|klein||Riesenstamm aufgeladen! Vorsicht in den Kurven.|
+MELD|1|klein||Holzfäller17 hat die Schubkarre ausgekippt: +106|
+MELD|2|klein||Holzfäller17 hat den Weg in Zone 2 (Kiefernhain) gekauft!|
+MELD|2|klein||Neu im Sammelbuch: Lucky Card|
+MELD|2|klein||Neue Bauplätze im Camp: Holzhof und Helfer-Markt. Danach kommt mehr.|
+MELD|2|klein||Holzfäller17 hat Schmiede auf Stufe 2 ausgebaut!|
+MELD|2|klein||Neu im Sammelbuch: Melon|
+MELD|2|klein||Melone: Doppelt so stark hacken (60 s)|
+MELD|2|klein||1.00 K Geld verdient!  Bonus +50|
+MELD|2|klein||Neu im Sammelbuch: Golden Fruit|
+MELD|2|klein||10.0 K Geld verdient!  Bonus +450|
+MELD|2|klein||100 K Geld verdient!  Bonus +4.50 K|
+MELD|2|klein||1.00 Mio Geld verdient!  Bonus +45.0 K|
+MELD|2|klein||2.00 Mio Geld verdient!  Bonus +50.0 K|
+MELD|2|klein||3.00 Mio Geld verdient!  Bonus +50.0 K|
+MELD|2|klein||5.00 Mio Geld verdient!  Bonus +100 K|
+MELD|2|klein||7.50 Mio Geld verdient!  Bonus +125 K|
+MELD|2|klein||10.0 Mio Geld verdient!  Bonus +125 K|
+MELD|2|klein||Holzfäller17 hat einen Affen K.O. gehauen! Er hat etwas fallen lassen.|
+MELD|2|klein||NEU IM SAMMELBUCH: Banditen-Affe K.O.!  (+2% Geld für immer, jetzt +8%)|
+MELD|2|klein||Neu im Sammelbuch: Chair|
+MELD|2|klein||Holzfäller17 hat Oma Erna Auftrag erfüllt: +228!  Oma Erna ist jetzt Stammkunde Stufe 1 (+10 % Belohnung).|
+MELD|2|klein||Fritz spielt: Test  (Wunsch von Holzfäller17)   +10 % Geld solange Musik läuft|
+MELD|6|klein||Neuer Fenster-Look: Bambus! Einstellungen, Reiter Grafik.|
+MELD|6|klein||Neuer Fenster-Look: Stein! Einstellungen, Reiter Grafik.|
+MELD|6|klein||Neu im Sammelbuch: Tobacco Leaf|
+MELD|6|klein||Ernte: 3 x Tabakblätter. Ab an den Drehtisch!|
+MELD|6|klein||Neu im Sammelbuch: Cigarette|
+MELD|6|klein||3 x Zigaretten gedreht!|
+MELD|6|klein||Zigarette: +30 % Hack-Schaden (5 min)|
+MELD|6|klein||Holzfäller17 hat Reittier Kapi gekauft!|
+MELD|8|klein||Holzfäller17 hat eine Tagebuch-Seite gefunden! (1 / 12)  [J] lesen. +1 % Geld für immer.|
+MELD|8|gross|TAGEBUCH-SEITE 1|Drücke [J] zum Lesen|
+MELD|8|klein||Neu im Sammelbuch: Mystery Crate|
+MELD|8|klein||Neu im Sammelbuch: Banana|
+MELD|8|klein||Holzfäller17 macht eine Fundkiste auf: einen Obstkorb!|
+MELD|8|klein||Fundkiste: Aufmachen! Was ist wohl drin?|
+MELD|8|klein||ERFOLG: Erster Baum!  +19|
+MELD|6|gross|GEHEIME LICHTUNG|1 von 24 gefunden. +2 % Geld für immer!|
+MELD|6|klein||Holzfäller17 hat eine geheime Lichtung entdeckt! (1 / 24)  Fürs Team: +2 % Geld für immer.|
+MELD|2|klein||Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 3! Erst wenn er fällt, geht es weiter (Kompass: Wächter).|
+MELD|2|klein||ERFOLG: Erster Baum!  +187|
+MELD|2|klein||Glücksrad (Holzfäller17): Niete! Das Rad hat 100 Mio gefressen.|
+MELD|2|klein||Holzfäller17 hat 30 Holz ins Holzlager gelegt (30 / 40).|
+MELD|2|klein||Neu im Sammelbuch: Splitting Wedge|
+MELD|2|klein||Braucht Camp-Stufe Festung|
+MELD|2|klein||Braucht Camp-Stufe Baumhaus-Stadt|
+MELD|2|klein||Holzfäller17 baut an der Werkzeugwand (1/4)|
+MELD|2|klein||Holzfäller17 hat 45 Rohstoffe ins Regal geräumt.|
+MELD|4|klein||Für den Ausbau fehlen noch Geld oder Holz im Holzlager.|
+MELD|4|klein||Holzfäller17 hat den Außenposten in Zone 4 ausgebaut: Lager!|
+MELD|4|klein||Holzfäller17 hat den Außenposten in Zone 4 ausgebaut: Holzstapel!|
+MELD|4|klein||ROLLE TRÄGER: Stufe 1!  +1 % schneller laufen|
+MELD|4|klein||Der Packesel vom Außenposten Zone 4 hat 3 Stämme zum Holzhof gebracht: +416|
+MELD|5|klein||Holzfäller17 hat einen Wegweiser entdeckt: ZONE 3 · FARN-SENKE. Die Seilbahn fährt jetzt dorthin.|
+MELD|5|klein||Zu wenig Geld für Eiskristall.|
+MELD|5|klein||Neu im Sammelbuch: Ice Crystal|
+MELD|5|klein||Holzfäller17 hat bei der Karawane Eiskristall gekauft.|
+MELD|5|klein||Eiskristall ist ausverkauft.|
+MELD|5|klein||Holzfäller17 hat der Karawane 2 Bananenholz verkauft: +554|
+SPAET Trude: 160 m Weg, engste Stelle 2.8 m ([(363.6528, 0.0, 416.4955), 9.0])
+MELD|25|klein||Neuer Fenster-Look: Dschungel-Tempel! Einstellungen, Reiter Grafik.|
+MELD|25|klein||Neuer Fenster-Look: Gold! Einstellungen, Reiter Grafik.|
+MELD|25|klein||Holzfäller17 hat 5 Stämme zu Brettern gesägt: +87 Geld|
+SPAET Wal: tiefster Punkt über dem Wald 33.6 m, bis 68 m weit
+MELD|25|klein||The vines are off. The bud can breathe!  +1.6 Geld fürs Team|
+MELD|25|klein||Gulp, gulp! The bud opens a little.  +1.6 Geld fürs Team|
+MELD|25|klein||ACHOO! The bud has opened!  +5 Geld fürs Team|
+MELD|25|klein||Der Blütenwind trägt euch! Lauft herum und schwebt.|
+MELD|25|klein||There is a giant beetle under the wood!  +3.3 Geld fürs Team|
+MELD|25|klein||The golden beetle is free. But it is snoring.  +3.3 Geld fürs Team|
+MELD|25|klein||The golden beetle is awake and off it goes!  +10 Geld fürs Team|
+MELD|25|klein||The blue fire burns again!  +6.8 Geld fürs Team|
+MELD|25|klein||A star has fallen onto the anvil!  +6.8 Geld fürs Team|
+MELD|25|klein||Done! The whole sky is celebrating.  +22 Geld fürs Team|
+MELD|25|klein||The organ remembers. Two new pipes are growing!  +14 Geld fürs Team|
+MELD|25|klein||All seven pipes are standing again!  +14 Geld fürs Team|
+MELD|25|klein||The crystal organ sings through the whole forest!  +45 Geld fürs Team|
+MELD|25|klein||The camp is up! Now you need something to climb with.  +29 Geld fürs Team|
+MELD|25|klein||The climbing irons are ready!  +29 Geld fürs Team|
+MELD|25|klein||The horn booms through the forest. The Mega Tree has woken up!  +94 Geld fürs Team|
+MELD|25|klein||Hier ist nichts mehr zu tun. Such die nächste Wurzel, der goldene Pfeil zeigt sie dir.|
+MELD|25|klein||Geschafft! Der Mega-Baum lässt Juwelen fallen. +70 Geld|
+MELD|25|klein||Entschieden: Ihr fällt den Mega-Baum!|
+MELD|25|klein||Holzfäller17 hat eine neue Axt für die Axt-Wand: Weltenbaum-Axt (Normal)!  Jetzt 2 von 20.|
+MELD|25|klein||GEWONNEN! Holzfäller17 hat den MEGA-BAUM zu Fall gebracht!|
+MELD|25|klein||NEU: Das Floß hinter dem Mega-Baum bringt euch zu den INSELN!  (Kompass: Inseln)|
+MELD|25|klein||Geschafft! Der Mega-Baum lässt Juwelen fallen. +70 Geld|
+MELD|25|klein||Entschieden: Der Mega-Baum bleibt stehen!|
+MELD|25|klein||GEWONNEN! Der MEGA-BAUM bleibt stehen und ist jetzt ein Zuhause!|
+MELD|25|klein||NEU: Das Floß hinter dem Mega-Baum bringt euch zu den INSELN!  (Kompass: Inseln)|
+MELD|25|klein||Holzfäller17 hat eine alte Spur im Wald gefunden (1 von 5). +<0.01 Geld|
+MELD|25|klein||Holzfäller17 hat eine alte Spur im Wald gefunden (2 von 5). +<0.01 Geld|
+MELD|25|klein||Holzfäller17 hat eine alte Spur im Wald gefunden (3 von 5). +<0.01 Geld|
+MELD|25|klein||Holzfäller17 hat eine alte Spur im Wald gefunden (4 von 5). +0.03 Geld|
+MELD|25|klein||Holzfäller17 hat eine alte Spur im Wald gefunden (5 von 5). +1.3 Geld|
+MELD|25|klein||Test  +<0.01 Geld, 1 Resin|
+MELD|25|klein||Test  +<0.01 Geld|
+SPAETZONEN z8 frei 25.0, z11 frei 25.0, z13 frei 25.0, z14 frei 25.0, z17 frei 25.0, z20 frei 25.0, z23 frei 25.0, z21 frei 25.0, z22 frei 25.0, z123 frei 25.0, z24 frei 25.0, z25 frei 5.0 Fehler: []
+MELD|2|klein||Das Schiff wächst! Fertig ist jetzt: Keel.|
+MELD|2|klein||Das Schiff wächst! Fertig ist jetzt: Hull.|
+MELD|2|klein||Das Schiff wächst! Fertig ist jetzt: Mast.|
+MELD|2|klein||Das Schiff wächst! Fertig ist jetzt: Sails.|
+MELD|2|klein||Das Schiff wächst! Fertig ist jetzt: Figurehead.|
+MELD|2|klein||WINTERINSEL ENTDECKT! +748 Geld|
+MELD|2|klein||Das Feuer brennt! Mit warmen Händen braucht ihr hier einen Schlag weniger je Baum.|
+MELD|2|klein||Die Lichter gehen an! Eine Riesentanne leuchtet wieder.|
+MELD|2|klein||Holzfäller17 hat etwas gefunden: Gold Chest! +187 Geld|
+MELD|2|klein||Bessere Luftpumpe! Jetzt reicht die Luft 26 Sekunden.|
+MELD|2|klein||You need 10 ice logs for that. You have 0. Chop trees here on the island.|
+MELD|2|klein||Die Luft ist alle. Dein Ballon bringt dich nach oben.|
+MELD|2|klein||Geschafft! Mit einer besseren Luftpumpe bleibst du länger unten.|
+MELD|2|klein||Holzfäller17 hat etwas gefunden: Ship's wheel! +187 Geld|
+MELD|2|klein||Holzfäller17 hat etwas gefunden: Bottle Message! +187 Geld|
+MELD|2|klein||Holzfäller17 hat etwas gefunden: Axe head! +187 Geld|
+MELD|2|klein||Holzfäller17 hat etwas gefunden: Blue gem! +187 Geld|
+MELD|2|klein||Holzfäller17 hat etwas gefunden: Compass! +187 Geld|
+MELD|2|klein||Holzfäller17 hat etwas gefunden: Captain's mug! +187 Geld|
+MELD|2|klein||Holzfäller17 hat etwas gefunden: Grandpa's pocket watch! +187 Geld|
+MELD|2|klein||Das Feuer brennt! Mit warmen Händen braucht ihr hier einen Schlag weniger je Baum.|
+MELD|2|klein||In dieser Runde gilt: Swapping instead of money.|
+MELD|2|klein||Neu im Sammelbuch: Charcoal|
+MELD|2|klein||Getauscht: 1 Charcoal, 1 Chair|
+MELD|2|klein||Mit Sonderregeln geschafft: 5 goldene Sägeblätter extra!|
+INSEL Fehler: []
+MELD|25|klein||Holzfäller17 hat vom Ausguck in Zone 3 geschaut. +<0.01 Geld|
+MELD|25|klein||Holzfäller17 hat DICKER DETLEF zu Fall gebracht! +<0.01 Geld|
+LUECKEN 54 Stellen, noch 0 Bäume im Weg, 222430 Bäume insgesamt
+WALDZONEN Fehler: [] Riesen: { 4: 7926, 8: 26286, 12: 59923, 16: 100728, 20: 147005, 24: 199096 }
+ECKEN 50 Plätze, engster -0.1 m Luft, Fehler: []
+MELD|9|klein||W fährt los, S bremst. Mit Linksklick schaufelst du Kohle, mit der Leertaste pfeifst du.|
+MELD|9|klein||Die Waldbahn hat 4 Stämme ins Camp gebracht: +6.9 Geld|
+MELD|25|klein||Neu im Holz gelesen: 2 von 9 Geschichten. +7 Geld|
+MELD|25|klein||Im Nest liegt ein silberner Löffel. Die Vögel essen wohl Suppe. +16 Geld|
+MELD|25|klein||Holzfäller17 hat die Mondblume gefunden! +14 Geld und 3 Harz|
+MELD|25|klein||Dafür hast du noch nicht das Richtige dabei.|
+MELD|25|klein||Ein Wunsch vom Zettelbaum ist erfüllt. Hol dir dort deinen Dank ab.|
+MELD|25|klein||Holzfäller17 hat einen Wunsch erfüllt! +11 Geld|
+MELD|25|klein||Holzfäller17 hat Opas Foto nachgemacht! +21 Geld. 1 von 6 Fotos sind geschafft.|
+WALDNEU ["z4 frei -0.2 (-179.36, 0.0, 312.22) 0.000", "z9 frei 4.8 (-65.89, 0.0, -116.31) 4.451", "z15 frei 2.0 (657.92, 0.0, -139.25) 4.189", "z3 frei 0.7 (-70.78, 0.0, 164.74) 1.571"] Fehler: []
+HIMMEL Fehler: []
+MELD|25|klein||Holzfäller17 hat ein Stück Schatzkarte gefunden, 1 von 4. +7 Geld|
+MELD|25|klein||Holzfäller17 hat ein Stück Schatzkarte gefunden, 2 von 4. +7 Geld|
+MELD|25|klein||Holzfäller17 hat ein Stück Schatzkarte gefunden, 3 von 4. +7 Geld|
+MELD|25|klein||Holzfäller17 hat ein Stück Schatzkarte gefunden, 4 von 4. +7 Geld|
+MELD|25|klein||Holzfäller17 hat im versunkenen Dorf etwas gefunden: Fish mould. 1 von 5. +7 Geld|
+MELD|25|klein||Holzfäller17 hat im versunkenen Dorf etwas gefunden: Pocket watch. 2 von 5. +7 Geld|
+MELD|25|klein||Holzfäller17 hat im versunkenen Dorf etwas gefunden: School notebook. 3 von 5. +7 Geld|
+MELD|25|klein||Holzfäller17 hat im versunkenen Dorf etwas gefunden: Doll. 4 von 5. +7 Geld|
+MELD|25|klein||Neu im Sammelbuch: Temple Jewel|
+MELD|25|klein||Holzfäller17 hat im versunkenen Dorf etwas gefunden: Village sign. 5 von 5. +47 Geld|
+MELD|25|klein||In der Muschel liegt eine Perle! +5.8 Geld|
+MELD|25|klein||Neu im Sammelbuch: Gold Mushroom|
+MELD|25|klein||Holzfäller17 hat gegen Baldrian gewonnen. +29 Geld für alle!|
+MELD|25|klein||Holzfäller17 hat ein Wollknäuel gefunden. +4.7 Geld|
+MELD|25|klein||Der Garten der Nacht blüht! +47 Geld für alle!|
+MELD|25|klein||Gold! Der Becher war voll Geld.|
+MELD|25|klein||Der Becher ist heute schon leer. Rollen darf sie trotzdem.|
+MELD|25|klein||Das Herz des Waldes schlägt kräftig! Oben wachsen 0 Bäume nach. +16 Geld|
+MELD|25|klein||Holzfäller17 hat Opas Schatztruhe geöffnet. +70 Geld für alle!|
+VERBORGEN 0: z3 frei 11.0, 1: z4 frei 15.8, 2: z5 frei 18.7, 3: z6 frei 15.0, 4: z2 frei 4.7, 5: z7 frei 5.8, 6: z9 frei 12.2, 7: z9 frei 8.7, 8: z10 frei 5.9, 9: z2 frei 1.6, 10: z4 frei 6.6, 11: z6 frei 8.0 Fehler: []
+MELD|8|klein||Es kracht im Wald! Beim Affen-König ist ein Baumhaus eingestürzt.|
+MELD|8|klein||Psst... im Teak-Tal steht eine verdächtige Hütte mit lila Licht. Niemand weiß, was da drin wächst.|
+ZONEN127 orte { "fehler": 0, 25: 83, "kristall": 169, 23: 79, 22: 80, 21: 66, "nebel": 68, "pilze": 47, 18: 42, 16: 40, 17: 45, "mangrove": 24, 14: 36, 12: 35, 11: 29, "schlucht": 8, 10: 21, 9: 18, 8: 11, 7: 8, 6: 6, 5: 4, 4: 2, 2: 1, 3: 2, 1: 1 } ms 5477
+KLANG erzeugt in 496 ms
+KLANG hk_holz_0_0    0.30 s  spitze 0.57  rms -22.7 dB
+KLANG hk_holz_0_1    0.30 s  spitze 0.50  rms -23.7 dB
+KLANG hk_holz_0_2    0.30 s  spitze 0.52  rms -24.9 dB
+KLANG hk_holz_1_0    0.30 s  spitze 0.48  rms -22.1 dB
+KLANG hk_holz_1_1    0.30 s  spitze 0.62  rms -20.2 dB
+KLANG hk_holz_1_2    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_2_0    0.30 s  spitze 0.62  rms -21.7 dB
+KLANG hk_holz_2_1    0.30 s  spitze 0.62  rms -22.1 dB
+KLANG hk_holz_2_2    0.30 s  spitze 0.62  rms -23.1 dB
+KLANG hk_holz_3_0    0.30 s  spitze 0.61  rms -21.0 dB
+KLANG hk_holz_3_1    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_3_2    0.30 s  spitze 0.62  rms -21.7 dB
+KLANG hk_holz_4_0    0.30 s  spitze 0.62  rms -22.2 dB
+KLANG hk_holz_4_1    0.30 s  spitze 0.62  rms -22.6 dB
+KLANG hk_holz_4_2    0.30 s  spitze 0.62  rms -22.0 dB
+KLANG hk_holz_5_0    0.30 s  spitze 0.62  rms -24.8 dB
+KLANG hk_holz_5_1    0.30 s  spitze 0.62  rms -24.4 dB
+KLANG hk_holz_5_2    0.30 s  spitze 0.62  rms -24.7 dB
+KLANG hk_holz_6_0    0.30 s  spitze 0.62  rms -24.5 dB
+KLANG hk_holz_6_1    0.30 s  spitze 0.62  rms -25.6 dB
+KLANG hk_holz_6_2    0.30 s  spitze 0.62  rms -26.0 dB
+KLANG hk_holz_7_0    0.30 s  spitze 0.62  rms -20.5 dB
+KLANG hk_holz_7_1    0.30 s  spitze 0.62  rms -20.9 dB
+KLANG hk_holz_7_2    0.30 s  spitze 0.62  rms -19.9 dB
+KLANG hk_holz_8_0    0.30 s  spitze 0.62  rms -21.6 dB
+KLANG hk_holz_8_1    0.30 s  spitze 0.52  rms -22.4 dB
+KLANG hk_holz_8_2    0.30 s  spitze 0.62  rms -22.5 dB
+KLANG hk_holz_9_0    0.30 s  spitze 0.62  rms -18.5 dB
+KLANG hk_holz_9_1    0.30 s  spitze 0.52  rms -20.0 dB
+KLANG hk_holz_9_2    0.30 s  spitze 0.62  rms -18.8 dB
+KLANG hk_holz_10_0   0.30 s  spitze 0.62  rms -20.3 dB
+KLANG hk_holz_10_1   0.30 s  spitze 0.58  rms -20.4 dB
+KLANG hk_holz_10_2   0.30 s  spitze 0.60  rms -20.1 dB
+KLANG hk_holz_11_0   0.30 s  spitze 0.62  rms -23.6 dB
+KLANG hk_holz_11_1   0.30 s  spitze 0.62  rms -23.0 dB
+KLANG hk_holz_11_2   0.30 s  spitze 0.62  rms -23.8 dB
+KLANG hk_axt_0       0.34 s  spitze 0.35  rms -30.0 dB
+KLANG hk_axt_1       0.34 s  spitze 0.42  rms -33.1 dB
+KLANG hk_axt_2       0.34 s  spitze 0.42  rms -27.1 dB
+KLANG hk_axt_3       0.34 s  spitze 0.38  rms -28.6 dB
+KLANG hk_axt_4       0.34 s  spitze 0.42  rms -25.6 dB
+KLANG hk_axt_5       0.34 s  spitze 0.42  rms -27.0 dB
+KLANG hk_axt_6       0.34 s  spitze 0.42  rms -27.5 dB
+KLANG hk_axt_7       0.34 s  spitze 0.42  rms -25.4 dB
+KLANG hk_kern        0.42 s  spitze 0.60  rms -23.9 dB
+KLANG hk_krach_0     0.60 s  spitze 0.62  rms -20.1 dB
+KLANG hk_aechz_0     0.95 s  spitze 0.42  rms -21.3 dB
+KLANG hk_krach_1     0.60 s  spitze 0.62  rms -19.6 dB
+KLANG hk_aechz_1     0.95 s  spitze 0.42  rms -20.5 dB
+KLANG hk_sturz       1.10 s  spitze 0.30  rms -27.4 dB
+KLANG hk_rumms_0     0.55 s  spitze 0.50  rms -25.5 dB
+KLANG hk_rumms_1     0.95 s  spitze 0.70  rms -21.7 dB
+KLANG hk_rumms_2     1.50 s  spitze 0.85  rms -21.6 dB
+KLANG hk_auf         0.20 s  spitze 0.36  rms -25.1 dB
+KLANG hk_punkt       0.45 s  spitze 0.34  rms -22.8 dB
+KLANG st_hng         0.75 s  spitze 0.50  rms -17.6 dB
+KLANG st_hmpf        0.42 s  spitze 0.50  rms -17.5 dB
+KLANG st_ohh         2.10 s  spitze 0.50  rms -17.7 dB
+KLANG st_gaehn       2.10 s  spitze 0.50  rms -18.4 dB
+KLANG st_kicher      0.75 s  spitze 0.50  rms -20.2 dB
+KLANG st_wusch       0.40 s  spitze 0.45  rms -19.5 dB
+KLANG st_patsch      0.25 s  spitze 0.55  rms -25.1 dB
+KLANG hk_saege       1.00 s  spitze 0.42  rms -16.6 dB
+KLANG chop           0.34 s  spitze 0.60  rms -25.1 dB
+KLANG crit           0.42 s  spitze 0.66  rms -22.1 dB
+KLANG creak          0.95 s  spitze 0.42  rms -21.3 dB
+KLANG bett_blaetter  6.00 s  spitze 0.50  rms -19.1 dB
+KLANG bett_wind      6.00 s  spitze 0.50  rms -20.2 dB
+KLANG bett_wasser    6.00 s  spitze 0.50  rms -19.1 dB
+KLANG bett_glut      6.00 s  spitze 0.50  rms -19.3 dB
+KLANG bett_nacht     6.00 s  spitze 0.50  rms -19.6 dB
+MELD|2|klein||MEISTERSCHLAG! Holzfäller17 hat einen dicken Baum mit einem Hieb gefällt. Das ganze Camp redet darüber!|
+HACKSPASS dicke 450 reißen im Schnitt 0.30 junge mit, Funde 2236 von 222430 Bäumen
+MELD|2|klein||Neu im Sammelbuch: Ice Crystal|
+MELD|2|klein||WINTER-PFAD Stufe 1/10: 2 x Kokosnuss für jeden!|
+MELD|2|klein||NEU IM SAMMELBUCH: Kiefer!  (+2% Geld für immer, jetzt +10%)|
+MELD|2|klein||Platsch!  Ein netter Fischer hat dich rausgezogen.|
+MELD|2|klein||ERFOLG: Riesentöter!  +187|
+MELD|2|klein||ERFOLG: Millionär!  +187|
+MELD|2|klein||Der sture Baum ist gefallen. Beleidigt! Seine Knubbelnase liegt noch da.|
+MELD|2|klein||Lärm-Topf kostet 1.20 K. Ihr habt nur 0.|
+MELD|2|klein||Holzfäller17 hat Lärm-Topf gekauft! Taste N: in die Hand, Rechtsklick: benutzen.|
+MELD|2|klein||Der Affe lässt vor Schreck das Holz fallen!|
+MELD|2|klein||ERFOLG: Holz-Baron!  +187|
+MELD|2|klein||Holzfäller17 hat den Meiler aufgeschichtet.|
+MELD|2|klein||Holzfäller17 hat den Meiler abgedeckt. Jetzt raucht er 4 Minuten.|
+MELD|2|klein||Der Meiler ist durch! Der Rauch ist bläulich. Am Köhlerplatz [E] aufbrechen.|
+MELD|2|klein||ROLLE KÖHLER: Stufe 1!  +1 Kohle je 5 Stufen|
+MELD|2|klein||Holzfäller17 hat den Meiler aufgebrochen: 10 Holzkohle ins Regal!|
+MELD|2|klein||Holzfäller17 hat die Köhler-Aufgabe geschafft: Brenn 12 Holzkohle!|
+MELD|2|klein||Holzfäller17 hat Ziegel in den Lehmofen geschoben.|
+MELD|2|klein||Holzfäller17 hat den Lehmofen ausgebaut: Stufe 2! Ofen und Meiler brennen schneller.|
+MELD|2|klein||Holzfäller17 hat die Esse angeheizt: 10 Minuten gehärtete Klingen, +15 % Schaden fürs Team!|
+MELD|2|klein||Ein Riesenbaum! Allein geht es sehr langsam. Holt jemanden dazu: zu zweit seid ihr dreimal so schnell!|
+MELD|2|klein||Holzfäller17 ist jetzt Geselle-Fäller!|
+MELD|2|klein||Holzfäller17 hat die Fäller-Aufgabe geschafft: Fälle 30 Bäume am Stück!|
+HANDWERK selftest done
+WARNING: Adding 'LegL' as child to '@Node3D@28100' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@28101' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@28102' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@28103' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@28104' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@28099' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+MELD|2|klein||Imker Bruno wartet am Holzhof-Tor und will Kiefer-Stämme (Zone 2).|
+MELD|2|klein||Imker Bruno: Kapitel 1 geschafft! Freundschaft Stufe 1/5 (+56 Geld, Team +0,5 % Geld für immer).|
+MELD|2|klein||Guten Morgen! Ausgeruht vom Feierabend: +15 % Geld bis zum Abend.|
+MELD|2|klein||Holzfäller17 hat einen Rindenspanner gefangen! Falter 1 von 6 im Schaukasten (nachts +1 % Geld je Art).|
+MELD|2|klein||Die Falter hier sind gerade scheu. Probier ein anderes Licht!|
+MELD|2|klein||Holzfäller17 hat einen Rosen-Eule gefangen! Falter 2 von 6 im Schaukasten (nachts +1 % Geld je Art).|
+MELD|2|klein||Holzfäller17 hat Leuchtpilze gepflückt! 1 von 8 leuchten im Schaukasten (nachts +0,5 % Geld je Pilz).|
+WARNING: Adding 'LegL' as child to '@Node3D@28158' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@28159' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@28160' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@28161' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@28162' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@28157' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+MELD|2|klein||Holzfäller17 hat den Laster abgeladen: 3 Stämme, +64 Geld|
+MELD|2|klein||Neu im Sammelbuch: Axe Shard|
+MELD|2|klein||Harz-Hacker zerlegt: +1 Axt-Splitter|
+BEUTE selbsttest [] aexte 5 lvl-zone2 2 xp0 120.0
+MELD|2|klein||Holzfäller17 hat Schleifen für die Axt gekauft!|
+MELD|2|klein||Geschliffen!  Schaden 14 → 16|
+MELD|2|klein||Holzfäller17 hat im Takt geschmiedet: Meisterhaft!  (+10 zurück)|
+SCHMIEDE2 selbsttest [] stufe 1 geld -93.1499999761581 preis 103.5
+MELD|2|klein||Eine Goldkiste ist aus der Krone gefallen!|
+MELD|2|klein||Holzfäller17 hat sich zu Anna in die Rinde geritzt: Herz-Baum, Holzgeld x2,75!|
+MELD|2|klein||Herz-Baum gefällt! Anna & Holzfäller17: 2 Minuten Herz-Kraft (doppelt hacken).|
+MELD|2|klein||Frisch gewaschen: 60 Sekunden schneller laufen!|
+MELD|2|klein||Hacken-Stufe 3! Jetzt geht auch Eisenerz.|
+MELD|2|klein||Holzfäller17 hat die Spitzhacke verbessert: Gehärtete Spitze Stufe 1.|
+MELD|2|klein||Baustelle für Bank! Bring 4 Stämme im Rucksack und bau sie mit [E] ein.|
+MELD|2|klein||Bank ist fertig gebaut! (Holzfäller17 hat den letzten Stamm eingebaut)|
+SELFTEST welt6 geprüft (6 Teile)
+INDUSTRIE selbsttest ok
+MELD|2|klein||Neu im Sammelbuch: Whittling Knife|
+MELD|2|klein||Schnitzmesser: +25 % Hack-Schaden, scharf (4 min)|
+MELD|2|klein||Neu im Sammelbuch: Clogs|
+MELD|2|klein||Holzschuhe: Schneller laufen (4 min)|
+MELD|2|klein||Neu im Sammelbuch: Wicker Pack|
+MELD|2|klein||Kiepe: +1 Stamm pro gefälltem Baum (3 min)|
+MELD|2|klein||Neu im Sammelbuch: Stool|
+MELD|2|klein||Hocker: Hinsetzen, ausgeruht: +15 % Hack-Schaden (6 min)|
+WERKBANK2 selbsttest ok
+MELD|4|klein||Ein Ferkel hat dich angerempelt! Es rollt deinen Stamm davon. Hinterher oder Lärm-Topf!|
+MELD|4|klein||Ein Tukan sitzt auf deinem Rucksack und pickt Späne vom Holz! Lärm-Topf oder Spritze!|
+MELD|4|klein||Die Bande vom Affen-König tanzt um dich herum und jongliert mit deinem Holz! Lärm-Topf oder Köder hilft.|
+MELD|5|klein||Zum Schnitzen brauchst du 6 Stämme im Rucksack (du hast 0).|
+MELD|5|klein||Holzfäller17 hat das Affen-Abwehr-Totem auf Stufe 1 geschnitzt!|
+MELD|5|klein||Holzfäller17 hat das Affen-Abwehr-Totem auf Stufe 2 geschnitzt!|
+MELD|5|klein||Holzfäller17 hat das Affen-Abwehr-Totem auf Stufe 3 geschnitzt!|
+MELD|5|klein||Das Totem ist schon fertig geschnitzt. Bring Opfergaben in die Schale!|
+MELD|5|klein||Holzfäller17 hat das Glücks-Totem auf Stufe 1 geschnitzt!|
+MELD|5|klein||Banane geopfert. Ladung 15 %.|
+MELD|5|klein||Keine Opfergabe dabei. Bananen, Kokosnüsse, Melonen oder Goldfrüchte laden das Totem.|
+MELD|2|klein||Neu im Sammelbuch: Ammonite Fossil|
+MELD|2|klein||Kurator: "Wunderbar! Das kommt sofort in die Vitrine."  Finderlohn: 24.9 K|
+MELD|2|klein||Kurator: "Davon haben wir schon eins. Bring mir etwas Neues!"|
+WARNING: Adding 'LegL' as child to '@Node3D@29848' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@29849' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@29850' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@29851' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@29852' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@29847' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+MELD|2|klein||Holzfäller17 gehört jetzt dazu! Sein Bild hängt an der Bilder-Wand am Lagerfeuer.|
+MELD|2|klein||Dorf-Auftrag erledigt: Holzfäller17 hat Horst geholfen. +125, Ruf der Taverne 1.|
+MELD|2|klein||Dorf-Auftrag erledigt: Holzfäller17 hat Hilde geholfen. +150, Ruf der Taverne 2.|
+MELD|2|klein||Bruno: "Zum Wohl!"  Kokos-Punsch: +12 % Schaden für 15 Minuten.|
+MELD|2|klein||Rosi: "Was für eine Ernte!"  +4 Banane|
+MELD|2|klein||Ausbau braucht 40 Holz im Holzlager (da: 400) und 249.|
+MELD|2|klein||Holzfäller17 hat den Kapi-Stall auf Stufe 2 ausgebaut! Satte Kapis laufen jetzt +15 % schneller.|
+MELD|2|klein||Mampf! Dein Kapi ist satt: beim Reiten +15 % schneller für 20 Minuten.|
+MELD|2|klein||Der Bonsai freut sich und wächst ein Stück (Tag 1).|
+MELD|2|klein||Die Erde ist noch feucht. Ab Mitternacht (echte Uhr) darf wieder gegossen werden.|
+MELD|2|klein||Dafür brauchst du 3 Morgenrot-Holz. Das gibt es nur von glühenden Bäumen bei Sonnenaufgang.|
+MELD|2|klein||Neues Blatt fürs Album: Bananenholz (junger Baum).|
+MELD|2|klein||Neues Blatt fürs Album: Bananenholz (normaler Baum).|
+MELD|2|klein||Neues Blatt fürs Album: Bananenholz (dicker Baum).  Die Seite ist voll, dafür gibt es ein kleines Taschengeld!|
+MELD|2|klein||Neues Blatt fürs Album: Bananenholz (bei Morgenrot).|
+MORGENROT 260 von 222430 Bäumen an Tag 3, in 24 Zonen
+MELD|2|klein||Neu im Sammelbuch: Dawn Wood|
+MELD|2|klein||Holzfäller17 hat einen Morgenrot-Baum gefällt: 2 Morgenrot-Holz!|
+WIESEN 4957 Büschel in 24 Blöcken, 16.2 ms je Block, Vorarbeit höchstens 2.2 ms
+ZONENLEUTE Platzsuche 0 ms je Zone
+MELD|25|klein||Korb-Kiste aufheben: 1 von 3.|
+MELD|25|klein||Korb-Kiste aufheben: 2 von 3.|
+MELD|25|klein||Alle erledigt! Bambusflechter Hiro freut sich.|
+MELD|25|klein||Bambusflechter Hiro: "Hihi, nein. Rate noch mal!"|
+MELD|25|klein||Bambusflechter Hiro ist glücklich! Geschichte von Zone 1 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Vogelhaus aufstellen: 1 von 3.|
+MELD|25|klein||Vogelhaus aufstellen: 2 von 3.|
+MELD|25|klein||Alle erledigt! Zapfensammler Knut freut sich.|
+MELD|25|klein||Zapfensammler Knut ist glücklich! Geschichte von Zone 2 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Nest zudecken: 1 von 4.|
+MELD|25|klein||Nest zudecken: 2 von 4.|
+MELD|25|klein||Nest zudecken: 3 von 4.|
+MELD|25|klein||Alle erledigt! Farn-Mädchen Fina freut sich.|
+MELD|25|klein||Farn-Mädchen Fina ist glücklich! Geschichte von Zone 3 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Los, zur roten Fahne! Folge dem bunten Vogel. Du hast 40 Sekunden.|
+MELD|25|klein||Geschafft! Gummimacher Gero jubelt.|
+MELD|25|klein||Gummimacher Gero ist glücklich! Geschichte von Zone 4 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Gewürzkiste holen: 1 von 3.|
+MELD|25|klein||Gewürzkiste holen: 2 von 3.|
+MELD|25|klein||Alle erledigt! Köchin Ama freut sich.|
+MELD|25|klein||Köchin Ama: "Hihi, nein. Rate noch mal!"|
+MELD|25|klein||Köchin Ama ist glücklich! Geschichte von Zone 5 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Bootsbauer Tamo ist glücklich! Geschichte von Zone 6 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Laterne aufstellen: 1 von 4.|
+MELD|25|klein||Laterne aufstellen: 2 von 4.|
+MELD|25|klein||Laterne aufstellen: 3 von 4.|
+MELD|25|klein||Alle erledigt! Nebelwanderin Nele freut sich.|
+MELD|25|klein||Los, zur roten Fahne! Folge dem bunten Vogel. Du hast 45 Sekunden.|
+MELD|25|klein||Geschafft! Nebelwanderin Nele jubelt.|
+MELD|25|klein||Nebelwanderin Nele ist glücklich! Geschichte von Zone 7 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Botanikerin Odette: "Hihi, nein. Rate noch mal!"|
+MELD|25|klein||Schild aufstellen: 1 von 3.|
+MELD|25|klein||Schild aufstellen: 2 von 3.|
+MELD|25|klein||Alle erledigt! Botanikerin Odette freut sich.|
+MELD|25|klein||Botanikerin Odette ist glücklich! Geschichte von Zone 8 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Geigenbauer Marlo ist glücklich! Geschichte von Zone 9 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Notizzettel aufheben: 1 von 4.|
+MELD|25|klein||Notizzettel aufheben: 2 von 4.|
+MELD|25|klein||Notizzettel aufheben: 3 von 4.|
+MELD|25|klein||Alle erledigt! Froschforscher Quirin freut sich.|
+MELD|25|klein||Froschforscher Quirin: "Hihi, nein. Rate noch mal!"|
+MELD|25|klein||Froschforscher Quirin ist glücklich! Geschichte von Zone 10 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Los, zur roten Fahne! Folge dem bunten Vogel. Du hast 40 Sekunden.|
+MELD|25|klein||Geschafft! Kletterin Liana jubelt.|
+MELD|25|klein||Kletter-Schild aufstellen: 1 von 3.|
+MELD|25|klein||Kletter-Schild aufstellen: 2 von 3.|
+MELD|25|klein||Alle erledigt! Kletterin Liana freut sich.|
+MELD|25|klein||Kletterin Liana ist glücklich! Geschichte von Zone 11 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Runenstein sauber wischen: 1 von 3.|
+MELD|25|klein||Runenstein sauber wischen: 2 von 3.|
+MELD|25|klein||Alle erledigt! Steinmetz Ebbo freut sich.|
+MELD|25|klein||Steinmetz Ebbo: "Hihi, nein. Rate noch mal!"|
+MELD|25|klein||Steinmetz Ebbo ist glücklich! Geschichte von Zone 12 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Brückenlaterne aufstellen: 1 von 3.|
+MELD|25|klein||Brückenlaterne aufstellen: 2 von 3.|
+MELD|25|klein||Alle erledigt! Brückenwächterin Suri freut sich.|
+MELD|25|klein||Brückenwächterin Suri ist glücklich! Geschichte von Zone 13 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Sirup-Kiste einsammeln: 1 von 4.|
+MELD|25|klein||Sirup-Kiste einsammeln: 2 von 4.|
+MELD|25|klein||Sirup-Kiste einsammeln: 3 von 4.|
+MELD|25|klein||Alle erledigt! Ahorn-Siederin Ronja freut sich.|
+MELD|25|klein||Ahorn-Siederin Ronja ist glücklich! Geschichte von Zone 14 geschafft: +<0.01 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Mütze aufheben: 1 von 2.|
+MELD|25|klein||Alle erledigt! Krabbenfischer Jono freut sich.|
+MELD|25|klein||Krabbenfischer Jono ist glücklich! Geschichte von Zone 15 geschafft: +0.02 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Messfahne aufstellen: 1 von 3.|
+MELD|25|klein||Messfahne aufstellen: 2 von 3.|
+MELD|25|klein||Alle erledigt! Vulkanforscher Ignaz freut sich.|
+MELD|25|klein||Vulkanforscher Ignaz: "Hihi, nein. Rate noch mal!"|
+MELD|25|klein||Vulkanforscher Ignaz ist glücklich! Geschichte von Zone 16 geschafft: +0.03 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Asche glatt harken: 1 von 3.|
+MELD|25|klein||Asche glatt harken: 2 von 3.|
+MELD|25|klein||Alle erledigt! Köhler Asko freut sich.|
+MELD|25|klein||Köhler Asko ist glücklich! Geschichte von Zone 17 geschafft: +0.07 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Klangstein anstoßen: 1 von 4.|
+MELD|25|klein||Klangstein anstoßen: 2 von 4.|
+MELD|25|klein||Klangstein anstoßen: 3 von 4.|
+MELD|25|klein||Alle erledigt! Kristallsucher Klirr freut sich.|
+MELD|25|klein||Kristallsucher Klirr: "Hihi, nein. Rate noch mal!"|
+MELD|25|klein||Geschafft! Kristallsucher Klirr jubelt.|
+MELD|25|klein||Kristallsucher Klirr ist glücklich! Geschichte von Zone 18 geschafft: +0.1 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Pilzhexe Morcha ist glücklich! Geschichte von Zone 19 geschafft: +0.3 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Lama streicheln: 1 von 3.|
+MELD|25|klein||Lama streicheln: 2 von 3.|
+MELD|25|klein||Alle erledigt! Wolkenhirte Loris freut sich.|
+MELD|25|klein||Wolkenhirte Loris ist glücklich! Geschichte von Zone 20 geschafft: +0.6 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Gartenlaterne aufstellen: 1 von 3.|
+MELD|25|klein||Gartenlaterne aufstellen: 2 von 3.|
+MELD|25|klein||Alle erledigt! Teemeisterin Sakiko freut sich.|
+MELD|25|klein||Teemeisterin Sakiko: "Hihi, nein. Rate noch mal!"|
+MELD|25|klein||Teemeisterin Sakiko ist glücklich! Geschichte von Zone 21 geschafft: +1.3 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Goldkiste zählen: 1 von 5.|
+MELD|25|klein||Goldkiste zählen: 2 von 5.|
+MELD|25|klein||Goldkiste zählen: 3 von 5.|
+MELD|25|klein||Goldkiste zählen: 4 von 5.|
+MELD|25|klein||Alle erledigt! Schatzmeister Aurel freut sich.|
+MELD|25|klein||Schatzmeister Aurel: "Hihi, nein. Rate noch mal!"|
+MELD|25|klein||Schatzmeister Aurel ist glücklich! Geschichte von Zone 22 geschafft: +2.6 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Sternenstein aufheben: 1 von 3.|
+MELD|25|klein||Sternenstein aufheben: 2 von 3.|
+MELD|25|klein||Alle erledigt! Sterngucker Astor freut sich.|
+MELD|25|klein||Sterngucker Astor ist glücklich! Geschichte von Zone 23 geschafft: +5.4 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Instrument aufheben: 1 von 3.|
+MELD|25|klein||Instrument aufheben: 2 von 3.|
+MELD|25|klein||Alle erledigt! Glasharfenspielerin Viola freut sich.|
+MELD|25|klein||Glasharfenspielerin Viola ist glücklich! Geschichte von Zone 24 geschafft: +11 Geld, 2 Harz für Holzfäller17.|
+MELD|25|klein||Rune berühren: 1 von 4.|
+MELD|25|klein||Rune berühren: 2 von 4.|
+MELD|25|klein||Rune berühren: 3 von 4.|
+MELD|25|klein||Alle erledigt! Uralter Hüter Oru freut sich.|
+MELD|25|klein||Uralter Hüter Oru: "Hihi, nein. Rate noch mal!"|
+MELD|25|klein||Uralter Hüter Oru ist glücklich! Geschichte von Zone 25 geschafft: +23 Geld, 2 Harz für Holzfäller17.|
+MELD|2|klein||Der Brunnen ist müde. Nach der Nacht im Camp hört er wieder auf deine Wünsche.|
+MELD|2|klein||Gewonnen! 2 Melonen und 37.|
+MELD|2|klein||Test gewinnt das Duell! Neuer Rekord: 15.8 Sekunden!|
+MELD|2|klein||Verloren, aber lustig war's. Hier, eine Trost-Banane.|
+MELD|2|klein||Hannes gewinnt das Duell!|
+MELD|2|klein||Holzfäller17 hat gekauft: Kaktus mit Hut. Steht jetzt im Kram-Regal (1 von 12).|
+MELD|2|klein||Die Affen: "Du hast heute schon genug! Lass den anderen auch was."|
+MELD|2|klein||Neues Lied im Liederbuch: Der Bambus-Hüpfer (1 von 25)|
+MUSIKANTEN 25 von 25 Plätzen gefunden
+MELD|2|klein||Kiefer: 6,12 m lang, 1,10 m Umfang. Neuer Rekord! +25|
+MELD|2|klein||Kiefer: 5,00 m lang, 0,90 m Umfang. +25|
+MELD|2|klein||Baumfarn: 4,00 m lang, 1,50 m Umfang. Neuer Rekord! +25|
+MELD|2|klein||Kiefer: 0,10 m lang, 0,10 m Umfang. +25|
+MELD|2|klein||Kiefer: 0,10 m lang, 0,10 m Umfang.|
+MELD|3|klein||Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.|
+MELD|3|klein||Baumfarn: 5,00 m lang, 2,17 m Umfang. Neuer Rekord! +17|
+MESSEN Platz nach 2 Bäumen
+MELD|2|klein||Dafür fehlen noch 766 Geld. Oder spiel 3 Lieder gut mit der Band mit!|
+MELD|2|klein||Fritz schenkt dir seine Gitarre! Nimm sie in der Leiste in die Hand, dann Linksklick: Lied aussuchen.|
+MELD|2|klein||NEU IM SAMMELBUCH: Gitarre!  (+2% Geld für immer, jetzt +12%)|
+MELD|2|klein||Holzfäller17 hat jetzt eine eigene Gitarre!|
+MELD|2|klein||Gut gespielt! Lied 1 von 3. Danach schenkt dir Fritz seine zweite Gitarre.|
+MELD|2|klein||Gut gespielt! Lied 2 von 3. Danach schenkt dir Fritz seine zweite Gitarre.|
+MELD|2|klein||Fritz schenkt dir seine Gitarre! Nimm sie in der Leiste in die Hand, dann Linksklick: Lied aussuchen.|
+WARNING: incorrect header check
+     at: decompress_dynamic (core/io/compression.cpp:323)
+ERROR: Decompression failed.
+   at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
+MELD|2|klein||Fritz spielt: Test  (Wunsch von Holzfäller17)   +10 % Geld solange Musik läuft|
+MELD|2|klein||Kammer 1 ist offen! Das Team bekommt 150 Geld.|
+MELD|2|klein||Kammer 2 ist offen! Das Team bekommt 150 Geld.|
+MELD|2|klein||Kammer 3 ist offen! Das Team bekommt 150 Geld.|
+MELD|2|klein||Kammer 4 ist offen! Das Team bekommt 150 Geld.|
+MELD|2|klein||Kammer 5 ist offen! Das Team bekommt 498 Geld.|
+MELD|2|klein||Kammer 1 ist offen! Das Team bekommt 150 Geld.|
+MELD|2|klein||Kammer 2 ist offen! Das Team bekommt 150 Geld.|
+MELD|2|klein||Kammer 3 ist offen! Das Team bekommt 150 Geld.|
+MELD|2|klein||Kammer 4 ist offen! Das Team bekommt 150 Geld.|
+MELD|2|klein||Kammer 5 ist offen! Das Team bekommt 498 Geld.|
+MELD|2|klein||Holzfäller17 hat eine Zwergensache gefunden: Winzige Krone. Jetzt sind es 1 von 10.|
+MELD|2|klein||Der König hatte einen sehr kleinen Kopf.|
+MELD|25|klein||Für Opas Axt: 11 von 12.|
+MELD|25|klein||Aufgabe geschafft! Bring Opa seine Axt ans Lagerfeuer.|
+MELD|25|klein||Für Opas Axt: 1 von 3.|
+MELD|2|klein||Die Harz-Fackel brennt 10 Minuten an deinem Rücken.|
+MELD|2|klein||Kleber-Griff: 6 Minuten +8 % Schaden: die Axt rutscht nicht mehr.|
+MELD|2|klein||Harz-Bonbon: 5 Minuten +10 % Lauf-Tempo.|
+MELD|2|klein||Harz-Leim ist in der Papiermühle: 10 Minuten doppelt Papier!|
+MELD|2|klein||2 Harz-Seifen liegen jetzt im Badehaus bereit.|
+MELD|2|klein||Folge den gelben Pfeilen: Smithy.|
+MELD|2|klein||Alles klar, keine Pfeile mehr.|
+MELD|2|klein||Folge den gelben Pfeilen: Sawmill.|
+MELD|2|klein||Alles klar, keine Pfeile mehr.|
+MELD|2|klein||Folge den gelben Pfeilen: Backpack Shop.|
+MELD|2|klein||Holzfäller17 hat ein Lied geschrieben: Axt-Polka. Hört es euch am Trichter an!|
+MELD|2|klein||Holzfäller17 hat ein Lied geschrieben: Axt-Polka 2. Hört es euch am Trichter an!|
+MELD|5|klein||Fritz spielt: When the Saints  (Wunsch von Fritz)   +10 % Geld solange Musik läuft|
+MELD|2|klein||Bergsteigerin Gitti gibt dir 2 x Kokosnuss mit auf den Weg.|
+MELD|2|klein||Holzfäller17 hilft dem feinen Herrn wieder auf die Beine. Er gibt 150 Trinkgeld.|
+MELD|2|klein||Herr von Zapfenstein: Danke, mein Bester! Sie sind mein Held.|
+MELD|2|klein||Hau ruck! Der Stamm hebt sich. Noch 2 mal!|
+MELD|2|klein||Hau ruck! Der Stamm hebt sich. Noch 1 mal!|
+MELD|2|klein||Holzfäller17 hat das Tapir-Baby Tupfi befreit! Es wohnt jetzt bei Opas Garten.|
+MELD|2|klein||Moosi brummt zufrieden. Ihr Garten wächst.|
+MELD|2|klein||Moosi hat heute schon Wasser von dir bekommen. Nach der Nacht im Camp wieder!|
+MELD|2|klein||Hier stehst du gern! Der Baumeister hat dir einen eigenen Stuhl hingestellt.|
+MELD|4|klein||Du hast kein Holz dabei. Balduin schaut dich traurig an.|
+MELD|4|klein||Das Baumhaus steht! Ein bisschen schief, sagt Balduin, aber das muss so.  +59|
+MELD|4|klein||Krümel hält sich an deinen Ohren fest. Bring ihn zurück zu Mama Mimi!|
+MELD|4|klein||Krümel ist wieder bei Mama Mimi! Er möchte jetzt immer mit dir mit.  +117|
+MELD|4|klein||Psst! Du hast den Hut. Setz ihn einem der beiden Streithähne auf.|
+MELD|4|klein||Zwei Hüte, zwei Affen, kein Streit. Die Affen sind jetzt eure Freunde! Geklaut wird trotzdem.  +176|
+MELD|4|klein||Trudi tauscht nur gegen eine Banane.|
+U163 KRUEMEL (125.3276, 0.0, 459.1031) Abstand Dorf 94
+MELD|2|klein||Krümel kommt mit! Er will dir beim Holz helfen.|
+MELD|2|klein||Krümel läuft zurück zu Mama Mimi.|
+MELD|2|klein||Ringo hat geübt! Tragen: trägt 1 Stamm.|
+MELD|2|klein||Ringo hat geübt! Tragen: trägt 2 Stämme.|
+MELD|2|klein||Ringo hat geübt! Tragen: trägt 2 Stämme und pfeift.|
+MELD|2|klein||Ringo hat geübt! Tragen: trägt 3 Stämme.|
+MELD|2|klein||Neu im Tierbuch: Klau-Affe! (1 von 20)  +62|
+WARNING: Adding 'LegL' as child to '@Node3D@36066' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@36067' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@36068' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@36069' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@36070' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@36065' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+MELD|2|klein||Testfreund mag gerade keine Streiche.|
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+MELD|2|klein||Festhalten! Mit [Leertaste] springst du ab.|
+MELD|2|klein||Da sitzt schon jemand.|
+MELD|2|klein||Du hast keine Frucht zum Werfen. Banane, Kokosnuss oder Melone geht.|
+MELD|2|klein||Testfreund ist zu weit weg.|
+MELD|2|klein||Euer Handschlag! Ihr lauft jetzt 5 Minuten etwas schneller.|
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+MELD|2|klein||Der Beutel hängt zu hoch. Stell dich auf die Schultern eines Freundes!|
+MELD|2|klein||Du stehst auf den Schultern. So kommst du an die Beutel an den hohen Pfählen.|
+ERROR: Attempt to call RPC with unknown peer ID: 77.
+   at: _send_rpc (modules/multiplayer/scene_rpc_interface.cpp:307)
+MELD|2|klein||Holzfäller17 und Testfreund haben den Beutel vom hohen Pfahl geholt: +72 Geld und Früchte für beide!|
+MELD|2|klein||3 Helfer kommen mit.|
+MELD|2|klein||Deine Helfer warten hier auf dich.|
+MELD|2|klein||Test0 macht Feierabend. Gute Nacht!|
+MELD|2|klein||Test1 macht Feierabend. Gute Nacht!|
+MELD|2|klein||Test2 macht Feierabend. Gute Nacht!|
+MELD|2|klein||Nachts haben die Helfer frei. Morgen früh kommen sie wieder mit.|
+MELD|2|klein||3 Helfer kommen mit.|
+MELD|2|klein||Deine Helfer gehen heim und an ihre Arbeit.|
+MELD|2|klein||Dafür fehlen noch 374 Geld.|
+MELD|2|klein||Test0 freut sich über das Geschenk von Holzfäller17!|
+MELD|2|klein||Test0 ist noch satt.|
+MELD|2|klein||Schreib zuerst etwas auf den Zettel.|
+MELD|2|klein||Holzfäller17 hat einen Zettel für Holzfäller17 aufgehängt.|
+MELD|2|klein||Holzfäller17 hat einen Zettel für alle aufgehängt.|
+MELD|2|klein||Zettel erledigt: Fell 10 trees! +75 Geld|
+MELD|2|klein||Holzfäller17 hat einen Zettel für alle aufgehängt.|
+MELD|2|klein||Das Brett ist voll. Nimm zuerst einen Zettel ab.|
+MELD|2|klein||In der Kiste steckt schon etwas.|
+MELD|2|klein||Holzfäller17 hat etwas in die Überraschungs-Kiste gesteckt. Wer traut sich an die Kurbel?|
+MELD|2|klein||In der Kiste steckt schon etwas.|
+MELD|2|klein||Holzfäller17 hat etwas in die Überraschungs-Kiste gesteckt. Wer traut sich an die Kurbel?|
+MELD|2|klein||Allein wippt es sich schlecht. Hol einen Freund auf die andere Seite!|
+MELD|2|klein||Die Leute werfen Münzen und eine Banane: 47.|
+MELD|2|klein||Heave Ho, Little Tree: 28 von 30 Punkten für Holzfäller17. Neuer Rekord!|
+MELD|9|klein||Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben.|
+BOWLING gerade 10, schief 9, Rand 0, Zufall 4.8, alle zehn 22 von 200
+MELD|2|klein||Für dich: 47 und Kokosnüsse.|
+MELD|2|klein||Test und Bobo gewinnt beim Bowling mit 27 Punkten! Das ist Rekord!|
+MELD|2|klein||Hubert drückt dir 75 in die Hand.|
+MELD|2|klein||Preisrichter Hubert hat geschaut. Team Blau hat den schöneren Holzstapel: 52 zu 28 Punkte.|
+MELD|2|klein||Für heute ist der Kasten zu. Morgen früh gibt es neue Aufträge.|
+MELD|2|klein||Holzfäller17 hat einen geheimen Auftrag gezogen. Im Kasten liegt für jeden einer. Heute Abend wird geraten!|
+MELD|2|klein||Geheimer Auftrag: 4 Punkte. Dafür gibt es 75 und eine Banane.|
+MELD|2|klein||Die Umschläge sind offen! Am roten Kasten steht, wer was tun musste.|
+TAUZIEHEN Siege von 12: { "klug1": 12, "immer1": 0, "nie1": 0, "klug2": 12, "immer2": 0, "nie2": 0, "klug4": 12, "immer4": 0, "nie4": 0 }
+MELD|2|klein||Die Affen zahlen: 3 Bananen und 37.|
+MELD|2|klein||Ihr habt die Affen in den Teich gezogen!|
+MELD|2|klein||Ada gewinnt den Fotowettbewerb mit 33 Punkten! Das bringt der Kasse 75.|
+MELD|2|klein||Neues Thema beim Fotowettbewerb: Monkey gang.|
+KUERBISBALL Affen gegen Affen, Tore in 8 Minuten: [3, 4]
+MELD|2|klein||Für dich: 37 und Bananen.|
+MELD|2|klein||Der Kürbis ist geplatzt! Blau gewinnt 3 zu 1.|
+RODELN Bahn 186 m, Fahrt 17.3 s, höchstens 13.5 m/s, Ende (3.474784, 0.081796, -38.45962)
+MELD|2|klein||Neue Bestzeit am Rodelberg: 20.0 Sekunden von Holzfäller17!|
+MELD|2|klein||5 Glocken geläutet. Das bringt 37.|
+SCHNEEBALL Vorsprung im Schnitt: { "wirft": 10.8333333333333, "nichts": -5.33333333333333 }
+MELD|2|klein||Die Pinguine schenken dir 50.|
+MELD|2|klein||Blau gewinnt die Schneeballschlacht 5 zu 3!|
+EINFALL Platz WitzBaum (-130.2442, 0.0, 300.2108) Bäume 8
+EINFALL Platz SpiegelTeich (56.86507, 0.0, 449.982) Bäume 0
+EINFALL Platz FlaschenBach (135.523, 0.0, 319.2706) Bäume 0
+DRACHEN Meter: { "klug": 72, "immer": 7, "nie": 30 }
+MELD|2|klein||Fritz spielt: Hau ruck, kleiner Baum  (Wunsch von Fritz)   +10 % Geld solange Musik läuft|
+MELD|2|klein||Fritz spielt: Gute Nacht, alter Baum  (Wunsch von Fritz)   +10 % Geld solange Musik läuft|
+MELD|2|klein||Das große Konzert bekommt 1 von 5 Sternen.|
+MELD|2|klein||Fritz spielt: Quak-Rock  (Wunsch von Fritz)   +10 % Geld solange Musik läuft|
+MELD|7|klein||Holzfäller17 hat ein neues Instrument gebaut: Flöte aus Nebelholz. Es liegt für alle im Regal.|
+BANDTOUR Zone 5: Pfad [4, 183.243362426758, 10.9526977539062], Lager von der Bühne aus (-11.71065, 0.0, -0.958702), 90 s
+BANDTOUR Zone 10: Pfad [3, 573.630859375, 8.86310482025146], Lager von der Bühne aus (-9.616913, 0.0, 0.903381), 90 s
+BANDTOUR Zone 15: Pfad [6, 735.945861816406, 8.20572566986084], Lager von der Bühne aus (-8.973206, 0.0, 0.730225), 90 s
+BANDTOUR Zone 20: Pfad [6, 1249.86962890625, 5.6991138458252], Lager von der Bühne aus (-6.28772, 0.0, 1.537842), 90 s
+MELD|2|klein||Fritz spielt: Hau ruck, kleiner Baum  (Wunsch von Fritz)   +10 % Geld solange Musik läuft|
+MELD|2|klein||Fritz spielt: Der Affe hat mein Brot  (Wunsch von Fritz)   +10 % Geld solange Musik läuft|
+MELD|2|klein||Die Band hat am Rastlager in Zone 5 gespielt. Die Leute winken noch lange.|
+MELD|2|klein||Der Bandwagen ist wieder da. Die Band packt am Lagerfeuer aus.|
+BANDTOUR Zone 5: 13 Bäume machen Platz
+MELD|2|klein||Fritz spielt: Quak-Rock  (Wunsch von Fritz)   +10 % Geld solange Musik läuft|
+MELD|2|klein||Fritz spielt: Der Affe hat mein Brot  (Wunsch von Fritz)   +10 % Geld solange Musik läuft|
+MELD|2|klein||Die Band hat am Rastlager in Zone 20 gespielt. Die Leute winken noch lange.|
+MELD|2|klein||Der Bandwagen ist wieder da. Die Band packt am Lagerfeuer aus.|
+BANDTOUR Zone 20: 1 Bäume machen Platz
+MELD|2|klein||QUATSCH-MEDAILLE: Flummi! (Holzfäller17)  +75 Geld|
+MELD|5|klein||KAPITEL 1 GESCHAFFT: Die erste Axt! +160 Geld|
+MELD|5|klein||Entschieden! Ins Camp kommt: Windmühle.|
+MELD|5|klein||Entschieden! Ins Camp kommt: Affen-Schaukel.|
+MELD|5|klein||Der Umbau kostet 32 Geld. So viel habt ihr noch nicht.|
+MELD|5|klein||Diese Entscheidung gilt für immer.|
+MELD|8|klein||ZIEL FÜR HEUTE GESCHAFFT! +65 Geld|
+MELD|2|klein||Neu im Sammelbuch: Charcoal|
+MELD|2|klein||Holzfäller17 verkauft 2 Wertsachen auf einmal: +208|
+MELD|4|klein||Heute steht im Camp etwas Komisches herum. Findest du es?|
+MELD|2|klein||Vergraben! In 10 Spieltagen darfst du sie wieder ausgraben.|
+MELD|2|klein||Holzfäller17 hat eine alte Zeitkapsel ausgegraben!|
+MELD|2|klein||Fertig verpackt! Stell es jetzt vor die Hütte von Freundin.|
+MELD|2|klein||Das war von Holzfäller17!|
+MELD|2|klein||Du hast ein Ei! Trag es herum, damit es warm bleibt. Am Lagerfeuer geht es schneller.|
+MELD|2|klein||Du trägst schon ein Ei. Zwei passen nicht ins Tuch.|
+MELD|2|klein||Holzfäller17 hat ein Ei ausgebrütet! Ein Strauß! Er heißt Struppi und will rennen.|
+MELD|2|klein||Holzfäller17 hat ein Ei ausgebrütet! Eine Schildkröte! Sie heißt Trödel und hat alle Zeit der Welt.|
+MELD|2|klein||Holzfäller17 hat ein Ei ausgebrütet! Ein Pinguin! Er heißt Frostel. Niemand weiß, wie er in den Dschungel kam.|
+MELD|2|klein||Holzfäller17 hat ein Ei ausgebrütet! Ein Küken! Es heißt Krümeline und ist jetzt schon größer als ein Huhn.|
+MELD|2|klein||Holzfäller17 hat ein Ei ausgebrütet! Ein Schnabeltier! Oder eine Ente mit Fell? Es heißt Knut.|
+MELD|2|klein||Ein Bienenkasten kostet 12 Holz und 150.|
+MELD|2|klein||Neu im Sammelbuch: Jar of honey|
+MELD|2|klein||Frischer Honig! Du bekommst 3 Gläser.|
+MELD|2|klein||Für den Riesenstamm fehlt noch Holz. Du brauchst 30 Stämme.|
+MELD|2|klein||Sägt erst die andere Figur fertig.|
+MELD|2|klein||Neu im Sammelbuch: Wooden Chest, Barrel|
+MELD|2|klein||Holzfäller17 verkauft im Laden: Stuhl für 99!|
+MELD|2|klein||Geschafft! Zeigt es Kasimir von Span an der Nordstraße.|
+MELD|2|klein||Kasimir von Span staunt! Er zahlt 37.|
+MELD|2|klein||Geschafft! Zeigt es Kasimir von Span an der Nordstraße.|
+MELD|2|klein||Kasimir von Span staunt! Er zahlt 50.|
+MELD|2|klein||Kasimir von Span staunt! Er zahlt 62.|
+MELD|2|klein||Kasimir von Span staunt! Er zahlt 75.|
+MELD|2|klein||Kasimir von Span staunt! Er zahlt 87.|
+MELD|2|klein||Kasimir hat dir etwas aufgehoben: zweimal Melone.|
+MELD|2|klein||Das Publikum wirft Bananen und 42 in den Hut!|
+MELD|2|klein||Neu im Sammelbuch: Giant Rocket|
+MELD|2|klein||Dein Preis: 100 und Riesen-Rakete.|
+MELD|2|klein||Der Stapel ist voll! Die Biber bauen über Nacht weiter.|
+MELD|2|klein||Neu im Sammelbuch: Jungle Perch|
+MELD|2|klein||Platsch! Du hast etwas im Kescher: Dschungel-Barsch.|
+MELD|2|klein||Die Biber sagen: genug Fisch für heute. Nach der Nacht im Camp gibt es neuen!|
+MELD|2|klein||Neues Kapitel, neue Wahl! Im Rathaus wird ein Bürgermeister gesucht.|
+MELD|2|klein||Im Geschenk vom Rathaus war zweimal: Melone.|
+MELD|2|klein||Leg erst in jeden Topf auf dem Tisch einen Samen.|
+MELD|2|klein||Zwei gleiche Samen geben nur einen ganz normalen Baum. Nimm zwei verschiedene.|
+MELD|2|klein||Aus dem dicken Baum fällt ein Klingel-Samen! Bring ihn in den Zuchtgarten.|
+MELD|2|klein||Aus dem dicken Baum fällt ein Flausch-Samen! Bring ihn in den Zuchtgarten.|
+MELD|2|klein||Test hat geübt! Fischen: erwischt ab und zu einen Fisch.|
+MELD|2|klein||Test hat geübt! Fischen: wartet geduldig wie ein Stein.|
+MELD|2|klein||Test hat geübt! Fischen: die Fische kennen sie.|
+MELD|2|klein||Test hat geübt! Fischen: Königin vom Angelteich.|
+MELD|2|klein||Test hat geübt! Schnüffeln: findet manchmal etwas.|
+MELD|2|klein||Test hat geübt! Schnüffeln: gute Nase.|
+MELD|2|klein||Test hat geübt! Schnüffeln: sehr gute Nase.|
+MELD|2|klein||Test hat geübt! Schnüffeln: riecht Melonen durch Stein.|
+MELD|2|klein||Test hat geübt! Riesen finden: sieht schon etwas weiter.|
+MELD|2|klein||Test hat geübt! Riesen finden: sieht weit.|
+MELD|2|klein||Test hat geübt! Riesen finden: sieht sehr weit.|
+MELD|2|klein||Test hat geübt! Riesen finden: kennt jeden Riesen mit Namen.|
+MELD|2|klein||Test hat geübt! Nachmachen: trifft jeden dritten Schlag.|
+MELD|2|klein||Test hat geübt! Nachmachen: ein guter Lehrling.|
+MELD|2|klein||Test hat geübt! Nachmachen: hackt fast wie du.|
+MELD|2|klein||Test hat geübt! Nachmachen: tut so, als hätte er es dir beigebracht.|
+MELD|2|klein||Papagei Paco hat einen neuen Satz gelernt: Paco hat das gesagt!|
+MELD|2|klein||Papagei Paco hat einen neuen Satz gelernt: Wer sägt, der bleibt!|
+MELD|25|klein||12 Bretter vom Säger sind mit verbaut. Das war 12 % billiger.|
+MELD|25|klein||NEUER AXTWURF-REKORD: Holzfäller17 mit 250 Punkten!|
+MELD|25|klein||Axtwerfen: 250 Punkte, +8.5 Geld.|
+MELD|25|klein||Axtwerfen: 250 Punkte!|
+MELD|2|klein||Neu im Sammelbuch: Wooden Throne|
+U125 SELBSTTEST 87 Module, Fehler: []
+MELD|2|klein||Turm: alles Material für Fundament ist da. Die Arbeiter bauen!|
+MELD|2|klein||Turm-Baustelle: 60 Stämme geliefert. Alles da, die Arbeiter legen los!|
+MELD|2|klein||MEILENSTEIN: Fundament fertig! +1 % Holzwert für immer. Fleißigster Bauarbeiter: Holzfäller17|
+MELD|2|klein||Turm-Baustelle: 125 Stämme und 4 Holzkohle geliefert. Alles da, die Arbeiter legen los!|
+MELD|2|klein||Turm: alles Material für 1. Stockwerk ist da. Die Arbeiter bauen!|
+MELD|2|klein||SIEGEREHRUNG Wochen-Wettbewerb "Dickster Baum": 1. Ben, 2. Anna, 3. Cem  Preisgeld fürs Team: +705|
+MELD|2|klein||SIEGEREHRUNG Wochen-Wettbewerb "Dickster Baum": Anna schlägt die eigene Bestmarke: GOLD-POKAL!  Preisgeld fürs Team: +352|
+MELD|2|klein||SIEGEREHRUNG Wochen-Wettbewerb "Dickster Baum": Anna hat die eigene Bestmarke diesmal nicht geknackt. Neue Woche, neue Chance!|
+MELD|2|klein||WOCHEN-ZIEL GESCHAFFT: Äxte finden! Jeder bekommt eine Axt-Truhe und eine Goldene Frucht.|
+MELD|2|klein||WOCHEN-ZIEL GESCHAFFT: Stämme abliefern! Jeder bekommt eine Axt-Truhe und eine Goldene Frucht.|
+MELD|2|klein||ALLE 3 WOCHEN-ZIELE GESCHAFFT! Jeder bekommt eine epische Axt. Nächsten Montag gibt es neue Ziele.|
+MELD|2|klein||Deine Goldener Bart ist schon stärker. Aus dem Fund werden Axt-Splitter.|
+MELD|2|klein||WOCHEN-ZIEL GESCHAFFT: Bäume fällen! Jeder bekommt eine Axt-Truhe und eine Goldene Frucht.|
+MELD|2|klein||Für einen Rohling brauchst du 8 Stämme (tragen oder im Holzlager).|
+MELD|2|klein||Holzfäller17 hat im Skulpturen-Park einen Totem geschnitzt: ★★★ (Qualität 70)|
+MELD|2|klein||Holzfäller17 hat im Skulpturen-Park einen Pilz geschnitzt: ★★★★★ (Qualität 100)|
+MELD|2|klein||Das Spiel lief zu langsam. Die Grafik ist jetzt einfacher. Ändern kannst du das in den Einstellungen.|
+MELD|2|klein||ROLLE TRÄGER: Stufe 1!  +1 % schneller laufen|
+MELD|2|klein||Holzfäller17 hat 2 Holz ins Holzlager gelegt (2 / 40).|
+TIPPS passend in Zone 1, 3, 8, 25: [114, 183, 233, 263]
+MELD|2|klein||Affe klaut Holz|
+MELD|2|klein||Affe klaut Holz|
+MELD|2|klein||Du hast 3 Stämme|
+MELD|2|klein||Du hast 14 Stämme|
+MELD|2|klein||Zeile a|
+MELD|2|gross|Tafel a||
+MELD|2|klein||Zeile b|
+MELD|2|gross|Tafel b||
+MELD|2|klein||Zeile c|
+MELD|2|gross|Tafel c||
+MELD|2|klein||Zeile d|
+MELD|2|gross|Tafel d||
+MELD|2|klein||Zeile e|
+MELD|2|gross|Tafel e||
+MELD|2|klein||Zeile f|
+MELD|2|gross|Tafel f||
+MELD|2|klein||Zeile g|
+MELD|2|gross|Tafel g||
+MELD|2|klein||Zeile h|
+MELD|2|gross|Tafel h||
+MELD|2|klein||Zeile i|
+MELD|2|gross|Tafel i||
+MELD|2|zone|WALD||
+MELD|2|klein||Antwort|
+MELD|2|klein||Holzfäller17 hat einen größeren Rucksack gekauft!|
+MELD|2|klein||Zurückgegeben. Dein Geld ist wieder da.|
+MELD|2|klein||Holzfäller17 hat einen größeren Rucksack gekauft!|
+MELD|2|klein||Das geht nicht mehr zurück, du hast es schon benutzt.|
+MELD|2|klein||Zurückgegeben. Dein Geld ist wieder da.|
+ZIELKARTE 176 Zustände, Arten ["faellen", "kauf", "sparen", "zone", "waechter", "mega", "voll", "neu", "lumi"]
+MELD|1|klein||Zu wenig Geld: 60 gebraucht.|
+MELD|1|klein||Fertig gebaut: Smithy!|
+MELD|1|klein||Sawmill ist jetzt Stufe 2!|
+MELD|2|klein||3 Helfer kommen und hacken mit!|
+MELD|2|klein||Deine Helfer kommen und sammeln das Holz vom Boden ein.|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Erdstampfer Stufe 1 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Erdstampfer Stufe 2 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Erdstampfer Stufe 3 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Erdstampfer Stufe 4 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Erdstampfer Stufe 5 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Holz-Sog Stufe 1 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Holz-Sog Stufe 2 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Holz-Sog Stufe 3 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Holz-Sog Stufe 4 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Holz-Sog Stufe 5 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Holzfäller-Wut Stufe 1 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Holzfäller-Wut Stufe 2 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Holzfäller-Wut Stufe 3 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Holzfäller-Wut Stufe 4 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Holzfäller-Wut Stufe 5 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Wirbelwind Stufe 1 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Wirbelwind Stufe 2 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Wirbelwind Stufe 3 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Wirbelwind Stufe 4 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Wirbelwind Stufe 5 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Abprall-Axt Stufe 1 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Abprall-Axt Stufe 2 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Abprall-Axt Stufe 3 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Abprall-Axt Stufe 4 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Abprall-Axt Stufe 5 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Riesen-Axt Stufe 1 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Riesen-Axt Stufe 2 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Riesen-Axt Stufe 3 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Riesen-Axt Stufe 4 gekauft!|
+MELD|25|klein||Holzfäller17 hat die Fähigkeit Riesen-Axt Stufe 5 gekauft!|
+MELD|8|klein||KAPITEL 1 GESCHAFFT: Die erste Axt! +5.8 Geld|
+MELD|8|klein||Imker Bruno wartet am Holzhof-Tor und will Nebelholz-Stämme (Zone 7).|
+MELD|8|klein||Du hast deinen eigenen Namensbaum gefällt. Doppeltes Holzgeld!|
+MELD|8|klein||Da liegt ein schöner Stamm! Hak an einem Ende mit [E] das Maßband ein.|
+MELD|8|klein||Neu im Sammelbuch: Gold Mushroom|
+MELD|8|klein||Holzfäller17 hat eine Goldkiste geöffnet: 107, 1 Goldpilz, 3 Harz|
+MELD|8|klein||Holzfäller17 bekommt eine Torte ins Gesicht. Die war eigentlich für den Gewinner.|
+MELD|8|klein||ERFOLG: Weiter rein!  +19|
+MELD|8|klein||ROLLE FÄLLER: Stufe 1!  +1 % Schaden|
+MELD|8|klein||Neues Blatt fürs Album: Bambus (junger Baum).|
+MELD|8|klein||WINTER-PFAD Stufe 2/10: 3 x Harz für jeden!|
+MELD|8|klein||ERFOLG: Sammler!  +19|
+MELD|8|klein||Fritz spielt: When the Saints  (Wunsch von Fritz)   +10 % Geld solange Musik läuft|
+MELD|8|klein||Ein GOLDBAUM ist in Zone 1 erschienen! Folgt dem goldenen Lichtstrahl!|
+FAEHIG selbsttest []
+MELD|2|klein||Holzfäller17 hat einen größeren Rucksack gekauft!|
+MELD|2|klein||Das bleibt für immer dran: Rotes Halstuch, dein Stück aus Kapitel 1. Ablegen kannst du es am Kleiderschrank.|
+U107 fenster+fabrik+minikarte geprueft, gemalt=414
+MELD|2|klein||Holzfäller17 hat den Camp-Ausbau: Festung gekauft!|
+MELD|2|klein||Holzfäller17 hat Bandsäge Stufe 1 gekauft!|
+MELD|2|klein||Holzfäller17 hat Verkaufskiste Stufe 1 gekauft!|
+MELD|2|klein||Holzfäller17 hat einen Helfer für die Bandsäge gekauft!|
+MELD|2|klein||Holzfäller17 hat einen Helfer für die Verkaufskiste gekauft!|
+MELD|2|klein||Holzfäller17 hat Recycler Stufe 1 gekauft!|
+MELD|2|klein||Holzfäller17 hat Trocken-Ofen Stufe 1 gekauft!|
+MELD|2|klein||Holzfäller17 hat Schreinerei Stufe 1 gekauft!|
+fabrik: { "in": [2, 20.0], "brett": [0, 0.0], "spaene": 10, "pellet": 0, "fuel": 0, "trocken": [0, 0.0], "moebel": [0, 0.0] } geld +278.27217000071 { "Bretter": 20, "Geld": 278.27217 }
+MELD|2|klein||Das Camp wächst: 220 Bäume am Rand sind weg. Mehr Platz zum Bauen!|
+MELD|2|klein||Das bleibt für immer dran: Rotes Halstuch, dein Stück aus Kapitel 1. Ablegen kannst du es am Kleiderschrank.|
+MELD|2|klein||3 Holz in die Fabrik geworfen.|
+MELD|2|klein||Das Export-Luftschiff ist gelandet! Es kauft 22 x Bambus zum DREIFACHEN Preis (3 Minuten).|
+MELD|2|klein||Hier gibst du dein Holz ab. Hack erst ein paar Bäume, dann lauf wieder in den Kreis.|
+MELD|2|klein||ERFOLG: Sammler!  +187|
+MELD|2|klein||Holzfäller17 liefert 2 Bambus ans Luftschiff: +93|
+MELD|2|klein||Spielstand geladen.|
+MELD|2|klein||Bootsbauerin Mara wartet am Holzhof-Tor und will Bambus-Stämme (Zone 1).|
+MELD|2|klein||Ein GOLDBAUM ist in Zone 2 erschienen! Folgt dem goldenen Lichtstrahl!|
+MELD|7|klein||Eine neue Runde gibt es erst, wenn ihr am Mega-Baum fertig seid.|
+MELD|1|klein||Der Ur-Altar hat eine neue Axt für die Axt-Wand: Ur-Axt (Normal)!  Jetzt 2 von 20.|
+MELD|1|klein||NEUE RUNDE 2! Das Team hat 35 goldene Sägeblätter bekommen (jetzt 35 = +350 % Geld).|
+MELD|1|klein||Holzfäller17 gelernt: Scharfe Klinge Stufe 1|
+MELD|1|klein||AUFGABE GESCHAFFT: Verdiene 2.40 K Geld! Hol dir die Belohnung im Rucksack [Tab].|
+MELD|1|klein||Aufgabe abgeholt: +60 Geld!|
+MELD|1|gross|HOLZRAUSCH|60 Sekunden lang ist alles Holz DOPPELT so viel wert!|
+MELD|1|klein||Das Ereignis ist vorbei.|
+MELD|1|klein||Ein JUWELENBAUM ist in Zone 1 aufgetaucht! Er rennt weg, also schnell hinterher (blauer Lichtstrahl)!|
+MELD|1|klein||LEVEL 3!  +120 Geld,  +1 Werte-Punkt ([O])|
+MELD|1|klein||Dschungel-Barsch gefangen! +1.8 Geld|
+MELD|1|klein||Auftrag erledigt: 2 x Harz! +76 Geld und ein Stempel (1/10).|
+MELD|6|klein||KAPITEL 1 GESCHAFFT: Die erste Axt! +53 Geld|
+MELD|6|klein||NEU IM SAMMELBUCH: In der Zwergen-Schmiede geschmiedet!  (+2% Geld für immer, jetzt +14%)|
+MELD|6|klein||Holzfäller17 hat geschmiedet: Wetzstein der Zwerge Stufe 1!|
+MELD|6|klein||Holzfäller17 hat die Band gestoppt. Wieder anmachen: bei Fritz oder an Bongos Trommel [E].|
+MELD|6|klein||Die Band macht Pause. Dein Wunsch kommt dran, wenn sie wieder spielt.|
+MELD|6|klein||Holzfäller17 lässt die Band wieder spielen!|
+MELD|6|klein||Fritz spielt: T  (Wunsch von Holzfäller17)   +10 % Geld solange Musik läuft|
+WARNING: incorrect header check
+     at: decompress_dynamic (core/io/compression.cpp:323)
+ERROR: Decompression failed.
+   at: func_PackedByteArray_decompress_dynamic (core/variant/variant_call.cpp:785)
+MELD|6|klein||Hilde fällt jetzt Bäume in Zone 1.|
+MELD|6|klein||DOMINO x3!  Holzfäller17 hat 3 Bäume auf einmal umgehauen!|
+MELD|6|klein||ERFOLG: Weiter rein!  +41|
+MELD|6|klein||Ein uralter WÄCHTER-BAUM bewacht den Weg in Zone 7! Erst wenn er fällt, geht es weiter (Kompass: Wächter).|
+MELD|6|klein||Ein Ferkel hat dich angerempelt! Es rollt deinen Stamm davon. Hinterher oder Lärm-Topf!|
+MELD|6|klein||Hilde hat keine Arbeit mehr.|
+MELD|6|klein||Hilde fällt jetzt Bäume in Zone 1.|
+MELD|6|klein||Hilde ist jetzt Säger am Sägebock.|
+MELD|6|klein||Hilde macht Pause am Feuer.|
+MELD|6|klein||Antreiber und Nachtwache gibt es nicht mehr: 12.7 K Geld zurück.|
+MELD|6|klein||Neu bei den Helfern: Trag sie an ihre Arbeitsorte, dort arbeiten sie.  Gekaufte Crew-Plätze: 26.5 K Geld zurück.|
+MELD|6|klein||Zigarette: +30 % Hack-Schaden (5 min)|
+MELD|6|klein||Seine Taschen sind leer. Den hast du doch gerade erst beklaut!|
+MELD|6|klein||Volltreffer! Holzfäller17 hat zwei Affen durcheinander gepurzelt.|
+MELD|5|klein||Holzfäller17 hat den Weg in Zone 5 (Bananen-Hain) gekauft!|
+MELD|5|klein||Neue Bauplätze im Camp: Luftschiff-Hafen und Köhlerei. Danach kommt mehr.|
+PROBE ENDE Zone 5
+MELD|5|klein||Hier geht das ganze Spiel weiter. Eure Welt kommt einfach mit. In Zone 1 bis 5 könnt ihr weiterspielen.|
+PROBE ENDE Zone 5
+MELD|6|klein||Holzfäller17 hat den Weg in Zone 6 (Teak-Tal) gekauft!|
+MELD|6|klein||Neue Bauplätze im Camp: Museum und Wettbewerb. Danach kommt mehr.|
+MELD|6|klein||NEUER REKORD!  Meistes Geld auf einmal: 194 von Holzfäller17|
+MELD|6|klein||Holzfäller17: Der Affen-Kurier hat 2 Holz geholt: +194 Geld|
+MELD|6|klein||Testhilde macht Pause am Feuer.|
+MELD|6|klein||Testhilde ist jetzt Säger am Sägebock.|
+MELD|6|klein||Testhilde kommt zu Holzfäller17 gelaufen.|
+MELD|6|klein||Heimweg abgebrochen: du hast dich bewegt.|
+MELD|6|klein||T hat einen Edel-Setzling geerntet: 1 Edelholz liegt im Rohstoff-Regal.|
+MELD|6|klein||Der Meiler ist durch: T hat 2 Holzkohle ins Rohstoff-Regal gebracht.|
+MELD|6|klein||Hilde zieht auf Erkundung in den Dschungel! Zurück in etwa 7 Minuten.|
+MELD|6|klein||Höchstens 2 Helfer sind gleichzeitig auf Erkundung.|
+MELD|6|klein||NEU IM SAMMELBUCH: Dschungel-Samen!  (+2% Geld für immer, jetzt +16%)|
+MELD|6|klein||NEU IM SAMMELBUCH: Karten-Schnipsel!  (+2% Geld für immer, jetzt +18%)|
+MELD|6|klein||Hilde ist zurück und hat ins Regal geräumt: 2 Dschungel-Samen, 1 Karten-Schnipsel.|
+MELD|6|klein||Hilde ist jetzt Level 2 und arbeitet etwas schneller.|
+MELD|6|klein||Neu im Sammelbuch: Treasure map|
+MELD|6|klein||Holzfäller17 hat am Logbuch 4 Karten-Schnipsel zu einer Schatzkarte zusammengesetzt!|
+MELD|6|klein||High Five mit Test: +27|
+MELD|6|klein||Zzz... ausgeruht! +10 % Schaden für 3 Minuten.|
+MELD|6|klein||Holzfäller17 hat jetzt ein eigenes Zelt!|
+MELD|6|klein||Neu im Sammelbuch: Temple Jewel|
+MELD|6|klein||Holzfäller17 hat eine Puzzle-Truhe geknackt: +165, 1 Juwel, 3 Harz! (1/8 Truhen)|
+MELD|6|klein||Holzfäller17 hat eine neue Axt für die Axt-Wand: Kiefern-Beil (Meisterhaft)!  Jetzt 3 von 20.|
+MELD|6|klein||Holzfäller17 hat eine neue Axt für die Axt-Wand: Ent-Spalter (Normal)!  Jetzt 4 von 20.|
+MELD|6|klein||Dir fehlt Material: 4 Obsidian|
+MELD|6|klein||Holzfäller17 hat jetzt einen Begleiter: Mimi die Katze!|
+MELD|6|klein||Tierfreund: 1 von 6 Tieren begrüßt.|
+MELD|6|klein||Tierfreund: 2 von 6 Tieren begrüßt.|
+MELD|6|klein||Tierfreund: 3 von 6 Tieren begrüßt.|
+MELD|6|klein||Tierfreund: 4 von 6 Tieren begrüßt.|
+MELD|6|klein||Tierfreund: 5 von 6 Tieren begrüßt.|
+MELD|6|klein||Holzfäller17 ist jetzt TIERFREUND! Alle Tiere kennen dich (+3 % Geld für immer).|
+MELD|6|klein||TIERFREUND! +3 % Geld|
+MELD|6|klein||Holzfäller17 hat Glühwürmchen gefangen! Glas 1 von 12 leuchtet am Lagerfeuer (nachts +1 % Geld je Glas).|
+MELD|6|klein||Opas Auftrag geschafft! +165 Geld. Opa hat schon den nächsten.|
+MELD|1|klein||Opas Auftrag geschafft! +360 Geld. Opa hat schon den nächsten.|
+MELD|6|klein||Hier ist ein X im Boden... aber wo genau graben? Such zuerst die Höhlenmalerei in der Nähe.|
+MELD|6|klein||Holzfäller17 hat eine Höhlenmalerei entdeckt (1/8)! +55 Geld. Sie verrät ein Schatz-Versteck...|
+MELD|6|klein||SCHATZ! Holzfäller17 hat ausgegraben: 275 Geld, 2 Juwelen, 1 Gold (1/8).|
+MELD|6|klein||Holzfäller17 hat ein Sternbild entdeckt: Die Krone (1/6)! +82 Geld.|
+MELD|6|klein||Ein Pilzring! Feenkraft: +5 % Schaden für 3 Minuten.|
+MELD|6|klein||Lore-Fahrt: 8 von 8 Steinen!  ALLE! Bonus: 1 Bernstein|
+MELD|6|klein||1 Kupfererz getauscht: +103|
+MELD|6|klein||Im Spalt glitzert was: 2 Eisenerz!|
+MELD|6|klein||NEUER AXTWURF-REKORD: Holzfäller17 mit 100 Punkten!|
+MELD|6|klein||Axtwerfen: 100 Punkte, +9.6 Geld.|
+MELD|6|klein||Fertig: Affe mit 3 Sternen!|
+MELD|6|klein||Der wandernde Händler Mo ist da! (Karte: lila Punkt) Nur 4 Minuten!|
+MELD|6|klein||Neu im Sammelbuch: Goldfish|
+MELD|6|klein||Mo: "Gute Wahl!"  +1 Goldfisch|
+MELD|6|klein||Runde 1! Fälle 20 Bäume in 5 Minuten.|
+MELD|6|klein||Runde 1 geschafft! +126 Geld!|
+MELD|6|klein||2.00 Mio Geld verdient!  Bonus +50.0 K|
+MELD|6|klein||Der WÄCHTER zieht einen WURZEL-SCHILD hoch! Wurzelhacker an die 2 Knoten, Fäller bleiben am Stamm.|
+MELD|6|klein||Test zerschlägt einen Wurzel-Knoten! Noch 1.|
+MELD|6|klein||Der Wurzel-Schild ist weg! Jetzt alle an den Stamm!|
+MELD|6|klein||NEU IM SAMMELBUCH: Wächter-Baum gefällt!  (+2% Geld für immer, jetzt +20%)|
+MELD|6|klein||Der WÄCHTER von Zone 7 ist gefallen! Letzter Schlag: Test. +165 Geld!  Das EXPEDITIONS-TOR im Camp leuchtet!  Die Hecke geht auf, sobald ihr Holzfäller-Level 12 habt.|
+MELD|6|klein||Holzfäller17 startet eine EXPEDITION ins Nebeltal! 15 Minuten, 5 Stufen: Nebelholz fällen, Karten wählen, am Ende der Nebel-Riese.|
+MELD|6|klein||NEU IM SAMMELBUCH: Expedition ins Nebeltal geschafft!  (+2% Geld für immer, jetzt +22%)|
+MELD|6|klein||EXPEDITION GESCHAFFT! Die Nebel-Truhe: 412 Geld, 2 Juwelen, 1 Goldene Frucht und eine seltene Axt für jeden!|
+MELD|6|klein||Holzfäller17 startet eine EXPEDITION ins Nebeltal! 15 Minuten, 5 Stufen: Nebelholz fällen, Karten wählen, am Ende der Nebel-Riese.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 3 auf Stufe 1.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 2 auf Stufe 1.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 1 auf Stufe 1.|
+MELD|6|klein||Stufe 1 geschafft! In der Mitte leuchten 3 NEBEL-KARTEN. Einer nimmt eine für alle.|
+MELD|6|klein||Holzfäller17 nimmt die Karte Nebel-Klinge! Weiter mit Stufe 2.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 4 auf Stufe 2.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 3 auf Stufe 2.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 2 auf Stufe 2.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 1 auf Stufe 2.|
+MELD|6|klein||Stufe 2 geschafft! In der Mitte leuchten 3 NEBEL-KARTEN. Einer nimmt eine für alle.|
+MELD|6|klein||Holzfäller17 nimmt die Karte Nebeluhr! Weiter mit Stufe 3.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 5 auf Stufe 3.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 4 auf Stufe 3.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 3 auf Stufe 3.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 2 auf Stufe 3.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 1 auf Stufe 3.|
+MELD|6|klein||Stufe 3 geschafft! In der Mitte leuchten 3 NEBEL-KARTEN. Einer nimmt eine für alle.|
+MELD|6|klein||Holzfäller17 nimmt die Karte Nebel-Klinge! Weiter mit Stufe 4.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 6 auf Stufe 4.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 5 auf Stufe 4.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 4 auf Stufe 4.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 3 auf Stufe 4.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 2 auf Stufe 4.|
+MELD|6|klein||Test fällt ein NEBELHOLZ! Noch 1 auf Stufe 4.|
+MELD|6|klein||Stufe 4 geschafft! In der Mitte leuchten 3 NEBEL-KARTEN. Einer nimmt eine für alle.|
+MELD|6|klein||Stufe 5: der NEBEL-RIESE erwacht im Norden! Gemeinsam geht es schneller.|
+MELD|6|klein||Holzfäller17 nimmt die Karte Glückspilz! Weiter mit Stufe 5.|
+MELD|6|klein||NEU IM SAMMELBUCH: Nebel-Riese gefällt!  (+2% Geld für immer, jetzt +24%)|
+MELD|6|klein||Der NEBEL-RIESE fällt! Letzter Schlag: Test. Die Truhe in der Mitte ist offen!|
+MELD|6|klein||EXPEDITION GESCHAFFT! Die Nebel-Truhe: 412 Geld, 2 Juwelen, 1 Goldene Frucht und eine epische Axt für jeden!|
+NEBELTAL selbsttest ok, Stufen 5 Äxte 9
+MELD|6|klein||Berta: "Frisch aus dem Ofen!"  +6 % Schaden für 6 Minuten.|
+MELD|6|klein||Holzfäller17 hat 10 x Holzkohle verkauft: +165|
+MELD|6|klein||Holzfäller17 verkauft 110 Wertsachen auf einmal: +6.13 K|
+MELD|6|klein||QUATSCH-MEDAILLE: Alles muss raus! (Holzfäller17)  +16 Geld|
+MELD|6|klein||Gut gespielt! Lied 1 von 3. Danach schenkt dir Fritz seine zweite Gitarre.|
+MELD|6|klein||Holzfäller17 spielt mit der Band! (30/32 Noten, beste Kombo 20)  +10 % Schaden für 4 Minuten.  Fast fehlerfrei: dazu Lagerfeuer-Laune +8 %!|
+MELD|6|klein||Holzfäller17 zieht die Glückskarte: Goldfisch!|
+SELFTEST OK [] id=1 players=1 money=1.06 Mio tool=0 trees=222430 alive=220470 drops=209 specials=2
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: 11 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+     at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+ERROR: 54 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 6 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 12 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 57 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=221
