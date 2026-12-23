@@ -124,6 +124,7 @@ func _lumi_kurz() -> void:
 	for i in s.size():
 		if s[i][3] == "sold":
 			main.tutor.schritte = s.slice(0, i + 1)
+			main.tutor.basis = i + 1
 			return
 
 
@@ -381,14 +382,20 @@ func _neuer_freund(id: int, name: String) -> void:
 	for p in multiplayer.get_peers() + PackedInt32Array([1]):
 		if p != id:
 			main.notify.rpc_id(p, "%s ist neu hier. Sagt mal Hallo!" % name)
-	main.freunde.unwrap_fx.rpc(id, "3 Melonen", "Opa")
 	willkommen.rpc_id(id, main.my_name)
 
 
 @rpc("authority", "call_remote", "reliable")
 func willkommen(name: String) -> void:
+	while main.anfang.aktiv() or main.film.an:   # neue Welt: erst der eigene Holzfäller und Opas Szene
+		await get_tree().create_timer(1.0).timeout
+	main.freunde.unwrap_fx(main._my_id(), "3 Melonen", "Opa")
 	main.notify_local("Opa: „Noch so ein Hungriger. Da, drei Melonen. Und jetzt hilf mit!“")
-	main.tutor.sagen("Willkommen bei %s! Bäume umhauen, Holz in den grünen Kreis. Mehr musst du nicht wissen." % name.left(20))
+	var satz := "Willkommen bei %s! Bäume umhauen, Holz in den grünen Kreis. Mehr musst du nicht wissen." % name.left(20)
+	if main.tutor.fertig():
+		main.tutor.sagen(satz)
+	else:   # Lumi zeigt gerade den ersten Schritt, den soll sie nicht übertönen
+		main.notify_local(satz)
 	_sag("WILLKOMMEN bei %s" % name)
 
 
