@@ -591,6 +591,7 @@ var name_edit: LineEdit
 var ip_edit: LineEdit
 var startmenu: Node  # startmenu.gd
 var einladen: Node   # einladen.gd
+var netzwelt: Node   # netzwelt.gd: wieder hinein, gleiche Version, Kopie der Welt
 var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
@@ -692,13 +693,13 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
-	multiplayer.connection_failed.connect(func(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
-	multiplayer.server_disconnected.connect(func(): _show_menu("Dein Freund hat das Spiel beendet." if Time.get_ticks_msec() - beigetreten > 20000 else "Du bist gleich wieder rausgeflogen. Wahrscheinlich habt ihr verschiedene Versionen. Startet beide das Spiel neu, dann passt es."))
+	multiplayer.connection_failed.connect(func(): if not netzwelt.fehlgeschlagen(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
+	multiplayer.server_disconnected.connect(netzwelt.getrennt)
 	get_tree().auto_accept_quit = false
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
 	Engine.set_meta("args_done", true)  # nach Rueckkehr ins Menue nicht nochmal automatisch beitreten
-	for arg in args:
+	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--port="):
 			PORT = int(arg.trim_prefix("--port="))
 	for arg in args:
@@ -750,8 +751,10 @@ func _notification(what: int) -> void:
 			Input.parse_input_event(t)
 	if what == NOTIFICATION_APPLICATION_PAUSED and in_game and multiplayer.is_server():
 		save_game()  # Handy: App weggewischt oder Anruf, danach kommt vielleicht nichts mehr
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and netzwelt.geht_gerade:
+		return
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if in_game and multiplayer.is_server():
+		if not await netzwelt.geht() and in_game and multiplayer.is_server():
 			save_game()
 		get_tree().quit()
 
@@ -4751,6 +4754,10 @@ func _build_ui() -> void:
 	einladen.name = "Einladen"
 	einladen.main = self
 	add_child(einladen)
+	netzwelt = preload("res://netzwelt.gd").new()  # Update 158
+	netzwelt.name = "Netzwelt"
+	netzwelt.main = self
+	add_child(netzwelt)
 	startmenu = preload("res://startmenu.gd").new()  # Update 139
 	startmenu.name = "StartMenu"
 	startmenu.main = self
@@ -4852,9 +4859,11 @@ func _toasts_tick() -> void:
 
 ## gewollt: selbst aufs Hauptmenü getippt; sonst zeigt die Freunde-Tafel den Grund groß
 func _show_menu(msg: String, gewollt := false) -> void:
+	if netzwelt.geht_gerade:
+		return  # die Welt geht noch an die Gäste
 	print("Menü: ", msg)
 	Engine.set_meta("menu_freunde", not gewollt and not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()))
-	if in_game and multiplayer.multiplayer_peer and multiplayer.is_server():
+	if not await netzwelt.geht() and in_game and multiplayer.multiplayer_peer and multiplayer.is_server():
 		save_game()
 	in_game = false
 	multiplayer.multiplayer_peer = null
@@ -6336,6 +6345,7 @@ func _host(load_save: bool) -> void:
 	Engine.remove_meta("saved_inv")  # Rucksäcke aus der vorher gespielten Welt
 	if load_save:
 		load_game()
+	netzwelt.welt_beginnt()
 	_start_game()
 	_clear_camp(false)  # Update 34: groessere Basis = gerodeter Platz rund ums Camp
 	_cap_levels.call_deferred()
@@ -6389,16 +6399,12 @@ func _join(addr: String, port := PORT, eigen := 0) -> bool:
 
 
 func _join_timeout(token: int) -> void:
-	if token != join_token or in_game:
+	if token != join_token or in_game or netzwelt.fehlgeschlagen():
 		return
 	_show_menu("Ich konnte deinen Freund nicht erreichen. Prüft das: Läuft seine Welt gerade? Stimmt der Code? Hat er bei der Frage der Windows-Firewall auf Zulassen geklickt?")
 
 
-var beigetreten := 0
-
-
 func _on_connected() -> void:
-	beigetreten = Time.get_ticks_msec()
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
 	_start_game()
 	_spawn_player(1)
@@ -6492,7 +6498,7 @@ func _on_peer_connected(id: int) -> void:
 func _on_peer_disconnected(id: int) -> void:
 	var p := _player(id)
 	if multiplayer.is_server() and p:
-		for l in carry_list.get(id, []):  # Holz faellt auf den Boden, nichts geht verloren
+		for l in ([] if netzwelt.gast_weg(id, p) else carry_list.get(id, [])):  # Holz faellt auf den Boden, nichts geht verloren
 			_server_spawn_drop(p.global_position + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5)), "holz", float(l[1]), int(l[0]), int(l[2]) if l.size() > 2 else 1)
 		carry_list.erase(id)
 		carry.erase(id)
@@ -6545,12 +6551,13 @@ func req_hello(v: int, pname: String) -> void:
 			notify_local("%s kann nicht rein: noch Version %d, du hast Version %d. Das Spiel dort neu starten!" % [wer, v, VERSION])
 		else:
 			kicked.rpc_id(id, "Dein Freund hat noch Version %d, du hast schon Version %d. Das Spiel dort muss neu gestartet werden, dann passt es." % [VERSION, v])
-			notify_local("%s kann nicht rein: schon Version %d, du hast noch Version %d. Starte dein Spiel neu!" % [wer, v, VERSION])
+			notify_local("%s kann nicht rein: schon Version %d, du hast noch Version %d. Drück Esc und dann auf Jetzt updaten." % [wer, v, VERSION])
 		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
 		get_tree().create_timer(15.0).timeout.connect(func():
 			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
 				multiplayer.multiplayer_peer.disconnect_peer(id))
 		return
+	netzwelt.gast_da(id, pname.left(20))
 	_restore_inv(id, pname.left(20))
 
 
@@ -7829,6 +7836,7 @@ func _old_weapon(data: Dictionary) -> int:
 func save_game() -> void:
 	if multiplayer.multiplayer_peer == null or not multiplayer.is_server() or kreativ.an:
 		return
+	netzwelt.vor_speichern()
 	var named_inv: Dictionary = Engine.get_meta("saved_inv", {}).duplicate()
 	for peer in inv:
 		named_inv[_pname(peer)] = inv[peer]
@@ -7848,9 +7856,11 @@ func save_game() -> void:
 	if f == null:
 		notify_local("Speichern fehlgeschlagen!")
 		return
-	f.store_string(JSON.stringify(data))
+	var text := JSON.stringify(data)
+	f.store_string(text)
 	f.close()
 	DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(save_path))
+	netzwelt.gespeichert(text)
 	if komfort and in_game:
 		komfort.gespeichert.rpc()  # Update 70: kleine Speicher-Anzeige
 
@@ -10613,6 +10623,7 @@ func _selftest() -> void:
 			interact.selftest(fails)
 			await handwerk.selftest(fails)
 		fails.append_array(WIRT.selbsttest())
+		fails.append_array(netzwelt.selbsttest())
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
 		if tutor:  # Update 108: Tutorial ohne Textwand
 			for f108 in tutor.selbsttest():
