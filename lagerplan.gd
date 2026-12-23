@@ -39,7 +39,7 @@ const PLAN := {
 	"Aufgaben": [-3.9, 280.6, -20.0, 3.0, 2.4, "Aufgaben", "mitte"],
 	"TeamBrett": [-7.5, 278.6, -41.0, 4.0, 1.0, "Team-Brett", "mitte"],
 	"Kartentisch": [-9.7, 275.2, -61.5, 2.9, 2.9, "Karte", "mitte"],
-	"Lesepult": [-11.2, 273.2, -74.0, 1.2, 1.2, "Logbuch", "mitte"],
+	"Lesepult": [-11.2, 273.2, -74.0, 1.2, 1.2, "Tagebuch", "mitte"],
 	"Post": [-10.8, 265.7, -112.0, 2.0, 1.5, "Post", "mitte"],
 	"Kreidetafel": [8.1, 261.7, 136.0, 1.6, 1.1, "Feierabend", "mitte"],
 	"Erinnerungstruhe": [-4.8, 276.6, -36.0, 1.4, 1.0, "Truhe", "mitte"],
@@ -222,6 +222,22 @@ func _init(m: Node) -> void:
 
 static func ort(name: String) -> Vector3:
 	return Vector3(PLAN[name][0], 0, PLAN[name][1])
+
+
+## "Viertel HANDWERK, in der Halle WERKSTATT." Für das Tipps-Buch: kein Ort mehr von Hand getippt, der nach einem Umbau nicht stimmt
+static func wo(name: String) -> String:
+	var e: Array = PLAN[name]
+	if e[6] == "mitte":
+		return TranslationServer.translate("Auf dem Platz am Lagerfeuer.")
+	var viertel: String = TranslationServer.translate(VIERTEL[e[6]][0])
+	for h in HALLEN:
+		if _drin(HALLEN[h], ort(name), 0.0):
+			return TranslationServer.translate("Viertel %s, in der Halle %s.") % [viertel, TranslationServer.translate(HALLEN[h][5])]
+	var nah := ""
+	for n in PLAN:  # der nächste große Nachbar im selben Viertel
+		if n != name and PLAN[n][6] == e[6] and PLAN[n][3] * PLAN[n][4] >= FREI_AB and (nah == "" or ort(n).distance_to(ort(name)) < ort(nah).distance_to(ort(name))):
+			nah = n
+	return TranslationServer.translate("Viertel %s, gleich neben: %s.") % [viertel, TranslationServer.translate(PLAN[nah][5])]
 
 
 static func dreh(name: String) -> float:

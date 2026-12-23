@@ -115,7 +115,7 @@ func suche(z: int, meshes: Array, breit := 1.9, platz_ := PLATZ) -> Array:
 				r = main._eucl_c(main._at_q(a, q))
 				a = main.trail_angle(k, r)
 			var weg: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
-			for off in [4.6, -4.6, 5.6, -5.6, 7.0, -7.0, 8.5, -8.5, 10.0, -10.0]:
+			for off in [4.6, -4.6, 5.6, -5.6, 7.0, -7.0, 8.5, -8.5, 10.0, -10.0] + ([12.0, -12.0, 14.0, -14.0, 16.0, -16.0] if breit > 1.9 else []):  # im dichten Wald (Zone 9) steht das Haus weiter weg
 				var p: Vector3 = main._flat(weg + Vector3(-sin(a), 0, cos(a)) * float(off))
 				if not _frei(p, z, breit) or breit > 1.9 and (absf(float(off)) < breit + 3.0 or pos(z) != Vector3.INF and pos(z).distance_to(p) < 25.0):  # Häuser (bandsuche.gd) brauchen mehr Platz
 					continue
@@ -205,8 +205,7 @@ func _bauen(z: int) -> void:
 	ton.unit_size = 7.0
 	ton.max_distance = HOER + 8.0
 	ton.position = Vector3(0, 1.2, -0.4)
-	if AudioServer.get_bus_index("Band") >= 0:
-		ton.bus = "Band"
+	ton.bus = main.juke.band_bus()
 	n.add_child(ton)
 	d["blase"] = fk.blase(n, {"holz": 2.75, "affe": 2.4, "tukan": 1.8}[L[1]] + (0.35 if L[3] != "" else 0.0))
 	fk.kollision(n, [[Vector3(1.25, 1.9, 1.25), Vector3(0, 0.95, 0)], [Vector3(1.0, 0.9, 0.7), Vector3(0, 0.45, -0.95)]])
@@ -261,7 +260,7 @@ func _ton(z: int, ab: float, delta: float) -> void:
 	var still: bool = ab > HOER + 6.0 or fk.gitarre.spielt_nah((da[z].n as Node3D).position, 40.0)  # Update 149: hört zu, wenn ein Spieler Gitarre spielt
 	if ton.playing:
 		d["blende"] = move_toward(float(d.get("blende", 0.0)), 0.0 if still else 1.0, delta * 1.2)  # kommt und geht weich
-		ton.volume_db = linear_to_db(maxf(0.0001, float(main.cfg.sfx) / 100.0 * float(d.blende))) - 1.0
+		ton.volume_db = linear_to_db(maxf(0.0001, float(d.blende))) - 1.0
 		if still:
 			if float(d.blende) <= 0.0:
 				ton.stop()

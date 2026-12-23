@@ -22,7 +22,7 @@ const BAU := {
 	"werkstatt": ["Werkstatt", 1, 0.55, ["Werkstatthalle"], "Basteln, Äxte, Werkzeuge"],
 	"holzhof": ["Holzhof", 2, 0.15, ["Holzhof", "Laster"], "Alles Holz kommt hier an"],
 	"huette": ["Helfer-Markt", 2, 0.2, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
-	"platz": ["Tafeln am Lagerfeuer", 2, 0.06, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Logbuch und mehr"],
+	"platz": ["Tafeln am Lagerfeuer", 2, 0.06, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Tagebuch und mehr"],
 	"altar": ["Ur-Altar", 2, 0.3, ["altar", "Abschiedstafel"], "Hier lernst du Talente"],
 	"fotowand": ["Foto-Wand", 2, 0.05, ["FotoWand"], "Deine Bilder für alle"],
 	"freunde": ["Freunde-Hütten", 2, 0.05, ["FreundeHuetten"], "Eine Hütte für jeden Freund"],

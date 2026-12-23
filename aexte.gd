@@ -10,7 +10,7 @@ const Q_NAME := {1.0: "Normal", 1.2: "Gut", 1.4: "Meisterhaft"}
 const SAMMEL := [
 	{"n": "Kiefern-Beil", "src": "schmied", "cost": {"harz": 5}, "p": {"dmg": 0.05}},
 	{"n": "Kupfer-Beil", "src": "schmied", "cost": {"harz": 3, "kupfer": 4}, "p": {"geld": 0.05}},
-	{"n": "Bart-Berta", "src": "schmied", "cost": {"harz": 10, "kupfer": 3}, "p": {"dmg": 0.08}},
+	{"n": "Bart-Bertold", "src": "schmied", "cost": {"harz": 10, "kupfer": 3}, "p": {"dmg": 0.08}},
 	{"n": "Harz-Hacker", "src": "schmied", "cost": {"harz": 25}, "p": {"krit": 0.3}},
 	{"n": "Obsidian-Spalter", "src": "schmied", "cost": {"obsidian": 4}, "p": {"dmg": 0.12}},
 	{"n": "Glut-Doppelaxt", "src": "schmied", "cost": {"gluterz": 5, "obsidian": 2}, "p": {"krit": 0.5}},
@@ -258,7 +258,7 @@ func _fill_wall(n: Node3D) -> void:
 func fill() -> void:
 	main.overlay_title.text = "ÄXTE  %d / %d" % [owned().size(), SAMMEL.size()]
 	var body: VBoxContainer = main.overlay_body
-	main.guistil.reiter(body, ["Sammlung", "Schmieden", "Meine Äxte"], tab, func(i: int):
+	main.guistil.reiter(body, ["Sammlung", "Schmieden", "Beute-Äxte"], tab, func(i: int):
 		forge_id = -1
 		if i == 2:  # Update 115: Beute-Äxte haben ihr eigenes Fenster
 			main.open_overlay("beute")

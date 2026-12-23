@@ -146,7 +146,7 @@ class Dorf extends "res://verb_ding.gd":
 			will("drin")
 		elif weit > 14.0:
 			gemeldet = false
-		if ziel > 1.0 and pegel > 1.2 and pegel < 2.6 and weit < 11.0 and l.y < pegel - 1.1 and not welle:
+		if ziel > 1.0 and pegel > 1.2 and weit < 11.0 and l.y < minf(pegel, 2.6) - 1.1 and not welle:  # auch wer unten im vollen See wieder ins Spiel kommt
 			welle = true  # das Wasser steigt: sanft ans Ufer
 			main.notify_local("Das Wasser steigt wieder. Eine kleine Welle trägt dich ans Ufer.")
 			ton("spritz", welt(l), 0.0, 0.7)

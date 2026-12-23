@@ -51,8 +51,10 @@ func zeigen(farbe: Color, n: int, f: Callable, marken: Array, seite := 0) -> voi
 	if not headless:
 		_tex(0, vps[0].get_texture())
 		_tex(1, vps[1].get_texture())
+	if main.mobile:  # Update 178: füllt am Handy die ganze Höhe über der Knopfleiste
+		halter.scale = Vector3.ONE * 1.45
 	_leiste(marken)
-	halter.create_tween().tween_property(halter, "position:y", 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	halter.create_tween().tween_property(halter, "position:y", 0.045 if main.mobile else 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	main.play_sfx("creak", null, -8.0, 1.6)
 
 
