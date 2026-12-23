@@ -252,7 +252,7 @@ func _bauen() -> void:
 		"stiefel":
 			teile["s"] = fk.teil(dn, "items", "stiefel", Vector3.ZERO, 0.0, 1.1)
 			teile.s.position.y = -(teile.s as MeshInstance3D).get_aabb().position.y * 1.1
-			teile["b"] = fk.teil(dn, "campdeko", "Randblume", Vector3(0, _hoch(teile.s) - 0.25, 0.1), 0.0, 1.5)
+			teile["b"] = fk.teil(dn, "campdeko", "Randblume", Vector3(0, _hoch(teile.s) - 0.08, 0.2), 0.0, 2.4)
 		"laterne":
 			teile["l"] = fk.teil(dn, "items", "glaterne", Vector3(0, 0.8, 0), 0.0, 0.8)
 	fk.pflanzen_neu(dn.position)
