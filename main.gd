@@ -5827,6 +5827,7 @@ func _update_goal() -> void:
 			tips.append_array(draussen.ecken.TIPPS)  # Update 160
 			tips.append_array(grossmomente.TIPPS)  # Update 165
 		tips.append_array(funktionen.affendorf.TIPPS)  # Update 163
+		tips.append_array(funktionen.spass_tipps())  # Update 169
 		tips.append_array(preload("res://team.gd").TIPPS)  # Update 161
 		if mobile:  # Update 71: Handy-Tipps
 			tips = touch.TIPPS + tips.filter(func(x): return not "kleine Karte unten rechts" in x)  # Tasten übersetzt sprache.fuer_finger()
