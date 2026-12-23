@@ -122,6 +122,8 @@ func moment() -> void:
 		var ruck := 0.03 * absf(sin(t * 21.0)) * float(t > 1.2 and t < 2.4)  # erst rütteln, dann einen Spalt auf
 		tor._stellen(e, ruck + SPALT * smoothstep(2.8, 4.6, t))
 		licht.light_energy = 9.0 * smoothstep(2.6, 4.8, t)
+		if t > AUF:
+			main.env_res.fog_density = 0.0015  # klare Luft, sonst ist der Mega-Baum kaum zu sehen (welt2 holt den Dunst zurück)
 		if einmal.call("ruettel", t, 1.2):
 			main.play_sfx("creak", null, 2.0, 0.8)
 			for s: float in [-1.0, 1.0]:

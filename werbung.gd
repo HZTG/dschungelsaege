@@ -26,6 +26,7 @@ func lauf(szene: String) -> void:
 	main.local_player.set_meta("reel", true)
 	main.world_event = ""
 	main.day_time = 0.42
+	main.jz_force = 1   # Sommer: der Dschungel ist grün
 	main.draussen.klima.force = "trocken"
 	if main.local_player.first_person:
 		main.local_player.toggle_view()
@@ -67,6 +68,8 @@ func _process(delta: float) -> void:
 		var o: Array = weg.call(t)
 		kam.look_at_from_position(o[0], o[1])
 		kam.current = true
+	if not kontrolle:
+		main.env_res.fog_density = 0.0012   # klare Luft fürs Bild
 	_ohne_schrift()
 
 
@@ -202,27 +205,35 @@ func _theater() -> void:
 	await warte(3.0)
 	fk.affentheater.los([["affen", "Adrian", 34]])
 	fk.affentheater.akt_da = -1
+	fk.affentheater.halt = fk.affentheater.VOR + 0.6   # sonst läuft das Stück beim Laden schon durch
 	takt = func(s: float) -> void: fk.affentheater.halt = fk.affentheater.VOR + 0.6 + s
 	var b: Vector3 = fk.affendorf.w(fk.affentheater.BUEHNE)
 	var v: Vector3 = (fk.affendorf.w(Vector3(2.4, 0.5, 1.35)) - b).normalized()
 	weg = func(s: float) -> Array: return [b + v * (6.4 - s * 0.35) + Vector3(0, 2.0, 0), b + Vector3(0, 1.45, 0)]
 
 
-## Opa bringt die Axt (anfang.opa_kommt), mit der Kamera aus dem Spiel
+## Opa bringt die Axt (anfang.opa_kommt), aber mit eigener ruhiger Kamera von der Seite
 func _opa() -> void:
 	var an: Node = main.anfang
 	an.baum = an.erster_baum()
 	an._hinstellen()
 	await warte(1.0)
-	an.opa_kommt(main._my_id(), main.tree_pos(an.baum))
+	main.cfg.filme = false
 	an.set_process(false)
-	while an.gang.t < 1.2:
-		an._opa_tick(0.05)
-	await _aus_film(1.2)
-	var film: Callable = takt
+	an.opa_kommt(main._my_id(), main.tree_pos(an.baum))
+	var p: Vector3 = main._flat(main.local_player.position)
+	var zu: Vector3 = main._flat(an.gang.von - p).normalized()
+	main.local_player.yaw = atan2(-zu.x, -zu.z)
+	var ort: Vector3 = an._seite(p + zu * 0.8 + Vector3(0, 1.15, 0), zu)
+	if ort == Vector3.INF:
+		ort = p + zu.cross(Vector3.UP) * 3.6 + Vector3(0, 1.5, 0)
+	an._busch_weg(p + zu * 0.8, 3.0)
+	var letzte := [0.0]
+	an._opa_tick(2.0)
 	takt = func(s: float) -> void:
-		an.set_process(true)
-		film.call(s)
+		an._opa_tick(s - letzte[0])
+		letzte[0] = s
+	weg = func(s: float) -> Array: return [ort + zu * (0.6 - s * 0.1), p + zu * (0.8 + 0.5 * smoothstep(2.0, 0.0, s)) + Vector3(0, 1.2, 0)]
 
 
 ## Kettensäge am dicken Baum
@@ -233,17 +244,6 @@ func _saege() -> void:
 	weg = func(s: float) -> Array:
 		var w := lerpf(1.25, 0.8, s / 4.6)
 		return [tp + Vector3(sin(w) * (r + 2.9), 1.35, r * 0.5 + cos(w) * (r + 2.9)), tp + Vector3(-0.3, 1.3, r + 0.55)]
-
-
-func _aus_film(ab: float) -> void:
-	while main.film.an and main.film.t < ab - 6.0:   # lauf() wartet noch 6 Sekunden, bis dahin steht der Film
-		await get_tree().process_frame
-	var f: Callable = main.film.fahrt
-	main.film.set_process(false)
-	main.film.t = ab
-	takt = func(_s: float) -> void:
-		main.film.set_process(true)
-	weg = func(_s: float) -> Array: return f.call(main.film.t)
 
 
 func _riese() -> void:
