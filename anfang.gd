@@ -113,11 +113,14 @@ func erster_baum() -> int:
 	var bock: Vector3 = main._flat(main.station_pos.muehle)
 	var rand := []
 	var dicke := []
+	var tannen := []  # ihre Äste hängen bis zum Boden und verdecken alles
 	for i in main.t_pos.size():
 		if main.t_zone[i] != 1 or main.t_state[i] != 0:
 			continue
 		var d: float = main._dist_c(main.tree_pos(i))
-		if main.t_size[i] == 1 and d < main.ZR[0] + 14.0:  # der Wald beginnt etwa bei 77 m
+		if d < main.ZR[0] + 20.0 and main._edge_kind(i) == 2:
+			tannen.append(main.tree_pos(i))
+		elif main.t_size[i] == 1 and d < main.ZR[0] + 14.0:  # der Wald beginnt etwa bei 77 m
 			rand.append(i)
 		elif main.t_size[i] == 2 and d < main.ZR[0] + 28.0:
 			dicke.append(i)
@@ -132,6 +135,9 @@ func erster_baum() -> int:
 		for j in dicke:
 			dn = minf(dn, p.distance_to(main.tree_pos(j)))
 		s += dn
+		var steh := _vor(i, 2.5)
+		if s >= bs or tannen.any(func(q: Vector3) -> bool: return q.distance_to(steh) < 6.0):
+			continue
 		if s < bs and not _laterne(p, _vor(i, 6.5), 3.5) and not main._tree_near(_vor(i, 3.6), 0.6) and not main._tree_near(_vor(i, 6.5), 0.8) and not main.LP.auf_strasse(_vor(i, 1.7), 1.0):
 			bs = s
 			best = i
@@ -162,9 +168,11 @@ func _hinstellen(zum_camp := false) -> void:
 	var lp = main.local_player
 	var p := _vor(baum, 1.7)
 	p.y = main._ground_y(p, 0.0) + 0.05
+	var d := _raus(baum) * (-1.0 if zum_camp else 1.0)
+	if not zum_camp and not lp.first_person and not lp.mob:  # die Kamera steht über der rechten Schulter: das Fadenkreuz soll auf dem Stamm liegen
+		p -= d.cross(Vector3.UP) * lp.spring.position.x
 	lp.global_position = p
 	lp.velocity = Vector3.ZERO
-	var d := _raus(baum) * (-1.0 if zum_camp else 1.0)
 	lp.yaw = atan2(-d.x, -d.z)
 	lp.pitch = -0.04
 
@@ -318,7 +326,7 @@ func _film() -> void:
 	o.y = main._ground_y(o, 0.0)
 	var nord: Vector3 = main._flat(main.mega_pos() - o).normalized()
 	riese = _mega_bild()
-	riese.position = main._flat(o) + nord * 225.0
+	riese.position += main._flat(o) + nord * 225.0
 	_opa_da(o, atan2(u.x, u.z))
 	var hin := func(t: float) -> Array:
 		if t < 7.4:  # Opa und seine Axt, dahinter der Wald und du
@@ -326,7 +334,7 @@ func _film() -> void:
 			return [o - u * lerpf(3.3, 2.4, f) + re * lerpf(-1.7, -0.6, f) + Vector3(0, lerpf(1.35, 1.6, f), 0), o + Vector3(0, 1.35, 0) + re * 0.25]
 		var g := smoothstep(7.4, 13.0, t)  # Schnitt: über den Baumkronen, weit hinten der Mega-Baum
 		var a: Vector3 = o - nord * lerpf(4.0, 11.0, g) + Vector3(0, lerpf(19.0, 25.0, g), 0)
-		var b: Vector3 = o + nord * 60.0 + Vector3(0, lerpf(14.0, 34.0, g), 0)
+		var b: Vector3 = o + nord * 60.0 + Vector3(0, lerpf(26.0, 48.0, g), 0)
 		if t > 13.5:  # und runter zu dir, genau in deinen Blick
 			var k := smoothstep(13.5, DAUER, t)
 			var c: Transform3D = lp.cam.global_transform
@@ -351,7 +359,7 @@ func _film_aus() -> void:
 	main.tutor.shown = -1
 
 
-## Der Mega-Baum steht 1,4 Kilometer weg, so weit zeichnet keine Kamera: hier steht sein Abbild, dreimal so groß und näher
+## Der Mega-Baum steht 1,4 Kilometer weg, so weit zeichnet keine Kamera: hier steht sein Abbild, doppelt so groß und näher
 func _mega_bild() -> Node3D:
 	var n := Node3D.new()
 	main.add_child(n)
@@ -362,12 +370,12 @@ func _mega_bild() -> Node3D:
 			k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			n.add_child(k)
 			var fern := StandardMaterial3D.new()  # im Nebel wäre er nur ein blasser Schatten
-			fern.albedo_color = Color(0.36, 0.5, 0.34) if t.mesh.get_aabb().get_center().y + t.position.y > 24.0 else Color(0.42, 0.36, 0.3)
+			fern.albedo_color = Color(0.36, 0.5, 0.34) if t.mesh.get_aabb().get_center().y > 30.0 else Color(0.42, 0.36, 0.3)
 			fern.disable_fog = true
 			k.material_override = fern
 			k.transform = t.transform
-			print("MEGA ", t.name, t.mesh.get_aabb(), t.position)
-	n.scale = Vector3.ONE * 3.0
+	n.scale = Vector3.ONE * 2.2
+	n.position.y = -6.0
 	return n
 
 
@@ -667,7 +675,7 @@ func selbsttest() -> Array:
 		_hinstellen()
 		var lp = main.local_player
 		var zum: Vector3 = main._flat(main.tree_pos(i) - lp.global_position)
-		if zum.length() > main.tree_r(i) + 2.2 or zum.normalized().dot(Vector3(-sin(lp.yaw), 0, -cos(lp.yaw))) < 0.99:
+		if zum.length() > main.tree_r(i) + 2.5 or zum.normalized().dot(Vector3(-sin(lp.yaw), 0, -cos(lp.yaw))) < 0.8:
 			f.append("anfang: schaut nicht auf den Baum")
 		lp.global_position = p
 		baum = alt
@@ -711,6 +719,9 @@ func posen(sp: Array) -> void:
 				_figur_zu()
 			await film_bei.call(zt)])
 	sp.append(["anfang_blick", func():
+		if phase == "figur":
+			_figur_zu()
+			await warte.call(1.0)
 		main.film.set_process(true)
 		main.film.beenden()
 		await warte.call(3.0)])
