@@ -28,6 +28,17 @@ func klein(t: String) -> void:
 	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
 
 
+## Antwort auf einen Knopf: kommt sofort, nicht erst hinter allem anderen
+func sofort(t: String) -> void:
+	if main.komfort:
+		main.komfort.vorlesen(t)
+	schlange = schlange.filter(func(d): return d.text != t)
+	jetzt = {}
+	klein(t)
+	schlange.push_front(schlange.pop_back())
+	_naechste()
+
+
 func gross(t: String, unter: String, z := "", farbe := GOLD, icon := "", ton := "") -> void:
 	_dazu({"art": "gross", "titel": t, "text": unter, "zeile": z, "farbe": farbe, "icon": icon, "ton": ton})
 
@@ -221,6 +232,9 @@ func selbsttest() -> Array:
 	_naechste()
 	if main.overlay_kind == "" and (jetzt.get("art", "") != "zone" or karte == null):
 		f.append("meldungen: Zonen-Titel kommt nicht zuerst")
+	sofort("Antwort")
+	if main.overlay_kind == "" and jetzt.get("text", "") != "Antwort":
+		f.append("meldungen: Antwort kommt nicht sofort")
 	if karte:
 		for c in [karte] + karte.find_children("*", "Control", true, false):
 			if c.mouse_filter != Control.MOUSE_FILTER_IGNORE:

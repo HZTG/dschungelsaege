@@ -1,5 +1,1 @@
-[{"name":"opa","bild":true,"minuten":20,"args":"--host --port=7101 --shot --tut --deutsch --camp0 --anfangbild --fenster=1920x1080 --posen=anfang_figur2,anfang_figur,anfang_blick,anfang_opa --wait=12"},
-{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},
-{"name":"selfm","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"},
-{"name":"tut","bild":false,"minuten":25,"args":"--host --port=7000 --tutlauf --mobile"},
-{"name":"u109","bild":false,"minuten":20,"args":"--host --port=7000 --shot --u109check --wait=1"}]
+[{"name": "opa", "bild": true, "minuten": 20, "args": "--host --port=7101 --shot --tut --deutsch --camp0 --anfangbild --fenster=1920x1080 --posen=anfang_figur2,anfang_figur,anfang_blick,anfang_opa --wait=12"}, {"name": "self", "bild": false, "minuten": 25, "args": "--host --port=7000 --selftest"}, {"name": "selfm", "bild": false, "minuten": 25, "args": "--host --port=7000 --selftest --mobile"}, {"name": "tut", "bild": false, "minuten": 25, "args": "--host --port=7000 --tutlauf --mobile"}, {"name": "u109", "bild": false, "minuten": 20, "args": "--host --port=7000 --shot --u109check --wait=1"}, {"name": "pause", "bild": true, "minuten": 15, "args": "--host --port=7106 --shot --deutsch --pausebild --posen=camp_name,feststecken,ladebild --fenster=1280x720 --wait=12"}]
