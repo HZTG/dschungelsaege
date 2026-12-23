@@ -336,7 +336,7 @@ func _status() -> void:
 		var s := floori((Time.get_ticks_msec() - auf_ms) / (ACHTEL * 2.0))
 		status.text = tr("Gleich geht es los: %d") % (-s) if s < 0 else tr("Aufnahme läuft  ") + "● ○ ○ ○".split(" ")[s % 4].repeat(1) + tr("   %d Töne") % auf_toene.size()
 	else:
-		status.text = tr(INSTR[ich][0]) + (tr(": Tipp auf die bunten Tasten.") if main.mobile else tr(": Tasten 1 bis 8 spielen, [R] nimmt dein Lied auf, [E] legt es weg."))
+		status.text = tr(INSTR[ich][0]) + (tr(": Tipp auf die bunten Felder.") if main.mobile else tr(": Mit 1 bis 8 spielen, [R] nimmt dein Lied auf, [E] legt es weg."))
 
 
 # ---------------------------------------------------------------- Aufnehmen

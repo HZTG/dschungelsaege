@@ -168,6 +168,7 @@ func selbsttest() -> Array:
 	var f := []
 	var uz: int = main.unlocked_zone
 	warte = 0.0
+	rest = 0.0
 	main.unlocked_zone = 4
 	zone_alt = 4
 	won_alt = main.won

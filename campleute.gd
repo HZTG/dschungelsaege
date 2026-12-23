@@ -135,7 +135,7 @@ func hinweise() -> Array:
 	if fk.camptiere.tapir_wartet():
 		h.append("Im Wald %s quiekt etwas unter einem Baumstamm. Ich hab ja Rücken, geht ihr!" % _richtung(fk.camptiere.tapir_ort()))
 	if main.unlocked_zone >= 5 and main.leben.enten_found().size() < main.leben.ENTEN_N:
-		h.append("Beim alten Tempel hat neulich was gequakt. Es war gelb und ganz aus Gummi.")
+		h.append("Beim alten Tempel hat neulich etwas gequakt. Es war gelb und ganz aus Gummi.")
 	return h
 
 
