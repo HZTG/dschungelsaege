@@ -71,7 +71,7 @@ func upgs(st: String) -> Array:
 
 func ausbau_preis(st: String) -> float:
 	var n := stufe(st) + 1
-	return main.zone_preis_fest(ST_ZONE[n]) * 0.5 if n <= MAX_STUFE else 0.0
+	return main.zone_preis_fest(ST_ZONE[n]) * 0.5 * main.helfer2.rabatt() if n <= MAX_STUFE else 0.0
 
 
 ## "" = kann ausgebaut werden, sonst der Grund
@@ -761,6 +761,7 @@ func req_ausbau(st: String) -> void:
 		return
 	main.wood_store -= h
 	main.money -= p
+	main.helfer2.verbauen(s)
 	if not main.baustellen.alle:  # Update 149: der Baumeister baut es mit Gerüst, fertig wird es in baustellen._fertigstellen
 		main.baustellen.beginnen("st:" + st, main.baustellen.dauer_ausbau(n), main._pname(s))
 		return

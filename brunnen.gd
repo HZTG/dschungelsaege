@@ -61,7 +61,7 @@ func gewinn(w: Array) -> Array:
 func wurf(s: int, w := []) -> Array:
 	var p := preis(s)
 	if not fk.heute_frei(s, "brunnen", WURF_MAX):
-		main._tell(s, "Der Brunnen ist müde. Morgen hört er wieder auf deine Wünsche.")
+		main._tell(s, "Der Brunnen ist müde. Nach der Nacht im Camp hört er wieder auf deine Wünsche.")
 		return []
 	if main.money < p:
 		main._tell(s, "Dafür braucht ihr %s Team-Geld." % main.fmt(p))
@@ -286,7 +286,7 @@ func fill() -> void:
 	var kn := []
 	if rest > 0:
 		kn = [["Es dreht sich ..." if dreht else "Münze werfen", not dreht, func(): req_wurf.rpc_id(1)] + ([p] if p > 0.0 else [])]
-	g.kachel(body, "x_lichtung", Color(0.5, 0.75, 1.0), letzte if letzte != "" else ("Der erste Wurf ist frei!" if p <= 0.0 else "Noch ein Wunsch?"), "Noch %d Würfe heute." % rest if rest > 0 else "Morgen darfst du wieder werfen.", kn, "card_max" if letzte != "" else "card", -1, true)
+	g.kachel(body, "x_lichtung", Color(0.5, 0.75, 1.0), letzte if letzte != "" else ("Der erste Wurf ist frei!" if p <= 0.0 else "Noch ein Wunsch?"), "Noch %d Würfe heute." % rest if rest > 0 else "Nach der Nacht im Camp darfst du wieder werfen.", kn, "card_max" if letzte != "" else "card", -1, true)
 	g.leiste(body, "Dreimal das gleiche Bild")
 	var ra: GridContainer = g.raster(body)
 	for i in BILDER.size():

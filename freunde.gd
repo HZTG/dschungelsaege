@@ -112,10 +112,10 @@ func req_open() -> void:
 			main.sync_prog.rpc(main.prog)
 			unwrap_fx.rpc(s, main.ITEMS[str(g.item)].name if main.ITEMS.has(str(g.item)) else str(g.item), str(g.from))
 			return
-	var day := int(Time.get_unix_time_from_system() / 86400.0)
+	var day: int = main.echter_tag()
 	var tage: Dictionary = main.prog.get("gbaum_tag", {})
 	if int(tage.get(who, -1)) == day:
-		main._tell(s, "Dein Tages-Geschenk hast du heute schon. Morgen hängt ein neues am Baum!")
+		main._tell(s, "Dein Tages-Geschenk hast du heute schon. Um Mitternacht (echte Uhr) hängt ein neues am Baum!")
 		return
 	tage[who] = day
 	main.prog["gbaum_tag"] = tage
