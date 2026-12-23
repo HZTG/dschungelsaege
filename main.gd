@@ -16272,6 +16272,10 @@ var fritz_tab := 0               # 0 Fritz' Lieder, 1 Deine Lieder, 2 Bibliothek
 
 
 func _juke_setup() -> void:
+	eigenklang = preload("res://eigenklang.gd").new()  # Update 187
+	eigenklang.name = "Eigenklang"
+	eigenklang.main = self
+	add_child(eigenklang)
 	juke = preload("res://jukebox.gd").new()
 	add_child(juke)
 	juke.setup(self, sloth)
@@ -20346,6 +20350,7 @@ func _band_anim(delta: float) -> void:
 const BAND2 := {"tukan": Vector3(5.6, 0, 2.4), "frosch": Vector3(6.9, 0, 0.9), "rosi": Vector3(4.2, 0, 4.4)}  # zum Lagerfeuer
 const BAND_HEAR := 60.0
 var bandspiel: Node
+var eigenklang: Node
 var band_pl := {}  # Mitglied -> [AudioStreamPlayer3D, ...]
 
 
