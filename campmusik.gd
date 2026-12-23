@@ -12,8 +12,8 @@ const FIGUREN := preload("res://figuren.gd")
 const LP := preload("res://lagerplan.gd")
 const GLB := "campleben159"
 const PLATZ := AABB(Vector3(-1.5, 0, -0.45), Vector3(3.0, 1.9, 0.9))
-const STAND := Vector3(10.6, 0, -4.7)       # vom Feuer aus, neben der Bühne
-const TRICHTER := Vector3(9.2, 0, -6.8)
+const STAND := Vector3(14.0, 0, -4.3)       # vom Feuer aus: hinter der Bühne an der Oststraße, zur Straße gedreht
+const TRICHTER := Vector3(14.0, 0, 4.3)     # gegenüber
 const TANZ := Vector3(-8.0, 0, -1.0)        # Tanzfläche, vom Feuer aus
 const WEG_WEST := Vector3(-22.0, 0, 0)
 const WEIT := 45.0                          # so weit vom Ständer darf man das Instrument tragen
@@ -83,13 +83,13 @@ func bauen() -> void:
 	main.add_child(node)
 	var feuer: Vector3 = main._flat(main.FIRE_POS)
 	node.position = feuer + STAND
-	node.rotation.y = atan2(STAND.x, STAND.z)
+	node.rotation.y = PI
 	fk.teil(node, GLB, "InstrStaender", Vector3.ZERO)
 	trichter = Node3D.new()
 	trichter.name = "Trichter"
 	main.add_child(trichter)
 	trichter.position = feuer + TRICHTER
-	trichter.rotation.y = atan2(TRICHTER.x, TRICHTER.z)
+	trichter.rotation.y = 0.0
 	horn = fk.teil(trichter, GLB, "Trichter", Vector3.ZERO)
 	fk.kollision(node, [[Vector3(2.7, 1.8, 0.4), Vector3(0, 0.9, 0)]])
 	fk.kollision(trichter, [[Vector3(0.8, 1.6, 0.8), Vector3(0, 0.8, 0)]])
@@ -924,7 +924,7 @@ func posen() -> void:
 	var feuer: Vector3 = ma._flat(ma.FIRE_POS)
 	ma.shot_posen.append(["m_stand", func():
 		ma.day_time = 0.5
-		ma._pose(feuer + STAND * 0.62 + Vector3(-1.2, 0, 0.4), feuer + STAND + Vector3(-0.6, 0.9, -0.6), -0.12)
+		ma._pose(feuer + STAND + Vector3(1.4, 0, 4.4), feuer + STAND + Vector3(0, 0.9, 0), -0.12)
 		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["m_tanz", func():
 		tanz_n = 8
@@ -935,7 +935,7 @@ func posen() -> void:
 		await get_tree().create_timer(9.0).timeout])
 	ma.shot_posen.append(["m_fenster", func():
 		fenster = "stand"
-		ma._pose(feuer + STAND * 0.7, feuer + STAND + Vector3(0, 0.9, 0), -0.1)
+		ma._pose(feuer + STAND + Vector3(0, 0, 3.4), feuer + STAND + Vector3(0, 0.9, 0), -0.1)
 		fk.zeig_fenster(self, node.global_position)
 		await get_tree().create_timer(1.2).timeout])
 	for i in [0, 2, 4, 5]:
@@ -961,6 +961,6 @@ func posen() -> void:
 			ma.local_player.cam.make_current()
 		ma.prog["eigene_lieder"] = [{"t": "Axt-Polka", "by": "Adrian", "i": 0, "n": [60, 0, 1, 64, 2, 1, 67, 4, 1, 72, 6, 2]}]
 		fenster = "trichter"
-		ma._pose(feuer + TRICHTER * 0.72, feuer + TRICHTER + Vector3(0, 0.9, 0), -0.1)
+		ma._pose(feuer + TRICHTER + Vector3(0.6, 0, -3.4), feuer + TRICHTER + Vector3(0, 0.9, 0), -0.1)
 		fk.zeig_fenster(self, trichter.global_position)
 		await get_tree().create_timer(1.2).timeout])
