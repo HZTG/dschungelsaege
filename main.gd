@@ -448,6 +448,7 @@ var campschmuck: Node  # campschmuck.gd (Dinge vor den Türen, Wegrand, Hühner,
 var boden_mat: ShaderMaterial
 var schrift: Node  # Update 147: schrift.gd (lesbare Schilder)
 var hallen: Node  # Update 147: hallen.gd (große Hallen für mehrere Stationen)
+var rueckgabe: Node = preload("res://rueckgabe.gd").new()  # Update 158: Kauf kurz zurücknehmen
 var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?)
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
@@ -603,8 +604,6 @@ var bag_bar: ProgressBar
 var hud: Label
 var info_label: Label
 var msg_label: Label
-var toast_box: VBoxContainer
-const TOAST_Y := 66.0  # unter den Namen am Kompass
 var aim_label: Label
 var msg_panel: PanelContainer
 var shown_money := 0.0
@@ -1219,7 +1218,7 @@ func _label(text: String, pos: Vector3, parent: Node, size := 96) -> Label3D:
 ## Update 84: schlichter dunkler HUD-Hintergrund statt Holzrahmen
 func hud_sb(pad := 10) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.06, 0.05, 0.5)
+	sb.bg_color = Color(0.05, 0.06, 0.05, 0.72)
 	sb.set_corner_radius_all(8)
 	sb.content_margin_left = pad + 2
 	sb.content_margin_right = pad + 2
@@ -1498,6 +1497,9 @@ func _build_world() -> void:
 	raten = preload("res://raten.gd").new()
 	raten.main = self
 	add_child(raten)
+	rueckgabe.name = "Rueckgabe"
+	rueckgabe.main = self
+	add_child(rueckgabe)
 	kreise = preload("res://kreise.gd").new()  # Update 147: Abgabe-Kreise am Boden
 	kreise.main = self
 	add_child(kreise)
@@ -3513,6 +3515,9 @@ func _stimme(v: Array, art) -> Node:
 	return v[stimmen_i]
 
 
+const MELDE_LEISE := {"fanfare": -9.0, "klingel": -8.0, "pling": -8.0, "funkeln": -5.0}  # Update 158 (Adrian: Meldungen nerven)
+
+
 func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false, bus := "Master") -> void:
 	if name == "buy" and menues:
 		menues.konfetti()  # Update 65
@@ -3520,6 +3525,7 @@ func play_sfx(name: String, pos = null, vol := 0.0, pitch := 1.0, musik := false
 		return
 	vol += linear_to_db(float(cfg.sfx) / 100.0)
 	if pos == null:
+		vol += float(MELDE_LEISE.get(name, 0.0))
 		var p2: AudioStreamPlayer = _stimme(stimmen_2d, AudioStreamPlayer)
 		p2.stream = sfx[name]
 		p2.volume_db = vol - 4.0
@@ -4542,18 +4548,9 @@ func _build_ui() -> void:
 	msg_label = _lbl(msg_panel, 20)
 	msg_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	msg_panel.visible = false
-	# v16: Meldungen als kleine Holz-Kaertchen links, Ziel-Info direkt unter dem Fadenkreuz
-	toast_box = VBoxContainer.new()
-	# Update 87 (Testlauf: Meldungen stapeln sich): eine Meldung nach der anderen, oben mittig unter dem Kompass
-	toast_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	toast_box.offset_left = -280
-	toast_box.offset_right = 280
-	toast_box.offset_top = TOAST_Y
-	toast_box.offset_bottom = TOAST_Y + 74
-	toast_box.alignment = BoxContainer.ALIGNMENT_BEGIN
-	toast_box.add_theme_constant_override("separation", 6)
-	toast_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui_root.add_child(toast_box)
+	meld.name = "Meldungen"
+	meld.main = self
+	add_child(meld)
 	aim_label = _lbl(ui_root, 19, Color(1, 0.96, 0.85))
 	aim_label.add_theme_color_override("font_outline_color", Color(0.15, 0.08, 0.02))
 	aim_label.add_theme_constant_override("outline_size", 7)
@@ -4794,60 +4791,10 @@ func notify_local(text: String) -> void:
 	messages.append([text, Time.get_ticks_msec()])
 	if messages.size() > 5:
 		messages.pop_front()
-	toast_queue.append(text)
-	if toast_queue.size() > 4:
-		toast_queue.pop_front()
+	meld.klein(text)
 
 
-var toast_queue: Array = []
-
-
-func _toast_show(text: String) -> void:
-	if toast_box == null:
-		return
-	var card := PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.07, 0.05, 0.85)
-	sb.border_color = Color(1, 0.78, 0.25)
-	sb.border_width_bottom = 3
-	sb.set_corner_radius_all(10)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 7
-	sb.content_margin_bottom = 7
-	card.add_theme_stylebox_override("panel", sb)
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.size_flags_horizontal = Control.SIZE_SHRINK_END
-	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var l := _lbl(card, 18, Color(1, 0.95, 0.85))
-	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.custom_minimum_size.x = minf(520.0, 40.0 + text.length() * 9.0)
-	card.set_meta("t", Time.get_ticks_msec())
-	toast_box.add_child(card)
-
-
-func _toasts_tick() -> void:
-	if toast_box == null:
-		return
-	toast_box.visible = in_game
-	toast_box.position.y = 4.0 if overlay_layer.visible else TOAST_Y + (tutor.platz_alt if tutor else 0.0)  # offenes Fenster: über den Fensterrand
-	var now := Time.get_ticks_msec()
-	var lebt := 0
-	for c in toast_box.get_children():
-		if c.is_queued_for_deletion():
-			continue
-		var age := now - int(c.get_meta("t"))
-		var dauer := 2600 if not toast_queue.is_empty() else 4200  # wartet schon die naechste, geht diese schneller
-		if age > dauer + 400:
-			c.queue_free()
-		else:
-			lebt += 1
-			if age > dauer:
-				c.modulate.a = 1.0 - (age - dauer) / 400.0
-	if lebt == 0 and not toast_queue.is_empty() and Time.get_ticks_msec() >= banner_bis:
-		_toast_show(toast_queue.pop_front())
+var meld: Node = preload("res://meldungen.gd").new()  # Update 158: eine Bühne für alle Meldungen
 
 
 ## gewollt: selbst aufs Hauptmenü getippt; sonst zeigt die Freunde-Tafel den Grund groß
@@ -5485,7 +5432,6 @@ func _update_hud(delta: float) -> void:
 	win_label.visible = won
 	aim_label.text = aim_text if not build_mode else ""
 	aim_label.visible = in_game and aim_label.text != "" and overlay_kind == ""
-	_toasts_tick()
 	var fgr := 19 if build_mode else 26
 	if prompt_label.get_theme_font_size("font_size") != fgr:  # Update 129: nur bei Änderung (löst sonst jedes Bild eine Neuberechnung aus)
 		prompt_label.add_theme_font_size_override("font_size", fgr)
@@ -6587,7 +6533,7 @@ func sync_team(data: Array, msg: String) -> void:
 	if zone > int(cfg.look_zone):
 		for l in guistil.LOOKS.LOOKS:
 			if l.ab > int(cfg.look_zone) and l.ab <= zone:
-				toast_queue.append(tr("Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik." % l.name))
+				meld.klein("Neuer Fenster-Look: %s! Einstellungen, Reiter Grafik." % l.name)
 		cfg.look_zone = zone
 		_save_settings()
 	if zone_changed:  # Hain-Baeume wachsen mit der besten Zone mit
@@ -7364,6 +7310,7 @@ func req_buy(kind: String) -> void:
 			_clear_camp.call_deferred(true)
 		_:
 			fab_apply(kind)
+	rueckgabe.merken(sender, kind, price)
 	_send_team(0, "%s hat %s gekauft!" % [who, what])
 	buy_fx.rpc(kind)
 	if not schmiede2.still:
@@ -10709,6 +10656,9 @@ func _selftest() -> void:
 			fails.append("netze " + str(f153))
 		fails.append_array(kreise.selbsttest())
 		fails.append_array(raten.selbsttest())
+		fails.append_array(meld.selbsttest())
+		fails.append_array(rueckgabe.selbsttest())
+		fails.append_array(hud2.quests.selbsttest())
 		fails.append_array(baustellen.selbsttest())
 		fails.append_array(einladen.selbsttest())
 		fails.append_array(trupp.selbsttest())
@@ -12275,6 +12225,8 @@ func _shot() -> void:
 		for z in holzhof.pruef():
 			print("U105CHECK ", z.get_path(), " ", z.global_position)
 		print("U105CHECK platz ", holzhof.node.global_position, " muehle ", station_pos.muehle)
+	if "--u158hud" in args and local_player:  # Update 158: Ziel-Karte und Meldungen in jeder Lage
+		hud2.quests.posen(shot_posen)
 	if "--u148" in args and local_player:  # Update 148: Umriss, Bewerber, Laternen, alte Kamera
 		shot_posen.append(["u148_stamm", func():
 			_pose(CENTER + Vector3(6, 0.5, 6), CENTER + Vector3(0, 1.0, 0), 0.0)
@@ -13826,7 +13778,7 @@ func book_add(key: String) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func play_fanfare() -> void:
-	play_sfx("coin", null, 0.0, 1.5)
+	play_sfx("coin", null, -8.0, 1.5)
 	if local_player and is_instance_valid(local_player):
 		confetti_at(local_player.global_position + Vector3(0, 2.5, 0))
 
@@ -14186,7 +14138,6 @@ func set_event(k: String, secs: float) -> void:
 	if k == "":
 		notify_local("Das Ereignis ist vorbei.")
 		return
-	notify_local("%s!  %s" % [EVENTS[k].name, EVENTS[k].text])
 	show_banner(EVENTS[k].name, EVENTS[k].text)
 	play_sfx("fanfare", null, -4.0)
 
@@ -14409,51 +14360,9 @@ func _goldregen_visuals(on: bool) -> void:
 		env_res.fog_light_color = env_res.fog_light_color.lerp(Color(1.0, 0.82, 0.5), 0.45 * gold_light)
 
 
-## Grosses Banner oben in der Mitte (Ereignisse)
-var banner_bis := 0
-
-
+## Große Tafel oben in der Mitte (Ereignisse), meldungen.gd zeigt eine nach der anderen
 func show_banner(title: String, sub: String) -> void:
-	if ui_root == null:
-		return
-	if overlay_layer and overlay_layer.visible:  # v17: kein Banner quer ueber ein offenes Menue
-		notify_local(title + "  " + sub)
-		return
-	var warte := maxi(0, banner_bis - Time.get_ticks_msec())
-	banner_bis = Time.get_ticks_msec() + warte + 3800  # Update 87: Banner nacheinander, Meldungen warten solange
-	if warte > 0:
-		await get_tree().create_timer(warte / 1000.0).timeout
-	var pc := PanelContainer.new()
-	var bsb := hud_sb(16)  # Update 87: im Stil der neuen Anzeige statt Holzschild
-	bsb.bg_color = Color(0.05, 0.07, 0.05, 0.88)
-	bsb.border_color = Color(1, 0.78, 0.25)
-	bsb.border_width_bottom = 4
-	bsb.set_corner_radius_all(14)
-	bsb.content_margin_left = 22
-	bsb.content_margin_right = 22
-	pc.add_theme_stylebox_override("panel", bsb)
-	var v := VBoxContainer.new()
-	pc.add_child(v)
-	var t := _lbl(v, 28, Color(1, 0.8, 0.2))
-	t.text = title
-	t.add_theme_font_override("font", font_bold)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var l := _lbl(v, 18)
-	l.text = sub
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Update 147: Banner fängt keinen Mausklick ab
-	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui_root.add_child(pc)
-	pc.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	pc.position.y = -160
-	if toast_box:  # die kurze Meldung liegt an derselben Stelle: sie macht dem Banner Platz
-		for c in toast_box.get_children():
-			c.set_meta("t", mini(int(c.get_meta("t")), Time.get_ticks_msec() - 4200))
-	var tw := create_tween()
-	tw.tween_property(pc, "position:y", 84.0 + (tutor.platz_alt if tutor else 0.0), 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_interval(2.8)
-	tw.tween_property(pc, "modulate:a", 0.0, 0.6)
-	tw.tween_callback(pc.queue_free)
+	meld.gross(title, sub)
 
 
 ## Juwelenbaum: rennt vor dem naechsten Spieler weg (Host bewegt, alle sehen ihn huepfen)
@@ -14960,6 +14869,7 @@ func req_upg(k: String) -> void:
 	if meinbaum:
 		meinbaum.gekauft(_pname(_sender()), k)  # Update 102: dein Baum bekommt einen Kristall
 		sync_prog.rpc(prog)
+	rueckgabe.merken(_sender(), k, price, u(k) % 5 == 0)
 	buy_fx.rpc("upg")
 	haende.kauf.rpc_id(_sender(), "upg")  # Update 106
 	_send_team(0, "%s: %s Stufe %d" % [_pname(_sender()), UPGRADES[k][1], u(k)])
@@ -15033,7 +14943,7 @@ func _add_xp(amount: float) -> bool:
 			extra = " + eine neue Axt für jeden"
 		var nz := unlocked_zone + 1
 		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if nz <= MAX_ZONE and lvl_fuer_zone(nz) == lv + 1 else ""
-		level_fx.rpc(lv + 1, "+%s Geld%s,  +1 Werte-Punkt für jeden ([O] Werte)%s" % [fmt(gift), extra, zt])
+		level_fx.rpc(lv + 1, "+%s Geld%s,  +1 Werte-Punkt ([O])%s" % [fmt(gift), extra, zt])
 	prog.lvl = lv
 	return up or Engine.get_process_frames() % 30 == 0
 
@@ -15057,8 +14967,11 @@ func _milestone_check(amount: float) -> bool:
 
 @rpc("authority", "call_local", "reliable")
 func level_fx(lv: int, text: String) -> void:
-	show_banner("LEVEL %d!" % lv if lv > 0 else "MEILENSTEIN!", text)
-	play_fanfare()
+	if lv > 0 and (lv % 5 == 0 or range(2, MAX_ZONE + 1).any(func(z): return lvl_fuer_zone(z) == lv)):
+		show_banner("LEVEL %d!" % lv, text)
+		play_fanfare()
+	else:  # Update 158: normale Stufen und Geld-Meilensteine nur als kurze Zeile
+		notify_local(("LEVEL %d!" % lv + "  " + text) if lv > 0 else text)
 
 
 @rpc("authority", "call_local", "unreliable")
