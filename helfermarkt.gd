@@ -275,6 +275,8 @@ func _bank_platz() -> void:
 			var s: float = float(r) * 0.5
 			if main.lplan.flaeche(q, "", 1.4) != "":  # Sachen vom Lagerfeuer-Platz stehen dort (auch wenn sie erst später geladen werden)
 				s += 5000.0
+			if _im_startweg(q):
+				s += 5000.0
 			if s >= best:  # kann nur noch schlechter werden
 				continue
 			s += main.berufe.wertung(bank, BANK_PLATZ, alle) if main.berufe else main.stationen._treffer(bank, alle, BANK_PLATZ).size() * 1000.0
@@ -286,6 +288,11 @@ func _bank_platz() -> void:
 	bank.global_position = wahl[0]
 	bank.rotation.y = wahl[1]
 	main.prog.bank_platz = [bank.global_position.x, bank.global_position.z, bank.rotation.y]
+
+
+## Zwischen Startplatz und Feuer: neue Spieler laufen geradeaus los und blieben an der Bank hängen
+func _im_startweg(q: Vector3) -> bool:
+	return absf(q.x - main.SPAWN.x) < 3.4 and q.z > main.FIRE_POS.z
 
 
 ## Platz i vor der Bank (lokal). Sie stehen: die Figuren haben keine Knie, sitzend steckten die Beine im Holz.

@@ -6617,7 +6617,7 @@ func _spawn_player(id: int) -> Node3D:
 	p.name = str(id)
 	p.peer_id = id
 	p.main = self
-	p.position = SPAWN + Vector3(randf_range(-4, 4), 0, randf_range(-2, 2))
+	p.position = SPAWN + Vector3(randf_range(-1.8, 1.8), 0, randf_range(-2, 2))  # links und rechts stehen Aufgaben-Brett und Tipps-Pult
 	players_node.add_child(p)
 	return p
 
@@ -9625,7 +9625,7 @@ func new_season(s: int) -> void:
 			_set_tree_visual(i)
 	draussen.insel.abbruch()
 	if local_player:
-		local_player.global_position = SPAWN + Vector3(randf_range(-3, 3), 0, 0)
+		local_player.global_position = SPAWN + Vector3(randf_range(-1.8, 1.8), 0, 0)
 		float_text(local_player.global_position + Vector3(0, 3, 0), "SAISON %d" % s, Color(1, 0.85, 0.2), 140)
 		chips(local_player.global_position + Vector3(0, 2, 0), Color(1, 0.8, 0.2), 40)
 	play_sfx("buy", null, 4.0, 0.7)
@@ -10833,6 +10833,8 @@ func _selftest() -> void:
 		fails.append_array(absturz.selbsttest())
 		fails.append_array(await pause.selbsttest())
 		fails.append_array(netzwelt.selbsttest())
+		if hmarkt and hmarkt._im_startweg(hmarkt.bank.global_position):
+			fails.append("Bewerber-Bank steht im Weg vom Start zum Feuer")
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
 		if tutor:  # Update 108: Tutorial ohne Textwand
 			for f108 in tutor.selbsttest():
