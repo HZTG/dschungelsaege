@@ -13,6 +13,7 @@ const LEUTE := {
 	24: ["KRISTALL-KLARA", "RsKrone", "Die Königin vom Kristall-Hain", 16, ["flext", "weicht", "faengt", "flext"]],
 }
 const GROSS := 1.45
+const VORN := {24: 1.3}       # das Gesicht sitzt vor den Kristallen am Fuß
 const LOHN := 25.0           # x Holzwert der Zone
 const SICHT := 95.0
 
@@ -71,12 +72,26 @@ func suchen() -> Dictionary:
 				if t.distance_to(Geometry3D.get_closest_point_to_segment(t, p + weg * 0.2, p + weg)) < main.tree_r(j) + 1.3:
 					steht += 1
 		var gut := platz - 3.0 * steht
-		if platz > 0.2 and gut > float(beste.get(z, [-99.0, -1])[0]) and not main.draussen.frei_halten(p):
+		if platz > 0.2 and gut > float(beste.get(z, [-99.0, -1])[0]) and not main.draussen.frei_halten(p) and not main.draussen.spaet.frei_halten(p + weg, 5.0):
 			beste[z] = [gut, i]
 	var b := {}
 	for z in beste:
 		b[str(z)] = beste[z][1]
 	return b
+
+
+## Host: die Bäume zwischen Riese und Weg verschwinden, sonst sieht ihn keiner (wie erkundung.gd)
+func schneise() -> void:
+	var ids := PackedInt32Array()
+	for z in baum:
+		var p: Vector3 = ort(z)
+		var weg := _zum_weg(p) * 14.0
+		for j in main._trees_near(p + weg * 0.5, 14.0):
+			var t: Vector3 = main.tree_pos(j)
+			if j != baum[z] and main.t_state[j] == 0 and t.distance_to(Geometry3D.get_closest_point_to_segment(t, p + weg * 0.2, p + weg)) < main.tree_r(j) + 2.0:
+				ids.append(j)
+	if not ids.is_empty():
+		main.set_tree_states.rpc(ids, 2)
 
 
 ## Alle: Auswahl aus prog übernehmen, die Bäume werden groß
@@ -152,6 +167,8 @@ func _process(delta: float) -> void:
 			d["b"] = suchen()
 			main.prog["wald"] = d
 			main.sync_prog.rpc(main.prog)
+			setzen()
+			schneise()
 		setzen()
 	if headless or not main.in_game or main.local_player == null or not is_instance_valid(main.local_player):
 		return
@@ -197,7 +214,7 @@ func _bauen(z: int) -> void:
 	gesicht = Node3D.new()
 	node.add_child(gesicht)
 	gesicht.set_meta("g", g)
-	gesicht.position = Vector3(0, 1.45 + g * 0.85, -r * 0.97)
+	gesicht.position = Vector3(0, 1.45 + g * 0.85, -r * float(VORN.get(z, 0.97)))
 	var c: Color = main.ZONES[z].bark
 	for t in [["StGesicht", Vector3.ZERO], ["StNase", Vector3(0, 0.02, 0)], ["StMundAuf", Vector3(0, -0.33, 0)], ["StAuge", Vector3(-0.3, 0.28, -0.02)], ["StAuge", Vector3(0.3, 0.28, -0.02)],
 			["StLid", Vector3(-0.3, 0.28, -0.02)], ["StLid", Vector3(0.3, 0.28, -0.02)], ["StBraue", Vector3(-0.3, 0.6, -0.13)], ["StBraue", Vector3(0.3, 0.6, -0.13)]]:

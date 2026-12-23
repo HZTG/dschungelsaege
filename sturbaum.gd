@@ -328,7 +328,7 @@ func _anziehen(idx: int) -> void:
 	var c: Color = main._tree_colors(idx)[0]
 	for k in 3:
 		rinde[k].albedo_color = [c.lightened(0.22), c.darkened(0.12), c.lightened(0.38)][k]
-	kopf.position = Vector3(0, kopf_y, -r * 0.97)
+	kopf.position = Vector3(0, kopf_y, -r * (float(main.draussen.wald.riesen.VORN.get(main.t_zone[idx], 0.97)) if main.gross_f.has(idx) else 0.97))
 	for a in 2:  # Schultern sitzen seitlich am Stamm
 		arme[a][0].position = Vector3(r * 0.8 / gross, -0.3, r * 0.62 / gross)
 	main._set_tree_visual(idx)
