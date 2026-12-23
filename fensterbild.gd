@@ -123,8 +123,9 @@ static func liste(m: Node) -> Array:
 	l.append(["hafen", auf.call("hafen", func(): m.ship = {"zone": 6, "want": 32, "got": 11, "bonus": 3.0, "left": 140.0, "paid": 0.0})])
 	l.append(["hafen_leer", auf.call("hafen", func(): m.ship = {})])
 	l.append(["haendler", auf.call("haendler", func(): m.prog["haendler"] = {"p": [12.0, 8.0], "t": Time.get_unix_time_from_system() + 300.0, "o": [0, 1, 2], "k": {}})])
-	for i in 2:
+	for i in m.TB_TABS.size():
 		l.append(["tagebuch%d" % i, auf.call("tagebuch", func(): m.tb_tab = i)])
+	for i in 2:
 		l.append(["schreinerei%d" % i, auf.call("schreinerei", func(): m.schrein_tab = i)])
 		l.append(["aexte%d" % i, auf.call("aexte", func():
 			m.aexte.forge_id = -1
@@ -159,7 +160,31 @@ static func liste(m: Node) -> Array:
 			o.auf()])
 	l.append(["zonenquest", auf.call("zonenquest", func(): fk.zonenleute.fenster_z = 3)])
 	l.append(["zonenquest_raetsel", auf.call("zonenquest", func(): fk.zonenleute.fenster_z = 7)])
-	for k in fk.SPASS:
+	# Update 159 bis 166: Fenster der neuen Module
+	for w in [["musik_stand", "stand"], ["musik_fertig", "fertig"], ["musik_lieder", "lieder"]]:
+		l.append([w[0], func():
+			fk.campmusik.fenster = w[1]
+			fk.oeffnen(fk.campmusik, m.local_player.global_position)])
+	for w in ["suchen", "farben", "bilder"]:
+		l.append(["platz_" + w, func():
+			fk.campmitte.fenster_art = w
+			fk.oeffnen(fk.campmitte, m.local_player.global_position)])
+	for w in ["brett", "brief"]:
+		l.append(["leute_" + w, func():
+			fk.campleute.fenster = w
+			if w == "brief":
+				fk.campleute.brief_jetzt = ["Von Oma", "Mein lieber Schatz, vergiss die Mütze nicht!", "Dabei war: 3 Harz"]
+			fk.oeffnen(fk.campleute, m.local_player.global_position)])
+	for w in ["zettel", "kiste", "barbier", "griff", "foto", "freund", "ende"]:
+		l.append(["zusammen_" + w, func():
+			if w == "ende":
+				fk.team.rueck.stand = fk.team.rueck.probe() if fk.team.rueck.has_method("probe") else {}
+			fk.team.zeig(w)])
+	for w in ["ins_schiff", "ins_fiete", "kreativ", "eckbrief"]:
+		l.append([w, auf.call(w)])
+	for k in ["wunder"]:
+		l.append(["ort_" + k, func(): fk.get(k).auf()])
+	for k in fk.SPASS.filter(func(x): return not x in ["team", "momente", "lustig", "gerede", "gepaeck"]):  # die haben kein eigenes Fenster
 		l.append(["fk_" + k, func():
 			if k == "musikanten":
 				fk.musikanten.fenster_z = 3

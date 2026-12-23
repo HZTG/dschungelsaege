@@ -76,10 +76,6 @@ func _ruhe_sagen() -> void:
 		req_ruhe.rpc_id(1, jetzt[1])
 
 
-func macht_nach(i: int) -> bool:
-	return i % 3 == 1
-
-
 func name_von(i: int) -> String:
 	var h: Array = dorf.st().get("hut", [])
 	if h.size() == 3 and int(h[2]) == i:

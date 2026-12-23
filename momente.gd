@@ -86,9 +86,11 @@ func inhalt(ob: Control) -> void:
 	var g: Node = main.guistil
 	var l := liste()
 	var fotos: int = fk.fotos.album().size()
-	g.kachel(ob, "ht_foto", g.GOLD, tr("Eigene Fotos: %d" % fotos), "Mit [P] nimmst du die Kamera hoch. Alle Fotos kleben im Album.", [["Album öffnen", true, func():
+	g.kachel(ob, "ht_foto", g.GOLD, tr("Eigene Fotos: %d" % fotos), "Mit [P] nimmst du die Kamera hoch. Alle Fotos kleben im Album.", [["Foto-Album", true, func():
 		main.open_overlay("")
-		fk.fotos.album_oeffnen()]], "card", -1, true)
+		fk.fotos.album_oeffnen()], ["Erinnerungsbuch", true, func():
+		main.open_overlay("")
+		fk.team.rueck.buch_auf()]], "card", -1, true)
 	if l.is_empty():
 		g.kachel(ob, "f_stern", g.GOLD, "Noch keine Momente", "Fällt etwas Großes, macht das Spiel von allein ein Bild davon.", [], "card_off")
 		return

@@ -33,7 +33,6 @@ var trichter_q := {}        # Host: Bauteil-ID -> [[zone, wert], ...]
 var band_mat: StandardMaterial3D
 var start := Vector3.INF    # lokal: Bau-Modus, angeklickter Bandanfang
 var preview: Node3D
-var preview_key := ""
 var sync_acc := 0.0
 var geld_acc := 0.0
 var geld_pos := Vector3.ZERO

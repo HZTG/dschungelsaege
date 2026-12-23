@@ -17,7 +17,6 @@ const RINGE := [24.0, 28.0, 32.0, 36.0, 41.0, 46.0, 52.0, 58.0]
 const GLB := "spass"
 const ARTEN := ["sonne", "regen", "nebel", "wind"]
 const NAME := {"sonne": "Sonne", "regen": "Regen", "nebel": "Nebel", "wind": "Wind"}
-const FOLGE := {"sonne": "Klarer Himmel, kein Regen", "regen": "Schauer den ganzen Tag", "nebel": "Dunst zwischen den Bäumen", "wind": "Eine Böe nach der anderen"}
 const MESH := {"sonne": "WSonne", "regen": "WRegen", "nebel": "WNebel", "wind": "WWind"}
 const FROSCH_H := {"sonne": 0.66, "wind": 0.46, "nebel": 0.26, "regen": 0.06}   # Leiter-Sprosse je Tipp
 const BARO_W := {"sonne": -0.9, "wind": -0.3, "nebel": 0.35, "regen": 0.95}
@@ -32,7 +31,6 @@ var frosch: Node3D
 var zeiger: Node3D
 var hahn: Node3D
 var stand := ""
-var frosch_y := 0.06
 var boee_t := 20.0
 var wolken: Array = []     # [Node3D, peer, t]
 var acc := 0.0
@@ -114,7 +112,7 @@ func _auszahlen(gestern: Array) -> void:
 					main._give(id, fr, 3 if e[3] != "" else 1)
 					var g: float = fk.preis(3.0)
 					main.money += g
-					txt += " Du bekommst %d × %s und %s." % [3 if e[3] != "" else 1, main.ITEMS[fr].name, main.fmt(g)]
+					txt += " Du bekommst %d × %s und %s." % [3 if e[3] != "" else 1, main.sache(fr, 3 if e[3] != "" else 1), main.fmt(g)]
 				else:
 					txt += " Heute gibt es dafür nur noch Ruhm und Ehre."
 				var s := int(daten().serie.get(e[0], 0))

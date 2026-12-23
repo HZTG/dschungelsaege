@@ -22,7 +22,6 @@ const GAESTE := [
 	["GastFred", "Forscher Fred", ["Ich zähle Käfer. Gestern waren es 4012. Einer ist weggelaufen.", "Alte Bäume erzählen viel. Man muss nur lange still sein.", "Habt ihr die Bilder auf den Felsen gesehen? Die sind uralt!"], "pilz"],
 	["GastOma", "Oma Frieda", ["Früher haben wir Bäume mit bloßen Händen gefällt. Na ja, Büsche.", "Ewald? Den kenne ich, da hatte er noch Haare.", "Zieht euch warm an. Und esst was!"], "banane"],
 ]
-const HERR_NAME := "Herr von Zapfenstein"
 const HERR_VON := 0.3
 const HERR_BIS := 0.68
 const HERR_TEMPO := 1.5
@@ -567,6 +566,7 @@ func fill() -> void:
 				g.kachel(body, "f_brief", g.GOLD, str(b[0]), g.roh(str(b[1])), [], "card_off", -1, true)
 		return
 	main.overlay_title.text = "KLATSCH-BRETT"
+	fk.team.brett_reiter(1)
 	g.hinweis(body, "Das erzählt man sich im Camp über gestern.")
 	var ra: GridContainer = g.raster(body)
 	for z in zeilen():
