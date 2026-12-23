@@ -116,6 +116,7 @@ n = neu(22); scheibe(n, (0, 0, .97), .86, 14, DUNKEL); scheibe(n, (0, 0, .975), 
 
 # ================================================================ Opas Geheimversteck: 9.4 x 6.8 m, gewölbte Bretterdecke
 n = neu(30); BX, BY, H = 4.7, 3.4, 2.0
+kiste(n, (0, 0, -.04), (2 * BX + .2, 2 * BY + .2, .04), ERDE)  # Erde unter den Dielen, sonst scheint der Himmel durch die Fugen
 for i in range(12):
     for j in range(3):
         x0 = -BX + i * 2 * BX / 12; brett(n, (x0 + BX / 12, -BY + (j + .5) * 2 * BY / 3, .03), X, Y, HOCH, (2 * BX / 12 - .03, 2 * BY / 3 - .03, .08), hell(HOLZ, U(.8, 1.08)))
@@ -126,7 +127,7 @@ for i in range(10):                      # Wände und Decke aus Brettern, dazwis
 for a, b_ in zip(bog, bog[1:]): n.viereck((-BX, a[0] * 1.01, a[1] * 1.01), (BX, a[0] * 1.01, a[1] * 1.01), (BX, b_[0] * 1.01, b_[1] * 1.01), (-BX, b_[0] * 1.01, b_[1] * 1.01), ERDE)
 for sx in (-1, 1):
     for i in range(9):
-        y0, y1 = -BY + i * 2 * BY / 9, -BY + (i + 1) * 2 * BY / 9; h = lambda y: 2.35 + 1.08 * (1 - (abs(y) / BY) ** 2.2)
+        y0, y1 = 1.03 * (-BY + i * 2 * BY / 9), 1.03 * (-BY + (i + 1) * 2 * BY / 9); h = lambda y: 2.35 + 1.08 * (1 - min(1.0, abs(y) / BY) ** 2.2)
         n.viereck((sx * BX, y0, 0), (sx * BX, y1, 0), (sx * BX, y1, h(y1)), (sx * BX, y0, h(y0)), hell(HOLZ if i % 2 else HOLZ2, U(.82, 1.05)))
 for x_ in (-2.9, 0, 2.9):                 # Balken, daran Wurzeln
     for a, b_ in zip(bog, bog[1:]): stange(n, (x_, a[0] * .97, a[1] * .98), (x_, b_[0] * .97, b_[1] * .98), .1, RINDE2, 6)
