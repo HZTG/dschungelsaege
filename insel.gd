@@ -176,6 +176,7 @@ func schiff(eltern: Node3D, n: int, mit_figur := true) -> Node3D:
 		var wi := teil("Wimpel", s, Vector3(0, 10.9, -0.6), 0.0, 1.0, false)
 		wi.name = "Wimpel"
 		_farbe(wi)
+		main.funktionen.flagge.an(wi, Transform3D(Basis(Vector3.UP, -PI / 2.0), Vector3(0, 0.75, 0)), 2.4, 1.6)  # Update 168
 	if n >= 5 and mit_figur:
 		teil("Bug%d" % clampi(int(st("bug")), 0, FIGUREN.size() - 1), s, BUG).name = "Bug"
 	return s
