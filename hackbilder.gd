@@ -175,3 +175,139 @@ func _klangprobe() -> void:
 				main.t_state[k] = 0
 				main._set_tree_visual(k)
 	print("HACKTON %.2f ende" % (Engine.get_frames_drawn() / 30.0))
+
+
+# ================================================================ Update 158: --sturbaum=ZONE [--nur=wach,weicht,...]
+
+func stur_bauen(z: int, args: PackedStringArray) -> void:
+	var nur := PackedStringArray()
+	for a in args:
+		if a.begins_with("--nur="):
+			nur = a.substr(6).split(",")
+	main.sync_team([0.0, 15, 20, 0, maxi(z, 2), 0, false, 0, 0.0, [0, 0, 0, 0, 0], false], "")
+	var ziel: Vector3 = main._polar(z, -PI / 2, 0.55)
+	for i in main.t_pos.size():
+		if main.t_zone[i] == z and main.t_size[i] == 2 and main.t_state[i] == 0 and (baum < 0 or main.tree_pos(i).distance_to(ziel) < main.tree_pos(baum).distance_to(ziel)):
+			baum = i
+	var tp: Vector3 = main.tree_pos(baum)
+	var weg := PackedInt32Array()
+	for i in main.t_pos.size():
+		if i != baum and main.tree_pos(i).distance_to(tp) < (7.0 if not "fall" in nur else 32.0):
+			weg.append(i)
+	main.set_tree_states(weg, 2)
+	kam = Camera3D.new()
+	main.add_child(kam)
+	kam.fov = 50.0
+	var lp = main.local_player
+	lp.set_meta("reel", true)
+	lp.position = tp + Vector3(-1.3, 0.1, main.tree_r(baum) + 1.9)
+	lp.yaw = -0.35
+	for p in [["wach", _stur_folge.bind("wach", "", 0.0, 12, 0.25)], ["weicht", _stur_folge.bind("weicht", "weicht", 0.0, 8, 0.19)], ["faengt", _stur_folge.bind("faengt", "faengt", 0.0, 12, 0.26)],
+			["gaehnt", _stur_folge.bind("gaehnt", "gaehnt", 0.0, 12, 0.22)], ["fall", _stur_folge.bind("fall", "fall", 0.0, 24, 0.29)], ["weich", _weich], ["funde", _funde]]:
+		if nur.is_empty() or p[0] in nur:
+			main.shot_posen.append(p)
+
+
+func _stur_folge(name: String, streich: String, _x: float, n: int, dt: float) -> void:
+	var s: Node = main.stur
+	var tp: Vector3 = main.tree_pos(baum)
+	var r: float = main.tree_r(baum)
+	var h: float = main.tree_h(baum)
+	for k in main.plant_vis:
+		for mi in main.plant_vis[k]:
+			mi.visible = false
+	kam.current = true
+	kam.position = tp + Vector3(1.6, 2.2, r + 4.6 + s.gross)
+	kam.look_at(tp + Vector3(0, 2.1, 0))
+	if s.baum != baum:
+		s.wecken(baum, 1)
+		if name != "wach":
+			await main.get_tree().create_timer(3.2).timeout
+	kam.position = tp + Vector3(-0.1, 2.3, r + 3.6 + 1.6 * s.gross)
+	kam.look_at(tp + Vector3(0, s.kopf_y - 0.2, 0))
+	if streich == "fall":
+		kam.position = tp + Vector3(2.6, 2.6, r + 5.6)
+		kam.look_at(tp + Vector3(0, 2.6, -1.0))
+		s.rest = 1
+		s.plan = {}
+		s.sperr = 0.0
+		s.uhr += 5.0
+		main._damage_tree(1, baum, 1.0, tp + Vector3(0, 0, 2))
+	elif streich != "":
+		s.stur_streich(streich, 1)
+	Engine.time_scale = 0.12  # nur fürs Foto: das Software-Bild ist langsam
+	var bogen := Image.create(B.x * 4, B.y * ((n + 3) / 4), false, Image.FORMAT_RGB8)
+	for k in n:
+		if streich == "fall" and k == 14:  # unten: näher ran
+			var f: Vector3 = Vector3(0, 0, -h * 0.35)
+			kam.position = tp + Vector3(3.4, 4.2, 3.4)
+			kam.look_at(tp + f * 0.35 + Vector3(0, 1.6, 0))
+		await _hol(bogen, k)
+		if k == 5:
+			main.get_viewport().get_texture().get_image().save_png("user://snap_%s_gross.png" % name)
+		var t := 0.0
+		while t < dt:
+			await main.get_tree().process_frame
+			t += main.get_process_delta_time()
+	Engine.time_scale = 1.0
+	bogen.save_png("user://snap_%s_bogen.png" % name)
+
+
+## Ich-Sicht am dicken Baum: weiche Stelle kurz nach dem Schlag, kurz davor und genau im Takt
+func _weich() -> void:
+	var lp = main.local_player
+	var j := _anderer()
+	var tp: Vector3 = main.tree_pos(j)
+	lp.model.visible = true
+	if not lp.first_person:
+		lp.toggle_view()
+	lp.position = tp + Vector3(0, 0.1, main.tree_r(j) + 1.35)
+	lp.yaw = 0.0
+	lp.pitch = 0.0
+	lp.cam.current = true
+	lp.set_meta("autochop", true)
+	var bogen := Image.create(B.x * 4, B.y * 2, false, Image.FORMAT_RGB8)
+	await main.get_tree().create_timer(1.0).timeout
+	Engine.time_scale = 0.12
+	for k in 8:
+		await _hol(bogen, k)
+		var t := 0.0
+		while t < 0.09:
+			await main.get_tree().process_frame
+			t += main.get_process_delta_time()
+	Engine.time_scale = 1.0
+	lp.remove_meta("autochop")
+	bogen.save_png("user://snap_weich_bogen.png")
+
+
+func _anderer() -> int:
+	for i in main.t_pos.size():
+		if i != baum and main.t_zone[i] == main.t_zone[baum] and main.t_size[i] == 2 and main.t_state[i] == 0:
+			return i
+	return baum
+
+
+func _funde() -> void:
+	var bogen := Image.create(B.x * 4, B.y * 2, false, Image.FORMAT_RGB8)
+	kam.current = true
+	var schon := {}
+	var n := 0
+	for i in main.t_pos.size():
+		var f: int = main.hs.fund(i)
+		if f < 0 or schon.has(f) or main.t_state[i] != 0:
+			continue
+		schon[f] = true
+		var l: Transform3D = main.hs._fund_lage(i)
+		var aus := -l.basis.z
+		var weg := PackedInt32Array()
+		for j in main.t_pos.size():
+			if j != i and main.tree_pos(j).distance_to(main.tree_pos(i)) < 8.0:
+				weg.append(j)
+		main.set_tree_states(weg, 2)
+		main.local_player.position = main.tree_pos(i) + aus * 6.0 + aus.cross(Vector3.UP) * 3.0 + Vector3(0, 0.3, 0)
+		kam.position = l.origin + aus * 2.3 + aus.cross(Vector3.UP) * 1.2 + Vector3(0, 0.2, 0)
+		kam.look_at(l.origin)
+		await main.get_tree().create_timer(3.0).timeout
+		await _hol(bogen, n)
+		n += 1
+	bogen.save_png("user://snap_funde_bogen.png")
