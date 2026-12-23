@@ -14814,7 +14814,7 @@ func _parrot_visuals(delta: float) -> void:
 				pa.label.visible = false
 				pa.talk = randf_range(20.0, 45.0)
 			else:
-				_parrot_say(pa, PARROT_TALK[randi() % PARROT_TALK.size()])
+				_parrot_say(pa, funktionen.tierlehre.paco_satz())
 	for peer in parrots.keys():
 		if _player(peer) == null:
 			parrots[peer].node.queue_free()
