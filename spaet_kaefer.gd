@@ -470,7 +470,7 @@ func _ritt_pose() -> void:
 		f.bein_l.rotation.x = -1.25
 		f.bein_r.rotation.x = -1.25
 	var v := bei_m(118.0) - bei_m(114.0)
-	main._pose(bei_m(121.0) + v.cross(Vector3.UP).normalized() * 1.7 + Vector3(0, 0.6, 0), bei_m(106.0), 0.05)
+	main._pose(bei_m(110.5) + v.cross(Vector3.UP).normalized() * 1.7 + Vector3(0, 0.6, 0), bei_m(100.0), 0.05)
 	await get_tree().create_timer(0.35).timeout
 
 
