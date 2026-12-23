@@ -1052,18 +1052,10 @@ update_script_paths_documentation: begin: Updating scripts documentation steps: 
 	update_script_paths_documentation: step 21: bandsuche.gd
 	update_script_paths_documentation: step 22: bandtour.gd
 	update_script_paths_documentation: step 23: bau6.gd
-SCRIPT ERROR: Parse Error: Expected expression as dictionary key.
-          at: GDScript::reload (res://baustellen.gd:24)
-ERROR: Failed to load script "res://baustellen.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 24: baustellen.gd
 	update_script_paths_documentation: step 25: bauwerk.gd
 	update_script_paths_documentation: step 26: begegnung.gd
 	update_script_paths_documentation: step 27: berufe.gd
-SCRIPT ERROR: Parse Error: Expected expression as the function argument.
-          at: GDScript::reload (res://beute.gd:313)
-ERROR: Failed to load script "res://beute.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 28: beute.gd
 	update_script_paths_documentation: step 29: biber.gd
 	update_script_paths_documentation: step 30: bienen.gd
@@ -1079,14 +1071,6 @@ ERROR: Failed to load script "res://beute.gd" with error "Parse error".
 	update_script_paths_documentation: step 40: campjahr.gd
 	update_script_paths_documentation: step 41: campleben.gd
 	update_script_paths_documentation: step 42: campleute.gd
-SCRIPT ERROR: Parse Error: Could not resolve script "res://baustellen.gd".
-          at: GDScript::reload (res://campmitte.gd:15)
-SCRIPT ERROR: Parse Error: Cannot infer the type of "BAUSTELLEN" constant because the value doesn't have a set type.
-          at: GDScript::reload (res://campmitte.gd:15)
-SCRIPT ERROR: Parse Error: Could not resolve script "res://baustellen.gd".
-          at: GDScript::reload (res://campmitte.gd:219)
-ERROR: Failed to load script "res://campmitte.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 43: campmitte.gd
 	update_script_paths_documentation: step 44: campmusik.gd
 	update_script_paths_documentation: step 45: campschau.gd
@@ -1207,10 +1191,6 @@ ERROR: Failed to load script "res://campmitte.gd" with error "Parse error".
 	update_script_paths_documentation: step 160: looks.gd
 	update_script_paths_documentation: step 161: luecken.gd
 	update_script_paths_documentation: step 162: lustig.gd
-SCRIPT ERROR: Parse Error: Expected expression as the function argument.
-          at: GDScript::reload (res://main.gd:5407)
-ERROR: Failed to load script "res://main.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 163: main.gd
 	update_script_paths_documentation: step 164: megagesicht.gd
 	update_script_paths_documentation: step 165: meinbaum.gd
@@ -1327,10 +1307,6 @@ ERROR: Failed to load script "res://main.gd" with error "Parse error".
 	update_script_paths_documentation: step 276: trampolin.gd
 	update_script_paths_documentation: step 277: trupp.gd
 	update_script_paths_documentation: step 278: tutlauf.gd
-SCRIPT ERROR: Parse Error: Unexpected "VCS conflict marker" in class body.
-          at: GDScript::reload (res://tutorial.gd:25)
-ERROR: Failed to load script "res://tutorial.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
 	update_script_paths_documentation: step 279: tutorial.gd
 	update_script_paths_documentation: step 280: ui_seele.gd
 	update_script_paths_documentation: step 281: ui_werte.gd
