@@ -132,6 +132,8 @@ static func posen(main: Node, vorn: String) -> void:
 		if f:
 			f.free()
 	main.shot_posen.append([vorn + "_kopien", func():
+		if not "--englisch" in OS.get_cmdline_user_args():
+			main.SPRACHE.setzen(0)
 		KOPIE.ordner = "user://kopien_bild"
 		DirAccess.make_dir_recursive_absolute(KOPIE.ordner)
 		var prog := {}
