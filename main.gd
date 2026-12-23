@@ -2438,9 +2438,9 @@ func _detail_tex(sm: StandardMaterial3D, glatt := false) -> void:
 
 
 ## Update 130: "gemalt": jedes Teil oben hell und warm, unten dunkler (wie im Probebild), als Vertex-Farbe.
+## Seit Update 173 macht das schon modell_import.gd, hier landen nur noch Modelle ohne diesen Import.
 ## Das Mesh bleibt dasselbe Objekt (nur neu befüllt), damit alle, die es schon halten, den Mix auch zeigen.
-const MIX_OBEN := Color(1.0, 0.97, 0.9)
-const MIX_UNTEN := Color(0.58, 0.58, 0.64)
+const Mix := preload("res://mixfarben.gd")
 
 
 func mix_mesh(me: Mesh) -> void:
@@ -2449,8 +2449,6 @@ func mix_mesh(me: Mesh) -> void:
 		return
 	am.set_meta("mix", true)
 	var ab := am.get_aabb()
-	var lo: float = ab.position.y
-	var h: float = maxf(ab.size.y, 0.05)
 	var flaechen := []
 	for si in am.get_surface_count():
 		flaechen.append([am.surface_get_primitive_type(si), am.surface_get_arrays(si), am.surface_get_material(si), am.surface_get_name(si)])
@@ -2458,14 +2456,7 @@ func mix_mesh(me: Mesh) -> void:
 	am.shadow_mesh = null  # das importierte Schatten-Netz ist gepackt und passt nicht mehr: gab große schwarze Löcher (nur Forward+)
 	for f in flaechen:
 		var arr: Array = f[1]
-		var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
-		var alt = arr[Mesh.ARRAY_COLOR]
-		var cs := PackedColorArray()
-		cs.resize(vs.size())
-		for i in vs.size():
-			var c := MIX_UNTEN.lerp(MIX_OBEN, smoothstep(0.0, 1.0, (vs[i].y - lo) / h))
-			cs[i] = c * alt[i] if alt != null and alt.size() == vs.size() else c
-		arr[Mesh.ARRAY_COLOR] = cs
+		arr[Mesh.ARRAY_COLOR] = Mix.farben(arr, ab)
 		am.add_surface_from_arrays(f[0], arr)
 		var si := am.get_surface_count() - 1
 		am.surface_set_name(si, f[3])
