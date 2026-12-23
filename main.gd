@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 174  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 175  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -5710,6 +5710,7 @@ func _update_goal() -> void:
 			"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.",
 			"Tipp: Schau ein Ding an. Goldener Rand: [E] geht. Grauer Rand: geht gerade nicht, der Grund steht darüber.",
 			"Tipp: [Tab] öffnet deinen Rucksack: Sache anklicken = benutzen, Rechtsklick = verkaufen. Was du essen kannst, hängt am Gürtel.",
+			"Tipp: Drück auf der Holztafel bei Verbessern auf einen Eintrag, dann zeigen dir gelbe Pfeile den Weg dorthin.",
 			"Tipp: [Z] holt die Holztafel raus: Preise, Helfer rufen, Affen-Kurier fürs Holz und der Heimweg. Damit musst du weniger rennen.",
 			"Tipp: [O] zeigt deine Werte, [L] deine Aufgaben. Noch mal drücken macht das Fenster wieder zu.",
 			"Tipp: Jeder gefällte Baum gibt Erfahrung fürs Holzfäller-Level (bis 50). Jede neue Zone braucht ein Level, Zone 2 ab Level 2, Zone 10 ab Level 18.",

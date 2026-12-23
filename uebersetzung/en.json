@@ -6510,7 +6510,6 @@
 "Verbessern: 1 Sache geht jetzt!": "Upgrade: 1 thing ready now!",
 "Was kann ich verbessern?": "What can I upgrade?",
 "Alles gekauft! In der nächsten Zone geht es weiter.": "All bought! More in the next zone.",
-"Goldene kannst du jetzt bezahlen:": "You can afford the golden ones now:",
 "Jetzt verbessern!": "Upgrade now!",
 "%d weitere": "%d more",
 "Spar auf: %s": "Save up for: %s",
@@ -10795,5 +10794,11 @@
 "[E] Mit Opa tanzen": "[E] Dance with Grandpa",
 "[E] Murmel einwerfen": "[E] Drop in a marble",
 "Schau in den Krater": "Look into the crater",
-"Da summt etwas.": "Something is humming in there."
+"Da summt etwas.": "Something is humming in there.",
+"Drück auf etwas, dann zeigen dir Pfeile den Weg. Goldene kannst du jetzt bezahlen:": "Tap one and arrows will show you the way. You can afford the golden ones now:",
+"Pfeile sind an. Noch mal drücken: aus": "Arrows are on. Tap again: off",
+"Alles klar, keine Pfeile mehr.": "All right, no more arrows.",
+"Folge den gelben Pfeilen.": "Follow the yellow arrows.",
+"Folge den gelben Pfeilen. Dein Geld reicht noch nicht.": "Follow the yellow arrows. You don't have enough money yet.",
+"Tipp: Drück auf der Holztafel bei Verbessern auf einen Eintrag, dann zeigen dir gelbe Pfeile den Weg dorthin.": "Tip: On the wooden tablet, tap an entry under Upgrades and yellow arrows will show you the way."
 }

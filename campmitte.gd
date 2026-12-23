@@ -43,6 +43,7 @@ var fenster_art := ""
 var viertel := 0
 var such := ""              # Name im Plan, wohin die Pfeile zeigen
 var such_ort := Vector3.INF
+var wunsch := {}            # Update 176: angetippter Eintrag aus "Verbessern" (raten.liste), dann ist such der Name davon
 var kamera: SubViewport
 var heute_t := 0.0
 var farb_stand := ""
@@ -226,9 +227,19 @@ func _station(k: String) -> bool:
 
 
 func suchen(k: String) -> void:
+	wunsch = {}
 	such = k
 	such_ort = vor_ort(k)
 	main.notify_local("Folge den gelben Pfeilen: %s." % tr(str(LP.PLAN[k][5])))
+
+
+## Update 176 (Adrian: "man soll raufdrücken können und hingeführt werden"): e aus raten.liste. Noch mal dasselbe antippen hört auf.
+func fuehren(e: Dictionary) -> void:
+	var stopp: bool = wunsch.get("id", "") == e.id
+	wunsch = {} if stopp else e.duplicate()
+	such = "" if stopp else str(e.ort)
+	such_ort = main._flat(e.pos)
+	main.notify_local("Alles klar, keine Pfeile mehr." if stopp else "Folge den gelben Pfeilen: %s." % tr(such))
 
 
 ## Punkt auf der Straße vor einem Ort
@@ -239,8 +250,10 @@ static func vor_ort(k: String) -> Vector3:
 
 ## Nächster Punkt für die Pfeile (raten.weg_ziel), INF = es wird nichts gesucht. Läuft über die Straßen statt durch Häuser.
 func ziel(p: Vector3) -> Vector3:
-	if such == "" or p.distance_to(LP.MITTE) > LP.AUSSEN_R + 25.0:
+	if such == "":
 		return Vector3.INF
+	if p.distance_to(LP.MITTE) > LP.AUSSEN_R + 25.0:
+		return such_ort if not wunsch.is_empty() else Vector3.INF  # von draußen erst mal geradeaus zum Camp
 	return ecke(p, such_ort)
 
 
@@ -350,8 +363,12 @@ func _takt() -> void:
 		return
 	if such != "" and main._flat(lp.global_position).distance_to(such_ort) < DA:
 		main.confetti_at(such_ort + Vector3(0, 2.0, 0))
-		main.notify_local("Da ist es: %s!" % tr(str(LP.PLAN[such][5])))
+		main.notify_local("Da ist es: %s!" % tr(such if not wunsch.is_empty() else str(LP.PLAN[such][5])))
 		such = ""
+		wunsch = {}
+	elif not wunsch.is_empty() and not main.raten.liste.any(func(e): return e.id == wunsch.id):  # schon gekauft
+		such = ""
+		wunsch = {}
 	heute_t -= 0.5
 	if heute_t <= 0.0 and (orte.VorherHeute as Node3D).visible and fk.nah(orte.VorherHeute, 14.0):
 		heute_t = HEUTE_TAKT
@@ -485,6 +502,14 @@ func selbsttest() -> Array:
 				p = p.move_toward(ecke(p, z), 1.0)
 			if p.distance_to(z) > 1.5:
 				f.append("suche %s von %s endet bei %s" % [k, start, p])
+	main.raten.rechnen()
+	for e in main.raten.liste.slice(0, 3):  # Verbessern antippen: Pfeile an, noch mal antippen: Pfeile aus
+		fuehren(e)
+		if ziel(LP.MITTE + Vector3(300, 0, 0)) != main._flat(e.pos) or not str(main.hud2.quests.naechstes().id) in ["wunsch_" + e.id, "lumi"] and main.tutor.fertig():
+			f.append("fuehren %s" % e.id)
+		fuehren(e)
+		if such != "" or not wunsch.is_empty():
+			f.append("fuehren hoert nicht auf")
 	var vor: Dictionary = _farben().duplicate()
 	var lp = main.local_player
 	var ort: Vector3 = lp.global_position

@@ -256,7 +256,8 @@ func _teil(n: Node3D, mesh: Mesh, m: Material, pos: Vector3) -> void:
 ## Rucksack voll: Pfeile laufen am Boden zum nächsten Verkaufs-Kreis
 func _pfeile(p: Vector3, delta: float, draussen: bool) -> void:
 	var ziel := Vector3.INF
-	if draussen and main.carry.get(main._my_id(), 0) >= main.bag_cap() and main.overlay_kind == "":
+	var wahl: bool = main.funktionen and main.funktionen.campmitte and not main.funktionen.campmitte.wunsch.is_empty()  # selbst gewählt geht vor
+	if draussen and not wahl and main.carry.get(main._my_id(), 0) >= main.bag_cap() and main.overlay_kind == "":
 		for k in liste:
 			if k.art == "geld" and k.id != "hafen" and (k.pos as Vector3).distance_to(p) < ziel.distance_to(p):
 				ziel = k.pos

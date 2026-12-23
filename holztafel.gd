@@ -491,12 +491,15 @@ func _besser(b: VBoxContainer) -> void:
 	if main.raten.liste.is_empty():
 		_text(b, "Alles gekauft! In der nächsten Zone geht es weiter.", 30, INK, true)
 		return
-	_text(b, "Goldene kannst du jetzt bezahlen:", 24)
+	_text(b, "Drück auf etwas, dann zeigen dir Pfeile den Weg. Goldene kannst du jetzt bezahlen:", 24)
+	var cm: Node = main.funktionen.campmitte
 	for e in main.raten.liste.slice(0, BESSER_ZEILEN):
 		var p := PanelContainer.new()
 		p.add_theme_stylebox_override("panel", main.guistil.kachel_sb("card_max" if e.geht else "card"))
 		b.add_child(p)
+		var laeuft: bool = cm.wunsch.get("id", "") == e.id
 		var h := HBoxContainer.new()
+		h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		h.add_theme_constant_override("separation", 12)
 		p.add_child(h)
 		var i := _bild(h, e.icon, 46)
@@ -506,11 +509,32 @@ func _besser(b: VBoxContainer) -> void:
 		v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		h.add_child(v)
 		_text(v, e.name, 25, INK, true, false)
-		_text(v, "%s · %s" % [tr(e.text), tr(e.ort)], 19, INK, false, false)
+		_text(v, "Pfeile sind an. Noch mal drücken: aus" if laeuft else "%s · %s" % [tr(e.text), tr(e.ort)], 19, INK, false, false)
 		var g := _text(h, main.fmt(e.preis), 27, GRUEN if e.geht else INK, true, false)
 		g.autowrap_mode = TextServer.AUTOWRAP_OFF
 		g.size_flags_horizontal = Control.SIZE_SHRINK_END
 		g.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_weg_knopf(p, e)
+
+
+## Update 176: die ganze Zeile ist ein Knopf und führt hin
+func _weg_knopf(p: PanelContainer, e: Dictionary) -> void:
+	var k := Button.new()
+	for s in ["normal", "disabled"]:
+		k.add_theme_stylebox_override(s, StyleBoxEmpty.new())
+	for s in ["hover", "pressed", "hover_pressed", "focus"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(1, 1, 1, 0.0 if s == "focus" else 0.28)
+		sb.border_color = Color(0.45, 0.24, 0.08)
+		sb.set_border_width_all(4)
+		sb.set_corner_radius_all(10)
+		sb.set_expand_margin_all(6)
+		k.add_theme_stylebox_override(s, sb)
+	k.pressed.connect(func():
+		main.play_sfx("pop", null, -8.0, 1.1)
+		main.open_overlay("")
+		main.funktionen.campmitte.fuehren(e))
+	p.add_child(k)
 
 
 # ---------------------------------------------------------------- Fotos
