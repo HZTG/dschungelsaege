@@ -870,17 +870,24 @@ func selbsttest() -> Array:
 		for p in main._truck_spots(z):
 			if frei_halten(p, 5.0):
 				f.append("bahn: Laster im Weg %s" % p)
-	var tq: float = lerpf(main.ZR[1], main.ZR[2], 0.6)  # TEMP
-	var tp: Vector3 = main._at_q(main.trail_angle(0, tq), tq)
-	var tn := [0, 0]
-	for i in 3000:
-		var tw := randf() * TAU
-		var tt: Vector3 = tp + Vector3(cos(tw), 0, sin(tw)) * randf_range(8.0, 13.0)
-		if main.funktionen.zonenleute._frei(tt, 0.6, main.zone_at(tt)):
-			tn[0] += 1
-		elif frei_halten(tt):
-			tn[1] += 1
-	print("TEMPSCHWEIN ", tn, " ", tp)
+	var tm: Array = d.spaet._meiden(3) + d.ecken.kreise() + d.wald.kreise()  # TEMP
+	tm.append([main.funktionen.zonenleute.ort(3).p, 5.0])
+	for tk in d.neu._plaetze:
+		if tk.x != 3:
+			tm.append([d.neu._plaetze[tk].p, tk.y / 10.0 + 14.0])
+	var tl := []
+	for tx in range(-60, 61):
+		for tz in range(-60, 61):
+			var tp: Vector3 = d.neu.FEST[3] + Vector3(tx, 0, tz)
+			if main.zone_at(tp) != 3 or main._on_trail(tp, 8.8) or d.frei_halten(tp) or frei_halten(tp, 5.4):
+				continue
+			var lu: float = d.neu._luft(tp, 6.2)
+			for mm in tm:
+				lu = minf(lu, main._flat(tp).distance_to(main._flat(mm[0])) - float(mm[1]) - 6.2)
+			if lu > -0.6:
+				tl.append([snappedf(tp.distance_to(d.neu.FEST[3]), 0.1), snappedf(lu, 0.01), tp, main._on_trail(tp, 28.0)])
+	tl.sort_custom(func(ta, tb): return ta[0] < tb[0])
+	print("TEMPPLATZ alt ", d.neu._luft(d.neu.FEST[3], 6.2), " neu ", tl.slice(0, 25))
 	for z in d.neu.FEST:  # die festen Plätze aus Update 168
 		if frei_halten(d.neu.FEST[z], 3.0):
 			f.append("bahn: Waldneu-Platz in Zone %d liegt auf der Strecke" % z)

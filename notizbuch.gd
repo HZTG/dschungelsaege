@@ -34,6 +34,8 @@ func umschalten() -> bool:
 
 func auf(teil: int) -> void:
 	main.open_overlay("")
+	if _buch().aktiv:
+		_buch().zu()
 	var marken: Array = range(TEILE.size()).map(func(i): return [TEILE[i][0], i * 2])
 	marken.append(["Groß", _gross])
 	_buch().zeigen(EINBAND, TEILE.size() * 2, _seite, marken, teil * 2)

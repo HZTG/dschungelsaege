@@ -14,8 +14,8 @@ const LAG := Basis(Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, -1, 0))   # a
 const NEU := Basis(Vector3(0, 1, 0), Vector3(0, 0, -1), Vector3(-1, 0, 0))   # auf der Seite, Kopf zum Weg, Gesicht ins Tal
 ## [Sekunde, Drehung, Ort der Hüfte, Rumpf vor/zurück, Kopf (Grad), Arm L, Ellbogen L, Arm R, Ellbogen R, Bein L, Knie L, Bein R, Knie R, Mund]
 static var STELLEN := [
-	[0.0, LAG, Vector3(-3.5, 2.9, -11), 0.0, Vector3(-6, 0, 0), Vector3(-14, 0, -12), 4.0, Vector3(-14, 0, 12), 4.0, 24.5, -114.5, 28.0, -118.0, 0.25],
-	[3.0, LAG, Vector3(-3.5, 2.9, -11), 0.0, Vector3(-24, 25, 0), Vector3(-14, 0, -12), 4.0, Vector3(40, 0, 20), 70.0, 24.5, -114.5, 28.0, -118.0, 0.7],
+	[0.0, LAG, Vector3(-3.5, 2.0, -11), 0.0, Vector3(-6, 0, 0), Vector3(-14, 0, -12), 4.0, Vector3(-14, 0, 12), 4.0, 39.0, -129.0, 42.0, -132.0, 0.25],
+	[3.0, LAG, Vector3(-3.5, 2.0, -11), 0.0, Vector3(-24, 25, 0), Vector3(-14, 0, -12), 4.0, Vector3(40, 0, 20), 70.0, 39.0, -129.0, 42.0, -132.0, 0.7],
 	[6.0, Basis(Vector3.UP, PI * 0.5), Vector3(-3.5, 2.4, -9.5), -8.0, Vector3(0, 0, 0), Vector3(-20, 0, -14), 10.0, Vector3(-20, 0, 14), 10.0, 88.0, -4.0, 86.0, -2.0, 0.5],
 	[9.0, Basis(Vector3.UP, PI * 0.25), Vector3(-1.5, 4.6, -5), -38.0, Vector3(30, 0, 0), Vector3(50, 0, -10), 20.0, Vector3(50, 0, 10), 20.0, 92.0, -122.0, 80.0, -112.0, 0.3],
 	[11.5, Basis(), Vector3(0, 8.9, -2), 0.0, Vector3(0, 0, 0), Vector3(0, 0, -10), 12.0, Vector3(0, 0, 10), 12.0, 0.0, 0.0, 0.0, 0.0, 0.3],
@@ -26,7 +26,7 @@ static var STELLEN := [
 	[23.0, Basis(Vector3.UP, PI * 0.5), Vector3(-4, 8.8, 0), -4.0, Vector3(0, 0, 0), Vector3(18, 0, -10), 15.0, Vector3(-18, 0, 10), 15.0, -20.0, -18.0, 24.0, -8.0, 0.25],
 	[25.0, Basis(Vector3.UP, PI * 0.98), Vector3(-9.8, 8.9, 1), 0.0, Vector3(0, 0, 0), Vector3(0, 0, -10), 12.0, Vector3(0, 0, 10), 12.0, 0.0, 0.0, 0.0, 0.0, 0.25],
 	[28.0, Basis(Vector3.UP, PI * 0.98), Vector3(-9.8, 2.5, 1.5), 0.0, Vector3(-8, 0, 0), Vector3(-15, 0, -14), 10.0, Vector3(-15, 0, 14), 10.0, 88.0, -4.0, 86.0, -2.0, 0.9],
-	[31.0, NEU, Vector3(-10.4, 3.9, 1.8), 0.0, Vector3(-10, 0, 0), Vector3(150, 0, 8), 45.0, Vector3(34, 0, -58), 26.0, 38.0, -62.0, 62.0, -84.0, 0.25],
+	[31.0, NEU, Vector3(-10.4, 3.5, 1.8), 0.0, Vector3(-10, 0, 0), Vector3(150, 0, 8), 45.0, Vector3(34, 0, -58), 26.0, 38.0, -62.0, 62.0, -84.0, 0.25],
 ]
 const LACHEN := ["Hihi!", "Hihihi! Nicht da!", "Hahaha! Aufhören!", "HOHOHO! Wer kitzelt mich?", "HAHAHA! Ist ja gut, ich steh auf!"]
 
