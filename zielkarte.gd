@@ -50,13 +50,13 @@ func naechstes() -> Dictionary:
 			return s
 	if int(m.carry.get(m._my_id(), 0)) >= m.bag_cap():
 		return _z("voll", "st_muehle", "Dein Rucksack ist voll", "Bring das Holz zu einem grünen Kreis und verkauf es.", m.hud2.abgabe(pp), "Abgabe", true)
+	var merk: Dictionary = m.funktionen.gepaeck.gemerkt()  # Update 162: was man sich selbst gemerkt hat, geht vor
+	if not merk.is_empty():
+		return merk
 	if m.kunden:
 		var kf: Dictionary = m.kunden.wartet_auf_mich()
 		if not kf.is_empty():
 			return _z("kunde", "st_schreinerei", "%s wartet auf dich" % m.KUNDEN[kf.k].n, "Gib das Möbel an der Schreinerei ab.", kf.n.global_position, "Kunde", true)
-	var merk: Dictionary = m.funktionen.gepaeck.gemerkt()  # Update 162: was man sich selbst gemerkt hat, geht vor
-	if not merk.is_empty():
-		return merk
 	var nz: int = m.unlocked_zone + 1
 	var ende: bool = m.unlocked_zone >= m.MAX_ZONE
 	var lf: int = 0 if ende else m.lvl_fehlt(nz)

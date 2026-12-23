@@ -17,7 +17,9 @@ var zuletzt := ""
 func bauen() -> void:
 	if headless:
 		return
-	blase = fk.blase(self, 0.0)
+	var halter := Node3D.new()
+	add_child(halter)
+	blase = fk.blase(halter, 0.0)
 	blase.font_size = 30
 	blase.no_depth_test = false
 	stimme = AudioStreamPlayer3D.new()
@@ -181,3 +183,12 @@ func selbsttest() -> Array:
 	if _brabbeln().size() < 20000:
 		f.append("gerede stumm")
 	return f
+
+
+func posen() -> void:
+	main.shot_posen.append(["gerede", func():
+		main.open_overlay("")
+		var n: Node3D = main.funktionen.museum.kurator.n
+		var v: Vector3 = n.global_basis.z.normalized()
+		main._pose(main._flat(n.global_position) + v * 3.0 + Vector3(0, 0.1, 0), n.global_position + Vector3(0, 1.6, 0), 0.05)
+		sagt(n, tr("Schon %d Mützen weg. Diese Affen!") % 3, 30.0)])

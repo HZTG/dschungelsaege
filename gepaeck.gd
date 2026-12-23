@@ -293,6 +293,8 @@ func fill() -> void:
 	bh.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	oben.add_child(bh)
 	g.balken(bh, c, main.bag_cap(), tr("Holz auf dem Rücken: %d / %d") % [c, main.bag_cap()], Color(0.95, 0.68, 0.22))
+	for l in bh.find_children("*", "Label", true, false):  # steht auf dunklem Holz, nicht auf Papier
+		l.add_theme_color_override("font_color", Color(1, 0.93, 0.75))
 	var v := verkaufbar()
 	var vk: Button = g.knopf(oben, tr("Alles verkaufen: %s Geld") % main.fmt(v[1]), int(v[0]) > 0, func(): main.uiw.req_alles.rpc_id(1, _behalten()))
 	vk.tooltip_text = tr("Was ein Schloss hat, behältst du.")
@@ -425,22 +427,21 @@ func _genau(k: String) -> void:
 	var it: Dictionary = main.ITEMS[k]
 	var n := int(main.my_inv.get(k, 0))
 	var v: VBoxContainer = g.blatt(rechts)
-	var m: Control = g.medaillon("item_" + k, g.GOLD, 112)
-	m.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	v.add_child(m)
-	var na: Label = g._label(v, tr(it.name), 26, g.INK, true)
-	na.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var o := _zeile(v)
+	o.add_child(g.medaillon("item_" + k, g.GOLD, 76))
+	var na: Label = g._label(o, tr(it.name), 24, g.INK, true)
 	na.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	na.custom_minimum_size.x = 300
+	na.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	na.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var w: Array = WOHER.get(k, [])
 	var t := tr("Du hast [b]%d[/b]. Ein Stück bringt [b]%s Geld[/b].") % [n, main.fmt(main.item_value(k))]
 	if it.use != "":
-		t += "\n\n[color=#2f7a1f][b]" + tr(it.use) + "[/b][/color]"
+		t += "\n[color=#2f7a1f][b]" + tr(it.use) + "[/b][/color]"
 	if w.size() > 2:
-		t += "\n\n" + tr(w[2])
+		t += "\n" + tr(w[2])
 	if w.size() > 0:
-		t += "\n\n[color=#6b4a1e]" + tr(w[0]) + "[/color]"
-	g.absatz(v, t, 18)
+		t += "\n[color=#6b4a1e]" + tr(w[0]) + "[/color]"
+	g.absatz(v, t, 17)
 	if n > 0:
 		if it.use != "":
 			g.knopf(v, main.hotbar.verb(k), true, func(): main.hotbar.nutzen(k)).size_flags_horizontal = Control.SIZE_EXPAND_FILL
