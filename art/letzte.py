@@ -362,7 +362,7 @@ BH = 9.0
 n = neu(580)
 for i in range(28):
     w = i * 360 / 28; d = P(w, 1); q = Vector((d.y, -d.x, 0)); brett(n, P(w, 6.5, BH), q, d, HOCH, (1.42, 3.4, .18), hell(HOLZ, random.uniform(.84, 1.15)))
-for i in range(12): w = i * 30 + 8; stange(n, P(w, 4.6, BH - 3.0), P(w, 7.7, BH - .1), .22, HOLZ2)
+for w in range(38, 338, 30): stange(n, P(w, 4.6, BH - 3.0), P(w, 7.7, BH - .1), .22, HOLZ2)   # vorne frei: da sind die Augen
 for i in range(14): w = i * 360 / 14; stange(n, P(w, 7.95, BH), P(w, 7.95, BH + 1.15), .1, RINDE)
 for h in (.55, 1.08): n.rohr([P(i * 12, 7.95, BH + h) for i in range(31)], [.05] * 31, 4, SEIL, False)
 fertig(n, "BHaus0")
