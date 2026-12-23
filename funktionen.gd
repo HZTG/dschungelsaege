@@ -821,6 +821,15 @@ func _geld_test() -> Array:
 				g += n[a] * n[b] * (5.0 if a >= 100 else 2.0) / 46656.0
 	if g >= 1.0 or g < 0.9:
 		f.append("Willi zahlt %.3f je Einsatz" % g)
+	var brett: int = main.prog.get("bretter", 0)  # Säger: Bretter machen den Ausbau höchstens 12 % billiger und gelten nur einmal
+	main.prog["bretter"] = 0
+	var voll: float = main.helfer2.rabatt()
+	main.prog["bretter"] = 999
+	var billig: float = main.helfer2.rabatt()
+	main.helfer2.verbauen(1)
+	if voll != 1.0 or not is_equal_approx(billig, 0.88) or main.helfer2.rabatt() != 1.0:
+		f.append("Säger-Bretter: %.2f, %.2f, danach %.2f" % [voll, billig, main.helfer2.rabatt()])
+	main.prog["bretter"] = brett
 	main.prog.erase("tag_limit")
 	main.money = 0.0
 	for i in 8:
