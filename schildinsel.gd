@@ -46,9 +46,15 @@ var geschichte := 0
 func nahe() -> float:
 	if zwang >= 0.0:
 		return zwang
-	if not main.inseln_open() or posmod(d.klima.tage(), JEDEN) != TAG:
+	if not main.inseln_open():
 		return 0.0
 	var u: float = main.day_time
+	var tag: int = d.klima.tage()
+	if d.insel.runde.an("nacht"):  # dort gibt es keinen Tag: sie kommt am Abend und bleibt bis zum Morgen
+		var v := fposmod(u - 0.82, 1.0) / 0.42
+		return smoothstep(0.02, 0.12, v) * (1.0 - smoothstep(0.88, 0.98, v)) if posmod(tag + int(u > 0.5), JEDEN) == TAG else 0.0
+	if posmod(tag, JEDEN) != TAG:
+		return 0.0
 	return smoothstep(KOMMT.x, KOMMT.y, u) * (1.0 - smoothstep(GEHT.x, GEHT.y, u))
 
 
@@ -275,6 +281,14 @@ func selbsttest() -> Array:
 		main.day_time = e[0]
 		if not is_equal_approx(nahe(), e[1]):
 			f.append("schildinsel um %.2f: %.2f" % [e[0], nahe()])
+	var runde: Dictionary = main.prog.get("runde", {})
+	main.prog["runde"] = {"an": ["nacht"]}
+	for e in [[5, 0.82, 0.0], [5, 0.95, 1.0], [6, 0.1, 1.0], [6, 0.24, 0.0], [6, 0.95, 0.0]]:
+		main.prog["klima"] = {"tage": e[0]}
+		main.day_time = e[1]
+		if not is_equal_approx(nahe(), e[2]):
+			f.append("schildinsel bei Nur Nacht, Tag %d um %.2f: %.2f" % [e[0], e[1], nahe()])
+	main.prog["runde"] = runde
 	main.prog["klima"] = {"tage": 7}
 	main.day_time = 0.5
 	if nahe() > 0.0:
