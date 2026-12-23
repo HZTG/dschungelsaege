@@ -311,7 +311,7 @@ func fill() -> void:
 	var g: Node = main.guistil
 	var body: VBoxContainer = main.overlay_body
 	main.overlay_title.text = "EIGENE FLAGGE"
-	var gr := clampi(int((main.ui_root.size.y / main.menu_s() - 470.0) / H), 13, 30)
+	var gr := clampi(int((main.ui_root.size.y / g.groesse() - 480.0) / H), 13, 30)
 	var fr: GridContainer = g.raster(body, FARBEN.size())  # die Farben stehen über dem Bild, damit sie auch auf kleinen Bildschirmen zu sehen sind
 	var rahmen: PanelContainer = main._card(body)
 	rahmen.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

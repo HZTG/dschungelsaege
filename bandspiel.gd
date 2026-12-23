@@ -123,14 +123,14 @@ static func anschlag(m: int) -> float:
 
 
 func _klang(pls: Array, w: int, snd: String, hoehe: float, db: float, dauer: int) -> void:
-	if pls.is_empty() or not main.sfx.has(snd) or float(main.cfg.sfx) <= 0.0:
+	if pls.is_empty() or not main.sfx.has(snd):
 		return
 	_pl[w] = (int(_pl.get(w, 0)) + 1) % pls.size()
 	juke.halte(pls[_pl[w]], main.sfx[snd], hoehe, db, dauer)
 
 
 func _gehalten(pls: Array, w: int, key: int, db: float, dauer: int) -> void:
-	if pls.is_empty() or float(main.cfg.sfx) <= 0.0:
+	if pls.is_empty():
 		return
 	_pl[w] = (int(_pl.get(w, 0)) + 1) % pls.size()
 	var k: Array = juke.klang(key)
