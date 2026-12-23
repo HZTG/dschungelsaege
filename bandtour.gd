@@ -207,7 +207,7 @@ func hindernis(z: int) -> String:
 	if z > int(main.unlocked_zone):
 		return "Zone %d ist noch zu." % z
 	if heute_schon(z):
-		return "Dort hat die Band heute schon gespielt. Morgen freuen sie sich wieder."
+		return "Dort hat die Band heute schon gespielt. Ab Mitternacht (echte Uhr) freuen sie sich wieder."
 	if main.prog.get("bandpause", false):
 		return "Die Band macht gerade Pause. Schlag auf Bongos Trommel, dann spielt sie wieder."
 	if fk.konzert.phase != "" or fk.karaoke.phase != "" or fk.campfest.laeuft():

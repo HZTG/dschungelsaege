@@ -117,7 +117,7 @@ func fangen(s: int) -> void:
 		return
 	fang_ms[s] = ms
 	if not fk.heute_frei(s, "biberfisch", FANG_MAX):
-		main._tell(s, "Die Biber sagen: genug Fisch für heute. Morgen wieder!")
+		main._tell(s, "Die Biber sagen: genug Fisch für heute. Nach der Nacht im Camp gibt es neuen!")
 		return
 	fk.heute_plus(s, "biberfisch")
 	var it: String = "kugelfisch" if randf() < 0.2 else "fisch"
