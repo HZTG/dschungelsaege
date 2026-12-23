@@ -164,7 +164,7 @@ func _landeplatz() -> Vector3:
 		var r: float = main._eucl_c(o.weg) + randf_range(8.0, 22.0) * (1.0 if randf() < 0.5 else -1.0)
 		var a: float = main.trail_angle(o.k, r)
 		var p: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
-		if main.zone_at(p) == z and main._on_trail(p, 1.5):
+		if main.zone_at(p) == zn() and main._on_trail(p, 1.5):
 			return p
 	return o.weg
 
@@ -494,7 +494,7 @@ func selbsttest() -> Array:
 		f.append("schmiede ohne Stern")
 	bitte(1, "w_ruf", 0)
 	if stern_z != "faellt" or not main._on_trail(stern_o, 1.5) or main.zone_at(stern_o) != 23:
-		f.append("schmiede ruf %s" % stern_z)
+		f.append("schmiede ruf %s %s Weg %s Zone %d" % [stern_z, stern_o, main._on_trail(stern_o, 1.5), main.zone_at(stern_o)])
 	_stern(2.0)
 	bitte(1, "w_heb", 0)
 	if stern_z != "liegt":
