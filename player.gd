@@ -1234,7 +1234,7 @@ func _local_chop(delta: float) -> void:
 		if key_is_tree(key) and main.t_size[int(key.substr(1))] == 2:  # Update 158: dicke Bäume behalten die weiche Stelle, bis die Rinde platzt
 			weich_n += 1 if crit else 0
 			if weich_n < main.hs.WEICH_N:
-				weak_base = 1.3 + 0.3 * weich_n
+				weak_base = 1.6 + 0.3 * weich_n
 				return
 			weich_n = 0
 		_place_weak(info)
@@ -1303,7 +1303,7 @@ func _place_weak(info: Dictionary) -> void:
 	weak_nrm = nrm
 	weak.global_position = weak_pos
 	weak.look_at(weak_pos + nrm, Vector3.UP)
-	weak_base = 2.0 if big else (1.3 if key_is_tree(weak_key) and main.t_size[int(weak_key.substr(1))] == 2 else 1.0)
+	weak_base = 2.0 if big else (1.6 if key_is_tree(weak_key) and main.t_size[int(weak_key.substr(1))] == 2 else 1.25)
 	weak_ms = Time.get_ticks_msec()
 	_scale_weak()
 	main.faehig.zielauge(weak)

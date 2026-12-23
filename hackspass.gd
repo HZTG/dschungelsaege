@@ -9,7 +9,7 @@ extends Node
 
 const GLB := "res://models/sturbaum.glb"
 const WEICH_N := 3
-const WEICH_MULT := 1.5
+const WEICH_MULT := 1.3
 const MIT_MAX := 2
 const FUND_JEDER := 45
 ## [Modell, Sache, Anzahl, ab Zone]
@@ -179,7 +179,7 @@ func mitreissen(idx: int, dir: Vector3) -> Array:
 		if j == idx or main.t_state[j] != 0 or main.t_size[j] != 0 or main.t_zone[j] != main.t_zone[idx] or main._tz_locked(j) or (main.holz2 and main.holz2.ritz.has(j)):
 			continue
 		var q: Vector3 = main.tree_pos(j)
-		if q.distance_to(Geometry3D.get_closest_point_to_segment(q, a, b)) < main.tree_r(j) + main.tree_r(idx) * 0.5:
+		if q.distance_to(Geometry3D.get_closest_point_to_segment(q, a, b)) < (main.tree_r(j) + main.tree_r(idx) * 0.5) * 0.55:  # schmal: im Schnitt nimmt nur jeder dritte einen mit
 			weg.append(j)
 	return weg
 
