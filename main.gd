@@ -12038,7 +12038,7 @@ func _shot() -> void:
 	for ar in args:  # Update 160: --wald=tore|film|ausguck|mega|riesen|rast|wetter
 		if ar.begins_with("--wald=") and local_player:
 			draussen.wald.posen(ar.substr(7))
-	for a_rd in args:  # Update 181: --runden oder --runden=uhr,camp
+	for a_rd in args:  # Update 181: --runden oder --runden=rad,camp
 		if a_rd.begins_with("--runden") and local_player and draussen:
 			draussen.insel.runde.chor.posen(a_rd.trim_prefix("--runden").trim_prefix("=").split(",", false))
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
