@@ -55,6 +55,8 @@ func _process(delta: float) -> void:
 	if acc <= 0.0:
 		acc = 1.0
 		_lager()
+		if phase == "figur":  # die Büsche laden manchmal erst nach und nach
+			_busch_weg(main.local_player.global_position, 3.2)
 		if phase == "" and (neu or _gast_neu()):
 			_beginnen()
 	if phase == "warten" and not (main.menues and is_instance_valid(main.menues.lade_ebene)):
@@ -113,11 +115,14 @@ func erster_baum() -> int:
 	var bock: Vector3 = main._flat(main.station_pos.muehle)
 	var rand := []
 	var dicke := []
+	var tannen := []  # ihre Äste hängen bis zum Boden und verdecken alles
 	for i in main.t_pos.size():
 		if main.t_zone[i] != 1 or main.t_state[i] != 0:
 			continue
 		var d: float = main._dist_c(main.tree_pos(i))
-		if main.t_size[i] == 1 and d < main.ZR[0] + 14.0:  # der Wald beginnt etwa bei 77 m
+		if d < main.ZR[0] + 20.0 and main._edge_kind(i) == 2:
+			tannen.append(main.tree_pos(i))
+		elif main.t_size[i] == 1 and d < main.ZR[0] + 14.0:  # der Wald beginnt etwa bei 77 m
 			rand.append(i)
 		elif main.t_size[i] == 2 and d < main.ZR[0] + 28.0:
 			dicke.append(i)
@@ -132,10 +137,24 @@ func erster_baum() -> int:
 		for j in dicke:
 			dn = minf(dn, p.distance_to(main.tree_pos(j)))
 		s += dn
-		if s < bs and not main._tree_near(_vor(i, 3.6), 0.6) and not main._tree_near(_vor(i, 6.5), 0.8) and not main.LP.auf_strasse(_vor(i, 1.7), 1.0):
+		var steh := _vor(i, 2.5)
+		if s >= bs or tannen.any(func(q: Vector3) -> bool: return q.distance_to(steh) < 6.0):
+			continue
+		if s < bs and not _laterne(p, _vor(i, 6.5), 3.5) and not main._tree_near(_vor(i, 3.6), 0.6) and not main._tree_near(_vor(i, 6.5), 0.8) and not main.LP.auf_strasse(_vor(i, 1.7), 1.0):
 			bs = s
 			best = i
 	return best
+
+
+## Steht eine Laterne näher als r an der Strecke von a nach b?
+func _laterne(a: Vector3, b: Vector3, r: float) -> bool:
+	if main.viertel == null:
+		return false
+	for l in main.viertel.laternen_weg + main.viertel.laternen_fest:
+		var p: Vector3 = main._flat(l.origin)
+		if p.distance_to(Geometry3D.get_closest_point_to_segment(p, main._flat(a), main._flat(b))) < r:
+			return true
+	return false
 
 
 func _raus(i: int) -> Vector3:
@@ -151,11 +170,28 @@ func _hinstellen(zum_camp := false) -> void:
 	var lp = main.local_player
 	var p := _vor(baum, 1.7)
 	p.y = main._ground_y(p, 0.0) + 0.05
+	var d := _raus(baum) * (-1.0 if zum_camp else 1.0)
+	if not zum_camp and not lp.first_person and not lp.mob:  # die Kamera steht über der rechten Schulter: das Fadenkreuz soll auf dem Stamm liegen
+		p -= d.cross(Vector3.UP) * lp.spring.position.x
 	lp.global_position = p
 	lp.velocity = Vector3.ZERO
-	var d := _raus(baum) * (-1.0 if zum_camp else 1.0)
 	lp.yaw = atan2(-d.x, -d.z)
 	lp.pitch = -0.04
+	_busch_weg(p, 3.2)
+
+
+## Büsche rund um p verschwinden (nur bei dir), sonst steckt der Holzfäller mitten drin
+func _busch_weg(p: Vector3, r: float) -> void:
+	for mi in main.plants_root.get_children():
+		if not mi is MultiMeshInstance3D or mi.multimesh == null or mi.multimesh.instance_count == 0:
+			continue
+		var box: AABB = mi.global_transform * mi.get_aabb()
+		if p.x < box.position.x - r or p.x > box.end.x + r or p.z < box.position.z - r or p.z > box.end.z + r:
+			continue
+		for i in mi.multimesh.instance_count:
+			var t: Transform3D = mi.multimesh.get_instance_transform(i)
+			if main._flat(mi.global_transform * t.origin).distance_to(main._flat(p)) < r:
+				mi.multimesh.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), t.origin))
 
 
 # ================================================================ Eigener Holzfäller
@@ -307,15 +343,15 @@ func _film() -> void:
 	o.y = main._ground_y(o, 0.0)
 	var nord: Vector3 = main._flat(main.mega_pos() - o).normalized()
 	riese = _mega_bild()
-	riese.position = main._flat(o) + nord * 225.0
-	_opa_da(o, atan2(-u.x, -u.z))
+	riese.position += main._flat(o) + nord * 225.0
+	_opa_da(o, atan2(u.x, u.z))
 	var hin := func(t: float) -> Array:
-		if t < 6.0:  # Opa und seine Axt
-			var f := smoothstep(0.0, 6.0, t)
-			return [o + u * lerpf(3.1, 2.3, f) + re * lerpf(1.7, 1.0, f) + Vector3(0, lerpf(1.35, 1.6, f), 0), o + Vector3(0, 1.35, 0) + re * 0.25]
-		var g := smoothstep(6.0, 13.0, t)  # hinter ihm hoch, über den Wald bis zum Mega-Baum
-		var a: Vector3 = o - nord * lerpf(4.0, 11.0, g) + Vector3(0, lerpf(2.2, 25.0, g * g), 0) + nord.cross(Vector3.UP) * lerpf(1.3, 0.0, g)
-		var b: Vector3 = o + nord * 60.0 + Vector3(0, lerpf(14.0, 34.0, g), 0)
+		if t < 7.4:  # Opa und seine Axt, dahinter der Wald und du
+			var f := smoothstep(0.0, 6.5, t)
+			return [o - u * lerpf(3.3, 2.4, f) + re * lerpf(-1.7, -0.6, f) + Vector3(0, lerpf(1.35, 1.6, f), 0), o + Vector3(0, 1.35, 0) + re * 0.25]
+		var g := smoothstep(7.4, 13.0, t)  # Schnitt: über den Baumkronen, weit hinten der Mega-Baum
+		var a: Vector3 = o - nord * lerpf(4.0, 11.0, g) + Vector3(0, lerpf(19.0, 25.0, g), 0)
+		var b: Vector3 = o + nord * 60.0 + Vector3(0, lerpf(26.0, 48.0, g), 0)
 		if t > 13.5:  # und runter zu dir, genau in deinen Blick
 			var k := smoothstep(13.5, DAUER, t)
 			var c: Transform3D = lp.cam.global_transform
@@ -327,7 +363,7 @@ func _film() -> void:
 			if t > z[0]:
 				main.film.sagen(z[1])
 		var zeigt := smoothstep(6.2, 7.2, t)
-		(opa.n as Node3D).rotation.y = lerp_angle(atan2(-u.x, -u.z), atan2(-nord.x, -nord.z), smoothstep(5.2, 6.2, t))
+		(opa.n as Node3D).rotation.y = lerp_angle(atan2(u.x, u.z), atan2(-nord.x, -nord.z), smoothstep(5.2, 6.2, t))
 		_opa_arm(lerpf(1.15 + sin(t * 1.3) * 0.06, 1.75, zeigt), lerpf(-1.15, -1.55, zeigt))
 		(opa.kopf as Node3D).rotation.x = lerpf(-0.3, 0.1, smoothstep(2.5, 4.0, t))
 	main.film.szene(DAUER, hin, "", "", 99.0, tick, _film_aus)
@@ -336,11 +372,12 @@ func _film() -> void:
 func _film_aus() -> void:
 	phase = ""
 	riese.queue_free()
+	_busch_weg(main.local_player.global_position, 3.2)
 	_opa_weg()
 	main.tutor.shown = -1
 
 
-## Der Mega-Baum steht 1,4 Kilometer weg, so weit zeichnet keine Kamera: hier steht sein Abbild, dreimal so groß und näher
+## Der Mega-Baum steht 1,4 Kilometer weg, so weit zeichnet keine Kamera: hier steht sein Abbild, doppelt so groß und näher
 func _mega_bild() -> Node3D:
 	var n := Node3D.new()
 	main.add_child(n)
@@ -348,10 +385,15 @@ func _mega_bild() -> Node3D:
 		if t is MeshInstance3D:
 			var k := MeshInstance3D.new()
 			k.mesh = t.mesh
-			k.material_override = t.material_override
 			k.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			n.add_child(k)
-	n.scale = Vector3.ONE * 3.0
+			var fern := StandardMaterial3D.new()  # im Nebel wäre er nur ein blasser Schatten
+			fern.albedo_color = Color(0.36, 0.5, 0.34) if t.mesh.get_aabb().get_center().y > 30.0 else Color(0.42, 0.36, 0.3)
+			fern.disable_fog = true
+			k.material_override = fern
+			k.transform = t.transform
+	n.scale = Vector3.ONE * 2.2
+	n.position.y = -6.0
 	return n
 
 
@@ -432,6 +474,8 @@ func opa_kommt(peer: int, stumpf: Vector3) -> void:
 	if ort == Vector3.INF or not main.film.kann():
 		return
 	gang.film = true
+	_busch_weg(mitte, 2.4)
+	_busch_weg(mitte.lerp(ort, 0.7), 2.0)
 	pl.yaw = atan2(-zu.x, -zu.z)
 	pl.model.visible = true
 	main.film.szene(7.6, func(t: float) -> Array:
@@ -467,15 +511,28 @@ func _opa_start(pl: Node3D, stumpf: Vector3) -> Vector3:
 	return best
 
 
-## Kamera-Platz neben den beiden, ohne Baum oder Wand dazwischen
+## Kamera-Platz neben den beiden: der mit den wenigsten Bäumen dazwischen
 func _seite(mitte: Vector3, zu: Vector3) -> Vector3:
 	var raum: PhysicsDirectSpaceState3D = main.get_viewport().world_3d.direct_space_state
+	var best := Vector3.INF
+	var bs := 1e9
 	for ab in [4.6, 3.8, 3.0]:
-		for w in [1.45, -1.45, 1.0, -1.0, 1.9, -1.9, 0.6, -0.6]:
+		for k in 24:
+			var w := k * TAU / 24.0
+			if absf(sin(w)) < 0.5:  # nicht genau vor oder hinter ihnen
+				continue
 			var o := mitte + zu.rotated(Vector3.UP, w) * float(ab) + Vector3(0, 0.55, 0)
-			if not main._tree_near(o, 0.7) and raum.intersect_ray(PhysicsRayQueryParameters3D.create(o, mitte + (o - mitte) * 0.25, 1)).is_empty():
-				return o
-	return Vector3.INF
+			if main._tree_near(o, 0.7) or _laterne(o, mitte, 0.9):
+				continue
+			var s := 0.0 if absf(w - PI) > 1.6 else 0.3  # lieber von der Seite, wo Opa herkommt
+			for ziel in [mitte, mitte + zu * 1.2, mitte - zu * 1.0]:
+				for f in [0.2, 0.4, 0.6, 0.8]:
+					if main._tree_near(o.lerp(ziel, f), 0.15):
+						s += 1.0
+			if s < bs and raum.intersect_ray(PhysicsRayQueryParameters3D.create(o, mitte + (o - mitte) * 0.25, 1)).is_empty():
+				bs = s
+				best = o
+	return best if bs < 3.0 else Vector3.INF
 
 
 func _opa_tick(delta: float) -> void:
@@ -651,7 +708,7 @@ func selbsttest() -> Array:
 		_hinstellen()
 		var lp = main.local_player
 		var zum: Vector3 = main._flat(main.tree_pos(i) - lp.global_position)
-		if zum.length() > main.tree_r(i) + 2.2 or zum.normalized().dot(Vector3(-sin(lp.yaw), 0, -cos(lp.yaw))) < 0.99:
+		if zum.length() > main.tree_r(i) + 2.5 or zum.normalized().dot(Vector3(-sin(lp.yaw), 0, -cos(lp.yaw))) < 0.8:
 			f.append("anfang: schaut nicht auf den Baum")
 		lp.global_position = p
 		baum = alt
@@ -695,11 +752,14 @@ func posen(sp: Array) -> void:
 				_figur_zu()
 			await film_bei.call(zt)])
 	sp.append(["anfang_blick", func():
+		if phase == "figur":
+			_figur_zu()
+			await warte.call(1.0)
 		main.film.set_process(true)
 		main.film.beenden()
 		await warte.call(3.0)])
 	sp.append(["anfang_zelt", func():
-		main._pose(main.FIRE_POS + Vector3(1.5, 0.3, 4.5), main.FIRE_POS + Vector3(-6.0, 0, -6.0), -0.02)
+		main._pose(main.FIRE_POS + Vector3(-9.5, 0.3, 0.5), main.FIRE_POS + Vector3(-6.0, 0, -6.5), -0.02)
 		await warte.call(2.0)])
 	for zt in [2.5, 4.9, 6.9]:
 		sp.append(["anfang_opa_%02d" % int(zt * 10), func():
@@ -721,8 +781,9 @@ func posen(sp: Array) -> void:
 		main.film.set_process(true)
 		main.film.beenden()
 		main.beute.opas_axt(main._my_id())
-		main.local_player.toggle_view()
-		await warte.call(2.0)])
+		await warte.call(2.0)
+		main._pose(main.FIRE_POS + Vector3(9.0, 0.3, 6.0), main.FIRE_POS + Vector3(20.0, 1.0, 9.0), -0.02)
+		await warte.call(6.0)])
 	for zt in [1.5, 4.5, 8.0, 11.5]:
 		sp.append(["anfang_saege_%03d" % int(zt * 10), func():
 			main.film.set_process(true)
