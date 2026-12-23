@@ -218,7 +218,7 @@ func probe() -> Array:
 
 
 func bilder() -> Array:
-	return [["", 0.42, Vector3(4.0, 0.2, -11.5), Vector3(-1.0, 2.8, 4.0), 0.05], ["_fast", 0.42, Vector3(-1.5, 0.4, -1.0), Vector3(-1.0, 1.2, 7.0), -0.05, func():
+	return [["", 0.42, Vector3(4.0, 0.2, -11.5), Vector3(-1.0, 2.8, 4.0), 0.05], ["_fast", 0.42, Vector3(6.5, 0.2, 0.5), Vector3(0.5, 1.4, 6.0), -0.05, func():
 		stellung = [0, 0, 0, 1, 2]
 		_stellen()
 		await get_tree().create_timer(1.5).timeout]]

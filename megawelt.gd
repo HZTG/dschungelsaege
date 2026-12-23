@@ -415,16 +415,14 @@ func posen() -> void:
 			main.shot_posen.append(["mw_h_" + e[0], _horizont.bind(e)])
 		for ab in [420.0, 290.0, 265.0, 225.0]:
 			main.shot_posen.append(["mw_h_nah%d" % int(ab), _horizont.bind(["", 25, 0.42, main._flat(main.mega_pos()) + (main._flat(main.CENTER) - main._flat(main.mega_pos())).normalized() * ab, "trocken"])])
-		main.shot_posen.append(["mw_h_blueht", func():
-			main.prog["mf"] = {"s": 8, "e": "stehen"}
-			main.won = true
-			await _horizont(["", 25, 0.42, Vector3(2.5, 0, 250), "trocken"])
-			main.won = false
-			main.prog.erase("mf")])
 		main.shot_posen.append(["mw_h_regung", func():
 			await _horizont(["", 16, 0.42, Vector3(2.5, 0, 250), "trocken"])
 			regung(3)
-			await get_tree().create_timer(9.0).timeout])
+			await get_tree().create_timer(5.0).timeout])
+		main.shot_posen.append(["mw_h_blueht", func():
+			main.prog["mf"] = {"s": 8, "e": "stehen"}
+			main.won = true
+			await _horizont(["", 25, 0.42, Vector3(2.5, 0, 250), "trocken"])])
 	if "camp" in a:
 		main.shot_posen.append(["mw_laube", _camp.bind(Vector3(-5.5, 0.2, -6.5), Vector3(0, 1.6, 0), true)])
 		main.shot_posen.append(["mw_ableger", _camp.bind(Vector3(-2.4, 0.2, -4.2), Vector3(0, 1.0, 0), false)])
