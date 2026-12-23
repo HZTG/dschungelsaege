@@ -1,1 +1,1 @@
-[{"name":"gast","bild":false,"minuten":12,"args":"--host --port=7000 --mwhost"}]
+[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"mobil","bild":false,"minuten":25,"args":"--host --port=7000 --selftest --mobile"},{"name":"check","bild":false,"minuten":15,"args":"--host --shot --u109check --wait=1"},{"name":"film","bild":true,"minuten":25,"args":"--host --shot --anfang --wait=20"}]
