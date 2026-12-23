@@ -800,9 +800,9 @@ reimport: begin: (Re)Importing Assets steps: 7
 	reimport: step 6: Preparing files to reimport...
 	reimport: step 0: Executing pre-reimport operations...
 	reimport: step 0: mu_akkordeon.png
+	reimport: step 1: mu_banjo.png
 	reimport: step 2: mu_floete.png
 	reimport: step 3: mu_frosch.png
-	reimport: step 4: mu_geige.png
 	reimport: step 5: mu_trichter.png
 	reimport: step 6: mu_trommel.png
 	reimport: step 7: Finalizing Asset Import...
