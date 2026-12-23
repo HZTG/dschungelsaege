@@ -11,8 +11,8 @@ const ORTE := {
 	"zapf4": ["Zapf4", "[E] Klingeln", Vector3(0, 1.4, -1.2), Vector3(-1.2, 2.0, -2.0), ["Moment! Ich suche noch meine Badehose.", "Gefunden! Sie war unter meinem Hut.", "Willkommen in meinem Stiefel! Heute feiern wir. Und morgen auch!"], "Komm ins Wasser! Es ist fast kein Schneckenschleim drin."],
 	"suppe1": ["Suppe1", "[E] Den Löffel herausziehen", Vector3(0, 1.8, 0), Vector3(0, 4.4, -0.3), ["Autsch! Das ist mein Löffel. Er steckt hier seit hundert Jahren.", "Na gut. Er gehört dem Bären Bodo. Aber ich mochte ihn.", "Weg ist er! Bodo braucht ihn für seine Suppe. Folge den Tatzen!"], "Ohne Löffel zieht es hier oben ganz schön rein."],
 	"suppe2": ["SuppeBeet", "[E] An der Zwiebel ziehen", Vector3(0, 1.0, -0.4), Vector3(0, 3.2, -0.4), ["Nicht ziehen! Ich muss sonst weinen!", "Siehst du? Jetzt weinst du auch. Alle weinen!", "Buhuu! Na gut, ich komme in die Suppe. Da ist es wenigstens warm."], "Schnief. Ich habe hier nur noch mein Taschentuch vergessen."],
-	"suppe3": ["SuppeBeet", "[E] An der Rübe ziehen", Vector3(0, 0.9, -0.3), Vector3(0, 3.0, 0.9), ["Finger weg! Die Rübe gehört mir!", "Hau ruck! Ach so, wir ziehen ja in verschiedene Richtungen.", "Plopp! Gut, nimm sie. Aber ich bekomme den ersten Teller!"], "Ich ziehe jetzt an der Luft. Das ist viel leichter."],
-	"suppe4": ["SuppeTopf", "[E] Eine Zutat hineinwerfen", Vector3(0, 1.7, -0.9), Vector3(-1.0, 4.0, 1.4), ["Mein Löffel! Damit rühre ich seit hundert Jahren.", "Die Zwiebel! Jetzt weint sogar der Topf.", "Und die Rübe! Fertig! Schmeckt nach Wald und ein bisschen nach Hase."], "Noch einen Teller? Der dritte schmeckt nach nassem Bären."],
+	"suppe3": ["SuppeBeet", "[E] An der Rübe ziehen", Vector3(0, 0.9, -0.3), Vector3(1.0, 3.2, 0.5), ["Finger weg! Die Rübe gehört mir!", "Hau ruck! Ach so, wir ziehen ja in verschiedene Richtungen.", "Plopp! Gut, nimm sie. Aber ich bekomme den ersten Teller!"], "Ich ziehe jetzt an der Luft. Das ist viel leichter."],
+	"suppe4": ["SuppeTopf", "[E] Eine Zutat hineinwerfen", Vector3(0, 1.7, -0.9), Vector3(-2.2, 3.9, 0.6), ["Mein Löffel! Damit rühre ich seit hundert Jahren.", "Die Zwiebel! Jetzt weint sogar der Topf.", "Und die Rübe! Fertig! Schmeckt nach Wald und ein bisschen nach Hase."], "Noch einen Teller? Der dritte schmeckt nach nassem Bären."],
 	"loch1": ["Loch1", "[E] Am schiefen Brett wackeln", Vector3(0.65, 1.0, 0), Vector3(0.65, 2.7, -0.3), ["Hihi! Hier ist kein Loch. Geh weiter.", "Wirklich nicht! Ich bin ein ganz normales Brett.", "Erwischt! Das Loch ist weggerannt! Seit wann haben Löcher Füße?"], "Hier war ein Loch. Jetzt ist es weg. Ist das jetzt ein neues Loch?"],
 	"loch2": ["Loch2", "[E] Das Loch kitzeln", Vector3(0, 1.75, -1.3), Vector3(0, 3.0, -1.9), ["Hihihi! Nicht am Rand! Da bin ich kitzlig!", "Hör auf! Sonst fällt dir noch was in mich rein!", "Du kriegst mich nicht! Ich bin das schnellste Loch im Wald!"], "Hier sitzt kein Loch mehr. Nur noch ein Baum ohne Loch."],
 	"loch3": ["Loch3", "[E] Den Tisch anheben", Vector3(0, 0.7, -0.4), Vector3(0, 2.4, -0.4), ["Besetzt! Ich esse gerade eine Tasse.", "Die Gabel war auch gut. Der Teller war trocken.", "Na gut, ich gehe! Löcher haben immer Hunger, weißt du?"], "Der Tisch steht wieder gerade. Unter ihm fehlt nichts. Nicht einmal das Nichts."],
@@ -73,11 +73,12 @@ func bauen() -> void:
 		"suppe3":
 			rohr(0.6, 1.2, Vector3.ZERO)
 			b = teil("SuppeRuebe", Vector3(0, 0.35, 0))
-			b2 = teil("Hase", Vector3(0, 0.2, 1.3))
+			b2 = teil("Hase", Vector3(1.0, 0.2, 0.7), 0.4)
+			b2.scale = Vector3.ONE * 1.25
 		"suppe4":
 			rohr(1.3, 1.8, Vector3.ZERO)
-			rohr(0.6, 2.6, Vector3(-1.0, 0, 2.1))
-			teil("Baer", Vector3(-1.0, 0, 2.1), -0.35)
+			rohr(0.7, 2.6, Vector3(-2.4, 0, 0.8))
+			teil("Baer", Vector3(-2.4, 0, 0.8), -0.5)
 			b = gelenk(Vector3(0, 1.4, 0))
 			var l := teil("SuppeLoeffel", Vector3(0, 2.5, 0), 0.0, b)
 			l.rotation.x = PI
@@ -325,7 +326,7 @@ func _tut_suppe(n: int, v: int) -> void:
 			_hopp(b2, 0.3)
 			if v == 3:
 				b.create_tween().tween_property(b, "position:y", 3.4, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-				b2.create_tween().tween_property(b2, "position:z", 2.4, 0.4)
+				b2.create_tween().tween_property(b2, "position:x", 1.9, 0.4)
 				_weg(b)
 		4:
 			ton("platsch", welt(Vector3(0, 1.6, 0)))
