@@ -156,8 +156,8 @@ func fenster(body: Node) -> void:
 	for i in range(main.season - 1, 0, -1):
 		var a: Dictionary = runde.d().alt.get(str(i), {})
 		var was: Array = a.get("was", []).map(func(q): return tr(O.NAMEN.get(q, "")))
-		var satz := "%d geheime Orte gefunden." % int(a.n) if a.has("n") else "Der Mega-Baum ist gefallen."
-		g.kachel(r, "eck_pfahl", g.GOLD, tr("Runde %d") % i + ": " + tr(KOEPFE[(i - 1) % KOEPFE.size()]), tr(satz) + ("\n" + ", ".join(was) if not was.is_empty() else ""), [])
+		var satz: String = tr("%d geheime Orte gefunden.") % int(a.n) if a.has("n") else tr("Der Mega-Baum ist gefallen.")
+		g.kachel(r, "eck_pfahl", g.GOLD, tr("Runde %d") % i + ": " + tr(KOEPFE[(i - 1) % KOEPFE.size()]), satz + ("\n" + ", ".join(was) if not was.is_empty() else ""), [])
 
 
 # ================================================================ Prüfen
