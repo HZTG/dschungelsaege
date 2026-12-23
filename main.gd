@@ -20554,6 +20554,8 @@ func _band_near() -> bool:
 
 func _fill_wappen() -> void:
 	overlay_title.text = "TEAM-WAPPEN"
+	if funktionen.flagge.offen():  # Update 168
+		guistil.kachel(overlay_body, "f_wappen", guistil.GOLD, "Eigene Flagge", "Malt sie selbst. Sie weht auf den Toren, auf dem Turm und am Schiff.", [["Eigene Flagge malen", true, func(): funktionen.oeffnen(funktionen.flagge, FLAG_POS)]], "card_max", -1, true)
 	var w: Array = prog.get("wappen", [0, 0])
 	guistil.leiste(overlay_body, "Farbe")
 	var cr := _row(_card(overlay_body))
