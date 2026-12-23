@@ -30,6 +30,13 @@ var ruhm: Node
 var wunder: Node             # Update 145: Wunder der Zonen 14 bis 25, Wunder-Garten
 var polaroid: Node
 var mitspieler: Node         # Update 159: Bilder-Wand und Hütten der Freunde
+var momente: Node      # Update 162: Bilder der besten Momente
+var lustig: Node       # Quatsch-Medaillen
+var kapitel: Node      # fünf Kapitel, Entscheidungen, Ruhm
+var rueckkehr: Node    # Ziel für heute, Was war zuletzt, 100 Prozent
+var gerede: Node       # Leute reden über dich
+var gepaeck: Node      # Rucksack-Fenster, Suche, Merkzettel
+var erklaer: Node      # [Alt] und zeigen
 var ort_auf: Node            # welcher neue Ort gerade sein Fenster zeigt (Overlay "ort7")
 var orte_alle := "--orte7" in OS.get_cmdline_user_args()  # Prüfung: alle neuen Orte sofort da
 var natur: Node       # Update 132: Bonsai, Blätter-Album, Morgenrot, Blumenwiesen (natur.gd)
@@ -41,18 +48,25 @@ var flohmarkt: Node
 var musikanten: Node
 var messen: Node
 var gitarre: Node           # Update 149: eigene Gitarre der Spieler
+var campmusik: Node         # Update 159: Instrumente, eigene Lieder, Tänzer, Frosch-Chor
+var campfest: Node          # Update 159: Feste nach großen Schritten
+var campleute: Node         # Update 159: Opas Abend, Gast am Feuer, feiner Herr, Klatsch-Brett, Briefe
+var camptiere: Node         # Update 159: Wach-Gans, Tapir, Schildkröte
+var campjahr: Node          # Update 159: Jahreszeiten, Opas Garten, Lieblings-Stuhl
 var campmitte: Node         # Update 159: Ableger, Such-Pfahl, Camp-Farben, Vorher und heute
+var team: Node              # Update 161: Freundes-Platz, Streiche, Rückblick, Helfer-Wünsche
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
 
 const BUFF_NAME := {"punsch": "Kokos-Punsch", "limo": "Bananen-Limo", "spezial": "Wirts-Spezial", "baumhaus": "Ausgeschlafen im Baumhaus", "kapisatt": "Kapi ist satt",
-	"sauber": "Blitzsauber", "zeitung": "Gut informiert", "griff": "Kleber-Griff", "bonbon": "Harz-Bonbon", "fackel": "Harz-Fackel", "ruhm": "Berühmt", "ohrwurm": "Ohrwurm"}
+	"sauber": "Blitzsauber", "zeitung": "Gut informiert", "griff": "Kleber-Griff", "bonbon": "Harz-Bonbon", "fackel": "Harz-Fackel", "ruhm": "Berühmt", "ohrwurm": "Ohrwurm", "zusammen": "Zusammen stark", "handschlag": "Handschlag"}
 const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "pc_taverne", "baumhaus": "wk_haengematte", "kapisatt": "st_kapi",
-	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio"}
-const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08}
-const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05}
-const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre"]
+	"sauber": "st_teich", "zeitung": "item_seite", "griff": "t_krit", "bonbon": "item_banane", "fackel": "pc_laterne", "ruhm": "st_trophaeen", "ohrwurm": "radio", "zusammen": "helfer3", "handschlag": "f_wappen"}
+const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
+const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
+const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede"]
+const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
 func _ready() -> void:
@@ -61,7 +75,11 @@ func _ready() -> void:
 			["wetterwette", "res://wetterwette.gd", "WetterWette"], ["brunnen", "res://brunnen.gd", "Wunschbrunnen"], ["duell", "res://duell.gd", "Duell"],
 			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"], ["gitarre", "res://gitarre.gd", "Gitarre"],
 			["badehaus", "res://badehaus.gd", "Badehaus"], ["wetterhaus", "res://wetterhaus.gd", "Wetterstation"], ["papier", "res://papier.gd", "Papiermuehle"], ["zeitung", "res://zeitung.gd", "Zeitung"],
-			["harzkueche", "res://harzkueche.gd", "Harzkueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["wunder", "res://wunder.gd", "WunderGarten"], ["polaroid", "res://polaroid.gd", "Polaroid"], ["campmitte", "res://campmitte.gd", "CampMitte"]]:
+			["harzkueche", "res://harzkueche.gd", "Harzkueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["wunder", "res://wunder.gd", "WunderGarten"], ["polaroid", "res://polaroid.gd", "Polaroid"], ["campmitte", "res://campmitte.gd", "CampMitte"],
+			["campmusik", "res://campmusik.gd", "CampMusik"], ["campfest", "res://campfest.gd", "CampFest"], ["campleute", "res://campleute.gd", "CampLeute"], ["camptiere", "res://camptiere.gd", "CampTiere"], ["campjahr", "res://campjahr.gd", "CampJahr"],
+			["team", "res://team.gd", "Team"],
+			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
+			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -80,12 +98,12 @@ func bauen() -> void:
 
 ## Team-Bonus aufs Geld (in main.base_bonus): Museum je vollständige Sammlung
 func bonus() -> float:
-	return (museum.bonus() if museum else 0.0) + (0.08 if wunder and wunder.wach(22) else 0.0)
+	return (museum.bonus() if museum else 0.0) + (0.08 if wunder and wunder.wach(22) else 0.0) + (kapitel.bonus() if kapitel else 0.0)
 
 
 ## Host: Schaden-Faktor aus Taverne und Baumhaus (in dorf.dmg_mult eingehängt)
 func dmg_mult(peer: int) -> float:
-	var m := 1.0
+	var m: float = kapitel.dmg_mult() if kapitel else 1.0
 	for b in BUFF_DMG:
 		if main._srv_buff(peer, b):
 			m *= float(BUFF_DMG[b])
@@ -100,7 +118,7 @@ func speed_mult(riding: bool) -> float:
 			m *= float(BUFF_TEMPO[b])
 	if riding and main.has_buff("kapisatt"):
 		m *= kapistall.satt_mult()
-	return m * leuchtturm.heim_mult() * (1.06 if wunder.wach(14) else 1.0)
+	return m * team.quatsch.tempo() * kapitel.tempo_mult() * leuchtturm.heim_mult() * (1.06 if wunder.wach(14) else 1.0)
 
 
 func buff_name(b: String) -> String:
@@ -134,6 +152,7 @@ func on_fell(s: int, idx: int) -> void:
 	museum.on_fell(s, idx)
 	wunder.baum(int(main.t_zone[idx]))
 	main.draussen.wald.on_fell(s, idx)  # Update 160: Regel der Zone, berühmte Riesen
+	team.quatsch.baum(s, int(main.t_size[idx]))
 
 
 ## Fenster-Blatt füllen (main._fill_overlay_inner)
@@ -440,6 +459,11 @@ func setzen(m: Node, t: float) -> void:
 		if not da and float(_alter[m]) < t or main.prog.is_empty():
 			return
 		platz(n, m.PLATZ, m.RINGE, true, Vector3.INF, true)
+		var fp: Dictionary = main.prog.get_or_add("fk_platz", {})
+		var hier := [snappedf(n.position.x, 0.01), snappedf(n.position.z, 0.01), snappedf(n.rotation.y, 0.0001), 113]
+		if fp.get(n.name, []) != hier:  # Update 161: auch Orte aus dem Lagerplan melden, sonst sehen Gäste sie nie
+			fp[n.name] = hier
+			main.sync_prog.rpc(main.prog)
 		n.visible = true
 		pflanzen_neu(n.position)
 	elif da:
@@ -535,7 +559,7 @@ func zeig_fenster(m: Node, wo := Vector3.INF) -> void:
 ## --spass=modul,modul: nur diese Bilder der Spaß-Ecke
 func posen_spass(namen: PackedStringArray) -> void:
 	for s in namen:
-		if not s in SPASS:
+		if not s in SPASS and not s in LEBEN:
 			continue
 		var ab: int = main.shot_posen.size()
 		get(s).posen()

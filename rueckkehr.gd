@@ -1,0 +1,330 @@
+extends "res://zielmodul.gd"
+## Update 162 Ziel für heute, "Was war zuletzt?" und die Übersicht in Prozent.
+## - Ziel für heute: drei Aufgaben, zusammen etwa zwei Stunden. Neue gibt es am nächsten echten Tag. Steht klein auf der Ziel-Karte (zielkarte.gd).
+## - Was war zuletzt?: wer nach mehr als einer halben Stunde wiederkommt, sieht seine letzten Taten, die letzten Bilder und das nächste Ziel.
+##   Nach zwei Wochen erklärt Lumi das Wichtigste noch einmal.
+## - 100 Prozent: alles, was man sammeln und schaffen kann, mit Balken. Fenster: Buch [J].
+## Daten: main.prog.heute {d: Tag, ziele: [[art, soll, von]], fertig: bool}, main.prog.da {Name: {t: Zeit, a: Zahlen beim Kommen, e: Zahlen beim Gehen}}
+
+const PAUSE_S := 1800
+const LANG_S := 14 * 86400
+const TAKT := 5.0
+const LUMI := [["tool0", "Bäume", "Halte beim Hacken den Takt. Leuchtet eine Stelle, ziel genau dorthin."],
+	["st_muehle", "Holz", "Ist der Rucksack voll, bring das Holz zu einem grünen Kreis im Camp."],
+	["st_schmiede", "Axt", "In der Schmiede wird deine Axt besser. Das hilft am meisten."],
+	["t_zone", "Neue Zone", "Fällt den Wächter, sammelt Geld und öffnet die Hecke."],
+	["f_buch", "Verirrt?", "Die Karte oben rechts zeigt dir immer genau ein Ziel. Die Pfeile am Boden führen hin."]]
+
+var acc := 0.0
+var da := {}              # Host: peer -> true (schon begrüßt)
+var gruss := {}           # was der Host über mich erzählt
+var probe := false
+
+
+# ---------------------------------------------------------------- Ziel für heute
+
+static func tag_nr() -> int:
+	var d := Time.get_date_dict_from_system()
+	return int(d.year) * 10000 + int(d.month) * 100 + int(d.day)
+
+
+func _baeume() -> int:
+	var n := 0
+	for k in main.stats:
+		if not str(k).begins_with("_"):
+			n += int(main.stats[k].get("baeume", 0))
+	return n
+
+
+func wert(art: String) -> int:
+	match art:
+		"zone":
+			return int(main.unlocked_zone)
+		"baum":
+			return _baeume()
+	return main.prog.get("erf", []).size() + main.prog.get("lustig", []).size() + fk.kapitel.fertig()
+
+
+## Drei Aufgaben für etwa zwei Stunden: am Anfang gehen Zonen schneller, später sind es zwei
+func neue_ziele() -> Array:
+	var z: int = main.unlocked_zone
+	var hin: int = mini(z + (3 if z < 3 else 2), main.MAX_ZONE)
+	var lv := int(main.prog.get("lvl", 0))
+	var b := 0.0
+	for i in 3:
+		b += main.xp_need(lv + i)
+	var out := [["baum", _baeume() + clampi(int(round(b * 0.8 / 50.0)) * 50, 100, 1500), _baeume()], ["neu", wert("neu") + 2, wert("neu")]]
+	if hin > z:
+		out.push_front(["zone", hin, z])
+	return out
+
+
+func ziele() -> Array:
+	return main.prog.get("heute", {}).get("ziele", [])
+
+
+func geschafft(z: Array) -> bool:
+	return wert(z[0]) >= int(z[1])
+
+
+func ziel_text(z: Array) -> String:
+	match z[0]:
+		"zone":
+			return tr("Öffnet Zone %d" % int(z[1]))
+		"baum":
+			return tr("Fällt %d Bäume" % (int(z[1]) - int(z[2])))
+	return tr("Holt zwei Erfolge oder Medaillen")
+
+
+## Zeile für die Ziel-Karte: das erste, was noch fehlt
+func kurz() -> String:
+	var l := ziele()
+	if l.is_empty():
+		return ""
+	var n := l.filter(func(z): return geschafft(z)).size()
+	if n == l.size():
+		return tr("Heute: alles geschafft!")
+	for z in l:
+		if not geschafft(z):
+			var stand := "" if z[0] == "zone" else "  %d / %d" % [wert(z[0]) - int(z[2]), int(z[1]) - int(z[2])]
+			return tr("Heute (%d von %d)" % [n, l.size()]) + ": " + ziel_text(z) + stand
+	return ""
+
+
+func _host() -> void:
+	var h := daten("heute")
+	if (main.tutor == null or main.tutor.fertig()) and int(h.get("d", 0)) != tag_nr() and (da.size() <= 1 or not h.has("ziele") or bool(h.get("fertig", false))):
+		h["d"] = tag_nr()
+		h["ziele"] = neue_ziele()
+		h["fertig"] = false
+		main.sync_prog.rpc(main.prog)
+	elif h.has("ziele") and not bool(h.get("fertig", false)) and ziele().all(func(z): return geschafft(z)):
+		h["fertig"] = true
+		var g: float = main.zone_value(main.unlocked_zone) * 50.0 * main.mill_mult()
+		main.money += g
+		main._send_team(0, "ZIEL FÜR HEUTE GESCHAFFT! +%s Geld" % main.fmt(g))
+		heute_fertig.rpc()
+		fk.momente.merken("Ziel für heute geschafft", 1.0)
+	for p in main.players_node.get_children():
+		var nm: String = p.player_name
+		if nm == "" or nm == "Jemand" or not p.bekannt():
+			continue
+		if not da.has(p.peer_id) or not main.prog.da.has(nm):
+			da[p.peer_id] = true
+			_willkommen(p.peer_id, nm)
+		main.prog.da[nm]["t"] = int(Time.get_unix_time_from_system())
+		main.prog.da[nm]["e"] = zahlen(nm)
+
+
+@rpc("authority", "call_local", "reliable")
+func heute_fertig() -> void:
+	if headless:
+		return
+	main.meld.gross("ZIEL FÜR HEUTE GESCHAFFT!", "Drei von drei. Morgen gibt es neue Aufgaben.", "Weiterspielen darfst du natürlich trotzdem.", Color(1, 0.84, 0.35), "f_pokal", "fanfare")
+	if main.local_player:
+		main._firework_launch(main.local_player.global_position + Vector3(2, 1, 2))
+
+
+# ---------------------------------------------------------------- Was war zuletzt?
+
+func zahlen(nm: String) -> Dictionary:
+	var s: Dictionary = main.stats.get(nm, {})
+	return {"b": int(s.get("baeume", 0)), "h": int(s.get("holz", 0)), "z": int(main.unlocked_zone), "l": int(main.prog.get("lvl", 0)) + 1, "m": fk.momente.liste().size()}
+
+
+## Host: jemand ist da. War er schon einmal hier, bekommt er seinen Rückblick.
+func _willkommen(peer: int, nm: String) -> void:
+	var buch := daten("da")
+	var alt: Dictionary = buch.get(nm, {})
+	if not alt.is_empty():
+		var weg := int(Time.get_unix_time_from_system()) - int(alt.get("t", 0))
+		if weg > PAUSE_S:
+			zuletzt.rpc_id(peer, {"weg": weg, "a": alt.get("a", {}), "e": alt.get("e", {}), "jetzt": zahlen(nm)})
+	buch[nm] = {"t": int(Time.get_unix_time_from_system()), "a": zahlen(nm), "e": zahlen(nm)}
+
+
+@rpc("authority", "call_local", "reliable")
+func zuletzt(d: Dictionary) -> void:
+	gruss = d
+	if headless or not (OS.get_cmdline_user_args().is_empty() or main.mobile):
+		return
+	while main.menues and is_instance_valid(main.menues.lade_ebene):
+		await get_tree().process_frame
+	await get_tree().create_timer(1.2).timeout
+	if main.overlay_kind == "" and not main.film.an and not main.anfang.aktiv() and main.tutor.fertig():
+		main.open_overlay("fk_Rueckkehr")
+
+
+func dauer_text(s: int) -> String:
+	if s < 7200:
+		return tr("%d Minuten" % maxi(1, s / 60))
+	if s < 2 * 86400:
+		return tr("%d Stunden" % (s / 3600))
+	return tr("%d Tage" % (s / 86400))
+
+
+func fill() -> void:
+	kopf("WAS WAR ZULETZT?")
+	var ob: Control = main.overlay_body
+	var g: Node = main.guistil
+	var weg := int(gruss.get("weg", 0))
+	var a: Dictionary = gruss.get("a", {})
+	var e: Dictionary = gruss.get("e", {})
+	var j: Dictionary = gruss.get("jetzt", {})
+	var t := []
+	var b := int(e.get("b", 0)) - int(a.get("b", 0))
+	if b > 0:
+		t.append(tr("Letztes Mal hast du %d Bäume gefällt." % b))
+	if int(e.get("z", 0)) > int(a.get("z", 0)):
+		t.append(tr("Ihr habt Zone %d geöffnet." % int(e.z)))
+	if int(e.get("l", 0)) > int(a.get("l", 0)):
+		t.append(tr("Euer Level stieg auf %d." % int(e.l)))
+	if int(j.get("b", 0)) == int(e.get("b", 0)) and int(j.get("z", 0)) > int(e.get("z", 0)):
+		t.append(tr("Deine Freunde sind inzwischen in Zone %d." % int(j.z)))
+	if t.is_empty():
+		t.append(tr("Letztes Mal hast du dich nur ein bisschen umgeschaut."))
+	g.kachel(ob, "x_lichtung", g.GOLD, tr("Du warst %s weg.") % dauer_text(weg), "\n".join(t), [], "card_max")
+	var mom: Array = fk.momente.liste().filter(func(m): return fk.momente.bild(int(m.id)) != null)
+	if not mom.is_empty():
+		g.leiste(ob, "Eure letzten Momente")
+		var r: GridContainer = g.raster(ob, 3)
+		for m in mom.slice(-3):
+			fk.momente._bild(g.blatt(r), m, Vector2(230, 130))
+	if weg >= LANG_S:
+		g.leiste(ob, "Lumi sagt: Das Wichtigste noch einmal")
+		var r: GridContainer = g.raster(ob)
+		for l in LUMI:
+			g.kachel(r, l[0], g.GOLD, l[1], l[2], [])
+	g.leiste(ob, "So geht es weiter")
+	var z: Dictionary = main.hud2.quests.naechstes()
+	g.kachel(ob, z.icon, g.GOLD, tr(z.titel), tr(z.text), [["Los geht's!", true, func(): main.open_overlay("")]], "card", -1, true)
+	heute_kachel(ob)
+
+
+func heute_kachel(ob: Control) -> void:
+	var g: Node = main.guistil
+	if ziele().is_empty():
+		return
+	var k: PanelContainer = g.kachel(ob, "f_pokal", g.GOLD, "Ziel für heute", "Etwa zwei Stunden, wenn ihr gemütlich spielt.", [])
+	var v: VBoxContainer = g.spalte(k)
+	for z in ziele():
+		var von := int(z[2])
+		var soll := int(z[1]) - von
+		var ist := clampi(wert(z[0]) - von, 0, soll)
+		g.balken(v, ist, soll, ("✓ " if ist >= soll else "") + ziel_text(z) + "   %d / %d" % [ist, soll])
+
+
+# ---------------------------------------------------------------- 100 Prozent
+
+## [Bild, Name, geschafft, alle, wo es das gibt]
+func alles() -> Array:
+	var p: Dictionary = main.prog
+	var m = main
+	return [["t_zone", "Zonen", int(m.unlocked_zone), m.MAX_ZONE, "Fällt die Wächter und öffnet die Hecken."],
+		["f_buch", "Kapitel", fk.kapitel.fertig(), 5, "Nach jeder fünften Zone endet ein Kapitel."],
+		["f_pokal", "Erfolge", p.get("erf", []).size(), m.ERFOLGE.size(), "Sie stehen als Pokale im Regal bei der Rangliste."],
+		["f_stern", "Quatsch-Medaillen", p.get("lustig", []).size(), fk.lustig.LISTE.size(), "Macht lauter unvernünftige Sachen."],
+		["pc_buecher" if main.icon_tex("pc_buecher") else "f_buch", "Sammelbuch", p.get("book", {}).size(), m.book_entries().size(), "Alles, was ihr zum ersten Mal findet, kommt hinein."],
+		["tool8", "Äxte", m.aexte.owned().size(), m.aexte.SAMMEL.size(), "Sammelt sie und hängt sie an die Wand."],
+		["x_lichtung", "Geheime Lichtungen", p.get("licht", []).size(), m.MAX_ZONE - 1, "In jeder Zone liegt eine versteckt."],
+		["item_seite", "Tagebuch-Seiten", p.get("buch", []).size(), m.TAGEBUCH.size(), "Sie fallen manchmal aus einem Baum."],
+		["item_fossil", "Museum", fk.museum.gesamt(), _museum_alle(), "Bringt eure Funde zum Kurator."],
+		["opa", "Abzeichen von Opa", m.geschichten.BADGES.filter(func(b): return m.geschichten.badge_has(b[0], m.my_name)).size(), m.geschichten.BADGES.size(), "Opa sitzt am Lagerfeuer und hat immer Arbeit."],
+		["st_trophaeen", "Bossbäume", m.trophies.size(), m.BOSSES.size(), "Jeder Bossbaum gibt eine Trophäe."]]
+
+
+func _museum_alle() -> int:
+	var n := 0
+	for sm in fk.museum.SAMMLUNGEN:
+		n += fk.museum.SAMMLUNGEN[sm].stuecke.size()
+	return n
+
+
+func prozent() -> float:
+	var s := 0.0
+	var l := alles()
+	for e in l:
+		s += clampf(float(e[2]) / maxf(1.0, float(e[3])), 0.0, 1.0)
+	return 100.0 * s / l.size()
+
+
+func inhalt(ob: Control) -> void:
+	var g: Node = main.guistil
+	var pz := prozent()
+	var k: PanelContainer = g.kachel(ob, "f_pokal", g.GOLD, tr("%d Prozent geschafft" % int(pz)), "Ganz unten steht, was euch noch am meisten fehlt." if pz < 100.0 else "Unglaublich. Es gibt nichts mehr zu tun. Außer Bäume fällen!", [], "card_max")
+	g.balken(g.spalte(k), pz, 100.0, "%d %%" % int(pz))
+	var l := alles()
+	l.sort_custom(func(a, b): return float(a[2]) / a[3] > float(b[2]) / b[3])
+	var r: GridContainer = g.raster(ob)
+	for e in l:
+		var voll: bool = int(e[2]) >= int(e[3])
+		var c: PanelContainer = g.kachel(r, e[0], g.GOLD, ("✓ " if voll else "") + tr(e[1]), e[4], [], "card_max" if voll else "card")
+		g.balken(g.spalte(c), mini(e[2], e[3]), e[3], "%d / %d" % [mini(e[2], e[3]), e[3]])
+
+
+## Zeile fürs Ladebild (menues.ladebild): "Tag 14, 326 Bäume, 3 Mützen geklaut"
+func lade_zeile() -> String:
+	var hut := 0
+	for n in main.stats:
+		hut += int(main.stats[n].get("hutklau", 0))
+	var b := _baeume()
+	if b <= 0:
+		return ""
+	return tr("Tag %d, %d Bäume" % [int(main.draussen.klima.tage()) + 1, b]) + (", " + tr("%d Mützen geklaut" % hut) if hut > 0 else "")
+
+
+func _process(delta: float) -> void:
+	if main == null or not main.in_game or main.prog.is_empty() or not host():
+		return
+	acc += delta
+	if acc < TAKT:
+		return
+	acc = 0.0
+	daten("da")
+	_host()
+
+
+func selbsttest() -> Array:
+	var f := []
+	var alt := [main.prog.get("heute", {}).duplicate(true), main.prog.get("da", {}).duplicate(true), main.unlocked_zone, main.stats.duplicate(true), main.money, fk.momente.liste().duplicate(true)]
+	main.unlocked_zone = 6
+	main.stats = {"Testhilde": {"baeume": 40}}
+	main.prog["heute"] = {"d": tag_nr(), "ziele": neue_ziele(), "fertig": false}
+	var l := ziele()
+	if l.size() != 3 or l.any(func(z): return geschafft(z)) or kurz() == "":
+		f.append("heute %s" % [l])
+	main.unlocked_zone = int(l[0][1])
+	main.stats.Testhilde.baeume = int(l[1][1])
+	main.prog["erf"] = main.prog.get("erf", []) + ["x1", "x2"]
+	if not ziele().all(func(z): return geschafft(z)):
+		f.append("heute nicht geschafft %s" % [ziele()])
+	_host()
+	if not bool(main.prog.heute.get("fertig", false)):
+		f.append("heute ohne Feier")
+	main.prog.erf = main.prog.erf.filter(func(x): return not x in ["x1", "x2"])
+	main.prog["da"] = {"Testhilde": {"t": int(Time.get_unix_time_from_system()) - 3 * 86400, "a": {"b": 1}, "e": {"b": 40}}}
+	gruss = {}
+	_willkommen(1, "Testhilde")
+	if int(gruss.get("weg", 0)) < 3 * 86400 or dauer_text(int(gruss.weg)) != tr("%d Tage" % 3) or int(main.prog.da.Testhilde.a.b) != main.stats.Testhilde.baeume:
+		f.append("zurueck %s" % [gruss])
+	var pz := prozent()
+	if pz < 0.0 or pz > 100.0 or is_nan(pz) or alles().any(func(e): return int(e[3]) <= 0):
+		f.append("prozent %.1f" % pz)
+	main.prog["heute"] = alt[0]
+	main.prog["da"] = alt[1]
+	main.unlocked_zone = alt[2]
+	main.stats = alt[3]
+	main.money = alt[4]
+	main.prog["momente"] = alt[5]
+	return f
+
+
+func posen() -> void:
+	main.shot_posen.append(["ziel_zurueck", func():
+		gruss = {"weg": 20 * 86400, "a": {"b": 100, "z": 5, "l": 9}, "e": {"b": 312, "z": 6, "l": 11}, "jetzt": {"b": 312, "z": 6}}
+		main.prog["heute"] = {"d": tag_nr(), "ziele": neue_ziele(), "fertig": false}
+		main.open_overlay("fk_Rueckkehr")])
+	for i in 5:
+		main.shot_posen.append(["buch_%d" % i, func():
+			main.tb_tab = i
+			main.open_overlay("tagebuch")])
