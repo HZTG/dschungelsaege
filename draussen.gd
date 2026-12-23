@@ -30,6 +30,10 @@ const GLB := "res://models/draussen.glb"
 const TIPPS := [
 	"Tipp: Ab Zone 9 stecken am Camp-Rand Pflöcke mit roten Bändern. Dort legt ihr mit eurem Holz Schienen für die Waldbahn.",
 	"Tipp: Wer im Zug Kohle schaufelt, macht ihn schneller. Wer pfeift, macht ihn lauter.",
+	"Tipp: Zieht die große Kuckucksuhr in Zone 12 zusammen auf. Dann stellt euch auf die Scheibe und fahrt mit den Holzfällern im Kreis.",
+	"Tipp: Heizt den Ofen am Geysir in Zone 16 mit zehn Scheiten. Pfeift er, dann schnell aufs Floß, gleich geht es nach oben.",
+	"Tipp: Schlagt im Mondtheater in Zone 19 den Gong. Auf der Bühne spielt euer eigener Schatten mit, und die Axt zählt auch.",
+	"Tipp: In der Funkel-Grotte in Zone 18 drehst du drei Prismen, bis das Licht das Herz trifft. Jeden Tag stehen sie neu.",
 	"Tipp: In Zone 13 liegt ein Berg mit Zehen. Kitzel ihn fünfmal, dann steht er auf und macht den Weg ins Tal frei.",
 	"Tipp: Alle vier Tage legt eine Schildkröte mit einem Dorf auf dem Panzer am Dschungel-Dorf an. Abends schwimmt sie weiter.",
 	"Tipp: Ihr könnt euer Holz auf den letzten Wagen der Waldbahn laden. Im Camp wird es von selbst verkauft.",
