@@ -44,6 +44,7 @@ var dinge := {}               # Zone -> spaet_ding
 var fund: Node                # Update 165: fundwerk.gd (Werkzeuge aus den Ereignissen)
 var opa: Node                 # opaspur.gd (Opas Geheimnis)
 var schilder := {}            # Zone -> Node3D
+var spiegel: ArrayMesh        # das Schild mit dem Pfeil nach links
 var _orte := {}
 var _felder := {}             # 8-m-Feld -> [[Mitte, Radius]...]
 var takt := 0.0
@@ -94,10 +95,6 @@ func ziel() -> Dictionary:
 				e["k"] = k
 				return e
 	return {}
-
-
-func himmel(v: Vector3) -> String:
-	return tr(main.funktionen.zonenleute.HIMMEL[posmod(roundi(atan2(v.z, v.x) / (TAU / 8.0)), 8)])
 
 
 func bauen() -> void:
@@ -344,6 +341,25 @@ func abreissen(z: int) -> void:
 		schilder.erase(z)
 
 
+## Spiegelbild (links wird rechts). Mit scale.x = -1 schaut das Licht von innen auf das Holz und es wird fahl
+static func _spiegeln(m: Mesh) -> ArrayMesh:
+	var neu := ArrayMesh.new()
+	for i in m.get_surface_count():
+		var a := m.surface_get_arrays(i)
+		for k in [Mesh.ARRAY_VERTEX, Mesh.ARRAY_NORMAL]:
+			var v: PackedVector3Array = a[k]
+			for j in v.size():
+				v[j].x = -v[j].x
+			a[k] = v
+		a[Mesh.ARRAY_TANGENT] = null
+		var ix: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		ix.reverse()
+		a[Mesh.ARRAY_INDEX] = ix
+		neu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+		neu.surface_set_material(i, m.surface_get_material(i))
+	return neu
+
+
 ## Krummes Holz-Schild am Weg: der Pfeil zeigt zum Platz, lesbar aus beiden Richtungen
 func _schild(z: int) -> void:
 	var o := ort(z)
@@ -355,13 +371,17 @@ func _schild(z: int) -> void:
 	main.add_child(n)
 	n.global_position = o.weg + zu * 3.3 + vor * (-4.6 if z == 11 else 2.4)  # Trude biegt Richtung Camp ab
 	n.rotation.y = atan2(-vor.x, -vor.z)
-	var mi: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, 0.0, n)
-	if (n.global_basis.x).dot(zu) < 0.0:
-		mi.scale.x = -1.0
+	# zwei Bretter an einem Pfosten, sonst steht er mitten in der Schrift auf der Rückseite. Beide Pfeile zeigen zum Platz, eins davon ist das Spiegelbild
+	var vorn: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, 0.0, n)
+	var hinten: MeshInstance3D = dinge[z].teil("Schild", Vector3.ZERO, PI, n)
+	if spiegel == null:
+		spiegel = _spiegeln(vorn.mesh)
+	(vorn if n.global_basis.x.dot(zu) < 0.0 else hinten).mesh = spiegel
 	for s in [0, 1]:
-		var l: Label3D = d.schild(DINGE[z][3], n, Vector3(0, 1.63, -0.225 if s == 0 else -0.06), 46, Color(0.26, 0.14, 0.06), PI if s == 0 else 0.0)
+		var l: Label3D = d.schild(DINGE[z][3], n, Vector3(0, 1.63, -0.225 if s == 0 else 0.225), 46, Color(0.26, 0.14, 0.06), PI if s == 0 else 0.0)
 		l.line_spacing = -8.0
 		l.double_sided = false
+		l.set_meta("schrift_frei", true)  # dunkel auf hellem Holz: kein Papier davor, der Pfeil soll zu sehen sein
 	var k := CylinderShape3D.new()
 	k.radius = 0.16
 	k.height = 2.4
@@ -553,6 +573,20 @@ func posen() -> void:
 				if not "=" in a or str(z) in a.get_slice("=", 1).split(","):
 					for b in dinge[z].bilder():
 						main.shot_posen.append(["letzte_%d%s" % [z, b[0]], _bild.bind(z, b)])
+			main.shot_posen.append(["letzte_schild_hinten", func():
+				main.unlocked_zone = 25
+				if not schilder.has(21):
+					errichten(21)
+				var s: Node3D = schilder[21]
+				main.day_time = 0.45
+				main._pose(s.global_transform * Vector3(0.6, 0, 3.2), s.global_position, 0.0)])
+			main.shot_posen.append(["letzte_wunder", main.funktionen.wunder._bild_land.bind(18, false)])
+			main.shot_posen.append(["letzte_ruf", func():
+				main.won = true  # die große Sieg-Schrift darf hier nicht mehr stehen
+				main.meld.set_process(true)
+				main.ui_root.visible = true
+				dinge[21].fx("bereit", [0])
+				await get_tree().create_timer(1.2).timeout])
 			return
 	for z in DINGE:
 		i += 1
