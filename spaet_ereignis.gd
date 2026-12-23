@@ -83,6 +83,15 @@ func setze_er(k: int, b: int) -> void:
 	d.er[str(z)] = [k, b]
 
 
+## Wer mitten im Kapitel dazukommt, sieht so auch, wie weit es ist
+func stand() -> Array:
+	return [n_tun] if bereit() else []
+
+
+func setze(d: Array) -> void:
+	n_tun = int(d[0])
+
+
 ## Host: in dieser Zone ist ein Baum gefallen
 func baum() -> void:
 	if fertig() or bereit():
