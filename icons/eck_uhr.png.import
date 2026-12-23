@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d30m8rf3r7spj"
-path="res://.godot/imported/eck_kaugummi.png-3ee36a804ee8851c660ac196e38c70cd.ctex"
+uid="uid://dwg6du4eh1dfj"
+path="res://.godot/imported/eck_uhr.png-3977ccb14fbf3b9d26d22b188c53d6ce.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://icons/eck_kaugummi.png"
-dest_files=["res://.godot/imported/eck_kaugummi.png-3ee36a804ee8851c660ac196e38c70cd.ctex"]
+source_file="res://icons/eck_uhr.png"
+dest_files=["res://.godot/imported/eck_uhr.png-3977ccb14fbf3b9d26d22b188c53d6ce.ctex"]
 
 [params]
 

@@ -12036,7 +12036,7 @@ func _shot() -> void:
 	for ar in args:  # Update 160: --wald=tore|film|ausguck|mega|riesen|rast|wetter
 		if ar.begins_with("--wald=") and local_player:
 			draussen.wald.posen(ar.substr(7))
-	for a_rd in args:  # Update 181: --runden oder --runden=rad,camp
+	for a_rd in args:  # Update 181: --runden oder --runden=uhr,camp
 		if a_rd.begins_with("--runden") and local_player and draussen:
 			draussen.insel.runde.chor.posen(a_rd.trim_prefix("--runden").trim_prefix("=").split(",", false))
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
@@ -16256,8 +16256,6 @@ func _tut_bbcode(t: String) -> String:
 func _ground_y(p: Vector3, fallback: float) -> float:
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 6, 0), p + Vector3(0, -8, 0))
 	q.collision_mask = 1
-	if players_node:  # beim Weltbau noch leer
-		q.exclude = players_node.get_children().map(func(pl): return pl.get_rid())  # Figuren sind kein Boden, sonst hüpft der Goldkäfer auf seine Reiter
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return hit.position.y if hit else fallback
 
@@ -19793,19 +19791,9 @@ func _migrate_115() -> void:
 	if not multiplayer.is_server() or bool(prog.get("v115", false)):
 		return
 	prog["v115"] = true
-	# Trampelpfade lagen bis 114 im selben Eintrag wie der Jahreszeiten-Pfad und haben ihn kaputt gemacht
 	var pf: Dictionary = prog.get("pfad", {})
-	var tr := {}
-	for k in pf.keys():
-		if str(k).contains(","):
-			tr[k] = pf[k]
-	if not tr.is_empty():
-		prog["trampel"] = tr
 	if not pf.has("got") or not pf.has("jid"):
 		prog["pfad"] = {"jid": int(Time.get_unix_time_from_system() / JZ_SECS), "p": float(pf.get("p", 0.0)), "got": 0}
-	else:
-		for k in tr:
-			pf.erase(k)
 	var alt := int(prog.get("lvl", 0))
 	var neu := clampi(lvl_fuer_zone(unlocked_zone) - 1, 0, MAX_LVL - 1)
 	if alt == neu:

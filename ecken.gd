@@ -182,7 +182,7 @@ func _klasse(art: String) -> Object:
 		"wasserfall": Fels.Wasserfall, "echo": Fels.Echo, "bruecke": Fels.Bruecke, "huegel": Fels.Huegel, "kegel": Fels.Kegelhang,
 		"ameisen": Wesen.Ameisen, "tiere": Wesen.Tiere, "wanderer": Wesen.Wanderer, "seerosen": Wesen.Seerosen,
 		"schatz": Spur.Schatz, "lager": Spur.Lager, "unbekannt": Spur.Unbekannt, "regenbogen": Spur.Regenbogen,
-		"kaugummi": Gross.Kaugummi, "rad": Gross.Rad, "rakete": Gross.Rakete, "theater": Gross.Theater, "klang": Gross.Klang, "nuss": Gross.Nuss}[art]
+		"uhr": Gross.Uhr, "rad": Gross.Rad, "rakete": Gross.Rakete, "theater": Gross.Theater, "klang": Gross.Klang, "nuss": Gross.Nuss}[art]
 
 
 func aufstellen(saat: int) -> void:
