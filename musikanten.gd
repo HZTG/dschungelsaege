@@ -115,7 +115,7 @@ func suche(z: int, meshes: Array, breit := 1.9, platz_ := PLATZ) -> Array:
 				r = main._eucl_c(main._at_q(a, q))
 				a = main.trail_angle(k, r)
 			var weg: Vector3 = main.CENTER + Vector3(cos(a), 0, sin(a)) * r
-			for off in [4.6, -4.6, 5.6, -5.6, 7.0, -7.0, 8.5, -8.5, 10.0, -10.0]:
+			for off in [4.6, -4.6, 5.6, -5.6, 7.0, -7.0, 8.5, -8.5, 10.0, -10.0] + ([12.0, -12.0, 14.0, -14.0, 16.0, -16.0] if breit > 1.9 else []):  # im dichten Wald (Zone 9) steht das Haus weiter weg
 				var p: Vector3 = main._flat(weg + Vector3(-sin(a), 0, cos(a)) * float(off))
 				if not _frei(p, z, breit) or breit > 1.9 and (absf(float(off)) < breit + 3.0 or pos(z) != Vector3.INF and pos(z).distance_to(p) < 25.0):  # Häuser (bandsuche.gd) brauchen mehr Platz
 					continue
