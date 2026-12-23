@@ -376,7 +376,7 @@ func _suchen(s: String, tiefe: int) -> String:
 				var e := englisch(mit, tiefe + 1)
 				teile[i] = e.left(-1) if satz and i < teile.size() - 1 and e.ends_with(tr_[0]) else e
 			return tr_.join(teile)
-	var z := zahl_re.search(s)  # "3 Baumharz", "4.21 K Stämme"
+	var z := zahl_re.search(s)  # "3 Harz", "4.21 K Stämme"
 	if z:
 		return z.get_string(1) + englisch(z.get_string(2), tiefe + 1)
 	var i := s.rfind(" ")  # bekannter Anfang: "Holzaxt geschliffen" -> "Wooden Axe" + "sharpened"

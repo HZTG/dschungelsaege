@@ -382,7 +382,7 @@ const ITEMS := {
 	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 420, "use": "Holz bringt 30 % mehr Geld (10 min)"},
 	"obsidian": {"name": "Obsidian", "color": Color(0.25, 0.15, 0.35), "sell": 900, "use": ""},  # Update 37: vom Vulkan
 	"ente": {"name": "Gummi-Ente", "color": Color(1, 0.85, 0.15), "sell": 250, "use": ""},  # Update 42: Quietsch! (beim Angeln)
-	"harz": {"name": "Baumharz", "color": Color(0.85, 0.45, 0.06), "sell": 45, "use": ""},  # v33: tropft beim Hacken manchmal raus
+	"harz": {"name": "Harz", "color": Color(0.85, 0.45, 0.06), "sell": 45, "use": ""},  # v33: tropft beim Hacken manchmal raus
 	"feuerwerk": {"name": "Riesen-Rakete", "color": Color(0.9, 0.15, 0.12), "sell": 150, "use": "Riesiges Feuerwerk für alle! (selten knallt es in der Hand)"},
 }
 ## Mehrzahl, wo sie anders heißt ("3 Bananen")
@@ -1016,7 +1016,7 @@ func tool_tier() -> int:
 
 
 func tool_name() -> String:
-	return "%s%s  \"%s\" Lv %d" % [TOOL_TIERS[tool_tier()].name, tool_stand(), str(prog.get("axe_name", "Berta")), int(prog.get("axe_lvl", 0)) + 1]
+	return "%s%s  \"%s\"  Level %d" % [TOOL_TIERS[tool_tier()].name, tool_stand(), str(prog.get("axe_name", "Berta")), int(prog.get("axe_lvl", 0)) + 1]
 
 
 ## " geschliffen" / " veredelt" / "" (frisch geschmiedet)
@@ -9084,7 +9084,7 @@ func _machine_visual(i: int, n: Node3D) -> void:
 		hp.position = Vector3(-1.8, 0, 1.4)
 		hp.scale = Vector3(0.8, 0.8, 0.8)
 		n.add_child(hp)
-	_label(MACHINES[i].name + " St. %d" % lv, Vector3(0, 4.2 if i != 2 else 6.4, 0), n, 52)
+	_label(MACHINES[i].name + " Stufe %d" % lv, Vector3(0, 4.2 if i != 2 else 6.4, 0), n, 52)
 
 
 func _update_fab_visuals() -> void:

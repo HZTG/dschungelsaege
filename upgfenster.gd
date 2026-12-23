@@ -240,7 +240,7 @@ func fuellen() -> void:
 			eintraege.append(_stufe("mill", "au_blatt", "Sägemühle", main.mill_level, main.up_cap(), "Holzpreis", "x%.2f" % main.mill_mult(), "x%.2f" % main.mill_mult_at(main.mill_level + 1), main.mill_price()))
 			eintraege.append(_ausbau("muehle"))
 			if main.unlocked_zone >= 2:
-				mehr_text = "Holz-Markt"
+				mehr_text = "Holzmarkt"
 		"garage":
 			eintraege.append(_stufe("magnet", "au_magnet", "Holz-Magnet", main.magnet_level, mini(10, main.up_cap()), "Reichweite", "%d m" % int(main.magnet_r()), "%d m" % int(main.magnet_r() + 1.6), main.magnet_price(), 10))
 			var pl: int = main.papagei_lvl()

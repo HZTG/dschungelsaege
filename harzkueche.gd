@@ -1,5 +1,5 @@
 extends "res://ort7.gd"
-## Harz-Küche (ab Zone 7): Rosa kocht aus Baumharz kurzlebige, nützliche Sachen.
+## Harz-Küche (ab Zone 7): Rosa kocht aus Harz kurzlebige, nützliche Sachen.
 ## [E] öffnet das Rezeptbuch, danach kocht der Kessel (Blasen, Löffel rührt). [E] umrühren macht schneller, dann [E] abfüllen.
 ## - Harz-Fackel: 10 Minuten helles Licht am Rücken, alle sehen es      - Kleber-Griff: 6 Minuten +8 % Schaden
 ## - Harz-Bonbon: 5 Minuten +10 % Lauf-Tempo                            - Harz-Leim: 10 Minuten doppelt Papier (papier.gd)
@@ -35,7 +35,7 @@ var fackeln := {}            # peer -> [Knoten, Ende in Spielzeit]
 func _init() -> void:
 	ab = 7
 	titel = "Harz-Küche"
-	neu_text = "Aus Baumharz werden Fackeln, Seife, Leim und Bonbons."
+	neu_text = "Aus Harz werden Fackeln, Seife, Leim und Bonbons."
 	icon = "item_harz"
 	PLATZ = AABB(Vector3(-2.7, 0.1, -2.1), Vector3(5.4, 3.7, 4.2))
 
