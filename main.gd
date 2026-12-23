@@ -10021,7 +10021,7 @@ func _apply_settings() -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if cfg.vsync else DisplayServer.VSYNC_DISABLED)
 		if not OS.has_feature("mobile") and OS.get_cmdline_user_args().is_empty():  # Testläufe behalten ihre feste Fenstergröße
 			_vollbild_setzen(bool(cfg.vollbild))
-	vis_r = clampf(float(cfg.view), 60.0, 300.0)
+	vis_r = clampf(float(cfg.view), 60.0, 300.0) * (0.75 if mobile and int(cfg.quality) <= 0 else 1.0)
 	for key in chunk_vis:
 		for mmi in chunk_vis[key].inst:
 			mmi.visibility_range_end = vis_r

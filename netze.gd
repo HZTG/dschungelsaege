@@ -89,6 +89,7 @@ func _exit_tree() -> void:
 ## Neue feste Teile suchen, was seit RUHE Sekunden still steht, kommt ins Netz seines Felds
 func _runde() -> void:
 	baut = true
+	_abraeumen()
 	var ende := Time.get_ticks_usec() + _schritt()
 	var gruppen := {}
 	var jetzt := Time.get_ticks_msec() / 1000.0
@@ -123,6 +124,32 @@ func _runde() -> void:
 	for g in gruppen:
 		await verschmelzen(gruppen[g], true)
 	baut = false
+
+
+## Netze, deren Teile es alle nicht mehr gibt (Tore werden nur in der Nähe gebaut)
+func _abraeumen() -> void:
+	var leer := {}
+	for n in netze:
+		if n.an == 0:
+			leer[n] = true
+	if leer.is_empty():
+		return
+	for t in teile:
+		if is_instance_valid(t.mi):
+			leer.erase(t.netz)
+	if leer.is_empty():
+		return
+	var bleibt := func(t: Teil) -> bool: return not leer.has(t.netz)
+	teile.assign(teile.filter(bleibt))
+	nahe.assign(nahe.filter(bleibt))
+	for m in stoffe:
+		stoffe[m].nutzer = stoffe[m].nutzer.filter(func(u): return not leer.has(u[0].netz))
+	for id in teil_zu.keys():
+		if leer.has(teil_zu[id].netz):
+			teil_zu.erase(id)
+	for n in leer:
+		netze.erase(n)
+		RenderingServer.free_rid(n.inst)
 
 
 func _fest(mi: MeshInstance3D) -> bool:
@@ -550,6 +577,10 @@ func selbsttest() -> Array:
 	_pruefen(true)
 	if n.an != 0:
 		f.append("weg")
+	_abraeumen()
+	if n in netze or teile.any(func(x): return x.netz == n):
+		f.append("abraeumen")
+	_pruefen(true)
 	var glas: StandardMaterial3D = main._mat(Color(1, 1, 1, 0.5))
 	glas.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	if art(glas) != "" or art(rot) == "" or art(ShaderMaterial.new()) != "":
