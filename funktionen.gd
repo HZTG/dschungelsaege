@@ -40,6 +40,11 @@ var flohmarkt: Node
 var musikanten: Node
 var messen: Node
 var gitarre: Node           # Update 149: eigene Gitarre der Spieler
+var affendorf: Node         # Update 163: Affen-Dorf, Theater, Affen im Wald, Waschbär, Tierbuch
+var affentheater: Node
+var affenbande: Node
+var waschbaer: Node
+var tierbuch: Node
 var module: Array = []
 var orte: Array = []         # Knoten der neuen Orte (main._blick_besitzer findet darüber: Fadenkreuz auf dem Ort)
 var _mats := {}
@@ -59,7 +64,8 @@ func _ready() -> void:
 			["wetterwette", "res://wetterwette.gd", "WetterWette"], ["brunnen", "res://brunnen.gd", "Wunschbrunnen"], ["duell", "res://duell.gd", "Duell"],
 			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"], ["gitarre", "res://gitarre.gd", "Gitarre"],
 			["badehaus", "res://badehaus.gd", "Badehaus"], ["wetterhaus", "res://wetterhaus.gd", "Wetterstation"], ["papier", "res://papier.gd", "Papiermuehle"], ["zeitung", "res://zeitung.gd", "Zeitung"],
-			["harzkueche", "res://harzkueche.gd", "Harzkueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["wunder", "res://wunder.gd", "WunderGarten"], ["polaroid", "res://polaroid.gd", "Polaroid"]]:
+			["harzkueche", "res://harzkueche.gd", "Harzkueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["wunder", "res://wunder.gd", "WunderGarten"], ["polaroid", "res://polaroid.gd", "Polaroid"],
+			["affendorf", "res://affendorf.gd", "AffenDorfLogik"], ["affentheater", "res://affentheater.gd", "AffenTheater"], ["affenbande", "res://affenbande.gd", "AffenBande"], ["waschbaer", "res://waschbaer.gd", "Waschbaer"], ["tierbuch", "res://tierbuch.gd", "Tierbuch"]]:
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -130,6 +136,7 @@ func on_fell(s: int, idx: int) -> void:
 	natur.on_fell(s, idx)
 	zonenleute.on_fell(s, idx)
 	wunder.baum(int(main.t_zone[idx]))
+	affentheater.tat("baeume", main._pname(s), 1.0)
 
 
 ## Fenster-Blatt füllen (main._fill_overlay_inner)
@@ -455,7 +462,7 @@ func frei_halten(p: Vector3) -> bool:
 		var n: Node3D = m.node
 		if n and n.visible and n.position.distance_squared_to(p) < 64.0 and (m.PLATZ as AABB).grow(0.7).has_point(n.global_transform.affine_inverse() * p + Vector3(0, 0.5, 0)):
 			return true
-	return musikanten != null and musikanten.frei_halten(p)
+	return (musikanten != null and musikanten.frei_halten(p)) or (affendorf != null and affendorf.frei(p))
 
 
 ## Pflanzen rund um einen neuen Ort neu setzen lassen (main baut fehlende Blöcke in der Nähe von selbst wieder auf)
@@ -592,6 +599,13 @@ func selbsttest() -> Array:
 func posen() -> void:
 	for m in module:
 		if not orte_alle or m.get("ab") != null or m == polaroid:
+			m.posen()
+
+
+## --u163: Affen-Dorf, Theater, Waldaffen, Waschbär, Tierbuch
+func posen_affen(nur := "") -> void:
+	for m in [affendorf, affentheater, affenbande, waschbaer, tierbuch]:
+		if nur == "" or str(m.name).to_lower().contains(nur):
 			m.posen()
 
 

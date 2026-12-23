@@ -426,6 +426,7 @@ func _malen() -> void:
 		_schild(t, _s(mp) + Vector2(0, 5), 13 if breite < 60.0 else 17, Color(1, 1, 1, 0.95) if i <= m.unlocked_zone else Color(0.25, 0.2, 0.12, 0.6))
 	# Orte mit Zeichen und Namen
 	var orte := [[m.VULKAN_POS, Color(1, 0.45, 0.15), m.VULKAN_ZONE, "Vulkan", "berg"], [m.KOENIG_POS, Color(1, 0.85, 0.2), 1, "Affen-König", "krone"],
+		[preload("res://affendorf.gd").ORT, Color(0.95, 0.7, 0.3), 4, "Affen-Dorf", "haus"],
 		[m.MINE_POS, Color(0.6, 0.6, 0.65), m.ETAGEN[0].zone, "Mine", "berg"], [m.halle.POS, Color(1, 0.4, 0.9), 1, "Glücks-Halle", "haus"], [m.feste.FEST, Color(0.95, 0.85, 0.3), 1, "Festplatz", "fahne"]]
 	for tp in m.TEMPLES:
 		orte.append([tp, Color(0.7, 0.4, 0.95), 1, "Tempel", "haus"])

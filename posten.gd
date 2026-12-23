@@ -52,7 +52,7 @@ func spot(z: int) -> Dictionary:
 	var weg := []
 	weg.append_array(main._truck_spots(z))
 	weg.append_array(main.TEMPLES)
-	weg.append_array([main.lichtung_pos(z), main.GEHEIM_POS, main.KOENIG_POS, main.mega_pos(), main.FAB_POS, main.HAIN_POS])
+	weg.append_array([main.lichtung_pos(z), main.GEHEIM_POS, main.KOENIG_POS, preload("res://affendorf.gd").ORT, main.mega_pos(), main.FAB_POS, main.HAIN_POS])
 	var qm: float = (main.ZR[z - 1] + main.ZR[z]) * 0.5
 	var best := {}
 	var best_s := -1e9

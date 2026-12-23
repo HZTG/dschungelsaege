@@ -208,7 +208,10 @@ func tierbild(art: String, bytes: PackedByteArray) -> void:
 func oeffnen() -> void:
 	main.open_overlay("")
 	await get_tree().process_frame
-	fk.natur.buch.zeigen(Color(0.24, 0.42, 0.5), 1 + ARTEN.size(), _seite, [["Fotos", 0]], 0)
+	fk.natur.buch.zeigen(Color(0.24, 0.42, 0.5), 1 + ARTEN.size(), _seite, [["Foto-Album", func():
+		main.open_overlay("")
+		await get_tree().process_frame
+		fk.fotos.album_oeffnen()]])
 	offen_ = true
 
 
