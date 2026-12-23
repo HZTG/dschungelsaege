@@ -239,7 +239,7 @@ func ladebild() -> void:
 	var foto: Texture2D = main.welten.lade_bild() if main.welten and multiplayer.is_server() else null  # Update 158: eigenes Foto statt Bildchen
 	if foto:
 		tr.texture = foto
-		tr.custom_minimum_size = Vector2(560, 315)
+		tr.custom_minimum_size = Vector2(16, 9) * roundf(get_viewport().get_visible_rect().size.y * 0.55 / 9.0)
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	v.add_child(tr)
