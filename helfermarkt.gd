@@ -212,7 +212,7 @@ func req_hire(i: int) -> void:
 		traeger_sync.rpc(k, s)
 	main.sync_prog.rpc(main.prog)
 	main._send_team(0, "%s gehört jetzt zur Crew!%s%s" % [c.n, " Gold-Bewerber: schon Level 3!" if bool(c.get("gold", false)) else "",
-		" Er sitzt auf deiner Schulter: Trag ihn in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume." if auf else ""])
+		" Jetzt auf deiner Schulter: Trag deinen Helfer in den Wald und setz ihn mit [E] ab, dann fällt er dort Bäume." if auf else ""])
 	main.buy_fx.rpc("helfer%d" % clampi(int(c.k), 0, ARTEN - 1))
 
 

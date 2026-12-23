@@ -557,7 +557,7 @@ func wechseln() -> void:
 		if hat(t):
 			liste.append(t)
 	if liste.size() == 1:
-		main.notify_local("Noch keine Affen-Sachen. Am Affen-Stand neben der Schmiede gibt es Lärm-Topf, Spritze und Köder.")
+		main.notify_local("Noch keine Affen-Sachen. Am Affen-Stand im Viertel Handel gibt es Lärm-Topf, Spritze und Köder.")
 		return
 	hand = liste[(liste.find(hand) + 1) % liste.size()]
 	waehle.rpc(hand)

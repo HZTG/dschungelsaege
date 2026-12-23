@@ -56,7 +56,7 @@ func _t() -> float:
 
 
 func phase() -> String:
-	if not besuchstag():
+	if not besuchstag() or main.baustellen.zu("Karawane"):  # Update 178: erst mit dem Karawanen-Markt, vorher ging [E] dort nicht
 		return ""
 	var t := _t()
 	if t < KOMMT or t >= WEG:

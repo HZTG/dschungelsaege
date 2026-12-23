@@ -311,7 +311,7 @@ func beute_fx(pn: String, a: Dictionary, pos: Vector3, quelle: String) -> void:
 	_axt_aufsteigen(pos, a, c)
 	if main.local_player and main.local_player.player_name == pn:
 		main.show_banner(("NEUE AXT!" if s < 3 else ("EPISCHE AXT!" if s == 3 else "LEGENDÄRE AXT!")),
-			"%s  (%s, %s)  ·  Meine Äxte am Axt-Ständer an der Schmiede" % [name_von(a), SELTEN[s].n, ART[M_ART[int(a.m)]].n])
+			"%s  (%s, %s)  ·  Meine Äxte am Axt-Ständer bei der Werkstatt" % [name_von(a), SELTEN[s].n, ART[M_ART[int(a.m)]].n])
 
 
 ## Die Axt steigt drehend aus dem Baum auf, mit Lichtsäule in Seltenheitsfarbe
