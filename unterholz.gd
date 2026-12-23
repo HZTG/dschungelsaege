@@ -195,6 +195,8 @@ func block(key: Vector2i, schritt := 0) -> Array:  # schritt: so viele Mikroseku
 			for k in int(ch * ch * float(e[1]) * mal) + 1:
 				if schritt > 0 and Time.get_ticks_usec() > ende:
 					await main.get_tree().process_frame
+					if not is_instance_valid(main) or not main.is_inside_tree():  # inzwischen zurück ins Menü
+						return []
 					ende = Time.get_ticks_usec() + schritt
 				var pos := Vector3((key.x + rng.randf()) * ch, 0, (key.y + rng.randf()) * ch)
 				var sc := rng.randf_range(e[3].x, e[3].y)
@@ -220,6 +222,8 @@ func block(key: Vector2i, schritt := 0) -> Array:  # schritt: so viele Mikroseku
 	for modell in teile:
 		if schritt > 0 and Time.get_ticks_usec() > ende:
 			await main.get_tree().process_frame
+			if not is_instance_valid(main) or not main.is_inside_tree():  # inzwischen zurück ins Menü
+				return []
 			ende = Time.get_ticks_usec() + schritt
 		var t: Array = teile[modell]
 		var mi := feld(main.glb_mesh(GLB, modell), t[0], t[1], t[2])
