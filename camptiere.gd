@@ -530,7 +530,7 @@ func posen() -> void:
 		var tor := _tor()
 		ma._pose(tor[0] + tor[2] * 5.0 + tor[1] * 3.0, node.position.lerp(tor[0], 0.3) + Vector3(0, 0.6, 0), -0.1)
 		await get_tree().create_timer(1.0).timeout
-		ma._pose(gans_p + Vector3(1.6, 0, 2.6), gans_p + Vector3(0, 0.7, 0), -0.18)
+		ma._pose(gans_p + tor[2] * 3.0 + tor[1] * 1.2, gans_p + Vector3(0, 0.7, 0), -0.18)
 		honk(MELDUNG[0])
 		await get_tree().create_timer(0.3).timeout])
 	for i in [0, 9]:

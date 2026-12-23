@@ -12,8 +12,8 @@ const FIGUREN := preload("res://figuren.gd")
 const LP := preload("res://lagerplan.gd")
 const GLB := "campleben159"
 const PLATZ := AABB(Vector3(-1.5, 0, -0.45), Vector3(3.0, 1.9, 0.9))
-const STAND := Vector3(10.6, 0, -4.7)       # vom Feuer aus, neben der Bühne
-const TRICHTER := Vector3(9.2, 0, -6.8)
+const STAND := Vector3(14.0, 0, -4.3)       # vom Feuer aus: hinter der Bühne an der Oststraße, zur Straße gedreht
+const TRICHTER := Vector3(14.0, 0, 4.3)     # gegenüber
 const TANZ := Vector3(-8.0, 0, -1.0)        # Tanzfläche, vom Feuer aus
 const WEG_WEST := Vector3(-22.0, 0, 0)
 const WEIT := 45.0                          # so weit vom Ständer darf man das Instrument tragen
@@ -24,6 +24,7 @@ const FARBEN := [Color(0.87, 0.3, 0.25), Color(0.93, 0.55, 0.2), Color(0.95, 0.7
 ## [Name, Text, Modell-Datei, Modell]
 const INSTR := [["Banjo", "Fröhlich und ein bisschen frech.", "spass", "IBanjo"], ["Geige", "Kratzt nur, wenn Opa zuhört.", "spass", "IGeige"], ["Akkordeon", "Ziehen, drücken, lächeln.", "spass", "IAkkoSeite"],
 	["Flöte", "Tiki schaut ganz genau zu.", "spass", "IFloete"], ["Trommel", "Acht Schläge, acht Klänge.", "spass", "Trommel"], ["Frosch-Orgel", "Acht Frösche, acht Töne. Quak!", "tiere", "Frosch"]]
+const BILDER := ["mu_banjo", "mu_geige", "mu_akkordeon", "mu_floete", "mu_trommel", "mu_frosch"]
 const TROMMEL := 4
 const FROSCH := 5
 const SCHLAGE := [["conga", 0.8], ["bongo", 0.7], ["bongo", 1.0], ["bongo", 1.5], ["slap", 1.0], ["holzblock", 1.0], ["schelle", 1.0], ["becken", 1.0]]
@@ -83,13 +84,13 @@ func bauen() -> void:
 	main.add_child(node)
 	var feuer: Vector3 = main._flat(main.FIRE_POS)
 	node.position = feuer + STAND
-	node.rotation.y = atan2(STAND.x, STAND.z)
+	node.rotation.y = PI
 	fk.teil(node, GLB, "InstrStaender", Vector3.ZERO)
 	trichter = Node3D.new()
 	trichter.name = "Trichter"
 	main.add_child(trichter)
 	trichter.position = feuer + TRICHTER
-	trichter.rotation.y = atan2(TRICHTER.x, TRICHTER.z)
+	trichter.rotation.y = 0.0
 	horn = fk.teil(trichter, GLB, "Trichter", Vector3.ZERO)
 	fk.kollision(node, [[Vector3(2.7, 1.8, 0.4), Vector3(0, 0.9, 0)]])
 	fk.kollision(trichter, [[Vector3(0.8, 1.6, 0.8), Vector3(0, 0.8, 0)]])
@@ -336,7 +337,7 @@ func _status() -> void:
 		var s := floori((Time.get_ticks_msec() - auf_ms) / (ACHTEL * 2.0))
 		status.text = tr("Gleich geht es los: %d") % (-s) if s < 0 else tr("Aufnahme läuft  ") + "● ○ ○ ○".split(" ")[s % 4].repeat(1) + tr("   %d Töne") % auf_toene.size()
 	else:
-		status.text = tr(INSTR[ich][0]) + (tr(": Tipp auf die bunten Tasten.") if main.mobile else tr(": Tasten 1 bis 8 spielen, [R] nimmt dein Lied auf, [E] legt es weg."))
+		status.text = tr(INSTR[ich][0]) + (tr(": Tipp auf die bunten Felder.") if main.mobile else tr(": Mit 1 bis 8 spielen, [R] nimmt dein Lied auf, [E] legt es weg."))
 
 
 # ---------------------------------------------------------------- Aufnehmen
@@ -530,7 +531,7 @@ func _process(delta: float) -> void:
 func _sekunde() -> void:
 	var jetzt := Time.get_ticks_msec()
 	for p in haelt.keys():
-		if main._player(p) == null or jetzt - int(haelt[p][1]) > 8000:
+		if main._player(p) == null or (p != main._my_id() and jetzt - int(haelt[p][1]) > 15000):
 			haelt.erase(p)
 	send_acc += 1.0
 	if ich >= 0 and fmod(send_acc, 3.0) < 1.0:
@@ -577,6 +578,9 @@ func _ich_tick() -> void:
 	var lp = main.local_player
 	if main._flat(lp.global_position).distance_to(node.position) > WEIT:
 		main.notify_local("Das Instrument bleibt bei der Band. Fritz hat es zurückgestellt.")
+		weglegen()
+		return
+	if lp.chopping:  # wer zuschlägt, legt es weg
 		weglegen()
 		return
 	leiste.visible = main.overlay_kind == ""
@@ -718,6 +722,7 @@ func arme(p: Node) -> bool:
 		if alt:
 			alt.queue_free()
 			alt.name = "weg"
+			p.shown_sammel = -9  # Axt wieder in die Hand
 			p.arm_l.rotation = Vector3(0, 0, -0.15)
 			p.arm_r.rotation = Vector3(0, 0, 0.15)
 		return false
@@ -729,6 +734,9 @@ func arme(p: Node) -> bool:
 		alt = _bild(i)
 		alt.name = "CampInstrument"
 		p.model.add_child(alt)
+	for t in p.tools:
+		t.visible = false
+	p.sammel.visible = false
 	var seit: float = (Time.get_ticks_msec() - int(ton_ms.get(p.peer_id, -9999))) / 1000.0
 	var k: int = ton_i.get(p.peer_id, 3)
 	var stoss := exp(-seit * 9.0)
@@ -841,7 +849,7 @@ func fill() -> void:
 			g.hinweis(body, "Nimm eins und spiel mit der Band. Du kannst auch dein eigenes Lied aufnehmen.")
 			var ra: GridContainer = g.raster(body)
 			for i in INSTR.size():
-				g.kachel(ra, "radio" if i != FROSCH else "item_ente", FARBEN[i], INSTR[i][0], INSTR[i][1], [["Nehmen", true, nehmen.bind(i)]])
+				g.kachel(ra, BILDER[i], FARBEN[i], INSTR[i][0], INSTR[i][1], [["Nehmen", true, nehmen.bind(i)]])
 		"fertig":
 			main.overlay_title.text = "DEIN LIED IST FERTIG"
 			var n := ordnen(auf_toene) if not auf_toene.is_empty() else PackedInt32Array()
@@ -863,12 +871,12 @@ func fill() -> void:
 				var kn := [["Band, spiel das!", not main.band_pause(), func(): main.wish_song(str(d.t), als_lied(d))], _hm_knopf(key)]
 				if d.by == fk.ich() or main._my_id() == 1:
 					kn.append(["Löschen", true, func(): req_loeschen.rpc_id(1, str(d.t))])
-				g.kachel(body, "f_buch", FARBEN[int(d.i)], str(d.t), "von %s, gespielt auf: %s" % [g.roh(str(d.by)), tr(INSTR[int(d.i)][0])], kn, "card", -1, true)
+				g.kachel(body, BILDER[int(d.i)], FARBEN[int(d.i)], str(d.t), "von %s, gespielt auf: %s" % [g.roh(str(d.by)), tr(INSTR[int(d.i)][0])], kn, "card", -1, true)
 			g.leiste(body, "Musik beim Hacken")
 			g.hinweis(body, "Das Lied läuft, solange du hackst. Machst du Pause, wartet es auf dich.")
 			var ra: GridContainer = g.raster(body)
 			for so in main.juke.SONGS:
-				g.kachel(ra, "radio", g.GOLD, so.t, "", [_hm_knopf("s:" + str(so.t))])
+				g.kachel(ra, "mu_trichter", g.GOLD, so.t, "", [_hm_knopf("s:" + str(so.t))])
 
 
 func _hm_knopf(key: String) -> Array:
@@ -924,7 +932,7 @@ func posen() -> void:
 	var feuer: Vector3 = ma._flat(ma.FIRE_POS)
 	ma.shot_posen.append(["m_stand", func():
 		ma.day_time = 0.5
-		ma._pose(feuer + STAND * 0.62 + Vector3(-1.2, 0, 0.4), feuer + STAND + Vector3(-0.6, 0.9, -0.6), -0.12)
+		ma._pose(feuer + STAND + Vector3(1.4, 0, 4.4), feuer + STAND + Vector3(0, 0.9, 0), -0.12)
 		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["m_tanz", func():
 		tanz_n = 8
@@ -935,7 +943,7 @@ func posen() -> void:
 		await get_tree().create_timer(9.0).timeout])
 	ma.shot_posen.append(["m_fenster", func():
 		fenster = "stand"
-		ma._pose(feuer + STAND * 0.7, feuer + STAND + Vector3(0, 0.9, 0), -0.1)
+		ma._pose(feuer + STAND + Vector3(0, 0, 3.4), feuer + STAND + Vector3(0, 0.9, 0), -0.1)
 		fk.zeig_fenster(self, node.global_position)
 		await get_tree().create_timer(1.2).timeout])
 	for i in [0, 2, 4, 5]:
@@ -961,6 +969,6 @@ func posen() -> void:
 			ma.local_player.cam.make_current()
 		ma.prog["eigene_lieder"] = [{"t": "Axt-Polka", "by": "Adrian", "i": 0, "n": [60, 0, 1, 64, 2, 1, 67, 4, 1, 72, 6, 2]}]
 		fenster = "trichter"
-		ma._pose(feuer + TRICHTER * 0.72, feuer + TRICHTER + Vector3(0, 0.9, 0), -0.1)
+		ma._pose(feuer + TRICHTER + Vector3(0.6, 0, -3.4), feuer + TRICHTER + Vector3(0, 0.9, 0), -0.1)
 		fk.zeig_fenster(self, trichter.global_position)
 		await get_tree().create_timer(1.2).timeout])

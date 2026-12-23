@@ -10,6 +10,8 @@ const PAUSE_MS := 60000             # dieselbe Sache nicht dauernd kaufen und zu
 const ZUWACHS := 0.05               # so viel vom Preis dürfen Helfer inzwischen verdient haben
 const EINFACH := {"bag": "Größerer Rucksack", "mill": "Bessere Sägemühle", "magnet": "Holz-Magnet", "papagei": "Papagei Paco"}
 
+const KARTE := "karte_"             # Karten im Baum heißen teils wie Käufe (papagei), das darf sich nie mischen
+
 var main: Node
 var kauf := {}             # Host: der letzte Kauf, der noch zurück darf
 var gesperrt := {}         # Host: Sache -> ms, ab wann sie wieder zurück darf
@@ -24,17 +26,17 @@ func _stufe(k: String) -> int:
 		"mill": return main.mill_level
 		"magnet": return main.magnet_level
 		"papagei": return main.papagei_lvl()
-	return main.u(k)
+	return main.u(k.trim_prefix(KARTE))
 
 
 ## Host, direkt nach dem Bezahlen. karten: dieser Kauf hat schon Glückskarten verteilt
 func merken(sender: int, k: String, preis: float, karten := false) -> void:
 	kauf = {}
-	if karten or not (EINFACH.has(k) or main.UPGRADES.has(k)) or Time.get_ticks_msec() < int(gesperrt.get(k, 0)):
+	if karten or not (EINFACH.has(k) or k.begins_with(KARTE)) or Time.get_ticks_msec() < int(gesperrt.get(k, 0)):
 		return
 	kauf = {"von": sender, "wer": main._pname(sender), "k": k, "preis": preis, "geld": main.money, "stufe": _stufe(k), "zone": main.unlocked_zone,
 		"xp": [main.prog.get("lvl", 0), main.prog.get("xp", 0.0)], "bis": Time.get_ticks_msec() + int((DAUER + GEDULD) * 1000.0)}
-	anbieten.rpc_id(sender, EINFACH.get(k, "") if EINFACH.has(k) else str(main.UPGRADES[k][1]), DAUER)
+	anbieten.rpc_id(sender, EINFACH.get(k, "") if EINFACH.has(k) else str(main.UPGRADES[k.trim_prefix(KARTE)][1]), DAUER)
 
 
 func erlaubt() -> bool:
@@ -45,7 +47,7 @@ func erlaubt() -> bool:
 		return false
 	if [main.prog.get("lvl", 0), main.prog.get("xp", 0.0)] != kauf.xp:
 		return false
-	if kauf.k in ["bag", "taschen"]:  # die neuen Plätze sind schon voll
+	if kauf.k in ["bag", KARTE + "taschen"]:  # die neuen Plätze sind schon voll
 		for p in main.carry:
 			if int(main.carry[p]) > 0 and int(main.carry[p]) > main.bag_cap(p) - 2:
 				return false
@@ -71,11 +73,12 @@ func req_zurueck() -> void:
 		"magnet": main.magnet_level -= 1
 		"papagei": main.prog.papagei = main.papagei_lvl() - 1
 		_:
+			k = k.trim_prefix(KARTE)
 			main.prog.upg[k] = main.u(k) - 1
 			var von: Dictionary = main.prog.get("upg_von", {}).get(kauf.wer, {})
 			if int(von.get(k, 0)) > 0:
 				von[k] = int(von[k]) - 1
-	gesperrt[k] = Time.get_ticks_msec() + PAUSE_MS
+	gesperrt[kauf.k] = Time.get_ticks_msec() + PAUSE_MS
 	kauf = {}
 	main.sync_prog.rpc(main.prog)
 	main._tell(s, "Zurückgegeben. Dein Geld ist wieder da.")
@@ -186,6 +189,17 @@ func selbsttest() -> Array:
 		req_zurueck()
 		if m.u(k) != n or absf(m.money - preis) > 0.01 * maxf(1.0, preis):
 			f.append("rueckgabe: Karte %s Stufe %d statt %d" % [k, m.u(k), n])
+	# Die Karte "Flinker Paco" heißt innen wie der Papagei selbst: zurück darf nur die Karte gehen
+	gesperrt = {}
+	var paco = m.prog.get("papagei", 0)
+	m.prog["papagei"] = 2
+	merken(1, KARTE + "papagei", 10.0)
+	m.prog.upg["papagei"] = m.u("papagei") + 1
+	kauf.stufe = m.u("papagei")
+	req_zurueck()
+	if m.papagei_lvl() != 2 or m.u("papagei") != int(alt[2].get("papagei", 0)):
+		f.append("rueckgabe: Karte und Papagei verwechselt")
+	m.prog["papagei"] = paco
 	m.money = alt[0]
 	m.bag_level = alt[1]
 	m.prog.upg = alt[2]
