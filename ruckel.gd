@@ -123,10 +123,10 @@ func bericht() -> String:
 		tr("Letztes Bild: Prozessor %.1f ms, Grafikkarte %.1f ms, %d Zeichen-Aufrufe, %d Knoten" % [RenderingServer.viewport_get_measured_render_time_cpu(v), RenderingServer.viewport_get_measured_render_time_gpu(v), Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])])
 	z.append(tr("Start bis zum Menü: %.1f Sekunden. Welt laden: %.1f Sekunden" % [int(Engine.get_meta("start_ms", 0)) / 1000.0, int(Engine.get_meta("lade_ms", 0)) / 1000.0]))
 	for k in orte:
-		z.append(tr("%s: %d Bilder pro Sekunde, %d Ruckler" % [k, int(1000.0 * orte[k][0] / maxi(1, orte[k][1])), orte[k][2])])
+		z.append(tr("%s: %d Bilder pro Sekunde, %d Ruckler" % [k, int(1000.0 * orte[k][0] / maxi(1, orte[k][1])), orte[k][2]]))
 	z.append(tr("Die längsten Ruckler:") if not ruckler.is_empty() else tr("Kein einziger Ruckler."))
 	for r in ruckler:
-		z.append(tr("%d ms nach %d Sekunden, %s" % [r[0], r[1], r[2])])
+		z.append(tr("%d ms nach %d Sekunden, %s" % [r[0], r[1], r[2]]))
 	return "\n".join(z)
 
 
