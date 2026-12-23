@@ -257,6 +257,10 @@ func _kreise(key: Vector2i, mitte: Vector3, zonen: Dictionary) -> Array:
 	if mu:
 		for z in mu.orte():
 			alle.append([mu.pos(int(z)), 2.65])
+	if main.funktionen:  # Update 168: Witze-Baum, Spiegel-Teich, Flaschen-Bach
+		for m in main.funktionen.module:
+			if m.get("wild") and m.node and m.node.visible:
+				alle.append([m.node.position, m.radius + 1.8])
 	for dx in range(-1, 2):  # Landmarken und Blickfänge
 		for dz in range(-1, 2):
 			var so: Array = main.zonen.site(key + Vector2i(dx, dz))

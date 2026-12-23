@@ -213,6 +213,9 @@ func _schaffen(k: int) -> void:
 	main._send_team(0, "KAPITEL %d GESCHAFFT: %s! +%s Geld" % [k + 1, NAMEN[k], main.fmt(g)])
 	kapitel_ende.rpc(k)
 	fk.momente.merken("Kapitel %d geschafft" % (k + 1), 9.0)
+	get_tree().create_timer(16.0).timeout.connect(func():
+		if k < main.look.KAPITEL.size():  # Update 168: Erinnerungs-Stück für die Kleidung (look.gd)
+			main._send_team(0, "Das bleibt für immer dran: %s, dein Stück aus Kapitel %d. Ablegen kannst du es am Kleiderschrank." % [main.look.KAPITEL[k], k + 1]))
 	get_tree().create_timer(8.0).timeout.connect(func():
 		if fk.get("campfest"):
 			fk.campfest.feiern("Kapitel %d ist geschafft!" % (k + 1), true)

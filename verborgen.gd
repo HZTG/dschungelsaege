@@ -183,7 +183,10 @@ func tuer(i: int) -> bool:
 
 ## Was das Glühwürmchen spürt (waldneu.gd)
 func geheimnisse() -> Array:
-	return range(GANG).filter(func(i): return i != STUMPF and offen(i) and stand_von(i) < 2 and not (i < STUMPF and hat("k", i)) and not (tuer(i) and not dinge[i].bereit())).map(func(i): return ort(i).p)
+	var a: Array = range(GANG).filter(func(i): return i != STUMPF and offen(i) and stand_von(i) < 2 and not (i < STUMPF and hat("k", i)) and not (tuer(i) and not dinge[i].bereit())).map(func(i): return ort(i).p)
+	if d.himmel.krater_ort() != Vector3.INF:
+		a.append(d.himmel.krater_ort())
+	return a
 
 
 ## Host: Geld für alle, so viel wie n Stämme von heute
@@ -278,6 +281,8 @@ func _hinweis(delta: float) -> void:
 	if hin_t > 0.0:
 		return
 	hin_t = 5.0
+	if float(main.prog.get("spass169", {}).get("t", 9999.0)) < 240.0:  # im Camp ist gerade erst etwas Neues aufgetaucht (spassort.gd)
+		return
 	for i in range(TUER, GANG):  # das Camp ist gewachsen: alle erfahren, dass eine alte Tür jetzt aufgeht
 		if offen(i) and dinge[i].bereit() and stand_von(i) < 2 and not hat("h", i):
 			_sag_hinweis(i, 0)

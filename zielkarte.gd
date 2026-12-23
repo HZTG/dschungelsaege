@@ -81,7 +81,7 @@ func naechstes() -> Dictionary:
 		return _z("er_%d_%s" % [er.k, str(er.text).left(12)], "sz_%d" % er.k, er.titel, er.text, er.pos, er.ort, true)
 	var hk: Dictionary = m.draussen.himmel.ziel() if m.draussen else {}  # Update 171: Sternstein, Finsternis-Blumen
 	if not hk.is_empty():
-		return _z("himmel_" + hk.titel, "hi_stein" if hk.titel.begins_with("Bring") else "hi_blume4", hk.titel, hk.text, hk.pos, "Schmiede" if hk.titel.begins_with("Bring") else "Wald", true)
+		return _z("himmel_" + hk.titel, "hi_blume4" if hk.titel.begins_with("Pflück") else "hi_stein", hk.titel, hk.text, hk.pos, "Schmiede" if hk.titel.begins_with("Bring") else "Wald", true)
 	var vk: Dictionary = m.draussen.verborgen.ziel() if m.draussen else {}  # Update 171: die Schatzkarte ist fertig
 	if not vk.is_empty():
 		return _z("schatzkarte", "vb_karte", vk.titel, vk.text, vk.pos, "Rotes Kreuz", true)

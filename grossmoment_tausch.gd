@@ -15,7 +15,9 @@ class Tausch extends "res://grossmoment.gd":
 	const OPA := ["Links, rechts, und die Knie sind egal!", "Heute darf ich das!", "Das habe ich sechzig Jahre nicht gemacht!", "Kommt schon, ihr Holzköpfe, tanzt mit!"]
 	const LIED := [0, 4, 7, 4, 9, 7, 4, 0, 2, 5, 7, 5, 11, 7, 5, 2, 0, 4, 7, 12, 9, 12, 7, 4, 5, 4, 2, 11, 12, 7, 0, 0]
 	var affen: Array = []
+	const Figuren := preload("res://figuren.gd")
 	var opa: Node3D
+	var glied := {}
 	var baeume: Array = []       # {n: Knoten, r: Rumpf, b: Beine, a: Arme, auf, zu, p, ry, hieb: Sekunden, pause}
 	var ton_t := 0.0
 	var ton_i := 0
@@ -43,11 +45,11 @@ class Tausch extends "res://grossmoment.gd":
 		rohr(1.32, 0.28, BUEHNE)
 		affen = []
 		for i in 2:
-			affen.append(preload("res://figuren.gd").bauen(main, node, "affe", STAND + Vector3(-0.55 + 1.1 * i, 0, 0.0), 0.25))
+			affen.append(Figuren.bauen(main, node, "affe", STAND + Vector3(-0.55 + 1.1 * i, 0, 0.0), 0.25))
 		opa = gelenk(BUEHNE + Vector3(0, 0.28, 0))
-		var om := MeshInstance3D.new()
-		om.mesh = main.glb_mesh(main.geschichten.GLB, "Opa")
-		opa.add_child(om)
+		glied = {}
+		for t in ["OpaRumpf", "OpaKopf", "OpaArmL", "OpaArmR", "OpaBeinL", "OpaBeinR"]:  # derselbe Opa wie am Anfang (anfang.gd)
+			glied[t] = Figuren._teil(main, opa, main.anfang.GLB, t)
 		if main.geschichten.opa:
 			main.geschichten.opa.visible = false     # zwei Opas gibt es auch heute nicht
 		baeume = []
@@ -62,7 +64,7 @@ class Tausch extends "res://grossmoment.gd":
 			for q in [-1.0, 1.0]:
 				b.b.append(teil("WbBein", Vector3(0.3 * q, 0.74, 0), 0.0, b.n))
 				b.a.append(teil("WbArm", Vector3(0.5 * q, 2.0, 0), 0.0, b.r))
-			ht("BlattAxt", Vector3(0, -1.3, -0.25), 0.0, b.a[1]).rotation = Vector3(-1.45, 0, 0)
+			ht("BlattAxt", Vector3(0, -1.3, -0.25), 0.0, b.a[1]).rotation = Vector3(-0.95, 0, 0)
 			baeume.append(b)
 
 	func _schild(text: String, pos: Vector3, ry: float, gr: int) -> Label3D:
@@ -85,6 +87,12 @@ class Tausch extends "res://grossmoment.gd":
 			a.kopf.rotation.y = 0.35 * sin(uhr * 1.1 + i * 3.0)
 		opa.position = BUEHNE + Vector3(0.35 * sin(uhr * 2.4), 0.28 + 0.16 * absf(sin(uhr * 4.8)), 0)
 		opa.rotation = Vector3(0, 0.5 * sin(uhr * 2.4) + (TAU * smoothstep(0.0, 0.18, fmod(uhr, 6.0) / 6.0)), 0.13 * sin(uhr * 4.8))
+		var takt := sin(uhr * 4.8)
+		glied.OpaBeinL.rotation.x = 0.55 * maxf(0.0, takt)
+		glied.OpaBeinR.rotation.x = 0.55 * maxf(0.0, -takt)
+		glied.OpaArmL.rotation = Vector3(2.3 + 0.6 * takt, 0, -0.25)
+		glied.OpaArmR.rotation = Vector3(2.3 - 0.6 * takt, 0, 0.25)
+		glied.OpaKopf.rotation.z = 0.15 * takt
 		if nah_genug(38.0):
 			ton_t -= delta
 			if ton_t <= 0.0:
