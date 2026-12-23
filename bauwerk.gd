@@ -71,7 +71,7 @@ var roden_acc := 0.0
 var rohr_zoom := false
 var fahnen: Node3D         # Zonen-Fahnen über dem Wald, nur für den, der oben steht
 var fahnen_nr := -1
-const FAHNEN_WEIT := 150.0  # so weit weg stehen die Fahnen, die Richtung stimmt (Eingang der Zone)
+const FAHNEN_WEIT := 72.0  # so weit weg stehen die Fahnen, die Richtung stimmt (Eingang der Zone)
 const ZONEN_JE_STOCK := 3
 
 
@@ -757,6 +757,7 @@ func _fahnen_bauen(n: int) -> void:
 		f.position = Vector3(sin(w), 0, cos(w)) * FAHNEN_WEIT + Vector3(0, y, 0)
 		f.set_meta("y", y)
 		f.rotation.y = w  # Vorderseite (-Z) zum Turm
+		f.scale = Vector3.ONE * 1.25
 		fahnen.add_child(f)
 		for t in ["ZonenMast", "ZonenFahne"]:
 			var mi := MeshInstance3D.new()
@@ -766,12 +767,11 @@ func _fahnen_bauen(n: int) -> void:
 		var tuch: MeshInstance3D = f.get_child(1)
 		tuch.position = Vector3(0.3, 12.7, 0)
 		var m := StandardMaterial3D.new()
-		var c: Color = main.ZONES[z].get("leaf", Color(0.4, 0.7, 0.3))
-		m.albedo_color = Color.from_hsv(c.h, maxf(c.s, 0.5), 0.92)
+		m.albedo_color = Color.from_hsv(fmod(z * 0.381 + 0.62, 1.0), 0.72, 0.95)  # Nachbarn sehen klar verschieden aus
 		m.disable_fog = true
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		tuch.material_override = m
-		for e in [[str(z), 3.5, -2.0, 130, 0.028], [str(main.ZONES[z].get("name", "")), 3.5, -8.0, 90, 0.026]]:
+		for e in [[str(z), 3.5, -2.0, 130, 0.028], [str(main.ZONES[z].get("name", "")), 3.5, -7.4, 90, 0.017]]:
 			var l := Label3D.new()
 			l.font = main.font_bold
 			l.text = e[0]
