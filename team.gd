@@ -588,7 +588,7 @@ func _fill_barbier() -> void:
 	var da: int = main.look.bart_stufe(ich)
 	var b: Array = main.prog.get("bart_stil", {}).get(ich, [3, 0])
 	if main.menues:
-		main.menues.figur(g.blatt(body), 1.5, 1.75)  # nah am Bart
+		main.menues.figur(g.blatt(body), 2.0, 1.5)  # nah am Bart
 	g.kachel(body, "opa", g.GOLD, "Dein Bart: %s" % tr(["Noch kurz", "Stufe 1 von 3", "Stufe 2 von 3", "Voll ausgewachsen"][da]), "Er wächst beim Spielen von allein weiter. Der Barbier hält ihn so lang, wie du magst." if da > 0 else "Er wächst beim Spielen von allein. Nach einer Stunde ist er ein gutes Stück länger.", [])
 	g.leiste(body, "Wie lang?")
 	var r: GridContainer = g.raster(body, 4)
@@ -1263,11 +1263,11 @@ func posen() -> void:
 		quatsch.traegt = {72: [71, "huckepack"]}
 		main._pose(welt(Vector3(0.6, 0.2, -10.6)), welt(Vector3(-0.4, 0, -7)), -0.03))
 	bild.call("schultern", func():
-		var o: Vector3 = main._flat(main.CENTER) + Vector3(0, 0, 90)
-		main.prog["hoch"] = {"1": [o.x, o.z, 0]}
+		var hk: String = main.prog.hoch.keys()[0]
+		main._pose(Vector3(main.prog.hoch[hk][0], 0.2, float(main.prog.hoch[hk][1]) + 6.0), main.CENTER, 0.0)
 		quatsch._pfaehle_zeigen()
 		main.day_time = 0.45
-		var pf: Node3D = quatsch.pfaehle["1"].n
+		var pf: Node3D = quatsch.pfaehle[hk].n
 		hin.call(leute[0], pf.global_transform * Vector3(0, 0, -1.5), pf.global_position)
 		quatsch.traegt = {73: [71, "schultern"]}
 		quatsch.tun = {73: {"art": "greif", "t": 0.0, "dauer": 99.0}}
