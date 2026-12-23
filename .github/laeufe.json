@@ -1,0 +1,1 @@
+[{"name":"self","bild":false,"minuten":25,"args":"--host --port=7000 --selftest"},{"name":"film","bild":true,"minuten":20,"args":"--host --shot --nohud --spass=rueckspulen --wait=20"}]
