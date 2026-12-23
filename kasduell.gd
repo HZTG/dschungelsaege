@@ -254,7 +254,7 @@ func gewertet(a: String, wir: float, er: float) -> void:
 	if a == "duell":
 		punkte = [punkte[0] + wir, punkte[1] + er]
 		if maxf(punkte[0], punkte[1]) < 2.0:
-			stand_punkte.rpc(punkte)
+			stand_punkte.rpc(punkte, zeit)
 			return
 		_ende(punkte[0], punkte[1])
 		return
@@ -266,7 +266,7 @@ func axt(s: int, n: int) -> void:
 		return
 	wuerfe[s] = float(n)
 	punkte = [_schnitt(wuerfe.values()), soll]
-	stand_punkte.rpc(punkte)
+	stand_punkte.rpc(punkte, zeit)
 	if wuerfe.size() == 1:
 		axt_bis = zeit + 90.0
 		wurf_fx.rpc()
@@ -282,7 +282,7 @@ func on_fell(s: int, _idx: int) -> void:
 	var ab_ := t0 - float(a[0])
 	takte[s] = [t0, lerpf(float(a[1]), ab_, 0.15) if ab_ < 25.0 else a[1]]
 	if im("faellen") and zeit >= 0.0:
-		stand_punkte.rpc([punkte[0] + 1.0, kasi_baeume()])
+		stand_punkte.rpc([punkte[0] + 1.0, kasi_baeume()], zeit)
 
 
 ## Seine Leute sägen nicht ganz gleichmäßig
@@ -345,8 +345,9 @@ func stand(ph: String, a: String, z: float, pu: Array, so: float, si: int) -> vo
 
 
 @rpc("authority", "call_local", "reliable")
-func stand_punkte(pu: Array) -> void:
+func stand_punkte(pu: Array, z: float) -> void:
 	punkte = pu.duplicate()
+	zeit = z   # wer mitten im Wettfällen dazukommt, hinkt sonst um seine Ladezeit nach
 
 
 @rpc("authority", "call_local", "reliable")

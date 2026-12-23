@@ -23,6 +23,7 @@ var bild: TextureRect
 var kopf: Label
 var text: Label
 var ort: Label
+var kauf: Label            # leisten(): kleine Zeile unter dem Ziel
 var spar_box: VBoxContainer
 var spar_lbl: Label
 var spar_geld: Label
@@ -99,11 +100,6 @@ func naechstes() -> Dictionary:
 		return _z("wunder_%d" % wz, "wu_%d" % wz, "Weck das Wunder in Zone %d" % wz, "Geh zum besonderen Ort mit den Glühwürmchen und drück [E].", wo.global_position if wo else Vector3.INF, "Zone %d" % wz, true)
 	if m.funktionen.kapitel.offen() >= 0:
 		return _z("wahl", "f_buch", "Entscheidet zusammen", "Am Kapitel-Pfahl wartet eine Frage auf euch.", m.funktionen.kapitel.node.global_position, "Kapitel-Pfahl", true)
-	var spart: bool = not ende and lf <= 0 and not waechter and not m.probe.zu() and m.zone_kosten(nz) > m.money  # Update 178: das Level reicht, jetzt zählt nur noch das Geld für die Zone
-	for e in m.raten.liste if not spart else []:
-		if e.geht and e.wert >= WICHTIG_AB:
-			var tut_wort: bool = ":" in e.name or str(e.id).get_slice("_", 0) in ["bau", "ausbau", "helfer"]  # Name ist schon ein ganzer Auftrag
-			return _z("kauf_" + e.id, e.icon, e.name if tut_wort else tr("Kauf dir: %s" % e.name), _satz(tr(e.text)) + " " + tr("Dein Geld reicht dafür."), e.pos, e.ort, true)
 	if ende:
 		if m.won:
 			return _z("neu", "x_altar", "Starte eine neue Runde", "Du hast den Mega-Baum geschafft. Am Ur-Altar geht es weiter.", m.station_pos.get("altar", Vector3.INF), "Ur-Altar")
@@ -114,7 +110,19 @@ func naechstes() -> Dictionary:
 	return _faellen(pp, nz, lf)
 
 
-## Es gibt nichts abzuholen und nichts zu kaufen: hacken, und zwar mit Grund
+## Was man sich gerade leisten kann, oder leer. Update 179 (Adrian: "jedesmal wenn ich genug Geld hab wird meine Hauptmission nicht mehr angezeigt"):
+## steht nur noch als kleine Zeile unter dem Ziel und verdrängt es nie. Wer hingeführt werden will, tippt es auf der Holztafel an.
+func leisten() -> Dictionary:
+	var m = main
+	if ziel.get("id", "") in ["zone", "sparen"] or str(ziel.get("id", "")).begins_with("wunsch_"):
+		return {}  # das Geld ist schon verplant
+	for e in m.raten.liste:
+		if e.geht and e.wert >= WICHTIG_AB:
+			return e
+	return {}
+
+
+## Hacken, und zwar mit Grund
 func _faellen(pp: Vector3, nz: int, lf: int) -> Dictionary:
 	var m = main
 	var z: int = m.unlocked_zone
@@ -224,6 +232,7 @@ func bauen() -> void:
 	strich.color = Color(1, 0.9, 0.6, 0.25)
 	strich.custom_minimum_size.y = 2
 	v.add_child(strich)
+	kauf = _lbl(v, 17, Color(0.65, 1.0, 0.5))
 	spar_box = VBoxContainer.new()
 	spar_box.add_theme_constant_override("separation", 3)
 	v.add_child(spar_box)
@@ -272,7 +281,7 @@ func tick() -> void:
 func _zeigen() -> void:
 	var m = main
 	kopf.text = tr(ziel.titel)
-	text.text = ziel.text if str(ziel.id).begins_with("kauf_") else tr(ziel.text)  # Kauf-Texte sind schon übersetzt
+	text.text = tr(ziel.text)
 	var wo := ""
 	if ziel.pos != Vector3.INF:
 		var weit: int = roundi(m._flat(m.local_player.global_position).distance_to(m._flat(ziel.pos))) if m.local_player else 0
@@ -286,9 +295,13 @@ func _zeigen() -> void:
 	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
 	heute.visible = heute.text != "" and not ruhig and not lernt and not m.mobile
 	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "")
-	strich.visible = spar_box.visible
+	var kann := leisten() if not lernt and not ruhig else {}
+	kauf.visible = not kann.is_empty()
+	if kauf.visible:
+		kauf.text = tr("Schon bezahlbar: %s") % tr(kann.name) + " (" + tr(kann.ort) + ")"
+	strich.visible = spar_box.visible or kauf.visible
 	if not spar.is_empty():
-		spar_lbl.text = tr(("Danach sparst du für: %s" if str(ziel.id).begins_with("kauf_") else "Du sparst für: %s") % spar.name)
+		spar_lbl.text = tr("Du sparst für: %s" % spar.name)
 		spar_geld.text = tr("%s von %s Geld" % [m.fmt(m.money), m.fmt(spar.preis)])
 		balken.value = clampf(m.money / maxf(1.0, spar.preis), 0.0, 1.0)
 	if ziel.id != kennung:  # neues Ziel: die Karte hüpft einmal kurz
@@ -337,6 +350,11 @@ func selbsttest() -> Array:
 		m.raten.rechnen()
 		var g := naechstes()
 		var sp := sparen()
+		ziel = g
+		if str(g.get("id", "")).begins_with("kauf"):
+			f.append("zielkarte: ein Kauf verdrängt das Ziel bei %s" % [c])
+		if not leisten().is_empty():
+			arten["leisten"] = true
 		arten[str(g.get("id", "")).get_slice("_", 0).rstrip("0123456789")] = true
 		if str(g.get("titel", "")) == "" or str(g.get("text", "")) == "":
 			f.append("zielkarte: leer bei %s" % [c])
@@ -357,7 +375,7 @@ func selbsttest() -> Array:
 			f.append("zielkarte: Wunder %d" % wz)
 		arten[str(g.id).get_slice("_", 0)] = true
 	m.prog["wunder"] = wunder_alt
-	for a in ["wunder", "voll", "zone", "kauf", "faellen", "waechter", "lumi", "neu", "sparen"]:
+	for a in ["wunder", "voll", "zone", "faellen", "waechter", "lumi", "neu", "sparen", "leisten"]:
 		if not arten.has(a):
 			f.append("zielkarte: Ziel-Art %s kam nie vor (%s)" % [a, arten.keys()])
 	m.money = alt[0]

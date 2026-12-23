@@ -7,13 +7,15 @@ extends Node
 ## - Update 159: Andenken-Regal (eine Schnitzerei je zwei Zonen) und Baum-Zähler zeigen, was du geschafft hast; dazu Tisch und Teppich.
 ## - Komfort = Haus-Stufe + Möbel: +1 % Geld beim Verkaufen je Komfort-Punkt (ausgeschlafen, max. +7 %).
 ## Rechts neben dem Haus liegt der eigene Forst (forst.gd), er hängt an denselben Grundstücken.
-## Daten: main.prog.haus {Name: {st: 0..3, holz: Punkte, m: {bett: 1, ...}}}. Modelle: art/wohnhaus.py (Häuser), art/haus.py (Möbel, Forst).
+## Update 182: frei einrichten (einrichten.gd), Klingel, Tür und Sitzen (hausbesuch.gd), Plätze tauschen, wenn jemand lange weg ist.
+## Daten: main.prog.haus {Name: {st: 0..3, holz: Punkte, m: {bett: 1, ...}, p: Plätze (einrichten.gd)}}, main.prog.hausplatz [Name je Grundstück]. Modelle: art/wohnhaus.py (Häuser), art/haus.py (Möbel, Forst).
 
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/haus.glb"
 const HGLB := "res://models/wohnhaus.glb"  # Update 149: vier Formen und Farben, je Grundstück eine (art/wohnhaus.py)
 const PLAETZE := 4
+const WEG_TAGE := 5            # so viele Tage nicht da, dann darf ein neuer Freund das Grundstück haben
 const STRASSE_W := 3.1         # Wohnstraße im Westen des Camps (Winkel um die Camp-Mitte)
 const STRASSE_SCHRITT := 0.33   # etwa eine Grundstücksbreite auf 39 m
 const PLATZ := AABB(Vector3(-5.8, 0.1, -4.6), Vector3(12.0, 6.4, 9.4))
@@ -41,7 +43,12 @@ var sig := ""
 var acc := 0.0
 var platz_t := 0.0
 var platziert := 0
+var wartet := {}        # Host: Name -> hat schon gehört, dass kein Platz frei ist
 var ziel: Array = []    # [art, grund-index, möbel-key]
+
+
+func ein() -> Node:
+	return main.funktionen.einrichten if main.funktionen else null
 
 
 func daten(name: String) -> Dictionary:
@@ -72,9 +79,14 @@ func _setzen(name: String, d: Dictionary) -> void:
 	main.prog["haus"] = alle
 
 
-## Besitzer der Grundstücke in fester Reihenfolge (wer zuerst kam). shortcut: ab dem 5. Spieler kein Grundstück, reicht für 3–4 Spieler.
+## Besitzer der Grundstücke in fester Reihenfolge (wer zuerst kam). Ab dem 5. Spieler tauscht _platz_tauschen() mit jemandem, der lange weg ist.
 func namen() -> Array:
-	return (main.prog.get("haus", {}) as Dictionary).keys().slice(0, PLAETZE)
+	var alle: Dictionary = main.prog.get("haus", {})
+	var l: Array = (main.prog.get("hausplatz", []) as Array).filter(func(n): return alle.has(n))
+	for n in alle:
+		if not n in l:
+			l.append(n)
+	return l.slice(0, PLAETZE)
 
 
 func index_von(name: String) -> int:
@@ -109,12 +121,13 @@ func bauen_logik(name: String, was: String) -> String:
 		if st >= STUFEN.size() - 1:
 			return "Dein Blockhaus ist schon fertig."
 		kosten = KOSTEN[st + 1]
-	elif MOEBEL.has(was):
+	elif ein().gibt_es(was):
+		var i: Array = ein().info(was)
 		if m.has(was):
-			return "%s steht schon." % MOEBEL[was][0]
-		if st < int(MOEBEL[was][2]):
-			return "%s passt erst %s." % [MOEBEL[was][0], ["", "ins Zelt", "in die Hütte", "ins Blockhaus"][MOEBEL[was][2]]]
-		kosten = int(MOEBEL[was][1])
+			return "%s steht schon." % i[0]
+		if st < int(i[2]):
+			return "%s passt erst %s." % [i[0], ["", "ins Zelt", "in die Hütte", "ins Blockhaus"][i[2]]]
+		kosten = int(i[1])
 	else:
 		return "?"
 	if float(d.get("holz", 0.0)) < kosten:
@@ -125,6 +138,7 @@ func bauen_logik(name: String, was: String) -> String:
 	else:
 		m[was] = 1
 		d["m"] = m
+		ein().neu_gebaut(d, was)
 	_setzen(name, d)
 	return ""
 
@@ -166,7 +180,7 @@ func req_bauen(was: String) -> void:
 	if was == "haus":
 		main._send_team(0, "%s hat jetzt ein %s! Komfort %d: +%d %% Geld beim Verkaufen." % [name, STUFEN[stufe(name)], komfort(name), komfort(name)])
 	else:
-		main._tell(s, "%s gebaut! Komfort %d: +%d %% Geld beim Verkaufen." % [MOEBEL[was][0], komfort(name), komfort(name)])
+		main._tell(s, "%s gebaut! Komfort %d: +%d %% Geld beim Verkaufen." % [ein().info(was)[0], komfort(name), komfort(name)])
 
 
 @rpc("authority", "call_local", "unreliable")
@@ -200,8 +214,13 @@ func bau_fx(i: int, was: String) -> void:
 	var p := _welt(i, HAUS_POS)
 	main.play_sfx("fanfare" if was == "haus" else "klack", p, -4.0, 1.0)
 	main.chips(p + Vector3(0, 1.0, 0), Color(0.85, 0.7, 0.45), 24 if was == "haus" else 12)
-	main.float_text(p + Vector3(0, 3.5, 0), (STUFEN[mini(int(g.st) + 1, 3)] + "!") if was == "haus" else MOEBEL[was][0] + "!", Color(1.0, 0.85, 0.45), 70)
+	main.float_text(p + Vector3(0, 3.5, 0), (STUFEN[mini(int(g.st) + 1, 3)] + "!") if was == "haus" else ein().info(was)[0] + "!", Color(1.0, 0.85, 0.45), 70)
 	g["plopp"] = was
+	if was != "haus" and g.name == str(main.local_player.player_name):
+		if ein().ort(daten(g.name), was, stufe(g.name)).is_empty():
+			ein().aufnehmen(was)  # neu und ohne festen Platz: gleich in die Hand
+		elif main.overlay_kind == "fk_Einrichten":
+			main._fill_overlay()
 
 
 # ---------------------------------------------------------------- Aufbau
@@ -356,31 +375,32 @@ func auffrischen() -> void:
 			g.st = st
 			g.moebel = {}
 		var m: Dictionary = d.get("m", {})
-		for k in MOEBEL:
+		for k in MOEBEL.keys() + ein().SACHEN.keys() + ein().fk.museum.FUNDE.keys().map(func(x): return "f_" + str(x)):
 			var hat: bool = m.has(k)
 			var alt = g.moebel.get(k)
-			var art := "" if st < int(MOEBEL[k][2]) else ("m" if hat else "u")
-			if alt != null and is_instance_valid(alt) and str(alt.get_meta("art", "")) == art and art != "m":
+			var art := ""
+			var pl: Array = ein().ort(d, k, st) if hat else moebel_platz(k, st) if MOEBEL.has(k) and ein().alter_platz_frei(d, k, st) else []
+			if st >= int(ein().info(k)[2]) and not pl.is_empty():
+				art = "m%s" % [pl] if hat else "u"
+			if alt != null and is_instance_valid(alt) and str(alt.get_meta("art", "")) == art and not (hat and MOEBEL.has(k)):  # Axt-Wand und Trophäen wachsen mit
 				continue
 			if alt != null and is_instance_valid(alt):
 				alt.queue_free()
 			g.moebel.erase(k)
 			if art == "":
 				continue
-			var pl := moebel_platz(k, st)
 			var n := Node3D.new()
 			n.position = pl[0]
 			n.rotation.y = pl[1]
 			n.set_meta("art", art)
 			haus.add_child(n)
 			g.moebel[k] = n
+			n.visible = not (mein and ein().hand == k)
 			if art == "u":  # Kreide-Umriss auf dem Boden: hier kann etwas hin
 				var u := _mi(n, "MoebelUmriss", Vector3(0, 0.012, -0.45 if k in AN_WAND else 0.0))
 				u.scale = Vector3(0.9, 1.0, 1.9) if k == "bett" else Vector3(0.7, 1.0, 0.7) if k in ["ofen", "tisch"] else Vector3(1.4, 1.0, 1.0) if k == "teppich" else Vector3(1.6, 1.0, 0.5)
 				continue
-			var mm := _mi(n, "MoebelUmriss", Vector3.ZERO)
-			mm.mesh = _moebel_mesh(k)
-			mm.scale = SKALA.get(k, Vector3.ONE)
+			var mm: MeshInstance3D = ein().baue(k, n)
 			if k == "ofen" and not headless:
 				var gl := _mi(n, "OfenGlut", Vector3.ZERO)
 				gl.set_meta("glut", true)
@@ -545,7 +565,7 @@ func _process(delta: float) -> void:
 		acc = 0.5
 		if multiplayer.is_server():
 			_neue_besitzer()
-		var s := str(main.prog.get("haus", {})) + str(main.aexte.owned().size() if main.aexte else 0) + "z%d" % (main.unlocked_zone / 2)
+		var s := str(namen()) + str(main.prog.get("haus", {})) + str(main.aexte.owned().size() if main.aexte else 0) + "z%d" % (main.unlocked_zone / 2)
 		for g in grund:
 			_zaehlen(g)
 		if s != sig:
@@ -568,8 +588,54 @@ func _neue_besitzer() -> void:
 		if nm != "" and p.bekannt() and not (main.prog.get("haus", {}) as Dictionary).has(nm):
 			_setzen(nm, {"st": 0, "holz": 0.0, "m": {}})
 			neu = true
+		if nm != "" and p.bekannt():
+			neu = _platz_geben(nm, int(p.peer_id)) or neu
 	if neu:
 		main.sync_prog.rpc(main.prog)
+
+
+## Host: wer da ist und kein Grundstück hat, bekommt das von jemandem, der lange weg ist. Dessen Haus samt Möbeln, Holz und Forst bleibt
+## unter seinem Namen in den Daten eingelagert und kommt auf demselben Weg zurück, sobald er wieder mitspielt.
+func _platz_geben(nm: String, peer: int) -> bool:
+	if nm in namen():
+		return false
+	var i := platz_von_fernen(_da())
+	if i < 0:
+		if not wartet.has(nm):
+			wartet[nm] = true
+			main._tell(peer, "Zurzeit ist kein Grundstück frei. Sobald ein Nachbar länger weg ist, bekommst du seinen Platz.")
+		return false
+	var l := namen()
+	var weg: String = l[i]
+	l[i] = nm
+	main.prog["hausplatz"] = l
+	wartet.erase(nm)
+	main._send_team(0, ("%s ist wieder da! Das eingelagerte Haus steht wieder. Das von %s wartet solange im Lager." if stufe(nm) > 0 else "%s bekommt ein Grundstück. Das Haus von %s ist gut eingelagert und kommt mit seinem Besitzer zurück.") % [nm, weg])
+	return true
+
+
+func _da() -> Array:
+	return main.players_node.get_children().map(func(p): return str(p.get("player_name")))
+
+
+## Grundstück dessen, der am längsten weg ist (mindestens WEG_TAGE), -1 = keins. Der Besitzer der Welt behält seins immer
+func platz_von_fernen(da: Array) -> int:
+	var l := namen()
+	if l.size() < PLAETZE:
+		return -1
+	var leute: Dictionary = main.prog.get("leute", {})
+	var heute := Time.get_unix_time_from_datetime_string(Time.get_date_string_from_system())
+	var best := -1
+	var lang := float(WEG_TAGE)
+	for i in l.size():
+		if l[i] in da or l[i] == str(main.prog.get("wirt", "")):
+			continue
+		var bis := str(leute.get(l[i], {}).get("bis", ""))
+		var tage: float = (heute - Time.get_unix_time_from_datetime_string(bis)) / 86400.0 if bis != "" else 9999.0
+		if tage >= lang and (best < 0 or tage > lang):
+			lang = tage
+			best = i
+	return best
 
 
 # ---------------------------------------------------------------- Hinschauen, Karte, [E]
@@ -602,8 +668,10 @@ func _schauen() -> void:
 		else:
 			var best := 0.9
 			for k in g.moebel:
-				var pl := moebel_platz(k, int(g.st))
-				var wo: Vector3 = HAUS_POS + pl[0] + Vector3(0, 1.4 if k in AN_WAND else (0.05 if k == "teppich" else 0.4), 0)
+				var n: Node3D = g.moebel[k]
+				if not is_instance_valid(n) or not n.visible:
+					continue
+				var wo: Vector3 = HAUS_POS + n.transform * (ein().kasten(k) as AABB).get_center() if not k in MOEBEL else HAUS_POS + n.position + Vector3(0, 1.4 if k in AN_WAND else (0.05 if k == "teppich" else 0.4), 0)
 				if _schaut(i, wo, 3.2, best):
 					best = main.interact.blick(_welt(i, wo), self)
 					ziel = ["moebel", i, k]
@@ -637,19 +705,27 @@ func _karte(i: int, mein: bool) -> void:
 				s += "\n[color=#2f7a1f][b][E] Ausbauen[/b][/color]" if holz(name) >= KOSTEN[stu + 1] else "\n[color=#6b4a1e]Bring Stämme zum Holzstapel.[/color]"
 		else:
 			s += "\nDas Blockhaus ist fertig. Richte es ein!"
+		if not mein and index_von(str(main.local_player.player_name)) < 0:
+			s += "\n[color=#6b4a1e]Zurzeit kein Platz frei. Ist ein Nachbar %d Tage weg, baust du hier.[/color]" % WEG_TAGE
 		wo = _welt(i, SCHILD_POS + Vector3(0, 2.3, 0))
 	else:
 		var k: String = ziel[2]
 		var hat: bool = (daten(name).get("m", {}) as Dictionary).has(k)
-		s = "[b]%s[/b]  ·  +1 Komfort\n" % MOEBEL[k][0]
-		if hat:
+		if not hat and not MOEBEL.has(k):
+			return
+		s = "[b]%s[/b]  ·  +1 Komfort\n" % ein().info(k)[0]
+		if hat and not MOEBEL.has(k):
+			s += ein().satz(k)
+		elif hat:
 			s += {"bett": "Gut geschlafen ist halb gefällt.", "ofen": "Knistert gemütlich. Nur zum Wärmen.", "axtwand": "Hier hängen eure gesammelten Äxte.", "trophaeen": "Ein Pokal für jeden Bossbaum und jeden besonderen Baum, den du fällst.",
 				"andenken": "Für je zwei Zonen kommt eine kleine Schnitzerei dazu.", "zaehl": "So viele Bäume hast du schon gefällt.", "tisch": "Hier wartet immer eine warme Tasse.", "teppich": "Weich und warm unter den Füßen."}[k]
 		else:
 			s += "Aus eigenem Holz: %d Holz (Stapel: %d)." % [int(MOEBEL[k][1]), int(holz(name))]
 			if mein:
 				s += "\n[color=#2f7a1f][b][E] Bauen[/b][/color]" if holz(name) >= int(MOEBEL[k][1]) else "\n[color=#6b4a1e]Bring Stämme zum Holzstapel.[/color]"
-		wo = _welt(i, HAUS_POS + (moebel_platz(k, stu)[0] as Vector3) + Vector3(0, 1.8, 0))
+		if hat and mein and stu >= 2 and main.funktionen.hausbesuch.kann(k):
+			s += "\n[color=#6b4a1e]Umstellen geht an der Möbelkiste.[/color]"
+		wo = _welt(i, HAUS_POS + (g.moebel[k] as Node3D).position + Vector3(0, 1.8, 0))
 	st.fremd = [wo, main.icon_tex("st_huette"), s]
 
 
@@ -658,6 +734,11 @@ func target(_pos: Vector3) -> Array:
 		return []
 	var g: Dictionary = grund[ziel[1]]
 	var name: String = g.name
+	var hat: bool = ziel[0] == "moebel" and (daten(name).get("m", {}) as Dictionary).has(ziel[2])
+	if ziel[0] == "moebel" and not hat and not MOEBEL.has(ziel[2]):
+		return []  # gerade abgebaut, das Bild ist einen Moment alt
+	if hat and main.funktionen.hausbesuch.kann(ziel[2]):
+		return main.funktionen.hausbesuch.ziel(ziel[1], ziel[2])  # hinsetzen und Musik darf auch der Besuch
 	if name != str(main.local_player.player_name):
 		return []
 	match ziel[0]:
@@ -666,13 +747,15 @@ func target(_pos: Vector3) -> Array:
 		"schild":
 			return ["haus", "haus"] if stufe(name) < 3 else []
 		"moebel":
-			return [] if (daten(name).get("m", {}) as Dictionary).has(ziel[2]) else ["haus", ziel[2]]
+			return ["haus", ziel[2]] if not hat else ["haus", "um", ziel[2]] if stufe(name) >= 2 else []
 	return []
 
 
 func prompt(t: Array) -> String:
 	var name := str(main.local_player.player_name)
 	match t[1]:
+		"um":
+			return "[E] Umstellen: %s" % ein().info(t[2])[0]
 		"stapel":
 			return "[E] Holz abladen (%d Stämme)" % int(main.carry.get(main.local_player.peer_id, 0))
 		"haus":
@@ -683,6 +766,8 @@ func prompt(t: Array) -> String:
 func use(t: Array) -> void:
 	if t[1] == "stapel":
 		req_abladen.rpc_id(1)
+	elif t[1] == "um":
+		ein().aufnehmen(t[2])
 	else:
 		req_bauen.rpc_id(1, t[1])
 
@@ -730,6 +815,31 @@ func selbsttest() -> Array:
 		var pl: Vector3 = moebel_platz(k, 3)[0]
 		if absf(pl.x) > INNEN[3] or absf(pl.z) > INNEN[3]:
 			f.append("haus moebel %s %s" % [k, str(pl)])
+	# der fünfte Spieler: Platz tauschen, Haus einlagern, wiederkommen
+	var alt_p := [main.prog.get("hausplatz"), main.prog.get("leute"), main.prog.get("wirt")]
+	var alle := {}
+	for n in ["Wirt", "Lina", "Ole", "Mia", "Tom"]:
+		alle[n] = {"st": 3 if n == "Ole" else 1, "holz": 5.0, "m": {"bett": 1}, "p": {}}
+	main.prog["haus"] = alle
+	main.prog["wirt"] = "Wirt"
+	main.prog.erase("hausplatz")
+	var heute := Time.get_date_string_from_system()
+	main.prog["leute"] = {"Wirt": {"bis": "2020-01-01"}, "Lina": {"bis": heute}, "Ole": {"bis": "2026-01-01"}, "Mia": {"bis": "2025-12-01"}, "Tom": {"bis": heute}}
+	if index_von("Tom") >= 0 or platz_von_fernen(["Tom", "Mia", "Ole"]) != -1 or platz_von_fernen(["Tom", "Mia"]) != 2 or platz_von_fernen(["Tom"]) != 3:
+		f.append("haus fünfter %s %d" % [namen(), platz_von_fernen(["Tom"])])
+	_platz_geben("Tom", 1)
+	if namen() != ["Wirt", "Lina", "Ole", "Tom"] or not main.prog.haus.has("Mia") or _platz_geben("Tom", 1):
+		f.append("haus getauscht %s" % [namen()])
+	main.prog.leute.Tom.bis = "2026-01-02"
+	main.prog.leute.Ole.bis = heute
+	_platz_geben("Mia", 1)
+	if namen() != ["Wirt", "Lina", "Ole", "Mia"] or stufe("Mia") != 1 or not main.prog.haus.has("Tom"):
+		f.append("haus wieder da %s" % [namen()])
+	for i in 3:
+		if alt_p[i] == null:
+			main.prog.erase(["hausplatz", "leute", "wirt"][i])
+		else:
+			main.prog[["hausplatz", "leute", "wirt"][i]] = alt_p[i]
 	if alt == null:
 		main.prog.erase("haus")
 	else:

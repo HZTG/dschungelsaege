@@ -387,6 +387,10 @@ func _zustand(pos: Vector3) -> Array:
 		var mo: Array = main.grossmomente.nur_hier()  # Update 165: als Affe oder winzig gibt es kein Haus, kein Boot, keinen Laden
 		if not mo.is_empty():
 			return mo
+	if main.funktionen and main.funktionen.einrichten.hand != "":  # Update 182
+		return ["fk", main.funktionen.einrichten.name, "hand"]
+	if main.funktionen and not main.funktionen.hausbesuch.mein.is_empty():
+		return ["fk", main.funktionen.hausbesuch.name, "sitzt"]
 	if main.fish_state != "":
 		return ["teich"]
 	if main.laster and (main.laster.fahrer == me or main.laster.beifahrer == me):
