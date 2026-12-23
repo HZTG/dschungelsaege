@@ -326,7 +326,7 @@ const ITEMS := {
 	"kugelfisch": {"name": "Kugelfisch", "color": Color(0.95, 0.7, 0.25), "sell": 400, "use": ""},
 	"goldfisch": {"name": "Goldfisch", "color": Color(1, 0.75, 0.15), "sell": 2500, "use": ""},
 	"stiefel": {"name": "Alter Stiefel", "color": Color(0.4, 0.26, 0.15), "sell": 1, "use": ""},
-	"grillfisch": {"name": "Grillfisch", "color": Color(0.75, 0.48, 0.22), "sell": 150, "use": "Holz bringt 30% mehr Geld (90 s)"},
+	"grillfisch": {"name": "Grillfisch", "color": Color(0.75, 0.48, 0.22), "sell": 150, "use": "Holz bringt 30 % mehr Geld (90 s)"},
 	# v19 Schreinerei: Wert = Staemme x 6 x Bonus (lohnt sich mehr als rohes Holz, am meisten ueber Auftraege)
 	"glueck": {"name": "Glückskarte", "color": Color(0.85, 0.25, 0.2), "sell": 1, "use": "Drei Karten liegen auf dem Tisch, eine darfst du ziehen"},
 	"stuhl": {"name": "Stuhl", "color": Color(0.78, 0.56, 0.33), "sell": 50, "use": ""},
@@ -369,7 +369,7 @@ const ITEMS := {
 	"kiepe": {"name": "Kiepe", "color": Color(0.86, 0.7, 0.36), "sell": 14, "use": "+1 Stamm pro gefälltem Baum (3 min)"},
 	"gitarre": {"name": "Gitarre", "color": Color(0.93, 0.66, 0.33), "sell": 0, "use": "Lied aussuchen und beim Laufen spielen"},
 	"hocker": {"name": "Hocker", "color": Color(0.6, 0.4, 0.23), "sell": 12, "use": "Hinsetzen, ausgeruht: +15 % Hack-Schaden (6 min)"},
-	"kiste": {"name": "Holzkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
+	"kiste": {"name": "Fundkiste", "color": Color(0.55, 0.34, 0.17), "sell": 200, "use": "Aufmachen! Was ist wohl drin?"},
 	"samen": {"name": "Dschungel-Samen", "color": Color(0.55, 0.62, 0.25), "sell": 30, "use": ""},  # Update 120: Erkundung
 	"edelholz": {"name": "Edelholz", "color": Color(0.62, 0.2, 0.14), "sell": 250, "use": ""},
 	"morgenholz": {"name": "Morgenrot-Holz", "color": Color(1.0, 0.45, 0.36), "sell": 400, "use": ""},  # Update 132: von glühenden Bäumen
@@ -379,12 +379,29 @@ const ITEMS := {
 	# v34 Hexenkessel: Traenke halten lange, Feuerwerk ist reine Show (und manchmal ein Knaller in der Hand)
 	"trank_kraft": {"name": "Kraft-Trank", "color": Color(0.95, 0.15, 0.12), "sell": 260, "use": "Doppelt so stark hacken (8 min)"},
 	"trank_flink": {"name": "Flink-Trank", "color": Color(0.2, 0.85, 1.0), "sell": 220, "use": "Schneller laufen (8 min)"},
-	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 420, "use": "Holz bringt 30% mehr Geld (10 min)"},
+	"trank_glueck": {"name": "Gold-Trank", "color": Color(1.0, 0.8, 0.1), "sell": 420, "use": "Holz bringt 30 % mehr Geld (10 min)"},
 	"obsidian": {"name": "Obsidian", "color": Color(0.25, 0.15, 0.35), "sell": 900, "use": ""},  # Update 37: vom Vulkan
 	"ente": {"name": "Gummi-Ente", "color": Color(1, 0.85, 0.15), "sell": 250, "use": ""},  # Update 42: Quietsch! (beim Angeln)
 	"harz": {"name": "Baumharz", "color": Color(0.85, 0.45, 0.06), "sell": 45, "use": ""},  # v33: tropft beim Hacken manchmal raus
 	"feuerwerk": {"name": "Riesen-Rakete", "color": Color(0.9, 0.15, 0.12), "sell": 150, "use": "Riesiges Feuerwerk für alle! (selten knallt es in der Hand)"},
 }
+## Mehrzahl, wo sie anders heißt ("3 Bananen")
+const ITEMS_VIELE := {
+	"kokos": "Kokosnüsse", "melone": "Melonen", "banane": "Bananen", "gold": "Goldene Früchte", "juwel": "Tempel-Juwele", "fisch": "Dschungel-Barsche",
+	"kugelfisch": "Kugelfische", "goldfisch": "Goldfische", "grillfisch": "Grillfische", "stiefel": "Alte Stiefel", "glueck": "Glückskarten", "karte": "Schatzkarten",
+	"stuhl": "Stühle", "tisch": "Tische", "schrank": "Schränke", "pferd": "Schaukelpferde", "boot": "Holzboote", "thron": "Holz-Throne",
+	"holzkiste": "Holzkisten", "leiter": "Leitern", "fass": "Fässer", "glaterne": "Glühwürmchen-Laternen", "haengematte": "Hängematten", "zigarette": "Zigaretten",
+	"joint": "Joints", "zigarre": "Zigarren", "fossil": "Ammonit-Fossilien", "eiskristall": "Eiskristalle", "kristall": "Höhlen-Kristalle", "knubbel": "Knubbelnasen",
+	"relikt": "Zwergen-Relikte", "pilz": "Dschungel-Pilze", "goldpilz": "Goldpilze", "keil": "Spaltkeile", "scheuche": "Affen-Scheuchen", "messer": "Schnitzmesser",
+	"kiepe": "Kiepen", "kiste": "Fundkisten", "seite": "Tagebuch-Seiten", "trank_kraft": "Kraft-Tränke", "trank_flink": "Flink-Tränke", "trank_glueck": "Gold-Tränke",
+	"ente": "Gummi-Enten", "feuerwerk": "Riesen-Raketen",
+}
+
+
+## Name einer Sache, passend zur Anzahl
+static func sache(k: String, n: int) -> String:
+	return ITEMS_VIELE[k] if n != 1 and ITEMS_VIELE.has(k) else str(ITEMS[k].name)
+
 const SKINS := [
 	{"name": "Rotes Karohemd", "a": Color(0.85, 0.15, 0.15), "b": Color(0.2, 0.05, 0.05), "hat": Color(0.25, 0.25, 0.3)},
 	{"name": "Blaues Karohemd", "a": Color(0.2, 0.4, 0.85), "b": Color(0.05, 0.05, 0.2), "hat": Color(0.9, 0.2, 0.15)},
@@ -5027,6 +5044,7 @@ func _overlay_ruhig() -> bool:
 
 func _fill_overlay() -> void:
 	var scroll_y := overlay_scroll.scroll_vertical if overlay_scroll else 0
+	overlay_help.text = ""
 	_fill_overlay_inner()
 	if overlay_scroll and scroll_y > 0:
 		(func(): overlay_scroll.scroll_vertical = scroll_y).call_deferred()  # beim Auffrischen nicht nach oben springen
@@ -5040,9 +5058,12 @@ func _fill_overlay() -> void:
 	overlay_money_lbl.text = fmt(money)
 	if overlay_kind != "ort7":  # die Orte setzen Bild und Satz selbst (ort7.gd kopf)
 		var ic: String = OVERLAY_ICONS.get(overlay_kind, "st_" + overlay_kind)
+		if overlay_kind == "inventar":  # jede Seite zeigt ihr eigenes Bild
+			ic = ["f_rucksack", "f_stern", "auftrag", "f_buch"][inv_tab]
 		overlay_icon.texture = icon_tex(ic)
 		overlay_icon.visible = overlay_icon.texture != null
-		overlay_help.text = OVERLAY_HELP.get(overlay_kind, "")
+		if OVERLAY_HELP.has(overlay_kind):  # sonst bleibt der Satz stehen, den das Fenster selbst gesetzt hat (zielmodul.kopf)
+			overlay_help.text = OVERLAY_HELP[overlay_kind]
 	overlay_help.visible = overlay_help.text != ""
 	if guistil:
 		guistil.glaetten(overlay_body)
@@ -15233,8 +15254,12 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_Messen": "Miss gefällte Bäume und halte den Rekord.",
 	"fk_Gitarre": "Such dir ein Lied aus. Beim Spielen kannst du laufen.",
 	"fk_Team": "Zusammen macht alles mehr Spaß.",
+	"fk_CampMusik": "Eure Band wartet schon auf euch.",
+	"ins_schiff": "Sucht euch Farbe und Figur aus. Alle sehen es sofort.",
+	"ins_fiete": "Hauke Frost zeigt dir, was es auf der Insel zu tun gibt.",
+	"kreativ": "Bauen und ausprobieren, ohne dass etwas verloren geht.",
 }
-const OVERLAY_ICONS := {"ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -16843,7 +16868,7 @@ func _fill_schreinerei() -> void:
 		var o: Dictionary = orders[oi]
 		var k: int = int(o.k)
 		var have := int(my_inv.get(o.i, 0))
-		var card: PanelContainer = guistil.kachel(overlay_body, "item_" + str(o.i), guistil.GOLD, "%d x %s" % [int(o.n), ITEMS[o.i].name],
+		var card: PanelContainer = guistil.kachel(overlay_body, "item_" + str(o.i), guistil.GOLD, "%d x %s" % [int(o.n), sache(o.i, int(o.n))],
 			("[b]Großauftrag[/b] von " if o.get("big", false) else "Für ") + "%s. Du hast %d.\nLohn: [b]%s Geld[/b]" % [KUNDEN[k].n, have, fmt(order_reward(o))],
 			[["Liefern", have > 0, func(): req_deliver.rpc_id(1, oi)]], "card_max" if o.get("big", false) else "card", -1, true)
 		guistil.balken(guistil.spalte(card), float(o.got), float(o.n), "%d / %d" % [int(o.got), int(o.n)])
@@ -16928,7 +16953,7 @@ func req_harvest(id: int) -> void:
 	var fruit: String = ["kokos", "melone", "banane", "melone", "kokos"][randi() % 5]
 	var n := 1 + randi() % 2
 	_give(sender, fruit, n)
-	_tell(sender, "Geerntet: %d x %s!" % [n, ITEMS[fruit].name])
+	_tell(sender, "Geerntet: %d x %s!" % [n, sache(fruit, n)])
 
 
 func helfer_name(k: int) -> String:
@@ -17169,7 +17194,7 @@ func req_pot(i: int, action: String, what: String) -> void:
 				return
 			var n: int = PLANT[p.s].yield
 			_give(sender, p.s, n)
-			_tell(sender, "Ernte: %d x %s. Ab an den Drehtisch!" % [n, ITEMS[p.s].name])
+			_tell(sender, "Ernte: %d x %s. Ab an den Drehtisch!" % [n, sache(p.s, n)])
 			ps[i] = {"s": "", "t": 0.0, "w": false}
 	prog.pots = ps
 	sync_prog.rpc(prog)
@@ -17190,7 +17215,7 @@ func req_roll(recipe: String, q: float) -> void:
 		nimm(sender, k, int(need[k]))
 	var stars := 1 + int(q >= 0.7) + int(q >= 0.88)
 	_give(sender, recipe, stars)
-	_tell(sender, "%d x %s gedreht!" % [stars, ITEMS[recipe].name])
+	_tell(sender, "%d x %s gedreht!" % [stars, sache(recipe, stars)])
 
 
 func _geheim_roll(recipe: String) -> void:
@@ -17723,7 +17748,7 @@ func _open_kiste(sender: int) -> void:
 	else:
 		_give(sender, "juwel", 1)
 		msg = "ein TEMPEL-JUWEL!"
-	_send_team(0, "%s macht eine Holzkiste auf: %s!" % [_pname(sender), msg])
+	_send_team(0, "%s macht eine Fundkiste auf: %s!" % [_pname(sender), msg])
 
 
 @rpc("authority", "call_local", "reliable")
@@ -20032,11 +20057,11 @@ func req_trade(i: int) -> void:
 	if p == null or _flat(p.global_position).distance_to(_flat(KOENIG_POS)) > 12.0 or kg_gunst() < int(tr.gunst):
 		return
 	if int(inv.get(sender, {}).get(tr.give, 0)) < int(tr.n):
-		_tell(sender, "Dafür brauchst du %d x %s." % [tr.n, ITEMS[tr.give].name])
+		_tell(sender, "Dafür brauchst du %d x %s." % [tr.n, sache(tr.give, int(tr.n))])
 		return
 	_give(sender, tr.give, -int(tr.n))
 	_give(sender, tr.get, int(tr.m))
-	_tell(sender, "Getauscht! +%d %s" % [tr.m, ITEMS[tr.get].name])
+	_tell(sender, "Getauscht! +%d %s" % [tr.m, sache(tr.get, int(tr.m))])
 	koenig_fx.rpc("lach")
 
 
@@ -20073,7 +20098,7 @@ func _fill_koenig() -> void:
 	var rt: GridContainer = guistil.raster(overlay_body)
 	for i in KG_TRADES.size():
 		var t: Dictionary = KG_TRADES[i]
-		var name_ := "%d %s" % [t.m, ITEMS[t.get].name]
+		var name_ := "%d %s" % [t.m, sache(t.get, int(t.m))]
 		if g < int(t.gunst):
 			guistil.kachel(rt, "item_" + t.get, guistil.GOLD, name_, "Ab %d Sternen Gunst" % int(t.gunst) if int(t.gunst) > 1 else "Ab 1 Stern Gunst", [], "card_off")
 			continue
@@ -20568,7 +20593,7 @@ func _new_auftrag() -> Dictionary:
 func auftrag_text(a: Dictionary) -> String:
 	if a.k == "holz":
 		return "%d Stämme aus Zone %d (%s)" % [a.n, a.z, ZONES[int(a.z)].wood]
-	return "%d x %s" % [a.n, ITEMS[a.i].name]
+	return "%d x %s" % [a.n, sache(a.i, int(a.n))]
 
 
 func auftrag_lohn(a: Dictionary) -> float:
@@ -20621,7 +20646,7 @@ func req_auftrag(i: int) -> void:
 		money += karte
 		_give(sender, "kiste", 1)
 		_give(sender, "juwel", 1)
-		msg = "STEMPELKARTE VOLL! +%s Geld, eine Holzkiste und ein Juwel!" % fmt(karte)
+		msg = "STEMPELKARTE VOLL! +%s Geld, eine Fundkiste und ein Juwel!" % fmt(karte)
 		play_fanfare.rpc()
 	_pfad_add(10.0)
 	_send_team(0, "")
@@ -20639,7 +20664,7 @@ func _auf_event(kind: String, amount: float) -> void:
 			money += b
 			for pl in players_node.get_children():
 				_give(pl.peer_id, "kiste", 1)
-			_send_team(0, "GROSSAUFTRAG GESCHAFFT! %d Stämme verkauft. +%s Geld und eine Holzkiste für jeden!" % [int(prog.gross.n), fmt(b)])
+			_send_team(0, "GROSSAUFTRAG GESCHAFFT! %d Stämme verkauft. +%s Geld und eine Fundkiste für jeden!" % [int(prog.gross.n), fmt(b)])
 			book_add("gross")
 			play_fanfare.rpc()
 		sync_prog.rpc(prog)

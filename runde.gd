@@ -73,7 +73,7 @@ func verkauf(s: int, n: int, geld: float) -> float:
 		var satz := []
 		for it in was:
 			main._give(s, it, was[it])
-			satz.append("%d %s" % [was[it], tr(main.ITEMS[it].name)])
+			satz.append("%d %s" % [was[it], tr(main.sache(it, int(was[it])))])
 		main._tell(s, "Getauscht: %s" % ", ".join(satz))
 	return geld * 0.5
 

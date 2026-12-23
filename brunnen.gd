@@ -107,7 +107,7 @@ func wurf_fx(peer: int, w: PackedByteArray, item: String, n: int, art: String, s
 		return
 	var txt: String = SPASS[clampi(spass, 0, SPASS.size() - 1)]
 	if art == "drei":
-		txt = "DREIMAL %s! %d × %s für %s." % [BILD_NAME[w[0]].to_upper(), n, main.ITEMS[item].name, main._pname(peer)]
+		txt = "DREIMAL %s! %d × %s für %s." % [BILD_NAME[w[0]].to_upper(), n, main.sache(item, n), main._pname(peer)]
 	elif art == "zwei":
 		txt = "Zwei gleiche: 1 × %s aus dem Eimer." % main.ITEMS[item].name
 	var start := []

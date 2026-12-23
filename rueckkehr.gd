@@ -157,14 +157,14 @@ func zuletzt(d: Dictionary) -> void:
 
 func dauer_text(s: int) -> String:
 	if s < 7200:
-		return tr("%d Minuten" % maxi(1, s / 60))
+		return tr("1 Minute") if s < 120 else tr("%d Minuten" % (s / 60))
 	if s < 2 * 86400:
 		return tr("%d Stunden" % (s / 3600))
 	return tr("%d Tage" % (s / 86400))
 
 
 func fill() -> void:
-	kopf("WAS WAR ZULETZT?")
+	kopf("WAS WAR ZULETZT?", "Das ist passiert, und so geht es weiter.")
 	var ob: Control = main.overlay_body
 	var g: Node = main.guistil
 	var weg := int(gruss.get("weg", 0))

@@ -105,7 +105,7 @@ func perk_text(id: int, q := 1.0) -> String:
 func cost_text(c: Dictionary) -> String:
 	var t := []
 	for k in c:
-		t.append("%d %s" % [int(c[k]), main.ITEMS[k].name])
+		t.append("%d %s" % [int(c[k]), main.sache(k, int(c[k]))])
 	return ", ".join(t)
 
 

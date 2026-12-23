@@ -51,7 +51,7 @@ func req_verkauf(item: String, n: int) -> void:
 	main.inv[s][item] = have - n
 	main.money += v
 	main._send_inv(s)
-	main._send_team(0, "%s hat %d x %s verkauft: +%s" % [main._pname(s), n, main.ITEMS[item].name, main.fmt(v)])
+	main._send_team(0, "%s hat %d x %s verkauft: +%s" % [main._pname(s), n, main.sache(item, n), main.fmt(v)])
 	_viel(s, n)
 
 
