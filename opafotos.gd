@@ -180,10 +180,10 @@ func _rahmen_xf(i: int) -> Transform3D:
 		var quer := vor.cross(Vector3.UP)
 		var best := -INF
 		for sx in [1.0, -1.0]:
-			for ab in [1.0, 2.0, 3.0]:
-				for weit in [2.4, 3.2]:
+			for ab in [1.0, 2.0, 3.0, 4.5, -0.5, -2.0]:
+				for weit in [2.4, 3.2, 4.4, 5.6]:
 					var p: Vector3 = s[0] + vor * ab + quer * sx * weit
-					var luft: float = minf(n._luft(p, 1.0), 1.5) - (3.0 if main._on_trail(p, 2.6) else 0.0) - ab * 0.05
+					var luft: float = minf(n._luft(p, 1.0), 1.5) - (3.0 if main._on_trail(p, 2.6) else 0.0) - absf(ab) * 0.05 - weit * 0.05
 					if p.distance_to(main._flat(main.funktionen.zonenleute.ort(int(FOTOS[i][0])).p)) < 5.0:
 						luft -= 3.0
 					if luft > best:
