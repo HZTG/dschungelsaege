@@ -13,7 +13,7 @@ const LUFT := 0.02            # so viel dürfen sich Möbel höchstens berühren
 const WAND_LUFT := 0.05
 const TUER_B := 0.62          # halbe Breite und Tiefe vom freien Weg hinter der Tür (dort schwingt sie auf)
 const TUER_T := 1.2
-const FENSTER := AABB(Vector3(-0.13, 0.95, -0.62), Vector3(1.2, 1.1, 1.24))  # vor der rechten Wand, links gespiegelt (art/wohnhaus.py)
+const FENSTER := AABB(Vector3(-0.13, 1.08, -0.62), Vector3(1.2, 0.95, 1.24))  # vor der rechten Wand, links gespiegelt (art/wohnhaus.py)
 const REICHWEITE := 9.0
 const FUND_HOLZ := 5
 const FUND_ORT := Vector3(0, 1.32, -0.17)
@@ -556,7 +556,7 @@ func selbsttest() -> Array:
 
 ## Zwei fertig eingerichtete Stuben für die Kontrollbilder
 const PROBE := [{"bett": [-1.52, 1.02, 0], "ofen": [1.63, 1.66, 0], "sofa": [0.36, 1.62, 0], "esstisch": [1.6, 0.15, 1], "stuhl": [0.9, 0.15, 3], "lampe": [-0.72, 1.73, 0], "nachttisch": [-1.76, -0.25, 3],
-	"blumen": [-0.1, 0.35, 0], "globus": [1.65, -0.95, 0], "schaukelstuhl": [-1.25, -1.05, 3], "f_kuckuck": [0.4, 0], "f_schuh": [1.4, 3], "spiegel": [-1.5, 1], "bild": [-1.3, 3], "wanduhr": [0.95, 2]},
+	"blumen": [-0.1, 0.35, 0], "globus": [1.65, -0.95, 0], "schaukelstuhl": [-1.25, -1.05, 3], "f_kuckuck": [0.4, 0], "f_schuh": [1.4, 3], "spiegel": [-1.5, 1], "bild": [-1.3, 3], "wanduhr": [1.07, 2]},
 	{"schrank": [-1.4, 1.72, 0], "buecher": [-0.3, 1.82, 0], "standuhr": [0.6, 1.8, 0], "kommode": [1.45, 1.73, 0], "laeufer": [0.0, 0.3, 0], "sessel": [-1.5, 0.75, 3], "globus": [-1.55, -0.75, 0], "grammophon": [1.6, 1.0, 1],
 	"zuber": [1.45, -0.2, 1], "pferd": [-0.75, 0.75, 0], "fass": [1.6, -1.0, 0], "truhe": [-1.5, -1.7, 2], "hocker": [0.7, 0.7, 0], "laterne": [1.4, 0], "garderobe": [-1.3, 1]}]
 
@@ -581,10 +581,15 @@ func posen() -> void:
 	ma.shot_posen.append(["ein_links", func(): innen.call(Vector3(1.6, 0.16, 0.9), Vector3(-1.6, 0.9, -0.9))])
 	ma.shot_posen.append(["ein_rechts", func(): innen.call(Vector3(-1.2, 0.16, -0.6), Vector3(1.6, 0.9, 0.4))])
 	ma.shot_posen.append(["ein_schatten", func():
-		innen.call(Vector3(-0.5, 0.16, -1.2), Vector3(0.55, 0.0, 0.7))
+		var d := probe()
+		for k in ["esstisch", "globus"]:
+			d.p[k] = []
+		ma.prog["haus"] = {fk.ich(): d}
+		await get_tree().create_timer(1.2).timeout
+		var t: Transform3D = h.grund[0].node.global_transform
+		ma._pose(t * (h.HAUS_POS + Vector3(-0.9, 0.16, -0.9)), t * (h.HAUS_POS + Vector3(1.2, 0.0, 0.1)), -0.55)
 		await get_tree().create_timer(0.4).timeout
-		aufnehmen("stuhl")
-		dreh = 1])
+		aufnehmen("stuhl")])
 	ma.shot_posen.append(["ein_fenster", func():
 		loslassen()
 		innen.call(Vector3(0.4, 0.16, 0.6), Vector3(1.5, 0.5, -1.7))

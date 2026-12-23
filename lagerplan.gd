@@ -154,12 +154,14 @@ const PLAN := {
 	"Farbtoepfe": [10.0, 264.2, 120.0, 2.6, 1.2, "Camp-Farben", "mitte"],
 	# Update 170
 	"Tierweide": [-62.7, 256.0, 180.0, 10.4, 9.0, "Tierweide", "wohnen"],
+	"TierKarre": [-67.4, 263.0, 90.0, 1.4, 3.6, "Struppis Karre", "wohnen"],  # Update 181
 	"Bienenwiese": [-64.2, 281.0, -90.0, 9.0, 6.4, "Bienenwiese", "handel"],
 	"Riesenkunst": [52.4, 233.2, 180.0, 11.0, 6.4, "Riesen-Skulpturen", "spass"],
 	"KleinerLaden": [-57.7, 292.9, 180.0, 6.0, 5.0, "Kleiner Laden", "handel"],
 	"Festwiese": [-20.5, 321.8, -90.0, 14.0, 16.0, "Festwiese", "spass"],
 	"Rivale": [10.4, 214.6, 90.0, 3.0, 3.0, "Kasimir von Span", "spass"],
 	"Biber": [31.0, 322.5, 90.0, 13.0, 16.0, "Bibersee", "spass"],
+	"FischRegal": [18.0, 318.5, 180.0, 5.4, 1.8, "Fisch-Regal", "spass"],
 	"RathausBaum": [-20.0, 208.0, -90.0, 9.0, 9.0, "Rathaus", "spass"],
 	"Zuchtgarten": [-54.6, 306.8, 0.0, 7.8, 6.4, "Zuchtgarten", "handel"],
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],

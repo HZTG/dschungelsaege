@@ -33,7 +33,7 @@ func lauf() -> void:
 		p("Haus vom Gast %s" % [h.daten(gast)])
 		p("sitzt %s, geklingelt %s, Gast steht %.2f m vom Sofa" % [b.sitzt, b.ab, main.players_node.get_child(1).global_position.distance_to(b.sitz_ort([0, "sofa", 0]).origin)])
 		kind("spaet")
-		await w(28)
+		await w(50)
 		p("fertig, sitzt %s" % [b.sitzt])
 		get_tree().quit()
 	elif rolle == "gast":
