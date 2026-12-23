@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 171  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 172  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -5204,6 +5204,9 @@ func _fill_overlay_inner() -> void:
 	if overlay_kind == "brief":
 		_fill_brief()
 		return
+	if overlay_kind.begins_with("vb_"):  # Update 171: Schatzkarte, Opas Heft
+		draussen.verborgen.fenster(overlay_kind, overlay_body)
+		return
 	if overlay_kind == "eckbrief":  # Update 160: Karls Brief im alten Lager
 		draussen.ecken.fenster(overlay_body)
 		return
@@ -5865,6 +5868,8 @@ func _update_goal() -> void:
 			"Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunder-Kisten."]
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
+			tips.append_array(draussen.verborgen.TIPPS)
+			tips.append_array(draussen.himmel.TIPPS)
 			tips.append_array(draussen.ecken.TIPPS)  # Update 160
 			tips.append_array(draussen.neu.TIPPS)  # Update 168
 			tips.append_array(grossmomente.TIPPS)  # Update 165
@@ -6850,6 +6855,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 		dmg *= handwerk.saege_mult(sender)  # Update 113/158: gepflegt = schneller
 	dmg *= welt6.wind_dmg() if welt6 else 1.0  # Update 115: Böen lassen Bäume schneller fallen
 	dmg = hs.schlag(sender, idx, dmg, crit, perfect, int(combo[sender][0]))  # Update 158: weiche Stelle, Meisterschlag
+	dmg = draussen.himmel.schlag(sender, idx, dmg)  # Update 171: Sternenschliff
 	draussen.spaet.fund.echo(sender, idx, perfect)  # Update 165: Echo-Axt
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
@@ -12183,9 +12189,14 @@ func _shot() -> void:
 	for a_neu in args:  # Update 168: --waldneu oder --waldneu=ringe,spur
 		if a_neu.begins_with("--waldneu") and local_player and draussen:
 			draussen.neu.posen(a_neu.trim_prefix("--waldneu").trim_prefix("=").split(",", false))
+	if "--himmel" in args and local_player and draussen:
+		draussen.himmel.posen()
 	for a_mom in args:  # Update 165: --grossmomente oder --grossmomente=affe,winzig
 		if a_mom.begins_with("--grossmomente") and local_player and grossmomente:
 			grossmomente.posen(a_mom.trim_prefix("--grossmomente").trim_prefix("=").split(",", false))
+	for a_vb in args:  # Update 171: --verb oder --verb=dorf,wurzel
+		if a_vb.begins_with("--verb") and local_player and draussen:
+			draussen.verborgen.posen(a_vb.trim_prefix("--verb").trim_prefix("=").split(",", false))
 	if ("--spaet" in args or " --letzte" in " " + " ".join(args)) and local_player and draussen:  # Update 149
 		draussen.spaet.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
@@ -14347,7 +14358,7 @@ const EVENTS := {
 	"erdbeben": {"name": "ERDBEBEN", "text": "Die Erde bebt! Bäume rund um euch werden locker und brauchen nur noch halb so viele Schläge.", "secs": 40.0},
 	"ausbruch": {"name": "VULKANAUSBRUCH", "text": "Der Vulkan spuckt glühende Steine! Sie kühlen zu wertvollem Obsidian ab. Lauft hin und sammelt!", "secs": 75.0},
 	"nebel": {"name": "NEBELTAG", "text": "Dichter Nebel! Der Händler zahlt 30 % mehr für alles Holz. Bleibt zusammen.", "secs": 120.0},
-	"finsternis": {"name": "SONNENFINSTERNIS", "text": "Der Mond schiebt sich vor die Sonne! Kurz ist Nacht: Nachtschicht-Bonus für alle.", "secs": 70.0},
+	"finsternis": {"name": "SONNENFINSTERNIS", "text": "Der Mond schiebt sich vor die Sonne! Im Wald gehen Blumen auf, die man sonst nie sieht. Und alle bekommen den Nachtschicht-Bonus.", "secs": 110.0},
 	"affenparty": {"name": "AFFEN-PARTY", "text": "Die Affen feiern auf dem Festplatz! Alle verdienen 20 % mehr.", "secs": 60.0},
 	"regen": {"name": "DSCHUNGELREGEN", "text": "Überall spriessen Pilze aus dem Boden. Sammeln! Ganz selten: Goldpilze.", "secs": 90.0},
 }
@@ -14391,8 +14402,9 @@ func _event_tick(delta: float) -> void:
 			event_fx_acc = 999.0  # nur ein Einschlag pro Ereignis
 			var mz := clampi(zone_at(pl.global_position), 1, unlocked_zone)
 			var mp := _polar(mz, randf() * TAU, randf_range(0.3, 0.7))
+			mp = draussen.himmel.einschlag(mp)  # Update 171: manchmal bleibt ein Sternstein im Krater liegen
 			meteor_fx.rpc(mp, 2.2)
-			_spawn_random_special("gold", mp)
+			_spawn_random_special("gold", draussen.himmel.goldbaum(mp))
 		"regen":
 			event_fx_acc = 2.0
 			var ppos := _flat(pl.global_position) + Vector3(randf_range(-14, 14), 0, randf_range(-14, 14))
@@ -15319,6 +15331,8 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fritz": "Fritz spielt dein Lied für alle. Dabei gibt es +10 % Geld.",
 	"brief": "Jeden Tag kommt ein neuer Brief.",
 	"eckbrief": "Karl war vor dir hier.",
+	"vb_karte": "Vier Stücke, ein rotes Kreuz.",
+	"vb_buch": "Von Ewald, 8 Jahre alt.",
 	"wn_ringe": "Das Holz merkt sich alles.", "wn_zettel": "Reisende haben ihre Wünsche hier aufgehängt.", "wn_fotos": "Finde die Stelle und mach dasselbe Bild noch einmal.",
 	"ende": "Ihr habt es geschafft!",
 	"koenig": "Mach ihm Geschenke, dann klauen seine Affen weniger.",
@@ -15359,7 +15373,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 }
 const OVERLAY_ICONS := {"fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
-	"brief": "f_brief", "eckbrief": "f_brief", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
+	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
 	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0"}
 var shot_freeze := false

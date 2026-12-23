@@ -488,7 +488,7 @@ func _marken_leiste() -> void:
 
 ## Fragezeichen für Orte, die jemand gesehen hat, kleine Zeichnungen für gefundene, dazu die eigenen Zeichen
 func _geheimnisse() -> void:
-	for k in main.draussen.ecken.karte():
+	for k in main.draussen.ecken.karte() + main.draussen.verborgen.karte():
 		var q := _s(k[0])
 		if not Rect2(Vector2.ZERO, blatt.size).has_point(q):
 			continue
@@ -500,7 +500,7 @@ func _geheimnisse() -> void:
 		var g: float = 22.0 if zoom < 3.0 else (34.0 if zoom < 7.0 else 52.0)
 		blatt.draw_circle(q, g * 0.58, Color(TINTE, 0.8))
 		blatt.draw_circle(q, g * 0.53, Color(0.97, 0.92, 0.76))
-		blatt.draw_texture_rect(main.icon_tex("eck_" + str(k[2])), Rect2(q - Vector2(g, g) * 0.48, Vector2(g, g) * 0.96), false)
+		blatt.draw_texture_rect(main.icon_tex(k[2] if str(k[2]).begins_with("vb_") else "eck_" + str(k[2])), Rect2(q - Vector2(g, g) * 0.48, Vector2(g, g) * 0.96), false)
 		if zoom >= 4.0:
 			_schild(k[1], q + Vector2(0, -g * 0.6 - 3), 13, TINTE)
 	for w in main.funktionen.module:  # Update 168: Witze-Baum, Spiegel-Teich, Flaschen-Bach

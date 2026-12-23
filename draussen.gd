@@ -24,6 +24,8 @@ var grossmomente: Node
 var bahn: Node                 # Update 172: Waldbahn
 var schildinsel: Node             # Update 172: Wandernde Insel
 var neu: Node                  # Update 168: waldneu.gd (Jahresringe, Glühwürmchen, Pilze, Spur, Zettelbaum, Opas Fotos)
+var himmel: Node              # Update 171: himmel.gd (Sternstein im Krater, Blumen der Sonnenfinsternis)
+var verborgen: Node            # Update 171: verborgen.gd (Schatzkarte, versunkenes Dorf, Wurzelgang, Labyrinth)
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
 	"Tipp: Ab Zone 9 stecken am Camp-Rand Pflöcke mit roten Bändern. Dort legt ihr mit eurem Holz Schienen für die Waldbahn.",
@@ -83,6 +85,8 @@ func _ready() -> void:
 	ecken = _teil("res://ecken.gd", "Ecken")
 	bahn = _teil("res://bahn.gd", "Bahn")
 	schildinsel = _teil("res://schildinsel.gd", "Schildinsel")
+	himmel = _teil("res://himmel.gd", "Himmel")
+	verborgen = _teil("res://verborgen.gd", "Verborgen")
 	grossmomente = _teil("res://grossmomente.gd", "Grossmomente")
 	main.grossmomente = grossmomente
 	neu = _teil("res://waldneu.gd", "Waldneu")
@@ -114,7 +118,7 @@ func frei_halten(p: Vector3) -> bool:
 
 
 func target(pos: Vector3) -> Array:
-	for t in [grossmomente, karawane, posten, ww, spaet, insel, ecken, wald, bahn, neu, schildinsel]:
+	for t in [grossmomente, himmel, karawane, posten, ww, spaet, insel, ecken, wald, bahn, neu, schildinsel, verborgen]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -187,6 +191,8 @@ func selbsttest() -> Array:
 	f.append_array(bahn.selbsttest())
 	f.append_array(schildinsel.selbsttest())
 	f.append_array(neu.selbsttest())
+	f.append_array(himmel.selbsttest())
+	f.append_array(verborgen.selbsttest())
 	main.prog = sicher
 	return f
 
