@@ -38,6 +38,7 @@ var filter_rect: ColorRect
 var hilfe: PanelContainer
 var hilfe_lbl: Label
 var save_lbl: Label
+var ruckel: Node               # Update 158: Ruckel-Messung (F9)
 var last_kind := ""
 var voice := ""
 
@@ -45,6 +46,10 @@ var voice := ""
 func _ready() -> void:
 	process_priority = 50  # nach allen, die Hände oder Anzeigen einblenden
 	headless = DisplayServer.get_name() == "headless"
+	ruckel = preload("res://ruckel.gd").new()
+	ruckel.name = "Ruckel"
+	ruckel.main = main
+	add_child(ruckel)
 
 
 func cfg(k: String, d: Variant) -> Variant:
@@ -296,4 +301,8 @@ func settings_tab(k: Node) -> void:
 	main._settings_check(k, "Meldungen vorlesen", "tts")
 	if not main.mobile:
 		main._settings_check(k, "Tasten-Hilfe zeigen (F3)", "hilfe")
+		if main.in_game:
+			main._btn(k, "Ruckel-Messung beenden (F9)" if ruckel.an else "Ruckel-Messung starten (F9)", true, func():
+				ruckel.schalten(not ruckel.an)
+				main.open_overlay(""))
 	main.guistil.absatz(k, "Schrift zu klein? Unter [b]Anzeige[/b] kannst du alles größer machen.")
