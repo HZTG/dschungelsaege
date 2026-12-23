@@ -596,11 +596,39 @@ func selbsttest() -> Array:
 	main.prog["konzert"] = {}
 	if hindernis() != "" and fk.karaoke.phase == "" and not fk.campfest.laeuft() and not (fk.get("bandtour") and fk.bandtour.unterwegs()):
 		f.append("konzert geht nicht: " + hindernis())
+	f.append_array(_ablauf())
 	main.prog["bandpause"] = war_pause
 	if alt == null:
 		main.prog.erase("konzert")
 	else:
 		main.prog["konzert"] = alt
+	return f
+
+
+## Ein ganzes Konzert im Schnelldurchlauf: Einlass, Vorband, zwei Lieder, Zugabe, Ende
+func _ablauf() -> Array:
+	var geld: float = main.money
+	var war := []
+	kap = 0
+	lied_n = 0
+	stand.rpc("einlass", 0.0, 0, 0.1, 0)
+	for i in 12:
+		if war.is_empty() or war[-1] != phase:
+			war.append(phase)
+		if phase == "":
+			break
+		seit = 99.0
+		pause = 0.01 if pause > 0.0 else 0.0
+		if phase in ["haupt", "zugabe"] and pause <= 0.0:
+			main.juke.title = "x"
+			acc = 2.0
+		_host(0.1)
+	var f := []
+	if war != ["einlass", "vorband", "haupt", "zugabe", "aus", ""] or not schon(0) or lied_n != 2:
+		f.append("konzert Ablauf %s, Lieder %d, %s" % [str(war), lied_n, str(daten())])
+	main.stop_song.rpc()
+	fk.campfest.rest = 0.0
+	main.money = geld
 	return f
 
 
@@ -636,12 +664,12 @@ func posen() -> void:
 			l.n.position = l.ziel
 			l.warte = 0.0
 		stand("vorband", 0.0, 1, 0.1, 0)
-		_kamera(feuer() + Vector3(-1.6, 2.3, -1.4), feuer() + Vector3(-5.6, 0.7, -5.6))
+		_kamera(feuer() + Vector3(-0.6, 3.5, -0.6), feuer() + Vector3(-4.9, 0.6, -5.6))
 		await get_tree().create_timer(7.0).timeout])
 	ma.shot_posen.append(["kz_haupt", func():
 		stand("haupt", 0.0, 1, 0.75, 0)
 		_spiele(1)
-		_kamera(feuer() + Vector3(-15.5, 4.6, 5.5), feuer() + Vector3(3.0, 1.2, -0.5))
+		_kamera(feuer() + Vector3(-12.5, 5.2, 0.8), feuer() + Vector3(3.0, 1.0, -0.3))
 		await get_tree().create_timer(9.0).timeout
 		stim = 0.75])
 	ma.shot_posen.append(["kz_platz", func():

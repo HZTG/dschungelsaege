@@ -50,7 +50,7 @@ const PLAN := {
 	"Bowling": [60.9, 256.8, 180.0, 6.4, 17.4, "Bowling", "spass"],
 	"TeamTag": [-6.3, 230.4, -90.0, 11.0, 4.0, "Blau gegen Rot", "abenteuer"],
 	"Klangwerkstatt": [5.3, 244.4, 90.0, 3.2, 2.2, "Klangwerkstatt", "spass"],  # Update 170: aus Holz wird Musik
-	"Bandwagen": [4.4, 291.9, 90.0, 6.6, 2.7, "Bandwagen", "handel"],
+	"Bandwagen": [4.0, 291.9, 90.0, 6.6, 1.9, "Bandwagen", "handel"],
 	"Tauziehen": [35.1, 224.1, 180.0, 5.0, 2.4, "Tauziehen", "spass"],
 	# Handwerk
 	"schmiede": [19.9, 278.8, 0.0, 11.8, 7.2, "Schmiede", "handwerk"],

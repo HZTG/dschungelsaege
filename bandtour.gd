@@ -5,14 +5,14 @@ extends "res://spassort.gd"
 ## Mitspiel-Platz, Podeste und Bandmitglieder (bandsuche.gd) sind also auch am Rastlager da. Der Konzert-Bogen bleibt im Camp.
 ## Daten: main.prog.bandtour {tag, heute: [Zonen], n: {Zone: wie oft}}
 
-const PLATZ := AABB(Vector3(-3.4, 0, -1.3), Vector3(6.8, 3.2, 2.6))
+const PLATZ := AABB(Vector3(-3.3, 0, -1.1), Vector3(6.6, 3.2, 2.2))
 const RINGE := [30.0]
 const LADEN_S := 12.0
 const PACKEN_S := 12.0
 const V_MIN := 6.0
 const FAHRT_MAX := 90.0
 const SITZ := [Vector3(-0.4, 1.03, 1.55), Vector3(0.4, 1.03, 1.55)]
-const FENSTER_ := [Vector3(0.62, 0.62, 0.55), Vector3(-0.62, 0.62, -0.65), Vector3(-0.62, 0.62, 0.55), Vector3(0.62, 0.62, -0.65)]
+const FENSTER_ := [Vector3(0.95, 1.36, 0.55), Vector3(-0.95, 1.36, -0.65), Vector3(-0.95, 1.36, 0.55), Vector3(0.95, 1.36, -0.65)]  # Hals
 const RAEDER := [Vector3(-0.95, 0.5, -1.25), Vector3(0.95, 0.5, -1.25), Vector3(-0.95, 0.5, 1.15), Vector3(0.95, 0.5, 1.15)]
 const FELD := AABB(Vector3(-4.6, 0, -8.0), Vector3(13.4, 3, 16.0))     # so viel Platz braucht die Bühne, vom Anker aus
 const LEUTE := [Vector3(-2.4, 0, -2.6), Vector3(-2.7, 0, -0.9), Vector3(-2.6, 0, 0.9), Vector3(-2.3, 0, 2.6), Vector3(-3.9, 0, -3.4), Vector3(-4.1, 0, -1.8), Vector3(-4.2, 0, 0.0), Vector3(-4.1, 0, 1.8), Vector3(-3.8, 0, 3.4)]
@@ -97,8 +97,14 @@ func buehnen_ort(z: int) -> Transform3D:
 		return _orte[z]
 	var rast: Vector3 = main._flat(main.draussen.posten.spot(z).pos)
 	var pf := pfad(z)
+	if pf[2] > ABSEITS:  # das Lager liegt nicht am Pfad: die Bühne steht zwischen Pfad und Lager, der Wagen biegt ab
+		var hin: Vector3 = (pfad_punkt(pf[0], pf[1]) - rast).normalized()
+		_ende[z] = pf[1]
+		_orte[z] = Transform3D(Basis(Vector3.UP, atan2(-hin.z, hin.x)), rast + hin * 11.8)
+		return _orte[z]
 	var best := Transform3D()
 	var bs := 1e9
+	var best_r := 0.0
 	for ab in [0.0, 4.0, -4.0, 8.0, -8.0, 12.0, -12.0, 16.0, -16.0]:
 		var p := pfad_punkt(pf[0], pf[1] + ab)
 		var t := (pfad_punkt(pf[0], pf[1] + ab + 1.0) - pfad_punkt(pf[0], pf[1] + ab - 1.0)).normalized()
@@ -106,10 +112,7 @@ func buehnen_ort(z: int) -> Transform3D:
 		if quer.dot(rast - p) > 0.0:
 			quer = -quer
 		var xf := Transform3D(Basis(Vector3.UP, atan2(-quer.z, quer.x)), p + quer * 0.8)
-		var probe := Node3D.new()
-		probe.transform = xf
-		var s: float = fk.baeume_auf(probe, FELD).size() + absf(ab) * 0.15
-		probe.free()
+		var s: float = baeume_in(xf, FELD).size() + absf(ab) * 0.15
 		var mp: Vector3 = fk.musikanten.pos(z)
 		var mitte: Vector3 = xf * Vector3(3.0, 0, 0)
 		if mp != Vector3.INF and mp.distance_to(mitte) < 12.0 or mitte.distance_to(main._flat(fk.zonenleute.ort(z).p)) < 12.0:
@@ -125,7 +128,7 @@ func buehnen_ort(z: int) -> Transform3D:
 	return best
 
 
-var best_r := 0.0
+const ABSEITS := 14.0
 var _ende := {}               # Zone -> Abstand vom Camp, auf dem die Bühne am Pfad steht
 
 
@@ -149,7 +152,13 @@ func weg_punkte(z: int) -> PackedVector3Array:
 	while r < ende:
 		out.append(pfad_punkt(k, r))
 		r += 6.0
-	out.append(pfad_punkt(k, ende) + bo.basis.x * 1.7)
+	if pfad(z)[2] > ABSEITS:
+		var p := pfad_punkt(k, ende)
+		out.append(p)
+		var q := 1.0 if (bo * Vector3(9, 0, 11)).distance_to(p) < (bo * Vector3(9, 0, -11)).distance_to(p) else -1.0
+		out.append_array([bo * Vector3(9, 0, 11 * q), bo * Vector3(2.0, 0, 11.5 * q)])
+	else:
+		out.append(pfad_punkt(k, ende) + bo.basis.x * 1.7)
 	return out
 
 
@@ -242,6 +251,7 @@ func _host(delta: float) -> void:
 	match phase:
 		"laden":
 			if seit > LADEN_S:
+				_platz_machen()
 				stand.rpc("hin", zone, 0.0, mit)
 		"hin":
 			if seit > dauer:
@@ -253,18 +263,39 @@ func _host(delta: float) -> void:
 				stand.rpc("zurueck", zone, 0.0, mit)
 		"zurueck":
 			if seit > dauer:
+				if not baeume.is_empty():  # alle Bäume stehen wieder da
+					main.set_tree_states.rpc(baeume, 0)
+					baeume = PackedInt32Array()
 				stand.rpc("", zone, 0.0, [])
 				main._send_team(0, "Der Bandwagen ist wieder da. Die Band packt am Lagerfeuer aus.")
 				main._start_next_song()
 
 
-func _ankommen() -> void:
+func baeume_in(xf: Transform3D, box: AABB) -> PackedInt32Array:
 	var probe := Node3D.new()
-	probe.transform = buehnen_ort(zone)
-	baeume = fk.baeume_auf(probe, FELD)
+	main.add_child(probe)
+	probe.global_transform = xf
+	var out: PackedInt32Array = fk.baeume_auf(probe, box)
+	main.remove_child(probe)
 	probe.free()
+	return out
+
+
+## Bäume auf der Bühne und auf dem Stück abseits vom Pfad machen Platz, bis der Wagen wieder daheim ist
+func _platz_machen() -> void:
+	baeume = baeume_in(buehnen_ort(zone), FELD)
+	for i in (range(strecke.size() - 2, strecke.size()) if pfad(zone)[2] > ABSEITS else []):
+		var d := strecke[i] - strecke[i - 1]
+		for b in baeume_in(Transform3D(Basis(Vector3.UP, atan2(-d.x, -d.z)), strecke[i - 1]), AABB(Vector3(-1.8, 0, -d.length() - 2.5), Vector3(3.6, 3, d.length() + 2.5))):
+			if not b in baeume:
+				baeume.append(b)
 	if not baeume.is_empty():
 		main.set_tree_states.rpc(baeume, 2)
+
+
+func _ankommen() -> void:
+	if baeume.is_empty():
+		_platz_machen()
 	lied_n = 0
 	pause = 4.0
 	guete = 0.0
@@ -296,9 +327,6 @@ func _auftritt(delta: float) -> void:
 
 func _einpacken(fertig: bool) -> void:
 	main.stop_song.rpc()
-	if not baeume.is_empty():  # die Bäume stehen wieder da, wenn die Band fertig ist
-		main.set_tree_states.rpc(baeume, 0)
-		baeume = PackedInt32Array()
 	if fertig:
 		var d := daten().duplicate(true)
 		d.heute.append(zone)
@@ -428,14 +456,15 @@ func _koepfe() -> void:
 		var f: Dictionary
 		if i >= 2 and fk.bandsuche.dabei(i - 2 if i == 2 else 2):
 			f = fk.bandsuche.figur(wagen, 0 if i == 2 else 2)
-			for t in ["ding"]:
-				if f.has(t):
-					f[t].visible = false
+			if f.has("ding"):
+				f.ding.visible = false
 		else:
 			f = FIG.bauen(main, wagen, ["affe", "tukan", "holz", "affe"][i], Vector3.ZERO, 0.0, 4)
-		f.n.position = FENSTER_[i] + Vector3(0, [0.0, 0.35, 0.0, 0.0][i], 0)
 		f.n.rotation.y = -PI / 2.0 if FENSTER_[i].x > 0.0 else PI / 2.0
-		f.n.scale = Vector3.ONE * [0.72, 0.8, 0.72, 0.72][i]
+		f.n.scale = Vector3.ONE * 0.62
+		f.n.position = FENSTER_[i] - Vector3(0, f.kopf.position.y * 0.62, 0)
+		for t in f.k.get_children():  # nur der Kopf schaut heraus
+			t.visible = t == f.kopf
 		koepfe.append(f)
 
 
@@ -582,10 +611,37 @@ func selbsttest() -> Array:
 	main.prog["bandtour"] = {"tag": "gestern", "heute": [5.0], "n": {"5": 1.0}}
 	if heute_schon(5) or int(daten().n["5"]) != 1:
 		f.append("bandtour gestern")
+	f.append_array(_ablauf())
 	if sicher == null:
 		main.prog.erase("bandtour")
 	else:
 		main.prog["bandtour"] = sicher
+	return f
+
+
+## Eine ganze Tour im Schnelldurchlauf. Danach stehen alle Bäume wieder
+func _ablauf() -> Array:
+	var f := []
+	for z in [5, 20]:
+		var war := []
+		var frei := 0
+		stand.rpc("laden", z, 0.0, [])
+		for i in 14:
+			if war.is_empty() or war[-1] != phase:
+				war.append(phase)
+			if phase == "":
+				break
+			frei = maxi(frei, baeume.size())
+			seit = 999.0
+			pause = 0.01 if pause > 0.0 else 0.0
+			if phase == "spielt" and pause <= 0.0:
+				main.juke.title = "x"
+				acc = 2.0
+			_host(0.1)
+		if war != ["laden", "hin", "spielt", "packen", "zurueck", ""] or not heute_schon(z) or not baeume.is_empty() or frei < baeume_in(buehnen_ort(z), FELD).size() or frei == 0:
+			f.append("bandtour Ablauf %d: %s, Bäume %d" % [z, str(war), frei])
+		print("BANDTOUR Zone %d: %d Bäume machen Platz" % [z, frei])
+	main.stop_song.rpc()
 	return f
 
 
@@ -616,6 +672,8 @@ func posen() -> void:
 		stand("laden", 5, 0.0, [])
 		stand("hin", 5, 0.0, [ich_id()])
 		seit = dauer * 0.45
+		if ma.local_player.first_person:
+			ma.local_player.toggle_view()
 		var c := Camera3D.new()
 		c.name = "BtMit"
 		wagen.add_child(c)
