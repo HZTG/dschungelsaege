@@ -208,7 +208,7 @@ func buch_auf() -> void:
 func _seite(s: Control, i: int) -> void:
 	var b: Node = fk.natur.buch
 	var l: Array = main.prog.get("erinnerung", [])
-	var braun := Color(0.5, 0.38, 0.22)
+	var braun := Color(0.4, 0.28, 0.14)
 	if i == 0:
 		b.text(s, "Unser Erinnerungsbuch", Rect2(40, 180, 520, 150), 58, Color(0.2, 0.36, 0.45), true)
 		b.text(s, ("1 Tag im Dschungel" if l.size() == 1 else "%d Tage im Dschungel" % l.size()), Rect2(40, 350, 520, 40), 28, braun)
@@ -244,8 +244,8 @@ func _seite(s: Control, i: int) -> void:
 		y += 326.0
 	for p in (e.leute as Array).slice(0, 4):
 		b.text(s, "%s: %s" % [p.n, titel_name(p.t[0]) if not p.t.is_empty() else tr(TROST[absi(str(p.n).hash()) % TROST.size()])], Rect2(40, y, 520, 34), 26, Color(0.45, 0.2, 0.08), true)
-		b.text(s, ", ".join(PackedStringArray((p.t as Array).slice(0, 2).map(satz))) if not p.t.is_empty() else "%d %s" % [int(p.z.get("baeume", 0)), tr("Bäume")], Rect2(40, y + 32, 520, 48), 19, braun)
-		y += 84.0
+		b.text(s, ", ".join(PackedStringArray((p.t as Array).slice(0, 2).map(satz))) if not p.t.is_empty() else "%d %s" % [int(p.z.get("baeume", 0)), tr("Bäume")], Rect2(40, y + 32, 520, 40), 21, braun)
+		y += 74.0 if id != 0 else 84.0  # mit Foto passen sonst keine vier über die Seitenzahl
 
 
 # ================================================================ Zeitraffer

@@ -811,6 +811,7 @@ func _klick() -> void:
 	var cam := Camera3D.new()
 	cam.fov = 62.0
 	cam.far = 250.0
+	cam.set_cull_mask_value(20, false)  # ohne die Namen über den Köpfen (player.gd)
 	vp.add_child(cam)
 	cam.global_transform = stativ.global_transform * Transform3D(Basis(Vector3.RIGHT, 0.02), Vector3(0, 1.45, -0.45))
 	cam.make_current()

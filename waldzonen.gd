@@ -839,7 +839,7 @@ func posen(was: String) -> void:
 			main._pose(p, z, neig)])
 	match was:
 		"tore":
-			for z in [2, 3, 5, 6, 21, 22, 23, 25]:
+			for z in [2, 3, 5, 6, 10, 21, 22, 23, 25]:
 				var x: Transform3D = tor.ort(z, 1)
 				bild.call("tor_%d" % z, main.zonen._weg_punkt(1, main._eucl_c(x.origin) - (14.0 if z in [3, 5, 6] else 11.0)) + Vector3(0, 0.3, 0), x * Vector3(0, 0, 0), 0.12, func(): main.build_all_near(x.origin))
 			var x6: Transform3D = tor.ort(2, 0)
