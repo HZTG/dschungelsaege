@@ -22,7 +22,11 @@ const HANDY_LINKS := 124.0
 const HANDY_LEISTE := 104.0
 const PULT_PLATZ := AABB(Vector3(-0.75, 0.1, -1.7), Vector3(1.5, 2.1, 2.4))  # Pult + Leseplatz vorne (-Z)
 const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfer", "Bauen & Ziele", "Camp & Spaß", "Natur & Fotos", "Neues"]
+<<<<<<< HEAD
 const KURZ := ["Start", "Holzlager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Neu"]
+=======
+const KURZ := ["Start", "Holz", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Neu"]
+>>>>>>> ue-fein
 ## [Kapitel, Satz (max. 12 Wörter), Ziel, Bedingung, Lehrling, Auslöser (nur bei Hinweisen)]
 const SCHRITTE := [
 	[0, "Na endlich wach! Ich bin Lumi. Hau den Baum um: [Linksklick]!", "baum", "felled", "hacken"],
@@ -46,7 +50,7 @@ const SCHRITTE := [
 	[3, "An der Bank warten Bewerber. [E] stellt einen ein.", "bank", "nah", "zeigen", "huette"],
 	[3, "Setz den Helfer irgendwo ab. Genau da arbeitet er dann.", "werkplatz", "nah", "tragen", "helfer"],
 	[4, "Mit [B] baust du Fließbänder. Dann läuft das Holz selbst!", "", "bauen", "folgen", "zone2"],
-	[4, "Am Talent-Baum lernst du Talente. Du hast bestimmt eins.", "talent", "nah", "zeigen", "altar"],
+	[4, "Der Talent-Baum! Für jedes goldene Sägeblatt lernst du hier etwas.", "talent", "nah", "zeigen", "altar"],
 	[4, "Ganz im Norden steht der Mega-Baum. Opa träumt nachts von ihm.", "mega", "zeit", "folgen", "zone3"],
 	[4, "Vergesslich? Alle Tipps stehen im Buch am Lagerfeuer.", "buch", "nah", "zeigen", "spaeter"],
 ]
@@ -1435,7 +1439,7 @@ func _inhalt(vb: VBoxContainer, i: int) -> void:
 		r.scroll_active = false
 		r.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		for gr in ["normal_font_size", "bold_font_size"]:
-			r.add_theme_font_size_override(gr, 32 if main.mobile else 25)
+			r.add_theme_font_size_override(gr, 30 if main.mobile else 25)
 		r.add_theme_color_override("default_color", main.INK)
 		if main.font_bold:
 			r.add_theme_font_override("bold_font", main.guistil.fett())
@@ -1739,6 +1743,7 @@ func selbsttest() -> Array:
 		if spread != int(kap_seite[4]) / auf_einmal():
 			f.append("kapitel %d" % spread)
 		if handy_blatt:  # jede Seite muss ganz auf das Blatt passen
+			handy_blatt.size = Vector2(1062, 559)  # kleinstes Handy-Bild (16:9); ohne Bildschirm ist das Fenster winzig
 			for i in seiten.size():
 				spread = i
 				_handy_seite()

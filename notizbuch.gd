@@ -116,7 +116,7 @@ func _ziel(s: Control) -> void:
 		_balken(s, y + 80, float(q.have) / maxf(1.0, float(q.goal)))
 		y += 112.0
 	if y < 353.0:
-		_buch().text(s, "Heute ist alles geschafft. Morgen gibt es neue Aufgaben.", Rect2(60, 380, 480, 130), 29, BRAUN)
+		_buch().text(s, "Heute ist alles geschafft. Um Mitternacht (echte Uhr) gibt es neue Aufgaben.", Rect2(60, 380, 480, 130), 29, BRAUN)
 
 
 func _heute(s: Control) -> void:

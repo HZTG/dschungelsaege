@@ -19,7 +19,7 @@ const POST_POS := Vector3(LP.PLAN.Post[0], 0, LP.PLAN.Post[1])
 var LAMPEN: Array = preload("res://campwege.gd").platz_laternen()  # dieselben Laternen wie am Platz, keine eigenen daneben
 const FINE_ARM := 0.77  # waagrechter Abstand Schulter -> Schlegelkopf (art/faultier.py)
 const MARKT := [Vector3(-11, 0, 6), Vector3(11, 0, 6), Vector3(0, 0, -13)]  # relativ zum Festplatz
-const WAREN := [["tee", "WareTee", "Nachtmarkt-Tee: +8 % Schaden, 5 Min", 3.0], ["staub", "WareStaub", "Sternstaub: 1 Tempel-Juwel", 40.0], ["kiste", "WareKiste", "Wunder-Kiste: Überraschung!", 10.0]]
+const WAREN := [["tee", "WareTee", "Nachtmarkt-Tee: +8 % Schaden, 5 Min", 3.0], ["staub", "WareStaub", "Sternstaub: 1 Tempel-Juwel", 40.0], ["kiste", "WareKiste", "Wunder-Kiste: Überraschung!", 25.0]]
 const BUFF := {"brot": 1.06, "tee": 1.08, "laune": 1.08, "duett": 1.1, "karte": 1.15}  # karte: Glueckskarte (gaensehaut.gd)
 const FENSTER := 150
 const BRIEFE := ["Liebe Grüße von Oma Faultier! Iss genug Bananen.", "Händler Mo schreibt: \"Ich komme bald wieder, mein Freund!\"",
@@ -251,7 +251,7 @@ func brief_da() -> bool:
 
 
 func _tag() -> int:
-	return int(Time.get_unix_time_from_system() / 86400.0)
+	return main.echter_tag()
 
 
 # ---------------------------------------------------------------- jedes Bild
@@ -329,6 +329,10 @@ func preis(f: float) -> float:
 	return f * main.zone_value(main.unlocked_zone) * main.mill_mult()
 
 
+func waren_preis(k: int) -> float:
+	return main.kauf_preis("juwel", 1, float(WAREN[k][3])) if k == 1 else preis(float(WAREN[k][3]))
+
+
 func prompt(t: Array) -> String:
 	match str(t[1]):
 		"takt":
@@ -336,10 +340,10 @@ func prompt(t: Array) -> String:
 		"brot":
 			return "[E] Brot von Berta kaufen: +6 %% Schaden, 6 Min (%s)" % main.fmt(preis(2.0))
 		"post":
-			return "[E] Brief abholen! Der Tukan hat Post." if brief_da() else "Briefkasten: heute schon geleert. Morgen kommt neue Post."
+			return "[E] Brief abholen! Der Tukan hat Post." if brief_da() else "Briefkasten: heute schon geleert. Um Mitternacht (echte Uhr) kommt neue Post."
 		"markt":
 			var w: Array = WAREN[int(t[2])]
-			return "[E] %s (%s)" % [w[2], main.fmt(preis(float(w[3])))]
+			return "[E] %s (%s)" % [w[2], main.fmt(waren_preis(int(t[2])))]
 		"spielen":
 			return "[E] Mit der Band mitspielen! Noten fallen, [Spielen] im Takt" if main.mobile else "[E] Mit der Band mitspielen! Noten fallen, [Linksklick] im Takt"
 		"musiker":
@@ -436,7 +440,7 @@ func req_markt(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= WAREN.size() or not markt_offen():
 		return
 	var s: int = main._sender()
-	var p := preis(float(WAREN[k][3]))
+	var p := waren_preis(k)
 	if main.money < p:
 		main._tell(s, "Zu teuer! Du brauchst %s." % main.fmt(p))
 		return
