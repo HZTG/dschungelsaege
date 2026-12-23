@@ -21,7 +21,7 @@ class Wasserfall extends "res://ecke.gd":
 		rohr(1.0, 0.9, WANNE)
 		teil("FallLicht")
 		frosch = modell("res://models/tiere.glb", "Frosch", WANNE + Vector3(0, 0.2, 0))
-		frosch.scale = Vector3.ONE * 1.6
+		frosch.scale = Vector3.ONE * 2.4
 		staub(Vector3(0, 0.3, -5.0), Color(0.9, 0.97, 1.0), 26, 0.9, Vector3(0, 1.6, -0.5), 1.4, 0.12, 4.0)
 		staub(WANNE + Vector3(0, 1.0, 0), Color(0.95, 1.0, 1.0), 8, 3.0, Vector3(0, 0.4, 0), 0.6, 0.1, -0.05)
 		licht(Vector3(0, 2.6, 0.5), Color(0.55, 0.95, 1.0), 8.0, 1.8, true)
@@ -91,9 +91,9 @@ class Echo extends "res://ecke.gd":
 
 	func lauf(delta: float) -> void:
 		pause = maxf(0.0, pause - delta)
+		wach = pause > 0.0
 
 	func nah(delta: float) -> void:
-		pause = maxf(0.0, pause - delta)
 		for i in 2:
 			redet[i] = maxf(0.0, redet[i] - delta)
 			kiefer[i].position.y = 1.55 - (0.3 * absf(sin(uhr * 9.0)) if redet[i] > 0.0 else 0.0)
@@ -101,6 +101,7 @@ class Echo extends "res://ecke.gd":
 	func bitte(s: int, was: String, _i: int) -> void:
 		if was == "ruf" and pause <= 0.0 and bei(s, welt(STEIN), 5.0):
 			pause = 4.6
+			wach = true
 			n_ += 1
 			alle("ruf", [(n_ - 1 + nr * 2) % RUFE.size()])
 			if n_ >= 2:
@@ -222,7 +223,8 @@ class Huegel extends "res://ecke.gd":
 		auf_ = []
 		for s in [-1.2, 1.2]:
 			zu.append(teil("HuegelZu", Vector3(s, 1.78, -3.75), 0.0, h))
-			auf_.append(teil("HuegelAuf", Vector3(s, 1.78, -3.45), 0.0, h))
+			auf_.append(teil("HuegelAuf", Vector3(s, 1.72, -3.32), 0.0, h))
+			auf_[-1].scale = Vector3.ONE * 0.9
 		var sh: ConvexPolygonShape3D = main.glb_mesh(EGLB, "Huegel").create_convex_shape(true, true)
 		form(sh)
 
@@ -292,14 +294,28 @@ class Kegelhang extends "res://ecke.gd":
 		var i := 0
 		for reihe in 3:
 			for k in [2, 3, 4][reihe]:
-				var p := Vector3((k - ([2, 3, 4][reihe] - 1) * 0.5) * 0.75, 0, -4.3 - reihe * 0.7)
-				kegel.append([teil("Kegel", p), p, [2.3, 2.45, 2.6, 2.7, 4.4, 4.5, 6.3, 6.4, 8.4][i], 1.0 if i % 2 == 0 else -1.0])
+				var p := Vector3((k - ([2, 3, 4][reihe] - 1) * 0.5) * 0.75, 0, -4.0 - reihe * 0.7)
+				if i == 8:  # der letzte steht außen: kein Stamm trifft ihn, er wackelt nur und fällt dann von selbst
+					p = Vector3(2.15, 0, -5.4)
+				kegel.append([teil("Kegel", p), p, 8.4 if i == 8 else _wann(0, p.z + 0.75), 1.0 if i % 2 == 0 else -1.0])
 				i += 1
 		_stellen()
 
 	func lauf(delta: float) -> void:
 		if t >= 0.0 and t < DAUER:
 			t += delta
+		wach = t >= 0.0 and t < DAUER
+
+	## wo liegt Stamm i jetzt?
+	func _wo(i: int, zeit: float) -> float:
+		var k := clampf((zeit - 0.3 - i * 1.9) / 3.0, 0.0, 1.0)
+		return lerpf(4.35 + i * 0.86, -6.7 + i * 0.86, 1.0 - pow(1.0 - pow(k, 1.6), 1.5))
+
+	func _wann(i: int, zz: float) -> float:
+		var zeit := 0.0
+		while zeit < DAUER and _wo(i, zeit) > zz:
+			zeit += 0.05
+		return zeit
 
 	func _hoehe(zz: float) -> float:
 		for i in PROF.size() - 1:
@@ -310,22 +326,21 @@ class Kegelhang extends "res://ecke.gd":
 	func _stellen() -> void:
 		keil.visible = t < 0.0
 		for i in 3:
-			var ab := 0.3 + i * 1.9
 			var oben := 4.35 + i * 0.86
-			var unten := -6.7 + i * 0.86
-			var k := clampf((t - ab) / 3.0, 0.0, 1.0) if t >= 0.0 else 0.0
-			k = 1.0 - pow(1.0 - pow(k, 1.6), 1.5)
-			var zz := lerpf(oben, unten, k)
+			var zz := _wo(i, t)
+			var k := (oben - zz) / 11.05
 			st[i].position = Vector3(0, _hoehe(zz) + R + (0.25 * absf(sin(k * 19.0)) * (1.0 - k) if k > 0.3 else 0.0), zz)
 			st[i].rotation.x = (oben - zz) / R * -1.0
 			if t >= 0.0 and k > 0.0 and k < 1.0:
 				platz_da(st[i].position - Vector3(0, st[i].position.y, 0), 1.9, 0.9)
-		for e in kegel:
+		for i in kegel.size():
+			var e: Array = kegel[i]
 			var f := clampf((t - float(e[2])) * 2.6, 0.0, 1.0) if t >= 0.0 else 0.0
 			var letzter: bool = e[2] > 8.0
 			var wackel := sin(t * 14.0) * 0.16 * clampf(t - 6.6, 0.0, 1.0) if letzter and t > 0.0 and f <= 0.0 else 0.0
 			e[0].rotation = Vector3(-1.45 * f, 0, (0.0 if letzter else 0.9 * e[3] * f) + wackel)
-			e[0].position = e[1] + (Vector3.ZERO if letzter else Vector3(e[3] * 0.5 * f, 0.13 * f + 0.8 * sin(PI * f), -0.7 * f))
+			if not letzter:  # fliegen im Bogen zur Seite, dort ist Platz
+				e[0].position = e[1].lerp(Vector3(e[3] * (2.7 + 0.25 * (i % 3)), 0.16, -3.2 - 0.42 * i), f) + Vector3(0, 1.3 * sin(PI * f), 0)
 
 	func nah(_delta: float) -> void:
 		if t < 0.0:
@@ -358,6 +373,7 @@ class Kegelhang extends "res://ecke.gd":
 
 	func fx(was: String, _d: Array) -> void:
 		t = 0.0 if was == "los" else -1.0
+		wach = t >= 0.0
 		gezaehlt = false
 		ton("knack" if was == "los" else "klack", welt(Vector3(0, 3, 4)), 3.0, 0.8)
 		if node:
