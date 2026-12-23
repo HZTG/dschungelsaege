@@ -11095,7 +11095,7 @@ func _selftest() -> void:
 			if float(prog.get("post_earned", 0.0)) > 0.0 and helfer_geld > hg54:
 				break
 		if float(prog.get("post_earned", 0.0)) <= 0.0 or helfer_geld <= hg54:
-			fails.append("posten-geld %s %s" % [str(workers[0].get("state")) if workers.size() > 0 else "-", prog.hw[0]])
+			fails.append("posten-geld %s %s %s Spieler %s" % [str(workers[0].get("state")) if workers.size() > 0 else "-", workers[0].get("pos") if workers.size() > 0 else "-", prog.hw[0], local_player.global_position])
 		req_hw_post(0, Vector3.INF)
 		# Update 96 + Helfer-Plan: auf die Schulter nehmen; im Wald absetzen = Fäller, am Sägebock = Säger, am Feuer = Pause
 		if workers.size() > 0:
