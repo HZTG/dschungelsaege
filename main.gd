@@ -22570,8 +22570,10 @@ func perf_tune() -> void:
 				var s3 := x as GeometryInstance3D
 				s3.set_meta("perf", true)
 				s3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 3 Bildpunkten liest keiner
-					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * 300.0 * weit)
+				if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 4 Bildpunkten liest keiner
+					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * 200.0 * weit)
+				elif x is Sprite3D and s3.visibility_range_end <= 0.0 and not x.fixed_size and x.texture:  # Bildchen unter 7 Bildpunkten sind nur ein Fleck
+					s3.visibility_range_end = maxf(14.0, x.get_item_rect().size.y * x.pixel_size * x.global_basis.get_scale().y * 110.0 * weit)
 			elif x is CPUParticles3D:
 				x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if mobile and x.visibility_range_end <= 0.0 and not x.has_meta("perf"):
