@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 176  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 177  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -5528,6 +5528,8 @@ func _process(delta: float) -> void:
 		return
 	if multiplayer.is_server():
 		_server_tick(delta)
+	elif world_event != "":  # auch bei Gästen läuft die Zeit: davon hängt die Finsternis ab
+		event_left = maxf(0.0, event_left - delta)
 	_local_auto(delta)
 	hud_acc += delta
 	if not mobile or hud_acc >= 0.05:  # Handy: 20-mal pro Sekunde genügt, das war ein Viertel der Skript-Zeit
@@ -6586,10 +6588,6 @@ func _on_peer_connected(id: int) -> void:
 		funktionen.team.an_neuen(id)  # Update 161
 		funktionen.kapitel.an_neuen(id)
 		funktionen.campfest.an_neuen(id)
-		funktionen.an_neuen(id)
-		funktionen.waldtanz.an_neuen(id)  # Update 170
-		funktionen.konzert.an_neuen(id)
-		funktionen.bandtour.an_neuen(id)
 	if laster:
 		laster.an_neuen(id)  # Update 106
 	if trupp:
@@ -6598,7 +6596,15 @@ func _on_peer_connected(id: int) -> void:
 		grossmomente.an_neuen(id)  # Update 165
 	_send_team(id, "")
 	_send_forest(id)
+	if funktionen:  # erst nach Stand und Wald: Bühne und Plätze hängen davon ab
+		funktionen.an_neuen(id)
+		funktionen.waldtanz.an_neuen(id)  # Update 170
+		funktionen.konzert.an_neuen(id)
+		funktionen.bandtour.an_neuen(id)
+	if world_event != "":
+		set_event.rpc_id(id, world_event, event_left)
 	if draussen:
+		draussen.himmel.an_neuen(id)
 		draussen.bahn.an_neuen(id)  # Update 172
 		draussen.ecken.an_neuen(id)  # nach dem Wald: Harz sitzt auf gefällten Bäumen
 	var broken := PackedInt32Array()
@@ -22570,8 +22576,10 @@ func perf_tune() -> void:
 				var s3 := x as GeometryInstance3D
 				s3.set_meta("perf", true)
 				s3.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 3 Bildpunkten liest keiner
-					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * 300.0 * weit)
+				if x is Label3D and s3.visibility_range_end <= 0.0 and not x.fixed_size:  # Schrift unter 4 Bildpunkten liest keiner
+					s3.visibility_range_end = maxf(12.0, x.font_size * x.pixel_size * x.global_basis.get_scale().y * 200.0 * weit)
+				elif x is Sprite3D and s3.visibility_range_end <= 0.0 and not x.fixed_size and x.texture:  # Bildchen unter 7 Bildpunkten sind nur ein Fleck
+					s3.visibility_range_end = maxf(14.0, x.get_item_rect().size.y * x.pixel_size * x.global_basis.get_scale().y * 110.0 * weit)
 			elif x is CPUParticles3D:
 				x.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				if mobile and x.visibility_range_end <= 0.0 and not x.has_meta("perf"):

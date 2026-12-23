@@ -31,6 +31,7 @@ var text: Label
 var zeile: Label
 var oft := {}              # Satz -> [wie oft gezeigt, zuletzt ausgelöst]
 var e_ms := -99999
+var gezaehlt := 0         # für den Prüf-Spieler: so viele Meldungen kamen bisher
 var saetze := RegEx.create_from_string("(?<=[^0-9.][.!?])\\s+(?=[A-ZÄÖÜ+])")
 var ziffern := RegEx.create_from_string("[0-9][0-9.,]*[KMBTQ]?")
 
@@ -92,6 +93,8 @@ func zone(t: String, unter: String) -> void:
 
 ## Gleiche Meldungen werden eine: derselbe Text zählt hoch (x2), bei anderen Zahlen gilt die neueste
 func _dazu(d: Dictionary) -> void:
+	if not "Holz verkauft" in d.text:
+		gezaehlt += 1
 	d.n = 1
 	d.teil = 0
 	d.ms = Time.get_ticks_msec()

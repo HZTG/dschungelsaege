@@ -328,7 +328,7 @@ func _saeen() -> void:
 func blumen_rpc(a: Array) -> void:
 	_abraeumen()
 	for e in a:
-		var b := {"p": e[0], "k": clampi(int(e[1]), 0, 4), "weg": false, "n": null, "auf": 0.0}
+		var b := {"p": e[0], "k": clampi(int(e[1]), 0, 4), "weg": e.size() > 2 and bool(e[2]), "n": null, "auf": 0.0}
 		if not headless:
 			var n := Node3D.new()
 			main.add_child(n)
@@ -346,6 +346,12 @@ func blumen_rpc(a: Array) -> void:
 			n.scale = Vector3.ONE * 0.01
 			b.n = n
 		beete.append(b)
+
+
+## Host: wer mitten in der Finsternis dazukommt, sieht die Blumen auch
+func an_neuen(id: int) -> void:
+	if not beete.is_empty():
+		blumen_rpc.rpc_id(id, beete.map(func(b): return [b.p, b.k, b.weg]))
 
 
 func _abraeumen() -> void:
