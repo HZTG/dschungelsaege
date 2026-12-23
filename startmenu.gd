@@ -111,7 +111,7 @@ func bauen(bg: Control) -> void:
 	tv.add_theme_constant_override("separation", 14)
 	tafel.add_child(tv)
 	tafel_titel = m._lbl(tv, 32, GOLD)
-	for s in ["welten", "freunde", "tasten", "welt", "name", "bericht", "update"]:
+	for s in ["welten", "freunde", "tasten", "welt", "name", "umzug", "bericht", "update"]:
 		var v := VBoxContainer.new()
 		v.add_theme_constant_override("separation", 10)
 		tv.add_child(v)
@@ -148,7 +148,7 @@ func zeig(s: String) -> void:
 		seiten[k].visible = k == s
 	if s == "":
 		return
-	tafel_titel.text = {"welten": "Deine Welten", "freunde": "Mit Freunden spielen", "tasten": "Steuerung", "welt": "Deine Welt", "name": "Wie soll dein Camp heißen?",
+	tafel_titel.text = {"welten": "Deine Welten", "freunde": "Mit Freunden spielen", "tasten": "Steuerung", "welt": "Deine Welt", "name": "Wie soll dein Camp heißen?", "umzug": "Welt mitnehmen",
 		"bericht": "Das Spiel ist letztes Mal einfach ausgegangen", "update": "Ein Update ist da"}[s]
 	if s == "welten":
 		_welten()
@@ -156,6 +156,9 @@ func zeig(s: String) -> void:
 		_welt_seite()
 	if s == "name":
 		_name_seite()
+	if s == "umzug":  # Update 166
+		_leer(seiten.umzug)
+		preload("res://umzug.gd").seite(main, seiten.umzug)
 	if s == "freunde":
 		_freunde_neu()
 		main.einladen.nachsehen()
@@ -305,6 +308,7 @@ func _welten() -> void:
 		mehr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_knopf(r, "Spielen", 22, 58, func(): _los(i, true)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	WAHL.zeilen(main, v)
+	_knopf(v, "Welt auf ein anderes Gerät mitnehmen", 18, 50, func(): zeig("umzug")).theme_type_variation = "GhostButton"
 	if main.mobile:
 		v.get_parent().custom_minimum_size.y = minf(v.get_combined_minimum_size().y, 330.0)
 
