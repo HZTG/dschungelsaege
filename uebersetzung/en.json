@@ -2624,7 +2624,6 @@
 "Hannes (müde)": "Hannes (tired)",
 "Hannes (nach drei Kaffee)": "Hannes (after three coffees)",
 "Hannes (wach)": "Hannes (awake)",
-"Happy Birthday, Dschungelsäge! Torte: +10 % Schaden für 10 Minuten.": "Happy Birthday, Dschungelsäge! Cake: +10 % damage for 10 minutes.",
 "Hart wie Stein, schwarz wie die Nacht, wächst aber im Wald. Was ist das?": "Hard as stone, black as night, yet it grows in the forest. What is it?",
 "Hartholz! Du brauchst mindestens: ": "Hardwood! You need at least: ",
 "Harz tropft beim Fällen aus den Bäumen. Auch das Regal zählt mit.": "Resin drips from trees when you fell them. The shelf counts too.",
@@ -11647,5 +11646,6 @@
 "Klick auf eine Taste und drück dann die neue. [b]Esc[/b] bricht ab. Ist die Taste schon vergeben, tauschen die beiden.": "Click a key and then press the new one. [b]Esc[/b] cancels. If the key is already taken, the two swap.",
 "Alle Tasten wie am Anfang": "Reset all keys",
 "Deine Werte": "Your stats",
-"Namen und Erklärungen (halten)": "Names and help (hold)"
+"Namen und Erklärungen (halten)": "Names and help (hold)",
+"Happy Birthday, Tree's a Crowd! Torte: +10 % Schaden für 10 Minuten.": "Happy Birthday, Tree's a Crowd! Cake: +10 % damage for 10 minutes."
 }
