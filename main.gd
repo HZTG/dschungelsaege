@@ -5896,7 +5896,7 @@ func _update_daylight() -> void:
 	welt2.licht(day)  # Update 66: tiefe Zonen heller, Nebel, Finsternis, Vollmond
 	zonen.licht(day)  # Update 127: Stimmung der spaeten Zonen
 	draussen.wald.licht(day)  # Update 160: Sturm am Mega-Baum
-	for m in [bark_shader, leaf_shader, unterholz.stoff, zonen.blick_stoff]:
+	for m in [bark_shader, leaf_shader, unterholz.stoff, zonen.blick_stoff, zonen.kaefer_stoff]:
 		m.set_shader_parameter("tag", day)
 	Rauch.licht(day)
 	campschmuck.licht(day)

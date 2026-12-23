@@ -124,6 +124,7 @@ var treib: Array = []          # [Node3D, Mitte, Radius, Phase]
 var froesche: Array = []       # [Node3D, Basis-Pos, Phase]
 var wippen: Array = []         # Bambus-Wippen am Brunnen (Zone 1)
 var blick_stoff: ShaderMaterial
+var kaefer_stoff: ShaderMaterial   # w_5: Gold mit dunkelblauen Streifen, im gelben Wald sonst kaum zu sehen
 
 
 func _ready() -> void:
@@ -136,6 +137,8 @@ func bauen() -> void:
 	main.add_child(root)
 	blick_stoff = ShaderMaterial.new()
 	blick_stoff.shader = preload("res://shaders/blickfang.gdshader")
+	kaefer_stoff = blick_stoff.duplicate()
+	kaefer_stoff.set_shader_parameter("streif", Color(0.05, 0.05, 0.32, 1.0))
 	if headless:
 		return
 	_klaenge()
