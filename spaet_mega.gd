@@ -1041,6 +1041,8 @@ func _baum_da() -> void:
 
 ## 0..1: so stark ist der Sturm (waldzonen.gd)
 func sturm_k() -> float:
+	if node and hier(main.local_player.global_position).y > 95.0:  # über den Wolken scheint die Sonne
+		return 0.12
 	match s():
 		0:
 			return 0.55
@@ -1053,6 +1055,15 @@ func sturm_k() -> float:
 		8:
 			return 0.0
 	return 1.0
+
+
+## Ist der eigene Spieler im hohlen Stamm oder über den Wolken? Dort regnet es nicht
+func drinnen() -> bool:
+	if node == null or gebaut or main.local_player == null:
+		return false
+	var l := hier(main.local_player.global_position)
+	var r := Vector2(l.x, l.z).length()
+	return l.y < 78.0 and r < M.innen(l.y) or l.y > 95.0 and r < 60.0
 
 
 ## Dunst am und auf dem Baum (welt2.gd): je höher, desto klarer
@@ -1090,6 +1101,9 @@ func nah(delta: float) -> void:
 	tut_t = maxf(0.0, tut_t - delta)
 	blitz_t = maxf(0.0, blitz_t - delta)
 	blitz_n.visible = blitz_t > 0.0 and fmod(blitz_t, 0.09) < 0.06
+	if lp.mob:  # die Kamera von oben kommt sonst durch Wand und Decke
+		var im_baum: bool = Vector2(l.x, l.z).length() < 58.0 and (l.y > 1.5 or Vector2(l.x, l.z).length() < 14.0)
+		lp.spring.collision_mask = 1 if im_baum else 0
 	bau.sicht(hier(get_viewport().get_camera_3d().global_position))
 	bau.nah(delta, uhr)
 	korb.nah(delta)
@@ -1331,6 +1345,8 @@ func _spiele(a: String) -> Array:
 		bitte(1, "schau", 0)
 	else:
 		for i in mf().d.size():
+			if anteil(i) >= 1.0:
+				continue
 			if a in TRAG:
 				_stehe(teil_ort(a, i))
 				bitte(1, "setzen", i)
@@ -1352,6 +1368,7 @@ func _spiele(a: String) -> Array:
 					hieb(1, main.tool_dmg_fuer(1) * MITTEL)
 				else:
 					srv.clear()
+					_stehe(teil_ort(a, i) + Vector3(0, 0.3, 0))  # bei der Säge wandern die Griffe mit
 					bitte(1, "hammer", i)
 				n += 1
 			if T.ART[a].has("sek") and a != "keil" and absf(n * main.tool_cd_fuer(1) - float(T.ART[a].sek)) > 3.0:
@@ -1461,6 +1478,7 @@ func selbsttest() -> Array:
 		f.append("mega alter stand %s" % str(mf()))
 	# Zeit mit dem Prüf-Spieler: das ganze Finale allein
 	main.prog["mf"] = {}
+	setze_er(3, 0)
 	stufe_setzen(1)
 	var zeit := {}
 	for n in 9000:
@@ -1515,12 +1533,27 @@ func bilder() -> Array:
 		["_geheimnis", 0.45, P(318, 15.8, 118.4), P(308, 9.5, 120.0), 0.0, _stell.bind(6, 0, [], "")],
 		["_wahl", 0.45, Vector3(0, 0.6, -44.0), Vector3(0, 6.0, 0), 0.12, _stell.bind(6, 0, [], "")],
 		["_kerbe", 0.45, P(83, 34.0, 0.6), P(83, 15.0, 4.0), 0.12, _stell.bind(7, 0, [1.0, 0.6, 0.0], "faellen")],
-		["_saege", 0.45, P(318, 36.0, 0.6), P(300, 12.0, 4.0), 0.1, _stell.bind(7, 1, [0.6], "faellen")],
+		["_saege", 0.45, P(258, 38.0, 0.6), P(266, 12.0, 4.0), 0.08, _stell.bind(7, 1, [0.6], "faellen")],
 		["_liegt", 0.42, P(68, 46.0, 0.6), P(80, 70.0, 6.0), 0.02, _stell.bind(8, 0, [], "faellen")],
 		["_stumpf", 0.42, P(20, 34.0, 0.6), P(60, 14.0, 4.0), 0.05, _stell.bind(8, 0, [], "faellen")],
 		["_auf_stamm", 0.42, P(83, 60.0, 21.0), P(83, 150.0, 10.0), -0.08, _stell.bind(8, 0, [], "faellen")],
 		["_heim_krone", 0.42, P(240, 13.0, 118.4), P(200, 13.0, 119.5), -0.05, _stell.bind(8, 0, [], "stehen")],
-		["_heim_n", 0.95, Vector3(4.0, 0.6, -58.0), Vector3(0, 30.0, 0), 0.4, _stell.bind(8, 0, [], "stehen")]]
+		["_heim_n", 0.95, Vector3(4.0, 0.6, -58.0), Vector3(0, 30.0, 0), 0.4, _stell.bind(8, 0, [], "stehen")],
+		["_weit", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(5, "", P(24, 235, 62), Vector3(0, 84, 0)), 0],
+		["_weit_heim", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "stehen", P(330, 150, 118), Vector3(0, 112, 0)), 0],
+		["_weit_liegt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(8, "faellen", P(40, 130, 75), P(83, 70)), 0]]
+
+
+## Kontrollbild aus der Luft mit eigener Kamera
+func _von_weitem(st: int, e: String, von: Vector3, hin: Vector3) -> void:
+	_stell(st, 0, [0.0, 0.0, 0.0], e)
+	var k := Camera3D.new()
+	k.far = 900.0
+	k.fov = 52.0
+	main.add_child(k)
+	k.look_at_from_position(welt(von), welt(hin))
+	k.make_current()
+	main.env_res.fog_density = 0.0009
 
 
 func _stell(st: int, p: int, d: Array, e: String, k := 3) -> void:
@@ -1532,6 +1565,7 @@ func _stell(st: int, p: int, d: Array, e: String, k := 3) -> void:
 	_baum_da()
 	_wahl_text()
 	main.draussen.wald.sturm = sturm_k()
+	fall.roden()
 	if node and not gebaut:
 		bau.herz.position = bau.herz_ziel
 		bau.teile["MRiesensaege"].position = saege_mitte() + Vector3(0, 3.2, 0)

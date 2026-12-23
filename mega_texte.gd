@@ -16,7 +16,7 @@ const ART := {
 	"tier": {"n": 4, "name": "Tiere", "titel": "DIE STADT DER TIERE", "ziel": "Die Tiere trauen sich nicht nach Hause. Tragt jedes zu seinem Pilzhaus."},
 	"baum": {"n": 10, "sek": 11.0, "name": "Baum auf dem Ast", "titel": "DER AST-WALD", "ziel": "Auf dem Riesenast wächst ein ganzer Wald. Fällt zehn Bäume für die neue Treppe."},
 	"stufe": {"n": 4, "schlag": 12, "name": "Treppe", "titel": "DIE TREPPE ZUR KRONE", "ziel": "Holt Stämme vom Stapel und baut die Treppe bis in die Krone."},
-	"ast": {"n": 3, "sek": 44.0, "name": "Sturm-Ast", "titel": "ÜBER DEN WOLKEN", "ziel": "Hier oben schlagen drei Äste im Sturm. Hackt sie ab!"},
+	"ast": {"n": 3, "sek": 44.0, "name": "Sturm-Ast", "titel": "ÜBER DEN WOLKEN", "ziel": "Hier oben schlagen drei wilde Äste um sich. Hackt sie ab!"},
 	"lift": {"n": 1, "schlag": 16, "name": "Korb-Aufzug", "titel": "DER KORB-AUFZUG", "ziel": "Baut hier einen Halt für den Korb-Aufzug. Dann müsst ihr den Weg nie wieder laufen."},
 	"schau": {"n": 1, "name": "", "titel": "DA IST ETWAS", "ziel": "Der Sturm hält den Atem an. In der Krone bricht die Borke auf. Schaut hinein!"},
 	"wahl": {"n": 0, "name": "", "titel": "IHR ENTSCHEIDET", "ziel": "Fällen oder stehen lassen? Fahrt nach unten und stellt euch alle zusammen in einen Kreis."},
