@@ -582,6 +582,8 @@ func _malen() -> void:
 			_zeichen("laster", lq, Color(0.85, 0.3, 0.15))
 			if zoom >= 5.0:
 				_schild("Laster", lq + Vector2(0, -10), 12, TINTE)
+	if m.draussen:  # Update 172: Waldbahn
+		m.draussen.bahn.auf_karte(blatt, _s)
 	# Spezialbaeume
 	for id in m.specials:
 		var s: Dictionary = m.specials[id]

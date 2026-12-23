@@ -148,9 +148,9 @@ func _feld_dazu(c: Array) -> void:
 			_felder[key].append(c)
 
 
-## dazu die geheimen Orte (ecken.gd): so weichen ihnen alle aus, die hier schon fragen
+## dazu die geheimen Orte (ecken.gd) und die Waldbahn (bahn.gd): so weichen ihnen alle aus, die hier schon fragen
 func frei_halten(p: Vector3, r := 0.0) -> bool:
-	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r)
+	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r) or d.bahn.frei_halten(p, r)
 
 
 ## Hier wächst und steht nichts anderes (draussen.frei_halten: Bäume, Gras, Figuren, Hash-Orte). r = Platz des anderen
@@ -169,7 +169,7 @@ func eigen_frei_halten(p: Vector3, r := 0.0) -> bool:
 
 ## [Mitte, Radius] aller Plätze (unterholz.gd)
 func kreise() -> Array:
-	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + d.ecken.kreise()
+	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + d.ecken.kreise() + d.bahn.kreise()
 
 
 ## Besondere Bäume rücken aus dem Platz heraus (zonen.weg_vom_ort)

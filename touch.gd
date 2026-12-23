@@ -194,6 +194,9 @@ func _sonder() -> Array:
 		return [{"statt": "axt", "text": "Zug!", "bild": "wz_zms", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
 	if m.laster and ich in [m.laster.fahrer, m.laster.beifahrer]:
 		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Hupe"}, {"weg": ["axt", "schleichen"]}, ruhe]
+	if m.draussen and m.draussen.bahn.platz_von(ich) >= 0:  # Update 172: Waldbahn
+		var heizt: bool = m.draussen.bahn.platz_von(ich) < 3
+		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Pfeife"}, {"statt": "axt", "text": "Kohle", "bild": "", "act": "chop"} if heizt else {"weg": ["axt"]}, {"weg": ["schleichen"]}, ruhe]
 	if gehalten.has("m_Lupe") or gehalten.has("m_Namen"):
 		var aus := func(id: String): return {"tu": func():
 			_druck(gehalten[id], false)

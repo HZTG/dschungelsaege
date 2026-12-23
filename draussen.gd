@@ -24,6 +24,9 @@ var grossmomente: Node
 var bahn: Node                 # Update 172: Waldbahn
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: Ab Zone 9 stecken am Camp-Rand Pflöcke mit roten Bändern. Dort legt ihr mit eurem Holz Schienen für die Waldbahn.",
+	"Tipp: Wer im Zug Kohle schaufelt, macht ihn schneller. Wer pfeift, macht ihn lauter.",
+	"Tipp: Ihr könnt euer Holz auf den letzten Wagen der Waldbahn laden. Im Camp wird es von selbst verkauft.",
 	"Tipp: Nach dem Mega-Baum baut ihr in der Werft am Nordufer ein eigenes Schiff. Jeder Stamm und jeder Hammerschlag zählt.",
 	"Tipp: Auf der Winterinsel machen die Pinguine alles nach. Hack, hüpf oder tanz einfach vor ihnen.",
 	"Tipp: Du kannst deine Welt auf dein Handy oder deinen PC mitnehmen. Das geht im Hauptmenü bei den Welten.",
@@ -102,7 +105,7 @@ func frei_halten(p: Vector3) -> bool:
 
 
 func target(pos: Vector3) -> Array:
-	for t in [grossmomente, karawane, posten, ww, spaet, insel, ecken, wald]:
+	for t in [grossmomente, karawane, posten, ww, spaet, insel, ecken, wald, bahn]:
 		var r: Array = t.target(pos)
 		if not r.is_empty():
 			return r
@@ -172,6 +175,7 @@ func selbsttest() -> Array:
 	f.append_array(insel.selbsttest())
 	f.append_array(wald.selbsttest())
 	f.append_array(ecken.selbsttest())
+	f.append_array(bahn.selbsttest())
 	main.prog = sicher
 	return f
 

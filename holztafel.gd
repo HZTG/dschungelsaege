@@ -991,7 +991,7 @@ func _heim_grund() -> String:
 	var lp = main.local_player
 	if lp == null:
 		return ""
-	if lp.riding or lp.gliding or lp.ride_t >= 0.0 or (main.laster and (main.laster.fahrer == lp.peer_id or main.laster.beifahrer == lp.peer_id)):
+	if lp.riding or lp.gliding or lp.ride_t >= 0.0 or (main.laster and (main.laster.fahrer == lp.peer_id or main.laster.beifahrer == lp.peer_id)) or (main.draussen and main.draussen.bahn.platz_von(lp.peer_id) >= 0):
 		return "Steig erst ab."
 	match main.haende._trage_zustand():
 		"riese":

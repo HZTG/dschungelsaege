@@ -128,6 +128,9 @@ func feststecken() -> void:
 	if main.laster and me in [main.laster.fahrer, main.laster.beifahrer]:
 		main.laster.req_aussteigen.rpc_id(1)
 		await get_tree().create_timer(0.4).timeout  # erst sagt der Gastgeber, dass der Sitz frei ist
+	if main.draussen and main.draussen.bahn.platz_von(me) >= 0:
+		main.draussen.bahn.req_aus.rpc_id(1)
+		await get_tree().create_timer(0.4).timeout
 	var ort := weg_bei(lp.global_position)
 	lp.ride_t = -1.0
 	main.ride_kind = ""

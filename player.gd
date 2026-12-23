@@ -786,6 +786,9 @@ func _update_visuals(delta: float) -> void:
 		leg_l.rotation.x = -1.25
 		leg_r.rotation.x = -1.25
 		kapi.position.y = model.position.y - RIDE_Y
+	if main.draussen and main.draussen.bahn.auf_bank(peer_id):  # Update 172: Bank in der Waldbahn
+		leg_l.rotation.x = -1.25
+		leg_r.rotation.x = -1.25
 	if gliding:  # Arme hoch an den Gleiter
 		arm_l.rotation.x = PI
 		arm_r.rotation.x = PI
@@ -957,6 +960,8 @@ func _local_move(delta: float) -> void:
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
 		return
+	if main.draussen and main.draussen.bahn.faehrt_mich(self):  # Update 172: sitzt in der Waldbahn
+		return
 	if main.funktionen and main.funktionen.team.haelt(self, delta) \
 			or main.draussen and main.draussen.insel.wrack.schwimmt(self, delta):  # Update 161: Huckepack, Wippe, Flug in den Teich; Update 166: tauchen
 		return
@@ -1090,6 +1095,8 @@ func _gedrueckt(a: String) -> bool:
 
 ## Ist die Axt gerade zum Hacken da? Sonst gehört Linksklick einem Spiel oder einer Sache in der Hand
 func _axt_frei() -> bool:
+	if main.draussen and main.draussen.bahn.platz_von(peer_id) >= 0:
+		return false
 	if auge_k < 1.0:  # Update 165: Affenpfoten und Winzlinge halten keine Axt
 		return false
 	if main.build_mode or (main.dorf and main.dorf.modus != ""):  # Update 78: beim Mitspielen ist Linksklick fuer die Noten

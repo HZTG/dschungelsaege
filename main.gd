@@ -6545,6 +6545,7 @@ func _on_peer_connected(id: int) -> void:
 	_send_team(id, "")
 	_send_forest(id)
 	if draussen:
+		draussen.bahn.an_neuen(id)  # Update 172
 		draussen.ecken.an_neuen(id)  # nach dem Wald: Harz sitzt auf gefällten Bäumen
 	var broken := PackedInt32Array()
 	for oi in ore_state.size():
@@ -12204,6 +12205,10 @@ func _shot() -> void:
 		draussen.spaet.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
 		draussen.posen()
+	if "--bahn" in args and local_player and draussen:  # Update 172
+		draussen.bahn.posen()
+	if "--bahncheck" in args and draussen:
+		await draussen.bahn.check()
 	if "--u122check" in args and draussen:
 		await draussen.check()
 	if "--u110check" in args and affen:
@@ -18153,6 +18158,8 @@ func _draw_compass() -> void:
 		marks.append([rangtafel.node.global_position, "Rangliste", Color(1.0, 0.85, 0.4)])  # Update 106
 	if me.x < CAVE_X - 200.0 and laster and laster.node and laster.fahrer != multiplayer.get_unique_id() and _flat(me).distance_to(_flat(laster.node.global_position)) > 12.0:
 		marks.append([laster.node.global_position, "Laster", Color(0.95, 0.55, 0.2)])  # Update 106: wo steht der Laster?
+	if draussen and draussen.bahn.stelle and me.x < CAVE_X - 200.0 and _flat(me).distance_to(draussen.bahn.stelle.global_position) < 170.0:
+		marks.append([draussen.bahn.stelle.global_position, "Schienen", Color(0.9, 0.35, 0.25)])  # Update 172
 	if unlocked_zone >= int(ETAGEN[0].zone) and me.x < CAVE_X - 200.0:
 		marks.append([mine_door(), "Mine", Color(0.85, 0.7, 0.5)])
 	if inseln_open() and me.x < CAVE_X - 200.0:
