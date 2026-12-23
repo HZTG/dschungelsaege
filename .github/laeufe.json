@@ -1,0 +1,8 @@
+[{"name":"pc1080","bild":true,"minuten":35,"args":"--host --port=7001 --shot --lowq --fensterbild --fbgr=1920x1080 --wait=12"},
+{"name":"pc768","bild":true,"minuten":35,"args":"--host --port=7001 --shot --lowq --fensterbild --fbgr=1366x768 --wait=12"},
+{"name":"hy1080","bild":true,"minuten":35,"args":"--host --port=7001 --mobile --shot --lowq --fensterbild --fbgr=2400x1080 --wait=12"},
+{"name":"hy720","bild":true,"minuten":35,"args":"--host --port=7001 --mobile --shot --lowq --fensterbild --fbgr=1280x720 --wait=12"},
+{"name":"en768","bild":true,"minuten":35,"args":"--host --port=7001 --shot --lowq --englisch --fensterbild --fbgr=1366x768 --wait=12"},
+{"name":"platz","bild":true,"minuten":45,"args":"--host --port=7001 --shot --lowq --fensterbild --platzbild --fbgr=1366x768 --wait=12"},
+{"name":"handy","bild":true,"minuten":30,"args":"--host --port=7001 --mobile --shot --lowq --handybild --wait=12"},
+{"name":"wege","bild":true,"minuten":30,"args":"--host --port=7001 --shot --lowq --nohud --campschau=wege --ausbauvoll --wait=12"}]

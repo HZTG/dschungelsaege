@@ -14,10 +14,16 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 			m.guistil.setze_look(int(m.cfg.look))
 		elif a == "--fbklein":
 			gr = Vector2i(1280, 720)
+		elif a.begins_with("--fbgr="):
+			var t := a.get_slice("=", 1).split("x")
+			gr = Vector2i(int(t[0]), int(t[1]))
 	if not "--englisch" in args:
 		m.cfg.sprache = 0  # die Test-Rechner sind englisch
 		m.SPRACHE.setzen(0)
 	stand(m)
+	if "--platzbild" in args:
+		_plaetze(m, gr)
+		return
 	for f in liste(m):
 		var name: String = f[0]
 		if not nur.is_empty() and not Array(nur).any(func(x): return name.begins_with(x)):
@@ -34,6 +40,24 @@ static func posen(m: Node, args: PackedStringArray) -> void:
 				print("FBILD ", name, " ohne Fenster" if f.size() > 2 else " NICHT OFFEN")
 			else:
 				pruefen(m, name)])
+
+
+static func _plaetze(m: Node, gr: Vector2i) -> void:
+	var L = m.LP
+	m.funktionen.orte_alle = true
+	m.get_tree().create_timer(8.0).timeout.connect(m.ausbau.voll)
+	for k in L.PLAN:
+		var e: Array = L.PLAN[k]
+		m.shot_posen.append(["p_" + str(k), func():
+			m.get_window().size = gr
+			m.get_viewport().disable_3d = false
+			m.day_time = 0.5
+			m.open_overlay("")
+			var o: Vector3 = L.ort(k)
+			var b := Basis(Vector3.UP, L.dreh(k))
+			m._pose(o + b * Vector3(0, 0.5, -float(e[4]) * 0.5 - 2.4), o + Vector3(0, 1.5, 0), -0.04)
+			await m.get_tree().create_timer(1.0).timeout
+			print("PLATZ ", k, " schild=", e[5], " ziel=", m.interact.ziel, " text=", m.aim_label.text if m.aim_label.visible else "")])
 
 
 ## Spielstand Mitte: Zone 8, etwas Geld, von allem etwas dabei
