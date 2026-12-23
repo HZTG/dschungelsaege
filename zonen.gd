@@ -111,6 +111,7 @@ var s_extra := 0.0
 var s_hell := 0.95
 var nebel := 0.0           # welt2.licht addiert das auf die Nebel-Dichte
 var nebel_vol: FogVolume
+var titel: Label
 var titel_cd := {}
 var tore := {}             # "z,k" -> Node3D
 var tor_t := 0.0
@@ -179,6 +180,24 @@ func bauen() -> void:
 	glueh.mesh = gq
 	glueh.emitting = false
 	root.add_child(glueh)
+
+
+func _titel_bauen() -> void:
+	titel = Label.new()
+	titel.add_theme_font_size_override("font_size", 46)
+	titel.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
+	titel.add_theme_color_override("font_outline_color", Color(0.12, 0.08, 0.04))
+	titel.add_theme_constant_override("outline_size", 14)
+	if main.font_bold:
+		titel.add_theme_font_override("font", main.font_bold)
+	titel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	titel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	titel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	titel.offset_left = -500.0
+	titel.offset_right = 500.0
+	titel.offset_top = 96.0
+	titel.modulate.a = 0.0
+	main.ui_root.add_child(titel)
 
 
 # ---------------------------------------------------------------- Orte (nur vom Ort abhängig)
@@ -994,13 +1013,22 @@ func _zone_wechsel(z: int) -> void:
 		return
 	var alt := zone_jetzt
 	zone_jetzt = z
-	if z < 1 or alt == 0:
+	if not STIMMUNG.has(z) or alt == 0:
 		return
 	var jetzt := Time.get_ticks_msec() / 1000.0
 	if jetzt < float(titel_cd.get(z, 0.0)):
 		return  # am Rand hin und her: nicht dauernd
-	titel_cd[z] = jetzt + 600.0
-	main.meld.zone(str(main.ZONES[z].name).to_upper(), STIMMUNG[z][0] if STIMMUNG.has(z) else tr("Zone %d" % z))
+	titel_cd[z] = jetzt + 90.0
+	if titel == null and main.ui_root:
+		_titel_bauen()
+	if titel == null:
+		return
+	titel.text = "%s\n%s" % [str(main.ZONES[z].name).to_upper(), STIMMUNG[z][0]]
+	var tw := titel.create_tween()
+	titel.modulate.a = 0.0
+	tw.tween_property(titel, "modulate:a", 1.0, 0.8)
+	tw.tween_interval(2.6)
+	tw.tween_property(titel, "modulate:a", 0.0, 1.2)
 
 
 ## Einzelne Geräusche der frühen Zonen (13-24 stehen in STIMMUNG)
@@ -1341,6 +1369,8 @@ func _bild(b: Array) -> void:
 		zone_jetzt = main.zone_at(b[0])
 		w = 0.0
 		licht_ziel(10.0)
+		if titel:
+			titel.visible = false
 		main.welt2.deep = smoothstep(16.0, 23.0, float(zone_jetzt))
 		await get_tree().process_frame
 	print("ZAEHL z%02d draws=%d prims=%d objekte=%d" % [zone_jetzt, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
