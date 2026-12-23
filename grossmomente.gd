@@ -1062,10 +1062,11 @@ func _gast_test() -> void:
 		var baum: Vector3 = main.tree_pos(akt.st[0][0][0])
 		lp.global_position = baum + Vector3(main.tree_r(akt.st[0][0][0]) + 0.8, 0.1, 0)
 		lp.yaw = PI / 2.0
+		lp.set_meta("reel", true)  # gilt als am Steuer, auch ohne Fenster
 		Input.action_press("move_forward")
 		await get_tree().create_timer(1.2).timeout
 		Input.action_release("move_forward")
-		print("GAST klettert ", snappedf(lp.global_position.y, 0.1), " m hoch, ", klettert)
+		print("GAST klettert ", snappedf(lp.global_position.y, 0.1), " m hoch, ", klettert, " Abstand ", snappedf(main._flat(lp.global_position).distance_to(baum), 0.1))
 		await get_tree().create_timer(0.8).timeout
 		print("GAST hält sich ", snappedf(lp.global_position.y, 0.1), " m hoch, ", klettert)
 		lp.global_position = ding.bund_ort(0) + Vector3(0.3, -0.6, 0)
