@@ -47,6 +47,9 @@ var _vm_yaw := 0.0           # Update 89: letzte Blickrichtung fuer das Nachschw
 var _vm_pitch := 0.0
 var _vm_sway := Vector2.ZERO
 var _vm_t := 0.0
+var _vm_ruhe := 0.0          # w_3: so lange gibt es schon nichts zu hacken (Sekunden)
+var _vm_tief := 0.0          # 0 = Werkzeug oben, 1 = unten aus dem Bild gesunken
+const VM_WARTEN := 2.0
 var view_tools: Array = []
 var chop_timer := 0.0
 var ready_at := 0           # v33: wann die Axt wieder bereit war (Takt fuer den perfekten Schlag)
@@ -820,7 +823,18 @@ func _update_visuals(delta: float) -> void:
 
 ## v31: Pausen-Animationen, Kopf schaut zu Mitspielern, Jubel, Landestaub
 # Update 89: Ego-Hand weich animieren (Ausholen, Schlag, Zurueckfedern, Nachschwingen beim Umschauen)
+## w_3: Wer nur läuft oder schaut, soll den Wald sehen. Beim Hacken oder vor einem Baum ist das Werkzeug sofort oben.
+## Rein fürs Auge, der Schlag selbst rechnet woanders
+func _werkzeug_tief(delta: float, tut_was: bool) -> float:
+	var vor_was: bool = main.aim_text != "" and (main.aim_info.is_empty() or bool(main.aim_info.get("near", false)))
+	_vm_ruhe = 0.0 if tut_was or vor_was or main.build_mode else _vm_ruhe + delta
+	_vm_tief = move_toward(_vm_tief, 1.0 if _vm_ruhe > VM_WARTEN else 0.0, delta * (1.4 if _vm_ruhe > VM_WARTEN else 12.0))
+	return smoothstep(0.0, 1.0, _vm_tief)
+
+
 func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> void:
+	var tief_alt := smoothstep(0.0, 1.0, _vm_tief)
+	var tief := _werkzeug_tief(delta, chopping or stuck or hammer_t > 0.0 or absf(hub) > 0.03)
 	_vm_t += delta
 	var yaw: float = cam.global_rotation.y
 	var pitch: float = cam.global_rotation.x
@@ -857,7 +871,7 @@ func _viewmodel(delta: float, moved: float, chopping: bool, has_saw: bool) -> vo
 	var jit: float = randf_range(-0.006, 0.006) if chopping and has_saw else 0.0  # Kettensaege vibriert
 	var g: float = minf(1.0, delta * 12.0)
 	view_pivot.position.x = lerpf(view_pivot.position.x, 0.38 + side - _vm_sway.x * 0.15 + jit + aus * 0.05 - rein * 0.16, g)
-	view_pivot.position.y = lerpf(view_pivot.position.y, -0.42 + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
+	view_pivot.position.y = -0.36 * tief + lerpf(view_pivot.position.y + 0.36 * tief_alt, -0.42 + bob + _vm_sway.y * 0.12 + aus * 0.07 + rein * 0.05, g)
 	view_pivot.position.z = -0.65 + aus * 0.06 - rein * 0.1
 
 func _idle_anim(delta: float, moved: float) -> void:
