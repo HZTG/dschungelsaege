@@ -8,6 +8,7 @@ var headless := false
 const GLB := "res://models/feste.glb"  # art/feste.py
 const FEST := Vector3(65, 0, 335)  # Festplatz suedoestlich vom Camp (hinter dem Rundweg)
 const WURF_N := 5
+const WURF_PREISE := 3
 const RINGE := [[0.08, 50], [0.2, 30], [0.34, 20], [0.48, 10], [0.62, 5]]
 const FIGUREN := ["Ente", "Affe", "Bär", "Pilz"]
 const FIG_MAX := 12
@@ -232,7 +233,10 @@ func haendler_pos() -> Vector3:
 
 
 func preis(i: int) -> float:
-	return float(ANGEBOTE[i][2]) * main.zone_value(main.unlocked_zone) * main.mill_mult()
+	var o: Array = ANGEBOTE[i]
+	if o[0] == "show":
+		return main.funktionen.preis(float(o[2]))
+	return main.kauf_preis(str(o[0]), int(o[1]), float(o[2]))
 
 
 func _haendler_vis(t: float) -> void:
@@ -459,9 +463,9 @@ func req_feier(k: String) -> void:
 	var s: int = main._sender()
 	var who: String = main._pname(s)
 	var tage: Dictionary = main.prog.get("feier_tag", {})
-	var day := int(Time.get_unix_time_from_system() / 86400.0)
+	var day: int = main.echter_tag()
 	if int(tage.get(who, -1)) == day:
-		main._tell(s, "Heute hast du schon was bekommen. Morgen wieder!")
+		main._tell(s, "Heute hast du schon was bekommen. Ab Mitternacht (echte Uhr) wieder!")
 		return
 	tage[who] = day
 	main.prog["feier_tag"] = tage
@@ -636,9 +640,12 @@ func req_wurf(score: int) -> void:
 	var s: int = main._sender()
 	var who: String = main._pname(s)
 	var hs: Dictionary = main.prog.get("axtwurf", {})
-	var g: float = score * 0.6 * main.zone_value(main.unlocked_zone) * main.mill_mult()
-	main.money += g
-	var txt := "Axtwerfen: %d Punkte, +%s Geld." % [score, main.fmt(g)]
+	var txt := "Axtwerfen: %d Punkte!" % score
+	if main.funktionen.heute_frei(s, "axtwurf", WURF_PREISE):  # wie Bowling: ein paar Preise am Tag, danach geht es um den Rekord
+		main.funktionen.heute_plus(s, "axtwurf")
+		var g: float = main.funktionen.preis(1.0 + score / 40.0)
+		main.money += g
+		txt = "Axtwerfen: %d Punkte, +%s Geld." % [score, main.fmt(g)]
 	var best := 0
 	for k in hs:
 		best = maxi(best, int(hs[k]))

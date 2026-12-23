@@ -22,7 +22,8 @@ const SLOT_X := [-6.4, -4.8, -3.2, -1.6]
 const SLOT_Z := 5.0
 const SPIN_SECS := 1.7
 const HUT_POS := Vector3(4.0, 0, 2.6)
-const HUT_PAY := 2.7   # 1 von 3 Schalen
+const HUT_BONUS := 8.0   # höchstens so viele Stämme Gewinn: wer gut aufpasst, gewinnt fast immer
+const HUT_PREISE := 3    # so oft am Camp-Tag gibt es Geld, danach geht es um die Ehre
 const HL_POS := Vector3(4.5, 0, -1.6)
 const HL_EDGE := 0.95
 const HL_MAX := 50.0
@@ -36,7 +37,7 @@ const HEBEL_POS := Vector3(-0.72, 1.15, 0)
 const CHIP_POS := Vector3(0.34, 1.1, -0.55)      # Einsatz-Chips vorn auf beiden Tischen
 const STAPEL_POS := Vector3(0, 1.1, -0.18)
 const PFEIL_X := 0.66
-const MISCHEN := 3.6       # Sekunden: zeigen, tauschen, wirbeln
+const MISCHEN := 4.2       # Sekunden: zeigen, dann tauschen
 const SCHALE_X := 0.7
 const REIF_V := 13.0       # Bilder pro Sekunde auf den Walzen
 var lvl := [0, 0, 0, 0, 0, 0]   # Einsatz-Stufe: vier Automaten, Hütchen, Hoch oder Tief (sehen alle)
@@ -57,6 +58,7 @@ var shells: Array = []
 var nut: MeshInstance3D
 var chips := {1: [], 2: []}
 var tafeln := {}           # Tisch -> Label3D
+var hut_serie := {}        # Host: peer -> Treffer in Folge
 var hut_wer := 0           # wer gerade spielt (0 = frei)
 var hut_phase := ""        # "", "mischen", "waehlen", "zeigen"
 var hut_msg := ""
@@ -553,7 +555,7 @@ func _hut_tick(delta: float) -> void:
 		a.rotation.x = lerpf(a.rotation.x, arm + (0.35 * sin(hut_t * 11.0 + i * PI) if arm > 0.0 else 0.0), minf(1.0, delta * 9.0))
 
 
-## Erst zeigt der Affe die Nuss, dann tauscht er immer schneller, zum Schluss wirbelt es so, dass keiner mehr mitkommt
+## Erst zeigt der Affe die Nuss, dann tauscht er die Schalen. Wer hinschaut, weiß am Ende, wo sie liegt
 func _hut_mischen() -> void:
 	var platz := [0.0, 1.0, 2.0]
 	var tiefe := [0.0, 0.0, 0.0]
@@ -567,11 +569,8 @@ func _hut_mischen() -> void:
 		platz[sw[3]] = lerpf(b, a, f)
 		tiefe[sw[2]] = 0.27 * sin(PI * f)
 		tiefe[sw[3]] = -0.27 * sin(PI * f)
-	var wirbel := smoothstep(2.6, 2.75, hut_t) - smoothstep(MISCHEN - 0.2, MISCHEN, hut_t)
 	for i in 3:
-		var x: float = lerpf(platz[i], i, smoothstep(2.6, MISCHEN, hut_t)) - 1.0
-		var ph := hut_t * 21.0 + i * TAU / 3.0
-		shells[i].position = _schale_ort(lerpf(x, cos(ph) * 0.95, wirbel), 0.0, lerpf(tiefe[i], sin(ph) * 0.27, wirbel))
+		shells[i].position = _schale_ort(platz[i] - 1.0, 0.0, tiefe[i])
 	var auf := smoothstep(0.1, 0.35, hut_t) - smoothstep(0.75, 0.95, hut_t)
 	shells[1].position.y += 0.42 * auf
 	nut.visible = hut_t < 0.95
@@ -886,26 +885,42 @@ func req_hut_start(lvl: int) -> void:
 	var b := bet(lvl)
 	if not _pay(s, b, true):
 		return
-	hut[s] = {"bet": b, "t": 0.0}
-	hut_shuffle.rpc(s)
+	var plan := hut_mischplan(int(hut_serie.get(s, 0)))
+	hut[s] = {"bet": b, "t": 0.0, "ball": hut_ball(plan)}
+	hut_shuffle.rpc(s, plan)
+
+
+## Welche Schalen wann den Platz tauschen. Mit jedem Treffer in Folge geht es schneller.
+func hut_mischplan(serie: int) -> Array:
+	var plan := []
+	var d := maxf(0.24, 0.52 * pow(0.88, serie))
+	var t := 1.05
+	while t + d <= MISCHEN - 0.1:
+		var a := randi() % 3
+		plan.append([t, t + d, a, (a + 1 + randi() % 2) % 3])
+		t += d
+	return plan
+
+
+## Wo die Nuss (Schale 1) nach allen Tauschen liegt: 0 links, 1 Mitte, 2 rechts
+func hut_ball(plan: Array) -> int:
+	var platz := [0, 1, 2]
+	for sw in plan:
+		var a: int = platz[sw[2]]
+		platz[sw[2]] = platz[sw[3]]
+		platz[sw[3]] = a
+	return platz[1]
 
 
 @rpc("authority", "call_local", "reliable")
-func hut_shuffle(peer: int) -> void:
+func hut_shuffle(peer: int, plan: Array) -> void:
 	if headless:
 		return
 	hut_wer = peer
 	hut_phase = "mischen"
 	hut_t = 0.0
 	hut_msg = "Pass gut auf\ndie Nuss auf!"
-	hut_plan = []
-	var t := 1.0
-	var d := 0.42
-	while t + d < 2.6:
-		var a := randi() % 3
-		hut_plan.append([t, t + d, a, (a + 1 + randi() % 2) % 3])
-		t += d
-		d *= 0.82
+	hut_plan = plan
 	_tische_zeigen()
 
 
@@ -917,13 +932,21 @@ func req_hut_pick(i: int) -> void:
 	if not hut.has(s):
 		return
 	var b: float = hut[s].bet
+	var ball: int = hut[s].ball
 	hut.erase(s)
 	hut_sperre = Time.get_ticks_msec() + 3400
-	var win := randf() < 1.0 / 3.0
-	var ball := i if win else (i + 1 + randi() % 2) % 3
+	var win := i == ball
+	var g := 0.0
+	hut_serie[s] = int(hut_serie.get(s, 0)) + 1 if win else 0
 	if win:
-		_pay(s, b * HUT_PAY, false)
-	hut_reveal.rpc(s, i, ball, b * HUT_PAY if win else 0.0)
+		g = b
+		if main.funktionen.heute_frei(s, "huetchen", HUT_PREISE):
+			main.funktionen.heute_plus(s, "huetchen")
+			g += minf(b, main.funktionen.preis(HUT_BONUS))
+		else:
+			main._tell(s, "Der Affe hat heute nichts mehr zu verschenken. Deinen Einsatz bekommst du zurück.")
+		_pay(s, g, false)
+	hut_reveal.rpc(s, i, ball, g)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1068,8 +1091,20 @@ func selbsttest() -> Array:
 	if absf(g - main.money - b) > 0.01 or not hut.has(1):
 		f.append("halle hut-start")
 	req_hut_pick(0)
-	if not hut.is_empty() or (absf(g - main.money - b) > 0.01 and absf(main.money - (g - b + b * HUT_PAY)) > 0.01):
+	if not hut.is_empty() or (absf(g - main.money - b) > 0.01 and absf(main.money - (g + minf(b, main.funktionen.preis(HUT_BONUS)))) > 0.01):
 		f.append("halle hut-pick %f" % (g - main.money))
+	var plan := [[0.0, 1.0, 1, 2], [1.0, 2.0, 0, 1]]  # die Nuss geht nach rechts, dann nach links
+	if hut_ball([]) != 1 or hut_ball(plan.slice(0, 1)) != 2 or hut_ball(plan) != 0 or hut_mischplan(6).size() <= hut_mischplan(0).size():
+		f.append("halle hut-nuss")
+	hut_serie.clear()
+	hut_sperre = 0
+	req_hut_start(0)
+	g = main.money
+	hut_sperre = 0
+	req_hut_pick(int(hut[1].ball))
+	if main.money <= g or int(hut_serie.get(1, 0)) != 1:
+		f.append("halle hut-treffer")
+	hut_serie.clear()
 	hut_sperre = 0
 	g = main.money
 	b = bet(0)

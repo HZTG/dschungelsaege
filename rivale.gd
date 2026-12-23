@@ -236,7 +236,7 @@ func fuellen() -> void:
 	else:
 		absatz("[center]%s[/center]" % (tr(antwort) if antwort != "" else tr(FREUND[int(t()) % FREUND.size()])), 22)
 		var frei: bool = fk.heute_frei(main._my_id(), "kasimir", 1)
-		main.guistil.kachel(main.overlay_body, "ks_freund", main.guistil.GOLD, "Ein kleines Geschenk", "Er hebt dir jeden Tag etwas auf." if frei else "Heute hast du es schon bekommen. Morgen gibt es wieder etwas.",
+		main.guistil.kachel(main.overlay_body, "ks_freund", main.guistil.GOLD, "Ein kleines Geschenk", "Er hebt dir jeden Tag etwas auf." if frei else "Heute hast du es schon bekommen. Nach der Nacht im Camp gibt es wieder etwas.",
 			[["Annehmen", frei, func(): _dann("gabe")], ["Zusammen angeben", true, _angeben]], "card_max")
 
 

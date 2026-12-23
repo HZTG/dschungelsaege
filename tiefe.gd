@@ -682,7 +682,7 @@ func kachel(body: Control) -> void:
 	var neu: bool = int(st().get("tag", -1)) != _tag()
 	var d := 0 if neu else dran()
 	var nr := int(st().get("tief", 0)) + (1 if d < N else 0)
-	var txt := "Kammer %d wartet. Heute sind es noch %d." % [nr, N - d] if d < N else tr("Heute sind alle Kammern offen. Morgen graben die Zwerge tiefer.")
+	var txt := "Kammer %d wartet. Heute sind es noch %d." % [nr, N - d] if d < N else tr("Heute sind alle Kammern offen. Um Mitternacht (echte Uhr) graben die Zwerge tiefer.")
 	txt += "\n" + "Zwergensachen gefunden: %d von %d" % [(st().get("fund", []) as Array).size(), FUNDE.size()]
 	g.kachel(body, "zwerge", g.GOLD, "Die Tiefe", txt, [["Ganz nach unten", true, func(): req_rein.rpc_id(1)]], "card", -1, true)
 

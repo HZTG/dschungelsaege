@@ -69,8 +69,14 @@ func _teile(t: String) -> Array:
 	return teile if not teile.is_empty() else [t]
 
 
+## Update 178: was man selbst kauft, sieht man schon im Fenster. Nur die Freunde bekommen es gesagt.
+func _selbst_gekauft(t: String) -> bool:
+	var ich: String = main._pname(main._my_id())
+	return (t.begins_with(ich + ": ") and " Stufe " in t) or (main.unlocked_zone < 2 and t.begins_with(ich + " hat ") and t.ends_with(" gekauft!"))
+
+
 func klein(t: String) -> void:
-	if (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)):
+	if _selbst_gekauft(t) or (_lernt() and NEBENBEI.any(func(n): return n in t)) or (main.unlocked_zone < 2 and AB_ZONE_2.any(func(n): return n in t)):
 		return
 	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})
 
@@ -81,7 +87,7 @@ func sofort(t: String) -> void:
 		main.komfort.vorlesen(t)
 	schlange = schlange.filter(func(d): return d.text != t)
 	jetzt = {}
-	klein(t)
+	_dazu({"art": "klein", "titel": "", "text": t, "zeile": "", "farbe": GOLD, "icon": "", "ton": ""})  # eine Antwort wird nie weggefiltert
 	schlange.push_front(schlange.pop_back())
 	_naechste()
 
@@ -98,7 +104,7 @@ func zone(t: String, unter: String) -> void:
 ## Gleiche Meldungen werden eine: derselbe Text zählt hoch (x2), bei anderen Zahlen gilt die neueste
 func _dazu(d: Dictionary) -> void:
 	if not "Holz verkauft" in d.text:
-		gezaehlt += 1
+		gezaehlt += 1; print("MELD|", main.unlocked_zone, "|", d.art, "|", d.titel, "|", d.text, "|", d.zeile)
 	d.n = 1
 	d.teil = 0
 	d.ms = Time.get_ticks_msec()
@@ -295,8 +301,9 @@ func selbsttest() -> Array:
 	var uz: int = main.unlocked_zone
 	main.unlocked_zone = 1
 	klein("ROLLE FÄLLER: Stufe 2!  +1 % Schaden")
+	klein(main._pname(main._my_id()) + ": Scharfe Schneide Stufe 2")
 	if not schlange.is_empty():
-		f.append("meldungen: Rollen-Stufe schon in Zone 1")
+		f.append("meldungen: Rollen-Stufe oder eigener Kauf in Zone 1")
 	main.unlocked_zone = maxi(uz, 2)
 	klein("Affe klaut Holz")
 	klein("Affe klaut Holz")
