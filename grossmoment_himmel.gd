@@ -281,10 +281,11 @@ class Stille extends "res://grossmoment.gd":
 				oben = minf(1.0, oben + delta / 2.6)
 				n.set_meta("oben", oben)
 			var b: Vector2 = BILD[i]
-			var himmel := node.global_position + r.x * b.x * 1.5 + Vector3(0, 24.0 + b.y * 1.5, 0) - r.z * 30.0
+			var himmel := node.global_position + r.x * b.x * 1.7 + Vector3(0, 44.0, 0) + r.z * (b.y - 13.0) * 1.7  # über der Lichtung am Ort
 			var e := oben * oben * (3.0 - 2.0 * oben)
 			n.global_position = unten.lerp(himmel, e) + Vector3(0, sin(oben * PI) * 6.0, 0)
 			n.rotation.y = uhr * (1.4 if oben < 1.0 else 0.0) + i
+			n.rotation.x = -PI * 0.5 * e
 			if oben >= 1.0:
 				n.rotation.y = 0.0
 			n.scale = Vector3.ONE * lerpf(1.0, 5.0 + 0.5 * sin(uhr * 2.0 + i), e)
@@ -315,6 +316,7 @@ class Stille extends "res://grossmoment.gd":
 		main.chips(_wo(dat[0]) + Vector3(0, 0.6, 0), Color(1.0, 0.88, 0.5), 14)
 		if dat[1] == N:
 			spiel_t = 2.6
+			sagen("Schau nach oben!", Vector3(0, 2.6, 0), 7.0)
 			spiel_i = 0
 
 	func ziel() -> Array:

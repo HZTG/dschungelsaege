@@ -586,6 +586,7 @@ class Baum extends "res://grossmoment.gd":
 		var s := sin(w) if geht else 0.0
 		k.global_position = sp.auf(s_bild) + Vector3(0, absf(cos(w)) * 0.12 if geht else 0.0, 0)
 		k.global_rotation = Vector3(0, schau, s * 0.07)
+		k.scale = Vector3(1.0, 1.0 - 0.4 * sp.im_tor(s_bild), 1.0)  # im Zonen-Tor macht er sich klein
 		if z[0] == 3:
 			k.position.y = -0.55 * smoothstep(0.0, 1.2, float(z[5]))  # setzt sich, die Wurzeln gehen in die Erde
 		beine[0].rotation.x = s * 0.75
