@@ -2325,7 +2325,7 @@
 "Für sehr kleine Regentage.": "For very small rainy days.",
 "Füttere ein Kapi im Kapi-Stall!": "Feed a capy at the Capy Stable!",
 "Füttern: %s (%d)%s": "Feed: %s (%d)%s",
-"Füttern: Das grüne Essen mag er am liebsten, es zählt doppelt.": "Feeding: it likes the green food best, that counts double.",
+"Am liebsten: %s. Das zählt doppelt.": "Favorite: %s. That counts double.",
 "GEBOT\n%s": "BID\n%s",
 "GEBOT\n-": "BID\n-",
 "GEHEIME GROTTE": "SECRET GROTTO",
@@ -3030,7 +3030,7 @@
 "Jeder Baum gibt Erfahrung. Jede neue Zone braucht ein Level: Zone 2 ab Level 2, dann alle 2 Level eine Zone.": "Every tree gives experience. Each new zone needs a level: zone 2 from level 2, then a zone every 2 levels.",
 "Jeder Erfolg gibt einmal einen Batzen Geld.": "Every achievement pays out a chunk of money once.",
 "Jeder Fund bringt +2 %% Geld für immer. Jetzt: [b]+%d %%[/b]": "Every find gives +2 %% money forever. Now: [b]+%d %%[/b]",
-"Jeder Kauf lässt einen Juwel an deinem Ast wachsen": "Every purchase grows a jewel on your branch",
+"Mit jedem Kauf wächst dein Ast": "Your branch grows with every purchase",
 "Jeder Punkt: +%s": "Each point: +%s",
 "Jeder Stamm zählt 1, egal aus welcher Zone.": "Every log counts as 1, no matter which zone.",
 "Jeder Stern bringt dem Team +0,4 % Geld.": "Every star gives the team +0.4 % money.",
@@ -8240,7 +8240,7 @@
 "Das Feuer brennt! Mit warmen Händen braucht ihr hier einen Schlag weniger je Baum.": "The fire is burning! With warm hands you need one hit less per tree here.",
 "[E] Feuerstelle bauen (%d von %d Scheiten)": "[E] Build a fireplace (%d of %d ice logs)",
 "[E] Alle an Bord! Nach Hause fahren": "[E] All aboard! Sail home",
-"FIETE FROST": "FIETE FROST",
+"HAUKE FROST": "HAUKE FROST",
 "Das könnt ihr hier machen": "Things to do here",
 "Ihr habt %d Scheite. Feuer brennen: %d von 3.": "You have %d ice logs. Fires burning: %d of 3.",
 "Die Insel ist geschafft": "The island is complete",
@@ -8747,5 +8747,7 @@
 "Hauke Frost zeigt dir, was es auf der Insel zu tun gibt.": "Hauke Frost shows you what there is to do on the island.",
 "%s macht eine Fundkiste auf: %s!": "%s opens a mystery crate: %s!",
 "GROSSAUFTRAG GESCHAFFT! %d Stämme verkauft. +%s Geld und eine Fundkiste für jeden!": "BIG JOB DONE! %d logs sold. +%s money and a mystery crate for everyone!",
-"STEMPELKARTE VOLL! +%s Geld, eine Fundkiste und ein Juwel!": "STAMP CARD FULL! +%s money, a mystery crate and a jewel!"
+"STEMPELKARTE VOLL! +%s Geld, eine Fundkiste und ein Juwel!": "STAMP CARD FULL! +%s money, a mystery crate and a jewel!",
+"Tabakblatt": "Tobacco Leaf",
+"Gras-Knospe": "Grass Bud"
 }

@@ -492,7 +492,7 @@ func _pick_row(body: Node, label: String, val: String, item_cb: Callable, n_cb: 
 	var r: HBoxContainer = main._row(body)
 	var l: Label = main.guistil._label(r, label, 19, main.guistil.INK, true)
 	l.custom_minimum_size.x = 100
-	for z in [["<", item_cb, -1], [val], [">", item_cb, 1], ["-1", n_cb, -1], ["+1", n_cb, 1]]:
+	for z in [["<", item_cb, -1], [val], [">", item_cb, 1]] + ([["-1", n_cb, -1], ["+1", n_cb, 1]] if n_cb.is_valid() else []):
 		if z.size() == 1:
 			var vl: Label = main.guistil._label(r, z[0], 19, main.guistil.INK, true)
 			vl.custom_minimum_size.x = 230
