@@ -4,7 +4,8 @@ extends Node
 ##   godot --write-movie x.avi --fixed-fps 30 --resolution 1920x1080 --path . -- --host --shot --nohud --werbung=band
 ## Bis "WERBUNG AB BILD n" wird nichts gezeichnet, dort beginnt die Szene. "WERBUNG BIS BILD n" ist das Ende.
 
-const SEK := {"hacken": 4.6, "fall": 5.0, "huckepack": 4.4, "affen": 4.4, "theater": 5.0, "opa": 6.0, "saege": 4.6, "riese": 5.0, "band": 6.0, "schiff": 5.0, "mega": 6.0,
+const SEK := {"hacken": 4.6, "fall": 5.0, "huckepack": 4.4, "affen": 4.4, "theater": 5.0, "opa": 6.0, "saege": 4.6, "riese": 5.0, "band": 6.0, "schiff": 5.0, "mega": 11.0,
+	"bahn": 5.5, "erwacht": 9.0, "konzert": 6.0, "dorf": 6.0,   # Update 177
 	"probe": 15.6, "tafel": 1.0}   # diese zwei nur zur Kontrolle der Probe-Version
 
 var main: Node
@@ -71,6 +72,10 @@ func _process(delta: float) -> void:
 	if not kontrolle:
 		main.env_res.fog_density = 0.0012   # klare Luft fürs Bild
 	_ohne_schrift()
+	if not kontrolle:   # dicht vor der Kamera sind sie nur helle Flecken
+		main.leben.bf_mm.visible = false
+		if main.funktionen.wegvogel.vogel:
+			main.funktionen.wegvogel.vogel.visible = false
 
 
 ## Kein Fenster, keine Meldung, keine schwebenden Namen und Zahlen
@@ -179,7 +184,8 @@ func _affen() -> void:
 		for k in 3:
 			var m: Dictionary = main.monkeys[k]
 			m.state = "flee"
-			m.hold = k != 1
+			m.hold = true
+			m.held.visible = true
 			m.pos = _pfad(s + [0.75, 1.05, 0.85][k], (k - 1) * 1.15)
 			var v: Vector3 = _pfad(s + 2.0, 0.0) - _pfad(s + 1.0, 0.0)
 			m.target = m.pos + v
@@ -306,7 +312,7 @@ func _schiff() -> void:
 	weg = func(s: float) -> Array: return [i.SEE + Vector3(15.0 - s * 0.7, 4.2, -15.0 + s * 1.2), i.SEE + Vector3(0, 3.6, -1.0)]
 
 
-## Nur ein Blick von weit weg, das Ende verrät er nicht
+## Nur ein Blick von weit weg, das Ende verrät er nicht. Hier in seinen echten Farben statt im Dunst
 func _mega() -> void:
 	main.unlocked_zone = 20
 	var w: Node = main.draussen.wald
@@ -315,9 +321,118 @@ func _mega() -> void:
 	var p: Vector3 = main._at_q(-PI / 2.0, main.ZR[z] - 4.0)
 	var m: Vector3 = main.mega_pos()
 	main.local_player.position = p + Vector3(0, 0.3, 0)
+	takt = func(_s: float) -> void:
+		main.env_res.volumetric_fog_enabled = false
+		for i in w.fern_mat.size():
+			w.fern_mat[i].set_shader_parameter("dunst", 0.03 if i < 2 else 0.3)
+			w.fern_mat[i].set_shader_parameter("farbe", [Color(0.36, 0.17, 0.2), Color(0.5, 0.13, 0.66), Color(0.75, 0.72, 0.85)][i])
 	weg = func(s: float) -> Array:
-		var u := smoothstep(0.0, 6.0, s)
-		return [p + Vector3(6.0 - 6.0 * u, w.wipfel(z) + 3.0 + 9.0 * u, 26.0 - 30.0 * u), m + Vector3(0, w.wipfel(z) + 34.0 + 6.0 * u, 0)]
+		var u := smoothstep(-2.0, 12.0, s)
+		return [p + Vector3(6.0 - 6.0 * u, w.wipfel(z) + 3.0 + 9.0 * u, 26.0 - 40.0 * u), m + Vector3(0, w.wipfel(z) + 34.0 + 6.0 * u, 0)]
+
+
+## Update 177: die Waldbahn kommt angefahren, der Holzfäller fährt, drei Freunde sitzen hinten
+func _bahn() -> void:
+	var b: Node = main.draussen.bahn
+	var trasse: GDScript = b.T
+	main.unlocked_zone = 12
+	b.daten().merge({"teil": trasse.stuecke.size(), "holz": 0}, true)
+	b._abgleich()
+	b.ladung_setzen(40)
+	var s0 := 330.0
+	main.local_player.position = trasse.lage(s0, b.n).origin
+	for i in 3:
+		_freund(i, trasse.lage(s0, b.n).origin, trasse.lage(s0 + 5.0, b.n).origin)
+	b.plaetze = {0: 1, 3: 71, 4: 72, 5: 73}
+	b.besetzt(b.plaetze)
+	main.build_all_near(trasse.lage(s0 + 40.0, b.n).origin)
+	takt = func(s: float) -> void:
+		b.s = s0 + 9.0 * s
+		b.v = 9.0
+		b.dampf = 1.0
+		b.faehrt = true
+		b.hebel = 1
+		b.warte = 0.0
+		for i in 3:   # sie sitzen, wo der Wagen gerade ist
+			var x: Transform3D = b.sitz_xf(3 + i)
+			_freund(i, x.origin, x.origin - x.basis.z)
+	takt.call(0.0)
+	weg = func(s: float) -> Array:
+		return [trasse.lage(s0 + 9.0 + s * 7.4, b.n) * Vector3(-3.1, 2.0, 0), trasse.lage(s0 - 1.0 + s * 8.6, b.n) * Vector3(0, 1.7, 0)]
+
+
+## Der schlafende Riese steht auf (bis Sekunde 4.5) und winkt den Freunden
+func _erwacht() -> void:
+	var r: Node = main.draussen.spaet.dinge[13]
+	main.unlocked_zone = 14
+	main.local_player.position = r.welt(Vector3(1.6, 0.3, -21.0))
+	main.local_player.yaw = main._yaw_to(r.welt(Vector3(1.6, 0, -21.0)), r.welt(Vector3(0, 0, -2)))
+	main.build_all_near(r.welt(Vector3.ZERO))
+	await warte(3.0)
+	for i in 3:
+		_freund(i, r.welt(Vector3([-0.6, 3.4, 5.0][i], 0, [-20.2, -20.0, -21.4][i])), r.welt(Vector3(0, 0, -2)))
+	r.daten()["riese"] = 1
+	r.halt = true
+	r.t_auf = 3.0
+	takt = func(s: float) -> void:
+		main.env_res.volumetric_fog_enabled = false
+		r.t_auf = 3.0 + s * 2.6 if s < 4.5 else 17.8 + (s - 4.5)
+	weg = func(s: float) -> Array:
+		if s < 4.5:
+			return [r.welt(Vector3(-7.0 + s * 0.7, 2.2, -28.0)), r.welt(Vector3(-1.0, lerpf(3.5, 9.5, smoothstep(0.8, 3.6, s)), -4))]
+		return [r.welt(Vector3(5.0 - (s - 4.5) * 0.3, 1.5, -27.5)), r.welt(Vector3(0.6, 9.2, -2))]
+
+
+## Großes Konzert: voller Platz am Abend, Kamera schwebt über die Köpfe zur Bühne
+func _konzert() -> void:
+	var k: Node = main.funktionen.konzert
+	main.unlocked_zone = 6
+	main.day_time = 0.72
+	var f: Vector3 = k.feuer()
+	main.local_player.position = f + Vector3(-6.0, 0.2, 1.2)
+	main.local_player.yaw = -PI / 2
+	k.stand("einlass", 0.0, 1, 0.1, 0)
+	for l in k.leute:
+		l.n.position = l.ziel
+		l.warte = 0.0
+	k.stand("haupt", 0.0, 1, 0.95, 0)
+	k._spiele(1)
+	for i in 3:
+		_freund(i, f + Vector3(-5.2 + i * 0.5, 0, -2.0 + i * 1.3 + (1.4 if i == 2 else 0.0)), k.bogen_xf())
+	await warte(6.0)
+	takt = func(_s: float) -> void:
+		main.day_time = 0.72
+		main.env_res.volumetric_fog_enabled = false
+		k.stim = 0.95
+	weg = func(s: float) -> Array: return [f + Vector3(-12.5 + s * 0.9, 4.4 - s * 0.22, 0.8), f + Vector3(4.0, 1.5, -0.2)]
+
+
+## Versunkenes Dorf: das Wasser sinkt, und unten steht ein ganzes Dorf mit Licht in den Fenstern
+func _dorf() -> void:
+	var v: Node = main.draussen.verborgen
+	var o: Node = null
+	for x in v.dinge:
+		if x.art == "dorf":
+			o = x
+	main.unlocked_zone = 25
+	main.day_time = 0.72
+	main.draussen.klima.force = "trocken"
+	v.daten()["d"] = [0, 1, 2, 3, 4]
+	main.local_player.position = o.welt(Vector3(0, 6, 12))
+	main.zonen.sofort(o.mitte())
+	v.errichten(o.z)
+	o.zeigen()
+	takt = func(s: float) -> void:
+		main.day_time = 0.72
+		main.env_res.volumetric_fog_enabled = false
+		main.local_player.model.visible = false
+		o.pegel = lerpf(o.VOLL, o.LEER, smoothstep(0.4, 3.6, s))
+		o.zeigen()
+		for l in o.lichter:
+			l.visible = true
+	weg = func(s: float) -> Array:
+		var u := smoothstep(1.0, 6.5, s)
+		return [o.welt(o.P(12, lerpf(14.6, 8.5, u), lerpf(6.4, 3.4, u))), o.welt(Vector3(0, lerpf(2.4, 1.6, u), 1.0))]
 
 
 ## Kontrolle: der große Moment am Tor (mit --probe)
