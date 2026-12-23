@@ -473,7 +473,7 @@ func _build_credits() -> void:
 	credits.add_child(v)
 	var e := last_entry()
 	var lines := [
-		[54, Color(1, 0.85, 0.3), "DSCHUNGELSÄGE"],
+		[54, Color(1, 0.85, 0.3), "TREE'S A CROWD"],
 		[30, Color(1, 1, 1), "Runde %d geschafft!" % main.season],
 		[40, Color(1, 0.9, 0.4), star_text(int(e.get("st", 1)))],
 		[22, Color(0.85, 1, 0.8), "Letzter Schlag: %s" % (main.ende_who if main.ende_who != "" else "ihr alle")],

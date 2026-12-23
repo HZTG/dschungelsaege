@@ -101,7 +101,7 @@ func plaetze() -> Array:
 			var p := c + Vector3(cos(a), 0, sin(a)) * float(r)
 			if absf(p.x - c.x) < 4.6 or absf(p.z - c.z) < 4.6 or main.lplan.flaeche(p, "", 0.75) != "" or main.lplan.deko_nah(p, 0.75):
 				continue
-			if LP.davor(p) or out.any(func(q): return q.distance_to(p) < 4.0) or _laterne(p):
+			if LP.davor(p) or out.any(func(q): return q.distance_to(p) < 3.6) or _laterne(p):
 				continue
 			out.append(p)
 			if out.size() >= 10:

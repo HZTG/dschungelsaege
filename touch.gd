@@ -202,6 +202,9 @@ func _sonder() -> Array:
 		return [{"statt": "axt", "text": "Werfen", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
 	if m.funktionen and m.funktionen.duell and m.funktionen.duell.phase == "lauf" and m.funktionen.duell.meine_seite() >= 0:
 		return [{"statt": "axt", "text": "Zug!", "bild": "wz_zms", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
+	var sp: Node = m.funktionen.spiel() if m.funktionen else null  # Update 169
+	if sp:
+		return [{"statt": "axt", "text": sp.taste(), "bild": "kn_benutzen", "act": "interact"}, {"weg": ["benutzen"]}, ruhe]
 	if m.laster and ich in [m.laster.fahrer, m.laster.beifahrer]:
 		return [{"statt": "benutzen", "text": "Aussteigen"}, {"statt": "springen", "text": "Hupe"}, {"weg": ["axt", "schleichen"]}, ruhe]
 	if gehalten.has("m_Lupe") or gehalten.has("m_Namen"):

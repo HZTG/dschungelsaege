@@ -23,6 +23,8 @@ func posen() -> void:
 		_klein()
 	if teil in ["alle", "gross"]:
 		_gross()
+	if teil == "mega":
+		_mega()
 	if teil == "drei":
 		_drei()
 
@@ -126,3 +128,29 @@ func _drei() -> void:
 			await warte(3.0)
 			var c: Camera3D = m.get_viewport().get_camera_3d()
 			print("LUECKBILD z%d fern=%s bei %s" % [z, g.w.fern.visible, c.unproject_position(g.w.fern.global_position + Vector3(0, g.w.fern.scale.y * 60.0, 0))]))
+
+
+func _mega() -> void:
+	var mp: Vector3 = m.mega_pos()
+	var zu: Vector3 = (m.CENTER - mp).normalized()
+	for i in 5:
+		p("mega_%d" % i, func():
+			m.day_time = 0.5
+			m._pose(mp + zu.rotated(Vector3.UP, 0.3) * 19.0 + Vector3(0, 0.3, 0), mp, 0.3)
+			await warte(2.0)
+			var ge: Node = null
+			for c in m.specials[0].face.get_children():
+				if c.has_method("schlag"):
+					ge = c
+			ge.set_process(false)
+			ge.zu = 0.0
+			ge.aua = 0.0
+			if i > 0:
+				m.set_special_hp(0, m.specials[0].hp * 0.99)
+				var vor: int = ge.nr
+				ge._process(0.01)
+				print("MEGABILD Grimasse nach Schlag: %d -> %d" % [vor, ge.nr])
+				ge.aua = 1.0
+				ge.zu = 0.0
+			ge._stellen()
+			await warte(0.3))
