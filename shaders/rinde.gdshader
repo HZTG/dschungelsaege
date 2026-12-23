@@ -1,6 +1,7 @@
 // Überarbeitung Zonen: gemalte Rinde je Holzart (textures/rinden.png, art/baum_texturen.py), einmal um den Stamm gewickelt,
 // überall 16 Pixel je Meter. Dazu Moos, Bodenschatten, Glut/Funkeln, Jahresringe auf Stümpfen, Kerbe beim Hacken.
 // INSTANCE_CUSTOM: r = Rinden-Ebene / 16, g = 1 wenn Stumpf, sonst 0.02..0.48 Richtung der Kerbe, b = Schaden 0..1 (Kerbe), a = Moos 0..1
+// Stumpf (Update 168): b und a = zwei Zeichen / 16, was der Baum erlebt hat (jahresringe.gd)
 shader_type spatial;
 render_mode diffuse_lambert_wrap, specular_disabled;
 
@@ -32,6 +33,28 @@ float noise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p);
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+
+// Gleich gebaut wie _farbe() in jahresringe.gd: dr = Abstand zum Ring, dw = Winkel zum Zeichen
+vec4 ring_zeichen(int z, float dr, float dw, float r, float w) {
+	vec2 p = vec2(dw * r, dr);
+	if (z == 1) return vec4(0.2, 0.07, 0.02, abs(dr) < 0.075 && fract(dr * 26.0) < 0.5 ? 0.9 : 0.0);
+	if (z == 2) return vec4(0.01, 0.005, 0.004, r > 0.18 && abs(dw * r - 0.24 * (abs(fract(r * 3.2) - 0.5) - 0.25)) < 0.032 ? 1.0 : 0.0);
+	if (z == 3) {
+		bool hand = length(p / vec2(1.0, 0.9)) < 0.1 || length(p - vec2(0.15, 0.0)) < 0.045;
+		for (int f = 0; f < 4; f++) hand = hand || length(p - vec2(-0.12 + float(f) * 0.08, 0.14 - abs(float(f) - 1.5) * 0.02)) < 0.04;
+		return vec4(0.05, 0.015, 0.006, hand ? 0.95 : 0.0);
+	}
+	if (z == 4) return vec4(0.025, 0.014, 0.018, abs(dr) < 0.03 ? 0.95 : 0.0);
+	if (z == 5) return vec4(0.07, 0.28, 0.58, abs(dr + 0.012 * sin(w * 16.0)) < 0.04 ? 0.85 : 0.0);
+	if (z == 6) return vec4(0.014, 0.006, 0.003, abs(dr) < 0.035 && abs(dw) < 1.1 && fract(dw * 4.0) < 0.45 ? 1.0 : 0.0);
+	if (z == 7) {
+		vec2 hz = vec2(abs(p.x), p.y + 0.02) / 0.13;
+		return vec4(0.58, 0.022, 0.018, length(hz - vec2(0.45, 0.4)) < 0.55 || (hz.y < 0.45 && hz.y > -1.0 && hz.x < (hz.y + 1.0) * 0.72) ? 1.0 : 0.0);
+	}
+	if (z == 8) return vec4(1.0, 0.72, 0.22, abs(dr) < 0.07 ? 1.0 : 0.0);
+	if (z == 9) return vec4(0.02, 0.008, 0.004, dr > -0.12 && abs(dw * r) < (dr + 0.12) * 0.28 ? 1.0 : 0.0);
+	return vec4(0.0);
 }
 
 void vertex() {
@@ -88,7 +111,7 @@ void fragment() {
 		emit = vec3(0.65, 0.8, 1.0) * t.a * (0.9 + 0.7 * sin(TIME * 1.1 + floor(gh * 2.0) * 2.4 + floor(u * 8.0)));
 	}
 	vec2 px = floor(uv * 64.0);
-	if (cust.a > 0.0) {      // Moos: weiche Flecken mit Pixelkante, unten dicht, auf der Schattenseite höher
+	if (cust.a > 0.0 && cust.g < 0.5) {      // Moos: weiche Flecken mit Pixelkante, unten dicht, auf der Schattenseite höher
 		float fl = noise(px / 9.0) * 0.62 + noise(px / 3.5) * 0.38;
 		float hoch = 1.0 - gh / (1.6 + 2.2 * tseed + 1.2 * cos(ang - 2.2));
 		float m = step(0.72 - 0.62 * clamp(hoch, 0.0, 1.0) * cust.a, fl) * step(0.0, hoch);
@@ -100,6 +123,15 @@ void fragment() {
 		float d = q * (1.0 + 0.05 * sin(ang * 3.0 + tseed * 6.0));
 		float r = floor(d * rad * 24.0);
 		vec3 h = mix(vec3(0.74, 0.5, 0.27), vec3(0.9, 0.7, 0.43), step(0.4, fract(r * 0.34)));
+		for (int nr = 0; nr < 2; nr++) {   // Jahresringe lesen
+			int z = int(round((nr == 0 ? cust.b : cust.a) * 16.0));
+			if (z > 0) {
+				float rr = q / 0.72;
+				float dw = mod(ang - (nr == 0 ? 0.9 : -2.0) + PI, TAU) - PI;
+				vec4 zf = ring_zeichen(z, rr - (nr == 0 ? 0.5 : 0.74), dw, rr, ang);
+				h = mix(h, zf.rgb, zf.a);
+			}
+		}
 		col = mix(h, COLOR.rgb * 0.7, step(0.7, d));
 		emit = vec3(0.0);
 	}

@@ -559,9 +559,13 @@ func _process(delta: float) -> void:
 ## Host: jeder, der mitspielt, bekommt ein Grundstück
 func _neue_besitzer() -> void:
 	var neu := false
+	var alle: Dictionary = main.prog.get("haus", {})
+	if alle.size() > PLAETZE and float(alle.get("Holzfaeller", {}).get("holz", 1.0)) == 0.0:  # leeres Grundstück für den Platzhalter-Namen, bis Update 164
+		alle.erase("Holzfaeller")
+		neu = true
 	for p in main.players_node.get_children():
 		var nm := str(p.get("player_name")) if "player_name" in p else ""
-		if nm != "" and not (main.prog.get("haus", {}) as Dictionary).has(nm):
+		if nm != "" and p.bekannt() and not (main.prog.get("haus", {}) as Dictionary).has(nm):
 			_setzen(nm, {"st": 0, "holz": 0.0, "m": {}})
 			neu = true
 	if neu:
@@ -639,7 +643,7 @@ func _karte(i: int, mein: bool) -> void:
 		var hat: bool = (daten(name).get("m", {}) as Dictionary).has(k)
 		s = "[b]%s[/b]  ·  +1 Komfort\n" % MOEBEL[k][0]
 		if hat:
-			s += {"bett": "Gut geschlafen ist halb gefällt.", "ofen": "Knistert gemütlich. Nur zum Wärmen.", "axtwand": "Hier hängen eure gesammelten Äxte.", "trophaeen": "Ein Pokal für jeden Boss- und Spezialbaum, den du fällst.",
+			s += {"bett": "Gut geschlafen ist halb gefällt.", "ofen": "Knistert gemütlich. Nur zum Wärmen.", "axtwand": "Hier hängen eure gesammelten Äxte.", "trophaeen": "Ein Pokal für jeden Bossbaum und jeden besonderen Baum, den du fällst.",
 				"andenken": "Für je zwei Zonen kommt eine kleine Schnitzerei dazu.", "zaehl": "So viele Bäume hast du schon gefällt.", "tisch": "Hier wartet immer eine warme Tasse.", "teppich": "Weich und warm unter den Füßen."}[k]
 		else:
 			s += "Aus eigenem Holz: %d Holz (Stapel: %d)." % [int(MOEBEL[k][1]), int(holz(name))]

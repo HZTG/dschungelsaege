@@ -14,6 +14,7 @@ const STABIL := 20.0               # so lange muss die Verbindung halten, dann z
 const MARKE := "user://wieder_rein.json"
 const MARKE_GILT := 1800.0
 const KENNUNG := "DSN1"
+const PLATZ_MS := 6000
 const AUFHEBEN_MS := 600000
 const STUECK := 4096
 const STUECK_PAUSE := 0.1
@@ -50,6 +51,8 @@ var eilig := false
 var geht_gerade := false
 var bestaetigt := {}
 var weg_t := 0.0
+var platz := Vector3.ZERO         # hierhin kam ich gerade zurück (_hinstellen)
+var platz_bis := 0
 
 
 func _ready() -> void:
@@ -77,7 +80,7 @@ func _orte() -> Array:
 
 ## Rohe Bytes statt rpc: bei verschiedenen Versionen passen die rpc-Nummern nicht zusammen, das hier geht immer
 func _kennung(id: int) -> void:
-	(multiplayer as SceneMultiplayer).send_bytes((KENNUNG + JSON.stringify({"v": main.VERSION, "wer": "" if multiplayer.is_server() else KOPIE.ich()})).to_utf8_buffer(), id)
+	(multiplayer as SceneMultiplayer).send_bytes((KENNUNG + JSON.stringify({"v": main.VERSION, "p": int(main.probe.hier), "wer": "" if multiplayer.is_server() else KOPIE.ich()})).to_utf8_buffer(), id)
 
 
 func _post(id: int, b: PackedByteArray) -> void:
@@ -96,7 +99,7 @@ func _post(id: int, b: PackedByteArray) -> void:
 	elif id == 1 and host_v == 0:
 		host_v = v
 		if v != main.VERSION:
-			Engine.set_meta("netz_version", {"v": v, "code": code})
+			Engine.set_meta("netz_version", {"v": v, "code": code, "p": int(d.get("p", 0)) == 1 if KOPIE._zahl(d.get("p", 0)) else false})
 			main._show_menu.call_deferred("")
 
 
@@ -114,7 +117,7 @@ func _drin() -> void:
 	if not main.in_game:
 		return
 	if wieder.get("pos") is Vector3 and main.local_player:
-		main.local_player.position = wieder.pos + Vector3(0, 0.3, 0)
+		_hinstellen(wieder.pos)
 		main.local_player.yaw = float(wieder.get("yaw", 0.0))
 	_lumi_kurz()
 	_sag("DRIN versuch=%d" % int(wieder.get("n", 0)))
@@ -189,7 +192,7 @@ func _menue_da() -> void:
 		Engine.remove_meta("netz_version")
 		Engine.remove_meta("netz_wieder")
 		main.startmenu.zeig("freunde")
-		version_anders(int(d.v), str(d.code), _name_zu(str(d.code)))
+		version_anders(int(d.v), str(d.code), _name_zu(str(d.code)), bool(d.get("p", false)))
 	elif Engine.has_meta("netz_wieder"):
 		var w: Dictionary = Engine.get_meta("netz_wieder")
 		Engine.remove_meta("netz_wieder")
@@ -276,9 +279,12 @@ func _gast_takt(delta: float) -> void:
 # ---------------------------------------------------------------- Verschiedene Versionen
 
 ## v kommt vom Mitspieler, geladen wird aber nur über main._check_update/_do_update (feste Adresse, dieselbe Prüfung wie immer)
-func version_anders(v: int, ziel: String, name: String) -> void:
+func version_anders(v: int, ziel: String, name: String, probe := false) -> void:
 	wieder = {}
 	var wer := name if name != "" else "Dein Freund"
+	if (v < main.VERSION and probe) or (v > main.VERSION and main.probe.hier):  # Update 167: die Probe lädt keine Updates
+		_stand(("Du spielst die Probe mit Version %d. %s hat schon Version %d. Lade dir die neue Probe, dann passt es." % [main.VERSION, wer, v]) if v > main.VERSION else ("%s spielt die Probe mit Version %d, du hast schon %d. %s braucht die neue Probe." % [wer, v, main.VERSION, wer]), false)
+		return
 	if v < main.VERSION:
 		_stand("%s hat noch Version %d, du hast schon %d. %s muss im Spiel Esc drücken und dann auf Jetzt updaten." % [wer, v, main.VERSION, wer], false)
 		return
@@ -406,7 +412,7 @@ func willkommen(name: String) -> void:
 @rpc("authority", "call_remote", "reliable")
 func an_platz(pos: Vector3) -> void:
 	if not wieder.has("pos") and pos.is_finite() and main.local_player:
-		main.local_player.position = pos + Vector3(0, 0.3, 0)
+		_hinstellen(pos)
 
 
 @rpc("any_peer", "call_remote", "reliable")
@@ -422,7 +428,7 @@ func tschuess(name: String) -> void:
 	_fertig_pruefen(true)
 	Engine.set_meta("netz_ende", true)
 	_sag("TSCHUESS von %s kopie=%s" % [tschuess_von, kopie_da])
-	main._show_menu.call_deferred(("%s hat aufgehört. Unter Welten kannst du selbst weiterspielen." if kopie_da else "%s hat aufgehört.") % tschuess_von, true)
+	main._show_menu.call_deferred(("%s hat aufgehört. Unter Welten kannst du selbst weiterspielen." if kopie_da and main.probe.darf(main.unlocked_zone) else "%s hat aufgehört.") % tschuess_von, true)
 
 
 ## Vor dem Verlassen (Menü oder Beenden). true = die Welt ist schon gespeichert
@@ -572,7 +578,18 @@ func _fertig_pruefen(sofort := false) -> void:
 			return
 
 
+## Wieder am alten Platz. Kammern und Inseln werden dort erst gebaut: so lange fällt man nicht durch den fehlenden Boden (_process)
+func _hinstellen(pos: Vector3) -> void:
+	main.local_player.position = pos + Vector3(0, 0.3, 0)
+	platz = pos
+	platz_bis = Time.get_ticks_msec() + PLATZ_MS
+
+
 func _process(delta: float) -> void:
+	if Time.get_ticks_msec() < platz_bis and main.in_game and main.local_player and main.local_player.position.y < platz.y - 0.5 \
+			and main._flat(main.local_player.position).distance_to(main._flat(platz)) < 3.0:
+		main.local_player.position.y = platz.y + 0.3
+		main.local_player.velocity = Vector3.ZERO
 	var mp := multiplayer.multiplayer_peer
 	if not main.in_game or mp == null:
 		_gast_takt(delta)

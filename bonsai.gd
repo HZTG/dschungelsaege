@@ -364,26 +364,12 @@ func _klein(r: Node, t: String, an: bool, cb: Callable) -> void:
 	main._btn(r, t, an, cb).custom_minimum_size = Vector2(58, 44)
 
 
-func _karte_in(o: Control) -> VBoxContainer:
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	main._card(o).add_child(v)
-	return v
-
-
 func _zeile(c: Control, t: String) -> HBoxContainer:
 	var r: HBoxContainer = main._row(c)
 	var l: Label = main._lbl(r, 19, main.INK)
 	l.text = t
 	l.custom_minimum_size.x = 190
 	return r
-
-
-func _raster(c: Control) -> GridContainer:
-	var g := GridContainer.new()
-	g.columns = 2
-	c.add_child(g)
-	return g
 
 
 # ---------------------------------------------------------------- Prüfen

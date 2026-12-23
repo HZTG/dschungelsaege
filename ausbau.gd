@@ -14,7 +14,7 @@ var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/ausbau.glb"
 ## Je Station die Teile für Stufe 2, 3, 4, 5: [Modell, Name im Fenster]
 const TEILE := {
-	"schmiede": [["Schmiede2", "Kohlen-Kiste"], ["Schmiede3", "Zangen-Ständer"], ["Schmiede4", "Großer Blasebalg"], ["Schmiede5", "Goldener Amboss"]],
+	"schmiede": [["Schmiede2", "Kohle-Kiste"], ["Schmiede3", "Zangen-Ständer"], ["Schmiede4", "Großer Blasebalg"], ["Schmiede5", "Goldener Amboss"]],
 	"rucksack": [["Rucksack2", "Stoffballen-Regal"], ["Rucksack3", "Leder-Rahmen"], ["Rucksack4", "Nähmaschine"], ["Rucksack5", "Riesen-Rucksack"]],
 	"muehle": [["Muehle2", "Späne-Karre"], ["Muehle3", "Bretter-Stapel"], ["Muehle4", "Stamm-Kran"], ["Muehle5", "Goldenes Sägeblatt"]],
 	"garage": [["Garage2", "Reifen-Stapel"], ["Garage3", "Werkzeug-Wagen"], ["Garage4", "Zapfsäule"], ["Garage5", "Goldener Motor"]],

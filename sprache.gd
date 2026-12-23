@@ -161,6 +161,10 @@ const KNOPF := [
 	["Blättern: A / D, Mausrad\\noder die Knöpfe unten\\.", "Blättern: Tipp auf die rechte\noder linke Seite.", "Turn pages: A / D, mouse wheel\\nor the buttons below\\.", "Turn pages: tap the right\nor left page."],
 	["WASD fahren, Leertaste hupen", "Joystick fahren, [Springen] hupen", "(?i)WASD (?:to )?drive, Space (?:to )?honk", "Joystick drives, [Jump] honks"],
 	["Taste: \\[b\\](?:\\[H\\]|\\[%s\\]|%s)\\[/b\\]", "Knopf: [b]%s[/b]", "Key: \\[b\\]%s\\[/b\\]", "Button: [b]%s[/b]"],
+	["\\[Leertaste\\] Kräftig abstoßen", "[Abstoßen] schaukelt höher", "\\[Space\\] Push off hard", "[Push off] swings higher"],
+	["\\[Leertaste\\](?= stößt du dich ab)", "[Abstoßen]", "\\[Space\\](?= to push off)", "[Push off]"],
+	["\\[Leertaste\\](?= im Takt, dann paddelt)", "[Paddeln]", "\\[Space\\](?= in rhythm to paddle)", "[Paddle]"],
+	["\\[Leertaste\\](?= springst du ab)", "[Absteigen]", "\\[Space\\](?= to jump off)", "[Get off]"],
 	["\\[Linksklick\\]", "[Axt]", "(?i)\\[Left[- ]click\\]", "[Axe]"],
 	["Linksklick halten", "Axt-Knopf halten", "(?i)(hold|release) the left mouse button", "$1 [Axe]"],
 	["Linksklick", "Axt-Knopf", "(?i)left[- ]click", "[Axe]"],
@@ -376,7 +380,7 @@ func _suchen(s: String, tiefe: int) -> String:
 				var e := englisch(mit, tiefe + 1)
 				teile[i] = e.left(-1) if satz and i < teile.size() - 1 and e.ends_with(tr_[0]) else e
 			return tr_.join(teile)
-	var z := zahl_re.search(s)  # "3 Baumharz", "4.21 K Stämme"
+	var z := zahl_re.search(s)  # "3 Harz", "4.21 K Stämme"
 	if z:
 		return z.get_string(1) + englisch(z.get_string(2), tiefe + 1)
 	var i := s.rfind(" ")  # bekannter Anfang: "Holzaxt geschliffen" -> "Wooden Axe" + "sharpened"
