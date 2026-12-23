@@ -466,7 +466,7 @@ func _angekommen(i: int) -> void:
 	ruf = -1
 	warte = PAUSE
 	stand.rpc(s, v, dampf)
-	halt_fx.rpc(i)
+	halt_fx.rpc(s)
 	if i == 0 and ladung() > 0:
 		_abladen()
 
@@ -538,7 +538,7 @@ func req_aus() -> void:
 	plaetze.erase(k)
 	if k == 0:
 		hebel = 0
-		warte = minf(warte, 8.0)
+		warte = 8.0  # nicht minf: im Bahnhof läuft sie auch mit Lokführer ab, dann führe der Zug beim Aussteigen sofort weg
 	besetzt.rpc(plaetze)
 
 
@@ -666,7 +666,8 @@ func kohle_fx(dampf_: float, platz: int) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func halt_fx(_i: int) -> void:
+func halt_fx(wo: float) -> void:
+	stand(wo, 0.0, dampf)  # sicher zugestellt: geht das letzte stand verloren, rollte der Zug beim Gast weiter
 	zug.zischen()
 
 
@@ -926,7 +927,10 @@ func selbsttest() -> Array:
 			t += 0.05
 		if ladung() != 0 or main.money <= m0 and main.wood_store == 0:
 			f.append("bahn: Holz kam nicht im Camp an (%.0f s, %d)" % [t, ladung()])
+		warte = -5.0
 		req_aus()
+		if warte < 7.0:
+			f.append("Zug faehrt beim Aussteigen sofort weg")
 		if mein_platz != -1:
 			f.append("bahn: aussteigen")
 		# allein pendelt er weiter und hält überall
