@@ -319,8 +319,8 @@ func _hinweis() -> void:
 	if zone_t < 7.0 or not DINGE.has(z) or gesagt.has(z) or entdeckt(z) or z > int(main.unlocked_zone):
 		return
 	gesagt[z] = true
-	var v: Vector3 = main._flat(ort(z).p - pp)
-	main.notify_local("%s  (%d m %s)" % [tr(DINGE[z][4]), int(v.length()), tr(main.funktionen.zonenleute.HIMMEL[posmod(roundi(atan2(v.z, v.x) / (TAU / 8.0)), 8)])])
+	main.funktionen.wegvogel.zeig(ort(z).p)
+	main.notify_local(tr(DINGE[z][4]) + " " + tr("Folge dem bunten Vogel!"))
 	main.play_sfx("funkeln", null, -4.0)
 
 
