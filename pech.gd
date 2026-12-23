@@ -140,14 +140,27 @@ func _sahne() -> void:
 	var g := klecks.size
 	var a := clampf(klecks_t / 1.2, 0.0, 1.0)
 	var ab := (3.6 - klecks_t) * 26.0
-	for i in 15:
-		var w := i * 2.399
-		var r := (0.10 + 0.05 * sin(i * 5.1)) * g.y
-		var q := g * 0.5 + Vector2(cos(w) * g.x * (0.2 + 0.018 * i), sin(w) * g.y * (0.16 + 0.018 * i)) + Vector2(0, ab * (1.0 + 0.6 * sin(i * 3.3)))
-		klecks.draw_circle(q + Vector2(4, 8), r, Color(0.85, 0.72, 0.6, a * 0.7))
-		klecks.draw_circle(q, r, Color(1, 0.97, 0.9, a))
-		if i % 4 == 0:
-			klecks.draw_circle(q + Vector2(r * 0.3, -r * 0.2), r * 0.3, Color(0.85, 0.15, 0.2, a))
+	for i in 13:
+		var h := func(n: int) -> float: return fposmod(sin(i * 12.99 + n * 78.23) * 43758.55, 1.0)
+		var r: float = g.y * lerpf(0.045, 0.12, h.call(1))
+		var q := Vector2(g.x * h.call(2), g.y * h.call(3) * 0.8 + ab * (0.6 + h.call(4)))
+		var lang: float = r * lerpf(1.2, 1.9, h.call(5)) + ab * 0.8 * h.call(6)  # Nase, die herunterläuft
+		for lage in [[Vector2(5, 9), 1.0, Color(0.72, 0.56, 0.42, a * 0.8)], [Vector2.ZERO, 1.0, Color(1, 0.95, 0.85, a)], [Vector2(-r * 0.12, -r * 0.16), 0.62, Color(1, 1, 0.97, a)]]:
+			var eck := PackedVector2Array()
+			for k in 11:
+				var w := k * TAU / 11.0
+				var v := Vector2(cos(w), sin(w)) * r * lerpf(0.72, 1.12, h.call(10 + k))
+				eck.append(q + lage[0] + v * lage[1])
+			klecks.draw_colored_polygon(eck, lage[2])
+			if lage[1] == 1.0:  # zwei Nasen, unten rund
+				for seite in [-0.4, 0.35]:
+					var o: Vector2 = q + lage[0] + Vector2(r * seite, 0)
+					var u: Vector2 = o + Vector2(0, lang * (1.0 if seite > 0.0 else 0.7))
+					klecks.draw_line(o, u, lage[2], r * 0.34)
+					klecks.draw_circle(u, r * 0.21, lage[2])
+		if i % 4 == 1:  # Kirsche
+			klecks.draw_circle(q, r * 0.34, Color(0.62, 0.06, 0.12, a))
+			klecks.draw_circle(q - Vector2(r, r) * 0.08, r * 0.22, Color(0.9, 0.2, 0.26, a))
 
 
 func _process(delta: float) -> void:
