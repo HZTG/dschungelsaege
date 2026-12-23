@@ -23,6 +23,9 @@ var grossmomente: Node
 var neu: Node                  # Update 168: waldneu.gd (Jahresringe, Glühwürmchen, Pilze, Spur, Zettelbaum, Opas Fotos)
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
+	"Tipp: In den letzten Zonen gibt es große Orte im Wald. Fällt Bäume in der Zone, dann passiert dort etwas.",
+	"Tipp: Am Mega-Baum zeigt ein goldener Pfeil immer, was gerade dran ist.",
+	"Tipp: Manchmal steht am Wegrand ein alter Pfosten mit Schnitzereien. Schau ihn dir an!",
 	"Tipp: Nach dem Mega-Baum baut ihr in der Werft am Nordufer ein eigenes Schiff. Jeder Stamm und jeder Hammerschlag zählt.",
 	"Tipp: Auf der Winterinsel machen die Pinguine alles nach. Hack, hüpf oder tanz einfach vor ihnen.",
 	"Tipp: Du kannst deine Welt auf dein Handy oder deinen PC mitnehmen. Das geht im Hauptmenü bei den Welten.",

@@ -300,7 +300,7 @@ func _process(delta: float) -> void:
 			auffrischen()
 			if alt != "" and not headless:
 				_wachs_fx()
-	if headless or platziert == 0:
+	if headless or platziert == 0 or main.local_player == null or main._dist_c(main.local_player.global_position) > main.ZR[0] + 40.0:  # im Wald sieht sie keiner
 		return
 	var t := Time.get_ticks_msec() / 1000.0
 	for i in mats.size():
