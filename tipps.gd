@@ -301,7 +301,7 @@ var zone_re := RegEx.create_from_string("Zonen? (\\d+)")
 ## Was hier und heute stimmt: offene Zonen, stehende Gebäude, Handy oder PC
 func passend() -> Array:
 	var m = main
-	var out: Array = m.touch.TIPPS.duplicate() if m.mobile else []
+	var out: Array = load("res://touch.gd").TIPPS.duplicate() if m.mobile else []  # beim Laden gibt es m.touch noch nicht
 	for k in TIPPS:
 		if (m.unlocked_zone >= k) if k is int else (m.unlocked_zone >= int(m.baustellen.BAU[k][1]) and m.baustellen.steht(k)):
 			out.append_array(TIPPS[k])
