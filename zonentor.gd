@@ -112,6 +112,7 @@ func bauen(z: int, k: int) -> void:
 	var b: Dictionary = BAU[ART[z]]
 	var n := Node3D.new()
 	n.name = "Tor%d_%d" % [z, k]
+	n.set_meta("fest", true)  # netze.gd: ein Tor sind sonst 35 Zeichen-Aufrufe
 	main.add_child(n)
 	n.global_transform = ort(z, k)
 	w.teil(ART[z], n, z)
