@@ -388,7 +388,10 @@ func ziel() -> Array:
 		var t := tr("Gleich geht es los. Lauft zu den Bäumen!") if zeit < 0.0 else tr("Ihr %d, Kasimir %d. Noch %d Sekunden." % [punkte[0], kasi_baeume(), ceili(FAELL_S - zeit)])
 		return ["Fällt mehr als Kasimir", t, Vector3.INF]
 	var w: Array = _weg()
-	var wo: Vector3 = main.draussen.insel.WERFT + Vector3(0, 0, 6) if art == "rodeln" else w[-1]
+	var wo: Vector3 = w[-1]
+	if art == "rodeln":   # erst zum Schiff, auf der Insel zum Lift
+		var i: Node = main.draussen.insel
+		wo = i.ort.M + fk.rodeln.LIFT if i.ort.hier(main.local_player.global_position) else i.WERFT + Vector3(0, 0, 6)
 	var satz: String = tr(ARTEN[art][2]) if _null() else tr("Ihr %s, Kasimir %s." % [zahl(punkte[0]), zahl(punkte[1])])
 	return [tr("Kasimir wartet: %s" % tr(ARTEN[art][0])), satz, wo]
 
@@ -826,4 +829,10 @@ func posen() -> void:
 		r.stand("start", [main._my_id()], [])
 		if main.local_player.first_person:
 			main.local_player.toggle_view()
-		await get_tree().create_timer(r.START_S + 1.6).timeout])
+		await get_tree().create_timer(2.0).timeout
+		var c := Camera3D.new()
+		main.add_child(c)
+		c.global_position = r.insel.ort.M + r.lage(11.0, -0.6).origin + Vector3(0, 2.2, 0)
+		c.look_at(r.insel.ort.M + r.lage(4.0, 0.7).origin + Vector3(0, 1.1, 0))
+		c.make_current()
+		await get_tree().create_timer(0.8).timeout])
