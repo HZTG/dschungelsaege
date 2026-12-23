@@ -13,6 +13,7 @@ var d: Node
 const ARM_H := [2.75, 2.4, 2.05, 1.7]
 const RIDE_H := 3.05
 const PFAD_ZELLE := 5.0
+const PFAD_BIS_Z := -1650.0    # dahinter liegt die Winterinsel (Mitte z -1900): im Schnee keine braunen Trampelpfade
 const PFAD_MAX := 360
 const PFAD_N_MAX := 40
 const PFAD_SICHTBAR := 3
@@ -325,7 +326,7 @@ func _pfad_host(delta: float) -> void:
 
 ## Host: ein Spieler stand hier (alle 2 s). Nur draußen, nicht in der Luft.
 func pfad_schritt(p: Vector3) -> void:
-	if main._eucl_c(p) < main.ZR[0] + 2.0 or p.y > 1.5 or p.y < -1.0 or main.zone_at(p) <= 0:
+	if p.z < PFAD_BIS_Z or main._eucl_c(p) < main.ZR[0] + 2.0 or p.y > 1.5 or p.y < -1.0 or main.zone_at(p) <= 0:
 		return
 	var pf: Dictionary = main.prog.get("trampel", {})
 	var k := "%d,%d" % [floori(p.x / PFAD_ZELLE), floori(p.z / PFAD_ZELLE)]
@@ -374,7 +375,8 @@ func _pfad_zeigen() -> void:
 	var mm2: MultiMesh = pfad_mm.multimesh
 	var liste := []
 	for k in pf:
-		if int(pf[k]) >= PFAD_SICHTBAR and str(k).replace("(", "").replace(")", "").split(",").size() >= 2:
+		var zk: PackedStringArray = str(k).replace("(", "").replace(")", "").split(",")
+		if int(pf[k]) >= PFAD_SICHTBAR and zk.size() >= 2 and int(zk[1]) * PFAD_ZELLE > PFAD_BIS_Z:
 			liste.append(k)
 	mm2.instance_count = liste.size()
 	for i in liste.size():

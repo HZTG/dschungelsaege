@@ -3,6 +3,8 @@ extends Node
 ## Am Anfang stehen nur das Lagerfeuer und ein Sägebock zum Verkaufen. Jedes Gebäude hat seinen festen, abgesteckten Platz (lagerplan.gd).
 ## [E] an der Bautafel bezahlt, dann steht ein Gerüst da und der Baumeister hämmert 1 bis 3 Minuten: das echte Gebäude wächst
 ## Stück für Stück von unten nach oben. Mithämmern ([E]) macht es schneller. Zum Schluss kommt eine kurze Filmszene (film.gd).
+## Update 159: auf der Bautafel dreht sich ein kleines Holzmodell genau von dem, was bestellt ist; ein Handwerker sägt die Balken zu,
+## einer trägt Bretter ans Gerüst, die anderen hämmern.
 ## Ausbauten der Stationen (stationen.req_ausbau) laufen genauso, danach ist die Station sichtbar größer (Anbauten: art/baustelle.py).
 ## Die Gebäude selbst gibt es immer (Module bleiben, wie sie sind); solange nicht gebaut ist, sind sie unsichtbar, ohne Kollision und ohne [E].
 ## Daten: prog.gebaut {Schlüssel: true}, prog.baustelle {Schlüssel: [Rest-Sekunden, Dauer, Bezahler]}. Der Gastgeber rechnet, rpc stand hält alle gleich.
@@ -20,9 +22,10 @@ const BAU := {
 	"werkstatt": ["Werkstatt", 1, 0.55, ["Werkstatthalle"], "Basteln, Äxte, Werkzeuge"],
 	"holzhof": ["Holzhof", 2, 0.15, ["Holzhof", "Laster"], "Alles Holz kommt hier an"],
 	"huette": ["Helfer-Markt", 2, 0.2, ["huette", "HelferWerkplatz"], "Helfer einstellen und absetzen"],
-	"platz": ["Tafeln am Lagerfeuer", 2, 0.06, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente"], "Team-Ziele, Logbuch und mehr"],
+	"platz": ["Tafeln am Lagerfeuer", 2, 0.06, ["TeamBrett", "RitzTafel", "Schaukasten", "Lesepult", "Kreidetafel", "Erinnerungstruhe", "Ente", "BilderWand"], "Team-Ziele, Logbuch und mehr"],
 	"altar": ["Ur-Altar", 2, 0.3, ["altar", "Abschiedstafel"], "Hier lernst du Talente"],
 	"fotowand": ["Foto-Wand", 2, 0.05, ["FotoWand"], "Deine Bilder für alle"],
+	"freunde": ["Freunde-Hütten", 2, 0.05, ["FreundeHuetten"], "Eine Hütte für jeden Freund"],
 	"schrank": ["Kleiderschrank", 2, 0.05, ["Kleiderschrank"], "Hüte, Bart und Kleidung"],
 	"badehaus": ["Badehaus", 2, 0.12, ["Badehaus"], "Sauber und flink"],
 	"markthalle": ["Markthalle", 3, 0.15, ["Markthalle"], "Auktion, Preise und Brot"],
@@ -44,7 +47,7 @@ const BAU := {
 	"hafen": ["Luftschiff-Hafen", 5, 0.25, ["hafen"], "Große Aufträge aus der Luft"],
 	"koehler": ["Köhlerei", 5, 0.2, ["Koehlerplatz", "Kohlenmeiler"], "Aus Holz wird Kohle"],
 	"portal": ["Teleporter", 5, 0.25, ["portal"], "Schnell in jede Zone"],
-	"sternwarte": ["Sternwarte", 5, 0.18, ["Sternwarte"], "Sterne und Bilder am Himmel"],
+	"sternwarte": ["Sternwarte", 13, 0.18, ["Sternwarte"], "Sterne und Bilder am Himmel"],
 	"karawane": ["Karawanen-Markt", 5, 0.12, ["Karawane"], "Händler mit seltenen Sachen"],
 	"papier": ["Papiermühle", 5, 0.15, ["Papiermuehle"], "Aus Holz wird Papier"],
 	"museum": ["Museum", 6, 0.25, ["Museum"], "Deine Funde zum Anschauen"],
@@ -52,7 +55,7 @@ const BAU := {
 	"zeitung": ["Zeitung", 6, 0.12, ["Zeitung"], "Neues aus dem Camp"],
 	"flohmarkt": ["Affen-Flohmarkt", 6, 0.08, ["Flohmarkt"], "Jeden Tag neuer Kram"],
 	"expedition": ["Expeditions-Tor", 6, 0.25, ["ExpeditionsTor"], "Auf ins Nebeltal"],
-	"skulptur": ["Skulpturen-Park", 7, 0.2, ["SkulpturenPark"], "Figuren aus Holz schnitzen"],
+	"skulptur": ["Skulpturen-Park", 10, 0.2, ["SkulpturenPark"], "Figuren aus Holz schnitzen"],
 	"harz": ["Harz-Küche", 7, 0.15, ["Harzkueche"], "Fackeln, Seife und Leim"],
 	"brunnen": ["Wunschbrunnen", 8, 0.1, ["Wunschbrunnen"], "Eine Münze, ein Wunsch"],
 	"leuchtturm": ["Leuchtturm", 9, 0.2, ["Leuchtturm"], "Zeigt nachts den Heimweg"],
@@ -63,6 +66,7 @@ const KREIS := {"hof": "Holzhof", "truhe": "Lagerhalle", "auktion": "Markthalle"
 ## Ziel im Tutorial -> Baustelle
 const TUT := {"schmiede": "schmiede", "truhe": "lager", "karre": "lager", "holzhof": "holzhof", "hebel": "holzhof", "erfinder": "erfinder",
 	"werkbank": "werkstatt", "bank": "huette", "werkplatz": "huette", "talent": "altar"}
+const TAFELN := 3          # so viele Bautafeln stehen höchstens zusätzlich zu denen aus dem Tutorial
 const BAENDER := 14        # in so vielen Stücken wächst ein Gebäude
 const SCHLAG := 1.0        # Sekunden, die ein Hammerschlag spart
 const SCHLAG_MS := 200
@@ -348,11 +352,14 @@ func _process(delta: float) -> void:
 	if acc <= 0.0:
 		acc = 0.4
 		_abgleich()
-	suche_in -= delta
-	if suche_in <= 0.0:
-		suche_nr += 1
-		suche_in = 1.0 if suche_nr < 12 else 10.0  # am Anfang entsteht das Camp noch, später kommen nur selten Orte dazu
-		_verstecken()
+	if not stapel.is_empty():
+		_gang(GANG_US)
+	else:
+		suche_in -= delta
+		if suche_in <= 0.0:
+			suche_nr += 1
+			suche_in = 1.0 if suche_nr < 12 else 10.0  # am Anfang entsteht das Camp noch, später kommen nur selten Orte dazu
+			_verstecken()
 	if headless:
 		return
 	for k in stellen:
@@ -363,6 +370,7 @@ func _process(delta: float) -> void:
 
 
 func _flaechen() -> void:
+	flaechen_nr += 1
 	zu_flaechen = []
 	for k in BAU:
 		if not steht(k):
@@ -375,6 +383,7 @@ func _wiese() -> void:
 	if headless or alle:
 		return
 	var ohne: Array = name_zu.keys().filter(func(nm): return not steht(name_zu[nm]) and main.unlocked_zone < int(BAU[name_zu[nm]][1]))
+	ohne.append_array(main.funktionen.spass_zu() if main.funktionen else [])  # Update 169
 	var plan: Dictionary = LP.PLAN.duplicate(true)
 	wiese_aufgaben.append(WorkerThreadPool.add_task(func():
 		var bild: Image = LP.maske_bild(ohne, plan)
@@ -389,6 +398,15 @@ func _exit_tree() -> void:
 	wiese_aufgaben.clear()
 
 
+## Freie Bauplätze, die gerade eine Tafel haben: alle aus dem Tutorial und die billigsten anderen. Der Rest kommt nach, sobald etwas steht.
+func dran() -> Array:
+	var frei: Array = BAU.keys().filter(func(k): return not steht(k) and not offen().has(k) and main.unlocked_zone >= int(BAU[k][1]))
+	var andere: Array = frei.filter(func(k): return not TUT.values().has(k))
+	andere.sort_custom(func(a, b): return preis(a) < preis(b) if preis(a) != preis(b) else a < b)
+	andere.resize(mini(andere.size(), TAFELN))
+	return frei.filter(func(k): return TUT.values().has(k)) + andere
+
+
 ## Welche Tafeln und Baustellen stehen gerade in der Welt?
 func _abgleich() -> void:
 	if zu_flaechen.is_empty() or letzte_zone != main.unlocked_zone:
@@ -400,9 +418,8 @@ func _abgleich() -> void:
 	var soll := {}
 	for k in offen():
 		soll[k] = "bau"
-	for k in BAU:
-		if not steht(k) and not soll.has(k) and main.unlocked_zone >= int(BAU[k][1]):
-			soll[k] = "leer"
+	for k in dran():
+		soll[k] = "leer"
 	for k in stellen.keys():
 		if soll.get(k, "") != stellen[k].art:
 			_weg(k)
@@ -456,35 +473,68 @@ func _bock() -> void:
 
 # ---------------------------------------------------------------- Verstecken und Aufdecken
 
-## Alles, was auf einem leeren Platz steht, ist unsichtbar, ohne Kollision und still
+## Alles, was auf einem leeren Platz steht, ist unsichtbar, ohne Kollision und still.
+## Update 158: der Gang durch alle Knoten lief in einem Bild (200 bis 350 ms, alle 10 s ein Ruckler). Jetzt GANG_US je Bild.
+const GANG_US := 700
+var stapel: Array = []      # [Knoten, Tiefe], die in diesem Gang noch dran sind
+var orte_neu := {}
+var feste_orte := {}        # Stationen: haben ihren eigenen Platz
+var zu_rand := Rect2()      # Rechteck um alle leeren Plätze: was weiter weg steht, braucht keine Prüfung
+var flaechen_nr := 0
+
+
 func _verstecken() -> void:
 	if zu_flaechen.is_empty():
 		return
-	_gang(main, 0)
+	feste_orte = {}
+	for n in main.station_nodes.values():
+		feste_orte[n] = true
+	zu_rand = Rect2(Vector2(zu_flaechen[0][0][0], zu_flaechen[0][0][1]), Vector2.ZERO)
+	for f in zu_flaechen:
+		var r: float = Vector2(f[0][3], f[0][4]).length() + 1.0
+		zu_rand = zu_rand.merge(Rect2(f[0][0] - r, f[0][1] - r, r * 2.0, r * 2.0))
+	orte_neu = {}
+	stapel = []
 	for c in main.get_children():
-		if c is MultiMeshInstance3D and c.has_meta("camp_mm") and c.multimesh:
+		stapel.append([c, 0])
+	if suche_nr <= 1:
+		_gang(1000000000)  # beim Laden ganz, da sieht man es noch nicht
+
+
+func _gang(us: int) -> void:
+	var ende := Time.get_ticks_usec() + us
+	while not stapel.is_empty() and Time.get_ticks_usec() < ende:
+		var e: Array = stapel.pop_back()
+		if is_instance_valid(e[0]) and _pruefen(e[0]) and int(e[1]) < 4:
+			for c in (e[0] as Node).get_children():
+				stapel.append([c, int(e[1]) + 1])
+	if not stapel.is_empty():
+		return
+	orte = orte_neu
+	for c in main.get_children():
+		if c is MultiMeshInstance3D and c.has_meta("camp_mm") and c.multimesh and int(c.get_meta("kurz_nr", -1)) != flaechen_nr:
+			c.set_meta("kurz_nr", flaechen_nr)
 			_deko_kuerzen(c)
 
 
-func _gang(n: Node, tiefe: int) -> void:
-	for c in n.get_children():
-		if c == main.players_node or c == self or c is CanvasLayer or c is Control or c is Camera3D or c is MultiMeshInstance3D or c.has_meta("baustelle") or c == main.sun:
-			continue
-		if c is Node3D:
-			var p: Vector3 = c.global_position
-			var lief: bool = orte.has(c) and (orte[c] as Vector3).distance_to(p) > 0.05
-			orte[c] = p
-			var k := _platz_von(p) if p != Vector3.ZERO else ""
-			if k != "":
-				if lief:
-					_zeigen_wieder(k, c)
-				else:
-					_weg_damit(k, c)
-				continue
-			if c in main.station_nodes.values() or (name_zu.has(str(c.name)) and p != Vector3.ZERO):
-				continue
-		if tiefe < 4 and c.get_child_count() > 0:
-			_gang(c, tiefe + 1)
+## Einen Knoten prüfen. true = die Kinder sind auch noch dran
+func _pruefen(c: Node) -> bool:
+	if c == main.players_node or c == self or c is CanvasLayer or c is Control or c is Camera3D or c is MultiMeshInstance3D or c == main.sun or c.has_meta("baustelle"):
+		return false
+	if c is Node3D:
+		var p: Vector3 = c.global_position
+		var lief: bool = orte.has(c) and (orte[c] as Vector3).distance_to(p) > 0.05
+		orte_neu[c] = p
+		var k := _platz_von(p) if p != Vector3.ZERO and zu_rand.has_point(Vector2(p.x, p.z)) else ""
+		if k != "":
+			if lief:
+				_zeigen_wieder(k, c)
+			else:
+				_weg_damit(k, c)
+			return false
+		if feste_orte.has(c) or (p != Vector3.ZERO and name_zu.has(str(c.name))):
+			return false
+	return true
 
 
 func _platz_von(p: Vector3) -> String:
@@ -625,6 +675,15 @@ func _neu(k: String, art: String) -> Dictionary:
 		_schrift(tafel, str(BAU[k][4]), Vector3(0, 1.64, -0.112), 2.0, 0.22, Color(0.35, 0.22, 0.1))
 		s["preis"] = _schrift(tafel, main.fmt(preis(k)) + " " + tr("Geld"), Vector3(0, 1.26, -0.112), 2.0, 0.38, Color(0.12, 0.42, 0.1))
 		_absperrung(n, b, t, tl)
+		var xb := []  # Update 159: Balken zeigen, wie groß das Haus wird
+		for r in [[b - 1.6, t * 0.5 - 0.8, 0.0], [t - 1.6, b * 0.5 - 0.8, PI / 2]]:
+			for i in int(r[0]):
+				for q in [-1.0, 1.0]:
+					xb.append(Transform3D(Basis(Vector3.UP, r[2]), Vector3.ZERO) * Transform3D(Basis(), Vector3((i + 0.5) * float(r[0]) / int(r[0]) - float(r[0]) * 0.5, 0, float(r[1]) * q)))
+		if b > 4.0 and t > 3.0:
+			_viele(n, "Grundbalken", xb)
+		if b > 6.0 and t > 5.0:
+			_teil(n, "BauEcke", Vector3(b * 0.5 - 2.9, 0, t * 0.5 - 2.3), 0.3)
 		return s
 	s["prozent"] = _schrift(tafel, "0 %", Vector3(0, 1.3, -0.112), 2.0, 0.4, Color(0.75, 0.3, 0.05))
 	var leer := _balken(tafel, Vector3(2.0, 0.17, 0.02), Vector3(0, 1.62, -0.11), Color(0.35, 0.26, 0.17))
@@ -636,8 +695,11 @@ func _neu(k: String, art: String) -> Dictionary:
 	s["leute"] = []
 	_arbeiter(s, "holz", Vector3(tl.x + 1.9, 0, -t * 0.5 - 0.25), PI, 3)
 	_arbeiter(s, "affe", Vector3(b * 0.5 + 0.15, 0, 0.0), PI / 2, 0)
-	if b > 14.0:
-		_arbeiter(s, "holz", Vector3(b * 0.22, 0, -t * 0.5 - 0.25), PI, 5)
+	if b > 9.0:
+		_saeger(s, Vector3(b * 0.5 - 1.7, 0, -t * 0.5 - 1.35))
+	if b > 7.0:
+		_traeger(s, tl.x + 4.4, b * 0.5 - (3.6 if b > 9.0 else 0.6), -t * 0.5 - 0.35)
+	_modell(s, tafel)
 	return s
 
 
@@ -716,6 +778,117 @@ func _geruest(s: Dictionary, b: float, t: float) -> void:
 		s.stock.append(st)
 	s["leiter"] = _teil(s.n, "Leiter", Vector3(b * 0.5 + 0.35, 0, t * 0.2), PI / 2)
 	s.leiter.rotation.z = 0.12
+
+
+## Handwerker am Sägebock: die Säge geht durch den Stamm, der für das Bestellte gebraucht wird
+func _saeger(s: Dictionary, pos: Vector3) -> void:
+	var o := Node3D.new()
+	o.position = pos
+	s.n.add_child(o)
+	for e in ["Saegeplatz", "Saege"]:
+		var mi := MeshInstance3D.new()
+		mi.mesh = main.glb_mesh("res://models/funde.glb", e)
+		mi.visibility_range_end = NAH
+		o.add_child(mi)
+	var blatt: Node3D = o.get_child(1)
+	blatt.position = Vector3(0.12, 0.86, 0)
+	blatt.rotation.y = -PI / 2
+	_arbeiter(s, "holz", pos + Vector3(0.05, 0, 0.95), 0.0, 5)
+	var f: Dictionary = s.leute[-1]
+	f["rolle"] = "saege"
+	f["blatt"] = blatt
+	(f.arm_r as Node3D).get_child((f.arm_r as Node3D).get_child_count() - 1).visible = false  # hat die Säge in der Hand
+
+
+## Einer trägt Bretter vom Stapel zum Gerüst und geht leer zurück
+func _traeger(s: Dictionary, von: float, bis: float, z: float) -> void:
+	if bis - von < 2.0:
+		return
+	_arbeiter(s, "holz", Vector3(von, 0, z - 0.9), -PI / 2, 7)
+	var f: Dictionary = s.leute[-1]
+	f["rolle"] = "trag"
+	f["von"] = von
+	f["bis"] = bis
+	var last := MeshInstance3D.new()
+	last.mesh = main.glb_mesh("res://models/funde.glb", "Brettlast")
+	last.position = Vector3(-0.32, 1.22, 0.0)
+	(f.k as Node3D).add_child(last)
+	f["last"] = last
+	(f.arm_r as Node3D).get_child((f.arm_r as Node3D).get_child_count() - 1).visible = false
+
+
+## Kleines Holzmodell vom Bestellten auf der Bautafel (ein Netz, ein Material)
+const MODELL_GR := 1.5
+static var modell_stoff: StandardMaterial3D
+func _modell(s: Dictionary, tafel: Node3D) -> void:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var inv: Transform3D = (s.puppe.n as Node3D).global_transform.affine_inverse()
+	for band in s.puppe.baender:
+		for mi in band.get_children():
+			for i in mi.mesh.get_surface_count():
+				st.append_from(mi.mesh, i, inv * mi.global_transform)
+	var netz: ArrayMesh = st.commit()
+	if netz == null or netz.get_surface_count() == 0:
+		return
+	if modell_stoff == null:
+		modell_stoff = StandardMaterial3D.new()
+		modell_stoff.albedo_color = Color(0.98, 0.76, 0.46)
+		modell_stoff.albedo_texture = load("res://textures/mix_holz_glatt.png")
+		modell_stoff.uv1_triplanar = true
+		modell_stoff.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		modell_stoff.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+		modell_stoff.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	var b := netz.get_aabb()
+	var g := MODELL_GR / maxf(b.size.x, maxf(b.size.y, b.size.z))
+	var dreh := Node3D.new()
+	dreh.position = Vector3(0, 3.5, 0)  # über dem Dach der Tafel
+	tafel.add_child(dreh)
+	main.funktionen.rolle(dreh, 0.85, 0.08, Vector3(0, -0.04, 0), Color(0.5, 0.3, 0.17), 14)
+	main.funktionen.rolle(dreh, 0.1, 0.8, Vector3(0, -0.48, 0), Color(0.4, 0.24, 0.13), 6)
+	var mi := MeshInstance3D.new()
+	mi.mesh = netz
+	mi.material_override = modell_stoff
+	mi.scale = Vector3.ONE * g
+	mi.position = -Vector3(b.get_center().x, b.position.y, b.get_center().z) * g
+	mi.visibility_range_end = 60.0
+	dreh.add_child(mi)
+	s["modell"] = dreh
+
+
+## Sägen und Tragen, statt nur zu hämmern. true = erledigt
+func _handwerk(fg: Dictionary, delta: float, weit: float) -> bool:
+	var vor: float = fg.phase
+	match fg.get("rolle", ""):
+		"saege":
+			fg.phase = vor + delta * 5.0
+			var zug := sin(fg.phase)
+			(fg.blatt as Node3D).position.z = 0.1 + zug * 0.22
+			(fg.arm_r as Node3D).rotation.x = 1.05 - zug * 0.35
+			(fg.arm_l as Node3D).rotation.x = 0.9
+			(fg.k as Node3D).rotation.x = -0.12 - zug * 0.06
+			if int(vor / TAU) != int(fg.phase / TAU) and weit < 24.0:
+				var p: Vector3 = (fg.blatt as Node3D).global_position
+				main.chips(p, Color(0.95, 0.8, 0.5), 3)
+				main.play_sfx("klack", p, -16.0, 0.6)
+			return true
+		"trag":
+			var weg: float = fg.bis - fg.von
+			fg.phase = vor + delta * 1.1
+			var t := fmod(fg.phase, weg * 2.0)
+			var hin := t < weg
+			(fg.n as Node3D).position.x = fg.von + (t if hin else weg * 2.0 - t)
+			(fg.n as Node3D).rotation.y = -PI / 2 if hin else PI / 2
+			(fg.last as Node3D).visible = hin
+			var s := sin(fg.phase * 7.0)
+			(fg.arm_l as Node3D).rotation.x = 2.5 if hin else -s * 0.5
+			(fg.arm_r as Node3D).rotation.x = s * 0.5
+			(fg.k as Node3D).position.y = absf(s) * 0.04
+			if fg.has("bein_l"):
+				(fg.bein_l as Node3D).rotation.x = s * 0.55
+				(fg.bein_r as Node3D).rotation.x = -s * 0.55
+			return true
+	return false
 
 
 func _arbeiter(s: Dictionary, art: String, pos: Vector3, ry: float, skin: int) -> void:
@@ -889,7 +1062,11 @@ func _bau_bild(k: String, s: Dictionary, delta: float, f := -1.0) -> void:
 			s.stock[i].visible = true
 			s.stock[i].scale.y = 0.05
 			s.stock[i].create_tween().tween_property(s.stock[i], "scale:y", 1.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if s.has("modell"):
+		s.modell.rotation.y += delta * 0.5
 	for fg in s.leute:
+		if _handwerk(fg, delta, weit):
+			continue
 		var vor: float = fg.phase
 		fg.phase = vor + delta * 7.5
 		var schwung := sin(fg.phase)
@@ -1046,7 +1223,12 @@ func selbsttest() -> Array:
 	main.unlocked_zone = 1
 	_flaechen()
 	_verstecken()
+	_gang(1000000000)
 	_abgleich()
+	main.unlocked_zone = 6
+	if dran().filter(func(k): return not TUT.values().has(k)).size() != TAFELN:
+		f.append("baustelle: zu viele Bautafeln %s" % [dran()])
+	main.unlocked_zone = 1
 	var sn: Node3D = main.station_nodes.schmiede
 	if sn.visible or not zu("schmiede") or not zu("werkbank") or not kreis_zu("truhe") or stellen.size() != BAU.values().filter(func(e): return e[1] == 1).size():
 		f.append("baustelle: am Anfang steht zu viel (%s, %d Tafeln)" % [sn.visible, stellen.size()])
@@ -1070,7 +1252,7 @@ func selbsttest() -> Array:
 		req_hau("schmiede")
 		req_hau("schmiede")  # zu schnell: zählt nicht
 		if absf(offen().schmiede[0] - (r - SCHLAG)) > 0.01:
-			f.append("baustelle: mithämmern %s -> %s" % [r, offen().schmiede[0]])
+			f.append("baustelle: mithämmern %s → %s" % [r, offen().schmiede[0]])
 		_host(500.0)
 		if not steht("schmiede") or zu("schmiede") or not sn.visible or not offen().is_empty() \
 				or sn.find_children("*", "CollisionObject3D", true, false).filter(func(c): return c.collision_layer != 0).is_empty():
@@ -1124,6 +1306,11 @@ func posen(sp: Array) -> void:
 	sp.append(["bau_tafel", func(): schau.call(tafel_ort("schmiede") + Vector3(-1.5, 2.2, -5.5), tafel_ort("schmiede") + Vector3(1.5, 1.2, 0))])
 	sp.append(["bau_bock", func(): schau.call(bock.global_transform * Vector3(-3, 3.5, -8), bock.global_position + Vector3(0, 1, 0))])
 	for e in [["schmiede", 0.55], ["lager", 0.8], ["muehle", 0.35]]:
+		sp.append(["bau_leute_" + e[0], func():  # Update 159: Säger, Träger, Holzmodell
+			main.prog.baustelle[e[0]] = [100.0 * (1.0 - e[1]), 100.0, "Adrian"]
+			await warte.call(2.5)
+			var g := _grund(e[0])
+			schau.call(g[0] * Vector3(g[1] * 0.5 - 4.5, 2.4, -g[2] * 0.5 - 6.5), g[0] * Vector3(g[1] * 0.5 - 2.5, 1.0, -g[2] * 0.5))])
 		sp.append(["bau_an_" + e[0], func():
 			main.prog.baustelle[e[0]] = [100.0 * (1.0 - e[1]), 100.0, "Adrian"]
 			await warte.call(2.5)

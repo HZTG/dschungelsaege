@@ -14,7 +14,7 @@ const LEUTE := [
 	{"n": "Zapfensammler Knut", "g": "Hohoho, Zapfen!", "s": [
 		["orte", {"m": "Vogelhaus", "n": 3, "tun": "Vogelhaus aufstellen", "setzen": true}, "Die Vögel im Kiefernhain brauchen Häuschen. Stell drei auf, ich habe die Stellen mit Erde markiert."],
 		["foto", {"motiv": ["tier", "kapi", "affe", "freund", "selfie"]}, "Jetzt fehlt ein Bild fürs Vogelhaus-Heft. Knips hier im Hain ein Tier, einen Freund oder dich selbst mit [P]."],
-		["bring", {"item": "harz", "n": 2}, "Zum Dichtmachen der Dächer brauche ich noch 2 Baumharz."]],
+		["bring", {"item": "harz", "n": 2}, "Zum Dichtmachen der Dächer brauche ich noch 2 Harz."]],
 		"dank": "Hörst du das Zwitschern? Das gilt dir."},
 	{"n": "Farn-Mädchen Fina", "g": "Psst, hier wohnen Farne.", "s": [
 		["blatt", {}, "Ich sammle Blätter. Hast du schon ein gepresstes Blatt aus der Farn-Senke im Album? Beim Fällen segelt manchmal eins herunter."],
@@ -33,7 +33,7 @@ const LEUTE := [
 		"dank": "Probier mal! Das Rezept bleibt unter uns."},
 	{"n": "Bootsbauer Tamo", "g": "Ahoi, Landratte!", "s": [
 		["dick", {}, "Für mein Boot brauche ich einen dicken Teak-Baum. Fäll einen, ich hole mir die Planken dann selbst."],
-		["bring", {"item": "harz", "n": 3}, "Das wird ein stolzer Kiel! Mit 3 Baumharz mache ich ihn dicht."],
+		["bring", {"item": "harz", "n": 3}, "Das wird ein stolzer Kiel! Mit 3 Harz mache ich ihn dicht."],
 		["foto", {"motiv": ["baum", "selfie", "freund"]}, "Vor der ersten Fahrt gehört ein Foto dazu. Knips hier im Tal einen Baum oder dich selbst."]],
 		"dank": "Sie heißt Teakliesel. Beim nächsten Regen schwimmt sie!"},
 	{"n": "Nebelwanderin Nele", "g": "Wer kommt da im Nebel?", "s": [
@@ -48,7 +48,7 @@ const LEUTE := [
 		"dank": "Du bekommst eine Blume mit deinem Namen: Holzfällera mutiga."},
 	{"n": "Geigenbauer Marlo", "g": "Hörst du? Das Holz singt.", "s": [
 		["dick", {}, "Dickes Mahagoni klingt am schönsten. Fäll mir einen dicken Baum hier in der Schlucht."],
-		["bring", {"item": "harz", "n": 4}, "Was für ein Klang! Mit 4 Baumharz mache ich den Bogen griffig."],
+		["bring", {"item": "harz", "n": 4}, "Was für ein Klang! Mit 4 Harz mache ich den Bogen griffig."],
 		["tanz", {"e": "gitarre"}, "Meine Geige ist fertig. Spielst du mit? Drück [T] und zeig deine Luftgitarre!"]],
 		"dank": "Bravo! Wir zwei gehören auf eine Bühne."},
 	{"n": "Froschforscher Quirin", "g": "Quak. Verzeihung, Guten Tag.", "s": [

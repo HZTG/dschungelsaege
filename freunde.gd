@@ -130,7 +130,7 @@ func req_open() -> void:
 	elif r < 0.65:
 		var fr: String = ["banane", "kokos", "melone"][randi() % 3]
 		main._give(s, fr, 3)
-		txt = "3 x %s" % main.ITEMS[fr].name
+		txt = "3 x %s" % main.sache(fr, 3)
 	else:
 		var m: float = main.zone_value(main.unlocked_zone) * 40.0 * main.mill_mult()
 		main.money += m
@@ -197,7 +197,7 @@ func req_trade(to: int, gi: String, gn: int, wi: String, wn: int) -> void:
 @rpc("authority", "call_local", "reliable")
 func trade_offer(id: int, from: String, gi: String, gn: int, wi: String, wn: int) -> void:
 	offers[id] = {"from": from, "gi": gi, "gn": gn, "wi": wi, "wn": wn}
-	main.notify_local("%s will handeln: %d %s gegen %d %s.  [T] Team -> Handeln" % [from, gn, main.ITEMS[gi].name, wn, main.ITEMS[wi].name])
+	main.notify_local("%s will handeln: %d %s gegen %d %s.  [T] Team → Handeln" % [from, gn, main.sache(gi, gn), wn, main.sache(wi, wn)])
 	main.play_sfx("ping", null, -4.0)
 	if main.overlay_kind == "team":
 		main._fill_overlay()
@@ -268,19 +268,6 @@ func pulled(peer: int, helper: int, pos: Vector3) -> void:
 		main.play_sfx("pop", p.global_position, 0.0, 0.8)
 	main.emote_fx(peer, 4)
 	main.emote_fx(helper, 4)
-
-
-@rpc("any_peer", "call_local", "reliable")
-func req_schubs(to: int) -> void:
-	if not multiplayer.is_server():
-		return
-	var s: int = main._sender()
-	var a: Node3D = main._player(s)
-	var b: Node3D = main._player(to)
-	if a == null or b == null or s == to or a.global_position.distance_to(b.global_position) > 3.0:
-		return
-	main._stat(s, "schubser", 1)
-	schubs_fx.rpc(to, a.global_position)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -355,11 +342,14 @@ func start_spec(pid: int) -> void:
 		add_child(spec_cam)
 	spec_cam.make_current()
 	main.open_overlay("")
+	main.funktionen.team.quatsch.req_schaue.rpc_id(1, pid)  # Update 161: die eigene Figur setzt sich hin
 	main.notify_local("Du schaust %s zu.  [Leertaste] oder [Esc] = zurück" % main._pname(pid))
 
 
 func stop_spec() -> void:
 	spec_pid = 0
+	if main.in_game and multiplayer.has_multiplayer_peer():
+		main.funktionen.team.quatsch.req_schaue.rpc_id(1, 0)
 	if main.local_player and main.local_player.cam:
 		main.local_player.cam.make_current()
 
@@ -372,9 +362,9 @@ func _spec_tick(delta: float) -> void:
 		stop_spec()
 		return
 	var yaw: float = p.yaw if "yaw" in p else 0.0
-	var goal: Vector3 = p.global_position + Basis(Vector3.UP, yaw) * Vector3(0, 3.2, 5.5)
+	var goal: Vector3 = p.global_position + Basis(Vector3.UP, yaw) * Vector3(0.75, 2.15, 2.5)  # Update 161: über die Schulter
 	spec_cam.global_position = spec_cam.global_position.lerp(goal, minf(1.0, delta * 4.0))
-	spec_cam.look_at(p.global_position + Vector3(0, 1.4, 0))
+	spec_cam.look_at(p.global_position + Basis(Vector3.UP, yaw) * Vector3(0.25, 1.5, -3.0))
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -405,7 +395,7 @@ func prompt(t: Array) -> String:
 		"raus":
 			return "[E] %s rausziehen!" % main._pname(int(t[2]))
 		"schubs":
-			return "[E] %s sanft schubsen" % main._pname(int(t[2]))
+			return "[E] Etwas mit %s machen" % main._pname(int(t[2]))
 	return ""
 
 
@@ -416,7 +406,7 @@ func use(t: Array) -> void:
 		"raus":
 			req_pull.rpc_id(1, int(t[2]))
 		"schubs":
-			req_schubs.rpc_id(1, int(t[2]))
+			main.funktionen.team.auf_freund(int(t[2]))
 
 
 # ---------------------------------------------------------------- Team-Fenster Reiter
@@ -452,7 +442,7 @@ func _fill_handel() -> void:
 	for id in offers.keys():
 		var o: Dictionary = offers[id]
 		var oid: int = id
-		g.kachel(body, "item_" + str(o.gi), main.guistil.GOLD, "Angebot von %s" % g.roh(str(o.from)), "Du bekommst [b]%d %s[/b]\nDu gibst: %s" % [o.gn, main.ITEMS[o.gi].name, g.kosten({o.wi: int(o.wn)})],
+		g.kachel(body, "item_" + str(o.gi), main.guistil.GOLD, "Angebot von %s" % g.roh(str(o.from)), "Du bekommst [b]%d %s[/b]\nDu gibst: %s" % [o.gn, main.sache(o.gi, int(o.gn)), g.kosten({o.wi: int(o.wn)})],
 			[["Annehmen", int(main.my_inv.get(o.wi, 0)) >= int(o.wn), func():
 				req_trade_answer.rpc_id(1, oid, true)
 				offers.erase(oid)
@@ -490,10 +480,10 @@ func _fill_handel() -> void:
 	give_n = clampi(give_n, 1, int(main.my_inv[gi]))
 	var wi: String = all[want_i]
 	var v: VBoxContainer = g.blatt(body)
-	_pick_row(v, "Ich gebe:", "%d x %s" % [give_n, main.ITEMS[gi].name], func(d: int):
+	_pick_row(v, "Ich gebe:", "%d x %s" % [give_n, main.sache(gi, give_n)], func(d: int):
 		give_i = wrapi(give_i + d, 0, mine.size())
 		give_n = 1, func(d: int): give_n = clampi(give_n + d, 1, int(main.my_inv[gi])))
-	_pick_row(v, "Ich will:", "%d x %s" % [want_n, main.ITEMS[wi].name], func(d: int): want_i = wrapi(want_i + d, 0, all.size()), func(d: int): want_n = clampi(want_n + d, 1, 99))
+	_pick_row(v, "Ich will:", "%d x %s" % [want_n, main.sache(wi, want_n)], func(d: int): want_i = wrapi(want_i + d, 0, all.size()), func(d: int): want_n = clampi(want_n + d, 1, 99))
 	g.knopf(v, "Angebot schicken an %s" % main._pname(trade_to), true, func():
 		req_trade.rpc_id(1, trade_to, gi, give_n, wi, want_n))
 
@@ -502,7 +492,7 @@ func _pick_row(body: Node, label: String, val: String, item_cb: Callable, n_cb: 
 	var r: HBoxContainer = main._row(body)
 	var l: Label = main.guistil._label(r, label, 19, main.guistil.INK, true)
 	l.custom_minimum_size.x = 100
-	for z in [["<", item_cb, -1], [val], [">", item_cb, 1], ["-1", n_cb, -1], ["+1", n_cb, 1]]:
+	for z in [["<", item_cb, -1], [val], [">", item_cb, 1]] + ([["-1", n_cb, -1], ["+1", n_cb, 1]] if n_cb.is_valid() else []):
 		if z.size() == 1:
 			var vl: Label = main.guistil._label(r, z[0], 19, main.guistil.INK, true)
 			vl.custom_minimum_size.x = 230
@@ -554,4 +544,4 @@ func _fill_statistik() -> void:
 			var v := float(st[n].get(k, 0))
 			var top := v > 0.0 and v >= best and names.size() > 1
 			g._label(grid, (main.fmt(v) if k == "geld" else str(int(v))) + (" ★" if top else ""), 18, main.guistil.GRUEN if top else main.guistil.INK, top)
-	g.hinweis(body, "★ = der Beste im Team. Gezählt wird über alle Saisons.")
+	g.hinweis(body, "★ = der Beste im Team. Gezählt wird über alle Runden.")

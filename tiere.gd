@@ -18,9 +18,11 @@ const GLAS_MAX := 12
 const GLAS_R := 8.6           # Glaeser im Kreis ums Lagerfeuer
 const SCHWARM := [Vector3(-62, 0, 328), Vector3(74, 0, 236), Vector3(-66, 0, 216)]
 const ARTEN := {
-	"katze": {"name": "Katze", "info": "Spürnase: +2 % Geld beim Verkaufen je Stufe", "futter": "melone"},
-	"kapi": {"name": "Kapi", "info": "Gemütlich: +2 % schneller laufen je Stufe", "futter": "banane"},
-	"eule": {"name": "Eule", "info": "Nachtauge: nachts +3 % Schaden je Stufe", "futter": "kokos"},
+	"waschbaer": {"name": "Waschbär", "info": "Lernt immer mehr: Sachen aus Büschen und Tonnen klauen, Holz tragen, am Feuer Bass spielen", "futter": "banane"},
+	"katze": {"name": "Katze", "info": "Spürnase: +2 % Geld beim Verkaufen je Stufe. Lernt am Teich fischen", "futter": "melone"},
+	"kapi": {"name": "Kapi", "info": "Gemütlich: +2 % schneller laufen je Stufe. Lernt im Wald schnüffeln", "futter": "banane"},
+	"eule": {"name": "Eule", "info": "Nachtauge: nachts +3 % Schaden je Stufe. Lernt, dir den Weg zu Riesen zu zeigen", "futter": "kokos"},
+	"affe": {"name": "Äffchen", "info": "Macht dir alles nach. Lernt hacken und legt Holz ins Lager", "futter": "banane"},  # Update 170: tierlehre.gd
 }
 const STUFE_F := [0, 3, 8, 15, 25]   # Futter-Zahl fuer Stufe 1..5
 const TIERFREUND := {"katze": "Camp-Katze streicheln", "pfau": "Pfau Rad schlagen lassen", "frosch": "Frosch kitzeln",
@@ -162,11 +164,12 @@ func req_begl(art: String, nm: String) -> void:
 	if nm == "":
 		nm = ARTEN[art].name
 	var same: bool = str(old.get("a", "")) == art
-	b[who] = {"a": art, "g": float(old.get("g", 80.0)) if same else 80.0, "f": int(old.get("f", 0)) if same else 0, "n": nm}
+	var ue: Dictionary = old.get("ue", {}) if same else {}  # was der Waschbär schon gelernt hat
+	b[who] = {"ue": ue, "a": art, "g": float(old.get("g", 80.0)) if same else 80.0, "f": int(old.get("f", 0)) if same else 0, "n": nm}
 	main.prog["begl"] = b
 	main.sync_prog.rpc(main.prog)
 	if not same:
-		main._send_team(0, "%s hat jetzt einen Begleiter: %s die %s!" % [who, nm, ARTEN[art].name] if art != "kapi" else "%s hat jetzt einen Begleiter: %s das Kapi!" % [who, nm])
+		main._send_team(0, "%s hat jetzt einen Begleiter: %s die %s!" % [who, nm, ARTEN[art].name] if not art in ["kapi", "waschbaer", "affe"] else "%s hat jetzt einen Begleiter: %s das Äffchen!" % [who, nm] if art == "affe" else "%s hat jetzt einen Begleiter: %s den Waschbären!" % [who, nm] if art == "waschbaer" else "%s hat jetzt einen Begleiter: %s das Kapi!" % [who, nm])
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -448,12 +451,16 @@ func _comp_node(art: String) -> Dictionary:
 	match art:
 		"katze":
 			mi.mesh = main.glb_mesh("res://models/camp2.glb", "Katze")
+		"waschbaer", "affe":
+			mi.free()
 		"kapi":
 			mi.mesh = main.glb_mesh("res://models/transport.glb", "Kapi")
 			mi.scale = Vector3.ONE * 0.45
 		_:
 			mi.mesh = main.glb_mesh(GLB, "Eule")
-	root.add_child(mi)
+	var vis: Node3D = main.funktionen.waschbaer.bauen_figur(root) if art == "waschbaer" else main.funktionen.tierlehre.bauen_figur(root) if art == "affe" else mi  # Update 163: mit Beinen, die laufen
+	if vis == mi:
+		root.add_child(mi)
 	var glow := MeshInstance3D.new()  # kleines Leucht-Halsband / Laternchen
 	var sm := SphereMesh.new()
 	sm.radius = 0.06
@@ -486,7 +493,7 @@ func _comp_node(art: String) -> Dictionary:
 	lbl.add_to_group("wname")  # Update 87: Tiernamen nur beim Hinschauen
 	root.add_child(lbl)
 	add_child(root)
-	return {"art": art, "node": root, "mesh": mi, "glow": glow, "light": l, "lbl": lbl, "t": 0.0, "vel": Vector3.ZERO}
+	return {"art": art, "node": root, "mesh": vis, "glow": glow, "light": l, "lbl": lbl, "t": 0.0, "vel": Vector3.ZERO}
 
 
 func _comp_tick(delta: float) -> void:
@@ -507,6 +514,9 @@ func _comp_tick(delta: float) -> void:
 			c = _comp_node(str(e.a))
 			c.node.global_position = p.global_position
 			comps[nm] = c
+		if str(e.a) == "waschbaer":
+			main.funktionen.waschbaer.tick(c, p, e, delta)
+			continue
 		var yaw: float = p.yaw if "yaw" in p else 0.0
 		var g := float(e.get("g", 0.0))
 		var froh: bool = g >= LAUNE_GUT
@@ -515,6 +525,9 @@ func _comp_tick(delta: float) -> void:
 		var goal: Vector3 = p.global_position + side
 		var n: Node3D = c.node
 		var art: String = c.art
+		var tour_ziel: Vector3 = main.funktionen.tierlehre.ziel(nm, c, delta)  # Update 170: übt gerade etwas Eigenes
+		if tour_ziel != Vector3.INF:
+			goal = tour_ziel
 		var flat_d: float = main._flat(goal).distance_to(main._flat(n.global_position))
 		var np := n.global_position.lerp(goal, minf(1.0, delta * ((1.4 if traurig else 3.0) if flat_d < 12.0 else 20.0)))
 		var moved: float = main._flat(np).distance_to(main._flat(n.global_position))
@@ -534,7 +547,7 @@ func _comp_tick(delta: float) -> void:
 			sy = 0.88
 		c.mesh.rotation.x = lerpf(c.mesh.rotation.x, mx, minf(1.0, delta * 3.0))
 		c.mesh.rotation.y = lerpf(c.mesh.rotation.y, my, minf(1.0, delta * 6.0))
-		var basis_s: float = 0.45 if art == "kapi" else 1.0
+		var basis_s: float = {"kapi": 0.45, "affe": 0.55}.get(art, 1.0)
 		c.mesh.scale = c.mesh.scale.lerp(Vector3(basis_s, basis_s * sy, basis_s), minf(1.0, delta * 3.0))
 		if art == "eule":
 			np.y = gy + (1.4 if traurig else 2.0) + sin(tsec * (1.0 if traurig else 2.0)) * 0.12
@@ -545,6 +558,8 @@ func _comp_tick(delta: float) -> void:
 			var dir: Vector3 = np - n.global_position
 			n.rotation.y = lerp_angle(n.rotation.y, atan2(-dir.x, -dir.z), minf(1.0, delta * 8.0))
 		n.global_position = np
+		if art == "affe":
+			main.funktionen.tierlehre.affe_tick(c, moved)
 		c.light.visible = night
 		c.glow.visible = night
 		c.lbl.text = "%s  (%s)" % [str(e.get("n", "")), laune_wort(g)]
@@ -570,7 +585,10 @@ func _process(delta: float) -> void:
 	for s in swarms:
 		s.emitting = night
 	_pfau_tick(delta)
+	var chor: bool = main.funktionen != null and main.funktionen.campmusik.chor()  # Update 159: abends quaken sie im Takt
 	for f in frogs:
+		if chor:
+			break
 		f.hop -= delta
 		if f.hop < 0.0:
 			f.hop = randf_range(2.5, 7.0)
@@ -732,7 +750,7 @@ func fill() -> void:
 			b.icon = main.icon_tex("item_" + it)
 			b.add_theme_constant_override("icon_max_width", 30)
 			b.theme_type_variation = "AnKnopf" if ARTEN[art].futter == it else ""
-		gs.absatz(v, "Füttern: Das grüne Essen mag er am liebsten, es zählt doppelt.", 16)
+		gs.absatz(v, "Am liebsten: %s. Das zählt doppelt." % main.ITEMS[ARTEN[art].futter].name, 16)
 	gs.leiste(body, "Such dir einen Begleiter aus" if e.is_empty() else "Anderer Begleiter: die Freundschaft fängt neu an")
 	var nm_edit := LineEdit.new()
 	nm_edit.placeholder_text = "Wie soll er heißen?"
@@ -760,10 +778,18 @@ func fill() -> void:
 
 
 func _effect_text(art: String, name: String) -> String:
+	return _effect_zahl(art, name) + ("" if art == "waschbaer" else "\n" + main.funktionen.tierlehre.effekt(name))
+
+
+func _effect_zahl(art: String, name: String) -> String:
 	var p := _power(name, art)
 	match art:
+		"waschbaer":
+			return "\n" + main.funktionen.waschbaer.effekt(name)
 		"katze":
 			return "+%d %% Geld" % int(round(2.0 * p))
 		"kapi":
 			return "+%d %% Tempo" % int(round(2.0 * p))
+		"affe":
+			return ""
 	return "+%d %% Schaden nachts" % int(round(3.0 * p))

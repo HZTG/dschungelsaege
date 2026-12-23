@@ -91,11 +91,11 @@ const KLASSE := [0, 1, 2, 3, 4, 5, 6, 1, 1, 1, 1, 1, 1, 1, 7]
 
 
 func saege_in_hand() -> bool:
-	return bool(main.TOOL_TIERS[main.tool_tier()].get("saw", false))
+	return main.saege_hand(main._pname(main._my_id()))
 
 
 func hieb(pos: Vector3, crit: bool, wer: Node, baum: int, vol: float) -> void:
-	var hoehe: float = 1.0 if baum < 0 else main.hg._dick_ton(baum)
+	var hoehe: float = 1.0 if baum < 0 else main.hg._dick_ton(baum) * KL.TON_VON[clampi(main.t_zone[baum], 0, KL.TON_VON.size() - 1)]
 	if not saege_in_hand():
 		var a: Dictionary = main.beute.axt(wer.player_name) if wer and main.beute else {}
 		var leicht: float = float(main.beute.art(a).cd) if not a.is_empty() else 1.0  # 0.85 Beil, 1.25 Spalter
@@ -138,13 +138,13 @@ func _saegen(delta: float) -> void:
 			pl.position.y = 1.1
 			p.add_child(pl)
 			saege_pl[id] = pl
-		var laeuft: bool = an and p.chopping and float(main.cfg.sfx) > 0.0
+		var laeuft: bool = an and p.chopping and float(main.cfg.sfx) > 0.0 and main.KLANGLISTE.db(main, "hk_saege") > main.KLANGLISTE.STUMM
 		if laeuft and not pl.playing:
 			pl.play(randf())
 		if not pl.playing:
 			continue
 		var last: bool = p.im_holz()
-		var laut := (-11.0 if last else -15.0) + linear_to_db(maxf(0.001, float(main.cfg.sfx) / 100.0))
+		var laut: float = (-11.0 if last else -15.0) + linear_to_db(maxf(0.001, float(main.cfg.sfx) / 100.0)) + main.KLANGLISTE.db(main, "hk_saege")
 		pl.volume_db = move_toward(pl.volume_db, laut if laeuft else -50.0, delta * (260.0 if laeuft else 130.0))
 		var dreh: float = (0.9 if last else 1.2) + 0.05 * (main.tool_tier() - 7) + sin(Time.get_ticks_msec() * 0.011 + id % 7) * 0.02
 		pl.pitch_scale = lerpf(pl.pitch_scale, dreh if laeuft else 0.6, minf(1.0, delta * 7.0))
@@ -156,6 +156,7 @@ func _saegen(delta: float) -> void:
 
 const BETT := ["", "blaetter", "blaetter", "wasser", "blaetter", "blaetter", "blaetter", "wind", "blaetter", "wind", "wasser", "blaetter", "wind",
 	"wind", "blaetter", "wasser", "glut", "wind", "wind", "wasser", "wind", "blaetter", "blaetter", "wind", "wind", "wind", "blaetter", "wind", "wind"]
+var stille_t := 0.0
 var bett_pl: Array[AudioStreamPlayer] = []
 var bett_an := 0
 var bett_art := ""
@@ -204,7 +205,12 @@ func umgebung(delta: float, z: int, in_hoehle: bool, akkord: Array, teppich_vol:
 		bett_aufgabe = -1
 		betten[bett_will] = bett_fertig
 	var leiser := 0.35 if _musik_nah() else 1.0
-	_blende(bett_pl, bett_an, 0.075 * laut * (0.6 if leiser < 1.0 else 1.0), delta)
+	if stille_t > 0.0:  # Update 158: der Wald hält den Atem an, bevor ein dicker Baum kippt
+		stille_t -= delta
+		for pl in bett_pl + pad_pl:
+			pl.volume_db = minf(pl.volume_db, -46.0)
+		return
+	_blende(bett_pl, bett_an, 0.075 * laut * (0.6 if leiser < 1.0 else 1.0) * db_to_linear(main.KLANGLISTE.db(main, "bett_" + bett_art)), delta)
 	_blende(pad_pl, pad_an, teppich_vol * leiser, delta)
 
 

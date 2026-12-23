@@ -19,7 +19,6 @@ const ANKER_UPG := [[Vector3(-0.71, 1.874, -0.147), Vector3(-1.152, 1.986, 0.074
 const STIEL := [0.12, 0.34]  # abwechselnd kurz / lang, damit Nachbarn nicht aneinander stoßen (art/upgbaum.py prüft das)
 const FARBE := [Color(0.95, 0.35, 0.25), Color(0.35, 0.85, 0.4), Color(1.0, 0.75, 0.2), Color(0.35, 0.7, 1.0),
 	Color(0.85, 0.45, 1.0), Color(1.0, 0.55, 0.8), Color(0.95, 0.95, 0.85)]  # je main.UPG_CATS
-const MAX_KRIST := 7
 
 var baeume: Array = []   # [{node, baum, schild: Label3D, aeste: [Node3D], name}]
 var mats: Array = []
@@ -300,7 +299,7 @@ func _process(delta: float) -> void:
 			auffrischen()
 			if alt != "" and not headless:
 				_wachs_fx()
-	if headless or platziert == 0:
+	if headless or platziert == 0 or main.local_player == null or main._dist_c(main.local_player.global_position) > main.ZR[0] + 40.0:  # im Wald sieht sie keiner
 		return
 	var t := Time.get_ticks_msec() / 1000.0
 	for i in mats.size():

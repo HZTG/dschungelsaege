@@ -10,15 +10,15 @@ extends RefCounted
 ## Vorderseite ist immer lokal -Z. Winkel in Grad. Breite/Tiefe = Grundfläche samt Ausbau-Deko.
 
 const MITTE := Vector3(0, 0, 270)
-const PLATZ_R := 16.0     # Pflasterplatz ums Lagerfeuer
-const STR_B := 7.0        # Hauptstraßen
-const GASSE_Z := 34.0     # Update 147: zwei gerade Gassen quer durchs Camp (nördlich und südlich der Mitte)
+const PLATZ_R := 13.0     # Pflasterplatz ums Lagerfeuer
+const STR_B := 6.0        # Hauptstraßen
+const GASSE_Z := 30.0     # Update 147: zwei gerade Gassen quer durchs Camp (nördlich und südlich der Mitte)
 const GASSE_B := 5.0
 const TOR_R := 70.0       # Außentore; gleich main.ZR[0]
 const RUND_R := 74.0      # Rundweg außen ums Camp, verbindet die Tore mit den Trampelpfaden
 const RUND_B := 4.0
 const AUSSEN_R := 80.0    # so weit laufen die Straßen vor dem Tor weiter
-const VERSION := 3        # prog.lager_v: Spielstände mit altem Camp werden einmal umgebaut
+const VERSION := 4        # prog.lager_v: Spielstände mit altem Camp werden einmal umgebaut (Update 159: alles näher zusammen)
 
 const VIERTEL := {
 	"handwerk": ["HANDWERK", Color(0.95, 0.6, 0.25), 45.0],
@@ -33,140 +33,173 @@ const VIERTEL := {
 ## Name: [x, z, Drehung, Breite, Tiefe, Schild, Viertel]
 const PLAN := {
 	# Lagerfeuer-Platz
-	"RitzTafel": [10.4, 278.4, 51.0, 4.4, 1.6, "Ritz-Tafel", "mitte"],
-	"Schaukasten": [7.7, 281.0, 35.0, 2.0, 1.2, "Falter-Kasten", "mitte"],
-	"TippsPult": [5.5, 282.2, 24.0, 1.5, 2.4, "Tipps", "mitte"],
-	"Aufgaben": [-3.7, 282.9, -16.0, 3.0, 2.4, "Aufgaben", "mitte"],
-	"TeamBrett": [-7.1, 281.4, -32.0, 3.0, 1.0, "Team-Brett", "mitte"],
-	"Kartentisch": [-10.0, 279.0, -48.0, 2.9, 2.9, "Karte", "mitte"],
-	"Lesepult": [-11.6, 276.7, -60.0, 1.2, 1.2, "Logbuch", "mitte"],
-	"Post": [-12.7, 274.4, -71.0, 2.0, 1.5, "Post", "mitte"],
-	"Kreidetafel": [10.3, 261.4, 130.0, 1.6, 1.1, "Feierabend", "mitte"],
-	"Erinnerungstruhe": [-3.5, 278.6, -22.0, 1.4, 1.0, "Truhe", "mitte"],
-	"Radio": [13.1, 273.0, 77.0, 2.2, 2.2, "Radio", "mitte"],
-	"Ente": [6.1, 276.6, 43.0, 1.5, 1.5, "Ente", "mitte"],
+	"RitzTafel": [8.9, 277.2, 51.0, 4.4, 1.6, "Ritz-Tafel", "mitte"],
+	"Schaukasten": [6.1, 279.6, 32.5, 2.0, 1.2, "Falter-Kasten", "mitte"],
+	"TippsPult": [4.0, 280.5, 21.0, 1.5, 2.4, "Tipps", "mitte"],
+	"Aufgaben": [-3.9, 280.6, -20.0, 3.0, 2.4, "Aufgaben", "mitte"],
+	"TeamBrett": [-7.5, 278.6, -41.0, 4.0, 1.0, "Team-Brett", "mitte"],
+	"Kartentisch": [-9.7, 275.2, -61.5, 2.9, 2.9, "Karte", "mitte"],
+	"Lesepult": [-11.2, 273.2, -74.0, 1.2, 1.2, "Logbuch", "mitte"],
+	"Post": [-10.8, 265.7, -112.0, 2.0, 1.5, "Post", "mitte"],
+	"Kreidetafel": [8.1, 261.7, 136.0, 1.6, 1.1, "Feierabend", "mitte"],
+	"Erinnerungstruhe": [-4.8, 276.6, -36.0, 1.4, 1.0, "Truhe", "mitte"],
+	"Radio": [10.8, 274.2, 69.0, 2.2, 2.2, "Radio", "mitte"],
+	"Ente": [5.0, 276.5, 38.0, 1.5, 1.5, "Ente", "mitte"],
+	"Karaoke": [3.33, 268.39, 115.8, 1.7, 1.7, "Karaoke", "mitte"],  # Update 169: spassort.gd, stehen erst nach und nach
+	"GeheimKasten": [4.7, 256.1, 90.0, 1.4, 1.4, "Geheime Aufträge", "spass"],
+	"Bowling": [60.9, 256.8, 180.0, 6.4, 17.4, "Bowling", "spass"],
+	"TeamTag": [-6.3, 230.4, -90.0, 11.0, 4.0, "Blau gegen Rot", "abenteuer"],
+	"Klangwerkstatt": [5.3, 244.4, 90.0, 3.2, 2.2, "Klangwerkstatt", "spass"],  # Update 170: aus Holz wird Musik
+	"Bandwagen": [4.0, 291.9, 90.0, 6.6, 1.9, "Bandwagen", "handel"],
+	"Tauziehen": [35.1, 224.1, 180.0, 5.0, 2.4, "Tauziehen", "spass"],
+	"KuerbisPlatz": [21.0, 212.0, 180.0, 14.0, 9.6, "Kürbis-Fußball", "spass"],
+	"FotoTor": [11.0, 205.4, 180.0, 4.8, 1.3, "Bild der Woche", "mitte"],  # Update 168
 	# Handwerk
-	"schmiede": [52.4, 280.1, 0.0, 11.8, 7.2, "Schmiede", "handwerk"],
-	"WerkzeugWand": [42.7, 278.3, 0.0, 3.0, 1.0, "Werkzeug-Wand", "handwerk"],
-	"werkbank": [24.3, 279.0, 0.0, 7.0, 2.4, "Werkbank", "handwerk"],
-	"SaegeBank": [34.4, 279.0, 0.0, 3.2, 2.4, "Kettensägen-Bank", "handwerk"],
-	"truhe": [8.2, 297.0, 180.0, 4.4, 2.4, "Holzlager", "handwerk"],
-	"RohstoffRegal": [14.0, 297.4, 180.0, 4.7, 1.5, "Rohstoffe", "handwerk"],
-	"ErzBank": [38.6, 278.8, 0.0, 2.8, 2.0, "Erz-Bank", "handwerk"],
-	"AxtStaender": [30.3, 278.4, 0.0, 2.6, 1.2, "Axt-Ständer", "handwerk"],
-	"schreinerei": [55.9, 296.9, 180.0, 6.8, 5.2, "Schreinerei", "handwerk"],
-	"muehle": [38.1, 293.3, 180.0, 26.2, 12.4, "Sägemühle", "handwerk"],
-	"Windrad": [57.0, 286.0, 0.0, 1.8, 1.8, "Windrad", "handwerk"],
-	"garage": [15.9, 313.6, 0.0, 11.8, 9.8, "Garage", "handwerk"],
-	"erfinder": [27.3, 312.3, 0.0, 8.4, 7.2, "Baumeister", "handwerk"],
-	"Koehlerplatz": [37.4, 311.9, 0.0, 9.2, 6.4, "Köhlerei", "handwerk"],
-	"Kohlenmeiler": [46.1, 310.7, 0.0, 5.6, 4.0, "Kohlenmeiler", "handwerk"],
-	"HolzTurm": [60.9, 277.8, 0.0, 2.6, 2.6, "Wackel-Turm", "handwerk"],
-	"KarrenStand": [20.1, 297.0, 180.0, 5.2, 2.4, "Schubkarren", "handwerk"],
+	"schmiede": [19.9, 278.8, 0.0, 11.8, 7.2, "Schmiede", "handwerk"],
+	"WerkzeugWand": [34.8, 293.7, 180.0, 3.0, 1.0, "Werkzeug-Wand", "handwerk"],
+	"werkbank": [53.2, 293.0, 180.0, 7.0, 2.4, "Werkbank", "handwerk"],
+	"SaegeBank": [43.1, 293.0, 180.0, 3.2, 2.4, "Kettensägen-Bank", "handwerk"],
+	"truhe": [42.4, 277.7, 0.0, 4.4, 2.4, "Holzlager", "handwerk"],
+	"RohstoffRegal": [36.5, 277.3, 0.0, 4.7, 1.5, "Rohstoffe", "handwerk"],
+	"ErzBank": [38.9, 293.2, 180.0, 2.8, 2.0, "Erz-Bank", "handwerk"],
+	"AxtStaender": [47.2, 293.6, 180.0, 2.6, 1.2, "Axt-Ständer", "handwerk"],
+	"schreinerei": [50.1, 277.8, 0.0, 6.8, 5.2, "Schreinerei", "handwerk"],
+	"muehle": [18.1, 289.3, 180.0, 26.2, 12.4, "Sägemühle", "handwerk"],
+	"Windrad": [62.6, 277.0, 0.0, 1.8, 1.8, "Windrad", "handwerk"],
+	"garage": [16.4, 309.4, 0.0, 11.8, 9.8, "Garage", "handwerk"],
+	"erfinder": [27.6, 308.1, 0.0, 8.4, 7.2, "Baumeister", "handwerk"],
+	"Koehlerplatz": [37.5, 307.7, 0.0, 9.2, 6.4, "Köhlerei", "handwerk"],
+	"Kohlenmeiler": [46.0, 306.5, 0.0, 5.6, 4.0, "Kohlenmeiler", "handwerk"],
+	"HolzTurm": [55.9, 276.5, 0.0, 2.6, 2.6, "Wackel-Turm", "handwerk"],
+	"Uebungsstamm": [12.2, 280.0, 0.0, 3.5, 1.4, "Übungsstamm", "handwerk"],
+	"KarrenStand": [30.4, 277.7, 0.0, 5.2, 2.4, "Schubkarren", "handwerk"],
 	# Helfer-Hof
-	"huette": [5.8, 311.1, 90.0, 6.2, 2.0, "Helfer-Markt", "helfer"],
-	"HelferWerkplatz": [6.3, 318.1, 90.0, 4.9, 3.0, "Helfer-Werkplatz", "helfer"],
-	"Baumschule": [-6.5, 321.6, -90.0, 5.2, 3.4, "Baumschule", "helfer"],
-	"BerufsTafel": [-5.8, 310.7, -90.0, 5.4, 2.0, "Berufe", "helfer"],
-	"ZunftTafel": [-5.8, 316.2, -90.0, 3.2, 1.9, "Zünfte", "helfer"],
+	"huette": [5.8, 307.1, 90.0, 6.2, 2.0, "Helfer-Markt", "helfer"],
+	"HelferWerkplatz": [6.3, 314.1, 90.0, 4.9, 3.0, "Helfer-Werkplatz", "helfer"],
+	"Baumschule": [-6.5, 317.6, -90.0, 5.2, 3.4, "Baumschule", "helfer"],
+	"BerufsTafel": [-5.8, 306.7, -90.0, 5.4, 2.0, "Berufe", "helfer"],
+	"ZunftTafel": [-5.8, 312.2, -90.0, 3.2, 1.9, "Zünfte", "helfer"],
 	# Handel
-	"Holzhof": [-35.7, 280.0, 0.0, 8.8, 7.0, "Holzhof", "handel"],
-	"rucksack": [-24.9, 279.4, 0.0, 10.2, 5.8, "Rucksack-Laden", "handel"],
-	"auktion": [-51.3, 279.3, 0.0, 5.0, 3.0, "Holz-Auktion", "handel"],
-	"Karawane": [-18.0, 293.8, 180.0, 14.0, 11.5, "Karawanen-Markt", "handel"],
-	"Brot": [-61.7, 278.8, 0.0, 3.0, 2.0, "Bertas Brot", "handel"],
-	"HolzKurs": [-45.0, 278.8, 0.0, 5.2, 2.0, "Holzpreise", "handel"],
-	"AffenStand": [-57.0, 279.6, 0.0, 4.0, 3.6, "Affen-Stand", "handel"],
-	"Laster": [-28.2, 295.1, 180.0, 3.4, 8.8, "Holz-Laster", "handel"],
-	"hafen": [-24.0, 312.2, 0.0, 7.0, 7.0, "Luftschiff", "handel"],
-	"Waschbach": [-50.6, 297.9, 180.0, 9.6, 3.3, "Waschbach", "handel"],
+	"Holzhof": [-18.4, 278.7, 0.0, 8.8, 7.0, "Holzhof", "handel"],
+	"rucksack": [-29.0, 278.1, 0.0, 10.2, 5.8, "Rucksack-Laden", "handel"],
+	"auktion": [-45.1, 278.0, 0.0, 5.0, 3.0, "Holz-Auktion", "handel"],
+	"Karawane": [-17.8, 289.8, 180.0, 14.0, 11.5, "Karawanen-Markt", "handel"],
+	"Brot": [-55.5, 277.5, 0.0, 3.0, 2.0, "Bertas Brot", "handel"],
+	"HolzKurs": [-38.8, 277.5, 0.0, 5.2, 2.0, "Holzpreise", "handel"],
+	"AffenStand": [-50.8, 278.3, 0.0, 4.0, 3.6, "Affen-Stand", "handel"],
+	"Laster": [-27.6, 291.1, 180.0, 3.4, 8.8, "Holz-Laster", "handel"],
+	"hafen": [-23.1, 308.0, 0.0, 7.0, 7.0, "Luftschiff", "handel"],
+	"Waschbach": [-48.8, 293.9, 180.0, 9.6, 3.3, "Waschbach", "handel"],
 	# Wohnen
-	"Grundstueck0": [-17.0, 245.2, 0.0, 12.0, 9.4, "Haus 1", "wohnen"],
-	"MeinBaum0": [-27.9, 243.6, 0.0, 6.8, 6.2, "Mein Baum 1", "wohnen"],
-	"Grundstueck1": [-38.8, 245.2, 0.0, 12.0, 9.4, "Haus 2", "wohnen"],
-	"MeinBaum1": [-49.7, 243.6, 0.0, 6.8, 6.2, "Mein Baum 2", "wohnen"],
-	"Grundstueck2": [-15.2, 226.6, 180.0, 12.0, 9.4, "Haus 3", "wohnen"],
-	"MeinBaum2": [-25.8, 228.2, 180.0, 6.8, 6.2, "Mein Baum 3", "wohnen"],
-	"Grundstueck3": [-36.4, 226.6, 180.0, 12.0, 9.4, "Haus 4", "wohnen"],
-	"MeinBaum3": [-47.0, 228.2, 180.0, 6.8, 6.2, "Mein Baum 4", "wohnen"],
-	"Gaertnerei": [-36.5, 258.9, 180.0, 13.2, 9.2, "Gärtnerei", "wohnen"],
-	"KapiStall": [-24.2, 259.3, 180.0, 8.8, 8.4, "Kapi-Stall", "wohnen"],
-	"Kleiderschrank": [-51.9, 262.9, 180.0, 2.3, 1.2, "Kleiderschrank", "wohnen"],
-	"Tierhaus": [-46.9, 261.0, 180.0, 5.0, 5.0, "Tierhaus", "wohnen"],
-	"GeschenkeBaum": [-7.0, 249.3, -90.0, 4.4, 4.4, "Geschenke-Baum", "wohnen"],
+	"Grundstueck0": [-17.0, 249.2, 0.0, 12.0, 9.4, "Haus 1", "wohnen"],
+	"MeinBaum0": [-27.5, 247.6, 0.0, 6.8, 6.2, "Mein Baum 1", "wohnen"],
+	"Grundstueck1": [-38.0, 249.2, 0.0, 12.0, 9.4, "Haus 2", "wohnen"],
+	"MeinBaum1": [-48.5, 247.6, 0.0, 6.8, 6.2, "Mein Baum 2", "wohnen"],
+	"Grundstueck2": [-15.2, 230.8, 180.0, 12.0, 9.4, "Haus 3", "wohnen"],
+	"MeinBaum2": [-25.7, 232.4, 180.0, 6.8, 6.2, "Mein Baum 3", "wohnen"],
+	"Grundstueck3": [-36.2, 230.8, 180.0, 12.0, 9.4, "Haus 4", "wohnen"],
+	"MeinBaum3": [-46.7, 232.4, 180.0, 6.8, 6.2, "Mein Baum 4", "wohnen"],
+	"Gaertnerei": [-30.5, 260.2, 180.0, 13.2, 9.2, "Gärtnerei", "wohnen"],
+	"KapiStall": [-18.4, 260.6, 180.0, 8.8, 8.4, "Kapi-Stall", "wohnen"],
+	"Kleiderschrank": [-45.8, 264.2, 180.0, 2.3, 1.2, "Kleiderschrank", "wohnen"],
+	"Tierhaus": [-40.7, 262.3, 180.0, 5.0, 5.0, "Tierhaus", "wohnen"],
+	"GeschenkeBaum": [-7.0, 252.9, -90.0, 4.4, 4.4, "Geschenke-Baum", "wohnen"],
 	# Spaß & Feierabend
-	"rad": [58.4, 241.5, 0.0, 3.0, 2.0, "Glücksrad", "spass"],
-	"Rangtafel": [24.8, 262.4, 180.0, 9.9, 2.3, "Rangliste", "spass"],
-	"trophaeen": [35.7, 262.2, 180.0, 9.0, 2.6, "Trophäen", "spass"],
-	"SkulpturenPark": [23.5, 227.3, 180.0, 13.8, 8.0, "Skulpturen-Park", "spass"],
-	"WochenWettbewerb": [47.3, 261.7, 180.0, 11.2, 3.6, "Wettbewerb", "spass"],
-	"teich": [36.3, 226.6, 180.0, 9.4, 9.4, "Angelteich", "spass"],
-	"Halle": [20.8, 247.5, 0.0, 17.6, 14.0, "Glücks-Halle", "spass"],
-	"Taverne": [36.3, 249.0, 0.0, 10.4, 17.0, "Taverne", "spass"],
-	"FotoWand": [11.8, 229.6, 180.0, 5.2, 3.4, "Foto-Wand", "spass"],
-	"Museum": [49.3, 246.6, 0.0, 12.6, 12.2, "Museum", "spass"],
+	"rad": [56.4, 245.5, 0.0, 3.0, 2.0, "Glücksrad", "spass"],
+	"Rangtafel": [18.9, 263.6, 180.0, 9.9, 2.3, "Rangliste", "spass"],
+	"trophaeen": [29.5, 263.5, 180.0, 9.0, 2.6, "Trophäen", "spass"],
+	"SkulpturenPark": [22.4, 231.5, 180.0, 13.8, 8.0, "Skulpturen-Park", "spass"],
+	"WochenWettbewerb": [40.7, 263.0, 180.0, 11.2, 3.6, "Wettbewerb", "spass"],
+	"teich": [35.1, 230.8, 180.0, 9.4, 9.4, "Angelteich", "spass"],
+	"Halle": [31.3, 251.5, 0.0, 17.6, 14.0, "Glücks-Halle", "spass"],
+	"Taverne": [16.2, 253.0, 0.0, 10.4, 17.0, "Taverne", "spass"],
+	"FotoWand": [11.8, 233.8, 180.0, 5.2, 3.4, "Foto-Wand", "spass"],
+	"Museum": [47.5, 250.6, 0.0, 12.6, 12.2, "Museum", "spass"],
 	# Abenteuer
-	"portal": [6.0, 228.7, 90.0, 5.2, 2.4, "Teleporter", "abenteuer"],
-	"altar": [9.5, 220.4, 90.0, 9.0, 9.4, "Ur-Altar", "abenteuer"],
-	"Abschiedstafel": [5.3, 212.9, 90.0, 3.6, 1.0, "Abschiedstafel", "abenteuer"],
+	"portal": [6.0, 232.7, 90.0, 5.2, 2.4, "Teleporter", "abenteuer"],
+	"altar": [9.5, 224.4, 90.0, 9.0, 9.4, "Ur-Altar", "abenteuer"],
+	"Abschiedstafel": [5.3, 216.9, 90.0, 3.6, 1.0, "Abschiedstafel", "abenteuer"],
 	"ExpeditionsTor": [0.0, 201.4, -180.0, 9.4, 11.8, "Expedition", "abenteuer"],
 	"Waechter": [-32.0, 184.0, -180.0, 12.0, 9.0, "Wächter-Tor", "abenteuer"],
 	"Sternwarte": [-17.5, 184.0, -90.0, 4.0, 4.0, "Sternwarte", "abenteuer"],
 	"Denkmal": [-9.0, 190.0, -90.0, 4.0, 4.0, "Denkmal", "abenteuer"],
 	"AussichtsTurm": [23.0, 182.0, 90.0, 17.6, 13.2, "Aussichtsturm", "abenteuer"],
 	# Update 134: Natur und Spaß
-	"NaturEcke": [-59.4, 261.7, 180.0, 10.2, 3.6, "Natur-Ecke", "wohnen"],
-	"DuellPlatz": [7.4, 248.4, 90.0, 7.2, 5.2, "Holzfäller-Duell", "spass"],
+	"NaturEcke": [-53.6, 263.0, 180.0, 10.2, 3.6, "Natur-Ecke", "wohnen"],
+	"DuellPlatz": [7.4, 250.6, 90.0, 7.2, 5.2, "Holzfäller-Duell", "spass"],
 	"Flohmarkt": [-7.1, 291.6, -90.0, 6.3, 4.6, "Affen-Flohmarkt", "handel"],
-	"WetterWette": [44.9, 229.6, 180.0, 5.4, 3.4, "Wetter-Wette", "spass"],
-	"Wunschbrunnen": [6.9, 241.9, 90.0, 3.4, 4.2, "Wunschbrunnen", "spass"],
-	"MessTafel": [64.8, 277.6, 0.0, 2.6, 2.1, "Mess-Tafel", "handwerk"],
+	"RuheBank": [41.6, 228.2, 90.0, 3.6, 1.8, "Ruhe-Bank", "spass"],  # Update 168
+	"WetterWette": [43.6, 233.8, 180.0, 5.4, 3.4, "Wetter-Wette", "spass"],
+	"Wunschbrunnen": [-6.9, 247.6, -90.0, 3.4, 4.2, "Wunschbrunnen", "spass"],
+	"MessTafel": [59.6, 276.2, 0.0, 2.6, 2.1, "Mess-Tafel", "handwerk"],
 	# neue Orte (ort7.gd), stehen erst ab ihrer Zone
-	"Ruhmeshalle": [59.0, 260.6, 180.0, 9.2, 5.9, "Ruhmeshalle", "spass"],
-	"Papiermuehle": [7.3, 326.9, 90.0, 8.7, 5.0, "Papiermühle", "handwerk"],
-	"Wetterstation": [-6.3, 214.6, -90.0, 6.9, 3.0, "Wetterstation", "abenteuer"],
-	"Zeitung": [-34.2, 297.4, 180.0, 5.6, 4.3, "Zeitung", "handel"],
-	"Badehaus": [-41.4, 297.1, 180.0, 5.8, 4.8, "Badehaus", "handel"],
-	"Harzkueche": [-6.9, 328.5, -90.0, 5.4, 4.2, "Harz-Küche", "handwerk"],
-	"WunderGarten": [-15.0, 312.2, 0.0, 8.0, 7.0, "Wunder-Garten", "handel"],
-	"Leuchtturm": [-31.3, 311.4, 0.0, 4.6, 5.5, "Leuchtturm", "handel"],
+	"Ruhmeshalle": [52.0, 261.9, 180.0, 9.2, 5.9, "Ruhmeshalle", "spass"],
+	"Papiermuehle": [7.3, 322.9, 90.0, 8.7, 5.0, "Papiermühle", "handwerk"],
+	"Wetterstation": [-6.3, 211.6, -90.0, 6.9, 3.0, "Wetterstation", "abenteuer"],
+	"Zeitung": [-33.2, 293.4, 180.0, 5.6, 4.3, "Zeitung", "handel"],
+	"Badehaus": [-40.0, 293.1, 180.0, 5.8, 4.8, "Badehaus", "handel"],
+	"Harzkueche": [-6.9, 324.5, -90.0, 5.4, 4.2, "Harz-Küche", "handwerk"],
+	"WunderGarten": [-14.5, 308.0, 0.0, 8.0, 7.0, "Wunder-Garten", "handel"],
+	"Leuchtturm": [-30.0, 307.2, 0.0, 4.6, 5.5, "Leuchtturm", "handel"],
+	# Update 159: neue Orte
+	"FreundeHuetten": [-41.4, 307.5, 0.0, 16.0, 6.0, "Freunde-Hütten", "wohnen"],
+	"OpasGarten": [-8.0, 220.7, -90.0, 8.0, 6.0, "Opas Garten", "abenteuer"],
+	"GastHuette": [7.3, 331.2, 90.0, 5.4, 5.0, "Gäste-Hütte", "wohnen"],
+	"WaechterTier": [6.4, 210.0, 90.0, 3.0, 3.0, "Wächter-Tier", "abenteuer"],
+	"KlatschBrett": [-9.2, 262.9, -127.5, 2.6, 1.2, "Klatsch-Brett", "mitte"],
+	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Bilder-Wand", "mitte"],
+	"GastPlatz": [-4.8, 271.5, -73.0, 1.6, 1.4, "Platz für den Gast", "mitte"],
+	"VorherHeute": [4.7, 259.4, 156.0, 2.4, 1.4, "Vorher und heute", "mitte"],
+	"SuchPfahl": [-5.2, 264.8, -135.0, 1.2, 1.2, "Wo ist was?", "mitte"],
+	"Farbtoepfe": [10.0, 264.2, 120.0, 2.6, 1.2, "Camp-Farben", "mitte"],
+	# Update 170
+	"Tierweide": [-62.7, 256.0, 180.0, 10.4, 9.0, "Tierweide", "wohnen"],
+	"Bienenwiese": [-64.2, 281.0, -90.0, 9.0, 6.4, "Bienenwiese", "handel"],
+	"Riesenkunst": [52.4, 233.2, 180.0, 11.0, 6.4, "Riesen-Skulpturen", "spass"],
+	"KleinerLaden": [-57.7, 292.9, 180.0, 6.0, 5.0, "Kleiner Laden", "handel"],
+	"Festwiese": [-20.5, 321.8, -90.0, 14.0, 16.0, "Festwiese", "spass"],
+	"Rivale": [10.4, 214.6, 90.0, 3.0, 3.0, "Kasimir von Span", "spass"],
+	"Biber": [31.0, 322.5, 90.0, 13.0, 16.0, "Bibersee", "spass"],
+	"RathausBaum": [-20.0, 208.0, -90.0, 9.0, 9.0, "Rathaus", "spass"],
+	"Zuchtgarten": [-54.6, 306.8, 0.0, 7.8, 6.4, "Zuchtgarten", "handel"],
+	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
 }
 ## Große Hallen (hallen.gd): die Stationen darin stehen in PLAN, jede hat ihre eigene Bucht. [x, z, Drehung, Breite, Tiefe, Schild, Viertel]
 const HALLEN := {
-	"Werkstatthalle": [32.5, 279.7, 0.0, 25.4, 6.4, "WERKSTATT", "handwerk"],
-	"Lagerhalle": [14.3, 296.5, 180.0, 18.7, 6.0, "HOLZLAGER", "handwerk"],
-	"Markthalle": [-52.8, 279.7, 0.0, 22.8, 6.4, "MARKTHALLE", "handel"],
+	"Werkstatthalle": [45.0, 292.3, 180.0, 25.4, 6.4, "WERKSTATT", "handwerk"],
+	"Lagerhalle": [36.2, 278.2, 0.0, 18.7, 6.0, "HOLZLAGER", "handwerk"],
+	"Markthalle": [-46.6, 278.4, 0.0, 22.8, 6.4, "MARKTHALLE", "handel"],
 }
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
-	[-39.1, 312.2, 0.0, 8.0, 7.0],
-	[-47.6, 311.2, 0.0, 6.0, 5.0],
-	[-7.3, 242.6, -90.0, 6.0, 5.0],
+	[-8.2, 331.2, -90.0, 7.0, 6.4],
+	[-36.0, 216.0, -90.0, 6.0, 5.0],
+	[-56.0, 247.1, 0.0, 6.0, 5.0],
 ]
 ## Holzschild je Gebäude: [x, z, Drehung], aus demselben Werkzeug (frei von Gebäuden und Straßen)
 const SCHILDER := {
-	"schmiede": [58.7, 275.6, 0.0],
-	"muehle": [24.6, 300.4, 180.0],
-	"garage": [22.2, 307.8, 0.0],
-	"Gaertnerei": [-43.5, 264.4, 180.0],
+	"schmiede": [25.0, 274.2, 0.0],
+	"muehle": [4.6, 296.4, 180.0],
+	"garage": [20.9, 303.8, 0.0],
+	"Gaertnerei": [-37.5, 265.7, 180.0],
 	"Denkmal": [-5.7, 192.4, -90.0],
-	"schreinerei": [52.1, 300.4, 180.0],
-	"HelferWerkplatz": [3.9, 315.3, 90.0],
-	"Baumschule": [-3.9, 324.6, -90.0],
-	"Karawane": [-25.4, 300.4, 180.0],
-	"Laster": [-30.3, 300.4, 180.0],
-	"hafen": [-20.1, 307.8, 0.0],
-	"Waschbach": [-55.8, 300.4, 180.0],
-	"Kleiderschrank": [-53.4, 264.4, 180.0],
-	"Tierhaus": [-49.8, 264.4, 180.0],
-	"GeschenkeBaum": [-3.9, 246.7, -90.0],
-	"rad": [60.3, 239.6, 0.0],
-	"teich": [31.2, 232.2, 180.0],
-	"portal": [3.9, 225.7, 90.0],
-	"altar": [3.9, 215.5, 90.0],
+	"schreinerei": [52.4, 274.2, 0.0],
+	"HelferWerkplatz": [3.9, 311.3, 90.0],
+	"Baumschule": [-3.9, 319.0, -90.0],
+	"Karawane": [-25.2, 296.3, 180.0],
+	"Laster": [-29.7, 296.4, 180.0],
+	"hafen": [-19.2, 303.6, 0.0],
+	"Waschbach": [-54.0, 296.4, 180.0],
+	"Kleiderschrank": [-47.3, 265.7, 180.0],
+	"Tierhaus": [-43.6, 265.7, 180.0],
+	"GeschenkeBaum": [-3.9, 250.3, -90.0],
+	"rad": [58.3, 243.6, 0.0],
+	"teich": [30.0, 236.4, 180.0],
+	"portal": [3.9, 229.7, 90.0],
+	"altar": [3.9, 219.5, 90.0],
 	"Waechter": [-38.4, 189.8, -180.0],
 	"Sternwarte": [-14.2, 186.4, -90.0],
-	"NaturEcke": [-64.9, 264.4, 180.0],
+	"NaturEcke": [-59.1, 265.7, 180.0],
 }
 
 ## Mitte der Grundfläche im Raum der Station (die Modelle stehen nicht mittig auf ihrem Ursprung)
@@ -330,6 +363,16 @@ static func davor(p: Vector3) -> bool:
 		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
 		var vorn := -float(e[4]) * 0.5 - l.y
 		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < maxf(5.0, tuerweg(e)):
+			return true
+	return false
+
+
+## Vor einem freien Bauplatz? Dort steht später ein Gebäude, es soll keine Laterne vor der Nase haben
+static func vor_freiem(p: Vector3) -> bool:
+	for e in FREI:
+		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
+		var vorn := -float(e[4]) * 0.5 - l.y
+		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < 5.0:
 			return true
 	return false
 
@@ -594,7 +637,7 @@ func nach_umbau() -> void:
 					v = (v.normalized() if v.length() > 1.0 else Vector2.DOWN) * 88.0
 					po[0] = v.x + MITTE.x
 					po[1] = v.y + MITTE.z
-	main.notify_local("Das Camp ist neu und viel größer! Alles hat jetzt seinen Platz an einer Straße.%s" % (" %d Bauteile standen im Weg: Holz und Geld sind zurück." % n if n > 0 else ""))
+	main.notify_local("Das Camp ist umgeräumt! Alles steht jetzt näher am Lagerfeuer.%s" % (" %d Bauteile standen im Weg: Holz und Geld sind zurück." % n if n > 0 else ""))
 
 
 # ---------------------------------------------------------------- Prüfen (--selftest)

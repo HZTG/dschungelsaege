@@ -11,22 +11,35 @@ uniform float cloud_cover = 0.58;
 uniform float cloud_speed = 1.0;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-	vec2 i = floor(p); vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
-float fbm(vec2 p) {
-	float v = 0.0; float a = 0.55;
-	for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.07; a *= 0.5; }
-	return v;
-}
 
-// bauschige Haufen: große Form mal runde Ballen
-float wolke(vec2 p) {
-	float ballen = 0.0; float a = 0.5; vec2 q = p * 5.2;
-	for (int i = 0; i < 3; i++) { ballen += a * (1.0 - abs(2.0 * noise(q) - 1.0)); q *= 2.03; a *= 0.5; }
-	return fbm(p * 2.1) * 0.8 + ballen * 0.2;
+// w_6: dicke, runde Haufenwolken. Drei Reihen am Himmel, jede Wolke sind sieben Kugeln auf einem flachen Boden.
+// Kein Rauschen, nur Abstände: billiger als die alten Flecken (18 bis 21 Kreise statt 56 Zufallswerte je Bildpunkt).
+const vec3 BALL[7] = vec3[7](vec3(0.0, 0.09, 0.15), vec3(-0.16, 0.055, 0.115), vec3(0.17, 0.06, 0.12), vec3(-0.08, 0.155, 0.12), vec3(0.09, 0.17, 0.105), vec3(-0.27, 0.025, 0.075), vec3(0.28, 0.03, 0.08));
+
+// xyz = Richtung der Oberfläche, w = Deckung
+vec4 wolke(float az, float el, float reihe, float zahl, float hoch, float gr, float t) {
+	float x = az / TAU * zahl + t * zahl;
+	float id = mod(floor(x), zahl) + reihe * 37.0;
+	float z1 = hash(vec2(id, 1.7)); float z2 = hash(vec2(id, 5.3)); float z3 = hash(vec2(id, 9.1));
+	if (z1 > cloud_cover * 1.15) return vec4(0.0);
+	float s = gr * (0.72 + 0.28 * z2);
+	vec2 q = vec2((fract(x) - 0.5 - (z3 - 0.5) * 0.24) * TAU / zahl * cos(hoch), el - hoch - (z2 - 0.5) * 0.4 * gr) / s;
+	if (abs(q.x) > 0.42 || q.y < -0.03 || q.y > 0.34) return vec4(0.0);
+	if (z3 > 0.5) q.x = -q.x;
+	vec4 o = vec4(0.0, 0.0, 1.0, 0.0);
+	float vorn = -1.0;
+	for (int i = 0; i < 7; i++) {
+		float r = BALL[i].z * (0.85 + 0.3 * hash(vec2(id, float(i))));
+		vec2 ab = q - BALL[i].xy;
+		float d = r - length(ab);
+		o.w = max(o.w, smoothstep(0.0, 0.014, d));
+		float z = sqrt(max(r * r - dot(ab, ab), 0.0));
+		if (d > 0.0 && z > vorn) { vorn = z; o.xyz = vec3(ab, z) / r; }
+	}
+	if (z3 > 0.5) o.x = -o.x;
+	o.w *= smoothstep(-0.012, 0.012, q.y);
+	o.y = mix(o.y, -0.7, smoothstep(0.075, 0.0, q.y));  // Unterseite im Schatten
+	return o;
 }
 
 void sky() {
@@ -43,20 +56,24 @@ void sky() {
 	vec4 st = texture(sky_cover, uv);
 	col += st.rgb * st.a * sky_cover_modulate.a;
 	if (h > 0.0 && !AT_CUBEMAP_PASS) {
-		vec2 p = d.xz / (h + 0.16) * 0.55 + vec2(TIME * 0.006, TIME * 0.0025) * cloud_speed;
-		float schwelle = 0.67 - cloud_cover * 0.25;
-		float n = wolke(p);
-		float c = smoothstep(schwelle, schwelle + 0.02, n);
-		// Licht von oben: liegt sonnenwärts (zum Zenit hin) noch dicke Wolke davor, ist diese Stelle Unterseite
-		float davor = wolke(p - normalize(d.xz + 1e-4) * 0.05);
-		float hell = smoothstep(-0.03, 0.05, n - davor + (n - schwelle) * 0.35);
-		hell = floor(hell * 3.0 + 0.5) / 3.0;  // drei klare Stufen
+		float az = atan(d.x, d.z);
+		float el = asin(clamp(h, 0.0, 1.0));
+		float t = TIME * 0.00045 * cloud_speed;
+		vec4 w = wolke(az, el, 0.0, 6.0, 0.58, 0.85, t);
+		vec4 w2 = wolke(az, el, 1.0, 9.0, 0.34, 0.7, t * 0.8);
+		vec4 w3 = wolke(az, el, 2.0, 15.0, 0.12, 0.42, t * 0.6);
+		if (w.w < w2.w) w = w2;
+		if (w.w < w3.w) w = w3;
+		float seite = LIGHT0_ENABLED ? sin(atan(LIGHT0_DIRECTION.x, LIGHT0_DIRECTION.z) - az) : 0.0;
+		float hell = dot(w.xyz, normalize(vec3(seite * 0.7, 0.9, 0.45))) * 0.62 + 0.45;
+		float stufe = hell * 4.0;
+		hell = clamp((floor(stufe) + smoothstep(0.35, 0.65, fract(stufe))) / 4.0, 0.0, 1.0);  // weiche Stufen
 		vec3 lit = mix(sky_horizon_color.rgb * 0.55 + vec3(0.04, 0.04, 0.08), vec3(1.0, 0.99, 0.97), day);
 		if (LIGHT0_ENABLED) lit = mix(lit, LIGHT0_COLOR, 0.15 * day);
 		vec3 shade = mix(lit * 0.72, mix(sky_top_color.rgb, vec3(0.86, 0.91, 1.0), 0.72), day * 0.8);  // Schatten bläulich statt grau
 		vec3 cc = mix(shade, lit, hell);
-		float fade = smoothstep(0.02, 0.22, h);
-		col = mix(col, cc, c * fade * 0.95);
+		float fade = smoothstep(0.02, 0.12, h);
+		col = mix(col, cc, w.w * fade * 0.97);
 	}
 	COLOR = col;
 }

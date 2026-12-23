@@ -516,13 +516,13 @@ func selbsttest() -> Array:
 	if tz.size() != 3:
 		f.append("team ziele %s" % [tz])
 	else:
-		var a0: int = main.beute.aexte_von(nm).size()
+		var a0 := int(main.beute.daten(nm).n)
 		var g0 := int(main.inv.get(1, {}).get("gold", 0))
 		for z in tz:
 			team_add(str(z.k), float(z.ziel))
 		if not team().get("alle", false) or int(main.inv.get(1, {}).get("gold", 0)) < g0 + 4:
 			f.append("team fertig %s" % [team()])
-		if main.beute.aexte_von(nm).size() <= a0 and a0 < main.beute.MAX_AEXTE:
+		if int(main.beute.daten(nm).n) <= a0:
 			f.append("team axt")
 		if not "TEAM-ZIELE" in _team_text():
 			f.append("team tafel")

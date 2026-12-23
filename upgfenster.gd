@@ -227,7 +227,7 @@ func fuellen() -> void:
 		"altar":
 			for k in main.TALENT_ICON:
 				eintraege.append(_talent(k))
-			mehr_text = "Prestige & Saison"
+			mehr_text = "Neue Runde und Sonderregeln"
 		"schmiede":
 			eintraege.append(_werkzeug())
 			eintraege.append(_ausbau("schmiede"))
@@ -240,7 +240,7 @@ func fuellen() -> void:
 			eintraege.append(_stufe("mill", "au_blatt", "Sägemühle", main.mill_level, main.up_cap(), "Holzpreis", "x%.2f" % main.mill_mult(), "x%.2f" % main.mill_mult_at(main.mill_level + 1), main.mill_price()))
 			eintraege.append(_ausbau("muehle"))
 			if main.unlocked_zone >= 2:
-				mehr_text = "Holz-Markt"
+				mehr_text = "Holzmarkt"
 		"garage":
 			eintraege.append(_stufe("magnet", "au_magnet", "Holz-Magnet", main.magnet_level, mini(10, main.up_cap()), "Reichweite", "%d m" % int(main.magnet_r()), "%d m" % int(main.magnet_r() + 1.6), main.magnet_price(), 10))
 			var pl: int = main.papagei_lvl()
@@ -260,15 +260,21 @@ func fuellen() -> void:
 	if eintraege.size() > 1:
 		_auswahl(eintraege, e)
 	_karte(e, eintraege)
+	var fuss := HBoxContainer.new()  # unten wie in allen Fenstern: rechts, wie man es schließt
+	inhalt.add_child(fuss)
 	if mehr_text != "":
-		var b: Button = main._btn(inhalt, "%s  ▸" % mehr_text, true, func():
+		var b: Button = main._btn(fuss, "%s  ▸" % mehr_text, true, func():
 			var k := art
 			schliessen()
 			mehr = true  # gleiche Station, aber das alte Blatt (bis das Fenster zugeht)
 			main.open_overlay(k))
 		b.theme_type_variation = "TabButton"
 		b.add_theme_font_size_override("font_size", 18)
-		b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	if not main.mobile:  # am Handy steht der Zurück-Knopf daneben
+		var zu := _label(fuss, 16, Color(0.85, 0.85, 0.78))
+		zu.text = "Schließen:  Esc  oder  E"
+		zu.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		zu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	misst = 2
 	kopf.queue_sort()
 	panel.size = Vector2.ZERO
@@ -294,7 +300,7 @@ func _kopf() -> HBoxContainer:
 	match art:
 		"upgbaum":
 			titel = "Mein Upgrade-Baum" if not unterwegs else "Beim Affen-Lehrer"
-			unter = "Jeder Kauf lässt einen Juwel an deinem Ast wachsen" if not unterwegs else "Axt und Rucksack verbesserst du nur im Camp."
+			unter = "Mit jedem Kauf wächst dein Ast" if not unterwegs else "Axt und Rucksack verbesserst du nur im Camp."
 			icon = "st_erfinder"
 		"altar":
 			titel = "Ur-Altar  ·  Talente"
@@ -323,15 +329,19 @@ func _kopf() -> HBoxContainer:
 				var lv: int = main.stationen.stufe(art)
 				unter = "Station " + "★".repeat(lv) + "☆".repeat(main.stationen.MAX_STUFE - lv)
 			icon = "st_werkstatt" if art == "garage" else "st_" + art
-	h.add_child(main.guistil.medaillon(icon, Color(1.0, 0.8, 0.35), 64))
+	h.add_child(main.guistil.medaillon(icon, Color(1.0, 0.8, 0.35), 80))
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 0)
+	v.add_theme_constant_override("separation", 4)
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
-	var t := _label(v, 30, Color(1.0, 0.93, 0.75))
+	var schild := PanelContainer.new()  # dieselbe Plakette wie in den anderen Fenstern
+	schild.add_theme_stylebox_override("panel", main.guistil.plakette())
+	schild.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	v.add_child(schild)
+	var t := _label(schild, 30, Color(1.0, 0.93, 0.75))
 	t.text = titel.to_upper()
-	_fett(t, 390.0)
+	_fett(t, 350.0)
 	t.add_theme_constant_override("outline_size", 8)
 	t.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0.03))
 	if unter != "":
@@ -339,7 +349,7 @@ func _kopf() -> HBoxContainer:
 		ul.text = unter
 		ul.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var geld := PanelContainer.new()  # Plakette mit dem Team-Geld
-	geld.add_theme_stylebox_override("panel", _rund(Color(0.25, 0.14, 0.05), Color(0.95, 0.72, 0.25), 14, 3))
+	geld.add_theme_stylebox_override("panel", main.guistil.schild(Color(0.2, 0.11, 0.04), Color(0.95, 0.72, 0.25), 14, 4))
 	geld.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(geld)
 	var gz := HBoxContainer.new()
@@ -348,9 +358,9 @@ func _kopf() -> HBoxContainer:
 	var gl := _label(gz, 24, Color(1.0, 0.85, 0.3))
 	gl.text = str(main.talent_points()) if art == "altar" else main.fmt(main.money)
 	_fett(gl)
-	var zu: Button = main._btn(h, "X", true, func(): main.open_overlay(""))
+	var zu: Button = main._btn(h, "✕", true, func(): main.open_overlay(""))
 	zu.theme_type_variation = "GhostButton"
-	zu.custom_minimum_size = Vector2(52, 52)
+	zu.custom_minimum_size = Vector2(46, 46)
 	zu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return h
 
@@ -369,7 +379,7 @@ func _reiter() -> void:
 		var b := Button.new()
 		var name: String = main.UPG_CATS[g] if g < main.UPG_CATS.size() else "Kräfte"
 		b.text = ("%s  %d" % [name, kann]) if kann > 0 else name
-		b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_font_size_override("font_size", 16)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_color_override("font_color", INK if g == tab else Color(1, 0.93, 0.8))
 		b.add_theme_color_override("font_hover_color", INK)
@@ -476,7 +486,7 @@ func _auswahl(eintraege: Array, jetzt: Dictionary) -> void:
 		if lock != "" and lock != "MAX":
 			bild.modulate = Color(0.55, 0.5, 0.45, 0.8)
 		b.add_child(bild)
-		var l := _label(b, 15, INK)
+		var l := _label(b, 16, INK)
 		l.text = "fertig" if lock == "MAX" else "%d/%d" % [int(e.stufe), int(e.max)]
 		_fett(l)
 		l.add_theme_constant_override("outline_size", 0)

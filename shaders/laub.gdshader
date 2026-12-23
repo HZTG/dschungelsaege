@@ -9,6 +9,8 @@ uniform sampler2DArray laube : source_color, filter_nearest_mipmap, repeat_enabl
 uniform vec4 tint : source_color = vec4(1.0);  // Jahreszeit
 uniform float wind = 1.0;       // 0 = windstill, >1 = Sturm
 uniform float tag = 1.0;
+#include "res://shaders/holzwelt.gdshaderinc"
+#include "res://shaders/tanz.gdshaderinc"
 uniform int mob_fade = 0;       // Handy: 1 = Laub direkt vor der Kamera durchsichtig, 2 = Ansicht von oben: über der Figur ist der Wald offen
 
 const float KACHEL = 4.0;
@@ -35,6 +37,9 @@ void vertex() {
 	float sway = sin(TIME * (1.1 + seed * 0.4) + seed * TAU) * 0.22 * gust;
 	float flutter = sin(TIME * 5.0 + w.x * 1.3 + w.y * 2.1 + w.z * 1.7) * 0.045;
 	vec3 off = vec3(sway + flutter, flutter * 0.6, sway * 0.6 - flutter) * wind * weit;
+	if (tanz > 0.001 && !faellt) {
+		off += tanz_weg(w, origin.xz);
+	}
 	VERTEX += inverse(mat3(MODEL_MATRIX)) * off;
 	wpos = faellt ? (ruhe * vec4(VERTEX, 1.0)).xyz : w;
 	wnrm = normalize(((faellt ? ruhe : MODEL_MATRIX) * vec4(NORMAL, 0.0)).xyz);
@@ -62,8 +67,10 @@ void fragment() {
 	float bl = max(cust.b, step(0.9, seed) * step(cust.r, 0.01));
 	vec3 bf = cust.b > 0.0 ? 0.62 + 0.38 * cos(TAU * (cust.a + vec3(0.0, 0.33, 0.67))) : mix(vec3(1.0, 0.62, 0.78), vec3(1.0, 0.95, 0.9), step(0.95, seed));
 	col = mix(col, bf * (0.55 + 0.45 * t.r), step(0.5, t.a * bl));
+	col = aus_holz(col, wpos, n);
 	ALBEDO = col;
 	NORMAL = normalize((VIEW_MATRIX * vec4(mix(n, rund, 0.55), 0.0)).xyz);
+	base = aus_holz(base, wpos, n);
 	BACKLIGHT = base * 0.45;  // Licht scheint durch die Blätter
 	float leucht = 1.0 - step(0.5, COLOR.a);
 	EMISSION = col * mix(0.04, 0.16, tag) + base * (leucht * cust.g * mix(1.5, 0.5, tag)) + base * t.a * cust.g * 0.6 * step(0.8, cust.r);

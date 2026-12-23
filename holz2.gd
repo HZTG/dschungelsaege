@@ -16,7 +16,7 @@ const TURM_OFF := Vector3(8.5, 0, -7.0)    # vorn rechts an der Muehle, zum Camp
 const TURM_SICHER := 10                     # bis hier kippt er nie
 const TURM_RISIKO := 0.018                  # pro Stamm ueber TURM_SICHER
 const TURM_BONUS := 0.05                    # +5 % Verkaufswert je Stamm im Turm
-const TAFEL_OFF := Vector3(-2.9, 0, -0.6)
+const TAFEL_OFF := Vector3(1.6, 0, 1.95)  # hinter dem Podest, links davon stand sie in der Schreinerei
 const STAND_OFF := Vector3(4.5, 0, 4.0)     # Karren-Stand neben dem Holzlager
 const KARRE_CAP := 12
 const RIESE_CHANCE := 0.22
@@ -82,7 +82,7 @@ func bauen() -> void:
 	var ta := MeshInstance3D.new()
 	ta.mesh = main.glb_mesh(GLB, "TurmTafel")
 	ta.position = TAFEL_OFF
-	ta.rotation.y = -0.35  # Tafel-Vorderseite (-Z) zum Camp
+	ta.rotation.y = 0.0  # Tafel-Vorderseite (-Z) zur Straße
 	turm.add_child(ta)
 	tafel = Label3D.new()
 	tafel.font_size = 40
@@ -617,7 +617,7 @@ func _riese_verkauf(id: int, wer: Array) -> void:
 			main.sold_fx.rpc_id(pid, earned)
 	main.saw_fx.rpc(8)
 	riese_weg.rpc(id, true)
-	main._send_team(0, "%s %s einen Riesenstamm zur Mühle gebracht: +%s%s" % [" und ".join(namen), "haben" if wer.size() >= 2 else "hat", main.fmt(earned), " (Teamwork-Bonus x1.25)" if wer.size() >= 2 else ""])
+	main._send_team(0, "%s %s einen Riesenstamm zur Sägemühle gebracht: +%s%s" % [" und ".join(namen), "haben" if wer.size() >= 2 else "hat", main.fmt(earned), " (Teamwork-Bonus x1.25)" if wer.size() >= 2 else ""])
 
 
 @rpc("any_peer", "call_local", "reliable")

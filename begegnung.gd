@@ -104,7 +104,7 @@ func _line(kind: String, pl: Node3D) -> String:
 			if night:
 				lines += ["Hörst du das auch? ...war nur ein Affe.", "Nachts sind die Bäume irgendwie größer."]
 			if logs > 0:
-				lines += ["Wow, %d Stämme auf einmal! Respekt." % logs, "Bring die zur Mühle, bevor ein Affe sie klaut!"]
+				lines += ["Wow, %d Stämme auf einmal! Respekt." % logs, "Bring die zur Sägemühle, bevor ein Affe sie klaut!"]
 		"affe":
 			lines = ["Uh uh! Ah ah!", "Ich hab nichts geklaut. Ehrlich.", "Banane? ...Nein? Schade.", "Der Affen-König sagt, du bist okay.",
 				"Im Glücksspiel bin ich unschlagbar. Uh uh!"]
@@ -118,6 +118,9 @@ func _line(kind: String, pl: Node3D) -> String:
 				"Ich hab Lampenfieber... ach nee, das ist das Lagerfeuer.", "Klatsch mit! Eins, zwei, drei, vier!"]
 		_:
 			lines = ["Miau.", "Mrrrau?", "*schnurrt laut*", "*starrt dich an*", "Miau! (Das heißt: Streichel mich.)"]
+	var neu: Array = main.hs.gerede(kind)  # Update 158: heute gab es einen Meisterschlag, den hat jeder gesehen
+	if not neu.is_empty() and randf() < 0.6:
+		lines = neu
 	return lines[randi() % lines.size()]
 
 

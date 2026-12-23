@@ -38,6 +38,8 @@ class Netz:
 	var mesh: ArrayMesh
 	var bild: Image
 	var tex: ImageTexture
+	var sicht := 0.0
+	var rand := 0.0
 	var an := 0                 # Teile, die gerade zu sehen sind
 
 var main: Node
@@ -87,6 +89,7 @@ func _exit_tree() -> void:
 ## Neue feste Teile suchen, was seit RUHE Sekunden still steht, kommt ins Netz seines Felds
 func _runde() -> void:
 	baut = true
+	_abraeumen()
 	var ende := Time.get_ticks_usec() + _schritt()
 	var gruppen := {}
 	var jetzt := Time.get_ticks_msec() / 1000.0
@@ -102,6 +105,9 @@ func _runde() -> void:
 			continue
 		if not is_instance_valid(x) or x is CanvasLayer or x is Control or x is Skeleton3D or x.has_meta("baustelle"):
 			continue
+		if x.has_meta("fest"):
+			for c in x.get_children():
+				c.set_meta("fest", true)
 		st.append_array(x.get_children())
 		var id: int = x.get_instance_id()
 		if not x is MeshInstance3D or not x.has_meta("perf") or teil_zu.has(id):
@@ -120,12 +126,38 @@ func _runde() -> void:
 	baut = false
 
 
+## Netze, deren Teile es alle nicht mehr gibt (Tore werden nur in der Nähe gebaut)
+func _abraeumen() -> void:
+	var leer := {}
+	for n in netze:
+		if n.an == 0:
+			leer[n] = true
+	if leer.is_empty():
+		return
+	for t in teile:
+		if is_instance_valid(t.mi):
+			leer.erase(t.netz)
+	if leer.is_empty():
+		return
+	var bleibt := func(t: Teil) -> bool: return not leer.has(t.netz)
+	teile.assign(teile.filter(bleibt))
+	nahe.assign(nahe.filter(bleibt))
+	for m in stoffe:
+		stoffe[m].nutzer = stoffe[m].nutzer.filter(func(u): return not leer.has(u[0].netz))
+	for id in teil_zu.keys():
+		if leer.has(teil_zu[id].netz):
+			teil_zu.erase(id)
+	for n in leer:
+		netze.erase(n)
+		RenderingServer.free_rid(n.inst)
+
+
 func _fest(mi: MeshInstance3D) -> bool:
 	if mi.mesh == null or mi.skin != null or mi.layers != 1 or mi.get_script() != null or not _unberuehrt(mi) or mi.visibility_range_begin > 0.0:
 		return false
 	if mi.cast_shadow > GeometryInstance3D.SHADOW_CASTING_SETTING_ON or mi.visibility_range_fade_mode != GeometryInstance3D.VISIBILITY_RANGE_FADE_DISABLED:
 		return false
-	if main._flat(mi.global_position).distance_to(main._flat(main.CENTER)) > UMKREIS or absf(mi.global_basis.determinant()) < 0.000001:
+	if (not mi.has_meta("fest") and main._flat(mi.global_position).distance_to(main._flat(main.CENTER)) > UMKREIS) or absf(mi.global_basis.determinant()) < 0.000001:
 		return false
 	if mi.mesh is ArrayMesh and mi.mesh.get_blend_shape_count() > 0:
 		return false
@@ -198,6 +230,7 @@ func _schritt() -> int:
 
 ## Teile zu einem Netz verschmelzen (verteilt: über mehrere Bilder)
 func verschmelzen(mis: Array, verteilt := false) -> Netz:
+	mis = mis.filter(func(mi): return is_instance_valid(mi))
 	var n := 0
 	for mi in mis:
 		n += mi.mesh.get_surface_count() if is_instance_valid(mi) and mi.mesh else 0
@@ -243,14 +276,27 @@ func verschmelzen(mis: Array, verteilt := false) -> Netz:
 	RenderingServer.instance_set_transform(netz.inst, Transform3D(Basis(), mitte))
 	var vor: MeshInstance3D = neue[0].mi
 	RenderingServer.instance_geometry_set_cast_shadows_setting(netz.inst, vor.cast_shadow as int)
-	if vor.visibility_range_end > 0.0:
-		RenderingServer.instance_geometry_set_visibility_range(netz.inst, 0.0, vor.visibility_range_end, 0.0, vor.visibility_range_end_margin, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
+	netz.sicht = vor.visibility_range_end
+	netz.rand = vor.visibility_range_end_margin
+	_sicht(netz)
 	RenderingServer.instance_set_visible(netz.inst, false)
 	netze.append(netz)
 	for t in neue:
 		_aufnehmen(t)
 	_auffrischen()
 	return netz
+
+
+func _sicht(netz: Netz) -> void:
+	if netz.sicht > 0.0:
+		RenderingServer.instance_geometry_set_visibility_range(netz.inst, 0.0, netz.sicht, 0.0, netz.rand, RenderingServer.VISIBILITY_RANGE_FADE_DISABLED)
+
+
+## Handy: andere Grafik-Stufe, andere Sichtweite (main._perf_stufe)
+func sicht_mal(f: float) -> void:
+	for n in netze:
+		n.sicht *= f
+		_sicht(n)
 
 
 ## Fläche s eines Modells anhängen
@@ -531,6 +577,10 @@ func selbsttest() -> Array:
 	_pruefen(true)
 	if n.an != 0:
 		f.append("weg")
+	_abraeumen()
+	if n in netze or teile.any(func(x): return x.netz == n):
+		f.append("abraeumen")
+	_pruefen(true)
 	var glas: StandardMaterial3D = main._mat(Color(1, 1, 1, 0.5))
 	glas.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	if art(glas) != "" or art(rot) == "" or art(ShaderMaterial.new()) != "":

@@ -383,6 +383,10 @@ func _zustand(pos: Vector3) -> Array:
 		return ["dorf", "takt"]
 	if main.tutor and main.tutor.will_e():
 		return ["lumi"]
+	if main.grossmomente:
+		var mo: Array = main.grossmomente.nur_hier()  # Update 165: als Affe oder winzig gibt es kein Haus, kein Boot, keinen Laden
+		if not mo.is_empty():
+			return mo
 	if main.fish_state != "":
 		return ["teich"]
 	if main.laster and (main.laster.fahrer == me or main.laster.beifahrer == me):
@@ -402,6 +406,9 @@ func _zustand(pos: Vector3) -> Array:
 		return ["fest", "wurf"]
 	if main.funktionen and main.funktionen.duell and main.funktionen.duell.phase == "lauf" and main.funktionen.duell.meine_seite() >= 0:
 		return ["fk", main.funktionen.duell.name, "takt"]  # im Duell zählt [E] nur auf den Trommelschlag
+	var sp: Node = main.funktionen.spiel() if main.funktionen else null  # Update 169: Karaoke, Bowling, Tauziehen
+	if sp:
+		return ["fk", sp.name, "takt"]
 	return []
 
 
@@ -636,7 +643,7 @@ func hinweis() -> String:
 		geht = false
 		_umriss()
 		return ""
-	if text == "" and str(ziel[0]) != "dorf":
+	if text == "" and str(ziel[0]) != "dorf" and not "nix" in ziel and not "takt" in ziel:  # "nix": verwandelt (grossmomente.gd)
 		text = _grund()
 	geht = "[E]" in text or main.fish_state != ""
 	_umriss()
@@ -692,7 +699,6 @@ func oben() -> Vector3:
 # ---------------------------------------------------------------- Umriss
 
 var um_key: Array = []
-var um_modelle: Array = []
 
 func _umriss() -> void:
 	if headless:
@@ -796,7 +802,7 @@ func _huelle(m: ShaderMaterial) -> MeshInstance3D:
 
 func _netz(v: MeshInstance3D) -> Mesh:
 	var g := v.global_basis.get_scale()
-	var dick := HUELLE / maxf(0.05, (g.x + g.y + g.z) / 3.0)
+	var dick := HUELLE / maxf(0.05, absf(g.x + g.y + g.z) / 3.0)   # gespiegelte Teile haben negatives Maß
 	var key := [v.mesh, snappedf(dick, 0.005)]
 	if not netze.has(key):
 		if netze.size() > 60:

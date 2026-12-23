@@ -115,7 +115,7 @@ func _k(parent: Node, text: String, cb: Callable, danach := true) -> void:
 
 
 func zone(z: int) -> void:
-	main.unlocked_zone = clampi(z, 1, main.MAX_ZONE)
+	main.unlocked_zone = clampi(z, 1, main.probe.grenze())
 	main.prog["waechter"] = maxi(int(main.prog.get("waechter", 0)), main.unlocked_zone)
 
 

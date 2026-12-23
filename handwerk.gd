@@ -4,7 +4,7 @@ extends Node
 ##   mit leuchtenden Runen-Juwelen zurück, reißt sich raus (Treffer), trifft Bäume auf dem Rückweg, und du fängst sie
 ##   (Fang-Ruck in Ich-Sicht). Solange sie weg ist, hackst du nicht.
 ## - Riesenbäume (Boss, Mega-Baum, Ent, Wächter): allein sehr langsam, zu zweit etwa dreimal so schnell.
-## - Kettensägen-Pflege: Kette wird stumpf, Öl und Sprit gehen aus, dann sägt sie langsamer. [E] (wenn nötig):
+## - Kettensägen-Pflege: frisch geschärft, geölt und getankt sägt sie bis zu 10 % schneller, sonst normal. [E] (wenn nötig):
 ##   kurze Handgriffe in Ich-Sicht: Kette schärfen (Feile), Öl nachfüllen, Sprit tanken (1 Harz oder 1 Holzkohle).
 ## - Kurze Handgriffe (griff): Ich-Sicht-Hand + Arm der Figur, auch für Köhlerei.
 ## Daten: main.prog.ks {Name: [kette, oel, sprit]} (0..1). Modelle: art/handwerk.py (Feile, Oelkanne, Kanister).
@@ -39,7 +39,6 @@ var axt_cd_ms := 0
 var ks_dirty := false
 var ks_t := 0.0
 var ks_hinweis := 0
-var stotter_t := 0.0
 var srv_t := 0.0
 # Handgriffe
 var griffe := {}              # peer -> [art, t, dauer]
@@ -85,13 +84,13 @@ func riese_fx(pos: Vector3, n: int) -> void:
 # ================================================================ Axt zurückrufen
 
 func axt_weg(peer: int) -> bool:
-	return axt.has(peer)
+	return axt.has(peer) or main.stur.haelt(peer)
 
 
 ## Taste [X] (aus main._throw_input): werfen oder zurückrufen
 func wurf_taste() -> void:
 	var lp = main.local_player
-	if lp == null:
+	if lp == null or lp.auge_k < 1.0:
 		return
 	if main.unlocked_zone < main.THROW_ZONE:
 		main.notify_local("Axt werfen geht ab Zone %d." % main.THROW_ZONE)
@@ -112,7 +111,7 @@ func wurf_taste() -> void:
 
 
 func _wurf_dmg(s: int, idx: int) -> float:
-	return main.tool_dmg_fuer(s) * main.THROW_MULT * main.hard_mult(main.tree_zone(idx)) * (1.0 + 0.05 * main.ps(s, "kraft") + 0.01 * main.role_lvl(s, "faeller")) * (2.0 if main._srv_buff(s, "power") else 1.0)
+	return main.tool_dmg_fuer(s) * main.THROW_MULT / main.beute.langsam(s) * main.hard_mult(main.tree_zone(idx)) * (1.0 + 0.05 * main.ps(s, "kraft") + 0.01 * main.role_lvl(s, "faeller")) * (2.0 if main._srv_buff(s, "power") else 1.0)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -316,17 +315,17 @@ func _srv_axt_tick() -> void:
 # ================================================================ Kettensäge pflegen
 
 func saege() -> bool:
-	return bool(main.TOOL_TIERS[main.tool_tier()].get("saw", false))
+	return main.saege_hand(main._pname(main._my_id()))
 
 
 func ks(name: String) -> Array:
 	return (main.prog.get("ks", {}) as Dictionary).get(name, [1.0, 1.0, 1.0])
 
 
-## Wie schnell die Säge noch sägt (1 = frisch). Unter der Hälfte wird es langsamer, ohne Sprit stottert sie.
+## Update 158 (Adrian: "Schärfen nur Bonus"): ungepflegt sägt sie normal (1), gepflegt bis zu 10 % schneller. Stumpf wird nichts.
 func ks_mult(w: Array) -> float:
-	var f := func(x: float) -> float: return 1.0 if x >= 0.5 else lerpf(0.6, 1.0, x / 0.5)
-	return float(f.call(float(w[0]))) * float(f.call(float(w[1]))) * (1.0 if float(w[2]) > 0.0 else 0.5)
+	var f := func(x: float) -> float: return clampf(x / 0.5, 0.0, 1.0)
+	return 1.0 + 0.1 / 3.0 * (float(f.call(float(w[0]))) + float(f.call(float(w[1]))) + (1.0 if float(w[2]) > 0.0 else 0.0))
 
 
 ## Host, aus main.req_chop: Säge nutzt sich ab, gibt den Faktor zurück
@@ -421,15 +420,9 @@ func _ks_tick(delta: float) -> void:
 		return
 	var w := ks(main._pname(main._my_id()))
 	var now := Time.get_ticks_msec()
-	if ks_mult(w) < 0.85 and now > ks_hinweis:
+	if ks_mult(w) < 1.02 and now > ks_hinweis:
 		ks_hinweis = now + 60000
-		main.notify_local("Die Kettensäge wird langsamer. [E] pflegen: Kette schärfen, Öl, Sprit.")
-	stotter_t -= delta
-	if float(w[2]) < 0.1 and stotter_t <= 0.0:  # fast leer: stottert und pufft
-		stotter_t = 0.6 + randf() * 0.5
-		var hp: Vector3 = lp.global_position + Vector3(0, 1.2, 0) - lp.global_transform.basis.z * 0.0 + Basis(Vector3.UP, lp.yaw) * Vector3(0.4, 0, -0.8)
-		main.chips(hp, Color(0.25, 0.25, 0.25), 5)
-		main.play_sfx("klack", hp, -8.0, 0.6)
+		main.notify_local("Mit [E] kannst du die Kettensäge pflegen. Dann sägt sie bis zu 10 % schneller.")
 
 
 # ================================================================ Handgriffe (Ich-Sicht + Figur)
@@ -598,7 +591,7 @@ func selftest(fails: Array) -> void:
 	riesen_hits.erase(-99)
 	riesen_hits.erase(-98)
 	# Kettensäge: Abnutzung, Faktor, Pflege (Sprit aus Harz)
-	if absf(ks_mult([1.0, 1.0, 1.0]) - 1.0) > 0.001 or absf(ks_mult([0.0, 1.0, 0.5]) - 0.6) > 0.001 or absf(ks_mult([1.0, 1.0, 0.0]) - 0.5) > 0.001:
+	if absf(ks_mult([1.0, 1.0, 1.0]) - 1.1) > 0.001 or absf(ks_mult([0.0, 1.0, 0.5]) - 1.0667) > 0.001 or absf(ks_mult([0.0, 0.0, 0.0]) - 1.0) > 0.001:
 		fails.append("ks-mult")
 	main.prog.ks = {main._pname(1): [0.2, 0.1, 0.0]}
 	main._give(1, "harz", 1)

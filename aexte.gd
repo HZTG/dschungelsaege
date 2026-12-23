@@ -29,8 +29,8 @@ const SAMMEL := [
 	{"n": "Ur-Axt", "src": "saison", "p": {"dmg": 0.2, "krit": 0.5}},
 	{"n": "Weltenbaum-Axt", "src": "mega", "p": {"dmg": 0.3, "geld": 0.2}},
 ]
-const SRC_TEXT := {"drop": "Fällt manchmal aus Boss-Bäumen", "puzzle": "In den Puzzle-Truhen (4 Truhen knacken)", "ent": "Legendär: vom Wald-Ent",
-	"saison": "Legendär: beim Start einer neuen Saison am Ur-Altar", "mega": "Legendär: wer den Mega-Baum fällt"}
+const SRC_TEXT := {"drop": "Fällt manchmal aus Bossbäumen", "puzzle": "In den Puzzle-Truhen (4 Truhen knacken)", "ent": "Legendär: vom Wald-Ent",
+	"saison": "Legendär: beim Start einer neuen Runde am Ur-Altar", "mega": "Legendär: wer den Mega-Baum fällt"}
 const FORGE_HITS := 5
 
 var tab := 0
@@ -62,7 +62,7 @@ func eq_of(pname: String) -> int:
 
 ## Update 115: in der Hand liegt die eigene Beute-Axt (beute.gd); Sammler-Äxte hängen nur noch an der Wand (+1 % Team)
 func hand_modell(pname: String) -> int:
-	if bool(main.TOOL_TIERS[main.tool_tier()].get("saw", false)):
+	if bool(main.TOOL_TIERS[main.tool_tier()].get("saw", false)) and not main.beute.opa_hand(pname):
 		return -1  # mit der Kettensäge hält man die Säge
 	var m: int = main.beute.modell(pname) if main.beute else -1
 	return m if m >= 0 else eq_of(pname)
@@ -105,7 +105,7 @@ func perk_text(id: int, q := 1.0) -> String:
 func cost_text(c: Dictionary) -> String:
 	var t := []
 	for k in c:
-		t.append("%d %s" % [int(c[k]), main.ITEMS[k].name])
+		t.append("%d %s" % [int(c[k]), main.sache(k, int(c[k]))])
 	return ", ".join(t)
 
 
@@ -212,7 +212,7 @@ func req_gravur(id: int, text: String) -> void:
 # ---------------------------------------------------------------- Aussehen
 
 func mesh(id: int) -> Mesh:
-	return main.glb_mesh(GLB, "SAxt%d" % id)
+	return main.glb_mesh(GLB, "SAxt%d" % id) if id < SAMMEL.size() else main.glb_mesh("res://models/anfang.glb" if id == 20 else "res://models/opasaxt.glb", "OpasAxt" + ("" if id == 20 else str(id - 19)))  # Update 158/163
 
 
 func wall_piece(n: Node3D, collide: bool) -> void:

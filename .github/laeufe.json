@@ -1,1 +1,1 @@
-[{"name":"mh","bild":true,"minuten":25,"args":"--mobile --host --port=7000 --shot --lowq --handymess --fenster=1200x540 --wait=5"},{"name":"mp","bild":true,"minuten":30,"args":"--host --port=7000 --shot --lowq --handymess --wait=5"}]
+[{"name":"schau","bild":true,"minuten":25,"args":"--host --port=7000 --shot --lowq --nohud --campschau=handel --winter --wait=20"},{"name":"ueber","bild":true,"minuten":12,"args":"--host --port=7000 --shot --u109check --wait=1"}]

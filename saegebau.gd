@@ -67,7 +67,7 @@ func preis() -> float:
 func kosten_text(cost: Dictionary) -> String:
 	var t2 := []
 	for k in cost:
-		t2.append("%d %s" % [int(cost[k]), main.ITEMS[k].name])
+		t2.append("%d %s" % [int(cost[k]), main.sache(k, int(cost[k]))])
 	return ", ".join(t2)
 
 
@@ -255,18 +255,18 @@ func req_zug() -> void:
 	st["zug"] = n
 	main.prog["saege"] = st
 	if n < ZUEGE:
-		zug_fx.rpc(n, false)
+		zug_fx.rpc(n, false, s)
 		return
 	var alt: float = main.tool_dmg()
 	st["an"] = true
 	main.tool_level = STUFE
 	main._send_team(0, "%s hat die erste KETTENSÄGE angeworfen!" % main._pname(s))
-	zug_fx.rpc(n, true)
+	zug_fx.rpc(n, true, s)
 	main.gh.probe.rpc_id(s, alt, str(main.TOOL_TIERS[main.tool_tier()].name), main.tool_level + 1)
 
 
 @rpc("authority", "call_local", "reliable")
-func zug_fx(n: int, an: bool) -> void:
+func zug_fx(n: int, an: bool, wer := 0) -> void:
 	if root == null:
 		return
 	zug = 1.0
@@ -286,6 +286,9 @@ func zug_fx(n: int, an: bool) -> void:
 	spaene.emitting = true
 	main.float_text(root.to_global(Vector3(0, 1.9, 0)), "WRRRRRAAAAAM!", Color(1.0, 0.6, 0.15), 110)
 	main._shake_near(root.global_position, 0.5, 25.0)
+	if wer == main._my_id() and main.anfang.saege(root):  # Update 158: für den, der gezogen hat, die große Szene
+		zeigen()
+		return
 	await get_tree().create_timer(1.6).timeout
 	main.play_sfx("fanfare", null)
 	main.confetti_at(root.to_global(Vector3(0, 2.0, 0)))

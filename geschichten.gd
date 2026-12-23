@@ -28,7 +28,7 @@ const KAPITEL := [
 	[1, "Kapitel 1: Die erste Axt", "Vor langer Zeit kam ein Holzfäller in den Dschungel. Er hatte nur eine stumpfe Axt und einen riesigen Bart. Die Affen lachten ihn aus. Aber er fällte Baum um Baum, baute ein Feuer und dann ein Lager. So fing alles an: genau hier, wo wir jetzt sitzen."],
 	[5, "Kapitel 2: Der Affen-König", "Je tiefer er kam, desto frecher wurden die Affen. Sie hatten einen König, der auf einem Berg aus Bananen saß. Der Holzfäller brachte ihm Geschenke, und der König lachte so laut, dass Kokosnüsse von den Palmen fielen. Seitdem sind sie Freunde. Meistens."],
 	[10, "Kapitel 3: Der wandernde Baum", "Eines Nachts hörte er Schritte. Ein Baum lief durch den Wald! Der alte Ent bewacht die Mitte des Dschungels. Er ist nicht böse, nur sehr, sehr müde. Wer ihn fällt, bekommt seinen Segen, sagt man."],
-	[15, "Kapitel 4: Das goldene Blatt", "Hinter dem Vulkan fand er Ruinen und einen Altar aus Stein. Darüber schwebte ein goldenes Blatt. Wer den Dschungel einmal ganz fällt, darf es berühren, und alles fängt von vorne an. Nur stärker. Das nennen wir eine neue Saison."],
+	[15, "Kapitel 4: Das goldene Blatt", "Hinter dem Vulkan fand er Ruinen und einen Altar aus Stein. Darüber schwebte ein goldenes Blatt. Wer den Dschungel einmal ganz fällt, darf es berühren, und alles fängt von vorne an. Nur stärker. Das nennen wir eine neue Runde."],
 	[20, "Kapitel 5: Der Mega-Baum", "Ganz im Norden steht der Mega-Baum. Seine Krone kratzt am Himmel. Er wehrt sich mit Wurzeln und Nüssen, aber er ist nicht gemein: Er will nur sehen, ob ihr zusammenhaltet. Ich hab ihn nie geschafft. Vielleicht schafft ihr es. Dann steht euer Name auf dem Denkmal."],
 ]
 const TALES := [
@@ -62,7 +62,6 @@ const BADGES := [["anfang", "Erste Schritte", "Zone 2 erreicht"], ["kapitel", "G
 var opa: Node3D
 var opa_lbl: Label3D
 var marks := {}       # Schatz-X Knoten je k
-var bild_tex := {}
 var warte: Node3D     # sternwarte.gd (Update 149)
 var opa_tab := 0
 var tale_i := 0
@@ -395,7 +394,7 @@ func prompt(t: Array) -> String:
 func use(t: Array) -> void:
 	match str(t[1]):
 		"opa":
-			opa_tab = 3 if main.is_night() else 0
+			opa_tab = 4 if main.funktionen.opaaxt.bereit(main._pname(main._my_id())) else (3 if main.is_night() else 0)
 			tale_i = randi() % TALES.size()
 			main.open_overlay("opa")
 		"warte":
@@ -420,7 +419,7 @@ func fill_opa() -> void:
 	main.overlay_title.text = "OPA EWALD"
 	var body: VBoxContainer = main.overlay_body
 	var me: String = main.local_player.player_name if main.local_player else ""
-	g.reiter(body, ["Kapitel", "Auftrag", "Abzeichen", "Lagerfeuer"], opa_tab, func(i: int):
+	g.reiter(body, ["Kapitel", "Auftrag", "Abzeichen", "Lagerfeuer", "Opas Axt"], opa_tab, func(i: int):
 		opa_tab = i
 		main._fill_overlay())
 	match opa_tab:
@@ -449,6 +448,8 @@ func fill_opa() -> void:
 				g.kachel(ra, "f_stern", main.guistil.GOLD, b[1], b[2], [], "card_max" if has else "card_off")
 			main.overlay_title.text = "ABZEICHEN  %d / %d" % [n, BADGES.size()]
 			g.hinweis(body, "Höhlenmalereien %d/8  ·  Schätze %d/8  ·  Sternbilder %d/6" % [main.prog.get("bilder", []).size(), main.prog.get("schaetze", []).size(), main.prog.get("sternbilder", []).size()])
+		4:
+			main.funktionen.opaaxt.fenster(body)
 		3:
 			if not main.is_night():
 				g.kachel(body, "opa", main.guistil.GOLD, "Komm heute Nacht wieder", "Geschichten gibt es, wenn es dunkel ist und das Feuer knistert.", [], "card_off")

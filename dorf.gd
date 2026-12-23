@@ -325,10 +325,6 @@ func target(pos: Vector3) -> Array:
 	return []
 
 
-func _feuer_abend() -> bool:
-	return main.juke != null and main.juke.playing and (main.day_time > 0.74 or main.day_time < 0.22)
-
-
 func preis(f: float) -> float:
 	return f * main.zone_value(main.unlocked_zone) * main.mill_mult()
 
@@ -422,14 +418,16 @@ func req_brief() -> void:
 	br[who] = _tag()
 	main.prog["brief"] = br
 	var txt: String = BRIEFE[randi() % BRIEFE.size()]
+	var dabei := ""
 	if randf() < 0.15:
 		main._give(s, "juwel", 1)
-		txt += "  (Im Umschlag: 1 Tempel-Juwel!)"
+		dabei = "Im Umschlag: 1 Tempel-Juwel!"
 	else:
 		var g := preis(30.0)
 		main.money += g
-		txt += "  (Im Umschlag: %s)" % main.fmt(g)
-	main._tell(s, "POST: " + txt)
+		dabei = "Im Umschlag: %s Geld" % main.fmt(g)
+	var von: Array = main.funktionen.campleute.brief(who)  # Update 159: wem ihr geholfen habt, der schreibt
+	main.funktionen.campleute.zustellen(s, von if not von.is_empty() else ["Die Tukan-Post", txt], dabei)
 	main.sync_prog.rpc(main.prog)
 
 
@@ -765,6 +763,8 @@ func spielt(k: String) -> bool:
 
 
 func da(k: String) -> bool:
+	if main.funktionen and main.funktionen.bandtour.faehrt():  # Update 170: sitzt im Bandwagen
+		return false
 	return k != "fine" or main.unlocked_zone >= FINE_ZONE
 
 
@@ -819,7 +819,7 @@ func _gesicht(n: Node3D) -> float:
 
 func _buehne_tick() -> void:
 	var r := reihe()
-	var key := str(r) + str(main.prog.get("band_aus", [])) + str(main.unlocked_zone >= FINE_ZONE) + str(anker_xf())
+	var key := str(r) + str(main.prog.get("band_aus", [])) + str(main.unlocked_zone >= FINE_ZONE) + str(anker_xf()) + str(da("fritz"))
 	if key == b_key:
 		return
 	for k in REIHE:
