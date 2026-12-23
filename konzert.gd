@@ -664,7 +664,7 @@ func posen() -> void:
 			l.n.position = l.ziel
 			l.warte = 0.0
 		stand("vorband", 0.0, 1, 0.1, 0)
-		_kamera(feuer() + Vector3(-0.6, 3.5, -0.6), feuer() + Vector3(-4.9, 0.6, -5.6))
+		_kamera(feuer() + Vector3(-6.2, 2.5, -0.6), feuer() + Vector3(-4.3, 0.7, -5.6))
 		await get_tree().create_timer(7.0).timeout])
 	ma.shot_posen.append(["kz_haupt", func():
 		stand("haupt", 0.0, 1, 0.75, 0)

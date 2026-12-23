@@ -89,7 +89,7 @@ func pfad_punkt(k: int, r: float) -> Vector3:
 	return main._flat(main.CENTER) + Vector3(cos(a), 0, sin(a)) * r
 
 
-## Wo die Bühne am Rastlager steht: gegenüber auf der anderen Seite vom Pfad, dort, wo die wenigsten Bäume sind. +X zeigt zur Band
+## Wo die Bühne am Rastlager steht: gegenüber auf der anderen Seite vom Pfad, möglichst genau davor (Bäume machen Platz). +X zeigt zur Band
 var _orte := {}
 
 func buehnen_ort(z: int) -> Transform3D:
@@ -112,7 +112,7 @@ func buehnen_ort(z: int) -> Transform3D:
 		if quer.dot(rast - p) > 0.0:
 			quer = -quer
 		var xf := Transform3D(Basis(Vector3.UP, atan2(-quer.z, quer.x)), p + quer * 0.8)
-		var s: float = baeume_in(xf, FELD).size() + absf(ab) * 0.15
+		var s := absf(ab)
 		var mp: Vector3 = fk.musikanten.pos(z)
 		var mitte: Vector3 = xf * Vector3(3.0, 0, 0)
 		if mp != Vector3.INF and mp.distance_to(mitte) < 12.0 or mitte.distance_to(main._flat(fk.zonenleute.ort(z).p)) < 12.0:
