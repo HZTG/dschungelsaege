@@ -273,7 +273,7 @@ class Versteck extends "res://verb_ding.gd":
 	const KLOPS := Vector3(-3.35, 0.72, 1.3)
 	const LEITER := Vector3(3.6, 0, 2.5)
 	const AFFE := ["Herr Klops sagt nichts. Er ist aus Stoff.", "Herr Klops schaut dich an. Er hat lange gewartet.", "Herr Klops riecht nach Keks.", "Auf seinem Schild steht: Bester Freund von Ewald."]
-	const LIED := [0, 4, 7, 12, 11, 7, 4, 7, 5, 9, 12, 9, 7, 4, 2, 0]
+	const LIED := [12, 7, 11, 7, 9, 4, 5, 9, 7, 2, 5, 4, 2, 7, 4, 0]
 	var deckel: Node3D
 	var gold: MeshInstance3D
 	var flieger: Array = []

@@ -207,7 +207,7 @@ class Hohl extends "res://ecke.gd":
 
 ## Sehr selten, einmal je Welt: Er klingelt, wenn jemand kommt. Schütteln spielt das ganze Lied.
 class Gold extends "res://ecke.gd":
-	const LIED := [1.0, 1.25, 1.5, 2.0, 1.5, 1.25, 1.333, 1.667, 2.0, 1.667, 1.5, 2.0]
+	const LIED := [1.0000, 1.3348, 1.0000, 1.4983, 1.0000, 1.6818, 2.0000, 1.7818, 1.6818, 1.4983, 1.3348, 1.1225]     # Anfang von "Hin und her", eine Quinte höher
 	const WO := [[40.0, 2.5, 4.9], [28.0, 1.5, 4.3], [160.0, 2.3, 5.3], [270.0, 2.6, 4.7], [285.0, 1.7, 4.0]]
 	var glocken: Array = []
 	var klingt := 0.0

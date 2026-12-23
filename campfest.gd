@@ -39,7 +39,7 @@ func feiern(titel: String, g: bool) -> void:
 		return
 	los.rpc(titel, g)
 	if g and not main.band_pause() and (not main.juke.playing or main.juke.auto):
-		var lied: Dictionary = main.juke.SONGS[3]  # When the Saints
+		var lied: Dictionary = main.juke.SONGS[7]  # Alle hüpfen, Baum fällt
 		main.play_song_z.rpc(lied.t, main.juke.SATZ.packen(main.juke.text_notes(lied.n, lied.bpm)), "Fritz", 0)
 
 

@@ -541,7 +541,7 @@ class Theater extends "res://runde_basis.gd":
 class Klang extends "res://runde_basis.gd":
 	const STUFEN := 32
 	const AB := 22.5              # Winkel der ersten Stufe
-	const LIED := [0, 2, 4, 0, 0, 2, 4, 0, 4, 5, 7, 4, 5, 7, 7, 9, 7, 5, 4, 0, 7, 9, 7, 5, 4, 0, 0, -5, 0, 0, -5, 0]     # "Bruder Jakob": genau 32 Töne
+	const LIED := [-5, 0, -5, 2, -5, 4, 7, 5, 4, 2, 0, -3, -5, 2, -5, 4, -5, 5, 7, 5, 4, 2, 0, 4, 9, 12, 11, 7, 9, 5, 2, 0]     # "Hin und her", das Lied des Spiels: genau 32 Töne
 	const GLOCKE := Vector3(0, 11.9, 0.6)
 	var stufen: Array = []
 	var druck := PackedFloat32Array()

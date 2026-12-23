@@ -13092,7 +13092,7 @@ func _shot() -> void:
 		local_player.yaw = atan2(ff.x, ff.z)
 		local_player.pitch = -0.28
 		var sd: Dictionary = juke.SONGS[3]
-		req_song("Ode an die Freude", juke.text_notes(juke.SONGS[2].n, 140))
+		req_song(juke.SONGS[2].t, juke.text_notes(juke.SONGS[2].n, juke.SONGS[2].bpm))
 		req_song(sd.t, juke.text_notes(sd.n, sd.bpm))
 		if "--u78" in args:  # Update 78: auf dem Mitspiel-Platz, Notenbahn laeuft
 			local_player.position = dorf.spot_pos() + Vector3(-3.0, 0.5, 0)
@@ -13789,7 +13789,7 @@ func _shot() -> void:
 				gh.karte_auf(1, ["juwel", "schwung", "melonen"])
 		await get_tree().create_timer(1.2).timeout
 	if "--u78lane" in args:  # Update 78: Notenbahn kurz vor dem Bild starten
-		play_song("Ode an die Freude", juke.text_notes(juke.SONGS[2].n, 140), "Test")
+		play_song(juke.SONGS[2].t, juke.text_notes(juke.SONGS[2].n, juke.SONGS[2].bpm), "Test")
 		dorf.starte()
 		dorf.shot_now = int(dorf.m_noten[3][0]) - 600  # Bild-Rechner ist langsam: Zeit fuer die Bahn einfrieren
 		dorf.m_noten[0][2] = 1
@@ -16449,7 +16449,7 @@ func lieder_liste(knopf: String, cb: Callable, mehr := []) -> void:
 			var grid: GridContainer = guistil.raster(overlay_body)
 			for sd in juke.SONGS:
 				var d: Dictionary = sd
-				_song_card(grid, d.t, "Fritz kann es auswendig", knopf, func(): cb.call(d.t, juke.text_notes(d.n, d.bpm)))
+				_song_card(grid, tr(d.t), tr(d.wie), knopf, func(): cb.call(d.t, juke.text_notes(d.n, d.bpm)))
 		1:
 			guistil.kachel(overlay_body, "f_buch", guistil.GOLD, "Eigene Musik", "Zieh eine Datei ins Spielfenster.\n[b].mid[/b] spielt Fritz, [b].mp3[/b] und [b].ogg[/b] spielt das Radio.",
 				[["Ordner öffnen", true, func(): OS.shell_open(ProjectSettings.globalize_path(juke.DIR))]], "card", -1, true)

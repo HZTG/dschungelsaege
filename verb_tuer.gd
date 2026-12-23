@@ -469,8 +469,8 @@ class Murmel extends Hof:
 class Karussell extends Hof:
 	const SCHEIBE_R := 3.4
 	const KURBEL := 150.0
-	const LIED := [7, 9, 7, 5, 4, 0, 0, 2, -5, -5, 4, 0, 0, 7, 9, 7, 5, 4, 0, 0, 2, -5, -5, 0, 0, 0]      # "O du lieber Augustin" (um 1800)
-	const DAUERN := [1.5, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1.5, 0.5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+	const LIED := [0, 4, 7, 12, 7, 9, 7, 5, 4, 2, 5, 7, 11, 9, 7, 5, 2, 0, 4, 9, 7, 4, 5, 4, 2, 0]      # eigener Karussell-Walzer (Update 187)
+	const DAUERN := [1, 1, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 3]
 	var scheibe: Node3D
 	var tiere: Array = []
 	var affen: Array = []

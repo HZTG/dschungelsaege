@@ -1,6 +1,6 @@
 extends Node
 ## v17: Fritz' Jukebox. Spielt Melodien als gezupfte Gitarre (Karplus-Strong, im Spiel erzeugt).
-## Lieder: eingebaute (gemeinfreie) Melodien als Text, eigene MIDI-Dateien in user://lieder/,
+## Lieder: eigene Lieder als Text, eigene MIDI-Dateien in user://lieder/,
 ## und eine Online-Bibliothek (lieder/index.json im GitHub-Repo), die mit 1 Klick geladen wird.
 
 const LIB_URL := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/lieder/"
@@ -8,15 +8,8 @@ const DIR := "user://lieder/"
 const RATE := 32000
 const SATZ := preload("res://bandsatz.gd")
 
-## Text-Format: "NoteOktave-Dauer", Dauer in Schlaegen (Viertel), R = Pause. Ohne Dauer = 1 Schlag.
-const SONGS := [
-	{"t": "Alle meine Entchen", "bpm": 150, "n": "C4 D4 E4 F4 G4-2 G4-2 A4 A4 A4 A4 G4-4 A4 A4 A4 A4 G4-4 F4 F4 F4 F4 E4-2 E4-2 D4 D4 D4 D4 C4-4"},
-	{"t": "Bruder Jakob", "bpm": 130, "n": "C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4-2 E4 F4 G4-2 G4-0.5 A4-0.5 G4-0.5 F4-0.5 E4 C4 G4-0.5 A4-0.5 G4-0.5 F4-0.5 E4 C4 C4 G3 C4-2 C4 G3 C4-2"},
-	{"t": "Ode an die Freude", "bpm": 140, "n": "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4-1.5 D4-0.5 D4-2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4-1.5 C4-0.5 C4-2 D4 D4 E4 C4 D4 E4-0.5 F4-0.5 E4 C4 D4 E4-0.5 F4-0.5 E4 D4 C4 D4 G3-2 E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 D4-1.5 C4-0.5 C4-2"},
-	{"t": "When the Saints", "bpm": 170, "n": "R C4 E4 F4 G4-4 R C4 E4 F4 G4-4 R C4 E4 F4 G4-2 E4-2 C4-2 E4-2 D4-4 R E4 D4 C4-3 C4 E4-2 G4-2 G4 F4-3 R E4 F4 G4-2 E4-2 C4-2 D4-2 C4-4"},
-	{"t": "Drunken Sailor", "bpm": 150, "n": "A4-0.5 A4-0.5 A4-0.5 A4-0.5 A4-0.5 D4-0.5 F4-0.5 A4-0.5 G4-0.5 G4-0.5 G4-0.5 G4-0.5 G4-0.5 C4-0.5 E4-0.5 G4-0.5 A4-0.5 A4-0.5 A4-0.5 A4-0.5 A4-0.5 B4-0.5 C5-0.5 D5-0.5 C5-0.5 A4-0.5 G4-0.5 E4-0.5 D4-2 A4 A4 A4-0.5 A4-0.5 D4-0.5 F4-0.5 A4 G4 G4 G4-0.5 G4-0.5 C4-0.5 E4-0.5 G4 A4 A4 A4-0.5 A4-0.5 B4-0.5 C5-0.5 D5 C5-0.5 A4-0.5 G4-0.5 E4-0.5 D4-2"},
-	{"t": "Dschungel-Blues (Fritz)", "bpm": 110, "n": "A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 G4 A4-2 G4-0.5 E4-0.5 D4 C4-0.5 A3-1.5 R-2 A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 G4 C5-1.5 A4-0.5 G4 E4 D4-0.5 C4-0.5 A3-3 E4-0.5 G4-0.5 A4 A4-0.5 G4-0.5 E4 D4-0.5 C4-0.5 D4 E4-2 A3-0.5 C4-0.5 D4-0.5 D#4-0.5 E4 D4-0.5 C4-0.5 A3-3"},
-]
+## Update 187: nur noch eigene Lieder, komponiert in art/klang/lieder.py. Jedes hat Strophe, Refrain, Brücke und alle sieben Stimmen.
+static var SONGS: Array = preload("res://bandlieder.gd").SONGS
 
 var main: Node
 var cache := {}            # MIDI-Note -> AudioStreamWAV
@@ -437,28 +430,61 @@ func _process(_delta: float) -> void:
 
 # ---------------------------------------------------------------- Lieder einlesen
 
+## Text-Format: "NoteOktave-Dauer" oder "MIDI-Nummer-Dauer", Dauer in Schlägen (Viertel), R = Pause. Ohne Dauer = 1 Schlag.
+## Für ganze Sätze dazu: "@Stimme:Instrument" (neue Stimme ab Schlag 0, Stimme 9 = Schlagzeug), "%Zähler:Schlag" (Takt in Vierteln, Länge
+## eines Schlags), "!Anschlag", "Z-Dauer" (Uhr zurück), "~" hinter der Note (Uhr bleibt stehen, der nächste Ton klingt dazu)
 static func text_notes(txt: String, bpm: float) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	var beat := 60000.0 / bpm
 	var t := 0.0
+	var ende := 0.0
 	var names := {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+	var takt := 4.0
+	var schlag := 1.0
+	var stimme := 0
+	var prog := 0
+	var vel := 0
 	for tok in txt.split(" ", false):
-		var parts := tok.split("-")
+		match tok[0]:
+			"@":
+				stimme = int(tok.substr(1).get_slice(":", 0))
+				prog = int(tok.get_slice(":", 1))
+				t = 0.0
+				continue
+			"%":
+				takt = maxf(1.0, float(tok.substr(1).get_slice(":", 0)))
+				schlag = maxf(0.5, float(tok.get_slice(":", 1)))
+				continue
+			"!":
+				vel = clampi(int(tok.substr(1)), 1, 127)
+				continue
+		var parts := tok.trim_suffix("~").split("-")
 		var dur := float(parts[1]) if parts.size() > 1 else 1.0
 		var nm := parts[0]
-		if nm != "R" and names.has(nm[0]):
-			var semi: int = names[nm[0]]
+		if nm == "Z":
+			t = maxf(0.0, t - dur)
+			continue
+		var note := int(nm) if nm.is_valid_int() else -1
+		if names.has(nm[0]):
+			note = names[nm[0]]
 			var rest := nm.substr(1)
 			if rest.begins_with("#"):
-				semi += 1
+				note += 1
 				rest = rest.substr(1)
 			elif rest.begins_with("b"):
-				semi -= 1
+				note -= 1
 				rest = rest.substr(1)
-			out.append_array([12 * (int(rest) + 1) + semi, int(t), int(dur * beat * 0.9)])
-		t += dur * beat
-	for k in ceili(t / beat):  # alle eingebauten Lieder: 4/4, erster Ton auf der Eins
-		out.append_array([SATZ.META | int(k % 4 == 0), int(k * beat), int(beat)])
+			note += 12 * (int(rest) + 1)
+		if note >= 0:
+			var w := note if vel == 0 and stimme == 0 and prog == 0 else SATZ.wort(note, stimme % 9, prog, vel if vel > 0 else 96, stimme == 9)
+			out.append_array([w, int(t * beat), int(dur * beat * 0.9)])
+			ende = maxf(ende, t + dur)
+		if not tok.ends_with("~"):
+			t += dur
+			ende = maxf(ende, t)
+	var je := maxi(1, roundi(takt / schlag))
+	for k in ceili(ende / schlag - 0.01):  # erster Ton auf der Eins
+		out.append_array([SATZ.META | int(k % je == 0) | (2 if schlag == 1.5 else 0), int(k * schlag * beat), int(schlag * beat)])
 	return out
 
 

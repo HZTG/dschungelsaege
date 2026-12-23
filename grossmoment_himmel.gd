@@ -194,7 +194,7 @@ class Axt extends "res://grossmoment.gd":
 ## Es wird still. Vierzehn Sterne fallen auf den Waldweg. Jeder klingt nach, und oben am Himmel setzen sie sich zu einem Baum zusammen.
 class Stille extends "res://grossmoment.gd":
 	const N := 14
-	const LIED := [67, 69, 67, 64, 67, 69, 67, 64, 74, 74, 71, 72, 72, 67]           # "Stille Nacht" (1818, gemeinfrei)
+	const LIED := [67, 71, 72, 74, 67, 72, 74, 76, 79, 76, 72, 74, 71, 72]           # eigenes Schlaflied (Update 187)
 	const DAUERN := [1.5, 0.5, 1.0, 2.6, 1.5, 0.5, 1.0, 2.6, 2.0, 1.0, 2.6, 2.0, 1.0, 2.6]
 	const BILD := [Vector2(0, 11), Vector2(-1.7, 8.6), Vector2(1.7, 8.6), Vector2(-0.9, 8.3), Vector2(0.9, 8.3), Vector2(-3.1, 5.4), Vector2(3.1, 5.4), Vector2(-1.6, 5.1),
 		Vector2(1.6, 5.1), Vector2(-4.6, 1.8), Vector2(4.6, 1.8), Vector2(-0.9, 1.6), Vector2(0.9, 1.6), Vector2(0, -0.6)]
