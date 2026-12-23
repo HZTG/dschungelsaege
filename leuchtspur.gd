@@ -131,7 +131,7 @@ func _suche(start: Vector3) -> Array:
 			for dr in [0.0, -0.45, 0.45, -0.95, 0.95]:
 				var q := p + Vector3(cos(r + dr), 0, sin(r + dr)) * SCHRITT
 				var c: float = main._dist_c(q)
-				if c < main.ZR[z - 1] + 4.0 or c > main.ZR[z] - 4.0 or n.d.frei_halten(q):
+				if c < main.ZR[z - 1] + 9.0 or c > main.ZR[z] - 9.0 or n.d.frei_halten(q):
 					continue
 				var note := minf(_baum_luft(q), 1.4) - absf(dr) * 0.25 + rng.randf() * 0.5
 				if note > best:
@@ -142,7 +142,7 @@ func _suche(start: Vector3) -> Array:
 			r = br
 			p += Vector3(cos(r), 0, sin(r)) * SCHRITT
 			pts.append_array([snappedf(p.x, 0.1), snappedf(p.z, 0.1)])
-		while pts.size() >= SCHRITTE and _baum_luft(Vector3(pts[-2], 0, pts[-1])) < 1.7:  # die Blume braucht Platz
+		while pts.size() >= SCHRITTE and (_baum_luft(Vector3(pts[-2], 0, pts[-1])) < 1.7 or main._on_trail(Vector3(pts[-2], 0, pts[-1]), 4.0)):  # die Blume braucht Platz und steht nie auf einem Weg
 			pts.resize(pts.size() - 2)
 		if pts.size() >= SCHRITTE:
 			return pts
@@ -339,6 +339,8 @@ func selbsttest() -> Array:
 			if main.zone_at(Vector3(pts[i], 0, pts[i + 1])) != z or _baum_luft(Vector3(pts[i], 0, pts[i + 1])) < 0.0:
 				f.append("spur läuft falsch z%d" % z)
 				break
+		if main._on_trail(Vector3(pts[-2], 0, pts[-1]), 3.0):
+			f.append("spur Blume auf dem Weg z%d" % z)
 		if z == 6 or ok == 1:
 			fach()["pts"] = pts
 	if ok < 2:
