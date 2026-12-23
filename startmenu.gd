@@ -341,7 +341,7 @@ func _welt_seite() -> void:
 		main.guistil._label(links, WELTEN.wann(k.zeit), 19, main.guistil.INK, true)
 		var u: Array = [_wo(k), WELTEN.dauer(k.spielzeit)].filter(func(t): return t != "").map(func(t): return tr(t))
 		main.guistil._label(links, "  ·  ".join(u), 16, main.guistil.INK).auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-		_knopf(z, "Wirklich zurück?" if sicher == a.nr else "Zurück", 18, 50, func():
+		_knopf(z, "Wirklich zurück?" if sicher == a.nr else "Dahin zurück", 18, 50, func():
 			if sicher != a.nr:
 				_fragen(a.nr)
 				return
@@ -442,7 +442,7 @@ func bericht() -> void:
 ## Handy: Godot weiß nicht, ob WLAN da ist. Also einmal fragen, mit Größe; die Antwort gilt für alle Updates danach.
 func update_frage() -> void:
 	var gr := await _update_groesse()
-	if main.in_game or main.update_laeuft or seite == "bericht":
+	if main.in_game or main.update_laeuft:
 		return
 	var v: VBoxContainer = seiten.update
 	_leer(v)
@@ -452,7 +452,7 @@ func update_frage() -> void:
 	if not schon:
 		_knopf(v, "Updates immer gleich laden", 20, 58, func(): _update_antwort(1, true))
 	_knopf(v, "Jetzt nicht", 20, 58, func(): _update_antwort(2, false)).theme_type_variation = "GhostButton"
-	if schon:  # er wollte selbst entscheiden: nur ein Knopf, keine Tafel im Weg
+	if schon or seite == "bericht":  # er wollte selbst entscheiden: nur ein Knopf, keine Tafel im Weg
 		knoepfe.update.visible = true
 		return
 	zeig("update")

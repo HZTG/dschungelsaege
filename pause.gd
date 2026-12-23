@@ -18,6 +18,8 @@ var lan_ms := 0
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	multiplayer.peer_connected.connect(func(_id): setzen(false))
+	if "--pausetest" in OS.get_cmdline_user_args():  # Host hält an, ein zweites Spiel tritt bei
+		_beitritt_test()
 
 
 func _exit_tree() -> void:
@@ -206,14 +208,16 @@ func selbsttest() -> Array:
 		await get_tree().process_frame
 	if wecker[0] or main.autosave_acc != t0 or main.day_time != tag:
 		f.append("pause-steht %s %s" % [wecker, main.autosave_acc - t0])
-	multiplayer.peer_connected.emit(-7)  # jemand kommt dazu: läuft im selben Moment weiter
+	var gast: Node = main._spawn_player(99)  # jemand kommt dazu: läuft weiter, auch mit offenem Fenster
+	await get_tree().process_frame
+	await get_tree().process_frame
 	if an or get_tree().paused or Engine.time_scale != 1.0:
-		f.append("pause-beitritt")
-	if main.players_node.has_node("-7"):
-		await get_tree().process_frame
-		if an:  # zu zweit bleibt sie laufen, auch mit offenem Fenster
-			f.append("pause-zu-zweit")
-		multiplayer.peer_disconnected.emit(-7)
+		f.append("pause-zu-zweit")
+	gast.free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not an:
+		f.append("pause-wieder-allein")
 	main.open_overlay("")
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -247,6 +251,7 @@ func posen() -> void:
 			main.get_window().size = gr
 			main.welten.bild_ms = -main.welten.BILD_ALLE_MS
 			erlaubt = true
+			main.einst_tab = -1
 			main.open_overlay(FENSTER)
 			for i in 40:
 				await get_tree().process_frame
@@ -262,3 +267,15 @@ func posen() -> void:
 	main.shot_posen.append(["feststecken", func():
 		main.local_player.global_position = main._polar(1, 1.0, 0.5)
 		feststecken()])
+
+
+func _beitritt_test() -> void:
+	await get_tree().create_timer(6.0).timeout
+	erlaubt = true
+	main.open_overlay(FENSTER)
+	for i in 5:
+		await get_tree().process_frame
+	print("PAUSETEST steht ", an, " ", get_tree().paused)
+	while an:
+		await get_tree().process_frame
+	print("PAUSETEST läuft wieder, Spieler ", main.players_node.get_child_count(), " Fenster ", main.overlay_kind)

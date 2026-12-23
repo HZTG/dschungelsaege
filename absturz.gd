@@ -107,7 +107,7 @@ static func fehlerzeilen(protokoll: String) -> Array:
 
 ## Ordner, Adressen, Codes und Namen raus
 static func sauber(t: String, geheim: Array) -> String:
-	for r in [["(?i)[a-z]:[\\\\/](?:[^\\\\/\\n:*?\"<>|]+[\\\\/])*", ""], ["(?<![\\w:/.])/(?:[^/\\n:]+/)+", ""], ["user://[^\\s'\")]*", "(Spielordner)"],
+	for r in [["(?i)\\b[a-z]:[\\\\/](?!/)(?:[^\\\\/\\n:*?\"<>|]+[\\\\/])*", ""], ["(?<![\\w:/.])/(?:[^/\\n:]+/)+", ""], ["user://[^\\s'\")]*", "(Spielordner)"],
 			["\\b\\d{1,3}(?:\\.\\d{1,3}){3}\\b(?!\\.)", "(Adresse)"], ["\\b(?:[0-9a-fA-F]{1,4}:){3,7}[0-9a-fA-F]{0,4}", "(Adresse)"], ["\\b[A-Z0-9]{3}-[A-Z0-9]{3,4}\\b", "(Code)"]]:
 		t = RegEx.create_from_string(r[0]).sub(t, r[1], true)
 	for g in geheim:
@@ -120,7 +120,7 @@ static func sauber(t: String, geheim: Array) -> String:
 
 func selbsttest() -> Array:
 	var f := []
-	var log_text := "Menü: hallo\nERROR: Kaputt bei C:\\Users\\Max Muster\\AppData\\Roaming\\Godot\\x.gd\nSCRIPT ERROR: Lena fehlt\n   at: tun (res://main.gd:12)\nERROR: Kaputt 192.168.2.10 KQ3-7XBA /home/max/spiel/y.gd user://foto Max.jpg\nSCRIPT ERROR: Lena fehlt\n[1] error(-1): no debug info"
+	var log_text := "Menü: hallo\nERROR: Kaputt bei C:\\Users\\Max Muster\\AppData\\Roaming\\Godot\\x.gd\nSCRIPT ERROR: Lena fehlt\n   at: tun (res://main.gd:12)\nERROR: Kaputt 192.168.2.10 KQ3-7XBA /home/max/spiel/y.gd user://foto Max.jpg\nSCRIPT ERROR: Lena fehlt\n[17] error(-1): no debug info"
 	var z := fehlerzeilen(log_text)
 	var t := sauber("\n".join(z), ["Lena", "", "Max"])
 	if z.size() != 5 or not "res://main.gd:12" in t:

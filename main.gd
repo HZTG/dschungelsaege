@@ -896,6 +896,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if not mobile:
 				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		else:
+			einst_tab = -1  # Update 158: Esc zeigt zuerst die Pause
 			open_overlay("einstellungen")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("copy_ip") and multiplayer.is_server():
@@ -10092,7 +10093,7 @@ const BIND_NAMES := [["move_forward", "Vorwärts"], ["move_back", "Rückwärts"]
 	["inventory", "Inventar"], ["build", "Bauen"], ["view", "Ansicht wechseln"], ["hud_weg", "Anzeigen aus / an"], ["ping", "Markieren / Helfer rufen"], ["photo", "Foto"],
 	["save", "Speichern"], ["copy_ip", "Code kopieren"], ["mount", "Reittier"], ["haken", "Enterhaken"], ["stamm", "Stamm werfen"], ["ab_wirbel", "Wirbelwind"], ["ab_abprall", "Abprall-Axt"], ["ab_sog", "Holz-Sog"], ["ab_stampf", "Erdstampfer"], ["ab_wut", "Holzfäller-Wut"], ["ab_riese", "Riesen-Axt"], ["werfen", "Axt werfen"], ["tagebuch", "Tagebuch"], ["weltkarte", "Weltkarte"], ["lupe", "Zoom (halten)"], ["team", "Team / Emotes"], ["juwelen", "Juwelen umstecken"], ["holztafel", "Holztafel"]]
 var rebinding := ""
-var einst_tab := 0        # offener Reiter in den Einstellungen
+var einst_tab := 0        # offener Reiter in den Einstellungen, -1 = Pause (nur im Spiel)
 
 
 func _event_name(ev: InputEvent) -> String:
@@ -10171,10 +10172,20 @@ func _input(event: InputEvent) -> void:
 func _fill_settings() -> void:
 	overlay_title.text = "EINSTELLUNGEN"
 	var namen := ["Grafik", "Klang", "Steuerung" if mobile else "Maus", "Anzeige", "Komfort", "Hilfe" if mobile else "Tasten"]
-	guistil.reiter(overlay_body, namen, einst_tab, func(i: int):
-		einst_tab = i
+	var vorn := int(in_game and pause != null)
+	einst_tab = maxi(einst_tab, -vorn)
+	if vorn:
+		namen.push_front("Pause")
+	guistil.reiter(overlay_body, namen, einst_tab + vorn, func(i: int):
+		einst_tab = i - vorn
 		rebinding = ""
 		_fill_overlay())
+	if einst_tab < 0:
+		overlay_title.text = "PAUSE" if pause.allein() else "MENÜ"
+		pause.fenster(overlay_body)
+		_invite_row(overlay_body)
+		_menue_knoepfe()
+		return
 	var g := VBoxContainer.new()
 	g.add_theme_constant_override("separation", 10)
 	_card(overlay_body).add_child(g)
@@ -10226,9 +10237,11 @@ func _fill_settings() -> void:
 				guistil.absatz(g, "\n".join(touch.HILFE.map(func(h): return "[b]%s[/b]: %s" % [tr(h[0]), tr(h[1])])))
 			else:
 				_tasten_liste(g)
-	if in_game and pause:
-		pause.fenster(overlay_body)  # Update 158
-	_invite_row(overlay_body)
+	if not vorn:
+		_menue_knoepfe()
+
+
+func _menue_knoepfe() -> void:
 	var r := GridContainer.new()
 	r.columns = 3
 	r.add_theme_constant_override("h_separation", 10)
