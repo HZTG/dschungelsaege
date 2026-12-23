@@ -74,6 +74,7 @@ var laden: Node
 var festwiese: Node
 var rivale: Node
 var tierlehre: Node
+var biber: Node
 var zucht: Node              # Update 170: Zuchtgarten
 var rueckspulen: Node       # Update 168: am Kapitel-Pfahl zusehen, wie das Camp gewachsen ist
 var tagesding: Node         # jeden Spieltag eine kleine Überraschung im Camp
@@ -91,7 +92,7 @@ const BUFF_ICON := {"punsch": "item_kokos", "limo": "item_banane", "spezial": "p
 const BUFF_DMG := {"punsch": 1.12, "spezial": 1.1, "baumhaus": 1.1, "zeitung": 1.05, "griff": 1.08, "ruhm": 1.08, "zusammen": 1.04}
 const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1, "ohrwurm": 1.05, "handschlag": 1.03}
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen"]
-const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr", "tierhof", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "zucht", "tierlehre"]  # Update 159, Kontrollbilder: --spass=campmusik,...
+const LEBEN := ["campmusik", "campfest", "campleute", "camptiere", "campjahr", "tierhof", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "zucht", "tierlehre", "biber"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
 func _ready() -> void:
@@ -109,7 +110,7 @@ func _ready() -> void:
 			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
 			["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"],
-			["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
+			["tierhof", "res://tierhof.gd", "Tierweide"], ["bienen", "res://bienen.gd", "Bienenwiese"], ["riesenkunst", "res://riesenkunst.gd", "Riesenkunst"], ["laden", "res://laden.gd", "KleinerLaden"], ["rivale", "res://rivale.gd", "Rivale"], ["festwiese", "res://festwiese.gd", "Festwiese"], ["biber", "res://biber.gd", "Biber"], ["zucht", "res://zucht.gd", "Zuchtgarten"], ["tierlehre", "res://tierlehre.gd", "Tierlehre"]]:  # Update 162
 		var n: Node = load(d[1]).new()
 		n.name = d[2]
 		n.set("main", main)
@@ -242,6 +243,7 @@ const NEUORT_TIPPS := [
 	["laden", "Tipp: Im kleinen Laden kannst du handeln. Ein guter Witz macht Kunden großzügig, zu viel Gier vertreibt sie."],
 	["festwiese", "Tipp: Auf der Festwiese wechseln sich Zirkus und Holzfäller-Wettkampf ab. Die Tafel dort sagt dir, was als Nächstes kommt."],
 	["rivale", "Tipp: Kasimir von Span gibt gern an. Wer seine Aufgaben schafft, merkt irgendwann, dass er eigentlich nett ist."],
+	["biber", "Tipp: Legt den Bibern Holz hin. Jeden Tag bauen sie ein Stück weiter, bis ein richtiger See mit Fischen da ist."],
 	["zucht", "Tipp: Aus zwei verschiedenen Samen wächst im Zuchtgarten ein Baum, den es sonst nirgends gibt."],
 ]
 
@@ -682,14 +684,14 @@ func noch_zu(nm: String) -> int:
 
 func selbsttest() -> Array:
 	var f := []
-	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, zucht, tierlehre]:
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, zucht, biber, tierlehre]:
 		if m.node == null:
 			m.errichten(false)
 			m.set_meta("probe", true)
 	for m in module:
 		f.append_array(m.selbsttest())
 	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
-		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, zucht, tierlehre]:
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, bienen, riesenkunst, laden, festwiese, rivale, zucht, biber, tierlehre]:
 			if m.uhr >= 0.0 and m.has_meta("probe"):
 				orte.erase(m.node)
 				m.node.free()

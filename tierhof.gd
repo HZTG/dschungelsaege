@@ -109,7 +109,7 @@ func _host_takt(dt: float) -> void:
 func nest_suchen() -> Vector3:
 	var z := randi_range(2, clampi(main.unlocked_zone, 2, 9))
 	var zl: Node = fk.zonenleute
-	for i in 160:
+	for i in 500:
 		var q: float = lerpf(main.ZR[z - 1], main.ZR[z], randf_range(0.2, 0.8))
 		var a: float = main.trail_angle(randi() % main.TRAILS, main._eucl_c(main._at_q(0.0, q)))
 		var p: Vector3 = main._flat(main._at_q(a, q)) + Vector3(-sin(a), 0, cos(a)) * randf_range(6.0, 13.0) * (1.0 if randf() < 0.5 else -1.0)

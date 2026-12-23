@@ -220,7 +220,7 @@ func _ort() -> void:
 	fk.teil(node, LGLB, "LadenHaus", Vector3.ZERO)
 	fk.teil(node, LGLB, "LadenMarkise", Vector3.ZERO)
 	for i in 3:
-		fk.teil(node, LGLB, "LadenTeller", TELLER[i])
+		fk.teil(node, LGLB, "LadenTeller", TELLER[i], 0.0, 0.9)
 		var pr: Node3D = fk.teil(node, LGLB, "LadenPreis", TELLER[i] + Vector3(0, 0, -0.38))
 		var l: Label3D = fk.schild(pr, "", Vector3(0, 0.1, -0.018), 20, Color(0.28, 0.16, 0.07))
 		l.visibility_range_end = 14.0
