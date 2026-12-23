@@ -2,7 +2,7 @@ extends "res://ort7.gd"
 ## Leuchtturm (ab Zone 9): brennt nachts mit Harz. Im Camp kreist der Lichtstrahl über den Wald.
 ## Wer nachts draußen ist, bekommt seinen eigenen Strahl: er legt sich vom Turm bis über deinen Kopf und zeigt den Heimweg.
 ## Läufst du im Licht Richtung Camp, bist du 15 % schneller (heim_mult, aus funktionen.speed_mult).
-## [E] am Tank: 2 Harz = 2 Nächte. Daten: main.prog.turm {naechte}
+## [E] am Tank: 2 Harz = 2 Nächte. Daten: main.prog.leuchtturm {naechte}
 
 const LAMPE := Vector3(0, 13.8, 0)
 const TANK := Vector3(1.45, 0.95, -1.75)
@@ -30,7 +30,7 @@ func _init() -> void:
 
 
 func naechte() -> int:
-	return int(main.prog.get("turm", {}).get("naechte", 2))
+	return int(main.prog.get("leuchtturm", {}).get("naechte", 2))
 
 
 func brennt() -> bool:
@@ -114,7 +114,7 @@ func req_harz() -> void:
 		return
 	main.nimm(s, "harz", HARZ)
 	main._send_inv(s)
-	daten("turm")["naechte"] = mini(NAECHTE_MAX, naechte() + 2)
+	daten("leuchtturm")["naechte"] = mini(NAECHTE_MAX, naechte() + 2)
 	main._tell(s, "Der Leuchtturm hat jetzt Harz für %d Nächte." % naechte())
 	main.sync_prog.rpc(main.prog)
 	tank_fx.rpc()
@@ -131,7 +131,7 @@ func tank_fx() -> void:
 func _host(_delta: float) -> void:
 	var dz: float = main.day_time
 	if letzt >= 0.0 and letzt < 0.25 and dz >= 0.25 and dz < 0.4 and naechte() > 0:  # die Nacht ist um
-		daten("turm")["naechte"] = naechte() - 1
+		daten("leuchtturm")["naechte"] = naechte() - 1
 		if naechte() == 0:
 			main._send_team(0, "Der Leuchtturm hat kein Harz mehr. %d Harz bringen ihn wieder zum Leuchten." % HARZ)
 		else:
@@ -213,8 +213,8 @@ func selbsttest() -> Array:
 	var f := []
 	if heim(Vector3(100, 0, 0), Vector3(-4, 0, 0)) != HEIM or heim(Vector3(100, 0, 0), Vector3(4, 0, 0)) != 1.0 or heim(Vector3(20, 0, 0), Vector3(-4, 0, 0)) != 1.0:
 		f.append("leuchtturm heim")
-	var alt = main.prog.get("turm", null)
-	main.prog["turm"] = {"naechte": 2}
+	var alt = main.prog.get("leuchtturm", null)
+	main.prog["leuchtturm"] = {"naechte": 2}
 	var dz: float = main.day_time
 	letzt = 0.24
 	main.day_time = 0.26
@@ -225,16 +225,16 @@ func selbsttest() -> Array:
 	main.day_time = dz
 	letzt = -1.0
 	if alt == null:
-		main.prog.erase("turm")
+		main.prog.erase("leuchtturm")
 	else:
-		main.prog["turm"] = alt
+		main.prog["leuchtturm"] = alt
 	return f
 
 
 func posen() -> void:
 	pose("leuchtturm", Vector3(4.0, 0.5, -17.0), Vector3(0, 7.0, 0), 0.32)
 	pose("leuchtturm_nacht", Vector3(6.0, 0.5, -20.0), Vector3(0, 7.0, 0), 0.3, func():
-		main.prog["turm"] = {"naechte": 4}
+		main.prog["leuchtturm"] = {"naechte": 4}
 		main.day_time = 0.95
 		hell = 1.0)
 	main.shot_posen.append(["leuchtturm_heimweg", func():

@@ -10,7 +10,7 @@ const BREIT := 58.0
 const HOCH := 54.0
 const NAME_MS := 2200
 const PAUSE_MS := 450
-const ESSEN := ["kokos", "melone", "banane", "grillfisch", "gold", "pilz", "goldpilz"]
+const ESSEN := ["kokos", "melone", "banane", "honig", "grillfisch", "gold", "pilz", "goldpilz"]
 const ESSEN_MS := 1200     # so lange dauert das Abbeißen (haende.ESS_DAUER)
 
 var main: Node
