@@ -130,6 +130,7 @@ const PLAN := {
 	"Harzkueche": [-6.9, 328.5, -90.0, 5.4, 4.2, "Harz-Küche", "handwerk"],
 	"WunderGarten": [-15.0, 312.2, 0.0, 8.0, 7.0, "Wunder-Garten", "handel"],
 	"Leuchtturm": [-31.3, 311.4, 0.0, 4.6, 5.5, "Leuchtturm", "handel"],
+	"FreundesPlatz": [-39.1, 312.2, 0.0, 8.0, 7.0, "Freundes-Platz", "handel"],  # Update 161 (team.gd)
 }
 ## Große Hallen (hallen.gd): die Stationen darin stehen in PLAN, jede hat ihre eigene Bucht. [x, z, Drehung, Breite, Tiefe, Schild, Viertel]
 const HALLEN := {
@@ -139,7 +140,6 @@ const HALLEN := {
 }
 ## freie Bauplätze für neue Gebäude: [x, z, Drehung, Breite, Tiefe]
 const FREI := [
-	[-39.1, 312.2, 0.0, 8.0, 7.0],
 	[-47.6, 311.2, 0.0, 6.0, 5.0],
 	[-7.3, 242.6, -90.0, 6.0, 5.0],
 ]

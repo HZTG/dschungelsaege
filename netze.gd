@@ -198,6 +198,7 @@ func _schritt() -> int:
 
 ## Teile zu einem Netz verschmelzen (verteilt: über mehrere Bilder)
 func verschmelzen(mis: Array, verteilt := false) -> Netz:
+	mis = mis.filter(func(x): return is_instance_valid(x))  # inzwischen abgebaut (Zettel, Stände)
 	var n := 0
 	for mi in mis:
 		n += mi.mesh.get_surface_count() if is_instance_valid(mi) and mi.mesh else 0

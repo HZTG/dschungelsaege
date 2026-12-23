@@ -7,6 +7,7 @@ extends RefCounted
 
 const ALTE := 4                # dazu der neueste: fünf
 const ABSTAND := 600           # Sekunden
+const VORWELT := 5             # <pfad>.alt5: die Welt vor dem letzten "Neu anfangen", rückt nie weg
 const NAME_LANG := 24
 
 
@@ -78,7 +79,7 @@ static func gibt_es(pfad: String) -> bool:
 ## Frühere Stände, der jüngste zuerst: [{nr, daten}]
 static func fruehere(pfad: String) -> Array:
 	var out := []
-	for n in range(1, ALTE + 1):
+	for n in range(1, VORWELT + 1):
 		var d := datei_lesen(alt(pfad, n))
 		if not d.is_empty():
 			out.append({"nr": n, "daten": d})
@@ -87,22 +88,26 @@ static func fruehere(pfad: String) -> Array:
 
 ## Holt einen früheren Stand nach vorn. Der jetzige bleibt als früherer Stand liegen.
 static func zurueck(pfad: String, nr: int) -> bool:
-	if nr < 1 or nr > ALTE:
+	if nr < 1 or nr > VORWELT:
 		return false
 	var text := FileAccess.get_file_as_string(alt(pfad, nr))
 	aufraeumen(pfad)
 	if pruefen(text).is_empty() or not _tmp_schreiben(pfad, text):
 		return false
-	festhalten(pfad)
+	if FileAccess.file_exists(pfad):  # ohne neuesten hielte festhalten() die frische .tmp dafür
+		festhalten(pfad)
 	return _um(pfad + ".tmp", pfad)
 
 
 ## Der neueste Stand rückt so weit nach hinten, dass ihn die nächsten Speicherungen nicht gleich ersetzen
 ## (vor "Neu anfangen" und vor dem Zurückholen). Danach gibt es bis zum nächsten Schreiben keinen neuesten.
-static func festhalten(pfad: String) -> void:
+static func festhalten(pfad: String, neue_welt := false) -> void:
 	aufraeumen(pfad)
 	if not FileAccess.file_exists(pfad):
 		return
+	# Zweimal aus Versehen neu angefangen: die länger gespielte Welt bleibt
+	if neue_welt and _spielzeit(pfad) >= _spielzeit(alt(pfad, VORWELT)):
+		DirAccess.copy_absolute(ProjectSettings.globalize_path(pfad), ProjectSettings.globalize_path(alt(pfad, VORWELT)))
 	if FileAccess.file_exists(alt(pfad, 1)) and _abstand(pfad, alt(pfad, 1)) < ABSTAND:
 		_weg(alt(pfad, 1))
 	_platz(pfad, 1)
@@ -121,6 +126,12 @@ static func name_ordnen(t: String) -> String:
 			continue
 		out += c
 	return out.left(NAME_LANG).strip_edges()
+
+
+## Name eines Spielers, auch von fremden Rechnern: höchstens 20 Zeichen, keine eckigen Klammern (die wären in Textfeldern Befehle)
+static func spieler_name(t: String) -> String:
+	var n := name_ordnen(t.left(20)).replace("[", "(").replace("]", ")")
+	return n if n != "" else "Holzfaeller"
 
 
 static func _tmp_schreiben(pfad: String, text: String) -> bool:
@@ -146,6 +157,11 @@ static func _platz(pfad: String, n: int) -> void:
 	_um(alt(pfad, n), alt(pfad, n + 1))
 
 
+static func _spielzeit(pfad: String) -> float:
+	var g = datei_lesen(pfad).get("prog", {})
+	return float(g.get("spielzeit", 0.0)) if g is Dictionary else 0.0
+
+
 static func _abstand(a: String, b: String) -> int:
 	return absi(FileAccess.get_modified_time(a) - FileAccess.get_modified_time(b))
 
@@ -165,7 +181,7 @@ static func selbsttest() -> Array:
 	var f := []
 	var p := "user://speicher_probe.json"
 	var alle := [p, p + ".tmp", p + ".kaputt"]
-	for n in range(1, ALTE + 1):
+	for n in range(1, VORWELT + 1):
 		alle.append(alt(p, n))
 	for x in alle:
 		_weg(x)
@@ -235,9 +251,20 @@ static func selbsttest() -> Array:
 	festhalten(p)
 	if FileAccess.file_exists(p) or int(lesen(p).daten.get("money", -1)) != 104:
 		f.append("speicher-festhalten")
+	# neu angefangen: die alte Welt bleibt, egal wie lange in der neuen gespielt wird
+	schreiben(p, JSON.stringify({"money": 700, "prog": {"spielzeit": 50}}))
+	festhalten(p, true)
+	for i in 7:
+		_platz(p, 1)
+		schreiben(p, JSON.stringify({"money": i, "prog": {"spielzeit": i}}))
+	festhalten(p, true)
+	if not zurueck(p, VORWELT) or geld.call(p) != 700:
+		f.append("speicher-vorwelt")
 	for x in alle:
 		_weg(x)
 	for e in [["  Affen\n\tInsel ", "Affen Insel"], ["../../x", "../../x"], ["\u202eabc\u200b", "abc"], ["a".repeat(99), "a".repeat(NAME_LANG)], ["\n\t", ""]]:
 		if name_ordnen(e[0]) != e[1]:
 			f.append("weltname '%s'" % name_ordnen(e[0]))
+	if spieler_name("[img]x\n[/img]") != "(img)x (/img)" or spieler_name("\u200b") != "Holzfaeller" or spieler_name("ab".repeat(20)).length() != 20:
+		f.append("spielername")
 	return f

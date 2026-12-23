@@ -197,7 +197,7 @@ func schmiede_vorschau() -> void:
 
 
 ## Pausenmenue: deine Figur dreht sich
-func figur(parent: Node) -> void:
+func figur(parent: Node, ausschnitt := 4.0, hoehe := 1.0) -> void:
 	if headless or main.local_player == null or main.local_player.model == null:
 		return
 	var copy: Node3D = main.local_player.model.duplicate()
@@ -205,7 +205,7 @@ func figur(parent: Node) -> void:
 	copy.visible = true  # in der Ich-Sicht ist die eigene Figur aus
 	var root := Node3D.new()
 	root.add_child(copy)
-	var c := preview(parent, root, Vector2(260, 180), 4.0, 1.5, 1.0)
+	var c := preview(parent, root, Vector2(260, 180), ausschnitt, 1.5, hoehe)
 	c.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 

@@ -685,6 +685,8 @@ func _ready() -> void:
 		station_pos[k] = LP.station(k)
 		station_rot[k] = LP.dreh(k)
 	_init_market()
+	if multiplayer.multiplayer_peer == null:  # zurück aus einem Spiel: wie beim ersten Start, sonst meldet Godot im Menü jedes Bild einen Fehler
+		multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	var t0 := Time.get_ticks_msec()
 	_build_world()
 	print("Welt gebaut in ", Time.get_ticks_msec() - t0, " ms")
@@ -5739,6 +5741,7 @@ func _update_goal() -> void:
 			"Psst... jede zweite Nacht ist Laternen-Nachtmarkt auf dem Festplatz. Ronnys Cousins verkaufen Tee, Sternstaub und Wunder-Kisten."]
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
+		tips.append_array(preload("res://team.gd").TIPPS)  # Update 161
 		if mobile:  # Update 71: Handy-Tipps
 			tips = touch.TIPPS + tips.filter(func(x): return not "kleine Karte unten rechts" in x)  # Tasten übersetzt sprache.fuer_finger()
 		# Update 84 (Adrian: unuebersichtlich): wechselnde Tipps nur kurz einmal pro Minute statt dauernd
@@ -6310,7 +6313,7 @@ func _lan_tick(delta: float) -> void:
 		var ip := lan_in.get_packet_ip()
 		var d = JSON.parse_string(pkt.get_string_from_utf8())
 		if typeof(d) == TYPE_DICTIONARY and d.get("g", "") == "dschungelsaege":
-			lan_games[ip] = [str(d.get("n", "?")).left(20), int(d.get("p", 1)), str(d.get("c", "")).left(8), int(d.get("v", 0)), Time.get_ticks_msec()]
+			lan_games[ip] = [SPEICHER.spieler_name(str(d.get("n", "?"))), int(d.get("p", 1)), str(d.get("c", "")).left(8), int(d.get("v", 0)), Time.get_ticks_msec()]
 	for ip in lan_games.keys():
 		if Time.get_ticks_msec() - int(lan_games[ip][4]) > 4000:
 			lan_games.erase(ip)
@@ -6371,7 +6374,7 @@ func _upnp_work() -> void:
 
 
 func _upnp_done(ip: String, u: UPNP) -> void:
-	if upnp_thread:
+	if upnp_thread and upnp_thread.is_started():
 		upnp_thread.wait_to_finish()
 		upnp_thread = null
 	upnp_obj = u
@@ -6407,9 +6410,7 @@ func _on_connected() -> void:
 
 
 func _start_game() -> void:
-	my_name = name_edit.text.strip_edges()
-	if my_name == "":
-		my_name = "Holzfaeller"
+	my_name = SPEICHER.spieler_name(name_edit.text)
 	in_game = true
 	day_time = 0.3  # jede Runde beginnt morgens (das Menü steht auf Abend)
 	my_skin = skin_pick.selected
@@ -6541,8 +6542,12 @@ func req_hello(v: int, pname: String) -> void:
 	if not multiplayer.is_server():
 		return
 	var id := multiplayer.get_remote_sender_id()
+	var p := _player(id)
+	if p == null or p.has_meta("hallo"):  # jeder stellt sich genau einmal vor
+		return
+	p.set_meta("hallo", true)
 	if v != VERSION:
-		var wer := pname.strip_edges().left(20)
+		var wer: String = SPEICHER.spieler_name(pname)
 		if v < VERSION:
 			kicked.rpc_id(id, "Du hast noch Version %d, dein Freund hat schon Version %d. Mach das Spiel ganz zu und starte es neu, dann lädt es das Update." % [v, VERSION])
 			notify_local("%s kann nicht rein: noch Version %d, du hast Version %d. Das Spiel dort neu starten!" % [wer, v, VERSION])
@@ -6554,8 +6559,9 @@ func req_hello(v: int, pname: String) -> void:
 			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
 				multiplayer.multiplayer_peer.disconnect_peer(id))
 		return
-	netzwelt.gast_da(id, pname.left(20))
-	_restore_inv(id, pname.left(20))
+	pname = SPEICHER.spieler_name(pname)
+	netzwelt.gast_da(id, pname)
+	_restore_inv(id, pname)
 
 
 @rpc("authority", "reliable")
@@ -15017,7 +15023,7 @@ func req_upg(k: String) -> void:
 	if meinbaum:
 		meinbaum.gekauft(_pname(_sender()), k)  # Update 102: dein Baum bekommt einen Kristall
 		sync_prog.rpc(prog)
-	rueckgabe.merken(_sender(), k, price, u(k) % 5 == 0)
+	rueckgabe.merken(_sender(), rueckgabe.KARTE + k, price, u(k) % 5 == 0)
 	buy_fx.rpc("upg")
 	haende.kauf.rpc_id(_sender(), "upg")  # Update 106
 	_send_team(0, "%s: %s Stufe %d" % [_pname(_sender()), UPGRADES[k][1], u(k)])
@@ -15058,12 +15064,13 @@ func _fill_upgrades() -> void:
 const MAX_LVL := 50
 
 
-const XP_KNICK := 18      # Update 158: ab hier nur noch +0,5 % je Level (vorher ab 20 je +2,5 %), Ziel: Mega-Baum nach etwa 25 Stunden
-const XP_SPAET := 1.005
+const XP_KNICK := 18      # Update 158: ab hier nur noch +1,2 % je Level (vorher ab 20 je +2,5 %), Ziel: Mega-Baum nach etwa 25 Stunden
+const XP_SPAET := 1.012
+const XP_FRUEH := 290.0   # Update 158: Mindestmenge ab dem dritten Level, Zone 5 soll etwa 3 Stunden dauern
 
 
 func xp_need(lv: int) -> float:
-	return roundf(120.0 * pow(1.12, mini(lv, XP_KNICK)) * pow(XP_SPAET, maxi(0, lv - XP_KNICK)))  # 1 XP je gefälltem Baum (auch Domino)
+	return roundf(maxf(XP_FRUEH if lv >= 2 else 0.0, 120.0 * pow(1.12, mini(lv, XP_KNICK)) * pow(XP_SPAET, maxi(0, lv - XP_KNICK))))  # 1 XP je gefälltem Baum (auch Domino)
 
 
 ## Angezeigtes Level, das Zone z braucht (Zone 2 ab Level 2, Zone 25 ab Level 48)
@@ -22551,6 +22558,8 @@ func perf_tune() -> void:
 		while not st.is_empty():
 			if Time.get_ticks_usec() > ende:  # 9000 Knoten: über viele Bilder verteilt
 				await get_tree().process_frame
+				if not is_inside_tree():  # inzwischen zurück ins Menü
+					return
 				ende = Time.get_ticks_usec() + 1500
 			var alt = st.pop_back()
 			if not is_instance_valid(alt) or alt.has_meta("perf"):

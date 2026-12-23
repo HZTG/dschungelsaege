@@ -175,9 +175,9 @@ func _netz_beitreten(c: String) -> void:
 		return
 	var d: Dictionary = online[c]
 	if int(d.get("v", 0)) != main.VERSION:
-		main.netzwelt.version_anders(int(d.get("v", 0)), ziel, str(d.get("n", "?")).left(20))
+		main.netzwelt.version_anders(int(d.get("v", 0)), ziel, main.SPEICHER.spieler_name(str(d.get("n", "?"))))
 		return
-	stand.emit("Gefunden! Ich gehe zu %s ..." % str(d.get("n", "?")).left(20), true)
+	stand.emit("Gefunden! Ich gehe zu %s ..." % main.SPEICHER.spieler_name(str(d.get("n", "?"))), true)
 	var weg: Array = await netz.weg_suchen(c, d, Array(main._local_ips()))
 	if ich != suche:
 		return
@@ -235,7 +235,7 @@ func abbrechen() -> void:
 	main.join_token += 1
 	if main.multiplayer.multiplayer_peer and not main.in_game:
 		main.multiplayer.multiplayer_peer.close()
-		main.multiplayer.multiplayer_peer = null
+		main.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	stand.emit("", false)
 
 

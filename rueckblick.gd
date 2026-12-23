@@ -135,7 +135,7 @@ func titel_name(e: Array) -> String:
 
 func _dauer(minuten: float) -> String:
 	var m := int(minuten)
-	return (tr("%d Minuten") % m) if m < 60 else (tr("%d Stunden %d Minuten") % [m / 60, m % 60])
+	return (tr("%d Minuten") % m) if m < 60 else ((tr("1 Stunde %d Minuten") % (m % 60)) if m < 120 else (tr("%d Stunden %d Minuten") % [m / 60, m % 60]))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -211,7 +211,7 @@ func _seite(s: Control, i: int) -> void:
 	var braun := Color(0.5, 0.38, 0.22)
 	if i == 0:
 		b.text(s, "Unser Erinnerungsbuch", Rect2(40, 180, 520, 150), 58, Color(0.2, 0.36, 0.45), true)
-		b.text(s, "%d Tage im Dschungel" % l.size(), Rect2(40, 350, 520, 40), 28, braun)
+		b.text(s, ("1 Tag im Dschungel" if l.size() == 1 else "%d Tage im Dschungel" % l.size()), Rect2(40, 350, 520, 40), 28, braun)
 		b.text(s, "Jeder Tag, an dem ihr länger als 10 Minuten spielt, bekommt eine Seite.\nMacht am Stativ ein Gruppenfoto, dann klebt es hier.", Rect2(50, 460, 500, 180), 26)
 		return
 	if l.is_empty():
