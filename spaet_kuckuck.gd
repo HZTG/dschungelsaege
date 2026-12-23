@@ -201,7 +201,6 @@ func bitte(p: int, was: String, _i: int) -> void:
 	sp.fx.rpc(z, "zug", [zug + 1])
 	if zug >= ZUEGE:
 		sp.fx.rpc(z, "los", [])
-		main._send_team(0, "%s hat die große Uhr aufgezogen. Stellt euch auf die Scheibe!" % main._pname(p))
 
 
 func fx(was: String, d: Array) -> void:
@@ -217,6 +216,8 @@ func fx(was: String, d: Array) -> void:
 			belohnt = false
 			ton("glocke", welt(Vector3(0, 13, -2)), 4.0, 0.7)
 			ton("rumpel", welt(Vector3.ZERO), -4.0, 1.4)
+			if not headless and main.local_player and main.local_player.global_position.distance_to(mitte()) < 40.0:
+				main.notify_local("Die große Uhr ist aufgezogen. Stellt euch auf die Scheibe!")
 
 
 func stand() -> Array:

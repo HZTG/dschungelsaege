@@ -10852,6 +10852,15 @@
 "Tipp: Zieht die große Kuckucksuhr in Zone 12 zusammen auf. Dann stellt euch auf die Scheibe und fahrt mit den Holzfällern im Kreis.": "Tip: Wind up the great cuckoo clock in zone 12 together. Then stand on the disc and ride in a circle with the lumberjacks.",
 "Der Kuckuck verbeugt sich vor euch.": "The cuckoo takes a bow for you.",
 "Der Kuckuck verbeugt sich. Eine Belohnung gibt es nach der Nacht im Camp wieder.": "The cuckoo takes a bow. There is a reward again after a night at camp.",
-"%s hat die große Uhr aufgezogen. Stellt euch auf die Scheibe!": "%s wound up the great clock. Step onto the disc!",
-"[E] Am Seil ziehen (%d von %d)": "[E] Pull the rope (%d of %d)"
+"Die große Uhr ist aufgezogen. Stellt euch auf die Scheibe!": "The great clock is wound up. Step onto the disc!",
+"[E] Am Seil ziehen (%d von %d)": "[E] Pull the rope (%d of %d)",
+"Geysir-Floß": "Geyser Raft",
+"ACHTUNG!\nES FAUCHT": "CAREFUL!\nIT HISSES",
+"Lumi: Autsch, ist das heiß hier! Da vorne schnauft der Boden, und ein Floß liegt darauf.": "Lumi: Ouch, it's hot here! The ground is puffing over there, and a raft is lying on it.",
+"Tipp: Heizt den Ofen am Geysir in Zone 16 mit zehn Scheiten. Pfeift er, dann schnell aufs Floß, gleich geht es nach oben.": "Tip: Heat the stove at the geyser in zone 16 with ten logs. When it whistles, hurry onto the raft, it is about to go up.",
+"Was für eine Aussicht! Der Geysir schnauft zufrieden.": "What a view! The geyser puffs happily.",
+"Was für eine Aussicht! Eine Belohnung gibt es nach der Nacht im Camp wieder.": "What a view! There is a reward again after a night at camp.",
+"Der Geysir pfeift! Schnell aufs Floß!": "The geyser is whistling! Quick, onto the raft!",
+"[E] Dampfpfeife ziehen": "[E] Pull the steam whistle",
+"[E] Scheit in den Ofen legen (%d von %d)": "[E] Put a log into the stove (%d of %d)"
 }
