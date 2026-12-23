@@ -1,0 +1,620 @@
+extends Node
+## Update 158: alles rund ums Dazukommen und Weggehen.
+## - Verbindung weg: das Spiel geht von selbst wieder hinein (PAUSEN), der Host hebt Stämme und Wirkungen so lange auf.
+## - Andere Version: das Spiel holt sie von der normalen Update-Adresse (main._do_update) und tritt danach selbst wieder bei.
+##   Vom Mitspieler kommt dabei nur eine Zahl, nie ein Programm.
+## - Der Host schickt seinen Gästen in kleinen Stücken eine Kopie der Welt (weltkopie.gd), damit jeder weitermachen kann.
+## - Wer neu in einer Welt ist, bekommt ein Päckchen von Opa, und Lumi zeigt nur das Nötigste.
+
+const KOPIE := preload("res://weltkopie.gd")
+const WAHL := preload("res://weltwahl.gd")
+const WIRT := preload("res://wirt.gd")
+const PAUSEN := [2.0, 4.0, 8.0, 12.0, 20.0, 30.0, 45.0, 60.0]
+const STABIL := 20.0               # so lange muss die Verbindung halten, dann zählen die Versuche von vorn
+const MARKE := "user://wieder_rein.json"
+const MARKE_GILT := 1800.0
+const KENNUNG := "DSN1"
+const AUFHEBEN_MS := 600000
+const STUECK := 4096
+const STUECK_PAUSE := 0.1
+const GROSS := 65536               # größere Welten gehen nur bei jedem zweiten Speichern hinaus
+const GESCHENK := ["melone", 3]
+
+var main: Node
+var log_an := "--netzlog" in OS.get_cmdline_user_args()
+# Gast
+var code := ""                     # wohin wir verbunden sind
+var host_v := 0
+var tschuess_von := ""
+var gast_seit := 0.0
+var wieder := {}                   # läuft gerade ein Wieder-Hinein: {code, n, name, pos, yaw}
+var warten := false
+var warte_t := 0.0
+var gezeigt := -1
+var selbst := false                # die Meldung kommt von hier, nicht von einladen.gd
+var empfang := {}
+var angekommen := {}               # fertig empfangen, wartet aufs Prüfen
+var kopie_da := false
+var antwort := ""
+# Host
+var leute := {}                    # peer -> {v, wer, name}
+var weg := {}                      # Rechner + Name (zwei können gleich heißen) -> {holz, wirkung, pos, bis}
+var paket := PackedByteArray()
+var paket_sha := PackedByteArray()
+var sende := {}                    # {roh, an, nr}
+var stueck_t := 0.0
+var kopie_ms := -999999
+var kopie_n := 0
+var auftrag := -1                  # Neben-Thread: packen (Host) oder prüfen (Gast)
+var eilig := false
+var geht_gerade := false
+var bestaetigt := {}
+var weg_t := 0.0
+
+
+func _ready() -> void:
+	multiplayer.connected_to_server.connect(_verbunden)   # vor main: die Kennung muss vor req_hello da sein
+	multiplayer.peer_connected.connect(func(id): if multiplayer.is_server(): _kennung(id))
+	multiplayer.peer_packet.connect(_post)
+	_menue_da.call_deferred()
+
+
+func _exit_tree() -> void:
+	if auftrag >= 0:
+		WorkerThreadPool.wait_for_task_completion(auftrag)
+
+
+func _sag(t: String) -> void:
+	if log_an:
+		print("NETZWELT %d %s" % [Time.get_ticks_msec(), t])
+
+
+func _orte() -> Array:
+	return range(3).map(func(i): return main._slot_path(i))
+
+
+# ---------------------------------------------------------------- Kennung: Version und Rechner
+
+## Rohe Bytes statt rpc: bei verschiedenen Versionen passen die rpc-Nummern nicht zusammen, das hier geht immer
+func _kennung(id: int) -> void:
+	(multiplayer as SceneMultiplayer).send_bytes((KENNUNG + JSON.stringify({"v": main.VERSION, "wer": "" if multiplayer.is_server() else KOPIE.ich()})).to_utf8_buffer(), id)
+
+
+func _post(id: int, b: PackedByteArray) -> void:
+	if b.size() > 200 or b.slice(0, 4).get_string_from_ascii() != KENNUNG:
+		return
+	var d = JSON.parse_string(b.slice(4).get_string_from_utf8())
+	if not d is Dictionary or not KOPIE._zahl(d.get("v")):
+		return
+	var v := clampi(int(d.v), 0, 99999)
+	if multiplayer.is_server():
+		if leute.has(id):
+			return   # nur einmal: sonst löst ein fremdes Programm beliebig viele Update-Anfragen aus
+		leute[id] = {"v": v, "wer": str(d.get("wer", "")).left(16), "name": ""}
+		if v > main.VERSION:
+			main._check_update(false)   # dann steht "Jetzt updaten" schon im Esc-Menü
+	elif id == 1 and host_v == 0:
+		host_v = v
+		if v != main.VERSION:
+			Engine.set_meta("netz_version", {"v": v, "code": code})
+			main._show_menu.call_deferred("")
+
+
+# ---------------------------------------------------------------- Gast: hinein, heraus, wieder hinein
+
+func _verbunden() -> void:
+	code = main.einladen.ziel if main.einladen.ziel != "" else str(wieder.get("code", ""))
+	host_v = 0
+	gast_seit = 0.0
+	_kennung(1)
+	_drin.call_deferred()
+
+
+func _drin() -> void:
+	if not main.in_game:
+		return
+	if wieder.get("pos") is Vector3 and main.local_player:
+		main.local_player.position = wieder.pos + Vector3(0, 0.3, 0)
+		main.local_player.yaw = float(wieder.get("yaw", 0.0))
+	_lumi_kurz()
+	_sag("DRIN versuch=%d" % int(wieder.get("n", 0)))
+
+
+## Beim Freund erklärt Lumi nur Hacken, Tragen und Verkaufen. In der eigenen Welt geht es danach dort weiter.
+func _lumi_kurz() -> void:
+	var s: Array = main.tutor.schritte
+	for i in s.size():
+		if s[i][3] == "sold":
+			main.tutor.schritte = s.slice(0, i + 1)
+			main.tutor.basis = i + 1
+			return
+
+
+## multiplayer.server_disconnected
+func getrennt() -> void:
+	if tschuess_von != "" or Engine.has_meta("netz_version"):
+		return   # schon auf dem Weg ins Menü
+	if code == "" or host_v == 0:
+		main._show_menu("Dein Freund hat das Spiel beendet." if gast_seit > STABIL else "Du bist gleich wieder rausgeflogen. Wahrscheinlich habt ihr verschiedene Versionen. Startet beide das Spiel neu, dann passt es.")
+		return
+	var w := {"code": code, "n": int(wieder.get("n", 0)), "name": _host_name()}
+	if main.local_player:
+		w.merge({"pos": main.local_player.position, "yaw": main.local_player.yaw})
+	Engine.set_meta("netz_wieder", w)
+	_sag("GETRENNT")
+	main._show_menu("")
+
+
+## Verbinden ging nicht. true = der nächste Versuch läuft schon, das Menü bleibt stehen
+func fehlgeschlagen() -> bool:
+	if wieder.is_empty():
+		return false
+	main.multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	_daneben()
+	return true
+
+
+func _host_name() -> String:
+	var p = main._player(1)
+	if p and p.player_name != "Holzfaeller":
+		return p.player_name
+	return _name_zu(code)
+
+
+func _name_zu(c: String) -> String:
+	for f in main.einladen.gemerkt:
+		if f.code == c:
+			return f.name
+	return ""
+
+
+static func _zu(name: String) -> String:
+	return name if name != "" else "deinem Freund"
+
+
+func _stand(text: String, laeuft: bool) -> void:
+	selbst = true
+	main.einladen.stand.emit(text, laeuft)
+	selbst = false
+
+
+## Hauptmenü steht: Gibt es noch etwas zu tun?
+func _menue_da() -> void:
+	if main.in_game or main.startmenu == null:
+		return
+	main.einladen.stand.connect(_einladen_sagt)
+	var marke := _marke_lesen()
+	if Engine.has_meta("netz_version"):
+		var d: Dictionary = Engine.get_meta("netz_version")
+		Engine.remove_meta("netz_version")
+		Engine.remove_meta("netz_wieder")
+		main.startmenu.zeig("freunde")
+		version_anders(int(d.v), str(d.code), _name_zu(str(d.code)))
+	elif Engine.has_meta("netz_wieder"):
+		var w: Dictionary = Engine.get_meta("netz_wieder")
+		Engine.remove_meta("netz_wieder")
+		_los(w)
+	elif not marke.is_empty():
+		main.startmenu.zeig("freunde")
+		if main.VERSION < int(marke.v):
+			_stand("Das Update auf Version %d hat nicht geklappt. Mach das Spiel zu und starte es noch einmal." % int(marke.v), false)
+		else:
+			_los({"code": marke.code, "n": 0, "name": _name_zu(marke.code), "neu": true})
+	elif Engine.has_meta("netz_ende"):
+		Engine.remove_meta("netz_ende")
+		main.startmenu.zeig("welten")
+		WAHL.nach_unten(main)
+	if wieder.is_empty():
+		WAHL.offene_frage(main)
+
+
+func _los(w: Dictionary) -> void:
+	wieder = w
+	main.menu_status.text = ""
+	main.startmenu.zeig("freunde")
+	if int(wieder.n) >= PAUSEN.size():
+		_aufgeben()
+		return
+	warten = true
+	warte_t = PAUSEN[int(wieder.n)]
+	gezeigt = -1
+
+
+func _daneben() -> void:
+	wieder.n = int(wieder.n) + 1
+	_sag("VERSUCH %d ging nicht" % int(wieder.n))
+	_los(wieder)
+
+
+func _aufgeben() -> void:
+	var name: String = wieder.name
+	var hat: bool = name != "" and KOPIE.liste([]).any(func(e): return e.w.von == name)
+	wieder = {}
+	_sag("AUFGEGEBEN")
+	_stand(("Ich komme nicht mehr zu %s. Du hast aber eine Kopie der Welt: Du findest sie unter Welten." if hat else "Ich komme nicht mehr zu %s. Frag nach, ob die Welt noch offen ist.") % _zu(name), false)
+
+
+## Meldungen von einladen.gd, solange wir wieder hinein wollen: leer = Abbrechen gedrückt, sonst ging etwas nicht
+func _einladen_sagt(text: String, laeuft: bool) -> void:
+	if selbst or laeuft:
+		return
+	if text == "":
+		_marke_weg()
+		wieder = {}
+	elif not wieder.is_empty():
+		_daneben()
+
+
+func _gast_takt(delta: float) -> void:
+	if main.in_game:
+		gast_seit += delta
+		if gast_seit > STABIL and not wieder.is_empty():
+			wieder = {}
+		return
+	if wieder.is_empty() or not warten:
+		return
+	if main.oeffnet:   # er macht inzwischen seine eigene Welt auf
+		wieder = {}
+		return
+	warte_t -= delta
+	var s := ceili(warte_t)
+	if s != gezeigt and s > 0:
+		gezeigt = s
+		if wieder.get("neu", false):
+			_stand("Das Update ist drin. Ich gehe jetzt zu %s ..." % _zu(wieder.name), true)
+		elif s == 1:
+			_stand("Die Verbindung zu %s ist weg. Ich versuche es jetzt (%d von %d) ..." % [_zu(wieder.name), int(wieder.n) + 1, PAUSEN.size()], true)
+		else:
+			_stand("Die Verbindung zu %s ist weg. Ich versuche es in %d Sekunden (%d von %d)." % [_zu(wieder.name), s, int(wieder.n) + 1, PAUSEN.size()], true)
+	if warte_t <= 0.0:
+		warten = false
+		wieder.erase("neu")
+		_sag("VERSUCH %d" % (int(wieder.n) + 1))
+		main.einladen.beitreten(wieder.code)
+
+
+# ---------------------------------------------------------------- Verschiedene Versionen
+
+## v kommt vom Mitspieler, geladen wird aber nur über main._check_update/_do_update (feste Adresse, dieselbe Prüfung wie immer)
+func version_anders(v: int, ziel: String, name: String) -> void:
+	wieder = {}
+	var wer := name if name != "" else "Dein Freund"
+	if v < main.VERSION:
+		_stand("%s hat noch Version %d, du hast schon %d. %s muss im Spiel Esc drücken und dann auf Jetzt updaten." % [wer, v, main.VERSION, wer], false)
+		return
+	_stand("%s hat schon Version %d. Ich hole sie für dich." % [wer, v], true)
+	_marke_schreiben(ziel, v)
+	await main._check_update(false)
+	if not FileAccess.file_exists(MARKE):
+		return   # abgebrochen
+	if main.update_neu < v:
+		_marke_weg()
+		_stand("Version %d finde ich gerade nicht. Prüf dein Internet und versuch es in ein paar Minuten noch einmal." % v, false)
+		return
+	_stand("Ich lade Version %d. Danach gehe ich von selbst zu %s." % [main.update_neu, _zu(name)], true)
+	await main._do_update()
+	if not main.update_laeuft:
+		_marke_weg()
+		_stand("Das Update kam nicht an. Prüf dein Internet und versuch es noch einmal.", false)
+
+
+func _marke_schreiben(c: String, v: int) -> void:
+	main._store_text(MARKE, JSON.stringify({"code": c, "v": v, "zeit": Time.get_unix_time_from_system()}))
+
+
+func _marke_weg() -> void:
+	if FileAccess.file_exists(MARKE):
+		DirAccess.remove_absolute(MARKE)
+
+
+func _marke_lesen() -> Dictionary:
+	if not FileAccess.file_exists(MARKE):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(MARKE))
+	_marke_weg()
+	if not d is Dictionary or not d.get("code") is String or not KOPIE._zahl(d.get("v")) or not KOPIE._zahl(d.get("zeit")):
+		return {}
+	return d if absf(Time.get_unix_time_from_system() - float(d.zeit)) < MARKE_GILT else {}
+
+
+# ---------------------------------------------------------------- Host: wer kommt, wer geht
+
+## Aus main.req_hello, vor _restore_inv
+func gast_da(id: int, name: String) -> void:
+	var l: Dictionary = leute.get(id, {})
+	if l.is_empty():
+		return
+	l.name = name
+	for alt in leute.keys():   # er ist schon wieder da, bevor seine alte Verbindung als tot gilt
+		if alt != id and l.wer != "" and leute[alt].wer == l.wer and leute[alt].name == name:
+			main.kicked.rpc_id(alt, "Du spielst jetzt an einer anderen Stelle weiter.")
+			main._on_peer_disconnected(alt)
+			get_tree().create_timer(1.0).timeout.connect(func():
+				if multiplayer.multiplayer_peer and alt in multiplayer.get_peers():
+					multiplayer.multiplayer_peer.disconnect_peer(alt))   # nicht multiplayer.disconnect_peer: danach meldet Godot 4.4 keine Gäste mehr
+	var w: Dictionary = weg.get(l.wer + name, {})
+	if not w.is_empty():
+		weg.erase(l.wer + name)
+		main._set_carry_list(id, w.holz)
+		main.buffs[id] = w.wirkung
+		main._send_inv(id)
+		an_platz.rpc_id(id, w.pos)
+		main.notify.rpc("%s ist wieder da." % name)
+		_sag("WIEDER DA %s holz=%d" % [name, w.holz.size()])
+	elif not name in _gaeste():
+		_neuer_freund(id, name)
+
+
+## Aus main._on_peer_disconnected. true = Stämme nicht hinwerfen, er kommt vielleicht gleich wieder
+func gast_weg(id: int, p: Node3D) -> bool:
+	var l: Dictionary = leute.get(id, {})
+	leute.erase(id)
+	if geht_gerade:
+		return true   # Host macht zu, alle gehen
+	if l.is_empty() or l.name == "" or l.has("tschuess") or l.wer == "":
+		return false
+	weg[l.wer + l.name] = {"holz": main.carry_list.get(id, []).duplicate(true), "wirkung": main.buffs.get(id, {}).duplicate(), "pos": p.global_position, "bis": Time.get_ticks_msec() + AUFHEBEN_MS}
+	main.notify.rpc("%s hat die Verbindung verloren. Die Stämme sind sicher aufgehoben." % l.name)
+	_sag("WEG %s holz=%d" % [l.name, weg[l.wer + l.name].holz.size()])
+	return true
+
+
+func _weg_takt() -> void:
+	for n in weg.keys():
+		if Time.get_ticks_msec() > int(weg[n].bis):
+			for l in weg[n].holz:
+				main._server_spawn_drop(weg[n].pos + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5)), "holz", float(l[1]), int(l[0]), int(l[2]) if l.size() > 2 else 1)
+			weg.erase(n)
+
+
+## Wer schon einmal hier war. Welten von früher: alle, die etwas in dieser Welt haben
+func _gaeste() -> Array:
+	if not main.prog.get("gaeste") is Array:
+		main.prog["gaeste"] = WIRT._bekannt(main.prog, main.stats, Engine.get_meta("saved_inv", {})).keys()
+	return main.prog.gaeste
+
+
+func _neuer_freund(id: int, name: String) -> void:
+	main.prog.gaeste = (main.prog.gaeste + [name]).slice(-100)
+	main._give(id, GESCHENK[0], GESCHENK[1])
+	_sag("NEU %s" % name)
+	await get_tree().create_timer(6.0).timeout   # erst soll er sich umsehen können
+	if not main.in_game or not leute.has(id):
+		return
+	for p in multiplayer.get_peers() + PackedInt32Array([1]):
+		if p != id:
+			main.notify.rpc_id(p, "%s ist neu hier. Sagt mal Hallo!" % name)
+	willkommen.rpc_id(id, main.my_name)
+
+
+@rpc("authority", "call_remote", "reliable")
+func willkommen(name: String) -> void:
+	name = KOPIE.SPEICHER.spieler_name(name)
+	while main.anfang.aktiv() or main.film.an:   # neue Welt: erst der eigene Holzfäller und Opas Szene
+		await get_tree().create_timer(1.0).timeout
+	main.freunde.unwrap_fx(main._my_id(), "3 Melonen", "Opa")
+	main.notify_local("Opa: „Noch so ein Hungriger. Da, drei Melonen. Und jetzt hilf mit!“")
+	var satz := "Willkommen bei %s! Bäume umhauen, Holz in den grünen Kreis. Mehr musst du nicht wissen." % name.left(20)
+	if main.tutor.fertig():
+		main.tutor.sagen(satz)
+	else:   # Lumi zeigt gerade den ersten Schritt, den soll sie nicht übertönen
+		main.notify_local(satz)
+	_sag("WILLKOMMEN bei %s" % name)
+
+
+## Spiel abgestürzt und neu gestartet: dann weiß nur der Host noch, wo er stand
+@rpc("authority", "call_remote", "reliable")
+func an_platz(pos: Vector3) -> void:
+	if not wieder.has("pos") and pos.is_finite() and main.local_player:
+		main.local_player.position = pos + Vector3(0, 0.3, 0)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func req_tschuess() -> void:
+	var id := multiplayer.get_remote_sender_id()
+	if multiplayer.is_server() and leute.has(id):
+		leute[id]["tschuess"] = true
+
+
+@rpc("authority", "call_remote", "reliable")
+func tschuess(name: String) -> void:
+	tschuess_von = KOPIE.SPEICHER.spieler_name(name)
+	_fertig_pruefen(true)
+	Engine.set_meta("netz_ende", true)
+	_sag("TSCHUESS von %s kopie=%s" % [tschuess_von, kopie_da])
+	main._show_menu.call_deferred(("%s hat aufgehört. Unter Welten kannst du selbst weiterspielen." if kopie_da else "%s hat aufgehört.") % tschuess_von, true)
+
+
+## Vor dem Verlassen (Menü oder Beenden). true = die Welt ist schon gespeichert
+func geht() -> bool:
+	var mp := multiplayer.multiplayer_peer
+	if not main.in_game or mp == null or mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED or not mp is ENetMultiplayerPeer:
+		return false
+	if not multiplayer.is_server():
+		req_tschuess.rpc_id(1)
+		mp.host.flush()
+		return true
+	if geht_gerade or _empfaenger().is_empty():
+		return false
+	geht_gerade = true
+	main.notify_local("Deine Freunde bekommen noch schnell die Welt ...")
+	main.autosave_acc = -1000.0   # sonst wäre der eigene Stand gleich wieder ein anderer
+	bestaetigt.clear()
+	eilig = true
+	main.save_game()
+	var bis := Time.get_ticks_msec() + 2500
+	while not eilig and Time.get_ticks_msec() < bis and _empfaenger().any(func(p): return not bestaetigt.has(p)):
+		await get_tree().process_frame
+	_sag("GEHT bestaetigt=%d von %d" % [bestaetigt.size(), _empfaenger().size()])
+	tschuess.rpc(main.my_name)
+	mp.host.flush()
+	await get_tree().create_timer(0.3).timeout
+	return true
+
+
+# ---------------------------------------------------------------- Kopie der Welt
+
+## Aus main._host nach dem Laden
+func welt_beginnt() -> void:
+	var ich: String = KOPIE.SPEICHER.spieler_name(main.name_edit.text)
+	if KOPIE.anfang(main.prog, ich):   # Welt von einem Freund: sein Haus bleibt seins (wirt.gd würde es umschreiben)
+		main.prog["wirt"] = ich
+	if not wieder.is_empty():   # eigene Welt aufgemacht, während wir noch zum Freund wollten
+		wieder = {}
+		main.einladen.suche += 1
+
+
+func vor_speichern() -> void:
+	if not KOPIE.kopf_ok(main.prog.get("welt")):
+		welt_beginnt()
+	KOPIE.weiter(main.prog)
+
+
+func _empfaenger() -> Array:
+	return Array(multiplayer.get_peers()).filter(func(p): return leute.has(p) and leute[p].v == main.VERSION and leute[p].name != "")
+
+
+## Aus main.save_game mit dem gespeicherten Text
+func gespeichert(text: String) -> void:
+	if _empfaenger().is_empty():
+		eilig = false
+		return
+	if eilig:
+		eilig = false
+		sende = {}
+		if auftrag >= 0:
+			WorkerThreadPool.wait_for_task_completion(auftrag)
+			auftrag = -1
+		_packen(text)
+		_abschicken()
+		while not sende.is_empty():
+			_stueck_los()
+	elif auftrag < 0 and sende.is_empty() and Time.get_ticks_msec() - kopie_ms > (55000 if kopie_n > GROSS else 0):
+		auftrag = WorkerThreadPool.add_task(_packen.bind(text), false, "Welt packen")
+
+
+func _packen(text: String) -> void:
+	paket = KOPIE.packen(text)
+	paket_sha = KOPIE._sha(paket)
+
+
+func _abschicken() -> void:
+	var roh := paket
+	paket = PackedByteArray()
+	if roh.is_empty() or roh.size() > KOPIE.MAX_GEPACKT:
+		return
+	kopie_ms = Time.get_ticks_msec()
+	kopie_n = roh.size()
+	sende = {"roh": roh, "an": _empfaenger(), "nr": 0}
+	for p in sende.an:
+		welt_kopf.rpc_id(p, str(main.prog.welt.id), roh.size(), paket_sha)
+	_sag("KOPIE %d Bytes in %d Stücken an %d" % [roh.size(), ceili(roh.size() / float(STUECK)), sende.an.size()])
+
+
+func _stueck_los() -> void:
+	var ab: int = sende.nr * STUECK
+	var b: PackedByteArray = sende.roh.slice(ab, ab + STUECK)
+	var da := multiplayer.get_peers()
+	for p in sende.an:
+		if p in da:
+			welt_stueck.rpc_id(p, sende.nr, b)
+	sende.nr += 1
+	if ab + STUECK >= sende.roh.size():
+		sende = {}
+
+
+@rpc("authority", "call_remote", "reliable", 3)
+func welt_kopf(id: String, groesse: int, sha: PackedByteArray) -> void:
+	empfang = {}
+	if KOPIE._re_id.search(id) != null and groesse > 0 and groesse <= KOPIE.MAX_GEPACKT and sha.size() == 32:
+		empfang = {"id": id, "groesse": groesse, "sha": sha, "nr": 0, "roh": PackedByteArray()}
+
+
+@rpc("authority", "call_remote", "reliable", 3)
+func welt_stueck(nr: int, b: PackedByteArray) -> void:
+	if empfang.is_empty():
+		return
+	var soll: int = mini(STUECK, empfang.groesse - empfang.nr * STUECK)
+	if nr != empfang.nr or b.size() != soll:
+		empfang = {}
+		return
+	empfang.roh.append_array(b)
+	empfang.nr += 1
+	if empfang.roh.size() == empfang.groesse:
+		angekommen = empfang
+		empfang = {}
+
+
+@rpc("any_peer", "call_remote", "reliable", 3)
+func kopie_ok() -> void:
+	if multiplayer.is_server():
+		bestaetigt[multiplayer.get_remote_sender_id()] = true
+
+
+## Gast: angekommene Kopie im Neben-Thread prüfen und ablegen. sofort = vor dem Rausgehen alles noch fertig machen
+func _fertig_pruefen(sofort := false) -> void:
+	while true:
+		if auftrag >= 0 and (sofort or WorkerThreadPool.is_task_completed(auftrag)):
+			WorkerThreadPool.wait_for_task_completion(auftrag)
+			auftrag = -1
+			_sag("ABGELEGT " + antwort)
+			if antwort != "schlecht":
+				kopie_da = true
+				if angekommen.is_empty() and not sofort:
+					kopie_ok.rpc_id(1)
+		if auftrag >= 0 or angekommen.is_empty():
+			return
+		var a := angekommen
+		var orte := _orte()
+		angekommen = {}
+		auftrag = WorkerThreadPool.add_task(func(): antwort = KOPIE.ablegen(a.roh, a.id, a.sha, orte), false, "Welt ablegen")
+		if not sofort:
+			return
+
+
+func _process(delta: float) -> void:
+	var mp := multiplayer.multiplayer_peer
+	if not main.in_game or mp == null:
+		_gast_takt(delta)
+		return
+	if mp.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return
+	if not multiplayer.is_server():
+		_gast_takt(delta)
+		_fertig_pruefen()
+		return
+	if auftrag >= 0 and WorkerThreadPool.is_task_completed(auftrag):
+		WorkerThreadPool.wait_for_task_completion(auftrag)
+		auftrag = -1
+		_abschicken()
+	stueck_t += delta
+	if not sende.is_empty() and stueck_t > (STUECK_PAUSE if delta < 0.04 else 1.0):   # ruckelt es gerade, wartet die Kopie
+		stueck_t = 0.0
+		_stueck_los()
+	weg_t += delta
+	if weg_t > 5.0 and not weg.is_empty():
+		weg_t = 0.0
+		_weg_takt()
+
+
+# ---------------------------------------------------------------- Prüfen
+
+func selbsttest() -> Array:
+	var f := KOPIE.selbsttest()
+	_marke_schreiben("ABC-234", 999)
+	var m := _marke_lesen()
+	if m.get("code", "") != "ABC-234" or int(m.get("v", 0)) != 999 or FileAccess.file_exists(MARKE):
+		f.append("Netzwelt: Merker fürs Wieder-Hinein")
+	welt_kopf("0123456789abcdef", STUECK + 5, KOPIE._sha(PackedByteArray([1])))
+	var b := PackedByteArray()
+	b.resize(STUECK)
+	welt_stueck(0, b)
+	welt_stueck(1, b)   # zu groß: alles verwerfen
+	if not empfang.is_empty() or not angekommen.is_empty():
+		f.append("Netzwelt: zu großes Stück angenommen")
+	welt_kopf("0123456789abcdef", KOPIE.MAX_GEPACKT + 1, KOPIE._sha(b))
+	if not empfang.is_empty():
+		f.append("Netzwelt: zu große Welt angenommen")
+	if not KOPIE.kopf_ok(main.prog.get("welt")):
+		f.append("Netzwelt: Welt ohne Nummer")
+	return f

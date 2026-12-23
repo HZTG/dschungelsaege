@@ -1,6 +1,6 @@
 extends Node
 ## Update 84 "Neue Anzeige" (Adrian: "das GUI ist Müll, überhaupt nicht übersichtlich ... viel zu langweilig ... denk tiefer"):
-## Aufgaben rechts (max. 3, mit Bild, Balken und Kompass-Ziel), Rucksack als Holzstaemme, Geld pro Minute,
+## Ziel-Karte rechts (zielkarte.gd), Rucksack als Holzstaemme, Geld pro Minute,
 ## Lebensring ums Fadenkreuz mit wechselndem Werkzeug-Symbol, [E] als Taste neben dem Fadenkreuz,
 ## Boni als runde Symbole mit ablaufendem Ring, Sonne-Mond-Uhr oben rechts.
 
@@ -10,8 +10,7 @@ var root: Control
 var rate_lbl: Label
 var logs: Control
 var buffs: Control
-var quests: VBoxContainer
-var q_key := ""
+var quests: Control         # zielkarte.gd: das eine nächste Ziel und wofür man spart
 var ring: Control
 var kreuz: Control
 var fake_aim: bool = "--u89aim" in OS.get_cmdline_user_args()
@@ -29,7 +28,7 @@ var buff_total := {}        # buff -> ms Gesamtdauer (beim ersten Sehen gemerkt)
 var buff_neu := {}          # buff -> ms bis wann der Name daneben steht
 var karte: PanelContainer   # Erklär-Kärtchen unter der Maus
 var maus_frei := false      # [Alt] gehalten: Mauszeiger da, zum Drüberfahren
-var ziel := Vector3.INF     # Kompass-Ziel der obersten Aufgabe
+var ziel := Vector3.INF     # Kompass-Ziel der Ziel-Karte
 var ziel_name := ""
 
 const BUFF_ICON := {"speed": "item_kokos", "power": "item_melone", "monkey": "item_banane", "sell": "item_grillfisch", "pilz": "item_pilz",
@@ -50,6 +49,9 @@ const BUFF_TEXT := {"speed": "Du läufst 60 % schneller.", "power": "Deine Schl�
 const LEISTE := [["holztafel", "ht_tafel", "Holztafel"], ["inventory", "f_rucksack", "Rucksack"], ["weltkarte", "ht_karte", "Karte"], ["aufgaben", "f_buch", "Aufgaben"], ["photo", "ht_foto", "Foto"]]
 const LEISTE_TEXT := ["Deine Tafel aus Holz: Helfer, Preise, Affen-Kurier, Weg nach Hause und mehr.", "Alles, was du dabei hast.", "Der ganze Dschungel von oben.", "Was gerade zu tun ist.", "Mit der alten Kamera Fotos machen."]
 const LEISTE_B := 66.0
+const CODE_S := 180.0       # so lange nach dem Start steht der Freunde-Code im Bild
+const LEISTE_S := 300.0     # so lange bleibt die Leiste unten links auch im Wald da
+const NACH_S := 8.0         # so lange bleiben Rucksack, Level und Leiste nach einer Änderung noch stehen
 const GRUEN := Color(0.62, 0.95, 0.45)
 const GOLD := Color(1, 0.84, 0.35)
 
@@ -74,7 +76,8 @@ func _process(delta: float) -> void:
 	if acc > 0.4:
 		acc = 0.0
 		_code_zeile()
-		_quests()
+		_ziel_tick()
+		_ruhig_tick(0.4)
 	var malen: bool = not main.mobile or Engine.get_process_frames() % 4 == 0  # Handy: nicht jedes Bild neu malen
 	if logs and malen:
 		logs.queue_redraw()
@@ -86,7 +89,9 @@ func _process(delta: float) -> void:
 	if leiste:
 		leiste.visible = not main.build_mode
 		if not main.mobile:  # dort durchsichtig, siehe _bau()
-			leiste.queue_redraw()
+			leiste.modulate.a = move_toward(leiste.modulate.a, leiste_a, delta * 1.5)
+			if leiste.modulate.a > 0.0:
+				leiste.queue_redraw()
 	if ring:
 		_ring_tick()
 	if pill:
@@ -105,7 +110,13 @@ func _bau() -> void:
 	if m.overlay_layer:
 		m.ui_root.move_child(root, m.overlay_layer.get_index())  # Fenster liegen darueber
 	# Geld pro Minute neben dem Geld
-	rate_lbl = m._lbl(m.money_label.get_parent(), 15, GRUEN)
+	rate_lbl = m._lbl(m.money_label.get_parent(), 20, GRUEN)
+	m.money_label.add_theme_font_size_override("font_size", 38)
+	m.hud_coin.custom_minimum_size = Vector2(40, 40)
+	m.bag_lbl.add_theme_font_size_override("font_size", 20)
+	for l in [m.money_label, rate_lbl, m.bag_lbl, m.info_label]:
+		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+		l.add_theme_constant_override("outline_size", 6)
 	rate_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# Rucksack als Staemme
 	var bag_row: Control = m.bag_bar.get_parent()
@@ -124,16 +135,14 @@ func _bau() -> void:
 	buffs.draw.connect(_buffs_draw)
 	sv.add_child(buffs)
 	sv.move_child(buffs, m.hud.get_index())
-	# Aufgaben rechts
-	quests = VBoxContainer.new()
-	quests.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	quests.offset_left = -300
+	# Ziel-Karte rechts
+	quests = preload("res://zielkarte.gd").new()
+	quests.main = m
+	root.add_child(quests)
+	quests.bauen()
+	quests.offset_left = -14
 	quests.offset_right = -14
 	quests.offset_top = 66
-	quests.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	quests.add_theme_constant_override("separation", 6)
-	quests.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(quests)
 	# Uhr oben rechts
 	uhr = Control.new()
 	uhr.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
@@ -145,8 +154,9 @@ func _bau() -> void:
 	uhr.draw.connect(_uhr_draw)
 	root.add_child(uhr)
 	m.info_label.offset_right = -66
-	m.info_label.offset_top = 22
-	m.info_label.add_theme_font_size_override("font_size", 15)
+	m.info_label.offset_top = 19
+	m.info_label.modulate.a = 1.0
+	m.info_label.add_theme_font_size_override("font_size", 21)
 	if m.mobile:  # oben rechts ist die Knopf-Reihe (touch.gd): Uhrzeit und Aufgaben rutschen darunter
 		uhr.modulate.a = 0.0
 		m.info_label.offset_right = -18
@@ -224,11 +234,43 @@ func _bau() -> void:
 	pill.visible = false
 
 
-## Der Gastgeber sieht unten links seinen Code zum Einladen, Gäste sehen nichts
+## Der Gastgeber sieht unten links seinen Code zum Einladen, aber nur in den ersten Minuten und solange er allein ist.
+## Danach steht er im Pausenmenü (main._invite_row).
 func _code_zeile() -> void:
-	code_lbl.visible = multiplayer.is_server()
-	var code: String = main.einladen.mein_code() if code_lbl.visible else ""
+	code_lbl.visible = t0 < CODE_S and multiplayer.is_server() and main.players_node.get_child_count() < 2
+	if not code_lbl.visible:
+		return
+	var code: String = main.einladen.mein_code()
 	code_lbl.text = "Dein Code: %s  ·  [F2] kopiert ihn" % code if code != "" else "Code wird geholt ..."
+
+
+# ---------------------------------------------------------------- Was man gerade nicht braucht, blendet weg
+
+var ruhig := {}   # Zeile -> [letzter Wert, Sekunden seit der Änderung]
+
+
+## true, solange sich der Wert gerade erst geändert hat
+func _neulich(k: String, wert: Variant, dt: float) -> bool:
+	if not ruhig.has(k) or ruhig[k][0] != wert:
+		ruhig[k] = [wert, 0.0]
+	ruhig[k][1] += dt
+	return ruhig[k][1] < NACH_S
+
+
+## Leerer Rucksack, unverändertes Level und die Leiste unten links (im Wald, nach den ersten Minuten) verschwinden
+func _ruhig_tick(dt: float) -> void:
+	var m = main
+	var n: int = int(m.carry.get(m._my_id(), 0))
+	var auf: bool = m.overlay_kind != "" or maus_frei
+	m.bag_bar.get_parent().visible = _neulich("holz", n, dt) or n > 0 or auf
+	m.xp_bar.get_parent().visible = _neulich("level", [m.prog.get("lvl", 0), m.prog.get("xp", 0.0)], dt) or auf
+	if not m.mobile and m.local_player:
+		var im_camp: bool = m.zone_at(m.local_player.global_position) == 0
+		var da: bool = _neulich("fenster", auf, dt) or auf or im_camp or t0 < LEISTE_S or not m.cfg.tafel_auf
+		leiste_a = 1.0 if da else 0.0
+
+
+var leiste_a := 1.0
 
 
 # ---------------------------------------------------------------- Geld pro Minute
@@ -374,7 +416,12 @@ func _unter_maus() -> Array:
 		var pc: Control = main.faehig.slots[k].panel
 		if pc.is_visible_in_tree() and Rect2(Vector2.ZERO, pc.size).has_point(pc.get_local_mouse_position()):
 			return [main.ABILITIES[k].name, main.tr(main.ABILITIES[k].desc) + "\n" + main.tr(main.faehig.werte(k, main.faehig.stufe(k)))]
-	return []
+	return main.funktionen.erklaer.welt() if maus_frei and main.funktionen else []  # Update 162: auch Dinge in der Welt
+
+
+## Update 162 Ruhiger Modus: keine Zwischenrufe, nur das Wichtige
+func ruhe() -> bool:
+	return bool(main.cfg.get("ruhe", false))
 
 
 ## Maus drüber = Kärtchen. Im Spiel ist der Zeiger weg: [Alt] halten holt ihn her
@@ -411,134 +458,23 @@ func _erklaeren() -> void:
 	karte.position = Vector2(clampf(pos.x, 8, feld.x - karte.size.x - 8), pos.y if pos.y + karte.size.y < feld.y - 8 else pos.y - karte.size.y - 40)
 
 
-# ---------------------------------------------------------------- Aufgaben
+# ---------------------------------------------------------------- Ziel
 
-func _quests() -> void:
-	var m = main
-	var me: int = m._my_id()
-	var pp: Vector3 = m.local_player.global_position if m.local_player else m.SPAWN
-	var liste := []  # [icon, titel, unter, wert 0..1 oder -1, ziel, zielname, wichtig]
-	if int(m.carry.get(me, 0)) >= m.bag_cap():
-		var abg := _abgabe(pp)
-		liste.append(["st_muehle", "Rucksack voll!", "Bring das Holz zur Mühle oder zu einem Laster", -1.0, abg, "Abgabe", true])
-	if m.kunden:  # Update 90: ein Kunde wartet auf etwas, das ich dabei habe
-		var kf: Dictionary = m.kunden.wartet_auf_mich()
-		if not kf.is_empty():
-			liste.append(["st_schreinerei", "%s wartet!" % m.KUNDEN[kf.k].n, "Gib das Möbel an der Schreinerei ab", -1.0, kf.n.global_position, m.KUNDEN[kf.k].n, true])
-	if m.unlocked_zone < m.MAX_ZONE:
-		var nz: int = m.unlocked_zone + 1
-		var price: float = m.zone_kosten(nz)
-		var lf: int = m.lvl_fehlt(nz)
-		if lf > 0:  # Update 115: erst das Holzfäller-Level
-			var lv: int = int(m.prog.get("lvl", 0))
-			liste.append(["t_zone", "Zone %d ab Level %d" % [nz, m.lvl_fuer_zone(nz)], "Holzfäller-Level %d: Bäume fällen gibt Erfahrung" % (lv + 1), clampf(float(m.prog.get("xp", 0.0)) / m.xp_need(lv), 0.0, 1.0), Vector3.INF, "", false])
-		elif m.waechter.blockiert(nz):  # Update 117: der Wächter öffnet die Zone, kein Geld
-			liste.append(["t_zone", "Wächter vor Zone %d fällen" % nz, "Er hält Wurzel-Knoten als Schild: erst die Knoten, dann den Stamm", -1.0, m.waechter.waechter_pos(nz), "Wächter", true])
-		elif m.money >= price:
-			liste.append(["t_zone", "Zone %d freischlagen!" % nz, "Genug Geld! Geh zur Hecke und drück [E]", 1.0, _mauer(pp), "Hecke", true])
-		else:
-			liste.append(["t_zone", "Zone %d: %s" % [nz, m.ZONES[nz].name], "%s von %s Geld" % [m.fmt(m.money), m.fmt(price)], clampf(m.money / price, 0.0, 1.0), Vector3.INF, "", false])
-	else:
-		liste.append(["t_zone", "Den Mega-Baum fällen", "Ganz im Norden (Kompass: Mega)", -1.0, m.mega_pos(), "Mega", true])
-	if m.geschichten and m.unlocked_zone >= 2:
-		var q: Dictionary = m.geschichten.quest()
-		var need: int = m.geschichten.quest_need(int(q.z))
-		liste.append(["opa", "Opas Auftrag", "%d Bäume in Zone %d fällen" % [need, int(q.z)], clampf(float(q.n) / need, 0.0, 1.0), Vector3.INF, "", false])
-	if m.dorf and m.dorf.brief_da():
-		liste.append(["st_post", "Post ist da!", "Im Briefkasten im Camp liegt ein Brief", -1.0, m.dorf.POST_POS, "Brief", false])
-	elif m.hmarkt and (m.prog.get("hw", []) as Array).is_empty() and m.unlocked_zone >= 2:
-		liste.append(["st_huette", "Stell einen Helfer ein", "Am Lagerfeuer warten Bewerber an der Bank", -1.0, m.hmarkt.bank_pos(), "Helfer", false])
-	if m.wz2:  # Update 86: neues Werkzeug an der Werkzeug-Wand bei der Schmiede
-		for k in ["spitz", "zms"]:
-			if not m.wz2.hat(k) and m.unlocked_zone >= m.wz2.ab_zone(k) and m.money >= m.wz2.preis(k) * 0.6:
-				liste.append(["wz_spitzhacke" if k == "spitz" else "wz_zms", "Neues Werkzeug: %s" % ("Spitzhacke" if k == "spitz" else "Zwei-Mann-Säge"), "An der Werkzeug-Wand bei der Schmiede", clampf(m.money / m.wz2.preis(k), 0.0, 1.0), m.wz2.wand_pos(), "Werkzeug", false])
-				break
-	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig():  # Update 88: Kettensaege selbst bauen
-		var nt: Dictionary = m.sbau.naechstes()
-		var n_ein: int = 4 - m.sbau.TEILE.filter(func(d): return not m.sbau.hat(d.k)).size()
-		liste.append(["st_saegebau", "Kettensäge bauen (%d / 4)" % n_ein, ("Nächstes Teil: %s" % nt.n) if not nt.is_empty() else "Am Seil ziehen und anwerfen!", n_ein / 4.0, m.sbau.POS, "Säge-Werkbank", m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE])
-	liste = liste.slice(0, 1 if m.mobile else 2)
-	var rat: Array = m.raten.karte()  # Update 155: immer dabei, was man verbessern kann oder worauf man spart
-	if not rat.is_empty():
-		liste.insert(liste.size() if not rat[6] else (1 if not liste.is_empty() and liste[0][6] else 0), rat)
-	ziel = Vector3.INF
-	ziel_name = ""
-	if m.tutor and not m.tutor.fertig() and m.tut_fee and m.tut_fee.visible:  # im Tutorial zeigt der Kompass auf Lumi, ihr Satz steht auf ihrer Tafel
-		ziel = m.tut_fee.global_position
-		ziel_name = "Lumi"
-		liste = liste.slice(0, 1)  # am Anfang nur ein Ziel daneben
-	for e in (liste if ziel == Vector3.INF else []):
-		if e[4] != Vector3.INF:
-			ziel = e[4]
-			ziel_name = e[5]
-			break
-	var key := str(liste)
-	if key == q_key:
-		return
-	q_key = key
-	for c in quests.get_children():
-		c.queue_free()
-	for e in liste:
-		quests.add_child(_karte(e))
+## Im kleinen Fenster (1280x720) wäre die Schrift sonst nur noch 12 Pixel hoch: das Wichtigste bleibt lesbar groß
+func lesbar() -> float:
+	return 1.0 if main.mobile else clampf(0.85 / main.get_window().content_scale_factor, 1.0, 1.3)
 
 
-func _karte(e: Array) -> Control:
-	var m = main
-	var pc := PanelContainer.new()
-	var sb: StyleBoxFlat = m.hud_sb(8)
-	if m.mobile:
-		sb.bg_color.a = 0.75
-	if e[6]:
-		sb.border_width_left = 4
-		sb.border_color = GOLD
-	pc.add_theme_stylebox_override("panel", sb)
-	pc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
-	pc.add_child(h)
-	var tex: Texture2D = m.icon_tex(str(e[0]))
-	if tex:
-		var ic := TextureRect.new()
-		ic.texture = tex
-		ic.custom_minimum_size = Vector2(40, 40)
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		h.add_child(ic)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 1)
-	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	h.add_child(v)
-	var t: Label = m._lbl(v, 18 if m.mobile else 16, GOLD if e[6] else Color(1, 0.95, 0.85))
-	t.text = e[1]
-	t.add_theme_font_override("font", m.font_bold)
-	var u: Label = m._lbl(v, 15 if m.mobile else 13, Color(0.85, 0.9, 0.8))
-	u.text = e[2]
-	u.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	u.custom_minimum_size.x = 200
-	if float(e[3]) >= 0.0:
-		var pb := ProgressBar.new()
-		pb.show_percentage = false
-		pb.max_value = 1.0
-		pb.value = float(e[3])
-		pb.custom_minimum_size = Vector2(200, 6)
-		var f := StyleBoxFlat.new()
-		f.bg_color = Color(0.48, 0.84, 0.35)
-		f.set_corner_radius_all(3)
-		var b := StyleBoxFlat.new()
-		b.bg_color = Color(0, 0, 0, 0.5)
-		b.set_corner_radius_all(3)
-		pb.add_theme_stylebox_override("fill", f)
-		pb.add_theme_stylebox_override("background", b)
-		v.add_child(pb)
-	if e[6]:  # neue wichtige Aufgabe hopst kurz rein
-		pc.modulate.a = 0.0
-		var tw := pc.create_tween()
-		tw.tween_property(pc, "modulate:a", 1.0, 0.25)
-	return pc
+func _ziel_tick() -> void:
+	var gr := Vector2.ONE * lesbar()
+	quests.scale = gr
+	main.stats_panel.scale = gr
+	quests.tick()
+	ziel = quests.ziel.pos
+	ziel_name = quests.ziel.ort
 
 
-func _abgabe(pp: Vector3) -> Vector3:
+func abgabe(pp: Vector3) -> Vector3:
 	var m = main
 	var best: Vector3 = m.station_pos.get("muehle", m.SPAWN)
 	var bd: float = m._flat(pp).distance_to(m._flat(best))
@@ -551,7 +487,7 @@ func _abgabe(pp: Vector3) -> Vector3:
 	return best
 
 
-func _mauer(pp: Vector3) -> Vector3:
+func mauer(pp: Vector3) -> Vector3:
 	var m = main
 	var d: Vector3 = pp - m.CENTER
 	return m._at_q(atan2(d.z, d.x), m.ZR[m.unlocked_zone])
@@ -588,6 +524,7 @@ func _kreuz_draw() -> void:
 
 func _ring_draw() -> void:
 	var m = main
+	ring.position.y = maxf((144.0 if m.mobile else 82.0) + (m.tutor.platz_alt if m.tutor else 0.0), m.meld.unten() + 8.0)  # unter der Meldung
 	var inf: Dictionary = m.aim_info
 	if inf.is_empty():
 		return
@@ -657,6 +594,9 @@ func _pill_tick() -> void:
 	var rand := pill.size * 0.5 + Vector2(16, 16)
 	if m.tutor and m.tutor.tafel and m.tutor.tafel.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(m.tutor.tafel.global_position - root.global_position, m.tutor.tafel.size))
+	var meld: Control = m.meld.karte if m.meld else null
+	if meld and meld.visible:
+		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(meld.position, meld.size * meld.scale))
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
 
 

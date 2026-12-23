@@ -70,7 +70,7 @@ func ort(z: int) -> Dictionary:
 
 ## Nichts Festes in der Nähe: Laster, Tempel, Lichtung, Außenposten, Wächter, Laternen und die festen Orte aller Module
 func _meiden(z: int) -> Array:
-	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [main.mega_pos(), 24.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
+	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 24.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
 		[main.halle.POS, 32.0], [main.VULKAN_POS, main.VULKAN_R + 10.0], [main.MINE_POS, 14.0], [main.FLOSS_POS, 25.0], [main.lichtung_pos(z), 14.0], [d.posten.spot(z).pos, d.posten.FREI_R + 1.5]]
 	for p in main._truck_spots(z):
 		m.append([p, 10.0])
@@ -85,9 +85,10 @@ func _meiden(z: int) -> Array:
 	return m
 
 
-func _suche(z: int) -> Dictionary:
-	var r: float = DINGE[z][2]
-	var meiden := _meiden(z)
+func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
+	if r <= 0.0:
+		r = DINGE[z][2]
+		meiden = _meiden(z)
 	var best := {}
 	for rand_ in [4.0, 1.5]:  # Abstand zur Hecke am Zonenrand
 		for dk in main.TRAILS:
@@ -132,17 +133,28 @@ func _felder_bauen() -> void:
 			for i in range(0, int(dinge[z].ende()), 3):
 				kreise.append([dinge[z].bei_m(i), 3.5])
 		for c in kreise:
-			var n := ceili(c[1] / 8.0)
-			for dx in range(-n, n + 1):
-				for dz in range(-n, n + 1):
-					var key := Vector2i(floori(c[0].x / 8.0) + dx, floori(c[0].z / 8.0) + dz)
-					if not _felder.has(key):
-						_felder[key] = []
-					_felder[key].append(c)
+			_feld_dazu(c)
+	for c in d.wald.kreise():  # Update 160: Eingänge und Ausgucke
+		_feld_dazu(c)
+
+
+func _feld_dazu(c: Array) -> void:
+	var n := ceili(c[1] / 8.0)
+	for dx in range(-n, n + 1):
+		for dz in range(-n, n + 1):
+			var key := Vector2i(floori(c[0].x / 8.0) + dx, floori(c[0].z / 8.0) + dz)
+			if not _felder.has(key):
+				_felder[key] = []
+			_felder[key].append(c)
+
+
+## dazu die geheimen Orte (ecken.gd): so weichen ihnen alle aus, die hier schon fragen
+func frei_halten(p: Vector3, r := 0.0) -> bool:
+	return eigen_frei_halten(p, r) or d.ecken.frei_halten(p, r)
 
 
 ## Hier wächst und steht nichts anderes (draussen.frei_halten: Bäume, Gras, Figuren, Hash-Orte). r = Platz des anderen
-func frei_halten(p: Vector3, r := 0.0) -> bool:
+func eigen_frei_halten(p: Vector3, r := 0.0) -> bool:
 	if _felder.is_empty():
 		_felder_bauen()
 	var k := Vector2i(floori(p.x / 8.0), floori(p.z / 8.0))
@@ -157,7 +169,7 @@ func frei_halten(p: Vector3, r := 0.0) -> bool:
 
 ## [Mitte, Radius] aller Plätze (unterholz.gd)
 func kreise() -> Array:
-	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5])
+	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + d.ecken.kreise()
 
 
 ## Besondere Bäume rücken aus dem Platz heraus (zonen.weg_vom_ort)

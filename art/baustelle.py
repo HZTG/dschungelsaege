@@ -23,6 +23,14 @@ fertig("Pflock", [cyl(0.09, 1.05, (0, 0, 0.5), HOLZ, 7, r2=0.075), cyl(0.1, 0.16
 o = [cyl(0.03, 1.0, (0, 0, 0), SEIL, 5, rot=(0, pi / 2, 0))]
 o.append(prism([(-0.13, 0.0), (0.13, 0.0), (0.0, -0.28)], 0.03, (0, 0, 0), ROT, plane="XZ"))
 fertig("Seil", o)
+# Update 159 (Adrian: "Bauplätze schöner"): Balken vom Grundriss (1 m entlang X) und eine Ecke mit Sandhaufen, Schaufel, Brettern und Kübelpflanze
+fertig("Grundbalken", [box((1.02, 0.24, 0.16), (0, 0, 0.08), HELL, 0.03), box((0.06, 0.28, 0.2), (0.42, 0, 0.09), DUNKEL, 0.02)])
+SAND = mat("SandBau", (0.95, 0.82, 0.54)); SAND2 = mat("SandBauTief", (0.84, 0.68, 0.42))
+o = [cyl(0.95, 0.42, (-0.5, 0, 0.21), SAND2, 9, r2=0.62), cyl(0.62, 0.4, (-0.45, 0.05, 0.6), SAND, 8, r2=0.08), cyl(0.04, 1.35, (-0.1, 0.35, 1.0), DUNKEL, 6, rot=(0.25, 0.3, 0)), box((0.3, 0.05, 0.36), (-0.32, 0.18, 0.42), EISEN, 0.03, rot=(0.25, 0.3, 0)), box((0.26, 0.07, 0.07), (0.1, 0.52, 1.66), ROT, 0.02, rot=(0.25, 0.3, 0))]
+for l in range(3):
+    for i in range(3): o.append(box((0.24, 1.7 - 0.1 * ((i + l) % 3), 0.09), (0.85 + i * 0.27, 0, 0.12 + l * 0.11), HELL if (i + l) % 2 else HOLZ, 0.015))
+o += [cyl(0.2, 0.34, (0.95, 0.35, 0.58), GELB, 10, r2=0.23), cyl(0.2, 0.03, (0.95, 0.35, 0.74), SAND, 10)]
+fertig("BauEcke", o)
 # Bautafel: zwei krumme Pfosten, Papier-Bauplan, kleines Dach, Hammer oben
 o = [cyl(0.09, 2.5, (-1.25, 0, 1.25), DUNKEL, 7, r2=0.075), cyl(0.09, 2.5, (1.25, 0, 1.25), DUNKEL, 7, r2=0.075)]
 for i, z in enumerate((1.05, 1.42, 1.79, 2.16)):

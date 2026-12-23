@@ -9,20 +9,30 @@ const SCHRITT_ZEIT := 45.0   # bei einem Bild pro Sekunde (Bilder ohne Grafikkar
 var main: Node
 var t := 0.0
 var fehler := []
+var alt_fenster := ""
+var alt_meldung := " | "
 
 
 func _ready() -> void:
 	var tu: Node = main.tutor
 	main.get_window().size = Vector2i(1200, 540)
 	await _warte(4.0)
-	tu.setze(0)
+	tu.von_vorn()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--ab="):  # erst ab diesem Schritt
 			tu.setze(int(a.substr(5)) - 1)
 	var lp = main.local_player
 	var ab := 0.0
 	var alt := ""
-	while not tu.fertig() and t < ZEIT:
+	while t < ZEIT:
+		if tu.fertig():  # Update 158: der nächste Hinweis kommt (tutorial.alles) oder es war der letzte
+			if tu._gesehen().size() >= tu.n() - tu.basis:
+				break
+			main.open_overlay("")
+			if main.build_mode:
+				main.toggle_build()
+			await _warte(0.3)
+			continue
 		var i: int = tu.schritt()
 		var d: Array = tu.schritte[i]
 		var hier := "%d%s" % [i, tu.bau_k]
@@ -33,7 +43,7 @@ func _ready() -> void:
 			if i < 9 or tu.bau_k != "":
 				await _bild("%02d%s" % [i + 1, tu.bau_k])
 		if t - ab > SCHRITT_ZEIT * (3.0 if tu.bau_k != "" else 1.0):
-			fehler.append("Schritt %d (%s %s) geht nicht: Ziel %s, Hinweis '%s', Lage %s" % [i + 1, d[3], tu.bau_k, tu.ziel, main.interact.text, main.touch.lage()])
+			fehler.append("Schritt %d (%s %s) geht nicht: Figur %s, Ziel %s, Hinweis '%s', Lage %s" % [i + 1, d[3], tu.bau_k, lp.global_position, tu.ziel, main.interact.text, main.touch.lage()])
 			tu.setze(i + 1)
 		if bed_ohne_karre(str(d[3])):
 			await _tipp("benutzen")  # Schubkarre abstellen, sonst ist der Knopf vergeben
@@ -63,6 +73,16 @@ func bed_ohne_karre(bed: String) -> bool:
 
 func _process(delta: float) -> void:
 	t += delta
+	# Protokoll: welche Fenster und Meldungen kommen in den ersten Minuten (Update 162)
+	var f: String = main.overlay_kind + ("+film" if main.film and main.film.an else "")
+	if f != alt_fenster:
+		alt_fenster = f
+		print("TUTFENSTER %5.0f s  %s" % [t, f if f != "" else "zu"])
+	var m: String = main.meld.jetzt.get("titel", "") + " | " + main.meld.jetzt.get("text", "")
+	if m != alt_meldung:
+		alt_meldung = m
+		if m != " | ":
+			print("TUTMELDUNG %5.0f s  %s  (%d warten)" % [t, m, main.meld.schlange.size()])
 
 
 ## nur mit --tutbild: Kontrollbilder
@@ -93,7 +113,9 @@ func _tu(bed: String, zk: String) -> void:
 			await _tipp("sicht")
 			if not "--vonoben" in OS.get_cmdline_user_args():
 				await _tipp("sicht")
-		"felled":
+		"opa":  # stehen bleiben, die Szene mit Opa läuft
+			await _warte(1.0)
+		"felled", "dick":
 			if tu.ziel != Vector3.INF:
 				await _hacken(tu.ziel_baum)
 		"carry", "sold", "store", "nah", "hebel":
@@ -128,7 +150,7 @@ func _tu(bed: String, zk: String) -> void:
 		"bauen":
 			await _mehr("m_Bauen")
 			await _tipp("fertig")
-		"pause", "zeit":  # zu Lumi gehen und [Benutzen]
+		"zeit":  # zu Lumi gehen und [Benutzen]
 			await _benutzen(main.tut_fee.global_position)
 
 

@@ -383,6 +383,10 @@ func _zustand(pos: Vector3) -> Array:
 		return ["dorf", "takt"]
 	if main.tutor and main.tutor.will_e():
 		return ["lumi"]
+	if main.grossmomente:
+		var mo: Array = main.grossmomente.nur_hier()  # Update 165: als Affe oder winzig gibt es kein Haus, kein Boot, keinen Laden
+		if not mo.is_empty():
+			return mo
 	if main.fish_state != "":
 		return ["teich"]
 	if main.laster and (main.laster.fahrer == me or main.laster.beifahrer == me):
@@ -636,7 +640,7 @@ func hinweis() -> String:
 		geht = false
 		_umriss()
 		return ""
-	if text == "" and str(ziel[0]) != "dorf":
+	if text == "" and str(ziel[0]) != "dorf" and not "nix" in ziel:  # "nix": verwandelt (grossmomente.gd)
 		text = _grund()
 	geht = "[E]" in text or main.fish_state != ""
 	_umriss()
