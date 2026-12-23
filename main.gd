@@ -10409,7 +10409,7 @@ func _selftest() -> void:
 			remove_piece(tid93)
 		_player(1).position = sp88
 		money = 1000
-		money = zone_price(unlocked_zone + 1) + 10.0
+		money = zone_kosten(unlocked_zone + 1) + 10.0
 		prog["lvl"] = maxi(int(prog.get("lvl", 0)), lvl_fuer_zone(unlocked_zone + 1) - 1)  # Update 115: Zone braucht Level
 		req_buy("zone")
 		if unlocked_zone != 2 or built_zone != 2:
