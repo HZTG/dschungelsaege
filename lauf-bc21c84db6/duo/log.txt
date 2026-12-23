@@ -1,0 +1,79 @@
+Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
+
+Dschungelsäge Version 177
+Bäume: 222430  ms: 4851
+Welt gebaut in 10660 ms
+WARNING: Adding 'LegL' as child to '@Node3D@8395' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8396' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8397' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8398' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8399' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8394' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegL' as child to '@Node3D@8449' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@8450' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@8451' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@8452' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@8453' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@8448' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+DUO ["host füttert", true]
+WARNING: Adding 'LegL' as child to '@Node3D@9594' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'LegR' as child to '@Node3D@9595' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmL' as child to '@Node3D@9596' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'ArmR' as child to '@Node3D@9597' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Head' as child to '@Node3D@9598' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+WARNING: Adding 'Torso' as child to '@Node3D@9593' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
+     at: add_child (scene/main/node.cpp:1664)
+DUO ["gast da", 1925099826]
+DUO ["host", [1798055615.09, 312.5, (-72.99776, 0.0, 265.5104), 0], "holz im lager", 0]
+DUO ["host", [1798055620.13, 317.6, (-76.41633, 0.0, 269.8467), 3], "holz im lager", 0]
+DUO ["host", [1798055625.17, 322.6, (-63.02053, 0.0, 269.971), 4], "holz im lager", 0]
+DUO ["host", [1798055630.22, 327.7, (-43.86202, 0.0, 269.9804), 4], "holz im lager", 0]
+DUO ["host", [1798055635.26, 332.7, (-24.70747, 0.0, 270.3324), 4], "holz im lager", 0]
+DUO ["host", [1798055640.3, 337.7, (-18.59806, 0.0, 270.7001), 0], "holz im lager", 4]
+DUO ["host", [1798055645.34, 342.8, (-34.3341, 0.0, 270.0497), 0], "holz im lager", 4]
+DUO ["host", [1798055650.38, 347.8, (-58.50034, 0.0, 269.6786), 0], "holz im lager", 4]
+DUO ["host", [1798055655.42, 352.9, (-67.18953, 0.0, 261.3533), <null>], "holz im lager", 4]
+DUO ["host", [1798055660.46, 357.9, <null>, <null>], "holz im lager", 4]
+DUO ["host", [1798055665.5, 362.9, <null>, <null>], "holz im lager", 4]
+DUO ["host", [1798055670.54, 368.0, <null>, <null>], "holz im lager", 4]
+DUO ["pingu satt", true, "gast hat", <null>, "kueken satt", false]
+GAST DUO ["gast sieht satt", true, ["strauss", "troedel", "pingu", "schnabi", "kueken", "kind0"], "tierhof", true, "karre", true]
+GAST DUO ["von weitem gefüttert?", false]
+GAST DUO ["vorrat", 3, "[E] 2 Coconuts für Frostel hinlegen", "Krümeline mag Bananas. Du hast 1 von 2", "Struppi ist satt und zufrieden"]
+GAST DUO ["gast", [1798055623.09, 320.5, (-70.88302, 0.0, 270.178), 4], "pingu", true, "vorrat", 1, "tut", [(-3.05, 0.0, -3.0), "fressen", 0.0]]
+GAST DUO ["gast", [1798055628.14, 325.6, (-51.74708, 0.0, 269.9667), 4], "pingu", true, "vorrat", 1, "tut", [(-3.05, 0.0, -3.0), "fressen", 0.0]]
+GAST DUO ["gast", [1798055633.18, 330.6, (-32.58989, 0.0, 270.1257), 4], "pingu", true, "vorrat", 1, "tut", []]
+GAST DUO ["gast", [1798055638.22, 335.7, (-18.59806, 0.0, 270.7001), 0], "pingu", true, "vorrat", 1, "tut", []]
+GAST DUO ["gast", [1798055643.26, 340.7, (-24.38349, 0.0, 269.8397), 0], "pingu", true, "vorrat", 1, "tut", []]
+GAST DUO ["gast", [1798055648.3, 345.7, (-48.57383, 0.0, 270.0576), 0], "pingu", true, "vorrat", 1, "tut", []]
+WARNING: 1 RID of type "CanvasItem" was leaked.
+     at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2677)
+ERROR: 5 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 20 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+WARNING: ObjectDB instances leaked at exit (run with --verbose for details).
+     at: cleanup (core/object/object.cpp:2378)
+ERROR: 23 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:614)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+FERTIG code=0 sekunden=103
