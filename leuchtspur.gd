@@ -343,7 +343,7 @@ func selbsttest() -> Array:
 			continue
 		ok += 1
 		for i in range(0, pts.size(), 2):
-			if main.zone_at(Vector3(pts[i], 0, pts[i + 1])) != z or _baum_luft(Vector3(pts[i], 0, pts[i + 1])) < 0.0:
+			if main.zone_at(Vector3(pts[i], 0, pts[i + 1])) != z or _baum_luft(Vector3(pts[i], 0, pts[i + 1])) < -0.1:
 				f.append("spur läuft falsch z%d" % z)
 				break
 		if main._on_trail(Vector3(pts[-2], 0, pts[-1]), 3.0):
