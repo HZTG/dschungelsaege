@@ -1,0 +1,7 @@
+[
+{"name":"f1","bild":true,"minuten":25,"args":"--host --shot --lowq --wait=12 --port=7001 --fensterbild=a,b,d,e"},
+{"name":"f2","bild":true,"minuten":25,"args":"--host --shot --lowq --wait=12 --port=7002 --fensterbild=f,g,h,i,k"},
+{"name":"f3","bild":true,"minuten":25,"args":"--host --shot --lowq --wait=12 --port=7003 --fensterbild=l,m,o,p,r,s"},
+{"name":"f4","bild":true,"minuten":25,"args":"--host --shot --lowq --wait=12 --port=7004 --fensterbild=t,u,w,z"},
+{"name":"self","bild":false,"minuten":25,"args":"--host --port=7005 --selftest"},
+{"name":"tut","bild":false,"minuten":25,"args":"--host --port=7006 --tutlauf"}]
