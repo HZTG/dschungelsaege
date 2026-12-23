@@ -1,11 +1,9 @@
 extends "res://zielmodul.gd"
-## Update 168 Geschenk einpacken: am Packtisch neben dem Geschenke-Baum packst du etwas ein, trägst das Paket vor dir her und stellst es
+## Update 168 Geschenk einpacken: am Packtisch im Camp packst du etwas ein, trägst das Paket vor dir her und stellst es
 ## einem Freund vor die Hütte. Er packt es dort aus, auch wenn er erst morgen wiederkommt. Den Tisch gibt es, sobald zwei Spieler ein Grundstück haben.
 ## Daten: main.prog.pakete [{id, von, fuer, item, text, farbe, da: steht vor der Hütte}]. Nicht abgestellt = trägt der Absender.
 
-const LP := preload("res://lagerplan.gd")
-const BAUM := Vector3(LP.PLAN.GeschenkeBaum[0], 0, LP.PLAN.GeschenkeBaum[1])
-const TISCH := Vector3(1.55, 0, 1.6)
+const RINGE := [15.0, 18.0, 22.0, 26.0, 31.0, 36.0, 42.0, 48.0, 54.0]
 const VOR_HAUS := Vector3(-2.35, 0, -3.1)
 const JE_HAUS := 3
 const TEXT_MAX := 60
@@ -47,12 +45,10 @@ func freunde_da() -> Array:
 
 
 func bauen() -> void:
-	PLATZ = AABB(Vector3(-0.7, 0.1, -0.4), Vector3(1.4, 1.4, 0.8))
+	PLATZ = AABB(Vector3(-0.9, 0.1, -1.0), Vector3(1.8, 1.4, 1.6))
 	node = Node3D.new()
 	node.name = "Packtisch"
 	main.add_child(node)
-	node.position = BAUM + TISCH
-	node.rotation.y = PI
 	fk.kiste(node, Vector3(1.3, 0.08, 0.7), Vector3(0, 0.76, 0), Color(0.6, 0.4, 0.22))
 	for x in [-0.55, 0.55]:
 		for z in [-0.26, 0.26]:
@@ -66,27 +62,22 @@ func bauen() -> void:
 	pfeil = fk.schild(main, "Hier abstellen\n▼", Vector3.ZERO, 60, Color(1, 0.88, 0.35))
 	pfeil.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	pfeil.visible = false
-	node.visible = false
-	_koll(false)
+	fk.verstecken(self)
 
 
-func _koll(an: bool) -> void:
-	for c in node.find_children("*", "CollisionShape3D", true, false):
-		c.set_deferred("disabled", not an)
+## Erst wenn es einen Freund mit Grundstück gibt. Steht der Tisch einmal, bleibt er.
+func offen() -> bool:
+	return fk.orte_alle or main.haus.namen().size() >= 2 or main.prog.get("fk_platz", {}).has("Packtisch")
 
 
 func _process(delta: float) -> void:
 	if node == null or main == null or not main.in_game or main.prog.is_empty() or main.haus == null:
 		return
+	if offen():
+		fk.setzen(self, 17.7)
 	acc += delta
 	if acc > 0.4:
 		acc = 0.0
-		var soll: bool = (main.haus.namen().size() >= 2 or fk.orte_alle) and not main.baustellen.zu("GeschenkeBaum")
-		if soll != node.visible:
-			node.visible = soll
-			_koll(soll)
-			if soll:
-				fk.pflanzen_neu(node.position)
 		if not headless:
 			_abgleich()
 			_melden()
@@ -157,6 +148,8 @@ func _bewegen() -> void:
 			continue
 		var b: Basis = tr_.model.global_transform.basis.orthonormalized()
 		n.global_transform = Transform3D(b, tr_.global_position + b * Vector3(0, 0.78 + sin(t * 7.0) * 0.015, -0.72))
+		if tr_.is_local() and tr_.first_person:  # aus den eigenen Augen: kleiner und tiefer, sonst sieht man nichts
+			n.global_transform = Transform3D(b.scaled(Vector3.ONE * 0.6), tr_.global_position + b * Vector3(-0.3, 0.62, -0.95))
 		if tr_.is_local() and i >= 0:
 			pfeil.visible = true
 			pfeil.global_position = main.haus._welt(i, VOR_HAUS) + Vector3(0, 1.7 + vor_haus(str(p.fuer)).size() * 0.6 + absf(sin(t * 3.0)) * 0.25, 0)
@@ -323,6 +316,8 @@ func selbsttest() -> Array:
 	var lp = main.local_player
 	var war: Vector3 = lp.global_position
 	var sicht := node.visible
+	var npos := node.position
+	node.position = main._flat(war)
 	var nm: String = main._pname(1)
 	node.visible = true
 	main.prog["pakete"] = []
@@ -356,6 +351,7 @@ func selbsttest() -> Array:
 	main._stat(1, "geschenke", -1)
 	lp.global_position = war
 	node.visible = sicht
+	node.position = npos
 	for x in [["pakete", alt], ["haus", haus]]:
 		if x[1] == null:
 			main.prog.erase(x[0])
@@ -367,6 +363,9 @@ func selbsttest() -> Array:
 func posen() -> void:
 	main.shot_posen.append(["packtisch", func():
 		main.day_time = 0.45
+		node.position = Vector3.ZERO
+		node.visible = false
+		fk.platz(node, PLATZ, RINGE, true, Vector3.INF, true)
 		node.visible = true
 		main._pose(node.to_global(Vector3(-0.8, 0.1, -3.4)), node.to_global(Vector3(0, 0.9, 0)), 0.0)])
 	main.shot_posen.append(["packtisch_fenster", func():
