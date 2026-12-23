@@ -1273,7 +1273,7 @@ func _place_weak(info: Dictionary) -> void:
 	out.y = 0
 	out = out.normalized() if out.length() > 0.01 else Vector3.BACK
 	var vorn := out
-	var rand := _weak_rand(info) * 0.6  # nah an einem dicken Stamm sieht man nur ein schmales Stück: der Punkt bleibt darin
+	var rand := _weak_rand(info) * 0.4  # nah an einem dicken Stamm sieht man nur ein schmales Stück: der Punkt bleibt darin
 	out = out.rotated(Vector3.UP, clampf(randf_range(-0.6, 0.6), -rand, rand))
 	var big: bool = info.r > 2.0
 	weak_pos = center + out * (info.r * 0.95 + 0.06) + Vector3(0, (randf_range(2.6, 3.8) if big and not key_is_tree(weak_key) else randf_range(0.8, 2.4 if big else minf(1.9, info.h * 0.5))), 0)
@@ -1303,8 +1303,8 @@ func _place_weak(info: Dictionary) -> void:
 
 ## Ring bleibt von weitem gut lesbar, wird aber nah nicht riesig: unter WEAK_NAH m schrumpft er mit dem Abstand
 const WEAK_NAH := 4.0
-const WEAK_RUHE := Color(0.5, 0.26, 0.07)
-const WEAK_JETZT := Color(1.0, 0.92, 0.5)
+const WEAK_RUHE := Color(0.2, 0.1, 0.05)  # aufgerissene Rinde
+const WEAK_JETZT := Color(1.0, 0.7, 0.2)  # Harz glüht
 var weak_rand: MeshInstance3D
 var weak_mat: StandardMaterial3D
 var weak_base := 1.0
@@ -1316,12 +1316,12 @@ func _scale_weak() -> void:
 	weak.scale = Vector3.ONE * weak_base * clampf(d / WEAK_NAH, 0.3, 1.0) * (0.35 + 0.65 * neu + 0.3 * sin(neu * PI))
 	if schlag_cd < 0.2:  # Kettensäge: kein Takt, sonst flackert es nur
 		weak_mat.albedo_color = WEAK_RUHE
-		weak_rand.scale = Vector3.ONE * 1.1
+		weak_rand.scale = Vector3.ONE
 		return
 	var takt := clampf(1.0 - chop_timer / maxf(0.05, schlag_cd), 0.0, 1.0)  # 0 gerade geschlagen, 1 Axt bereit
 	var jetzt := chop_timer <= 0.0 and Time.get_ticks_msec() - ready_at < PERFECT_MS
-	weak_mat.albedo_color = WEAK_JETZT if jetzt else WEAK_RUHE.lerp(WEAK_JETZT, takt * takt * 0.5)
-	weak_rand.scale = Vector3.ONE * (1.22 if jetzt else lerpf(1.45, 1.0, takt))  # zieht sich zusammen, dann zuschlagen
+	weak_mat.albedo_color = WEAK_JETZT if jetzt else WEAK_RUHE.lerp(WEAK_JETZT, takt * takt * takt * 0.3)
+	weak_rand.scale = Vector3.ONE * (1.18 if jetzt else 1.0)  # Harz quillt auf: jetzt zuschlagen
 
 
 func key_is_tree(k: String) -> bool:

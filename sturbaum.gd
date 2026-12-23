@@ -371,14 +371,14 @@ func _process(delta: float) -> void:
 		if faellt_t > FALL + 2.0:
 			_weg()
 			return
-	if headless or wurzel == null:
-		return
-	zeit += delta
-	hieb_t += delta
 	if streich_name != "":
 		streich_t += delta
 		if streich_t > float(STREICHE[streich_name]):
 			streich_name = ""
+	if headless or wurzel == null:
+		return
+	zeit += delta
+	hieb_t += delta
 	for i in range(laute.size() - 1, -1, -1):
 		laute[i][0] -= delta
 		if laute[i][0] <= 0.0:

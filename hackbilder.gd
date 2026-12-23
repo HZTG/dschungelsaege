@@ -226,7 +226,7 @@ func _stur_folge(name: String, streich: String, _x: float, n: int, dt: float) ->
 	kam.position = tp + Vector3(-0.1, 2.3, r + 3.6 + 1.6 * s.gross)
 	kam.look_at(tp + Vector3(0, s.kopf_y - 0.2, 0))
 	if streich == "fall":
-		kam.position = tp + Vector3(6.5, 2.6, r + 6.0)
+		kam.position = tp + Vector3(2.6, 2.6, r + 5.6)
 		kam.look_at(tp + Vector3(0, 2.6, -1.0))
 		s.rest = 1
 		s.plan = {}
@@ -240,7 +240,7 @@ func _stur_folge(name: String, streich: String, _x: float, n: int, dt: float) ->
 	for k in n:
 		if streich == "fall" and k == 14:  # unten: näher ran
 			var f: Vector3 = Vector3(0, 0, -h * 0.35)
-			kam.position = tp + Vector3(6.0, 3.6, 2.5)
+			kam.position = tp + Vector3(3.4, 4.2, 3.4)
 			kam.look_at(tp + f * 0.35 + Vector3(0, 1.6, 0))
 		await _hol(bogen, k)
 		if k == 5:

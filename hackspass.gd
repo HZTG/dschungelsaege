@@ -205,10 +205,7 @@ func _fund_lage(i: int) -> Transform3D:
 
 
 func _funde_zeigen(pp: Vector3) -> void:
-	for e in fund_node:
-		if e[1] >= 0 and (main.t_state[e[1]] != 0 or fund_weg.has(e[1]) or main.tree_pos(e[1]).distance_to(pp) > 60.0):
-			e[0].visible = false
-			e[1] = -1
+	var nah: Array = []
 	var c := Vector2i(floori(pp.x / main.CHUNK), floori(pp.z / main.CHUNK))
 	for dx in range(-1, 2):
 		for dz in range(-1, 2):
@@ -217,7 +214,15 @@ func _funde_zeigen(pp: Vector3) -> void:
 				fund_block[k] = Array(main.chunk_trees.get(k, PackedInt32Array())).filter(func(i): return fund(i) >= 0)
 			for i in fund_block[k]:
 				if main.t_state[i] == 0 and not fund_weg.has(i) and main.tree_pos(i).distance_to(pp) < 50.0:
-					_fund_an(i)
+					nah.append(i)
+	nah.sort_custom(func(a, b): return main.tree_pos(a).distance_squared_to(pp) < main.tree_pos(b).distance_squared_to(pp))
+	nah.resize(mini(nah.size(), FUND_N))  # nur die nächsten
+	for e in fund_node:
+		if e[1] >= 0 and not e[1] in nah:
+			e[0].visible = false
+			e[1] = -1
+	for i in nah:
+		_fund_an(i)
 
 
 func _fund_an(i: int) -> void:

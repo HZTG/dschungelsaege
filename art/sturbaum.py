@@ -17,6 +17,7 @@ SPAN = mat("Stirnholz", (0.96, 0.8, 0.55)); SPAND = mat("StirnholzD", (0.78, 0.5
 ROST = mat("RostEisen", (0.62, 0.36, 0.22)); EISEN = mat("EisenAlt", (0.55, 0.57, 0.6)); STIEL = mat("StielAlt", (0.6, 0.42, 0.24))
 LEDER = mat("Leder", (0.45, 0.26, 0.13)); LEDERD = mat("LederD", (0.28, 0.16, 0.09)); GLAS = mat("Flasche", (0.35, 0.7, 0.5)); PAPIER = mat("Papier", (0.95, 0.9, 0.74))
 KORK = mat("Kork", (0.75, 0.55, 0.35)); BERN = mat("Bernstein", (1.0, 0.62, 0.12)); BERND = mat("BernsteinD", (0.85, 0.42, 0.06)); BLAU = mat("Tuch", (0.8, 0.2, 0.18))
+WHOLZ = mat("WeichHolz", (0.86, 0.62, 0.36))
 out = []
 V = Vector
 
@@ -101,11 +102,11 @@ hu = [(0.15 * math.cos(a), 0.09 + 0.05 * math.sin(a), 0.17 * math.sin(a)) for a 
 out.append(join([glied(hu, [0.03] + [0.042] * (len(hu) - 2) + [0.03], EISEN, 5)] + [kugel((p[0], p[1] + 0.04, p[2]), 0.015, SCHW) for p in hu[1:-1:2]] + [box((0.03, 0.09, 0.03), (0, 0.06, 0.17), ROST)], "FundHufeisen"))
 out.append(join(riss(0.17) + [knolle((0, 0.05, 0.0), 0.15, 0.14, 0.17, BERN, 7, 4), knolle((0.03, 0.07, -0.19), 0.06, 0.07, 0.1, BERND, 6, 4), box((0.05, 0.02, 0.03), (0.0, 0.18, 0.03), SCHW, 0.008, rot=(0, 0.5, 0))], "FundBernstein"))
 # ---- weiche Stelle: aufgeplatzte Rinde (helles Holz, Risse, Harzrand). Radius etwa 0.2, schaut nach +Y (look_at dreht -Z = +Y hin)
-stern = [(0.01, 0.33), (0.05, 0.24), (0.1, 0.25), (0.115, 0.13), (0.16, 0.08), (0.12, 0.0), (0.15, -0.1), (0.09, -0.15), (0.085, -0.25), (0.03, -0.21),
-         (-0.02, -0.32), (-0.055, -0.2), (-0.11, -0.19), (-0.1, -0.08), (-0.16, -0.02), (-0.115, 0.07), (-0.13, 0.18), (-0.06, 0.19), (-0.045, 0.27)]  # Riss längs der Faser
-out.append(join([prism([(x * 1.2, z * 1.12) for (x, z) in stern], 0.02, (0, 0.0, 0), HARZ, plane='XZ')], "WeichRand"))
-w = [prism(stern, 0.03, (0, 0.008, 0), SPAN, plane='XZ')]
-for (x, z, h, b) in [(-0.045, 0.03, 0.3, 0.026), (0.015, -0.04, 0.4, 0.034), (0.07, 0.05, 0.22, 0.022)]:  # dunkle Faser-Risse
+stern = [(x * 0.8, z * 1.05) for (x, z) in [(0.01, 0.33), (0.05, 0.24), (0.1, 0.25), (0.115, 0.13), (0.16, 0.08), (0.12, 0.0), (0.15, -0.1), (0.09, -0.15), (0.085, -0.25), (0.03, -0.21),
+         (-0.02, -0.32), (-0.055, -0.2), (-0.11, -0.19), (-0.1, -0.08), (-0.16, -0.02), (-0.115, 0.07), (-0.13, 0.18), (-0.06, 0.19), (-0.045, 0.27)]]  # Riss längs der Faser
+out.append(join([prism([(x * 1.14, z * 1.08) for (x, z) in stern], 0.02, (0, 0.0, 0), HARZ, plane='XZ')], "WeichRand"))
+w = [prism(stern, 0.03, (0, 0.008, 0), WHOLZ, plane='XZ')]
+for (x, z, h, b) in [(-0.045, 0.03, 0.2, 0.016), (0.012, -0.04, 0.34, 0.024), (0.055, 0.05, 0.16, 0.014)]:  # dunkle Faser-Risse
     w.append(prism([(x, z + h / 2), (x + b / 2, z + h * 0.15), (x + b * 0.35, z - h * 0.2), (x - b * 0.1, z - h / 2), (x - b / 2, z - h * 0.1), (x - b * 0.3, z + h * 0.2)], 0.034, (0, 0.014, 0), LEDERD, plane='XZ'))
 for (x, z, h) in [(-0.085, -0.06, 0.12), (0.045, 0.13, 0.13), (0.1, -0.06, 0.1)]:  # aufstehende Splitter
     w.append(prism([(x, z + h / 2), (x + 0.018, z - h / 2), (x - 0.018, z - h / 2)], 0.034, (0, 0.014, 0), SPAND, plane='XZ'))

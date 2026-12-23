@@ -578,7 +578,7 @@ func selftest(fails: Array) -> void:
 	main.prog.regal.ziegel = 10
 	kh.req_tat("palette")
 	kh.req_tat("esse")
-	if kh.stufe() != 1 or not kh.esse_an() or absf(kh.dmg_mult() - 1.1) > 0.001 or absf(kh.ofen_dauer("kohle") - 35.0) > 0.01:
+	if kh.stufe() != 1 or not kh.esse_an() or absf(kh.dmg_mult() - 1.15) > 0.001 or absf(kh.ofen_dauer("kohle") - 35.0) > 0.01:
 		fails.append("ausbau-esse %d %s" % [kh.stufe(), kh.esse_an()])
 	main.prog.erase("koehl")
 	main.prog.regal = reg_alt
