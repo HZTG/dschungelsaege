@@ -41,6 +41,9 @@ func _warte(s: float) -> void:
 
 
 func _ort(wo: String, p: Vector3, hin: Vector3) -> void:
+	for a in OS.get_cmdline_user_args():  # --messort=camp_mitte,zone25: nur diese Orte
+		if a.begins_with("--messort=") and not wo in a.substr(10).split(","):
+			return
 	main.day_time = 0.45
 	main.world_event = ""
 	main._pose(p, hin, 0.0)
@@ -90,7 +93,54 @@ func _wer_zeichnet(wo: String) -> void:
 		je[k] = int(je.get(k, 0)) + n
 		art[g.get_class()] = int(art.get(g.get_class(), 0)) + n
 	print("MESSNETZ ", wo, " netze=", main.netze.netze.size(), " teile=", main.netze.teile.size(), " lose=", main.netze.teile.filter(func(t): return t.lose).size())
+	_warum(wo, cam)
 	print("MESSBILD ", wo, " ", art, " ", _oben(je, 25))
+
+
+## Was zeichnet einzeln, und warum steckt es in keinem Netz?
+func _warum(wo: String, cam: Camera3D) -> void:
+	var name_zu := {}
+	for d in main._glb_cache:
+		for k in main._glb_cache[d]:
+			if main._glb_cache[d][k] is Mesh:
+				name_zu[main._glb_cache[d][k]] = "%s:%s" % [str(d).get_file().get_basename(), k]
+	var je := {}
+	for g: GeometryInstance3D in main.find_children("*", "GeometryInstance3D", true, false):
+		if not g.is_visible_in_tree() or not cam.is_position_in_frustum(g.global_transform * g.get_aabb().get_center()):
+			continue
+		var weit := cam.global_position.distance_to(g.global_position)
+		if g.visibility_range_end > 0.0 and weit > g.visibility_range_end:
+			continue
+		var t = main.netze.teil_zu.get(g.get_instance_id())
+		if (t and not t.lose) or int(main.netze.flach_von.get(g.get_instance_id(), 0)) < 0:
+			continue
+		var n := 1
+		var k := ""
+		if g is Label3D:
+			if g.text == "":
+				continue
+			k = "%s \"%s\" %.0fm von %.0f hoch=%.2f" % ["Schild" if g.billboard == 0 else "Name", g.text.left(14).replace("\n", "/"), weit, g.visibility_range_end, g.font_size * g.pixel_size * g.global_basis.get_scale().y]
+			n = 2 if g.outline_size > 0 else 1
+		elif g is MeshInstance3D and g.mesh:
+			n = g.mesh.get_surface_count()
+			var grund := "lose" if t else ("neu" if not g.has_meta("perf") else "")
+			if grund == "" and not main.netze._fest(g):
+				grund = "nicht fest"
+				for s in n:
+					var m: Material = g.get_active_material(s)
+					if main.netze.art(m) == "":
+						grund = "Stoff %s %s" % [m.get_class().left(8) if m else "-", "durchsichtig" if m is StandardMaterial3D and m.transparency else (m.resource_name if m else "")]
+			k = "%s [%s] %.0fm" % [name_zu.get(g.mesh, "%s/%s" % [str(main.get_path_to(g)).get_slice("/", 0), g.mesh.get_class()]), grund if grund != "" else "allein", weit]
+		elif g is MultiMeshInstance3D and g.multimesh and g.multimesh.mesh:
+			n = 1 if main.netze.vielfach_zu.has(g.get_instance_id()) else g.multimesh.mesh.get_surface_count()
+			k = "Viele %s" % name_zu.get(g.multimesh.mesh, str(main.get_path_to(g)).left(40))
+		else:
+			k = g.get_class() + " " + str(main.get_path_to(g)).left(40)
+		je[k] = int(je.get(k, 0)) + n
+	var ks := je.keys()
+	ks.sort_custom(func(a, b): return je[a] > je[b])
+	for k in ks:
+		print("MESSWARUM ", wo, " ", je[k], " ", k)
 
 
 func _wer_rechnet(wo: String) -> void:
@@ -111,6 +161,14 @@ func _wer_rechnet(wo: String) -> void:
 			n._physics_process(0.008)
 		var k: String = "P:" + (n.get_script() as Script).resource_path.get_file()
 		je[k] = int(je.get(k, 0)) + (Time.get_ticks_usec() - t) / 10
+	var teile := {}
+	for fn in ["_blick_namen", "_geld_tick", "_code_zeile", "_ziel_tick", "_ruhig_tick", "_erklaeren", "_ring_tick", "_pill_tick", "_logs_draw", "_buffs_draw", "_uhr_draw", "_leiste_draw", "_ring_draw"]:
+		if main.hud2.has_method(fn) and not fn.ends_with("_draw"):
+			var t := Time.get_ticks_usec()
+			for i in 20:
+				main.hud2.callv(fn, [0.016] if fn in ["_blick_namen", "_ruhig_tick"] else [])
+			teile[fn] = (Time.get_ticks_usec() - t) / 20
+	print("MESSHUD ", wo, " ", _oben(teile, 20))
 	var summe := 0
 	for k in je:
 		summe += je[k]
