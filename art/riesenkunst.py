@@ -4,7 +4,7 @@ H1, H2, H3 = ST, WL, WM   # geschnitztes Holz: hell, mittel, dunkel
 def rille(z, rx, ry, y=0.0): return rohr([(rx * cos(a), y + ry * sin(a), z) for a in [i / 24 * tau for i in range(25)]], 0.022, H3, 4)
 def augen_h(x, y, z, r): return zwei(lambda s: [kugel((s * x, y, z), r, AUGW, 1, 0.6, 1.15), kugel((s * x * 0.93, y + r * 0.5, z - r * 0.05), r * 0.55, PUP, 1, 0.6, 1.1), kugel((s * x * 0.93 + r * 0.2, y + r * 0.82, z + r * 0.2), r * 0.17, AUGW)])
 
-P([dreh([(0, 0.0), (1.55, 0.0), (1.6, 0.1), (1.5, 0.3), (1.38, 0.36), (0, 0.36)], STEIN, 20)] + [kugel((1.55 * cos(a), 1.55 * sin(a), 0.07), 0.16 + 0.05 * (i % 3), STEIN2, 1.2, 1.2, 0.7) for i, a in enumerate([i / 17 * tau for i in range(17)])] + [box((1.0, 0.06, 0.26), (0, 1.57, 0.2), WL, 0.02)], "RSockel")
+P([dreh([(0, 0.0), (1.55, 0.0), (1.6, 0.1), (1.5, 0.3), (1.38, 0.36), (0, 0.36)], STEIN, 20)] + [kugel((1.55 * cos(a), 1.55 * sin(a), 0.07), 0.16 + 0.05 * (i % 3), STEIN2, 1.2, 1.2, 0.7) for i, a in enumerate([i / 17 * tau for i in range(17)])] + [box((1.1, 0.07, 0.32), (0, 1.86, 0.32), WL, 0.02)] + zwei(lambda s: [rohr([(s * 0.42, 1.8, 0), (s * 0.42, 1.8, 0.36)], 0.045, WD, 6)]), "RSockel")
 k = [ringstueck(1.1, 1.3, -0.625, 0.625, 0.0, 0.95, H1, 5), ringstueck(1.3, 1.4, -0.625, 0.625, 0.02, 0.93, RI, 5)]
 for i in range(9):
     a = -0.56 + i * 0.14; r = 1.4; k.append(rohr([(r * cos(a + 0.02 * sin(j * 2 + i)), r * sin(a + 0.02 * sin(j * 2 + i)), 0.05 + j * 0.21) for j in range(5)], 0.045 + 0.015 * (i % 2), RID if i % 3 else RI, 5))

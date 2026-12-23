@@ -190,6 +190,7 @@ func _ort() -> void:
 		fahnen.append(fk.teil(node, RG, "RhFahne", Vector3(3.9 * s, 2.8, -1.9), PI if s > 0.0 else 0.0))
 	geschenk = fk.teil(node, RG, "RhGeschenk", GESCHENK, 0.3)
 	name_l = schild("", Vector3(0, 2.94, -3.08), 24, Color(1, 0.96, 0.84))
+	name_l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # schon übersetzt, Namen bleiben
 	name_l.outline_size = 8
 	name_l.outline_modulate = Color(0.28, 0.16, 0.07)
 	figur = {"n": node, "blase": fk.blase(node, 5.5)}
@@ -252,7 +253,7 @@ func _takt(_delta: float) -> void:
 			figuren_[a].n.visible = an
 			if figuren_[a].has("podest"):
 				figuren_[a].podest.visible = an
-		name_l.text = tr("Bürgermeister: %s") % kname(bm) if bm != "" else "RATHAUS"
+		name_l.text = tr("Bürgermeister: %s") % kname(bm) if bm != "" else tr("RATHAUS")
 	geschenk.visible = bm != "" and fk.heute_frei(main._my_id(), "rathaus", 1)
 
 

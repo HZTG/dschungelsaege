@@ -79,6 +79,7 @@ func _ort() -> void:
 	var n: Node3D = fk.teil(node, GLB170, "FestTafel", TAFEL, -0.25)
 	tafel = fk.schild(n, "", Vector3(0, 1.4, -0.06), 27, Color(0.28, 0.16, 0.07))
 	tafel.line_spacing = -2.0
+	tafel.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED   # Zeilen sind schon übersetzt, Namen bleiben
 	tafel.visibility_range_end = 45.0
 	fk.kollision(node, [[Vector3(2.6, 2.4, 0.3), TAFEL + Vector3(0, 1.2, 0)]])
 	zirkus.bauen(node)
