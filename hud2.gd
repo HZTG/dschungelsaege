@@ -594,6 +594,9 @@ func _pill_tick() -> void:
 	var rand := pill.size * 0.5 + Vector2(16, 16)
 	if m.tutor and m.tutor.tafel and m.tutor.tafel.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(m.tutor.tafel.global_position - root.global_position, m.tutor.tafel.size))
+	var meld: Control = m.meld.karte if m.meld else null
+	if meld and meld.visible:
+		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(meld.position, meld.size * meld.scale))
 	pill.position = (ort.clamp(rand + Vector2(0, 80), bild - rand - Vector2(0, 90)) - pill.size * 0.5).round()
 
 

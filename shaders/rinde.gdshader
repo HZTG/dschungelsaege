@@ -15,6 +15,7 @@ const float KACHEL = 4.0;      // Meter je Kachel (64 Pixel)
 uniform bool faellt = false;
 uniform mat4 ruhe;
 uniform float schnitt = 0.0;
+#include "res://shaders/holzwelt.gdshaderinc"
 varying vec3 kp;   // Kerbe: Punkt in Metern, +x zeigt zum Hackenden, y = Höhe über dem Boden
 varying vec3 kv;   // Kerbe: Blickrichtung im selben Raum
 varying float kh;  // Höhe der Kerbe = spätere Stumpfhöhe
@@ -139,6 +140,7 @@ void fragment() {
 		col *= vec3(0.9 + 0.2 * tseed, 0.92 + 0.14 * fract(tseed * 5.7), 0.9 + 0.16 * fract(tseed * 9.1));
 		col *= mix(0.7, 1.0, clamp(gh / 1.4, 0.0, 1.0));  // Bodenschatten am Stammfuß
 	}
+	col = aus_holz(col, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, vec3(0.0));
 	ALBEDO = col;
 	EMISSION = emit + col * mix(0.07, 0.2, tag);  // etwas Eigenlicht: Rinde bleibt im Schatten lesbar
 }

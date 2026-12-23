@@ -48,6 +48,9 @@ func naechstes() -> Dictionary:
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s
+	var mo: Dictionary = m.grossmomente.ziel() if m.grossmomente else {}  # Update 165: ein großer Moment geht vor
+	if not mo.is_empty():
+		return _z("moment", "t_zone", mo.titel, mo.text, mo.pos, "Großer Moment", true)
 	if m.draussen:  # Update 166: Werft, Überfahrt und Winterinsel
 		var iz: Dictionary = m.draussen.insel.zielkarte()
 		if not iz.is_empty():
@@ -70,9 +73,14 @@ func naechstes() -> Dictionary:
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig() and m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE:
 		var nt: Dictionary = m.sbau.naechstes()
 		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Säge-Werkbank", true)
+<<<<<<< HEAD
 	var er: Dictionary = m.draussen.spaet.ziel() if m.draussen and m.draussen.spaet else {}  # Update 165: großes Ereignis, Mega-Baum
 	if not er.is_empty():
 		return _z("er_%d_%s" % [er.k, str(er.text).left(12)], "sz_%d" % er.k, er.titel, er.text, er.pos, er.ort, true)
+=======
+	if m.funktionen.opaaxt.bereit(m._pname(m._my_id())):  # Update 163
+		return _z("opaaxt", "sa_%d" % m.funktionen.opaaxt.naechste_m(m._pname(m._my_id())), "Bring Opa seine Axt", "Er sitzt am Lagerfeuer und macht sie besser.", m.geschichten.opa_pos(), "Opa Ewald", true)
+>>>>>>> ue-fein
 	if m.funktionen.kapitel.offen() >= 0:
 		return _z("wahl", "f_buch", "Entscheidet zusammen", "Am Kapitel-Pfahl wartet eine Frage auf euch.", m.funktionen.kapitel.node.global_position, "Kapitel-Pfahl", true)
 	for e in m.raten.liste:
@@ -253,8 +261,10 @@ func _zeigen() -> void:
 	var ruhig: bool = m.hud2.ruhe()
 	text.visible = not ruhig
 	heute.text = m.funktionen.rueckkehr.kurz()
-	heute.visible = heute.text != "" and not ruhig
-	spar_box.visible = not spar.is_empty()
+	# Bei Lumis ersten Schritten steht hier nur, was jetzt zu tun ist
+	var lernt: bool = m.tutor != null and int(m.cfg.get("tut", 0)) < m.tutor.basis
+	heute.visible = heute.text != "" and not ruhig and not lernt
+	spar_box.visible = not spar.is_empty() and (not lernt or m.tutor.bau_k != "")
 	strich.visible = spar_box.visible
 	if not spar.is_empty():
 		spar_lbl.text = tr(("Danach sparst du für: %s" if str(ziel.id).begins_with("kauf_") else "Du sparst für: %s") % spar.name)

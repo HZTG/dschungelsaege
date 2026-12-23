@@ -138,7 +138,7 @@ func eintrag(k: String) -> Dictionary:
 
 ## Taste, Controller oder Tippen auf dem Handy
 func druecken(k: String) -> void:
-	if main.overlay_kind != "" or main.local_player == null or not main.local_player._playing():
+	if main.overlay_kind != "" or main.local_player == null or not main.local_player._playing() or main.local_player.auge_k < 1.0:  # Update 165: nicht als Affe oder winzig
 		return
 	if stufe(k) <= 0:
 		main.notify_local("%s kannst du in der Schmiede lernen (ab Zone %d)." % [LISTE[k].name, int(LISTE[k].zone)])

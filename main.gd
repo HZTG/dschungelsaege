@@ -36,6 +36,7 @@ uniform vec2 hain;
 uniform float camp_r = 67.0;
 uniform sampler2D lager : filter_linear, repeat_disable;  // aus lagerplan.gd: Straße (R), Hausboden (G), Belag (B), Trittgras (A)
 uniform float lager_m = 168.0;
+#include "res://shaders/holzwelt.gdshaderinc"
 uniform sampler2D licht : filter_linear, repeat_disable, hint_default_black;  // Lichtflecken der Laternen (campschmuck.gd)
 uniform float nacht = 0.0;
 uniform vec4 rand_farbe = vec4(0.0);  // Update 159 Camp-Farben: Wegsteine (a = 0: Farbe vom Viertel)
@@ -170,6 +171,7 @@ void fragment() {
 		}
 	}
 	col *= 0.93 + hash(floor(wq * 6.0)) * 0.12;
+	col = aus_holz(col, vec3(wp.x, 0.0, wp.y), vec3(0.0, 1.0, 0.0));
 	ALBEDO = col;
 	EMISSION = col * 0.05;  // Boden bleibt unter den Kronen lesbar
 	if (nacht > 0.01 && d < lager_m * 0.5) { EMISSION += col * vec3(1.0, 0.6, 0.27) * texture(licht, (wq - camp) / lager_m + 0.5).r * nacht; }
@@ -468,6 +470,7 @@ var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
+var grossmomente: Node         # Update 165: grossmomente.gd (seltene große Momente), hängt an draussen.gd
 var anfang: Node          # Update 158: anfang.gd (Holzfäller gestalten, Szene am Anfang, Opas Axt, erste Kettensäge)
 var sammler: Node         # sammler.gd (Helfer holen das Holz vom Boden)
 var trupp: Node           # trupp.gd
@@ -937,7 +940,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func fmt(n: float) -> String:
 	var a: float = absf(n)
-	var units := ["", "K", "Mio", "Mrd", "Bio", "Brd", "Trio"]
+	var units := ["", "K", "Mio", "Mrd", "Bio", "Brd", "Trio", "Trd", "Quad", "Qrd", "Quin"]
 	var i := 0
 	while a >= 1000.0 and i < units.size() - 1:
 		a /= 1000.0
@@ -989,6 +992,11 @@ func tool_m(t: int) -> int:
 	return int(TOOL_TIERS[clampi(t, 0, TOOL_TIERS.size() - 1)].get("m", t))
 
 
+## Update 163: Sägt dieser Spieler, oder schwingt er trotz Säge Opas Axt?
+func saege_hand(pname: String) -> bool:
+	return bool(TOOL_TIERS[tool_tier()].get("saw", false)) and not beute.opa_hand(pname)
+
+
 func tool_tier() -> int:
 	return mini(tool_level / 5, TOOL_TIERS.size() - 1)
 
@@ -1004,7 +1012,7 @@ func wunder_wach(z: int) -> bool:
 
 
 func sprung_wunder() -> float:
-	return 1.15 if wunder_wach(19) else 1.0
+	return (1.15 if wunder_wach(19) else 1.0) * (grossmomente.sprung() if grossmomente else 1.0)
 
 
 func tool_stand() -> String:
@@ -1021,7 +1029,7 @@ func tool_dmg_fuer(peer: int) -> float:
 
 
 ## Werkzeug-Kauf (Adrian: "jedes Mal eine Animation ist kacke ... wenige, dafür teurer und besonderer"):
-## pro Axt nur noch drei Käufe: Schleifen (+1 Stufe), Veredeln (+2), dann die neue Axt (+2 = nächste Art).
+## pro Axt nur noch zwei Käufe: Veredeln (+3 Stufen), dann die neue Axt (+2 = nächste Art). Nur die allererste hat drei (Schleifen +1, Veredeln +2, neu +2).
 ## So wird jeder Schritt teurer als der davor, die neue Axt ist der grosse (und teuerste) Moment.
 ## Der Schaden davon zählt NICHT in den +60 %-Deckel, damit man jeden Sprung spürt.
 const TOOL_SCHRITT := 1.12   # Schleifen und Veredeln: je +12 % Schaden
@@ -1032,13 +1040,15 @@ const TOOL_AUFSCHLAG := 1.15 # ein Sprung kostet die übersprungenen Stufen zusa
 ## nächste Stufe nach l: 0 -> 1 (Schleifen) -> 3 (Veredeln) -> 5 (neue Axt). Andere Stufen (alte Spielstände) gehen mit.
 func tool_ziel(l: int) -> int:
 	var r := l % 5
-	return l + 1 if r == 0 else l - r + (3 if r < 3 else 5)
+	if r == 0:
+		return l + (1 if l < 5 else 3)  # Update 163: ab der zweiten Axt ein großer Sprung statt zwei kleiner
+	return l - r + (3 if r < 3 else 5)
 
 
 ## Was der nächste Kauf ab Stufe l ist: "Schleifen", "Veredeln" oder "Neue Axt"
 func tool_schritt(l: int) -> String:
 	var r := l % 5
-	return "Schleifen" if r == 0 else ("Veredeln" if r < 3 else "Neue Axt")
+	return "Schleifen" if l == 0 else ("Veredeln" if r < 3 else "Neue Axt")
 
 
 func tool_faktor(l: int) -> float:
@@ -5631,7 +5641,7 @@ func _update_goal() -> void:
 			"Tipp: Halte [Alt], dann siehst du die Namen aller Helfer. Wie es ihnen geht, siehst du an ihrem Gesicht.",
 			"Tipp: Jeder Arbeitsort hat Holzpflöcke als Sitze. Ein Fähnchen heißt: besetzt. Gute Laune macht Helfer schneller!",
 			"Tipp: Die Crew ist voll? Bau den Helfer-Markt in der Baumeister-Hütte aus. Entlassen: Helfer zur Bank am Feuer tragen und [E].",
-			"Tipp: Jede Axt hat drei Schritte: Schleifen, Veredeln, dann die neue Axt. Der Schaden springt jedes Mal deutlich hoch.",
+			"Tipp: Jede Axt wird erst veredelt, danach schmiedest du eine ganz neue. Der Schaden springt jedes Mal deutlich hoch.",
 			"Tipp: Bau eine Station aus und bleib kurz stehen: die Teile fliegen vor deinen Augen an ihren Platz.",
 			"Tipp: Das Camp hat Viertel: Handwerk, Handel, Wohnen, Spaß, Helfer-Hof und Abenteuer. Die großen Tafeln an der Ringgasse sagen, was wo steht.",
 			"Tipp: Jedes 5. Upgrade-Level und jede neue Zone schenken dir eine Glückskarte. Keine Zeit? Sie wartet im Rucksack, bis du sie ziehst.",
@@ -5732,7 +5742,7 @@ func _update_goal() -> void:
 			"Tipp: Am Holzhof parkt ein Holzlaster. Hinten Holz aufladen, vorne einsteigen und mit WASD fahren. Im Holzhof anhalten, dann lädt er ab.",
 			"Tipp: Im Camp hängt die Ranglisten-Tafel. Daneben im Pokal-Regal steht für jeden Erfolg ein Pokal.",
 			"Tipp: Eigene MP3s ins Spielfenster ziehen und am Radio abspielen: alle Freunde hören mit.",
-			"Tipp: Am Amboss machst du die Axt besser: erst Schleifen, dann Veredeln, dann schmiedest du eine ganz neue Axt. Dabei im Takt hämmern gibt Geld zurück!",
+			"Tipp: Am Amboss machst du die Axt besser: erst Veredeln, dann schmiedest du eine ganz neue Axt. Dabei im Takt hämmern gibt Geld zurück!",
 			"Tipp: Schau in der Schmiede auf die Esse: dort schmiedest du die nächste Waffe gegen Affen selbst.",
 			"Tipp: Baumkisten fallen mit dem Baum und bleiben liegen. Die Farbe am Beschlag zeigt, wie selten sie ist. Verschlossene brauchen einen Schlüssel aus Laub, Erz oder Holzkisten.",
 			"Tipp: Ritz deinen Namen zu dem eines Freundes dazu: Herz-Ritzung, bis x3,5 Holzgeld und Herz-Kraft beim Fällen. Die Ritz-Tafel am Feuer sammelt alle Erinnerungsbäume.",
@@ -5791,6 +5801,11 @@ func _update_goal() -> void:
 			"Psst... auf den Wiesen wachsen Pilzringe. Stell dich in die Mitte: Feenkraft, +5 % Schaden für 3 Minuten!",
 			"Tipp: Jede dritte Nacht ist Vollmond: +10 % Geld bis zum Morgen. Bei Nebel zahlt der Händler sogar 30 % mehr.",
 			"Tipp: Bei einer Sonnenfinsternis wird es kurz Nacht, und der Nachtschicht-Bonus gilt für alle!",
+			"Tipp: Am Übungsstamm bei der Schmiede hackt dein Werkzeug gegen das nächste. So siehst du vor dem Kauf, was es bringt.",
+			"Tipp: Opas Axt wächst mit dir. Frag Opa am Lagerfeuer, was er für die nächste Stufe braucht.",
+			"Tipp: Unter der Mine liegt die Tiefe. Jeden Tag warten dort fünf neue Kammern mit Hebeln, Loren und Rätseln.",
+			"Tipp: Es gibt nur acht besondere Äxte, und jede kann etwas anderes. Findest du eine noch einmal, wird sie besser.",
+			"Tipp: In jeder Kammer in der Tiefe liegt eine verlorene Zwergensache. Sie kommen alle ins Regal bei Bruni.",
 			"Tipp: In jeder Mine-Etage fährt eine Lore-Achterbahn. Sammel alle 8 leuchtenden Steine für einen Bonus!",
 			"Tipp: Zwerg Bruni (Etage 2) tauscht Erz teurer ein, Fischer Fiete im Insel-Dorf zahlt doppelt für Fische.",
 			"Psst... hinter den Wasserfällen in der Mine liegt eine Grotte mit Schatztruhe. Und auf manchen Lichtungen gibt es enge Felsspalten...",
@@ -5817,6 +5832,7 @@ func _update_goal() -> void:
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
 			tips.append_array(draussen.ecken.TIPPS)  # Update 160
+			tips.append_array(grossmomente.TIPPS)  # Update 165
 		tips.append_array(funktionen.affendorf.TIPPS)  # Update 163
 		tips.append_array(preload("res://team.gd").TIPPS)  # Update 161
 		if mobile:  # Update 71: Handy-Tipps
@@ -6531,6 +6547,8 @@ func _on_peer_connected(id: int) -> void:
 		laster.an_neuen(id)  # Update 106
 	if trupp:
 		trupp.an_neuen(id)
+	if grossmomente:
+		grossmomente.an_neuen(id)  # Update 165
 	_send_team(id, "")
 	_send_forest(id)
 	if draussen:
@@ -6742,6 +6760,9 @@ func sync_stats(s: Dictionary) -> void:
 
 
 func _stat(id: int, key: String, add: float) -> void:
+	var p := _player(id)
+	if p and not p.bekannt():  # ein neuer Gast heißt die erste Sekunde noch "Holzfaeller"
+		return
 	var n := _pname(id)
 	if not stats.has(n):
 		stats[n] = {"holz": 0, "baeume": 0, "boss": 0}
@@ -6781,6 +6802,7 @@ func req_chop(idx: int, crit: bool, perfect := false) -> void:
 	draussen.spaet.fund.echo(sender, idx, perfect)  # Update 165: Echo-Axt
 	_damage_tree(sender, idx, dmg, p.global_position)
 	_rune_blitz(sender, idx, dmg)
+	funktionen.opaaxt.schlag(sender, idx, dmg)  # Update 163: Donner-Axt
 	if t_state[idx] == 0 and t_zone[idx] > 0 and randf() < HARZ_CHANCE * (1.0 + beute.trait_von(_pname(sender), "harz") + (1.0 if wunder_wach(16) else 0.0)):  # v33: Harz tropft raus
 		var out := (_flat(p.global_position) - tree_pos(idx)).normalized()
 		_server_spawn_drop(tree_pos(idx) + out * (tree_r(idx) + 0.7), "harz", 0)
@@ -9601,6 +9623,7 @@ func new_season(s: int) -> void:
 			t_state[i] = 0
 			t_hp[i] = tree_max_hp(i)
 			_set_tree_visual(i)
+	draussen.insel.abbruch()
 	if local_player:
 		local_player.global_position = SPAWN + Vector3(randf_range(-3, 3), 0, 0)
 		float_text(local_player.global_position + Vector3(0, 3, 0), "SAISON %d" % s, Color(1, 0.85, 0.2), 140)
@@ -10494,7 +10517,7 @@ func _selftest() -> void:
 		if tool_level != 1:  # Schleifen: 0 -> 1
 			fails.append("kaufen")
 		# Werkzeug in drei Schritten pro Axt: Schleifen, Veredeln, neue Axt; ungerade alte Stufen gehen mit
-		if tool_ziel(0) != 1 or tool_ziel(1) != 3 or tool_ziel(2) != 3 or tool_ziel(3) != 5 or tool_ziel(4) != 5 or tool_ziel(33) != 35 \
+		if tool_ziel(0) != 1 or tool_ziel(1) != 3 or tool_ziel(2) != 3 or tool_ziel(3) != 5 or tool_ziel(4) != 5 or tool_ziel(33) != 35 or tool_ziel(5) != 8 or tool_schritt(5) != "Veredeln" \
 				or tool_schritt(3) != "Neue Axt" or tool_stand() != " geschliffen" or not (tool_faktor(5) > tool_faktor(3) and tool_faktor(3) > tool_faktor(1) and tool_faktor(1) > tool_faktor(0)):
 			fails.append("werkzeug-schritte")
 		# Helfer-Plan: Bewerber-Bank: einstellen (sitzt gleich auf der Schulter), volle Crew, Preis nach Crew-Größe, entlassen
@@ -10793,6 +10816,7 @@ func _selftest() -> void:
 		wood_store = ws105
 		if draussen:  # Update 122: Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane
 			fails.append_array(draussen.selbsttest())
+			fails.append_array(await grossmomente.selbsttest())  # Update 165
 		if zonen:  # Update 127: spaete Zonen (Orte frei, Stimmung, Tore)
 			fails.append_array(zonen.selbsttest())
 		fails.append_array(hg.selbsttest())
@@ -12136,6 +12160,9 @@ func _shot() -> void:
 			await get_tree().create_timer(0.8).timeout])
 	if Array(args).any(func(x): return x.begins_with("--fensterbild")) and local_player:  # Kontrollbilder: jedes Fenster einmal
 		load("res://fensterbild.gd").posen(self, args)
+	if "--axtmine" in args and local_player:  # Update 163: Kontrollbilder Kammern in der Tiefe, Opas Axt, Übungsstamm
+		funktionen.tiefe.posen()
+		funktionen.opaaxt.posen()
 	if "--upgbild" in args and local_player:  # Kontrollbilder Upgrade-Fenster
 		upgf.posen()
 	if "--ausbaubild" in args and local_player:  # Kontrollbilder Ausbau-Show
@@ -12177,7 +12204,14 @@ func _shot() -> void:
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
 		if a_eck.begins_with("--ecken") and local_player and draussen:
 			draussen.ecken.posen(a_eck.trim_prefix("--ecken").trim_prefix("=").split(",", false))
+<<<<<<< HEAD
 	if ("--spaet" in args or " --letzte" in " " + " ".join(args)) and local_player and draussen:  # Update 149
+=======
+	for a_mom in args:  # Update 165: --grossmomente oder --grossmomente=affe,winzig
+		if a_mom.begins_with("--grossmomente") and local_player and grossmomente:
+			grossmomente.posen(a_mom.trim_prefix("--grossmomente").trim_prefix("=").split(",", false))
+	if "--spaet" in args and local_player and draussen:  # Update 149
+>>>>>>> ue-fein
 		draussen.spaet.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
 		draussen.posen()
@@ -14343,6 +14377,8 @@ var event_flash := 0.0
 
 func _event_tick(delta: float) -> void:
 	if world_event == "":
+		if grossmomente and grossmomente.belegt():  # Update 165: nie zwei Sachen auf einmal
+			return
 		event_acc -= delta
 		if event_acc <= 0.0 and players_node.get_child_count() > 0:
 			event_acc = randf_range(360.0, 600.0)
@@ -14462,7 +14498,11 @@ func _event_visuals() -> void:
 		rain.emitting = false
 		add_child(rain)
 	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0  # unter Tage regnet es nicht
+<<<<<<< HEAD
 	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and (draussen.klima.regnet() or draussen.wald.sturm > 0.9)))  # Update 122: Regenzeit, Update 165: Sturm am Mega-Baum
+=======
+	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet() and not grossmomente.still()) or (grossmomente != null and grossmomente.regnet()))  # Update 122: Regenzeit
+>>>>>>> ue-fein
 	rain.emitting = on and not (draussen and draussen.insel.winterlich())  # Update 166: auf der Winterinsel schneit es
 	if on and local_player and is_instance_valid(local_player):
 		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
@@ -14471,8 +14511,10 @@ func _event_visuals() -> void:
 		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0) + draussen.wald.wind - 1.0  # Update 91: Boeen, Update 160: Wind der Zone
 		wind_now = move_toward(wind_now, wt, licht_dt * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
-	if world_event == "regen" or (world_event == "" and draussen and draussen.klima.regnet()):
+	if world_event == "regen" or (world_event == "" and draussen and (draussen.klima.regnet() or grossmomente.regnet())):
 		sun.light_energy *= 0.6
+	if grossmomente:
+		grossmomente.licht()  # Update 165: grauer Himmel beim großen Regen
 	if world_event == "gewitter":
 		sun.light_energy *= 0.3
 		env_res.ambient_light_energy *= 0.55
@@ -15328,11 +15370,11 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_Gitarre": "Such dir ein Lied aus. Beim Spielen kannst du laufen.",
 	"fk_Team": "Zusammen macht alles mehr Spaß.",
 }
-const OVERLAY_ICONS := {"ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
-	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer3"}
+	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
@@ -15768,7 +15810,7 @@ func _record(k: String, v: float, peer: int) -> void:
 		return
 	r[k] = [v, _pname(peer)]
 	prog.rek = r
-	if float(old[0]) > 0.0 and (k != "combo" or int(v) % 5 == 0):
+	if float(old[0]) > 0.0 and (k != "combo" or int(v) % 25 == 0) and (k != "verkauf" or v >= float(old[0]) * 2.0):  # sonst alle paar Sekunden
 		_send_team(0, "NEUER REKORD!  %s: %s von %s" % [RECORDS[k], fmt(v) if k == "verkauf" else str(int(v)), _pname(peer)])
 
 
@@ -15809,7 +15851,7 @@ func _heat_tick(delta: float) -> void:
 
 func saw_hot_hit() -> bool:
 	var tier := tool_tier()
-	if not TOOL_TIERS[tier].get("saw", false):
+	if not saege_hand(_pname(_my_id())):
 		return false
 	if saw_over > 0.0:
 		return true
@@ -19849,7 +19891,7 @@ func req_throw(idx: int) -> void:
 	if now < int(throw_srv.get(sender, 0)) - 400:
 		return
 	throw_srv[sender] = now + int(THROW_CD * 1000.0)
-	var dmg: float = tool_dmg_fuer(sender) * THROW_MULT * hard_mult(tree_zone(idx)) * beute.schlag_mult(sender, t_size[idx] == 2) * (2.0 if _srv_buff(sender, "power") else 1.0)
+	var dmg: float = tool_dmg_fuer(sender) * THROW_MULT / beute.langsam(sender) * hard_mult(tree_zone(idx)) * beute.schlag_mult(sender, t_size[idx] == 2) * (2.0 if _srv_buff(sender, "power") else 1.0)
 	var tp := tree_pos(idx) + Vector3(0, 1.4, 0)
 	throw_fx.rpc(sender, tp, (_flat(p.global_position) - tree_pos(idx)).normalized() * tree_r(idx))
 	await get_tree().create_timer(0.35).timeout
@@ -21848,7 +21890,7 @@ func req_mine(id: int, crit: bool) -> void:
 	if now - int(last_hit.get(sender, 0)) < tool_cd_fuer(sender) * 700.0:
 		return
 	last_hit[sender] = now
-	var dmg: float = tool_dmg_fuer(sender) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * (1.5 if wz2 and wz2.hat("spitz") else 1.0)  # Update 86: Spitzhacke
+	var dmg: float = tool_dmg_fuer(sender) * (2.0 if _srv_buff(sender, "power") else 1.0) * (crit_mult() if crit else 1.0) * (1.5 if wz2 and wz2.hat("spitz") else 1.0) * (1.0 + beute.trait_von(_pname(sender), "erz"))  # Update 86: Spitzhacke
 	ore_hp[id] = maxf(0.0, ore_hp[id] - dmg)
 	if ore_hp[id] > 0.0:
 		ore_fx.rpc(id, ore_hp[id], false)
@@ -22028,6 +22070,7 @@ func req_mine_book(k: int) -> void:
 
 func _fill_mine() -> void:
 	overlay_title.text = "MINE"
+	funktionen.tiefe.kachel(overlay_body)  # Update 163: die Kammern unter der Mine
 	var here := cave_of(local_player.global_position) if local_player else -1
 	for k in ETAGEN.size():
 		var e: Dictionary = ETAGEN[k]

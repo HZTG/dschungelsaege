@@ -49,6 +49,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--simbot="):
 			stunden = float(a.substr(9))
+		elif a.begins_with("--opakraft="):  # Update 163: Tempo von Opas Axt ausprobieren
+			main.beute.opa_kraft = float(a.substr(11))
 
 
 func _process(delta: float) -> void:
@@ -210,7 +212,7 @@ func _hacken() -> void:
 		return
 	warte += main.tool_cd()
 	main.last_hit[1] = 0
-	main.req_chop(ziel, randf() < KRIT)
+	main.req_chop(ziel, randf() < (1.0 if main.funktionen.opaaxt.spuert(main._pname(1)) else KRIT))  # Update 163: Opas Herz-Axt trifft immer weich
 	schlaege += 1
 
 
@@ -426,6 +428,12 @@ func _aexte() -> void:
 	var liste: Array = b.aexte_von(pn)
 	if liste.is_empty():
 		return
+	var ox: Node = main.funktionen.opaaxt  # Update 163: Opas Aufgaben schafft ein Mensch etwa eine Zone später, nebenbei in 10 Minuten extra
+	var os: int = ox.stufe(pn)
+	if os >= 1 and os < ox.ST.size() and main.unlocked_zone > int(ox.ST[os].ab):
+		ox.machen(pn)
+		warte += 600.0
+		neu("Opas Axt Stufe %d" % ox.stufe(pn))
 	var best: Dictionary = liste[0]
 	for a in liste:
 		if b.wert(a) > b.wert(best):

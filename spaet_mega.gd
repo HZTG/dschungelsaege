@@ -1304,7 +1304,7 @@ func bilder() -> Array:
 		["_stumpf", 0.42, P(12, 13.0, 1.4), Vector3(0, 2.2, 0), 0.0, _stell.bind(8, 3, [], "faellen")],
 		["_haus", 0.42, Vector3(4.0, 0.6, -20.0), Vector3(0, 9.5, 0), 0.26, _stell.bind(8, 3, [], "stehen")],
 		["_haus_n", 0.95, Vector3(-3.0, 0.6, -19.0), Vector3(0, 9.5, 0), 0.28, _stell.bind(8, 3, [], "stehen")],
-		["_balkon", 0.42, P(20, 7.4, BALKON + 0.3), P(-30, 7.0, BALKON + 1.0), 0.0, _stell.bind(8, 3, [], "stehen")]]
+		["_balkon", 0.42, P(28, 7.6, BALKON + 0.3), P(-20, 7.4, BALKON + 1.0), 0.0, _stell.bind(8, 3, [], "stehen")]]
 
 
 func _stell(st: int, k: int, d: Array, e: String) -> void:

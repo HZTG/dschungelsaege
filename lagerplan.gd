@@ -62,6 +62,7 @@ const PLAN := {
 	"Koehlerplatz": [37.5, 307.7, 0.0, 9.2, 6.4, "Köhlerei", "handwerk"],
 	"Kohlenmeiler": [46.0, 306.5, 0.0, 5.6, 4.0, "Kohlenmeiler", "handwerk"],
 	"HolzTurm": [55.9, 276.5, 0.0, 2.6, 2.6, "Wackel-Turm", "handwerk"],
+	"Uebungsstamm": [12.2, 280.0, 0.0, 3.5, 1.4, "Übungsstamm", "handwerk"],
 	"KarrenStand": [30.4, 277.7, 0.0, 5.2, 2.4, "Schubkarren", "handwerk"],
 	# Helfer-Hof
 	"huette": [5.8, 307.1, 90.0, 6.2, 2.0, "Helfer-Markt", "helfer"],
@@ -342,6 +343,16 @@ static func davor(p: Vector3) -> bool:
 		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
 		var vorn := -float(e[4]) * 0.5 - l.y
 		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < maxf(5.0, tuerweg(e)):
+			return true
+	return false
+
+
+## Vor einem freien Bauplatz? Dort steht später ein Gebäude, es soll keine Laterne vor der Nase haben
+static func vor_freiem(p: Vector3) -> bool:
+	for e in FREI:
+		var l := Vector2(p.x - float(e[0]), p.z - float(e[1])).rotated(deg_to_rad(float(e[2])))
+		var vorn := -float(e[4]) * 0.5 - l.y
+		if absf(l.x) < float(e[3]) * 0.5 + 0.3 and vorn > -0.3 and vorn < 5.0:
 			return true
 	return false
 
