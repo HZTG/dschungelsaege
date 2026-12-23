@@ -134,6 +134,14 @@ func req_graben() -> void:
 			_gehen())
 
 
+## Wer dazukommt, sieht das Schweinchen auch
+func fuer_neue(id: int) -> void:
+	if not p.is_empty():
+		da_fx.rpc_id(id, p.pos)
+		if p.phase == "grab":
+			halt_fx.rpc_id(id, p.pos, true)
+
+
 # ---------------------------------------------------------------- Bild
 
 func _mi(nm: String, pos: Vector3, eltern: Node3D) -> MeshInstance3D:
@@ -274,12 +282,12 @@ func selbsttest() -> Array:
 		return f
 	var alt: Vector3 = l.global_position
 	var altp := p
-	var a: float = main.trail_angle(0, lerpf(main.ZR[1], main.ZR[2], 0.6))
 	p = {}
 	var uz: int = main.unlocked_zone
 	main.unlocked_zone = maxi(uz, 3)  # andere Tests stellen die Zone gerade um
 	var da := range(12).any(func(i):  # an einer dichten Stelle geht es nicht, im Spiel probiert es später neu
-		l.global_position = main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.3 + 0.05 * i))
+		var q: float = lerpf(main.ZR[1], main.ZR[2], 0.3 + 0.05 * i)
+		l.global_position = main._at_q(main.trail_angle(i % main.TRAILS, q), q)  # jedes Mal ein anderer Weg: auf einem kann die Karawane ziehen
 		return kommen(l))
 	main.unlocked_zone = uz
 	if not da:

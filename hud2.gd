@@ -87,7 +87,7 @@ func _process(delta: float) -> void:
 		uhr.queue_redraw()
 	_erklaeren()
 	if leiste:
-		leiste.visible = not main.build_mode
+		leiste.visible = not main.build_mode and main.overlay_kind != "tippbuch"  # dort liegen die Lesezeichen
 		if not main.mobile:  # dort durchsichtig, siehe _bau()
 			leiste.modulate.a = move_toward(leiste.modulate.a, leiste_a, delta * 1.5)
 			if leiste.modulate.a > 0.0:

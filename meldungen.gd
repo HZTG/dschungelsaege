@@ -167,6 +167,8 @@ func _process(delta: float) -> void:
 
 
 func _naechste() -> void:
+	if main.overlay_kind == "tippbuch":
+		return  # läge genau über den Überschriften im Buch
 	var ms := Time.get_ticks_msec()
 	while not schlange.is_empty() and ms - int(schlange[0].ms) > ALT_MS:
 		schlange.pop_front()

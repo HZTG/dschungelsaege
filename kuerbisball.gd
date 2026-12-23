@@ -296,6 +296,13 @@ func _ende(sieger: int) -> void:
 
 # ---------------------------------------------------------------- Alle Rechner
 
+## Host: jemand kommt mitten im Spiel dazu
+func fuer_neue(id: int) -> void:
+	if not phase in ["", "ende"]:
+		stand.rpc_id(id, "lauf" if phase == "tor" else phase, leute, tore_n, -1)
+
+
+
 @rpc("authority", "call_local", "reliable")
 func stand(ph: String, wer: Array, t: Array, tor: int) -> void:
 	var neu := ph == "lauf" and phase == "warte"
