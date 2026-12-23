@@ -645,7 +645,10 @@ func _malen() -> void:
 			_text("?", q + Vector2(0, 5), 14, TINTE)
 	_geheimnisse()
 	var mg := clampf(44.0 + 5.0 * m.funktionen.kapitel.fertig() + zoom * 3.0, 44.0, 90.0)  # megawelt186: derselbe Baum wie am Horizont
-	blatt.draw_texture_rect(m.icon_tex("mw_baum"), Rect2(_s(m.mega_pos()) - Vector2(mg * 0.5, mg * 0.85), Vector2(mg, mg)), false, {"da": Color.WHITE, "stehen": Color(1, 0.85, 0.95), "faellen": Color(1, 1, 1, 0.35)}[m.draussen.megawelt.baum_ist()])
+	var mq := _s(m.mega_pos())
+	if mq.y > 0.0:
+		mq.y = maxf(mq.y, 64.0 + mg * 0.85)  # nicht unter der Kopfzeile
+	blatt.draw_texture_rect(m.icon_tex("mw_baum"), Rect2(mq - Vector2(mg * 0.5, mg * 0.85), Vector2(mg, mg)), false, {"da": Color.WHITE, "stehen": Color(1, 0.85, 0.95), "faellen": Color(1, 1, 1, 0.35)}[m.draussen.megawelt.baum_ist()])
 	# Camp: Stationen mit Namen, sobald sie Platz haben (Namen weichen einander aus)
 	if zoom >= 10.0:
 		for k in m.station_pos:
