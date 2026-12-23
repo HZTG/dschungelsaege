@@ -1459,6 +1459,25 @@ func selbsttest() -> Array:
 	_host_aufraeumen()
 	if s() != 3 or art() != "balken" or mf().d.size() != 4:
 		f.append("mega alter stand %s" % str(mf()))
+	# Zeit mit dem Prüf-Spieler: das ganze Finale allein
+	main.prog["mf"] = {}
+	stufe_setzen(1)
+	var zeit := {}
+	for n in 9000:
+		if s() >= 8:
+			break
+		var k := "%d %s" % [s(), art()]
+		zeit[k] = float(zeit.get(k, 0.0)) + bot()
+	var minuten := 0.0
+	for k in zeit:
+		minuten += zeit[k] / 60.0
+		zeit[k] = snappedf(zeit[k] / 60.0, 0.1)
+	print("MEGAZEIT allein %.1f Minuten %s" % [minuten, zeit])
+	if s() != 8 or minuten < 32.0 or minuten > 48.0:
+		f.append("mega dauer %.1f" % minuten)
+	fall.t = -1.0
+	fall._weg()
+	neue_runde()
 	# vier Leute: mehr Arbeit, aber jeder hat es etwas leichter
 	if arbeit(4) <= 2.5 or arbeit(4) >= 4.0:
 		f.append("mega team")
@@ -1486,7 +1505,7 @@ func bilder() -> Array:
 		["_tor", 0.45, Vector3(1.5, 0.6, -27.0), Vector3(0, 5.0, 0), 0.12, _stell.bind(1, 0, [1.0, 0.0, 0.0, 1.0, 0.0], "")],
 		["_hoehle", 0.45, P(12, 10.5, 0.4), P(195, 6.0, 4.0), 0.1, _stell.bind(1, 1, [0.4, 0.0, 1.0, 0.0, 0.0], "")],
 		["_winde", 0.45, P(52, 30.0, 0.4), P(40, 22.0, 2.0), 0.05, _stell.bind(2, 0, [0.0, 0.0, 0.0, 0.0], "")],
-		["_harz", 0.45, P(10, 8.6, 26.4), P(200, 5.0, 29.0), 0.08, _stell.bind(2, 0, [1.0, 0.4, 0.0, 0.0], "")],
+		["_harz", 0.45, P(312, 8.8, 26.4), P(110, 6.0, 28.6), 0.08, _stell.bind(2, 0, [1.0, 0.4, 0.0, 0.0], "")],
 		["_bernstein", 0.45, M.auf_weg(1, 0.03) + Vector3(0, 0.3, 0), M.auf_weg(1, 0.1) + Vector3(0, 1.0, 0), 0.05, _stell.bind(2, 1, [0.5, 0.0, 0.0], "")],
 		["_stadt", 0.45, P(0, 9.0, 52.4), P(170, 6.0, 56.0), 0.12, _stell.bind(3, 1, [1.0, 0.0, 0.0, 0.0], "")],
 		["_bruecke", 0.45, M.auf_weg(2, 0.005) + Vector3(0, 0.4, 0), M.auf_weg(2, 0.11) + Vector3(0, 1.0, 0), -0.05, _stell.bind(3, 0, [1.0, 0.3, 0.0, 0.0], "")],
