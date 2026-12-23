@@ -140,7 +140,7 @@ func _aussehen() -> void:
 			if z in d.wald.RAST:  # Bank, Laterne und eine Fahne, die man von weitem sieht
 				d.wald.teil("RastEcke", n, z, RAST)
 				kn.fahne = d.wald.teil("RastFahne", n, z, RAST + Vector3(1.45, 5.7, 0.4))
-				d.wald.schrift(n, "RASTLAGER", KISTE + Vector3(0, 1.98, 0.30), 44)
+				d.wald.schrift(n, "RASTLAGER", KISTE + Vector3(0, 2.35, 0.36), 44)
 			d.teil("PostenKiste", n, KISTE).set_meta("neu", 1)
 			d.schild("VERKAUF", n, KISTE + Vector3(0, 1.58, 0.36), 26, Color(0.3, 0.16, 0.06), PI)
 			if not d.headless():

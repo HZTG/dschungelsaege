@@ -410,11 +410,24 @@ func _strahl_legen(pp: Vector3, z: int) -> void:
 			return
 
 
+## main._trees_near kennt nur stehende Bäume
+func _stuempfe(pp: Vector3) -> Array:
+	var out := []
+	var c := Vector2i(floori(pp.x / main.CHUNK), floori(pp.z / main.CHUNK))
+	var n := ceili(TRIEB_R / main.CHUNK)
+	for dx in range(-n, n + 1):
+		for dz in range(-n, n + 1):
+			for i in main.chunk_trees.get(c + Vector2i(dx, dz), PackedInt32Array()):
+				if (main.t_state[i] == 1 or trieb_ab.has(i)) and main._flat(pp).distance_to(main.tree_pos(i)) < TRIEB_R:
+					out.append(i)
+	return out
+
+
 ## Auf Stümpfen in der Nähe wachsen kleine Triebe, langsam größer
 func _triebe_setzen(pp: Vector3, z: int) -> void:
 	var n := 0
 	if z > 0:
-		for i in main._trees_near(pp, TRIEB_R):
+		for i in _stuempfe(pp):
 			if main.t_state[i] != 1:
 				trieb_ab.erase(i)
 				continue
@@ -878,7 +891,7 @@ func posen(was: String) -> void:
 				bild.call("riese_%d" % z, p + v * 9.0 + v.cross(Vector3.UP) * 1.5, p, 0.18)
 			bild.call("riese_wach", riesen.ort(12) + riesen._zum_weg(riesen.ort(12)) * 9.0, riesen.ort(12), 0.18, func(): main.stur.wecken(riesen.baum[12], 1))
 		"rast":
-			for z in [5, 20]:
+			for z in [5]:
 				var x: Transform3D = d.posten.xf(z)
 				bild.call("rast_%d" % z, x * Vector3(1.0, 0.4, -10.0), x.origin, 0.0)
 			var pst: Vector3 = main.zonen._weg_punkt(2, main.ZR[2] + 12.0)
