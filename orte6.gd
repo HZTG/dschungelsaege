@@ -121,10 +121,8 @@ func _zettel() -> void:
 			continue
 		var pl = ps[i]
 		var z: int = main.zone_at(pl.global_position)
-		var wo := "im Camp" if main._flat(pl.global_position).distance_to(main._flat(main.CENTER)) < main.ZR[0] else ("Zone %d" % z)
-		l.text = "%s\n%s\n%d Holz" % [str(pl.player_name), wo, int(main.carry.get(pl.peer_id, 0))]
-		l.modulate = PIN_FARBEN[i].darkened(0.6)
-		l.font_size = 38 if str(pl.player_name).length() < 9 else 26
+		var wo := "im Camp" if main._flat(pl.global_position).distance_to(main._flat(main.CENTER)) < main.ZR[0] else (tr("Zone %d") % z)
+		l.text = "%s\n%s\n%d %s" % [str(pl.player_name), tr(wo), int(main.carry.get(pl.peer_id, 0)), tr("Holz")]  # Größe und Farbe macht schrift.gd
 
 
 func _naechstes(pos: Vector3) -> String:
