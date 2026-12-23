@@ -11,6 +11,7 @@ const FARBEN := [Color(0.97, 0.94, 0.86), Color(0.88, 0.2, 0.15), Color(0.98, 0.
 const STANDARD := "111111111122212221122212221111111111333303333333030333330000033303333303133333331"
 const LAENGE := [8.0, 75.0]
 const REK_MAX := 75
+const GROSS := 1.7
 
 var flieger := {}                # peer -> {n, haken, schwanz, schnur, pos, ziel}
 var bin := false                 # ich fliege gerade
@@ -107,10 +108,10 @@ func _neu(peer: int, s: String) -> void:
 	_weg(peer)
 	var f := {"n": bauen_drachen(main, s), "schwanz": [], "von": Vector3.ZERO, "ziel": Vector3.ZERO}
 	for i in 6:
-		var sl := modell("Schleife", Vector3.ZERO, main, 2.0)
+		var sl := modell("Schleife", Vector3.ZERO, main, 3.0)
 		sl.material_override = fk.mat(FARBEN[1 + (i + int(s[40])) % 5])
 		f.schwanz.append(sl)
-	f["schnur"] = fk.rolle(main, 0.012, 1.0, Vector3.ZERO, Color(0.95, 0.92, 0.85), 4)
+	f["schnur"] = fk.rolle(main, 0.006, 1.0, Vector3.ZERO, Color(0.95, 0.92, 0.85), 4)
 	(f.schnur as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	f["haspel"] = modell("Haspel", Vector3.ZERO, main)
 	flieger[peer] = f
@@ -212,6 +213,7 @@ func _zeichnen(f: Dictionary, p: Node, delta: float, u: float, ich: bool) -> voi
 	if d.length() < 0.5:
 		return
 	n.look_at(hand + Vector3(0, -2, 0), Vector3.UP)
+	n.scale = Vector3.ONE * GROSS
 	n.rotate_object_local(Vector3.FORWARD, sin(u * 1.9) * 0.18 + (u * 9.0 if ich and sturz > 0.0 else 0.0))
 	var s: Node3D = f.schnur
 	s.global_position = (hand + n.global_position) * 0.5
@@ -221,7 +223,7 @@ func _zeichnen(f: Dictionary, p: Node, delta: float, u: float, ich: bool) -> voi
 	var vor: Vector3 = n.global_transform * Vector3(0, -1.7, 0)
 	for i in f.schwanz.size():
 		var sl: Node3D = f.schwanz[i]
-		var z := vor + (_wind() * 0.35 + Vector3(0, -0.75, 0)).rotated(Vector3.UP, sin(u * 3.0 - i * 0.7) * 0.9)
+		var z := vor + (_wind() * 0.35 + Vector3(0, -1.1, 0)).rotated(Vector3.UP, sin(u * 3.0 - i * 0.7) * 0.9)
 		sl.global_position = z if sl.global_position.distance_to(z) > 6.0 else sl.global_position.lerp(z, minf(1.0, delta * 9.0))
 		vor = sl.global_position
 		sl.rotation = Vector3(0.3, u * 1.5 + i, sin(u * 4.0 + i) * 0.5)
@@ -316,7 +318,7 @@ func druck(an: bool) -> void:
 func malen(c: Control, g: Vector2) -> void:
 	brett(c, Rect2(Vector2.ZERO, g))
 	var gold := Color(1, 0.84, 0.35)
-	schrift(c, tr("%d Meter hoch") % int(hoehe()), Vector2(24, 40), 26, gold)
+	schrift(c, tr("%d Meter hoch" % int(hoehe())), Vector2(24, 40), 26, gold)
 	schrift(c, tr("Halten: ziehen. Loslassen: Schnur geben. Weggehen: einholen."), Vector2(24, 104), 16, Color(1, 0.95, 0.84))
 	var r := Rect2(24, 58, g.x - 48, 20)
 	c.draw_rect(r, Color(0, 0, 0, 0.4))

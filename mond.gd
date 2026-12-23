@@ -132,11 +132,12 @@ func selbsttest() -> Array:
 
 
 func posen() -> void:
+	main.look.posen()
 	main.shot_posen.append(["mond", func():
 		main.day_time = 0.95
-		var a: float = main.trail_angle(0, main.ZR[1] + 20.0)
-		var o: Vector3 = main._at_q(a, main.ZR[1] + 20.0)
-		main._pose(o, main._at_q(a, main.ZR[1] + 40.0), 0.13)
+		var a: float = main.trail_angle(0, lerpf(main.ZR[1], main.ZR[2], 0.5))
+		var o: Vector3 = main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.5))
+		main._pose(o, main._at_q(a, lerpf(main.ZR[1], main.ZR[2], 0.7)), 0.13)
 		await get_tree().create_timer(1.0).timeout
 		mond_fx()
 		await get_tree().create_timer(6.5).timeout])

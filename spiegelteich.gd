@@ -1,13 +1,13 @@
 extends "res://einfallort.gd"
 ## Update 168 (w_37) Spiegel-Teich in Zone 4: im Wasser steht man selbst, aber uralt, mit riesigem weißen Bart, und winkt.
-## Das Bild kommt aus einer eigenen kleinen Welt (SubViewport): dort steht nur das alte Ich am Ufer, die Kamera ist die eigene, am Wasser gespiegelt.
+## Das Bild kommt aus einer eigenen kleinen Welt (SubViewport): dort steht nur das alte Ich, die Kamera ist die eigene.
 ## Jeder sieht nur sich. Das Bild wird nur gerechnet, wenn man dicht dran ist. [E] = zurückwinken, dann sagt er etwas.
 ## Daten: prog.teich168 {Name: 1} (kleines Geschenk schon bekommen)
 
-const PLATZ := AABB(Vector3(-3.0, 0, -3.0), Vector3(6.0, 3.0, 6.6))
+const PLATZ := AABB(Vector3(-3.0, 0, -5.5), Vector3(6.0, 3.0, 9.1))
 const ZONE := 4
 const HOCH := 0.14               # Wasserspiegel
-const UFER := 3.05               # so weit von der Mitte steht das alte Ich
+const TIEF := -2.05              # so tief stehen seine Füße
 const NAH := 9.0
 const SHADER := "shader_type spatial;
 render_mode unshaded, cull_disabled, shadows_disabled;
@@ -19,7 +19,7 @@ void fragment() {
 	float r = length(q.xz);
 	float w = sin(r * 9.0 - TIME * 2.2) * 0.0035 + sin(q.x * 5.0 + TIME) * 0.002;
 	vec3 tief = mix(vec3(0.10, 0.36, 0.42), vec3(0.24, 0.58, 0.62), smoothstep(0.5, 2.6, r));
-	vec3 b = texture(bild, vec2(SCREEN_UV.x + w, 1.0 - SCREEN_UV.y + w)).rgb;
+	vec3 b = texture(bild, SCREEN_UV + vec2(w, w)).rgb;
 	float ring = smoothstep(0.985, 1.0, sin(r * 5.0 - TIME * 1.6)) * 0.18;
 	ALBEDO = mix(tief, b, an * 0.86) + ring;
 }"
@@ -177,20 +177,19 @@ func _process(delta: float) -> void:
 	var soll := Vector2i(int(h * gr.x / maxf(1.0, gr.y)), h)
 	if bild.size != soll:
 		bild.size = soll
-	# Kamera am Wasserspiegel gespiegelt; das Bild steht dann auf dem Kopf, der Shader dreht es zurück
+	# Ein echter Spiegel zeigt von schräg nur den Himmel. Darum steht das alte Ich aufrecht unter dem Wasser und schaut zu einem hoch.
 	var c := get_viewport().get_camera_3d()
 	if c == null:
 		return
-	var t := c.global_transform
-	var sp := func(v: Vector3) -> Vector3: return Vector3(v.x, -v.y, v.z)
 	auge.fov = c.fov
 	auge.keep_aspect = c.keep_aspect
-	auge.global_transform = Transform3D(Basis(sp.call(t.basis.x), -sp.call(t.basis.y), sp.call(t.basis.z)), Vector3(t.origin.x, 2.0 * HOCH - t.origin.y, t.origin.z))
-	# Das alte Ich: am Ufer dort, wo man steht, und es schaut übers Wasser
+	auge.global_transform = c.global_transform
 	var ri := l.normalized() if l.length() > 0.1 else Vector3.BACK
 	var u := Time.get_ticks_msec() * 0.001
-	ich.n.position = node.position + ri * UFER
-	ich.n.rotation.y = atan2(ri.x, ri.z)
+	ich.n.position = node.position + ri * 0.35 + Vector3(0, TIEF, 0)
+	ich.n.rotation.y = atan2(-ri.x, -ri.z)
+	ich.n.rotation.x = 0.0
+	ich.k.rotation.x = 0.3  # lehnt sich zurück, schaut nach oben
 	wink_t = maxf(0.0, wink_t - delta)
 	var schnell := 9.0 if wink_t > 0.0 else 5.0
 	ich.arm_r.rotation = Vector3(0, 0, 2.55 + sin(u * schnell) * 0.38)

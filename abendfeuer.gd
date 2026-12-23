@@ -85,7 +85,7 @@ func abend_fx(i: int, zahl: int, d: Dictionary) -> void:
 	laeuft = false
 	if not main.in_game or main.local_player == null:
 		return
-	var s: String = tr(SAETZE[i][2]) % zahl if "%d" in SAETZE[i][2] else tr(SAETZE[i][2])
+	var s: String = tr(SAETZE[i][2] % zahl if "%d" in SAETZE[i][2] else SAETZE[i][2])
 	if not main.film.kann() or main.overlay_kind != "":  # wer gerade ein Fenster offen hat, wird nicht herausgerissen
 		main.notify_local(tr("Opa Ewald: ") + s)
 		await get_tree().create_timer(6.0).timeout
@@ -126,5 +126,7 @@ func posen() -> void:
 		fe.sitz_fx(main._my_id(), 0)
 		main.overlay_layer.visible = true
 		await get_tree().create_timer(1.0).timeout
+		fk.campleute.opa_nacht = fk.campleute.nacht()
+		fk.campleute.opa_text = []
 		abend_fx(4, 63, fk.team.rueck.rechnen())
-		await get_tree().create_timer(5.0).timeout])
+		await get_tree().create_timer(4.2).timeout])

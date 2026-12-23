@@ -4,7 +4,7 @@ extends "res://einfallort.gd"
 ## Kein Witz kommt zweimal, bevor alle dran waren. Nach jedem zehnten lacht er so sehr, dass etwas aus seiner Krone fällt, erst auf die eigene Nase.
 ## Englisch hat eigene Witze (uebersetzung/en.json), Wortspiele kann man nicht übersetzen. Daten: prog.witz {n erzählt, s Mischung}
 
-const PLATZ := AABB(Vector3(-2.4, 0, -2.4), Vector3(4.8, 8.5, 4.8))
+const PLATZ := AABB(Vector3(-2.4, 0, -6.0), Vector3(4.8, 8.5, 8.4))
 const ZONE := 2
 const FRAGE_S := 2.9        # so lange wartet man auf die Pointe
 const LACH_S := 3.2
@@ -97,9 +97,9 @@ func bauen() -> void:
 	zu = modell("WitzMundZu", Vector3(0, 1.72, -1.36), stamm)
 	fliege = modell("WitzFliege", Vector3(0, 0.92, -1.4), stamm, 0.95)
 	blase = fk.blase(node, 0.0)
-	blase.position = Vector3(0, 4.55, -1.9)
-	blase.font_size = 34
-	blase.width = 620
+	blase.position = Vector3(0, 4.35, -2.0)
+	blase.font_size = 42
+	blase.width = 760
 	blase.visibility_range_end = 32.0
 	fk.kollision(node, [[Vector3(2.5, 5.0, 2.3), Vector3(0, 2.5, 0)]])
 	fk.verstecken(self)

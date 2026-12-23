@@ -4,7 +4,7 @@ extends "res://einfallort.gd"
 ## einer Geschichte, die immer weiter geht). Alle im Team teilen sich die eine Flasche, der Host zählt.
 ## Daten: prog.flasche {n gelesene Briefe, b [Frage je Brief], frage, tag, ph "" | "weg" | "da", von}
 
-const PLATZ := AABB(Vector3(-4.2, 0, -2.9), Vector3(8.4, 2.6, 5.0))
+const PLATZ := AABB(Vector3(-4.2, 0, -5.5), Vector3(8.4, 2.6, 7.6))
 const ZONE := 3
 const TAGE := 2
 const PULT := Vector3(-2.3, 0, -2.2)
@@ -13,7 +13,7 @@ const ANTWORT := [
 	["Wer ich bin? Ich wohne auf einer Insel, die ist so klein, dass ich beim Schlafen die Füße im Wasser habe.", "Schon wieder die Frage! Na gut: Ich bin 1 Meter 80 groß. Bei Flut nur 1 Meter 20."],
 	["Das Wetter? Hier regnet es von der Seite. Ich dusche einfach, indem ich vor die Tür gehe.", "Heute war Sturm. Mein Hut ist weg. Wenn er bei dir ankommt: Er heißt Günter."],
 	["Zu essen gab es Fisch. Gestern auch. Morgen gibt es zur Abwechslung Fisch, aber andersrum.", "Es gab Suppe. Ich weiß nicht genau, woraus. Sie hat mich angeschaut."],
-	["Ein Witz? Was macht ein Pirat am Computer? Er drückt die Enter-Taste!", "Noch einer: Warum haben Fische keine Haare? Sie haben Schuppen!"],
+	["Ein Witz? Was macht ein Pirat am Computer? Er drückt Enter!", "Noch einer: Warum haben Fische keine Haare? Sie haben Schuppen!"],
 	["Affen? Nein. Aber eine Möwe, die mir jeden Morgen den Löffel klaut. Ich esse jetzt mit der Muschel.", "Immer noch keine Affen. Schick mir bitte einen. Aber einen ruhigen."],
 ]
 const GESCHICHTE := [
@@ -198,8 +198,8 @@ func fill() -> void:
 	if brief >= 0 and brief < n:
 		var t := text(brief)
 		var v: VBoxContainer = g.blatt(body, "card_max")
-		g.absatz(v, "[b]%s[/b]" % (tr("Brief %d") % (brief + 1)), 20)
-		g.absatz(v, "[i]%s[/i]" % (tr("Du hast gefragt: %s") % tr(t[2])), 17)
+		g.absatz(v, "[b]%s[/b]" % (tr("Brief %d" % (brief + 1))), 20)
+		g.absatz(v, "[i]%s[/i]" % (tr("Du hast gefragt: %s" % t[2])), 17)
 		g.absatz(v, tr("Hallo du da drüben!"), 20)
 		g.absatz(v, tr(t[0]), 20)
 		g.absatz(v, tr(t[1]), 20)

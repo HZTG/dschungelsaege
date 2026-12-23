@@ -134,7 +134,7 @@ func _arbeit() -> void:
 		return
 	ding.set_meta("zu", true)
 	main.play_sfx("perfekt", w, -8.0)
-	main.notify_local(tr("Du hast %s geschnitzt. Die Figur steht jetzt auf dem Brett über der Bank.") % tr(FIGUREN[figur]))
+	main.notify_local("Du hast %s geschnitzt. Die Figur steht jetzt auf dem Brett über der Bank." % FIGUREN[figur])
 	req_figur.rpc_id(1, figur)
 	await get_tree().create_timer(1.6).timeout
 	if tut == "schnitz":
@@ -224,7 +224,7 @@ func _hopp(st: Node3D, von: Vector3, nach: Vector3, i: int, n: int, d: Vector3) 
 			if n >= 3:
 				var b := fk.blase(main, 0.0) as Label3D
 				b.position = nach + Vector3(0, 0.9, 0)
-				b.text = tr("%d Hüpfer!") % n
+				b.text = "%d Hüpfer!" % n
 				b.visible = true
 				wegwerfen(b, 1.8)
 			st.queue_free())
@@ -326,7 +326,7 @@ func posen() -> void:
 		regal_key = ""
 		for i in 4:
 			boot_fx(i * 1.6 + 2.6, 1.2 + i * 0.4)
-		main._pose(wo(Vector3(2.2, 0, 2.9)), wo(Vector3(-0.6, 0.6, 0)), -0.2)
+		main._pose(wo(Vector3(-1.2, 0, -2.5)), wo(Vector3(-0.1, 0.6, 0)), -0.2)
 		tut = "schnitz"
 		start = main.local_player.global_position
 		_ding("Schnitz2", 1.5)

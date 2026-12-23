@@ -45,7 +45,7 @@ static func db(main: Node, k: String) -> float:
 
 static func liste(main: Node) -> Array:
 	var out := []
-	for k in main.sfx.keys() + main.hg.ton.betten.keys().filter(func(b): return not b.begins_with("pad_")).map(func(b): return "bett_" + b):
+	for k in main.sfx.keys() + (main.hg.ton.betten.keys() if main.hg.ton else []).filter(func(b): return not b.begins_with("pad_")).map(func(b): return "bett_" + b):
 		var s := stamm(k)
 		if not s in out:
 			out.append(s)
