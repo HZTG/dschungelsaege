@@ -861,6 +861,8 @@ func req_slot(k: int, lvl: int) -> void:
 		main._send_team(0, "JACKPOT!!! %s knackt am Holz-Bandit %s!" % [main._pname(s), main.fmt(ev[0])])
 	if float(ev[0]) > 0.0:
 		_pay(s, float(ev[0]), false)
+	else:
+		main.funktionen.pech.reinfall(s)
 
 
 @rpc("authority", "call_local", "reliable")

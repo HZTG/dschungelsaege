@@ -7633,6 +7633,7 @@ func req_spin() -> void:
 	var msg := ""
 	if r < 0.5:  # v29: im Schnitt verliert man jetzt (vorher +55 % pro Dreh = unendlich Geld)
 		msg = "Niete! Das Rad hat %s gefressen." % fmt(cost) if not gratis else "Niete beim Gratis-Dreh. Morgen gibt es den nächsten!"
+		funktionen.pech.reinfall(sender)
 	elif r < 0.7:
 		money += cost * 2.0
 		msg = "Doppelt! +%s" % fmt(cost * 2.0)
