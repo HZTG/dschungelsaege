@@ -92,7 +92,7 @@ static func wurf_rechnen(x0: float, kraft: float, da: Array) -> Dictionary:
 			if liegt[i] or rinne >= 0.0 and absf(fass_ort(i).x) < 0.95:
 				continue
 			var q := fass_ort(i) - p
-			if absf(q.x) < STAMM_B + FASS_R * 0.8 and absf(q.y) < STAMM_R + FASS_R:
+			if absf(q.x) < STAMM_B - FASS_R * 0.2 and absf(q.y) < STAMM_R + FASS_R:
 				var seite := clampf(q.x / (STAMM_B + FASS_R), -1.0, 1.0)
 				var r := Vector2(seite * 1.1, 1.0).normalized()
 				liegt[i] = true
@@ -104,7 +104,7 @@ static func wurf_rechnen(x0: float, kraft: float, da: Array) -> Dictionary:
 			e[1] += e[2] / 120.0
 			e[2] *= 0.985
 			for i in 10:
-				if not liegt[i] and (fass_ort(i) - e[1]).length() < FASS_R * 1.9 and (e[2] as Vector2).length() > 0.7:
+				if not liegt[i] and (fass_ort(i) - e[1]).length() < FASS_R * 1.3 and (e[2] as Vector2).length() > 2.6:
 					var r: Vector2 = ((fass_ort(i) - e[1]).normalized() + (e[2] as Vector2).normalized() * 0.4).normalized()
 					liegt[i] = true
 					fall.append([i, t, r.x])
@@ -322,7 +322,7 @@ func ruf_fx(was: String, wer: String) -> void:
 	var m := wo(Vector3(0, 1.9, 4.4))
 	match was:
 		"strike":
-			meldung = tr("%s räumt alles ab! 5 Punkte extra.") % wer
+			meldung = tr("%s räumt alles ab! 5 Punkte extra." % wer)
 			main.play_sfx("fanfare", m, 0.0)
 			for k in 3:
 				main.confetti_at(m + Vector3(randf_range(-1.5, 1.5), 0.6, randf_range(-1.5, 1.5)))
@@ -360,12 +360,12 @@ func bauen() -> void:
 	node.name = "Bowling"
 	main.add_child(node)
 	fk.teil(node, GLB, "Bowlingbahn", Vector3.ZERO)
-	var t: Node3D = fk.teil(node, GLB, "SpassTafel", Vector3(-2.4, 0, -4.4), 0.45)
+	var t: Node3D = fk.teil(node, GLB, "SpassTafel", Vector3(-2.75, 0, -4.4), 0.3)
 	tafel = fk.schild(t, "", Vector3(0, 1.65, -0.06), 34, Color(1, 0.95, 0.82))
 	tafel.line_spacing = -4.0
-	t.scale = Vector3.ONE * 0.62
+	t.scale = Vector3.ONE * 0.52
 	fk.kollision(node, [[Vector3(3.7, 0.1, 16.4), Vector3(0, 0.05, 0)], [Vector3(0.34, 0.4, 16.3), Vector3(1.76, 0.2, 0)], [Vector3(0.34, 0.4, 16.3), Vector3(-1.76, 0.2, 0)],
-		[Vector3(3.5, 1.2, 0.6), Vector3(0, 0.6, 7.87)], [Vector3(1.4, 1.6, 0.8), Vector3(-2.4, 0.8, -4.4)]])
+		[Vector3(3.5, 1.2, 0.6), Vector3(0, 0.6, 7.87)], [Vector3(1.4, 1.6, 0.8), Vector3(-2.75, 0.8, -4.4)]])
 	stamm = Node3D.new()
 	node.add_child(stamm)
 	fk.teil(stamm, GLB, "BowlingStamm", Vector3.ZERO)
@@ -455,7 +455,7 @@ func _tafel() -> void:
 	var t := "BOWLING\n"
 	if leute.is_empty():
 		var r: Array = main.prog.get("bowling", {}).get("rek", [])
-		t += tr("Rekord: %d von %s") % [int(r[0]), str(r[1])] if not r.is_empty() else tr("Zehn Fässer,\nein runder Stamm")
+		t += tr("Rekord: %d von %s" % [int(r[0]), str(r[1])]) if not r.is_empty() else tr("Zehn Fässer,\nein runder Stamm")
 	for i in leute.size():
 		t += "%s%s  %d\n" % ["► " if i == dran and phase in ["ziel", "kraft", "rollt"] else "", str(leute[i][1]).left(12), int(leute[i][2])]
 	if tafel.text != t:
@@ -512,8 +512,8 @@ func malen(c: Control, g: Vector2) -> void:
 		schrift(c, tr("Fertig! Schaut auf die Tafel."), Vector2(0, 80), 26, gold, g.x, mitte)
 		return
 	var ich := mein_zug()
-	schrift(c, tr("Runde %d von %d") % [mini(runde + 1, RUNDEN), RUNDEN], Vector2(20, 30), 19, creme)
-	schrift(c, tr("Du bist dran") if ich else tr("%s ist dran") % str(leute[dran][1]), Vector2(0, 32), 23, gold, g.x, mitte)
+	schrift(c, tr("Runde %d von %d" % [mini(runde + 1, RUNDEN), RUNDEN]), Vector2(20, 30), 19, creme)
+	schrift(c, tr("Du bist dran") if ich else tr("%s ist dran" % str(leute[dran][1])), Vector2(0, 32), 23, gold, g.x, mitte)
 	if meldung != "" or phase == "rollt":
 		schrift(c, meldung if meldung != "" else tr("Da rollt er!"), Vector2(0, 90), 28, gold, g.x, mitte)
 		return
@@ -537,7 +537,7 @@ func target(_p: Vector3) -> Array:
 		return []
 	if mein_zug():
 		return ["takt"]
-	for q in [Vector3(-2.4, 1.0, -4.4), Vector3(0, 0.6, START_Z)]:
+	for q in [Vector3(-2.75, 1.0, -4.4), Vector3(0, 0.6, START_Z)]:
 		if fk.schaut(wo(q), 4.6, 0.86):
 			return ["bahn"]
 	return []
@@ -614,6 +614,8 @@ func posen() -> void:
 	var ma = main
 	ma.shot_posen.append(["bo_bahn", func():
 		ma.day_time = 0.5
+		if ma.has_node("KaKamera"):
+			ma.get_node("KaKamera").queue_free()
 		ma._pose(wo(Vector3(-0.6, 0.6, -13.4)), wo(Vector3(0, 0.8, 0)), -0.12)
 		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["bo_ziel", func():

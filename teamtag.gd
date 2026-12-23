@@ -353,7 +353,7 @@ func _tafel_text(d: Dictionary) -> void:
 		t = tr("BLAU GEGEN ROT") + "\n%s %d : %d %s\n" % [tr("Blau"), punkte_team(0), punkte_team(1), tr("Rot")] + tr("Am Abend wird geschaut.")
 	else:
 		var s: Array = d.get("siege", [0, 0])
-		t = tr("BLAU GEGEN ROT") + "\n" + tr("Wer stapelt schöner?") + ("\n" + tr("Siege: Blau %d, Rot %d") % [int(s[0]), int(s[1])] if int(s[0]) + int(s[1]) > 0 else "")
+		t = tr("BLAU GEGEN ROT") + "\n" + tr("Wer stapelt schöner?") + ("\n" + tr("Siege: Blau %d, Rot %d" % [int(s[0]), int(s[1])]) if int(s[0]) + int(s[1]) > 0 else "")
 	if tafel.text != t:
 		tafel.text = t
 
@@ -387,7 +387,7 @@ func _richter(delta: float) -> void:
 				FIG.in_hand(richter, "arm_r" if t == 1 or sieger != 2 else "arm_l", st)
 				main.confetti_at(wo(Vector3(X[t], 2.4, 0)))
 			main.play_sfx("fanfare", n.global_position, 0.0)
-			sagt(richter, 2.4, tr("Beide sind wunderschön!") if sieger == 2 else tr("Team %s gewinnt! %d zu %d.") % [tr(TEAM[sieger]), maxi(schau_e[0], schau_e[1]), mini(schau_e[0], schau_e[1])], 4.0)
+			sagt(richter, 2.4, tr("Beide sind wunderschön!") if sieger == 2 else tr("Team %s gewinnt! %d zu %d." % [tr(TEAM[sieger]), maxi(schau_e[0], schau_e[1]), mini(schau_e[0], schau_e[1])]), 4.0)
 		richter.arm_r.rotation.x = 2.9 + sin(s * 6.0) * 0.12
 		if sieger == 2:
 			richter.arm_l.rotation.x = richter.arm_r.rotation.x
@@ -448,7 +448,7 @@ func fill() -> void:
 		var arten := {}
 		for a in d.z[i]:
 			arten[int(a)] = true
-		g.kachel(ra, "f_wappen", FARBE[i], ["Team Blau", "Team Rot"][i], tr("%s\n%d Stämme, %d Holzarten, %d Blumen\n[b]%d Punkte[/b]") % [", ".join(wer) if not wer.is_empty() else tr("Die Affen"), int(d.n[i]), arten.size(), int(d.deko[i]), punkte_team(i)],
+		g.kachel(ra, "f_wappen", FARBE[i], ["Team Blau", "Team Rot"][i], tr("%s\n%d Stämme, %d Holzarten, %d Blumen\n[b]%d Punkte[/b]" % [", ".join(wer) if not wer.is_empty() else tr("Die Affen"), int(d.n[i]), arten.size(), int(d.deko[i]), punkte_team(i)]),
 			[["Dein Team" if mein_team() == i else "Hierher wechseln", mein_team() != i, func(): req_team.rpc_id(1, t)]])
 
 
