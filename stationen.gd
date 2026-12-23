@@ -753,7 +753,6 @@ func req_ausbau(st: String) -> void:
 		return
 	main.wood_store -= h
 	main.money -= p
-	main.helfer2.verbauen(s)
 	if not main.baustellen.alle:  # Update 149: der Baumeister baut es mit Gerüst, fertig wird es in baustellen._fertigstellen
 		main.baustellen.beginnen("st:" + st, main.baustellen.dauer_ausbau(n), main._pname(s))
 		return
