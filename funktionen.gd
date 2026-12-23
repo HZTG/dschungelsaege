@@ -229,7 +229,14 @@ func spass_zu() -> Array:
 
 
 func spass_tipps() -> Array:
-	return SPASS_TIPPS.filter(func(t): return get(t[0]).offen()).map(func(t): return t[1])
+	var t: Array = SPASS_TIPPS.filter(func(t): return get(t[0]).offen()).map(func(t): return t[1])
+	if tagesding._da():  # Update 168
+		t.append("Tipp: Jeden Tag steht irgendwo im Camp etwas Komisches. Radio Wald verrät dir, wo.")
+	if pakete.offen():
+		t.append("Tipp: Am Packtisch packst du ein Geschenk ein und stellst es einem Freund vor die Hütte.")
+	if int(main.unlocked_zone) >= 4:
+		t.append("Tipp: Am Kapitel-Pfahl kannst du zurückspulen und sehen, wie euer Camp gewachsen ist.")
+	return t
 
 
 ## Update 169: läuft gerade ein Spiel, bei dem [E] und Linksklick nur dorthin gehören? null = nein
