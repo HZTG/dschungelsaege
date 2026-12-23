@@ -384,6 +384,15 @@ func auffrischen() -> void:
 			if k == "ofen" and not headless:
 				var gl := _mi(n, "OfenGlut", Vector3.ZERO)
 				gl.set_meta("glut", true)
+				var licht := OmniLight3D.new()  # der Ofen macht die Stube warm und hell
+				licht.position = Vector3(0, 1.7, -0.9)
+				licht.light_color = Color(1.0, 0.8, 0.55)
+				licht.light_energy = 1.3
+				licht.omni_range = 5.0
+				licht.distance_fade_enabled = true
+				licht.distance_fade_begin = 25.0
+				licht.distance_fade_length = 8.0
+				n.add_child(licht)
 			elif k == "axtwand":
 				_axtwand(n)
 			elif k == "trophaeen":
