@@ -14,7 +14,6 @@ const PLATZ := AABB(Vector3(-1, 0, -1), Vector3(2, 2, 2))
 const SICHT := 95.0
 const GELD := 20.0           # x Holzwert der Zone, wie 20 Stämme
 const WOHER := {"banane": "von Bananenstauden im Wald", "melone": "aus dem Wald", "harz": "tropft beim Hacken aus Bäumen", "fisch": "aus dem Teich im Camp", "kohle": "aus der Köhlerei", "pilz": "wachsen im Wald", "kristall": "aus der Mine"}
-const HIMMEL := ["östlich", "südöstlich", "südlich", "südwestlich", "westlich", "nordwestlich", "nördlich", "nordöstlich"]
 
 var node: Node3D = null      # kein Ort im Camp
 var _orte := {}              # Zone -> {p, ry, d: [Dinge], z: Fahne}
@@ -109,13 +108,8 @@ func frei_halten(p: Vector3) -> bool:
 	return z < LEUTE.size() and main._flat(p).distance_to(ort(z).p) < 1.6
 
 
-func _weg_text(ziel: Vector3) -> String:
-	var v: Vector3 = main._flat(ziel - main.local_player.global_position)
-	return "%d m %s" % [int(v.length()), HIMMEL[posmod(roundi(atan2(v.z, v.x) / (TAU / 8.0)), 8)]]
-
-
-## Wo geht es weiter? (Text für Fenster und Meldung)
-func _naechstes(z: int) -> String:
+## Wo geht es weiter? Der Vogel fliegt voraus
+func _zeig_naechstes(z: int) -> void:
 	var o := ort(z)
 	var best := Vector3.INF
 	if _art(z) == "orte":
@@ -124,7 +118,8 @@ func _naechstes(z: int) -> String:
 				best = o.d[i]
 	elif _art(z) == "rennen":
 		best = o.z
-	return "" if best == Vector3.INF else _weg_text(best)
+	if best != Vector3.INF:
+		fk.wegvogel.zeig(best)
 
 
 # ---------------------------------------------------------------- Host
@@ -229,7 +224,8 @@ func ding_fx(p: Vector3) -> void:
 @rpc("authority", "reliable")
 func lauf_los(z: int, sek: float) -> void:
 	lauf_ende = Time.get_ticks_msec() + int(sek * 1000.0)
-	main.notify_local("Los! Zur roten Fahne: %s. Du hast %d Sekunden." % [_weg_text(ort(z).z), int(sek)])
+	fk.wegvogel.zeig(ort(z).z)
+	main.notify_local("Los, zur roten Fahne! Folge dem bunten Vogel. Du hast %d Sekunden." % int(sek))
 
 
 ## Host: Baum gefällt (dicker Baum für jemanden?)
@@ -315,7 +311,8 @@ func _nahe_zonen() -> void:
 		letzte_zone = hier
 		if hier >= 1 and hier <= main.unlocked_zone and hier < LEUTE.size() and not fertig(hier) and not gezeigt.has(hier) and main._dist_c(pp) > main.ZR[0] and main.tutor and main.tutor.fertig():
 			gezeigt[hier] = true
-			main.notify_local("%s wartet hier am Trampelpfad auf dich: %s." % [LEUTE[hier].n, _weg_text(ort(hier).p)])
+			fk.wegvogel.zeig(ort(hier).p)
+			main.notify_local("%s wartet hier auf dich. Folge dem bunten Vogel!" % LEUTE[hier].n)
 
 
 func _figur(z: int) -> void:
@@ -490,9 +487,10 @@ func _tun(c: Control, z: int) -> void:
 			var ok := zeit_ok(w)
 			main._btn(c, "Da bin ich!" if ok else ("Es ist noch hell" if w.wann == "nacht" else "Erst bei Sonnenaufgang"), ok, func(): req_reden.rpc_id(1, z, -1))
 		"orte":
-			hin.call("Erledigt: %d von %d.  Das nächste liegt %s." % [int(daten(z)[1]), int(w.n), _naechstes(z)])
+			_zeig_naechstes(z)
+			hin.call("Erledigt: %d von %d.  Draußen zeigt dir ein bunter Vogel das nächste." % [int(daten(z)[1]), int(w.n)])
 		"rennen":
-			hin.call("Die rote Fahne steht %s." % _naechstes(z))
+			hin.call("Ein bunter Vogel fliegt voraus bis zur roten Fahne.")
 			main._btn(c, "Auf die Plätze, los!", true, func():
 				req_reden.rpc_id(1, z, -1)
 				main.open_overlay(""))
