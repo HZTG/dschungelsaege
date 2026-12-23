@@ -10,6 +10,7 @@ const TASTEN := [["WASD", "laufen"], ["Shift", "rennen"], ["Leertaste", "springe
 const SPEICHER := preload("res://speicher.gd")
 const WELTEN := preload("res://welten.gd")
 const TOUCH := preload("res://touch.gd")
+const WAHL := preload("res://weltwahl.gd")
 
 var main: Node
 var seite := ""
@@ -222,6 +223,7 @@ func _los(i: int, laden: bool) -> void:
 		main.menues.ladebild()
 		await get_tree().process_frame
 		await get_tree().process_frame
+	main.anfang.neu = not laden  # Update 158: Holzfäller gestalten, Szene, erster Baum
 	main._host(laden)
 
 
@@ -284,6 +286,8 @@ func _zeilen(parent: Node, name_text: String, zeilen: Array) -> void:
 func _welten() -> void:
 	var v: VBoxContainer = seiten.welten
 	_leer(v)
+	if main.mobile:
+		v = WAHL.rollbar(v)
 	for i in 3:
 		var da := SPEICHER.gibt_es(main._slot_path(i))
 		var r := _karte(v, "card" if da else "card_off")
@@ -300,6 +304,9 @@ func _welten() -> void:
 		mehr.theme_type_variation = "GhostButton"
 		mehr.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_knopf(r, "Spielen", 22, 58, func(): _los(i, true)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	WAHL.zeilen(main, v)
+	if main.mobile:
+		v.get_parent().custom_minimum_size.y = minf(v.get_combined_minimum_size().y, 330.0)
 
 
 ## Eine Welt: umbenennen, zu einem früheren Stand zurück, neu anfangen
@@ -767,6 +774,7 @@ func posen() -> void:
 		for s in seiten:
 			main.shot_posen.append(["handy_menue_" + s, func(): zeig(s)])
 		_freunde_posen("handy_menue_freunde")
+		WAHL.posen(main, "handy_menue_welten")
 		return
 	main.get_window().size = Vector2i(1920, 1080)
 	main.shot_posen.append(["menue_start", func(): zeig("")])
@@ -776,6 +784,7 @@ func posen() -> void:
 		zeig("welt")
 		_fragen(2)])
 	_freunde_posen("menue_freunde")
+	WAHL.posen(main, "menue_welten")
 	main.shot_posen.append(["menue_klein", func():
 		main.get_window().size = Vector2i(1280, 720)
 		zeig("welten")])

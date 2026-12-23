@@ -454,6 +454,7 @@ var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
+var anfang: Node          # Update 158: anfang.gd (Holzfäller gestalten, Szene am Anfang, Opas Axt, erste Kettensäge)
 var sammler: Node         # sammler.gd (Helfer holen das Holz vom Boden)
 var trupp: Node           # trupp.gd
 var faehig: Node          # Update 149: faehig.gd (Fähigkeiten mit Stufen, Wirkung der neuen Upgrades)
@@ -593,6 +594,7 @@ var name_edit: LineEdit
 var ip_edit: LineEdit
 var startmenu: Node  # startmenu.gd
 var einladen: Node   # einladen.gd
+var netzwelt: Node   # netzwelt.gd: wieder hinein, gleiche Version, Kopie der Welt
 var font_med: Font
 var font_bold: Font
 var menu_cam: Camera3D
@@ -704,13 +706,13 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connected_to_server.connect(_on_connected)
-	multiplayer.connection_failed.connect(func(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
-	multiplayer.server_disconnected.connect(func(): _show_menu("Dein Freund hat das Spiel beendet." if Time.get_ticks_msec() - beigetreten > 20000 else "Du bist gleich wieder rausgeflogen. Wahrscheinlich habt ihr verschiedene Versionen. Startet beide das Spiel neu, dann passt es."))
+	multiplayer.connection_failed.connect(func(): if not netzwelt.fehlgeschlagen(): _show_menu("Das hat nicht geklappt. Stimmt der Code? Spielt dein Freund gerade?"))
+	multiplayer.server_disconnected.connect(netzwelt.getrennt)
 	get_tree().auto_accept_quit = false
 
 	var args: PackedStringArray = PackedStringArray() if Engine.has_meta("args_done") else OS.get_cmdline_user_args()
 	Engine.set_meta("args_done", true)  # nach Rueckkehr ins Menue nicht nochmal automatisch beitreten
-	for arg in args:
+	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--port="):
 			PORT = int(arg.trim_prefix("--port="))
 	for arg in args:
@@ -762,8 +764,10 @@ func _notification(what: int) -> void:
 			Input.parse_input_event(t)
 	if what == NOTIFICATION_APPLICATION_PAUSED and in_game and multiplayer.is_server():
 		save_game()  # Handy: App weggewischt oder Anruf, danach kommt vielleicht nichts mehr
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and netzwelt.geht_gerade:
+		return
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		if in_game and multiplayer.is_server():
+		if not await netzwelt.geht() and in_game and multiplayer.is_server():
 			save_game()
 		get_tree().quit()
 
@@ -1622,6 +1626,10 @@ func _build_world() -> void:
 	film.name = "Film"
 	film.main = self
 	add_child(film)
+	anfang = preload("res://anfang.gd").new()
+	anfang.name = "Anfang"
+	anfang.main = self
+	add_child(anfang)
 	baustellen = preload("res://baustellen.gd").new()  # Update 149: das Camp wächst
 	baustellen.name = "Baustellen"
 	baustellen.main = self
@@ -4762,6 +4770,10 @@ func _build_ui() -> void:
 	einladen.name = "Einladen"
 	einladen.main = self
 	add_child(einladen)
+	netzwelt = preload("res://netzwelt.gd").new()  # Update 158
+	netzwelt.name = "Netzwelt"
+	netzwelt.main = self
+	add_child(netzwelt)
 	startmenu = preload("res://startmenu.gd").new()  # Update 139
 	startmenu.name = "StartMenu"
 	startmenu.main = self
@@ -4813,9 +4825,11 @@ var meld: Node = preload("res://meldungen.gd").new()  # Update 158: eine Bühne 
 
 ## gewollt: selbst aufs Hauptmenü getippt; sonst zeigt die Freunde-Tafel den Grund groß
 func _show_menu(msg: String, gewollt := false) -> void:
+	if netzwelt.geht_gerade:
+		return  # die Welt geht noch an die Gäste
 	print("Menü: ", msg)
 	Engine.set_meta("menu_freunde", not gewollt and not (in_game and multiplayer.multiplayer_peer and multiplayer.is_server()))
-	if in_game and multiplayer.multiplayer_peer and multiplayer.is_server():
+	if not await netzwelt.geht() and in_game and multiplayer.multiplayer_peer and multiplayer.is_server():
 		save_game()
 	in_game = false
 	multiplayer.multiplayer_peer = null
@@ -6298,6 +6312,7 @@ func _host(load_save: bool) -> void:
 		load_game()
 	else:
 		welten.neue_welt()
+	netzwelt.welt_beginnt()
 	_start_game()
 	_clear_camp(false)  # Update 34: groessere Basis = gerodeter Platz rund ums Camp
 	_cap_levels.call_deferred()
@@ -6351,16 +6366,12 @@ func _join(addr: String, port := PORT, eigen := 0) -> bool:
 
 
 func _join_timeout(token: int) -> void:
-	if token != join_token or in_game:
+	if token != join_token or in_game or netzwelt.fehlgeschlagen():
 		return
 	_show_menu("Ich konnte deinen Freund nicht erreichen. Prüft das: Läuft seine Welt gerade? Stimmt der Code? Hat er bei der Frage der Windows-Firewall auf Zulassen geklickt?")
 
 
-var beigetreten := 0
-
-
 func _on_connected() -> void:
-	beigetreten = Time.get_ticks_msec()
 	req_hello.rpc_id(1, VERSION, name_edit.text.strip_edges())
 	_start_game()
 	_spawn_player(1)
@@ -6454,7 +6465,7 @@ func _on_peer_connected(id: int) -> void:
 func _on_peer_disconnected(id: int) -> void:
 	var p := _player(id)
 	if multiplayer.is_server() and p:
-		for l in carry_list.get(id, []):  # Holz faellt auf den Boden, nichts geht verloren
+		for l in ([] if netzwelt.gast_weg(id, p) else carry_list.get(id, [])):  # Holz faellt auf den Boden, nichts geht verloren
 			_server_spawn_drop(p.global_position + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5)), "holz", float(l[1]), int(l[0]), int(l[2]) if l.size() > 2 else 1)
 		carry_list.erase(id)
 		carry.erase(id)
@@ -6507,12 +6518,13 @@ func req_hello(v: int, pname: String) -> void:
 			notify_local("%s kann nicht rein: noch Version %d, du hast Version %d. Das Spiel dort neu starten!" % [wer, v, VERSION])
 		else:
 			kicked.rpc_id(id, "Dein Freund hat noch Version %d, du hast schon Version %d. Das Spiel dort muss neu gestartet werden, dann passt es." % [VERSION, v])
-			notify_local("%s kann nicht rein: schon Version %d, du hast noch Version %d. Starte dein Spiel neu!" % [wer, v, VERSION])
+			notify_local("%s kann nicht rein: schon Version %d, du hast noch Version %d. Drück Esc und dann auf Jetzt updaten." % [wer, v, VERSION])
 		# Der Gast geht nach der Nachricht selbst. Wer früher getrennt wird, lädt noch die Welt und liest sie nie.
 		get_tree().create_timer(15.0).timeout.connect(func():
 			if multiplayer.multiplayer_peer and id in multiplayer.get_peers():
 				multiplayer.multiplayer_peer.disconnect_peer(id))
 		return
+	netzwelt.gast_da(id, pname.left(20))
 	_restore_inv(id, pname.left(20))
 
 
@@ -6834,6 +6846,8 @@ func fell_tree(idx: int, dir: Vector3) -> void:
 	_set_tree_visual(idx)
 	if local_player and local_player.global_position.distance_to(tree_pos(idx)) < 10.0:
 		tut_flags["felled"] = true
+		if t_size[idx] == 2:
+			tut_flags["dick"] = true
 	var tp := tree_pos(idx)
 	if t_size[idx] == 2 and local_player and local_player.global_position.distance_to(tp) < 30.0:  # Ruf nur bei den dicken
 		float_text(tp + Vector3(0, minf(tree_h(idx) * 0.7, 5.0), 0), ["TIMBER!", "BAUM FÄLLT!", "ACHTUNG!", "TIMBEEER!"][randi() % 4], Color(1, 0.75, 0.25), 72)
@@ -7812,9 +7826,12 @@ func _old_weapon(data: Dictionary) -> int:
 func save_game() -> bool:
 	if multiplayer.multiplayer_peer == null or not multiplayer.is_server() or kreativ.an:
 		return false
-	if not SPEICHER.schreiben(save_path, JSON.stringify(spielstand())):
+	netzwelt.vor_speichern()
+	var text := JSON.stringify(spielstand())
+	if not SPEICHER.schreiben(save_path, text):
 		notify_local("Speichern hat nicht geklappt. Schau nach, ob auf deinem Gerät noch Platz frei ist.")
 		return false
+	netzwelt.gespeichert(text)
 	if komfort and in_game:
 		komfort.gespeichert.rpc()  # Update 70: kleine Speicher-Anzeige
 	return true
@@ -9734,7 +9751,7 @@ func _draw_talent_tree(c: Control) -> void:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0}
 const SPRACHE := preload("res://sprache.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
 const PIXEL_ROWS := [0, 360, 270, 200]  # Ziel-Hoehe in Pixeln
@@ -10623,6 +10640,7 @@ func _selftest() -> void:
 		fails.append_array(welten.selbsttest())  # Update 158: Sicherheits-Kopien, Weltnamen, Fehlerbericht, Pause
 		fails.append_array(absturz.selbsttest())
 		fails.append_array(await pause.selbsttest())
+		fails.append_array(netzwelt.selbsttest())
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
 		if tutor:  # Update 108: Tutorial ohne Textwand
 			for f108 in tutor.selbsttest():
@@ -12396,6 +12414,8 @@ func _shot() -> void:
 			preload("res://campschau.gd").posen(self, ar.get_slice("=", 1))
 		if ar.begins_with("--weltschau=") and local_player:
 			preload("res://weltschau.gd").posen(self, ar.get_slice("=", 1))
+		elif ar == "--camp0" and "--anfangbild" in args:
+			anfang.posen(shot_posen)
 		elif ar == "--camp0":
 			baustellen.posen(shot_posen)
 	if "--tafelbild" in args and local_player:
@@ -16149,7 +16169,7 @@ func lumi_talk() -> void:
 		"Tipp: Im Rucksack [Tab] unten bei \"Liste & Verkauf\" kannst du Wertsachen in Mengen verkaufen.",
 		"Tipp: Auf der Rangliste im Camp ist deine Zeile gold.",
 		"Tipp: Domino-Kraft wächst an deinem eigenen Baum. Jede Stufe reißt mehr Bäume mit.",
-		"Du machst das super! Ich fliege hier am Lagerfeuer rum, wenn du mich brauchst."]
+		"Na, verlaufen? Ich fliege am Lagerfeuer rum. Komm vorbei, dann lache ich dich persönlich aus."]
 	lumi_say(str(lines[randi() % lines.size()]))
 
 
@@ -16212,8 +16232,8 @@ func _tut_build() -> void:
 	sp.scale_amount_max = 1.2
 	sp.position = Vector3(0, 0.2, 0)
 	tut_fee.add_child(sp)
-	# Leuchtpunkte auf dem Boden: der Weg zum Ziel
-	var cm := _cyl(0.32, 0.32, 0.05, 8)
+	# Kleine goldene Pfeile auf dem Boden: der Weg zum Ziel (bis Update 157 blasse Scheiben, eine lag immer vor den Füßen)
+	var cm := _cyl(0.24, 0.24, 0.04, 3)
 	var cmat := StandardMaterial3D.new()
 	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	cmat.albedo_color = Color(1, 0.95, 0.4, 0.95)

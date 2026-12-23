@@ -212,7 +212,7 @@ func req_gravur(id: int, text: String) -> void:
 # ---------------------------------------------------------------- Aussehen
 
 func mesh(id: int) -> Mesh:
-	return main.glb_mesh(GLB, "SAxt%d" % id)
+	return main.glb_mesh(GLB, "SAxt%d" % id) if id < SAMMEL.size() else main.glb_mesh("res://models/anfang.glb", "OpasAxt")  # Update 158
 
 
 func wall_piece(n: Node3D, collide: bool) -> void:
