@@ -149,7 +149,7 @@ func erster_baum(tanne_ab := -1.0) -> int:
 			continue
 		if freunde.any(func(q: Vector3) -> bool: return q.distance_to(steh) < 8.0):
 			continue
-		if s < bs and not _laterne(p, _vor(i, 6.5), 3.5) and not main._tree_near(_vor(i, 3.6), 0.6) and not main._tree_near(_vor(i, 6.5), 0.8) and not main.LP.auf_strasse(_vor(i, 1.7), 1.0):
+		if s < bs and not _laterne(p, _vor(i, 6.5), 3.5) and not main._tree_near(_vor(i, 1.7), 0.4) and not main._tree_near(_vor(i, 3.6), 0.6) and not main._tree_near(_vor(i, 6.5), 0.8) and not main.LP.auf_strasse(_vor(i, 1.7), 1.0):
 			bs = s
 			best = i
 	return best if best >= 0 or tanne_ab <= 1.0 else erster_baum(tanne_ab - 1.5)  # nichts frei: dann eben näher an einer Tanne

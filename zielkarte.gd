@@ -28,6 +28,7 @@ var spar_lbl: Label
 var spar_geld: Label
 var balken: ProgressBar
 var strich: ColorRect
+var heute: Label           # Update 162: Ziel für heute, eine kleine Zeile (rueckkehr.kurz)
 var hopp: Tween
 
 
@@ -49,6 +50,9 @@ func naechstes() -> Dictionary:
 			return s
 	if int(m.carry.get(m._my_id(), 0)) >= m.bag_cap():
 		return _z("voll", "st_muehle", "Dein Rucksack ist voll", "Bring das Holz zu einem grünen Kreis und verkauf es.", m.hud2.abgabe(pp), "Abgabe", true)
+	var merk: Dictionary = m.funktionen.gepaeck.gemerkt()  # Update 162: was man sich selbst gemerkt hat, geht vor
+	if not merk.is_empty():
+		return merk
 	if m.kunden:
 		var kf: Dictionary = m.kunden.wartet_auf_mich()
 		if not kf.is_empty():
@@ -62,6 +66,11 @@ func naechstes() -> Dictionary:
 	if m.sbau and int(m.tool_level) >= m.sbau.AB and not m.sbau.fertig() and m.tool_ziel(int(m.tool_level)) >= m.sbau.STUFE:
 		var nt: Dictionary = m.sbau.naechstes()
 		return _z("saege", "st_saegebau", "Bau deine Kettensäge", ("Dir fehlt noch: %s." % tr(nt.n)) if not nt.is_empty() else "Zieh am Seil und wirf sie an.", m.sbau.POS, "Säge-Werkbank", true)
+	var er: Dictionary = m.draussen.spaet.ziel() if m.draussen and m.draussen.spaet else {}  # Update 165: großes Ereignis, Mega-Baum
+	if not er.is_empty():
+		return _z("er_%d_%s" % [er.k, str(er.text).left(12)], "sz_%d" % er.k, er.titel, er.text, er.pos, er.ort, true)
+	if m.funktionen.kapitel.offen() >= 0:
+		return _z("wahl", "f_buch", "Entscheidet zusammen", "Am Kapitel-Pfahl wartet eine Frage auf euch.", m.funktionen.kapitel.node.global_position, "Kapitel-Pfahl", true)
 	for e in m.raten.liste:
 		if e.geht and e.wert >= WICHTIG_AB:
 			var tut_wort: bool = ":" in e.name or str(e.id).get_slice("_", 0) in ["bau", "ausbau", "helfer"]  # Name ist schon ein ganzer Auftrag
@@ -69,7 +78,8 @@ func naechstes() -> Dictionary:
 	if ende:
 		if m.won:
 			return _z("neu", "x_altar", "Starte eine neue Runde", "Du hast den Mega-Baum geschafft. Am Ur-Altar geht es weiter.", m.station_pos.get("altar", Vector3.INF), "Ur-Altar")
-		return _z("mega", "t_zone", "Fäll den Mega-Baum", "Er steht ganz im Norden.", m.mega_pos(), "Mega-Baum", true)
+		var mb: Node = m.draussen.spaet.dinge[25]
+		return _z("mega", "sz_25", "Auf zum Mega-Baum", "Er schläft noch. Fällt noch %d Bäume in Zone 25, dann geht es an eurem Lager weiter." % mb.fehlt(), Vector3.INF, "Mega-Baum", true)
 	if waechter and lf <= 0:
 		return _z("waechter", "t_zone", "Fäll den Wächter vor Zone %d" % nz, "Schlag zuerst die leuchtenden Wurzel-Knoten kaputt, dann den Stamm.", m.waechter.waechter_pos(nz), "Wächter", true)
 	return _faellen(pp, nz, lf)
@@ -124,6 +134,9 @@ func sparen() -> Dictionary:
 	var tut: Node = m.tutor
 	if tut and not tut.fertig() and tut.bau_k != "" and not m.baustellen.offen().has(tut.bau_k) and m.money < m.baustellen.preis(tut.bau_k):
 		return {"name": m.baustellen.titel(tut.bau_k), "preis": m.baustellen.preis(tut.bau_k), "ort": "Bautafel"}
+	var merk: Dictionary = m.funktionen.gepaeck.sparziel()
+	if not merk.is_empty():
+		return merk
 	var nz: int = m.unlocked_zone + 1
 	if nz <= m.MAX_ZONE and m.lvl_fehlt(nz) <= 0 and not m.waechter.blockiert(nz) and m.zone_kosten(nz) > m.money:
 		return {"name": tr("Zone %d" % nz) + ": " + tr(m.ZONES[nz].name), "preis": m.zone_kosten(nz), "ort": "Hecke"}
@@ -199,6 +212,7 @@ func bauen() -> void:
 	spar_geld.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	spar_geld.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	spar_geld.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	heute = _lbl(v, 16, Color(1, 0.9, 0.65))
 	for c in find_children("*", "Control", true, false):
 		c.mouse_filter = MOUSE_FILTER_IGNORE
 
@@ -232,6 +246,10 @@ func _zeigen() -> void:
 		wo = tr(ziel.ort) + ("  ·  %d m" % weit if weit > DA else "  ·  " + tr("Du bist da!"))
 	ort.text = wo
 	ort.visible = wo != ""
+	var ruhig: bool = m.hud2.ruhe()
+	text.visible = not ruhig
+	heute.text = m.funktionen.rueckkehr.kurz()
+	heute.visible = heute.text != "" and not ruhig
 	spar_box.visible = not spar.is_empty()
 	strich.visible = spar_box.visible
 	if not spar.is_empty():
@@ -259,6 +277,8 @@ func selbsttest() -> Array:
 	var f := []
 	var m = main
 	var me: int = m._my_id()
+	var merk_alt: Dictionary = m.cfg.get("merk", {})
+	m.cfg.merk = {}
 	var alt := [m.money, m.unlocked_zone, m.prog.get("lvl", 0), m.carry.get(me, 0), m.won, m.cfg.get("tut", 0), m.tool_level]
 	var faelle := []
 	for z in range(1, m.MAX_ZONE + 1):
@@ -300,6 +320,7 @@ func selbsttest() -> Array:
 	m.tutor.setze(999)
 	m.cfg.tut = alt[5]
 	m.tool_level = alt[6]
+	m.cfg.merk = merk_alt
 	m.raten.rechnen()
 	print("ZIELKARTE %d Zustände, Arten %s" % [faelle.size(), arten.keys()])
 	return f

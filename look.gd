@@ -94,7 +94,9 @@ func _apply(p: Node) -> void:
 		return
 	var who: String = p.player_name
 	var d := data(who)
-	var key := str(d) + str(bart_stufe(who))
+	var tm: Node = main.funktionen.team
+	var bl: Array = tm.bart(who, bart_stufe(who))  # Update 161: der Barbier hält ihn kürzer, in Form
+	var key: String = str(d) + str(bl) + tm.quatsch.hut_key(p.peer_id)
 	if p.has_meta("look_key") and str(p.get_meta("look_key")) == key:
 		return
 	p.set_meta("look_key", key)
@@ -103,15 +105,19 @@ func _apply(p: Node) -> void:
 			n.queue_free()
 	var nodes: Array = []
 	var hut := int(d.get("hut", -1))
-	_beanie(p, hut < 0)
-	if hut >= 0 and hut < HUETE.size():
+	var hut_weg: bool = tm.quatsch.geklaut.has(p.peer_id)  # Update 161: den trägt gerade ein Freund
+	for h in tm.quatsch.beute(p.peer_id):
+		p.head.add_child(h)
+		nodes.append(h)
+	_beanie(p, hut < 0 and not hut_weg)
+	if not hut_weg and hut >= 0 and hut < HUETE.size():
 		var h := MeshInstance3D.new()
 		h.mesh = main.glb_mesh(GLB, "Hut%d" % hut)
 		h.position = Vector3(0, (0.2 + KOPF_TIEF) * KOPF - KOPF_TIEF, 0)
 		h.scale = Vector3.ONE * KOPF
 		p.head.add_child(h)
 		nodes.append(h)
-	var bs := bart_stufe(who)
+	var bs: int = bl[0]
 	if bs > 0:
 		var bm := MeshInstance3D.new()
 		bm.mesh = main.glb_mesh(GLB, "Bart%d" % bs)
@@ -119,7 +125,7 @@ func _apply(p: Node) -> void:
 			if (bm.mesh.surface_get_material(si) as Material).resource_name == "Beard":
 				bm.set_surface_override_material(si, p.beard_mat)
 		bm.position = Vector3(0, -0.1, -0.03)  # ab der Bartspitze, reicht höchstens bis zum Knie
-		bm.scale = Vector3(1.1, 0.62, 1.1)
+		bm.scale = Vector3(1.1, 0.62, 1.1) * (bl[1] as Vector3)
 		p.head.add_child(bm)
 		nodes.append(bm)
 	var hd := int(d.get("hand", -1))
