@@ -340,6 +340,9 @@ func selbsttest() -> Array:
 			f.append("zielkarte: Ort falsch bei %s" % g.id)
 		if not sp.is_empty() and (sp.preis <= m.money or str(sp.name) == ""):
 			f.append("zielkarte: spart falsch bei %s %s" % [c, sp])
+	m.tutor.setze(999)
+	m.money = 0.0
+	m.prog.lvl = 0
 	for wz in m.funktionen.wunder.WUNDER:
 		m.unlocked_zone = wz
 		m.prog["wunder"] = {"n": {str(wz): m.funktionen.wunder.noetig(wz)}}
