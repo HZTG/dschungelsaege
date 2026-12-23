@@ -9595,6 +9595,7 @@ func new_season(s: int) -> void:
 			t_state[i] = 0
 			t_hp[i] = tree_max_hp(i)
 			_set_tree_visual(i)
+	draussen.insel.abbruch()
 	if local_player:
 		local_player.global_position = SPAWN + Vector3(randf_range(-3, 3), 0, 0)
 		float_text(local_player.global_position + Vector3(0, 3, 0), "SAISON %d" % s, Color(1, 0.85, 0.2), 140)
