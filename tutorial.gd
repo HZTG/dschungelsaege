@@ -510,7 +510,7 @@ func _tafel_tick(delta: float) -> void:
 	var platz := tafel.size.y + 8.0 if tafel.visible else 0.0
 	if platz == platz_alt:
 		return
-	for c in [main.hud2.ring if main.hud2 else null, main.zonen.titel if main.zonen else null, main.waechter.hud if main.waechter else null]:
+	for c in [main.hud2.ring if main.hud2 else null, main.waechter.hud if main.waechter else null]:
 		if c:
 			c.offset_top += platz - platz_alt
 			c.offset_bottom += platz - platz_alt
