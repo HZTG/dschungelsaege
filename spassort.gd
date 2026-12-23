@@ -16,6 +16,7 @@ const REIHE := [
 	# Update 168 Einfälle (einfallort.gd). %s = Himmelsrichtung vom Lagerfeuer aus
 	["schwein", 2, "Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben."],
 	["witzbaum", 3, "Im Wald %s steht ein Baum mit roter Fliege. Er sagt, er kennt Witze."],
+	["notizbuch", 3, "Opa hat euch sein Notizbuch geschenkt. Mit [J] schlägst du es auf, da steht alles drin."],
 	["ruhebank", 4, "Am Angelteich steht jetzt eine Bank für ruhige Abende. Schnitz etwas oder lass Steine hüpfen."],
 	["flasche", 5, "Im Wald %s fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier."],
 	["spiegelteich", 6, "Im Wald %s liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut."],
