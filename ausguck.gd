@@ -183,7 +183,7 @@ func schauen() -> void:
 		return
 	var z := node_z
 	var x := node.global_transform
-	var auge: Vector3 = x * ROHR + Vector3(0, _hoehe() + 0.4, 0)
+	var auge: Vector3 = x * ROHR + Vector3(0, _hoehe() + 9.0, 0)  # über die höchsten Kronen
 	var liste := in_sicht(z)
 	var mega: Vector3 = main._flat(main.mega_pos())
 	var weit := mega.distance_to(main._flat(auge))
