@@ -65,6 +65,8 @@ func lage() -> String:
 		return "bauen"
 	if m.funktionen and m.funktionen.fotos.oben:
 		return "foto"
+	if m.funktionen and m.funktionen.bandheld.spiele:
+		return "band"
 	return "spiel" if m.local_player._playing() and m.finale.flug_t < 0.0 else "warten"
 
 
@@ -84,6 +86,14 @@ func _liste(wo: String) -> Array:
 			return _bauen()
 		"foto":
 			return _foto()
+		"band":  # Update 184: vier große bunte Felder, für jeden Daumen zwei
+			var l := [_k("zurueck", "lo", Vector2(58, 56), 42, "Aufhören", "kn_zurueck", {"taste": KEY_ESCAPE})]
+			for i in 4:
+				var ecke := "lu" if i < 2 else "ru"
+				l.append(_k("band%d" % i, ecke, Vector2([92, 262, -262, -92][i], [-196, -104, -104, -196][i]), 82, "", "", {"taste": [KEY_D, KEY_F, KEY_J, KEY_K][i], "farbe": main.funktionen.bandheld.BAHN.FARBEN[i]}))
+			if main.funktionen.bandheld.harz_da():
+				l.append(_k("harz", "ru", Vector2(-92, -346), 52, "Harz", "", {"tu": main.funktionen.bandheld.harz, "hell": true}))
+			return l
 		"karte":
 			return [_zurueck(), _k("plus", "ru", Vector2(-180, -290), 44, "+", "", {"maus": MOUSE_BUTTON_WHEEL_UP, "mitte": true}),
 				_k("minus", "ru", Vector2(-180, -184), 44, "-", "", {"maus": MOUSE_BUTTON_WHEEL_DOWN, "mitte": true}),
@@ -188,8 +198,6 @@ func _sonder() -> Array:
 		return [_k("erklaer_aus", "ru", Vector2(-108, -118), 52, "Fertig", "kn_fertig", {"tu": _erklaeren_aus}), ruhe, {"weg": ["axt", "benutzen", "springen", "schleichen"]}]
 	if m.fish_state != "":
 		return [{"statt": "axt", "text": "Ziehen", "bild": "item_fisch", "hell": m.fish_state == "bite"}, ruhe]
-	if m.dorf and m.dorf.modus != "":
-		return [{"statt": "axt", "text": "Spielen", "bild": "item_gitarre", "maus": MOUSE_BUTTON_LEFT}, ruhe, {"weg": ["benutzen"]}]
 	if m.funktionen and m.funktionen.einrichten.hand != "":  # Update 182: Möbel hinstellen
 		var ein: Node = m.funktionen.einrichten
 		return [{"statt": "axt", "text": "Hinstellen", "bild": "kn_fertig", "tu": ein.hinstellen}, {"statt": "benutzen", "text": "Umdrehen", "bild": "kn_drehen", "tu": ein.drehen}, {"statt": "springen", "text": "Zurück", "bild": "kn_weg", "tu": ein.loslassen}, {"weg": ["schleichen"]}, ruhe]
@@ -673,6 +681,8 @@ func _malen() -> void:
 			draw_style_box(main.guistil.leiste_sb(an), Rect2(b.p - b.kachel * 0.5, b.kachel))
 		else:
 			draw_circle(b.p, b.r, HOLZ)
+			if b.has("farbe"):
+				draw_circle(b.p, b.r * (0.8 if an else 0.88), Color(b.farbe, 0.95 if an else 0.62))
 			draw_arc(b.p, b.r, 0, TAU, 40, AN if an else RAND, 5.0 if an else 3.0, true)
 		_inhalt(b)
 	var schreibt := _schreibfeld()
@@ -1130,6 +1140,18 @@ func _spiele_test() -> Array:
 	m.hotbar.wahl = 0
 	m.unlocked_zone = 6
 	m.money = 1000000.0
+	# Notenbahn der Band: vier große Felder und das volle Harz-Glas
+	var bh: Node = m.funktionen.bandheld
+	var harz: RefCounted = bh.BN.Lauf.new([[90000, 0, 0, false, -1, 60, 100, false]])
+	harz.gold = harz.GOLD_VOLL
+	bh.bahnen[m._my_id()] = {"l": harz}
+	bh.spiele = true
+	var band: Array = _liste(lage())
+	if lage() != "band" or band.size() != 6 or band.filter(func(b): return b.has("farbe") and b.r >= 70).size() != 4:
+		f.append("touch band: %s, %d Knöpfe" % [lage(), band.size()])
+	f.append_array(_frei_test("band"))
+	bh.spiele = false
+	bh.bahnen.erase(m._my_id())
 	# Glücks-Halle, in beiden Ansichten
 	var h = m.halle
 	for oben in [false, true]:

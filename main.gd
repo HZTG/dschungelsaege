@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 180  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 181  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -4185,7 +4185,7 @@ func _animate_sloth(delta: float) -> void:
 	sloth.get_node("Fz/head").rotation = Vector3(0, 0, sin(t * 1.6) * 0.18)
 	sloth.get_node("Fz/arm").rotation.x = 0.04 + sin(t * 1.3) * 0.03  # Update 114: nur nach vorn schwingen, sonst steckten die Krallen in der Gitarre
 	# v33: statt zufaelliger Toene spielt Fritz von sich aus ganze Lieder mit echten Akkorden
-	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 30.0 and juke.radio_file == "" and not band_pause() and not funktionen.konzert.still() and not funktionen.gitarre.spielt_nah(drum_p, 45.0):  # Update 41: nicht gegen das Radio anspielen
+	if in_game and local_player and local_player.global_position.distance_to(sloth.global_position) < 30.0 and juke.radio_file == "" and not band_pause() and not funktionen.konzert.still() and not funktionen.gitarre.spielt_nah(drum_p, 45.0) and funktionen.bandheld.wer.is_empty():  # Update 41: nicht gegen das Radio anspielen
 		pluck_acc -= delta
 		if pluck_acc <= 0.0:
 			pluck_acc = 6.0  # kurze Pause zwischen zwei Liedern
@@ -9544,6 +9544,7 @@ func new_season(s: int) -> void:
 			t_hp[i] = tree_max_hp(i)
 			_set_tree_visual(i)
 	draussen.insel.abbruch()
+	draussen.spaet.neue_runde()
 	if local_player:
 		local_player.global_position = SPAWN + Vector3(randf_range(-1.8, 1.8), 0, 0)
 		float_text(local_player.global_position + Vector3(0, 3, 0), "RUNDE %d" % s, Color(1, 0.85, 0.2), 140)
@@ -9756,7 +9757,7 @@ func talent_open(k: String) -> bool:
 const SETTINGS_PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig (schnell)", "Mittel", "Hoch", "Ultra"]
 const FPS_CHOICES := [30, 60, 120, 144, 240, 0]
-var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0}
+var cfg := {"welt": 0, "hud_rel": true, "look": 0, "look_zone": 1, "sprache": 0, "vol": 80.0, "sfx": 100.0, "musik": 100.0, "quality": 2, "view": 150.0, "fps": 120, "vsync": false, "vollbild": false, "vb174": true, "sens": 1.0, "fov": 75.0, "shake": true, "filme": true, "hud": 1.0, "menu": 1.0, "kompass": 1.3, "pixel": 0, "show_fps": true, "keys": {}, "name": "", "skin": 0, "tut": 0, "tutg": [], "farb": 0, "tts": false, "hilfe": false, "tafel_auf": false, "leiste": ["", "", "", "", "", "", ""], "zoom": 5.0, "rune_ord": [], "oben": false, "runden": false, "auto_q": true, "auto_q_gesagt": false, "upd_handy": 0, "ruhe": false, "sperre": {}, "gesehen": [], "merk": {}, "toene": {}, "tipp_nr": 0, "band_versatz": 0.0, "band_stufe": 0, "band_geuebt": false}
 const SPRACHE := preload("res://sprache.gd")
 const BILDSCHIRM := preload("res://bildschirm.gd")
 const PIXEL_NAMES := ["Aus (glatt)", "Fein", "Normal", "Grob"]
@@ -10201,6 +10202,7 @@ func _fill_settings() -> void:
 			_settings_slider(g, "Alles zusammen", "vol", 0, 100, 1, " %")
 			_settings_slider(g, "Effekte (Hacken, Münzen)", "sfx", 0, 100, 1, " %")
 			_settings_slider(g, "Musik (Band, Plattenspieler, Radio)", "musik", 0, 100, 1, " %")
+			preload("res://bandtakt.gd").fuellen(self, overlay_body, g)
 			KLANGLISTE.fuellen(self, overlay_body)
 		2:
 			_settings_slider(g, "Blick-Tempo beim Wischen" if mobile else "Maus-Tempo", "sens", 0.2, 3.0, 0.05, "x")
@@ -11103,7 +11105,7 @@ func _selftest() -> void:
 			if float(prog.get("post_earned", 0.0)) > 0.0 and helfer_geld > hg54:
 				break
 		if float(prog.get("post_earned", 0.0)) <= 0.0 or helfer_geld <= hg54:
-			fails.append("posten-geld %s %s" % [str(workers[0].get("state")) if workers.size() > 0 else "-", prog.hw[0]])
+			fails.append("posten-geld %s %s %s Spieler %s" % [str(workers[0].get("state")) if workers.size() > 0 else "-", workers[0].get("pos") if workers.size() > 0 else "-", prog.hw[0], local_player.global_position])
 		req_hw_post(0, Vector3.INF)
 		# Update 96 + Helfer-Plan: auf die Schulter nehmen; im Wald absetzen = Fäller, am Sägebock = Säger, am Feuer = Pause
 		if workers.size() > 0:
@@ -12045,7 +12047,7 @@ func _shot() -> void:
 	for ar in args:  # Update 160: --wald=tore|film|ausguck|mega|riesen|rast|wetter
 		if ar.begins_with("--wald=") and local_player:
 			draussen.wald.posen(ar.substr(7))
-	for a_rd in args:  # Update 181: --runden oder --runden=uhr,camp
+	for a_rd in args:  # Update 181: --runden oder --runden=rad,camp
 		if a_rd.begins_with("--runden") and local_player and draussen:
 			draussen.insel.runde.chor.posen(a_rd.trim_prefix("--runden").trim_prefix("=").split(",", false))
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
@@ -13797,17 +13799,6 @@ func _shot() -> void:
 			if "--u81auf" in args:
 				gh.karte_auf(1, ["juwel", "schwung", "melonen"])
 		await get_tree().create_timer(1.2).timeout
-	if "--u78lane" in args:  # Update 78: Notenbahn kurz vor dem Bild starten
-		play_song("Ode an die Freude", juke.text_notes(juke.SONGS[2].n, 140), "Test")
-		dorf.starte()
-		dorf.shot_now = int(dorf.m_noten[3][0]) - 600  # Bild-Rechner ist langsam: Zeit fuer die Bahn einfrieren
-		dorf.m_noten[0][2] = 1
-		dorf.m_noten[1][2] = 1
-		dorf.m_noten[2][2] = 2
-		dorf.m_combo = 2
-		dorf._fb("PERFEKT!")
-		await get_tree().process_frame
-		await get_tree().process_frame
 	await get_tree().create_timer(0.15).timeout
 	for a in args:
 		if a.begins_with("--reel="):  # Video-Aufnahme (Godot --write-movie): laenger laufen, kein Bild speichern
@@ -15240,6 +15231,7 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_Musikanten": "Hör den Musikern im Wald zu, dann stehen ihre Lieder hier.",
 	"fk_Messen": "Miss gefällte Bäume und halte den Rekord.",
 	"fk_Gitarre": "Such dir ein Lied aus. Beim Spielen kannst du laufen.",
+	"fk_BandHeld": "Je mehr Scheiben du am Stück triffst, desto heller wird deine Bahn.",
 	"fk_Team": "Zusammen macht alles mehr Spaß.",
 	"fk_CampMusik": "Eure Band wartet schon auf euch.",
 	"fk_SpaetFenster": "Hier gibt es jeden Tag etwas Neues zu tun.",
@@ -15255,7 +15247,7 @@ const OVERLAY_ICONS := {"ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", 
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
 	"fk_WetterWette": "wetter_sonne", "fk_Wunschbrunnen": "item_gold", "fk_Duell": "tool0", "fk_Flohmarkt": "kram_teekanne", "fk_Musikanten": "radio", "fk_Messen": "f_messen", "fk_Gitarre": "item_gitarre", "fk_Team": "helfer0",
-	"fk_BandSuche": "mu_geige", "fk_Bandwagen": "mu_trommel", "fk_DrachenBock": "wetter_wind", "fk_Flagge": "f_wappen", "fk_FlaschenBach": "kram_flaschenpost", "fk_Fotowett": "ht_foto", "fk_Karaoke": "mu_frosch", "fk_Klangwerkstatt": "mu_floete", "fk_Konzert": "band", "fk_RuheBank": "item_stuhl", "fk_TeamTag": "f_pokal", "fk_GeheimKasten": "f_karten"}
+	"fk_BandSuche": "mu_geige", "fk_Bandwagen": "mu_trommel", "fk_DrachenBock": "wetter_wind", "fk_Flagge": "f_wappen", "fk_FlaschenBach": "kram_flaschenpost", "fk_Fotowett": "ht_foto", "fk_Karaoke": "mu_frosch", "fk_Klangwerkstatt": "mu_floete", "fk_Konzert": "band", "fk_BandHeld": "item_gitarre", "fk_RuheBank": "item_stuhl", "fk_TeamTag": "f_pokal", "fk_GeheimKasten": "f_karten"}
 var shot_freeze := false
 var hud_coin: TextureRect
 var hud_money_shown := 0.0
@@ -16339,7 +16331,7 @@ func _start_next_song() -> void:
 	if song_queue.is_empty() or band_pause() or funktionen.konzert.still():
 		return
 	var s: Dictionary = song_queue.pop_front()
-	play_song_z.rpc(s.t, juke.SATZ.packen(s.n), s.by, 0)
+	play_song_z.rpc(s.t, juke.SATZ.packen(funktionen.bandheld.fuer_lied(s.n)), s.by, 0)
 	_sync_song_queue()
 
 
@@ -16410,7 +16402,7 @@ func req_band_pause() -> void:
 
 func _song_done() -> void:
 	song_by = ""
-	if multiplayer.is_server():
+	if multiplayer.is_server() and funktionen.bandheld.wer.is_empty():  # spielt jemand mit, gibt es erst das Ergebnis zu sehen
 		_start_next_song()
 	if overlay_kind == "fritz":
 		_fill_overlay()
@@ -16428,10 +16420,9 @@ func _fill_fritz() -> void:
 		titel = "Jetzt läuft: %s" % juke.title
 		txt = "Wünsch dir ein Lied, dann gibt es +10 % Geld." if juke.auto else "Wunsch von %s. [b]+10 %% Geld[/b] fürs ganze Team!" % guistil.roh(song_by)
 	var kn := [["Band an" if pause else "Band aus", true, func(): req_band_pause.rpc_id(1)]]
+	if not pause:
+		kn.push_front(["Mitspielen!", true, funktionen.bandheld.oeffnen])
 	if juke.playing and not pause:
-		kn.push_front(["Mitspielen!", true, func():  # Update 78: Notenbahn, Linksklick im Takt
-			open_overlay("")
-			dorf.starte()])
 		if not juke.auto:
 			kn.append(["Nächstes Lied", true, func(): req_skip_song.rpc_id(1)])
 	guistil.kachel(overlay_body, "faultier", Color(0.6, 0.85, 0.5), titel, txt, kn, "card_max" if juke.playing and not pause else "card", -1, true)

@@ -361,7 +361,7 @@ func leute_tick(delta: float, laune_: float, ruhig: bool) -> void:
 			f.warte -= delta
 			continue
 		var n: Node3D = f.n
-		n.visible = not weit
+		n.visible = not weit and not fk.bandheld.im_weg(n.global_position)
 		if not f.da:
 			var d: Vector3 = main._flat(f.ziel - n.position)
 			if d.length() < 0.12:
