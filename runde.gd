@@ -339,7 +339,7 @@ func wahl(body: Node) -> void:
 			g.hinweis(body, "Jetzt gilt: %s." % ", ".join(d().an.map(func(k): return tr(REGELN[k][0]))))
 	g.leiste(body, "100 Prozent")
 	var pz := prozent()
-	var kv: VBoxContainer = g.spalte(g.kachel(body, "f_pokal", g.GOLD, "%d %% geschafft" % pz, "Bei 100 % geht der verrückte Modus auf: Riesenköpfe, winzige Äxte, Werfen ohne Ende, und die Affen führen das Camp. Was noch fehlt, steht im Buch [J].", [["Ausschalten" if wild() else "Verrückt werden!", pz >= 100 or wild(), func(): _druck("")]], "card_max" if pz >= 100 else "card"))
+	var kv: VBoxContainer = g.spalte(g.kachel(body, "f_pokal", g.GOLD, "%d %% geschafft" % pz, "Bei 100 % geht der verrückte Modus auf: Riesenköpfe, winzige Äxte, Werfen ohne Ende, und die Affen führen das Camp. Was noch fehlt, steht in Opas Notizbuch [J].", [["Ausschalten" if wild() else "Verrückt werden!", pz >= 100 or wild(), func(): _druck("")]], "card_max" if pz >= 100 else "card"))
 	g.balken(kv, pz, 100.0, "%d %%" % pz)
 
 

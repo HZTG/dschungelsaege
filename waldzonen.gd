@@ -246,6 +246,7 @@ func bauen() -> void:
 	_strahlen_bauen()
 	_triebe_bauen()
 	lied_pl = AudioStreamPlayer.new()
+	lied_pl.bus = preload("res://jukebox.gd").band_bus()
 	add_child(lied_pl)
 
 
@@ -573,7 +574,7 @@ func _exit_tree() -> void:
 
 
 func lied_spielen(z: int) -> void:
-	if headless or not LIED.has(z) or float(main.cfg.sfx) <= 0.0:
+	if headless or not LIED.has(z) or float(main.cfg.musik) <= 0.0:
 		return
 	if not lieder.has(z):
 		lied_will = z
@@ -584,7 +585,7 @@ func lied_spielen(z: int) -> void:
 	lied_will = 0
 	lied_t[z] = Time.get_ticks_msec() / 1000.0
 	lied_pl.stream = lieder[z]
-	lied_pl.volume_db = -13.0 + linear_to_db(float(main.cfg.sfx) / 100.0)
+	lied_pl.volume_db = -13.0
 	lied_pl.play()
 
 
