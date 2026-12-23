@@ -189,7 +189,7 @@ func _oberflaeche(titel: String, unter: String) -> void:
 	schicht.add_child(karte)
 	worte = _zeile(HORIZONTAL_ALIGNMENT_CENTER, Color(1.0, 0.93, 0.72))
 	hinweis = _zeile(HORIZONTAL_ALIGNMENT_RIGHT, Color(0.85, 0.82, 0.75))
-	hinweis.text = "Tippen: weiter" if main.mobile else "Beliebige Taste: weiter"
+	hinweis.text = "Tippen: weiter" if main.mobile else "[Leertaste] überspringen"
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 0)
 	karte.add_child(v)

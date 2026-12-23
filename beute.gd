@@ -136,7 +136,7 @@ func schlag_mult(peer: int, dick: bool) -> float:
 
 func name_von(a: Dictionary) -> String:
 	if int(a.m) == OPA_M:
-		return tr("Opas Axt") + ("  +%d" % int(a.st) if int(a.st) > 0 else "")
+		return "Opas Axt" + ("  +%d" % int(a.st) if int(a.st) > 0 else "")
 	var bester := ""
 	var bw := -1.0
 	for k in a.get("t", {}):

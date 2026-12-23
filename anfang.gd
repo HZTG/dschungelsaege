@@ -117,9 +117,9 @@ func erster_baum() -> int:
 		if main.t_zone[i] != 1 or main.t_state[i] != 0:
 			continue
 		var d: float = main._dist_c(main.tree_pos(i))
-		if main.t_size[i] == 1 and d < main.ZR[0] + 5.0:
+		if main.t_size[i] == 1 and d < main.ZR[0] + 14.0:  # der Wald beginnt etwa bei 77 m
 			rand.append(i)
-		elif main.t_size[i] == 2 and d < main.ZR[0] + 22.0:
+		elif main.t_size[i] == 2 and d < main.ZR[0] + 28.0:
 			dicke.append(i)
 	var best := -1
 	var bs := 1e9
@@ -437,7 +437,7 @@ func opa_kommt(peer: int, stumpf: Vector3) -> void:
 	main.film.szene(7.6, func(t: float) -> Array:
 		var auf: Vector3 = (opa.n as Node3D).global_position + Vector3(0, 1.3, 0)
 		return [ort.lerp(mitte + (ort - mitte) * 0.8, smoothstep(2.5, 7.0, t)), auf.lerp(mitte, smoothstep(1.5, 4.0, t))],
-		"OPAS AXT", "Alt, schartig und schwer. Jetzt gehört sie dir.", 5.7, func(_t: float) -> void: pass, func() -> void:
+		"OPAS AXT", "Schwer, schartig und uralt. Jetzt gehört sie dir.", 5.7, func(_t: float) -> void: pass, func() -> void:
 			gang.film = false
 			if pl == main.local_player and is_instance_valid(pl):
 				pl.model.visible = not pl.first_person
@@ -513,7 +513,7 @@ func _opa_tick(delta: float) -> void:
 			if pl == main.local_player:
 				main.play_sfx("fanfare", null, -4.0)
 				if not gang.film:
-					main.show_banner("OPAS AXT", "Alt, schartig und schwer. Jetzt gehört sie dir.")
+					main.show_banner("OPAS AXT", "Schwer, schartig und uralt. Jetzt gehört sie dir.")
 		(opa.arm_r as Node3D).rotation.x = lerpf((opa.arm_r as Node3D).rotation.x, 2.6 + sin(t * 10.0) * 0.3 if t < 7.4 and t > 6.4 else -s * 0.7, minf(1.0, delta * 8.0))
 	if gang.wort < OPA_SZENE.size() and t > OPA_SZENE[gang.wort][0]:
 		var w: String = OPA_SZENE[gang.wort][1]

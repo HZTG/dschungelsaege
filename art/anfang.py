@@ -46,5 +46,4 @@ export(os.path.join(M, "anfang.glb"), opa + [axt])
 render_icon(os.path.join(I, "sa_20.png"), [axt], 128, cam_dir=(1.6, 0.2, 0.15))
 for o in opa: o.hide_render = False
 axt.hide_render = True
-render_icon("/tmp/claude-0/r158-anfang-tmp/opa.png", opa, 256, cam_dir=(0.6, 1.8, 0.5))
 print("ok anfang")
