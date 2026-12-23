@@ -26,7 +26,7 @@ func grenze() -> int:
 
 ## Der Weg in die nächste Zone endet hier
 func zu() -> bool:
-	return welt and int(main.unlocked_zone) >= ENDE
+	return welt and int(main.unlocked_zone) == ENDE
 
 
 func gesehen() -> bool:
