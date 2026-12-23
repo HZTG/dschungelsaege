@@ -105,15 +105,19 @@ func _process(delta: float) -> void:
 		return
 	takt = 0.7
 	var pp: Vector3 = main.local_player.global_position
-	if node and (xf(node_z).origin.distance_to(pp) > 210.0) and not main.film.an:
-		_weg()
-	if node:
+	if main.film.an:
 		return
 	var zp: int = main.zone_at(pp)
+	var best := 0
+	var bd := 200.0 if node else 170.0  # der nächste steht
 	for z in [zp, zp + 1, zp - 1]:
-		if z >= 1 and z <= int(main.unlocked_zone) and not ort(z).is_empty() and ort(z).p.distance_to(pp) < 170.0:
-			errichten(z)
-			return
+		if z >= 1 and z <= int(main.unlocked_zone) and not ort(z).is_empty() and ort(z).p.distance_to(pp) < bd:
+			best = z
+			bd = ort(z).p.distance_to(pp)
+	if best != node_z:
+		_weg()
+		if best > 0:
+			errichten(best)
 
 
 func _weg() -> void:

@@ -2506,7 +2506,6 @@ func _build_trees() -> void:
 	bark_shader.set_shader_parameter("rinden", _ebenen("res://textures/rinden.png"))
 	if not OS.has_feature("template") or not _baumliste_lesen():  # beim Entwickeln immer frisch rechnen
 		_baeume_rechnen()
-	draussen.wald.riesen.suchen()  # Update 160
 	print("Bäume: ", t_pos.size(), "  ms: ", Time.get_ticks_msec() - t_start)
 
 
