@@ -236,6 +236,10 @@ func ladebild() -> void:
 	var tr := TextureRect.new()
 	tr.texture = main.icon_tex(LADE_BILD[k % LADE_BILD.size()])
 	tr.custom_minimum_size = Vector2(220, 220)
+	var foto: Texture2D = main.welten.lade_bild() if main.welten and multiplayer.is_server() else null  # Update 158: eigenes Foto statt Bildchen
+	if foto:
+		tr.texture = foto
+		tr.custom_minimum_size = Vector2(560, 315)
 	tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	v.add_child(tr)
@@ -252,6 +256,7 @@ func ladebild() -> void:
 		var t0 := Time.get_ticks_msec()
 		await get_tree().process_frame
 		ruhig = ruhig + 1 if Time.get_ticks_msec() - t0 < 50 else 0
+	Engine.set_meta("lade_ms", Time.get_ticks_msec() - ab)  # für die Ruckel-Messung (ruckel.gd)
 	var tw := bg.create_tween()
 	tw.tween_property(bg, "modulate:a", 0.0, 0.3)
 	tw.tween_callback(cl.queue_free)

@@ -49,10 +49,6 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--simbot="):
 			stunden = float(a.substr(9))
-		if a.begins_with("--xpk="):
-			main.xp_knick = int(a.substr(6))
-		if a.begins_with("--xps="):
-			main.xp_spaet = float(a.substr(6))
 
 
 func _process(delta: float) -> void:
@@ -260,7 +256,7 @@ func _kaufen() -> void:
 		var opt := _optionen()
 		if opt.is_empty():
 			return
-		opt.sort_custom(func(a, b): return a[0] < b[0])
+		opt.sort_custom(func(a, b): return a[0] * (0.5 if a.size() > 2 else 1.0) < b[0] * (0.5 if b.size() > 2 else 1.0))  # für etwas Neues spart ein Mensch lieber
 		var o: Array = opt[0]
 		if main.money < float(o[0]):
 			return
@@ -283,7 +279,7 @@ func _optionen() -> Array:
 		o.append([main.tool_price(), func():
 			main.req_buy("tool")
 			if main.tool_level % 5 == 0:
-				neu(main.TOOL_TIERS[main.tool_tier()].name)])
+				neu(main.TOOL_TIERS[main.tool_tier()].name)] + ([true] if main.tool_schritt(main.tool_level) == "Neue Axt" else []))
 	if main.bag_level < cap:
 		o.append([main.bag_price(), func(): main.req_buy("bag")])
 	if main.mill_level < cap:
@@ -311,22 +307,22 @@ func _optionen() -> Array:
 			else:
 				o.append([main.stationen.ausbau_preis(st), func():
 					main.stationen.req_ausbau(st)
-					neu("Ausbau %s %d" % [st, main.stationen.stufe(st)])])
+					neu("Ausbau %s %d" % [st, main.stationen.stufe(st)]), true])
 	if main.weapon_level < main.WEAPONS.size() and main.unlocked_zone >= int(main.WEAPONS[main.weapon_level].zone):
 		var w: Dictionary = main.WEAPONS[main.weapon_level]
 		o.append([w.price * main.geld_s(), func():
 			main.req_buy("weapon")
-			neu("Waffe " + str(w.name))])
+			neu("Waffe " + str(w.name)), true])
 	for k in main.faehig.LISTE:
 		if main.faehig.stufe(k) < main.faehig.grenze(k):
 			o.append([main.faehig.preis(k), func():
 				main.req_buy(k)
-				neu("Fähigkeit %s %d" % [main.faehig.LISTE[k].name, main.faehig.stufe(k)])])
+				neu("Fähigkeit %s %d" % [main.faehig.LISTE[k].name, main.faehig.stufe(k)]), true])
 	for k in main.TRANSPORT_ZONE:
 		if main._transport_can(k):
 			o.append([main.transport_price(k), func():
 				main.req_buy(k)
-				neu("Transport " + str(k))])
+				neu("Transport " + str(k)), true])
 	var hm = main.hmarkt
 	if hm and hm.crew().size() < hm.plaetze() and not main.prog.get("bew", []).is_empty():
 		o.append([hm.preis(main.prog.bew[0]), func():

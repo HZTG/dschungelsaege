@@ -44,7 +44,7 @@ const BAU := {
 	"hafen": ["Luftschiff-Hafen", 5, 0.25, ["hafen"], "Große Aufträge aus der Luft"],
 	"koehler": ["Köhlerei", 5, 0.2, ["Koehlerplatz", "Kohlenmeiler"], "Aus Holz wird Kohle"],
 	"portal": ["Teleporter", 5, 0.25, ["portal"], "Schnell in jede Zone"],
-	"sternwarte": ["Sternwarte", 5, 0.18, ["Sternwarte"], "Sterne und Bilder am Himmel"],
+	"sternwarte": ["Sternwarte", 13, 0.18, ["Sternwarte"], "Sterne und Bilder am Himmel"],
 	"karawane": ["Karawanen-Markt", 5, 0.12, ["Karawane"], "Händler mit seltenen Sachen"],
 	"papier": ["Papiermühle", 5, 0.15, ["Papiermuehle"], "Aus Holz wird Papier"],
 	"museum": ["Museum", 6, 0.25, ["Museum"], "Deine Funde zum Anschauen"],
@@ -52,7 +52,7 @@ const BAU := {
 	"zeitung": ["Zeitung", 6, 0.12, ["Zeitung"], "Neues aus dem Camp"],
 	"flohmarkt": ["Affen-Flohmarkt", 6, 0.08, ["Flohmarkt"], "Jeden Tag neuer Kram"],
 	"expedition": ["Expeditions-Tor", 6, 0.25, ["ExpeditionsTor"], "Auf ins Nebeltal"],
-	"skulptur": ["Skulpturen-Park", 7, 0.2, ["SkulpturenPark"], "Figuren aus Holz schnitzen"],
+	"skulptur": ["Skulpturen-Park", 10, 0.2, ["SkulpturenPark"], "Figuren aus Holz schnitzen"],
 	"harz": ["Harz-Küche", 7, 0.15, ["Harzkueche"], "Fackeln, Seife und Leim"],
 	"brunnen": ["Wunschbrunnen", 8, 0.1, ["Wunschbrunnen"], "Eine Münze, ein Wunsch"],
 	"leuchtturm": ["Leuchtturm", 9, 0.2, ["Leuchtturm"], "Zeigt nachts den Heimweg"],
@@ -348,11 +348,14 @@ func _process(delta: float) -> void:
 	if acc <= 0.0:
 		acc = 0.4
 		_abgleich()
-	suche_in -= delta
-	if suche_in <= 0.0:
-		suche_nr += 1
-		suche_in = 1.0 if suche_nr < 12 else 10.0  # am Anfang entsteht das Camp noch, später kommen nur selten Orte dazu
-		_verstecken()
+	if not stapel.is_empty():
+		_gang(GANG_US)
+	else:
+		suche_in -= delta
+		if suche_in <= 0.0:
+			suche_nr += 1
+			suche_in = 1.0 if suche_nr < 12 else 10.0  # am Anfang entsteht das Camp noch, später kommen nur selten Orte dazu
+			_verstecken()
 	if headless:
 		return
 	for k in stellen:
@@ -363,6 +366,7 @@ func _process(delta: float) -> void:
 
 
 func _flaechen() -> void:
+	flaechen_nr += 1
 	zu_flaechen = []
 	for k in BAU:
 		if not steht(k):
@@ -456,35 +460,68 @@ func _bock() -> void:
 
 # ---------------------------------------------------------------- Verstecken und Aufdecken
 
-## Alles, was auf einem leeren Platz steht, ist unsichtbar, ohne Kollision und still
+## Alles, was auf einem leeren Platz steht, ist unsichtbar, ohne Kollision und still.
+## Update 158: der Gang durch alle Knoten lief in einem Bild (200 bis 350 ms, alle 10 s ein Ruckler). Jetzt GANG_US je Bild.
+const GANG_US := 700
+var stapel: Array = []      # [Knoten, Tiefe], die in diesem Gang noch dran sind
+var orte_neu := {}
+var feste_orte := {}        # Stationen: haben ihren eigenen Platz
+var zu_rand := Rect2()      # Rechteck um alle leeren Plätze: was weiter weg steht, braucht keine Prüfung
+var flaechen_nr := 0
+
+
 func _verstecken() -> void:
 	if zu_flaechen.is_empty():
 		return
-	_gang(main, 0)
+	feste_orte = {}
+	for n in main.station_nodes.values():
+		feste_orte[n] = true
+	zu_rand = Rect2(Vector2(zu_flaechen[0][0][0], zu_flaechen[0][0][1]), Vector2.ZERO)
+	for f in zu_flaechen:
+		var r: float = Vector2(f[0][3], f[0][4]).length() + 1.0
+		zu_rand = zu_rand.merge(Rect2(f[0][0] - r, f[0][1] - r, r * 2.0, r * 2.0))
+	orte_neu = {}
+	stapel = []
 	for c in main.get_children():
-		if c is MultiMeshInstance3D and c.has_meta("camp_mm") and c.multimesh:
+		stapel.append([c, 0])
+	if suche_nr <= 1:
+		_gang(1000000000)  # beim Laden ganz, da sieht man es noch nicht
+
+
+func _gang(us: int) -> void:
+	var ende := Time.get_ticks_usec() + us
+	while not stapel.is_empty() and Time.get_ticks_usec() < ende:
+		var e: Array = stapel.pop_back()
+		if is_instance_valid(e[0]) and _pruefen(e[0]) and int(e[1]) < 4:
+			for c in (e[0] as Node).get_children():
+				stapel.append([c, int(e[1]) + 1])
+	if not stapel.is_empty():
+		return
+	orte = orte_neu
+	for c in main.get_children():
+		if c is MultiMeshInstance3D and c.has_meta("camp_mm") and c.multimesh and int(c.get_meta("kurz_nr", -1)) != flaechen_nr:
+			c.set_meta("kurz_nr", flaechen_nr)
 			_deko_kuerzen(c)
 
 
-func _gang(n: Node, tiefe: int) -> void:
-	for c in n.get_children():
-		if c == main.players_node or c == self or c is CanvasLayer or c is Control or c is Camera3D or c is MultiMeshInstance3D or c.has_meta("baustelle") or c == main.sun:
-			continue
-		if c is Node3D:
-			var p: Vector3 = c.global_position
-			var lief: bool = orte.has(c) and (orte[c] as Vector3).distance_to(p) > 0.05
-			orte[c] = p
-			var k := _platz_von(p) if p != Vector3.ZERO else ""
-			if k != "":
-				if lief:
-					_zeigen_wieder(k, c)
-				else:
-					_weg_damit(k, c)
-				continue
-			if c in main.station_nodes.values() or (name_zu.has(str(c.name)) and p != Vector3.ZERO):
-				continue
-		if tiefe < 4 and c.get_child_count() > 0:
-			_gang(c, tiefe + 1)
+## Einen Knoten prüfen. true = die Kinder sind auch noch dran
+func _pruefen(c: Node) -> bool:
+	if c == main.players_node or c == self or c is CanvasLayer or c is Control or c is Camera3D or c is MultiMeshInstance3D or c == main.sun or c.has_meta("baustelle"):
+		return false
+	if c is Node3D:
+		var p: Vector3 = c.global_position
+		var lief: bool = orte.has(c) and (orte[c] as Vector3).distance_to(p) > 0.05
+		orte_neu[c] = p
+		var k := _platz_von(p) if p != Vector3.ZERO and zu_rand.has_point(Vector2(p.x, p.z)) else ""
+		if k != "":
+			if lief:
+				_zeigen_wieder(k, c)
+			else:
+				_weg_damit(k, c)
+			return false
+		if feste_orte.has(c) or (p != Vector3.ZERO and name_zu.has(str(c.name))):
+			return false
+	return true
 
 
 func _platz_von(p: Vector3) -> String:
@@ -1046,6 +1083,7 @@ func selbsttest() -> Array:
 	main.unlocked_zone = 1
 	_flaechen()
 	_verstecken()
+	_gang(1000000000)
 	_abgleich()
 	var sn: Node3D = main.station_nodes.schmiede
 	if sn.visible or not zu("schmiede") or not zu("werkbank") or not kreis_zu("truhe") or stellen.size() != BAU.values().filter(func(e): return e[1] == 1).size():
