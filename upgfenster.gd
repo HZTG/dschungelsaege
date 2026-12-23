@@ -227,7 +227,7 @@ func fuellen() -> void:
 		"altar":
 			for k in main.TALENT_ICON:
 				eintraege.append(_talent(k))
-			mehr_text = "Prestige & Saison"
+			mehr_text = "Prestige, Saison und Sonderregeln"
 		"schmiede":
 			eintraege.append(_werkzeug())
 			eintraege.append(_ausbau("schmiede"))
