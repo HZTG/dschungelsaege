@@ -175,7 +175,7 @@ func _netz_beitreten(c: String) -> void:
 		return
 	var d: Dictionary = online[c]
 	if int(d.get("v", 0)) != main.VERSION:
-		stand.emit("Ihr habt verschiedene Versionen. Startet beide das Spiel neu, dann passt es.", false)
+		main.netzwelt.version_anders(int(d.get("v", 0)), ziel, str(d.get("n", "?")).left(20))
 		return
 	stand.emit("Gefunden! Ich gehe zu %s ..." % str(d.get("n", "?")).left(20), true)
 	var weg: Array = await netz.weg_suchen(c, d, Array(main._local_ips()))
@@ -221,6 +221,10 @@ func beitreten(code: String) -> void:
 		for g in main.lan_games:
 			if main.lan_games[g][2] == ziel:   # im selben WLAN geht es direkt
 				ip = g
+	var g: Array = main.lan_games.get(ip, [])
+	if not g.is_empty() and int(g[3]) > 0 and int(g[3]) != main.VERSION:
+		main.netzwelt.version_anders(int(g[3]), ziel, str(g[0]))
+		return
 	stand.emit("Ich gehe zu deinem Freund ...", true)
 	if not main._join(ip):
 		stand.emit("Das hat nicht geklappt. Prüfe den Code noch einmal.", false)

@@ -33,6 +33,7 @@ var schicht: CanvasLayer
 var brett: PanelContainer
 var werte := {}             # Zeile -> Label
 var opa := {}
+var opa_frei := 0           # Host: ab dann (ms) hat Opa Zeit für den nächsten Spieler
 var gang := {}              # Opa bringt die Axt: {t, peer, von, y, film}
 var riese: Node3D
 var lager: Node3D
@@ -111,7 +112,7 @@ func _beginnen() -> void:
 
 
 ## Der erste Baum: mittelgroß, ganz am Waldrand, kurzer Weg zum Sägebock, und ein dicker steht gleich daneben
-func erster_baum() -> int:
+func erster_baum(tanne_ab := -1.0) -> int:
 	var bock: Vector3 = main._flat(main.station_pos.muehle)
 	var rand := []
 	var dicke := []
@@ -128,9 +129,15 @@ func erster_baum() -> int:
 			dicke.append(i)
 	var best := -1
 	var bs := 1e9
+	# Mitspieler: in ihrer Nähe anfangen, aber nicht auf demselben Fleck (sonst steht man ihnen auf dem Kopf)
+	var freunde: Array = main.players_node.get_children().filter(func(q): return q != main.local_player).map(func(q): return main._flat(q.global_position))
+	if tanne_ab < 0.0:
+		tanne_ab = 6.0 if freunde.is_empty() else 4.0
 	for i in rand:
 		var p: Vector3 = main.tree_pos(i)
 		var s: float = p.distance_to(bock)
+		for q in freunde:
+			s += p.distance_to(q) * 2.0
 		if s > bs + 30.0:
 			continue
 		var dn := 30.0
@@ -138,12 +145,14 @@ func erster_baum() -> int:
 			dn = minf(dn, p.distance_to(main.tree_pos(j)))
 		s += dn
 		var steh := _vor(i, 2.5)
-		if s >= bs or tannen.any(func(q: Vector3) -> bool: return q.distance_to(steh) < 6.0):
+		if s >= bs or tannen.any(func(q: Vector3) -> bool: return q.distance_to(steh) < tanne_ab):
+			continue
+		if freunde.any(func(q: Vector3) -> bool: return q.distance_to(steh) < 8.0):
 			continue
 		if s < bs and not _laterne(p, _vor(i, 6.5), 3.5) and not main._tree_near(_vor(i, 3.6), 0.6) and not main._tree_near(_vor(i, 6.5), 0.8) and not main.LP.auf_strasse(_vor(i, 1.7), 1.0):
 			bs = s
 			best = i
-	return best
+	return best if best >= 0 or tanne_ab <= 1.0 else erster_baum(tanne_ab - 1.5)  # nichts frei: dann eben näher an einer Tanne
 
 
 ## Steht eine Laterne näher als r an der Strecke von a nach b?
@@ -442,7 +451,9 @@ func dick(sender: int, idx: int) -> void:
 	d["opa"] = true
 	if main.prog.has("anfang"):
 		main.prog.anfang["offen"] = false
-	await get_tree().create_timer(BRUMM).timeout
+	var warte := maxf(BRUMM, (opa_frei - Time.get_ticks_msec()) / 1000.0)  # zwei dicke Bäume zugleich: einer nach dem anderen
+	opa_frei = Time.get_ticks_msec() + int((warte + OPA_WEG + 1.0) * 1000.0)
+	await get_tree().create_timer(warte).timeout
 	if not main.in_game:
 		return
 	opa_kommt.rpc(sender, main.tree_pos(idx))
