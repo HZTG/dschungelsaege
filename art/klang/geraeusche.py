@@ -45,7 +45,7 @@ def _(i):       # Korken aus dem Astloch: hohl, weich, rund
     return raum(s, 0.12, 0.08)
 
 
-@klang("klopf", 4, -18)
+@klang("klopf", 4, -20)
 def _(i):       # Fingerknöchel oder Hammer auf einem dicken Brett
     s = holz(235 * 1.07 ** i, 0.04, 0.55, 0.3)
     dazu(s, bums(0.25, 150, 95, 0.04), 0, 0.6)
@@ -70,7 +70,7 @@ def _(i):       # Ast bricht: ein harter Riss, danach ein paar Fasern
     return raum(s, 0.2, 0.1)
 
 
-@klang("holzblock", 1, -19)
+@klang("holzblock", 1, -21.5)
 def _(i):       # Schlagzeug, gestimmt auf 880 Hz
     s = moden(0.22, [(880, 0.045, 1.0), (880 * 2.62, 0.016, 0.3), (440, 0.02, 0.25)], streu=0)
     return dazu(s, knall(0.01, 0.0018, 1500, 9000), 0, 0.5)
@@ -116,7 +116,7 @@ def _(i):       # ein Zahn einer Holzratsche
     return dazu(s, holz(1500, 0.005, 0.7, 0.04), 0.009, 0.4)
 
 
-@klang("rumpel", 3, -19)
+@klang("rumpel", 3, -20)
 def _(i):       # Rad rollt über Wurzeln
     s = filter_(rauschen(0.75, 40, 320), band(50, 300)) * (1 + weich(0.75, 14)) * bogen(int(0.75 * SR), [(0, 0), (0.05, 1), (0.6, 0.7), (1, 0)])
     for k in range(5):
@@ -140,7 +140,7 @@ def _(i):       # ein Zug mit der Handsäge: Zähne greifen einzeln, Brett singt
 
 @klang("fass", 2, -18)
 def _(i):       # leeres Fass
-    s = moden(0.6, [(96 + 8 * i, 0.14, 1.0), (173, 0.08, 0.7), (262, 0.05, 0.5), (420, 0.03, 0.4)])
+    s = moden(0.6, [(104 + 9 * i, 0.09, 0.7), (187, 0.10, 0.9), (292, 0.08, 0.8), (455, 0.05, 0.6), (730, 0.03, 0.4)])  # Dauben und Eisenreifen: hohl, nicht wie eine Trommel
     return raum(dazu(s, knall(0.03, 0.006, 300, 3000), 0, 0.6), 0.3, 0.15)
 
 
@@ -244,7 +244,7 @@ def _(i):       # etwas Schweres fällt ins Wasser: Schlag, Krone, dann blubbert
     return s
 
 
-@klang("plumps", 3, -17)
+@klang("plumps", 3, -20)
 def _(i):       # weicher Fall auf den Waldboden
     s = bums(0.45, 125 - 8 * i, 52, 0.07)
     dazu(s, rauschen(0.4, 150, 1600) * bogen(int(0.4 * SR), [(0, 0), (0.03, 1), (0.2, 0.25), (1, 0)]), 0, 0.8)
@@ -372,7 +372,7 @@ def _(i):
     return s + rauschen(0.8, 5000, 9000) * bogen(int(0.8 * SR), [(0, 0), (0.05, 0.5), (0.3, 0.1), (1, 0)])
 
 
-@klang("z_wind", 2, -22)
+@klang("z_wind", 2, -25)
 def _(i):       # Bö im Wald
     n = int(2.6 * SR)
     s = rauschen(2.6, 120, 700) * bogen(n, [(0, 0), (0.4, 1), (0.65, 0.7), (1, 0)]) * (1 + 0.4 * weich(2.6, 3))
@@ -633,7 +633,7 @@ def _(i):       # Kürbis mit Kernen: erst sammeln, dann schlagen
     return s
 
 
-@klang("schelle", 1, -23)
+@klang("schelle", 1, -22)
 def _(i):       # Schellenkranz
     s = leer(0.55)
     for k in range(26):
@@ -642,7 +642,7 @@ def _(i):       # Schellenkranz
     return dazu(s, knall(0.03, 0.006, 3000, 0), 0, 0.5)
 
 
-@klang("becken", 1, -23, guete=5)
+@klang("becken", 1, -21, guete=5)
 def _(i):       # gehämmertes Becken: hundert unharmonische Töne, die hohen kommen erst nach dem Schlag
     t = zeit(2.0)
     s = np.zeros(len(t))
@@ -665,23 +665,23 @@ def fell(f, sek, tau, schlag, tief=1.35):
     return dazu(s, knall(0.03, 0.004, 500, 5000), 0, schlag)
 
 
-@klang("bongo", 1, -18)
+@klang("bongo", 1, -21.5)
 def _(i):       # gestimmt auf 150 Hz
     return raum(fell(150, 0.35, 0.09, 0.8), 0.12, 0.06)
 
 
-@klang("conga", 1, -17)
+@klang("conga", 1, -21)
 def _(i):       # gestimmt auf 96 Hz
     return raum(fell(96, 0.6, 0.17, 0.5, 1.25), 0.15, 0.06)
 
 
-@klang("slap", 2, -18)
+@klang("slap", 2, -22)
 def _(i):
     s = fell(260, 0.2, 0.03, 2.2)
     return dazu(s, knall(0.08, 0.012, 1200, 8000), 0.001, 1.0)
 
 
-@klang("marimba", 1, -18)
+@klang("marimba", 1, -17)
 def _(i):       # C5, Rosenholzplatte über einem Bambusrohr
     s = moden(1.3, [(C5, 0.26, 1.0), (C5 * 3.93, 0.055, 0.26), (C5 * 9.2, 0.014, 0.12), (C5 * 1.003, 0.34, 0.25)], an=0.0018, streu=0)
     return dazu(s, holz(310, 0.012, 0.5, 0.08), 0, 0.22)
@@ -707,12 +707,12 @@ def _(i):       # Darmsaite, A3
     return raum(zupfer(220, 1.3, 0.55, 0.5, [(105, 0.4), (210, 0.6)]), 0.2, 0.06)
 
 
-@klang("kontrabass", 1, -16)
+@klang("kontrabass", 1, -21)
 def _(i):       # A1
     return zupfer(55, 1.7, 0.45, 0.75, [(62, 0.5), (98, 1.0), (165, 0.5)])
 
 
-@klang("kontrabass2", 1, -16)
+@klang("kontrabass2", 1, -19)
 def _(i):       # A2
     return zupfer(110, 1.7, 0.45, 0.6, [(98, 0.7), (165, 0.6)])
 
@@ -748,7 +748,7 @@ def _(i):       # sechs verschiedene Vögel
     return raum(s, 0.6, 0.22)
 
 
-@klang("quak", 4, -20)
+@klang("quak", 4, -23)
 def _(i):       # Frosch: Knarren aus Einzelstößen, die Schallblase klingt nach
     s = leer(0.6)
     for a, l in [(0.0, 0.19), (0.27, 0.23)][: 1 + (i % 2) or 2]:
@@ -1018,7 +1018,7 @@ def _(i):
 
 # ================================================================ Groß und laut
 
-@klang("bumm", 3, -14)
+@klang("bumm", 3, -16)
 def _(i):       # Sprengung: Druck, Grollen, Brocken
     s = leer(1.6)
     dazu(s, bums(1.2, 120, 38 + 3 * i, 0.22, 0.05), 0, 1.0)
@@ -1028,7 +1028,7 @@ def _(i):       # Sprengung: Druck, Grollen, Brocken
     return raum(s, 0.8, 0.2, 2500)
 
 
-@klang("fall", 3, -15)
+@klang("fall", 3, -18)
 def _(i):       # etwas Großes kippt und schlägt auf
     s = leer(1.7)
     for k in range(13):
@@ -1071,7 +1071,7 @@ def _(i):       # Knall am Himmel, dann knistert es
     return raum(s, 1.2, 0.3, 2800)
 
 
-@klang("z_grollen", 2, -18)
+@klang("z_grollen", 2, -22)
 def _(i):       # tief unter der Erde
     s = rauschen(2.2, 26, 130) * (1 + 0.8 * weich(2.2, 8)) * bogen(int(2.2 * SR), [(0, 0), (0.3, 1), (0.6, 0.8), (1, 0)])
     return s + koerner(2.2, 12, lambda k: bums(0.1, u(90, 150), 60, 0.02)) * 0.25
@@ -1093,7 +1093,7 @@ def _(i):       # Wolkenwal: gleitet, knarrt, antwortet sich selbst
     return raum(s, 2.0, 0.55, 2500)
 
 
-@klang("sz_schnarch", 2, -19)
+@klang("sz_schnarch", 2, -23)
 def _(i):       # Riese schnarcht: Gaumen flattert, dann pfeift er aus
     s = leer(2.6)
     dazu(s, stimme(1.35, [(0, 46), (0.6, 62 + 6 * i), (1, 50)], [(0, 300, 800, 2000), (0.6, 480, 1150, 2200), (1, 320, 800, 2000)], [(0, 0), (0.35, 0.7), (0.8, 1), (1, 0)], rauh=0.9, hauch=0.3, ober=50, neigung=0.5))
@@ -1358,7 +1358,7 @@ def main():
     da = {"%s_%d.ogg" % (k, i) for k, e in K.items() for i in range(e[1])}
     for x in os.listdir(OUT):
         if x.endswith(".ogg"):
-            if x not in da:
+            if x not in da and not x.startswith("thema"):
                 os.remove(os.path.join(OUT, x))
             else:
                 summe += os.path.getsize(os.path.join(OUT, x))
