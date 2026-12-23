@@ -238,6 +238,7 @@ n = neu(550)                             # Stamm ohne Wurzeln: Rippen statt Kast
 ringe = []
 for i in range(15):
     z = 55.0 * i / 14; ringe.append(n.ring((0, 0, z), lambda j, z=z: r_mega(z) * (1.0 + (.07 if j % 2 else -.05) + random.uniform(-.03, .03)) + (1.6 * max(0, 1 - z / 5) ** 2 if j % 2 else 0), 20, .9 * i / 14))
+ringe = [[Vector((p[0], min(p[1], 5.15), p[2])) if p[2] < 5 and abs(p[0]) < 2.6 else p for p in r] for r in ringe]   # vorne glatt: hier sitzt die Tür
 n.loft(ringe, lambda p: grau((.55 + .38 * min(p.z / 55, 1) + random.uniform(-.06, .06)) * (.86 if p.z < 3 else 1)))
 for k in range(8):                       # dicke Äste
     a = k * TAU / 8 + random.uniform(-.3, .3); z = random.uniform(28.5, 48); L = 16 * random.uniform(.8, 1.1); d = Vector((math.cos(a), math.sin(a), 0))

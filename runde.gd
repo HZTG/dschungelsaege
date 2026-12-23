@@ -1,0 +1,442 @@
+extends Node
+## Update 166: die neue Runde nach dem Mega-Baum. Ab Saison 2 geht alles schneller (Geld x1,5). Vor dem Start sucht das
+## Team Sonderregeln aus (REGELN). Jede macht die Runde lustiger und bringt am Ende 5 goldene Sägeblätter extra.
+## Bei 100 % (Mega-Baum, Winterinsel, Sammelbuch) gibt es den verrückten Modus: Riesenköpfe, winzige Äxte, Werfen ohne Ende und
+## Affen, die das Camp führen. Man kann ihn jederzeit an- und ausschalten.
+## Stand: main.prog.runde {"plan": [], "an": [], "ge": [geschaffte Regeln], "wild": 0}. Der Host entscheidet (req_*).
+
+const REGELN := {
+	"affen": ["Die Affen haben die Äxte", "Jeder Affe trägt eine Axt. Sie fällen Bäume in deiner Nähe, das Holz gehört euch.", "affe"],
+	"gross": ["Alles doppelt so groß", "Ihr seid halb so groß. Jeder Baum ist plötzlich ein Riese.", "t_zone"],
+	"nacht": ["Nur Nacht", "Die Sonne geht nicht mehr auf. Nachts bringt Holz mehr Geld, und die Affen schlafen.", "st_sternwarte"],
+	"tausch": ["Tauschen statt Geld", "Die Mühle zahlt nur die Hälfte Geld. Dafür tauscht sie jeden achten Stamm gegen Sachen.", "st_truhe"],
+}
+const TEMPO := 1.5
+const BONUS := 5
+const TAUSCH := ["kokos", "melone", "banane", "kohle", "karte", "stuhl"]
+const TAUSCH_JE := 8
+const CHEFS := {"muehle": "Der Chef-Affe zählt das Geld", "schmiede": "Dieser Affe schärft Äxte. Glaubt er.", "holzlager": "Der Lager-Affe. Er isst das Holz.", "altar": "Der Affen-Weise", "werkstatt": "Er repariert alles. Kaputt."}
+
+var main: Node
+var insel: Node
+var headless := DisplayServer.get_name() == "headless"
+var takt := 0.0
+var hieb_t := 0.0
+var wurf_t := 0.0
+var massen := {}               # peer -> Node3D (Figur und Kamera darin, damit beides kleiner wird)
+var aexte: Array = []          # Äxte in den Affenhänden
+var chefs: Array = []
+var rest := {}                 # Host: peer -> Stämme, die noch zum Tauschen fehlen
+var uhr := 0.0
+var k_ist := false
+
+
+func bauen() -> void:
+	pass
+
+
+func d() -> Dictionary:
+	if not main.prog.get("runde") is Dictionary:
+		main.prog["runde"] = {}
+	main.prog.runde.merge({"plan": [], "an": [], "ge": [], "wild": 0})
+	return main.prog.runde
+
+
+func an(regel: String) -> bool:
+	var r = main.prog.get("runde")
+	return r is Dictionary and regel in r.get("an", [])
+
+
+func wild() -> bool:
+	var r = main.prog.get("runde")
+	return r is Dictionary and int(r.get("wild", 0)) == 1
+
+
+# ================================================================ Rechnen (main fragt)
+
+func tempo() -> float:
+	return TEMPO if main.season >= 2 else 1.0
+
+
+## Host, aus verkauf_buchen: Tauschen statt Geld
+func verkauf(s: int, n: int, geld: float) -> float:
+	if not an("tausch") or n <= 0:
+		return geld
+	rest[s] = int(rest.get(s, 0)) + n
+	var stk := int(rest[s]) / TAUSCH_JE
+	rest[s] = int(rest[s]) % TAUSCH_JE
+	if stk > 0:
+		var was := {}
+		for k in mini(stk, 12):
+			var it: String = TAUSCH[randi() % TAUSCH.size()]
+			was[it] = int(was.get(it, 0)) + 1
+		var satz := []
+		for it in was:
+			main._give(s, it, was[it])
+			satz.append("%d %s" % [was[it], tr(main.ITEMS[it].name)])
+		main._tell(s, "Getauscht: %s" % ", ".join(satz))
+	return geld * 0.5
+
+
+## [[Name, geschafft, voll]]
+func hundert() -> Array:
+	var buch: int = main.book_entries().size()
+	return [["Mega-Baum geschafft", mini(1, main.prog.get("denkmal", []).size()), 1], ["Ziele auf der Winterinsel", mini(int(insel.st("ziel")), insel.ort.ZIELE.size()), insel.ort.ZIELE.size()], ["Sammelbuch", mini(main.prog.get("book", {}).size(), buch), buch]]
+
+
+func prozent() -> int:
+	var s := 0.0
+	var l := hundert()
+	for e in l:
+		s += float(e[1]) / float(e[2])
+	return int(floor(100.0 * s / l.size() + 0.0001))
+
+
+# ================================================================ Host
+
+@rpc("any_peer", "call_local", "reliable")
+func req_plan(regel: String) -> void:
+	if not multiplayer.is_server() or not REGELN.has(regel) or not (main.won or main.season >= 2):
+		return
+	var p: Array = d().plan
+	if regel in p:
+		p.erase(regel)
+	else:
+		p.append(regel)
+	insel.sync()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func req_wild() -> void:
+	if not multiplayer.is_server() or (prozent() < 100 and not wild()):
+		return
+	d().wild = 0 if wild() else 1
+	insel.sync()
+	main._send_team(0, "Der verrückte Modus ist an. Haltet eure Köpfe fest!" if wild() else "Der verrückte Modus ist aus. Alles wieder normal. Schade.")
+
+
+## main.req_prestige: die neue Runde beginnt
+func neu() -> void:
+	d().an = d().plan.duplicate()
+	d().plan = []
+	rest = {}
+	insel.sync()
+	if not d().an.is_empty():
+		main._send_team(0, "In dieser Runde gilt: %s." % ", ".join(d().an.map(func(k): return tr(REGELN[k][0]))))
+
+
+## finale.on_win: Mega-Baum gefällt
+func gewonnen() -> void:
+	var n := 0
+	for r in d().an:
+		n += BONUS
+		if not r in d().ge:
+			d().ge.append(r)
+	if n > 0:
+		main.blades += n
+		main._send_team(0, "Mit Sonderregeln geschafft: %d goldene Sägeblätter extra!" % n)
+
+
+# ================================================================ Alle
+
+func _process(delta: float) -> void:
+	if main == null or not main.in_game or main.prog.is_empty():
+		if not massen.is_empty():
+			massen.clear()
+		return
+	uhr += delta
+	if an("nacht") and main.day_time > 0.24 and main.day_time < 0.82:
+		main.day_time = 0.82
+	takt -= delta
+	if takt <= 0.0:
+		takt = 0.6
+		if multiplayer.is_server() and an("affen"):
+			_affen_hacken()
+		if not headless:
+			_aussehen()
+	if headless:
+		return
+	if wild():
+		_wild_werfen(delta)
+		for i in chefs.size():
+			var c: Dictionary = chefs[i]
+			c.l.rotation.x = -1.2 + sin(uhr * 9.0 + i) * 0.7
+			c.r.rotation.x = -1.2 - sin(uhr * 9.0 + i) * 0.7
+			c.n.position.y = absf(sin(uhr * 5.0 + i * 1.3)) * 0.18
+
+
+func _aussehen() -> void:
+	var gr := 0.5 if an("gross") else 1.0
+	for p in main.players_node.get_children():
+		if not p.model or not p.head:
+			continue
+		if not massen.has(p.peer_id) or not is_instance_valid(massen[p.peer_id]) or massen[p.peer_id].get_parent() != p:
+			if gr == 1.0:
+				massen.erase(p.peer_id)
+			else:
+				var m := Node3D.new()
+				m.name = "Mass"
+				p.add_child(m)
+				p.model.reparent(m, false)
+				if p.pivot:
+					p.pivot.reparent(m, false)
+				massen[p.peer_id] = m
+		if massen.has(p.peer_id):
+			massen[p.peer_id].scale = Vector3.ONE * gr
+		var kopf := 2.3 if wild() else 1.0
+		if absf(p.head.scale.x - kopf) > 0.01 and (wild() or k_ist):
+			p.head.scale = Vector3.ONE * kopf
+			p.tool_pivot.scale = Vector3.ONE * (0.4 if wild() else 1.0)
+	k_ist = wild()
+	_affen_aexte()
+	_chefs()
+
+
+func _affen_aexte() -> void:
+	var soll := an("affen")
+	if soll and aexte.is_empty():
+		for i in main.monkeys.size():
+			var m: Dictionary = main.monkeys[i]
+			var a := MeshInstance3D.new()
+			a.mesh = main.glb_mesh("res://models/werkzeug.glb", "Tool%d" % (1 + i % 3))
+			a.position = Vector3(0, -0.42, 0)
+			a.rotation.x = -PI / 2.0
+			a.scale = Vector3.ONE * 0.75
+			a.visibility_range_end = 60.0
+			a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			m.parts.AffeArmR.add_child(a)
+			aexte.append(a)
+	elif not soll and not aexte.is_empty():
+		for a in aexte:
+			if is_instance_valid(a):
+				a.queue_free()
+		aexte = []
+
+
+## Host: alle paar Sekunden schlägt der nächste freie Affe für jeden Spieler auf einen Baum
+func _affen_hacken() -> void:
+	hieb_t -= 0.6
+	if hieb_t > 0.0:
+		return
+	hieb_t = 2.4
+	for p in main.players_node.get_children():
+		var pp: Vector3 = main._flat(p.global_position)
+		var best := -1
+		var weit := 26.0
+		for i in main.monkeys.size():
+			var m: Dictionary = main.monkeys[i]
+			if m.state != "wander" or m.hold or bool(m.get("fern", false)):
+				continue
+			var ab: float = main._flat(m.pos).distance_to(pp)
+			if ab < weit:
+				weit = ab
+				best = i
+		if best < 0:
+			continue
+		var af: Dictionary = main.monkeys[best]
+		var baum := -1
+		var nah := 9.0
+		for t in main._clear_ids(af.pos, 9.0):
+			var ab: float = main.tree_pos(t).distance_to(main._flat(af.pos)) - main.tree_r(t)
+			if main.t_state[t] == 0 and not main._tz_locked(t) and ab < nah:
+				nah = ab
+				baum = t
+		if baum < 0:
+			continue
+		if nah > 2.2:
+			af.target = main.tree_pos(baum) + (main._flat(af.pos) - main.tree_pos(baum)).normalized() * (main.tree_r(baum) + 1.0) + Vector3(0, af.pos.y, 0)
+			af.timer = 5.0
+			continue
+		af.target = af.pos
+		af.timer = 3.0
+		affe_haut.rpc(best, baum)
+		main._damage_tree(p.peer_id, baum, main.tree_max_hp(baum) * 0.34, af.pos)
+
+
+@rpc("authority", "call_local", "unreliable")
+func affe_haut(i: int, baum: int) -> void:
+	if headless or i < 0 or i >= main.monkeys.size() or baum < 0 or baum >= main.t_pos.size():
+		return
+	var m: Dictionary = main.monkeys[i]
+	var zu: Vector3 = main.tree_pos(baum) - main._flat(m.node.global_position)
+	m.node.rotation.y = atan2(-zu.x, -zu.z)
+	var arm: Node3D = m.parts.AffeArmR
+	var tw := create_tween()
+	tw.tween_property(arm, "rotation:x", 2.6, 0.18)
+	tw.tween_property(arm, "rotation:x", 0.3, 0.1)
+	tw.tween_callback(func():
+		var wo: Vector3 = main._flat(m.node.global_position) + zu.normalized() * maxf(0.5, zu.length() - main.tree_r(baum)) + Vector3(0, 1.0, 0)
+		main.chips(wo, Color(0.7, 0.5, 0.3), 8)
+		main.play_sfx("chop", wo, -4.0, 1.3))
+	tw.tween_property(arm, "rotation:x", 0.0, 0.3)
+
+
+## Verrückt: [X] halten wirft die Axt immer wieder, sie kommt von selbst zurück
+func _wild_werfen(delta: float) -> void:
+	wurf_t -= delta
+	if wurf_t > 0.0 or main.handwerk == null or main.local_player == null:
+		return
+	wurf_t = 0.22
+	var h: Node = main.handwerk
+	var me: int = main._my_id()
+	h.axt_cd_ms = 0
+	if multiplayer.is_server():
+		h.srv_axt_cd.clear()
+	if h.axt.has(me):
+		if bool(h.axt[me].stuck):
+			h.wurf_taste()
+	elif Input.is_action_pressed("werfen") and main.steuert():
+		var hit: Dictionary = main.local_player._aim(main.THROW_RANGE)
+		if not hit.is_empty() and is_instance_valid(hit.collider) and hit.collider.has_meta("tree_index"):
+			h.wurf_taste()
+
+
+## Verrückt: an den Stationen stehen Affen mit Mütze und haben das Sagen
+func _chefs() -> void:
+	var lp = main.local_player
+	var da: bool = wild() and lp != null and main._flat(lp.global_position).distance_to(main._flat(main.CENTER)) < 130.0
+	if not da:
+		for c in chefs:
+			c.wurzel.queue_free()
+		chefs = []
+		return
+	if not chefs.is_empty():
+		return
+	for k in CHEFS:
+		if not main.station_pos.has(k):
+			continue
+		var w := Node3D.new()
+		main.add_child(w)
+		w.global_position = main._flat(main.st_ort(k, Vector3(2.6, 0, -3.0)))
+		w.rotation.y = float(main.station_rot.get(k, 0.0))
+		var n := Node3D.new()
+		w.add_child(n)
+		n.scale = Vector3.ONE * 1.35
+		var c := {"wurzel": w, "n": n}
+		for pn in ["AffeKoerper", "AffeKopf", "AffeArmL", "AffeArmR", "AffeBeinL", "AffeBeinR", "AffeSchwanz"]:
+			var mi := MeshInstance3D.new()
+			mi.mesh = main.glb_mesh("res://models/affe.glb", pn)
+			mi.position = main.glb_pos("res://models/affe.glb", pn)
+			n.add_child(mi)
+			if pn == "AffeKopf":
+				main._monkey_hat(mi).visible = true
+				mi.scale = Vector3.ONE * 1.5
+			elif pn == "AffeArmL":
+				c.l = mi
+			elif pn == "AffeArmR":
+				c.r = mi
+		var l: Label3D = insel.d.schild(CHEFS[k], w, Vector3(0, 2.9, 0), 60, Color(1, 0.9, 0.6))
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.outline_size = 14
+		l.visibility_range_end = 16.0
+		chefs.append(c)
+
+
+# ================================================================ Fenster (Ur-Altar und Ende-Seite)
+
+func wahl(body: Node) -> void:
+	var g: Node = main.guistil
+	var frei: bool = main.won or main.season >= 2
+	if frei:
+		g.leiste(body, "Sonderregeln für die nächste Runde")
+		g.hinweis(body, "Die neue Runde geht schneller: Holz bringt das Anderthalbfache. Jede Regel bringt am Ende %d goldene Sägeblätter extra." % BONUS)
+		var r: GridContainer = g.raster(body)
+		for k in REGELN:
+			var drin: bool = k in d().plan
+			var e: Array = REGELN[k]
+			g.kachel(r, e[2], g.GOLD if drin else Color(0.6, 0.55, 0.45), ("✓ " if drin else "") + tr(e[0]) + ("  ★" if k in d().ge else ""), e[1], [["Weglassen" if drin else "Aussuchen", true, func(): _druck(k)]], "card_max" if drin else "card")
+		if not d().an.is_empty():
+			g.hinweis(body, "Jetzt gilt: %s." % ", ".join(d().an.map(func(k): return tr(REGELN[k][0]))))
+	g.leiste(body, "100 Prozent")
+	var kv: VBoxContainer = g.spalte(g.kachel(body, "f_pokal", g.GOLD, "%d %% geschafft" % prozent(), "Bei 100 % geht der verrückte Modus auf: Riesenköpfe, winzige Äxte, Werfen ohne Ende, und die Affen führen das Camp.", [["Ausschalten" if wild() else "Verrückt werden!", prozent() >= 100 or wild(), func(): _druck("")]], "card_max" if prozent() >= 100 else "card"))
+	for e in hundert():
+		g.balken(kv, float(e[1]), float(e[2]), "%s  %d / %d" % [tr(e[0]), e[1], e[2]])
+
+
+func _druck(k: String) -> void:
+	if k == "":
+		req_wild.rpc_id(1)
+	else:
+		req_plan.rpc_id(1, k)
+	await get_tree().create_timer(0.12).timeout
+	if main.overlay_kind in ["altar", "ende"]:
+		main._fill_overlay()
+
+
+# ================================================================ Prüfen
+
+func selbsttest() -> Array:
+	var f := []
+	var won: bool = main.won
+	var saison: int = main.season
+	var bl: int = main.blades
+	var inv: Dictionary = main.inv.duplicate(true)
+	main.prog["runde"] = {}
+	main.won = true
+	req_plan("tausch")
+	req_plan("affen")
+	req_plan("affen")
+	req_plan("quatsch")
+	neu()
+	if d().an != ["tausch"] or not d().plan.is_empty() or an("affen"):
+		f.append("runde plan %s" % [d()])
+	if verkauf(1, 20, 100.0) != 50.0 or int(rest.get(1, 0)) != 4:
+		f.append("runde tausch")
+	gewonnen()
+	if main.blades != bl + BONUS or d().ge != ["tausch"]:
+		f.append("runde bonus")
+	main.season = 1
+	var t1 := tempo()
+	main.season = 2
+	if t1 != 1.0 or tempo() != TEMPO:
+		f.append("runde tempo")
+	main.prog["denkmal"] = []
+	req_wild()
+	if wild() or prozent() >= 100:
+		f.append("runde wild zu früh")
+	main.prog["denkmal"] = [{}]
+	insel.daten().ziel = insel.ort.ZIELE.size()
+	main.prog["book"] = {}
+	for e in main.book_entries():
+		main.prog.book[e[0]] = 1
+	req_wild()
+	if prozent() != 100 or not wild():
+		f.append("runde 100 %d" % prozent())
+	var zeit: float = main.day_time
+	d().wild = 0
+	d().an = ["nacht"]
+	main.day_time = 0.5
+	_process(0.01)
+	if not main.is_night():
+		f.append("runde nacht")
+	main.day_time = zeit
+	d().an = []
+	main.won = won
+	main.season = saison
+	main.blades = bl
+	main.inv = inv
+	return f
+
+
+func posen(sp: Array) -> void:
+	sp.append(["winter_regeln", func():
+		insel._ende_see()
+		main.won = true
+		d().plan = ["affen", "gross"]
+		main._pose(main.SPAWN, main._flat(main.CENTER), 0.0)
+		main.upgf.mehr = true            # die Regeln stehen auf dem großen Blatt
+		main.open_overlay("altar")
+		await get_tree().create_timer(0.8).timeout])
+	sp.append(["winter_wild", func():
+		main.open_overlay("")
+		main.day_time = 0.5
+		d().wild = 1
+		d().an = ["affen"]
+		main._pose(main.st_ort("muehle", Vector3(0.4, 0.3, -8.5)), main.st_ort("muehle", Vector3(1.6, 0, 0)), -0.03)
+		main.local_player.toggle_view()
+		await get_tree().create_timer(2.0).timeout])
+	sp.append(["winter_gross", func():
+		d().wild = 0
+		d().an = ["gross"]
+		main.local_player.global_position = main._at_q(1.2, 120.0) + Vector3(0, 0.5, 0)
+		await get_tree().create_timer(2.5).timeout])

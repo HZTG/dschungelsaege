@@ -5,7 +5,7 @@ extends "res://spaet_ding.gd"
 ## Stand: prog.spaet.er {"21": [Kapitel 0..3, Bäume]}, prog.spaet.wz {"21": 1}
 
 const LG := "res://models/letzte.glb"
-const NOETIG := [170, 330, 420]    # Bäume je Kapitel: alle 12 bis 20 Minuten etwas (gemessen mit dem Prüf-Spieler)
+const NOETIG := {21: [130, 220, 260], 22: [130, 220, 260], 123: [110, 180, 220], 24: [70, 120, 140], 25: [90, 130, 160]}  # Bäume je Kapitel, nach der Messung mit dem Prüf-Spieler (etwa 420 Bäume je Stunde): das dritte Kapitel liegt noch vor dem Wächter
 const LOHN := [25.0, 25.0, 80.0]   # x Holzwert der Zone
 const REICH := 4.6
 
@@ -65,7 +65,7 @@ func fertig() -> bool:
 
 
 func noetig() -> int:
-	return NOETIG[mini(kap(), 2)]
+	return NOETIG[z][mini(kap(), 2)]
 
 
 func bereit() -> bool:
@@ -195,12 +195,7 @@ func ziel() -> Dictionary:
 # ---------------------------------------------------------------- Helfer
 
 func lteil(mesh: String, pos := Vector3.ZERO, ry := 0.0, eltern: Node3D = null) -> MeshInstance3D:
-	var mi := teil(mesh, pos, ry, eltern)
-	mi.mesh = main.glb_mesh(LG, mesh)
-	if mi.mesh.get_aabb().size.length() >= 1.6:
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		mi.visibility_range_end = 260.0
-	return mi
+	return teil_aus(LG, mesh, pos, ry, eltern)
 
 
 ## Drehpunkt mit Kind-Modell

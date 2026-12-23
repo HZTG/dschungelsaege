@@ -112,7 +112,7 @@ func ort(z: int) -> Dictionary:
 
 ## Nichts Festes in der Nähe: Laster, Tempel, Lichtung, Außenposten, Wächter, Laternen und die festen Orte aller Module
 func _meiden(z: int) -> Array:
-	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [main.mega_pos(), 24.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
+	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 24.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
 		[main.halle.POS, 32.0], [main.VULKAN_POS, main.VULKAN_R + 10.0], [main.MINE_POS, 14.0], [main.FLOSS_POS, 25.0], [main.lichtung_pos(z), 14.0], [d.posten.spot(z).pos, d.posten.FREI_R + 1.5]]
 	for p in main._truck_spots(z):
 		m.append([p, 10.0])
@@ -128,8 +128,8 @@ func _meiden(z: int) -> Array:
 
 
 func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
-	if z == 25:  # das Lager steht genau vor dem Mega-Baum, vorne ist Süden
-		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(0, 0, 22.0), "k": 0, "seite": 1.0, "frei": 5.0}
+	if z == 25 and r <= 0.0:  # das Lager steht genau vor dem Mega-Baum, vorne ist Süden
+		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(12.0, 0, 19.0), "k": 0, "seite": 1.0, "frei": 5.0}
 	if r <= 0.0:
 		r = DINGE[z][2]
 		meiden = _meiden(zn(z))
@@ -532,7 +532,9 @@ func selbsttest() -> Array:
 func posen() -> void:
 	var i := 0
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("--letzte"):  # nur die neuen: --letzte oder --letzte=25
+		if a.begins_with("--letzte"):
+			main.prog["kap"] = {"n": 5, "wahl": {"0": 0, "1": 0, "2": 0, "3": 0}}  # sonst läuft ein Kapitel-Film ins Bild
+			# nur die neuen: --letzte oder --letzte=25
 			for z in EREIGNISSE:
 				if not "=" in a or str(z) in a.get_slice("=", 1).split(","):
 					for b in dinge[z].bilder():
@@ -569,6 +571,9 @@ func _bild(z: int, b: Array) -> void:
 		errichten(z)
 	if b.size() > 5:
 		await b[5].call()
+	main.meld.set_process(false)  # keine Meldung im Bild
+	if main.meld.karte:
+		main.meld.karte.visible = false
 	for k in 12:
 		main.zonen.zone_jetzt = zn(z)
 		main.zonen.w = 0.0

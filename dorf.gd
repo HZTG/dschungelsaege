@@ -422,14 +422,16 @@ func req_brief() -> void:
 	br[who] = _tag()
 	main.prog["brief"] = br
 	var txt: String = BRIEFE[randi() % BRIEFE.size()]
+	var dabei := ""
 	if randf() < 0.15:
 		main._give(s, "juwel", 1)
-		txt += "  (Im Umschlag: 1 Tempel-Juwel!)"
+		dabei = "Im Umschlag: 1 Tempel-Juwel!"
 	else:
 		var g := preis(30.0)
 		main.money += g
-		txt += "  (Im Umschlag: %s)" % main.fmt(g)
-	main._tell(s, "POST: " + txt)
+		dabei = "Im Umschlag: %s Geld" % main.fmt(g)
+	var von: Array = main.funktionen.campleute.brief(who)  # Update 159: wem ihr geholfen habt, der schreibt
+	main.funktionen.campleute.zustellen(s, von if not von.is_empty() else ["Die Tukan-Post", txt], dabei)
 	main.sync_prog.rpc(main.prog)
 
 

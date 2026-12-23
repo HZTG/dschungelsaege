@@ -6,7 +6,7 @@ extends "res://spaet_ereignis.gd"
 ##   7 Fällen (letzter Schnitt) oder stehen lassen (Baumhaus bauen)    8 Geschichte fertig
 ## Die Arbeit zählt in Sekunden Hacken, nicht in Leben: eine bessere Axt hilft etwas, mehr Leute bekommen mehr zu tun (TEAM).
 ## Host rechnet. Stand: main.prog.mf {"s": Stufe, "d": [Anteile 0..1], "e": "faellen" oder "stehen", "w": wer}.
-## Für andere Module: main.prog.finale_fertig = true, sobald die Geschichte einmal zu Ende ist (beide Enden, bleibt für immer).
+## Beide Enden laufen durch main.mega_geschafft: main.won, main.prog.inseln (main.inseln_open: Werft und Winterinsel) und finale.on_win.
 
 const SEK := {1: 42.0, 2: 24.0, 3: 38.0, 7: 80.0}   # Sekunden Hacken je Teil, allein
 const TEILE := {1: 5, 2: 4, 3: 3, 4: 0, 7: 1}
@@ -17,7 +17,7 @@ const AST_W := [60.0, 180.0, 300.0]
 const HOCH := 21.0           # Plattform, gleiche Zahl wie in art/letzte.py
 const BALKON := 9.0
 const KISTE := Vector3(11.2, 0, -7.0)
-const HORN := Vector3(-5.5, 0, -13.5)
+const HORN := Vector3(-10.0, 0, -15.5)
 const BANK := Vector3(12.0, 0, -11.0)
 const ZELT := Vector3(-13.0, 0, -9.0)
 const FEUER := Vector3(-8.5, 0, -10.5)
@@ -408,7 +408,6 @@ func entscheiden(e: String) -> void:
 
 ## Host, aus main.mega_geschafft: Geschichte zu Ende
 func fertig_machen(wer: String) -> void:
-	main.prog["finale_fertig"] = true
 	if ende() == "":
 		main.prog["mf"] = {"s": 7, "d": [1.0], "e": "faellen"}
 	main.prog.mf["w"] = wer
@@ -432,7 +431,8 @@ func entdeckt_einmal() -> bool:
 func bot() -> float:
 	if not fertig():
 		return super()
-	match s():
+	var st0 := s()
+	match st0:
 		1, 2, 3, 7:
 			for i in mf().d.size():
 				if anteil(i) < 1.0:
@@ -443,7 +443,7 @@ func bot() -> float:
 					if arbeiten(i, hacken) and s() == 7:
 						main.specials[0].hp = 0.0
 						main.mega_geschafft("Bot")
-					return hacken * 1.35 + (12.0 if anteil(i) >= 1.0 or anteil(i) < 0.05 else 0.0)  # Wege, Keile holen, ausweichen
+					return hacken * 1.35 + (24.0 if s() != st0 or anteil(i) >= 1.0 else 0.0)  # Wege, Keile holen, ausweichen
 		4:
 			for i in tier_st.size():
 				if int(tier_st[i]) != -1:
@@ -466,6 +466,8 @@ func bot() -> float:
 func fx(was: String, d: Array) -> void:
 	match was:
 		"stufe":
+			if int(d[0]) == 4:
+				tier_st = mf().get("d", []).map(func(_x): return 0)
 			_stufe_fx(int(d[0]))
 		"hieb":
 			_lokal(int(d[0]), float(d[1]))
@@ -831,8 +833,6 @@ func lauf(delta: float) -> void:
 
 ## Host: alte Spielstände (Mega-Baum schon gefällt), getragene Tiere und Keile von Spielern, die gegangen sind
 func _host_aufraeumen() -> void:
-	if not main.prog.get("finale_fertig", false) and (main.won or not main.prog.get("denkmal", []).is_empty()):
-		main.prog["finale_fertig"] = true
 	if main.won and s() < 8:
 		main.prog["mf"] = {"s": 8, "d": [], "e": "faellen", "w": ""}
 		main.sync_prog.rpc(main.prog)
@@ -864,6 +864,10 @@ func _baum_da() -> void:
 		var neu_: Mesh = main.glb_mesh(LG, "MMStamm")
 		if st.mesh != neu_:  # Stamm ohne die alten Wurzeln, die neuen kann man durchhacken
 			st.mesh = neu_
+		var gesicht: Node3D = main.specials[0].face
+		gesicht.position.y = 7.2 if friedlich() and anteil(0) + float(s() == 8) > 0.0 else 9.0  # unter dem Balkon hervor schauen
+	if s() == 4 and tier_st.size() != mf().d.size():  # später dazugekommen oder frisch geladen
+		tier_st = mf().d.map(func(x): return -1 if float(x) >= 1.0 else 0)
 	if node:
 		zeigen()
 
@@ -1157,14 +1161,13 @@ func selbsttest() -> Array:
 	var er0: Array = er().duplicate()
 	var won0: bool = main.won
 	var geld: float = main.money
-	var ff: Variant = main.prog.get("finale_fertig")
 	var dk: Array = main.prog.get("denkmal", []).duplicate(true)
 	var ins: Variant = main.prog.get("inseln")
 	var wo: Vector3 = main.local_player.global_position
 	var lp = main.local_player
 	for e in ["faellen", "stehen"]:
 		main.won = false
-		main.prog.erase("finale_fertig")
+		main.prog.erase("inseln")
 		main.prog["mf"] = {}
 		setze_er(3, 0)
 		_baum_da()
@@ -1252,14 +1255,14 @@ func selbsttest() -> Array:
 					break
 			if not faellt:
 				f.append("mega fällt nicht")
-			main.mega_geschafft("Test")
+			main._damage_special(1, 0, main.tool_dmg_fuer(1))
 		else:
 			for n in 200:
 				if s() == 8:
 					break
 				bauschlag(1.0, "Test")
 			hieb(1, 1e12)
-		if s() != 8 or not main.won or not main.prog.get("finale_fertig", false) or main.finale.last_entry().get("e", "") != e:
+		if s() != 8 or not main.won or not main.draussen.insel.offen() or main.finale.last_entry().get("e", "") != e:
 			f.append("mega ende %s: %d %s %s" % [e, s(), str(main.won), str(main.finale.last_entry())])
 		_baum_da()
 		if main.specials.has(0) != (e == "stehen"):
@@ -1270,7 +1273,7 @@ func selbsttest() -> Array:
 		neue_runde()
 		main.won = false
 		_baum_da()
-		if s() != 0 or not main.specials.has(0) or not main.prog.get("finale_fertig", false) or kap() != 2:
+		if s() != 0 or not main.specials.has(0) or not main.draussen.insel.offen() or kap() != (2 if entdeckt_einmal() else 0):
 			f.append("mega neue runde nach %s" % e)
 	# vier Leute: mehr Arbeit, aber jeder hat es etwas leichter
 	if arbeit(4) <= 2.5 or arbeit(4) >= 4.0:
@@ -1281,8 +1284,6 @@ func selbsttest() -> Array:
 	main.won = won0
 	main.money = geld
 	main.prog["denkmal"] = dk
-	if ff == null:
-		main.prog.erase("finale_fertig")
 	if ins == null:
 		main.prog.erase("inseln")
 	tier_st = []
@@ -1292,17 +1293,18 @@ func selbsttest() -> Array:
 
 func bilder() -> Array:
 	return [
-		["", 0.5, P(6, 34.0, 1.0), Vector3(0, 11.0, 0), 0.14, _stell.bind(0, 1, [], "")],
-		["_wurzeln", 0.5, P(16, 24.0, 1.0), Vector3(0, 4.0, 0), 0.06, _stell.bind(1, 3, [1.0, 0.6, 0.0, 0.0, 0.3], "")],
-		["_keile", 0.5, P(86, 17.0, 0.6), P(75, 5.0, 2.4), 0.04, _stell.bind(2, 3, [0.7, 0.05, 0.0, 0.0], "")],
-		["_oben", 0.5, P(32, 7.0, HOCH + 0.3), P(75, 6.0, HOCH + 2.6), 0.12, _stell.bind(3, 3, [0.0, 0.0, 0.0], "")],
+		["", 0.5, Vector3(3.0, 0.6, -21.0), Vector3(-2.0, 0, -2.0), 0.16, _stell.bind(0, 1, [], "")],
+		["_wurzeln", 0.5, P(16, 19.0, 0.6), Vector3(0, 4.0, 0), 0.1, _stell.bind(1, 3, [1.0, 0.6, 0.0, 0.0, 0.3], "")],
+		["_keile", 0.5, P(86, 14.0, 0.6), P(75, 5.0, 2.4), 0.06, _stell.bind(2, 3, [0.7, 0.05, 0.0, 0.0], "")],
+		["_oben", 0.5, P(18, 7.2, HOCH + 0.3), P(72, 8.0, HOCH + 2.6), 0.18, _stell.bind(3, 3, [0.0, 0.0, 0.0], "")],
 		["_tiere", 0.5, P(150, 20.5, 1.2), P(180, 8.0, 1.2), 0.02, _stell.bind(4, 3, [0.0, 1.0, 0.0, 0.0, 1.0, 0.0], "")],
-		["_hoehle", 0.5, Vector3(0.8, 0.3, -11.5), Vector3(0, 2.0, -5.0), 0.05, _stell.bind(6, 3, [], "")],
-		["_wahl", 0.5, Vector3(0, 0.6, -23.0), Vector3(0, 2.4, 0), 0.06, _stell.bind(6, 3, [], "")],
-		["_schnitt", 0.5, P(-20, 26.0, 1.2), Vector3(0, 9.0, 0), 0.12, _stell.bind(7, 3, [0.6], "faellen")],
-		["_stumpf", 0.42, P(12, 15.0, 2.2), Vector3(0, 2.2, 0), 0.0, _stell.bind(8, 3, [], "faellen")],
-		["_haus", 0.42, P(10, 27.0, 2.0), Vector3(0, 9.5, 0), 0.12, _stell.bind(8, 3, [], "stehen")],
-		["_haus_n", 0.95, P(-14, 25.0, 3.0), Vector3(0, 9.5, 0), 0.1, _stell.bind(8, 3, [], "stehen")]]
+		["_hoehle", 0.5, Vector3(-0.5, 0.1, -9.8), Vector3(0, 2.0, -5.0), 0.06, _stell.bind(6, 3, [], "")],
+		["_wahl", 0.5, Vector3(0, 0.6, -21.0), Vector3(0, 2.4, 0), 0.08, _stell.bind(6, 3, [], "")],
+		["_schnitt", 0.5, Vector3(-4.0, 0.6, -20.0), Vector3(0, 9.0, 0), 0.25, _stell.bind(7, 3, [0.6], "faellen")],
+		["_stumpf", 0.42, P(12, 13.0, 1.4), Vector3(0, 2.2, 0), 0.0, _stell.bind(8, 3, [], "faellen")],
+		["_haus", 0.42, Vector3(4.0, 0.6, -20.0), Vector3(0, 9.5, 0), 0.26, _stell.bind(8, 3, [], "stehen")],
+		["_haus_n", 0.95, Vector3(-3.0, 0.6, -19.0), Vector3(0, 9.5, 0), 0.28, _stell.bind(8, 3, [], "stehen")],
+		["_balkon", 0.42, P(20, 7.4, BALKON + 0.3), P(-30, 7.0, BALKON + 1.0), 0.0, _stell.bind(8, 3, [], "stehen")]]
 
 
 func _stell(st: int, k: int, d: Array, e: String) -> void:
@@ -1314,6 +1316,7 @@ func _stell(st: int, k: int, d: Array, e: String) -> void:
 	wahl_st = [1, 0, 1, 3.0]
 	_baum_da()
 	_wahl_text()
+	main.draussen.wald.sturm = sturm_k()
 	if st in [1, 3, 7]:
 		blitz()
 		blitz_t = 9.0

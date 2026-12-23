@@ -942,7 +942,8 @@ func _local_move(delta: float) -> void:
 		pitch = clamp(pitch - look.y * ps * 0.7, -1.3, 0.9)
 	if main.laster and main.laster.faehrt_mich(self, delta):  # Update 106: sitzt im Holzlaster
 		return
-	if main.funktionen and main.funktionen.team.haelt(self, delta):  # Update 161: Huckepack, Wippe, Flug in den Teich
+	if main.funktionen and main.funktionen.team.haelt(self, delta) \
+			or main.draussen and main.draussen.insel.wrack.schwimmt(self, delta):  # Update 161: Huckepack, Wippe, Flug in den Teich; Update 166: tauchen
 		return
 	if main.kreativ.flug and ride_t < 0.0:
 		main.kreativ.fliege(self, delta)
@@ -1117,7 +1118,7 @@ func _local_chop(delta: float) -> void:
 		stuck = false  # weggegangen: die Axt kommt von allein mit
 	if mob or has_meta("autochop"):  # Handy: steht man vor einem Baum oder Affen, wird automatisch gehackt
 		var c0: Object = hit.get("collider")
-		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id"))
+		chopping = _playing() and squash_t <= 0.0 and _axt_frei() and not main.schleichen.haelt(peer_id) and c0 != null and is_instance_valid(c0) and (c0.has_meta("tree_index") or c0.has_meta("special_id") or c0.has_meta("monkey_index") or c0.has_meta("forst_id") or c0.has_meta("insel_id"))
 	main.aim_text = ""
 	main.aim_info = {}
 	if hit.is_empty() or not is_instance_valid(hit.collider):
@@ -1145,6 +1146,9 @@ func _local_chop(delta: float) -> void:
 	elif c.has_meta("forst_id") and main.forst:  # Update 121: Baum im eigenen Forst
 		key = "f%d" % c.get_meta("forst_id")
 		info = main.forst.info(c.get_meta("forst_id"))
+	elif c.has_meta("insel_id"):  # Update 166: Baum auf der Winterinsel
+		key = "i%d" % c.get_meta("insel_id")
+		info = main.draussen.insel.ort.info(c.get_meta("insel_id"))
 	elif c.has_meta("skel_id"):
 		_hide_weak()
 		main.aim_text = "Untoter Zwerg! Draufhauen!"
@@ -1234,6 +1238,8 @@ func _local_chop(delta: float) -> void:
 			main.welt6.hacke.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		elif key.begins_with("f"):  # Update 121
 			main.forst.req_hack.rpc_id(1, int(key.substr(1)), crit, perfect)
+		elif key.begins_with("i"):
+			main.draussen.insel.ort.req_hack.rpc_id(1, int(key.substr(1)), crit)
 		else:
 			main.req_chop_special.rpc_id(1, int(key.substr(1)), crit)
 		if key_is_tree(key) and main.t_size[int(key.substr(1))] == 2:  # Update 158: dicke Bäume behalten die weiche Stelle, bis die Rinde platzt
@@ -1380,6 +1386,11 @@ func _local_shoot(delta: float) -> void:
 			if hit.is_empty() or not is_instance_valid(hit.collider) or not hit.collider.has_meta("monkey_index"):
 				main.req_hit_monkey.rpc_id(1, a, w)
 	main.show_shot.rpc(from, to, w)
+
+
+## Host: Ein neuer Gast heißt noch einen Moment "Holzfaeller". Erst wenn sein echter Name da ist, darf er irgendwo eingetragen werden.
+func bekannt() -> bool:
+	return is_local() or (has_meta("drin") and roh_name != "")
 
 
 @rpc("any_peer", "unreliable_ordered")

@@ -95,10 +95,10 @@ func nah(delta: float) -> void:
 	var e := smoothstep(0.0, 1.0, auf)
 	for g in aussen:
 		g.rotation.x = lerpf(0.2, -1.12 - 0.08 * (int(g.get_meta("i")) % 2), e) + atem
-		g.rotation.order = EULER_ORDER_YXZ
+		g.rotation_order = EULER_ORDER_YXZ
 	for g in innen:
 		g.rotation.x = lerpf(0.16, -0.55, e) - atem
-		g.rotation.order = EULER_ORDER_YXZ
+		g.rotation_order = EULER_ORDER_YXZ
 	licht_.light_energy = 0.6 + 2.2 * e
 	gross = maxf(0.0, gross - delta)
 	an(blaetter, gross > 4.0)
@@ -150,7 +150,7 @@ func kapitel_fx(k: int) -> void:
 
 
 func bilder() -> Array:
-	return [["", 0.45, P(8, 12.5, 0.2), Vector3(0, 3.4, 0), 0.1, _stell.bind(0)], ["_auf", 0.45, P(-18, 14.0, 1.0), Vector3(0, 3.0, 0), 0.0, _stell.bind(3)]]
+	return [["", 0.45, P(8, 12.5, 0.2), Vector3(0, 3.4, 0), 0.1, _stell.bind(0)], ["_auf", 0.45, P(8, 14.5, 0.6), Vector3(0, 3.0, 0), 0.0, _stell.bind(3)]]
 
 
 func _stell(k: int) -> void:

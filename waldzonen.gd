@@ -535,9 +535,11 @@ func _gewitter(delta: float, mp: Vector3) -> void:
 func licht(_day: float) -> void:
 	if sturm <= 0.01 or headless:
 		return
-	main.sun.light_energy *= 1.0 - 0.45 * sturm
+	var wut := smoothstep(0.6, 1.0, sturm)  # Update 165: beim Finale richtig dunkel, dann regnet es auch
+	main.sun.light_energy *= (1.0 - 0.45 * sturm) * (1.0 - 0.5 * wut)
+	main.env_res.ambient_light_energy *= 1.0 - 0.3 * wut
 	main.env_res.fog_light_color = main.env_res.fog_light_color.lerp(Color(0.3, 0.27, 0.38) * lerpf(0.35, 1.0, main.licht_hell), 0.6 * sturm)
-	main.sky_res.sky_top_color = main.sky_res.sky_top_color.lerp(Color(0.16, 0.15, 0.24), 0.75 * sturm)
+	main.sky_res.sky_top_color = main.sky_res.sky_top_color.lerp(Color(0.16, 0.15, 0.24), (0.75 + 0.2 * wut) * sturm)
 	main.sky_res.sky_horizon_color = main.sky_res.sky_horizon_color.lerp(Color(0.36, 0.32, 0.44), 0.7 * sturm)
 
 
