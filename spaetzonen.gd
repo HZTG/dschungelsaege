@@ -541,6 +541,16 @@ func posen() -> void:
 				if not "=" in a or str(z) in a.get_slice("=", 1).split(","):
 					for b in dinge[z].bilder():
 						main.shot_posen.append(["letzte_%d%s" % [z, b[0]], _bild.bind(z, b)])
+			main.shot_posen.append(["letzte_schild_hinten", func():
+				var s: Node3D = schilder[21]
+				main.day_time = 0.45
+				main._pose(s.global_transform * Vector3(0.6, 0, 3.2), s.global_position, 0.0)])
+			main.shot_posen.append(["letzte_ruf", func():
+				main.won = true  # die große Sieg-Schrift darf hier nicht mehr stehen
+				main.meld.set_process(true)
+				main.ui_root.visible = true
+				dinge[21].fx("bereit", [0])
+				await get_tree().create_timer(1.2).timeout])
 			return
 	for z in DINGE:
 		i += 1
