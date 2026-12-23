@@ -383,8 +383,8 @@ func _zustand(pos: Vector3) -> Array:
 		return ["dorf", "takt"]
 	if main.tutor and main.tutor.will_e():
 		return ["lumi"]
-	if main.momente:
-		var mo: Array = main.momente.nur_hier()  # Update 165: als Affe oder winzig gibt es kein Haus, kein Boot, keinen Laden
+	if main.grossmomente:
+		var mo: Array = main.grossmomente.nur_hier()  # Update 165: als Affe oder winzig gibt es kein Haus, kein Boot, keinen Laden
 		if not mo.is_empty():
 			return mo
 	if main.fish_state != "":

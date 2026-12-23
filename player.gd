@@ -120,7 +120,7 @@ var ride_sag := 0.0
 var gliding := false
 var kapi: Node3D
 var glider: Node3D
-var gr := 1.0                # Update 165: 0.2 = winzig (momente.gd)
+var gr := 1.0                # Update 165: 0.2 = winzig (grossmomente.gd)
 var auge_k := 1.0            # Augenhöhe dazu
 var hook_pos := Vector3.ZERO
 var hook_t := 0.0            # > 0: Enterhaken zieht
@@ -989,7 +989,7 @@ func _local_move(delta: float) -> void:
 		speed *= main.welt3.speed_mult()  # Update 91: Schlamm bremst
 	if main.holz2 and is_local():
 		speed *= main.holz2.speed_mult()  # Update 92: Schubkarre / Riesenstamm
-	speed *= main.schleichen.speed_mult(self) * main.momente.tempo(self)
+	speed *= main.schleichen.speed_mult(self) * main.grossmomente.tempo(self)
 	velocity.x = dir.x * speed + push.x
 	velocity.z = dir.z * speed + push.z
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
@@ -1024,7 +1024,7 @@ func _local_move(delta: float) -> void:
 	hook_cd = maxf(0.0, hook_cd - delta)
 	pivot.position.y = ((1.65 if first_person else 2.0) + (RIDE_Y if riding else 0.0) - 0.55 * smoothstep(0.0, 1.0, hock)) * auge_k
 	if auge_k < 1.0:
-		main.momente.bewegen(self, dir)
+		main.grossmomente.bewegen(self, dir)
 	move_and_slide()
 	_rope_tick()
 	pivot.rotation = Vector3(MOB_PITCH, 0, 0) if mob else Vector3(pitch, yaw, 0)

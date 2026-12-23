@@ -47,7 +47,7 @@ func naechstes() -> Dictionary:
 		var s := _lumi(tut)
 		if not s.is_empty():
 			return s
-	var mo: Dictionary = m.momente.ziel() if m.momente else {}  # Update 165: ein großer Moment geht vor
+	var mo: Dictionary = m.grossmomente.ziel() if m.grossmomente else {}  # Update 165: ein großer Moment geht vor
 	if not mo.is_empty():
 		return _z("moment", "t_zone", mo.titel, mo.text, mo.pos, "Großer Moment", true)
 	if int(m.carry.get(m._my_id(), 0)) >= m.bag_cap():

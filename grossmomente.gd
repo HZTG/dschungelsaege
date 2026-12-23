@@ -1,11 +1,11 @@
 extends Node
 ## Update 165 "Große Momente": seltene Ereignisse in der Welt, höchstens eins alle 40 bis 60 Minuten Spielzeit, das erste nach etwa einer Stunde.
-## umzug, regen, baum: momente_wald.gd · affe, winzig, holz: momente_zauber.gd · axt, stille: momente_himmel.gd (Grundklasse moment.gd)
+## umzug, regen, baum: grossmoment_wald.gd · affe, winzig, holz: grossmoment_zauber.gd · axt, stille: grossmoment_himmel.gd (Grundklasse grossmoment.gd)
 ## Der Host plant und entscheidet, alle Rechner bauen dasselbe aus akt (Art, Ort, Mischung) und sp.t. Wer dazukommt, bekommt akt und t (an_neuen).
 ## Nie bei Boss, Szene, Einführung oder einem anderen Ereignis, nie zweimal dasselbe hintereinander.
-## Stand: prog.mom {"t": Sekunden bis zum nächsten, "letzt": Art, "kommt": Art, "n": {Art: wie oft}}
+## Stand: prog.grossmom {"t": Sekunden bis zum nächsten, "letzt": Art, "kommt": Art, "n": {Art: wie oft}}
 ## Verwandeln (Affe, winzig): akt.wer {peer: Form}. Wer zu weit weg geht, stirbt nie, sondern ist einfach wieder normal.
-## Tests: --moment=affe startet einen Moment, --momente macht die Kontrollbilder.
+## Tests: --grossmoment=affe startet einen Moment, --grossmomente macht die Kontrollbilder.
 
 const ERSTES := Vector2(55.0, 65.0)      # Minuten Spielzeit
 const PAUSE := Vector2(40.0, 60.0)
@@ -31,9 +31,9 @@ const TIPPS := [
 	"Tipp: Als Affe kletterst du, wenn du gegen einen Baum läufst. Mit Springen hüpfst du zum nächsten.",
 ]
 
-const Wald := preload("res://momente_wald.gd")
-const Zauber := preload("res://momente_zauber.gd")
-const Himmel := preload("res://momente_himmel.gd")
+const Wald := preload("res://grossmoment_wald.gd")
+const Zauber := preload("res://grossmoment_zauber.gd")
+const Himmel := preload("res://grossmoment_himmel.gd")
 const Figuren := preload("res://figuren.gd")
 
 var main: Node
@@ -41,7 +41,7 @@ var d: Node                   # draussen.gd
 var headless := DisplayServer.get_name() == "headless"
 var akt := {}                 # läuft gerade: {k, saat, p, ry, z, weg: [Ast, von, bis], dauer, st, wer}
 var t := 0.0
-var ding: Node                # moment.gd
+var ding: Node                # grossmoment.gd
 var bahn := PackedVector3Array()
 var takt := 0.0
 var takt_s := 0.0
@@ -51,16 +51,16 @@ var baeume := {}              # Host: verdeckte Bäume -> Zustand vorher
 var vorbild := {}             # peer -> was an der Figur zurückgestellt wird
 var klettert := false
 var stoff_frei := Vector4.ZERO
-var probe := false            # --moment= ist schon gestartet
+var probe := false            # --grossmoment= ist schon gestartet
 var test_ort := Vector3.INF   # nur für Tests
 
 
 # ---------------------------------------------------------------- Plan (Host)
 
 func daten() -> Dictionary:
-	if typeof(main.prog.get("mom")) != TYPE_DICTIONARY:
-		main.prog["mom"] = {}
-	var m: Dictionary = main.prog.mom
+	if typeof(main.prog.get("grossmom")) != TYPE_DICTIONARY:
+		main.prog["grossmom"] = {}
+	var m: Dictionary = main.prog.grossmom
 	if not m.has("t") or not is_finite(float(m.t)):
 		m["t"] = randf_range(ERSTES.x, ERSTES.y) * 60.0
 	if typeof(m.get("n")) != TYPE_DICTIONARY:
@@ -74,7 +74,7 @@ func laeuft() -> bool:
 
 ## main fragt: solange einer der Momente läuft oder gleich kommt, startet kein Welt-Ereignis
 func belegt() -> bool:
-	return laeuft() or (float(main.prog.get("mom", {}).get("t", 999.0)) <= 0.0 and bereit <= 0.0)
+	return laeuft() or (float(main.prog.get("grossmom", {}).get("t", 999.0)) <= 0.0 and bereit <= 0.0)
 
 
 ## Welche Art kommt als Nächstes? Erst alle einmal, dann von vorn, nie zweimal dieselbe hintereinander
@@ -326,9 +326,9 @@ func _process(delta: float) -> void:
 			var args := OS.get_cmdline_user_args()
 			if args.is_empty():
 				_plan(0.5)
-			elif not probe:  # --moment=affe: gleich starten
+			elif not probe:  # --grossmoment=affe: gleich starten
 				for a in args:
-					if a.begins_with("--moment=") and main.local_player:
+					if a.begins_with("--grossmoment=") and main.local_player:
 						probe = starten(a.get_slice("=", 1))
 		if host and not laeuft() and not baeume.is_empty():
 			_baeume_her()
@@ -594,9 +594,9 @@ func sprung() -> float:
 func _formen(delta: float) -> void:
 	for p in main.players_node.get_children():
 		var f := form(p.peer_id)
-		if f != p.get_meta("moment_form", ""):
+		if f != p.get_meta("grossmoment_form", ""):
 			_verwandeln(p, f)
-		if f == "affe" and p.has_meta("moment_affe"):
+		if f == "affe" and p.has_meta("grossmoment_affe"):
 			_affe_bewegen(p, delta)
 	var lp = main.local_player
 	if lp and laeuft() and form(lp.peer_id) != "":
@@ -606,8 +606,8 @@ func _formen(delta: float) -> void:
 
 
 func _verwandeln(p: Node3D, f: String) -> void:
-	var war: String = p.get_meta("moment_form", "")
-	p.set_meta("moment_form", f)
+	var war: String = p.get_meta("grossmoment_form", "")
+	p.set_meta("grossmoment_form", f)
 	p.gr = float(GROSS.get(f, 1.0))
 	p.auge_k = float(AUGE.get(f, 1.0))
 	var cs: CollisionShape3D = p.get_child(0)
@@ -623,9 +623,9 @@ func _verwandeln(p: Node3D, f: String) -> void:
 			if is_instance_valid(c):
 				c.visible = true
 		vorbild.erase(p.peer_id)
-		if p.has_meta("moment_affe"):
-			p.get_meta("moment_affe").n.queue_free()
-			p.remove_meta("moment_affe")
+		if p.has_meta("grossmoment_affe"):
+			p.get_meta("grossmoment_affe").n.queue_free()
+			p.remove_meta("grossmoment_affe")
 	if f == "affe":
 		var weg := []
 		for c in p.model.get_children():
@@ -639,7 +639,7 @@ func _verwandeln(p: Node3D, f: String) -> void:
 		hut.position = Vector3(0, 0.42, 0)
 		hut.scale = Vector3.ONE * 0.8
 		a.kopf.add_child(hut)
-		p.set_meta("moment_affe", a)
+		p.set_meta("grossmoment_affe", a)
 	if not p.is_local() or p.cam == null:
 		return
 	klettert = false
@@ -726,7 +726,7 @@ func _am_stamm(p: Node3D) -> bool:
 
 
 func _affe_bewegen(p: Node3D, delta: float) -> void:
-	var a: Dictionary = p.get_meta("moment_affe")
+	var a: Dictionary = p.get_meta("grossmoment_affe")
 	var s := sin(p.walk_t)
 	var oben: bool = p.global_position.y > 0.6 and not p.is_on_floor()
 	var fest := absf(p.global_position.y - float(a.get("y", 0.0))) > 0.005
@@ -770,29 +770,29 @@ func selbsttest() -> Array:
 	var alt := {"uz": main.unlocked_zone, "geld": main.money, "tag": main.day_time, "ev": main.world_event, "ort": main.local_player.global_position if main.local_player else Vector3.ZERO}
 	main.unlocked_zone = 8
 	main.world_event = ""
-	main.prog.erase("mom")
+	main.prog.erase("grossmom")
 	var m := daten()
 	if float(m.t) < 3000.0 or float(m.t) > 4000.0:
-		f.append("momente erstes %.0f" % m.t)
+		f.append("grossmomente erstes %.0f" % m.t)
 	# Plan: nie zweimal hintereinander, erst alle einmal
 	var folge := []
 	for i in 24:
 		var k := waehlen()
 		if k == "" or (not folge.is_empty() and folge.back() == k):
-			f.append("momente doppelt %d %s" % [i, k])
+			f.append("grossmomente doppelt %d %s" % [i, k])
 		folge.append(k)
 		m["letzt"] = k
 		m.n[k] = int(m.n.get(k, 0)) + 1
 	for k in ARTEN:
 		if folge.count(k) != 3:
-			f.append("momente %s kam %d mal" % [k, folge.count(k)])
+			f.append("grossmomente %s kam %d mal" % [k, folge.count(k)])
 	main.unlocked_zone = 1
 	if passt() or waehlen() != "":
-		f.append("momente zu früh")
+		f.append("grossmomente zu früh")
 	main.unlocked_zone = 8
 	main.world_event = "gewitter"
 	if passt():
-		f.append("momente neben Ereignis")
+		f.append("grossmomente neben Ereignis")
 	main.world_event = ""
 	var pid: int = main._my_id()
 	for k in ARTEN:
@@ -802,27 +802,27 @@ func selbsttest() -> Array:
 		for q in [90.0, 150.0, 215.0, 290.0]:
 			gefunden += 0 if suche(k, punkt(1, q)).is_empty() else 1
 		if gefunden < 3:
-			f.append("momente %s findet nur %d Plätze" % [k, gefunden])
+			f.append("grossmomente %s findet nur %d Plätze" % [k, gefunden])
 		test_ort = punkt(2, 200.0)
 		var kinder: int = main.get_child_count()
 		var zu: int = main.t_state.count(2)
 		if not starten(k):
-			f.append("momente %s startet nicht" % k)
+			f.append("grossmomente %s startet nicht" % k)
 			continue
 		if starten("axt") or float(m.t) < PAUSE.x * 60.0 or float(m.t) > PAUSE.y * 60.0 + 300.0 or m.letzt != k:
-			f.append("momente %s Pause %.0f" % [k, m.t])
+			f.append("grossmomente %s Pause %.0f" % [k, m.t])
 		if akt.dauer < 100.0 or akt.dauer > 300.0:
-			f.append("momente %s dauert %.0f" % [k, akt.dauer])
+			f.append("grossmomente %s dauert %.0f" % [k, akt.dauer])
 		start_rpc(akt.duplicate(true), 0.0)  # so kommt es bei einem Gast an, der dazukommt
 		t = float(akt.dauer) * 0.5
 		_errichten()
 		if ding.node.get_child_count() < 2:
-			f.append("momente %s leer" % k)
+			f.append("grossmomente %s leer" % k)
 		if GROSS.has(k) and main.local_player:
 			akt.wer[pid] = k
 			_formen(0.1)
-			if main.local_player.get_meta("moment_form", "") != k or nur_hier().is_empty() or (k == "winzig" and main.local_player.gr > 0.3):
-				f.append("momente %s verwandelt nicht" % k)
+			if main.local_player.get_meta("grossmoment_form", "") != k or nur_hier().is_empty() or (k == "winzig" and main.local_player.gr > 0.3):
+				f.append("grossmomente %s verwandelt nicht" % k)
 		for i in 40:
 			t += 1.0
 			ding.lauf(0.1)
@@ -833,17 +833,17 @@ func selbsttest() -> Array:
 		geschafft()
 		geschafft()
 		if absf(main.money - g - LOHN * main.zone_value(8) * main.mill_mult()) > 0.01 * main.money + 0.1:
-			f.append("momente %s Lohn" % k)
+			f.append("grossmomente %s Lohn" % k)
 		beenden()
 		_baeume_her()
 		if main.local_player:
 			var lp = main.local_player
-			if lp.gr != 1.0 or lp.has_meta("moment_affe") or lp.get_child(0).shape.height != 1.8 or lp.view_pivot.scale.x < 0.9 or form(pid) != "" or lp.arm_l.visible == false:
-				f.append("momente %s nicht zurück" % k)
+			if lp.gr != 1.0 or lp.has_meta("grossmoment_affe") or lp.get_child(0).shape.height != 1.8 or lp.view_pivot.scale.x < 0.9 or form(pid) != "" or lp.arm_l.visible == false:
+				f.append("grossmomente %s nicht zurück" % k)
 		await get_tree().process_frame
 		await get_tree().process_frame
 		if laeuft() or ding != null or main.get_child_count() > kinder or main.t_state.count(2) != zu or not baeume.is_empty():
-			f.append("momente %s räumt nicht auf (%d/%d Knoten, %d/%d Bäume, %d)" % [k, main.get_child_count(), kinder, main.t_state.count(2), zu, baeume.size()])
+			f.append("grossmomente %s räumt nicht auf (%d/%d Knoten, %d/%d Bäume, %d)" % [k, main.get_child_count(), kinder, main.t_state.count(2), zu, baeume.size()])
 	test_ort = Vector3.INF
 	main.unlocked_zone = alt.uz
 	main.money = alt.geld
@@ -851,11 +851,11 @@ func selbsttest() -> Array:
 	main.world_event = alt.ev
 	if main.local_player:
 		main.local_player.global_position = alt.ort
-	main.prog.erase("mom")
+	main.prog.erase("grossmom")
 	return f
 
 
-## Kontrollbilder --momente oder --momente=affe,winzig: [Name, Sekunde, Vorbereitung -> [Standort, Blick], Verwandlung, von hinten]
+## Kontrollbilder --grossmomente oder --grossmomente=affe,winzig: [Name, Sekunde, Vorbereitung -> [Standort, Blick], Verwandlung, von hinten]
 func posen(nur: PackedStringArray) -> void:
 	var o := func(v: Vector3) -> Vector3: return ding.welt(v)
 	var bilder := [
@@ -912,7 +912,7 @@ func posen(nur: PackedStringArray) -> void:
 	for b in bilder:
 		var k: String = b[0].get_slice("_", 0)
 		if nur.is_empty() or k in nur or b[0] in nur:
-			main.shot_posen.append(["mom_" + b[0], _bild.bind(k, b)])
+			main.shot_posen.append(["gm_" + b[0], _bild.bind(k, b)])
 
 
 func _pose_baum(ab: float, h: float) -> Array:

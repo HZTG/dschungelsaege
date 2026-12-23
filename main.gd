@@ -470,7 +470,7 @@ var raten: Node   # Update 155: raten.gd (was soll ich als Nächstes verbessern?
 var kreise: Node  # Update 147: kreise.gd (reinlaufen = verkaufen oder abgeben)
 var schilder: Node  # Update 132: schilder.gd (Holzschilder an Gebäuden und Vierteln)
 var film: Node            # film.gd
-var momente: Node         # Update 165: momente.gd (seltene große Momente), hängt an draussen.gd
+var grossmomente: Node         # Update 165: grossmomente.gd (seltene große Momente), hängt an draussen.gd
 var anfang: Node          # Update 158: anfang.gd (Holzfäller gestalten, Szene am Anfang, Opas Axt, erste Kettensäge)
 var sammler: Node         # sammler.gd (Helfer holen das Holz vom Boden)
 var trupp: Node           # trupp.gd
@@ -1004,7 +1004,7 @@ func wunder_wach(z: int) -> bool:
 
 
 func sprung_wunder() -> float:
-	return (1.15 if wunder_wach(19) else 1.0) * (momente.sprung() if momente else 1.0)
+	return (1.15 if wunder_wach(19) else 1.0) * (grossmomente.sprung() if grossmomente else 1.0)
 
 
 func tool_stand() -> String:
@@ -5748,7 +5748,7 @@ func _update_goal() -> void:
 		if draussen:
 			tips.append_array(draussen.TIPPS)  # Update 122
 			tips.append_array(draussen.ecken.TIPPS)  # Update 160
-			tips.append_array(momente.TIPPS)  # Update 165
+			tips.append_array(grossmomente.TIPPS)  # Update 165
 		if mobile:  # Update 71: Handy-Tipps
 			tips = touch.TIPPS + tips.filter(func(x): return not "kleine Karte unten rechts" in x)  # Tasten übersetzt sprache.fuer_finger()
 		# Update 84 (Adrian: unuebersichtlich): wechselnde Tipps nur kurz einmal pro Minute statt dauernd
@@ -6458,8 +6458,8 @@ func _on_peer_connected(id: int) -> void:
 		laster.an_neuen(id)  # Update 106
 	if trupp:
 		trupp.an_neuen(id)
-	if momente:
-		momente.an_neuen(id)  # Update 165
+	if grossmomente:
+		grossmomente.an_neuen(id)  # Update 165
 	_send_team(id, "")
 	_send_forest(id)
 	var broken := PackedInt32Array()
@@ -10686,7 +10686,7 @@ func _selftest() -> void:
 		wood_store = ws105
 		if draussen:  # Update 122: Außenposten, Wegweiser, Regen-/Trockenzeit, Karawane
 			fails.append_array(draussen.selbsttest())
-			fails.append_array(await momente.selbsttest())  # Update 165
+			fails.append_array(await grossmomente.selbsttest())  # Update 165
 		if zonen:  # Update 127: spaete Zonen (Orte frei, Stimmung, Tore)
 			fails.append_array(zonen.selbsttest())
 		fails.append_array(hg.selbsttest())
@@ -12063,9 +12063,9 @@ func _shot() -> void:
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
 		if a_eck.begins_with("--ecken") and local_player and draussen:
 			draussen.ecken.posen(a_eck.trim_prefix("--ecken").trim_prefix("=").split(",", false))
-	for a_mom in args:  # Update 165: --momente oder --momente=affe,winzig
-		if a_mom.begins_with("--momente") and local_player and momente:
-			momente.posen(a_mom.trim_prefix("--momente").trim_prefix("=").split(",", false))
+	for a_mom in args:  # Update 165: --grossmomente oder --grossmomente=affe,winzig
+		if a_mom.begins_with("--grossmomente") and local_player and grossmomente:
+			grossmomente.posen(a_mom.trim_prefix("--grossmomente").trim_prefix("=").split(",", false))
 	if "--spaet" in args and local_player and draussen:  # Update 149
 		draussen.spaet.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
@@ -14237,7 +14237,7 @@ var event_flash := 0.0
 
 func _event_tick(delta: float) -> void:
 	if world_event == "":
-		if momente and momente.belegt():  # Update 165: nie zwei Sachen auf einmal
+		if grossmomente and grossmomente.belegt():  # Update 165: nie zwei Sachen auf einmal
 			return
 		event_acc -= delta
 		if event_acc <= 0.0 and players_node.get_child_count() > 0:
@@ -14358,7 +14358,7 @@ func _event_visuals() -> void:
 		rain.emitting = false
 		add_child(rain)
 	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0  # unter Tage regnet es nicht
-	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet() and not momente.still()) or (momente != null and momente.regnet()))  # Update 122: Regenzeit
+	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet() and not grossmomente.still()) or (grossmomente != null and grossmomente.regnet()))  # Update 122: Regenzeit
 	rain.emitting = on
 	if on and local_player and is_instance_valid(local_player):
 		rain.global_position = local_player.global_position + Vector3(0, 16, 0)
@@ -14367,7 +14367,7 @@ func _event_visuals() -> void:
 		var wt: float = {"gewitter": 2.6, "regen": 1.6}.get(world_event, 1.0) + (welt3.boe_wind() if welt3 else 0.0)  # Update 91: Boeen
 		wind_now = move_toward(wind_now, wt, licht_dt * 0.6)
 		leaf_shader.set_shader_parameter("wind", wind_now)
-	if world_event == "regen" or (world_event == "" and draussen and (draussen.klima.regnet() or momente.regnet())):
+	if world_event == "regen" or (world_event == "" and draussen and (draussen.klima.regnet() or grossmomente.regnet())):
 		sun.light_energy *= 0.6
 	if world_event == "gewitter":
 		sun.light_energy *= 0.3

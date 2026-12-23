@@ -1,10 +1,10 @@
 extends RefCounted
-## Update 165, Momente auf dem Waldweg: Umzug der Tiere, großer Regen mit Floß, der Baum, der weggeht. (momente.gd plant, moment.gd Grundklasse)
+## Update 165, Momente auf dem Waldweg: Umzug der Tiere, großer Regen mit Floß, der Baum, der weggeht. (grossmomente.gd plant, grossmoment.gd Grundklasse)
 const Figuren := preload("res://figuren.gd")
 
 
 ## Zwölf Tiere ziehen trommelnd vorbei. Die Elefantenmutter schaut sich um: Ihr Kind sitzt am Weg und weint. Wer es anspricht, dem läuft es nach.
-class Umzug extends "res://moment.gd":
+class Umzug extends "res://grossmoment.gd":
 	const TEMPO := 0.85
 	const HINTEN := 31.0      # so weit hinter der Trommel geht die Mutter
 	const PLATZ_KIND := 3.4   # und so weit hinter ihr das Kind
@@ -236,7 +236,7 @@ class Umzug extends "res://moment.gd":
 
 
 ## Der Waldweg steht unter Wasser. Ein Floß treibt langsam hindurch, und überall schwimmen Kisten.
-class Regen extends "res://moment.gd":
+class Regen extends "res://grossmoment.gd":
 	const PEGEL := 0.72
 	const WARTET := 32.0
 	const KISTEN := 8
@@ -449,7 +449,7 @@ class Regen extends "res://moment.gd":
 
 
 ## Knorz will endlich mal was anderes sehen. Unterwegs verliert er Hut, Nest und Koffer, denn er hat nur zwei Äste.
-class Baum extends "res://moment.gd":
+class Baum extends "res://grossmoment.gd":
 	const TEMPO := 1.0
 	const WACH := 7.0
 	const SACHEN := ["WbHut", "WbNest", "WbKoffer"]

@@ -1,6 +1,6 @@
-# Update 165 "Große Momente" -> models/momente.glb (momente.gd, momente_wald.gd, momente_zauber.gd, momente_himmel.gd)
+# Update 165 "Große Momente" -> models/grossmomente.glb (grossmomente.gd, grossmoment_wald.gd, grossmoment_zauber.gd, grossmoment_himmel.gd)
 # Netz-Baukasten wie art/ecken.py (gleicher Shader): Farbe je Dreieck, Alpha 0 = leuchtet. Blender: vorne +Y (Godot -Z).
-# Aufruf: python art/momente.py [Ordner für Vorschau-Bilder]
+# Aufruf: python art/grossmomente.py [Ordner für Vorschau-Bilder]
 import os, sys, math, random
 D = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, D)
@@ -334,6 +334,6 @@ for s in (-1, 1):
         n.tri(t[0], t[1 if s < 0 else 2], t[2 if s < 0 else 1], glut(lin('ffe58a') if i % 2 else lin('ffd24d')))
 fertig(n, "Stern")
 
-raus(os.path.join(D, "..", "models", "momente.glb"), list(out.values()))
+raus(os.path.join(D, "..", "models", "grossmomente.glb"), list(out.values()))
 if len(sys.argv) > 1:
     for name, o in out.items(): render_icon(os.path.join(sys.argv[1], name + ".png"), [o], 300, cam_dir=(.7, 1.6, .7))
