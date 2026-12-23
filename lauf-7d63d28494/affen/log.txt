@@ -238,8 +238,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-Bäume: 222430  ms: 2916
-Welt gebaut in 10681 ms
+Bäume: 222430  ms: 3223
+Welt gebaut in 13174 ms
 WARNING: Adding 'LegL' as child to '@Node3D@9724' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
      at: add_child (scene/main/node.cpp:1664)
 WARNING: Adding 'LegR' as child to '@Node3D@9725' will make owner 'holzfaeller' inconsistent. Consider unsetting the owner beforehand.
@@ -349,7 +349,7 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-OFFEN AFA-CACV
+OFFEN AFA-CABP
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
@@ -360,10 +360,8 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-ERROR: Condition "f.is_null()" is true.
-   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
-OFFEN Wilma
-OFFEN Trudi
+OFFEN Frieda
+OFFEN Lotte
 OFFEN Horst
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
@@ -389,14 +387,18 @@ ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 WERBUNG BIS BILD 415
 ERROR: Condition "f.is_null()" is true.
    at: _save_to_cache (servers/rendering/renderer_rd/shader_rd.cpp:512)
 ----------------
 Done recording movie at path: /tmp/x.avi
-416 frames at 30 FPS (movie length: 00.0:00.0:13.0), recorded in 00.0:04.0:39.0 (4% of real-time speed).
-CPU time: 3.14 seconds (average: 7.54 ms/frame)
-GPU time: 188.52 seconds (average: 453.17 ms/frame)
+416 frames at 30 FPS (movie length: 00.0:00.0:13.0), recorded in 00.0:05.0:27.0 (3% of real-time speed).
+CPU time: 3.81 seconds (average: 9.16 ms/frame)
+GPU time: 213.16 seconds (average: 512.40 ms/frame)
 ----------------
 WARNING: 3 RIDs of type "CanvasItem" were leaked.
      at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2679)
@@ -404,10 +406,10 @@ ERROR: 5 shaders of type SceneForwardClusteredShaderRD were never freed
    at: ~ShaderRD (servers/rendering/renderer_rd/shader_rd.cpp:898)
 ERROR: 26 RID allocations of type 'N10RendererRD15MaterialStorage8MaterialE' were leaked at exit.
 ERROR: 5 RID allocations of type 'N10RendererRD15MaterialStorage6ShaderE' were leaked at exit.
-ERROR: 65 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
+ERROR: 64 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit.
 WARNING: 26 RIDs of type "UniformBuffer" were leaked.
      at: _free_rids (servers/rendering/rendering_device.cpp:6919)
-WARNING: 75 RIDs of type "Texture" were leaked.
+WARNING: 74 RIDs of type "Texture" were leaked.
      at: finalize (servers/rendering/rendering_device.cpp:7130)
 ERROR: Parameter "RenderingServer::get_singleton()" is null.
    at: ~ImageTexture (scene/resources/image_texture.cpp:241)
@@ -421,4 +423,4 @@ ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMedi
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
 ERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE
    at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
-FERTIG code=0 sekunden=290
+FERTIG code=0 sekunden=338
