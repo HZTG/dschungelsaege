@@ -45,8 +45,8 @@ void fragment() {
 	float glimm = mix(1.25, 0.22, tag) * (0.8 + 0.2 * sin(TIME * 0.9 + lp.y * 0.07));
 	float band = puls < 0.0 ? 0.0 : exp(-pow((h - puls) * 9.0, 2.0));
 	c = mix(c, COLOR.rgb * 1.15, harz * clamp(glimm * (1.0 - 0.45 * dunst) + 1.4 * band, 0.0, 1.0));
-	float funke = step(0.9, hash(floor(lp.xy * 0.3) + floor(lp.z * 0.3) * 7.0)) * laub * (1.0 - tag) * (0.55 + 0.45 * sin(TIME * 1.3 + lp.x * 3.0));  // nachts Harz-Lichter in der Krone
-	c = mix(c, vec3(1.0, 0.68, 0.28), funke * 0.75);
+	float funke = step(0.86, hash(floor(lp.xy * 0.3) + floor(lp.z * 0.3) * 7.0)) * laub * (1.0 - tag) * (0.55 + 0.45 * sin(TIME * 1.3 + lp.x * 3.0));  // nachts Harz-Lichter in der Krone
+	c = mix(c, vec3(1.0, 0.68, 0.28), funke * 0.95);
 	c += vec3(0.07, 0.035, 0.1) * (1.0 - tag);
 	c += vec3(1.0, 0.72, 0.35) * band * 0.22;
 	ALBEDO = c + vec3(0.75, 0.7, 1.0) * blitz * (0.35 + 0.65 * max(n.y, 0.0));

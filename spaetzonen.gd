@@ -5,14 +5,27 @@ extends Node
 ##   13 Schlafender Riese    spaet_riese.gd    ein Berg, den man an den Zehen kitzelt: er steht auf, streckt sich und gibt den Weg ins Tal frei (Update 172)
 ##   14 Ahorn-Sägewerk       spaet_saege.gd    drei Teile im Laub suchen, einsetzen, das alte Sägewerk läuft wieder
 ##   17 Flüster-Baum         spaet_baum.gd     dreimal anklopfen: der Mund geht auf, innen führt eine Treppe zum Blattherz
+##   12 Große Kuckucksuhr    spaet_kuckuck.gd  zusammen am Seil ziehen: der Kuckuck kommt heraus, die Scheibe mit den Holzfällern dreht sich (zonen183)
+##   16 Geysir-Floß          spaet_geysir.gd   den Ofen heizen, bis die Druckuhr rot ist: eine Wassersäule hebt das Floß über die Kronen (zonen183)
+##   19 Mondtheater          spaet_mondtheater.gd  der eigene Schatten spielt mit: Baum fällen, Sterne pflücken, Mond schieben (zonen183)
+##   18 Funkel-Grotte        spaet_grotte.gd   drei Prismen lenken das Licht ins Herz, die Kristall-Blüte geht auf (zonen183)
 ##   20 Holzwal              spaet_wal.gd      schwimmt über dem Nebel, das Horn ruft ihn, er nimmt euch mit auf einen Rundflug
 ##   23 Schlafende Inseln    spaet_inseln.gd   liegen tags im Gras, nachts steigen sie auf: hinauf bis zum Stern
 ## Plätze hängen nur von der Karte ab (alle sehen dasselbe). Dort wachsen von Anfang an keine Bäume (draussen.frei_halten).
 ## Host entscheidet (req), Stand: main.prog.spaet {"e": {"8": 1 entdeckt}, "trude", "saege", "baum"}. Nichts ist gefährlich.
 
 const DINGE := {
+	202: ["herz_ranken", "Wurzelbogen", 9.5, "DA DRÜCKT\nWAS", "Lumi: Siehst du die dicke Wurzel? Die Dornen drücken sie platt. Ob die zu dem Riesen im Norden gehört?"],
+	207: ["herz_rinnen", "Durstige Wurzel", 11.0, "ICH HABE\nDURST", "Lumi: Hier macht jemand den Mund auf und zu. Eine Wurzel! Ich glaube, sie hat Durst."],
+	212: ["herz_klopfen", "Klopfender Knoten", 10.0, "POCH POCH\nPOCH", "Lumi: Leg mal das Ohr auf den Boden. Da klopft etwas, und es hüpft herum!"],
+	217: ["herz_stuetzen", "Müde Wurzel", 11.0, "WER HILFT\nMIR HOCH?", "Lumi: Die Wurzel da drüben liegt ganz schlapp herum. Sie braucht etwas zum Anlehnen."],
+	222: ["herz_turm", "Wurzelturm", 10.0, "OBEN IST\nES DUNKEL", "Lumi: So ein hoher Turm, und kein Licht brennt. Da stimmt doch etwas nicht."],
 	8: ["spaet_rutsche", "Wilde Stammrutsche", 14.5, "HÖRST DU\nES RAUSCHEN?", "Lumi: Hinter den Bäumen rauscht Wasser, und es riecht nach frischem Holz. Was ist da nur?"],
 	11: ["spaet_trude", "Schildkröte Trude", 5.0, "PSSST!\nLEISE SEIN", "Lumi: Hast du das gehört? Der Hügel da drüben hat geschnarcht!"],
+	12: ["spaet_kuckuck", "Große Kuckucksuhr", 8.5, "WER HAT AN DER\nUHR GEZOGEN?", "Lumi: Hörst du das Ticken? Mitten im Wald! Da oben wohnt ein riesiger Vogel."],
+	16: ["spaet_geysir", "Geysir-Floß", 12.0, "ACHTUNG!\nES FAUCHT", "Lumi: Autsch, ist das heiß hier! Da vorne schnauft der Boden, und ein Floß liegt darauf."],
+	18: ["spaet_grotte", "Funkel-Grotte", 13.5, "INNEN GEHT\nEIN LICHT AN", "Lumi: Da vorne glitzert ein ganzer Berg. Und er hat eine Tür!"],
+	19: ["spaet_mondtheater", "Mondtheater", 12.5, "HEUTE ABEND\nIHR SELBST!", "Lumi: Hinter der Leinwand laufen riesige Schatten herum. Lass uns nachsehen, wer das ist!"],
 	13: ["spaet_riese", "Schlafender Riese", 19.5, "BERG ODER\nBAUCH?", "Lumi: Der Berg da hinten hat Zehen! Ich schwöre dir, sie haben gerade gewackelt."],
 	14: ["spaet_saege", "Ahorn-Sägewerk", 13.0, "WAR HIER\nMAL WAS?", "Lumi: Unter dem Laub liegt etwas aus Metall. Es ist schon lange still hier."],
 	17: ["spaet_baum", "Flüster-Baum", 9.5, "BITTE\nANKLOPFEN", "Lumi: Alles ist grau hier. Aber ein Baum flüstert. Ich höre ihn ganz leise!"],
@@ -22,12 +35,7 @@ const DINGE := {
 	22: ["spaet_kaefer", "Goldkäfer", 9.0, "PSST!\nHIER GRÄBT WER", "Lumi: Da liegt ein Haufen Holz, und darunter glänzt etwas. Es bewegt sich!"],
 	123: ["spaet_schmiede", "Sternen-Schmiede", 8.0, "FEUER AUS?\nMACH ES AN!", "Lumi: Hier haben sie früher Sterne geschmiedet. Die Glut ist noch warm!"],
 	24: ["spaet_orgel", "Kristall-Orgel", 9.0, "HÖR MAL\nGENAU HIN", "Lumi: Die Kristalle summen ein Lied. Aber ein paar Töne fehlen."],
-	25: ["spaet_mega", "Lager am Mega-Baum", 18.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
-	202: ["herz_ranken", "Wurzelbogen", 9.5, "DA DRÜCKT\nWAS", "Lumi: Siehst du die dicke Wurzel? Die Dornen drücken sie platt. Ob die zu dem Riesen im Norden gehört?"],
-	207: ["herz_rinnen", "Durstige Wurzel", 11.0, "ICH HABE\nDURST", "Lumi: Hier macht jemand den Mund auf und zu. Eine Wurzel! Ich glaube, sie hat Durst."],
-	212: ["herz_klopfen", "Klopfender Knoten", 10.0, "POCH POCH\nPOCH", "Lumi: Leg mal das Ohr auf den Boden. Da klopft etwas, und es hüpft herum!"],
-	217: ["herz_stuetzen", "Müde Wurzel", 11.0, "WER HILFT\nMIR HOCH?", "Lumi: Die Wurzel da drüben liegt ganz schlapp herum. Sie braucht etwas zum Anlehnen."],
-	222: ["herz_turm", "Wurzelturm", 10.0, "OBEN IST\nES DUNKEL", "Lumi: So ein hoher Turm, und kein Licht brennt. Da stimmt doch etwas nicht."],
+	25: ["spaet_mega", "Lager am Mega-Baum", 34.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
 }
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
 const HERZ_AB := 3               # megawelt186: vorher macht Lumi nicht auf die Wurzel in Zone 2 neugierig
@@ -117,7 +125,7 @@ func ort(z: int) -> Dictionary:
 
 ## Nichts Festes in der Nähe: Laster, Tempel, Lichtung, Außenposten, Wächter, Laternen und die festen Orte aller Module
 func _meiden(z: int) -> Array:
-	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 24.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
+	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 40.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
 		[main.halle.POS, 32.0], [main.VULKAN_POS, main.VULKAN_R + 10.0], [main.MINE_POS, 14.0], [main.FLOSS_POS, 25.0], [main.lichtung_pos(z), 14.0], [d.posten.spot(z).pos, d.posten.FREI_R + 1.5]]
 	for p in main._truck_spots(z):
 		m.append([p, 10.0])
@@ -134,7 +142,7 @@ func _meiden(z: int) -> Array:
 
 func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 	if z == 25 and r <= 0.0:  # das Lager steht genau vor dem Mega-Baum, vorne ist Süden
-		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(12.0, 0, 19.0), "k": 0, "seite": 1.0, "frei": 5.0}
+		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(13.0, 0, 34.0), "k": 0, "seite": 1.0, "frei": 5.0}
 	if r <= 0.0:
 		r = DINGE[z][2]
 		meiden = _meiden(zn(z))
@@ -189,7 +197,7 @@ func _felder_bauen() -> void:
 		var o := ort(z)
 		if o.is_empty():
 			continue
-		var kreise := [[o.p, float(DINGE[z][2]) + (4.0 if z in [20, 23, 25] else 1.5)], [o.weg.lerp(o.p, 0.45), 2.6]]
+		var kreise := [[o.p, float(DINGE[z][2]) + (5.0 if z == 12 else 4.0 if z in [16, 19, 20, 23, 25] else 1.5)], [o.weg.lerp(o.p, 0.45), 2.6]]
 		for i in 4:
 			kreise.append([o.weg.lerp(o.p, 0.12 + 0.12 * i), 2.6])
 		if z == 11:  # Trude ist breit: auf ihrem Spaziergang steht kein Stamm im Weg
@@ -645,7 +653,12 @@ func _bild(z: int, b: Array) -> void:
 		l.visible = main.is_night()
 	if b[0] == "":
 		_check(z)
-	print("SPAETBILD z%d%s zeichnen=%d" % [z, b[0], RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	var alle := RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)
+	n.node.visible = false
+	for k in 2:
+		await get_tree().process_frame
+	print("SPAETBILD z%d%s zeichnen=%d davon eigen=%d" % [z, b[0], alle, alle - RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME)])
+	n.node.visible = true
 
 
 ## Bilder-Lauf: steckt etwas Fremdes im Platz?

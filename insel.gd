@@ -678,6 +678,8 @@ func target(_pos: Vector3) -> Array:
 		var t := _werft_ziel()
 		if t != "":
 			return ["c3", self, t]
+	if runde.chor.ziel():
+		return ["c3", self, "runden"]
 	return ort.ziel()
 
 
@@ -705,7 +707,7 @@ func prompt(t: Array) -> String:
 			return "[E] Hämmern! (%d von %d)" % [int(st("schlag")), SCHLAEGE]
 		"holz":
 			return "[E] Holz fürs Schiff geben (%d von %d)" % [int(st("holz")), int(TEILE[int(st("teil"))][1])]
-	return ort.satz(t)
+	return "[E] Eure Runden ansehen" if str(t[2]) == "runden" else ort.satz(t)
 
 
 func use(t: Array) -> void:
@@ -721,6 +723,9 @@ func use(t: Array) -> void:
 			req_schlag.rpc_id(1)
 		"holz":
 			req_holz.rpc_id(1)
+		"runden":
+			runde.chor.req_singen.rpc_id(1)
+			main.open_overlay("ins_runden")
 		_:
 			ort.nutzen(t)
 
@@ -729,6 +734,9 @@ func use(t: Array) -> void:
 
 func fenster(kind: String, body: Node) -> void:
 	var g: Node = main.guistil
+	if kind == "ins_runden":  # Update 181
+		runde.chor.fenster(body)
+		return
 	if kind == "ins_fiete":
 		ort.fenster(body)
 		return

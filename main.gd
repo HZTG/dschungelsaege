@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 178  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 179  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -2268,7 +2268,7 @@ func _blocked(p: Vector3, z: int) -> bool:
 		for tp in _truck_spots(z):
 			if p.distance_to(tp) < 9.0:
 				return true
-	if z == MAX_ZONE and p.distance_to(mega_pos()) < 17.0:
+	if z == MAX_ZONE and p.distance_to(mega_pos()) < 34.0:
 		return true
 	return false
 
@@ -3091,7 +3091,7 @@ func _special_size(type: String) -> Vector2:
 			return Vector2(3.4, 28.0)
 		"knoten":
 			return Vector2(0.7, 3.2)
-	return Vector2(5.0, 55.0)
+	return Vector2(16.0, 170.0)  # Update 185: der Mega-Baum (mega_masse.gd)
 
 
 func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp: float) -> void:
@@ -3184,12 +3184,16 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 			var gl := OmniLight3D.new()
 			gl.light_color = {"gold": Color(1, 0.8, 0.3), "juwel": Color(0.4, 0.85, 1.0), "nebel": Color(0.5, 0.7, 1.0), "nebelriese": Color(0.45, 0.65, 1.0), "knoten": Color(0.45, 1.0, 0.55), "waechter": Color(0.4, 1.0, 0.8)}.get(type, Color(0.7, 0.4, 1.0))
 			gl.light_energy = 2.0
-			gl.omni_range = h * 0.6
+			gl.omni_range = minf(h * 0.6, 60.0)
 			gl.position = Vector3(0, h * 0.9, 0)
 			pivot.add_child(gl)
 	var face := Node3D.new()
 	face.position = Vector3(0, minf(h * 0.4, 9.0), -r * 0.92)
 	pivot.add_child(face)
+	var body_r := r
+	if type == "mega":  # Update 185: das Gesicht sitzt über dem Tor
+		face.position = Vector3(0, 19.0, -12.4)
+		r = 7.0
 	if type != "gold" and type != "ent":
 		for sd in [-1, 1]:
 			_mesh(_sphere(r * 0.3), Vector3(r * 0.32 * sd, 0, 0), Color.WHITE, face)
@@ -3205,6 +3209,7 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 			leben_g.main = self
 			leben_g.r = r
 			face.add_child(leben_g)
+	r = body_r
 	var body := StaticBody3D.new()
 	body.set_meta("special_id", id)
 	var cs := CollisionShape3D.new()
@@ -3225,20 +3230,20 @@ func _make_special(id: int, type: String, boss: int, pos: Vector3, mx: float, hp
 	lbl.visibility_range_end = 80.0
 	lbl.modulate.a = 0.85
 	n.add_child(lbl)
-	if true:  # Lichtstrahl, damit man ihn von weitem findet (Update 39: auch der Mega-Baum)
+	if type == "mega":  # Update 185: 170 m hoch, den findet man auch ohne Lichtstrahl
+		preload("res://mega_bau.gd").kleid(self, pivot)
+		lbl.position = Vector3(0, 30.0, -18.0)
+	else:  # Lichtstrahl, damit man ihn von weitem findet
 		var beam := MeshInstance3D.new()
 		beam.mesh = _cyl(0.6, 0.6, 260.0, 10)
 		var bm := StandardMaterial3D.new()
 		bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		bm.albedo_color = Color(1, 0.85, 0.3, 0.35) if type == "gold" else (Color(0.3, 0.85, 1.0, 0.35) if type == "juwel" else (Color(0.75, 0.4, 1.0, 0.4) if type == "mega" else (Color(0.45, 1.0, 0.4, 0.35) if type == "ent" else Color(1, 0.4, 0.3, 0.35))))
+		bm.albedo_color = Color(1, 0.85, 0.3, 0.35) if type == "gold" else (Color(0.3, 0.85, 1.0, 0.35) if type == "juwel" else (Color(0.45, 1.0, 0.4, 0.35) if type == "ent" else Color(1, 0.4, 0.3, 0.35)))
 		bm.albedo_color.a *= 0.4  # Update 73: nur ein feiner Strahl, nah am Baum unsichtbar
 		bm.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
 		bm.distance_fade_min_distance = 25.0
 		bm.distance_fade_max_distance = 90.0
-		if type == "mega":
-			beam.scale = Vector3(4, 2, 4)
-			beam.position.y = 260.0
 		beam.material_override = bm
 		beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		beam.position.y = 130.0 + (h + 2.0 if type == "ent" else 0.0)  # Update 40: nicht mitten durch den Ent
@@ -3300,8 +3305,9 @@ func set_special_hp(id: int, hp: float) -> void:
 		var tw := create_tween()
 		tw.tween_property(s.face, "scale", Vector3(1.25, 0.7, 1), 0.06)
 		tw.tween_property(s.face, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_ELASTIC)
+		if s.type == "mega":  # Update 185: der wackelt nicht, da sind Leute drin
+			return
 		var tw2 := create_tween()
-		var b: Basis = s.pivot.basis
 		tw2.tween_property(s.pivot, "rotation:z", 0.02, 0.05)
 		tw2.tween_property(s.pivot, "rotation:z", 0.0, 0.2)
 
@@ -3312,6 +3318,9 @@ func fell_special(id: int, dir: Vector3) -> void:
 		return
 	var s: Dictionary = specials[id]
 	specials.erase(id)
+	if s.type == "mega":
+		draussen.spaet.dinge[25].fall.los(s)  # Update 185
+		return
 	if s.type == "boss" and multiplayer.is_server():
 		trophies.append(s.boss)
 		_update_trophies()
@@ -3350,7 +3359,7 @@ func req_chop_special(id: int, crit: bool) -> void:
 	var p := _player(sender)
 	if p == null or s.hp <= 0.0 or (s.type == "mega" and unlocked_zone < MAX_ZONE):
 		return
-	if _flat(p.global_position).distance_to(_flat(s.pos)) > s.r + 5.0:
+	if _flat(p.global_position).distance_to(_flat(s.pos)) > s.r + (5.0 if s.type != "mega" else 42.0):  # Update 185: auch auf dem Riesenast
 		return
 	var now := Time.get_ticks_msec()
 	if now - int(last_hit.get(sender, 0)) < tool_cd_fuer(sender) * 700.0:
@@ -8410,15 +8419,14 @@ func _new_piece_node(type: int, pos: Vector3, rot: float, collide: bool) -> Node
 	return n
 
 
-## auch_gefaellte: auf jedem Rechner dieselbe Antwort, egal was schon liegt
-func _tree_near(p: Vector3, r: float, auch_gefaellte := false) -> bool:
+func _tree_near(p: Vector3, r: float) -> bool:
 	var key := Vector2i(floori(p.x / CHUNK), floori(p.z / CHUNK))
 	var q := Vector2(p.x, p.z)
 	for dx in [-1, 0, 1]:
 		for dz in [-1, 0, 1]:
 			var ids: PackedInt32Array = chunk_trees.get(key + Vector2i(dx, dz), PackedInt32Array())
 			for i in ids:
-				if (auch_gefaellte or t_state[i] == 0) and q.distance_to(t_pos[i]) < r + tree_r(i):
+				if t_state[i] == 0 and q.distance_to(t_pos[i]) < r + tree_r(i):
 					return true
 	return false
 
@@ -12038,6 +12046,9 @@ func _shot() -> void:
 	for ar in args:  # Update 160: --wald=tore|film|ausguck|mega|riesen|rast|wetter
 		if ar.begins_with("--wald=") and local_player:
 			draussen.wald.posen(ar.substr(7))
+	for a_rd in args:  # Update 181: --runden oder --runden=uhr,camp
+		if a_rd.begins_with("--runden") and local_player and draussen:
+			draussen.insel.runde.chor.posen(a_rd.trim_prefix("--runden").trim_prefix("=").split(",", false))
 	for a_eck in args:  # Update 160: --ecken oder --ecken=tuer,echo
 		if a_eck.begins_with("--ecken") and local_player and draussen:
 			draussen.ecken.posen(a_eck.trim_prefix("--ecken").trim_prefix("=").split(",", false))
@@ -12933,11 +12944,11 @@ func _shot() -> void:
 		_spawn_random_special("juwel", SPAWN + Vector3(2, -0.5, -40))
 	if "--mega" in args and local_player:
 		sync_team([5e4, 12, 8, 6, 15, 3, false, 2, 0.0, [3, 2, 1, 0, 0], true, 180, 1, [0]], "")
-		local_player.position = mega_pos() + Vector3(0, 1, 48)
+		local_player.position = mega_pos() + Vector3(0, 1, 75)
 		local_player.yaw = 0.0
 		local_player.pitch = 0.42
 		for i in t_pos.size():  # Sicht freiraeumen
-			if tree_pos(i).distance_to(mega_pos()) < 60.0:
+			if tree_pos(i).distance_to(mega_pos()) < 85.0:
 				t_state[i] = 2
 	if "--schrein" in args and local_player:
 		sync_team([2.5e5, 12, 8, 6, 3, 3, false, 2, 0.0, [3, 2, 1, 0, 0, 0, 0, 0], true, 120, 2, [0]], "")
@@ -13614,7 +13625,7 @@ func _shot() -> void:
 				local_player.yaw = PI * 0.6
 				local_player.pitch = -0.2
 			elif a == "--u43mega":
-				local_player.position = mega_pos() + Vector3(10, 0.5, 18)
+				local_player.position = mega_pos() + Vector3(20, 0.5, 40)
 				build_all_near(local_player.position)
 				local_player.yaw = atan2(-(-10.0), -(-18.0)) * 1.0
 				local_player.pitch = 0.4
@@ -13750,7 +13761,7 @@ func _shot() -> void:
 			await get_tree().create_timer(1.5).timeout
 		if a.begins_with("--u61") and local_player and specials.has(0):  # Update 61: Kontrollbilder Finale
 			var s0: Dictionary = specials[0]
-			local_player.global_position = _flat(s0.pos) + Vector3(0, 1, s0.r + 9.0)
+			local_player.global_position = _flat(s0.pos) + Vector3(0, 1, s0.r + 18.0)
 			local_player.pitch = 0.1
 			await get_tree().create_timer(0.6).timeout
 			match a:
@@ -13762,7 +13773,7 @@ func _shot() -> void:
 					finale.mega_attack("welle", [])
 					await get_tree().create_timer(0.5).timeout
 				"--u61bar":
-					finale.leiste(0.43, "Alte Wurzel", 0.6)
+					finale.leiste(0.43, "Wurzelstrang", 0.6)
 				"--u61flug":
 					ende_who = local_player.player_name
 					finale.on_win(ende_who)
@@ -14359,7 +14370,7 @@ func _event_visuals() -> void:
 		rain.material_override = rm
 		rain.emitting = false
 		add_child(rain)
-	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0  # unter Tage regnet es nicht
+	var draus: bool = local_player != null and is_instance_valid(local_player) and cave_of(local_player.global_position) < 0 and not (draussen and draussen.spaet.dinge[25].drinnen())  # unter Tage und im Mega-Baum regnet es nicht
 	var on: bool = in_game and draus and (world_event in ["gewitter", "regen"] or (draussen != null and draussen.klima.regnet() and not grossmomente.still()) or (draussen != null and draussen.wald.sturm > 0.9) or (grossmomente != null and grossmomente.regnet()))  # Update 122: Regenzeit, Update 165: Sturm am Mega-Baum
 	rain.emitting = on and not (draussen and draussen.insel.winterlich())  # Update 166: auf der Winterinsel schneit es
 	if on and local_player and is_instance_valid(local_player):
@@ -15237,11 +15248,12 @@ const OVERLAY_HELP := {  # ein kurzer Satz: Was mache ich hier?
 	"fk_SpaetFenster": "Hier gibt es jeden Tag etwas Neues zu tun.",
 	"ins_schiff": "Sucht euch Farbe und Figur aus. Alle sehen es sofort.",
 	"ins_fiete": "Hauke Frost zeigt dir, was es auf der Insel zu tun gibt.",
+	"ins_runden": "Jede geschaffte Runde bekommt einen Kopf im Chor.",
 	"kreativ": "Bauen und ausprobieren, ohne dass etwas verloren geht.",
 	"fk_ZeitkapselLogik": "Vergrab eine Sache mit einem Zettel an dich selbst.",
 	"fk_Packen": "Pack etwas ein und stell es einem Freund vor die Hütte.",
 }
-const OVERLAY_ICONS := {"fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
+const OVERLAY_ICONS := {"ins_runden": "eck_chor", "fk_Einrichten": "ein_truhe", "fk_SpaetFenster": "sz_24", "fk_ZeitkapselLogik": "f_brief", "fk_Packen": "auftrag", "kreativ": "f_zahnrad", "fk_Gepaeck": "f_rucksack", "ins_schiff": "w_schiff", "ins_fiete": "w_pinguin", "fk_Kapitel": "f_buch", "fk_CampMusik": "mu_banjo", "fk_CampLeute": "f_brief", "fk_CampMitte": "item_karte", "fk_Rueckkehr": "fee", "bonsai": "pc_beet", "zonenquest": "f_sprechen", "tagebuch": "f_buch", "weltkarte": "item_karte", "team": "helfer0", "geheim": "st_geheim", "fritz": "faultier", "schreinerei": "st_schreinerei", "garage": "st_werkstatt", "muehle": "st_muehle", "altar": "x_altar", "hafen": "x_schiff", "tempel": "x_tempel",
 	"fabrik": "fab_m0", "hain": "st_huette", "weg": "tool0", "inventar": "f_rucksack", "einstellungen": "f_zahnrad", "erfinder": "st_erfinder",
 	"brief": "f_brief", "eckbrief": "f_brief", "vb_karte": "vb_karte", "vb_buch": "f_buch", "wn_ringe": "f_buch", "wn_zettel": "f_brief", "wn_fotos": "f_brief", "ende": "f_pokal", "koenig": "affenkoenig", "wappen": "f_wappen", "auftraege": "auftrag", "mine": "mine", "zwerge": "zwerge", "karten": "f_karten", "puzzle": "wk_puzzletruhe",
 	"aexte": "tool8", "beute": "tool3", "opa": "opa", "bild": "f_hoehle", "sterne": "st_sternwarte", "look": "st_schrank", "haendler": "haendler", "schnitzen": "f_schnitzen", "bruni": "bruni", "fiete": "fiete",
@@ -19791,19 +19803,9 @@ func _migrate_115() -> void:
 	if not multiplayer.is_server() or bool(prog.get("v115", false)):
 		return
 	prog["v115"] = true
-	# Trampelpfade lagen bis 114 im selben Eintrag wie der Jahreszeiten-Pfad und haben ihn kaputt gemacht
 	var pf: Dictionary = prog.get("pfad", {})
-	var tr := {}
-	for k in pf.keys():
-		if str(k).contains(","):
-			tr[k] = pf[k]
-	if not tr.is_empty():
-		prog["trampel"] = tr
 	if not pf.has("got") or not pf.has("jid"):
 		prog["pfad"] = {"jid": int(Time.get_unix_time_from_system() / JZ_SECS), "p": float(pf.get("p", 0.0)), "got": 0}
-	else:
-		for k in tr:
-			pf.erase(k)
 	var alt := int(prog.get("lvl", 0))
 	var neu := clampi(lvl_fuer_zone(unlocked_zone) - 1, 0, MAX_LVL - 1)
 	if alt == neu:
@@ -21153,6 +21155,7 @@ func _clear_floss() -> void:
 		return
 	if draussen:
 		draussen.insel.roden()  # Update 166: Werft
+		draussen.spaet.dinge[25].fall.roden()  # Update 185: hier liegt der Mega-Baum
 	var ids := _clear_ids(FLOSS_POS, 7.0)
 	for i in ids:
 		t_state[i] = 2

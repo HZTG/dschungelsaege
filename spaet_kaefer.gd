@@ -233,7 +233,7 @@ func wo() -> Vector3:
 
 func ritt_x() -> Transform3D:
 	var p := wo()
-	return Transform3D(Basis(Vector3.UP, ry if zust == "rennt" else float(sp.ort(z).ry)), Vector3(p.x, main._ground_y(p, 0.0) if zust == "rennt" else 0.0, p.z))
+	return Transform3D(Basis(Vector3.UP, ry if zust == "rennt" else float(sp.ort(z).ry)), Vector3(p.x, 0.0, p.z))  # der Waldboden ist flach: so hüpft er weder auf Reiter noch auf Stämme
 
 
 func lauf(delta: float) -> void:
