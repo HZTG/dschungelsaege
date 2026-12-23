@@ -6536,6 +6536,7 @@ func _on_peer_connected(id: int) -> void:
 		funktionen.gitarre.an_neuen(id)
 		funktionen.team.an_neuen(id)  # Update 161
 		funktionen.kapitel.an_neuen(id)
+		funktionen.campfest.an_neuen(id)
 	if laster:
 		laster.an_neuen(id)  # Update 106
 	if trupp:
@@ -9588,6 +9589,7 @@ func req_prestige() -> void:
 		_set_carry_list(peer, [])
 	ship = {}
 	sync_ship.rpc(ship)
+	grossmomente.beenden()  # sonst stehen die Bäume mitten im Moment wieder da
 	new_season.rpc(season)
 	_clear_vulkan()  # Update 55: Lichtungen bleiben auch nach der neuen Saison frei
 	_clear_koenig()
@@ -11253,7 +11255,10 @@ func _selftest() -> void:
 		prog.hw[0].task = "faellen"
 		prog.hw[0].mood = 100.0
 		var hg54 := helfer_geld
-		await get_tree().create_timer(40.0).timeout
+		for w54 in 120:  # ein Träumer braucht länger als ein flinker Helfer
+			await get_tree().create_timer(1.0).timeout
+			if float(prog.get("post_earned", 0.0)) > 0.0 and helfer_geld > hg54:
+				break
 		if float(prog.get("post_earned", 0.0)) <= 0.0 or helfer_geld <= hg54:
 			fails.append("posten-geld %s %s" % [str(workers[0].get("state")) if workers.size() > 0 else "-", prog.hw[0]])
 		req_hw_post(0, Vector3.INF)

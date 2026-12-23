@@ -16,6 +16,7 @@ const MAX_ZONE := 25
 const WER := "user://netz_wer.txt"
 ## So müssen die Angaben aussehen, mit denen das Spiel gleich beim Laden rechnet (_passt). Eine Zahl über 0 ist die Obergrenze,
 ## [x] = beliebig viele wie x, [x, y] = genau diese zwei, {"*": x} = alle Werte wie x. Was fehlt, ist in Ordnung.
+const KAMMER := {"h": [1, 1, 1, 1], "s": 4, "z": ""}
 const FORM := {
 	"insel": {"teil": 5, "holz": 0, "schlag": 0, "farbe": 5, "bug": 3, "wer": {"*": 0}, "da": 1, "ziel": 20, "baum": 0, "scheit": 0, "feuer": [1, 1, 1], "licht": [1, 1, 1], "tanz": 1, "hallo": 1, "funde": [20], "luft": 3},
 	"runde": {"plan": [""], "an": [""], "ge": [""], "wild": 1},
@@ -26,6 +27,9 @@ const FORM := {
 	"tagding": {"tag": 0, "art": "", "x": 0, "z": 0, "r": 0, "vor": [""]},
 	"zeitkapsel": {"*": {"i": 5, "item": "", "text": "", "tag": 0, "zone": 0, "baeume": 0}},
 	"pakete": [{"id": 0, "von": "", "fuer": "", "item": "", "text": "", "farbe": 3}],
+	"tiefe": {"tag": 0, "dran": 5, "tief": 0, "fund": [""], "k": [KAMMER, KAMMER, KAMMER, KAMMER, KAMMER]}, "grossmom": {"t": 0, "letzt": "", "kommt": "", "n": {"*": 0}},
+	"haus": {"*": {"st": 3, "holz": 0, "m": {"*": 0}}},
+	"beute": {"*": {"a": [{"id": 0, "m": 24, "s": 4, "z": 0, "st": 0, "w": 0, "t": {"*": 0}}], "eq": 0, "n": 0, "opa_n": {"*": 0}}},
 }
 
 static var ordner := "user://kopien"
@@ -374,7 +378,7 @@ static func selbsttest() -> Array:
 			f.append("Weltkopie: Müll angenommen")
 	if not _passt({"insel": {"feuer": [1.0, 0, 0], "neu": "x"}, "eigene_lieder": [], "affendorf": {"hut": [-1, "Tom", 4.0]}}, FORM):
 		f.append("Weltkopie: gute Welt abgelehnt")
-	for x in [{"insel": {"feuer": 5}}, {"insel": {"teil": 99}}, {"insel": {"licht": [1]}}, {"runde": []}, {"stuehle": {"Tom": [1]}}, {"eigene_lieder": [{"n": [60, 2e9, 1]}]}, {"begl": {"Tom": 5}}, {"moosi": {"n": NAN}}]:
+	for x in [{"insel": {"feuer": 5}}, {"insel": {"teil": 99}}, {"insel": {"licht": [1]}}, {"runde": []}, {"stuehle": {"Tom": [1]}}, {"eigene_lieder": [{"n": [60, 2e9, 1]}]}, {"begl": {"Tom": 5}}, {"moosi": {"n": NAN}}, {"tiefe": {"k": []}}, {"beute": {"Tom": {"a": [{"m": 99}]}}}]:
 		if _passt(x, FORM):
 			f.append("Weltkopie: krumme Welt angenommen %s" % [x])
 	for d in _dateien():
