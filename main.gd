@@ -21530,6 +21530,8 @@ func ride_done() -> void:
 		minen2.lore_done()  # Update 67
 	elif ride_kind == "spaet":
 		draussen.spaet.fahrt_ende()  # Update 149
+	elif ride_kind == "pilz":
+		draussen.neu.teile.pilze.fahrt_ende()  # Update 168
 	elif ride_kind == "seil":
 		play_sfx("pop", null, -4.0, 0.9)
 		if is_instance_valid(rolle):
