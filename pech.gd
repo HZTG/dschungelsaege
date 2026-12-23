@@ -187,6 +187,6 @@ func posen() -> void:
 			rutscht.clear()
 			klecks_t = minf(klecks_t, 0.01)
 			pech_fx(p.peer_id, a)
-			await get_tree().create_timer({"torte": 0.5, "fisch": 0.6, "schale": 0.35}.get(a, 2.2)).timeout
+			await get_tree().create_timer({"torte": 0.5, "fisch": 1.6, "schale": 0.5}.get(a, 2.2)).timeout
 			Engine.time_scale = 1.0 if a == "affen" else 0.12  # langsam, sonst ist beim Knipsen alles vorbei
 			get_tree().create_timer(3.0, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)])

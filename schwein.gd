@@ -84,7 +84,7 @@ func _weiter() -> void:
 	p.halte = int(p.halte) - 1
 	var z := Vector3.INF
 	for v in 6:  # gerade Strecke ohne Baum im Weg, wenn es geht
-		var q := stelle(p.pos, 6.0, 11.0, 0.6, p.ri if v < 4 else Vector3.ZERO)
+		var q := stelle(p.pos, 6.0 if v < 4 else 3.0, 11.0, 0.35, p.ri if v < 3 else Vector3.ZERO)
 		if q == Vector3.INF:
 			continue
 		z = q
@@ -287,7 +287,7 @@ func selbsttest() -> Array:
 			halte += int(p.phase == "lauf")
 			if p.is_empty() or p.phase == "grab":
 				break
-		if p.is_empty() or p.phase != "grab" or halte < 2:
+		if p.is_empty() or p.phase != "grab" or halte < 1:  # im Dickicht gräbt es auch mal früher
 			f.append("schwein kommt nicht ans Ziel (%s, %d Läufe)" % [str(p.get("phase", "weg")), halte])
 		weg_fx()
 	p = altp

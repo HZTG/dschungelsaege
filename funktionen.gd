@@ -60,6 +60,7 @@ var affentheater: Node
 var affenbande: Node
 var waschbaer: Node
 var tierbuch: Node
+var wegvogel: Node          # fliegt voraus, statt "877 m südwestlich"
 var campmitte: Node         # Update 159: Ableger, Such-Pfahl, Camp-Farben, Vorher und heute
 var karaoke: Node           # Update 169 Spaß zusammen (Grundlage spassort.gd)
 var bowling: Node
@@ -112,7 +113,7 @@ func _ready() -> void:
 			["witzbaum", "res://witzbaum.gd", "WitzBaum"], ["spiegelteich", "res://spiegelteich.gd", "SpiegelTeich"], ["flasche", "res://flasche.gd", "FlaschenBach"], ["drachen", "res://drachen.gd", "DrachenBock"], ["schwein", "res://schwein.gd", "Schweinchen"],
 			["ruhebank", "res://ruhebank.gd", "RuheBank"], ["pech", "res://pech.gd", "Pech"], ["waldzufall", "res://waldzufall.gd", "WaldZufall"], ["mond", "res://mond.gd", "Mond"], ["abendfeuer", "res://abendfeuer.gd", "AbendFeuer"],
 			["momente", "res://momente.gd", "Momente"], ["lustig", "res://lustig.gd", "Lustig"], ["kapitel", "res://kapitel.gd", "Kapitel"], ["rueckkehr", "res://rueckkehr.gd", "Rueckkehr"],
-			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"],
+			["gerede", "res://gerede.gd", "Gerede"], ["gepaeck", "res://gepaeck.gd", "Gepaeck"], ["erklaer", "res://erklaer.gd", "Erklaer"], ["wegvogel", "res://wegvogel.gd", "WegVogel"],
 			["rueckspulen", "res://rueckspulen.gd", "Rueckspulen"],
 			["tagesding", "res://tagesding.gd", "Tagesding"], ["waldradio", "res://waldradio.gd", "WaldRadioLogik"], ["zeitkapsel", "res://zeitkapsel.gd", "ZeitkapselLogik"], ["pakete", "res://pakete.gd", "Packen"]]:  # Update 162
 		var n: Node = load(d[1]).new()
@@ -178,6 +179,8 @@ func ereignis(s: int, art: String) -> void:
 		taverne.ereignis(s, art)
 	if zonenleute:
 		zonenleute.ereignis(s, art)
+	if main.draussen:
+		main.draussen.neu.ereignis(s, art)  # Update 168: Wünsche am Zettelbaum
 
 
 ## Host: ein Baum ist gefällt (main._damage_tree)
@@ -189,6 +192,7 @@ func on_fell(s: int, idx: int) -> void:
 	main.draussen.spaet.fund.gefaellt(s, idx)  # Update 165: Spechte und Goldkäfer
 	affentheater.tat("baeume", main._pname(s), 1.0)
 	main.draussen.wald.on_fell(s, idx)  # Update 160: Regel der Zone, berühmte Riesen
+	main.draussen.neu.on_fell(s, idx)  # Update 168
 	team.quatsch.baum(s, int(main.t_size[idx]))
 	teamtag.baum(s, int(main.t_zone[idx]))  # Update 169
 
@@ -246,7 +250,18 @@ func spass_zu() -> Array:
 
 
 func spass_tipps() -> Array:
-	return SPASS_TIPPS.filter(func(t): return get(t[0]).offen()).map(func(t): return t[1])
+	var t: Array = SPASS_TIPPS.filter(func(t): return get(t[0]).offen()).map(func(t): return t[1])
+	if tagesding._da():  # Update 168
+		t.append("Tipp: Jeden Tag steht irgendwo im Camp etwas Komisches. Radio Wald verrät dir, wo.")
+	if pakete.offen():
+		t.append("Tipp: Am Packtisch packst du ein Geschenk ein und stellst es einem Freund vor die Hütte.")
+	if int(main.unlocked_zone) >= 4:
+		t.append("Tipp: Am Kapitel-Pfahl kannst du zurückspulen und sehen, wie euer Camp gewachsen ist.")
+	t.append("Tipp: Folge dem bunten Vogel, er kennt den Weg.")  # Update 169
+	t.append("Tipp: Im ruhigen Modus klaut dir kein Affe etwas. Du findest ihn in den Einstellungen.")
+	if main.mobile:
+		t.append("Tipp: Halte den Finger lange auf etwas, dann steht da, was es ist.")
+	return t
 
 
 ## Update 169: läuft gerade ein Spiel, bei dem [E] und Linksklick nur dorthin gehören? null = nein

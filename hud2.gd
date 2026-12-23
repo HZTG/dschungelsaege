@@ -432,7 +432,7 @@ func ruhe() -> bool:
 ## Maus drüber = Kärtchen. Im Spiel ist der Zeiger weg: [Alt] halten holt ihn her
 func _erklaeren() -> void:
 	if main.mobile:
-		if main.touch and (main.touch.erklaert or (karte and karte.visible)):
+		if main.touch and (main.touch.erklaert or main.touch.lang or (karte and karte.visible)):
 			_karte_zeigen(_unter_maus() if main.touch.erklaer_ort != Vector2.INF else [], main.touch.erklaer_ort)
 		return
 	var alt: bool = Input.is_action_pressed("namen") and main.overlay_kind == "" and not main.build_mode and get_window().has_focus()
