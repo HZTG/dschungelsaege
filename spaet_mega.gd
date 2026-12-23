@@ -646,7 +646,7 @@ func dauer(n: int) -> float:
 			continue
 		var x: Dictionary = T.ART[a]
 		var teile_: int = mini(8, 4 + 2 * (n - 1)) if a == "tier" else int(x.n)
-		var einer: float = float(x.sek) * 1.3 * arbeit(n) if x.has("sek") else float(x.get("schlag", 0)) * (1.25 if a == "saege" else 0.6)
+		var einer: float = float(x.sek) * 1.3 * arbeit(n) if x.has("sek") else float(x.get("schlag", 0)) * (1.25 if a == "saege" else 0.6) * arbeit(n)
 		var weg_: float = {"tier": 20.0, "keil": 24.0, "balken": 26.0, "stufe": 26.0}.get(a, 14.0)
 		var mal := 5 if a == "lift" else 1
 		sek += mal * (teile_ * einer / n + ceilf(float(teile_) / n) * weg_)
