@@ -7,6 +7,7 @@ extends Node
 ## - ecken.gd      Update 160: fünfzig geheime Orte in allen Zonen, Entdecker-Karte
 ## - grossmomente.gd    Update 165: seltene große Momente (Umzug der Tiere, Floß, Affe sein, winzig sein ...)
 ## - spaetzonen.gd Update 149: sechs große Entdeckungen in den Zonen 8 bis 23
+## - bahn.gd       Update 172: Waldbahn, Schienen legen, Zug, Kohle, Bahnhöfe
 ## - waldzonen.gd  Update 160: Eingänge, Ausguck mit Fernrohr, berühmte Riesen, Wetter, Lieder und Regeln der Zonen
 ## [E]-Ziele aller Teile heißen ["c3", teil, ...]: main ruft target/prompt/use hier auf.
 
@@ -20,6 +21,7 @@ var insel: Node                # Update 166: Werft, Winterinsel, Wrack, neue Run
 var wald: Node
 var ecken: Node
 var grossmomente: Node
+var bahn: Node                 # Update 172: Waldbahn
 const GLB := "res://models/draussen.glb"
 const TIPPS := [
 	"Tipp: Nach dem Mega-Baum baut ihr in der Werft am Nordufer ein eigenes Schiff. Jeder Stamm und jeder Hammerschlag zählt.",
@@ -69,6 +71,7 @@ func _ready() -> void:
 	insel = _teil("res://insel.gd", "Insel")
 	wald = _teil("res://waldzonen.gd", "Wald")
 	ecken = _teil("res://ecken.gd", "Ecken")
+	bahn = _teil("res://bahn.gd", "Bahn")
 	grossmomente = _teil("res://grossmomente.gd", "Grossmomente")
 	main.grossmomente = grossmomente
 
@@ -90,6 +93,7 @@ func bauen() -> void:
 	spaet.bauen()
 	insel.bauen()
 	wald.bauen()
+	bahn.bauen()
 
 
 ## Bäume und Gras wachsen nicht auf Außenposten, Wegweisern und dem Karawanen-Platz
