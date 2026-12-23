@@ -477,7 +477,12 @@ var spielzeit := 0.0
 
 
 func spot_pos() -> Vector3:
-	return anker_xf() * Vector3(-5.4, 0, 1.2)
+	return anker_xf() * Vector3(-6.6 if daheim() else -2.0, 0, 0)
+
+
+## Auf Tour steht kein Lagerfeuer in der Mitte, dafür liegt gleich dahinter das Rastlager: alles rückt näher an die Band
+func daheim() -> bool:
+	return anker_xf().origin.distance_to(main.FIRE_POS) < 3.0
 
 
 func _spot_bauen() -> void:
@@ -513,13 +518,13 @@ func _spot_bauen() -> void:
 	l.position.y = 1.0
 	spot.add_child(l)
 	spot.visible = false
-	spot.visible = false
 
 
 func _spot_tick(delta: float) -> void:
 	var an: bool = main.juke != null and not main.band_pause()
 	spot.visible = an and modus == ""
 	if spot.visible:
+		spot.global_position = spot_pos() + Vector3(0, 0.08, 0)
 		var t := Time.get_ticks_msec() * 0.001
 		var sc := 1.0 + sin(t * TAU * 1000.0 / maxf(150.0, main.juke.beat_ms)) * 0.08
 		spot_disc.scale = Vector3(sc, 1, sc)

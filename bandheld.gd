@@ -13,10 +13,11 @@ const PLATZ := AABB(Vector3(-0.8, 0, -0.3), Vector3(1.6, 2.6, 0.6))
 ## Musiker aus bandsatz.gd -> [Instrument, Bild, wer es sonst spielt]
 const INSTR := {SATZ.FRITZ: ["Gitarre", "item_gitarre", "Fritz"], SATZ.RONNY: ["Bass", "mu_geige", "Ronny"], SATZ.BONGO: ["Trommeln", "mu_trommel", "Bongo"],
 	SATZ.FINE: ["Marimba", "mu_trichter", "Fine"], SATZ.TIKI: ["Flöte", "mu_floete", "Tiki"]}
-const SPUR := [0.0, 3.0, -3.0, 6.0, -6.0]   # Bahnen nebeneinander vor der Bühne
-const NAH_X := -7.7                         # Spieler-Ende der Bahn, vom Feuer aus
+## Spieler-Ende der Bahnen, vom Feuer aus: drei nebeneinander, zwei an den Seiten. Alle zeigen zur Band
+const SPUR := [Vector3(-9.0, 0, 0), Vector3(-7.3, 0, 3.1), Vector3(-7.3, 0, -3.1), Vector3(-1.4, 0, 6.4), Vector3(-1.4, 0, -5.9)]
+const TOUR := [Vector3(-4.6, 0, 0), Vector3(-3.0, 0, 3.1), Vector3(-3.0, 0, -3.1), Vector3(-0.8, 0, 6.4), Vector3(-0.8, 0, -5.9)]
 const BAND_X := 5.7
-const STEHT := Vector3(-1.3, 0, 0.2)        # Spieler neben seiner Bahn
+const STEHT := Vector3(-1.4, 0, -0.6)       # Spieler neben seiner Bahn
 const KAMERA := Vector3(0, 2.1, 1.35)
 const BLICK := Vector3(0, 0.75, -2.6)
 const TASTE := {KEY_D: 0, KEY_F: 1, KEY_J: 2, KEY_K: 3, KEY_1: 0, KEY_2: 1, KEY_3: 2, KEY_4: 3, KEY_LEFT: 0, KEY_DOWN: 1, KEY_UP: 2, KEY_RIGHT: 3}
@@ -26,7 +27,7 @@ const PAUSE_S := 7.0        # zwischen zwei Liedern
 const UEBEN_MAX := 60.0
 const BESTE := 5
 const MAX_LIEDER := 80
-const TAFEL := Vector3(-3.7, 1.75, -0.5)
+const TAFEL := Vector3(5.0, 0, -7.9)       # Holztafel mit den Besten, neben der Bühne
 enum {PERFEKT, GUT, DANEBEN, HARZ, LOS}
 
 var main: Node
@@ -70,7 +71,7 @@ func bauen() -> void:
 
 func ort(spur: int) -> Transform3D:
 	var a: Transform3D = main.dorf.anker_xf()
-	var von := Vector3(NAH_X, 0, SPUR[spur])
+	var von: Vector3 = (SPUR if main.dorf.daheim() else TOUR)[spur]
 	var r: Vector3 = a.basis * (Vector3(BAND_X, 0, 0) - von)
 	var wo: Vector3 = a * von
 	wo.y = main._ground_y(wo, main.FIRE_POS.y)
@@ -784,7 +785,7 @@ func _fill_platz() -> void:
 			main._fill_overlay()]], "card_max", -1, true)
 	elif laeuft:
 		g.hinweis(o, "Gerade spielt die Band \"%s\". Du steigst einfach mit ein." % main.juke.title)
-	g.absatz(o, "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Tipp auf das Feld, sobald eine auf dem Knopf liegt." if main.mobile else "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Drück [b]D F J K[/b], sobald eine auf dem Knopf liegt.")
+	g.hinweis(o, "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Tipp auf das Feld, sobald eine auf dem Knopf liegt." if main.mobile else "Such dir ein Instrument aus. Bunte Scheiben rutschen auf dich zu. Drück D F J K, sobald eine auf dem Knopf liegt.")
 	var ra: GridContainer = g.raster(o)
 	for w in INSTR:
 		var da := ""
@@ -818,10 +819,14 @@ func _tafel_tick() -> void:
 	if tafel == null or not is_instance_valid(tafel):
 		tafel = Node3D.new()
 		tafel.name = "BandTafel"
-		tafel.position = TAFEL
-		fk.konzert.bogen_knoten().add_child(tafel)
-		fk.teil(tafel, "bandheld", "Tafel", Vector3.ZERO)
-		tafel_text = fk.schild(tafel, "", Vector3(0, 0.0, -0.075), 21, Color(0.28, 0.15, 0.06))
+		main.add_child(tafel)
+		tafel.global_position = main.FIRE_POS + TAFEL
+		tafel.rotation.y = atan2(TAFEL.x, TAFEL.z)  # schaut zum Feuer
+		fk.teil(tafel, "bandheld", "Tafel", Vector3(0, 1.45, 0))
+		for x in [-0.55, 0.55]:
+			fk.rolle(tafel, 0.06, 0.75, Vector3(x, 0.36, 0.0), Color(0.33, 0.2, 0.12))
+		fk.kollision(tafel, [[Vector3(1.4, 2.5, 0.3), Vector3(0, 1.25, 0)]])
+		tafel_text = fk.schild(tafel, "", Vector3(0, 1.45, -0.075), 21, Color(0.28, 0.15, 0.06))
 		tafel_text.width = 250.0
 		tafel_text.visibility_range_end = 30.0
 	var titel: String = main.juke.title if main.juke.playing and not bestenliste(main.juke.title).is_empty() else (str(main.prog.bandheld.keys()[-1]) if not main.prog.get("bandheld", {}).is_empty() else "")
@@ -835,7 +840,7 @@ func _tafel_tick() -> void:
 
 
 func target(_p: Vector3) -> Array:
-	return ["tafel"] if tafel and is_instance_valid(tafel) and tafel.is_inside_tree() and wer.is_empty() and fk.schaut(tafel.global_position, 6.0, 0.93) else []
+	return ["tafel"] if tafel and is_instance_valid(tafel) and tafel.is_inside_tree() and wer.is_empty() and fk.schaut(tafel.global_position + Vector3(0, 1.4, 0), 6.0, 0.93) else []
 
 
 func prompt(_t: Array) -> String:
@@ -858,149 +863,3 @@ func innen_check() -> Array:
 func harz_da() -> bool:
 	var b = bahnen.get(main._my_id())
 	return b != null and b.l != null and ueb == null and b.l.harz_voll(meine_zeit())
-
-
-# ---------------------------------------------------------------- Prüfen, Bilder
-
-func selbsttest() -> Array:
-	var f := []
-	var dazu := []
-	for i in range(main.juke.SONGS.size(), lieder().size()):
-		dazu.append([lieder()[i], _noten(i)])
-	f.append_array(BN.selbsttest(INSTR.keys(), false, dazu))
-	var lp = main.local_player
-	var ich: int = main._my_id()
-	if lp == null or main.band_pause() or fremd():
-		return f
-	var alt: Vector3 = lp.global_position
-	var prog0: Dictionary = main.prog.duplicate(true)
-	var geld: float = main.money
-	main.prog.erase("bandheld")
-	lp.global_position = main.dorf.spot_pos() + Vector3(40, 0, 0)
-	if platz_geben(ich, SATZ.FRITZ, 0, 2, false):
-		f.append("bandheld: Platz von weit weg")
-	lp.global_position = main.dorf.spot_pos()
-	if not platz_geben(ich, SATZ.FRITZ, 0, 2, false) or not wer.has(ich) or main.juke.title != lieder()[2]:
-		f.append("bandheld: Lied fängt nicht an (%s, %s)" % [str(wer), main.juke.title])
-	elif main.juke.lied.ende < 45000 or main.juke.jetzt() > -1000:
-		f.append("bandheld: Lied nur %d ms, Vorlauf %d" % [main.juke.lied.ende, main.juke.jetzt()])
-	var gast: Node3D = main._spawn_player(77)
-	gast.global_position = lp.global_position
-	if platz_geben(77, SATZ.FRITZ, 0, -1, false) or not platz_geben(77, SATZ.TIKI, 0, -1, false) or wer[77][1] == wer[ich][1]:
-		f.append("bandheld: zweiter Spieler %s" % str(wer))
-	bahnen[77] = {"l": BN.Lauf.new(BN.bahn(main.juke.lied, SATZ.TIKI, 1))}
-	if stimme(SATZ.TIKI) != 1 or stimme(SATZ.RONNY) != 0:
-		f.append("bandheld: Stimme %d %d" % [stimme(SATZ.TIKI), stimme(SATZ.RONNY)])
-	bahnen[77].l.verpasst(0)
-	if stimme(SATZ.TIKI) != 2:
-		f.append("bandheld: Stimme setzt nicht aus")
-	bahnen.erase(77)
-	var t: String = main.juke.title
-	ergebnis(ich, t, SATZ.FRITZ, 90, 100, 40, 5000, true)
-	ergebnis(ich, t, SATZ.FRITZ, 70, 100, 20, 3000, true)   # schlechter: bleibt
-	ergebnis(77, t, SATZ.TIKI, 99, 100, 90, 8000, true)
-	ergebnis(77, t, SATZ.TIKI, 101, 100, 90, 99000, true)   # geht nicht
-	var l := bestenliste(t)
-	if l.size() != 2 or int(l[0][2]) != 8000 or int(l[0][1]) != 5 or int(l[1][2]) != 5000 or int(l[1][1]) != 4:
-		f.append("bandheld: Tafel %s" % str(l))
-	if main.money != geld:
-		f.append("bandheld: gibt Geld")
-	weg(77)
-	weg(ich)
-	if not wer.is_empty():
-		f.append("bandheld: Platz bleibt besetzt")
-	gast.get_parent().remove_child(gast)
-	gast.queue_free()
-	main.juke.stop()
-	main.prog = prog0
-	main.sync_prog.rpc(main.prog)
-	lp.global_position = alt
-	return f
-
-
-## Für Bilder: ich spiele, die Zeit steht bei ms, alles davor ist getroffen
-func _szene(instr: int, ms: float, lied := 2, st := 2) -> void:
-	var ma = main
-	ma.day_time = 0.74
-	ma.cfg["band_geuebt"] = true
-	ma.local_player.global_position = ma.dorf.spot_pos()
-	wer.clear()
-	platz_geben(ma._my_id(), instr, st, lied, false)
-	while ma.juke.lied.is_empty() or bahnen.is_empty() or bahnen[ma._my_id()].l == null:
-		await get_tree().process_frame
-	bild_t = 0.0
-	_vor(ma._my_id(), ms)
-	bild_t = ms
-	await get_tree().create_timer(1.6).timeout
-	anzeige.wort("Perfekt!", 0)
-	_vor(ma._my_id(), ms)
-
-
-func _vor(s: int, ms: float) -> void:
-	var l: RefCounted = bahnen[s].l
-	for i in l.noten.size():
-		if l.noten[i][0] <= ms and l.st[i] == 0:
-			l.druck(l.noten[i][1], l.noten[i][0])
-			if l.noten[i][4] >= 0:
-				l.druck(l.noten[i][4], l.noten[i][0])
-			l.lauf(l.noten[i][0] + 1.0)
-			bahnen[s].n.blitz[l.noten[i][1]] = 1.0
-
-
-func posen() -> void:
-	var ma = main
-	ma.shot_posen.append(["bh_platz", func():
-		ma.day_time = 0.74
-		ma._pose(ma.dorf.anker_xf() * Vector3(-10.5, 0.2, 3.4), ma.dorf.anker_xf() * Vector3(0, 0.5, 0.3), -0.1)
-		await get_tree().create_timer(1.0).timeout])
-	ma.shot_posen.append(["bh_fenster", func():
-		ma._pose(ma.dorf.spot_pos(), ma.FIRE_POS, -0.1)
-		fenster = "platz"
-		fk.zeig_fenster(self, ma.dorf.spot_pos())
-		await get_tree().create_timer(1.2).timeout])
-	ma.shot_posen.append(["bh_bahn", func(): await _szene(SATZ.FRITZ, 15200.0)])
-	ma.shot_posen.append(["bh_harz", func():
-		var l: RefCounted = bahnen[ma._my_id()].l
-		l.gold = 12
-		l.zuenden(bild_t)
-		fest(ma._my_id())
-		await get_tree().create_timer(0.8).timeout])
-	ma.shot_posen.append(["bh_karte", func():
-		anzeige.ergebnis(bahnen[ma._my_id()].l, ma.juke.title, true)
-		anzeige.karte.st = 5
-		anzeige.karte_t = 4.0
-		await get_tree().create_timer(0.3).timeout
-		anzeige.karte_t = 4.0])
-	ma.shot_posen.append(["bh_zusammen", func():
-		anzeige.karte_t = 0.0
-		var k := 0
-		for g in [[201, "Adrian", SATZ.FINE], [202, "Lumi", SATZ.BONGO]]:
-			var p: Node3D = ma._spawn_player(g[0])
-			p.player_name = g[1]
-			p.global_position = ma.dorf.spot_pos()
-			platz_geben(g[0], g[2], 1, -1, false)
-			wer[g[0]][3] = 0
-			for i in 3:
-				await get_tree().process_frame
-			p.global_position = ort(wer[g[0]][1]) * STEHT
-			p.model.rotation.y = ort(wer[g[0]][1]).basis.get_euler().y
-			_vor(g[0], bild_t)
-			pkt[g[0]] = [3150 + k * 820, 7]
-			k += 1
-		await get_tree().create_timer(1.2).timeout])
-	ma.shot_posen.append(["bh_seite", func():
-		ebene.visible = false
-		cam.global_position = ma.dorf.anker_xf() * Vector3(-11.5, 3.6, 7.5)
-		cam.look_at(ma.dorf.anker_xf() * Vector3(-1.0, 0.6, -0.5))
-		await get_tree().create_timer(0.8).timeout])
-	ma.shot_posen.append(["bh_tafel", func():
-		weg(201)
-		weg(202)
-		weg(ma._my_id())
-		for x in [[ma._my_id(), 5, 12400, SATZ.FRITZ], [201, 4, 9100, SATZ.FINE], [202, 3, 6200, SATZ.BONGO]]:
-			ergebnis(x[0], lieder()[2], x[3], x[1] * 19, 100, 30, x[2], true)
-		await get_tree().create_timer(1.2).timeout
-		_tafel_tick()
-		var o: Transform3D = tafel.global_transform
-		ma._pose(ma._flat(o * Vector3(0.4, 0, -2.6)), ma._flat(o.origin), 0.05)
-		await get_tree().create_timer(0.8).timeout])

@@ -219,6 +219,8 @@ func fill() -> void:
 		main.open_overlay("")
 		frei = true
 		main.notify_local("Frei spielen: Tipp auf die Akkorde." if main.mobile else "Frei spielen: Tasten 1 bis 6 sind Akkorde.")]], "card", -1, true)
+	if main.dorf and main.local_player.global_position.distance_to(main.dorf.spot_pos()) < 14.0:  # Update 184
+		main.guistil.kachel(main.overlay_body, "band", main.guistil.GOLD, "Mit der Band spielen", "Stell dich an die Notenbahn. Bunte Scheiben zeigen dir jeden Ton.", [["Hin da!", true, fk.bandheld.oeffnen]], "card", -1, true)
 	main.lieder_liste("Spielen", spiele)
 
 

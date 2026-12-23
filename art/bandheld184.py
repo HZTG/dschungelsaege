@@ -14,7 +14,7 @@ random.seed(184)
 WL = mat("WoodLight", (0.8, 0.58, 0.35)); WM = mat("WoodMid", (0.5, 0.32, 0.19)); WD = mat("WoodDark", (0.33, 0.2, 0.12)); RINDE = mat("Rinde", (0.36, 0.23, 0.14)); PERL = mat("Perlmutt", (0.93, 0.88, 0.76))
 GOLD = mat("Gold", (0.95, 0.74, 0.25), 0.4, 0.4); LICHTH = mat("HolzHell", (0.93, 0.78, 0.55)); LAUB = mat("Laub", (0.38, 0.62, 0.25))
 FARBEN = [mat("BahnLila", (0.62, 0.4, 0.88)), mat("BahnTuerkis", (0.16, 0.74, 0.72)), mat("BahnKoralle", (0.98, 0.48, 0.4)), mat("BahnLimette", (0.68, 0.84, 0.24))]
-GLUT = mat("GoldNote", (1.0, 0.8, 0.24), emit=(0.35, 0.22, 0.03)); HARZ = mat("HarzGlow", (1.0, 0.62, 0.12), emit=(0.6, 0.3, 0.03)); GLASM = mat("GlasRand", (0.75, 0.9, 0.88), 0.1, 0.2)
+GLUT = mat("GoldNote", (1.0, 0.6, 0.06), emit=(0.22, 0.11, 0.0)); HARZ = mat("HarzGlow", (0.95, 0.42, 0.04), emit=(0.35, 0.12, 0.0)); GLASM = mat("GlasRand", (0.75, 0.9, 0.88), 0.1, 0.2)
 X = [-0.57, -0.19, 0.19, 0.57]
 L = 4.6
 out = []
@@ -68,7 +68,7 @@ s.append(glied([(0, 0, 0), (0, 0, -0.5)], [0.05, 0.06], WD, 6)); s.append(cyl(0.
 N(s, "Glas")
 N([cyl(0.125, 0.42, (0, 0, 0.21), HARZ, 12)], "Harz")
 
-# ---------------------------------------------------------------- Tafel am Konzert-Bogen: Bestenliste, Mitte bei 0, 1,2 x 1,6
+# ---------------------------------------------------------------- Holztafel neben der Bühne (Pfosten baut bandheld.gd): Bestenliste, Mitte bei 0, 1,2 x 1,6
 s = [box((1.2, 0.07, 1.6), (0, 0, 0), WD, 0.02), box((1.04, 0.09, 1.42), (0, 0.005, -0.02), LICHTH, 0.01), box((1.36, 0.12, 0.12), (0, 0, 0.84), WL, 0.03)]
 for q in (-1, 1): s.append(glied([(q * 0.6, 0, -0.82), (q * 0.63, 0, 0.0), (q * 0.6, 0, 0.86)], [0.05, 0.045, 0.05], RINDE, 6))
 s += [cyl(0.17, 0.06, (0, 0.03, 0.98), RINDE, 12, rot=(pi / 2, 0, 0)), cyl(0.145, 0.08, (0, 0.03, 0.98), GOLD, 12, rot=(pi / 2, 0, 0))]

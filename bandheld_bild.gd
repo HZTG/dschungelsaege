@@ -104,7 +104,7 @@ func _draw() -> void:
 	elif l == null and b.ueb == null:
 		_text(tr("Gleich geht es los!"), Vector2(g.x * 0.5, g.y * 0.24), 34, CREME, true)
 	if not b.main.mobile:
-		var hilfe := tr("[D] [F] [J] [K] spielen    [Leertaste] Harz anzünden    [E] Aufhören")
+		var hilfe := tr("D F J K spielen     Leertaste zündet das Harz     E hört auf")
 		_text(hilfe, Vector2(g.x * 0.5, g.y - 14.0), 17, Color(CREME, 0.85), true)
 
 
