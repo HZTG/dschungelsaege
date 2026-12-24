@@ -412,7 +412,7 @@ func ablade_fx(z: int, n: int) -> void:
 	if d.headless() or not knoten.has(z):
 		return
 	var t: Transform3D = knoten[z].node.global_transform
-	main.play_sfx("klack", t * STAPEL, -4.0, 0.9)
+	main.play_sfx("kiste", t * STAPEL, -8.0, 0.9)
 	main.chips(t * (STAPEL + Vector3(0, 1.2, 0)), Color(0.8, 0.6, 0.35), 6 * n)
 
 

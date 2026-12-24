@@ -47,7 +47,7 @@ func _tueren(delta: float) -> void:
 		t.offen = move_toward(t.offen, 1.0 if auf else 0.0, delta * 2.2)
 		if auf != t.auf:
 			t.auf = auf
-			main.play_sfx("creak", t.blatt.global_position, -10.0, 1.2 if auf else 1.0)
+			main.play_sfx("tuer", t.blatt.global_position, -16.0, 1.2 if auf else 1.0)
 		t.blatt.rotation.y = -PI * 0.5 * smoothstep(0.0, 1.0, t.offen)
 		t.form.disabled = auf
 		t.klingel.rotation.z = sin(jetzt * 0.03) * 0.35 * clampf((float(ab.get(i, [0, 0])[0]) - jetzt) / 1500.0, 0.0, 1.0)

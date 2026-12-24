@@ -139,7 +139,7 @@ func geschenk(peer: int) -> void:
 		g.queue_free()
 		if is_instance_valid(p):
 			main.confetti_at(p.global_position + Vector3(0, 2.0, 0))
-			main.play_sfx("klatsch", p.global_position, -4.0)
+			main.play_sfx("applaus", p.global_position, -4.0)
 			_akkord_klang(p, 0))
 
 
@@ -617,7 +617,7 @@ func selbsttest() -> Array:
 	if preis() < 100.0:  # Preis bleibt stehen, auch wenn spätere Zonen offen sind (Zone 8: vorher 1,2 Geld)
 		f.append("gitarre fast geschenkt: %s" % preis())
 	main.unlocked_zone = uz
-	var lied := SATZ.packen(main.juke.text_notes(main.juke.SONGS[0].n, 150.0))
+	var lied := SATZ.packen(main.juke.text_notes(main.juke.SONGS[0].n, main.juke.SONGS[0].bpm))
 	main.hotbar.hand[1] = ITEM
 	if loslegen(1, "Test", lied) == "" or not spieler.is_empty():
 		f.append("gitarre ohne Besitz gespielt")
@@ -676,7 +676,7 @@ func innen_check() -> Array:
 ## --spass=gitarre
 func posen() -> void:
 	var ma = main
-	var lied := func(t: String): return ma.juke.SATZ.lesen(FileAccess.get_file_as_bytes("res://lieder/%s.mid" % t))
+	var lied := func(so: Dictionary): return ma.juke.text_notes(so.n, so.bpm)
 	var geben_still := func():
 		_merken(fk.ich(), true, 3)
 		ma.hotbar.inventar(ma.my_inv, {})
@@ -694,7 +694,7 @@ func posen() -> void:
 			ma.hotbar.wahl = ma.hotbar.platz_von(ITEM)
 			await get_tree().create_timer(0.6).timeout
 			if not spieler.has(1):
-				loslegen(1, "Jingle Bells", SATZ.packen(lied.call("Jingle_Bells")))
+				loslegen(1, ma.juke.SONGS[0].t, SATZ.packen(lied.call(ma.juke.SONGS[0])))
 			await get_tree().create_timer(1.4 + k * 0.37).timeout])
 	var aussen := Camera3D.new()
 	for k in [["vorn", Vector3(0.6, 1.5, -2.6)], ["links", Vector3(-2.2, 1.5, -1.6)], ["rechts", Vector3(2.4, 1.6, -0.8)], ["laufen", Vector3(0.9, 1.4, -2.8)], ["ruecken", Vector3(0.8, 1.7, 2.6)], ["holz", Vector3(1.8, 1.7, 2.2)]]:
@@ -712,7 +712,7 @@ func posen() -> void:
 			aussen.make_current()
 			await get_tree().create_timer(0.6).timeout
 			if not k[0] in ["ruecken", "holz"] and not spieler.has(1):
-				loslegen(1, "Jingle Bells", SATZ.packen(lied.call("Jingle_Bells")))
+				loslegen(1, ma.juke.SONGS[0].t, SATZ.packen(lied.call(ma.juke.SONGS[0])))
 			var t := 0.0
 			while t < 1.6:
 				if k[0] == "laufen":
@@ -741,7 +741,7 @@ func posen() -> void:
 			if ma.local_player.cam:
 				ma.local_player.cam.make_current()
 			if not ma.juke.playing or ma.juke.auto:
-				ma.play_song("Jingle Bells", lied.call("Jingle_Bells"), "Test")
+				ma.play_song(ma.juke.SONGS[0].t, lied.call(ma.juke.SONGS[0]), "Test")
 			await get_tree().create_timer(0.7).timeout
 			var o: Vector3 = ma.dorf.plaetze()["tiki" if k == "pause" else k]
 			ma._pose(o.lerp(feuer, 0.42), o, -0.12)

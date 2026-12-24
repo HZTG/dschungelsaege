@@ -202,7 +202,7 @@ func abladen_fx(i: int, n: int, von: Vector3) -> void:
 		tw.tween_method(func(t: float): l.global_position = a.lerp(mitte, t).lerp(mitte.lerp(ziel_p, t), t), 0.0, 1.0, 0.6)
 		tw.tween_callback(func():
 			l.queue_free()
-			main.play_sfx("klack", ziel_p, -6.0, 0.8 + randf() * 0.3))
+			main.play_sfx("kiste", ziel_p, -10.0, 0.8 + randf() * 0.3))
 
 
 @rpc("authority", "call_local", "reliable")

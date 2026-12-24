@@ -167,7 +167,7 @@ func aus_fx(d: int, punkte: int, n: String) -> void:
 	if f.headless or node == null or punkte < 0 or not fk.nah(f.node, 40.0):
 		return
 	main.float_text(f.welt(ORTE[d] + Vector3(0, 2.6, 0)), tr("%s: %d Punkte") % [n, punkte], Color(1, 0.88, 0.45), 80)
-	main.play_sfx("klatsch" if punkte > 50 else "kicher", f.welt(ORTE[d]))
+	main.play_sfx("applaus" if punkte > 50 else "kicher", f.welt(ORTE[d]))
 	for x in fans:
 		x["freut"] = 2.5
 

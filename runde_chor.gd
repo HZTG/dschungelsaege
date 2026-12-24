@@ -11,11 +11,12 @@ const DACH := 2.43
 const KOPF := 0.8             # Größe eines Kopfes (Modell 1,5 m)
 const SITZ := [Vector3(1.47, 0, 0), Vector3(0, 0, 0), Vector3(-1.47, 0, 0), Vector3(0.78, 1.2, 0), Vector3(-0.78, 1.2, 0), Vector3(0, 2.86, 0)]
 const MINI := 0.6             # so groß ist ein Andenken
-const LIED := [0, 2, 4, 0, 0, 2, 4, 0, 4, 5, 7, 4, 5, 7, 7, 9, 7, 5, 4, 0, 7, 9, 7, 5, 4, 0, 0, -5, 0, 0, -5, 0]     # "Bruder Jakob"
-const DAUER := [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 2, 0.5, 0.5, 0.5, 0.5, 1, 1, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 2, 1, 1, 2]
+## Update 187: eigener Kanon. Vier Zeilen zu acht Schlägen, alle über denselben Akkorden (C C F F C G G C), darum passen sie übereinander
+const LIED := [4, 7, 9, 5, 4, 2, -1, 0, 12, 12, 9, 7, 11, 14, 12, 7, 9, 7, 4, 5, 7, 9, 5, 4, 2, 4, 5, 2, 4, 0, 0, 5, 5, 0, -5, 0]
+const DAUER := [1, 1, 1, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1, 0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1, 1, 2, 1]
 const TAKT := 0.42
 const EINSATZ := 8.0          # Schläge, bis die nächste Stimme dazukommt
-const LAGE := [0, -12, 12, 0, 12, 7]
+const LAGE := [0, -12, 12, 0, 12, -12]
 
 var main: Node
 var runde: Node               # runde.gd

@@ -61,11 +61,11 @@ class Schatz extends "res://ecke.gd":
 			for i in 3:
 				funken(Vector3(-0.5 + i * 0.5, 0.4, 0), Color(0.5, 0.35, 0.22), 18)
 			if int(d[0]) >= 3:
-				ton("creak", mitte(), 2.0, 1.1)
+				ton("tuer", mitte(), -4.0, 1.1)
 		else:
 			sagen(ZETTEL[nr % ZETTEL.size()], Vector3(0, 2.6, 0), 5.0)
 			spaeter(2.0, func():
-				ton("coin", mitte(), 2.0)
+				ton("geldregen", mitte(), 6.0)
 				for i in 4:
 					funken(Vector3(0, 1.0, 0), Color(1.0, 0.8, 0.25), 20))
 
@@ -167,7 +167,7 @@ class Lager extends "res://ecke.gd":
 	func fx(was: String, d: Array) -> void:
 		if was == "brief":
 			an_t = 45.0
-			ton("zisch", welt(Vector3(0.3, 0.3, -0.6)), -2.0, 0.8)
+			ton("dampf", welt(Vector3(0.3, 0.3, -0.6)), 2.0, 1.2)
 			ton("schelle", welt(Vector3(0.3, 1.0, -0.6)), -4.0, 0.7)
 			funken(Vector3(0.3, 0.5, -0.6), Color(1.0, 0.6, 0.2), 20)
 			return

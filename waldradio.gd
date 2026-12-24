@@ -188,7 +188,7 @@ func sendung(l: Array) -> void:
 	if not headless and node.visible:
 		lampe.material_override = lampe_an
 		for i in 3:
-			get_tree().create_timer(0.22 * i).timeout.connect(func(): main.play_sfx("ping", node.global_position + Vector3(0, 1.5, 0), 0.0, [1.0, 1.26, 1.5][i]))
+			get_tree().create_timer(0.22 * i).timeout.connect(func(): main.play_sfx("spieluhr", node.global_position + Vector3(0, 1.5, 0), 0.0, [1.0, 1.26, 1.5][i]))
 
 
 # ---------------------------------------------------------------- Ablauf

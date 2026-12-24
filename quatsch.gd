@@ -52,25 +52,6 @@ func _init() -> void:
 	process_physics_priority = 50  # nach den Figuren: der Reiter sitzt genau auf dem Träger
 
 
-func bauen() -> void:
-	if not headless:
-		main.sfx["pfiff"] = main._wav(_pfiff(22050), 22050)
-
-
-## Zwei-Finger-Pfiff: kurz hoch, dann lang und trillernd
-func _pfiff(rate: int) -> PackedFloat32Array:
-	var out := PackedFloat32Array()
-	var ph := 0.0
-	var n := int(rate * 0.95)
-	for i in n:
-		var t := float(i) / rate
-		var f: float = 1500.0 + 1300.0 * smoothstep(0.0, 0.16, t) if t < 0.24 else 2100.0 + 900.0 * smoothstep(0.28, 0.5, t) + 60.0 * sin(t * TAU * 24.0)
-		var a: float = smoothstep(0.0, 0.02, t) * (1.0 if t < 0.2 else (0.0 if t < 0.27 else smoothstep(0.27, 0.3, t))) * smoothstep(0.95, 0.75, t)
-		ph += f / rate
-		out.append((sin(ph * TAU) * 0.7 + sin(ph * TAU * 2.0) * 0.14 + randf_range(-0.05, 0.05)) * a * 0.8)
-	return out
-
-
 # ================================================================ Schalter
 
 func aus(name: String) -> bool:
@@ -788,7 +769,7 @@ func _hand_pose(p: Node3D, d: Dictionary, t: float) -> void:
 		d.n = i
 		if not headless and q and p.peer_id < q.peer_id:
 			var mitte: Vector3 = (p.global_position + q.global_position) * 0.5 + Vector3(0, 1.5, 0)
-			main.play_sfx("slap" if main.sfx.has("slap") else "klack", mitte, 2.0, 1.0 + 0.15 * i)
+			main.play_sfx("slap" if main.sfx.has("slap") else "klatsch", mitte, 2.0, 1.0 + 0.15 * i)
 			main.chips(mitte, Color(1, 0.85, 0.35), 10 + 10 * i)
 			if i == 2:
 				main.float_text(mitte + Vector3(0, 0.9, 0), "TEAM!", Color(1, 0.9, 0.4), 84)
@@ -967,7 +948,7 @@ func beutel_fx(s: int, k: String) -> void:
 	var o := beutel_ort(k)
 	pfaehle[k].b.visible = false
 	main.confetti_at(o)
-	main.play_sfx("coin", o, 0.0, 0.9)
+	main.play_sfx("geldregen", o, 4.0, 0.9)
 	main.play_sfx("pop", o, 0.0, 0.7)
 
 

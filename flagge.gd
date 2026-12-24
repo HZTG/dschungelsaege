@@ -103,7 +103,7 @@ func hissen_fx(an: bool) -> void:
 		return
 	_bild()
 	var m: Vector3 = main.FLAG_POS
-	main.play_sfx("fanfare" if an else "klack", m + Vector3(0, 3, 0), 0.0)
+	main.play_sfx("fanfare" if an else "stoff", m + Vector3(0, 3, 0), 0.0)
 	if not an:
 		return
 	for t in traeger:

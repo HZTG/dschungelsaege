@@ -163,14 +163,14 @@ const BUCH := [
 	 ["Neue Freunde", "Wer neu dazukommt, bekommt von Opa ein kleines Geschenk."],
 	 ["Fehlerbericht", "Geht das Spiel einmal einfach aus, kannst du beim nächsten Start einen Bericht kopieren. Verschickt wird nichts."],
 	 ["Goldener Umriss", "Was golden leuchtet, benutzt [E]. So siehst du vorher, was passiert."],
-	 ["Fenster-Looks", "Einstellungen, Reiter Grafik: Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold."],
+	 ["Fenster-Looks", "Einstellungen, Reiter Anzeige: Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold."],
 	 ["Englisch", "In den Einstellungen stellst du die Sprache um. Jeder Mitspieler hat seine eigene."],
 	 ["Wunder wecken", "Ab Zone 14 schläft in jeder Zone ein Wunder. Fäll dort Bäume, dann weck es mit [E]. Jedes hilft euch für immer."],
 	 ["Schönere Häuser", "Papiermühle, Ruhmeshalle, Badehaus und Harz-Küche sind frisch gebaut. In der Ruhmeshalle stehen eure Rekorde."],
 	 ["Satteres Hacken", "Die Kerbe wächst da, wo du stehst. Knackt der Baum und neigt sich, fällt er gleich."],
 	 ["Neue Wälder", "Jede Zone hat eigene Bäume, eigenes Licht und etwas Besonderes zum Entdecken. Schau dich um!"],
 	 ["Neue Fenster", "Preise, Knöpfe und Reiter sehen jetzt überall gleich aus. Bücher haben vorne ein Verzeichnis zum Anklicken."],
-	 ["Anzeige", "Alles passt sich deinem Bildschirm an. Zu klein oder zu groß? Einstellungen, Reiter Grafik."]],
+	 ["Anzeige", "Alles passt sich deinem Bildschirm an. Zu klein oder zu groß? Einstellungen, Reiter Anzeige."]],
 ]
 ## Update 151, nur am Handy: vier Schritte vorweg, ein eigener erster Baum-Satz und ein eigenes Kapitel vorne im Buch
 const HANDY_SCHRITTE := [
@@ -1218,7 +1218,7 @@ func _lehr_wurf(m: Vector3) -> void:
 		l.rotation.x += 0.12, 0.0, 1.0, 0.7)
 	tw.tween_callback(func():
 		l.queue_free()
-		main.play_sfx("klack", z, -10.0, 0.9))
+		main.play_sfx("kiste", z, -14.0, 0.9))
 
 
 # ================================================================ Tipps-Pult und Buch
@@ -1260,7 +1260,7 @@ func oeffnen() -> void:
 	main.open_overlay("tippbuch")
 	aktiv = true
 	_buch_bauen()
-	main.play_sfx("creak", null, -8.0, 1.6)
+	main.play_sfx("papier", null, -8.0, 0.8)
 
 
 func _seiten() -> void:
@@ -1551,7 +1551,7 @@ func blaettern(d: int) -> void:
 	var neu := clampi(spread + d, 0, max_spread())
 	if neu == spread or flip or (vp_l == null and handy_blatt == null):
 		return
-	main.play_sfx("pop", null, -10.0, 1.6 if d > 0 else 1.4)
+	main.play_sfx("papier", null, -6.0, 1.0)
 	if handy_blatt:
 		spread = neu
 		_handy_seite()

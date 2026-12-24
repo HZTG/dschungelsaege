@@ -394,7 +394,7 @@ func use(t: Array) -> void:
 		return
 	if bool(e.schloss) and schluessel() <= 0:
 		main.notify_local("Verschlossen! Schlüssel stecken in Holzkisten, Laubhaufen und Erzfelsen.")
-		main.play_sfx("klack")
+		main.play_sfx("kiste", null, -4.0)
 		return
 	req_oeffnen.rpc_id(1, int(t[2]))
 

@@ -161,7 +161,7 @@ func _opa(delta: float, lp: Vector3) -> void:
 	if opa_blase == null:
 		opa_blase = fk.blase(opa, 2.75)
 	if opa_text.is_empty():
-		if abend() and opa_nacht != nacht() and lp.distance_to(opa.global_position) < 9.0 and main.overlay_kind == "":
+		if abend() and opa_nacht != nacht() and lp.distance_to(opa.global_position) < 9.0 and main.overlay_kind == "" and not fk.bandheld.spiele:
 			opa_nacht = nacht()
 			opa_text = opa_stueck(nacht())
 			opa_t = 0.0
@@ -180,7 +180,7 @@ func _opa(delta: float, lp: Vector3) -> void:
 		opa_blase.text = opa_text[i]
 		opa_blase.visible = true
 		main.geschichten.opa_lbl.visible = false
-		main.play_sfx("pop", opa.global_position, -8.0, 0.55)
+		main.play_sfx("ausruf", opa.global_position, -5.0, 0.8)
 		if i == 1:
 			main.notify_local(tr("Opa Ewald: ") + opa_text[1])
 	opa.rotation.z = sin(opa_t * 5.0) * 0.03 * maxf(0.0, 1.0 - fposmod(opa_t, OPA_SATZ) / 3.0)  # wackelt beim Reden
@@ -502,7 +502,7 @@ func brief_da(b: Array, beilage: String) -> void:
 		return
 	brief_jetzt = [str(b[0]), str(b[1]), beilage]
 	fenster = "brief"
-	main.play_sfx("pop", null, -4.0, 1.3)
+	main.play_sfx("papier", null, 0.0, 1.0)
 	fk.oeffnen(self, main.dorf.POST_POS)
 
 

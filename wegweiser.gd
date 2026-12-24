@@ -232,7 +232,7 @@ func losfahren(von: Dictionary, nach: Dictionary) -> void:
 	var sag := -clampf(dist * 0.12, 12.0, 70.0)  # negativ: Bogen nach oben, über die Baumkronen
 	fahrt = {"b": b, "dir": main._flat(b - a).normalized()}
 	main._ride_start("ww", a, b, dur, sag)
-	main.play_sfx("creak", null, -4.0, 1.3)
+	main.play_sfx("tuer", null, -10.0, 1.3)
 	fahrt_fx.rpc(main._my_id(), a, b, dur, sag)
 
 
@@ -241,7 +241,7 @@ func _landen() -> void:
 	lp.global_position = fahrt.b + fahrt.dir * 1.2 + Vector3(0, 0.1, 0)
 	lp.velocity = Vector3.ZERO
 	main.chips(lp.global_position + Vector3(0, 0.5, 0), Color(0.85, 0.7, 0.45), 14)
-	main.play_sfx("klack", null, -4.0, 0.8)
+	main.play_sfx("plumps", null, -6.0, 0.8)
 	fahrt = {}
 
 

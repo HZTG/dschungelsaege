@@ -176,7 +176,7 @@ func freude_fx(art: String, i: int) -> void:
 	f.ruf = 4.5
 	f.blase.text = fk.tierfutter.spruch(art, i % 3)
 	art = f.n.art
-	main.play_sfx("quiek" if art in ["pingu", "schnabi", "kueken"] else "quak", f.n.global_position, -3.0, {"kueken": 1.5, "troedel": 0.5, "strauss": 0.8}.get(art, 1.2))
+	main.play_sfx({"kueken": "kueken", "pingu": "quiek", "schnabi": "ente", "troedel": "grunz", "strauss": "huhn"}.get(art, "kapi"), f.n.global_position, -3.0, {"pingu": 0.8, "troedel": 0.7, "strauss": 0.75}.get(art, 1.0))
 
 
 # ---------------------------------------------------------------- Ablauf
@@ -223,7 +223,7 @@ func _nest(delta: float) -> void:
 	var wackel := maxf(0.0, sin(nest_t * 0.9) - 0.8) * 5.0
 	nest_ei.rotation.z = sin(nest_t * 22.0) * 0.12 * wackel
 	if fposmod(nest_t, 7.0) < delta and lp.distance_to(o) < 32.0:
-		main.play_sfx("quiek", o, -7.0, 2.1)
+		main.play_sfx("kueken", o, -3.0, 1.0)
 
 
 ## Das Ei vor dem Bauch, bei allen Spielern zu sehen

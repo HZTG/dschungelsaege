@@ -307,7 +307,7 @@ func _wurf_korb(von: Vector3, ziel: Vector3) -> void:
 		k.global_position = von.lerp(mitte, t).lerp(mitte.lerp(ziel, t), t)
 		k.rotation.y = t * TAU, 0.0, 1.0, 0.55)
 	tw.tween_callback(func():
-		main.play_sfx("klack", ziel, -4.0, 0.7)
+		main.play_sfx("plumps", ziel, -6.0, 1.2)
 		main.chips(ziel, Color(1, 0.85, 0.2), 6)
 		k.queue_free())
 
@@ -496,10 +496,6 @@ func bauen() -> void:
 		auslage[t] = a
 	if main.kurs:
 		verkaeufer = main.kurs.ausrufer_bauen(node, Vector3(0.2, 0, 0.95), 0.0)
-	if not headless:
-		var rate := 22050
-		main.sfx["scheppern"] = main._wav(main._synth_knock(rate, [620.0, 1330.0, 2210.0, 3170.0], 0.4, 0.7), rate)
-		main.sfx["spritz"] = main._wav(main._synth_step(rate, 0.45, 0.2, 0.55), rate)
 	_platz()
 
 

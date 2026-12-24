@@ -248,7 +248,7 @@ func fx(was: String, d: Array) -> void:
 			var s: Array = dreh().duplicate()
 			s[int(d[0])] = int(d[1])
 			daten()["grotte"] = {"t": main.prog.spaet.get("grotte", {}).get("t", ""), "s": s}
-			ton("klack", welt(prisma(int(d[0]))), 2.0, 0.7)
+			ton("stein", welt(prisma(int(d[0]))), -3.0, 0.8)
 			if kette() > vor:
 				ton("sz_stern", welt(prisma(int(d[0]))), 4.0, 0.8 + 0.15 * kette())
 			if offen():

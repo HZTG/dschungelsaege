@@ -37,26 +37,6 @@ var ego: Dictionary = {}
 var halt_t := -1.0          # nur Kontrollbilder: Zeit im Ablauf festhalten
 
 
-func _ready() -> void:
-	if headless:
-		return
-	var r := 22050
-	main.sfx["feuerzeug"] = main._wav(_rauschen(r, 0.34, func(t): return exp(-t * 60.0) + (exp(-(t - 0.13) * 22.0) * 0.7 if t > 0.13 else 0.0), 0.15), r)
-	main.sfx["ziehen"] = main._wav(_rauschen(r, 0.7, func(t): return sin(clampf(t / 0.7, 0, 1) * PI) * (0.35 + 0.25 * randf()), 0.6), r)
-	main.sfx["pusten"] = main._wav(_rauschen(r, 0.8, func(t): return minf(1.0, t * 14.0) * exp(-t * 3.6) * 0.8, 0.82), r)
-	main.sfx["husten"] = main._wav(_rauschen(r, 0.75, func(t): return exp(-fmod(t, 0.25) * 17.0) * (0.75 + 0.25 * sin(t * 1100.0)), 0.7), r)
-
-
-func _rauschen(rate: int, lang: float, huelle: Callable, weich: float) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * lang))
-	var lp := 0.0
-	for i in s.size():
-		lp = lp * weich + randf_range(-1.0, 1.0) * (1.0 - weich)
-		s[i] = lp * huelle.call(float(i) / rate) * (1.0 + weich * 2.0)
-	return s
-
-
 # ---------------------------------------------------------------- Eigener Spieler
 
 ## Welche Sorte bei jemandem brennt ("" = keine)
@@ -542,7 +522,7 @@ func _stummel(d: Dictionary) -> void:
 	d.s_t = 0.0
 	var seite: Vector3 = d.vor.cross(Vector3.UP).normalized()
 	d.s_v = d.vor * 2.6 + seite * 0.9 + Vector3(0, 2.4, 0)
-	_ton(d.p, "klack", -16.0, 2.2)
+	_ton(d.p, "zisch", -16.0, 2.2)
 
 
 func _stummel_flug(d: Dictionary, delta: float) -> void:

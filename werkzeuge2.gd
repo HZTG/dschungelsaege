@@ -373,7 +373,7 @@ func stein_fx(i: int, hp: float, broke: bool) -> void:
 		s_tot[i] = true
 		main.hit_fx(stein_pos(i) + Vector3(0, 1.5, 0), true, 0.0, Color(0.45, 0.95, 1.0))
 		main.float_text(stein_pos(i) + Vector3(0, 3.0, 0), "KRACH!", Color(0.6, 0.95, 1.0), 80)
-		main.play_sfx("crit")
+		main.play_sfx("stein", null, -6.0)
 		var tw := n.create_tween()
 		tw.tween_property(n, "scale", Vector3(n.scale.x * 1.2, 0.05, n.scale.z * 1.2), 0.25)
 		tw.tween_callback(func(): n.visible = false)
@@ -391,7 +391,7 @@ func stein_fx(i: int, hp: float, broke: bool) -> void:
 func klonk(pos: Vector3) -> void:
 	main.hit_fx(pos, false, 0.0, Color(0.7, 0.7, 0.72))
 	main.float_text(pos + Vector3(0, 0.8, 0), "*KLONK*", Color(0.8, 0.8, 0.85), 60)
-	main.play_sfx("klack")
+	main.play_sfx("stein", null, -5.0)
 
 
 # ---------------------------------------------------------------- Zwei-Mann-Saege

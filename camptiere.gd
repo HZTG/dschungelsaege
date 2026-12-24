@@ -165,7 +165,7 @@ func honk(txt: String) -> void:
 	gans_flatter = 0.8
 	gans.blase.text = txt
 	gans.blase.visible = true
-	main.play_sfx("quak", gans_p + Vector3(0, 1, 0), 0.0, 0.62)
+	main.play_sfx("ente", gans_p + Vector3(0, 1, 0), -7.0, 0.8)
 
 
 # ---------------------------------------------------------------- Schildkröte Moosi
@@ -292,7 +292,7 @@ func tapir_ort() -> Vector3:
 			var q: float = lerpf(main.ZR[TAPIR_ZONE - 1], main.ZR[TAPIR_ZONE], f)
 			var a: float = main.trail_angle(k, main._eucl_c(main._at_q(main.trail_angle(k, q), q)))
 			var quer := Vector3(-sin(a), 0, cos(a))
-			for ab in [7.0, -7.0, 9.0, -9.0, 6.0, -6.0, 8.0, -8.0, 11.0, -11.0, 13.0, -13.0]:
+			for ab in [7.0, -7.0, 9.0, -9.0, 6.0, -6.0, 8.0, -8.0, 11.0, -11.0, 13.0, -13.0, 16.0, -16.0, 19.0, -19.0, 23.0, -23.0, 27.0, -27.0]:
 				var p: Vector3 = main._flat(main._at_q(a, q) + quer * ab)
 				if p.distance_to(figur) > 30.0 and zl._frei(p, 1.9, TAPIR_ZONE):
 					_tapir_ort = p
@@ -348,7 +348,7 @@ func _tapir(delta: float, lp: Vector3) -> void:
 		n.rotation.y = atan2(-(weg - n.position).x, -(weg - n.position).z)
 		if stamm:
 			stamm.create_tween().tween_property(stamm, "position", stamm.position + Vector3(0, 0, 2.4), 0.8)
-		main.play_sfx("quak", n.position, 0.0, 1.9)
+		main.play_sfx("tapir", n.position, -7.0, 1.0)
 		tapir["reise"] = 6.2
 		return
 	if tapir.has("reise"):
@@ -375,7 +375,7 @@ func _tapir(delta: float, lp: Vector3) -> void:
 		tapir.kopf.rotation = Vector3(sin(t * 3.0) * 0.2, sin(t * 1.3) * 0.4, 0)
 		_beine(9.0, 0.35)
 		if fposmod(t, 7.0) < delta and lp.distance_to(heim) < 45.0:
-			main.play_sfx("quak", heim, 0.0, 2.0)
+			main.play_sfx("tapir", heim, -7.0, 1.1)
 			tapir.blase.text = "Quiek! Ich klemme fest!"
 			tapir.blase.visible = true
 		elif fposmod(t, 7.0) > 3.0:
@@ -463,13 +463,13 @@ func use(t: Array) -> void:
 				giess_fx()
 		"tapir":
 			if tapir_wartet():
-				main.play_sfx("klack", tapir_ort(), 0.0, 0.7)
+				main.play_sfx("kiste", tapir_ort(), -4.0, 0.7)
 				main.chips(tapir_ort() + Vector3(0, 0.6, 0), Color(0.5, 0.35, 0.22), 14)
 				req_heben.rpc_id(1)
 			else:
 				tapir.blase.text = ["Quiek!", "Schnüff, schnüff.", "Mampf. Das war kein Baum von Opa. Ehrlich!"][randi() % 3]
 				tapir.blase.visible = true
-				main.play_sfx("quak", tapir.n.position, -4.0, 1.9)
+				main.play_sfx("tapir", tapir.n.position, -11.0, 1.0)
 
 
 func fill() -> void:

@@ -208,7 +208,7 @@ func beet_fx(i: int, was: String) -> void:
 			for k in 6:
 				get_tree().create_timer(k * 0.13).timeout.connect(func():
 					main.chips(krone + Vector3(randf() - 0.5, 0.2, randf() - 0.5), Color(1, 0.96, 0.82), 9)
-					main.play_sfx("pop", krone, -2.0, randf_range(1.0, 1.6)))
+					main.play_sfx("knack", krone, 0.0, randf_range(1.0, 1.6)))
 		3:
 			for k in 6:
 				get_tree().create_timer(k * 0.2).timeout.connect(func(): main.play_sfx("klingel", krone, -3.0, [1.0, 1.26, 1.5, 1.26, 1.5, 2.0][k]))
@@ -341,7 +341,7 @@ func prompt(z: Array) -> String:
 
 func use(z: Array) -> void:
 	if z[0] == "topf":
-		main.play_sfx("klack", welt(TOPF[z[1]]), -4.0, 1.3)
+		main.play_sfx("stein", welt(TOPF[z[1]]), -9.0, 0.9)
 		req_topf.rpc_id(1, z[1])
 	else:
 		req_beet.rpc_id(1, z[1])

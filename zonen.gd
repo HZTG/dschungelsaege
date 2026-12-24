@@ -146,7 +146,6 @@ func bauen() -> void:
 	blick_stoffe = [blick_stoff, kaefer_stoff]
 	if headless:
 		return
-	_klaenge()
 	for n in ["Riesenpilz", "SprungKappe", "PilzGruppe"]:
 		var m: Mesh = main.glb_mesh(GLB, n)
 		for si in m.get_surface_count():
@@ -367,7 +366,7 @@ func frei(p: Vector3, r: float, wiese: bool, z: int, ohne: Vector2i) -> bool:
 		for tp in main._truck_spots(z):
 			if p.distance_to(tp) < r + 9.0:
 				return false
-	if p.distance_to(main.mega_pos()) < r + 20.0:
+	if p.distance_to(main.mega_pos()) < r + 42.0 or preload("res://mega_masse.gd").streifen_ab(p, main.mega_pos()) < r + 15.0:  # Update 185: hier liegt er vielleicht einmal
 		return false
 	if main.finale and p.distance_to(main.finale.lantern_pos(z)) < r + 2.5:
 		return false
@@ -979,38 +978,6 @@ func _pad(akkord: Array) -> AudioStreamWAV:
 	return wav
 
 
-func _klaenge() -> void:
-	var rate := 22050
-	var kl = preload("res://klang.gd")
-	main.sfx["z_kling"] = main._wav(kl.chime(rate, [1046.5, 1568.0, 2093.0], 0.03, 1.2, 0.3), rate)
-	main.sfx["z_tropf"] = main._wav(_ton(rate, 0.35, func(t): return sin(TAU * (1500.0 - 2200.0 * t) * t) * exp(-t * 18.0) * 0.4), rate)
-	main.sfx["z_summ"] = main._wav(_ton(rate, 1.6, func(t): return (sin(TAU * 196.0 * t) + 0.5 * sin(TAU * 294.0 * t) + 0.3 * sin(TAU * 392.0 * t)) * sin(PI * t / 1.6) * 0.18), rate)
-	main.sfx["z_grille"] = main._wav(_ton(rate, 0.7, func(t): return sin(TAU * 3300.0 * t) * pow(sin(PI * minf(1.0, fmod(t, 0.12) / 0.07)), 2.0) * sin(PI * t / 0.7) * 0.14), rate)
-	main.sfx["z_wind"] = main._wav(_rauschen(rate, 2.4, 0.04, 0.28), rate)
-	main.sfx["z_laub"] = main._wav(_rauschen(rate, 0.9, 0.35, 0.22), rate)
-	main.sfx["z_grollen"] = main._wav(_ton(rate, 1.8, func(t): return (sin(TAU * 42.0 * t) + 0.6 * sin(TAU * 61.0 * t + sin(t * 9.0))) * sin(PI * t / 1.8) * 0.35), rate)
-
-
-func _ton(rate: int, sek: float, f: Callable) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * sek))
-	for i in s.size():
-		s[i] = f.call(float(i) / rate)
-	return s
-
-
-## weiches Rauschen (Tiefpass), an- und abschwellend
-func _rauschen(rate: int, sek: float, glatt: float, vol: float) -> PackedFloat32Array:
-	var s := PackedFloat32Array()
-	s.resize(int(rate * sek))
-	var y := 0.0
-	for i in s.size():
-		var t := float(i) / rate
-		y = lerpf(y, randf_range(-1.0, 1.0), glatt)
-		s[i] = y * sin(PI * t / sek) * vol * 3.0
-	return s
-
-
 # ---------------------------------------------------------------- Prüfen
 
 ## main._selftest
@@ -1129,8 +1096,6 @@ func ort_von(art: String, zone := 0) -> Array:
 			if [-3.0, -6.0].all(func(v): return _frei_pfosten(s[0] + Basis(Vector3.UP, s[2]) * Vector3(1.0, 0, v))):
 				return s  # mit freiem Blick von vorn
 	return irgend
-
-
 
 
 # ---------------------------------------------------------------- Kontrollbilder: --zonenbilder oder --zonenbilder=2,7,16 (--nacht: nachts, --regenbild: im Regen)

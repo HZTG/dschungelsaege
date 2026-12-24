@@ -15,6 +15,11 @@ extends Node
 ## Host entscheidet (req), Stand: main.prog.spaet {"e": {"8": 1 entdeckt}, "trude", "saege", "baum"}. Nichts ist gefährlich.
 
 const DINGE := {
+	202: ["herz_ranken", "Wurzelbogen", 9.5, "DA DRÜCKT\nWAS", "Lumi: Siehst du die dicke Wurzel? Die Dornen drücken sie platt. Ob die zu dem Riesen im Norden gehört?"],
+	207: ["herz_rinnen", "Durstige Wurzel", 11.0, "ICH HABE\nDURST", "Lumi: Hier macht jemand den Mund auf und zu. Eine Wurzel! Ich glaube, sie hat Durst."],
+	212: ["herz_klopfen", "Klopfender Knoten", 10.0, "POCH POCH\nPOCH", "Lumi: Leg mal das Ohr auf den Boden. Da klopft etwas, und es hüpft herum!"],
+	217: ["herz_stuetzen", "Müde Wurzel", 11.0, "WER HILFT\nMIR HOCH?", "Lumi: Die Wurzel da drüben liegt ganz schlapp herum. Sie braucht etwas zum Anlehnen."],
+	222: ["herz_turm", "Wurzelturm", 10.0, "OBEN IST\nES DUNKEL", "Lumi: So ein hoher Turm, und kein Licht brennt. Da stimmt doch etwas nicht."],
 	8: ["spaet_rutsche", "Wilde Stammrutsche", 14.5, "HÖRST DU\nES RAUSCHEN?", "Lumi: Hinter den Bäumen rauscht Wasser, und es riecht nach frischem Holz. Was ist da nur?"],
 	11: ["spaet_trude", "Schildkröte Trude", 5.0, "PSSST!\nLEISE SEIN", "Lumi: Hast du das gehört? Der Hügel da drüben hat geschnarcht!"],
 	12: ["spaet_kuckuck", "Große Kuckucksuhr", 8.5, "WER HAT AN DER\nUHR GEZOGEN?", "Lumi: Hörst du das Ticken? Mitten im Wald! Da oben wohnt ein riesiger Vogel."],
@@ -30,9 +35,10 @@ const DINGE := {
 	22: ["spaet_kaefer", "Goldkäfer", 9.0, "PSST!\nHIER GRÄBT WER", "Lumi: Da liegt ein Haufen Holz, und darunter glänzt etwas. Es bewegt sich!"],
 	123: ["spaet_schmiede", "Sternen-Schmiede", 8.0, "FEUER AUS?\nMACH ES AN!", "Lumi: Hier haben sie früher Sterne geschmiedet. Die Glut ist noch warm!"],
 	24: ["spaet_orgel", "Kristall-Orgel", 9.0, "HÖR MAL\nGENAU HIN", "Lumi: Die Kristalle summen ein Lied. Aber ein paar Töne fehlen."],
-	25: ["spaet_mega", "Lager am Mega-Baum", 18.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
+	25: ["spaet_mega", "Lager am Mega-Baum", 34.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
 }
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
+const HERZ_AB := 3               # megawelt186: vorher macht Lumi nicht auf die Wurzel in Zone 2 neugierig
 const SICHT := 170.0
 const ABSTAND := 4.5          # Rand des Platzes bis zur Weg-Mitte
 const ENTDECKT := 15.0        # x Holzwert der Zone
@@ -97,17 +103,6 @@ func ziel() -> Dictionary:
 	return {}
 
 
-func bauen() -> void:
-	if headless:
-		return
-	var kl = preload("res://klang.gd")
-	var zo: Node = main.zonen
-	main.sfx["sz_horn"] = main._wav(zo._ton(22050, 2.6, func(t): return (sin(TAU * 98.0 * t) + 0.6 * sin(TAU * 196.0 * t + 0.4 * sin(t * 28.0)) + 0.35 * sin(TAU * 294.0 * t)) * minf(1.0, t * 7.0) * minf(1.0, (2.6 - t) * 2.0) * 0.34), 22050)
-	main.sfx["sz_wal"] = main._wav(zo._ton(22050, 3.4, func(t): return sin(TAU * (150.0 * t + 34.0 * sin(t * 1.9) + 6.0 * sin(t * 7.0))) * sin(PI * t / 3.4) * 0.4), 22050)
-	main.sfx["sz_schnarch"] = main._wav(zo._ton(22050, 1.9, func(t): return (fposmod(t * 58.0, 1.0) * 2.0 - 1.0) * (0.6 + 0.4 * sin(TAU * 23.0 * t)) * pow(sin(PI * minf(1.0, t / 1.4)), 2.0) * 0.2), 22050)
-	main.sfx["sz_stern"] = main._wav(kl.chime(22050, [784.0, 988.0, 1175.0, 1568.0], 0.09, 1.8, 0.28), 22050)
-
-
 # ---------------------------------------------------------------- Plätze
 
 ## {p: Mitte, ry: Drehung (vorne zum Weg), weg: Punkt auf dem Waldweg, k: Weg, seite, frei: Abstand zum Nächsten}
@@ -119,7 +114,7 @@ func ort(z: int) -> Dictionary:
 
 ## Nichts Festes in der Nähe: Laster, Tempel, Lichtung, Außenposten, Wächter, Laternen und die festen Orte aller Module
 func _meiden(z: int) -> Array:
-	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 24.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
+	var m := [[main.GEHEIM_POS, 14.0], [main.KOENIG_POS, 14.0], [preload("res://affendorf.gd").ORT, preload("res://affendorf.gd").RADIUS + 1.0], [main.mega_pos(), 40.0], [main.FAB_POS, main.FAB_HALF * 1.42 + 6.0], [main.HAIN_POS, main.HAIN_HALF * 1.45 + 7.0],
 		[main.halle.POS, 32.0], [main.VULKAN_POS, main.VULKAN_R + 10.0], [main.MINE_POS, 14.0], [main.FLOSS_POS, 25.0], [main.lichtung_pos(z), 14.0], [d.posten.spot(z).pos, d.posten.FREI_R + 1.5]]
 	for p in main._truck_spots(z):
 		m.append([p, 10.0])
@@ -136,12 +131,21 @@ func _meiden(z: int) -> Array:
 
 func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 	if z == 25 and r <= 0.0:  # das Lager steht genau vor dem Mega-Baum, vorne ist Süden
-		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(12.0, 0, 19.0), "k": 0, "seite": 1.0, "frei": 5.0}
+		return {"p": main.mega_pos(), "ry": PI, "weg": main.mega_pos() + Vector3(13.0, 0, 34.0), "k": 0, "seite": 1.0, "frei": 5.0}
 	if r <= 0.0:
 		r = DINGE[z][2]
 		meiden = _meiden(zn(z))
-		if z > 100:
+		if z > 200:  # megawelt186: die Wurzeln weichen allem aus, was es schon gab
+			for k in DINGE:
+				if k < 200 and absi(zn(k) - zn(z)) <= 1:
+					meiden.append([ort(k).p, float(DINGE[k][2]) + 4.0])
+			for zz in [zn(z), zn(z) + 1]:
+				if d.wald.tor.ART.has(zz):
+					for t in main.TRAILS:
+						meiden.append([d.wald.tor.ort(zz, t).origin, 10.0])
+		elif z > 100:
 			meiden.append([ort(zn(z)).p, float(DINGE[zn(z)][2]) + 6.0])
+	var schiene := z > 200
 	z = zn(z)
 	var best := {}
 	for rand_ in [4.0, 1.5]:  # Abstand zur Hecke am Zonenrand
@@ -167,7 +171,7 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 						if main.zone_at(rp + (rp - p).normalized() * rand_) != z or main._on_trail(rp, 2.6):
 							ok = false
 							break
-					if not ok:
+					if not ok or schiene and d.bahn.frei_halten(p, r + 1.0):
 						continue
 					if best.is_empty() or frei > float(best.frei):
 						var zu: Vector3 = -quer * seite
@@ -286,8 +290,10 @@ func _physics_process(delta: float) -> void:
 func _entdecken() -> void:
 	for p in main.players_node.get_children():
 		var z: int = main.zone_at(p.global_position)
-		if DINGE.has(z + 100) and (entdeckt(z) or main._flat(p.global_position).distance_to(ort(z).p) > float(DINGE[z][2]) + 5.0):
-			z += 100
+		for k in [z + 200, z + 100]:  # was näher liegt
+			if DINGE.has(k) and main._flat(p.global_position).distance_to(ort(k).p) <= float(DINGE[k][2]) + 5.0:
+				z = k
+				break
 		if not DINGE.has(z) or zn(z) > int(main.unlocked_zone) or entdeckt(z) or main._flat(p.global_position).distance_to(ort(z).p) > float(DINGE[z][2]) + 5.0 or main.cave_of(p.global_position) >= 0:
 			continue
 		var s: Dictionary = dinge[z].daten()
@@ -399,6 +405,8 @@ func _hinweis() -> void:
 	zone_alt = z
 	if gesagt.has(z) and DINGE.has(z + 100) and zone_t > 60.0:
 		z += 100
+	if DINGE.has(zn(z) + 200) and int(main.unlocked_zone) >= HERZ_AB and zone_t > 25.0 and (not DINGE.has(z) or entdeckt(z)):  # megawelt186: erst wenn hier sonst nichts Neues wartet
+		z = zn(z) + 200
 	if zone_t < 7.0 or not DINGE.has(z) or gesagt.has(z) or entdeckt(z) or zn(z) > int(main.unlocked_zone):
 		return
 	gesagt[z] = true

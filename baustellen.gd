@@ -305,7 +305,7 @@ func los_fx(k: String) -> void:
 	if not headless:
 		var o := tafel_ort(k)
 		main.play_sfx("kasse", o)
-		main.play_sfx("wusch", o, -4.0, 0.8)
+		main.play_sfx("schwung", o, -7.0, 0.8)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -386,6 +386,8 @@ func _wiese() -> void:
 		return
 	var ohne: Array = name_zu.keys().filter(func(nm): return not steht(name_zu[nm]) and main.unlocked_zone < int(BAU[name_zu[nm]][1]))
 	ohne.append_array(main.funktionen.spass_zu() if main.funktionen else [])  # Update 169
+	if main.draussen == null or main.draussen.megawelt.laube == null:
+		ohne.append("BlattLaube")
 	var plan: Dictionary = LP.PLAN.duplicate(true)
 	wiese_aufgaben.append(WorkerThreadPool.add_task(func():
 		var bild: Image = LP.maske_bild(ohne, plan)
@@ -1061,7 +1063,7 @@ func _puppe_stand(p: Dictionary, f: float, laut: bool) -> void:
 				var bx: AABB = p.box
 				var o := Vector3(randf_range(bx.position.x, bx.end.x), bx.position.y + bx.size.y * float(i) / BAENDER, randf_range(bx.position.z, bx.end.z))
 				tw.tween_callback(func():
-					main.play_sfx("klopf", o, -3.0, randf_range(0.8, 1.1))
+					main.play_sfx("hammer", o, -10.0, randf_range(0.8, 1.1))
 					main.chips(o, Color(0.8, 0.62, 0.4), 8))
 		elif i >= soll:
 			b.visible = false
@@ -1101,7 +1103,7 @@ func _bau_bild(k: String, s: Dictionary, delta: float, f := -1.0) -> void:
 		(fg.k as Node3D).rotation.x = -0.06 + schwung * 0.05
 		if int(vor / TAU) != int(fg.phase / TAU) and weit < 32.0:
 			var hp: Vector3 = (fg.n as Node3D).global_transform * Vector3(0.2, 1.1, -0.7)
-			main.play_sfx("klopf", hp, -11.0, randf_range(0.9, 1.25))
+			main.play_sfx("hammer", hp, -18.0, randf_range(0.9, 1.25))
 			if weit < 20.0:
 				main.chips(hp, Color(0.85, 0.68, 0.42), 3)
 
@@ -1143,7 +1145,7 @@ func use(t: Array) -> void:
 	main.local_player.hammer_t = 0.35
 	var a: Vector3 = main.interact.anker
 	var o: Vector3 = a if a != Vector3.INF else tafel_ort(k) + Vector3(0, 1.2, 0)
-	main.play_sfx("klopf", o, -2.0, randf_range(0.9, 1.2))
+	main.play_sfx("hammer", o, -9.0, randf_range(0.9, 1.2))
 	main.chips(o, Color(0.85, 0.68, 0.42), 6)
 
 

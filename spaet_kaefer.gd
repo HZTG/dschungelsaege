@@ -180,7 +180,7 @@ func griff_fx(n: int, k: int) -> void:
 
 
 func kapitel_fx(k: int) -> void:
-	ton("fall", mitte(), 2.0, 0.8)
+	ton("kiste", mitte(), -3.0, 0.7)
 	for i in 6:
 		main.chips(welt(P(60 * i, 3.0, 1.2)), Color(0.55, 0.38, 0.22), 18)
 	if k == 3:

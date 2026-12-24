@@ -492,7 +492,7 @@ func req_feier(k: String) -> void:
 			main.buffs[s] = main.buffs.get(s, {})
 			main.buffs[s]["torte"] = Time.get_ticks_msec() / 1000.0 + 600.0
 			main._send_inv(s)
-			main._tell(s, "Happy Birthday, Dschungelsäge! Torte: +10 % Schaden für 10 Minuten.")
+			main._tell(s, "Happy Birthday, Tree's a Crowd! Torte: +10 % Schaden für 10 Minuten.")
 			show.rpc(8)
 		"silvester":
 			show.rpc(12)
@@ -611,7 +611,7 @@ func _wurf() -> void:
 	tw.tween_property(ax, "global_position", hit, 0.35)
 	tw.parallel().tween_property(ax, "rotation:x", -TAU * 2.0 - 1.2, 0.35)
 	tw.tween_callback(func():
-		main.play_sfx("klack", hit, 0.0, 0.8 if pts > 0 else 1.4)
+		main.play_sfx("plumps", hit, -2.0, 0.8 if pts > 0 else 1.4)
 		main.notify_local(("TREFFER! +%d" % pts) if pts > 0 else "Daneben!")
 		if pts >= 50:
 			main.chips(hit, Color(1, 0.85, 0.3), 30))

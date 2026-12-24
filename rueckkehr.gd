@@ -79,7 +79,7 @@ func ziel_text(z: Array) -> String:
 ## Zeile für die Ziel-Karte: das erste, was noch fehlt
 func kurz() -> String:
 	var l := ziele()
-	if l.is_empty():
+	if l.is_empty() or main.unlocked_zone < 2:  # in den ersten Minuten hilft "Öffnet Zone 4" niemandem
 		return ""
 	var n := l.filter(func(z): return geschafft(z)).size()
 	if n == l.size():

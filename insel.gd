@@ -436,7 +436,7 @@ func bau_fx(was: String, n: int) -> void:
 		main.chips(WERFT + Vector3(-4, 1, 5), Color(0.6, 0.4, 0.22), mini(20, 6 + n))
 		return
 	klopf_t = 0.0
-	main.play_sfx("klopf", p, 2.0, randf_range(0.85, 1.1))
+	main.play_sfx("hammer", p, -5.0, randf_range(0.85, 1.1))
 	main.chips(p, Color(0.7, 0.5, 0.3), 8)
 	if was == "fertig":
 		main.play_fanfare()

@@ -434,7 +434,7 @@ func ankauf_fx(von: Vector3, n: int, geld: float) -> void:
 		tw.tween_method(func(t: float): l.global_position = a.lerp(mitte, t).lerp(mitte.lerp(ziel, t), t), 0.0, 1.0, 0.7)
 		tw.tween_callback(func():
 			l.queue_free()
-			main.play_sfx("klack", ziel, -6.0, 1.1))
+			main.play_sfx("kiste", ziel, -10.0, 1.2))
 	main.float_text(ziel + Vector3(0, 1.6, 0), "+" + main.fmt(geld), Color(1.0, 0.85, 0.3), 70)
 
 

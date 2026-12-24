@@ -54,7 +54,6 @@ var party_confetti: CPUParticles3D
 
 func _ready() -> void:
 	headless = DisplayServer.get_name() == "headless"
-	_make_sounds()
 	sockel = preload("res://entensockel.gd").new()
 	sockel.main = main
 	add_child(sockel)
@@ -65,29 +64,6 @@ func _ready() -> void:
 	_make_leaves()
 	_make_enten()
 	_make_schwert()
-
-
-func _make_sounds() -> void:
-	var rate := 22050
-	var s := PackedFloat32Array()  # Boing: Ton gleitet hoch
-	s.resize(int(rate * 0.45))
-	var ph := 0.0
-	for i in s.size():
-		var t := float(i) / rate
-		ph += TAU * (150.0 + 520.0 * (1.0 - exp(-t * 9.0)) + 25.0 * sin(t * 70.0)) / rate
-		s[i] = sin(ph) * exp(-t * 6.0) * 0.6
-	main.sfx["boing"] = main._wav(s, rate)
-	var q := PackedFloat32Array()  # Quak: zwei naselnde Toene
-	q.resize(int(rate * 0.32))
-	ph = 0.0
-	for i in q.size():
-		var t := float(i) / rate
-		var f := 520.0 - 180.0 * t if t < 0.14 else 470.0 - 120.0 * (t - 0.14)
-		ph += TAU * f / rate
-		var env := sin(PI * clampf(t / 0.14, 0.0, 1.0)) if t < 0.14 else sin(PI * clampf((t - 0.15) / 0.17, 0.0, 1.0))
-		q[i] = (signf(sin(ph)) * 0.25 + sin(ph * 2.0) * 0.3 + sin(ph * 3.0) * 0.15) * env * 0.7
-	main.sfx["quak"] = main._wav(q, rate)
-	main.sfx["zisch"] = main._wav(main._synth_tones(rate, [1568.0, 2093.0, 2637.0, 3136.0], 0.05, 0.4), rate)
 
 
 func _me() -> Node3D:
@@ -416,10 +392,10 @@ func _enten_tick(delta: float, pp: Vector3) -> void:
 		var d := pp.distance_to(n.position)
 		if d < 22.0 and ente_quak <= 0.0:  # leises Quaken verraet sie
 			ente_quak = randf_range(5.0, 9.0)
-			main.play_sfx("quak", n.position, -10.0, randf_range(0.9, 1.2))
+			main.play_sfx("ente", n.position, -17.0, randf_range(0.9, 1.2))
 		if d < 1.8:
 			enten_local[i] = true
-			main.play_sfx("quak", null, 0.0, 1.0)
+			main.play_sfx("ente", null, -7.0, 1.0)
 			req_ente.rpc_id(1, i)
 
 
@@ -696,7 +672,7 @@ func party(secs: float, who: String, txt := "") -> void:
 		return
 	main.notify_local(txt if txt != "" else "%s hat den geheimen Code eingegeben: PARTY-MODUS!" % who)
 	main.play_fanfare()
-	main.play_sfx("zisch", null, 0.0, 1.0)
+	main.play_sfx("rakete", null, 4.0, 1.0)
 	if not party_lights.is_empty():
 		return
 	for i in 4:

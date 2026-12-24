@@ -327,7 +327,7 @@ func _ego(delta: float) -> void:
 			if karte.get_parent() == null:
 				p.model.add_child(karte)
 			karte.visible = true
-			main.play_sfx("klack", null, -14.0, 1.8)  # Papier raschelt
+			main.play_sfx("papier", null, -14.0, 1.0)  # Papier raschelt
 		else:
 			p.remove_meta("karte")
 			if karte:
