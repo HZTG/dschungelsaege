@@ -417,8 +417,13 @@ func posen() -> void:
 		for e in [["camp_tag", 1, 0.42, Vector3(2.5, 0, 250), "trocken"], ["camp_nacht", 1, 0.0, Vector3(2.5, 0, 250), "trocken"], ["camp_abend", 12, 0.74, Vector3(2.5, 0, 250), "trocken"], ["zone5", 5, 0.4, Vector3.ZERO, "trocken"],
 				["zone12", 12, 0.45, Vector3.ZERO, "regen"], ["zone18", 18, 0.05, Vector3.ZERO, "trocken"], ["zone22", 22, 0.42, Vector3.ZERO, "trocken"]]:
 			main.shot_posen.append(["mw_h_" + e[0], _horizont.bind(e)])
-		for ab in [240.0, 175.0, 140.0, 100.0]:
-			main.shot_posen.append(["mw_h_nah%d" % int(ab), _horizont.bind(["", 25, 0.42, main._flat(main.mega_pos()) + (main._flat(main.CENTER) - main._flat(main.mega_pos())).normalized() * ab, "trocken"])])
+		for ab in [240.0, 175.0, 140.0, 100.0]:  # über den Baumkronen, damit man den Übergang sieht
+			main.shot_posen.append(["mw_h_nah%d" % int(ab), func():
+				await _horizont(["", 25, 0.42, main._flat(main.mega_pos()) + (main._flat(main.CENTER) - main._flat(main.mega_pos())).normalized() * ab, "trocken"])
+				main.local_player.set_physics_process(false)
+				main.local_player.position.y = 60.0
+				main.local_player.pitch = 0.15
+				await get_tree().create_timer(1.5).timeout])
 		main.shot_posen.append(["mw_h_regung", func():
 			await _horizont(["", 16, 0.42, Vector3(2.5, 0, 250), "trocken"])
 			regung(3)
@@ -443,6 +448,7 @@ func posen() -> void:
 
 func _horizont(e: Array) -> void:
 	main.open_overlay("")
+	main.local_player.set_physics_process(true)
 	main.unlocked_zone = e[1]
 	main.day_time = e[2]
 	main.world_event = ""
