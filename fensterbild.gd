@@ -132,6 +132,12 @@ static func liste(m: Node) -> Array:
 		l.append(["inventar%d" % i, auf.call("inventar", func(): m.inv_tab = i)])
 	for i in 7:
 		l.append(["einstellungen%d" % i, auf.call("einstellungen", func(): m.einst_tab = i)])
+	l.append(["einstellungen_lizenz", func():
+		m.einst_tab = 6
+		m.UEBER.offen = true
+		await _vor(m, "einstellungen")
+		await m.get_tree().create_timer(0.5).timeout
+		m.overlay_scroll.scroll_vertical = 9999])
 	for i in 3:
 		l.append(["upgbaum%d" % i, auf.call("upgbaum", func(): m.upgf.tab = i)])
 	for k in ["altar", "schmiede", "rucksack", "muehle", "garage", "weg", "hain", "hacke"]:

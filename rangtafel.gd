@@ -103,7 +103,7 @@ func bauen_schrift(t: Node3D, r: Node3D) -> void:
 		var x := 1.15 - (i % 6) * 0.46  # von vorne gesehen von links nach rechts, oberstes Fach zuerst
 		var y := 1.53 - (i / 6) * 0.7
 		var vorn := -0.263
-		if e[0] == "mega":  # der größte Pokal steht oben auf dem Regal
+		if e[0] == "mega":  # Schild oben am Giebel, der goldene Baum wächst aus dem großen Kelch auf dem Regal
 			x = 0.0
 			y = 2.57
 			vorn = -0.37
@@ -112,7 +112,9 @@ func bauen_schrift(t: Node3D, r: Node3D) -> void:
 		var p := MeshInstance3D.new()
 		p.mesh = main.glb_mesh(GLB, "Pokal%s_%s" % pz)
 		p.position = Vector3(x, y, -0.02)
-		p.scale = Vector3.ONE * (1.7 if e[0] == "mega" else 1.0)
+		if e[0] == "mega":
+			p.position = Vector3(0, 3.38, 0.1)
+			p.scale = Vector3.ONE * 1.4
 		p.visible = false
 		r.add_child(p)
 		pokale[e[0]] = p
