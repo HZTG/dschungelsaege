@@ -57,7 +57,8 @@ func zeigen(farbe: Color, n: int, f: Callable, marken: Array, seite := 0) -> voi
 	if main.mobile:
 		halter.rotation.x = 0.0
 		hoch = _einpassen()
-		main.ui_root.resized.connect(func(): halter.position.y = _einpassen())
+		if not main.ui_root.resized.is_connected(_rand_neu):
+			main.ui_root.resized.connect(_rand_neu)
 	_leiste(marken)
 	halter.create_tween().tween_property(halter, "position:y", hoch, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	main.play_sfx("papier", null, -8.0, 0.8)
@@ -72,6 +73,11 @@ func _einpassen() -> float:
 	var sicht: float = 2.0 * -halter.position.z * tan(deg_to_rad(main.local_player.cam.fov * 0.5))
 	halter.scale = Vector3.ONE * minf(1.35, (unten - oben) * sicht / 0.49)
 	return (0.5 - (oben + unten) * 0.5) * sicht
+
+
+func _rand_neu() -> void:
+	if aktiv and is_instance_valid(halter):
+		halter.position.y = _einpassen()
 
 
 func _vp() -> SubViewport:

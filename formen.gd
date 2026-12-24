@@ -51,7 +51,8 @@ func pruefe(name: String) -> void:
 		main.cfg.menu = e[2]
 		main.get_window().size = e[0]
 		main._ui_groesse()
-		main.rand_setzen(Vector2(90, 0) if f == "loch" else Vector2.ZERO, Vector2(40, 30) if f == "loch" else Vector2.ZERO)
+		if main.mobile:
+			main.rand_setzen(Vector2(90, 0) if f == "loch" else Vector2.ZERO, Vector2(40, 30) if f == "loch" else Vector2.ZERO)
 		if main.overlay_kind != "" and main.overlay.is_visible_in_tree():
 			main._fit_overlay.call_deferred()
 		await main.get_tree().create_timer(0.35).timeout
