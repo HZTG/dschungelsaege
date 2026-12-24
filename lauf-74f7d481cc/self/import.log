@@ -1549,6 +1549,10 @@ reimport: begin: (Re)Importing Assets steps: 9
 	reimport: step 7: Preparing files to reimport...
 	reimport: step 8: Preparing files to reimport...
 	reimport: step 0: Executing pre-reimport operations...
+preload_reimporting_scene: begin: Preparing scenes for reload steps: 1
+	preload_reimporting_scene: step 0: Analyzing scene [empty]
+	preload_reimporting_scene: step 1: Preparation done.
+preload_reimporting_scene: end
 	reimport: step 0: eck_altlager.png
 	reimport: step 1: eck_jahr_blumen.png
 	reimport: step 2: eck_jahr_glocken.png
