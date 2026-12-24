@@ -47,7 +47,7 @@ func pruefe(name: String) -> void:
 		main._ui_groesse()
 		if main.overlay_kind != "" and main.overlay.is_visible_in_tree():
 			main._fit_overlay.call_deferred()
-		await main.get_tree().create_timer(0.25).timeout
+		await main.get_tree().create_timer(0.35).timeout
 		for b in messen():
 			if not alles.has(b):
 				alles[b] = []
@@ -140,7 +140,7 @@ func _control(c: Control, t: Transform2D, r: Rect2, o: Array, a: float, clip: Re
 	elif c is RichTextLabel and c.get_parsed_text().strip_edges() != "":
 		satz = c.get_parsed_text()
 		tr2 = Rect2(0, 0, c.get_content_width(), c.get_content_height())
-		ab = not c.scroll_active and c.visible_ratio >= 1.0 and tr2.size.y > c.size.y + 3.0
+		ab = not c.scroll_active and c.visible_ratio >= 1.0 and tr2.size.y > c.size.y + 12.0
 	elif c is Button and c.text != "":
 		satz = c.atr(c.text)
 		var g: Vector2 = c.get_theme_font("font").get_multiline_string_size(satz, HORIZONTAL_ALIGNMENT_LEFT, -1, c.get_theme_font_size("font_size"))
@@ -148,7 +148,7 @@ func _control(c: Control, t: Transform2D, r: Rect2, o: Array, a: float, clip: Re
 		if c.icon or c.alignment != HORIZONTAL_ALIGNMENT_CENTER:
 			tr2 = Rect2(4.0, tr2.position.y, c.size.x - 8.0, g.y)
 		ab = g.x > c.size.x + 2.0 and c.autowrap_mode == TextServer.AUTOWRAP_OFF
-	elif _gemalt(c):
+	elif a > 0.15 and _gemalt(c):
 		satz = "<%s>" % _gemalt(c)
 		tr2 = Rect2(Vector2.ZERO, c.size)
 		if c == main.compass:

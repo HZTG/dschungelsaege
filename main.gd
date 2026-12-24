@@ -4785,9 +4785,7 @@ func _build_ui() -> void:
 	overlay_layer.add_child(dim)
 	var orow := HBoxContainer.new()
 	orow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var breitbild := func(): orow.offset_right = -18.0 - maxf(0.0, (ui_root.size.x - ui_root.size.y * 16.0 / 9.0) * 0.5)  # nicht ganz außen, sondern im mittleren 16:9
-	ui_root.resized.connect(breitbild)
-	breitbild.call()
+	orow.offset_right = -18
 	orow.offset_top = meld.STREIFEN  # dort stehen Meldungen
 	orow.offset_bottom = -14
 	orow.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -5002,7 +5000,7 @@ func open_overlay(kind: String) -> void:
 		# Update 87 (Testlauf): die Kamera dreht sich zur Station, sie steht dann links neben dem Fenster-Blatt
 		var sp: Vector3 = station_pos[kind]
 		if _flat(sp).distance_to(_flat(local_player.global_position)) < 25.0:
-			var ziel := _yaw_to(local_player.global_position, sp) - 0.42
+			var ziel := _yaw_to(local_player.global_position, sp) - (0.75 if breitbild() else 0.42)
 			var y0: float = local_player.yaw
 			var tw2 := create_tween()
 			tw2.tween_method(func(x: float): local_player.yaw = x, y0, y0 + wrapf(ziel - y0, -PI, PI), 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -5105,6 +5103,12 @@ func _fit_overlay() -> void:
 	if absf(overlay.scale.x - g) > 0.01 and overlay.modulate.a > 0.99:  # Bildschirm-Größe hat sich geändert
 		overlay.scale = Vector2.ONE * g
 	overlay.pivot_offset = Vector2(overlay.size.x, overlay.size.y * 0.5)
+	# Breitbild: ganz rechts außen müsste man den Kopf drehen, dort steht das Fenster in der Mitte
+	(overlay.get_parent().get_parent() as Control).offset_right = -(ui_root.size.x - overlay.get_combined_minimum_size().x * g) * 0.5 if breitbild() else -18.0
+
+
+func breitbild() -> bool:
+	return ui_root.size.x > ui_root.size.y * 1.95
 
 
 ## Einstellung "Fenster-Größe": nur die Menü-Fenster, unabhängig von der Schrift im HUD

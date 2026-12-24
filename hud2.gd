@@ -104,6 +104,8 @@ func _process(delta: float) -> void:
 func _fenster_frei() -> void:
 	var m = main
 	var w: Array[Rect2] = []
+	if m.overlay_kind == "tippbuch":  # Bücher liegen in der Hand, mitten im Bild
+		w.append(Rect2(Vector2.ZERO, m.ui_root.size))
 	if m.overlay.is_visible_in_tree():
 		w.append(m.overlay.get_global_rect())
 	if m.upgf and m.upgf.art != "" and m.upgf.panel:
@@ -380,10 +382,11 @@ func _buffs_draw() -> void:
 		if int(buff_neu.get(e[0], 0)) > now:
 			neu = buff_name(e[0])
 		x += 38.0
-	if neu == "" and not a.is_empty() and not m.mobile:
-		buffs.draw_string(m.font_med, Vector2(x, 23), tr("[Alt] halten: was ist das?"), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.7))
+	var satz: String = tr(neu) + "!" if neu != "" else ""
+	if neu == "" and not a.is_empty() and not m.mobile and m.ui_root.size.x > 1500.0:  # bei großer Anzeige steht dort schon die Meldung
+		satz = tr("[Alt] halten: was ist das?")
+		buffs.draw_string(m.font_med, Vector2(x, 23), satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.7))
 	# so breit ist das Feld, sonst läuft der Satz hinaus
-	var satz: String = tr(neu) + "!" if neu != "" else (tr("[Alt] halten: was ist das?") if not a.is_empty() and not m.mobile else "")
 	buffs.custom_minimum_size.x = x - 17.0 + m.font_bold.get_string_size(satz, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 6.0 if satz != "" else 0.0
 	if neu != "":
 		buffs.draw_string(m.font_bold, Vector2(x, 24), tr(neu) + "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, GOLD)
@@ -635,6 +638,9 @@ func _pill_tick() -> void:
 			ort.x = karte.position.x - pill.size.x * 0.5 - 10.0
 		else:
 			ort.y = hoch + pill.size.y * 0.5
+	var ziele := Rect2(quests.kasten.global_position - root.global_position, quests.kasten.size * quests.scale)
+	if quests.visible and ziele.intersects(Rect2(ort - pill.size * 0.5, pill.size)):
+		ort.x = ziele.position.x - pill.size.x * 0.5 - 10.0
 	var rand := pill.size * 0.5 + Vector2(16, 16)
 	if m.tutor and m.tutor.tafel and m.tutor.tafel.visible:
 		ort = _neben_tafel(ort.max(rand + Vector2(0, 80)), pill.size, Rect2(m.tutor.tafel.global_position - root.global_position, m.tutor.tafel.size))
