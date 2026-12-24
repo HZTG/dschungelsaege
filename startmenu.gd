@@ -498,9 +498,9 @@ func _neu_seite(d: Dictionary) -> void:
 
 ## Allererster Start: drei Fragen, eine Tafel, ein Knopf. Jede Wahl gilt sofort und ändert nur Einstellungen, die es sowieso gibt.
 ## [Frage, [[Antwort, {Einstellung: Wert}], ...]]   Die erste Antwort ist der Zustand am Anfang
-## "hud" vergrößert auch das Startmenü: ab 1.25 rutscht dort "Beenden" vom Bildschirm, am Handy ist gar kein Platz mehr
+## "hud" vergrößert auch das Startmenü: ab 1.2 liegt dort die Holzfäller-Tafel über dieser Seite, am Handy ist gar kein Platz mehr
 const GEMUET := [
-	["Wie groß soll die Schrift sein?", [["Normal", {"menu": 1.0, "hud": 1.0}], ["Größer", {"menu": 1.2, "hud": 1.1}], ["Riesig", {"menu": 1.4, "hud": 1.2}]]],
+	["Wie groß soll die Schrift sein?", [["Normal", {"menu": 1.0, "hud": 1.0}], ["Größer", {"menu": 1.2, "hud": 1.1}], ["Riesig", {"menu": 1.4, "hud": 1.15}]]],
 	["Darf das Bild wackeln und blitzen?", [["Ja, gern", {"shake": true, "sanft": false}], ["Lieber ruhig", {"shake": false, "sanft": true}]]],
 	["Welche Farben siehst du schlecht?", [["Keine", {"farb": 0}], ["Rot und Grün", {"farb": 1}], ["Blau und Gelb", {"farb": 3}]]]]
 

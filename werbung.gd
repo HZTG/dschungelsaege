@@ -472,6 +472,14 @@ func _konzert() -> void:
 		main.day_time = 0.74
 		main.env_res.volumetric_fog_enabled = false
 		k.stim = 0.95
+		if _s > 0.5 and not has_meta("dbg"):
+			set_meta("dbg", 1)
+			for m in main.find_children("*", "GeometryInstance3D", true, false):
+				if not m.is_visible_in_tree() or m.global_position.distance_to(f) > 30.0: continue
+				var mt = m.material_override
+				if mt == null and m is MeshInstance3D and m.mesh and m.mesh.get_surface_count() > 0: mt = m.get_active_material(0)
+				if mt is BaseMaterial3D and mt.transparency == 1 or mt is ShaderMaterial:
+					print("DBG ", m.get_path(), " ", m.get_class(), " ", (m.global_transform * m.get_aabb()).size, " ", m.global_position - f, " ", mt.albedo_color if mt is BaseMaterial3D else mt.shader.resource_path)
 		for n in main.find_children("*", "CPUParticles3D", true, false):   # Konfetti und Funken dicht vor der Kamera sind nur weiße Flecken
 			if n.global_position.distance_to(f) > 2.5:
 				n.visible = false
@@ -675,14 +683,14 @@ func _rodel() -> void:
 	var s0: float = r.lang() * 0.3
 	takt = func(s: float) -> void:
 		main.day_time = 0.36
-		main.env_res.tonemap_exposure = 0.62   # Schnee blendet sonst
+		main.env_res.tonemap_exposure = 0.84   # Schnee blendet sonst
 		var a := s0 + s * 6.0
 		r.uhr = (a + 2.4 - 3.0) / 9.2
 		r.s_ = a
 		r.v = 6.0
 		r.quer = 0.0
 		for k in 3:
-			var x: Transform3D = r.lage(a + [-1.6, 1.2, -3.4][k], [1.5, -1.9, -0.9][k])
+			var x: Transform3D = r.lage(a + [-1.6, 1.2, -3.8][k], [1.6, -1.9, 0.75][k])
 			_freund(k, i.ort.M + x.origin + r.SITZ, i.ort.M + (x * Vector3(0, 0, -3)))
 	takt.call(0.0)
 	weg = func(s: float) -> Array:
