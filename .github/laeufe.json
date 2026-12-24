@@ -1,1 +1,1 @@
-[{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"}]
+[{"name":"self","bild":false,"minuten":14,"args":"--host --port=7000 --selftest"},{"name":"nest","bild":true,"minuten":20,"args":"--host --shot --lowq --nestbild --fenster=1600x900 --deutsch --wait=5"}]

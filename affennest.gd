@@ -9,7 +9,7 @@ const SCHILD_AB := 600.0
 const WEIT := 130.0          # so weit rennt ein Dieb höchstens
 const R := 2.6
 const SICHT_ := 90.0
-const GEHEIM := [Vector3(-28.5, 0, 352.9), Vector3(78.3, 0, 222.5)]  # die beiden geheimen Orte der Zone 1 (ecken.gd): die fragen uns, darum stehen sie hier fest
+const GEHEIM := [Vector3(-28.5, 0, 352.9), Vector3(78.3, 0, 222.5), Vector3(16.0, 0, 174.6)]  # die beiden geheimen Orte der Zone 1 (ecken.gd) und ihre Figur (zonenleute.gd): die fragen uns, darum stehen sie hier fest
 const OPA_SAGT := ["Sie wackelt nicht mal.", "Opa hat drei Tage gehackt. Mit einem Löffel!", "Fast! Nein. Doch nicht.", "Der Stumpf hält sie fest. Er ist wohl nachtragend."]
 const KIND_SAGT := ["U-uh!", "Meins! Na gut, deins.", "Ich werde Holzfäller!", "Hack, hack, hack!"]
 
@@ -33,7 +33,6 @@ func ort_(was: String) -> Dictionary:
 			if sp.zn(dz) <= 2:
 				m.append([sp.ort(dz).p, float(sp.DINGE[dz][2]) + 2.0])
 		var q: float = (main.ZR[0] + main.ZR[1]) * 0.5
-		m.append([main._at_q(main.trail_angle(3, lerpf(main.ZR[0], main.ZR[1], 0.6)), lerpf(main.ZR[0], main.ZR[1], 0.6)), 16.0])  # dort sitzt die Figur der Zone (zonenleute.gd)
 		var hin: Vector3 = main._flat(main.station_pos.muehle - main.CENTER).normalized()
 		# Das Nest liegt auf der Seite vom Sägebock (dort fängt man an): die Gegenseite ist gesperrt
 		orte["nest"] = sp._suche(1, R, m + [[main._flat(main.CENTER) - hin * q, 1.75 * q - 25.0]])
@@ -354,11 +353,12 @@ func fx_(was: String, neu: bool, z_: int) -> void:
 
 func selbsttest() -> Array:
 	var f := []
-	print("AFFENNEST Figur der Zone ", main.funktionen.zonenleute.ort(1), " nest ", ort_("nest"), " opa ", ort_("opa"), " posten ", sp.d.posten.spot(1))
 	for w in ["nest", "opa"]:
 		var o := ort_(w)
 		if o.is_empty() or main.zone_at(o.p) != 1 or float(o.frei) < 0.0 or main._on_trail(o.p, R + 1.0) or not sp.eigen_frei_halten(o.p):
 			f.append("affennest ort %s %s" % [w, str(o)])
+		if main._flat(main.funktionen.zonenleute.ort(1).p).distance_to(o.p) < R + 6.0:
+			f.append("affennest figur zu nah an " + w)
 		for p in main.t_pos:
 			if p.distance_to(Vector2(o.p.x, o.p.z)) < R:
 				f.append("affennest baum in " + w)
