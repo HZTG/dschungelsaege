@@ -181,6 +181,8 @@ func selbsttest() -> Array:
 	var f := []
 	var m = main
 	var alt := [hier, welt, m.unlocked_zone, m.prog.get("probe_ende"), m.prog.get("waechter"), m.money, m.prog.get("lvl", 0), m.save_path, m.inv.get(1, {}).duplicate(), m.gh.pending.duplicate(), m.gh.karten.duplicate()]
+	var saison: int = m.season
+	m.season = 1  # ab Runde 2 öffnet das Runden-Level die Hecken
 	m.save_path = "user://probe_test.json"
 	m.prog.erase("probe_ende")
 	m.prog["waechter"] = m.MAX_ZONE
@@ -218,6 +220,7 @@ func selbsttest() -> Array:
 			DirAccess.remove_absolute("user://" + p)
 	hier = alt[0]
 	welt = alt[1]
+	m.season = saison
 	m.unlocked_zone = alt[2]
 	for w in [["probe_ende", alt[3]], ["waechter", alt[4]]]:
 		if w[1] == null:
