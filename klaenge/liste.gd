@@ -110,6 +110,7 @@ const LISTE := {
 	"sz_horn": 1,
 	"sz_wal": 2,
 	"sz_schnarch": 2,
+	"gast_schnarch": 2,
 	"sz_stern": 3,
 	"z_kling": 1,
 	"z_summ": 1,

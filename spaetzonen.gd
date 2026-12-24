@@ -20,7 +20,7 @@ extends Node
 const DINGE := {
 	3: ["spaet_klaus", "Klapper-Klaus", 9.5, "BITTE NICHT\nWECKEN", "Lumi: Da vorne klappert etwas zwischen den Farnen. Es hat Rippen! Und Frisur!"],
 	5: ["spaet_banane", "Bananenschiff", 10.5, "VORSICHT\nSCHAUKELT", "Lumi: Riecht ihr das? Da vorne hängt eine Banane, so groß wie ein Boot!"],
-	202: ["herz_ranken", "Wurzelbogen", 9.5, "DA DRÜCKT\nWAS", "Lumi: Siehst du die dicke Wurzel? Die Dornen drücken sie platt. Ob die zu dem Riesen im Norden gehört?"],
+	202: ["herz_ranken", "Wurzelbogen", 9.5, "DA DRÜCKT\nWAS", "Lumi: Siehst du die dicke Wurzel? Die Dornen drücken sie platt. Ob die zu dem Mega-Baum gehört?"],
 	207: ["herz_rinnen", "Durstige Wurzel", 11.0, "ICH HABE\nDURST", "Lumi: Hier macht jemand den Mund auf und zu. Eine Wurzel! Ich glaube, sie hat Durst."],
 	212: ["herz_klopfen", "Klopfender Knoten", 10.0, "POCH POCH\nPOCH", "Lumi: Leg mal das Ohr auf den Boden. Da klopft etwas, und es hüpft herum!"],
 	217: ["herz_stuetzen", "Müde Wurzel", 11.0, "WER HILFT\nMIR HOCH?", "Lumi: Die Wurzel da drüben liegt ganz schlapp herum. Sie braucht etwas zum Anlehnen."],

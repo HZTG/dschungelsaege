@@ -19,7 +19,7 @@ const AUS := 99                   # Prüfungen und Bilder: Lumi schweigt
 const RUHE := 45.0                # Sekunden zwischen zwei Hinweisen
 const FRECH_PAUSE := 25.0         # in den ersten Schritten, danach dreimal so lange
 const HANDY_LINKS := 124.0
-const HANDY_LEISTE := 104.0
+const HANDY_LEISTE := 124.0
 const PULT_PLATZ := AABB(Vector3(-0.75, 0.1, -1.7), Vector3(1.5, 2.1, 2.4))  # Pult + Leseplatz vorne (-Z)
 const KAPITEL := ["Erste Schritte", "Lager & Holzhof", "Stärker werden", "Helfer", "Bauen & Ziele", "Camp & Spaß", "Natur & Fotos", "Neues"]
 const KURZ := ["Start", "Holzlager", "Stärker", "Helfer", "Bauen", "Camp", "Natur", "Neu"]
@@ -47,7 +47,7 @@ const SCHRITTE := [
 	[3, "Setz den Helfer irgendwo ab. Genau da arbeitet er dann.", "werkplatz", "nah", "tragen", "helfer"],
 	[4, "Mit [B] baust du Fließbänder. Dann läuft das Holz selbst!", "", "bauen", "folgen", "zone2"],
 	[4, "Der Talent-Baum! Für jedes goldene Sägeblatt lernst du hier etwas.", "talent", "nah", "zeigen", "altar"],
-	[4, "Ganz im Norden steht der Mega-Baum. Opa träumt nachts von ihm.", "mega", "zeit", "folgen", "zone3"],
+	[4, "Ganz hinten im Wald steht der Mega-Baum. Opa träumt nachts von ihm.", "mega", "zeit", "folgen", "zone3"],
 	[4, "Vergesslich? Alle Tipps stehen im Buch am Lagerfeuer.", "buch", "nah", "zeigen", "spaeter"],
 ]
 ## Lumi, wenn etwas schiefgeht. Auslöser siehe _frech_tick
@@ -123,7 +123,7 @@ const BUCH := [
 	 ["Talente", "Es gibt einen Talent-Baum. Hinschauen zeigt die Karte, [E] lernt."],
 	 ["Neuer Look", "Gemalte Pixel auf allem, warme Sonne und leichter Dunst. Ruckelt es: Grafik in den Einstellungen eine Stufe runter."],
 	 ["Karte [M]", "25 Zonen. Die braunen Trampelpfade führen vom Camp nach außen. Reinzoomen zeigt jedes Gebäude."],
-	 ["Mega-Baum", "Ganz im Norden hinter Zone 25 (Kompass: Mega). Danach bringt euch ein Floß zu neuen Inseln."]],
+	 ["Mega-Baum", "Er steht hinter Zone 25 am Ende vom Waldweg (Kompass: Mega). Danach bringt euch ein Floß zu neuen Inseln."]],
 	[["Sprungpilze", "Bunte Pilze auf den Wiesen: drauflaufen und hoch fliegen!"],
 	 ["Gummi-Enten", "Zehn sind versteckt. Hör aufs Quaken!"],
 	 ["Band", "Spielt Fritz' Band, leuchtet vor der Bühne ein Platz. Dort suchst du dir ein Instrument aus und spielst mit."],
@@ -1470,7 +1470,7 @@ func _handy_bauen() -> void:
 	sb.set_corner_radius_all(10)
 	handy_blatt.add_theme_stylebox_override("panel", sb)
 	handy_blatt.theme = main.overlay.theme  # runde Schrift wie in den Fenstern
-	layer.add_child(handy_blatt)
+	main.im_rand(layer).add_child(handy_blatt)
 	var box: HBoxContainer = main.guistil.fuss(layer)
 	for k in [["<  Zurück", func(): blaettern(-1)], ["Inhalt", func(): blaettern(-spread)], ["Weiter  >", func(): blaettern(1)], ["Schließen  [E]", func(): main.open_overlay("")]]:
 		(main._btn(box, k[0], true, k[1]) as Button).custom_minimum_size = Vector2(180, 56)

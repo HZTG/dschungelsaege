@@ -452,7 +452,7 @@ func _process(delta: float) -> void:
 			var d: Dictionary = main.prog.get("rodeln", {}).duplicate()
 			d["neu"] = 1
 			main.prog["rodeln"] = d
-			main._send_team(0, "Seht ihr den großen Berg im Norden? Am Lift davor stehen Schlitten.")
+			main._send_team(0, "Seht ihr den großen Berg? Am Lift davor stehen Schlitten.")
 	if headless or node == null or main.local_player == null:
 		return
 	ambiente += delta

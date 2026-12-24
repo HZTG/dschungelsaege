@@ -9,6 +9,10 @@ const FORMEN := {  # Name -> [Größe, Einstellung Anzeigen, Einstellung Fenster
 	"3440x1440": [Vector2i(3440, 1440), 1.0, 1.0], "1024x768": [Vector2i(1024, 768), 1.0, 1.0], "1600x1200": [Vector2i(1600, 1200), 1.0, 1.0],
 	"3840x2160": [Vector2i(3840, 2160), 1.0, 1.0], "klein": [Vector2i(1920, 1080), 0.7, 0.7], "gross": [Vector2i(1920, 1080), 1.6, 1.5],
 	"deckgross": [Vector2i(1280, 800), 1.6, 1.5], "breitgross": [Vector2i(2560, 1080), 1.6, 1.5]}
+## Mit --mobile: die Handy-Formen 16:9 bis 21:9, dazu eins mit Kamera-Loch und runden Ecken. Gemessen wird auch, wie groß die Knöpfe sind
+const HANDYS := {"16zu9": Vector2i(1280, 720), "18zu9": Vector2i(1440, 720), "19zu9": Vector2i(1560, 720), "20zu9": Vector2i(1600, 720), "21zu9": Vector2i(1680, 720), "loch": Vector2i(1600, 720)}
+const HANDY_MM := 65.0       # so hoch ist das Bild, wenn man es quer hält
+const KNOPF_MM := 7.45
 
 var main: Node
 var foto := false
@@ -16,6 +20,7 @@ var nur: PackedStringArray
 var texte: Array = []   # {r, t, o: Reihenfolge, n}
 var decken: Array = []  # {r, o, n}: undurchsichtige Flächen
 var nr := 0
+var klein := {}
 
 
 func _init(m: Node) -> void:
@@ -37,14 +42,17 @@ func teilen() -> void:
 
 func pruefe(name: String) -> void:
 	var alles := {}  # Befund -> Formen
-	for f in FORMEN:
+	var formen: Dictionary = HANDYS if main.mobile else FORMEN
+	for f in formen:
 		if not nur.is_empty() and not f in nur:
 			continue
-		var e: Array = FORMEN[f]
+		var e: Array = [HANDYS[f], 1.0, 1.0] if main.mobile else FORMEN[f]
 		main.cfg.hud = e[1]
 		main.cfg.menu = e[2]
 		main.get_window().size = e[0]
 		main._ui_groesse()
+		if main.mobile:
+			main.rand_setzen(Vector2(90, 0) if f == "loch" else Vector2.ZERO, Vector2(40, 30) if f == "loch" else Vector2.ZERO)
 		if main.overlay_kind != "" and main.overlay.is_visible_in_tree():
 			main._fit_overlay.call_deferred()
 		await main.get_tree().create_timer(0.35).timeout
@@ -55,20 +63,21 @@ func pruefe(name: String) -> void:
 		if foto:
 			main.get_viewport().get_texture().get_image().save_png("user://snap_%s_%s.png" % [name, f])
 	for b in alles:
-		print("FORM %s | %s | %s" % [name, b, "alle" if alles[b].size() == FORMEN.size() else " ".join(alles[b])])
+		print("FORM %s | %s | %s" % [name, b, "alle" if alles[b].size() == formen.size() else " ".join(alles[b])])
 	print("FORMFERTIG ", name, " ", alles.size())
 
 
 func messen() -> Array:
 	texte = []
 	decken = []
+	klein = {}
 	nr = 0
 	_gehen(main.get_tree().root, 0, 0, 1.0, Rect2(-1e5, -1e5, 2e5, 2e5))
 	var reihe := func(a, b): return a.o < b.o
 	texte.sort_custom(reihe)
 	decken.sort_custom(reihe)
 	var aus := {}
-	var bild := Rect2(Vector2.ZERO, main.ui_root.size)
+	var bild: Rect2 = main.ui_root.get_global_rect()
 	var da := []
 	for t in texte:
 		var weg := false
@@ -95,6 +104,7 @@ func messen() -> Array:
 			var s: Rect2 = da[i].r.intersection(da[j].r)
 			if s.size.x > 4.0 and s.size.y > 5.0 and not da[i].n.begins_with(da[j].n) and not da[j].n.begins_with(da[i].n):
 				aus["ÜBEREINANDER \"%s\" und \"%s\"" % [da[j].t, da[i].t]] = 1
+	aus.merge(klein)
 	return aus.keys()
 
 
@@ -115,13 +125,26 @@ func _gehen(n: Node, ebene: int, z: int, a: float, clip: Rect2) -> void:
 		z = z + n.z_index if n.z_as_relative else n.z_index
 	nr += 1
 	if n is Control:
+		if main.mobile and n is BaseButton:
+			_knopf_mm(n, clip)
 		var t: Transform2D = n.get_global_transform_with_canvas()
 		var r := t * Rect2(Vector2.ZERO, n.size)
+		if (n is ColorRect or n is TextureRect) and r.is_equal_approx(main.ui_root.get_global_rect()) and not r.is_equal_approx(main.get_viewport().get_visible_rect()):
+			klein["DECKT NICHT BIS ZUM BILDRAND %s" % str(main.get_path_to(n)).right(50)] = 1  # Abdunklung: main.randlos
 		_control(n, t, r, [ebene, z, nr], a * n.self_modulate.a, clip)
 		if n.clip_contents or n is ScrollContainer:
 			clip = clip.intersection(r)
 	for k in n.get_children():
 		_gehen(k, ebene, z, a, clip)
+
+
+func _knopf_mm(b: BaseButton, clip: Rect2) -> void:
+	var r: Rect2 = b.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, b.size)
+	if not clip.intersects(r):
+		return
+	var mm: Vector2 = r.size / main.get_viewport().get_visible_rect().size.y * HANDY_MM
+	if minf(mm.x, mm.y) < KNOPF_MM:
+		klein["ZU KLEIN %.1f x %.1f mm \"%s\" %s" % [mm.x, mm.y, str(b.get("text")).left(30), str(main.get_path_to(b)).right(50)]] = 1
 
 
 func _control(c: Control, t: Transform2D, r: Rect2, o: Array, a: float, clip: Rect2) -> void:

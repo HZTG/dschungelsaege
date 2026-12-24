@@ -185,7 +185,7 @@ func _wer(d: Dictionary) -> String:
 	var l: Array = GAESTE.keys().filter(func(w): return w != d.wer)
 	if main.prog.get("sk", {}).get("da", "") == "lotte":
 		l.erase("Lotte")
-	if fk.campleute.abend():
+	if fk.campleute.abend() or fk.gasthuette.unterwegs():
 		l.erase({"GastKuno": "Kuno", "GastOma": "Frieda"}.get(fk.campleute.GAESTE[fk.campleute.gast_nr()][0], ""))
 	return l.pick_random()
 

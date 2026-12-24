@@ -52,6 +52,7 @@ var opaaxt: Node            # Update 163: Opas Axt in fünf Stufen, Übungsstamm
 var gitarre: Node           # Update 149: eigene Gitarre der Spieler
 var campmusik: Node         # Update 159: Instrumente, eigene Lieder, Tänzer, Frosch-Chor
 var campfest: Node          # Update 159: Feste nach großen Schritten
+var gasthuette: Node
 var campleute: Node         # Update 159: Opas Abend, Gast am Feuer, feiner Herr, Klatsch-Brett, Briefe
 var sprechblasen: Node      # was Figuren sagen (sprechblasen.gd)
 var camptiere: Node         # Update 159: Wach-Gans, Tapir, Schildkröte
@@ -140,7 +141,7 @@ const BUFF_TEMPO := {"limo": 1.12, "spezial": 1.1, "sauber": 1.1, "bonbon": 1.1,
 const SPASS := ["wetterwette", "brunnen", "duell", "flohmarkt", "musikanten", "messen", "gitarre", "team", "kapitel", "momente", "lustig", "rueckkehr", "gepaeck", "gerede", "rueckspulen", "tagesding", "waldradio", "zeitkapsel", "pakete", "karaoke", "bowling", "teamtag", "auftrag", "tauziehen", "fotowett", "flagge", "kuerbisball", "rodeln", "schneeball", "waldtanz", "konzert", "bandsuche", "klangholz", "bandtour",
 	"witzbaum", "spiegelteich", "flasche", "drachen", "ruhebank"]
 const EINFALL := ["einrichten", "hausbesuch", "hausgast", "schwein", "pech", "waldzufall", "mond", "abendfeuer", "notizbuch"]  # Update 168 ohne festen Ort, nur für --spass=
-const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese"]  # Update 159, Kontrollbilder: --spass=campmusik,...
+const LEBEN := ["bandheld", "campmusik", "campfest", "campleute", "gasthuette", "camptiere", "campjahr", "tierhof", "tierfutter", "bienen", "riesenkunst", "laden", "festwiese", "rivale", "kasduell", "zucht", "tierlehre", "biber", "seefische", "rathaus", "bretter", "wippe", "karussell", "klausi", "elefant", "krabbe", "blechdrache", "schaukelstuhl", "kettenflieger", "sumo", "riesenrad", "sternrakete", "holzriese"]  # Update 159, Kontrollbilder: --spass=campmusik,...
 
 
 func _ready() -> void:
@@ -150,7 +151,7 @@ func _ready() -> void:
 			["flohmarkt", "res://flohmarkt.gd", "Flohmarkt"], ["musikanten", "res://musikanten.gd", "Musikanten"], ["messen", "res://messen.gd", "Messen"], ["gitarre", "res://gitarre.gd", "Gitarre"], ["tiefe", "res://tiefe.gd", "Tiefe"], ["opaaxt", "res://opaaxt.gd", "OpasAxtStufen"],
 			["badehaus", "res://badehaus.gd", "Badehaus"], ["wetterhaus", "res://wetterhaus.gd", "Wetterstation"], ["papier", "res://papier.gd", "Papiermuehle"], ["zeitung", "res://zeitung.gd", "Zeitung"],
 			["harzkueche", "res://harzkueche.gd", "Harzkueche"], ["leuchtturm", "res://leuchtturm.gd", "Leuchtturm"], ["ruhm", "res://ruhm.gd", "Ruhmeshalle"], ["wunder", "res://wunder.gd", "WunderGarten"], ["polaroid", "res://polaroid.gd", "Polaroid"], ["campmitte", "res://campmitte.gd", "CampMitte"],
-			["campmusik", "res://campmusik.gd", "CampMusik"], ["campfest", "res://campfest.gd", "CampFest"], ["campleute", "res://campleute.gd", "CampLeute"], ["camptiere", "res://camptiere.gd", "CampTiere"], ["campjahr", "res://campjahr.gd", "CampJahr"],
+			["campmusik", "res://campmusik.gd", "CampMusik"], ["campfest", "res://campfest.gd", "CampFest"], ["campleute", "res://campleute.gd", "CampLeute"], ["gasthuette", "res://gasthuette.gd", "GastHuette"], ["camptiere", "res://camptiere.gd", "CampTiere"], ["campjahr", "res://campjahr.gd", "CampJahr"],
 			["affendorf", "res://affendorf.gd", "AffenDorfLogik"], ["affentheater", "res://affentheater.gd", "AffenTheater"], ["affenbande", "res://affenbande.gd", "AffenBande"], ["waschbaer", "res://waschbaer.gd", "Waschbaer"], ["tierbuch", "res://tierbuch.gd", "Tierbuch"],
 			["team", "res://team.gd", "Team"], ["einrichten", "res://einrichten.gd", "Einrichten"], ["hausbesuch", "res://hausbesuch.gd", "HausBesuch"], ["hausgast", "res://hausgast.gd", "HausGast"],
 			["karaoke", "res://karaoke.gd", "Karaoke"], ["bowling", "res://bowling.gd", "Bowling"], ["teamtag", "res://teamtag.gd", "TeamTag"], ["auftrag", "res://auftrag.gd", "GeheimKasten"], ["tauziehen", "res://tauziehen.gd", "Tauziehen"],
@@ -798,7 +799,7 @@ func noch_zu(nm: String) -> int:
 
 func selbsttest() -> Array:
 	var f := []
-	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant]:
+	for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant]:
 		if m.node == null:
 			m.errichten(false)
 			m.set_meta("probe", true)
@@ -806,7 +807,7 @@ func selbsttest() -> Array:
 		f.append_array(m.selbsttest())
 	f.append_array(sprechblasen.selbsttest())
 	if not orte_alle:  # neue Orte nur für die Prüfung gebaut: wieder weg, sie kommen mit ihrer Zone
-		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant]:
+		for m in [badehaus, wetterhaus, papier, zeitung, harzkueche, leuchtturm, ruhm, wunder, gasthuette, tierhof, tierfutter, bienen, riesenkunst, laden, festwiese, rivale, kasduell, zucht, biber, seefische, rathaus, wippe, karussell, klausi, elefant]:
 			if m.uhr >= 0.0 and m.has_meta("probe"):
 				orte.erase(m.node)
 				m.node.free()

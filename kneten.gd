@@ -129,10 +129,11 @@ func _text(pos: Vector2, s: String, gr: int, col: Color) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color(0.55, 0.36, 0.22))
+	var ganz := get_global_transform().affine_inverse() * get_viewport_rect()
+	draw_rect(ganz, Color(0.55, 0.36, 0.22))  # bis zum Bildrand, auch neben dem Kamera-Loch
 	for i in 9:   # Tischplatte aus Brettern
 		var y := size.y * i / 9.0
-		draw_rect(Rect2(0, y, size.x, size.y / 9.0 - 4.0), Color(0.62, 0.42, 0.26).lightened(0.05 * (i % 3)))
+		draw_rect(Rect2(ganz.position.x, y, ganz.size.x, size.y / 9.0 - 4.0), Color(0.62, 0.42, 0.26).lightened(0.05 * (i % 3)))
 	var c := _c()
 	var fa: Array = FARBEN[recipe]
 	if fertig:

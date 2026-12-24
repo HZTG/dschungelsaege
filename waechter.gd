@@ -349,7 +349,7 @@ func _stufe_spawn() -> void:
 		main.next_special += 1
 		var rmx: float = main.zone_hp(z) * 30.0 * _spieler_faktor()
 		main.spawn_special.rpc(rid, "nebelriese", 0, EXP_POS + Vector3(0, 0, -26), rmx, rmx)
-		main._send_team(0, "Stufe %d: der NEBEL-RIESE erwacht im Norden! Gemeinsam geht es schneller." % stufe)
+		main._send_team(0, "Stufe %d: der NEBEL-RIESE erwacht! Gemeinsam geht es schneller." % stufe)
 		return
 	var mx: float = main.zone_hp(z) * (1.6 + 0.5 * stufe) * _spieler_faktor()
 	var belegt: Array = []
