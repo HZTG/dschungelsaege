@@ -261,8 +261,7 @@ static func _halten(m: Node, wer: Node) -> void:
 	while nr == halten_nr and m.overlay_kind == "":
 		wer._karte()
 		m.stationen._karte_zeigen()
-		await m.get_tree().process_frame
-
+		await m.get_tree().create_timer(0.0).timeout  # erst nach allen _process, die blenden sie sonst wieder aus
 
 
 ## Findet abgeschnittene, überstehende und winzige Texte im offenen Fenster
