@@ -9,7 +9,7 @@ const VERBOTEN := [
 		+ "drehschale|deckblatt|bauchbinde|anlecken|jackpot|[ck]asino|\\bautomat(?:en)?\\b|bandit\\b|einsatz|einsätze|hütchen|glücksspiel|glücks-halle|glücksrad|glückssache|gratis-dreh|gratis-runde|"
 		+ "\\bniete\\b|\\bwalzen\\b|auswürfel|\\bpasch\\b|\\bchips\\b|\\bwetten?\\b|\\bwette[^a-z]|-wette|wettest|gewettet|münze (?:rein|werfen|hinein)|kasse (?:gemacht|machen)|was setzt|poker|roulette|lotterie|\\blose ziehen|schnaps|\\bbier|punsch|schaum-?krug|zum wohl",
 	"(?i)cigar|\\bjoints?\\b|tobacco|\\bweed|cannabis|marijuana|\\bstoned|rolling (?:paper|tray|table)|\\bsmok|\\blighter\\b|\\bpuff on|munchies|jackpot|gambl|casino|\\bbets?\\b|betting|slot machine|\\bstakes?\\b|bandit\\b|"
-		+ "\\bdud\\b|\\breels?\\b|cash(?:ed)? out|poker chip|\\bchips\\b|lucky (?:hall|wheel)|poker|roulette|lottery|\\bliquor|\\bbeer"]
+		+ "\\bdud\\b|\\breels?\\b|cash(?:ed)? out|poker chip|\\bchips\\b|lucky (?:hall|wheel)|poker|roulette|lottery|\\bliquor|\\bbeer|coconut punch|bottoms up"]
 ## Hier ist das Wort harmlos: der Meiler, ein Kamin, die Wette "um die Wette laufen", der Banditen-Affe
 const ERLAUBT := ["um die wette", "wette laufen", "raucht er %d minuten", "der meiler raucht", "raucht, noch", "schornstein raucht", "bläulicher rauch", "der rauch ist bläulich", "holz lose", "je einsatz", "bandit monkey", "reel it in",
 	"now it smokes for", "kiln is still smoking", "smoking, another", "chimney is smoking", "bluish smoke", "smoke is bluish", "cloud of smoke", "smoke from the", "the smoke", "wood chips"]
@@ -27,23 +27,44 @@ static func wort(s: String, englisch: bool) -> String:
 	return "" if m == null else m.get_string()
 
 
-## alle Texte: Wörterbuch und jede Zeichenkette im Code, die nach einem Satz aussieht (einzelne Wörter sind im Code nur Namen)
+## alle Texte und wo sie stehen: Wörterbuch und jede Zeichenkette im Code, die nach einem Satz aussieht (einzelne Wörter sind im Code nur Namen)
 static func texte() -> Dictionary:
-	var aus := {}
-	for k in JSON.parse_string(FileAccess.get_file_as_string(SPRACHE.DATEI)):
-		aus[k] = "en.json"
+	var code := {}
 	var kette := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
 	for datei in DirAccess.get_files_at("res://"):
 		if not datei.ends_with(".gd") or datei in OHNE:
 			continue
-		for zeile in FileAccess.get_file_as_string("res://" + datei).split("\n"):
-			if zeile.strip_edges().begins_with("#"):
+		var zeilen := FileAccess.get_file_as_string("res://" + datei).split("\n")
+		for z in zeilen.size():
+			if zeilen[z].strip_edges().begins_with("#"):
 				continue
-			for m in kette.search_all(zeile):
+			for m in kette.search_all(zeilen[z]):
 				var s := m.get_string(1).c_unescape()
-				if not aus.has(s) and " " in s.strip_edges() and s[0] == s[0].to_upper() and not "://" in s:
-					aus[s] = datei
+				if not code.has(s):
+					code[s] = "%s Zeile %d" % [datei, z + 1]
+	var aus := {}
+	for k in JSON.parse_string(FileAccess.get_file_as_string(SPRACHE.DATEI)):
+		aus[k] = code.get(k, "uebersetzung/en.json")
+	for s: String in code:
+		if " " in s.strip_edges() and s[0] == s[0].to_upper() and not "://" in s:
+			aus[s] = code[s]
 	return aus
+
+
+## Druckt zum Abschreiben, was fehlt und wohin es gehört, und gibt dasselbe kurz für die Fehlerliste zurück
+static func meldung(wo: String, satz: String, neu: String, w: String, englisch: bool, da: bool) -> String:
+	print("STEAM-TEXT \"%s\" (%s) darf auf Steam nicht vorkommen." % [w, "englisch" if englisch else "deutsch"])
+	print("  Steht in:  ", wo)
+	print("  Satz:      ", JSON.stringify(satz))
+	if englisch or da:
+		print("  Wird zu:   ", JSON.stringify(neu))
+	if da:
+		print("  Zu tun:    In uebersetzung/harmlos.json steht schon ein Ersatz, der hat das Wort noch. Dort ändern.")
+	else:
+		print("  Zu tun:    In uebersetzung/harmlos.json eintragen:")
+		print("             %s: [\"neuer deutscher Satz\", \"new English sentence\"]" % JSON.stringify(satz))
+	print("  Oder das Wort ist hier harmlos: die Wendung klein geschrieben in harmlos_pruef.gd bei ERLAUBT eintragen.")
+	return "Steam-Text '%s' in %s, Satz '%s': in uebersetzung/harmlos.json %s" % [w, wo, satz.c_escape(), "ändern" if da else "eintragen"]
 
 
 static func pruefen(main: Node) -> Array:
@@ -53,9 +74,9 @@ static func pruefen(main: Node) -> Array:
 	var platz := RegEx.create_from_string("%[-+0-9.]*[a-z%]")
 	for k in h:
 		if not en.has(k):
-			f.append("harmlos.json: den Text gibt es nicht mehr: " + k.c_escape())
+			f.append("uebersetzung/harmlos.json: diesen Satz gibt es in en.json nicht mehr, dort neu eintragen oder hier löschen: " + JSON.stringify(k))
 		if h[k].size() != 2 or h[k].any(func(t): return platz.search_all(t).size() != platz.search_all(k).size()):
-			f.append("harmlos.json: Platzhalter passen nicht: " + k.c_escape())
+			f.append("uebersetzung/harmlos.json: es fehlt ein Satz (deutsch, englisch) oder die Platzhalter wie %s passen nicht: " + JSON.stringify(k))
 	for pfad in PLATTFORM.ERSATZ:
 		var da: Node = load("res://models/harmlos_" + pfad.get_file()).instantiate()
 		for n in PLATTFORM.ERSATZ[pfad]:
@@ -89,7 +110,7 @@ static func pruefen(main: Node) -> Array:
 			var neu := s.englisch(t)
 			var w := wort(neu, englisch)
 			if w != "":
-				f.append("harmlos %s [%s] %s: %s" % ["en" if englisch else "de", w, alle[t], neu.left(90).c_escape()])
+				f.append(meldung(alle[t], t, neu, w, englisch, h.has(t)))
 	PLATTFORM.harmlos_an = alt[0]
 	SPRACHE.nur_finger = alt[1]
 	if PLATTFORM.harmlos():
@@ -106,7 +127,7 @@ static func baum(main: Node) -> Array:
 		var t := str(TranslationServer.translate(n.text))
 		var w := wort(t, SPRACHE.englisch_an)
 		if w != "":
-			f.append("harmlos Schild [%s] %s: %s" % [w, n.name, t.left(90).c_escape()])
+			f.append(meldung("Schild oder Fenster %s" % n.get_path(), n.text, t, w, SPRACHE.englisch_an, false))
 	return f
 
 
