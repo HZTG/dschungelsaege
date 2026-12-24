@@ -2176,8 +2176,13 @@ func zone_kosten(z: int) -> float:
 	return 0.0 if waechter and z >= waechter.AB_ZONE else zone_price(z) * (ERSTE_HECKE if z == 2 else 1.0)
 
 
+## Opas Axt ist immer die stärkste (beute.opa_lernt) und kann mehr als jede gefundene. Damit das Spiel trotzdem etwa 25 Stunden
+## dauert, sind die Bäume ab Zone 11 zäher, voll ab Zone 13 (Stellschraube, --zaeh= im Prüf-Spieler).
+var zaeh_ab_11 := 1.3
+
+
 func zone_hp(z: int) -> float:
-	return zone_hp_roh(z) * tool_norm(z)
+	return zone_hp_roh(z) * tool_norm(z) * lerpf(1.0, zaeh_ab_11, clampf((z - 10) / 3.0, 0.0, 1.0))
 
 
 ## ohne das Werkzeug: Maß für den Grundschaden der Äxte (beute.axt_dmg)
