@@ -11,6 +11,7 @@ const WAHL := preload("res://weltwahl.gd")
 const WIRT := preload("res://wirt.gd")
 const PAUSEN := [2.0, 4.0, 8.0, 12.0, 20.0, 30.0, 45.0, 60.0, 60.0]
 const STILL_WEG := 15.0            # so lange kommt nichts mehr von einem Mitspieler, dann wird seine Figur weggeräumt (ENet allein braucht rund 40 Sekunden)
+const GEDULD_MS := 60000           # ENet wirft sonst schon raus, wenn dasselbe Paket ein paarmal verloren geht. Ob jemand wirklich weg ist, merkt _stille
 const STABIL := 20.0               # so lange muss die Verbindung halten, dann zählen die Versuche von vorn
 const MARKE := "user://wieder_rein.json"
 const MARKE_GILT := 1800.0
@@ -72,8 +73,18 @@ var platz_bis := 0
 func _ready() -> void:
 	multiplayer.connected_to_server.connect(_verbunden)   # vor main: die Kennung muss vor req_hello da sein
 	multiplayer.peer_connected.connect(func(id): if multiplayer.is_server(): _kennung(id))
+	multiplayer.peer_connected.connect(_nicht_drosseln)
 	multiplayer.peer_packet.connect(_post)
 	_menue_da.call_deferred()
+
+
+## Schwankt eine Leitung, wirft ENet von sich aus die meisten Orte der Figuren weg. Für unsere paar Bytes ist das falsch:
+## Freunde blieben sekundenlang stehen, und _stille hielt sie für getrennt. Deshalb nie langsamer werden, und bei Verlust länger Geduld haben.
+func _nicht_drosseln(id: int) -> void:
+	var mp := multiplayer.multiplayer_peer
+	if mp is ENetMultiplayerPeer and (multiplayer.is_server() or id == 1):
+		mp.get_peer(id).throttle_configure(5000, 32, 0)
+		mp.get_peer(id).set_timeout(1024, GEDULD_MS, GEDULD_MS)
 
 
 func _exit_tree() -> void:
@@ -340,7 +351,7 @@ func _marke_lesen() -> Dictionary:
 	return d if absf(Time.get_unix_time_from_system() - float(d.zeit)) < MARKE_GILT else {}
 
 
-## Wer still ist, bekommt von ENet nur noch 3 statt 30 Sekunden für eine Antwort. Antwortet sein Rechner noch, bleibt er drin.
+## Wer still ist, bekommt von ENet nur noch 10 statt 60 Sekunden für eine Antwort. Antwortet sein Rechner noch, bleibt er drin.
 ## Der Host achtet auf alle, ein Gast nur auf den Host. Danach geht alles den gewohnten Weg (gast_weg, getrennt).
 func _stille(mp: MultiplayerPeer) -> void:
 	if not mp is ENetMultiplayerPeer:
@@ -351,10 +362,10 @@ func _stille(mp: MultiplayerPeer) -> void:
 			continue
 		if lange:
 			p.set_meta("still", true)
-			mp.get_peer(p.peer_id).set_timeout(32, 1000, 3000)
+			mp.get_peer(p.peer_id).set_timeout(32, 5000, 10000)
 		else:
 			p.remove_meta("still")
-			mp.get_peer(p.peer_id).set_timeout(32, 5000, 30000)
+			mp.get_peer(p.peer_id).set_timeout(1024, GEDULD_MS, GEDULD_MS)
 		_sag("STILL %d %s" % [p.peer_id, lange])
 
 
@@ -782,6 +793,8 @@ func req_hier(ort: Vector3, gleich: bool) -> void:
 	if not multiplayer.is_server() or p == null or not ort.is_finite():
 		return
 	_merke_ort(s, ort)
+	if p.stille > 0.0:
+		p.stille = 0.0
 	if gleich:
 		p.position = ort
 		p.target_pos = ort
