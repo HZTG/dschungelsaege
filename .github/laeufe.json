@@ -1,1 +1,1 @@
-[{"name":"vier","bild":true,"minuten":15,"args":"--host --port=7000 --shot --nohud --englisch --werbung=vier --standbild=1.3,1.4,1.5"}]
+[{"name":"menue","bild":true,"minuten":15,"args":"--shot --menuebild --deutsch"},{"name":"handy","bild":true,"minuten":15,"args":"--shot --menuebild --mobile --deutsch"}]

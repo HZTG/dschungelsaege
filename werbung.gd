@@ -537,7 +537,7 @@ func _vier() -> void:
 		_nah_frei(4.5)
 	takt.call(0.0)
 	weg = func(_s: float) -> Array:
-		return [tp + Vector3(h * 0.38, 1.4, h * 0.44 + 5.6), tp + Vector3(h * 0.36, 3.3, 0.0)]
+		return [tp + Vector3(h * 0.38, 1.4, h * 0.44 + 5.6), tp + Vector3(h * 0.41, 3.3, 0.0)]
 
 
 ## Abend im Camp: die Straße nach Norden, vier Freunde kommen heim, hinten steht der Mega-Baum
