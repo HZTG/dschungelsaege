@@ -38,7 +38,7 @@ const DINGE := {
 	25: ["spaet_mega", "Lager am Mega-Baum", 34.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
 }
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
-const EIGENE := {-1: "opa", -2: "nest"}   # Orte ohne eigene Nummer in DINGE
+const EIGENE := {-1: "opa", -2: "nest", -3: "schleife"}   # Orte ohne eigene Nummer in DINGE
 const HERZ_AB := 3               # megawelt186: vorher macht Lumi nicht auf die Wurzel in Zone 2 neugierig
 const SICHT := 170.0
 const ABSTAND := 4.5          # Rand des Platzes bis zur Weg-Mitte
@@ -51,6 +51,7 @@ var dinge := {}               # Zone -> spaet_ding
 var fund: Node                # Update 165: fundwerk.gd (Werkzeuge aus den Ereignissen)
 var opa: Node                 # opaspur.gd (Opas Geheimnis)
 var nest: Node                # affennest.gd (Zone 1: Affennest, Opas Stumpf, Schild am ersten Stumpf)
+var schleife: Node            # schleife.gd (der Affe bringt den Stamm zurück)
 var schilder := {}            # Zone -> Node3D
 var spiegel: ArrayMesh        # das Schild mit dem Pfeil nach links
 var _orte := {}
@@ -73,7 +74,7 @@ func _ready() -> void:
 		n.z = z
 		add_child(n)
 		dinge[z] = n
-	for k in [["fund", "fundwerk"], ["opa", "opaspur"], ["nest", "affennest"]]:
+	for k in [["fund", "fundwerk"], ["opa", "opaspur"], ["nest", "affennest"], ["schleife", "schleife"]]:
 		var n: Node = load("res://%s.gd" % k[1]).new()
 		n.name = k[1].capitalize()
 		n.main = main
@@ -569,6 +570,7 @@ func selbsttest() -> Array:
 	f.append_array(fund.selbsttest())
 	f.append_array(opa.selbsttest())
 	f.append_array(nest.selbsttest())
+	f.append_array(schleife.selbsttest())
 	var a := lohn(1, 8, 1.0, "harz", 1, 99, "Test")
 	main.prog.erase("tag_limit")
 	if not a or not lohn(1, 14, 1.0, "", 0, 1, "Test") or lohn(1, 14, 1.0, "", 0, 1, "Test"):
