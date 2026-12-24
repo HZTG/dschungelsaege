@@ -112,6 +112,13 @@ func _ohne_schrift() -> void:
 			n.visible = false
 
 
+## Das Unterholz steht sonst vor der Kamera
+func _ohne_kraut() -> void:
+	for k in main.plant_vis:
+		for mi in main.plant_vis[k]:
+			mi.visible = false
+
+
 ## Bäume weg, die der Kamera im Bild stehen
 func _frei(orte: Array, r: float) -> void:
 	main.set_tree_states(PackedInt32Array(range(main.t_pos.size()).filter(func(i): return orte.any(func(o): return main._flat(main.tree_pos(i)).distance_to(main._flat(o)) < r))), 2)
@@ -124,6 +131,7 @@ func _freund(i: int, wo: Vector3, zu: Vector3) -> Node3D:
 		p.player_name = ["Mara", "Jonas", "Ole"][i]
 		p._apply_skin(1 + i * 2)
 		p.position = wo
+		p.collision_layer = 0   # sonst findet _ground_y ihn selbst und er steigt in die Luft
 		for l in p.find_children("*", "Label3D", true, false):
 			l.visible = false
 	p.target_pos = wo
@@ -508,7 +516,7 @@ func _vier() -> void:
 		lp.yaw = PI
 	takt.call(0.0)
 	weg = func(s: float) -> Array:
-		return [tp + Vector3(0.9, 1.0, ab + 0.6 + s * 0.5), tp + Vector3(-0.3, 3.4, ab - 8.0)]
+		return [tp + Vector3(1.3, 0.9, ab + 0.2 + s * 1.1), tp + Vector3(-0.3, 2.9, ab - 8.0)]
 
 
 ## Abend im Camp: die Straße nach Norden, vier Freunde kommen heim, hinten steht der Mega-Baum
@@ -531,7 +539,9 @@ func _camp() -> void:
 		main.local_player.velocity = Vector3(-1, 0, 0) * 3.0
 		main.local_player.yaw = main._yaw_to(o.call(0.0, 23.0), o.call(0.0, 12.0))
 	takt.call(0.0)
-	weg = func(_s: float) -> Array: return [o.call(-1.0, 14.4) + Vector3(0, 1.75, 0), o.call(0.6, 24.0) + Vector3(0, 2.4, 0)]
+	weg = func(_s: float) -> Array: return [[o.call(-1.0, 15.4) + Vector3(0, 1.5, 0), o.call(0.4, 24.0) + Vector3(0, 2.2, 0)],
+		[o.call(-3.6, 16.6) + Vector3(0, 2.2, 0), o.call(2.4, 25.0) + Vector3(0, 2.2, 0)],
+		[o.call(0.6, 30.5) + Vector3(0, 2.2, 0), o.call(-0.6, 16.0) + Vector3(0, 2.2, 0)]][mini(int(_s), 2)]
 
 
 ## Sägewerk: voller Betrieb, vier Freunde schleppen Holz an
@@ -556,7 +566,9 @@ func _saegewerk() -> void:
 		main.local_player.yaw = main._yaw_to(o.call(3.6, -9.6), o.call(-2.0, 2.0))
 		main.local_player.velocity = (o.call(-2.0, 2.0) - o.call(3.6, -9.6)).normalized() * 4.0
 	takt.call(0.0)
-	weg = func(_s: float) -> Array: return [o.call(-6.4, -10.8) + Vector3(0, 2.0, 0), o.call(1.6, -2.0) + Vector3(0, 2.6, 0)]
+	weg = func(_s: float) -> Array: return [[o.call(-4.6, -11.0) + Vector3(0, 2.0, 0), o.call(1.8, -3.0) + Vector3(0, 2.4, 0)],
+		[o.call(9.0, -12.5) + Vector3(0, 2.2, 0), o.call(0.6, -1.0) + Vector3(0, 3.0, 0)],
+		[o.call(0.4, -14.0) + Vector3(0, 1.8, 0), o.call(1.6, 0.0) + Vector3(0, 3.6, 0)]][mini(int(_s), 2)]
 
 
 ## Vier winzige Freunde vor dem Mega-Baum, Blick steil nach oben
@@ -575,9 +587,10 @@ func _riesenbaum() -> void:
 		var p: Vector3 = d.welt(Vector3(x, 0, z))
 		p.y = main._ground_y(p, 0.0)
 		return p
-	_frei([o.call(5.0, -64.0), o.call(3.0, -56.0), o.call(1.0, -50.0)], 9.0)
+	_frei([o.call(5.0, -64.0), o.call(3.0, -56.0), o.call(1.0, -50.0), o.call(-4.0, -58.0)], 12.0)
 	takt = func(s: float) -> void:
 		main.day_time = 0.42
+		_ohne_kraut()
 		for i in 3:
 			_freund(i, o.call([0.2, 4.1, 5.6][i], [-55.6, -55.2, -56.4][i]), o.call(0, 0))
 			main.players_node.get_node(str(71 + i)).model.rotation.x = 0.0
@@ -587,7 +600,9 @@ func _riesenbaum() -> void:
 			main.local_player.cheer()
 			main.players_node.get_node("72").cheer()
 	takt.call(0.0)
-	weg = func(_s: float) -> Array: return [o.call(3.0, -62.4) + Vector3(0, 0.75, 0), d.welt(Vector3(0, 21.0, 0))]
+	weg = func(_s: float) -> Array: return [[o.call(3.0, -61.4) + Vector3(0, 1.2, 0), d.welt(Vector3(0, 23.0, 0))],
+		[o.call(-6.0, -60.4) + Vector3(0, 0.9, 0), d.welt(Vector3(-1, 26.0, 0))],
+		[o.call(2.2, -59.0) + Vector3(0, 1.0, 0), d.welt(Vector3(0, 34.0, 0))]][mini(int(_s), 2)]
 
 
 func _lava() -> void: await _spaete(16)
@@ -642,9 +657,10 @@ func _rodel() -> void:
 	for k in 3:
 		_freund(k, i.ort.M + r.lage(6.0).origin, i.ort.M + r.lage(9.0).origin)
 	r.stand("fahrt", [1, 71, 72, 73], [])
-	var s0: float = r.lang() * 0.5
+	var s0: float = r.lang() * 0.3
 	takt = func(s: float) -> void:
-		main.day_time = 0.42
+		main.day_time = 0.36
+		main.env_res.tonemap_exposure = 0.62   # Schnee blendet sonst
 		var a := s0 + s * 6.0
 		r.uhr = (a + 2.4 - 3.0) / 9.2
 		r.s_ = a
@@ -656,7 +672,7 @@ func _rodel() -> void:
 	takt.call(0.0)
 	weg = func(s: float) -> Array:
 		var a := s0 + s * 6.0
-		return [i.ort.M + r.lage(a + 7.6).origin + Vector3(0, 1.5, 0), i.ort.M + r.lage(a - 1.0).origin + Vector3(0, 1.1, 0)]
+		return [i.ort.M + r.lage(a + 6.4) * Vector3(-0.8, 0.9, 0), i.ort.M + r.lage(a - 1.0).origin + Vector3(0, 1.3, 0)]
 
 
 ## Kontrolle: der große Moment am Tor (mit --probe)
