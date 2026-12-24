@@ -247,6 +247,7 @@ func _pruef() -> Array:
 		letzter.clear()
 		req("druck", 0)
 		for k in 6:
+			uhr += 1.0 / 30.0
 			_host(1.0 / 30.0)
 			lauf(1.0 / 30.0)
 	if sieg_t < 0.0 or gewinner != 0 or n < 20:
@@ -255,7 +256,8 @@ func _pruef() -> Array:
 		f.append("sumo springt oder endet nicht")
 	req("los", 0)
 	_sprung(0, VOR + 0.2)
-	for i in 900:  # wer nichts tut, verliert
+	for i in 900:  # wer nichts tut, verliert. Die Uhr läuft mit, sonst bleibt das Kapi in einem schwachen Moment stehen
+		uhr += 1.0 / 30.0
 		_host(1.0 / 30.0)
 		lauf(1.0 / 30.0)
 		if sieg_t >= 0.0:

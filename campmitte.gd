@@ -34,17 +34,17 @@ const BILD := {
 	"auktion": "st_auktion", "Karawane": "haendler", "Brot": "hut_3", "HolzKurs": "item_edelholz", "AffenStand": "af_spritze", "Laster": "au_garage4", "hafen": "x_schiff",
 	"Waschbach": "eck_wasserfall", "Badehaus": "ein_zuber", "Bandwagen": "mu_banjo", "Zeitung": "f_buch", "WunderGarten": "wu_19", "Leuchtturm": "fund_laterne", "Flohmarkt": "affe",
 	"Bienenwiese": "item_honig", "KleinerLaden": "item_stuhl", "Zuchtgarten": "pc_beet", "Grundstueck": "fab_m3", "MeinBaum": "rh_baum", "Gaertnerei": "ein_farn", "KapiStall": "st_kapi",
-	"Kleiderschrank": "st_schrank", "Tierhaus": "st_tierhaus", "GeschenkeBaum": "st_gbaum", "NaturEcke": "st_gleiter", "FreundeHuetten": "vb_dorf", "GastHuette": "eck_zapf1", "Tierweide": "rh_huhn",
+	"Kleiderschrank": "st_schrank", "Tierhaus": "st_tierhaus", "GeschenkeBaum": "st_gbaum", "NaturEcke": "st_gleiter", "FreundeHuetten": "vb_dorf", "GastHuette": "ein_bett", "Tierweide": "rh_huhn",
 	"TierKarre": "item_holzkiste", "rad": "item_glueck", "Rangtafel": "f_stern", "trophaeen": "f_pokal", "SkulpturenPark": "f_schnitzen", "WochenWettbewerb": "u_ziel", "teich": "st_teich",
 	"Halle": "st_halle", "Taverne": "pc_taverne", "FotoWand": "ht_foto", "Museum": "item_fossil", "GeheimKasten": "f_karten", "Bowling": "eck_kegel", "Klangwerkstatt": "mu_trommel",
 	"Tauziehen": "zk_seil", "KuerbisPlatz": "vb_murmel", "DuellPlatz": "wz_zms", "RuheBank": "ein_bank", "WetterWette": "wetter_sonne", "Wunschbrunnen": "au_huette3", "Ruhmeshalle": "st_trophaeen",
 	"Riesenkunst": "wk_totem", "Festwiese": "item_feuerwerk", "KasiTafel": "ht_tafel", "Rivale": "hut_0", "Biber": "wk_steg", "FischRegal": "item_fisch", "RathausBaum": "eck_tuer",
 	"portal": "st_portal", "altar": "x_altar", "Abschiedstafel": "u_zeit", "ExpeditionsTor": "fund_kompass", "Waechter": "x_waechter", "Sternwarte": "st_sternwarte", "Denkmal": "st_denkmal",
-	"AussichtsTurm": "pc_ausguck", "Wetterstation": "wetter_wind", "OpasGarten": "opa", "WaechterTier": "eck_tiere", "TeamTag": "au_trophaeen2", "BlattLaube": "mw_baum", "KapiWippe": "wd_wippe", "Karussell": "wd_karussell", "Klausi": "sz_3", "RiesenElefant": "wd_elefant",
+	"AussichtsTurm": "pc_ausguck", "Wetterstation": "wetter_wind", "OpasGarten": "opa", "TeamTag": "au_trophaeen2", "BlattLaube": "mw_baum", "KapiWippe": "wd_wippe", "Karussell": "wd_karussell", "Klausi": "sz_3", "RiesenElefant": "wd_elefant",
 }
 const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer"]
 ## Sätze für Orte, die weder Bucht noch Baustelle sind
-const WOZU := {"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
+const WOZU := {"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "GastHuette": "Hier schläft der Gast vom Lagerfeuer", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
 	"AussichtsTurm": "Zusammen bauen und weit schauen", "Rangtafel": "Wer hat am meisten gefällt?", "Windrad": "Dreht sich im Wind", "HolzTurm": "Holz stapeln, bis es wackelt", "MessTafel": "Die dicksten Bäume",
 	"HelferWerkplatz": "Hier arbeiten die Helfer", "BerufsTafel": "Helfer lernen Berufe", "ZunftTafel": "Zünfte der Helfer", "Kohlenmeiler": "Aus Holz wird Kohle", "Laster": "Fährt dein Holz weg", "Abschiedstafel": "Neu anfangen mit Sternen",
 	"TierKarre": "Damit holt der satte Strauß Holz", "Klangwerkstatt": "Hier wird aus Holz Musik", "Bandwagen": "Die Band fährt zu den Rastlagern", "Bowling": "Ein Stamm rollt auf zehn Fässer", "GeheimKasten": "Lustige Aufgaben, abends wird geraten", "TeamTag": "Wer stapelt den schöneren Holzstapel?", "Tauziehen": "Ihr gegen die Affen", "FotoTor": "Jede Woche ein Thema", "BlattLaube": "Riesenblätter vom Mega-Baum", "KuerbisPlatz": "Fußball mit einem Kürbis", "KasiTafel": "Wer hat öfter gewonnen, ihr oder Kasimir?"}

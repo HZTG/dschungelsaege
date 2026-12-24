@@ -10903,6 +10903,16 @@ func _selftest() -> void:
 		var sp: String = SPRACHE.new().selbsttest()
 		if sp != "":
 			fails.append("sprache " + sp)
+		var englisch: Translation = SPRACHE.new()
+		if not SPRACHE.nur_finger:  # Namen, die in Sätze eingesetzt werden, brauchen einen eigenen Eintrag
+			var namen: Array = ZONES.slice(1).map(func(e): return e.wood) + funktionen.campmusik.TITEL
+			for liste in [ZONES.slice(1), PIECES, BOSSES, ITEMS.values(), BUILDINGS.values()]:
+				namen += liste.map(func(e): return e.name)
+			for e in funktionen.musikanten.LEUTE.values():
+				namen += [e[4], e[5]]
+			for n in namen:
+				if not englisch.voll.has(n):
+					fails.append("Name ohne Englisch: " + n)
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))

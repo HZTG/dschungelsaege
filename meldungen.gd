@@ -367,8 +367,8 @@ func platz() -> Rect2:
 	var oben: float = Y
 	if main.tutor and main.tutor.tafel and main.tutor.tafel.visible:
 		oben = maxf(oben, main.tutor.tafel.get_rect().end.y + 8.0)
-	elif main.mobile:
-		oben = maxf(oben, 94.0)
+	elif main.mobile:  # unter der Zeile mit Zone und Uhrzeit
+		oben = maxf(oben, main.info_label.get_rect().end.y + 4.0)
 	return Rect2(links, oben, rechts - links, u.y * 0.4)
 
 
