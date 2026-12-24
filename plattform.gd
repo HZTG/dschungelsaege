@@ -9,6 +9,12 @@ extends RefCounted
 static var gemeldet := {}
 
 
+## Fassung für Steam (Export-Merkmal "steam", Vorlage "Windows Steam", oder --steam zum Testen): Updates macht nur Steam.
+## boot.gd fragt dasselbe selbst, weil es vor dem Update läuft.
+static func steam() -> bool:
+	return OS.has_feature("steam") or "--steam" in OS.get_cmdline_user_args()
+
+
 ## baum100 -> ERF_BAUM100
 static func api_name(id: String) -> String:
 	return "ERF_" + id.to_upper()

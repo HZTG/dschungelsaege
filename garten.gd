@@ -79,6 +79,8 @@ func req_beet(i: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= BEETE.size():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, node.global_transform * BEETE[i] if node else Vector3.ZERO, 2.6):
+		return
 	var b: Array = beete()
 	var st := stand(i)
 	var was := ""

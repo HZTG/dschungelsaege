@@ -272,7 +272,7 @@ func fuellen() -> void:
 		b.add_theme_font_size_override("font_size", 18)
 	if not main.mobile:  # am Handy steht der Zurück-Knopf daneben
 		var zu := _label(fuss, 16, Color(0.85, 0.85, 0.78))
-		zu.text = "Schließen:  Esc  oder  E"
+		zu.text = "Schließen:  Esc  oder  [E]"
 		zu.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		zu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	misst = 2

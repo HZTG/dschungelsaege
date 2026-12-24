@@ -286,6 +286,8 @@ func req_lore(k: int, got: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= main.ETAGEN.size() or got < 0 or got > GEMS:
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, main.cave_center(k), LORE_R + 4.0):
+		return
 	var now := Time.get_ticks_msec() / 1000.0
 	if now < float(srv_cd.get(s, 0.0)):
 		return
@@ -445,6 +447,8 @@ func req_truhe(k: int) -> void:
 	if not multiplayer.is_server() or k < 0 or k >= main.ETAGEN.size():
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, grotte(k) + Vector3(0, 0, -6.5), 2.6):
+		return
 	var who: String = main._pname(s)
 	var tage: Dictionary = main.prog.get("grotte_tag", {})
 	var key := "%s/%d" % [who, k]
@@ -467,6 +471,8 @@ func req_spalt(i: int) -> void:
 	if not multiplayer.is_server() or i < 0 or i >= SPALT_ZONES.size() or SPALT_ZONES[i] > main.unlocked_zone:
 		return
 	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, spalt_pos(i), 3.0):
+		return
 	var who: String = main._pname(s)
 	var tage: Dictionary = main.prog.get("spalt_tag", {})
 	var key := "%s/%d" % [who, i]

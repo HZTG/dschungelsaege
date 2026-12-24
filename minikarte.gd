@@ -24,7 +24,7 @@ const WEG := Color(0.66, 0.5, 0.3)
 
 func _ready() -> void:
 	var cf := ConfigFile.new()  # eigene Einstellungen nachladen (main lädt nur Schlüssel, die es schon kennt)
-	var ok := cf.load(main.SETTINGS_PATH) == OK
+	var ok: bool = main.SPEICHER.cfg_lesen(cf, main.SETTINGS_PATH)
 	for k in DEF:
 		main.cfg[k] = cf.get_value("einstellungen", k, DEF[k]) if ok else DEF[k]
 

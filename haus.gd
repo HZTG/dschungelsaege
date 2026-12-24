@@ -20,7 +20,7 @@ const STRASSE_W := 3.1         # Wohnstraße im Westen des Camps (Winkel um die 
 const STRASSE_SCHRITT := 0.33   # etwa eine Grundstücksbreite auf 39 m
 const PLATZ := AABB(Vector3(-5.8, 0.1, -4.6), Vector3(12.0, 6.4, 9.4))
 const HAUS_POS := Vector3(-2.9, 0, 0.7)
-const STAPEL_POS := Vector3(-4.4, 0, -3.4)
+const STAPEL_POS := Vector3(-5.2, 0, -3.5)  # längs am Rand, damit der Weg zur Haustür frei bleibt
 const SCHILD_POS := Vector3(-1.0, 0, -3.5)
 const STUFEN := ["Bauplatz", "Zelt", "Hütte", "Blockhaus"]
 const MESH := ["HausBauplatz", "HausZelt", "HausHuette", "HausBlock"]
@@ -251,7 +251,11 @@ func bauen() -> void:
 		var haus := Node3D.new()
 		haus.position = HAUS_POS
 		n.add_child(haus)
-		_mi(n, "HausStapel", STAPEL_POS)
+		var gestell := Node3D.new()
+		gestell.position = STAPEL_POS
+		gestell.rotation.y = PI / 2
+		n.add_child(gestell)
+		_mi(gestell, "HausStapel", Vector3.ZERO)
 		var sb := MeshInstance3D.new()
 		sb.mesh = haus_mesh("HausSchild", i)
 		sb.position = SCHILD_POS
@@ -267,7 +271,7 @@ func bauen() -> void:
 		n.add_child(l)
 		var body := StaticBody3D.new()
 		n.add_child(body)
-		for b in [[Vector3(2.0, 1.2, 1.1), STAPEL_POS + Vector3(0, 0.6, 0)], [Vector3(1.8, 1.6, 0.2), SCHILD_POS + Vector3(0, 0.8, 0)]]:
+		for b in [[Vector3(1.1, 1.2, 2.0), STAPEL_POS + Vector3(0, 0.6, 0)], [Vector3(1.8, 1.6, 0.2), SCHILD_POS + Vector3(0, 0.8, 0)]]:
 			_box(body, b[0], b[1])
 		var hb := StaticBody3D.new()  # Wände je Stufe
 		haus.add_child(hb)
@@ -280,9 +284,9 @@ func bauen() -> void:
 				lm.rotation = Vector3(0, 0, PI / 2)
 				lm.scale = Vector3(0.75, 1.05, 0.75)
 				var reihe := k / 4
-				lm.position = STAPEL_POS + Vector3(0, 0.37 + reihe * 0.36, -0.36 + (k % 4) * 0.24)
+				lm.position = Vector3(0, 0.37 + reihe * 0.36, -0.36 + (k % 4) * 0.24)
 				lm.visible = false
-				n.add_child(lm)
+				gestell.add_child(lm)
 				stapel.append(lm)
 		grund.append({"node": n, "haus": haus, "body": hb, "stapel": stapel, "schild": l, "moebel": {}, "name": "", "st": -1})
 	if main.forst:

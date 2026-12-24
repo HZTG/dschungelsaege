@@ -32,7 +32,8 @@ static func setzen(i: int) -> void:
 		TranslationServer.remove_translation(an)
 		an = null
 	TranslationServer.set_locale("de")  # ohne echten Wechsel meldet Godot den fertigen Schildern nichts (englischer Rechner)
-	if i == 1 or finger or not tasten.is_empty():
+	englisch_an = i == 1
+	if i == 1 or finger or streamer or not tasten.is_empty():
 		nur_finger = i != 1
 		TranslationServer.set_locale("en" if nur_finger else "de")
 		an = new()
@@ -85,6 +86,68 @@ static func weg() -> void:
 		an = null
 
 
+## Streamer-Schalter (Einstellungen, Komfort): Codes, Internet-Adressen und die Namen der Mitspieler sind auf dem Bild verdeckt.
+## Es ändert sich nur die Anzeige. Alles, was übersetzt wird, läuft von selbst hier durch, der Rest ruft verdecken().
+static var streamer := false
+static var englisch_an := false
+static var geheim := {}      # Name (auch in Großbuchstaben) -> Nummer, Code -> 0
+static var geheim_re: RegEx = null
+
+
+static func person(n: String) -> String:
+	if n.length() > 1 and not n.is_valid_int() and not geheim.has(n):
+		var nr: int = geheim.values().max() + 1 if not geheim.is_empty() else 1
+		_geheim_neu({n: nr, n.to_upper(): nr})
+	return n
+
+
+static func geheimcode(c: String) -> String:
+	if c.length() > 5 and not geheim.has(c):
+		_geheim_neu({c: 0})
+	return c
+
+
+static func _geheim_neu(d: Dictionary) -> void:
+	geheim.merge(d)
+	geheim_re = null
+	if streamer:  # was schon auf dem Bild steht, fragt noch einmal
+		(func(): if geheim_re == null: setzen(1 if englisch_an else 0)).call_deferred()
+
+
+static func verdecken(s: String) -> String:
+	if not streamer or s == "":
+		return s
+	if geheim_re == null:
+		var alle := geheim.keys()
+		alle.sort_custom(func(a, b): return a.length() > b.length())
+		geheim_re = RegEx.create_from_string("(?<![\\p{L}\\d])(?:%s)(?=s?(?![\\p{L}\\d]))|(?<![\\d.])\\d{1,3}(?:\\.\\d{1,3}){3}(?![\\d.])" % "|".join(alle.map(_fest) + ["(?!)"]))
+	var aus := ""
+	var ab := 0
+	for m in geheim_re.search_all(s):
+		var nr := int(geheim.get(m.get_string(), 0))
+		aus += s.substr(ab, m.get_start() - ab) + ("•••" if nr == 0 else ("Player %d" if englisch_an else "Spieler %d") % nr)
+		ab = m.get_end()
+	return aus + s.substr(ab)
+
+
+static func streamer_test() -> Array:
+	var alt := [streamer, geheim, geheim_re, englisch_an]
+	streamer = false
+	geheim = {}
+	englisch_an = false
+	person("Mia")
+	person("Mia Lu")
+	geheimcode("KQ3-7XBA")
+	var aus := verdecken("Mia")
+	streamer = true
+	var ein := verdecken("Mia Lu und MIA sind auf Mias Insel, nicht in Miami. Code: KQ3-7XBA, 192.168.0.12, Version 1.2.3")
+	streamer = alt[0]
+	geheim = alt[1]
+	geheim_re = alt[2]
+	englisch_an = alt[3]
+	return [] if aus == "Mia" and ein == "Spieler 2 und Spieler 1 sind auf Spieler 1s Insel, nicht in Miami. Code: •••, •••, Version 1.2.3" else ["streamer: " + ein]
+
+
 ## Handy: Taste oder Maus am PC -> Knopf oder Geste auf dem Bildschirm [deutsches Muster, neu, englisches Muster, neu].
 ## Von oben nach unten, das Genaueste zuerst. Was in [Mehr] liegt, heißt "[Mehr > Rucksack]". fingertext.gd prüft, ob eine Taste übrig bleibt.
 const KNOPF := [
@@ -94,7 +157,7 @@ const KNOPF := [
 	["Mit Linksklick suchst", "Mit [Benutzen] suchst", "(?i)with (?:a )?left[- ]click(?= you pick)", "With [Use]"],
 	["mit WASD", "mit dem Joystick", "with WASD", "with the joystick"],
 	["\\s*\\[Tab\\] zu\\b", " ", "\\s*\\[Tab\\] (?:to close|close|closes)\\b", " "],
-	["Schließen:?  (?:\\[E\\]|Esc  oder  E)", "Schließen", "(Close|Shut):?  (?:\\[E\\]|Esc  or  E)", "$1"],
+	["Schließen:?  (?:\\[E\\]|Esc  oder  \\[?E\\]?)", "Schließen", "(Close|Shut):?  (?:\\[E\\]|Esc  or  \\[?E\\]?)", "$1"],
 	["\\[F4\\] überspringen", "Überspringen: unter [Mehr]", "\\[F4\\] skip(?!s)", "Skip: under [More]"],
 	[" \\(oder Leertaste\\)", "", " \\(or (?:the )?(?:space ?bar|Space)\\)", ""],
 	["\\[Leertaste\\] überspringen|\\[Leertaste\\] oder \\[Esc\\]", "[Weiter]", "\\[Space\\] (?:to )?skip|\\[Space\\] or \\[Esc\\]", "[Next]"],
@@ -180,7 +243,7 @@ const KNOPF := [
 	["   \\(oder Rechtsklick: schießen\\)", "   (oder [Waffe]: schießen)", "(?i)   \\(or right[- ]click: shoot\\)", "   (or [Weapon]: shoot)"],
 	["JETZT KLICKEN!", "JETZT [Axt] drücken!", "CLICK NOW!", "Press [Axe] NOW!"],
 	["", "", "wait until the fish bites, then click", "wait until the fish bites, then press [Axe]"],
-	["Klick oder E = einpacken", "Antippen = einpacken", "Click or E = pack it", "Tap = pack it"],
+	["Klick oder \\[E\\] = einpacken", "Antippen = einpacken", "Click or \\[E\\] = pack it", "Tap = pack it"],
 	["Klick, wenn", "Tipp drauf, wenn", "Click when", "Tap when"],
 	["Klick: Blasebalg drücken", "Antippen: Blasebalg drücken", "Click: pump", "Tap: pump"],
 	["Klick auf eine Taste und drück dann die neue", "Tipp auf einen Eintrag", "", ""],
@@ -347,6 +410,7 @@ func _get_message(src: StringName, _ctx: StringName) -> StringName:
 		s = fuer_finger(s, not nur_finger)
 	elif not tasten.is_empty():
 		s = tasten_text(s)
+	s = verdecken(s)
 	if s != roh:
 		if fertig.size() > SPEICHER:
 			fertig.clear()

@@ -75,8 +75,6 @@ func bauen() -> void:
 		cs.shape = bx
 		cs.position = b[1]
 		body.add_child(cs)
-	var t := _kreide("HOLZPREISE", Vector3(0, 3.15, -0.11), 44, Color(0.3, 0.16, 0.06))
-	t.outline_size = 0
 	ausrufer = ausrufer_bauen(node, Vector3(2.45, 0, -0.7), 0.35)
 	if not headless:
 		kreide_mat = StandardMaterial3D.new()
