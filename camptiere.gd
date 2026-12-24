@@ -67,7 +67,13 @@ func _process(delta: float) -> void:
 	if headless:
 		return
 	var lp: Vector3 = main.local_player.global_position
-	_gans(delta, lp)
+	var lager: bool = main.baustellen.steht("lager")  # ohne Holzlager hat Gerda nichts zu bewachen
+	if node.visible != lager:
+		node.visible = lager
+		for cs in node.find_children("*", "CollisionShape3D", true, false):
+			cs.disabled = not lager
+	if lager:
+		_gans(delta, lp)
 	_moosi(delta, lp)
 	_tapir(delta, lp)
 
