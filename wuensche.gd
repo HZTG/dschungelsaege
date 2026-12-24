@@ -212,8 +212,14 @@ func _brett(wo: String, id: String) -> void:
 	mi.visibility_range_end = 120.0
 	n.add_child(mi)
 	main.baustellen._schrift(n, e[0], Vector3(0, 1.7, -0.115), 1.5, 0.28, Color(1.0, 0.95, 0.8))
-	main.baustellen._schrift(n, e[4], Vector3(0, 1.4, -0.115), 1.5, 0.19, Color(1.0, 0.95, 0.8))
+	main.baustellen._schrift(n, _zwei_zeilen(tr(e[4])), Vector3(0, 1.4, -0.115), 1.5, 0.27, Color(1.0, 0.95, 0.8))
 	bretter[wo]["preis"] = main.baustellen._schrift(n, _preis_text(id, bau_min() if im_wald(id) else 0), Vector3(0, 1.08, -0.115), 1.5, 0.28)
+
+
+## In der Mitte umbrechen, damit die Schrift auf dem Brett groß genug bleibt
+static func _zwei_zeilen(t: String) -> String:
+	var mitte := t.find(" ", int(t.length() * 0.42))
+	return t if mitte < 0 else t.substr(0, mitte) + "\n" + t.substr(mitte + 1)
 
 
 ## Noch nicht gekauft: eine blaue Plane liegt darüber, je größer das Ding, desto größer die Plane
