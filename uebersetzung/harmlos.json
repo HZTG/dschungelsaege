@@ -951,6 +951,7 @@
 "Tipp: In der Taverne gibt es Säfte, die lange halten: Kokos-Saft (Schaden), Bananen-Limo (Tempo). Abends ist es voll und es gibt das Wirts-Spezial.",
 "Tip: The tavern has long-lasting juices: coconut juice (damage), banana soda (speed). It's busy in the evening and there's the innkeeper's special."
 ],
+<<<<<<< HEAD
 "Dreh das Rad für einen zufälligen Preis. Kostet etwas Geld.": [
 "Wirf mit drei Kokosnüssen die Dosen vom Wagen.",
 "Knock the cans off the cart with three coconuts."
@@ -990,5 +991,10 @@
 "Glückspilz! Morgen hol ich's mir zurück.": [
 "Stark! Morgen baue ich höher.",
 "Great! Tomorrow I'll build higher."
+=======
+"Braust du im Hexenkessel der geheimen Hütte. Der sture Baum hat auch einen.": [
+"Braust du im Hexenkessel der geheimen Naschküche. Der sture Baum hat auch einen.",
+"You brew it in the cauldron of the secret candy kitchen. The stubborn tree has one too."
+>>>>>>> ue-fein
 ]
 }
