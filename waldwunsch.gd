@@ -269,7 +269,8 @@ func bild(nm: String, von: Vector3, auf_: Vector3, neig := 0.0, tun := Callable(
 		main._pose(xf() * von, xf() * auf_, neig)
 		var m := radius() * 0.75
 		for t in main.stationen._treffer(node, main.find_children("*", "MeshInstance3D", true, false), AABB(Vector3(-m, 0.3, -m), Vector3(m * 2.0, 4.0, m * 2.0))):
-			print("WALDCHECK %s %s" % [wer, t.get_path()])  # steckt etwas Fremdes im Platz?
+			var h: Vector3 = xf().affine_inverse() * (t as Node3D).global_position
+			print("WALDCHECK %s %s %s %s %s" % [wer, t.get_path(), h, t.get_meta_list(), t.find_children("*", "", true, false).map(func(k): return k.name)])  # steckt etwas Fremdes im Platz?
 		if tun.is_valid():
 			await tun.call()])
 
