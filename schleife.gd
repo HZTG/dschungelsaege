@@ -21,7 +21,6 @@ func reif() -> bool:
 	return not main.prog.has("schleife") and int(main.prog.get("kap", {}).get("n", 0)) >= 2
 
 
-
 func _process(delta: float) -> void:
 	if main == null or not main.in_game or main.prog.is_empty():
 		return
@@ -72,10 +71,10 @@ func _kommt(peer: int, von: Vector3) -> void:
 	_fort()
 	var f: Dictionary = Figuren.bauen(main, main, "affe", von)
 	var last := Node3D.new()  # der Stamm liegt quer auf beiden Armen
-	last.position = Vector3(0, 0.92, 0.52)
+	last.position = Vector3(0, 0.8, 0.52)
 	(f.k as Node3D).add_child(last)
 	sp.nest._teil(last, "winter", "Sitzstamm", Vector3(0, -0.2, 0), Vector3.ZERO, 0.52)
-	for t in [["Schleife", Vector3(0, 0.22, 0), 2.6]]:
+	for t in [["Schleife", Vector3(0, 0.2, 0), 1.5]]:
 		var s: MeshInstance3D = sp.nest._teil(last, "einfall168", t[0], t[1], Vector3.ZERO, t[2])
 		s.material_override = _rot()
 	var b := MeshInstance3D.new()

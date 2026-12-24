@@ -1,1 +1,1 @@
-[{"name":"opa","bild":true,"minuten":20,"args":"--host --shot --camp0 --anfangbild --posen=anfang_opa,anfang_foto"},{"name":"schl","bild":true,"minuten":20,"args":"--host --shot --lowq --nestbild --posen=nest_schleife"},{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"}]
+[{"name":"ban","bild":true,"minuten":12,"args":"--host --shot --letzte=5"},{"name":"schl","bild":true,"minuten":12,"args":"--host --shot --nestbild --posen=nest_schleife"},{"name":"self","bild":false,"minuten":12,"args":"--host --port=7000 --selftest"}]
