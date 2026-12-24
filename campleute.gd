@@ -161,7 +161,7 @@ func _opa(delta: float, lp: Vector3) -> void:
 	if opa_blase == null:
 		opa_blase = fk.blase(opa, 2.75)
 	if opa_text.is_empty():
-		if abend() and opa_nacht != nacht() and lp.distance_to(opa.global_position) < 9.0 and main.overlay_kind == "":
+		if abend() and opa_nacht != nacht() and lp.distance_to(opa.global_position) < 9.0 and main.overlay_kind == "" and not fk.bandheld.spiele:
 			opa_nacht = nacht()
 			opa_text = opa_stueck(nacht())
 			opa_t = 0.0

@@ -1033,6 +1033,8 @@ func _local_move(delta: float) -> void:
 	if main.holz2 and is_local():
 		speed *= main.holz2.speed_mult()  # Update 92: Schubkarre / Riesenstamm
 	speed *= main.schleichen.speed_mult(self) * main.grossmomente.tempo(self)
+	if main.draussen and is_local():
+		speed *= main.draussen.spaet.dinge[25].wehr.tempo()  # Update 185: Harz klebt, Steigeisen am Mega-Baum
 	velocity.x = dir.x * speed + push.x
 	velocity.z = dir.z * speed + push.z
 	push = push.move_toward(Vector3.ZERO, delta * 22.0)
