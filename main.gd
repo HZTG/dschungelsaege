@@ -17636,7 +17636,7 @@ func _rausch_tick(delta: float) -> void:
 
 # ---------------------------------------------------------------- v23: Transport (Reittier Kapi, Gleiter, Enterhaken)
 const KAPI_MAX := 3
-const KAPI_PREIS := [1.0, 12.0, 50.0, 50.0]   # vv-mitte: Stufe 3 kostete das 144-fache und lag stundenlang als einziger Wunsch unerreichbar da
+const KAPI_PREIS := [1.0, 12.0, 22.0, 22.0]   # vv-mitte: Stufe 3 kostete das 144-fache (882 K), beim Messen lagen in Zone 7 bis 12 nie mehr als 180 K da. Jetzt ist sie um Zone 10 dran
 const KAPI_SPEED := [1.0, 1.55, 1.85, 2.2]
 const KAPI_BAG := [0, 3, 6, 10]
 const TRANSPORT_ZONE := {"kapi": 2, "gleiter": 4, "haken": 6}
