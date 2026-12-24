@@ -97,7 +97,31 @@ func _icon(k: String) -> Texture2D:
 		icons[k] = main.icon_tex(OVERLAY_ICON.get(k, "st_" + k))
 	return icons[k]
 
-const OVERLAY_ICON := {"altar": "x_altar", "hafen": "x_schiff", "garage": "st_werkstatt", "werkbank": "st_werkbank"}
+const OVERLAY_ICON := {"altar": "x_altar", "hafen": "x_schiff", "garage": "st_werkstatt", "werkbank": "st_werkbank", "fiete": "fiete"}
+
+
+## Auf der Winterinsel: Schnee, Teich, Bäume, Hütte, Hauke und das Schiff statt einer leeren Fläche
+func _winterinsel(o: Node, auf: Callable, c: Vector2, rin: float, sc: float) -> void:
+	for f in [[Vector3.ZERO, o.R, Color(0.9, 0.95, 1.0)], [o.TEICH, 6.6, Color(0.6, 0.83, 0.95)]]:
+		var land := PackedVector2Array()
+		for k in 32:
+			var q: Vector2 = auf.call(o.M + f[0] + Vector3(cos(TAU * k / 32.0), 0, sin(TAU * k / 32.0)) * f[1]) - c
+			land.append(c + q.limit_length(rin))
+		if not Geometry2D.triangulate_polygon(land).is_empty():
+			karte.draw_colored_polygon(land, f[2])
+	for i in o.baeume.size():
+		var q: Vector2 = auf.call(o.M + o.baeume[i].p)
+		if o.steht[i] and q.distance_to(c) < rin - 3.0:
+			karte.draw_circle(q, 4.0 if o.baeume[i].art == 2 else 2.4, Color(0.2, 0.42, 0.36))
+	for f in [[Vector3(-4.5, 0, 57), "hafen"], [o.HUETTE, "fiete"]]:
+		var q: Vector2 = auf.call(o.M + f[0])
+		if q.distance_to(c) > rin - 10.0:
+			q = c + (q - c).limit_length(rin - 10.0)
+		karte.draw_circle(q, 10.5, DUNKEL)
+		karte.draw_circle(q, 9.0, Color(0.98, 0.9, 0.7))
+		var tex := _icon(f[1])
+		if tex:
+			karte.draw_texture_rect(tex, Rect2(q - Vector2(7.6, 7.6), Vector2(15.2, 15.2)), false)
 
 
 func _malen() -> void:
@@ -124,7 +148,11 @@ func _malen() -> void:
 	var zone: int = m.zone_at(pos)
 	var boden: Color = m.ZONES[zone].leaf.darkened(0.3).lerp(Color(0.6, 0.52, 0.36), 0.45)
 	karte.draw_colored_polygon(_achteck(c, ri + 2.0), DUNKEL)
-	karte.draw_colored_polygon(_achteck(c, ri), boden)
+	var wi: Node = m.draussen.insel.ort if m.draussen else null
+	var auf_see: bool = wi != null and (wi.hier(pos) or not m.draussen.insel.fahrt.is_empty())
+	karte.draw_colored_polygon(_achteck(c, ri), Color(0.42, 0.68, 0.8) if auf_see else boden)
+	if auf_see and wi.hier(pos):
+		_winterinsel(wi, auf, c, rin, sc)
 	var ringpts := _achteck(c, (ra + ri) * 0.5)
 	for p in ringpts:
 		karte.draw_circle(p, 2.2, Color(0.95, 0.76, 0.32))

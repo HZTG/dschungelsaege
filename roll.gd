@@ -610,7 +610,7 @@ func _draw_result(c: Vector2) -> void:
 	_text(c + Vector2(0, -64), "Qualität %d %%" % int(quality * 100.0), 24, Color(0.9, 0.8, 1.0))
 	if stars >= 2:
 		_text(c + Vector2(0, -30), "Bonus: +%d extra!" % (stars - 1), 24, Color(0.6, 1.0, 0.5))
-	_text(c + Vector2(0, 200), "Klick oder E = einpacken", 22, Color(1, 1, 1))
+	_text(c + Vector2(0, 200), "Klick oder [E] = einpacken", 22, Color(1, 1, 1))
 
 
 static func stars_of(q: float) -> int:

@@ -18,7 +18,7 @@ const AFFE_AB := 60.0       # Sekunden nach Lumis ersten Schritten: der erste Af
 const AFFE_WEIT := 13.0
 const ZELT_ORT := Vector3(-7.4, 0, -6.0)      # vom Lagerfeuer aus, hinter Opas Baumstamm
 const MEISTER_ORT := Vector3(-4.9, 0, -7.0)
-const OPA_SZENE := [[0.8, "Hmpf."], [3.9, "Da. Nimm."], [6.0, "Guck nicht so."]]
+const OPA_SZENE := [[0.8, "Hmpf."], [3.9, "Da. Nimm."], [5.7, "Guck nicht so."], [6.6, "Hmpf. Verwackelt."]]
 const FILM_TEXT := [[0.6, "Opa: Die Axt und ich, wir haben alles gefällt."], [6.2, "Opa: Alles. Nur den da hinten nicht."],
 	[11.0, "Opa: Tja. Jetzt bist du dran."], [15.5, "Opa: Fang klein an. Und jammer nicht."]]
 
@@ -104,17 +104,19 @@ func req_da() -> void:
 ## klaut ein Holz und kichert (alles Weitere macht main._monkey_step). Klappt es nicht, versucht er es nach einer Minute wieder.
 func _erster_affe() -> void:
 	var a: Dictionary = main.prog.get("anfang", {})
-	if not multiplayer.is_server() or a.is_empty() or a.get("affe", false) or main.unlocked_zone > 1 or phase != "" or not main.tutor.fertig():
+	var nest: Node = main.draussen.spaet.nest
+	var zweiter: bool = a.get("affe", false) and nest.sucht()  # Zone 1, Minute 16: der Dieb, der zu seinem Nest läuft
+	if not multiplayer.is_server() or a.is_empty() or a.get("affe", false) and not zweiter or main.unlocked_zone > 1 or phase != "" or not main.tutor.fertig():
 		return
 	if main.monkeys.any(func(m): return m.zone == 1 and m.hold):
 		a["affe"] = true
 		return
 	affe_t -= 1.0
 	var lp = main.local_player
-	if affe_t > 0.0 or main.is_night() or main.overlay_kind != "" or main.film.an or int(main.carry.get(main._my_id(), 0)) < 2 or main.zone_at(lp.global_position) != 1 \
+	if affe_t > 0.0 or main.is_night() or main.overlay_kind != "" or main.film.an or int(main.carry.get(main._my_id(), 0)) < 2 or main.zone_at(lp.global_position) != 1 or zweiter and not nest.erreichbar(lp.global_position) \
 			or main.funktionen.affenbande.mag_ruhe(main._my_id()):
 		return
-	affe_t = AFFE_AB
+	affe_t = AFFE_AB * (3.0 if zweiter else 1.0)
 	var frei: Array = main.monkeys.filter(func(m): return m.zone == 1 and m.state == "wander")
 	if frei.is_empty():
 		return
@@ -447,6 +449,8 @@ func _mega_bild() -> Node3D:
 	m.set_shader_parameter("luft", main.env_res.fog_light_color)
 	m.set_shader_parameter("tag", main.licht_hell)
 	m.set_shader_parameter("dunst", 0.12)
+	m.set_shader_parameter("wolken", 0.0)
+	m.set_shader_parameter("fuss", 0.75)
 	n.scale = Vector3.ONE * 0.72
 	n.position.y = -4.0
 	n.rotation.y = main.specials[0].node.global_rotation.y
@@ -643,6 +647,12 @@ func _opa_tick(delta: float) -> void:
 				if not gang.film:
 					main.show_banner("OPAS AXT", "Schwer, schartig und uralt. Jetzt gehört sie dir.")
 		(opa[opa.gib] as Node3D).rotation.x = lerpf((opa[opa.gib] as Node3D).rotation.x, 2.6 + sin(t * 10.0) * 0.3 if t < 7.4 and t > 6.4 else -s * 0.7, minf(1.0, delta * 8.0))
+	if t > 6.5 and pl == main.local_player and not gang.get("bild", false):
+		gang["bild"] = true
+		var k := preload("res://opaknips.gd").new()
+		k.main = main
+		add_child(k)
+		k.los((opa.kopf as Node3D).global_position + zu.normalized() * -0.45 + Vector3(0, 0.1, 0), pl.global_position + Vector3(0, 1.2, 0))
 	if gang.wort < OPA_SZENE.size() and t > OPA_SZENE[gang.wort][0]:
 		var w: String = OPA_SZENE[gang.wort][1]
 		gang.wort += 1
@@ -899,6 +909,13 @@ func posen(sp: Array) -> void:
 			set_process(false)
 			main.film.set_process(false)
 			await get_tree().process_frame])
+	sp.append(["anfang_foto", func():
+		main.film.set_process(true)
+		main.film.beenden()
+		await warte.call(1.0)
+		main.funktionen.fotos.album_oeffnen()
+		main.funktionen.natur.buch.blaettern(1)
+		await warte.call(2.0)])
 	sp.append(["anfang_axt", func():
 		set_process(true)
 		main.film.set_process(true)

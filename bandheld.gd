@@ -301,6 +301,7 @@ func ergebnis(s: int, titel: String, instr: int, treffer: int, n: int, beste: in
 	main.dorf.lohn(s, treffer, n, beste)
 	if not ganz or treffer * 2 < n:
 		return
+	fk.campleute.ohrwurm_neu(titel)
 	var alle: Dictionary = main.prog.get("bandheld", {}).duplicate(true)
 	if not alle.has(titel) and alle.size() >= MAX_LIEDER:
 		alle.erase(alle.keys()[0])

@@ -65,8 +65,25 @@ func setzen(ein: bool) -> void:
 
 ## main bekommt in der Pause keine Eingaben: Tasten belegen und Fenster zu geht deshalb hier durch
 func _input(event: InputEvent) -> void:
+	if main.rebinding == "" and vollbild_taste(event):  # hier, weil es auch im Hauptmenü und in der Pause gehen muss
+		get_viewport().set_input_as_handled()
+		main._set_cfg("vollbild", not bool(main.cfg.vollbild))
+		if main.overlay_kind == FENSTER:
+			main._fill_overlay()
+		return
 	if an and main.rebinding != "":
 		main._input(event)
+
+
+## F11 (umbelegbar) oder Alt+Enter
+func vollbild_taste(event: InputEvent) -> bool:
+	if main.mobile or not event is InputEventKey or not event.pressed or event.echo:
+		return false
+	if event.alt_pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		return true
+	if event.unicode > 0 and get_viewport().gui_get_focus_owner() is LineEdit:  # auf einen Buchstaben gelegt und er tippt gerade
+		return false
+	return event.is_action_pressed("vollbild")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -250,6 +267,18 @@ func selbsttest() -> Array:
 		if main._dist_c(w) > main.ZR[main.unlocked_zone] or w.y > 1.5 or w.y < 0.0 or (w != main.SPAWN and not (main._on_trail(w, 3.0) or LP.auf_strasse(w, 0.5))):
 			f.append("feststecken %s → %s" % [p, w])
 	lp.global_position = ort
+	# Vollbild: F11 und Alt+Enter ja, Enter allein und gehaltene Tasten nein
+	for w in [[KEY_F11, false, false, true], [KEY_ENTER, true, false, true], [KEY_ENTER, false, false, false], [KEY_F11, false, true, false]]:
+		var t := InputEventKey.new()
+		t.keycode = w[0]
+		t.physical_keycode = w[0]
+		t.alt_pressed = w[1]
+		t.echo = w[2]
+		t.pressed = true
+		if vollbild_taste(t) != (w[3] and not main.mobile):
+			f.append("vollbild %s" % [w])
+	if not main.BIND_NAMES.any(func(b): return b[0] == "vollbild"):
+		f.append("vollbild: fehlt in BIND_NAMES")
 	return f
 
 

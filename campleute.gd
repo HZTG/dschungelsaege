@@ -6,7 +6,8 @@ extends Node
 ##   Sein Weg hängt nur an der Tageszeit, darum sehen ihn alle Rechner an derselben Stelle.
 ## - Klatsch-Brett am Platz: was ihr gestern getrieben habt. Der Host schreibt es am Morgen.
 ## - Post: Leute, denen ihr geholfen habt, schreiben Briefe (dorf.req_brief fragt brief()).
-## Daten: main.prog.klatsch {tag, alt {Name: Zahlen}, zeilen [..], opa}, main.prog.briefe {Name: [[Absender, Text], ..]}
+## - Habt ihr mit der Band ein ganzes Lied gut gespielt, summen die Leute im Camp es am nächsten Tag vor sich hin.
+## Daten: main.prog.summen {Tag als Text: Titel} (gespielt an dem Tag), main.prog.klatsch {tag, alt {Name: Zahlen}, zeilen [..], opa}, main.prog.briefe {Name: [[Absender, Text], ..]}
 
 const LP := preload("res://lagerplan.gd")
 const GLB := "campleben159"
@@ -31,6 +32,10 @@ const HERR_WEG := [Vector3(-66, 0, 1.6), Vector3(-15.5, 0, 1.6), Vector3(-15.5, 
 const STOLPER := ["Huch! Wer legt denn hier einen Stein hin?", "Uff! Das war Absicht vom Boden!", "Meine Hose! Die war aus Paris!", "Hoppla! Bei uns in der Stadt ist alles flach.", "Autsch! War das eine Wurzel oder ein Tier?", "Nanu! Ich bin über meinen eigenen Stock gestolpert.", "Es ist nichts passiert! Fast nichts!"]
 const GEHT := ["Guten Tag! Wo geht es hier zum Fahrstuhl?", "Herrlich, diese Luft! Hatschi!", "Und das macht ihr alles mit der Hand?", "Kann man den Dschungel auch leiser stellen?", "Ich nehme zwei Bäume. Bitte einpacken!"]
 
+const SUMM_TAKT := 38.0      # Sekunden von einem Summen zum nächsten, jeder fängt zu einer anderen Zeit an
+const SUMM_LANG := 9000      # so viele Millisekunden vom Anfang des Lieds
+const SUMM_WEIT := 16.0
+
 var main: Node
 var fk: Node
 var node: Node3D = null      # Klatsch-Brett
@@ -51,6 +56,10 @@ var herr_i := -1
 var acc := 0.0
 var fenster := "brett"
 var brief_jetzt: Array = []
+var summ_p: AudioStreamPlayer3D
+var summ_titel := ""
+var summ_noten: Array = []   # [[ms, Dauer, Ton]]
+var summ_i := -1
 
 
 # ---------------------------------------------------------------- Zeit
@@ -111,6 +120,7 @@ func _process(delta: float) -> void:
 	_gast(delta, lp)
 	_opa(delta, lp)
 	_herr(lp)
+	_summen(lp)
 
 
 # ---------------------------------------------------------------- Opa erzählt
@@ -151,6 +161,9 @@ const OPA_AUS := ["So. Und jetzt ab ins Bett.", "Mehr sag ich nicht. Ich bin mü
 func opa_stueck(n: int) -> Array:
 	var h := hinweise()
 	var mitte: String = h[n * 7 % h.size()] if not h.is_empty() else "Ihr habt alles gefunden, was ich kenne. Das hätte ich nie gedacht. Ich bin stolz auf euch."
+	var alt: String = preload("res://runde_gedaechtnis.gd").opa(main, n)
+	if alt != "":
+		mitte = alt
 	return [OPA_AN[n % OPA_AN.size()], mitte, OPA_AUS[n * 3 % OPA_AUS.size()]]
 
 
@@ -383,8 +396,101 @@ func _host_tag() -> void:
 		return
 	if int(k.get("tag", t)) == t or main.day_time < 0.24 or main.day_time > 0.6:
 		return
-	main.prog["klatsch"] = {"tag": t, "alt": _zahlen(), "zeilen": klatsch(k.alt, _zahlen(), t)}
+	var z := klatsch(k.alt, _zahlen(), t)
+	if ohrwurm() != "":
+		z = (["Heute summen alle \"%s\". Das war gestern aber auch schön an der Bühne!" % ohrwurm()] + z).slice(0, 6)
+	var letzte: Dictionary = preload("res://runde_gedaechtnis.gd").von(main)
+	if not letzte.is_empty() and not letzte.has("zettel"):  # der erste Morgen der neuen Runde
+		letzte["zettel"] = 1
+		z = (["Runde %d fängt an! Berta hat alle Schilder geputzt. Und keiner hat vergessen, wer %s ist." % [main.season, letzte.w]] + z).slice(0, 6)
+	main.prog["klatsch"] = {"tag": t, "alt": _zahlen(), "zeilen": z}
 	main.sync_prog.rpc(main.prog)
+
+
+# ---------------------------------------------------------------- Ohrwurm: das Lied der Band vom Tag davor
+
+## Host: dieses Lied wurde heute ganz und gut gespielt. prog wird gleich danach von bandheld.gd verschickt oder am Morgen mit dem Klatsch-Brett
+func ohrwurm_neu(titel: String) -> void:
+	var d := {str(tag()): titel}
+	if ohrwurm() != "":
+		d[str(tag() - 1)] = ohrwurm()
+	main.prog["summen"] = d
+
+
+## Was heute gesummt wird
+func ohrwurm() -> String:
+	return str(main.prog.get("summen", {}).get(str(tag() - 1), ""))
+
+
+## Anfang der Melodie, ab dem ersten Ton. Eigene Lieder der Spieler liegen nicht auf jedem Rechner, die summt keiner
+func melodie(titel: String) -> Array:
+	var i: int = fk.bandheld.lieder().find(titel)
+	var out := []
+	if i < 0:
+		return out
+	var d: PackedInt32Array = fk.bandheld._noten(i)
+	var stimme := -1
+	var erst := 0
+	for k in range(0, d.size(), 3):
+		if d[k] & main.juke.SATZ.META or d[k] & 128:
+			continue
+		if stimme < 0:
+			stimme = d[k] >> 8 & 31
+			erst = d[k + 1]
+		if d[k] >> 8 & 31 == stimme and d[k + 1] - erst < SUMM_LANG:
+			out.append([d[k + 1] - erst, d[k + 2], d[k] & 127])
+	return out
+
+
+## Wer im Camp summt, wenn er gerade da ist
+func summer() -> Array:
+	var l := [main.dorf.berta, main.dorf.opa]
+	for f in [fk.garten.rosi, fk.zeitung.figur, fk.harzkueche.figur, fk.papier.figur, fk.bienen.figur]:
+		l.append(f.get("n"))
+	return l
+
+
+## Jeder wiegt sich im Takt, solange er dran ist. Zu hören ist nur, wer am nächsten steht. Zeit kommt aus der Tageszeit: bei allen gleich
+func _summen(lp: Vector3) -> void:
+	var titel := ohrwurm()
+	if titel != summ_titel:
+		summ_titel = titel
+		summ_noten = melodie(titel)
+	var still: bool = summ_noten.is_empty() or main.is_night() or (main.juke.playing and lp.distance_to(main.FIRE_POS) < 40.0)  # nah an der Bühne hört man die Band
+	var nah := SUMM_WEIT
+	var wer: Node3D = null
+	var u := 0.0
+	var l := summer()
+	for i in l.size():
+		var n: Node3D = l[i]
+		if n == null:
+			continue
+		var ms := fposmod(main.day_time * TAG_S + i * 11.0, SUMM_TAKT) * 1000.0
+		var dran: bool = not still and ms < SUMM_LANG
+		n.rotation.z = lerpf(n.rotation.z, sin(ms * 0.0042) * 0.07 if dran else 0.0, 0.1)
+		var weit := lp.distance_to(n.global_position)
+		if dran and weit < nah and n.is_visible_in_tree():
+			nah = weit
+			wer = n
+			u = ms
+	if wer == null:
+		summ_i = -1
+		return
+	var j := -1
+	while j + 1 < summ_noten.size() and summ_noten[j + 1][0] <= u:
+		j += 1
+	if j == summ_i or j < 0 or j == summ_i - 1:  # - 1: der Host stellt die Uhr der Gäste ab und zu ein wenig nach
+		return
+	summ_i = j
+	if summ_p == null:
+		summ_p = AudioStreamPlayer3D.new()
+		summ_p.unit_size = 4.0
+		summ_p.max_distance = SUMM_WEIT + 4.0
+		summ_p.bus = main.juke.band_bus()
+		main.add_child(summ_p)
+	summ_p.global_position = wer.global_position + Vector3(0, 1.5, 0)
+	var k: Array = main.juke.klang(main.juke.FLOETE + main.juke.SATZ.in_lage(int(summ_noten[j][2]), 63, 86))
+	main.juke.halte(summ_p, k[0], k[1] * 0.5, -9.0, int(summ_noten[j][1]))  # die Flöte eine Oktave tiefer klingt wie Summen
 
 
 func _zahlen() -> Dictionary:
@@ -597,7 +703,7 @@ func selbsttest() -> Array:
 		if not LP.auf_strasse(la[0]) or main.lplan.flaeche(la[0]) != "":
 			f.append("campleute Herr läuft bei %.2f durch %s" % [dz, main.lplan.flaeche(la[0])])
 	var alt := {}
-	for k in ["briefe", "gast", "tapir", "tag_limit"]:
+	for k in ["briefe", "gast", "tapir", "tag_limit", "summen", "klima"]:
 		alt[k] = main.prog.get(k)
 	var dt: float = main.day_time
 	var inv: Dictionary = main.inv.get(1, {}).duplicate()
@@ -617,6 +723,20 @@ func selbsttest() -> Array:
 	main.prog.erase("tag_limit")
 	if not herr_helfen(1) or herr_helfen(1):
 		f.append("campleute Herr Trinkgeld")
+	for titel in fk.bandheld.lieder():
+		var m := melodie(titel)
+		if m.size() < 5 or m[0][0] != 0 or m.any(func(x): return x[2] < 40 or x[2] > 96):
+			f.append("campleute Summen %s: %d Töne" % [titel, m.size()])
+	main.prog["klima"] = {"tage": 6}
+	main.prog.erase("summen")
+	ohrwurm_neu("A")
+	var gleich := ohrwurm()
+	main.prog["klima"] = {"tage": 7}
+	ohrwurm_neu("B")
+	var morgen := ohrwurm()
+	main.prog["klima"] = {"tage": 8}
+	if gleich != "" or morgen != "A" or ohrwurm() != "B":
+		f.append("campleute Ohrwurm %s" % str(main.prog.summen))
 	main.money = geld
 	main.inv[1] = inv
 	for k in alt:
@@ -659,6 +779,29 @@ func posen() -> void:
 			await get_tree().create_timer(1.6).timeout
 			use(["gast"])
 			await get_tree().create_timer(0.4).timeout])
+	ma.shot_posen.append(["l_summen", func():
+		ma.open_overlay("")
+		ma.day_time = 0.45
+		await get_tree().create_timer(0.5).timeout
+		ma.prog["klima"] = {"tage": 4}
+		ma.prog["summen"] = {"3": fk.bandheld.lieder()[0]}
+		while fposmod(ma.day_time * TAG_S, SUMM_TAKT) > 0.3:
+			ma.day_time += 0.0003
+		var b: Node3D = ma.dorf.berta
+		var vor := (b.get_parent() as Node3D).global_basis * Vector3.FORWARD
+		ma._pose(b.global_position + vor * 4.2, b.global_position + Vector3(0, 1.0, 0), -0.05)
+		var klingt := 0
+		var neigt := 0.0
+		for n in 34:
+			await get_tree().create_timer(0.1).timeout
+			klingt += int(summ_p != null and summ_p.playing)
+			neigt = maxf(neigt, absf(b.rotation.z))
+		print("SUMMEN Ton %d von %d, klingt %d von 34 mal, neigt bis %.3f" % [summ_i, summ_noten.size(), klingt, neigt])])
+	ma.shot_posen.append(["l_stammplatz", func():
+		ma.day_time = 0.45
+		ma.prog["stammplatz"] = {"0": {ma._pname(ma._my_id()): 500.0}, "1": {"Lena": 300.0}, "3": {"Maximilian": 300.0}}
+		ma._pose(feuer + Vector3(2.5, 0.1, 1.9), feuer + Vector3(2.5, 0.3, 0.0), -0.75)
+		await get_tree().create_timer(1.0).timeout])
 	ma.shot_posen.append(["l_opa", func():
 		opa_nacht = -1
 		ma._pose(feuer + Vector3(1.4, 0, -0.6), ma.geschichten.opa_pos() + Vector3(0, 1.4, 0), 0.05)

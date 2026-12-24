@@ -1,5 +1,8 @@
 extends Node
 ## Update 149 "In späteren Zonen soll mehr sein" (Adrian, 22.12.): sechs große Entdeckungen (Update 165: dazu fünf große Ereignisse), jede in ihrer Zone neben einem Waldweg.
+##    3 Klapper-Klaus        spaet_klaus.gd    die Rippen eines Saurier-Gerippes sind ein Xylofon: Lied des Tages spielen, dann tanzt er (vv-mitte)
+##    5 Bananenschiff        spaet_banane.gd   eine Schiffschaukel für acht, wer im Takt Schwung gibt, holt den Bananenregen (vv-mitte)
+##    6 Schiff im Baum       spaet_schiff.gd   Wendeltreppe an Deck, Steuerrad, Glocke, und die Kanone schießt euch über die Kronen (vv-mitte)
 ##    8 Wilde Stammrutsche   spaet_rutsche.gd  Wendeltreppe um einen Riesenstumpf, im Boot eine Holzrinne hinunter
 ##   11 Schildkröte Trude    spaet_trude.gd    ein Mooshügel wacht auf und trägt euch auf dem Rücken über die Waldwege
 ##   13 Schlafender Riese    spaet_riese.gd    ein Berg, den man an den Zehen kitzelt: er steht auf, streckt sich und gibt den Weg ins Tal frei (Update 172)
@@ -15,11 +18,14 @@ extends Node
 ## Host entscheidet (req), Stand: main.prog.spaet {"e": {"8": 1 entdeckt}, "trude", "saege", "baum"}. Nichts ist gefährlich.
 
 const DINGE := {
+	3: ["spaet_klaus", "Klapper-Klaus", 9.5, "BITTE NICHT\nWECKEN", "Lumi: Da vorne klappert etwas zwischen den Farnen. Es hat Rippen! Und Frisur!"],
+	5: ["spaet_banane", "Bananenschiff", 10.5, "VORSICHT\nSCHAUKELT", "Lumi: Riecht ihr das? Da vorne hängt eine Banane, so groß wie ein Boot!"],
 	202: ["herz_ranken", "Wurzelbogen", 9.5, "DA DRÜCKT\nWAS", "Lumi: Siehst du die dicke Wurzel? Die Dornen drücken sie platt. Ob die zu dem Riesen im Norden gehört?"],
 	207: ["herz_rinnen", "Durstige Wurzel", 11.0, "ICH HABE\nDURST", "Lumi: Hier macht jemand den Mund auf und zu. Eine Wurzel! Ich glaube, sie hat Durst."],
 	212: ["herz_klopfen", "Klopfender Knoten", 10.0, "POCH POCH\nPOCH", "Lumi: Leg mal das Ohr auf den Boden. Da klopft etwas, und es hüpft herum!"],
 	217: ["herz_stuetzen", "Müde Wurzel", 11.0, "WER HILFT\nMIR HOCH?", "Lumi: Die Wurzel da drüben liegt ganz schlapp herum. Sie braucht etwas zum Anlehnen."],
 	222: ["herz_turm", "Wurzelturm", 10.0, "OBEN IST\nES DUNKEL", "Lumi: So ein hoher Turm, und kein Licht brennt. Da stimmt doch etwas nicht."],
+	6: ["spaet_schiff", "Schiff im Baum", 12.0, "WER PARKT\nDENN SO?", "Lumi: Da hängt ein Schiff in den Bäumen! Wer hat denn da falsch eingeparkt?"],
 	8: ["spaet_rutsche", "Wilde Stammrutsche", 14.5, "HÖRST DU\nES RAUSCHEN?", "Lumi: Hinter den Bäumen rauscht Wasser, und es riecht nach frischem Holz. Was ist da nur?"],
 	11: ["spaet_trude", "Schildkröte Trude", 5.0, "PSSST!\nLEISE SEIN", "Lumi: Hast du das gehört? Der Hügel da drüben hat geschnarcht!"],
 	12: ["spaet_kuckuck", "Große Kuckucksuhr", 8.5, "WER HAT AN DER\nUHR GEZOGEN?", "Lumi: Hörst du das Ticken? Mitten im Wald! Da oben wohnt ein riesiger Vogel."],
@@ -37,7 +43,9 @@ const DINGE := {
 	24: ["spaet_orgel", "Kristall-Orgel", 9.0, "HÖR MAL\nGENAU HIN", "Lumi: Die Kristalle summen ein Lied. Aber ein paar Töne fehlen."],
 	25: ["spaet_mega", "Lager am Mega-Baum", 34.0, "DAS LETZTE\nLAGER", "Lumi: Da ist er. Der Mega-Baum. Schlagt erst euer Lager auf, das wird ein langer Tag!"],
 }
+const NEU := [3, 5, 6]            # vv-mitte: weichen der Waldbahn aus, und die Wurzeln bleiben in alten Welten, wo sie waren
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
+const EIGENE := {-1: "opa", -2: "nest", -3: "schleife"}   # Orte ohne eigene Nummer in DINGE
 const HERZ_AB := 3               # megawelt186: vorher macht Lumi nicht auf die Wurzel in Zone 2 neugierig
 const SICHT := 170.0
 const ABSTAND := 4.5          # Rand des Platzes bis zur Weg-Mitte
@@ -49,6 +57,8 @@ var headless := DisplayServer.get_name() == "headless"
 var dinge := {}               # Zone -> spaet_ding
 var fund: Node                # Update 165: fundwerk.gd (Werkzeuge aus den Ereignissen)
 var opa: Node                 # opaspur.gd (Opas Geheimnis)
+var nest: Node                # affennest.gd (Zone 1: Affennest, Opas Stumpf, Schild am ersten Stumpf)
+var schleife: Node            # schleife.gd (der Affe bringt den Stamm zurück)
 var schilder := {}            # Zone -> Node3D
 var spiegel: ArrayMesh        # das Schild mit dem Pfeil nach links
 var _orte := {}
@@ -71,7 +81,7 @@ func _ready() -> void:
 		n.z = z
 		add_child(n)
 		dinge[z] = n
-	for k in [["fund", "fundwerk"], ["opa", "opaspur"]]:
+	for k in [["fund", "fundwerk"], ["opa", "opaspur"], ["nest", "affennest"], ["schleife", "schleife"]]:
 		var n: Node = load("res://%s.gd" % k[1]).new()
 		n.name = k[1].capitalize()
 		n.main = main
@@ -137,7 +147,7 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 		meiden = _meiden(zn(z))
 		if z > 200:  # megawelt186: die Wurzeln weichen allem aus, was es schon gab
 			for k in DINGE:
-				if k < 200 and absi(zn(k) - zn(z)) <= 1:
+				if k < 200 and not k in NEU and absi(zn(k) - zn(z)) <= 1:
 					meiden.append([ort(k).p, float(DINGE[k][2]) + 4.0])
 			for zz in [zn(z), zn(z) + 1]:
 				if d.wald.tor.ART.has(zz):
@@ -145,7 +155,7 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 						meiden.append([d.wald.tor.ort(zz, t).origin, 10.0])
 		elif z > 100:
 			meiden.append([ort(zn(z)).p, float(DINGE[zn(z)][2]) + 6.0])
-	var schiene := z > 200
+	var schiene := z > 200 or z in NEU
 	z = zn(z)
 	var best := {}
 	for rand_ in [4.0, 1.5]:  # Abstand zur Hecke am Zonenrand
@@ -194,7 +204,7 @@ func _felder_bauen() -> void:
 				kreise.append([dinge[z].bei_m(i), 3.5])
 		for c in kreise:
 			_feld_dazu(c)
-	for c in d.wald.kreise() + opa.kreise():  # Update 160: Eingänge und Ausgucke. Update 165: Opas Spuren
+	for c in d.wald.kreise() + opa.kreise() + nest.kreise():  # Update 160: Eingänge und Ausgucke. Update 165: Opas Spuren
 		_feld_dazu(c)
 
 
@@ -229,7 +239,7 @@ func eigen_frei_halten(p: Vector3, r := 0.0) -> bool:
 
 ## [Mitte, Radius] aller Plätze (unterholz.gd)
 func kreise() -> Array:
-	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + d.ecken.kreise() + d.verborgen.kreise()
+	return DINGE.keys().map(func(z): return [ort(z).p, float(DINGE[z][2]) + 0.5]) + d.wald.kreise() + opa.kreise() + nest.kreise() + d.ecken.kreise() + d.verborgen.kreise()
 
 
 ## Besondere Bäume rücken aus dem Platz heraus (zonen.weg_vom_ort)
@@ -505,22 +515,26 @@ func sitzen(p: Node3D) -> void:
 
 func target(_pos: Vector3) -> Array:
 	if fahrt_z != 0:
-		return []
+		var f: Array = dinge[fahrt_z].fahrt_target() if dinge.has(fahrt_z) else []
+		return [] if f.is_empty() else ["c3", self, fahrt_z] + f
 	for z in dinge:
 		if dinge[z].node:
 			var t: Array = dinge[z].target()
 			if not t.is_empty():
 				return ["c3", self, z] + t
-	var o: Array = opa.target()
-	return [] if o.is_empty() else ["c3", self, -1] + o
+	for k in EIGENE:
+		var o: Array = get(EIGENE[k]).target()
+		if not o.is_empty():
+			return ["c3", self, k] + o
+	return []
 
 
 func prompt(t: Array) -> String:
-	return (opa if t[2] < 0 else dinge[t[2]]).prompt(t.slice(3))
+	return (get(EIGENE[t[2]]) if t[2] < 0 else dinge[t[2]]).prompt(t.slice(3))
 
 
 func use(t: Array) -> void:
-	(opa if t[2] < 0 else dinge[t[2]]).use(t.slice(3))
+	(get(EIGENE[t[2]]) if t[2] < 0 else dinge[t[2]]).use(t.slice(3))
 
 
 # ---------------------------------------------------------------- Prüfen
@@ -563,6 +577,8 @@ func selbsttest() -> Array:
 		abreissen(z)
 	f.append_array(fund.selbsttest())
 	f.append_array(opa.selbsttest())
+	f.append_array(nest.selbsttest())
+	f.append_array(schleife.selbsttest())
 	var a := lohn(1, 8, 1.0, "harz", 1, 99, "Test")
 	main.prog.erase("tag_limit")
 	if not a or not lohn(1, 14, 1.0, "", 0, 1, "Test") or lohn(1, 14, 1.0, "", 0, 1, "Test"):
@@ -667,13 +683,13 @@ func _check(z: int) -> void:
 
 
 ## Kommt man die Treppe wirklich hoch? Strahlen von oben auf den Weg, größter Sprung in m
-func treppe(z: int, r: float, h: float, w0: float, dreh: float) -> void:
+func treppe(z: int, r: float, h: float, w0: float, dreh: float, m := Vector3.ZERO) -> void:
 	await get_tree().physics_frame
 	var alt := 0.0
 	var spr := 0.0
 	for i in 60:
 		var t := (i + 0.5) / 60.0
-		var p: Vector3 = dinge[z].welt(dinge[z].P(w0 + dreh * t, r, h * t + 1.2))
+		var p: Vector3 = dinge[z].welt(m + dinge[z].P(w0 + dreh * t, r, h * t + 1.2))
 		var q := PhysicsRayQueryParameters3D.create(p, p - Vector3(0, 4.0, 0), 1)
 		q.hit_from_inside = false
 		var hit: Dictionary = main.get_world_3d().direct_space_state.intersect_ray(q)
