@@ -4,8 +4,8 @@ extends Node
 
 const GOLD := Color(1, 0.85, 0.4)
 const LEISE := Color(0.86, 0.88, 0.78)
-const TASTEN := [["WASD", "laufen"], ["Shift", "rennen"], ["Leertaste", "springen"], ["Linksklick", "hacken"], ["Rechtsklick", "Waffe gegen Affen"], ["E", "benutzen, kaufen"],
-	["Q", "Stamm werfen"], ["Tab", "Rucksack"], ["M", "Karte"], ["B", "bauen"], ["V", "Ego-Sicht"], ["P", "Fotos"], ["Z", "Holztafel"], ["N", "Affen-Sachen wechseln"], ["F2", "deinen Code kopieren"], ["Esc", "Menü und Einstellungen"]]
+const TASTEN := [["", "laufen"], ["sprint", "rennen"], ["jump", "springen"], ["chop", "hacken"], ["shoot", "Waffe gegen Affen"], ["interact", "benutzen, kaufen"],
+	["stamm", "Stamm werfen"], ["inventory", "Rucksack"], ["weltkarte", "Karte"], ["build", "bauen"], ["view", "Ego-Sicht"], ["photo", "Fotos"], ["holztafel", "Holztafel"], ["affensache", "Affen-Sachen wechseln"], ["copy_ip", "deinen Code kopieren"], ["Esc", "Menü und Einstellungen"]]
 
 const SPEICHER := preload("res://speicher.gd")
 const WELTEN := preload("res://welten.gd")
@@ -159,6 +159,9 @@ func zeig(s: String) -> void:
 		_welt_seite()
 	if s == "name":
 		_name_seite()
+	if s == "tasten":  # vielleicht gerade umbelegt
+		_leer(seiten.tasten)
+		_tasten(seiten.tasten)
 	if s == "umzug":  # Update 166
 		_leer(seiten.umzug)
 		preload("res://umzug.gd").seite(main, seiten.umzug)
@@ -669,6 +672,14 @@ func _eigener_code() -> void:
 	eigen_hilfe.text = ("Starte deine Welt und schick deinem Freund den Code." if main.einladen.netz else "Schick ihn deinen Freunden.") if code != "" else "Willst du einladen? Starte deine Welt, dein Code steht dann links unten im Spiel."
 
 
+## Name der Taste, wie sie gerade belegt ist und auf dieser Tastatur heißt ("" = die vier Lauftasten, zum Beispiel WASD)
+func _taste(akt: String) -> String:
+	if akt == "":
+		var vier := ["move_forward", "move_left", "move_back", "move_right"].map(_taste)
+		return ("" if vier.all(func(x): return x.length() == 1) else " ").join(vier)
+	return main._bind_text(akt).split(" / ")[0] if InputMap.has_action(akt) else akt
+
+
 func _tasten(v: VBoxContainer) -> void:
 	var g := GridContainer.new()
 	g.columns = 4
@@ -690,20 +701,13 @@ func _tasten(v: VBoxContainer) -> void:
 		kappe.add_theme_stylebox_override("panel", sb)
 		kappe.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 		g.add_child(kappe)
-		main.guistil._label(kappe, _taste(t[0]), 17, main.guistil.INK, true)
+		main.guistil._label(kappe, t[0] if main.mobile else _taste(t[0]), 17, main.guistil.INK, true)
 		var l: Label = main._lbl(g, 18, Color(1, 0.96, 0.86))
 		l.text = t[1]
 		l.custom_minimum_size = Vector2(160, 0)
 		if main.mobile:
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			l.custom_minimum_size.x = 440
-
-
-## Name der Taste; wer sie umbelegt hat, sieht seine eigene
-func _taste(t: String) -> String:
-	var a: String = {"Shift": "sprint", "Leertaste": "jump", "Linksklick": "chop", "Rechtsklick": "shoot", "E": "interact", "Q": "stamm", "Tab": "inventory", "M": "weltkarte", "B": "build",
-		"V": "view", "P": "photo", "Z": "holztafel", "F2": "copy_ip"}.get(t, "")
-	return main._bind_text(a) if t == "Z" or main.cfg.keys.has(a) else t
 
 
 # ---------------------------------------------------------------- Dein Holzfäller
