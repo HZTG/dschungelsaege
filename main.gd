@@ -12127,7 +12127,7 @@ func _shot() -> void:
 		shot_posen.append(["nah", func(): _pose(tb.global_transform * Vector3(-0.8, 0.5, -3.4), tb.global_transform * tbaum.KNOTEN.axt, 0.25)])
 	if "--u104" in args and local_player and regal and rucksack3d:  # Update 104: Kontrollbilder Inventar
 		shot_posen.append(["regal", func():
-			prog.regal = {"harz": 40, "juwel": 3, "kupfer": 12, "eisen": 6, "kristall": 2, "bernstein": 1, "fossil": 1, "tabak": 9}
+			prog.regal = {"harz": 40, "juwel": 3, "kupfer": 12, "eisen": 6, "kristall": 2, "bernstein": 1, "fossil": 1, "relikt": 1, "obsidian": 3, "tabak": 9, "gras": 2}
 			await get_tree().create_timer(0.5).timeout
 			var rn: Node3D = regal.node
 			_pose(rn.global_transform * Vector3(0.6, 0.5, -3.6), rn.global_transform * Vector3(0, 1.2, 0), -0.05)])
