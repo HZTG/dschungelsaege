@@ -328,6 +328,7 @@ func fill() -> void:
 	for i in FARBEN.size():
 		var b := Button.new()
 		b.custom_minimum_size = Vector2(52, 52)
+		b.set_meta("finger", main.FINGER_ENG)
 		b.focus_mode = Control.FOCUS_NONE
 		var sb := StyleBoxFlat.new()
 		sb.bg_color = FARBEN[i]

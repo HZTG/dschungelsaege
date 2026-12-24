@@ -368,7 +368,7 @@ func _brett_groesse() -> void:
 	brett.size = m
 	var s := minf(g.y / 720.0, (g.y - 24.0) / m.y)
 	brett.scale = Vector2.ONE * s
-	brett.position = Vector2(g.x - m.x * s - g.x * 0.05, (g.y - m.y * s) * 0.5)
+	brett.position = Vector2(g.x - m.x * s - g.x * 0.05 + main.ui_root.offset_right, (g.y - m.y * s) * 0.5)
 
 
 ## Esc oder Eingabe: so nehmen, wie es ist

@@ -697,8 +697,8 @@ func _malen() -> void:
 			blatt.draw_circle(q, 7.0, Color(0.5, 0.8, 1))
 			_text(p.player_name, q + Vector2(10, 5), 14, Color(0.1, 0.25, 0.5), false)
 	# Kopf und Hilfe
-	var links := 120.0 if m.mobile else 14.0  # Platz für den Zurück-Knopf
-	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0, 44)), Color(0.36, 0.24, 0.12, 0.92))
+	var links: float = m.ui_root.offset_left + (120.0 if m.mobile else 14.0)  # Platz für Kamera-Loch und Zurück-Knopf
+	blatt.draw_rect(Rect2(Vector2(links, 14), Vector2(sz.x - links - 14.0 + m.ui_root.offset_right, 44)), Color(0.36, 0.24, 0.12, 0.92))
 	_text("WELTKARTE   ·   Zone %d / %d frei   ·   %s" % [m.unlocked_zone, m.MAX_ZONE, m.finale.progress_text() + "   ·   %d von %d geheimen Orten" % [m.draussen.ecken.zahl_gefunden(), m.draussen.ecken.plaetze().size()]], Vector2(sz.x * 0.5, 44), 20, Color(1, 0.88, 0.55))
 	if not m.mobile:  # am Handy sagen es die Knöpfe
 		blatt.draw_rect(Rect2(Vector2(sz.x * 0.5 - 420.0, sz.y - 48), Vector2(840, 32)), Color(0.36, 0.24, 0.12, 0.92))

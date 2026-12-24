@@ -10,27 +10,27 @@ const GLB := "spass169"
 const REIHE := [
 	["karaoke", 3, "Am Lagerfeuer steht jetzt ein Mikrofon. Sing mit der Band, die Frösche geben Noten!"],
 	["bowling", 4, "Im Viertel Spaß & Feierabend gibt es jetzt eine Bowlingbahn mit Fässern."],
-	["teamtag", 5, "An der Nordstraße stehen zwei leere Holzgestelle, ein blaues und ein rotes. Wer stapelt schöner?"],
+	["teamtag", 5, "Im Camp stehen zwei leere Holzgestelle, ein blaues und ein rotes. Wer stapelt schöner?"],
 	["auftrag", 6, "Am Platz hängt ein roter Kasten mit geheimen Aufträgen. Psst!"],
 	["tauziehen", 7, "Am Angelteich liegt ein dickes Tau. Die Affen warten schon auf der anderen Seite."],
-	["fotowett", 8, "Am großen Tor im Norden vom Camp hängt jetzt ein Bilderrahmen. Wer macht das beste Foto der Woche?"],  # Update 168
+	["fotowett", 8, "An einem Tor vom Camp hängt jetzt ein Bilderrahmen. Wer macht das beste Foto der Woche?"],  # Update 168
 	["flagge", 9, "Am Fahnenmast stehen Farben. Dort könnt ihr eure eigene Flagge malen."],
-	["kuerbisball", 10, "Im Norden vom Camp ist jetzt ein kleiner Fußballplatz. Gespielt wird mit einem Kürbis!"],
-	# Update 168 Einfälle (einfallort.gd). %s = Himmelsrichtung vom Lagerfeuer aus
+	["kuerbisball", 10, "Beim Camp ist jetzt ein kleiner Fußballplatz. Gespielt wird mit einem Kürbis!"],
+	# Update 168 Einfälle (einfallort.gd)
 	["schwein", 2, "Im Wald schnüffelt ein Schweinchen herum. Wo es stehen bleibt, lohnt sich Graben."],
-	["witzbaum", 3, "Im Wald %s steht ein Baum mit roter Fliege. Er sagt, er kennt Witze."],
+	["witzbaum", 3, "Im Wald steht ein Baum mit roter Fliege. Er sagt, er kennt Witze. Folge dem bunten Vogel!"],
 	["notizbuch", 3, "Opa hat euch sein Notizbuch geschenkt. Mit [J] schlägst du es auf, da steht alles drin."],
 	["ruhebank", 4, "Am Angelteich steht jetzt eine Bank für ruhige Abende. Schnitz etwas oder lass Steine hüpfen."],
-	["flasche", 5, "Im Wald %s fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier."],
-	["spiegelteich", 6, "Im Wald %s liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut."],
+	["flasche", 5, "Im Wald fließt ein Bach bis zum Meer. Daneben liegen leere Flaschen und Papier. Folge dem bunten Vogel!"],
+	["spiegelteich", 6, "Im Wald liegt ein Teich, der ein bisschen zu weit in die Zukunft schaut. Folge dem bunten Vogel!"],
 	["drachen", 6, "Oben auf dem Aussichtsturm hängt jetzt ein Drachen. Mal ihn an und lass ihn steigen!"],
 ]
 ## Update 172 Band: kommt in derselben Reihe wie REIHE, was zur kleinsten Zone gehört zuerst
 const BAND := [
 	["konzert", 3, "Am Konzert-Bogen hängt ein Plakat. Ihr dürft ein großes Konzert geben!"],
 	["bandsuche", 4, "Fritz sucht neue Leute für die Band. Am Konzert-Bogen hängt ein Zettel, wo sie wohnen."],
-	["klangholz", 5, "An der Nordstraße steht jetzt eine Klangwerkstatt. Dort wird aus Holz Musik."],
-	["bandtour", 6, "An der Südstraße steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!"],
+	["klangholz", 5, "Im Camp steht jetzt eine Klangwerkstatt. Dort wird aus Holz Musik."],
+	["bandtour", 6, "Im Camp steht jetzt ein bunter Bandwagen. Die Band will auf Tour gehen!"],
 ]
 const PAUSE_S := 1200.0         # mindestens 20 Minuten Spielzeit zwischen zwei neuen Sachen
 const PAUSE_ERST := 240.0       # wer schon weit ist, bekommt die erste nach vier Minuten
@@ -58,11 +58,6 @@ func offen() -> bool:
 ## Kann es überhaupt schon kommen? (zum Beispiel: steht der Turm?)
 func bereit() -> bool:
 	return true
-
-
-## Himmelsrichtung für den ersten Satz
-func richtung() -> String:
-	return ""
 
 
 ## Jeden Frame: true, wenn der Ort steht. Er bleibt unter dem Boden, bis er dran ist
@@ -94,7 +89,8 @@ func _reihum(delta: float) -> void:
 		return
 	da.append(wahl[0])
 	d.t = 0.0
-	main._send_team(0, wahl[2] % fk.get(wahl[0]).richtung() if "%s" in wahl[2] else wahl[2])
+	main._send_team(0, wahl[2])
+	fk.wegvogel.zu_ort.rpc(wahl[0])
 	main.sync_prog.rpc(main.prog)
 
 

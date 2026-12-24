@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 191  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 192  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -5041,6 +5041,40 @@ func _on_node_added(n: Node) -> void:
 			seele.juice(n)
 	elif n is Label3D and schrift:
 		schrift.neu(n)
+	if mobile and (n is BaseButton or n is LineEdit or n is Slider):
+		_fingergross.call_deferred(n)
+	if mobile and (n is BaseButton or n is LineEdit or n is PanelContainer or n is Panel):
+		_wischbar.call_deferred(n)
+
+
+const FINGER := 96.0         # 9 mm: das Bild ist am Handy 690 hoch und etwa 65 mm (ui_faktor_handy)
+const FINGER_ENG := 80.0     # 7,5 mm: Reiter und Leisten, wo sonst nicht alles aufs Bild passt (steht als Meta "finger" am Knopf)
+
+## Handy: jeder Knopf in einem Fenster ist groß genug für einen Finger. Kommt nach dem Aufbau, sonst überschreibt der ihn
+func _fingergross(n) -> void:
+	if is_instance_valid(n) and n.is_inside_tree():
+		var g: float = n.get_meta("finger", FINGER)
+		n.custom_minimum_size = n.custom_minimum_size.max(Vector2(g if n is BaseButton else 0.0, g))
+
+
+## Handy: große Knöpfe und Karten füllen das Fenster. Wer darüber wischt, rollt die Liste und drückt nichts.
+## Dafür reicht jede Fläche den Wisch bis zur Liste durch, und der Knopf drückt erst beim Loslassen
+func _wischbar(n) -> void:
+	if not is_instance_valid(n) or not n.is_inside_tree():
+		return
+	var weg: Array = []
+	var p: Node = n
+	while p is Control and not (p is ScrollContainer and p.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED):
+		weg.append(p)
+		p = p.get_parent()
+	if not p is ScrollContainer:
+		return
+	p.scroll_deadzone = 20
+	if n is BaseButton:
+		n.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
+	for c in weg:
+		if c.mouse_filter == Control.MOUSE_FILTER_STOP:
+			c.mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 func _btn(parent: Node, text: String, enabled: bool, cb: Callable) -> Button:
@@ -7284,7 +7318,7 @@ func req_buy(kind: String) -> void:
 				_tell(sender, "Zone %d braucht Holzfäller-Level %d. Fällt weiter Bäume!" % [unlocked_zone + 1, lvl_fuer_zone(unlocked_zone + 1)] if season < 2 else runden_satz(unlocked_zone + 1))
 				return
 			if waechter.blockiert(unlocked_zone + 1):  # Update 72
-				_tell(sender, "Erst den WÄCHTER-BAUM am Weg nach Norden fällen! (Kompass: Wächter)")
+				_tell(sender, "Erst den WÄCHTER-BAUM am Waldweg fällen! (Kompass: Wächter)")
 				return
 			if probe.zu():  # Update 167
 				probe.ende(sender)
@@ -7397,7 +7431,7 @@ func req_buy(kind: String) -> void:
 		var neu: String = baustellen.neu_satz(unlocked_zone)  # Update 178: aus der echten Liste, nicht fest getippt
 		if neu != "":
 			notify.rpc(neu)
-		var tips := {FAB_ZONE: "NEU: Die Mine im Süden, die Fabrik im Osten und die erste Waffe in der Schmiede!",
+		var tips := {FAB_ZONE: "NEU: Die Mine, die Fabrik und die erste Waffe in der Schmiede!",
 			7: "NEU: Mine Etage 2, die Zwergen-Hallen mit der alten Zwergen-Schmiede!", 10: "NEU: Mine Etage 3, die Lava- und Kristallhöhle mit der Gruft der Zwerge!"}
 		if tips.has(unlocked_zone):
 			notify.rpc(tips[unlocked_zone])
@@ -10878,6 +10912,16 @@ func _selftest() -> void:
 		var sp: String = SPRACHE.new().selbsttest()
 		if sp != "":
 			fails.append("sprache " + sp)
+		var englisch: Translation = SPRACHE.new()
+		if not SPRACHE.nur_finger:  # Namen, die in Sätze eingesetzt werden, brauchen einen eigenen Eintrag
+			var namen: Array = ZONES.slice(1).map(func(e): return e.wood) + funktionen.campmusik.TITEL
+			for liste in [ZONES.slice(1), PIECES, BOSSES, ITEMS.values(), BUILDINGS.values()]:
+				namen += liste.map(func(e): return e.name)
+			for e in funktionen.musikanten.LEUTE.values():
+				namen += [e[4], e[5]]
+			for n in namen:
+				if not englisch.voll.has(n):
+					fails.append("Name ohne Englisch: " + n)
 		var f132: Array = await lplan.selbsttest()  # Update 132: Lagerplan, Affen um Wände
 		if not f132.is_empty():
 			fails.append("lagerplan " + str(f132))
@@ -18449,11 +18493,23 @@ func _sicherer_rand() -> void:
 
 func rand_setzen(lo: Vector2, ru: Vector2) -> void:
 	var f: float = get_window().content_scale_factor
-	for c: Control in [ui_root, touch]:
+	for c: Control in [ui_root, touch] + get_tree().get_nodes_in_group("rand"):
 		c.offset_left = lo.x / f
 		c.offset_top = lo.y / f
 		c.offset_right = -ru.x / f
 		c.offset_bottom = -ru.y / f
+
+
+## Fläche auf einer eigenen Ebene, die wie die Anzeige vom Kamera-Loch wegrückt (rand_setzen). Alles mit Knöpfen oder Schrift gehört dort hinein
+func im_rand(ebene: CanvasLayer) -> Control:
+	var c := Control.new()
+	c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for s in ["left", "top", "right", "bottom"]:
+		c.set("offset_" + s, ui_root.get("offset_" + s))
+	c.add_to_group("rand")
+	ebene.add_child(c)
+	return c
 
 
 ## Steuert man gerade die Figur? Am PC ist dann der Mauszeiger gefangen, am Handy ist kein Fenster offen

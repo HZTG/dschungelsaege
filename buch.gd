@@ -3,6 +3,8 @@ extends Node
 ## zeigen(farbe, anzahl, fuellen, marken): fuellen(seite: Control, i) malt die Seite i, marken = [[Knopf-Text, Seite], ...].
 ## Blättern: A / D, Mausrad, Klick links/rechts oder die Knöpfe. [E] klappt zu.
 
+const LEISTE := 112.0    # so hoch ist die Knopf-Leiste am Handy samt Abstand zum Rand
+
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 var aktiv := false
@@ -51,12 +53,31 @@ func zeigen(farbe: Color, n: int, f: Callable, marken: Array, seite := 0) -> voi
 	if not headless:
 		_tex(0, vps[0].get_texture())
 		_tex(1, vps[1].get_texture())
-	if main.mobile:  # Update 178: füllt am Handy die ganze Höhe über der Knopfleiste
-		halter.scale = Vector3.ONE * 1.35
+	var hoch := 0.0
+	if main.mobile:
 		halter.rotation.x = 0.0
+		hoch = _einpassen()
+		if not main.ui_root.resized.is_connected(_rand_neu):
+			main.ui_root.resized.connect(_rand_neu)
 	_leiste(marken)
-	halter.create_tween().tween_property(halter, "position:y", 0.045 if main.mobile else 0.0, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	halter.create_tween().tween_property(halter, "position:y", hoch, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	main.play_sfx("papier", null, -8.0, 0.8)
+
+
+## Handy: das Buch füllt die Höhe zwischen Bildrand und Knopf-Leiste, auch wenn die wegen runder Ecken höher sitzt. Gibt die Höhe zurück
+func _einpassen() -> float:
+	var ganz: float = main.get_viewport().get_visible_rect().size.y
+	var frei: Rect2 = main.ui_root.get_global_rect()
+	var oben := (frei.position.y + 6.0) / ganz
+	var unten := (frei.end.y - LEISTE) / ganz
+	var sicht: float = 2.0 * -halter.position.z * tan(deg_to_rad(main.local_player.cam.fov * 0.5))
+	halter.scale = Vector3.ONE * minf(1.35, (unten - oben) * sicht / 0.49)
+	return (0.5 - (oben + unten) * 0.5) * sicht
+
+
+func _rand_neu() -> void:
+	if aktiv and is_instance_valid(halter):
+		halter.position.y = _einpassen()
 
 
 func _vp() -> SubViewport:
@@ -158,7 +179,7 @@ func _leiste(marken: Array) -> void:
 	kn.append(["Weiter  >", func(): blaettern(1)])
 	kn.append(["Schließen  [E]", func(): main.open_overlay("")])
 	for k in kn:
-		(main._btn(box, k[0], true, k[1]) as Button).custom_minimum_size = Vector2(110, 46)
+		(main._btn(box, k[0], true, k[1]) as Button).custom_minimum_size = Vector2(96 if main.mobile else 110, 46)
 
 
 func blaettern(d: int) -> void:

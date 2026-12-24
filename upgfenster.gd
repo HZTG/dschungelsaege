@@ -34,6 +34,7 @@ var kauf_ms := 0         # letzter Kauf-Druck (kein Doppel-Kauf aus Versehen)
 var schrift: Font        # gestochen scharf in jeder Größe (4K)
 var schrift_fett: Font
 var schrift_fein := 0.0
+const KNOPF := 96.0      # Handy: das Fenster wird danach noch etwas verkleinert, übrig bleiben gut 7,5 mm
 const BREIT := 700.0     # Innenbreite bei 720 Zeilen Bildschirm-Höhe
 
 
@@ -114,7 +115,7 @@ func _bauen() -> void:
 	panel.add_theme_stylebox_override("panel", main.guistil.brett())
 	main.ui_root.add_child(panel)
 	inhalt = VBoxContainer.new()
-	inhalt.add_theme_constant_override("separation", 10)
+	inhalt.add_theme_constant_override("separation", 6 if main.mobile else 10)
 	panel.add_child(inhalt)
 
 
@@ -174,7 +175,7 @@ func _folgen(delta: float) -> void:
 		misst -= 1
 	else:
 		mass = panel.size
-	var platz: Vector2 = main.ui_root.size - Vector2(ecke.x + 24.0, 100)  # passt immer auf den Schirm (kleine Fenster, viele Kacheln)
+	var platz: Vector2 = main.ui_root.size - Vector2(ecke.x + 24.0, 86 if main.mobile else 100)  # passt immer auf den Schirm (kleine Fenster, viele Kacheln)
 	var gr: float = main.menu_s() * main.ui_root.size.y / 720.0  # auf jedem Bildschirm gleich groß im Bild
 	var sk: float = clampf(minf(gr, minf(platz.x / maxf(mass.x, 1.0), platz.y / maxf(mass.y, 1.0))), 0.35, 6.0)
 	panel.scale = Vector2.ONE * sk * pop
@@ -268,6 +269,7 @@ func fuellen() -> void:
 			schliessen()
 			mehr = true  # gleiche Station, aber das alte Blatt (bis das Fenster zugeht)
 			main.open_overlay(k))
+		b.set_meta("finger", KNOPF)
 		b.theme_type_variation = "TabButton"
 		b.add_theme_font_size_override("font_size", 18)
 	if not main.mobile:  # am Handy steht der Zurück-Knopf daneben
@@ -361,6 +363,7 @@ func _kopf() -> HBoxContainer:
 	var zu: Button = main._btn(h, "✕", true, func(): main.open_overlay(""))
 	zu.theme_type_variation = "GhostButton"
 	zu.custom_minimum_size = Vector2(46, 46)
+	zu.set_meta("finger", KNOPF)
 	zu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return h
 
@@ -377,6 +380,7 @@ func _reiter() -> void:
 				kann += 1
 		var farbe: Color = main.meinbaum.FARBE[g] if g < main.UPG_CATS.size() else Color(1.0, 0.6, 0.3)
 		var b := Button.new()
+		b.set_meta("finger", KNOPF)
 		var name: String = main.UPG_CATS[g] if g < main.UPG_CATS.size() else "Kräfte"
 		b.text = ("%s  %d" % [name, kann]) if kann > 0 else name
 		b.add_theme_font_size_override("font_size", 16)
@@ -471,6 +475,7 @@ func _auswahl(eintraege: Array, jetzt: Dictionary) -> void:
 		var an: bool = e == jetzt
 		var lock: String = e.get("lock", "")
 		var b := Button.new()
+		b.set_meta("finger", KNOPF)
 		b.custom_minimum_size = Vector2(minf(92.0, (BREIT - 6.0 * (eintraege.size() - 1)) / eintraege.size()), 78)
 		b.tooltip_text = str(e.name)
 		var farbe := Color(1.0, 0.82, 0.4) if an else (Color(0.93, 0.87, 0.74) if lock == "" else (Color(0.98, 0.86, 0.5) if lock == "MAX" else Color(0.62, 0.55, 0.46)))
@@ -521,13 +526,13 @@ func _karte(e: Dictionary, alle: Array) -> void:
 	k.custom_minimum_size = Vector2(BREIT, 0)
 	inhalt.add_child(k)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
+	v.add_theme_constant_override("separation", 6 if main.mobile else 12)
 	k.add_child(v)
 	# 1. Was ist es? Großes Symbol, Name, ein Satz, Stufe
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 18)
 	v.add_child(h)
-	h.add_child(main.guistil.medaillon(e.icon, e.get("farbe", Color(1.0, 0.75, 0.3)), 128))
+	h.add_child(main.guistil.medaillon(e.icon, e.get("farbe", Color(1.0, 0.75, 0.3)), 96 if main.mobile else 128))
 	var t := VBoxContainer.new()
 	t.add_theme_constant_override("separation", 6)
 	t.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -618,7 +623,7 @@ func _wert(parent: Node, titel: String, wert: String, neu: bool) -> Control:
 	sb.content_margin_right = 14
 	p.add_theme_stylebox_override("panel", sb)
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	p.custom_minimum_size = Vector2(290, 84)
+	p.custom_minimum_size = Vector2(290, 66 if main.mobile else 84)
 	parent.add_child(p)
 	var v := VBoxContainer.new()
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -655,6 +660,7 @@ func _preis(parent: Node, c: Array) -> void:
 
 func _knopf(parent: Node, text: String, an: bool, cb: Callable, haupt: bool) -> void:
 	var b: Button = main._btn(parent, text, an, cb)  # löst beim Drücken aus (main._on_node_added)
+	b.set_meta("finger", KNOPF)
 	b.add_theme_font_size_override("font_size", 27 if haupt and an else 21)
 	b.custom_minimum_size = Vector2(290 if haupt else 180, 74)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER

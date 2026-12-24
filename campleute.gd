@@ -48,6 +48,7 @@ var gast_satz := 0
 var gast_t := 0.0
 var opa_blase: Label3D
 var opa_text: Array = []
+var opa_ort := Vector3.INF
 var opa_t := 0.0
 var opa_nacht := -1
 var opa_i := -1
@@ -125,46 +126,42 @@ func _process(delta: float) -> void:
 
 # ---------------------------------------------------------------- Opa erzählt
 
-## Alle Hinweise, die gerade stimmen: [Text]. Nur Dinge, die es gibt und die noch keiner gefunden hat
+## Alle Hinweise, die gerade stimmen: [Text, Ort (INF = keiner)]. Nur Dinge, die es gibt und die noch keiner gefunden hat
 func hinweise() -> Array:
 	var h := []
 	var g: Node = main.geschichten
 	for k in g.BILD_ZONES.size():
 		if g.BILD_ZONES[k] <= main.unlocked_zone and not k in main.prog.get("bilder", []):
-			h.append("Im Wald %s hat jemand an einen Felsen gemalt. Ich war es nicht." % _richtung(g.bild_pos(k)))
+			h.append(["Tief im Wald hat jemand an einen Felsen gemalt. Ich war es nicht.", g.bild_pos(k)])
 	for k in main.prog.get("bilder", []):
 		if not k in main.prog.get("schaetze", []):
-			h.append("Neben dem gemalten Felsen %s liegt etwas in der Erde. Schaut euch das Bild genau an." % _richtung(g.bild_pos(int(k))))
+			h.append(["Neben einem gemalten Felsen liegt etwas in der Erde. Schaut euch das Bild genau an.", g.bild_pos(int(k))])
 	for z in range(1, mini(main.unlocked_zone, fk.zonenleute.LEUTE.size() - 1) + 1):
 		if not fk.zonenleute.fertig(z):
-			h.append("In der Zone %s wartet %s. Geht mal hin, bevor der noch Moos ansetzt." % [main.ZONES[z].name, fk.zonenleute.LEUTE[z].n])
+			h.append(["In der Zone %s wartet %s. Geht mal hin, bevor der noch Moos ansetzt." % [main.ZONES[z].name, fk.zonenleute.LEUTE[z].n], fk.zonenleute.ort(z).p])
 	for z in range(1, mini(main.unlocked_zone, 25) + 1):
 		if not z in fk.musikanten.lieder():
-			h.append("In der Zone %s spielt einer ganz allein Musik. Hört ihm doch mal zu." % main.ZONES[z].name)
+			h.append(["In der Zone %s spielt einer ganz allein Musik. Hört ihm doch mal zu." % main.ZONES[z].name, Vector3.INF])
 	if fk.camptiere.tapir_wartet():
-		h.append("Im Wald %s quiekt etwas unter einem Baumstamm. Ich hab ja Rücken, geht ihr!" % _richtung(fk.camptiere.tapir_ort()))
+		h.append(["Im Wald quiekt etwas unter einem Baumstamm. Ich hab ja Rücken, geht ihr!", fk.camptiere.tapir_ort()])
 	if fk.tierhof.nest_ort() != Vector3.INF:  # Update 170
-		h.append("Im Wald %s piept etwas in einem Nest. Ich komme da mit dem Rücken nicht runter." % _richtung(fk.tierhof.nest_ort()))
+		h.append(["Im Wald piept etwas in einem Nest. Ich komme da mit dem Rücken nicht runter.", fk.tierhof.nest_ort()])
 	if main.unlocked_zone >= 5 and main.leben.enten_found().size() < main.leben.ENTEN_N:
-		h.append("Beim alten Tempel hat neulich etwas gequakt. Es war gelb und ganz aus Gummi.")
+		h.append(["Beim alten Tempel hat neulich etwas gequakt. Es war gelb und ganz aus Gummi.", Vector3.INF])
 	return h
-
-
-func _richtung(p: Vector3) -> String:
-	var d: Vector3 = p - main.FIRE_POS
-	return ["im Osten", "im Südosten", "im Süden", "im Südwesten", "im Westen", "im Nordwesten", "im Norden", "im Nordosten"][posmod(roundi(atan2(d.z, d.x) / (TAU / 8.0)), 8)]
 
 
 const OPA_AN := ["Setzt euch hin und kaut leise.", "Ihr schon wieder. Na gut, einmal noch.", "Früher war das Feuer größer. Egal. Hört zu.", "Ich erzähl das nur, weil mir langweilig ist.", "Wer schnarcht, fliegt raus. Also:"]
 const OPA_AUS := ["So. Und jetzt ab ins Bett.", "Mehr sag ich nicht. Ich bin müde.", "Und zieht euch was Warmes an, ihr Holzköpfe.", "Aber passt auf euch auf. Sonst muss ich euch suchen.", "Grins nicht so. Das war ernst."]
 
+## [Anfang, Hinweis, Schluss, Ort zum Hinweis]
 func opa_stueck(n: int) -> Array:
 	var h := hinweise()
-	var mitte: String = h[n * 7 % h.size()] if not h.is_empty() else "Ihr habt alles gefunden, was ich kenne. Das hätte ich nie gedacht. Ich bin stolz auf euch."
+	var wahl: Array = h[n * 7 % h.size()] if not h.is_empty() else ["Ihr habt alles gefunden, was ich kenne. Das hätte ich nie gedacht. Ich bin stolz auf euch.", Vector3.INF]
 	var alt: String = preload("res://runde_gedaechtnis.gd").opa(main, n)
 	if alt != "":
-		mitte = alt
-	return [OPA_AN[n % OPA_AN.size()], mitte, OPA_AUS[n * 3 % OPA_AUS.size()]]
+		wahl = [alt, Vector3.INF]
+	return [OPA_AN[n % OPA_AN.size()], wahl[0], OPA_AUS[n * 3 % OPA_AUS.size()], wahl[1]]
 
 
 func _opa(delta: float, lp: Vector3) -> void:
@@ -177,6 +174,7 @@ func _opa(delta: float, lp: Vector3) -> void:
 		if abend() and opa_nacht != nacht() and lp.distance_to(opa.global_position) < 9.0 and main.overlay_kind == "" and not fk.bandheld.spiele:
 			opa_nacht = nacht()
 			opa_text = opa_stueck(nacht())
+			opa_ort = opa_text.pop_back()
 			opa_t = 0.0
 			opa_i = -1
 		return
@@ -196,6 +194,8 @@ func _opa(delta: float, lp: Vector3) -> void:
 		main.play_sfx("ausruf", opa.global_position, -5.0, 0.8)
 		if i == 1 and lp.distance_to(opa.global_position) > 9.0:  # nah dran steht es schon in der Blase
 			main.notify_local(tr("Opa Ewald: ") + opa_text[1])
+		if i == 2 and opa_ort != Vector3.INF:
+			fk.wegvogel.danach(opa_ort)
 	opa.rotation.z = sin(opa_t * 5.0) * 0.03 * maxf(0.0, 1.0 - fposmod(opa_t, OPA_SATZ) / 3.0)  # wackelt beim Reden
 
 
@@ -206,11 +206,11 @@ func gast_nr() -> int:
 
 
 func _gast(delta: float, lp: Vector3) -> void:
-	var da: bool = abend() and lp.distance_to(gast_n.global_position) < 90.0
+	var da: bool = abend() and not fk.gasthuette.unterwegs() and lp.distance_to(gast_n.global_position) < 90.0
 	if not gast.is_empty() and (not da or gast.i != gast_nr()):
 		(gast.n as Node3D).queue_free()
 		gast = {}
-		if lp.distance_to(gast_n.global_position) < 40.0:
+		if lp.distance_to(gast_n.global_position) < 40.0 and not fk.gasthuette.unterwegs():  # sonst ist er aufgestanden
 			main.chips(gast_n.global_position + Vector3(0, 0.7, 0), Color(0.75, 0.7, 0.6), 12)
 	if not da:
 		return
@@ -690,10 +690,10 @@ func fill() -> void:
 func selbsttest() -> Array:
 	var f := []
 	var h := hinweise()
-	if h.is_empty() or h.any(func(x): return "%" in x):
+	if h.is_empty() or h.any(func(x): return "%" in x[0] or not x[1] is Vector3):
 		f.append("campleute Opas Hinweise: %d" % h.size())
 	for n in 12:
-		if opa_stueck(n).size() != 3:
+		if opa_stueck(n).size() != 4:
 			f.append("campleute Opas Stück")
 	var z := klatsch({"_zone": 1, "_lied": 0, "Ada": [5, 0, 0, 0, 0, 0]}, {"_zone": 2, "_lied": 1, "Ada": [45, 3000, 1, 2, 1, 1], "Bo": [3, 0, 0, 0, 0, 0]}, 3)
 	if z.size() != 6 or not "Ada" in str(z) or not "40" in str(z) or "%" in str(z):
