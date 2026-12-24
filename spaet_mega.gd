@@ -9,6 +9,7 @@ extends "res://spaet_ereignis.gd"
 ## Beide Enden laufen durch main.mega_geschafft: main.won, main.prog.inseln (main.inseln_open: Werft und Winterinsel) und finale.on_win.
 
 const M := preload("res://mega_masse.gd")
+const Ruhe := preload("res://mega_ruhe.gd")
 const T := preload("res://mega_texte.gd")
 const TEAM := 0.3            # jeder weitere Mitspieler bringt so viel mehr Arbeit mit
 const MITTEL := 1.6          # so viel mal Axt-Schaden macht ein normaler Hieb mit Kombo und Krit
@@ -1349,7 +1350,7 @@ func target() -> Array:
 	if s() == 0:
 		return []
 	if gebaut:
-		return ["schau"] if s() == 8 and schaut(welt(P(12, 21.0, 0.6)), 4.0, 0.6) else []
+		return ["schau"] if s() == 8 and schaut(welt(P(12, 21.0, 0.6)), 4.0, 0.6) else bau.ruhe.target()
 	var a := art()
 	var id: int = main._my_id()
 	var n: int = mf().get("d", []).size()
@@ -1412,6 +1413,10 @@ func prompt(t: Array) -> String:
 			return "[E] Hineinschauen" if s() < 8 else "[E] Opas Brief lesen"
 		"korb":
 			return korb.satz(t)
+		"bank":
+			return "[E] Hinsetzen"
+		"rohr":
+			return "[E] Nach Hause schauen"
 	return super(t)
 
 
@@ -1419,6 +1424,10 @@ func use(t: Array) -> void:
 	match t[0]:
 		"korb":
 			korb.los(t[1], t[2])
+		"bank":
+			bau.ruhe.sitz()
+		"rohr":
+			bau.ruhe.heimblick()
 		"schau":
 			if s() >= 8:
 				brief()
@@ -1684,6 +1693,18 @@ func bilder() -> Array:
 		["_saege", 0.45, P(258, 38.0, 0.6), P(266, 12.0, 4.0), 0.08, _stell.bind(7, 1, [0.6], "faellen")],
 		["_stumpf", 0.42, P(20, 34.0, 0.6), P(60, 14.0, 4.0), 0.05, _stell.bind(8, 0, [], "faellen")],
 		["_auf_stamm", 0.42, P(83, 60.0, 21.0), P(83, 150.0, 10.0), -0.08, _stell.bind(8, 0, [], "faellen")],
+		["_bank", 0.42, Ruhe.oben(Vector2(121.0, 2.6)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(126.0, 0.0)), 0.0, func():
+			_stell(8, 0, [], "faellen")
+			var p: Node3D = main._spawn_player(2)  # da sitzt schon jemand
+			p.global_position = bau.ruhe.bank.global_transform * Ruhe.SITZ[1]
+			p.target_pos = p.global_position],
+		["_bank_blick", 0.42, Ruhe.oben(Vector2(125.0, 1.8)) + Vector3(0, 0.4, 0), P(0, 150.0, 10.0), -0.1, _stell.bind(8, 0, [], "faellen")],
+		["_nest", 0.42, Ruhe.oben(Vector2(133.0, -1.0)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(136.0, 1.5)), 0.0, _stell.bind(8, 0, [], "faellen")],
+		["_pilze", 0.42, Ruhe.oben(Vector2(62.0, 0.0)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(72.0, 5.0)), 0.0, _stell.bind(8, 0, [], "faellen")],
+		["_heimblick", 0.42, Ruhe.oben(Vector2(126.0, -1.6)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(128.4, -0.6)), 0.0, func():
+			_stell(8, 0, [], "faellen")
+			main.cfg.filme = true
+			bau.ruhe.heimblick()],
 		["_heim_krone", 0.42, P(240, 13.0, 118.4), P(200, 13.0, 119.5), -0.05, _stell.bind(8, 0, [], "stehen")],
 		["_heim_n", 0.95, Vector3(4.0, 0.6, -58.0), Vector3(0, 30.0, 0), 0.4, _stell.bind(8, 0, [], "stehen")],
 		["_weit", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _von_weitem.bind(5, "", P(20, 146, 66), Vector3(0, 92, 0)), 0],
