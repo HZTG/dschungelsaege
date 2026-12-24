@@ -12584,10 +12584,10 @@
 "Dosen getroffen: %d. Du bekommst %s Geld!": "Cans hit: %d. You get %s money!",
 "Keine Dose getroffen. Morgen gibt es wieder einen Preis!": "No can hit. Tomorrow there is a prize again!",
 "Der ganze Turm steht! Willi staunt!": "The whole tower stands! Willi is amazed!",
-"Dein Turm hat %d Balken. Noch eine Runde?": "Your tower has %d beams. Another round?",
+"Dein Turm hat %d Balken. Noch eine Runde?": "Beams in your tower: %d. Another round?",
 "Der ganze Turm steht: 2 Goldfrüchte!": "The whole tower stands: 2 Golden Fruits!",
 "%d Balken, höher als Willi: eine Goldfrucht!": "%d beams, higher than Willi: a Golden Fruit!",
-"Dein Turm hat %d Balken. Zum Trost eine Banane.": "Your tower has %d beams. Here is a banana as a consolation.",
+"Dein Turm hat %d Balken. Zum Trost eine Banane.": "Beams in your tower: %d. Here is a banana as a consolation.",
 "DOSENWERFEN": "CAN TOSS",
 "BALKEN-TURM": "BEAM TOWER",
 "Gleich geht es weiter": "Just a moment",
@@ -12608,5 +12608,6 @@
 "Eine Dose!": "One can!",
 "Wer baut den höchsten Balken-Turm? Komm an den Tisch!": "Who builds the tallest beam tower? Come to the table!",
 "Ruhige Hand, Holzfäller? Dann bau mit mir!": "Steady hand, lumberjack? Then build with me!",
-"Lass den Balken los, wenn er genau darüber hängt!": "Let go of the beam when it hangs right above!"
+"Lass den Balken los, wenn er genau darüber hängt!": "Let go of the beam when it hangs right above!",
+"[E] Werfen! Die letzte Kokosnuss": "[E] Throw! The last coconut"
 }

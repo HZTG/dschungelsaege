@@ -289,7 +289,9 @@ func prompt(k: int) -> String:
 			return "%s ist gerade dran" % main._pname(l.peer)
 		if k == TURM:
 			return "[E] Loslassen, wenn der Balken genau darüber hängt!"
-		return "[E] Werfen! Noch %d Kokosnüsse" % (WUERFE - l.n) if ziel() != Vector2.INF else "Stell dich vor die Bude und schau zu den Dosen"
+		if ziel() == Vector2.INF:
+			return "Stell dich vor die Bude und schau zu den Dosen"
+		return "[E] Werfen! Noch %d Kokosnüsse" % (WUERFE - l.n) if l.n < WUERFE - 1 else "[E] Werfen! Die letzte Kokosnuss"
 	var preis: bool = sp.gratis(main._my_id(), KEY[k])
 	if k == DOSEN:
 		return "[E] Dosenwerfen: heute mit Preis!" if preis else "[E] Dosenwerfen, nur zum Spaß"
