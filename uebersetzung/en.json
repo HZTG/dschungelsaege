@@ -4612,7 +4612,6 @@
 "Tipp: Im Kapi-Stall kaufst du dein Reittier Kapi. Mit einer Banane am Trog wird es satt und läuft schneller. Den Stall kann man 4 Stufen ausbauen.": "Tip: At the Capy Stable you buy your mount, the capy. A banana at the trough fills it up and makes it faster. The stable can be upgraded 4 levels.",
 "Tipp: Im Museum stellt der Kurator eure Fundstücke aus (Fossilien, Bernstein, Gummi-Ente ...). Jede volle Sammlung gibt +5 % Geld fürs Team.": "Tip: In the museum the curator displays your finds (fossils, amber, rubber duck ...). Each full collection gives +5 % money for the team.",
 "Tipp: Im Nebeltal stehen nach jeder Stufe 3 leuchtende Karten in der Mitte. Eine nehmen, sie hilft bis zum Ende des Laufs.": "Tip: In the Misty Valley, after each level 3 glowing cards stand in the middle. Take one, it helps until the end of the run.",
-"Tipp: Im Pausenmenü (Esc) unter \"Mein Look\" wählst du Hut, Handschuhe, Tattoo, Gürtelfarbe und Gangart.": "Tip: In the pause menu (Esc) under \"My Look\" you choose hat, gloves, tattoo, belt color and gait.",
 "Tipp: Im Rucksack [Tab] unten bei \"Liste & Verkauf\" kannst du Wertsachen in Mengen verkaufen.": "Tip: In the backpack [Tab] at the bottom under \"List & Sell\" you can sell valuables in bulk.",
 "Tipp: Im Skulpturen-Park schnitzt du aus Stämmen Figuren. Linksklick Kettensäge geht schnell, Rechtsklick Messer macht die Figur schöner.": "Tip: In the Sculpture Park you carve figures from logs. Left click chainsaw is fast, right click knife makes the figure prettier.",
 "Tipp: Im Team-Fenster [T] kannst du handeln, Freunden zuschauen und die Statistik vergleichen.": "Tip: In the team window [T] you can trade, watch friends and compare stats.",
@@ -4620,7 +4619,6 @@
 "Tipp: Im Wohnviertel an der Weststraße steht ein Kleiderschrank. Dort änderst du Hut, Handschuhe, Tattoo, Gangart und Bart und siehst dich dabei von vorn.": "Tip: In the living quarter on West Street there's a wardrobe. There you change hat, gloves, tattoo, gait and beard, and see yourself from the front.",
 "Tipp: In Laubhaufen liegt manchmal etwas. Einfach durchlaufen!": "Tip: Sometimes there's something in leaf piles. Just walk through!",
 "Tipp: In deinem Forst neben dem Haus pflanzt du Setzlinge. Sie wachsen nur, wenn die Erde nass ist: Kanne am Wasserfass füllen und gießen!": "Tip: In your forest plot next to the house you plant saplings. They only grow if the soil is wet: fill the can at the water barrel and water them!",
-"Tipp: In den Einstellungen unter Grafik gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.": "Tip: In the settings under Graphics there are window looks. Bamboo from zone 3, later Stone, Jungle Temple and Gold.",
 "Tipp: In der Dschungel-Zeitung (ab Zone 6) steht, was ihr wirklich erlebt habt. Lesen gibt 8 Minuten +5 % Schaden.": "Tip: The Jungle Gazette (from zone 6) reports what you really experienced. Reading gives 8 minutes of +5 % damage.",
 "Tipp: In der Fabrik zeigt jede Maschine eine Ampel: grün läuft, gelb wartet, rot = Stau. Schau die Maschine an und bau sie mit [E] direkt dort aus.": "Tip: In the factory every machine shows a traffic light: green runs, yellow waits, red = jam. Look at a machine and upgrade it right there with [E].",
 "Tipp: In der Gärtnerei [E] pflanzen, gießen und ernten. Gegossen wächst es schneller und gibt eine Frucht mehr.": "Tip: In the nursery, [E] to plant, water and harvest. Watered plants grow faster and give one more fruit.",
@@ -11647,5 +11645,6 @@
 "Alle Tasten wie am Anfang": "Reset all keys",
 "Deine Werte": "Your stats",
 "Namen und Erklärungen (halten)": "Names and help (hold)",
-"Happy Birthday, Tree's a Crowd! Torte: +10 % Schaden für 10 Minuten.": "Happy Birthday, Tree's a Crowd! Cake: +10 % damage for 10 minutes."
+"Happy Birthday, Tree's a Crowd! Torte: +10 % Schaden für 10 Minuten.": "Happy Birthday, Tree's a Crowd! Cake: +10 % damage for 10 minutes.",
+"Tipp: In den Einstellungen unter Anzeige gibt es Fenster-Looks. Bambus ab Zone 3, später Stein, Dschungel-Tempel und Gold.": "Tip: In the settings under Display there are window looks. Bamboo from zone 3, later Stone, Jungle Temple and Gold."
 }
