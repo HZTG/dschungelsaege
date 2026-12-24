@@ -472,18 +472,13 @@ func _konzert() -> void:
 		main.day_time = 0.74
 		main.env_res.volumetric_fog_enabled = false
 		k.stim = 0.95
-		if _s > 0.5 and not has_meta("dbg"):
-			set_meta("dbg", 1)
-			for m in main.find_children("*", "GeometryInstance3D", true, false):
-				if not m.is_visible_in_tree() or m.global_position.distance_to(f) > 30.0: continue
-				var mt = m.material_override
-				if mt == null and m is MeshInstance3D and m.mesh and m.mesh.get_surface_count() > 0: mt = m.get_active_material(0)
-				if mt is BaseMaterial3D and mt.transparency == 1 or mt is ShaderMaterial:
-					print("DBG ", m.get_path(), " ", m.get_class(), " ", (m.global_transform * m.get_aabb()).size, " ", m.global_position - f, " ", mt.albedo_color if mt is BaseMaterial3D else mt.shader.resource_path)
+		main.env_res.tonemap_exposure = maxf(main.env_res.tonemap_exposure, 1.25)
+		if main.has_node("BuehnenAnker"):   # der Mitmachen-Lichtkreis steht genau in der Blickachse
+			main.get_node("BuehnenAnker").visible = false
 		for n in main.find_children("*", "CPUParticles3D", true, false):   # Konfetti und Funken dicht vor der Kamera sind nur weiße Flecken
 			if n.global_position.distance_to(f) > 2.5:
 				n.visible = false
-	weg = func(s: float) -> Array: return [f + Vector3(-10.6 + s * 0.5, 3.4 - s * 0.08, 0.3), f + Vector3(6.0, 1.7, -0.2)]
+	weg = func(s: float) -> Array: return [f + Vector3(-9.6 + s * 0.5, 3.6 - s * 0.08, 0.3), f + Vector3(6.0, 1.7, -0.2)]
 
 
 ## Versunkenes Dorf: das Wasser sinkt, und unten steht ein ganzes Dorf mit Licht in den Fenstern
