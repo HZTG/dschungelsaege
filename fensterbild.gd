@@ -249,17 +249,20 @@ static func liste(m: Node) -> Array:
 		l.append(["welt_" + w[0], func():
 			var n: Node3D = w[1].node
 			m._pose(n.global_transform * Vector3(0, 0.5, -4.5), n.global_position + Vector3(0, 1.6, 0), 0.0)
-			for i in 200:  # die Karte hält nur ein Bild
-				_halten(m, w[1], i), true])
+			_halten(m, w[1]), true])
 	return l
 
 
-## Infokarte in der Welt, wie beim Anschauen
-static func _halten(m: Node, wer: Node, i: int) -> void:
-	await m.get_tree().create_timer(i * 0.02).timeout
-	if m.overlay_kind == "":
+## Infokarte in der Welt, wie beim Anschauen. Sie hält nur ein Bild, also in jedem neu, bis das nächste Kontrollbild drankommt
+static var halten_nr := 0
+static func _halten(m: Node, wer: Node) -> void:
+	halten_nr += 1
+	var nr := halten_nr
+	while nr == halten_nr and m.overlay_kind == "":
 		wer._karte()
-		m.stationen._karte_zeigen()
+		m.stationen.karte_zuletzt = Time.get_ticks_msec()  # die Test-Rechner sind so langsam, dass das Hinschauen sonst jedes Bild neu anfängt
+		m.stationen.karte_seit = 0
+		await m.get_tree().process_frame
 
 
 ## Findet abgeschnittene, überstehende und winzige Texte im offenen Fenster
