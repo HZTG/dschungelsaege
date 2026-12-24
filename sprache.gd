@@ -180,7 +180,7 @@ const KNOPF := [
 	["   \\(oder Rechtsklick: schießen\\)", "   (oder [Waffe]: schießen)", "(?i)   \\(or right[- ]click: shoot\\)", "   (or [Weapon]: shoot)"],
 	["JETZT KLICKEN!", "JETZT [Axt] drücken!", "CLICK NOW!", "Press [Axe] NOW!"],
 	["", "", "wait until the fish bites, then click", "wait until the fish bites, then press [Axe]"],
-	["Klick oder E = einpacken", "Antippen = einpacken", "Click or E = pack it", "Tap = pack it"],
+	["Klick oder \\[E\\] = einpacken", "Antippen = einpacken", "Click or \\[E\\] = pack it", "Tap = pack it"],
 	["Klick, wenn", "Tipp drauf, wenn", "Click when", "Tap when"],
 	["Klick: Blasebalg drücken", "Antippen: Blasebalg drücken", "Click: pump", "Tap: pump"],
 	["Klick auf eine Taste und drück dann die neue", "Tipp auf einen Eintrag", "", ""],

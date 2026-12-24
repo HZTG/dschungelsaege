@@ -588,6 +588,8 @@ func _pill_tick() -> void:
 	pill.visible = true
 	m.prompt_label.visible = false
 	pill_taste.visible = p.begins_with("[E]")
+	if not m.mobile:
+		(pill_taste.get_child(0) as Label).text = m._bind_text("interact").split(" / ")[0]  # die eigene Taste
 	var t := p.trim_prefix("[E]").strip_edges()
 	if t != pill_lbl.text:
 		pill_lbl.text = t
