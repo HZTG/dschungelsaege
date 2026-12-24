@@ -1693,6 +1693,20 @@ func bilder() -> Array:
 		["_knarrt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(2.0), 0],
 		["_kippt", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(9.3), 0],
 		["_bumst", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(12.5), 0],
+		["_f55", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(5.5), 0],
+		["_f85", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(8.5), 0],
+		["_f100", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(10.0), 0],
+		["_f104", 0.42, P(0, 60.0, 0.5), Vector3.ZERO, 0.0, _faellt.bind(10.4), 0],
+		# in Bewegung: der Korb fährt wirklich, das Blatt segelt wirklich, die Gegenwehr läuft wirklich
+		["_korb1", 0.42, P(M.KORB_W, 26.0, 0.4), Vector3.ZERO, 0.0, _faehrt.bind(0.18), 0],
+		["_korb2", 0.42, P(M.KORB_W, 26.0, 0.4), Vector3.ZERO, 0.0, _faehrt.bind(0.5), 0],
+		["_korb3", 0.42, P(M.KORB_W, 26.0, 0.4), Vector3.ZERO, 0.0, _faehrt.bind(0.85), 0],
+		["_korb_da", 0.42, P(M.KORB_W, 26.0, 0.4), Vector3.ZERO, 0.0, _faehrt.bind(1.0), 0],
+		["_blatt", 0.42, P(20, 30.0, 95.0), Vector3.ZERO, 0.0, _segelt.bind(60.0), 0],
+		["_blatt2", 0.42, P(20, 30.0, 95.0), Vector3.ZERO, 0.0, _segelt.bind(12.0), 0],
+		["_wharz", 0.45, P(50, 8.6, 26.4), P(200, 6.0, 26.5), -0.1, _wehrt.bind(2, [1.0, 0.4, 0.0, 0.0], "", "harz", P(50, 8.6, 26.4), P(200, 6.0, 26.5)), 0],
+		["_wboe", 0.45, P(285, 14.0, 84.6), P(285, 40.0, 86.0), 0.0, _wehrt.bind(4, [1.0, 0.0, 0.0, 1.0, 0.0], "", "boe", P(285, 22.0, 84.6), P(285, 40.0, 86.0)), 0],
+		["_whatschi", 0.45, P(20, 40.0, 0.4), P(20, 0.0, 5.0), 0.2, _wehrt.bind(7, [0.4, 0.0, 0.0], "faellen", "hatschi", P(20, 40.0, 0.4), P(20, 1.0, 5.0)), 0],
 		["_wahl", 0.45, Vector3(0, 0.6, -41.0), Vector3(0, 6.0, 0), 0.0, _wahl_bild],
 		["_wahl_zurueck", 0.45, Vector3(3.5, 0.3, -17.5), Vector3(0, 2.6, -28.0), 0.0, _wahl_bild],
 		["_schlaf", 0.45, Vector3(2.2, 0.3, -36.8), Vector3(1.4, 1.0, -34.0), -0.1, _wahl_bild]]
@@ -1736,7 +1750,50 @@ func _faellt(z: float) -> void:
 	fall.set_process(false)
 
 
+## Kontrollbild: Mitfahren im Korb von ganz unten nach ganz oben, k = Anteil der Fahrt
+func _faehrt(k: float) -> void:
+	_stell(6, 0, [], "")
+	await get_tree().create_timer(1.0).timeout
+	korb.los(0, 4)
+	var lp = main.local_player
+	lp.yaw = PI * 0.75
+	lp.pitch = -0.1
+	lp.ride_t = maxf(0.0, k - 0.03)
+	while lp.ride_t >= 0.0 and lp.ride_t < k:
+		await get_tree().process_frame
+	await get_tree().process_frame
+	print("KORB %.2f Höhe %.1f Weite %.1f Korb %s" % [k, hier(lp.global_position).y, Vector2(hier(lp.global_position).x, hier(lp.global_position).z).length(), korb.koerbe[0][0].position])
+
+
+## Kontrollbild: von oben herunterspringen, Bild wenn er auf Höhe h ist
+func _segelt(h: float) -> void:
+	_stell(6, 0, [], "")
+	var lp = main.local_player
+	lp.set_physics_process(true)
+	if lp.first_person:
+		lp.toggle_view()
+	lp.pitch = -0.25
+	lp.global_position = welt(P(20, 34.0, h + 24.0))
+	lp.velocity = Vector3.ZERO
+	for i in 900:
+		await get_tree().physics_frame
+		if hier(lp.global_position).y < h:
+			break
+	print("BLATT Höhe %.1f Tempo %.1f fällt=%s Blatt=%s" % [hier(lp.global_position).y, lp.velocity.y, wehr.faellt, wehr.blatt != null and wehr.blatt.visible])
+
+
+## Kontrollbild: mitten in der Gegenwehr
+func _wehrt(st: int, d: Array, e: String, was: String, von: Vector3, nach: Vector3) -> void:
+	_stell(st, 0, d, e)
+	await get_tree().create_timer(1.0).timeout
+	main._pose(welt(von), welt(nach), 0.0)
+	await get_tree().create_timer(0.5).timeout
+	wehr.los(was, [welt(von.lerp(nach, 0.45)), welt(von.lerp(nach, 0.7)), welt(von.lerp(nach, 0.9) + M.quer(50) * 2.0)] if was == "harz" else [])
+	await get_tree().create_timer(1.6 if was == "harz" else 0.15).timeout
+
+
 func _stell(st: int, p: int, d: Array, e: String, k := 3) -> void:
+	main.local_player.cam.make_current()  # nach einem Bild aus der Luft
 	fall.set_process(true)
 	fall.t = -1.0
 	fall._weg()
