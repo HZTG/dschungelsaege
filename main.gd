@@ -3,7 +3,7 @@ extends Node3D
 ## Der Host (Spieler 1) entscheidet ueber alles Wichtige; die anderen bekommen Kopien.
 
 const Rauch := preload("res://rauch.gd")
-const VERSION := 181  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
+const VERSION := 182  # bei jedem Update erhoehen (fuer eine neue .exe auch BUILD_VERSION in boot.gd)
 const UPDATE_API := "https://raw.githubusercontent.com/HZTG/dschungelsaege/main/update/version.json"
 const PORT_STD := 7777
 var PORT := PORT_STD  # Testläufe nebeneinander: --port=N
@@ -9418,6 +9418,7 @@ func req_prestige() -> void:
 	_clear_mine()
 	aexte.on_season()  # Update 60: legendaere Ur-Axt
 	finale.on_season()  # Update 61: Sterne-Zaehler neu
+	draussen.megawelt.neue_runde()
 	draussen.spaet.dinge[25].neue_runde()  # Update 165
 	draussen.insel.runde.neu()  # Update 166: Sonderregeln
 	for id in specials.keys():
@@ -11992,6 +11993,8 @@ func _shot() -> void:
 		draussen.spaet.posen()
 	if "--nestbild" in args and local_player and draussen:
 		draussen.spaet.nest.posen()
+	if "--megawelt" in " ".join(args) and local_player and draussen:  # megawelt186
+		draussen.megawelt.posen()
 	if "--u122" in args and local_player and draussen:  # Update 122: Kontrollbilder draußen
 		draussen.posen()
 	if "--schildinsel" in args and local_player and draussen:  # Update 172
@@ -17957,7 +17960,7 @@ func _draw_map(mv: Control) -> void:
 		if lichtung_found(z):
 			mv.draw_circle(to_map.call(lichtung_pos(z)), 5.0, Color(0.5, 1, 0.4))
 	mv.draw_circle(to_map.call(CENTER), 7.0, Color(1, 0.8, 0.3))
-	mv.draw_circle(to_map.call(mega_pos()), 9.0, Color(1, 0.35, 0.25))
+	mv.draw_texture_rect(icon_tex("mw_baum"), Rect2(to_map.call(mega_pos()) - Vector2(20, 32), Vector2(40, 40)), false, Color(1, 1, 1, 0.35) if draussen.megawelt.baum_ist() == "faellen" else Color.WHITE)
 	for p in players_node.get_children():
 		var q: Vector2 = to_map.call(p.global_position)
 		if p == local_player:

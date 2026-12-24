@@ -15,6 +15,11 @@ extends Node
 ## Host entscheidet (req), Stand: main.prog.spaet {"e": {"8": 1 entdeckt}, "trude", "saege", "baum"}. Nichts ist gefährlich.
 
 const DINGE := {
+	202: ["herz_ranken", "Wurzelbogen", 9.5, "DA DRÜCKT\nWAS", "Lumi: Siehst du die dicke Wurzel? Die Dornen drücken sie platt. Ob die zu dem Riesen im Norden gehört?"],
+	207: ["herz_rinnen", "Durstige Wurzel", 11.0, "ICH HABE\nDURST", "Lumi: Hier macht jemand den Mund auf und zu. Eine Wurzel! Ich glaube, sie hat Durst."],
+	212: ["herz_klopfen", "Klopfender Knoten", 10.0, "POCH POCH\nPOCH", "Lumi: Leg mal das Ohr auf den Boden. Da klopft etwas, und es hüpft herum!"],
+	217: ["herz_stuetzen", "Müde Wurzel", 11.0, "WER HILFT\nMIR HOCH?", "Lumi: Die Wurzel da drüben liegt ganz schlapp herum. Sie braucht etwas zum Anlehnen."],
+	222: ["herz_turm", "Wurzelturm", 10.0, "OBEN IST\nES DUNKEL", "Lumi: So ein hoher Turm, und kein Licht brennt. Da stimmt doch etwas nicht."],
 	8: ["spaet_rutsche", "Wilde Stammrutsche", 14.5, "HÖRST DU\nES RAUSCHEN?", "Lumi: Hinter den Bäumen rauscht Wasser, und es riecht nach frischem Holz. Was ist da nur?"],
 	11: ["spaet_trude", "Schildkröte Trude", 5.0, "PSSST!\nLEISE SEIN", "Lumi: Hast du das gehört? Der Hügel da drüben hat geschnarcht!"],
 	12: ["spaet_kuckuck", "Große Kuckucksuhr", 8.5, "WER HAT AN DER\nUHR GEZOGEN?", "Lumi: Hörst du das Ticken? Mitten im Wald! Da oben wohnt ein riesiger Vogel."],
@@ -34,6 +39,7 @@ const DINGE := {
 }
 const EREIGNISSE := [21, 22, 123, 24, 25]  # Update 165: Schlüssel über 100 = zweiter Ort in Zone (Schlüssel - 100)
 const EIGENE := {-1: "opa", -2: "nest"}   # Orte ohne eigene Nummer in DINGE
+const HERZ_AB := 3               # megawelt186: vorher macht Lumi nicht auf die Wurzel in Zone 2 neugierig
 const SICHT := 170.0
 const ABSTAND := 4.5          # Rand des Platzes bis zur Weg-Mitte
 const ENTDECKT := 15.0        # x Holzwert der Zone
@@ -131,8 +137,17 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 	if r <= 0.0:
 		r = DINGE[z][2]
 		meiden = _meiden(zn(z))
-		if z > 100:
+		if z > 200:  # megawelt186: die Wurzeln weichen allem aus, was es schon gab
+			for k in DINGE:
+				if k < 200 and absi(zn(k) - zn(z)) <= 1:
+					meiden.append([ort(k).p, float(DINGE[k][2]) + 4.0])
+			for zz in [zn(z), zn(z) + 1]:
+				if d.wald.tor.ART.has(zz):
+					for t in main.TRAILS:
+						meiden.append([d.wald.tor.ort(zz, t).origin, 10.0])
+		elif z > 100:
 			meiden.append([ort(zn(z)).p, float(DINGE[zn(z)][2]) + 6.0])
+	var schiene := z > 200
 	z = zn(z)
 	var best := {}
 	for rand_ in [4.0, 1.5]:  # Abstand zur Hecke am Zonenrand
@@ -158,7 +173,7 @@ func _suche(z: int, r := 0.0, meiden := []) -> Dictionary:
 						if main.zone_at(rp + (rp - p).normalized() * rand_) != z or main._on_trail(rp, 2.6):
 							ok = false
 							break
-					if not ok:
+					if not ok or schiene and d.bahn.frei_halten(p, r + 1.0):
 						continue
 					if best.is_empty() or frei > float(best.frei):
 						var zu: Vector3 = -quer * seite
@@ -277,8 +292,10 @@ func _physics_process(delta: float) -> void:
 func _entdecken() -> void:
 	for p in main.players_node.get_children():
 		var z: int = main.zone_at(p.global_position)
-		if DINGE.has(z + 100) and (entdeckt(z) or main._flat(p.global_position).distance_to(ort(z).p) > float(DINGE[z][2]) + 5.0):
-			z += 100
+		for k in [z + 200, z + 100]:  # was näher liegt
+			if DINGE.has(k) and main._flat(p.global_position).distance_to(ort(k).p) <= float(DINGE[k][2]) + 5.0:
+				z = k
+				break
 		if not DINGE.has(z) or zn(z) > int(main.unlocked_zone) or entdeckt(z) or main._flat(p.global_position).distance_to(ort(z).p) > float(DINGE[z][2]) + 5.0 or main.cave_of(p.global_position) >= 0:
 			continue
 		var s: Dictionary = dinge[z].daten()
@@ -390,6 +407,8 @@ func _hinweis() -> void:
 	zone_alt = z
 	if gesagt.has(z) and DINGE.has(z + 100) and zone_t > 60.0:
 		z += 100
+	if DINGE.has(zn(z) + 200) and int(main.unlocked_zone) >= HERZ_AB and zone_t > 25.0 and (not DINGE.has(z) or entdeckt(z)):  # megawelt186: erst wenn hier sonst nichts Neues wartet
+		z = zn(z) + 200
 	if zone_t < 7.0 or not DINGE.has(z) or gesagt.has(z) or entdeckt(z) or zn(z) > int(main.unlocked_zone):
 		return
 	gesagt[z] = true

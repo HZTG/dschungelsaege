@@ -81,6 +81,7 @@ func use(t: Array) -> void:
 	sp.d.ecken.brief = [tr(TEXTE[t[0]][0]), TEXTE[t[0]][1]]
 	main.open_overlay("eckbrief")
 	req_gelesen.rpc_id(1, t[0])
+	sp.d.megawelt.vom_pfosten(t[0])
 
 
 @rpc("any_peer", "call_local", "reliable")
