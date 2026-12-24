@@ -180,8 +180,8 @@ static func _baeume(main: Node, bild: Callable) -> void:
 			_roden(main, p + v * 40.0, 16.0)
 			main._make_special(9000 + i, arten[i], maxi(0, i - 7), p, 100.0, 100.0))
 	var mg: Vector3 = main.mega_pos()
-	bild.call("mega", mg + _heim(main, mg) * 75.0 + Vector3(0, 16, 0), mg + Vector3(0, 26, 0))
-	bild.call("mega_nah", mg + _heim(main, mg) * 24.0 + Vector3(0, 5, 0), mg + Vector3(0, 8, 0))
+	bild.call("mega", mg + _heim(main, mg) * 215.0 + Vector3(0, 45, 0), mg + Vector3(0, 80, 0))
+	bild.call("mega_nah", mg + _heim(main, mg) * 48.0 + Vector3(0, 5, 0), mg + Vector3(0, 14, 0))
 
 
 static func _ego(main: Node) -> void:

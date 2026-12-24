@@ -459,6 +459,7 @@ func fill_opa() -> void:
 	match opa_tab:
 		0:
 			var read: Array = _list("kapitel", me)
+			g.kachel(body, "mw_baum", main.guistil.GOLD, "Der Riese im Norden", main.draussen.megawelt.opa_satz(), [])
 			for i in KAPITEL.size():
 				var open: bool = main.unlocked_zone >= int(KAPITEL[i][0])
 				g.kachel(body, "f_buch", main.guistil.GOLD, KAPITEL[i][1] + ("  ✓" if i in read else ""), KAPITEL[i][2] if open else "Opa erzählt es dir ab Zone %d." % int(KAPITEL[i][0]), [], "card" if open else "card_off")

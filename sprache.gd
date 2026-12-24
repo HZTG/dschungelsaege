@@ -21,7 +21,7 @@ var fertig := {}     # schon übersetzte Texte: ein Label mit tr(...) fragt noch
 var platz_re := RegEx.create_from_string("%[-+0-9.]*[sdfx%]")
 var tag_re := RegEx.create_from_string("\\[/?(?:b|i|u|bgcolor|center|color|img|font_size|right|url)\\b[^\\]]*\\]")
 var zahl_re := RegEx.create_from_string("(?s)^([-+x×~]?[0-9][0-9.,]*(?: [KMBTx](?= ))?[x×%]? +)(.+)$")
-const MEHRZAHL := "logs|trees|minutes|points|seconds|sheets|days|shards|bricks|slots|times|routes|players|jewels|entries|photos|helpers|songs|trophies|hits|parts|jobs|bananas|steps|pages|leaves|notes|axes|items|blades|wonders|planks|badges|hats|upgrades|chests|levels|seats|stars|jars|nights|knots|strikes|guardians|monkeys|things|prizes|stones|pellets|zones|throws|scraps|saplings|rounds|pieces|metres"
+const MEHRZAHL := "logs|trees|minutes|points|seconds|sheets|days|shards|bricks|slots|times|routes|players|jewels|entries|photos|helpers|songs|trophies|hits|parts|jobs|bananas|steps|pages|leaves|notes|axes|items|blades|wonders|planks|badges|hats|upgrades|chests|levels|seats|stars|jars|nights|knots|strikes|guardians|monkeys|things|prizes|stones|pellets|zones|throws|scraps|saplings|rounds|pieces|meters"
 var eins_re := RegEx.create_from_string("(?<![0-9.,/\\-])(?<!Zone )(?<!Level )(1 (?:\\[/b\\])?(?:(?:more|new|free|golden|axe|talent|extra) )?)(%s)\\b" % MEHRZAHL)
 var wort_re := RegEx.create_from_string("[A-Za-zÄÖÜäöüß]{2}")
 
