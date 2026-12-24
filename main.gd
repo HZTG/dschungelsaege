@@ -5613,7 +5613,10 @@ func _update_hud(delta: float) -> void:
 
 
 func _update_goal() -> void:
-	if unlocked_zone < MAX_ZONE:
+	if probe.zu() and probe.gesehen():
+		goal_label.text = "Du hast die Probe geschafft. Spiel weiter, so lange du magst."
+		goal_bar.value = 100.0
+	elif unlocked_zone < MAX_ZONE:
 		var nz := unlocked_zone + 1
 		var price := zone_kosten(nz)
 		if price <= 0.0:  # Update 117: Wächter-Zonen
@@ -15245,7 +15248,7 @@ func _add_xp(amount: float) -> bool:
 			beute.level_kiste(lv + 1)
 			extra = " + eine neue Axt für jeden"
 		var nz := unlocked_zone + 1
-		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if nz <= MAX_ZONE and lvl_fuer_zone(nz) == lv + 1 else ""
+		var zt := ("  ·  Zone %d ist jetzt erlaubt!" % nz) if nz <= probe.grenze() and lvl_fuer_zone(nz) == lv + 1 else ""
 		level_fx.rpc(lv + 1, "+%s Geld%s,  +1 Werte-Punkt ([O])%s" % [fmt(gift), extra, zt])
 	prog.lvl = lv
 	return up or Engine.get_process_frames() % 30 == 0

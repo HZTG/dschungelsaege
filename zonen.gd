@@ -249,7 +249,7 @@ func _roh(key: Vector2i, ende := 0) -> Array:
 					if not felder.has(f):
 						felder[f] = []
 					felder[f].append(i)
-		for versuch in range(ab, 120 if z0 <= 12 else 24):  # ein paar Stellen im Block probieren, die erste freie gilt
+		for versuch in range(ab, 1500 if z0 <= 1 else (120 if z0 <= 12 else 24)):  # ein paar Stellen im Block probieren, die erste freie gilt (Zone 1 ist eng, Baustellen nehmen dort den meisten Platz)
 			if ende > 0 and Time.get_ticks_usec() > ende:
 				_roh_halb[key] = [rng, versuch, felder]
 				return []

@@ -48,7 +48,7 @@ func wert(art: String) -> int:
 ## Drei Aufgaben für etwa zwei Stunden: am Anfang gehen Zonen schneller, später sind es zwei
 func neue_ziele() -> Array:
 	var z: int = main.unlocked_zone
-	var hin: int = mini(z + (3 if z < 3 else 2), main.MAX_ZONE)
+	var hin: int = mini(z + (3 if z < 3 else 2), main.probe.grenze())  # in der Probe nie ein Ziel hinter dem letzten Tor
 	var lv := int(main.prog.get("lvl", 0))
 	var b := 0.0
 	for i in 3:

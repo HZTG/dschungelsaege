@@ -1,11 +1,12 @@
 extends Node
-## Update 167: Probe-Version. Dasselbe Spiel, aber die Welt endet am Tor zu Zone 6 mit einem großen Moment. Danach spielt man in Zone 1 bis 5 weiter.
-## Schalter: Export-Merkmal "probe" (Vorlage "Windows Probe") oder --probe zum Testen.
-## Es zählt immer das Spiel des GASTGEBERS: In einer ganzen Welt darf ein Gast mit der Probe überall hin, in einer Probe-Welt hört es für alle nach Zone 5 auf.
+## Update 167: Probe-Version. Dasselbe Spiel, aber die Welt endet am Tor hinter Zone ENDE mit einem großen Moment. Danach spielt man bis dorthin weiter.
+## ENDE = 2: Der erste große Wächter fällt nach gut einer Stunde, dann geht das Tor einen Spalt auf. Bis Zone 6 wären es über vier Stunden.
+## Schalter: Export-Merkmal "probe" (Vorlage "Windows Probe", dort mit "steam", also ohne Rauchen und Automaten) oder --probe zum Testen.
+## Es zählt immer das Spiel des GASTGEBERS: In einer ganzen Welt darf ein Gast mit der Probe überall hin, in einer Probe-Welt hört es für alle nach Zone ENDE auf.
 ## Welten liegen im selben Ordner wie bei der Vollversion (user://), die ganze Version findet sie von selbst.
 ## Die Probe lädt nie ein Update: boot.gd und main._check_update fragen ist().
 
-const ENDE := 5
+const ENDE := 2
 const DAUER := 15.0
 const AUF := 6.4            # ab hier über den Wipfeln
 const SPALT := 0.34         # so weit (0 bis 1) geht das Tor auf
@@ -59,7 +60,7 @@ func stand(probe_welt: bool) -> void:
 	get_tree().create_timer(4.0).timeout.connect(func(): main.notify_local(text))  # erst nach dem Ladebild
 
 
-## Host: jemand schlägt die Hecke zu Zone 6 auf (main.req_buy). Kostet nichts.
+## Host: jemand schlägt die Hecke hinter der letzten Zone auf (main.req_buy). Kostet nichts.
 func ende(wer: int) -> void:
 	if gesehen():  # noch einmal ansehen: nur wer am Tor steht
 		moment.rpc_id(wer)
@@ -82,7 +83,7 @@ func moment() -> void:
 			break
 		await get_tree().create_timer(0.5).timeout
 	if tor.headless or not main.in_game or not main.film.kann():
-		main.notify_local("Hier geht das ganze Spiel weiter. Eure Welt kommt einfach mit. In Zone 1 bis 5 könnt ihr weiterspielen.")
+		main.notify_local("Hier geht das ganze Spiel weiter. Eure Welt kommt einfach mit. In Zone 1 bis %d könnt ihr weiterspielen." % ENDE)
 		return
 	var k: int = tor.naechstes(z, main.local_player.global_position)
 	var key := Vector2i(z, k)
@@ -144,14 +145,14 @@ func moment() -> void:
 				get_tree().create_timer(0.35 * i).timeout.connect(func(): main._firework_launch(main.local_player.global_position + Vector3(randf_range(-4, 4), 1.2, randf_range(-4, 4)))))
 
 
-## zonentor.bauen: die Tafel am Tor zu Zone 6 ist in der Probe das Schild. [Überschrift, Text] oder leer
+## zonentor.bauen: die Tafel am letzten Tor ist in der Probe das Schild. [Überschrift, Text] oder leer
 func tafel(z: int) -> Array:
 	return ["HIER GEHT ES WEITER", "Im ganzen Spiel geht dieses Tor auf."] if welt and z == ENDE + 1 else []
 
 
 # ---------------------------------------------------------------- Prüfen (--selftest, --probetest)
 
-## --probetest: Gastgeber (--host) stellt die Welt auf Zone 5, der Gast (--join) schlägt die Hecke auf. Beide melden, was bei ihnen gilt.
+## --probetest: Gastgeber (--host) stellt die Welt auf Zone ENDE, der Gast (--join) schlägt die Hecke auf. Beide melden, was bei ihnen gilt.
 func _ready() -> void:
 	if not "--probetest" in OS.get_cmdline_user_args() or Engine.has_meta("probetest"):
 		return
