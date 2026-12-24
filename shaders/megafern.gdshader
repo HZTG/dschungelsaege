@@ -10,6 +10,8 @@ uniform float puls = -1.0;     // Regung: helle Welle durchs Harz, 0 = Fuß, 1 =
 uniform float bluete = 0.0;    // er durfte stehen bleiben und blüht
 uniform float aus = 0.0;
 uniform float hoehe = 172.0;
+uniform float wolken = 1.0;    // 0 = keine Nebelbänder (Opas Film: dort ist er zu nah, da sähen sie aus wie Flecken)
+uniform float fuss = 0.35;     // so viel mehr Dunst am Fuß
 varying vec3 n;
 varying vec3 lp;
 
@@ -35,13 +37,13 @@ void fragment() {
 	vec3 bl = mix(vec3(0.95, 0.42, 0.66), vec3(1.0, 0.78, 0.38), step(0.55, hash(floor(lp.xz * 0.16) + floor(lp.y * 0.12))));
 	col = mix(col, bl * (0.75 + 0.35 * n.y), laub * bluete * 0.85);
 	vec3 c = col * (0.6 + 0.42 * smoothstep(-0.6, 0.8, n.y + 0.4 * n.x)) * mix(0.34, 1.0, tag);
-	// Fuß im Dunst, oben klar. Wolken: zwei Bänder, die langsam vorbeiziehen
-	float d = clamp(dunst + 0.35 * (1.0 - smoothstep(0.0, 0.3, h)), 0.0, 0.92);
-	vec2 q = vec2(lp.x * 0.022 + TIME * 0.035, lp.y * 0.06);
-	float w = rausch(q) * 0.65 + rausch(q * 2.3 + 7.0) * 0.35;
-	w = smoothstep(0.52, 0.72, w) * smoothstep(0.32, 0.45, h) * (1.0 - smoothstep(0.86, 0.98, h)) * 0.6;
+	// Fuß im Dunst, oben klar. Dazu ein, zwei weiche Dunst-Streifen, die langsam wandern
+	float d = clamp(dunst + fuss * (1.0 - smoothstep(0.0, 0.3, h)), 0.0, 0.92);
+	float y = h + 0.012 * sin(lp.x * 0.05 + TIME * 0.21) + 0.02 * rausch(vec2(lp.x * 0.018 - TIME * 0.03, 3.0));
+	float w = rausch(vec2(y * 9.0 + TIME * 0.02, 11.0));  // quer über die ganze Breite, sonst sieht man Flecken statt Dunst
+	w = smoothstep(0.45, 0.95, w) * smoothstep(0.3, 0.45, h) * (1.0 - smoothstep(0.7, 0.92, h)) * 0.5 * wolken;
 	c = mix(c, luft.rgb, d);
-	c = mix(c, luft.rgb * 1.12 + 0.02, w);
+	c = mix(c, luft.rgb * 1.06, w);
 	float glimm = mix(1.25, 0.22, tag) * (0.8 + 0.2 * sin(TIME * 0.9 + lp.y * 0.07));
 	float band = puls < 0.0 ? 0.0 : exp(-pow((h - puls) * 9.0, 2.0));
 	c = mix(c, COLOR.rgb * 1.15, harz * clamp(glimm * (1.0 - 0.45 * dunst) + 1.4 * band, 0.0, 1.0));
