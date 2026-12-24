@@ -371,7 +371,13 @@ func _ketten() -> void:
 	var r: float = main.campwege.PLATZ_R + 0.9
 	for i in 4:
 		var a := PI / 8 + i * PI / 2
-		paare.append([LP.MITTE + Vector3(cos(a), 0, sin(a)) * r + Vector3(0, 3.0, 0), LP.MITTE + Vector3(cos(a + PI / 4), 0, sin(a + PI / 4)) * r + Vector3(0, 3.0, 0), 0.5])
+		var enden := []
+		for w in [a, a + PI / 4]:  # an der Laterne, auch wenn sie ein Stück weitergerückt ist
+			var p: Vector3 = LP.MITTE + Vector3(cos(w), 0, sin(w)) * r
+			for q in platz_lat:
+				p = q if q.distance_to(p) < 3.6 else p
+			enden.append(p + Vector3(0, 3.0, 0))
+		paare.append(enden + [0.5])
 	if main.funktionen and main.funktionen.taverne and main.funktionen.taverne.node:
 		var t: Transform3D = main.funktionen.taverne.node.global_transform
 		var ecken := [Vector3(-4.0, 3.2, 1.1), Vector3(-4.6, 2.95, -8.6), Vector3(4.6, 2.95, -8.6), Vector3(4.6, 2.95, -1.0), Vector3(4.0, 3.2, 1.1)]

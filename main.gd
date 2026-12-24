@@ -6483,7 +6483,7 @@ func _spawn_player(id: int) -> Node3D:
 	p.name = str(id)
 	p.peer_id = id
 	p.main = self
-	p.position = SPAWN + Vector3(randf_range(-1.8, 1.8), 0, randf_range(-2, 2))  # links und rechts stehen Aufgaben-Brett und Tipps-Pult
+	p.position = SPAWN + Vector3(randf_range(-1.8, 1.8), 0, randf_range(-2, 2))
 	players_node.add_child(p)
 	return p
 
@@ -8299,6 +8299,7 @@ var trophies: Array = []    # Boss-Nummern der gefaellten Bossbaeume
 var trophy_root: Node3D
 var build_mode := false
 var build_sel := 0
+var build_ding := ""        # Update 194: dieses Möbelstück aus dem Rucksack wird aufgestellt (aufstellen.gd)
 var build_rot := 0.0
 var build_ghost: Node3D
 var build_ghost_key := ""
@@ -8470,7 +8471,7 @@ func _tree_near(p: Vector3, r: float) -> bool:
 	return false
 
 
-func can_place(type: int, p: Vector3) -> String:
+func can_place(type: int, p: Vector3, rot := 0.0) -> String:
 	if type < 0 or type >= PIECES.size() or not p.is_finite():
 		return "?"
 	if PIECES[type].lvl > base_level:
@@ -8489,7 +8490,7 @@ func can_place(type: int, p: Vector3) -> String:
 		return "Da steht ein Baum"
 	if pieces.size() >= MAX_PIECES:
 		return "Maximal %d Bauteile" % MAX_PIECES
-	return ""
+	return funktionen.aufstellen.frei(type, p, rot) if funktionen else ""  # Update 194: Möbel stecken nie in etwas
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -8497,7 +8498,7 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 	if not multiplayer.is_server() or not is_finite(rot):
 		return
 	var sender := _sender()
-	var why := can_place(type, pos)
+	var why := can_place(type, pos, rot)
 	if why != "":
 		_tell(sender, why)
 		return
@@ -8519,7 +8520,7 @@ func req_place(type: int, pos: Vector3, rot: float) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func add_piece(id: int, type: int, pos: Vector3, rot: float) -> void:
+func add_piece(id: int, type: int, pos: Vector3, rot: float, ding := "") -> void:
 	if pieces.has(id) or type < 0 or type >= PIECES.size():
 		return
 	var n := _new_piece_node(type, pos, rot, true)
@@ -8528,6 +8529,8 @@ func add_piece(id: int, type: int, pos: Vector3, rot: float) -> void:
 			c.set_meta("piece_id", id)
 	piece_root.add_child(n)
 	pieces[id] = {"type": type, "pos": n.position, "rot": rot, "node": n}
+	if ding != "":  # Update 194: ein Möbelstück aus dem Rucksack (aufstellen.gd)
+		pieces[id]["ding"] = ding
 	next_piece = maxi(next_piece, id + 1)
 	if type == RACK_T or (foerder and type == foerder.lager_t()):
 		_fill_racks.call_deferred()
@@ -8540,7 +8543,10 @@ func add_piece(id: int, type: int, pos: Vector3, rot: float) -> void:
 func req_remove_piece(id: int) -> void:
 	if not multiplayer.is_server() or not pieces.has(id):
 		return
-	wood_store += int(PIECES[pieces[id].type].cost)  # volles Holz zurueck, Umbauen soll Spass machen
+	if pieces[id].has("ding"):  # Update 194: zurück in den Rucksack
+		_give(_sender(), pieces[id].ding, 1)
+	else:
+		wood_store += int(PIECES[pieces[id].type].cost)  # volles Holz zurueck, Umbauen soll Spass machen
 	remove_piece.rpc(id)
 	_send_team(0, "")
 
@@ -8564,14 +8570,14 @@ func sync_pieces(data: Array) -> void:
 	pieces.clear()
 	for d in data:
 		if typeof(d) == TYPE_ARRAY and d.size() >= 5:
-			add_piece(int(d[0]), int(d[1]), Vector3(float(d[2]), float(d[5]) if d.size() > 5 else 0.0, float(d[3])), float(d[4]))
+			add_piece(int(d[0]), int(d[1]), Vector3(float(d[2]), float(d[5]) if d.size() > 5 else 0.0, float(d[3])), float(d[4]), str(d[6]) if d.size() > 6 and funktionen.aufstellen.MOEBEL.has(str(d[6])) else "")
 
 
 func _pieces_data() -> Array:
 	var out := []
 	for id in pieces:
 		var p: Dictionary = pieces[id]
-		out.append([id, p.type, p.pos.x, p.pos.z, p.rot, snappedf(p.pos.y, 0.01)])
+		out.append([id, p.type, p.pos.x, p.pos.z, p.rot, snappedf(p.pos.y, 0.01)] + ([p.ding] if p.has("ding") else []))
 	return out
 
 
@@ -8656,13 +8662,14 @@ func _update_base_visuals() -> void:
 
 # ---------------------------------------------------------------- Bau-Modus (lokal)
 
-func toggle_build() -> void:
+func toggle_build(ding := "") -> void:
 	build_mode = not build_mode
+	build_ding = ding if build_mode else ""
 	if foerder and not build_mode:
 		foerder.bau_ende()
 	if build_mode:
 		open_overlay("")
-		notify_local("BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet.")
+		notify_local("BAU-MODUS: Das Holz kommt aus dem Holzlager. [B] beendet." if ding == "" else "Such dir einen freien Platz im Camp. Grün heißt: Hier passt es hin.")
 	_set_ghost("")
 
 
@@ -8702,6 +8709,8 @@ func _paint_ghost(n: Node, m: Material) -> void:
 
 
 func _build_tick() -> void:
+	if build_mode and build_ding != "" and int(my_inv.get(build_ding, 0)) < 1:  # alles aufgestellt
+		toggle_build()
 	if not build_mode or local_player == null or not is_instance_valid(local_player):
 		_set_ghost("")
 		return
@@ -8733,8 +8742,8 @@ func _build_tick() -> void:
 	else:
 		if foerder:
 			foerder.bau_ende()
-		why = can_place(avail[build_sel], p)
-	if why == "" and wood_store < int(PIECES[avail[build_sel]].cost):
+		why = can_place(avail[build_sel], p, build_rot)
+	if why == "" and build_ding == "" and wood_store < int(PIECES[avail[build_sel]].cost):
 		why = "Zu wenig Holz im Holzlager"
 	if why == "" and money < float(PIECES[avail[build_sel]].get("geld", 0.0)) * geld_s():
 		why = "Zu wenig Geld (Deko-Shop)"
@@ -8746,6 +8755,8 @@ func _build_tick() -> void:
 
 
 func _avail_pieces() -> Array:
+	if build_ding != "":
+		return [funktionen.aufstellen.typ(build_ding)]
 	var out := []
 	for i in PIECES.size():
 		if PIECES[i].lvl <= base_level:
@@ -8771,7 +8782,10 @@ func _build_input(event: InputEvent) -> bool:
 				elif foerder and foerder.ist_band(avail[build_sel]):
 					foerder.bau_klick(build_pos)
 				else:
-					req_place.rpc_id(1, avail[build_sel], build_pos, build_rot)
+					if build_ding != "":
+						funktionen.aufstellen.req_aufstellen.rpc_id(1, build_ding, build_pos, build_rot)
+					else:
+						req_place.rpc_id(1, avail[build_sel], build_pos, build_rot)
 					local_player.hammer_t = 0.35  # Update 59: Hammerschlag
 					play_sfx("klack", build_pos, -2.0, randf_range(0.9, 1.1))
 				return true
@@ -8794,6 +8808,9 @@ func _build_input(event: InputEvent) -> bool:
 
 
 func build_hint() -> String:
+	if build_ding != "":
+		var hat := tr("Im Rucksack: %d") % int(my_inv.get(build_ding, 0))
+		return hat if mobile else tr("AUFSTELLEN") + "  ·  " + hat + "\n" + tr("[R] drehen   [Linksklick] aufstellen   [Rechtsklick] einpacken   [B] fertig")
 	if mobile:  # was die Knöpfe tun, steht auf den Knöpfen
 		return "Holz im Lager: %s" % fmt(wood_store)
 	var avail := _avail_pieces()
@@ -17236,7 +17253,7 @@ func _build_bar_tick() -> void:
 	if not show:
 		return
 	var avail := _avail_pieces()
-	var key := "%d/%d/%d" % [build_sel, avail.size(), wood_store]
+	var key := "%d/%d/%d/%s%d" % [build_sel, avail.size(), wood_store, build_ding, int(my_inv.get(build_ding, 0))]
 	if key == build_bar_key:
 		return
 	build_bar_key = key
@@ -17247,7 +17264,7 @@ func _build_bar_tick() -> void:
 		if idx < 0 or idx >= avail.size():
 			continue
 		var t: int = avail[idx]
-		var c := _card(build_bar, "card" if wood_store >= int(PIECES[t].cost) and money >= float(PIECES[t].get("geld", 0.0)) * geld_s() else "card_off")
+		var c := _card(build_bar, "card" if build_ding != "" or wood_store >= int(PIECES[t].cost) and money >= float(PIECES[t].get("geld", 0.0)) * geld_s() else "card_off")
 		c.custom_minimum_size = Vector2(150 if off == 0 else 120, 0)
 		c.size_flags_vertical = Control.SIZE_SHRINK_END
 		c.modulate = Color.WHITE if off == 0 else Color(1, 1, 1, 0.75)
@@ -17259,6 +17276,8 @@ func _build_bar_tick() -> void:
 			ic = icon_tex("item_" + {"Stuhl": "stuhl", "Schrank": "schrank", "Pferd": "pferd", "Thron": "thron"}.get(PIECES[t].m, ""))
 		if PIECES[t].get("f", "") in ["werkstatt", "aexte"]:
 			ic = icon_tex("wk_" + str(PIECES[t].m).to_lower())
+		if build_ding != "":
+			ic = icon_tex("item_" + build_ding)
 		if ic:
 			var tr := TextureRect.new()
 			tr.texture = ic
@@ -17268,6 +17287,8 @@ func _build_bar_tick() -> void:
 			v.add_child(tr)
 		var l := _lbl(v, 17 if off == 0 else 14, Color(0.3, 0.18, 0.08))
 		l.text = ("%s\n%s Geld" % [PIECES[t].name, fmt(PIECES[t].geld * geld_s())]) if PIECES[t].has("geld") else ("%s\n%d Holz" % [PIECES[t].name, int(PIECES[t].cost)])
+		if build_ding != "":
+			l.text = tr(PIECES[t].name) + "\n" + tr("Noch %d") % int(my_inv.get(build_ding, 0))
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.add_theme_constant_override("outline_size", 0)
 		if off == 0 and PIECES[t].has("info"):
@@ -20770,6 +20791,7 @@ func jz_sell() -> float:
 
 func _build_auftraege() -> void:
 	auf_board = Node3D.new()
+	auf_board.name = "Aufgaben"
 	auf_board.position = AUF_POS
 	auf_board.basis = Basis.looking_at(FIRE_POS - AUF_POS, Vector3.UP)
 	add_child(auf_board)

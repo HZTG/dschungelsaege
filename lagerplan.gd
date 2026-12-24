@@ -33,17 +33,17 @@ const VIERTEL := {
 ## Name: [x, z, Drehung, Breite, Tiefe, Schild, Viertel]
 const PLAN := {
 	# Lagerfeuer-Platz
-	"RitzTafel": [8.9, 277.2, 51.0, 4.4, 1.6, "Ritz-Tafel", "mitte"],
-	"Schaukasten": [6.1, 279.6, 32.5, 2.0, 1.2, "Falter-Kasten", "mitte"],
-	"TippsPult": [4.0, 280.5, 21.0, 1.5, 2.4, "Tipps", "mitte"],
-	"Aufgaben": [-3.9, 280.6, -20.0, 3.0, 2.4, "Aufgaben", "mitte"],
+	"RitzTafel": [9.81, 278.61, 48.7, 4.0, 1.2, "Ritz-Tafel", "mitte"],
+	"Schaukasten": [5.17, 281.98, 23.4, 1.9, 1.0, "Falter-Kasten", "mitte"],
+	"TippsPult": [-3.76, 258.45, -162.0, 1.5, 2.4, "Tipps", "mitte"],
+	"Aufgaben": [-6.74, 259.47, -147.4, 3.0, 2.4, "Aufgaben", "mitte"],
 	"RundenChor": [-7.6, 285.0, -90.0, 4.9, 1.8, "Runden-Chor", "mitte"],
-	"TeamBrett": [-7.5, 278.6, -41.0, 4.0, 1.0, "Team-Brett", "mitte"],
-	"Kartentisch": [-9.7, 275.2, -61.5, 2.9, 2.9, "Karte", "mitte"],
-	"Lesepult": [-11.2, 273.2, -74.0, 1.2, 1.2, "Tagebuch", "mitte"],
-	"Post": [-10.8, 265.7, -112.0, 2.0, 1.5, "Post", "mitte"],
-	"Kreidetafel": [8.1, 261.7, 136.0, 1.6, 1.1, "Feierabend", "mitte"],
-	"Erinnerungstruhe": [-4.8, 276.6, -36.0, 1.4, 1.0, "Truhe", "mitte"],
+	"TeamBrett": [-6.64, 280.88, -31.4, 3.9, 1.0, "Team-Brett", "mitte"],
+	"Kartentisch": [-8.86, 262.67, -129.6, 2.9, 2.9, "Karte", "mitte"],
+	"Lesepult": [3.51, 282.26, 16.0, 1.0, 1.0, "Tagebuch", "mitte"],
+	"Post": [5.60, 258.82, 153.4, 2.0, 1.5, "Post", "mitte"],
+	"Kreidetafel": [-3.80, 281.86, -17.8, 1.6, 1.1, "Feierabend", "mitte"],
+	"Erinnerungstruhe": [3.30, 280.30, 17.8, 1.4, 1.0, "Truhe", "mitte"],
 	"Radio": [10.8, 274.2, 69.0, 2.2, 2.2, "Radio", "mitte"],
 	"Ente": [5.0, 276.5, 38.0, 1.5, 1.5, "Ente", "mitte"],
 	"Karaoke": [3.33, 268.39, 115.8, 1.7, 1.7, "Karaoke", "mitte"],  # Update 169: spassort.gd, stehen erst nach und nach
@@ -147,12 +147,12 @@ const PLAN := {
 	"FreundeHuetten": [-41.4, 307.5, 0.0, 16.0, 6.0, "Freunde-Hütten", "wohnen"],
 	"OpasGarten": [-8.0, 220.7, -90.0, 8.0, 6.0, "Opas Garten", "abenteuer"],
 	"GastHuette": [7.3, 331.2, 90.0, 5.0, 6.0, "Gäste-Hütte", "wohnen"],
-	"KlatschBrett": [-9.2, 262.9, -127.5, 2.6, 1.2, "Klatsch-Brett", "mitte"],
-	"BilderWand": [-5.8, 260.0, -150.0, 5.2, 1.2, "Unsere Gesichter", "mitte"],
+	"ZettelBrett": [-9.38, 278.64, -47.3, 2.6, 1.2, "Zettel-Brett", "mitte"],
+	"BilderWand": [-11.61, 275.40, -65.0, 4.7, 1.1, "Unsere Gesichter", "mitte"],
 	"GastPlatz": [-4.8, 271.5, -73.0, 1.6, 1.4, "Platz für den Gast", "mitte"],
-	"VorherHeute": [4.7, 259.4, 156.0, 2.4, 1.4, "Vorher und heute", "mitte"],
-	"SuchPfahl": [-5.2, 264.8, -135.0, 1.2, 1.2, "Wo ist was?", "mitte"],
-	"Farbtoepfe": [10.0, 264.2, 120.0, 2.6, 1.2, "Camp-Farben", "mitte"],
+	"VorherHeute": [7.28, 280.89, 33.8, 2.4, 1.0, "Vorher und heute", "mitte"],
+	"SuchPfahl": [3.67, 258.26, 162.7, 1.2, 1.2, "Wo ist was?", "mitte"],
+	"Farbtoepfe": [7.88, 260.29, 140.9, 2.6, 1.2, "Camp-Farben", "mitte"],
 	# Update 170
 	"Tierweide": [-62.7, 256.0, 180.0, 10.4, 9.0, "Tierweide", "wohnen"],
 	"TierKarre": [-67.4, 263.0, 90.0, 1.4, 3.6, "Struppis Karre", "wohnen"],  # Update 181
@@ -172,6 +172,14 @@ const PLAN := {
 	"Klausi": [-2.9, 274.9, -31.0, 3.8, 1.6, "Klausi", "mitte"],
 	"RiesenElefant": [63.0, 286.0, 0.0, 7.4, 8.0, "Riesen-Elefant", "spass"],
 	"Ableger": [0.0, 262.4, -180.0, 3.4, 3.4, "Ableger vom Mega-Baum", "mitte"],
+}
+## Update 194: die Tafeln am Lagerfeuer stehen in vier Gruppen, jede mit Namensschild und Wimpeln (campmitte.gd, art/tafeln.py).
+## Modell: [Name, Winkel, Höhe und Abstand vom Schild, was dort steht]. Winkel und Abstand wie in art/tafeln.py
+const GRUPPEN := {
+	"TafelTeam": ["Team-Wand", 129.6, 4.45, 13.62, ["BilderWand", "ZettelBrett", "TeamBrett", "Kreidetafel"]],
+	"TafelAufgaben": ["Aufgaben-Wand", -132.3, 4.15, 13.3, ["Aufgaben", "TippsPult", "Kartentisch"]],
+	"TafelErinnerung": ["Erinnerungs-Ecke", 61.7, 3.95, 13.72, ["RitzTafel", "VorherHeute", "Schaukasten", "Lesepult", "Erinnerungstruhe"]],
+	"TafelPost": ["Post-Ecke", -58.4, 3.5, 12.95, ["Post", "SuchPfahl", "Farbtoepfe"]],
 }
 ## Große Hallen (hallen.gd): die Stationen darin stehen in PLAN, jede hat ihre eigene Bucht. [x, z, Drehung, Breite, Tiefe, Schild, Viertel]
 const HALLEN := {
@@ -243,6 +251,8 @@ static func ort(name: String) -> Vector3:
 static func wo(name: String) -> String:
 	var e: Array = PLAN[name]
 	if e[6] == "mitte":
+		if gruppe(name) != "":
+			return TranslationServer.translate("Auf dem Platz am Lagerfeuer: %s.") % TranslationServer.translate(gruppe(name))
 		return TranslationServer.translate("Auf dem Platz am Lagerfeuer.")
 	var viertel: String = TranslationServer.translate(VIERTEL[e[6]][0])
 	for h in HALLEN:
@@ -253,6 +263,14 @@ static func wo(name: String) -> String:
 		if n != name and PLAN[n][6] == e[6] and PLAN[n][3] * PLAN[n][4] >= FREI_AB and (nah == "" or ort(n).distance_to(ort(name)) < ort(nah).distance_to(ort(name))):
 			nah = n
 	return TranslationServer.translate("Viertel %s, gleich neben: %s.") % [viertel, TranslationServer.translate(PLAN[nah][5])]
+
+
+## Zu welcher Tafel-Gruppe gehört der Ort? ("" = zu keiner)
+static func gruppe(name: String) -> String:
+	for g in GRUPPEN.values():
+		if name in g[4]:
+			return g[0]
+	return ""
 
 
 static func dreh(name: String) -> float:
@@ -439,12 +457,14 @@ static func strassenweg(ziel: Vector3) -> Array:
 		if absf(z - g) < absf(z - quer):
 			quer = g
 	var seite := 1.0 if x >= 0.0 else -1.0
-	if quer <= 0.0:  # am Lagerfeuer vorbei
+	if quer <= 0.0:  # am Lagerfeuer vorbei, vor den Tafel-Gruppen entlang (Osten: zwischen Ritz-Tafel und Radio hindurch)
 		out.append(MITTE + Vector3(0, 0, PLATZ_R))
-		out.append(MITTE + Vector3(seite * 10.0, 0, 10.0))
+		for q in ([Vector3(1.6, 0, 9.6), Vector3(8.0, 0, 7.6), Vector3(11.0, 0, 6.1)] if seite > 0.0 else [Vector3(-3.4, 0, 8.8), Vector3(-7.4, 0, 5.6)]):
+			out.append(MITTE + q)
 		out.append(MITTE + Vector3(seite * PLATZ_R, 0, 0))
 	if quer < 0.0:
-		out.append(MITTE + Vector3(seite * 10.0, 0, -10.0))
+		for q in ([Vector3(9.8, 0, -6.3), Vector3(3.5, 0, -9.8)] if seite > 0.0 else [Vector3(-7.4, 0, -5.6), Vector3(-3.4, 0, -8.8)]):
+			out.append(MITTE + q)
 		out.append(MITTE + Vector3(0, 0, -PLATZ_R))
 	if quer != 0.0:
 		out.append(MITTE + Vector3(0, 0, quer))
@@ -647,7 +667,10 @@ func bauteile_raeumen() -> int:
 			weg.append(id)
 	for id in weg:
 		var t: int = main.pieces[id].type
-		main.wood_store += int(main.PIECES[t].cost)
+		if main.pieces[id].has("ding"):  # aus dem Rucksack aufgestellt: der Wert kommt als Geld zurück
+			main.money += main.item_value(main.pieces[id].ding)
+		else:
+			main.wood_store += int(main.PIECES[t].cost)
 		main.money += float(main.PIECES[t].get("geld", 0.0)) * main.geld_s()
 		main.pieces[id].node.queue_free()
 		main.pieces.erase(id)
