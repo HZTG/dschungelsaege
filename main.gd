@@ -8040,6 +8040,7 @@ func _update_holen(latest: int) -> bool:
 	var dl := HTTPRequest.new()
 	add_child(dl)
 	dl.download_file = "user://update.tmp"
+	dl.use_threads = true  # sonst kommen je Bild nur 64 KB an, bei einem langsamen Rechner dauert es ewig
 	dl.timeout = 1800.0  # auch langsames Internet kommt an; hängt es, bricht die Schleife ab
 	var fertig := []
 	dl.request_completed.connect(func(erg: int, code: int, _k, _b): fertig.append_array([erg, code]))
