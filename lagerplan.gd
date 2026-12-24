@@ -54,6 +54,7 @@ const PLAN := {
 	"Bandwagen": [4.0, 291.9, 90.0, 6.6, 1.9, "Bandwagen", "handel"],
 	"Tauziehen": [35.1, 224.1, 180.0, 5.0, 2.4, "Tauziehen", "spass"],
 	"KuerbisPlatz": [21.0, 212.0, 180.0, 14.0, 9.6, "Kürbis-Fußball", "spass"],
+	"BlattLaube": [-17.0, 220.0, -90.0, 5.2, 5.2, "Blatt-Laube", "abenteuer"],  # megawelt186: Riesenblätter vom Mega-Baum
 	"FotoTor": [11.0, 205.4, 180.0, 4.8, 1.3, "Bild der Woche", "mitte"],  # Update 168
 	# Handwerk
 	"schmiede": [19.9, 278.8, 0.0, 11.8, 7.2, "Schmiede", "handwerk"],
@@ -191,10 +192,7 @@ const FREI := [
 ]
 ## Holzschild je Gebäude: [x, z, Drehung], aus demselben Werkzeug (frei von Gebäuden und Straßen)
 const SCHILDER := {
-	"schmiede": [25.0, 274.2, 0.0],
-	"muehle": [4.6, 296.4, 180.0],
 	"garage": [20.9, 303.8, 0.0],
-	"Gaertnerei": [-37.5, 265.7, 180.0],
 	"Denkmal": [-5.7, 192.4, -90.0],
 	"schreinerei": [52.4, 274.2, 0.0],
 	"HelferWerkplatz": [3.9, 311.3, 90.0],
@@ -202,7 +200,7 @@ const SCHILDER := {
 	"Karawane": [-25.2, 296.3, 180.0],
 	"Laster": [-29.7, 296.4, 180.0],
 	"hafen": [-19.2, 303.6, 0.0],
-	"Waschbach": [-54.0, 296.4, 180.0],
+	"Waschbach": [-52.4, 296.4, 180.0],
 	"Kleiderschrank": [-47.3, 265.7, 180.0],
 	"Tierhaus": [-43.6, 265.7, 180.0],
 	"GeschenkeBaum": [-3.9, 250.3, -90.0],

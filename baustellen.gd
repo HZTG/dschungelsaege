@@ -92,6 +92,7 @@ var suche_nr := 0
 var stand_t := 0.0
 var schlag_ms := {}
 var letzte_zone := -1
+var wiese_neu := false     # ein Ort kam dazu: Boden neu malen (gesammelt, beim Laden kommen viele auf einmal)
 
 
 func _init() -> void:
@@ -386,6 +387,8 @@ func _wiese() -> void:
 		return
 	var ohne: Array = name_zu.keys().filter(func(nm): return not steht(name_zu[nm]) and main.unlocked_zone < int(BAU[name_zu[nm]][1]))
 	ohne.append_array(main.funktionen.spass_zu() if main.funktionen else [])  # Update 169
+	if main.draussen == null or main.draussen.megawelt.laube == null:
+		ohne.append("BlattLaube")
 	var plan: Dictionary = LP.PLAN.duplicate(true)
 	wiese_aufgaben.append(WorkerThreadPool.add_task(func():
 		var bild: Image = LP.maske_bild(ohne, plan)
@@ -436,11 +439,13 @@ func neu_satz(z: int) -> String:
 ## Welche Tafeln und Baustellen stehen gerade in der Welt?
 func _abgleich() -> void:
 	if zu_flaechen.is_empty() or letzte_zone != main.unlocked_zone:
-		if letzte_zone != main.unlocked_zone:
-			_wiese()
+		wiese_neu = wiese_neu or letzte_zone != main.unlocked_zone
 		letzte_zone = main.unlocked_zone
 		_flaechen()
 		main.schilder.setzen()
+	if wiese_neu:
+		wiese_neu = false
+		_wiese()
 	var soll := {}
 	for k in offen():
 		soll[k] = "bau"
@@ -1290,6 +1295,11 @@ func selbsttest() -> Array:
 	for z in TUT.values():
 		if not BAU.has(z):
 			f.append("baustelle: tutorial " + z)
+	var riv: Node3D = main.funktionen.rivale.node  # vor seiner Zeit bleibt sein Platz Wiese, danach nicht mehr
+	main.funktionen.rivale.node = null
+	if not "Rivale" in main.funktionen.spass_zu() or main.funktionen.spass_zu().any(func(nm): return not LP.PLAN.has(nm) or name_zu.has(nm)):
+		f.append("baustelle: kahle Erde ohne Ort %s" % [main.funktionen.spass_zu()])
+	main.funktionen.rivale.node = riv
 	for st in main.stationen.KAT_ST:
 		for n in range(2, 6):
 			if main.glb_mesh(GLB, "An_%s%d" % [st, n]) == null:

@@ -31,7 +31,7 @@ const REIHE := ["handwerk", "handel", "wohnen", "spass", "helfer", "abenteuer"]
 const WOZU := {"Karawane": "Händler mit seltenen Sachen", "GeschenkeBaum": "Hier liegen Geschenke", "KapiStall": "Der Kapi zum Reiten", "Waechter": "Wächter für die nächste Zone", "Denkmal": "Zur Erinnerung an große Taten",
 	"AussichtsTurm": "Zusammen bauen und weit schauen", "Rangtafel": "Wer hat am meisten gefällt?", "Windrad": "Dreht sich im Wind", "HolzTurm": "Holz stapeln, bis es wackelt", "MessTafel": "Die dicksten Bäume",
 	"HelferWerkplatz": "Hier arbeiten die Helfer", "BerufsTafel": "Helfer lernen Berufe", "ZunftTafel": "Zünfte der Helfer", "Kohlenmeiler": "Aus Holz wird Kohle", "Laster": "Fährt dein Holz weg", "Abschiedstafel": "Neu anfangen mit Sternen",
-	"TierKarre": "Damit holt der satte Strauß Holz", "Klangwerkstatt": "Hier wird aus Holz Musik", "Bandwagen": "Die Band fährt zu den Rastlagern", "Bowling": "Ein Stamm rollt auf zehn Fässer", "GeheimKasten": "Lustige Aufgaben, abends wird geraten", "TeamTag": "Wer stapelt den schöneren Holzstapel?", "Tauziehen": "Ihr gegen die Affen", "FotoTor": "Jede Woche ein Thema", "KuerbisPlatz": "Fußball mit einem Kürbis", "KasiTafel": "Wer hat öfter gewonnen, ihr oder Kasimir?"}
+	"TierKarre": "Damit holt der satte Strauß Holz", "Klangwerkstatt": "Hier wird aus Holz Musik", "Bandwagen": "Die Band fährt zu den Rastlagern", "Bowling": "Ein Stamm rollt auf zehn Fässer", "GeheimKasten": "Lustige Aufgaben, abends wird geraten", "TeamTag": "Wer stapelt den schöneren Holzstapel?", "Tauziehen": "Ihr gegen die Affen", "FotoTor": "Jede Woche ein Thema", "BlattLaube": "Riesenblätter vom Mega-Baum", "KuerbisPlatz": "Fußball mit einem Kürbis", "KasiTafel": "Wer hat öfter gewonnen, ihr oder Kasimir?"}
 
 var baum: Node3D
 var baum_mi: MeshInstance3D
@@ -153,14 +153,15 @@ static func wuchs(zone: int) -> Array:
 
 func _wachsen(zeigen: bool) -> void:
 	var w := wuchs(probe_zone if probe_zone > 0 else main.unlocked_zone)
-	if str(w) == baum_stand:
+	var herzen: int = main.draussen.megawelt.herzen().size() if main.draussen else 0
+	if str([w, herzen]) == baum_stand:
 		return
-	baum_stand = str(w)
+	baum_stand = str([w, herzen])
 	var r: float = float(DICKE[w[0]]) * float(w[1])
 	(baum_cs.shape as BoxShape3D).size = Vector3(r * 2.0, 6.0, r * 2.0)
 	if headless:
 		return
-	baum_schild.text = "ABLEGER VOM MEGA-BAUM\nWächst mit jeder neuen Zone"
+	baum_schild.text = tr("ABLEGER VOM MEGA-BAUM") + "\n" + (tr("%d von 5 Herzsplittern gefunden") % herzen if herzen > 0 else tr("Wächst mit jeder neuen Zone"))
 	baum_mi.mesh = main.glb_mesh("res://models/%s.glb" % GLB, w[0])
 	var gr := Vector3.ONE * float(w[1])
 	if not zeigen:
@@ -453,7 +454,7 @@ func _fenster_farben() -> void:
 	for i in FARBEN.size():
 		var nr: int = i
 		var da: bool = int(_farben().get(farb_teil, 0)) == i
-		var k: PanelContainer = g.kachel(ra, "", Color.WHITE, FARBEN[i][0], "", [["Ist dran" if da else "Streichen", not da, func(): req_farbe.rpc_id(1, farb_teil, nr)]], "card_max" if da else "card")
+		var k: PanelContainer = g.kachel(ra, "", Color.WHITE, FARBEN[i][0], "", [["Ist dran" if da else "Anmalen", not da, func(): req_farbe.rpc_id(1, farb_teil, nr)]], "card_max" if da else "card")
 		k.custom_minimum_size.x = 230.0
 		var feld := ColorRect.new()
 		feld.color = FARBEN[i][1] if i > 0 else Color(0.8, 0.6, 0.35)

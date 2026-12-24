@@ -94,14 +94,6 @@ func bauen() -> void:
 	ta.add_child(tafel)
 	stand = Node3D.new()
 	main.add_child(stand)
-	var schild := Label3D.new()
-	schild.text = "Karren-Stand"
-	schild.font_size = 56
-	schild.outline_size = 10
-	schild.position = Vector3(0, 2.4, -1.2)
-	schild.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	schild.add_to_group("wname")
-	stand.add_child(schild)
 	_lage()
 	_turm_zeigen(false)
 
