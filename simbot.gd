@@ -133,7 +133,7 @@ func _process(delta: float) -> void:
 				_waechter()
 
 
-## vv-kauf: jede Minute schauen, ob das Geld für irgendetwas reicht. Eine Rate am Brett im Wald bezahlt man, sobald es geht, der Weg zählt mit 40 s.
+## vv-kauf: jede Minute schauen, ob das Geld für irgendetwas reicht. Eine Rate am Brett im Wald bezahlt man, sobald es geht, der Weg zählt mit 30 s.
 func _brett_kauf() -> void:
 	if zustand == "waechter":  # der Kampf zählt nicht als Warten
 		nichts_t = uhr
@@ -145,8 +145,9 @@ func _brett_kauf() -> void:
 			neu("Wunsch %s %d" % [id, w.teile(id)])
 			spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
 			spar_t = uhr
+			nichts_t = uhr
 			geld_alt = main.money
-			warte += 40.0
+			warte += 30.0
 			break
 	var preise: Array = _optionen().map(func(o): return float(o[0])).filter(func(x): return x > 0.0)
 	if not preise.is_empty() and main.money < preise.min():
@@ -487,6 +488,7 @@ func _kaufen() -> void:
 			return  # ging nicht (eine Sperre, die der Prüf-Spieler nicht kennt)
 		spar_leer[main.unlocked_zone] = maxf(float(spar_leer.get(main.unlocked_zone, 0.0)), (uhr - spar_t) / 60.0)
 		spar_t = uhr
+		nichts_t = uhr
 		geld_alt = main.money
 
 
