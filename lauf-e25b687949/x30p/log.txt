@@ -1,6 +1,0 @@
-Godot Engine v4.4.1.stable.official.49a5bc7b6 - https://godotengine.org
-
-SCRIPT ERROR: Parse Error: Expected statement, found "Indent" instead.
-          at: GDScript::reload (res://main.gd:11554)
-ERROR: Failed to load script "res://main.gd" with error "Parse error".
-   at: load (modules/gdscript/gdscript.cpp:3022)
