@@ -23,8 +23,7 @@ const FUND_FLUG := 11.0          # Sekunden hin, genauso lang zurück
 const FUND_STEHT := 9.0          # so lange steht sie vor der Hütte
 const FUND_ALLE := 2             # alle so viele Tage
 const FUND_POS := Vector3(-2.9, 0, -2.8)  # auf dem Weg zur Haustür
-## Item: [Modell-Datei, Modell, Größe]
-const FUNDE := {"stiefel": ["kunden", "M_boot", 0.35], "messer": ["holz2", "Messer", 1.4], "kokos": ["fruechte", "Kokos", 0.6], "melone": ["fruechte", "Melone", 0.55], "samen": ["berufe", "Setzling", 0.5]}
+const FUNDE := ["stiefel", "sandale", "kokos", "melone", "samen"]  # Modelle in items.glb heißen wie das Item
 
 var main: Node
 var fk: Node
@@ -247,7 +246,7 @@ func fund_neu(tag: int, da: Array) -> bool:
 	var f: Dictionary = main.prog.get("gansfund", {})
 	if da.is_empty() or tag - int(f.get("tag", -9)) < FUND_ALLE or (bool(f.get("da", false)) and str(f.nm) in da):
 		return false
-	main.prog["gansfund"] = {"tag": tag, "nm": da[randi() % da.size()], "was": FUNDE.keys()[randi() % FUNDE.size()], "da": true}
+	main.prog["gansfund"] = {"tag": tag, "nm": da[randi() % da.size()], "was": FUNDE[randi() % FUNDE.size()], "da": true}
 	return true
 
 
@@ -263,8 +262,7 @@ func _fund_zeigen() -> void:
 			fund_n.queue_free()
 		fund_n = null
 		if liegt or fliegt:
-			var m: Array = FUNDE.get(str(f.was), FUNDE.stiefel)
-			fund_n = fk.teil(gans.kopf if fliegt else main, m[0], m[1], Vector3(0, 0.0, -0.42) if fliegt else fund_ort(str(f.nm)), 0.6, m[2])
+			fund_n = fk.teil(gans.kopf if fliegt else main, "items", str(f.was), Vector3(0, 0.02, -0.42) if fliegt else fund_ort(str(f.nm)), 0.6, 0.4)
 	elif liegt:
 		fund_n.position = fund_ort(str(f.nm))  # Grundstücke können tauschen
 

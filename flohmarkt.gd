@@ -33,7 +33,7 @@ const KRAM := {
 	"nussknacker": ["Nussknacker", 10.0, "Knackt auch Kokosnüsse. Sagt er.", "knack", 1.0],
 }
 const NUTZ := {"keil": 3.0, "sandale": 3.0, "kokos": 2.0, "melone": 3.0, "harz": 4.0, "messer": 5.0, "pilz": 3.0, "samen": 3.0, "stiefel": 0.5, "ente": 9.0}
-const NUTZ_MESH := {"kokos": ["fruechte", "Kokos", 0.6], "melone": ["fruechte", "Melone", 0.55], "stiefel": ["kunden", "M_boot", 0.35], "messer": ["holz2", "Messer", 1.4], "sandale": ["helfer2", "Zettel", 0.7], "samen": ["berufe", "Setzling", 0.5]}
+const NUTZ_MESH := {"kokos": ["fruechte", "Kokos", 0.6], "melone": ["fruechte", "Melone", 0.55], "stiefel": ["items", "stiefel", 0.4], "messer": ["holz2", "Messer", 1.4], "sandale": ["items", "sandale", 0.4], "samen": ["berufe", "Setzling", 0.5]}
 const RUFE := ["Alles gefunden! Fast alles.", "Heute billig, morgen auch!", "Banane drauf, halber Preis!", "Nicht anfassen! Doch, anfassen!", "Beste Ware vom Waldboden!",
 	"Kauf zwei, trag zwei!", "Das war schon kaputt. Ehrlich!", "Nur echte Sachen! Echt gefunden!", "Wer guckt, muss lachen!", "Heute ohne Kratzer! Fast ohne.",
 	"Der Hut war mal berühmt!", "Frisch aus dem Gebüsch!", "Das gehört niemandem. Glaube ich.", "Tauschen? Nur gegen Bananen!", "Einmal gebraucht, zweimal geliebt!",
