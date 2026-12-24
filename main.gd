@@ -4929,7 +4929,7 @@ func _set_game_ui(on: bool) -> void:
 func notify_local(text: String) -> void:
 	if not messages.is_empty() and messages.back()[0] == text and Time.get_ticks_msec() - int(messages.back()[1]) < 4000:
 		return  # Update 65: ruhigere Anzeige, gleiche Meldung nicht doppelt
-	if meld.genug(text):
+	if meld.aufheben(text, [text]) or meld.genug(text):
 		return
 	if komfort:
 		komfort.vorlesen(text)  # Update 70
@@ -6540,7 +6540,7 @@ func sync_team(data: Array, msg: String) -> void:
 					talents[k] = clampi(int(data[15][k]), 0, int(TALENTS[k].max))
 		season = maxi(1, int(data[16]))
 		season_earned = float(data[17])
-	if msg != "" and not _leise(msg):
+	if msg != "" and not _leise(msg) and not meld.aufheben(msg, [msg], true):
 		notify_local(msg)
 
 
