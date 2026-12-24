@@ -12,7 +12,7 @@ const WURF_PREISE := 3
 const RINGE := [[0.08, 50], [0.2, 30], [0.34, 20], [0.48, 10], [0.62, 5]]
 const FIGUREN := ["Ente", "Affe", "Bär", "Pilz"]
 const FIG_MAX := 12
-const ANGEBOTE := [["juwel", 1, 45.0], ["goldfisch", 1, 12.0], ["trank_kraft", 1, 8.0], ["trank_glueck", 1, 8.0], ["feuerwerk", 3, 3.0],
+const ANGEBOTE := [["juwel", 1, 45.0], ["goldfisch", 3, 12.0], ["trank_kraft", 1, 8.0], ["trank_glueck", 1, 8.0], ["feuerwerk", 3, 3.0],
 	["bernstein", 2, 14.0], ["gold", 1, 30.0], ["kristall", 2, 16.0], ["show", 1, 20.0]]
 const H_DAUER := 240.0
 

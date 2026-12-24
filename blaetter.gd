@@ -180,7 +180,7 @@ func _seite(s: Control, i: int) -> void:
 	if i == 1:
 		b.text(s, "Das besondere Blatt", Rect2(40, 60, 520, 50), 40, Color(0.75, 0.3, 0.2), true)
 		b.bild(s, bild(21, 3), Rect2(190, 140, 220, 220), Color.WHITE, 0.15)
-		b.text(s, "Ganz selten glüht ein Baum im Morgenrot. Fäll ihn, solange die Sonne aufgeht: er schenkt dir ein rotes Blatt und Morgenrot-Holz. Ab Zone 2.", Rect2(60, 390, 480, 170), 25)
+		b.text(s, "Ganz selten glüht ein Baum im Morgenrot. Fäll ihn, solange die Sonne aufgeht: er schenkt dir ein rotes Blatt und Edelholz. Ab Zone 2.", Rect2(60, 390, 480, 170), 25)
 		b.text(s, "Volle Seiten bringen ein kleines Taschengeld. Blätter aus Zone 19, 22 und 24 geben neue Bonsai-Sorten.", Rect2(60, 590, 480, 130), 25)
 		return
 	var z := i - 1

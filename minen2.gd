@@ -20,7 +20,7 @@ const BRUNI_LINES := ["Erz ist wie Bart: je länger man wartet, desto schöner."
 const FIETE_LINES := ["Moin! Das Meer gibt, das Meer nimmt. Meistens gibt es.", "Fisch vom Teich? Gib her, ich zahl doppelt!",
 	"Ich hab mal einen Goldfisch so groß wie ein Floß gefangen. Ehrlich.", "Hinter dem Wasserfall in der Mine glitzert was. Hab ich gehört."]
 const BRUNI_WANT := ["kupfer", "eisen", "gluterz", "kristall"]
-const FIETE_WANT := ["fisch", "kugelfisch", "fisch", "goldfisch"]
+const FIETE_WANT := ["fisch", "goldfisch"]
 
 var lore_k := 0
 var lore_gems: Array = []  # je Etage: Array von MeshInstance3D
@@ -504,7 +504,7 @@ func _wunsch(npc: String) -> Array:
 
 
 func _tausch_items(npc: String) -> Array:
-	return ["kupfer", "eisen", "gluterz", "kristall"] if npc == "bruni" else ["fisch", "kugelfisch", "goldfisch"]
+	return ["kupfer", "eisen", "gluterz", "kristall"] if npc == "bruni" else ["fisch", "goldfisch"]
 
 
 func preis(item: String, npc: String) -> float:

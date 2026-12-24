@@ -6,7 +6,6 @@ extends Node
 ## - Große Werkbank-Projekte: Werkzeugwand -> Schnitzbank -> Holz-Kran. Jedes hat 4 Bauschritte, das nächste Teil steht
 ##   halb durchsichtig da. Fertig = dauerhafter Team-Bonus. Daten: main.prog.wb_proj [Schritte je Projekt].
 ## - Das Schild an der Rückwand baut die Basis aus (früher nur im Fenster).
-## C-Liste Handwerk 2: hintere Reihe der Bank mit Schnitzmesser, Holzschuhen, Kiepe und Hocker (Wirkung: WIRKUNG).
 ## Basteln in Ich-Sicht: [E] am Stück öffnet die Hand-Szene (craft3d.gd, Stil "schnitzen"): das Stück steht auf der
 ## Bank und wächst mit jedem Hammerschlag, Späne fliegen, dann hebst du es hoch. Ohne Hand-Szene (Handy, aus) wie früher.
 
@@ -14,10 +13,7 @@ var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/werkbank2.glb"
 const STUECKE := {"keil": ["WbKeil", Vector3(-0.47, 1.08, -0.15)], "sandale": ["WbSandale", Vector3(-0.08, 1.08, -0.2)],
-	"scheuche": ["WbScheuche", Vector3(0.5, 1.08, -0.1)],
-	"messer": ["WbMesser", Vector3(-1.3, 1.08, 0.25)], "klompen": ["WbKlompen", Vector3(-0.75, 1.08, 0.25)],
-	"kiepe": ["WbKiepe", Vector3(0.55, 1.08, 0.22)], "hocker": ["WbHocker", Vector3(1.3, 1.08, 0.2)]}
-const WIRKUNG := {"messer": ["scharf", 240.0], "klompen": ["speed", 240.0], "kiepe": ["pilz", 180.0], "hocker": ["nickerchen", 360.0]}  # Buff, Sekunden (main.req_item)
+	"scheuche": ["WbScheuche", Vector3(0.5, 1.08, -0.1)]}
 const EGO_T := 3.0     # so lange dauert die Hand-Szene, dann ist das Stück fertig
 const PROJ := [
 	{"name": "Werkzeugwand", "holz": 25, "bonus": "+5 % Hack-Schaden für alle", "zone": 1},
@@ -319,22 +315,24 @@ func _karte() -> void:
 	s.fremd = [a[k], icon, txt]
 
 
-## Selbsttest (Host): jedes Rezept baut sein Stück aus Lager-Holz, und die neuen Stücke wirken
+## Selbsttest (Host): jedes Rezept baut sein Stück aus Lager-Holz, und jedes Stück wirkt
 func selbsttest() -> Array:
 	var f := []
 	var ws: int = main.wood_store
 	var inv_alt: Dictionary = main.inv.get(1, {}).duplicate()
 	var buff_alt: Dictionary = main.buffs.get(1, {}).duplicate()
-	for it in WIRKUNG:
-		if not main.CRAFTS.has(it) or not main.ITEMS.has(it) or not STUECKE.has(it):
+	var wirkung := {"keil": "power", "sandale": "speed", "scheuche": "monkey"}
+	for it in main.CRAFTS:
+		if not wirkung.has(it) or not main.ITEMS.has(it) or not STUECKE.has(it):
 			f.append("werkbank rezept %s fehlt" % it)
 			continue
 		main.wood_store = int(main.CRAFTS[it])
+		main.buffs.get(1, {}).erase(wirkung[it])
 		main.req_craft(it)
 		if main.wood_store != 0 or int(main.inv.get(1, {}).get(it, 0)) < 1:
 			f.append("werkbank bauen %s" % it)
 		main.req_item(it, "use")
-		if not main._srv_buff(1, WIRKUNG[it][0]):
+		if not main._srv_buff(1, wirkung[it]):
 			f.append("werkbank wirkung %s" % it)
 	main.wood_store = ws
 	main.inv[1] = inv_alt

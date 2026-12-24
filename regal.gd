@@ -8,7 +8,7 @@ extends Node
 var main: Node
 var headless := DisplayServer.get_name() == "headless"
 const GLB := "res://models/regal.glb"
-const SORTEN := ["harz", "juwel", "kupfer", "eisen", "gluterz", "kristall", "bernstein", "fossil", "relikt", "tabak", "gras", "eiskristall"]
+const SORTEN := ["harz", "juwel", "kupfer", "eisen", "gluterz", "kristall", "bernstein", "eiskristall", "tabak", "gras", "fossil", "relikt", "obsidian"]  # unten rechts die Museums-Funde
 const FUND := ["samen", "edelholz", "schnipsel", "kohle"]  # Update 120: Fund-Ecke (Erkundung, Baumschule, Kohlenmeiler), nicht zum Einräumen
 const FUND_X := 2.3
 const PLATZ := AABB(Vector3(-1.8, 0.1, -0.75), Vector3(4.65, 2.8, 1.5))
@@ -43,7 +43,7 @@ func bauen() -> void:
 	for i in SORTEN.size():
 		var k: String = SORTEN[i]
 		var a := Node3D.new()
-		a.position = Vector3(-1.17 + (i % 4) * 0.78, 1.73 - (i / 4) * 0.7, -0.05)
+		a.position = Vector3(-1.17 + (i % 4) * 0.78, 1.73 - (i / 4) * 0.7, -0.05) if i < 8 else Vector3(-1.25 + (i - 8) * 0.62, 0.33, -0.05)  # unten fünf
 		node.add_child(a)
 		var l := Label3D.new()
 		l.font = main.font_bold
@@ -55,6 +55,7 @@ func bauen() -> void:
 		l.rotation.y = PI
 		a.add_child(l)
 		faecher[k] = {"anker": a, "lbl": l}
+	main.funktionen.schild(node, "MUSEUMS-FUNDE", Vector3(0.61, 0.62, -0.42), 20, Color(1, 0.86, 0.5))
 	_fund_ecke()
 	_platz()
 
@@ -250,7 +251,7 @@ func _karte() -> void:
 	for k in SORTEN + FUND:
 		if menge(k) > 0 and main.ITEMS.has(k):
 			any = true
-			s += "\n%s: [b]%d[/b]" % [main.ITEMS[k].name, menge(k)]
+			s += ("\nMuseums-Fund " if k in main.SACHEN.MUSEUM else "\n") + "%s: [b]%d[/b]" % [main.ITEMS[k].name, menge(k)]
 	if not any:
 		s += "\n[color=#6b4a1e]Noch leer. Harz, Erze und Juwelen hier reinlegen![/color]"
 	st.fremd = [node.global_position + Vector3(1.9, 1.6, 0), main.icon_tex("st_truhe"), s]
