@@ -1415,6 +1415,8 @@ func prompt(t: Array) -> String:
 			return korb.satz(t)
 		"bank":
 			return "[E] Hinsetzen"
+		"rohr":
+			return "[E] Nach Hause schauen"
 	return super(t)
 
 
@@ -1424,6 +1426,8 @@ func use(t: Array) -> void:
 			korb.los(t[1], t[2])
 		"bank":
 			bau.ruhe.sitz()
+		"rohr":
+			bau.ruhe.heimblick()
 		"schau":
 			if s() >= 8:
 				brief()
@@ -1691,6 +1695,10 @@ func bilder() -> Array:
 		["_auf_stamm", 0.42, P(83, 60.0, 21.0), P(83, 150.0, 10.0), -0.08, _stell.bind(8, 0, [], "faellen")],
 		["_bank", 0.42, Ruhe.oben(Vector2(121.0, 2.6)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(126.0, 0.0)), 0.0, _stell.bind(8, 0, [], "faellen")],
 		["_bank_blick", 0.42, Ruhe.oben(Vector2(125.0, 1.8)) + Vector3(0, 0.4, 0), P(0, 150.0, 10.0), -0.1, _stell.bind(8, 0, [], "faellen")],
+		["_heimblick", 0.42, Ruhe.oben(Vector2(126.0, -1.6)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(128.4, -0.6)), 0.0, func():
+			_stell(8, 0, [], "faellen")
+			main.cfg.filme = true
+			bau.ruhe.heimblick()],
 		["_nest", 0.42, Ruhe.oben(Vector2(133.0, -1.0)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(136.0, 1.5)), 0.0, _stell.bind(8, 0, [], "faellen")],
 		["_pilze", 0.42, Ruhe.oben(Vector2(62.0, 0.0)) + Vector3(0, 0.4, 0), Ruhe.oben(Vector2(72.0, 5.0)), 0.0, _stell.bind(8, 0, [], "faellen")],
 		["_heim_krone", 0.42, P(240, 13.0, 118.4), P(200, 13.0, 119.5), -0.05, _stell.bind(8, 0, [], "stehen")],
