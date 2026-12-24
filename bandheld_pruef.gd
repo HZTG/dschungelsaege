@@ -41,8 +41,10 @@ func selbsttest() -> Array:
 	if wer[77][3] != 0:  # stieg noch vor dem ersten Ton ein: spielt ganz mit
 		f.append("bandheld: Einstieg im Vorlauf ab %d" % wer[77][3])
 	wer[77][3] = 9000
+	var uhr := Time.get_ticks_msec()  # ein langsamer Rechner braucht fürs Vorbereiten selbst schon 60 ms
 	main.juke.play("Prüfung", main.juke.daten, false, 5000)  # dazugekommen: gleicher Takt wie die anderen
-	if absi(main.juke.jetzt() - 5000) > 60 or wer[77][3] != 9000:
+	var soll := 5000 + Time.get_ticks_msec() - uhr
+	if absi(main.juke.jetzt() - soll) > 60 or wer[77][3] != 9000:
 		f.append("bandheld: mitten im Lied bei %d, ab %d" % [main.juke.jetzt(), wer[77][3]])
 	main.juke.play(lieder()[2], main.juke.daten)
 	if wer[77][3] != 0:
