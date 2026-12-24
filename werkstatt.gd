@@ -399,12 +399,14 @@ func reward(z: int) -> float:
 func req_puzzle(z: int, st: Array) -> void:
 	if not multiplayer.is_server() or not z in PUZ_ZONES or st.size() != 3 or not _solved(st):
 		return
+	var s: int = main._sender()
+	if not await main.netzwelt.war_bei(s, puz_pos(z), 4.0):
+		return
 	var done: Array = main.prog.get("puzzle", [])
 	if z in done:
 		return
 	done.append(z)
 	main.prog["puzzle"] = done
-	var s: int = main._sender()
 	var geld := reward(z)
 	main.money += geld
 	main._give(s, "juwel", 1)

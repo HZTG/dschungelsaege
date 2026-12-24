@@ -10684,7 +10684,7 @@ func _selftest() -> void:
 		fails.append_array(_selftest_robust())
 		fails.append_array(await pause.selbsttest())
 		fails.append_array(komfort.haenger.selbsttest())  # Update 168
-		fails.append_array(netzwelt.selbsttest())
+		fails.append_array(await netzwelt.selbsttest())
 		if hmarkt and hmarkt._im_startweg(hmarkt.bank.global_position):
 			fails.append("Bewerber-Bank steht im Weg vom Start zum Feuer")
 		campleben.selbsttest(fails)  # Update 114: Stammkunden, Feierabend, Nachtleben, Abschied
@@ -16989,6 +16989,8 @@ func req_harvest(id: int) -> void:
 	if not multiplayer.is_server() or not pieces.has(id) or int(pieces[id].type) != BEET_T:
 		return
 	var sender := _sender()
+	if not await netzwelt.war_bei(sender, pieces[id].pos, 4.0) or not pieces.has(id):
+		return
 	var now := Time.get_unix_time_from_system()
 	var last: float = float(beet_t.get(id, 0.0))
 	if now - last < BEET_TIME:
@@ -21232,11 +21234,14 @@ func ride_done() -> void:
 func req_insel(what: String) -> void:
 	if not multiplayer.is_server() or not inseln_open() or not what in ["inseln", "aussicht", "seilbahn"]:
 		return
+	var s := _sender()
+	if not await netzwelt.war_bei(s, {"inseln": DOCK_END, "aussicht": TURM_POS, "seilbahn": seil_top()}[what], 6.0):
+		return
 	if not prog.get("book", {}).has(what):
 		book_add(what)
 		if what == "aussicht":
 			money += 40.0 * zone_value(unlocked_zone) * mill_mult()
-			_tell(_sender(), "Aussicht entdeckt: +%s Geld" % fmt(40.0 * zone_value(unlocked_zone) * mill_mult()))
+			_tell(s, "Aussicht entdeckt: +%s Geld" % fmt(40.0 * zone_value(unlocked_zone) * mill_mult()))
 
 
 func _insel_tick(delta: float) -> void:
@@ -21758,7 +21763,7 @@ func mine_go(k: int) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func req_mine_book(k: int) -> void:
-	if multiplayer.is_server() and k >= 0 and k < ETAGEN.size() and unlocked_zone >= int(ETAGEN[k].zone):
+	if multiplayer.is_server() and k >= 0 and k < ETAGEN.size() and unlocked_zone >= int(ETAGEN[k].zone) and await netzwelt.war_bei(_sender(), korb_pos(k), 4.0):
 		book_add("etage_%d" % (k + 1))
 
 
